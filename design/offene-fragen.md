@@ -1,21 +1,9 @@
 # Offene Fragen
 
-## Projekt und Plattform
-
-- **Vorerfahrung**: Mit welchen Sprachen und Frameworks bist du vertraut? Das hilft bei der Wahl des UI-Frameworks.
-
-## Grafik und Technik
-
-- **UI-Framework**: Svelte oder React? Muss vor Phase 3 entschieden sein ([ADR 0004](entscheidungen/0004-technik-web-typescript.md)).
-
 ## Spieldesign
 
-- **Gestütgröße**: Wie viele Drachen gleichzeitig? Annahme bis zur Entscheidung: Start mit 6 Stallplätzen, die Oberfläche ist auf etwa 30 Drachen ausgelegt.
-- **Gen-Anzahl**: Richtwert jetzt 40–60 Loci (polygene Merkmale mit je 3 Loci, dazu 10–15 Last-Loci) – genug Tiefe, noch überschaubar?
-- **Kampfsystem**: rundenbasierte Kommandos oder Echtzeit mit Pausenfunktion? Der Kampf ist jetzt für die Zeit nach 1.0 vorgesehen.
-- **Wissenschaftler-Genauigkeit**: Sollen Anfänger-Wissenschaftler wirklich Spannen statt exakter Werte liefern, oder ist das zu verwirrend?
-- **Mehrspieler**: Handel, Deckdienste, asynchrone Wettbewerbe zwischen Spielern – später interessant oder bewusst ausgeschlossen?
-- **Titel** des Spiels.
+- **Titel** des Spiels: Vorschläge folgen aus einem Brainstorming.
+- **Kampf**: rundenbasierte Kommandos (laut [Wettbewerbe](systeme/wettbewerbe.md)) oder Echtzeit mit Pausenfunktion? Bis zur Entscheidung gilt: rundenbasiert.
 
 ## Bildgenerierung
 
@@ -28,3 +16,8 @@
 - Zeitmodell (rundenbasiert in Spielwochen) und Tempo → [ADR 0003](entscheidungen/0003-zeitmodell.md)
 - Zielplattform zunächst Browser → [ADR 0004](entscheidungen/0004-technik-web-typescript.md)
 - Projektziel nicht-kommerziell; die Grafik entsteht per KI aus gemalten Teilen → [ADR 0005](entscheidungen/0005-grafik-bemalte-teile.md)
+- UI-Framework Svelte 5 → [ADR 0006](entscheidungen/0006-ui-svelte.md)
+- Gestütgröße (Start mit 6 Stallplätzen, Oberfläche für etwa 30 Drachen) und Gen-Anzahl (60 Loci) wie vorgeschlagen, Feinschliff später
+- Wissenschaftler: Genauigkeit hängt von der Erfahrungsstufe ab (Anfänger geben Spannen an) → [Forschung und Wissen](systeme/forschung-und-wissen.md)
+- Kein Mehrspieler
+- Kampf gehört zum Kern-1.0 → [Roadmap](roadmap.md)

@@ -88,7 +88,7 @@ Entschieden in der [Ergänzung zu ADR 0002](../entscheidungen/0002-minispiele-le
 - **Techniken**: Gene (Stachel, Odem-Typ) sowie Training und Mentoren schalten **Kommandos frei**. Deren Grundwirkung gehört zum Basiswert B des Drachen, nicht zu `p`.
 - **Minispiel**: Rundenbasierte Kommandos (Angriff, Odem, Ausweichen, Abwehr, Technik).
 - **Schnittstelle zu ADR 0002**: Auch der Kampf liefert ein `p`, definiert als Anteil guter Entscheidungen im Vergleich zu einer Referenz-KI. Beide Kämpfer haben einen eigenen Korridor; NPC-Gegner und Coaches spielen mit einem `p` aus ihrer Skill-Verteilung. Die Auflösung ist deterministisch: Der Korridor skaliert die Wirksamkeit der Aktionen. Gute Taktik kann knappe Duelle drehen, aber keine deutlich überlegenen Gegner besiegen.
-- Der Kampf ist die aufwendigste Disziplin und kommt erst nach dem Kern-1.0 ([Roadmap](../roadmap.md)).
+- Der Kampf ist die aufwendigste Disziplin. Er gehört zum Kern-1.0, kommt aber erst nach dem Vertical Slice ([Roadmap](../roadmap.md)).
 - Der Coach übernimmt die Taktik mit einer KI, deren Entscheidungsqualität vom Skill abhängt.
 
 ### Weitere Disziplinen (Ideen)

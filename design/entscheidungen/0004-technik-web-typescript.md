@@ -17,7 +17,7 @@ Das Spiel besteht überwiegend aus Simulation und datenreicher Oberfläche (Stam
   - eine App folgt mit dem Vertical Slice
 - Gemeinsamer Vertrag zwischen Kern und Darstellung ist der Typ `Aussehen` (`packages/kern/src/aussehen.ts`).
 - Zielplattform zunächst der Browser; eine Desktop-Version (z. B. über Tauri) ist später möglich.
-- **Noch offen:** das UI-Framework (Svelte oder React), zu entscheiden vor Phase 3.
+- UI-Framework: Svelte 5 → [ADR 0006](0006-ui-svelte.md).
 
 ## Konsequenzen
 

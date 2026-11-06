@@ -27,7 +27,9 @@ Paket `packages/kern` (60 Loci, 67 Tests, Debug-Werkzeug `node packages/kern/wer
 - Umfangreiche Tests, inklusive statistischer Prüfung der Vererbungsverhältnisse.
 - Kleines Debug-Werkzeug zum Verpaaren und Inspizieren.
 
-## Phase 3 – Vertical Slice
+## Phase 3 – Vertical Slice *(nächster Schritt)*
+
+App mit Svelte 5 ([ADR 0006](entscheidungen/0006-ui-svelte.md)) in `packages/app`.
 
 Ein kleiner, aber vollständiger Spielausschnitt:
 
@@ -45,7 +47,7 @@ Ein kleiner, aber vollständiger Spielausschnitt:
 Der verbindliche Mindestumfang eines vollständigen Spiels. Alles andere kommt erst danach.
 
 - 4 Arten: Glutdrache, Wyvern, Funkendrache, Lindwurm (mit verdeckten Flügelanlagen)
-- 3 Disziplinen: Schau, Rennen, Zielschießen
+- 4 Disziplinen: Schau, Rennen, Zielschießen und Kampf (rundenbasierte Kommandos)
 - Rivalen als einfache Tabellen-Simulation (die Linien „driften“, statt wirklich gezüchtet zu werden)
 - Expeditionen als Händler für Wildfänge mit zufälligem Genom
 - Markt mit Sättigung, Aufträge (inkl. Gebrauchskreuzungen), Deckdienste mit Limits, Stallplätze als Kapazitätsgrenze
@@ -58,6 +60,6 @@ Der verbindliche Mindestumfang eines vollständigen Spiels. Alles andere kommt e
 
 ## Nach 1.0
 
-- weitere Arten (Frost-, Himmels-, Gezeitendrache), Kampf, Rituale für Fernhybride
+- weitere Arten (Frost-, Himmels-, Gezeitendrache), Rituale für Fernhybride
 - Futterproduktion, Habitate als eigene Ausbaustufe, Auktionen, Atavismen
 - Szenario-Modus, New Game+ und weitere Ideen aus dem [Ideen-Pool](ideen-pool.md)

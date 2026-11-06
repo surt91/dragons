@@ -9,6 +9,7 @@ Verbindliche Designentscheidungen im Format *Architecture Decision Record*: kurz
 | [0003](0003-zeitmodell.md) | Zeitmodell: 24-Wochen-Jahr, ganzjährige Verpaarung | angenommen | 2026-11-06 |
 | [0004](0004-technik-web-typescript.md) | Technik: Web mit TypeScript (npm-Workspace, Vite, Vitest) | angenommen | 2026-11-06 |
 | [0005](0005-grafik-bemalte-teile.md) | Grafik: bemalte Teile mit prozeduraler Verformung | angenommen | 2026-11-06 |
+| [0006](0006-ui-svelte.md) | UI-Framework: Svelte 5 | angenommen | 2026-11-07 |
 
 ## Vorlage
 

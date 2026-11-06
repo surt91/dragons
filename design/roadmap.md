@@ -19,9 +19,9 @@ Umgesetzt als [Grafikproben](../prototypen/grafikproben/index.html) und [Spikes]
 - Drachen-Baukasten: parametrischer Drache mit Schiebereglern, zwei Stilvarianten, Zufallsverpaarung.
 - Ziel: Stil- und Technikentscheidung absichern.
 
-## Phase 2 – Genetik-Kern (ohne Grafik) *(in Arbeit)*
+## Phase 2 – Genetik-Kern (ohne Grafik) *(abgeschlossen)*
 
-Paket `packages/kern`. Parallel dazu wird die Darstellung aus den Spikes nach TypeScript übertragen (`packages/darstellung`).
+Paket `packages/kern` (60 Loci, 67 Tests, Debug-Werkzeug `node packages/kern/werkzeuge/zuechten.ts`), siehe [Umsetzungsstand](systeme/genetik.md#umsetzungsstand-packageskern-2026-11-07). Parallel dazu wird die Darstellung aus den Spikes nach TypeScript übertragen (`packages/darstellung`).
 
 - Genom-Datenmodell, Vererbung mit Rekombination, Mendel- und polygene Gene, Epistasie, Inzuchtkoeffizient.
 - Umfangreiche Tests, inklusive statistischer Prüfung der Vererbungsverhältnisse.

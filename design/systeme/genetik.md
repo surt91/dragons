@@ -110,6 +110,26 @@ Grobe Struktur; Anzahl und Lage der Loci werden im Prototyp festgelegt. Richtwer
 | Zucht | `FERT` Fruchtbarkeit, `CLUTCH` Gelegegröße, `LIFE` Lebensdauer, `CARE` Brutpflege | polygen |
 | Gesundheit | Erbkrankheiten (siehe oben), `CONST` Konstitution (3 Loci), Last-Loci `LAST1–15` | rezessiv / polygen |
 
+## Umsetzungsstand (packages/kern, 2026-11-07)
+
+Der Genetik-Kern ist umgesetzt (Roadmap Phase 2). Wo das Konzept offen war, gilt jetzt:
+
+- **60 Loci** auf 10 Autosomen plus Z.
+- **Geteilte Modifikatoren:** Jedes Leistungsattribut hat ein Hauptgen und zwei Modifikatoren. Die Modifikatoren sind acht „Körpersystem“-Gene, die mehrere Attribute zugleich beeinflussen. Daraus ergibt sich auch die Pleiotropie (Brustkorb, Panzerschuppen, großes Gehirn).
+- **Aussehen über Formvorlagen:** Die Allele von Leibform, Kopfform und Farbschlag tragen ganze Parametersätze. Mischerbige Tiere erhalten den Mittelwert, beim Farbton auf dem Farbkreis. Glutrot × Türkis ergibt dadurch ein Olivgrün; ob das gewollt ist, ist ein Balancing-Punkt.
+- **Bauplan:** ergibt sich aus Gliedmaßen und Leibform. **Größe:** aus dem Masse-Hauptgen.
+- **Erbkrankheiten:** Glutlosigkeit, Schuppenfäule und Kümmerwuchs sind defekte Allele an bestehenden Genen, keine eigenen Loci.
+- **Zucht-Gene:** je ein vierstufiger Locus statt polygen.
+- **Mutationsrate:** 5·10⁻⁵ je Locus und Keimzelle, meist ein kleiner Schritt innerhalb einer Allel-Familie. Mischerbige Hybrid-Element-Träger fixieren das Hybrid-Allel mit 1 % je Keimzelle.
+- **Temperatur-Umkehr:** steigt linear zwischen 32 und 36 °C.
+- **Heterosis:** abhängig vom Anteil mischerbiger Loci (Wildtiere ≈ 0,45, F1 zweier Arten ≈ 0,7).
+- **Kopplung im Wildbestand:** Glutdrachen tragen Feuerdrüse und Jähzorn meist auf demselben Strang. Flügelanlage und Flügelform liegen 48 cM auseinander, damit verdeckte Flügel eines Lindwurms bei Kreuzungen wieder auftauchen können.
+- **Neues Hybrid-Element „Polarlicht“** (Licht + Wind), passend zum Polarlichtdrachen.
+- **Noch nicht umgesetzt:**
+  - Hornanzahl (`HORNN`), Flossen (`FIN`), Ausprägung und Aufzucht, Prägung durch den Brutort, Prognosen
+  - Gen-Cluster für Frost- und Gezeitendrache
+  - Darstellung von Kristallschuppen, Vierflügeligkeit und Asymmetrie (fehlt noch im Vertrag `Aussehen`)
+
 ## Datenmodell-Skizze
 
 Technologieneutral als Pseudocode – Ausgangspunkt für den Simulationskern.

@@ -1,6 +1,6 @@
 # Arten und Hybride
 
-Status: Entwurf · Verwandte Dokumente: [Genetik](genetik.md), [Attribute](attribute.md)
+Status: Entwurf · Überarbeitet nach dem [Konzept-Review](../reviews/2026-11-06-konzept-review.md) · Verwandte Dokumente: [Genetik](genetik.md), [Attribute](attribute.md)
 
 ## Grundidee: Arten sind stabile Gen-Cluster
 
@@ -29,10 +29,11 @@ Jede Art definiert:
 ```
 Ur-Drache
 ├── Schwingen-Drachen
-│   ├── Glutdrache
-│   ├── Frostdrache
-│   └── Wyvern
-│       └── Funkendrache
+│   ├── Vierschwinger (vier Beine + Flügel)
+│   │   ├── Glutdrache
+│   │   ├── Frostdrache
+│   │   └── Funkendrache
+│   └── Wyvern (zwei Beine, Flügel als Arme)
 └── Wurm-Drachen
     ├── Lindwurm
     └── Langdrachen
@@ -46,22 +47,27 @@ Die Kreuzbarkeit hängt von der **genetischen Distanz** (Anzahl der Kanten im Ve
 
 | Distanz | Beispiel | Ergebnis |
 |---|---|---|
-| 2 | Glutdrache × Wyvern, Himmelsdrache × Gezeitendrache | fruchtbare Hybride |
-| 3 | Glutdrache × Funkendrache, Lindwurm × Gezeitendrache | F1 fruchtbar, Schlupfrate reduziert |
-| 4 | Wyvern × Lindwurm, Glutdrache × Lindwurm | F1 meist steril (wie ein Maultier), selten fruchtbar |
-| ≥ 5 | Funkendrache × Himmelsdrache | nur mit Ritual/Alchemie |
+| 2 | Glutdrache × Funkendrache, Himmelsdrache × Gezeitendrache | fruchtbare Hybride |
+| 3 | Glutdrache × Wyvern, Funkendrache × Wyvern, Lindwurm × Gezeitendrache | F1 fruchtbar, Schlupfrate reduziert |
+| 4 | Wyvern × Lindwurm | F1 meist steril (wie ein Maultier), selten fruchtbar |
+| ≥ 5 | Glutdrache × Lindwurm, Funkendrache × Himmelsdrache | nur mit Ritual/Alchemie |
 | Element-Gegensatz | Glutdrache × Frostdrache (trotz Distanz 2) | zusätzlich erschwert: nur mit Ritual, instabil |
 
 Element-Gegensätze (Entwurf): Feuer ↔ Eis, Erde ↔ Wind.
+
+Die Vierschwinger bilden eine eigene Gruppe. So hängen vierbeinige Arten nicht unter dem zweibeinigen Wyvern, und Glutdrache, Wyvern und Funkendrache sind untereinander kreuzbar (wichtig für den [Vertical Slice](../roadmap.md)).
+
+Hybrid-Elemente (Blitz, Magma, Dampf) sind zunächst mischerbig und spalten auf. Reinerbig züchtbar werden sie erst über eine Mutation ([Genetik](genetik.md#mutationen-und-atavismen)).
 
 ## Beispiel-Hybride
 
 | Kreuzung | Hybrid | Besonderheit |
 |---|---|---|
-| Glutdrache × Wyvern | Glutwyvern | wendiger Feuerspucker, fruchtbar |
+| Glutdrache × Wyvern | Glutwyvern | wendiger Feuerspucker; fruchtbar, Schlupfrate reduziert |
+| Glutdrache × Funkendrache | Funkenglut | kleiner, schillernder Feuerdrache; fruchtbar |
 | Wyvern × Lindwurm | Kriechwyvern | Stummelflügel (`W/w`), gleitet statt zu fliegen; meist steril |
 | Himmelsdrache × Gezeitendrache | Sturmdrache | Element Blitz entsteht aus Wind + Wasser |
-| Glutdrache × Lindwurm | Magmawurm | Element Magma aus Feuer + Erde; meist steril |
+| Glutdrache × Lindwurm | Magmawurm | nur per Ritual; Element Magma aus Feuer + Erde |
 | Glutdrache × Frostdrache | Dampfdrache | nur per Ritual, instabil, extrem selten |
 | Funkendrache × Himmelsdrache | Polarlichtdrache | nur per Ritual; Schau-Juwel mit Schillern |
 
@@ -74,7 +80,8 @@ Element-Gegensätze (Entwurf): Feuer ↔ Eis, Erde ↔ Wind.
    - mindestens N Tiere über mindestens 3 Generationen,
    - Merkmals-Einheitlichkeit über einem Schwellenwert,
    - Inzuchtkoeffizient unter einer Obergrenze.
-5. Der Spieler **benennt die Rasse und legt ihren Standard fest**. Auf Schauen gibt es danach eine eigene Klasse – und auch Rivalen beginnen, sie zu züchten.
+5. Der **Zuchtverband leitet den Rassestandard aus den eingereichten Tieren ab** (Mittelwert und Toleranz der Merkmale). Der Spieler benennt die Rasse und gewichtet, welche Merkmale der Standard betont. Passgenau auf die eigenen Spitzentiere zuschneiden kann er ihn aber nicht.
+6. Auf Schauen gibt es danach eine eigene Klasse. Ihr Preisgeld wächst mit der Zahl der Teilnehmer, die Rasse lohnt sich also erst richtig, wenn auch Rivalen sie züchten.
 
 ## Wildfänge
 

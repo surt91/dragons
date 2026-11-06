@@ -1,6 +1,6 @@
 # Wettbewerbe
 
-Status: Entwurf · Grundsatzentscheidung: [ADR 0002](../entscheidungen/0002-minispiele-leistungskorridor-und-coaches.md) · Verwandte Dokumente: [Attribute](attribute.md)
+Status: Entwurf · Überarbeitet nach dem [Konzept-Review](../reviews/2026-11-06-konzept-review.md) · Grundsatzentscheidung: [ADR 0002](../entscheidungen/0002-minispiele-leistungskorridor-und-coaches.md) · Verwandte Dokumente: [Attribute](attribute.md)
 
 ## Grundprinzip: der Leistungskorridor
 
@@ -16,8 +16,10 @@ Ergebnis       = Korridor_min + p · (Korridor_max − Korridor_min) + kleines R
 ```
 
 - Startwerte: `u = o = 10 %`; Schau enger, Rennen weiter (siehe Disziplinen).
-- **Garantie**: Die Korridorbreite ist kleiner als der typische Abstand zwischen Qualitätsstufen. Ein hässlicher Drache kann eine Schau nicht gewinnen, und ein Spitzendrache landet auch bei völligem Versagen (`p = 0`) nicht auf dem letzten Platz.
+- **Garantie (präzisiert)**: Unterscheiden sich zwei Drachen im Basiswert um mehr als die Korridorbreite, ist ihre Reihenfolge unabhängig von `p`. Ein hässlicher Drache schlägt also nie einen deutlich schöneren, und ein Spitzendrache landet auch bei `p = 0` nicht hinter klar schwächeren Gegnern.
+- In den höheren Ligen sind die Felder ausgeglichen. Dort entscheidet `p` öfter, und das ist gewollt: Unter gleich guten Drachen zählt das Können.
 - **Balancing-Richtwert**: In einem Feld von 8 Teilnehmern macht gutes Spiel typischerweise 1–3 Plätze aus.
+- **Kalibrierung der Minispiele**: Ein durchschnittlicher Spieler soll etwa `p ≈ 0,5` erreichen, ein geübter `p ≈ 0,8`. Die Coach-Formel ist darauf abgestimmt.
 - **Das Minispiel misst die Ausführungsqualität relativ zum eigenen Drachen**, nicht absolut. Mit einem langsamen Drachen kann man im Rennen-Minispiel trotzdem `p = 1` erreichen – schneller als sein Korridor erlaubt wird er dadurch aber nicht.
 
 ### Idee: Bindung erweitert den Korridor nach oben
@@ -31,11 +33,17 @@ Ein Drache, der seinem Züchter vertraut, setzt Kommandos besser um: Hohe Bindun
 | Kein Coach für die Disziplin | Der Spieler spielt das Minispiel. |
 | Coach angestellt | Vor jedem Start wählbar: **selbst spielen** oder **Coach übernimmt** (automatische Auflösung). |
 
+### Gegen Minispiel-Ermüdung
+
+- **Stallbursche ab Spielbeginn**: Ein günstiger Einsteiger-Coach (Skill 0, `p̄ ≈ 0,30`) ist von Anfang an im Gestüt und kann alle Disziplinen automatisch auflösen. So gilt [ADR 0002](../entscheidungen/0002-minispiele-leistungskorridor-und-coaches.md) weiter (automatisch nur mit Personal), aber niemand muss jeden Start spielen. Echte Coaches heben den Erwartungswert.
+- **Nennungslimit**: höchstens drei Starts pro Veranstaltung und Gestüt. Das hält die Saison überschaubar und zwingt zur Auswahl der besten Drachen.
+- **Assistenzmodus** (Barrierefreiheit): In den Einstellungen lässt sich `p` fest auf 0,5 setzen, ohne Coach-Kosten. Das ist neutral fürs Balancing, weil es dem durchschnittlichen Spieler entspricht, und hilft bei Rhythmus- oder Feinmotorik-Hürden.
+
 ### Coaches
 
-- Ein Coach pro Disziplin: **Arenameister** (Kampf), **Schau-Handler** (Schau), **Flugjockey** (Rennen), **Schießmeister** (Zielschießen).
+- Ein Coach pro Disziplin: **Arenameister** (Kampf), **Schau-Handler** (Schau), **Flugjockey** (Rennen), **Schießmeister** (Zielschießen). Coaches trainieren die Drachen in ihrer Disziplin und betreuen ihre Starts.
 - **Skill 1–10** bestimmt die Verteilung von `p`:
-  - Erwartungswert z. B. `p̄ = 0,30 + 0,06 · Skill` (Skill 1 → 0,36; Skill 10 → 0,90).
+  - Erwartungswert z. B. `p̄ = 0,30 + 0,06 · Skill` (Stallbursche mit Skill 0 → 0,30; Skill 1 → 0,36; Skill 10 → 0,90).
   - Die Streuung sinkt mit steigendem Skill.
   - Ein sehr guter Spieler kann also mehr herausholen als ein Spitzencoach, aber der Spitzencoach ist verlässlich.
 - Coaches sammeln Erfahrung und steigen im Skill.
@@ -75,8 +83,10 @@ Ein Drache, der seinem Züchter vertraut, setzt Kommandos besser um: Hohe Bindun
 - Turnierregeln: Wer aufgibt oder zu viel Schaden nimmt, verliert. Kein Tod; Verletzungen brauchen Heilzeit.
 - Elemente-Rad (Entwurf): Feuer > Eis > Wind > Erde > Wasser > Feuer; Gift und Licht als Sonderfälle.
 - Größe vs. Wendigkeit: Schwere Drachen treffen hart, wendige weichen aus.
-- Techniken aus der Genetik (Stachel, Odem-Typ) und aus dem Training (gelernte Manöver).
-- **Minispiel**: Rundenbasierte Kommandos (Angriff, Odem, Ausweichen, Abwehr, Technik). Der Leistungskorridor wirkt hier auf die Wirksamkeit der Aktionen: Gute Taktik kann knappe Duelle drehen, aber keine deutlich überlegenen Gegner besiegen.
+- **Techniken**: Gene (Stachel, Odem-Typ) sowie Training und Mentoren schalten **Kommandos frei**. Deren Grundwirkung gehört zum Basiswert B des Drachen, nicht zu `p`.
+- **Minispiel**: Rundenbasierte Kommandos (Angriff, Odem, Ausweichen, Abwehr, Technik).
+- **Schnittstelle zu ADR 0002**: Auch der Kampf liefert ein `p`, definiert als Anteil guter Entscheidungen im Vergleich zu einer Referenz-KI. Beide Kämpfer haben einen eigenen Korridor; NPC-Gegner und Coaches spielen mit einem `p` aus ihrer Skill-Verteilung. Die Auflösung ist deterministisch: Der Korridor skaliert die Wirksamkeit der Aktionen. Gute Taktik kann knappe Duelle drehen, aber keine deutlich überlegenen Gegner besiegen.
+- Der Kampf ist die aufwendigste Disziplin und kommt erst nach dem Kern-1.0 ([Roadmap](../roadmap.md)).
 - Der Coach übernimmt die Taktik mit einer KI, deren Entscheidungsqualität vom Skill abhängt.
 
 ### Weitere Disziplinen (Ideen)

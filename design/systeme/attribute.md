@@ -1,6 +1,6 @@
 # Attribute
 
-Status: Entwurf · Verwandte Dokumente: [Genetik](genetik.md), [Aufzucht](aufzucht.md), [Wettbewerbe](wettbewerbe.md)
+Status: Entwurf · Überarbeitet nach dem [Konzept-Review](../reviews/2026-11-06-konzept-review.md) · Verwandte Dokumente: [Genetik](genetik.md), [Aufzucht](aufzucht.md), [Wettbewerbe](wettbewerbe.md)
 
 ## Potenzial und Ausprägung
 
@@ -13,7 +13,7 @@ Dazu kommt die **Tagesform** (Stimmung, Gesundheit, Müdigkeit), die den Wert im
 
 Skala (Entwurf): 0–100 pro Attribut; Art-Basiswerte zwischen 20 und 60, Spitzenlinien erreichen 90+.
 
-Welche Werte der Spieler genau sieht, hängt von seinen Geräten und Wissenschaftlern ab ([Forschung und Wissen](forschung-und-wissen.md)). Ohne Werkzeuge gibt es nur grobe Beschreibungen („kräftig“, „flink“).
+Welche Werte der Spieler genau sieht, hängt von seinen Geräten und Wissenschaftlern ab ([Forschung und Wissen](forschung-und-wissen.md)). Ohne Werkzeuge zeigt das Spiel jedes Attribut in **fünf Stufen** (sehr schwach, schwach, mittel, stark, sehr stark). Das ist grob, reicht aber, um gezielt zu selektieren. Der Messstand liefert exakte Zahlen.
 
 ## Attributliste
 
@@ -57,6 +57,31 @@ Welche Werte der Spieler genau sieht, hängt von seinen Geräten und Wissenschaf
 ### Zucht
 
 Fruchtbarkeit, Gelegegröße, Lebensdauer, Brutpflege-Instinkt.
+
+## Attribute und Gene
+
+| Attribut | Gene ([Gen-Katalog](genetik.md#gen-katalog-erster-entwurf)) | Weitere Einflüsse |
+|---|---|---|
+| Stärke | `STR` | Futter (Protein), Training |
+| Masse | `MASS`, Leibform `BODY` | Futter (Über-/Unterversorgung) |
+| Panzerung | `ARM` | Futter (Mineralien) |
+| Ausdauer | `END` | Futter (Fett), Training |
+| Geschwindigkeit | `SPD`, Bauplan | Masse, Training |
+| Wendigkeit | `AGI`, Flügelform | Masse, Training |
+| Odem-Kraft | `BRK`, Drüse `GLAND`, Element `ELEM` | Futter (Elementarstoff), Brutort |
+| Odem-Reichweite | `BRW`, `GLAND` | Training |
+| Präzision | `PRE` | Gelassenheit, Training |
+| Konstitution | `CONST`, Last-Loci, Erbkrankheiten | Heterosis, Pflege |
+| Farbe | `HUE`, `SAT`, `MEL`, `ALB`, `IRI` | Futter-Pigmente |
+| Muster | `PAT`, `PSCALE`, `PCONT` | – |
+| Glanz | – | Futter, Pflege |
+| Symmetrie | Last-Loci, Erbkrankheiten | Krankheit, Mangelernährung |
+| Form | `HORN`, `HORNN`, `CREST`, `SNOUT`, `WSPAN`, `WSHAPE`, `BODY` | Wachstumsfenster |
+| Seltenheit | abgeleitet aus der Häufigkeit der Allele | – |
+| Wesen | `BRAVE`, `AGGR`, `CALM`, `AMBI` | Bindung, Haltung |
+| Intelligenz | `INT` | Mentoren |
+| Bindung | – | Pflege, gemeinsame Zeit |
+| Zucht | `FERT`, `CLUTCH`, `LIFE`, `CARE` | Heterosis, Alter |
 
 ## Bedeutung für Wettbewerbe
 

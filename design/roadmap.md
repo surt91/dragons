@@ -27,21 +27,33 @@ Status: Entwurf
 
 Ein kleiner, aber vollständiger Spielausschnitt:
 
-- 3 Arten (Glutdrache, Wyvern, Lindwurm) inklusive Hybride
+- 3 Arten (Glutdrache, Wyvern, Funkendrache), untereinander kreuzbar – Schau-Spezialist, Renn-Spezialist und Allrounder
 - Brut mit Temperatur, Lebensphasen, Fütterung mit 4–5 Futtersorten
 - 2 Wettbewerbe: **Schau** und **Rennen**, je mit Minispiel und Coach
 - 3–4 Geräte und 1–2 Wissenschaftler
 - einfacher Markt (Kaufen, Verkaufen)
 - Speichern und Laden
+- Barrierefreiheit von Anfang an: Assistenzmodus für Minispiele, Farbgene immer auch mit Namen oder Symbol
+- Start-Gestüt mit Lehrgen als Grundlage für das Tutorial
 
-## Phase 4 – Ausbau
+## Phase 4 – Kern-1.0
 
-- weitere Arten, Zielschießen, Kampf
-- Rivalen-Gestüte, Aufträge, Moden, Auktionen, Deckdienste
-- Gestüt-Ausbau, Habitate, Futterproduktion
-- Rasse-Anerkennung, Mutationen, Atavismen, Codex
+Der verbindliche Mindestumfang eines vollständigen Spiels. Alles andere kommt erst danach.
 
-## Phase 5 – Feinschliff
+- 4 Arten: Glutdrache, Wyvern, Funkendrache, Lindwurm (mit verdeckten Flügelanlagen)
+- 3 Disziplinen: Schau, Rennen, Zielschießen
+- Rivalen als einfache Tabellen-Simulation (die Linien „driften“, statt wirklich gezüchtet zu werden)
+- Expeditionen als Händler für Wildfänge mit zufälligem Genom
+- Markt mit Sättigung, Aufträge (inkl. Gebrauchskreuzungen), Deckdienste mit Limits, Stallplätze als Kapazitätsgrenze
+- vollständiges Labor (Geräte und Wissenschaftler), Rasse-Anerkennung, Mutationen, Codex
 
-- Balancing, Sound, Tutorial, Barrierefreiheit
+## Phase 5 – Feinschliff und Veröffentlichung
+
+- Balancing, Sound, Tutorial-Feinschliff
 - Veröffentlichung (je nach Projektziel)
+
+## Nach 1.0
+
+- weitere Arten (Frost-, Himmels-, Gezeitendrache), Kampf, Rituale für Fernhybride
+- Futterproduktion, Habitate als eigene Ausbaustufe, Auktionen, Atavismen
+- Szenario-Modus, New Game+ und weitere Ideen aus dem [Ideen-Pool](ideen-pool.md)

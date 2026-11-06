@@ -1,6 +1,6 @@
 # Forschung und Wissen
 
-Status: Entwurf · Grundsatzentscheidung: [ADR 0001](../entscheidungen/0001-genetik-sichtbar-durch-geraete-und-wissenschaftler.md)
+Status: Entwurf · Überarbeitet nach dem [Konzept-Review](../reviews/2026-11-06-konzept-review.md) · Grundsatzentscheidung: [ADR 0001](../entscheidungen/0001-genetik-sichtbar-durch-geraete-und-wissenschaftler.md)
 
 ## Grundidee
 
@@ -13,28 +13,32 @@ So wird der Ausbau des Labors selbst zum Fortschritt: Das Spiel beginnt intuitiv
 - Aussehen (Farbe, Muster, Form) – der Drache selbst
 - Name, Alter, Geschlecht (nach dem Schlupf), grobe Art bzw. Mischlingsgrad
 - Eltern und Großeltern (Namen)
-- Grobe Beschreibungen statt Zahlen: „kräftig“, „flink“, „etwas nervös“
+- Attribute in **fünf Stufen** statt exakter Zahlen (sehr schwach … sehr stark)
+- Das **Zuchtbuch** über drei Generationen, inklusive Inzuchtkoeffizient
 - Wettbewerbsergebnisse
 
-Im **Zuchtnotizbuch** kann der Spieler eigene Beobachtungen und Vermutungen festhalten – auch ohne Geräte lässt sich durch geschickte Testverpaarungen viel herausfinden.
+### Damit das Puzzle von Anfang an trägt
+
+- **Lehrgen**: Das Start-Gestüt enthält ein klar sichtbares Mendel-Merkmal (z. B. Albino oder Hornform), dessen Erbgang sich schon in den ersten Generationen beobachten lässt. Das Tutorial baut darauf auf.
+- **Testverpaarung mit Schlussfolgerung**: Das **Zuchtnotizbuch** wertet Verpaarungen aus. Verpaart der Spieler ein Tier mit einem bekannten Reinerbigen (Rückkreuzung), trägt das Notizbuch den erschlossenen Genotyp automatisch ein: grau als „erschlossen“ statt „?“. Das gilt nur für Mendel-Gene. So ist Säule 1 ohne ein einziges Gerät spielbar, und Geräte werden zur Abkürzung, nicht zur Voraussetzung.
+- Eigene Notizen und Vermutungen kann der Spieler zusätzlich festhalten.
 
 ## Informationsebenen
 
 | Ebene | Inhalt |
 |---|---|
-| 0 – Beobachtung | siehe oben |
+| 0 – Beobachtung | siehe oben (Aussehen, fünf Stufen, Zuchtbuch, erschlossene Genotypen) |
 | 1 – Messwerte | exakte Ausprägung der Attribute |
 | 2 – Potenzial | genetische Obergrenze der Attribute |
 | 3 – Genotyp | Allele einzelner Gengruppen, inkl. verdeckter Anlagen |
 | 4 – Prognosen | Wahrscheinlichkeiten für den Nachwuchs einer Verpaarung |
-| 5 – Tiefenwissen | Kopplungskarte, Inzuchtkoeffizient, Mutationen |
+| 5 – Tiefenwissen | Kopplungskarte, Herkunft der Allele, Mutationen |
 
 ## Geräte (je eines pro Detail)
 
 | Gerät | Zeigt | Ebene |
 |---|---|---|
 | **Messstand** (Waage, Maßband, Flugmesser) | exakte Attributwerte | 1 |
-| **Brutregler mit Thermometer** | exakte Bruttemperatur und Geschlechtsprognose | 1 |
 | **Schierlampe** | Blick ins Ei: Geschlecht, Vitalität, Elementanlage | 1 |
 | **Knochenleuchte** | Potenzial der Leistungsattribute | 2 |
 | **Pigmentprisma** | Farbgene (Grundton, Melanin, Albino, Schillern) | 3 |
@@ -45,9 +49,11 @@ Im **Zuchtnotizbuch** kann der Spieler eigene Beobachtungen und Vermutungen fest
 | **Gemütspendel** | Wesens-Gene | 3 |
 | **Blutprobenkasten** | Trägerstatus für Erbkrankheiten | 3 |
 | **Erbfolge-Abakus** | Wahrscheinlichkeiten für Nachkommen – **nur für Gene, die man bereits sehen kann** | 4 |
-| **Zuchtbuch-Archiv** | Stammbaum über viele Generationen, Inzuchtkoeffizient | 5 |
+| **Zuchtbuch-Archiv** | Stammbaum über beliebig viele Generationen, Herkunft jedes Allels | 5 |
 | **Kartentisch der Erbfolge** | Kopplungskarte (Lage der Gene, Crossing-over-Raten) | 5 |
 | **Funkenkammer** | erkennt neue Mutationen und Atavismen | 5 |
+
+Geräte untersuchen jedes neue Tier **automatisch beim Zugang**; es gibt kein Einzelscannen. Der frühere „Brutregler“ ist kein Informationsgerät mehr, sondern Teil der [Brutkammer](wirtschaft-und-progression.md#gestüt-ausbau).
 
 Wichtiges Detail: Der Erbfolge-Abakus rechnet nur mit dem, was der Spieler schon weiß. Unbekannte Gene erscheinen in der Prognose als „?“. Je besser das Labor, desto präziser die Prognose.
 
@@ -70,17 +76,26 @@ Wissenschaftler sind der **alternative Weg** zu denselben Informationen. Sie hab
 
 | | Gerät | Wissenschaftler |
 |---|---|---|
-| Kosten | einmalige Investition (+ kleine Kosten je Untersuchung) | laufendes Gehalt |
+| Kosten | einmalige Investition | laufendes Gehalt |
 | Abdeckung | genau ein Bereich | ein Fachgebiet (mehrere Bereiche) |
 | Genauigkeit | exakt | abhängig vom Level: Anfänger geben Spannen an („70–85 % Träger“), Experten exakte Werte |
-| Extras | – | Interpretation und Empfehlungen („Diese Verpaarung festigt das Hornmuster“), Zusatzfähigkeiten (Heilen, Rituale) |
-| Zeit | Untersuchung dauert je Drache etwas | arbeitet laufend für das ganze Gestüt |
+| Extras | – | Erklärungen statt fertiger Lösungen („Beide tragen das Albino-Allel, also wird etwa jedes vierte Ei ein Albino“), Zusatzfähigkeiten (Heilen, Rituale) |
+| Arbeitsweise | untersucht jedes neue Tier automatisch | arbeitet laufend für das ganze Gestüt |
 
 **Kombination**: Ein Wissenschaftler mit passendem Gerät arbeitet schneller und schaltet Zusatzfunktionen frei (z. B. Anatomin + Skelettspiegel → Vorhersage der Endgröße eines Schlüpflings).
+
+## Fremde Tiere
+
+Geräte und Wissenschaftler untersuchen nur Tiere im eigenen Gestüt. Sonst würde ein volles Labor den Markt zur Lösungsmaschine machen.
+
+- Vor einem Kauf oder Deckdienst sieht man das Aussehen und die **Zertifikate** des Verkäufers für einzelne Bereiche, z. B. „frei von Glutlosigkeit“ oder „reinerbig für Hornform“. Zertifikate erhöhen den Preis.
+- Das **Verbandsregister** veröffentlicht Stammbäume und Titel von Champions. Das sind Teilinformationen, die sich mit eigenem Wissen kombinieren lassen.
 
 ## Darstellung im Spiel (Entwurf)
 
 - **Genom-Ansicht**: Chromosomen als Leisten, Loci als Felder; unbekannte Loci als „?“, bekannte mit Allel-Symbolen. Verdeckte (epistatisch maskierte) Gene werden besonders markiert.
 - **Prognose-Ansicht**: Für Mendel-Gene Prozentwerte („25 % Albino“), für polygene Merkmale Verteilungen (Histogramm der erwarteten Stärke).
+- **Polygene Merkmale**: zunächst als Summe je Strang (mütterlich/väterlich), Einzelloci erst mit dem Kartentisch der Erbfolge.
+- **Farbgene** werden immer auch mit Namen oder Symbol gezeigt, nie nur als Farbfläche (Barrierefreiheit bei Farbfehlsichtigkeit).
 - **Stammbaum-Ansicht**: Generationen, Titel, Inzuchtkoeffizient, Trägerstatus farblich markiert.
 - **Codex**: sammelt entdeckte Gene, Allele, Hybride, Mutationen und Rassen.

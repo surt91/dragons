@@ -1,6 +1,6 @@
 # Genetik und Vererbung
 
-Status: Entwurf · Verwandte Dokumente: [Arten und Hybride](arten-und-hybride.md), [Attribute](attribute.md), [Forschung und Wissen](forschung-und-wissen.md)
+Status: Entwurf · Überarbeitet nach dem [Konzept-Review](../reviews/2026-11-06-konzept-review.md) · Verwandte Dokumente: [Arten und Hybride](arten-und-hybride.md), [Attribute](attribute.md), [Forschung und Wissen](forschung-und-wissen.md)
 
 ## Ziele
 
@@ -25,7 +25,7 @@ Status: Entwurf · Verwandte Dokumente: [Arten und Hybride](arten-und-hybride.md
 |---|---|---|---|
 | Dominant / rezessiv | Ein Allel überdeckt das andere | Albino (rezessiv) erscheint bei zwei normal gefärbten Eltern | Verdeckte Träger, Überraschungen |
 | Intermediär / kodominant | Beide Allele wirken | Rot × Blau → Violett bzw. gefleckt; Flügel `W/w` → Stummelflügel | Neue Kombinationen gezielt züchtbar |
-| Polygen (quantitativ) | Viele Loci addieren kleine Beiträge | Stärke = Basis der Art + Summe aus 6 Loci | Langsame, stetige Verbesserung |
+| Polygen (quantitativ) | Wenige Loci mit ungleicher Wirkung addieren sich | Stärke = Basis der Art + 1 Hauptgen + 2 Modifikatoren | Sichtbare Sprünge, dazu Feinschliff |
 | Epistasie | Ein Gen maskiert andere | `w/w` (flügellos) verdeckt alle Flügelform-Gene | Verlorenes kehrt durch Kreuzung zurück |
 | Pleiotropie | Ein Gen wirkt auf mehrere Merkmale | Breiter Brustkorb: Odem ↑, Wendigkeit ↓ | Zielkonflikte |
 | Kopplung | Nahe Loci werden gemeinsam vererbt | Feuerdrüse neben Jähzorn-Gen | „Ballast“ beim Einkreuzen, wertvolle Rekombinanten |
@@ -44,15 +44,14 @@ Status: Entwurf · Verwandte Dokumente: [Arten und Hybride](arten-und-hybride.md
 
 - **ZW-System** wie bei Vögeln und Reptilien: Weibchen ZW, Männchen ZZ. Gene auf dem Z-Chromosom vererben sich geschlechtsgebunden.
 - **Temperatur-Umkehr**: Hohe Bruttemperaturen können genetische ZZ-Männchen zu fruchtbaren Weibchen umkehren – ein Phänomen, das es bei echten Bartagamen gibt. Das gibt der Brutsteuerung strategisches Gewicht ([Aufzucht](aufzucht.md#brut)).
+- **Vererbung umgekehrter Weibchen**: Ein temperatur-umgekehrtes ZZ-Weibchen gibt nur Z-Chromosomen weiter. Mit einem ZZ-Männchen verpaart, ist der gesamte Nachwuchs genetisch männlich (ZZ); ob daraus Weibchen schlüpfen, entscheidet wieder die Bruttemperatur. Damit lassen sich Z-gebundene Merkmale gezielt über die Mutterlinie weitergeben, und das Geschlechterverhältnis wird zu einer echten Brutentscheidung.
 
 ## Inzucht
 
 - Für jeden Drachen wird aus dem Stammbaum ein **Inzuchtkoeffizient** (nach Wright) berechnet.
 - **Vorteil**: Höhere Reinerbigkeit → Merkmale werden fixiert, der Nachwuchs wird vorhersagbarer.
-- **Nachteile (Inzuchtdepression)**:
-  - Rezessive Erbkrankheiten treten häufiger zutage.
-  - Fruchtbarkeit, Schlupfrate und Konstitution sinken.
-  - Die **Symmetrie** sinkt – sichtbar und auf Schauen bestraft.
+- **Nachteile entstehen emergent, nicht als pauschaler Malus**: Neben den benannten Erbkrankheiten gibt es 10–15 verdeckte **Last-Loci** mit rezessiven Kleinwirkungen auf Fruchtbarkeit, Schlupfrate, Konstitution und **Symmetrie** (sichtbar und auf Schauen bestraft). Wildtiere tragen sie meist mischerbig, Inzucht macht sie reinerbig. Die Inzuchtdepression ist damit dasselbe Puzzle wie der Rest: Träger erkennen (Blutprobenkasten), gezielt auskreuzen.
+- Der Inzuchtkoeffizient ist eine **Anzeige und Frühwarnung**, er verursacht selbst keine Effekte. Er steht schon im einfachen Zuchtbuch ([Forschung und Wissen](forschung-und-wissen.md)).
 - Gegenmittel: **frisches Blut** durch Wildfänge, Zukäufe oder Deckdienste.
 
 ### Erbkrankheiten (erste Ideen)
@@ -67,7 +66,8 @@ Status: Entwurf · Verwandte Dokumente: [Arten und Hybride](arten-und-hybride.md
 
 ## Heterosis
 
-- Kreuzungen genetisch weit entfernter Linien bringen in der ersten Generation einen **Vitalitätsbonus** (Konstitution, Fruchtbarkeit, leichtes Plus auf Leistungswerte).
+- Kreuzungen genetisch weit entfernter Linien bringen in der ersten Generation einen **Vitalitätsbonus** auf Konstitution, Fruchtbarkeit und Schlupfrate – bewusst **nicht** auf Leistungsattribute. Sonst wäre „zwei Inzuchtlinien halten und nur F1 starten lassen“ die dominante Strategie und würde dem Ziel einer reinerbigen Rasse entgegenlaufen.
+- F1-Kreuzungen haben trotzdem ihren Platz: als **Gebrauchskreuzungen** für Aufträge, die Leistung statt Rassereinheit verlangen ([Wirtschaft](wirtschaft-und-progression.md#aufträge)).
 - Der Effekt verfliegt in den Folgegenerationen, wenn die Linien wieder enger werden.
 
 ## Mutationen und Atavismen
@@ -76,6 +76,7 @@ Status: Entwurf · Verwandte Dokumente: [Arten und Hybride](arten-und-hybride.md
 - Mutationen erzeugen meist kleine Verschiebungen, selten völlig neue Allele (z. B. Kristallschuppen, zweiter Kopf).
 - **Atavismen** sind rezessive Ur-Allele, die in Wildpopulationen in sehr geringer Frequenz vorkommen. Wer sie sammelt und kombiniert, kann Ur-Merkmale wiederbeleben.
 - Optional: Umweltfaktoren (seltenes Futter, besondere Brutorte) erhöhen die Mutationsrate leicht.
+- **Hybrid-Elemente fixieren**: Elemente wie Blitz (Wind/Wasser) oder Magma (Feuer/Erde) entstehen kodominant aus zwei verschiedenen Allelen. Sie spalten in der F2 deshalb immer wieder auf (1 : 2 : 1) – eine bewusste Mendel-Lektion. Bei mischerbigen Trägern entsteht mit kleiner Wahrscheinlichkeit per Mutation ein echtes, reinerbig züchtbares Allel (`Blitz`, `Magma` …), das die Funkenkammer erkennt. Erst damit kann eine Linie mit Hybrid-Element als Rasse anerkannt werden.
 
 ## Prägung durch die Umwelt (Epigenetik light)
 
@@ -89,9 +90,13 @@ Status: Entwurf · Verwandte Dokumente: [Arten und Hybride](arten-und-hybride.md
 - Ältere Drachen im Gestüt geben ihr Können an junge weiter – Champions bleiben auch im Ruhestand wertvoll.
 - Die Lernfähigkeit (Intelligenz) ist wiederum genetisch.
 
+## Herkunft der Allele
+
+Jedes Allel trägt seine Herkunft, z. B. „Wildfang Nebelmoor, Jahr 3“ oder „Mutation bei Glutherz, Jahr 7“. Die Stammbaum-Ansicht zeigt, woher ein Merkmal stammt. Das gibt Stoff für Geschichten und den Codex und kostet kaum Aufwand.
+
 ## Gen-Katalog (erster Entwurf)
 
-Grobe Struktur; Anzahl und Lage der Loci werden im Prototyp festgelegt. Richtwert: 40–80 Loci insgesamt.
+Grobe Struktur; Anzahl und Lage der Loci werden im Prototyp festgelegt. Richtwert: 40–60 Loci insgesamt, davon 10–15 verdeckte Last-Loci. Polygene Merkmale haben je **ein Hauptgen und zwei Modifikatoren** (z. B. `STR-H`, `STR-M1`, `STR-M2`). Angezeigt werden sie zunächst als Summe je Strang (mütterlich/väterlich), Einzelloci erst mit dem Kartentisch der Erbfolge.
 
 | Gruppe | Loci (Beispiele) | Typ |
 |---|---|---|
@@ -100,10 +105,10 @@ Grobe Struktur; Anzahl und Lage der Loci werden im Prototyp festgelegt. Richtwer
 | Element | `ELEM` Elementtyp (Feuer, Eis, Gift, Wasser, Wind, Erde, Licht), `GLAND` Drüsenfunktion | kodominant, rezessive Defekte |
 | Farbe | `HUE` Grundton, `SAT` Sättigung, `MEL` Melanin (Melanismus), `ALB` Albino, `IRI` Schillern (Z-gebunden) | polygen + Mendel |
 | Muster | `PAT` Mustertyp, `PSCALE` Mustergröße, `PCONT` Kontrast | Parameter für prozedurale Muster |
-| Leistung | `STR1–6` Stärke, `END1–6` Ausdauer, `AGI1–6` Wendigkeit, `SPD1–6` Geschwindigkeit, `ARM1–4` Panzerung, `BRE1–4` Odem, `PRE1–4` Präzision | polygen |
-| Wesen | `BRAVE` Mut, `AGGR` Aggression, `CALM` Gelassenheit, `AMBI` Ehrgeiz, `INT1–4` Intelligenz | polygen, teils gekoppelt |
+| Leistung | `STR` Stärke, `MASS` Masse, `END` Ausdauer, `AGI` Wendigkeit, `SPD` Geschwindigkeit, `ARM` Panzerung, `BRK` Odem-Kraft, `BRW` Odem-Reichweite, `PRE` Präzision – je 3 Loci | polygen |
+| Wesen | `BRAVE` Mut, `AGGR` Aggression, `CALM` Gelassenheit, `AMBI` Ehrgeiz, `INT` Intelligenz (3 Loci) | polygen, teils gekoppelt |
 | Zucht | `FERT` Fruchtbarkeit, `CLUTCH` Gelegegröße, `LIFE` Lebensdauer, `CARE` Brutpflege | polygen |
-| Gesundheit | Erbkrankheiten (siehe oben), `CONST1–4` Konstitution | rezessiv / polygen |
+| Gesundheit | Erbkrankheiten (siehe oben), `CONST` Konstitution (3 Loci), Last-Loci `LAST1–15` | rezessiv / polygen |
 
 ## Datenmodell-Skizze
 
@@ -132,6 +137,6 @@ function express(genome: Genome, upbringing: Upbringing): Phenotype;
 
 ## Offene Punkte
 
-- Wie viele Loci insgesamt? Genug für Tiefe, wenig genug für eine verständliche Gen-Ansicht.
+- Wie viele Loci insgesamt? Genug für Tiefe, wenig genug für eine verständliche Gen-Ansicht (Richtwert jetzt 40–60).
 - Heritabilität je Merkmal: Wie stark wirkt die Umwelt im Vergleich zur Genetik?
 - Wie häufig dürfen Mutationen sein, damit sie besonders bleiben?

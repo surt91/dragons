@@ -29,3 +29,11 @@ Lose Ideen, die noch keinen festen Platz im Design haben. Was übernommen wird, 
 - Zuchtnotizbuch für eigene Hypothesen
 - Zuchtziele definieren und vom Spiel markieren lassen, welche Drachen passen
 - Vergleichsansicht für zwei Drachen nebeneinander
+
+## Aus dem Konzept-Review (2026-11-06)
+
+- **Erbgelehrte als Schlussfolgerungsmaschine**: Statt nur Gene zu enthüllen, berechnet sie aus Stammbaum und Aussehen Wahrscheinlichkeiten für unbekannte Allele (Bayes über den Stammbaum). Damit unterscheiden sich Wissenschaftler qualitativ von Geräten. Aufwand: hoch.
+- **Szenario-/Rätselmodus**: vorgegebenes Start-Gestüt und ein Ziel in N Jahren („Züchte einen weißen Vierhörner“). Dient zugleich als Tutorial-Leiter und als Endgame-Inhalt.
+- **Lebendes Rassebuch**: Standards driften mit den Moden; geschlossene Zuchtbücher erzeugen Inzuchtdruck und erfordern beantragte Einkreuzprogramme.
+- **Vermächtnis**: Ruheständler und verstorbene Champions geben dauerhafte Ruf- und Mentorboni; Titel-Ahnenreihe im Namen („Ch. Glutherz, Enkel der Ch. Aschenflamme“).
+- **New Game+**: Die eigene anerkannte Rasse wird in der nächsten Partie zur Wildpopulation oder Grundart.

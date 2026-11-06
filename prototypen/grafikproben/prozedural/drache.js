@@ -348,7 +348,7 @@
     teile.glanz = poly(band(koerper, 0.3, 0.78, Math.round(nT * 0.3 * proSeg), iKopf));
 
     // --- Rückenkamm
-    const ruecken = [];
+    const ruecken = [], rueckenRoh = [];
     const iR0 = Math.round(nT * 0.32 * proSeg), iR1 = iKopf - Math.round(proSeg * 0.8);
     let abstand = 0;
     const schritt = Math.max(5, g.rueckenGroesse * (g.rueckenTyp === 'maehne' ? 0.7 : g.rueckenTyp === 'platten' ? 1.5 : 1.05));
@@ -364,6 +364,7 @@
       const breite = schritt * (g.rueckenTyp === 'platten' ? 0.62 : 0.5);
       const b1 = V.sub(V.add(basis, V.mul(t, -breite)), V.mul(n, 2));
       const b2 = V.sub(V.add(basis, V.mul(t, breite)), V.mul(n, 2));
+      rueckenRoh.push({ basis, n, t, h, breite });
       if (g.rueckenTyp === 'stacheln') {
         const spitze = V.add(V.add(basis, V.mul(n, h)), V.mul(t, -h * 0.45));
         ruecken.push(merke([b1, spitze, b2]));
@@ -380,6 +381,7 @@
         ruecken.push(merke([b1, spitze, mitte1, b2]));
       }
     }
+    teile.rueckenRoh = rueckenRoh;
     teile.ruecken = ruecken.map((pts) => (g.rueckenTyp === 'stacheln' ? poly(pts) : glatt(pts, true, 5)));
 
     // --- Schwanzspitze
@@ -408,6 +410,7 @@
       if (pts) {
         const welt_pts = merke(pts.map(([x, y]) => welt(x * w, y * w)));
         teile.spitze = glattForm ? glatt(welt_pts, true, 6) : poly(welt_pts);
+        teile.spitzeRoh = { p, d, w, typ: g.schwanzSpitze };
       }
     }
 
@@ -438,7 +441,7 @@
       ];
       const roe = roehre(ctrlBein, 7);
       const ziel = fern ? teile.beine.fern : teile.beine.nah;
-      const krallen = [];
+      const krallen = [], krallenPts = [];
       for (let k = 0; k < 3; k++) {
         const b = V.add(fuss, [zehR * 0.3 - k * zehR * 0.9, -zehR * 0.35 + k * 0.6]);
         const kl = zehR * (1.5 - k * 0.2);
@@ -446,8 +449,9 @@
           ? [V.add(b, [0, zehR * 0.5]), V.add(b, [kl * 0.8, -kl * 0.2]), V.add(b, [kl * 0.3, -kl * 0.9]), V.add(b, [0, -zehR * 0.4])]
           : [V.add(b, [0, zehR * 0.55]), V.add(b, [kl * 0.9, zehR * 0.1]), V.add(b, [kl * 1.25, -zehR * 0.75]), V.add(b, [0, -zehR * 0.55])];
         krallen.push(poly(merke(pts)));
+        krallenPts.push(pts);
       }
-      ziel.push({ d: poly(merke(umriss(roe, true, true))), roehre: roe, schatten: poly(band(roe, -1.02, -0.1)), krallen: krallen.join('') });
+      ziel.push({ d: poly(merke(umriss(roe, true, true))), roehre: roe, schatten: poly(band(roe, -1.02, -0.1)), krallen: krallen.join(''), krallenPts });
     };
     const vorderAnker = Math.min(iKopf - proSeg, iSchulter + Math.round(proSeg * 0.4));
     const hinterAnker = iHuefte + Math.round(proSeg * 0.55);
@@ -489,7 +493,12 @@
         ];
         const dz = V.add(W, V.mul(V.dir(55 + heb), S * 0.08));
         const daumen = poly([V.add(W, V.mul(V.dir(145 + heb), 4 * k)), dz, V.add(W, V.mul(V.dir(-30 + heb), 4 * k))]);
-        return { haut: d, knochen: knochen.join(''), daumen };
+        const quad = (a, c, b, n = 8) => Array.from({ length: n }, (_, j) => { const u = (j + 1) / n; return V.add(V.add(V.mul(a, (1 - u) ** 2), V.mul(c, 2 * u * (1 - u))), V.mul(b, u * u)); });
+        let hautPts = [R, E, W, F[0]];
+        for (let j = 1; j < F.length; j++) hautPts = hautPts.concat(quad(F[j - 1], kerbe(F[j - 1], F[j]), F[j]));
+        hautPts = hautPts.concat(quad(F[F.length - 1], V.lerp(V.lerp(F[F.length - 1], B, 0.5), W, 0.16), B));
+        const knochenRoh = [[R, E, 6.5 * k, 5 * k], [E, W, 5 * k, 4 * k], ...F.map((f) => [W, f, 3 * k, 0.4])];
+        return { haut: d, knochen: knochen.join(''), daumen, punkte: { R, E, W, F, B }, hautPts, knochenRoh, daumenPts: [V.add(W, V.mul(V.dir(145 + heb), 4 * k)), dz, V.add(W, V.mul(V.dir(-30 + heb), 4 * k))] };
       };
       teile.fluegel.fern = flug(true);
       teile.fluegel.nah = flug(false);
@@ -544,6 +553,7 @@
       kopf.barthaare = bart(K(0.98, 0.04), 0, 1) + bart(K(0.9, 0.0), 1.2, 0.8);
     }
     teile.kopf = kopf;
+    teile.kopfRoh = { basis: kopfBasis, winkel: kw, L, H, sn, augeC };
 
     // --- Hörner
     const hornBauen = (basis, fern) => {
@@ -563,6 +573,7 @@
         ctrlHorn.push([p[0], p[1], g.hornBreite * 0.5 * Math.pow(1 - i / n, 0.85) + 0.3, 1, 1]);
       }
       const formen = [poly(merke(umriss(roehre(ctrlHorn, 4), true, false)))];
+      const zinken = [];
       if (g.hornTyp === 'geweih') {
         [0.4, 0.68].forEach((t, k) => {
           const i = Math.round(t * n);
@@ -571,7 +582,9 @@
           const tw = kw + 55 + k * 10;
           const tip = V.add(b, V.mul(V.dir(tw), tl));
           const mid = V.add(V.lerp(b, tip, 0.5), V.mul(V.dir(tw + 90), tl * 0.08));
-          formen.push(poly(merke(umriss(roehre([[...b, g.hornBreite * 0.35, 1, 1], [...mid, g.hornBreite * 0.22, 1, 1], [...tip, 0.3, 1, 1]], 4), true, false))));
+          const zc = [[...b, g.hornBreite * 0.35, 1, 1], [...mid, g.hornBreite * 0.22, 1, 1], [...tip, 0.3, 1, 1]];
+          zinken.push(zc);
+          formen.push(poly(merke(umriss(roehre(zc, 4), true, false))));
         });
       }
       // Ringe (für Naturkunde-Stil)
@@ -583,7 +596,7 @@
         const nn = [-t[1], t[0]];
         ringe.push('M' + P(V.add([c[0], c[1]], V.mul(nn, c[2] * 0.95))) + 'L' + P(V.sub([c[0], c[1]], V.mul(nn, c[2] * 0.95))));
       }
-      return { d: formen.join(''), ringe: ringe.join('') };
+      return { d: formen.join(''), ringe: ringe.join(''), ctrl: ctrlHorn, zinken };
     };
     teile.hoerner = {
       fern: hornBauen(K(0.38, 0.58), true),
@@ -669,5 +682,5 @@
     return [f(0), f(8), f(4)];
   }
 
-  global.Drache = { ARTEN, bauen, variiere, mische, turing, musterBild, hsl, hslZuRgb, mulberry32 };
+  global.Drache = { ARTEN, bauen, variiere, mische, turing, musterBild, hsl, hslZuRgb, mulberry32, roehre, V };
 })(window);

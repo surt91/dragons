@@ -56,3 +56,6 @@ export {
 export {
   kreuzbarkeit, verwandtschaftsDistanz, artanteileNachwuchs, reineArt, type Artanteile, type Kreuzbarkeit,
 } from './kreuzbarkeit.ts';
+
+// ---- Spielzustand und Spielregeln (Vertical Slice)
+export * from './spiel/index.ts';

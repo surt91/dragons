@@ -1,0 +1,162 @@
+import fc from 'fast-check';
+import { describe, expect, it } from 'vitest';
+import {
+  type Drache, type FutterId, type Plan, LEISTUNGSATTRIBUTE, START_PLAENE, aussehenVon, auspraegung, entfernePlan,
+  legePlanAn, lebensphase, phaenotypVon, planVon, setzeStandardplan, setzeGenotyp, versorgung, weisePlanZu,
+} from '../../src/index.ts';
+import { entwickleDrache } from '../../src/spiel/aufzucht.ts';
+import { fuegeTierHinzu, leeresGestuet } from './hilfen.ts';
+
+const plan = (id: string): Plan => START_PLAENE.find((p) => p.id === id)!;
+const HUNGER: Plan = { id: 'hunger', name: 'Hunger', futter: { hammel: 0.5 }, training: null };
+const MAST: Plan = { id: 'mast', name: 'Mast', futter: { hammel: 8, fisch: 6 }, training: null };
+
+/** Simuliert n Wochen für einen einzelnen Drachen mit festem Plan. */
+function entwickle(d: Drache, p: Plan, startWoche: number, n: number): { drache: Drache; ereignisse: string[] } {
+  let x = d;
+  const ereignisse: string[] = [];
+  const ph = phaenotypVon(d);
+  for (let w = startWoche; w < startWoche + n; w++) {
+    const r = entwickleDrache(x, p, lebensphase(x, w, ph), w, ph);
+    x = r.drache;
+    ereignisse.push(...r.ereignisse.map((e) => e.art));
+  }
+  return { drache: x, ereignisse };
+}
+
+function tier(alter: number, seed = 1, genotypen = {}) {
+  const r = fuegeTierHinzu(leeresGestuet(seed), { geschlecht: 'weiblich', alter, genotypen });
+  return r.stand.drachen[r.id]!;
+}
+
+describe('Fütterung', () => {
+  it('Versorgung: Deckung je Nährstoff und Kosten aus Portionen, Preis, Jahreszeit und Aufnahme', () => {
+    const v = versorgung(plan('plan-erhaltung'), 'adult', 'fruehling');
+    expect(v.deckung.protein).toBeCloseTo(7.5 / 6.5, 6);
+    expect(v.deckung.fett).toBeCloseTo(4.5 / 3.5, 6);
+    expect(v.gesamt).toBe(1);
+    expect(v.kosten).toBe(7);
+    expect(versorgung(plan('plan-erhaltung'), 'adult', 'winter').kosten).toBeGreaterThan(v.kosten);
+    // Jungtiere fressen weniger von denselben Portionen.
+    expect(versorgung(plan('plan-aufzucht'), 'schluepfling', 'fruehling').kosten).toBeLessThan(versorgung(plan('plan-aufzucht'), 'adult', 'fruehling').kosten);
+    // Standardpläne decken den Bedarf ohne Mast.
+    for (const phase of ['schluepfling', 'jungdrache', 'halbstarker'] as const) {
+      const a = versorgung(plan('plan-aufzucht'), phase, 'sommer');
+      expect(a.gesamt).toBe(1);
+      expect((a.deckung.protein + a.deckung.fett) / 2).toBeLessThan(1.5);
+    }
+  });
+});
+
+describe('Wachstum', () => {
+  it('ein gut versorgter Schlüpfling erreicht als Adulter etwa 70 % seines Potenzials', () => {
+    const d = tier(0);
+    const { drache } = entwickle(d, plan('plan-aufzucht'), 0, 14);
+    for (const a of ['staerke', 'geschwindigkeit', 'wendigkeit', 'ausdauer', 'konstitution'] as const) {
+      expect(drache.entwicklung[a]).toBeGreaterThan(0.66);
+      expect(drache.entwicklung[a]).toBeLessThanOrEqual(0.7 + 1e-9);
+    }
+    expect(drache.endgroesse).toBe(1);
+  });
+
+  it('Elementarstoff fördert den Odem', () => {
+    const d = tier(0, 2);
+    const mitKohle: Plan = { ...plan('plan-aufzucht'), futter: { ...plan('plan-aufzucht').futter, kohle: 1 } };
+    const ohne = entwickle(d, plan('plan-aufzucht'), 0, 14).drache;
+    const mit = entwickle(d, mitKohle, 0, 14).drache;
+    expect(mit.entwicklung.odemKraft).toBeGreaterThan(ohne.entwicklung.odemKraft);
+  });
+
+  it('Mangel im kritischen Wachstumsfenster verringert die Endgröße dauerhaft, bei Adulten nicht', () => {
+    const jung = entwickle(tier(1, 3), HUNGER, 0, 5);
+    expect(jung.drache.endgroesse).toBeLessThan(0.9);
+    expect(jung.ereignisse).toContain('mangel');
+    const erholt = entwickle(jung.drache, plan('plan-aufzucht'), 5, 20).drache;
+    expect(erholt.endgroesse).toBe(jung.drache.endgroesse);
+    expect(aussehenVon(erholt, 30).rumpfLaenge).toBeLessThan(aussehenVon({ ...erholt, endgroesse: 1 }, 30).rumpfLaenge);
+    const adult = entwickle(tier(40, 3), HUNGER, 0, 5).drache;
+    expect(adult.endgroesse).toBe(1);
+  });
+
+  it('Überschuss macht dick, Pigmente heben die Farbintensität', () => {
+    const d = tier(40, 4);
+    const dick = entwickle(d, MAST, 0, 6);
+    expect(dick.drache.uebergewicht).toBeGreaterThan(0.3);
+    expect(dick.ereignisse).toContain('warnung');
+    const bunt: Plan = { id: 'bunt', name: 'bunt', futter: { hammel: 2, fisch: 1, erz: 1, beeren: 3 }, training: null };
+    const vorher = aussehenVon(d, 40).farbe.s;
+    const nachher = aussehenVon(entwickle(d, bunt, 0, 10).drache, 40).farbe.s;
+    expect(nachher).toBeGreaterThan(vorher);
+  });
+});
+
+describe('Training', () => {
+  it('Training hebt die Ausprägung über die Reife hinaus, nie über das Potenzial', () => {
+    const d = tier(40, 5);
+    const ohne = entwickle(d, plan('plan-erhaltung'), 0, 10).drache;
+    const mit = entwickle(d, plan('plan-rennen'), 0, 10);
+    expect(mit.drache.entwicklung.geschwindigkeit).toBeGreaterThan(ohne.entwicklung.geschwindigkeit + 0.05);
+    expect(mit.drache.entwicklung.staerke).toBeCloseTo(ohne.entwicklung.staerke, 6);
+    const p = phaenotypVon(d).potenzial;
+    const a = auspraegung(mit.drache);
+    for (const k of LEISTUNGSATTRIBUTE) expect(a[k]).toBeLessThanOrEqual(p[k]);
+    // Dauertraining führt zu Übertraining.
+    expect(mit.drache.erschoepfung).toBeGreaterThan(0.8);
+    expect(mit.ereignisse).toContain('warnung');
+  });
+
+  it('Schautraining verbessert die Präsentation; Intelligenz bestimmt die Lernrate', () => {
+    const d = tier(40, 6);
+    expect(entwickle(d, plan('plan-schau'), 0, 6).drache.praesentation).toBeGreaterThan(0.1);
+    const klug = { ...d, genom: setzeGenotyp(setzeGenotyp(d.genom, 'INT', ['h5', 'h5']), 'HIRN', ['gross', 'gross']) };
+    const dumm = { ...d, genom: setzeGenotyp(setzeGenotyp(d.genom, 'INT', ['h0', 'h0']), 'HIRN', ['klein', 'klein']) };
+    const g = (x: Drache) => entwickle(x, plan('plan-rennen'), 0, 5).drache.entwicklung.geschwindigkeit;
+    expect(g(klug)).toBeGreaterThan(g(dumm));
+  });
+
+  it('Eigenschaft: Entwicklung bleibt in [0, 1] für beliebige Pläne', () => {
+    const futter: FutterId[] = ['hammel', 'fisch', 'kohle', 'erz', 'beeren'];
+    fc.assert(fc.property(
+      fc.array(fc.integer({ min: 0, max: 10 }), { minLength: 5, maxLength: 5 }),
+      fc.constantFrom(null, 'rennen' as const, 'schau' as const),
+      fc.integer({ min: 0, max: 60 }),
+      (portionen, training, alter) => {
+        const p: Plan = { id: 'x', name: 'x', futter: Object.fromEntries(futter.map((f, i) => [f, portionen[i]])), training };
+        const { drache } = entwickle(tier(alter, 7), p, 0, 8);
+        for (const k of LEISTUNGSATTRIBUTE) {
+          expect(drache.entwicklung[k]).toBeGreaterThanOrEqual(0);
+          expect(drache.entwicklung[k]).toBeLessThanOrEqual(1);
+        }
+        for (const x of [drache.glanz, drache.pigmentierung, drache.erschoepfung, drache.uebergewicht, drache.praesentation]) {
+          expect(x).toBeGreaterThanOrEqual(0);
+          expect(x).toBeLessThanOrEqual(1);
+        }
+        expect(drache.endgroesse).toBeGreaterThanOrEqual(0.75);
+      },
+    ), { numRuns: 40 });
+  });
+});
+
+describe('Pläne', () => {
+  it('pro Drache oder Gruppe, sonst Standardplan der Lebensphase', () => {
+    let s = leeresGestuet();
+    const a = fuegeTierHinzu(s, { geschlecht: 'weiblich' });
+    const b = fuegeTierHinzu(a.stand, { geschlecht: 'maennlich' });
+    const c = fuegeTierHinzu(b.stand, { geschlecht: 'maennlich', alter: 3 });
+    s = c.stand;
+    expect(planVon(s, s.drachen[a.id]!, 'adult').id).toBe('plan-erhaltung');
+    expect(planVon(s, s.drachen[c.id]!, 'jungdrache').id).toBe('plan-aufzucht');
+    const neu = legePlanAn(s, { name: 'Gruppe Rennen', futter: { hammel: 3, kohle: 1 }, training: 'rennen' });
+    s = weisePlanZu(neu.stand, neu.planId, [a.id, b.id]);
+    expect(planVon(s, s.drachen[a.id]!, 'adult').name).toBe('Gruppe Rennen');
+    expect(planVon(s, s.drachen[b.id]!, 'adult').training).toBe('rennen');
+    s = setzeStandardplan(s, 'jungdrache', neu.planId);
+    expect(planVon(s, s.drachen[c.id]!, 'jungdrache').id).toBe(neu.planId);
+    expect(() => entfernePlan(s, neu.planId)).toThrow(/Standardplan/);
+    s = setzeStandardplan(s, 'jungdrache', 'plan-aufzucht');
+    s = entfernePlan(s, neu.planId);
+    expect(s.drachen[a.id]!.planId).toBeNull();
+    expect(() => legePlanAn(s, { name: 'x', futter: { kuchen: 1 } as never, training: null })).toThrow();
+    expect(() => legePlanAn(s, { name: 'x', futter: { hammel: 99 }, training: null })).toThrow();
+  });
+});

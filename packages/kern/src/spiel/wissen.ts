@@ -1,0 +1,391 @@
+/**
+ * Wissen und Sichtbarkeit (forschung-und-wissen.md, ADR 0001):
+ * - Ohne Werkzeuge: Aussehen, Abstammung, Inzucht, Attribute in fünf Stufen.
+ * - Geräte zeigen exakt, Wissenschaftler je nach Stufe Spannen oder exakt.
+ * - Zuchtnotizbuch: erschließt Mendel-Genotypen aus sichtbaren Merkmalen und Testverpaarungen.
+ * - Prognose (Erbfolge-Abakus): nur für Gene, die man bei beiden Eltern kennt.
+ */
+import type { Aussehen } from '../aussehen.ts';
+import { erwarteteInzucht, erzeugeVerwandtschaftsrechner } from '../abstammung.ts';
+import { ERBKRANKHEITEN, type ErbkrankheitId } from '../daten/erbkrankheiten.ts';
+import { werteLociAus, ausgepraegteIds } from '../genetik/ausdruck.ts';
+import { elementAuspraegung } from '../genetik/element.ts';
+import { genotyp } from '../genetik/genom.ts';
+import { GEN_KATALOG, locusDef } from '../genetik/katalog.ts';
+import type { AllelId, LocusId } from '../genetik/typen.ts';
+import { type Kreuzbarkeit, type Artanteile, kreuzbarkeit } from '../kreuzbarkeit.ts';
+import { FACHGEBIETE, PIGMENT_LOCI, SPANNE_JE_STUFE } from './daten/wirtschaft.ts';
+import {
+  artBezeichnung, auspraegung, aussehenVon, drache, festerWert, glanzAuspraegung, lebensphase, phaenotypVon, planVon,
+  symmetrieAuspraegung,
+} from './grundlagen.ts';
+import {
+  type Drache, type GeraetId, LEISTUNGSATTRIBUTE, type Lebensphase, type Leistungsattribut, type Spielstand,
+  Spielfehler, type StartErgebnis, type WissenschaftlerFach, type Zertifikat,
+} from './typen.ts';
+
+/** Mendel-Loci mit sichtbarem Merkmal, die das Zuchtnotizbuch auswertet. */
+export const NOTIZBUCH_LOCI: readonly LocusId[] = ['ALB', 'HORN', 'PAT', 'DORS', 'TAIL'];
+
+export interface BekannterGenotyp {
+  readonly allele: readonly AllelId[];
+  readonly quelle: 'geraet' | 'zertifikat' | 'erschlossen';
+  /** 1 = sicher; bei Testverpaarungen ohne Gegenbeweis 1 − 0,5ⁿ. */
+  readonly sicherheit: number;
+  readonly grund: string;
+}
+
+// ---------------------------------------------------------------- Werkzeuge im Gestüt
+
+export function hatGeraet(stand: Spielstand, g: GeraetId): boolean {
+  return stand.geraete.includes(g);
+}
+
+/** Höchste Stufe eines angestellten Wissenschaftlers mit diesem Fach (0 = keiner). */
+export function wissenschaftlerStufe(stand: Spielstand, fach: WissenschaftlerFach): number {
+  return Math.max(0, ...stand.personal.filter((p) => p.rolle === 'wissenschaftler' && p.fach === fach).map((p) => p.stufe));
+}
+
+/** Genauigkeit für einen Gerätebereich: exakt (Gerät oder Experte), Spanne (Wissenschaftler) oder nichts. */
+function genauigkeit(stand: Spielstand, geraet: GeraetId): { art: 'exakt' } | { art: 'spanne'; stufe: number } | null {
+  if (hatGeraet(stand, geraet)) return { art: 'exakt' };
+  const fach = (Object.keys(FACHGEBIETE) as WissenschaftlerFach[]).find((f) => FACHGEBIETE[f].deckt === geraet);
+  const stufe = fach ? wissenschaftlerStufe(stand, fach) : 0;
+  if (stufe >= 3) return { art: 'exakt' };
+  return stufe > 0 ? { art: 'spanne', stufe } : null;
+}
+
+// ---------------------------------------------------------------- Bekannte Genotypen und Zuchtnotizbuch
+
+/** Genotypen aus Geräten (nur eigene Tiere) und Zertifikaten. */
+function direktBekannt(stand: Spielstand, d: Drache): Record<LocusId, BekannterGenotyp> {
+  const ergebnis: Record<LocusId, BekannterGenotyp> = {};
+  for (const z of d.zertifikate) {
+    if (z.typ === 'reinerbig') ergebnis[z.locus] = { allele: [z.allel, z.allel], quelle: 'zertifikat', sicherheit: 1, grund: 'Zertifikat des Züchters' };
+  }
+  if (d.status === 'stall' && hatGeraet(stand, 'pigmentprisma')) {
+    for (const locus of PIGMENT_LOCI) {
+      ergebnis[locus] = { allele: genotyp(d.genom, locus), quelle: 'geraet', sicherheit: 1, grund: 'Pigmentprisma' };
+    }
+  }
+  return ergebnis;
+}
+
+/**
+ * Zuchtnotizbuch: erschließt Mendel-Genotypen (vereinfacht, aber schlüssig):
+ * 1. Rezessives Merkmal sichtbar → reinerbig; zwei kodominante Allele sichtbar → genau diese.
+ * 2. Ein Nachkomme zeigt das rezessive Merkmal → beide Eltern tragen das rezessive Allel.
+ * 3. Testverpaarung mit einem bekannt reinerbig-rezessiven Partner: Die Merkmale der Kinder
+ *    zeigen die weitergegebenen Allele. Ohne Gegenbeweis ab 3 Kindern „wahrscheinlich reinerbig“.
+ */
+export function zuchtnotizbuch(stand: Spielstand): Readonly<Record<string, Readonly<Record<LocusId, BekannterGenotyp>>>> {
+  const tiere = Object.values(stand.drachen);
+  const sichtbar = new Map<string, Record<LocusId, string[]>>();
+  for (const t of tiere) {
+    const ausdruck = werteLociAus(t.genom);
+    sichtbar.set(t.id, Object.fromEntries(NOTIZBUCH_LOCI.map((l) => [l, ausgepraegteIds(ausdruck[l]!).sort()])));
+  }
+  const kinder = new Map<string, Drache[]>();
+  for (const t of tiere) {
+    for (const e of [t.mutter, t.vater]) if (e) kinder.set(e, [...(kinder.get(e) ?? []), t]);
+  }
+  const direkt = new Map(tiere.map((t) => [t.id, direktBekannt(stand, t)]));
+  const ergebnis: Record<string, Record<LocusId, BekannterGenotyp>> = {};
+  const setze = (id: string, locus: LocusId, g: BekannterGenotyp) => {
+    (ergebnis[id] ??= {})[locus] = g;
+  };
+
+  for (const locus of NOTIZBUCH_LOCI) {
+    const def = locusDef(locus);
+    const tiefste = Math.min(...def.allele.map((a) => a.dominanz ?? 0));
+    const rezessiv = def.allele.filter((a) => (a.dominanz ?? 0) === tiefste).map((a) => a.id);
+    if (rezessiv.length !== 1) continue;
+    const r = rezessiv[0]!;
+    const zeigt = (id: string) => sichtbar.get(id)?.[locus] ?? [];
+    const sicherReinerbigRezessiv = (id: string | null) => {
+      if (!id) return false;
+      const g = direkt.get(id)?.[locus] ?? ergebnis[id]?.[locus];
+      return g !== undefined && g.sicherheit === 1 && g.allele.length === 2 && g.allele.every((a) => a === r);
+    };
+
+    for (const t of tiere) {
+      const ex = zeigt(t.id);
+      if (ex.length === 2) setze(t.id, locus, { allele: ex, quelle: 'erschlossen', sicherheit: 1, grund: 'beide Allele sichtbar (kodominant)' });
+      else if (ex[0] === r) setze(t.id, locus, { allele: [r, r], quelle: 'erschlossen', sicherheit: 1, grund: 'rezessives Merkmal sichtbar' });
+    }
+    for (let runde = 0; runde < 3; runde++) {
+      for (const t of tiere) {
+        if (ergebnis[t.id]?.[locus]?.sicherheit === 1) continue;
+        const x = zeigt(t.id)[0];
+        if (x === undefined) continue;
+        const nachkommen = kinder.get(t.id) ?? [];
+        if (nachkommen.some((k) => zeigt(k.id).length === 1 && zeigt(k.id)[0] === r)) {
+          setze(t.id, locus, { allele: [x, r], quelle: 'erschlossen', sicherheit: 1, grund: 'ein Nachkomme zeigt das rezessive Merkmal' });
+          continue;
+        }
+        const test = nachkommen.filter((k) => sicherReinerbigRezessiv(k.mutter === t.id ? k.vater : k.mutter));
+        const weitergegeben = new Set(test.flatMap((k) => zeigt(k.id)));
+        const anderes = [...weitergegeben].find((a) => a !== x);
+        if (anderes !== undefined) {
+          setze(t.id, locus, { allele: [x, anderes], quelle: 'erschlossen', sicherheit: 1, grund: 'Testverpaarung' });
+        } else if (test.length >= 3) {
+          setze(t.id, locus, {
+            allele: [x, x], quelle: 'erschlossen', sicherheit: 1 - 0.5 ** test.length,
+            grund: `Testverpaarung mit ${test.length} Nachkommen ohne rezessives Merkmal`,
+          });
+        }
+      }
+    }
+  }
+  return ergebnis;
+}
+
+/** Alles, was der Spieler über den Genotyp eines Tieres weiß (Gerät > Zertifikat > Notizbuch). */
+export function bekannteGenotypen(
+  stand: Spielstand,
+  drachenId: string,
+  notizbuch: Readonly<Record<string, Readonly<Record<LocusId, BekannterGenotyp>>>> = zuchtnotizbuch(stand),
+): Record<LocusId, BekannterGenotyp> {
+  return { ...(notizbuch[drachenId] ?? {}), ...direktBekannt(stand, drache(stand, drachenId)) };
+}
+
+// ---------------------------------------------------------------- Sichtbare Info
+
+export type WertAnzeige =
+  | { readonly art: 'stufe'; readonly stufe: 1 | 2 | 3 | 4 | 5; readonly text: string }
+  | { readonly art: 'spanne'; readonly von: number; readonly bis: number }
+  | { readonly art: 'exakt'; readonly wert: number };
+
+export type TraegerAnzeige =
+  | { readonly art: 'unbekannt' }
+  | { readonly art: 'exakt'; readonly status: 'frei' | 'traeger' | 'krank' }
+  | { readonly art: 'spanne'; readonly von: number; readonly bis: number }
+  | { readonly art: 'zertifikat'; readonly status: 'frei' };
+
+const STUFEN_TEXT = ['sehr schwach', 'schwach', 'mittel', 'stark', 'sehr stark'] as const;
+
+export function fuenfStufen(wert: number): WertAnzeige {
+  const stufe = Math.min(5, Math.max(1, Math.floor(wert / 20) + 1)) as 1 | 2 | 3 | 4 | 5;
+  return { art: 'stufe', stufe, text: STUFEN_TEXT[stufe - 1]! };
+}
+
+/** Spanne eines Wissenschaftlers: feste Lage je Tier und Attribut, damit sie sich nicht bei jedem Blick ändert. */
+function spanne(stand: Spielstand, schluessel: string, wert: number, breite: number): WertAnzeige {
+  const versatz = Math.floor(festerWert(stand.zufall.seed, schluessel) * (breite + 1));
+  const von = Math.max(0, Math.min(100 - breite, wert - versatz));
+  return { art: 'spanne', von, bis: von + breite };
+}
+
+export interface Verweis {
+  readonly id: string;
+  readonly name: string;
+}
+
+export interface SichtbareInfo {
+  readonly id: string;
+  readonly name: string;
+  readonly status: Drache['status'];
+  readonly geschlecht: Drache['geschlecht'];
+  readonly lebensphase: Lebensphase;
+  readonly alterWochen: number;
+  /** Grobe Art bzw. Mischlingsgrad. */
+  readonly art: string;
+  readonly artanteile: Artanteile;
+  readonly eltern: { readonly mutter: Verweis | null; readonly vater: Verweis | null };
+  /** [Mutter der Mutter, Vater der Mutter, Mutter des Vaters, Vater des Vaters] */
+  readonly grosseltern: readonly (Verweis | null)[];
+  readonly inzucht: number;
+  readonly aussehen: Aussehen;
+  readonly attribute: Readonly<Record<Leistungsattribut | 'glanz' | 'symmetrie', WertAnzeige>>;
+  readonly wesen: Readonly<Record<'mut' | 'aggression' | 'gelassenheit' | 'ehrgeiz' | 'intelligenz', WertAnzeige>>;
+  readonly zucht: Readonly<Record<'fruchtbarkeit' | 'gelegegroesse' | 'lebensdauer' | 'brutpflege', WertAnzeige>>;
+  readonly bindung: WertAnzeige;
+  readonly zustand: { readonly erschoepft: boolean; readonly uebergewicht: boolean; readonly endgroesseGemindert: boolean };
+  /** Ausgeprägte Erbkrankheiten sind sichtbar (Symptome). */
+  readonly erkrankungen: readonly ErbkrankheitId[];
+  readonly traeger: Readonly<Record<ErbkrankheitId, TraegerAnzeige>>;
+  /** Bekannte Genotypen; nicht aufgeführte Loci sind unbekannt („?“). */
+  readonly genotyp: Readonly<Record<LocusId, BekannterGenotyp>>;
+  readonly zertifikate: readonly Zertifikat[];
+  readonly titel: readonly string[];
+  readonly ergebnisse: readonly StartErgebnis[];
+  readonly plan: { readonly id: string; readonly name: string; readonly standard: boolean } | null;
+  readonly quellen: { readonly attribute: 'auge' | 'messung' | 'schaetzung'; readonly traeger: 'keine' | 'messung' | 'schaetzung' };
+}
+
+/** Was der Spieler über einen Drachen sieht – gefiltert nach Geräten, Wissenschaftlern und Notizbuch. */
+export function sichtbareInfo(
+  stand: Spielstand,
+  drachenId: string,
+  /** Optional vorab berechnet (`zuchtnotizbuch(stand)`), wenn viele Tiere angezeigt werden. */
+  notizbuch: Readonly<Record<string, Readonly<Record<LocusId, BekannterGenotyp>>>> = zuchtnotizbuch(stand),
+): SichtbareInfo {
+  const d = drache(stand, drachenId);
+  const ph = phaenotypVon(d);
+  const phase = lebensphase(d, stand.woche, ph);
+  const eigen = d.status === 'stall';
+  const verweis = (id: string | null): Verweis | null => (id ? { id, name: stand.drachen[id]?.name ?? id } : null);
+  const eltern = (id: string | null) => (id ? stand.drachen[id] : undefined);
+  const m = eltern(d.mutter);
+  const v = eltern(d.vater);
+
+  // Attribute: Messstand bzw. Talentspäher; sonst fünf Stufen.
+  const messung = eigen ? genauigkeit(stand, 'messstand') : null;
+  const a = auspraegung(d, ph);
+  const roh: Record<Leistungsattribut | 'glanz' | 'symmetrie', number> = {
+    ...a, glanz: glanzAuspraegung(d, ph), symmetrie: symmetrieAuspraegung(d, ph),
+  };
+  const attribute = Object.fromEntries(Object.entries(roh).map(([k, wert]) => {
+    if (!messung) return [k, fuenfStufen(wert)];
+    if (messung.art === 'exakt') return [k, { art: 'exakt', wert }];
+    return [k, spanne(stand, `${d.id}:${k}:${messung.stufe}`, wert, SPANNE_JE_STUFE[messung.stufe]!.attribut)];
+  })) as Record<Leistungsattribut | 'glanz' | 'symmetrie', WertAnzeige>;
+
+  // Erbkrankheiten: Trägerstatus über Blutprobenkasten bzw. Tierärztin, sonst nur Zertifikate.
+  const blut = eigen ? genauigkeit(stand, 'blutprobenkasten') : null;
+  const traeger = {} as Record<ErbkrankheitId, TraegerAnzeige>;
+  for (const k of ERBKRANKHEITEN) {
+    const krank = ph.erkrankungen.some((e) => e.id === k.id);
+    const istTraeger = krank || ph.traeger.includes(k.id);
+    if (blut?.art === 'exakt') traeger[k.id] = { art: 'exakt', status: krank ? 'krank' : istTraeger ? 'traeger' : 'frei' };
+    else if (blut?.art === 'spanne') {
+      const breite = SPANNE_JE_STUFE[blut.stufe]!.traeger;
+      const f = festerWert(stand.zufall.seed, `${d.id}:${k.id}:${blut.stufe}`);
+      const von = istTraeger ? 1 - breite - f * breite * 0.5 : f * breite * 0.5;
+      traeger[k.id] = { art: 'spanne', von: Math.round(von * 100) / 100, bis: Math.round((von + breite) * 100) / 100 };
+    } else if (d.zertifikate.some((z) => z.typ === 'frei' && z.krankheit === k.id)) traeger[k.id] = { art: 'zertifikat', status: 'frei' };
+    else traeger[k.id] = { art: 'unbekannt' };
+  }
+
+  const p = ph.potenzial;
+  const plan = eigen ? planVon(stand, d, phase) : null;
+  return {
+    id: d.id,
+    name: d.name,
+    status: d.status,
+    geschlecht: d.geschlecht,
+    lebensphase: phase,
+    alterWochen: stand.woche - d.geschluepft,
+    art: artBezeichnung(d.artanteile),
+    artanteile: d.artanteile,
+    eltern: { mutter: verweis(d.mutter), vater: verweis(d.vater) },
+    grosseltern: [verweis(m?.mutter ?? null), verweis(m?.vater ?? null), verweis(v?.mutter ?? null), verweis(v?.vater ?? null)],
+    inzucht: erzeugeVerwandtschaftsrechner(stand.stammbaum).inzucht(d.id),
+    aussehen: aussehenVon(d, stand.woche, ph),
+    attribute,
+    wesen: {
+      mut: fuenfStufen(p.mut), aggression: fuenfStufen(p.aggression), gelassenheit: fuenfStufen(p.gelassenheit),
+      ehrgeiz: fuenfStufen(p.ehrgeiz), intelligenz: fuenfStufen(p.intelligenz),
+    },
+    zucht: {
+      fruchtbarkeit: fuenfStufen(p.fruchtbarkeit), gelegegroesse: fuenfStufen(p.gelegegroesse),
+      lebensdauer: fuenfStufen(p.lebensdauer), brutpflege: fuenfStufen(p.brutpflege),
+    },
+    bindung: fuenfStufen(d.bindung),
+    zustand: { erschoepft: d.erschoepfung >= 0.6, uebergewicht: d.uebergewicht >= 0.3, endgroesseGemindert: d.endgroesse < 0.97 },
+    erkrankungen: ph.erkrankungen.map((e) => e.id),
+    traeger,
+    genotyp: bekannteGenotypen(stand, d.id, notizbuch),
+    zertifikate: d.zertifikate,
+    titel: d.titel,
+    ergebnisse: stand.wettbewerb.ergebnisse.filter((e) => e.drachenId === d.id),
+    plan: plan ? { id: plan.id, name: plan.name, standard: d.planId === null } : null,
+    quellen: {
+      attribute: !messung ? 'auge' : messung.art === 'exakt' ? 'messung' : 'schaetzung',
+      traeger: !blut ? 'keine' : blut.art === 'exakt' ? 'messung' : 'schaetzung',
+    },
+  };
+}
+
+// ---------------------------------------------------------------- Prognose
+
+export interface LocusPrognose {
+  readonly locus: LocusId;
+  readonly name: string;
+  /** Genotypen der Nachkommen; bei Z-Loci mit ♀ für hemizygote Töchter. */
+  readonly genotypen: readonly { readonly genotyp: string; readonly anteil: number }[];
+  /** Ausprägungen (nur Mendel- und Element-Loci). */
+  readonly phaenotypen: readonly { readonly auspraegung: string; readonly anteil: number }[];
+  /** Mindestens ein Elterngenotyp ist nur „wahrscheinlich“ erschlossen. */
+  readonly unsicher: boolean;
+}
+
+export interface Prognose {
+  readonly inzucht: number;
+  readonly kreuzbarkeit: Kreuzbarkeit;
+  readonly loci: readonly LocusPrognose[];
+  /** Loci, die bei mindestens einem Elternteil unbekannt sind („?“). */
+  readonly unbekannteLoci: readonly LocusId[];
+}
+
+const PROGNOSE_LOCI: readonly LocusId[] = [...new Set<LocusId>([...PIGMENT_LOCI, ...NOTIZBUCH_LOCI])];
+
+/** Prognose für eine Verpaarung (Erbfolge-Abakus) – rechnet nur mit bekannten Genen. */
+export function prognose(stand: Spielstand, mutterId: string, vaterId: string): Prognose {
+  if (!hatGeraet(stand, 'erbfolgeAbakus')) throw new Spielfehler('keinAbakus', 'Für Prognosen braucht es den Erbfolge-Abakus.');
+  const m = drache(stand, mutterId);
+  const v = drache(stand, vaterId);
+  const notizbuch = zuchtnotizbuch(stand);
+  const bm = bekannteGenotypen(stand, mutterId, notizbuch);
+  const bv = bekannteGenotypen(stand, vaterId, notizbuch);
+  const loci: LocusPrognose[] = [];
+  const unbekannteLoci: LocusId[] = [];
+  const zmutterW = m.genom.gonosomen[0] === 'W';
+  for (const locus of PROGNOSE_LOCI) {
+    const gm = bm[locus];
+    const gv = bv[locus];
+    if (!gm || !gv) {
+      unbekannteLoci.push(locus);
+      continue;
+    }
+    loci.push(locusPrognose(locus, gm, gv, zmutterW));
+  }
+  for (const l of GEN_KATALOG.loci) if (!PROGNOSE_LOCI.includes(l.id) && !l.verdeckt) unbekannteLoci.push(l.id);
+  return {
+    inzucht: erwarteteInzucht(stand.stammbaum, mutterId, vaterId),
+    kreuzbarkeit: kreuzbarkeit(m.artanteile, v.artanteile),
+    loci,
+    unbekannteLoci,
+  };
+}
+
+function locusPrognose(locus: LocusId, gm: BekannterGenotyp, gv: BekannterGenotyp, mutterZW: boolean): LocusPrognose {
+  const def = locusDef(locus);
+  const zLocus = def.chromosom === 'Z';
+  // Keimzellen der Mutter: bei Z-Loci einer ZW-Mutter Z oder W.
+  const eizellen: [AllelId | 'W', number][] = zLocus && mutterZW
+    ? [[gm.allele[0]!, 0.5], ['W', 0.5]]
+    : [[gm.allele[0]!, 0.5], [gm.allele[1] ?? gm.allele[0]!, 0.5]];
+  const samen: [AllelId, number][] = [[gv.allele[0]!, 0.5], [gv.allele[1] ?? gv.allele[0]!, 0.5]];
+  const genotypen = new Map<string, number>();
+  const phaenotypen = new Map<string, number>();
+  for (const [e, pe] of eizellen) {
+    for (const [s, ps] of samen) {
+      const allele = e === 'W' ? [s] : [e, s].sort();
+      const schluessel = e === 'W' ? `${s} ♀` : allele.join('/');
+      genotypen.set(schluessel, (genotypen.get(schluessel) ?? 0) + pe * ps);
+      const auspraegung = phaenotypLabel(locus, allele);
+      if (auspraegung) phaenotypen.set(auspraegung, (phaenotypen.get(auspraegung) ?? 0) + pe * ps);
+    }
+  }
+  const liste = (m: Map<string, number>) => [...m.entries()].map(([k, anteil]) => ({ k, anteil })).sort((a, b) => b.anteil - a.anteil);
+  return {
+    locus,
+    name: def.name,
+    genotypen: liste(genotypen).map(({ k, anteil }) => ({ genotyp: k, anteil })),
+    phaenotypen: liste(phaenotypen).map(({ k, anteil }) => ({ auspraegung: k, anteil })),
+    unsicher: gm.sicherheit < 1 || gv.sicherheit < 1,
+  };
+}
+
+function phaenotypLabel(locus: LocusId, allele: readonly AllelId[]): string | null {
+  const def = locusDef(locus);
+  if (def.art === 'element') {
+    const e = elementAuspraegung(allele);
+    return e.element ?? `Doppel ${e.elemente.join('/')}`;
+  }
+  if (def.art !== 'mendel') return null;
+  const defs = allele.map((id) => def.allele.find((a) => a.id === id)!);
+  const hoechste = Math.max(...defs.map((a) => a.dominanz ?? 0));
+  return [...new Set(defs.filter((a) => (a.dominanz ?? 0) === hoechste).map((a) => a.name))].sort().join(' + ');
+}

@@ -1,0 +1,108 @@
+import { describe, expect, it } from 'vitest';
+import {
+  type Spielstand, angebotsInfo, baueStallplatz, belegteStallplaetze, genotyp, kaufeDrache, moeglicheZertifikate,
+  neuesSpiel, phaenotypVon, qualitaet, setzeGenotyp, sichtbareInfo, stallplatzPreis, verkaufeDrache, verkaufspreis,
+} from '../../src/index.ts';
+import { aendereDrache, fuegeTierHinzu, leeresGestuet, wochen } from './hilfen.ts';
+
+describe('Händlerangebot', () => {
+  it('Wildfänge ohne, Züchtertiere mit wahren Zertifikaten', () => {
+    for (const seed of [1, 2, 3, 4]) {
+      for (const a of neuesSpiel(seed).markt.angebot) {
+        expect(a.preis).toBeGreaterThan(0);
+        if (a.quelle === 'wildfang') expect(a.drache.zertifikate).toEqual([]);
+        else expect(a.drache.zertifikate.length).toBeGreaterThan(0);
+        const ph = phaenotypVon(a.drache);
+        for (const z of a.drache.zertifikate) {
+          if (z.typ === 'frei') {
+            expect(ph.traeger).not.toContain(z.krankheit);
+            expect(ph.erkrankungen.map((e) => e.id)).not.toContain(z.krankheit);
+          } else expect(genotyp(a.drache.genom, z.locus)).toEqual([z.allel, z.allel]);
+        }
+        expect(moeglicheZertifikate(a.drache)).toEqual(expect.arrayContaining([...a.drache.zertifikate]));
+      }
+    }
+  });
+
+  it('vor dem Kauf sieht man nur Aussehen, grobe Art, Alter und Zertifikate', () => {
+    const s = neuesSpiel(1);
+    const info = angebotsInfo(s, s.markt.angebot[0]!.id);
+    expect(info.aussehen.bauplan).toBeDefined();
+    expect(info).not.toHaveProperty('genom');
+    expect(info).not.toHaveProperty('drache');
+    expect(Object.keys(info).sort()).toEqual(['alterWochen', 'art', 'aussehen', 'geschlecht', 'id', 'lebensphase', 'name', 'preis', 'quelle', 'zertifikate']);
+  });
+
+  it('wird alle drei Wochen aufgefrischt', () => {
+    const s = neuesSpiel(2);
+    const ids = s.markt.angebot.map((a) => a.id);
+    expect(wochen(s, 2).markt.angebot.map((a) => a.id)).toEqual(ids);
+    expect(wochen(s, 3).markt.angebot.map((a) => a.id)).not.toEqual(ids);
+  });
+});
+
+describe('Kaufen und Verkaufen', () => {
+  it('Kauf kostet Geld, braucht einen Stallplatz und trägt das Tier ein', () => {
+    let s = neuesSpiel(3);
+    const a = s.markt.angebot[0]!;
+    const nach = kaufeDrache(s, a.id);
+    expect(nach.gestuet.geld).toBe(s.gestuet.geld - a.preis);
+    expect(nach.drachen[a.drache.id]).toMatchObject({ status: 'stall', herkunft: 'markt' });
+    expect(nach.stammbaum[a.drache.id]).toEqual({ mutter: null, vater: null });
+    expect(nach.markt.angebot.some((x) => x.id === a.id)).toBe(false);
+    expect(() => kaufeDrache(nach, a.id)).toThrow(/gibt es nicht/);
+    expect(() => kaufeDrache({ ...s, gestuet: { ...s.gestuet, geld: 0 } }, a.id)).toThrow(/fehlen/);
+    // Stall voll: 5 Gründer + 1 Kauf = 6 Plätze
+    s = nach;
+    expect(belegteStallplaetze(s)).toBe(6);
+    expect(() => kaufeDrache({ ...s, gestuet: { ...s.gestuet, geld: 99999 } }, s.markt.angebot[0]!.id)).toThrow(/Stallplatz/);
+    const preis = stallplatzPreis(s);
+    const ausgebaut = baueStallplatz({ ...s, gestuet: { ...s.gestuet, geld: 99999 } });
+    expect(ausgebaut.gestuet.stallplaetze).toBe(7);
+    expect(ausgebaut.gestuet.geld).toBe(99999 - preis);
+    expect(stallplatzPreis(ausgebaut)).toBeGreaterThan(preis);
+    expect(() => kaufeDrache(ausgebaut, ausgebaut.markt.angebot[0]!.id)).not.toThrow();
+  });
+
+  it('Marktsättigung drückt den Preis gleicher Arten und erholt sich mit der Zeit', () => {
+    let s: Spielstand = leeresGestuet(4);
+    const ids: string[] = [];
+    for (let i = 0; i < 4; i++) {
+      const r = fuegeTierHinzu(s, { art: 'glutdrache', geschlecht: 'weiblich', entwicklung: 0.7 });
+      s = r.stand;
+      ids.push(r.id);
+    }
+    const preis1 = verkaufspreis(s, ids[1]!);
+    const v = verkaufeDrache(s, ids[0]!);
+    s = v.stand;
+    expect(s.gestuet.geld).toBe(leeresGestuet(4).gestuet.geld + v.erloes);
+    expect(s.drachen[ids[0]!]!.status).toBe('verkauft');
+    expect(verkaufspreis(s, ids[1]!)).toBeLessThan(preis1);
+    s = verkaufeDrache(s, ids[1]!).stand;
+    const gesaettigt = verkaufspreis(s, ids[2]!);
+    expect(verkaufspreis(wochen(s, 6), ids[2]!)).toBeGreaterThan(gesaettigt * 0.98);
+    expect(s.markt.saettigung.glutdrache).toBeCloseTo(0.2, 6);
+    expect(wochen(s, 5).markt.saettigung.glutdrache).toBeCloseTo(0.1, 6);
+    // Verkaufte Tiere bleiben im Zuchtbuch.
+    expect(sichtbareInfo(s, ids[0]!).status).toBe('verkauft');
+    expect(() => verkaufeDrache(s, ids[0]!)).toThrow(/nicht mehr/);
+  });
+
+  it('mittelmäßige Tiere kosten Ruf, gute bringen Ruf', () => {
+    let s = leeresGestuet(5);
+    // kaum entwickelt und weit weg von jedem Rassestandard (Wurm-Bauplan, Fliederfarbe)
+    const schwach = fuegeTierHinzu(s, {
+      art: 'funkendrache', geschlecht: 'weiblich', entwicklung: 0.1,
+      genotypen: { LIMB: ['vorn', 'vorn'], HUE: ['flieder', 'flieder'], BODY: ['lind', 'lind'] },
+    });
+    s = schwach.stand;
+    expect(qualitaet(s.drachen[schwach.id]!, s.woche)).toBeLessThan(0.4);
+    expect(verkaufeDrache(s, schwach.id).rufAenderung).toBe(-1);
+    const gut = fuegeTierHinzu(s, { art: 'wyvern', geschlecht: 'weiblich', entwicklung: 1 });
+    s = gut.stand;
+    let genom = s.drachen[gut.id]!.genom;
+    for (const l of ['SPD', 'AGI', 'END']) genom = setzeGenotyp(genom, l, ['h5', 'h5']);
+    s = aendereDrache(s, gut.id, { genom });
+    expect(verkaufeDrache(s, gut.id).rufAenderung).toBe(1);
+  });
+});

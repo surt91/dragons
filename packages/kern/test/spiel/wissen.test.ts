@@ -1,0 +1,162 @@
+import { describe, expect, it } from 'vitest';
+import {
+  type Spielstand, auspraegung, entlassePersonal, fuenfStufen, glanzAuspraegung, kaufeGeraet, personalKandidaten,
+  prognose, sichtbareInfo, stellePersonalEin, symmetrieAuspraegung, zuchtnotizbuch,
+} from '../../src/index.ts';
+import { fuegeTierHinzu, leeresGestuet } from './hilfen.ts';
+
+const reich = (s: Spielstand): Spielstand => ({ ...s, gestuet: { ...s.gestuet, geld: 100000 } });
+
+function gestuetMitTraeger(seed = 1) {
+  let s = reich(leeresGestuet(seed));
+  const w = fuegeTierHinzu(s, { art: 'funkendrache', geschlecht: 'weiblich', genotypen: { ALB: ['A', 'a'], GLAND: ['G', 'g'] } });
+  const m = fuegeTierHinzu(w.stand, { art: 'funkendrache', geschlecht: 'maennlich', genotypen: { ALB: ['A', 'a'] } });
+  s = m.stand;
+  return { s, w: w.id, m: m.id };
+}
+
+describe('Sichtbarkeit ohne Werkzeuge', () => {
+  it('Attribute in fünf Stufen, kein Genotyp außer dem Sichtbaren, Trägerstatus unbekannt', () => {
+    const { s, w } = gestuetMitTraeger();
+    const info = sichtbareInfo(s, w);
+    const wahr = auspraegung(s.drachen[w]!);
+    for (const [k, anzeige] of Object.entries(info.attribute)) {
+      expect(anzeige.art).toBe('stufe');
+      if (k in wahr) expect(anzeige).toEqual(fuenfStufen(wahr[k as keyof typeof wahr]));
+    }
+    expect(info.wesen.mut.art).toBe('stufe');
+    expect(info.quellen).toEqual({ attribute: 'auge', traeger: 'keine' });
+    expect(info.traeger.glutlosigkeit).toEqual({ art: 'unbekannt' });
+    expect(info.genotyp).not.toHaveProperty('ALB');
+    expect(info.genotyp).not.toHaveProperty('STR');
+    expect(info.inzucht).toBe(0);
+    expect(info.art).toBe('Funkendrache');
+    expect(fuenfStufen(19)).toMatchObject({ stufe: 1, text: 'sehr schwach' });
+    expect(fuenfStufen(80)).toMatchObject({ stufe: 5, text: 'sehr stark' });
+  });
+});
+
+describe('Geräte und Wissenschaftler', () => {
+  it('Messstand: exakte Werte', () => {
+    const { s, w } = gestuetMitTraeger();
+    const t = kaufeGeraet(s, 'messstand');
+    expect(t.gestuet.geld).toBe(s.gestuet.geld - 300);
+    expect(() => kaufeGeraet(t, 'messstand')).toThrow(/schon/);
+    const info = sichtbareInfo(t, w);
+    const d = t.drachen[w]!;
+    expect(info.attribute.geschwindigkeit).toEqual({ art: 'exakt', wert: auspraegung(d).geschwindigkeit });
+    expect(info.attribute.glanz).toEqual({ art: 'exakt', wert: glanzAuspraegung(d) });
+    expect(info.attribute.symmetrie).toEqual({ art: 'exakt', wert: symmetrieAuspraegung(d) });
+  });
+
+  it('Talentspäher: Anfänger liefern Spannen um den wahren Wert, Experten exakte Werte', () => {
+    const { s, w } = gestuetMitTraeger();
+    expect(personalKandidaten(s).map((k) => k.id)).toContain('talentspaeher-rudi');
+    const anfaenger = stellePersonalEin(s, 'talentspaeher-rudi');
+    const info = sichtbareInfo(anfaenger, w);
+    const wahr = auspraegung(anfaenger.drachen[w]!);
+    for (const k of ['staerke', 'geschwindigkeit', 'ausdauer'] as const) {
+      const a = info.attribute[k];
+      expect(a.art).toBe('spanne');
+      if (a.art !== 'spanne') continue;
+      expect(a.bis - a.von).toBe(24);
+      expect(wahr[k]).toBeGreaterThanOrEqual(a.von);
+      expect(wahr[k]).toBeLessThanOrEqual(a.bis);
+    }
+    expect(sichtbareInfo(anfaenger, w).attribute).toEqual(info.attribute);
+    expect(info.quellen.attribute).toBe('schaetzung');
+    const expertin = stellePersonalEin(entlassePersonal(anfaenger, 'talentspaeher-rudi'), 'talentspaeherin-marga');
+    expect(sichtbareInfo(expertin, w).attribute.staerke).toEqual({ art: 'exakt', wert: wahr.staerke });
+    expect(() => entlassePersonal(expertin, 'stallbursche')).toThrow();
+  });
+
+  it('Pigmentprisma zeigt Farbgene inklusive verdeckter Albino-Anlage', () => {
+    const { s, w } = gestuetMitTraeger();
+    const info = sichtbareInfo(kaufeGeraet(s, 'pigmentprisma'), w);
+    expect(info.genotyp.ALB).toMatchObject({ allele: ['A', 'a'], quelle: 'geraet', sicherheit: 1 });
+    for (const l of ['HUE', 'SAT', 'MEL', 'IRI']) expect(info.genotyp).toHaveProperty(l);
+    expect(info.genotyp).not.toHaveProperty('STR');
+  });
+
+  it('Blutprobenkasten zeigt den Trägerstatus exakt, die Tierärztin (Gesellin) als Spanne', () => {
+    const { s, w, m } = gestuetMitTraeger();
+    const geraet = kaufeGeraet(s, 'blutprobenkasten');
+    expect(sichtbareInfo(geraet, w).traeger.glutlosigkeit).toEqual({ art: 'exakt', status: 'traeger' });
+    expect(sichtbareInfo(geraet, m).traeger.glutlosigkeit).toEqual({ art: 'exakt', status: 'frei' });
+    const aerztin = stellePersonalEin(s, 'tieraerztin-hella');
+    const t = sichtbareInfo(aerztin, w).traeger.glutlosigkeit;
+    const f = sichtbareInfo(aerztin, m).traeger.glutlosigkeit;
+    expect(t.art).toBe('spanne');
+    expect(f.art).toBe('spanne');
+    if (t.art === 'spanne' && f.art === 'spanne') {
+      expect(t.von).toBeGreaterThan(0.5);
+      expect(f.bis).toBeLessThan(0.5);
+    }
+  });
+
+  it('verkaufte Tiere untersucht das Labor nicht', () => {
+    const { s, w } = gestuetMitTraeger();
+    const t = kaufeGeraet(kaufeGeraet(s, 'blutprobenkasten'), 'pigmentprisma');
+    const fremd: Spielstand = { ...t, drachen: { ...t.drachen, [w]: { ...t.drachen[w]!, status: 'verkauft' } } };
+    expect(sichtbareInfo(fremd, w).traeger.glutlosigkeit).toEqual({ art: 'unbekannt' });
+    expect(sichtbareInfo(fremd, w).genotyp).not.toHaveProperty('ALB');
+  });
+});
+
+describe('Zuchtnotizbuch', () => {
+  it('ein Albino-Kind verrät, dass beide Eltern Träger sind', () => {
+    let { s, w, m } = gestuetMitTraeger(2);
+    expect(zuchtnotizbuch(s)[w]?.ALB).toBeUndefined();
+    const kind = fuegeTierHinzu(s, { art: 'funkendrache', geschlecht: 'weiblich', alter: 3, mutter: w, vater: m, genotypen: { ALB: ['a', 'a'] } });
+    s = kind.stand;
+    const buch = zuchtnotizbuch(s);
+    expect(buch[kind.id]!.ALB).toMatchObject({ allele: ['a', 'a'], sicherheit: 1 });
+    expect(buch[w]!.ALB).toMatchObject({ allele: ['A', 'a'], quelle: 'erschlossen', sicherheit: 1 });
+    expect(buch[m]!.ALB).toMatchObject({ allele: ['A', 'a'], sicherheit: 1 });
+    expect(sichtbareInfo(s, w).genotyp.ALB?.quelle).toBe('erschlossen');
+  });
+
+  it('Testverpaarung mit einem reinerbig rezessiven Partner', () => {
+    let s = leeresGestuet(3);
+    const albino = fuegeTierHinzu(s, { art: 'funkendrache', geschlecht: 'weiblich', genotypen: { ALB: ['a', 'a'] } });
+    const rein = fuegeTierHinzu(albino.stand, { art: 'funkendrache', geschlecht: 'maennlich', genotypen: { ALB: ['A', 'A'] } });
+    s = rein.stand;
+    for (let i = 0; i < 4; i++) {
+      s = fuegeTierHinzu(s, { art: 'funkendrache', geschlecht: 'weiblich', alter: 3, mutter: albino.id, vater: rein.id, genotypen: { ALB: ['a', 'A'] } }).stand;
+    }
+    const buch = zuchtnotizbuch(s);
+    expect(buch[rein.id]!.ALB).toMatchObject({ allele: ['A', 'A'], quelle: 'erschlossen' });
+    expect(buch[rein.id]!.ALB!.sicherheit).toBeCloseTo(1 - 0.5 ** 4, 9);
+    expect(buch[rein.id]!.ALB!.grund).toMatch(/Testverpaarung/);
+    // Mit nur zwei Kindern noch keine Aussage.
+    let wenig = leeresGestuet(3);
+    const a2 = fuegeTierHinzu(wenig, { art: 'funkendrache', geschlecht: 'weiblich', genotypen: { ALB: ['a', 'a'] } });
+    const r2 = fuegeTierHinzu(a2.stand, { art: 'funkendrache', geschlecht: 'maennlich', genotypen: { ALB: ['A', 'A'] } });
+    wenig = r2.stand;
+    for (let i = 0; i < 2; i++) wenig = fuegeTierHinzu(wenig, { geschlecht: 'weiblich', alter: 3, mutter: a2.id, vater: r2.id, genotypen: { ALB: ['a', 'A'] } }).stand;
+    expect(zuchtnotizbuch(wenig)[r2.id]?.ALB).toBeUndefined();
+  });
+});
+
+describe('Prognose (Erbfolge-Abakus)', () => {
+  it('nur mit Abakus und nur für bekannte Gene', () => {
+    const { s, w, m } = gestuetMitTraeger(4);
+    expect(() => prognose(s, w, m)).toThrow(/Abakus/);
+    const ohnePrisma = prognose(kaufeGeraet(s, 'erbfolgeAbakus'), w, m);
+    expect(ohnePrisma.loci.find((l) => l.locus === 'ALB')).toBeUndefined();
+    expect(ohnePrisma.unbekannteLoci).toContain('ALB');
+    expect(ohnePrisma.unbekannteLoci).toContain('STR');
+
+    const voll = prognose(kaufeGeraet(kaufeGeraet(s, 'erbfolgeAbakus'), 'pigmentprisma'), w, m);
+    const alb = voll.loci.find((l) => l.locus === 'ALB')!;
+    expect(alb.genotypen).toEqual([{ genotyp: 'A/a', anteil: 0.5 }, { genotyp: 'A/A', anteil: 0.25 }, { genotyp: 'a/a', anteil: 0.25 }]);
+    expect(alb.phaenotypen).toEqual([{ auspraegung: 'pigmentiert', anteil: 0.75 }, { auspraegung: 'Albino', anteil: 0.25 }]);
+    expect(alb.unsicher).toBe(false);
+    // Z-gebunden: Töchter (♀) bekommen nur das Z des Vaters.
+    const iri = voll.loci.find((l) => l.locus === 'IRI')!;
+    expect(iri.genotypen.reduce((x, g) => x + g.anteil, 0)).toBeCloseTo(1, 9);
+    expect(iri.genotypen.some((g) => g.genotyp.endsWith('♀'))).toBe(true);
+    expect(voll.inzucht).toBe(0);
+    expect(voll.kreuzbarkeit.stufe).toBe('gleich');
+  });
+});

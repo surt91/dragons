@@ -1,0 +1,61 @@
+/**
+ * Speichern und Laden: Der Spielstand ist reines JSON. Beim Laden wird die Version geprüft und
+ * über Migrationen schrittweise auf die aktuelle Version gebracht.
+ */
+import { pruefeGenom } from '../genetik/genom.ts';
+import { SPIELSTAND_VERSION, type Spielstand, Spielfehler } from './typen.ts';
+
+const FORMAT = 'drachengestuet-spielstand';
+
+/** Migration von Version `von` auf `von + 1`. Arbeitet auf rohem JSON. */
+export type Migration = (roh: Record<string, unknown>) => Record<string, unknown>;
+
+/**
+ * Migrationen je Ausgangsversion. Beispiel für eine spätere Version 2:
+ *   1: (roh) => ({ ...roh, version: 2, neuesFeld: standardwert })
+ */
+export const MIGRATIONEN: Readonly<Record<number, Migration>> = {};
+
+export function serialisiere(stand: Spielstand): string {
+  return JSON.stringify({ format: FORMAT, version: stand.version, stand });
+}
+
+/** Bringt einen rohen Spielstand auf die Zielversion. */
+export function migriere(
+  roh: Record<string, unknown>,
+  migrationen: Readonly<Record<number, Migration>> = MIGRATIONEN,
+  ziel: number = SPIELSTAND_VERSION,
+): Record<string, unknown> {
+  let aktuell = roh;
+  let version = Number(aktuell.version);
+  if (!Number.isInteger(version) || version < 1) throw new Spielfehler('ungueltigerSpielstand', 'Spielstand ohne gültige Version.');
+  if (version > ziel) throw new Spielfehler('zuNeu', `Spielstand-Version ${version} ist neuer als dieses Spiel (${ziel}).`);
+  while (version < ziel) {
+    const m = migrationen[version];
+    if (!m) throw new Spielfehler('keineMigration', `Keine Migration von Version ${version}.`);
+    aktuell = m(aktuell);
+    const neu = Number(aktuell.version);
+    if (neu !== version + 1) throw new Spielfehler('fehlerhafteMigration', `Migration ${version} liefert Version ${neu}.`);
+    version = neu;
+  }
+  return aktuell;
+}
+
+export function deserialisiere(text: string, migrationen: Readonly<Record<number, Migration>> = MIGRATIONEN): Spielstand {
+  let daten: unknown;
+  try {
+    daten = JSON.parse(text);
+  } catch {
+    throw new Spielfehler('ungueltigerSpielstand', 'Der Spielstand ist kein gültiges JSON.');
+  }
+  const huelle = daten as { format?: unknown; stand?: unknown } | null;
+  if (!huelle || huelle.format !== FORMAT || typeof huelle.stand !== 'object' || huelle.stand === null) {
+    throw new Spielfehler('ungueltigerSpielstand', 'Das ist kein Spielstand des Drachengestüts.');
+  }
+  const stand = migriere(huelle.stand as Record<string, unknown>, migrationen) as unknown as Spielstand;
+  for (const d of Object.values(stand.drachen ?? {})) {
+    const fehler = pruefeGenom(d.genom);
+    if (fehler.length > 0) throw new Spielfehler('ungueltigerSpielstand', `Genom von ${d.id} fehlerhaft: ${fehler[0]}`);
+  }
+  return stand;
+}

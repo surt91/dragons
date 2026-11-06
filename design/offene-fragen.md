@@ -2,7 +2,7 @@
 
 ## Spieldesign
 
-- **Titel** des Spiels: Vorschläge folgen aus einem Brainstorming.
+- **Titel** des Spiels: Vorschläge in [titelideen.md](titelideen.md).
 - **Kampf**: rundenbasierte Kommandos (laut [Wettbewerbe](systeme/wettbewerbe.md)) oder Echtzeit mit Pausenfunktion? Bis zur Entscheidung gilt: rundenbasiert.
 
 ## Bildgenerierung

@@ -1,0 +1,9 @@
+{
+  "teil": "geweih",
+  "seed": 2,
+  "breite": 768,
+  "hoehe": 1024,
+  "transparent": true,
+  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+  "prompt": "This is an RGBA format image with transparency. Game art asset, hand-painted 2D in a warm storybook illustration style with soft painterly shading and crisp detail, lit from the top-left, rendered entirely in neutral grayscale (shades of grey only, no color at all). Strict side view. A single branched dragon antler like a deer antler with three tines, standing upright, base at the bottom, smooth ivory-like surface. Centered. The image has an alpha channel and a transparent background."
+}

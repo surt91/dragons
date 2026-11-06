@@ -1,0 +1,22 @@
+{
+  "_hinweis": "Ausgewählte Rohteile (werkzeuge/teile/roh) je Rolle. Erzeugt mit Qwen-Image 2.1 Turbo, Lizenz qwen-research (nicht-kommerziell).",
+  "kopf-kraeftig": "kopf-kraeftig-s3.png",
+  "kopf-schlank": "kopf-schlank-s3.png",
+  "kopf-funke": "kopf-funke-s2.png",
+  "kopf-wurm": "kopf-wurm-s2.png",
+  "kopf-himmel": "kopf-himmel-s2.png",
+  "koerper": "koerper-fein-v2-s1.png",
+  "koerper-gepanzert": "koerper-gepanzert-v2-s1.png",
+  "glied": "glied-v3-s1.png",
+  "membran": "membran-v3-s1.png",
+  "horn": "horn-s1.png",
+  "geweih": "geweih-s1.png",
+  "stachel": "stachel-s2.png",
+  "platte": "platte-v2-s1.png",
+  "maehne": "maehne-s1.png",
+  "spaten": "spaten-s1.png",
+  "giftstachel": "giftstachel-v2-s1.png",
+  "keule": "keule-s2.png",
+  "quaste": "quaste-s2.png",
+  "kralle": "kralle-s2.png"
+}

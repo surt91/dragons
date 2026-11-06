@@ -1,0 +1,9 @@
+{
+  "teil": "keule",
+  "seed": 2,
+  "breite": 1536,
+  "hoehe": 768,
+  "transparent": true,
+  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+  "prompt": "This is an RGBA format image with transparency. Game art asset, hand-painted 2D in a warm storybook illustration style with soft painterly shading and crisp detail, lit from the top-left, rendered entirely in neutral grayscale (shades of grey only, no color at all). Strict side view. A heavy spiked club at the end of a dragon tail, like a bony mace with short blunt spikes, pointing to the right; the tail is cut off by a vertical line at the left edge. Centered. The image has an alpha channel and a transparent background."
+}

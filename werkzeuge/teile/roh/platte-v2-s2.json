@@ -1,0 +1,9 @@
+{
+  "teil": "platte-v2",
+  "seed": 2,
+  "breite": 1024,
+  "hoehe": 1024,
+  "transparent": true,
+  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+  "prompt": "This is an RGBA format image with transparency. Game art asset, hand-painted 2D in a warm storybook illustration style with soft painterly shading and crisp detail, lit from the top-left, rendered entirely in neutral grayscale (shades of grey only, no color at all). Strict side view. A single rough bony armour plate like a stegosaurus back plate: rounded triangular shape standing upright, base at the bottom, weathered rocky surface. Only this isolated plate, nothing else. Centered. The image has an alpha channel and a transparent background."
+}

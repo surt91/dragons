@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <title>Grafikproben – Drachengestüt</title>
+  <style>
+    :root { --bg: #f3f0ea; --karte: #fffdf9; --text: #26221d; --leise: #6f665b; --akzent: #b4532a; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--text); font: 15.5px/1.55 system-ui, sans-serif; }
+    header { padding: 36px 48px 10px; max-width: 1400px; margin: auto; }
+    header h1 { margin: 0 0 6px; font-size: 30px; }
+    header p { margin: 4px 0; color: var(--leise); max-width: 980px; }
+    nav { margin-top: 14px; display: flex; gap: 10px; flex-wrap: wrap; }
+    nav a { text-decoration: none; color: var(--text); background: #fff; border: 1px solid #ddd3c4; padding: 5px 12px; border-radius: 999px; font-size: 14px; }
+    nav a:hover { border-color: var(--akzent); }
+    section.stil { max-width: 1400px; margin: 26px auto; padding: 26px 32px; background: var(--karte); border-radius: 18px; box-shadow: 0 2px 14px rgba(70, 50, 30, .07); }
+    .kopf { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; }
+    .kopf h2 { margin: 0; font-size: 23px; }
+    .marke { font-size: 13px; padding: 2px 10px; border-radius: 999px; background: #efe7da; color: #5a4a36; }
+    .marke.code { background: #e2efe3; color: #2f5a35; }
+    .marke.ki { background: #efe2f0; color: #5d2f60; }
+    .beschreibung { color: var(--leise); max-width: 1050px; margin: 8px 0 14px; }
+    .bewertung { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin: 10px 0 18px; }
+    .bewertung div { background: #f8f5ef; border-radius: 12px; padding: 10px 16px; }
+    .bewertung h3 { margin: 0 0 4px; font-size: 15px; }
+    .bewertung ul { margin: 0; padding-left: 18px; }
+    .gross { width: 100%; border-radius: 12px; display: block; background: #fff; }
+    .raster { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 10px; }
+    .raster img, .raster2 img { width: 100%; border-radius: 10px; display: block; background: #fff; }
+    .raster2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+    figure { margin: 0; }
+    figcaption { font-size: 13px; color: var(--leise); margin-top: 3px; }
+    .links a { color: var(--akzent); }
+    img.pixel { image-rendering: pixelated; }
+    table { border-collapse: collapse; width: 100%; font-size: 14.5px; }
+    th, td { padding: 7px 10px; border-bottom: 1px solid #e6ddd0; text-align: center; }
+    th:first-child, td:first-child { text-align: left; }
+    h4 { margin: 18px 0 2px; font-size: 16px; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Grafikproben für das Drachengestüt</h1>
+    <p>Alle Stile aus <a href="../../design/grafik/stil-optionen.md">stil-optionen.md</a>, jeweils mit denselben vier Arten:
+      Glutdrache, Wyvern, Lindwurm und Himmelsdrache. Wo es möglich ist, gibt es zusätzlich einen Hybrid und ein Gelege aus sechs Geschwistern.
+      Die Geschwister zeigen, wie gut ein Stil die Gen-Variation sichtbar macht. Das ist für Schauen und Zucht entscheidend.</p>
+    <p><span class="marke code">aus Code</span>: vollständig prozedural, jeder Drache entsteht aus Parametern.
+      <span class="marke ki">KI-Bild</span>: mit dem Bildmodell gpt-image-2 erzeugt, jedes Bild ist ein Unikat.</p>
+    <nav>
+      <a href="#a">A · Vektor</a><a href="#b">B · Naturkunde</a><a href="#c">C · Gemalte Teile (KI)</a>
+      <a href="#d">D · Pixelart</a><a href="#e">E · 3D</a><a href="#vergleich">Vergleich</a>
+    </nav>
+  </header>
+
+  <section class="stil" id="a">
+    <div class="kopf"><h2>A · Prozedurale Vektorgrafik (flach, modern)</h2><span class="marke code">aus Code</span></div>
+    <p class="beschreibung">Ein Generator (<code>prozedural/drache.js</code>) baut jeden Drachen aus etwa 40 Parametern:
+      eine Wirbelsäulen-Kurve mit Dickenprofil, Module für Kopf, Hörner, Beine, Flügel, Rückenkamm und Schwanzspitze,
+      Muster per Reaktions-Diffusion (Turing-Muster). Der Hybrid wird automatisch aus beiden Elternarten gemischt.
+      <span class="links">Interaktiv: <a href="prozedural/stil-a.html">stil-a.html</a></span></p>
+    <div class="bewertung">
+      <div><h3>Stärken</h3><ul><li>Jede Genvariation ist stufenlos sichtbar, Hybride entstehen automatisch</li><li>Kein Asset-Engpass, winzige Datenmenge, sofort animierbar über die Kurve</li><li>Albino, Melanist, Muster und Hörner funktionieren direkt</li></ul></div>
+      <div><h3>Schwächen</h3><ul><li>Cartoon- bzw. Clipart-Anmutung, wenig Charakter in den Gesichtern</li><li>Die Formen bräuchten noch viel Feinschliff (Beine, Kopfformen)</li></ul></div>
+    </div>
+    <img class="gross" src="bilder/a-glutdrache.png" alt="Stil A Glutdrache" loading="lazy">
+    <div class="raster">
+      <figure><img src="bilder/a-wyvern.png" alt="" loading="lazy"><figcaption>Wyvern</figcaption></figure>
+      <figure><img src="bilder/a-lindwurm.png" alt="" loading="lazy"><figcaption>Lindwurm</figcaption></figure>
+      <figure><img src="bilder/a-himmelsdrache.png" alt="" loading="lazy"><figcaption>Himmelsdrache</figcaption></figure>
+      <figure><img src="bilder/a-hybrid.png" alt="" loading="lazy"><figcaption>Hybrid Glutwyvern</figcaption></figure>
+    </div>
+    <h4>Ein Gelege: sechs Geschwister (inkl. Albino und Melanist)</h4>
+    <img class="gross" src="bilder/a-variation.png" alt="" loading="lazy">
+  </section>
+
+  <section class="stil" id="b">
+    <div class="kopf"><h2>B · Naturkunde-Illustration</h2><span class="marke code">aus Code</span></div>
+    <p class="beschreibung">Gleiche Geometrie wie A, nur ein anderer Renderer (<code>prozedural/stil-naturkunde.js</code>):
+      Tuschelinie mit leichtem Zittern, Schraffur in den Schattenbereichen, Aquarell-Lasur mit dunklerem Pigmentrand und Körnung, Papier.
+      Die Oberfläche wirkt wie ein Bestimmungsbuch.
+      <span class="links">Interaktiv: <a href="prozedural/stil-b.html">stil-b.html</a></span></p>
+    <div class="bewertung">
+      <div><h3>Stärken</h3><ul><li>Eigenständiger Look, passt zu Forschung, Codex und Stammbäumen</li><li>Der handgemachte Stil kaschiert die Schwächen der prozeduralen Formen</li><li>Alle Vorteile von A (stufenlose Gene, Hybride)</li></ul></div>
+      <div><h3>Schwächen</h3><ul><li>Ruhiger, eher „erwachsener“ Look</li><li>Die SVG-Filter sind rechenintensiv; für viele bewegte Drachen bräuchte es Shader</li><li>Schnelle Minispiele passen stilistisch weniger gut</li></ul></div>
+    </div>
+    <img class="gross" src="bilder/b-glutdrache.png" alt="Stil B Glutdrache" loading="lazy">
+    <div class="raster">
+      <figure><img src="bilder/b-wyvern.png" alt="" loading="lazy"><figcaption>Wyvern</figcaption></figure>
+      <figure><img src="bilder/b-lindwurm.png" alt="" loading="lazy"><figcaption>Lindwurm</figcaption></figure>
+      <figure><img src="bilder/b-himmelsdrache.png" alt="" loading="lazy"><figcaption>Himmelsdrache</figcaption></figure>
+      <figure><img src="bilder/b-hybrid.png" alt="" loading="lazy"><figcaption>Hybrid Glutwyvern</figcaption></figure>
+    </div>
+    <h4>Tafel II: Variabilität innerhalb eines Geleges</h4>
+    <img class="gross" src="bilder/b-variation.png" alt="" loading="lazy">
+  </section>
+
+  <section class="stil" id="c">
+    <div class="kopf"><h2>C · Gemalte 2D-Grafik (für modulare Teile)</h2><span class="marke ki">KI-Bild</span></div>
+    <p class="beschreibung">Mit gpt-image-2 erzeugt: ein Bild pro Art und ein Teile-Bogen in Graustufen (Hörner, Köpfe, Flügel,
+      Schwanzspitzen, Beine), so wie man ihn für ein modulares System mit Einfärbung bräuchte. Die Farbvarianten entstehen nachträglich durch Drehen des Farbtons.</p>
+    <div class="bewertung">
+      <div><h3>Stärken</h3><ul><li>Mit Abstand die höchste Bildqualität</li><li>Sehr schnell erzeugt (etwa 1 Minute pro Bild)</li><li>Gut geeignet für Porträts, Codex-Bilder, Hintergründe und Werbegrafik</li></ul></div>
+      <div><h3>Schwächen</h3><ul><li>Jedes Bild ist ein Unikat: Feine Gen-Unterschiede (z. B. Hornkrümmung 0,62 gegenüber 0,68) und Hybride lassen sich nicht gezielt erzeugen</li><li>Für ein Spiel müsste man die Teile zerlegen, freistellen und an den Anschlussstellen anpassen; Perspektive und Licht müssen überall gleich sein. Das ist der eigentliche Aufwand.</li><li>Animation braucht ein Rig; bei Steam müssen KI-Inhalte offengelegt werden</li></ul></div>
+    </div>
+    <img class="gross" src="bilder/c-glutdrache.jpg" alt="Stil C Glutdrache" loading="lazy">
+    <div class="raster">
+      <figure><img src="bilder/c-wyvern.jpg" alt="" loading="lazy"><figcaption>Wyvern</figcaption></figure>
+      <figure><img src="bilder/c-lindwurm.jpg" alt="" loading="lazy"><figcaption>Lindwurm</figcaption></figure>
+      <figure><img src="bilder/c-himmelsdrache.jpg" alt="" loading="lazy"><figcaption>Himmelsdrache</figcaption></figure>
+      <figure><img src="bilder/c-teile.jpg" alt="" loading="lazy"><figcaption>Teile-Bogen (Graustufen zum Einfärben)</figcaption></figure>
+    </div>
+    <h4>„Farbgene“ per Farbton-Drehung – Form und Hörner bleiben identisch</h4>
+    <img class="gross" src="bilder/c-farbvarianten.jpg" alt="" loading="lazy">
+  </section>
+
+  <section class="stil" id="d">
+    <div class="kopf"><h2>D · Pixelart</h2><span class="marke code">D1 aus Code</span><span class="marke ki">D2 KI-Bild</span></div>
+    <p class="beschreibung"><b>D1</b> verwendet denselben Generator wie A, rastert ihn aber auf 128 Pixel Breite und reduziert ihn auf 14 Farben (k-Means).
+      Das ist echte Pixelart mit voller Gen-Variation. <b>D2</b> ist KI-Pixelart, nachträglich auf ein sauberes Pixelraster gebracht.
+      <span class="links">Interaktiv: <a href="prozedural/stil-d1.html">stil-d1.html</a></span></p>
+    <div class="bewertung">
+      <div><h3>Stärken</h3><ul><li>Retro-Charme, der zur Kindheitserinnerung passt</li><li>D1: alle Vorteile des Generators, Farben per Palette trivial</li><li>D2: sehr detailreich und stimmig</li></ul></div>
+      <div><h3>Schwächen</h3><ul><li>D1 wirkt eher wie „verkleinerte Vektorgrafik“ als wie handgepixelt</li><li>Feine Genunterschiede verschwinden bei geringer Auflösung</li><li>D2 hat dieselben Grenzen wie C (Unikate, keine Gen-Variation)</li></ul></div>
+    </div>
+    <h4>D1 – prozedural</h4>
+    <div class="raster">
+      <figure><img class="pixel" src="bilder/d1-glutdrache.png" alt="" loading="lazy"><figcaption>Glutdrache</figcaption></figure>
+      <figure><img class="pixel" src="bilder/d1-wyvern.png" alt="" loading="lazy"><figcaption>Wyvern</figcaption></figure>
+      <figure><img class="pixel" src="bilder/d1-lindwurm.png" alt="" loading="lazy"><figcaption>Lindwurm</figcaption></figure>
+      <figure><img class="pixel" src="bilder/d1-himmelsdrache.png" alt="" loading="lazy"><figcaption>Himmelsdrache</figcaption></figure>
+    </div>
+    <img class="gross pixel" src="bilder/d1-variation.png" alt="" loading="lazy" style="margin-top:10px">
+    <h4>D2 – KI-Pixelart</h4>
+    <div class="raster2">
+      <figure><img class="pixel" src="bilder/d2-glutdrache.png" alt="" loading="lazy"><figcaption>Glutdrache</figcaption></figure>
+      <figure><img class="pixel" src="bilder/d2-wyvern.png" alt="" loading="lazy"><figcaption>Wyvern</figcaption></figure>
+      <figure><img class="pixel" src="bilder/d2-lindwurm.png" alt="" loading="lazy"><figcaption>Lindwurm</figcaption></figure>
+      <figure><img class="pixel" src="bilder/d2-himmelsdrache.png" alt="" loading="lazy"><figcaption>Himmelsdrache</figcaption></figure>
+    </div>
+  </section>
+
+  <section class="stil" id="e">
+    <div class="kopf"><h2>E · Stilisiertes 3D</h2><span class="marke code">aus Code</span></div>
+    <p class="beschreibung">Ein Blender-Skript (<code>blender/drache3d.py</code>) baut die Drachen prozedural:
+      Skelettketten mit Skin-Modifier und Subdivision, Flügelmembranen, prozedurale Schuppen und Muster, gerendert mit EEVEE (etwa 4 s pro Bild).
+      Als Test, ob das Modell in eine Echtzeit-Engine übertragbar ist, wurde ein Glutdrache als <code>blender/glutdrache.glb</code> exportiert.</p>
+    <div class="bewertung">
+      <div><h3>Stärken</h3><ul><li>Echte räumliche Präsenz, Licht und Schatten, Drehteller-Präsentation möglich</li><li>Gen-Variation funktioniert stufenlos</li></ul></div>
+      <div><h3>Schwächen</h3><ul><li>Wirkt wie Lehm- oder Plastikfiguren, die Köpfe haben wenig Charakter</li><li>Keine Animation; das Modell ist mit rund 224.000 Dreiecken viel zu schwer für ein Spiel; die Muster überstehen den Export nicht</li><li>Mit Abstand der größte Aufwand bis zur Spielreife</li></ul></div>
+    </div>
+    <img class="gross" src="bilder/e-glutdrache.png" alt="Stil E Glutdrache" loading="lazy">
+    <div class="raster">
+      <figure><img src="bilder/e-wyvern.png" alt="" loading="lazy"><figcaption>Wyvern</figcaption></figure>
+      <figure><img src="bilder/e-lindwurm.png" alt="" loading="lazy"><figcaption>Lindwurm</figcaption></figure>
+      <figure><img src="bilder/e-himmelsdrache.png" alt="" loading="lazy"><figcaption>Himmelsdrache</figcaption></figure>
+      <figure><img src="bilder/e-variation.png" alt="" loading="lazy"><figcaption>Sechs Geschwister</figcaption></figure>
+    </div>
+  </section>
+
+  <section class="stil" id="vergleich">
+    <h2>Vergleich auf einen Blick</h2>
+    <table>
+      <tr><th></th><th>A Vektor</th><th>B Naturkunde</th><th>C Gemalt (KI)</th><th>D1 Pixel</th><th>D2 Pixel (KI)</th><th>E 3D</th></tr>
+      <tr><td>Optische Qualität der Probe</td><td>●●○○</td><td>●●●○</td><td>●●●●</td><td>●●○○</td><td>●●●○</td><td>●●○○</td></tr>
+      <tr><td>Gen-Variation sichtbar</td><td>●●●●</td><td>●●●●</td><td>●○○○</td><td>●●●○</td><td>●○○○</td><td>●●●○</td></tr>
+      <tr><td>Hybride automatisch</td><td>ja</td><td>ja</td><td>nein</td><td>ja</td><td>nein</td><td>eingeschränkt</td></tr>
+      <tr><td>Aufwand bis spielfertig</td><td>mittel</td><td>mittel</td><td>hoch</td><td>gering–mittel</td><td>hoch</td><td>sehr hoch</td></tr>
+      <tr><td>Animation</td><td>gut machbar</td><td>machbar</td><td>Rig nötig</td><td>gut machbar</td><td>Einzelbilder nötig</td><td>Rig nötig</td></tr>
+    </table>
+    <p class="beschreibung" style="margin-top:14px">Die Stile lassen sich kombinieren. Möglich wäre zum Beispiel A oder B für die Drachen im Spiel
+      und KI-gemalte Bilder (C) für Hintergründe, Codex-Porträts besonderer Drachen oder Werbegrafiken.</p>
+  </section>
+</body>
+</html>

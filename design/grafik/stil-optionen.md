@@ -2,6 +2,10 @@
 
 Status: zur Entscheidung
 
+> **Proben aller Stile (2026-11-06):** [prototypen/grafikproben/index.html](../../prototypen/grafikproben/index.html) – A, B, D1 und E prozedural aus Code, C und D2 mit dem Bildmodell gpt-image-2 erzeugt. Jeder Stil zeigt dieselben vier Arten; die prozeduralen Stile zeigen zusätzlich einen Hybrid und ein Gelege aus sechs Geschwistern.
+>
+> Wichtigste Erkenntnisse: Die KI-Bilder (C, D2) sehen mit Abstand am besten aus, können aber keine gezielte Gen-Variation und keine Hybride darstellen. Die prozeduralen 2D-Stile (A, B, D1) zeigen die Gene vollständig und stufenlos. Das 3D aus Blender (E) funktioniert, wirkt aber wie Plastikfiguren und ist bis zur Spielreife am aufwendigsten.
+
 ## Warum die Grafik zuerst?
 
 Bei diesem Spiel ist die Grafik ungewöhnlich eng mit dem Kernsystem verbunden: **Jede genetische Variation muss sichtbar sein**, sonst funktionieren weder Schauen noch das Gefühl „diesen Drachen habe ich gezüchtet“. Die Wahl des Grafikansatzes bestimmt deshalb:

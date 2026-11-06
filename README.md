@@ -11,3 +11,5 @@ Konzeptphase – es gibt noch keinen Code. Als Nächstes stehen die Entscheidung
 ## Dokumentation
 
 Die gesamte Design- und Konzeptdokumentation liegt in [`design/`](design/README.md).
+
+Prototypen und Proben liegen in [`prototypen/`](prototypen/), z. B. die [Grafikproben](prototypen/grafikproben/index.html) aller Stile.

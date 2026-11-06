@@ -6,6 +6,7 @@ Status: Entwurf
 
 - [x] Ideensammlung und Kernkonzepte
 - [x] Grundsatzentscheidungen zu Gen-Sichtbarkeit ([ADR 0001](entscheidungen/0001-genetik-sichtbar-durch-geraete-und-wissenschaftler.md)) und Minispielen ([ADR 0002](entscheidungen/0002-minispiele-leistungskorridor-und-coaches.md))
+- [x] Grafikproben aller Stile erstellen ([Galerie](../prototypen/grafikproben/index.html))
 - [ ] Grafikstil entscheiden ([Optionen](grafik/stil-optionen.md))
 - [ ] Technik entscheiden ([Optionen](technik/technik-optionen.md))
 - [ ] Zielplattform und Projektziel klären ([offene Fragen](offene-fragen.md))

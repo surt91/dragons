@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <title>Stil D1 – Prozedurale Pixelart</title>
+  <style>
+    body { margin: 0; background: #e9e4d8; color: #2a2620; font: 15px/1.45 system-ui, sans-serif; }
+    header { padding: 28px 40px 8px; }
+    header h1 { margin: 0 0 4px; font: bold 24px/1.2 ui-monospace, 'DejaVu Sans Mono', monospace; }
+    header p { margin: 0; color: #6f665a; max-width: 900px; }
+    main { padding: 8px 40px 40px; }
+    h2 { font: bold 17px ui-monospace, 'DejaVu Sans Mono', monospace; margin: 28px 0 12px; }
+    .raster { display: grid; grid-template-columns: repeat(auto-fill, minmax(420px, 1fr)); gap: 18px; }
+    .karte { margin: 0; background: #f7f3ea; border: 4px solid #3b342b; box-shadow: 4px 4px 0 #3b342b; padding: 14px; display: flex; flex-direction: column; align-items: center; }
+    .karte canvas { max-width: 100%; height: auto; max-height: 300px; object-fit: contain; image-rendering: pixelated; }
+    .karte figcaption { margin-top: 8px; font: 14px ui-monospace, 'DejaVu Sans Mono', monospace; align-self: flex-start; }
+    .karte figcaption span { color: #6f665a; margin-left: 6px; }
+    body.einzeln header { display: none; }
+    body.einzeln main { padding: 20px; }
+    body.einzeln .karte canvas { max-height: 720px; }
+    body.einzeln .raster { grid-template-columns: repeat(3, 1fr); }
+    body.einzeln .raster .karte canvas { max-height: 260px; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Stil D1 – Prozedurale Pixelart</h1>
+    <p>Derselbe Generator wie bei Stil A, aber in 128 Pixel Breite gerastert und auf 14 Farben reduziert.
+      Echte Pixelart mit voller Gen-Variation, ohne einen einzigen handgezeichneten Sprite.</p>
+  </header>
+  <main id="inhalt"></main>
+  <script src="drache.js"></script>
+  <script src="stil-flach.js"></script>
+  <script src="stil-pixel.js"></script>
+  <script src="seite.js"></script>
+  <script>
+    Seite.aufbauen({ zeichne: (g, breite) => zeichnePixel(g, breite) });
+  </script>
+</body>
+</html>

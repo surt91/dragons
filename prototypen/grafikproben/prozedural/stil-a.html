@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <title>Stil A – Prozedurale Vektorgrafik</title>
+  <style>
+    :root { --bg: #f4f1ea; --karte: #fffdf8; --text: #2b2620; --leise: #7a7064; }
+    body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.45 system-ui, sans-serif; }
+    header { padding: 28px 40px 8px; }
+    header h1 { margin: 0 0 4px; font-size: 26px; }
+    header p { margin: 0; color: var(--leise); max-width: 900px; }
+    main { padding: 8px 40px 40px; }
+    h2 { font-size: 18px; margin: 28px 0 12px; }
+    .raster { display: grid; grid-template-columns: repeat(auto-fill, minmax(420px, 1fr)); gap: 18px; }
+    .karte { margin: 0; background: var(--karte); border-radius: 14px; box-shadow: 0 2px 10px rgba(60, 40, 20, .08); padding: 14px; display: flex; flex-direction: column; }
+    .karte svg { width: 100%; height: 300px; }
+    .karte figcaption { margin-top: 8px; }
+    .karte figcaption span { color: var(--leise); margin-left: 6px; }
+    button { font: inherit; padding: 6px 14px; border-radius: 8px; border: 1px solid #cbbfae; background: #fff; cursor: pointer; }
+    body.einzeln header { display: none; }
+    body.einzeln main { padding: 20px; }
+    body.einzeln .karte svg { height: auto; max-height: 720px; }
+    body.einzeln .raster { grid-template-columns: repeat(3, 1fr); }
+    body.einzeln .raster .karte svg { height: 260px; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Stil A – Prozedurale Vektorgrafik (flach, modern)</h1>
+    <p>Alle Drachen entstehen vollständig im Code aus einem Parametersatz (Genen): Wirbelsäulen-Kurve mit Dickenprofil,
+      parametrische Module für Kopf, Hörner, Beine, Flügel und Schwanzspitze, Muster per Reaktions-Diffusion (Turing-Muster).</p>
+  </header>
+  <main id="inhalt"></main>
+  <script src="drache.js"></script>
+  <script src="stil-flach.js"></script>
+  <script src="seite.js"></script>
+  <script>
+    Seite.aufbauen({ zeichne: (g, breite) => zeichneFlach(g, { breite }) });
+  </script>
+</body>
+</html>

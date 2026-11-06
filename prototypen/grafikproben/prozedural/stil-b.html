@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <title>Stil B – Naturkunde-Illustration</title>
+  <style>
+    body {
+      margin: 0; color: #3a2a1c; font: 16px/1.45 Georgia, 'Noto Serif', 'DejaVu Serif', serif;
+      background-color: #efe4cc;
+      background-image:
+        radial-gradient(ellipse at center, rgba(255, 250, 235, .55) 0%, rgba(255, 250, 235, 0) 70%),
+        url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='300' height='300'><filter id='p'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' seed='3'/><feColorMatrix values='0 0 0 0 0.45  0 0 0 0 0.36  0 0 0 0 0.22  0 0 0 0.10 0'/></filter><rect width='300' height='300' filter='url(%23p)'/></svg>"),
+        url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='900' height='900'><filter id='f'><feTurbulence type='fractalNoise' baseFrequency='0.006' numOctaves='3' seed='8'/><feColorMatrix values='0 0 0 0 0.5  0 0 0 0 0.38  0 0 0 0 0.2  0 0 0 0.16 0'/></filter><rect width='900' height='900' filter='url(%23f)'/></svg>");
+    }
+    header { text-align: center; padding: 30px 40px 4px; }
+    header h1 { margin: 0; font-weight: normal; letter-spacing: .12em; text-transform: uppercase; font-size: 22px; }
+    header p { margin: 6px auto 0; font-style: italic; max-width: 860px; opacity: .85; }
+    main { padding: 10px 40px 40px; }
+    h2 { text-align: center; font-weight: normal; font-variant: small-caps; letter-spacing: .08em; font-size: 20px; margin: 30px 0 14px; }
+    .raster { display: grid; grid-template-columns: repeat(auto-fill, minmax(420px, 1fr)); gap: 22px; }
+    .karte { margin: 0; padding: 18px 18px 12px; border: 1.5px solid rgba(58, 42, 28, .55); outline: 1px solid rgba(58, 42, 28, .35); outline-offset: -6px; display: flex; flex-direction: column; align-items: center; }
+    .karte svg { width: 100%; height: 300px; }
+    .karte figcaption { text-align: center; font-size: 15px; margin-top: 6px; }
+    .karte figcaption i { font-size: 16px; }
+    .karte figcaption small { display: block; opacity: .75; }
+    body.einzeln header { display: none; }
+    body.einzeln main { padding: 20px; }
+    body.einzeln .karte svg { height: auto; max-height: 720px; }
+    body.einzeln .raster { grid-template-columns: repeat(3, 1fr); }
+    body.einzeln .raster .karte svg { height: 260px; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Systema Draconum · Tafeln zur Naturgeschichte der Drachen</h1>
+    <p>Stil B – Naturkunde-Illustration. Gleiche prozedurale Geometrie wie Stil A, gerendert mit Tuschelinien, Schraffur und Aquarell-Lasur auf Papier.</p>
+  </header>
+  <main id="inhalt"></main>
+  <script src="drache.js"></script>
+  <script src="stil-naturkunde.js"></script>
+  <script src="seite.js"></script>
+  <script>
+    let fig = 0;
+    const zusatz = { glutdrache: 'adult, männlich', wyvern: 'adult, weiblich', lindwurm: 'adult', himmelsdrache: 'adult, im Schwebeflug', hybrid: 'Kreuzung, F1-Generation' };
+    Seite.aufbauen({
+      zeichne: (g, breite) => zeichneNaturkunde(g, { breite }),
+      titelArten: 'Tafel I · Die Arten und eine Kreuzung',
+      titelVariation: 'Tafel II · Variabilität innerhalb eines Geleges',
+      beschriftung: (e) => {
+        fig++;
+        if (/^g\d$/.test(e.key)) {
+          const buchst = 'abcdef'[Number(e.key.slice(1))];
+          const zusatzText = e.text.includes('Albino') ? 'var. albina' : e.text.includes('Melanist') ? 'var. nigra' : 'forma typica';
+          return `Fig. ${buchst}) <i>Draco ignifer</i>, ${zusatzText}<small>${e.text.replace(/ · .*/, '')}</small>`;
+        }
+        return `Fig. ${fig}. <i>${e.g.latein}</i><small>${e.g.name} · ${zusatz[e.key] || ''}</small>`;
+      },
+    });
+  </script>
+</body>
+</html>

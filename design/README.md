@@ -15,6 +15,7 @@ Einstiegspunkt für alle Konzept- und Designdokumente.
 | | [forschung-und-wissen.md](systeme/forschung-und-wissen.md) | Was der Spieler sieht – Geräte und Wissenschaftler | Entwurf |
 | | [wirtschaft-und-progression.md](systeme/wirtschaft-und-progression.md) | Markt, Personal, Gestüt-Ausbau, Ligen, Endgame | Entwurf |
 | Grafik | [stil-optionen.md](grafik/stil-optionen.md) | Grafikstile im Vergleich, Empfehlung | zur Entscheidung |
+| | [gemalt-und-individuell.md](grafik/gemalt-und-individuell.md) | Gemalter Look mit individuellen Drachen und Hybriden | Idee |
 | Technik | [technik-optionen.md](technik/technik-optionen.md) | Engines/Frameworks im Vergleich, Architekturgrundsätze | zur Entscheidung |
 | Planung | [roadmap.md](roadmap.md) | Phasen bis zum ersten spielbaren Prototyp | Entwurf |
 | | [offene-fragen.md](offene-fragen.md) | Ungeklärte Punkte | laufend |

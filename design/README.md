@@ -1,0 +1,29 @@
+# Design-Dokumentation
+
+Einstiegspunkt für alle Konzept- und Designdokumente.
+
+## Übersicht
+
+| Bereich | Dokument | Inhalt | Status |
+|---|---|---|---|
+| Vision | [00-vision.md](00-vision.md) | Pitch, Design-Säulen, Core Loop, Tonalität | Entwurf |
+| Systeme | [genetik.md](systeme/genetik.md) | Vererbung, Gen-Typen, Inzucht, Mutationen, Gen-Katalog | Entwurf |
+| | [arten-und-hybride.md](systeme/arten-und-hybride.md) | Grundarten, Verwandtschaft, Hybridisierung, eigene Rassen | Entwurf |
+| | [attribute.md](systeme/attribute.md) | Eigenschaften, Potenzial vs. Ausprägung, Bezug zu Wettbewerben | Entwurf |
+| | [aufzucht.md](systeme/aufzucht.md) | Brut, Lebensphasen, Futter, Training, Pflege | Entwurf |
+| | [wettbewerbe.md](systeme/wettbewerbe.md) | Disziplinen, Leistungskorridor, Minispiele, Coaches | Entwurf |
+| | [forschung-und-wissen.md](systeme/forschung-und-wissen.md) | Was der Spieler sieht – Geräte und Wissenschaftler | Entwurf |
+| | [wirtschaft-und-progression.md](systeme/wirtschaft-und-progression.md) | Markt, Personal, Gestüt-Ausbau, Ligen, Endgame | Entwurf |
+| Grafik | [stil-optionen.md](grafik/stil-optionen.md) | Grafikstile im Vergleich, Empfehlung | zur Entscheidung |
+| Technik | [technik-optionen.md](technik/technik-optionen.md) | Engines/Frameworks im Vergleich, Architekturgrundsätze | zur Entscheidung |
+| Planung | [roadmap.md](roadmap.md) | Phasen bis zum ersten spielbaren Prototyp | Entwurf |
+| | [offene-fragen.md](offene-fragen.md) | Ungeklärte Punkte | laufend |
+| | [ideen-pool.md](ideen-pool.md) | Lose Ideen ohne festen Platz | laufend |
+| Entscheidungen | [entscheidungen/](entscheidungen/README.md) | Verbindliche Designentscheidungen (ADRs) | laufend |
+
+## Konventionen
+
+- **Status**: *Idee* (lose Sammlung) → *Entwurf* (ausgearbeitet, noch verhandelbar) → *zur Entscheidung* (Optionen liegen vor) → *entschieden* (verbindlich, mit ADR).
+- Verbindliche Entscheidungen werden als ADR in [`entscheidungen/`](entscheidungen/README.md) festgehalten und aus den Systemdokumenten verlinkt.
+- Alle Zahlen sind Startwerte für das Balancing, keine endgültigen Werte.
+- Dateinamen ohne Umlaute, Inhalte in korrektem Deutsch.

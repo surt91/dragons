@@ -15,8 +15,8 @@ const ARTEN: { id: ArtId; name: string; text: string }[] = [
   { id: 'glutdrache', name: 'Glutdrache', text: 'vierbeinig, geflügelt, Feuer' },
   { id: 'wyvern', name: 'Wyvern', text: 'zweibeinig, Flügel als Arme, Giftstachel' },
   { id: 'funkendrache', name: 'Funkendrache', text: 'klein, schillernd, vier Flügelfinger' },
-  { id: 'lindwurm', name: 'Lindwurm', text: 'flügellos, Schlangenleib, Rückenplatten (Ersatzform)' },
-  { id: 'himmelsdrache', name: 'Himmelsdrache', text: 'schwebend, Mähne, Barthaare und Quaste (Ersatzformen)' },
+  { id: 'lindwurm', name: 'Lindwurm', text: 'flügellos, Schlangenleib, gepanzert, Rückenplatten' },
+  { id: 'himmelsdrache', name: 'Himmelsdrache', text: 'schwebend, Geweih, Mähne, Barthaare und Quaste' },
 ];
 
 const param = new URLSearchParams(location.search);
@@ -59,7 +59,7 @@ const GRUPPEN: { titel: string; regler: (Regler | Auswahl)[] }[] = [
   {
     titel: 'Kopf',
     regler: [
-      ['Kopftyp', 'kopfTyp', ['kraeftig', 'schlank']],
+      ['Kopftyp', 'kopfTyp', ['kraeftig', 'schlank', 'funke', 'wurm', 'himmel']],
       ['Kopflänge', 'kopfLaenge', 36, 92, 1], ['Kopfhöhe', 'kopfHoehe', 18, 52, 1], ['Schnauze', 'schnauze', 0.7, 1.5, 0.01],
       ['Kopfwinkel', 'kopfWinkel', -30, 10, 1],
       ['Horntyp', 'hornTyp', ['gebogen', 'gerade', 'geweih', 'stummel']],
@@ -101,9 +101,9 @@ const GRUPPEN: { titel: string; regler: (Regler | Auswahl)[] }[] = [
 
 /** Anzeigenamen für Auswahlwerte. */
 const ANZEIGE: Record<string, string> = {
-  vierbeiner: 'Vierbeiner', wyvern: 'Wyvern', wurm: 'Wurm', himmel: 'Himmel', kraeftig: 'kräftig', schlank: 'schlank',
-  gebogen: 'gebogen', gerade: 'gerade', geweih: 'Geweih', stummel: 'Stummel', stacheln: 'Stacheln', platten: 'Platten (Ersatz)',
-  maehne: 'Mähne (Ersatz)', keine: 'keine', spaten: 'Spaten', stachel: 'Giftstachel', keule: 'Keule (Ersatz)', quaste: 'Quaste (Ersatz)',
+  vierbeiner: 'Vierbeiner', wyvern: 'Wyvern', wurm: 'Wurm', himmel: 'Himmel', kraeftig: 'kräftig', schlank: 'schlank', funke: 'Funke',
+  gebogen: 'gebogen', gerade: 'gerade', geweih: 'Geweih', stummel: 'Stummel', stacheln: 'Stacheln', platten: 'Platten',
+  maehne: 'Mähne', keine: 'keine', spaten: 'Spaten', stachel: 'Giftstachel', keule: 'Keule', quaste: 'Quaste',
   flecken: 'Flecken', streifen: 'Streifen', netz: 'Netz',
 };
 
@@ -259,8 +259,11 @@ function proben(r: DrachenRenderer): void {
     ['Glutdrache mit Stachelkeule und Rückenplatten', { ...kopie(R.glutdrache), schwanzSpitze: 'keule', rueckenTyp: 'platten', spitzenGroesse: 30 }],
     ['Wyvern mit Mähne, Barthaaren und Quaste', { ...kopie(R.wyvern), rueckenTyp: 'maehne', rueckenGroesse: 12, barthaare: 1.4, schwanzSpitze: 'quaste', spitzenGroesse: 34 }],
     ['Lindwurm mit Stummelflügeln und Geweih', { ...kopie(R.lindwurm), fluegel: 0.45, fluegelFinger: 4, hornTyp: 'geweih', hornLaenge: 40 }],
-    ['Himmelsdrache mit kräftigem Kopf, Stacheln und Spaten', { ...kopie(R.himmelsdrache), kopfTyp: 'kraeftig', rueckenTyp: 'stacheln', schwanzSpitze: 'spaten', spitzenGroesse: 30 }],
+    ['Himmelsdrache mit schlankem Kopf, Stacheln und Spaten', { ...kopie(R.himmelsdrache), kopfTyp: 'schlank', rueckenTyp: 'stacheln', schwanzSpitze: 'spaten', spitzenGroesse: 30 }],
     ['Funkendrache, Schillern 0,5, Streifen', { ...kopie(R.funkendrache), schillern: 0.5, muster: { ...R.funkendrache.muster, typ: 'streifen', kontrast: 0.5 } }],
+    ['Glutdrache mit Wurmkopf, Stummelhörnern und Giftstachel', { ...kopie(R.glutdrache), kopfTyp: 'wurm', schwanzSpitze: 'stachel', hornTyp: 'stummel', hornLaenge: 20 }],
+    ['Wyvern mit Himmelskopf (gemalte Barthaare) und Geweih', { ...kopie(R.wyvern), kopfTyp: 'himmel', hornTyp: 'geweih', hornLaenge: 34, barthaare: 1 }],
+    ['Lindwurm mit Funkenkopf und Keule', { ...kopie(R.lindwurm), kopfTyp: 'funke', schwanzSpitze: 'keule', spitzenGroesse: 36 }],
   ];
   for (const [text, a] of faelle) {
     const k = karte(text);

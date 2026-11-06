@@ -112,6 +112,23 @@ TEILE: dict[str, tuple[str, int, int, bool, list[int]]] = {
                        "like a scorpion sting but pointing straight to the right; the scaly tail section is as thick "
                        "as the base of the stinger and is cut off by a vertical line at the left edge. Centered.",
                        1536, 768, True, [1, 2]),
+    # v2/v3 (Einbau in die Darstellung): Keule und Quaste wurden als Waffe bzw. Pinsel mit Griff/Bindering gemalt,
+    # die gepanzerte Haut mit Perspektive und Himmel oben links – präzisere, organische Prompts
+    "keule-v2": ("The end of a scaly dragon tail ending in a heavy bony tail club like an ankylosaurus tail club: a "
+                 "large rounded knob of fused bony armour with a few short blunt spikes, growing organically out of "
+                 "the tail. The scaly tail section is about half as thick as the club, points straight to the right "
+                 "and is cut off by a vertical line at the left edge. No handle, no weapon, no metal. Centered.",
+                 1536, 768, True, [1, 2]),
+    "quaste-v2": ("The end of a scaly dragon tail ending in a large soft flowing tuft of long hair like the tassel of "
+                  "a lion's tail. The hair grows directly out of the scales without any ring, cord or binding and "
+                  "fans out towards the right. The tail section points straight to the right and is cut off by a "
+                  "vertical line at the left edge. Not a brush, no stick. Centered.", 1536, 768, True, [1, 2]),
+    "koerper-gepanzert-v3": ("Seamless horizontally tileable texture of the armoured skin of a stone wyrm, viewed "
+                             "flat and straight from the side without any perspective, filling the entire image edge "
+                             "to edge: the upper 60 percent shows rows of rough rocky armour plates of equal size like "
+                             "a pangolin, the plates continue up to the very top edge of the image; the lower 40 "
+                             "percent shows thick segmented belly plates as horizontal transverse bands. No outline, "
+                             "no silhouette, no sky, no background.", 1536, 640, False, [1, 2]),
 }
 
 

@@ -52,14 +52,13 @@ uniform vec2 uMusterKante;
 uniform float uHell;
 uniform float uDeckung;
 uniform float uKontrast;
-uniform vec2 uVerlauf;         // ohne Textur: Helligkeit oben/unten; x < 0: aus
 uniform vec2 uFadeS;
 uniform vec2 uFadeQ;
+uniform vec2 uFadeE;
 uniform vec4 uFadeKreis;
 uniform vec4 uFadeEbene;
 uniform float uKante;
 uniform float uRundung;
-uniform float uRandDunkel;
 uniform float uSchillern;
 uniform vec4 uAuge;            // Mitte (u, v), Radien (u, v); z <= 0: aus
 uniform float uFeld;
@@ -89,6 +88,7 @@ vec3 schillerFarbe(float t) {
 void main() {
   float alpha = uDeckung * vAl;
   alpha *= einblenden(uFadeS, vS) * einblenden(uFadeQ, vQ);
+  if (uFadeE.y > uFadeE.x) alpha *= 1.0 - glatt01((vS - uFadeE.x) / (uFadeE.y - uFadeE.x));
   if (uFadeKreis.w > 0.0) alpha *= glatt01((length(vWelt - uFadeKreis.xy) - uFadeKreis.z) / (uFadeKreis.w - uFadeKreis.z));
   if (uFadeEbene.w != uFadeEbene.z) alpha *= 1.0 - glatt01((dot(vWelt, uFadeEbene.xy) - uFadeEbene.z) / (uFadeEbene.w - uFadeEbene.z));
   if (uKante > 0.0) alpha *= glatt01(vQ / uKante) * glatt01((1.0 - vQ) / uKante);
@@ -167,7 +167,6 @@ void main() {
 
   float detail = 1.0 - glatt01((reihenProPixel - 0.1) / 0.25);
   float L = clamp((t.r - 0.5) * uKontrast * mix(0.7, 1.0, detail) + 0.5, 0.0, 1.0);
-  if (uMitTextur == 0 && uVerlauf.x >= 0.0) L = mix(uVerlauf.x, uVerlauf.y, clamp(vQ, 0.0, 1.0));
   if (uZahnBand.z > uZahnBand.x) {
     // gemalte Zähne dämpfen: Lichter im Maulband auf Hauthelligkeit begrenzen
     vec2 rand = min(vUV - uZahnBand.xy, uZahnBand.zw - vUV);
@@ -204,7 +203,6 @@ void main() {
     float s = mix(0.72, 1.07, falte) * mix(1.0, 0.86, glatt01((vS - 0.72) / 0.28)) * mix(0.9, 1.0, glatt01(vS / 0.3));
     c *= mix(1.0, s, uFeld);
   }
-  if (uRandDunkel > 0.0) c *= 1.0 - uRandDunkel * glatt01((vQ - 0.6) / 0.4);
   if (uSchillern > 0.0) {
     // Dünnschicht-Schillern als Überlagerung: der Farbton wandert mit der Helligkeit der Malerei
     // (jede Schuppe bekommt einen eigenen Verlauf) und langsam entlang des Körpers.

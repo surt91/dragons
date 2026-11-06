@@ -54,10 +54,10 @@ export interface Material {
   deckung?: number;
   /** Kontrast der Malerei um 0,5. */
   kontrast?: number;
-  /** Ohne Textur: Helligkeit an Ober- und Unterkante (q = 0 bzw. 1) statt Malerei. */
-  verlauf?: readonly [number, number];
   /** Einblenden entlang s: Alpha = smoothstep(a, b, s). */
   fadeS?: readonly [number, number];
+  /** Ausblenden am Ende entlang s: Alpha *= 1 − smoothstep(a, b, s). */
+  fadeEnde?: readonly [number, number];
   /** Einblenden entlang q. */
   fadeQ?: readonly [number, number];
   /** Kreisförmig um einen Weltpunkt ausblenden: innerhalb r0 unsichtbar, ab r1 voll. */
@@ -68,8 +68,6 @@ export interface Material {
   kante?: number;
   /** Zylindrische Schattierung quer (Licht von oben). */
   rundung?: number;
-  /** Abdunkeln zum Rand (q → 1), z. B. bei Fächern. */
-  randDunkel?: number;
   /** Schillern (Iris-Effekt), 0 = aus. */
   schillern?: number;
   /** Bildbereich, in dem die Lichter gedämpft werden (gemalte Zähne ausblenden). */
@@ -83,14 +81,14 @@ export interface Material {
 
 /** Schuppen-Parameter für Körper bzw. Gliedmaßen aus den Teile-Metadaten. */
 export function schuppenFuer(
-  meta: { bauchAb: number; schuppen: { v0: number; v1: number; versatz: number } },
+  meta: { bauchAb?: number; schuppen: { v0: number; v1: number; versatz: number } },
   art: 'koerper' | 'glied',
   perioden: number,
 ): SchuppenParameter {
   const { v0, v1, versatz } = meta.schuppen;
   return art === 'koerper'
-    ? { vStart: 0, v0, v1, vEnde: meta.bauchAb, perioden, versatz, ueberblendung: 0.35, bauchQ: 0.64, zylinder: 0.4 }
-    : { vStart: 0.03, v0, v1, vEnde: v1, perioden, versatz, ueberblendung: 0.35, bauchQ: 1, zylinder: 0.7 };
+    ? { vStart: 0, v0, v1, vEnde: meta.bauchAb ?? 1, perioden, versatz, ueberblendung: 0.35, bauchQ: 0.64, zylinder: 0.4 }
+    : { vStart: 0, v0, v1, vEnde: v1, perioden, versatz, ueberblendung: 0.35, bauchQ: 1, zylinder: 0.7 };
 }
 
 /** Höhe der Flanke in Bildhöhen (für das Seitenverhältnis der Kachelung). */

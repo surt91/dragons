@@ -1,0 +1,9 @@
+{
+  "teil": "quaste-v2",
+  "seed": 1,
+  "breite": 1536,
+  "hoehe": 768,
+  "transparent": true,
+  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+  "prompt": "This is an RGBA format image with transparency. Game art asset, hand-painted 2D in a warm storybook illustration style with soft painterly shading and crisp detail, lit from the top-left, rendered entirely in neutral grayscale (shades of grey only, no color at all). Strict side view. The end of a scaly dragon tail ending in a large soft flowing tuft of long hair like the tassel of a lion's tail. The hair grows directly out of the scales without any ring, cord or binding and fans out towards the right. The tail section points straight to the right and is cut off by a vertical line at the left edge. Not a brush, no stick. Centered. The image has an alpha channel and a transparent background."
+}

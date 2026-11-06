@@ -1,0 +1,9 @@
+{
+  "teil": "koerper-gepanzert-v3",
+  "seed": 2,
+  "breite": 1536,
+  "hoehe": 640,
+  "transparent": false,
+  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+  "prompt": "Game art asset, hand-painted 2D in a warm storybook illustration style with soft painterly shading and crisp detail, lit from the top-left, rendered entirely in neutral grayscale (shades of grey only, no color at all). Strict side view. Seamless horizontally tileable texture of the armoured skin of a stone wyrm, viewed flat and straight from the side without any perspective, filling the entire image edge to edge: the upper 60 percent shows rows of rough rocky armour plates of equal size like a pangolin, the plates continue up to the very top edge of the image; the lower 40 percent shows thick segmented belly plates as horizontal transverse bands. No outline, no silhouette, no sky, no background."
+}

@@ -1,23 +1,21 @@
 /**
- * Manifest der gemalten Teile (Spike „Bemalte Teile“).
+ * Manifest der gemalten Teile (Teilebibliothek Qwen-Image 2.1, werkzeuge/teile/auswahl.json).
  *
- * Die PNGs erzeugt `prototypen/spikes/bemalte-teile/teile_aufbereiten.py` (Graustufe + Alpha);
- * sie liegen als Kopie unter `assets/teile/` und werden über Vite-Asset-URLs geladen.
- * Die Metadaten stammen aus `META` des Aufbereitungsskripts und sind um Ankerpunkte ergänzt,
- * die per Kontrollraster aus den Bildern abgelesen wurden (normierte Bildkoordinaten u, v;
- * v zeigt nach unten).
+ * Bilder und Metadaten erzeugt `werkzeuge/teile/teile_aufbereiten.py`: die PNGs (Graustufe + Alpha)
+ * nach `assets/teile/<rolle>.png`, Maße und Metadaten nach `daten.generiert.ts`. Geladen wird über
+ * Vite-Asset-URLs. Koordinaten in den Metadaten sind normierte Bildkoordinaten (u nach rechts, v nach unten).
  */
+import { TEIL_DATEN } from './daten.generiert.ts';
 
-export type TeilName = 'koerper' | 'kopf-kraeftig' | 'kopf-schlank' | 'spaten' | 'giftstachel' | 'stachel' | 'horn' | 'membran';
+export type TeilName = keyof typeof TEIL_DATEN;
+export type KopfName = 'kopf-kraeftig' | 'kopf-schlank' | 'kopf-funke' | 'kopf-wurm' | 'kopf-himmel';
 
 /** Normierte Bildkoordinate (u nach rechts, v nach unten). */
 export type UV = readonly [u: number, v: number];
-
+/** Ausschnitt [u0, v0, u1, v1]. */
+export type Ausschnitt = readonly [u0: number, v0: number, u1: number, v1: number];
 /** Wie die Textur gekachelt wird. */
 export type Wiederholung = 'keine' | 'u' | 'uv';
-
-/** Ausschnitt [u0, v0, u1, v1], der vollständig deckend ist – für flache Ersatzformen. */
-export type Ausschnitt = readonly [u0: number, v0: number, u1: number, v1: number];
 
 export interface Teil<M> {
   name: TeilName;
@@ -28,160 +26,145 @@ export interface Teil<M> {
   meta: M;
 }
 
+/** Kachelbare Schuppenscheibe: Zeilen [v0, v1) wiederholen sich mit waagrechtem Versatz `versatz` (in u). */
+export interface SchuppenScheibe {
+  v0: number;
+  v1: number;
+  versatz: number;
+  /** Güte der Kachelung (Autokorrelation). */
+  korrelation: number;
+}
+
 export interface KoerperMeta {
   /** Ab dieser Bildzeile (v) beginnen die Bauchplatten. */
   bauchAb: number;
-  /**
-   * Kachelbare Schuppenscheibe für feinere Schuppen: Zeilen [v0, v1) wiederholen sich
-   * mit einem waagrechten Versatz `versatz` (in u) pro Periode nahtlos (Autokorrelation 0,79).
-   */
-  schuppen: { v0: number; v1: number; versatz: number };
+  schuppen: SchuppenScheibe;
+}
+
+export interface GliedMeta {
+  schuppen: SchuppenScheibe;
 }
 
 export interface KopfMeta {
-  /** Schnitt der Halszeile im Rohbild (Aufbereitung). */
-  halsSchnitt: number;
-  /** Höhe/Länge-Verhältnis des gemalten Kopfes (ohne Hals), Bezug für die Kopfhöhe. */
-  verhaeltnis: number;
   /** Halsmitte an der Schnittkante (Anker). */
   hals: UV;
   /** Breite des Halses an der Schnittkante (in u). */
   halsBreite: number;
   /** Rechtester Punkt der Schnauze (u). */
   nase: number;
+  /** Vorderkante des Halsstumpfs (u) und Unterkante des Kiefers (v). */
+  kehle: UV;
   /** Ab dieser Zeile beginnt der Halsstumpf, der sich entlang der Halskurve biegt. */
   halsAnfang: number;
+  /** Mittellinie des gemalten Halses: je Eintrag [v, Mitte u, Breite u]. */
+  halsMitte: readonly (readonly [v: number, u: number, breite: number])[];
+  /** Kopfhöhe/Kopflänge der Art, für die der Kopf gemalt ist (dort wird er unverzerrt gezeigt). */
+  verhaeltnis: number;
+  /** Ab hier (u) wird die Schnauze nach dem Gen `schnauze` gestreckt. */
+  schnauzeAb: number;
   /** Iris: Mitte und Radien (u, v). */
   auge: { mitte: UV; radius: UV };
   /** Ansatz der Hörner (nah, fern). */
   hornBasis: { nah: UV; fern: UV };
-  /** Linie entlang des Hinterkopfes für Kammstacheln (vorne → hinten). */
+  /** Linie entlang des Hinterkopfes für zusätzliche Kammstacheln (vorne → hinten). */
   kamm: readonly [UV, UV];
   /** Wange/Kiefergelenk für Wangenstacheln. */
   wange: UV;
   /** Maulspitze/Oberlippe für Barthaare. */
   maul: UV;
-  /** Vorderkante der Kehle (Übergang Unterkiefer → Hals), für die Bauchfarbe. */
-  kehle: UV;
-  /** Bereich gemalter Zähne (falls vorhanden); wird gedämpft, wenn das Aussehen keine Zähne hat. */
+  /** Bereich gemalter Zähne; wird gedämpft, wenn das Aussehen keine Zähne hat. */
   zaehne?: Ausschnitt;
+  /** Barthaare sind gemalt – keine prozeduralen Barthaare. */
+  barthaareGemalt?: boolean;
 }
 
 export interface SpitzeMeta {
   /** Höhe (v) der Schwanz-Mittellinie am linken Bildrand. */
   ankerV: number;
+  /** Dicke des Schwanzstücks am linken Rand (in Bildhöhen). */
+  dicke: number;
   /** Ab hier (u) beginnt die eigentliche Spitze; links davon liegt Schwanz. */
   spitzeAb: number;
 }
 
-export interface FlaechenMeta {
-  /** Deckender Ausschnitt für Ersatzformen (Platten, Keule). */
-  flaeche: Ausschnitt;
+export interface MembranMeta {
+  /** Knoten, von dem die Adern ausgehen. */
+  knoten: UV;
+  radiusInnen: number;
+  /** Sektoren zwischen dicken Adern: [Winkel von, Winkel bis (Grad, v nach unten), Radius]. */
+  sektoren: readonly (readonly [von: number, bis: number, radius: number])[];
+  /** Sektor für das Innenfeld (zwischen letztem Finger und Körper). */
+  innen: readonly [von: number, bis: number, radius: number];
+}
+
+export interface BasisMeta {
+  /** Ansatzpunkt an der Unterkante. */
+  basis: UV;
+}
+
+export interface StraehneMeta {
+  wurzel: UV;
+  ende: UV;
+}
+
+export interface KralleMeta {
+  basis: UV;
+  spitze: UV;
 }
 
 export interface TeileManifest {
-  koerper: Teil<KoerperMeta>;
   'kopf-kraeftig': Teil<KopfMeta>;
   'kopf-schlank': Teil<KopfMeta>;
-  spaten: Teil<SpitzeMeta & FlaechenMeta>;
-  giftstachel: Teil<SpitzeMeta>;
-  stachel: Teil<FlaechenMeta>;
+  'kopf-funke': Teil<KopfMeta>;
+  'kopf-wurm': Teil<KopfMeta>;
+  'kopf-himmel': Teil<KopfMeta>;
+  koerper: Teil<KoerperMeta>;
+  'koerper-gepanzert': Teil<KoerperMeta>;
+  glied: Teil<GliedMeta>;
+  membran: Teil<MembranMeta>;
   horn: Teil<Record<string, never>>;
-  membran: Teil<Record<string, never>>;
+  geweih: Teil<BasisMeta>;
+  stachel: Teil<BasisMeta>;
+  platte: Teil<BasisMeta>;
+  maehne: Teil<StraehneMeta>;
+  spaten: Teil<SpitzeMeta>;
+  giftstachel: Teil<SpitzeMeta>;
+  keule: Teil<SpitzeMeta>;
+  quaste: Teil<SpitzeMeta>;
+  kralle: Teil<KralleMeta>;
 }
 
+const URLS = import.meta.glob<string>('../../assets/teile/*.png', { eager: true, query: '?url', import: 'default' });
+
+function teil<N extends TeilName, M>(name: N, wiederholung: Wiederholung, meta: M): Teil<M> {
+  const url = URLS[`../../assets/teile/${name}.png`];
+  if (!url) throw new Error(`Teil fehlt: assets/teile/${name}.png`);
+  const d = TEIL_DATEN[name];
+  return { name, url, breite: d.breite, hoehe: d.hoehe, wiederholung, meta };
+}
+
+const D = TEIL_DATEN;
+
 export const TEILE: TeileManifest = {
-  koerper: {
-    name: 'koerper',
-    url: new URL('../../assets/teile/koerper.png', import.meta.url).href,
-    breite: 956,
-    hoehe: 360,
-    wiederholung: 'u',
-    meta: { bauchAb: 0.7, schuppen: { v0: 94 / 360, v1: 149 / 360, versatz: 49 / 956 } },
-  },
-  'kopf-kraeftig': {
-    name: 'kopf-kraeftig',
-    url: new URL('../../assets/teile/kopf-kraeftig.png', import.meta.url).href,
-    breite: 900,
-    hoehe: 531,
-    wiederholung: 'keine',
-    meta: {
-      halsSchnitt: 0.78,
-      verhaeltnis: 0.514,
-      hals: [0.2896, 1.0],
-      halsBreite: 0.531,
-      nase: 0.9948,
-      halsAnfang: 0.58,
-      auge: { mitte: [0.594, 0.362], radius: [0.034, 0.052] },
-      hornBasis: { nah: [0.33, 0.12], fern: [0.47, 0.11] },
-      kamm: [[0.25, 0.05], [0.06, 0.24]],
-      wange: [0.36, 0.6],
-      maul: [0.96, 0.66],
-      kehle: [0.56, 0.86],
-      zaehne: [0.64, 0.68, 0.87, 0.82],
-    },
-  },
-  'kopf-schlank': {
-    name: 'kopf-schlank',
-    url: new URL('../../assets/teile/kopf-schlank.png', import.meta.url).href,
-    breite: 900,
-    hoehe: 570,
-    wiederholung: 'keine',
-    meta: {
-      halsSchnitt: 0.72,
-      verhaeltnis: 0.43,
-      hals: [0.2524, 1.0],
-      halsBreite: 0.3998,
-      nase: 0.9936,
-      halsAnfang: 0.52,
-      auge: { mitte: [0.645, 0.328], radius: [0.03, 0.046] },
-      hornBasis: { nah: [0.36, 0.075], fern: [0.47, 0.085] },
-      kamm: [[0.24, 0.03], [0.05, 0.2]],
-      wange: [0.42, 0.53],
-      maul: [0.95, 0.6],
-      kehle: [0.42, 0.66],
-    },
-  },
-  spaten: {
-    name: 'spaten',
-    url: new URL('../../assets/teile/spaten.png', import.meta.url).href,
-    breite: 900,
-    hoehe: 472,
-    wiederholung: 'keine',
-    meta: { ankerV: 0.4798, spitzeAb: 0.45, flaeche: [0.65, 0.35, 0.85, 0.6] },
-  },
-  giftstachel: {
-    name: 'giftstachel',
-    url: new URL('../../assets/teile/giftstachel.png', import.meta.url).href,
-    breite: 900,
-    hoehe: 316,
-    wiederholung: 'keine',
-    meta: { ankerV: 0.5, spitzeAb: 0.55 },
-  },
-  stachel: {
-    name: 'stachel',
-    url: new URL('../../assets/teile/stachel.png', import.meta.url).href,
-    breite: 641,
-    hoehe: 900,
-    wiederholung: 'keine',
-    meta: { flaeche: [0.4, 0.62, 0.75, 0.9] },
-  },
-  horn: {
-    name: 'horn',
-    url: new URL('../../assets/teile/horn.png', import.meta.url).href,
-    breite: 900,
-    hoehe: 232,
-    wiederholung: 'keine',
-    meta: {},
-  },
-  membran: {
-    name: 'membran',
-    url: new URL('../../assets/teile/membran.png', import.meta.url).href,
-    breite: 768,
-    hoehe: 512,
-    wiederholung: 'uv',
-    meta: {},
-  },
+  'kopf-kraeftig': teil('kopf-kraeftig', 'keine', D['kopf-kraeftig'].meta satisfies KopfMeta),
+  'kopf-schlank': teil('kopf-schlank', 'keine', D['kopf-schlank'].meta satisfies KopfMeta),
+  'kopf-funke': teil('kopf-funke', 'keine', D['kopf-funke'].meta satisfies KopfMeta),
+  'kopf-wurm': teil('kopf-wurm', 'keine', D['kopf-wurm'].meta satisfies KopfMeta),
+  'kopf-himmel': teil('kopf-himmel', 'keine', D['kopf-himmel'].meta satisfies KopfMeta),
+  koerper: teil('koerper', 'u', D.koerper.meta satisfies KoerperMeta),
+  'koerper-gepanzert': teil('koerper-gepanzert', 'u', D['koerper-gepanzert'].meta satisfies KoerperMeta),
+  glied: teil('glied', 'uv', D.glied.meta satisfies GliedMeta),
+  membran: teil('membran', 'keine', D.membran.meta satisfies MembranMeta),
+  horn: teil('horn', 'keine', {}),
+  geweih: teil('geweih', 'keine', D.geweih.meta satisfies BasisMeta),
+  stachel: teil('stachel', 'keine', D.stachel.meta satisfies BasisMeta),
+  platte: teil('platte', 'keine', D.platte.meta satisfies BasisMeta),
+  maehne: teil('maehne', 'keine', D.maehne.meta satisfies StraehneMeta),
+  spaten: teil('spaten', 'keine', D.spaten.meta satisfies SpitzeMeta),
+  giftstachel: teil('giftstachel', 'keine', D.giftstachel.meta satisfies SpitzeMeta),
+  keule: teil('keule', 'keine', D.keule.meta satisfies SpitzeMeta),
+  quaste: teil('quaste', 'keine', D.quaste.meta satisfies SpitzeMeta),
+  kralle: teil('kralle', 'keine', D.kralle.meta satisfies KralleMeta),
 };
 
 export const TEIL_NAMEN: readonly TeilName[] = Object.keys(TEILE) as TeilName[];

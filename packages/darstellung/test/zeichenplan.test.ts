@@ -45,14 +45,35 @@ describe('Zeichenplan', () => {
     for (const art of ARTEN) expect(zeichenplan(REFERENZ_AUSSEHEN[art])).toEqual(zeichenplan(structuredClone(REFERENZ_AUSSEHEN[art])));
   });
 
-  it('nutzt für fehlende Teile Ersatzformen (Platten, Mähne, Barthaare, Quaste)', () => {
-    const namen = (art: ArtId): string[] => zeichenplan(REFERENZ_AUSSEHEN[art]).befehle.map((b) => b.name);
-    expect(namen('lindwurm').some((n) => n.startsWith('platte'))).toBe(true);
-    const himmel = namen('himmelsdrache');
-    expect(himmel).toContain('maehne');
-    expect(himmel).toContain('quaste');
-    expect(himmel.some((n) => n.startsWith('barthaar'))).toBe(true);
-    expect(himmel.some((n) => n.startsWith('horn-nah-zinke'))).toBe(true);
+  it('nutzt für jede Art die passenden gemalten Teile', () => {
+    const texturen = (art: ArtId | Aussehen): Set<string> => {
+      const a = typeof art === 'string' ? REFERENZ_AUSSEHEN[art] : art;
+      return new Set(zeichenplan(a).befehle.flatMap((b) => (b.material.textur ? [b.material.textur] : [])));
+    };
+    const glut = texturen('glutdrache');
+    for (const t of ['kopf-kraeftig', 'koerper', 'glied', 'membran', 'horn', 'stachel', 'spaten', 'kralle']) expect(glut).toContain(t);
+    expect(texturen('wyvern')).toContain('giftstachel');
+    expect(texturen('funkendrache')).toContain('kopf-funke');
+    const wurm = texturen('lindwurm');
+    for (const t of ['kopf-wurm', 'koerper-gepanzert', 'platte']) expect(wurm).toContain(t);
+    expect(wurm).not.toContain('koerper');
+    const himmel = texturen('himmelsdrache');
+    for (const t of ['kopf-himmel', 'geweih', 'maehne', 'quaste']) expect(himmel).toContain(t);
+    expect(texturen({ ...structuredClone(REFERENZ_AUSSEHEN.glutdrache), schwanzSpitze: 'keule' })).toContain('keule');
+  });
+
+  it('Barthaare: gemalt beim Himmelskopf, sonst als Strähnen', () => {
+    const namen = (a: Aussehen): string[] => zeichenplan(a).befehle.map((b) => b.name);
+    expect(namen(REFERENZ_AUSSEHEN.himmelsdrache).some((n) => n.startsWith('barthaar'))).toBe(false);
+    const wyvern = { ...structuredClone(REFERENZ_AUSSEHEN.wyvern), barthaare: 1.4 };
+    expect(namen(wyvern).filter((n) => n.startsWith('barthaar'))).toHaveLength(2);
+  });
+
+  it('jeder Kopftyp hat eine eigene Kopfvorlage', () => {
+    const koepfe = (['kraeftig', 'schlank', 'funke', 'wurm', 'himmel'] as const).map(
+      (kopfTyp) => zeichenplan({ ...structuredClone(REFERENZ_AUSSEHEN.glutdrache), kopfTyp }).befehle.find((b) => b.name === 'kopf')?.material.textur,
+    );
+    expect(new Set(koepfe).size).toBe(5);
   });
 
   it('Funkendrache: Schillern im Material, vier Flughautfelder je Flügel', () => {
@@ -89,7 +110,7 @@ describe('Zeichenplan – Zufallsdrachen (fast-check)', () => {
     beinHoehe: zahl(5, 200), beinDicke: zahl(0.2, 2),
     halsLaenge: zahl(10, 220), halsDicke: zahl(3, 40), halsWinkel: zahl(0, 90), halsS: zahl(0, 60),
     kopfLaenge: zahl(10, 120), kopfHoehe: zahl(5, 70), schnauze: zahl(0.5, 2), kopfWinkel: zahl(-45, 30),
-    kopfTyp: fc.constantFrom('kraeftig', 'schlank'),
+    kopfTyp: fc.constantFrom('kraeftig', 'schlank', 'funke', 'wurm', 'himmel'),
     schwanzLaenge: zahl(20, 500), schwanzDicke: zahl(2, 45), schwanzSenkung: zahl(-20, 80), schwanzFrequenz: zahl(0, 4), schwanzPhase: zahl(-1, 1),
     hornTyp: fc.constantFrom('gebogen', 'gerade', 'geweih', 'stummel'),
     hornLaenge: zahl(0, 140), hornBreite: zahl(0, 25), hornKruemmung: zahl(0, 2),

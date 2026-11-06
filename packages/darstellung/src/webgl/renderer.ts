@@ -41,8 +41,8 @@ interface Textur {
 const ATTRIBUTE = ['aPos', 'aUV', 'aQ', 'aS', 'aMu', 'aAl'] as const;
 const UNIFORMS = [
   'uSkala', 'uVersatz', 'uTex', 'uMuster', 'uMitTextur', 'uModus', 'uHaut', 'uBauch', 'uMusterF', 'uAugeF',
-  'uBauchAb', 'uMusterAn', 'uMusterSkala', 'uMusterKante', 'uHell', 'uDeckung', 'uKontrast', 'uVerlauf',
-  'uFadeS', 'uFadeQ', 'uFadeKreis', 'uFadeEbene', 'uKante', 'uRundung', 'uRandDunkel', 'uSchillern',
+  'uBauchAb', 'uMusterAn', 'uMusterSkala', 'uMusterKante', 'uHell', 'uDeckung', 'uKontrast',
+  'uFadeS', 'uFadeE', 'uFadeQ', 'uFadeKreis', 'uFadeEbene', 'uKante', 'uRundung', 'uSchillern',
   'uAuge', 'uFeld', 'uSchuppenV', 'uSchuppenP', 'uZylinder', 'uZahnBand',
 ] as const;
 type UniformName = (typeof UNIFORMS)[number];
@@ -253,14 +253,13 @@ export class DrachenRenderer {
     gl.uniform1f(u.uHell, m.hell ?? 1);
     gl.uniform1f(u.uDeckung, m.deckung ?? 1);
     gl.uniform1f(u.uKontrast, m.kontrast ?? 1);
-    gl.uniform2fv(u.uVerlauf, m.verlauf ?? [-1, -1]);
     gl.uniform2fv(u.uFadeS, m.fadeS ?? [0, 0]);
     gl.uniform2fv(u.uFadeQ, m.fadeQ ?? [0, 0]);
+    gl.uniform2fv(u.uFadeE, m.fadeEnde ?? [0, 0]);
     gl.uniform4fv(u.uFadeKreis, m.fadeKreis ?? [0, 0, 0, 0]);
     gl.uniform4fv(u.uFadeEbene, m.fadeEbene ?? [0, 0, 0, 0]);
     gl.uniform1f(u.uKante, m.kante ?? 0);
     gl.uniform1f(u.uRundung, m.rundung ?? 0);
-    gl.uniform1f(u.uRandDunkel, m.randDunkel ?? 0);
     gl.uniform1f(u.uSchillern, m.schillern ?? 0);
     gl.uniform4fv(u.uAuge, m.auge ? [...m.auge.mitte, ...m.auge.radius] : [0, 0, 0, 0]);
     gl.uniform1f(u.uFeld, m.feld ?? 0);

@@ -9,9 +9,7 @@
 
 ## Grafik und Technik
 
-- Welcher Grafikstil? → [Optionen](grafik/stil-optionen.md)
-- Welche Technik? → [Optionen](technik/technik-optionen.md)
-- Falls Web: Svelte oder React?
+- **UI-Framework**: Svelte oder React? Muss vor Phase 3 entschieden sein ([ADR 0004](entscheidungen/0004-technik-web-typescript.md)).
 
 ## Spieldesign
 
@@ -25,7 +23,7 @@
 
 ## Bildgenerierung
 
-- Das OpenAI-Guthaben ist aufgebraucht und wird vorerst nicht aufgeladen (Stand 2026-11-06). Neue KI-Bilder sind damit vorerst nicht möglich. Alternativen: vorhandene Teile wiederverwenden, Texturen prozedural erzeugen, später lokal generieren (auf diesem Rechner nur per CPU und entsprechend langsam).
+- Das OpenAI-Guthaben ist aufgebraucht und wird vorerst nicht aufgeladen (Stand 2026-11-06). Neue Teile werden stattdessen lokal mit ComfyUI und Qwen-Image 2.1 erzeugt ([ADR 0005](entscheidungen/0005-grafik-bemalte-teile.md)).
 
 ## Kürzlich entschieden
 

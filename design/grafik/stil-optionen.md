@@ -1,6 +1,6 @@
 # Grafikstil: Optionen
 
-Status: zur Entscheidung
+Status: entschieden → [ADR 0005](../entscheidungen/0005-grafik-bemalte-teile.md)
 
 > **Proben aller Stile (2026-11-06):** [prototypen/grafikproben/index.html](../../prototypen/grafikproben/index.html) – A, B, D1 und E prozedural aus Code, C und D2 mit dem Bildmodell gpt-image-2 erzeugt. Jeder Stil zeigt dieselben vier Arten; die prozeduralen Stile zeigen zusätzlich einen Hybrid und ein Gelege aus sechs Geschwistern.
 >

@@ -1,6 +1,6 @@
 # Technik: Optionen
 
-Status: zur Entscheidung · Hängt ab von: [Grafikstil](../grafik/stil-optionen.md)
+Status: entschieden → [ADR 0004](../entscheidungen/0004-technik-web-typescript.md) · Hängt ab von: [Grafikstil](../grafik/stil-optionen.md)
 
 ## Anforderungen
 

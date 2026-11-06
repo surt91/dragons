@@ -2,22 +2,26 @@
 
 Status: Entwurf
 
-## Phase 0 – Konzept *(aktuell)*
+## Phase 0 – Konzept *(abgeschlossen)*
 
 - [x] Ideensammlung und Kernkonzepte
 - [x] Grundsatzentscheidungen zu Gen-Sichtbarkeit ([ADR 0001](entscheidungen/0001-genetik-sichtbar-durch-geraete-und-wissenschaftler.md)) und Minispielen ([ADR 0002](entscheidungen/0002-minispiele-leistungskorridor-und-coaches.md))
 - [x] Grafikproben aller Stile erstellen ([Galerie](../prototypen/grafikproben/index.html))
 - [x] Spikes „Übermalen“ und „Bemalte Teile“ durchführen ([Spikes](../prototypen/spikes/index.html))
-- [ ] Grafikstil entscheiden ([Optionen](grafik/stil-optionen.md))
-- [ ] Technik entscheiden ([Optionen](technik/technik-optionen.md))
-- [ ] Zielplattform und Projektziel klären ([offene Fragen](offene-fragen.md))
+- [x] Grafikstil entscheiden → [ADR 0005](entscheidungen/0005-grafik-bemalte-teile.md)
+- [x] Technik entscheiden → [ADR 0004](entscheidungen/0004-technik-web-typescript.md)
+- [x] Zielplattform: zunächst Browser, nicht-kommerzielles Projekt ([ADR 0004](entscheidungen/0004-technik-web-typescript.md), [ADR 0005](entscheidungen/0005-grafik-bemalte-teile.md))
 
-## Phase 1 – Grafik-Spike
+## Phase 1 – Grafik-Spike *(abgeschlossen)*
+
+Umgesetzt als [Grafikproben](../prototypen/grafikproben/index.html) und [Spikes](../prototypen/spikes/index.html).
 
 - Drachen-Baukasten: parametrischer Drache mit Schiebereglern, zwei Stilvarianten, Zufallsverpaarung.
 - Ziel: Stil- und Technikentscheidung absichern.
 
-## Phase 2 – Genetik-Kern (ohne Grafik)
+## Phase 2 – Genetik-Kern (ohne Grafik) *(in Arbeit)*
+
+Paket `packages/kern`. Parallel dazu wird die Darstellung aus den Spikes nach TypeScript übertragen (`packages/darstellung`).
 
 - Genom-Datenmodell, Vererbung mit Rekombination, Mendel- und polygene Gene, Epistasie, Inzuchtkoeffizient.
 - Umfangreiche Tests, inklusive statistischer Prüfung der Vererbungsverhältnisse.

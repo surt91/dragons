@@ -15,15 +15,20 @@
 
 ## Spieldesign
 
-- **Minispiel-Ermüdung** – *Vorschlag eingearbeitet, bitte bestätigen*: Ein Stallbursche (Skill 0) ist ab Spielbeginn da, dazu ein Nennungslimit von drei Starts pro Veranstaltung ([Wettbewerbe](systeme/wettbewerbe.md#gegen-minispiel-ermüdung)). Das Review schlug alternativ eine Automatik ganz ohne Personal vor; die würde ADR 0002 ändern und ist deshalb nicht übernommen.
 - **Zeitmodell**: Rundenbasiert in Spielwochen (Vorschlag) oder Echtzeit mit Pause?
-- **Jahreslänge und Saisonbindung** – *Vorschlag eingearbeitet, bitte bestätigen*: Ein Jahr hat 24 Wochen, verpaart wird ganzjährig, Lebensphasen sind halbiert ([Kalender](systeme/wirtschaft-und-progression.md#zeit-und-kalender)).
-- **Tempo**: Wie lange dauert eine Generation in echter Spielzeit? (Vorschlag jetzt: 45–90 Minuten bei etwa 14 Wochen bis zur Zuchtreife)
 - **Gestütgröße**: Wie viele Drachen gleichzeitig? Beeinflusst UI-Design und Automatisierungsbedarf.
 - **Gen-Anzahl**: Richtwert jetzt 40–60 Loci (polygene Merkmale mit je 3 Loci, dazu 10–15 Last-Loci) – genug Tiefe, noch überschaubar?
-- **Laborstufen**: Das Review schlug vor, die Geräte in 3–4 Laborstufen zu bündeln, um eine reine Einkaufsliste zu vermeiden. Nicht übernommen, weil ausdrücklich „ein Gerät pro Detail“ gewünscht war; dafür untersuchen Geräte neue Tiere jetzt automatisch. Soll es dabei bleiben?
-- **Assistenzmodus**: festes `p = 0,5` als Barrierefreiheits-Einstellung – einverstanden?
 - **Kampfsystem**: rundenbasierte Kommandos oder Echtzeit mit Pausenfunktion? Der Kampf ist jetzt für die Zeit nach 1.0 vorgesehen.
 - **Wissenschaftler-Genauigkeit**: Sollen Anfänger-Wissenschaftler wirklich Spannen statt exakter Werte liefern, oder ist das zu verwirrend?
 - **Mehrspieler**: Handel, Deckdienste, asynchrone Wettbewerbe zwischen Spielern – später interessant oder bewusst ausgeschlossen?
 - **Titel** des Spiels.
+
+## Bildgenerierung
+
+- Das OpenAI-Guthaben ist aufgebraucht und wird vorerst nicht aufgeladen (Stand 2026-11-06). Neue KI-Bilder sind damit vorerst nicht möglich. Alternativen: vorhandene Teile wiederverwenden, Texturen prozedural erzeugen, später lokal generieren (auf diesem Rechner nur per CPU und entsprechend langsam).
+
+## Kürzlich entschieden
+
+- Minispiel-Ermüdung, Assistenzmodus → [ADR 0002, Ergänzung](entscheidungen/0002-minispiele-leistungskorridor-und-coaches.md)
+- Ein Gerät pro Detail statt Laborstufen → [ADR 0001, Ergänzung](entscheidungen/0001-genetik-sichtbar-durch-geraete-und-wissenschaftler.md)
+- Zeitmodell und Tempo → [ADR 0003](entscheidungen/0003-zeitmodell.md)

@@ -21,5 +21,12 @@ Details: [Wettbewerbe](../systeme/wettbewerbe.md)
 - Positiv: Die Zucht bleibt der entscheidende Faktor; Minispiele machen trotzdem Spaß und belohnen Können.
 - Positiv: Klare technische Schnittstelle – Minispiele liefern nur `p`, lassen sich isoliert entwickeln und durch Coaches ersetzen.
 - Coaches werden zu einem wertvollen Komfort- und Fortschrittselement.
-- Offen: Bei vielen Starts pro Saison droht Minispiel-Ermüdung, solange noch kein Coach verfügbar ist (siehe [offene Fragen](../offene-fragen.md)).
+- Bei vielen Starts pro Saison drohte Minispiel-Ermüdung; gelöst durch die Ergänzung unten (Stallbursche, Nennungslimit).
 - Die Korridorbreiten müssen pro Disziplin sorgfältig ausbalanciert werden.
+
+## Ergänzung 2026-11-06 (nach dem Konzept-Review)
+
+- **Stallbursche ab Spielbeginn**: Ein günstiger Einsteiger-Coach (Skill 0, `p̄ ≈ 0,30`) ist von Anfang an da und kann alle Disziplinen automatisch auflösen. Automatische Auflösung braucht damit weiterhin Personal, wie oben entschieden; niemand muss aber jeden Start selbst spielen.
+- **Nennungslimit**: höchstens drei Starts pro Veranstaltung und Gestüt.
+- **Assistenzmodus** (Barrierefreiheit): In den Einstellungen lässt sich `p` fest auf 0,5 setzen, ohne Coach-Kosten. Das entspricht einem durchschnittlichen Spieler und ist damit neutral fürs Balancing.
+- Präzisierte Garantie, Zielwerte für `p` und die Kampf-Schnittstelle: siehe [Wettbewerbe](../systeme/wettbewerbe.md).

@@ -79,6 +79,8 @@ Konkrete Zuchtziele mit Belohnung, z. B.:
 
 ## Zeit und Kalender
 
+Entschieden in [ADR 0003](../entscheidungen/0003-zeitmodell.md); Feinschliff im Prototyp.
+
 - Zeit vergeht in **Spielwochen** (Vorschlag: rundenbasiert, der Spieler beendet eine Woche aktiv). Ein **Wochenbericht** fasst die Ereignisse zusammen.
 - **Ein Jahr hat 24 Wochen**: vier Jahreszeiten zu je sechs Wochen. Zusammen mit den Lebensphasen ([Aufzucht](aufzucht.md#lebensphasen)) dauert eine Generation gut ein halbes Spieljahr.
 - **Keine harte Saisonbindung**: Verpaaren und Starten geht das ganze Jahr. Die Jahreszeiten setzen Schwerpunkte:

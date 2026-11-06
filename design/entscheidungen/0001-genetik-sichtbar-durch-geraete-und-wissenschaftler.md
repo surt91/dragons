@@ -22,3 +22,9 @@ Details: [Forschung und Wissen](../systeme/forschung-und-wissen.md)
 - Positiv: Gerät oder Wissenschaftler ist eine echte Entscheidung (Investition vs. laufende Kosten, Präzision vs. Interpretation).
 - Aufwand: Jede Ansicht muss mit teilweise unbekannten Informationen umgehen können („?“-Zustände, Spannen statt Werte).
 - Balancing: Preise und Reihenfolge der Freischaltungen bestimmen maßgeblich die Lernkurve.
+
+## Ergänzung 2026-11-06 (nach dem Konzept-Review)
+
+- **Es bleibt bei einem Gerät pro Informationsbereich.** Der Vorschlag aus dem [Konzept-Review](../reviews/2026-11-06-konzept-review.md), die Geräte zu Laborstufen zu bündeln, wird nicht umgesetzt.
+- Gegen Fleißarbeit untersuchen Geräte jedes neue Tier **automatisch beim Zugang**; Kosten pro Untersuchung entfallen.
+- Damit das Genetik-Puzzle schon ohne Geräte funktioniert, gibt es ein Lehrgen, Attribute in fünf Stufen und Testverpaarungen mit automatischer Schlussfolgerung ([Forschung und Wissen](../systeme/forschung-und-wissen.md)).

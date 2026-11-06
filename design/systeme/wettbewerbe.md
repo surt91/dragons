@@ -35,6 +35,8 @@ Ein Drache, der seinem Züchter vertraut, setzt Kommandos besser um: Hohe Bindun
 
 ### Gegen Minispiel-Ermüdung
 
+Entschieden in der [Ergänzung zu ADR 0002](../entscheidungen/0002-minispiele-leistungskorridor-und-coaches.md#ergänzung-2026-11-06-nach-dem-konzept-review).
+
 - **Stallbursche ab Spielbeginn**: Ein günstiger Einsteiger-Coach (Skill 0, `p̄ ≈ 0,30`) ist von Anfang an im Gestüt und kann alle Disziplinen automatisch auflösen. So gilt [ADR 0002](../entscheidungen/0002-minispiele-leistungskorridor-und-coaches.md) weiter (automatisch nur mit Personal), aber niemand muss jeden Start spielen. Echte Coaches heben den Erwartungswert.
 - **Nennungslimit**: höchstens drei Starts pro Veranstaltung und Gestüt. Das hält die Saison überschaubar und zwingt zur Auswahl der besten Drachen.
 - **Assistenzmodus** (Barrierefreiheit): In den Einstellungen lässt sich `p` fest auf 0,5 setzen, ohne Coach-Kosten. Das ist neutral fürs Balancing, weil es dem durchschnittlichen Spieler entspricht, und hilft bei Rhythmus- oder Feinmotorik-Hürden.

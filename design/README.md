@@ -21,6 +21,7 @@ Einstiegspunkt für alle Konzept- und Designdokumente.
 | | [offene-fragen.md](offene-fragen.md) | Ungeklärte Punkte | laufend |
 | | [ideen-pool.md](ideen-pool.md) | Lose Ideen ohne festen Platz | laufend |
 | Entscheidungen | [entscheidungen/](entscheidungen/README.md) | Verbindliche Designentscheidungen (ADRs) | laufend |
+| Reviews | [reviews/](reviews/2026-11-06-konzept-review.md) | Externe Reviews mit Bewertung und Einarbeitung | laufend |
 
 ## Konventionen
 

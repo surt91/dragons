@@ -1,0 +1,21 @@
+{
+  "model": "gpt-image-2",
+  "prompt": "Hand-painted 2D game illustration in a warm storybook style: clean readable silhouette, soft painterly shading, subtle rim light, rich but harmonious colors, high detail on scales. Full body, strict side view (profile) facing right, the whole creature visible including the tail tip, centered with generous margin, on a plain flat solid light grey background (#ECE9E4) without any checkerboard pattern, no ground, no shadow, no text, no border. Subject: a wingless serpentine lindworm: very long snake-like body in a gentle S-curve, only two short powerful front legs, earthy ochre and umber armored scales with rocky plates along the spine, blunt heavy head with short stubby horns.",
+  "size": "1536x1024",
+  "quality": "high",
+  "output_format": "png",
+  "n": 1,
+  "usage": {
+    "input_tokens": 154,
+    "input_tokens_details": {
+      "image_tokens": 0,
+      "text_tokens": 154
+    },
+    "output_tokens": 5488,
+    "output_tokens_details": {
+      "image_tokens": 5488,
+      "text_tokens": 0
+    },
+    "total_tokens": 5642
+  }
+}

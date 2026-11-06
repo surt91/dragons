@@ -1,0 +1,21 @@
+{
+  "model": "gpt-image-2",
+  "prompt": "Pixel art game sprite: crisp hard-edged square pixels on a coarse pixel grid (the sprite is about 96 pixels wide, shown upscaled), limited palette of about 16 colors, 1-pixel dark outline, simple shading with 2-3 tones per color, no anti-aliasing, no gradients. Full body, strict side view facing right, whole creature visible including the tail tip, centered, on a plain flat solid light grey background (#ECE9E4) without any checkerboard pattern, no ground, no text. Subject: a long wingless sky dragon: very long sinuous body floating in elegant curves, four small legs with delicate claws, pearly white and pale blue scales with an iridescent sheen, flowing whiskers and a soft cloud-like mane along the spine.",
+  "size": "1536x1024",
+  "quality": "medium",
+  "output_format": "png",
+  "n": 1,
+  "usage": {
+    "input_tokens": 169,
+    "input_tokens_details": {
+      "image_tokens": 0,
+      "text_tokens": 169
+    },
+    "output_tokens": 1372,
+    "output_tokens_details": {
+      "image_tokens": 1372,
+      "text_tokens": 0
+    },
+    "total_tokens": 1541
+  }
+}

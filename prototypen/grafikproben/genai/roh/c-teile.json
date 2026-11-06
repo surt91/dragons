@@ -1,0 +1,21 @@
+{
+  "model": "gpt-image-2",
+  "prompt": "A game asset sheet of separate dragon body parts for a modular character system, all in the same hand-painted storybook style with soft painterly shading, neatly arranged in a grid with clear spacing, on a plain flat solid light grey background (#ECE9E4) without any checkerboard pattern: four different horn pairs (curved, straight, spiral, branched), three dragon heads in side view (blunt, slender, beaked), three wings (bat wing, wide sail wing, small stubby wing), three tail tips (spade, club, barbed stinger), two legs (clawed hind leg, slender foreleg). All parts in neutral light-to-dark grayscale so they can be recolored in the game. No text, no labels.",
+  "size": "1536x1024",
+  "quality": "high",
+  "output_format": "png",
+  "n": 1,
+  "usage": {
+    "input_tokens": 160,
+    "input_tokens_details": {
+      "image_tokens": 0,
+      "text_tokens": 160
+    },
+    "output_tokens": 5488,
+    "output_tokens_details": {
+      "image_tokens": 5488,
+      "text_tokens": 0
+    },
+    "total_tokens": 5648
+  }
+}

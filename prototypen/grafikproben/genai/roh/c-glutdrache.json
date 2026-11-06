@@ -1,0 +1,21 @@
+{
+  "model": "gpt-image-2",
+  "prompt": "Hand-painted 2D game illustration in a warm storybook style: clean readable silhouette, soft painterly shading, subtle rim light, rich but harmonious colors, high detail on scales. Full body, strict side view (profile) facing right, the whole creature visible including the tail tip, centered with generous margin, on a plain flat solid light grey background (#ECE9E4) without any checkerboard pattern, no ground, no shadow, no text, no border. Subject: a sturdy fire dragon with four legs and two large bat-like wings half raised, red-orange scales fading to a golden plated belly, two backward-curving horns, ember glow at the nostrils, thick muscular tail ending in a spade.",
+  "size": "1536x1024",
+  "quality": "high",
+  "output_format": "png",
+  "n": 1,
+  "usage": {
+    "input_tokens": 152,
+    "input_tokens_details": {
+      "image_tokens": 0,
+      "text_tokens": 152
+    },
+    "output_tokens": 5488,
+    "output_tokens_details": {
+      "image_tokens": 5488,
+      "text_tokens": 0
+    },
+    "total_tokens": 5640
+  }
+}

@@ -2,10 +2,7 @@
 
 ## Projekt und Plattform
 
-- **Projektziel**: Hobbyprojekt, Veröffentlichung (z. B. itch.io, Steam) oder kommerziell? Beeinflusst Grafikaufwand und Lizenzfragen.
-- **Zielplattform**: Browser, Desktop, Mobil? Steuerung per Maus, Touch oder Controller?
-- **Grafik-Ressourcen**: Zeichnest du selbst, gibt es einen Grafiker, oder soll die Grafik möglichst vollständig aus Code entstehen?
-- **Vorerfahrung**: Mit welchen Sprachen und Engines bist du vertraut?
+- **Vorerfahrung**: Mit welchen Sprachen und Frameworks bist du vertraut? Das hilft bei der Wahl des UI-Frameworks.
 
 ## Grafik und Technik
 
@@ -13,8 +10,7 @@
 
 ## Spieldesign
 
-- **Zeitmodell**: Rundenbasiert in Spielwochen (Vorschlag) oder Echtzeit mit Pause?
-- **Gestütgröße**: Wie viele Drachen gleichzeitig? Beeinflusst UI-Design und Automatisierungsbedarf.
+- **Gestütgröße**: Wie viele Drachen gleichzeitig? Annahme bis zur Entscheidung: Start mit 6 Stallplätzen, die Oberfläche ist auf etwa 30 Drachen ausgelegt.
 - **Gen-Anzahl**: Richtwert jetzt 40–60 Loci (polygene Merkmale mit je 3 Loci, dazu 10–15 Last-Loci) – genug Tiefe, noch überschaubar?
 - **Kampfsystem**: rundenbasierte Kommandos oder Echtzeit mit Pausenfunktion? Der Kampf ist jetzt für die Zeit nach 1.0 vorgesehen.
 - **Wissenschaftler-Genauigkeit**: Sollen Anfänger-Wissenschaftler wirklich Spannen statt exakter Werte liefern, oder ist das zu verwirrend?
@@ -29,4 +25,6 @@
 
 - Minispiel-Ermüdung, Assistenzmodus → [ADR 0002, Ergänzung](entscheidungen/0002-minispiele-leistungskorridor-und-coaches.md)
 - Ein Gerät pro Detail statt Laborstufen → [ADR 0001, Ergänzung](entscheidungen/0001-genetik-sichtbar-durch-geraete-und-wissenschaftler.md)
-- Zeitmodell und Tempo → [ADR 0003](entscheidungen/0003-zeitmodell.md)
+- Zeitmodell (rundenbasiert in Spielwochen) und Tempo → [ADR 0003](entscheidungen/0003-zeitmodell.md)
+- Zielplattform zunächst Browser → [ADR 0004](entscheidungen/0004-technik-web-typescript.md)
+- Projektziel nicht-kommerziell; die Grafik entsteht per KI aus gemalten Teilen → [ADR 0005](entscheidungen/0005-grafik-bemalte-teile.md)

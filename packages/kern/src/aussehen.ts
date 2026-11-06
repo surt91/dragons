@@ -21,8 +21,8 @@ export type HornTyp = 'gebogen' | 'gerade' | 'geweih' | 'stummel';
 export type RueckenTyp = 'stacheln' | 'platten' | 'maehne' | 'keine';
 export type SchwanzSpitze = 'spaten' | 'stachel' | 'keule' | 'quaste' | 'keine';
 export type MusterTyp = 'flecken' | 'streifen' | 'netz';
-/** Welche gemalte Kopfvorlage die Darstellung verwendet (Spike „Bemalte Teile“). */
-export type KopfTyp = 'kraeftig' | 'schlank';
+/** Welche gemalte Kopfvorlage die Darstellung verwendet (Teilebibliothek, werkzeuge/teile/auswahl.json). */
+export type KopfTyp = 'kraeftig' | 'schlank' | 'funke' | 'wurm' | 'himmel';
 
 export interface Muster {
   typ: MusterTyp;

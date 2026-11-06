@@ -3,7 +3,7 @@ export { erzeugeZufall, type Zufall } from './zufall.ts';
 export { REFERENZ_AUSSEHEN, type ArtId } from './daten/referenz-aussehen.ts';
 
 // ---- Daten (Balancing ohne Codeänderung)
-export { LOCI, ANZAHL_AUTOSOMEN, HORN_TYP_JE_ALLEL } from './daten/loci.ts';
+export { LOCI, ANZAHL_AUTOSOMEN, HORN_TYP_JE_ALLEL, KOPF_TYP_JE_ALLEL } from './daten/loci.ts';
 export { ARTEN, type ArtDef, type Frequenzen, type HaplotypBlock } from './daten/arten.ts';
 export { ELEMENTE, ELEMENT_GEGENSAETZE, type ElementDef } from './daten/elemente.ts';
 export { ATTRIBUTE, BAUPLAN_EINFLUSS, type AttributDef, type AttributGruppe } from './daten/attribute.ts';

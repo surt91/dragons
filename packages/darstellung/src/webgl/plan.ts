@@ -565,7 +565,8 @@ interface KopfAbbildung {
  * die Kehle bekommt die Bauchfarbe und der Stumpf blendet weich in den Hals über.
  */
 function kopfAbbildung(a: Aussehen, geo: Geometrie, rO: readonly number[], rU: readonly number[]): KopfAbbildung {
-  const teil: TeilName = a.kopfTyp === 'schlank' ? 'kopf-schlank' : 'kopf-kraeftig';
+  // Bis die neuen Köpfe aus der Teilebibliothek eingebaut sind: funke/himmel → schlank, wurm → kräftig
+  const teil: TeilName = a.kopfTyp === 'kraeftig' || a.kopfTyp === 'wurm' ? 'kopf-kraeftig' : 'kopf-schlank';
   const info = TEILE[teil];
   const meta = info.meta;
   const A = info.breite / info.hoehe;

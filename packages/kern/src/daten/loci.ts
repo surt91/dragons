@@ -1,4 +1,4 @@
-import type { HornTyp } from '../aussehen.ts';
+import type { HornTyp, KopfTyp } from '../aussehen.ts';
 import type { AllelDef, AttributId, LocusDef, Wirkung } from '../genetik/typen.ts';
 import { ELEMENTE } from './elemente.ts';
 
@@ -167,6 +167,11 @@ const KOPFFORMEN: AllelDef[] = [
   { id: 'lind', familie: 'lind', name: 'Lindwurm-Kopf', werte: { kopfLaenge: 66, kopfHoehe: 40, kopfWinkel: -6, kraeftig: 1, wangenStacheln: 0, zaehne: 0, barthaare: 0 } },
   { id: 'himmel', familie: 'himmel', name: 'Himmels-Kopf', werte: { kopfLaenge: 66, kopfHoehe: 30, kopfWinkel: -6, kraeftig: 0, wangenStacheln: 0, zaehne: 0, barthaare: 2.2 } },
 ];
+
+/** Gemalte Kopfvorlage je Kopfform-Allel (für die Darstellung). */
+export const KOPF_TYP_JE_ALLEL: Readonly<Record<string, KopfTyp>> = {
+  glut: 'kraeftig', wyvern: 'schlank', funken: 'funke', lind: 'wurm', himmel: 'himmel',
+};
 
 /** Hornform je Allel (für die Darstellung). */
 export const HORN_TYP_JE_ALLEL: Readonly<Record<string, HornTyp>> = {

@@ -1,5 +1,5 @@
 import type { Aussehen, Bauplan, Hsl, MusterTyp, RueckenTyp, SchwanzSpitze } from '../aussehen.ts';
-import { FARBTEILE, HORN_TYP_JE_ALLEL } from '../daten/loci.ts';
+import { FARBTEILE, HORN_TYP_JE_ALLEL, KOPF_TYP_JE_ALLEL } from '../daten/loci.ts';
 import {
   type Ausdruck, type Gesundheitsbefund, ausgepraegteIds, bestimmeBauplan, bestimmeErkrankungen,
   fluegelAnlage, groessenFaktor, locusAusdruck, werteLociAus,
@@ -87,7 +87,8 @@ export function aussehenAusAusdruck(
     kopfHoehe: laenge(kopf.kopfHoehe),
     schnauze: runde(werte('SNOUT').schnauze ?? 1, 3),
     kopfWinkel: runde(kopf.kopfWinkel ?? 0, 1),
-    kopfTyp: (kopf.kraeftig ?? 0) >= 0.5 ? 'kraeftig' : 'schlank',
+    // gemalte Kopfvorlage nach dem ersten ausgeprägten Kopfform-Allel; Ersatz über das Merkmal „kräftig“
+    kopfTyp: KOPF_TYP_JE_ALLEL[erstesAllel('HEAD')] ?? ((kopf.kraeftig ?? 0) >= 0.5 ? 'kraeftig' : 'schlank'),
     schwanzLaenge: laenge(leib.schwanzLaenge),
     schwanzDicke: laenge(leib.schwanzDicke),
     schwanzSenkung: runde(leib.schwanzSenkung ?? 30, 1),

@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Darstellung: bemalte Teile</title>
+  <link rel="stylesheet" href="./stil.css">
+</head>
+<body>
+  <header>
+    <h1>Drachen aus bemalten Teilen</h1>
+    <p>Gemalte Graustufen-Teile werden in WebGL auf das prozedurale Skelett gelegt, verformt und per Farbverlauf aus dem
+      <code>Aussehen</code> eingefärbt. Alles ist deterministisch: gleiches Aussehen, gleiches Bild.</p>
+  </header>
+  <main>
+    <section id="baukasten-bereich">
+      <h2>Baukasten</h2>
+      <div class="baukasten">
+        <div class="buehne"><canvas id="bk-bild" width="1100" height="700"></canvas></div>
+        <div class="regler" id="regler"></div>
+      </div>
+    </section>
+    <section id="galerie-bereich">
+      <h2>Die fünf Referenzarten
+        <label class="schalter"><input type="checkbox" id="massstab"> einheitlicher Maßstab</label>
+      </h2>
+      <div class="raster" id="galerie"></div>
+    </section>
+    <section id="gelege-bereich">
+      <h2>Ein Gelege: sechs Geschwister
+        <span class="werkzeuge">
+          <select id="gelege-art"></select>
+          <button id="gelege-neu" type="button">Neu würfeln</button>
+        </span>
+      </h2>
+      <div class="raster" id="gelege"></div>
+    </section>
+    <section id="proben-bereich">
+      <h2>Grenzfälle und Ersatzformen</h2>
+      <div class="raster" id="proben"></div>
+    </section>
+  </main>
+  <script type="module" src="./main.ts"></script>
+</body>
+</html>

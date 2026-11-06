@@ -1,0 +1,110 @@
+import { type Aussehen, type ArtId, REFERENZ_AUSSEHEN } from '@drachen/kern';
+import fc from 'fast-check';
+import { describe, expect, it } from 'vitest';
+import { TEILE, TEIL_NAMEN } from '../src/teile/index.ts';
+import { type Zeichenplan, zeichenplan } from '../src/webgl/plan.ts';
+import { ersteUnendliche } from './hilfen.ts';
+
+const ARTEN = Object.keys(REFERENZ_AUSSEHEN) as ArtId[];
+
+/** Netze konsistent: gleiche Eckenzahl in allen Attributen, Indizes im Bereich, alles endlich. */
+function pruefePlan(plan: Zeichenplan): void {
+  expect(plan.befehle.length).toBeGreaterThan(5);
+  for (const b of plan.befehle) {
+    const n = b.netz, ecken = n.pos.length / 2;
+    expect(n.uv.length, b.name).toBe(ecken * 2);
+    expect(n.mu.length, b.name).toBe(ecken * 2);
+    expect(n.q.length, b.name).toBe(ecken);
+    expect(n.s.length, b.name).toBe(ecken);
+    expect(n.al.length, b.name).toBe(ecken);
+    expect(n.idx.length % 3, b.name).toBe(0);
+    let lo = Infinity, hi = -Infinity;
+    for (const i of n.idx) {
+      if (i < lo) lo = i;
+      if (i > hi) hi = i;
+    }
+    expect(lo, b.name).toBeGreaterThanOrEqual(0);
+    expect(hi, b.name).toBeLessThan(ecken);
+    if (b.material.textur) expect(TEIL_NAMEN).toContain(b.material.textur);
+  }
+  expect(ersteUnendliche(plan.befehle.map((b) => b.netz))).toBeNull();
+  expect(ersteUnendliche(plan.befehle.map((b) => b.material))).toBeNull();
+  expect(ersteUnendliche(plan.bbox)).toBeNull();
+}
+
+describe('Zeichenplan', () => {
+  it.each(ARTEN)('%s: konsistente Netze, endliche Werte, plausible Grenzen', (art) => {
+    const plan = zeichenplan(REFERENZ_AUSSEHEN[art]);
+    pruefePlan(plan);
+    const b = plan.bbox;
+    expect(b.maxX - b.minX).toBeGreaterThan(100);
+    expect(b.maxY - b.minY).toBeGreaterThan(40);
+  });
+
+  it('ist deterministisch', () => {
+    for (const art of ARTEN) expect(zeichenplan(REFERENZ_AUSSEHEN[art])).toEqual(zeichenplan(structuredClone(REFERENZ_AUSSEHEN[art])));
+  });
+
+  it('nutzt für fehlende Teile Ersatzformen (Platten, Mähne, Barthaare, Quaste)', () => {
+    const namen = (art: ArtId): string[] => zeichenplan(REFERENZ_AUSSEHEN[art]).befehle.map((b) => b.name);
+    expect(namen('lindwurm').some((n) => n.startsWith('platte'))).toBe(true);
+    const himmel = namen('himmelsdrache');
+    expect(himmel).toContain('maehne');
+    expect(himmel).toContain('quaste');
+    expect(himmel.some((n) => n.startsWith('barthaar'))).toBe(true);
+    expect(himmel.some((n) => n.startsWith('horn-nah-zinke'))).toBe(true);
+  });
+
+  it('Funkendrache: Schillern im Material, vier Flughautfelder je Flügel', () => {
+    const plan = zeichenplan(REFERENZ_AUSSEHEN.funkendrache);
+    const koerper = plan.befehle.find((b) => b.name === 'koerper');
+    expect(koerper?.material.schillern).toBeCloseTo(0.32);
+    expect(plan.befehle.filter((b) => b.name.startsWith('fluegel-nah-haut'))).toHaveLength(4);
+  });
+
+  it('Grenzfälle: fluegel 0, hornLaenge 0, schwanzSpitze keine', () => {
+    const basis = structuredClone(REFERENZ_AUSSEHEN.glutdrache);
+    const plan = zeichenplan({ ...basis, fluegel: 0, hornLaenge: 0, schwanzSpitze: 'keine' });
+    pruefePlan(plan);
+    expect(plan.befehle.some((b) => b.name.startsWith('fluegel'))).toBe(false);
+    expect(plan.befehle.some((b) => b.name === 'schwanzspitze')).toBe(false);
+  });
+
+  it('alle Teile im Manifest haben eine PNG-URL und Maße', () => {
+    for (const n of TEIL_NAMEN) {
+      expect(TEILE[n].url).toMatch(/\.png$/);
+      expect(TEILE[n].breite).toBeGreaterThan(0);
+      expect(TEILE[n].hoehe).toBeGreaterThan(0);
+    }
+  });
+});
+
+describe('Zeichenplan – Zufallsdrachen (fast-check)', () => {
+  const zahl = (min: number, max: number) => fc.double({ min, max, noNaN: true });
+  const hsl = fc.record({ h: zahl(0, 360), s: zahl(0, 1), l: zahl(0, 1) });
+  const aussehen: fc.Arbitrary<Aussehen> = fc.record({
+    bauplan: fc.constantFrom('vierbeiner', 'wyvern', 'wurm', 'himmel'),
+    rumpfLaenge: zahl(20, 400), rumpfDicke: zahl(5, 70), rumpfNeigung: zahl(-30, 30), rumpfWoelbung: zahl(-20, 20),
+    rumpfWelle: zahl(0, 60), rumpfFrequenz: zahl(0, 4),
+    beinHoehe: zahl(5, 200), beinDicke: zahl(0.2, 2),
+    halsLaenge: zahl(10, 220), halsDicke: zahl(3, 40), halsWinkel: zahl(0, 90), halsS: zahl(0, 60),
+    kopfLaenge: zahl(10, 120), kopfHoehe: zahl(5, 70), schnauze: zahl(0.5, 2), kopfWinkel: zahl(-45, 30),
+    kopfTyp: fc.constantFrom('kraeftig', 'schlank'),
+    schwanzLaenge: zahl(20, 500), schwanzDicke: zahl(2, 45), schwanzSenkung: zahl(-20, 80), schwanzFrequenz: zahl(0, 4), schwanzPhase: zahl(-1, 1),
+    hornTyp: fc.constantFrom('gebogen', 'gerade', 'geweih', 'stummel'),
+    hornLaenge: zahl(0, 140), hornBreite: zahl(0, 25), hornKruemmung: zahl(0, 2),
+    kamm: fc.integer({ min: 0, max: 8 }), wangenStacheln: fc.integer({ min: 0, max: 5 }), zaehne: fc.boolean(), barthaare: zahl(0, 4),
+    rueckenTyp: fc.constantFrom('stacheln', 'platten', 'maehne', 'keine'), rueckenGroesse: zahl(0, 40),
+    schwanzSpitze: fc.constantFrom('spaten', 'stachel', 'keule', 'quaste', 'keine'), spitzenGroesse: zahl(0, 70),
+    fluegel: zahl(0, 2), fluegelHebung: zahl(-20, 40), fluegelFinger: fc.constantFrom(3 as const, 4 as const),
+    farbe: hsl, bauch: hsl, haut: hsl, horn: hsl, auge: hsl, maehne: fc.option(hsl, { nil: undefined }),
+    muster: fc.record({ typ: fc.constantFrom('flecken', 'streifen', 'netz'), kontrast: zahl(0, 1), groesse: zahl(0.2, 3), farbe: hsl, seed: fc.integer({ min: 0, max: 1000 }) }),
+    schillern: zahl(0, 1),
+  }, { noNullPrototype: true }) as fc.Arbitrary<Aussehen>;
+
+  it('stürzt nie ab und liefert nur endliche Netze', () => {
+    fc.assert(fc.property(aussehen, (a) => {
+      pruefePlan(zeichenplan(a));
+    }), { numRuns: 60, seed: 4711 });
+  }, 60_000);
+});

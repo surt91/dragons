@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <title>Spike: Bemalte Teile + prozedurale Verformung</title>
+  <style>
+    :root { --bg: #ECE9E4; --karte: #f6f4f0; --text: #26221d; --leise: #6f665b; }
+    body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.5 system-ui, sans-serif; }
+    header { padding: 26px 40px 6px; max-width: 1400px; }
+    header h1 { margin: 0 0 4px; font-size: 26px; }
+    header p { margin: 4px 0; color: var(--leise); max-width: 1000px; }
+    main { padding: 6px 40px 40px; }
+    h2 { font-size: 18px; margin: 26px 0 10px; }
+    .baukasten { display: grid; grid-template-columns: 1fr 320px; gap: 18px; background: var(--karte); border-radius: 14px; padding: 14px; }
+    .baukasten img { width: 100%; }
+    .regler label { display: grid; grid-template-columns: 120px 1fr 44px; align-items: center; gap: 8px; font-size: 13.5px; margin: 5px 0; }
+    .regler output { color: var(--leise); text-align: right; font-variant-numeric: tabular-nums; }
+    .regler button, .regler select { font: inherit; margin: 6px 6px 0 0; padding: 4px 10px; }
+    .raster { display: grid; grid-template-columns: repeat(auto-fill, minmax(420px, 1fr)); gap: 14px; }
+    figure { margin: 0; background: var(--karte); border-radius: 12px; padding: 8px; }
+    figure img { width: 100%; display: block; }
+    figcaption { font-size: 13.5px; color: var(--leise); padding: 2px 6px; }
+    figcaption b { color: var(--text); }
+    body.einzeln header, body.einzeln .baukasten, body.einzeln h2 { display: none; }
+    body.einzeln main { padding: 12px; }
+    body.einzeln .raster { grid-template-columns: repeat(3, 1fr); }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Spike: Bemalte Teile + prozedurale Verformung</h1>
+    <p>Acht KI-gemalte Teile in Graustufen (Körperstreifen, zwei Köpfe, Horn, Flügelhaut, Rückenstachel, zwei Schwanzspitzen)
+      werden auf das Skelett des prozeduralen Generators gelegt, verformt und per Gradient-Map aus den Genen eingefärbt.
+      Die Muster sind Turing-Muster aus dem Generator, als Maske über die Malerei gelegt.</p>
+  </header>
+  <main>
+    <h2>Baukasten: Gene live verändern</h2>
+    <section class="baukasten">
+      <img id="bk-bild" alt="Drache">
+      <div class="regler" id="regler"></div>
+    </section>
+    <h2>Ein Gelege: sechs Glutdrachen-Geschwister</h2>
+    <section class="raster" id="geschwister"></section>
+    <h2>Hybrid und Wyvern</h2>
+    <section class="raster" id="andere"></section>
+  </main>
+  <script src="../../grafikproben/prozedural/drache.js"></script>
+  <script src="../../grafikproben/prozedural/seite.js"></script>
+  <script src="teile-daten.js"></script>
+  <script src="renderer.js"></script>
+  <script>
+    const param = new URLSearchParams(location.search);
+    const nur = param.get('nur');
+    const bild = async (g, b = 1200, h = 780) => (await BemalteTeile.rendern(g, b, h)).toDataURL('image/png');
+    const karte = async (g, text) => {
+      const f = document.createElement('figure');
+      f.innerHTML = `<img src="${await bild(g)}" alt=""><figcaption>${text}</figcaption>`;
+      return f;
+    };
+
+    async function baukasten() {
+      const g = JSON.parse(JSON.stringify(Drache.ARTEN.glutdrache));
+      g.musterSeed = 11;
+      const regler = [
+        ['Hornlänge', 'hornLaenge', 10, 100, 1], ['Hornkrümmung', 'hornKruemmung', 0, 1.6, 0.05],
+        ['Halslänge', 'halsLaenge', 70, 170, 1], ['Halswinkel', 'halsWinkel', 25, 75, 1],
+        ['Schnauze', 'schnauze', 0.7, 1.5, 0.01], ['Kopfhöhe', 'kopfHoehe', 26, 50, 1],
+        ['Flügel', 'fluegel', 0, 1.6, 0.05], ['Beinhöhe', 'beinHoehe', 50, 120, 1],
+        ['Rückenstacheln', 'rueckenGroesse', 4, 26, 1], ['Schwanzlänge', 'schwanzLaenge', 150, 330, 1],
+        ['Farbton', 'farbe.h', 0, 360, 1], ['Helligkeit', 'farbe.l', 0.15, 0.9, 0.01],
+        ['Bauchfarbton', 'bauch.h', 0, 360, 1], ['Musterkontrast', 'muster.kontrast', 0, 0.9, 0.01],
+        ['Mustergröße', 'muster.groesse', 0.5, 2, 0.05],
+      ];
+      const lesen = (k) => k.split('.').reduce((o, x) => o[x], g);
+      const setzen = (k, w) => { const t = k.split('.'); const z = t.length > 1 ? g[t[0]] : g; z[t[t.length - 1]] = w; };
+      const box = document.getElementById('regler');
+      let laeuft = false, nochmal = false;
+      const neu = async () => {
+        if (laeuft) { nochmal = true; return; }
+        laeuft = true;
+        document.getElementById('bk-bild').src = await bild(g, 1100, 700);
+        laeuft = false;
+        if (nochmal) { nochmal = false; neu(); }
+      };
+      for (const [name, k, min, max, schritt] of regler) {
+        const l = document.createElement('label');
+        l.innerHTML = `<span>${name}</span><input type="range" min="${min}" max="${max}" step="${schritt}" value="${lesen(k)}"><output>${lesen(k)}</output>`;
+        const inp = l.querySelector('input'), out = l.querySelector('output');
+        inp.addEventListener('input', () => { setzen(k, Number(inp.value)); out.textContent = inp.value; neu(); });
+        box.appendChild(l);
+      }
+      const typ = document.createElement('select');
+      typ.innerHTML = ['flecken', 'streifen', 'netz'].map((t) => `<option ${t === g.muster.typ ? 'selected' : ''}>${t}</option>`).join('');
+      typ.addEventListener('change', () => { g.muster.typ = typ.value; neu(); });
+      box.appendChild(typ);
+      const wuerfeln = document.createElement('button');
+      wuerfeln.textContent = 'Neues Geschwister würfeln';
+      wuerfeln.addEventListener('click', () => {
+        const v = Drache.variiere(Drache.ARTEN.glutdrache, Math.floor(Math.random() * 1e6), 1.2);
+        Object.assign(g, v);
+        box.querySelectorAll('label').forEach((l, i) => { const k = regler[i][1]; l.querySelector('input').value = lesen(k); l.querySelector('output').textContent = Math.round(lesen(k) * 100) / 100; });
+        typ.value = g.muster.typ;
+        neu();
+      });
+      box.appendChild(wuerfeln);
+      await neu();
+    }
+
+    (async () => {
+      const arten = Seite.arten(), geschwister = Seite.geschwister();
+      if (nur) {
+        document.body.classList.add('einzeln');
+        const ziel = document.getElementById(['variation', 'reihe'].includes(nur) ? 'geschwister' : 'andere');
+        if (nur === 'variation') for (const e of geschwister) ziel.appendChild(await karte(e.g, e.text));
+        else if (nur === 'reihe') {
+          // Ein Gen pro Bild verändert, alles andere wie beim Basis-Glutdrachen
+          const basis = () => Object.assign(JSON.parse(JSON.stringify(Drache.ARTEN.glutdrache)), { musterSeed: 11 });
+          const reihe = [
+            ['Hörner kurz', { hornLaenge: 24 }], ['Hörner lang und stark gekrümmt', { hornLaenge: 90, hornKruemmung: 1.4 }],
+            ['Schnauze kurz (0,75)', { schnauze: 0.75 }], ['Schnauze lang (1,4)', { schnauze: 1.4 }],
+            ['Kopf hoch (48)', { kopfHoehe: 48 }], ['Hals lang (165)', { halsLaenge: 165 }],
+          ];
+          for (const [text, aenderung] of reihe) ziel.appendChild(await karte(Object.assign(basis(), aenderung), text));
+        }
+        else {
+          const e = arten.find((a) => a.key === nur);
+          document.getElementById('andere').style.gridTemplateColumns = '1fr';
+          ziel.appendChild(await karte(e.g, ''));
+        }
+      } else {
+        await baukasten();
+        for (const e of geschwister) document.getElementById('geschwister').appendChild(await karte(e.g, `<b>Glutdrache</b> ${e.text}`));
+        for (const k of ['hybrid', 'wyvern']) {
+          const e = arten.find((a) => a.key === k);
+          document.getElementById('andere').appendChild(await karte(e.g, `<b>${e.g.name}</b> ${e.text}`));
+        }
+      }
+      document.body.dataset.fertig = '1';
+    })().catch((f) => { document.body.insertAdjacentHTML('afterbegin', `<pre style="color:red">${f.stack || f}</pre>`); console.error(f); });
+  </script>
+</body>
+</html>

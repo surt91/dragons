@@ -1,0 +1,21 @@
+{
+  "model": "gpt-image-2",
+  "prompt": "Game art asset, hand-painted 2D in a warm storybook illustration style with soft painterly shading and crisp detail, lit from the top-left. Rendered entirely in neutral grayscale (no color at all, only shades of grey from near black to near white). Strict side view. Solid flat pure green (#00FF00) chroma-key background behind the object. No cast shadow, no text, no border. Subject: A single dragon head in strict profile facing right: slender and elegant with a long narrow snout, closed mouth, smooth fine scales, an alert expressive eye. The neck is cut off cleanly by a vertical line at the left. NO horns, no crest, no spikes on the head (they are added separately). Centered with generous margin.",
+  "size": "1536x1024",
+  "quality": "high",
+  "output_format": "png",
+  "n": 1,
+  "usage": {
+    "input_tokens": 163,
+    "input_tokens_details": {
+      "image_tokens": 0,
+      "text_tokens": 163
+    },
+    "output_tokens": 5488,
+    "output_tokens_details": {
+      "image_tokens": 5488,
+      "text_tokens": 0
+    },
+    "total_tokens": 5651
+  }
+}

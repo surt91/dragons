@@ -1,0 +1,21 @@
+{
+  "model": "gpt-image-2",
+  "prompt": "Game art asset, hand-painted 2D in a warm storybook illustration style with soft painterly shading and crisp detail, lit from the top-left. Rendered entirely in neutral grayscale (no color at all, only shades of grey from near black to near white). Strict side view. Solid flat pure green (#00FF00) chroma-key background behind the object. No cast shadow, no text, no border. Subject: Texture strip for a modular 2D creature: a perfectly straight horizontal band of dragon skin with uniform thickness, running across the ENTIRE image width from the left edge to the right edge, like a section of a long dragon body seen from the side and unrolled straight. Upper 60 percent of the band: overlapping back scales getting slightly larger towards the top; lower 40 percent: smooth segmented belly plates as horizontal transverse bands. The band is about 40 percent of the image height and vertically centered. No head, no legs, no spikes, no ends visible.",
+  "size": "1536x1024",
+  "quality": "high",
+  "output_format": "png",
+  "n": 1,
+  "usage": {
+    "input_tokens": 208,
+    "input_tokens_details": {
+      "image_tokens": 0,
+      "text_tokens": 208
+    },
+    "output_tokens": 5488,
+    "output_tokens_details": {
+      "image_tokens": 5488,
+      "text_tokens": 0
+    },
+    "total_tokens": 5696
+  }
+}

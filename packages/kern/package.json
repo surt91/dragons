@@ -1,0 +1,10 @@
+{
+  "name": "@drachen/kern",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Simulationskern: Genetik, Vererbung, Phänotyp – ohne DOM, deterministisch",
+  "exports": {
+    ".": "./src/index.ts"
+  }
+}

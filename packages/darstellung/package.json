@@ -1,0 +1,18 @@
+{
+  "name": "@drachen/darstellung",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Darstellung: prozedurale Geometrie und WebGL-Renderer für bemalte Teile",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@drachen/kern": "*"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  }
+}

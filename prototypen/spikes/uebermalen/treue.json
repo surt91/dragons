@@ -1,0 +1,54 @@
+{
+  "g0-stilref": {
+    "roh": 0.809,
+    "ausgerichtet": 0.939
+  },
+  "g0": {
+    "roh": 0.835,
+    "ausgerichtet": 0.917
+  },
+  "g1": {
+    "roh": 0.737,
+    "ausgerichtet": 0.918
+  },
+  "g2": {
+    "roh": 0.733,
+    "ausgerichtet": 0.908
+  },
+  "g3": {
+    "roh": 0.831,
+    "ausgerichtet": 0.93
+  },
+  "g4-stilref": {
+    "roh": 0.585,
+    "ausgerichtet": 0.79
+  },
+  "g4": {
+    "roh": 0.644,
+    "ausgerichtet": 0.824
+  },
+  "g5": {
+    "roh": 0.885,
+    "ausgerichtet": 0.967
+  },
+  "glutdrache": {
+    "roh": 0.843,
+    "ausgerichtet": 0.923
+  },
+  "himmelsdrache": {
+    "roh": 0.885,
+    "ausgerichtet": 0.881
+  },
+  "hybrid": {
+    "roh": 0.664,
+    "ausgerichtet": 0.943
+  },
+  "lindwurm": {
+    "roh": 0.993,
+    "ausgerichtet": 0.991
+  },
+  "wyvern": {
+    "roh": 0.714,
+    "ausgerichtet": 0.958
+  }
+}

@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <title>Vorlage zum Übermalen</title>
+  <style>
+    html, body { margin: 0; background: #ECE9E4; width: 1536px; height: 1024px; overflow: hidden; }
+    #z { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
+    #z svg { width: 1400px; height: 920px; }
+  </style>
+</head>
+<body>
+  <div id="z"></div>
+  <script src="../../grafikproben/prozedural/drache.js"></script>
+  <script src="../../grafikproben/prozedural/stil-flach.js"></script>
+  <script src="../../grafikproben/prozedural/seite.js"></script>
+  <script>
+    // ?wer=g0..g5 (Geschwister), hybrid, glutdrache, wyvern, lindwurm, himmelsdrache
+    const wer = new URLSearchParams(location.search).get('wer') || 'g0';
+    const eintrag = [...Seite.arten(), ...Seite.geschwister()].find((a) => a.key === wer);
+    document.getElementById('z').innerHTML = zeichneFlach(eintrag.g, {});
+    // ?maske=1: schwarze Silhouette ohne Bodenschatten (für den Treue-Vergleich)
+    if (new URLSearchParams(location.search).get('maske')) {
+      document.querySelector('#z svg ellipse')?.remove();
+      document.querySelector('#z svg').style.filter = 'brightness(0)';
+    }
+  </script>
+</body>
+</html>

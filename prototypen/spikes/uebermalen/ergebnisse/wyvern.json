@@ -1,0 +1,23 @@
+{
+  "model": "gpt-image-2",
+  "prompt": "Repaint this reference image as a finished hand-painted 2D game illustration in a warm storybook style: soft painterly shading, richly detailed scales, subtle rim light, natural organic anatomy. Treat the reference as a strict layout: keep exactly the same pose, silhouette, proportions and framing; the same number of legs and toes; the same wing shape and finger count; the same horn shape, length, curvature and count; the same neck and tail length and curve; the same tail tip; the same back spikes. Keep the color scheme: body, belly, wing membrane, horn and eye colors exactly as in the reference, and keep the pattern (spots or stripes) in the same places. Do not add or remove any body parts, no fire, no extra horns. Strict side view. Plain flat light grey background (#ECE9E4), no ground, no shadow, no text.",
+  "size": "1536x1024",
+  "quality": "high",
+  "n": "1",
+  "bilder": [
+    "wyvern.png"
+  ],
+  "usage": {
+    "input_tokens": 1723,
+    "input_tokens_details": {
+      "image_tokens": 1536,
+      "text_tokens": 187
+    },
+    "output_tokens": 5488,
+    "output_tokens_details": {
+      "image_tokens": 5488,
+      "text_tokens": 0
+    },
+    "total_tokens": 7211
+  }
+}

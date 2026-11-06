@@ -1,6 +1,12 @@
 # Gemalter Look mit individuellen Drachen und Hybriden
 
-Status: Idee · Verwandte Dokumente: [Stil-Optionen](stil-optionen.md), [Grafikproben](../../prototypen/grafikproben/index.html)
+Status: Entwurf, Spikes durchgeführt · Verwandte Dokumente: [Stil-Optionen](stil-optionen.md), [Grafikproben](../../prototypen/grafikproben/index.html), [Spikes](../../prototypen/spikes/index.html)
+
+> **Ergebnis der Spikes (2026-11-06)** – Details auf der [Spike-Seite](../../prototypen/spikes/index.html)
+>
+> - **Spike „Bemalte Teile“ (Option 1):** funktioniert überzeugend. Acht KI-gemalte Graustufen-Teile, in WebGL auf das Skelett gelegt, kommen deutlich näher an den gemalten Look als die bisherigen prozeduralen Stile. Dabei bleibt die volle Gen-Kontrolle erhalten: stufenlos, live per Regler, Hybride automatisch, Albino und Melanist über den Farbverlauf. Offene Baustellen: Übergänge (Kopf zu Hals, Oberschenkel), grobe Schuppen, Flügeladern folgen nicht den Fingern, eigene Teile für Lindwurm und Himmelsdrache.
+> - **Spike „Übermalen“ (Option 2):** sehr hohe Formtreue (IoU nach Ausrichtung 0,88–0,99), Gene und Geschwister bleiben erkennbar. Die Malqualität steigt bei strenger Anweisung aber nur moderat und wirkt wie ein „veredelter Stil A“. Eine freiere Anweisung war vorbereitet, konnte mangels API-Guthaben aber nicht getestet werden.
+> - **Folgerung:** Der Vorschlag mit zwei Ebenen trägt. Spielgrafik nach Option 1, Porträts nach Option 2 + 3. Die Entscheidung trifft der Auftraggeber.
 
 ## Ausgangslage
 

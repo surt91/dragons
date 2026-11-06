@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <title>Spikes: Gemalter Look mit individuellen Drachen</title>
+  <style>
+    :root { --bg: #f3f0ea; --karte: #fffdf9; --text: #26221d; --leise: #6f665b; --gut: #2f6b35; --schlecht: #8a3a24; }
+    body { margin: 0; background: var(--bg); color: var(--text); font: 15.5px/1.55 system-ui, sans-serif; }
+    header, section { max-width: 1400px; margin: 0 auto; }
+    header { padding: 32px 40px 6px; }
+    header h1 { margin: 0 0 6px; font-size: 28px; }
+    header p, .text { color: var(--leise); max-width: 1050px; }
+    section { background: var(--karte); border-radius: 18px; box-shadow: 0 2px 14px rgba(70, 50, 30, .07); padding: 24px 32px; margin-top: 24px; margin-bottom: 24px; }
+    h2 { margin: 0 0 6px; font-size: 22px; }
+    h3 { font-size: 16px; margin: 18px 0 6px; }
+    .bewertung { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin: 12px 0; }
+    .bewertung div { background: #f8f5ef; border-radius: 12px; padding: 10px 16px; }
+    .bewertung h3 { margin: 0 0 4px; }
+    .bewertung ul { margin: 0; padding-left: 18px; }
+    .gut h3 { color: var(--gut); } .schlecht h3 { color: var(--schlecht); }
+    table { border-collapse: collapse; width: 100%; }
+    th { text-align: left; font-size: 13.5px; color: var(--leise); font-weight: 600; padding: 6px; }
+    td { padding: 6px; vertical-align: middle; border-top: 1px solid #ece4d8; }
+    td img { width: 100%; border-radius: 8px; display: block; }
+    td:first-child { width: 170px; font-size: 14px; }
+    .zahl { color: var(--leise); font-size: 13px; font-variant-numeric: tabular-nums; }
+    .gross { width: 100%; border-radius: 12px; display: block; margin: 8px 0; }
+    .zwei { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .fazit { border-left: 4px solid #b4532a; padding: 4px 16px; background: #faf6ef; border-radius: 6px; }
+    a { color: #b4532a; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Spikes: Gemalter Look mit individuellen Drachen</h1>
+    <p>Zwei Experimente zur Frage aus <a href="../../design/grafik/gemalt-und-individuell.md">gemalt-und-individuell.md</a>:
+      Wie bekommt man den gemalten Look von Stil C und behält trotzdem Gen-Treue, Individualität und Hybride?
+      Beide verwenden dieselben Drachen (dieselben Gene) wie die <a href="../grafikproben/index.html">Grafikproben</a>.</p>
+  </header>
+
+  <section id="spike2">
+    <h2>Spike 2 · Bemalte Teile + prozedurale Verformung</h2>
+    <p class="text">Acht KI-gemalte Teile in Graustufen (ein Körperstreifen, zwei Köpfe, ein Horn, Flügelhaut, ein Rückenstachel und zwei Schwanzspitzen;
+      einmalig erzeugt, auf grünem Hintergrund freigestellt) werden in WebGL auf das Skelett des Generators gelegt.
+      Körper, Hals, Schwanz, Beine, Hörner und Flügelknochen sind Texturen entlang der Kurve, der Kopf wird per Gitter verformt (Schnauze, Kopfhöhe),
+      Stacheln und Schwanzspitzen sind Sprites. Gefärbt wird per Farbverlauf aus den Genen, die Muster kommen als Turing-Maske dazu.
+      <b><a href="bemalte-teile/index.html">Interaktiver Baukasten mit Gen-Reglern</a></b></p>
+    <img class="gross" src="bemalte-teile/bilder/glutdrache.png" alt="Glutdrache aus bemalten Teilen">
+    <h3>Ein Gelege: sechs Geschwister (inkl. Albino und Melanist)</h3>
+    <img class="gross" src="bemalte-teile/bilder/variation.png" alt="">
+    <h3>Ein Gen pro Bild verändert – der gemalte Kopf verformt sich stufenlos</h3>
+    <img class="gross" src="bemalte-teile/bilder/reihe.png" alt="">
+    <h3>Hybrid (schlanker Kopf, Streifen und Giftstachel vom Wyvern, Feuerfarbe dominant) und Wyvern</h3>
+    <div class="zwei"><img class="gross" src="bemalte-teile/bilder/hybrid.png" alt=""><img class="gross" src="bemalte-teile/bilder/wyvern.png" alt=""></div>
+    <div class="bewertung">
+      <div class="gut"><h3>Ergebnis</h3><ul>
+        <li>Deutlich näher am gemalten Look als A, B oder D, besonders bei Kopf, Schuppen und Bauchplatten</li>
+        <li>Volle Gen-Kontrolle: stufenlos, deterministisch, live per Regler, ohne laufende Kosten (die Teile werden einmalig erzeugt)</li>
+        <li>Hybride ergeben sich automatisch aus Teile-Auswahl, gemischten Werten und dominanter Farbe</li>
+        <li>Albino, Melanist und Muster funktionieren über den Farbverlauf, die gemalte Schattierung bleibt erhalten</li>
+        <li>Die Technik (Mesh-Verformung) ist zugleich die Grundlage für Animation</li>
+      </ul></div>
+      <div class="schlecht"><h3>Schwächen</h3><ul>
+        <li>Sichtbare Übergänge: Kopf zu Hals, Ansatz der Oberschenkel, der Flügelarm wirkt wie eine Säule</li>
+        <li>Die Schuppen sind recht groß, die Adern der Flügelhaut folgen nicht den Fingern, Beine und Krallen sind noch einfach</li>
+        <li>Lindwurm und Himmelsdrache brauchen eigene Teile (Mähne, Platten, Barthaare, Köpfe)</li>
+        <li>Die Teile müssen konsistent sein (Seitenansicht, gleiche Lichtrichtung); die KI liefert das gut, aber nicht garantiert</li>
+      </ul></div>
+    </div>
+  </section>
+
+  <section id="spike1">
+    <h2>Spike 1 · KI übermalt den prozeduralen Drachen</h2>
+    <p class="text">Der Generator rendert jeden Drachen exakt nach seinen Genen (Stil A) und gpt-image-2 übermalt dieses Bild. Die Anweisung verlangt,
+      Pose, Silhouette, Hörner, Farben und Muster beizubehalten. In zwei Fällen lag zusätzlich das gemalte C-Bild als Stilreferenz bei.
+      Die Formtreue wird als IoU der Silhouetten gemessen (1 = identisch), roh und nach dem Ausgleich von Verschiebung und Skalierung.
+      Im Differenzbild steht <span style="color:#28aa3c">Grün</span> für Flächen, die nur die Vorlage hat, und <span style="color:#c828a0">Magenta</span> für Flächen, die nur die Übermalung hat.</p>
+    <div class="bewertung">
+      <div class="gut"><h3>Ergebnis</h3><ul>
+        <li>Sehr hohe Formtreue: IoU nach Ausrichtung 0,88–0,99. Beim Albino 0,79–0,82, teils ein Messfehler (weißer Drache vor hellem Grund)</li>
+        <li>Hörner, Muster, Albino, Melanist und Hybrid bleiben erhalten; Geschwister bleiben unterscheidbar und wirken verwandt</li>
+        <li>Für Porträts ideal: Jeder Drache bekommt ein eigenes Bild, das zu seinen Genen passt</li>
+      </ul></div>
+      <div class="schlecht"><h3>Schwächen</h3><ul>
+        <li>Die Malqualität steigt nur moderat. Es wirkt wie ein „veredelter Stil A“, nicht wie C, weil die strenge Anweisung dem Modell wenig Freiheit lässt</li>
+        <li>Die Stilreferenz ändert kaum etwas. Den Parameter <code>input_fidelity</code> kennt gpt-image-2 nicht</li>
+        <li>Etwa eine Minute und API-Kosten pro Bild, nicht animierbar, nicht deterministisch</li>
+        <li>Eine freiere Variante (mehr Malerei, weniger Treue) war vorbereitet, konnte aber nicht laufen: <b>Das OpenAI-Guthaben ist aufgebraucht</b></li>
+      </ul></div>
+    </div>
+    <table>
+      <tr><th></th><th>Vorlage (prozedural)</th><th>Übermalung (gpt-image-2)</th><th>Differenz der Silhouetten</th></tr>
+      <tr><td><b>Geschwister 1</b><br><span class="zahl">IoU 0.83 roh<br>0.92 ausgerichtet</span></td>
+        <td><img src="uebermalen/vorlagen/g0.png" loading="lazy" alt=""></td><td><img src="uebermalen/ergebnisse/g0.png" loading="lazy" alt=""></td>
+        <td><img src="uebermalen/differenzen/g0.png" loading="lazy" alt=""></td></tr>
+      <tr><td><b>Geschwister 2</b><br><span class="zahl">IoU 0.74 roh<br>0.92 ausgerichtet</span></td>
+        <td><img src="uebermalen/vorlagen/g1.png" loading="lazy" alt=""></td><td><img src="uebermalen/ergebnisse/g1.png" loading="lazy" alt=""></td>
+        <td><img src="uebermalen/differenzen/g1.png" loading="lazy" alt=""></td></tr>
+      <tr><td><b>Geschwister 3</b><br><span class="zahl">IoU 0.73 roh<br>0.91 ausgerichtet</span></td>
+        <td><img src="uebermalen/vorlagen/g2.png" loading="lazy" alt=""></td><td><img src="uebermalen/ergebnisse/g2.png" loading="lazy" alt=""></td>
+        <td><img src="uebermalen/differenzen/g2.png" loading="lazy" alt=""></td></tr>
+      <tr><td><b>Geschwister 4</b><br><span class="zahl">IoU 0.83 roh<br>0.93 ausgerichtet</span></td>
+        <td><img src="uebermalen/vorlagen/g3.png" loading="lazy" alt=""></td><td><img src="uebermalen/ergebnisse/g3.png" loading="lazy" alt=""></td>
+        <td><img src="uebermalen/differenzen/g3.png" loading="lazy" alt=""></td></tr>
+      <tr><td><b>Geschwister 5 · Albino</b><br><span class="zahl">IoU 0.64 roh<br>0.82 ausgerichtet</span></td>
+        <td><img src="uebermalen/vorlagen/g4.png" loading="lazy" alt=""></td><td><img src="uebermalen/ergebnisse/g4.png" loading="lazy" alt=""></td>
+        <td><img src="uebermalen/differenzen/g4.png" loading="lazy" alt=""></td></tr>
+      <tr><td><b>Geschwister 6 · Melanist</b><br><span class="zahl">IoU 0.89 roh<br>0.97 ausgerichtet</span></td>
+        <td><img src="uebermalen/vorlagen/g5.png" loading="lazy" alt=""></td><td><img src="uebermalen/ergebnisse/g5.png" loading="lazy" alt=""></td>
+        <td><img src="uebermalen/differenzen/g5.png" loading="lazy" alt=""></td></tr>
+      <tr><td><b>Hybrid Glutwyvern</b><br><span class="zahl">IoU 0.66 roh<br>0.94 ausgerichtet</span></td>
+        <td><img src="uebermalen/vorlagen/hybrid.png" loading="lazy" alt=""></td><td><img src="uebermalen/ergebnisse/hybrid.png" loading="lazy" alt=""></td>
+        <td><img src="uebermalen/differenzen/hybrid.png" loading="lazy" alt=""></td></tr>
+      <tr><td><b>Glutdrache</b><br><span class="zahl">IoU 0.84 roh<br>0.92 ausgerichtet</span></td>
+        <td><img src="uebermalen/vorlagen/glutdrache.png" loading="lazy" alt=""></td><td><img src="uebermalen/ergebnisse/glutdrache.png" loading="lazy" alt=""></td>
+        <td><img src="uebermalen/differenzen/glutdrache.png" loading="lazy" alt=""></td></tr>
+      <tr><td><b>Wyvern</b><br><span class="zahl">IoU 0.71 roh<br>0.96 ausgerichtet</span></td>
+        <td><img src="uebermalen/vorlagen/wyvern.png" loading="lazy" alt=""></td><td><img src="uebermalen/ergebnisse/wyvern.png" loading="lazy" alt=""></td>
+        <td><img src="uebermalen/differenzen/wyvern.png" loading="lazy" alt=""></td></tr>
+      <tr><td><b>Lindwurm</b><br><span class="zahl">IoU 0.99 roh<br>0.99 ausgerichtet</span></td>
+        <td><img src="uebermalen/vorlagen/lindwurm.png" loading="lazy" alt=""></td><td><img src="uebermalen/ergebnisse/lindwurm.png" loading="lazy" alt=""></td>
+        <td><img src="uebermalen/differenzen/lindwurm.png" loading="lazy" alt=""></td></tr>
+      <tr><td><b>Himmelsdrache</b><br><span class="zahl">IoU 0.89 roh<br>0.88 ausgerichtet</span></td>
+        <td><img src="uebermalen/vorlagen/himmelsdrache.png" loading="lazy" alt=""></td><td><img src="uebermalen/ergebnisse/himmelsdrache.png" loading="lazy" alt=""></td>
+        <td><img src="uebermalen/differenzen/himmelsdrache.png" loading="lazy" alt=""></td></tr>
+      <tr><td><b>Geschwister 1 · mit Stilreferenz</b><br><span class="zahl">IoU 0.81 roh<br>0.94 ausgerichtet</span></td>
+        <td><img src="uebermalen/vorlagen/g0.png" loading="lazy" alt=""></td><td><img src="uebermalen/ergebnisse/g0-stilref.png" loading="lazy" alt=""></td>
+        <td><img src="uebermalen/differenzen/g0-stilref.png" loading="lazy" alt=""></td></tr>
+      <tr><td><b>Geschwister 5 · mit Stilreferenz</b><br><span class="zahl">IoU 0.58 roh<br>0.79 ausgerichtet</span></td>
+        <td><img src="uebermalen/vorlagen/g4.png" loading="lazy" alt=""></td><td><img src="uebermalen/ergebnisse/g4-stilref.png" loading="lazy" alt=""></td>
+        <td><img src="uebermalen/differenzen/g4-stilref.png" loading="lazy" alt=""></td></tr>
+    </table>
+  </section>
+
+  <section id="fazit">
+    <h2>Fazit</h2>
+    <div class="fazit">
+      <p>Die beiden Ansätze ergänzen sich und bestätigen den Vorschlag mit zwei Ebenen:</p>
+      <ul>
+        <li><b>Spielgrafik nach Spike 2:</b> bemalte Teile mit prozeduraler Verformung, ein gemalter Look mit voller Gen-Kontrolle, animierbar und ohne laufende Kosten.</li>
+        <li><b>Porträts nach Spike 1:</b> ein Einzelbild pro Drache, das garantiert zu den Genen passt. Für mehr Malqualität sollte noch die freiere Anweisung getestet werden.</li>
+      </ul>
+      <p>Nächste Schritte für Spike 2:
+        <ul>
+          <li>Körperstreifen mit feineren Schuppen</li>
+          <li>Eigene Teile für Oberschenkel und Beine</li>
+          <li>Flügelhaut pro Feld entlang der Finger abbilden</li>
+          <li>Kopfvarianten mit gemeinsamen Ankerpunkten, damit sie sich überblenden lassen</li>
+          <li>Teile für Lindwurm und Himmelsdrache</li>
+          <li>Erste Animation (Atmen, Flügelschlag)</li>
+        </ul></p>
+    </div>
+  </section>
+</body>
+</html>

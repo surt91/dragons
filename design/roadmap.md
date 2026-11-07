@@ -69,7 +69,7 @@ Nach dem ersten Anspielen des Vertical Slice beschlossen ([ADR 0007](entscheidun
 - [ ] Werkzeug `werkzeuge/raeume/` (aus dem Spike übernehmen: Prompts als Daten, Varianten per Bearbeitung, Nieten-Filter, Kontaktbogen) und Grundausstattung an Bildern:
   - Übersicht (Sommer, Winter), Stall, Bruthaus, Labor, Kontor, Stadt
   - Gebäude der Stufen 1–2, Geräte und Wissenschaftler des Slice, Futtertröge
-- [ ] App:
+- [x] App (Bühne, Räume als Daten, Editor, Fenster, Wochenbrief; fehlende Raumbilder als Platzhalter, [Aufnahmen](../packages/app/screenshots/)):
   - Bühne (Skalierung, Ebenen, Hotspots, Prioritätsmasken, Panorama, Statuszeile, Mauszeiger), Raumbeschreibungen als Daten, Fenster im 90er-Stil
   - Editor-Modus der Bühne für Anker, Masken und Hotspots
   - die bisherigen Seiten werden Fenster in Räumen ([Umbau](oberflaeche/raumansichten.md#umbau-der-bestehenden-app))

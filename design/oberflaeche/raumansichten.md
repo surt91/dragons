@@ -86,7 +86,7 @@ Ein gemaltes Bild des Anwesens in erhöhter Dreiviertel-Vogelperspektive.
 | **Stall** | Holzstall 3 Boxen → Fachwerkstall 5 → Steinstall 8 | jede Box mit ihrem Drachen in einer Pose nach Zustand (steht, frisst, schläft, verletzt mit Verband); Namensschild; **Trog mit dem Futter laut Plan**; Hort-Haufen; Rosetten der Titel an der Boxtür; Pfleger; Futtersäcke im Hintergrund | Drache → Boxansicht; Trog → Futterplan; Tafel → Wochenprogramm; leere Box → Drachen einstellen |
 | **Boxansicht** | – | der Drache groß, sein Hort, seine Stimmung; Bürste, Spielzeug, Leckerbissen, Sattel als Gegenstände | Gegenstände → Zuwendung (Tagewerke); Namensschild → umbenennen; Pergament → Steckbrief und Lebensbuch |
 | **Bruthaus** | 2 → 4 → 6 Nester | Nester mit **Eiern in ihrer Schalenfarbe** (aus den Genen); Feuerbecken bzw. Ofen, dessen Flammen der eingestellten Temperatur folgen; Thermometer; Schierlampe, falls gekauft; Schlüpflinge im Nest | Ei → Ei-Fenster (Schierlampe, ausbrüten, verkaufen); Thermometer → Temperatur; Paarungsbuch → Verpaarung planen |
-| **Labor** | Kammer (6 Stellplätze) → Werkstatt (10) → Turmlabor (14) | **genau die gekauften Geräte** an ihren Stellplätzen; freie Plätze mit Staubumriss; **angestellte Wissenschaftler** an ihren Arbeitsplätzen; Kreidetafel mit der aktuellen Prognose | Gerät → seine Ansicht (z. B. Pigmentprisma → Farbgene); Wissenschaftler → Gespräch, Erklärung; Archivregal → Stammbaum; Tafel → Prognose |
+| **Labor** | Kammer (6 Stellplätze) → Werkstatt (10) → Turmlabor (14) | **genau die gekauften Geräte** an ihren Stellplätzen; freie Plätze mit Staubumriss; **angestellte Wissenschaftler** an ihren Arbeitsplätzen; Belegung der Stellplätze im Raumtitel | Gerät → seine Ansicht (z. B. Pigmentprisma → Farbgene, Erbfolge-Abakus → Prognose); Wissenschaftler → Gespräch, Erklärung; Archivregal → Stammbaum |
 | **Kontor** (Wohnhaus) | Stube → Arbeitszimmer → Bibliothek | Schreibtisch mit Poststapel (Höhe = ungelesene Briefe); **Pokalschrank mit jedem gewonnenen Pokal**; Rosettenwand; Wandkarte; Bücherregal, das mit dem Codex wächst; Fenster mit Jahreszeit | Kalender → Woche beenden, Termine; Post → Briefe; Truhe → Finanzen; Wandkarte → Reisekarte; Regal → Codex, Zuchtnotizbuch |
 | **Trainingsplatz** | je Disziplin eine Anlage, je 2 Stufen | **gebaute Anlagen** (Präsentationsring, Flugparcours-Masten, Schießstand, Kampfring); Coaches; Drachen beim Training laut Wochenprogramm | Anlage → Training dieser Disziplin; Coach → Gespräch, Starts betreuen |
 | **Ahnengalerie** | Kapelle → Halle | Porträts aller verabschiedeten Drachen, Rahmen nach Titeln | Porträt → Lebensbuch |
@@ -96,6 +96,21 @@ Ein gemaltes Bild des Anwesens in erhöhter Dreiviertel-Vogelperspektive.
 | **Reisekarte** | – | gemalte Landkarte; erreichbare Ziele markiert; Jahreszeit | Ziel → Reise bzw. Ausflug |
 
 ## Darstellung der Drachen im Raum
+
+**Die Drachen sind die Hauptdarsteller.** Nach dem ersten Anspielen der Räume wirkten sie zu klein, vor allem auf dem Markt und in der Stallübersicht. Deshalb gilt:
+
+- **Größe:**
+  - In Nahräumen (Stall, Boxansicht, Händlerhof) nimmt ein erwachsener Funkendrache, die kleinste Art, etwa ein Drittel der Bühnenbreite ein, also rund 500 px Länge. In der Boxansicht ist er deutlich größer.
+  - Größere Arten werden gedämpft vergrößert, höchstens auf etwa die halbe Bühnenbreite. Die Dämpfung richtet sich nach der Art (Referenzlänge des erwachsenen Tiers), nicht nach dem Individuum. So bleiben Wachstum und individuelle Größe sichtbar.
+  - Menschen und Architektur behalten ihre Größe; die Drachen sind damit im Weltbild größer als bisher: ein Funkendrache etwa pferdegroß, ein Glutdrache deutlich größer.
+- **Räume folgen den Drachen:**
+  - Boxen sind so breit, dass der größte Drache darin Platz hat. Mehr Boxen bedeuten ein längeres Panorama, nicht kleinere Drachen.
+  - Auf Übersichtsbildern (Gestütsübersicht, Stadt) zeigen wir keine winzigen Drachen. Angebotene Drachen stehen in einer eigenen Nahansicht beim Händler (Händlerhof).
+- **Alles auf der Bühne ist gemalt.** Die App zeichnet keine eigenen Grafiken in die Räume (keine Vektorflammen, Kreidetafeln oder Zettel aus CSS). Dinge, die von Werten abhängen, kommen als gemalte Varianten:
+  - Feuer in mehreren Stärken, Thermometer mit gemaltem Gehäuse, Poststapel in Höhen, Aushänge am Anschlagbrett
+  - Text steht nur auf gemalten Trägern und in passender Schrift.
+  - Informationen, die keinen Ort im Raum brauchen (z. B. „7 von 10 Stellplätzen belegt“), gehören in den Raumtitel oder die Statuszeile, nicht auf eine Tafel.
+
 
 - Die Drachen zeichnet der Renderer für bemalte Teile. Für Räume braucht er zusätzlich:
   - **Posen:** stehend (bisher), liegend, schlafend (eingerollt), fressend (Kopf gesenkt)

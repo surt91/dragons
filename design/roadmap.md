@@ -63,7 +63,7 @@ Nach dem ersten Anspielen des Vertical Slice beschlossen ([ADR 0007](entscheidun
   - Bindung in Stufen, Stimmung, Tagewerke
   - Eigenheiten und Vorlieben (erster Katalog mit etwa 12 Einträgen)
   - Erfahrung je Disziplin, Lebensbuch, Wochenbericht als Briefe, Sonnenwiese
-- [ ] Darstellung: Posen (liegend, schlafend), Eier mit Schalenfarbe aus den Genen, Porträt-Ausschnitt
+- [ ] Darstellung: Posen (liegend, schlafend, fressend, fliegend, laufend), Animation (Flügelschlag im Rennen), Eier mit Schalenfarbe aus den Genen, Porträt-Ausschnitt
 - [ ] Werkzeug `werkzeuge/raeume/` und Grundausstattung an Bildern:
   - Übersicht (Sommer, Winter), Stall, Bruthaus, Labor, Kontor, Stadt
   - Gebäude der Stufen 1–2, Geräte und Wissenschaftler des Slice, Futtertröge

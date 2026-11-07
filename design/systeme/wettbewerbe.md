@@ -74,6 +74,7 @@ Entschieden in der [Ergänzung zu ADR 0002](../entscheidungen/0002-minispiele-le
 - Varianten: Flugrennen, Bodenrennen (Lindwürmer), Schwimmrennen (Gezeitendrachen).
 - Basiswert aus Geschwindigkeit, Wendigkeit, Ausdauer und Masse, gewichtet nach Streckenprofil.
 - **Minispiel**: Steuerung durch den Parcours, Energiemanagement (Sprinten kostet Ausdauer), Thermik und Windschatten nutzen. Die Attribute bestimmen Höchsttempo, Kurvenradius und Energievorrat.
+- **Animation**: Der eigene Drache und der Schrittmacher fliegen sichtbar. Beim Sprinten und Steigen schlagen sie kräftig mit den Flügeln, beim Reisetempo ruhiger, in der Thermik gleiten sie. Himmelsdrachen bewegen sich mit einer Körperwelle, Lindwürmer im Bodenrennen schlängelnd.
 - Korridor: weiter (Startwert ±15 %).
 
 ### Zielschießen

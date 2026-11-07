@@ -1,0 +1,104 @@
+/**
+ * Kleine Chrome-DevTools-Protokoll-Hilfe ohne Abhängigkeiten (Node ≥ 22: globales WebSocket):
+ * startet headless Chromium mit SwiftShader, öffnet eine Seite und bietet auswerten, klicken, Maus bewegen,
+ * Tasten und Bildschirmfotos. Für Durchspiel-Tests und Fehlersuche (werkzeuge/durchspielen.mjs).
+ */
+import { spawn } from 'node:child_process';
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+
+const warte = (ms) => new Promise((ok) => setTimeout(ok, ms));
+
+export async function starteBrowser({ breite = 1600, hoehe = 900, port = 9333 } = {}) {
+  const profil = mkdtempSync(join(tmpdir(), 'drachen-cdp-'));
+  const prozess = spawn('chromium', [
+    '--headless=new', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--hide-scrollbars', '--no-sandbox',
+    `--user-data-dir=${profil}`, `--window-size=${breite},${hoehe}`, `--remote-debugging-port=${port}`, 'about:blank',
+  ], { stdio: ['ignore', 'ignore', 'pipe'] });
+  let ziele = null;
+  for (let i = 0; i < 100 && !ziele; i++) {
+    await warte(100);
+    try {
+      ziele = await (await fetch(`http://127.0.0.1:${port}/json`)).json();
+    } catch {
+      ziele = null;
+    }
+  }
+  const seite = ziele.find((z) => z.type === 'page');
+  const ws = new WebSocket(seite.webSocketDebuggerUrl);
+  await new Promise((ok, fehler) => {
+    ws.onopen = ok;
+    ws.onerror = fehler;
+  });
+  let n = 0;
+  const offen = new Map();
+  const konsole = [];
+  ws.onmessage = (e) => {
+    const m = JSON.parse(e.data);
+    if (m.id && offen.has(m.id)) {
+      const { ok, fehler } = offen.get(m.id);
+      offen.delete(m.id);
+      if (m.error) fehler(new Error(m.error.message));
+      else ok(m.result);
+    } else if (m.method === 'Runtime.consoleAPICalled') {
+      konsole.push(`${m.params.type}: ${m.params.args.map((a) => a.value ?? a.description).join(' ')}`);
+    } else if (m.method === 'Runtime.exceptionThrown') {
+      konsole.push(`Ausnahme: ${m.params.exceptionDetails.exception?.description ?? m.params.exceptionDetails.text}`);
+    }
+  };
+  const sende = (method, params = {}) => new Promise((ok, fehler) => {
+    const id = ++n;
+    offen.set(id, { ok, fehler });
+    ws.send(JSON.stringify({ id, method, params }));
+  });
+  await sende('Runtime.enable');
+  await sende('Page.enable');
+  await sende('Emulation.setDeviceMetricsOverride', { width: breite, height: hoehe, deviceScaleFactor: 1, mobile: false });
+
+  const b = {
+    konsole,
+    sende,
+    async gehe(url, warteMs = 2500) {
+      await sende('Page.navigate', { url });
+      await warte(warteMs);
+    },
+    async auswerten(ausdruck) {
+      const r = await sende('Runtime.evaluate', { expression: ausdruck, awaitPromise: true, returnByValue: true });
+      if (r.exceptionDetails) throw new Error(r.exceptionDetails.exception?.description ?? r.exceptionDetails.text);
+      return r.result.value;
+    },
+    async maus(x, y, art = 'mouseMoved') {
+      await sende('Input.dispatchMouseEvent', { type: art, x, y, button: art === 'mouseMoved' ? 'none' : 'left', clickCount: 1 });
+    },
+    async klick(x, y) {
+      await b.maus(x, y);
+      await warte(60);
+      await b.maus(x, y, 'mousePressed');
+      await b.maus(x, y, 'mouseReleased');
+      await warte(300);
+    },
+    async taste(key, code = key) {
+      await sende('Input.dispatchKeyEvent', { type: 'keyDown', key, code, text: key.length === 1 ? key : undefined });
+      await sende('Input.dispatchKeyEvent', { type: 'keyUp', key, code });
+      await warte(200);
+    },
+    async foto(datei) {
+      const jpeg = /\.jpe?g$/.test(datei);
+      const r = await sende('Page.captureScreenshot', jpeg ? { format: 'jpeg', quality: 84 } : { format: 'png' });
+      writeFileSync(datei, Buffer.from(r.data, 'base64'));
+    },
+    warte,
+    async schliessen() {
+      try {
+        ws.close();
+      } catch {
+        // ignorieren
+      }
+      prozess.kill();
+      await warte(200);
+      rmSync(profil, { recursive: true, force: true });
+    },
+  };
+  return b;
+}

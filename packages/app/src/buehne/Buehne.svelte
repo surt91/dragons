@@ -1,0 +1,382 @@
+<!--
+  Bühne: logisch 1600 × 900 Bühnenpixel (als Ganzes skaliert vom Gehäuse), breitere Räume als Panorama.
+
+  Ebenen: Hintergrund → Requisiten, Figuren und Drachen (nach Fußpunkt gestaffelt, mit Kontaktschatten und leichter
+  Farbangleichung) → Prioritätsmasken (Hintergrund noch einmal über den Figuren) → Flächen-Hotspots (SVG) →
+  Namensschilder → Licht-Overlay → Titel, Pfeile, Platzhalter-Schild.
+
+  Treffertest über die Alphamaske der Bilder bzw. Polygone; Statuszeile und Mauszeiger folgen dem Ziel. Taste H hebt
+  alle Hotspots hervor. Für Tastatur und Bildschirmleser liegt über jedem Hotspot ein unsichtbarer Knopf (Tab, Enter),
+  zusammen eine Liste „Dinge im Raum“.
+-->
+<script lang="ts">
+  import { untrack } from 'svelte';
+  import Hintergrund from './Hintergrund.svelte';
+  import Requisite from './Requisite.svelte';
+  import Figur from './Figur.svelte';
+  import Editor from './Editor.svelte';
+  import SchattenEbenen from './SchattenEbenen.svelte';
+  import { bildSchatten, maskenEbene, objektEbene, requisitSchatten, schattenEbene, umfangMitSchatten } from '../raeume/ebenen.ts';
+  import { bildMaske } from './masken.ts';
+  import { bildUrl } from '../raeume/bildquellen.ts';
+  import {
+    type Alphamaske, type Lage, type Rechteck, begrenzeBlick, blickFuer, maxBlick, objektRahmen, objektZ,
+    polygonRahmen, randRichtung, sucheTreffer,
+  } from '../raeume/geometrie.ts';
+  import type { Flaeche, Hotspot, Objekt, Schild, Szene, Variante, Zeiger } from '../raeume/typen.ts';
+  import { BUEHNE } from '../raeume/typen.ts';
+  import type { Aktion } from '../lib/fenster.ts';
+  import { oberflaeche } from '../lib/oberflaeche.svelte.ts';
+  import { bewegungReduziert } from '../lib/einstellungen.svelte.ts';
+
+  interface Props {
+    szene: Szene;
+    /** CSS-Pixel je Bühnenpixel (für die Pixeldichte der Drachenbilder). */
+    skala: number;
+    onaktion: (a: Aktion) => void;
+    /** Editor-Modus: Anker, Masken und Hotspots bearbeiten (nur Entwicklung). */
+    editor?: boolean;
+    oneditor?: (v: Variante) => void;
+    /** Anfangsblick im Panorama (0 … 1), z. B. für Aufnahmen. */
+    startBlick?: number;
+  }
+
+  let { szene, skala, onaktion, editor = false, oneditor, startBlick = 0 }: Props = $props();
+
+  let buehne = $state<HTMLElement | null>(null);
+  let blick = $state(0);
+  let lagen = $state.raw<Record<string, Lage>>({});
+  let bildMasken = $state.raw<Record<string, Alphamaske | null>>({});
+  type Aktiv = { art: 'objekt' | 'flaeche' | 'schild'; id: string; hotspot: Hotspot };
+  let aktiv = $state.raw<Aktiv | null>(null);
+  let richtung = $state<-1 | 0 | 1>(0);
+  let blende = $state(false);
+
+  const dichte = $derived(Math.min(2.5, Math.max(1, Math.round(skala * Math.max(1, globalThis.devicePixelRatio || 1) * 2) / 2)));
+  const ort = $derived(`${szene.raum}|${szene.variante.id}|${szene.titel}`);
+
+  // Raumwechsel: Blick zurücksetzen, kurz aus dem Schwarz einblenden
+  let ersterRaum = true;
+  $effect(() => {
+    void ort;
+    untrack(() => {
+      blick = begrenzeBlick(ersterRaum ? startBlick * maxBlick(szene.breite) : 0, szene.breite);
+      aktiv = null;
+      richtung = 0;
+      if (!ersterRaum && !bewegungReduziert()) {
+        blende = true;
+        requestAnimationFrame(() => requestAnimationFrame(() => (blende = false)));
+      }
+      ersterRaum = false;
+    });
+  });
+  $effect(() => {
+    blick = begrenzeBlick(untrack(() => blick), szene.breite);
+  });
+
+  // Alphamasken der Bild-Requisiten laden
+  $effect(() => {
+    for (const o of szene.objekte) {
+      if (o.art !== 'bild' || !o.hotspot) continue;
+      const url = bildUrl(o.bild);
+      if (url in untrack(() => bildMasken)) continue;
+      void bildMaske(url).then((m) => (bildMasken = { ...bildMasken, [url]: m }));
+    }
+  });
+
+  function lageMelden(id: string, lage: Lage | null): void {
+    if (!lage) {
+      if (id in lagen) {
+        const { [id]: _weg, ...rest } = lagen;
+        lagen = rest;
+      }
+      return;
+    }
+    const alt = lagen[id];
+    if (alt && alt.maske === lage.maske && alt.rahmen.x0 === lage.rahmen.x0 && alt.rahmen.y0 === lage.rahmen.y0 && alt.rahmen.x1 === lage.rahmen.x1) return;
+    lagen = { ...lagen, [id]: lage };
+  }
+
+  /** Rahmen eines Objekts: berechnet (Bild, Requisit) oder gemeldet (Figur); vor dem Rendern geschätzt. */
+  function rahmenVon(o: Objekt): Rechteck {
+    const r = objektRahmen(o);
+    if (r) return r;
+    const l = lagen[o.id];
+    if (l) return l.rahmen;
+    const b = o.art === 'ei' ? 60 : 260;
+    return { x0: o.x - b / 2, y0: o.y - b * 0.6, x1: o.x + b / 2, y1: o.y };
+  }
+
+  const ziele = $derived(
+    szene.objekte.filter((o) => o.hotspot).map((o) => {
+      const maske = o.art === 'bild' ? bildMasken[bildUrl(o.bild)] ?? null : o.art === 'requisit' ? null : lagen[o.id]?.maske ?? null;
+      const gespiegelt = o.art === 'bild' ? o.spiegeln === true : lagen[o.id]?.gespiegelt === true;
+      return { ziel: o, rahmen: rahmenVon(o), maske, gespiegelt, z: objektZ(o) };
+    }),
+  );
+  /** Begrenzungen (Objekt und Objekt samt Schatten) aller Objekte – für den Editor. */
+  const begrenzungen = $derived(
+    szene.objekte.map((o) => {
+      const rahmen = rahmenVon(o);
+      const umfang = o.art === 'bild' ? umfangMitSchatten(rahmen, bildSchatten(o))
+        : o.art === 'requisit' ? umfangMitSchatten(rahmen, requisitSchatten(o)) : (lagen[o.id]?.umfang ?? rahmen);
+      return { id: o.id, ...(o.anker ? { anker: o.anker } : {}), rahmen, umfang };
+    }),
+  );
+  const flaechenZiele = $derived(szene.flaechen.map((f) => ({ ziel: f, punkte: f.punkte })));
+
+  /** Liste für Tastatur und Bildschirmleser, von links nach rechts. */
+  const liste = $derived(
+    [
+      ...ziele.map((z) => ({ art: 'objekt' as const, id: z.ziel.id, hotspot: z.ziel.hotspot!, rahmen: z.rahmen })),
+      ...szene.flaechen.map((f) => ({ art: 'flaeche' as const, id: f.id, hotspot: f.hotspot, rahmen: polygonRahmen(f.punkte) })),
+    ].sort((a, b) => a.rahmen.x0 - b.rahmen.x0 || a.rahmen.y0 - b.rahmen.y0),
+  );
+
+  function setzeAktiv(a: Aktiv | null): void {
+    if (aktiv?.id === a?.id && aktiv?.art === a?.art) return;
+    aktiv = a;
+    oberflaeche.status = a ? a.hotspot.text : null;
+  }
+
+  function weltPunkt(e: PointerEvent | MouseEvent): [number, number] | null {
+    if (!buehne) return null;
+    const r = buehne.getBoundingClientRect();
+    return [((e.clientX - r.left) / r.width) * BUEHNE.breite, ((e.clientY - r.top) / r.height) * BUEHNE.hoehe];
+  }
+
+  function bewegen(e: PointerEvent): void {
+    if (editor) return;
+    const p = weltPunkt(e);
+    if (!p) return;
+    const neu = randRichtung(p[0], szene.breite);
+    if (neu !== richtung) {
+      richtung = neu;
+      if (neu) scrollen();
+    }
+    if (richtung) {
+      setzeAktiv(null);
+      oberflaeche.status = richtung < 0 ? 'Nach links blicken' : 'Nach rechts blicken';
+      return;
+    }
+    if ((e.target as HTMLElement).closest?.('.schild[data-hotspot]')) return;
+    const t = sucheTreffer(ziele, flaechenZiele, p[0] + blick, p[1]);
+    setzeAktiv(t ? { art: t.art, id: t.ziel.id, hotspot: t.ziel.hotspot! } : null);
+  }
+
+  function verlassen(): void {
+    richtung = 0;
+    setzeAktiv(null);
+  }
+
+  function klicken(e: MouseEvent): void {
+    if (editor || !aktiv) return;
+    if ((e.target as HTMLElement).closest?.('.schild[data-hotspot], .hotspot-liste')) return;
+    onaktion(aktiv.hotspot.aktion);
+  }
+
+  let takt = 0;
+  function scrollen(): void {
+    cancelAnimationFrame(takt);
+    const schritt = (): void => {
+      if (!richtung) return;
+      const neu = begrenzeBlick(blick + richtung * 16, szene.breite);
+      if (neu === blick) return;
+      blick = neu;
+      takt = requestAnimationFrame(schritt);
+    };
+    takt = requestAnimationFrame(schritt);
+  }
+
+  function blickeAuf(r: Rechteck): void {
+    blick = blickFuer(blick, r.x0, r.x1, szene.breite);
+  }
+
+  $effect(() => {
+    const el = buehne;
+    if (!el) return;
+    const rad = (e: WheelEvent): void => {
+      if (szene.breite <= BUEHNE.breite || oberflaeche.oben) return;
+      e.preventDefault();
+      blick = begrenzeBlick(blick + (Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY), szene.breite);
+    };
+    el.addEventListener('wheel', rad, { passive: false });
+    return () => el.removeEventListener('wheel', rad);
+  });
+
+  function taste(e: KeyboardEvent): void {
+    if (oberflaeche.oben || e.altKey || e.ctrlKey || e.metaKey) return;
+    if ((e.target as HTMLElement).closest?.('input, textarea, select')) return;
+    if (szene.breite > BUEHNE.breite && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) {
+      e.preventDefault();
+      blick = begrenzeBlick(blick + (e.key === 'ArrowLeft' ? -320 : 320), szene.breite);
+    }
+  }
+
+  const zeiger = $derived<Zeiger | 'pfeil' | 'warten'>(oberflaeche.beschaeftigt ? 'warten' : richtung ? 'pfeil' : (aktiv?.hotspot.zeiger ?? (aktiv ? 'benutzen' : 'pfeil')));
+
+  // ------------------------------------------------------------------ Darstellung
+
+  const istAktiv = (art: Aktiv['art'], id: string): boolean => aktiv?.art === art && aktiv.id === id;
+  const polygonCss = (p: Flaeche['punkte']): string => `polygon(${p.map(([x, y]) => `${x}px ${y}px`).join(',')})`;
+  const punkteText = (p: Flaeche['punkte']): string => p.map((q) => q.join(',')).join(' ');
+  const licht = $derived(szene.licht ?? { art: 'warm' as const });
+
+  function schildAktiv(s: Schild, an: boolean): void {
+    if (!s.hotspot) return;
+    setzeAktiv(an ? { art: 'schild', id: s.id, hotspot: s.hotspot } : null);
+  }
+</script>
+
+<svelte:window onkeydown={taste} />
+
+<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_noninteractive_element_interactions (Tastatur: Hotspot-Liste) -->
+<div
+  bind:this={buehne}
+  class="raumbuehne"
+  class:alle-zeigen={oberflaeche.hotspotsZeigen}
+  class:winter={szene.winter}
+  class:panorama={szene.breite > BUEHNE.breite}
+  class:editor
+  data-zeiger={zeiger}
+  role="region"
+  aria-label="Raumansicht: {szene.titel}"
+  onpointermove={bewegen}
+  onpointerleave={verlassen}
+  onclick={klicken}
+>
+  <div class="welt" style:width="{szene.breite}px" style:transform="translateX({-blick}px)">
+    <div class="ebene hintergrund" aria-hidden="true"><Hintergrund bild={szene.hintergrund} /></div>
+
+    <div class="ebene szene" aria-hidden="true">
+      {#each szene.objekte as o (o.id)}
+        {#if o.art === 'bild'}
+          {@const r = objektRahmen(o)!}
+          <SchattenEbenen lagen={bildSchatten(o)} z={schattenEbene(objektZ(o))} maske={bildUrl(o.bild)} />
+          <div
+            class="objekt bild-objekt"
+            class:aktiv={istAktiv('objekt', o.id)}
+            class:hotspot={o.hotspot !== undefined}
+            class:winterfilter={o.winterFilter}
+            class:platzhalter={o.platzhalter}
+            data-id={o.id}
+            style:left="{r.x0}px"
+            style:top="{r.y0}px"
+            style:width="{r.x1 - r.x0}px"
+            style:height="{r.y1 - r.y0}px"
+            style:z-index={objektEbene(objektZ(o))}
+          >
+            <img class="bild" src={bildUrl(o.bild)} alt="" draggable="false" style:transform={o.spiegeln ? 'scaleX(-1)' : undefined} />
+          </div>
+        {:else if o.art === 'requisit'}
+          {@const r = objektRahmen(o)!}
+          <SchattenEbenen lagen={requisitSchatten(o)} z={schattenEbene(objektZ(o))} />
+          <div
+            class="objekt requisit"
+            class:aktiv={istAktiv('objekt', o.id)}
+            class:hotspot={o.hotspot !== undefined}
+            class:platzhalter={o.platzhalter}
+            data-id={o.id}
+            style:left="{r.x0}px"
+            style:top="{r.y0}px"
+            style:width="{o.b}px"
+            style:height="{o.h}px"
+            style:z-index={objektEbene(objektZ(o))}
+          >
+            <div class="bild"><Requisite requisit={o.requisit} b={o.b} h={o.h} /></div>
+          </div>
+        {:else}
+          <Figur objekt={o} {dichte} aktiv={istAktiv('objekt', o.id)} onlage={lageMelden} />
+        {/if}
+      {/each}
+      {#each szene.masken as m, i (i)}
+        <div class="maske" style:width="{szene.breite}px" style:z-index={maskenEbene(m)} style:clip-path={polygonCss(m)}>
+          <Hintergrund bild={szene.hintergrund} />
+        </div>
+      {/each}
+    </div>
+
+    <svg class="ebene flaechen" viewBox="0 0 {szene.breite} {BUEHNE.hoehe}" preserveAspectRatio="none" aria-hidden="true">
+      {#each szene.flaechen as f (f.id)}
+        <polygon class="flaeche" class:aktiv={istAktiv('flaeche', f.id)} points={punkteText(f.punkte)} />
+      {/each}
+    </svg>
+
+    <div class="ebene schilder">
+      {#each szene.schilder as s (s.id)}
+        <svelte:element
+          this={s.hotspot ? 'button' : 'div'}
+          type={s.hotspot ? 'button' : undefined}
+          class="schild {s.art ?? 'messing'}"
+          class:aktiv={istAktiv('schild', s.id)}
+          data-hotspot={s.hotspot ? '' : undefined}
+          aria-label={s.hotspot?.text}
+          style:left="{s.x}px"
+          style:top="{s.y}px"
+          role={s.hotspot ? undefined : 'presentation'}
+          onpointerenter={() => schildAktiv(s, true)}
+          onpointerleave={() => schildAktiv(s, false)}
+          onfocus={() => schildAktiv(s, true)}
+          onblur={() => schildAktiv(s, false)}
+          onclick={(e: MouseEvent) => {
+            e.stopPropagation();
+            if (s.hotspot && !editor) onaktion(s.hotspot.aktion);
+          }}
+        >
+          <span class="schild-text">{s.text}</span>
+          {#if s.klein}<small>{s.klein}</small>{/if}
+          {#if s.rosetten?.length}
+            <span class="rosetten" aria-hidden="true">
+              {#each s.rosetten.slice(0, 5) as r, i (i)}<span class="rosette {r}"></span>{/each}
+              {#if s.rosetten.length > 5}<span class="mehr">+{s.rosetten.length - 5}</span>{/if}
+            </span>
+          {/if}
+        </svelte:element>
+      {/each}
+    </div>
+
+    <nav class="hotspot-liste" aria-label="Dinge im Raum: {szene.titel}" inert={editor || oberflaeche.oben !== undefined}>
+      <ul>
+        {#each liste as h (`${h.art}-${h.id}`)}
+          <li>
+            <button
+              type="button"
+              tabindex="0"
+              style:left="{h.rahmen.x0}px"
+              style:top="{h.rahmen.y0}px"
+              style:width="{h.rahmen.x1 - h.rahmen.x0}px"
+              style:height="{h.rahmen.y1 - h.rahmen.y0}px"
+              onfocus={() => {
+                setzeAktiv({ art: h.art, id: h.id, hotspot: h.hotspot });
+                blickeAuf(h.rahmen);
+              }}
+              onblur={() => setzeAktiv(null)}
+              onclick={(e) => {
+                e.stopPropagation();
+                onaktion(h.hotspot.aktion);
+              }}
+            >{h.hotspot.text}</button>
+          </li>
+        {/each}
+      </ul>
+    </nav>
+
+  </div>
+
+  {#if editor && oneditor}
+    <Editor variante={szene.variante} {blick} breite={szene.breite} {begrenzungen} onaenderung={oneditor} />
+  {/if}
+
+  <div class="licht {licht.art}" style:--lx="{(licht.x ?? 0.15) * 100}%" style:--ly="{(licht.y ?? 0) * 100}%" aria-hidden="true"></div>
+
+  {#if szene.breite > BUEHNE.breite}
+    <div class="pfeil links" class:aktiv={richtung < 0} class:ende={blick <= 0} aria-hidden="true"></div>
+    <div class="pfeil rechts" class:aktiv={richtung > 0} class:ende={blick >= maxBlick(szene.breite)} aria-hidden="true"></div>
+  {/if}
+
+  <div class="raumtitel" aria-hidden="true">{szene.titel}</div>
+  {#if szene.platzhalter}
+    <div class="platzhalter-schild" aria-hidden="true">Platzhalter · {szene.platzhalter}</div>
+  {/if}
+  <div class="blende" class:an={blende} aria-hidden="true"></div>
+</div>

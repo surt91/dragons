@@ -1,0 +1,95 @@
+<!--
+  Drachenhändlerin (Stadt): Angebot mit Aussehen, grober Art, Alter und Zertifikaten (kaufen braucht eine freie Box),
+  Verkauf eigener Drachen mit Preis.
+-->
+<script lang="ts">
+  import { MARKT, angebotsInfo, belegteBoxen, kapazitaet, kaufeDrache, pruefeKauf, stallDrachen, verkaufeDrache, verkaufspreis } from '@drachen/kern';
+  import Fenster from './Fenster.svelte';
+  import Portraet from './Portraet.svelte';
+  import DrachenBild from '../lib/komponenten/DrachenBild.svelte';
+  import Aktionsknopf from '../lib/komponenten/Aktionsknopf.svelte';
+  import Piktogramm from '../lib/komponenten/Piktogramm.svelte';
+  import { spiel } from '../lib/spiel.svelte.ts';
+  import { drachenAussehen, kurzname } from '../raeume/hilfen.ts';
+  import { alterText, formatGold, geschlechtText, geschlechtZeichen, phaseName, zertifikatText } from '../lib/texte.ts';
+
+  let { schliessen }: { schliessen: () => void } = $props();
+  const s = $derived(spiel.stand);
+  const angebote = $derived(s.markt.angebot.map((a) => angebotsInfo(s, a.id)));
+  const eigene = $derived(stallDrachen(s));
+  const auffrischenIn = $derived(Math.max(1, MARKT.auffrischenAlleWochen - (s.woche - s.markt.aufgefrischt)));
+  let reiter = $state<'kaufen' | 'verkaufen'>('kaufen');
+  let verkaufFragen = $state<string | null>(null);
+</script>
+
+<Fenster breite="breit" titel="Drachenhändlerin Rieke" untertitel="Boxen: {belegteBoxen(s)} von {kapazitaet(s, 'stall')} belegt" onschliessen={schliessen}>
+  {#snippet portraet()}<Portraet bild="portraets/haendlerin" name="Rieke" rolle="Drachenhändlerin" farbe="#7a3a2a" />{/snippet}
+  <p class="rede">„Wildfänge und Züchtertiere! Was drinsteckt, sieht man nicht – aber die Zertifikate lügen nicht.“</p>
+  <div class="reiter" role="tablist" aria-label="Handel">
+    <button type="button" role="tab" aria-selected={reiter === 'kaufen'} onclick={() => (reiter = 'kaufen')}>Kaufen</button>
+    <button type="button" role="tab" aria-selected={reiter === 'verkaufen'} onclick={() => (reiter = 'verkaufen')}>Verkaufen</button>
+  </div>
+  {#if reiter === 'kaufen'}
+    <p class="klein leise">Neues Angebot in {auffrischenIn} {auffrischenIn === 1 ? 'Woche' : 'Wochen'}.</p>
+    {#if angebote.length === 0}<p class="leise">Gerade ist nichts im Angebot.</p>{/if}
+    <ul class="liste-schlicht">
+      {#each angebote as a (a.id)}
+        <li class="angebot">
+          <DrachenBild aussehen={a.aussehen} alt="" groesse="mini" grund="keiner" />
+          <span>
+            <strong>{a.art}</strong> · {geschlechtZeichen(a.geschlecht)} {geschlechtText(a.geschlecht)} · {phaseName(a.lebensphase)}, {alterText(a.alterWochen)}<br />
+            <span class="klein">{a.quelle === 'wildfang' ? 'Wildfang' : 'vom Züchter'}{a.zertifikate.length ? ` · ${a.zertifikate.map(zertifikatText).join(', ')}` : ' · keine Zertifikate'}</span>
+          </span>
+          <span class="preis"><strong>{formatGold(a.preis)}</strong>
+            <Aktionsknopf art="klein" grund={pruefeKauf(s, a.id)} onclick={() => spiel.tue((st) => kaufeDrache(st, a.id), `Der Drache gehört jetzt zu deinem Gestüt (${formatGold(a.preis)}).`)}><Piktogramm name="waage" /> Kaufen</Aktionsknopf>
+          </span>
+        </li>
+      {/each}
+    </ul>
+  {:else}
+    <p class="klein leise">Verkäufe sättigen den Markt einer Art und drücken den Preis; gute Tiere bringen Ruf. Das Kontor gibt Aufschlag je Ausbaustufe.</p>
+    <ul class="liste-schlicht">
+      {#each eigene as d (d.id)}
+        {@const genannt = s.wettbewerb.offeneStarts.some((x) => x.drachenId === d.id)}
+        <li class="angebot">
+          <DrachenBild aussehen={drachenAussehen(s, d.id)} alt="" groesse="mini" grund="keiner" />
+          <span><strong>{kurzname(d)}</strong></span>
+          <span class="preis"><strong>{formatGold(verkaufspreis(s, d.id))}</strong>
+            {#if verkaufFragen === d.id}
+              <span class="reihe">
+                <button class="knopf klein" type="button" onclick={() => { verkaufFragen = null; spiel.tueMit((st) => verkaufeDrache(st, d.id), (r) => `${kurzname(d)} verkauft für ${formatGold(r.erloes)}.`); }}>Ja, verkaufen</button>
+                <button class="knopf leise klein" type="button" onclick={() => (verkaufFragen = null)}>Nein</button>
+              </span>
+            {:else}
+              <Aktionsknopf art="leise klein" grund={genannt ? 'für einen Wettbewerb genannt' : null} onclick={() => (verkaufFragen = d.id)}>Verkaufen …</Aktionsknopf>
+            {/if}
+          </span>
+        </li>
+      {/each}
+    </ul>
+  {/if}
+  {#snippet fuss()}<button class="knopf leise" type="button" onclick={schliessen}>Auf Wiedersehen</button>{/snippet}
+</Fenster>
+
+<style>
+  .rede {
+    font-family: var(--schrift-titel);
+    font-style: italic;
+  }
+  .angebot {
+    display: grid;
+    grid-template-columns: 7rem 1fr auto;
+    gap: 0.8rem;
+    align-items: center;
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid rgb(110 80 40 / 0.2);
+  }
+  .angebot :global(.drachenbild) {
+    width: 7rem;
+  }
+  .preis {
+    display: grid;
+    gap: 0.3rem;
+    justify-items: end;
+  }
+</style>

@@ -1,0 +1,89 @@
+<!--
+  Futterplan (am Trog): welcher Plan für diesen Drachen gilt, was im Trog liegt, wie gut er versorgt ist –
+  Plan wechseln, bearbeiten oder neu anlegen.
+-->
+<script lang="ts">
+  import { kalender, lebensphase, planVon, versorgung, weisePlanZu } from '@drachen/kern';
+  import Fenster from './Fenster.svelte';
+  import PlanEditor from './PlanEditor.svelte';
+  import Versorgung from '../lib/komponenten/Versorgung.svelte';
+  import Piktogramm from '../lib/komponenten/Piktogramm.svelte';
+  import { spiel } from '../lib/spiel.svelte.ts';
+  import { oberflaeche } from '../lib/oberflaeche.svelte.ts';
+  import { kurzname, futterName, trogFutter } from '../raeume/hilfen.ts';
+  import { bildUrl } from '../raeume/bildquellen.ts';
+  import { jahreszeitName, phaseName } from '../lib/texte.ts';
+
+  interface Props {
+    drachenId?: string;
+    schliessen: () => void;
+  }
+
+  let { drachenId, schliessen }: Props = $props();
+  const s = $derived(spiel.stand);
+  const d = $derived(drachenId ? s.drachen[drachenId] : undefined);
+  const phase = $derived(d ? lebensphase(d, s.woche) : 'adult');
+  const plan = $derived(d ? planVon(s, d, phase) : undefined);
+  const jahreszeit = $derived(kalender(s.woche).jahreszeit);
+  const futter = $derived(d ? trogFutter(s, d) : []);
+  let bearbeiten = $state<'aktuell' | 'neu' | null>(null);
+
+  function waehlen(wert: string): void {
+    if (!drachenId) return;
+    const id = wert === '' ? null : wert;
+    spiel.tue((st) => weisePlanZu(st, id, [drachenId]), 'Plan zugewiesen.');
+  }
+
+  function fertig(planId: string | null): void {
+    if (planId && bearbeiten === 'neu' && drachenId) spiel.tue((st) => weisePlanZu(st, planId, [drachenId]));
+    bearbeiten = null;
+  }
+</script>
+
+{#if d && plan}
+  <Fenster art="holz" breite="breit" titel="Futterplan von {kurzname(d)}" untertitel="{phaseName(phase)} · {jahreszeitName(jahreszeit)}" onschliessen={schliessen}>
+    {#if bearbeiten}
+      <PlanEditor plan={bearbeiten === 'aktuell' ? plan : null} {phase} onfertig={fertig} />
+    {:else}
+      <div class="kopf">
+        <img src={bildUrl(`stall/trog-${futter[0] ?? 'leer'}`)} alt="" />
+        <div>
+          <p>Im Trog: <strong>{futter.length ? futter.map(futterName).join(', ') : 'nichts'}</strong>.</p>
+          <label class="feld">
+            <span>Plan</span>
+            <select value={d.planId ?? ''} onchange={(e) => waehlen(e.currentTarget.value)}>
+              <option value="">Standardplan für {phaseName(phase)} ({s.plaene[s.standardPlaene[phase]]?.name})</option>
+              {#each Object.values(s.plaene) as p (p.id)}<option value={p.id}>{p.name}</option>{/each}
+            </select>
+          </label>
+        </div>
+      </div>
+      <h3>Versorgung mit „{plan.name}“</h3>
+      <Versorgung versorgung={versorgung(plan, phase, jahreszeit)} />
+      <p class="klein leise">Gerade im Wachstum (Schlüpfling, Jungdrache) kostet Mangel dauerhaft Endgröße. Lieblingsfutter hebt die Stimmung, die Abneigung drückt sie.</p>
+    {/if}
+    {#snippet fuss()}
+      {#if !bearbeiten}
+        <button class="knopf leise" type="button" onclick={() => (bearbeiten = 'aktuell')}><Piktogramm name="stift" /> „{plan.name}“ bearbeiten</button>
+        <button class="knopf leise" type="button" onclick={() => (bearbeiten = 'neu')}><Piktogramm name="plus" /> Neuer Plan</button>
+        <button class="knopf leise" type="button" onclick={() => oberflaeche.oeffne({ art: 'wochenprogramm' })}>Alle Pläne</button>
+        <button class="knopf" type="button" onclick={schliessen}>Fertig</button>
+      {/if}
+    {/snippet}
+  </Fenster>
+{:else}
+  <Fenster titel="Futterplan" breite="schmal" onschliessen={schliessen}><p>Kein Drache gewählt.</p></Fenster>
+{/if}
+
+<style>
+  .kopf {
+    display: grid;
+    grid-template-columns: 10rem 1fr;
+    gap: 1.2rem;
+    align-items: center;
+  }
+  .kopf img {
+    width: 10rem;
+    filter: drop-shadow(2px 4px 4px rgb(60 30 0 / 0.4));
+  }
+</style>

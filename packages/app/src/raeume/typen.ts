@@ -1,0 +1,279 @@
+/**
+ * Raumbeschreibung als Daten (ADR 0009, raumansichten.md) – Format siehe README.md in diesem Ordner.
+ *
+ * - `Variante`: ein Hintergrund (je Ausbaustufe; Jahreszeiten teilen die Anker) mit Weltmaßstab, Ankern,
+ *   Prioritätsmasken und Hotspot-Flächen. Das ist der Teil, den der Editor bearbeitet und der Asset-Agent liefert.
+ * - `Szene`: was die Bühne zeigt – reine Funktion aus Spielstand und Variante (`RaumDef.aufbauen`).
+ *
+ * Alle Koordinaten sind Bühnenpixel: 1600 × 900, Ursprung oben links; Panoramen sind breiter und scrollen.
+ */
+import type { Aussehen, EiAussehen, Jahreszeit, Pose, Spielstand } from '@drachen/kern';
+import type { Aktion, RaumId } from '../lib/fenster.ts';
+
+export type Punkt = readonly [number, number];
+export type Polygon = readonly Punkt[];
+
+export const BUEHNE = { breite: 1600, hoehe: 900 } as const;
+
+/** Schlüssel eines Bildes im Manifest (Pfad ohne Endung, z. B. „stall/stall-1“). */
+export type BildId = string;
+
+export interface BildEintrag {
+  /** Datei relativ zu src/raeume/bilder/. */
+  readonly datei: string;
+  readonly art: 'hintergrund' | 'sprite' | 'ui' | 'schatten';
+  readonly breite: number;
+  readonly hoehe: number;
+  /** Sprites: unterster Punkt der Silhouette (u, v normiert). */
+  readonly fuss?: readonly [number, number];
+  /** Sprites: Breite der Standfläche (u0, u1) – für Kontaktschatten. */
+  readonly stand?: readonly [number, number];
+  readonly schwerpunkt?: readonly [number, number];
+  /**
+   * Schatten-Ebene (Ebenenpaar): Bild mit dem Abdunklungsfaktor (weiß = unverändert), multiplikativ unter dem Objekt
+   * und über allem dahinter. Gleicher Bildausschnitt wie das Objekt, sonst mit `schattenVersatz` (Pixel des Objektbilds).
+   */
+  readonly schatten?: BildId;
+  readonly schattenVersatz?: readonly [number, number];
+  /** Platzhalter-Skizze: wird ersetzt, sobald ein echtes Bild unter demselben Schlüssel liegt. */
+  readonly platzhalter?: boolean;
+  readonly quelle?: string;
+  readonly hinweis?: string;
+}
+
+/**
+ * Ein Stück Hintergrund. Ein Hintergrund ist ein einzelnes Bild (BildId) oder eine Folge von Kacheln – etwa ein
+ * Panorama aus Ausschnitten eines Bildes (Platzhalter für breitere Ställe) oder eine vergrößerte Nahansicht.
+ */
+export interface Kachel {
+  readonly bild: BildId;
+  /** Linke Kante auf der Bühne (Standard 0). */
+  readonly x?: number;
+  /** Ausschnitt des Bildes in Bildpixeln [x0, y0, x1, y1]; Standard: ganzes Bild. */
+  readonly ausschnitt?: readonly [number, number, number, number];
+  /** Breite auf der Bühne; Standard: so breit, dass der Ausschnitt die Bühnenhöhe füllt. */
+  readonly breite?: number;
+  /** CSS-Filter, z. B. für erkennbar abgedunkelte Platzhalter. */
+  readonly filter?: string;
+}
+
+export type HintergrundBild = BildId | readonly Kachel[];
+
+export interface Anker {
+  readonly x: number;
+  readonly y: number;
+  /** Anzeigebreite bzw. -höhe der Requisite in Bühnenpixeln (eines von beiden genügt). */
+  readonly b?: number;
+  readonly h?: number;
+  /** Faktor auf den Weltmaßstab für Drachen und Eier an diesem Anker (Tiefe: hinten < 1). */
+  readonly tiefe?: number;
+  /**
+   * Standlinie für die Zeichenreihenfolge, falls sie nicht y sein soll (z. B. ein Gerät, das an der Wand hängt).
+   * Ersetzt y beim Sortieren für alle Objekte an diesem Anker; Prioritätsmasken bleiben darüber.
+   */
+  readonly z?: number;
+}
+
+/** Licht-Overlay je Raum (Farbstimmung und Vignette). */
+export interface Licht {
+  readonly art: 'warm' | 'tag' | 'kuehl' | 'dunkel';
+  /** Lichtquelle in Bühnenanteilen (Standard oben links). */
+  readonly x?: number;
+  readonly y?: number;
+}
+
+export interface Variante {
+  /** Eindeutig, z. B. „stall-2“. */
+  readonly id: string;
+  /** Hintergrund je Jahreszeit; `standard` gilt für alle fehlenden (deckungsgleich, ein Ankersatz). */
+  readonly hintergrund: { readonly standard: HintergrundBild } & Partial<Record<Jahreszeit, HintergrundBild>>;
+  /** Breite der Welt in Bühnenpixeln (1600; Panoramen breiter). */
+  readonly breite: number;
+  /**
+   * Bühnenpixel je Welteinheit des Drachen-Renderers an der Bodenlinie der Anker. Danach richtet sich die Erzeugung
+   * der Bilder (Bezug siehe README); Drachen und Eier werden genau in diesem Maßstab gerendert.
+   */
+  readonly weltmassstab: number;
+  readonly anker: Readonly<Record<string, Anker>>;
+  /** Prioritätsmasken: Teile des Hintergrunds, die vor Drachen und Requisiten liegen (z. B. Boxenpfosten). */
+  readonly masken: readonly Polygon[];
+  /** Hotspot-Flächen im Hintergrund (Möbel, Türen, Wege); die Bedeutung legt `aufbauen` fest. */
+  readonly flaechen: Readonly<Record<string, Polygon>>;
+  readonly licht?: Licht;
+  /** Gesetzt, wenn der Hintergrund ein Platzhalter ist: Text des Schilds auf der Bühne. */
+  readonly platzhalter?: string;
+}
+
+// ------------------------------------------------------------------ Szene
+
+/** Mauszeiger über einem Hotspot. */
+export type Zeiger = 'benutzen' | 'ansehen' | 'gehen' | 'sprechen';
+
+export interface Hotspot {
+  /** Text der Statuszeile, z. B. „Futtertrog von Funkel – Futterplan ändern“. */
+  readonly text: string;
+  readonly aktion: Aktion;
+  readonly zeiger?: Zeiger;
+}
+
+/**
+ * Schatten-Ebene eines Objekts: liegt multiplikativ unter dem eigenen Objekt und über allem dahinter. Drei Quellen, alle
+ * im selben Modell: das Schattenbild eines Ebenenpaars (Manifest, hat Vorrang), ein weicher Kontaktschatten unter der
+ * Standfläche (Anteile der Objektbreite) und ein projizierter Schlagschatten der Silhouette (Licht von oben links).
+ */
+export interface Schatten {
+  readonly breite?: number;
+  readonly hoehe?: number;
+  readonly deckung?: number;
+  readonly dx?: number;
+  readonly dy?: number;
+  /** Schlagschatten: Silhouette am Fußpunkt nach vorn geklappt, um `stauchung` gestaucht und um `scher` Grad geschert. */
+  readonly schlag?: Schlagschatten;
+}
+
+export interface Schlagschatten {
+  readonly stauchung: number;
+  readonly scher: number;
+  /** Weichzeichnung in Bühnenpixeln. */
+  readonly weich: number;
+  readonly deckung: number;
+}
+
+interface ObjektBasis {
+  readonly id: string;
+  /** Anker, an dem das Objekt steht (Editor: Begrenzungen; Raumdaten: Standlinie `z`). */
+  readonly anker?: string;
+  /** Fuß- bzw. Bodenpunkt auf der Bühne. */
+  readonly x: number;
+  readonly y: number;
+  /** Zeichenreihenfolge; Standard: y (weiter unten = weiter vorn). */
+  readonly z?: number;
+  readonly hotspot?: Hotspot;
+  readonly schatten?: Schatten | false;
+  /** Platzhalter-Requisite bzw. Stellvertreter-Bild (für die Liste der fehlenden Bilder). */
+  readonly platzhalter?: boolean;
+  readonly spiegeln?: boolean;
+}
+
+/** Bild aus dem Manifest, mit seinem Fußpunkt auf dem Anker. */
+export interface BildObjekt extends ObjektBasis {
+  readonly art: 'bild';
+  readonly bild: BildId;
+  readonly b?: number;
+  readonly h?: number;
+  /** Kein Winterbild vorhanden: per CSS-Filter angleichen. */
+  readonly winterFilter?: boolean;
+}
+
+/** Drache aus dem Renderer, mit seinem Bodenpunkt auf dem Anker. */
+export interface DrachenObjekt extends ObjektBasis {
+  readonly art: 'drache';
+  readonly drachenId: string;
+  readonly aussehen: Aussehen;
+  readonly pose: Pose;
+  /** Bühnenpixel je Welteinheit. */
+  readonly massstab: number;
+  /** Porträt im Rahmen statt ganzer Drache (Breite × Höhe in Bühnenpixeln). */
+  readonly portraet?: { readonly breite: number; readonly hoehe: number };
+  /**
+   * Waagrechter Bezug zum Anker: `boden` (Mitte zwischen den Füßen, Standard), `mitte` (Schwerpunkt der
+   * Silhouette – lange Schwänze stehen dann nicht aus der Box heraus) oder `auge` (das Auge steht über dem Anker,
+   * z. B. beim Fressen am Trog). Senkrecht steht der Drache immer mit den Füßen auf der Höhe des Ankers.
+   */
+  readonly ausrichten?: 'boden' | 'mitte' | 'auge';
+}
+
+/** Ei aus dem Renderer. */
+export interface EiObjekt extends ObjektBasis {
+  readonly art: 'ei';
+  readonly eiId: string;
+  readonly ei: EiAussehen;
+  readonly massstab: number;
+}
+
+/** Gezeichnete Requisite (SVG) – teils dauerhaft (Thermometer, Tafel), teils Platzhalter für ein späteres Bild. */
+export type Requisit =
+  | { readonly typ: 'nest'; readonly teil: 'hinten' | 'vorn' }
+  | { readonly typ: 'thermometer'; readonly temperatur: number; readonly min: number; readonly max: number }
+  | { readonly typ: 'feuer'; readonly staerke: number }
+  | { readonly typ: 'poststapel'; readonly anzahl: number }
+  | { readonly typ: 'pokal'; readonly stufe: 'gold' | 'silber' | 'bronze' }
+  | { readonly typ: 'rosette'; readonly stufe: 'gold' | 'silber' | 'bronze' }
+  | { readonly typ: 'tafel'; readonly titel: string; readonly zeilen: readonly string[] }
+  | { readonly typ: 'kalenderblatt'; readonly woche: number; readonly jahr: number }
+  | { readonly typ: 'ausblick'; readonly jahreszeit: Jahreszeit }
+  | { readonly typ: 'figur'; readonly name: string; readonly farbe: string }
+  | { readonly typ: 'geraet'; readonly name: string }
+  | { readonly typ: 'staubumriss' }
+  | { readonly typ: 'strohlager' }
+  | { readonly typ: 'bauschild' }
+  | { readonly typ: 'brief'; readonly anzahl: number }
+  | { readonly typ: 'plakat'; readonly titel: string; readonly zeile: string; readonly farbe: string }
+  | { readonly typ: 'buerste' }
+  | { readonly typ: 'ball' }
+  | { readonly typ: 'sattel' }
+  | { readonly typ: 'pergament' }
+  | { readonly typ: 'buch' }
+  | { readonly typ: 'rahmen' };
+
+export interface RequisitObjekt extends ObjektBasis {
+  readonly art: 'requisit';
+  readonly requisit: Requisit;
+  /** Größe in Bühnenpixeln; der Fußpunkt ist die Mitte der Unterkante. */
+  readonly b: number;
+  readonly h: number;
+}
+
+export type Objekt = BildObjekt | DrachenObjekt | EiObjekt | RequisitObjekt;
+
+export interface Flaeche {
+  readonly id: string;
+  readonly punkte: Polygon;
+  readonly hotspot: Hotspot;
+}
+
+/** Namensschild bzw. Beschriftung (HTML, gut lesbar). */
+export interface Schild {
+  readonly id: string;
+  /** Mitte des Schilds. */
+  readonly x: number;
+  readonly y: number;
+  readonly text: string;
+  readonly klein?: string;
+  readonly art?: 'messing' | 'holz' | 'leer' | 'warnung';
+  readonly rosetten?: readonly ('gold' | 'silber' | 'bronze')[];
+  readonly hotspot?: Hotspot;
+}
+
+export interface Szene {
+  readonly raum: RaumId;
+  readonly titel: string;
+  /** Statuszeile, solange nichts überfahren wird. */
+  readonly gruss: string;
+  readonly variante: Variante;
+  readonly hintergrund: HintergrundBild;
+  readonly breite: number;
+  readonly objekte: readonly Objekt[];
+  readonly flaechen: readonly Flaeche[];
+  readonly schilder: readonly Schild[];
+  readonly masken: readonly Polygon[];
+  readonly licht?: Licht;
+  readonly winter: boolean;
+  readonly platzhalter?: string;
+}
+
+export interface RaumKontext {
+  readonly stand: Spielstand;
+  /** Raum-Parameter, z. B. die Drachen-ID der Boxansicht. */
+  readonly parameter?: string;
+}
+
+export interface RaumDef {
+  readonly id: RaumId;
+  /** Alle Varianten (für Editor und Tests). */
+  readonly varianten: readonly Variante[];
+  /** Variante zum Spielstand (Ausbaustufe, Ort). */
+  variante(k: RaumKontext): Variante;
+  /** Szene aus Spielstand und Variante – rein und deterministisch. */
+  aufbauen(k: RaumKontext, v: Variante): Szene;
+}

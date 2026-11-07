@@ -7,8 +7,9 @@
  * - Das Rendern ist deterministisch (gleiches Aussehen → gleiches Bild). Deshalb lässt sich das
  *   Ergebnis über einen Schlüssel aus Aussehen und Größe zwischenspeichern.
  */
-import type { Aussehen, Pose } from '@drachen/kern';
-import { type Animation, type DrachenRenderer, standardRenderer } from '@drachen/darstellung';
+import type { Aussehen, EiAussehen, Pose } from '@drachen/kern';
+import { type Animation, type DrachenRenderer, type RaumBild, standardRenderer } from '@drachen/darstellung';
+import type { Alphamaske } from '../raeume/geometrie.ts';
 
 export interface BildOptionen {
   /** Breite in CSS-Pixeln. */
@@ -200,6 +201,98 @@ export function drachenAnimation(aussehen: Aussehen, optionen: AnimationsBildOpt
   const kopie = datenKopie(aussehen);
   const s = `${pose}|${bilder}|${breite}x${hoehe}@${dichte}|${stabilerSchluessel(kopie)}`;
   return animationen.holen(s, () => einreihen((r) => r.animation(kopie, { pose, bilder, dichte, rand: 2, passend: { breite, hoehe } })));
+}
+
+// ------------------------------------------------------------------ Bitmaps für Raumansichten
+
+/** Drache oder Ei für die Bühne: Bild-URL, Größe und Bodenpunkt in Bühnenpixeln, Alphamaske für den Treffertest. */
+export interface RaumBitmap {
+  readonly url: string;
+  readonly breite: number;
+  readonly hoehe: number;
+  /** Bodenpunkt (Auflage) im Bild. */
+  readonly boden: readonly [number, number];
+  /** Waagrechter Bereich, in dem der Drache den Boden berührt. */
+  readonly auflage: readonly [number, number];
+  /** Schwerpunkt der Silhouette (waagrecht) im Bild. */
+  readonly mitteX: number;
+  /** Augenmitte im Bild (Drachen), bei Eiern `null`. */
+  readonly auge: readonly [number, number] | null;
+  readonly maske: Alphamaske;
+}
+
+export interface RaumBildOptionen {
+  /** Bühnenpixel je Welteinheit. */
+  massstab: number;
+  pose?: Pose;
+  /** Pixeldichte der Bitmap (Bühnenskala · Gerätedichte, gerundet). */
+  dichte: number;
+  /** Porträt-Ausschnitt in fester Größe (Bühnenpixel). */
+  portraet?: { breite: number; hoehe: number };
+}
+
+/** Alphamaske in etwa einem Drittel der Auflösung und Schwerpunkt der Silhouette. */
+function maskeAus(canvas: HTMLCanvasElement, breite: number): { maske: Alphamaske; mitteX: number } {
+  const ctx = canvas.getContext('2d', { willReadFrequently: true });
+  const w = Math.max(1, Math.round(canvas.width / 3)), h = Math.max(1, Math.round(canvas.height / 3));
+  const a = new Uint8Array(w * h);
+  if (!ctx) return { maske: { w, h, a: a.fill(255) }, mitteX: breite / 2 };
+  const daten = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+  let summe = 0, gewichtet = 0;
+  for (let y = 0; y < h; y++) {
+    const sy = Math.min(canvas.height - 1, Math.floor((y + 0.5) * 3));
+    for (let x = 0; x < w; x++) {
+      const sx = Math.min(canvas.width - 1, Math.floor((x + 0.5) * 3));
+      const alpha = daten[(sy * canvas.width + sx) * 4 + 3] ?? 0;
+      a[y * w + x] = alpha;
+      summe += alpha;
+      gewichtet += alpha * (x + 0.5);
+    }
+  }
+  return { maske: { w, h, a }, mitteX: summe > 0 ? (gewichtet / summe / w) * breite : breite / 2 };
+}
+
+async function alsRaumBitmap(bild: RaumBild): Promise<RaumBitmap> {
+  const { maske, mitteX } = maskeAus(bild.canvas, bild.breite);
+  const url = await alsBlobUrl(bild.canvas);
+  return {
+    url, breite: bild.breite, hoehe: bild.hoehe, boden: [bild.boden[0], bild.boden[1]], auflage: [bild.auflage[0], bild.auflage[1]],
+    mitteX, maske, auge: bild.auge ? [bild.auge[0], bild.auge[1]] : null,
+  };
+}
+
+const raumBilder = new Cache<RaumBitmap>(160, (b) => URL.revokeObjectURL(b.url));
+
+function raumSchluessel(art: string, daten: unknown, o: RaumBildOptionen): string {
+  const p = o.portraet ? `${Math.round(o.portraet.breite)}x${Math.round(o.portraet.hoehe)}` : '';
+  return `${art}|${o.pose ?? 'stehend'}|${o.massstab.toFixed(4)}|${o.dichte}|${p}|${stabilerSchluessel(daten)}`;
+}
+
+/** Drache als Bitmap für einen Raum (Pose, Maßstab bzw. Porträt); gleiche Eingaben werden nur einmal gerendert. */
+export function drachenRaumBild(aussehen: Aussehen, o: RaumBildOptionen): Promise<RaumBitmap> {
+  const kopie = datenKopie(aussehen);
+  return raumBilder.holen(raumSchluessel('drache', kopie, o), async () => alsRaumBitmap(await einreihen((r) => (o.portraet
+    ? r.bild(kopie, { ausschnitt: 'portraet', passend: o.portraet, fest: true, dichte: o.dichte, rand: 0 })
+    : r.bild(kopie, { pose: o.pose ?? 'stehend', massstab: o.massstab, dichte: o.dichte, rand: 2 })))));
+}
+
+export function drachenRaumBildSofort(aussehen: Aussehen, o: RaumBildOptionen): RaumBitmap | undefined {
+  return raumBilder.sofort(raumSchluessel('drache', aussehen, o));
+}
+
+/** Ei als Bitmap für einen Raum. */
+export function eiRaumBild(ei: EiAussehen, o: Omit<RaumBildOptionen, 'pose' | 'portraet'>): Promise<RaumBitmap> {
+  const kopie = datenKopie(ei);
+  return raumBilder.holen(raumSchluessel('ei', kopie, o), async () => alsRaumBitmap(await einreihen((r) => r.eiBild(kopie, { massstab: o.massstab, dichte: o.dichte, rand: 2 }))));
+}
+
+export function eiRaumBildSofort(ei: EiAussehen, o: Omit<RaumBildOptionen, 'pose' | 'portraet'>): RaumBitmap | undefined {
+  return raumBilder.sofort(raumSchluessel('ei', ei, o));
+}
+
+/** Ei-Bild als URL für Fenster (fest eingepasst). */
+export function eiBildUrl(ei: EiAussehen, hoehe: number): Promise<string> {
+  return eiRaumBild(ei, { massstab: hoehe / Math.max(20, ei.groesse * 1.25), dichte: Math.min(2, Math.max(1, globalThis.devicePixelRatio || 1)) }).then((b) => b.url);
 }
 
 /** Startet das Laden des Renderers (Teile-Bilder, Shader) vorab. */

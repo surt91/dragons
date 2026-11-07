@@ -1,9 +1,9 @@
 /**
  * Navigation: reaktiver Routen-Zustand (Svelte 5) auf Basis der Hash-Routen aus routen.ts.
  */
-import { type Route, istSeite, zerlegeHash } from './routen.ts';
+import { type Route, type Ziel, istZiel, link, zerlegeHash } from './routen.ts';
 
-export { SEITEN, link, linkMitAbfrage, zerlegeHash, type Route, type Seite, type SeitenId } from './routen.ts';
+export { START_RAUM, link, linkMitAbfrage, zerlegeHash, type Route, type Ziel } from './routen.ts';
 
 /**
  * Leitet Pfad-Aufrufe wie `/minispiele` auf die Hash-Route um (Bequemlichkeit für Entwickler;
@@ -13,7 +13,7 @@ export function pfadZuHashUmleiten(): void {
   if (location.hash) return;
   const segmente = location.pathname.split('/').filter(Boolean);
   const letzter = segmente.at(-1);
-  if (!letzter || !istSeite(letzter)) return;
+  if (!letzter || !istZiel(letzter)) return;
   const basis = location.pathname.slice(0, location.pathname.lastIndexOf(letzter));
   const abfrage = location.search ? `?${location.search.slice(1)}` : '';
   history.replaceState(null, '', `${basis}#/${letzter}${abfrage}`);
@@ -31,6 +31,11 @@ class Navigation {
 
   gehe(ziel: string): void {
     location.hash = ziel.replace(/^#/, '');
+  }
+
+  /** Raum betreten (ohne Abfrageparameter). */
+  betrete(ziel: Ziel, parameter?: string): void {
+    this.gehe(link(ziel, parameter));
   }
 }
 

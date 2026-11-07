@@ -52,17 +52,20 @@ describe('Hilfen der Oberfläche', () => {
 });
 
 describe('Hash-Routen', () => {
-  it('zerlegt Pfad, Teile und Abfrage', () => {
-    expect(zerlegeHash('')).toMatchObject({ seite: 'gestuet', teile: [] });
-    expect(zerlegeHash('#/drache/wyvern')).toMatchObject({ seite: 'drache', teile: ['wyvern'] });
+  it('zerlegt Raum, Parameter und Abfrage', () => {
+    expect(zerlegeHash('')).toMatchObject({ ziel: 'hof' });
+    expect(zerlegeHash('#/box/D3')).toMatchObject({ ziel: 'box', parameter: 'D3' });
+    expect(zerlegeHash('#/bruthaus?fenster=ei:D5')).toMatchObject({ ziel: 'bruthaus', abfrage: { fenster: 'ei:D5' } });
     expect(zerlegeHash('#/minispiele?spiel=rennen&test=gut')).toMatchObject({
-      seite: 'minispiele',
+      ziel: 'minispiele',
       abfrage: { spiel: 'rennen', test: 'gut' },
     });
-    expect(zerlegeHash('#/gibtsnicht').seite).toBeNull();
-    expect(link('drache', 'funkendrache')).toBe('#/drache/funkendrache');
+    expect(zerlegeHash('#/gibtsnicht').ziel).toBeNull();
+    expect(zerlegeHash('#/gestuet').ziel).toBeNull();
+    expect(link('box', 'D3')).toBe('#/box/D3');
+    expect(link('stall')).toBe('#/stall');
     expect(zerlegeHash(linkMitAbfrage('minispiele', { spiel: 'schau', halt: 4 }))).toMatchObject({
-      seite: 'minispiele',
+      ziel: 'minispiele',
       abfrage: { spiel: 'schau', halt: '4' },
     });
   });

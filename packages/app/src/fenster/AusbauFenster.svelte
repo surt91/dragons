@@ -1,0 +1,95 @@
+<!--
+  Ausbau eines Gebäudes (Bauschild auf der Übersicht): jetzige und nächste Stufe, Preis, Prüfgrund.
+-->
+<script lang="ts">
+  import { type GebaeudeId, baueAus, gebaeudeInfo } from '@drachen/kern';
+  import Fenster from './Fenster.svelte';
+  import Aktionsknopf from '../lib/komponenten/Aktionsknopf.svelte';
+  import Piktogramm from '../lib/komponenten/Piktogramm.svelte';
+  import { gibtBild } from '../raeume/bilder.ts';
+  import { bildUrl } from '../raeume/bildquellen.ts';
+  import { spiel } from '../lib/spiel.svelte.ts';
+  import { formatGold } from '../lib/texte.ts';
+
+  interface Props {
+    gebaeude: GebaeudeId;
+    schliessen: () => void;
+  }
+
+  let { gebaeude, schliessen }: Props = $props();
+  const info = $derived(gebaeudeInfo(spiel.stand, gebaeude));
+  const bildJetzt = $derived(`hof/${gebaeude}-${info.stufe}`);
+  const bildNaechst = $derived(`hof/${gebaeude}-${info.stufe + 1}`);
+
+  function bauen(): void {
+    const name = info.naechsteStufe?.name;
+    spiel.tue((s) => baueAus(s, gebaeude), `Fertig: ${name}.`);
+  }
+</script>
+
+<Fenster titel="Bauplan: {info.name}" untertitel="Stufe {info.stufe} von {info.hoechsteStufe}" onschliessen={schliessen}>
+  <div class="stufen">
+    <div class="stufe">
+      {#if gibtBild(bildJetzt)}<img src={bildUrl(bildJetzt)} alt="" />{/if}
+      <h3>Jetzt: {info.stufenName}</h3>
+      <p>{info.beschreibung}</p>
+      {#if info.einheit}<p class="klein">{info.belegt} von {info.kapazitaet} {info.einheit} belegt</p>{/if}
+    </div>
+    {#if info.naechsteStufe}
+      <div class="pfeil" aria-hidden="true"><Piktogramm name="pfeilRechts" groesse="2rem" /></div>
+      <div class="stufe naechste">
+        {#if gibtBild(bildNaechst)}<img src={bildUrl(bildNaechst)} alt="" />{:else}<div class="bild-folgt">Bild folgt</div>{/if}
+        <h3>Ausbau: {info.naechsteStufe.name}</h3>
+        <p>{info.naechsteStufe.beschreibung}</p>
+        {#if info.einheit}<p class="klein">{info.naechsteStufe.kapazitaet} {info.einheit}</p>{/if}
+        <p><strong>{formatGold(info.naechsteStufe.preis)}</strong></p>
+      </div>
+    {/if}
+  </div>
+  {#if !info.naechsteStufe}<p class="hinweis"><Piktogramm name="haken" /> <span>{info.name} ist voll ausgebaut.</span></p>{/if}
+  {#snippet fuss()}
+    {#if info.naechsteStufe}
+      <Aktionsknopf grund={info.ausbauGrund} onclick={bauen}><Piktogramm name="plus" /> Ausbauen ({formatGold(info.naechsteStufe.preis)})</Aktionsknopf>
+    {/if}
+    <button class="knopf leise" type="button" onclick={schliessen}>Schließen</button>
+  {/snippet}
+</Fenster>
+
+<style>
+  .stufen {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: 1rem;
+    align-items: start;
+  }
+  .stufe img {
+    height: 9rem;
+    margin: 0 auto 0.5rem;
+    filter: drop-shadow(2px 4px 4px rgb(60 30 0 / 0.4));
+  }
+  .bild-folgt {
+    display: grid;
+    place-items: center;
+    height: 9rem;
+    border: 2px dashed rgb(110 80 40 / 0.5);
+    border-radius: 8px;
+    color: var(--tinte-leise);
+    font-style: italic;
+  }
+  .pfeil {
+    align-self: center;
+    color: var(--glut);
+  }
+  h3 {
+    margin: 0.3rem 0;
+  }
+  p {
+    margin: 0.2rem 0;
+  }
+  .naechste {
+    padding: 0.6rem;
+    border-radius: 8px;
+    background: rgb(255 250 238 / 0.5);
+    border: 1px solid rgb(110 80 40 / 0.3);
+  }
+</style>

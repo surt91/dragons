@@ -24,6 +24,7 @@ Einstiegspunkt für alle Konzept- und Designdokumente.
 | Planung | [roadmap.md](roadmap.md) | Phasen bis zum ersten spielbaren Prototyp | Entwurf |
 | | [offene-fragen.md](offene-fragen.md) | Ungeklärte Punkte | laufend |
 | | [ideen-pool.md](ideen-pool.md) | Lose Ideen ohne festen Platz | laufend |
+| | [beobachtungsliste.md](beobachtungsliste.md) | Alles, was beobachtet oder verbessert werden muss, mit Status | laufend |
 | | [balancing.md](balancing.md) | Befunde aus Spieldurchläufen | laufend |
 | | [titelideen.md](titelideen.md) | Titelvorschläge mit Kollisionsprüfung | zur Entscheidung |
 | Entscheidungen | [entscheidungen/](entscheidungen/README.md) | Verbindliche Designentscheidungen (ADRs) | laufend |

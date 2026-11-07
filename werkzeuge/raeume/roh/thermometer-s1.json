@@ -1,0 +1,12 @@
+{
+  "bild": "thermometer",
+  "ziel": "bruthaus/thermometer",
+  "seed": 1,
+  "breite": 768,
+  "hoehe": 1152,
+  "transparent": true,
+  "referenzen": [],
+  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+  "prompt": "This is an RGBA format image with transparency. Hand-painted 2D game art in a warm storybook illustration style with soft painterly shading and crisp detail, lit from the top-left by warm afternoon sunlight, rich but gentle colours, like a painted scene from a 1990s fantasy management game. Seen straight from the front, flat, not rotated, like an object hanging on a wall in a frontal stage view. Only this single object, isolated, nothing else: no wall, no shadow. Centered with margin. A large ornate brass wall thermometer for a hatchery: a tall narrow dark wooden board with brass corner ornaments, a long glass tube with a red liquid column reaching about half way up, small painted scale marks without numbers, a little brass flame emblem at the top. The image has an alpha channel and a transparent background.",
+  "dauer": 4.0
+}

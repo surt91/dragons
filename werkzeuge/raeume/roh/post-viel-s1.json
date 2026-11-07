@@ -1,0 +1,18 @@
+{
+  "bild": "post-viel",
+  "ziel": "kontor/post-viel",
+  "seed": 1,
+  "breite": 1024,
+  "hoehe": 1024,
+  "transparent": true,
+  "referenzen": [
+    "post-mittel-s1"
+  ],
+  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+  "prompt": "This is an RGBA format image with transparency. Replace the contents: the same letters from the same viewpoint, but now a tall, messy pile of about forty letters, envelopes, parcels and parchment rolls, twice as high. Same painting style and lighting. The image has an alpha channel and a transparent background.",
+  "dauer": 24.3,
+  "differenz": 56.3,
+  "alpha_iou": 0.588,
+  "urteil": "ok",
+  "geaendert": 0.4041
+}

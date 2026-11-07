@@ -1,0 +1,18 @@
+{
+  "bild": "pokal-bronze",
+  "ziel": "kontor/pokal-bronze",
+  "seed": 2,
+  "breite": 1024,
+  "hoehe": 1024,
+  "transparent": true,
+  "referenzen": [
+    "pokal-gold-s1"
+  ],
+  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+  "prompt": "This is an RGBA format image with transparency. Make this trophy cup of warm brown bronze instead of gold. Keep the trophy, its shape, viewpoint and painting style exactly the same. The image has an alpha channel and a transparent background.",
+  "dauer": 82.3,
+  "differenz": 27.68,
+  "alpha_iou": 0.993,
+  "urteil": "ok",
+  "geaendert": 0.3712
+}

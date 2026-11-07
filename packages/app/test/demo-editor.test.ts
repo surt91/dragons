@@ -65,7 +65,7 @@ describe('Editor-Ausgabe', () => {
 describe('austauschbare Requisiten', () => {
   it('zeichnet einen Platzhalter, bis das Bild im Manifest liegt', () => {
     const basis = { id: 'x', x: 100, y: 200 };
-    const gezeichnet = requisite(basis, { typ: 'ball' }, 80, 80, 'requisiten/ball');
+    const gezeichnet = requisite(basis, { typ: 'ball' }, 80, 80, 'requisiten/gibt-es-noch-nicht');
     expect(gezeichnet).toMatchObject({ art: 'requisit', platzhalter: true, b: 80, h: 80 });
     const gemalt = requisite(basis, { typ: 'ball' }, 80, 80, 'stall/trog-leer');
     expect(gemalt).toMatchObject({ art: 'bild', bild: 'stall/trog-leer', h: 80 });

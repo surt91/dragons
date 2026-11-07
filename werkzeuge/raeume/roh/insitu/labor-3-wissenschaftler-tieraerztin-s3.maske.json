@@ -1,0 +1,50 @@
+{
+  "rechteck": [
+    696,
+    534,
+    941,
+    900
+  ],
+  "drift_ring": 9.32,
+  "drift_global": 16.27,
+  "registrierung": {
+    "massstab": 1.0,
+    "dx": 0,
+    "dy": 0,
+    "korrelation": 0.9382
+  },
+  "flaeche_geraet": 15057,
+  "soll_flaeche": 10424,
+  "flaeche_objekt": 15534,
+  "flaeche_umfeld": 25323,
+  "randberuehrung": 0.025,
+  "hintergrund_anteil": 0.008,
+  "unten": 840,
+  "oben": 600,
+  "mitte_x": 798,
+  "hoehe": 240,
+  "breite": 101,
+  "fuss_abstand": -30,
+  "mitte_abstand": -2,
+  "ok": true,
+  "bbox": [
+    746,
+    600,
+    848,
+    841
+  ],
+  "schatten_bbox": [
+    696,
+    596,
+    903,
+    900
+  ],
+  "glanz_bbox": [
+    737,
+    591,
+    857,
+    850
+  ],
+  "massstab_ist": 1.11,
+  "urteil": "starke Drift um das Rechteck (9.3)"
+}

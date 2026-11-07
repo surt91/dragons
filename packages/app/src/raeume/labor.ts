@@ -3,7 +3,8 @@
  * an ihren Arbeitsplätzen, Tafel mit den belegten Stellplätzen, Archivregal mit den Stammbäumen.
  *
  * Geräte-Bilder sind austauschbar: `LABOR_GERAETE[g].bild` nennt den Manifest-Schlüssel (fehlt er, zeichnet die Bühne
- * eine Platzhalter-Requisite). Die Schierlampe steht im Bruthaus.
+ * eine Platzhalter-Requisite). Gibt es für die Variante einen in situ gemalten Ausschnitt, gewinnt er (`insitu`).
+ * Die Schierlampe steht im Bruthaus.
  */
 import { type GeraetId, type WissenschaftlerFach, GERAETE, belegteStellplaetze, gebaeudeInfo, gebaeudeStufe } from '@drachen/kern';
 import { fenster, zumRaum } from '../lib/fenster.ts';
@@ -33,6 +34,15 @@ export const WISSENSCHAFTLER_BILD: Readonly<Record<WissenschaftlerFach, { readon
 /** Geräte auf dem Tisch (flacherer Schlagschatten als Geräte auf dem Boden). */
 const AUF_TISCH: ReadonlySet<LaborGeraet> = new Set(['pigmentprisma', 'blutprobenkasten', 'erbfolgeAbakus']);
 
+/**
+ * In situ gemalter Ausschnitt (Verfahren A, werkzeuge/raeume/insitu.py) für Gerät bzw. Fachgebiet `name` auf dieser
+ * Variante: Bild `labor/insitu/<variante>-<name>` (Ebenenpaar) am Anker `<name>-insitu`, sonst undefined → Sprite.
+ */
+function insitu(v: Variante, name: string): { bild: string; anker: string } | undefined {
+  const bild = `labor/insitu/${v.id}-${name}`;
+  return gibtBild(bild) && v.anker[`${name}-insitu`] ? { bild, anker: `${name}-insitu` } : undefined;
+}
+
 export function laborVariante(stufe: number): Variante {
   return LABOR_VARIANTEN[Math.min(LABOR_VARIANTEN.length, Math.max(1, stufe)) - 1]!;
 }
@@ -48,7 +58,11 @@ export function aufbauenLabor(k: RaumKontext, v: Variante): Szene {
     const geraet = GERAETE[g];
     if (s.geraete.includes(g)) {
       const hotspot = { text: `${geraet.name}: ${def.aktion}`, aktion: fenster({ art: 'geraet', geraet: g }), zeiger: 'benutzen' as const };
-      if (gibtBild(def.bild)) {
+      const ins = insitu(v, g);
+      if (ins) {
+        const ai = anker(v, ins.anker);
+        objekte.push({ art: 'bild', id: `geraet-${g}`, anker: ins.anker, bild: ins.bild, x: ai.x, y: ai.y, h: ai.h ?? 150, schatten: false, hotspot });
+      } else if (gibtBild(def.bild)) {
         objekte.push({
           art: 'bild', id: `geraet-${g}`, anker: g, bild: def.bild, x: a.x, y: a.y, ...(a.h !== undefined ? { h: a.h } : { b: a.b ?? 150 }),
           schatten: AUF_TISCH.has(g) ? { breite: 0.95, hoehe: 0.14, deckung: 0.62, schlag: { stauchung: 0.16, scher: 62, weich: 2.5, deckung: 0.55 } } : { breite: 0.95, hoehe: 0.16, deckung: 0.58, schlag: { stauchung: 0.22, scher: 58, weich: 3.5, deckung: 0.5 } },
@@ -78,8 +92,10 @@ export function aufbauenLabor(k: RaumKontext, v: Variante): Szene {
     const a = v.anker[fach];
     if (!a) continue;
     const def = WISSENSCHAFTLER_BILD[fach];
+    const ins = insitu(v, fach);
+    const ai = ins ? anker(v, ins.anker) : a;
     objekte.push({
-      art: 'bild', id: `person-${p.id}`, anker: fach, bild: def.bild, x: a.x, y: a.y, h: a.h ?? 500, ...(def.stellvertreter ? { platzhalter: true } : {}),
+      art: 'bild', id: `person-${p.id}`, anker: ins?.anker ?? fach, bild: ins?.bild ?? def.bild, x: ai.x, y: ai.y, h: ai.h ?? 500, ...(def.stellvertreter && !ins ? { platzhalter: true } : {}),
       schatten: { breite: 1.2, hoehe: 0.16, deckung: 0.5, schlag: { stauchung: 0.22, scher: 58, weich: 3.5, deckung: 0.5 } },
       hotspot: { text: `${p.name} – Gespräch`, aktion: fenster({ art: 'person', personalId: p.id }), zeiger: 'sprechen' },
     });

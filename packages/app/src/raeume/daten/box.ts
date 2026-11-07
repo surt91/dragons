@@ -28,15 +28,32 @@ const AUSGANG = { ausgang: [[0, 884], [1600, 884], [1600, 900], [0, 900]] } as c
 const oder = (schluessel: string, ersatz: HintergrundBild): HintergrundBild => (gibtBild(schluessel) ? schluessel : ersatz);
 const ph = (schluessel: string, text: string): string | undefined => (gibtBild(schluessel) ? undefined : text);
 
+/**
+ * Box im Stall (werkzeuge/raeume: aus einer Blockout-Skizze einer breiten Box, damit ein langer Drache hineinpasst).
+ * Porträtrahmen auf der Rückwand links vom Fenster, Steckbrief an der rechten Seitenwand, Bürste auf dem Brett links,
+ * Sattel in der hinteren rechten Ecke, Trog vorn rechts.
+ */
+const GEGENSTAENDE_STALL = {
+  schild: { x: 800, y: 72 },
+  portraet: { x: 470, y: 452, b: 200, h: 236 },
+  pergament: { x: 1445, y: 470, b: 92, h: 120 },
+  sattel: { x: 1295, y: 614, b: 170, h: 230 },
+  buerste: { x: 138, y: 399, b: 92, h: 40 },
+  ball: { x: 470, y: 872, b: 130, h: 130 },
+  lebensbuch: { x: 1405, y: 858, b: 110, h: 76 },
+} as const;
+
 export const BOX_STALL: Variante = {
   id: 'box-stall',
   hintergrund: { standard: oder('box/box-stall', [{ bild: 'stall/stall-1', ausschnitt: [60, 260, 860, 710], filter: 'blur(1.4px) brightness(.8) saturate(.92)' }]) },
   breite: 1600,
   weltmassstab: 1.3,
-  licht: { art: 'warm', x: 0.2, y: 0 },
+  licht: { art: 'warm', x: 0.5, y: 0.2 },
   platzhalter: ph('box/box-stall', 'Boxansicht: vergrößerter Stall als Platzhalter'),
-  anker: { ...GEGENSTAENDE, drache: { x: 518, y: 822 }, trog: { x: 930, y: 890, b: 270 } },
-  masken: [],
+  anker: gibtBild('box/box-stall')
+    ? { ...GEGENSTAENDE_STALL, drache: { x: 720, y: 772 }, trog: { x: 1215, y: 856, b: 270 } }
+    : { ...GEGENSTAENDE, drache: { x: 518, y: 822 }, trog: { x: 930, y: 890, b: 270 } },
+  masken: gibtBild('box/box-stall') ? [[[28, 0], [66, 0], [66, 900], [28, 900]], [[1532, 0], [1572, 0], [1572, 900], [1532, 900]]] : [],
   flaechen: AUSGANG,
 };
 

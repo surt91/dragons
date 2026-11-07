@@ -66,8 +66,9 @@ Nach dem ersten Anspielen des Vertical Slice beschlossen ([ADR 0007](entscheidun
   - Erfahrung je Disziplin, Lebensbuch, Post statt nur Wochenbericht, Sonnenwiese, Abschied, Ahnengalerie, Pokale
 - [x] Darstellung: Posen (liegend, schlafend, fressend, fliegend, laufend), Animation (Flügelschlag im Rennen, bereits im Minispiel), Eier mit Schalenfarbe aus den Genen, Porträt-Ausschnitt, Bild-Export mit Bodenpunkt ([Aufnahmen](../packages/darstellung/demo/screenshots/))
   - noch schwach: angelegte Flügel in kleinen Bildern, schlafender Lindwurm und Himmelsdrache, Hörner beim Fressen, Marmorierung der Eier
-- [ ] Werkzeug `werkzeuge/raeume/` (aus dem Spike übernehmen: Prompts als Daten, Varianten per Bearbeitung, Nieten-Filter, Kontaktbogen) und Grundausstattung an Bildern:
+- [x] Werkzeug `werkzeuge/raeume/` (aus dem Spike übernehmen: Prompts als Daten, Varianten per Bearbeitung, Nieten-Filter, Kontaktbogen) und Grundausstattung an Bildern:
   - Übersicht (Sommer, Winter), Stall, Bruthaus, Labor, Kontor, Stadt
+  - geliefert als Ebenenpaare mit Überlappungsprüfung; noch offen: gemaltes Feuer (Sprite-Blatt), gemaltes Thermometer, Poststapel und Kalender, Boxansichten für Nest und Wiese, zu schmale Boxen im Steinstall
   - Gebäude der Stufen 1–2, Geräte und Wissenschaftler des Slice, Futtertröge
 - [x] App (Bühne, Räume als Daten, Editor, Fenster, Wochenbrief; fehlende Raumbilder als Platzhalter, [Aufnahmen](../packages/app/screenshots/)):
   - Bühne (Skalierung, Ebenen, Hotspots, Prioritätsmasken, Panorama, Statuszeile, Mauszeiger), Raumbeschreibungen als Daten, Fenster im 90er-Stil

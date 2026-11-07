@@ -1,0 +1,18 @@
+{
+  "bild": "rosette-silber",
+  "ziel": "kontor/rosette-silber",
+  "seed": 2,
+  "breite": 1024,
+  "hoehe": 1024,
+  "transparent": true,
+  "referenzen": [
+    "rosette-blau-s1"
+  ],
+  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+  "prompt": "This is an RGBA format image with transparency. Make this prize rosette shiny silver-grey satin with a silver centre instead of blue. Keep the rosette, its shape, viewpoint and painting style exactly the same. The image has an alpha channel and a transparent background.",
+  "dauer": 4.1,
+  "differenz": 64.04,
+  "geaendert": 0.9321,
+  "alpha_iou": 0.994,
+  "urteil": "ok"
+}

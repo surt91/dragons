@@ -1,6 +1,6 @@
 /**
- * Gestütsübersicht: ein Hintergrund je Jahreszeit (deckungsgleich, ein Ankersatz). Frühling nutzt das Sommerbild,
- * bis `hof/hof-fruehling` vorliegt.
+ * Gestütsübersicht: ein Hintergrund je Jahreszeit (deckungsgleich, ein Ankersatz; Frühling als Bearbeitung des
+ * Sommerbilds aus werkzeuge/raeume). Gebäude aller Stufen samt Winterfassung als Ebenenpaar (Objekt + Schatten).
  *
  * Anker: `<gebaeude>-<stufe>` (Fußpunkt und Breite des Gebäudes je Ausbaustufe; Bauplätze aus dem Spike, per
  * Farbsegmentierung gefunden), `ausbau-<gebaeude>` (Bauschild), `frei-1`/`frei-2` (freie Bauplätze), `wiese-i`
@@ -27,13 +27,14 @@ export const HOF: Variante = {
     'stall-3': { x: 1029, y: 613, b: 345 },
     'labor-1': { x: 472, y: 345, b: 215 },
     'labor-2': { x: 472, y: 345, b: 265 },
-    'labor-3': { x: 472, y: 345, b: 290 },
-    'bruthaus-1': { x: 1032, y: 305, b: 225 },
-    'bruthaus-2': { x: 1032, y: 305, b: 250 },
+    'labor-3': { x: 472, y: 345, b: 300 },
+    // Stufe 1 ist der kleine Brutschuppen (Rückbau des Kuppelbaus, der jetzt Stufe 2 ist)
+    'bruthaus-1': { x: 1032, y: 305, b: 190 },
+    'bruthaus-2': { x: 1032, y: 305, b: 225 },
     'bruthaus-3': { x: 1032, y: 305, b: 275 },
     'kontor-1': { x: 569, y: 560, b: 225 },
-    'kontor-2': { x: 569, y: 560, b: 245 },
-    'kontor-3': { x: 569, y: 560, b: 265 },
+    'kontor-2': { x: 569, y: 560, b: 250 },
+    'kontor-3': { x: 569, y: 560, b: 285 },
     'ausbau-stall': { x: 1200, y: 640, b: 46, h: 58 },
     'ausbau-labor': { x: 322, y: 352, b: 46, h: 58 },
     'ausbau-bruthaus': { x: 1172, y: 330, b: 46, h: 58 },

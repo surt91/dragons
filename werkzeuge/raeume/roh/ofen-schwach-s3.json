@@ -1,0 +1,18 @@
+{
+  "bild": "ofen-schwach",
+  "ziel": "bruthaus/ofen-schwach",
+  "seed": 3,
+  "breite": 1024,
+  "hoehe": 1024,
+  "transparent": true,
+  "referenzen": [
+    "ofen-mittel-s1"
+  ],
+  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+  "prompt": "This is an RGBA format image with transparency. Replace the contents: the same stove from the same viewpoint, but the fire behind the open door is almost out: only dark red glowing embers. Same painting style and lighting. The image has an alpha channel and a transparent background.",
+  "dauer": 12.1,
+  "differenz": 7.16,
+  "alpha_iou": 0.998,
+  "urteil": "kaum verändert?",
+  "geaendert": 0.0453
+}

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   type Spielstand, baueAus, beendeWoche, kalender, kapazitaet, kaufeGeraet, neuesSpiel, stallDrachen, stellePersonalEin,
 } from '@drachen/kern';
-import { BILDER, gibtBild, hintergrundBilder, kachelLagen } from '../src/raeume/bilder.ts';
+import { BILDER, erstesBild, gibtBild, hintergrundBilder, kachelLagen } from '../src/raeume/bilder.ts';
 import { RAEUME, szeneFuer } from '../src/raeume/index.ts';
 import type { Objekt, Szene, Variante } from '../src/raeume/typen.ts';
 import { BUEHNE } from '../src/raeume/typen.ts';
@@ -119,10 +119,13 @@ describe('Szenen aus dem Spielstand', () => {
   });
 
   it('fehlende Ausbaustufen zeigen die höchste vorhandene als Platzhalter', () => {
+    // alle Gebäudestufen sind inzwischen gemalt: Stufe 2 zeigt ihr eigenes Bild …
     const s = baueAus(reich(start), 'bruthaus');
     const b = objekteArt(szeneFuer('hof', s), 'bild').find((o) => o.id === 'gebaeude-bruthaus')!;
-    expect(b.bild).toBe('hof/bruthaus-1');
-    expect(b.platzhalter).toBe(true);
+    expect(b.bild).toBe('hof/bruthaus-2');
+    expect(b.platzhalter).toBeFalsy();
+    // … und der Ersatz greift weiterhin, wenn ein Bild fehlt
+    expect(erstesBild('hof/bruthaus-9', 'hof/bruthaus-1')).toEqual({ bild: 'hof/bruthaus-1', ersatz: true });
   });
 
   it('Stall: genau die beiden Gründer in Boxen, eine freie Box, drei Tröge', () => {

@@ -1,0 +1,12 @@
+{
+  "bild": "feuerbecken-mittel",
+  "ziel": "bruthaus/feuerbecken-mittel",
+  "seed": 2,
+  "breite": 1024,
+  "hoehe": 1024,
+  "transparent": true,
+  "referenzen": [],
+  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+  "prompt": "This is an RGBA format image with transparency. Hand-painted 2D game art in a warm storybook illustration style with soft painterly shading and crisp detail, lit from the top-left by warm afternoon sunlight, rich but gentle colours, like a painted scene from a 1990s fantasy management game. Seen straight from the front, not rotated: the front side of the object is parallel to the image plane, exactly like a frontal stage view. The camera is elevated and looks down at about 25 degrees, like a standing person looking at a workbench, so the top surfaces are visible and the base is seen from above in perspective. Only this single object, isolated, nothing else: no table, no floor, no shadow. Centered with margin. A wrought-iron fire basin on three short curved legs: a wide shallow iron bowl filled with glowing coals and a lively medium-sized fire with orange flames. Floor-standing. The image has an alpha channel and a transparent background.",
+  "dauer": 4.1
+}

@@ -1,0 +1,17 @@
+{
+  "bild": "hof-fruehling",
+  "ziel": "hof/hof-fruehling",
+  "seed": 1,
+  "breite": 1664,
+  "hoehe": 928,
+  "transparent": false,
+  "referenzen": [
+    "spike:hof-s2"
+  ],
+  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+  "prompt": "Turn this scene into early spring: the same landscape with exactly the same composition, viewpoint, paths and empty building plots, but with fresh light-green grass, blossoming fruit trees and bushes with white and pink flowers, patches of yellow and white wildflowers in the meadows, the forest in tender young green, soft clear morning light. Same painting style.",
+  "dauer": 24.4,
+  "differenz": 32.03,
+  "urteil": "neu gemalt?",
+  "geaendert": 0.145
+}

@@ -1,6 +1,8 @@
 /**
- * Bruthaus: Brutschuppen (2 Nester), Bruthaus (4), Brutgewölbe (6). Noch ohne gemalte Bilder – die Hintergründe sind
- * Platzhalter-Skizzen (werkzeuge/platzhalter.py), deren Aufbau die Anker vorgeben.
+ * Bruthaus: Brutschuppen (2 Nester), Bruthaus (4), Brutgewölbe (6). Gemalt in werkzeuge/raeume mit den Platzhalter-
+ * Skizzen (werkzeuge/platzhalter.py) als Blockout – Aufbau und Anker der Skizzen gelten deshalb weiter.
+ * Nester: Sprite `requisiten/nest-hinten`/`-vorn` (Mulde von oben, angezeigt ≈ 152 × 140 px), so gesetzt, dass
+ * sie Feuerbecken, Eierkiste und Pult nicht verdecken.
  *
  * Anker: `nest-i` (Mitte der Nest-Unterkante; das Ei liegt in der Mulde), `lager-i` (ungebrütete Eier auf der
  * Eierkiste), `feuer` (Flammen im Feuerbecken), `thermometer`, `schierlampe` (auf dem Wandbord).
@@ -40,8 +42,10 @@ export const BRUTHAUS_1: Variante = {
   platzhalter: istPlatzhalter('bruthaus/bruthaus-1') ? 'Brutschuppen: Platzhalter-Skizze' : undefined,
   anker: {
     ...AUSSTATTUNG,
-    'nest-1': { x: 640, y: 772, b: 250, h: 86 },
-    'nest-2': { x: 960, y: 772, b: 250, h: 86 },
+    feuer: { ...AUSSTATTUNG.feuer, y: 565 },
+    schierlampe: { ...AUSSTATTUNG.schierlampe, y: 432 },
+    'nest-1': { x: 640, y: 790, b: 152, h: 140 },
+    'nest-2': { x: 960, y: 790, b: 152, h: 140 },
   },
 };
 
@@ -52,10 +56,12 @@ export const BRUTHAUS_2: Variante = {
   platzhalter: istPlatzhalter('bruthaus/bruthaus-2') ? 'Bruthaus: Platzhalter-Skizze' : undefined,
   anker: {
     ...AUSSTATTUNG,
-    'nest-1': { x: 560, y: 732, b: 240, h: 82 },
-    'nest-2': { x: 880, y: 732, b: 240, h: 82 },
-    'nest-3': { x: 660, y: 862, b: 250, h: 86 },
-    'nest-4': { x: 980, y: 862, b: 250, h: 86 },
+    feuer: { ...AUSSTATTUNG.feuer, y: 572 },
+    schierlampe: { ...AUSSTATTUNG.schierlampe, y: 452 },
+    'nest-1': { x: 560, y: 742, b: 152, h: 140 },
+    'nest-2': { x: 1040, y: 742, b: 152, h: 140 },
+    'nest-3': { x: 720, y: 870, b: 152, h: 140 },
+    'nest-4': { x: 900, y: 870, b: 152, h: 140 },
   },
 };
 
@@ -66,12 +72,14 @@ export const BRUTHAUS_3: Variante = {
   platzhalter: istPlatzhalter('bruthaus/bruthaus-3') ? 'Brutgewölbe: Platzhalter-Skizze' : undefined,
   anker: {
     ...AUSSTATTUNG,
-    'nest-1': { x: 500, y: 727, b: 230, h: 80 },
-    'nest-2': { x: 800, y: 727, b: 230, h: 80 },
-    'nest-3': { x: 1100, y: 727, b: 230, h: 80 },
-    'nest-4': { x: 560, y: 857, b: 240, h: 84 },
-    'nest-5': { x: 860, y: 857, b: 240, h: 84 },
-    'nest-6': { x: 1160, y: 857, b: 240, h: 84 },
+    feuer: { ...AUSSTATTUNG.feuer, y: 535 },
+    schierlampe: { ...AUSSTATTUNG.schierlampe, y: 422 },
+    'nest-1': { x: 560, y: 745, b: 152, h: 140 },
+    'nest-2': { x: 800, y: 745, b: 152, h: 140 },
+    'nest-3': { x: 1040, y: 745, b: 152, h: 140 },
+    'nest-4': { x: 620, y: 872, b: 152, h: 140 },
+    'nest-5': { x: 860, y: 872, b: 152, h: 140 },
+    'nest-6': { x: 1100, y: 872, b: 152, h: 140 },
   },
 };
 

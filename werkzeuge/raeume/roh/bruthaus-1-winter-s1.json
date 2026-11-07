@@ -1,0 +1,18 @@
+{
+  "bild": "bruthaus-1-winter",
+  "ziel": "hof/bruthaus-1-winter",
+  "seed": 1,
+  "breite": 1024,
+  "hoehe": 1024,
+  "transparent": true,
+  "referenzen": [
+    "bruthaus-1-s2"
+  ],
+  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+  "prompt": "This is an RGBA format image with transparency. Winter version of this building: a thick white layer of snow covers the roof, long icicles hang from the eaves, snow drifts around the base. Keep the building, viewpoint and painting style exactly the same. The image has an alpha channel and a transparent background.",
+  "dauer": 50.2,
+  "differenz": 77.91,
+  "alpha_iou": 0.985,
+  "urteil": "ok",
+  "geaendert": 0.721
+}

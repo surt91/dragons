@@ -1,0 +1,17 @@
+{
+  "bild": "marga-portraet",
+  "ziel": "figuren/marga-portraet",
+  "seed": 2,
+  "breite": 1024,
+  "hoehe": 1024,
+  "transparent": true,
+  "referenzen": [
+    "marga-s1"
+  ],
+  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+  "prompt": "This is an RGBA format image with transparency. Head-and-shoulders portrait of exactly the same person as in the image: the same face, hair, age, clothes and painting style. Framed from the middle of the chest upwards, facing the viewer and turned very slightly to the right, a friendly, characterful expression, eyes looking at the viewer. Only this person, isolated, nothing else. The image has an alpha channel and a transparent background.",
+  "dauer": 26.4,
+  "differenz": 55.27,
+  "alpha_iou": 0.459,
+  "urteil": "ok"
+}

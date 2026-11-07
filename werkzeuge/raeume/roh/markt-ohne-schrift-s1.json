@@ -1,0 +1,17 @@
+{
+  "bild": "markt-ohne-schrift",
+  "ziel": "stadt/markt",
+  "seed": 1,
+  "breite": 2688,
+  "hoehe": 928,
+  "transparent": false,
+  "referenzen": [
+    "markt-s2"
+  ],
+  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+  "prompt": "Remove the lettering from the sign band above the columns of the guild hall, so that it is a plain carved stone band without any letters. Keep everything else in the image exactly unchanged.",
+  "dauer": 18.2,
+  "differenz": 9.77,
+  "urteil": "kaum verändert?",
+  "geaendert": 0.0257
+}

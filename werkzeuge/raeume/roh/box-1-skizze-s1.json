@@ -1,0 +1,17 @@
+{
+  "bild": "box-1-skizze",
+  "ziel": "box/box-1",
+  "seed": 1,
+  "breite": 1664,
+  "hoehe": 928,
+  "transparent": false,
+  "referenzen": [
+    "skizze-box"
+  ],
+  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+  "prompt": "Turn this rough blockout sketch into a detailed painting with exactly the same layout and proportions: the interior of one wide wooden dragon stable box seen from the aisle through its open front, a back wall of rough horizontal planks with a small window letting in warm light and a wooden hay rack, plank side walls, heavy wooden posts at the left and right edges and a beam across the top, a short empty shelf on the left wall, clean golden straw covering the floor. The box is completely empty: no animals, no trough, no buckets, no tools, nothing on the shelf. Hand-painted 2D game art in a warm storybook illustration style with soft painterly shading, lit by warm light from the window.",
+  "dauer": 46.3,
+  "differenz": 37.72,
+  "urteil": "ok",
+  "geaendert": 0.3375
+}

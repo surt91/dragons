@@ -87,6 +87,8 @@ try {
   await klickeBuehne(1029, 540);
   await warte(1500);
   pruefe((await hash()) === '#/stall', 'Klick auf den Stall betritt ihn');
+  // die Drachen rendert WebGL (SwiftShader) nacheinander: bis zu 8 s auf beide warten
+  for (let i = 0; i < 16 && (await b.auswerten(`document.querySelectorAll('.objekt.figur.drache').length`)) < 2; i++) await warte(500);
   pruefe((await b.auswerten(`document.querySelectorAll('.objekt.figur.drache').length`)) === 2, 'im Stall stehen die zwei Gründer');
 
   // Hover auf einen Drachen, Klick → Boxansicht
@@ -144,7 +146,14 @@ try {
   await b.taste('6');
   await warte(1800);
   pruefe((await hash()) === '#/stadt', 'Taste 6 führt in die Stadt');
-  await klickeBuehne(1400, 420);
+  // Anschlagbrett liegt im Markt-Panorama rechts (x 1548–1822): hinscrollen, dann auf ein Plakat klicken
+  for (let i = 0; i < 8; i++) {
+    await b.taste('ArrowRight');
+    await warte(120);
+  }
+  await warte(500);
+  const plakat = await b.auswerten(`(() => { const e = document.querySelector('.raumbuehne [data-id^="plakat-"]'); if (!e) return null; const r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; })()`);
+  if (plakat) await b.klick(plakat[0], plakat[1]);
   await warte(500);
   pruefe((await fensterTitel()) === 'Anschlagbrett', 'Anschlagbrett öffnet sich');
   await b.taste('Escape');

@@ -1,0 +1,17 @@
+{
+  "bild": "bruthaus-innen-2",
+  "ziel": "bruthaus/bruthaus-2",
+  "seed": 2,
+  "breite": 1664,
+  "hoehe": 928,
+  "transparent": false,
+  "referenzen": [
+    "bruthaus-innen-1-s1"
+  ],
+  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+  "prompt": "Upgrade this room to a larger, better built hatchery: exactly the same composition, viewpoint and room layout; the same round stone hearth, the same side table and the wide straw floor stay completely empty (no nests, no eggs, no fire). Whitewashed walls between timber beams, glass panes in the roof letting in light, copper pipes with a small brass humidity regulator with a dial on the right wall, warm lanterns on the posts. Same painting style and warm lighting.",
+  "dauer": 12.2,
+  "differenz": 67.25,
+  "urteil": "neu gemalt?",
+  "geaendert": 0.4374
+}

@@ -1,0 +1,12 @@
+{
+  "bild": "ilka",
+  "ziel": "figuren/ilka",
+  "seed": 2,
+  "breite": 768,
+  "hoehe": 1152,
+  "transparent": true,
+  "referenzen": [],
+  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+  "prompt": "This is an RGBA format image with transparency. Hand-painted 2D game art in a warm storybook illustration style with soft painterly shading and crisp detail, lit from the top-left by warm afternoon sunlight, rich but gentle colours, like a painted scene from a 1990s fantasy management game. Full body from head to feet, standing, facing the viewer, the camera elevated and looking down at about 20 degrees, like a tall person a few steps away, so the tops of the shoulders and the feet on the ground are seen from slightly above. Only this single person, isolated, nothing else, no floor, no shadow. Centered with margin. An experienced flight jockey woman of about thirty-five for racing dragons, slim and athletic, wearing a leather flying cap with brass goggles, a quilted racing vest in blue and white, leather gloves, riding breeches and tall boots, a confident smile. The image has an alpha channel and a transparent background.",
+  "dauer": 4.0
+}

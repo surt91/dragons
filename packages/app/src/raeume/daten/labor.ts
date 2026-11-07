@@ -1,14 +1,21 @@
 /**
- * Labor: Laborkammer (6 Stellplätze), Werkstatt (10), Turmlabor (14). Bilder aus dem Spike für Stufe 1 und 2; das
- * Turmlabor zeigt vorerst die Werkstatt (Platzhalter).
+ * Labor: Laborkammer (6 Stellplätze), Werkstatt (10), Turmlabor (14). Bilder: Stufe 1 und 2 aus dem Spike, das
+ * Turmlabor aus werkzeuge/raeume (Bearbeitung der Werkstatt mit Galerie und Wendeltreppe).
  *
  * Bearbeitete Innenräume verschieben Tische um bis zu 20 px – deshalb hat jede Stufe eigene Anker.
  * Anker: je Gerät (`messstand`, `pigmentprisma`, `erbfolgeAbakus`, `blutprobenkasten`) der Fußpunkt und die Höhe
  * des Bildes, je Fachgebiet ein Arbeitsplatz (`tieraerztin`, `talentspaeher`), `tafel` (Stellplätze).
+ * `<name>-insitu`: Lage eines in situ gemalten Ausschnitts (Verfahren A, werkzeuge/raeume/insitu.py) – Bild
+ * `labor/insitu/<variante>-<name>` als Ebenenpaar; ohne Ausschnitt gilt das Sprite am normalen Anker.
  * Flächen: `regal` (Archiv mit Stammbäumen), `ausgang`.
+ *
+ * Größen nach der gemalten Tischkante (0,9 m): Menschen ≈ 1,7 m stehen vorn 380–400 px hoch (die Spike-Werte von
+ * 515 px machten sie im Verhältnis zum Tisch über 2 m groß). Werte aus werkzeuge/raeume/raeume.py.
  */
 import { gibtBild } from '../bilder.ts';
 import type { Variante } from '../typen.ts';
+
+const AUSGANG = { ausgang: [[0, 872], [1600, 872], [1600, 900], [0, 900]] } as const;
 
 export const LABOR_1: Variante = {
   id: 'labor-1',
@@ -17,18 +24,21 @@ export const LABOR_1: Variante = {
   weltmassstab: 0.78,
   licht: { art: 'warm', x: 0.2, y: 0 },
   anker: {
-    tafel: { x: 232, y: 488, b: 170, h: 132 },
-    pigmentprisma: { x: 565, y: 488, h: 160 },
-    blutprobenkasten: { x: 1045, y: 488, b: 170, h: 120 },
-    erbfolgeAbakus: { x: 1350, y: 488, h: 150 },
-    messstand: { x: 215, y: 805, h: 330 },
-    tieraerztin: { x: 801, y: 842, h: 515 },
-    talentspaeher: { x: 1495, y: 852, h: 495 },
+    blutprobenkasten: { x: 232, y: 482, h: 89 },
+    pigmentprisma: { x: 565, y: 482, h: 134 },
+    tafel: { x: 1045, y: 486, b: 170, h: 132 },
+    erbfolgeAbakus: { x: 1350, y: 482, h: 125 },
+    messstand: { x: 215, y: 805, h: 326 },
+    tieraerztin: { x: 801, y: 842, h: 381 },
+    talentspaeher: { x: 1432, y: 852, h: 397 },
+    'pigmentprisma-insitu': { x: 577, y: 465, h: 110 },
+    'erbfolgeAbakus-insitu': { x: 1337, y: 470, h: 108 },
+    'messstand-insitu': { x: 223, y: 765, h: 251 },
   },
   masken: [],
   flaechen: {
-    regal: [[130, 110], [335, 110], [335, 325], [130, 325]],
-    ausgang: [[0, 872], [1600, 872], [1600, 900], [0, 900]],
+    regal: [[125, 120], [330, 120], [330, 320], [125, 320]],
+    ...AUSGANG,
   },
 };
 
@@ -39,24 +49,52 @@ export const LABOR_2: Variante = {
   weltmassstab: 0.78,
   licht: { art: 'warm', x: 0.5, y: 0 },
   anker: {
-    tafel: { x: 252, y: 510, b: 170, h: 132 },
-    pigmentprisma: { x: 570, y: 510, h: 160 },
-    blutprobenkasten: { x: 1045, y: 510, b: 170, h: 120 },
-    erbfolgeAbakus: { x: 1330, y: 510, h: 150 },
-    messstand: { x: 220, y: 808, h: 330 },
-    tieraerztin: { x: 801, y: 845, h: 515 },
-    talentspaeher: { x: 1495, y: 855, h: 495 },
+    blutprobenkasten: { x: 252, y: 495, h: 84 },
+    pigmentprisma: { x: 570, y: 495, h: 126 },
+    tafel: { x: 1045, y: 499, b: 170, h: 132 },
+    erbfolgeAbakus: { x: 1330, y: 495, h: 118 },
+    messstand: { x: 220, y: 808, h: 314 },
+    tieraerztin: { x: 801, y: 845, h: 369 },
+    talentspaeher: { x: 1432, y: 855, h: 384 },
+    'pigmentprisma-insitu': { x: 579, y: 479, h: 100 },
+    'erbfolgeAbakus-insitu': { x: 1330, y: 487, h: 108 },
+    'messstand-insitu': { x: 219, y: 770, h: 261 },
+    'tieraerztin-insitu': { x: 785, y: 816, h: 378 },
   },
   masken: [],
   flaechen: {
     regal: [[110, 95], [330, 95], [330, 470], [110, 470]],
-    ausgang: [[0, 872], [1600, 872], [1600, 900], [0, 900]],
+    ...AUSGANG,
   },
 };
 
-/** Turmlabor: bis `labor/labor-3` geliefert ist, die Werkstatt (Anker dann im Editor nachziehen). */
+/**
+ * Turmlabor: größerer Raum, von weiter weg gesehen – Tischkante (0,9 m) nur 168 px statt 220 px wie in Stufe 1,
+ * daher Weltmaßstab 0,6. Die Galerie (weitere Stellplätze) erreicht man über die Wendeltreppe links.
+ */
 export const LABOR_3: Variante = gibtBild('labor/labor-3')
-  ? { ...LABOR_2, id: 'labor-3', hintergrund: { standard: 'labor/labor-3' } }
+  ? {
+    id: 'labor-3',
+    hintergrund: { standard: 'labor/labor-3' },
+    breite: 1600,
+    weltmassstab: 0.6,
+    licht: { art: 'warm', x: 0.5, y: 0.1 },
+    anker: {
+      blutprobenkasten: { x: 300, y: 640, h: 61 },
+      pigmentprisma: { x: 590, y: 640, h: 92 },
+      tafel: { x: 1010, y: 643, b: 120, h: 94 },
+      erbfolgeAbakus: { x: 1320, y: 640, h: 85 },
+      messstand: { x: 250, y: 862, h: 215 },
+      tieraerztin: { x: 800, y: 870, h: 243 },
+      talentspaeher: { x: 1450, y: 878, h: 254 },
+      'pigmentprisma-insitu': { x: 600, y: 628, h: 73 },
+    },
+    masken: [],
+    flaechen: {
+      regal: [[235, 330], [385, 330], [385, 600], [235, 600]],
+      ...AUSGANG,
+    },
+  }
   : { ...LABOR_2, id: 'labor-3', platzhalter: 'Turmlabor: Bild folgt – vorerst die Werkstatt' };
 
 export const LABOR_VARIANTEN: readonly Variante[] = [LABOR_1, LABOR_2, LABOR_3];

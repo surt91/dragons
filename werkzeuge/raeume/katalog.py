@@ -1,0 +1,517 @@
+"""Alle Prompts der Raum-Pipeline als Daten, geordnet nach Raum.
+
+Jeder Eintrag erzeugt je Seed `roh/<name>-s<seed>.png` mit JSON daneben (erzeugen.py). `ziel` ist die
+Export-Kennung (Ordner/Name); die Auswahl je Ziel steht in auswahl.json. Varianten (Ausbaustufe, Jahreszeit,
+Flammenstärke, Inhalt) sind immer Bearbeitungen der gewählten Basis („@ziel“), gestuft 1 → 2 → 3.
+
+Was der Spike schon hat, wird nicht neu erzeugt, sondern in auswahl.json als „spike:<stem>“ übernommen
+(Hof Sommer/Herbst/Winter, Stall 1–3 samt Winter, Labor 1–2 samt Winter, Kontor 1, Bruthaus, Tröge, Geräte,
+Tierärztin, Rahmen). Die Ziele mit Art und Kantenlänge stehen in ZIELE.
+"""
+
+from __future__ import annotations
+
+from bausteine import (AUSBAU_GEBAEUDE, AUSBAU_INNEN, BREIT, FIGUR, INHALT, JAHRESZEIT_HOF, PANORAMA, PORTRAET,
+                       RUECKBAU_GEBAEUDE, VARIANTE, WINTER_GEBAEUDE, Bild)
+
+# ---------------------------------------------------------------- Ziele: Art und Größe im Export
+# Art: "hintergrund" (1600 × 900) | "panorama" (Höhe 900) | "sprite" (auf Umriss zugeschnitten) | "textur"
+# Kante: größte Kante des Sprites in Pixeln (≈ 1,3–1,6 × der größten Anzeigegröße auf der Bühne)
+
+ZIELE: dict[str, tuple[str, int]] = {}
+
+
+def _ziele(art: str, kante: int, *namen: str) -> None:
+    for n in namen:
+        ZIELE[n] = (art, kante)
+
+
+# Gestütsübersicht
+_ziele("hintergrund", 0, "hof/hof-fruehling", "hof/hof-sommer", "hof/hof-herbst", "hof/hof-winter")
+for _g, _k in (("stall", (0, 420, 460, 540)), ("bruthaus", (0, 400, 420, 460)), ("labor", (0, 380, 440, 500)),
+               ("kontor", (0, 400, 420, 460))):
+    for _s in (1, 2, 3):
+        _ziele("sprite", _k[_s], f"hof/{_g}-{_s}", f"hof/{_g}-{_s}-winter")
+_ziele("sprite", 440, "hof/sonnenwiese-1", "hof/sonnenwiese-1-winter", "hof/sonnenwiese-2", "hof/sonnenwiese-2-winter")
+_ziele("sprite", 300, "hof/tor", "hof/tor-winter")
+_ziele("sprite", 220, "hof/bauplatz", "hof/bauplatz-winter")
+# Stall (aus dem Spike) und Boxansicht
+_ziele("hintergrund", 0, "stall/stall-1", "stall/stall-2", "box/box-1", "box/box-2", "box/box-3")
+_ziele("panorama", 0, "stall/stall-3", "stall/stall-2-fuenf", "stall/stall-3-acht")
+_ziele("sprite", 300, *(f"gemeinsam/trog-{f}" for f in ("leer", "hammel", "fisch", "kohle", "erz", "beeren")))
+_ziele("sprite", 260, "box/buerste", "box/spielzeug", "box/leckerbissen")
+_ziele("sprite", 380, "box/sattel")
+# Bruthaus
+_ziele("hintergrund", 0, "bruthaus/bruthaus-1", "bruthaus/bruthaus-2", "bruthaus/bruthaus-3")
+_ziele("sprite", 380, "bruthaus/nest")
+_ziele("sprite", 380, *(f"bruthaus/feuerbecken-{s}" for s in ("schwach", "mittel", "stark")))
+_ziele("sprite", 460, *(f"bruthaus/ofen-{s}" for s in ("schwach", "mittel", "stark")))
+_ziele("sprite", 360, "bruthaus/thermometer")
+_ziele("sprite", 300, "bruthaus/schierlampe")
+# Labor
+_ziele("hintergrund", 0, "labor/labor-1", "labor/labor-2", "labor/labor-3")
+_ziele("sprite", 460, "labor/messstand")
+_ziele("sprite", 300, "labor/pigmentprisma", "labor/blutprobenkasten", "labor/erbfolgeAbakus")
+# Kontor
+_ziele("hintergrund", 0, "kontor/kontor-1", "kontor/kontor-2", "kontor/kontor-3")
+_ziele("sprite", 220, *(f"kontor/post-{s}" for s in ("wenig", "mittel", "viel")))
+_ziele("sprite", 200, *(f"kontor/pokal-{s}" for s in ("gold", "silber", "bronze")))
+_ziele("sprite", 160, *(f"kontor/rosette-{s}" for s in ("blau", "rot", "gelb")))
+_ziele("sprite", 260, "kontor/kalender")
+# Stadt
+_ziele("panorama", 0, "stadt/markt")
+# Figuren (Figur in Raum-Perspektive + Porträt für Dialoge)
+FIGUREN = ("jost", "rudi", "marga", "hella", "ammerland", "wendel", "drachenhaendler", "geraetehaendler")
+for _f in FIGUREN:
+    _ziele("sprite", 620, f"figuren/{_f}")
+    _ziele("sprite", 560, f"figuren/{_f}-portraet")
+# Rahmen (Spike)
+_ziele("sprite", 200, "ui/ecke")
+_ziele("textur", 512, "ui/holz")
+_ziele("textur", 600, "ui/pergament")
+
+
+# ---------------------------------------------------------------- Bausteine je Raum
+
+def _gebaeude_ausbau(ziel: str, ref: str, was: str, wie: str, seeds=(1, 2, 3)) -> Bild:
+    return Bild(ziel, AUSBAU_GEBAEUDE.format(was=was, wie=wie), transparent=True, referenzen=[ref], seeds=list(seeds),
+               )
+
+
+def _winter(ziel: str, ref: str, was: str, dach: str = "the roof", seeds=(1, 3)) -> Bild:
+    wie = (f"a thick white layer of snow covers {dach}, long icicles hang from the eaves, snow drifts around the "
+           "base.")
+    return Bild(ziel, WINTER_GEBAEUDE.format(was=was, wie=wie), transparent=True, referenzen=[ref], seeds=list(seeds),
+                form_halten=True)
+
+
+BILDER: dict[str, Bild] = {}
+
+
+def _add(name: str, bild: Bild) -> None:
+    assert name not in BILDER, name
+    BILDER[name] = bild
+
+
+# ================================================================ Gestütsübersicht
+
+_add("hof-fruehling", Bild(
+    "hof/hof-fruehling", JAHRESZEIT_HOF.format(
+        zeit="early spring", wie="with fresh light-green grass, blossoming fruit trees and bushes with white and "
+        "pink flowers, patches of yellow and white wildflowers in the meadows, the forest in tender young green, "
+        "soft clear morning light."), **BREIT, referenzen=["spike:hof-s2"], seeds=[1, 2, 3],
+    form_halten=False))
+
+# Bruthaus: Das Spike-Bruthaus (Kuppel aus Sandstein und Glas) ist zu prächtig für den „Brutschuppen“ der Stufe 1.
+# Es wird Stufe 2; Stufe 1 entsteht als Rückbau, Stufe 3 als Ausbau – alle aus derselben Basis.
+_add("bruthaus-1", Bild(
+    "hof/bruthaus-1", RUECKBAU_GEBAEUDE.format(
+        was="dragon hatchery", wie="much smaller and humbler: a small round wooden shed with a thatched straw roof, "
+        "only a few small glass panes in the roof, a crooked stone chimney with a little smoke, a plain wooden "
+        "door and a warm orange glow from inside. Modest and rustic."),
+    transparent=True, referenzen=["spike:bruthaus-s1"], seeds=[1, 2, 3]))
+_add("bruthaus-3", _gebaeude_ausbau(
+    "hof/bruthaus-3", "spike:bruthaus-s1", "dragon hatchery",
+    "larger and grander: a second, lower glass-domed wing attached at the side, a pale stone base with arched "
+    "windows, brass ribs and a golden egg ornament on the main dome, copper steam pipes and two colourful "
+    "banners at the entrance."))
+_add("labor-3", _gebaeude_ausbau(
+    "hof/labor-3", "spike:labor-2-ref-s1", "laboratory",
+    "much grander: the building is extended by a second storey of pale stone with large leaded windows, the round "
+    "tower is taller with a bigger brass observatory dome and a large telescope, a small glass conservatory wing "
+    "at the side, copper lightning rods and colourful banners."))
+_add("kontor-2", _gebaeude_ausbau(
+    "hof/kontor-2", "spike:kontor-s1", "half-timbered manor house",
+    "larger and more prosperous: an added side wing with a bay window, a stone ground floor, a covered porch with "
+    "carved posts, a brass dragon sign above the door and neat flower boxes."))
+_add("kontor-3", _gebaeude_ausbau(
+    "hof/kontor-3", "@hof/kontor-2", "manor house",
+    "much grander: a round library tower with a pointed slate roof and tall arched windows is added at the side, "
+    "the walls are of pale dressed stone with timber framing above, a balcony, and a colourful banner with a "
+    "dragon coat of arms."))
+
+_add("sonnenwiese-1", Bild(
+    "hof/sonnenwiese-1", "A small fenced sunny meadow where old dragons rest: a diamond-shaped patch of lush green "
+    "grass with clover and a few wildflowers, enclosed by a low rustic wooden rail fence with a small open gate at "
+    "the front, one large flat sun-warmed rock and a small wooden water trough. Lots of free open grass inside. No "
+    "animals, no buildings.", kamera="hof-objekt", transparent=True, seeds=[1, 2, 3]))
+_add("sonnenwiese-2", Bild(
+    "hof/sonnenwiese-2", "Upgrade this meadow to a larger, nicer version: the same fenced sunny meadow from the same "
+    "viewpoint, with the same lighting and painting style, but bigger, with an open wooden shelter with a shingle "
+    "roof at the back corner, two flat sun-warmed rocks, a little pond and flower beds along the fence. Lots of "
+    "free open grass inside. No animals.", transparent=True, referenzen=["@hof/sonnenwiese-1"], seeds=[1, 2, 3],
+   ))
+_add("tor", Bild(
+    "hof/tor", "A rustic wooden estate gate: two sturdy timber posts with a crossbeam and a small shingled roof on "
+    "top, a hanging wooden sign with a painted dragon, the two gate wings standing wide open, a short piece of "
+    "wooden fence on each side, and a signpost with an arrow-shaped board. The gate faces the viewer. No road, no "
+    "ground patch, no grass.", kamera="hof-objekt", transparent=True, seeds=[1, 2, 3]))
+
+_add("bruthaus-1-winter", _winter("hof/bruthaus-1-winter", "@hof/bruthaus-1", "building"))
+_add("bruthaus-3-winter", _winter("hof/bruthaus-3-winter", "@hof/bruthaus-3", "building", "the domes and the roofs"))
+_add("labor-3-winter", _winter("hof/labor-3-winter", "@hof/labor-3", "building", "the roofs, the tower and the dome"))
+_add("kontor-2-winter", _winter("hof/kontor-2-winter", "@hof/kontor-2", "building", "all roofs"))
+_add("kontor-3-winter", _winter("hof/kontor-3-winter", "@hof/kontor-3", "building", "all roofs and the tower"))
+_add("sonnenwiese-1-winter", Bild(
+    "hof/sonnenwiese-1-winter", VARIANTE.format(
+        was="meadow", wie="Winter version of this fenced meadow: the grass is covered by a thick layer of snow, "
+        "snow lies on the fence rails and on the rock, the water trough is frozen."),
+    transparent=True, referenzen=["@hof/sonnenwiese-1"], seeds=[1, 3], form_halten=True))
+_add("sonnenwiese-2-winter", Bild(
+    "hof/sonnenwiese-2-winter", VARIANTE.format(
+        was="meadow", wie="Winter version of this fenced meadow: the grass is covered by a thick layer of snow, "
+        "snow lies on the shelter roof, the fence rails and the rocks, the pond is frozen."),
+    transparent=True, referenzen=["@hof/sonnenwiese-2"], seeds=[1, 3], form_halten=True))
+_add("tor-winter", _winter("hof/tor-winter", "@hof/tor", "gate", "the little roof and the crossbeam"))
+_add("bauplatz-winter", Bild(
+    "hof/bauplatz-winter", VARIANTE.format(
+        was="objects", wie="Winter version: a layer of snow lies on the signboard, on top of the stacked planks and "
+        "on the mallet, and the small patch of ground is covered in snow instead of grass."),
+    transparent=True, referenzen=["spike:bauplatz-v2-s2"], seeds=[1, 2, 3], form_halten=True))
+
+# ================================================================ Stall (Ergänzung) und Boxansicht
+# Der Kern hat 3/5/8 Boxen, der Spike 3/3/5. Versuch: Stufe 2 mit fünf Boxen als Rückbau des Prachtstall-Panoramas,
+# Stufe 3 mit acht Boxen als breites Panorama.
+_add("stall-2-fuenf", Bild(
+    "stall/stall-2-fuenf", AUSBAU_INNEN.replace("Upgrade this room to", "Turn this room into").format(
+        ziel="a simpler, well-kept half-timbered stable",
+        leer="the same five open-fronted stalls stay completely empty (no animals, no troughs).",
+        wie="Replace the stone arches and stone pillars by heavy oak posts and timber-framed walls with "
+        "whitewashed plaster between the beams, a wooden beam ceiling, simple iron lanterns above the stalls, clean "
+        "golden straw in the stalls and a packed earth aisle with a few flagstones in front."),
+    **PANORAMA, referenzen=["spike:stall-innen-3-pano-s3"], seeds=[1, 2, 3]))
+_add("stall-3-acht", Bild(
+    "stall/stall-3-acht", "A very wide panoramic view of the interior of a grand stone dragon stable hall. Along "
+    "the back wall eight large open-fronted stalls side by side under stone arches, separated by polished oak "
+    "partitions with brass fittings, each stall with clean golden straw on the floor, a brass lantern hanging above "
+    "each arch, blue banners on the pillars. The stalls are completely empty: no animals, no troughs. A wide aisle "
+    "with a flagstone floor in front.", kamera="innen", breite=3328, hoehe=928, seeds=[1, 2]))
+
+# Fassung 1 lieferte sechs statt acht Bögen – v2 über eine Blockout-Skizze mit acht Boxen (skizzen.py)
+_add("stall-3-acht-skizze", Bild(
+    "stall/stall-3-acht", "Turn this rough blockout sketch into a detailed painting with exactly the same layout and "
+    "proportions: a wide panoramic view of the interior of a grand stone dragon stable hall with eight open-fronted "
+    "stalls side by side under round stone arches, pale dressed stone pillars between them with blue banners, low "
+    "polished oak half-doors with brass fittings at the sides of each opening, clean golden straw on the floor of "
+    "each stall, a brass lantern hanging in each arch, and a wide flagstone aisle in front. The stalls are "
+    "completely empty: no animals, no troughs. Hand-painted 2D game art in a warm storybook illustration style "
+    "with soft painterly shading and warm light.", breite=3328, hoehe=928, referenzen=["skizze-stall-acht"],
+    seeds=[1, 2, 3], diff_max=999))
+_BOX_LEER = ("The box is completely empty: no animals, no trough, no buckets, no tools, nothing on the shelf.")
+_add("box-1", Bild(
+    "box/box-1", "A close-up view into a single large dragon stable box made of rough wooden planks, seen from its "
+    "open front so that the box fills the whole picture: a plank back wall with a small window letting in warm "
+    "light, thick wooden side walls with a heavy post on each side, a wooden hay rack on the back wall, a short "
+    "empty wooden shelf on the left side wall, clean golden straw covering the whole floor. " + _BOX_LEER,
+    kamera="innen", **BREIT, seeds=[1, 2, 3]))
+# v2: Fassung 1 malte die Box als freistehendes Modell vor hellem Grund („close-up view into a single box“)
+_add("box-1-v2", Bild(
+    "box/box-1", "The interior of one single large dragon stable box, seen from the stable aisle through its wide "
+    "open front. The box fills the entire picture from edge to edge, this is a full scene and not an isolated "
+    "object: its back wall of rough horizontal wooden planks with a small window letting in warm light and a "
+    "wooden hay rack, its thick plank side walls reaching to the left and right edges of the image, a heavy wooden "
+    "beam across the top edge, and clean golden straw covering the whole floor in the lower part of the image. A "
+    "short empty wooden shelf is fixed to the left side wall. " + _BOX_LEER, kamera="innen", **BREIT,
+    seeds=[1, 2, 3]))
+# v3: Komposition über ein Referenzbild erzwingen – (a) Ausschnitt der mittleren Box aus dem Stall der jeweiligen
+# Stufe, schärfer und ausführlicher nachgemalt (gleiche Box wie im Stall); (b) Blockout-Skizze einer breiten Box
+_BOX_NAH = ("This image is a blurry enlarged crop of a painting that shows one stall of a dragon stable. Repaint it "
+            "as a sharp, richly detailed close-up painting with exactly the same composition, viewpoint, materials "
+            "and warm lighting: the single open-fronted stable box in the middle fills most of the picture, with "
+            "clean golden straw on its floor. The box is completely empty: no animals, no trough, no buckets. "
+            "Hand-painted 2D game art in a warm storybook illustration style.")
+for _s, _box in ((1, "stall/stall-1:440,262,1144,658"), (2, "stall/stall-2:456,262,1160,658"),
+                 (3, "stall/stall-3:1000,400,1606,741")):
+    _add(f"box-{_s}-nah", Bild(f"box/box-{_s}", _BOX_NAH, **BREIT, referenzen=[f"ausschnitt:{_box}"], geaendert_min=0,
+                               seeds=[1, 2, 3], diff_max=40))
+_add("box-1-skizze", Bild(
+    "box/box-1", "Turn this rough blockout sketch into a detailed painting with exactly the same layout and "
+    "proportions: the interior of one wide wooden dragon stable box seen from the aisle through its open front, a "
+    "back wall of rough horizontal planks with a small window letting in warm light and a wooden hay rack, plank "
+    "side walls, heavy wooden posts at the left and right edges and a beam across the top, a short empty shelf on "
+    "the left wall, clean golden straw covering the floor. " + _BOX_LEER + " Hand-painted 2D game art in a warm "
+    "storybook illustration style with soft painterly shading, lit by warm light from the window.",
+    **BREIT, referenzen=["skizze-box"], seeds=[1, 2, 3], diff_max=999))
+_add("box-2", Bild(
+    "box/box-2", AUSBAU_INNEN.format(
+        ziel="a better, well-kept stable box", leer="the box, the shelf and the floor stay completely empty.",
+        wie="Replace the rough planks by polished oak boards with brass fittings, whitewashed upper walls, a brass "
+        "lantern hanging above, fresh golden straw and a small blue banner on the post."),
+    **BREIT, referenzen=["@box/box-1"], seeds=[1, 2, 3]))
+_add("box-3", Bild(
+    "box/box-3", AUSBAU_INNEN.format(
+        ziel="a grand, luxurious stable box in a stone stable", leer="the box, the shelf and the floor stay "
+        "completely empty.", wie="The back wall becomes pale dressed stone under a stone arch, polished oak "
+        "partitions with brass fittings, an ornate brass lantern, a blue banner with a golden dragon on the "
+        "post, thick clean golden straw."),
+    **BREIT, referenzen=["@box/box-2"], seeds=[1, 2, 3]))
+_add("buerste", Bild("box/buerste", "A large oval grooming brush for dragon scales with a polished wooden back, a "
+                     "leather hand strap and stiff dark bristles. Small object.", kamera="objekt", transparent=True))
+_add("spielzeug", Bild("box/spielzeug", "A big stitched leather play ball for a young dragon, with patches in red "
+                       "and ochre, a bit scuffed and chewed, with a thick knotted rope through it. Small object.",
+                       kamera="objekt", transparent=True))
+_add("leckerbissen", Bild("box/leckerbissen", "A small round wicker basket full of treats for a dragon: smoked "
+                          "sausages, a few glowing red coal nuggets and dark berries. Small object.",
+                          kamera="objekt", transparent=True))
+_add("sattel", Bild("box/sattel", "A light racing saddle for a dragon made of dark brown leather with brass buckles "
+                    "and stirrups, resting on a simple wooden saddle stand. Floor-standing.", kamera="objekt",
+                    transparent=True))
+
+# ================================================================ Bruthaus (innen)
+_BRUT_LEER = ("The round stone hearth and the whole straw floor are completely empty: no nests, no eggs, no fire, "
+              "no animals.")
+_add("bruthaus-innen-1", Bild(
+    "bruthaus/bruthaus-1", "The interior of a small, warm wooden hatchery shed for dragon eggs. Rough timber walls "
+    "and a low beamed ceiling, a small window on the left letting in warm light, a wooden shelf with a few clay "
+    "jars on the back wall. In front of the middle of the back wall a low, round, flat stone hearth platform. A "
+    "small, empty wooden side table stands against the right wall. A wide floor of packed earth covered with clean "
+    "straw. " + _BRUT_LEER, kamera="innen", **BREIT, seeds=[1, 2, 3]))
+_add("bruthaus-innen-2", Bild(
+    "bruthaus/bruthaus-2", AUSBAU_INNEN.format(
+        ziel="a larger, better built hatchery", leer="the same round stone hearth, the same side table and the "
+        "wide straw floor stay completely empty (no nests, no eggs, no fire).",
+        wie="Whitewashed walls between timber beams, glass panes in the roof letting in light, copper pipes with "
+        "a small brass humidity regulator with a dial on the right wall, warm lanterns on the posts."),
+    **BREIT, referenzen=["@bruthaus/bruthaus-1"], seeds=[1, 2, 3]))
+_add("bruthaus-innen-3", Bild(
+    "bruthaus/bruthaus-3", AUSBAU_INNEN.format(
+        ziel="a grand vaulted hatchery", leer="the same round stone hearth, the same side table and the wide straw "
+        "floor stay completely empty (no nests, no eggs, no fire).",
+        wie="Warm sandstone walls with a high vaulted ceiling and arched niches, ornate brass lamps, copper pipes "
+        "along the walls, a colourful mosaic border around the straw floor."),
+    **BREIT, referenzen=["@bruthaus/bruthaus-2"], seeds=[1, 2, 3]))
+_add("nest", Bild("bruthaus/nest", "A wide, round dragon egg nest on the floor: a thick ring of woven straw and "
+                  "twigs lined with soft hay, with a deep empty hollow in the middle. No eggs. Floor-standing.",
+                  kamera="objekt", transparent=True, seeds=[1, 2, 3]))
+_add("feuerbecken-mittel", Bild(
+    "bruthaus/feuerbecken-mittel", "A wrought-iron fire basin on three short curved legs: a wide shallow iron bowl "
+    "filled with glowing coals and a lively medium-sized fire with orange flames. Floor-standing.", kamera="objekt",
+    transparent=True, seeds=[1, 2, 3]))
+_add("feuerbecken-schwach", Bild(
+    "bruthaus/feuerbecken-schwach", INHALT.format(
+        was="fire basin", wie="but the fire is almost out: only dark red glowing embers and two or three tiny "
+        "flames."), transparent=True, referenzen=["@bruthaus/feuerbecken-mittel"], seeds=[1, 2, 3]))
+_add("feuerbecken-stark", Bild(
+    "bruthaus/feuerbecken-stark", INHALT.format(
+        was="fire basin", wie="but with a big roaring fire: tall bright yellow and orange flames twice as high, and "
+        "a few sparks."), transparent=True, referenzen=["@bruthaus/feuerbecken-mittel"], seeds=[1, 2, 3]))
+_add("ofen-mittel", Bild(
+    "bruthaus/ofen-mittel", "A squat round hatchery stove of warm red bricks with green glazed tiles and brass "
+    "bands, with a wide arched iron fire door standing open that shows a lively medium-sized fire inside, a short "
+    "brass chimney pipe on top. Floor-standing.", kamera="objekt", transparent=True, seeds=[1, 2, 3]))
+_add("ofen-schwach", Bild(
+    "bruthaus/ofen-schwach", INHALT.format(
+        was="stove", wie="but the fire behind the open door is almost out: only dark red glowing embers."),
+    transparent=True, referenzen=["@bruthaus/ofen-mittel"], seeds=[1, 2, 3]))
+_add("ofen-stark", Bild(
+    "bruthaus/ofen-stark", INHALT.format(
+        was="stove", wie="but with a roaring fire: bright yellow flames fill the open door and lick out of it, the "
+        "bricks around the door glow."), transparent=True, referenzen=["@bruthaus/ofen-mittel"], seeds=[1, 2, 3],
+   ))
+_add("thermometer", Bild(
+    "bruthaus/thermometer", "A large ornate brass wall thermometer for a hatchery: a tall narrow dark wooden board "
+    "with brass corner ornaments, a long glass tube with a red liquid column reaching about half way up, small "
+    "painted scale marks without numbers, a little brass flame emblem at the top.", kamera="wand", transparent=True,
+    breite=768, hoehe=1152))
+
+# ================================================================ Labor
+_add("labor-innen-3", Bild(
+    "labor/labor-3", AUSBAU_INNEN.format(
+        ziel="a grand tower laboratory", leer="the same two workbenches, whose tabletops stay completely empty and "
+        "clear, and the same empty wooden floor in front.",
+        wie="Add a wooden gallery with a carved railing running along the upper part of the back wall, reached by "
+        "a narrow wrought-iron spiral staircase at the far left edge, a large brass telescope pointing out of a "
+        "high round window, a brass orrery hanging from the ceiling and stained glass in the upper window panes."),
+    **BREIT, referenzen=["spike:labor-innen-2-s1"], seeds=[1, 2, 3]))
+_add("blutprobenkasten", Bild(
+    "labor/blutprobenkasten", "A blood sample case: an open wooden box with brass corners and a dark red velvet "
+    "lining, holding a row of small glass vials with dark red liquid in a rack, a brass lancet and a small "
+    "magnifying lens. The lid stands open at the back. Small tabletop device.", kamera="objekt", transparent=True,
+    seeds=[1, 2, 3]))
+
+# ================================================================ Kontor (innen)
+_KONTOR_LEER = ("The desktop is completely empty and clear, the shelves of the trophy cabinet are empty, the felt "
+                "board is empty.")
+_add("kontor-innen-1", Bild(
+    "kontor/kontor-1", "The interior of a cosy small study in a half-timbered house, the home office of a dragon "
+    "breeder. In the middle stands a sturdy wooden writing desk facing the viewer. On the back wall from left to "
+    "right: a large framed wall map of a fantasy country, a window with a view of green hills, a big paper wall "
+    "calendar with a grid of days, and an empty green felt board for prize rosettes. At the left wall a tall "
+    "wooden bookshelf with only a few books; at the right wall an open wooden trophy cabinet with three empty "
+    "shelves and no glass doors. A heavy iron-bound wooden chest stands on the floor at the front left. Wooden "
+    "floorboards and a small rug. " + _KONTOR_LEER, kamera="innen", **BREIT, seeds=[1, 2, 3]))
+_add("kontor-innen-2", Bild(
+    "kontor/kontor-2", AUSBAU_INNEN.format(
+        ziel="a more prosperous study", leer="the same desk with a completely empty desktop, the same open trophy "
+        "cabinet with empty shelves, the same chest, wall calendar, felt board and wall map.",
+        wie="Add dark wooden wall panelling, more books in the bookshelf, a patterned rug, curtains at the window "
+        "and a small brass chandelier."),
+    **BREIT, referenzen=["@kontor/kontor-1"], seeds=[1, 2, 3]))
+_add("kontor-innen-3", Bild(
+    "kontor/kontor-3", AUSBAU_INNEN.format(
+        ziel="a grand library study", leer="the same desk with a completely empty desktop, the same open trophy "
+        "cabinet with empty shelves, the same chest, wall calendar, felt board and wall map.",
+        wie="The bookshelf becomes a tall library wall full of books reaching up to the ceiling with a rolling "
+        "ladder, a large globe stands beside it, a big ornate chandelier, rich red curtains."),
+    **BREIT, referenzen=["@kontor/kontor-2"], seeds=[1, 2, 3]))
+_add("post-mittel", Bild(
+    "kontor/post-mittel", "A neat pile of about ten letters and envelopes with red wax seals, tied with a string, "
+    "and one rolled parchment, lying flat on a desk. Small tabletop object.", kamera="objekt", transparent=True))
+_add("post-wenig", Bild(
+    "kontor/post-wenig", INHALT.format(was="letters", wie="but only two envelopes with red wax seals lie there, "
+                                       "one on top of the other, no string, no parchment."),
+    transparent=True, referenzen=["@kontor/post-mittel"], seeds=[1, 2, 3]))
+_add("post-viel", Bild(
+    "kontor/post-viel", INHALT.format(was="letters", wie="but now a tall, messy pile of about forty letters, "
+                                      "envelopes, parcels and parchment rolls, twice as high."),
+    transparent=True, referenzen=["@kontor/post-mittel"], seeds=[1, 2, 3]))
+_add("pokal-gold", Bild("kontor/pokal-gold", "A shiny golden trophy cup with two curved handles on a small dark "
+                        "wooden base, engraved with a dragon emblem. Small tabletop object.", kamera="objekt",
+                        transparent=True))
+_add("pokal-silber", Bild("kontor/pokal-silber", VARIANTE.format(
+    was="trophy", wie="Make this trophy cup of shiny polished silver instead of gold."), transparent=True,
+    referenzen=["@kontor/pokal-gold"], seeds=[1, 2, 3], form_halten=True))
+_add("pokal-bronze", Bild("kontor/pokal-bronze", VARIANTE.format(
+    was="trophy", wie="Make this trophy cup of warm brown bronze instead of gold."), transparent=True,
+    referenzen=["@kontor/pokal-gold"], seeds=[1, 2, 3], form_halten=True))
+_add("rosette-blau", Bild("kontor/rosette-blau", "A prize rosette: a round pleated royal-blue satin rosette with a "
+                          "golden centre button and two blue ribbon tails hanging down.", kamera="wand",
+                          transparent=True))
+_add("rosette-rot", Bild("kontor/rosette-rot", VARIANTE.format(
+    was="rosette", wie="Make this prize rosette red with a golden centre instead of blue."), transparent=True,
+    referenzen=["@kontor/rosette-blau"], seeds=[1, 2, 3], form_halten=True))
+_add("rosette-gelb", Bild("kontor/rosette-gelb", VARIANTE.format(
+    was="rosette", wie="Make this prize rosette golden yellow with a white centre instead of blue."),
+    transparent=True, referenzen=["@kontor/rosette-blau"], seeds=[1, 2, 3], form_halten=True))
+_add("kalender", Bild("kontor/kalender", "A large paper wall calendar of a fantasy world hanging on a nail: a sheet "
+                      "with a painted seasonal picture at the top and a grid of day squares below, a few days "
+                      "crossed out, a small red ribbon marker.", kamera="wand", transparent=True, breite=896,
+                      hoehe=1152))
+
+# ================================================================ Stadt / Markt
+_add("markt", Bild(
+    "stadt/markt", "A wide panoramic view of the market square of a small medieval fantasy town on a sunny day. "
+    "From left to right along the back of the large cobbled square: a dragon dealer's yard with a barn bearing a "
+    "painted dragon sign, and in front of it a large, completely empty paddock enclosed by a sturdy wooden rail "
+    "fence; a precision mechanic's shop with a big bay shop window whose display shelves are empty; a hiring hall "
+    "for farmhands and servants with a covered porch and an empty wooden bench; a large wooden notice board with "
+    "pinned papers and posters standing free on the square; and at the right a dignified stone guild hall of the "
+    "dragon breeders' association with columns, a flag and a dragon coat of arms above the door. No people, no "
+    "animals.", kamera="strasse", **PANORAMA, seeds=[1, 2, 3]))
+# Seed 2 hat das schönste Schaufenster, aber Buchstabensalat über den Säulen des Verbandshauses
+_add("markt-ohne-schrift", Bild(
+    "stadt/markt", "Remove the lettering from the sign band above the columns of the guild hall, so that it is a "
+    "plain carved stone band without any letters. Keep everything else in the image exactly unchanged.",
+    **PANORAMA, referenzen=["markt-s2"], seeds=[1, 2], diff_max=12))
+
+# ================================================================ Figuren (Figur + Porträt)
+_FIGUR = {
+    "jost": "A cheerful young stable boy of about sixteen in a fantasy world, freckles, messy straw-blond hair, a "
+            "patched linen shirt with rolled-up sleeves, brown trousers, a leather work apron and boots, holding a "
+            "wooden pitchfork upright beside him.",
+    "rudi": "A young, eager talent scout for racing and show dragons, about twenty-five, slim, wearing a green "
+            "waistcoat over a white shirt, a flat cap, a measuring tape around his neck, holding a small notebook "
+            "and a pencil.",
+    "marga": "An experienced talent scout woman in her fifties in a fantasy world, grey hair in a neat bun, sharp "
+             "eyes, a long dark-blue coat with many pockets, a brass spyglass on her belt, holding a clipboard with "
+             "notes.",
+    "ammerland": "An elegant dragon show handler woman in her thirties, a fitted burgundy riding jacket with brass "
+                 "buttons, white gloves, polished tall boots, hair in a neat braid, holding a slim presentation "
+                 "cane.",
+    "wendel": "A small, wiry flight jockey for racing dragons, about thirty, wearing a leather flying cap with "
+              "goggles pushed up on the forehead, a quilted racing vest in red and yellow, leather gloves and riding "
+              "boots, holding a short riding crop.",
+    "drachenhaendler": "A stout, jovial dragon dealer in his fifties with a bushy brown beard, a wide-brimmed hat "
+                       "with a feather, a long brown leather coat over a striped waistcoat, a coin purse on his "
+                       "belt, holding a coiled leather lead rope.",
+    "geraetehaendler": "A thin, elderly precision mechanic and instrument dealer, about sixty, with a magnifying "
+                       "monocle on a leather headband, a leather work apron full of small tools over a grey "
+                       "waistcoat and white shirt, holding a small brass instrument with dials.",
+}
+for _id, _text in _FIGUR.items():
+    _add(_id, Bild(f"figuren/{_id}", _text, kamera="figur", transparent=True, **FIGUR, seeds=[1, 2]))
+for _id in FIGUREN:
+    _add(f"{_id}-portraet", Bild(f"figuren/{_id}-portraet", PORTRAET, transparent=True,
+                                 referenzen=[f"@figuren/{_id}"], seeds=[1, 2], diff_max=999))
+
+# ================================================================ Ergänzungen für die App (packages/app/src/raeume)
+# Bruthaus im Aufbau der App-Platzhalter (Nahansicht, Weltmaßstab 1,5): die gerenderten Skizzen aus
+# packages/app/src/raeume/bilder/platzhalter/bruthaus/ dienen als Blockout (roh/skizze-app-bruthaus-<stufe>.png).
+_ZIELE_APP = {"bruthaus/app-bruthaus-1": "hintergrund", "bruthaus/app-bruthaus-2": "hintergrund",
+              "bruthaus/app-bruthaus-3": "hintergrund"}
+for _z, _a in _ZIELE_APP.items():
+    ZIELE[_z] = (_a, 0)
+_APP_BRUT = ("Turn this rough placeholder sketch into a detailed painting with exactly the same layout, proportions and "
+             "camera: the interior of {wie}. Keep every piece of furniture where the sketch puts it: a low empty wall "
+             "shelf on the left wall, a wide shallow stone fire basin standing on the floor in front of the middle of "
+             "the back wall with only a bed of dark glowing embers in it and no flames, a plain empty stretch of wall "
+             "above and to the right of the basin, a sturdy wooden crate filled with clean straw at the front left, "
+             "and a small wooden lectern at the front right with a closed leather-bound book lying on it. The floor is "
+             "covered with clean golden straw and is completely empty: no nests, no eggs, no animals. Remove all text "
+             "labels, the label box in the top left corner and all dashed outlines. Hand-painted 2D game art in a warm "
+             "storybook illustration style with soft painterly shading and warm firelight.")
+for _s, _wie in ((1, "a small, rustic wooden hatchery shed with walls of vertical rough timber planks and dark wooden "
+                     "posts"),
+                 (2, "a well-built hatchery with red brick walls, sturdy wooden posts and a beamed ceiling"),
+                 (3, "a grand hatchery vault with walls of pale dressed stone and three round stone arches")):
+    _add(f"app-bruthaus-{_s}", Bild(f"bruthaus/app-bruthaus-{_s}", _APP_BRUT.format(wie=_wie), **BREIT,
+                                    referenzen=[f"skizze-app-bruthaus-{_s}"], seeds=[1, 2, 3], geaendert_min=0,
+                                    diff_max=999))
+
+# Figuren, die die App außerdem erwartet (PERSONAL_KANDIDATEN, Händlerin Rieke, Vermittlerin der Gesindebörse)
+for _id, _text in {
+    "ilka": "An experienced flight jockey woman of about thirty-five for racing dragons, slim and athletic, wearing a "
+            "leather flying cap with brass goggles, a quilted racing vest in blue and white, leather gloves, riding "
+            "breeches and tall boots, a confident smile.",
+    "haendlerin": "A shrewd, cheerful dragon dealer woman in her fifties named Rieke, sturdy, with rosy cheeks and "
+                  "grey-streaked red hair under a green felt hat with a feather, a long brown leather coat over a "
+                  "striped dress, a coin purse at her belt, holding a coiled leather lead rope.",
+    "vermittlerin": "A friendly, well-organised employment agent woman in her forties at a hiring hall, hair in a "
+                    "neat bun, a dark-green dress with a white collar, small spectacles, holding a ledger and a quill.",
+}.items():
+    ZIELE[f"figuren/{_id}"] = ("sprite", 620)
+    ZIELE[f"figuren/{_id}-portraet"] = ("sprite", 560)
+    _add(_id, Bild(f"figuren/{_id}", _text, kamera="figur", transparent=True, **FIGUR, seeds=[1, 2]))
+    _add(f"{_id}-portraet", Bild(f"figuren/{_id}-portraet", PORTRAET, transparent=True,
+                                 referenzen=[f"@figuren/{_id}"], seeds=[1, 2], geaendert_min=0))
+
+# Requisiten der App: Strohlager (Notunterbringung im Stallgang), Pergament, Lebensbuch, Bilderrahmen, Rosetten in
+# Silber und Bronze (Pokale der Plätze 2 und 3)
+for _id, (_text, _kamera, _kante) in {
+    "strohlager": ("A low, wide makeshift bed of loose golden straw heaped on the floor, with a folded rough woollen "
+                   "blanket on it. Floor-standing.", "objekt", 360),
+    "pergament": ("A sheet of old parchment with handwritten notes and a small sketch of a dragon, pinned to a wall "
+                  "with a brass tack at the top, slightly curled corners.", "wand", 220),
+    "lebensbuch": ("A thick old leather-bound book with brass corners and a dragon emblem embossed on the cover, "
+                   "lying flat and closed, a red ribbon bookmark hanging out. Small object.", "objekt", 220),
+    "bilderrahmen": ("An ornate empty gilded picture frame with carved scrollwork, the inside of the frame is "
+                     "completely empty and transparent, nothing inside the frame.", "wand", 320),
+}.items():
+    ZIELE[f"requisiten/{_id}"] = ("sprite", _kante)
+    _add(_id, Bild(f"requisiten/{_id}", _text, kamera=_kamera, transparent=True, seeds=[1, 2]))
+for _farbe, _wie in (("silber", "shiny silver-grey satin with a silver centre"), ("bronze", "warm bronze-brown satin "
+                                                                                             "with a bronze centre")):
+    ZIELE[f"kontor/rosette-{_farbe}"] = ("sprite", 160)
+    _add(f"rosette-{_farbe}", Bild(f"kontor/rosette-{_farbe}", VARIANTE.format(
+        was="rosette", wie=f"Make this prize rosette {_wie} instead of blue."), transparent=True,
+        referenzen=["@kontor/rosette-blau"], seeds=[1, 2], form_halten=True))
+
+# Ausblick aus dem Kontorfenster je Jahreszeit (Sommer neu, die anderen als Bearbeitung – deckungsgleich)
+ZIELE.update({f"kontor/ausblick-{j}": ("hintergrund-klein", 0) for j in ("fruehling", "sommer", "herbst", "winter")})
+_add("ausblick-sommer", Bild("kontor/ausblick-sommer", "The view through a window onto a gentle green valley with a "
+                             "meadow, a few trees and rolling hills under a blue summer sky with small clouds. Only the "
+                             "landscape, no window frame, filling the whole image.", breite=768, hoehe=1024,
+                             seeds=[1, 2]))
+for _j, _wie in (("fruehling", "early spring: fresh light-green grass and blossoming white and pink fruit trees"),
+                 ("herbst", "autumn: golden and red foliage, yellowed grass, a hazy sky"),
+                 ("winter", "deep winter: everything covered in snow, bare trees, a pale winter sky")):
+    _add(f"ausblick-{_j}", Bild(f"kontor/ausblick-{_j}", f"Turn this landscape into {_wie}. Keep exactly the same "
+                                "composition, hills and trees. Same painting style.", breite=768, hoehe=1024,
+                                referenzen=["@kontor/ausblick-sommer"], seeds=[1, 2]))
+# v2: „view through a window“ malte einen Fensterrahmen mit – nur die Landschaft. Auch v2 taugt nicht (das Modell
+# setzte eine Figur hinein); verwendet wird stattdessen ein Ausschnitt der Übersicht je Jahreszeit (app_liefern.py),
+# der ist von selbst deckungsgleich und passt zum Gestüt.
+_add("ausblick-sommer-v2", Bild("kontor/ausblick-sommer", "A painted landscape filling the whole image edge to edge: a "
+                                "gentle green valley with a meadow, a few round trees and rolling hills under a blue "
+                                "summer sky with small white clouds. No window, no frame, no border, no buildings.",
+                                breite=768, hoehe=1024, seeds=[1, 2]))

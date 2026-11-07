@@ -142,6 +142,17 @@ Stand 2026-11-07. Format jeweils wie oben; Anker nach der Platzhalter-Skizze bzw
 
 Alle Requisiten und Figuren bitte als **Ebenenpaar** (Objekt + `-schatten`, siehe oben).
 
+**Geliefert (2026-11-07, Pipeline [`werkzeuge/raeume/`](../../../../werkzeuge/raeume/README.md), `app_liefern.py`):**
+Übersicht im Frühling; Gebäude Stall, Labor, Bruthaus, Kontor je Stufe 1–3 mit Winter (Bruthaus 1 ist jetzt der kleine
+Brutschuppen, der Kuppelbau Stufe 2); Fachwerkstall (5 Boxen) und Steinstall (8 Boxen) als Panoramen in 0,78; Bruthaus 1–3
+nach den Platzhalter-Skizzen; Kontor 1–3 mit Fensterausblick je Jahreszeit (Sprossen und Vorhänge als Masken); Stadt als
+Panorama (2607 px, 0,33); Boxansicht im Stall; Turmlabor; Blutprobenkasten, Talentspäher; Figuren und Porträts aller
+Kandidaten, Stallbursche, Händlerin Rieke, Vermittlerin, Feinmechaniker; Requisiten Nest hinten/vorn, Bauschild, Strohlager,
+Bürste, Ball, Sattel, Pergament, Lebensbuch, Bilderrahmen, Pokal (Gold), Rosetten (Silber, Bronze). Alle Sprites als
+Ebenenpaar; im Labor zusätzlich in situ gemalte Geräte (`labor/insitu/<variante>-<gerät>`, Anker `<gerät>-insitu`,
+Rückfall auf das Sprite, wo der Ausschnitt nicht sauber war). Offen: `box/box-nest`, `box/box-wiese`, Feuer als
+Sprite-Blatt, Bewerberinnen-Porträt `portraets/vermittlerin` ohne Figur.
+
 Gemalt vorhanden (aus dem Spike): Übersicht Sommer/Herbst/Winter, Gebäude Stall 1–3, Labor 1–2, Bruthaus 1, Kontor 1 (jeweils mit Winter), Bauplatz; Stall 1–3 (innen), Tröge mit fünf Futtersorten; Labor 1–2, Messstand, Pigmentprisma, Erbfolge-Abakus, Schierlampe, Tierärztin, Farbkundler (Sprites nach Verfahren B, ohne Hintergrundpixel; Schatten gezeichnet); Rahmen-Texturen (Holz, Pergament, Ecke). Die Laborgeräte werden gerade neu erzeugt (Perspektive, Schatten) – die Ebenenpaare einfach unter denselben Schlüsseln ablegen (`labor/messstand.webp` + `labor/messstand-schatten.webp`) und das Manifest neu schreiben.
 
 ## Prüfen

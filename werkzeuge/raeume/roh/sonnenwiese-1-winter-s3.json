@@ -1,0 +1,17 @@
+{
+  "bild": "sonnenwiese-1-winter",
+  "ziel": "hof/sonnenwiese-1-winter",
+  "seed": 3,
+  "breite": 1024,
+  "hoehe": 1024,
+  "transparent": true,
+  "referenzen": [
+    "sonnenwiese-1-s1"
+  ],
+  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+  "prompt": "This is an RGBA format image with transparency. Winter version of this fenced meadow: the grass is covered by a thick layer of snow, snow lies on the fence rails and on the rock, the water trough is frozen. Keep the meadow, its shape, viewpoint and painting style exactly the same. The image has an alpha channel and a transparent background.",
+  "dauer": 28.2,
+  "differenz": 43.9,
+  "alpha_iou": 0.992,
+  "urteil": "neu gemalt?"
+}

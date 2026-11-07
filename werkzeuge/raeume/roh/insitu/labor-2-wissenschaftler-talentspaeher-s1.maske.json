@@ -1,0 +1,50 @@
+{
+  "rechteck": [
+    1274,
+    336,
+    1600,
+    900
+  ],
+  "drift_ring": 11.89,
+  "drift_global": 15.78,
+  "registrierung": {
+    "massstab": 1.0,
+    "dx": 0,
+    "dy": 0,
+    "korrelation": 0.9474
+  },
+  "flaeche_geraet": 19981,
+  "soll_flaeche": 28512,
+  "flaeche_objekt": 28552,
+  "flaeche_umfeld": 29135,
+  "randberuehrung": 0.0,
+  "hintergrund_anteil": 0.015,
+  "unten": 886,
+  "oben": 339,
+  "mitte_x": 1425,
+  "hoehe": 547,
+  "breite": 158,
+  "fuss_abstand": 31,
+  "mitte_abstand": -7,
+  "ok": true,
+  "bbox": [
+    1338,
+    339,
+    1497,
+    887
+  ],
+  "schatten_bbox": [
+    1329,
+    463,
+    1504,
+    865
+  ],
+  "glanz_bbox": [
+    1329,
+    336,
+    1506,
+    896
+  ],
+  "massstab_ist": 1.34,
+  "urteil": "Maßstab 1.34 der Sollhöhe"
+}

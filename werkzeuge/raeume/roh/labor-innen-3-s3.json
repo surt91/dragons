@@ -1,0 +1,17 @@
+{
+  "bild": "labor-innen-3",
+  "ziel": "labor/labor-3",
+  "seed": 3,
+  "breite": 1664,
+  "hoehe": 928,
+  "transparent": false,
+  "referenzen": [
+    "spike:labor-innen-2-s1"
+  ],
+  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+  "prompt": "Upgrade this room to a grand tower laboratory: exactly the same composition, viewpoint and room layout; the same two workbenches, whose tabletops stay completely empty and clear, and the same empty wooden floor in front. Add a wooden gallery with a carved railing running along the upper part of the back wall, reached by a narrow wrought-iron spiral staircase at the far left edge, a large brass telescope pointing out of a high round window, a brass orrery hanging from the ceiling and stained glass in the upper window panes. Same painting style and warm lighting.",
+  "dauer": 6.1,
+  "differenz": 40.81,
+  "urteil": "neu gemalt?",
+  "geaendert": 0.3394
+}

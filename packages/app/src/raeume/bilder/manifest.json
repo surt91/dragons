@@ -1,81 +1,488 @@
 {
-  "bruthaus/bruthaus-1": {
-    "datei": "platzhalter/bruthaus/bruthaus-1.svg",
+  "box/box-stall": {
+    "datei": "box/box-stall.webp",
     "art": "hintergrund",
     "breite": 1600,
     "hoehe": 900,
-    "platzhalter": true
+    "quelle": "werkzeuge/raeume: box-1-skizze-s1"
+  },
+  "bruthaus/bruthaus-1": {
+    "datei": "bruthaus/bruthaus-1.webp",
+    "art": "hintergrund",
+    "breite": 1600,
+    "hoehe": 900,
+    "quelle": "werkzeuge/raeume: app-bruthaus-1-s3"
   },
   "bruthaus/bruthaus-2": {
-    "datei": "platzhalter/bruthaus/bruthaus-2.svg",
+    "datei": "bruthaus/bruthaus-2.webp",
     "art": "hintergrund",
     "breite": 1600,
     "hoehe": 900,
-    "platzhalter": true
+    "quelle": "werkzeuge/raeume: app-bruthaus-2-s1"
   },
   "bruthaus/bruthaus-3": {
-    "datei": "platzhalter/bruthaus/bruthaus-3.svg",
+    "datei": "bruthaus/bruthaus-3.webp",
     "art": "hintergrund",
     "breite": 1600,
     "hoehe": 900,
-    "platzhalter": true
+    "quelle": "werkzeuge/raeume: app-bruthaus-3-s2"
+  },
+  "figuren/flugjockey-ilka": {
+    "datei": "figuren/flugjockey-ilka.webp",
+    "art": "sprite",
+    "breite": 188,
+    "hoehe": 620,
+    "fuss": [
+      0.7899,
+      0.9984
+    ],
+    "stand": [
+      0.0426,
+      0.8989
+    ],
+    "schwerpunkt": [
+      0.5166,
+      0.46
+    ],
+    "quelle": "werkzeuge/raeume: ilka-s2",
+    "schattenVersatz": [
+      27,
+      359
+    ],
+    "schatten": "figuren/flugjockey-ilka-schatten"
+  },
+  "figuren/flugjockey-ilka-schatten": {
+    "datei": "figuren/flugjockey-ilka-schatten.webp",
+    "art": "schatten",
+    "breite": 455,
+    "hoehe": 273
+  },
+  "figuren/flugjockey-wendel": {
+    "datei": "figuren/flugjockey-wendel.webp",
+    "art": "sprite",
+    "breite": 247,
+    "hoehe": 620,
+    "fuss": [
+      0.7834,
+      0.9984
+    ],
+    "stand": [
+      0.004,
+      0.8664
+    ],
+    "schwerpunkt": [
+      0.5585,
+      0.4659
+    ],
+    "quelle": "werkzeuge/raeume: wendel-s2",
+    "schattenVersatz": [
+      19,
+      359
+    ],
+    "schatten": "figuren/flugjockey-wendel-schatten"
+  },
+  "figuren/flugjockey-wendel-schatten": {
+    "datei": "figuren/flugjockey-wendel-schatten.webp",
+    "art": "schatten",
+    "breite": 506,
+    "hoehe": 273
+  },
+  "figuren/haendlerin": {
+    "datei": "figuren/haendlerin.webp",
+    "art": "sprite",
+    "breite": 298,
+    "hoehe": 620,
+    "fuss": [
+      0.6745,
+      0.9984
+    ],
+    "stand": [
+      0.0772,
+      0.8456
+    ],
+    "schwerpunkt": [
+      0.5229,
+      0.524
+    ],
+    "quelle": "werkzeuge/raeume: haendlerin-s1",
+    "schattenVersatz": [
+      46,
+      423
+    ],
+    "schatten": "figuren/haendlerin-schatten"
+  },
+  "figuren/haendlerin-schatten": {
+    "datei": "figuren/haendlerin-schatten.webp",
+    "art": "schatten",
+    "breite": 511,
+    "hoehe": 215
+  },
+  "figuren/handlerin-ammerland": {
+    "datei": "figuren/handlerin-ammerland.webp",
+    "art": "sprite",
+    "breite": 184,
+    "hoehe": 620,
+    "fuss": [
+      0.5842,
+      0.9984
+    ],
+    "stand": [
+      0.087,
+      0.7065
+    ],
+    "schwerpunkt": [
+      0.5564,
+      0.4616
+    ],
+    "quelle": "werkzeuge/raeume: ammerland-s1",
+    "schattenVersatz": [
+      16,
+      359
+    ],
+    "schatten": "figuren/handlerin-ammerland-schatten"
+  },
+  "figuren/handlerin-ammerland-schatten": {
+    "datei": "figuren/handlerin-ammerland-schatten.webp",
+    "art": "schatten",
+    "breite": 470,
+    "hoehe": 273
+  },
+  "figuren/stallbursche": {
+    "datei": "figuren/stallbursche.webp",
+    "art": "sprite",
+    "breite": 281,
+    "hoehe": 620,
+    "fuss": [
+      0.7082,
+      0.9984
+    ],
+    "stand": [
+      0.1779,
+      0.8399
+    ],
+    "schwerpunkt": [
+      0.5539,
+      0.4785
+    ],
+    "quelle": "werkzeuge/raeume: jost-s1",
+    "schattenVersatz": [
+      73,
+      360
+    ],
+    "schatten": "figuren/stallbursche-schatten"
+  },
+  "figuren/stallbursche-schatten": {
+    "datei": "figuren/stallbursche-schatten.webp",
+    "art": "schatten",
+    "breite": 468,
+    "hoehe": 272
+  },
+  "figuren/talentspaeher-rudi": {
+    "datei": "figuren/talentspaeher-rudi.webp",
+    "art": "sprite",
+    "breite": 217,
+    "hoehe": 620,
+    "fuss": [
+      0.7465,
+      0.9984
+    ],
+    "stand": [
+      0.0922,
+      0.8341
+    ],
+    "schwerpunkt": [
+      0.501,
+      0.4667
+    ],
+    "quelle": "werkzeuge/raeume: rudi-s2",
+    "schattenVersatz": [
+      33,
+      423
+    ],
+    "schatten": "figuren/talentspaeher-rudi-schatten"
+  },
+  "figuren/talentspaeher-rudi-schatten": {
+    "datei": "figuren/talentspaeher-rudi-schatten.webp",
+    "art": "schatten",
+    "breite": 433,
+    "hoehe": 209
+  },
+  "figuren/talentspaeherin-marga": {
+    "datei": "figuren/talentspaeherin-marga.webp",
+    "art": "sprite",
+    "breite": 209,
+    "hoehe": 620,
+    "fuss": [
+      0.5287,
+      1.0
+    ],
+    "stand": [
+      0.2584,
+      0.6938
+    ],
+    "schwerpunkt": [
+      0.5353,
+      0.5125
+    ],
+    "quelle": "werkzeuge/raeume: marga-s1",
+    "schattenVersatz": [
+      66,
+      424
+    ],
+    "schatten": "figuren/talentspaeherin-marga-schatten"
+  },
+  "figuren/talentspaeherin-marga-schatten": {
+    "datei": "figuren/talentspaeherin-marga-schatten.webp",
+    "art": "schatten",
+    "breite": 386,
+    "hoehe": 207
+  },
+  "figuren/tieraerztin-hella": {
+    "datei": "figuren/tieraerztin-hella.webp",
+    "art": "sprite",
+    "breite": 199,
+    "hoehe": 620,
+    "fuss": [
+      0.2764,
+      1.0
+    ],
+    "stand": [
+      0.2111,
+      0.7487
+    ],
+    "schwerpunkt": [
+      0.4742,
+      0.5043
+    ],
+    "quelle": "werkzeuge/raeume: spike:neu2-tieraerztin-s1",
+    "schattenVersatz": [
+      38,
+      423
+    ],
+    "schatten": "figuren/tieraerztin-hella-schatten"
+  },
+  "figuren/tieraerztin-hella-schatten": {
+    "datei": "figuren/tieraerztin-hella-schatten.webp",
+    "art": "schatten",
+    "breite": 401,
+    "hoehe": 208
   },
   "hof/bauplatz": {
     "datei": "hof/bauplatz.webp",
     "art": "sprite",
-    "breite": 276,
-    "hoehe": 300,
+    "breite": 202,
+    "hoehe": 220,
     "fuss": [
-      0.3297,
-      0.9967
+      0.3317,
+      0.9955
     ],
     "stand": [
-      0.2826,
-      0.8333
+      0.2822,
+      0.8317
     ],
     "schwerpunkt": [
-      0.5093,
-      0.5382
+      0.5086,
+      0.5375
     ],
-    "quelle": "Spike raumansicht: bauplatz-v2-s2"
+    "quelle": "werkzeuge/raeume: spike:bauplatz-v2-s2",
+    "schattenVersatz": [
+      15,
+      125
+    ],
+    "schatten": "hof/bauplatz-schatten"
+  },
+  "hof/bauplatz-schatten": {
+    "datei": "hof/bauplatz-schatten.webp",
+    "art": "schatten",
+    "breite": 226,
+    "hoehe": 109
   },
   "hof/bruthaus-1": {
     "datei": "hof/bruthaus-1.webp",
     "art": "sprite",
-    "breite": 405,
-    "hoehe": 520,
+    "breite": 343,
+    "hoehe": 394,
     "fuss": [
-      0.512,
-      0.9981
+      0.5204,
+      0.9975
     ],
     "stand": [
-      0.1481,
-      0.8642
+      0.0845,
+      0.9213
     ],
     "schwerpunkt": [
-      0.4995,
-      0.5804
+      0.4941,
+      0.605
     ],
-    "quelle": "Spike raumansicht: bruthaus-s1"
+    "quelle": "werkzeuge/raeume: bruthaus-1-s2",
+    "schattenVersatz": [
+      28,
+      233
+    ],
+    "schatten": "hof/bruthaus-1-schatten"
+  },
+  "hof/bruthaus-1-schatten": {
+    "datei": "hof/bruthaus-1-schatten.webp",
+    "art": "schatten",
+    "breite": 391,
+    "hoehe": 182
   },
   "hof/bruthaus-1-winter": {
     "datei": "hof/bruthaus-1-winter.webp",
     "art": "sprite",
-    "breite": 405,
-    "hoehe": 520,
+    "breite": 342,
+    "hoehe": 392,
     "fuss": [
-      0.5126,
-      0.9981
+      0.5234,
+      0.9974
     ],
     "stand": [
-      0.1506,
-      0.8667
+      0.0789,
+      0.924
     ],
     "schwerpunkt": [
-      0.499,
-      0.5794
+      0.4935,
+      0.6059
     ],
-    "quelle": "Spike raumansicht: bruthaus-winter-v2-s3"
+    "quelle": "werkzeuge/raeume: bruthaus-1-winter-s1",
+    "schattenVersatz": [
+      28,
+      232
+    ],
+    "schatten": "hof/bruthaus-1-winter-schatten"
+  },
+  "hof/bruthaus-1-winter-schatten": {
+    "datei": "hof/bruthaus-1-winter-schatten.webp",
+    "art": "schatten",
+    "breite": 389,
+    "hoehe": 181
+  },
+  "hof/bruthaus-2": {
+    "datei": "hof/bruthaus-2.webp",
+    "art": "sprite",
+    "breite": 328,
+    "hoehe": 420,
+    "fuss": [
+      0.5091,
+      0.9976
+    ],
+    "stand": [
+      0.1463,
+      0.8659
+    ],
+    "schwerpunkt": [
+      0.4993,
+      0.5802
+    ],
+    "quelle": "werkzeuge/raeume: spike:bruthaus-s1",
+    "schattenVersatz": [
+      39,
+      250
+    ],
+    "schatten": "hof/bruthaus-2-schatten"
+  },
+  "hof/bruthaus-2-schatten": {
+    "datei": "hof/bruthaus-2-schatten.webp",
+    "art": "schatten",
+    "breite": 366,
+    "hoehe": 191
+  },
+  "hof/bruthaus-2-winter": {
+    "datei": "hof/bruthaus-2-winter.webp",
+    "art": "sprite",
+    "breite": 328,
+    "hoehe": 420,
+    "fuss": [
+      0.5091,
+      0.9976
+    ],
+    "stand": [
+      0.1494,
+      0.8659
+    ],
+    "schwerpunkt": [
+      0.4987,
+      0.5792
+    ],
+    "quelle": "werkzeuge/raeume: spike:bruthaus-winter-v2-s3",
+    "schattenVersatz": [
+      39,
+      250
+    ],
+    "schatten": "hof/bruthaus-2-winter-schatten"
+  },
+  "hof/bruthaus-2-winter-schatten": {
+    "datei": "hof/bruthaus-2-winter-schatten.webp",
+    "art": "schatten",
+    "breite": 366,
+    "hoehe": 191
+  },
+  "hof/bruthaus-3": {
+    "datei": "hof/bruthaus-3.webp",
+    "art": "sprite",
+    "breite": 416,
+    "hoehe": 460,
+    "fuss": [
+      0.499,
+      0.9978
+    ],
+    "stand": [
+      0.1394,
+      0.899
+    ],
+    "schwerpunkt": [
+      0.4901,
+      0.5912
+    ],
+    "quelle": "werkzeuge/raeume: bruthaus-3-s3",
+    "schattenVersatz": [
+      41,
+      274
+    ],
+    "schatten": "hof/bruthaus-3-schatten"
+  },
+  "hof/bruthaus-3-schatten": {
+    "datei": "hof/bruthaus-3-schatten.webp",
+    "art": "schatten",
+    "breite": 445,
+    "hoehe": 207
+  },
+  "hof/bruthaus-3-winter": {
+    "datei": "hof/bruthaus-3-winter.webp",
+    "art": "sprite",
+    "breite": 417,
+    "hoehe": 460,
+    "fuss": [
+      0.4978,
+      0.9978
+    ],
+    "stand": [
+      0.1391,
+      0.9017
+    ],
+    "schwerpunkt": [
+      0.4896,
+      0.5915
+    ],
+    "quelle": "werkzeuge/raeume: bruthaus-3-winter-s1",
+    "schattenVersatz": [
+      41,
+      274
+    ],
+    "schatten": "hof/bruthaus-3-winter-schatten"
+  },
+  "hof/bruthaus-3-winter-schatten": {
+    "datei": "hof/bruthaus-3-winter-schatten.webp",
+    "art": "schatten",
+    "breite": 446,
+    "hoehe": 207
+  },
+  "hof/hof-fruehling": {
+    "datei": "hof/hof-fruehling.webp",
+    "art": "hintergrund",
+    "breite": 1600,
+    "hoehe": 900,
+    "quelle": "werkzeuge/raeume: hof-fruehling-s1"
   },
   "hof/hof-herbst": {
     "datei": "hof/hof-herbst.webp",
@@ -101,270 +508,647 @@
   "hof/kontor-1": {
     "datei": "hof/kontor-1.webp",
     "art": "sprite",
-    "breite": 429,
-    "hoehe": 520,
+    "breite": 330,
+    "hoehe": 400,
     "fuss": [
-      0.5909,
-      0.9923
+      0.5894,
+      0.9925
     ],
     "stand": [
-      0.2704,
-      0.7972
+      0.2697,
+      0.797
     ],
     "schwerpunkt": [
-      0.5132,
-      0.5471
+      0.5129,
+      0.5468
     ],
-    "quelle": "Spike raumansicht: kontor-s1"
+    "quelle": "werkzeuge/raeume: spike:kontor-s1",
+    "schattenVersatz": [
+      41,
+      237
+    ],
+    "schatten": "hof/kontor-1-schatten"
+  },
+  "hof/kontor-1-schatten": {
+    "datei": "hof/kontor-1-schatten.webp",
+    "art": "schatten",
+    "breite": 397,
+    "hoehe": 182
   },
   "hof/kontor-1-winter": {
     "datei": "hof/kontor-1-winter.webp",
     "art": "sprite",
-    "breite": 433,
-    "hoehe": 520,
+    "breite": 333,
+    "hoehe": 400,
     "fuss": [
-      0.5947,
-      0.9981
+      0.5931,
+      0.9975
     ],
     "stand": [
-      0.2771,
-      0.8037
+      0.2733,
+      0.8048
     ],
     "schwerpunkt": [
-      0.5168,
-      0.5487
+      0.5165,
+      0.5484
     ],
-    "quelle": "Spike raumansicht: kontor-winter-v2-s3"
+    "quelle": "werkzeuge/raeume: spike:kontor-winter-v2-s3",
+    "schattenVersatz": [
+      43,
+      237
+    ],
+    "schatten": "hof/kontor-1-winter-schatten"
+  },
+  "hof/kontor-1-winter-schatten": {
+    "datei": "hof/kontor-1-winter-schatten.webp",
+    "art": "schatten",
+    "breite": 399,
+    "hoehe": 184
+  },
+  "hof/kontor-2": {
+    "datei": "hof/kontor-2.webp",
+    "art": "sprite",
+    "breite": 412,
+    "hoehe": 420,
+    "fuss": [
+      0.6019,
+      0.9976
+    ],
+    "stand": [
+      0.3228,
+      0.801
+    ],
+    "schwerpunkt": [
+      0.5154,
+      0.5538
+    ],
+    "quelle": "werkzeuge/raeume: kontor-2-s3",
+    "schattenVersatz": [
+      49,
+      250
+    ],
+    "schatten": "hof/kontor-2-schatten"
+  },
+  "hof/kontor-2-schatten": {
+    "datei": "hof/kontor-2-schatten.webp",
+    "art": "schatten",
+    "breite": 452,
+    "hoehe": 191
+  },
+  "hof/kontor-2-winter": {
+    "datei": "hof/kontor-2-winter.webp",
+    "art": "sprite",
+    "breite": 412,
+    "hoehe": 420,
+    "fuss": [
+      0.5995,
+      0.9976
+    ],
+    "stand": [
+      0.318,
+      0.801
+    ],
+    "schwerpunkt": [
+      0.5145,
+      0.554
+    ],
+    "quelle": "werkzeuge/raeume: kontor-2-winter-s1",
+    "schattenVersatz": [
+      48,
+      250
+    ],
+    "schatten": "hof/kontor-2-winter-schatten"
+  },
+  "hof/kontor-2-winter-schatten": {
+    "datei": "hof/kontor-2-winter-schatten.webp",
+    "art": "schatten",
+    "breite": 452,
+    "hoehe": 191
+  },
+  "hof/kontor-3": {
+    "datei": "hof/kontor-3.webp",
+    "art": "sprite",
+    "breite": 451,
+    "hoehe": 460,
+    "fuss": [
+      0.602,
+      0.9978
+    ],
+    "stand": [
+      0.3459,
+      0.8027
+    ],
+    "schwerpunkt": [
+      0.5044,
+      0.5475
+    ],
+    "quelle": "werkzeuge/raeume: kontor-3-s2",
+    "schattenVersatz": [
+      53,
+      275
+    ],
+    "schatten": "hof/kontor-3-schatten"
+  },
+  "hof/kontor-3-schatten": {
+    "datei": "hof/kontor-3-schatten.webp",
+    "art": "schatten",
+    "breite": 495,
+    "hoehe": 206
+  },
+  "hof/kontor-3-winter": {
+    "datei": "hof/kontor-3-winter.webp",
+    "art": "sprite",
+    "breite": 452,
+    "hoehe": 460,
+    "fuss": [
+      0.6007,
+      1.0
+    ],
+    "stand": [
+      0.3473,
+      0.8031
+    ],
+    "schwerpunkt": [
+      0.5041,
+      0.5472
+    ],
+    "quelle": "werkzeuge/raeume: kontor-3-winter-s1",
+    "schattenVersatz": [
+      53,
+      275
+    ],
+    "schatten": "hof/kontor-3-winter-schatten"
+  },
+  "hof/kontor-3-winter-schatten": {
+    "datei": "hof/kontor-3-winter-schatten.webp",
+    "art": "schatten",
+    "breite": 497,
+    "hoehe": 206
   },
   "hof/labor-1": {
     "datei": "hof/labor-1.webp",
     "art": "sprite",
-    "breite": 409,
-    "hoehe": 520,
+    "breite": 299,
+    "hoehe": 380,
     "fuss": [
-      0.5416,
-      0.9923
+      0.5452,
+      0.9921
     ],
     "stand": [
-      0.2616,
-      0.7995
+      0.2609,
+      0.7993
     ],
     "schwerpunkt": [
-      0.5176,
-      0.5695
+      0.5172,
+      0.5692
     ],
-    "quelle": "Spike raumansicht: labor-1-s1"
+    "quelle": "werkzeuge/raeume: spike:labor-1-s1",
+    "schattenVersatz": [
+      38,
+      224
+    ],
+    "schatten": "hof/labor-1-schatten"
+  },
+  "hof/labor-1-schatten": {
+    "datei": "hof/labor-1-schatten.webp",
+    "art": "schatten",
+    "breite": 336,
+    "hoehe": 173
   },
   "hof/labor-1-winter": {
     "datei": "hof/labor-1-winter.webp",
     "art": "sprite",
-    "breite": 411,
-    "hoehe": 520,
+    "breite": 300,
+    "hoehe": 380,
     "fuss": [
-      0.5389,
-      0.9981
+      0.5483,
+      0.9974
     ],
     "stand": [
-      0.2603,
-      0.7956
+      0.26,
+      0.7967
     ],
     "schwerpunkt": [
-      0.5166,
-      0.5719
+      0.5162,
+      0.5716
     ],
-    "quelle": "Spike raumansicht: labor-1-winter-v2-s3"
+    "quelle": "werkzeuge/raeume: spike:labor-1-winter-v2-s3",
+    "schattenVersatz": [
+      37,
+      225
+    ],
+    "schatten": "hof/labor-1-winter-schatten"
+  },
+  "hof/labor-1-winter-schatten": {
+    "datei": "hof/labor-1-winter-schatten.webp",
+    "art": "schatten",
+    "breite": 340,
+    "hoehe": 174
   },
   "hof/labor-2": {
     "datei": "hof/labor-2.webp",
     "art": "sprite",
-    "breite": 460,
-    "hoehe": 600,
+    "breite": 336,
+    "hoehe": 440,
     "fuss": [
-      0.5436,
-      0.9983
+      0.5529,
+      0.9977
     ],
     "stand": [
-      0.2522,
-      0.8109
+      0.253,
+      0.8065
     ],
     "schwerpunkt": [
-      0.4824,
-      0.5281
+      0.4804,
+      0.5278
     ],
-    "quelle": "Spike raumansicht: labor-2-ref-s1"
+    "quelle": "werkzeuge/raeume: spike:labor-2-ref-s1",
+    "schattenVersatz": [
+      42,
+      265
+    ],
+    "schatten": "hof/labor-2-schatten"
+  },
+  "hof/labor-2-schatten": {
+    "datei": "hof/labor-2-schatten.webp",
+    "art": "schatten",
+    "breite": 430,
+    "hoehe": 196
   },
   "hof/labor-2-winter": {
     "datei": "hof/labor-2-winter.webp",
     "art": "sprite",
-    "breite": 458,
-    "hoehe": 600,
+    "breite": 337,
+    "hoehe": 440,
     "fuss": [
-      0.5415,
-      0.9983
+      0.5519,
+      0.9977
     ],
     "stand": [
-      0.2533,
-      0.8122
+      0.2582,
+      0.8071
     ],
     "schwerpunkt": [
-      0.4827,
-      0.5269
+      0.4823,
+      0.5245
     ],
-    "quelle": "Spike raumansicht: labor-2-winter-v2-s3"
+    "quelle": "werkzeuge/raeume: spike:labor-2-winter-v2-s3",
+    "schattenVersatz": [
+      43,
+      264
+    ],
+    "schatten": "hof/labor-2-winter-schatten"
+  },
+  "hof/labor-2-winter-schatten": {
+    "datei": "hof/labor-2-winter-schatten.webp",
+    "art": "schatten",
+    "breite": 432,
+    "hoehe": 197
+  },
+  "hof/labor-3": {
+    "datei": "hof/labor-3.webp",
+    "art": "sprite",
+    "breite": 463,
+    "hoehe": 500,
+    "fuss": [
+      0.5389,
+      0.998
+    ],
+    "stand": [
+      0.3153,
+      0.7797
+    ],
+    "schwerpunkt": [
+      0.5016,
+      0.5331
+    ],
+    "quelle": "werkzeuge/raeume: labor-3-s3",
+    "schattenVersatz": [
+      59,
+      302
+    ],
+    "schatten": "hof/labor-3-schatten"
+  },
+  "hof/labor-3-schatten": {
+    "datei": "hof/labor-3-schatten.webp",
+    "art": "schatten",
+    "breite": 512,
+    "hoehe": 219
+  },
+  "hof/labor-3-winter": {
+    "datei": "hof/labor-3-winter.webp",
+    "art": "sprite",
+    "breite": 466,
+    "hoehe": 500,
+    "fuss": [
+      0.5386,
+      0.998
+    ],
+    "stand": [
+      0.3197,
+      0.7768
+    ],
+    "schwerpunkt": [
+      0.5007,
+      0.5328
+    ],
+    "quelle": "werkzeuge/raeume: labor-3-winter-s1",
+    "schattenVersatz": [
+      58,
+      301
+    ],
+    "schatten": "hof/labor-3-winter-schatten"
+  },
+  "hof/labor-3-winter-schatten": {
+    "datei": "hof/labor-3-winter-schatten.webp",
+    "art": "schatten",
+    "breite": 515,
+    "hoehe": 220
   },
   "hof/stall-1": {
     "datei": "hof/stall-1.webp",
     "art": "sprite",
-    "breite": 520,
-    "hoehe": 482,
+    "breite": 420,
+    "hoehe": 389,
     "fuss": [
-      0.4779,
-      0.9979
+      0.4774,
+      0.9974
     ],
     "stand": [
-      0.2865,
-      0.6365
+      0.2857,
+      0.6381
     ],
     "schwerpunkt": [
-      0.5145,
-      0.4969
+      0.5142,
+      0.4967
     ],
-    "quelle": "Spike raumansicht: stall-1-s2"
+    "quelle": "werkzeuge/raeume: spike:stall-1-s2",
+    "schattenVersatz": [
+      51,
+      231
+    ],
+    "schatten": "hof/stall-1-schatten"
+  },
+  "hof/stall-1-schatten": {
+    "datei": "hof/stall-1-schatten.webp",
+    "art": "schatten",
+    "breite": 482,
+    "hoehe": 174
   },
   "hof/stall-1-winter": {
     "datei": "hof/stall-1-winter.webp",
     "art": "sprite",
-    "breite": 520,
-    "hoehe": 489,
+    "breite": 420,
+    "hoehe": 395,
     "fuss": [
-      0.4769,
-      0.998
+      0.4762,
+      0.9975
     ],
     "stand": [
-      0.2731,
-      0.6615
+      0.2714,
+      0.6619
     ],
     "schwerpunkt": [
-      0.5151,
-      0.5035
+      0.5149,
+      0.5032
     ],
-    "quelle": "Spike raumansicht: stall-1-winter-s1"
+    "quelle": "werkzeuge/raeume: spike:stall-1-winter-s1",
+    "schattenVersatz": [
+      40,
+      234
+    ],
+    "schatten": "hof/stall-1-winter-schatten"
+  },
+  "hof/stall-1-winter-schatten": {
+    "datei": "hof/stall-1-winter-schatten.webp",
+    "art": "schatten",
+    "breite": 496,
+    "hoehe": 180
   },
   "hof/stall-2": {
     "datei": "hof/stall-2.webp",
     "art": "sprite",
-    "breite": 523,
-    "hoehe": 560,
+    "breite": 430,
+    "hoehe": 460,
     "fuss": [
-      0.4791,
-      0.9929
+      0.4776,
+      0.9935
     ],
     "stand": [
-      0.2486,
-      0.8337
+      0.2465,
+      0.8349
     ],
     "schwerpunkt": [
-      0.5347,
-      0.5734
+      0.5345,
+      0.5739
     ],
-    "quelle": "Spike raumansicht: stall-2-ref-s1"
+    "quelle": "werkzeuge/raeume: spike:stall-2-ref-s1",
+    "schattenVersatz": [
+      38,
+      273
+    ],
+    "schatten": "hof/stall-2-schatten"
+  },
+  "hof/stall-2-schatten": {
+    "datei": "hof/stall-2-schatten.webp",
+    "art": "schatten",
+    "breite": 503,
+    "hoehe": 208
   },
   "hof/stall-2-winter": {
     "datei": "hof/stall-2-winter.webp",
     "art": "sprite",
-    "breite": 560,
-    "hoehe": 552,
+    "breite": 460,
+    "hoehe": 453,
     "fuss": [
-      0.5634,
-      0.9982
+      0.5641,
+      0.9978
     ],
     "stand": [
       0.3,
-      0.8125
+      0.813
     ],
     "schwerpunkt": [
-      0.5272,
-      0.5798
+      0.527,
+      0.5796
     ],
-    "quelle": "Spike raumansicht: stall-2-winter-v2-s3"
+    "quelle": "werkzeuge/raeume: spike:stall-2-winter-v2-s3",
+    "schattenVersatz": [
+      35,
+      270
+    ],
+    "schatten": "hof/stall-2-winter-schatten"
+  },
+  "hof/stall-2-winter-schatten": {
+    "datei": "hof/stall-2-winter-schatten.webp",
+    "art": "schatten",
+    "breite": 508,
+    "hoehe": 204
   },
   "hof/stall-3": {
     "datei": "hof/stall-3.webp",
     "art": "sprite",
-    "breite": 640,
-    "hoehe": 594,
+    "breite": 540,
+    "hoehe": 501,
     "fuss": [
-      0.5107,
-      0.9966
+      0.5156,
+      0.996
     ],
     "stand": [
-      0.2922,
-      0.8078
+      0.2889,
+      0.8093
     ],
     "schwerpunkt": [
-      0.5331,
-      0.582
+      0.533,
+      0.5818
     ],
-    "quelle": "Spike raumansicht: stall-3-ref2-s3"
+    "quelle": "werkzeuge/raeume: spike:stall-3-ref2-s3",
+    "schattenVersatz": [
+      48,
+      299
+    ],
+    "schatten": "hof/stall-3-schatten"
+  },
+  "hof/stall-3-schatten": {
+    "datei": "hof/stall-3-schatten.webp",
+    "art": "schatten",
+    "breite": 594,
+    "hoehe": 223
   },
   "hof/stall-3-winter": {
     "datei": "hof/stall-3-winter.webp",
     "art": "sprite",
-    "breite": 640,
-    "hoehe": 593,
+    "breite": 540,
+    "hoehe": 500,
     "fuss": [
-      0.517,
-      0.9983
+      0.513,
+      0.998
     ],
     "stand": [
-      0.2906,
-      0.8156
+      0.2889,
+      0.8167
     ],
     "schwerpunkt": [
-      0.5344,
-      0.5838
+      0.5342,
+      0.5836
     ],
-    "quelle": "Spike raumansicht: stall-3-winter-v2-s1"
+    "quelle": "werkzeuge/raeume: spike:stall-3-winter-v2-s1",
+    "schattenVersatz": [
+      45,
+      299
+    ],
+    "schatten": "hof/stall-3-winter-schatten"
+  },
+  "hof/stall-3-winter-schatten": {
+    "datei": "hof/stall-3-winter-schatten.webp",
+    "art": "schatten",
+    "breite": 599,
+    "hoehe": 222
+  },
+  "kontor/ausblick-fruehling": {
+    "datei": "kontor/ausblick-fruehling.webp",
+    "art": "hintergrund",
+    "breite": 292,
+    "hoehe": 532
+  },
+  "kontor/ausblick-herbst": {
+    "datei": "kontor/ausblick-herbst.webp",
+    "art": "hintergrund",
+    "breite": 292,
+    "hoehe": 532
+  },
+  "kontor/ausblick-sommer": {
+    "datei": "kontor/ausblick-sommer.webp",
+    "art": "hintergrund",
+    "breite": 292,
+    "hoehe": 532
+  },
+  "kontor/ausblick-winter": {
+    "datei": "kontor/ausblick-winter.webp",
+    "art": "hintergrund",
+    "breite": 292,
+    "hoehe": 532
   },
   "kontor/kontor-1": {
-    "datei": "platzhalter/kontor/kontor-1.svg",
+    "datei": "kontor/kontor-1.webp",
     "art": "hintergrund",
     "breite": 1600,
     "hoehe": 900,
-    "platzhalter": true
+    "quelle": "werkzeuge/raeume: kontor-innen-1-s1"
   },
   "kontor/kontor-2": {
-    "datei": "platzhalter/kontor/kontor-2.svg",
+    "datei": "kontor/kontor-2.webp",
     "art": "hintergrund",
     "breite": 1600,
     "hoehe": 900,
-    "platzhalter": true
+    "quelle": "werkzeuge/raeume: kontor-innen-2-s2"
   },
   "kontor/kontor-3": {
-    "datei": "platzhalter/kontor/kontor-3.svg",
+    "datei": "kontor/kontor-3.webp",
     "art": "hintergrund",
     "breite": 1600,
     "hoehe": 900,
-    "platzhalter": true
+    "quelle": "werkzeuge/raeume: kontor-innen-3-s1"
   },
   "labor/abakus": {
     "datei": "labor/abakus.webp",
     "art": "sprite",
-    "breite": 356,
-    "hoehe": 360,
+    "breite": 296,
+    "hoehe": 300,
     "fuss": [
-      0.4972,
-      0.9972
+      0.4983,
+      0.9967
     ],
     "stand": [
-      0.0028,
-      0.9972
+      0.0034,
+      1.0
     ],
     "schwerpunkt": [
-      0.4986,
-      0.5271
+      0.4984,
+      0.527
     ],
-    "quelle": "Spike raumansicht, Verfahren B: assets/labor/neu-abakus.webp (Stand 2026-11-07)"
+    "quelle": "werkzeuge/raeume: spike:neu2-abakus-s1",
+    "schattenVersatz": [
+      -5,
+      277
+    ],
+    "schatten": "labor/abakus-schatten"
+  },
+  "labor/abakus-schatten": {
+    "datei": "labor/abakus-schatten.webp",
+    "art": "schatten",
+    "breite": 382,
+    "hoehe": 87
+  },
+  "labor/blutprobenkasten": {
+    "datei": "labor/blutprobenkasten.webp",
+    "art": "sprite",
+    "breite": 299,
+    "hoehe": 300,
+    "fuss": [
+      0.4983,
+      1.0
+    ],
+    "stand": [
+      0.0067,
+      0.9933
+    ],
+    "schwerpunkt": [
+      0.5016,
+      0.5215
+    ],
+    "quelle": "werkzeuge/raeume: blutprobenkasten-s1",
+    "schattenVersatz": [
+      2,
+      278
+    ],
+    "schatten": "labor/blutprobenkasten-schatten"
+  },
+  "labor/blutprobenkasten-schatten": {
+    "datei": "labor/blutprobenkasten-schatten.webp",
+    "art": "schatten",
+    "breite": 377,
+    "hoehe": 87
   },
   "labor/farbkundler": {
     "datei": "labor/farbkundler.webp",
@@ -385,6 +1169,238 @@
     ],
     "quelle": "Spike raumansicht, Verfahren B: assets/labor/neu-farbkundler.webp (Stand 2026-11-07)"
   },
+  "labor/insitu/labor-1-erbfolgeAbakus": {
+    "datei": "labor/insitu/labor-1-erbfolgeAbakus.webp",
+    "art": "sprite",
+    "breite": 115,
+    "hoehe": 108,
+    "fuss": [
+      0.4237,
+      0.9907
+    ],
+    "stand": [
+      0.0087,
+      0.887
+    ],
+    "schwerpunkt": [
+      0.5029,
+      0.4763
+    ],
+    "schattenVersatz": [
+      -12,
+      -9
+    ],
+    "schatten": "labor/insitu/labor-1-erbfolgeAbakus-schatten"
+  },
+  "labor/insitu/labor-1-erbfolgeAbakus-schatten": {
+    "datei": "labor/insitu/labor-1-erbfolgeAbakus-schatten.webp",
+    "art": "schatten",
+    "breite": 231,
+    "hoehe": 171
+  },
+  "labor/insitu/labor-1-messstand": {
+    "datei": "labor/insitu/labor-1-messstand.webp",
+    "art": "sprite",
+    "breite": 214,
+    "hoehe": 251,
+    "fuss": [
+      0.4977,
+      0.996
+    ],
+    "stand": [
+      0.0047,
+      0.9953
+    ],
+    "schwerpunkt": [
+      0.4954,
+      0.6025
+    ],
+    "schattenVersatz": [
+      -116,
+      -14
+    ],
+    "schatten": "labor/insitu/labor-1-messstand-schatten"
+  },
+  "labor/insitu/labor-1-messstand-schatten": {
+    "datei": "labor/insitu/labor-1-messstand-schatten.webp",
+    "art": "schatten",
+    "breite": 335,
+    "hoehe": 399
+  },
+  "labor/insitu/labor-1-pigmentprisma": {
+    "datei": "labor/insitu/labor-1-pigmentprisma.webp",
+    "art": "sprite",
+    "breite": 88,
+    "hoehe": 110,
+    "fuss": [
+      0.4943,
+      0.9909
+    ],
+    "stand": [
+      0.0114,
+      0.9886
+    ],
+    "schwerpunkt": [
+      0.4208,
+      0.605
+    ],
+    "schattenVersatz": [
+      -8,
+      -6
+    ],
+    "schatten": "labor/insitu/labor-1-pigmentprisma-schatten"
+  },
+  "labor/insitu/labor-1-pigmentprisma-schatten": {
+    "datei": "labor/insitu/labor-1-pigmentprisma-schatten.webp",
+    "art": "schatten",
+    "breite": 144,
+    "hoehe": 171
+  },
+  "labor/insitu/labor-2-erbfolgeAbakus": {
+    "datei": "labor/insitu/labor-2-erbfolgeAbakus.webp",
+    "art": "sprite",
+    "breite": 114,
+    "hoehe": 108,
+    "fuss": [
+      0.4601,
+      0.9907
+    ],
+    "stand": [
+      0.0526,
+      0.8596
+    ],
+    "schwerpunkt": [
+      0.4872,
+      0.4675
+    ],
+    "schattenVersatz": [
+      -15,
+      6
+    ],
+    "schatten": "labor/insitu/labor-2-erbfolgeAbakus-schatten"
+  },
+  "labor/insitu/labor-2-erbfolgeAbakus-schatten": {
+    "datei": "labor/insitu/labor-2-erbfolgeAbakus-schatten.webp",
+    "art": "schatten",
+    "breite": 158,
+    "hoehe": 140
+  },
+  "labor/insitu/labor-2-messstand": {
+    "datei": "labor/insitu/labor-2-messstand.webp",
+    "art": "sprite",
+    "breite": 210,
+    "hoehe": 261,
+    "fuss": [
+      0.4929,
+      0.9962
+    ],
+    "stand": [
+      0.0048,
+      0.9952
+    ],
+    "schwerpunkt": [
+      0.5115,
+      0.6039
+    ],
+    "schattenVersatz": [
+      -13,
+      -11
+    ],
+    "schatten": "labor/insitu/labor-2-messstand-schatten"
+  },
+  "labor/insitu/labor-2-messstand-schatten": {
+    "datei": "labor/insitu/labor-2-messstand-schatten.webp",
+    "art": "schatten",
+    "breite": 253,
+    "hoehe": 317
+  },
+  "labor/insitu/labor-2-pigmentprisma": {
+    "datei": "labor/insitu/labor-2-pigmentprisma.webp",
+    "art": "sprite",
+    "breite": 88,
+    "hoehe": 100,
+    "fuss": [
+      0.4943,
+      0.99
+    ],
+    "stand": [
+      0.0114,
+      0.9886
+    ],
+    "schwerpunkt": [
+      0.4093,
+      0.6094
+    ],
+    "schattenVersatz": [
+      -7,
+      -9
+    ],
+    "schatten": "labor/insitu/labor-2-pigmentprisma-schatten"
+  },
+  "labor/insitu/labor-2-pigmentprisma-schatten": {
+    "datei": "labor/insitu/labor-2-pigmentprisma-schatten.webp",
+    "art": "schatten",
+    "breite": 120,
+    "hoehe": 143
+  },
+  "labor/insitu/labor-2-tieraerztin": {
+    "datei": "labor/insitu/labor-2-tieraerztin.webp",
+    "art": "sprite",
+    "breite": 139,
+    "hoehe": 378,
+    "fuss": [
+      0.3597,
+      0.9974
+    ],
+    "stand": [
+      0.0072,
+      0.9928
+    ],
+    "schwerpunkt": [
+      0.5155,
+      0.5334
+    ],
+    "schattenVersatz": [
+      -26,
+      -6
+    ],
+    "schatten": "labor/insitu/labor-2-tieraerztin-schatten"
+  },
+  "labor/insitu/labor-2-tieraerztin-schatten": {
+    "datei": "labor/insitu/labor-2-tieraerztin-schatten.webp",
+    "art": "schatten",
+    "breite": 180,
+    "hoehe": 430
+  },
+  "labor/insitu/labor-3-pigmentprisma": {
+    "datei": "labor/insitu/labor-3-pigmentprisma.webp",
+    "art": "sprite",
+    "breite": 60,
+    "hoehe": 73,
+    "fuss": [
+      0.4917,
+      0.9863
+    ],
+    "stand": [
+      0.0167,
+      0.9833
+    ],
+    "schwerpunkt": [
+      0.491,
+      0.5957
+    ],
+    "schattenVersatz": [
+      -6,
+      -10
+    ],
+    "schatten": "labor/insitu/labor-3-pigmentprisma-schatten"
+  },
+  "labor/insitu/labor-3-pigmentprisma-schatten": {
+    "datei": "labor/insitu/labor-3-pigmentprisma-schatten.webp",
+    "art": "schatten",
+    "breite": 100,
+    "hoehe": 114
+  },
   "labor/labor-1": {
     "datei": "labor/labor-1.webp",
     "art": "hintergrund",
@@ -398,6 +1414,13 @@
     "breite": 1600,
     "hoehe": 900,
     "quelle": "Spike raumansicht: labor-innen-2-s1"
+  },
+  "labor/labor-3": {
+    "datei": "labor/labor-3.webp",
+    "art": "hintergrund",
+    "breite": 1600,
+    "hoehe": 900,
+    "quelle": "werkzeuge/raeume: labor-innen-3-s3"
   },
   "labor/messstand": {
     "datei": "labor/messstand.webp",
@@ -416,71 +1439,690 @@
       0.5051,
       0.6278
     ],
-    "quelle": "Spike raumansicht, Verfahren B: assets/labor/neu-messstand.webp (Stand 2026-11-07)"
+    "quelle": "werkzeuge/raeume: spike:neu2-messstand-s2",
+    "schattenVersatz": [
+      0,
+      436
+    ],
+    "schatten": "labor/messstand-schatten"
+  },
+  "labor/messstand-schatten": {
+    "datei": "labor/messstand-schatten.webp",
+    "art": "schatten",
+    "breite": 412,
+    "hoehe": 116
   },
   "labor/pigmentprisma": {
     "datei": "labor/pigmentprisma.webp",
     "art": "sprite",
-    "breite": 231,
-    "hoehe": 380,
+    "breite": 182,
+    "hoehe": 300,
     "fuss": [
-      0.4848,
-      0.9974
+      0.4863,
+      0.9967
     ],
     "stand": [
-      0.0043,
-      0.9697
+      0.0055,
+      0.9725
     ],
     "schwerpunkt": [
-      0.4947,
-      0.6092
+      0.4941,
+      0.6089
     ],
-    "quelle": "Spike raumansicht, Verfahren B: assets/labor/neu-pigmentprisma.webp (Stand 2026-11-07)"
+    "quelle": "werkzeuge/raeume: spike:neu2-pigmentprisma-s2",
+    "schattenVersatz": [
+      -5,
+      285
+    ],
+    "schatten": "labor/pigmentprisma-schatten"
+  },
+  "labor/pigmentprisma-schatten": {
+    "datei": "labor/pigmentprisma-schatten.webp",
+    "art": "schatten",
+    "breite": 231,
+    "hoehe": 78
   },
   "labor/schierlampe": {
     "datei": "labor/schierlampe.webp",
     "art": "sprite",
-    "breite": 171,
-    "hoehe": 360,
+    "breite": 142,
+    "hoehe": 300,
     "fuss": [
-      0.5029,
-      0.9972
+      0.4895,
+      1.0
     ],
     "stand": [
       0.0,
       1.0
     ],
     "schwerpunkt": [
-      0.4993,
-      0.5999
+      0.4987,
+      0.5996
     ],
-    "quelle": "Spike raumansicht, Verfahren B: assets/labor/neu-schierlampe.webp (Stand 2026-11-07)"
+    "quelle": "werkzeuge/raeume: spike:neu2-schierlampe-s2",
+    "schattenVersatz": [
+      -6,
+      181
+    ],
+    "schatten": "labor/schierlampe-schatten"
+  },
+  "labor/schierlampe-schatten": {
+    "datei": "labor/schierlampe-schatten.webp",
+    "art": "schatten",
+    "breite": 252,
+    "hoehe": 134
+  },
+  "labor/talentspaeher": {
+    "datei": "labor/talentspaeher.webp",
+    "art": "sprite",
+    "breite": 217,
+    "hoehe": 620,
+    "fuss": [
+      0.7465,
+      0.9984
+    ],
+    "stand": [
+      0.0922,
+      0.8341
+    ],
+    "schwerpunkt": [
+      0.501,
+      0.4667
+    ],
+    "quelle": "werkzeuge/raeume: rudi-s2",
+    "schattenVersatz": [
+      26,
+      605
+    ],
+    "schatten": "labor/talentspaeher-schatten"
+  },
+  "labor/talentspaeher-schatten": {
+    "datei": "labor/talentspaeher-schatten.webp",
+    "art": "schatten",
+    "breite": 327,
+    "hoehe": 136
   },
   "labor/tieraerztin": {
     "datei": "labor/tieraerztin.webp",
     "art": "sprite",
-    "breite": 205,
-    "hoehe": 640,
+    "breite": 199,
+    "hoehe": 620,
     "fuss": [
-      0.278,
+      0.2764,
       1.0
     ],
     "stand": [
-      0.2098,
-      0.7463
+      0.2111,
+      0.7487
     ],
     "schwerpunkt": [
       0.4742,
       0.5043
     ],
-    "quelle": "Spike raumansicht, Verfahren B: assets/labor/neu-tieraerztin.webp (Stand 2026-11-07)"
+    "quelle": "werkzeuge/raeume: spike:neu2-tieraerztin-s1",
+    "schattenVersatz": [
+      33,
+      609
+    ],
+    "schatten": "labor/tieraerztin-schatten"
+  },
+  "labor/tieraerztin-schatten": {
+    "datei": "labor/tieraerztin-schatten.webp",
+    "art": "schatten",
+    "breite": 297,
+    "hoehe": 133
+  },
+  "portraets/feinmechaniker": {
+    "datei": "portraets/feinmechaniker.webp",
+    "art": "sprite",
+    "breite": 560,
+    "hoehe": 525,
+    "fuss": [
+      0.4893,
+      1.0
+    ],
+    "stand": [
+      0.0036,
+      0.9804
+    ],
+    "schwerpunkt": [
+      0.4868,
+      0.63
+    ],
+    "quelle": "werkzeuge/raeume: geraetehaendler-portraet-s1"
+  },
+  "portraets/flugjockey-ilka": {
+    "datei": "portraets/flugjockey-ilka.webp",
+    "art": "sprite",
+    "breite": 414,
+    "hoehe": 560,
+    "fuss": [
+      0.4792,
+      1.0
+    ],
+    "stand": [
+      0.0024,
+      0.9976
+    ],
+    "schwerpunkt": [
+      0.4833,
+      0.6008
+    ],
+    "quelle": "werkzeuge/raeume: ilka-portraet-s2"
+  },
+  "portraets/flugjockey-wendel": {
+    "datei": "portraets/flugjockey-wendel.webp",
+    "art": "sprite",
+    "breite": 505,
+    "hoehe": 560,
+    "fuss": [
+      0.498,
+      1.0
+    ],
+    "stand": [
+      0.004,
+      0.9941
+    ],
+    "schwerpunkt": [
+      0.488,
+      0.6189
+    ],
+    "quelle": "werkzeuge/raeume: wendel-portraet-s2"
+  },
+  "portraets/haendlerin": {
+    "datei": "portraets/haendlerin.webp",
+    "art": "sprite",
+    "breite": 553,
+    "hoehe": 560,
+    "fuss": [
+      0.5,
+      1.0
+    ],
+    "stand": [
+      0.0036,
+      0.9982
+    ],
+    "schwerpunkt": [
+      0.4951,
+      0.5994
+    ],
+    "quelle": "werkzeuge/raeume: haendlerin-portraet-s1"
+  },
+  "portraets/handlerin-ammerland": {
+    "datei": "portraets/handlerin-ammerland.webp",
+    "art": "sprite",
+    "breite": 465,
+    "hoehe": 560,
+    "fuss": [
+      0.5,
+      1.0
+    ],
+    "stand": [
+      0.0043,
+      1.0
+    ],
+    "schwerpunkt": [
+      0.483,
+      0.6126
+    ],
+    "quelle": "werkzeuge/raeume: ammerland-portraet-s1"
+  },
+  "portraets/stallbursche": {
+    "datei": "portraets/stallbursche.webp",
+    "art": "sprite",
+    "breite": 497,
+    "hoehe": 560,
+    "fuss": [
+      0.5,
+      1.0
+    ],
+    "stand": [
+      0.006,
+      0.996
+    ],
+    "schwerpunkt": [
+      0.4792,
+      0.6053
+    ],
+    "quelle": "werkzeuge/raeume: jost-portraet-s1"
+  },
+  "portraets/talentspaeher-rudi": {
+    "datei": "portraets/talentspaeher-rudi.webp",
+    "art": "sprite",
+    "breite": 546,
+    "hoehe": 560,
+    "fuss": [
+      0.4991,
+      1.0
+    ],
+    "stand": [
+      0.0018,
+      0.9982
+    ],
+    "schwerpunkt": [
+      0.4868,
+      0.6104
+    ],
+    "quelle": "werkzeuge/raeume: rudi-portraet-s2"
+  },
+  "portraets/talentspaeherin-marga": {
+    "datei": "portraets/talentspaeherin-marga.webp",
+    "art": "sprite",
+    "breite": 442,
+    "hoehe": 560,
+    "fuss": [
+      0.5,
+      1.0
+    ],
+    "stand": [
+      0.0023,
+      1.0
+    ],
+    "schwerpunkt": [
+      0.4833,
+      0.625
+    ],
+    "quelle": "werkzeuge/raeume: marga-portraet-s2"
+  },
+  "portraets/tieraerztin-hella": {
+    "datei": "portraets/tieraerztin-hella.webp",
+    "art": "sprite",
+    "breite": 457,
+    "hoehe": 560,
+    "fuss": [
+      0.4978,
+      1.0
+    ],
+    "stand": [
+      0.0044,
+      0.9978
+    ],
+    "schwerpunkt": [
+      0.4841,
+      0.6115
+    ],
+    "quelle": "werkzeuge/raeume: hella-portraet-s2"
+  },
+  "portraets/vermittlerin": {
+    "datei": "portraets/vermittlerin.webp",
+    "art": "sprite",
+    "breite": 406,
+    "hoehe": 560,
+    "fuss": [
+      0.5012,
+      1.0
+    ],
+    "stand": [
+      0.0074,
+      0.9975
+    ],
+    "schwerpunkt": [
+      0.4954,
+      0.612
+    ],
+    "quelle": "werkzeuge/raeume: vermittlerin-portraet-s2"
+  },
+  "requisiten/ball": {
+    "datei": "requisiten/ball.webp",
+    "art": "sprite",
+    "breite": 245,
+    "hoehe": 260,
+    "fuss": [
+      0.498,
+      0.9923
+    ],
+    "stand": [
+      0.2122,
+      0.8
+    ],
+    "schwerpunkt": [
+      0.4997,
+      0.4853
+    ],
+    "quelle": "werkzeuge/raeume: spielzeug-s1",
+    "schattenVersatz": [
+      -1,
+      243
+    ],
+    "schatten": "requisiten/ball-schatten"
+  },
+  "requisiten/ball-schatten": {
+    "datei": "requisiten/ball-schatten.webp",
+    "art": "schatten",
+    "breite": 273,
+    "hoehe": 86
+  },
+  "requisiten/bauschild": {
+    "datei": "requisiten/bauschild.webp",
+    "art": "sprite",
+    "breite": 202,
+    "hoehe": 220,
+    "fuss": [
+      0.3317,
+      0.9955
+    ],
+    "stand": [
+      0.2822,
+      0.8317
+    ],
+    "schwerpunkt": [
+      0.5086,
+      0.5375
+    ],
+    "quelle": "werkzeuge/raeume: spike:bauplatz-v2-s2",
+    "schattenVersatz": [
+      15,
+      125
+    ],
+    "schatten": "requisiten/bauschild-schatten"
+  },
+  "requisiten/bauschild-schatten": {
+    "datei": "requisiten/bauschild-schatten.webp",
+    "art": "schatten",
+    "breite": 226,
+    "hoehe": 109
+  },
+  "requisiten/bilderrahmen": {
+    "datei": "requisiten/bilderrahmen.webp",
+    "art": "sprite",
+    "breite": 283,
+    "hoehe": 320,
+    "fuss": [
+      0.4958,
+      1.0
+    ],
+    "stand": [
+      0.0071,
+      0.9929
+    ],
+    "schwerpunkt": [
+      0.5008,
+      0.4987
+    ],
+    "quelle": "werkzeuge/raeume: bilderrahmen-s1"
+  },
+  "requisiten/buerste": {
+    "datei": "requisiten/buerste.webp",
+    "art": "sprite",
+    "breite": 260,
+    "hoehe": 99,
+    "fuss": [
+      0.5228,
+      1.0
+    ],
+    "stand": [
+      0.2077,
+      0.8154
+    ],
+    "schwerpunkt": [
+      0.5017,
+      0.4947
+    ],
+    "quelle": "werkzeuge/raeume: buerste-s1",
+    "schattenVersatz": [
+      -6,
+      84
+    ],
+    "schatten": "requisiten/buerste-schatten"
+  },
+  "requisiten/buerste-schatten": {
+    "datei": "requisiten/buerste-schatten.webp",
+    "art": "schatten",
+    "breite": 280,
+    "hoehe": 52
+  },
+  "requisiten/lebensbuch": {
+    "datei": "requisiten/lebensbuch.webp",
+    "art": "sprite",
+    "breite": 176,
+    "hoehe": 220,
+    "fuss": [
+      0.1847,
+      1.0
+    ],
+    "stand": [
+      0.1193,
+      0.2557
+    ],
+    "schwerpunkt": [
+      0.4962,
+      0.4569
+    ],
+    "quelle": "werkzeuge/raeume: lebensbuch-s1",
+    "schattenVersatz": [
+      -6,
+      206
+    ],
+    "schatten": "requisiten/lebensbuch-schatten"
+  },
+  "requisiten/lebensbuch-schatten": {
+    "datei": "requisiten/lebensbuch-schatten.webp",
+    "art": "schatten",
+    "breite": 201,
+    "hoehe": 77
+  },
+  "requisiten/nest-hinten": {
+    "datei": "requisiten/nest-hinten.webp",
+    "art": "sprite",
+    "breite": 380,
+    "hoehe": 351,
+    "fuss": [
+      0.5665,
+      0.9972
+    ],
+    "stand": [
+      0.2132,
+      0.7974
+    ],
+    "schwerpunkt": [
+      0.4989,
+      0.4984
+    ],
+    "schattenVersatz": [
+      54,
+      217
+    ],
+    "schatten": "requisiten/nest-hinten-schatten"
+  },
+  "requisiten/nest-hinten-schatten": {
+    "datei": "requisiten/nest-hinten-schatten.webp",
+    "art": "schatten",
+    "breite": 422,
+    "hoehe": 153
+  },
+  "requisiten/nest-vorn": {
+    "datei": "requisiten/nest-vorn.webp",
+    "art": "sprite",
+    "breite": 380,
+    "hoehe": 351,
+    "fuss": [
+      0.5665,
+      0.9972
+    ],
+    "stand": [
+      0.2132,
+      0.7974
+    ],
+    "schwerpunkt": [
+      0.5038,
+      0.7148
+    ]
+  },
+  "requisiten/pergament": {
+    "datei": "requisiten/pergament.webp",
+    "art": "sprite",
+    "breite": 158,
+    "hoehe": 220,
+    "fuss": [
+      0.4778,
+      0.9955
+    ],
+    "stand": [
+      0.0127,
+      1.0
+    ],
+    "schwerpunkt": [
+      0.4933,
+      0.5116
+    ],
+    "quelle": "werkzeuge/raeume: pergament-s2"
+  },
+  "requisiten/pokal-gold": {
+    "datei": "requisiten/pokal-gold.webp",
+    "art": "sprite",
+    "breite": 136,
+    "hoehe": 200,
+    "fuss": [
+      0.5,
+      1.0
+    ],
+    "stand": [
+      0.1985,
+      0.8088
+    ],
+    "schwerpunkt": [
+      0.4968,
+      0.4584
+    ],
+    "quelle": "werkzeuge/raeume: pokal-gold-s1",
+    "schattenVersatz": [
+      22,
+      191
+    ],
+    "schatten": "requisiten/pokal-gold-schatten"
+  },
+  "requisiten/pokal-gold-schatten": {
+    "datei": "requisiten/pokal-gold-schatten.webp",
+    "art": "schatten",
+    "breite": 163,
+    "hoehe": 50
+  },
+  "requisiten/rosette-bronze": {
+    "datei": "requisiten/rosette-bronze.webp",
+    "art": "sprite",
+    "breite": 81,
+    "hoehe": 160,
+    "fuss": [
+      0.4656,
+      1.0
+    ],
+    "stand": [
+      0.0864,
+      0.9259
+    ],
+    "schwerpunkt": [
+      0.4914,
+      0.4299
+    ],
+    "quelle": "werkzeuge/raeume: rosette-bronze-s2",
+    "schattenVersatz": [
+      4,
+      152
+    ],
+    "schatten": "requisiten/rosette-bronze-schatten"
+  },
+  "requisiten/rosette-bronze-schatten": {
+    "datei": "requisiten/rosette-bronze-schatten.webp",
+    "art": "schatten",
+    "breite": 113,
+    "hoehe": 43
+  },
+  "requisiten/rosette-silber": {
+    "datei": "requisiten/rosette-silber.webp",
+    "art": "sprite",
+    "breite": 81,
+    "hoehe": 160,
+    "fuss": [
+      0.4656,
+      1.0
+    ],
+    "stand": [
+      0.0864,
+      0.9259
+    ],
+    "schwerpunkt": [
+      0.4913,
+      0.4302
+    ],
+    "quelle": "werkzeuge/raeume: rosette-silber-s2",
+    "schattenVersatz": [
+      4,
+      152
+    ],
+    "schatten": "requisiten/rosette-silber-schatten"
+  },
+  "requisiten/rosette-silber-schatten": {
+    "datei": "requisiten/rosette-silber-schatten.webp",
+    "art": "schatten",
+    "breite": 112,
+    "hoehe": 43
+  },
+  "requisiten/sattel": {
+    "datei": "requisiten/sattel.webp",
+    "art": "sprite",
+    "breite": 279,
+    "hoehe": 380,
+    "fuss": [
+      0.4821,
+      1.0
+    ],
+    "stand": [
+      0.0824,
+      0.9068
+    ],
+    "schwerpunkt": [
+      0.5067,
+      0.5148
+    ],
+    "quelle": "werkzeuge/raeume: sattel-s1",
+    "schattenVersatz": [
+      12,
+      361
+    ],
+    "schatten": "requisiten/sattel-schatten"
+  },
+  "requisiten/sattel-schatten": {
+    "datei": "requisiten/sattel-schatten.webp",
+    "art": "schatten",
+    "breite": 295,
+    "hoehe": 117
+  },
+  "requisiten/strohlager": {
+    "datei": "requisiten/strohlager.webp",
+    "art": "sprite",
+    "breite": 360,
+    "hoehe": 187,
+    "fuss": [
+      0.6292,
+      0.984
+    ],
+    "stand": [
+      0.0139,
+      0.9944
+    ],
+    "schwerpunkt": [
+      0.4993,
+      0.5197
+    ],
+    "quelle": "werkzeuge/raeume: strohlager-s1",
+    "schattenVersatz": [
+      10,
+      102
+    ],
+    "schatten": "requisiten/strohlager-schatten"
+  },
+  "requisiten/strohlager-schatten": {
+    "datei": "requisiten/strohlager-schatten.webp",
+    "art": "schatten",
+    "breite": 410,
+    "hoehe": 105
   },
   "stadt/stadt": {
-    "datei": "platzhalter/stadt/stadt.svg",
+    "datei": "stadt/stadt.webp",
     "art": "hintergrund",
-    "breite": 1600,
+    "breite": 2607,
     "hoehe": 900,
-    "platzhalter": true
+    "quelle": "werkzeuge/raeume: markt-ohne-schrift-s1"
   },
   "stall/stall-1": {
     "datei": "stall/stall-1.webp",
@@ -492,130 +2134,196 @@
   "stall/stall-2": {
     "datei": "stall/stall-2.webp",
     "art": "hintergrund",
-    "breite": 1600,
+    "breite": 2748,
     "hoehe": 900,
-    "quelle": "Spike raumansicht: stall-innen-2-s1"
+    "quelle": "werkzeuge/raeume: stall-2-fuenf-s1"
   },
   "stall/stall-3": {
     "datei": "stall/stall-3.webp",
     "art": "hintergrund",
-    "breite": 2607,
+    "breite": 3809,
     "hoehe": 900,
-    "quelle": "Spike raumansicht: stall-innen-3-pano-s3"
+    "quelle": "werkzeuge/raeume: stall-3-acht-skizze-s3"
   },
   "stall/trog-beeren": {
     "datei": "stall/trog-beeren.webp",
     "art": "sprite",
-    "breite": 340,
-    "hoehe": 208,
+    "breite": 300,
+    "hoehe": 184,
     "fuss": [
-      0.1868,
+      0.19,
       1.0
     ],
     "stand": [
-      0.1265,
-      0.2471
+      0.1267,
+      0.25
     ],
     "schwerpunkt": [
-      0.4859,
-      0.4408
+      0.4857,
+      0.4404
     ],
-    "quelle": "Spike raumansicht: trog-beeren-ref-s1"
+    "quelle": "werkzeuge/raeume: spike:trog-beeren-ref-s1",
+    "schattenVersatz": [
+      33,
+      98
+    ],
+    "schatten": "stall/trog-beeren-schatten"
+  },
+  "stall/trog-beeren-schatten": {
+    "datei": "stall/trog-beeren-schatten.webp",
+    "art": "schatten",
+    "breite": 345,
+    "hoehe": 98
   },
   "stall/trog-erz": {
     "datei": "stall/trog-erz.webp",
     "art": "sprite",
-    "breite": 340,
-    "hoehe": 208,
+    "breite": 300,
+    "hoehe": 184,
     "fuss": [
-      0.1868,
+      0.19,
       1.0
     ],
     "stand": [
-      0.1265,
-      0.2471
+      0.1267,
+      0.25
     ],
     "schwerpunkt": [
-      0.486,
-      0.4408
+      0.4858,
+      0.4405
     ],
-    "quelle": "Spike raumansicht: trog-erz-ref-s1"
+    "quelle": "werkzeuge/raeume: spike:trog-erz-ref-s1",
+    "schattenVersatz": [
+      33,
+      98
+    ],
+    "schatten": "stall/trog-erz-schatten"
+  },
+  "stall/trog-erz-schatten": {
+    "datei": "stall/trog-erz-schatten.webp",
+    "art": "schatten",
+    "breite": 345,
+    "hoehe": 98
   },
   "stall/trog-fisch": {
     "datei": "stall/trog-fisch.webp",
     "art": "sprite",
-    "breite": 340,
-    "hoehe": 208,
+    "breite": 300,
+    "hoehe": 184,
     "fuss": [
-      0.1868,
+      0.19,
       1.0
     ],
     "stand": [
-      0.1265,
-      0.2471
+      0.1267,
+      0.25
     ],
     "schwerpunkt": [
-      0.486,
-      0.4408
+      0.4858,
+      0.4405
     ],
-    "quelle": "Spike raumansicht: trog-fisch-ref-s1"
+    "quelle": "werkzeuge/raeume: spike:trog-fisch-ref-s1",
+    "schattenVersatz": [
+      33,
+      98
+    ],
+    "schatten": "stall/trog-fisch-schatten"
+  },
+  "stall/trog-fisch-schatten": {
+    "datei": "stall/trog-fisch-schatten.webp",
+    "art": "schatten",
+    "breite": 345,
+    "hoehe": 98
   },
   "stall/trog-hammel": {
     "datei": "stall/trog-hammel.webp",
     "art": "sprite",
-    "breite": 340,
-    "hoehe": 209,
+    "breite": 300,
+    "hoehe": 184,
     "fuss": [
-      0.1853,
+      0.1883,
       1.0
     ],
     "stand": [
-      0.1265,
-      0.2471
+      0.1267,
+      0.25
     ],
     "schwerpunkt": [
-      0.4859,
-      0.4402
+      0.4857,
+      0.4398
     ],
-    "quelle": "Spike raumansicht: trog-hammel-s2"
+    "quelle": "werkzeuge/raeume: spike:trog-hammel-s2",
+    "schattenVersatz": [
+      33,
+      98
+    ],
+    "schatten": "stall/trog-hammel-schatten"
+  },
+  "stall/trog-hammel-schatten": {
+    "datei": "stall/trog-hammel-schatten.webp",
+    "art": "schatten",
+    "breite": 345,
+    "hoehe": 98
   },
   "stall/trog-kohle": {
     "datei": "stall/trog-kohle.webp",
     "art": "sprite",
-    "breite": 340,
-    "hoehe": 208,
+    "breite": 300,
+    "hoehe": 184,
     "fuss": [
-      0.1868,
+      0.19,
       1.0
     ],
     "stand": [
-      0.1265,
-      0.2471
+      0.1267,
+      0.25
     ],
     "schwerpunkt": [
-      0.486,
-      0.4408
+      0.4858,
+      0.4404
     ],
-    "quelle": "Spike raumansicht: trog-kohle-ref-s1"
+    "quelle": "werkzeuge/raeume: spike:trog-kohle-ref-s1",
+    "schattenVersatz": [
+      33,
+      98
+    ],
+    "schatten": "stall/trog-kohle-schatten"
+  },
+  "stall/trog-kohle-schatten": {
+    "datei": "stall/trog-kohle-schatten.webp",
+    "art": "schatten",
+    "breite": 345,
+    "hoehe": 98
   },
   "stall/trog-leer": {
     "datei": "stall/trog-leer.webp",
     "art": "sprite",
-    "breite": 340,
-    "hoehe": 208,
+    "breite": 300,
+    "hoehe": 184,
     "fuss": [
-      0.1868,
+      0.19,
       1.0
     ],
     "stand": [
-      0.1265,
-      0.2471
+      0.1267,
+      0.25
     ],
     "schwerpunkt": [
-      0.486,
-      0.4408
+      0.4858,
+      0.4405
     ],
-    "quelle": "Spike raumansicht: trog-leer-ref-s1"
+    "quelle": "werkzeuge/raeume: spike:trog-leer-ref-s1",
+    "schattenVersatz": [
+      33,
+      98
+    ],
+    "schatten": "stall/trog-leer-schatten"
+  },
+  "stall/trog-leer-schatten": {
+    "datei": "stall/trog-leer-schatten.webp",
+    "art": "schatten",
+    "breite": 345,
+    "hoehe": 98
   },
   "ui/ecke": {
     "datei": "ui/ecke.webp",

@@ -1,42 +1,93 @@
 /**
- * Kontor (Wohnhaus): Stube → Arbeitszimmer → Bibliothek. Noch Platzhalter-Skizzen (werkzeuge/platzhalter.py).
+ * Kontor (Wohnhaus): Stube → Arbeitszimmer → Bibliothek. Bilder aus werkzeuge/raeume (Stufe 2 und 3 als Bearbeitung
+ * der Stube, Möbel bleiben an ihrem Platz – Anker je Stufe um wenige Pixel verschoben).
  *
- * Anker: `post` (Poststapel auf dem Schreibtisch), `kalender` (Kalenderblatt), `ausblick` (Fensterausschnitt mit der
- * Jahreszeit), `pokal-1` … `pokal-12` (drei Fächer im Pokalschrank, je vier Plätze).
+ * Anker: `post` (Poststapel auf dem Schreibtisch), `kalender` (Kalenderblatt über dem gemalten Wandkalender), `ausblick`
+ * (Ausblick je Jahreszeit über der ganzen Fensterscheibe), `pokal-1` … `pokal-12` (drei Fächer im offenen Pokalschrank,
+ * je vier Plätze). Masken: Fenstersprossen und Vorhänge liegen über dem Ausblick.
  * Flächen: `schreibtisch`, `kalender`, `pokalschrank`, `truhe`, `regal`, `wandkarte`, `ausgang`.
+ * Weltmaßstab 0,78: Wandtäfelung 0,9 m = 225 px an der Rückwand.
  */
-import { istPlatzhalter } from '../bilder.ts';
-import type { Anker, Variante } from '../typen.ts';
+import type { Anker, Polygon, Variante } from '../typen.ts';
 
-const POKALE: Record<string, Anker> = {};
-for (const [fach, y] of [300, 450, 600].entries()) {
-  for (const [platz, x] of [1272, 1338, 1404, 1470].entries()) POKALE[`pokal-${fach * 4 + platz + 1}`] = { x, y, b: 52, h: 72 };
+const rechteck = (x0: number, y0: number, x1: number, y1: number): Polygon => [[x0, y0], [x1, y0], [x1, y1], [x0, y1]];
+
+/** Pokalschrank: Böden der drei offenen Fächer und vier Plätze je Fach. */
+function pokale(dx: number): Record<string, Anker> {
+  const a: Record<string, Anker> = {};
+  for (const [fach, y] of [222, 332, 437].entries()) {
+    for (const [platz, x] of [1370, 1415, 1460, 1505].entries()) a[`pokal-${fach * 4 + platz + 1}`] = { x: x + dx, y, b: 44, h: 64 };
+  }
+  return a;
 }
 
-const GEMEINSAM = {
-  breite: 1600,
-  weltmassstab: 0.78,
-  licht: { art: 'warm', x: 0.43, y: 0.2 },
-  masken: [],
-  anker: {
-    post: { x: 640, y: 646, b: 140, h: 120 },
-    kalender: { x: 460, y: 344, b: 108, h: 164 },
-    ausblick: { x: 685, y: 423, b: 236, h: 306 },
-    ...POKALE,
-  },
-  flaechen: {
-    regal: [[30, 70], [360, 70], [360, 630], [30, 630]],
-    kalender: [[400, 170], [520, 170], [520, 350], [400, 350]],
-    wandkarte: [[860, 130], [1150, 130], [1150, 360], [860, 360]],
-    pokalschrank: [[1220, 110], [1540, 110], [1540, 670], [1220, 670]],
-    schreibtisch: [[500, 640], [1060, 640], [1080, 666], [1060, 826], [500, 826], [480, 666]],
-    truhe: [[1164, 690], [1446, 690], [1440, 850], [1170, 850]],
-    ausgang: [[0, 872], [1600, 872], [1600, 900], [0, 900]],
-  },
-} as const satisfies Partial<Variante>;
+interface Lage {
+  readonly tisch: readonly [number, number];
+  readonly kalender: readonly [number, number, number, number];
+  readonly fenster: readonly [number, number, number, number];
+  readonly karte: readonly [number, number, number, number];
+  readonly truhe: readonly [number, number, number, number];
+  readonly regal: readonly [number, number, number, number];
+  readonly schrank: number;
+  /** Sprossen und Vorhänge vor der Scheibe (Prioritätsmasken über dem Ausblick). */
+  readonly vor_der_scheibe: readonly Polygon[];
+}
 
-export const KONTOR_1: Variante = { ...GEMEINSAM, id: 'kontor-1', hintergrund: { standard: 'kontor/kontor-1' }, platzhalter: istPlatzhalter('kontor/kontor-1') ? 'Stube: Platzhalter-Skizze' : undefined };
-export const KONTOR_2: Variante = { ...GEMEINSAM, id: 'kontor-2', hintergrund: { standard: 'kontor/kontor-2' }, platzhalter: istPlatzhalter('kontor/kontor-2') ? 'Arbeitszimmer: Platzhalter-Skizze' : undefined };
-export const KONTOR_3: Variante = { ...GEMEINSAM, id: 'kontor-3', hintergrund: { standard: 'kontor/kontor-3' }, platzhalter: istPlatzhalter('kontor/kontor-3') ? 'Bibliothek: Platzhalter-Skizze' : undefined };
+function kontor(stufe: number, l: Lage): Variante {
+  const [kx0, ky0, kx1, ky1] = l.kalender;
+  const [fx0, fy0, fx1, fy1] = l.fenster;
+  return {
+    id: `kontor-${stufe}`,
+    hintergrund: { standard: `kontor/kontor-${stufe}` },
+    breite: 1600,
+    weltmassstab: 0.78,
+    licht: { art: 'warm', x: 0.43, y: 0.2 },
+    masken: l.vor_der_scheibe,
+    anker: {
+      post: { x: l.tisch[0], y: l.tisch[1], b: 140, h: 120 },
+      kalender: { x: Math.round((kx0 + kx1) / 2), y: ky1, b: kx1 - kx0, h: ky1 - ky0 },
+      ausblick: { x: Math.round((fx0 + fx1) / 2), y: fy1, b: fx1 - fx0, h: fy1 - fy0 },
+      ...pokale(l.schrank),
+    },
+    flaechen: {
+      regal: rechteck(...l.regal),
+      kalender: rechteck(...l.kalender),
+      wandkarte: rechteck(...l.karte),
+      pokalschrank: rechteck(1310 + l.schrank, 100, 1562 + l.schrank, 720),
+      schreibtisch: [[380, 465], [1220, 465], [1222, 540], [1205, 812], [395, 812], [380, 540]],
+      truhe: rechteck(...l.truhe),
+      ausgang: rechteck(0, 872, 1600, 900),
+    },
+  };
+}
+
+const sprossen = (x0: number, x1: number, y0: number, y1: number, senkrecht: number, waagrecht: readonly number[]): Polygon[] => [
+  rechteck(senkrecht - 4, y0, senkrecht + 4, y1),
+  ...waagrecht.map((y) => rechteck(x0, y - 4, x1, y + 4)),
+];
+
+export const KONTOR_1: Variante = kontor(1, {
+  tisch: [600, 506], kalender: [828, 125, 1000, 330], fenster: [617, 117, 763, 383], karte: [230, 90, 540, 380],
+  truhe: [15, 570, 275, 810], regal: [0, 90, 135, 600], schrank: 0,
+  vor_der_scheibe: sprossen(617, 763, 117, 383, 690, [205, 301]),
+});
+export const KONTOR_2: Variante = kontor(2, {
+  tisch: [613, 514], kalender: [848, 128, 1015, 328], fenster: [617, 117, 763, 386], karte: [245, 93, 543, 380],
+  truhe: [30, 565, 285, 805], regal: [0, 95, 110, 600], schrank: -3,
+  vor_der_scheibe: [
+    ...sprossen(617, 763, 107, 386, 694, [206, 296]),
+    [[595, 100], [660, 100], [655, 180], [637, 250], [622, 320], [630, 392], [595, 392]],
+    [[718, 100], [775, 100], [775, 392], [760, 392], [762, 330], [750, 260], [735, 180]],
+  ],
+});
+export const KONTOR_3: Variante = kontor(3, {
+  tisch: [602, 517], kalender: [840, 124, 1010, 324], fenster: [617, 117, 763, 388], karte: [256, 94, 530, 380],
+  truhe: [0, 570, 270, 800], regal: [0, 10, 250, 580], schrank: 2,
+  vor_der_scheibe: [
+    ...sprossen(617, 763, 100, 388, 684, [205, 298]),
+    [[590, 95], [662, 95], [645, 180], [622, 250], [606, 330], [615, 394], [590, 394]],
+    [[708, 95], [775, 95], [775, 394], [760, 394], [757, 330], [748, 265], [728, 180]],
+  ],
+});
 
 export const KONTOR_VARIANTEN: readonly Variante[] = [KONTOR_1, KONTOR_2, KONTOR_3];

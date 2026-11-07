@@ -1,0 +1,18 @@
+{
+  "bild": "post-wenig",
+  "ziel": "kontor/post-wenig",
+  "seed": 2,
+  "breite": 1024,
+  "hoehe": 1024,
+  "transparent": true,
+  "referenzen": [
+    "post-mittel-s1"
+  ],
+  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+  "prompt": "This is an RGBA format image with transparency. Replace the contents: the same letters from the same viewpoint, but only two envelopes with red wax seals lie there, one on top of the other, no string, no parchment. Same painting style and lighting. The image has an alpha channel and a transparent background.",
+  "dauer": 22.6,
+  "differenz": 60.55,
+  "alpha_iou": 0.549,
+  "urteil": "ok",
+  "geaendert": 0.5299
+}

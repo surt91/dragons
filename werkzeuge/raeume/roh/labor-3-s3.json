@@ -1,0 +1,18 @@
+{
+  "bild": "labor-3",
+  "ziel": "hof/labor-3",
+  "seed": 3,
+  "breite": 1024,
+  "hoehe": 1024,
+  "transparent": true,
+  "referenzen": [
+    "spike:labor-2-ref-s1"
+  ],
+  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+  "prompt": "This is an RGBA format image with transparency. Upgrade this building to the next level: the same laboratory from the same viewpoint, with the same lighting and painting style, but much grander: the building is extended by a second storey of pale stone with large leaded windows, the round tower is taller with a bigger brass observatory dome and a large telescope, a small glass conservatory wing at the side, copper lightning rods and colourful banners. The image has an alpha channel and a transparent background.",
+  "dauer": 14.2,
+  "differenz": 59.88,
+  "alpha_iou": 0.754,
+  "urteil": "ok",
+  "geaendert": 0.4358
+}

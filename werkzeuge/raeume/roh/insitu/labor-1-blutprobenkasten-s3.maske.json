@@ -1,0 +1,49 @@
+{
+  "rechteck": [
+    117,
+    346,
+    388,
+    527
+  ],
+  "drift_ring": 6.3,
+  "drift_global": 7.43,
+  "registrierung": {
+    "massstab": 1.0,
+    "dx": 4,
+    "dy": 0,
+    "korrelation": 0.9934
+  },
+  "flaeche_geraet": 22345,
+  "soll_flaeche": 4356,
+  "flaeche_objekt": 7264,
+  "flaeche_umfeld": 30889,
+  "randberuehrung": 0.638,
+  "hintergrund_anteil": 0.002,
+  "unten": 471,
+  "oben": 362,
+  "mitte_x": 249,
+  "hoehe": 109,
+  "breite": 110,
+  "fuss_abstand": -11,
+  "mitte_abstand": 17,
+  "ok": true,
+  "bbox": [
+    184,
+    362,
+    295,
+    472
+  ],
+  "schatten_bbox": [
+    128,
+    346,
+    388,
+    525
+  ],
+  "glanz_bbox": [
+    175,
+    353,
+    304,
+    481
+  ],
+  "urteil": "Maske stößt an den Rand (64%)"
+}

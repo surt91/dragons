@@ -1,0 +1,17 @@
+{
+  "bild": "kontor-innen-3",
+  "ziel": "kontor/kontor-3",
+  "seed": 1,
+  "breite": 1664,
+  "hoehe": 928,
+  "transparent": false,
+  "referenzen": [
+    "kontor-innen-2-s2"
+  ],
+  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+  "prompt": "Upgrade this room to a grand library study: exactly the same composition, viewpoint and room layout; the same desk with a completely empty desktop, the same open trophy cabinet with empty shelves, the same chest, wall calendar, felt board and wall map. The bookshelf becomes a tall library wall full of books reaching up to the ceiling with a rolling ladder, a large globe stands beside it, a big ornate chandelier, rich red curtains. Same painting style and warm lighting.",
+  "dauer": 56.5,
+  "differenz": 16.65,
+  "urteil": "ok",
+  "geaendert": 0.0848
+}

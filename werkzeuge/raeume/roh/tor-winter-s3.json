@@ -1,0 +1,17 @@
+{
+  "bild": "tor-winter",
+  "ziel": "hof/tor-winter",
+  "seed": 3,
+  "breite": 1024,
+  "hoehe": 1024,
+  "transparent": true,
+  "referenzen": [
+    "tor-s1"
+  ],
+  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+  "prompt": "This is an RGBA format image with transparency. Winter version of this gate: a thick white layer of snow covers the little roof and the crossbeam, long icicles hang from the eaves, snow drifts around the base. Keep the gate, viewpoint and painting style exactly the same. The image has an alpha channel and a transparent background.",
+  "dauer": 26.4,
+  "differenz": 30.41,
+  "alpha_iou": 0.981,
+  "urteil": "ok"
+}

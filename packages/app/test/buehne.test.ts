@@ -163,9 +163,12 @@ describe('Schatten-Ebenen und Zeichenreihenfolge', () => {
 
   it('Bild-Objekte bekommen Kontakt- und Schlagschatten, gespiegelt mit gespiegelter Silhouette', async () => {
     const { bildSchatten, umfangMitSchatten } = await import('../src/raeume/ebenen.ts');
-    const o = { art: 'bild' as const, id: 't', bild: 'stall/trog-leer', x: 500, y: 800, b: 150, schatten: { breite: 1, hoehe: 0.2, schlag: { stauchung: 0.25, scher: 58, weich: 3, deckung: 0.5 } } };
+    // ein Sprite ohne Ebenenpaar (der Farbkundler hat keine Schatten-Ebene): Schatten aus dem Modell der Raumdaten
+    const o = { art: 'bild' as const, id: 't', bild: 'labor/farbkundler', x: 500, y: 800, b: 150, schatten: { breite: 1, hoehe: 0.2, schlag: { stauchung: 0.25, scher: 58, weich: 3, deckung: 0.5 } } };
     const lagen = bildSchatten(o);
     expect(lagen.map((l) => l.art)).toEqual(['kontakt', 'schlag']);
+    // mit Ebenenpaar ersetzt das gelieferte Schattenbild beide
+    expect(bildSchatten({ ...o, bild: 'stall/trog-leer' }).map((l) => l.art)).toEqual(['bild']);
     const schlag = lagen[1]!;
     // der Schlagschatten fällt nach vorn rechts (Licht von oben links)
     expect(schlag.umfang.y1).toBeGreaterThan(800);

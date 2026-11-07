@@ -1,0 +1,16 @@
+{
+  "raum": "labor",
+  "hintergrund": "3",
+  "anker": "wissenschaftler-tieraerztin",
+  "seed": 1,
+  "prompt": "Image 1 shows a room with a red rectangular frame drawn on it. Place the veterinarian woman from image 2 exactly inside the red frame, filling it: a friendly veterinarian woman in her forties in a practical brown dress with a leather apron, holding a leather medicine bag. Its lowest point stands on the floor at the bottom edge of the frame. Redraw it from the same elevated camera angle as the room, with matching warm lighting; it casts a soft shadow. Then remove the red frame completely and keep everything else in image 1 exactly unchanged.",
+  "referenzen": [
+    "labor-innen-3-s3 (mit rotem Zielrahmen 78×243 px)",
+    "spike:neu2-tieraerztin-s1"
+  ],
+  "sollgroesse": [
+    78,
+    243
+  ],
+  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors"
+}

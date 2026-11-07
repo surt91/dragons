@@ -1,0 +1,12 @@
+{
+  "bild": "kontor-innen-1",
+  "ziel": "kontor/kontor-1",
+  "seed": 1,
+  "breite": 1664,
+  "hoehe": 928,
+  "transparent": false,
+  "referenzen": [],
+  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+  "prompt": "Hand-painted 2D game art in a warm storybook illustration style with soft painterly shading and crisp detail, lit from the top-left by warm afternoon sunlight, rich but gentle colours, like a painted scene from a 1990s fantasy management game. Frontal view like a theatre stage: the back wall runs parallel to the image plane, the floor is visible in the lower third of the image, the camera is slightly elevated and looks a little downwards. Orderly, nearly symmetric composition, no people, no animals. The interior of a cosy small study in a half-timbered house, the home office of a dragon breeder. In the middle stands a sturdy wooden writing desk facing the viewer. On the back wall from left to right: a large framed wall map of a fantasy country, a window with a view of green hills, a big paper wall calendar with a grid of days, and an empty green felt board for prize rosettes. At the left wall a tall wooden bookshelf with only a few books; at the right wall an open wooden trophy cabinet with three empty shelves and no glass doors. A heavy iron-bound wooden chest stands on the floor at the front left. Wooden floorboards and a small rug. The desktop is completely empty and clear, the shelves of the trophy cabinet are empty, the felt board is empty.",
+  "dauer": 6.1
+}

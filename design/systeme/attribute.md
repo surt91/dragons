@@ -52,11 +52,22 @@ Welche Werte der Spieler genau sieht, hängt von seinen Geräten und Wissenschaf
 | Gelassenheit | Ruhe unter Beobachtung |
 | Ehrgeiz | Wille, vorne zu liegen |
 | Intelligenz | Lernrate für Training und Techniken |
-| Bindung | Beziehung zum Züchter; entsteht durch Pflege, nicht genetisch |
+| Bindung | Beziehung zum Züchter in vier Stufen; entsteht durch Zuwendung, nicht genetisch ([Drachenleben](drachenleben.md#bindung)) |
+
+Aus dem Wesen entstehen zusammen mit Aufzucht und Zufall die **Eigenheiten** eines Drachen ([Drachenleben](drachenleben.md#eigenheiten)).
+
+### Laufbahn (nicht genetisch)
+
+| Wert | Bedeutung |
+|---|---|
+| Erfahrung je Disziplin | wächst mit Starts und Training; bis zu +8 % auf den Basiswert im Wettbewerb |
+| Techniken | bis zu 4 aktive Manöver, Figuren oder Gesten; gelernt vom Coach, Mentor oder durch Üben |
+
+Details: [Laufbahn und Erfahrung](drachenleben.md#laufbahn-und-erfahrung)
 
 ### Zucht
 
-Fruchtbarkeit, Gelegegröße, Lebensdauer, Brutpflege-Instinkt.
+Fruchtbarkeit, Gelegegröße (1–3 Eier), Lebensdauer (Beginn von „Alt“ mit 10–16 Jahren), Brutpflege-Instinkt ([ADR 0007](../entscheidungen/0007-wenige-drachen-tiefe-bindung.md)).
 
 ## Attribute und Gene
 

@@ -6,10 +6,10 @@ Status: Entwurf · Überarbeitet nach dem [Konzept-Review](../reviews/2026-11-06
 
 **Zucht entscheidet, Können verfeinert.**
 
-Aus den Attributen des Drachen, seiner Tagesform und ggf. dem Rassestandard berechnet sich ein **Basiswert B**. Um diesen Basiswert liegt ein schmaler **Leistungskorridor**. Das Minispiel (oder der Coach) bestimmt nur, **wo im Korridor** das Ergebnis landet.
+Aus den Attributen des Drachen, seiner Erfahrung in der Disziplin, seiner Tagesform und ggf. dem Rassestandard berechnet sich ein **Basiswert B**. Um diesen Basiswert liegt ein schmaler **Leistungskorridor**. Das Minispiel (oder der Coach) bestimmt nur, **wo im Korridor** das Ergebnis landet.
 
 ```
-Basiswert   B  = f(Attribute, Tagesform, Standard)      // deterministisch
+Basiswert   B  = f(Attribute, Erfahrung, Tagesform, Standard)   // deterministisch
 Korridor       = [ B · (1 − u),  B · (1 + o) ]
 Leistung    p  ∈ [0, 1]                                  // aus Minispiel oder Coach
 Ergebnis       = Korridor_min + p · (Korridor_max − Korridor_min) + kleines Rauschen
@@ -22,9 +22,11 @@ Ergebnis       = Korridor_min + p · (Korridor_max − Korridor_min) + kleines R
 - **Kalibrierung der Minispiele**: Ein durchschnittlicher Spieler soll etwa `p ≈ 0,5` erreichen, ein geübter `p ≈ 0,8`. Die Coach-Formel ist darauf abgestimmt.
 - **Das Minispiel misst die Ausführungsqualität relativ zum eigenen Drachen**, nicht absolut. Mit einem langsamen Drachen kann man im Rennen-Minispiel trotzdem `p = 1` erreichen – schneller als sein Korridor erlaubt wird er dadurch aber nicht.
 
-### Idee: Bindung erweitert den Korridor nach oben
+### Erfahrung und Bindung
 
-Ein Drache, der seinem Züchter vertraut, setzt Kommandos besser um: Hohe Bindung erhöht `o` (z. B. von 10 % auf 15 %). Pflege wird dadurch auch für Wettbewerbe wichtig.
+- **Erfahrung** in der Disziplin hebt den Basiswert um bis zu +8 %. Ein erfahrener Veteran schlägt einen gleich begabten Neuling, aber keinen deutlich besser veranlagten ([Laufbahn](drachenleben.md#laufbahn-und-erfahrung)).
+- **Bindung erweitert den Korridor nach oben:** Ein Drache, der seinem Züchter vertraut, setzt Kommandos besser um. Ab der Stufe „Verbunden“ steigt `o` um 2 Prozentpunkte, bei „Seelenband“ um 4. Scheue Drachen setzen Kommandos unzuverlässig um ([Bindung](drachenleben.md#bindung)).
+- **Eigenheiten** verschieben einzelne Starts leicht (z. B. „Angeber“, „Lampenfieber“).
 
 ## Minispiel oder Coach
 
@@ -98,6 +100,7 @@ Kunstflug/Dressur, Lastenflug, Tauchen, Schatzsuche, **Staffeln** (Teamwettbewer
 ## Rahmen
 
 - **Ligen**: Dorfschau → Regionalmeisterschaft → Königliche Meisterschaft. Aufstieg über Ruf und Platzierungen.
-- **Altersklassen**: Jugendwettbewerbe für Halbstarke.
+- **Altersklassen**: Jugendwettbewerbe für Halbstarke, Veteranenklassen für Drachen ab 8 Jahren.
+- **Rivalen mit Gesichtern** treten mit ihren Aushängeschild-Drachen immer wieder an ([Drachenleben](drachenleben.md#rivalen-mit-gesichtern)).
 - **Startgebühren** und **Preisgelder**.
-- **Titel** werden im Stammbaum vermerkt („Ch. Glutherz vom Aschenhorst“) und steigern den Wert der Nachkommen.
+- **Titel** werden im Stammbaum vermerkt („Ch. Glutherz vom Aschenhorst“) und steigern den Wert der Nachkommen. Sichtbar werden sie als Pokal im Kontor und als Rosette an der Boxtür ([Raumansichten](../oberflaeche/raumansichten.md)).

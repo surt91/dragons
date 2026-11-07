@@ -36,7 +36,9 @@ Stand 2026-11-07:
 - [x] Darstellung mit einheitlicher Teilebibliothek für alle fünf Arten
 - [x] App-Gerüst, Design-System, Minispiele Ringvorführung und Flugrennen
 - [x] App an den Spielzustand anbinden (Seiten, Wochenablauf, Wettbewerbsablauf, Speichern); spielbar mit `npm run -w packages/app dev`
-- [ ] Balancing nach den [Befunden des ersten Durchlaufs](balancing.md)
+- [ ] Balancing nach den [Befunden des ersten Durchlaufs](balancing.md) – geht in Phase 4 auf
+
+Das erste Anspielen hat zur Neuausrichtung in Phase 4 geführt: weniger Drachen, mehr Drachenleben, Raumansichten statt Tabellen.
 
 Ein kleiner, aber vollständiger Spielausschnitt:
 
@@ -49,24 +51,47 @@ Ein kleiner, aber vollständiger Spielausschnitt:
 - Barrierefreiheit von Anfang an: Assistenzmodus für Minispiele, Farbgene immer auch mit Namen oder Symbol
 - Start-Gestüt mit Lehrgen als Grundlage für das Tutorial
 
-## Phase 4 – Kern-1.0
+## Phase 4 – Neuausrichtung: wenige Drachen, begehbares Gestüt *(in Arbeit)*
+
+Nach dem ersten Anspielen des Vertical Slice beschlossen ([ADR 0007](entscheidungen/0007-wenige-drachen-tiefe-bindung.md), [ADR 0008](entscheidungen/0008-begehbares-gestuet-raumansichten.md), [ADR 0009](entscheidungen/0009-technik-nach-neuausrichtung.md)). Ziel ist ein **zweiter Vertical Slice**: derselbe Inhalt wie Phase 3, aber mit wenigen Drachen, persönlicher Zuwendung und in Raumansichten spielbar.
+
+- [x] Konzept aktualisieren: [Vision](00-vision.md), [Drachenleben](systeme/drachenleben.md), [Raumansichten](oberflaeche/raumansichten.md), Systemdokumente
+- [ ] Spike Raumansichten: Übersicht mit Ausbaustufen, Labor und Stall mit dynamischen Requisiten (`prototypen/spikes/raumansicht/`)
+- [ ] Kern:
+  - neue Zahlen: 3 Boxen, Start mit Paar und Ei, Gelege 1–3, Legepause, Zuchtreife nach einem Jahr, Lebensdauer
+  - Bindung in Stufen, Stimmung, Tagewerke
+  - Eigenheiten und Vorlieben (erster Katalog mit etwa 12 Einträgen)
+  - Erfahrung je Disziplin, Lebensbuch, Wochenbericht als Briefe, Sonnenwiese
+- [ ] Darstellung: Posen (liegend, schlafend), Eier mit Schalenfarbe aus den Genen, Porträt-Ausschnitt
+- [ ] Werkzeug `werkzeuge/raeume/` und Grundausstattung an Bildern:
+  - Übersicht (Sommer, Winter), Stall, Bruthaus, Labor, Kontor, Stadt
+  - Gebäude der Stufen 1–2, Geräte und Wissenschaftler des Slice, Futtertröge
+- [ ] App:
+  - Bühne (Skalierung, Ebenen, Hotspots, Statuszeile, Mauszeiger), Raumbeschreibungen als Daten, Fenster im 90er-Stil
+  - die bisherigen Seiten werden Fenster in Räumen ([Umbau](oberflaeche/raumansichten.md#umbau-der-bestehenden-app))
+  - Barrierefreiheit: Hotspots hervorheben, Tastatur, Hotspot-Liste
+
+## Phase 5 – Kern-1.0
 
 Der verbindliche Mindestumfang eines vollständigen Spiels. Alles andere kommt erst danach.
 
 - 4 Arten: Glutdrache, Wyvern, Funkendrache, Lindwurm (mit verdeckten Flügelanlagen)
-- 4 Disziplinen: Schau, Rennen, Zielschießen und Kampf (rundenbasierte Kommandos)
-- Rivalen als einfache Tabellen-Simulation (die Linien „driften“, statt wirklich gezüchtet zu werden)
-- Expeditionen als Händler für Wildfänge mit zufälligem Genom
-- Markt mit Sättigung, Aufträge (inkl. Gebrauchskreuzungen), Deckdienste mit Limits, Stallplätze als Kapazitätsgrenze
+- 4 Disziplinen: Schau, Rennen, Zielschießen und Kampf (rundenbasierte Kommandos); Trainingsplatz mit Anlagen; Techniken; Jugend- und Veteranenklassen
+- Drachenleben: vollständiger Katalog der Eigenheiten, Hort, Ausflüge, Gesundheit, Ruhestand, Abschied und Ahnengalerie
+- Rivalen mit Gesichtern (4–6 Züchter mit Aushängeschild-Drachen; ihre Linien „driften“ über Tabellenwerte)
+- Vermittlung mit Interessenten und Briefen abgegebener Drachen; Expeditionen als Händler für Wildfänge
+- Markt in der Stadt, Aufträge (inkl. Gebrauchskreuzungen), Deckdienste mit Limits
+- alle Gebäude in drei sichtbaren Ausbaustufen, Jahreszeiten in der Übersicht
 - vollständiges Labor (Geräte und Wissenschaftler), Rasse-Anerkennung, Mutationen, Codex
 
-## Phase 5 – Feinschliff und Veröffentlichung
+## Phase 6 – Feinschliff und Veröffentlichung
 
-- Balancing, Sound, Tutorial-Feinschliff
+- Balancing, Sound (Raumklang, Klickgeräusche), Animationen, Tutorial-Feinschliff
 - Veröffentlichung (je nach Projektziel)
 
 ## Nach 1.0
 
 - weitere Arten (Frost-, Himmels-, Gezeitendrache), Rituale für Fernhybride
 - Futterproduktion, Habitate als eigene Ausbaustufe, Auktionen, Atavismen
+- Ausrüstung (Geschirr, Schauschmuck) sichtbar am Drachen
 - Szenario-Modus, New Game+ und weitere Ideen aus dem [Ideen-Pool](ideen-pool.md)

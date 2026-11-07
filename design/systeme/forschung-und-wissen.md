@@ -67,7 +67,7 @@ Wissenschaftler sind der **alternative Weg** zu denselben Informationen. Sie hab
 | Farbkundler | Farbe und Muster | Pigmentprisma, Musterlinse |
 | Anatomin | Körperbau | Skelettspiegel, Knochenleuchte |
 | Alchemist | Elemente | Elementar-Resonator (+ Rituale für Fernhybriden) |
-| Verhaltensforscherin | Wesen, Bindung | Gemütspendel |
+| Verhaltensforscherin | Wesen, Bindung | Gemütspendel (+ deckt Eigenheiten und Vorlieben schneller auf, [Drachenleben](drachenleben.md#persönlichkeit)) |
 | Archivar | Abstammung | Zuchtbuch-Archiv |
 | Talentspäher | Leistung | Messstand, Kraftlabor |
 | Erbgelehrte | Vererbung | Erbfolge-Abakus, Kartentisch (Endgame) |
@@ -93,6 +93,8 @@ Geräte und Wissenschaftler untersuchen nur Tiere im eigenen Gestüt. Sonst wür
 
 ## Darstellung im Spiel (Entwurf)
 
+- **Das Labor ist ein Raum** ([Raumansichten](../oberflaeche/raumansichten.md#raumkatalog)): Jedes gekaufte Gerät steht sichtbar an seinem Stellplatz, freie Stellplätze zeigen einen Staubumriss. Angestellte Wissenschaftler arbeiten an ihren Plätzen. Ein Klick auf ein Gerät öffnet seine Ansicht, ein Klick auf eine Wissenschaftlerin ein Gespräch mit Erklärungen. Wie viele Geräte Platz haben, hängt von der Ausbaustufe ab (6 → 10 → 14).
+- Die **Schierlampe** steht im Bruthaus, nicht im Labor.
 - **Genom-Ansicht**: Chromosomen als Leisten, Loci als Felder; unbekannte Loci als „?“, bekannte mit Allel-Symbolen. Verdeckte (epistatisch maskierte) Gene werden besonders markiert.
 - **Prognose-Ansicht**: Für Mendel-Gene Prozentwerte („25 % Albino“), für polygene Merkmale Verteilungen (Histogramm der erwarteten Stärke).
 - **Polygene Merkmale**: zunächst als Summe je Strang (mütterlich/väterlich), Einzelloci erst mit dem Kartentisch der Erbfolge.

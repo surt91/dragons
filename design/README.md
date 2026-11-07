@@ -11,12 +11,14 @@ Einstiegspunkt für alle Konzept- und Designdokumente.
 | | [arten-und-hybride.md](systeme/arten-und-hybride.md) | Grundarten, Verwandtschaft, Hybridisierung, eigene Rassen | Entwurf |
 | | [attribute.md](systeme/attribute.md) | Eigenschaften, Potenzial vs. Ausprägung, Bezug zu Wettbewerben | Entwurf |
 | | [aufzucht.md](systeme/aufzucht.md) | Brut, Lebensphasen, Futter, Training, Pflege | Entwurf |
+| | [drachenleben.md](systeme/drachenleben.md) | Persönlichkeit, Bindung, Tagewerke, Laufbahn, Hort, Ausflüge, Abschied | Entwurf |
 | | [wettbewerbe.md](systeme/wettbewerbe.md) | Disziplinen, Leistungskorridor, Minispiele, Coaches | Entwurf |
 | | [forschung-und-wissen.md](systeme/forschung-und-wissen.md) | Was der Spieler sieht – Geräte und Wissenschaftler | Entwurf |
 | | [wirtschaft-und-progression.md](systeme/wirtschaft-und-progression.md) | Markt, Personal, Gestüt-Ausbau, Ligen, Endgame | Entwurf |
 | Grafik | [stil-optionen.md](grafik/stil-optionen.md) | Grafikstile im Vergleich, Empfehlung | entschieden (ADR 0005) |
 | | [gemalt-und-individuell.md](grafik/gemalt-und-individuell.md) | Gemalter Look mit individuellen Drachen und Hybriden | Idee |
-| Technik | [technik-optionen.md](technik/technik-optionen.md) | Engines/Frameworks im Vergleich, Architekturgrundsätze | entschieden (ADR 0004) |
+| Oberfläche | [raumansichten.md](oberflaeche/raumansichten.md) | Begehbares Gestüt: Übersicht, Raumkatalog, 90er-Rahmen, Asset-Bedarf | Entwurf (ADR 0008) |
+| Technik | [technik-optionen.md](technik/technik-optionen.md) | Engines/Frameworks im Vergleich, Architekturgrundsätze | entschieden (ADR 0004, bestätigt durch ADR 0009) |
 | Planung | [roadmap.md](roadmap.md) | Phasen bis zum ersten spielbaren Prototyp | Entwurf |
 | | [offene-fragen.md](offene-fragen.md) | Ungeklärte Punkte | laufend |
 | | [ideen-pool.md](ideen-pool.md) | Lose Ideen ohne festen Platz | laufend |

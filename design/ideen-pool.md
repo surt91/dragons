@@ -4,10 +4,10 @@ Lose Ideen, die noch keinen festen Platz im Design haben. Was übernommen wird, 
 
 ## Drachen
 
-- **Hort-Instinkt**: Jeder Drache sammelt etwas (Gold, Edelsteine, Muscheln, Bücher). Vorlieben teilweise erblich; Funde verkaufbar; ein voller Hort hebt die Stimmung.
+- ~~**Hort-Instinkt**~~ → übernommen in [Drachenleben](systeme/drachenleben.md#hort).
 - **Chimären/Mosaik**: Extrem seltene Laune der Natur – eine Körperhälfte rot, die andere blau. Schau-Juwel, nicht vererbbar.
 - **Mehrköpfigkeit**: Polygenes Merkmal, das erst nach vielen Generationen gezielter Zucht erscheint.
-- **Eigenheiten**: Kleine Persönlichkeitsmerkmale („schnarcht“, „jagt Schmetterlinge“, „hasst Regen“) mit wenig spielerischer Wirkung, aber viel Charme.
+- ~~**Eigenheiten**~~ → übernommen in [Drachenleben](systeme/drachenleben.md#eigenheiten).
 - **Stimmen**: Prozedural erzeugte Rufe, die sich mit Körpergröße und Element verändern.
 
 ## Wettbewerbe
@@ -35,5 +35,14 @@ Lose Ideen, die noch keinen festen Platz im Design haben. Was übernommen wird, 
 - **Erbgelehrte als Schlussfolgerungsmaschine**: Statt nur Gene zu enthüllen, berechnet sie aus Stammbaum und Aussehen Wahrscheinlichkeiten für unbekannte Allele (Bayes über den Stammbaum). Damit unterscheiden sich Wissenschaftler qualitativ von Geräten. Aufwand: hoch.
 - **Szenario-/Rätselmodus**: vorgegebenes Start-Gestüt und ein Ziel in N Jahren („Züchte einen weißen Vierhörner“). Dient zugleich als Tutorial-Leiter und als Endgame-Inhalt.
 - **Lebendes Rassebuch**: Standards driften mit den Moden; geschlossene Zuchtbücher erzeugen Inzuchtdruck und erfordern beantragte Einkreuzprogramme.
-- **Vermächtnis**: Ruheständler und verstorbene Champions geben dauerhafte Ruf- und Mentorboni; Titel-Ahnenreihe im Namen („Ch. Glutherz, Enkel der Ch. Aschenflamme“).
+- ~~**Vermächtnis**~~ → übernommen in [Drachenleben](systeme/drachenleben.md#alter-abschied-und-vermächtnis).
 - **New Game+**: Die eigene anerkannte Rasse wird in der nächsten Partie zur Wildpopulation oder Grundart.
+
+## Zur Neuausrichtung (2026-11-07)
+
+- **Retro-Filter**: optionale Darstellung mit reduzierter Palette und leichtem Dithering, als Augenzwinkern an die 90er.
+- **Ausrüstung am Drachen**: Geschirr, Sattel, Schauschmuck als Sprites am Skelett; eingefärbt wie die Teile.
+- **Gestütswappen**: zu Beginn Farben und Symbol wählen; erscheint auf Bannern, Briefsiegeln und Rosetten.
+- **Zeitung**: Der „Drachenkurier“ berichtet wöchentlich über Turniere, Moden und Rivalen – auch über Drachen aus eigener Zucht.
+- **Besuch**: Rivalen, die Gräfin oder Kinder aus dem Dorf besuchen das Gestüt und wollen einen bestimmten Drachen sehen.
+- **Fotoalbum**: Schnappschüsse besonderer Momente (erster Sieg, Schlupf) für das Lebensbuch.

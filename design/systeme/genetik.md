@@ -76,6 +76,9 @@ Status: Entwurf · Überarbeitet nach dem [Konzept-Review](../reviews/2026-11-06
 - Mutationen erzeugen meist kleine Verschiebungen, selten völlig neue Allele (z. B. Kristallschuppen, zweiter Kopf).
 - **Atavismen** sind rezessive Ur-Allele, die in Wildpopulationen in sehr geringer Frequenz vorkommen. Wer sie sammelt und kombiniert, kann Ur-Merkmale wiederbeleben.
 - Optional: Umweltfaktoren (seltenes Futter, besondere Brutorte) erhöhen die Mutationsrate leicht.
+- **An die Nachkommenzahl anpassen** ([ADR 0007](../entscheidungen/0007-wenige-drachen-tiefe-bindung.md)): Über eine Partie entstehen eher Dutzende als Hunderte Eier. Die Raten müssen so steigen, dass sich Seltenes trotzdem erleben lässt. Balancing-Ziele:
+  - etwa eine bemerkenswerte Mutation je 15–25 Eier
+  - ein Hybrid-Element lässt sich bei gezielter Zucht in 2–4 Gelegen fixieren
 - **Hybrid-Elemente fixieren**: Elemente wie Blitz (Wind/Wasser) oder Magma (Feuer/Erde) entstehen kodominant aus zwei verschiedenen Allelen. Sie spalten in der F2 deshalb immer wieder auf (1 : 2 : 1) – eine bewusste Mendel-Lektion. Bei mischerbigen Trägern entsteht mit kleiner Wahrscheinlichkeit per Mutation ein echtes, reinerbig züchtbares Allel (`Blitz`, `Magma` …), das die Funkenkammer erkennt. Erst damit kann eine Linie mit Hybrid-Element als Rasse anerkannt werden.
 
 ## Prägung durch die Umwelt (Epigenetik light)

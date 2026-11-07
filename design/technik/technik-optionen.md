@@ -1,6 +1,6 @@
 # Technik: Optionen
 
-Status: entschieden → [ADR 0004](../entscheidungen/0004-technik-web-typescript.md) · Hängt ab von: [Grafikstil](../grafik/stil-optionen.md)
+Status: entschieden → [ADR 0004](../entscheidungen/0004-technik-web-typescript.md), nach der Neuausrichtung auf Raumansichten neu bewertet und bestätigt in [ADR 0009](../entscheidungen/0009-technik-nach-neuausrichtung.md) · Hängt ab von: [Grafikstil](../grafik/stil-optionen.md)
 
 ## Anforderungen
 

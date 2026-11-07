@@ -77,7 +77,7 @@ Hybrid-Elemente (Blitz, Magma, Dampf) sind zunächst mischerbig und spalten auf.
 2. **F2** – spaltet nach Mendel auf: große Vielfalt, viele Fehlschläge, einige Glückstreffer.
 3. **Stabilisieren** – über mehrere Generationen selektieren, bis die gewünschten Merkmale reinerbig sind; dabei die Inzucht im Blick behalten.
 4. **Anerkennung** – Erfüllt eine Linie die Kriterien, kann der Spieler sie beim Zuchtverband als **neue Rasse** eintragen lassen:
-   - mindestens N Tiere über mindestens 3 Generationen,
+   - mindestens 6 registrierte Tiere über mindestens 3 Generationen; Tiere aus eigener Zucht bei anderen Haltern zählen mit, sofern sie registriert sind ([Vermittlung](drachenleben.md#abgeben-und-vermitteln)),
    - Merkmals-Einheitlichkeit über einem Schwellenwert,
    - Inzuchtkoeffizient unter einer Obergrenze.
 5. Der **Zuchtverband leitet den Rassestandard aus den eingereichten Tieren ab** (Mittelwert und Toleranz der Merkmale). Der Spieler benennt die Rasse und gewichtet, welche Merkmale der Standard betont. Passgenau auf die eigenen Spitzentiere zuschneiden kann er ihn aber nicht.
@@ -85,5 +85,5 @@ Hybrid-Elemente (Blitz, Magma, Dampf) sind zunächst mischerbig und spalten auf.
 
 ## Wildfänge
 
-- Expeditionen in verschiedene Regionen bringen **wilde Drachen** mit unbekannten Genen.
-- Wilde Drachen sind schwer zu zähmen (geringe Bindung), aber genetisch vielfältig: frisches Blut gegen Inzucht und eine Quelle für seltene Allele und Atavismen.
+- Expeditionen in verschiedene Regionen bringen **wilde Drachen** mit unbekannten Genen. Auf eigenen [Ausflügen](drachenleben.md#ausflüge) findet man selten auch ein Wildei.
+- Wilde Drachen sind schwer zu zähmen (sie beginnen mit der Bindungsstufe „Scheu“), aber genetisch vielfältig: frisches Blut gegen Inzucht und eine Quelle für seltene Allele und Atavismen.

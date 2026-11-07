@@ -28,6 +28,7 @@ Alles, was beobachtet oder verbessert werden muss, an einer Stelle. Quellen sind
 
 | Punkt | Quelle | Status | Idee |
 |---|---|---|---|
+| Drachen wirken kleiner als Menschen | Auftraggeber | in Arbeit | Weltbild „Drachen größer als Menschen“: Architektur in Drachenmaß, Menschen kleiner, Drachen moderat größer |
 | Holzstall: Box 2 ist nur 601 px breit; ein Himmelsdrache (654 px) verschwindet an den Enden knapp hinter den Pfosten | Optik-Bericht | offen | Box verbreitern oder Maske anpassen |
 | Steinstall aus zwei gleichen Hälften zusammengesetzt: Boxen 5–8 wiederholen 1–4, Halbtüren entfallen | Optik-Bericht | beobachten | eigene zweite Hälfte erzeugen |
 | Händlerhof und Box auf der Sonnenwiese nur in einer Jahreszeit | Optik-Bericht | offen | Herbst- und Winterfassung per Bearbeitung |
@@ -46,6 +47,7 @@ Alles, was beobachtet oder verbessert werden muss, an einer Stelle. Quellen sind
 
 | Punkt | Quelle | Status | Idee |
 |---|---|---|---|
+| Wyvern sieht seltsam aus (flach, kurze Beine, gestreckter Schwanz); lange Drachen weniger geschwungen als in den Konzepten | Auftraggeber | in Arbeit | Haltungsprofile je Bauplan |
 | Angelegte Flügel sind in kleinen Bildern nur ein schmaler Kamm | Darstellungs-Bericht | offen | – |
 | Schlafender Lindwurm und Himmelsdrache wirken ausgestreckt statt eingerollt | Darstellungs-Bericht | offen | – |
 | Beim Fressen drehen die Hörner mit dem Kopf nach vorn | Darstellungs-Bericht | offen | – |

@@ -104,6 +104,21 @@ Ein gemaltes Bild des Anwesens in erhöhter Dreiviertel-Vogelperspektive.
   - In Nahräumen (Stall, Boxansicht, Händlerhof) nimmt ein erwachsener Funkendrache, die kleinste Art, etwa ein Drittel der Bühnenbreite ein, also rund 500 px Länge. In der Boxansicht ist er deutlich größer.
   - Größere Arten werden gedämpft vergrößert, höchstens auf etwa die halbe Bühnenbreite. Die Dämpfung richtet sich nach der Art (Referenzlänge des erwachsenen Tiers), nicht nach dem Individuum. So bleiben Wachstum und individuelle Größe sichtbar.
   - Menschen und Architektur behalten ihre Größe; die Drachen sind damit im Weltbild größer als bisher: ein Funkendrache etwa pferdegroß, ein Glutdrache deutlich größer.
+- **Drachen sind größer als Menschen** (Nachtrag 2026-11-08). Man reitet sie auf Ausflügen, deshalb gilt dieses Weltbild:
+
+  | | Länge | Kopfhöhe im Stand | Vergleich |
+  |---|---|---|---|
+  | Mensch | – | 1,8 m | – |
+  | Funkendrache | ≈ 4 m | ≈ 2 m | pferdegroß, Kopf auf Augenhöhe |
+  | Wyvern | ≈ 6 m | ≈ 3 m (aufrecht auf zwei Beinen) | deutlich größer als ein Mensch |
+  | Glutdrache | ≈ 6–7 m | ≈ 3,5 m | wuchtig, Mensch reicht bis zur Schulter |
+  | Lindwurm | ≈ 8–9 m | ≈ 2 m (Vorderkörper erhoben) | lang und massig |
+  | Himmelsdrache | ≈ 10 m | ≈ 3 m | sehr lang, schwebend |
+
+  - In Drachenräumen (Stall, Box, Händlerhof, Sonnenwiese) ist die Architektur auf Drachen ausgelegt: Boxen, Tore und Hallen haben Drachenmaß. Menschen wirken darin klein, etwa 220–250 px hoch.
+  - Am Bildschirm wachsen die Drachen nur moderat (Funkendrache ≈ 560 px lang). Der Größeneindruck entsteht vor allem durch den Vergleich mit Menschen und Architektur.
+  - Die Dämpfung großer Arten fällt schwächer aus, damit der Glutdrache sichtbar größer ist als der Funkendrache.
+  - In Räumen ohne Drachen (Labor, Kontor, Stadt) bleibt der Menschenmaßstab wie bisher.
 - **Räume folgen den Drachen:**
   - Boxen sind so breit, dass der größte Drache darin Platz hat. Mehr Boxen bedeuten ein längeres Panorama, nicht kleinere Drachen.
   - Auf Übersichtsbildern (Gestütsübersicht, Stadt) zeigen wir keine winzigen Drachen. Angebotene Drachen stehen in einer eigenen Nahansicht beim Händler (Händlerhof).
@@ -114,6 +129,11 @@ Ein gemaltes Bild des Anwesens in erhöhter Dreiviertel-Vogelperspektive.
 - **Umsetzung** (2026-11-07): ein zentraler Darstellungsmaßstab je Raumklasse in `packages/app/src/raeume/drachenmassstab.ts` – Länge des Referenztiers = Ziel · (L_Art / L_Funkendrache)^0,6, höchstens 800 px (Nahraum: Funkendrache 500 px, Glutdrache 610 px, Himmelsdrache 654 px; Boxansicht: Funkendrache 720 px). Die Ställe haben Boxöffnungen von 600–700 px (Holzstall 2933 px, Fachwerkstall 4516 px, Steinstall 6888 px breit); der Trog steht vorn in der Box, der fressende Drache dahinter.
 
 
+- **Haltungsprofile je Bauplan** (Nachtrag 2026-11-08). Ein gemeinsames Skelett mit Zahlenparametern reicht nicht: Im Vergleich mit den Konzeptbildern (`prototypen/grafikproben/bilder/c-wyvern.jpg`, `a-himmelsdrache.png`, `c-lindwurm.jpg`) wirkten die langen Drachen flach. Jeder Bauplan bekommt deshalb ein eigenes Profil für Stand, Posen und Bewegung:
+  - **Wyvern:** steht aufrecht auf zwei langen Vogelbeinen (Oberschenkel, Unterschenkel, Lauf). Der Rumpf ist um die Hüfte geneigt, der Hals S-förmig erhoben. Die Flügel werden wie Arme angelegt bzw. aufgestützt. Der Schwanz ist leicht angehoben und dient als Gegengewicht; am Ende rollt er sich ein.
+  - **Himmelsdrache:** Der Leib ist in allen Posen in zwei bis drei Bögen gewellt, die Beine hängen. Liegend und schlafend bildet der Leib eingerollte S-Schleifen, kein gerader Strang.
+  - **Lindwurm:** schlängelt sich in S-Bögen am Boden, der Vorderkörper ist erhoben. Schlafend liegt er eingerollt.
+  - **Vierbeiner:** wie bisher, mit Schwanz in sanfter S-Form und optional eingerollter Spitze.
 - Die Drachen zeichnet der Renderer für bemalte Teile. Für Räume braucht er zusätzlich:
   - **Posen:** stehend (bisher), liegend, schlafend (eingerollt), fressend (Kopf gesenkt)
   - **Maßstab nach Tiefe:** Drachen weiter hinten im Raum erscheinen kleiner

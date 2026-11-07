@@ -11,11 +11,12 @@
  * Rückenkamm und Schwanzspitze, Körperstreifen, nahe Beine, Kammstacheln, Kopf, Wangenstacheln,
  * Barthaare, nahes Horn, naher Flügel.
  */
-import type { Aussehen, Hsl, KopfTyp, MusterTyp } from '@drachen/kern';
+import type { Aussehen, EiMuster, Hsl, KopfTyp, MusterTyp, Pose } from '@drachen/kern';
 import { flach, rampe, type Rampe } from '../farbe.ts';
 import { bauen } from '../geometrie/bauen.ts';
+import type { BauOptionen } from '../geometrie/haltung.ts';
 import { bogenlaengen, type Kontrollpunkt, punktBeiLaenge, roehre } from '../geometrie/kurven.ts';
-import type { Bein, Fluegel, Geometrie, Horn, Rechteck } from '../geometrie/typen.ts';
+import type { Bein, Bodenkontakt, Fluegel, Geometrie, Horn, Rechteck } from '../geometrie/typen.ts';
 import { type Punkt, drehe, laenge, lerp, mal, minus, normiert, plus, senkrecht, skalar, winkelVon } from '../geometrie/vektor.ts';
 import { type KopfMeta, type KopfName, TEILE, type TeilName, type UV } from '../teile/manifest.ts';
 import { flankenHoehe, type Material, schuppenFuer } from './material.ts';
@@ -29,13 +30,38 @@ export interface Befehl {
   schatten?: boolean;
 }
 
+/**
+ * Woher die Mustertextur kommt: Turing-Muster der Drachenhaut (Typ, Seed, Welt-Einheiten pro Musterpixel)
+ * bzw. Zeichnung der Eischale (Typ, Seed, Seitenverhältnis des Eis).
+ */
+export type MusterQuelle =
+  | { art: 'turing'; typ: MusterTyp; seed: number; zelle: number }
+  | { art: 'ei'; typ: EiMuster; seed: number; form: number };
+
 export interface Zeichenplan {
   befehle: Befehl[];
   /** Grenzen aller Figurenteile in Welt-Einheiten (y nach oben), inkl. Boden bei y = 0. */
   bbox: Rechteck;
   schwebt: boolean;
-  /** Turing-Muster: Typ, Seed und Welt-Einheiten pro Musterpixel. */
-  muster: { typ: MusterTyp; seed: number; zelle: number };
+  muster: MusterQuelle;
+  /** Haltung (Eier: 'stehend'). */
+  pose: Pose;
+  /** Bodenkontakt (Welt); der Boden liegt bei y = 0. */
+  boden: Bodenkontakt;
+  /** Fester Bezugspunkt (Rumpfmitte in Ruhelage bzw. Eimitte), gleich für alle Phasen einer Bewegung. */
+  anker: Punkt;
+  /** Augenmitte des gemalten Kopfes (Welt); bei Eiern null. */
+  auge: Punkt | null;
+  /** Kopf und oberer Hals (Welt) für den Porträt-Ausschnitt; bei Eiern null. */
+  portraet: Rechteck | null;
+  /** Tiefste Stelle des gemalten Kopfes (Welt-y); bei Eiern null. */
+  kopfTief: number | null;
+}
+
+/** Optionen des Zeichenplans: Haltung und Phase (siehe `bauen`) oder eine fertige Geometrie. */
+export interface PlanOptionen extends BauOptionen {
+  /** Fertige Geometrie (überschreibt Pose und Phase). */
+  geometrie?: Geometrie;
 }
 
 const klemme = (x: number, lo: number, hi: number): number => Math.max(lo, Math.min(hi, Number.isFinite(x) ? x : lo));
@@ -48,6 +74,8 @@ const hell = (c: Hsl, l: number): Hsl => ({ h: c.h, s: c.s, l: klemme(l, 0, 1) }
 
 /** Ferne Körperseite: Helligkeitsfaktor. */
 const FERN = 0.6;
+/** Ansatz von hinten: der Hals endet so weit (in Bildhöhen) über dem Stumpfbeginn unter dem Hinterkopf. */
+const KOPF_ANKER_HINTEN = 0.26;
 
 /** Kopfvorlage je Kopftyp. */
 export const KOPF_TEIL: Readonly<Record<KopfTyp, KopfName>> = {
@@ -103,7 +131,32 @@ function spriteZwei(teil: TeilName, uvA: UV, uvB: UV, weltA: Punkt, weltB: Punkt
 
 // ---------------------------------------------------------------- Plan
 
-export function zeichenplan(a: Aussehen, geo: Geometrie = bauen(a)): Zeichenplan {
+const istGeometrie = (x: PlanOptionen | Geometrie): x is Geometrie => 'koerper' in x && 'kopf' in x;
+
+/**
+ * Zeichenplan eines Drachen. Zweites Argument: Optionen (Pose, Phase …) oder – wie bisher – eine fertige Geometrie.
+ *
+ * Für 'fressend' und 'schlafend' sucht `bauen()` die Halshaltung, bei der der Kopf den Boden bzw. die
+ * Vorderpfoten berührt; danach gleicht ein zweiter Durchgang den Unterschied zwischen dem prozeduralen
+ * und dem gemalten Kopf aus.
+ */
+export function zeichenplan(a: Aussehen, optionen: PlanOptionen | Geometrie = {}): Zeichenplan {
+  const o: PlanOptionen = istGeometrie(optionen) ? { geometrie: optionen } : optionen;
+  if (o.geometrie) return planAus(a, o.geometrie);
+  let geo = bauen(a, o);
+  let plan = planAus(a, geo);
+  let korrektur = o.kopfKorrektur ?? 0;
+  for (let k = 0; k < 3 && geo.kopfZiel !== null && plan.kopfTief !== null; k++) {
+    const abweichung = geo.kopfZiel - plan.kopfTief;
+    if (Math.abs(abweichung) < 0.3 * geo.statur) break;
+    korrektur += abweichung;
+    geo = bauen(a, { ...o, kopfKorrektur: korrektur });
+    plan = planAus(a, geo);
+  }
+  return plan;
+}
+
+function planAus(a: Aussehen, geo: Geometrie): Zeichenplan {
   const st = geo.statur;
   const befehle: Befehl[] = [];
   const neu = (name: string, netz: Netz, material: Material, schatten = false): void => {
@@ -149,7 +202,21 @@ export function zeichenplan(a: Aussehen, geo: Geometrie = bauen(a)): Zeichenplan
   // Halsende an den gemalten Hals anpassen: Ist der gemalte Hals schmaler als der Halsstreifen,
   // verjüngt sich der Streifen zum Kopf hin, damit er nicht hinter dem Kopf hervorsteht.
   const km = kopfMasse(a);
-  {
+  // Mündet der Hals von hinten in den Kopf, läuft der Streifen bis unter den Kieferwinkel weiter und bildet die Kehle
+  const lamHinten = geo.kopf.ansatz === 'hinten' ? Math.max(km.lamJ, (km.meta.kehle[0] - km.halsZeile(km.meta.halsAnfang).u) * km.k * 0.9) : 0;
+  if (lamHinten > 0) {
+    // Kehle: Unterseite zum Kopf hin bis zur Kieferlinie verbreitern – dort schneidet die Kopfabbildung den
+    // gemalten Halsstumpf ab, und die Schnittkante liegt so immer über dem Streifen
+    const unterKiefer = (km.meta.kehle[1] + 0.02 - (km.meta.halsAnfang - KOPF_ANKER_HINTEN)) * km.hoeheW;
+    const lauf = lamHinten * 1.8;
+    for (let i = 0; i < K.mitte.length; i++) {
+      const vomEnde = koerperLaenge - koerperBogen[i]!;
+      if (vomEnde >= lauf) continue;
+      const w = glatt01(1 - vomEnde / lauf);
+      koerperRU[i] = Math.max(koerperRU[i]!, koerperRU[i]! + (unterKiefer - koerperRU[i]!) * w);
+    }
+  }
+  if (geo.kopf.ansatz === 'unten') {
     const ziel = km.halsHalbbreite;
     for (let i = 0; i < K.mitte.length; i++) {
       const vomEnde = koerperLaenge - koerperBogen[i]!;
@@ -382,7 +449,7 @@ export function zeichenplan(a: Aussehen, geo: Geometrie = bauen(a)): Zeichenplan
   }
 
   // Kopfabbildung vorab (Hörner und Stacheln hängen am gemalten Kopf)
-  const kopf = kopfAbbildung(a, geo, km, koerperRO, koerperRU);
+  const kopf = kopfAbbildung(a, geo, km, koerperRO, koerperRU, lamHinten);
 
   // --- 1. ferne Seite
   if (geo.fluegel) fluegelZeichnen(geo.fluegel.fern, FERN, 'fluegel-fern');
@@ -391,17 +458,40 @@ export function zeichenplan(a: Aussehen, geo: Geometrie = bauen(a)): Zeichenplan
 
   // --- 2. Rückenkamm und Schwanzspitze (hinter dem Körper)
   rueckenZeichnen();
-  spitzeZeichnen();
+  if (!geo.schwanzVorn) spitzeZeichnen();
 
   // --- 3. Körperstreifen: Hals, Rumpf und Schwanz in einem Stück
-  neu('koerper', seil(K.mitte, K.norm, koerperRO, koerperRU, { kachel: { aspekt: aspektKoerper }, quer: 6 }), {
+  const koerperNetz = seil(K.mitte, K.norm, koerperRO, koerperRU, { kachel: { aspekt: aspektKoerper }, quer: 6 });
+  if (geo.schwanzWende > 0) {
+    // um den Körper gelegter Schwanz: Rückenseite wieder nach oben (die Wende liegt verdeckt hinter dem Rumpf)
+    const ecken = Math.min(koerperNetz.q.length, geo.schwanzWende * 7);
+    for (let i = 0; i < ecken; i++) {
+      koerperNetz.q[i] = 1 - koerperNetz.q[i]!;
+      koerperNetz.mu[2 * i + 1] = -koerperNetz.mu[2 * i + 1]!;
+    }
+  }
+  const koerperMaterial: Material = {
     textur: koerperTeil, modus: 'schuppen', schuppen: schuppenK, haut, bauch: bauchR, bauchAb: kMeta.bauchAb, ...muster,
     rundung: 1, schillern,
     // ohne Schwanzspitze läuft das Schwanzende weich aus statt hart abgeschnitten
     fadeS: geo.spitze ? undefined : [0, Math.min(0.2, (a.schwanzDicke * 0.9 + 6 * st) / koerperLaenge)],
-    // unter dem Kopf endet der Halsstreifen weich (der gemalte Hals übernimmt)
-    fadeEnde: [1 - (km.lamJ * 1.4) / koerperLaenge, 1 - (km.lamJ * 0.2) / koerperLaenge],
-  });
+    // unter dem Kopf endet der Halsstreifen weich (der gemalte Hals übernimmt); mündet der Hals von hinten
+    // in den Kopf, liegt das Ende ganz unter dem Kopf und blendet nur kurz aus
+    fadeEnde: geo.kopf.ansatz === 'hinten'
+      ? [1 - (lamHinten * 0.2) / koerperLaenge, 1]
+      : [1 - (km.lamJ * 1.4) / koerperLaenge, 1 - (km.lamJ * 0.2) / koerperLaenge],
+  };
+  neu('koerper', koerperNetz, koerperMaterial);
+
+  // --- 3b. umgelegter Schwanz auf der nahen Seite: das Schwanzstück bis kurz hinter die Wende noch einmal
+  //         vor dem Körper, weich ausgeblendet zur Wende hin (die der nahe Oberschenkel verdeckt)
+  if (geo.schwanzVorn && geo.schwanzWende > 0) {
+    const zeilen = Math.min(K.mitte.length - 1, geo.schwanzWende + 4);
+    const vorn = { ...koerperNetz, idx: koerperNetz.idx.slice(0, zeilen * 6 * 6) };
+    const sVon = (koerperBogen[geo.schwanzWende] ?? 0) / koerperLaenge, sBis = (koerperBogen[zeilen] ?? 0) / koerperLaenge;
+    neu('schwanz-vorn', vorn, { ...koerperMaterial, fadeEnde: [sVon, Math.max(sVon + 1e-4, sBis)] });
+    spitzeZeichnen();
+  }
 
   // --- 4. nahe Beine
   geo.beine.nah.forEach((b, i) => beinZeichnen(b, 1, `bein-nah${i}`));
@@ -419,7 +509,7 @@ export function zeichenplan(a: Aussehen, geo: Geometrie = bauen(a)): Zeichenplan
   }
   neu('kopf', kopf.netz, {
     textur: kopf.teil, haut, bauch: bauchR, bauchAb: 0.7, ...muster, muster: musterStaerke * 0.5, schillern,
-    auge: { mitte: kopf.meta.auge.mitte, radius: kopf.meta.auge.radius, rampe: rampe(a.auge, 0.55) },
+    auge: { mitte: kopf.meta.auge.mitte, radius: kopf.meta.auge.radius, rampe: rampe(a.auge, 0.55), zu: geo.augenZu },
     zahnMaske: !a.zaehne ? kopf.meta.zaehne : undefined,
   });
   geo.kopf.wangen.forEach((s, j) => {
@@ -447,11 +537,44 @@ export function zeichenplan(a: Aussehen, geo: Geometrie = bauen(a)): Zeichenplan
   if (!Number.isFinite(bbox.minX)) Object.assign(bbox, geo.bbox);
   if (!geo.schwebt) bbox.minY = Math.min(bbox.minY, 0);
 
+  // --- Porträt: Kopf (gemalter Umriss, Hörner, Stacheln, Barthaare) und oberer Hals
+  const portraet: Rechteck = { minX: Infinity, minY: Infinity, maxX: -Infinity, maxY: -Infinity };
+  const dazu = (p: Punkt): void => {
+    if (!Number.isFinite(p[0]) || !Number.isFinite(p[1])) return;
+    portraet.minX = Math.min(portraet.minX, p[0]);
+    portraet.minY = Math.min(portraet.minY, p[1]);
+    portraet.maxX = Math.max(portraet.maxX, p[0]);
+    portraet.maxY = Math.max(portraet.maxY, p[1]);
+  };
+  kopf.kontur.forEach(dazu);
+  for (const b of befehle) {
+    if (!/^(horn-|kamm|wange|barthaar)/.test(b.name)) continue;
+    const g = netzGrenzen(b.netz);
+    if (g) {
+      dazu([g.minX, g.minY]);
+      dazu([g.maxX, g.maxY]);
+    }
+  }
+  {
+    const halsStueck = Math.max(a.kopfLaenge * 0.9, a.halsLaenge * 0.7);
+    for (let i = K.mitte.length - 1; i >= 0 && koerperLaenge - koerperBogen[i]! <= halsStueck; i--) {
+      dazu(plus(K.mitte[i]!, mal(K.norm[i]!, koerperRO[i]!)));
+      dazu(minus(K.mitte[i]!, mal(K.norm[i]!, koerperRU[i]!)));
+    }
+  }
+  if (!Number.isFinite(portraet.minX)) Object.assign(portraet, bbox);
+
   return {
     befehle,
     bbox,
     schwebt: geo.schwebt,
-    muster: { typ: a.muster.typ, seed: a.muster.seed, zelle: 3.1 * klemme(a.muster.groesse, 0.05, 20) * st },
+    muster: { art: 'turing', typ: a.muster.typ, seed: a.muster.seed, zelle: 3.1 * klemme(a.muster.groesse, 0.05, 20) * st },
+    pose: geo.pose,
+    boden: geo.boden,
+    anker: geo.anker,
+    auge: kopf.welt(kopf.meta.auge.mitte),
+    portraet,
+    kopfTief: kopf.kontur.length > 0 ? Math.min(...kopf.tief.map((p) => p[1])) : null,
   };
 
   // ============================================================ Rücken, Spitze, Haare (Hoisting)
@@ -525,7 +648,8 @@ export function zeichenplan(a: Aussehen, geo: Geometrie = bauen(a)): Zeichenplan
       const laengeB = laenge(minus([letzter[0], letzter[1]], [ctrl[0]![0], ctrl[0]![1]]));
       const pts = ctrl.map((c, i): Punkt => {
         const t = ctrl.length > 1 ? i / (ctrl.length - 1) : 0;
-        return [c[0] + versatz[0], c[1] + versatz[1] - t * t * laengeB * 0.28];
+        const y = c[1] + versatz[1] - t * t * laengeB * 0.28;
+        return [c[0] + versatz[0], geo.schwebt ? y : Math.max(y, 0.6 * st)];
       });
       const roe = roehre(pts.map((p, i) => [p[0], p[1], ctrl[i]![2], 1, 1] as const), 5);
       const l = linie(roe.mitte);
@@ -551,6 +675,10 @@ interface KopfAbbildung {
   netz: Netz;
   /** Bildkoordinate (u, v) des gemalten Kopfes → Welt (starrer Teil). */
   welt: (uv: UV) => Punkt;
+  /** Gemalter Umriss in der Welt (sichtbarer Teil, für den Porträt-Ausschnitt). */
+  kontur: Punkt[];
+  /** Umrisspunkte des eigentlichen Kopfes ohne Halsstumpf (für die Bodenberührung). */
+  tief: Punkt[];
 }
 
 /**
@@ -598,13 +726,14 @@ function kopfMasse(a: Aussehen): KopfMasse {
   return { teil, meta, k, hoeheW, halsZeile, lamJ, stumpf, halsHalbbreite: (halsZeile(meta.halsAnfang).b * k) / 2 };
 }
 
-function kopfAbbildung(a: Aussehen, geo: Geometrie, km: KopfMasse, rO: readonly number[], rU: readonly number[]): KopfAbbildung {
+function kopfAbbildung(a: Aussehen, geo: Geometrie, km: KopfMasse, rO: readonly number[], rU: readonly number[], lamHinten = 0): KopfAbbildung {
   const { teil, meta, k, hoeheW, halsZeile, lamJ, stumpf } = km;
   const K = geo.koerper;
   const sn = Math.max(0.05, a.schnauze);
   const vK = meta.halsAnfang;
   const hu = halsZeile(vK).u;
-  const w = a.kopfWinkel * 0.6;
+  const w = a.kopfWinkel * 0.6 + geo.kopfDrehung;
+  const vonHinten = geo.kopf.ansatz === 'hinten';
 
   // Halskurve vom Ende rückwärts: sichtbare Mitte, Normale (zum Nacken), halbe Breite
   const iStart = Math.max(1, geo.index.schulter);
@@ -622,20 +751,23 @@ function kopfAbbildung(a: Aussehen, geo: Geometrie, km: KopfMasse, rO: readonly 
     const n = normiert(lerp(nor[i]!, nor[j]!, r.t));
     return { p: r.p, n, hw: (halb[i] ?? 0) + ((halb[j] ?? 0) - (halb[i] ?? 0)) * r.t };
   };
-  const J = halsBei(lamJ);
+  // Ansatz von hinten (gestreckter Hals): Halsende unter dem Hinterkopf, kein gebogener Stumpf
+  const J = halsBei(vonHinten ? lamHinten : lamJ);
   // Tangente zum Kopf hin (die Normale ist die um +90° gedrehte Tangente)
   const vorwaerts: Punkt = [J.n[1], -J.n[0]];
   const gesamtLaenge = lng.length > 0 ? (bogenlaengen(K.mitte).at(-1) ?? 0) : 0;
 
   const sa = meta.schnauzeAb;
   const xu = (u: number): number => (u < sa ? u - hu : sa - hu + (u - sa) * sn);
-  const starr = (u: number, v: number): Punkt => plus(J.p, drehe([xu(u) * k, (vK - v) * hoeheW], w));
+  // Bildpunkt, der auf J liegt: Halsmitte am Stumpfbeginn bzw. Mitte des Hinterkopfs
+  const vAnker = vonHinten ? vK - KOPF_ANKER_HINTEN : vK;
+  const starr = (u: number, v: number): Punkt => plus(J.p, drehe([xu(u) * k, (vAnker - v) * hoeheW], w));
   const welt = (uv: UV): Punkt => starr(uv[0], uv[1]);
 
   const kehleU = meta.kehle[0];
   const gewicht = (u: number, v: number): number => {
     const sigma = (v - vK) / (1 - vK);
-    if (sigma <= 0) return 0;
+    if (sigma <= 0 || vonHinten) return 0;
     const kiefer = 1 - glatt01((u - kehleU) / (halsZeile(v).b * 0.25));
     return glatt01(sigma) * kiefer;
   };
@@ -666,12 +798,26 @@ function kopfAbbildung(a: Aussehen, geo: Geometrie, km: KopfMasse, rO: readonly 
       const mu = lerp(muStarr, muStumpf, g);
       // Bauchfarbe an der Kehle: Querposition im Stumpf, nach oben zum Kiefer hin ausgeblendet
       const kehle = glatt01((v - (meta.kehle[1] - 0.06)) / 0.12) * (1 - glatt01((u - kehleU) / 0.06));
-      const q = klemme(b.lat + 0.5, 0, 1) * kehle;
-      // Stumpf weich in den Hals überblenden
+      const q = vonHinten ? 0 : klemme(b.lat + 0.5, 0, 1) * kehle;
+      // Stumpf weich in den Hals überblenden (Ansatz von hinten: Stumpf unter dem Kiefer ausblenden)
       const stumpfMaske = 1 - glatt01((u - kehleU) / (halsZeile(v).b * 0.2));
-      const al = 1 - glatt01((v - (1 - (1 - vK) * 0.5)) / ((1 - vK) * 0.5)) * stumpfMaske;
+      // Ansatz von hinten: Halsstumpf entlang der Linie Hinterkopf → Kieferwinkel abschneiden; darüber bleibt
+      // die Malerei deckend, darunter liegt der Halsstreifen
+      const schnitt = vK + (meta.kehle[1] + 0.012 - vK) * klemme(u / Math.max(0.05, kehleU), 0, 1.5);
+      const al = vonHinten
+        ? 1 - glatt01((v - schnitt + 0.006) / 0.018)
+        : 1 - glatt01((v - (1 - (1 - vK) * 0.5)) / ((1 - vK) * 0.5)) * stumpfMaske;
       return { q, s: u, mu, al };
     },
   );
-  return { teil, meta, netz, welt };
+  const abbilden = (uv: UV): Punkt => {
+    const p0 = starr(uv[0], uv[1]);
+    const g = gewicht(uv[0], uv[1]);
+    return g > 0 ? lerp(p0, gebogen(uv[0], uv[1]).p, g) : p0;
+  };
+  // Kopf ohne Halsstumpf: alles oberhalb von Stumpfbeginn bzw. Kieferunterkante
+  const kiefer = Math.max(vK, meta.kehle[1]) + 0.02;
+  const sichtbar = meta.kontur.filter((uv) => !vonHinten || uv[1] <= kiefer + 0.02);
+  const kopfTeil = [...meta.kontur.filter((uv) => uv[1] <= kiefer), meta.kehle];
+  return { teil, meta, netz, welt, kontur: sichtbar.map(abbilden), tief: kopfTeil.map(abbilden) };
 }

@@ -129,6 +129,13 @@ TEILE: dict[str, tuple[str, int, int, bool, list[int]]] = {
                              "a pangolin, the plates continue up to the very top edge of the image; the lower 40 "
                              "percent shows thick segmented belly plates as horizontal transverse bands. No outline, "
                              "no silhouette, no sky, no background.", 1536, 640, False, [1, 2]),
+    # Phase 4 (Raumansichten): Ei für das Bruthaus. Die Schale bleibt ohne Zeichnung – Farbe, Sprenkel, Streifen
+    # und Marmorierung kommen im Spiel aus den Genen (EiAussehen) dazu.
+    "ei": ("A single large smooth egg standing upright on its broad rounded end, the narrower end pointing up, plain "
+           "eggshell without any pattern or speckles, with a fine subtle matte grain. Soft round volume shading: a "
+           "gentle highlight at the upper left, a darker core shadow towards the lower right and a faint reflected "
+           "light along the lower right edge. Only this isolated egg, no nest, no ground, no cast shadow. Centered "
+           "and filling about 80 percent of the image height.", 768, 1024, True, [1, 2, 3, 4]),
 }
 
 

@@ -18,6 +18,7 @@ export default defineConfig({
       input: {
         start: pfad('index.html'),
         demo: pfad('demo/index.html'),
+        posen: pfad('demo/posen.html'),
       },
     },
   },

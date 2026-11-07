@@ -61,6 +61,7 @@ uniform float uKante;
 uniform float uRundung;
 uniform float uSchillern;
 uniform vec4 uAuge;            // Mitte (u, v), Radien (u, v); z <= 0: aus
+uniform float uAugeZu;         // 1: geschlossenes Lid
 uniform float uFeld;
 uniform vec4 uSchuppenV;       // vStart, v0, v1, vEnde
 uniform vec4 uSchuppenP;       // Perioden, Versatz, Überblendung, Bauch-q
@@ -186,10 +187,23 @@ void main() {
     c = mix(c, rampe(L, uBauch), b);
   }
   if (uAuge.z > 0.0) {
-    float d = length((vUV - uAuge.xy) / uAuge.zw);
-    float e = 1.0 - glatt01((d - 0.75) / 0.35);
-    vec3 auge = rampe(L, uAugeF) * (1.0 + 0.25 * glatt01(L * 1.6 - 0.4));
-    c = mix(c, auge, e);
+    vec2 pa = (vUV - uAuge.xy) / uAuge.zw;
+    float d = length(pa);
+    if (uAugeZu > 0.5) {
+      // Geschlossenes Lid: Augapfel mit Haut überdecken (gewölbt, Licht von oben), darunter die Lidfalte
+      // als dunkler, nach unten gebogener Strich mit leichtem Wimpernschatten
+      float lid = 1.0 - glatt01((d - 1.05) / 0.45);
+      float wolbung = clamp(0.52 - 0.16 * pa.y - 0.08 * d * d, 0.0, 1.0);
+      c = mix(c, rampe(mix(L, wolbung, 0.8), uHaut), lid);
+      float bahn = 0.28 - 0.32 * pa.x * pa.x;
+      float falte = (1.0 - glatt01(abs(pa.y - bahn) / 0.13)) * (1.0 - glatt01((abs(pa.x) - 0.9) / 0.2));
+      float schatten = (1.0 - glatt01(abs(pa.y - bahn - 0.18) / 0.2)) * (1.0 - glatt01((abs(pa.x) - 0.8) / 0.3));
+      c *= 1.0 - 0.62 * falte - 0.12 * schatten;
+    } else {
+      float e = 1.0 - glatt01((d - 0.75) / 0.35);
+      vec3 auge = rampe(L, uAugeF) * (1.0 + 0.25 * glatt01(L * 1.6 - 0.4));
+      c = mix(c, auge, e);
+    }
   }
   if (uRundung > 0.0) {
     // Licht von oben: Oberseite leicht aufgehellt, Unterseite abgedunkelt, Silhouette etwas dunkler

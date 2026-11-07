@@ -41,7 +41,7 @@ SPITZEN = ["spaten", "giftstachel", "keule", "quaste"]
 # Höchstgröße (Breite, Höhe) nach dem Skalieren
 GROESSE = {
     "koerper": (1536, 640), "koerper-gepanzert": (1536, 640), "glied": (1024, 512), "membran": (1024, 1024),
-    "horn": (1024, 256),
+    "horn": (1024, 256), "ei": (512, 640),
 }
 STANDARD_GROESSE = (900, 900)
 
@@ -252,6 +252,54 @@ def kopf_meta(rgba: np.ndarray) -> dict:
     }
 
 
+def kontur(rgba: np.ndarray, punkte: int = 40) -> list[list[float]]:
+    """Konvexe Hülle der deckenden Pixel (normiert, v nach unten), auf höchstens `punkte` Ecken ausgedünnt."""
+    h, w = rgba.shape[:2]
+    ys, xs = np.where(rgba[..., 3] > 128)
+    if len(xs) == 0:
+        return []
+    # je Zeile nur die äußersten Pixel – genügt für die Hülle
+    pts = set()
+    for y in np.unique(ys):
+        zx = xs[ys == y]
+        pts.add((int(zx.min()), int(y)))
+        pts.add((int(zx.max()) + 1, int(y)))
+    pts = sorted(pts)
+
+    def kreuz(o, a, b):
+        return (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0])
+
+    unten, oben = [], []
+    for q in pts:
+        while len(unten) >= 2 and kreuz(unten[-2], unten[-1], q) <= 0:
+            unten.pop()
+        unten.append(q)
+    for q in reversed(pts):
+        while len(oben) >= 2 and kreuz(oben[-2], oben[-1], q) <= 0:
+            oben.pop()
+        oben.append(q)
+    huelle = unten[:-1] + oben[:-1]
+    # ausdünnen: Ecken mit dem kleinsten Flächenbeitrag entfernen
+    while len(huelle) > punkte:
+        beitrag = [abs(kreuz(huelle[i - 1], huelle[i], huelle[(i + 1) % len(huelle)])) for i in range(len(huelle))]
+        huelle.pop(int(np.argmin(beitrag)))
+    return [[round(x / w, 4), round(y / h, 4)] for x, y in huelle]
+
+
+def ei_meta(rgba: np.ndarray) -> dict:
+    """Ei: deckender Bereich, Seitenverhältnis und Höhe der breitesten Stelle."""
+    h, w = rgba.shape[:2]
+    deckend = rgba[..., 3] > 128
+    ys, xs = np.where(deckend)
+    breiten = deckend.sum(axis=1)
+    return {
+        "inhalt": [round(float(xs.min()) / w, 4), round(float(ys.min()) / h, 4), round(float(xs.max() + 1) / w, 4),
+                   round(float(ys.max() + 1) / h, 4)],
+        "form": round(float(xs.max() + 1 - xs.min()) / float(ys.max() + 1 - ys.min()), 4),
+        "breitesteStelle": round(float(np.argmax(breiten) - ys.min()) / float(ys.max() + 1 - ys.min()), 4),
+    }
+
+
 def sprite_basis_unten(rgba: np.ndarray) -> list[float]:
     """Ansatzpunkt an der Unterkante (Mitte der untersten deckenden Zeilen)."""
     h, w = rgba.shape[:2]
@@ -356,6 +404,9 @@ def verarbeiten(rolle: str, datei: str) -> tuple[np.ndarray, dict]:
 
     if rolle in KOEPFE:
         meta.update(kopf_meta(rgba))
+        meta["kontur"] = kontur(rgba)
+    elif rolle == "ei":
+        meta.update(ei_meta(rgba))
     elif rolle in ("koerper", "koerper-gepanzert"):
         meta.update(streifen_meta(rgba, True))
     elif rolle == "glied":

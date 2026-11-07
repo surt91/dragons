@@ -49,6 +49,8 @@ export interface Material {
   muster?: number;
   /** Multiplikator auf die Musterkoordinate (Anisotropie, z. B. für Streifen quer zum Körper). */
   musterStreckung?: UV;
+  /** Schwellen der Mustermaske (Standard 0,24 … 0,56 für Turing-Muster; Eier nutzen die Maske fast linear). */
+  musterKante?: readonly [number, number];
   /** Helligkeitsfaktor (ferne Seite dunkler). */
   hell?: number;
   deckung?: number;
@@ -72,8 +74,8 @@ export interface Material {
   schillern?: number;
   /** Bildbereich, in dem die Lichter gedämpft werden (gemalte Zähne ausblenden). */
   zahnMaske?: Ausschnitt;
-  /** Augen-Umfärbung im Kopfbild. */
-  auge?: { mitte: UV; radius: UV; rampe: Rampe };
+  /** Augen-Umfärbung im Kopfbild; `zu`: geschlossenes Lid (schlafend). */
+  auge?: { mitte: UV; radius: UV; rampe: Rampe; zu?: boolean };
   /** Stärke der Feld-Schattierung im Modus `feld`. */
   feld?: number;
   mischung?: 'normal' | 'multiplizieren';

@@ -76,6 +76,17 @@ export interface KopfMeta {
   zaehne?: Ausschnitt;
   /** Barthaare sind gemalt – keine prozeduralen Barthaare. */
   barthaareGemalt?: boolean;
+  /** Konvexe Hülle der deckenden Pixel (für Bodenberührung und Porträt-Ausschnitt). */
+  kontur: readonly UV[];
+}
+
+export interface EiMeta {
+  /** Deckender Bereich [u0, v0, u1, v1]. */
+  inhalt: Ausschnitt;
+  /** Breite zu Höhe des gemalten Eis. */
+  form: number;
+  /** Höhe der breitesten Stelle (Anteil von oben). */
+  breitesteStelle: number;
 }
 
 export interface SpitzeMeta {
@@ -132,6 +143,7 @@ export interface TeileManifest {
   keule: Teil<SpitzeMeta>;
   quaste: Teil<SpitzeMeta>;
   kralle: Teil<KralleMeta>;
+  ei: Teil<EiMeta>;
 }
 
 const URLS = import.meta.glob<string>('../../assets/teile/*.png', { eager: true, query: '?url', import: 'default' });
@@ -165,6 +177,7 @@ export const TEILE: TeileManifest = {
   keule: teil('keule', 'keine', D.keule.meta satisfies SpitzeMeta),
   quaste: teil('quaste', 'keine', D.quaste.meta satisfies SpitzeMeta),
   kralle: teil('kralle', 'keine', D.kralle.meta satisfies KralleMeta),
+  ei: teil('ei', 'keine', D.ei.meta satisfies EiMeta),
 };
 
 export const TEIL_NAMEN: readonly TeilName[] = Object.keys(TEILE) as TeilName[];

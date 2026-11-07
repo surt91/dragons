@@ -1,0 +1,9 @@
+{
+  "teil": "ei",
+  "seed": 4,
+  "breite": 768,
+  "hoehe": 1024,
+  "transparent": true,
+  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+  "prompt": "This is an RGBA format image with transparency. Game art asset, hand-painted 2D in a warm storybook illustration style with soft painterly shading and crisp detail, lit from the top-left, rendered entirely in neutral grayscale (shades of grey only, no color at all). Strict side view. A single large smooth egg standing upright on its broad rounded end, the narrower end pointing up, plain eggshell without any pattern or speckles, with a fine subtle matte grain. Soft round volume shading: a gentle highlight at the upper left, a darker core shadow towards the lower right and a faint reflected light along the lower right edge. Only this isolated egg, no nest, no ground, no cast shadow. Centered and filling about 80 percent of the image height. The image has an alpha channel and a transparent background."
+}

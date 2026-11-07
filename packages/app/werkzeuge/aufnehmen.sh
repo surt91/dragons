@@ -44,7 +44,7 @@ aufnahme "?demo=ausgebaut#/hof" 02-uebersicht
 aufnahme "?demo=start&woche=19#/hof" 03-uebersicht-winter
 aufnahme "?demo=ausgebaut#/hof?hotspots" 04-uebersicht-hotspots
 aufnahme "?demo=start#/stall" 05-stall-start
-aufnahme "?demo=start#/stall?blick=0.6" 05b-stall-fressen
+aufnahme "?demo=ausgebaut&stufen=stall:3#/stall?blick=0.5" 05b-stall-stufe3-mitte
 aufnahme "?demo=ausgebaut#/stall" 06-stall-ausgebaut
 aufnahme "?demo=ausgebaut#/stall?blick=1" 07-stall-panorama-rechts
 aufnahme "?demo=ausgebaut&stufen=stall:2#/stall" 07b-stall-stufe2

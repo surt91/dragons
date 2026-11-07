@@ -237,6 +237,24 @@ body.spiel-aktiv {
   font-size: 1.12em;
 }
 
+/* Gravur im Messingschild: dunkel eingeschnitten mit hellem Grat */
+.beschriftung.gravur {
+  font-family: var(--schrift-titel);
+  font-weight: 700;
+  font-variation-settings: 'SOFT' 0;
+  color: rgb(66 42 14 / 0.9);
+  text-shadow: 0 1px 0 rgb(255 236 170 / 0.55), 0 -1px 0 rgb(60 36 8 / 0.35);
+  letter-spacing: 0.02em;
+  gap: 0.04em;
+}
+.beschriftung.gravur span:not(.gross) {
+  font-weight: 600;
+  font-style: italic;
+}
+.beschriftung.gravur .gross {
+  font-size: 1.25em;
+}
+
 .raumbuehne.winter .objekt.winterfilter img.bild {
   filter: saturate(0.72) brightness(1.08) hue-rotate(-8deg) contrast(0.94);
 }

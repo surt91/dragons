@@ -1,8 +1,8 @@
 /**
  * Durchspiel-Test im echten Browser (headless Chromium über CDP, echte Maus- und Tastaturereignisse):
- * neues Spiel → Einstieg → Übersicht (Hover, Statuszeile, Klick) → Stall → Bruthaus (Ei-Fenster, Brutpflege) →
- * zwei Wochen beenden (Wochenbrief) → Schlüpfling benennen → Stadt (Anschlagbrett mit Startaussicht) → Händlerhof
- * (über das Gehege) → Tastatur (Tab, H, Esc, 1–6).
+ * neues Spiel → Einstieg → Übersicht (Hover, Statuszeile, Klick) → Stall (Namensschild, Trog, Tür, Drache) →
+ * Bruthaus (Ei-Fenster, Brutpflege) → zwei Wochen beenden (Wochenbrief) → Schlüpfling benennen → Stadt (Anschlagbrett
+ * mit Startaussicht) → Händlerhof (über das Gehege) → Tastatur (Tab, H, Esc, 1–6).
  *
  * Aufruf (im Wurzelverzeichnis, nach `npm run -w packages/app build`):
  *   node packages/app/werkzeuge/durchspielen.mjs [--fotos]
@@ -91,6 +91,14 @@ try {
   // die Drachen rendert WebGL (SwiftShader) nacheinander: bis zu 8 s auf beide warten
   for (let i = 0; i < 16 && (await b.auswerten(`document.querySelectorAll('.objekt.figur.drache').length`)) < 2; i++) await warte(500);
   pruefe((await b.auswerten(`document.querySelectorAll('.objekt.figur.drache').length`)) === 2, 'im Stall stehen die zwei Gründer');
+
+  // Stall von vorn: gemaltes Namensschild mit Gravur, Trog an der Tür, Hover auf die Halbtür nennt die Box
+  pruefe(await b.auswerten(`!!document.querySelector('.objekt.bild-objekt[data-id="schild-1"] .beschriftung.gravur')`), 'gemaltes Namensschild an der ersten Box');
+  pruefe(await b.auswerten(`!!document.querySelector('.objekt.bild-objekt[data-id="trog-1"]')`), 'Trog hängt an der ersten Tür');
+  await ueber(400, 700);
+  pruefe((await status()).startsWith('Box von'), `Statuszeile an der Halbtür: „${await status()}“`);
+  const posen = await b.auswerten(`[...document.querySelectorAll('.objekt.figur.drache[data-boxtuer]')].map((o) => o.dataset.boxtuer).join(',')`);
+  pruefe(posen === 'pose,pose', `Drachen in der Boxtür-Pose der Darstellung (${posen})`);
 
   // Hover auf einen Drachen, Klick → Boxansicht
   const drache = await b.auswerten(`document.querySelector('.objekt.figur.drache')?.dataset.id`);

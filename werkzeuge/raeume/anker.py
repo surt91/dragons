@@ -10,6 +10,10 @@
         Innenräume verschieben Tische und Böden um bis zu ~20 px – daher Anker je Hintergrundvariante.
     python3 -I werkzeuge/raeume/anker.py zeigen <raum> [ausgabe.jpg]
         Alle Anker, Masken und Hotspots eines exportierten Raums (export/<raum>.json) je Hintergrund auf einem Bild.
+    python3 -I werkzeuge/raeume/anker.py tueren <ziel> [--oben=250 --unten=430]
+        Stall von vorn: Türöffnungen am gemalten Bild messen – dunkle Öffnung über der Halbtür (Spalten, die im Band
+        oben…unten dunkel sind), darin Unterkante des Sturzes bzw. Bogens und Oberkante der Halbtür (Türkante).
+        Ausgabe als JSON (x0, x1, sturz, kante je Box) für layout.STALL_FRONT_GEMESSEN.
 """
 
 from __future__ import annotations
@@ -123,6 +127,33 @@ def zeigen(raum: str, ausgabe: str | None) -> None:
     print(ziel_pfad)
 
 
+def tueren(ziel: str, oben: int = 250, unten: int = 430, schwelle: float = 70) -> list[dict]:
+    """Türöffnungen eines Stalls von vorn: dunkle Spaltenabschnitte im Band [oben, unten), dann je Öffnung in der
+    mittleren Hälfte die Zeilen, ab denen es oben (Sturz) bzw. unten (Halbtür) wieder hell wird."""
+    hell = np.asarray(Image.open(EXPORT / f"{ziel}.webp").convert("L"), np.float32)
+    band = hell[oben:unten]
+    dunkel = np.median(band, axis=0) < schwelle
+    dunkel = ndimage.binary_opening(dunkel, np.ones(9, bool))
+    marken, n = ndimage.label(dunkel)
+    ergebnis = []
+    for i in range(1, n + 1):
+        xs = np.where(marken == i)[0]
+        x0, x1 = int(xs.min()), int(xs.max()) + 1
+        if x1 - x0 < 120:
+            continue
+        mitte = hell[:, x0 + (x1 - x0) // 4: x1 - (x1 - x0) // 4]
+        zeile = np.median(mitte, axis=1)
+        y = (oben + unten) // 2
+        s = y
+        while s > 0 and zeile[s - 1] < schwelle + 15:
+            s -= 1
+        k = y
+        while k < len(zeile) - 1 and zeile[k + 1] < schwelle + 15:
+            k += 1
+        ergebnis.append({"x0": x0, "x1": x1, "sturz": int(s), "kante": int(k + 1)})
+    return ergebnis
+
+
 if __name__ == "__main__":
     befehl, *rest = sys.argv[1:]
     optionen = {a.split("=", 1)[0][2:]: a.split("=", 1)[1] for a in rest if a.startswith("--")}
@@ -135,5 +166,7 @@ if __name__ == "__main__":
             print(f"{x},{y} → {nx},{ny}  (Δ {nx - x:+d},{ny - y:+d}; Güte {g})")
     elif befehl == "zeigen":
         zeigen(rest[0], rest[1] if len(rest) > 1 else None)
+    elif befehl == "tueren":
+        print(json.dumps(tueren(rest[0], int(optionen.get("oben", 250)), int(optionen.get("unten", 430)))))
     else:
         raise SystemExit(__doc__)

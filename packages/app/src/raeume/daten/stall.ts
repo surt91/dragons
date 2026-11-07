@@ -1,117 +1,122 @@
 /**
- * Stall: drei Ausbaustufen (Holzstall 3, Fachwerkstall 5, Steinstall 8 Boxen) als Panoramen.
+ * Stall von vorn (Entscheidung 2026-11-08, raumansichten.md): drei Ausbaustufen – Holzstall 3, Fachwerkstall 5,
+ * Steinstall 8 Boxen – als Boxfronten mit hoher Türöffnung und Halbtür. Der Drache schaut mit Hals und Kopf über die
+ * Halbtür (Boxtür-Pose der Darstellung); den ganzen Drachen zeigt die Boxansicht.
  *
- * Die Drachen sind die Hauptdarsteller (raumansichten.md, „Darstellung der Drachen im Raum“): Jede Box ist so breit,
- * dass der größte Drache darin Platz hat (Öffnung ≈ 630–700 px bei einem Funkendrachen von ≈ 500 px, Raumklasse
- * `nah` in drachenmassstab.ts); mehr Boxen ergeben ein längeres Panorama. Gemalt in werkzeuge/raeume aus
- * Blockout-Skizzen (werkzeuge/raeume/layout.py, skizzen.py) mit dem bisherigen Stil je Stufe: Holz, Fachwerk, Stein
- * mit Bannern. Menschen und Architektur bleiben im Weltmaßstab 0,78.
+ * Weltbild „Drachen sind größer als Menschen“: Die Architektur hat Drachenmaß (Türöffnung ≈ 4,3 m, Halbtür ≈ 1,6 m,
+ * breiter Gang), Menschen im Gang sind ≈ 245 px hoch (`MENSCH_IN_DRACHENRAEUMEN`). Etwa vier Boxen je
+ * Bildschirmbreite; der Holzstall passt auf eine Bühne (1598 px), Fachwerk- (2498 px) und Steinstall (3802 px) sind
+ * Panoramen. Gemalt in werkzeuge/raeume aus Blockout-Skizzen (layout.STALL_FRONT, skizze-stall-front-<stufe>) im Stil
+ * der bisherigen Stufen; die Türen sind am Bild gemessen (`anker.py tueren`, layout.STALL_FRONT_GEMESSEN).
  *
- * Anker je Box i: `box-i` (Drache, waagrecht mittig in der Box; `b` = nutzbare Breite der Öffnung, in der der Drache
- * bleibt), `trog-i` (vorn rechts auf der Kante der Box), `fressen-i` (Auge des fressenden Drachen über dem Trog, hinter
- * ihm), `schild-i` (Namensschild am Balken über der Box, unterhalb des Raumtitels); dazu `not-i` (Notunterbringung im
- * Gang vor den Pfosten; das Warnschild hängt am ersten Pfosten), `tafel` (gemalte Schiefertafel an der Stirnwand) und
- * `person-i` (Stallbursche, Coaches).
- * Masken: Pfosten bzw. Pfeiler samt aufgeklappter Halbtüren vor den Drachen. Flächen: `ausgang`.
+ * Anker je Box i:
+ * - `tuer-i` – **Türkanten-Anker**: Mitte der Türöffnung auf der Oberkante der Halbtür (`b` = lichte Türbreite). Hier
+ *   kreuzt der Hals des Drachen die Türkante.
+ * - `fressen-i` – Auge des fressenden Drachen über dem Trog, auf der Türkante.
+ * - `trog-i` – Futtertrog, der außen an der Halbtür hängt (rechts; der Rand liegt knapp über der Türkante, damit der
+ *   fressende Drache die Schnauze hineinsenkt), Fußpunkt des Bildes.
+ * - `schild-i` – gemaltes Namensschild am Sturz über der Tür (Fußpunkt, `b` = Breite).
+ * - `rosette-i` – erste Rosette links oben auf der Halbtür (weitere rücken nach rechts).
+ * Dazu `not-i` (Notunterbringung im Gang), `warnschild` (an der Stirnwand), `tafel` (gemalte Schiefertafel an der
+ * Stirnwand) und `person-i` (Stallbursche, Coaches). Flächen: `tuer-i` (Türöffnung samt Halbtür), `ausgang`.
+ * Keine Prioritätsmasken: Was vom Hals unter der Türkante liegt, schneidet die Bühne weg (`BoxtuerAngabe`).
  */
+import { MENSCH_IN_DRACHENRAEUMEN } from '../drachenmassstab.ts';
+import { rechteck } from '../geometrie.ts';
 import type { Anker, Polygon, Variante } from '../typen.ts';
 
-interface StallMasse {
+interface StallFront {
   readonly id: string;
   readonly breite: number;
-  /** Nutzbare Öffnung je Box [x0, x1]. */
-  readonly boxen: readonly (readonly [number, number])[];
-  /** Fußlinie der Drachen in der Box, Vorderkante (Trog) und Höhe der Namensschilder. */
-  readonly boden: number;
-  readonly vorn: number;
-  readonly schild: number;
-  readonly masken: readonly Polygon[];
+  /** Türöffnungen [x0, x1] (gemessen). */
+  readonly tueren: readonly (readonly [number, number])[];
+  /** Unterkante des Sturzes bzw. Scheitel des Bogens, Oberkante der Halbtür (Türkante), Fuß der Boxfront. */
+  readonly sturz: number;
+  readonly kante: number;
+  readonly schwelle: number;
+  /** Notunterbringung im Gang (Mitte der Strohlager). */
   readonly not: readonly number[];
-  readonly tafel: Anker;
+  /** Schiefertafel und Warnschild an der linken Stirnwand (x, Fußpunkt y). */
+  readonly tafel: readonly [number, number];
+  readonly warnschild: readonly [number, number];
   readonly personen: readonly [number, number];
 }
 
-/** Pfosten bzw. Pfeiler (oben schmal) mit Halbtüren (unten breiter) als Prioritätsmaske. */
-export function pfosten(mitte: number, halb: number, oben: number, tuer: number, tuerHalb: number, unten: number): Polygon {
-  return [
-    [mitte - halb, oben], [mitte + halb, oben], [mitte + halb, tuer], [mitte + tuerHalb, tuer], [mitte + tuerHalb, unten],
-    [mitte - tuerHalb, unten], [mitte - tuerHalb, tuer], [mitte - halb, tuer],
-  ];
-}
+/** Gemalte Größen in Bühnenpixeln (Drachenmaß: Mensch ≈ 245 px). */
+export const STALL_MASSE = {
+  /** Breite des Namensschilds (Messing auf Eiche) und des Trogs an der Tür, Höhe einer Rosette. */
+  schild: 170,
+  trog: 130,
+  rosette: 70,
+  /** Abstand der Rosetten auf der Tür. */
+  rosettenAbstand: 38,
+  tafel: 170,
+  warnschild: 150,
+  person: MENSCH_IN_DRACHENRAEUMEN,
+} as const;
 
-function stall(m: StallMasse): Variante {
+function stall(m: StallFront): Variante {
   const anker: Record<string, Anker> = {};
-  m.boxen.forEach(([x0, x1], i) => {
+  const flaechen: Record<string, Polygon> = {};
+  m.tueren.forEach(([x0, x1], i) => {
     const n = i + 1;
     const mitte = Math.round((x0 + x1) / 2);
-    anker[`box-${n}`] = { x: mitte, y: m.boden, b: x1 - x0 };
-    anker[`trog-${n}`] = { x: x1 - 135, y: m.vorn, b: 200 };
-    anker[`fressen-${n}`] = { x: x1 - 135, y: m.vorn - 34 };
-    anker[`schild-${n}`] = { x: mitte, y: m.schild };
+    const trogX = x1 - Math.round(STALL_MASSE.trog / 2) - 10;
+    anker[`tuer-${n}`] = { x: mitte, y: m.kante, b: x1 - x0 };
+    anker[`trog-${n}`] = { x: trogX, y: m.kante + 58, b: STALL_MASSE.trog };
+    anker[`fressen-${n}`] = { x: trogX - 35, y: m.kante };
+    anker[`schild-${n}`] = { x: mitte, y: m.sturz + 6, b: STALL_MASSE.schild };
+    anker[`rosette-${n}`] = { x: x0 + 30, y: m.kante + 108, h: STALL_MASSE.rosette };
+    flaechen[`tuer-${n}`] = rechteck(x0, m.sturz, x1, m.schwelle);
   });
   m.not.forEach((x, i) => (anker[`not-${i + 1}`] = { x, y: 884, b: 300, h: 80 }));
-  anker['tafel'] = m.tafel;
-  anker['person-1'] = { x: m.personen[0], y: 893, h: 390 };
-  anker['person-2'] = { x: m.personen[1], y: 893, h: 390 };
+  anker['tafel'] = { x: m.tafel[0], y: m.tafel[1], h: STALL_MASSE.tafel };
+  anker['warnschild'] = { x: m.warnschild[0], y: m.warnschild[1], h: STALL_MASSE.warnschild };
+  anker['person-1'] = { x: m.personen[0], y: 886, h: STALL_MASSE.person };
+  anker['person-2'] = { x: m.personen[1], y: 886, h: STALL_MASSE.person };
+  flaechen['ausgang'] = [[0, 872], [m.breite, 872], [m.breite, 900], [0, 900]];
   return {
     id: m.id,
     hintergrund: { standard: `stall/${m.id}` },
     breite: m.breite,
-    weltmassstab: 0.78,
+    // Menschen und Architektur: Mensch 1,8 m = 180 E (Weltbild 1 E ≈ 1 cm) ≈ 244 px; Drachen: Raumklasse `nah`
+    weltmassstab: 1.36,
     drachen: 'nah',
     licht: { art: 'warm', x: 0.1, y: 0 },
     anker,
-    masken: m.masken,
-    flaechen: { ausgang: [[0, 872], [m.breite, 872], [m.breite, 900], [0, 900]] },
+    masken: [],
+    flaechen,
   };
 }
 
-/** Holzstall, 3 Boxen: rohe Bretter, Pfosten mit schmalen Halbtüren, Putz an den Stirnwänden, Heu rechts. */
+/** Holzstall, 3 Boxen: rohe Bretter, Pfosten und Sturz aus Balken, Putz an den Stirnwänden, Heu rechts. */
 export const STALL_1: Variante = stall({
-  id: 'stall-1', breite: 2933,
-  boxen: [[352, 1012], [1150, 1751], [1928, 2600]],
-  boden: 690, vorn: 748, schild: 92,
-  masken: [
-    [[252, 120], [318, 120], [318, 478], [355, 478], [355, 738], [252, 738]],
-    [[1048, 120], [1110, 120], [1110, 465], [1150, 465], [1150, 740], [1012, 740], [1012, 470], [1048, 470]],
-    [[1820, 120], [1895, 120], [1895, 465], [1928, 465], [1928, 738], [1751, 738], [1751, 465], [1820, 465]],
-    [[2618, 120], [2698, 120], [2698, 740], [2600, 740], [2600, 478], [2618, 478]],
-  ],
-  not: [1080, 1858, 560],
-  tafel: { x: 128, y: 452, h: 236 },
-  personen: [118, 2840],
+  id: 'stall-1', breite: 1598,
+  tueren: [[327, 610], [699, 982], [1082, 1352]],
+  sturz: 145, kante: 515, schwelle: 735,
+  not: [760, 1200, 430],
+  tafel: [118, 440], warnschild: [118, 628],
+  personen: [112, 1515],
 });
 
-/** Fachwerkstall, 5 Boxen: Eichenpfosten, weiße Gefache, Laternen, Halbtüren an den Pfosten. */
-const PFOSTEN_2 = [290, 1072, 1858, 2649, 3440, 4221] as const;
+/** Fachwerkstall, 5 Boxen: Eichenpfosten mit Laternen, weiße Gefache über dem Sturz, Halbtüren mit Messing. */
 export const STALL_2: Variante = stall({
-  id: 'stall-2', breite: 4516,
-  boxen: PFOSTEN_2.slice(0, -1).map((p, i) => [p + 62, PFOSTEN_2[i + 1]! - 62] as const),
-  boden: 682, vorn: 738, schild: 128,
-  masken: PFOSTEN_2.map((p) => pfosten(p, 42, 0, 386, 80, 738)),
-  not: [1072, 2649, 1858],
-  tafel: { x: 152, y: 448, h: 236 },
-  personen: [110, 4410],
+  id: 'stall-2', breite: 2498,
+  tueren: [[350, 651], [747, 1047], [1146, 1446], [1540, 1843], [1937, 2237]],
+  sturz: 150, kante: 508, schwelle: 715,
+  not: [1290, 1900, 690],
+  tafel: [135, 425], warnschild: [135, 612],
+  personen: [125, 2420],
 });
 
-/**
- * Steinstall, 8 Boxen unter flachen Bögen mit Bannern an den Pfeilern, offen ohne Türen (die Türen der ersten Fassung
- * ragten weit in die Boxen). Zusammengesetzt aus zweimal derselben gemalten Hälfte mit vier Boxen, Naht in der Mitte des
- * fünften Pfeilers (werkzeuge/raeume/aufbereiten.py, NAEHTE).
- */
-const OEFFNUNGEN_3: readonly (readonly [number, number])[] = [
-  [362, 1028], [1159, 1808], [1916, 2576], [2707, 3369],
-  [3526, 4192], [4323, 4972], [5080, 5740], [5871, 6533],
-];
+/** Steinstall, 8 Boxen unter Rundbögen mit Schlussstein, Pfeiler mit Bannern und Laternen, Steinplatten im Gang. */
 export const STALL_3: Variante = stall({
-  id: 'stall-3', breite: 6888,
-  boxen: OEFFNUNGEN_3.map(([a, b]) => [a + 8, b - 8] as const),
-  boden: 685, vorn: 736, schild: 100,
-  masken: [[230, 362], ...OEFFNUNGEN_3.slice(0, -1).map(([, b], i) => [b, OEFFNUNGEN_3[i + 1]![0]] as const), [6533, 6660]]
-    .map(([a, b]) => [[a - 4, 250], [b + 4, 250], [b + 4, 735], [a - 4, 735]] as Polygon),
-  not: [1093, 2641, 4257],
-  tafel: { x: 122, y: 452, h: 236 },
-  personen: [110, 6790],
+  id: 'stall-3', breite: 3802,
+  tueren: [[395, 667], [800, 1069], [1203, 1471], [1603, 1881], [2009, 2285], [2413, 2685], [2815, 3086], [3220, 3492]],
+  sturz: 140, kante: 519, schwelle: 712,
+  not: [1440, 2240, 3040],
+  tafel: [130, 440], warnschild: [130, 625],
+  personen: [130, 3715],
 });
 
 export const STALL_VARIANTEN: readonly Variante[] = [STALL_1, STALL_2, STALL_3];

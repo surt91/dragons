@@ -3,7 +3,7 @@
  * Lage der Objekte und ein stabiler Zufallswert je Schlüssel.
  */
 import { bild } from './bilder.ts';
-import type { Objekt, Polygon, Punkt } from './typen.ts';
+import type { Beschriftung, Objekt, Polygon, Punkt } from './typen.ts';
 import { BUEHNE } from './typen.ts';
 
 // ------------------------------------------------------------------ Skalierung
@@ -169,6 +169,47 @@ export function inGrenzen(r: Rechteck, g?: readonly [number, number]): Rechteck 
   else if (r.x0 < g0) dx = g0 - r.x0;
   else if (r.x1 > g1) dx = g1 - r.x1;
   return dx ? { ...r, x0: r.x0 + dx, x1: r.x1 + dx } : r;
+}
+
+/**
+ * Boxtür: CSS-`clip-path` (Polygon in Pixeln des Objektrahmens `r`), der verbirgt, was unter der Türkante liegt – mit
+ * Halsbreite nur einen Streifen um den Hals (die Pose zeichnet Hals und Kopf; beim Fressen hängt der Kopf vor der Tür
+ * und bleibt sichtbar), ohne Halsbreite (Platzhalter) die ganze Türbreite. `halsX` ist die Bühnen-x der Türkante im
+ * Bild. Liegt nichts unter der Kante, gibt es keinen Ausschnitt.
+ */
+export function tuerAusschnitt(
+  r: Rechteck, t: { readonly kante: number; readonly tuer: readonly [number, number] }, halsX: number, halsBreite: number | null,
+): string | undefined {
+  const w = r.x1 - r.x0, h = r.y1 - r.y0;
+  const k = Math.max(0, t.kante - r.y0);
+  if (k >= h - 0.5) return undefined;
+  const [a, b] = halsBreite !== null ? [halsX - halsBreite * 0.75, halsX + halsBreite * 0.75] : t.tuer;
+  const x0 = Math.max(0, a - r.x0), x1 = Math.min(w, b - r.x0);
+  if (x1 <= x0) return undefined;
+  const px = (v: number): string => `${Math.round(v * 10) / 10}px`;
+  return `polygon(0px 0px, ${px(w)} 0px, ${px(w)} ${px(h)}, ${px(x1)} ${px(h)}, ${px(x1)} ${px(k)}, ${px(x0)} ${px(k)}, ${px(x0)} ${px(h)}, 0px ${px(h)})`;
+}
+
+/** Zeichenbreite (in em) und Faktor der hervorgehobenen Zeile je Schrift (Fraunces; Druck in Großbuchstaben). */
+const SCHRIFT_MASS: Readonly<Record<Beschriftung['schrift'], { zeichen: number; gross: number }>> = {
+  kreide: { zeichen: 0.56, gross: 1.35 },
+  tinte: { zeichen: 0.55, gross: 1.35 },
+  druck: { zeichen: 0.78, gross: 1.12 },
+  gravur: { zeichen: 0.66, gross: 1.25 },
+};
+
+/**
+ * Grundschriftgröße (Bühnenpixel) einer Beschriftung in einer Fläche `fb` × `fh`: nach der Zeilenzahl, höchstens
+ * ein Sechstel der Breite, und so klein, dass die längste Zeile (auch ein langer Name) ohne Umbruch hineinpasst.
+ */
+export function beschriftungGroesse(t: Beschriftung, fb: number, fh: number): number {
+  const mass = SCHRIFT_MASS[t.schrift];
+  let g = Math.min(fh / (t.zeilen.length + 0.8), fb / 6.5);
+  for (const z of t.zeilen) {
+    const em = z.groesse ?? (z.gross ? mass.gross : 1);
+    g = Math.min(g, fb / (Math.max(1, z.text.length) * mass.zeichen * em));
+  }
+  return g;
 }
 
 /** Zeichenreihenfolge eines Objekts. */

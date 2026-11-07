@@ -23,8 +23,8 @@ Jeder Raum ist **Daten**: Hintergrund je Ausbaustufe und Jahreszeit, Weltmaßsta
 - **Zeichenreihenfolge** nach der Standlinie: normalerweise der Fußpunkt y (weiter unten = weiter vorn). Ein Anker kann sie mit `z` ausdrücklich setzen (z. B. ein Gerät an der Wand); die Raumlogik setzt Versätze (Nest hinten/vorn um das Ei), die erhalten bleiben. Jedes Objekt hat zwei Stufen – Schatten `2·z`, Objekt `2·z + 1` –, Prioritätsmasken liegen bei `2·(unterster Punkt) + 1` und damit über allem, was weiter oben steht.
 - **Weltmaßstab** (`weltmassstab`) = Bühnenpixel je Welteinheit des Drachen-Renderers an der Bodenlinie der Anker. Drachen und Eier werden in genau diesem Maßstab gerendert – deshalb muss **jeder Hintergrund in seinem Maßstab gemalt** sein, damit Drachen überall gleich groß wirken.
   - Bezug: 1 Welteinheit ≈ 3,2 mm. Ein ausgewachsener Funkendrache ist ≈ 395 Welteinheiten lang (≈ 1,3 m), ein Glutdrache ≈ 530, ein Wyvern ≈ 515; Jungtiere 35–100 % davon. Eine Tischhöhe von 0,9 m sind ≈ 282 Welteinheiten.
-  - Innenräume: **0,78** (Stall, Labor, Kontor; Tischhöhe ≈ 220 px). Bruthaus **1,5** (näher, damit Eier gut zu sehen sind), Boxansicht **1,3**, Stadt **0,42**, Übersicht **0,15**.
-  - Ausnahme mit Befund: Das Spike-Bild des Steinstalls malt kleiner (0,56) – der neue Steinstall soll 0,78 einhalten.
+  - Innenräume: **0,78** (Labor, Kontor; Tischhöhe ≈ 220 px). Bruthaus **1,5** (näher, damit Eier gut zu sehen sind), Boxansicht **1,3**, Stadt **0,42**, Übersicht **0,15**.
+  - **Drachenräume** (Stall, Händlerhof; Weltbild „Drachen sind größer als Menschen“, 2026-11-08): **1,36** – hier gilt 1 E ≈ 1 cm (Funkendrache ≈ 4 m), ein Mensch (1,8 m) ist ≈ 244 px hoch (`MENSCH_IN_DRACHENRAEUMEN`), die Architektur hat Drachenmaß. Die Drachen selbst folgen ohnehin der Raumklasse (unten).
 - `tiefe` am Anker skaliert den Weltmaßstab für Drachen und Eier, die weiter hinten stehen (z. B. 0,95).
 
 ### Darstellungsmaßstab der Drachen (`drachenmassstab.ts`)
@@ -33,20 +33,54 @@ Die Drachen sind die Hauptdarsteller ([Raumansichten](../../../../design/oberfla
 Menschen, Möbel und Architektur folgen dem Weltmaßstab des Hintergrunds, **Drachen in Räumen mit Raumklasse**
 (`Variante.drachen`) dagegen einem eigenen, zentralen Maßstab:
 
-| Raumklasse | Räume | erwachsener Funkendrache | Obergrenze des Referenztiers |
+**Weltbild „Drachen sind größer als Menschen“** (2026-11-08, [Raumansichten](../../../../design/oberflaeche/raumansichten.md#darstellung-der-drachen-im-raum)):
+In Drachenräumen (Stall, Boxansicht, Händlerhof, Sonnenwiese) hat die Architektur Drachenmaß und Menschen sind klein
+(≈ 244 px). Ein Funkendrache überragt einen Menschen knapp (Kopf ≈ 2 m, Auge ≈ 260 px über dem Boden), ein Glutdrache
+deutlich (Auge ≈ 370 px). In Räumen ohne Drachen (Labor, Kontor, Stadt) bleibt der Menschenmaßstab.
+
+| Raumklasse | Räume | erwachsener Funkendrache | Obergrenze des Referenztiers (Länge, Höhe) |
 |---|---|---|---|
-| `nah` | Stall, Händlerhof | 500 px | 800 px (halbe Bühnenbreite) |
-| `box` | Boxansicht | 720 px | 1000 px |
-| `brut` | Bruthaus (Schlüpflinge) | 640 px | 900 px |
+| `nah` | Stall, Händlerhof | 560 px | 900 px, 600 px |
+| `box` | Boxansicht (Box, Nest, Sonnenwiese) | 800 px | 1300 px, 660 px |
+| `brut` | Bruthaus (Schlüpflinge) | 640 px | 900 px, 600 px |
 | – | Übersicht, Stadt | Weltmaßstab (klein, keine Drachen in der Stadt) | – |
 
-`massstab = min(ziel / L_Funke · (L_ref / L_Funke)^(0,6 − 1), max / L_ref) · tiefe`, mit der Länge `L_ref` des stehenden
-Referenztiers der Art (`REFERENZ_LAENGE`, bei Mischlingen nach Artanteilen gewichtet; Funkendrache 392 E, Lindwurm 482,
-Wyvern 514, Glutdrache 546, Himmelsdrache 613). Ergebnis im Nahraum: Funkendrache 500 px, Lindwurm 566, Wyvern 588,
-Glutdrache 610, Himmelsdrache 654 px. Der Maßstab hängt nur von der Art ab, nicht vom Individuum: Jungtiere und große
-bzw. kleine Einzeltiere bleiben im richtigen Verhältnis sichtbar. Hilfe in `aufbauen`: `massstabFuer(variante, drache,
-anker)`. Ein Anker mit Breite `b` (Boxen) begrenzt den Drachen waagrecht (`DrachenObjekt.grenzen`): Er bleibt in seiner
-Box; ist er breiter, steht er mittig und Kopf bzw. Schwanz verschwinden hinter den Pfosten (Masken).
+`massstab = min(ziel / L_Funke · (L_ref / L_Funke)^(0,85 − 1), max / L_ref, hoehe / H_ref) · tiefe`, mit Länge `L_ref`
+und Höhe `H_ref` des stehenden Referenztiers der Art (`REFERENZ_LAENGE`, `REFERENZ_HOEHE`, bei Mischlingen nach
+Artanteilen gewichtet; Stand der Haltungsprofile vom 2026-11-08: Funkendrache 343 × 212 E, Wyvern 418 × 329 (aufrecht),
+Lindwurm 440 × 155, Glutdrache 516 × 318, Himmelsdrache 521 × 213). Die Dämpfung ist schwach (Exponent 0,85 statt
+bisher 0,6), damit der Glutdrache sichtbar größer ist als der Funkendrache; die Höhengrenze hält den aufrechten Wyvern
+unter der Decke der Boxansicht. Ergebnis im Nahraum: Funkendrache 560 px, Wyvern 663, Lindwurm 692, Glutdrache 792,
+Himmelsdrache 799 px lang; in der Boxansicht 800, 839, 989, 1071, 1141 px. Der Maßstab hängt nur
+von der Art ab, nicht vom Individuum: Jungtiere und große bzw. kleine Einzeltiere bleiben im richtigen Verhältnis
+sichtbar. Hilfe in `aufbauen`: `massstabFuer(variante, drache, anker)`. Ein Anker mit Breite `b` begrenzt den Drachen
+waagrecht (`DrachenObjekt.grenzen`, Boxansicht): Er bleibt darin; ist er breiter, steht er mittig.
+
+### Stall von vorn und Boxtür-Pose
+
+Der Stall zeigt die Boxen von vorn (Entscheidung 2026-11-08): hohe Türöffnung, Halbtür, darüber der Sturz mit dem
+Namensschild. Jeder Drache schaut mit Hals und Kopf über seine Tür (`DrachenObjekt.boxtuer`, Varianten `wach`,
+`doesen`, `fressen`); den ganzen Drachen zeigt die Boxansicht.
+
+- **Zustand** (`boxtuerZustand` in `stall.ts`, deterministisch je Drache und Woche): erschöpft bzw. schlafend → döst,
+  frisst laut Posenwahl (Futter im Trog) → frisst am Trog, sonst wach mit Blick nach links oder rechts (Spiegelung;
+  beim Fressen immer zum Trog rechts an der Tür). Der Hals steht leicht zur Gegenseite des Blicks.
+- **Lage:** Der Anker `tuer-i` liegt auf der Oberkante der Halbtür (Türkante). Dort sitzt der Punkt `tuerkante` der
+  Darstellung (Hals kreuzt die Türkante); beim Fressen steht stattdessen das Auge über dem Trog (Anker `fressen-i`).
+  Was vom Hals unter der Kante liegt, schneidet die Bühne weg (`tuerAusschnitt` in `geometrie.ts`: Streifen der
+  Halsbreite `halsBreite`; beim Platzhalter die ganze Türbreite). Keine Prioritätsmasken.
+- **Darstellung:** `drachenbilder.ts` fragt die Pose der Darstellung an (`bild(aussehen, { pose: 'boxtuer', variante,
+  massstab })` → `RaumBild` mit `tuerkante` und `halsBreite`). Kennt der Renderer sie noch nicht (kein `tuerkante` im
+  Ergebnis), gilt ein **Platzhalter**: der Porträt-Ausschnitt (Kopf und oberer Hals) im Raummaßstab, Unterkante auf der
+  Türkante; dösend sinkt er tiefer hinter die Tür.
+- **An der Tür** (alles gemalt): Namensschild `stall/namensschild` mit Gravur (Name, Art; ohne Namen Kennzeichen und
+  „Namen geben“), bis zu drei Rosetten der Titel (`requisiten/rosette-<gold|silber|bronze>`, ohne Bodenschatten),
+  Trog außen an der Halbtür mit dem Futter laut Plan (`stall/tuertrog-<futter>`). Eine **freie Box** bleibt dunkel und
+  leer – kein Schild, kein Trog; die Tür nennt „Freie Box“.
+- **Notunterbringung:** Strohlager und Drache im Gang, gemaltes Warnschild `stall/warnschild` an der linken Stirnwand
+  (Tinte: „Notunterbringung“, „n Tiere ohne Box“), die Zahl steht auch im Raumtitel.
+- **Klick:** Drache oder Tür → Boxansicht; Schild → Steckbrief bzw. Namen geben; Rosette → Steckbrief; Trog →
+  Futterplan; Schiefertafel → Wochenprogramm; Warnschild → Ausbau.
 
 ## Manifest `bilder/manifest.json`
 
@@ -95,13 +129,16 @@ Schlüssel = Pfad ohne Endung relativ zu `bilder/` (z. B. `stall/stall-1`). Feld
 | Requisite | Bilder | Dynamik (Felder von `BildObjekt`) |
 |---|---|---|
 | Schiefertafel im Stall (Wochenprogramm) | `stall/schiefertafel` | `beschriftung` in Kreide (`schrift: 'kreide'`) auf der leeren Tafel |
+| Namensschild an der Box (Stall, Boxansicht) | `stall/namensschild` | `beschriftung` in Gravur (`'gravur'`): Name und Art auf der leeren Messingplatte |
+| Warnschild der Notunterbringung | `stall/warnschild` | `beschriftung` in Tinte; nur bei Tieren ohne Box |
+| Trog an der Boxtür | `stall/tuertrog-<leer\|hammel\|fisch\|kohle\|erz\|beeren>` | Variante nach dem Futter laut Plan |
 | Aushänge am Anschlagbrett | `stadt/aushang-schau`, `stadt/aushang-rennen` | `beschriftung` im Holzschnitt-Druck (`'druck'`), leicht gedreht; das Brett ist im Hintergrund leer gemalt |
 | Abreißkalender im Kontor | `kontor/abreisskalender` | `beschriftung` (Woche, Jahr) auf dem leeren Blatt; deckt den gemalten Monatskalender ab |
 | Poststapel | `kontor/post-wenig`, `-mittel`, `-viel` | Variante nach ungelesenen Briefen (1–2, 3–5, ab 6; ohne Post kein Stapel) |
 | Feuer im Bruthaus | `bruthaus/flammen-<schwach\|mittel\|stark>` (+ `-2`, `-3`) | Stärke nach dem Temperaturdrittel; `flackern`: weitere Einzelbilder blenden weich darüber (bei „wenig Bewegung“ ruhig) |
 | Thermometer | `bruthaus/thermometer-leer` + `-voll` (deckungsgleich) | `fuellung`: die gemalte Säule ist bis zur Temperatur sichtbar |
 
-`Beschriftung`: Fläche in Bildanteilen (`flaeche: [u0, v0, u1, v1]`), Zeilen (`gross`, `groesse`), Schrift (`kreide`, `tinte`, `druck` – alle aus Fraunces) und Drehung. Die Schriftgröße folgt der Fläche.
+`Beschriftung`: Fläche in Bildanteilen (`flaeche: [u0, v0, u1, v1]`), Zeilen (`gross`, `groesse`), Schrift (`kreide`, `tinte`, `druck`, `gravur` – alle aus Fraunces) und Drehung. Die Schriftgröße folgt der Fläche und der längsten Zeile (`beschriftungGroesse`), lange Namen brechen nicht um. Bild-Objekte mit `schattenEbene: false` zeichnen die Schatten-Ebene ihres Ebenenpaars nicht (Rosetten an der Tür).
 
 ## Raumbeschreibung: `Variante`
 
@@ -148,7 +185,7 @@ export const LABOR_2: Variante = {
 ## Szene und Bühne (für Entwickler)
 
 - `szeneFuer(raum, stand, parameter?, variante?)` (index.ts) → `Szene` mit `objekte` (`bild`, `drache`, `ei`, `requisit`), `flaechen`, `schilder` (HTML-Namensschilder mit Rosetten), `masken`, `licht`, `platzhalter`. Jeder Hotspot hat `text` (Statuszeile), `aktion` (Raum betreten oder Fenster öffnen, `lib/fenster.ts`) und `zeiger` (`benutzen`, `ansehen`, `gehen`, `sprechen`).
-- Posen (`posen.ts`): erschöpft → schläft, missmutig → liegt, alt → liegt meist, Schlüpfling → schläft oft, sonst steht er; gelegentlich frisst er am Trog (Auge über dem Trog, Anker `fressen-i`; der Trog steht vorn in der Box, der Drache dahinter) – deterministisch je Drache und Woche.
+- Posen (`posen.ts`): erschöpft → schläft, missmutig → liegt, alt → liegt meist, Schlüpfling → schläft oft, sonst steht er; gelegentlich frisst er am Trog – deterministisch je Drache und Woche. Im Stall wird daraus die Boxtür-Variante (`boxtuerZustand`, siehe oben).
 - Die Bühne (`src/buehne/`) zeichnet die Ebenen, macht den Treffertest (Alphamaske bzw. Polygon), setzt Statuszeile und Mauszeiger, legt für Tastatur und Bildschirmleser eine Liste unsichtbarer Knöpfe über die Hotspots und scrollt Panoramen (Rand, Pfeiltasten, Mausrad).
 
 ## Was der Asset-Agent liefern soll (Platzhalter)
@@ -157,8 +194,8 @@ Stand 2026-11-07. Format jeweils wie oben; Anker nach der Platzhalter-Skizze bzw
 
 | Bild (Schlüssel) | Größe, Weltmaßstab | Anker und Flächen, die passen müssen |
 |---|---|---|
-| `stall/stall-1…3` Holz-, Fachwerk-, Steinstall (3, 5, 8 Boxen) | Panorama, Boxöffnung ≥ 600 px, 0,78 (Drachen `nah`) | `box-1…n` (mit `b` = nutzbare Öffnung), `fressen-1…n`, `trog-1…n` (vorn rechts in der Box), `schild-1…n` (am Balken, y ≥ 90), `not-1…3`, `tafel`, `person-1…2`; Masken: Pfosten samt Halbtüren; Fläche `ausgang` – geliefert |
-| `haendlerhof/haendlerhof` Gehege der Drachenhändlerin | Panorama 2483 × 900, 0,78 (Drachen `nah`) | `platz-1…4` (1, 3 vorn; 2, 4 hinten mit Tiefe 0,9), `haendlerin`; Flächen `scheune`, `ausgang` – geliefert |
+| `stall/stall-1…3` Holz-, Fachwerk-, Steinstall (3, 5, 8 Boxen) **von vorn** | 1598, 2498, 3802 × 900; Drachenmaß 1,36 (Drachen `nah`), Menschen 244 px | je Box `tuer-i` (Türkante, `b` = Türbreite), `fressen-i`, `trog-i` (an der Tür rechts), `schild-i` (am Sturz), `rosette-i` (Tür links); `not-1…3`, `tafel`, `warnschild`, `person-1…2`; Flächen `tuer-i`, `ausgang`; keine Masken – geliefert (2026-11-08) |
+| `haendlerhof/haendlerhof` Gehege der Drachenhändlerin in Drachenmaß | Panorama 2607 × 900, 1,36 (Drachen `nah`), Rieke 244 px | `platz-1…4` (1, 3 vorn; 2, 4 hinten mit Tiefe 0,9), `haendlerin`; Flächen `scheune`, `ausgang` – geliefert (2026-11-08) |
 | `bruthaus/bruthaus-1…3` Brutschuppen, Bruthaus, Brutgewölbe | 1600 × 900, 1,5 | `nest-1…2/4/6`, `lager-1…4` (Eierkiste), `feuer`, `thermometer`, `schierlampe` (Wandbord); Flächen `paarungsbuch`, `eierkiste`, `feuerbecken`, `ausgang` |
 | `kontor/kontor-1…3` Stube, Arbeitszimmer, Bibliothek | 1600 × 900, 0,78 | `post`, `kalender`, `ausblick` (Fenster), `pokal-1…12` (Pokalschrank, 3 Fächer); Flächen `schreibtisch`, `kalender`, `pokalschrank`, `truhe`, `regal`, `wandkarte`, `ausgang` |
 | `kontor/ausblick-fruehling/sommer/herbst/winter` | Ausschnitt ≈ 236 × 306 | Fensterausblick je Jahreszeit (oder als Jahreszeit-Varianten des Kontors) |
@@ -194,6 +231,12 @@ Bürste, Ball, Sattel, Pergament, Lebensbuch, Bilderrahmen, Pokal (Gold), Rosett
 Ebenenpaar; im Labor zusätzlich in situ gemalte Geräte (`labor/insitu/<variante>-<gerät>`, Anker `<gerät>-insitu`,
 Rückfall auf das Sprite, wo der Ausschnitt nicht sauber war). Offen: `box/box-nest`, `box/box-wiese`, Feuer als
 Sprite-Blatt, Bewerberinnen-Porträt `portraets/vermittlerin` ohne Figur.
+
+**Stall von vorn und Drachenmaß (2026-11-08, Pipeline `werkzeuge/raeume/`):** Ställe 1–3 neu als Boxfronten mit
+Halbtür aus Blockout-Skizzen (`skizze-stall-front-<stufe>`, Stil der bisherigen Stufen; die breiten Seiten-Ställe vom
+2026-11-07 samt doppelter Steinstall-Hälfte sind abgelöst), gemaltes Namensschild, Warnschild, Trog an der Tür in sechs
+Futtervarianten, Rosette Gold; Händlerhof in Drachenmaß (Drachenscheune mit hohem Tor). Die Boxansichten behalten ihre
+Bilder (die Drachen sind dort größer, die Gegenstände geben den Maßstab).
 
 Gemalt vorhanden (aus dem Spike): Übersicht Sommer/Herbst/Winter, Gebäude Stall 1–3, Labor 1–2, Bruthaus 1, Kontor 1 (jeweils mit Winter), Bauplatz; Stall 1–3 (innen), Tröge mit fünf Futtersorten; Labor 1–2, Messstand, Pigmentprisma, Erbfolge-Abakus, Schierlampe, Tierärztin, Farbkundler (Sprites nach Verfahren B, ohne Hintergrundpixel; Schatten gezeichnet); Rahmen-Texturen (Holz, Pergament, Ecke). Die Laborgeräte werden gerade neu erzeugt (Perspektive, Schatten) – die Ebenenpaare einfach unter denselben Schlüsseln ablegen (`labor/messstand.webp` + `labor/messstand-schatten.webp`) und das Manifest neu schreiben.
 

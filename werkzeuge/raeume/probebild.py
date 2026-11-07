@@ -106,6 +106,22 @@ def _schatten_laden(datei: str, b: float, h: float) -> Image.Image:
     return Image.open(EXPORT / datei).convert("RGB").resize((max(1, round(b)), max(1, round(h))), Image.BILINEAR)
 
 
+def boxtuer_bauen(bild: Image.Image, anker: dict, spiegeln: bool) -> dict:
+    """Boxtür-Pose als Platzhalter (wie in der App, bis die Darstellung die Pose liefert): Kopf und oberer Hals des
+    stehenden Drachen (vorderes Drittel, obere 60 % der Silhouette), die Unterkante sitzt auf der Türkante, die Mitte
+    des Halses an der Unterkante auf dem Anker. Ohne Schatten: Der Kopf schaut über die Tür."""
+    a = np.asarray(bild)[..., 3]
+    ys, xs = np.where(a > 128)
+    x0, x1, y0, y1 = xs.min(), xs.max() + 1, ys.min(), ys.max() + 1
+    kopf = bild.crop((int(x1 - 0.36 * (x1 - x0)), int(y0), int(x1), int(y0 + 0.6 * (y1 - y0))))
+    if spiegeln:
+        kopf = kopf.transpose(Image.FLIP_LEFT_RIGHT)
+    unten = np.where(np.asarray(kopf)[-3:, :, 3].max(axis=0) > 128)[0]
+    hals = float(unten.mean()) if len(unten) else kopf.width / 2
+    kante = anker.get("kante", anker["y"])
+    return {"bild": kopf, "x0": anker["x"] - hals, "y0": kante - kopf.height, "y": anker["y"], "drache": True}
+
+
 def objekt_bauen(ex: Export, raum: dict, anker: dict, inhalt: dict) -> dict | None:
     """Objekt-Ebene (skaliert, Lage) und Schatten-Ebene (Faktorbild, Lage in Bühnenpixeln) für einen Anker."""
     m = anker.get("massstab", 1.0)
@@ -123,6 +139,8 @@ def objekt_bauen(ex: Export, raum: dict, anker: dict, inhalt: dict) -> dict | No
             bild = Image.open(DRACHEN / f"{inhalt['drache']}.webp").convert("RGBA")
             f = m / DRACHEN_MASSSTAB * inhalt.get("faktor", 1)
             bild = bild.resize((max(1, round(bild.width * f)), max(1, round(bild.height * f))), Image.LANCZOS)
+            if anker.get("pose") == "boxtuer":
+                return boxtuer_bauen(bild, anker, bool(inhalt.get("spiegeln") or anker.get("spiegeln")))
             if inhalt.get("spiegeln") or anker.get("spiegeln"):
                 bild = bild.transpose(Image.FLIP_LEFT_RIGHT)
         else:

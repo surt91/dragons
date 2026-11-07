@@ -20,7 +20,7 @@
   import { bildMaske } from './masken.ts';
   import { bildUrl } from '../raeume/bildquellen.ts';
   import {
-    type Alphamaske, type Lage, type Rechteck, begrenzeBlick, blickFuer, maxBlick, objektRahmen, objektZ,
+    type Alphamaske, type Lage, type Rechteck, begrenzeBlick, beschriftungGroesse, blickFuer, maxBlick, objektRahmen, objektZ,
     polygonRahmen, randRichtung, sucheTreffer,
   } from '../raeume/geometrie.ts';
   import type { Flaeche, Hotspot, Objekt, Schild, Szene, Variante, Zeiger } from '../raeume/typen.ts';
@@ -289,7 +289,7 @@
                 style:width="{fb}px"
                 style:height="{fh}px"
                 style:rotate="{t.drehung ?? 0}deg"
-                style:font-size="{Math.min(fh / (t.zeilen.length + 0.8), fb / 6.5)}px"
+                style:font-size="{beschriftungGroesse(t, fb, fh)}px"
               >
                 {#each t.zeilen as z, i (i)}<span class:gross={z.gross} style:font-size={z.groesse ? `${z.groesse}em` : undefined}>{z.text}</span>{/each}
               </div>

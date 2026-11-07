@@ -1,0 +1,17 @@
+{
+  "bild": "stall-front-1",
+  "ziel": "stall/stall-front-1",
+  "seed": 1,
+  "breite": 1648,
+  "hoehe": 928,
+  "transparent": false,
+  "referenzen": [
+    "skizze-stall-front-1"
+  ],
+  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+  "prompt": "Turn this rough blockout sketch into a detailed painting with exactly the same layout and proportions: a frontal view along the aisle of a simple wooden dragon stable. The front wall of three tall stable boxes runs parallel to the image plane: each box has a very tall doorway with a heavy rough wooden lintel beam above it and a sturdy wooden half-door (only the lower half of a Dutch door) made of vertical planks with a diagonal brace, black iron hinges and an iron bolt; above the half-door the doorway is open and shows the dark, empty, shadowy inside of the box. Thick rough timber posts stand between the doorways, the wall between them is made of rough vertical planks, rough timber ceiling beams above. Whitewashed plaster walls with wooden wainscoting at the far left and right ends, a few hay bales at the right end. A wide aisle of packed earth with some loose straw in front, seen slightly from above. All half-doors are closed. The boxes are completely empty: no animals, no people, no troughs, no buckets, no signs, no name plates, no text. Hand-painted 2D game art in a warm storybook illustration style with soft painterly shading and crisp detail, warm light from the left, rich but gentle colours, like a painted scene from a 1990s fantasy management game.",
+  "dauer": 10.1,
+  "differenz": 30.07,
+  "geaendert": 0.1552,
+  "urteil": "ok"
+}

@@ -179,6 +179,140 @@ def _haendlerhof() -> tuple[tuple[int, int], list, tuple[int, int]]:
     return _erzeugungsgroesse(B), f, (B, H)
 
 
+TUER, TUER_DUNKEL, EISEN, MESSING = (132, 92, 54), (92, 62, 36), (60, 58, 56), (196, 160, 70)
+
+
+def _stall_front(stufe: int) -> tuple[tuple[int, int], list, tuple[int, int]]:
+    """Stall von vorn (layout.STALL_FRONT): Boxfronten mit hoher Türöffnung und Halbtür, darüber der Sturz, vorn der
+    Gang. Stil je Stufe wie bisher: 1 rohes Holz, 2 Fachwerk mit Laternen, 3 Stein mit Rundbögen und Bannern."""
+    from layout import STALL_FRONT  # noqa: PLC0415
+    L = STALL_FRONT[stufe]
+    B, H = L.breite, 900
+    holz, fachwerk, stein = stufe == 1, stufe == 2, stufe == 3
+    f: list = []
+    # Boxfront als Wand: Bretter (Holz), Gefache (Fachwerk), Quader (Stein)
+    f.append((STEIN if stein else (PUTZ if fachwerk else HOLZ), [(0, 0), (B, 0), (B, L.schwelle), (0, L.schwelle)]))
+    if holz:   # senkrechte Bretterfugen
+        for x in range(0, B, 46):
+            f.append((HOLZ_DUNKEL, [(x, L.decke), (x + 5, L.decke), (x + 5, L.schwelle), (x, L.schwelle)]))
+    if fachwerk:   # Riegel und Streben über den Türen
+        f.append((HOLZ_DUNKEL, [(0, L.decke + 20), (B, L.decke + 20), (B, L.decke + 34), (0, L.decke + 34)]))
+        for x in range(0, B, 250):
+            f.append((HOLZ_DUNKEL, [(x, L.decke), (x + 22, L.decke), (x + 22, L.sturz[0]), (x, L.sturz[0])]))
+    if stein:   # Quaderfugen
+        for y in range(L.decke + 40, L.schwelle, 64):
+            f.append((STEIN_DUNKEL, [(0, y), (B, y), (B, y + 4), (0, y + 4)]))
+    # Decke bzw. Balkenlage
+    f.append((STEIN_DUNKEL if stein else HOLZ_DUNKEL, [(0, 0), (B, 0), (B, L.decke), (0, L.decke)]))
+    if not stein:
+        for x in range(30, B, 330):
+            f.append((HOLZ_DUNKEL, [(x - 10, 0), (x + 50, 0), (x + 40, L.decke + 14), (x, L.decke + 14)]))
+    # Sturz über allen Türen (Holz, Fachwerk) – dort hängen die Namensschilder
+    if not stein:
+        f.append((HOLZ_DUNKEL, [(L.rand_links, L.sturz[0]), (B - L.rand_rechts, L.sturz[0]),
+                                (B - L.rand_rechts, L.sturz[1]), (L.rand_links, L.sturz[1])]))
+    for i in range(L.boxen):
+        x0, x1 = L.tuer_x(i)
+        mitte = (x0 + x1) / 2
+        oben = L.sturz[1]
+        if stein:   # Rundbogen mit Schlussstein
+            r = (x1 - x0) / 2
+            bogen = [(mitte + r * math.cos(a / 24 * math.pi), oben + r * 0.55 - r * 0.55 * math.sin(a / 24 * math.pi))
+                     for a in range(25)]
+            f.append((STEIN_DUNKEL, [(x1 + 16, oben + r * 0.55), *[(mitte + (p[0] - mitte) * 1.12, p[1] - 16)
+                                                                   for p in bogen], (x0 - 16, oben + r * 0.55)]))
+            f.append((NISCHE, [(x1, oben + r * 0.55), *bogen, (x0, oben + r * 0.55), (x0, L.tuer_oben),
+                               (x1, L.tuer_oben)]))
+            f.append((STEIN, [(mitte - 22, oben - 20), (mitte + 22, oben - 20), (mitte + 16, oben + 18),
+                              (mitte - 16, oben + 18)]))
+        else:
+            f.append((NISCHE, [(x0, oben), (x1, oben), (x1, L.tuer_oben), (x0, L.tuer_oben)]))
+        # Halbtür: Rahmen, Füllung mit Strebe, kräftige Oberkante (die Türkante)
+        f.append((TUER_DUNKEL, [(x0, L.tuer_oben), (x1, L.tuer_oben), (x1, L.schwelle), (x0, L.schwelle)]))
+        f.append((TUER, [(x0 + 14, L.tuer_oben + 26), (x1 - 14, L.tuer_oben + 26), (x1 - 14, L.schwelle - 12),
+                         (x0 + 14, L.schwelle - 12)]))
+        for y in range(L.tuer_oben + 60, L.schwelle - 12, 44):   # Bretter
+            f.append((TUER_DUNKEL, [(x0 + 14, y), (x1 - 14, y), (x1 - 14, y + 3), (x0 + 14, y + 3)]))
+        f.append((TUER_DUNKEL, [(x0 + 14, L.schwelle - 30), (x0 + 40, L.schwelle - 12), (x1 - 14, L.tuer_oben + 44),
+                                (x1 - 40, L.tuer_oben + 26)]))
+        f.append((HOLZ_DUNKEL, [(x0 - 4, L.tuer_oben - 6), (x1 + 4, L.tuer_oben - 6), (x1 + 4, L.tuer_oben + 16),
+                                (x0 - 4, L.tuer_oben + 16)]))
+        beschlag = MESSING if not holz else EISEN
+        for y in (L.tuer_oben + 50, L.schwelle - 50):   # Bänder
+            f.append((beschlag, [(x0, y), (x0 + 70, y), (x0 + 70, y + 10), (x0, y + 10)]))
+        f.append((beschlag, [(x1 - 34, L.tuer_oben + 80), (x1 - 22, L.tuer_oben + 80), (x1 - 22, L.tuer_oben + 104),
+                             (x1 - 34, L.tuer_oben + 104)]))   # Riegel
+    # Pfosten bzw. Pfeiler zwischen den Türen (bis zum Sturz bzw. zur Decke)
+    for i in range(L.boxen + 1):
+        p0, p1 = L.pfosten_x(i)
+        if stein:
+            f.append((STEIN, [(p0, L.decke), (p1, L.decke), (p1, L.schwelle), (p0, L.schwelle)]))
+            f.append((STEIN_DUNKEL, [(p0 - 6, L.schwelle - 60), (p1 + 6, L.schwelle - 60), (p1 + 6, L.schwelle),
+                                     (p0 - 6, L.schwelle)]))   # Sockel
+            f.append((BANNER, [(p0 + 22, 250), (p1 - 22, 250), (p1 - 22, 400), ((p0 + p1) / 2, 428), (p0 + 22, 400)]))
+            f.append((LATERNE, [((p0 + p1) / 2 - 15, 180), ((p0 + p1) / 2 + 15, 180), ((p0 + p1) / 2 + 15, 228),
+                                ((p0 + p1) / 2 - 15, 228)]))
+        else:
+            f.append((HOLZ_DUNKEL, [(p0, L.decke), (p1, L.decke), (p1, L.schwelle + 6), (p0, L.schwelle + 6)]))
+            if fachwerk:
+                f.append((LATERNE, [((p0 + p1) / 2 - 14, 250), ((p0 + p1) / 2 + 14, 250), ((p0 + p1) / 2 + 14, 300),
+                                    ((p0 + p1) / 2 - 14, 300)]))
+    # Stirnwände: links Putz über Täfelung (Schiefertafel), rechts Heu bzw. Sattelkammer
+    for x0, x1 in ((0, L.rand_links), (B - L.rand_rechts, B)):
+        wand = STEIN if stein else PUTZ
+        f.append((wand, [(x0, L.decke), (x1, L.decke), (x1, L.schwelle), (x0, L.schwelle)]))
+        if not stein:
+            f.append((HOLZ_DUNKEL, [(x0, 470), (x1, 470), (x1, 490), (x0, 490)]))
+            f.append((HOLZ, [(x0, 490), (x1, 490), (x1, L.schwelle), (x0, L.schwelle)]))
+    # Gang vorn: Lehm (Holz, Fachwerk) bzw. Steinplatten, etwas Stroh an der Boxfront
+    f.append((PFLASTER if stein else ERDE, [(0, L.schwelle), (B, L.schwelle), (B, H), (0, H)]))
+    if stein:
+        for y in (760, 835):
+            f.append((STEIN_DUNKEL, [(0, y), (B, y), (B, y + 3), (0, y + 3)]))
+    f.append((STROH, [(0, L.schwelle), (B, L.schwelle), (B, L.schwelle + 10), (0, L.schwelle + 10)]))
+    if holz:   # Heuballen an der rechten Stirnwand
+        bx = B - L.rand_rechts + 10
+        for k, (dx, y) in enumerate(((0, 610), (40, 520))):
+            f.append((STROH, [(bx + dx, y), (B - 10, y), (B - 10, y + 95), (bx + dx, y + 95)]))
+    return _erzeugungsgroesse(B), f, (B, H)
+
+
+def _haendlerhof_drachenmass() -> tuple[tuple[int, int], list, tuple[int, int]]:
+    """Händlerhof in Drachenmaß: große Drachenscheune mit hohem Tor links, Zaun hinten, weiter Sandplatz vorn."""
+    from layout import HAENDLERHOF_DRACHENMASS as HH  # noqa: PLC0415
+    B, H = HH["breite"], 900
+    f: list = [(HIMMEL, [(0, 0), (B, 0), (B, H), (0, H)])]
+    for x in range(800, B, 260):   # Baumkronen hinter dem Zaun
+        f.append((BAUM, [(x, 380), (x + 60, 200), (x + 170, 170), (x + 260, 250), (x + 290, 470), (x, 470)]))
+    for x in (1500, 2150):          # ferne Fachwerkhäuser (klein, weit weg)
+        f.append((PUTZ, [(x, 360), (x + 160, 360), (x + 160, 470), (x, 470)]))
+        f.append((DACH, [(x - 16, 360), (x + 80, 290), (x + 176, 360)]))
+    f.append(((120, 150, 80), [(0, 470), (B, 470), (B, HH["boden"]), (0, HH["boden"])]))   # Wiese hinter dem Zaun
+    f.append((SAND, [(0, HH["boden"]), (B, HH["boden"]), (B, H), (0, H)]))
+    x0, y0, x1, y1 = HH["scheune"]
+    f.append((ROT, [(x0, y0), (x1, y0), (x1, y1), (x0, y1)]))
+    for x in range(x0, x1, 48):    # senkrechte Bretter
+        f.append(((120, 48, 32), [(x, y0), (x + 5, y0), (x + 5, y1), (x, y1)]))
+    f.append((DACH, [(x0 - 40, 0), (x1 + 40, 0), (x1 + 40, 40), (x0 - 40, 40)]))   # Traufe am oberen Rand
+    tx0, ty0, tx1, ty1 = HH["tor"]
+    f.append((HOLZ_DUNKEL, [(tx0 - 30, ty0 - 30), (tx1 + 30, ty0 - 30), (tx1 + 30, ty1), (tx0 - 30, ty1)]))   # Torrahmen
+    f.append((NISCHE, [(tx0, ty0), (tx1, ty0), (tx1, ty1), (tx0, ty1)]))
+    sx0, sy0, sx1, sy1 = HH["schild"]
+    f.append((PUTZ, [(sx0, sy0), (sx1, sy0), (sx1, sy1), (sx0, sy1)]))
+    zx0, zy0, zx1, zy1 = HH["zaun"]
+    for y in (zy0 + 30, zy0 + 100):   # zwei Riegel
+        f.append((HOLZ, [(zx0, y), (zx1, y), (zx1, y + 24), (zx0, y + 24)]))
+    for x in range(zx0, zx1 + 1, 300):
+        f.append((HOLZ_DUNKEL, [(x, zy0), (x + 30, zy0), (x + 30, zy1), (x, zy1)]))
+    f.append(((110, 150, 190), [(2280, 590), (2560, 590), (2550, 650), (2290, 650)]))   # großer Wassertrog
+    f.append((STROH, [(2080, 540), (2250, 540), (2250, 630), (2080, 630)]))             # Heuballen
+    return _erzeugungsgroesse(B), f, (B, H)
+
+
+for _s in (1, 2, 3):
+    SKIZZEN[f"stall-front-{_s}"] = _stall_front(_s)
+SKIZZEN["haendlerhof-drachenmass"] = _haendlerhof_drachenmass()
+
 for _s in (1, 2, 3):
     SKIZZEN[f"stall-breit-{_s}"] = _stall_breit(_s)
 # Steinstall als zwei Hälften (je 4 Boxen und beide Stirnwände), falls 8 Boxen am Stück zu groß sind
@@ -189,8 +323,12 @@ SKIZZEN["haendlerhof"] = _haendlerhof()
 
 
 def main() -> None:
+    """Aufruf: skizzen.py [--nur=praefix,…] – ohne --nur alle Skizzen (ältere liegen schon als WebP in roh/)."""
+    nur = next((a.split("=", 1)[1].split(",") for a in sys.argv if a.startswith("--nur=")), [])
     ROH.mkdir(parents=True, exist_ok=True)
     for name, (groesse, flaechen, *zeichnung) in SKIZZEN.items():
+        if nur and not any(name.startswith(p) for p in nur):
+            continue
         flaeche_groesse = zeichnung[0] if zeichnung else groesse
         bild = Image.new("RGB", flaeche_groesse, (0, 0, 0))
         z = ImageDraw.Draw(bild)

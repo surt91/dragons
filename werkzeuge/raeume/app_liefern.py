@@ -36,15 +36,17 @@ MANIFEST = APP / "manifest.json"
 HINTERGRUENDE: dict[str, tuple[str, float]] = {
     "hof/hof-fruehling": ("hof/hof-fruehling", 1.0),
     "labor/labor-3": ("labor/labor-3", 1.0),
-    # Ställe mit Boxen, in die der größte Drache passt (layout.py, Blockout-Skizzen; 2026-11-07 nach dem Feedback)
-    "stall/stall-1": ("stall/stall-breit-1", 1.0),
-    "stall/stall-2": ("stall/stall-breit-2", 1.0),
-    "stall/stall-3": ("stall/stall-breit-3", 1.0),
+    # Stall von vorn: Boxfronten mit Halbtür, Drachen schauen über die Tür (layout.STALL_FRONT, Blockout-Skizzen;
+    # Entscheidung 2026-11-08). Die breiten Seiten-Ställe vom 2026-11-07 (stall/stall-breit-<stufe>) sind abgelöst.
+    "stall/stall-1": ("stall/stall-front-1", 1.0),
+    "stall/stall-2": ("stall/stall-front-2", 1.0),
+    "stall/stall-3": ("stall/stall-front-3", 1.0),
     "kontor/kontor-1": ("kontor/kontor-1", 1.0),
     "kontor/kontor-2": ("kontor/kontor-2", 1.0),
     "kontor/kontor-3": ("kontor/kontor-3", 1.0),
     "stadt/stadt": ("stadt/markt", 1.0),
-    "haendlerhof/haendlerhof": ("haendlerhof/haendlerhof", 1.0),
+    # Händlerhof in Drachenmaß (Drachenscheune mit hohem Tor, Rieke ≈ 230 px; 2026-11-08)
+    "haendlerhof/haendlerhof": ("haendlerhof/haendlerhof-drachenmass", 1.0),
     "box/box-stall": ("box/box-1", 1.0),
     # Boxansicht im Bruthaus und auf der Sonnenwiese (Bearbeitungen der Stall-Box, 2026-11-07)
     "box/box-nest": ("box/box-nest", 1.0),
@@ -118,6 +120,11 @@ SPRITES: dict[str, tuple[str, str | None]] = {
     **{f"bruthaus/flammen-{s}{n}": (f"bruthaus/flammen-{s}{n}", None)
        for s in ("schwach", "mittel", "stark") for n in ("", "-2", "-3") if (s, n) != ("schwach", "-3")},
     **{f"kontor/post-{h}": (f"kontor/post-{h}", "kontor") for h in ("wenig", "mittel", "viel")},
+    # Stall von vorn (2026-11-08): Namensschild, Warnschild der Notunterbringung, Trog an der Tür je Futter, Rosette Gold
+    "stall/namensschild": ("stall/namensschild", "wand"),
+    "stall/warnschild": ("stall/warnschild", "wand"),
+    **{f"stall/tuertrog-{f}": (f"stall/tuertrog-{f}", "wand") for f in ("leer", "hammel", "fisch", "kohle", "erz", "beeren")},
+    "requisiten/rosette-gold": ("kontor/rosette-gold", "kontor"),
 }
 
 

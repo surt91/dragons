@@ -1,0 +1,18 @@
+{
+  "bild": "rosette-gold",
+  "ziel": "kontor/rosette-gold",
+  "seed": 2,
+  "breite": 1024,
+  "hoehe": 1024,
+  "transparent": true,
+  "referenzen": [
+    "rosette-blau-s1"
+  ],
+  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+  "prompt": "This is an RGBA format image with transparency. Make this prize rosette shiny gold satin with a bright gold centre instead of blue. Keep the rosette, its shape, viewpoint and painting style exactly the same. The image has an alpha channel and a transparent background.",
+  "dauer": 4.1,
+  "differenz": 104.55,
+  "geaendert": 0.8542,
+  "alpha_iou": 0.995,
+  "urteil": "ok"
+}

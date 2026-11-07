@@ -1,14 +1,16 @@
-"""Gemeinsame Geometrie der breiten Ställe und des Händlerhofs (Bühnenpixel, Höhe 900).
+"""Gemeinsame Geometrie der Ställe und des Händlerhofs (Bühnenpixel, Höhe 900).
 
-Die Drachen sind die Hauptdarsteller (design/oberflaeche/raumansichten.md, „Darstellung der Drachen im Raum“): Ein
-erwachsener Funkendrache ist in Nahräumen ≈ 500 px lang, die größte Art (Himmelsdrache) gedämpft ≈ 650 px, große
-Einzeltiere bis ≈ 730 px. Deshalb ist jede Box so breit, dass der größte Drache hineinpasst (Öffnung 700 px, Pfeiler
-90 px); mehr Boxen ergeben ein längeres Panorama.
+Die Drachen sind die Hauptdarsteller (design/oberflaeche/raumansichten.md, „Darstellung der Drachen im Raum“).
 
-Die geplante Geometrie (StallLayout) dient der Blockout-Skizze (skizzen.py), aus der das Bild gemalt wird. Gemalt
-weichen Pfosten und Türen ab: STALL_GEMESSEN hält die am gewählten Bild gemessenen Öffnungen, Masken und Anker für die
-Raumbeschreibung der Pipeline (raeume.py, probeszenen.py); dieselben Werte stehen in
-packages/app/src/raeume/daten/stall.ts.
+- **Stall von vorn** (Entscheidung 2026-11-08, aktuell): `FrontStall`/`STALL_FRONT` plant Boxfronten mit hoher
+  Türöffnung und Halbtür für die Blockout-Skizze (skizzen.py); der Drache schaut in der Boxtür-Pose über die Tür.
+  Gemalt weichen Pfosten und Türen ab: `STALL_FRONT_GEMESSEN` hält die am gewählten Bild gemessenen Türen
+  (anker.py tueren) für die Raumbeschreibung der Pipeline (raeume.py, probeszenen.py); dieselben Werte stehen in
+  packages/app/src/raeume/daten/stall.ts.
+- **Weltbild „Drachen größer als Menschen“:** Menschen in Drachenräumen ≈ 245 px (`MENSCH`), Architektur in
+  Drachenmaß (Türöffnung ≈ 4,3 m, Scheunentor im Händlerhof ≈ 4 m).
+- Frühere Fassung (2026-11-07, abgelöst): breite Seiten-Ställe `StallLayout`/`STALL` mit Boxöffnungen von 700 px;
+  bleibt für die Skizzen der alten Rohbilder.
 """
 
 from __future__ import annotations
@@ -57,52 +59,116 @@ class StallLayout:
 STALL = {1: StallLayout(3), 2: StallLayout(5), 3: StallLayout(8)}
 
 
+# ---------------------------------------------------------------- Stall von vorn (Entscheidung 2026-11-08)
+# Boxen frontal nebeneinander, jede mit einer hohen Türöffnung und einer Halbtür. Der Drache schaut mit Hals und Kopf
+# über die Halbtür (Boxtür-Pose der Darstellung); den ganzen Drachen zeigt die Boxansicht. Weltbild „Drachen größer
+# als Menschen“: Menschen im Gang ≈ 245 px (1,8 m → ≈ 128 px/m), Türöffnung ≈ 4,3 m, Halbtür ≈ 1,45 m, etwa vier
+# Boxen je Bildschirmbreite.
+
+@dataclass(frozen=True)
+class FrontStall:
+    boxen: int
+    rand_links: int          # Stirnwand links (Schiefertafel, Stallbursche)
+    rand_rechts: int         # Stirnwand rechts (Heu, Coach)
+    pfosten: int             # Wandstück bzw. Pfeiler zwischen zwei Türen
+    tuer: int                # lichte Breite der Türöffnung
+    decke: int = 50          # Unterkante der Decke bzw. Balkenlage
+    sturz: tuple[int, int] = (95, 150)   # Sturz über den Türen (Namensschild); Unterkante = Oberkante der Öffnung
+    tuer_oben: int = 515     # Oberkante der Halbtür: die Türkante, über die der Drache schaut
+    schwelle: int = 700      # Fuß der Boxfront = Beginn des Gangs
+
+    @property
+    def raster(self) -> int:
+        return self.pfosten + self.tuer
+
+    @property
+    def breite(self) -> int:
+        return self.rand_links + self.boxen * self.tuer + (self.boxen + 1) * self.pfosten + self.rand_rechts
+
+    def pfosten_x(self, i: int) -> tuple[int, int]:
+        """Pfosten i (0 … boxen): linke und rechte Kante."""
+        x0 = self.rand_links + i * self.raster
+        return x0, x0 + self.pfosten
+
+    def tuer_x(self, i: int) -> tuple[int, int]:
+        """Türöffnung der Box i (0-basiert): linke und rechte Kante."""
+        return self.pfosten_x(i)[1], self.pfosten_x(i + 1)[0]
+
+
+STALL_FRONT = {
+    1: FrontStall(3, rand_links=230, rand_rechts=140, pfosten=90, tuer=290),     # 1600 px, kein Panorama
+    2: FrontStall(5, rand_links=240, rand_rechts=160, pfosten=100, tuer=300),    # 2500 px
+    3: FrontStall(8, rand_links=240, rand_rechts=170, pfosten=110, tuer=300),    # 3800 px, kurzes Panorama
+}
+
+
 # ---------------------------------------------------------------- Darstellungsmaßstab der Drachen (wie die App)
 # Spiegel von packages/app/src/raeume/drachenmassstab.ts (dort maßgeblich und getestet): Länge eines erwachsenen
 # Funkendrachen je Raumklasse, Dämpfung größerer Arten mit dem Exponenten DAEMPFUNG, Obergrenze des Referenztiers.
-DRACHEN_ZIEL = {"nah": (500, 800), "box": (720, 1000), "brut": (640, 900)}
-DAEMPFUNG = 0.6
-REFERENZ_LAENGE = {"funkendrache": 392, "wyvern": 514, "lindwurm": 482, "glutdrache": 546, "himmelsdrache": 613}
+# Weltbild „Drachen größer als Menschen“ (2026-11-08): Funkendrache im Nahraum 560 px, schwache Dämpfung, Obergrenzen
+# für Länge und Höhe des Referenztiers (der aufrechte Wyvern passt unter die Decke der Boxansicht).
+DRACHEN_ZIEL = {"nah": (560, 900, 600), "box": (800, 1300, 660), "brut": (640, 900, 600)}
+DAEMPFUNG = 0.85
+MENSCH = 244   # Menschen in Drachenräumen (Bühnenpixel)
+REFERENZ_LAENGE = {"funkendrache": 343, "wyvern": 418, "lindwurm": 440, "glutdrache": 516, "himmelsdrache": 521}
+REFERENZ_HOEHE = {"funkendrache": 212, "wyvern": 329, "lindwurm": 155, "glutdrache": 318, "himmelsdrache": 213}
 
 
 def drachen_massstab(raum: str, art: str) -> float:
     """Bühnenpixel je Welteinheit für das Referenztier einer Art (reine Art)."""
-    ziel, hoechstens = DRACHEN_ZIEL[raum]
+    ziel, hoechstens, hoehe = DRACHEN_ZIEL[raum]
     l_funke, l_art = REFERENZ_LAENGE["funkendrache"], REFERENZ_LAENGE[art]
-    return min(ziel / l_funke * (l_art / l_funke) ** (DAEMPFUNG - 1), hoechstens / l_art)
+    return min(ziel / l_funke * (l_art / l_funke) ** (DAEMPFUNG - 1), hoechstens / l_art, hoehe / REFERENZ_HOEHE[art])
 
 
-# ---------------------------------------------------------------- gemessen an den gemalten Ställen
-# Nutzbare Öffnung je Box (zwischen Pfosten bzw. aufgeklappten Halbtüren), Fußlinie, Trogkante, Schildhöhe und
-# Prioritätsmasken (Pfosten samt Türen) – dieselben Werte stehen in packages/app/src/raeume/daten/stall.ts.
-def _pfosten(mitte: float, halb: float, oben: float, tuer: float, tuer_halb: float, unten: float) -> list:
-    return [[mitte - halb, oben], [mitte + halb, oben], [mitte + halb, tuer], [mitte + tuer_halb, tuer],
-            [mitte + tuer_halb, unten], [mitte - tuer_halb, unten], [mitte - tuer_halb, tuer], [mitte - halb, tuer]]
+# ---------------------------------------------------------------- gemessen am gemalten Stall von vorn
+# Türöffnungen (anker.py tueren), Sturz, Türkante und Fuß der Boxfront, Notunterbringung, Tafel, Warnschild, Personal –
+# dieselben Werte stehen in packages/app/src/raeume/daten/stall.ts (dort maßgeblich, getestet). Die übrigen Anker
+# leiten beide gleich ab (stall_front_anker).
+STALL_FRONT_GEMESSEN = {
+    1: {"bild": "stall/stall-front-1", "breite": 1598, "sturz": 145, "kante": 515, "schwelle": 735,
+        "tueren": [(327, 610), (699, 982), (1082, 1352)],
+        "not": [760, 1200, 430], "tafel": (118, 440), "warnschild": (118, 628), "personen": (112, 1515)},
+    2: {"bild": "stall/stall-front-2", "breite": 2498, "sturz": 150, "kante": 508, "schwelle": 715,
+        "tueren": [(350, 651), (747, 1047), (1146, 1446), (1540, 1843), (1937, 2237)],
+        "not": [1290, 1900, 690], "tafel": (135, 425), "warnschild": (135, 612), "personen": (125, 2420)},
+    3: {"bild": "stall/stall-front-3", "breite": 3802, "sturz": 140, "kante": 519, "schwelle": 712,
+        "tueren": [(395, 667), (800, 1069), (1203, 1471), (1603, 1881), (2009, 2285), (2413, 2685), (2815, 3086),
+                   (3220, 3492)],
+        "not": [1440, 2240, 3040], "tafel": (130, 440), "warnschild": (130, 625), "personen": (130, 3715)},
+}
+# Gemalte Größen (Bühnenpixel) wie STALL_MASSE in daten/stall.ts
+STALL_FRONT_MASSE = {"schild": 170, "trog": 130, "rosette": 70, "rosetten_abstand": 38, "tafel": 170,
+                     "warnschild": 150}
 
 
-_PFOSTEN_2 = [290, 1072, 1858, 2649, 3440, 4221]
-_OEFFNUNGEN_3 = [(362, 1028), (1159, 1808), (1916, 2576), (2707, 3369), (3526, 4192), (4323, 4972), (5080, 5740),
-                 (5871, 6533)]
-STALL_GEMESSEN = {
-    1: {"bild": "stall/stall-breit-1", "breite": 2933, "boden": 690, "vorn": 748, "schild": 92,
-        "boxen": [(352, 1012), (1150, 1751), (1928, 2600)],
-        "masken": [[[252, 120], [318, 120], [318, 478], [355, 478], [355, 738], [252, 738]],
-                   [[1048, 120], [1110, 120], [1110, 465], [1150, 465], [1150, 740], [1012, 740], [1012, 470],
-                    [1048, 470]],
-                   [[1820, 120], [1895, 120], [1895, 465], [1928, 465], [1928, 738], [1751, 738], [1751, 465],
-                    [1820, 465]],
-                   [[2618, 120], [2698, 120], [2698, 740], [2600, 740], [2600, 478], [2618, 478]]],
-        "not": [1080, 1858, 560], "tafel": (128, 452, 236), "personen": (118, 2840)},
-    2: {"bild": "stall/stall-breit-2", "breite": 4516, "boden": 682, "vorn": 738, "schild": 128,
-        "boxen": [(p + 62, q - 62) for p, q in zip(_PFOSTEN_2, _PFOSTEN_2[1:])],
-        "masken": [_pfosten(p, 42, 0, 386, 80, 738) for p in _PFOSTEN_2],
-        "not": [1072, 2649, 1858], "tafel": (152, 448, 236), "personen": (110, 4410)},
-    3: {"bild": "stall/stall-breit-3", "breite": 6888, "boden": 685, "vorn": 736, "schild": 100,
-        "boxen": [(a + 8, b - 8) for a, b in _OEFFNUNGEN_3],
-        "masken": [[[a - 4, 250], [b + 4, 250], [b + 4, 735], [a - 4, 735]]
-                   for a, b in [(230, 362), *[(_OEFFNUNGEN_3[i][1], _OEFFNUNGEN_3[i + 1][0]) for i in range(7)],
-                                (6533, 6660)]],
-        "not": [1093, 2641, 4257], "tafel": (122, 452, 236), "personen": (110, 6790)},
+def stall_front_anker(g: dict) -> dict:
+    """Anker je Box wie in der App (daten/stall.ts): Türkante, Trog an der Tür, Fressplatz, Namensschild, Rosetten."""
+    m = STALL_FRONT_MASSE
+    a: dict = {}
+    for i, (x0, x1) in enumerate(g["tueren"], start=1):
+        mitte = round((x0 + x1) / 2)
+        trog_x = x1 - round(m["trog"] / 2) - 10
+        a[f"tuer-{i}"] = {"x": mitte, "y": g["kante"], "b": x1 - x0, "tuer": [x0, x1]}
+        a[f"trog-{i}"] = {"x": trog_x, "y": g["kante"] + 58, "b": m["trog"]}
+        a[f"fressen-{i}"] = {"x": trog_x - 35, "y": g["kante"]}
+        a[f"schild-{i}"] = {"x": mitte, "y": g["sturz"] + 6, "b": m["schild"]}
+        a[f"rosette-{i}"] = {"x": x0 + 30, "y": g["kante"] + 108, "h": m["rosette"]}
+    return a
+
+
+# ---------------------------------------------------------------- Händlerhof in Drachenmaß (2026-11-08)
+# Weltbild „Drachen größer als Menschen“: Rieke ≈ 245 px, die Scheune hat ein Drachentor (≈ 4 m), der Zaun ≈ 1,5 m.
+HAENDLERHOF_DRACHENMASS = {
+    "breite": 2600,
+    "boden": 600,                       # Fuß von Scheune und Zaun (hinterer Rand des Sandplatzes)
+    "scheune": (60, 0, 960, 600),       # Giebelseite der Drachenscheune, reicht über den oberen Bildrand
+    "tor": (300, 205, 720, 600),        # Drachentor (offen, dunkel)
+    "schild": (420, 120, 600, 185),     # geschnitztes Drachenschild über dem Tor
+    "zaun": (960, 430, 2600, 610),
+    # gemessen am gewählten Bild (2607 px) – wie daten/haendlerhof.ts
+    "plaetze": [(1290, 818, 1.0), (1720, 682, 0.9), (2120, 836, 1.0), (2250, 690, 0.9)],
+    "haendlerin": (800, 868, 244),
 }
 
 

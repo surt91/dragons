@@ -1,31 +1,39 @@
 /**
- * Stall: Boxen aus `unterbringung(stand).boxen`, je Drache in einer Pose nach seinem Zustand, Namensschild mit
- * Rosetten, Trog mit dem Futter laut Plan vorn in der Box (der fressende Drache steht dahinter); Notunterbringung im
- * Gang; gemalte Schiefertafel mit dem Wochenprogramm; Stallbursche und Coaches.
+ * Stall von vorn (raumansichten.md, Entscheidung 2026-11-08): Boxen aus `unterbringung(stand).boxen` nebeneinander,
+ * jeder Drache schaut mit Hals und Kopf über seine Halbtür (Boxtür-Pose: wach mit Blick nach links oder rechts,
+ * dösend, fressend am Trog). An der Tür hängen das gemalte Namensschild, die Rosetten der Titel und der Trog mit dem
+ * Futter laut Plan; eine freie Box bleibt dunkel und leer. Notunterbringung im Gang mit Warnschild, gemalte
+ * Schiefertafel mit dem Wochenprogramm, Stallbursche und Coaches im Gang.
  *
- * Die Drachen folgen dem zentralen Darstellungsmaßstab (drachenmassstab.ts, Raumklasse `nah`) und bleiben in ihrer
- * Box (Anker `box-i` mit der Öffnungsbreite `b` als Grenze).
+ * Die Drachen folgen dem zentralen Darstellungsmaßstab (drachenmassstab.ts, Raumklasse `nah`). Klick auf Drache oder
+ * Tür öffnet die Boxansicht.
  */
 import {
-  type Drache, freieTagewerke, gebaeudeInfo, gebaeudeStufe, KOSTEN, lebensphase, pokale, TAGEWERKE_JE_WOCHE,
-  unterbringung,
+  AUFZUCHT, type Drache, freieTagewerke, gebaeudeInfo, gebaeudeStufe, KOSTEN, aussehenVon, lebensphase, pokale,
+  TAGEWERKE_JE_WOCHE, unterbringung,
 } from '@drachen/kern';
+import { tuerHoehe } from '@drachen/darstellung';
 import { fenster, zumRaum } from '../lib/fenster.ts';
 import { gibtBild } from './bilder.ts';
-import { STALL_VARIANTEN } from './daten/stall.ts';
+import { STALL_MASSE, STALL_VARIANTEN } from './daten/stall.ts';
 import {
-  anker, ankerReihe, anzahl, artVon, boxGrenzen, drachenAussehen, flaeche, futterName, grundSzene, kurzname,
-  massstabFuer, requisite, stimmungName, trogFutter,
+  anker, ankerReihe, anzahl, artVon, drachenAussehen, flaeche, futterName, grundSzene, kurzname, massstabFuer,
+  requisite, stimmungName, trogFutter,
 } from './hilfen.ts';
-import { rechteck } from './geometrie.ts';
-import { posenText, waehlePose } from './posen.ts';
-import type { Flaeche, Objekt, RaumDef, RaumKontext, Schild, Szene, Variante } from './typen.ts';
+import { stabilerWert } from './geometrie.ts';
+import { waehlePose } from './posen.ts';
+import type { BoxtuerVariante, Flaeche, Objekt, RaumDef, RaumKontext, Schild, Szene, Variante } from './typen.ts';
 
 /** Farben der Platzhalter-Figuren (bis Personal gemalt ist). */
 export const FIGUR_FARBEN = ['#5a6e3a', '#7a3a2a', '#3a4e6e', '#6e5a2a', '#5a3a6e'] as const;
 
 /** Schreibfläche der gemalten Schiefertafel (Bildanteile u0, v0, u1, v1). */
 export const SCHIEFERTAFEL_FLAECHE = [0.15, 0.3, 0.85, 0.86] as const;
+/** Messingplatte des Namensschilds und Holzfläche des Warnschilds (Bildanteile). */
+export const NAMENSSCHILD_FLAECHE = [0.12, 0.2, 0.88, 0.8] as const;
+export const WARNSCHILD_FLAECHE = [0.11, 0.37, 0.89, 0.88] as const;
+/** Höchstens so viele Rosetten passen auf eine Tür (weitere nennt die Statuszeile). */
+export const ROSETTEN_JE_TUER = 3;
 
 export function stallVariante(stufe: number): Variante {
   return STALL_VARIANTEN[Math.min(STALL_VARIANTEN.length, Math.max(1, stufe)) - 1]!;
@@ -35,86 +43,151 @@ export function drachenPose(d: Drache, woche: number, futterImTrog: boolean, ort
   return waehlePose({ id: d.id, erschoepfung: d.erschoepfung, stimmung: d.stimmung, lebensphase: lebensphase(d, woche) }, { woche, futterImTrog, ort });
 }
 
+/**
+ * Boxtür-Zustand je Drache und Woche (deterministisch, nichts flackert): erschöpft bzw. schlafend → döst auf der Tür,
+ * frisst laut Raumlogik (Futter im Trog) → frisst am Trog, sonst wach mit Blick nach links oder rechts. Beim Fressen
+ * schaut er immer zum Trog (rechts an der Tür).
+ */
+export function boxtuerZustand(d: Drache, woche: number, futterImTrog: boolean): { variante: BoxtuerVariante; links: boolean } {
+  const pose = drachenPose(d, woche, futterImTrog);
+  const variante: BoxtuerVariante = pose === 'schlafend' ? 'doesen' : pose === 'fressend' ? 'fressen' : 'wach';
+  return { variante, links: variante !== 'fressen' && stabilerWert(`${d.id}|${woche}|blick`) < 0.5 };
+}
+
+/**
+ * Türhöhe (Welteinheiten) für Jungtiere: die des erwachsenen Tiers (gleiche Gene, ausgewachsen) – dann schaut der Kopf
+ * gerade so über die Tür. Erwachsene und Alte: `undefined` (die Darstellung wählt die Höhe selbst).
+ */
+export function jungtierTuerHoehe(d: Drache, woche: number): number | undefined {
+  const phase = lebensphase(d, woche);
+  if (phase === 'adult' || phase === 'alt') return undefined;
+  return tuerHoehe(aussehenVon(d, woche + AUFZUCHT.reifeWochen));
+}
+
+export function boxtuerText(v: BoxtuerVariante): string {
+  return v === 'doesen' ? 'döst über der Tür' : v === 'fressen' ? 'frisst am Trog' : 'schaut über die Tür';
+}
+
 export function aufbauenStall(k: RaumKontext, v: Variante): Szene {
   const s = k.stand;
   const u = unterbringung(s);
   const objekte: Objekt[] = [];
   const flaechen: Flaeche[] = [];
   const schilder: Schild[] = [];
-  const boxAnker = ankerReihe(v, 'box');
+  const tueren = ankerReihe(v, 'tuer');
+  const gemaltesSchild = gibtBild('stall/namensschild');
 
   u.boxen.forEach((id, i) => {
     const n = i + 1;
-    const box = boxAnker[i];
-    if (!box) return; // Variante mit weniger Boxen als Kapazität: kommt nicht vor (Test)
+    const tuer = tueren[i];
+    if (!tuer) return; // Variante mit weniger Boxen als Kapazität: kommt nicht vor (Test)
     const d = id ? s.drachen[id] : undefined;
-    const trog = anker(v, `trog-${n}`);
-    const schild = anker(v, `schild-${n}`);
-    if (d) {
-      const futter = trogFutter(s, d);
-      const pose = drachenPose(d, s.woche, futter.length > 0);
-      const ort = pose === 'fressend' ? anker(v, `fressen-${n}`) : box;
-      const name = kurzname(d);
-      const grenzen = boxGrenzen(box);
-      objekte.push({
-        art: 'drache', id: `drache-${d.id}`, anker: pose === 'fressend' ? `fressen-${n}` : `box-${n}`, drachenId: d.id, aussehen: drachenAussehen(s, d.id), pose,
-        x: ort.x, y: ort.y, massstab: massstabFuer(v, d, ort),
-        ausrichten: pose === 'fressend' ? 'auge' : 'mitte', ...(grenzen ? { grenzen } : {}),
-        schatten: { breite: 0.62, hoehe: 0.1, deckung: 0.55, schlag: { stauchung: 0.14, scher: 60, weich: 4, deckung: 0.35 } },
-        hotspot: { text: `${name} (${artVon(d)}, ${stimmungName(d)}) ${posenText(pose)} – Box betreten`, aktion: zumRaum('box', d.id), zeiger: 'ansehen' },
-      });
-      const rosetten = pokale(s, d.id).map((p) => p.art);
-      schilder.push({
-        id: `schild-${n}`, x: schild.x, y: schild.y, text: d.benannt ? name : 'Namen geben', klein: d.benannt ? artVon(d) : d.kennzeichen,
-        art: d.benannt ? 'messing' : 'leer', ...(rosetten.length ? { rosetten } : {}),
-        hotspot: d.benannt
-          ? { text: `Namensschild von ${name} – Steckbrief`, aktion: fenster({ art: 'steckbrief', drachenId: d.id }), zeiger: 'ansehen' }
-          : { text: `${name} hat noch keinen Namen – Namen geben`, aktion: fenster({ art: 'name', drachenId: d.id }), zeiger: 'benutzen' },
-      });
-      const sorte = futter[0];
-      objekte.push({
-        art: 'bild', id: `trog-${n}`, anker: `trog-${n}`, bild: `stall/trog-${sorte ?? 'leer'}`, x: trog.x, y: trog.y, b: trog.b ?? 200,
-        schatten: { breite: 1, hoehe: 0.2, deckung: 0.55, schlag: { stauchung: 0.25, scher: 58, weich: 3, deckung: 0.45 } },
-        hotspot: {
-          text: `Futtertrog von ${name}: ${futter.length ? futter.map(futterName).join(', ') : 'leer'} – Futterplan ändern`,
-          aktion: fenster({ art: 'futterplan', drachenId: d.id }), zeiger: 'benutzen',
-        },
-      });
-    } else {
-      schilder.push({ id: `schild-${n}`, x: schild.x, y: schild.y, text: 'frei', art: 'leer' });
-      const halb = (box.b ?? 380) / 2;
+    const b = tuer.b ?? 280;
+    const tuerX: readonly [number, number] = [tuer.x - b / 2, tuer.x + b / 2];
+    const tuerFlaeche = flaeche(v, `tuer-${n}`);
+    if (!d) {
+      // Freie Box: Tür zu, dahinter dunkel und leer – kein Schild, kein Trog
       flaechen.push({
-        id: `box-${n}`, punkte: rechteck(box.x - halb, box.y - 500, box.x + halb, box.y + 20),
+        id: `tuer-${n}`, punkte: tuerFlaeche,
         hotspot: { text: 'Freie Box – neue Drachen gibt es beim Händler in der Stadt', aktion: fenster({ art: 'freieBox' }), zeiger: 'ansehen' },
       });
-      objekte.push({ art: 'bild', id: `trog-${n}`, anker: `trog-${n}`, bild: 'stall/trog-leer', x: trog.x, y: trog.y, b: trog.b ?? 200, schatten: { breite: 1, hoehe: 0.2, deckung: 0.5, schlag: { stauchung: 0.25, scher: 58, weich: 3, deckung: 0.45 } } });
+      return;
     }
+    const name = kurzname(d);
+    const futter = trogFutter(s, d);
+    const zustand = boxtuerZustand(d, s.woche, futter.length > 0);
+    const zurBox = zumRaum('box', d.id);
+    const jung = jungtierTuerHoehe(d, s.woche);
+    // Der Hals steht etwas zur Gegenseite des Blicks, damit der Kopf in der Türöffnung bleibt
+    const halsX = zustand.variante === 'fressen' ? anker(v, `fressen-${n}`).x : tuer.x + (zustand.links ? 1 : -1) * 0.12 * b;
+    objekte.push({
+      art: 'drache', id: `drache-${d.id}`, anker: zustand.variante === 'fressen' ? `fressen-${n}` : `tuer-${n}`, drachenId: d.id,
+      aussehen: drachenAussehen(s, d.id), pose: 'stehend', x: Math.round(halsX), y: tuer.y,
+      massstab: massstabFuer(v, d, tuer), spiegeln: zustand.links, schatten: false,
+      boxtuer: { variante: zustand.variante, kante: tuer.y, tuer: tuerX, ...(jung !== undefined ? { tuerHoehe: Math.round(jung * 10) / 10 } : {}) },
+      hotspot: { text: `${name} (${artVon(d)}, ${stimmungName(d)}) ${boxtuerText(zustand.variante)} – Box betreten`, aktion: zurBox, zeiger: 'ansehen' },
+    });
+    flaechen.push({ id: `tuer-${n}`, punkte: tuerFlaeche, hotspot: { text: `Box von ${name} – betreten`, aktion: zurBox, zeiger: 'gehen' } });
+
+    // Namensschild am Sturz: Messing mit Gravur; ohne Namen ein Hinweis zum Benennen
+    const sa = anker(v, `schild-${n}`);
+    const schildHotspot = d.benannt
+      ? { text: `Namensschild von ${name} – Steckbrief`, aktion: fenster({ art: 'steckbrief', drachenId: d.id }), zeiger: 'ansehen' as const }
+      : { text: `${name} hat noch keinen Namen – Namen geben`, aktion: fenster({ art: 'name', drachenId: d.id }), zeiger: 'benutzen' as const };
+    if (gemaltesSchild) {
+      objekte.push({
+        art: 'bild', id: `schild-${n}`, anker: `schild-${n}`, bild: 'stall/namensschild', x: sa.x, y: sa.y, b: sa.b ?? STALL_MASSE.schild,
+        beschriftung: {
+          flaeche: NAMENSSCHILD_FLAECHE, schrift: 'gravur',
+          zeilen: d.benannt ? [{ text: name, gross: true }, { text: artVon(d), groesse: 0.72 }] : [{ text: d.kennzeichen, gross: true }, { text: 'Namen geben', groesse: 0.72 }],
+        },
+        hotspot: schildHotspot,
+      });
+    } else {
+      schilder.push({ id: `schild-${n}`, x: sa.x, y: sa.y - 28, text: d.benannt ? name : 'Namen geben', klein: d.benannt ? artVon(d) : d.kennzeichen, art: d.benannt ? 'messing' : 'leer', hotspot: schildHotspot });
+    }
+
+    // Rosetten der Titel auf der Tür (Gold vor Silber vor Bronze)
+    const titel = pokale(s, d.id).sort((a, c) => a.platz - c.platz || c.woche - a.woche);
+    const ra = anker(v, `rosette-${n}`);
+    titel.slice(0, ROSETTEN_JE_TUER).forEach((p, j) => {
+      const mehr = titel.length > ROSETTEN_JE_TUER ? ` (insgesamt ${anzahl(titel.length, 'Titel', 'Titel')})` : '';
+      const basis = {
+        id: `rosette-${n}-${j + 1}`, anker: `rosette-${n}`, x: ra.x + j * STALL_MASSE.rosettenAbstand, y: ra.y, schatten: false as const,
+        hotspot: { text: `${p.platz}. Platz: ${p.veranstaltung}${mehr} – Steckbrief von ${name}`, aktion: fenster({ art: 'steckbrief', drachenId: d.id }), zeiger: 'ansehen' as const },
+      };
+      const bild = `requisiten/rosette-${p.art}`;
+      // an der Tür ohne den Bodenschatten des Pokalbords
+      objekte.push(gibtBild(bild) ? { ...basis, art: 'bild', bild, h: ra.h ?? 70, schattenEbene: false }
+        : requisite(basis, { typ: 'rosette', stufe: p.art }, (ra.h ?? 70) * 0.5, ra.h ?? 70));
+    });
+
+    // Trog außen an der Tür mit dem Futter laut Plan (gemalte Varianten)
+    const trog = anker(v, `trog-${n}`);
+    const sorte = futter[0] ?? 'leer';
+    objekte.push({
+      art: 'bild', id: `trog-${n}`, anker: `trog-${n}`, bild: gibtBild(`stall/tuertrog-${sorte}`) ? `stall/tuertrog-${sorte}` : `stall/trog-${sorte}`,
+      x: trog.x, y: trog.y, b: trog.b ?? STALL_MASSE.trog, schatten: false,
+      hotspot: {
+        text: `Futtertrog von ${name}: ${futter.length ? futter.map(futterName).join(', ') : 'leer'} – Futterplan ändern`,
+        aktion: fenster({ art: 'futterplan', drachenId: d.id }), zeiger: 'benutzen',
+      },
+    });
   });
 
-  // Notunterbringung: Strohlager im Gang, sichtbar und mit Warnschild
+  // Notunterbringung: Strohlager im Gang, sichtbar und mit gemaltem Warnschild an der Stirnwand
   const notAnker = ankerReihe(v, 'not');
   u.notunterbringung.forEach((id, i) => {
     const d = s.drachen[id];
     const a = notAnker[i % Math.max(1, notAnker.length)];
     if (!d || !a) return;
     const versatz = Math.floor(i / Math.max(1, notAnker.length)) * 60;
-    objekte.push(requisite({ id: `stroh-${i}`, anker: `not-${(i % Math.max(1, notAnker.length)) + 1}`, x: a.x + versatz, y: a.y + 4, z: a.y - 2, schatten: false }, { typ: 'strohlager' }, a.b ?? 260, a.h ?? 70, 'requisiten/strohlager'));
+    const nr = (i % Math.max(1, notAnker.length)) + 1;
+    objekte.push(requisite({ id: `stroh-${i}`, anker: `not-${nr}`, x: a.x + versatz, y: a.y + 4, z: a.y - 2, schatten: false }, { typ: 'strohlager' }, a.b ?? 260, a.h ?? 70, 'requisiten/strohlager'));
     const pose = drachenPose(d, s.woche, false, 'not');
     objekte.push({
-      art: 'drache', id: `drache-${d.id}`, anker: `not-${(i % Math.max(1, notAnker.length)) + 1}`, drachenId: d.id, aussehen: drachenAussehen(s, d.id), pose, x: a.x + versatz, y: a.y,
+      art: 'drache', id: `drache-${d.id}`, anker: `not-${nr}`, drachenId: d.id, aussehen: drachenAussehen(s, d.id), pose, x: a.x + versatz, y: a.y,
       massstab: massstabFuer(v, d, a), ausrichten: 'mitte', schatten: { breite: 0.6, hoehe: 0.1, deckung: 0.5 },
       hotspot: {
         text: `${kurzname(d)} in der Notunterbringung (${KOSTEN.notunterbringung} Gold je Woche, drückt die Stimmung) – ansehen`,
         aktion: zumRaum('box', d.id), zeiger: 'ansehen',
       },
     });
-    if (i === 0) {
-      schilder.push({
-        id: 'schild-not', x: a.x, y: 330, text: 'Notunterbringung', klein: `${anzahl(u.notunterbringung.length, 'Tier', 'Tiere')} ohne Box`,
-        art: 'warnung', hotspot: { text: 'Zu wenig Boxen: Den Stall baust du auf der Übersicht am Bauschild aus', aktion: fenster({ art: 'ausbau', gebaeude: 'stall' }), zeiger: 'benutzen' },
-      });
-    }
   });
+  if (u.notunterbringung.length) {
+    const wa = anker(v, 'warnschild');
+    const text = `${anzahl(u.notunterbringung.length, 'Tier', 'Tiere')} ohne Box`;
+    const hotspot = { text: 'Zu wenig Boxen: Den Stall baust du auf der Übersicht am Bauschild aus', aktion: fenster({ art: 'ausbau', gebaeude: 'stall' }), zeiger: 'benutzen' as const };
+    if (gibtBild('stall/warnschild')) {
+      objekte.push({
+        art: 'bild', id: 'warnschild', anker: 'warnschild', bild: 'stall/warnschild', x: wa.x, y: wa.y, h: wa.h ?? STALL_MASSE.warnschild,
+        beschriftung: { flaeche: WARNSCHILD_FLAECHE, schrift: 'tinte', drehung: 1, zeilen: [{ text: 'Notunterbringung', gross: true }, { text }] },
+        hotspot,
+      });
+    } else {
+      schilder.push({ id: 'schild-not', x: wa.x, y: wa.y - 60, text: 'Notunterbringung', klein: text, art: 'warnung', hotspot });
+    }
+  }
 
   // Gemalte Schiefertafel mit dem Wochenprogramm (Kreideschrift); ohne Bild ein gezeichneter Platzhalter
   const tafel = anker(v, 'tafel');
@@ -124,7 +197,7 @@ export function aufbauenStall(k: RaumKontext, v: Variante): Szene {
   const kreide = [{ text: 'Tagewerke' }, { text: `${frei}/${TAGEWERKE_JE_WOCHE}`, gross: true, groesse: 1.9 }, { text: anzahl(plaene, 'Plan', 'Pläne') }];
   if (gibtBild('stall/schiefertafel')) {
     objekte.push({
-      art: 'bild', id: 'tafel', anker: 'tafel', bild: 'stall/schiefertafel', x: tafel.x, y: tafel.y, h: tafel.h ?? 230,
+      art: 'bild', id: 'tafel', anker: 'tafel', bild: 'stall/schiefertafel', x: tafel.x, y: tafel.y, h: tafel.h ?? 170,
       beschriftung: { flaeche: SCHIEFERTAFEL_FLAECHE, zeilen: kreide, schrift: 'kreide', drehung: -1.5 },
       schatten: { breite: 0.9, hoehe: 0.08, deckung: 0.25 }, hotspot: tafelHotspot,
     });
@@ -135,7 +208,7 @@ export function aufbauenStall(k: RaumKontext, v: Variante): Szene {
     });
   }
 
-  // Personal im Stall: Stallbursche und Coaches (Platzhalter-Figuren)
+  // Personal im Gang: Stallbursche und Coaches (Menschen sind in Drachenräumen klein, ≈ 230 px)
   const coaches = s.personal.filter((p) => p.rolle === 'coach');
   ankerReihe(v, 'person').forEach((a, i) => {
     const p = coaches[i];
@@ -143,15 +216,16 @@ export function aufbauenStall(k: RaumKontext, v: Variante): Szene {
     objekte.push(requisite({
       id: `person-${p.id}`, anker: `person-${i + 1}`, x: a.x, y: a.y, schatten: { breite: 0.9, hoehe: 0.12, deckung: 0.45 },
       hotspot: { text: `${p.name} – Gespräch`, aktion: fenster({ art: 'person', personalId: p.id }), zeiger: 'sprechen' },
-    }, { typ: 'figur', name: p.name, farbe: FIGUR_FARBEN[i % FIGUR_FARBEN.length]! }, (a.h ?? 380) * 0.42, a.h ?? 380, `figuren/${p.id}`));
+    }, { typ: 'figur', name: p.name, farbe: FIGUR_FARBEN[i % FIGUR_FARBEN.length]! }, (a.h ?? STALL_MASSE.person) * 0.42, a.h ?? STALL_MASSE.person, `figuren/${p.id}`));
   });
 
   flaechen.push({ id: 'ausgang', punkte: flaeche(v, 'ausgang'), hotspot: { text: 'Hinaus zur Übersicht', aktion: zumRaum('hof'), zeiger: 'gehen' } });
 
   const info = gebaeudeInfo(s, 'stall');
+  const not = u.notunterbringung.length ? ` · ${u.notunterbringung.length} in Notunterbringung` : '';
   return {
-    ...grundSzene('stall', v, s, `${info.stufenName} · ${info.belegt} von ${info.kapazitaet} Boxen`,
-      'Der Stall: Klicke auf einen Drachen, einen Trog oder die Schiefertafel.'),
+    ...grundSzene('stall', v, s, `${info.stufenName} · ${u.boxen.filter(Boolean).length} von ${info.kapazitaet} Boxen belegt${not}`,
+      'Der Stall: Klicke auf einen Drachen bzw. seine Tür, einen Trog oder die Schiefertafel.'),
     objekte, flaechen, schilder,
   };
 }
@@ -162,4 +236,3 @@ export const STALL_RAUM: RaumDef = {
   variante: (k) => stallVariante(gebaeudeStufe(k.stand, 'stall')),
   aufbauen: aufbauenStall,
 };
-

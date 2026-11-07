@@ -62,7 +62,7 @@ export function bildSchatten(o: BildObjekt): SchattenLage[] {
   const r = objektRahmen(o)!;
   const e = bild(o.bild);
   const b = r.x1 - r.x0;
-  if (e.schatten) {
+  if (e.schatten && o.schattenEbene !== false) {
     const s = bild(e.schatten);
     const f = b / e.breite;
     const [vx, vy] = e.schattenVersatz ?? [0, 0];

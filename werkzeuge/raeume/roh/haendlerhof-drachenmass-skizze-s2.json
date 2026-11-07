@@ -1,0 +1,17 @@
+{
+  "bild": "haendlerhof-drachenmass-skizze",
+  "ziel": "haendlerhof/haendlerhof-drachenmass",
+  "seed": 2,
+  "breite": 2688,
+  "hoehe": 928,
+  "transparent": false,
+  "referenzen": [
+    "skizze-haendlerhof-drachenmass"
+  ],
+  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+  "prompt": "Turn this rough blockout sketch into a detailed painting with exactly the same layout and proportions: the sales paddock of a dragon dealer at the edge of a small medieval market town on a sunny day, seen frontally like a theatre stage. On the left the gable end of a huge red wooden dragon barn that reaches beyond the top of the picture, with a very tall and wide open dark gateway big enough for a dragon, framed by heavy timber, and a carved wooden dragon sign above the gateway; a sturdy wooden rail fence runs across the back of a wide sandy paddock with trampled straw; behind the fence a green meadow, leafy trees and two small distant half-timbered houses; a hay bale and a big stone water trough stand at the fence on the right. The sandy ground in front is wide, open and completely empty: no animals, no people. The barn is enormous: its gateway is about twice as tall as a man and as wide as a small house, the barn wall rises up to the top edge of the picture. Hand-painted 2D game art in a warm storybook illustration style with soft painterly shading and crisp detail, warm light from the left, rich but gentle colours, like a painted scene from a 1990s fantasy management game.",
+  "dauer": 10.1,
+  "differenz": 28.23,
+  "geaendert": 0.172,
+  "urteil": "ok"
+}

@@ -9,12 +9,14 @@ python3 -I werkzeuge/raeume/erzeugen.py [name|muster* …]      # Rohbilder + JS
 python3 -I werkzeuge/raeume/kontaktbogen.py [/tmp/bogen.jpg] [--nur=…]   # Sichtung
 python3 -I werkzeuge/raeume/waehlen.py ziel=stem …            # Auswahl in auswahl.json
 python3 -I werkzeuge/raeume/aufbereiten.py [--aufraeumen]     # export/<ziel>.webp + export/bilder.json
+python3 -I werkzeuge/raeume/skizzen.py [--nur=praefix,…]       # Blockout-Skizzen roh/skizze-<name>.png
 python3 -I werkzeuge/raeume/anker.py raster <ziel>            # Raster zum Ablesen von Ankern, Masken, Flächen
+python3 -I werkzeuge/raeume/anker.py tueren <ziel>            # Stall von vorn: Türöffnungen und Türkante messen
 python3 -I werkzeuge/raeume/insitu.py erzeugen|ausschneiden   # Verfahren A für feste Stellplätze (Labor)
 python3 -I werkzeuge/raeume/raeume.py                         # export/<raum>.json (+ Schatten-Ebenen)
 python3 -I werkzeuge/raeume/probebild.py [szene …]            # probebilder/<szene>.jpg
 python3 -I werkzeuge/raeume/pruefen.py [--nachweis]           # Pflicht: Worst Case + Überlappungsbericht
-python3 -I werkzeuge/raeume/app_liefern.py                    # in die App: packages/app/src/raeume/bilder/
+python3 -I werkzeuge/raeume/app_liefern.py --nur=praefix,…    # in die App: packages/app/src/raeume/bilder/ (nur mit --nur!)
 ```
 
 Gestufte Ketten (Stufe 1 → 2 → 3, Sommer → Winter) entstehen in mehreren Läufen: `erzeugen.py` überspringt Einträge, deren Basis (`@ziel`) noch nicht gewählt ist.
@@ -26,15 +28,15 @@ Gestufte Ketten (Stufe 1 → 2 → 3, Sommer → Winter) entstehen in mehreren L
 | `bausteine.py` | Stil-Satz, Kamera-Bausteine (`hof`, `gebaeude`, `hof-objekt`, `innen`, `strasse`, `objekt`, `wand`, `figur`), Vorlagen für Bearbeitungen (Ausbau, Rückbau, Winter, Jahreszeit, Inhalt, Variante, Porträt), `Bild`-Datenklasse, Referenzen auflösen |
 | `katalog.py` | **alle Prompts als Daten** je Raum; `ZIELE` (Export-Ziel → Art, Kantenlänge) |
 | `erzeugen.py` | Erzeugung; JSON neben jedem Bild (Prompt, Seed, Größe, Referenzen, Modell, Dauer, Urteil des Nieten-Filters) |
-| `skizzen.py` | Blockout-Skizzen als Referenz, wo der Text die Proportionen nicht trägt (breite Box, breite Ställe, Händlerhof) |
-| `layout.py` | Geometrie der breiten Ställe (geplant für die Skizze, gemessen am Bild: `STALL_GEMESSEN`), Händlerhof, Darstellungsmaßstab der Drachen (Spiegel von `drachenmassstab.ts` der App) |
+| `skizzen.py` | Blockout-Skizzen als Referenz, wo der Text die Proportionen nicht trägt (breite Box, Ställe von vorn, Händlerhof in Drachenmaß); `--nur=` schreibt nur ausgewählte |
+| `layout.py` | Geometrie des Stalls von vorn (geplant für die Skizze: `STALL_FRONT`, gemessen am Bild: `STALL_FRONT_GEMESSEN`, Anker wie die App: `stall_front_anker`), Händlerhof in Drachenmaß, Darstellungsmaßstab der Drachen (Spiegel von `drachenmassstab.ts` der App); frühere breite Ställe (`STALL`) nur noch für die alten Skizzen |
 | `kontaktbogen.py`, `waehlen.py`, `auswahl.json` | Sichtung und Auswahl als Daten (Ziel → Rohbild bzw. `spike:<stem>`); `insitu/<raum>/<hg>/<anker>`: Hand-Auswahl oder `-` = Rückfall auf das Sprite |
 | `aufbereiten.py` | Zuschnitt (Bühne 1600 × 900, Panorama Höhe 900), Alpha-Bereinigung, Fußpunkt/Standfläche/Schwerpunkt, WebP; Panoramen aus zwei Rohbildern mit Naht (`NAEHTE`, Auswahl „a+b“); Nachbearbeitung je Ziel (`NACHBEARBEITUNG`: Flammen freistellen, Thermometer leer/voll); `--aufraeumen` |
 | `ebenen.py` | **Ebenenpaar** Objekt + Schatten: Schatten-Ebene eines Sprites aus Alphakanal und Lichtrichtung (Schlag- und Kontaktschatten als Abdunklungsfaktor); Lichtart `wand` für Hängendes (versetzter weicher Schatten auf der Wand) |
 | `insitu.py` | Verfahren A: Zielrahmen, Registrierung (Phasenkorrelation), Differenzmaske, Trennung in Objekt- und Schatten-Ebene, Nieten-Filter mit Maßstabsprüfung, Rückfall auf das Sprite |
 | `raeume.py` | **Raumbeschreibungen als Daten** (Anker je Hintergrundvariante, Masken, Hotspots, Licht, Weltmaßstab) → `export/<raum>.json` |
-| `anker.py` | Raster zum Ablesen; Anker per lokaler Korrelation auf eine Bearbeitung übertragen; Anker eines Raums anzeigen |
-| `probebild.py`, `probeszenen.py` | Probebilder aus dem Export (dieselbe Darstellung wie die Bühne); Szenen und Worst-Case-Belegungen |
+| `anker.py` | Raster zum Ablesen; Anker per lokaler Korrelation auf eine Bearbeitung übertragen; Anker eines Raums anzeigen; Türöffnungen eines Stalls von vorn messen (`tueren`) |
+| `probebild.py`, `probeszenen.py` | Probebilder aus dem Export (dieselbe Darstellung wie die Bühne); Szenen und Worst-Case-Belegungen; Boxtür-Pose als Kopf-Ausschnitt des Drachen-Exports (`boxtuer_bauen`) |
 | `pruefen.py` | Überlappungsprüfung, Worst-Case-Probebilder, Nachweis zum Spike-Fehler |
 | `app_liefern.py` | Lieferung in die App (Schlüssel der App, Ebenenpaare, `schattenVersatz`, In-situ-Anker, `FLICKEN`: bearbeitete Ausschnitte nur innerhalb eines Rechtecks zurück in einen Hintergrund) |
 
@@ -54,20 +56,22 @@ Pixel je Welteinheit (E) des Drachen-Renderers, gemessen an gemalten Bezugsgrö�
 
 | Raum | App-Weltmaßstab | Bezug |
 |---|---|---|
-| Stall 1–3 | 0,78 (Drachen: Raumklasse `nah`) | breite Boxen (Öffnung 600–700 px) für den größten Drachen; Panoramen 2933, 4516, 6888 px |
-| Händlerhof | 0,78 (Drachen: `nah`) | Menschen ≈ 410 px, Zaun ≈ 1,2 m; Panorama 2483 px |
+| Stall 1–3 (von vorn) | 1,36 (Drachenmaß; Drachen: Raumklasse `nah`) | Menschen ≈ 244 px (1,8 m), Türöffnung ≈ 4,3 m, Halbtür ≈ 1,6 m; 1598, 2498, 3802 px |
+| Händlerhof | 1,36 (Drachenmaß; Drachen: `nah`) | Rieke ≈ 244 px, Scheunentor ≈ 4 m, Zaun ≈ 1,5 m; Panorama 2607 px |
 | Labor 1/2, 3 | 0,78, 0,60 | Tischhöhe (Hinterkante bis Boden) 220 bzw. 168 px; Figuren nach der Tischvorderkante 380–400 px |
 | Kontor | 0,78 | Wandtäfelung 0,9 m = 225 px |
 | Bruthaus | 1,5 (Schlüpflinge: `brut`) | Nahansicht nach der Platzhalter-Skizze der App (Eier gut sichtbar; bewusst vergrößert) |
-| Boxansicht | 1,3 (Drachen: `box`) | breite Box; Funkendrache ≈ 720 px |
+| Boxansicht | 1,3 (Drachen: `box`) | breite Box; Funkendrache ≈ 800 px |
 | Stadt | 0,33 | Panorama; Bank 1,8 m = 170 px, Menschen ≈ 165 px |
 | Übersicht | 0,15 | Kartenmaßstab |
 
 **Drachen sind die Hauptdarsteller:** In Räumen mit Raumklasse folgen sie nicht dem Weltmaßstab, sondern einem
 zentralen Darstellungsmaßstab je Art (App: `packages/app/src/raeume/drachenmassstab.ts`, hier gespiegelt in
-`layout.drachen_massstab`): erwachsener Funkendrache im Nahraum 500 px, größere Arten gedämpft mit dem Exponenten 0,6
-(Himmelsdrache 654 px), höchstens 800 px. In den Probeszenen tragen Drachen-Anker deshalb `massstab` 1 und die Belegung
-den Maßstab der Art als `faktor`.
+`layout.drachen_massstab`): erwachsener Funkendrache im Nahraum 560 px, größere Arten schwach gedämpft mit dem Exponenten
+0,85 (Glutdrache 792 px, Himmelsdrache 799 px), höchstens 900 px lang und 600 px hoch; Boxansicht 800 px, höchstens 660 px hoch (aufrechter Wyvern). **Weltbild „Drachen sind größer
+als Menschen“** (2026-11-08): In Drachenräumen (Stall, Box, Händlerhof, Sonnenwiese) hat die Architektur Drachenmaß,
+Menschen sind ≈ 244 px hoch (`layout.MENSCH`). In den Probeszenen tragen Drachen-Anker `massstab` 1 und die Belegung den
+Maßstab der Art als `faktor`.
 
 ## Ebenenpaare und Überlappungen
 
@@ -94,6 +98,24 @@ Jede Requisite, Figur und jedes Gebäude kommt als **Objekt-Ebene** (nur Objektp
 - **Vorsicht beim Liefern:** Ausgewählte Rohbilder liegen als WebP (q72) in `roh/`. Ein vollständiger Lauf von
   `aufbereiten.py` und `app_liefern.py` kodiert deshalb alle älteren Bilder verlustbehaftet neu – neue Bilder nur mit
   `--nur=…` liefern und unbeabsichtigt geänderte App-Bilder per Git zurücksetzen.
+
+## Stall von vorn und Drachenmaß (2026-11-08)
+
+- **Ställe 1–3 von vorn** (Entscheidung in [Raumansichten](../../design/oberflaeche/raumansichten.md)): Boxfronten mit
+  hoher Türöffnung und Halbtür, der Drache schaut in der Boxtür-Pose über die Tür. Geplant in `layout.STALL_FRONT`
+  (≈ 400 px je Box, also etwa vier Boxen je Bildschirm), Blockout `skizze-stall-front-<stufe>`, gemalt nur nach der
+  Skizze (`stall-front-<stufe>-s1`; mit dem bisherigen Stall als zweitem Bild verschob das Modell die Türen). Der
+  Steinstall entsteht jetzt am Stück (3920 × 928, acht Bögen). Türen gemessen mit `anker.py tueren`
+  (`layout.STALL_FRONT_GEMESSEN`, gleich in `daten/stall.ts`).
+- **Gemalte Teile an der Tür:** Namensschild (Messing auf Eiche, `stall/namensschild`), Trog zum Einhängen
+  (`stall/tuertrog-hammel` neu, die übrigen fünf Futter als Inhalts-Bearbeitung), Warnschild der Notunterbringung,
+  Rosette Gold (Variante der blauen). Licht `wand` für die Schatten-Ebenen.
+- **Händlerhof in Drachenmaß** (`haendlerhof-drachenmass-skizze-s2`): Drachenscheune mit Tor ≈ 4 m, nur nach der
+  Skizze – mit dem alten Händlerhof als Stilvorbild malte das Modell wieder die kleine Scheune.
+- **Prüfung** (`pruefen.py stall-<stufe>-voll haendlerhof-voll`): Worst Case mit Glutdrachen-Köpfen an jeder Tür, je
+  drei Rosetten, Trog, Schild und drei Tieren in der Notunterbringung. Köpfe, Tröge und Schilder überlappen nicht
+  ungewollt; „prüfen“ melden nur die Tiere der Notunterbringung, die im Gang vor Rosetten und Trögen liegen – gewollt
+  (der Gang liegt vor den Türen). Die Boxtür-Pose zeigen die Probebilder als Kopf-Ausschnitt des Spike-Exports.
 
 ## Stand (2026-11-07)
 

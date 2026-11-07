@@ -169,6 +169,8 @@ export interface BildObjekt extends ObjektBasis {
   readonly h?: number;
   /** Kein Winterbild vorhanden: per CSS-Filter angleichen. */
   readonly winterFilter?: boolean;
+  /** `false`: die Schatten-Ebene des Ebenenpaars nicht zeichnen (z. B. Rosette an der Tür statt auf dem Bord). */
+  readonly schattenEbene?: false;
   /** Schrift auf einer leeren Fläche des gemalten Trägers (Aushang, Schiefertafel, Kalenderblatt). */
   readonly beschriftung?: Beschriftung;
   /** Deckungsgleiches zweites Bild, nur bis zur Füllhöhe sichtbar (Quecksilbersäule des Thermometers). */
@@ -180,13 +182,13 @@ export interface BildObjekt extends ObjektBasis {
 /**
  * Text auf einem gemalten Träger. Die Fläche ist in Bildanteilen (u0, v0, u1, v1) angegeben; der Text wird darin
  * zentriert, leicht gedreht und in der Schrift des Trägers gesetzt: `kreide` (Schiefertafel), `tinte`
- * (Handschrift auf Papier), `druck` (Holzschnitt-Plakat).
+ * (Handschrift auf Papier), `druck` (Holzschnitt-Plakat, Warnschild), `gravur` (Messingschild an der Box).
  */
 export interface Beschriftung {
   readonly flaeche: readonly [number, number, number, number];
   /** Zeilen; `gross` hebt hervor (Titel), `groesse` setzt die Schriftgröße relativ zur Grundgröße (Standard 1 bzw. 1,35). */
   readonly zeilen: readonly { readonly text: string; readonly gross?: boolean; readonly groesse?: number }[];
-  readonly schrift: 'kreide' | 'tinte' | 'druck';
+  readonly schrift: 'kreide' | 'tinte' | 'druck' | 'gravur';
   /** Drehung in Grad (leicht schräg angepinnt). */
   readonly drehung?: number;
 }
@@ -215,13 +217,42 @@ export interface DrachenObjekt extends ObjektBasis {
    * Waagrechter Bezug zum Anker: `boden` (Mitte zwischen den Füßen, Standard), `mitte` (Schwerpunkt der
    * Silhouette – lange Schwänze stehen dann nicht aus der Box heraus) oder `auge` (das Auge steht über dem Anker,
    * z. B. beim Fressen am Trog). Senkrecht steht der Drache immer mit den Füßen auf der Höhe des Ankers.
+   * In der Boxtür-Pose (`boxtuer`) gilt stattdessen die Türkante bzw. beim Fressen das Auge, siehe `BoxtuerAngabe`.
    */
   readonly ausrichten?: 'boden' | 'mitte' | 'auge';
+  /**
+   * Boxtür-Pose (Stall von vorn): Hals und Kopf schauen über die Halbtür, der Körper steckt dahinter. Gesetzt, rendert
+   * die Bühne den Drachen in dieser Pose statt in `pose`.
+   */
+  readonly boxtuer?: BoxtuerAngabe;
   /**
    * Waagrechte Grenzen [x0, x1] (z. B. die Boxöffnung): Der Drache wird nach dem Ausrichten so verschoben, dass seine
    * Silhouette darin bleibt; ist er breiter, steht er mittig.
    */
   readonly grenzen?: readonly [number, number];
+}
+
+/** Variante der Boxtür-Pose: wach (Blick nach links oder rechts), dösend (Kopf auf der Tür), fressend (Kopf im Trog). */
+export type BoxtuerVariante = 'wach' | 'doesen' | 'fressen';
+
+/**
+ * Lage eines Drachen in der Boxtür-Pose. Der Anker (x, y) des Objekts liegt auf der Kante der Halbtür (y = `kante`):
+ * Dort sitzt der Punkt, an dem der Hals die Türkante kreuzt (`tuerkante` der Darstellung). Waagrecht steht bei `wach`
+ * und `doesen` der Hals auf dem Anker, bei `fressen` das Auge (über dem Trog an der Tür). Was vom Hals unterhalb der
+ * Kante liegt, verdeckt die Tür: Die Bühne schneidet dort einen Streifen um den Hals weg (Halsbreite der Darstellung)
+ * bzw. beim Platzhalter die ganze Türbreite.
+ */
+export interface BoxtuerAngabe {
+  readonly variante: BoxtuerVariante;
+  /** Oberkante der Halbtür (Bühnen-y). */
+  readonly kante: number;
+  /** Lichte Breite der Türöffnung [x0, x1] (Bühnen-x). */
+  readonly tuer: readonly [number, number];
+  /**
+   * Höhe der Türkante über dem Boden in Welteinheiten, nur für Jungtiere: die Türhöhe des erwachsenen Tiers – dann
+   * schaut der Kopf gerade so über die Tür. Ohne Angabe wählt die Darstellung sie passend zum Drachen.
+   */
+  readonly tuerHoehe?: number;
 }
 
 /** Ei aus dem Renderer. */

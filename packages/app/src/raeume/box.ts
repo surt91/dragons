@@ -9,9 +9,13 @@ import {
   anker, anzahl, artVon, boxGrenzen, drachenAussehen, flaeche, futterName, grundSzene, kurzname, massstabFuer, requisite, stimmungName,
   trogFutter,
 } from './hilfen.ts';
+import { bild, gibtBild } from './bilder.ts';
 import { posenText } from './posen.ts';
-import { drachenPose } from './stall.ts';
+import { NAMENSSCHILD_FLAECHE, drachenPose } from './stall.ts';
 import type { Flaeche, Objekt, RaumDef, RaumKontext, Schild, Szene, Variante } from './typen.ts';
+
+/** Breite des gemalten Namensschilds über der Box (Bühnenpixel). */
+export const BOX_SCHILD_BREITE = 250;
 
 /** Wo der Drache wohnt → Variante und Raum hinter der Tür. */
 function ortVon(k: RaumKontext): { variante: Variante; zurueck: RaumId } {
@@ -97,11 +101,25 @@ export function aufbauenBox(k: RaumKontext, v: Variante): Szene {
   const sa = anker(v, 'schild');
   const rosetten = pokale(s, d.id).map((p) => p.art);
   const info = sichtbareInfo(s, d.id);
-  schilder.push({
-    id: 'namensschild', x: sa.x, y: sa.y, text: d.benannt ? name : 'Namen geben', klein: d.benannt ? `${info.art} · ${info.bindung.name}` : d.kennzeichen,
-    art: d.benannt ? 'messing' : 'leer', ...(rosetten.length ? { rosetten } : {}),
-    hotspot: { text: d.benannt ? `Namensschild: ${d.name} – umbenennen` : `${name} braucht einen Namen`, aktion: fenster({ art: 'name', drachenId: d.id }), zeiger: 'benutzen' },
-  });
+  const schildHotspot = { text: d.benannt ? `Namensschild: ${d.name} – umbenennen` : `${name} braucht einen Namen`, aktion: fenster({ art: 'name', drachenId: d.id }), zeiger: 'benutzen' as const };
+  if (gibtBild('stall/namensschild')) {
+    // gemaltes Messingschild wie an der Boxtür (Mitte auf dem Anker); die Rosetten hängen im Stall an der Tür
+    const e = bild('stall/namensschild');
+    const b = BOX_SCHILD_BREITE;
+    objekte.push({
+      art: 'bild', id: 'namensschild', anker: 'schild', bild: 'stall/namensschild', x: sa.x, y: sa.y + (b * e.hoehe) / e.breite / 2, z: 4, b,
+      beschriftung: {
+        flaeche: NAMENSSCHILD_FLAECHE, schrift: 'gravur',
+        zeilen: d.benannt ? [{ text: name, gross: true }, { text: `${info.art} · ${info.bindung.name}`, groesse: 0.7 }] : [{ text: d.kennzeichen, gross: true }, { text: 'Namen geben', groesse: 0.7 }],
+      },
+      hotspot: schildHotspot,
+    });
+  } else {
+    schilder.push({
+      id: 'namensschild', x: sa.x, y: sa.y, text: d.benannt ? name : 'Namen geben', klein: d.benannt ? `${info.art} · ${info.bindung.name}` : d.kennzeichen,
+      art: d.benannt ? 'messing' : 'leer', ...(rosetten.length ? { rosetten } : {}), hotspot: schildHotspot,
+    });
+  }
 
   const titel = d.benannt ? `${d.name}` : name;
   return {

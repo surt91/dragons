@@ -1,0 +1,18 @@
+{
+  "bild": "tuertrog-leer",
+  "ziel": "stall/tuertrog-leer",
+  "seed": 1,
+  "breite": 1024,
+  "hoehe": 704,
+  "transparent": true,
+  "referenzen": [
+    "tuertrog-hammel-s2"
+  ],
+  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+  "prompt": "This is an RGBA format image with transparency. Replace the contents: the same hanging wooden trough from the same viewpoint, now completely empty, showing the bare wooden inside. Same painting style and lighting. The image has an alpha channel and a transparent background.",
+  "dauer": 6.4,
+  "differenz": 30.93,
+  "geaendert": 0.241,
+  "alpha_iou": 0.996,
+  "urteil": "ok"
+}

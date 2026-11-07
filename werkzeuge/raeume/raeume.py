@@ -18,7 +18,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from bausteine import EXPORT  # noqa: E402
-from layout import HAENDLERHOF, STALL_GEMESSEN  # noqa: E402
+from layout import HAENDLERHOF_DRACHENMASS, MENSCH, STALL_FRONT_GEMESSEN, STALL_FRONT_MASSE, stall_front_anker  # noqa: E402
 
 WELT = {
     "einheit": "Welteinheit (E) des Drachen-Renderers (rendereBild: massstab = Pixel je E)",
@@ -372,82 +372,86 @@ RAEUME["hof"] = {
 }
 
 # ================================================================ Stall
-_pfosten = lambda x0, x1, oben, t0, t1, t_oben, unten: [[x0, oben], [x1, oben], [x1, t_oben], [t1, t_oben],  # noqa: E731
-                                                        [t1, unten], [t0, unten], [t0, t_oben], [x0, t_oben]]
-
-
-def _stall_hg(bild, name, m, breite, boxen, masken, bezug, figur, box_y, trog_dy, trog_dx, schild_y, rosette=None):
+def _stall_front_hg(stufe: int) -> dict:
+    """Stall von vorn (Entscheidung 2026-11-08) mit den am Bild gemessenen Türen (layout.STALL_FRONT_GEMESSEN) und den
+    Ankern der App (layout.stall_front_anker). Größen in Bühnenpixeln (`massstab` 1); Drachen in der Boxtür-Pose
+    (`boxtuer`: Kopf und Hals über der Türkante, darunter verdeckt die Halbtür) im Darstellungsmaßstab der Art."""
+    g = STALL_FRONT_GEMESSEN[stufe]
+    m = STALL_FRONT_MASSE
     a: dict = {}
-    for i, x in enumerate(boxen, start=1):
-        a[f"box-{i}"] = {"x": x, "y": box_y, "massstab": m, "ebene": 2, "art": "drache", "box": i}
-        a[f"trog-{i}"] = {"x": x + trog_dx, "y": box_y + trog_dy, "massstab": round(m * 1.06, 3), "ebene": 3,
-                          "art": "requisite", "requisite": "trog", "box": i}
-        a[f"schild-{i}"] = {"x": x, "y": schild_y, "ebene": 4, "art": "schild", "box": i}
-        if rosette:
-            a[f"rosetten-{i}"] = {"x": rosette[i - 1], "y": 615, "massstab": m, "ebene": 4, "art": "rosetten",
-                                  "flaeche": "wand", "box": i}
-    a["pfleger"] = {"x": figur[0], "y": figur[1], "massstab": round(m * 1.1, 3), "ebene": 3, "art": "figur",
-                    "figuren": ["jost"]}
-    return {"bild": bild, "name": name, "breite": breite, "weltmassstab": m, "bezug": bezug,
-            "tiefe": {"y": [box_y, 880], "massstab": [m, round(m * 1.12, 3)]}, "anker": a,
-            "masken": [{"id": f"pfosten-{i}", "punkte": p, "z": max(q[1] for q in p)} for i, p in enumerate(masken, 1)],
-            "hotspots": [{"id": "ausgang", "punkte": rechteck(0, 872, breite, 900), "text": "Hinaus auf den Hof",
-                          "aktion": "hof"}]}
-
-
-def _stall_breit_hg(stufe: int) -> dict:
-    """Breiter Stall (Boxen für den größten Drachen) mit den an der App gemessenen Ankern (layout.STALL_GEMESSEN).
-    Drachen-Anker haben `massstab` 1: Die Größe kommt je Drache aus `faktor` = Darstellungsmaßstab der Art."""
-    g = STALL_GEMESSEN[stufe]
-    a: dict = {}
-    for i, (x0, x1) in enumerate(g["boxen"], start=1):
-        m = round((x0 + x1) / 2)
-        a[f"box-{i}"] = {"x": m, "y": g["boden"], "massstab": 1.0, "ebene": 2, "art": "drache", "box": i,
-                         "grenzen": [x0, x1]}
-        a[f"trog-{i}"] = {"x": x1 - 135, "y": g["vorn"], "massstab": round(200 / 190, 3), "ebene": 2,
-                          "art": "requisite", "requisite": "trog", "box": i}
-        a[f"fressen-{i}"] = {"x": x1 - 135, "y": g["vorn"] - 34, "massstab": 1.0, "ebene": 2, "art": "drache",
-                             "box": i, "grenzen": [x0, x1], "hinweis": "Auge über dem Trog"}
-        a[f"schild-{i}"] = {"x": m, "y": g["schild"], "ebene": 4, "art": "schild", "box": i}
+    for aid, x in stall_front_anker(g).items():
+        art = aid.rsplit("-", 1)[0]
+        i = int(aid.rsplit("-", 1)[1])
+        if art in ("tuer", "fressen"):
+            a[aid] = {**x, "massstab": 1.0, "ebene": 2, "art": "drache", "pose": "boxtuer", "box": i,
+                      "kante": g["kante"], "tuer": list(g["tueren"][i - 1])}
+        elif art == "trog":
+            a[aid] = {**x, "massstab": 1.0, "ebene": 2, "art": "requisite", "requisite": "tuertrog", "box": i,
+                      "flaeche": "wand"}
+        elif art == "schild":
+            a[aid] = {**x, "massstab": 1.0, "ebene": 2, "art": "requisite", "requisite": "namensschild", "box": i,
+                      "flaeche": "wand"}
+        else:   # Rosetten nebeneinander auf der Tür
+            for j in range(3):
+                a[f"rosette-{i}-{j + 1}"] = {"x": x["x"] + j * m["rosetten_abstand"], "y": x["y"], "massstab": 1.0,
+                                             "ebene": 2, "art": "requisite", "requisite": "rosette-tuer", "box": i,
+                                             "flaeche": "wand"}
     for j, x in enumerate(g["not"], start=1):
         a[f"not-{j}"] = {"x": x, "y": 884, "massstab": 1.0, "ebene": 2, "art": "drache", "pose": "liegend"}
-    tx, ty, th = g["tafel"]
-    a["tafel"] = {"x": tx, "y": ty, "massstab": 1.0, "ebene": 2, "art": "requisite", "requisite": "schiefertafel",
-                  "flaeche": "wand"}
+    for aid, (x, y) in (("tafel", g["tafel"]), ("warnschild", g["warnschild"])):
+        a[aid] = {"x": x, "y": y, "massstab": 1.0, "ebene": 2, "art": "requisite",
+                  "requisite": "schiefertafel" if aid == "tafel" else "warnschild", "flaeche": "wand"}
     for j, x in enumerate(g["personen"], start=1):
-        a[f"person-{j}"] = {"x": x, "y": 893, "massstab": round(390 / 330, 3), "ebene": 2, "art": "figur",
+        a[f"person-{j}"] = {"x": x, "y": 886, "massstab": round(MENSCH / 330, 3), "ebene": 2, "art": "figur",
                             "figuren": ["jost"]}
+    hotspots = [{"id": f"tuer-{i}", "punkte": rechteck(x0, g["sturz"], x1, g["schwelle"]),
+                 "text": "Box betreten (Boxansicht) bzw. freie Box", "aktion": "box"}
+                for i, (x0, x1) in enumerate(g["tueren"], start=1)]
+    hotspots.append({"id": "ausgang", "punkte": rechteck(0, 872, g["breite"], 900), "text": "Hinaus auf den Hof",
+                     "aktion": "hof"})
     return {"bild": g["bild"], "name": ["Holzstall (3 Boxen)", "Fachwerkstall (5 Boxen)", "Steinstall (8 Boxen)"][stufe - 1],
-            "breite": g["breite"], "weltmassstab": 0.78, "drachen": "nah",
-            "bezug": "Menschen und Architektur 0,78 px/E; Drachen im Darstellungsmaßstab der Art (Raumklasse nah)",
-            "anker": a,
-            "masken": [{"id": f"pfosten-{i}", "punkte": p, "z": 20000 + max(q[1] for q in p)}
-                       for i, p in enumerate(g["masken"], 1)],
-            "hotspots": [{"id": "ausgang", "punkte": rechteck(0, 872, g["breite"], 900), "text": "Hinaus auf den Hof",
-                          "aktion": "hof"}]}
+            "breite": g["breite"], "weltmassstab": 1.36, "drachen": "nah",
+            "bezug": f"Drachenmaß: Menschen ≈ {MENSCH} px (1,8 m), Türöffnung ≈ 4,3 m, Halbtür ≈ 1,6 m; Drachen im "
+                     "Darstellungsmaßstab der Art (Raumklasse nah), Kopf und Hals über der Halbtür",
+            "anker": a, "masken": [], "hotspots": hotspots}
 
 
 RAEUME["stall"] = {
     "titel": "Stall",
-    "kern": "unterbringung(stand).boxen, sichtbareInfo, planVon (Trog), aussehenVon",
+    "kern": "unterbringung(stand).boxen, sichtbareInfo, planVon (Trog), pokale (Rosetten), aussehenVon",
     "licht": LICHT["stall"],
-    "hintergruende": {str(s): _stall_breit_hg(s) for s in (1, 2, 3)},
-    "requisiten": {"trog": REQUISITEN["trog"],
-                   "schiefertafel": {"sprite": "stall/schiefertafel", "welt": {"h": 236}, "licht": "wand",
-                                     "text": "Schiefertafel – Wochenprogramm (Kreideschrift setzt die App)"}},
-    "hinweise": ["Boxen so breit, dass der größte Drache (Himmelsdrache ≈ 654 px) Platz hat; Trog vorn rechts in der "
-                 "Box, der fressende Drache steht dahinter. Masken: Pfosten bzw. Pfeiler samt Halbtüren."],
+    "hintergruende": {str(s): _stall_front_hg(s) for s in (1, 2, 3)},
+    "requisiten": {
+        "tuertrog": {"varianten": {f: f"stall/tuertrog-{f}" for f in ("leer", "hammel", "fisch", "kohle", "erz",
+                                                                      "beeren")},
+                     "welt": {"b": STALL_FRONT_MASSE["trog"]}, "licht": "wand",
+                     "text": "Trog außen an der Halbtür mit dem Futter laut Plan (planVon)"},
+        "namensschild": {"sprite": "stall/namensschild", "welt": {"b": STALL_FRONT_MASSE["schild"]}, "licht": "wand",
+                         "text": "Namensschild am Sturz (Gravur setzt die App)"},
+        "rosette-tuer": {"varianten": {"gold": "kontor/rosette-gold", "silber": "kontor/rosette-silber",
+                                       "bronze": "kontor/rosette-bronze"},
+                         "welt": {"h": STALL_FRONT_MASSE["rosette"]}, "schatten": False,
+                         "text": "Rosetten der Titel auf der Halbtür (höchstens drei)"},
+        "warnschild": {"sprite": "stall/warnschild", "welt": {"h": STALL_FRONT_MASSE["warnschild"]}, "licht": "wand",
+                       "text": "Warnschild der Notunterbringung (Text setzt die App)"},
+        "schiefertafel": {"sprite": "stall/schiefertafel", "welt": {"h": STALL_FRONT_MASSE["tafel"]}, "licht": "wand",
+                          "text": "Schiefertafel – Wochenprogramm (Kreideschrift setzt die App)"}},
+    "hinweise": ["Stall von vorn: Boxfronten mit Halbtür, Drachen in der Boxtür-Pose (Kopf und Hals über der Tür). "
+                 "Keine Masken: Was vom Hals unter der Türkante liegt, schneidet die Bühne weg.",
+                 "Belegung `boxtuer`: Kopf-Ausschnitt des Drachen-Exports (Platzhalter für die Pose der Darstellung), "
+                 "Unterkante auf der Türkante."],
 }
 
 # ================================================================ Händlerhof
-_HH = HAENDLERHOF
+_HH = HAENDLERHOF_DRACHENMASS
 RAEUME["haendlerhof"] = {
     "titel": "Händlerhof",
     "kern": "stand.markt.angebot (2–4 Drachen), Händler-Fenster",
     "licht": LICHT["stadt"],
     "hintergruende": {"1": {
-        "bild": "haendlerhof/haendlerhof", "name": "Gehege der Drachenhändlerin", "breite": _HH["breite"],
-        "weltmassstab": 0.78, "drachen": "nah", "bezug": "Menschen ≈ 410 px, Zaun ≈ 1,2 m",
+        "bild": "haendlerhof/haendlerhof-drachenmass", "name": "Gehege der Drachenhändlerin (Drachenmaß)",
+        "breite": 2607, "weltmassstab": 1.36, "drachen": "nah",
+        "bezug": f"Drachenmaß: Rieke ≈ {MENSCH} px (1,8 m), Scheunentor ≈ 4 m, Zaun ≈ 1,5 m",
         "anker": {
             **{f"platz-{i}": {"x": x, "y": y, "massstab": t, "ebene": 2, "art": "drache", "spiegeln": i % 2 == 0}
                for i, (x, y, t) in enumerate(_HH["plaetze"], start=1)},
@@ -456,7 +460,9 @@ RAEUME["haendlerhof"] = {
                            "figuren": ["haendlerin"]},
         },
         "masken": [],
-        "hotspots": [{"id": "ausgang", "punkte": rechteck(0, 872, _HH["breite"], 900), "text": "Zurück auf den Markt",
+        "hotspots": [{"id": "scheune", "punkte": rechteck(50, 0, 1050, 620), "text": "Drachenscheune der Händlerin",
+                      "aktion": "haendler"},
+                     {"id": "ausgang", "punkte": rechteck(0, 872, 2607, 900), "text": "Zurück auf den Markt",
                       "aktion": "stadt"}]}},
     "requisiten": {},
     "hinweise": ["Angebotene Drachen: 1 und 3 vorn, 2 und 4 hinten am Zaun (Tiefe 0,9), jeder zweite gespiegelt."],

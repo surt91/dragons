@@ -676,3 +676,108 @@ _add("box-nest-v2", Bild(
     "loose feathers, and the whole room is bathed in a warm orange evening light. No fire, no flames, no lamps. "
     "Completely empty: no nest, no eggs, no animals, no people. Same painting style.", **BREIT,
     referenzen=["@box/box-1"], seeds=[1, 2, 3]))
+
+# ================================================================ Stall von vorn und Drachenmaß (2026-11-08)
+# Entscheidung 2026-11-08 (raumansichten.md): Boxen von vorn mit Halbtür, der Drache schaut mit Hals und Kopf über die
+# Tür (Boxtür-Pose der Darstellung). Weltbild „Drachen größer als Menschen“: Türen hoch, Gang breit, Menschen ≈ 230 px.
+# Geometrie: layout.STALL_FRONT, Blockout-Skizzen skizze-stall-front-<stufe> (skizzen.py); der bisherige Stall der
+# Stufe ist das Stilvorbild (Holz, Fachwerk, Stein mit Bannern).
+_FRONT_LEER = ("All half-doors are closed. The boxes are completely empty: no animals, no people, no troughs, no "
+               "buckets, no signs, no name plates, no text.")
+_STALL_FRONT = {
+    1: ("a frontal view along the aisle of a simple wooden dragon stable. The front wall of three tall stable boxes runs "
+        "parallel to the image plane: each box has a very tall doorway with a heavy rough wooden lintel beam above it "
+        "and a sturdy wooden half-door (only the lower half of a Dutch door) made of vertical planks with a diagonal "
+        "brace, black iron hinges and an iron bolt; above the half-door the doorway is open and shows the dark, empty, "
+        "shadowy inside of the box. Thick rough timber posts stand between the doorways, the wall between them is made "
+        "of rough vertical planks, rough timber ceiling beams above. Whitewashed plaster walls with wooden wainscoting "
+        "at the far left and right ends, a few hay bales at the right end. A wide aisle of packed earth with some loose "
+        "straw in front, seen slightly from above."),
+    2: ("a frontal view along the aisle of a well-kept half-timbered dragon stable. The front wall of five tall stable "
+        "boxes runs parallel to the image plane: each box has a very tall doorway framed by heavy dark oak posts and a "
+        "dark oak lintel beam, and a solid oak half-door (only the lower half of a Dutch door) with a diagonal brace and "
+        "brass fittings; above the half-door the doorway is open and shows the dark, empty, shadowy inside of the box. "
+        "Whitewashed plaster panels between dark timber beams above the doorways, a simple iron lantern hangs on each "
+        "post. Whitewashed timber-framed end walls with wooden wainscoting at the far left and right, and a wide packed "
+        "earth aisle with a few flagstones in front, seen slightly from above."),
+    3: ("a frontal view along the aisle of a grand stone dragon stable hall. The front wall of eight tall stable boxes "
+        "runs parallel to the image plane: each box has a very tall round-arched doorway of pale dressed stone with a "
+        "keystone, and a polished oak half-door (only the lower half of a Dutch door) with a diagonal brace and brass "
+        "fittings; above the half-door the arch is open and shows the dark, empty, shadowy inside of the box. Stone "
+        "pillars with a plinth stand between the arches, each with a narrow blue banner with a golden emblem and a "
+        "brass lantern above it. Pale dressed stone end walls at the far left and right, and a wide flagstone aisle in "
+        "front, seen slightly from above."),
+}
+_FRONT_VORBILD = {1: "@stall/stall-breit-1", 2: "@stall/stall-breit-2", 3: "stall-breit-3-offen-s3"}
+_FRONT_GROESSE = {1: 1648, 2: 2576, 3: 3920}
+for _s, _text in _STALL_FRONT.items():
+    _ziel = f"stall/stall-front-{_s}"
+    ZIELE[_ziel] = ("panorama", 0)
+    _add(f"stall-front-{_s}", Bild(_ziel, _SKIZZE + _text + " " + _FRONT_LEER + " " + _STIL_SKIZZE,
+                                   breite=_FRONT_GROESSE[_s], hoehe=928, referenzen=[f"skizze-stall-front-{_s}"],
+                                   seeds=[1, 2], diff_max=999))
+    _add(f"stall-front-{_s}-vorbild", Bild(_ziel, _SKIZZE_STIL + _text + " " + _FRONT_LEER + " " + _STIL_SKIZZE,
+                                           breite=_FRONT_GROESSE[_s], hoehe=928,
+                                           referenzen=[f"skizze-stall-front-{_s}", _FRONT_VORBILD[_s]], seeds=[1, 2],
+                                           diff_max=999))
+
+# Futtertrog, der außen an der Halbtür hängt (der fressende Drache senkt den Kopf hinein), je Futtersorte: Hammel neu,
+# die übrigen als Bearbeitung (gleiche Form, anderer Inhalt)
+_TUERTROG = ("A sturdy feed trough for a dragon that hangs on the outside of a stable half-door: a long box-shaped "
+             "trough of dark oak planks bound with black iron bands, with two big black iron hooks rising from the top "
+             "of its back side. ")
+ZIELE.update({f"stall/tuertrog-{f}": ("sprite", 320) for f in ("leer", "hammel", "fisch", "kohle", "erz", "beeren")})
+_add("tuertrog-hammel", Bild("stall/tuertrog-hammel", _TUERTROG + "The trough is filled with raw mutton legs and "
+                             "chunks of red meat.", kamera="objekt", transparent=True, breite=1024, hoehe=704,
+                             seeds=[1, 2, 3]))
+for _f, _inhalt in {
+    "leer": "now completely empty, showing the bare wooden inside",
+    "fisch": "now filled with fresh silvery fish instead of meat",
+    "kohle": "now filled with lumps of black coal and yellow sulphur crystals instead of meat",
+    "erz": "now filled with chunks of raw ore and glittering coloured crystals instead of meat",
+    "beeren": "now filled with heaps of red and blue berries and colourful flowers instead of meat",
+}.items():
+    _add(f"tuertrog-{_f}", Bild(f"stall/tuertrog-{_f}", INHALT.format(was="hanging wooden trough", wie=_inhalt + "."),
+                                transparent=True, breite=1024, hoehe=704, referenzen=["@stall/tuertrog-hammel"],
+                                seeds=[1, 2], form_halten=True))
+
+# Namensschild an der Box (Name und Art setzt die App in Gravurschrift auf die leere Messingplatte) und Schild der
+# Notunterbringung (Text in Druckschrift)
+ZIELE["stall/namensschild"] = ("sprite", 360)
+_add("namensschild", Bild("stall/namensschild", "A small blank name plate for a stable box: a wide polished brass "
+                          "plate with a thin engraved border line, mounted on a slightly larger dark oak board with "
+                          "rounded corners, fixed with four brass screws. The brass plate is completely blank."
+                          + _KEIN_TEXT, kamera="wand", transparent=True, breite=1280, hoehe=448, seeds=[1, 2, 3]))
+ZIELE["stall/warnschild"] = ("sprite", 360)
+_add("warnschild", Bild("stall/warnschild", "A weathered wooden sign board with a thick red painted frame, hanging from "
+                        "a short rope between two iron nails, the pale wooden panel inside the frame is completely "
+                        "blank." + _KEIN_TEXT, kamera="wand", transparent=True, breite=1024, hoehe=640,
+                        seeds=[1, 2, 3]))
+ZIELE["kontor/rosette-gold"] = ("sprite", 160)
+_add("rosette-gold", Bild("kontor/rosette-gold", VARIANTE.format(
+    was="rosette", wie="Make this prize rosette shiny gold satin with a bright gold centre instead of blue."),
+    transparent=True, referenzen=["@kontor/rosette-blau"], seeds=[1, 2, 3], form_halten=True))
+
+# Händlerhof in Drachenmaß: Drachenscheune mit hohem Tor, Rieke ≈ 230 px (layout.HAENDLERHOF_DRACHENMASS); der bisherige
+# Händlerhof ist das Stilvorbild
+_HOF_DRACHENMASS = ("the sales paddock of a dragon dealer at the edge of a small medieval market town on a sunny day, "
+                    "seen frontally like a theatre stage. On the left the gable end of a huge red wooden dragon barn "
+                    "that reaches beyond the top of the picture, with a very tall and wide open dark gateway big enough "
+                    "for a dragon, framed by heavy timber, and a carved wooden dragon sign above the gateway; a sturdy "
+                    "wooden rail fence runs across the back of a wide sandy paddock with trampled straw; behind the "
+                    "fence a green meadow, leafy trees and two small distant half-timbered houses; a hay bale and a big "
+                    "stone water trough stand at the fence on the right. The sandy ground in front is wide, open and "
+                    "completely empty: no animals, no people. ")
+ZIELE["haendlerhof/haendlerhof-drachenmass"] = ("panorama", 0)
+_add("haendlerhof-drachenmass", Bild(
+    "haendlerhof/haendlerhof-drachenmass", "Image 1 is a rough blockout sketch of the layout, image 2 shows the same "
+    "paddock of the dragon dealer; keep its painting style, light, colours and the look of the barn, the fence and the "
+    "trees. Paint with exactly the layout and proportions of the sketch in image 1: " + _HOF_DRACHENMASS + _STIL_SKIZZE,
+    breite=2688, hoehe=928, referenzen=["skizze-haendlerhof-drachenmass", "@haendlerhof/haendlerhof"], seeds=[1, 2, 3],
+    diff_max=999))
+# v2 nur nach der Skizze: Mit dem bisherigen Händlerhof als Stilvorbild malte das Modell wieder die kleine Scheune
+_add("haendlerhof-drachenmass-skizze", Bild(
+    "haendlerhof/haendlerhof-drachenmass", _SKIZZE + _HOF_DRACHENMASS + "The barn is enormous: its gateway is about "
+    "twice as tall as a man and as wide as a small house, the barn wall rises up to the top edge of the picture. "
+    + _STIL_SKIZZE, breite=2688, hoehe=928, referenzen=["skizze-haendlerhof-drachenmass"], seeds=[1, 2, 3],
+    diff_max=999))

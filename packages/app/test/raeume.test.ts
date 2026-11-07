@@ -6,14 +6,16 @@ import { BILDER, erstesBild, gibtBild, hintergrundBilder, kachelLagen } from '..
 import { RAEUME, szeneFuer } from '../src/raeume/index.ts';
 import type { Objekt, Szene, Variante } from '../src/raeume/typen.ts';
 import { BUEHNE } from '../src/raeume/typen.ts';
-import { STALL_VARIANTEN } from '../src/raeume/daten/stall.ts';
+import { STALL_MASSE, STALL_VARIANTEN } from '../src/raeume/daten/stall.ts';
 import { BRUTHAUS_VARIANTEN } from '../src/raeume/daten/bruthaus.ts';
 import { LABOR_GERAETE } from '../src/raeume/labor.ts';
 import { ankerReihe } from '../src/raeume/hilfen.ts';
+import { boxtuerZustand, jungtierTuerHoehe } from '../src/raeume/stall.ts';
+import { tuerHoehe } from '@drachen/darstellung';
 import { postHoehe } from '../src/raeume/kontor.ts';
 import { feuerStufe } from '../src/raeume/bruthaus.ts';
 import { drachenMassstab, referenzDarstellung } from '../src/raeume/drachenmassstab.ts';
-import { BRUT, reineArt } from '@drachen/kern';
+import { BRUT, aussehenVon, reineArt } from '@drachen/kern';
 import { fensterAusText } from '../src/lib/fenster.ts';
 
 const reich = (s: Spielstand, geld = 99999): Spielstand => ({ ...s, gestuet: { ...s.gestuet, geld } });
@@ -60,30 +62,55 @@ describe('Raumdaten', () => {
     }
   });
 
-  it('jede Stall-Stufe hat genau so viele Boxen wie der Kern (3, 5, 8), je mit Trog, Schild und Fressplatz', () => {
+  it('jede Stall-Stufe hat genau so viele Boxen wie der Kern (3, 5, 8), je mit Tür, Trog, Schild, Rosetten und Fressplatz', () => {
     let s = reich(neuesSpiel(1));
     for (const [i, v] of STALL_VARIANTEN.entries()) {
       if (i > 0) s = baueAus(s, 'stall');
-      const boxen = ankerReihe(v, 'box');
-      expect(boxen.length).toBe(kapazitaet(s, 'stall'));
-      for (let n = 1; n <= boxen.length; n++) for (const p of ['trog', 'schild', 'fressen']) expect(v.anker[`${p}-${n}`], `${v.id} ${p}-${n}`).toBeDefined();
+      const tueren = ankerReihe(v, 'tuer');
+      expect(tueren.length).toBe(kapazitaet(s, 'stall'));
+      for (let n = 1; n <= tueren.length; n++) {
+        for (const p of ['trog', 'schild', 'fressen', 'rosette']) expect(v.anker[`${p}-${n}`], `${v.id} ${p}-${n}`).toBeDefined();
+        expect(v.flaechen[`tuer-${n}`], `${v.id} Fläche tuer-${n}`).toBeDefined();
+      }
     }
   });
 
-  it('Boxen sind so breit, dass der größte Drache Platz hat; Trog vorn in der Box, Schild unter dem Raumtitel', () => {
-    const groesster = referenzDarstellung('nah', reineArt('himmelsdrache'));
+  it('Stall von vorn in Drachenmaß: etwa vier Boxen je Bildschirm, Menschen ≈ 230 px, Trog und Rosetten an der Tür', () => {
     for (const v of STALL_VARIANTEN) {
       expect(v.drachen, v.id).toBe('nah');
-      for (const [n, box] of ankerReihe(v, 'box').entries()) {
-        const id = `${v.id} Box ${n + 1}`;
-        // nutzbare Öffnung: mindestens 90 % des größten Referenztiers (Rest verschwindet hinter Türen und Pfosten)
-        expect(box.b, id).toBeGreaterThanOrEqual(0.9 * groesster);
-        const trog = v.anker[`trog-${n + 1}`]!, fressen = v.anker[`fressen-${n + 1}`]!, schild = v.anker[`schild-${n + 1}`]!;
-        expect(Math.abs(trog.x - box.x), id).toBeLessThan(box.b! / 2);
-        expect(trog.y, id).toBeGreaterThan(fressen.y);
-        expect(fressen.y, id).toBeGreaterThan(box.y - 10);
-        expect(trog.y - box.y, id).toBeLessThan(80);
-        expect(schild.y, id).toBeGreaterThanOrEqual(90);
+      expect(v.masken, v.id).toHaveLength(0);
+      const tueren = ankerReihe(v, 'tuer');
+      // ≈ 4 Boxen je Bühnenbreite: Raster (Tür + Pfosten) 370–430 px
+      for (let n = 1; n < tueren.length; n++) {
+        const raster = tueren[n]!.x - tueren[n - 1]!.x;
+        expect(raster, `${v.id} Raster ${n}`).toBeGreaterThan(370);
+        expect(raster, `${v.id} Raster ${n}`).toBeLessThan(430);
+      }
+      for (const p of ankerReihe(v, 'person')) {
+        expect(p.h).toBeGreaterThanOrEqual(220);
+        expect(p.h).toBeLessThanOrEqual(250);
+      }
+      for (const [i, tuer] of tueren.entries()) {
+        const n = i + 1, id = `${v.id} Tür ${n}`;
+        const halb = tuer.b! / 2;
+        const trog = v.anker[`trog-${n}`]!, fressen = v.anker[`fressen-${n}`]!, schild = v.anker[`schild-${n}`]!;
+        const rosette = v.anker[`rosette-${n}`]!;
+        // Türöffnung in Drachenmaß: Türkante ≈ 1,5 m über dem Gang, Öffnung darüber ≥ 2,5 m (Mensch 1,8 m ≈ 232 px)
+        const [, oben] = v.flaechen[`tuer-${n}`]![0]!, [, unten] = v.flaechen[`tuer-${n}`]![2]!;
+        expect(unten - tuer.y, id).toBeGreaterThan(170);
+        expect(tuer.y - oben, id).toBeGreaterThan(320);
+        // Trog hängt rechts an der Halbtür, Rosetten links, beides innerhalb der Tür; der Fressplatz liegt auf der Kante
+        expect(trog.x, id).toBeGreaterThan(tuer.x);
+        expect(trog.x + trog.b! / 2, id).toBeLessThanOrEqual(tuer.x + halb);
+        expect(trog.y, id).toBeGreaterThan(tuer.y);
+        expect(fressen.y, id).toBe(tuer.y);
+        expect(Math.abs(fressen.x - trog.x), id).toBeLessThan(trog.b! / 2);
+        expect(rosette.x, id).toBeGreaterThan(tuer.x - halb);
+        expect(rosette.x + 2 * STALL_MASSE.rosettenAbstand + 18, id).toBeLessThan(trog.x - trog.b! / 2);
+        // Namensschild am Sturz, unterhalb des Raumtitels
+        expect(Math.abs(schild.x - tuer.x), id).toBeLessThan(2);
+        expect(schild.y, id).toBeGreaterThanOrEqual(130);
+        expect(schild.y, id).toBeLessThan(tuer.y - 300);
       }
     }
   });
@@ -150,33 +177,79 @@ describe('Szenen aus dem Spielstand', () => {
     expect(erstesBild('hof/bruthaus-9', 'hof/bruthaus-1')).toEqual({ bild: 'hof/bruthaus-1', ersatz: true });
   });
 
-  it('Stall: genau die beiden Gründer in Boxen, eine freie Box, drei Tröge', () => {
+  it('Stall: genau die beiden Gründer an ihren Türen, eine freie Box ohne Schild und Trog', () => {
     const sz = szeneFuer('stall', start);
     const drachen = objekteArt(sz, 'drache');
     expect(drachen.map((d) => d.drachenId).sort()).toEqual(stallDrachen(start).map((d) => d.id).sort());
-    expect(objekteArt(sz, 'bild').filter((o) => o.id.startsWith('trog-'))).toHaveLength(3);
-    expect(sz.flaechen.filter((f) => f.id.startsWith('box-'))).toHaveLength(1);
-    expect(sz.schilder.filter((s) => s.text === 'frei')).toHaveLength(1);
-    // Trog zeigt das Futter des Plans
-    for (const t of objekteArt(sz, 'bild').filter((o) => o.id.startsWith('trog-'))) expect(gibtBild(t.bild)).toBe(true);
+    const troege = objekteArt(sz, 'bild').filter((o) => o.id.startsWith('trog-'));
+    expect(troege).toHaveLength(2);
+    // Trog an der Tür zeigt das Futter des Plans (gemalte Varianten)
+    for (const t of troege) {
+      expect(gibtBild(t.bild)).toBe(true);
+      expect(t.bild).toMatch(/^stall\/tuertrog-/);
+    }
+    // gemaltes Namensschild mit Gravur je belegter Box, keine HTML-Schilder
+    const schilder = objekteArt(sz, 'bild').filter((o) => o.id.startsWith('schild-'));
+    expect(schilder).toHaveLength(2);
+    for (const s of schilder) expect(s.beschriftung?.schrift).toBe('gravur');
+    expect(sz.schilder).toHaveLength(0);
+    // Türen: zwei führen in die Boxansicht, eine freie Box
+    const tueren = sz.flaechen.filter((f) => f.id.startsWith('tuer-'));
+    expect(tueren).toHaveLength(3);
+    expect(tueren.filter((f) => f.hotspot.aktion.art === 'raum')).toHaveLength(2);
+    expect(tueren.filter((f) => f.hotspot.aktion.art === 'fenster')).toHaveLength(1);
   });
 
-  it('Stall: Drachen im zentralen Darstellungsmaßstab, in ihrer Box begrenzt; gemalte Schiefertafel', () => {
+  it('Stall: Drachen in der Boxtür-Pose im zentralen Darstellungsmaßstab; gemalte Schiefertafel', () => {
     const sz = szeneFuer('stall', start);
     for (const d of objekteArt(sz, 'drache')) {
       expect(d.massstab).toBeCloseTo(drachenMassstab('nah', start.drachen[d.drachenId]!.artanteile));
-      expect(d.grenzen).toHaveLength(2);
+      expect(d.boxtuer).toBeDefined();
+      const tuer = sz.variante.anker[d.anker!]!;
+      expect(d.y).toBe(tuer.y);
+      expect(d.boxtuer!.kante).toBe(tuer.y);
+      expect(d.hotspot?.aktion).toEqual({ art: 'raum', raum: 'box', parameter: d.drachenId });
     }
     const tafel = sz.objekte.find((o) => o.id === 'tafel')!;
     expect(tafel.art).toBe('bild');
     if (tafel.art === 'bild') expect(tafel.beschriftung?.schrift).toBe('kreide');
   });
 
+  it('Boxtür-Zustand: dösend, fressend oder wach mit Blick nach links bzw. rechts – deterministisch je Woche', () => {
+    const [a] = stallDrachen(start);
+    const varianten = new Set<string>(), blicke = new Set<boolean>();
+    for (let w = 1; w <= 60; w++) {
+      const z = boxtuerZustand(a!, w, true);
+      expect(boxtuerZustand(a!, w, true)).toEqual(z);
+      varianten.add(z.variante);
+      if (z.variante === 'wach') blicke.add(z.links);
+      if (z.variante === 'fressen') expect(z.links).toBe(false);
+    }
+    expect(varianten).toContain('fressen');
+    expect(varianten).toContain('wach');
+    expect(blicke.size).toBe(2);
+    // erschöpft → döst; ohne Futter im Trog frisst er nicht
+    expect(boxtuerZustand({ ...a!, erschoepfung: 0.9 }, 5, true).variante).toBe('doesen');
+    for (let w = 1; w <= 30; w++) expect(boxtuerZustand(a!, w, false).variante).not.toBe('fressen');
+  });
+
+  it('Jungtiere schauen gerade so über die Tür: Türhöhe des ausgewachsenen Tiers, Erwachsene ohne Vorgabe', () => {
+    const [a] = stallDrachen(start);
+    expect(jungtierTuerHoehe(a!, start.woche)).toBeUndefined();
+    const jung = { ...a!, geschluepft: start.woche - 3 };
+    const hoehe = jungtierTuerHoehe(jung, start.woche);
+    expect(hoehe).toBeGreaterThan(0);
+    expect(hoehe).toBeCloseTo(tuerHoehe(aussehenVon(a!, start.woche)), 6);
+    const sz = szeneFuer('stall', { ...start, drachen: { ...start.drachen, [a!.id]: jung } });
+    const d = objekteArt(sz, 'drache').find((o) => o.drachenId === a!.id)!;
+    expect(d.boxtuer?.tuerHoehe).toBeCloseTo(hoehe!, 1);
+  });
+
   it('Stall Stufe 3 ist ein Panorama mit acht Boxen', () => {
     const s = baueAus(baueAus(reich(start), 'stall'), 'stall');
     const sz = szeneFuer('stall', s);
     expect(sz.breite).toBeGreaterThan(BUEHNE.breite);
-    expect(sz.schilder.filter((x) => x.id.startsWith('schild-'))).toHaveLength(8);
+    expect(sz.flaechen.filter((x) => x.id.startsWith('tuer-'))).toHaveLength(8);
   });
 
   it('Notunterbringung wird sichtbar, wenn mehr Drachen als Boxen da sind', () => {
@@ -185,8 +258,12 @@ describe('Szenen aus dem Spielstand', () => {
     const s: Spielstand = { ...start, drachen: { ...start.drachen, ...kopien } };
     const sz = szeneFuer('stall', s);
     expect(objekteArt(sz, 'drache')).toHaveLength(4);
-    expect(sz.schilder.some((x) => x.id === 'schild-not')).toBe(true);
+    const warnschild = objekteArt(sz, 'bild').find((o) => o.id === 'warnschild');
+    expect(warnschild?.beschriftung?.zeilen.map((z) => z.text)).toEqual(['Notunterbringung', '1 Tier ohne Box']);
+    expect(warnschild?.hotspot?.aktion).toEqual({ art: 'fenster', fenster: { art: 'ausbau', gebaeude: 'stall' } });
     expect(ids(sz).filter((i) => i.startsWith('stroh-'))).toHaveLength(1);
+    expect(sz.titel).toContain('1 in Notunterbringung');
+    expect(ids(szeneFuer('stall', start))).not.toContain('warnschild');
   });
 
   it('Bruthaus: das erste Ei liegt im Nest; ohne Schierlampe ein freier Platz auf dem Bord', () => {

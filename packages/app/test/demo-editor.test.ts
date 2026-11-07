@@ -46,11 +46,11 @@ describe('Vorführstände', () => {
 describe('Editor-Ausgabe', () => {
   it('TS-Ausschnitt enthält Anker, Masken und Flächen zum Einfügen', () => {
     const ts = varianteAlsTs(STALL_1);
-    expect(ts).toContain("'box-1': { x: 682, y: 690, b: 660 },");
-    expect(ts).toContain("'trog-1': { x: 877, y: 748, b: 200 },");
+    expect(ts).toContain("'tuer-1': { x: 469, y: 515, b: 283 },");
+    expect(ts).toContain("'trog-1': { x: 535, y: 573, b: 130 },");
     expect(ts).toContain('masken: [');
-    expect(ts).toContain('ausgang: [[0, 872], [2933, 872], [2933, 900], [0, 900]],');
-    expect(ts).toContain('weltmassstab: 0.78,');
+    expect(ts).toContain('ausgang: [[0, 872], [1598, 872], [1598, 900], [0, 900]],');
+    expect(ts).toContain('weltmassstab: 1.36,');
   });
 
   it('JSON-Ausgabe ist gültig und rundet auf ganze Pixel', () => {
@@ -58,7 +58,7 @@ describe('Editor-Ausgabe', () => {
     const j = JSON.parse(varianteAlsJson(v));
     expect(j.anker.neu).toEqual({ x: 11, y: 20, tiefe: 0.95 });
     expect(j.masken).toHaveLength(STALL_1.masken.length);
-    expect(Object.keys(j.flaechen)).toEqual(['ausgang']);
+    expect(Object.keys(j.flaechen)).toEqual(['tuer-1', 'tuer-2', 'tuer-3', 'ausgang']);
   });
 });
 

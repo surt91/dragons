@@ -7,7 +7,7 @@ Anker, die mit „@“ beginnen, sind freie Positionen mit eigenem x, y, masssta
 
 from __future__ import annotations
 
-from layout import STALL_GEMESSEN, drachen_massstab
+from layout import STALL_FRONT_GEMESSEN, drachen_massstab
 
 # Art der Spike-Drachen (assets/drachen) für den Darstellungsmaßstab der Nahräume (layout.drachen_massstab)
 _ART = {"aschherz": "glutdrache", "funkenfeder": "funkendrache", "moosschwinge": "wyvern", "steinklaue": "lindwurm",
@@ -77,18 +77,23 @@ SZENEN["hof-winter-stufe3"] = {"raum": "hof", "hg": "1", "jahreszeit": "winter",
 _STALL_DRACHEN = ["aschherz", "funkenfeder", "moosschwinge", "glutfunke", "kupferglanz", "steinklaue", "wolkensang",
                   "aschherz"]
 _FUTTER = ["hammel", "beeren", "fisch", "kohle", "erz", "hammel", "fisch", "leer"]
+_ROSETTEN = [["gold"], [], ["silber", "bronze"], ["gold", "gold", "silber"], [], ["bronze"], [], []]
 for _s in (1, 2, 3):
-    _n = len(STALL_GEMESSEN[_s]["boxen"])
+    _n = len(STALL_FRONT_GEMESSEN[_s]["tueren"])
     _b = {}
     for _i in range(1, _n + 1):
         if _i < _n or _s == 1:
-            # der zweite frisst: Auge über dem Trog, hinter ihm
-            _b[f"{'fressen' if _i == 2 else 'box'}-{_i}"] = _nah(_STALL_DRACHEN[_i - 1])
-        _b[f"trog-{_i}"] = {"requisite": "trog", "variante": _FUTTER[_i - 1]}
+            # Kopf über der Tür; der zweite frisst am Trog, jeder dritte schaut nach links
+            _b[f"{'fressen' if _i == 2 else 'tuer'}-{_i}"] = _nah(_STALL_DRACHEN[_i - 1], spiegeln=_i % 3 == 0)
+            _b[f"trog-{_i}"] = {"requisite": "tuertrog", "variante": _FUTTER[_i - 1]}
+            _b[f"schild-{_i}"] = {"requisite": "namensschild"}
+            for _j, _r in enumerate(_ROSETTEN[_i - 1], start=1):
+                _b[f"rosette-{_i}-{_j}"] = {"requisite": "rosette-tuer", "variante": _r}
     _b["tafel"] = {"requisite": "schiefertafel"}
     _b["person-1"] = {"figur": "jost"}
     SZENEN[f"stall-{_s}"] = {"raum": "stall", "hg": str(_s), "belegung": _b,
-                             "titel": f"Stall Stufe {_s} – Drachen im Darstellungsmaßstab (nah), Tröge vorn in der Box"}
+                             "titel": f"Stall Stufe {_s} von vorn – Köpfe über der Tür, Trog, Schild und Rosetten an "
+                                      "der Tür (letzte Box frei)"}
 
 # ------------------------------------------------------------------ Händlerhof
 SZENEN["haendlerhof"] = {"raum": "haendlerhof", "hg": "1", "titel": "Händlerhof – drei Drachen im Angebot, Händlerin",
@@ -174,14 +179,20 @@ for _s in (1, 2, 3):
     VOLL[f"kontor-{_s}-voll"] = {"raum": "kontor", "hg": str(_s), "belegung": _b,
                                  "titel": f"Kontor Stufe {_s} – Worst Case: 9 Pokale, 8 Rosetten, Poststapel hoch, Kalender"}
 for _s, _n in ((1, 3), (2, 5), (3, 8)):
-    # größte Art in jeder Box, dazu die Notunterbringung im Gang, Tafel, Stallbursche und Coach
-    _b = {f"box-{_i}": _nah("referenz-himmelsdrache") for _i in range(1, _n + 1)}
-    _b.update({f"trog-{_i}": {"requisite": "trog", "variante": "hammel"} for _i in range(1, _n + 1)})
-    _b.update({"not-1": _nah("aschherz"), "tafel": {"requisite": "schiefertafel"}, "person-1": {"figur": "jost"},
-               "person-2": {"figur": "wendel"}})
+    # größte Köpfe (Glutdrache) an jeder Tür, abwechselnd nach links und rechts, alle mit drei Rosetten, Trog und Schild;
+    # dazu drei Drachen in der Notunterbringung, Tafel, Warnschild, Stallbursche und Coach
+    _b = {}
+    for _i in range(1, _n + 1):
+        _b[f"tuer-{_i}"] = _nah("referenz-glutdrache", spiegeln=_i % 2 == 0)
+        _b[f"trog-{_i}"] = {"requisite": "tuertrog", "variante": "hammel"}
+        _b[f"schild-{_i}"] = {"requisite": "namensschild"}
+        _b.update({f"rosette-{_i}-{_j}": {"requisite": "rosette-tuer", "variante": "gold"} for _j in (1, 2, 3)})
+    _b.update({"not-1": _nah("aschherz"), "not-2": _nah("referenz-himmelsdrache"), "not-3": _nah("funkenfeder"),
+               "tafel": {"requisite": "schiefertafel"}, "warnschild": {"requisite": "warnschild"},
+               "person-1": {"figur": "jost"}, "person-2": {"figur": "wendel"}})
     VOLL[f"stall-{_s}-voll"] = {"raum": "stall", "hg": str(_s), "belegung": _b,
-                                "titel": f"Stall Stufe {_s} – Worst Case: {_n} Himmelsdrachen (größte Art), Tröge, "
-                                         "Notunterbringung, Tafel, Personal"}
+                                "titel": f"Stall Stufe {_s} von vorn – Worst Case: {_n} Glutdrachen-Köpfe, je drei "
+                                         "Rosetten, Notunterbringung (3), Tafel, Warnschild, Personal"}
 VOLL["haendlerhof-voll"] = {"raum": "haendlerhof", "hg": "1", "titel": "Händlerhof – Worst Case: 4 große Drachen",
                             "belegung": {"platz-1": _nah("referenz-himmelsdrache"),
                                          "platz-2": _nah("referenz-glutdrache", spiegeln=True),

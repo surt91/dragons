@@ -10,6 +10,7 @@
 import type { Aussehen, EiAussehen, Pose } from '@drachen/kern';
 import { type Animation, type DrachenRenderer, type RaumBild, standardRenderer } from '@drachen/darstellung';
 import type { Alphamaske } from '../raeume/geometrie.ts';
+import type { BoxtuerVariante } from '../raeume/typen.ts';
 
 export interface BildOptionen {
   /** Breite in CSS-Pixeln. */
@@ -219,6 +220,10 @@ export interface RaumBitmap {
   /** Augenmitte im Bild (Drachen), bei Eiern `null`. */
   readonly auge: readonly [number, number] | null;
   readonly maske: Alphamaske;
+  /** Boxtür-Pose: Punkt, an dem der Hals die Türkante kreuzt (Bildpixel), sonst `null`. */
+  readonly tuerkante: readonly [number, number] | null;
+  /** Boxtür-Pose: Breite des Halses an der Türkante (Bildpixel); `null` beim Platzhalter (verdeckt die ganze Tür). */
+  readonly halsBreite: number | null;
 }
 
 export interface RaumBildOptionen {
@@ -229,6 +234,10 @@ export interface RaumBildOptionen {
   dichte: number;
   /** Porträt-Ausschnitt in fester Größe (Bühnenpixel). */
   portraet?: { breite: number; hoehe: number };
+  /** Boxtür-Pose (Stall von vorn) in dieser Variante; hat Vorrang vor `pose`. */
+  boxtuer?: BoxtuerVariante;
+  /** Boxtür-Pose: Höhe der Türkante über dem Boden (Welt-Einheiten); Standard der Darstellung, wenn leer. */
+  tuerHoehe?: number;
 }
 
 /** Alphamaske in etwa einem Drittel der Auflösung und Schwerpunkt der Silhouette. */
@@ -252,20 +261,66 @@ function maskeAus(canvas: HTMLCanvasElement, breite: number): { maske: Alphamask
   return { maske: { w, h, a }, mitteX: summe > 0 ? (gewichtet / summe / w) * breite : breite / 2 };
 }
 
-async function alsRaumBitmap(bild: RaumBild): Promise<RaumBitmap> {
+/**
+ * Platzhalter für die Boxtür-Pose (falls die Darstellung für ein Aussehen keine Türkante liefert): Waagrechte Mitte und
+ * Breite des Halses in der untersten Zeile des Porträt-Ausschnitts (Kopf und oberer Hals). Gewählt wird der deckende
+ * Abschnitt, der dem Auge am nächsten liegt (unten können auch Flügel oder Rücken ins Bild ragen).
+ */
+export function halsAmUnterrand(maske: Alphamaske, breite: number, augeX: number | null): { x: number; breite: number } | null {
+  const zeile = maske.h - 1;
+  const abschnitte: [number, number][] = [];
+  let start = -1;
+  for (let x = 0; x <= maske.w; x++) {
+    const deckend = x < maske.w && (maske.a[zeile * maske.w + x] ?? 0) > 128;
+    if (deckend && start < 0) start = x;
+    if (!deckend && start >= 0) {
+      abschnitte.push([start, x]);
+      start = -1;
+    }
+  }
+  if (!abschnitte.length) return null;
+  const skala = breite / maske.w;
+  const ziel = augeX ?? breite / 2;
+  const [a, b] = abschnitte.reduce((best, s) => (Math.abs(((s[0] + s[1]) / 2) * skala - ziel) < Math.abs(((best[0] + best[1]) / 2) * skala - ziel) ? s : best));
+  return { x: ((a + b) / 2) * skala, breite: (b - a) * skala };
+}
+
+async function alsRaumBitmap(bild: RaumBild, boxtuer = false): Promise<RaumBitmap> {
   const { maske, mitteX } = maskeAus(bild.canvas, bild.breite);
   const url = await alsBlobUrl(bild.canvas);
+  let tuerkante: readonly [number, number] | null = null, halsBreite: number | null = null;
+  if (boxtuer && bild.tuerkante) {
+    tuerkante = [bild.tuerkante[0], bild.tuerkante[1]];
+    halsBreite = bild.halsBreite ?? null;
+  } else if (boxtuer) {
+    const hals = halsAmUnterrand(maske, bild.breite, bild.auge?.[0] ?? null);
+    tuerkante = [hals?.x ?? mitteX, bild.hoehe];
+  }
   return {
     url, breite: bild.breite, hoehe: bild.hoehe, boden: [bild.boden[0], bild.boden[1]], auflage: [bild.auflage[0], bild.auflage[1]],
-    mitteX, maske, auge: bild.auge ? [bild.auge[0], bild.auge[1]] : null,
+    mitteX, maske, auge: bild.auge ? [bild.auge[0], bild.auge[1]] : null, tuerkante, halsBreite,
   };
+}
+
+/**
+ * Drache in der Boxtür-Pose der Darstellung: Hals und Kopf über der Halbtür, unten an der Türkante abgeschnitten
+ * (`tuerkante`, `halsBreite`). Liefert sie keine Türkante, gilt der Porträt-Ausschnitt als Platzhalter.
+ */
+function boxtuerBild(r: DrachenRenderer, aussehen: Aussehen, o: RaumBildOptionen): RaumBild {
+  const echt = r.bild(aussehen, {
+    pose: 'boxtuer', variante: o.boxtuer, massstab: o.massstab, dichte: o.dichte, rand: 2,
+    ...(o.tuerHoehe !== undefined ? { tuerHoehe: o.tuerHoehe } : {}),
+  });
+  if (echt.tuerkante) return echt;
+  return r.bild(aussehen, { ausschnitt: 'portraet', pose: 'stehend', massstab: o.massstab, dichte: o.dichte, rand: 0 });
 }
 
 const raumBilder = new Cache<RaumBitmap>(160, (b) => URL.revokeObjectURL(b.url));
 
 function raumSchluessel(art: string, daten: unknown, o: RaumBildOptionen): string {
   const p = o.portraet ? `${Math.round(o.portraet.breite)}x${Math.round(o.portraet.hoehe)}` : '';
-  return `${art}|${o.pose ?? 'stehend'}|${o.massstab.toFixed(4)}|${o.dichte}|${p}|${stabilerSchluessel(daten)}`;
+  const pose = o.boxtuer ? `boxtuer-${o.boxtuer}${o.tuerHoehe !== undefined ? `-${o.tuerHoehe.toFixed(1)}` : ''}` : (o.pose ?? 'stehend');
+  return `${art}|${pose}|${o.massstab.toFixed(4)}|${o.dichte}|${p}|${stabilerSchluessel(daten)}`;
 }
 
 /** Drache als Bitmap für einen Raum (Pose, Maßstab bzw. Porträt); gleiche Eingaben werden nur einmal gerendert. */
@@ -273,7 +328,9 @@ export function drachenRaumBild(aussehen: Aussehen, o: RaumBildOptionen): Promis
   const kopie = datenKopie(aussehen);
   return raumBilder.holen(raumSchluessel('drache', kopie, o), async () => alsRaumBitmap(await einreihen((r) => (o.portraet
     ? r.bild(kopie, { ausschnitt: 'portraet', passend: o.portraet, fest: true, dichte: o.dichte, rand: 0 })
-    : r.bild(kopie, { pose: o.pose ?? 'stehend', massstab: o.massstab, dichte: o.dichte, rand: 2 })))));
+    : o.boxtuer
+      ? boxtuerBild(r, kopie, o)
+      : r.bild(kopie, { pose: o.pose ?? 'stehend', massstab: o.massstab, dichte: o.dichte, rand: 2 }))), o.boxtuer !== undefined));
 }
 
 export function drachenRaumBildSofort(aussehen: Aussehen, o: RaumBildOptionen): RaumBitmap | undefined {

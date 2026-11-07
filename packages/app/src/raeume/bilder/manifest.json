@@ -485,9 +485,9 @@
   "haendlerhof/haendlerhof": {
     "datei": "haendlerhof/haendlerhof.webp",
     "art": "hintergrund",
-    "breite": 2483,
+    "breite": 2607,
     "hoehe": 900,
-    "quelle": "werkzeuge/raeume: haendlerhof-vorbild-s2"
+    "quelle": "werkzeuge/raeume: haendlerhof-drachenmass-skizze-s2"
   },
   "hof/bauplatz": {
     "datei": "hof/bauplatz.webp",
@@ -2369,6 +2369,36 @@
     "breite": 113,
     "hoehe": 43
   },
+  "requisiten/rosette-gold": {
+    "datei": "requisiten/rosette-gold.webp",
+    "art": "sprite",
+    "breite": 81,
+    "hoehe": 160,
+    "fuss": [
+      0.4656,
+      1.0
+    ],
+    "stand": [
+      0.0864,
+      0.9259
+    ],
+    "schwerpunkt": [
+      0.4914,
+      0.4301
+    ],
+    "quelle": "werkzeuge/raeume: rosette-gold-s2",
+    "schattenVersatz": [
+      4,
+      152
+    ],
+    "schatten": "requisiten/rosette-gold-schatten"
+  },
+  "requisiten/rosette-gold-schatten": {
+    "datei": "requisiten/rosette-gold-schatten.webp",
+    "art": "schatten",
+    "breite": 113,
+    "hoehe": 43
+  },
   "requisiten/rosette-silber": {
     "datei": "requisiten/rosette-silber.webp",
     "art": "sprite",
@@ -2556,6 +2586,36 @@
     "hoehe": 900,
     "quelle": "werkzeuge/raeume: markt-ohne-schrift-s1"
   },
+  "stall/namensschild": {
+    "datei": "stall/namensschild.webp",
+    "art": "sprite",
+    "breite": 360,
+    "hoehe": 139,
+    "fuss": [
+      0.4972,
+      0.9928
+    ],
+    "stand": [
+      0.0056,
+      0.9944
+    ],
+    "schwerpunkt": [
+      0.4989,
+      0.4958
+    ],
+    "quelle": "werkzeuge/raeume: namensschild-s1",
+    "schattenVersatz": [
+      -24,
+      -24
+    ],
+    "schatten": "stall/namensschild-schatten"
+  },
+  "stall/namensschild-schatten": {
+    "datei": "stall/namensschild-schatten.webp",
+    "art": "schatten",
+    "breite": 416,
+    "hoehe": 199
+  },
   "stall/schiefertafel": {
     "datei": "stall/schiefertafel.webp",
     "art": "sprite",
@@ -2589,23 +2649,23 @@
   "stall/stall-1": {
     "datei": "stall/stall-1.webp",
     "art": "hintergrund",
-    "breite": 2933,
+    "breite": 1598,
     "hoehe": 900,
-    "quelle": "werkzeuge/raeume: stall-breit-1-vorbild-s2"
+    "quelle": "werkzeuge/raeume: stall-front-1-s1"
   },
   "stall/stall-2": {
     "datei": "stall/stall-2.webp",
     "art": "hintergrund",
-    "breite": 4516,
+    "breite": 2498,
     "hoehe": 900,
-    "quelle": "werkzeuge/raeume: stall-breit-2-s2"
+    "quelle": "werkzeuge/raeume: stall-front-2-s1"
   },
   "stall/stall-3": {
     "datei": "stall/stall-3.webp",
     "art": "hintergrund",
-    "breite": 6888,
+    "breite": 3802,
     "hoehe": 900,
-    "quelle": "werkzeuge/raeume: stall-breit-3-offen-s3+stall-breit-3-offen-s3"
+    "quelle": "werkzeuge/raeume: stall-front-3-s1"
   },
   "stall/trog-beeren": {
     "datei": "stall/trog-beeren.webp",
@@ -2786,6 +2846,216 @@
     "art": "schatten",
     "breite": 345,
     "hoehe": 98
+  },
+  "stall/tuertrog-beeren": {
+    "datei": "stall/tuertrog-beeren.webp",
+    "art": "sprite",
+    "breite": 320,
+    "hoehe": 199,
+    "fuss": [
+      0.49,
+      1.0
+    ],
+    "stand": [
+      0.0531,
+      0.9438
+    ],
+    "schwerpunkt": [
+      0.4985,
+      0.5778
+    ],
+    "quelle": "werkzeuge/raeume: tuertrog-beeren-s1",
+    "schattenVersatz": [
+      -24,
+      -24
+    ],
+    "schatten": "stall/tuertrog-beeren-schatten"
+  },
+  "stall/tuertrog-beeren-schatten": {
+    "datei": "stall/tuertrog-beeren-schatten.webp",
+    "art": "schatten",
+    "breite": 376,
+    "hoehe": 259
+  },
+  "stall/tuertrog-erz": {
+    "datei": "stall/tuertrog-erz.webp",
+    "art": "sprite",
+    "breite": 320,
+    "hoehe": 199,
+    "fuss": [
+      0.49,
+      1.0
+    ],
+    "stand": [
+      0.0531,
+      0.9438
+    ],
+    "schwerpunkt": [
+      0.4985,
+      0.5775
+    ],
+    "quelle": "werkzeuge/raeume: tuertrog-erz-s1",
+    "schattenVersatz": [
+      -24,
+      -24
+    ],
+    "schatten": "stall/tuertrog-erz-schatten"
+  },
+  "stall/tuertrog-erz-schatten": {
+    "datei": "stall/tuertrog-erz-schatten.webp",
+    "art": "schatten",
+    "breite": 376,
+    "hoehe": 259
+  },
+  "stall/tuertrog-fisch": {
+    "datei": "stall/tuertrog-fisch.webp",
+    "art": "sprite",
+    "breite": 320,
+    "hoehe": 199,
+    "fuss": [
+      0.49,
+      1.0
+    ],
+    "stand": [
+      0.0531,
+      0.9438
+    ],
+    "schwerpunkt": [
+      0.4985,
+      0.5777
+    ],
+    "quelle": "werkzeuge/raeume: tuertrog-fisch-s1",
+    "schattenVersatz": [
+      -24,
+      -24
+    ],
+    "schatten": "stall/tuertrog-fisch-schatten"
+  },
+  "stall/tuertrog-fisch-schatten": {
+    "datei": "stall/tuertrog-fisch-schatten.webp",
+    "art": "schatten",
+    "breite": 376,
+    "hoehe": 259
+  },
+  "stall/tuertrog-hammel": {
+    "datei": "stall/tuertrog-hammel.webp",
+    "art": "sprite",
+    "breite": 320,
+    "hoehe": 199,
+    "fuss": [
+      0.49,
+      1.0
+    ],
+    "stand": [
+      0.0531,
+      0.9438
+    ],
+    "schwerpunkt": [
+      0.499,
+      0.5787
+    ],
+    "quelle": "werkzeuge/raeume: tuertrog-hammel-s2",
+    "schattenVersatz": [
+      -24,
+      -24
+    ],
+    "schatten": "stall/tuertrog-hammel-schatten"
+  },
+  "stall/tuertrog-hammel-schatten": {
+    "datei": "stall/tuertrog-hammel-schatten.webp",
+    "art": "schatten",
+    "breite": 376,
+    "hoehe": 259
+  },
+  "stall/tuertrog-kohle": {
+    "datei": "stall/tuertrog-kohle.webp",
+    "art": "sprite",
+    "breite": 320,
+    "hoehe": 200,
+    "fuss": [
+      0.49,
+      1.0
+    ],
+    "stand": [
+      0.05,
+      0.9469
+    ],
+    "schwerpunkt": [
+      0.4991,
+      0.5775
+    ],
+    "quelle": "werkzeuge/raeume: tuertrog-kohle-s1",
+    "schattenVersatz": [
+      -24,
+      -24
+    ],
+    "schatten": "stall/tuertrog-kohle-schatten"
+  },
+  "stall/tuertrog-kohle-schatten": {
+    "datei": "stall/tuertrog-kohle-schatten.webp",
+    "art": "schatten",
+    "breite": 376,
+    "hoehe": 260
+  },
+  "stall/tuertrog-leer": {
+    "datei": "stall/tuertrog-leer.webp",
+    "art": "sprite",
+    "breite": 320,
+    "hoehe": 200,
+    "fuss": [
+      0.49,
+      1.0
+    ],
+    "stand": [
+      0.05,
+      0.9469
+    ],
+    "schwerpunkt": [
+      0.4991,
+      0.5774
+    ],
+    "quelle": "werkzeuge/raeume: tuertrog-leer-s1",
+    "schattenVersatz": [
+      -24,
+      -24
+    ],
+    "schatten": "stall/tuertrog-leer-schatten"
+  },
+  "stall/tuertrog-leer-schatten": {
+    "datei": "stall/tuertrog-leer-schatten.webp",
+    "art": "schatten",
+    "breite": 376,
+    "hoehe": 260
+  },
+  "stall/warnschild": {
+    "datei": "stall/warnschild.webp",
+    "art": "sprite",
+    "breite": 360,
+    "hoehe": 290,
+    "fuss": [
+      0.4986,
+      1.0
+    ],
+    "stand": [
+      0.0028,
+      0.9972
+    ],
+    "schwerpunkt": [
+      0.4999,
+      0.6134
+    ],
+    "quelle": "werkzeuge/raeume: warnschild-s2",
+    "schattenVersatz": [
+      -24,
+      -24
+    ],
+    "schatten": "stall/warnschild-schatten"
+  },
+  "stall/warnschild-schatten": {
+    "datei": "stall/warnschild-schatten.webp",
+    "art": "schatten",
+    "breite": 416,
+    "hoehe": 350
   },
   "ui/ecke": {
     "datei": "ui/ecke.webp",

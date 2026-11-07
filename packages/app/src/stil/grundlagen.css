@@ -6,6 +6,8 @@
  * und Pergament; die Werte stehen jeweils dahinter.
  */
 @import '@fontsource-variable/fraunces/soft.css';
+/* Kursive für Kreide und Tinte auf gemalten Trägern (Schiefertafel, Kalenderblatt) */
+@import '@fontsource-variable/fraunces/soft-italic.css';
 @import '@fontsource-variable/atkinson-hyperlegible-next/index.css';
 @import '@fontsource-variable/atkinson-hyperlegible-next/wght-italic.css';
 

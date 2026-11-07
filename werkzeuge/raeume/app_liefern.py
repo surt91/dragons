@@ -36,18 +36,28 @@ MANIFEST = APP / "manifest.json"
 HINTERGRUENDE: dict[str, tuple[str, float]] = {
     "hof/hof-fruehling": ("hof/hof-fruehling", 1.0),
     "labor/labor-3": ("labor/labor-3", 1.0),
-    # Fachwerkstall: Boxöffnung 570 px gegenüber 604 px im Holzstall (0,78) → × 1,054 auf 0,78
-    "stall/stall-2": ("stall/stall-2-fuenf", 1.054),
-    # Steinstall: Bogenöffnung 540 px, gemalt mit ≈ 0,66 → × 1,18 auf 0,78
-    "stall/stall-3": ("stall/stall-3-acht", 1.18),
+    # Ställe mit Boxen, in die der größte Drache passt (layout.py, Blockout-Skizzen; 2026-11-07 nach dem Feedback)
+    "stall/stall-1": ("stall/stall-breit-1", 1.0),
+    "stall/stall-2": ("stall/stall-breit-2", 1.0),
+    "stall/stall-3": ("stall/stall-breit-3", 1.0),
     "kontor/kontor-1": ("kontor/kontor-1", 1.0),
     "kontor/kontor-2": ("kontor/kontor-2", 1.0),
     "kontor/kontor-3": ("kontor/kontor-3", 1.0),
     "stadt/stadt": ("stadt/markt", 1.0),
+    "haendlerhof/haendlerhof": ("haendlerhof/haendlerhof", 1.0),
     "box/box-stall": ("box/box-1", 1.0),
+    # Boxansicht im Bruthaus und auf der Sonnenwiese (Bearbeitungen der Stall-Box, 2026-11-07)
+    "box/box-nest": ("box/box-nest", 1.0),
+    "box/box-wiese": ("box/box-wiese", 1.0),
     "bruthaus/bruthaus-1": ("bruthaus/app-bruthaus-1", 1.0),
     "bruthaus/bruthaus-2": ("bruthaus/app-bruthaus-2", 1.0),
     "bruthaus/bruthaus-3": ("bruthaus/app-bruthaus-3", 1.0),
+}
+
+# Flicken: Bearbeitung eines Ausschnitts (Export-Ziel, Ausschnitt im Hintergrund x0, y0, x1, y1), die nur innerhalb
+# eines Rechtecks (weich, Rand in px) zurück in den Hintergrund gesetzt wird – z. B. das leere Anschlagbrett
+FLICKEN: dict[str, list[tuple[str, tuple[int, int, int, int], tuple[int, int, int, int], int]]] = {
+    "stadt/stadt": [("stadt/brett-leer", (1480, 450, 1880, 675), (1579, 486, 1791, 621), 4)],
 }
 
 # Fensterausblick im Kontor: Ausschnitt der Übersicht (Wald und Hügel oben rechts) je Jahreszeit – deckungsgleich
@@ -97,12 +107,33 @@ SPRITES: dict[str, tuple[str, str | None]] = {
     "requisiten/pergament": ("requisiten/pergament", None),
     "requisiten/bilderrahmen": ("requisiten/bilderrahmen", None),
     "requisiten/strohlager": ("requisiten/strohlager", "stall"),
+    # Gemalte Wert-Requisiten (statt gezeichneter): Aushänge, Schiefertafel, Abreißkalender, Thermometer, Flammen, Post
+    "stadt/aushang-schau": ("stadt/aushang-schau", "wand"),
+    "stadt/aushang-rennen": ("stadt/aushang-rennen", "wand"),
+    "stadt/aushang-zettel": ("stadt/aushang-zettel", "wand"),
+    "stall/schiefertafel": ("stall/schiefertafel", "wand"),
+    "kontor/abreisskalender": ("kontor/abreisskalender", "wand"),
+    "bruthaus/thermometer-leer": ("bruthaus/thermometer-leer", "wand"),
+    "bruthaus/thermometer-voll": ("bruthaus/thermometer-voll", None),
+    **{f"bruthaus/flammen-{s}{n}": (f"bruthaus/flammen-{s}{n}", None)
+       for s in ("schwach", "mittel", "stark") for n in ("", "-2", "-3") if (s, n) != ("schwach", "-3")},
+    **{f"kontor/post-{h}": (f"kontor/post-{h}", "kontor") for h in ("wenig", "mittel", "viel")},
 }
 
 
 def _sichern(bild: Image.Image, ziel: Path, **kw) -> None:
     ziel.parent.mkdir(parents=True, exist_ok=True)
     bild.save(ziel, **kw)
+
+
+def flicken(bild: Image.Image, app_key: str) -> Image.Image:
+    from PIL import ImageFilter  # noqa: PLC0415
+    for ziel, (x0, y0, x1, y1), (r0, s0, r1, s1), weich in FLICKEN.get(app_key, []):
+        teil = Image.open(EXPORT / f"{ziel}.webp").convert("RGB").resize((x1 - x0, y1 - y0), Image.LANCZOS)
+        maske = Image.new("L", teil.size, 0)
+        maske.paste(255, (r0 - x0 + weich, s0 - y0 + weich, r1 - x0 - weich, s1 - y0 - weich))
+        bild.paste(teil, (x0, y0), maske.filter(ImageFilter.GaussianBlur(weich)))
+    return bild
 
 
 def hintergrund(app_key: str, quelle: Path, skala: float) -> None:
@@ -113,6 +144,7 @@ def hintergrund(app_key: str, quelle: Path, skala: float) -> None:
         rest = bild.height - 900
         oben = round(rest * 0.6)
         bild = bild.crop((0, oben, bild.width, oben + 900))
+    bild = flicken(bild, app_key)
     _sichern(bild, APP / f"{app_key}.webp", quality=80, method=6)
 
 

@@ -1,0 +1,17 @@
+{
+  "bild": "box-wiese",
+  "ziel": "box/box-wiese",
+  "seed": 3,
+  "breite": 1664,
+  "hoehe": 928,
+  "transparent": false,
+  "referenzen": [
+    "box-1-skizze-s1"
+  ],
+  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+  "prompt": "Turn this stable box into an open wooden field shelter on a sunny meadow where old dragons rest: exactly the same composition, viewpoint and layout, the same plank back wall with the small window, the same short shelf on the left wall and the same hay rack, but the shelter is open to the front and the sides show the bright summer meadow outside, the floor is green grass with clover, daisies and a few wildflowers, a flat sun-warmed rock lies at the back right, and bright warm sunlight falls in. Completely empty: no animals, no people. Same painting style.",
+  "dauer": 6.1,
+  "differenz": 57.81,
+  "geaendert": 0.5577,
+  "urteil": "neu gemalt?"
+}

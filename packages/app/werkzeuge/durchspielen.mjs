@@ -1,7 +1,8 @@
 /**
  * Durchspiel-Test im echten Browser (headless Chromium über CDP, echte Maus- und Tastaturereignisse):
  * neues Spiel → Einstieg → Übersicht (Hover, Statuszeile, Klick) → Stall → Bruthaus (Ei-Fenster, Brutpflege) →
- * zwei Wochen beenden (Wochenbrief) → Schlüpfling benennen → Stadt (Anschlagbrett) → Tastatur (Tab, H, Esc, 1–6).
+ * zwei Wochen beenden (Wochenbrief) → Schlüpfling benennen → Stadt (Anschlagbrett mit Startaussicht) → Händlerhof
+ * (über das Gehege) → Tastatur (Tab, H, Esc, 1–6).
  *
  * Aufruf (im Wurzelverzeichnis, nach `npm run -w packages/app build`):
  *   node packages/app/werkzeuge/durchspielen.mjs [--fotos]
@@ -156,7 +157,30 @@ try {
   if (plakat) await b.klick(plakat[0], plakat[1]);
   await warte(500);
   pruefe((await fensterTitel()) === 'Anschlagbrett', 'Anschlagbrett öffnet sich');
+  pruefe(await b.auswerten(`!!document.querySelector('.fensterschicht .aussicht .einschaetzung') || document.querySelector('.fensterschicht')?.textContent.includes('keine Wettbewerbe')`),
+    'Anschlagbrett zeigt vor der Nennung Gegnerfeld und Einschätzung');
   await b.taste('Escape');
+
+  // Händlerhof: über das leere Gehege links im Markt, angebotene Drachen groß, zurück mit Esc
+  for (let i = 0; i < 8; i++) {
+    await b.taste('ArrowLeft');
+    await warte(120);
+  }
+  await warte(500);
+  pruefe((await b.auswerten(`document.querySelectorAll('.raumbuehne .objekt.figur.drache').length`)) === 0, 'auf der Stadt-Übersicht stehen keine winzigen Drachen');
+  await ueber(300, 760);
+  pruefe((await status()).includes('Händlerhof') || (await status()).includes('Gehege'), `Statuszeile am Gehege: „${await status()}“`);
+  await klickeBuehne(300, 760);
+  await warte(1500);
+  pruefe((await hash()) === '#/haendlerhof', 'Klick auf das Gehege betritt den Händlerhof');
+  const rieke = await treffer('haendlerin', 'Rieke');
+  pruefe(rieke !== null, `Statuszeile bei der Händlerin: „${await status()}“`);
+  const angebot = Number(/(\d+) Drachen? im Angebot/.exec(await status())?.[1] ?? 0);
+  for (let i = 0; i < 20 && (await b.auswerten(`document.querySelectorAll('.objekt.figur.drache').length`)) < Math.min(4, angebot); i++) await warte(500);
+  pruefe((await b.auswerten(`document.querySelectorAll('.objekt.figur.drache').length`)) === Math.min(4, angebot), `im Gehege stehen die ${angebot} angebotenen Drachen`);
+  await b.taste('Escape');
+  await warte(1500);
+  pruefe((await hash()) === '#/stadt', 'Esc führt vom Händlerhof zurück auf den Markt');
 
   // Tastatur: Tab auf den ersten Hotspot, H hebt alle hervor
   await b.auswerten(`document.activeElement?.blur()`);

@@ -46,10 +46,10 @@ describe('Vorführstände', () => {
 describe('Editor-Ausgabe', () => {
   it('TS-Ausschnitt enthält Anker, Masken und Flächen zum Einfügen', () => {
     const ts = varianteAlsTs(STALL_1);
-    expect(ts).toContain("'box-1': { x: 325, y: 668 },");
-    expect(ts).toContain("'trog-1': { x: 455, y: 798, b: 150 },");
+    expect(ts).toContain("'box-1': { x: 682, y: 690, b: 660 },");
+    expect(ts).toContain("'trog-1': { x: 877, y: 748, b: 200 },");
     expect(ts).toContain('masken: [');
-    expect(ts).toContain('ausgang: [[0, 872], [1600, 872], [1600, 900], [0, 900]],');
+    expect(ts).toContain('ausgang: [[0, 872], [2933, 872], [2933, 900], [0, 900]],');
     expect(ts).toContain('weltmassstab: 0.78,');
   });
 

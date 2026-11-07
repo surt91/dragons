@@ -18,6 +18,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from bausteine import EXPORT  # noqa: E402
+from layout import HAENDLERHOF, STALL_GEMESSEN  # noqa: E402
 
 WELT = {
     "einheit": "Welteinheit (E) des Drachen-Renderers (rendereBild: massstab = Pixel je E)",
@@ -107,6 +108,7 @@ FIGUREN = {
     "wendel": {"name": "Flugjockey Wendel", "kern": "flugjockey-wendel", "welt": {"h": 315}},
     "drachenhaendler": {"name": "Drachenhändler", "kern": None, "welt": {"h": 360}},
     "geraetehaendler": {"name": "Feinmechaniker (Gerätehändler)", "kern": None, "welt": {"h": 330}},
+    "haendlerin": {"name": "Drachenhändlerin Rieke", "kern": None, "welt": {"h": 340}},
 }
 
 RAEUME: dict[str, dict] = {}
@@ -248,6 +250,9 @@ LICHT.update({
               "kontakt": {"w": 0.9, "h": 0.2, "dx": 0.03, "dy": -0.01, "deckung": 0.5},
               "angleichung": ANGLEICHUNG, "overlay": {"x": 0.05, "y": 0.0, "farbe": [255, 236, 190],
                                                       "staerke": 0.12, "vignette": 0.2}},
+    # Gegenstände an der Wand (Aushänge, Schiefertafel, Abreißkalender, Thermometer): versetzter weicher Schatten
+    "wand": {"quelle": "Licht von vorn oben links – Schatten leicht nach rechts unten auf die Wand",
+             "wand": {"dx": 5, "dy": 7, "weich": 4, "deckung": 0.42, "farbe": [60, 40, 20]}},
 })
 
 REQUISITEN.update({
@@ -390,33 +395,71 @@ def _stall_hg(bild, name, m, breite, boxen, masken, bezug, figur, box_y, trog_dy
                           "aktion": "hof"}]}
 
 
+def _stall_breit_hg(stufe: int) -> dict:
+    """Breiter Stall (Boxen für den größten Drachen) mit den an der App gemessenen Ankern (layout.STALL_GEMESSEN).
+    Drachen-Anker haben `massstab` 1: Die Größe kommt je Drache aus `faktor` = Darstellungsmaßstab der Art."""
+    g = STALL_GEMESSEN[stufe]
+    a: dict = {}
+    for i, (x0, x1) in enumerate(g["boxen"], start=1):
+        m = round((x0 + x1) / 2)
+        a[f"box-{i}"] = {"x": m, "y": g["boden"], "massstab": 1.0, "ebene": 2, "art": "drache", "box": i,
+                         "grenzen": [x0, x1]}
+        a[f"trog-{i}"] = {"x": x1 - 135, "y": g["vorn"], "massstab": round(200 / 190, 3), "ebene": 2,
+                          "art": "requisite", "requisite": "trog", "box": i}
+        a[f"fressen-{i}"] = {"x": x1 - 135, "y": g["vorn"] - 34, "massstab": 1.0, "ebene": 2, "art": "drache",
+                             "box": i, "grenzen": [x0, x1], "hinweis": "Auge über dem Trog"}
+        a[f"schild-{i}"] = {"x": m, "y": g["schild"], "ebene": 4, "art": "schild", "box": i}
+    for j, x in enumerate(g["not"], start=1):
+        a[f"not-{j}"] = {"x": x, "y": 884, "massstab": 1.0, "ebene": 2, "art": "drache", "pose": "liegend"}
+    tx, ty, th = g["tafel"]
+    a["tafel"] = {"x": tx, "y": ty, "massstab": 1.0, "ebene": 2, "art": "requisite", "requisite": "schiefertafel",
+                  "flaeche": "wand"}
+    for j, x in enumerate(g["personen"], start=1):
+        a[f"person-{j}"] = {"x": x, "y": 893, "massstab": round(390 / 330, 3), "ebene": 2, "art": "figur",
+                            "figuren": ["jost"]}
+    return {"bild": g["bild"], "name": ["Holzstall (3 Boxen)", "Fachwerkstall (5 Boxen)", "Steinstall (8 Boxen)"][stufe - 1],
+            "breite": g["breite"], "weltmassstab": 0.78, "drachen": "nah",
+            "bezug": "Menschen und Architektur 0,78 px/E; Drachen im Darstellungsmaßstab der Art (Raumklasse nah)",
+            "anker": a,
+            "masken": [{"id": f"pfosten-{i}", "punkte": p, "z": 20000 + max(q[1] for q in p)}
+                       for i, p in enumerate(g["masken"], 1)],
+            "hotspots": [{"id": "ausgang", "punkte": rechteck(0, 872, g["breite"], 900), "text": "Hinaus auf den Hof",
+                          "aktion": "hof"}]}
+
+
 RAEUME["stall"] = {
     "titel": "Stall",
     "kern": "unterbringung(stand).boxen, sichtbareInfo, planVon (Trog), aussehenVon",
     "licht": LICHT["stall"],
-    "hintergruende": {
-        "1": _stall_hg("stall/stall-1", "Holzstall (3 Boxen)", 0.78, 1600, [325, 792, 1280], [
-            _pfosten(42, 102, 100, 42, 124, 452, 708), _pfosten(538, 592, 104, 514, 632, 448, 708),
-            _pfosten(1003, 1052, 104, 978, 1072, 446, 708), _pfosten(1514, 1562, 100, 1490, 1562, 454, 708)],
-            "Boxöffnung ≈ 3,9 m = 604 px (Spike-Maßstab 0,78)", (150, 870), 668, 130, 130, 168),
-        "2": _stall_hg("stall/stall-2-fuenf", "Fachwerkstall (5 Boxen, Panorama)", 0.76, 2607,
-                       [362, 838, 1300, 1762, 2235], [
-                           _pfosten(95, 165, 30, 95, 272, 470, 782), _pfosten(570, 635, 30, 518, 722, 470, 782),
-                           _pfosten(1035, 1100, 30, 985, 1162, 470, 782), _pfosten(1495, 1560, 30, 1442, 1606, 470, 782),
-                           _pfosten(1960, 2025, 30, 1866, 2080, 470, 782), _pfosten(2440, 2500, 30, 2322, 2500, 470, 782)],
-                       "Boxöffnung 180–750 px ≈ 3,75 m (wie Stufe 1)", (2540, 880), 715, 120, 120, 158,
-                       rosette=[536, 1000, 1456, 1930, 2420]),
-        # acht Boxen aus einer Blockout-Skizze (skizzen.py), Pfeiler bei 7 + 403,4 · i
-        "3": _stall_hg("stall/stall-3-acht", "Steinstall (8 Boxen, Panorama)", 0.66, 3228,
-                       [round(7 + 403.4 * (i + 0.5)) for i in range(8)],
-                       [_pfosten(round(c) - 72, round(c) + 75, 265, round(c) - 118, round(c) + 132, 488, 702)
-                        for c in (7 + 403.4 * i for i in range(9))],
-                       "Bogenöffnung 155–695 px ≈ 4,1 m (Prachtstall, etwas höher als Stufe 1)", (150, 885), 652,
-                       118, 95, 120, rosette=[round(7 + 403.4 * (i + 1)) for i in range(8)]),
-    },
-    "requisiten": {"trog": REQUISITEN["trog"]},
-    "hinweise": ["Boxen sind schmaler als ein erwachsener Glutdrache; Kopf und Schwanz verschwinden hinter den "
-                 "Pfosten (Masken). Rosetten der Titel hängen am rechten Türpfosten jeder Box."],
+    "hintergruende": {str(s): _stall_breit_hg(s) for s in (1, 2, 3)},
+    "requisiten": {"trog": REQUISITEN["trog"],
+                   "schiefertafel": {"sprite": "stall/schiefertafel", "welt": {"h": 236}, "licht": "wand",
+                                     "text": "Schiefertafel – Wochenprogramm (Kreideschrift setzt die App)"}},
+    "hinweise": ["Boxen so breit, dass der größte Drache (Himmelsdrache ≈ 654 px) Platz hat; Trog vorn rechts in der "
+                 "Box, der fressende Drache steht dahinter. Masken: Pfosten bzw. Pfeiler samt Halbtüren."],
+}
+
+# ================================================================ Händlerhof
+_HH = HAENDLERHOF
+RAEUME["haendlerhof"] = {
+    "titel": "Händlerhof",
+    "kern": "stand.markt.angebot (2–4 Drachen), Händler-Fenster",
+    "licht": LICHT["stadt"],
+    "hintergruende": {"1": {
+        "bild": "haendlerhof/haendlerhof", "name": "Gehege der Drachenhändlerin", "breite": _HH["breite"],
+        "weltmassstab": 0.78, "drachen": "nah", "bezug": "Menschen ≈ 410 px, Zaun ≈ 1,2 m",
+        "anker": {
+            **{f"platz-{i}": {"x": x, "y": y, "massstab": t, "ebene": 2, "art": "drache", "spiegeln": i % 2 == 0}
+               for i, (x, y, t) in enumerate(_HH["plaetze"], start=1)},
+            "haendlerin": {"x": _HH["haendlerin"][0], "y": _HH["haendlerin"][1],
+                           "massstab": round(_HH["haendlerin"][2] / 340, 3), "ebene": 2, "art": "figur",
+                           "figuren": ["haendlerin"]},
+        },
+        "masken": [],
+        "hotspots": [{"id": "ausgang", "punkte": rechteck(0, 872, _HH["breite"], 900), "text": "Zurück auf den Markt",
+                      "aktion": "stadt"}]}},
+    "requisiten": {},
+    "hinweise": ["Angebotene Drachen: 1 und 3 vorn, 2 und 4 hinten am Zaun (Tiefe 0,9), jeder zweite gespiegelt."],
 }
 
 # ================================================================ Boxansicht
@@ -493,19 +536,49 @@ def _bruthaus_hg(stufe: int, herd: tuple[int, int], tisch: tuple[int, int], feue
                  "aktion": "hof"}]}
 
 
+# Hintergründe der App (aus den Platzhalter-Skizzen gemalt) mit den Ankern aus packages/app/src/raeume/daten/bruthaus.ts
+_APP_NESTER = {1: [(640, 790), (960, 790)], 2: [(560, 742), (1040, 742), (720, 870), (900, 870)],
+               3: [(560, 745), (800, 745), (1040, 745), (620, 872), (860, 872), (1100, 872)]}
+_APP_HERD = {1: 565, 2: 572, 3: 535}
+_APP_LAMPE = {1: 432, 2: 452, 3: 422}
+
+
+def _bruthaus_app_hg(stufe: int) -> dict:
+    a = {"feuer": {"x": 800, "y": _APP_HERD[stufe], "massstab": 1.0, "ebene": 2, "art": "requisite",
+                   "requisite": "flammen", "flaeche": "herd"},
+         "thermometer": {"x": 1018, "y": 532, "massstab": 1.0, "ebene": 1, "art": "requisite",
+                         "requisite": "thermometer-gemalt", "flaeche": "wand"},
+         "schierlampe": {"x": 290, "y": _APP_LAMPE[stufe], "massstab": round(175 / 150, 3), "ebene": 1,
+                         "art": "geraet", "requisite": "schierlampe", "flaeche": "tisch"}}
+    for i, (x, y) in enumerate(_APP_NESTER[stufe], start=1):
+        a[f"nest-{i}"] = {"x": x, "y": y, "massstab": round(170 / 220, 3), "ebene": 2, "art": "requisite",
+                          "requisite": "nest", "nest": i}
+    for i, x in enumerate((172, 240, 308, 376), start=1):
+        a[f"lager-{i}"] = {"x": x, "y": 738, "massstab": 1.5, "ebene": 2, "art": "ei"}
+    return {"bild": f"bruthaus/app-bruthaus-{stufe}", "name": ["Brutschuppen", "Bruthaus", "Brutgewölbe"][stufe - 1],
+            "weltmassstab": 1.5, "drachen": "brut", "bezug": "App: Eier 1,5 px/E, Schlüpflinge Raumklasse brut",
+            "anker": a, "masken": [],
+            "hotspots": [{"id": "ausgang", "punkte": rechteck(0, 880, 1600, 900), "text": "Hinaus auf den Hof",
+                          "aktion": "hof"}]}
+
+
+REQUISITEN.update({
+    "flammen": {"varianten": {v: f"bruthaus/flammen-{v}" for v in ("schwach", "mittel", "stark")},
+                "welt": {"h": 240}, "welt_varianten": {"schwach": {"h": 101}, "mittel": {"h": 168}, "stark": {"h": 240}},
+                "schatten": False, "text": "Gemalte Flammen je Temperaturbereich (Einzelbilder -2, -3 flackern darüber)"},
+    "thermometer-gemalt": {"sprite": "bruthaus/thermometer-leer", "welt": {"h": 296}, "licht": "wand",
+                           "text": "Thermometer mit gemaltem Gehäuse; die Säule (-voll) zeigt die App bis zur Temperatur"},
+})
+
 RAEUME["bruthaus"] = {
     "titel": "Bruthaus",
     "kern": "bruthausInfo, unterbringung(stand).nester/.gelagerteEier, eiInfo, stand.geraete (Schierlampe), "
             "setzeBruttemperatur (Thermometer)",
     "licht": LICHT["bruthaus"],
-    "hintergruende": {
-        "1": _bruthaus_hg(1, (785, 484), (1172, 409), "feuerbecken", 2),
-        "2": _bruthaus_hg(2, (790, 492), (1157, 415), "feuerbecken", 4),
-        "3": _bruthaus_hg(3, (786, 474), (1127, 411), "ofen", 6, regal=(408, 200, 612, 350)),
-    },
-    "requisiten": {k: REQUISITEN[k] for k in ("nest", "feuerbecken", "ofen", "thermometer", "schierlampe")},
-    "hinweise": ["ei-* und schluepfling-* hängen an den Nestern (aus Nestgröße berechnet).",
-                 "feuerlicht: warmes Licht-Overlay am Herd, Stärke je Flammenvariante (requisiten.*.feuerlicht)."],
+    "hintergruende": {str(s): _bruthaus_app_hg(s) for s in (1, 2, 3)},
+    "requisiten": {k: REQUISITEN[k] for k in ("nest", "flammen", "thermometer-gemalt", "schierlampe")},
+    "hinweise": ["Hintergründe und Anker der App (app-bruthaus-<stufe>); das Feuer steht in der gemalten Feuerstelle.",
+                 "ei-* und schluepfling-* hängen an den Nestern (aus Nestgröße berechnet)."],
 }
 
 # ================================================================ Kontor
@@ -514,7 +587,10 @@ def _kontor_hg(stufe: int, d: tuple[int, int], schrank_dx: int = 0, tafel: tuple
                regal=(0, 90, 135, 600), tisch_y: int = 505) -> dict:
     dx, dy = d
     a = {"post": {"x": 560 + dx, "y": tisch_y + dy, "massstab": 1.7, "ebene": 2, "art": "requisite",
-                  "requisite": "post", "flaeche": "tisch"}}
+                  "requisite": "post", "flaeche": "tisch"},
+         "abreisskalender": {"x": round((kalender[0] + kalender[2]) / 2), "y": kalender[1] - 30 + 360,
+                             "massstab": 1.0, "ebene": 1, "art": "requisite", "requisite": "abreisskalender",
+                             "flaeche": "wand"}}
     for f, y in enumerate((223, 333, 438), start=1):
         for j, x in enumerate((1385, 1445, 1505), start=1):
             a[f"pokal-{f}-{j}"] = {"x": x + schrank_dx, "y": y, "massstab": 1.25, "ebene": 1, "art": "pokal",
@@ -553,7 +629,9 @@ RAEUME["kontor"] = {
         "3": _kontor_hg(3, (2, 11), schrank_dx=2, tafel=(1040, 130, 1284, 360), kalender=(840, 124, 1010, 324),
                         karte=(256, 94, 530, 380), truhe=(0, 570, 270, 800), regal=(0, 10, 250, 580)),
     },
-    "requisiten": {k: REQUISITEN[k] for k in ("post", "pokal", "rosette", "kalender")},
+    "requisiten": {**{k: REQUISITEN[k] for k in ("post", "pokal", "rosette", "kalender")},
+                   "abreisskalender": {"sprite": "kontor/abreisskalender", "welt": {"b": 196}, "licht": "wand",
+                                       "text": "Abreißkalender über dem gemalten Monatskalender (Woche setzt die App)"}},
     "hinweise": ["Pokalschrank: drei Fächer zu je drei Plätzen (pokal-<fach>-<platz>); Rosettenwand: zwei Reihen "
                  "zu vier (rosette-<reihe>-<platz>). Poststapel: Variante nach ungelesenen Briefen."],
 }
@@ -568,9 +646,9 @@ RAEUME["stadt"] = {
         "bild": "stadt/markt", "name": "Marktplatz", "breite": 2607, "weltmassstab": _ST(700), "tiefe": _ST.daten,
         "bezug": "Bank der Gesindebörse 1,8 m = 170 px, Anschlagbrett ≈ 2,8 m = 270 px an der Hausflucht",
         "anker": {
-            **{f"drache-{i}": {"x": x, "y": y, "massstab": _ST(y), "ebene": 2, "art": "drache", "gehege": True,
-                               "spiegeln": i % 2 == 0}
-               for i, (x, y) in enumerate([(150, 676), (420, 668), (115, 756), (372, 760)], start=1)},
+            **{f"plakat-{i}": {"x": x, "y": y, "massstab": 1.0, "ebene": 2, "art": "requisite", "requisite": "aushang",
+                               "flaeche": "wand"}
+               for i, (x, y) in enumerate([(1614, 604), (1685, 598), (1756, 606)], start=1)},
             "drachenhaendler": {"x": 760, "y": 712, "massstab": _ST(712), "ebene": 3, "art": "figur",
                                 "figuren": ["drachenhaendler"]},
             "geraetehaendler": {"x": 1085, "y": 668, "massstab": _ST(668), "ebene": 3, "art": "figur",
@@ -606,8 +684,10 @@ RAEUME["stadt"] = {
              "Rasse-Anerkennung", "aktion": "verband"},
             {"id": "ausgang", "punkte": rechteck(0, 872, 2607, 900), "text": "Zurück zum Gestüt", "aktion": "hof"}],
     }},
-    "requisiten": {},
-    "hinweise": ["Panorama 2607 px, scrollt. Gehege: Drachen 1–2 hinten, 3–4 vorn; der vordere Zaun ist Maske.",
+    "requisiten": {"aushang": {"varianten": {"schau": "stadt/aushang-schau", "rennen": "stadt/aushang-rennen"},
+                               "welt": {"h": 104}, "licht": "wand", "text": "Gemalter Aushang (Druck setzt die App)"}},
+    "hinweise": ["Panorama 2607 px, scrollt. Das Gehege bleibt leer: Die angebotenen Drachen stehen im Händlerhof. "
+                 "Das Anschlagbrett ist in der App leer geflickt (app_liefern.FLICKEN), hier noch mit gemalten Zetteln.",
                  "Schaufenster: Geräte-Sprites mit massstab 0,3 (hinter Glas, ohne Schlagschatten)."],
 }
 
@@ -659,10 +739,13 @@ def schatten_ebenen(rid: str, raum: dict, manifest: dict) -> dict:
     Die Weichzeichnung richtet sich nach der größten Anzeigehöhe des Sprites an einem Anker dieses Raums."""
     from ebenen import sprite_schatten  # noqa: PLC0415
     anzeige: dict[str, float] = {}
+    lichtart: dict[str, str] = {}
 
-    def merken(sid: str, h: float) -> None:
+    def merken(sid: str, h: float, licht: str | None = None) -> None:
         if sid in manifest:
             anzeige[sid] = max(anzeige.get(sid, 0), h)
+            if licht:
+                lichtart[sid] = licht
 
     reqs = raum.get("requisiten", {})
     for hg in raum["hintergruende"].values():
@@ -677,14 +760,15 @@ def schatten_ebenen(rid: str, raum: dict, manifest: dict) -> dict:
                         continue
                     seiten = manifest[sid]["hoehe"] / manifest[sid]["breite"]
                     b = a.get("b")
+                    licht = req.get("licht")
                     if isinstance(b, dict):
-                        merken(sid, max(b.values()) * seiten)
+                        merken(sid, max(b.values()) * seiten, licht)
                     elif b:
-                        merken(sid, b * seiten)
+                        merken(sid, b * seiten, licht)
                     elif "h" in req.get("welt", {}):
-                        merken(sid, req["welt"]["h"] * m)
+                        merken(sid, req["welt"]["h"] * m, licht)
                     else:
-                        merken(sid, req.get("welt", {}).get("b", 100) * m * seiten)
+                        merken(sid, req.get("welt", {}).get("b", 100) * m * seiten, licht)
             if a.get("art") == "figur":
                 for fid in a.get("figuren", list(FIGUREN)):
                     merken(f"figuren/{fid}", FIGUREN[fid]["welt"]["h"] * m)
@@ -693,7 +777,7 @@ def schatten_ebenen(rid: str, raum: dict, manifest: dict) -> dict:
     ebenen = {}
     for sid, h in sorted(anzeige.items()):
         meta = manifest[sid]
-        bild, lage = sprite_schatten(EXPORT / meta["datei"], meta, raum["licht"], h)
+        bild, lage = sprite_schatten(EXPORT / meta["datei"], meta, LICHT[lichtart[sid]] if sid in lichtart else raum["licht"], h)
         datei = f"{rid}/schatten/{sid.replace('/', '-')}.webp"
         bild.save(EXPORT / datei, quality=85, method=6)
         ebenen[sid] = {"bild": meta["datei"], "schatten": {"datei": datei, **lage}}

@@ -6,7 +6,7 @@
   Entwicklung: `#/…?editor` öffnet den Editor der Bühne, `?demo=start|schlupf|ausgebaut` lädt einen Vorführstand,
   `?fenster=ei:D5` öffnet ein Fenster (`minispiel:erster`, `brief:wochenbrief` als Kurzformen), `?blick=0..1` scrollt ein
   Panorama, `?hotspots` hebt alle Hotspots hervor; im Vorführstand verschiebt `?woche=<n>` das Datum (Jahreszeiten),
-  `?stufen=labor:1` setzt Ausbaustufen.
+  `?stufen=labor:1` setzt Ausbaustufen, `?gold=0` den Kassenstand und `?ruhestand=D1` schickt Drachen auf die Sonnenwiese.
 -->
 <script lang="ts">
   import { lebensphase } from '@drachen/kern';
@@ -42,9 +42,10 @@
     return bearbeitet ? szeneFuer(raum, spiel.stand, route.parameter, bearbeitet) : basis;
   });
 
-  /** Wohin „Zurück“ führt: aus der Box in den Raum des Drachen, sonst zur Übersicht. */
+  /** Wohin „Zurück“ führt: aus der Box in den Raum des Drachen, vom Händlerhof auf den Markt, sonst zur Übersicht. */
   const zurueck = $derived.by((): RaumId | null => {
     if (raum === 'hof' || raum === null) return null;
+    if (raum === 'haendlerhof') return 'stadt';
     if (raum !== 'box') return 'hof';
     const d = route.parameter ? spiel.stand.drachen[route.parameter] : undefined;
     if (!d) return 'stall';

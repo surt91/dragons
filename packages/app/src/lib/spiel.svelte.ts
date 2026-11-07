@@ -68,6 +68,14 @@ class Spiel {
         const [g, n] = teil.split(':');
         if (g && g in stand.gebaeude && Number(n) >= 1) stand = { ...stand, gebaeude: { ...stand.gebaeude, [g]: Number(n) } };
       }
+      // und den Kassenstand, `?gold=0` (z. B. angeschriebenes Nenngeld bei leerer Truhe)
+      const gold = Number(new URLSearchParams(location.search).get('gold') ?? Number.NaN);
+      if (Number.isFinite(gold) && gold >= 0) stand = { ...stand, gestuet: { ...stand.gestuet, geld: gold } };
+      // und Drachen in den Ruhestand schicken, `?ruhestand=D1` (Sonnenwiese, Boxansicht auf der Wiese)
+      for (const id of (new URLSearchParams(location.search).get('ruhestand') ?? '').split(',').filter(Boolean)) {
+        const d = stand.drachen[id];
+        if (d) stand = { ...stand, drachen: { ...stand.drachen, [id]: { ...d, status: 'ruhestand' } } };
+      }
       this.stand = stand;
       this.bericht = d.bericht;
       return;

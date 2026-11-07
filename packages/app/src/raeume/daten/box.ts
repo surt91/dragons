@@ -1,9 +1,10 @@
 /**
- * Boxansicht: ein Drache groß, mit Porträt, Steckbrief, Lebensbuch und den Gegenständen für die Zuwendung.
+ * Boxansicht: ein Drache groß (Raumklasse `box` in drachenmassstab.ts: Funkendrache ≈ 720 px), mit Porträt, Steckbrief,
+ * Lebensbuch und den Gegenständen für die Zuwendung.
  *
- * Noch ohne eigenes Bild: Die Hintergründe sind vergrößerte, abgedunkelte Ausschnitte aus Stall, Bruthaus bzw.
- * Übersicht (Platzhalter). Je Ort eine Variante: `box-stall` (Box im Stall), `box-nest` (Schlüpfling im Bruthaus),
- * `box-wiese` (Ruheständler auf der Sonnenwiese).
+ * Je Ort eine Variante: `box-stall` (Box im Stall), `box-nest` (Schlüpfling im Nest, Nische im Bruthaus) und `box-wiese`
+ * (Ruheständler im Unterstand auf der Sonnenwiese). Nest und Wiese sind Bearbeitungen der Stall-Box (werkzeuge/raeume);
+ * fehlt ein Bild, gilt ein vergrößerter Ausschnitt als Platzhalter.
  *
  * Anker: `drache` (waagrecht mittig, Bodenlinie), `schild` (Namensschild), `trog`, `portraet` (Rahmen, Unterkante),
  * `pergament` (Steckbrief), `lebensbuch`, `buerste` (pflegen), `ball` (spielen), `sattel` (trainieren).
@@ -34,7 +35,7 @@ const ph = (schluessel: string, text: string): string | undefined => (gibtBild(s
  * Sattel in der hinteren rechten Ecke, Trog vorn rechts.
  */
 const GEGENSTAENDE_STALL = {
-  schild: { x: 800, y: 72 },
+  schild: { x: 800, y: 118 },
   portraet: { x: 470, y: 452, b: 200, h: 236 },
   pergament: { x: 1445, y: 470, b: 92, h: 120 },
   sattel: { x: 1295, y: 614, b: 170, h: 230 },
@@ -48,26 +49,42 @@ export const BOX_STALL: Variante = {
   hintergrund: { standard: oder('box/box-stall', [{ bild: 'stall/stall-1', ausschnitt: [60, 260, 860, 710], filter: 'blur(1.4px) brightness(.8) saturate(.92)' }]) },
   breite: 1600,
   weltmassstab: 1.3,
+  drachen: 'box',
   licht: { art: 'warm', x: 0.5, y: 0.2 },
   platzhalter: ph('box/box-stall', 'Boxansicht: vergrößerter Stall als Platzhalter'),
   anker: gibtBild('box/box-stall')
-    ? { ...GEGENSTAENDE_STALL, drache: { x: 720, y: 772 }, trog: { x: 1215, y: 856, b: 270 } }
+    ? { ...GEGENSTAENDE_STALL, drache: { x: 760, y: 772, b: 1420 }, trog: { x: 1215, y: 856, b: 270 } }
     : { ...GEGENSTAENDE, drache: { x: 518, y: 822 }, trog: { x: 930, y: 890, b: 270 } },
   masken: gibtBild('box/box-stall') ? [[[28, 0], [66, 0], [66, 900], [28, 900]], [[1532, 0], [1572, 0], [1572, 900], [1532, 900]]] : [],
   flaechen: AUSGANG,
 };
 
+/** Nische im Bruthaus (Bearbeitung der Stall-Box: gleiche Lage von Brett, Fenster und Boden); der Schlüpfling liegt im Nest. */
 export const BOX_NEST: Variante = {
   id: 'box-nest',
   hintergrund: { standard: oder('box/box-nest', [{ bild: 'bruthaus/bruthaus-1', ausschnitt: [380, 450, 1180, 900], filter: 'blur(1px) brightness(.85)' }]) },
   breite: 1600,
   weltmassstab: 1.3,
+  drachen: 'box',
   licht: { art: 'warm', x: 0.5, y: 0.3 },
   platzhalter: ph('box/box-nest', 'Nest im Bruthaus: Platzhalter'),
-  anker: { ...GEGENSTAENDE, drache: { x: 560, y: 800 }, nest: { x: 560, y: 840, b: 760, h: 200 } },
-  masken: [],
+  anker: gibtBild('box/box-nest')
+    ? { ...GEGENSTAENDE_STALL, drache: { x: 720, y: 712, b: 900 }, nest: { x: 720, y: 862, b: 380, h: 330 } }
+    : { ...GEGENSTAENDE, drache: { x: 560, y: 800 }, nest: { x: 560, y: 840, b: 760, h: 200 } },
+  masken: gibtBild('box/box-nest') ? [[[28, 0], [66, 0], [66, 900], [28, 900]], [[1532, 0], [1572, 0], [1572, 900], [1532, 900]]] : [],
   flaechen: AUSGANG,
 };
+
+/** Unterstand auf der Sonnenwiese (Bearbeitung der Stall-Box): Porträt und Steckbrief an der Rückwand, Bürste auf dem Brett. */
+const GEGENSTAENDE_WIESE = {
+  schild: { x: 815, y: 118 },
+  portraet: { x: 520, y: 450, b: 200, h: 236 },
+  pergament: { x: 1062, y: 492, b: 92, h: 120 },
+  sattel: { x: 1322, y: 662, b: 170, h: 230 },
+  buerste: { x: 290, y: 377, b: 92, h: 40 },
+  ball: { x: 470, y: 872, b: 130, h: 130 },
+  lebensbuch: { x: 1330, y: 862, b: 110, h: 76 },
+} as const;
 
 export const BOX_WIESE: Variante = {
   id: 'box-wiese',
@@ -80,10 +97,13 @@ export const BOX_WIESE: Variante = {
     },
   breite: 1600,
   weltmassstab: 1.3,
+  drachen: 'box',
   licht: { art: 'tag', x: 0.2, y: 0 },
   platzhalter: ph('box/box-wiese', 'Sonnenwiese: vergrößerte Übersicht als Platzhalter'),
-  anker: { ...GEGENSTAENDE, drache: { x: 600, y: 800 } },
-  masken: [],
+  anker: gibtBild('box/box-wiese')
+    ? { ...GEGENSTAENDE_WIESE, drache: { x: 815, y: 760, b: 1130 } }
+    : { ...GEGENSTAENDE, drache: { x: 600, y: 800 } },
+  masken: gibtBild('box/box-wiese') ? [[[172, 75], [232, 75], [232, 730], [172, 730]], [[1398, 80], [1455, 80], [1455, 730], [1398, 730]]] : [],
   flaechen: AUSGANG,
 };
 

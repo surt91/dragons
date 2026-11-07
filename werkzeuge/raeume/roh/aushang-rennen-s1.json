@@ -1,0 +1,12 @@
+{
+  "bild": "aushang-rennen",
+  "ziel": "stadt/aushang-rennen",
+  "seed": 1,
+  "breite": 768,
+  "hoehe": 1024,
+  "transparent": true,
+  "referenzen": [],
+  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+  "prompt": "This is an RGBA format image with transparency. Hand-painted 2D game art in a warm storybook illustration style with soft painterly shading and crisp detail, lit from the top-left by warm afternoon sunlight, rich but gentle colours, like a painted scene from a 1990s fantasy management game. Seen straight from the front, flat, not rotated, like an object hanging on a wall in a frontal stage view. Only this single object, isolated, nothing else: no wall, no shadow. Centered with margin. An old parchment race poster: a slightly curled sheet of yellowed paper fixed at the top with two iron nails, at the top a woodcut illustration in black ink of a dragon flying over hills with little flags, below it a large completely blank area of paper, at the bottom a dark blue wax seal with a short blue ribbon. Absolutely no text, no letters, no numbers anywhere. The image has an alpha channel and a transparent background.",
+  "dauer": 4.1
+}

@@ -61,7 +61,7 @@ Das Spiel präsentiert sich wie ein Management-Spiel der 90er. Man sieht keine T
                                   ┌──────────┼──────────┐
                               Stadt/Markt  Festplätze  Ausflugsziele
                                   │       (je Liga)
-                       Händler, Gesindebörse,
+                      Händlerhof, Gesindebörse,
                        Anschlagbrett, Verbandshaus
 ```
 
@@ -83,7 +83,7 @@ Ein gemaltes Bild des Anwesens in erhöhter Dreiviertel-Vogelperspektive.
 
 | Raum | Ausbau | Dynamisch sichtbar | Hotspots → Funktion |
 |---|---|---|---|
-| **Stall** | Holzstall 3 Boxen → Fachwerkstall 5 → Steinstall 8 | jede Box mit ihrem Drachen in einer Pose nach Zustand (steht, frisst, schläft, verletzt mit Verband); Namensschild; **Trog mit dem Futter laut Plan**; Hort-Haufen; Rosetten der Titel an der Boxtür; Pfleger; Futtersäcke im Hintergrund | Drache → Boxansicht; Trog → Futterplan; Tafel → Wochenprogramm; leere Box → Drachen einstellen |
+| **Stall** | Holzstall 3 Boxen → Fachwerkstall 5 → Steinstall 8 | jede Box mit ihrem Drachen in einer Pose nach Zustand (steht, frisst, schläft, verletzt mit Verband); Namensschild; **Trog mit dem Futter laut Plan**; Hort-Haufen; Rosetten der Titel an der Boxtür; Pfleger; Futtersäcke im Hintergrund | Drache → Boxansicht; Trog → Futterplan; Schiefertafel → Wochenprogramm; leere Box → Drachen einstellen |
 | **Boxansicht** | – | der Drache groß, sein Hort, seine Stimmung; Bürste, Spielzeug, Leckerbissen, Sattel als Gegenstände | Gegenstände → Zuwendung (Tagewerke); Namensschild → umbenennen; Pergament → Steckbrief und Lebensbuch |
 | **Bruthaus** | 2 → 4 → 6 Nester | Nester mit **Eiern in ihrer Schalenfarbe** (aus den Genen); Feuerbecken bzw. Ofen, dessen Flammen der eingestellten Temperatur folgen; Thermometer; Schierlampe, falls gekauft; Schlüpflinge im Nest | Ei → Ei-Fenster (Schierlampe, ausbrüten, verkaufen); Thermometer → Temperatur; Paarungsbuch → Verpaarung planen |
 | **Labor** | Kammer (6 Stellplätze) → Werkstatt (10) → Turmlabor (14) | **genau die gekauften Geräte** an ihren Stellplätzen; freie Plätze mit Staubumriss; **angestellte Wissenschaftler** an ihren Arbeitsplätzen; Belegung der Stellplätze im Raumtitel | Gerät → seine Ansicht (z. B. Pigmentprisma → Farbgene, Erbfolge-Abakus → Prognose); Wissenschaftler → Gespräch, Erklärung; Archivregal → Stammbaum |
@@ -91,7 +91,8 @@ Ein gemaltes Bild des Anwesens in erhöhter Dreiviertel-Vogelperspektive.
 | **Trainingsplatz** | je Disziplin eine Anlage, je 2 Stufen | **gebaute Anlagen** (Präsentationsring, Flugparcours-Masten, Schießstand, Kampfring); Coaches; Drachen beim Training laut Wochenprogramm | Anlage → Training dieser Disziplin; Coach → Gespräch, Starts betreuen |
 | **Ahnengalerie** | Kapelle → Halle | Porträts aller verabschiedeten Drachen, Rahmen nach Titeln | Porträt → Lebensbuch |
 | **Personalhaus** | Kammer → Gesindehaus | Betten bzw. Plätze je angestellter Person | Person → Vertrag, Gehalt |
-| **Stadt / Markt** | – (wächst mit dem Ruf) | Drachenhändler mit **den angebotenen Drachen im Gehege**; Futterstand mit Waren der Saison; Feinmechaniker mit Geräten im Schaufenster; Gesindebörse mit wartenden Bewerbern; Anschlagbrett mit Aufträgen und Turnierplakaten; Verbandshaus | Stand → Handel; Bewerber → Gespräch, einstellen; Anschlagbrett → Aufträge, Nennungen; Verbandshaus → Register, Rasse-Anerkennung |
+| **Stadt / Markt** | – (wächst mit dem Ruf) | Drachenhändlerin mit ihrem Gehege (auf der Übersicht leer); Futterstand mit Waren der Saison; Feinmechaniker mit Geräten im Schaufenster; Gesindebörse mit wartenden Bewerbern; Anschlagbrett mit Aufträgen und Turnierplakaten; Verbandshaus | Gehege, Händlerin → Händlerhof; Stand → Handel; Bewerber → Gespräch, einstellen; Anschlagbrett (gemalte Aushänge) → Aufträge, Nennungen; Verbandshaus → Register, Rasse-Anerkennung |
+| **Händlerhof** | – | Gehege der Drachenhändlerin als Nahraum: **die angebotenen Drachen groß im Bild**, die Händlerin vor ihrer Scheune | Drache, Händlerin → Handel; Weg → zurück auf den Markt |
 | **Festplatz** (je Liga) | Dorfwiese → Regionalarena → Königliche Arena | Tribünen, Fahnen, Plakate; Rivalen mit ihren Drachen | Meldestelle → Start; Tribüne → Ergebnisse |
 | **Reisekarte** | – | gemalte Landkarte; erreichbare Ziele markiert; Jahreszeit | Ziel → Reise bzw. Ausflug |
 
@@ -110,6 +111,7 @@ Ein gemaltes Bild des Anwesens in erhöhter Dreiviertel-Vogelperspektive.
   - Feuer in mehreren Stärken, Thermometer mit gemaltem Gehäuse, Poststapel in Höhen, Aushänge am Anschlagbrett
   - Text steht nur auf gemalten Trägern und in passender Schrift.
   - Informationen, die keinen Ort im Raum brauchen (z. B. „7 von 10 Stellplätzen belegt“), gehören in den Raumtitel oder die Statuszeile, nicht auf eine Tafel.
+- **Umsetzung** (2026-11-07): ein zentraler Darstellungsmaßstab je Raumklasse in `packages/app/src/raeume/drachenmassstab.ts` – Länge des Referenztiers = Ziel · (L_Art / L_Funkendrache)^0,6, höchstens 800 px (Nahraum: Funkendrache 500 px, Glutdrache 610 px, Himmelsdrache 654 px; Boxansicht: Funkendrache 720 px). Die Ställe haben Boxöffnungen von 600–700 px (Holzstall 2933 px, Fachwerkstall 4516 px, Steinstall 6888 px breit); der Trog steht vorn in der Box, der fressende Drache dahinter.
 
 
 - Die Drachen zeichnet der Renderer für bemalte Teile. Für Räume braucht er zusätzlich:

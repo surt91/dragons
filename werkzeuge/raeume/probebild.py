@@ -130,7 +130,12 @@ def objekt_bauen(ex: Export, raum: dict, anker: dict, inhalt: dict) -> dict | No
         st = standflaeche(np.asarray(bild)[..., 3])
         fu = st["schwerpunkt"][0] * bild.width if "drache" in inhalt else bild.width / 2
         fv = st["fuss"][1] * bild.height
-        o = {"bild": bild, "x0": anker["x"] - fu, "y0": anker["y"] - fv, "y": anker["y"], "drache": "drache" in inhalt}
+        x0 = anker["x"] - fu
+        if "grenzen" in anker:   # wie die App: Drache bleibt in seiner Box (inGrenzen)
+            g0, g1 = anker["grenzen"]
+            x0 = (g0 + g1 - bild.width) / 2 if bild.width >= g1 - g0 else min(max(x0, g0), g1 - bild.width)
+            fu = anker["x"] - x0
+        o = {"bild": bild, "x0": x0, "y0": anker["y"] - fv, "y": anker["y"], "drache": "drache" in inhalt}
         if not ohne_schatten:
             # zur Laufzeit wie in der App: ebenen.schatten_faktor auf der Silhouette
             faktor, ox, oy = schatten_faktor(np.asarray(bild, np.float32)[..., 3] / 255, (fu, fv), st["stand"],

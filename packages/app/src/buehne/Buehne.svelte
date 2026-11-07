@@ -259,6 +259,7 @@
             class:hotspot={o.hotspot !== undefined}
             class:winterfilter={o.winterFilter}
             class:platzhalter={o.platzhalter}
+            class:flackert={o.flackern !== undefined && o.flackern.length > 0}
             data-id={o.id}
             style:left="{r.x0}px"
             style:top="{r.y0}px"
@@ -267,7 +268,48 @@
             style:z-index={objektEbene(objektZ(o))}
           >
             <img class="bild" src={bildUrl(o.bild)} alt="" draggable="false" style:transform={o.spiegeln ? 'scaleX(-1)' : undefined} />
+            {#if o.fuellung}
+              {@const f = o.fuellung}
+              <img
+                class="bild fuellung"
+                src={bildUrl(f.bild)}
+                alt=""
+                draggable="false"
+                style:clip-path="inset({(f.v1 - (f.v1 - f.v0) * Math.max(0, Math.min(1, f.anteil))) * 100}% 0 0 0)"
+              />
+            {/if}
+            {#if o.beschriftung}
+              {@const t = o.beschriftung}
+              {@const fb = (t.flaeche[2] - t.flaeche[0]) * (r.x1 - r.x0)}
+              {@const fh = (t.flaeche[3] - t.flaeche[1]) * (r.y1 - r.y0)}
+              <div
+                class="beschriftung {t.schrift}"
+                style:left="{t.flaeche[0] * 100}%"
+                style:top="{t.flaeche[1] * 100}%"
+                style:width="{fb}px"
+                style:height="{fh}px"
+                style:rotate="{t.drehung ?? 0}deg"
+                style:font-size="{Math.min(fh / (t.zeilen.length + 0.8), fb / 6.5)}px"
+              >
+                {#each t.zeilen as z, i (i)}<span class:gross={z.gross} style:font-size={z.groesse ? `${z.groesse}em` : undefined}>{z.text}</span>{/each}
+              </div>
+            {/if}
           </div>
+          {#each o.flackern ?? [] as bildId, i (bildId)}
+            {@const fr = objektRahmen({ ...o, bild: bildId })!}
+            <div
+              class="objekt flackerbild"
+              style:left="{fr.x0}px"
+              style:top="{fr.y0}px"
+              style:width="{fr.x1 - fr.x0}px"
+              style:height="{fr.y1 - fr.y0}px"
+              style:z-index={objektEbene(objektZ(o))}
+              style:--flacker-dauer="{0.9 + i * 0.37}s"
+              style:--flacker-verzug="{-i * 0.29}s"
+            >
+              <img class="bild" src={bildUrl(bildId)} alt="" draggable="false" />
+            </div>
+          {/each}
         {:else if o.art === 'requisit'}
           {@const r = objektRahmen(o)!}
           <SchattenEbenen lagen={requisitSchatten(o)} z={schattenEbene(objektZ(o))} />

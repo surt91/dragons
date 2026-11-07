@@ -1,0 +1,17 @@
+{
+  "bild": "stall-breit-2",
+  "ziel": "stall/stall-breit-2",
+  "seed": 2,
+  "breite": 4656,
+  "hoehe": 928,
+  "transparent": false,
+  "referenzen": [
+    "skizze-stall-breit-2"
+  ],
+  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+  "prompt": "Turn this rough blockout sketch into a detailed painting with exactly the same layout and proportions: a wide panoramic view of the interior of a well-kept half-timbered dragon stable. Along the back wall five very wide open-fronted stalls side by side, each much wider than high, separated by heavy oak posts, oak half-doors with brass fittings folded back against the posts, whitewashed plaster panels between dark timber beams above the stalls, a simple iron lantern hanging in the middle of each stall opening, dark plastered back walls inside the stalls and clean golden straw on their floors, a heavy oak beam above the openings, whitewashed timber-framed end walls at the far left and right, and a packed earth aisle with a few flagstones in front. The stalls are completely empty: no animals, no troughs, no buckets, no people. Hand-painted 2D game art in a warm storybook illustration style with soft painterly shading and crisp detail, warm light from the left, rich but gentle colours, like a painted scene from a 1990s fantasy management game.",
+  "dauer": 18.3,
+  "differenz": 34.98,
+  "geaendert": 0.1964,
+  "urteil": "ok"
+}

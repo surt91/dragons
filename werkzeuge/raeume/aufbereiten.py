@@ -55,6 +55,28 @@ def buehne_bild(bild: Image.Image, panorama: bool = False) -> Image.Image:
     return bild.crop((x0, y0, x0 + breite, y0 + BUEHNE[1]))
 
 
+# Panoramen aus zwei Rohbildern („a+b“ in auswahl.json): links a bis zur Naht, rechts b ab der Naht (Bühnenpixel nach
+# dem Skalieren auf Höhe 900), weich überblendet. Steinstall: zweimal dieselbe Hälfte mit vier Boxen, Naht in der Mitte
+# der Pfeiler mit dem Banner (Pfeiler 4 von a, Pfeiler 0 von b) – die Boxen 5–8 wiederholen 1–4, sind aber nie
+# gleichzeitig zu sehen.
+NAEHTE = {"stall/stall-breit-3": {"schnitt": (3452, 288), "blende": 30}}
+
+
+def panorama_naht(quellen: list[Path], ziel: Path, schnitt: tuple[int, int], blende: int) -> dict:
+    a, b = (np.asarray(buehne_bild(Image.open(q), panorama=True)).astype(np.float32) for q in quellen)
+    ca, cb = schnitt
+    w = blende
+    breite = ca + (b.shape[1] - cb)
+    aus = np.zeros((BUEHNE[1], breite, 3), np.float32)
+    aus[:, :ca - w] = a[:, :ca - w]
+    aus[:, ca + w:] = b[:, cb + w:]
+    t = np.linspace(0, 1, 2 * w)[None, :, None]
+    aus[:, ca - w:ca + w] = a[:, ca - w:ca + w] * (1 - t) + b[:, cb - w:cb + w] * t
+    bild = Image.fromarray(aus.clip(0, 255).astype(np.uint8))
+    bild.save(ziel, quality=80, method=6)
+    return {"breite": bild.width, "hoehe": bild.height}
+
+
 def hintergrund(quelle: Path, ziel: Path, panorama: bool = False) -> dict:
     bild = buehne_bild(Image.open(quelle), panorama)
     bild.save(ziel, quality=80, method=6)
@@ -76,8 +98,77 @@ def alpha_bereinigen(rgba: np.ndarray) -> np.ndarray:
     return rgba
 
 
-def sprite(quelle: Path, ziel: Path, kante: int) -> dict:
-    rgba = alpha_bereinigen(np.array(Image.open(quelle).convert("RGBA")))
+# ---------------------------------------------------------------- Wert-Requisiten (gemalte Varianten eines Werts)
+
+def flammen_freistellen(rgba: np.ndarray) -> np.ndarray:
+    """Nur die Flammen: Dunkles (Holzscheit, Schale, Kohlen, die das Modell trotz Prompt mitmalt) wird weich
+    transparent, damit die Flammen auf den gemalten Kohlen des Feuerbeckens im Hintergrund stehen."""
+    rgba = rgba.copy()
+    hell = rgba[..., :3].max(axis=2).astype(np.float32)
+    faktor = np.clip((hell - 120) / 70, 0, 1)
+    rgba[..., 3] = (rgba[..., 3].astype(np.float32) * faktor).astype(np.uint8)
+    return rgba
+
+
+def _thermometer_saeule(rgba: np.ndarray) -> tuple[np.ndarray, int, int, int, int]:
+    """Maske der roten Säule in der Glasröhre (ohne Kugel), ihre Oberkante und die waagrechte Lage der Röhre."""
+    r, g, b, a = (rgba[..., i].astype(int) for i in range(4))
+    rot = (r > 140) & (g < 100) & (b < 100) & (r - g > 80) & (a > 200)
+    h = rot.shape[0]
+    zeilen = np.where(rot.sum(axis=1) > 25)[0]
+    zeilen = zeilen[zeilen > h * 0.45]
+    oben, unten = int(zeilen.min()), int(zeilen.max())
+    spalten = np.where(rot[oben + 10:unten - 10].any(axis=0))[0]
+    x0, x1 = int(np.percentile(spalten, 2)), int(np.percentile(spalten, 98)) + 1
+    maske = np.zeros_like(rot)
+    maske[oben - 2:unten - 30, x0 - 3:x1 + 3] = True
+    return maske, oben, unten, x0, x1
+
+
+def thermometer_leer(rgba: np.ndarray) -> np.ndarray:
+    """Glasröhre ohne Säule: die Zeilen der Säule mit dem leeren Glas darüber füllen (gekachelt). Die Kugel bleibt rot."""
+    rgba = rgba.copy()
+    maske, oben, unten, x0, x1 = _thermometer_saeule(rgba)
+    glas = rgba[oben - 260:oben - 20, x0 - 3:x1 + 3].copy()
+    for y in range(oben - 8, unten - 4):
+        rgba[y, x0 - 3:x1 + 3] = glas[(y - oben) % glas.shape[0]]
+    return rgba
+
+
+def thermometer_voll(rgba: np.ndarray) -> np.ndarray:
+    """Säule bis zur Röhrenkappe: die rote Säule nach oben fortgesetzt (gekachelt), Glas daneben bleibt."""
+    rgba = rgba.copy()
+    _, oben, unten, x0, x1 = _thermometer_saeule(rgba)
+    saeule = rgba[oben + 20:unten - 40, x0:x1].copy()
+    # Röhrenkappe: von der Säule aufwärts, solange die Mitte nach hellem Glas aussieht
+    cx = (x0 + x1) // 2
+
+    def glas(y: int) -> bool:
+        p = rgba[y, cx].astype(int)
+        return p[0] > 150 and p[1] > 115 and p[2] > 60
+    kappe = oben - 20
+    while kappe > 3 and all(glas(kappe - k) for k in range(3)):
+        kappe -= 1
+    kappe += 8
+    for y in range(max(0, kappe), oben + 20):
+        rgba[y, x0:x1] = saeule[(y - kappe) % saeule.shape[0]]
+    return rgba
+
+
+# Nachbearbeitung je Ziel(-präfix) vor dem Zuschnitt
+NACHBEARBEITUNG = {
+    "bruthaus/flammen-": flammen_freistellen,
+    "bruthaus/thermometer-leer": thermometer_leer,
+    "bruthaus/thermometer-voll": thermometer_voll,
+}
+
+
+def sprite(quelle: Path, ziel: Path, kante: int, ziel_name: str = "") -> dict:
+    rgba = np.array(Image.open(quelle).convert("RGBA"))
+    for praefix, f in NACHBEARBEITUNG.items():
+        if ziel_name.startswith(praefix):
+            rgba = f(rgba)
+    rgba = alpha_bereinigen(rgba)
     bild = Image.fromarray(rgba)
     rahmen = Image.fromarray((rgba[..., 3] > 8).astype(np.uint8) * 255).getbbox()
     bild = bild.crop(rahmen)
@@ -108,6 +199,14 @@ def main() -> None:
             print(f"{ziel}: kein Eintrag in katalog.ZIELE – übersprungen")
             continue
         art, kante = ZIELE[ziel]
+        if "+" in stem:
+            datei = EXPORT / f"{ziel}.webp"
+            datei.parent.mkdir(parents=True, exist_ok=True)
+            info = panorama_naht([rohpfad(t) for t in stem.split("+")], datei, **NAEHTE[ziel])
+            manifest[ziel] = {"datei": f"{ziel}.webp", "art": art, "quelle": stem, **info,
+                              "kb": round(datei.stat().st_size / 1024, 1)}
+            print(f"{ziel}: {info['breite']} × {info['hoehe']}  ← {stem}  ({manifest[ziel]['kb']} KB)")
+            continue
         try:
             quelle = rohpfad(stem)
         except FileNotFoundError:
@@ -121,10 +220,14 @@ def main() -> None:
             bild = Image.open(quelle).convert("RGB").resize((472, 612), Image.LANCZOS)
             bild.save(datei, quality=82, method=6)
             info = {"breite": bild.width, "hoehe": bild.height}
+        elif art == "ausschnitt":   # Bearbeitung eines Bildausschnitts in Rohgröße (wird in die App geflickt)
+            bild = Image.open(quelle).convert("RGB")
+            bild.save(datei, quality=90, method=6)
+            info = {"breite": bild.width, "hoehe": bild.height}
         elif art == "textur":
             info = textur(quelle, datei, kante)
         else:
-            info = sprite(quelle, datei, kante)
+            info = sprite(quelle, datei, kante, ziel)
         manifest[ziel] = {"datei": f"{ziel}.webp", "art": art, "quelle": stem, **info,
                           "kb": round(datei.stat().st_size / 1024, 1)}
         print(f"{ziel}: {info['breite']} × {info['hoehe']}  ← {stem}  ({manifest[ziel]['kb']} KB)")
@@ -139,7 +242,7 @@ def main() -> None:
 def aufraeumen(auswahl: dict[str, str]) -> None:
     """Ausgewählte Rohbilder als WebP behalten, übrige Seeds derselben Ziele nach roh/verworfen/."""
     VERWORFEN.mkdir(parents=True, exist_ok=True)
-    gewaehlt = {s for s in auswahl.values() if not s.startswith("spike:")}
+    gewaehlt = {t for s in auswahl.values() if not s.startswith("spike:") for t in s.split("+")}
     ziele_mit_auswahl = set(auswahl)
     # Rohbilder, die als Referenz einer Bearbeitung dienen, bleiben ebenfalls erhalten
     referenzen = set()

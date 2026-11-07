@@ -5,6 +5,7 @@ import type { Spielstand } from '@drachen/kern';
 import type { RaumId } from '../lib/fenster.ts';
 import { BOX_RAUM } from './box.ts';
 import { BRUTHAUS_RAUM } from './bruthaus.ts';
+import { HAENDLERHOF_RAUM } from './haendlerhof.ts';
 import { HOF_RAUM } from './hof.ts';
 import { KONTOR_RAUM } from './kontor.ts';
 import { LABOR_RAUM } from './labor.ts';
@@ -21,6 +22,7 @@ export const RAEUME: Readonly<Record<RaumId, RaumDef>> = {
   labor: LABOR_RAUM,
   kontor: KONTOR_RAUM,
   stadt: STADT_RAUM,
+  haendlerhof: HAENDLERHOF_RAUM,
 };
 
 /** Schnellnavigation (Leiste, Tasten 1–6): Reihenfolge und Beschriftung. */

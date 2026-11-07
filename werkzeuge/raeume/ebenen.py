@@ -75,13 +75,33 @@ def faktor_bild(faktor: np.ndarray) -> Image.Image:
     return Image.fromarray((np.clip(faktor, 0, 1) * 255).round().astype(np.uint8))
 
 
+def wand_schatten(alpha: np.ndarray, wand: dict, skala: float = 1.0) -> tuple[np.ndarray, int, int]:
+    """Schatten eines Gegenstands, der an der Wand hängt (Aushang, Tafel, Kalender, Thermometer): die Silhouette um
+    (dx, dy) Bühnenpixel versetzt und weich auf die Wand geworfen – ohne Kontakt- und Bodenschatten."""
+    h, w = alpha.shape
+    weich = max(0.5, wand.get("weich", 4) * skala)
+    dx, dy = round(wand.get("dx", 6) * skala), round(wand.get("dy", 8) * skala)
+    rand = int(3 * weich + 4)
+    leinwand = Image.new("L", (w + 2 * rand + abs(dx), h + 2 * rand + abs(dy)), 0)
+    maske = Image.fromarray((np.clip(alpha, 0, 1) * 255).astype(np.uint8))
+    leinwand.paste(maske, (rand + max(0, dx), rand + max(0, dy)))
+    proj = np.asarray(leinwand.filter(ImageFilter.GaussianBlur(weich)), np.float32) / 255
+    farbe = np.asarray(wand.get("farbe", [60, 40, 20]), np.float32) / 255
+    faktor = 1 - (wand.get("deckung", 0.45) * proj)[..., None] * (1 - farbe)
+    return faktor, -rand - min(0, dx), -rand - min(0, dy)
+
+
 def sprite_schatten(pfad, meta: dict, licht: dict, anzeige_hoehe: float) -> tuple[Image.Image, dict]:
     """Schatten-Ebene eines Sprites für einen Raum; Lage relativ zum Sprite (Bruchteile von Breite/Höhe)."""
     bild = Image.open(pfad).convert("RGBA")
     alpha = np.asarray(bild, np.float32)[..., 3] / 255
     w, h = bild.size
     skala = h / max(1.0, anzeige_hoehe)
-    faktor, ox, oy = schatten_faktor(alpha, (meta["fuss"][0] * w, meta["fuss"][1] * h), meta["stand"], licht, skala)
+    if "wand" in licht:
+        faktor, ox, oy = wand_schatten(alpha, licht["wand"], skala)
+    else:
+        faktor, ox, oy = schatten_faktor(alpha, (meta["fuss"][0] * w, meta["fuss"][1] * h), meta["stand"], licht,
+                                         skala)
     lage = {"x": round(ox / w, 4), "y": round(oy / h, 4), "b": round(faktor.shape[1] / w, 4),
             "h": round(faktor.shape[0] / h, 4), "blend": "multiply"}
     return faktor_bild(faktor), lage

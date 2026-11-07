@@ -10,6 +10,10 @@ import { STALL_VARIANTEN } from '../src/raeume/daten/stall.ts';
 import { BRUTHAUS_VARIANTEN } from '../src/raeume/daten/bruthaus.ts';
 import { LABOR_GERAETE } from '../src/raeume/labor.ts';
 import { ankerReihe } from '../src/raeume/hilfen.ts';
+import { postHoehe } from '../src/raeume/kontor.ts';
+import { feuerStufe } from '../src/raeume/bruthaus.ts';
+import { drachenMassstab, referenzDarstellung } from '../src/raeume/drachenmassstab.ts';
+import { BRUT, reineArt } from '@drachen/kern';
 import { fensterAusText } from '../src/lib/fenster.ts';
 
 const reich = (s: Spielstand, geld = 99999): Spielstand => ({ ...s, gestuet: { ...s.gestuet, geld } });
@@ -63,6 +67,24 @@ describe('Raumdaten', () => {
       const boxen = ankerReihe(v, 'box');
       expect(boxen.length).toBe(kapazitaet(s, 'stall'));
       for (let n = 1; n <= boxen.length; n++) for (const p of ['trog', 'schild', 'fressen']) expect(v.anker[`${p}-${n}`], `${v.id} ${p}-${n}`).toBeDefined();
+    }
+  });
+
+  it('Boxen sind so breit, dass der größte Drache Platz hat; Trog vorn in der Box, Schild unter dem Raumtitel', () => {
+    const groesster = referenzDarstellung('nah', reineArt('himmelsdrache'));
+    for (const v of STALL_VARIANTEN) {
+      expect(v.drachen, v.id).toBe('nah');
+      for (const [n, box] of ankerReihe(v, 'box').entries()) {
+        const id = `${v.id} Box ${n + 1}`;
+        // nutzbare Öffnung: mindestens 90 % des größten Referenztiers (Rest verschwindet hinter Türen und Pfosten)
+        expect(box.b, id).toBeGreaterThanOrEqual(0.9 * groesster);
+        const trog = v.anker[`trog-${n + 1}`]!, fressen = v.anker[`fressen-${n + 1}`]!, schild = v.anker[`schild-${n + 1}`]!;
+        expect(Math.abs(trog.x - box.x), id).toBeLessThan(box.b! / 2);
+        expect(trog.y, id).toBeGreaterThan(fressen.y);
+        expect(fressen.y, id).toBeGreaterThan(box.y - 10);
+        expect(trog.y - box.y, id).toBeLessThan(80);
+        expect(schild.y, id).toBeGreaterThanOrEqual(90);
+      }
     }
   });
 
@@ -139,6 +161,17 @@ describe('Szenen aus dem Spielstand', () => {
     for (const t of objekteArt(sz, 'bild').filter((o) => o.id.startsWith('trog-'))) expect(gibtBild(t.bild)).toBe(true);
   });
 
+  it('Stall: Drachen im zentralen Darstellungsmaßstab, in ihrer Box begrenzt; gemalte Schiefertafel', () => {
+    const sz = szeneFuer('stall', start);
+    for (const d of objekteArt(sz, 'drache')) {
+      expect(d.massstab).toBeCloseTo(drachenMassstab('nah', start.drachen[d.drachenId]!.artanteile));
+      expect(d.grenzen).toHaveLength(2);
+    }
+    const tafel = sz.objekte.find((o) => o.id === 'tafel')!;
+    expect(tafel.art).toBe('bild');
+    if (tafel.art === 'bild') expect(tafel.beschriftung?.schrift).toBe('kreide');
+  });
+
   it('Stall Stufe 3 ist ein Panorama mit acht Boxen', () => {
     const s = baueAus(baueAus(reich(start), 'stall'), 'stall');
     const sz = szeneFuer('stall', s);
@@ -185,20 +218,66 @@ describe('Szenen aus dem Spielstand', () => {
     expect(ids(sz).filter((i) => i.startsWith('geraet-')).sort()).toEqual(['geraet-messstand', 'geraet-pigmentprisma']);
     expect(ids(sz)).toContain('person-tieraerztin-hella');
     expect(sz.flaechen.filter((f) => f.id.startsWith('frei-'))).toHaveLength(2);
+    // keine gezeichnete Tafel mehr: Die Belegung steht im Raumtitel, die Übersicht öffnet ein gemalter Gegenstand
+    expect(ids(sz)).not.toContain('tafel');
+    expect(sz.titel).toMatch(/von \d+ Stellplätzen/);
+    expect(sz.flaechen.find((f) => f.id === 'geraete')?.hotspot.aktion).toEqual({ art: 'fenster', fenster: { art: 'geraete' } });
   });
 
-  it('Kontor: Poststapel zeigt die ungelesenen Briefe, Pokalschrank ist leer', () => {
+  it('Kontor: gemalter Poststapel in der Höhe der ungelesenen Briefe, gemalter Kalender, Pokalschrank leer', () => {
     const sz = szeneFuer('kontor', start);
-    const stapel = objekteArt(sz, 'requisit').find((o) => o.id === 'poststapel')!;
-    expect(stapel.requisit).toEqual({ typ: 'poststapel', anzahl: start.post.filter((b) => !b.gelesen).length });
+    const ungelesen = start.post.filter((b) => !b.gelesen).length;
+    const stapel = objekteArt(sz, 'bild').find((o) => o.id === 'poststapel')!;
+    expect(stapel.bild).toBe(`kontor/post-${postHoehe(ungelesen)}`);
+    expect([postHoehe(0), postHoehe(1), postHoehe(4), postHoehe(9)]).toEqual([null, 'wenig', 'mittel', 'viel']);
+    const ohnePost = szeneFuer('kontor', { ...start, post: start.post.map((b) => ({ ...b, gelesen: true })) });
+    expect(ids(ohnePost)).not.toContain('poststapel');
+    const kalenderblatt = objekteArt(sz, 'bild').find((o) => o.id === 'kalenderblatt')!;
+    expect(kalenderblatt.beschriftung?.zeilen.map((z) => z.text)).toContain(String(kalender(start.woche).wocheImJahr));
+    expect(objekteArt(sz, 'requisit').filter((o) => !o.platzhalter)).toHaveLength(0);
     expect(ids(sz).filter((i) => i.startsWith('pokal-'))).toHaveLength(0);
   });
 
-  it('Stadt: Händlerangebot im Gehege, Geräte im Schaufenster, Bewerber, Plakate', () => {
+  it('Stadt: keine Drachen auf der Übersicht, Gehege und Händlerin führen in den Händlerhof; gemalte Aushänge', () => {
     const sz = szeneFuer('stadt', start);
-    expect(ids(sz).filter((i) => i.startsWith('angebot-')).length).toBe(Math.min(4, start.markt.angebot.length));
+    expect(objekteArt(sz, 'drache')).toHaveLength(0);
+    expect(sz.flaechen.find((f) => f.id === 'gehege')?.hotspot.aktion).toEqual({ art: 'raum', raum: 'haendlerhof' });
+    expect(sz.objekte.find((o) => o.id === 'haendler')?.hotspot?.aktion).toEqual({ art: 'raum', raum: 'haendlerhof' });
     expect(ids(sz).filter((i) => i.startsWith('schaufenster-')).length).toBe(4);
     expect(ids(sz).filter((i) => i.startsWith('bewerber-')).length).toBeGreaterThan(0);
+    const aushaenge = objekteArt(sz, 'bild').filter((o) => o.id.startsWith('plakat-'));
+    expect(aushaenge.length).toBeGreaterThan(0);
+    for (const a of aushaenge) expect(a.beschriftung?.schrift).toBe('druck');
+  });
+
+  it('Händlerhof: 2–4 angebotene Drachen groß im Bild, Händlerin als Figur, Weg zurück auf den Markt', () => {
+    const sz = szeneFuer('haendlerhof', start);
+    const drachen = objekteArt(sz, 'drache');
+    expect(drachen.length).toBe(Math.min(4, start.markt.angebot.length));
+    for (const d of drachen) {
+      const angebot = start.markt.angebot.find((a) => d.id === `angebot-${a.id}`)!;
+      expect(d.massstab).toBeCloseTo(drachenMassstab('nah', angebot.drache.artanteile) * (sz.variante.anker[d.anker!]!.tiefe ?? 1));
+      expect(d.hotspot?.aktion).toEqual({ art: 'fenster', fenster: { art: 'haendler' } });
+    }
+    expect(ids(sz)).toContain('haendlerin');
+    expect(sz.flaechen.find((f) => f.id === 'ausgang')?.hotspot.aktion).toEqual({ art: 'raum', raum: 'stadt' });
+    const leer = szeneFuer('haendlerhof', { ...start, markt: { ...start.markt, angebot: [] } });
+    expect(objekteArt(leer, 'drache')).toHaveLength(0);
+  });
+
+  it('Bruthaus: gemaltes Feuer in drei Stärken mit Einzelbildern, Thermometer mit gemalter Säule', () => {
+    const mit = (t: number) => szeneFuer('bruthaus', { ...start, bruthaus: { ...start.bruthaus, temperatur: t } });
+    expect([feuerStufe(BRUT.temperaturMin), feuerStufe((BRUT.temperaturMin + BRUT.temperaturMax) / 2), feuerStufe(BRUT.temperaturMax)])
+      .toEqual(['schwach', 'mittel', 'stark']);
+    const kalt = mit(BRUT.temperaturMin), heiss = mit(BRUT.temperaturMax);
+    const feuer = (sz: Szene) => objekteArt(sz, 'bild').find((o) => o.id === 'feuer')!;
+    const thermo = (sz: Szene) => objekteArt(sz, 'bild').find((o) => o.id === 'thermometer')!;
+    expect(feuer(kalt).bild).toBe('bruthaus/flammen-schwach');
+    expect(feuer(heiss).bild).toBe('bruthaus/flammen-stark');
+    expect(feuer(heiss).flackern?.length).toBeGreaterThan(0);
+    expect(feuer(heiss).h!).toBeGreaterThan(feuer(kalt).h!);
+    expect(thermo(heiss).fuellung!.anteil).toBeGreaterThan(thermo(kalt).fuellung!.anteil);
+    expect(objekteArt(kalt, 'requisit').filter((o) => !o.platzhalter && o.requisit.typ !== 'staubumriss')).toHaveLength(0);
   });
 
   it('Boxansicht: Drache groß, Porträt, Gegenstände; unbekannter Drache ohne Figur', () => {
@@ -210,13 +289,13 @@ describe('Szenen aus dem Spielstand', () => {
   });
 
   it('Szenen sind deterministisch (keine flackernden Posen)', () => {
-    for (const raum of ['hof', 'stall', 'bruthaus', 'labor', 'kontor', 'stadt'] as const) {
+    for (const raum of ['hof', 'stall', 'bruthaus', 'labor', 'kontor', 'stadt', 'haendlerhof'] as const) {
       expect(JSON.stringify(szeneFuer(raum, start))).toBe(JSON.stringify(szeneFuer(raum, start)));
     }
   });
 
   it('jeder Hotspot hat einen Text für die Statuszeile', () => {
-    for (const raum of ['hof', 'stall', 'bruthaus', 'labor', 'kontor', 'stadt'] as const) {
+    for (const raum of ['hof', 'stall', 'bruthaus', 'labor', 'kontor', 'stadt', 'haendlerhof'] as const) {
       const sz = szeneFuer(raum, start);
       for (const h of [...sz.objekte.map((o) => o.hotspot), ...sz.flaechen.map((f) => f.hotspot), ...sz.schilder.map((x) => x.hotspot)]) {
         if (h) expect(h.text.length, raum).toBeGreaterThan(5);

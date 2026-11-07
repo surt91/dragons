@@ -5,6 +5,7 @@ import {
 } from '@drachen/kern';
 import type { RaumId } from '../lib/fenster.ts';
 import { gibtBild } from './bilder.ts';
+import { drachenMassstab } from './drachenmassstab.ts';
 import { rechteck } from './geometrie.ts';
 import type { Anker, HintergrundBild, Objekt, Polygon, Requisit, RequisitObjekt, Szene, Variante } from './typen.ts';
 
@@ -55,6 +56,19 @@ export function drachenAussehen(stand: Spielstand, id: string): Aussehen {
   const d = stand.drachen[id];
   if (!d) throw new Error(`Drache ${id} gibt es nicht`);
   return aussehenVon(d, stand.woche);
+}
+
+/**
+ * Maßstab eines Drachen an einem Anker: der zentrale Darstellungsmaßstab der Raumklasse (drachenmassstab.ts) nach
+ * seinen Artanteilen, in Räumen ohne Raumklasse (Übersicht, Stadt) der Weltmaßstab. `tiefe` des Ankers wirkt in beiden.
+ */
+export function massstabFuer(v: Variante, d: Pick<Drache, 'artanteile'>, a: Pick<Anker, 'tiefe'>): number {
+  return v.drachen ? drachenMassstab(v.drachen, d.artanteile, a.tiefe ?? 1) : v.weltmassstab * (a.tiefe ?? 1);
+}
+
+/** Grenzen einer Box aus ihrem Anker (Mitte `x`, Öffnungsbreite `b`). */
+export function boxGrenzen(a: Anker): readonly [number, number] | undefined {
+  return a.b ? [a.x - a.b / 2, a.x + a.b / 2] : undefined;
 }
 
 /**

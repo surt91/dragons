@@ -1,6 +1,7 @@
 /**
  * Labor: genau die gekauften Geräte an ihren Stellplätzen, freie Plätze mit Staubumriss, angestellte Wissenschaftler
- * an ihren Arbeitsplätzen, Tafel mit den belegten Stellplätzen, Archivregal mit den Stammbäumen.
+ * an ihren Arbeitsplätzen, Archivregal mit den Stammbäumen. Die Belegung der Stellplätze steht im Raumtitel; die
+ * Geräteübersicht öffnet ein gemalter Gegenstand an der Wand (Fläche `geraete`).
  *
  * Geräte-Bilder sind austauschbar: `LABOR_GERAETE[g].bild` nennt den Manifest-Schlüssel (fehlt er, zeichnet die Bühne
  * eine Platzhalter-Requisite). Gibt es für die Variante einen in situ gemalten Ausschnitt, gewinnt er (`insitu`).
@@ -10,7 +11,7 @@ import { type GeraetId, type WissenschaftlerFach, GERAETE, belegteStellplaetze, 
 import { fenster, zumRaum } from '../lib/fenster.ts';
 import { gibtBild } from './bilder.ts';
 import { LABOR_VARIANTEN } from './daten/labor.ts';
-import { anker, ankerRechteck, flaeche, gold, grundSzene } from './hilfen.ts';
+import { anker, ankerRechteck, anzahl, flaeche, gold, grundSzene } from './hilfen.ts';
 import type { Flaeche, Objekt, RaumDef, RaumKontext, Schild, Szene, Variante } from './typen.ts';
 
 export type LaborGeraet = Exclude<GeraetId, 'schierlampe'>;
@@ -29,6 +30,13 @@ export const WISSENSCHAFTLER_BILD: Readonly<Record<WissenschaftlerFach, { readon
   get talentspaeher() {
     return gibtBild('labor/talentspaeher') ? { bild: 'labor/talentspaeher', stellvertreter: false } : { bild: 'labor/farbkundler', stellvertreter: true };
   },
+};
+
+/** Gemalter Gegenstand, der die Geräteübersicht öffnet (Fläche `geraete` je Variante). */
+const GERAETE_ORT: Readonly<Record<string, string>> = {
+  'labor-1': 'Wandbord mit den Gerätebüchern',
+  'labor-2': 'Anatomietafel',
+  'labor-3': 'Anatomietafel',
 };
 
 /** Geräte auf dem Tisch (flacherer Schlagschatten als Geräte auf dem Boden). */
@@ -103,12 +111,10 @@ export function aufbauenLabor(k: RaumKontext, v: Variante): Szene {
 
   const info = gebaeudeInfo(s, 'labor');
   const belegt = belegteStellplaetze(s);
-  const tafel = anker(v, 'tafel');
-  objekte.push({
-    art: 'requisit', id: 'tafel', anker: 'tafel', x: tafel.x, y: tafel.y, b: tafel.b ?? 170, h: tafel.h ?? 132,
-    requisit: { typ: 'tafel', titel: 'Stellplätze', zeilen: [`${belegt} von ${info.kapazitaet} belegt`, `${s.geraete.filter((g) => g !== 'schierlampe').length} Geräte`] },
-    schatten: { breite: 0.9, hoehe: 0.14, deckung: 0.45 },
-    hotspot: { text: `Tafel: ${belegt} von ${info.kapazitaet} Stellplätzen belegt – Geräte und Ausbau`, aktion: fenster({ art: 'geraete' }), zeiger: 'benutzen' },
+  const geraete = s.geraete.filter((g) => g !== 'schierlampe').length;
+  flaechen.push({
+    id: 'geraete', punkte: flaeche(v, 'geraete'),
+    hotspot: { text: `${GERAETE_ORT[v.id] ?? 'Laborplan'}: ${anzahl(geraete, 'Gerät', 'Geräte')}, ${belegt} von ${info.kapazitaet} Stellplätzen belegt – Geräte und Ausbau`, aktion: fenster({ art: 'geraete' }), zeiger: 'ansehen' },
   });
 
   flaechen.push({ id: 'regal', punkte: flaeche(v, 'regal'), hotspot: { text: 'Archivregal – Stammbäume', aktion: fenster({ art: 'stammbaum' }), zeiger: 'benutzen' } });

@@ -28,6 +28,7 @@
   <div class="korridor" aria-hidden="true"><span class="marke" style:left="{anteil * 100}%"></span></div>
   <p class="reihe klein">
     <span class="abzeichen glut"><Piktogramm name="muenze" /> {e.preisgeld > 0 ? `+${formatGold(e.preisgeld)}` : 'kein Preisgeld'}</span>
+    {#if e.einbehalten}<span class="abzeichen">Angeschriebenes Nenngeld −{formatGold(e.einbehalten)}{e.preisgeld > 0 ? ', vom Preisgeld einbehalten' : ', als Schuld abgebucht'}</span>{/if}
     <span class="abzeichen see"><Piktogramm name="stern" /> Ruf {e.rufAenderung > 0 ? `+${e.rufAenderung}` : 'unverändert'}</span>
     <span class="abzeichen">Erfahrung +{formatEins(e.erfahrung)}</span>
   </p>

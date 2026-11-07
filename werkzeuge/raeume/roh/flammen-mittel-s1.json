@@ -1,0 +1,12 @@
+{
+  "bild": "flammen-mittel",
+  "ziel": "bruthaus/flammen-mittel",
+  "seed": 1,
+  "breite": 1024,
+  "hoehe": 768,
+  "transparent": true,
+  "referenzen": [],
+  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+  "prompt": "This is an RGBA format image with transparency. Hand-painted 2D game art in a warm storybook illustration style with soft painterly shading and crisp detail, lit from the top-left by warm afternoon sunlight, rich but gentle colours, like a painted scene from a 1990s fantasy management game. Only the flames of a fire, seen from the front: a lively cluster of orange and yellow flames of medium height, rising from a wide flat base, with soft glowing edges. Isolated flames only: no wood, no logs, no coals, no bowl, no ground, no smoke. The image has an alpha channel and a transparent background.",
+  "dauer": 4.1
+}

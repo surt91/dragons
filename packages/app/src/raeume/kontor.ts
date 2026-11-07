@@ -2,12 +2,29 @@
  * Kontor: Schreibtisch mit Poststapel (Höhe = ungelesene Briefe), Wandkalender (Woche beenden, Termine),
  * Pokalschrank mit jedem gewonnenen Pokal, Truhe (Finanzen), Regal (Zuchtnotizbuch, Ahnengalerie), Wandkarte (Stadt),
  * Fenster mit der Jahreszeit.
+ *
+ * Poststapel und Kalender sind gemalt: der Stapel in drei Höhen (`kontor/post-wenig|mittel|viel`), der Kalender als
+ * Abreißkalender, auf dessen leeres Blatt die Woche gedruckt wird.
  */
 import { gebaeudeInfo, gebaeudeStufe, kalender, pokale, ungelesenePost } from '@drachen/kern';
 import { fenster, zumRaum } from '../lib/fenster.ts';
+import { bild, gibtBild } from './bilder.ts';
 import { KONTOR_VARIANTEN } from './daten/kontor.ts';
 import { anker, ankerReihe, anzahl, flaeche, gold, grundSzene, jahreszeitVon, requisite } from './hilfen.ts';
 import type { Flaeche, Objekt, RaumDef, RaumKontext, Schild, Szene, Variante } from './typen.ts';
+
+export type PostHoehe = 'wenig' | 'mittel' | 'viel';
+
+/** Höhe des gemalten Poststapels nach den ungelesenen Briefen: keiner, 1–2, 3–5, ab 6. */
+export function postHoehe(ungelesen: number): PostHoehe | null {
+  return ungelesen <= 0 ? null : ungelesen <= 2 ? 'wenig' : ungelesen <= 5 ? 'mittel' : 'viel';
+}
+
+/** Anzeigebreite des Stapels je Höhe (der hohe Stapel ist schmaler). */
+const POST_BREITE: Readonly<Record<PostHoehe, number>> = { wenig: 150, mittel: 150, viel: 132 };
+
+/** Leeres Blatt des gemalten Abreißkalenders (Bildanteile u0, v0, u1, v1). */
+export const KALENDERBLATT = [0.2, 0.36, 0.8, 0.86] as const;
 
 export function kontorVariante(stufe: number): Variante {
   return KONTOR_VARIANTEN[Math.min(KONTOR_VARIANTEN.length, Math.max(1, stufe)) - 1]!;
@@ -23,20 +40,44 @@ export function aufbauenKontor(k: RaumKontext, v: Variante): Szene {
 
   const postText = post > 0 ? `Poststapel: ${anzahl(post, 'ungelesener Brief', 'ungelesene Briefe')} – lesen` : 'Schreibtisch mit der Post – alle Briefe';
   const pa = anker(v, 'post');
-  objekte.push({
-    art: 'requisit', id: 'poststapel', anker: 'post', x: pa.x, y: pa.y, b: pa.b ?? 140, h: pa.h ?? 120, requisit: { typ: 'poststapel', anzahl: post },
-    schatten: { breite: 0.9, hoehe: 0.12, deckung: 0.4 }, hotspot: { text: postText, aktion: fenster({ art: 'post' }), zeiger: 'benutzen' },
-  });
-  flaechen.push({ id: 'schreibtisch', punkte: flaeche(v, 'schreibtisch'), hotspot: { text: postText, aktion: fenster({ art: 'post' }), zeiger: 'benutzen' } });
+  const hoehe = postHoehe(post);
+  const postHotspot = { text: postText, aktion: fenster({ art: 'post' }), zeiger: 'benutzen' as const };
+  if (hoehe && gibtBild(`kontor/post-${hoehe}`)) {
+    objekte.push({
+      art: 'bild', id: 'poststapel', anker: 'post', bild: `kontor/post-${hoehe}`, x: pa.x, y: pa.y, b: POST_BREITE[hoehe],
+      schatten: { breite: 0.95, hoehe: 0.1, deckung: 0.4, schlag: { stauchung: 0.12, scher: 60, weich: 2, deckung: 0.3 } }, hotspot: postHotspot,
+    });
+  } else if (hoehe) {
+    objekte.push({
+      art: 'requisit', id: 'poststapel', anker: 'post', x: pa.x, y: pa.y, b: pa.b ?? 140, h: pa.h ?? 120, requisit: { typ: 'poststapel', anzahl: post },
+      schatten: { breite: 0.9, hoehe: 0.12, deckung: 0.4 }, platzhalter: true, hotspot: postHotspot,
+    });
+  }
+  flaechen.push({ id: 'schreibtisch', punkte: flaeche(v, 'schreibtisch'), hotspot: postHotspot });
 
   const kalenderText = `Wandkalender: Jahr ${datum.jahr}, Woche ${datum.wocheImJahr} – Termine und Woche beenden`;
   const ka = anker(v, 'kalender');
-  objekte.push({
-    art: 'requisit', id: 'kalenderblatt', anker: 'kalender', x: ka.x, y: ka.y, b: ka.b ?? 108, h: ka.h ?? 164, schatten: false,
-    requisit: { typ: 'kalenderblatt', woche: datum.wocheImJahr, jahr: datum.jahr },
-    hotspot: { text: kalenderText, aktion: fenster({ art: 'kalender' }), zeiger: 'benutzen' },
-  });
-  flaechen.push({ id: 'kalender', punkte: flaeche(v, 'kalender'), hotspot: { text: kalenderText, aktion: fenster({ art: 'kalender' }), zeiger: 'benutzen' } });
+  const kalenderHotspot = { text: kalenderText, aktion: fenster({ art: 'kalender' }), zeiger: 'benutzen' as const };
+  if (gibtBild('kontor/abreisskalender')) {
+    // Der Abreißkalender hängt über dem gemalten Monatskalender der Wand und deckt ihn ab
+    const e = bild('kontor/abreisskalender');
+    const b = (ka.b ?? 170) + 26;
+    const h = (b * e.hoehe) / e.breite;
+    objekte.push({
+      art: 'bild', id: 'kalenderblatt', anker: 'kalender', bild: 'kontor/abreisskalender', x: ka.x, y: Math.round(ka.y - (ka.h ?? 205) - 52 + h), b,
+      beschriftung: {
+        flaeche: KALENDERBLATT, schrift: 'druck',
+        zeilen: [{ text: 'Woche', gross: true, groesse: 1 }, { text: String(datum.wocheImJahr), gross: true, groesse: 2.6 }, { text: `Jahr ${datum.jahr}` }],
+      },
+      schatten: { breite: 0.9, hoehe: 0.05, deckung: 0.25 }, hotspot: kalenderHotspot,
+    });
+  } else {
+    objekte.push({
+      art: 'requisit', id: 'kalenderblatt', anker: 'kalender', x: ka.x, y: ka.y, b: ka.b ?? 108, h: ka.h ?? 164, schatten: false, platzhalter: true,
+      requisit: { typ: 'kalenderblatt', woche: datum.wocheImJahr, jahr: datum.jahr }, hotspot: kalenderHotspot,
+    });
+  }
+  flaechen.push({ id: 'kalender', punkte: flaeche(v, 'kalender'), hotspot: kalenderHotspot });
 
   const au = anker(v, 'ausblick');
   const j = jahreszeitVon(s);

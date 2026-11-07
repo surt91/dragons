@@ -9,6 +9,7 @@
  */
 import type { Aussehen, EiAussehen, Jahreszeit, Pose, Spielstand } from '@drachen/kern';
 import type { Aktion, RaumId } from '../lib/fenster.ts';
+import type { DrachenRaum } from './drachenmassstab.ts';
 
 export type Punkt = readonly [number, number];
 export type Polygon = readonly Punkt[];
@@ -94,6 +95,11 @@ export interface Variante {
    * der Bilder (Bezug siehe README); Drachen und Eier werden genau in diesem Maßstab gerendert.
    */
   readonly weltmassstab: number;
+  /**
+   * Raumklasse der Drachen (drachenmassstab.ts): Drachen folgen dann nicht dem Weltmaßstab, sondern dem zentralen
+   * Darstellungsmaßstab je Art – sie sind die Hauptdarsteller. Ohne Angabe (Übersicht, Stadt): Weltmaßstab.
+   */
+  readonly drachen?: DrachenRaum;
   readonly anker: Readonly<Record<string, Anker>>;
   /** Prioritätsmasken: Teile des Hintergrunds, die vor Drachen und Requisiten liegen (z. B. Boxenpfosten). */
   readonly masken: readonly Polygon[];
@@ -163,6 +169,36 @@ export interface BildObjekt extends ObjektBasis {
   readonly h?: number;
   /** Kein Winterbild vorhanden: per CSS-Filter angleichen. */
   readonly winterFilter?: boolean;
+  /** Schrift auf einer leeren Fläche des gemalten Trägers (Aushang, Schiefertafel, Kalenderblatt). */
+  readonly beschriftung?: Beschriftung;
+  /** Deckungsgleiches zweites Bild, nur bis zur Füllhöhe sichtbar (Quecksilbersäule des Thermometers). */
+  readonly fuellung?: Fuellung;
+  /** Weitere Einzelbilder (gleicher Fußpunkt und gleiche Höhe), die weich darüber flackern (Feuer). */
+  readonly flackern?: readonly BildId[];
+}
+
+/**
+ * Text auf einem gemalten Träger. Die Fläche ist in Bildanteilen (u0, v0, u1, v1) angegeben; der Text wird darin
+ * zentriert, leicht gedreht und in der Schrift des Trägers gesetzt: `kreide` (Schiefertafel), `tinte`
+ * (Handschrift auf Papier), `druck` (Holzschnitt-Plakat).
+ */
+export interface Beschriftung {
+  readonly flaeche: readonly [number, number, number, number];
+  /** Zeilen; `gross` hebt hervor (Titel), `groesse` setzt die Schriftgröße relativ zur Grundgröße (Standard 1 bzw. 1,35). */
+  readonly zeilen: readonly { readonly text: string; readonly gross?: boolean; readonly groesse?: number }[];
+  readonly schrift: 'kreide' | 'tinte' | 'druck';
+  /** Drehung in Grad (leicht schräg angepinnt). */
+  readonly drehung?: number;
+}
+
+/** Füllung: `bild` deckt sich mit dem Grundbild; sichtbar ist es von unten bis `anteil` zwischen v1 (leer) und v0 (voll). */
+export interface Fuellung {
+  readonly bild: BildId;
+  /** 0 … 1 */
+  readonly anteil: number;
+  /** Bildanteile (senkrecht) der Säule: oben (voll) und unten (leer). */
+  readonly v0: number;
+  readonly v1: number;
 }
 
 /** Drache aus dem Renderer, mit seinem Bodenpunkt auf dem Anker. */
@@ -181,6 +217,11 @@ export interface DrachenObjekt extends ObjektBasis {
    * z. B. beim Fressen am Trog). Senkrecht steht der Drache immer mit den Füßen auf der Höhe des Ankers.
    */
   readonly ausrichten?: 'boden' | 'mitte' | 'auge';
+  /**
+   * Waagrechte Grenzen [x0, x1] (z. B. die Boxöffnung): Der Drache wird nach dem Ausrichten so verschoben, dass seine
+   * Silhouette darin bleibt; ist er breiter, steht er mittig.
+   */
+  readonly grenzen?: readonly [number, number];
 }
 
 /** Ei aus dem Renderer. */
@@ -191,7 +232,7 @@ export interface EiObjekt extends ObjektBasis {
   readonly massstab: number;
 }
 
-/** Gezeichnete Requisite (SVG) – teils dauerhaft (Thermometer, Tafel), teils Platzhalter für ein späteres Bild. */
+/** Gezeichnete Requisite (SVG) – nur Platzhalter, solange das gemalte Bild fehlt (auch für Thermometer, Tafel, Plakat). */
 export type Requisit =
   | { readonly typ: 'nest'; readonly teil: 'hinten' | 'vorn' }
   | { readonly typ: 'thermometer'; readonly temperatur: number; readonly min: number; readonly max: number }

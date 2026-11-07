@@ -1,7 +1,8 @@
 <!--
-  Gezeichnete Requisiten (SVG) in Bühnenpixeln b × h. Manche bleiben dauerhaft gezeichnet, weil sie Werte zeigen
-  (Thermometer, Tafel, Kalenderblatt, Plakat, Poststapel); die übrigen sind Platzhalter, bis gemalte Bilder kommen
-  (Liste in src/raeume/README.md).
+  Gezeichnete Requisiten (SVG) in Bühnenpixeln b × h – nur noch Platzhalter, solange ein gemaltes Bild fehlt: Alles auf
+  der Bühne ist gemalt (raumansichten.md). Auch Werte zeigende Requisiten (Thermometer, Feuer, Schiefertafel,
+  Kalenderblatt, Aushänge, Poststapel) kommen als gemalte Bilder mit Beschriftung, Füllung oder Einzelbildern
+  (src/raeume/README.md); die Raumlogik greift nur auf diese Zeichnungen zurück, wenn das Bild im Manifest fehlt.
 -->
 <script lang="ts">
   import type { Requisit } from '../raeume/typen.ts';

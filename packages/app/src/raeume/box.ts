@@ -1,11 +1,14 @@
 /**
- * Boxansicht eines eigenen Drachen: der Drache groß (Pose nach Zustand), Porträt im Rahmen, Namensschild mit
+ * Boxansicht eines eigenen Drachen: der Drache groß (Pose nach Zustand, Raumklasse `box` in drachenmassstab.ts), Porträt im Rahmen, Namensschild mit
  * Rosetten, Steckbrief (Pergament), Lebensbuch, Bürste, Ball und Sattel für die Tagewerke, Trog mit dem Futterplan.
  */
 import { lebensphase, pokale, sichtbareInfo, TAGEWERKE_JE_WOCHE } from '@drachen/kern';
 import { fenster, zumRaum, type RaumId } from '../lib/fenster.ts';
 import { BOX_NEST, BOX_STALL, BOX_VARIANTEN, BOX_WIESE } from './daten/box.ts';
-import { anker, anzahl, artVon, drachenAussehen, flaeche, futterName, grundSzene, kurzname, requisite, stimmungName, trogFutter } from './hilfen.ts';
+import {
+  anker, anzahl, artVon, boxGrenzen, drachenAussehen, flaeche, futterName, grundSzene, kurzname, massstabFuer, requisite, stimmungName,
+  trogFutter,
+} from './hilfen.ts';
 import { posenText } from './posen.ts';
 import { drachenPose } from './stall.ts';
 import type { Flaeche, Objekt, RaumDef, RaumKontext, Schild, Szene, Variante } from './typen.ts';
@@ -37,15 +40,17 @@ export function aufbauenBox(k: RaumKontext, v: Variante): Szene {
   const futter = trogFutter(s, d);
   const pose = drachenPose(d, s.woche, false, ort);
   const da = anker(v, 'drache');
+  const grenzen = boxGrenzen(da);
 
   if (v.anker['nest']) {
     const n = anker(v, 'nest');
-    objekte.push(requisite({ id: 'nest-hinten', anker: 'nest', x: n.x, y: n.y, z: n.y - 120, schatten: false }, { typ: 'nest', teil: 'hinten' }, n.b ?? 700, n.h ?? 190, 'requisiten/nest-hinten'));
+    // Der Drache liegt zwischen hinterer und vorderer Nesthälfte
+    objekte.push(requisite({ id: 'nest-hinten', anker: 'nest', x: n.x, y: n.y, z: Math.min(n.y - 120, da.y - 2), schatten: false }, { typ: 'nest', teil: 'hinten' }, n.b ?? 700, n.h ?? 190, 'requisiten/nest-hinten'));
     objekte.push(requisite({ id: 'nest-vorn', anker: 'nest', x: n.x, y: n.y, z: n.y + 2, schatten: false }, { typ: 'nest', teil: 'vorn' }, n.b ?? 700, n.h ?? 190, 'requisiten/nest-vorn'));
   }
   objekte.push({
     art: 'drache', id: `drache-${d.id}`, anker: 'drache', drachenId: d.id, aussehen: drachenAussehen(s, d.id), pose, x: da.x, y: da.y,
-    massstab: v.weltmassstab * (da.tiefe ?? 1), ausrichten: 'mitte', schatten: { breite: 0.62, hoehe: 0.1, deckung: 0.55 },
+    massstab: massstabFuer(v, d, da), ausrichten: 'mitte', ...(grenzen ? { grenzen } : {}), schatten: { breite: 0.62, hoehe: 0.1, deckung: 0.55 },
     hotspot: { text: `${name} (${artVon(d)}, ${stimmungName(d)}) ${posenText(pose)} – Zuwendung`, aktion: fenster({ art: 'zuwendung', zielId: d.id }), zeiger: 'benutzen' },
   });
 

@@ -1,0 +1,17 @@
+{
+  "bild": "stall-breit-3-offen",
+  "ziel": "stall/stall-breit-3-offen",
+  "seed": 3,
+  "breite": 3840,
+  "hoehe": 928,
+  "transparent": false,
+  "referenzen": [
+    "skizze-stall-breit-3-offen"
+  ],
+  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+  "prompt": "Turn this rough blockout sketch into a detailed painting with exactly the same layout and proportions: a wide panoramic view of the interior of a grand stone dragon stable hall. Along the back wall four very wide open-fronted stalls side by side under wide, flat stone arches; the arches are completely open, without any doors or gates. Pale dressed stone pillars with a stone plinth stand between the stalls, each with a blue banner with a golden emblem, a brass lantern hangs at the top of each arch, dark stone back walls inside the stalls and clean golden straw on their floors, and a wide flagstone aisle in front. The stalls are completely empty: no animals, no troughs, no buckets, no people. Hand-painted 2D game art in a warm storybook illustration style with soft painterly shading and crisp detail, warm light from the left, rich but gentle colours, like a painted scene from a 1990s fantasy management game.",
+  "dauer": 14.3,
+  "differenz": 41.13,
+  "geaendert": 0.457,
+  "urteil": "ok"
+}

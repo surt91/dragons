@@ -157,6 +157,20 @@ export function drachenRahmen(x: number, y: number, breite: number, hoehe: numbe
   return { x0: x - bx, y0: y - boden[1], x1: x - bx + breite, y1: y - boden[1] + hoehe };
 }
 
+/**
+ * Verschiebt einen Rahmen waagrecht in die Grenzen [g0, g1] (Drache in seiner Box); ist er breiter als die Grenzen,
+ * steht er mittig darin.
+ */
+export function inGrenzen(r: Rechteck, g?: readonly [number, number]): Rechteck {
+  if (!g) return r;
+  const [g0, g1] = g;
+  let dx = 0;
+  if (r.x1 - r.x0 >= g1 - g0) dx = (g0 + g1) / 2 - (r.x0 + r.x1) / 2;
+  else if (r.x0 < g0) dx = g0 - r.x0;
+  else if (r.x1 > g1) dx = g1 - r.x1;
+  return dx ? { ...r, x0: r.x0 + dx, x1: r.x1 + dx } : r;
+}
+
 /** Zeichenreihenfolge eines Objekts. */
 export const objektZ = (o: Pick<Objekt, 'y' | 'z'>): number => Math.round(o.z ?? o.y);
 

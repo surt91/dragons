@@ -4,10 +4,10 @@
  *
  * Bearbeitete Innenräume verschieben Tische um bis zu 20 px – deshalb hat jede Stufe eigene Anker.
  * Anker: je Gerät (`messstand`, `pigmentprisma`, `erbfolgeAbakus`, `blutprobenkasten`) der Fußpunkt und die Höhe
- * des Bildes, je Fachgebiet ein Arbeitsplatz (`tieraerztin`, `talentspaeher`), `tafel` (Stellplätze).
+ * des Bildes, je Fachgebiet ein Arbeitsplatz (`tieraerztin`, `talentspaeher`).
  * `<name>-insitu`: Lage eines in situ gemalten Ausschnitts (Verfahren A, werkzeuge/raeume/insitu.py) – Bild
  * `labor/insitu/<variante>-<name>` als Ebenenpaar; ohne Ausschnitt gilt das Sprite am normalen Anker.
- * Flächen: `regal` (Archiv mit Stammbäumen), `ausgang`.
+ * Flächen: `regal` (Archiv mit Stammbäumen), `geraete` (Wandbord bzw. Anatomietafel: Geräteübersicht), `ausgang`.
  *
  * Größen nach der gemalten Tischkante (0,9 m): Menschen ≈ 1,7 m stehen vorn 380–400 px hoch (die Spike-Werte von
  * 515 px machten sie im Verhältnis zum Tisch über 2 m groß). Werte aus werkzeuge/raeume/raeume.py.
@@ -26,7 +26,6 @@ export const LABOR_1: Variante = {
   anker: {
     blutprobenkasten: { x: 232, y: 482, h: 89 },
     pigmentprisma: { x: 565, y: 482, h: 134 },
-    tafel: { x: 1045, y: 486, b: 170, h: 132 },
     erbfolgeAbakus: { x: 1350, y: 482, h: 125 },
     messstand: { x: 215, y: 805, h: 326 },
     tieraerztin: { x: 801, y: 842, h: 381 },
@@ -38,6 +37,7 @@ export const LABOR_1: Variante = {
   masken: [],
   flaechen: {
     regal: [[125, 120], [330, 120], [330, 320], [125, 320]],
+    geraete: [[1270, 170], [1470, 170], [1470, 320], [1270, 320]],
     ...AUSGANG,
   },
 };
@@ -51,7 +51,6 @@ export const LABOR_2: Variante = {
   anker: {
     blutprobenkasten: { x: 252, y: 495, h: 84 },
     pigmentprisma: { x: 570, y: 495, h: 126 },
-    tafel: { x: 1045, y: 499, b: 170, h: 132 },
     erbfolgeAbakus: { x: 1330, y: 495, h: 118 },
     messstand: { x: 220, y: 808, h: 314 },
     tieraerztin: { x: 801, y: 845, h: 369 },
@@ -64,6 +63,7 @@ export const LABOR_2: Variante = {
   masken: [],
   flaechen: {
     regal: [[110, 95], [330, 95], [330, 470], [110, 470]],
+    geraete: [[612, 152], [980, 152], [980, 420], [612, 420]],
     ...AUSGANG,
   },
 };
@@ -82,7 +82,6 @@ export const LABOR_3: Variante = gibtBild('labor/labor-3')
     anker: {
       blutprobenkasten: { x: 300, y: 640, h: 61 },
       pigmentprisma: { x: 590, y: 640, h: 92 },
-      tafel: { x: 1010, y: 643, b: 120, h: 94 },
       erbfolgeAbakus: { x: 1320, y: 640, h: 85 },
       messstand: { x: 250, y: 862, h: 215 },
       tieraerztin: { x: 800, y: 870, h: 243 },
@@ -92,6 +91,7 @@ export const LABOR_3: Variante = gibtBild('labor/labor-3')
     masken: [],
     flaechen: {
       regal: [[235, 330], [385, 330], [385, 600], [235, 600]],
+      geraete: [[650, 352], [960, 352], [960, 568], [650, 568]],
       ...AUSGANG,
     },
   }

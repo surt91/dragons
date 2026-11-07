@@ -29,7 +29,7 @@
       { name: 'Sonnenwiese', fenster: { art: 'sonnenwiese' } },
     ] },
     { raum: 'stall', ort: 'Stall', eintraege: [
-      { name: 'Wochenprogramm und Pläne (Tafel)', fenster: { art: 'wochenprogramm' } },
+      { name: 'Wochenprogramm und Pläne (Schiefertafel)', fenster: { art: 'wochenprogramm' } },
     ] },
     { raum: 'bruthaus', ort: 'Bruthaus', eintraege: [
       { name: 'Paarungsbuch (Verpaarung)', fenster: { art: 'paarung' } },
@@ -37,7 +37,7 @@
       { name: 'Eierkiste', fenster: { art: 'eierkiste' } },
     ] },
     { raum: 'labor', ort: 'Labor', eintraege: [
-      { name: 'Geräte und Stellplätze (Tafel)', fenster: { art: 'geraete' } },
+      { name: 'Geräte und Stellplätze (Wandbord bzw. Anatomietafel)', fenster: { art: 'geraete' } },
       { name: 'Stammbäume (Archivregal)', fenster: { art: 'stammbaum' } },
     ] },
     { raum: 'kontor', ort: 'Kontor', eintraege: [

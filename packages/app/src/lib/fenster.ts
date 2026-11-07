@@ -6,9 +6,9 @@
  */
 import type { GebaeudeId, GeraetId, StartErgebnis, Startvorbereitung, Taetigkeit } from '@drachen/kern';
 
-export type RaumId = 'hof' | 'stall' | 'box' | 'bruthaus' | 'labor' | 'kontor' | 'stadt';
+export type RaumId = 'hof' | 'stall' | 'box' | 'bruthaus' | 'labor' | 'kontor' | 'stadt' | 'haendlerhof';
 
-export const RAUM_IDS: readonly RaumId[] = ['hof', 'stall', 'box', 'bruthaus', 'labor', 'kontor', 'stadt'];
+export const RAUM_IDS: readonly RaumId[] = ['hof', 'stall', 'box', 'bruthaus', 'labor', 'kontor', 'stadt', 'haendlerhof'];
 
 export function istRaum(id: string): id is RaumId {
   return (RAUM_IDS as readonly string[]).includes(id);

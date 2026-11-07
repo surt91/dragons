@@ -1,0 +1,17 @@
+{
+  "bild": "box-nest-v2",
+  "ziel": "box/box-nest",
+  "seed": 2,
+  "breite": 1664,
+  "hoehe": 928,
+  "transparent": false,
+  "referenzen": [
+    "box-1-skizze-s1"
+  ],
+  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+  "prompt": "Turn this stable box into a cosy nook of a dragon hatchery: exactly the same composition, viewpoint and layout, the same small window, the same short shelf on the left wall and the same hay rack. The plank walls become warm red brick walls with dark timber posts, the floor is covered with thick soft golden straw and a few loose feathers, and the whole room is bathed in a warm orange evening light. No fire, no flames, no lamps. Completely empty: no nest, no eggs, no animals, no people. Same painting style.",
+  "dauer": 6.1,
+  "differenz": 24.86,
+  "geaendert": 0.0811,
+  "urteil": "ok"
+}

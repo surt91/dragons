@@ -4,7 +4,7 @@
 -->
 <script lang="ts">
   import { type RaumBitmap, drachenRaumBild, drachenRaumBildSofort, eiRaumBild, eiRaumBildSofort } from '../lib/drachenbilder.ts';
-  import { type Lage, type Rechteck, drachenRahmen, objektZ, stabilerWert } from '../raeume/geometrie.ts';
+  import { type Lage, type Rechteck, drachenRahmen, inGrenzen, objektZ, stabilerWert } from '../raeume/geometrie.ts';
   import { figurSchatten, objektEbene, schattenEbene, umfangMitSchatten } from '../raeume/ebenen.ts';
   import SchattenEbenen from './SchattenEbenen.svelte';
   import type { DrachenObjekt, EiObjekt } from '../raeume/typen.ts';
@@ -51,7 +51,8 @@
     const bx = o.art !== 'drache' ? bitmap.boden[0]
       : o.ausrichten === 'mitte' ? bitmap.mitteX
         : o.ausrichten === 'auge' && bitmap.auge ? bitmap.auge[0] : bitmap.boden[0];
-    return drachenRahmen(o.x, o.y, bitmap.breite, bitmap.hoehe, [bx, bitmap.boden[1]], spiegeln);
+    const r = drachenRahmen(o.x, o.y, bitmap.breite, bitmap.hoehe, [bx, bitmap.boden[1]], spiegeln);
+    return o.art === 'drache' ? inGrenzen(r, o.grenzen) : r;
   });
 
   /** Schatten-Ebenen: Kontaktschatten unter der Auflage, optional Schlagschatten (nicht beim Porträt). */

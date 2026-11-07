@@ -29,6 +29,7 @@
   const gold = (n: number) => Math.round(n).toLocaleString('de-DE');
   const ZURUECK_NAME: Record<RaumId, string> = {
     hof: 'Übersicht', stall: 'Stall', bruthaus: 'Bruthaus', labor: 'Labor', kontor: 'Kontor', stadt: 'Stadt', box: 'Box',
+    haendlerhof: 'Händlerhof',
   };
 </script>
 
@@ -51,7 +52,7 @@
       <button
         type="button"
         class="leistenknopf"
-        aria-current={szene?.raum === n.raum ? 'page' : undefined}
+        aria-current={szene?.raum === n.raum || (szene?.raum === 'haendlerhof' && n.raum === 'stadt') ? 'page' : undefined}
         title="{n.name} (Taste {n.taste})"
         onclick={() => oberflaeche.betrete(n.raum)}
       >

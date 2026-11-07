@@ -7,6 +7,19 @@ Anker, die mit „@“ beginnen, sind freie Positionen mit eigenem x, y, masssta
 
 from __future__ import annotations
 
+from layout import STALL_GEMESSEN, drachen_massstab
+
+# Art der Spike-Drachen (assets/drachen) für den Darstellungsmaßstab der Nahräume (layout.drachen_massstab)
+_ART = {"aschherz": "glutdrache", "funkenfeder": "funkendrache", "moosschwinge": "wyvern", "steinklaue": "lindwurm",
+        "wolkensang": "himmelsdrache", "referenz-himmelsdrache": "himmelsdrache", "referenz-glutdrache": "glutdrache"}
+
+
+def _nah(name: str, raum: str = "nah", **extra) -> dict:
+    """Drache im Darstellungsmaßstab seiner Art (Mischlinge Glut × Funken: Mittel der Längen)."""
+    art = _ART.get(name)
+    m = drachen_massstab(raum, art) if art else (drachen_massstab(raum, "glutdrache") + drachen_massstab(raum, "funkendrache")) / 2
+    return {"drache": name, "faktor": round(m, 4), **extra}
+
 GERAETE_LABOR = {
     "blutprobenkasten": {"requisite": "blutprobenkasten"},
     "pigmentprisma": {"requisite": "pigmentprisma"},
@@ -64,15 +77,23 @@ SZENEN["hof-winter-stufe3"] = {"raum": "hof", "hg": "1", "jahreszeit": "winter",
 _STALL_DRACHEN = ["aschherz", "funkenfeder", "moosschwinge", "glutfunke", "kupferglanz", "steinklaue", "wolkensang",
                   "aschherz"]
 _FUTTER = ["hammel", "beeren", "fisch", "kohle", "erz", "hammel", "fisch", "leer"]
-for _s, _n in ((1, 3), (2, 5), (3, 5)):
+for _s in (1, 2, 3):
+    _n = len(STALL_GEMESSEN[_s]["boxen"])
     _b = {}
     for _i in range(1, _n + 1):
         if _i < _n or _s == 1:
-            _b[f"box-{_i}"] = {"drache": _STALL_DRACHEN[_i - 1]}
+            # der zweite frisst: Auge über dem Trog, hinter ihm
+            _b[f"{'fressen' if _i == 2 else 'box'}-{_i}"] = _nah(_STALL_DRACHEN[_i - 1])
         _b[f"trog-{_i}"] = {"requisite": "trog", "variante": _FUTTER[_i - 1]}
-    _b["pfleger"] = {"figur": "jost"}
+    _b["tafel"] = {"requisite": "schiefertafel"}
+    _b["person-1"] = {"figur": "jost"}
     SZENEN[f"stall-{_s}"] = {"raum": "stall", "hg": str(_s), "belegung": _b,
-                             "titel": f"Stall Stufe {_s} – Drachen im Weltmaßstab, Tröge, Pfleger"}
+                             "titel": f"Stall Stufe {_s} – Drachen im Darstellungsmaßstab (nah), Tröge vorn in der Box"}
+
+# ------------------------------------------------------------------ Händlerhof
+SZENEN["haendlerhof"] = {"raum": "haendlerhof", "hg": "1", "titel": "Händlerhof – drei Drachen im Angebot, Händlerin",
+                         "belegung": {"platz-1": _nah("moosschwinge"), "platz-2": _nah("aschherz", spiegeln=True),
+                                      "platz-3": _nah("funkenfeder"), "haendlerin": {"figur": "haendlerin"}}}
 
 # ------------------------------------------------------------------ Boxansicht
 for _s in (1, 2, 3):
@@ -84,22 +105,22 @@ for _s in (1, 2, 3):
 
 # ------------------------------------------------------------------ Bruthaus
 _SCHALEN = [[196, 120, 80], [120, 150, 170], [215, 200, 150], [150, 90, 120], [110, 140, 90], [220, 170, 100]]
-for _s, _n, _feuer, _v in ((1, 2, "feuerbecken", "schwach"), (2, 4, "feuerbecken", "mittel"), (3, 6, "ofen", "stark")):
-    _b = {"feuer": {"requisite": _feuer, "variante": _v}, "thermometer": {"requisite": "thermometer"},
+for _s, _n, _feuer, _v in ((1, 2, "flammen", "schwach"), (2, 4, "flammen", "mittel"), (3, 6, "flammen", "stark")):
+    _b = {"feuer": {"requisite": _feuer, "variante": _v}, "thermometer": {"requisite": "thermometer-gemalt"},
           "schierlampe": {"requisite": "schierlampe"}}
     for _i in range(1, _n + 1):
         _b[f"nest-{_i}"] = {"requisite": "nest"}
         if _i != 2:
             _b[f"ei-{_i}"] = {"ei": _SCHALEN[_i - 1]}
-    _b["schluepfling-2"] = {"drache": "funkenfeder", "faktor": 0.35}
+    _b["schluepfling-2"] = {"drache": "funkenfeder", "faktor": round(drachen_massstab("brut", "funkendrache") * 0.35, 4)}
     SZENEN[f"bruthaus-{_s}"] = {"raum": "bruthaus", "hg": str(_s), "belegung": _b,
-                                "titel": f"Bruthaus Stufe {_s} – {_n} Nester, {_feuer} {_v}, Eier (Platzhalter)",
+                                "titel": f"Bruthaus Stufe {_s} – {_n} Nester, Flammen {_v}, Thermometer, Eier (Platzhalter)",
                                 "licht": [{"x": 0.49, "y": 0.47, "farbe": [255, 160, 70],
                                            "staerke": {"schwach": 0.06, "mittel": 0.14, "stark": 0.24}[_v]}]}
 
 # ------------------------------------------------------------------ Kontor
 for _s, _post in ((1, "wenig"), (2, "mittel"), (3, "viel")):
-    _b = {"post": {"requisite": "post", "variante": _post}}
+    _b = {"post": {"requisite": "post", "variante": _post}, "abreisskalender": {"requisite": "abreisskalender"}}
     for _j, _p in enumerate(["gold", "silber", "bronze", "silber"][: _s + 1], start=1):
         _b[f"pokal-{(_j - 1) // 3 + 1}-{(_j - 1) % 3 + 1}"] = {"requisite": "pokal", "variante": _p}
     for _j, _r in enumerate(["blau", "rot", "gelb", "blau", "blau"][: _s + 2], start=1):
@@ -108,10 +129,11 @@ for _s, _post in ((1, "wenig"), (2, "mittel"), (3, "viel")):
                               "titel": f"Kontor Stufe {_s} – Poststapel {_post}, Pokale, Rosetten"}
 
 # ------------------------------------------------------------------ Stadt
-SZENEN["stadt"] = {"raum": "stadt", "hg": "1", "titel": "Stadt – Gehege mit 4 Drachen, Händler, Bewerber, Schaufenster",
+SZENEN["stadt"] = {"raum": "stadt", "hg": "1", "titel": "Stadt – leeres Gehege, Händler, Bewerber, Schaufenster, Aushänge",
                    "belegung": {
-                       "drache-1": {"drache": "moosschwinge"}, "drache-2": {"drache": "glutfunke", "spiegeln": True},
-                       "drache-3": {"drache": "funkenfeder"}, "drache-4": {"drache": "kupferglanz", "spiegeln": True},
+                       "plakat-1": {"requisite": "aushang", "variante": "rennen"},
+                       "plakat-2": {"requisite": "aushang", "variante": "schau"},
+                       "plakat-3": {"requisite": "aushang", "variante": "rennen"},
                        "drachenhaendler": {"figur": "drachenhaendler"}, "geraetehaendler": {"figur": "geraetehaendler"},
                        "bewerber-1": {"figur": "rudi"}, "bewerber-2": {"figur": "marga"},
                        "bewerber-3": {"figur": "wendel"},
@@ -129,20 +151,20 @@ for _s in (1, 2, 3):
                                          "beide Wissenschaftler"}
     VOLL[f"labor-{_s}-voll-sprites"] = {"raum": "labor", "hg": str(_s), "belegung": GERAETE_LABOR,
                                         "titel": f"Labor Stufe {_s} – Worst Case nur mit Sprites (Verfahren B)"}
-for _s, _n, _feuer in ((1, 2, "feuerbecken"), (2, 4, "feuerbecken"), (3, 6, "ofen")):
-    _b = {"feuer": {"requisite": _feuer, "variante": "stark"}, "thermometer": {"requisite": "thermometer"},
+for _s, _n, _feuer in ((1, 2, "flammen"), (2, 4, "flammen"), (3, 6, "flammen")):
+    _b = {"feuer": {"requisite": _feuer, "variante": "stark"}, "thermometer": {"requisite": "thermometer-gemalt"},
           "schierlampe": {"requisite": "schierlampe"}}
     for _i in range(1, _n + 1):
         _b[f"nest-{_i}"] = {"requisite": "nest"}
         if _i < _n:                       # ein Nest hält ein Ei oder einen Schlüpfling
             _b[f"ei-{_i}"] = {"ei": _SCHALEN[_i - 1]}
-    _b[f"schluepfling-{_n}"] = {"drache": "glutfunke", "faktor": 0.4}
+    _b[f"schluepfling-{_n}"] = {"drache": "glutfunke", "faktor": round(drachen_massstab("brut", "glutdrache") * 0.4, 4)}
     VOLL[f"bruthaus-{_s}-voll"] = {"raum": "bruthaus", "hg": str(_s), "belegung": _b,
                                    "titel": f"Bruthaus Stufe {_s} – Worst Case: {_n} Nester mit Eiern, Schlüpfling, "
                                             "Schierlampe, Feuer stark",
                                    "licht": [{"x": 0.49, "y": 0.47, "farbe": [255, 160, 70], "staerke": 0.24}]}
 for _s in (1, 2, 3):
-    _b = {"post": {"requisite": "post", "variante": "viel"}}
+    _b = {"post": {"requisite": "post", "variante": "viel"}, "abreisskalender": {"requisite": "abreisskalender"}}
     for _f in (1, 2, 3):
         for _j, _p in enumerate(("gold", "silber", "bronze"), start=1):
             _b[f"pokal-{_f}-{_j}"] = {"requisite": "pokal", "variante": _p}
@@ -150,19 +172,26 @@ for _s in (1, 2, 3):
         for _j, _f in enumerate(("blau", "rot", "gelb", "blau"), start=1):
             _b[f"rosette-{_r}-{_j}"] = {"requisite": "rosette", "variante": _f}
     VOLL[f"kontor-{_s}-voll"] = {"raum": "kontor", "hg": str(_s), "belegung": _b,
-                                 "titel": f"Kontor Stufe {_s} – Worst Case: 9 Pokale, 8 Rosetten, Poststapel hoch"}
+                                 "titel": f"Kontor Stufe {_s} – Worst Case: 9 Pokale, 8 Rosetten, Poststapel hoch, Kalender"}
 for _s, _n in ((1, 3), (2, 5), (3, 8)):
-    _b = {f"box-{_i}": {"drache": "aschherz"} for _i in range(1, _n + 1)}
+    # größte Art in jeder Box, dazu die Notunterbringung im Gang, Tafel, Stallbursche und Coach
+    _b = {f"box-{_i}": _nah("referenz-himmelsdrache") for _i in range(1, _n + 1)}
     _b.update({f"trog-{_i}": {"requisite": "trog", "variante": "hammel"} for _i in range(1, _n + 1)})
-    _b["pfleger"] = {"figur": "jost"}
+    _b.update({"not-1": _nah("aschherz"), "tafel": {"requisite": "schiefertafel"}, "person-1": {"figur": "jost"},
+               "person-2": {"figur": "wendel"}})
     VOLL[f"stall-{_s}-voll"] = {"raum": "stall", "hg": str(_s), "belegung": _b,
-                                "titel": f"Stall Stufe {_s} – Worst Case: {_n} Glutdrachen (größte Art), Tröge, Pfleger"}
+                                "titel": f"Stall Stufe {_s} – Worst Case: {_n} Himmelsdrachen (größte Art), Tröge, "
+                                         "Notunterbringung, Tafel, Personal"}
+VOLL["haendlerhof-voll"] = {"raum": "haendlerhof", "hg": "1", "titel": "Händlerhof – Worst Case: 4 große Drachen",
+                            "belegung": {"platz-1": _nah("referenz-himmelsdrache"),
+                                         "platz-2": _nah("referenz-glutdrache", spiegeln=True),
+                                         "platz-3": _nah("referenz-himmelsdrache"),
+                                         "platz-4": _nah("referenz-glutdrache", spiegeln=True),
+                                         "haendlerin": {"figur": "haendlerin"}}}
 for _s in (1, 2, 3):
     VOLL[f"box-{_s}-voll"] = {**SZENEN[f"box-{_s}"], "titel": f"Boxansicht Stufe {_s} – Worst Case: alle Gegenstände"}
-VOLL["stadt-voll"] = {**SZENEN["stadt"], "titel": "Stadt – Worst Case: 4 Drachen, Händler, Bewerber, Schaufenster"}
+VOLL["stadt-voll"] = {**SZENEN["stadt"], "titel": "Stadt – Worst Case: Händler, Bewerber, Schaufenster, drei Aushänge"}
 VOLL["stadt-voll"]["belegung"] = {**SZENEN["stadt"]["belegung"],
-                                  "drache-1": {"drache": "aschherz"}, "drache-2": {"drache": "aschherz"},
-                                  "drache-3": {"drache": "aschherz"}, "drache-4": {"drache": "aschherz"},
                                   "schaufenster-4": {"sprite": "labor/messstand", "welt": {"h": 300},
                                                      "ohne_schatten": True},
                                   "schaufenster-5": {"sprite": "bruthaus/schierlampe", "welt": {"h": 150},

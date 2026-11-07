@@ -1,0 +1,12 @@
+{
+  "bild": "aushang-zettel",
+  "ziel": "stadt/aushang-zettel",
+  "seed": 1,
+  "breite": 768,
+  "hoehe": 1024,
+  "transparent": true,
+  "referenzen": [],
+  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+  "prompt": "This is an RGBA format image with transparency. Hand-painted 2D game art in a warm storybook illustration style with soft painterly shading and crisp detail, lit from the top-left by warm afternoon sunlight, rich but gentle colours, like a painted scene from a 1990s fantasy management game. Seen straight from the front, flat, not rotated, like an object hanging on a wall in a frontal stage view. Only this single object, isolated, nothing else: no wall, no shadow. Centered with margin. A small notice of torn cream-coloured paper with ragged edges, fixed at the top with one iron nail, slightly crumpled, a small dark red wax seal at the bottom corner, the rest of the paper completely blank. Absolutely no text, no letters, no numbers anywhere. The image has an alpha channel and a transparent background.",
+  "dauer": 4.1
+}

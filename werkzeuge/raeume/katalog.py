@@ -515,3 +515,164 @@ _add("ausblick-sommer-v2", Bild("kontor/ausblick-sommer", "A painted landscape f
                                 "gentle green valley with a meadow, a few round trees and rolling hills under a blue "
                                 "summer sky with small white clouds. No window, no frame, no border, no buildings.",
                                 breite=768, hoehe=1024, seeds=[1, 2]))
+
+# ================================================================ Nachbesserung nach dem Feedback (2026-11-07)
+# Drachen sind die Hauptdarsteller: Ställe mit Boxen, in die der größte Drache passt (layout.py, Blockout-Skizzen
+# skizze-stall-breit-<stufe>), der Händlerhof als Nahraum beim Drachenhändler, gemalte Wert-Requisiten (Aushänge,
+# Schiefertafel, Flammen, Abreißkalender).
+_STIL_SKIZZE = ("Hand-painted 2D game art in a warm storybook illustration style with soft painterly shading and crisp "
+                "detail, warm light from the left, rich but gentle colours, like a painted scene from a 1990s fantasy "
+                "management game.")
+_SKIZZE = "Turn this rough blockout sketch into a detailed painting with exactly the same layout and proportions: "
+_SKIZZE_STIL = ("Image 1 is a rough blockout sketch of the layout, image 2 shows the stable whose style, materials, "
+                "colours and details must be kept. Paint the stable of image 2 with exactly the layout and proportions "
+                "of the sketch in image 1: ")
+_STALL_LEER = "The stalls are completely empty: no animals, no troughs, no buckets, no people."
+_STALL_BREIT = {
+    1: ("a wide panoramic view of the interior of a simple wooden dragon stable. Along the back wall three very wide "
+        "open-fronted stalls side by side, each much wider than high, separated by thick rough wooden posts with "
+        "low wooden half-doors folded back against the posts; each stall has a back wall of rough horizontal wooden "
+        "planks and clean golden straw on its floor. A heavy wooden beam runs above the stall openings, rough timber "
+        "ceiling beams above. Whitewashed plaster walls with wooden wainscoting at the far left and right ends, a few "
+        "hay bales at the right end. A wide aisle of packed earth in front."),
+    2: ("a wide panoramic view of the interior of a well-kept half-timbered dragon stable. Along the back wall five "
+        "very wide open-fronted stalls side by side, each much wider than high, separated by heavy oak posts, oak "
+        "half-doors with brass fittings folded back against the posts, whitewashed plaster panels between dark "
+        "timber beams above the stalls, a simple iron lantern hanging in the middle of each stall opening, dark "
+        "plastered back walls inside the stalls and clean golden straw on their floors, a heavy oak beam above the "
+        "openings, whitewashed timber-framed end walls at the far left and right, and a packed earth aisle with a "
+        "few flagstones in front."),
+    3: ("a wide panoramic view of the interior of a grand stone dragon stable hall. Along the back wall {n} very wide "
+        "open-fronted stalls side by side under wide, flat stone arches, pale dressed stone pillars between them with "
+        "blue banners with a golden emblem, polished oak half-doors with brass fittings folded back against the "
+        "pillars, a brass lantern hanging at the top of each arch, dark stone back walls inside the stalls and clean "
+        "golden straw on their floors, and a wide flagstone aisle in front."),
+}
+_STALL_VORBILD = {1: "spike:stall-innen-1-v2-s2", 2: "stall-2-fuenf-s1", 3: "stall-3-acht-skizze-s3"}
+for _s, _text in _STALL_BREIT.items():
+    _ziel = f"stall/stall-breit-{_s}"
+    ZIELE[_ziel] = ("panorama", 0)
+    _t = _text.format(n="eight")
+    _groesse = {1: 3024, 2: 4656, 3: 7104}[_s]
+    _add(f"stall-breit-{_s}", Bild(_ziel, _SKIZZE + _t + " " + _STALL_LEER + " " + _STIL_SKIZZE, breite=_groesse,
+                                   hoehe=928, referenzen=[f"skizze-stall-breit-{_s}"], seeds=[1, 2], diff_max=999))
+    _add(f"stall-breit-{_s}-vorbild", Bild(_ziel, _SKIZZE_STIL + _t + " " + _STALL_LEER + " " + _STIL_SKIZZE,
+                                           breite=_groesse, hoehe=928,
+                                           referenzen=[f"skizze-stall-breit-{_s}", _STALL_VORBILD[_s]], seeds=[1, 2],
+                                           diff_max=999))
+# Steinstall in zwei Hälften (je vier Boxen mit beiden Stirnwänden), zusammengesetzt am mittleren Pfeiler
+ZIELE["stall/stall-breit-3-haelfte"] = ("panorama", 0)
+_add("stall-breit-3-haelfte", Bild("stall/stall-breit-3-haelfte", _SKIZZE + _STALL_BREIT[3].format(n="four") + " " +
+                                   _STALL_LEER + " " + _STIL_SKIZZE, breite=3840, hoehe=928,
+                                   referenzen=["skizze-stall-breit-3-haelfte"], seeds=[1, 2, 3], diff_max=999))
+
+ZIELE["haendlerhof/haendlerhof"] = ("panorama", 0)
+_HOF_TEXT = ("the sales paddock of a dragon dealer at the edge of a small medieval market town on a sunny day, seen "
+             "frontally like a theatre stage. On the left a big red wooden barn with a dark shingle roof and a carved "
+             "wooden dragon sign above its wide open dark doorway; a sturdy wooden rail fence runs across the back of "
+             "a wide sandy paddock with trampled straw; behind the fence a green meadow, leafy trees and a few "
+             "half-timbered houses; a hay bale and a wooden water trough stand at the fence on the right. The sandy "
+             "ground in front is wide, open and completely empty: no animals, no people. ")
+_add("haendlerhof", Bild("haendlerhof/haendlerhof", _SKIZZE + _HOF_TEXT + _STIL_SKIZZE, breite=2560, hoehe=928,
+                         referenzen=["skizze-haendlerhof"], seeds=[1, 2, 3], diff_max=999))
+_add("haendlerhof-vorbild", Bild(
+    "haendlerhof/haendlerhof", "Image 1 is a rough blockout sketch of the layout, image 2 shows the market square of "
+    "the same town with the red barn of the dragon dealer on the left; keep its painting style, light and the look of "
+    "the barn. Paint with exactly the layout and proportions of the sketch in image 1: " + _HOF_TEXT + _STIL_SKIZZE,
+    breite=2560, hoehe=928, referenzen=["skizze-haendlerhof", "markt-ohne-schrift-s1"], seeds=[1, 2], diff_max=999))
+
+# Aushänge am Anschlagbrett (Text setzt die App in einer passenden Schrift auf die leere Fläche)
+_KEIN_TEXT = " Absolutely no text, no letters, no numbers anywhere."
+for _id, _text in {
+    "aushang-schau": ("An old parchment tournament poster: a slightly curled sheet of yellowed paper fixed at the top "
+                      "with two iron nails, at the top a woodcut illustration in black ink of a proud dragon standing "
+                      "in profile inside a decorative frame, below it a large completely blank area of paper, at the "
+                      "bottom a red wax seal with a short crimson ribbon."),
+    "aushang-rennen": ("An old parchment race poster: a slightly curled sheet of yellowed paper fixed at the top with "
+                       "two iron nails, at the top a woodcut illustration in black ink of a dragon flying over hills "
+                       "with little flags, below it a large completely blank area of paper, at the bottom a dark blue "
+                       "wax seal with a short blue ribbon."),
+    "aushang-zettel": ("A small notice of torn cream-coloured paper with ragged edges, fixed at the top with one iron "
+                       "nail, slightly crumpled, a small dark red wax seal at the bottom corner, the rest of the paper "
+                       "completely blank."),
+}.items():
+    ZIELE[f"stadt/{_id}"] = ("sprite", 300)
+    _add(_id, Bild(f"stadt/{_id}", _text + _KEIN_TEXT, kamera="wand", transparent=True, breite=768, hoehe=1024,
+                   seeds=[1, 2, 3]))
+
+# Schiefertafel im Stall (Wochenprogramm; die Kreideschrift setzt die App)
+ZIELE["stall/schiefertafel"] = ("sprite", 320)
+_add("schiefertafel", Bild("stall/schiefertafel", "A small school slate in a simple worn wooden frame, hanging from an "
+                           "iron nail on a short string, the dark grey slate surface is completely clean and empty with "
+                           "only faint chalk smudges, a stub of white chalk lies on the bottom edge of the frame."
+                           + _KEIN_TEXT, kamera="wand", transparent=True, breite=1024, hoehe=896, seeds=[1, 2, 3]))
+
+# Flammen für das Feuerbecken im Bruthaus: drei Stärken, je Seed ein Einzelbild für das Flackern
+for _id, _wie in {
+    "flammen-schwach": "a few small, low flickering flames, dark orange and red, barely rising",
+    "flammen-mittel": "a lively cluster of orange and yellow flames of medium height",
+    "flammen-stark": "a tall roaring cluster of bright yellow and orange flames with a few sparks",
+}.items():
+    ZIELE[f"bruthaus/{_id}"] = ("sprite", 380)
+    _add(_id, Bild(f"bruthaus/{_id}", f"Only the flames of a fire, seen from the front: {_wie}, rising from a wide "
+                   "flat base, with soft glowing edges. Isolated flames only: no wood, no logs, no coals, no bowl, "
+                   "no ground, no smoke.", kamera="", transparent=True, breite=1024, hoehe=768, seeds=[1, 2, 3, 4]))
+
+# Abreißkalender im Kontor (Woche und Jahr setzt die App auf das leere Blatt)
+ZIELE["kontor/abreisskalender"] = ("sprite", 300)
+_add("abreisskalender", Bild("kontor/abreisskalender", "A wall-mounted tear-off calendar: a small carved dark wooden "
+                             "board with a little painted landscape vignette at the top and a thick pad of cream paper "
+                             "sheets fixed below it with two brass clips, the top sheet is completely blank, a small "
+                             "iron ring at the top for hanging." + _KEIN_TEXT, kamera="wand", transparent=True,
+                             breite=768, hoehe=1024, seeds=[1, 2, 3]))
+
+# Wert-Requisiten, die aus einem Rohbild abgeleitet werden (aufbereiten.NACHBEARBEITUNG): Thermometer mit leerer Röhre
+# und mit voller Säule (deckungsgleich), weitere Einzelbilder der Flammen (Seeds desselben Eintrags)
+_ziele("sprite", 600, "bruthaus/thermometer-leer", "bruthaus/thermometer-voll")
+_ziele("sprite", 380, *(f"bruthaus/flammen-{s}-{n}" for s in ("schwach", "mittel", "stark") for n in (2, 3)))
+# v2 des Steinstalls: offene Bögen ohne Türen (die Türen der ersten Fassung ragten weit in die Boxen)
+ZIELE["stall/stall-breit-3-offen"] = ("panorama", 0)
+_add("stall-breit-3-offen", Bild(
+    "stall/stall-breit-3-offen", _SKIZZE + "a wide panoramic view of the interior of a grand stone dragon stable hall. "
+    "Along the back wall four very wide open-fronted stalls side by side under wide, flat stone arches; the arches are "
+    "completely open, without any doors or gates. Pale dressed stone pillars with a stone plinth stand between the "
+    "stalls, each with a blue banner with a golden emblem, a brass lantern hangs at the top of each arch, dark stone "
+    "back walls inside the stalls and clean golden straw on their floors, and a wide flagstone aisle in front. " +
+    _STALL_LEER + " " + _STIL_SKIZZE, breite=3840, hoehe=928, referenzen=["skizze-stall-breit-3-offen"],
+    seeds=[1, 2, 3, 4], diff_max=999))
+
+# Anschlagbrett der Stadt leer malen (die App hängt gemalte Aushänge darauf): Bearbeitung eines Ausschnitts des Markts,
+# der in app_liefern.py nur innerhalb der Brettfläche zurück in das Panorama gesetzt wird (FLICKEN)
+ZIELE["stadt/brett-leer"] = ("ausschnitt", 0)
+_add("stadt-brett-leer", Bild(
+    "stadt/brett-leer", "Remove all the papers, notes and the small map from the wooden notice board, so that its "
+    "panel is completely empty: plain weathered wooden planks. Keep everything else exactly the same: the frame, the "
+    "posts, the background, the light and the painting style.", breite=1664, hoehe=928,
+    referenzen=["ausschnitt:stadt/markt:1480,450,1880,675"], seeds=[1, 2, 3], geaendert_min=0.003, diff_max=40))
+
+# Boxansicht im Bruthaus (Schlüpfling im Nest) und auf der Sonnenwiese (Ruheständler): Bearbeitung der Stall-Box, damit
+# Wandbrett, Rückwand und Bodenfläche an denselben Stellen bleiben (die Anker von box-stall gelten weiter)
+ZIELE["box/box-nest"] = ("hintergrund", 0)
+ZIELE["box/box-wiese"] = ("hintergrund", 0)
+_add("box-nest", Bild(
+    "box/box-nest", "Turn this stable box into a cosy nook of a dragon hatchery: exactly the same composition, viewpoint "
+    "and layout, the same small window, the same short shelf on the left wall and the same hay rack. The plank walls "
+    "become warm red brick walls with dark timber posts, the floor is covered with thick soft golden straw and a few "
+    "loose feathers, and a warm orange glow falls in from the left as from a fire just outside the picture. Completely "
+    "empty: no nest, no eggs, no animals, no people. Same painting style.", **BREIT, referenzen=["@box/box-1"],
+    seeds=[1, 2, 3]))
+_add("box-wiese", Bild(
+    "box/box-wiese", "Turn this stable box into an open wooden field shelter on a sunny meadow where old dragons rest: "
+    "exactly the same composition, viewpoint and layout, the same plank back wall with the small window, the same short "
+    "shelf on the left wall and the same hay rack, but the shelter is open to the front and the sides show the bright "
+    "summer meadow outside, the floor is green grass with clover, daisies and a few wildflowers, a flat sun-warmed rock "
+    "lies at the back right, and bright warm sunlight falls in. Completely empty: no animals, no people. Same painting "
+    "style.", **BREIT, referenzen=["@box/box-1"], seeds=[1, 2, 3]))
+# v2: Fassung 1 malte ein offenes Feuer auf das Stroh in der Ecke – nur warmes Licht, kein Feuer im Bild
+_add("box-nest-v2", Bild(
+    "box/box-nest", "Turn this stable box into a cosy nook of a dragon hatchery: exactly the same composition, viewpoint "
+    "and layout, the same small window, the same short shelf on the left wall and the same hay rack. The plank walls "
+    "become warm red brick walls with dark timber posts, the floor is covered with thick soft golden straw and a few "
+    "loose feathers, and the whole room is bathed in a warm orange evening light. No fire, no flames, no lamps. "
+    "Completely empty: no nest, no eggs, no animals, no people. Same painting style.", **BREIT,
+    referenzen=["@box/box-1"], seeds=[1, 2, 3]))

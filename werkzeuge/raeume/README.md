@@ -26,16 +26,17 @@ Gestufte Ketten (Stufe 1 → 2 → 3, Sommer → Winter) entstehen in mehreren L
 | `bausteine.py` | Stil-Satz, Kamera-Bausteine (`hof`, `gebaeude`, `hof-objekt`, `innen`, `strasse`, `objekt`, `wand`, `figur`), Vorlagen für Bearbeitungen (Ausbau, Rückbau, Winter, Jahreszeit, Inhalt, Variante, Porträt), `Bild`-Datenklasse, Referenzen auflösen |
 | `katalog.py` | **alle Prompts als Daten** je Raum; `ZIELE` (Export-Ziel → Art, Kantenlänge) |
 | `erzeugen.py` | Erzeugung; JSON neben jedem Bild (Prompt, Seed, Größe, Referenzen, Modell, Dauer, Urteil des Nieten-Filters) |
-| `skizzen.py` | Blockout-Skizzen als Referenz, wo der Text die Proportionen nicht trägt (breite Box, Stall mit 8 Boxen) |
+| `skizzen.py` | Blockout-Skizzen als Referenz, wo der Text die Proportionen nicht trägt (breite Box, breite Ställe, Händlerhof) |
+| `layout.py` | Geometrie der breiten Ställe (geplant für die Skizze, gemessen am Bild: `STALL_GEMESSEN`), Händlerhof, Darstellungsmaßstab der Drachen (Spiegel von `drachenmassstab.ts` der App) |
 | `kontaktbogen.py`, `waehlen.py`, `auswahl.json` | Sichtung und Auswahl als Daten (Ziel → Rohbild bzw. `spike:<stem>`); `insitu/<raum>/<hg>/<anker>`: Hand-Auswahl oder `-` = Rückfall auf das Sprite |
-| `aufbereiten.py` | Zuschnitt (Bühne 1600 × 900, Panorama Höhe 900), Alpha-Bereinigung, Fußpunkt/Standfläche/Schwerpunkt, WebP; `--aufraeumen` |
-| `ebenen.py` | **Ebenenpaar** Objekt + Schatten: Schatten-Ebene eines Sprites aus Alphakanal und Lichtrichtung (Schlag- und Kontaktschatten als Abdunklungsfaktor) |
+| `aufbereiten.py` | Zuschnitt (Bühne 1600 × 900, Panorama Höhe 900), Alpha-Bereinigung, Fußpunkt/Standfläche/Schwerpunkt, WebP; Panoramen aus zwei Rohbildern mit Naht (`NAEHTE`, Auswahl „a+b“); Nachbearbeitung je Ziel (`NACHBEARBEITUNG`: Flammen freistellen, Thermometer leer/voll); `--aufraeumen` |
+| `ebenen.py` | **Ebenenpaar** Objekt + Schatten: Schatten-Ebene eines Sprites aus Alphakanal und Lichtrichtung (Schlag- und Kontaktschatten als Abdunklungsfaktor); Lichtart `wand` für Hängendes (versetzter weicher Schatten auf der Wand) |
 | `insitu.py` | Verfahren A: Zielrahmen, Registrierung (Phasenkorrelation), Differenzmaske, Trennung in Objekt- und Schatten-Ebene, Nieten-Filter mit Maßstabsprüfung, Rückfall auf das Sprite |
 | `raeume.py` | **Raumbeschreibungen als Daten** (Anker je Hintergrundvariante, Masken, Hotspots, Licht, Weltmaßstab) → `export/<raum>.json` |
 | `anker.py` | Raster zum Ablesen; Anker per lokaler Korrelation auf eine Bearbeitung übertragen; Anker eines Raums anzeigen |
 | `probebild.py`, `probeszenen.py` | Probebilder aus dem Export (dieselbe Darstellung wie die Bühne); Szenen und Worst-Case-Belegungen |
 | `pruefen.py` | Überlappungsprüfung, Worst-Case-Probebilder, Nachweis zum Spike-Fehler |
-| `app_liefern.py` | Lieferung in die App (Schlüssel der App, Ebenenpaare, `schattenVersatz`, In-situ-Anker) |
+| `app_liefern.py` | Lieferung in die App (Schlüssel der App, Ebenenpaare, `schattenVersatz`, In-situ-Anker, `FLICKEN`: bearbeitete Ausschnitte nur innerhalb eines Rechtecks zurück in einen Hintergrund) |
 
 Nicht versioniert: `roh/verworfen/`, `roh/insitu/*.png`, Diagnose- und Kontaktbögen, `logs/`. Ausgewählte Rohbilder liegen als WebP in `roh/` (Referenzen für weitere Bearbeitungen); alles lässt sich über Prompt und Seed neu erzeugen.
 
@@ -53,13 +54,20 @@ Pixel je Welteinheit (E) des Drachen-Renderers, gemessen an gemalten Bezugsgrö�
 
 | Raum | App-Weltmaßstab | Bezug |
 |---|---|---|
-| Stall 1–3 | 0,78 | Fachwerkstall (5 Boxen) × 1,054 und Steinstall (8 Boxen) × 1,18 vergrößert, damit die Boxöffnung wie im Holzstall misst |
+| Stall 1–3 | 0,78 (Drachen: Raumklasse `nah`) | breite Boxen (Öffnung 600–700 px) für den größten Drachen; Panoramen 2933, 4516, 6888 px |
+| Händlerhof | 0,78 (Drachen: `nah`) | Menschen ≈ 410 px, Zaun ≈ 1,2 m; Panorama 2483 px |
 | Labor 1/2, 3 | 0,78, 0,60 | Tischhöhe (Hinterkante bis Boden) 220 bzw. 168 px; Figuren nach der Tischvorderkante 380–400 px |
 | Kontor | 0,78 | Wandtäfelung 0,9 m = 225 px |
-| Bruthaus | 1,5 | Nahansicht nach der Platzhalter-Skizze der App (Eier gut sichtbar; bewusst vergrößert) |
-| Boxansicht | 1,3 | breite Box, Drache ≈ 690 px |
+| Bruthaus | 1,5 (Schlüpflinge: `brut`) | Nahansicht nach der Platzhalter-Skizze der App (Eier gut sichtbar; bewusst vergrößert) |
+| Boxansicht | 1,3 (Drachen: `box`) | breite Box; Funkendrache ≈ 720 px |
 | Stadt | 0,33 | Panorama; Bank 1,8 m = 170 px, Menschen ≈ 165 px |
 | Übersicht | 0,15 | Kartenmaßstab |
+
+**Drachen sind die Hauptdarsteller:** In Räumen mit Raumklasse folgen sie nicht dem Weltmaßstab, sondern einem
+zentralen Darstellungsmaßstab je Art (App: `packages/app/src/raeume/drachenmassstab.ts`, hier gespiegelt in
+`layout.drachen_massstab`): erwachsener Funkendrache im Nahraum 500 px, größere Arten gedämpft mit dem Exponenten 0,6
+(Himmelsdrache 654 px), höchstens 800 px. In den Probeszenen tragen Drachen-Anker deshalb `massstab` 1 und die Belegung
+den Maßstab der Art als `faktor`.
 
 ## Ebenenpaare und Überlappungen
 
@@ -68,6 +76,24 @@ Jede Requisite, Figur und jedes Gebäude kommt als **Objekt-Ebene** (nur Objektp
 - **Sprites (B):** Schatten-Ebene aus Alphakanal und Lichtrichtung des Raums (`ebenen.py`), relativ zum Sprite.
 - **In situ (A):** Die Objekt-Ebene enthält nur Pixel im Zielrahmen um den Anker, die sich deutlich ändern; reine Abdunklung im Sockelbereich ist Schatten; große Lücken zwischen Geräteteilen bleiben offen. Die Schatten-Ebene ist das Luminanzverhältnis bearbeitet/original, auf [0, 1] begrenzt, geglättet. Kennzahl `hintergrund_anteil` (Objektpixel, die unverändert Hintergrund zeigen) steht im Manifest. Nachweis zum Spike-Fehler (Messstand übermalt das Ei der Schierlampe): `probebilder/nachweis-labor-messstand-schierlampe.jpg`.
 - **Prüfung (`pruefen.py`):** Worst Case je Raum und Stufe (alle Geräte, Nester, Pokale …), Begrenzungen aller Objekte samt Schatten paarweise geschnitten → `probebilder/ueberlappungen.json` und je Szene ein Bogen mit den Paaren. Gefundene Konflikte wurden durch Verschieben der Anker gelöst (Sonnenwiese auf den hinteren Platz, Streifpunkte, Pfleger, Nester im Bruthaus); unsaubere Ausschnitte fallen auf das Sprite zurück.
+
+## Nachbesserung nach dem Feedback (2026-11-07)
+
+- **Ställe neu** aus Blockout-Skizzen (`layout.py`, `skizze-stall-breit-<stufe>`), Stil wie bisher: Holzstall (3 Boxen,
+  mit dem Spike-Stall als zweitem Referenzbild), Fachwerkstall (5), Steinstall (8). Der Steinstall entstand als Hälfte mit
+  vier offenen Bögen (`stall-breit-3-offen`, ohne Türen – die Türen der ersten Fassung ragten ≈ 100 px in die Boxen) und
+  wird aus zweimal derselben Hälfte mit einer Naht in der Mitte eines Pfeilers zusammengesetzt; acht Boxen am Stück
+  (7104 px) malte das Modell mit zehn statt acht Bögen.
+- **Händlerhof** (`haendlerhof`, Skizze + Markt als Stilvorbild), **Boxansichten** Nest und Sonnenwiese als Bearbeitung
+  der Stall-Box (Anker bleiben), **leeres Anschlagbrett** als geflickter Ausschnitt des Markts.
+- **Gemalte Wert-Requisiten:** Aushänge (Schau, Rennen, Zettel), Schiefertafel, Abreißkalender, Flammen in drei Stärken
+  mit je zwei bis drei Einzelbildern (dunkle Unterlagen freigestellt), Thermometer leer und voll (aus dem vorhandenen
+  Thermometer abgeleitet, deckungsgleich), Poststapel (vorhanden).
+- **Pipeline-Modell** (`raeume.py`, `probeszenen.py`): Stall, Händlerhof, Bruthaus (jetzt mit den Hintergründen und
+  Ankern der App), Kontor und Stadt folgen der App; Worst Case im Stall mit Himmelsdrachen in jeder Box.
+- **Vorsicht beim Liefern:** Ausgewählte Rohbilder liegen als WebP (q72) in `roh/`. Ein vollständiger Lauf von
+  `aufbereiten.py` und `app_liefern.py` kodiert deshalb alle älteren Bilder verlustbehaftet neu – neue Bilder nur mit
+  `--nur=…` liefern und unbeabsichtigt geänderte App-Bilder per Git zurücksetzen.
 
 ## Stand (2026-11-07)
 

@@ -112,8 +112,11 @@ export interface Aussehen {
  * Haltung eines Drachen in einer Raumansicht (ADR 0008). Kein Teil des Aussehens:
  * Die App wählt sie nach Zustand (z. B. schlafend in der Nacht, fressend am Trog), die
  * Darstellung setzt sie um. 'stehend' ist die bisherige Seitenansicht.
+ * Bewegte Posen ('fliegend', 'laufend') durchläuft die Darstellung über eine Animationsphase
+ * (z. B. Flügelschlag im Rennen); flügellose Baupläne bewegen sich mit Körperwelle
+ * (Himmelsdrache) bzw. Schlängeln und Beinarbeit (Lindwurm).
  */
-export type Pose = 'stehend' | 'liegend' | 'schlafend' | 'fressend';
+export type Pose = 'stehend' | 'liegend' | 'schlafend' | 'fressend' | 'fliegend' | 'laufend';
 
 /** Musterung der Eischale. */
 export type EiMuster = 'glatt' | 'gesprenkelt' | 'gestreift' | 'marmoriert';

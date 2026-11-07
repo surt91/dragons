@@ -44,6 +44,7 @@ Reine, deterministische Logik ohne DOM. Alles wird über `@drachen/kern` exporti
 
 1. `veranstaltungenInWoche(stand.woche)` bzw. `kalenderVorschau(stand, wochen)`.
 2. `bereiteStartVor(stand, veranstaltungId, drachenId) → { stand, vorbereitung }`: zahlt die Startgebühr, prüft das Nennungslimit (3). Die `vorbereitung` enthält alles fürs Minispiel: `drache.aussehen`, `werte` (z. B. Geschwindigkeit, Wendigkeit, Ausdauer, Masse bzw. Standardtreue, Glanz, Gelassenheit), `basiswert`, `korridor`, `gegner` (7 NPCs mit Art, Basiswert und Ergebnis), `coach` (Name, Skill, erwartetes p), `assistenzmodus`.
+   `startvorbereitung(stand, startId)` liefert dieselbe Vorbereitung für einen offenen Start später erneut (z. B. nach dem Neuladen der App).
 3. `werteStartAus(stand, startId, p)` mit `p ∈ [0, 1]` aus dem Minispiel oder `'coach'` → `{ stand, ergebnis }` mit Platz, Rangliste, Preisgeld und Ruf.
 
 Nicht ausgewertete Starts löst `beendeWoche` mit dem besten Coach auf.
@@ -54,6 +55,7 @@ Nicht ausgewertete Starts löst `beendeWoche` mit dem besten Coach auf.
 |---|---|
 | `angebotsInfo(stand, angebotId)` | was man vor dem Kauf sieht: Aussehen, grobe Art, Alter, Zertifikate, Preis |
 | `kaufeDrache(stand, angebotId)` | braucht Geld und einen freien Stallplatz |
+| `pruefeKauf(stand, angebotId)` | Grund, warum ein Kauf nicht geht, oder `null` (für Knöpfe) |
 | `verkaufspreis(stand, id)`, `verkaufeDrache(stand, id) → { stand, erloes, rufAenderung }` | Preisformel mit Marktsättigung |
 | `baueStallplatz(stand)`, `stallplatzPreis(stand)` | Ausbau der Stallungen |
 | `kaufeGeraet(stand, 'messstand' \| 'pigmentprisma' \| 'blutprobenkasten' \| 'erbfolgeAbakus')` | Geräte (`GERAETE` mit Preisen) |

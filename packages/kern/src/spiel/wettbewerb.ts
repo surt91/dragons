@@ -282,6 +282,31 @@ export function bereiteStartVor(stand: Spielstand, veranstaltungId: string, drac
 }
 
 /**
+ * Vorbereitung eines offenen Starts erneut abrufen – z. B. wenn die App neu geladen wurde und das
+ * Minispiel erst später gespielt wird. Basiswert und Korridor stammen aus der Nennung.
+ * (Abfrage für die App; ändert den Spielstand nicht.)
+ */
+export function startvorbereitung(stand: Spielstand, startId: string): Startvorbereitung {
+  const start = stand.wettbewerb.offeneStarts.find((s) => s.id === startId);
+  if (!start) throw new Spielfehler('unbekannterStart', `Start ${startId} ist nicht offen.`);
+  const v = veranstaltung(start.veranstaltungId);
+  const d = eigenerDrache(stand, start.drachenId);
+  const ph = phaenotypVon(d);
+  const coach = besterCoach(stand, v.disziplin);
+  return {
+    start,
+    veranstaltung: v,
+    drache: { id: d.id, name: d.name, aussehen: aussehenVon(d, start.woche, ph), bindung: d.bindung },
+    werte: basiswert(d, v, start.woche, ph).werte,
+    basiswert: start.basiswert,
+    korridor: start.korridor,
+    gegner: gegnerfeld(stand.zufall.seed, v),
+    coach: coach ? { name: coach.name, skill: coach.stufe, erwartungP: COACH.pBasis + COACH.pJeSkill * coach.stufe } : null,
+    assistenzmodus: stand.einstellungen.assistenzmodus,
+  };
+}
+
+/**
  * Wertet einen vorbereiteten Start aus. `p` (0–1) kommt aus dem Minispiel; mit `'coach'` übernimmt
  * der beste Coach. Im Assistenzmodus gilt für Spieler-p immer 0,5.
  */

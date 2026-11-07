@@ -21,6 +21,8 @@
     bodenschatten?: boolean;
     /** Aquarell-Hintergrund hinter dem Drachen. */
     grund?: 'aquarell' | 'keiner';
+    /** Größe relativ zum ausgewachsenen Tier (0–1); Jungtiere erscheinen kleiner. */
+    skala?: number;
     /** Zusätzliche CSS-Klasse. */
     class?: string;
   }
@@ -33,6 +35,7 @@
     hoehe,
     bodenschatten = true,
     grund = 'aquarell',
+    skala = 1,
     class: klasse = '',
   }: Props = $props();
 
@@ -76,7 +79,14 @@
   aria-busy={zustand.art === 'laedt'}
 >
   {#if zustand.art === 'fertig'}
-    <img src={zustand.url} {alt} width={masse.breite} height={masse.hoehe} draggable="false" />
+    <img
+      src={zustand.url}
+      {alt}
+      width={masse.breite}
+      height={masse.hoehe}
+      draggable="false"
+      style:scale={skala < 0.99 ? Math.max(0.5, skala) : undefined}
+    />
   {:else if zustand.art === 'laedt'}
     <div class="platzhalter" role="img" aria-label={alt ? `${alt} – wird gemalt …` : undefined} aria-hidden={alt ? undefined : 'true'}>
       <span class="feder" aria-hidden="true"></span>
@@ -126,6 +136,7 @@
   img {
     object-fit: contain;
     user-select: none;
+    transform-origin: 50% 85%;
   }
 
   .platzhalter {

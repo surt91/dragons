@@ -1,6 +1,5 @@
 <!--
-  Seitenkopf: Überschrift (fokussierbar für die Fokusführung beim Seitenwechsel),
-  Einleitung und optional der Hinweis, dass die Seite ein Platzhalter ist.
+  Seitenkopf: Überschrift (fokussierbar für die Fokusführung beim Seitenwechsel) und Einleitung.
 -->
 <script lang="ts">
   import type { Snippet } from 'svelte';
@@ -9,29 +8,24 @@
   interface Props {
     titel: string;
     symbol?: string;
-    platzhalter?: boolean;
     children?: Snippet;
+    /** Rechts neben der Überschrift, z. B. ein Knopf. */
+    aktion?: Snippet;
   }
 
-  let { titel, symbol, platzhalter = false, children }: Props = $props();
+  let { titel, symbol, children, aktion }: Props = $props();
 </script>
 
 <header class="seitenkopf">
-  <h1 tabindex="-1" data-seitentitel>
-    {#if symbol}<span class="symbol"><Piktogramm name={symbol} groesse="1em" /></span>{/if}
-    {titel}
-  </h1>
+  <div class="zeile">
+    <h1 tabindex="-1" data-seitentitel>
+      {#if symbol}<span class="symbol"><Piktogramm name={symbol} groesse="1em" /></span>{/if}
+      {titel}
+    </h1>
+    {#if aktion}<div class="aktion">{@render aktion()}</div>{/if}
+  </div>
   {#if children}
     <div class="einleitung">{@render children()}</div>
-  {/if}
-  {#if platzhalter}
-    <p class="hinweis platzhalter">
-      <Piktogramm name="info" />
-      <span>
-        <strong>Platzhalter.</strong> Diese Seite zeigt vorerst die Referenzdrachen mit erfundenen Werten.
-        Die Anbindung an den Spielzustand folgt.
-      </span>
-    </p>
   {/if}
 </header>
 
@@ -39,7 +33,7 @@
   .seitenkopf {
     display: grid;
     gap: var(--a3);
-    margin-bottom: var(--a6);
+    margin-bottom: var(--a5);
   }
   h1 {
     display: flex;
@@ -66,8 +60,11 @@
   .einleitung :global(p) {
     margin: 0;
   }
-  .platzhalter {
-    margin: 0;
-    max-width: 70ch;
+  .zeile {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--a3) var(--a5);
+    align-items: center;
+    justify-content: space-between;
   }
 </style>

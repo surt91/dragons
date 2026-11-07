@@ -1,0 +1,132 @@
+/**
+ * Anzeigetexte und kleine Ableitungen für die Oberfläche (rein, testbar).
+ * Spielregeln stehen im Kern; hier wird nur übersetzt und formatiert.
+ */
+import {
+  ATTRIBUTE, AUFZUCHT, type AttributId, type BekannterGenotyp, type Drache, ERBKRANKHEITEN, FUTTER, GERAETE,
+  JAHRESZEIT_NAMEN, type Jahreszeit, LEBENSPHASEN, type Lebensphase, type LocusId, type Naehrstoff,
+  type TraegerAnzeige, type WertAnzeige, type Zertifikat, allelDef, kalender, locusDef,
+} from '@drachen/kern';
+
+const ganz = new Intl.NumberFormat('de-DE', { maximumFractionDigits: 0 });
+const eins = new Intl.NumberFormat('de-DE', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+
+export const formatGold = (x: number): string => `${ganz.format(Math.round(x))} Gold`;
+export const formatEins = (x: number): string => eins.format(x);
+export const formatAnteil = (x: number): string => `${ganz.format(Math.round(x * 100))} %`;
+
+export function datumText(woche: number): string {
+  const k = kalender(woche);
+  return `Jahr ${k.jahr}, Woche ${k.wocheImJahr} · ${JAHRESZEIT_NAMEN[k.jahreszeit]}`;
+}
+
+export const jahreszeitName = (j: Jahreszeit): string => JAHRESZEIT_NAMEN[j];
+
+const PHASEN: Record<string, string> = Object.fromEntries(LEBENSPHASEN.map((p) => [p.phase, p.name]));
+export const phaseName = (p: Lebensphase): string => PHASEN[p] ?? 'Alt';
+export const LEBENSPHASEN_ALLE: readonly Lebensphase[] = ['schluepfling', 'jungdrache', 'halbstarker', 'adult', 'alt'];
+
+export function alterText(wochen: number): string {
+  if (wochen < 0) return 'noch im Ei';
+  if (wochen < 24) return wochen === 1 ? '1 Woche' : `${wochen} Wochen`;
+  const jahre = Math.floor(wochen / 24);
+  const rest = wochen % 24;
+  return `${jahre} ${jahre === 1 ? 'Jahr' : 'Jahre'}${rest ? `, ${rest} Wo.` : ''}`;
+}
+
+export const geschlechtText = (g: Drache['geschlecht']): string => (g === 'weiblich' ? 'Weibchen' : 'Männchen');
+export const geschlechtZeichen = (g: Drache['geschlecht']): string => (g === 'weiblich' ? '♀' : '♂');
+
+/** Größe relativ zum ausgewachsenen Tier (wie `aussehenVon` im Kern skaliert). */
+export function groessenFaktor(d: Drache, woche: number): number {
+  const reife = Math.min(1, Math.max(0, woche - d.geschluepft) / AUFZUCHT.reifeWochen);
+  return (0.35 + 0.65 * reife) * d.endgroesse;
+}
+
+// ---------------------------------------------------------------- Werte
+
+const ATTRIBUT_NAMEN: Record<string, string> = Object.fromEntries(ATTRIBUTE.map((a) => [a.id, a.name]));
+export function attributName(id: AttributId | 'glanz' | 'symmetrie' | string): string {
+  if (id === 'glanz') return 'Glanz';
+  if (id === 'standardtreue') return 'Standardtreue';
+  if (id === 'praesentation') return 'Präsentation';
+  return ATTRIBUT_NAMEN[id] ?? id;
+}
+
+/** Text zu einer Wertanzeige: „stark“, „52–62“ oder „57“. */
+export function wertText(w: WertAnzeige): string {
+  if (w.art === 'stufe') return w.text;
+  if (w.art === 'spanne') return `${w.von}–${w.bis}`;
+  return String(w.wert);
+}
+
+/** Mitte einer Wertanzeige (0–100) für Balken. */
+export function wertMitte(w: WertAnzeige): number {
+  if (w.art === 'stufe') return w.stufe * 20 - 10;
+  if (w.art === 'spanne') return (w.von + w.bis) / 2;
+  return w.wert;
+}
+
+const KRANKHEIT_NAMEN: Record<string, string> = Object.fromEntries(ERBKRANKHEITEN.map((k) => [k.id, k.name]));
+export const krankheitName = (id: string): string => KRANKHEIT_NAMEN[id] ?? id;
+
+export function traegerText(t: TraegerAnzeige): string {
+  if (t.art === 'unbekannt') return 'unbekannt';
+  if (t.art === 'zertifikat') return 'frei (Zertifikat)';
+  if (t.art === 'spanne') return `Träger-Wahrscheinlichkeit ${formatAnteil(t.von)}–${formatAnteil(t.bis)}`;
+  return t.status === 'frei' ? 'frei' : t.status === 'traeger' ? 'Träger' : 'erkrankt';
+}
+
+// ---------------------------------------------------------------- Gene
+
+export function locusName(locus: LocusId): string {
+  try {
+    return locusDef(locus).name;
+  } catch {
+    return locus;
+  }
+}
+
+export function allelName(locus: LocusId, allel: string): string {
+  try {
+    return allelDef(locus, allel).name;
+  } catch {
+    return allel;
+  }
+}
+
+/** „Albino (a) / normal (A)“ – Allel-Kürzel mit Namen. */
+export function genotypText(locus: LocusId, g: BekannterGenotyp): string {
+  return g.allele.map((a) => `${allelName(locus, a)} (${a})`).join(' / ');
+}
+
+export function quelleText(q: BekannterGenotyp['quelle']): string {
+  return q === 'geraet' ? 'Gerät' : q === 'zertifikat' ? 'Zertifikat' : 'erschlossen';
+}
+
+export function zertifikatText(z: Zertifikat): string {
+  if (z.typ === 'frei') return `frei von ${krankheitName(z.krankheit)}`;
+  return `reinerbig ${locusName(z.locus)}: ${allelName(z.locus, z.allel)}`;
+}
+
+// ---------------------------------------------------------------- Futter und Labor
+
+export const NAEHRSTOFFE: readonly { id: Naehrstoff; name: string }[] = [
+  { id: 'protein', name: 'Protein' },
+  { id: 'fett', name: 'Fett' },
+  { id: 'mineralien', name: 'Mineralien' },
+  { id: 'pigmente', name: 'Pigmente' },
+  { id: 'element', name: 'Elementarstoff' },
+];
+
+export const FUTTER_LISTE = Object.values(FUTTER);
+
+/** Einschätzung einer Deckung (1 = genau gedeckt). */
+export function deckungText(d: number): string {
+  if (d < 0.8) return 'Mangel';
+  if (d < 0.95) return 'knapp';
+  if (d <= 1.5) return 'gut';
+  return 'Überschuss';
+}
+
+export const geraetName = (id: keyof typeof GERAETE): string => GERAETE[id].name;

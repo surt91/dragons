@@ -26,11 +26,11 @@ export {
 } from './aufzucht.ts';
 export {
   veranstaltungenInWoche, kalenderVorschau, veranstaltung, rassestandard, standardtreue, basiswert, korridor,
-  gegnerfeld, besterCoach, coachP, pruefeStart, bereiteStartVor, werteStartAus, SLICE_ARTEN,
+  gegnerfeld, besterCoach, coachP, pruefeStart, bereiteStartVor, startvorbereitung, werteStartAus, SLICE_ARTEN,
   type Veranstaltung, type Rassestandard, type Basiswert, type Startvorbereitung,
 } from './wettbewerb.ts';
 export {
-  angebotsInfo, kaufeDrache, verkaufeDrache, verkaufspreis, marktwert, qualitaet, moeglicheZertifikate,
+  angebotsInfo, kaufeDrache, pruefeKauf, verkaufeDrache, verkaufspreis, marktwert, qualitaet, moeglicheZertifikate,
   type Angebotsinfo,
 } from './markt.ts';
 export {

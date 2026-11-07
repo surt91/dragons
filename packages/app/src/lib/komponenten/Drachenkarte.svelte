@@ -1,36 +1,41 @@
 <!--
-  Drachenkarte: Bild, Name und Eckdaten eines Drachen als Link auf seine Seite.
+  Drachenkarte: Bild, Name und Eckdaten eines Drachen; optional als Link auf seinen Steckbrief.
 -->
 <script lang="ts">
+  import type { Aussehen } from '@drachen/kern';
   import type { Snippet } from 'svelte';
-  import type { Beispieldrache } from '../platzhalter.ts';
   import DrachenBild from './DrachenBild.svelte';
 
   interface Props {
-    drache: Beispieldrache;
+    name: string;
+    aussehen: Aussehen;
+    /** Eckdaten, z. B. „Glutdrache · Weibchen · 2 Jahre“ (Teile werden nicht getrennt). */
+    eckdaten: readonly string[];
+    /** Größe relativ zum ausgewachsenen Tier (Jungtiere kleiner). */
+    skala?: number;
     href?: string;
+    /** Abzeichen (z. B. Lebensphase, Zustand). */
+    abzeichen?: Snippet;
     children?: Snippet;
   }
 
-  let { drache, href, children }: Props = $props();
+  let { name, aussehen, eckdaten, skala = 1, href, abzeichen, children }: Props = $props();
 </script>
 
 <article class="blatt drachenkarte">
-  <DrachenBild aussehen={drache.aussehen} alt="" groesse="klein" />
+  <DrachenBild {aussehen} alt="" groesse="klein" {skala} />
   <div class="text">
     <h3>
       {#if href}
-        <a {href} class="dehnen">{drache.name}</a>
+        <a {href} class="dehnen">{name}</a>
       {:else}
-        {drache.name}
+        {name}
       {/if}
     </h3>
     <p class="leise eckdaten">
-      <span>{drache.artName}</span> · <span>{drache.geschlecht}</span> · <span>{drache.alter}</span>
+      {#each eckdaten as teil, i (i)}{#if i > 0}{' · '}{/if}<span>{teil}</span>{/each}
     </p>
-    <p class="reihe">
-      <span class="abzeichen">{drache.rolle}</span>
-    </p>
+    {#if abzeichen}<p class="reihe abzeichenzeile">{@render abzeichen()}</p>{/if}
     {#if children}{@render children()}{/if}
   </div>
 </article>
@@ -53,6 +58,7 @@
   }
   h3 {
     margin: 0;
+    font-size: 1.15rem;
   }
   h3 a {
     color: var(--tinte);
@@ -78,9 +84,12 @@
   .text p {
     margin: 0;
   }
-  /* nur zwischen den Angaben umbrechen, nicht in „4 Jahre“ */
+  /* nur zwischen den Angaben umbrechen */
   .eckdaten span {
     white-space: nowrap;
+  }
+  .abzeichenzeile {
+    gap: var(--a1);
   }
   .text {
     display: grid;

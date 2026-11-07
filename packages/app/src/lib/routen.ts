@@ -10,6 +10,7 @@ export type SeitenId =
   | 'gestuet'
   | 'drache'
   | 'zucht'
+  | 'plaene'
   | 'wettbewerbe'
   | 'markt'
   | 'labor'
@@ -27,8 +28,9 @@ export interface Seite {
 
 export const SEITEN: readonly Seite[] = [
   { id: 'gestuet', titel: 'Gestüt', symbol: 'gestuet', inNavigation: true },
-  { id: 'drache', titel: 'Drache', symbol: 'drache', inNavigation: true },
+  { id: 'drache', titel: 'Drache', symbol: 'drache', inNavigation: false },
   { id: 'zucht', titel: 'Zucht', symbol: 'ei', inNavigation: true },
+  { id: 'plaene', titel: 'Pläne', symbol: 'futter', inNavigation: true },
   { id: 'wettbewerbe', titel: 'Wettbewerbe', symbol: 'pokal', inNavigation: true },
   { id: 'markt', titel: 'Markt', symbol: 'waage', inNavigation: true },
   { id: 'labor', titel: 'Labor', symbol: 'kolben', inNavigation: true },

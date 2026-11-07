@@ -121,6 +121,18 @@ export function angebotsInfo(stand: Spielstand, angebotId: string): Angebotsinfo
   };
 }
 
+/**
+ * Prüft einen Kauf; liefert den Grund, warum er nicht geht, oder `null`.
+ * (Abfrage für Knöpfe, entspricht den Prüfungen in `kaufeDrache`.)
+ */
+export function pruefeKauf(stand: Spielstand, angebotId: string): string | null {
+  const a = stand.markt.angebot.find((x) => x.id === angebotId);
+  if (!a) return 'Dieses Angebot gibt es nicht mehr.';
+  if (stand.gestuet.geld < a.preis) return `Es fehlen ${Math.ceil(a.preis - stand.gestuet.geld)} Gold.`;
+  if (belegteStallplaetze(stand) >= stand.gestuet.stallplaetze) return 'Kein freier Stallplatz.';
+  return null;
+}
+
 /** Kauft ein Tier vom Händler. Braucht Geld und einen freien Stallplatz. */
 export function kaufeDrache(stand: Spielstand, angebotId: string): Spielstand {
   const a = stand.markt.angebot.find((x) => x.id === angebotId);

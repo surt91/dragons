@@ -5,10 +5,15 @@
 <script lang="ts">
   import { tick } from 'svelte';
   import Piktogramm from './lib/komponenten/Piktogramm.svelte';
+  import Statusleiste from './lib/komponenten/Statusleiste.svelte';
+  import Meldungen from './lib/komponenten/Meldungen.svelte';
+  import Wochenbericht from './lib/komponenten/Wochenbericht.svelte';
+  import { spiel } from './lib/spiel.svelte.ts';
   import { SEITEN, link, navigation } from './lib/navigation.svelte.ts';
   import Gestuet from './seiten/Gestuet.svelte';
   import Drache from './seiten/Drache.svelte';
   import Zucht from './seiten/Zucht.svelte';
+  import Plaene from './seiten/Plaene.svelte';
   import Wettbewerbe from './seiten/Wettbewerbe.svelte';
   import Markt from './seiten/Markt.svelte';
   import Labor from './seiten/Labor.svelte';
@@ -42,7 +47,7 @@
       <span class="siegel" aria-hidden="true"><Piktogramm name="drache" groesse="1.6rem" /></span>
       <span class="marke-text">
         <span class="titel">Drachengestüt</span>
-        <span class="unter">Gestüt Aschenhorst · Frühling, Jahr 1</span>
+        <span class="unter">Gestüt {spiel.stand.gestuet.name}</span>
       </span>
     </a>
     <nav aria-label="Hauptnavigation">
@@ -58,6 +63,7 @@
       </ul>
     </nav>
   </div>
+  <Statusleiste />
 </header>
 
 <main id="inhalt" tabindex="-1">
@@ -66,9 +72,11 @@
   {:else if route.seite === 'drache'}
     <Drache id={route.teile[0]} />
   {:else if route.seite === 'zucht'}
-    <Zucht />
+    <Zucht abfrage={route.abfrage} />
+  {:else if route.seite === 'plaene'}
+    <Plaene />
   {:else if route.seite === 'wettbewerbe'}
-    <Wettbewerbe />
+    <Wettbewerbe abfrage={route.abfrage} />
   {:else if route.seite === 'markt'}
     <Markt />
   {:else if route.seite === 'labor'}
@@ -84,9 +92,13 @@
 
 <footer class="fuss">
   <p class="leise klein">
-    Vertical Slice in Arbeit · <a href={link('minispiele')}>Minispiele ausprobieren</a> (Entwicklerseite)
+    Vertical Slice · Spielstand wird automatisch im Browser gespeichert ·
+    <a href={link('minispiele')}>Minispiele ausprobieren</a> (Entwicklerseite)
   </p>
 </footer>
+
+<Meldungen />
+<Wochenbericht />
 
 <style>
   .sprungmarke {
@@ -125,7 +137,7 @@
   .kopf-innen {
     max-width: 78rem;
     margin: 0 auto;
-    padding: var(--a4) var(--a5) var(--a3);
+    padding: var(--a3) var(--a5) var(--a2);
     display: flex;
     flex-wrap: wrap;
     gap: var(--a3) var(--a6);

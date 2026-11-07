@@ -1,13 +1,9 @@
 /**
- * Einstellungen der Oberfläche (im Browser gespeichert).
- *
- * Hinweis: Der Assistenzmodus ist spielrelevant (ADR 0002, Ergänzung). Sobald die
- * Spielzustand-API steht, gehört er in den Spielstand; bis dahin lebt er hier.
+ * Einstellungen der Oberfläche (im Browser gespeichert, nicht im Spielstand).
+ * Der spielrelevante Assistenzmodus liegt im Spielstand (`setzeAssistenzmodus`).
  */
 
 export interface Einstellungen {
-  /** Minispiele überspringen, `p` fest auf 0,5. */
-  assistenz: boolean;
   /** Taktgeräusche in Minispielen. */
   ton: boolean;
   /** Größere Grundschrift. */
@@ -19,7 +15,6 @@ export interface Einstellungen {
 const SCHLUESSEL = 'drachengestuet.einstellungen.v1';
 
 const STANDARD: Einstellungen = {
-  assistenz: false,
   ton: true,
   grosseSchrift: false,
   wenigBewegung: false,
@@ -31,7 +26,6 @@ function laden(): Einstellungen {
     if (!roh) return { ...STANDARD };
     const gelesen = JSON.parse(roh) as Partial<Einstellungen>;
     return {
-      assistenz: gelesen.assistenz === true,
       ton: gelesen.ton !== false,
       grosseSchrift: gelesen.grosseSchrift === true,
       wenigBewegung: gelesen.wenigBewegung === true,

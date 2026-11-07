@@ -1,20 +1,24 @@
 <!--
-  Entwicklerseite: beide Minispiele mit den Referenzdrachen ausprobieren, Ergebnis p ansehen.
+  Entwicklerseite: beide Minispiele mit den eigenen Drachen oder den Referenzarten ausprobieren,
+  Ergebnis p ansehen. Wertet keine Starts aus (dafür: Wettbewerbe).
 
-  URL-Parameter (hinter dem Hash, z. B. #/minispiele?spiel=rennen&drache=wyvern&seed=7):
-  - spiel=schau|rennen, drache=<ArtId>, seed=<Zahl>
+  URL-Parameter (hinter dem Hash, z. B. #/minispiele?spiel=rennen&drache=ref:wyvern&seed=7):
+  - spiel=schau|rennen, drache=<Drachen-Id> oder ref:<ArtId>, seed=<Zahl>
   - assistenz=1 – Assistenzmodus (sofort p = 0,5)
   - test=gut|mittel|schwach – simulierte Eingaben, startet sofort
   - halt=<Sekunden> – im Testmodus bei dieser Spielzeit anhalten (Bildschirmfotos)
 -->
 <script lang="ts">
-  import type { AttributId } from '@drachen/kern';
+  import {
+    type ArtId, type Aussehen, type AttributId, ARTEN, REFERENZ_AUSSEHEN, auspraegung, aussehenVon, phaenotypVon,
+    stallDrachen,
+  } from '@drachen/kern';
   import Seitenkopf from '../lib/komponenten/Seitenkopf.svelte';
   import Piktogramm from '../lib/komponenten/Piktogramm.svelte';
   import Ringvorfuehrung from '../minispiele/Ringvorfuehrung.svelte';
   import Rennen from '../minispiele/Rennen.svelte';
-  import { BEISPIELDRACHEN, ATTRIBUT_NAMEN, beispieldrache } from '../lib/platzhalter.ts';
-  import { einstellungen } from '../lib/einstellungen.svelte.ts';
+  import { spiel as spielstand } from '../lib/spiel.svelte.ts';
+  import { attributName } from '../lib/texte.ts';
   import { formatP } from '../lib/format.ts';
   import { type MinispielErgebnis, type Testmodus, istTestmodus, urteil } from '../minispiele/typen.ts';
 
@@ -34,12 +38,45 @@
     rennen: ['geschwindigkeit', 'wendigkeit', 'ausdauer'],
   };
 
+  interface Auswahl {
+    id: string;
+    name: string;
+    aussehen: Aussehen;
+    werte: Partial<Record<AttributId, number>>;
+  }
+
+  /** Eigene Drachen (mit ihren Werten) und die Referenzarten (mittlere Werte). */
+  const auswahl = $derived.by((): Auswahl[] => {
+    const st = spielstand.stand;
+    const eigene = stallDrachen(st).map((d) => {
+      const ph = phaenotypVon(d);
+      const a = auspraegung(d, ph);
+      return {
+        id: d.id,
+        name: d.name,
+        aussehen: aussehenVon(d, st.woche, ph),
+        werte: {
+          geschwindigkeit: a.geschwindigkeit, wendigkeit: a.wendigkeit, ausdauer: a.ausdauer,
+          gelassenheit: ph.potenzial.gelassenheit, mut: ph.potenzial.mut,
+        },
+      };
+    });
+    const referenz = (Object.keys(REFERENZ_AUSSEHEN) as ArtId[]).map((art) => ({
+      id: `ref:${art}`,
+      name: `${ARTEN[art].name} (Referenz)`,
+      aussehen: REFERENZ_AUSSEHEN[art],
+      werte: { geschwindigkeit: 50, wendigkeit: 50, ausdauer: 50, gelassenheit: 50, mut: 50 },
+    }));
+    return [...eigene, ...referenz];
+  });
+  const finde = (id: string | undefined): Auswahl => auswahl.find((x) => x.id === id) ?? auswahl[0]!;
+
   // Startwerte aus der URL (einmalig übernommen)
   const start = (() => {
     const a = abfrage;
     return {
       spiel: (a['spiel'] === 'rennen' ? 'rennen' : 'schau') as Spiel,
-      drache: beispieldrache(a['drache']).id,
+      drache: finde(a['drache']).id,
       seed: Number.isFinite(Number(a['seed'])) && a['seed'] ? Number(a['seed']) : 1,
       assistenz: a['assistenz'] === '1' ? true : a['assistenz'] === '0' ? false : undefined,
       test: istTestmodus(a['test']) ? a['test'] : undefined,
@@ -55,13 +92,13 @@
   const haltBei: number | undefined = start.halt;
   let neuladen = $state(0);
 
-  const drache = $derived(beispieldrache(drachenId));
-  let werte = $state<Partial<Record<AttributId, number>>>({ ...beispieldrache(start.drache).werte });
-  const assistenz = $derived(assistenzLokal ?? einstellungen.assistenz);
+  const drache = $derived(finde(drachenId));
+  let werte = $state<Partial<Record<AttributId, number>>>({ ...finde(start.drache).werte });
+  const assistenz = $derived(assistenzLokal ?? spielstand.stand.einstellungen.assistenzmodus);
 
-  /** Beim Drachenwechsel die Beispielwerte des neuen Drachen übernehmen. */
+  /** Beim Drachenwechsel die Werte des neuen Drachen übernehmen. */
   function drachenWechsel(id: string): void {
-    werte = { ...beispieldrache(id).werte };
+    werte = { ...finde(id).werte };
   }
 
   interface Eintrag {
@@ -82,7 +119,7 @@
 </script>
 
 <Seitenkopf titel="Minispiele ausprobieren" symbol="wuerfel">
-  <p>Entwicklerseite: beide Spiele mit den Referenzdrachen testen; p ist die Lage im Leistungskorridor.</p>
+  <p>Entwicklerseite: beide Spiele mit deinen Drachen testen, ohne Start; p ist die Lage im Leistungskorridor.</p>
 </Seitenkopf>
 
 <div class="aufbau">
@@ -100,13 +137,13 @@
       <label class="feld">
         <span>Drache</span>
         <select bind:value={drachenId} onchange={(e) => drachenWechsel(e.currentTarget.value)}>
-          {#each BEISPIELDRACHEN as d (d.id)}<option value={d.id}>{d.name} ({d.artName})</option>{/each}
+          {#each auswahl as d (d.id)}<option value={d.id}>{d.name}</option>{/each}
         </select>
       </label>
 
       {#each REGLER[spiel] as id (id)}
         <label class="feld">
-          <span class="regler-kopf">{ATTRIBUT_NAMEN[id] ?? id} <output class="ziffern">{werte[id] ?? 50}</output></span>
+          <span class="regler-kopf">{attributName(id)} <output class="ziffern">{werte[id] ?? 50}</output></span>
           <input type="range" min="0" max="100" step="1" bind:value={() => werte[id] ?? 50, (v) => (werte[id] = v)} />
         </label>
       {/each}

@@ -21,7 +21,7 @@ Futter, Stallplätze und Habitate, Personal (Pfleger, Coaches, Wissenschaftler),
 
 Ohne Grenzen und Senken explodieren Drachenzahl und Kontostand, und es gäbe keinen Grund, sich von Tieren zu trennen. Zahlen sind Startwerte fürs Balancing.
 
-- **Boxen im Stall** sind die wichtigste Kapazitätsgrenze: **3 Boxen** zu Beginn, 5 im Fachwerkstall, 8 im Steinstall ([ADR 0007](../entscheidungen/0007-wenige-drachen-tiefe-bindung.md)). Eier und Schlüpflinge im Bruthaus zählen nicht, Ruheständler leben auf der Sonnenwiese (2 Plätze, ausbaubar auf 4). Weil der Platz knapp ist, sind Ausbrüten, Behalten und Abgeben echte Entscheidungen.
+- **Boxen im Stall** sind die wichtigste Kapazitätsgrenze: **3 Boxen** zu Beginn, 5 im Fachwerkstall, 8 im Steinstall ([ADR 0007](../entscheidungen/0007-wenige-drachen-tiefe-bindung.md)). Eier und Schlüpflinge im Bruthaus zählen nicht, Ruheständler leben auf der Sonnenwiese (2 Plätze, ausbaubar auf 4). Weil der Platz knapp ist, sind Ausbrüten, Behalten und Abgeben echte Entscheidungen. Wer ab dem Jungdrachen keine Box hat, kommt gegen eine Gebühr in die Notunterbringung (und ist missmutiger).
 - **Laufender Unterhalt** pro Drache und Woche (Futter nach Plan, Grundpflege), dazu eine **Verbandsgebühr** pro eingetragenem Zuchttier und Jahr.
 - **Marktsättigung**: Wer viele Tiere derselben Art oder mit denselben Merkmalen verkauft, drückt den Preis; der Markt erholt sich über die Jahreszeiten. Bei wenigen Eiern spielt das eine kleinere Rolle als früher geplant, verhindert aber reine Eierproduktion.
 - **Ruf als „Vermehrer“**: Massenverkauf mittelmäßiger Tiere senkt den Ruf. Wenige, gute Tiere steigern ihn.
@@ -68,7 +68,7 @@ Jedes Gebäude hat bis zu drei Ausbaustufen. Jede Stufe ist **sichtbar** – au�
 | Stall | Holzstall 3 Boxen → Fachwerkstall 5 → Steinstall 8 | wichtigste Kapazitätsgrenze; höhere Stufen heben die Stimmung leicht |
 | Bruthaus | 2 → 4 → 6 Nester; Thermometer und Feuerbecken ab Stufe 1, Feuchteregler ab Stufe 2 | exakte Bruttemperatur, Geschlechtsprognose, Kontrolle über die Schlupfrate |
 | Labor | Kammer 6 → Werkstatt 10 → Turmlabor 14 Stellplätze | Platz für Geräte ([Forschung und Wissen](forschung-und-wissen.md)) |
-| Kontor | Stube → Arbeitszimmer → Bibliothek | Pokalschrank, Codex-Regal; Stufe 3 erlaubt mehr gleichzeitige Aufträge |
+| Kontor | Stube → Arbeitszimmer → Bibliothek | Pokalschrank, Codex-Regal; Stufe 3 erlaubt mehr gleichzeitige Aufträge; im zweiten Vertical Slice vorerst: Verkäufe +5 % je Stufe |
 | Trainingsplatz | je Disziplin eine Anlage (Präsentationsring, Flugparcours, Schießstand, Kampfring), je 2 Stufen | Training pro Disziplin |
 | Sonnenwiese | 2 → 4 Plätze | Ruheständler und Mentoren |
 | Ahnengalerie | Kapelle → Halle | Porträts verabschiedeter Drachen, Vermächtnis-Boni |

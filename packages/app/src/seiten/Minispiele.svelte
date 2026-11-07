@@ -50,7 +50,7 @@
     const st = spielstand.stand;
     const eigene = stallDrachen(st).map((d) => {
       const ph = phaenotypVon(d);
-      const a = auspraegung(d, ph);
+      const a = auspraegung(d, st.woche, ph);
       return {
         id: d.id,
         name: d.name,

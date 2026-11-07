@@ -1,43 +1,66 @@
-/** Öffentliche API des Spielzustands (Vertical Slice). Übersicht: README.md in diesem Ordner. */
+/** Öffentliche API des Spielzustands (zweiter Vertical Slice). Übersicht: README.md in diesem Ordner. */
 export * from './typen.ts';
 export { FUTTER, BEDARF, AUFNAHME, TRAINING, LEBENSPHASEN, AUFZUCHT, BRUT, type FutterDef } from './daten/aufzucht.ts';
 export {
-  START, KOSTEN, GERAETE, PIGMENT_LOCI, FACHGEBIETE, SPANNE_JE_STUFE, STALLBURSCHE, PERSONAL_KANDIDATEN, COACH, MARKT,
-  type GeraetDef, type PersonalKandidat,
+  START, KOSTEN, GEBAEUDE, KONTOR_VERKAUFSBONUS, GERAETE, PIGMENT_LOCI, FACHGEBIETE, SPANNE_JE_STUFE, STALLBURSCHE,
+  PERSONAL_KANDIDATEN, COACH, MARKT, type GebaeudeDef, type GebaeudeStufe, type GeraetDef, type PersonalKandidat,
 } from './daten/wirtschaft.ts';
 export {
-  KORRIDOR, BINDUNG_KORRIDOR, NENNUNGSLIMIT, TEILNEHMER, ASSISTENZ_P, STRECKENPROFILE, SCHAU, RENNEN, LIGEN, KALENDER,
-  NPC_STAERKE,
+  KORRIDOR, NENNUNGSLIMIT, TEILNEHMER, ASSISTENZ_P, STRECKENPROFILE, SCHAU, RENNEN, LIGEN, KALENDER, NPC_STAERKE,
 } from './daten/wettbewerb.ts';
 export {
-  kalender, absoluteWoche, WOCHEN_JE_JAHR, JAHRESZEIT_NAMEN, lebensphase, istZuchtreif, alterInWochen, auspraegung,
-  aussehenVon, artBezeichnung, hauptart, belegteStallplaetze, stallDrachen, planVon, phaenotypVon,
-  symmetrieAuspraegung, glanzAuspraegung, zufallsstrom, type Kalenderdatum,
+  BINDUNG, BINDUNGSSTUFEN, STIMMUNG, STIMMUNGEN, TAGEWERKE_JE_WOCHE, TAETIGKEITEN, ZUWENDUNG, COACH_TRAINING_JE_SKILL,
+  EIGENHEITEN, EIGENHEIT_WIRKUNG, BESCHAEFTIGUNGEN, ERFAHRUNG, LEBEN,
+  type BindungsstufeDef, type StimmungDef, type TaetigkeitDef, type EigenheitDef,
+} from './daten/drachenleben.ts';
+export { EI_SCHALE, EI_MUSTER, EI_FORM, EI_ZEICHNUNG } from './daten/eier.ts';
+export {
+  kalender, absoluteWoche, WOCHEN_JE_JAHR, JAHRESZEIT_NAMEN, lebensphase, lebensabschnitt, istZuchtreif, alterInWochen,
+  alterInJahren, altAbWochen, lebensendeAlter, altersfaktor, auspraegung, aussehenVon, artBezeichnung, hauptart,
+  istEigen, stallDrachen, ruhestaendler, eigeneDrachen, planVon, phaenotypVon, symmetrieAuspraegung, glanzAuspraegung,
+  zufallsstrom, gebaeudeStufe, kapazitaet, boxDrachen, belegteBoxen, freieBoxen, schluepflinge, belegteNester,
+  freieNester, freieWiesenplaetze, unterbringung, type Kalenderdatum, type Unterbringung, type NestBelegung,
 } from './grundlagen.ts';
-export { neuesSpiel, START_PLAENE, type NeuesSpielOptionen } from './neues-spiel.ts';
+export { neuesSpiel, gestuetKuerzel, START_PLAENE, type NeuesSpielOptionen } from './neues-spiel.ts';
 export { beendeWoche } from './woche.ts';
 export {
-  verpaareDrachen, pruefeVerpaarung, verpaarungsvorschau, setzeBruttemperatur, brutdauer, brutkammerInfo,
-  type Verpaarungsergebnis, type Verpaarungsvorschau, type EiInfo,
+  verpaareDrachen, pruefeVerpaarung, verpaarungsvorschau, gelegeSpanne, setzeBruttemperatur, brutdauer, schlupfchance,
+  bruteAus, pruefeAusbrueten, gibEiAb, pruefeEiAbgabe, eiPreis, kennzeichenFuer,
+  type Verpaarungsergebnis, type Verpaarungsvorschau,
 } from './zucht.ts';
+export { eiAussehen, eiInfo, bruthausInfo, type EiInfo, type BruthausInfo, type SchierlampenBefund } from './eier.ts';
+export {
+  bindungsstufe, bindungsstufeDef, stimmungDef, hatEigenheit, verborgenes, benenneDrache, pruefeName,
+  schickeInRuhestand, pruefeRuhestand, ahnengalerie, erfahrungsFaktor, type Verborgenes,
+} from './drachenleben.ts';
+export {
+  planeTagewerk, pruefeTagewerk, entferneTagewerk, wieLetzteWoche, freieTagewerke, verplanteTagewerke, moeglicheTagewerke,
+  type MoeglichesTagewerk,
+} from './tagewerke.ts';
+export { markiereGelesen, markiereAlleGelesen, ungelesenePost, ABSENDER, POST_MAX } from './post.ts';
 export {
   versorgung, legePlanAn, aenderePlan, weisePlanZu, setzeStandardplan, entfernePlan, trainingsFaktor,
   type Versorgung, type PlanEingabe,
 } from './aufzucht.ts';
 export {
-  veranstaltungenInWoche, kalenderVorschau, veranstaltung, rassestandard, standardtreue, basiswert, korridor,
-  gegnerfeld, besterCoach, coachP, pruefeStart, bereiteStartVor, startvorbereitung, werteStartAus, SLICE_ARTEN,
-  type Veranstaltung, type Rassestandard, type Basiswert, type Startvorbereitung,
+  veranstaltungenInWoche, kalenderVorschau, veranstaltung, rassestandard, standardtreue, basiswert, korridor, korridorFuer,
+  korridorEinfluesse, gegnerfeld, besterCoach, coachP, pruefeStart, bereiteStartVor, startvorbereitung, werteStartAus,
+  pokale, SLICE_ARTEN, CHAMPION_SIEGE,
+  type Veranstaltung, type Rassestandard, type Basiswert, type Startvorbereitung, type KorridorEinfluss, type Pokal,
 } from './wettbewerb.ts';
 export {
   angebotsInfo, kaufeDrache, pruefeKauf, verkaufeDrache, verkaufspreis, marktwert, qualitaet, moeglicheZertifikate,
   type Angebotsinfo,
 } from './markt.ts';
 export {
-  kaufeGeraet, stellePersonalEin, entlassePersonal, personalKandidaten, baueStallplatz, stallplatzPreis, setzeAssistenzmodus,
+  baueAus, ausbauPreis, pruefeAusbau, gebaeudeInfo, kaufeGeraet, pruefeGeraetekauf, belegteStellplaetze,
+  stellePersonalEin, entlassePersonal, personalKandidaten, setzeAssistenzmodus, type GebaeudeInfo,
 } from './gestuet.ts';
 export {
   sichtbareInfo, zuchtnotizbuch, bekannteGenotypen, prognose, fuenfStufen, NOTIZBUCH_LOCI, hatGeraet, wissenschaftlerStufe,
-  type SichtbareInfo, type WertAnzeige, type TraegerAnzeige, type BekannterGenotyp, type Prognose, type LocusPrognose, type Verweis,
+  type SichtbareInfo, type WertAnzeige, type TraegerAnzeige, type BekannterGenotyp, type Prognose, type LocusPrognose,
+  type Verweis, type BindungsAnzeige, type EigenheitAnzeige,
 } from './wissen.ts';
-export { serialisiere, deserialisiere, migriere, MIGRATIONEN, type Migration } from './speichern.ts';
+export {
+  serialisiere, deserialisiere, migriere, MIGRATIONEN, AELTESTE_LADBARE_VERSION, type Migration,
+} from './speichern.ts';

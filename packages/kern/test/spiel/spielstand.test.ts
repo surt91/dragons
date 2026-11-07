@@ -1,46 +1,78 @@
 import { describe, expect, it } from 'vitest';
 import {
-  MIGRATIONEN, Spielfehler, beendeWoche, belegteStallplaetze, bereiteStartVor, deserialisiere, genotyp, hauptart,
-  kaufeDrache, lebensphase, migriere, neuesSpiel, phaenotypVon, serialisiere, stallDrachen, veranstaltungenInWoche,
+  AELTESTE_LADBARE_VERSION, MIGRATIONEN, SPIELSTAND_VERSION, Spielfehler, beendeWoche, belegteBoxen, bereiteStartVor,
+  bruthausInfo, deserialisiere, genotyp, gestuetKuerzel, hauptart, istZuchtreif, kapazitaet, kaufeDrache, lebensphase,
+  migriere, neuesSpiel, phaenotypVon, planeTagewerk, serialisiere, stallDrachen, unterbringung, veranstaltungenInWoche,
   verpaareDrachen, zufallsstrom,
 } from '../../src/index.ts';
 import { tiefFrieren, wochen } from './hilfen.ts';
 
 describe('Neues Spiel', () => {
-  it('Start-Gestüt: Gründer der Slice-Arten, Lehrgen, Startgeld, 6 Stallplätze, Stallbursche', () => {
+  it('Start-Gestüt (ADR 0007): Funkendrachen-Paar mit Lehrgen, ihr Ei im Nest, Gebäude der Stufe 1, Stallbursche', () => {
     const s = neuesSpiel(1);
-    expect(s.version).toBe(1);
+    expect(s.version).toBe(2);
     expect(s.woche).toBe(0);
-    expect(s.gestuet.geld).toBe(1500);
-    expect(s.gestuet.stallplaetze).toBe(6);
+    expect(s.gestuet).toMatchObject({ geld: 1200, kuerzel: 'AS', name: 'Aschenhorst' });
+    expect(s.gebaeude).toEqual({ stall: 1, bruthaus: 1, labor: 1, kontor: 1, sonnenwiese: 1 });
+    expect(kapazitaet(s, 'stall')).toBe(3);
+    expect(kapazitaet(s, 'bruthaus')).toBe(2);
+    expect(kapazitaet(s, 'labor')).toBe(6);
+    expect(kapazitaet(s, 'sonnenwiese')).toBe(2);
     expect(s.personal).toContainEqual(expect.objectContaining({ id: 'stallbursche', rolle: 'coach', disziplin: 'alle', stufe: 0 }));
     const tiere = stallDrachen(s);
-    expect(tiere).toHaveLength(5);
-    expect(new Set(tiere.map((d) => hauptart(d.artanteile)))).toEqual(new Set(['glutdrache', 'wyvern', 'funkendrache']));
+    expect(tiere).toHaveLength(2);
     expect(new Set(tiere.map((d) => d.geschlecht))).toEqual(new Set(['weiblich', 'maennlich']));
     for (const d of tiere) {
+      expect(hauptart(d.artanteile)).toBe('funkendrache');
       expect(lebensphase(d, s.woche)).toBe('adult');
+      expect(istZuchtreif(d, s.woche)).toBe(true);
       expect(phaenotypVon(d).erkrankungen).toEqual([]);
       expect(s.stammbaum[d.id]).toEqual({ mutter: null, vater: null });
-    }
-    // Lehrgen: beide Funkendrachen tragen Albino verdeckt.
-    const funken = tiere.filter((d) => hauptart(d.artanteile) === 'funkendrache');
-    expect(funken).toHaveLength(2);
-    for (const d of funken) {
+      // Lehrgen: beide tragen Albino verdeckt.
       expect([...genotyp(d.genom, 'ALB')].sort()).toEqual(['A', 'a']);
       expect(phaenotypVon(d).merkmale.ALB).toEqual(['A']);
+      expect(d.eigenheiten.length).toBeGreaterThanOrEqual(2);
+      expect(d.eigenheiten.every((e) => e.aufgedeckt === null)).toBe(true);
+      expect(d.bindung).toBeGreaterThanOrEqual(20);
+      expect(d.lebensbuch[0]).toMatchObject({ art: 'ankunft' });
     }
-    expect(belegteStallplaetze(s)).toBe(5);
-    expect(s.markt.angebot).toHaveLength(5);
+    // Das erste Ei liegt im Nest, schlüpft sicher, die Mutter hat Legepause.
+    const eier = bruthausInfo(s).eier;
+    expect(eier).toHaveLength(1);
+    expect(eier[0]).toMatchObject({ zustand: 'nest', schlupfWoche: 2, bruttemperatur: 30 });
+    const mutter = tiere.find((d) => d.geschlecht === 'weiblich')!;
+    expect(eier[0]!.mutter.id).toBe(mutter.id);
+    expect(mutter.letztesGelege).toBe(0);
+    expect(belegteBoxen(s)).toBe(2);
+    expect(unterbringung(s).nester.filter((n) => n !== null)).toHaveLength(1);
+    expect(s.post).toHaveLength(1);
+    expect(s.post[0]).toMatchObject({ art: 'mitteilung', gelesen: false });
+    expect(s.markt.angebot).toHaveLength(4);
+  });
+
+  it('das erste Ei schlüpft nach zwei Wochen als unbenannter Schlüpfling', () => {
+    const s = wochen(neuesSpiel(2), 2);
+    const kind = stallDrachen(s).find((d) => d.herkunft === 'zucht')!;
+    expect(kind).toBeDefined();
+    expect(kind.benannt).toBe(false);
+    expect(kind.name).toBe(`Schlüpfling ${kind.kennzeichen}`);
+    expect(kind.kennzeichen).toMatch(/^AS-\d+$/);
+    expect(lebensphase(kind, s.woche)).toBe('schluepfling');
+    expect(unterbringung(s).nester.some((n) => n?.art === 'schluepfling' && n.id === kind.id)).toBe(true);
+  });
+
+  it('Kürzel für Kennzeichen aus dem Gestütsnamen', () => {
+    expect(gestuetKuerzel('Aschenhorst')).toBe('AS');
+    expect(gestuetKuerzel('Grüne Höhe')).toBe('GH');
+    expect(gestuetKuerzel('Gestüt Übermut')).toBe('UB');
   });
 
   it('gleicher Seed → gleicher Spielverlauf, anderer Seed → anderer', () => {
     const lauf = (seed: number) => {
       let s = neuesSpiel(seed);
-      const w = s.drachen.D1!;
-      const m = Object.values(s.drachen).find((d) => d.geschlecht === 'maennlich' && d.id !== 'D1')!;
-      s = verpaareDrachen(s, w.id, m.id).stand;
-      return wochen(s, 4);
+      s = planeTagewerk(s, { taetigkeit: 'spielen', ziel: 'D1' });
+      s = planeTagewerk(s, { taetigkeit: 'brutpflege', ziel: 'D3' });
+      return wochen(s, 6);
     };
     expect(lauf(7)).toEqual(lauf(7));
     expect(lauf(7)).not.toEqual(lauf(8));
@@ -50,11 +82,13 @@ describe('Neues Spiel', () => {
     const s = tiefFrieren(neuesSpiel(3));
     const angebot = s.markt.angebot[0]!;
     expect(() => beendeWoche(s)).not.toThrow();
-    expect(() => verpaareDrachen(s, 'D1', 'D2')).not.toThrow();
     expect(() => kaufeDrache(s, angebot.id)).not.toThrow();
+    expect(() => planeTagewerk(s, { taetigkeit: 'pflegen', ziel: 'D1' })).not.toThrow();
+    const spaeter = tiefFrieren(wochen(neuesSpiel(3), 12));
+    expect(() => verpaareDrachen(spaeter, 'D1', 'D2')).not.toThrow();
     const schau = veranstaltungenInWoche(1);
     const s1 = tiefFrieren(beendeWoche(s).stand);
-    if (schau[0]) expect(() => bereiteStartVor(s1, schau[0]!.id, 'D4')).not.toThrow();
+    if (schau[0]) expect(() => bereiteStartVor(s1, schau[0]!.id, 'D1')).not.toThrow();
   });
 
   it('führt den Zustand des Zufallsgenerators mit', () => {
@@ -68,13 +102,32 @@ describe('Neues Spiel', () => {
 describe('Speichern und Laden', () => {
   it('Spielstand übersteht Serialisierung verlustfrei, auch fürs Weiterspielen', () => {
     let s = neuesSpiel(11);
-    s = verpaareDrachen(s, 'D4', 'D5').stand;
-    s = wochen(s, 3);
+    s = planeTagewerk(s, { taetigkeit: 'spielen', ziel: 'D2' });
+    s = wochen(s, 14);
+    s = verpaareDrachen(s, 'D1', 'D2').stand;
+    s = planeTagewerk(s, { taetigkeit: 'pflegen', ziel: 'D1' });
     const text = serialisiere(s);
     const geladen = deserialisiere(text);
     expect(geladen).toEqual(s);
     expect(beendeWoche(geladen)).toEqual(beendeWoche(s));
-    expect(JSON.parse(text)).toMatchObject({ format: 'drachengestuet-spielstand', version: 1 });
+    expect(JSON.parse(text)).toMatchObject({ format: 'drachengestuet-spielstand', version: 2 });
+    // Reines JSON: keine Funktionen, keine undefinierten Werte, keine Unendlichkeiten.
+    expect(JSON.parse(text).stand).toEqual(JSON.parse(JSON.stringify(s)));
+  });
+
+  it('lehnt Spielstände der Version 1 mit eigenem Code ab (neues Spiel nötig)', () => {
+    const s = neuesSpiel(1);
+    expect(SPIELSTAND_VERSION).toBe(2);
+    expect(AELTESTE_LADBARE_VERSION).toBe(2);
+    const alt = JSON.stringify({ format: 'drachengestuet-spielstand', version: 1, stand: { ...s, version: 1 } });
+    try {
+      deserialisiere(alt);
+      expect.unreachable();
+    } catch (e) {
+      expect(e).toBeInstanceOf(Spielfehler);
+      expect((e as Spielfehler).code).toBe('veralteterSpielstand');
+      expect((e as Spielfehler).message).toMatch(/früheren Spielversion.*neues Spiel/);
+    }
   });
 
   it('prüft Format und Version und migriert schrittweise', () => {
@@ -84,11 +137,11 @@ describe('Speichern und Laden', () => {
     expect(() => deserialisiere(serialisiere({ ...s, version: 99 }))).toThrow(/neuer/);
     expect(MIGRATIONEN).toEqual({});
     const migrationen = {
-      1: (roh: Record<string, unknown>) => ({ ...roh, version: 2, neu: 'ja' }),
-      2: (roh: Record<string, unknown>) => ({ ...roh, version: 3 }),
+      2: (roh: Record<string, unknown>) => ({ ...roh, version: 3, neu: 'ja' }),
+      3: (roh: Record<string, unknown>) => ({ ...roh, version: 4 }),
     };
-    expect(migriere({ version: 1 }, migrationen, 3)).toEqual({ version: 3, neu: 'ja' });
-    expect(() => migriere({ version: 1 }, {}, 2)).toThrow(/Keine Migration/);
+    expect(migriere({ version: 2 }, migrationen, 4)).toEqual({ version: 4, neu: 'ja' });
+    expect(() => migriere({ version: 2 }, {}, 3)).toThrow(/Keine Migration/);
     const kaputt = JSON.parse(serialisiere(s));
     kaputt.stand.drachen.D1.genom.autosomen = [];
     expect(() => deserialisiere(JSON.stringify(kaputt))).toThrow(/Genom/);

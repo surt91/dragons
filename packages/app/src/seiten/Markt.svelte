@@ -1,11 +1,11 @@
 <!--
   Markt: Händlerangebot (Aussehen, grobe Art, Zertifikate), Kaufen mit Hinderungsgrund,
-  Verkaufen mit Preis und Stallplatz-Ausbau.
+  Verkaufen mit Preis und Stallausbau.
 -->
 <script lang="ts">
   import {
-    MARKT, angebotsInfo, artBezeichnung, aussehenVon, baueStallplatz, belegteStallplaetze, kaufeDrache, pruefeKauf,
-    stallDrachen, stallplatzPreis, verkaufeDrache, verkaufspreis,
+    MARKT, angebotsInfo, artBezeichnung, aussehenVon, baueAus, belegteBoxen, gebaeudeInfo, kaufeDrache, pruefeKauf,
+    stallDrachen, verkaufeDrache, verkaufspreis,
   } from '@drachen/kern';
   import Seitenkopf from '../lib/komponenten/Seitenkopf.svelte';
   import Drachenkarte from '../lib/komponenten/Drachenkarte.svelte';
@@ -21,8 +21,8 @@
   const s = $derived(spiel.stand);
   const angebote = $derived(s.markt.angebot.map((a) => ({ info: angebotsInfo(s, a.id), drache: a.drache })));
   const eigene = $derived(stallDrachen(s));
-  const belegt = $derived(belegteStallplaetze(s));
-  const platzPreis = $derived(stallplatzPreis(s));
+  const belegt = $derived(belegteBoxen(s));
+  const stall = $derived(gebaeudeInfo(s, 'stall'));
   const auffrischenIn = $derived(Math.max(1, MARKT.auffrischenAlleWochen - (s.woche - s.markt.aufgefrischt)));
   const saettigung = $derived(Object.entries(s.markt.saettigung).filter(([, x]) => x > 0.005));
 
@@ -47,7 +47,7 @@
 
 <section aria-labelledby="angebot-titel" class="abschnitt">
   <h2 id="angebot-titel" class="zier">Angebot</h2>
-  <p class="leise klein">Neues Angebot in {auffrischenIn} {auffrischenIn === 1 ? 'Woche' : 'Wochen'}. Stall: {belegt} von {s.gestuet.stallplaetze} Plätzen belegt.</p>
+  <p class="leise klein">Neues Angebot in {auffrischenIn} {auffrischenIn === 1 ? 'Woche' : 'Wochen'}. Stall: {belegt} von {stall.kapazitaet} Boxen belegt.</p>
   {#if angebote.length === 0}
     <p class="leise">Der Händler hat gerade nichts im Angebot.</p>
   {:else}
@@ -117,15 +117,17 @@
   <section class="blatt pergament" aria-labelledby="stall-titel">
     <h2 id="stall-titel" class="zier"><Piktogramm name="stall" /> Stallungen</h2>
     <p>
-      {belegt} von {s.gestuet.stallplaetze} Plätzen belegt. Schlüpflinge wohnen noch in der Brutkammer; über der Grenze
-      kostet jedes Tier Notunterbringung.
+      {stall.stufenName}: {belegt} von {stall.kapazitaet} Boxen belegt. Schlüpflinge wohnen noch im Bruthaus; ohne
+      eigene Box kostet jedes Tier Notunterbringung.
     </p>
-    <Aktionsknopf
-      grund={s.gestuet.geld < platzPreis ? `Es fehlen ${formatGold(platzPreis - s.gestuet.geld)}.` : null}
-      onclick={() => spiel.tue((st) => baueStallplatz(st), 'Ein neuer Stallplatz ist fertig.')}
-    >
-      <Piktogramm name="plus" /> Stallplatz bauen ({formatGold(platzPreis)})
-    </Aktionsknopf>
+    {#if stall.naechsteStufe}
+      <Aktionsknopf
+        grund={stall.ausbauGrund}
+        onclick={() => spiel.tue((st) => baueAus(st, 'stall'), `Der ${stall.naechsteStufe?.name} ist fertig.`)}
+      >
+        <Piktogramm name="plus" /> Ausbau zum {stall.naechsteStufe.name} ({stall.naechsteStufe.kapazitaet} Boxen, {formatGold(stall.naechsteStufe.preis)})
+      </Aktionsknopf>
+    {/if}
   </section>
 </div>
 

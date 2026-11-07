@@ -1,6 +1,9 @@
 /**
  * Speichern und Laden: Der Spielstand ist reines JSON. Beim Laden wird die Version geprüft und
  * über Migrationen schrittweise auf die aktuelle Version gebracht.
+ *
+ * Version 2 (ADR 0007) hat das Spiel grundlegend umgebaut; Spielstände der Version 1 werden nicht
+ * migriert, sondern mit dem Code `veralteterSpielstand` abgelehnt (die App bietet dann ein neues Spiel an).
  */
 import { pruefeGenom } from '../genetik/genom.ts';
 import { SPIELSTAND_VERSION, type Spielstand, Spielfehler } from './typen.ts';
@@ -11,10 +14,13 @@ const FORMAT = 'drachengestuet-spielstand';
 export type Migration = (roh: Record<string, unknown>) => Record<string, unknown>;
 
 /**
- * Migrationen je Ausgangsversion. Beispiel für eine spätere Version 2:
- *   1: (roh) => ({ ...roh, version: 2, neuesFeld: standardwert })
+ * Migrationen je Ausgangsversion. Beispiel für eine spätere Version 3:
+ *   2: (roh) => ({ ...roh, version: 3, neuesFeld: standardwert })
  */
 export const MIGRATIONEN: Readonly<Record<number, Migration>> = {};
+
+/** Älteste Version, die sich noch laden lässt. */
+export const AELTESTE_LADBARE_VERSION = 2;
 
 export function serialisiere(stand: Spielstand): string {
   return JSON.stringify({ format: FORMAT, version: stand.version, stand });
@@ -51,6 +57,13 @@ export function deserialisiere(text: string, migrationen: Readonly<Record<number
   const huelle = daten as { format?: unknown; stand?: unknown } | null;
   if (!huelle || huelle.format !== FORMAT || typeof huelle.stand !== 'object' || huelle.stand === null) {
     throw new Spielfehler('ungueltigerSpielstand', 'Das ist kein Spielstand des Drachengestüts.');
+  }
+  const version = Number((huelle.stand as Record<string, unknown>).version);
+  if (Number.isInteger(version) && version >= 1 && version < AELTESTE_LADBARE_VERSION) {
+    throw new Spielfehler(
+      'veralteterSpielstand',
+      `Dieser Spielstand stammt aus einer früheren Spielversion (${version}) und lässt sich nicht mehr laden. Bitte beginne ein neues Spiel.`,
+    );
   }
   const stand = migriere(huelle.stand as Record<string, unknown>, migrationen) as unknown as Spielstand;
   for (const d of Object.values(stand.drachen ?? {})) {

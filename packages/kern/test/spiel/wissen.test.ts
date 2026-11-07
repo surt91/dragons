@@ -1,11 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import {
-  type Spielstand, auspraegung, entlassePersonal, fuenfStufen, glanzAuspraegung, kaufeGeraet, personalKandidaten,
+  type Spielstand, auspraegung, baueAus, belegteStellplaetze, pruefeGeraetekauf, entlassePersonal, fuenfStufen, glanzAuspraegung, kaufeGeraet, personalKandidaten,
   prognose, sichtbareInfo, stellePersonalEin, symmetrieAuspraegung, zuchtnotizbuch,
 } from '../../src/index.ts';
-import { fuegeTierHinzu, leeresGestuet } from './hilfen.ts';
-
-const reich = (s: Spielstand): Spielstand => ({ ...s, gestuet: { ...s.gestuet, geld: 100000 } });
+import { fuegeTierHinzu, leeresGestuet, reich } from './hilfen.ts';
 
 function gestuetMitTraeger(seed = 1) {
   let s = reich(leeresGestuet(seed));
@@ -19,7 +17,7 @@ describe('Sichtbarkeit ohne Werkzeuge', () => {
   it('Attribute in fünf Stufen, kein Genotyp außer dem Sichtbaren, Trägerstatus unbekannt', () => {
     const { s, w } = gestuetMitTraeger();
     const info = sichtbareInfo(s, w);
-    const wahr = auspraegung(s.drachen[w]!);
+    const wahr = auspraegung(s.drachen[w]!, s.woche);
     for (const [k, anzeige] of Object.entries(info.attribute)) {
       expect(anzeige.art).toBe('stufe');
       if (k in wahr) expect(anzeige).toEqual(fuenfStufen(wahr[k as keyof typeof wahr]));
@@ -44,7 +42,7 @@ describe('Geräte und Wissenschaftler', () => {
     expect(() => kaufeGeraet(t, 'messstand')).toThrow(/schon/);
     const info = sichtbareInfo(t, w);
     const d = t.drachen[w]!;
-    expect(info.attribute.geschwindigkeit).toEqual({ art: 'exakt', wert: auspraegung(d).geschwindigkeit });
+    expect(info.attribute.geschwindigkeit).toEqual({ art: 'exakt', wert: auspraegung(d, t.woche).geschwindigkeit });
     expect(info.attribute.glanz).toEqual({ art: 'exakt', wert: glanzAuspraegung(d) });
     expect(info.attribute.symmetrie).toEqual({ art: 'exakt', wert: symmetrieAuspraegung(d) });
   });
@@ -54,7 +52,7 @@ describe('Geräte und Wissenschaftler', () => {
     expect(personalKandidaten(s).map((k) => k.id)).toContain('talentspaeher-rudi');
     const anfaenger = stellePersonalEin(s, 'talentspaeher-rudi');
     const info = sichtbareInfo(anfaenger, w);
-    const wahr = auspraegung(anfaenger.drachen[w]!);
+    const wahr = auspraegung(anfaenger.drachen[w]!, anfaenger.woche);
     for (const k of ['staerke', 'geschwindigkeit', 'ausdauer'] as const) {
       const a = info.attribute[k];
       expect(a.art).toBe('spanne');
@@ -92,6 +90,19 @@ describe('Geräte und Wissenschaftler', () => {
       expect(t.von).toBeGreaterThan(0.5);
       expect(f.bis).toBeLessThan(0.5);
     }
+  });
+
+  it('Laborgeräte brauchen Stellplätze; die Laborkammer fasst nicht alle', () => {
+    const { s } = gestuetMitTraeger();
+    let t = kaufeGeraet(kaufeGeraet(kaufeGeraet(s, 'messstand'), 'pigmentprisma'), 'erbfolgeAbakus');
+    expect(belegteStellplaetze(t)).toBe(6);
+    expect(pruefeGeraetekauf(t, 'blutprobenkasten')).toMatch(/Stellplätze/);
+    expect(() => kaufeGeraet(t, 'blutprobenkasten')).toThrow(/Labor/);
+    // Die Schierlampe steht im Bruthaus.
+    t = kaufeGeraet(t, 'schierlampe');
+    expect(belegteStellplaetze(t)).toBe(6);
+    t = baueAus(t, 'labor');
+    expect(pruefeGeraetekauf(t, 'blutprobenkasten')).toBeNull();
   });
 
   it('verkaufte Tiere untersucht das Labor nicht', () => {

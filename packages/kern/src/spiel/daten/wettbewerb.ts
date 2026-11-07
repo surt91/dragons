@@ -3,13 +3,14 @@
  */
 import type { Disziplin, Leistungsattribut, Liga, Streckenprofil } from '../typen.ts';
 
-/** Leistungskorridor [B · (1 − u), B · (1 + o)]; Bindung erweitert o. */
+/**
+ * Leistungskorridor [B · (1 − u), B · (1 + o)]; Bindungsstufe und Eigenheiten verschieben o
+ * (siehe BINDUNGSSTUFEN und EIGENHEIT_WIRKUNG in daten/drachenleben.ts).
+ */
 export const KORRIDOR: Readonly<Record<Disziplin, { readonly u: number; readonly o: number }>> = {
   schau: { u: 0.08, o: 0.08 },
   rennen: { u: 0.15, o: 0.15 },
 };
-/** Zusätzliches o bei Bindung 100 (linear). */
-export const BINDUNG_KORRIDOR = 0.05;
 /** Kleines Rauschen auf das Ergebnis (Streuung relativ zu B). */
 export const ERGEBNIS_RAUSCHEN = 0.005;
 export const NENNUNGSLIMIT = 3;
@@ -53,7 +54,7 @@ export const NPC_STAERKE: Readonly<Record<Disziplin, Readonly<Record<Liga, { rea
 export const NPC_SKILL: Readonly<Record<Liga, readonly [number, number]>> = { dorf: [0, 4], regional: [2, 7] };
 
 export const LIGEN: Readonly<Record<Liga, { readonly name: string; readonly rufMindestens: number; readonly startgebuehr: number; readonly preisgeld: readonly number[]; readonly ruf: readonly number[] }>> = {
-  dorf: { name: 'Dorf', rufMindestens: 0, startgebuehr: 15, preisgeld: [120, 70, 40], ruf: [3, 2, 1] },
+  dorf: { name: 'Dorf', rufMindestens: 0, startgebuehr: 15, preisgeld: [140, 80, 50], ruf: [3, 2, 1] },
   regional: { name: 'Regional', rufMindestens: 20, startgebuehr: 40, preisgeld: [300, 180, 100], ruf: [6, 3, 2] },
 };
 

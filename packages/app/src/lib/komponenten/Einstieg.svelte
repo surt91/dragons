@@ -16,7 +16,7 @@
 <section class="blatt pergament einstieg" aria-labelledby="einstieg-titel">
   <h2 id="einstieg-titel" class="zier">Willkommen im Gestüt {s.gestuet.name}!</h2>
   <p>
-    Du übernimmst fünf Gründertiere, etwas Gold und den Stallburschen Jost. Ziel ist eine Zuchtlinie, die auf Schauen
+    Du übernimmst ein Paar Funkendrachen, ihr erstes Ei im Bruthaus, etwas Gold und den Stallburschen Jost. Ziel ist eine Zuchtlinie, die auf Schauen
     und Rennen glänzt: <strong>Zucht entscheidet, Können verfeinert.</strong>
   </p>
   <div class="lehrgen">
@@ -26,14 +26,14 @@
       <p>
         Die beiden Funkendrachen{#if weibchen && maennchen}, <strong>{weibchen.name}</strong> und <strong>{maennchen.name}</strong>,{/if}
         sehen ganz normal aus. Beide tragen aber verdeckt das Albino-Gen (Genotyp <strong>A/a</strong>: ein normales,
-        ein Albino-Allel). Verpaarst du die beiden, ist im Mittel jedes vierte Junge ein Albino (<strong>a/a</strong>).
+        ein Albino-Allel). Von ihren Jungen ist im Mittel jedes vierte ein Albino (<strong>a/a</strong>) – schon das erste Ei kann eines sein.
         Sobald ein Albino schlüpft, schließt dein Zuchtnotizbuch daraus: Beide Eltern sind Träger.
       </p>
     </div>
   </div>
   <ol class="schritte">
-    <li><strong>Zucht:</strong> das Funkendrachen-Paar verpaaren. Die Eier kommen in die Brutkammer.</li>
-    <li><strong>Woche beenden:</strong> Bei 30 °C schlüpfen die Eier nach zwei Wochen. Der Wochenbericht zeigt, was passiert ist.</li>
+    <li><strong>Woche beenden:</strong> Das erste Ei liegt schon im Nest und schlüpft nach zwei Wochen. Der Wochenbericht zeigt, was passiert ist.</li>
+    <li><strong>Zucht:</strong> Nach einem Gelege legt ein Weibchen zwölf Wochen lang nicht. Neue Eier legst du im Bruthaus ins Nest oder gibst sie ab.</li>
     <li><strong>Pläne:</strong> Futter und Training bestimmen, wie viel vom Potenzial sichtbar wird.</li>
     <li><strong>Wettbewerbe:</strong> selbst spielen oder den Stallburschen schicken – Preisgeld und Ruf winken.</li>
   </ol>

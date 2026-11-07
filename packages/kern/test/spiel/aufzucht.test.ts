@@ -98,7 +98,7 @@ describe('Training', () => {
     expect(mit.drache.entwicklung.geschwindigkeit).toBeGreaterThan(ohne.entwicklung.geschwindigkeit + 0.05);
     expect(mit.drache.entwicklung.staerke).toBeCloseTo(ohne.entwicklung.staerke, 6);
     const p = phaenotypVon(d).potenzial;
-    const a = auspraegung(mit.drache);
+    const a = auspraegung(mit.drache, 10);
     for (const k of LEISTUNGSATTRIBUTE) expect(a[k]).toBeLessThanOrEqual(p[k]);
     // Dauertraining führt zu Übertraining.
     expect(mit.drache.erschoepfung).toBeGreaterThan(0.8);

@@ -1,5 +1,5 @@
 /**
- * Spielstand und Spielobjekte des Vertical Slice. Alles ist reine, JSON-serialisierbare
+ * Spielstand und Spielobjekte (zweiter Vertical Slice, ADR 0007). Alles ist reine, JSON-serialisierbare
  * Datenstruktur; Aktionen liefern immer einen neuen Spielstand und verändern den alten nicht.
  */
 import type { Stammbaum } from '../abstammung.ts';
@@ -8,19 +8,39 @@ import type { ErbkrankheitId } from '../daten/erbkrankheiten.ts';
 import type { AllelId, Genom, Geschlecht, LocusId } from '../genetik/typen.ts';
 import type { Artanteile } from '../kreuzbarkeit.ts';
 
-export const SPIELSTAND_VERSION = 1;
+/** Version 2: wenige Drachen, Gebäude mit Ausbaustufen, Drachenleben (ADR 0007). Version 1 wird nicht migriert. */
+export const SPIELSTAND_VERSION = 2;
 
 export type Disziplin = 'schau' | 'rennen';
 export type Lebensphase = 'schluepfling' | 'jungdrache' | 'halbstarker' | 'adult' | 'alt';
+/** Lebensabschnitt (drachenleben.md): Jugend bis erwachsen, Blüte bis etwa 7 Jahre, Veteran ab 8, Alt nach `LIFE`. */
+export type Lebensabschnitt = 'jugend' | 'bluete' | 'veteran' | 'alt';
 export type Jahreszeit = 'fruehling' | 'sommer' | 'herbst' | 'winter';
 export type FutterId = 'hammel' | 'fisch' | 'kohle' | 'erz' | 'beeren';
 export type Naehrstoff = 'protein' | 'fett' | 'mineralien' | 'pigmente' | 'element';
-export type GeraetId = 'messstand' | 'pigmentprisma' | 'blutprobenkasten' | 'erbfolgeAbakus';
+export type GeraetId = 'messstand' | 'pigmentprisma' | 'blutprobenkasten' | 'erbfolgeAbakus' | 'schierlampe';
 export type WissenschaftlerFach = 'talentspaeher' | 'tieraerztin';
 export type Liga = 'dorf' | 'regional';
 export type Streckenprofil = 'sprint' | 'langstrecke' | 'bergpass';
 /** Schau-Klasse: Rassestandard einer Art oder offene Klasse (bester passender Standard). */
 export type SchauKlasse = ArtId | 'offen';
+/** Gebäude mit Ausbaustufen (wirtschaft-und-progression.md). Weitere (Trainingsplatz, Ahnengalerie, Personalhaus) folgen in Phase 5. */
+export type GebaeudeId = 'stall' | 'bruthaus' | 'labor' | 'kontor' | 'sonnenwiese';
+
+/** Bindungsstufen (drachenleben.md): Scheu 0–19, Vertraut 20–49, Verbunden 50–79, Seelenband 80–100. */
+export type Bindungsstufe = 'scheu' | 'vertraut' | 'verbunden' | 'seelenband';
+/** Stimmung, wöchentlich neu bestimmt. */
+export type Stimmung = 'missmutig' | 'ruhig' | 'zufrieden' | 'uebermuetig';
+
+export type EigenheitId =
+  | 'angeber' | 'lampenfieber' | 'draufgaenger' | 'eitel' | 'sonnenanbeter' | 'gesellig' | 'anhaenglich'
+  | 'eigensinnig' | 'naschkatze' | 'lernbegierig' | 'faulpelz' | 'beschuetzer' | 'fuersorglich'
+  | 'schmetterlingsjaeger' | 'schnarcher' | 'sternengucker';
+/** Lieblingsbeschäftigung (im Slice wirkt sie beim Tagewerk „spielen“). */
+export type Beschaeftigung = 'spielen' | 'fliegen' | 'schwimmen' | 'graben' | 'sonnenbaden';
+export type VorliebeArt = 'lieblingsfutter' | 'abneigung' | 'beschaeftigung';
+/** Wie etwas aufgedeckt wurde; die Verhaltensforscherin kommt in Phase 5. */
+export type Aufdeckquelle = 'spielen' | 'beobachtung' | 'forscherin';
 
 /** Körperliche Leistungsattribute mit Ausprägung (entwickeln sich durch Wachstum und Training). */
 export type Leistungsattribut =
@@ -32,14 +52,61 @@ export const LEISTUNGSATTRIBUTE: readonly Leistungsattribut[] = [
   'odemKraft', 'odemReichweite', 'praezision', 'konstitution',
 ];
 
+export const DISZIPLINEN: readonly Disziplin[] = ['schau', 'rennen'];
+
 /** Zertifikat eines Verkäufers – wahr, aber nur für einen Bereich. */
 export type Zertifikat =
   | { readonly typ: 'frei'; readonly krankheit: ErbkrankheitId }
   | { readonly typ: 'reinerbig'; readonly locus: LocusId; readonly allel: AllelId };
 
+export interface Aufdeckung {
+  readonly woche: number;
+  readonly quelle: Aufdeckquelle;
+}
+
+export interface Eigenheit {
+  readonly id: EigenheitId;
+  /** `null` = noch unbekannt; wirkt trotzdem. */
+  readonly aufgedeckt: Aufdeckung | null;
+}
+
+export interface Vorlieben {
+  readonly lieblingsfutter: FutterId;
+  readonly abneigung: FutterId;
+  readonly beschaeftigung: Beschaeftigung;
+  readonly aufgedeckt: Readonly<Record<VorliebeArt, Aufdeckung | null>>;
+}
+
+/** Prägung in der Aufzucht (bis zum Halbstarken): Grundlage für Eigenheiten. */
+export interface Praegung {
+  /** Tagewerke persönlicher Zuwendung in der Jugend. */
+  readonly zuwendung: number;
+  /** Wochen mit abwechslungsreichem Futter (mindestens vier Sorten) in der Jugend. */
+  readonly abwechslung: number;
+}
+
+export type LebensbuchArt =
+  | 'schlupf' | 'ankunft' | 'namensgebung' | 'phasenwechsel' | 'zuchtreif' | 'eigenheit' | 'vorliebe' | 'bindung'
+  | 'ersterStart' | 'sieg' | 'titel' | 'nachkommen' | 'abgabe' | 'ruhestand' | 'abschied';
+
+export interface LebensbuchEintrag {
+  readonly woche: number;
+  readonly art: LebensbuchArt;
+  readonly text: string;
+  /** Bezug, z. B. Veranstaltungs-, Ei- oder Drachen-ID. */
+  readonly bezug?: string;
+}
+
 export interface Drache {
   readonly id: string;
+  /** Voller Name (bei eigener Zucht mit Zwingername, z. B. „Funkel vom Aschenhorst“). */
   readonly name: string;
+  /** Rufname für knappe Anzeigen („Funkel“). */
+  readonly rufname: string;
+  /** Schlüpflinge sind zunächst unbenannt (Platzhaltername + Kennzeichen). */
+  readonly benannt: boolean;
+  /** Verbandskennzeichen, z. B. „AS-17“. */
+  readonly kennzeichen: string;
   readonly genom: Genom;
   readonly geschlecht: Geschlecht;
   /** Genetisch ZZ, durch Bruttemperatur zum Weibchen umgekehrt (nur mit Schierlampe/Labor erkennbar). */
@@ -50,23 +117,36 @@ export interface Drache {
   readonly geschluepft: number;
   readonly mutter: string | null;
   readonly vater: string | null;
-  /** Verkaufte Tiere bleiben im Zuchtbuch. */
-  readonly status: 'stall' | 'verkauft';
+  /**
+   * `stall`: im Gestüt (Box, Schlüpflinge im Bruthaus); `ruhestand`: auf der Sonnenwiese (keine Box);
+   * `verkauft`: abgegeben, bleibt im Zuchtbuch; `verabschiedet`: verstorben, in der Ahnengalerie.
+   */
+  readonly status: 'stall' | 'ruhestand' | 'verkauft' | 'verabschiedet';
   readonly herkunft: 'start' | 'zucht' | 'markt';
   readonly zertifikate: readonly Zertifikat[];
-  /** Erreichter Anteil des Potenzials je Leistungsattribut (0–1). Ausprägung = Potenzial · Entwicklung. */
+  /** Erreichter Anteil des Potenzials je Leistungsattribut (0–1). Ausprägung = Potenzial · Entwicklung · Altersfaktor. */
   readonly entwicklung: Readonly<Record<Leistungsattribut, number>>;
-  /** Anteil der genetischen Glanz-Obergrenze (0–1), folgt Fett- und Pigmentversorgung. */
+  /** Anteil der genetischen Glanz-Obergrenze (0–1), folgt Fett- und Pigmentversorgung und Pflege. */
   readonly glanz: number;
   /** Futter-Pigmente (0–1): verschieben die Farbintensität leicht. */
   readonly pigmentierung: number;
   /** Endgrößenfaktor (0,75–1); sinkt bei Mangel im kritischen Wachstumsfenster dauerhaft. */
   readonly endgroesse: number;
+  /** Bindung 0–100, Stufen siehe `bindungsstufe`. */
   readonly bindung: number;
+  /** Stimmung der letzten Woche. */
+  readonly stimmung: Stimmung;
   readonly erschoepfung: number;
   readonly uebergewicht: number;
   /** Präsentationsschliff aus dem Schautraining (0–1). */
   readonly praesentation: number;
+  /** Erfahrung je Disziplin (0–100): Basiswert · (1 + 0,08 · Erfahrung/100). */
+  readonly erfahrung: Readonly<Record<Disziplin, number>>;
+  /** 2–3 Eigenheiten, festgelegt beim Übergang zum Halbstarken (vorher leer). */
+  readonly eigenheiten: readonly Eigenheit[];
+  readonly vorlieben: Vorlieben;
+  readonly praegung: Praegung;
+  readonly lebensbuch: readonly LebensbuchEintrag[];
   /** Eigener Futter-/Trainingsplan; `null` = Standardplan der Lebensphase. */
   readonly planId: string | null;
   /** Fruchtbarkeit als Hybrid (1 = voll, ~0,1 = meist steril). */
@@ -76,6 +156,10 @@ export interface Drache {
   readonly titel: readonly string[];
 }
 
+/**
+ * Ei im Bruthaus. Frisch gelegte Eier lagern ungebrütet (höchstens zwei Wochen); der Spieler entscheidet,
+ * ob er sie in ein Nest legt (`bruteAus`) oder abgibt (`gibEiAb`).
+ */
 export interface Ei {
   readonly id: string;
   readonly genom: Genom;
@@ -84,11 +168,19 @@ export interface Ei {
   readonly vater: string;
   readonly artanteile: Artanteile;
   readonly gelegt: number;
-  readonly schlupfWoche: number;
-  readonly bruttemperatur: number;
-  /** Schlupfchance des Eis (Kreuzbarkeit · eigenes Genom · Brutpflege · Temperatur). */
-  readonly schlupfchance: number;
+  readonly zustand: 'gelagert' | 'nest';
+  /** Woche, ab der das Ei im Nest liegt. */
+  readonly brutBeginn: number | null;
+  readonly schlupfWoche: number | null;
+  /** Bruttemperatur ab dem Einlegen ins Nest. */
+  readonly bruttemperatur: number | null;
+  /** Vitalität: Schlupfchance ohne Temperatureinfluss (Kreuzbarkeit · eigenes Genom · Brutpflege der Eltern). */
+  readonly vitalitaet: number;
+  /** Tagewerke Brutpflege durch den Züchter. */
+  readonly brutpflege: number;
   readonly fruchtbarkeitsFaktor: number;
+  /** Das erste Ei des Spiels schlüpft sicher (Einstieg). */
+  readonly schlupfSicher?: boolean;
 }
 
 export interface Plan {
@@ -163,6 +255,53 @@ export interface StartErgebnis {
   readonly rangliste: readonly Platzierung[];
   readonly preisgeld: number;
   readonly rufAenderung: number;
+  /** Zuwachs an Erfahrung in der Disziplin. */
+  readonly erfahrung: number;
+}
+
+/**
+ * Persönliche Zuwendung (drachenleben.md, „Tagewerke“). Im Slice: trainieren, pflegen, spielen, Brutpflege.
+ * `technik` und `ausflug` sind für Phase 5 vorgesehen und noch nicht planbar.
+ */
+export type Taetigkeit = 'trainieren' | 'pflegen' | 'spielen' | 'brutpflege' | 'technik' | 'ausflug';
+
+export interface Tagewerk {
+  readonly taetigkeit: Taetigkeit;
+  /** Drachen-ID; bei Brutpflege auch eine Ei-ID. */
+  readonly ziel: string;
+  /** Nur „trainieren“ (später auch „technik“). */
+  readonly disziplin?: Disziplin;
+  /** Phase 5: geübte Technik. */
+  readonly technik?: string;
+  /** Phase 5: Ausflugsziel. */
+  readonly ausflugsziel?: string;
+}
+
+export type BriefArt = 'wochenbrief' | 'einladung' | 'urkunde' | 'verband' | 'abschied' | 'mitteilung';
+
+export interface Brief {
+  readonly id: string;
+  readonly woche: number;
+  readonly absender: string;
+  readonly betreff: string;
+  /** Absätze durch Leerzeilen, Aufzählungen mit „– “. */
+  readonly text: string;
+  readonly art: BriefArt;
+  readonly gelesen: boolean;
+  readonly drachenId?: string;
+  readonly veranstaltungId?: string;
+}
+
+export interface AhnenEintrag {
+  readonly drachenId: string;
+  readonly name: string;
+  readonly geschluepft: number;
+  /** Woche des Abschieds. */
+  readonly verabschiedet: number;
+  readonly titel: readonly string[];
+  readonly siege: number;
+  /** Rahmen des Porträts nach Titeln. */
+  readonly rahmen: 'holz' | 'silber' | 'gold';
 }
 
 export interface Spielstand {
@@ -173,15 +312,18 @@ export interface Spielstand {
   readonly woche: number;
   readonly gestuet: {
     readonly name: string;
+    /** Kürzel für Verbandskennzeichen, z. B. „AS“. */
+    readonly kuerzel: string;
     readonly geld: number;
     readonly ruf: number;
-    readonly stallplaetze: number;
     readonly goennerHilfen: number;
   };
+  /** Ausbaustufe je Gebäude (1 = Grundstufe; 0 wäre ein Bauplatz). */
+  readonly gebaeude: Readonly<Record<GebaeudeId, number>>;
   readonly drachen: Readonly<Record<string, Drache>>;
   readonly eier: Readonly<Record<string, Ei>>;
   readonly stammbaum: Stammbaum;
-  readonly brutkammer: { readonly temperatur: number };
+  readonly bruthaus: { readonly temperatur: number };
   readonly plaene: Readonly<Record<string, Plan>>;
   readonly standardPlaene: Readonly<Record<Lebensphase, string>>;
   readonly personal: readonly Personal[];
@@ -196,14 +338,19 @@ export interface Spielstand {
     readonly offeneStarts: readonly Start[];
     readonly ergebnisse: readonly StartErgebnis[];
   };
+  /** Tagewerke dieser Woche und der Vorwoche („wie letzte Woche“). */
+  readonly tagewerke: { readonly geplant: readonly Tagewerk[]; readonly vorwoche: readonly Tagewerk[] };
+  /** Briefe, neueste zuletzt. */
+  readonly post: readonly Brief[];
+  readonly ahnengalerie: readonly AhnenEintrag[];
   readonly einstellungen: { readonly assistenzmodus: boolean };
   /** Laufende Nummer für IDs. */
   readonly naechsteNummer: number;
 }
 
 export type EreignisArt =
-  | 'schlupf' | 'taubesEi' | 'phasenwechsel' | 'jahreszeit' | 'neuesJahr' | 'markt' | 'wettbewerb'
-  | 'warnung' | 'mangel' | 'insolvenz' | 'notizbuch' | 'kosten';
+  | 'schlupf' | 'taubesEi' | 'eiVerfallen' | 'phasenwechsel' | 'jahreszeit' | 'neuesJahr' | 'markt' | 'wettbewerb'
+  | 'warnung' | 'mangel' | 'insolvenz' | 'notizbuch' | 'kosten' | 'tagewerk' | 'entdeckung' | 'bindung' | 'abschied';
 
 export interface Ereignis {
   readonly art: EreignisArt;

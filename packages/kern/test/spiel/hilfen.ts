@@ -1,13 +1,29 @@
 import {
-  type AllelId, type ArtId, type Drache, type Geschlecht, type LocusId, type Spielstand, beendeWoche, erzeugeZufall,
+  type AllelId, type ArtId, type Drache, type Geschlecht, type LocusId, type Spielstand, beendeWoche, brutdauer, erzeugeZufall,
   neuesSpiel, trageEin,
 } from '../../src/index.ts';
 import { erzeugeWildDrache } from '../../src/spiel/erzeugung.ts';
 
-/** Neues Spiel ohne Gründer und Händlerangebot – für kontrollierte Szenarien. */
+/** Neues Spiel ohne Gründer, Start-Ei, Post und Händlerangebot – für kontrollierte Szenarien. */
 export function leeresGestuet(seed = 1): Spielstand {
   const s = neuesSpiel(seed);
-  return { ...s, drachen: {}, stammbaum: {}, markt: { ...s.markt, angebot: [] } };
+  return { ...s, drachen: {}, eier: {}, stammbaum: {}, post: [], markt: { ...s.markt, angebot: [] } };
+}
+
+/** Viel Geld (für Ausbau- und Kauftests). */
+export function reich(s: Spielstand): Spielstand {
+  return { ...s, gestuet: { ...s.gestuet, geld: 100000 } };
+}
+
+/**
+ * Legt alle gelagerten Eier ins Nest – ohne Rücksicht auf die Zahl der Nester (nur für Statistik-Tests).
+ * Temperatur und Brutdauer wie bei `bruteAus`.
+ */
+export function brueteAlle(stand: Spielstand, temperatur = stand.bruthaus.temperatur): Spielstand {
+  const eier = Object.fromEntries(Object.values(stand.eier).map((e) => [e.id, e.zustand === 'nest' ? e : {
+    ...e, zustand: 'nest' as const, brutBeginn: stand.woche, schlupfWoche: stand.woche + brutdauer(temperatur), bruttemperatur: temperatur,
+  }]));
+  return { ...stand, eier };
 }
 
 export interface TierVorgabe {

@@ -58,11 +58,12 @@ Nach dem ersten Anspielen des Vertical Slice beschlossen ([ADR 0007](entscheidun
 - [x] Konzept aktualisieren: [Vision](00-vision.md), [Drachenleben](systeme/drachenleben.md), [Raumansichten](oberflaeche/raumansichten.md), Systemdokumente
 - [x] Spike Raumansichten: Übersicht mit Ausbaustufen und Jahreszeiten, Labor und Stall mit dynamischen Requisiten ([Befunde](oberflaeche/raumansichten.md#befunde-aus-dem-spike-2026-11-07))
 - Der Slice nutzt nur den klassischen Start; Spielstart-Optionen und Künstler folgen im Kern-1.0.
-- [ ] Kern:
+- [x] Kern (Spielstand-Version 2, API in `packages/kern/src/spiel/README.md`, [Balancing-Probe](balancing.md#balancing-probe-zum-zweiten-vertical-slice-2026-11-07)):
   - neue Zahlen: 3 Boxen, Start mit Paar und Ei, Gelege 1–3, Legepause, Zuchtreife nach einem Jahr, Lebensdauer
+  - Gebäude mit Ausbaustufen, Eier lagern, ausbrüten oder abgeben, Schierlampe, Schalenfarbe aus den Genen
   - Bindung in Stufen, Stimmung, Tagewerke
-  - Eigenheiten und Vorlieben (erster Katalog mit etwa 12 Einträgen)
-  - Erfahrung je Disziplin, Lebensbuch, Wochenbericht als Briefe, Sonnenwiese
+  - Eigenheiten und Vorlieben (erster Katalog mit 13 wirksamen und 3 charmanten Einträgen)
+  - Erfahrung je Disziplin, Lebensbuch, Post statt nur Wochenbericht, Sonnenwiese, Abschied, Ahnengalerie, Pokale
 - [ ] Darstellung: Posen (liegend, schlafend, fressend, fliegend, laufend), Animation (Flügelschlag im Rennen), Eier mit Schalenfarbe aus den Genen, Porträt-Ausschnitt
 - [ ] Werkzeug `werkzeuge/raeume/` (aus dem Spike übernehmen: Prompts als Daten, Varianten per Bearbeitung, Nieten-Filter, Kontaktbogen) und Grundausstattung an Bildern:
   - Übersicht (Sommer, Winter), Stall, Bruthaus, Labor, Kontor, Stadt

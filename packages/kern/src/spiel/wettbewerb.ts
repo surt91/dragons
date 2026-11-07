@@ -6,24 +6,35 @@
  *   2. `bereiteStartVor(stand, veranstaltungId, drachenId)` – Nennung, Startgebühr, alles fürs Minispiel
  *   3. `werteStartAus(stand, startId, p)` – p aus dem Minispiel (0–1) oder `'coach'`
  * Nicht ausgewertete Starts löst am Wochenende der beste Coach (mindestens der Stallbursche) auf.
+ *
+ * Basiswert B = Attribute · Tagesform (Erschöpfung, Stimmung) · (1 + 0,08 · Erfahrung/100).
+ * Korridor [B · (1 − u), B · (1 + o)]: Bindungsstufe und Eigenheiten verschieben nur die Obergrenze o
+ * (Scheu −2, Verbunden +2, Seelenband +4 Prozentpunkte). Die Garantie aus ADR 0002 bleibt erhalten:
+ * Liegt die Untergrenze eines Drachen über der Obergrenze eines anderen, ist die Reihenfolge fest.
  */
 import type { Aussehen } from '../aussehen.ts';
 import { ARTEN } from '../daten/arten.ts';
 import { REFERENZ_AUSSEHEN, type ArtId } from '../daten/referenz-aussehen.ts';
 import type { Phaenotyp } from '../genetik/phaenotyp.ts';
 import type { Zufall } from '../zufall.ts';
+import { BINDUNG, EIGENHEIT_WIRKUNG, EIGENHEITEN, ERFAHRUNG, ZUWENDUNG } from './daten/drachenleben.ts';
 import { COACH } from './daten/wirtschaft.ts';
 import {
-  ASSISTENZ_P, BINDUNG_KORRIDOR, ERGEBNIS_RAUSCHEN, KALENDER, KORRIDOR, LIGEN, NENNUNGSLIMIT, NPC_SKILL, NPC_STAERKE,
+  ASSISTENZ_P, ERGEBNIS_RAUSCHEN, KALENDER, KORRIDOR, LIGEN, NENNUNGSLIMIT, NPC_SKILL, NPC_STAERKE,
   RENNEN, RIVALEN_GESTUETE, SCHAU, SOMMER_PREISFAKTOR, STANDARD_MERKMALE, STRECKENPROFILE, TAGESFORM_JE_ERSCHOEPFUNG, TEILNEHMER,
 } from './daten/wettbewerb.ts';
+import {
+  bindungsZuwachs, bindungsstufe, bindungsstufeDef, deckeZufaelligAuf, erfahrungsFaktor, erfahrungsZuwachs, mitBindung,
+  mitLebensbuch, saisonSchluessel, stimmungDef,
+} from './drachenleben.ts';
 import {
   aussehenVon, auspraegung, eigenerDrache, festerZufall, glanzAuspraegung, kalender, lebensphase, mitDrache, neueId,
   phaenotypVon, symmetrieAuspraegung, zufallsname, zufallsstrom,
 } from './grundlagen.ts';
+import { ABSENDER, schreibeBrief } from './post.ts';
 import {
-  type Disziplin, type Drache, type Gegner, type Korridor, type Liga, type Personal, type Platzierung, type SchauKlasse,
-  type Spielstand, Spielfehler, type Start, type StartErgebnis, type Streckenprofil,
+  type Bindungsstufe, type Disziplin, type Drache, type EigenheitId, type Gegner, type Korridor, type Liga, type Personal, type Platzierung,
+  type SchauKlasse, type Spielstand, Spielfehler, type Start, type StartErgebnis, type Stimmung, type Streckenprofil,
 } from './typen.ts';
 
 /** Arten des Vertical Slice (Schau-Klassen, Händlerangebot). */
@@ -131,13 +142,17 @@ export interface Basiswert {
   readonly basiswert: number;
   /** Für das Minispiel relevante Werte (Ausprägung, 0–100). */
   readonly werte: Readonly<Record<string, number>>;
+  /** Tagesform: Erschöpfung und Stimmung. */
   readonly tagesform: number;
+  /** Faktor aus der Erfahrung in der Disziplin (1 bis 1,08). */
+  readonly erfahrung: number;
 }
 
 export function basiswert(d: Drache, v: Veranstaltung, woche: number, phaenotyp: Phaenotyp = phaenotypVon(d)): Basiswert {
-  const tagesform = 1 - TAGESFORM_JE_ERSCHOEPFUNG * d.erschoepfung;
+  const tagesform = Math.round((1 - TAGESFORM_JE_ERSCHOEPFUNG * d.erschoepfung) * stimmungDef(d.stimmung).tagesform * 10000) / 10000;
+  const erfahrung = erfahrungsFaktor(d.erfahrung[v.disziplin]);
   if (v.disziplin === 'rennen') {
-    const a = auspraegung(d, phaenotyp);
+    const a = auspraegung(d, woche, phaenotyp);
     const werte = {
       geschwindigkeit: Math.max(0, a.geschwindigkeit - 10 * d.uebergewicht),
       wendigkeit: a.wendigkeit,
@@ -151,7 +166,7 @@ export function basiswert(d: Drache, v: Veranstaltung, woche: number, phaenotyp:
     const aussehen = phaenotyp.aussehen;
     const flugfaehig = aussehen.bauplan === 'himmel' || aussehen.fluegel >= RENNEN.flugMindestFluegel;
     if (!flugfaehig) b *= RENNEN.flugunfaehigFaktor;
-    return { basiswert: runde(Math.max(1, b * tagesform)), werte, tagesform };
+    return { basiswert: runde(Math.max(1, b * tagesform * erfahrung)), werte, tagesform, erfahrung };
   }
   const werte = {
     standardtreue: standardtreue(aussehenVon(d, woche, phaenotyp), v.klasse ?? 'offen'),
@@ -163,13 +178,59 @@ export function basiswert(d: Drache, v: Veranstaltung, woche: number, phaenotyp:
   };
   const b = SCHAU.standardtreue * werte.standardtreue + SCHAU.glanz * werte.glanz + SCHAU.symmetrie * werte.symmetrie
     + SCHAU.seltenheit * werte.seltenheit + SCHAU.gelassenheit * werte.gelassenheit;
-  return { basiswert: runde(Math.max(1, b * tagesform * (1 + SCHAU.praesentationBonus * d.praesentation))), werte, tagesform };
+  return {
+    basiswert: runde(Math.max(1, b * tagesform * erfahrung * (1 + SCHAU.praesentationBonus * d.praesentation))),
+    werte, tagesform, erfahrung,
+  };
 }
 
-/** Leistungskorridor; hohe Bindung erweitert die obere Grenze. */
-export function korridor(disziplin: Disziplin, b: number, bindung: number): Korridor {
+/**
+ * Leistungskorridor. Die Bindungsstufe verschiebt die Obergrenze (Scheu −2, Verbunden +2, Seelenband +4
+ * Prozentpunkte), `zusatzO` kommt aus Eigenheiten. Die Untergrenze bleibt immer B · (1 − u).
+ */
+export function korridor(disziplin: Disziplin, b: number, bindung: number, zusatzO = 0): Korridor {
   const { u, o } = KORRIDOR[disziplin];
-  return { min: runde(b * (1 - u)), max: runde(b * (1 + o + (BINDUNG_KORRIDOR * bindung) / 100)) };
+  return { min: runde(b * (1 - u)), max: runde(b * (1 + Math.max(0, o + bindungsstufeDef(bindung).korridorO + zusatzO))) };
+}
+
+/** Ein Einfluss auf die Korridor-Obergrenze (für die Anzeige vor dem Start). */
+export interface KorridorEinfluss {
+  readonly quelle: 'bindung' | 'eigenheit';
+  /** Bei unbekannten Eigenheiten „unbekannte Eigenheit“. */
+  readonly text: string;
+  /** Verschiebung von o (0,02 = +2 Prozentpunkte). */
+  readonly o: number;
+  /** Beteiligte Eigenheit (auch wenn sie noch unbekannt ist – nicht anzeigen). */
+  readonly eigenheit?: EigenheitId;
+}
+
+/** Starts eines Drachen in der Saison (Jahr und Jahreszeit) vor der Woche `woche` bzw. in ihr. */
+function startsInSaison(stand: Spielstand, drachenId: string, woche: number): number {
+  const saison = saisonSchluessel(woche);
+  return [...stand.wettbewerb.ergebnisse, ...stand.wettbewerb.offeneStarts]
+    .filter((x) => x.drachenId === drachenId && saisonSchluessel(x.woche) === saison).length;
+}
+
+/** Einflüsse von Bindung und Eigenheiten auf die Korridor-Obergrenze dieses Starts. */
+export function korridorEinfluesse(stand: Spielstand, d: Drache, v: Veranstaltung): KorridorEinfluss[] {
+  const einfluesse: KorridorEinfluss[] = [];
+  const stufe = bindungsstufeDef(d.bindung);
+  if (stufe.korridorO !== 0) einfluesse.push({ quelle: 'bindung', text: `Bindung „${stufe.name}“`, o: stufe.korridorO });
+  const eigen = (id: EigenheitId, o: number) => {
+    const e = d.eigenheiten.find((x) => x.id === id);
+    if (e) einfluesse.push({ quelle: 'eigenheit', text: e.aufgedeckt ? EIGENHEITEN[id].name : 'unbekannte Eigenheit', o, eigenheit: id });
+  };
+  if (v.disziplin === 'schau') eigen('angeber', EIGENHEIT_WIRKUNG.angeberO);
+  if (v.disziplin === 'rennen') eigen('draufgaenger', EIGENHEIT_WIRKUNG.draufgaengerO);
+  if (startsInSaison(stand, d.id, v.woche) < EIGENHEIT_WIRKUNG.lampenfieberStarts) eigen('lampenfieber', EIGENHEIT_WIRKUNG.lampenfieberO);
+  if (bindungsstufe(d.bindung) === 'verbunden' || bindungsstufe(d.bindung) === 'seelenband') eigen('eigensinnig', BINDUNG.eigensinnigKorridorO);
+  return einfluesse;
+}
+
+/** Korridor eines eigenen Drachen für eine Veranstaltung (Bindung und Eigenheiten eingerechnet). */
+export function korridorFuer(stand: Spielstand, d: Drache, v: Veranstaltung, b: number): Korridor {
+  const zusatz = korridorEinfluesse(stand, d, v).filter((e) => e.quelle === 'eigenheit').reduce((s, e) => s + e.o, 0);
+  return korridor(v.disziplin, b, d.bindung, zusatz);
 }
 
 function ergebnisImKorridor(k: Korridor, p: number, b: number, zufall: Zufall): number {
@@ -216,11 +277,16 @@ export function gegnerfeld(seed: number, v: Veranstaltung): Gegner[] {
 export interface Startvorbereitung {
   readonly start: Start;
   readonly veranstaltung: Veranstaltung;
-  readonly drache: { readonly id: string; readonly name: string; readonly aussehen: Aussehen; readonly bindung: number };
+  readonly drache: {
+    readonly id: string; readonly name: string; readonly aussehen: Aussehen; readonly bindung: number;
+    readonly bindungsstufe: Bindungsstufe; readonly stimmung: Stimmung; readonly erfahrung: number;
+  };
   /** Für das Minispiel relevante Werte (z. B. Geschwindigkeit, Wendigkeit, Gelassenheit). */
   readonly werte: Readonly<Record<string, number>>;
   readonly basiswert: number;
   readonly korridor: Korridor;
+  /** Was die Korridor-Obergrenze verschiebt (Bindung, Eigenheiten). */
+  readonly einfluesse: readonly KorridorEinfluss[];
   readonly gegner: readonly Gegner[];
   readonly coach: { readonly name: string; readonly skill: number; readonly erwartungP: number } | null;
   /** Bei aktivem Assistenzmodus wird jedes Spieler-p durch 0,5 ersetzt. */
@@ -236,7 +302,8 @@ export function pruefeStart(stand: Spielstand, veranstaltungId: string, drachenI
     return (e as Error).message;
   }
   const d = stand.drachen[drachenId];
-  if (!d || d.status !== 'stall') return 'Der Drache gehört nicht zum Gestüt.';
+  if (!d || (d.status !== 'stall' && d.status !== 'ruhestand')) return 'Der Drache gehört nicht zum Gestüt.';
+  if (d.status === 'ruhestand') return `${d.name} genießt den Ruhestand.`;
   if (v.woche !== stand.woche) return 'Die Veranstaltung findet nicht in dieser Woche statt.';
   const phase = lebensphase(d, stand.woche);
   if (phase !== 'halbstarker' && phase !== 'adult' && phase !== 'alt') return `${d.name} ist noch zu jung für Wettbewerbe.`;
@@ -248,6 +315,13 @@ export function pruefeStart(stand: Spielstand, veranstaltungId: string, drachenI
   return null;
 }
 
+function vorbereitungsDrache(d: Drache, woche: number, disziplin: Disziplin, ph: Phaenotyp): Startvorbereitung['drache'] {
+  return {
+    id: d.id, name: d.name, aussehen: aussehenVon(d, woche, ph), bindung: d.bindung,
+    bindungsstufe: bindungsstufe(d.bindung), stimmung: d.stimmung, erfahrung: d.erfahrung[disziplin],
+  };
+}
+
 /** Nennung: prüft, zahlt die Startgebühr und liefert alles, was Minispiel oder Coach brauchen. */
 export function bereiteStartVor(stand: Spielstand, veranstaltungId: string, drachenId: string): { stand: Spielstand; vorbereitung: Startvorbereitung } {
   const grund = pruefeStart(stand, veranstaltungId, drachenId);
@@ -256,7 +330,8 @@ export function bereiteStartVor(stand: Spielstand, veranstaltungId: string, drac
   const d = eigenerDrache(stand, drachenId);
   const ph = phaenotypVon(d);
   const b = basiswert(d, v, stand.woche, ph);
-  const k = korridor(v.disziplin, b.basiswert, d.bindung);
+  const einfluesse = korridorEinfluesse(stand, d, v);
+  const k = korridorFuer(stand, d, v, b.basiswert);
   const neu = neueId(stand, 'S');
   const start: Start = { id: neu.id, veranstaltungId: v.id, drachenId, woche: stand.woche, basiswert: b.basiswert, korridor: k };
   const naechster: Spielstand = {
@@ -270,10 +345,11 @@ export function bereiteStartVor(stand: Spielstand, veranstaltungId: string, drac
     vorbereitung: {
       start,
       veranstaltung: v,
-      drache: { id: d.id, name: d.name, aussehen: aussehenVon(d, stand.woche, ph), bindung: d.bindung },
+      drache: vorbereitungsDrache(d, stand.woche, v.disziplin, ph),
       werte: b.werte,
       basiswert: b.basiswert,
       korridor: k,
+      einfluesse,
       gegner: gegnerfeld(stand.zufall.seed, v),
       coach: coach ? { name: coach.name, skill: coach.stufe, erwartungP: COACH.pBasis + COACH.pJeSkill * coach.stufe } : null,
       assistenzmodus: stand.einstellungen.assistenzmodus,
@@ -293,13 +369,18 @@ export function startvorbereitung(stand: Spielstand, startId: string): Startvorb
   const d = eigenerDrache(stand, start.drachenId);
   const ph = phaenotypVon(d);
   const coach = besterCoach(stand, v.disziplin);
+  const andere: Spielstand = {
+    ...stand,
+    wettbewerb: { ...stand.wettbewerb, offeneStarts: stand.wettbewerb.offeneStarts.filter((x) => x.id !== startId) },
+  };
   return {
     start,
     veranstaltung: v,
-    drache: { id: d.id, name: d.name, aussehen: aussehenVon(d, start.woche, ph), bindung: d.bindung },
+    drache: vorbereitungsDrache(d, start.woche, v.disziplin, ph),
     werte: basiswert(d, v, start.woche, ph).werte,
     basiswert: start.basiswert,
     korridor: start.korridor,
+    einfluesse: korridorEinfluesse(andere, d, v),
     gegner: gegnerfeld(stand.zufall.seed, v),
     coach: coach ? { name: coach.name, skill: coach.stufe, erwartungP: COACH.pBasis + COACH.pJeSkill * coach.stufe } : null,
     assistenzmodus: stand.einstellungen.assistenzmodus,
@@ -346,12 +427,32 @@ export function werteStartAus(stand: Spielstand, startId: string, p: number | 'c
   const preisgeld = v.preisgeld[platz - 1] ?? 0;
   const rufAenderung = LIGEN[v.liga].ruf[platz - 1] ?? 0;
 
+  // Erfahrung, Bindung (nur selbst gespielt), Lebensbuch, Titel.
+  const vorher = d.erfahrung[v.disziplin];
+  const platzBonus = ERFAHRUNG.platzBonus[platz - 1] ?? (platz <= feld.length / 2 ? ERFAHRUNG.obereHaelfte : 0);
+  const erfahrung = erfahrungsZuwachs(vorher, ERFAHRUNG.jeStart + platzBonus);
   const ergebnis: StartErgebnis = {
     startId, veranstaltungId: v.id, drachenId: d.id, woche: start.woche, p: pWert, quelleP, ergebnis: wert,
-    platz, teilnehmer: feld.length, rangliste: feld, preisgeld, rufAenderung,
+    platz, teilnehmer: feld.length, rangliste: feld, preisgeld, rufAenderung, erfahrung,
   };
-  const titel = platz === 1 ? [...d.titel, `Sieger ${v.name}, Jahr ${kalender(v.woche).jahr}`] : d.titel;
-  s = mitDrache(s, { ...d, titel });
+  const jahr = kalender(v.woche).jahr;
+  let x: Drache = { ...d, erfahrung: { ...d.erfahrung, [v.disziplin]: Math.min(ERFAHRUNG.max, vorher + erfahrung) } };
+  const bisher = s.wettbewerb.ergebnisse.filter((e) => e.drachenId === d.id);
+  if (bisher.length === 0) x = mitLebensbuch(x, { woche: s.woche, art: 'ersterStart', text: `Erster Start: ${v.name}, Platz ${platz} von ${feld.length}.`, bezug: v.id });
+  if (platz === 1) {
+    x = mitLebensbuch({ ...x, titel: [...x.titel, `Sieger ${v.name}, Jahr ${jahr}`] }, { woche: s.woche, art: 'sieg', text: `Sieg: ${v.name}.`, bezug: v.id });
+    const siege = bisher.filter((e) => e.platz === 1 && veranstaltung(e.veranstaltungId).disziplin === v.disziplin).length + 1;
+    const champion = `Champion ${v.disziplin === 'schau' ? 'Schau' : 'Rennen'}`;
+    if (siege >= CHAMPION_SIEGE && !x.titel.includes(champion)) {
+      x = mitLebensbuch({ ...x, titel: [...x.titel, champion] }, { woche: s.woche, art: 'titel', text: `Titel: ${champion} (${siege} Siege).` });
+    }
+  }
+  if (quelleP !== 'coach') x = mitBindung(x, x.bindung + bindungsZuwachs(x, lebensphase(x, s.woche), BINDUNG.startSelbst), s.woche).drache;
+  // Beim Start zeigt sich manchmal eine beteiligte, noch unbekannte Eigenheit (z. B. Lampenfieber).
+  const ohneDiesen: Spielstand = { ...s, wettbewerb: { ...s.wettbewerb, offeneStarts: s.wettbewerb.offeneStarts.filter((o) => o.id !== startId) } };
+  const beteiligt = new Set(korridorEinfluesse(ohneDiesen, d, v).map((e) => e.eigenheit).filter((e) => e !== undefined));
+  x = deckeZufaelligAuf(x, zufall, ZUWENDUNG.wettbewerbBeobachtung, s.woche, 'beobachtung', (w) => w.art === 'eigenheit' && beteiligt.has(w.id)).drache;
+  s = mitDrache(s, x);
   s = {
     ...s,
     gestuet: {
@@ -360,11 +461,55 @@ export function werteStartAus(stand: Spielstand, startId: string, p: number | 'c
       ruf: Math.min(100, Math.max(0, s.gestuet.ruf + rufAenderung)),
     },
     wettbewerb: {
-      offeneStarts: s.wettbewerb.offeneStarts.filter((x) => x.id !== startId),
+      offeneStarts: s.wettbewerb.offeneStarts.filter((o) => o.id !== startId),
       ergebnisse: [...s.wettbewerb.ergebnisse, ergebnis],
     },
   };
+  if (platz === 1) {
+    s = schreibeBrief(s, {
+      art: 'urkunde', absender: `${ABSENDER.festkomitee} ${v.name}`, betreff: `Urkunde: ${d.rufname} gewinnt`,
+      drachenId: d.id, veranstaltungId: v.id,
+      text: `Hiermit wird beurkundet, dass ${d.name} bei „${v.name}“ (Jahr ${jahr}) den ersten Platz unter ${feld.length} Teilnehmern errungen hat.`
+        + (preisgeld > 0 ? `\n\nDas Preisgeld von ${preisgeld} Gold ist angewiesen.` : ''),
+    });
+  }
   return { stand: s, ergebnis };
+}
+
+// ---------------------------------------------------------------- Pokale
+
+/** Siege in einer Disziplin, ab denen ein Drache den Titel „Champion“ trägt. */
+export const CHAMPION_SIEGE = 3;
+
+export interface Pokal {
+  readonly veranstaltungId: string;
+  readonly veranstaltung: string;
+  readonly disziplin: Disziplin;
+  readonly liga: Liga;
+  readonly drachenId: string;
+  readonly drache: string;
+  readonly platz: 1 | 2 | 3;
+  readonly woche: number;
+  /** Pokal (1. Platz) bzw. Rosette (2. und 3. Platz). */
+  readonly art: 'gold' | 'silber' | 'bronze';
+}
+
+/**
+ * Pokale und Rosetten (Plätze 1–3) für Pokalschrank und Boxtür, abgeleitet aus den Ergebnissen.
+ * Mit `drachenId` nur die eines Drachen.
+ */
+export function pokale(stand: Spielstand, drachenId?: string): Pokal[] {
+  return stand.wettbewerb.ergebnisse
+    .filter((e) => e.platz <= 3 && (drachenId === undefined || e.drachenId === drachenId))
+    .map((e) => {
+      const v = veranstaltung(e.veranstaltungId);
+      const platz = e.platz as 1 | 2 | 3;
+      return {
+        veranstaltungId: v.id, veranstaltung: v.name, disziplin: v.disziplin, liga: v.liga, drachenId: e.drachenId,
+        drache: stand.drachen[e.drachenId]?.name ?? e.drachenId, platz, woche: e.woche,
+        art: platz === 1 ? 'gold' as const : platz === 2 ? 'silber' as const : 'bronze' as const,
+      };
+    });
 }
 
 function runde(x: number): number {

@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import {
-  type Spielstand, angebotsInfo, baueStallplatz, belegteStallplaetze, genotyp, kaufeDrache, moeglicheZertifikate,
-  neuesSpiel, phaenotypVon, qualitaet, setzeGenotyp, sichtbareInfo, stallplatzPreis, verkaufeDrache, verkaufspreis,
+  type Spielstand, angebotsInfo, ausbauPreis, baueAus, belegteBoxen, genotyp, kapazitaet, kaufeDrache, moeglicheZertifikate,
+  neuesSpiel, phaenotypVon, qualitaet, setzeGenotyp, sichtbareInfo, verkaufeDrache, verkaufspreis,
 } from '../../src/index.ts';
-import { aendereDrache, fuegeTierHinzu, leeresGestuet, wochen } from './hilfen.ts';
+import { aendereDrache, fuegeTierHinzu, leeresGestuet, reich, wochen } from './hilfen.ts';
 
 describe('Händlerangebot', () => {
   it('Wildfänge ohne, Züchtertiere mit wahren Zertifikaten', () => {
@@ -42,25 +42,25 @@ describe('Händlerangebot', () => {
 });
 
 describe('Kaufen und Verkaufen', () => {
-  it('Kauf kostet Geld, braucht einen Stallplatz und trägt das Tier ein', () => {
-    let s = neuesSpiel(3);
+  it('Kauf kostet Geld, braucht eine freie Box und trägt das Tier ein', () => {
+    let s = reich(neuesSpiel(3));
     const a = s.markt.angebot[0]!;
     const nach = kaufeDrache(s, a.id);
     expect(nach.gestuet.geld).toBe(s.gestuet.geld - a.preis);
     expect(nach.drachen[a.drache.id]).toMatchObject({ status: 'stall', herkunft: 'markt' });
+    expect(nach.drachen[a.drache.id]!.lebensbuch.at(-1)).toMatchObject({ art: 'ankunft', woche: s.woche });
     expect(nach.stammbaum[a.drache.id]).toEqual({ mutter: null, vater: null });
     expect(nach.markt.angebot.some((x) => x.id === a.id)).toBe(false);
     expect(() => kaufeDrache(nach, a.id)).toThrow(/gibt es nicht/);
     expect(() => kaufeDrache({ ...s, gestuet: { ...s.gestuet, geld: 0 } }, a.id)).toThrow(/fehlen/);
-    // Stall voll: 5 Gründer + 1 Kauf = 6 Plätze
+    // Holzstall voll: Paar + 1 Kauf = 3 Boxen
     s = nach;
-    expect(belegteStallplaetze(s)).toBe(6);
-    expect(() => kaufeDrache({ ...s, gestuet: { ...s.gestuet, geld: 99999 } }, s.markt.angebot[0]!.id)).toThrow(/Stallplatz/);
-    const preis = stallplatzPreis(s);
-    const ausgebaut = baueStallplatz({ ...s, gestuet: { ...s.gestuet, geld: 99999 } });
-    expect(ausgebaut.gestuet.stallplaetze).toBe(7);
-    expect(ausgebaut.gestuet.geld).toBe(99999 - preis);
-    expect(stallplatzPreis(ausgebaut)).toBeGreaterThan(preis);
+    expect(belegteBoxen(s)).toBe(3);
+    expect(() => kaufeDrache(s, s.markt.angebot[0]!.id)).toThrow(/keine Box/);
+    const preis = ausbauPreis(s, 'stall')!;
+    const ausgebaut = baueAus(s, 'stall');
+    expect(kapazitaet(ausgebaut, 'stall')).toBe(5);
+    expect(ausgebaut.gestuet.geld).toBe(s.gestuet.geld - preis);
     expect(() => kaufeDrache(ausgebaut, ausgebaut.markt.angebot[0]!.id)).not.toThrow();
   });
 
@@ -77,6 +77,7 @@ describe('Kaufen und Verkaufen', () => {
     s = v.stand;
     expect(s.gestuet.geld).toBe(leeresGestuet(4).gestuet.geld + v.erloes);
     expect(s.drachen[ids[0]!]!.status).toBe('verkauft');
+    expect(s.drachen[ids[0]!]!.lebensbuch.at(-1)).toMatchObject({ art: 'abgabe' });
     expect(verkaufspreis(s, ids[1]!)).toBeLessThan(preis1);
     s = verkaufeDrache(s, ids[1]!).stand;
     const gesaettigt = verkaufspreis(s, ids[2]!);

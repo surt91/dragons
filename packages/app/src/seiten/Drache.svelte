@@ -155,7 +155,7 @@
         <h2 id="wesen-titel" class="zier">Wesen und Zucht</h2>
         <div class="werte">
           {#each WESEN as w (w)}<WertZeile name={attributName(w)} wert={info.wesen[w]} />{/each}
-          <WertZeile name="Bindung" wert={info.bindung} />
+          <WertZeile name="Bindung ({info.bindung.name})" wert={{ art: 'exakt', wert: info.bindung.wert }} />
           {#each ZUCHT as z (z)}<WertZeile name={attributName(z)} wert={info.zucht[z]} />{/each}
         </div>
         <p class="klein leise">Wesen und Zuchtwerte zeigt das Spiel in fünf Stufen.</p>

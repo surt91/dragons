@@ -3,7 +3,7 @@
 -->
 <script lang="ts">
   import {
-    artBezeichnung, aussehenVon, belegteStallplaetze, brutkammerInfo, istZuchtreif, kalenderVorschau, lebensphase,
+    artBezeichnung, aussehenVon, belegteBoxen, bruthausInfo, istZuchtreif, kalenderVorschau, kapazitaet, lebensphase,
     phaenotypVon, planVon, stallDrachen,
   } from '@drachen/kern';
   import Seitenkopf from '../lib/komponenten/Seitenkopf.svelte';
@@ -30,8 +30,8 @@
       };
     }),
   );
-  const belegt = $derived(belegteStallplaetze(s));
-  const eier = $derived(brutkammerInfo(s));
+  const belegt = $derived(belegteBoxen(s));
+  const eier = $derived(bruthausInfo(s).eier);
   const naechste = $derived(kalenderVorschau(s, 8)[0]);
 </script>
 
@@ -52,14 +52,14 @@
     <div class="blatt eng"><dt>Kasse</dt><dd>{formatGold(s.gestuet.geld)}</dd></div>
     <div class="blatt eng"><dt>Ruf</dt><dd>{s.gestuet.ruf} <span class="klein leise">von 100</span></dd></div>
     <div class="blatt eng">
-      <dt>Stallplätze</dt>
-      <dd>{belegt} von {s.gestuet.stallplaetze} belegt</dd>
+      <dt>Boxen im Stall</dt>
+      <dd>{belegt} von {kapazitaet(s, 'stall')} belegt</dd>
     </div>
     <div class="blatt eng">
-      <dt>Brutkammer</dt>
+      <dt>Bruthaus</dt>
       <dd>
         {#if eier.length === 0}leer{:else}<a href={link('zucht')}>{eier.length} {eier.length === 1 ? 'Ei' : 'Eier'}</a>{/if}
-        <span class="klein leise">· {s.brutkammer.temperatur} °C</span>
+        <span class="klein leise">· {s.bruthaus.temperatur} °C</span>
       </dd>
     </div>
     <div class="blatt eng">
@@ -87,7 +87,7 @@
       >
         {#snippet abzeichen()}
           <span class="abzeichen">{phaseName(phase)}</span>
-          {#if istZuchtreif(phase)}<span class="abzeichen moos"><Piktogramm name="haken" /> zuchtreif</span>{/if}
+          {#if istZuchtreif(d, s.woche)}<span class="abzeichen moos"><Piktogramm name="haken" /> zuchtreif</span>{/if}
           {#if d.erschoepfung >= 0.6}<span class="abzeichen glut"><Piktogramm name="warnung" /> erschöpft</span>{/if}
           {#if d.titel.length > 0}<span class="abzeichen see"><Piktogramm name="pokal" /> {d.titel.length}</span>{/if}
         {/snippet}

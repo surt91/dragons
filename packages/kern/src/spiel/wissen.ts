@@ -4,6 +4,7 @@
  * - Geräte zeigen exakt, Wissenschaftler je nach Stufe Spannen oder exakt.
  * - Zuchtnotizbuch: erschließt Mendel-Genotypen aus sichtbaren Merkmalen und Testverpaarungen.
  * - Prognose (Erbfolge-Abakus): nur für Gene, die man bei beiden Eltern kennt.
+ * - Drachenleben: Bindungsstufe, Stimmung, Erfahrung, Lebensbuch; Eigenheiten und Vorlieben nur, soweit aufgedeckt.
  */
 import type { Aussehen } from '../aussehen.ts';
 import { erwarteteInzucht, erzeugeVerwandtschaftsrechner } from '../abstammung.ts';
@@ -14,15 +15,20 @@ import { genotyp } from '../genetik/genom.ts';
 import { GEN_KATALOG, locusDef } from '../genetik/katalog.ts';
 import type { AllelId, LocusId } from '../genetik/typen.ts';
 import { type Kreuzbarkeit, type Artanteile, kreuzbarkeit } from '../kreuzbarkeit.ts';
+import { BRUT } from './daten/aufzucht.ts';
+import { BINDUNGSSTUFEN, EIGENHEITEN } from './daten/drachenleben.ts';
 import { FACHGEBIETE, PIGMENT_LOCI, SPANNE_JE_STUFE } from './daten/wirtschaft.ts';
+import { bindungsstufeDef, stimmungDef } from './drachenleben.ts';
 import {
-  artBezeichnung, auspraegung, aussehenVon, drache, festerWert, glanzAuspraegung, lebensphase, phaenotypVon, planVon,
-  symmetrieAuspraegung,
+  WOCHEN_JE_JAHR, alterInWochen, artBezeichnung, auspraegung, aussehenVon, drache, festerWert, glanzAuspraegung,
+  istEigen, istZuchtreif, lebensabschnitt, lebensphase, phaenotypVon, planVon, symmetrieAuspraegung, unterbringung,
 } from './grundlagen.ts';
 import {
-  type Drache, type GeraetId, LEISTUNGSATTRIBUTE, type Lebensphase, type Leistungsattribut, type Spielstand,
-  Spielfehler, type StartErgebnis, type WissenschaftlerFach, type Zertifikat,
+  type Beschaeftigung, type Bindungsstufe, type Disziplin, type Drache, type EigenheitId, type FutterId, type GeraetId,
+  type Lebensabschnitt, type LebensbuchEintrag, type Lebensphase, type Leistungsattribut, type Spielstand,
+  Spielfehler, type StartErgebnis, type Stimmung, type WissenschaftlerFach, type Zertifikat,
 } from './typen.ts';
+import { type Pokal, pokale } from './wettbewerb.ts';
 
 /** Mendel-Loci mit sichtbarem Merkmal, die das Zuchtnotizbuch auswertet. */
 export const NOTIZBUCH_LOCI: readonly LocusId[] = ['ALB', 'HORN', 'PAT', 'DORS', 'TAIL'];
@@ -63,7 +69,7 @@ function direktBekannt(stand: Spielstand, d: Drache): Record<LocusId, BekannterG
   for (const z of d.zertifikate) {
     if (z.typ === 'reinerbig') ergebnis[z.locus] = { allele: [z.allel, z.allel], quelle: 'zertifikat', sicherheit: 1, grund: 'Zertifikat des Züchters' };
   }
-  if (d.status === 'stall' && hatGeraet(stand, 'pigmentprisma')) {
+  if (istEigen(d) && hatGeraet(stand, 'pigmentprisma')) {
     for (const locus of PIGMENT_LOCI) {
       ergebnis[locus] = { allele: genotyp(d.genom, locus), quelle: 'geraet', sicherheit: 1, grund: 'Pigmentprisma' };
     }
@@ -181,13 +187,41 @@ export interface Verweis {
   readonly name: string;
 }
 
+export interface BindungsAnzeige {
+  /** Gerundeter Wert 0–100. */
+  readonly wert: number;
+  readonly stufe: Bindungsstufe;
+  readonly name: string;
+  /** Untergrenze der nächsten Stufe oder `null` bei Seelenband. */
+  readonly naechsteStufeAb: number | null;
+}
+
+export interface EigenheitAnzeige {
+  readonly id: EigenheitId;
+  readonly name: string;
+  readonly beschreibung: string;
+  /** `null` bei rein charmanten Eigenheiten. */
+  readonly wirkung: string | null;
+}
+
 export interface SichtbareInfo {
   readonly id: string;
   readonly name: string;
+  readonly rufname: string;
+  /** Unbenannte Schlüpflinge brauchen noch einen Namen (`benenneDrache`). */
+  readonly benannt: boolean;
+  readonly kennzeichen: string;
   readonly status: Drache['status'];
+  /** Wo der Drache wohnt (nur eigene, sonst `null`). */
+  readonly ort: 'box' | 'notunterbringung' | 'bruthaus' | 'sonnenwiese' | null;
   readonly geschlecht: Drache['geschlecht'];
   readonly lebensphase: Lebensphase;
+  readonly lebensabschnitt: Lebensabschnitt;
   readonly alterWochen: number;
+  readonly alterJahre: number;
+  readonly zuchtreif: boolean;
+  /** Weibchen in der Legepause: erste Woche, in der sie wieder legen kann; sonst `null`. */
+  readonly legepauseBis: number | null;
   /** Grobe Art bzw. Mischlingsgrad. */
   readonly art: string;
   readonly artanteile: Artanteile;
@@ -199,7 +233,20 @@ export interface SichtbareInfo {
   readonly attribute: Readonly<Record<Leistungsattribut | 'glanz' | 'symmetrie', WertAnzeige>>;
   readonly wesen: Readonly<Record<'mut' | 'aggression' | 'gelassenheit' | 'ehrgeiz' | 'intelligenz', WertAnzeige>>;
   readonly zucht: Readonly<Record<'fruchtbarkeit' | 'gelegegroesse' | 'lebensdauer' | 'brutpflege', WertAnzeige>>;
-  readonly bindung: WertAnzeige;
+  readonly bindung: BindungsAnzeige;
+  readonly stimmung: { readonly stufe: Stimmung; readonly name: string };
+  /** Erfahrung je Disziplin (0–100, gerundet). */
+  readonly erfahrung: Readonly<Record<Disziplin, number>>;
+  /** Nur aufgedeckte Eigenheiten; `unbekannt` zählt die übrigen. Vor dem Halbstarken stehen sie noch nicht fest. */
+  readonly eigenheiten: { readonly bekannt: readonly EigenheitAnzeige[]; readonly unbekannt: number; readonly festgelegt: boolean };
+  /** Aufgedeckte Vorlieben; `null` = noch unbekannt. */
+  readonly vorlieben: {
+    readonly lieblingsfutter: FutterId | null;
+    readonly abneigung: FutterId | null;
+    readonly beschaeftigung: Beschaeftigung | null;
+    readonly unbekannt: number;
+  };
+  readonly lebensbuch: readonly LebensbuchEintrag[];
   readonly zustand: { readonly erschoepft: boolean; readonly uebergewicht: boolean; readonly endgroesseGemindert: boolean };
   /** Ausgeprägte Erbkrankheiten sind sichtbar (Symptome). */
   readonly erkrankungen: readonly ErbkrankheitId[];
@@ -209,6 +256,8 @@ export interface SichtbareInfo {
   readonly zertifikate: readonly Zertifikat[];
   readonly titel: readonly string[];
   readonly ergebnisse: readonly StartErgebnis[];
+  /** Pokale und Rosetten (Plätze 1–3) für die Boxtür. */
+  readonly pokale: readonly Pokal[];
   readonly plan: { readonly id: string; readonly name: string; readonly standard: boolean } | null;
   readonly quellen: { readonly attribute: 'auge' | 'messung' | 'schaetzung'; readonly traeger: 'keine' | 'messung' | 'schaetzung' };
 }
@@ -223,7 +272,7 @@ export function sichtbareInfo(
   const d = drache(stand, drachenId);
   const ph = phaenotypVon(d);
   const phase = lebensphase(d, stand.woche, ph);
-  const eigen = d.status === 'stall';
+  const eigen = istEigen(d);
   const verweis = (id: string | null): Verweis | null => (id ? { id, name: stand.drachen[id]?.name ?? id } : null);
   const eltern = (id: string | null) => (id ? stand.drachen[id] : undefined);
   const m = eltern(d.mutter);
@@ -231,7 +280,7 @@ export function sichtbareInfo(
 
   // Attribute: Messstand bzw. Talentspäher; sonst fünf Stufen.
   const messung = eigen ? genauigkeit(stand, 'messstand') : null;
-  const a = auspraegung(d, ph);
+  const a = auspraegung(d, stand.woche, ph);
   const roh: Record<Leistungsattribut | 'glanz' | 'symmetrie', number> = {
     ...a, glanz: glanzAuspraegung(d, ph), symmetrie: symmetrieAuspraegung(d, ph),
   };
@@ -259,13 +308,31 @@ export function sichtbareInfo(
 
   const p = ph.potenzial;
   const plan = eigen ? planVon(stand, d, phase) : null;
+  const stufe = bindungsstufeDef(d.bindung);
+  const naechste = BINDUNGSSTUFEN.find((x) => x.ab > stufe.ab);
+  const u = eigen ? unterbringung(stand) : null;
+  const ort: SichtbareInfo['ort'] = !u ? null
+    : d.status === 'ruhestand' ? 'sonnenwiese'
+      : phase === 'schluepfling' ? 'bruthaus'
+        : u.notunterbringung.includes(d.id) ? 'notunterbringung' : 'box';
+  const legepauseBis = d.geschlecht === 'weiblich' && d.letztesGelege !== null && stand.woche - d.letztesGelege < BRUT.legepause
+    ? d.letztesGelege + BRUT.legepause : null;
+  const vorlieben = d.vorlieben;
   return {
     id: d.id,
     name: d.name,
+    rufname: d.rufname,
+    benannt: d.benannt,
+    kennzeichen: d.kennzeichen,
     status: d.status,
+    ort,
     geschlecht: d.geschlecht,
     lebensphase: phase,
-    alterWochen: stand.woche - d.geschluepft,
+    lebensabschnitt: lebensabschnitt(d, stand.woche, ph),
+    alterWochen: alterInWochen(d, stand.woche),
+    alterJahre: Math.floor(alterInWochen(d, stand.woche) / WOCHEN_JE_JAHR),
+    zuchtreif: istZuchtreif(d, stand.woche),
+    legepauseBis,
     art: artBezeichnung(d.artanteile),
     artanteile: d.artanteile,
     eltern: { mutter: verweis(d.mutter), vater: verweis(d.vater) },
@@ -281,7 +348,24 @@ export function sichtbareInfo(
       fruchtbarkeit: fuenfStufen(p.fruchtbarkeit), gelegegroesse: fuenfStufen(p.gelegegroesse),
       lebensdauer: fuenfStufen(p.lebensdauer), brutpflege: fuenfStufen(p.brutpflege),
     },
-    bindung: fuenfStufen(d.bindung),
+    bindung: { wert: Math.round(d.bindung), stufe: stufe.stufe, name: stufe.name, naechsteStufeAb: naechste?.ab ?? null },
+    stimmung: { stufe: d.stimmung, name: stimmungDef(d.stimmung).name },
+    erfahrung: { schau: Math.round(d.erfahrung.schau), rennen: Math.round(d.erfahrung.rennen) },
+    eigenheiten: {
+      bekannt: d.eigenheiten.filter((e) => e.aufgedeckt).map((e) => {
+        const def = EIGENHEITEN[e.id];
+        return { id: e.id, name: def.name, beschreibung: def.beschreibung, wirkung: def.wirkung };
+      }),
+      unbekannt: d.eigenheiten.filter((e) => !e.aufgedeckt).length,
+      festgelegt: d.eigenheiten.length > 0,
+    },
+    vorlieben: {
+      lieblingsfutter: vorlieben.aufgedeckt.lieblingsfutter ? vorlieben.lieblingsfutter : null,
+      abneigung: vorlieben.aufgedeckt.abneigung ? vorlieben.abneigung : null,
+      beschaeftigung: vorlieben.aufgedeckt.beschaeftigung ? vorlieben.beschaeftigung : null,
+      unbekannt: Object.values(vorlieben.aufgedeckt).filter((x) => !x).length,
+    },
+    lebensbuch: d.lebensbuch,
     zustand: { erschoepft: d.erschoepfung >= 0.6, uebergewicht: d.uebergewicht >= 0.3, endgroesseGemindert: d.endgroesse < 0.97 },
     erkrankungen: ph.erkrankungen.map((e) => e.id),
     traeger,
@@ -289,6 +373,7 @@ export function sichtbareInfo(
     zertifikate: d.zertifikate,
     titel: d.titel,
     ergebnisse: stand.wettbewerb.ergebnisse.filter((e) => e.drachenId === d.id),
+    pokale: pokale(stand, d.id),
     plan: plan ? { id: plan.id, name: plan.name, standard: d.planId === null } : null,
     quellen: {
       attribute: !messung ? 'auge' : messung.art === 'exakt' ? 'messung' : 'schaetzung',

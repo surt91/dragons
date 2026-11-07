@@ -2,41 +2,119 @@
  * Wirtschaft, Personal, Labor und Markt (wirtschaft-und-progression.md, forschung-und-wissen.md).
  * Startwerte fürs Balancing.
  */
-import type { Disziplin, GeraetId, Lebensphase, WissenschaftlerFach } from '../typen.ts';
+import type { Disziplin, GebaeudeId, GeraetId, Lebensphase, WissenschaftlerFach } from '../typen.ts';
 
 export const START = {
-  geld: 1500,
+  geld: 1200,
   ruf: 10,
-  stallplaetze: 6,
   gestuetName: 'Aschenhorst',
 } as const;
 
 export const KOSTEN = {
-  /** Grundpflege je Drache und Woche (Schlüpflinge in der Brutkammer zählen mit). */
-  unterhaltJeDrache: 4,
-  /** Zusatzkosten je Tier über der Stallplatzgrenze und Woche. */
-  notunterbringung: 15,
+  /** Grundpflege je Drache und Woche (Schlüpflinge im Bruthaus und Ruheständler zählen mit). */
+  unterhaltJeDrache: 3,
+  /** Ruheständler auf der Sonnenwiese: geringere Grundpflege. */
+  unterhaltRuhestand: 1,
+  /** Zusatzkosten je Tier ohne eigene Box und Woche. */
+  notunterbringung: 20,
   /** Verbandsgebühr je erwachsenem Zuchttier, fällig zu Jahresbeginn. */
-  verbandsgebuehr: 10,
-  /** Neuer Stallplatz: basis + jeWeiterem · (Plätze − Startplätze). */
-  stallplatzBasis: 400,
-  stallplatzJeWeiterem: 100,
+  verbandsgebuehr: 15,
   /** Weiche Insolvenz: Rufverlust, wenn der Gönner Schulden übernimmt. */
   goennerRufverlust: 8,
 } as const;
+
+// ---------------------------------------------------------------- Gebäude
+
+export interface GebaeudeStufe {
+  readonly name: string;
+  /** Boxen, Nester, Stellplätze bzw. Plätze (Kontor: 0). */
+  readonly kapazitaet: number;
+  /** Baupreis dieser Stufe (Stufe 1 ist beim Start vorhanden). */
+  readonly preis: number;
+  readonly beschreibung: string;
+}
+
+export interface GebaeudeDef {
+  readonly id: GebaeudeId;
+  readonly name: string;
+  /** Bezeichnung der Kapazität (z. B. „Boxen“); leer, wenn das Gebäude keine hat. */
+  readonly einheit: string;
+  readonly stufen: readonly GebaeudeStufe[];
+  /** Stufe beim Spielstart. */
+  readonly start: number;
+}
+
+/**
+ * Gebäude mit sichtbaren Ausbaustufen (wirtschaft-und-progression.md, ADR 0007). Wirkungen:
+ * - Stall: Boxen (3/5/8), höhere Stufen heben die Stimmung leicht
+ * - Bruthaus: Nester (2/4/6) für Eier in Brut und Schlüpflinge
+ * - Labor: Stellplätze (6/10/14) für Geräte
+ * - Kontor: Verkaufserlöse (Drachen, Eier) +5 % je Stufe über 1; später Pokalschrank, Aufträge
+ * - Sonnenwiese: Plätze für Ruheständler (2/4)
+ */
+export const GEBAEUDE: Readonly<Record<GebaeudeId, GebaeudeDef>> = {
+  stall: {
+    id: 'stall', name: 'Stall', einheit: 'Boxen', start: 1,
+    stufen: [
+      { name: 'Holzstall', kapazitaet: 3, preis: 0, beschreibung: 'Drei Boxen aus Holz, Stroh auf dem Boden.' },
+      { name: 'Fachwerkstall', kapazitaet: 5, preis: 1400, beschreibung: 'Fünf Boxen, Ziegeldach, Futterkammer.' },
+      { name: 'Steinstall', kapazitaet: 8, preis: 3600, beschreibung: 'Acht Boxen in einem Steinbau mit Türmchen.' },
+    ],
+  },
+  bruthaus: {
+    id: 'bruthaus', name: 'Bruthaus', einheit: 'Nester', start: 1,
+    stufen: [
+      { name: 'Brutschuppen', kapazitaet: 2, preis: 0, beschreibung: 'Zwei Nester, Feuerbecken und Thermometer.' },
+      { name: 'Bruthaus', kapazitaet: 4, preis: 700, beschreibung: 'Vier Nester und ein Feuchteregler.' },
+      { name: 'Brutgewölbe', kapazitaet: 6, preis: 1800, beschreibung: 'Sechs Nester unter einem warmen Gewölbe.' },
+    ],
+  },
+  labor: {
+    id: 'labor', name: 'Labor', einheit: 'Stellplätze', start: 1,
+    stufen: [
+      { name: 'Laborkammer', kapazitaet: 6, preis: 0, beschreibung: 'Eine Kammer mit sechs Stellplätzen für Geräte.' },
+      { name: 'Werkstatt', kapazitaet: 10, preis: 900, beschreibung: 'Zehn Stellplätze, Werkbank und Archivregal.' },
+      { name: 'Turmlabor', kapazitaet: 14, preis: 2400, beschreibung: 'Vierzehn Stellplätze über zwei Etagen.' },
+    ],
+  },
+  kontor: {
+    id: 'kontor', name: 'Kontor', einheit: '', start: 1,
+    stufen: [
+      { name: 'Stube', kapazitaet: 0, preis: 0, beschreibung: 'Schreibtisch, Poststapel und ein kleiner Pokalschrank.' },
+      { name: 'Arbeitszimmer', kapazitaet: 0, preis: 800, beschreibung: 'Ordentliche Buchführung: Verkäufe bringen 5 % mehr.' },
+      { name: 'Bibliothek', kapazitaet: 0, preis: 2000, beschreibung: 'Bibliothek und Handelskontakte: Verkäufe bringen 10 % mehr.' },
+    ],
+  },
+  sonnenwiese: {
+    id: 'sonnenwiese', name: 'Sonnenwiese', einheit: 'Plätze', start: 1,
+    stufen: [
+      { name: 'Sonnenwiese', kapazitaet: 2, preis: 0, beschreibung: 'Platz für zwei Ruheständler.' },
+      { name: 'Große Sonnenwiese', kapazitaet: 4, preis: 500, beschreibung: 'Platz für vier Ruheständler, mit Unterstand.' },
+    ],
+  },
+};
+
+/** Kontor: Aufschlag auf Verkaufserlöse je Ausbaustufe über 1. */
+export const KONTOR_VERKAUFSBONUS = 0.05;
+
+// ---------------------------------------------------------------- Geräte
 
 export interface GeraetDef {
   readonly id: GeraetId;
   readonly name: string;
   readonly preis: number;
   readonly zeigt: string;
+  /** Aufstellort: Laborgeräte belegen Stellplätze, die Schierlampe steht im Bruthaus. */
+  readonly ort: 'labor' | 'bruthaus';
+  readonly stellplaetze: number;
 }
 
 export const GERAETE: Readonly<Record<GeraetId, GeraetDef>> = {
-  messstand: { id: 'messstand', name: 'Messstand', preis: 300, zeigt: 'exakte Attributwerte (Ausprägung)' },
-  pigmentprisma: { id: 'pigmentprisma', name: 'Pigmentprisma', preis: 400, zeigt: 'Farbgene (Grundton, Sättigung, Melanin, Albino, Schillern)' },
-  blutprobenkasten: { id: 'blutprobenkasten', name: 'Blutprobenkasten', preis: 350, zeigt: 'Trägerstatus für Erbkrankheiten' },
-  erbfolgeAbakus: { id: 'erbfolgeAbakus', name: 'Erbfolge-Abakus', preis: 600, zeigt: 'Prognosen für Verpaarungen (nur bekannte Gene)' },
+  messstand: { id: 'messstand', name: 'Messstand', preis: 300, zeigt: 'exakte Attributwerte (Ausprägung)', ort: 'labor', stellplaetze: 2 },
+  pigmentprisma: { id: 'pigmentprisma', name: 'Pigmentprisma', preis: 400, zeigt: 'Farbgene (Grundton, Sättigung, Melanin, Albino, Schillern)', ort: 'labor', stellplaetze: 2 },
+  blutprobenkasten: { id: 'blutprobenkasten', name: 'Blutprobenkasten', preis: 350, zeigt: 'Trägerstatus für Erbkrankheiten', ort: 'labor', stellplaetze: 1 },
+  erbfolgeAbakus: { id: 'erbfolgeAbakus', name: 'Erbfolge-Abakus', preis: 600, zeigt: 'Prognosen für Verpaarungen (nur bekannte Gene)', ort: 'labor', stellplaetze: 2 },
+  schierlampe: { id: 'schierlampe', name: 'Schierlampe', preis: 250, zeigt: 'Blick ins Ei: Geschlecht (mit Umkehr-Prognose), Vitalität und Elementanlage', ort: 'bruthaus', stellplaetze: 0 },
 };
 
 /** Loci, die das Pigmentprisma zeigt. */
@@ -109,5 +187,11 @@ export const MARKT = {
   qualitaetGut: 0.65,
   /** Angebot: alle n Wochen neu, Größe je Jahreszeit. */
   auffrischenAlleWochen: 3,
-  angebotGroesse: { fruehling: 5, sommer: 3, herbst: 5, winter: 3 } as Readonly<Record<string, number>>,
+  angebotGroesse: { fruehling: 4, sommer: 3, herbst: 4, winter: 3 } as Readonly<Record<string, number>>,
+  /** Ei-Abgabe an den Verband: Anteil am Grundwert der Art, + je Titel der Eltern (höchstens `eiTitelMax`). */
+  eiFaktor: 0.15,
+  eiJeTitel: 0.1,
+  eiTitelMax: 0.5,
+  /** Ausgebildete Drachen: + Anteil bei voller Erfahrung (Mittel beider Disziplinen). */
+  erfahrungsBonus: 0.1,
 } as const;

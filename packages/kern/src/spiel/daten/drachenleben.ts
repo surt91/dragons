@@ -1,0 +1,355 @@
+/**
+ * Drachenleben (design/systeme/drachenleben.md, ADR 0007): Bindung, Stimmung, Tagewerke, Eigenheiten,
+ * Vorlieben, Erfahrung, Lebensdauer. Startwerte fürs Balancing.
+ */
+import type {
+  Beschaeftigung, Bindungsstufe, EigenheitId, Lebensphase, Stimmung, Taetigkeit,
+} from '../typen.ts';
+
+// ---------------------------------------------------------------- Bindung
+
+export interface BindungsstufeDef {
+  readonly stufe: Bindungsstufe;
+  readonly name: string;
+  /** Untergrenze der Stufe (einschließlich). */
+  readonly ab: number;
+  /** Verschiebung der Korridor-Obergrenze o (Anteil, 0,02 = 2 Prozentpunkte). */
+  readonly korridorO: number;
+}
+
+/**
+ * Bindungsstufen. Scheue Drachen setzen Kommandos unzuverlässig um: Ihre Korridor-Obergrenze sinkt um
+ * 2 Prozentpunkte. Verbunden und Seelenband erweitern sie um 2 bzw. 4 Prozentpunkte. Die Untergrenze bleibt
+ * unberührt, damit die Garantie aus ADR 0002 erhalten bleibt.
+ */
+export const BINDUNGSSTUFEN: readonly BindungsstufeDef[] = [
+  { stufe: 'scheu', name: 'Scheu', ab: 0, korridorO: -0.02 },
+  { stufe: 'vertraut', name: 'Vertraut', ab: 20, korridorO: 0 },
+  { stufe: 'verbunden', name: 'Verbunden', ab: 50, korridorO: 0.02 },
+  { stufe: 'seelenband', name: 'Seelenband', ab: 80, korridorO: 0.04 },
+];
+
+export const BINDUNG = {
+  /** Sockel „Vertraut“: Personal hält ihn; ohne Zuwendung sinkt die Bindung nicht darunter. */
+  sockel: 20,
+  /** Unter dem Sockel heben Pfleger die Bindung langsam an (je Woche). */
+  personalJeWoche: 1,
+  /** Über dem Sockel sinkt sie ohne persönliche Zuwendung (je Woche, nur Erwachsene). */
+  verfallJeWoche: 0.5,
+  /**
+   * Dämpfung: Zuwachs · (1 − Bindung/100)². Vertraut → Verbunden geht mit regelmäßiger Zuwendung in einigen
+   * Monaten, das Seelenband braucht über ein Jahr (in der Aufzucht deutlich schneller).
+   */
+  daempfungExponent: 2,
+  /** Wachstum in der Aufzucht schneller. */
+  phasenFaktor: { schluepfling: 2.5, jungdrache: 2, halbstarker: 1.5, adult: 1, alt: 1 } as Readonly<Record<Lebensphase, number>>,
+  /** Mehrere Tagewerke für denselben Drachen in einer Woche wirken abnehmend. */
+  folgeFaktor: [1, 0.7, 0.5, 0.35, 0.25] as readonly number[],
+  /** Eigener Start (Minispiel selbst gespielt oder Assistenzmodus); Coaches bauen keine Bindung auf. */
+  startSelbst: 1,
+  /** Lieblingsfutter im Plan (je Woche). */
+  lieblingsfutter: 0.3,
+  /** Mentor auf der Sonnenwiese: Jungtiere je Woche (Beschützer doppelt), vor Phasenfaktor und Dämpfung. */
+  mentorJeWoche: 0.5,
+  /** Eigenheit „Beschützer“ im Stall: Jungtiere je Woche, vor Phasenfaktor und Dämpfung. */
+  beschuetzerJeWoche: 0.5,
+  /** Bindung beim Schlupf und je Tagewerk Brutpflege am Ei. */
+  schlupf: 22,
+  jeBrutpflegeAmEi: 4,
+  anhaenglich: 1.5,
+  eigensinnig: 0.7,
+  /** Eigensinnig ab „Verbunden“: zusätzliche Korridor-Obergrenze. */
+  eigensinnigKorridorO: 0.01,
+} as const;
+
+// ---------------------------------------------------------------- Stimmung
+
+export interface StimmungDef {
+  readonly stufe: Stimmung;
+  readonly name: string;
+  /** Untergrenze des Stimmungswerts (einschließlich). */
+  readonly ab: number;
+  /** Faktor auf die Tagesform im Wettbewerb. */
+  readonly tagesform: number;
+}
+
+export const STIMMUNGEN: readonly StimmungDef[] = [
+  { stufe: 'missmutig', name: 'missmutig', ab: -Infinity, tagesform: 0.97 },
+  { stufe: 'ruhig', name: 'ruhig', ab: -1, tagesform: 1 },
+  { stufe: 'zufrieden', name: 'zufrieden', ab: 1, tagesform: 1.01 },
+  { stufe: 'uebermuetig', name: 'übermütig', ab: 2.5, tagesform: 1.02 },
+];
+
+/** Beiträge zum wöchentlichen Stimmungswert. */
+export const STIMMUNG = {
+  lieblingsfutter: 1,
+  abneigung: -1,
+  /** Je Tagewerk pflegen oder spielen (höchstens `zuwendungMax`). */
+  zuwendung: 1,
+  selbstTraining: 0.5,
+  zuwendungMax: 2,
+  erschoepft: -1,
+  uebertrainiert: -2,
+  krank: -1,
+  verdauung: -1,
+  /** Kein anderer Drache im Stall. */
+  allein: -1,
+  /** Gesellig: mindestens drei andere Drachen im Stall. */
+  geselligAb: 3,
+  gesellig: 1,
+  ueberbelegt: -1,
+  /** Stallausbau hebt die Stimmung leicht (je Stufe 1–3). */
+  stallStufe: [0, 0, 0.5, 1] as readonly number[],
+  sonnenanbeterSommer: 1,
+  sonnenanbeterWinter: -1,
+} as const;
+
+// ---------------------------------------------------------------- Tagewerke
+
+export const TAGEWERKE_JE_WOCHE = 5;
+
+export interface TaetigkeitDef {
+  readonly id: Taetigkeit;
+  readonly name: string;
+  /** Verbrauchte Tagewerke. */
+  readonly tagewerke: number;
+  /** Im Slice planbar (Technik und Ausflug kommen in Phase 5). */
+  readonly verfuegbar: boolean;
+  /** Grund-Zuwachs an Bindung (vor Phasen-, Folge- und Dämpfungsfaktor). */
+  readonly bindung: number;
+  readonly beschreibung: string;
+}
+
+export const TAETIGKEITEN: Readonly<Record<Taetigkeit, TaetigkeitDef>> = {
+  trainieren: {
+    id: 'trainieren', name: 'Selbst trainieren', tagewerke: 1, verfuegbar: true, bindung: 2,
+    beschreibung: 'Training in einer Disziplin – etwas weniger Fortschritt als mit einem Coach, dafür Bindung.',
+  },
+  pflegen: {
+    id: 'pflegen', name: 'Pflegen', tagewerke: 1, verfuegbar: true, bindung: 2,
+    beschreibung: 'Schuppen polieren, Krallen pflegen: Glanz, Stimmung und Bindung steigen.',
+  },
+  spielen: {
+    id: 'spielen', name: 'Spielen', tagewerke: 1, verfuegbar: true, bindung: 3.5,
+    beschreibung: 'Viel Bindung, bessere Stimmung; dabei zeigt der Drache oft Eigenheiten und Vorlieben.',
+  },
+  brutpflege: {
+    id: 'brutpflege', name: 'Brutpflege', tagewerke: 1, verfuegbar: true, bindung: 4,
+    beschreibung: 'Ei wenden oder Schlüpfling füttern: bessere Schlupfchance und Startwerte, frühe Bindung.',
+  },
+  technik: {
+    id: 'technik', name: 'Technik üben', tagewerke: 1, verfuegbar: false, bindung: 1,
+    beschreibung: 'Fortschritt bei einer Technik (ab Phase 5).',
+  },
+  ausflug: {
+    id: 'ausflug', name: 'Ausflug', tagewerke: 2, verfuegbar: false, bindung: 4,
+    beschreibung: 'Gemeinsamer Ausflug zu einem Ziel auf der Reisekarte (ab Phase 5).',
+  },
+};
+
+export const ZUWENDUNG = {
+  /** Selbst trainieren: Anteil einer Trainingswoche nach Plan (Coach bzw. Personal = 1). */
+  selbstTraining: 0.7,
+  selbstErschoepfung: 0.06,
+  pflegeGlanz: 0.05,
+  pflegePraesentation: 0.01,
+  /** Spielen: Chance, eine Eigenheit oder Vorliebe aufzudecken. */
+  spielenAufdecken: 0.35,
+  /** Spielen mit bekannter Lieblingsbeschäftigung bringt mehr Bindung. */
+  lieblingsbeschaeftigung: 1.5,
+  /** Brutpflege am Ei: Schlupfchance je Tagewerk; Startwert der Entwicklung je Tagewerk. */
+  brutpflegeSchlupf: 0.03,
+  brutpflegeEntwicklung: 0.01,
+  /** Zeit im Gestüt: Chance je Woche, dass dem Personal etwas auffällt. */
+  beobachtungJeWoche: 0.05,
+  /** Lieblingsfutter bzw. Abneigung im Plan fällt schnell auf (Chance je Woche). */
+  futterBeobachtung: 0.25,
+  /** Nach einem Start: Chance, eine beteiligte Wettbewerbs-Eigenheit zu erkennen. */
+  wettbewerbBeobachtung: 0.5,
+} as const;
+
+/** Training nach Plan: Wirkung des Coaches der Disziplin (Stallbursche Skill 0 = 1). */
+export const COACH_TRAINING_JE_SKILL = 0.03;
+
+// ---------------------------------------------------------------- Eigenheiten
+
+/** Wesenszüge, aus denen Eigenheiten eher entstehen. */
+export type Neigung = 'mut' | 'aggression' | 'gelassenheit' | 'ehrgeiz' | 'intelligenz' | 'brutpflege' | 'zuwendung' | 'abwechslung';
+
+export interface EigenheitDef {
+  readonly id: EigenheitId;
+  readonly name: string;
+  /** Satzteil für Meldungen: „Funkel ist ein Angeber“, „… hat Lampenfieber“. */
+  readonly satz: string;
+  readonly beschreibung: string;
+  /** Spielwirkung in Worten; `null` bei rein charmanten Eigenheiten. */
+  readonly wirkung: string | null;
+  readonly bereich: 'schau' | 'rennen' | 'wettbewerb' | 'stimmung' | 'bindung' | 'training' | 'brut' | 'charme';
+  /**
+   * Neigung: Gewicht · exp(Σ k · Abweichung). Wesen und Brutpflege: (Wert − 50)/50;
+   * Aufzucht (Zuwendung, Abwechslung): 2 · Grad − 1 mit Grad 0–1.
+   */
+  readonly neigung: Readonly<Partial<Record<Neigung, number>>>;
+  readonly ausschluss?: readonly EigenheitId[];
+}
+
+const E = (d: EigenheitDef): EigenheitDef => d;
+
+export const EIGENHEITEN: Readonly<Record<EigenheitId, EigenheitDef>> = {
+  angeber: E({
+    id: 'angeber', name: 'Angeber', satz: 'ist ein Angeber', bereich: 'schau', neigung: { ehrgeiz: 1.2, mut: 0.4 }, ausschluss: ['lampenfieber'],
+    beschreibung: 'Zeigt sich gern und genießt jedes Publikum.', wirkung: 'Schau: Korridor-Obergrenze +2 Prozentpunkte.',
+  }),
+  lampenfieber: E({
+    id: 'lampenfieber', name: 'Lampenfieber', satz: 'hat Lampenfieber', bereich: 'wettbewerb', neigung: { mut: -1.2, gelassenheit: -0.6 },
+    ausschluss: ['angeber', 'draufgaenger'],
+    beschreibung: 'Wird vor den ersten Auftritten einer Saison unruhig.',
+    wirkung: 'Die ersten zwei Starts jeder Jahreszeit: Korridor-Obergrenze −3 Prozentpunkte.',
+  }),
+  draufgaenger: E({
+    id: 'draufgaenger', name: 'Draufgänger', satz: 'ist ein Draufgänger', bereich: 'rennen', neigung: { mut: 1.2, aggression: 0.5 }, ausschluss: ['lampenfieber'],
+    beschreibung: 'Fliegt jede Kurve enger als nötig.', wirkung: 'Rennen: Korridor-Obergrenze +2 Prozentpunkte.',
+  }),
+  eitel: E({
+    id: 'eitel', name: 'Eitel', satz: 'ist eitel', bereich: 'schau', neigung: { ehrgeiz: 0.5 },
+    beschreibung: 'Bewundert sich in jeder Pfütze.', wirkung: 'Pflegen hebt Glanz und Stimmung doppelt.',
+  }),
+  sonnenanbeter: E({
+    id: 'sonnenanbeter', name: 'Sonnenanbeter', satz: 'ist ein Sonnenanbeter', bereich: 'stimmung', neigung: { gelassenheit: 0.6 },
+    beschreibung: 'Liegt am liebsten in der Sonne.', wirkung: 'Im Sommer bessere, im Winter schlechtere Stimmung.',
+  }),
+  gesellig: E({
+    id: 'gesellig', name: 'Gesellig', satz: 'ist gesellig', bereich: 'stimmung', neigung: { aggression: -1 },
+    beschreibung: 'Braucht Gesellschaft im Stall.',
+    wirkung: 'Bessere Stimmung mit mindestens drei anderen Drachen im Stall, allein missmutig.',
+  }),
+  anhaenglich: E({
+    id: 'anhaenglich', name: 'Anhänglich', satz: 'ist anhänglich', bereich: 'bindung', neigung: { zuwendung: 1.2 }, ausschluss: ['eigensinnig'],
+    beschreibung: 'Folgt dem Züchter auf Schritt und Tritt.', wirkung: 'Bindung wächst durch Zuwendung um die Hälfte schneller.',
+  }),
+  eigensinnig: E({
+    id: 'eigensinnig', name: 'Eigensinnig', satz: 'ist eigensinnig', bereich: 'bindung', neigung: { ehrgeiz: 0.6, aggression: 0.6, zuwendung: -0.6 },
+    ausschluss: ['anhaenglich'],
+    beschreibung: 'Lässt sich nur langsam gewinnen – dann aber ganz.',
+    wirkung: 'Bindung wächst langsamer (×0,7); ab „Verbunden“ +1 Prozentpunkt Korridor-Obergrenze.',
+  }),
+  naschkatze: E({
+    id: 'naschkatze', name: 'Naschkatze', satz: 'ist eine Naschkatze', bereich: 'bindung', neigung: { abwechslung: 1.2 },
+    beschreibung: 'Bettelt um Leckerbissen.', wirkung: 'Lieblingsfutter im Plan wirkt doppelt auf Stimmung und Bindung.',
+  }),
+  lernbegierig: E({
+    id: 'lernbegierig', name: 'Lernbegierig', satz: 'ist lernbegierig', bereich: 'training', neigung: { intelligenz: 1.2 }, ausschluss: ['faulpelz'],
+    beschreibung: 'Will alles sofort können.', wirkung: 'Training wirkt um ein Fünftel stärker.',
+  }),
+  faulpelz: E({
+    id: 'faulpelz', name: 'Faulpelz', satz: 'ist ein Faulpelz', bereich: 'training', neigung: { ehrgeiz: -1.2 }, ausschluss: ['lernbegierig'],
+    beschreibung: 'Findet, dass Ruhe auch eine Leistung ist.', wirkung: 'Training wirkt schwächer (−15 %), erschöpft aber weniger.',
+  }),
+  beschuetzer: E({
+    id: 'beschuetzer', name: 'Beschützer', satz: 'ist ein Beschützer', bereich: 'bindung', neigung: { mut: 1, brutpflege: 0.5 },
+    beschreibung: 'Passt auf die Kleinen auf.',
+    wirkung: 'Jungtiere im Gestüt gewinnen jede Woche etwas Bindung; als Mentor auf der Sonnenwiese doppelt.',
+  }),
+  fuersorglich: E({
+    id: 'fuersorglich', name: 'Fürsorglich', satz: 'ist fürsorglich', bereich: 'brut', neigung: { brutpflege: 1.2 },
+    beschreibung: 'Wacht über jedes Gelege.', wirkung: 'Eigene Eier schlüpfen besser (Mutter +6, Vater +3 Prozentpunkte).',
+  }),
+  schmetterlingsjaeger: E({
+    id: 'schmetterlingsjaeger', name: 'Schmetterlingsjäger', satz: 'ist ein Schmetterlingsjäger', bereich: 'charme', neigung: {},
+    beschreibung: 'Jagt im Sommer Schmetterlinge über die Koppel – erwischt aber nie einen.', wirkung: null,
+  }),
+  schnarcher: E({
+    id: 'schnarcher', name: 'Schnarcher', satz: 'ist ein Schnarcher', bereich: 'charme', neigung: { gelassenheit: 0.5 },
+    beschreibung: 'Schnarcht so laut, dass die Stallkatze umgezogen ist.', wirkung: null,
+  }),
+  sternengucker: E({
+    id: 'sternengucker', name: 'Sternengucker', satz: 'ist ein Sternengucker', bereich: 'charme', neigung: { intelligenz: 0.4 },
+    beschreibung: 'Liegt nachts lange wach und schaut in den Himmel.', wirkung: null,
+  }),
+};
+
+export const EIGENHEITEN_ZUWEISUNG = {
+  /** Gewicht rein charmanter Eigenheiten relativ zu wirksamen (1). */
+  charmeGewicht: 0.6,
+  /** Chance auf eine dritte Eigenheit. */
+  dritteChance: 0.4,
+  /** Prägung: so viele Tagewerke bzw. Wochen ergeben den vollen Grad 1. */
+  zuwendungVoll: 10,
+  abwechslungVoll: 8,
+  /** Prägung zugekaufter Tiere (Grad 0,5 = neutral). */
+  neutral: { zuwendung: 5, abwechslung: 4 },
+  /** Mindestzahl an Futtersorten für „abwechslungsreich“. */
+  abwechslungSorten: 4,
+} as const;
+
+export const EIGENHEIT_WIRKUNG = {
+  angeberO: 0.02,
+  draufgaengerO: 0.02,
+  lampenfieberO: -0.03,
+  /** Lampenfieber: so viele Starts je Jahreszeit sind betroffen. */
+  lampenfieberStarts: 2,
+  lernbegierig: 1.2,
+  faulpelz: 0.85,
+  faulpelzErschoepfung: 0.7,
+  fuersorglichMutter: 0.06,
+  fuersorglichVater: 0.03,
+} as const;
+
+export const BESCHAEFTIGUNGEN: Readonly<Record<Beschaeftigung, { readonly name: string; readonly neigung: Readonly<Partial<Record<Neigung, number>>> }>> = {
+  spielen: { name: 'Spielen', neigung: { intelligenz: 0.4 } },
+  fliegen: { name: 'Fliegen', neigung: { mut: 0.8 } },
+  schwimmen: { name: 'Schwimmen', neigung: {} },
+  graben: { name: 'Graben', neigung: { aggression: 0.8 } },
+  sonnenbaden: { name: 'Sonnenbaden', neigung: { gelassenheit: 0.8 } },
+};
+
+export const VORLIEBEN_ERBGANG = {
+  /** Chance, das Lieblingsfutter von Mutter bzw. Vater zu übernehmen. */
+  lieblingsfutterJeElternteil: 0.35,
+  abneigungJeElternteil: 0.2,
+} as const;
+
+// ---------------------------------------------------------------- Erfahrung
+
+export const ERFAHRUNG = {
+  max: 100,
+  /** Basiswert · (1 + bonus · Erfahrung/100). */
+  bonus: 0.08,
+  /** Zuwachs je Start; abnehmend mit (1 − Erfahrung/100). */
+  jeStart: 3,
+  /** Zusätzlich nach Platz 1, 2, 3. */
+  platzBonus: [3, 2, 1.5] as readonly number[],
+  /** Zusätzlich für einen Platz in der oberen Hälfte (ab Platz 4). */
+  obereHaelfte: 1,
+  jeTrainingswoche: 0.4,
+  jeSelbstTraining: 0.6,
+} as const;
+
+// ---------------------------------------------------------------- Lebensdauer und Leistungskurve
+
+export const LEBEN = {
+  /** Zuchtreife ab einem Jahr (ADR 0007). */
+  zuchtreifAbWochen: 24,
+  /** Leistungsplateau bis etwa zum 7. Lebensjahr. */
+  plateauBisJahre: 7,
+  veteranAbJahre: 8,
+  /** „Alt“ ab 10–16 Jahren nach der Lebensdauer-Anlage (`LIFE`, Potenzial 20–92). */
+  altMinJahre: 10,
+  altMaxJahre: 16,
+  lebensdauerMin: 20,
+  lebensdauerMax: 92,
+  /** Lebensende: alt + endeNachAlt + (alt − altMin) · endeJeAltjahr, also etwa 14–22 Jahre. */
+  endeNachAltJahre: 4,
+  endeJeAltjahr: 1 / 3,
+  /** Individuelle Streuung des Lebensendes (± Wochen, fest je Drache). */
+  endeStreuungWochen: 12,
+  /** Leistungsabbau je Jahr nach dem Plateau bzw. ab „Alt“ zusätzlich. */
+  abbauJeJahr: 0.015,
+  abbauAltJeJahr: 0.05,
+  altersfaktorMin: 0.5,
+  /** In den Ruhestand ab diesem Alter (Veteran) oder ab „Alt“. */
+  ruhestandAbJahre: 8,
+  /** Mentor-Bonus je Ruheständler (höchstens zwei zählen) auf das Training der Jungtiere. */
+  mentorTraining: 0.05,
+  mentorMax: 2,
+} as const;

@@ -1,9 +1,10 @@
 /** Abfragen, die die App für Knöpfe und das spätere Spielen eines Starts braucht. */
 import { describe, expect, it } from 'vitest';
 import {
-  type Spielstand, baueStallplatz, bereiteStartVor, deserialisiere, kaufeDrache, neuesSpiel, pruefeKauf, serialisiere,
+  type Spielstand, baueAus, bereiteStartVor, deserialisiere, kaufeDrache, neuesSpiel, pruefeKauf, serialisiere,
   setzeAssistenzmodus, startvorbereitung, veranstaltungenInWoche,
 } from '../../src/index.ts';
+import { fuegeTierHinzu, reich } from './hilfen.ts';
 
 function schauWoche(): number {
   for (let w = 0; w < 24; w++) if (veranstaltungenInWoche(w).some((v) => v.disziplin === 'schau')) return w;
@@ -38,10 +39,10 @@ describe('pruefeKauf', () => {
     expect(pruefeKauf(s, a.id)).toBeNull();
     expect(() => kaufeDrache(s, a.id)).not.toThrow();
     expect(pruefeKauf({ ...s, gestuet: { ...s.gestuet, geld: a.preis - 10 } }, a.id)).toMatch(/fehlen 10 Gold/);
-    const voll: Spielstand = { ...s, gestuet: { ...s.gestuet, stallplaetze: 5 } };
-    expect(pruefeKauf(voll, a.id)).toMatch(/Stallplatz/);
+    const voll: Spielstand = fuegeTierHinzu(s, { geschlecht: 'weiblich' }).stand;
+    expect(pruefeKauf(voll, a.id)).toMatch(/keine Box frei/);
     expect(() => kaufeDrache(voll, a.id)).toThrow();
-    expect(pruefeKauf(baueStallplatz(voll), a.id)).toBeNull();
+    expect(pruefeKauf(baueAus(reich(voll), 'stall'), a.id)).toBeNull();
     expect(pruefeKauf(s, 'gibtsnicht')).toMatch(/nicht mehr/);
   });
 });

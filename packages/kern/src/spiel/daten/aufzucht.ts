@@ -84,7 +84,7 @@ export const LEBENSPHASEN: readonly { readonly phase: Lebensphase; readonly name
   { phase: 'jungdrache', name: 'Jungdrache', abWoche: 2 },
   { phase: 'halbstarker', name: 'Halbstarker', abWoche: 6 },
   { phase: 'adult', name: 'Adult', abWoche: 12 },
-  // „Alt“ hängt von der Lebensdauer ab, siehe AUFZUCHT.altAbWochen
+  // „Alt“ hängt von der Lebensdauer ab (10–16 Jahre), siehe LEBEN und altAbWochen
 ];
 
 export const AUFZUCHT = {
@@ -93,7 +93,7 @@ export const AUFZUCHT = {
   /** Entwicklung beim Schlupf und Reife durch bloßes Wachstum (Rest nur durch Training). */
   entwicklungBeimSchlupf: 0.15,
   reifeOhneTraining: 0.7,
-  /** Wochen bis zur vollen Reife (Ende Halbstarker). */
+  /** Wochen bis zur vollen Reife (Ende Halbstarker); erwachsen ab Woche 12, zuchtreif erst ab 24 (LEBEN). */
   reifeWochen: 12,
   /** Höchster Entwicklungsschritt je Woche durch Wachstum. */
   wachstumJeWoche: 0.08,
@@ -113,10 +113,6 @@ export const AUFZUCHT = {
   ueberschussAb: 1.5,
   /** Zu viel Elementarstoff → Verdauungsprobleme. */
   elementGrenze: 2.5,
-  bindungJeWoche: { schluepfling: 3, jungdrache: 3, halbstarker: 2, adult: 1, alt: 1 } as Readonly<Record<Lebensphase, number>>,
-  /** Alt ab: Wochen = 24 · (basisJahre + jahreJeLebensdauer · Lebensdauer/100). */
-  altBasisJahre: 4,
-  altJahreJeLebensdauer: 4,
 } as const;
 
 export const BRUT = {
@@ -130,7 +126,28 @@ export const BRUT = {
   optimalMin: 28,
   optimalMax: 34,
   temperaturMalus: 0.8,
-  /** Erholung der Mutter nach einem Gelege (Wochen). */
-  erholungNachGelege: 4,
+  /** Legepause eines Weibchens nach einem Gelege (Wochen, ADR 0007): höchstens zwei Gelege im Jahr. */
+  legepause: 12,
   fruehlingsBonus: 1.15,
+  /** Ungebrütete Eier verfallen nach so vielen Wochen. */
+  lagerWochen: 2,
+  /** Gelegegröße je Art (ADR 0007); das Gen `CLUTCH` verschiebt um höchstens ±1, Ergebnis 1–3 Eier. */
+  gelege: {
+    funkendrache: { min: 2, max: 2 },
+    wyvern: { min: 2, max: 2 },
+    glutdrache: { min: 1, max: 2 },
+    lindwurm: { min: 1, max: 1 },
+    himmelsdrache: { min: 1, max: 1 },
+  } as Readonly<Record<string, { readonly min: number; readonly max: number }>>,
+  gelegeMin: 1,
+  gelegeMax: 3,
+  /**
+   * Verschiebung durch `CLUTCH`: Summe beider Allele (0–6) gegen den Arttypischen Mittelwert.
+   * Ab `clutchSchwelle` darüber +1, ebenso weit darunter −1.
+   */
+  clutchSchwelle: 1,
+  /** Brutpflege-Instinkt der Mutter: Vitalität · (basis + anteil · Brutpflege/100). */
+  brutpflegeBasis: 0.9,
+  brutpflegeAnteil: 0.1,
+  vitalitaetMax: 0.99,
 } as const;

@@ -1,11 +1,12 @@
 <!--
-  Zucht: Paar wählen (Vorschau, Prognose, Hinderungsgründe), Brutkammer mit Temperatur und Eiern,
+  Zucht: Paar wählen (Vorschau, Prognose, Hinderungsgründe), Bruthaus mit Temperatur und Eiern (ausbrüten, abgeben),
   Zuchtnotizbuch mit erschlossenen Genotypen.
 -->
 <script lang="ts">
   import {
-    BRUT, GERAETE, KOSTEN, type LocusId, belegteStallplaetze, type Prognose, type Verpaarungsvorschau, aussehenVon, brutdauer, brutkammerInfo,
-    hatGeraet, istZuchtreif, lebensphase, prognose, setzeBruttemperatur, stallDrachen, umkehrWahrscheinlichkeit,
+    BRUT, GERAETE, KOSTEN, type LocusId, belegteBoxen, type Prognose, type Verpaarungsvorschau, aussehenVon, brutdauer, bruthausInfo,
+    bruteAus, eiPreis, gibEiAb, hatGeraet, istZuchtreif, kapazitaet, lebensphase, prognose, pruefeAusbrueten, setzeBruttemperatur,
+    stallDrachen, umkehrWahrscheinlichkeit,
     verpaareDrachen, verpaarungsvorschau, zuchtnotizbuch,
   } from '@drachen/kern';
   import Seitenkopf from '../lib/komponenten/Seitenkopf.svelte';
@@ -25,7 +26,7 @@
   const s = $derived(spiel.stand);
   const weibchen = $derived(stallDrachen(s).filter((d) => d.geschlecht === 'weiblich'));
   const maennchen = $derived(stallDrachen(s).filter((d) => d.geschlecht === 'maennlich'));
-  const reif = (d: (typeof weibchen)[number]) => istZuchtreif(lebensphase(d, s.woche));
+  const reif = (d: (typeof weibchen)[number]) => istZuchtreif(d, s.woche);
 
   // Vorauswahl: aus der Adresse, sonst das erste zuchtreife Tier
   let mutterWahl = $state<string | undefined>(undefined);
@@ -49,12 +50,13 @@
   });
   const abakus = $derived(hatGeraet(s, 'erbfolgeAbakus'));
 
-  // Stallplätze: Jungtiere belegen ab der Jungdrachen-Phase einen Platz
-  const belegt = $derived(belegteStallplaetze(s));
+  // Boxen: Jungtiere belegen ab der Jungdrachen-Phase eine Box
+  const belegt = $derived(belegteBoxen(s));
+  const boxen = $derived(kapazitaet(s, 'stall'));
   const kommende = $derived(
     Object.keys(s.eier).length + stallDrachen(s).filter((d) => lebensphase(d, s.woche) === 'schluepfling').length,
   );
-  const fehlendePlaetze = $derived(vorschau ? belegt + kommende + vorschau.eier.max - s.gestuet.stallplaetze : 0);
+  const fehlendePlaetze = $derived(vorschau ? belegt + kommende + vorschau.eier.max - boxen : 0);
   const progn = $derived.by((): Prognose | null => (abakus && mutterId && vaterId ? prognose(s, mutterId, vaterId) : null));
 
   const KREUZUNG: Record<string, string> = {
@@ -66,16 +68,18 @@
     spiel.tueMit((st) => verpaareDrachen(st, mutterId, vaterId), (r) => r.ergebnis.text);
   }
 
-  // Brutkammer
-  const eier = $derived(brutkammerInfo(s));
+  // Bruthaus
+  const bruthaus = $derived(bruthausInfo(s));
+  const eier = $derived(bruthaus.eier);
   let temperatur = $state<number | null>(null);
-  const tAnzeige = $derived(temperatur ?? s.brutkammer.temperatur);
+  const tAnzeige = $derived(temperatur ?? s.bruthaus.temperatur);
+  const wochenText = (n: number) => `${n} ${n === 1 ? 'Woche' : 'Wochen'}`;
   const optimal = $derived(tAnzeige >= BRUT.optimalMin && tAnzeige <= BRUT.optimalMax);
 
   function temperaturSetzen(): void {
     if (temperatur === null) return;
     const t = temperatur;
-    if (spiel.tue((st) => setzeBruttemperatur(st, t), `Brutkammer auf ${t} °C gestellt.`)) temperatur = null;
+    if (spiel.tue((st) => setzeBruttemperatur(st, t), `Bruthaus auf ${t} °C gestellt.`)) temperatur = null;
   }
 
   // Zuchtnotizbuch: nur erschlossene Einträge
@@ -90,7 +94,7 @@
 </script>
 
 <Seitenkopf titel="Zucht" symbol="ei">
-  <p>Wähle ein Paar, stelle die Brutkammer ein und verfolge im Zuchtnotizbuch, was du über die Gene gelernt hast.</p>
+  <p>Wähle ein Paar, stelle das Bruthaus ein und verfolge im Zuchtnotizbuch, was du über die Gene gelernt hast.</p>
 </Seitenkopf>
 
 <section class="blatt paarung" aria-labelledby="paar-titel">
@@ -131,11 +135,11 @@
     <p class="hinweis klein" class:warnung={fehlendePlaetze > 0}>
       <Piktogramm name={fehlendePlaetze > 0 ? 'warnung' : 'stall'} />
       <span>
-        Stall: {belegt} von {s.gestuet.stallplaetze} Plätzen belegt{kommende > 0 ? `, ${kommende} Jungtiere unterwegs` : ''}.
-        Jungtiere brauchen ab der Jungdrachen-Phase (2 Wochen nach dem Schlupf) einen Platz.
+        Stall: {belegt} von {boxen} Boxen belegt{kommende > 0 ? `, ${kommende} Jungtiere unterwegs` : ''}.
+        Jungtiere brauchen ab der Jungdrachen-Phase (2 Wochen nach dem Schlupf) eine Box. Eier musst du nicht ausbrüten.
         {#if fehlendePlaetze > 0}
           <strong>Für bis zu {fehlendePlaetze} {fehlendePlaetze === 1 ? 'Tier fehlt' : 'Tiere fehlen'} ein Platz</strong> – jedes kostet
-          {formatGold(KOSTEN.notunterbringung)} Notunterbringung je Woche. Plätze baust du auf dem <a href={link('markt')}>Markt</a>.
+          {formatGold(KOSTEN.notunterbringung)} Notunterbringung je Woche. Den Stall baust du auf dem <a href={link('markt')}>Markt</a> aus.
         {/if}
       </span>
     </p>
@@ -181,7 +185,7 @@
 
 <div class="zweispaltig">
   <section class="blatt pergament" aria-labelledby="brut-titel">
-    <h2 id="brut-titel" class="zier"><Piktogramm name="temperatur" /> Brutkammer</h2>
+    <h2 id="brut-titel" class="zier"><Piktogramm name="temperatur" /> Bruthaus ({bruthaus.nester - bruthaus.freieNester} von {bruthaus.nester} Nestern belegt)</h2>
     <label class="feld">
       <span class="regler-kopf">Temperatur <output class="ziffern">{tAnzeige} °C</output></span>
       <input
@@ -209,23 +213,42 @@
       </li>
     </ul>
     <p class="klein leise">
-      Die Temperatur gilt für neu gelegte Eier. Das Geschlecht einzelner Eier zeigt erst eine Schierlampe (noch nicht im Spiel).
+      Die Temperatur gilt für Eier, die ab jetzt ins Nest kommen. Ungebrütete Eier verderben nach {wochenText(BRUT.lagerWochen)}.
+      Geschlecht, Vitalität und Element einzelner Eier zeigt die <a href={link('labor')}>Schierlampe</a>.
     </p>
 
     <h3>Eier ({eier.length})</h3>
     {#if eier.length === 0}
-      <p class="leise">Die Brutkammer ist leer.</p>
+      <p class="leise">Im Bruthaus liegen keine Eier.</p>
     {:else}
       <ul class="eier">
         {#each eier as e (e.id)}
           <li>
             <span class="ei" aria-hidden="true"></span>
             <span>
-              <strong>{s.drachen[e.mutter]?.name ?? e.mutter} × {s.drachen[e.vater]?.name ?? e.vater}</strong><br />
+              <strong>{e.mutter.name} × {e.vater.name}</strong><br />
               <span class="klein leise">
-                gelegt {datumText(e.gelegt)} bei {e.bruttemperatur} °C ·
-                {e.schlupfWoche - s.woche <= 0 ? 'schlüpft am Wochenende' : `schlüpft in ${e.schlupfWoche - s.woche} ${e.schlupfWoche - s.woche === 1 ? 'Woche' : 'Wochen'}`}
+                gelegt {datumText(e.gelegt)} ·
+                {#if e.zustand === 'nest' && e.schlupfWoche !== null}
+                  im Nest bei {e.bruttemperatur} °C · {e.schlupfWoche - s.woche <= 0 ? 'schlüpft am Wochenende' : `schlüpft in ${wochenText(e.schlupfWoche - s.woche)}`}
+                {:else if e.verfaelltWoche !== null}
+                  ungebrütet · {e.verfaelltWoche - s.woche <= 1 ? 'verdirbt am Wochenende' : `verdirbt in ${wochenText(e.verfaelltWoche - s.woche)}`}
+                {/if}
+                {#if e.schierlampe}
+                  <br />Schierlampe: {e.schierlampe.genetischesGeschlecht === 'weiblich' ? 'Weibchen' : 'Männchen'}{e.schierlampe.genetischesGeschlecht === 'maennlich' && e.schierlampe.umkehrWahrscheinlichkeit > 0 ? ` (bei ${e.schierlampe.temperatur} °C zu ${formatAnteil(e.schierlampe.umkehrWahrscheinlichkeit)} Weibchen)` : ''},
+                  Schlupfchance {formatAnteil(e.schierlampe.schlupfchance)}, Element {e.schierlampe.element.name}
+                {/if}
               </span>
+              {#if e.zustand === 'gelagert'}
+                <span class="reihe">
+                  <Aktionsknopf grund={pruefeAusbrueten(s, e.id)} onclick={() => spiel.tue((st) => bruteAus(st, e.id), 'Das Ei liegt jetzt im Nest.')}>
+                    <Piktogramm name="ei" /> Ins Nest legen
+                  </Aktionsknopf>
+                  <Aktionsknopf grund={null} onclick={() => spiel.tueMit((st) => gibEiAb(st, e.id), (r) => `Das Ei ging an den Verband (${formatGold(r.erloes)}).`)}>
+                    Abgeben ({formatGold(eiPreis(s, e.id))})
+                  </Aktionsknopf>
+                </span>
+              {/if}
             </span>
           </li>
         {/each}

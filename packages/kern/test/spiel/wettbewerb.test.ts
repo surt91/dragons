@@ -1,10 +1,11 @@
+import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import {
-  REFERENZ_AUSSEHEN, type Spielstand, basiswert, beendeWoche, bereiteStartVor, coachP, erzeugeZufall, gegnerfeld, korridor,
-  kalender, pruefeStart, setzeAssistenzmodus, setzeGenotyp, standardtreue, veranstaltung, veranstaltungenInWoche,
-  werteStartAus,
+  type Drache, KORRIDOR, REFERENZ_AUSSEHEN, type Spielstand, basiswert, beendeWoche, bereiteStartVor, coachP,
+  erzeugeZufall, gegnerfeld, korridor, korridorEinfluesse, kalender, pokale, pruefeStart, setzeAssistenzmodus,
+  setzeGenotyp, standardtreue, veranstaltung, veranstaltungenInWoche, werteStartAus,
 } from '../../src/index.ts';
-import { fuegeTierHinzu, leeresGestuet } from './hilfen.ts';
+import { aendereDrache, fuegeTierHinzu, leeresGestuet } from './hilfen.ts';
 
 /** Erste Woche ab `ab` mit einer Veranstaltung der Disziplin. */
 function wocheMit(disziplin: 'schau' | 'rennen', ab = 0): number {
@@ -54,10 +55,32 @@ describe('Basiswert und Korridor', () => {
     expect(standardtreue(REFERENZ_AUSSEHEN.wyvern, 'glutdrache')).toBeLessThan(60);
   });
 
-  it('Korridor: Schau ±8 %, Rennen ±15 %, Bindung erweitert nach oben', () => {
-    expect(korridor('schau', 100, 0)).toEqual({ min: 92, max: 108 });
-    expect(korridor('rennen', 100, 0)).toEqual({ min: 85, max: 115 });
-    expect(korridor('rennen', 100, 100)).toEqual({ min: 85, max: 120 });
+  it('Korridor: Schau ±8 %, Rennen ±15 %; Bindungsstufe verschiebt nur die Obergrenze', () => {
+    expect(korridor('schau', 100, 20)).toEqual({ min: 92, max: 108 });
+    expect(korridor('rennen', 100, 49)).toEqual({ min: 85, max: 115 });
+    // Scheu −2, Verbunden +2, Seelenband +4 Prozentpunkte
+    expect(korridor('schau', 100, 19)).toEqual({ min: 92, max: 106 });
+    expect(korridor('schau', 100, 50)).toEqual({ min: 92, max: 110 });
+    expect(korridor('rennen', 100, 79)).toEqual({ min: 85, max: 117 });
+    expect(korridor('rennen', 100, 80)).toEqual({ min: 85, max: 119 });
+    expect(korridor('rennen', 100, 100)).toEqual({ min: 85, max: 119 });
+    // Eigenheiten verschieben ebenfalls nur o.
+    expect(korridor('schau', 100, 20, 0.02)).toEqual({ min: 92, max: 110 });
+  });
+
+  it('Erfahrung hebt den Basiswert um bis zu 8 %, Stimmung wirkt klein auf die Tagesform', () => {
+    const { s, ids, v } = rennstall();
+    const d = s.drachen[ids[0]!]!;
+    const b0 = basiswert({ ...d, erfahrung: { schau: 0, rennen: 0 } }, v, s.woche);
+    const b100 = basiswert({ ...d, erfahrung: { schau: 0, rennen: 100 } }, v, s.woche);
+    expect(b100.erfahrung).toBeCloseTo(1.08, 9);
+    expect(b100.basiswert / b0.basiswert).toBeCloseTo(1.08, 2);
+    const missmutig = basiswert({ ...d, stimmung: 'missmutig' }, v, s.woche).basiswert;
+    const uebermuetig = basiswert({ ...d, stimmung: 'uebermuetig' }, v, s.woche).basiswert;
+    const ruhig = basiswert({ ...d, stimmung: 'ruhig' }, v, s.woche).basiswert;
+    expect(missmutig).toBeLessThan(ruhig);
+    expect(uebermuetig).toBeGreaterThan(ruhig);
+    expect(uebermuetig / missmutig).toBeLessThan(1.06);
   });
 
   it('Rennen: bessere Leistungsgene → höherer Basiswert; Erschöpfung drückt die Tagesform', () => {
@@ -91,8 +114,9 @@ describe('Starts', () => {
     expect(() => bereiteStartVor(t, v.id, ids[3]!)).toThrow();
   });
 
-  it('nur Halbstarke und Ältere, nur in der Woche der Veranstaltung, Liga nach Ruf', () => {
-    const { s, v } = rennstall();
+  it('nur Halbstarke und Ältere, keine Ruheständler, nur in der Woche der Veranstaltung, Liga nach Ruf', () => {
+    const { s, v, ids } = rennstall();
+    expect(pruefeStart(aendereDrache(s, ids[0]!, { status: 'ruhestand' }), v.id, ids[0]!)).toMatch(/Ruhestand/);
     const jung = fuegeTierHinzu(s, { geschlecht: 'weiblich', alter: 4 });
     expect(pruefeStart(jung.stand, v.id, jung.id)).toMatch(/zu jung/);
     const spaeter = rennen(wocheMit('rennen', v.woche + 1));
@@ -142,6 +166,107 @@ describe('Starts', () => {
     const b = bereiteStartVor(sieg.stand, v.id, schwach.id);
     expect(b.vorbereitung.korridor.max).toBeLessThan(Math.min(...gegner.map((g) => g.ergebnis)));
     expect(werteStartAus(b.stand, b.vorbereitung.start.id, 1).ergebnis.platz).toBe(9);
+  });
+
+  it('Garantie mit Bindung und Erfahrung: Seelenband und volle Erfahrung retten keinen klar unterlegenen Drachen', () => {
+    const { s, ids, v } = rennstall(7);
+    let stark = s.drachen[ids[0]!]!;
+    for (const l of ['SPD', 'AGI', 'END']) stark = { ...stark, genom: setzeGenotyp(stark.genom, l, ['h5', 'h5']) };
+    stark = { ...stark, bindung: 5, erfahrung: { schau: 0, rennen: 0 }, stimmung: 'missmutig', entwicklung: Object.fromEntries(Object.keys(stark.entwicklung).map((k) => [k, 1])) as Drache['entwicklung'] };
+    const schwach = { ...s.drachen[ids[1]!]!, bindung: 100, erfahrung: { schau: 100, rennen: 100 }, stimmung: 'uebermuetig' as const, entwicklung: Object.fromEntries(Object.keys(stark.entwicklung).map((k) => [k, 0.4])) as Drache['entwicklung'] };
+    let t: Spielstand = { ...s, drachen: { ...s.drachen, [stark.id]: stark, [schwach.id]: schwach } };
+    const a = bereiteStartVor(t, v.id, stark.id);
+    t = a.stand;
+    const b = bereiteStartVor(t, v.id, schwach.id);
+    t = b.stand;
+    // Die Bedingung der Garantie ist erfüllt: Untergrenze des Starken über der (erweiterten) Obergrenze des Schwachen.
+    expect(a.vorbereitung.korridor.min).toBeGreaterThan(b.vorbereitung.korridor.max * 1.03);
+    expect(b.vorbereitung.einfluesse).toContainEqual(expect.objectContaining({ quelle: 'bindung', o: 0.04 }));
+    expect(a.vorbereitung.einfluesse).toContainEqual(expect.objectContaining({ quelle: 'bindung', o: -0.02 }));
+    const schwachOben = werteStartAus(t, b.vorbereitung.start.id, 1);
+    const starkUnten = werteStartAus(schwachOben.stand, a.vorbereitung.start.id, 0);
+    expect(starkUnten.ergebnis.ergebnis).toBeGreaterThan(schwachOben.ergebnis.ergebnis);
+    expect(starkUnten.ergebnis.platz).toBeLessThan(schwachOben.stand.wettbewerb.ergebnisse.find((e) => e.drachenId === schwach.id)!.platz + 1);
+  });
+
+  it('Eigenschaft: das Ergebnis liegt immer im Korridor, Bindung und Eigenheiten berühren nie die Untergrenze', () => {
+    const { s, ids, v } = rennstall(8);
+    fc.assert(fc.property(
+      fc.integer({ min: 0, max: 100 }), fc.integer({ min: 0, max: 100 }), fc.double({ min: 0, max: 1, noNaN: true }),
+      fc.subarray(['angeber', 'draufgaenger', 'lampenfieber', 'eigensinnig'] as const),
+      (bindung, erfahrung, p, eigen) => {
+        const d = { ...s.drachen[ids[0]!]!, bindung, erfahrung: { schau: erfahrung, rennen: erfahrung }, eigenheiten: eigen.map((id) => ({ id, aufgedeckt: null })) };
+        const t = aendereDrache(s, d.id, d);
+        const r = bereiteStartVor(t, v.id, d.id);
+        const { basiswert: b, korridor: k } = r.vorbereitung;
+        expect(k.min).toBeCloseTo(b * (1 - KORRIDOR.rennen.u), 1);
+        expect(k.max).toBeGreaterThanOrEqual(k.min);
+        expect(k.max).toBeLessThanOrEqual(b * (1 + KORRIDOR.rennen.o + 0.04 + 0.03) + 0.1);
+        const e = werteStartAus(r.stand, r.vorbereitung.start.id, p).ergebnis.ergebnis;
+        expect(e).toBeGreaterThan(k.min - 0.03 * b);
+        expect(e).toBeLessThan(k.max + 0.03 * b);
+      },
+    ), { numRuns: 60 });
+  });
+
+  it('Eigenheiten im Wettbewerb: Draufgänger im Rennen, Lampenfieber nur bei den ersten zwei Starts der Saison', () => {
+    const { s, ids, v } = rennstall(9);
+    const id = ids[0]!;
+    const mit = (eigen: Drache['eigenheiten']) => aendereDrache(s, id, { bindung: 30, eigenheiten: eigen });
+    const ohne = bereiteStartVor(mit([]), v.id, id).vorbereitung.korridor.max;
+    const drauf = bereiteStartVor(mit([{ id: 'draufgaenger', aufgedeckt: null }]), v.id, id).vorbereitung;
+    expect(drauf.korridor.max).toBeGreaterThan(ohne);
+    expect(drauf.einfluesse).toContainEqual(expect.objectContaining({ text: 'unbekannte Eigenheit', o: 0.02 }));
+    const bekannt = bereiteStartVor(mit([{ id: 'draufgaenger', aufgedeckt: { woche: 0, quelle: 'spielen' } }]), v.id, id).vorbereitung;
+    expect(bekannt.einfluesse).toContainEqual(expect.objectContaining({ text: 'Draufgänger' }));
+    // Angeber wirkt nur in der Schau.
+    expect(bereiteStartVor(mit([{ id: 'angeber', aufgedeckt: null }]), v.id, id).vorbereitung.korridor.max).toBe(ohne);
+    // Lampenfieber: zwei frühere Starts in dieser Saison → keine Wirkung mehr.
+    const lampe = mit([{ id: 'lampenfieber', aufgedeckt: null }]);
+    expect(korridorEinfluesse(lampe, lampe.drachen[id]!, v)).toContainEqual(expect.objectContaining({ o: -0.03 }));
+    const frueher = { ...lampe, wettbewerb: { ...lampe.wettbewerb, ergebnisse: [0, 1].map(() => ({ ...werteStartAus(bereiteStartVor(lampe, v.id, id).stand, `S${lampe.naechsteNummer}`, 0.5).ergebnis })) } };
+    expect(korridorEinfluesse(frueher, frueher.drachen[id]!, v).some((e) => e.o === -0.03)).toBe(false);
+  });
+
+  it('nach dem Start: Erfahrung, Lebensbuch, Bindung nur bei eigenem Spiel, Urkunde und Pokal beim Sieg', () => {
+    const { s, ids, v } = rennstall(10);
+    let stark = s.drachen[ids[0]!]!;
+    for (const l of ['SPD', 'AGI', 'END']) stark = { ...stark, genom: setzeGenotyp(stark.genom, l, ['h5', 'h5']) };
+    stark = { ...stark, bindung: 40, entwicklung: Object.fromEntries(Object.keys(stark.entwicklung).map((k) => [k, 1])) as Drache['entwicklung'] };
+    const t = aendereDrache(s, stark.id, stark);
+    const a = bereiteStartVor(t, v.id, stark.id);
+    const selbst = werteStartAus(a.stand, a.vorbereitung.start.id, 0.5);
+    const d = selbst.stand.drachen[stark.id]!;
+    expect(selbst.ergebnis.platz).toBe(1);
+    expect(selbst.ergebnis.erfahrung).toBeGreaterThan(5);
+    expect(d.erfahrung.rennen).toBeCloseTo(stark.erfahrung.rennen + selbst.ergebnis.erfahrung, 6);
+    expect(d.bindung).toBeGreaterThan(stark.bindung);
+    expect(d.lebensbuch.map((e) => e.art)).toEqual(expect.arrayContaining(['ersterStart', 'sieg']));
+    expect(d.titel).toHaveLength(1);
+    expect(selbst.stand.post.at(-1)).toMatchObject({ art: 'urkunde', drachenId: stark.id, veranstaltungId: v.id, gelesen: false });
+    expect(pokale(selbst.stand)).toEqual([expect.objectContaining({ drachenId: stark.id, platz: 1, art: 'gold', veranstaltungId: v.id, woche: v.woche })]);
+    expect(pokale(selbst.stand, ids[1]!)).toEqual([]);
+    const coach = werteStartAus(a.stand, a.vorbereitung.start.id, 'coach').stand.drachen[stark.id]!;
+    expect(coach.bindung).toBe(stark.bindung);
+  });
+
+  it('Champion nach drei Siegen in einer Disziplin', () => {
+    const { s, ids } = rennstall(11);
+    let stark = s.drachen[ids[0]!]!;
+    for (const l of ['SPD', 'AGI', 'END']) stark = { ...stark, genom: setzeGenotyp(stark.genom, l, ['h5', 'h5']) };
+    stark = { ...stark, entwicklung: Object.fromEntries(Object.keys(stark.entwicklung).map((k) => [k, 1])) as Drache['entwicklung'] };
+    let t = aendereDrache(s, stark.id, stark);
+    let siege = 0;
+    for (let w = t.woche; siege < 3 && w < t.woche + 30; w++) {
+      const r = veranstaltungenInWoche(w).find((x) => x.disziplin === 'rennen' && x.liga === 'dorf');
+      if (!r) continue;
+      const a = bereiteStartVor({ ...t, woche: w }, r.id, stark.id);
+      const e = werteStartAus(a.stand, a.vorbereitung.start.id, 1);
+      t = { ...e.stand, woche: s.woche };
+      if (e.ergebnis.platz === 1) siege++;
+    }
+    expect(siege).toBe(3);
+    expect(t.drachen[stark.id]!.titel).toContain('Champion Rennen');
   });
 
   it('Coach-Verteilung: Erwartung 0,30 + 0,06 · Skill, Streuung sinkt mit dem Skill', () => {

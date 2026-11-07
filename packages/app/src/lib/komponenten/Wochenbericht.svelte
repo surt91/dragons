@@ -20,7 +20,8 @@
   const SYMBOL: Record<EreignisArt, string> = {
     schlupf: 'ei', taubesEi: 'ei', phasenwechsel: 'drache', jahreszeit: 'kalender', neuesJahr: 'kalender',
     markt: 'waage', wettbewerb: 'pokal', warnung: 'warnung', mangel: 'warnung', insolvenz: 'warnung',
-    notizbuch: 'buch', kosten: 'muenze',
+    notizbuch: 'buch', kosten: 'muenze', eiVerfallen: 'ei', tagewerk: 'drache', entdeckung: 'buch', bindung: 'drache',
+    abschied: 'drache',
   };
   const WICHTIG: ReadonlySet<EreignisArt> = new Set(['warnung', 'mangel', 'insolvenz']);
 

@@ -3,7 +3,7 @@
   speichern und laden, neues Spiel mit Bestätigung.
 -->
 <script lang="ts">
-  import { setzeAssistenzmodus } from '@drachen/kern';
+  import { START, setzeAssistenzmodus } from '@drachen/kern';
   import Seitenkopf from '../lib/komponenten/Seitenkopf.svelte';
   import Piktogramm from '../lib/komponenten/Piktogramm.svelte';
   import { einstellungen } from '../lib/einstellungen.svelte.ts';
@@ -134,7 +134,7 @@
         </div>
       </div>
     {:else}
-      <p>Startet mit fünf Gründertieren, 1500 Gold und dem Stallburschen.</p>
+      <p>Startet mit einem Paar Funkendrachen, ihrem ersten Ei, {START.geld} Gold und dem Stallburschen.</p>
       <div class="reihe">
         <button class="knopf leise" type="button" onclick={() => (neuFragen = true)}><Piktogramm name="neu" /> Neues Spiel …</button>
         <button class="knopf leise" type="button" onclick={() => { spiel.einstiegZeigen(); navigation.gehe(link('gestuet')); }}>

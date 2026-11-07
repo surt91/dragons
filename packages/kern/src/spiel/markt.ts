@@ -1,6 +1,6 @@
 /**
  * Markt (wirtschaft-und-progression.md): Händlerangebot, Preisformel, Marktsättigung,
- * Kaufen und Verkaufen mit Stallplatzgrenze. Fremde Tiere zeigen nur Aussehen und Zertifikate.
+ * Kaufen (braucht eine freie Box) und Verkaufen. Fremde Tiere zeigen nur Aussehen und Zertifikate.
  */
 import type { Aussehen } from '../aussehen.ts';
 import { ERBKRANKHEITEN } from '../daten/erbkrankheiten.ts';
@@ -9,12 +9,14 @@ import type { Phaenotyp } from '../genetik/phaenotyp.ts';
 import { trageEin } from '../abstammung.ts';
 import type { Zufall } from '../zufall.ts';
 import { MARKT } from './daten/wirtschaft.ts';
+import { mitLebensbuch } from './drachenleben.ts';
 import { erzeugeWildDrache } from './erzeugung.ts';
 import {
-  artBezeichnung, auspraegung, aussehenVon, belegteStallplaetze, eigenerDrache, hauptart, kalender, lebensphase,
+  artBezeichnung, auspraegung, aussehenVon, eigenerDrache, freieBoxen, hauptart, idNummer, kalender, lebensphase,
   mitDrache, phaenotypVon, zufallsname, zufallsstrom,
 } from './grundlagen.ts';
 import { SLICE_ARTEN, standardtreue } from './wettbewerb.ts';
+import { kontorFaktor } from './zucht.ts';
 import {
   type Angebot, type Drache, type Lebensphase, type Spielstand, Spielfehler, type Zertifikat,
 } from './typen.ts';
@@ -24,7 +26,7 @@ const ZERTIFIKAT_LOCI = ['ALB', 'HORN', 'PAT'] as const;
 
 /** Qualität 0–1: drei beste Leistungswerte und Standardtreue (offene Klasse). */
 export function qualitaet(d: Drache, woche: number, ph: Phaenotyp = phaenotypVon(d)): number {
-  const besten = Object.values(auspraegung(d, ph)).sort((a, b) => b - a).slice(0, 3);
+  const besten = Object.values(auspraegung(d, woche, ph)).sort((a, b) => b - a).slice(0, 3);
   const leistung = besten.reduce((s, x) => s + x, 0) / besten.length;
   return (0.5 * leistung + 0.5 * standardtreue(aussehenVon(d, woche, ph), 'offen')) / 100;
 }
@@ -36,18 +38,19 @@ export function marktwert(d: Drache, woche: number, ph: Phaenotyp = phaenotypVon
   const phase: Lebensphase = lebensphase(d, woche, ph);
   const titel = 1 + Math.min(MARKT.maxTitelBonus, MARKT.jeTitel * d.titel.length);
   const krank = ph.erkrankungen.length > 0 ? MARKT.krankFaktor : 1;
-  return grund * (0.5 + qualitaet(d, woche, ph)) * MARKT.phase[phase] * (1 + ph.potenzial.seltenheit / 100) * titel * krank;
+  const erfahrung = 1 + (MARKT.erfahrungsBonus * (d.erfahrung.schau + d.erfahrung.rennen)) / 200;
+  return grund * (0.5 + qualitaet(d, woche, ph)) * MARKT.phase[phase] * (1 + ph.potenzial.seltenheit / 100) * titel * krank * erfahrung;
 }
 
 function saettigungsSchluessel(d: Drache): string {
   return hauptart(d.artanteile) ?? 'mischling';
 }
 
-/** Erlös beim Verkauf an den Händler (mit Marktsättigung). */
+/** Erlös beim Verkauf an den Händler (mit Marktsättigung und Kontor-Aufschlag). */
 export function verkaufspreis(stand: Spielstand, drachenId: string): number {
   const d = eigenerDrache(stand, drachenId);
   const saettigung = stand.markt.saettigung[saettigungsSchluessel(d)] ?? 0;
-  return Math.round(marktwert(d, stand.woche) * (1 - saettigung));
+  return Math.round(marktwert(d, stand.woche) * (1 - saettigung) * kontorFaktor(stand));
 }
 
 /** Wahre Zertifikate eines Tieres, aus denen ein Züchter auswählt. */
@@ -78,7 +81,8 @@ export function frischesAngebot(stand: Spielstand, zufall: Zufall): Spielstand {
     const alter = wildfang ? 14 + zufall.ganzzahl(0, 60) : zufall.chance(0.5) ? 7 + zufall.ganzzahl(0, 4) : 14 + zufall.ganzzahl(0, 30);
     let d = erzeugeWildDrache(art, zufall, {
       id, name: zufallsname(zufall), woche: s.woche, alter, herkunft: 'markt',
-      bindung: wildfang ? 10 : 30, trainiert: wildfang ? 0.05 : 0.15,
+      kennzeichen: `${wildfang ? 'WF' : 'ZB'}-${idNummer(id)}`,
+      bindung: wildfang ? 10 : 30, trainiert: wildfang ? 0.05 : 0.15, erfahrung: wildfang ? 0 : zufall.ganzzahl(0, 15),
     });
     let zertifikate: Zertifikat[] = [];
     if (!wildfang) {
@@ -129,23 +133,24 @@ export function pruefeKauf(stand: Spielstand, angebotId: string): string | null 
   const a = stand.markt.angebot.find((x) => x.id === angebotId);
   if (!a) return 'Dieses Angebot gibt es nicht mehr.';
   if (stand.gestuet.geld < a.preis) return `Es fehlen ${Math.ceil(a.preis - stand.gestuet.geld)} Gold.`;
-  if (belegteStallplaetze(stand) >= stand.gestuet.stallplaetze) return 'Kein freier Stallplatz.';
+  if (freieBoxen(stand) <= 0) return 'Im Stall ist keine Box frei.';
   return null;
 }
 
-/** Kauft ein Tier vom Händler. Braucht Geld und einen freien Stallplatz. */
+/** Kauft ein Tier vom Händler. Braucht Geld und eine freie Box. */
 export function kaufeDrache(stand: Spielstand, angebotId: string): Spielstand {
   const a = stand.markt.angebot.find((x) => x.id === angebotId);
   if (!a) throw new Spielfehler('unbekanntesAngebot', `Angebot ${angebotId} gibt es nicht (mehr).`);
   if (stand.gestuet.geld < a.preis) throw new Spielfehler('zuWenigGeld', `Für ${a.drache.name} fehlen ${a.preis - stand.gestuet.geld} Gold.`);
-  if (belegteStallplaetze(stand) >= stand.gestuet.stallplaetze) throw new Spielfehler('stallVoll', 'Kein freier Stallplatz.');
+  if (freieBoxen(stand) <= 0) throw new Spielfehler('stallVoll', 'Im Stall ist keine Box frei.');
   const s: Spielstand = {
     ...stand,
     gestuet: { ...stand.gestuet, geld: stand.gestuet.geld - a.preis },
     markt: { ...stand.markt, angebot: stand.markt.angebot.filter((x) => x.id !== angebotId) },
     stammbaum: trageEin(stand.stammbaum, a.drache.id),
   };
-  return mitDrache(s, a.drache);
+  const herkunft = a.quelle === 'wildfang' ? 'Als Wildfang vom Händler gekauft.' : 'Vom Händler aus einer fremden Zucht gekauft.';
+  return mitDrache(s, mitLebensbuch(a.drache, { woche: stand.woche, art: 'ankunft', text: herkunft }));
 }
 
 /** Verkauft ein eigenes Tier. Marktsättigung drückt den Preis; Mittelmaß kostet Ruf, Qualität bringt Ruf. */
@@ -163,8 +168,10 @@ export function verkaufeDrache(stand: Spielstand, drachenId: string): { stand: S
     ...stand,
     gestuet: { ...stand.gestuet, geld: stand.gestuet.geld + erloes, ruf: Math.min(100, Math.max(0, stand.gestuet.ruf + rufAenderung)) },
     markt: { ...stand.markt, saettigung: { ...stand.markt.saettigung, [schluessel]: saettigung } },
+    tagewerke: { ...stand.tagewerke, geplant: stand.tagewerke.geplant.filter((t) => t.ziel !== drachenId) },
   };
-  return { stand: mitDrache(s, { ...d, status: 'verkauft' }), erloes, rufAenderung };
+  const abgabe = mitLebensbuch({ ...d, status: 'verkauft' }, { woche: stand.woche, art: 'abgabe', text: `An den Händler abgegeben (${erloes} Gold).` });
+  return { stand: mitDrache(s, abgabe), erloes, rufAenderung };
 }
 
 /** Wöchentliche Markt-Erholung und Auffrischung des Angebots. */

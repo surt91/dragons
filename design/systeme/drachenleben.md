@@ -52,7 +52,7 @@ Die Bindung ist ein Wert von 0 bis 100. Sie wächst durch Zuwendung, gemeinsame 
 
 | Stufe | Bereich | Wirkung |
 |---|---|---|
-| Scheu | 0–19 | Kommandos werden unzuverlässig umgesetzt (Kampf, Ringlauf); Wildfänge starten hier |
+| Scheu | 0–19 | Kommandos werden unzuverlässig umgesetzt (Kampf, Ringlauf), im Kern: Korridor-Obergrenze −2 %; Wildfänge starten hier |
 | Vertraut | 20–49 | normal |
 | Verbunden | 50–79 | Korridor-Obergrenze im Wettbewerb +2 %; Ausflüge mit Reiten (weitere Ziele) |
 | Seelenband | 80–100 | Korridor-Obergrenze +4 %; der Drache begleitet den Spieler in der Gestütsübersicht; eigene Ereigniskette |

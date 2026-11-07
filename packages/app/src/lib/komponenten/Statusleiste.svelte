@@ -2,13 +2,14 @@
   Statusleiste unter dem Kopf: Datum, Kasse, Ruf, Stall, Eier – und „Woche beenden“.
 -->
 <script lang="ts">
-  import { belegteStallplaetze } from '@drachen/kern';
+  import { belegteBoxen, kapazitaet } from '@drachen/kern';
   import Piktogramm from './Piktogramm.svelte';
   import { spiel } from '../spiel.svelte.ts';
   import { datumText, formatGold } from '../texte.ts';
 
   const s = $derived(spiel.stand);
-  const belegt = $derived(belegteStallplaetze(s));
+  const belegt = $derived(belegteBoxen(s));
+  const boxen = $derived(kapazitaet(s, 'stall'));
   const eier = $derived(Object.keys(s.eier).length);
   const offen = $derived(s.wettbewerb.offeneStarts.length);
 </script>
@@ -18,11 +19,11 @@
     <li><Piktogramm name="kalender" /> <span>{datumText(s.woche)}</span></li>
     <li><Piktogramm name="muenze" /> <span class="ziffern"><span class="unsichtbar">Kasse: </span>{formatGold(s.gestuet.geld)}</span></li>
     <li><Piktogramm name="stern" /> <span class="ziffern">Ruf {s.gestuet.ruf}</span></li>
-    <li class:voll={belegt >= s.gestuet.stallplaetze}>
+    <li class:voll={belegt >= boxen}>
       <Piktogramm name="stall" />
-      <span class="ziffern">Stall {belegt}/{s.gestuet.stallplaetze}{belegt > s.gestuet.stallplaetze ? ' (überbelegt)' : ''}</span>
+      <span class="ziffern">Stall {belegt}/{boxen}{belegt > boxen ? ' (überbelegt)' : ''}</span>
     </li>
-    {#if eier > 0}<li><Piktogramm name="ei" /> <span class="ziffern">{eier} {eier === 1 ? 'Ei' : 'Eier'} in Brut</span></li>{/if}
+    {#if eier > 0}<li><Piktogramm name="ei" /> <span class="ziffern">{eier} {eier === 1 ? 'Ei' : 'Eier'} im Bruthaus</span></li>{/if}
   </ul>
   <div class="woche">
     {#if offen > 0}<span class="klein leise">{offen} offene{offen === 1 ? 'r' : ''} Start{offen === 1 ? '' : 's'} – sonst übernimmt der Coach</span>{/if}

@@ -22,6 +22,7 @@
     pigmentprisma: 'Farbgene erscheinen im Steckbrief und in der Prognose.',
     blutprobenkasten: 'Trägerstatus für Erbkrankheiten wird sichtbar.',
     erbfolgeAbakus: 'Die Zucht zeigt Wahrscheinlichkeiten für den Nachwuchs – nur für bekannte Gene.',
+    schierlampe: 'Im Bruthaus: Geschlecht, Vitalität und Elementanlage jedes Eis werden sichtbar.',
   };
 
   function wirkung(p: Pick<PersonalKandidat, 'rolle' | 'disziplin' | 'fach' | 'stufe'>): string {

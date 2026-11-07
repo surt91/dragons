@@ -4,9 +4,13 @@
  *   Training darüber hinaus bis 1; je näher am Potenzial, desto langsamer. Intelligenz = Lernrate.
  * - Futterpläne liefern Nährstoffe; Mangel bremst, im kritischen Wachstumsfenster
  *   (Schlüpfling, Jungdrache) sinkt die Endgröße dauerhaft. Überschuss macht dick.
+ * - Training nach Plan (Wochenprogramm durch Personal) bringt auch etwas Erfahrung; selbst trainieren
+ *   (Tagewerk) ist eine zusätzliche, etwas schwächere Einheit.
  */
 import type { Phaenotyp } from '../genetik/phaenotyp.ts';
 import { AUFNAHME, AUFZUCHT, BEDARF, FUTTER, NAEHRSTOFF_JE_ATTRIBUT, TRAINING } from './daten/aufzucht.ts';
+import { EIGENHEITEN_ZUWEISUNG, ERFAHRUNG } from './daten/drachenleben.ts';
+import { erfahrungsZuwachs } from './drachenleben.ts';
 import { eigenerDrache, kalender, mitDrache, neueId, reifeZiel } from './grundlagen.ts';
 import {
   type Disziplin, type Drache, type Ereignis, type FutterId, type Jahreszeit, LEISTUNGSATTRIBUTE, type Lebensphase,
@@ -53,11 +57,57 @@ export interface Wochenentwicklung {
   readonly drache: Drache;
   readonly kosten: number;
   readonly ereignisse: readonly Ereignis[];
+  /** Zustände der Woche für die Stimmung. */
+  readonly zustand: { readonly uebertrainiert: boolean; readonly verdauung: boolean; readonly abwechslung: boolean; readonly trainiert: boolean };
 }
 
-/** Eine Woche Fütterung, Wachstum und Training für einen Drachen. */
+export interface EntwicklungsOptionen {
+  /** Faktor auf den Trainingsfortschritt (Coach, Eigenheiten, Mentoren); Standard 1. */
+  readonly trainingsFaktor?: number;
+  /** Faktor auf die Erschöpfung durch Training (z. B. Faulpelz); Standard 1. */
+  readonly erschoepfungsFaktor?: number;
+  /** Kein Training nach Plan (z. B. Ruhestand). */
+  readonly ohneTraining?: boolean;
+}
+
+/** Lernrate aus Intelligenz, Phase, Übertraining und Versorgung. */
+function lernrate(ph: Phaenotyp, phase: Lebensphase, uebertrainiert: boolean, versorgung: number): number {
+  return (0.6 + (0.8 * ph.potenzial.intelligenz) / 100) * trainingsFaktor(phase) * (uebertrainiert ? 0.3 : 1) * Math.max(0.5, versorgung);
+}
+
+/** Eine Trainingseinheit: hebt die Entwicklung der Disziplin-Attribute bis zum Potenzial, Schau zusätzlich die Präsentation. */
+export function trainingsSchritt(
+  entwicklung: Readonly<Record<Leistungsattribut, number>>, praesentation: number, disziplin: Disziplin, lern: number,
+): { entwicklung: Record<Leistungsattribut, number>; praesentation: number } {
+  const t = TRAINING[disziplin];
+  const neu = { ...entwicklung } as Record<Leistungsattribut, number>;
+  for (const [a, w] of Object.entries(t.attribute) as [Leistungsattribut, number][]) {
+    neu[a] = Math.min(1, neu[a] + AUFZUCHT.trainingK * lern * w * (1 - neu[a]));
+  }
+  return { entwicklung: neu, praesentation: Math.min(1, praesentation + 0.08 * lern * t.praesentation * (1 - praesentation)) };
+}
+
+/**
+ * Selbst trainieren (Tagewerk): eine zusätzliche Trainingseinheit mit verringerter Wirkung
+ * (`anteil`, etwa 0,7 einer Woche mit Coach), etwas Erschöpfung und Erfahrung.
+ */
+export function trainiereSelbst(d: Drache, disziplin: Disziplin, phase: Lebensphase, ph: Phaenotyp, anteil: number, erschoepfung: number, erfahrung: number): Drache {
+  const lern = lernrate(ph, phase, d.erschoepfung >= AUFZUCHT.uebertraining, 1) * anteil;
+  if (lern <= 0) return d;
+  const r = trainingsSchritt(d.entwicklung, d.praesentation, disziplin, lern);
+  const runde = (x: number) => Math.round(x * 10000) / 10000;
+  return {
+    ...d,
+    entwicklung: Object.fromEntries(LEISTUNGSATTRIBUTE.map((a) => [a, runde(r.entwicklung[a])])) as Record<Leistungsattribut, number>,
+    praesentation: runde(r.praesentation),
+    erschoepfung: runde(Math.min(1, d.erschoepfung + erschoepfung)),
+    erfahrung: { ...d.erfahrung, [disziplin]: Math.min(100, d.erfahrung[disziplin] + erfahrung) },
+  };
+}
+
+/** Eine Woche Fütterung, Wachstum und Training nach Plan für einen Drachen. */
 export function entwickleDrache(
-  d: Drache, plan: Plan, phase: Lebensphase, woche: number, ph: Phaenotyp,
+  d: Drache, plan: Plan, phase: Lebensphase, woche: number, ph: Phaenotyp, optionen: EntwicklungsOptionen = {},
 ): Wochenentwicklung {
   const { jahreszeit } = kalender(woche);
   const v = versorgung(plan, phase, jahreszeit);
@@ -68,7 +118,7 @@ export function entwickleDrache(
   const elementZiel = 0.85 + 0.15 * Math.min(1, c.element);
 
   // Wachstum bis zur Reife; Odem-Anlagen brauchen Elementarstoff.
-  const entwicklung = { ...d.entwicklung } as Record<Leistungsattribut, number>;
+  let entwicklung = { ...d.entwicklung } as Record<Leistungsattribut, number>;
   for (const a of LEISTUNGSATTRIBUTE) {
     const naehrstoff = NAEHRSTOFF_JE_ATTRIBUT[a];
     const n = naehrstoff ? Math.min(1, c[naehrstoff]) * v.gesamt : v.gesamt;
@@ -79,19 +129,18 @@ export function entwickleDrache(
   // Training über die Reife hinaus.
   let erschoepfung = d.erschoepfung;
   let praesentation = d.praesentation;
-  let bindung = d.bindung + AUFZUCHT.bindungJeWoche[phase];
-  const tf = plan.training ? trainingsFaktor(phase) : 0;
-  if (plan.training && tf > 0) {
-    const t = TRAINING[plan.training];
-    const uebertrainiert = erschoepfung >= AUFZUCHT.uebertraining;
-    const lern = (0.6 + (0.8 * ph.potenzial.intelligenz) / 100) * tf * (uebertrainiert ? 0.3 : 1) * Math.max(0.5, v.gesamt);
-    for (const [a, w] of Object.entries(t.attribute) as [Leistungsattribut, number][]) {
-      entwicklung[a] = Math.min(1, entwicklung[a] + AUFZUCHT.trainingK * lern * w * (1 - entwicklung[a]));
-    }
-    praesentation = Math.min(1, praesentation + 0.08 * lern * t.praesentation * (1 - praesentation));
-    erschoepfung = Math.min(1, erschoepfung + AUFZUCHT.erschoepfungJeTraining);
+  let erfahrung = d.erfahrung;
+  const training = optionen.ohneTraining ? null : plan.training;
+  const tf = training ? trainingsFaktor(phase) : 0;
+  const uebertrainiert = training !== null && tf > 0 && erschoepfung >= AUFZUCHT.uebertraining;
+  if (training && tf > 0) {
+    const lern = lernrate(ph, phase, uebertrainiert, v.gesamt) * (optionen.trainingsFaktor ?? 1);
+    const r = trainingsSchritt(entwicklung, praesentation, training, lern);
+    entwicklung = r.entwicklung;
+    praesentation = r.praesentation;
+    erschoepfung = Math.min(1, erschoepfung + AUFZUCHT.erschoepfungJeTraining * (optionen.erschoepfungsFaktor ?? 1));
+    erfahrung = { ...erfahrung, [training]: Math.min(100, erfahrung[training] + erfahrungsZuwachs(erfahrung[training], ERFAHRUNG.jeTrainingswoche)) };
     if (uebertrainiert) {
-      bindung -= 2;
       ereignisse.push({ art: 'warnung', text: `${d.name} ist übertrainiert – Pause empfohlen.`, drachenId: d.id });
     }
   } else {
@@ -121,8 +170,8 @@ export function entwickleDrache(
   if (uebergewicht >= 0.3 && d.uebergewicht < 0.3) {
     ereignisse.push({ art: 'warnung', text: `${d.name} setzt Speck an (Masse ↑, Geschwindigkeit ↓).`, drachenId: d.id });
   }
-  if (c.element > AUFZUCHT.elementGrenze) {
-    bindung -= 2;
+  const verdauung = c.element > AUFZUCHT.elementGrenze;
+  if (verdauung) {
     erschoepfung = Math.min(1, erschoepfung + 0.1);
     ereignisse.push({ art: 'warnung', text: `${d.name} hat Verdauungsprobleme (zu viel Elementarstoff).`, drachenId: d.id });
   }
@@ -131,6 +180,7 @@ export function entwickleDrache(
   const glanzZiel = 0.4 + 0.3 * Math.min(1, c.fett) + 0.3 * Math.min(1, c.pigmente);
   const pigmentZiel = Math.min(1, Math.max(0, (c.pigmente - 1) / 2));
   const r = (x: number) => Math.round(x * 10000) / 10000;
+  const sorten = Object.values(plan.futter).filter((x) => (x ?? 0) > 0).length;
 
   return {
     drache: {
@@ -139,13 +189,14 @@ export function entwickleDrache(
       glanz: r(d.glanz + (glanzZiel - d.glanz) * 0.3),
       pigmentierung: r(d.pigmentierung + (pigmentZiel - d.pigmentierung) * 0.25),
       endgroesse: r(endgroesse),
-      bindung: Math.min(100, Math.max(0, bindung)),
       erschoepfung: r(erschoepfung),
       uebergewicht: r(uebergewicht),
       praesentation: r(praesentation),
+      erfahrung,
     },
     kosten: v.kosten,
     ereignisse,
+    zustand: { uebertrainiert, verdauung, abwechslung: sorten >= EIGENHEITEN_ZUWEISUNG.abwechslungSorten, trainiert: tf > 0 && training !== null },
   };
 }
 

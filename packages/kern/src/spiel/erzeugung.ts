@@ -6,13 +6,24 @@ import { ausdruecken } from '../genetik/phaenotyp.ts';
 import type { AllelId, Geschlecht, Individuum, LocusId } from '../genetik/typen.ts';
 import { reineArt } from '../kreuzbarkeit.ts';
 import type { Zufall } from '../zufall.ts';
-import { AUFZUCHT } from './daten/aufzucht.ts';
+import { AUFZUCHT, LEBENSPHASEN } from './daten/aufzucht.ts';
+import { BINDUNG, EIGENHEITEN_ZUWEISUNG, ZUWENDUNG } from './daten/drachenleben.ts';
+import { waehleEigenheiten, waehleVorlieben } from './drachenleben.ts';
 import { gleicheEntwicklung, reifeZiel } from './grundlagen.ts';
-import { type Drache, LEISTUNGSATTRIBUTE, type Leistungsattribut, type Zertifikat } from './typen.ts';
+import {
+  type Drache, type Ei, LEISTUNGSATTRIBUTE, type LebensbuchEintrag, type Leistungsattribut, type Zertifikat,
+} from './typen.ts';
+
+/** Ab dieser Woche ist ein Drache Halbstarker – dann stehen seine Eigenheiten fest. */
+export const EIGENHEITEN_AB_WOCHE = LEBENSPHASEN.find((p) => p.phase === 'halbstarker')!.abWoche;
 
 export interface WildtierOptionen {
   readonly id: string;
+  /** Voller Name. */
   readonly name: string;
+  /** Rufname (Standard: der volle Name bis „ vom “). */
+  readonly rufname?: string;
+  readonly kennzeichen?: string;
   readonly woche: number;
   /** Alter in Wochen seit dem Schlupf. */
   readonly alter: number;
@@ -24,9 +35,15 @@ export interface WildtierOptionen {
   /** Zusätzlicher Trainingsstand über der Reife (0–0,3). */
   readonly trainiert: number;
   readonly zertifikate?: readonly Zertifikat[];
+  /** Erfahrung in beiden Disziplinen (0–100). */
+  readonly erfahrung?: number;
+  readonly lebensbuch?: readonly LebensbuchEintrag[];
 }
 
-/** Ein gesundes Wildtier einer Art (ohne ausgeprägte Erbkrankheit), mit zum Alter passender Entwicklung. */
+/**
+ * Ein gesundes Wildtier einer Art (ohne ausgeprägte Erbkrankheit), mit zum Alter passender Entwicklung.
+ * Vorlieben stehen fest, Eigenheiten ab dem Halbstarken; alles ist zu Beginn verborgen.
+ */
 export function erzeugeWildDrache(art: ArtId, zufall: Zufall, o: WildtierOptionen): Drache {
   let individuum: Individuum = erzeugeGruender(art, zufall, { id: o.id, geschlecht: o.geschlecht });
   for (let versuch = 0; versuch < 20 && ausdruecken(individuum.genom).erkrankungen.length > 0; versuch++) {
@@ -34,13 +51,22 @@ export function erzeugeWildDrache(art: ArtId, zufall: Zufall, o: WildtierOptione
   }
   let genom = individuum.genom;
   for (const [locus, allele] of Object.entries(o.genotypen ?? {})) genom = setzeGenotyp(genom, locus, allele, o.id);
+  const ph = ausdruecken(genom, { musterSeed: individuum.musterSeed });
 
   const basis = reifeZiel(o.alter);
   const entwicklung = {} as Record<Leistungsattribut, number>;
   for (const a of LEISTUNGSATTRIBUTE) entwicklung[a] = Math.min(1, basis + o.trainiert * zufall.zahl());
+  const praegung = EIGENHEITEN_ZUWEISUNG.neutral;
+  const persoenlichkeit = zufall.abzweigen();
+  const vorlieben = waehleVorlieben(ph, persoenlichkeit);
+  const eigenheiten = o.alter >= EIGENHEITEN_AB_WOCHE ? waehleEigenheiten({ praegung }, ph, persoenlichkeit) : [];
+  const erfahrung = Math.min(100, Math.max(0, o.erfahrung ?? 0));
   return {
     id: o.id,
     name: o.name,
+    rufname: o.rufname ?? o.name.split(' vom ')[0]!,
+    benannt: true,
+    kennzeichen: o.kennzeichen ?? o.id,
     genom,
     geschlecht: individuum.geschlecht,
     umgekehrt: false,
@@ -57,9 +83,15 @@ export function erzeugeWildDrache(art: ArtId, zufall: Zufall, o: WildtierOptione
     pigmentierung: 0.2,
     endgroesse: 1,
     bindung: o.bindung,
+    stimmung: 'ruhig',
     erschoepfung: 0,
     uebergewicht: 0,
     praesentation: 0,
+    erfahrung: { schau: erfahrung, rennen: erfahrung },
+    eigenheiten,
+    vorlieben,
+    praegung,
+    lebensbuch: o.lebensbuch ?? [],
     planId: null,
     fruchtbarkeitsFaktor: 1,
     letzteVerpaarung: null,
@@ -68,17 +100,26 @@ export function erzeugeWildDrache(art: ArtId, zufall: Zufall, o: WildtierOptione
   };
 }
 
-/** Frisch geschlüpfter Drache aus einem Ei. */
+/**
+ * Frisch geschlüpfter Drache aus einem Ei: zunächst unbenannt (Platzhaltername mit Kennzeichen).
+ * Brutpflege am Ei hebt Startbindung und Startwerte; die Vorlieben erbt er teilweise von den Eltern.
+ */
 export function schluepfling(
-  ei: { id: string; genom: Drache['genom']; musterSeed: number; mutter: string; vater: string; artanteile: Drache['artanteile']; fruchtbarkeitsFaktor: number },
-  name: string,
+  ei: Pick<Ei, 'id' | 'genom' | 'musterSeed' | 'mutter' | 'vater' | 'artanteile' | 'fruchtbarkeitsFaktor' | 'brutpflege'>,
+  eltern: { readonly mutter?: Drache; readonly vater?: Drache },
+  kennzeichen: string,
   geschlecht: Geschlecht,
   umgekehrt: boolean,
   woche: number,
+  zufall: Zufall,
 ): Drache {
+  const ph = ausdruecken(ei.genom, { musterSeed: ei.musterSeed });
   return {
     id: ei.id,
-    name,
+    name: `Schlüpfling ${kennzeichen}`,
+    rufname: 'Schlüpfling',
+    benannt: false,
+    kennzeichen,
     genom: ei.genom,
     geschlecht,
     umgekehrt,
@@ -90,14 +131,20 @@ export function schluepfling(
     status: 'stall',
     herkunft: 'zucht',
     zertifikate: [],
-    entwicklung: gleicheEntwicklung(AUFZUCHT.entwicklungBeimSchlupf),
+    entwicklung: gleicheEntwicklung(AUFZUCHT.entwicklungBeimSchlupf + ZUWENDUNG.brutpflegeEntwicklung * ei.brutpflege),
     glanz: 0.4,
     pigmentierung: 0,
     endgroesse: 1,
-    bindung: 50,
+    bindung: Math.min(100, BINDUNG.schlupf + BINDUNG.jeBrutpflegeAmEi * ei.brutpflege),
+    stimmung: 'ruhig',
     erschoepfung: 0,
     uebergewicht: 0,
     praesentation: 0,
+    erfahrung: { schau: 0, rennen: 0 },
+    eigenheiten: [],
+    vorlieben: waehleVorlieben(ph, zufall, eltern),
+    praegung: { zuwendung: ei.brutpflege, abwechslung: 0 },
+    lebensbuch: [{ woche, art: 'schlupf', text: `Geschlüpft im Bruthaus (${geschlecht === 'weiblich' ? 'Weibchen' : 'Männchen'}).`, bezug: ei.id }],
     planId: null,
     fruchtbarkeitsFaktor: ei.fruchtbarkeitsFaktor,
     letzteVerpaarung: null,

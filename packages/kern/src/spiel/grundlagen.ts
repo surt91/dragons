@@ -1,6 +1,7 @@
 /**
- * Grundbausteine: Zufallsstrom aus dem Spielstand, Kalender, Lebensphasen und abgeleitete
- * Drachenwerte (Ausprägung, Aussehen mit Aufzucht-Einflüssen).
+ * Grundbausteine: Zufallsstrom aus dem Spielstand, Kalender, Lebensphasen und Lebensdauer,
+ * abgeleitete Drachenwerte (Ausprägung mit Altersfaktor, Aussehen mit Aufzucht-Einflüssen),
+ * Gebäude-Kapazitäten und Unterbringung.
  */
 import type { Aussehen } from '../aussehen.ts';
 import { ARTEN } from '../daten/arten.ts';
@@ -9,10 +10,12 @@ import { type Phaenotyp, ausdruecken } from '../genetik/phaenotyp.ts';
 import type { Artanteile } from '../kreuzbarkeit.ts';
 import { type Zufall, erzeugeZufall } from '../zufall.ts';
 import { AUFZUCHT, LEBENSPHASEN } from './daten/aufzucht.ts';
+import { LEBEN } from './daten/drachenleben.ts';
 import { NAMEN_HINTEN, NAMEN_VORNE } from './daten/namen.ts';
+import { GEBAEUDE } from './daten/wirtschaft.ts';
 import {
-  type Drache, type Jahreszeit, LEISTUNGSATTRIBUTE, type Lebensphase, type Leistungsattribut, type Plan,
-  type Spielstand, Spielfehler,
+  type Drache, type GebaeudeId, type Jahreszeit, LEISTUNGSATTRIBUTE, type Lebensabschnitt, type Lebensphase,
+  type Leistungsattribut, type Plan, type Spielstand, Spielfehler,
 } from './typen.ts';
 
 // ---------------------------------------------------------------- Zufall
@@ -88,12 +91,31 @@ export function phaenotypVon(drache: Pick<Drache, 'genom' | 'musterSeed'>): Phae
   return ausdruecken(drache.genom, { musterSeed: drache.musterSeed });
 }
 
-export function alterInWochen(drache: Drache, woche: number): number {
+export function alterInWochen(drache: Pick<Drache, 'geschluepft'>, woche: number): number {
   return woche - drache.geschluepft;
 }
 
+/** Alter in vollen Jahren. */
+export function alterInJahren(drache: Pick<Drache, 'geschluepft'>, woche: number): number {
+  return Math.floor(alterInWochen(drache, woche) / WOCHEN_JE_JAHR);
+}
+
+/** „Alt“ ab 10–16 Jahren nach der Lebensdauer-Anlage (`LIFE`, ADR 0007). */
 export function altAbWochen(lebensdauer: number): number {
-  return Math.round(WOCHEN_JE_JAHR * (AUFZUCHT.altBasisJahre + (AUFZUCHT.altJahreJeLebensdauer * lebensdauer) / 100));
+  const t = Math.min(1, Math.max(0, (lebensdauer - LEBEN.lebensdauerMin) / (LEBEN.lebensdauerMax - LEBEN.lebensdauerMin)));
+  return Math.round(WOCHEN_JE_JAHR * (LEBEN.altMinJahre + (LEBEN.altMaxJahre - LEBEN.altMinJahre) * t));
+}
+
+/**
+ * Woche (Alter in Wochen), in der ein Drache Abschied nimmt: etwa 14–22 Jahre, abhängig von `LIFE`
+ * und einer festen, kleinen Streuung je Drache.
+ */
+export function lebensendeAlter(drache: Pick<Drache, 'genom' | 'musterSeed'>, phaenotyp: Phaenotyp = phaenotypVon(drache)): number {
+  const alt = altAbWochen(phaenotyp.potenzial.lebensdauer);
+  const altJahre = alt / WOCHEN_JE_JAHR;
+  const rest = WOCHEN_JE_JAHR * (LEBEN.endeNachAltJahre + (altJahre - LEBEN.altMinJahre) * LEBEN.endeJeAltjahr);
+  const streuung = Math.round((festerWert(drache.musterSeed, 'lebensende') * 2 - 1) * LEBEN.endeStreuungWochen);
+  return Math.round(alt + rest) + streuung;
 }
 
 export function lebensphase(drache: Drache, woche: number, phaenotyp: Phaenotyp = phaenotypVon(drache)): Lebensphase {
@@ -104,16 +126,45 @@ export function lebensphase(drache: Drache, woche: number, phaenotyp: Phaenotyp 
   return phase;
 }
 
-export function istZuchtreif(phase: Lebensphase): boolean {
-  return phase === 'adult' || phase === 'alt';
+/** Lebensabschnitt: Jugend (bis erwachsen), Blüte (bis 7 Jahre), Veteran (ab 8), Alt (nach `LIFE`). */
+export function lebensabschnitt(drache: Drache, woche: number, phaenotyp: Phaenotyp = phaenotypVon(drache)): Lebensabschnitt {
+  const phase = lebensphase(drache, woche, phaenotyp);
+  if (phase === 'alt') return 'alt';
+  if (phase !== 'adult') return 'jugend';
+  return alterInWochen(drache, woche) >= LEBEN.veteranAbJahre * WOCHEN_JE_JAHR ? 'veteran' : 'bluete';
 }
 
-/** Ausprägung der Leistungsattribute (0–100): Potenzial · Entwicklung, bei Stärke und Masse · Endgröße. */
-export function auspraegung(drache: Drache, phaenotyp: Phaenotyp = phaenotypVon(drache)): Record<Leistungsattribut, number> {
+/** Zuchtreif ab einem Jahr (24 Wochen, ADR 0007) – also erst nach den ersten Wettbewerben als junger Erwachsener. */
+export function istZuchtreif(drache: Drache, woche: number): boolean {
+  return alterInWochen(drache, woche) >= LEBEN.zuchtreifAbWochen;
+}
+
+/**
+ * Leistungskurve über das Alter (drachenleben.md): Plateau bis etwa zum 7. Lebensjahr, danach etwa
+ * 1,5 % Abbau je Jahr, ab „Alt“ zusätzlich 5 % je Jahr.
+ */
+export function altersfaktor(drache: Drache, woche: number, phaenotyp: Phaenotyp = phaenotypVon(drache)): number {
+  const jahre = alterInWochen(drache, woche) / WOCHEN_JE_JAHR;
+  if (jahre <= LEBEN.plateauBisJahre) return 1;
+  const altJahre = altAbWochen(phaenotyp.potenzial.lebensdauer) / WOCHEN_JE_JAHR;
+  const abbau = LEBEN.abbauJeJahr * (jahre - LEBEN.plateauBisJahre) + LEBEN.abbauAltJeJahr * Math.max(0, jahre - altJahre);
+  return Math.max(LEBEN.altersfaktorMin, Math.round((1 - abbau) * 10000) / 10000);
+}
+
+/** Masse und Panzerung bauen im Alter nicht ab. */
+const ALTERSBESTAENDIG: ReadonlySet<Leistungsattribut> = new Set(['masse', 'panzerung']);
+
+/**
+ * Ausprägung der Leistungsattribute (0–100): Potenzial · Entwicklung · Altersfaktor,
+ * bei Stärke und Masse zusätzlich · Endgröße.
+ */
+export function auspraegung(drache: Drache, woche: number, phaenotyp: Phaenotyp = phaenotypVon(drache)): Record<Leistungsattribut, number> {
+  const alter = altersfaktor(drache, woche, phaenotyp);
   const ergebnis = {} as Record<Leistungsattribut, number>;
   for (const a of LEISTUNGSATTRIBUTE) {
     const groesse = a === 'staerke' || a === 'masse' ? drache.endgroesse : 1;
-    ergebnis[a] = Math.round(phaenotyp.potenzial[a] * drache.entwicklung[a] * groesse);
+    const f = ALTERSBESTAENDIG.has(a) ? 1 : alter;
+    ergebnis[a] = Math.round(phaenotyp.potenzial[a] * drache.entwicklung[a] * groesse * f);
   }
   return ergebnis;
 }
@@ -176,20 +227,126 @@ export function drache(stand: Spielstand, id: string): Drache {
   return d;
 }
 
-/** Drache im eigenen Stall (nicht verkauft). */
+/** Eigener Drache im Gestüt (Stall, Bruthaus oder Sonnenwiese). */
+export function istEigen(d: Pick<Drache, 'status'>): boolean {
+  return d.status === 'stall' || d.status === 'ruhestand';
+}
+
+/** Eigener Drache (Stall, Bruthaus oder Sonnenwiese – nicht verkauft oder verabschiedet). */
 export function eigenerDrache(stand: Spielstand, id: string): Drache {
   const d = drache(stand, id);
-  if (d.status !== 'stall') throw new Spielfehler('nichtImStall', `${d.name} gehört nicht mehr zum Gestüt.`);
+  if (!istEigen(d)) throw new Spielfehler('nichtImGestuet', `${d.name} gehört nicht mehr zum Gestüt.`);
   return d;
 }
 
+/** Drachen im Stall bzw. als Schlüpfling im Bruthaus (ohne Ruheständler). */
 export function stallDrachen(stand: Spielstand): Drache[] {
   return Object.values(stand.drachen).filter((d) => d.status === 'stall');
 }
 
-/** Belegte Stallplätze: alle eigenen Drachen außer Schlüpflingen (die bleiben in der Brutkammer). */
-export function belegteStallplaetze(stand: Spielstand): number {
-  return stallDrachen(stand).filter((d) => lebensphase(d, stand.woche) !== 'schluepfling').length;
+/** Ruheständler auf der Sonnenwiese. */
+export function ruhestaendler(stand: Spielstand): Drache[] {
+  return Object.values(stand.drachen).filter((d) => d.status === 'ruhestand');
+}
+
+/** Alle eigenen Drachen: Stall, Bruthaus und Sonnenwiese. */
+export function eigeneDrachen(stand: Spielstand): Drache[] {
+  return Object.values(stand.drachen).filter(istEigen);
+}
+
+// ---------------------------------------------------------------- Gebäude und Unterbringung
+
+/** Laufende Nummer einer ID wie „D17“ – für eine von der Sprache unabhängige Sortierung. */
+export function idNummer(id: string): number {
+  return Number(id.replace(/\D/g, '')) || 0;
+}
+
+export function gebaeudeStufe(stand: Spielstand, g: GebaeudeId): number {
+  return stand.gebaeude[g] ?? 0;
+}
+
+/** Kapazität eines Gebäudes in seiner aktuellen Stufe (Boxen, Nester, Stellplätze, Plätze). */
+export function kapazitaet(stand: Spielstand, g: GebaeudeId): number {
+  const stufe = gebaeudeStufe(stand, g);
+  return stufe > 0 ? (GEBAEUDE[g].stufen[stufe - 1]?.kapazitaet ?? 0) : 0;
+}
+
+/** Drachen, die eine Box brauchen: im Stall und kein Schlüpfling (die bleiben im Nest). */
+export function boxDrachen(stand: Spielstand): Drache[] {
+  return stallDrachen(stand)
+    .filter((d) => lebensphase(d, stand.woche) !== 'schluepfling')
+    .sort((a, b) => idNummer(a.id) - idNummer(b.id));
+}
+
+/** Belegte Boxen (einschließlich Notunterbringung über der Kapazität). */
+export function belegteBoxen(stand: Spielstand): number {
+  return boxDrachen(stand).length;
+}
+
+export function freieBoxen(stand: Spielstand): number {
+  return Math.max(0, kapazitaet(stand, 'stall') - belegteBoxen(stand));
+}
+
+/** Schlüpflinge im Bruthaus (belegen ihr Nest, bis sie zum Jungdrachen werden). */
+export function schluepflinge(stand: Spielstand): Drache[] {
+  return stallDrachen(stand)
+    .filter((d) => lebensphase(d, stand.woche) === 'schluepfling')
+    .sort((a, b) => idNummer(a.id) - idNummer(b.id));
+}
+
+/** Belegte Nester: Eier in Brut und Schlüpflinge. */
+export function belegteNester(stand: Spielstand): number {
+  return Object.values(stand.eier).filter((e) => e.zustand === 'nest').length + schluepflinge(stand).length;
+}
+
+export function freieNester(stand: Spielstand): number {
+  return Math.max(0, kapazitaet(stand, 'bruthaus') - belegteNester(stand));
+}
+
+export function freieWiesenplaetze(stand: Spielstand): number {
+  return Math.max(0, kapazitaet(stand, 'sonnenwiese') - ruhestaendler(stand).length);
+}
+
+export type NestBelegung = { readonly art: 'ei'; readonly id: string } | { readonly art: 'schluepfling'; readonly id: string };
+
+/**
+ * Wer wo wohnt – für Raumansichten (Stall, Bruthaus, Sonnenwiese). Reihenfolge nach Ankunft (ID),
+ * damit Boxen und Nester stabil bleiben, solange niemand auszieht. Wer keine Box hat, ist in der
+ * Notunterbringung (kostet Gebühr, drückt die Stimmung).
+ */
+export interface Unterbringung {
+  /** Je Box die Drachen-ID oder `null` (Länge = Kapazität des Stalls). */
+  readonly boxen: readonly (string | null)[];
+  readonly notunterbringung: readonly string[];
+  /** Je Nest ein Ei in Brut oder ein Schlüpfling (Länge = Kapazität des Bruthauses). */
+  readonly nester: readonly (NestBelegung | null)[];
+  /** Schlüpflinge oder Brut-Eier ohne Nest (nur möglich, wenn von außen eingefügt). */
+  readonly ohneNest: readonly NestBelegung[];
+  /** Ungebrütete Eier (Eierkiste im Bruthaus, verfallen nach zwei Wochen). */
+  readonly gelagerteEier: readonly string[];
+  /** Je Platz auf der Sonnenwiese die Drachen-ID oder `null`. */
+  readonly sonnenwiese: readonly (string | null)[];
+}
+
+export function unterbringung(stand: Spielstand): Unterbringung {
+  const mitPlaetzen = <T>(liste: readonly T[], n: number): (T | null)[] => Array.from({ length: n }, (_, i) => liste[i] ?? null);
+  const box = boxDrachen(stand).map((d) => d.id);
+  const nestEier = Object.values(stand.eier).filter((e) => e.zustand === 'nest').sort((a, b) => idNummer(a.id) - idNummer(b.id));
+  const nest: NestBelegung[] = [
+    ...schluepflinge(stand).map((d) => ({ art: 'schluepfling' as const, id: d.id })),
+    ...nestEier.map((e) => ({ art: 'ei' as const, id: e.id })),
+  ].sort((a, b) => idNummer(a.id) - idNummer(b.id));
+  const stall = kapazitaet(stand, 'stall');
+  const nester = kapazitaet(stand, 'bruthaus');
+  const wiese = ruhestaendler(stand).map((d) => d.id).sort((a, b) => idNummer(a) - idNummer(b));
+  return {
+    boxen: mitPlaetzen(box, stall),
+    notunterbringung: box.slice(stall),
+    nester: mitPlaetzen(nest, nester),
+    ohneNest: nest.slice(nester),
+    gelagerteEier: Object.values(stand.eier).filter((e) => e.zustand === 'gelagert').sort((a, b) => idNummer(a.id) - idNummer(b.id)).map((e) => e.id),
+    sonnenwiese: mitPlaetzen(wiese, kapazitaet(stand, 'sonnenwiese')),
+  };
 }
 
 export function planVon(stand: Spielstand, d: Drache, phase: Lebensphase): Plan {

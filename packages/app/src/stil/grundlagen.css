@@ -1,0 +1,254 @@
+/*
+ * Grundlagen des Design-Systems: Farben, Schriften, Abstände, Papier.
+ *
+ * Stil: warm und „bilderbuchhaft“ – Papier und Pergament, Tinte statt Schwarz,
+ * Glutrot als Akzent. Alle Text-Farbpaare erfüllen WCAG AA (≥ 4,5:1) auf Papier
+ * und Pergament; die Werte stehen jeweils dahinter.
+ */
+@import '@fontsource-variable/fraunces/soft.css';
+@import '@fontsource-variable/atkinson-hyperlegible-next/index.css';
+@import '@fontsource-variable/atkinson-hyperlegible-next/wght-italic.css';
+
+:root {
+  /* ---- Flächen */
+  --papier: #f5ecd9;
+  --papier-hell: #fbf6ea;
+  --pergament: #ecdcb9;
+  --pergament-tief: #dcc596;
+  --holz: #6b4a2b;
+  --holz-tief: #4a321c;
+
+  /* ---- Tinte (Text) */
+  --tinte: #2a1f16; /* 14,6:1 auf Papier */
+  --tinte-leise: #5b4936; /* 7,3:1 auf Papier, 6,3:1 auf Pergament */
+  --tinte-hauch: rgb(42 31 22 / 0.14);
+
+  /* ---- Akzente (als Text auf Papier jeweils ≥ 5:1) */
+  --glut: #a8401c; /* 5,2:1 auf Papier; Papier-Text auf Glut 6,1:1 */
+  --glut-tief: #7d2c10;
+  --glut-hell: #e9a46a;
+  --glut-hauch: #f6d9bd;
+  --moos: #48652a; /* 5,6:1 */
+  --moos-hauch: #dde5c4;
+  --see: #285e70; /* 5,9:1 */
+  --see-hauch: #d3e3e3;
+  --gold: #c99a3a;
+  --gold-tief: #7a5714; /* 5,6:1 */
+  --fehler: #a1261b;
+  --fehler-hauch: #f4d3c8;
+
+  /* ---- Fokus: immer sichtbar, ≥ 3:1 zu allen Flächen */
+  --fokus: #1d4f91;
+  --fokus-ring: 0 0 0 3px var(--papier-hell), 0 0 0 6px var(--fokus);
+
+  /* ---- Schriften */
+  --schrift-titel: 'Fraunces Variable', 'Iowan Old Style', 'Palatino Linotype', Georgia, serif;
+  --schrift-text: 'Atkinson Hyperlegible Next Variable', 'Atkinson Hyperlegible', 'Segoe UI', system-ui, sans-serif;
+  --schrift-ziffern: tabular-nums;
+
+  --groesse-klein: 0.875rem;
+  --groesse-text: 1rem;
+  --groesse-gross: 1.2rem;
+  --groesse-h3: 1.3rem;
+  --groesse-h2: 1.65rem;
+  --groesse-h1: clamp(1.9rem, 1.4rem + 1.6vw, 2.6rem);
+
+  /* ---- Abstände */
+  --a1: 0.25rem;
+  --a2: 0.5rem;
+  --a3: 0.75rem;
+  --a4: 1rem;
+  --a5: 1.5rem;
+  --a6: 2rem;
+  --a7: 3rem;
+
+  /* ---- Formen */
+  --rund-klein: 6px;
+  --rund: 12px;
+  --rund-gross: 22px;
+  --rand: 1px solid rgb(110 80 40 / 0.3);
+  --rand-kraeftig: 2px solid rgb(90 62 30 / 0.55);
+  --schatten: 0 1px 2px rgb(74 48 20 / 0.1), 0 6px 18px rgb(74 48 20 / 0.1);
+  --schatten-hoch: 0 2px 4px rgb(74 48 20 / 0.12), 0 14px 34px rgb(74 48 20 / 0.16);
+  /* Buchrahmen: feine Innenlinie wie in einem gedruckten Bilderbuch */
+  --buchrahmen: inset 0 0 0 5px var(--papier-hell), inset 0 0 0 6px rgb(150 108 54 / 0.28);
+
+  /* ---- Papierstruktur (SVG-Rauschen, keine Bilddateien) */
+  --koernung: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='k'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .32 0 0 0 0 .22 0 0 0 0 .1 0 0 0 -1.5 .7'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23k)'/%3E%3C/svg%3E");
+  /* Aquarell-Flecken: große, weiche Verläufe (ohne Kachelnaht) */
+  --flecken:
+    radial-gradient(ellipse 38% 30% at 12% 18%, rgb(196 150 84 / 0.16), transparent 70%),
+    radial-gradient(ellipse 30% 40% at 88% 30%, rgb(196 150 84 / 0.14), transparent 70%),
+    radial-gradient(ellipse 45% 30% at 70% 85%, rgb(180 130 70 / 0.13), transparent 70%),
+    radial-gradient(ellipse 30% 25% at 25% 75%, rgb(205 165 100 / 0.12), transparent 70%);
+
+  --bewegung: 1;
+  color-scheme: light;
+}
+
+/* Einstellung „große Schrift“ */
+:root[data-schrift='gross'] {
+  font-size: 118.75%;
+}
+
+/* Einstellung „wenig Bewegung“ bzw. Systemvorgabe */
+:root[data-bewegung='wenig'] {
+  --bewegung: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --bewegung: 0;
+  }
+}
+
+/* ------------------------------------------------------------------ Grundlage */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: var(--schrift-text);
+  font-size: var(--groesse-text);
+  line-height: 1.55;
+  color: var(--tinte);
+  background-color: var(--papier);
+  background-image: var(--koernung), var(--flecken),
+    radial-gradient(ellipse at 50% 0%, rgb(255 250 238 / 0.9), transparent 60%),
+    radial-gradient(ellipse at 50% 120%, rgb(170 120 60 / 0.18), transparent 60%);
+  background-attachment: scroll;
+  font-feature-settings: 'kern';
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--schrift-titel);
+  font-variation-settings: 'SOFT' 100;
+  font-weight: 600;
+  line-height: 1.15;
+  margin: 0 0 var(--a3);
+  color: var(--tinte);
+  text-wrap: balance;
+}
+h1 {
+  font-size: var(--groesse-h1);
+  font-weight: 650;
+  letter-spacing: -0.01em;
+}
+h2 {
+  font-size: var(--groesse-h2);
+}
+h3 {
+  font-size: var(--groesse-h3);
+}
+h4 {
+  font-size: var(--groesse-gross);
+}
+
+p {
+  margin: 0 0 var(--a3);
+  max-width: 68ch;
+}
+
+a {
+  color: var(--glut-tief);
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 0.18em;
+}
+a:hover {
+  color: var(--glut);
+}
+
+img,
+canvas,
+svg {
+  display: block;
+  max-width: 100%;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+code,
+kbd {
+  font-family: ui-monospace, 'DejaVu Sans Mono', monospace;
+  font-size: 0.9em;
+}
+
+kbd {
+  display: inline-block;
+  min-width: 1.6em;
+  padding: 0.05em 0.4em;
+  border: var(--rand-kraeftig);
+  border-bottom-width: 3px;
+  border-radius: var(--rund-klein);
+  background: var(--papier-hell);
+  text-align: center;
+  line-height: 1.3;
+}
+
+/* Fokus: deutlich sichtbar, nur bei Tastaturbedienung */
+:focus {
+  outline: none;
+}
+:focus-visible {
+  outline: 3px solid var(--fokus);
+  outline-offset: 3px;
+  border-radius: var(--rund-klein);
+}
+/* Programmatisch fokussierte Sprungziele (Überschriften, Hauptbereich) brauchen keinen Rahmen */
+[tabindex='-1']:focus {
+  outline: none;
+}
+
+::selection {
+  background: var(--glut-hauch);
+  color: var(--tinte);
+}
+
+.unsichtbar {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+:root[data-bewegung='wenig'] *,
+:root[data-bewegung='wenig'] *::before,
+:root[data-bewegung='wenig'] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+}

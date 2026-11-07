@@ -1,0 +1,505 @@
+/**
+ * Zeichnet die Ringvorführung (Canvas 2D, logische Größe 960 × 540).
+ * Bühne wie ein Bilderbuch: Zeltwand mit Wimpeln, Richterpult, Sandring, Taktleiste.
+ */
+import { MERKMAL_INFO, type Programm, SCHAU, type SchauMerkmal, type Treffer } from './logik.ts';
+
+export const BREITE = 960;
+export const HOEHE = 540;
+
+const RING = { x: 480, y: 336, rx: 384, ry: 100 };
+const LEISTE = { x: 40, y: 470, b: 880, h: 54, ziel: 168, pxProS: 300 };
+/** Schritte je Runde. */
+const SCHRITTE_JE_RUNDE = 16;
+
+export interface Sprite {
+  bild: CanvasImageSource;
+  breite: number;
+  hoehe: number;
+}
+
+export interface SchauBild {
+  zeit: number;
+  programm: Programm;
+  sprite: Sprite | null;
+  /** Treffer je Schritt-Index. */
+  treffer: ReadonlyMap<number, Treffer>;
+  /** Letzte Rückmeldung zum Takt (Stufenname) und ihr Zeitpunkt. */
+  rueckmeldung: { text: string; zeit: number; gut: boolean } | null;
+  /** Zeitpunkt des letzten Stolperns (Fehltritt oder verpasster Schritt). */
+  stolpernSeit: number;
+  /** Aktueller Moment (Index) oder -1. */
+  moment: number;
+  /** Gewähltes Merkmal im aktuellen Moment und Zeitpunkt der Wahl. */
+  wahl: { merkmal: SchauMerkmal; zeit: number; qualitaet: number } | null;
+  bewegung: boolean;
+}
+
+// ------------------------------------------------------------------ Hilfen
+
+const glatt = (u: number): number => {
+  const x = Math.max(0, Math.min(1, u));
+  return x * x * (3 - 2 * x);
+};
+
+function abgerundet(ctx: CanvasRenderingContext2D, x: number, y: number, b: number, h: number, r: number): void {
+  ctx.beginPath();
+  ctx.roundRect(x, y, b, h, r);
+}
+
+/** Position auf dem Ring zu einer (gleitenden) Schrittzahl. */
+function ringPunkt(schritte: number): { x: number; y: number; winkel: number } {
+  const winkel = Math.PI * 0.62 - (schritte / SCHRITTE_JE_RUNDE) * Math.PI * 2;
+  return { x: RING.x + RING.rx * Math.cos(winkel), y: RING.y + RING.ry * Math.sin(winkel), winkel };
+}
+
+/** Gleitende Schrittzahl zur Zeit t: Schritt i ist bei Schlag i erreicht, dazwischen weich. */
+function schrittPosition(schlaege: readonly number[], t: number): { pos: number; phase: number } {
+  if (schlaege.length === 0 || t <= schlaege[0]!) return { pos: 0, phase: 0 };
+  let i = 0;
+  while (i + 1 < schlaege.length && schlaege[i + 1]! <= t) i++;
+  const a = schlaege[i]!;
+  const b = schlaege[i + 1];
+  if (b === undefined || b - a > 1.2) {
+    // nach dem letzten Schritt eines Abschnitts: ausrollen
+    const u = Math.min(1, (t - a) / SCHAU.grundtakt);
+    return { pos: i + glatt(u) * 0.6, phase: Math.min(1, u) };
+  }
+  const u = (t - a) / (b - a);
+  return { pos: i + glatt(u), phase: u };
+}
+
+// ------------------------------------------------------------------ Hintergrund
+
+function zeichneZelt(ctx: CanvasRenderingContext2D, zeit: number, bewegung: boolean): void {
+  // Zeltwand mit Streifen
+  const himmel = ctx.createLinearGradient(0, 0, 0, 230);
+  himmel.addColorStop(0, '#f1dfbd');
+  himmel.addColorStop(1, '#e8cf9f');
+  ctx.fillStyle = himmel;
+  ctx.fillRect(0, 0, BREITE, 240);
+  for (let x = 0; x < BREITE; x += 64) {
+    ctx.fillStyle = 'rgba(168, 64, 28, 0.13)';
+    ctx.fillRect(x, 0, 32, 240);
+  }
+  // Wimpelketten
+  for (const [y0, durchhang, versatz] of [[8, 16, 0], [30, 12, 20]] as const) {
+    ctx.strokeStyle = 'rgba(74, 50, 28, 0.55)';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(0, y0);
+    ctx.quadraticCurveTo(BREITE / 2, y0 + durchhang * 2, BREITE, y0);
+    ctx.stroke();
+    const farben = ['#a8401c', '#c99a3a', '#48652a', '#285e70', '#e9a46a'];
+    for (let i = 0; i < 22; i++) {
+      const u = (i + 0.5) / 22;
+      const x = u * BREITE + versatz * 0.3;
+      const y = y0 + durchhang * 4 * u * (1 - u) + (bewegung ? Math.sin(zeit * 2 + i) * 1.2 : 0);
+      ctx.fillStyle = farben[(i + versatz) % farben.length]!;
+      ctx.beginPath();
+      ctx.moveTo(x - 10, y);
+      ctx.lineTo(x + 10, y);
+      ctx.lineTo(x, y + 18);
+      ctx.closePath();
+      ctx.fill();
+    }
+  }
+  // Boden hinter dem Ring (Wiese)
+  const wiese = ctx.createLinearGradient(0, 200, 0, HOEHE);
+  wiese.addColorStop(0, '#a9b57a');
+  wiese.addColorStop(1, '#8a9d5e');
+  ctx.fillStyle = wiese;
+  ctx.fillRect(0, 206, BREITE, HOEHE - 206);
+}
+
+function zeichneRichter(ctx: CanvasRenderingContext2D, programm: Programm, zeit: number, wahl: SchauBild['wahl'], bewegung: boolean): void {
+  const x = 480;
+  const boden = 198;
+  const seit = wahl ? zeit - wahl.zeit : Infinity;
+  // Nicken bei guter Wahl, Kopfschütteln bei schlechter
+  const nicken = wahl && wahl.qualitaet >= 0.5 && bewegung && seit < 1.2 ? Math.sin(seit * 14) * 3 * (1 - seit / 1.2) : 0;
+  const schuetteln = wahl && wahl.qualitaet < 0.5 && bewegung && seit < 1.2 ? Math.sin(seit * 16) * 4 * (1 - seit / 1.2) : 0;
+
+  // Figur (hinter dem Pult)
+  ctx.save();
+  ctx.translate(x, boden - 34);
+  ctx.scale(0.88, 0.88);
+  // Rock
+  ctx.fillStyle = '#3f5a2a';
+  abgerundet(ctx, -34, -78, 68, 84, 22);
+  ctx.fill();
+  ctx.fillStyle = '#2f4419';
+  ctx.fillRect(-3, -72, 6, 70);
+  // Kragen
+  ctx.fillStyle = '#fbf6ea';
+  ctx.beginPath();
+  ctx.moveTo(-16, -78);
+  ctx.lineTo(0, -62);
+  ctx.lineTo(16, -78);
+  ctx.closePath();
+  ctx.fill();
+  // Kopf
+  ctx.translate(schuetteln, nicken);
+  ctx.fillStyle = '#e6c4a0';
+  ctx.beginPath();
+  ctx.arc(0, -98, 21, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#2a1f16';
+  ctx.beginPath();
+  ctx.arc(-7, -100, 2.2, 0, Math.PI * 2);
+  ctx.arc(7, -100, 2.2, 0, Math.PI * 2);
+  ctx.fill();
+  // Brille
+  ctx.strokeStyle = '#7a5714';
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.arc(-7, -100, 5.5, 0, Math.PI * 2);
+  ctx.moveTo(12.5, -100);
+  ctx.arc(7, -100, 5.5, 0, Math.PI * 2);
+  ctx.moveTo(-1.5, -100);
+  ctx.lineTo(1.5, -100);
+  ctx.stroke();
+  // Zylinder mit Glutband
+  ctx.fillStyle = '#2a1f16';
+  abgerundet(ctx, -26, -122, 52, 7, 3);
+  ctx.fill();
+  abgerundet(ctx, -16, -152, 32, 32, 3);
+  ctx.fill();
+  ctx.fillStyle = '#a8401c';
+  ctx.fillRect(-16, -128, 32, 5);
+  ctx.restore();
+
+  // Pult mit Namensschild
+  ctx.fillStyle = '#6b4a2b';
+  abgerundet(ctx, x - 92, boden - 52, 184, 56, 8);
+  ctx.fill();
+  ctx.fillStyle = '#8a6239';
+  ctx.fillRect(x - 86, boden - 46, 172, 7);
+  ctx.fillStyle = '#fbf6ea';
+  abgerundet(ctx, x - 80, boden - 32, 160, 26, 5);
+  ctx.fill();
+  ctx.fillStyle = '#2a1f16';
+  ctx.font = '700 14px "Atkinson Hyperlegible Next Variable", sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(programm.richter.name, x, boden - 19, 150);
+}
+
+function zeichneRing(ctx: CanvasRenderingContext2D): void {
+  // Schatten und Sand
+  ctx.fillStyle = 'rgba(74, 48, 20, 0.18)';
+  ctx.beginPath();
+  ctx.ellipse(RING.x, RING.y + 10, RING.rx + 34, RING.ry + 34, 0, 0, Math.PI * 2);
+  ctx.fill();
+  const sand = ctx.createRadialGradient(RING.x, RING.y - 20, 40, RING.x, RING.y, RING.rx + 40);
+  sand.addColorStop(0, '#f2dfb4');
+  sand.addColorStop(1, '#dcc08a');
+  ctx.fillStyle = sand;
+  ctx.beginPath();
+  ctx.ellipse(RING.x, RING.y, RING.rx + 26, RING.ry + 26, 0, 0, Math.PI * 2);
+  ctx.fill();
+  // Laufspur
+  ctx.strokeStyle = 'rgba(140, 100, 50, 0.28)';
+  ctx.lineWidth = 16;
+  ctx.setLineDash([2, 10]);
+  ctx.beginPath();
+  ctx.ellipse(RING.x, RING.y, RING.rx, RING.ry, 0, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.setLineDash([]);
+  // Präsentationsteppich in der Mitte
+  ctx.fillStyle = 'rgba(125, 44, 16, 0.85)';
+  ctx.beginPath();
+  ctx.ellipse(RING.x, RING.y + 58, 170, 38, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = '#c99a3a';
+  ctx.lineWidth = 4;
+  ctx.beginPath();
+  ctx.ellipse(RING.x, RING.y + 58, 160, 32, 0, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.lineWidth = 1.5;
+  ctx.setLineDash([3, 6]);
+  ctx.beginPath();
+  ctx.ellipse(RING.x, RING.y + 58, 146, 26, 0, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.setLineDash([]);
+
+  // Zaunpfosten
+  for (let i = 0; i < 40; i++) {
+    const w = (i / 40) * Math.PI * 2;
+    const px = RING.x + (RING.rx + 30) * Math.cos(w);
+    const py = RING.y + (RING.ry + 30) * Math.sin(w);
+    const s = 0.7 + 0.3 * ((Math.sin(w) + 1) / 2);
+    ctx.fillStyle = '#7d5530';
+    ctx.fillRect(px - 2.5 * s, py - 16 * s, 5 * s, 16 * s);
+  }
+  ctx.strokeStyle = '#8a6239';
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.ellipse(RING.x, RING.y - 12, RING.rx + 30, RING.ry + 30, 0, 0, Math.PI * 2);
+  ctx.stroke();
+}
+
+// ------------------------------------------------------------------ Drache
+
+function zeichneDrache(ctx: CanvasRenderingContext2D, b: SchauBild): void {
+  const { programm, zeit, sprite } = b;
+  if (!sprite) return;
+  const { pos, phase } = schrittPosition(programm.schlaege, zeit);
+  const ring = ringPunkt(pos);
+
+  // Im Moment: in die Ringmitte, Richtung Richter
+  const m = programm.momente[b.moment] ?? programm.momente.find((x) => zeit >= x.beginn - 0.1 && zeit <= x.beginn + x.dauer + SCHAU.momentPause);
+  let mitteAnteil = 0;
+  if (m) {
+    const rein = glatt((zeit - m.beginn) / 0.6);
+    const raus = glatt((m.beginn + m.dauer + SCHAU.momentPause - zeit) / 0.6);
+    mitteAnteil = Math.min(rein, raus);
+  }
+  const ziel = { x: RING.x, y: RING.y + 60 };
+  const x = ring.x + (ziel.x - ring.x) * mitteAnteil;
+  const y = ring.y + (ziel.y - ring.y) * mitteAnteil;
+  const nachRechts = mitteAnteil > 0.5 || Math.sin(ring.winkel) > 0;
+  const tiefe = 0.62 + 0.38 * ((Math.sin(ring.winkel) + 1) / 2);
+  const massstab = tiefe + (1.05 - tiefe) * mitteAnteil;
+
+  // Schritt-Wippen, Stolpern, Unruhe
+  const wippen = b.bewegung ? -Math.abs(Math.sin(Math.PI * phase)) * 5 * (1 - mitteAnteil) : 0;
+  const seitStolpern = zeit - b.stolpernSeit;
+  const stolpern = seitStolpern >= 0 && seitStolpern < 0.5 ? (1 - seitStolpern / 0.5) : 0;
+  const unruhe = b.bewegung ? programm.unruhe * Math.sin(zeit * 7.3) * Math.sin(zeit * 2.1) * 0.05 : 0;
+  const drehung = (b.bewegung ? Math.sin(seitStolpern * 30) * 0.12 * stolpern : 0) + unruhe;
+
+  const bb = sprite.breite * 0.78 * massstab;
+  const bh = sprite.hoehe * 0.78 * massstab;
+
+  // Schatten
+  ctx.fillStyle = 'rgba(74, 48, 20, 0.22)';
+  ctx.beginPath();
+  ctx.ellipse(x, y + 4, bb * 0.42, 10 * massstab, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Lichtkegel im Moment
+  if (mitteAnteil > 0) {
+    const licht = ctx.createRadialGradient(x, y - bh * 0.4, 10, x, y - bh * 0.4, bb * 0.75);
+    licht.addColorStop(0, `rgba(255, 245, 210, ${0.55 * mitteAnteil})`);
+    licht.addColorStop(1, 'rgba(255, 245, 210, 0)');
+    ctx.fillStyle = licht;
+    ctx.fillRect(x - bb, y - bh * 1.4, bb * 2, bh * 1.8);
+  }
+
+  ctx.save();
+  ctx.translate(x, y + wippen);
+  ctx.rotate(drehung);
+  if (!nachRechts) ctx.scale(-1, 1);
+  const posiert = b.wahl && mitteAnteil > 0.5 ? glatt((zeit - b.wahl.zeit) / 0.4) : 0;
+  const haltung = b.wahl?.merkmal === 'haltung' ? 1 + 0.06 * posiert : 1;
+  ctx.scale(haltung, haltung);
+  ctx.drawImage(sprite.bild, -bb / 2, -bh * 0.92, bb, bh);
+  ctx.restore();
+
+  // Präsentation: Funkeln an der gezeigten Stelle
+  if (b.wahl && posiert > 0) {
+    const stelle = STELLEN[b.wahl.merkmal];
+    const sx = x + (stelle[0] - 0.5) * bb;
+    const sy = y - bh * 0.92 + stelle[1] * bh;
+    funkeln(ctx, sx, sy, 26 + 30 * posiert, zeit, b.bewegung);
+  }
+}
+
+/** Ungefähre Lage der Merkmale im Sprite (Anteile von Breite/Höhe, Drache blickt nach rechts). */
+const STELLEN: Record<SchauMerkmal, [number, number]> = {
+  hoerner: [0.84, 0.18],
+  fluegel: [0.48, 0.14],
+  muster: [0.5, 0.58],
+  farbe: [0.6, 0.45],
+  schwanz: [0.12, 0.62],
+  haltung: [0.5, 0.4],
+};
+
+function funkeln(ctx: CanvasRenderingContext2D, x: number, y: number, r: number, zeit: number, bewegung: boolean): void {
+  ctx.save();
+  ctx.strokeStyle = 'rgba(255, 236, 170, 0.95)';
+  ctx.fillStyle = 'rgba(255, 246, 214, 0.9)';
+  ctx.lineWidth = 2;
+  for (let i = 0; i < 7; i++) {
+    const w = (i / 7) * Math.PI * 2 + (bewegung ? zeit * 1.5 : 0);
+    const rr = r * (0.6 + 0.4 * ((i * 37) % 10) / 10);
+    const px = x + Math.cos(w) * rr;
+    const py = y + Math.sin(w) * rr * 0.7;
+    const g = 4 + ((i * 13) % 5);
+    ctx.beginPath();
+    ctx.moveTo(px - g, py);
+    ctx.lineTo(px + g, py);
+    ctx.moveTo(px, py - g);
+    ctx.lineTo(px, py + g);
+    ctx.stroke();
+  }
+  ctx.globalAlpha = 0.35;
+  ctx.beginPath();
+  ctx.arc(x, y, r * 0.5, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+}
+
+// ------------------------------------------------------------------ Sprechblase
+
+function sprechblase(ctx: CanvasRenderingContext2D, x: number, y: number, text: string): void {
+  ctx.font = '600 17px "Atkinson Hyperlegible Next Variable", sans-serif';
+  const b = Math.min(360, ctx.measureText(text).width + 28);
+  const h = 38;
+  ctx.fillStyle = 'rgba(251, 246, 234, 0.97)';
+  ctx.strokeStyle = 'rgba(74, 50, 28, 0.6)';
+  ctx.lineWidth = 1.5;
+  abgerundet(ctx, x, y - h / 2, b, h, 12);
+  ctx.fill();
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(x + 2, y - 4);
+  ctx.lineTo(x - 14, y + 2);
+  ctx.lineTo(x + 2, y + 8);
+  ctx.closePath();
+  ctx.fill();
+  ctx.fillStyle = '#2a1f16';
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(text, x + 14, y + 1, b - 24);
+}
+
+export function richterSatz(qualitaet: number): string {
+  if (qualitaet >= 0.99) return 'Prächtig!';
+  if (qualitaet >= 0.5) return 'Hm, ordentlich.';
+  return 'Na ja …';
+}
+
+// ------------------------------------------------------------------ Taktleiste
+
+function pfote(ctx: CanvasRenderingContext2D, x: number, y: number, s: number): void {
+  ctx.beginPath();
+  ctx.ellipse(x, y + 3 * s, 6 * s, 5 * s, 0, 0, Math.PI * 2);
+  for (const [dx, dy] of [[-7, -4], [-2.5, -8], [2.5, -8], [7, -4]] as const) {
+    ctx.moveTo(x + dx * s + 2.4 * s, y + dy * s);
+    ctx.arc(x + dx * s, y + dy * s, 2.4 * s, 0, Math.PI * 2);
+  }
+  ctx.fill();
+}
+
+function zeichneLeiste(ctx: CanvasRenderingContext2D, b: SchauBild): void {
+  const { zeit, programm } = b;
+  const L = LEISTE;
+  const mitteY = L.y + L.h / 2;
+  // Streifen
+  ctx.fillStyle = 'rgba(251, 246, 234, 0.95)';
+  ctx.strokeStyle = 'rgba(90, 62, 30, 0.55)';
+  ctx.lineWidth = 2;
+  abgerundet(ctx, L.x, L.y, L.b, L.h, 14);
+  ctx.fill();
+  ctx.stroke();
+
+  // Zielmarke
+  ctx.fillStyle = 'rgba(201, 154, 58, 0.25)';
+  ctx.beginPath();
+  ctx.arc(L.ziel, mitteY, 25, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = '#7a5714';
+  ctx.lineWidth = 3;
+  ctx.stroke();
+  ctx.fillStyle = '#5b4936';
+  ctx.font = '600 12px "Atkinson Hyperlegible Next Variable", sans-serif';
+  ctx.textAlign = 'right';
+  ctx.textBaseline = 'middle';
+  ctx.fillText('Takt', L.ziel - 32, mitteY);
+
+  // Noten (Pfotenabdrücke)
+  ctx.save();
+  abgerundet(ctx, L.x + 2, L.y + 2, L.b - 4, L.h - 4, 12);
+  ctx.clip();
+  programm.schlaege.forEach((s, i) => {
+    const x = L.ziel + (s - zeit) * L.pxProS;
+    if (x < L.x - 30 || x > L.x + L.b + 30) return;
+    const treffer = b.treffer.get(i);
+    const vorbei = zeit > s + SCHAU.fenster;
+    if (treffer) {
+      // getroffen: Haken, verblasst
+      const alter = Math.max(0, zeit - s);
+      ctx.globalAlpha = Math.max(0, 1 - alter * 1.5);
+      ctx.strokeStyle = '#48652a';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(x - 9, mitteY);
+      ctx.lineTo(x - 2, mitteY + 8);
+      ctx.lineTo(x + 11, mitteY - 9);
+      ctx.stroke();
+      ctx.globalAlpha = 1;
+      return;
+    }
+    if (vorbei) {
+      // verpasst: Kreuz
+      ctx.strokeStyle = 'rgba(161, 38, 27, 0.7)';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(x - 7, mitteY - 7);
+      ctx.lineTo(x + 7, mitteY + 7);
+      ctx.moveTo(x + 7, mitteY - 7);
+      ctx.lineTo(x - 7, mitteY + 7);
+      ctx.stroke();
+      return;
+    }
+    ctx.fillStyle = '#4a321c';
+    pfote(ctx, x, mitteY, 1.25);
+  });
+  ctx.restore();
+
+  // Rückmeldung
+  if (b.rueckmeldung && zeit - b.rueckmeldung.zeit < 0.7) {
+    const a = 1 - (zeit - b.rueckmeldung.zeit) / 0.7;
+    const y = L.y - 26 - (b.bewegung ? (1 - a) * 10 : 0);
+    ctx.globalAlpha = Math.min(1, a * 1.5);
+    ctx.font = '700 20px "Fraunces Variable", Georgia, serif';
+    const text = b.rueckmeldung.gut ? `${b.rueckmeldung.text}!` : b.rueckmeldung.text;
+    const breite = ctx.measureText(text).width + 26;
+    ctx.fillStyle = 'rgba(251, 246, 234, 0.95)';
+    ctx.strokeStyle = b.rueckmeldung.gut ? '#48652a' : '#a1261b';
+    ctx.lineWidth = 2;
+    abgerundet(ctx, L.ziel - breite / 2, y - 17, breite, 34, 17);
+    ctx.fill();
+    ctx.stroke();
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = b.rueckmeldung.gut ? '#2f4419' : '#7d2c10';
+    ctx.fillText(text, L.ziel, y + 1);
+    ctx.globalAlpha = 1;
+  }
+}
+
+// ------------------------------------------------------------------ Gesamtbild
+
+export function zeichneSchau(ctx: CanvasRenderingContext2D, massstab: number, b: SchauBild): void {
+  ctx.setTransform(massstab, 0, 0, massstab, 0, 0);
+  ctx.clearRect(0, 0, BREITE, HOEHE);
+  zeichneZelt(ctx, b.zeit, b.bewegung);
+  zeichneRichter(ctx, b.programm, b.zeit, b.wahl, b.bewegung);
+  zeichneRing(ctx);
+  zeichneDrache(ctx, b);
+  zeichneLeiste(ctx, b);
+
+  const { zeit, programm } = b;
+  // Sprechblase des Richters
+  const m = programm.momente[b.moment];
+  if (m) {
+    const text = b.wahl ? richterSatz(b.wahl.qualitaet) : `Ich achte auf: ${MERKMAL_INFO[m.blick].name}`;
+    sprechblase(ctx, 530, 78, text);
+  }
+
+  // Countdown
+  if (zeit < SCHAU.vorlauf) {
+    const rest = Math.ceil(SCHAU.vorlauf - zeit);
+    ctx.font = '700 84px "Fraunces Variable", Georgia, serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = 'rgba(251, 246, 234, 0.92)';
+    ctx.strokeStyle = 'rgba(74, 50, 28, 0.8)';
+    ctx.lineWidth = 6;
+    ctx.strokeText(String(rest), RING.x, RING.y - 30);
+    ctx.fillText(String(rest), RING.x, RING.y - 30);
+  }
+}

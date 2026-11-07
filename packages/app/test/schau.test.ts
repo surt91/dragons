@@ -1,0 +1,214 @@
+import { describe, expect, it } from 'vitest';
+import fc from 'fast-check';
+import { REFERENZ_AUSSEHEN, type ArtId } from '@drachen/kern';
+import {
+  type Moment,
+  type Richter,
+  SCHAU,
+  SCHAU_MERKMALE,
+  type SchauMerkmal,
+  type Staerken,
+  besteWahl,
+  erzeugeProgramm,
+  momentQualitaet,
+  schauP,
+  simuliereEingaben,
+  staerkenAusAussehen,
+  trefferStufe,
+  unruheAusGelassenheit,
+  verfuegbareMerkmale,
+  werteRhythmusAus,
+  werteSchauAus,
+} from '../src/minispiele/schau/logik.ts';
+
+const ARTEN = Object.keys(REFERENZ_AUSSEHEN) as ArtId[];
+const programm = (art: ArtId = 'glutdrache', gelassenheit = 50, seed = 1) =>
+  erzeugeProgramm({ aussehen: REFERENZ_AUSSEHEN[art], werte: { gelassenheit }, seed });
+
+function streuung(xs: number[]): number {
+  const m = xs.reduce((a, b) => a + b, 0) / xs.length;
+  return Math.sqrt(xs.reduce((a, b) => a + (b - m) ** 2, 0) / xs.length);
+}
+
+function abstaende(schlaege: readonly number[]): number[] {
+  // nur innerhalb der Laufabschnitte
+  const d: number[] = [];
+  for (let i = 1; i < schlaege.length; i++) {
+    const a = schlaege[i]! - schlaege[i - 1]!;
+    if (a < 1.5) d.push(a);
+  }
+  return d;
+}
+
+describe('Ringvorführung: Programm', () => {
+  it('ist deterministisch über den Seed', () => {
+    expect(programm('wyvern', 30, 7)).toEqual(programm('wyvern', 30, 7));
+    expect(programm('wyvern', 30, 7).schlaege).not.toEqual(programm('wyvern', 30, 8).schlaege);
+  });
+
+  it('dauert 30–60 s, Schritte aufsteigend und nicht zu dicht', () => {
+    for (const art of ARTEN) {
+      for (const g of [0, 50, 100]) {
+        const p = programm(art, g, 3);
+        expect(p.ende).toBeGreaterThanOrEqual(30);
+        expect(p.ende).toBeLessThanOrEqual(60);
+        expect(p.schlaege).toHaveLength(SCHAU.abschnitte * SCHAU.schlaegeJeAbschnitt);
+        expect(p.momente).toHaveLength(SCHAU.abschnitte);
+        for (let i = 1; i < p.schlaege.length; i++) {
+          expect(p.schlaege[i]! - p.schlaege[i - 1]!).toBeGreaterThanOrEqual(SCHAU.kuerzesterTakt - 1e-9);
+        }
+      }
+    }
+  });
+
+  it('Gelassenheit beruhigt den Takt: gelassene Drachen laufen gleichmäßig', () => {
+    expect(unruheAusGelassenheit(90)).toBe(0);
+    expect(unruheAusGelassenheit(5)).toBe(1);
+    const ruhig = streuung(abstaende(programm('funkendrache', 90, 4).schlaege));
+    const nervoes = streuung(abstaende(programm('funkendrache', 10, 4).schlaege));
+    expect(ruhig).toBeLessThan(1e-9);
+    expect(nervoes).toBeGreaterThan(0.05);
+  });
+
+  it('bietet nur Merkmale an, die der Drache zeigen kann', () => {
+    expect(verfuegbareMerkmale(REFERENZ_AUSSEHEN.lindwurm)).not.toContain('fluegel');
+    for (let seed = 1; seed < 30; seed++) {
+      for (const m of programm('lindwurm', 50, seed).momente) {
+        expect(m.optionen).toHaveLength(3);
+        expect(m.optionen).not.toContain('fluegel');
+        expect(new Set(m.optionen).size).toBe(3);
+      }
+    }
+  });
+});
+
+describe('Ringvorführung: Rhythmus', () => {
+  const schlaege = [1, 2, 3, 4];
+
+  it('Trefferstufen nach Abweichung', () => {
+    expect(trefferStufe(0.01)?.punkte).toBe(1);
+    expect(trefferStufe(-0.08)?.punkte).toBe(0.75);
+    expect(trefferStufe(0.14)?.punkte).toBe(0.4);
+    expect(trefferStufe(0.2)?.punkte).toBe(0.15);
+    expect(trefferStufe(0.3)).toBeNull();
+  });
+
+  it('genau im Takt → 1, nichts gedrückt → 0', () => {
+    expect(werteRhythmusAus(schlaege, schlaege).qualitaet).toBe(1);
+    expect(werteRhythmusAus(schlaege, []).qualitaet).toBe(0);
+  });
+
+  it('jeder Schritt zählt nur einmal; überzählige Drücke sind Fehltritte', () => {
+    const a = werteRhythmusAus(schlaege, [1, 1.01, 2, 3, 4]);
+    expect(a.treffer).toHaveLength(4);
+    expect(a.fehltritte).toBe(1);
+    expect(a.qualitaet).toBeCloseTo((4 - SCHAU.fehltrittAbzug) / 4);
+  });
+
+  it('Dauerdrücken lohnt sich nicht', () => {
+    const spam = Array.from({ length: 120 }, (_, i) => i * 0.05);
+    expect(werteRhythmusAus(schlaege, spam).qualitaet).toBe(0);
+  });
+
+  it('Qualität liegt immer in [0, 1]', () => {
+    fc.assert(
+      fc.property(fc.array(fc.double({ min: -1, max: 50, noNaN: true }), { maxLength: 80 }), (druecke) => {
+        const q = werteRhythmusAus(programm().schlaege, druecke).qualitaet;
+        return q >= 0 && q <= 1;
+      }),
+    );
+  });
+});
+
+describe('Ringvorführung: Präsentation relativ zum eigenen Drachen', () => {
+  const richter: Richter = {
+    name: 'Testrichterin',
+    bekannt: true,
+    vorlieben: { hoerner: 1, fluegel: 0.5, muster: 0.9, farbe: 0, schwanz: 0.4, haltung: 0.4 },
+  };
+  const moment: Moment = { beginn: 0, dauer: 4, blick: 'fluegel', optionen: ['hoerner', 'fluegel', 'farbe'] };
+  const stark: Staerken = { hoerner: 0.9, fluegel: 0.8, muster: 0.6, farbe: 0.7, schwanz: 0.5, haltung: 0.5 };
+
+  it('beste Wahl → 1, schlechteste → 0, keine Wahl → 0', () => {
+    const beste = besteWahl(moment, richter, stark);
+    expect(momentQualitaet(moment, beste, richter, stark)).toBe(1);
+    expect(momentQualitaet(moment, 'farbe', richter, stark)).toBe(0);
+    expect(momentQualitaet(moment, null, richter, stark)).toBe(0);
+  });
+
+  it('der Blick des Richters zählt mit', () => {
+    // ohne Blickbonus wären die Hörner besser; mit Blick auf die Flügel kippt es
+    expect(besteWahl({ ...moment, blick: 'hoerner' }, richter, stark)).toBe('hoerner');
+    const gleich: Staerken = { ...stark, hoerner: 0.8 };
+    expect(besteWahl(moment, richter, gleich)).toBe('fluegel');
+  });
+
+  it('ein schwächerer Drache kann dieselbe Qualität erreichen (Skalierung der Stärken egal)', () => {
+    fc.assert(
+      fc.property(
+        fc.record(Object.fromEntries(SCHAU_MERKMALE.map((m) => [m, fc.double({ min: 0.05, max: 1, noNaN: true })])) as Record<SchauMerkmal, fc.Arbitrary<number>>),
+        fc.double({ min: 0.1, max: 1, noNaN: true }),
+        fc.constantFrom(...moment.optionen),
+        (s, faktor, wahl) => {
+          const schwach = Object.fromEntries(SCHAU_MERKMALE.map((m) => [m, s[m] * faktor])) as Staerken;
+          return Math.abs(momentQualitaet(moment, wahl, richter, s) - momentQualitaet(moment, wahl, richter, schwach)) < 1e-9;
+        },
+      ),
+    );
+  });
+
+  it('Stärken aus dem Aussehen liegen in [0, 1]; ohne Flügel keine Flügelstärke', () => {
+    for (const art of ARTEN) {
+      for (const w of Object.values(staerkenAusAussehen(REFERENZ_AUSSEHEN[art]))) {
+        expect(w).toBeGreaterThanOrEqual(0);
+        expect(w).toBeLessThanOrEqual(1);
+      }
+    }
+    expect(staerkenAusAussehen(REFERENZ_AUSSEHEN.lindwurm).fluegel).toBe(0);
+  });
+});
+
+describe('Ringvorführung: Gesamtwertung', () => {
+  it('perfektes Spiel → p = 1, nichts tun → p = 0', () => {
+    for (const art of ARTEN) {
+      const prog = programm(art, 20, 5);
+      const beste = prog.momente.map((m) => besteWahl(m, prog.richter, prog.staerken));
+      expect(werteSchauAus(prog, prog.schlaege, beste).p).toBe(1);
+      expect(werteSchauAus(prog, [], []).p).toBe(0);
+    }
+  });
+
+  it('p ist monoton in beiden Teilwerten und liegt in [0, 1]', () => {
+    fc.assert(
+      fc.property(fc.double({ min: 0, max: 1, noNaN: true }), fc.double({ min: 0, max: 1, noNaN: true }), fc.double({ min: 0, max: 0.5, noNaN: true }), (r, pr, d) => {
+        const p = schauP(r, pr);
+        return p >= 0 && p <= 1 && schauP(Math.min(1, r + d), pr) >= p && schauP(r, Math.min(1, pr + d)) >= p;
+      }),
+    );
+  });
+
+  it('Kalibrierung: gut ≈ 0,9, durchschnittlich ≈ 0,5, schwach deutlich darunter', () => {
+    const mittelwert = (modus: 'gut' | 'mittel' | 'schwach'): number => {
+      let summe = 0;
+      let n = 0;
+      for (const art of ARTEN) {
+        for (let seed = 1; seed <= 12; seed++) {
+          const prog = programm(art, 30 + seed * 4, seed);
+          const e = simuliereEingaben(prog, modus, seed);
+          summe += werteSchauAus(prog, e.druecke, e.wahlen).p;
+          n++;
+        }
+      }
+      return summe / n;
+    };
+    const gut = mittelwert('gut');
+    const mittel = mittelwert('mittel');
+    const schwach = mittelwert('schwach');
+    expect(gut).toBeGreaterThan(0.8);
+    expect(mittel).toBeGreaterThan(0.4);
+    expect(mittel).toBeLessThan(0.65);
+    expect(schwach).toBeLessThan(0.4);
+    expect(gut).toBeGreaterThan(mittel);
+    expect(mittel).toBeGreaterThan(schwach);
+  });
+});

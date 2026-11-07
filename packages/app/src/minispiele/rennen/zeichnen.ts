@@ -1,0 +1,367 @@
+/**
+ * Zeichnet das Rennen (Canvas 2D, logische Größe 960 × 540) als gemalte Seitenansicht:
+ * Morgenhimmel, Bergketten mit Parallaxe, Tore aus Wimpelstangen, Thermiksäulen,
+ * Schrittmacher mit Windschatten und der eigene Drache.
+ */
+import { RENNEN, type RennZustand, type Strecke, WELT_HOEHE, imWindschatten, linienHoehe } from './logik.ts';
+
+export const BREITE = 960;
+export const HOEHE = 540;
+/** Logische Pixel je Welteinheit. */
+const S = HOEHE / WELT_HOEHE;
+/** Bildschirmposition des eigenen Drachen (logische Pixel). */
+const DRACHE_X = 270;
+
+export interface Sprite {
+  bild: CanvasImageSource;
+  breite: number;
+  hoehe: number;
+}
+
+export interface RennBild {
+  /** Rennzeit in s (negativ: Countdown). */
+  zeit: number;
+  zustand: RennZustand;
+  strecke: Strecke;
+  reise: number;
+  sprite: Sprite | null;
+  rivale: Sprite | null;
+  bewegung: boolean;
+  /** Banner in der Bildmitte (z. B. „Ziel!“). */
+  banner: string | null;
+}
+
+const glatt = (u: number): number => {
+  const x = Math.max(0, Math.min(1, u));
+  return x * x * (3 - 2 * x);
+};
+
+function huegel(x: number, saat: number, hoehe: number): number {
+  return (
+    Math.sin(x * 0.0021 + saat) * hoehe * 0.5 +
+    Math.sin(x * 0.0053 + saat * 2.3) * hoehe * 0.3 +
+    Math.sin(x * 0.0131 + saat * 0.7) * hoehe * 0.12
+  );
+}
+
+function landschaft(ctx: CanvasRenderingContext2D, kameraX: number, zeit: number): void {
+  // Himmel
+  const himmel = ctx.createLinearGradient(0, 0, 0, HOEHE);
+  himmel.addColorStop(0, '#b9d6dc');
+  himmel.addColorStop(0.55, '#ecdfc4');
+  himmel.addColorStop(1, '#f3d2a4');
+  ctx.fillStyle = himmel;
+  ctx.fillRect(0, 0, BREITE, HOEHE);
+
+  // Sonne
+  const sonne = ctx.createRadialGradient(780, 110, 10, 780, 110, 120);
+  sonne.addColorStop(0, 'rgba(255, 244, 214, 1)');
+  sonne.addColorStop(0.35, 'rgba(255, 230, 180, 0.7)');
+  sonne.addColorStop(1, 'rgba(255, 230, 180, 0)');
+  ctx.fillStyle = sonne;
+  ctx.fillRect(640, 0, 280, 260);
+
+  // Wolken
+  ctx.fillStyle = 'rgba(255, 252, 244, 0.8)';
+  const wolkenAbstand = 520;
+  const wolkenX = kameraX * 0.12 + zeit * 6;
+  for (let i = Math.floor(wolkenX / wolkenAbstand) - 1; i < Math.floor(wolkenX / wolkenAbstand) + 3; i++) {
+    const x = i * wolkenAbstand - wolkenX + ((i * 137) % 200);
+    const y = 60 + ((i * 71) % 90);
+    for (const [dx, dy, r] of [[0, 0, 28], [30, -10, 34], [62, 0, 26], [28, 10, 30]] as const) {
+      ctx.beginPath();
+      ctx.arc(x + dx, y + dy, r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
+  // Bergketten (fern → nah)
+  // Luftperspektive: ferne Ketten blass und bläulich, nahe Hügel satter
+  const ketten: [number, number, number, string][] = [
+    [0.12, 340, 80, '#c9cdd6'],
+    [0.25, 385, 60, '#b4bea0'],
+    [0.45, 430, 45, '#9fb07a'],
+    [0.7, 480, 30, '#87a062'],
+  ];
+  for (const [parallaxe, basis, hoehe, farbe] of ketten) {
+    ctx.fillStyle = farbe;
+    ctx.beginPath();
+    ctx.moveTo(0, HOEHE);
+    for (let sx = 0; sx <= BREITE + 8; sx += 8) {
+      const wx = kameraX * parallaxe + sx;
+      ctx.lineTo(sx, basis - hoehe - huegel(wx, parallaxe * 10, hoehe));
+    }
+    ctx.lineTo(BREITE, HOEHE);
+    ctx.closePath();
+    ctx.fill();
+  }
+}
+
+function boden(ctx: CanvasRenderingContext2D, kameraX: number): void {
+  const y = RENNEN.boden * S + 22;
+  ctx.fillStyle = '#6f8a4c';
+  ctx.fillRect(0, y, BREITE, HOEHE - y);
+  ctx.fillStyle = '#5b7540';
+  for (let i = Math.floor(kameraX / 40); i < Math.floor(kameraX / 40) + 26; i++) {
+    const sx = i * 40 - kameraX;
+    ctx.beginPath();
+    ctx.moveTo(sx, y);
+    ctx.lineTo(sx + 5, y - 7 - (i % 3) * 2);
+    ctx.lineTo(sx + 10, y);
+    ctx.fill();
+  }
+}
+
+function thermiken(ctx: CanvasRenderingContext2D, b: RennBild, kameraX: number): void {
+  for (const t of b.strecke.thermiken) {
+    const x0 = (t.x0 - kameraX) * S;
+    const x1 = (t.x1 - kameraX) * S;
+    if (x1 < -20 || x0 > BREITE + 20) continue;
+    const oben = (t.mitte - t.hoehe / 2) * S;
+    const unten = (t.mitte + t.hoehe / 2) * S;
+    const saeule = ctx.createLinearGradient(0, oben, 0, HOEHE);
+    saeule.addColorStop(0, 'rgba(233, 164, 106, 0.32)');
+    saeule.addColorStop(1, 'rgba(233, 164, 106, 0.08)');
+    ctx.fillStyle = saeule;
+    ctx.beginPath();
+    ctx.roundRect(x0, oben, x1 - x0, unten - oben, 26);
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(168, 64, 28, 0.35)';
+    ctx.setLineDash([6, 6]);
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+    ctx.setLineDash([]);
+    // aufsteigende Winkel als Zeichen (nicht nur Farbe)
+    ctx.strokeStyle = 'rgba(168, 64, 28, 0.55)';
+    ctx.lineWidth = 2.5;
+    const versatz = b.bewegung ? (b.zeit * 40) % 36 : 0;
+    for (let y = unten - 10 - versatz; y > oben + 8; y -= 36) {
+      for (let x = x0 + 22; x < x1 - 14; x += 44) {
+        ctx.beginPath();
+        ctx.moveTo(x - 8, y + 6);
+        ctx.lineTo(x, y - 2);
+        ctx.lineTo(x + 8, y + 6);
+        ctx.stroke();
+      }
+    }
+    ctx.fillStyle = '#7d2c10';
+    ctx.font = '700 14px "Atkinson Hyperlegible Next Variable", sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'bottom';
+    ctx.fillText('Thermik', (x0 + x1) / 2, oben - 4);
+  }
+}
+
+function tore(ctx: CanvasRenderingContext2D, b: RennBild, kameraX: number): void {
+  const z = b.zustand;
+  b.strecke.tore.forEach((tor, i) => {
+    const x = (tor.x - kameraX) * S;
+    if (x < -40 || x > BREITE + 40) return;
+    const oben = (tor.mitte - tor.luecke / 2) * S;
+    const unten = (tor.mitte + tor.luecke / 2) * S;
+    const naechstes = i === z.naechstesTor;
+    const ergebnis = z.tore[i];
+
+    // Torlinie
+    ctx.strokeStyle = naechstes ? 'rgba(201, 154, 58, 0.95)' : 'rgba(122, 87, 20, 0.45)';
+    ctx.lineWidth = naechstes ? 4 : 2;
+    ctx.setLineDash([8, 7]);
+    ctx.beginPath();
+    ctx.moveTo(x, oben);
+    ctx.lineTo(x, unten);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    if (naechstes) {
+      ctx.fillStyle = 'rgba(255, 236, 170, 0.22)';
+      ctx.fillRect(x - 16, oben, 32, unten - oben);
+    }
+
+    // Wimpelstangen
+    for (const [y0, y1, richtung] of [[oben, oben - 64, -1], [unten, unten + 64, 1]] as const) {
+      ctx.strokeStyle = '#6b4a2b';
+      ctx.lineWidth = 6;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(x, y0);
+      ctx.lineTo(x, y1);
+      ctx.stroke();
+      ctx.fillStyle = '#c99a3a';
+      ctx.beginPath();
+      ctx.arc(x, y0, 6, 0, Math.PI * 2);
+      ctx.fill();
+      const wehen = b.bewegung ? Math.sin(b.zeit * 6 + i) * 3 : 0;
+      ctx.fillStyle = naechstes ? '#a8401c' : '#b98a5e';
+      ctx.beginPath();
+      const fy = y1 + (richtung === -1 ? 0 : -22);
+      ctx.moveTo(x + 3, fy);
+      ctx.lineTo(x + 30 + wehen, fy + 11);
+      ctx.lineTo(x + 3, fy + 22);
+      ctx.closePath();
+      ctx.fill();
+    }
+    ctx.lineCap = 'butt';
+
+    // Nummer bzw. Ergebnis als Zeichen
+    const beschriftungY = oben - 76;
+    ctx.font = '700 15px "Atkinson Hyperlegible Next Variable", sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'bottom';
+    if (ergebnis === 'durch') {
+      ctx.fillStyle = '#2f4419';
+      ctx.fillText(`✓ ${i + 1}`, x, beschriftungY);
+    } else if (ergebnis === 'verpasst') {
+      ctx.fillStyle = '#a1261b';
+      ctx.fillText(`✗ ${i + 1}`, x, beschriftungY);
+    } else {
+      ctx.fillStyle = naechstes ? '#7d2c10' : '#5b4936';
+      ctx.fillText(`Tor ${i + 1}`, x, beschriftungY);
+    }
+  });
+}
+
+function ziel(ctx: CanvasRenderingContext2D, b: RennBild, kameraX: number): void {
+  const x = (b.strecke.laenge - kameraX) * S;
+  if (x < -30 || x > BREITE + 30) return;
+  const feld = 14;
+  for (let y = 0; y < RENNEN.boden * S + 22; y += feld) {
+    for (let k = 0; k < 2; k++) {
+      ctx.fillStyle = (Math.floor(y / feld) + k) % 2 === 0 ? '#2a1f16' : '#fbf6ea';
+      ctx.fillRect(x + k * feld - feld, y, feld, feld);
+    }
+  }
+  ctx.fillStyle = '#2a1f16';
+  ctx.font = '700 18px "Fraunces Variable", Georgia, serif';
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'top';
+  ctx.fillText('Ziel', x + 20, 16);
+}
+
+function drache(
+  ctx: CanvasRenderingContext2D,
+  sprite: Sprite,
+  x: number,
+  y: number,
+  neigung: number,
+  alpha: number,
+  flattern: number,
+): void {
+  const b = sprite.breite * 0.85 * S;
+  const h = sprite.hoehe * 0.85 * S;
+  ctx.save();
+  ctx.globalAlpha = alpha;
+  ctx.translate(x, y);
+  ctx.rotate(neigung);
+  ctx.scale(1, 1 + flattern * 0.03);
+  ctx.drawImage(sprite.bild, -b * 0.55, -h * 0.55, b, h);
+  ctx.restore();
+}
+
+function windschattenSpur(ctx: CanvasRenderingContext2D, b: RennBild, kameraX: number): void {
+  const z = b.zustand;
+  const rx = (z.rivaleX - kameraX) * S;
+  const ry = linienHoehe(b.strecke, z.rivaleX) * S;
+  const drin = imWindschatten(b.strecke, z);
+  const von = rx - RENNEN.windschattenDx[1] * S;
+  const bis = rx - RENNEN.windschattenDx[0] * S;
+  if (bis < -10 || von > BREITE + 10) return;
+  ctx.strokeStyle = drin ? 'rgba(255, 255, 255, 0.9)' : 'rgba(255, 255, 255, 0.5)';
+  ctx.lineWidth = drin ? 3 : 2;
+  const versatz = b.bewegung ? (b.zeit * 160) % 40 : 0;
+  for (const dy of [-34, -12, 12, 34]) {
+    ctx.setLineDash([22, 18]);
+    ctx.lineDashOffset = versatz;
+    ctx.beginPath();
+    for (let x = von; x <= bis; x += 10) {
+      const welle = Math.sin((x + dy * 3) * 0.05) * 3;
+      if (x === von) ctx.moveTo(x, ry + dy + welle);
+      else ctx.lineTo(x, ry + dy + welle);
+    }
+    ctx.stroke();
+  }
+  ctx.setLineDash([]);
+  ctx.lineDashOffset = 0;
+}
+
+function geschwindigkeitsLinien(ctx: CanvasRenderingContext2D, x: number, y: number, zeit: number): void {
+  ctx.strokeStyle = 'rgba(255, 250, 238, 0.85)';
+  ctx.lineWidth = 2.5;
+  ctx.lineCap = 'round';
+  for (let i = 0; i < 5; i++) {
+    const versatz = ((zeit * 900 + i * 53) % 90) - 45;
+    const yy = y - 30 + i * 15;
+    ctx.beginPath();
+    ctx.moveTo(x - 90 - versatz, yy);
+    ctx.lineTo(x - 140 - versatz, yy);
+    ctx.stroke();
+  }
+  ctx.lineCap = 'butt';
+}
+
+function erschoepfung(ctx: CanvasRenderingContext2D, x: number, y: number, zeit: number): void {
+  ctx.fillStyle = 'rgba(120, 110, 100, 0.45)';
+  for (let i = 0; i < 4; i++) {
+    const u = (zeit * 1.2 + i * 0.25) % 1;
+    ctx.beginPath();
+    ctx.arc(x - 60 - u * 60, y - 20 - u * 30, 6 + u * 10, 0, Math.PI * 2);
+    ctx.fill();
+  }
+}
+
+export function zeichneRennen(ctx: CanvasRenderingContext2D, massstab: number, b: RennBild): void {
+  ctx.setTransform(massstab, 0, 0, massstab, 0, 0);
+  const z = b.zustand;
+  const kameraX = z.x - DRACHE_X / S;
+  landschaft(ctx, kameraX * S, b.zeit);
+  thermiken(ctx, b, kameraX);
+  boden(ctx, kameraX * S);
+  ziel(ctx, b, kameraX);
+  tore(ctx, b, kameraX);
+  windschattenSpur(ctx, b, kameraX);
+
+  // Schrittmacher
+  if (b.rivale) {
+    const rx = (z.rivaleX - kameraX) * S;
+    const ry = linienHoehe(b.strecke, z.rivaleX) * S;
+    if (rx > -150 && rx < BREITE + 150) {
+      drache(ctx, b.rivale, rx, ry, 0, 0.9, b.bewegung ? Math.sin(b.zeit * 9) : 0);
+      ctx.fillStyle = '#4a321c';
+      ctx.font = '600 13px "Atkinson Hyperlegible Next Variable", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'bottom';
+      ctx.fillText('Schrittmacher', rx, ry - 52);
+    }
+  }
+
+  // Eigener Drache
+  const px = DRACHE_X;
+  const py = z.y * S;
+  if (z.sprintet) geschwindigkeitsLinien(ctx, px, py, b.zeit);
+  if (z.erschoepft) erschoepfung(ctx, px, py, b.zeit);
+  if (b.sprite) {
+    const neigung = Math.atan2(z.vy, z.tempo) * 0.8;
+    drache(ctx, b.sprite, px, py, neigung, 1, b.bewegung ? Math.sin(b.zeit * (z.sprintet ? 16 : 10)) : 0);
+  } else {
+    ctx.fillStyle = '#a8401c';
+    ctx.beginPath();
+    ctx.ellipse(px, py, 40, 16, 0, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  // Countdown bzw. Banner
+  const text = b.zeit < 0 ? String(Math.ceil(-b.zeit)) : b.zeit < 0.8 ? 'Los!' : b.banner;
+  if (text) {
+    const a = b.zeit >= 0 && b.zeit < 0.8 ? 1 - glatt(b.zeit / 0.8) : 1;
+    ctx.globalAlpha = a;
+    ctx.font = '700 80px "Fraunces Variable", Georgia, serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.lineWidth = 7;
+    ctx.strokeStyle = 'rgba(74, 50, 28, 0.85)';
+    ctx.fillStyle = '#fbf6ea';
+    ctx.strokeText(text, BREITE / 2, HOEHE / 2 - 30);
+    ctx.fillText(text, BREITE / 2, HOEHE / 2 - 30);
+    ctx.globalAlpha = 1;
+  }
+}
+
+export { DRACHE_X, S as WELT_MASSSTAB };

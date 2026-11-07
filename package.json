@@ -8,7 +8,7 @@
   "scripts": {
     "test": "vitest run",
     "test:watch": "vitest",
-    "typecheck": "tsc -p packages/kern && tsc -p packages/darstellung"
+    "typecheck": "tsc -p packages/kern && tsc -p packages/darstellung && npm run -w packages/app check"
   },
   "devDependencies": {
     "fast-check": "^4.10.2",

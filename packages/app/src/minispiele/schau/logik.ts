@@ -1,0 +1,373 @@
+/**
+ * Ringvorführung (Schau-Minispiel) – reine Logik ohne DOM.
+ *
+ * Ablauf: Vorlauf, dann vier Laufabschnitte im Wechsel mit vier Präsentationsmomenten.
+ * - Ringlauf: Der Spieler hält den Takt des Drachen. Wenig Gelassenheit → unruhiger,
+ *   ungleichmäßiger Takt (schwerer zu treffen).
+ * - Präsentation: In jedem Moment wählt der Spieler eine von drei Stärken. Wertvoll ist,
+ *   was der eigene Drache gut kann, was der Richter mag und worauf er gerade schaut.
+ *
+ * `p` misst die Ausführung relativ zum eigenen Drachen: Jeder Moment wird zwischen der
+ * schlechtesten und der besten Wahl DIESES Drachen normiert, der Rhythmus hängt nicht vom
+ * Aussehen ab. Ein schlichter Drache kann also p = 1 erreichen – den Basiswert ändert das nicht.
+ */
+import { type Aussehen, type Zufall, erzeugeZufall } from '@drachen/kern';
+import { type Leistungswerte, type Testmodus, auf01, wert } from '../typen.ts';
+
+// ------------------------------------------------------------------ Merkmale und Richter
+
+export type SchauMerkmal = 'hoerner' | 'fluegel' | 'muster' | 'farbe' | 'schwanz' | 'haltung';
+
+export const SCHAU_MERKMALE: readonly SchauMerkmal[] = ['hoerner', 'fluegel', 'muster', 'farbe', 'schwanz', 'haltung'];
+
+export const MERKMAL_INFO: Readonly<Record<SchauMerkmal, { name: string; symbol: string; geste: string }>> = {
+  hoerner: { name: 'Hörner', symbol: 'horn', geste: 'Kopf heben' },
+  fluegel: { name: 'Flügel', symbol: 'fluegel', geste: 'Flügel spreizen' },
+  muster: { name: 'Muster', symbol: 'muster', geste: 'Flanke zeigen' },
+  farbe: { name: 'Farbe', symbol: 'farbe', geste: 'ins Licht drehen' },
+  schwanz: { name: 'Schwanz', symbol: 'schwanz', geste: 'Schwanz fächern' },
+  haltung: { name: 'Haltung', symbol: 'haltung', geste: 'stolz stillstehen' },
+};
+
+/** Stärke je Merkmal, 0–1. */
+export type Staerken = Readonly<Record<SchauMerkmal, number>>;
+
+export interface Richter {
+  name: string;
+  /** Vorliebe je Merkmal, 0–1. */
+  vorlieben: Readonly<Record<SchauMerkmal, number>>;
+  /** Kennt der Spieler die Vorlieben? Dann zeigt das Spiel sie als Hinweis. */
+  bekannt: boolean;
+}
+
+export interface Moment {
+  /** Beginn in s ab Spielstart. */
+  beginn: number;
+  /** Entscheidungszeit in s. */
+  dauer: number;
+  /** Worauf der Richter in diesem Moment achtet (Hinweis im Spiel). */
+  blick: SchauMerkmal;
+  /** Drei Wahlmöglichkeiten. */
+  optionen: readonly SchauMerkmal[];
+}
+
+export interface Abschnitt {
+  beginn: number;
+  ende: number;
+}
+
+export interface Programm {
+  /** Taktschläge in s ab Spielstart, aufsteigend. */
+  schlaege: readonly number[];
+  abschnitte: readonly Abschnitt[];
+  momente: readonly Moment[];
+  /** Spielende in s. */
+  ende: number;
+  richter: Richter;
+  /** Unruhe des Drachen, 0 (gelassen) bis 1 (sehr unruhig). */
+  unruhe: number;
+  staerken: Staerken;
+}
+
+/** Stellschrauben (Balancing). */
+export const SCHAU = {
+  vorlauf: 3,
+  abschnitte: 4,
+  schlaegeJeAbschnitt: 8,
+  /** Abstand zweier Schritte bei ruhigem Drachen in s. */
+  grundtakt: 0.66,
+  kuerzesterTakt: 0.42,
+  momentDauer: 4,
+  /** Reaktion des Richters nach dem Moment. */
+  momentPause: 1,
+  /** Ein Druck zählt nur innerhalb dieses Abstands zu einem Schritt (s). */
+  fenster: 0.22,
+  /** Trefferstufen: höchste Abweichung (s) → Punkte. */
+  stufen: [
+    { bis: 0.045, punkte: 1, name: 'Perfekt' },
+    { bis: 0.09, punkte: 0.75, name: 'Gut' },
+    { bis: 0.15, punkte: 0.4, name: 'Knapp' },
+    { bis: 0.22, punkte: 0.15, name: 'Ungenau' },
+  ],
+  /** Abzug je Druck ohne Schritt (verhindert Dauerdrücken). */
+  fehltrittAbzug: 0.5,
+  gewichtRhythmus: 0.55,
+  /**
+   * Kalibrierkurve p = q^k: Ziel laut wettbewerbe.md – durchschnittlicher Spieler ≈ 0,5,
+   * geübter ≈ 0,8. Mit den simulierten Profilen ergibt k = 1,3 etwa 0,9 / 0,55 / 0,3.
+   * Feinabstimmung nach Spieltests.
+   */
+  kalibrierung: 1.3,
+  /** Wert einer Wahl: Stärke × (Grund + Vorliebe + Blickbonus). */
+  wahlGrund: 0.3,
+  blickBonus: 0.6,
+} as const;
+
+const RICHTER_NAMEN = [
+  'Richterin Ammerland',
+  'Richter Quendel',
+  'Richterin von Hagedorn',
+  'Richter Brakenfels',
+  'Richterin Silberfeld',
+  'Richter Moosbach',
+];
+
+// ------------------------------------------------------------------ Drache → Stärken
+
+/** Unruhe aus Gelassenheit (0–100): ab 80 ganz ruhig, bei 10 und weniger maximal unruhig. */
+export function unruheAusGelassenheit(gelassenheit: number): number {
+  return auf01((80 - gelassenheit) / 70);
+}
+
+/** Merkmale, die der Drache überhaupt zeigen kann (keine Flügel → nichts zu spreizen). */
+export function verfuegbareMerkmale(aussehen: Aussehen): SchauMerkmal[] {
+  return SCHAU_MERKMALE.filter((m) => {
+    if (m === 'fluegel') return aussehen.fluegel >= 0.35;
+    if (m === 'hoerner') return aussehen.hornLaenge >= 10;
+    return true;
+  });
+}
+
+/**
+ * Vorläufige Stärken aus dem Aussehen (0–1).
+ * TODO(Spielzustand-API): durch die Schaubewertung des Kerns (Rassestandard) ersetzen; die
+ * Komponente nimmt dafür `staerken` als Eingabe entgegen.
+ */
+export function staerkenAusAussehen(aussehen: Aussehen, werte: Leistungswerte = {}): Staerken {
+  return {
+    hoerner: auf01((aussehen.hornLaenge / 70) * (aussehen.hornTyp === 'stummel' ? 0.6 : 1)),
+    fluegel: auf01((aussehen.fluegel - 0.2) / 1.1),
+    muster: auf01(aussehen.muster.kontrast / 0.6),
+    farbe: auf01(0.2 + aussehen.farbe.s * 0.55 + aussehen.schillern * 1.2),
+    schwanz: auf01((aussehen.schwanzSpitze === 'keine' ? 0.15 : 0.45) + (aussehen.schwanzLaenge - 150) / 400),
+    haltung: auf01((wert(werte, 'gelassenheit') + wert(werte, 'mut')) / 200),
+  };
+}
+
+/** Richter mit zufälligen Vorlieben: zwei Lieblingsmerkmale, eine Abneigung. */
+export function erzeugeRichter(zufall: Zufall, bekannt = true): Richter {
+  const reihenfolge = mischen(zufall, SCHAU_MERKMALE);
+  const vorlieben = {} as Record<SchauMerkmal, number>;
+  reihenfolge.forEach((m, i) => {
+    if (i < 2) vorlieben[m] = 0.85 + 0.15 * zufall.zahl();
+    else if (i === reihenfolge.length - 1) vorlieben[m] = 0.15 * zufall.zahl();
+    else vorlieben[m] = 0.35 + 0.25 * zufall.zahl();
+  });
+  return { name: zufall.auswahl(RICHTER_NAMEN), vorlieben, bekannt };
+}
+
+function mischen<T>(zufall: Zufall, liste: readonly T[]): T[] {
+  const a = [...liste];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(zufall.zahl() * (i + 1));
+    [a[i], a[j]] = [a[j]!, a[i]!];
+  }
+  return a;
+}
+
+// ------------------------------------------------------------------ Programm
+
+export interface ProgrammOptionen {
+  aussehen: Aussehen;
+  werte: Leistungswerte;
+  seed: number;
+  richter?: Richter;
+  staerken?: Staerken;
+}
+
+/** Erzeugt den vollständigen, deterministischen Ablauf einer Vorführung. */
+export function erzeugeProgramm(o: ProgrammOptionen): Programm {
+  const zufall = erzeugeZufall(o.seed ^ 0x5c4a);
+  const richter = o.richter ?? erzeugeRichter(zufall.abzweigen());
+  const staerken = o.staerken ?? staerkenAusAussehen(o.aussehen, o.werte);
+  const unruhe = unruheAusGelassenheit(wert(o.werte, 'gelassenheit'));
+  const merkmale = verfuegbareMerkmale(o.aussehen);
+  const taktZufall = zufall.abzweigen();
+  const momentZufall = zufall.abzweigen();
+
+  const schlaege: number[] = [];
+  const abschnitte: Abschnitt[] = [];
+  const momente: Moment[] = [];
+  let t = SCHAU.vorlauf;
+  let faktor = 1;
+
+  for (let a = 0; a < SCHAU.abschnitte; a++) {
+    const beginn = t;
+    for (let s = 0; s < SCHAU.schlaegeJeAbschnitt; s++) {
+      schlaege.push(t);
+      // Tempo-Drift: Zufallsweg mit Rückstellkraft, Ausschlag wächst mit der Unruhe
+      faktor = 1 + (faktor - 1) * 0.8 + taktZufall.gauss() * 0.07 * unruhe;
+      faktor = Math.max(1 - 0.3 * unruhe, Math.min(1 + 0.3 * unruhe, faktor));
+      let abstand = SCHAU.grundtakt * faktor;
+      // Unruhige Drachen tänzeln: einzelne Schritte kommen deutlich früher oder später
+      if (taktZufall.chance(0.12 * unruhe)) abstand *= taktZufall.chance(0.5) ? 0.68 : 1.4;
+      t += Math.max(SCHAU.kuerzesterTakt, abstand);
+    }
+    abschnitte.push({ beginn, ende: t });
+    const blick = momentZufall.auswahl(merkmale);
+    const andere = mischen(momentZufall, merkmale.filter((m) => m !== blick));
+    // Meist steht das Merkmal im Blick des Richters zur Wahl, aber nicht immer
+    const optionen = momentZufall.chance(0.75) ? [blick, ...andere.slice(0, 2)] : andere.slice(0, 3);
+    momente.push({ beginn: t, dauer: SCHAU.momentDauer, blick, optionen: mischen(momentZufall, optionen) });
+    t += SCHAU.momentDauer + SCHAU.momentPause;
+  }
+
+  return { schlaege, abschnitte, momente, ende: t, richter, unruhe, staerken };
+}
+
+// ------------------------------------------------------------------ Rhythmus
+
+export interface Treffer {
+  /** Index des Schritts. */
+  schlag: number;
+  /** Abweichung in s (negativ = zu früh). */
+  abweichung: number;
+  punkte: number;
+  name: string;
+}
+
+export interface RhythmusAuswertung {
+  treffer: Treffer[];
+  /** Drücke ohne passenden Schritt. */
+  fehltritte: number;
+  /** Punkte je Schritt (0 = verpasst). */
+  punkte: number[];
+  qualitaet: number;
+}
+
+/** Trefferstufe zu einer Abweichung in s; `null`, wenn außerhalb des Fensters. */
+export function trefferStufe(abweichung: number): { punkte: number; name: string } | null {
+  const a = Math.abs(abweichung);
+  for (const s of SCHAU.stufen) if (a <= s.bis) return { punkte: s.punkte, name: s.name };
+  return null;
+}
+
+/**
+ * Ordnet Tastendrücke den Schritten zu (jeder Schritt höchstens einmal, nächster freier
+ * Schritt im Fenster) und bewertet den Rhythmus.
+ */
+export function werteRhythmusAus(schlaege: readonly number[], druecke: readonly number[]): RhythmusAuswertung {
+  const vergeben = new Array<boolean>(schlaege.length).fill(false);
+  const punkte = new Array<number>(schlaege.length).fill(0);
+  const treffer: Treffer[] = [];
+  let fehltritte = 0;
+  for (const d of [...druecke].sort((a, b) => a - b)) {
+    let bester = -1;
+    let besteAbw = Infinity;
+    for (let i = 0; i < schlaege.length; i++) {
+      if (vergeben[i]) continue;
+      const abw = d - schlaege[i]!;
+      if (Math.abs(abw) <= SCHAU.fenster && Math.abs(abw) < Math.abs(besteAbw)) {
+        bester = i;
+        besteAbw = abw;
+      }
+    }
+    const stufe = bester >= 0 ? trefferStufe(besteAbw) : null;
+    if (bester < 0 || !stufe) {
+      fehltritte++;
+      continue;
+    }
+    vergeben[bester] = true;
+    punkte[bester] = stufe.punkte;
+    treffer.push({ schlag: bester, abweichung: besteAbw, ...stufe });
+  }
+  const summe = punkte.reduce((a, b) => a + b, 0);
+  const qualitaet = schlaege.length ? auf01((summe - SCHAU.fehltrittAbzug * fehltritte) / schlaege.length) : 0;
+  return { treffer, fehltritte, punkte, qualitaet };
+}
+
+// ------------------------------------------------------------------ Präsentation
+
+/** Wert einer Wahl im Moment für diesen Drachen und diesen Richter. */
+export function wahlWert(merkmal: SchauMerkmal, moment: Moment, richter: Richter, staerken: Staerken): number {
+  const bonus = merkmal === moment.blick ? SCHAU.blickBonus : 0;
+  return staerken[merkmal] * (SCHAU.wahlGrund + richter.vorlieben[merkmal] + bonus);
+}
+
+/** Beste Wahl im Moment (für Tests, Testmodus und Auswertung). */
+export function besteWahl(moment: Moment, richter: Richter, staerken: Staerken): SchauMerkmal {
+  let beste = moment.optionen[0]!;
+  for (const m of moment.optionen) if (wahlWert(m, moment, richter, staerken) > wahlWert(beste, moment, richter, staerken)) beste = m;
+  return beste;
+}
+
+/**
+ * Qualität einer Wahl, normiert zwischen schlechtester (0) und bester (1) Option DIESES Drachen.
+ * Keine Wahl → 0. Sind alle Optionen gleich viel wert, zählt jede Wahl voll.
+ */
+export function momentQualitaet(moment: Moment, wahl: SchauMerkmal | null, richter: Richter, staerken: Staerken): number {
+  if (wahl === null || !moment.optionen.includes(wahl)) return 0;
+  const werte = moment.optionen.map((m) => wahlWert(m, moment, richter, staerken));
+  const min = Math.min(...werte);
+  const max = Math.max(...werte);
+  if (max - min < 1e-9) return 1;
+  return auf01((wahlWert(wahl, moment, richter, staerken) - min) / (max - min));
+}
+
+export function praesentationsQualitaet(programm: Programm, wahlen: readonly (SchauMerkmal | null)[]): number {
+  const { momente, richter, staerken } = programm;
+  if (momente.length === 0) return 0;
+  const summe = momente.reduce((s, m, i) => s + momentQualitaet(m, wahlen[i] ?? null, richter, staerken), 0);
+  return summe / momente.length;
+}
+
+// ------------------------------------------------------------------ Gesamtwertung
+
+/** Gesamtwertung aus Rhythmus- und Präsentationsqualität (je 0–1), mit Kalibrierkurve. */
+export function schauP(rhythmus: number, praesentation: number): number {
+  const q = SCHAU.gewichtRhythmus * auf01(rhythmus) + (1 - SCHAU.gewichtRhythmus) * auf01(praesentation);
+  return auf01(q) ** SCHAU.kalibrierung;
+}
+
+export interface SchauAuswertung {
+  p: number;
+  rhythmus: RhythmusAuswertung;
+  praesentation: number;
+}
+
+export function werteSchauAus(programm: Programm, druecke: readonly number[], wahlen: readonly (SchauMerkmal | null)[]): SchauAuswertung {
+  const rhythmus = werteRhythmusAus(programm.schlaege, druecke);
+  const praesentation = praesentationsQualitaet(programm, wahlen);
+  return { p: schauP(rhythmus.qualitaet, praesentation), rhythmus, praesentation };
+}
+
+// ------------------------------------------------------------------ Simulierter Spieler
+
+export interface SimulierteEingaben {
+  druecke: number[];
+  wahlen: (SchauMerkmal | null)[];
+  /** Zeitpunkt der Wahl je Moment (s). */
+  wahlZeiten: number[];
+}
+
+/** Profile des simulierten Spielers (Kalibrierung: „mittel“ ≈ durchschnittlicher Spieler). */
+export const SIM_PROFILE: Readonly<Record<Testmodus, { streuung: number; auslassen: number; richtig: number; extra: number }>> = {
+  gut: { streuung: 0.035, auslassen: 0.02, richtig: 0.95, extra: 0 },
+  mittel: { streuung: 0.08, auslassen: 0.1, richtig: 0.5, extra: 0.04 },
+  schwach: { streuung: 0.13, auslassen: 0.25, richtig: 0.2, extra: 0.1 },
+};
+
+/**
+ * Simulierte Eingaben für Testmodus und Kalibrierung. Unruhige Drachen machen auch den
+ * simulierten Spieler ungenauer.
+ */
+export function simuliereEingaben(programm: Programm, modus: Testmodus, seed: number): SimulierteEingaben {
+  const z = erzeugeZufall(seed ^ 0x7e57);
+  const profil = SIM_PROFILE[modus];
+  const streuung = profil.streuung * (1 + 0.6 * programm.unruhe);
+  const druecke: number[] = [];
+  programm.schlaege.forEach((s, i) => {
+    if (!z.chance(profil.auslassen)) druecke.push(s + z.gauss() * streuung);
+    // gelegentlich ein überzähliger Druck zwischen zwei Schritten
+    const naechster = programm.schlaege[i + 1] ?? s + 0.8;
+    if (z.chance(profil.extra)) druecke.push((s + naechster) / 2);
+  });
+  const wahlen: (SchauMerkmal | null)[] = [];
+  const wahlZeiten: number[] = [];
+  for (const m of programm.momente) {
+    const richtig = z.chance(profil.richtig);
+    wahlen.push(richtig ? besteWahl(m, programm.richter, programm.staerken) : z.auswahl(m.optionen));
+    wahlZeiten.push(m.beginn + 0.8 + z.zahl() * 1.5);
+  }
+  return { druecke, wahlen, wahlZeiten };
+}

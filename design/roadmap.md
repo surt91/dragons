@@ -56,7 +56,7 @@ Ein kleiner, aber vollständiger Spielausschnitt:
 Nach dem ersten Anspielen des Vertical Slice beschlossen ([ADR 0007](entscheidungen/0007-wenige-drachen-tiefe-bindung.md), [ADR 0008](entscheidungen/0008-begehbares-gestuet-raumansichten.md), [ADR 0009](entscheidungen/0009-technik-nach-neuausrichtung.md)). Ziel ist ein **zweiter Vertical Slice**: derselbe Inhalt wie Phase 3, aber mit wenigen Drachen, persönlicher Zuwendung und in Raumansichten spielbar.
 
 - [x] Konzept aktualisieren: [Vision](00-vision.md), [Drachenleben](systeme/drachenleben.md), [Raumansichten](oberflaeche/raumansichten.md), Systemdokumente
-- [ ] Spike Raumansichten: Übersicht mit Ausbaustufen, Labor und Stall mit dynamischen Requisiten (`prototypen/spikes/raumansicht/`)
+- [x] Spike Raumansichten: Übersicht mit Ausbaustufen und Jahreszeiten, Labor und Stall mit dynamischen Requisiten ([Befunde](oberflaeche/raumansichten.md#befunde-aus-dem-spike-2026-11-07))
 - Der Slice nutzt nur den klassischen Start; Spielstart-Optionen und Künstler folgen im Kern-1.0.
 - [ ] Kern:
   - neue Zahlen: 3 Boxen, Start mit Paar und Ei, Gelege 1–3, Legepause, Zuchtreife nach einem Jahr, Lebensdauer
@@ -64,11 +64,12 @@ Nach dem ersten Anspielen des Vertical Slice beschlossen ([ADR 0007](entscheidun
   - Eigenheiten und Vorlieben (erster Katalog mit etwa 12 Einträgen)
   - Erfahrung je Disziplin, Lebensbuch, Wochenbericht als Briefe, Sonnenwiese
 - [ ] Darstellung: Posen (liegend, schlafend, fressend, fliegend, laufend), Animation (Flügelschlag im Rennen), Eier mit Schalenfarbe aus den Genen, Porträt-Ausschnitt
-- [ ] Werkzeug `werkzeuge/raeume/` und Grundausstattung an Bildern:
+- [ ] Werkzeug `werkzeuge/raeume/` (aus dem Spike übernehmen: Prompts als Daten, Varianten per Bearbeitung, Nieten-Filter, Kontaktbogen) und Grundausstattung an Bildern:
   - Übersicht (Sommer, Winter), Stall, Bruthaus, Labor, Kontor, Stadt
   - Gebäude der Stufen 1–2, Geräte und Wissenschaftler des Slice, Futtertröge
 - [ ] App:
-  - Bühne (Skalierung, Ebenen, Hotspots, Statuszeile, Mauszeiger), Raumbeschreibungen als Daten, Fenster im 90er-Stil
+  - Bühne (Skalierung, Ebenen, Hotspots, Prioritätsmasken, Panorama, Statuszeile, Mauszeiger), Raumbeschreibungen als Daten, Fenster im 90er-Stil
+  - Editor-Modus der Bühne für Anker, Masken und Hotspots
   - die bisherigen Seiten werden Fenster in Räumen ([Umbau](oberflaeche/raumansichten.md#umbau-der-bestehenden-app))
   - Barrierefreiheit: Hotspots hervorheben, Tastatur, Hotspot-Liste
 

@@ -68,13 +68,14 @@ Vorschläge zum Antippen helfen beim Formulieren: rustikal, elegant, verwunschen
 Die Räume sind Bühnen mit **Ankerplätzen** für Geräte, Boxen, Tröge und Drachen ([Raumansichten](../oberflaeche/raumansichten.md#technischer-aufbau-kurzfassung)). Die Raumbeschreibung bleibt gleich, nur der Hintergrund ändert sich. Deshalb gilt:
 
 - **Erzeugung als Bearbeitung des Originals:**
-  - Der Standard-Hintergrund der Ausbaustufe dient als Referenz.
+  - Der Standard-Hintergrund der Ausbaustufe dient als Referenz. Das Verfahren ist im [Spike](../../prototypen/spikes/raumansicht/README.md) für Ausbaustufen und Jahreszeiten erprobt.
   - Die Anweisung lautet „Aufbau, Perspektive, Lage von Boxen, Tischen und freien Stellflächen beibehalten, nur Materialien, Farben und Dekoration ändern: …“.
   - Der Wunsch des Spielers wird in den Hausstil eingebettet: gemalt, Bilderbuch, Licht von oben links.
 - **Automatische Prüfung** jedes Entwurfs:
   - **Struktur:** Kantenbild bzw. Tiefe ähneln dem Original (Schwellenwert).
   - **Ankerzonen:** Die Flächen, auf denen Requisiten und Drachen stehen, bleiben ruhig und frei; es entstehen keine neuen Möbel an Ankerplätzen.
   - **Gebäude:** Die Grundfläche (Alpha-Maske) deckt sich weitgehend mit dem Original, damit Wege und Nachbargebäude passen.
+- Der Spike zeigt: Etwa 30–50 % der Bearbeitungen ändern fast nichts. Solche Nieten erkennt schon der Vergleich mit dem Original. Sie werden still verworfen und zählen nicht als Entwurf.
 - Entwürfe, die durchfallen, malt sie mit anderem Seed neu, höchstens dreimal. Bleibt es dabei, sagt die Malerin: „Damit bin ich nicht zufrieden“, und das Gold wird erstattet.
 - **2–3 Entwürfe zur Auswahl**, danach hängt das Bild. Im **Musterbuch** des Ateliers lassen sich alle früheren Fassungen und das Original wiederherstellen.
 

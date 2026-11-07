@@ -135,10 +135,23 @@ Siehe [ADR 0009](../entscheidungen/0009-technik-nach-neuausrichtung.md).
   };
   ```
 
-- Svelte rendert die Ebenen reaktiv aus dem Spielstand. Requisiten haben weiche Kontaktschatten. Der Hit-Test nutzt die Alphamaske des Sprites bzw. ein Polygon.
+- Svelte rendert die Ebenen reaktiv aus dem Spielstand. Requisiten haben weiche Kontaktschatten. Der Hit-Test nutzt die Alphamaske des Sprites bzw. ein Polygon. Die Datenstruktur des Spikes (`prototypen/spikes/raumansicht/raeume.js`) ist die Vorlage.
 - **Asset-Werkzeug** `werkzeuge/raeume/`:
   - Prompts als Daten, Seeds, Kontaktbogen
   - Varianten (Ausbaustufe, Jahreszeit) per Bildbearbeitung mit Referenz, damit die Komposition erhalten bleibt
+
+## Befunde aus dem Spike (2026-11-07)
+
+Der [Spike](../../prototypen/spikes/raumansicht/README.md) hat Gestütsübersicht, Labor und Stall mit Qwen-Image 2.1 erzeugt. Sie passen sich live an den Spielzustand an: gekaufte Geräte, Ausbaustufen, Jahreszeiten, Drachen aus dem Renderer, Futter im Trog. Ergebnis: **Die Pipeline trägt das Konzept.** Daraus folgen diese Regeln:
+
+- **Varianten immer als Bearbeitung der Basis:** Ausbaustufen (1 → 2 → 3) und Jahreszeiten (Sommer → Herbst, Winter) mit der vorigen Fassung als Referenz. So bleiben Identität und Perspektive erhalten; frei neu erzeugte Varianten driften.
+  - Nur etwa 50–70 % der Bearbeitungen treffen, der Rest ist fast das Original. Diese Nieten sortiert ein automatischer Vergleich mit der Referenz aus.
+- **Anker gehören zur Hintergrundvariante, nicht zum Raum:** Bearbeitete Innenräume verschieben Tische und Böden um bis zu etwa 20 px. Die Raumbeschreibung hält deshalb Anker je Ausbaustufe; bei Jahreszeiten (deckungsgleich) reicht ein Satz.
+- **Prioritätsmasken** – einige Polygone je Raum, die Bildteile (z. B. Boxenpfosten) über die Drachen legen – lösen Verdeckungen billig.
+- **Einheitlichkeit:** Kontaktschatten aus der Standfläche, leichte Farbangleichung der Sprites und ein Licht-Overlay je Raum sind nötig. Ohne sie wirken Drachen und Requisiten ausgeschnitten.
+- **Breite Räume als Panorama:** Die Bühne darf breiter sein als 1600 px und scrollt dann seitlich (Stall Stufe 3 mit 8 Boxen). Proportionen lassen sich per Prompt kaum steuern; der nächste Versuch ist eine grobe Blockout-Skizze als Referenzbild.
+- **Ein Maßstab für Drachen über alle Räume:** Der Spike musste den Drachen im Prachtstall kleiner skalieren als im Holzstall – das soll im Spiel nicht vorkommen. Jeder Hintergrund bekommt deshalb einen festen Weltmaßstab, an dem sich die Erzeugung ausrichtet.
+- **Anker-Editor:** Der Engpass ist Handarbeit, geschätzt 15–25 Stunden für alle Räume: Anker, Masken, Maßstab. Ein Editor-Modus der Bühne (Anker per Klick setzen, Masken und Hotspots als Polygone zeichnen, Raumbeschreibung schreiben) zahlt sich aus; Bauplätze und Tischflächen lassen sich teils per Farbsegmentierung vorbelegen.
 
 ## Asset-Bedarf (Schätzung für das Kern-1.0)
 
@@ -152,7 +165,7 @@ Siehe [ADR 0009](../entscheidungen/0009-technik-nach-neuausrichtung.md).
 | Ausflugs- und Abschiedsszenen | 15–25 |
 | **Summe** | **etwa 250–350** |
 
-Bei etwa 10 s je Bild und 2–3 Varianten sind das wenige GPU-Stunden. Den Aufwand machen Auswahl, Freistellen und das Abstimmen von Perspektive und Maßstab. Genau das prüft der Spike.
+Bei 4–15 s je Bild ist die GPU-Zeit kein Thema; der Spike brauchte für 123 Erzeugungen rund 14 Minuten. Qwen liefert echtes Alpha, Freistellen entfällt. Den Aufwand machen Auswahl, Anker, Masken und Maßstab (siehe Befunde). Der Spike schätzt grob 200–250 ausgewählte Bilder.
 
 ## Umbau der bestehenden App
 

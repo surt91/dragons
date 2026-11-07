@@ -13,6 +13,7 @@ Verbindliche Designentscheidungen im Format *Architecture Decision Record*: kurz
 | [0007](0007-wenige-drachen-tiefe-bindung.md) | Wenige Drachen, tiefe Bindung (ergänzt 0003) | angenommen | 2026-11-07 |
 | [0008](0008-begehbares-gestuet-raumansichten.md) | Präsentation: begehbares Gestüt in Raumansichten (90er-Stil) | angenommen | 2026-11-07 |
 | [0009](0009-technik-nach-neuausrichtung.md) | Technik nach der Neuausrichtung: Stack bleibt, Räume als Bühne im DOM | angenommen | 2026-11-07 |
+| [0010](0010-kuenstler-bilder-zur-laufzeit.md) | Optionaler Künstler: Bilder zur Laufzeit über einen eigenen ComfyUI-Server | angenommen | 2026-11-07 |
 
 ## Vorlage
 

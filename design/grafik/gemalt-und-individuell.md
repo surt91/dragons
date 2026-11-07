@@ -57,6 +57,8 @@ Der Generator rendert den Drachen exakt nach seinen Genen (Silhouette, Farben, M
 
 ### 3 – Porträt pro Individuum als Spielmechanik
 
+> Umgesetzt wird diese Option als optionaler **Künstler** mit eigenem ComfyUI-Server: [ADR 0010](../entscheidungen/0010-kuenstler-bilder-zur-laufzeit.md), [kuenstler.md](../systeme/kuenstler.md).
+
 Jeder Drache wird **einmal** gemalt und behält dieses Bild für immer. Er ist damit ein echtes Individuum mit eigenem Gemälde.
 
 - **Zeitpunkt passend zur Spielwelt:** Die KI-Generierung dauert so lange wie das Ausbrüten. Das Porträt ist also fertig, wenn das Ei schlüpft.

@@ -46,3 +46,6 @@ Lose Ideen, die noch keinen festen Platz im Design haben. Was übernommen wird, 
 - **Zeitung**: Der „Drachenkurier“ berichtet wöchentlich über Turniere, Moden und Rivalen – auch über Drachen aus eigener Zucht.
 - **Besuch**: Rivalen, die Gräfin oder Kinder aus dem Dorf besuchen das Gestüt und wollen einen bestimmten Drachen sehen.
 - **Fotoalbum**: Schnappschüsse besonderer Momente (erster Sieg, Schlupf) für das Lebensbuch.
+- **Wunschbilder mit Bezug zum Spiel**: Die Malerin schlägt von sich aus Motive vor, wenn etwas Besonderes passiert („Darf ich Glimmers ersten Sieg malen?“).
+- **Galerie-Abend**: Ab der Ausbaustufe Galerie lädt man Rivalen und Gäste zur Ausstellung ein; rein kosmetisches Ereignis mit Briefen und Kommentaren.
+- **Umlackierte Requisiten**: Beim Umdekorieren auch Geräte, Tröge und Boxen im neuen Stil neu malen.

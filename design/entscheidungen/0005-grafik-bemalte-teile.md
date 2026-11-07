@@ -12,7 +12,7 @@ Gewünscht ist ein gemalter Look (wie Stil C). Gleichzeitig soll jeder Drache ei
 
 - **Spielgrafik:** KI-gemalte Teile in Graustufen werden in WebGL auf das prozedurale Skelett gelegt, verformt (Textur entlang der Kurve, Gitterverformung, Sprites) und per Farbverlauf aus den Genen eingefärbt. Die Muster kommen als Turing-Maske dazu.
 - **Erzeugung neuer Teile:** lokal über ComfyUI mit Qwen-Image 2.1 auf einer RTX 5070 Ti im Netz des Auftraggebers. Die OpenAI-API wird vorerst nicht genutzt.
-- **KI-Porträts einzelner Drachen** (Spike „Übermalen“) sind eine optionale, spätere Ebene, nicht Teil des Kern-1.0.
+- **KI-Porträts einzelner Drachen** (Spike „Übermalen“) sind eine optionale Ebene. Seit [ADR 0010](0010-kuenstler-bilder-zur-laufzeit.md) entstehen sie über den optionalen Künstler mit eigenem ComfyUI-Server; der Grundumfang gehört zum Kern-1.0.
 
 ## Konsequenzen
 

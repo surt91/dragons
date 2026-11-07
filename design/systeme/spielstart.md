@@ -1,0 +1,97 @@
+# Spielstart: Gründung, Schwierigkeit, Startdrachen
+
+Status: Entwurf (für das Kern-1.0; der zweite Vertical Slice nutzt nur den klassischen Start) · Verwandte Dokumente: [Genetik](genetik.md), [Arten und Hybride](arten-und-hybride.md), [Forschung und Wissen](forschung-und-wissen.md), [Raumansichten](../oberflaeche/raumansichten.md)
+
+## Gründungsurkunde
+
+Ein neues Spiel beginnt mit einer **Gründungsurkunde**. Das ist ein Pergament im 90er-Rahmen, das der Spieler ausfüllt und am Ende siegelt:
+
+| Feld | Inhalt |
+|---|---|
+| Name des Züchters | erscheint in Briefen und auf Urkunden |
+| Gestütsname | wird zum Zwingernamen aller eigenen Drachen („… vom Aschenhorst“) |
+| Wappen | Farben und Symbol; erscheint auf Bannern, Siegeln und Rosetten |
+| Schwierigkeitsgrad | siehe unten |
+| Startvariante | klassisch, Startdrachen wählen oder selbst erschaffen |
+| Weltsamen | optional; gleicher Samen → gleiche Welt (Händlerangebote, Rivalen, Wildpopulationen). Lässt sich teilen. |
+| Optionen | Assistenzmodus für Minispiele, Künstler-Server ([Künstler](kuenstler.md)) |
+
+## Schwierigkeitsgrade
+
+Die Schwierigkeit ändert den **Rahmen, nicht die Regeln**: Genetik, Leistungskorridor und Informationsebenen sind auf allen Stufen gleich. Alle Zahlen sind Startwerte.
+
+| | Gemütlich | Ausgewogen | Anspruchsvoll | Meisterzüchter |
+|---|---|---|---|---|
+| Startgold | 2 000 | 1 500 | 1 000 | 700 |
+| Gründungspunkte (für Wahl oder Schmiede) | 120 | 90 | 60 | 40 |
+| Stärke der Gegnerfelder | −10 % | normal | +8 % | +15 % |
+| Preise für Futter, Geräte, Personal | −15 % | normal | +10 % | +20 % |
+| Hilfen | Hinweise des Stallburschen, Tipps im Zuchtnotizbuch, Erbfolge-Abakus ab Start | Hinweise des Stallburschen | nur Zuchtnotizbuch | keine |
+| Weiche Insolvenz | großzügig | normal | streng | einmalig, danach Spielende (optional) |
+
+## Startvarianten
+
+### 1 – Klassischer Start (Lehrgang)
+
+Ein Paar Funkendrachen, beide verdeckte Träger des Lehrgens Albino, und ihr erstes Ei im Bruthaus ([ADR 0007](../entscheidungen/0007-wenige-drachen-tiefe-bindung.md)). Das Tutorial baut darauf auf. Diese Variante ist für das erste Spiel empfohlen.
+
+### 2 – Startdrachen wählen
+
+Auf dem **Gründungsmarkt** liegen 6–8 Angebote aus, die aus dem Weltsamen erzeugt sind:
+
+- Paare, einzelne Drachen und ein Ei, verteilt über alle Arten des Kern-1.0
+- jedes Angebot mit kurzer Herkunftsgeschichte („Erbstück einer alten Züchterfamilie“, „Wildfang aus dem Nebelmoor“)
+- sichtbar ist nur, was man mit bloßem Auge sieht, plus 1–2 Zertifikate
+- jedes Angebot hat einen Preis in Gründungspunkten, der aus seinem Genom berechnet wird (siehe Punktesystem)
+
+Der Spieler wählt im Rahmen seiner Gründungspunkte höchstens 3 Drachen bzw. Eier.
+
+### 3 – Selbst erschaffen: die Gründerwerkstatt
+
+Der Spieler gestaltet 1–3 Gründer selbst, mit direktem Zugriff auf die Genetik:
+
+1. **Art und Geschlecht wählen.** Es gibt nur reine Grundarten; Hybride entstehen erst durch Zucht.
+2. **Ausgangspunkt ist das Wildtyp-Genom der Art** (0 Punkte): häufige Allele, durchschnittliche polygene Werte.
+3. **Gene nach Gruppen ändern:** Farbe, Muster, Form, Leistung, Wesen, Zucht. Jede Gruppe zeigt die Loci mit ihren Allelen, sortiert nach dem [Gen-Katalog](genetik.md#gen-katalog-erster-entwurf).
+4. **Live-Vorschau:** Der Drache wird sofort neu gezeichnet. Daneben stehen die Spannen der Potenziale und der Punktestand.
+5. **Würfeln** erzeugt einen zufälligen, gültigen Gründer als Anregung. **Vorlagen** lassen sich speichern und als kurzer Code teilen.
+
+#### Punktesystem
+
+Die Kosten werden aus den Daten **berechnet**, nicht von Hand je Allel gepflegt. So bleiben sie auch bei neuen Genen stimmig.
+
+- **Seltenheit:** Häufige Allele der Art kosten nichts. Seltene kosten nach ihrer Häufigkeit in der Wildpopulation (z. B. `kosten = runde(4 · log2(häufigstes / gewähltes))`).
+- **Reinerbigkeit:** Ein reinerbiges seltenes Allel kostet doppelt so viel wie ein mischerbiges. Träger sind also billig, Merkmalsträger teuer – eine erste Mendel-Lektion.
+- **Leistung:**
+  - Polygene Werte nach oben zu schieben kostet mit jedem Schritt mehr (quadratisch), damit sich Spitzenwerte in einem Attribut nicht billig erkaufen lassen.
+  - Eine Obergrenze je Attribut verhindert „Wunderdrachen“, etwa Art-Basis + 25.
+- **Nachteile geben Punkte zurück:**
+  - Trägerschaft einer Erbkrankheit, niedrige Werte, ungünstiges Wesen
+  - höchstens +20 Punkte, damit niemand nur aus Nachteilen „spart“
+- **Nicht wählbar:** Mutationen, Atavismen und Hybrid-Elemente. Die bleiben Entdeckungen im Spiel.
+- **Alter:** Gründer starten als junge Erwachsene mit 1–2 Jahren, sind also sofort zuchtreif. Erfahrung und Bindung starten bei null bzw. „Vertraut“.
+
+#### Wissen über selbst erschaffene Gründer
+
+Der Spieler kennt den vollständigen Genotyp seiner selbst erschaffenen Gründer, denn er hat ihn ja entworfen. Das Zuchtnotizbuch führt ihn mit der Quelle „Gründung“. Die Nachkommen sind wieder unbekannt: Ihr tatsächlicher Genotyp erschließt sich wie gewohnt über Beobachtung, Testverpaarungen und das Labor ([ADR 0001](../entscheidungen/0001-genetik-sichtbar-durch-geraete-und-wissenschaftler.md)). Die Prognose des Erbfolge-Abakus ist für die Gründer dadurch von Anfang an vollständig, sofern man ihn besitzt.
+
+### 4 – Später: Szenario und New Game+
+
+Szenarien (vorgegebenes Gestüt mit Ziel in N Jahren) und New Game+ (die eigene Rasse wird Grundart der nächsten Partie) kommen nach 1.0 ([Ideen-Pool](../ideen-pool.md)).
+
+## Ausgangslage des Gestüts
+
+| Gebäude | Gemütlich | sonst |
+|---|---|---|
+| Stall | Stufe 1 (3 Boxen) | Stufe 1 |
+| Bruthaus | Stufe 1 | Stufe 1 |
+| Kontor | Stufe 1 | Stufe 1 |
+| Labor | Stufe 1 mit Erbfolge-Abakus | Bauplatz |
+| Personal | Stallbursche | Stallbursche |
+
+## Was im Kern gebraucht wird
+
+- `neuesSpiel(seed, optionen)` mit Schwierigkeit, Startvariante und Gründern
+- Kostenfunktion für Genome: Punktepreis aus Seltenheit, Reinerbigkeit und Leistung; Grenzen und Gültigkeitsprüfung
+- Erzeugung des Gründungsmarkts aus dem Weltsamen
+- Quelle „Gründung“ im Zuchtnotizbuch

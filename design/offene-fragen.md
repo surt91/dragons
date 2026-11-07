@@ -3,10 +3,8 @@
 ## Spieldesign
 
 - **Titel** des Spiels: Vorschläge in [titelideen.md](titelideen.md).
+- **Künstler – Ausbau-Kosten**: Soll das Neumalen einer umdekorierten Ausbaustufe im Ausbaupreis enthalten sein (Vorschlag) oder extra kosten?
 - **Kampf**: rundenbasierte Kommandos (laut [Wettbewerbe](systeme/wettbewerbe.md)) oder Echtzeit mit Pausenfunktion? Bis zur Entscheidung gilt: rundenbasiert.
-- **Abschied**: Sollen Drachen am Lebensende Abschied nehmen ([Drachenleben](systeme/drachenleben.md#alter-abschied-und-vermächtnis)), oder soll es zusätzlich eine Option geben, in der sie dauerhaft im Ruhestand bleiben? Vorschlag: Abschied als Standard, die Option später.
-- **Tagewerke**: Sind 5 Tagewerke pro Woche das richtige Maß zwischen „angenehme Entscheidung“ und „Kleinkram“? Klärt sich im zweiten Vertical Slice.
-- **Bildformat der Bühne**: 16:9 (Vorschlag, passt zu heutigen Bildschirmen) oder 4:3 mit Ornamentrand (näher am Original-Gefühl der 90er)?
 
 ## Bildgenerierung
 
@@ -14,6 +12,11 @@
 
 ## Kürzlich entschieden
 
+- Abschied am Lebensende: ja, würdevoll und ohne Tod durch Krankheit → [Drachenleben](systeme/drachenleben.md#alter-abschied-und-vermächtnis)
+- 5 Tagewerke pro Woche, Überprüfung im zweiten Vertical Slice → [Drachenleben](systeme/drachenleben.md#die-woche-des-züchters-tagewerke)
+- Bühne im Format 16:9 → [Raumansichten](oberflaeche/raumansichten.md#bildschirmaufbau)
+- Spielstart mit Schwierigkeitsgraden, Startdrachen-Wahl und Gründerwerkstatt für das Kern-1.0 → [Spielstart](systeme/spielstart.md)
+- Optionaler Künstler mit eigenem ComfyUI-Server, auch zum Umdekorieren → [ADR 0010](entscheidungen/0010-kuenstler-bilder-zur-laufzeit.md)
 - Minispiel-Ermüdung, Assistenzmodus → [ADR 0002, Ergänzung](entscheidungen/0002-minispiele-leistungskorridor-und-coaches.md)
 - Ein Gerät pro Detail statt Laborstufen → [ADR 0001, Ergänzung](entscheidungen/0001-genetik-sichtbar-durch-geraete-und-wissenschaftler.md)
 - Zeitmodell (rundenbasiert in Spielwochen) und Tempo → [ADR 0003](entscheidungen/0003-zeitmodell.md)

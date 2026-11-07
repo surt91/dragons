@@ -57,6 +57,7 @@ Nach dem ersten Anspielen des Vertical Slice beschlossen ([ADR 0007](entscheidun
 
 - [x] Konzept aktualisieren: [Vision](00-vision.md), [Drachenleben](systeme/drachenleben.md), [Raumansichten](oberflaeche/raumansichten.md), Systemdokumente
 - [ ] Spike Raumansichten: Übersicht mit Ausbaustufen, Labor und Stall mit dynamischen Requisiten (`prototypen/spikes/raumansicht/`)
+- Der Slice nutzt nur den klassischen Start; Spielstart-Optionen und Künstler folgen im Kern-1.0.
 - [ ] Kern:
   - neue Zahlen: 3 Boxen, Start mit Paar und Ei, Gelege 1–3, Legepause, Zuchtreife nach einem Jahr, Lebensdauer
   - Bindung in Stufen, Stimmung, Tagewerke
@@ -83,6 +84,8 @@ Der verbindliche Mindestumfang eines vollständigen Spiels. Alles andere kommt e
 - Markt in der Stadt, Aufträge (inkl. Gebrauchskreuzungen), Deckdienste mit Limits
 - alle Gebäude in drei sichtbaren Ausbaustufen, Jahreszeiten in der Übersicht
 - vollständiges Labor (Geräte und Wissenschaftler), Rasse-Anerkennung, Mutationen, Codex
+- Spielstart mit Gründungsurkunde, Schwierigkeitsgraden, Startdrachen-Wahl und Gründerwerkstatt mit Punktesystem ([Spielstart](systeme/spielstart.md))
+- optionaler Künstler mit eigenem ComfyUI-Server, Grundumfang: Porträts, veredelte Ansichten, Umdekorieren ([Künstler](systeme/kuenstler.md))
 
 ## Phase 6 – Feinschliff und Veröffentlichung
 
@@ -94,4 +97,5 @@ Der verbindliche Mindestumfang eines vollständigen Spiels. Alles andere kommt e
 - weitere Arten (Frost-, Himmels-, Gezeitendrache), Rituale für Fernhybride
 - Futterproduktion, Habitate als eigene Ausbaustufe, Auktionen, Atavismen
 - Ausrüstung (Geschirr, Schauschmuck) sichtbar am Drachen
+- weitere Aufträge an den Künstler (Siegerbild, Familienbild, Rassetafel, Postkarten, Drachenkurier …)
 - Szenario-Modus, New Game+ und weitere Ideen aus dem [Ideen-Pool](ideen-pool.md)

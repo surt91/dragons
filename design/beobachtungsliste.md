@@ -28,9 +28,8 @@ Alles, was beobachtet oder verbessert werden muss, an einer Stelle. Quellen sind
 
 | Punkt | Quelle | Status | Idee |
 |---|---|---|---|
-| Boxtür-Pose der Darstellung im Stall: Die App fragt sie schon an (`drachenbilder.ts`) und zeigt bis dahin den Porträt-Ausschnitt als Platzhalter; mit der echten Pose Lage, Halsausschnitt und Trog an der Tür im Bild prüfen | Stall-Bericht | in Arbeit | Darstellung liefert `pose: 'boxtuer'` mit `tuerkante` und `halsBreite` |
-| Jungtiere sollen gerade so über die Tür schauen: Die App müsste die Türhöhe des erwachsenen Referenztiers übergeben (`tuerHoehe`); die Funktion ist in der Darstellung noch nicht exportiert | Stall-Bericht | offen | `tuerHoehe` aus `@drachen/darstellung` exportieren, in `stall.ts` für Jungtiere setzen |
-| `REFERENZ_LAENGE` in `drachenmassstab.ts` muss nach den neuen Haltungsprofilen nachgemessen werden (der Test vergleicht mit der Geometrie; aufrechter Wyvern und geschwungene Leiber sind kürzer) | Stall-Bericht | offen | nach Abschluss der Haltungsprofile Werte aus `bauen(REFERENZ_AUSSEHEN[art]).bbox` übernehmen, Weltbild-Test prüfen |
+| Fressen an der Boxtür: Die Schnauze endet an der Türkante, der Trog hängt deshalb mit dem Rand knapp darüber; ob der Kopf „im“ Trog wirkt, im Spieltest prüfen | Stall-Bericht | beobachten | Trog tiefer und Kopf der Pose weiter hinab (Darstellung) |
+| `REFERENZ_LAENGE` und `REFERENZ_HOEHE` in `drachenmassstab.ts` folgen der Geometrie der Haltungsprofile (Test vergleicht); ändern sich die Profile, müssen sie nachgezogen werden | Stall-Bericht | beobachten | Werte aus `bauen(REFERENZ_AUSSEHEN[art]).bbox` übernehmen |
 | Freie Box ist nur am dunklen, leeren Türausschnitt zu erkennen (ohne Schild und Trog) | Stall-Bericht | beobachten | geschlossener oberer Türflügel als gemalte Ebene je Stufe |
 | Tiere der Notunterbringung liegen im Gang vor den Türen und verdecken Rosetten und Tröge (Prüfung meldet „prüfen“, gewollt) | Stall-Bericht | beobachten | Strohlager weiter nach vorn, falls es stört |
 | An einer Tür haben höchstens drei Rosetten Platz; weitere Titel nennt nur die Statuszeile | Stall-Bericht | beobachten | Rosettenbrett am Pfosten |
@@ -99,6 +98,7 @@ Alles, was beobachtet oder verbessert werden muss, an einer Stelle. Quellen sind
 | Kontor: Poststapel und Abreißkalender gemalt | Auftraggeber bzw. Berichte | 1057d1c |
 | Nahansichten für Nest und Sonnenwiese | Auftraggeber bzw. Berichte | 1057d1c |
 | Startaussicht am Anschlagbrett, „Nenngeld angeschrieben“ | Auftraggeber bzw. Berichte | 1057d1c |
-| Drachen wirken kleiner als Menschen: Weltbild „Drachen größer als Menschen“ – Funkendrache 560 px (Kopf ≈ 2 m), schwache Dämpfung (Glutdrache 792 px), Höhengrenze für den aufrechten Wyvern, Boxansicht 800 px, Menschen in Drachenräumen 244 px, Händlerhof mit Drachenscheune | Auftraggeber | Commit folgt |
-| Stallübersicht neu: Boxen von vorn mit Halbtür, Kopf über der Tür (Platzhalter bis zur Boxtür-Pose), Namensschild, Rosetten und Trog an der Tür gemalt, freie Box leer, Notunterbringung mit gemaltem Warnschild; damit entfallen Box 2 im Holzstall und die doppelte Hälfte im Steinstall | Auftraggeber | Commit folgt |
-| Namensschilder im Stall und in der Boxansicht als HTML statt gemalt | Konzept „alles auf der Bühne ist gemalt“ | Commit folgt |
+| Drachen wirken kleiner als Menschen: Weltbild „Drachen größer als Menschen“ – Funkendrache 560 px (Kopf ≈ 2 m), schwache Dämpfung (Glutdrache 792 px), Höhengrenze für den aufrechten Wyvern, Boxansicht 800 px, Menschen in Drachenräumen 244 px, Händlerhof mit Drachenscheune | Auftraggeber | 61381af |
+| Stallübersicht neu: Boxen von vorn mit Halbtür, Kopf über der Tür in der Boxtür-Pose, Namensschild, Rosetten und Trog an der Tür gemalt, freie Box leer, Notunterbringung mit gemaltem Warnschild; damit entfallen Box 2 im Holzstall und die doppelte Hälfte im Steinstall | Auftraggeber | 61381af |
+| Namensschilder im Stall und in der Boxansicht als HTML statt gemalt | Konzept „alles auf der Bühne ist gemalt“ | 61381af |
+| Boxtür-Pose der Darstellung im Stall eingebaut (Türkante auf der Halbtür, Halsausschnitt, Fressen über dem Trog; Porträt-Ausschnitt nur noch als Rückfall), Jungtiere mit der Türhöhe des ausgewachsenen Tiers | Stall-Bericht | 61381af |

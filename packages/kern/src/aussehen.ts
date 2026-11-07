@@ -107,3 +107,36 @@ export interface Aussehen {
   /** Schillern (Iris-Effekt), 0 = keins, ~0.3 = deutlich. */
   schillern: number;
 }
+
+/**
+ * Haltung eines Drachen in einer Raumansicht (ADR 0008). Kein Teil des Aussehens:
+ * Die App wählt sie nach Zustand (z. B. schlafend in der Nacht, fressend am Trog), die
+ * Darstellung setzt sie um. 'stehend' ist die bisherige Seitenansicht.
+ */
+export type Pose = 'stehend' | 'liegend' | 'schlafend' | 'fressend';
+
+/** Musterung der Eischale. */
+export type EiMuster = 'glatt' | 'gesprenkelt' | 'gestreift' | 'marmoriert';
+
+/**
+ * Aussehen eines Eis – eine feste, lernbare Funktion weniger Gene (design/systeme/aufzucht.md, „Eier lesen“):
+ * Grundfarbe aus dem Element, Dunkelheit der Zeichnung aus dem Melanin, Musterung aus dem Mustertyp,
+ * Form und Größe aus der Art. Der Kern berechnet es, die Darstellung zeichnet es.
+ */
+export interface EiAussehen {
+  /** Grundfarbe der Schale. */
+  schale: Hsl;
+  /** Farbe der Zeichnung (Sprenkel, Streifen, Marmorierung). */
+  zeichnung: Hsl;
+  muster: EiMuster;
+  /** Deckkraft der Zeichnung, 0–1. */
+  kontrast: number;
+  /** Höhe des Eis in Welt-Einheiten (Glutdrache etwa 60). */
+  groesse: number;
+  /** Verhältnis Breite zu Höhe, ~0,6 (spitz, länglich) bis ~0,85 (rundlich). */
+  form: number;
+  /** Glanz der Schale, 0–1 (z. B. Schillern-Anlage). */
+  glanz: number;
+  /** Startwert für die Zeichnung; gleicher Seed → gleiches Ei. */
+  seed: number;
+}

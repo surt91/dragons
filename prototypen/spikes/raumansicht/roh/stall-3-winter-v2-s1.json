@@ -1,0 +1,12 @@
+{
+  "bild": "stall-3-winter-v2",
+  "seed": 1,
+  "breite": 1024,
+  "hoehe": 1024,
+  "transparent": true,
+  "referenzen": [
+    "stall-3-ref2-s3.png"
+  ],
+  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+  "prompt": "This is an RGBA format image with transparency. Winter version of this building: a thick white layer of snow covers all roofs and turrets, long icicles hang from the eaves, snow drifts around the base. Keep the building, viewpoint and painting style exactly the same. The image has an alpha channel and a transparent background."
+}

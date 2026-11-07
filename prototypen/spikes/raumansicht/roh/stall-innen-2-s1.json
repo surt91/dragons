@@ -1,0 +1,12 @@
+{
+  "bild": "stall-innen-2",
+  "seed": 1,
+  "breite": 1664,
+  "hoehe": 928,
+  "transparent": false,
+  "referenzen": [
+    "stall-innen-1-v2-s2.png"
+  ],
+  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+  "prompt": "Upgrade this stable to a better, well-kept version: exactly the same composition, viewpoint and the same three open-fronted stalls, which stay completely empty. Replace the rough posts with polished oak posts with brass fittings, whitewashed walls, a brass lantern hanging above each stall, fresh golden straw, a clean flagstone aisle in front, a small blue banner on each post. Same painting style and warm lighting."
+}

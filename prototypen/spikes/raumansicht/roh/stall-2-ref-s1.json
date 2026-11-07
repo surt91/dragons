@@ -1,0 +1,12 @@
+{
+  "bild": "stall-2-ref",
+  "seed": 1,
+  "breite": 1024,
+  "hoehe": 1024,
+  "transparent": true,
+  "referenzen": [
+    "stall-1-s2.png"
+  ],
+  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+  "prompt": "This is an RGBA format image with transparency. Upgrade this building to the next level: the same dragon stable from the same viewpoint, with the same lighting and painting style, but larger and better built: timber-framed walls on a stone foundation, a wooden shingle roof instead of straw, an additional wing, a hay loft with a pulley and a dragon weather vane on the ridge. The image has an alpha channel and a transparent background."
+}

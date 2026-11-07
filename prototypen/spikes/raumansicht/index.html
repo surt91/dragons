@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Spike: Raumansichten im Stil der 90er</title>
+  <link rel="stylesheet" href="./stil.css">
+</head>
+<body>
+  <!-- Gehäuse = Rahmen + Bühne (1600 × 900) + Leiste; wird als Ganzes ins Fenster skaliert -->
+  <div id="gehaeuse">
+    <div id="rahmen">
+      <div class="ecke oben links"></div><div class="ecke oben rechts"></div>
+      <div class="ecke unten links"></div><div class="ecke unten rechts"></div>
+      <div id="buehne">
+        <!-- Welt: so breit wie der Raum (Panoramen scrollen waagrecht) -->
+        <div id="welt">
+          <img id="hintergrund" alt="" draggable="false">
+          <div id="szene"></div>
+          <svg id="flaechen" viewBox="0 0 1600 900" preserveAspectRatio="none"></svg>
+          <div id="schilder"></div>
+        </div>
+        <div id="licht"></div>
+        <div id="pfeile"><div class="pfeil links"></div><div class="pfeil rechts"></div></div>
+        <div id="raumtitel"></div>
+        <div id="ueberblendung"></div>
+        <div id="dialog" class="panel" hidden>
+          <div class="panel-kopf"><span id="dialog-titel"></span><button type="button" class="schliessen" data-aktion="schliessen" aria-label="Schließen">×</button></div>
+          <div class="panel-inhalt pergament" id="dialog-inhalt"></div>
+        </div>
+      </div>
+    </div>
+    <div id="leiste">
+      <div class="leiste-feld" id="gold" title="Gold"></div>
+      <div class="leiste-feld" id="datum"></div>
+      <div class="leiste-status" id="status">&nbsp;</div>
+      <button type="button" class="knopf" id="zurueck">Zum Hof</button>
+      <button type="button" class="knopf" id="debug-knopf" title="Debug-Panel (Taste D)">Zustand</button>
+    </div>
+  </div>
+
+  <!-- Debug-Panel außerhalb der skalierten Fläche -->
+  <aside id="debug" hidden>
+    <header>Spielzustand <small>(Taste D)</small></header>
+    <div id="debug-inhalt"></div>
+  </aside>
+
+  <script type="module" src="./spiel.js"></script>
+</body>
+</html>

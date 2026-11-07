@@ -1,0 +1,110 @@
+{
+  "referenz-glutdrache": {
+    "name": "Glutdrache",
+    "art": "Glutdrache",
+    "massstab": 1.6,
+    "bauplan": "vierbeiner",
+    "breite": 883,
+    "hoehe": 488,
+    "datei": "referenz-glutdrache.webp"
+  },
+  "referenz-wyvern": {
+    "name": "Wyvern",
+    "art": "Wyvern",
+    "massstab": 1.6,
+    "bauplan": "wyvern",
+    "breite": 823,
+    "hoehe": 419,
+    "datei": "referenz-wyvern.webp"
+  },
+  "referenz-funkendrache": {
+    "name": "Funkendrache",
+    "art": "Funkendrache",
+    "massstab": 1.6,
+    "bauplan": "vierbeiner",
+    "breite": 632,
+    "hoehe": 326,
+    "datei": "referenz-funkendrache.webp"
+  },
+  "referenz-lindwurm": {
+    "name": "Lindwurm",
+    "art": "Lindwurm",
+    "massstab": 1.6,
+    "bauplan": "wurm",
+    "breite": 768,
+    "hoehe": 248,
+    "datei": "referenz-lindwurm.webp"
+  },
+  "referenz-himmelsdrache": {
+    "name": "Himmelsdrache",
+    "art": "Himmelsdrache",
+    "massstab": 1.6,
+    "bauplan": "himmel",
+    "breite": 977,
+    "hoehe": 305,
+    "datei": "referenz-himmelsdrache.webp"
+  },
+  "aschherz": {
+    "name": "Aschherz",
+    "art": "Glutdrache",
+    "massstab": 1.6,
+    "bauplan": "vierbeiner",
+    "breite": 848,
+    "hoehe": 478,
+    "datei": "aschherz.webp"
+  },
+  "funkenfeder": {
+    "name": "Funkenfeder",
+    "art": "Funkendrache",
+    "massstab": 1.6,
+    "bauplan": "vierbeiner",
+    "breite": 632,
+    "hoehe": 312,
+    "datei": "funkenfeder.webp"
+  },
+  "moosschwinge": {
+    "name": "Moosschwinge",
+    "art": "Wyvern",
+    "massstab": 1.6,
+    "bauplan": "wyvern",
+    "breite": 877,
+    "hoehe": 428,
+    "datei": "moosschwinge.webp"
+  },
+  "steinklaue": {
+    "name": "Steinklaue",
+    "art": "Lindwurm",
+    "massstab": 1.6,
+    "bauplan": "wurm",
+    "breite": 768,
+    "hoehe": 231,
+    "datei": "steinklaue.webp"
+  },
+  "wolkensang": {
+    "name": "Wolkensang",
+    "art": "Himmelsdrache",
+    "massstab": 1.6,
+    "bauplan": "himmel",
+    "breite": 980,
+    "hoehe": 305,
+    "datei": "wolkensang.webp"
+  },
+  "glutfunke": {
+    "name": "Glutfunke",
+    "art": "Mischling (Glut × Funken)",
+    "massstab": 1.6,
+    "bauplan": "vierbeiner",
+    "breite": 752,
+    "hoehe": 403,
+    "datei": "glutfunke.webp"
+  },
+  "kupferglanz": {
+    "name": "Kupferglanz",
+    "art": "Mischling (Glut × Funken)",
+    "massstab": 1.6,
+    "bauplan": "vierbeiner",
+    "breite": 729,
+    "hoehe": 410,
+    "datei": "kupferglanz.webp"
+  }
+}

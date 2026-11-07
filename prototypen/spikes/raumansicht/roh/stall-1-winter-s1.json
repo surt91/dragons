@@ -1,0 +1,12 @@
+{
+  "bild": "stall-1-winter",
+  "seed": 1,
+  "breite": 1024,
+  "hoehe": 1024,
+  "transparent": true,
+  "referenzen": [
+    "stall-1-s2.png"
+  ],
+  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+  "prompt": "This is an RGBA format image with transparency. The same building in winter: thick snow on the roof, icicles hanging from the eaves, a little snow at the base. Same viewpoint, same painting style. The image has an alpha channel and a transparent background."
+}

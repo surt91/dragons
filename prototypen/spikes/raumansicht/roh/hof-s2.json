@@ -1,0 +1,10 @@
+{
+  "bild": "hof",
+  "seed": 2,
+  "breite": 1664,
+  "hoehe": 928,
+  "transparent": false,
+  "referenzen": [],
+  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+  "prompt": "Hand-painted 2D game art in a warm storybook illustration style with soft painterly shading and crisp detail, lit from the top-left by warm afternoon sunlight, rich but gentle colours, like a painted scene from a 1990s fantasy management game. Seen from an elevated three-quarter bird's-eye view, about 45 degrees from above, looking straight ahead across the land, like the painted overview map of a 1990s building strategy game. A painted overview of a small dragon breeding estate in a green valley. A winding dirt road enters from the bottom edge and branches into paths leading to six empty building plots: flat, cleared patches of bare light-brown earth, each bordered by a few stones, spread over the meadow with generous space between them. No buildings at all, no houses, no huts, no fences. A small stream with a wooden bridge, scattered trees and bushes, forest at the left and right borders, rolling hills and distant mountains at the top edge. Peaceful summer day."
+}

@@ -1,0 +1,10 @@
+{
+  "bild": "pergament-v2",
+  "seed": 1,
+  "breite": 1024,
+  "hoehe": 1024,
+  "transparent": false,
+  "referenzen": [],
+  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+  "prompt": "Seamless tileable texture of a plain blank sheet of old parchment paper, warm cream colour, subtle stains and fibres, uniform brightness, filling the whole image edge to edge, flat and evenly lit, completely empty: no text, no drawings, no border."
+}

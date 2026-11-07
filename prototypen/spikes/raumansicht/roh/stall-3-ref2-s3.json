@@ -1,0 +1,12 @@
+{
+  "bild": "stall-3-ref2",
+  "seed": 3,
+  "breite": 1024,
+  "hoehe": 1024,
+  "transparent": true,
+  "referenzen": [
+    "stall-2-ref-s1.png"
+  ],
+  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+  "prompt": "This is an RGBA format image with transparency. Upgrade this building to a grand, impressive version: the same dragon stable from the same viewpoint, with the same lighting and painting style, but much larger and built of pale stone with dark slate roofs, a central gate tower with a clock and a golden dragon weather vane, arched stable gates with iron fittings, colourful banners and two small corner turrets. The image has an alpha channel and a transparent background."
+}

@@ -1,0 +1,10 @@
+{
+  "bild": "stall-innen-3-pano",
+  "seed": 3,
+  "breite": 2688,
+  "hoehe": 928,
+  "transparent": false,
+  "referenzen": [],
+  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+  "prompt": "Hand-painted 2D game art in a warm storybook illustration style with soft painterly shading and crisp detail, lit from the top-left by warm afternoon sunlight, rich but gentle colours, like a painted scene from a 1990s fantasy management game. Frontal view like a theatre stage: the back wall runs parallel to the image plane, the floor is visible in the lower third of the image, the camera is slightly elevated and looks a little downwards. Orderly, nearly symmetric composition, no people, no animals. A wide panoramic view of the interior of a grand dragon stable hall. Along the back wall five large open-fronted stalls side by side under stone arches, separated by polished oak partitions with brass fittings, each stall with clean golden straw on the floor, a brass lantern hanging above each arch, blue banners on the pillars. The stalls are completely empty: no animals, no troughs. A wide aisle with a flagstone floor in front."
+}

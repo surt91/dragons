@@ -1,0 +1,12 @@
+{
+  "bild": "hof-herbst",
+  "seed": 1,
+  "breite": 1664,
+  "hoehe": 928,
+  "transparent": false,
+  "referenzen": [
+    "hof-s2.png"
+  ],
+  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+  "prompt": "Turn this scene into autumn: the same landscape with exactly the same composition, viewpoint, paths and empty building plots, but with golden and red autumn foliage on the deciduous trees, yellowed grass and a few fallen leaves, warm low sunlight. Same painting style."
+}

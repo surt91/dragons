@@ -1,0 +1,12 @@
+{
+  "bild": "labor-2-ref",
+  "seed": 1,
+  "breite": 1024,
+  "hoehe": 1024,
+  "transparent": true,
+  "referenzen": [
+    "labor-1-s1.png"
+  ],
+  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+  "prompt": "This is an RGBA format image with transparency. Upgrade this building to a large, impressive version: the same laboratory from the same viewpoint, with the same lighting and painting style, but with an added tall round stone tower topped by a brass and glass observatory dome, more chimneys with coloured smoke, large leaded windows and brass ornaments. The image has an alpha channel and a transparent background."
+}

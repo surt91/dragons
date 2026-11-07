@@ -1,0 +1,10 @@
+{
+  "bild": "farbkundler",
+  "seed": 1,
+  "breite": 768,
+  "hoehe": 1152,
+  "transparent": true,
+  "referenzen": [],
+  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+  "prompt": "This is an RGBA format image with transparency. Hand-painted 2D game art in a warm storybook illustration style with soft painterly shading and crisp detail, lit from the top-left by warm afternoon sunlight, rich but gentle colours, like a painted scene from a 1990s fantasy management game. Full body from head to feet, standing, seen from the front and slightly from above, body turned a little to the right. Only this single person, isolated, nothing else, no floor. Centered with margin. A thin elderly colour scholar in a fantasy world, round spectacles and a grey goatee, a paint-stained green velvet robe, holding a fan of colour swatch cards in one hand and a small brush in the other. The image has an alpha channel and a transparent background."
+}

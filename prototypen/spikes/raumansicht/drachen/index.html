@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <title>Drachen-Export für den Spike „Raumansichten“</title>
+  <style>
+    body { font: 14px system-ui, sans-serif; background: #ece6da; margin: 16px; }
+    figure { display: inline-block; margin: 8px; background: repeating-conic-gradient(#ddd 0 25%, #f4f4f4 0 50%) 0 0 / 20px 20px; }
+    figure canvas { display: block; max-width: 420px; height: auto; }
+    textarea { display: none; }
+  </style>
+</head>
+<body>
+  <h1>Drachen-Export</h1>
+  <p>Rendert ausgewählte Individuen mit dem WebGL-Renderer aus <code>packages/darstellung</code> und legt sie als
+    PNG-Data-URLs in <code>&lt;textarea&gt;</code>-Elemente; <code>drachen_exportieren.py</code> liest sie per
+    <code>chromium --dump-dom</code> aus.</p>
+  <div id="ausgabe"></div>
+  <script type="module" src="./export.ts"></script>
+</body>
+</html>

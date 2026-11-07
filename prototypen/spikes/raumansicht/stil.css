@@ -1,0 +1,257 @@
+/* Spike „Raumansichten im Stil der 90er“ – Rahmen, Bühne, Ebenen, Hotspots, Fenster */
+
+:root {
+  --gold: #e8c060;
+  --gold-hell: #fff1b8;
+  --gold-dunkel: #7a5418;
+  --holz: #4a2e18;
+  --tinte: #3a2410;
+  --schrift: "Palatino Linotype", "Book Antiqua", Palatino, "TeX Gyre Pagella", Georgia, "DejaVu Serif", serif;
+  /* eigene Mauszeiger: goldener Pfeil, über Hotspots mit Glanz */
+  --zeiger: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32'%3E%3Cpath d='M3 2 L3 25 L9 19.5 L13.5 29 L18 27 L13.6 17.8 L21.5 17.5 Z' fill='%23e8b84a' stroke='%232a1606' stroke-width='2' stroke-linejoin='round'/%3E%3Cpath d='M5.5 6.5 L5.5 19 L9 15.8' fill='none' stroke='%23fff3c4' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E") 3 2, default;
+  --zeiger-aktiv: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32'%3E%3Ccircle cx='9' cy='9' r='8' fill='%23ffe9a0' opacity='.45'/%3E%3Cpath d='M3 2 L3 25 L9 19.5 L13.5 29 L18 27 L13.6 17.8 L21.5 17.5 Z' fill='%23ffd866' stroke='%232a1606' stroke-width='2' stroke-linejoin='round'/%3E%3Cpath d='M5.5 6.5 L5.5 19 L9 15.8' fill='none' stroke='%23ffffff' stroke-width='1.6' stroke-linecap='round'/%3E%3Cpath d='M25 3 l1.2 3.3 3.3 1.2 -3.3 1.2 -1.2 3.3 -1.2 -3.3 -3.3 -1.2 3.3 -1.2z' fill='%23fff6c8' stroke='%237a5418' stroke-width='.8'/%3E%3C/svg%3E") 3 2, pointer;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0; height: 100%; overflow: hidden;
+  background: #140d08 radial-gradient(ellipse at center, #2a1a10 0%, #0c0805 80%);
+  font-family: var(--schrift); color: var(--tinte);
+  cursor: var(--zeiger);
+}
+button, select, input, label { cursor: var(--zeiger-aktiv); font: inherit; }
+
+/* ------------------------------------------------------------ Gehäuse (wird skaliert) */
+
+#gehaeuse {
+  position: absolute; left: 50%; top: 50%;
+  width: 1648px; height: 1020px;
+  transform: translate(-50%, -50%) scale(var(--skala, 1));
+  transform-origin: center;
+  user-select: none;
+}
+
+#rahmen {
+  position: relative; padding: 24px;
+  background: url("assets/ui/holz.webp") center / 512px, var(--holz);
+  border-radius: 6px 6px 0 0;
+  box-shadow:
+    inset 0 0 0 2px #1a0e06, inset 0 0 0 5px var(--gold-dunkel), inset 0 0 0 7px var(--gold),
+    inset 0 0 0 9px #2a1606, inset 0 2px 30px rgba(0, 0, 0, .6);
+}
+
+.ecke {
+  position: absolute; width: 150px; height: 150px; z-index: 30; pointer-events: none;
+  background: url("assets/ui/ecke.webp") center / contain no-repeat;
+  filter: drop-shadow(2px 3px 2px rgba(0, 0, 0, .6));
+}
+.ecke.oben.links { left: -4px; top: -4px; }
+.ecke.oben.rechts { right: -4px; top: -4px; transform: scaleX(-1); }
+.ecke.unten.links { left: -4px; bottom: -4px; transform: scaleY(-1); }
+.ecke.unten.rechts { right: -4px; bottom: -4px; transform: scale(-1, -1); }
+
+#buehne {
+  position: relative; width: 1600px; height: 900px; overflow: hidden; background: #000;
+  box-shadow: 0 0 0 2px #120a04, 0 0 0 4px var(--gold), 0 0 0 6px #3a2210;
+}
+
+#welt { position: absolute; left: 0; top: 0; width: 1600px; height: 900px; will-change: transform; }
+#hintergrund { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
+
+#szene, #schilder { position: absolute; inset: 0; }
+#buehne.ueber-hotspot { cursor: var(--zeiger-aktiv); }
+
+/* Prioritätsmaske: Bildteile des Hintergrunds, die vor den Figuren liegen (z. B. Boxenpfosten) */
+.vordergrund { position: absolute; left: 0; top: 0; pointer-events: none; background-repeat: no-repeat; }
+.masken-zeigen .vordergrund { outline: 2px dashed #f0f; filter: sepia(1) hue-rotate(250deg) saturate(3); }
+
+/* Pfeile an den Rändern scrollbarer Räume */
+.pfeil {
+  position: absolute; top: 0; bottom: 0; width: 70px; z-index: 25; pointer-events: none; opacity: 0;
+  transition: opacity .2s;
+}
+.pfeil::after {
+  content: ""; position: absolute; top: 50%; width: 0; height: 0; margin-top: -26px;
+  border: 26px solid transparent; filter: drop-shadow(0 0 4px rgba(0, 0, 0, .8));
+}
+.pfeil.links { left: 0; background: linear-gradient(to right, rgba(0, 0, 0, .35), transparent); }
+.pfeil.links::after { left: 4px; border-right: 30px solid var(--gold); border-left-width: 0; }
+.pfeil.rechts { right: 0; background: linear-gradient(to left, rgba(0, 0, 0, .35), transparent); }
+.pfeil.rechts::after { right: 4px; border-left: 30px solid var(--gold); border-right-width: 0; }
+.scrollbar .pfeil { opacity: .55; }
+.scrollbar .pfeil.aktiv { opacity: 1; }
+.scrollbar .pfeil.ende { opacity: 0; }
+#flaechen { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+
+/* ------------------------------------------------------------ Requisiten, Drachen, Schatten */
+
+.objekt { position: absolute; pointer-events: none; }
+.objekt img { position: relative; display: block; width: 100%; height: auto; transition: filter .12s; }
+
+/* Gemeinsame Farbangleichung: Sprites einen Hauch wärmer und weicher, damit sie zum Hintergrund passen */
+.angleichen .objekt img { filter: var(--angleich, saturate(.92) sepia(.08) contrast(.97)); }
+.angleichen .objekt.drache img { filter: saturate(.9) sepia(.12) contrast(.95) brightness(.97); }
+.winter .objekt.ohne-winterbild img { filter: saturate(.75) brightness(1.06) hue-rotate(-8deg) contrast(.95); }
+
+.schatten {
+  position: absolute; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(closest-side, rgba(25, 14, 4, var(--deckung, .5)), rgba(25, 14, 4, calc(var(--deckung, .5) * .55)) 45%, transparent);
+}
+.ohne-schatten .schatten { display: none; }
+
+#buehne .objekt.aktiv img, #buehne .objekt.alle-zeigen img {
+  filter: drop-shadow(0 0 1px var(--gold-hell)) drop-shadow(0 0 2px var(--gold)) drop-shadow(0 0 7px rgba(255, 200, 70, .85)) brightness(1.07);
+}
+#buehne .objekt.alle-zeigen:not(.aktiv) img { filter: drop-shadow(0 0 1px #9cf) drop-shadow(0 0 3px #6af); }
+
+/* Flächen-Hotspots (Ausgänge, Bauplätze im Hintergrund): „Ameisenstraße“ wie in alten Spielen */
+#flaechen .flaeche { fill: transparent; stroke: transparent; stroke-width: 3; stroke-dasharray: 10 7; }
+#flaechen .flaeche.aktiv, .hotspots-zeigen #flaechen .flaeche {
+  fill: rgba(255, 220, 120, .13); stroke: var(--gold); animation: ameisen 0.8s linear infinite;
+}
+@keyframes ameisen { to { stroke-dashoffset: -17; } }
+
+/* ------------------------------------------------------------ Licht, Titel, Überblendung */
+
+#licht {
+  position: absolute; inset: 0; pointer-events: none;
+  background:
+    radial-gradient(ellipse 80% 70% at 12% 0%, rgba(255, 228, 170, .22), transparent 70%),
+    radial-gradient(ellipse 75% 75% at 50% 50%, transparent 60%, rgba(30, 14, 2, .42) 100%);
+  mix-blend-mode: multiply;
+}
+#licht::after {
+  content: ""; position: absolute; inset: 0;
+  background: radial-gradient(ellipse 70% 60% at 15% 5%, rgba(255, 230, 180, .16), transparent 70%);
+  mix-blend-mode: screen;
+}
+.ohne-licht #licht { display: none; }
+
+#raumtitel {
+  position: absolute; left: 50%; top: -2px; transform: translateX(-50%);
+  padding: 4px 34px 6px; z-index: 20; pointer-events: none; border-top: 0 !important; border-radius: 0 0 6px 6px !important;
+  font-size: 24px; font-variant: small-caps; letter-spacing: .06em; color: var(--gold-hell);
+  text-shadow: 0 2px 0 #1a0c02, 0 0 8px rgba(0, 0, 0, .8);
+  background: url("assets/ui/holz.webp") center / 400px, var(--holz);
+  border: 2px solid var(--gold); border-radius: 4px;
+  box-shadow: 0 0 0 2px #1a0c04, 0 6px 14px rgba(0, 0, 0, .55), inset 0 0 12px rgba(0, 0, 0, .6);
+}
+
+#ueberblendung { position: absolute; inset: 0; background: #000; opacity: 0; pointer-events: none; transition: opacity .22s; z-index: 40; }
+#ueberblendung.an { opacity: 1; }
+
+/* ------------------------------------------------------------ Namensschilder (Stall) */
+
+.schild {
+  position: absolute; transform: translate(-50%, -50%); z-index: 15; pointer-events: none;
+  min-width: 150px; padding: 4px 14px 5px; text-align: center; white-space: nowrap;
+  color: #2a1604; font-size: 19px; font-weight: bold; letter-spacing: .03em; line-height: 1.1;
+  background: linear-gradient(#f6dc8a, #d4a640 45%, #b8892a 55%, #e8c766);
+  border: 1px solid #5a3a0c; border-radius: 3px;
+  box-shadow: 0 0 0 2px #2a1806, 0 4px 8px rgba(0, 0, 0, .55), inset 0 1px 0 rgba(255, 255, 255, .6);
+  text-shadow: 0 1px 0 rgba(255, 240, 190, .7);
+}
+.schild small { display: block; font-size: 13px; font-weight: normal; font-style: italic; }
+.schild.leer { color: #5a4020; font-weight: normal; font-style: italic; filter: saturate(.5) brightness(.85); }
+.schild::before, .schild::after {
+  content: ""; position: absolute; top: 50%; width: 6px; height: 6px; margin-top: -3px; border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #fff3c0, #7a5418);
+}
+.schild::before { left: 4px; } .schild::after { right: 4px; }
+
+/* ------------------------------------------------------------ Fenster (Holz + Pergament) */
+
+.panel {
+  position: absolute; left: 50%; top: 47%; transform: translate(-50%, -50%); z-index: 50;
+  width: 680px; border-radius: 6px;
+  background: url("assets/ui/holz.webp") center / 400px, var(--holz);
+  padding: 0 14px 14px;
+  box-shadow: 0 0 0 2px #120800, 0 0 0 5px var(--gold-dunkel), 0 0 0 7px var(--gold), 0 0 0 9px #1a0c04,
+    0 20px 50px rgba(0, 0, 0, .7);
+}
+.panel[hidden] { display: none; }
+.panel-kopf {
+  display: flex; align-items: center; justify-content: space-between; padding: 10px 4px 8px;
+  font-size: 25px; font-variant: small-caps; letter-spacing: .05em; color: var(--gold-hell);
+  text-shadow: 0 2px 0 #1a0c02;
+}
+.schliessen {
+  width: 34px; height: 34px; border-radius: 50%; font-size: 24px; line-height: 1; color: #2a1604;
+  background: radial-gradient(circle at 35% 30%, #fff0b0, #c8962c 60%, #7a5418);
+  border: 2px solid #2a1604;
+}
+.pergament {
+  background: url("assets/ui/pergament.webp") center / 600px, #ecdcb4;
+  border-radius: 3px; padding: 22px 26px 18px;
+  box-shadow: inset 0 0 0 1px #8a6a3a, inset 0 0 26px rgba(120, 80, 30, .45);
+  font-size: 19px; line-height: 1.45; color: var(--tinte);
+}
+.pergament h3 { margin: 0 0 6px; font-size: 22px; font-variant: small-caps; color: #5a2c08; }
+.pergament p { margin: 0 0 10px; }
+.pergament .klein { font-size: 15px; font-style: italic; color: #6a4a26; }
+.pergament .bild { float: right; width: 190px; margin: -6px -6px 6px 14px; filter: drop-shadow(2px 4px 4px rgba(60, 30, 0, .4)); }
+.pergament .knoepfe { clear: both; display: flex; gap: 12px; justify-content: flex-end; margin-top: 14px; }
+.pergament ul.wahl { list-style: none; padding: 0; margin: 6px 0; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+.knopf {
+  padding: 7px 18px 8px; font-size: 18px; font-weight: bold; color: #2a1604; letter-spacing: .02em;
+  background: linear-gradient(#f4d88a, #c99a3a 55%, #a87a22);
+  border: 2px solid; border-color: #fff0c0 #5a3a0c #3a2406 #f0d090; border-radius: 3px;
+  box-shadow: 0 0 0 1px #1a0c02, 0 3px 5px rgba(0, 0, 0, .4);
+  text-shadow: 0 1px 0 rgba(255, 240, 200, .6);
+}
+.knopf:hover { filter: brightness(1.1); }
+.knopf:active { border-color: #3a2406 #f0d090 #fff0c0 #5a3a0c; transform: translateY(1px); }
+.knopf.schlicht { background: linear-gradient(#e8d8b0, #b8a070); }
+.knopf[disabled] { filter: grayscale(.8) brightness(.8); }
+
+/* ------------------------------------------------------------ Leiste unten */
+
+#leiste {
+  display: flex; align-items: center; gap: 14px; height: 72px; padding: 0 22px;
+  background: url("assets/ui/holz.webp") center / 512px, var(--holz);
+  border-radius: 0 0 6px 6px;
+  box-shadow: inset 0 0 0 2px #1a0e06, inset 0 3px 0 var(--gold-dunkel), inset 0 5px 0 var(--gold),
+    inset 0 7px 0 #2a1606, inset 0 0 24px rgba(0, 0, 0, .6);
+  color: var(--gold-hell); font-size: 21px; text-shadow: 0 2px 0 #120800;
+}
+.leiste-feld {
+  display: flex; align-items: center; gap: 10px; height: 44px; padding: 0 16px; margin-top: 4px;
+  background: rgba(20, 10, 2, .55); border-radius: 4px;
+  box-shadow: inset 0 2px 5px rgba(0, 0, 0, .8), 0 1px 0 rgba(255, 220, 150, .25);
+  white-space: nowrap;
+}
+.muenze {
+  width: 24px; height: 24px; border-radius: 50%; display: inline-block;
+  background: radial-gradient(circle at 35% 30%, #fff6c0, #e8b83a 45%, #8a5c10);
+  box-shadow: 0 0 0 1px #3a2204, 0 2px 2px rgba(0, 0, 0, .5);
+}
+.jahreszeit-symbol { font-size: 22px; }
+.leiste-status {
+  flex: 1; height: 44px; margin-top: 4px; padding: 0 18px; display: flex; align-items: center;
+  overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
+  background: url("assets/ui/pergament.webp") center / 500px, #e8d4a8;
+  border-radius: 3px; color: var(--tinte); font-style: italic; font-size: 20px; text-shadow: none;
+  box-shadow: inset 0 0 0 1px #6a4a20, inset 0 2px 8px rgba(80, 50, 10, .5), 0 0 0 2px #1a0c04;
+}
+#leiste .knopf { margin-top: 4px; }
+#zurueck[hidden] { display: none; }
+
+/* ------------------------------------------------------------ Debug-Panel (nicht skaliert) */
+
+#debug {
+  position: fixed; right: 8px; top: 8px; z-index: 100; width: 320px; max-height: calc(100vh - 16px); overflow: auto;
+  background: rgba(16, 12, 10, .94); color: #e8e0d4; border: 1px solid #6a5030; border-radius: 6px;
+  font: 13px/1.35 system-ui, sans-serif; box-shadow: 0 8px 30px rgba(0, 0, 0, .6);
+}
+#debug[hidden] { display: none; }
+#debug header { position: sticky; top: 0; padding: 8px 12px; background: #2a1e14; font-weight: 600; border-bottom: 1px solid #6a5030; }
+#debug header small { font-weight: normal; color: #b8a888; }
+#debug fieldset { margin: 6px 8px; padding: 4px 8px 8px; border: 1px solid #4a3a28; border-radius: 4px; }
+#debug legend { color: #f0c870; padding: 0 4px; }
+#debug label { display: flex; align-items: center; gap: 6px; margin: 3px 0; }
+#debug label select { margin-left: auto; max-width: 170px; background: #2a2018; color: #eee; border: 1px solid #5a4a38; }
+#debug .knoepfe { display: flex; gap: 6px; flex-wrap: wrap; margin: 4px 0; }
+#debug button { background: #3a2c1e; color: #f0e0c8; border: 1px solid #6a5030; border-radius: 3px; padding: 3px 8px; }
+#debug button:hover { background: #4a3a28; }

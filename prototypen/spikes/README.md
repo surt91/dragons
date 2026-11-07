@@ -33,3 +33,7 @@ python3 -I bemalte-teile/teile_aufbereiten.py  # freistellen, nahtlos machen →
 - Die Teile werden in `teile-daten.js` als Data-URLs eingebettet, weil Chrome Bilder aus `file://` nicht als WebGL-Textur akzeptiert. Der Ordner `teile/` enthält nur Zwischenstände und ist nicht versioniert.
 - Die Rohbilder in `uebermalen/ergebnisse/` und `bemalte-teile/roh/` sind versioniert, weil sie sich nicht identisch neu erzeugen lassen.
 - Die freiere Übermal-Variante (`g0-frei`, `g4-frei`, `hybrid-frei`) ist in `uebermalen.py` vorbereitet, konnte aber nicht laufen, weil das OpenAI-Guthaben aufgebraucht war.
+
+## Weitere Spikes
+
+- [`raumansicht/`](raumansicht/README.md) – Raumansichten im Stil der 90er: gemalte Gestütsübersicht, Labor und Stall, die sich dynamisch an den Spielzustand anpassen (Qwen-Image 2.1 lokal, Drachen aus `packages/darstellung`). Seite über HTTP öffnen, siehe README dort.

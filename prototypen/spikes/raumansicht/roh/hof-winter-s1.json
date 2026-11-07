@@ -1,0 +1,12 @@
+{
+  "bild": "hof-winter",
+  "seed": 1,
+  "breite": 1664,
+  "hoehe": 928,
+  "transparent": false,
+  "referenzen": [
+    "hof-s2.png"
+  ],
+  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+  "prompt": "Turn this scene into deep winter: the same landscape with exactly the same composition, viewpoint, paths and empty building plots, but everything covered in snow, snow-laden fir trees, the stream partly frozen, cold clear winter light. Same painting style."
+}

@@ -1,0 +1,12 @@
+{
+  "bild": "labor-innen-2",
+  "seed": 1,
+  "breite": 1664,
+  "hoehe": 928,
+  "transparent": false,
+  "referenzen": [
+    "labor-innen-s2.png"
+  ],
+  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+  "prompt": "Upgrade this room to a richer, more impressive laboratory: exactly the same composition, viewpoint and the same two workbenches, whose tabletops stay completely empty and clear. Add tall bookshelves full of old books on the side walls, a brass chandelier with candles hanging from the ceiling, a large painted anatomical chart of a dragon skeleton on the back wall between the windows, a patterned rug on the floor in front. Same painting style and warm lighting."
+}

@@ -1,0 +1,10 @@
+{
+  "bild": "bruthaus",
+  "seed": 1,
+  "breite": 1024,
+  "hoehe": 1024,
+  "transparent": true,
+  "referenzen": [],
+  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+  "prompt": "This is an RGBA format image with transparency. Hand-painted 2D game art in a warm storybook illustration style with soft painterly shading and crisp detail, lit from the top-left by warm afternoon sunlight, rich but gentle colours, like a painted scene from a 1990s fantasy management game. Seen from an elevated three-quarter bird's-eye view, about 45 degrees from above, with the front facade facing the viewer, so that the roof and the front wall are both clearly visible, like a building sprite of a 1990s building strategy game. Only this single building with its base, isolated, nothing else: no ground, no landscape, no trees, no people. Centered with margin. A dragon hatchery: a round domed building of warm sandstone with many glass panes like a greenhouse, a warm orange glow from inside, a chimney with a little smoke, a large stone egg ornament on top of the dome. The image has an alpha channel and a transparent background."
+}

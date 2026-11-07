@@ -1,0 +1,12 @@
+{
+  "bild": "trog-leer-ref",
+  "seed": 1,
+  "breite": 1024,
+  "hoehe": 1024,
+  "transparent": true,
+  "referenzen": [
+    "trog-hammel-s2.png"
+  ],
+  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+  "prompt": "This is an RGBA format image with transparency. Remove all the meat: the same wooden trough from the same viewpoint, now completely empty, showing the bare wooden inside. Same painting style and lighting. The image has an alpha channel and a transparent background."
+}

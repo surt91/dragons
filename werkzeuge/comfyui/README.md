@@ -4,13 +4,19 @@ Lokale Bildgenerierung mit **Qwen-Image 2.1** über ComfyUI auf dem GPU-Rechner 
 
 ## Verbindung
 
-ComfyUI läuft auf `192.168.23.185:8188`. Die Firewall dort lässt nur SSH durch, deshalb läuft der Zugriff über einen Tunnel:
+ComfyUI läuft auf `192.168.23.185:8188` und ist im Heimnetz direkt erreichbar. Die Adresse steht als `COMFY_URL=http://192.168.23.185:8188` in der nicht versionierten `.env` im Projektwurzelverzeichnis.
+
+Reihenfolge, in der die Werkzeuge die Adresse suchen:
+1. Umgebungsvariable `COMFY_URL`
+2. Eintrag `COMFY_URL` in der `.env`
+3. `http://127.0.0.1:8188`
+
+Ohne direkten Zugang (z. B. unterwegs) geht es über einen SSH-Tunnel:
 
 ```bash
 ssh -fN -L 8188:127.0.0.1:8188 192.168.23.185
+COMFY_URL=http://127.0.0.1:8188 python3 -I werkzeuge/comfyui/comfy.py status
 ```
-
-Die Werkzeuge sprechen standardmäßig `http://127.0.0.1:8188` an; eine andere Adresse lässt sich über `COMFY_URL` setzen.
 
 ## Werkzeuge
 

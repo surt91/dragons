@@ -1,7 +1,8 @@
 """Minimaler Client für die ComfyUI-HTTP-API (nur Standardbibliothek).
 
-Adresse über die Umgebungsvariable COMFY_URL, Standard http://127.0.0.1:8188 (SSH-Tunnel:
-    ssh -fN -L 8188:127.0.0.1:8188 192.168.23.185).
+Adresse: Umgebungsvariable COMFY_URL, sonst Eintrag COMFY_URL in der .env im Projektwurzelverzeichnis
+(nicht versioniert), sonst http://127.0.0.1:8188 (z. B. über einen SSH-Tunnel
+    ssh -fN -L 8188:127.0.0.1:8188 <gpu-rechner>).
 
 Kommandozeile (aus dem Projektwurzelverzeichnis):
     python3 -I werkzeuge/comfyui/comfy.py status
@@ -21,7 +22,20 @@ import urllib.request
 import uuid
 from pathlib import Path
 
-URL = os.environ.get("COMFY_URL", "http://127.0.0.1:8188").rstrip("/")  # Standard: SSH-Tunnel zum GPU-Rechner
+def _adresse() -> str:
+    """COMFY_URL aus der Umgebung, sonst aus der .env (nur diese eine Zeile wird gelesen), sonst localhost."""
+    if os.environ.get("COMFY_URL"):
+        return os.environ["COMFY_URL"]
+    env = Path(__file__).resolve().parents[2] / ".env"
+    if env.is_file():
+        for zeile in env.read_text().splitlines():
+            schluessel, _, wert = zeile.partition("=")
+            if schluessel.strip() == "COMFY_URL" and wert.strip():
+                return wert.strip().strip('"\'')
+    return "http://127.0.0.1:8188"
+
+
+URL = _adresse().rstrip("/")
 CLIENT_ID = uuid.uuid4().hex
 
 

@@ -6,21 +6,25 @@
  * Wirbelsäulen-Kurve mit Dickenprofil → Körper; daran hängen Kopf, Hörner, Beine,
  * Flügel, Rückenkamm und Schwanzspitze als parametrische Module.
  *
- * Unterschied zum Prototyp: Absolute Kleinmaße (Versätze, Mindestgrößen) skalieren mit
- * der `statur`, damit kleine Arten wie der Funkendrache stimmige Proportionen behalten.
- * Für den Glutdrachen (statur = 1) ist das Ergebnis identisch.
+ * Absolute Kleinmaße (Versätze, Mindestgrößen) skalieren mit der `statur`, damit kleine Arten wie der
+ * Funkendrache stimmige Proportionen behalten.
  *
- * Posen (haltung.ts): Dieselben Module werden je Haltung anders gelegt – Rumpf am Boden und
- * eingeklappte Beine (liegend), eingerollt mit umgelegtem Schwanz (schlafend), Kopf am Boden
- * (fressend), Flügelschlag bzw. Körperwelle (fliegend) und Gangzyklus (laufend).
+ * Haltung: Wie die Module je Bauplan und Pose gelegt werden, steht in den Haltungsprofilen (profil.ts) –
+ * Grundstand, Gelenkketten und die Kurven von Leib, Hals und Schwanz. Dieser Code liest nur die Profile:
+ * 1. Träger und Höhe: Schulter bzw. Hüfte im Stand, Bauchlage oder Schweben,
+ * 2. Leib als Winkelkette oder als Höhenprofil am Boden (Bögen), Schwanzform mit eingerollter Spitze,
+ * 3. Hals frei, zum Futter oder ruhend (Suche nach der Kopfhöhe),
+ * 4. Beine nach Gelenkkette (Säuger- bzw. Vogelbein) und Beinhaltung, Flügel nach Flügelhaltung.
+ * Die Boxtür-Pose baut nur Hals und Kopf; die Türkante liegt bei y = 0.
  */
 import type { Aussehen, Pose } from '@drachen/kern';
 import {
   band, ellipse, glaetten, ik, type Kontrollpunkt, quadratisch, roehre, turtle, umriss, type Segment,
 } from './kurven.ts';
 import {
-  type BauOptionen, type BeinArt, type FluegelArt, beinVersatz, fluegelSchlag, fussBahn, glatt, phaseVon,
+  type BauOptionen, type BeinArt, type BoxtuerVariante, type FluegelArt, beinVersatz, fluegelSchlag, fussBahn, glatt, phaseVon,
 } from './haltung.ts';
+import { type Haltungsprofil, type Posenprofil, bogen, haltungsprofil, nackenForm, rollWinkel } from './profil.ts';
 import type {
   Bein, Fluegel, FluegelFeld, Geometrie, Horn, Knochen, Kopf, KopfStachel, Rechteck, RueckenElement, Schwanzspitze,
 } from './typen.ts';
@@ -31,6 +35,34 @@ const STATUR_BEZUG = (150 + 122 + 235) * 40;
 
 /** Kamera leicht von oben: Anteil, mit dem die waagrechte Flügelspannweite im Bild sichtbar wird. */
 const AUFSICHT = 0.3;
+
+/** Segmente der Wirbelsäule (Rumpf, Schwanz, Hals, Stummel unter der Boxtür) und Stützstellen je Segment. */
+const N_RUMPF = 8, N_SCHWANZ = 16, N_HALS = 6, N_STUMMEL = 3, PRO_SEG = 8;
+
+/** Boxtür: Anteil des Halses (vom Ansatz gemessen), der im Wachzustand hinter der Tür steckt. */
+const TUER_VERDECKT = 0.34;
+
+/**
+ * Boxtür: Kreuzung eines Streifens (Mittellinie, Tangenten, Radien nach oben und unten) mit der Türkante y = 0 – die
+ * Stelle, an der die Mittellinie die Kante von unten nach oben kreuzt, und die Ausdehnung des Streifens entlang der Kante.
+ */
+export function tuerSchnitt(
+  mitte: readonly Punkt[], tang: readonly Punkt[], rOben: readonly number[], rUnten: readonly number[],
+): { x: number; von: number; bis: number } | null {
+  for (let i = 1; i < mitte.length; i++) {
+    const p = mitte[i - 1]!, q = mitte[i]!;
+    if (!(p[1] < 0 && q[1] >= 0)) continue;
+    const f = -p[1] / Math.max(1e-9, q[1] - p[1]);
+    const x = p[0] + (q[0] - p[0]) * f;
+    const t = tang[i]!;
+    // Abstand quer zur Achse ↔ Strecke entlang der Kante: geteilt durch den Steigungsanteil der Tangente
+    const ty = Math.max(0.3, Math.abs(t[1]));
+    const ro = rOben[i - 1]! + (rOben[i]! - rOben[i - 1]!) * f, ru = rUnten[i - 1]! + (rUnten[i]! - rUnten[i - 1]!) * f;
+    const a = x - (Math.sign(t[1]) || 1) * ro / ty, b = x + (Math.sign(t[1]) || 1) * ru / ty;
+    return { x, von: Math.min(a, b), bis: Math.max(a, b) };
+  }
+  return null;
+}
 
 /** Größenmaß relativ zum Glutdrachen. */
 export function statur(a: Aussehen): number {
@@ -53,6 +85,84 @@ const KOPF_UMRISS: readonly (readonly [number, number])[] = [
 ];
 
 const klemme = (x: number, lo: number, hi: number): number => Math.max(lo, Math.min(hi, x));
+const endlich = (x: number | undefined, ersatz: number): number => (x !== undefined && Number.isFinite(x) ? x : ersatz);
+
+/** Standhöhe des Trägers (Schulter bzw. Hüfte) bzw. Schwebehöhe nach Profil. */
+function standHoeheVon(a: Aussehen, prof: Haltungsprofil): number {
+  return Math.max(0, endlich(a.beinHoehe, 0)) * prof.stand.bein + Math.max(0, endlich(a.rumpfDicke, 0)) * prof.stand.rumpf;
+}
+
+/** Rumpfsegmente von der Schulter nach hinten (Winkelkette). */
+function rumpfKette(a: Aussehen, pp: Posenprofil, welle: (s: number) => number): Segment[] {
+  const istSchlank = a.bauplan === 'wurm' || a.bauplan === 'himmel';
+  const neigung = endlich(a.rumpfNeigung, 0) * pp.rumpf.neigung + pp.rumpf.aufrichtung;
+  const woelbung = endlich(a.rumpfWoelbung, 0) + pp.rumpf.woelbung;
+  const seg: Segment[] = [];
+  for (let i = 0; i < N_RUMPF; i++) {
+    const t = (i + 0.5) / N_RUMPF;
+    seg.push({
+      len: a.rumpfLaenge / N_RUMPF,
+      winkel: 180 + neigung + woelbung * (2 * t - 1) + welle(t * a.rumpfLaenge),
+      r: a.rumpfDicke * (istSchlank ? 1.0 : 0.9 + 0.14 * Math.sin(Math.PI * Math.min(1, t * 1.15))) * (i === N_RUMPF - 1 && !istSchlank ? 0.92 : 1),
+      oben: istSchlank ? 0.95 : 0.78,
+      unten: istSchlank ? 1.05 : 1.22,
+    });
+  }
+  return seg;
+}
+
+/** Höhe der Schulter im Stand (Pose 'stehend', ohne Welle) – Bezug für die Boxtür. */
+function schulterImStand(a: Aussehen, prof: Haltungsprofil): number {
+  const pp = prof.posen.stehend;
+  const h = standHoeheVon(a, prof);
+  if (pp.lage !== 'stand') return h;
+  const hub = turtle([0, 0], rumpfKette(a, pp, () => 0)).at(-1)?.[1] ?? 0;
+  return h * pp.hoehe - (prof.stand.traeger === 'huefte' ? hub : 0);
+}
+
+/**
+ * Halswinkel der Boxtür-Pose je Segment: unten fast senkrecht (der Hals steigt hinter der Tür auf), oben nach vorn
+ * zum Kopf; die S-Krümmung lehnt die Mitte leicht zurück. `biegung` beugt den oberen Hals nach vorn unten (dösen, fressen).
+ */
+function tuerHalsWinkel(a: Aussehen, pp: Posenprofil, t: number, biegung: number): number {
+  const oben = pp.hals.winkel;
+  const s = endlich(a.halsS, 30) * 0.25 * pp.hals.s;
+  // die Biegung setzt erst über der Tür ein: der Hals kreuzt die Türkante steil und wölbt sich dann nach vorn
+  return 86 - (86 - oben) * Math.pow(glatt(t), 1.2) + s * Math.sin(Math.PI * t) - biegung * glatt((t - TUER_VERDECKT) / (1.15 - TUER_VERDECKT));
+}
+
+/**
+ * Höhe der Türkante über dem Boden (Welt-Einheiten), wie `bauen(…, { pose: 'boxtuer' })` sie ohne Vorgabe wählt: Der
+ * untere Teil des wachen Halses (TUER_VERDECKT) steckt hinter der Tür. Für Jungtiere kann die App die Türhöhe des
+ * erwachsenen Referenztiers übergeben (`tuerHoehe`), dann schaut der Kopf gerade so über die Tür.
+ */
+export function tuerHoehe(a: Aussehen): number {
+  const prof = haltungsprofil(a.bauplan);
+  const pp = prof.posen.boxtuer;
+  let y = schulterImStand(a, prof);
+  const len = Math.max(0, a.halsLaenge) / N_HALS;
+  let rest = TUER_VERDECKT * N_HALS;
+  for (let i = 0; i < N_HALS && rest > 0; i++) {
+    const anteil = Math.min(1, rest);
+    y += Math.sin((tuerHalsWinkel(a, pp, (i + 1) / N_HALS, 0) * Math.PI) / 180) * len * anteil;
+    rest -= anteil;
+  }
+  return Number.isFinite(y) ? y : 0;
+}
+
+/**
+ * Boxtür: tiefste Stelle des prozeduralen Kopfes im Wachzustand (Welt-y, Boden = 0) und seine Höhe. Liegt die vorgegebene
+ * Türkante höher (Jungtier hinter einer Tür für Erwachsene), wird sie bis auf Maulhöhe gesenkt – der Kopf schaut gerade
+ * so über die Tür.
+ */
+function tuerKopfUnten(a: Aussehen, pp: Posenprofil, s0y: number): number {
+  const len = Math.max(0, a.halsLaenge) / N_HALS;
+  let p: Punkt = [0, s0y];
+  for (let i = 0; i < N_HALS; i++) p = plus(p, mal(richtung(tuerHalsWinkel(a, pp, (i + 1) / N_HALS, 0)), len));
+  const basis = plus(p, mal(richtung(a.kopfWinkel), -a.kopfLaenge * 0.12));
+  const rahmen = { basis, winkel: a.kopfWinkel, laenge: a.kopfLaenge, hoehe: a.kopfHoehe, schnauze: a.schnauze };
+  return Math.min(...KOPF_UMRISS.map(([x, y]) => kopfPunkt(rahmen, x, y)[1]));
+}
 
 export function bauen(a: Aussehen, optionen: BauOptionen = {}): Geometrie {
   const alle: Punkt[] = []; // für die Bounding Box
@@ -63,131 +173,260 @@ export function bauen(a: Aussehen, optionen: BauOptionen = {}): Geometrie {
   const pose: Pose = optionen.pose ?? 'stehend';
   const phase = phaseVon(optionen);
   const plan = a.bauplan;
+  const prof = haltungsprofil(plan);
+  const pp: Posenprofil = prof.posen[pose] ?? prof.posen.stehend;
   const st = statur(a);
-  const hatFluegel = a.fluegel > 0.05;
-  const liegt = pose === 'liegend' || pose === 'schlafend';
+  const tuer = pp.lage === 'tuer';
+  const variante: BoxtuerVariante = tuer ? (optionen.variante ?? 'wach') : 'wach';
+  const hatFluegel = a.fluegel > 0.05 && !tuer;
+  const liegt = pp.lage === 'boden';
   const fliegt = pose === 'fliegend';
   const gleiten = fliegt && optionen.gleiten === true;
-  const schwebt = fliegt || (plan === 'himmel' && (pose === 'stehend' || pose === 'laufend'));
+  const schwebt = pp.lage === 'schwebe';
   const istSchlank = plan === 'wurm' || plan === 'himmel';
   const upR = istSchlank ? 0.95 : 0.78, loR = istSchlank ? 1.05 : 1.22;
+  const nR = N_RUMPF, nT = N_SCHWANZ, nN = N_HALS, proSeg = PRO_SEG;
+  const Lr = Math.max(0, a.rumpfLaenge), Ls = Math.max(0, a.schwanzLaenge);
 
-  // ------------------------------------------------------------ Haltung
-  const schlag = fliegt && hatFluegel ? fluegelSchlag(phase, a.fluegelHebung, gleiten) : null;
-  // wandernde Körperwelle: Flug ohne Flügel (Himmelsdrache), Schlängeln am Boden (Lindwurm)
-  const wandern = fliegt && !hatFluegel
-    ? Math.max(a.rumpfWelle, 18)
-    : pose === 'laufend' && istSchlank ? Math.max(a.rumpfWelle, plan === 'wurm' ? 12 : 18) : 0;
-  const wellenLaenge = (2 * Math.max(20 * st, a.rumpfLaenge)) / Math.max(0.6, a.rumpfFrequenz);
-  const welleBei = (s: number, amp: number): number => amp * Math.sin(2 * Math.PI * (s / wellenLaenge - phase));
+  // ------------------------------------------------------------ Haltung (Profil)
+  const standHoehe = standHoeheVon(a, prof);
+  const beinLaenge = Math.max(0, a.beinHoehe) * prof.stand.bein * prof.stand.beinLaenge;
   const spannweite = a.fluegel * a.rumpfLaenge * 1.25;
-  const beinLaenge = plan === 'himmel' ? a.beinHoehe * 0.42 : a.beinHoehe;
-  const standHoehe = a.beinHoehe + a.rumpfDicke * (plan === 'wurm' ? 0.55 : 0.35);
+  const schlag = fliegt && hatFluegel ? fluegelSchlag(phase, a.fluegelHebung, gleiten) : null;
+  // Körperwelle; ohne Flügel fliegt der Drache mit wandernder Welle
+  const welle = fliegt && !hatFluegel && pp.welle === null ? { faktor: 1, mindest: 18, boegen: 0, wandert: true } : pp.welle;
+  const wandert = welle?.wandert === true;
+  const halbwelle = Math.max(20 * st, Lr) / Math.max(0.6, endlich(a.rumpfFrequenz, 1));
+  const wellenGrad = welle && pp.leib === 'winkel' ? Math.max(endlich(a.rumpfWelle, 0) * welle.faktor, welle.mindest) : 0;
+  const welleWinkel = (s: number, amp = wellenGrad): number => {
+    if (amp === 0) return 0;
+    return wandert ? amp * Math.sin(2 * Math.PI * (s / (2 * halbwelle) - phase)) : amp * Math.sin((Math.PI * s) / halbwelle);
+  };
+  // eingerollte Schwanzspitze (Gen · Pose)
+  const rollGrad = klemme(endlich(a.schwanzRollung, 0), 0, 1) * pp.schwanz.rollung * prof.rollung.grad;
+  const rollAnteil = prof.rollung.anteil;
 
   let wippen = 0;
   if (schlag) wippen = schlag.wippen * spannweite * 0.035;
-  else if (pose === 'laufend' && !istSchlank) wippen = -Math.cos(4 * Math.PI * phase) * beinLaenge * 0.03;
-  else if (wandern > 0 && fliegt) wippen = Math.sin(2 * Math.PI * phase) * a.rumpfDicke * 0.12;
+  else if (pose === 'laufend' && pp.lage === 'stand' && pp.leib === 'winkel') wippen = -Math.cos(4 * Math.PI * phase) * beinLaenge * 0.03;
+  else if (wandert && fliegt && pp.leib === 'winkel') wippen = Math.sin(2 * Math.PI * phase) * a.rumpfDicke * 0.12;
 
-  let s0y: number;
-  if (liegt) s0y = a.rumpfDicke * (istSchlank ? 1 : 0.95) * loR + (istSchlank ? 0 : beinLaenge * 0.07) + st;
-  else if (pose === 'fressend') s0y = plan === 'himmel' ? beinLaenge * 1.05 + a.rumpfDicke * 0.35 : standHoehe - a.beinHoehe * 0.05;
-  else if (pose === 'laufend' && !schwebt) s0y = standHoehe - a.beinHoehe * 0.06;
-  else s0y = standHoehe;
-  const anker: Punkt = [-a.rumpfLaenge * 0.5, s0y];
-
-  const beinArt: BeinArt = liegt ? 'liegen'
-    : fliegt ? 'anziehen'
-      : pose === 'laufend' ? 'laufen'
-        : schwebt ? 'baumeln' : 'stehen';
-  const fluegelArt: FluegelArt = pose === 'stehend' ? 'zeigen' : fliegt ? 'schlag' : 'angelegt';
-  const augenZu = pose === 'schlafend';
-
-  // Rumpf
-  let neigung = a.rumpfNeigung, woelbung = a.rumpfWoelbung;
-  if (liegt) {
-    neigung = klemme(a.rumpfNeigung * 0.25, -4, 5) + 2;
-    woelbung = a.rumpfWoelbung + (pose === 'schlafend' ? 6 : 0);
-  } else if (pose === 'fressend') neigung = a.rumpfNeigung - 4;
-  else if (fliegt) {
-    neigung = klemme(a.rumpfNeigung * 0.2, -3, 3);
-    woelbung = a.rumpfWoelbung * 0.5;
-  } else if (pose === 'laufend') neigung = a.rumpfNeigung * 0.6;
-  const welleStatisch = fliegt ? 0 : a.rumpfWelle * (liegt ? 0.8 : 1);
+  const beinArt: BeinArt = pp.beine;
+  const fluegelArt: FluegelArt = pp.fluegel;
+  const augenZu = pp.kopf.augenZu || (tuer && variante === 'doesen');
 
   // Kopf: zusätzliche Drehung (der gemalte Kopf dreht sich mit 0,6 · Kopfwinkel, siehe Zeichenplan)
   const gemalt = (ziel: number): number => ziel - a.kopfWinkel * 0.6;
-  let kopfDrehung = 0;
-  if (pose === 'liegend') kopfDrehung = -3;
-  else if (pose === 'fressend') kopfDrehung = gemalt(-72);
-  else if (pose === 'schlafend') kopfDrehung = gemalt(-9);
-  else if (fliegt) kopfDrehung = gemalt(-4 - (schlag ? schlag.wippen * 2 : 0));
-  else if (pose === 'laufend') kopfDrehung = gemalt(-7);
-  const kopfAnsatz: Kopf['ansatz'] = fliegt || pose === 'laufend' || pose === 'schlafend' ? 'hinten' : 'unten';
+  let kopfDrehung = pp.kopf.gemalt ? gemalt(pp.kopf.drehung - (schlag ? schlag.wippen * 2 : 0)) : pp.kopf.drehung;
+  if (tuer && variante === 'doesen') kopfDrehung = gemalt(-8);
+  else if (tuer && variante === 'fressen') kopfDrehung = gemalt(-62);
+  const kopfAnsatz: Kopf['ansatz'] = pp.kopf.ansatz;
+
+  // ------------------------------------------------------------ Träger
+  const rumpfSegmente = (mitWelle: boolean): Segment[] => rumpfKette(a, pp, mitWelle ? (s) => welleWinkel(s) : () => 0);
+  // Höhe der Hüfte relativ zur Schulter (ohne Welle) – der Rumpf neigt sich um den Träger
+  const rumpfHub = turtle([0, 0], rumpfSegmente(false)).at(-1)?.[1] ?? 0;
+  const auflage = a.rumpfDicke * (istSchlank ? 1 : 0.95) * loR + (istSchlank ? 0 : beinLaenge * 0.07) + st;
+  // Auflage der (schmaleren) Hüfte: liegt sie tiefer als die Schulter, ruht sie auf und die Brust ist aufgerichtet
+  const auflageHuefte = (rumpfSegmente(false).at(-1)?.r ?? a.rumpfDicke) * loR + (istSchlank ? 0 : beinLaenge * 0.04) + st;
+  let s0y: number;
+  if (tuer) s0y = schulterImStand(a, prof);
+  else if (liegt) s0y = pp.leib === 'boden' ? auflage : Math.max(auflage, auflageHuefte - rumpfHub);
+  else if (schwebt) s0y = standHoehe;
+  else s0y = standHoehe * pp.hoehe - (prof.stand.traeger === 'huefte' ? rumpfHub : 0);
+  // Boxtür: Türkante (Welt) – alles wird so verschoben, dass sie bei y = 0 liegt
+  let tuerY = 0;
+  if (tuer) {
+    const vorgabe = endlich(optionen.tuerHoehe, Number.NaN);
+    tuerY = Number.isFinite(vorgabe) ? vorgabe : tuerHoehe(a);
+    // der Kopf bleibt sichtbar: die Türkante liegt höchstens auf Maulhöhe des wachen Kopfes, die Augen schauen hervor
+    const grenze = tuerKopfUnten(a, pp, s0y) + Math.max(0, a.kopfHoehe) * 0.68;
+    if (Number.isFinite(grenze)) tuerY = Math.min(tuerY, grenze);
+    if (!Number.isFinite(tuerY)) tuerY = s0y;
+  }
+  const anker: Punkt = [-a.rumpfLaenge * 0.5, s0y - tuerY];
 
   // ------------------------------------------------------------ Wirbelsäule
   // Schulter → Rumpf → Hüfte → Schwanz (rückwärts), Schulter → Hals (vorwärts)
-  const S0: Punkt = [0, s0y + wippen];
-  const nR = 5, nT = 10, nN = 4;
-  const rumpfSeg: Segment[] = [];
-  for (let i = 0; i < nR; i++) {
-    const t = (i + 0.5) / nR;
-    const welle = wandern > 0 ? welleBei(t * a.rumpfLaenge, wandern) : welleStatisch * Math.sin(Math.PI * a.rumpfFrequenz * t);
-    rumpfSeg.push({
-      len: a.rumpfLaenge / nR,
-      winkel: 180 + neigung + woelbung * (2 * t - 1) + welle,
-      r: a.rumpfDicke * (istSchlank ? 1.0 : 0.9 + 0.14 * Math.sin(Math.PI * Math.min(1, t * 1.15))) * (i === nR - 1 && !istSchlank ? 0.92 : 1),
-      oben: upR,
-      unten: loR,
-    });
-  }
-  const huefte = turtle(S0, rumpfSeg).at(-1) ?? S0;
+  const S0: Punkt = [0, s0y + wippen - tuerY];
   const schwanzR = (i: number): number => a.schwanzDicke + (2.2 * st - a.schwanzDicke) * Math.pow((i + 1) / nT, 0.95);
-
-  // Schwanzrichtung je Segment
-  const schwanzWinkel: number[] = [];
-  let wendeSegment = -1;
-  if (pose === 'schlafend' && plan !== 'wurm') {
-    // Um den Körper gelegt: hinter der Hüfte zum Boden, dann auf der fernen Seite nach vorn;
-    // die Spitze schaut vor der Brust hervor und biegt sich leicht hoch.
-    const absinken = Math.max(4 * st, huefte[1] - schwanzR(2) * 1.05);
-    const bogen = klemme(absinken / 0.6, a.schwanzLaenge * 0.16, a.schwanzLaenge * 0.42);
-    const segL = a.schwanzLaenge / nT;
-    for (let i = 0; i < nT; i++) {
-      const s = (i + 0.5) * segL;
-      const t = (i + 0.5) / nT;
-      // vorn liegt die Spitze flach
-      const w = s < bogen ? 192 + 168 * glatt(s / bogen) : 360 + 4 * glatt((t - 0.82) / 0.18);
-      if (wendeSegment < 0 && w >= 320) wendeSegment = i;
-      schwanzWinkel.push(w);
+  const amBoden = (c: Kontrollpunkt): Kontrollpunkt => [c[0], Math.max(c[1], c[2] * c[4] + st), c[2], c[3], c[4]];
+  const zuKontroll = (seg: readonly Segment[], start: Punkt): Kontrollpunkt[] => turtle(start, seg);
+  /** Die Rolle der Schwanzspitze ist frei, wenn kein Punkt der letzten Schwanzstrecke in den Boden ragt. */
+  const spitzeW = a.schwanzSpitze !== 'keine' ? Math.max(0, a.spitzenGroesse) : 0;
+  const rolleFrei = (pts: readonly Kontrollpunkt[]): boolean => {
+    const ab = pts.length - Math.ceil(nT * rollAnteil);
+    for (let i = Math.max(0, ab); i < pts.length; i++) if (pts[i]![1] - pts[i]![2] < 0.5 * st) return false;
+    // auch das gemalte Spitzenteil (Spaten, Quaste …) bleibt über dem Boden
+    const p = pts.at(-1), q = pts.at(-2);
+    if (spitzeW > 0 && p && q) {
+      const d = normiert([p[0] - q[0], p[1] - q[1]]);
+      if (p[1] + d[1] * spitzeW * 1.3 < spitzeW * 0.45 + st) return false;
     }
-  } else {
+    return true;
+  };
+  const umlegen = pp.schwanz.form === 'umlegen';
+  let wendeSegment = -1;
+
+  /** Schwanz um den Körper gelegt: hinter der Hüfte zum Boden, dann auf der nahen Seite nach vorn. */
+  const umlegeWinkel = (huefte: Punkt): number[] => {
+    const absinken = Math.max(4 * st, huefte[1] - schwanzR(2) * 1.05);
+    const bogenL = klemme(absinken / 0.6, Ls * 0.16, Ls * 0.42);
+    // was nach vorn über Rumpf und Brust hinausreichte, rollt sich vor der Brust hoch (lange Schwänze; Profil: Rollung
+    // des umgelegten Schwanzes, beim Lindwurm an, bei Wyvern und Vierbeiner liegt die Spitze flach vor dem Kopf)
+    const ueber = Math.max(0, Ls - bogenL - Lr * 1.25);
+    const hochRoll = klemme((ueber / Math.max(1e-6, Ls * 0.3)) * 130, 0, 190) * pp.schwanz.rollung;
+    const w: number[] = [];
+    for (let i = 0; i < nT; i++) {
+      const s = ((i + 0.5) / nT) * Ls, t = (i + 0.5) / nT;
+      // vorn liegt die Spitze flach und biegt sich leicht hoch
+      const wi = s < bogenL ? 192 + 168 * glatt(s / bogenL) : 360 + 4 * glatt((t - 0.82) / 0.18) + rollWinkel(t, hochRoll, 0.45);
+      if (wendeSegment < 0 && wi >= 320) wendeSegment = i;
+      w.push(wi);
+    }
+    return w;
+  };
+
+  /** Schwanzwinkel je Segment (Winkelkette); `heben` hebt das Ende vor der Rolle an (Grad). */
+  const schwanzWinkel = (heben: number): number[] => {
+    const w: number[] = [];
+    const Sg = a.schwanzSenkung * pp.schwanz.senkung;
+    const f = endlich(a.schwanzFrequenz, 1.3), ph = endlich(a.schwanzPhase, 0) * Math.PI;
     for (let i = 0; i < nT; i++) {
       const t = (i + 0.5) / nT;
-      let w: number;
-      if (pose === 'liegend' || pose === 'schlafend') {
-        // liegend (beim schlafenden Lindwurm ebenso: der niedrige Leib lässt keinen Bogen zu)
-        w = 180 + 34 * (1 - glatt(t / 0.32)) + 4 * Math.sin(2 * Math.PI * t * Math.max(0.5, a.schwanzFrequenz) + a.schwanzPhase * Math.PI)
-          - 24 * glatt((t - 0.78) / 0.22);
-      } else if (fliegt) {
-        w = wandern > 0
-          ? 180 + welleBei(a.rumpfLaenge + t * a.schwanzLaenge, wandern * (1 + 0.3 * t))
-          : 182 + a.schwanzSenkung * 0.1 * Math.cos(Math.PI * t) + 7 * (0.3 + t) * Math.sin(2 * Math.PI * (phase - 0.3 - 0.6 * t)) * (gleiten ? 0.25 : 1);
-      } else if (pose === 'laufend') {
-        w = wandern > 0
-          ? 180 + a.schwanzSenkung * 0.25 * Math.cos(Math.PI * t) + welleBei(a.rumpfLaenge + t * a.schwanzLaenge, Math.max(wandern, a.schwanzSenkung * 0.45))
-          : 183 + a.schwanzSenkung * 0.3 * Math.cos(Math.PI * t) + 6 * (0.4 + t) * Math.sin(2 * Math.PI * (2 * phase - 0.7 * t));
-      } else {
-        w = 180 + a.schwanzSenkung * Math.cos(Math.PI * a.schwanzFrequenz * t + a.schwanzPhase * Math.PI);
+      const roll = rollWinkel(t, rollGrad, rollAnteil);
+      // vor der Rolle: Ende anheben, damit sie über dem Boden Platz hat
+      const vorRolle = glatt((t - (1 - rollAnteil - 0.3)) / 0.3);
+      const genS = Sg * Math.cos(Math.PI * f * t + ph);
+      let wi: number;
+      switch (pp.schwanz.form) {
+        case 'gegengewicht':
+          // gestreckt, am Ansatz angehoben (Gegengewicht zum erhobenen Vorderkörper)
+          // gestreckt, am Ansatz angehoben, zum Ende hin sanft durchhängend (dort rollt sich die Spitze ein)
+          wi = 180 - pp.schwanz.hebung * (1 - glatt(t / 0.5)) + 26 * glatt((t - 0.2) / 0.5) + genS
+            + (pose === 'laufend' ? 4 * (0.4 + t) * Math.sin(2 * Math.PI * (2 * phase - 0.7 * t)) : 0);
+          break;
+        case 'boden': {
+          // liegt auf, das Ende hebt sich im Bogen (mit Rolle stärker)
+          const hoch = rollGrad > 20 ? 30 + rollGrad * 0.12 : 24;
+          const ab = rollGrad > 20 ? 1 - rollAnteil - 0.22 : 0.78;
+          wi = 180 + 34 * (1 - glatt(t / 0.32)) + 4 * Math.sin(2 * Math.PI * t * Math.max(0.5, f) + ph) - hoch * glatt((t - ab) / 0.22);
+          break;
+        }
+        case 'flug':
+          wi = wandert
+            ? 180 + welleWinkel(Lr + t * Ls, wellenGrad * (1 + 0.3 * t))
+            : 182 + Sg * 0.1 * Math.cos(Math.PI * t) + 7 * (0.3 + t) * Math.sin(2 * Math.PI * (phase - 0.3 - 0.6 * t)) * (gleiten ? 0.25 : 1);
+          break;
+        case 'gang':
+          wi = wandert
+            ? 180 + Sg * 0.25 * Math.cos(Math.PI * t) + welleWinkel(Lr + t * Ls, Math.max(wellenGrad, Sg * 0.45))
+            : 183 + Sg * 0.3 * Math.cos(Math.PI * t) + 6 * (0.4 + t) * Math.sin(2 * Math.PI * (2 * phase - 0.7 * t));
+          break;
+        default:
+          // S-Form aus den Genen; ein gewellter Leib (Himmelsdrache) setzt seine Bögen in den Schwanz fort
+          wi = 180 + genS + (wellenGrad > 0 ? welleWinkel(Lr + t * Ls) * (1 - t) * 0.7 : 0);
       }
-      schwanzWinkel.push(w);
+      w.push(wi - heben * vorRolle + roll);
+    }
+    return w;
+  };
+  const schwanzSegmente = (w: readonly number[]): Segment[] => w.map((wi, i) => ({ len: Ls / nT, winkel: wi, r: schwanzR(i), oben: 1, unten: 1 }));
+
+  let hinten: Kontrollpunkt[];
+  let nHinten = nR + nT;
+  if (tuer) {
+    // Stummel unter der Türkante: der Hals läuft gerade nach unten weiter, der Schnitt liegt sauber im Hals
+    nHinten = N_STUMMEL;
+    const len = Math.max(1e-3, a.halsLaenge) / nN;
+    const r = a.rumpfDicke * 0.82;
+    hinten = zuKontroll(Array.from({ length: N_STUMMEL }, () => ({ len, winkel: 262, r, oben: upR, unten: loR })), S0);
+  } else if (pp.leib === 'boden') {
+    hinten = leibAmBoden();
+  } else {
+    const rumpfSeg = rumpfSegmente(true);
+    const h = turtle(S0, rumpfSeg).at(-1);
+    const huefte: Punkt = h ? [h[0], h[1]] : S0;
+    if (umlegen) {
+      hinten = zuKontroll(rumpfSeg.concat(schwanzSegmente(umlegeWinkel(huefte))), S0);
+    } else {
+      hinten = zuKontroll(rumpfSeg.concat(schwanzSegmente(schwanzWinkel(0))), S0);
+      if (!schwebt && rollGrad > 1) {
+        for (let k = 1; k <= 10 && !rolleFrei(hinten); k++) hinten = zuKontroll(rumpfSeg.concat(schwanzSegmente(schwanzWinkel(k * 9))), S0);
+      }
     }
   }
-  const schwanzSeg: Segment[] = schwanzWinkel.map((w, i) => ({ len: a.schwanzLaenge / nT, winkel: w, r: schwanzR(i), oben: 1, unten: 1 }));
-  const hinten = turtle(S0, rumpfSeg.concat(schwanzSeg));
+
+  /**
+   * Leib am Boden (Lindwurm, liegender Himmelsdrache): Höhenprofil über der Bogenlänge s von der Schulter nach hinten.
+   * Vom erhobenen Vorderkörper steigt der Leib ab, dann folgen Bögen, deren Täler aufliegen; das Schwanzende steigt an
+   * und rollt sich ein (bzw. wird umgelegt). Die Punkte liegen genau auf dem Profil, mit gleichen Segmentlängen.
+   */
+  function leibAmBoden(): Kontrollpunkt[] {
+    const L = Lr + Ls;
+    const n = welle?.boegen ?? 0;
+    const H = (welle?.mindest ?? 0) * a.rumpfDicke;
+    const mitRolle = !umlegen && rollGrad > 1;
+    const sRolle = mitRolle ? L - Ls * rollAnteil : L;
+    const sAb = pp.lage === 'stand' ? Lr * 0.5 : 0;
+    const sA = sAb + Lr * 0.06;
+    // Bögen bis zum Anstieg des Schwanzendes; beim Umlegen liegt der Scheitel des letzten Bogens an der Hüfte
+    const breite = umlegen ? (Lr - sA) / Math.max(0.5, n - 0.5) : (Math.max(sA + 1, sRolle - Ls * 0.24) - sA) / Math.max(1, n);
+    const sE = sA + breite * n;
+    const schwanzRBei = (s: number): number => schwanzR(klemme(Math.ceil((s - Lr) / Math.max(1e-6, Ls / nT) - 1e-6) - 1, 0, nT - 1));
+    const grund = (s: number): number => (s <= Lr ? a.rumpfDicke * loR : schwanzRBei(s)) + st;
+    // das Schwanzende steigt im Bogen an, oben setzt die Rolle waagrecht an und dreht bauchwärts nach unten
+    const anstieg = mitRolle ? Ls * rollAnteil * 0.42 + a.schwanzDicke * 0.6 : Ls * 0.05;
+    const hoehe = (s: number, extra: number): number => {
+      let h = grund(s);
+      if (sAb > 0) h += Math.max(0, S0[1] - grund(0)) * (1 - glatt(s / sAb));
+      if (n > 0 && H > 0 && breite > 0 && s > sA && s < sE + (wandert ? breite : 0)) {
+        const u = (s - sA) / breite - (wandert ? phase : 0);
+        const huelle = wandert ? glatt((s - sA) / (0.5 * breite)) * glatt((sE - s) / (0.5 * breite)) : 1;
+        const k = Math.floor((s - sA) / breite);
+        h += H * (1 - 0.14 * klemme(k, 0, 3)) * bogen(u - Math.floor(u)) * huelle;
+      }
+      if (!umlegen && s > sE) h += (anstieg + extra) * glatt((s - sE) / Math.max(1e-6, sRolle - sE));
+      return h;
+    };
+    const bauen1 = (extra: number): Kontrollpunkt[] => {
+      const pts: Kontrollpunkt[] = [];
+      const rumpfSeg = rumpfSegmente(false);
+      let p: Punkt = S0, s = 0, w = 180;
+      const huefteWinkel: number[] = [];
+      for (let k = 0; k < nR + nT; k++) {
+        const istRumpf = k < nR;
+        const len = istRumpf ? Lr / nR : Ls / nT;
+        const sNeu = s + len;
+        const iT = k - nR;
+        if (istRumpf || (!umlegen && sNeu <= sRolle + 1e-6)) {
+          const dy = klemme(hoehe(sNeu, extra) - p[1], -len * 0.97, len * 0.97);
+          const q: Punkt = [p[0] - Math.sqrt(Math.max(0, len * len - dy * dy)), p[1] + dy];
+          w = winkelVon(minus(q, p));
+          p = q;
+        } else {
+          if (umlegen) {
+            if (huefteWinkel.length === 0) huefteWinkel.push(...umlegeWinkel(p));
+            w = huefteWinkel[iT]!;
+          } else {
+            // Rolle: vom Anstieg aus weiterdrehen
+            const t0 = (iT + 0.5) / nT, t1 = (iT - 0.5) / nT;
+            w += rollWinkel(t0, rollGrad, rollAnteil) - rollWinkel(Math.max(1 - rollAnteil, t1), rollGrad, rollAnteil);
+          }
+          p = plus(p, mal(richtung(w), len));
+        }
+        const seg = istRumpf ? rumpfSeg[k]! : { r: schwanzR(iT), oben: 1, unten: 1 };
+        pts.push([p[0], p[1], seg.r, seg.oben, seg.unten]);
+        s = sNeu;
+      }
+      return pts;
+    };
+    let pts = bauen1(0);
+    if (mitRolle) for (let k = 1; k <= 8 && !rolleFrei(pts); k++) pts = bauen1(k * anstieg * 0.3);
+    return pts;
+  }
 
   // Hals
-  const nackenForm = [-0.8, 0.25, 0.55, -0.45];
   const halsR = (t: number): number => a.rumpfDicke * 0.82 + (a.halsDicke - a.rumpfDicke * 0.82) * Math.min(1, t * 1.5);
   const halsSegmente = (winkel: (i: number, t: number) => number, laengenFaktor = 1): Segment[] => {
     const seg: Segment[] = [];
@@ -197,63 +436,73 @@ export function bauen(a: Aussehen, optionen: BauOptionen = {}): Geometrie {
     }
     return seg;
   };
-  const amBoden = (c: Kontrollpunkt): Kontrollpunkt => [c[0], Math.max(c[1], c[2] * c[4] + st), c[2], c[3], c[4]];
   const kopfWinkelEff = a.kopfWinkel + kopfDrehung;
   const kopfTiefster = (ende: Punkt): number => {
     const basis = plus(ende, mal(richtung(kopfWinkelEff), -a.kopfLaenge * 0.12));
     const rahmen = { basis, winkel: kopfWinkelEff, laenge: a.kopfLaenge, hoehe: a.kopfHoehe, schnauze: a.schnauze };
     return Math.min(...KOPF_UMRISS.map(([x, y]) => kopfPunkt(rahmen, x, y)[1]));
   };
+  /** Halsform per Suche so wählen, dass die tiefste Kopfstelle `ziel` erreicht (Bisektion über einen Formparameter). */
+  const suche = (form: (x: number) => Segment[], lo0: number, hi0: number, ziel: number, steigt: boolean, boden: boolean): Segment[] => {
+    const tief = (x: number): number => {
+      const pts = turtle(S0, form(x));
+      const ende = boden ? amBoden(pts.at(-1)!) : pts.at(-1)!;
+      return kopfTiefster([ende[0], ende[1]]);
+    };
+    let lo = lo0, hi = hi0;
+    for (let k = 0; k < 40; k++) {
+      const m = (lo + hi) / 2;
+      // steigt: größeres x → höherer Kopf
+      if ((tief(m) > ziel) === steigt) hi = m;
+      else lo = m;
+    }
+    return form((lo + hi) / 2);
+  };
 
   let halsSeg: Segment[];
   let kopfZiel: number | null = null;
-  if (pose === 'fressend' || pose === 'schlafend') {
-    // Halswinkel so suchen, dass der Kopf den Boden (bzw. die Vorderpfoten) berührt
-    const fressen = pose === 'fressend';
-    kopfZiel = fressen ? a.kopfLaenge * 0.03 : 1.5 * st;
-    const zielProzedural = kopfZiel + (optionen.kopfKorrektur ?? 0);
-    const bogenGrad = fressen ? -40 : 18;
-    const laengenFaktor = fressen ? 1 : 0.72;
-    const formS = fressen ? 0.15 : 0.1;
-    const versuch = (alpha: number): { seg: Segment[]; tief: number } => {
-      const seg = halsSegmente((i, t) => alpha + bogenGrad * (t - 0.5 / nN) + a.halsS * formS * nackenForm[i]!, laengenFaktor);
-      const pts = turtle(S0, seg).map(amBoden);
-      const ende = pts.at(-1)!;
-      return { seg, tief: kopfTiefster([ende[0], ende[1]]) };
-    };
-    let lo = fressen ? -60 : -35, hi = 80;
-    for (let k = 0; k < 40; k++) {
-      const m = (lo + hi) / 2;
-      if (versuch(m).tief > zielProzedural) hi = m;
-      else lo = m;
+  const korrektur = optionen.kopfKorrektur ?? 0;
+  if (tuer) {
+    if (variante === 'wach') {
+      halsSeg = halsSegmente((_, t) => tuerHalsWinkel(a, pp, t, 0));
+    } else {
+      // dösen: Kinn auf der Türkante; fressen: Schnauze knapp hinter der Türkante (Raufe)
+      kopfZiel = variante === 'doesen' ? 1.2 * st : -a.kopfLaenge * 0.16;
+      halsSeg = suche((b) => halsSegmente((_, t) => tuerHalsWinkel(a, pp, t, b)), 0, 220, kopfZiel + korrektur, false, false);
     }
-    halsSeg = versuch((lo + hi) / 2).seg;
+  } else if (pp.hals.ziel !== 'frei') {
+    // Halswinkel so suchen, dass der Kopf den Boden (bzw. die Vorderpfoten) berührt
+    const fressen = pp.hals.ziel === 'futter';
+    kopfZiel = fressen ? a.kopfLaenge * 0.03 : 1.5 * st;
+    const biegung = pp.hals.winkel, formS = pp.hals.s;
+    halsSeg = suche(
+      (alpha) => halsSegmente((_, t) => alpha + biegung * (t - 0.5 / nN) + a.halsS * formS * nackenForm(t), pp.hals.laenge),
+      fressen ? -88 : -35, 80, kopfZiel + korrektur, true, true,
+    );
   } else if (fliegt) {
-    const hw = klemme(a.halsWinkel * 0.3, 6, 20) - (schlag ? schlag.wippen * 4 : 0);
-    halsSeg = halsSegmente((i, t) => hw + a.halsS * 0.35 * nackenForm[i]! + (wandern > 0 ? welleBei(-t * a.halsLaenge, wandern * 0.5) : 0));
-  } else if (pose === 'laufend') {
-    halsSeg = halsSegmente((i) => a.halsWinkel * 0.6 + a.halsS * 0.6 * nackenForm[i]! + Math.cos(4 * Math.PI * phase) * 3);
+    const hw = klemme(a.halsWinkel * pp.hals.gen, 6, 20) + pp.hals.winkel - (schlag ? schlag.wippen * 4 : 0);
+    halsSeg = halsSegmente((_, t) => hw + a.halsS * pp.hals.s * nackenForm(t) + (wandert ? welleWinkel(-t * a.halsLaenge, wellenGrad * 0.5) : 0));
   } else {
-    const hw = pose === 'liegend' ? a.halsWinkel - 10 : a.halsWinkel;
-    halsSeg = halsSegmente((i) => hw + a.halsS * nackenForm[i]!);
+    const hw = a.halsWinkel * pp.hals.gen + pp.hals.winkel;
+    const nicken = pose === 'laufend' ? Math.cos(4 * Math.PI * phase) * 3 : 0;
+    halsSeg = halsSegmente((_, t) => hw + a.halsS * pp.hals.s * nackenForm(t) + nicken);
   }
   const vorne = turtle(S0, halsSeg);
-  const s0: Kontrollpunkt = [S0[0], S0[1], a.rumpfDicke * (istSchlank ? 1 : 0.95), upR, loR];
+  const s0: Kontrollpunkt = [S0[0], S0[1], tuer ? a.rumpfDicke * 0.82 : a.rumpfDicke * (istSchlank ? 1 : 0.95), upR, loR];
   let ctrl: Kontrollpunkt[] = hinten.slice().reverse().concat([s0], vorne);
   // nicht durch den Boden; liegt der Schwanz auf, hebt sich die Spitze so weit, dass Spaten, Keule oder Quaste
   // über dem Boden bleiben (Unterkante des gemalten Teils in Spitzengrößen)
-  if (!schwebt) {
+  if (!schwebt && !tuer) {
     const unterSpitze = { spaten: 0.48, stachel: 0.3, keule: 0.9, quaste: 0.46, keine: 0 }[a.schwanzSpitze] * Math.max(0, a.spitzenGroesse);
     ctrl = ctrl.map((c, i) => {
       const k = amBoden(c);
       return i < 3 && unterSpitze > 0 ? [k[0], Math.max(k[1], (unterSpitze + st) * (1 - i / 3)), k[2], k[3], k[4]] : k;
     });
   }
-  const proSeg = 8;
   const koerper = roehre(ctrl, proSeg);
   const N = koerper.s.length;
-  const iSchulter = (nT + nR) * proSeg; // Index von S0
-  const iHuefte = nT * proSeg;
+  const iSchulter = nHinten * proSeg; // Index von S0
+  const iHuefte = tuer ? 0 : nT * proSeg;
   const iKopf = N - 1;
   // Schwanz umgeschlagen (schlafend): Stützstellen vor der Wende zeigen die Rückenseite nach unten
   const schwanzWende = wendeSegment >= 0 ? Math.max(0, Math.min(iHuefte, (nT - wendeSegment) * proSeg - proSeg / 2)) : 0;
@@ -267,14 +516,14 @@ export function bauen(a: Aussehen, optionen: BauOptionen = {}): Geometrie {
   const kt = (i: number): Punkt => koerper.tang[Math.max(0, Math.min(N - 1, i))]!;
 
   // Bauch: vom hinteren Schwanzdrittel bis zum Hals
-  const iBauch0 = Math.round(nT * 0.45 * proSeg);
+  const iBauch0 = tuer ? 0 : Math.round(nT * 0.45 * proSeg);
   const bauchRampe = (i: number): number => Math.min(1, (i - iBauch0) / (proSeg * 2.5));
   const bauch = band(koerper, -0.98, (i) => -1 + 0.62 * bauchRampe(i), iBauch0, iKopf);
 
   // ------------------------------------------------------------ Rückenkamm
   const ruecken: RueckenElement[] = [];
   if (a.rueckenTyp !== 'keine' && a.rueckenGroesse > 0) {
-    const iR0 = Math.round(nT * 0.32 * proSeg), iR1 = iKopf - Math.round(proSeg * 0.8);
+    const iR0 = tuer ? 0 : Math.round(nT * 0.32 * proSeg), iR1 = iKopf - Math.round(proSeg * 0.8);
     const schrittFaktor = a.rueckenTyp === 'maehne' ? 0.7 : a.rueckenTyp === 'platten' ? 1.5 : 1.05;
     const schritt = Math.max(5 * st, a.rueckenGroesse * schrittFaktor);
     let abstandAkk = 0;
@@ -288,8 +537,9 @@ export function bauen(a: Aussehen, optionen: BauOptionen = {}): Geometrie {
       // im umgeschlagenen Schwanzstück liegt der Rücken auf der „unteren“ Röhrenseite
       const gewendet = i < schwanzWende;
       const n = gewendet ? mal(kn(i), -1) : kn(i), t = kt(i);
-      // am Boden keine Stacheln, die in den Boden zeigen (etwa im Bogen des umgelegten Schwanzes)
+      // am Boden keine Stacheln, die in den Boden zeigen (etwa im Bogen des umgelegten Schwanzes); an der Boxtür nur über der Kante
       if (!schwebt && n[1] < -0.2) continue;
+      if (tuer && km(i)[1] < 0) continue;
       const basis = gewendet ? koerper.unten[i]! : koerper.oben[i]!;
       const breite = schritt * (a.rueckenTyp === 'platten' ? 0.62 : 0.5);
       const b1 = minus(plus(basis, mal(t, -breite)), mal(n, 2 * st));
@@ -317,7 +567,7 @@ export function bauen(a: Aussehen, optionen: BauOptionen = {}): Geometrie {
 
   // ------------------------------------------------------------ Schwanzspitze
   let spitze: Schwanzspitze | null = null;
-  if (a.schwanzSpitze !== 'keine' && a.spitzenGroesse > 0) {
+  if (a.schwanzSpitze !== 'keine' && a.spitzenGroesse > 0 && !tuer) {
     const p = km(0);
     const d = normiert(minus(km(0), km(3)));
     const w = a.spitzenGroesse;
@@ -358,41 +608,58 @@ export function bauen(a: Aussehen, optionen: BauOptionen = {}): Geometrie {
     if (fern) anker2 = plus(anker2, [6 * st, 5 * st]);
     const dicke = a.rumpfDicke * 0.5 * a.beinDicke;
     const zehR = Math.max(3 * st, dicke * 0.3);
+    // Gelenkkette des Profils: Säugerbein (kurzer Lauf) bzw. Vogelbein (drei lange Glieder, Ferse hinten)
+    const kette = istVorne ? prof.beine.vorne : prof.beine.hinten;
+    const vogel = prof.beine.art === 'vogel' && !istVorne;
     // Bezugslänge: Fallhöhe im Stand (Knochenlängen bleiben in allen Posen gleich)
-    const fallRef = plan === 'himmel' ? Math.max(10 * st, a.beinHoehe * 0.42) : Math.max(10 * st, standHoehe - r * lo * 0.3 - zehR);
+    const fallRef = plan === 'himmel' ? Math.max(10 * st, beinLaenge) : Math.max(10 * st, standHoehe - r * lo * 0.3 - zehR);
+    const [l1, l2, l3] = kette.segmente.map((f) => f * fallRef) as [number, number, number];
     let zehe: Punkt, knoechel: Punkt, knie: Punkt;
     let fussRichtung: Punkt = [1, 0];
     switch (beinArt) {
       case 'stehen':
       case 'baumeln': {
         const baumelt = beinArt === 'baumeln';
+        if (vogel && !baumelt) {
+          // Vogelbein: Zeh knapp vor der Hüfte, Lauf schräg nach hinten oben zur Ferse (hinter der Hüfte),
+          // Unterschenkel schräg nach vorn oben zum Knie unter dem Bauch
+          zehe = [anker2[0] + l1 * 0.2 + fussVersatz * st * 1.4, zehR * 1.2];
+          knoechel = plus(zehe, mal(richtung(kette.laufWinkel), l3));
+          knie = ik(anker2, knoechel, l1, l2, true);
+          break;
+        }
         zehe = baumelt
-          ? [anker2[0] + (istVorne ? 18 : 10) * st + fussVersatz * st, anker2[1] - a.beinHoehe * 0.42]
+          ? [anker2[0] + (istVorne ? 18 : 10) * st + fussVersatz * st, anker2[1] - beinLaenge]
           : [anker2[0] + (istVorne ? 10 : 18) * st + fussVersatz * st, zehR];
         const fall = Math.max(10 * st, anker2[1] - zehe[1]);
-        const l3 = fall * (istVorne ? 0.24 : 0.3);
-        knoechel = plus(zehe, mal(richtung(istVorne ? 78 : 112), l3));
-        knie = ik(anker2, knoechel, fall * 0.5, fall * 0.46, !istVorne);
+        knoechel = plus(zehe, mal(richtung(kette.laufWinkel), fall * kette.segmente[2]));
+        knie = ik(anker2, knoechel, fall * kette.segmente[0], fall * kette.segmente[1], !istVorne);
         break;
       }
       case 'laufen': {
-        const l1 = fallRef * 0.5, l2 = fallRef * 0.46, l3 = fallRef * (istVorne ? 0.24 : 0.3);
         const { vor, hub } = fussBahn(phase + beinVersatz(a, istVorne, fern), 0.55);
-        const weite = fallRef * (plan === 'wurm' ? 0.22 : 0.38);
-        const basisX = anker2[0] + (istVorne ? 10 : 18) * st + fussVersatz * st * 0.5;
-        const basisY = schwebt ? anker2[1] - fallRef : zehR;
-        zehe = [basisX + vor * weite, basisY + hub * fallRef * (schwebt ? 0.2 : 0.3)];
+        const weite = fallRef * (plan === 'wurm' ? 0.22 : vogel ? 0.3 : 0.38);
+        const basisX = anker2[0] + (vogel ? l1 * 0.3 : (istVorne ? 10 : 18) * st) + fussVersatz * st * 0.5;
+        const basisY = schwebt ? anker2[1] - fallRef : zehR * (vogel ? 1.2 : 1);
+        zehe = [basisX + vor * weite, basisY + hub * fallRef * (schwebt ? 0.2 : vogel ? 0.22 : 0.3)];
         const kipp = hub * (istVorne ? 40 : 30);
         fussRichtung = richtung(-kipp * 0.8);
-        knoechel = plus(zehe, mal(richtung((istVorne ? 78 : 112) + (istVorne ? -kipp : kipp) * 0.6), l3));
+        knoechel = plus(zehe, mal(richtung(kette.laufWinkel + (istVorne ? -kipp : kipp) * 0.6), l3));
         knie = ik(anker2, knoechel, l1, l2, !istVorne);
         break;
       }
       case 'liegen': {
-        const l1 = fallRef * 0.5, l2 = fallRef * 0.46, l3 = fallRef * (istVorne ? 0.24 : 0.3);
         const rKnie = dicke * 0.55, rKnoechel = dicke * 0.36;
         const versatz = fussVersatz * st * 0.6;
-        if (istVorne) {
+        if (vogel) {
+          // untergeschlagenes Vogelbein: Oberschenkel an der Flanke, Unterschenkel und Lauf flach nach vorn unter dem Bauch
+          // (eine Falte mit der Ferse hinten würde sich im Bild über sich selbst legen)
+          const ky = Math.max(rKnie + st, anker2[1] - l1 * 0.85);
+          const dx = Math.sqrt(Math.max(0, l1 * l1 - (anker2[1] - ky) ** 2));
+          knie = [anker2[0] + dx * 0.55 + versatz, ky];
+          knoechel = [knie[0] + l2 * 0.4, rKnoechel + st];
+          zehe = [knoechel[0] + l3 * 0.7, zehR];
+        } else if (istVorne) {
           // Ellbogen unter der Brust am Boden, Unterarm flach nach vorn (Sphinx)
           const ky = Math.max(rKnie + st, anker2[1] - l1);
           const dx = Math.sqrt(Math.max(0, l1 * l1 - (anker2[1] - ky) ** 2));
@@ -410,7 +677,6 @@ export function bauen(a: Aussehen, optionen: BauOptionen = {}): Geometrie {
         break;
       }
       case 'anziehen': {
-        const l1 = fallRef * 0.5, l2 = fallRef * 0.46, l3 = fallRef * (istVorne ? 0.24 : 0.3);
         const pendel = schlag ? schlag.wippen * 6 : Math.sin(2 * Math.PI * phase) * 4;
         if (istVorne) {
           // an die Brust gezogen: Oberarm nach hinten unten, Unterarm nach vorn, Pfote hängt
@@ -428,7 +694,8 @@ export function bauen(a: Aussehen, optionen: BauOptionen = {}): Geometrie {
         break;
       }
     }
-    const fuss = plus(zehe, mal(fussRichtung, zehR * 1.6));
+    // Vogelfuß: längere Zehen nach vorn
+    const fuss = plus(zehe, mal(fussRichtung, zehR * (vogel ? 2.3 : 1.6)));
     // Krallen im Fußsystem: d entlang des Fußes, q quer (zeigt nach oben)
     let q = senkrecht(fussRichtung);
     if (q[1] < 0) q = mal(q, -1);
@@ -452,22 +719,24 @@ export function bauen(a: Aussehen, optionen: BauOptionen = {}): Geometrie {
     ];
     const roe = roehre(ctrlBein, 7);
     const bein: Bein = {
-      vorne: istVorne, fern, roehre: roe, umriss: merke(umriss(roe, true, true)),
+      vorne: istVorne, fern, kette: vogel ? 'vogel' : 'saeuger', roehre: roe, umriss: merke(umriss(roe, true, true)),
       anker: anker2, ankerIndex: Math.max(0, Math.min(N - 1, iAnker)), knie, knoechel, zehe, fuss, dicke, zehR, krallen,
     };
     (fern ? beine.fern : beine.nah).push(bein);
   };
   const vorderAnker = Math.min(iKopf - proSeg, iSchulter + Math.round(proSeg * 0.4));
   const hinterAnker = iHuefte + Math.round(proSeg * 0.55);
-  if (plan === 'vierbeiner' || plan === 'himmel') {
+  if (tuer) {
+    // Boxtür: die Beine stecken hinter der Tür
+  } else if (prof.beine.paare === 'vier') {
     beinBauen(hinterAnker, false, true, -14);
     beinBauen(vorderAnker, true, true, -16);
     beinBauen(hinterAnker, false, false, 4);
     beinBauen(vorderAnker, true, false, 6);
-  } else if (plan === 'wyvern') {
+  } else if (prof.beine.paare === 'hinten') {
     beinBauen(hinterAnker, false, true, -16);
     beinBauen(hinterAnker, false, false, 6);
-  } else if (plan === 'wurm') {
+  } else {
     beinBauen(vorderAnker, true, true, -18);
     beinBauen(vorderAnker, true, false, 4);
   }
@@ -498,6 +767,21 @@ export function bauen(a: Aussehen, optionen: BauOptionen = {}): Geometrie {
         const facher = vier ? 10 : 13;
         F = laengen.map((l, k) => plus(W, mal(richtung(hb + 8 + k * facher + (fern ? -4 : 0)), S * 0.86 * l * 0.62)));
         dz = plus(W, mal(richtung(hb - 120), S * 0.06));
+      } else if (fluegelArt === 'stuetzen') {
+        // wie ein Arm aufgestützt: Ellbogen hinten über dem Rücken, Unterarm steil hinab, der Flügelbug (Handgelenk)
+        // ruht vor der Brust auf dem Boden; die gefalteten Finger laufen am Unterarm entlang nach oben
+        heb = 0;
+        const lo = S * 0.27, lu = S * 0.42;
+        const wy = Math.max(3 * st, S * 0.035);
+        const reicht = (lu * 0.94 - (R[1] - wy)) / Math.max(1e-6, lo);
+        const ellbogen = 180 - (Math.asin(klemme(reicht, -0.9, 0.9)) * 180) / Math.PI - (fern ? 6 : 0);
+        E = plus(R, mal(richtung(ellbogen), lo));
+        const dy = E[1] - wy;
+        W = dy < lu ? [E[0] + Math.sqrt(lu * lu - dy * dy), wy] : plus(E, mal(richtung(-80), lu));
+        const auf = winkelVon(minus(E, W));
+        const facher = vier ? 6 : 8;
+        F = laengen.map((l, k) => plus(W, mal(richtung(auf + 4 + k * facher + (fern ? 3 : 0)), S * 0.86 * l * 0.62)));
+        dz = plus(W, mal(richtung(12), S * 0.06));
       } else {
         // Flügelebene: x nach vorn, y = Spannweite. 'zeigen' legt sie in die Bildebene (Seitenansicht wie bisher),
         // 'schlag' kippt sie um die Längsachse (Hebung) und zeigt sie von leicht oben (AUFSICHT).
@@ -651,33 +935,47 @@ export function bauen(a: Aussehen, optionen: BauOptionen = {}): Geometrie {
   const bbox: Rechteck = { minX: Infinity, minY: Infinity, maxX: -Infinity, maxY: -Infinity };
   for (const p of alle) {
     if (!Number.isFinite(p[0]) || !Number.isFinite(p[1])) continue;
+    // Boxtür: nur was über der Türkante liegt
+    if (tuer && p[1] < 0) continue;
     bbox.minX = Math.min(bbox.minX, p[0]);
     bbox.maxX = Math.max(bbox.maxX, p[0]);
     bbox.minY = Math.min(bbox.minY, p[1]);
     bbox.maxY = Math.max(bbox.maxY, p[1]);
   }
-  if (!schwebt) bbox.minY = Math.min(bbox.minY, 0);
+  if (!schwebt) bbox.minY = tuer ? 0 : Math.min(bbox.minY, 0);
   if (!Number.isFinite(bbox.minX)) Object.assign(bbox, { minX: 0, minY: 0, maxX: 1, maxY: 1 });
 
   // ------------------------------------------------------------ Bodenkontakt
   const rumpfMitteX = (km(iSchulter)[0] + km(iHuefte)[0]) / 2;
   let boden: Geometrie['boden'];
   const alleBeine = [...beine.nah, ...beine.fern];
-  if (schwebt) {
+  if (tuer) {
+    // Türkante: wo der Hals y = 0 kreuzt (Mittellinie) und wie breit er dort ist (Querschnitt durch die Kante)
+    const k = tuerSchnitt(koerper.mitte, koerper.tang, koerper.s.map((c) => c[2] * c[3]), koerper.s.map((c) => c[2] * c[4]));
+    boden = k ? { ...k, amBoden: true } : { x: km(iSchulter)[0], von: km(iSchulter)[0], bis: km(iSchulter)[0], amBoden: true };
+  } else if (schwebt) {
     boden = { x: rumpfMitteX, von: Math.min(km(iHuefte)[0], km(iSchulter)[0]), bis: Math.max(km(iHuefte)[0], km(iSchulter)[0]), amBoden: false };
   } else if (liegt) {
     const xs: number[] = [];
     for (const p of koerper.unten) if (p[1] <= 3 * st) xs.push(p[0]);
     for (const b of alleBeine) for (const p of b.umriss) if (p[1] <= 2 * st) xs.push(p[0]);
+    // aufgestützte Flügel (Flügelbug am Boden)
+    if (fluegel && fluegelArt === 'stuetzen') for (const w of [fluegel.nah.W, fluegel.fern.W]) if (w[1] <= 4 * st + spannweite * 0.04) xs.push(w[0]);
     boden = xs.length > 0
       ? { x: rumpfMitteX, von: Math.min(...xs), bis: Math.max(...xs), amBoden: true }
       : { x: rumpfMitteX, von: rumpfMitteX, bis: rumpfMitteX, amBoden: true };
   } else {
     const fuesse = alleBeine.filter((b) => b.zehe[1] <= b.zehR + 2 * st);
     const xs = fuesse.flatMap((b) => [b.zehe[0] - b.zehR, b.fuss[0] + b.zehR * 1.5]);
-    // Mitte zwischen vorderen und hinteren Füßen (bzw. aller Füße, wenn nur ein Paar steht)
+    // Mitte zwischen vorderen und hinteren Füßen (bzw. aller Füße, wenn nur ein Paar steht); aufgestützte Flügel
+    // zählen wie Vorderfüße, ein aufliegender Leib (Lindwurm) gehört zur Auflage
     const mittel = (bs: Bein[]): number | null => (bs.length ? bs.reduce((x, b) => x + (b.zehe[0] + b.fuss[0]) / 2, 0) / bs.length : null);
-    const v = mittel(fuesse.filter((b) => b.vorne)), h = mittel(fuesse.filter((b) => !b.vorne));
+    const buege = fluegel && fluegelArt === 'stuetzen' ? [fluegel.nah.W, fluegel.fern.W].filter((w) => w[1] <= 4 * st + spannweite * 0.04) : [];
+    for (const w of buege) xs.push(w[0] - 4 * st, w[0] + 4 * st);
+    const leibXs = pp.leib === 'boden' ? koerper.unten.filter((p) => p[1] <= 3 * st).map((p) => p[0]) : [];
+    xs.push(...leibXs);
+    const v = mittel(fuesse.filter((b) => b.vorne)) ?? (buege.length ? buege.reduce((x, w) => x + w[0], 0) / buege.length : null);
+    const h = mittel(fuesse.filter((b) => !b.vorne)) ?? (leibXs.length ? (Math.min(...leibXs) + Math.max(...leibXs)) / 2 : null);
     const x = v !== null && h !== null ? (v + h) / 2 : (v ?? h ?? rumpfMitteX);
     boden = xs.length > 0 ? { x, von: Math.min(...xs), bis: Math.max(...xs), amBoden: true } : { x: rumpfMitteX, von: rumpfMitteX, bis: rumpfMitteX, amBoden: true };
   }

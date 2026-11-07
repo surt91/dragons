@@ -6,6 +6,7 @@
  * `breite · dichte × hoehe · dichte` Gerätepixel.
  */
 import type { Pose } from '@drachen/kern';
+import type { BoxtuerVariante } from '../geometrie/haltung.ts';
 import type { Rechteck } from '../geometrie/typen.ts';
 import type { Punkt } from '../geometrie/vektor.ts';
 import { netzGrenzen } from './netz.ts';
@@ -20,6 +21,13 @@ export interface BildOptionen {
   phase?: number;
   /** Gleitflug ('fliegend'). */
   gleiten?: boolean;
+  /** Nur 'boxtuer': wach (Standard), dösen (Kopf auf der Tür, Augen zu) oder fressen (Kopf gesenkt in der Raufe). */
+  variante?: BoxtuerVariante;
+  /**
+   * Nur 'boxtuer': Höhe der Türkante über dem Boden in Welt-Einheiten (Standard `tuerHoehe(aussehen)`). Für Jungtiere die
+   * Türhöhe des erwachsenen Referenztiers übergeben – dann schaut der Kopf gerade so über die Tür.
+   */
+  tuerHoehe?: number;
   ausschnitt?: BildAusschnitt;
   /**
    * CSS-Pixel je Welt-Einheit. Für Räume: ein Maßstab je Raum (bzw. Tiefe), dann stehen alle Drachen und Eier
@@ -74,6 +82,14 @@ export interface RaumBild {
   anker: Punkt;
   /** Augenmitte (CSS-Pixel), bei Eiern null – z. B. für Sprechblasen oder Hotspots. */
   auge: Punkt | null;
+  /**
+   * Nur 'boxtuer': Punkt (CSS-Pixel), an dem die Mittellinie des Halses die Türkante kreuzt. Er liegt auf der Unterkante
+   * des Inhalts (Bildhöhe minus Rand; dort ist der Hals gerade abgeschnitten) und ist zugleich `boden`. Blick nach links: Bild spiegeln, dann
+   * liegt der Punkt bei `breite − tuerkante[0]`.
+   */
+  tuerkante?: Punkt;
+  /** Nur 'boxtuer': Breite des gezeichneten Halses an der Türkante (CSS-Pixel), entspricht `auflage[1] − auflage[0]`. */
+  halsBreite?: number;
   /** Weltausschnitt des Bildes. */
   welt: Rechteck;
 }
@@ -158,7 +174,11 @@ export function weltZuBild(rahmen: Pick<BildRahmen, 'welt' | 'massstab'>, p: Pun
 /** Platzierungsdaten (ohne Bitmap) für einen Rahmen. */
 export function bildDaten(plan: Zeichenplan, rahmen: BildRahmen): Omit<RaumBild, 'canvas'> {
   const boden = weltZuBild(rahmen, [plan.boden.x, 0]);
+  const tuer = plan.tuer
+    ? { tuerkante: weltZuBild(rahmen, [plan.tuer.x, 0]), halsBreite: (plan.tuer.bis - plan.tuer.von) * rahmen.massstab }
+    : {};
   return {
+    ...tuer,
     breite: rahmen.breite,
     hoehe: rahmen.hoehe,
     dichte: rahmen.dichte,

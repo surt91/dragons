@@ -71,6 +71,11 @@ export interface Aussehen {
   schwanzSenkung: number;
   schwanzFrequenz: number;
   schwanzPhase: number;
+  /**
+   * Eingerollte Schwanzspitze, 0 = gestreckt, 1 = Spirale (Wyvern). Die Darstellung rollt das letzte Drittel bauchwärts
+   * ein, je nach Pose verschieden stark (Haltungsprofile).
+   */
+  schwanzRollung: number;
 
   hornTyp: HornTyp;
   hornLaenge: number;
@@ -115,8 +120,10 @@ export interface Aussehen {
  * Bewegte Posen ('fliegend', 'laufend') durchläuft die Darstellung über eine Animationsphase
  * (z. B. Flügelschlag im Rennen); flügellose Baupläne bewegen sich mit Körperwelle
  * (Himmelsdrache) bzw. Schlängeln und Beinarbeit (Lindwurm).
+ * 'boxtuer': Stallübersicht – nur Hals und Kopf im Profil über der Halbtür der Box, der Körper steckt
+ * hinter der Tür (raumansichten.md, „Boxtür-Pose für die Stallübersicht“).
  */
-export type Pose = 'stehend' | 'liegend' | 'schlafend' | 'fressend' | 'fliegend' | 'laufend';
+export type Pose = 'stehend' | 'liegend' | 'schlafend' | 'fressend' | 'fliegend' | 'laufend' | 'boxtuer';
 
 /** Musterung der Eischale. */
 export type EiMuster = 'glatt' | 'gesprenkelt' | 'gestreift' | 'marmoriert';

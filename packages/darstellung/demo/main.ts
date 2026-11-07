@@ -54,6 +54,7 @@ const GRUPPEN: { titel: string; regler: (Regler | Auswahl)[] }[] = [
       ['Rumpfwelle', 'rumpfWelle', 0, 45, 1], ['Beinhöhe', 'beinHoehe', 24, 170, 1], ['Beindicke', 'beinDicke', 0.5, 1.5, 0.01],
       ['Halslänge', 'halsLaenge', 40, 180, 1], ['Halsdicke', 'halsDicke', 8, 32, 1], ['Halswinkel', 'halsWinkel', 20, 80, 1],
       ['Schwanzlänge', 'schwanzLaenge', 120, 380, 1], ['Schwanzsenkung', 'schwanzSenkung', 0, 70, 1],
+      ['Schwanzrollung', 'schwanzRollung', 0, 1, 0.01],
     ],
   },
   {

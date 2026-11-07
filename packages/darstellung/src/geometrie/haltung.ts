@@ -8,8 +8,15 @@
  */
 import type { Aussehen, Pose } from '@drachen/kern';
 
-/** Alle Posen in fester Reihenfolge. */
+/** Alle Posen des ganzen Drachen in fester Reihenfolge ('boxtuer' zeigt nur Hals und Kopf und steht für sich). */
 export const POSEN: readonly Pose[] = ['stehend', 'liegend', 'schlafend', 'fressend', 'fliegend', 'laufend'];
+
+/**
+ * Varianten der Boxtür-Pose: 'wach' – Kopf erhoben, Blick nach vorn; 'doesen' – Kopf auf der Tür abgelegt, Augen zu;
+ * 'fressen' – Kopf gesenkt, die Schnauze knapp über bzw. hinter der Türkante (Raufe an der Tür).
+ */
+export type BoxtuerVariante = 'wach' | 'doesen' | 'fressen';
+export const BOXTUER_VARIANTEN: readonly BoxtuerVariante[] = ['wach', 'doesen', 'fressen'];
 
 /** Bewegte Posen mit Animationsphase. */
 export const BEWEGTE_POSEN: readonly Pose[] = ['fliegend', 'laufend'];
@@ -26,12 +33,22 @@ export interface BauOptionen {
    * den kleinen Unterschied zwischen prozeduralem und gemaltem Kopf aus.
    */
   kopfKorrektur?: number;
+  /** Nur 'boxtuer': Variante (Standard 'wach'). */
+  variante?: BoxtuerVariante;
+  /**
+   * Nur 'boxtuer': Höhe der Türkante über dem Boden in Welt-Einheiten. Standard: `tuerHoehe(aussehen)` – für Jungtiere
+   * kann die App die Türhöhe des erwachsenen Referenztiers übergeben, dann schaut der Kopf gerade so über die Tür.
+   */
+  tuerHoehe?: number;
 }
 
 /** Wie die Beine gesetzt werden. */
 export type BeinArt = 'stehen' | 'baumeln' | 'liegen' | 'anziehen' | 'laufen';
-/** Wie die Flügel gehalten werden. */
-export type FluegelArt = 'zeigen' | 'angelegt' | 'schlag';
+/**
+ * Wie die Flügel gehalten werden: in der Bildebene gezeigt ('zeigen'), an den Rumpf gelegt ('angelegt'), im Schlag
+ * ('schlag') bzw. gefaltet und auf den Flügelbug gestützt wie ein Arm ('stuetzen', Wyvern liegend und fressend).
+ */
+export type FluegelArt = 'zeigen' | 'angelegt' | 'schlag' | 'stuetzen';
 
 const bruch = (x: number): number => x - Math.floor(x);
 const glatt = (x: number): number => {

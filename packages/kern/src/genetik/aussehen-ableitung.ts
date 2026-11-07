@@ -94,6 +94,8 @@ export function aussehenAusAusdruck(
     schwanzSenkung: runde(leib.schwanzSenkung ?? 30, 1),
     schwanzFrequenz: runde(leib.schwanzFrequenz ?? 1.3, 2),
     schwanzPhase: runde(leib.schwanzPhase ?? 0, 3),
+    // Rollung der Schwanzspitze aus der Leibform (Mischlinge liegen dazwischen)
+    schwanzRollung: runde(klemme(leib.schwanzRollung ?? 0), 3),
     hornTyp: HORN_TYP_JE_ALLEL[erstesAllel('HORN')] ?? 'gerade',
     hornLaenge: laenge((horn.hornLaenge ?? 0) * (1 - 0.25 * bruch)),
     hornBreite: laenge(horn.hornBreite),

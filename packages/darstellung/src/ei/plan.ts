@@ -111,6 +111,7 @@ export function eiPlan(ei: EiAussehen): Zeichenplan {
     auge: null,
     portraet: null,
     kopfTief: null,
+    tuer: null,
   };
 }
 

@@ -1,8 +1,8 @@
 import { type Aussehen, type ArtId, type EiAussehen, type Pose, REFERENZ_AUSSEHEN } from '@drachen/kern';
 import { describe, expect, it } from 'vitest';
 import {
-  POSEN, allePunkte, bauen, bildDaten, bildInhalt, bildRahmen, eiMuster, eiPlan, fluegelSchlag, fussBahn, netzGrenzen, weltZuBild,
-  zeichenplan, type Geometrie, type Zeichenplan,
+  POSEN, allePunkte, bauen, bildDaten, bildInhalt, bildRahmen, eiMuster, eiPlan, fluegelSchlag, fussBahn, haltungsprofil, netzGrenzen,
+  weltZuBild, zeichenplan, type Geometrie, type Zeichenplan,
 } from '../src/index.ts';
 import { ersteUnendliche } from './hilfen.ts';
 
@@ -63,7 +63,8 @@ describe('Posen – alle Baupläne, Referenzarten und Jungtiere', () => {
     }
     expect(liegend.bbox.maxY).toBeLessThan(stehend.bbox.maxY);
     expect(schlafend.bbox.maxY).toBeLessThan(stehend.bbox.maxY);
-    expect(schlafend.bbox.maxY).toBeLessThanOrEqual(liegend.bbox.maxY + 1e-6);
+    // der eingerollte Lindwurm türmt sich höher auf als der lang liegende
+    if (a.bauplan !== 'wurm') expect(schlafend.bbox.maxY).toBeLessThanOrEqual(liegend.bbox.maxY + 1e-6);
   });
 
   it.each(faelle)('%s: Bodenposen stehen auf der Bodenlinie, nichts taucht ein', (_, a) => {
@@ -86,7 +87,10 @@ describe('Posen – alle Baupläne, Referenzarten und Jungtiere', () => {
     for (const pose of ['liegend', 'schlafend'] as const) {
       const g = bauen(a, { pose });
       expect(rumpfUnten(g), pose).toBeLessThan(a.rumpfDicke * 0.2 + 2 * g.statur);
-      if (!stehend.schwebt) expect(rumpfUnten(g), pose).toBeLessThan(rumpfUnten(stehend) * 0.5);
+      // (der Lindwurm liegt auch im Stand mit dem Leib auf)
+      if (!stehend.schwebt && haltungsprofil(a.bauplan).posen.stehend.leib === 'winkel') {
+        expect(rumpfUnten(g), pose).toBeLessThan(rumpfUnten(stehend) * 0.5);
+      }
     }
   });
 });

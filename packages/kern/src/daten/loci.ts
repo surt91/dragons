@@ -81,7 +81,7 @@ function lastLocus(nr: number, chromosom: number | 'Z', position: number, haeufi
 type Leibform = Record<
   | 'rumpfLaenge' | 'rumpfDicke' | 'rumpfNeigung' | 'rumpfWoelbung' | 'rumpfWelle' | 'rumpfFrequenz'
   | 'beinHoehe' | 'beinDicke' | 'halsLaenge' | 'halsDicke' | 'halsWinkel' | 'halsS'
-  | 'schwanzLaenge' | 'schwanzDicke' | 'schwanzSenkung' | 'schwanzFrequenz' | 'schwanzPhase'
+  | 'schwanzLaenge' | 'schwanzDicke' | 'schwanzSenkung' | 'schwanzFrequenz' | 'schwanzPhase' | 'schwanzRollung'
   | 'rueckenGroesse' | 'spitzenGroesse' | 'schwebe',
   number
 >;
@@ -93,7 +93,7 @@ const LEIBFORMEN: Record<string, { name: string; masse: number; form: Leibform }
     form: {
       rumpfLaenge: 150, rumpfDicke: 40, rumpfNeigung: 3, rumpfWoelbung: 9, rumpfWelle: 0, rumpfFrequenz: 1,
       beinHoehe: 84, beinDicke: 1.0, halsLaenge: 122, halsDicke: 20, halsWinkel: 50, halsS: 30,
-      schwanzLaenge: 235, schwanzDicke: 23, schwanzSenkung: 28, schwanzFrequenz: 1.3, schwanzPhase: 0.05,
+      schwanzLaenge: 235, schwanzDicke: 23, schwanzSenkung: 28, schwanzFrequenz: 1.3, schwanzPhase: 0.05, schwanzRollung: 0.15,
       rueckenGroesse: 13, spitzenGroesse: 34, schwebe: 0,
     },
   },
@@ -102,7 +102,7 @@ const LEIBFORMEN: Record<string, { name: string; masse: number; form: Leibform }
     form: {
       rumpfLaenge: 112, rumpfDicke: 28, rumpfNeigung: 16, rumpfWoelbung: 6, rumpfWelle: 0, rumpfFrequenz: 1,
       beinHoehe: 70, beinDicke: 0.85, halsLaenge: 92, halsDicke: 12, halsWinkel: 52, halsS: 30,
-      schwanzLaenge: 270, schwanzDicke: 15, schwanzSenkung: 24, schwanzFrequenz: 1.4, schwanzPhase: 0,
+      schwanzLaenge: 270, schwanzDicke: 15, schwanzSenkung: 24, schwanzFrequenz: 1.4, schwanzPhase: 0, schwanzRollung: 0.9,
       rueckenGroesse: 7, spitzenGroesse: 30, schwebe: 0,
     },
   },
@@ -111,7 +111,7 @@ const LEIBFORMEN: Record<string, { name: string; masse: number; form: Leibform }
     form: {
       rumpfLaenge: 96, rumpfDicke: 24, rumpfNeigung: 2, rumpfWoelbung: 10, rumpfWelle: 0, rumpfFrequenz: 1,
       beinHoehe: 58, beinDicke: 0.8, halsLaenge: 80, halsDicke: 12, halsWinkel: 55, halsS: 32,
-      schwanzLaenge: 190, schwanzDicke: 13, schwanzSenkung: 30, schwanzFrequenz: 1.5, schwanzPhase: 0.1,
+      schwanzLaenge: 190, schwanzDicke: 13, schwanzSenkung: 30, schwanzFrequenz: 1.5, schwanzPhase: 0.1, schwanzRollung: 0.4,
       rueckenGroesse: 6, spitzenGroesse: 22, schwebe: 0,
     },
   },
@@ -121,7 +121,7 @@ const LEIBFORMEN: Record<string, { name: string; masse: number; form: Leibform }
     form: {
       rumpfLaenge: 120, rumpfDicke: 34, rumpfNeigung: 4, rumpfWoelbung: 0, rumpfWelle: 0, rumpfFrequenz: 1,
       beinHoehe: 32, beinDicke: 1.2, halsLaenge: 62, halsDicke: 27, halsWinkel: 46, halsS: 22,
-      schwanzLaenge: 360, schwanzDicke: 31, schwanzSenkung: 58, schwanzFrequenz: 2.4, schwanzPhase: 0.7,
+      schwanzLaenge: 360, schwanzDicke: 31, schwanzSenkung: 58, schwanzFrequenz: 2.4, schwanzPhase: 0.7, schwanzRollung: 0.8,
       rueckenGroesse: 12, spitzenGroesse: 28, schwebe: 0,
     },
   },
@@ -130,7 +130,7 @@ const LEIBFORMEN: Record<string, { name: string; masse: number; form: Leibform }
     form: {
       rumpfLaenge: 300, rumpfDicke: 24, rumpfNeigung: -4, rumpfWoelbung: 0, rumpfWelle: 34, rumpfFrequenz: 2,
       beinHoehe: 150, beinDicke: 0.75, halsLaenge: 70, halsDicke: 16, halsWinkel: 62, halsS: 34,
-      schwanzLaenge: 220, schwanzDicke: 16, schwanzSenkung: 40, schwanzFrequenz: 1.7, schwanzPhase: 0.5,
+      schwanzLaenge: 220, schwanzDicke: 16, schwanzSenkung: 40, schwanzFrequenz: 1.7, schwanzPhase: 0.5, schwanzRollung: 0.7,
       rueckenGroesse: 16, spitzenGroesse: 46, schwebe: 1,
     },
   },

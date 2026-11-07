@@ -20,6 +20,8 @@ export interface Rechteck {
 export interface Bein {
   vorne: boolean;
   fern: boolean;
+  /** Gelenkkette: Säugerbein bzw. Vogelbein (Wyvern: kräftiger Oberschenkel, langer dünner Lauf). */
+  kette: 'saeuger' | 'vogel';
   roehre: Roehre;
   umriss: Punkt[];
   /** Ansatzpunkt am Körper (Hüfte bzw. Schulter). */

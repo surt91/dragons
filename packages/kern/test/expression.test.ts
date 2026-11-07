@@ -70,6 +70,33 @@ describe('Referenz-Aussehen der Arten', () => {
   });
 });
 
+describe('Schwanzrollung', () => {
+  it('kommt aus der Leibform: Wyvern stark eingerollt, Glutdrache kaum, Mischlinge dazwischen', () => {
+    const rollung = (allele: readonly string[]) => berechneAussehen(tier('weiblich', { BODY: allele }).genom).schwanzRollung;
+    expect(rollung(['wyvern', 'wyvern'])).toBeCloseTo(REFERENZ_AUSSEHEN.wyvern.schwanzRollung, 3);
+    expect(rollung(['glut', 'glut'])).toBeCloseTo(REFERENZ_AUSSEHEN.glutdrache.schwanzRollung, 3);
+    const misch = rollung(['glut', 'wyvern']);
+    expect(misch).toBeGreaterThan(REFERENZ_AUSSEHEN.glutdrache.schwanzRollung);
+    expect(misch).toBeLessThan(REFERENZ_AUSSEHEN.wyvern.schwanzRollung);
+    expect(misch).toBeCloseTo((REFERENZ_AUSSEHEN.glutdrache.schwanzRollung + REFERENZ_AUSSEHEN.wyvern.schwanzRollung) / 2, 3);
+    // gestreckte und gedrungene Varianten ändern nur Längen, nicht die Rollung
+    expect(rollung(['wyvern-gestreckt', 'wyvern-gedrungen'])).toBeCloseTo(REFERENZ_AUSSEHEN.wyvern.schwanzRollung, 3);
+  });
+
+  it('liegt immer zwischen 0 und 1', () => {
+    fc.assert(fc.property(fc.integer({ min: 1, max: 10_000 }), (seed) => {
+      const z = erzeugeZufall(seed);
+      const a = berechneAussehen(erzeugeNachkomme(
+        erzeugeGruender('wyvern', z, { id: `w${seed}`, geschlecht: 'weiblich' }),
+        erzeugeGruender('lindwurm', z, { id: `l${seed}`, geschlecht: 'maennlich' }),
+        z,
+      ).genom);
+      expect(a.schwanzRollung).toBeGreaterThanOrEqual(0);
+      expect(a.schwanzRollung).toBeLessThanOrEqual(1);
+    }), { numRuns: 25 });
+  });
+});
+
 describe('Farbe', () => {
   it('Rot × Blau → Violett (Mittel auf dem Farbkreis)', () => {
     const h = berechneAussehen(tier('weiblich', { HUE: ['glutrot', 'himmelblau'] }).genom).farbe.h;

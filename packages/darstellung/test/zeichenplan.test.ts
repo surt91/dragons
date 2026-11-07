@@ -2,6 +2,7 @@ import { type Aussehen, type ArtId, REFERENZ_AUSSEHEN } from '@drachen/kern';
 import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import { TEILE, TEIL_NAMEN } from '../src/teile/index.ts';
+import { POSEN } from '../src/geometrie/haltung.ts';
 import { type Zeichenplan, zeichenplan } from '../src/webgl/plan.ts';
 import { ersteUnendliche } from './hilfen.ts';
 
@@ -111,7 +112,7 @@ describe('Zeichenplan – Zufallsdrachen (fast-check)', () => {
     halsLaenge: zahl(10, 220), halsDicke: zahl(3, 40), halsWinkel: zahl(0, 90), halsS: zahl(0, 60),
     kopfLaenge: zahl(10, 120), kopfHoehe: zahl(5, 70), schnauze: zahl(0.5, 2), kopfWinkel: zahl(-45, 30),
     kopfTyp: fc.constantFrom('kraeftig', 'schlank', 'funke', 'wurm', 'himmel'),
-    schwanzLaenge: zahl(20, 500), schwanzDicke: zahl(2, 45), schwanzSenkung: zahl(-20, 80), schwanzFrequenz: zahl(0, 4), schwanzPhase: zahl(-1, 1),
+    schwanzLaenge: zahl(20, 500), schwanzDicke: zahl(2, 45), schwanzSenkung: zahl(-20, 80), schwanzFrequenz: zahl(0, 4), schwanzPhase: zahl(-1, 1), schwanzRollung: zahl(0, 1),
     hornTyp: fc.constantFrom('gebogen', 'gerade', 'geweih', 'stummel'),
     hornLaenge: zahl(0, 140), hornBreite: zahl(0, 25), hornKruemmung: zahl(0, 2),
     kamm: fc.integer({ min: 0, max: 8 }), wangenStacheln: fc.integer({ min: 0, max: 5 }), zaehne: fc.boolean(), barthaare: zahl(0, 4),
@@ -127,5 +128,15 @@ describe('Zeichenplan – Zufallsdrachen (fast-check)', () => {
     fc.assert(fc.property(aussehen, (a) => {
       pruefePlan(zeichenplan(a));
     }), { numRuns: 60, seed: 4711 });
+  }, 60_000);
+
+  it('alle Posen und Boxtür-Varianten: endlich, nichts unter dem Boden bzw. der Türkante', () => {
+    const pose = fc.constantFrom(...POSEN, 'boxtuer' as const);
+    const variante = fc.constantFrom('wach' as const, 'doesen' as const, 'fressen' as const);
+    fc.assert(fc.property(aussehen, pose, variante, zahl(0, 1), (a, p, v, phase) => {
+      const plan = zeichenplan(a, { pose: p, variante: v, phase });
+      pruefePlan(plan);
+      if (p === 'boxtuer') expect(plan.bbox.minY).toBe(0);
+    }), { numRuns: 50, seed: 815 });
   }, 60_000);
 });

@@ -8,6 +8,8 @@
  * - `?nur=portraets` – Porträt-Ausschnitte in Rahmen
  * - `?nur=animation&art=glutdrache&pose=fliegend` – Bildfolge eines Zyklus nebeneinander (`&massstab=1&spalten=3`)
  * - `?nur=raum` – Probe: Drachen und Eier per Bodenpunkt und Maßstab in einem gemalten Raum
+ * - `?nur=boxtuer` – Boxtür-Pose (Stallübersicht): alle Arten, Individuen und Jungtiere in den Varianten wach, dösen, fressen
+ * - `?nur=vergleich` – Konzeptbilder neben der neuen Darstellung je Bauplan (Haltungsprofile)
  * - `&phase=0.3` – Phase der bewegten Posen in der Posentafel; `&arten=glutdrache,wyvern` bzw. `&posen=liegend,schlafend` – nur diese; `&massstab=1`
  * Wenn alles gezeichnet ist, steht `data-fertig="1"` am <body>.
  */
@@ -15,7 +17,9 @@ import {
   type Aussehen, type ArtId, type EiAussehen, type Individuum, type Pose, REFERENZ_AUSSEHEN, berechneAussehen, erzeugeGruender,
   erzeugeNachkomme, erzeugeZufall,
 } from '@drachen/kern';
-import { type Animation, DrachenRenderer, POSEN, type RaumBild, animationsBild } from '../src/index.ts';
+import {
+  type Animation, BOXTUER_VARIANTEN, type BoxtuerVariante, DrachenRenderer, POSEN, type RaumBild, animationsBild, tuerHoehe,
+} from '../src/index.ts';
 
 const ARTEN: { id: ArtId; name: string }[] = [
   { id: 'glutdrache', name: 'Glutdrache' },
@@ -26,6 +30,7 @@ const ARTEN: { id: ArtId; name: string }[] = [
 ];
 const POSE_NAME: Record<Pose, string> = {
   stehend: 'stehend', liegend: 'liegend', schlafend: 'schlafend', fressend: 'fressend', fliegend: 'fliegend', laufend: 'laufend',
+  boxtuer: 'an der Boxtür',
 };
 
 const param = new URLSearchParams(location.search);
@@ -54,16 +59,21 @@ function gruender(art: ArtId, seed: number, geschlecht: 'weiblich' | 'maennlich'
 }
 const aussehenVon = (t: Individuum): Aussehen => berechneAussehen(t.genom, { musterSeed: t.musterSeed });
 
-function individuen(): { name: string; aussehen: Aussehen }[] {
+/** Gezüchtete Individuen, Mischlinge und Jungtiere; `art`: Referenzart für die Türhöhe der Boxtür (Jungtiere). */
+function individuen(): { name: string; aussehen: Aussehen; art?: ArtId }[] {
   const asche = gruender('glutdrache', 101, 'weiblich');
   const funke = gruender('funkendrache', 202, 'maennlich');
+  const moos = gruender('wyvern', 303, 'weiblich');
   return [
     { name: 'Aschherz (Glutdrache, Gründerin)', aussehen: aussehenVon(asche) },
-    { name: 'Moosschwinge (Wyvern, Gründerin)', aussehen: aussehenVon(gruender('wyvern', 303, 'weiblich')) },
+    { name: 'Moosschwinge (Wyvern, Gründerin)', aussehen: aussehenVon(moos) },
     { name: 'Glutfunke (Glut × Funken)', aussehen: aussehenVon(erzeugeNachkomme(asche, funke, erzeugeZufall(606))) },
+    { name: 'Glutschwinge (Glut × Wyvern)', aussehen: aussehenVon(erzeugeNachkomme(asche, gruender('wyvern', 707, 'maennlich'), erzeugeZufall(808))) },
+    { name: 'Moosfunke (Wyvern × Funken)', aussehen: aussehenVon(erzeugeNachkomme(moos, funke, erzeugeZufall(909))) },
     { name: 'Steinklaue (Lindwurm, Gründer)', aussehen: aussehenVon(gruender('lindwurm', 404, 'maennlich')) },
-    { name: 'Glutdrache, Schlüpfling (Reife 0,1)', aussehen: jungtier(REFERENZ_AUSSEHEN.glutdrache, 0.1) },
-    { name: 'Wyvern, Jungdrache (Reife 0,5)', aussehen: jungtier(REFERENZ_AUSSEHEN.wyvern, 0.5) },
+    { name: 'Wolkenfeder (Himmelsdrache, Gründerin)', aussehen: aussehenVon(gruender('himmelsdrache', 505, 'weiblich')) },
+    { name: 'Glutdrache, Schlüpfling (Reife 0,1)', aussehen: jungtier(REFERENZ_AUSSEHEN.glutdrache, 0.1), art: 'glutdrache' },
+    { name: 'Wyvern, Jungdrache (Reife 0,5)', aussehen: jungtier(REFERENZ_AUSSEHEN.wyvern, 0.5), art: 'wyvern' },
   ];
 }
 
@@ -281,6 +291,95 @@ function raumTafel(r: DrachenRenderer): void {
   setze(r.bild(REFERENZ_AUSSEHEN.himmelsdrache, { pose: 'stehend', massstab: hinten * 0.8, dichte: d }), 1250, 560, false);
 }
 
+const VARIANTE_NAME: Record<BoxtuerVariante, string> = { wach: 'wach', doesen: 'dösend', fressen: 'fressend' };
+
+/** Boxtür-Bild über einer gezeichneten Halbtür: die Türkante liegt bei `tuerkante`, die Halsbreite ist rot markiert. */
+function tuerAnzeige(bild: RaumBild, tuerUnten = 46): HTMLCanvasElement {
+  const d = bild.dichte, pad = 10;
+  const kante = bild.tuerkante ?? bild.boden;
+  const c = document.createElement('canvas');
+  c.width = Math.ceil((bild.breite + 2 * pad) * d);
+  c.height = Math.ceil((pad + kante[1] + tuerUnten) * d);
+  c.style.width = `${c.width / d}px`;
+  const ctx = c.getContext('2d')!;
+  ctx.scale(d, d);
+  const ky = pad + kante[1];
+  ctx.drawImage(bild.canvas, pad, pad, bild.breite, bild.hoehe);
+  // Halbtür: Bretter, oben ein Abschlussbalken
+  const w = c.width / d;
+  ctx.fillStyle = '#7a4f2a';
+  ctx.fillRect(0, ky, w, tuerUnten);
+  ctx.fillStyle = 'rgba(0, 0, 0, 0.14)';
+  for (let x = 0; x < w; x += 22) ctx.fillRect(x, ky, 2, tuerUnten);
+  ctx.fillStyle = '#5c3a1c';
+  ctx.fillRect(0, ky - 2, w, 7);
+  // Türkante und Halsbreite aus den Metadaten
+  if (bild.tuerkante && bild.halsBreite !== undefined) {
+    ctx.strokeStyle = '#b4232a';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(pad + bild.auflage[0], ky + 9);
+    ctx.lineTo(pad + bild.auflage[1], ky + 9);
+    ctx.moveTo(pad + kante[0], ky + 4);
+    ctx.lineTo(pad + kante[0], ky + 14);
+    ctx.stroke();
+  }
+  return c;
+}
+
+function boxtuerTafel(r: DrachenRenderer, massstab: number): void {
+  const t = tafel(
+    'Boxtür-Pose (Stallübersicht)',
+    `Hals und Kopf im Profil über der Halbtür, der Körper steckt dahinter. Maßstab ${massstab} Pixel je Welt-Einheit. Rot: Türkante (Kreuzung der Halsmitte) und Halsbreite aus den Bildmetadaten. Jungtiere mit der Türhöhe des erwachsenen Referenztiers.`,
+  );
+  const liste = [...ARTEN.map((a) => ({ name: a.name, aussehen: REFERENZ_AUSSEHEN[a.id], art: undefined as ArtId | undefined })), ...individuen()];
+  const g = gitter(t, `190px repeat(${BOXTUER_VARIANTEN.length}, minmax(0, 1fr))`);
+  g.append(document.createElement('div'));
+  for (const v of BOXTUER_VARIANTEN) g.append(Object.assign(document.createElement('div'), { className: 'kopfzeile', textContent: VARIANTE_NAME[v] }));
+  for (const e of liste) {
+    g.append(Object.assign(document.createElement('div'), { className: 'zeilenkopf', textContent: e.name }));
+    const hoehe = e.art ? tuerHoehe(REFERENZ_AUSSEHEN[e.art]) : undefined;
+    for (const variante of BOXTUER_VARIANTEN) {
+      const bild = r.bild(e.aussehen, { pose: 'boxtuer', variante, tuerHoehe: hoehe, massstab, dichte: DICHTE });
+      zelle(g, tuerAnzeige(bild));
+    }
+  }
+}
+
+/** Konzeptbilder (prototypen/grafikproben/bilder) je Bauplan. */
+const KONZEPTE: { name: string; art: ArtId; bilder: string[] }[] = [
+  { name: 'Vierbeiner (Glutdrache)', art: 'glutdrache', bilder: [new URL('../../../prototypen/grafikproben/bilder/c-glutdrache.jpg', import.meta.url).href] },
+  { name: 'Wyvern', art: 'wyvern', bilder: [new URL('../../../prototypen/grafikproben/bilder/c-wyvern.jpg', import.meta.url).href] },
+  {
+    name: 'Lindwurm', art: 'lindwurm',
+    bilder: [new URL('../../../prototypen/grafikproben/bilder/c-lindwurm.jpg', import.meta.url).href, new URL('../../../prototypen/grafikproben/bilder/a-lindwurm.png', import.meta.url).href],
+  },
+  {
+    name: 'Himmelsdrache', art: 'himmelsdrache',
+    bilder: [new URL('../../../prototypen/grafikproben/bilder/c-himmelsdrache.jpg', import.meta.url).href, new URL('../../../prototypen/grafikproben/bilder/a-himmelsdrache.png', import.meta.url).href],
+  },
+];
+
+function vergleichTafel(r: DrachenRenderer): void {
+  const t = tafel('Konzept und neue Darstellung je Bauplan', 'Links die Konzeptbilder, rechts die Haltungsprofile im Renderer (stehend, liegend, schlafend; jede Spalte eingepasst).');
+  const g = gitter(t, '150px 1.25fr 1.25fr 1.4fr 1fr 0.8fr');
+  g.append(document.createElement('div'));
+  for (const k of ['Konzept', 'Konzept (2)', 'neu: stehend', 'neu: liegend', 'neu: schlafend']) g.append(Object.assign(document.createElement('div'), { className: 'kopfzeile', textContent: k }));
+  for (const k of KONZEPTE) {
+    g.append(Object.assign(document.createElement('div'), { className: 'zeilenkopf', textContent: k.name }));
+    for (let i = 0; i < 2; i++) {
+      const url = k.bilder[i];
+      const z = document.createElement('div');
+      z.className = 'zelle';
+      if (url) z.append(Object.assign(document.createElement('img'), { src: url, className: 'konzept', alt: k.name }));
+      g.append(z);
+    }
+    for (const pose of ['stehend', 'liegend', 'schlafend'] as const) {
+      zelle(g, anzeige(r.bild(REFERENZ_AUSSEHEN[k.art], { pose, passend: { breite: pose === 'stehend' ? 380 : 320, hoehe: 260 }, dichte: DICHTE })));
+    }
+  }
+}
+
 // ------------------------------------------------------------------ Start
 
 async function start(): Promise<void> {
@@ -294,6 +393,8 @@ async function start(): Promise<void> {
   if (!nur || nur === 'portraets') portraetTafel(r);
   if (!nur || nur === 'animation') animationsTafel(r);
   if (!nur || nur === 'raum') raumTafel(r);
+  if (!nur || nur === 'boxtuer') boxtuerTafel(r, Number(param.get('massstab') ?? 0.75));
+  if (!nur || nur === 'vergleich') vergleichTafel(r);
   document.body.dataset.fertig = '1';
 }
 

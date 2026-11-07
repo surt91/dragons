@@ -13,7 +13,7 @@
  */
 import type { Aussehen, EiMuster, Hsl, KopfTyp, MusterTyp, Pose } from '@drachen/kern';
 import { flach, rampe, type Rampe } from '../farbe.ts';
-import { bauen } from '../geometrie/bauen.ts';
+import { bauen, tuerSchnitt } from '../geometrie/bauen.ts';
 import type { BauOptionen } from '../geometrie/haltung.ts';
 import { bogenlaengen, type Kontrollpunkt, punktBeiLaenge, roehre } from '../geometrie/kurven.ts';
 import type { Bein, Bodenkontakt, Fluegel, Geometrie, Horn, Rechteck } from '../geometrie/typen.ts';
@@ -56,6 +56,11 @@ export interface Zeichenplan {
   portraet: Rechteck | null;
   /** Tiefste Stelle des gemalten Kopfes (Welt-y); bei Eiern null. */
   kopfTief: number | null;
+  /**
+   * Boxtür-Pose: wo die Mittellinie des Halses die Türkante (y = 0) kreuzt und wie weit der gezeichnete Hals dort reicht
+   * (Welt-x); sonst null.
+   */
+  tuer: { x: number; von: number; bis: number } | null;
 }
 
 /** Optionen des Zeichenplans: Haltung und Phase (siehe `bauen`) oder eine fertige Geometrie. */
@@ -159,8 +164,12 @@ export function zeichenplan(a: Aussehen, optionen: PlanOptionen | Geometrie = {}
 function planAus(a: Aussehen, geo: Geometrie): Zeichenplan {
   const st = geo.statur;
   const befehle: Befehl[] = [];
+  // Boxtür: alles unter der Türkante (y = 0) wird scharf abgeschnitten
+  const tuer = geo.pose === 'boxtuer';
+  const schnitt = [0, -1, -0.6 * st, 0] as const;
   const neu = (name: string, netz: Netz, material: Material, schatten = false): void => {
-    if (netz.idx.length > 0) befehle.push({ name, netz, material, schatten });
+    if (netz.idx.length === 0) return;
+    befehle.push({ name, netz, material: tuer && !schatten ? { ...material, fadeEbene: schnitt } : material, schatten });
   };
 
   // --- Farben (Gradient-Maps)
@@ -274,7 +283,20 @@ function planAus(a: Aussehen, geo: Geometrie): Zeichenplan {
     const n = K.norm[b.ankerIndex] ?? [0, 1];
     // eigenes Dickenprofil mit kräftigerem Oberschenkel; der Ansatz liegt tiefer im Körper
     const oben = plus(b.anker, mal(n, d * 0.7));
-    const ctrl: Kontrollpunkt[] = b.vorne
+    const ctrl: Kontrollpunkt[] = b.kette === 'vogel'
+      ? [
+          // Vogelbein: muskulöser Oberschenkel bis zum Knie, schlanker Unterschenkel, dünner Lauf
+          [...oben, d * 1.35, 1, 1],
+          [...lerp(b.anker, b.knie, 0.3), d * 1.45, 1, 1],
+          [...lerp(b.anker, b.knie, 0.75), d * 1.0, 1, 1],
+          [...b.knie, d * 0.62, 1, 1],
+          [...lerp(b.knie, b.knoechel, 0.5), d * 0.45, 1, 1],
+          [...b.knoechel, d * 0.36, 1, 1],
+          [...lerp(b.knoechel, b.zehe, 0.5), d * 0.3, 1, 1],
+          [...b.zehe, b.zehR, 1, 1],
+          [...b.fuss, b.zehR * 0.8, 1, 1],
+        ]
+      : b.vorne
       ? [
           [...oben, d * 1.0, 1, 1],
           [...lerp(b.anker, b.knie, 0.15), d * 1.02, 1, 1],
@@ -427,7 +449,7 @@ function planAus(a: Aussehen, geo: Geometrie): Zeichenplan {
   // ============================================================ Ablauf
 
   // --- 0. Bodenschatten
-  if (!geo.schwebt) {
+  if (!geo.schwebt && !tuer) {
     const rumpfX = K.mitte.slice(Math.max(0, geo.index.huefte - 8), geo.index.kopf + 1).map((p) => p[0]);
     const x0 = Math.min(...rumpfX), x1 = Math.max(...rumpfX);
     const cx = (x0 + x1) / 2, rx = Math.max(10 * st, (x1 - x0) * 0.75);
@@ -474,7 +496,7 @@ function planAus(a: Aussehen, geo: Geometrie): Zeichenplan {
     textur: koerperTeil, modus: 'schuppen', schuppen: schuppenK, haut, bauch: bauchR, bauchAb: kMeta.bauchAb, ...muster,
     rundung: 1, schillern,
     // ohne Schwanzspitze läuft das Schwanzende weich aus statt hart abgeschnitten
-    fadeS: geo.spitze ? undefined : [0, Math.min(0.2, (a.schwanzDicke * 0.9 + 6 * st) / koerperLaenge)],
+    fadeS: geo.spitze ? undefined : [0, Math.min(0.2, (a.schwanzDicke * (a.schwanzRollung > 0.3 ? 0.5 : 0.9) + 5 * st) / koerperLaenge)],
     // unter dem Kopf endet der Halsstreifen weich (der gemalte Hals übernimmt); mündet der Hals von hinten
     // in den Kopf, liegt das Ende ganz unter dem Kopf und blendet nur kurz aus
     fadeEnde: geo.kopf.ansatz === 'hinten'
@@ -523,11 +545,15 @@ function planAus(a: Aussehen, geo: Geometrie): Zeichenplan {
   // --- 6. naher Flügel
   if (geo.fluegel) fluegelZeichnen(geo.fluegel.nah, 1, 'fluegel-nah');
 
-  // --- Grenzen
+  // --- Grenzen: sichtbare Teile; der gemalte Kopf zählt mit seinem Umriss (nicht mit dem transparenten Bildrand),
+  //     multiplikative Kontaktschatten sind außerhalb des Körpers unsichtbar; an der Boxtür nur, was über der Kante liegt
   const bbox: Rechteck = { minX: Infinity, minY: Infinity, maxX: -Infinity, maxY: -Infinity };
+  const kopfRand = Math.max(a.kopfLaenge, a.kopfHoehe) * 0.03;
   for (const b of befehle) {
-    if (b.schatten) continue;
-    const g = netzGrenzen(b.netz);
+    if (b.schatten || b.material.mischung === 'multiplizieren') continue;
+    const g = b.name === 'kopf' && kopf.kontur.length > 2
+      ? grenzenVon(kopf.kontur, tuer ? 0 : -Infinity, kopfRand)
+      : tuer ? grenzenVon(punkteVon(b.netz), 0) : netzGrenzen(b.netz);
     if (!g || ![g.minX, g.minY, g.maxX, g.maxY].every(Number.isFinite)) continue;
     bbox.minX = Math.min(bbox.minX, g.minX);
     bbox.minY = Math.min(bbox.minY, g.minY);
@@ -535,7 +561,8 @@ function planAus(a: Aussehen, geo: Geometrie): Zeichenplan {
     bbox.maxY = Math.max(bbox.maxY, g.maxY);
   }
   if (!Number.isFinite(bbox.minX)) Object.assign(bbox, geo.bbox);
-  if (!geo.schwebt) bbox.minY = Math.min(bbox.minY, 0);
+  if (tuer) bbox.minY = 0;
+  else if (!geo.schwebt) bbox.minY = Math.min(bbox.minY, 0);
 
   // --- Porträt: Kopf (gemalter Umriss, Hörner, Stacheln, Barthaare) und oberer Hals
   const portraet: Rechteck = { minX: Infinity, minY: Infinity, maxX: -Infinity, maxY: -Infinity };
@@ -564,17 +591,26 @@ function planAus(a: Aussehen, geo: Geometrie): Zeichenplan {
   }
   if (!Number.isFinite(portraet.minX)) Object.assign(portraet, bbox);
 
+  // --- Boxtür: Kreuzung des gezeichneten Halsstreifens mit der Türkante
+  let tuerKante: Zeichenplan['tuer'] = null;
+  let boden = geo.boden;
+  if (tuer) {
+    tuerKante = tuerSchnitt(K.mitte, K.tang, koerperRO, koerperRU) ?? { x: geo.boden.x, von: geo.boden.von, bis: geo.boden.bis };
+    boden = { ...tuerKante, amBoden: true };
+  }
+
   return {
     befehle,
     bbox,
     schwebt: geo.schwebt,
     muster: { art: 'turing', typ: a.muster.typ, seed: a.muster.seed, zelle: 3.1 * klemme(a.muster.groesse, 0.05, 20) * st },
     pose: geo.pose,
-    boden: geo.boden,
+    boden,
     anker: geo.anker,
     auge: kopf.welt(kopf.meta.auge.mitte),
     portraet,
     kopfTief: kopf.kontur.length > 0 ? Math.min(...kopf.tief.map((p) => p[1])) : null,
+    tuer: tuerKante,
   };
 
   // ============================================================ Rücken, Spitze, Haare (Hoisting)
@@ -665,6 +701,27 @@ function planAus(a: Aussehen, geo: Geometrie): Zeichenplan {
       neu(`barthaar${j}`, netz, { textur: 'maehne', haut: maehneR, kontrast: 0.9, kante: 0.3, schillern: schillern * 0.5 });
     });
   }
+}
+
+// ---------------------------------------------------------------- Grenzen
+
+/** Eckpunkte eines Netzes. */
+function punkteVon(n: Netz): Punkt[] {
+  const p: Punkt[] = [];
+  for (let i = 0; i + 1 < n.pos.length; i += 2) p.push([n.pos[i]!, n.pos[i + 1]!]);
+  return p;
+}
+
+/** Grenzen der Punkte ab der Höhe `yMin` (Boxtür: über der Türkante), um `rand` erweitert. */
+function grenzenVon(pts: readonly Punkt[], yMin = -Infinity, rand = 0): Rechteck | null {
+  let r: Rechteck | null = null;
+  for (const p of pts) {
+    if (!Number.isFinite(p[0]) || !Number.isFinite(p[1]) || p[1] < yMin) continue;
+    r = r
+      ? { minX: Math.min(r.minX, p[0]), minY: Math.min(r.minY, p[1]), maxX: Math.max(r.maxX, p[0]), maxY: Math.max(r.maxY, p[1]) }
+      : { minX: p[0], minY: p[1], maxX: p[0], maxY: p[1] };
+  }
+  return r && { minX: r.minX - rand, minY: Math.max(yMin, r.minY - rand), maxX: r.maxX + rand, maxY: r.maxY + rand };
 }
 
 // ---------------------------------------------------------------- Kopf

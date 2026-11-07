@@ -15,6 +15,7 @@ import { eiPlan } from '../ei/plan.ts';
 import { musterBytes, turing } from '../muster/turing.ts';
 import { TEILE, TEIL_NAMEN, type TeilName } from '../teile/manifest.ts';
 import type { Rampe } from '../farbe.ts';
+import type { BoxtuerVariante } from '../geometrie/haltung.ts';
 import type { Punkt } from '../geometrie/vektor.ts';
 import { type BildOptionen, type BildRahmen, type RaumBild, bildDaten, bildInhalt, bildRahmen, vereinige, zuschneiden } from './bild.ts';
 import { FRAGMENT_SHADER, VERTEX_SHADER } from './shader.ts';
@@ -44,6 +45,10 @@ export interface RenderOptionen {
   phase?: number;
   /** Gleitflug ('fliegend'). */
   gleiten?: boolean;
+  /** Nur 'boxtuer': Variante (wach, dösen, fressen). */
+  variante?: BoxtuerVariante;
+  /** Nur 'boxtuer': Höhe der Türkante über dem Boden (Welt-Einheiten). */
+  tuerHoehe?: number;
 }
 
 export interface AnimationsOptionen extends Omit<BildOptionen, 'phase' | 'ausschnitt' | 'fest'> {
@@ -221,7 +226,7 @@ export class DrachenRenderer {
 
   /** Zeichnet einen Drachen (synchron; die Teile sind bereits geladen). */
   zeichne(aussehen: Aussehen, optionen: RenderOptionen = {}): HTMLCanvasElement {
-    return this.zeichnePlan(zeichenplan(aussehen, { pose: optionen.pose, phase: optionen.phase, gleiten: optionen.gleiten }), optionen);
+    return this.zeichnePlan(zeichenplan(aussehen, { pose: optionen.pose, phase: optionen.phase, gleiten: optionen.gleiten, variante: optionen.variante, tuerHoehe: optionen.tuerHoehe }), optionen);
   }
 
   /** Zeichnet ein Ei, eingepasst wie `zeichne`. */
@@ -347,7 +352,7 @@ export class DrachenRenderer {
 
   /** Drache als Bitmap für Räume (Pose, Ausschnitt, Maßstab bzw. Zielgröße), siehe `BildOptionen`. */
   bild(aussehen: Aussehen, optionen: BildOptionen = {}): RaumBild {
-    return this.planBild(zeichenplan(aussehen, { pose: optionen.pose, phase: optionen.phase, gleiten: optionen.gleiten }), optionen);
+    return this.planBild(zeichenplan(aussehen, { pose: optionen.pose, phase: optionen.phase, gleiten: optionen.gleiten, variante: optionen.variante, tuerHoehe: optionen.tuerHoehe }), optionen);
   }
 
   /** Ei als Bitmap für Räume; Bodenpunkt = Fußpunkt des Eis. */

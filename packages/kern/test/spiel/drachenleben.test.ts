@@ -127,7 +127,7 @@ describe('Eigenheiten und Vorlieben', () => {
     const traege = zaehle('s0');
     expect(ehrgeizig.angeber ?? 0).toBeGreaterThan(traege.angeber ?? 0);
     expect(traege.faulpelz ?? 0).toBeGreaterThan(ehrgeizig.faulpelz ?? 0);
-  });
+  }, 20_000); // statistischer Test, braucht allein ~5 s
 
   it('sichtbareInfo zeigt nur Aufgedecktes und zählt das Unbekannte; Spielen deckt auf', () => {
     let { s, a } = zweiTiere(7);

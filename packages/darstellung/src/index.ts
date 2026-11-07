@@ -7,7 +7,10 @@
  * - `zeichenplan(aussehen)`: alle Netze und Materialien (ohne GL, testbar).
  * - `rendere(aussehen, canvas | optionen)`: WebGL2-Bild, deterministisch.
  * - Posen (`pose`: stehend, liegend, schlafend, fressend, fliegend, laufend) und Animationsphase (`phase`)
- *   für `bauen`, `zeichenplan` und alle Render-Funktionen.
+ *   für `bauen`, `zeichenplan` und alle Render-Funktionen. Wie jeder Bauplan sie hält, steht in den Haltungsprofilen
+ *   (`HALTUNGSPROFILE`, geometrie/profil.ts): Vierbeiner, Wyvern auf Vogelbeinen, Lindwurm in Bögen, Himmelsdrache gewellt.
+ * - Boxtür-Pose (`pose: 'boxtuer'`, `variante`: wach, doesen, fressen; `tuerHoehe`): nur Hals und Kopf über der Halbtür,
+ *   im Bild mit `tuerkante` und `halsBreite`.
  * - `rendereBild` / `DrachenRenderer.bild`: Bitmap für Räume mit Bodenpunkt und Maßstab; Porträt-Ausschnitt.
  * - `rendereAnimation`: Sprite-Blatt einer Bewegung (Flügelschlag, Gangzyklus) mit festem Anker.
  * - `eiPlan`, `rendereEi`, `rendereEiBild`: Eier aus `EiAussehen`.

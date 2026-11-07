@@ -27,7 +27,7 @@ Paket `packages/kern` (60 Loci, 67 Tests, Debug-Werkzeug `node packages/kern/wer
 - Umfangreiche Tests, inklusive statistischer Prüfung der Vererbungsverhältnisse.
 - Kleines Debug-Werkzeug zum Verpaaren und Inspizieren.
 
-## Phase 3 – Vertical Slice *(in Arbeit)*
+## Phase 3 – Vertical Slice *(abgeschlossen, Balancing offen)*
 
 App mit Svelte 5 ([ADR 0006](entscheidungen/0006-ui-svelte.md)) in `packages/app`.
 
@@ -35,7 +35,8 @@ Stand 2026-11-07:
 - [x] Spielzustand und Regeln im Kern (`packages/kern/src/spiel`)
 - [x] Darstellung mit einheitlicher Teilebibliothek für alle fünf Arten
 - [x] App-Gerüst, Design-System, Minispiele Ringvorführung und Flugrennen
-- [ ] App an den Spielzustand anbinden (Seiten, Wochenablauf, Wettbewerbsablauf, Speichern)
+- [x] App an den Spielzustand anbinden (Seiten, Wochenablauf, Wettbewerbsablauf, Speichern); spielbar mit `npm run -w packages/app dev`
+- [ ] Balancing nach den [Befunden des ersten Durchlaufs](balancing.md)
 
 Ein kleiner, aber vollständiger Spielausschnitt:
 

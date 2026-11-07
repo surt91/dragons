@@ -29,8 +29,7 @@ Alles, was beobachtet oder verbessert werden muss, an einer Stelle. Quellen sind
 | Punkt | Quelle | Status | Idee |
 |---|---|---|---|
 | Drachen wirken kleiner als Menschen | Auftraggeber | in Arbeit | Weltbild „Drachen größer als Menschen“: Architektur in Drachenmaß, Menschen kleiner, Drachen moderat größer |
-| Holzstall: Box 2 ist nur 601 px breit; ein Himmelsdrache (654 px) verschwindet an den Enden knapp hinter den Pfosten | Optik-Bericht | offen | Box verbreitern oder Maske anpassen |
-| Steinstall aus zwei gleichen Hälften zusammengesetzt: Boxen 5–8 wiederholen 1–4, Halbtüren entfallen | Optik-Bericht | beobachten | eigene zweite Hälfte erzeugen |
+| Stallübersicht neu: Boxen von vorn, Kopf über der Boxtür (ersetzt die breiten Seiten-Boxen; damit entfallen auch Box 2 im Holzstall und die doppelte Hälfte im Steinstall) | Auftraggeber | in Arbeit | Boxtür-Pose plus neue Stallbilder |
 | Händlerhof und Box auf der Sonnenwiese nur in einer Jahreszeit | Optik-Bericht | offen | Herbst- und Winterfassung per Bearbeitung |
 | Kontor: Der Abreißkalender deckt den gemalten Monatskalender nur ab | Optik-Bericht | offen | Hintergrund ohne Kalender flicken |
 | Anschlagbrett zeigt höchstens drei Aushänge; weitere Termine nur im Fenster | Optik-Bericht | beobachten | – |

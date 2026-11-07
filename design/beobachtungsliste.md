@@ -28,8 +28,14 @@ Alles, was beobachtet oder verbessert werden muss, an einer Stelle. Quellen sind
 
 | Punkt | Quelle | Status | Idee |
 |---|---|---|---|
-| Drachen wirken kleiner als Menschen | Auftraggeber | in Arbeit | Weltbild „Drachen größer als Menschen“: Architektur in Drachenmaß, Menschen kleiner, Drachen moderat größer |
-| Stallübersicht neu: Boxen von vorn, Kopf über der Boxtür (ersetzt die breiten Seiten-Boxen; damit entfallen auch Box 2 im Holzstall und die doppelte Hälfte im Steinstall) | Auftraggeber | in Arbeit | Boxtür-Pose plus neue Stallbilder |
+| Boxtür-Pose der Darstellung im Stall: Die App fragt sie schon an (`drachenbilder.ts`) und zeigt bis dahin den Porträt-Ausschnitt als Platzhalter; mit der echten Pose Lage, Halsausschnitt und Trog an der Tür im Bild prüfen | Stall-Bericht | in Arbeit | Darstellung liefert `pose: 'boxtuer'` mit `tuerkante` und `halsBreite` |
+| Jungtiere sollen gerade so über die Tür schauen: Die App müsste die Türhöhe des erwachsenen Referenztiers übergeben (`tuerHoehe`); die Funktion ist in der Darstellung noch nicht exportiert | Stall-Bericht | offen | `tuerHoehe` aus `@drachen/darstellung` exportieren, in `stall.ts` für Jungtiere setzen |
+| `REFERENZ_LAENGE` in `drachenmassstab.ts` muss nach den neuen Haltungsprofilen nachgemessen werden (der Test vergleicht mit der Geometrie; aufrechter Wyvern und geschwungene Leiber sind kürzer) | Stall-Bericht | offen | nach Abschluss der Haltungsprofile Werte aus `bauen(REFERENZ_AUSSEHEN[art]).bbox` übernehmen, Weltbild-Test prüfen |
+| Freie Box ist nur am dunklen, leeren Türausschnitt zu erkennen (ohne Schild und Trog) | Stall-Bericht | beobachten | geschlossener oberer Türflügel als gemalte Ebene je Stufe |
+| Tiere der Notunterbringung liegen im Gang vor den Türen und verdecken Rosetten und Tröge (Prüfung meldet „prüfen“, gewollt) | Stall-Bericht | beobachten | Strohlager weiter nach vorn, falls es stört |
+| An einer Tür haben höchstens drei Rosetten Platz; weitere Titel nennt nur die Statuszeile | Stall-Bericht | beobachten | Rosettenbrett am Pfosten |
+| Boxansichten (Box, Nest, Sonnenwiese) behalten ihre Bilder: Drachenmaß nur über die größeren Drachen und die Gegenstände (Sattel, Bürste) | Stall-Bericht | beobachten | falls sie zu klein wirken: neue Blockouts mit höherer Decke und Raufe in Drachenhöhe |
+| Auf der Gestütsübersicht liegen die Ruheständler der Sonnenwiese im Kartenmaßstab (≈ 60 px) | Stall-Bericht | offen | wie in der Stadt keine winzigen Drachen: Wiese leer oder als Symbol, Drachen erst in der Nahansicht |
 | Händlerhof und Box auf der Sonnenwiese nur in einer Jahreszeit | Optik-Bericht | offen | Herbst- und Winterfassung per Bearbeitung |
 | Kontor: Der Abreißkalender deckt den gemalten Monatskalender nur ab | Optik-Bericht | offen | Hintergrund ohne Kalender flicken |
 | Anschlagbrett zeigt höchstens drei Aushänge; weitere Termine nur im Fenster | Optik-Bericht | beobachten | – |
@@ -46,7 +52,11 @@ Alles, was beobachtet oder verbessert werden muss, an einer Stelle. Quellen sind
 
 | Punkt | Quelle | Status | Idee |
 |---|---|---|---|
-| Wyvern sieht seltsam aus (flach, kurze Beine, gestreckter Schwanz); lange Drachen weniger geschwungen als in den Konzepten | Auftraggeber | in Arbeit | Haltungsprofile je Bauplan |
+| Vierbeiner liegend: Kopf etwas tiefer als im Weltbild vorgesehen (0,46 statt 0,54 der Länge) | Darstellungs-Bericht (Profile) | beobachten | – |
+| Liegender und schlafender Himmelsdrache wirkt raupenartig; echte überlappende Schleifen gehen mit dem 2D-Körperstreifen nicht | Darstellungs-Bericht (Profile) | beobachten | Tiefenordnung für Körperabschnitte |
+| Liegender Wyvern: hoher Schwanzbogen, steiler Hals | Darstellungs-Bericht (Profile) | offen | – |
+| Lindwurm mit Keule hebt im Schlaf die Spitze sichtbar vor dem Kopf | Darstellungs-Bericht (Profile) | offen | – |
+| Jungtiere in der Boxtür-Pose schauen nur knapp über die Tür | Darstellungs-Bericht (Profile) | beobachten | gewollt („gerade so“); im Stall prüfen |
 | Angelegte Flügel sind in kleinen Bildern nur ein schmaler Kamm | Darstellungs-Bericht | offen | – |
 | Schlafender Lindwurm und Himmelsdrache wirken ausgestreckt statt eingerollt | Darstellungs-Bericht | offen | – |
 | Beim Fressen drehen die Hörner mit dem Kopf nach vorn | Darstellungs-Bericht | offen | – |
@@ -62,7 +72,6 @@ Alles, was beobachtet oder verbessert werden muss, an einer Stelle. Quellen sind
 | Ein JS-Chunk ist größer als 500 kB | App-Bericht | beobachten | Minispiele und Fenster nachladen |
 | Minispiele im Holzfenster: bei kleinen Browserfenstern muss man scrollen | App-Bericht | offen | eigenes Bühnenlayout für Minispiele |
 | Der Editor-Modus schreibt nichts selbst; die Ausgabe wird von Hand in die Raumdaten kopiert | App-Bericht | beobachten | Schreiben über einen Vite-Endpunkt im Entwicklungsbetrieb |
-| Unter hoher Last kann der Kern-Test `drachenleben` das 5-s-Timeout reißen | Pipeline-Bericht | beobachten | Timeout erhöhen |
 | `werkzeuge/raeume/raeume.py` rechnet noch mit 200 Einheiten je Meter; zwei Bruthaus-Fassungen im Export | Pipeline-Bericht | offen | aufräumen |
 | Das Repository wächst durch Bilder (Spikes, Teile, Räume zusammen ~70 MB) | eigene Durchsicht | beobachten | ausgewählte Rohbilder notfalls auslagern (Git LFS) |
 | Qwen-Image 2.1 ist nur nicht-kommerziell lizenziert | ADR 0005 | beobachten | vor einer kommerziellen Veröffentlichung neu erzeugen |
@@ -77,6 +86,8 @@ Alles, was beobachtet oder verbessert werden muss, an einer Stelle. Quellen sind
 | Schau zu leicht für Funkendrachen; Rennen ohne erkennbare Chance; Gönner-Falle bei 0 Gold; Ruf über 20 wirkungslos | Balancing-Probe v2 | 61182b6 |
 | Zu viele Drachen und Eier; Oberfläche wie eine Tabellenkalkulation | Auftraggeber | ADR 0007/0008, 15bb7cd, 250355f |
 | Drache im Rennen nicht animiert | Auftraggeber | b7fc6dc |
+| Wyvern sieht seltsam aus; lange Drachen zu wenig geschwungen (Haltungsprofile je Bauplan) | Auftraggeber | 80b4122 |
+| Unter Last reißt der statistische Kern-Test das Zeitlimit | Pipeline-Bericht | 80b4122 |
 | Drachen zu klein (zentraler Drachenmaßstab, Funkendrache ≈ 500 px) | Auftraggeber bzw. Berichte | 1057d1c |
 | Ställe mit zu schmalen Boxen; Namensschild kollidiert mit dem Raumtitel | Auftraggeber bzw. Berichte | 1057d1c |
 | Fressender Drache steht im Gang | Auftraggeber bzw. Berichte | 1057d1c |
@@ -88,3 +99,6 @@ Alles, was beobachtet oder verbessert werden muss, an einer Stelle. Quellen sind
 | Kontor: Poststapel und Abreißkalender gemalt | Auftraggeber bzw. Berichte | 1057d1c |
 | Nahansichten für Nest und Sonnenwiese | Auftraggeber bzw. Berichte | 1057d1c |
 | Startaussicht am Anschlagbrett, „Nenngeld angeschrieben“ | Auftraggeber bzw. Berichte | 1057d1c |
+| Drachen wirken kleiner als Menschen: Weltbild „Drachen größer als Menschen“ – Funkendrache 560 px (Kopf ≈ 2 m), schwache Dämpfung (Glutdrache 792 px), Höhengrenze für den aufrechten Wyvern, Boxansicht 800 px, Menschen in Drachenräumen 244 px, Händlerhof mit Drachenscheune | Auftraggeber | Commit folgt |
+| Stallübersicht neu: Boxen von vorn mit Halbtür, Kopf über der Tür (Platzhalter bis zur Boxtür-Pose), Namensschild, Rosetten und Trog an der Tür gemalt, freie Box leer, Notunterbringung mit gemaltem Warnschild; damit entfallen Box 2 im Holzstall und die doppelte Hälfte im Steinstall | Auftraggeber | Commit folgt |
+| Namensschilder im Stall und in der Boxansicht als HTML statt gemalt | Konzept „alles auf der Bühne ist gemalt“ | Commit folgt |

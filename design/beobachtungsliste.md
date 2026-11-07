@@ -28,17 +28,13 @@ Alles, was beobachtet oder verbessert werden muss, an einer Stelle. Quellen sind
 
 | Punkt | Quelle | Status | Idee |
 |---|---|---|---|
-| Drachen zu klein, vor allem auf dem Markt und in der Stallübersicht | Auftraggeber | in Arbeit | zentraler Drachenmaßstab, Funkendrache ≈ 500 px ([Raumansichten](oberflaeche/raumansichten.md#darstellung-der-drachen-im-raum)) |
-| Steinstall: Boxen schmaler als ein Drache, Kopf und Schwanz verschwinden; Namensschild kollidiert mit dem Raumtitel | eigene Durchsicht | in Arbeit | Ställe mit breiten Boxen neu erzeugen |
-| Fressender Drache steht im Gang statt in seiner Box | eigene Durchsicht | in Arbeit | Trog in bzw. vor der Box |
-| Markt: angebotene Drachen winzig | Auftraggeber | in Arbeit | eigener Händlerhof als Nahansicht |
-| Zettel am Anschlagbrett passen nicht zum Stil | Auftraggeber | in Arbeit | gemalte Aushänge |
-| Tafel im Labor ist ein Fremdkörper und unnötig | Auftraggeber | in Arbeit | entfernen; Belegung steht im Raumtitel |
-| Wochentafel im Stall von der App gezeichnet | eigene Durchsicht | in Arbeit | gemalte Schiefertafel oder gemalter Gegenstand |
-| Bruthaus: Feuer und Thermometer flach gezeichnet | eigene Durchsicht | in Arbeit | gemalte Varianten nach Temperatur |
-| Kontor: Poststapel und Kalender gezeichnet | Pipeline-Bericht | in Arbeit | gemalte Varianten |
-| Nahansichten für Nest und Sonnenwiese fehlen (`box-nest`, `box-wiese`) | Pipeline-Bericht | in Arbeit | – |
-| Startaussicht am Anschlagbrett anzeigen; „Nenngeld angeschrieben“ statt „Startgebühr“ | Kern-Bericht v3 | in Arbeit | – |
+| Holzstall: Box 2 ist nur 601 px breit; ein Himmelsdrache (654 px) verschwindet an den Enden knapp hinter den Pfosten | Optik-Bericht | offen | Box verbreitern oder Maske anpassen |
+| Steinstall aus zwei gleichen Hälften zusammengesetzt: Boxen 5–8 wiederholen 1–4, Halbtüren entfallen | Optik-Bericht | beobachten | eigene zweite Hälfte erzeugen |
+| Händlerhof und Box auf der Sonnenwiese nur in einer Jahreszeit | Optik-Bericht | offen | Herbst- und Winterfassung per Bearbeitung |
+| Kontor: Der Abreißkalender deckt den gemalten Monatskalender nur ab | Optik-Bericht | offen | Hintergrund ohne Kalender flicken |
+| Anschlagbrett zeigt höchstens drei Aushänge; weitere Termine nur im Fenster | Optik-Bericht | beobachten | – |
+| Pipeline: `app_liefern.py` ohne `--nur` kodiert alle App-Bilder aus verlustbehafteten Rohbildern neu | Optik-Bericht | beobachten | nur mit `--nur=…` liefern (steht im README); Rohbilder verlustfrei halten |
+| Pipeline-Modell der Stadt zeigt noch die alten gemalten Zettel (Flicken erst bei der Lieferung) | Optik-Bericht | offen | Flicken in das Modell übernehmen |
 | Stil nicht ganz aus einem Guss: Hintergründe eher realistisch gemalt, Gebäude eher wie Spiel-Assets | Spike | beobachten | Stil-Satz nachschärfen, gemeinsame Farbangleichung |
 | In-situ-Ausschnitte stoßen bei Figuren an Grenzen; Blutprobenkasten, Talentspäher und Messstand (Stufe 3) fallen auf das Sprite zurück | Pipeline-Bericht | beobachten | Masken verbessern oder bei Sprites bleiben |
 | Sonnenwiese und Tor liegen als Sprites vor, die App hat dafür keine Logik; Box je Stall-Stufe nur im Export | Pipeline-Bericht | offen | – |
@@ -80,3 +76,14 @@ Alles, was beobachtet oder verbessert werden muss, an einer Stelle. Quellen sind
 | Schau zu leicht für Funkendrachen; Rennen ohne erkennbare Chance; Gönner-Falle bei 0 Gold; Ruf über 20 wirkungslos | Balancing-Probe v2 | 61182b6 |
 | Zu viele Drachen und Eier; Oberfläche wie eine Tabellenkalkulation | Auftraggeber | ADR 0007/0008, 15bb7cd, 250355f |
 | Drache im Rennen nicht animiert | Auftraggeber | b7fc6dc |
+| Drachen zu klein (zentraler Drachenmaßstab, Funkendrache ≈ 500 px) | Auftraggeber bzw. Berichte | 1057d1c |
+| Ställe mit zu schmalen Boxen; Namensschild kollidiert mit dem Raumtitel | Auftraggeber bzw. Berichte | 1057d1c |
+| Fressender Drache steht im Gang | Auftraggeber bzw. Berichte | 1057d1c |
+| Markt: angebotene Drachen winzig (neuer Händlerhof) | Auftraggeber bzw. Berichte | 1057d1c |
+| Zettel am Anschlagbrett nicht im Stil (gemalte Aushänge) | Auftraggeber bzw. Berichte | 1057d1c |
+| Tafel im Labor (entfernt) | Auftraggeber bzw. Berichte | 1057d1c |
+| Wochentafel im Stall (gemalte Schiefertafel) | Auftraggeber bzw. Berichte | 1057d1c |
+| Bruthaus: Feuer und Thermometer gemalt | Auftraggeber bzw. Berichte | 1057d1c |
+| Kontor: Poststapel und Abreißkalender gemalt | Auftraggeber bzw. Berichte | 1057d1c |
+| Nahansichten für Nest und Sonnenwiese | Auftraggeber bzw. Berichte | 1057d1c |
+| Startaussicht am Anschlagbrett, „Nenngeld angeschrieben“ | Auftraggeber bzw. Berichte | 1057d1c |

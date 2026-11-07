@@ -1,0 +1,11 @@
+{
+  "stufe": 1,
+  "id": "musterlinse",
+  "variante": "text",
+  "seed": 3,
+  "prompt": "Place a pattern lens: a large round magnifying glass on an articulated brass arm mounted on a heavy wooden base, with a small tray of coloured dragon scale samples beneath it on the left half of the right workbench, standing on its tabletop. Match the perspective, scale and warm lighting of the room exactly; it stands firmly on the surface and casts a soft shadow. Keep everything else in the image exactly unchanged.",
+  "referenzen": [
+    "labor-innen-s2"
+  ],
+  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors"
+}

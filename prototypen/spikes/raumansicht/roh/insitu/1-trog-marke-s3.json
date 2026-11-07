@@ -1,0 +1,11 @@
+{
+  "stufe": 1,
+  "id": "trog",
+  "variante": "marke",
+  "seed": 3,
+  "prompt": "Image 1 shows a room with a red rectangular frame drawn on it. Place a sturdy rectangular wooden feeding trough with iron bands, filled with raw mutton legs and chunks of red meat exactly inside the red frame, filling it: its lowest point stands on the floor at the bottom edge of the frame. Match the perspective and warm lighting of the room; it casts a soft shadow. Then remove the red frame completely and keep everything else in the image exactly unchanged.",
+  "referenzen": [
+    "stall-innen-1-v2-s2 (mit rotem Zielrahmen)"
+  ],
+  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors"
+}

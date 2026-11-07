@@ -60,6 +60,15 @@ AUSWAHL: dict[str, tuple[str, str, int]] = {
     "labor/kartentisch": ("kartentisch-s1", "sprite", 480),
     "labor/tieraerztin": ("tieraerztin-s1", "sprite", 640),
     "labor/farbkundler": ("farbkundler-s1", "sprite", 640),
+    # Nachauftrag, Verfahren B: neue Sprites mit dem Blickwinkel der Tische (Kamera-Baustein v3)
+    "labor/neu-schierlampe": ("neu2-schierlampe-s2", "sprite", 360),
+    "labor/neu-pigmentprisma": ("neu2-pigmentprisma-s2", "sprite", 380),
+    "labor/neu-musterlinse": ("neu2-musterlinse-s2", "sprite", 380),
+    "labor/neu-abakus": ("neu2-abakus-s1", "sprite", 360),
+    "labor/neu-messstand": ("neu2-messstand-s2", "sprite", 460),
+    "labor/neu-kartentisch": ("neu2-kartentisch-s1", "sprite", 480),
+    "labor/neu-tieraerztin": ("neu2-tieraerztin-s1", "sprite", 640),
+    "labor/neu-farbkundler": ("neu2-farbkundler-s1", "sprite", 640),
     # Stall
     "stall/stall-1": ("stall-innen-1-v2-s2", "hintergrund", 0),
     "stall/stall-2": ("stall-innen-2-s1", "hintergrund", 0),
@@ -75,6 +84,10 @@ AUSWAHL: dict[str, tuple[str, str, int]] = {
     "ui/holz": ("holz-v2-s1", "textur", 512),
     "ui/pergament": ("pergament-v2-s1", "textur", 600),
 }
+
+
+# Rohbilder, die nicht selbst aufbereitet werden, aber als Referenz für Bearbeitungen dienen
+BEHALTEN = {"tischblick"}
 
 
 def rohpfad(name: str) -> Path:
@@ -171,7 +184,7 @@ def main() -> None:
     if "--aufraeumen" in sys.argv:
         VERWORFEN.mkdir(parents=True, exist_ok=True)
         for png in sorted(ROH.glob("*.png")):
-            if png.stem in benutzt:
+            if png.stem in benutzt or png.stem in BEHALTEN:
                 Image.open(png).save(png.with_suffix(".webp"), quality=80, alpha_quality=90, method=6)
                 png.unlink()
             else:

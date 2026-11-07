@@ -1,0 +1,35 @@
+{
+  "rechteck": [
+    1202,
+    192,
+    1600,
+    900
+  ],
+  "drift_ring": 3.87,
+  "drift_global": 7.29,
+  "registrierung": {
+    "massstab": 1.0,
+    "dx": 2,
+    "dy": 0,
+    "korrelation": 0.997
+  },
+  "flaeche_geraet": 48674,
+  "flaeche_maske": 81488,
+  "anteil_schatten": 0.328,
+  "randberuehrung": 0.0,
+  "unten": 878,
+  "mitte_x": 1431,
+  "hoehe": 502,
+  "breite": 223,
+  "fuss_abstand": 26,
+  "mitte_abstand": -1,
+  "ok": true,
+  "bbox": [
+    1325,
+    363,
+    1596,
+    896
+  ],
+  "massstab": 0.96,
+  "urteil": "ok"
+}

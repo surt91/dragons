@@ -1,0 +1,11 @@
+{
+  "stufe": 1,
+  "id": "messstand",
+  "variante": "text",
+  "seed": 3,
+  "prompt": "Place a measuring station for dragons: a large brass platform scale with a big round dial, next to it a tall wooden measuring pole with painted markings and a coiled leather measuring tape hanging on a hook on the wooden floor in the front left corner of the room, in front of the left workbench. Match the perspective, scale and warm lighting of the room exactly; it stands firmly on the surface and casts a soft shadow. Keep everything else in the image exactly unchanged.",
+  "referenzen": [
+    "labor-innen-s2"
+  ],
+  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors"
+}

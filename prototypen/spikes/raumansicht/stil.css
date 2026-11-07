@@ -87,23 +87,30 @@ button, select, input, label { cursor: var(--zeiger-aktiv); font: inherit; }
 /* ------------------------------------------------------------ Requisiten, Drachen, Schatten */
 
 .objekt { position: absolute; pointer-events: none; }
-.objekt img { position: relative; display: block; width: 100%; height: auto; transition: filter .12s; }
+.objekt img.bild { position: relative; display: block; width: 100%; height: auto; transition: filter .12s; }
+.schlag { position: absolute; pointer-events: none; background: rgb(70, 40, 16); mix-blend-mode: multiply;
+  mask-size: 100% 100%; -webkit-mask-size: 100% 100%; mask-repeat: no-repeat; -webkit-mask-repeat: no-repeat; }
+.objekt img.glanz { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; opacity: 0; transition: opacity .12s; }
+.objekt.aktiv img.glanz { opacity: 1; }
+.objekt.alle-zeigen:not(.aktiv) img.glanz { opacity: .6; filter: hue-rotate(170deg); }
+.ohne-schatten .schlag { display: none; }
 
 /* Gemeinsame Farbangleichung: Sprites einen Hauch wärmer und weicher, damit sie zum Hintergrund passen */
-.angleichen .objekt img { filter: var(--angleich, saturate(.92) sepia(.08) contrast(.97)); }
-.angleichen .objekt.drache img { filter: saturate(.9) sepia(.12) contrast(.95) brightness(.97); }
-.winter .objekt.ohne-winterbild img { filter: saturate(.75) brightness(1.06) hue-rotate(-8deg) contrast(.95); }
+.angleichen .objekt:not(.fest) img.bild { filter: var(--angleich, saturate(.92) sepia(.08) contrast(.97)); }
+.angleichen .objekt.drache img.bild { filter: saturate(.9) sepia(.12) contrast(.95) brightness(.97); }
+.winter .objekt.ohne-winterbild img.bild { filter: saturate(.75) brightness(1.06) hue-rotate(-8deg) contrast(.95); }
 
 .schatten {
   position: absolute; border-radius: 50%; pointer-events: none;
   background: radial-gradient(closest-side, rgba(25, 14, 4, var(--deckung, .5)), rgba(25, 14, 4, calc(var(--deckung, .5) * .55)) 45%, transparent);
 }
 .ohne-schatten .schatten { display: none; }
+#buehne .objekt.fest.aktiv img.bild { filter: brightness(1.07); }
 
-#buehne .objekt.aktiv img, #buehne .objekt.alle-zeigen img {
+#buehne .objekt:not(.fest).aktiv img.bild, #buehne .objekt:not(.fest).alle-zeigen img.bild {
   filter: drop-shadow(0 0 1px var(--gold-hell)) drop-shadow(0 0 2px var(--gold)) drop-shadow(0 0 7px rgba(255, 200, 70, .85)) brightness(1.07);
 }
-#buehne .objekt.alle-zeigen:not(.aktiv) img { filter: drop-shadow(0 0 1px #9cf) drop-shadow(0 0 3px #6af); }
+#buehne .objekt:not(.fest).alle-zeigen:not(.aktiv) img.bild { filter: drop-shadow(0 0 1px #9cf) drop-shadow(0 0 3px #6af); }
 
 /* Flächen-Hotspots (Ausgänge, Bauplätze im Hintergrund): „Ameisenstraße“ wie in alten Spielen */
 #flaechen .flaeche { fill: transparent; stroke: transparent; stroke-width: 3; stroke-dasharray: 10 7; }

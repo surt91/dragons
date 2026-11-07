@@ -1,0 +1,11 @@
+{
+  "stufe": 1,
+  "id": "kartentisch",
+  "variante": "marke",
+  "seed": 1,
+  "prompt": "Image 1 shows a room with a red rectangular frame drawn on it. Place a low map table: a sturdy wooden table on carved legs with a large parchment chart of lines, circles and symbols spread on top, held down by brass weights, with a pair of brass compasses exactly inside the red frame, filling it: its lowest point stands on the floor at the bottom edge of the frame. Match the perspective and warm lighting of the room; it casts a soft shadow. Then remove the red frame completely and keep everything else in the image exactly unchanged.",
+  "referenzen": [
+    "labor-innen-s2 (mit rotem Zielrahmen)"
+  ],
+  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors"
+}

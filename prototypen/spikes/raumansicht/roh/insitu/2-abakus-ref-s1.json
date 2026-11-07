@@ -1,0 +1,12 @@
+{
+  "stufe": 2,
+  "id": "abakus",
+  "variante": "ref",
+  "seed": 1,
+  "prompt": "Place the wooden abacus from image 2 near the right end of the right workbench, standing on its tabletop in image 1. Redraw it from the same elevated camera angle as the room, matching scale and warm lighting; it stands firmly on the surface and casts a soft shadow. Keep everything else in image 1 exactly unchanged.",
+  "referenzen": [
+    "labor-innen-2-s1",
+    "abakus-s1"
+  ],
+  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors"
+}

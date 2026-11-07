@@ -1,0 +1,11 @@
+{
+  "stufe": 1,
+  "id": "kartentisch",
+  "variante": "text",
+  "seed": 3,
+  "prompt": "Place a low map table: a sturdy wooden table on carved legs with a large parchment chart of lines, circles and symbols spread on top, held down by brass weights, with a pair of brass compasses on the floor in the front right part of the room, in front of the right workbench. Match the perspective, scale and warm lighting of the room exactly; it stands firmly on the surface and casts a soft shadow. Keep everything else in the image exactly unchanged.",
+  "referenzen": [
+    "labor-innen-s2"
+  ],
+  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors"
+}

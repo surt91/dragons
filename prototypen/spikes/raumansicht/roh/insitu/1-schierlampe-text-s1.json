@@ -1,0 +1,11 @@
+{
+  "stufe": 1,
+  "id": "schierlampe",
+  "variante": "text",
+  "seed": 1,
+  "prompt": "Place an egg candling lamp: a small brass lantern with a glowing lens on a little wooden stand, with a large speckled dragon egg resting in a cradle in front of the light near the left end of the left workbench, standing on its tabletop. Match the perspective, scale and warm lighting of the room exactly; it stands firmly on the surface and casts a soft shadow. Keep everything else in the image exactly unchanged.",
+  "referenzen": [
+    "labor-innen-s2"
+  ],
+  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors"
+}

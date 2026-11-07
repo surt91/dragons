@@ -1,0 +1,11 @@
+{
+  "stufe": 1,
+  "id": "messstand",
+  "variante": "marke",
+  "seed": 1,
+  "prompt": "Image 1 shows a room with a red rectangular frame drawn on it. Place a measuring station for dragons: a large brass platform scale with a big round dial, next to it a tall wooden measuring pole with painted markings and a coiled leather measuring tape hanging on a hook exactly inside the red frame, filling it: its lowest point stands on the floor at the bottom edge of the frame. Match the perspective and warm lighting of the room; it casts a soft shadow. Then remove the red frame completely and keep everything else in the image exactly unchanged.",
+  "referenzen": [
+    "labor-innen-s2 (mit rotem Zielrahmen)"
+  ],
+  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors"
+}

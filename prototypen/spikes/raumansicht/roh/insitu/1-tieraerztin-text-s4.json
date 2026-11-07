@@ -1,0 +1,11 @@
+{
+  "stufe": 1,
+  "id": "tieraerztin",
+  "variante": "text",
+  "seed": 4,
+  "prompt": "Place a friendly veterinarian woman in her forties in a practical brown dress with a leather apron, rolled-up sleeves and hair tied back, holding a leather medicine bag standing on the floor in the front middle of the room, in the gap between the two workbenches. Match the perspective, scale and warm lighting of the room exactly; it stands firmly on the surface and casts a soft shadow. Keep everything else in the image exactly unchanged.",
+  "referenzen": [
+    "labor-innen-s2"
+  ],
+  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors"
+}

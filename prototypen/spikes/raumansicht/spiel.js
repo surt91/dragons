@@ -1,16 +1,17 @@
 /**
  * Spike „Raumansichten im Stil der 90er“ – Bühne, Ebenen, Hotspots, Fenster, Debug-Panel.
  *
- * Ablauf: Spielzustand → RAEUME[raum].aufbauen(zustand) → DOM (Hintergrund, Requisiten mit Kontaktschatten,
+ * Ablauf: Spielzustand → RAEUME[raum].aufbauen(zustand, ansicht) → DOM (Hintergrund, Requisiten mit Kontaktschatten,
  * Prioritätsmasken, Flächen-Hotspots, Namensschilder). Jede Zustandsänderung baut den Raum neu auf.
  * Treffertest über den Alphakanal der Sprites (Masken aus einem Canvas, deshalb über HTTP öffnen).
  *
  * URL-Parameter (für Bildschirmfotos): raum=hof|labor|stall · vorgabe=anfang|ausgebaut · jahreszeit=…
  * stall=1..3 · labor=1..2 · bruthaus=0..1 · geraete=alle|keine · wissenschaftler=alle|keine · debug=1 · dialog=art:id · hover=<objekt-id> · hotspots=1
  * blick=0..1 (Scrollstellung im Panorama) · ohne=licht,schatten,angleichen · masken=1 · selbsttest=1
+ * verfahren=alt|insitu|projektion (Geräte und Figuren, siehe README)
  */
 import { SPRITES } from './assets/sprites.js';
-import { DRACHEN, FUTTER, GEBAEUDE, GERAETE, JAHRESZEITEN, RAEUME, VORGABEN, WISSENSCHAFTLER } from './raeume.js';
+import { DRACHEN, FUTTER, GEBAEUDE, GERAETE, JAHRESZEITEN, RAEUME, VERFAHREN, VORGABEN, WISSENSCHAFTLER } from './raeume.js';
 
 const $ = (id) => document.getElementById(id);
 const param = new URLSearchParams(location.search);
@@ -29,7 +30,10 @@ let raumId = RAEUME[param.get('raum')] ? param.get('raum') : 'hof';
 let aufbau = null; // aktueller Raum: { breite, hotspots, flaechen }
 let blick = 0; // waagrechte Scrollstellung in Pixeln
 let aktiv = null; // Hotspot unter dem Mauszeiger
-const ansicht = { licht: true, schatten: true, angleichen: true, hotspots: param.get('hotspots') === '1', masken: param.get('masken') === '1' };
+const ansicht = {
+  licht: true, schatten: true, angleichen: true, hotspots: param.get('hotspots') === '1', masken: param.get('masken') === '1',
+  verfahren: VERFAHREN[param.get('verfahren')] ? param.get('verfahren') : 'insitu',
+};
 for (const o of (param.get('ohne') ?? '').split(',')) if (o in ansicht) ansicht[o] = false;
 
 const geld = (n) => Math.round(n).toLocaleString('de-DE');
@@ -95,7 +99,7 @@ const svgNs = 'http://www.w3.org/2000/svg';
 
 function aufbauen() {
   const raum = RAEUME[raumId];
-  const r = raum.aufbauen(zustand);
+  const r = raum.aufbauen(zustand, ansicht);
   const hg = SPRITES[r.hintergrund];
   const breite = r.breite ?? BUEHNE_B;
   const welt = $('welt');
@@ -109,19 +113,39 @@ function aufbauen() {
 
   const hotspots = [];
   for (const o of r.objekte) {
-    const spr = SPRITES[o.sprite];
-    if (!spr) {
+    // zwei Arten: Sprite mit Fußpunkt auf dem Anker, oder fester Ausschnitt mit Lage (Verfahren A, `bild`)
+    const spr = o.bild ? null : SPRITES[o.sprite];
+    if (!o.bild && !spr) {
       console.warn(`Sprite fehlt: ${o.sprite}`);
       continue;
     }
-    const b = o.b, h = (b * spr.hoehe) / spr.breite;
-    const u = o.ankerU ?? spr.fuss[0], v = spr.fuss[1];
-    const x0 = o.x - u * b, y0 = o.y - v * h;
+    const datei = o.bild ?? spr.datei;
+    const b = o.b, h = o.bild ? o.h : (b * spr.hoehe) / spr.breite;
+    const u = o.bild ? 0.5 : (o.ankerU ?? spr.fuss[0]), v = o.bild ? 1 : spr.fuss[1];
+    const x0 = o.bild ? o.x0 : o.x - u * b, y0 = o.bild ? o.y0 : o.y - v * h;
+    const tiefe = Math.round(o.z ?? o.y);
     const el = document.createElement('div');
-    el.className = ['objekt', ...(o.klassen ?? [])].join(' ');
+    el.className = ['objekt', ...(o.bild ? ['fest'] : []), ...(o.klassen ?? [])].join(' ');
     el.dataset.id = o.id;
-    Object.assign(el.style, { left: `${x0}px`, top: `${y0}px`, width: `${b}px`, height: `${h}px`, zIndex: String(Math.round(o.z ?? o.y)) });
-    if (o.schatten) {
+    Object.assign(el.style, { left: `${x0}px`, top: `${y0}px`, width: `${b}px`, height: `${h}px`, zIndex: String(tiefe) });
+    if (o.schlag) {
+      // projizierter Schlagschatten (Verfahren B): Silhouette des Sprites als Maske, am Fußpunkt nach unten geklappt,
+      // gestaucht und nach rechts geschert (Licht von oben links), weich und multiplikativ auf dem Hintergrund.
+      // Eigenes Element direkt in der Szene, damit mix-blend-mode mit dem Hintergrundbild mischt.
+      const s = o.schlag;
+      const sch = document.createElement('div');
+      sch.className = 'schlag';
+      const maske = `url("${datei}")`;
+      Object.assign(sch.style, {
+        left: `${x0}px`, top: `${y0}px`, width: `${b}px`, height: `${h}px`, zIndex: String(tiefe - 1),
+        transformOrigin: `${u * 100}% ${v * 100}%`,
+        // nach vorn (Standard): nach unten geklappt; nach hinten: aufrecht gestaucht, nach rechts geneigt
+        transform: s.hinten ? `skewX(${-s.scher}deg) scaleY(${s.stauchung})` : `skewX(${s.scher}deg) scaleY(${-s.stauchung})`,
+        maskImage: maske, webkitMaskImage: maske, filter: `blur(${s.weich}px)`, opacity: String(s.deckung),
+      });
+      szene.append(sch);
+    }
+    if (o.schatten && spr) {
       // weicher Kontaktschatten: Ellipse unter der Standfläche (Licht von oben links → leicht nach rechts versetzt)
       const s = o.schatten;
       const sw = s.w * b * (s.mitte ? 1 : spr.stand[1] - spr.stand[0]);
@@ -135,14 +159,20 @@ function aufbauen() {
       el.append(sch);
     }
     const img = document.createElement('img');
-    img.src = spr.datei;
+    img.className = 'bild';
+    img.src = datei;
     img.alt = '';
     img.draggable = false;
     el.append(img);
+    if (o.glanz) {
+      // vorberechneter Glanzring (Verfahren A): sitzt am Gerät, nicht am Rand des Ausschnitts
+      const g = Object.assign(document.createElement('img'), { className: 'glanz', src: o.glanz, alt: '' });
+      el.append(g);
+    }
     szene.append(el);
     if (o.hotspot) {
-      const eintrag = { ...o.hotspot, id: o.id, el, x0, y0, b, h, z: Math.round(o.z ?? o.y), maske: undefined };
-      maske(spr.datei).then((m) => (eintrag.maske = m));
+      const eintrag = { ...o.hotspot, id: o.id, el, x0, y0, b, h, z: tiefe, maske: undefined };
+      maske(o.umriss ?? datei).then((m) => (eintrag.maske = m));
       hotspots.push(eintrag);
     }
   }
@@ -427,6 +457,7 @@ function debugAufbauen() {
     <fieldset><legend>Ansicht</legend>
       <label>Raum ${wahl('raum', Object.entries(RAEUME).map(([id, r]) => [id, r.titel]), raumId)}</label>
       <label>Jahreszeit ${wahl('jahreszeit', Object.entries(JAHRESZEITEN), z.jahreszeit)}</label>
+      <label>Geräte, Figuren ${wahl('ansicht.verfahren', Object.entries(VERFAHREN), ansicht.verfahren)}</label>
       <div class="knoepfe"><button type="button" data-vorgabe="anfang">Vorgabe: Anfang</button><button type="button" data-vorgabe="ausgebaut">Vorgabe: ausgebaut</button></div>
       ${haken('ansicht.hotspots', ansicht.hotspots, 'Hotspots zeigen (Taste H)')}
       ${haken('ansicht.masken', ansicht.masken, 'Prioritätsmasken zeigen')}

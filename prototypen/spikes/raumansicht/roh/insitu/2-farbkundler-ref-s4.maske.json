@@ -1,0 +1,34 @@
+{
+  "rechteck": [
+    1202,
+    195,
+    1600,
+    900
+  ],
+  "drift_ring": 27.68,
+  "drift_global": 11.13,
+  "registrierung": {
+    "massstab": 1.0,
+    "dx": 2,
+    "dy": 0,
+    "korrelation": 0.9145
+  },
+  "flaeche_geraet": 4904,
+  "flaeche_maske": 71753,
+  "anteil_schatten": 0.888,
+  "randberuehrung": 0.0,
+  "unten": 654,
+  "mitte_x": 1433,
+  "hoehe": 405,
+  "breite": 192,
+  "fuss_abstand": -201,
+  "mitte_abstand": 1,
+  "ok": true,
+  "bbox": [
+    1265,
+    199,
+    1596,
+    725
+  ],
+  "urteil": "Fu\u00dfpunkt -201 px neben dem Anker"
+}

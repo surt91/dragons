@@ -1,0 +1,35 @@
+{
+  "rechteck": [
+    601,
+    162,
+    1041,
+    900
+  ],
+  "drift_ring": 8.05,
+  "drift_global": 10.52,
+  "registrierung": {
+    "massstab": 1.0,
+    "dx": 2,
+    "dy": -2,
+    "korrelation": 0.9837
+  },
+  "flaeche_geraet": 81440,
+  "flaeche_maske": 137638,
+  "anteil_schatten": 0.334,
+  "randberuehrung": 0.0,
+  "unten": 896,
+  "mitte_x": 791,
+  "hoehe": 731,
+  "breite": 282,
+  "fuss_abstand": 54,
+  "mitte_abstand": -10,
+  "ok": true,
+  "bbox": [
+    605,
+    166,
+    983,
+    896
+  ],
+  "massstab": 1.31,
+  "urteil": "Ma\u00dfstab 1.31 der Sollh\u00f6he"
+}

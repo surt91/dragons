@@ -346,6 +346,56 @@ BILDER: dict[str, Bild] = {
 }
 
 
+# ---------------------------------------------------------------- Nachauftrag: Verfahren B (Blickwinkel der Tische)
+# Die ersten Geräte-Sprites waren fast frontal gemalt, die Tische sieht man leicht von oben. Neuer Kamera-Baustein
+# und als zweite Fassung eine Bearbeitung mit einem Tischausschnitt (roh/tischblick.png) als Referenz für den Blick.
+
+OBJEKT_BLICK_V2 = ("Seen from slightly above at about 25 degrees, like from the eye height of a standing person "
+                   "looking down at a workbench, so that the top surfaces of the object are clearly visible and its "
+                   "base is seen in perspective from above. Only this single object, isolated, nothing else: no "
+                   "table, no floor, no shadow. Centered with margin.")
+FIGUR_BLICK_V2 = ("Full body from head to feet, standing, seen from slightly above at about 20 degrees, like from "
+                  "the eye height of a tall person a few steps away, body turned a little to the right. Only this "
+                  "single person, isolated, nothing else, no floor, no shadow. Centered with margin.")
+BLICK_REF = ("Image 1 shows a workbench in a room, seen from slightly above. Redraw the {kurz} from image 2 as it "
+             "would look from exactly the same camera angle as the workbench in image 1: from slightly above, with "
+             "its top surfaces and its base visible in the same perspective. Keep its design, colours and painting "
+             "style. Only this single {art}, isolated on a transparent background: no table, no floor, no room, no "
+             "shadow.")
+GERAETE_NEU = {  # id: (Kurzname, Gerät/Figur)
+    "messstand": ("measuring station with the brass scale and the measuring pole", "object"),
+    "schierlampe": ("egg candling lamp with the egg", "object"),
+    "pigmentprisma": ("crystal prism on its brass stand", "object"),
+    "musterlinse": ("magnifying glass on its brass arm with the tray", "object"),
+    "abakus": ("wooden abacus", "object"),
+    "kartentisch": ("map table with the parchment chart", "object"),
+    "tieraerztin": ("veterinarian woman", "person"),
+    "farbkundler": ("elderly colour scholar", "person"),
+}
+for _gid, (_kurz, _art) in GERAETE_NEU.items():
+    _alt = BILDER[_gid]
+    _text = _alt.prompt.replace(OBJEKT_BLICK, OBJEKT_BLICK_V2).replace(FIGUR_BLICK, FIGUR_BLICK_V2)
+    BILDER[f"neu-{_gid}"] = Bild(_text, _alt.breite, _alt.hoehe, transparent=True, seeds=[1, 2])
+    BILDER[f"neu-{_gid}-ref"] = Bild(BLICK_REF.format(kurz=_kurz, art=_art), _alt.breite, _alt.hoehe, transparent=True,
+                                     referenzen=["tischblick.png", f"{_gid}-s1.png"], stil=False, seeds=[1, 3])
+
+
+# v3: „von oben“ allein drehte manche Geräte schräg (Abakus) – frontal ausgerichtet, nur die Kamera erhöht
+OBJEKT_BLICK_V3 = ("Seen straight from the front, not rotated: the front side of the object is parallel to the image "
+                   "plane, exactly like a frontal stage view. The camera is elevated and looks down at about 25 "
+                   "degrees, like a standing person looking at a workbench, so the top surfaces are visible and the "
+                   "base is seen from above in perspective. Only this single object, isolated, nothing else: no "
+                   "table, no floor, no shadow. Centered with margin.")
+FIGUR_BLICK_V3 = ("Full body from head to feet, standing, facing the viewer, the camera elevated and looking down at "
+                  "about 20 degrees, like a tall person a few steps away, so the tops of the shoulders and the feet "
+                  "on the ground are seen from slightly above. Only this single person, isolated, nothing else, no "
+                  "floor, no shadow. Centered with margin.")
+for _gid in GERAETE_NEU:
+    _alt = BILDER[_gid]
+    _text = _alt.prompt.replace(OBJEKT_BLICK, OBJEKT_BLICK_V3).replace(FIGUR_BLICK, FIGUR_BLICK_V3)
+    BILDER[f"neu2-{_gid}"] = Bild(_text, _alt.breite, _alt.hoehe, transparent=True, seeds=[1, 2])
+
+
 def _flach(pfad: Path) -> Path:
     """Referenzbild ohne Alpha (auf hellem Grau), weil LoadImage den Alphakanal sonst verwirft."""
     bild = Image.open(pfad)

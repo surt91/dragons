@@ -7,12 +7,12 @@
 | Übersicht, Anfang | Übersicht, ausgebaut (Hover auf dem Stall) |
 |---|---|
 | ![](bilder/hof-anfang.jpg) | ![](bilder/hof-ausgebaut.jpg) |
-| **Labor leer** (nur Messstand gekauft, Hover auf freiem Platz) | **Labor voll** (Stufe 2, alle Geräte, beide Wissenschaftler) |
-| ![](bilder/labor-anfang.jpg) | ![](bilder/labor-voll.jpg) |
+| **Labor leer** (nur Messstand gekauft, Hover auf freiem Platz) | **Labor voll** (Stufe 2, alle Geräte, beide Wissenschaftler; Geräte nach dem Nachauftrag in situ gemalt, siehe unten) |
+| ![](bilder/labor-anfang.jpg) | ![](bilder/labor-voll-stufe2-insitu.jpg) |
 | **Stall Stufe 1** (zwei Drachen, Hover auf Aschherz) | **Stall Stufe 3** (Panorama, scrollt; fünf Boxen) |
 | ![](bilder/stall-stufe1.jpg) | ![](bilder/stall-stufe3-links.jpg) |
 
-Weitere Aufnahmen in [`bilder/`](bilder/): `hof-herbst`, `hof-winter`, `labor-leer` (ganz ohne Geräte), `labor-voll-stufe1`, `labor-dialog` (Holz-/Pergamentfenster), `stall-stufe2`, `stall-stufe3-rechts`, `stall-masken` (Prioritätsmasken violett, Hotspots gestrichelt), `stall-ohne-angleichung` (ohne Licht, Schatten, Farbangleichung), `debug-panel`. Rohbilder: [`kontaktbogen.jpg`](bilder/kontaktbogen.jpg) (Auswahl) und [`kontaktbogen-alle.jpg`](bilder/kontaktbogen-alle.jpg) (alle 123 Generierungen, verworfene rot markiert).
+Weitere Aufnahmen in [`bilder/`](bilder/): `hof-herbst`, `hof-winter`, `labor-leer` (ganz ohne Geräte), `labor-dialog` (Holz-/Pergamentfenster), `stall-stufe2`, `stall-stufe3-rechts`, `stall-masken` (Prioritätsmasken violett, Hotspots gestrichelt), `stall-ohne-angleichung` (ohne Licht, Schatten, Farbangleichung), `debug-panel`. Rohbilder: [`kontaktbogen.jpg`](bilder/kontaktbogen.jpg) (Auswahl) und [`kontaktbogen-alle.jpg`](bilder/kontaktbogen-alle.jpg) (alle 123 Generierungen, verworfene rot markiert).
 
 ## Ausprobieren
 
@@ -36,6 +36,7 @@ cd prototypen/spikes/raumansicht && python3 -m http.server 8000   # dann http://
 - **Treffertest** über den Alphakanal der Sprites (halbe Auflösung aus einem Canvas), damit transparente Ränder nicht klicken; Flächen per Punkt-in-Polygon.
 - **Prioritätsmasken** (Technik der Sierra-Adventures): Polygone, in denen der Hintergrund noch einmal *über* die Figuren gelegt wird (`clip-path`). So verschwindet der Schwanz eines Drachen korrekt hinter dem Boxenpfosten, obwohl der Hintergrund ein einziges flaches Bild ist.
 - **Farbangleichung**: Sprites bekommen einen leichten CSS-Filter (etwas Sepia, weniger Sättigung), darüber liegt ein gemeinsames Licht von oben links und eine Vignette. Vergleich: [`stall-stufe2`](bilder/stall-stufe2.jpg) und [`stall-ohne-angleichung`](bilder/stall-ohne-angleichung.jpg) – ohne Schatten und Angleichung wirken die Drachen ausgeschnitten, mit ihnen stehen sie im Stroh.
+- **Geräte und Figuren** gibt es in drei Verfahren (siehe [Nachauftrag](#nachauftrag-geräte-und-figuren-konsistent-in-den-raum-stellen)): feste In-situ-Ausschnitte mit Lage (A), Sprites mit projiziertem Schlagschatten (B) und den ersten Durchgang zum Vergleich.
 - **Selbsttest** ([`selbsttest.js`](selbsttest.js), `./aufnehmen.sh --selbsttest`): echte Pointer-Events prüfen Hover über dem Alphakanal, Raumwechsel, Kauf eines Geräts (es erscheint auf dem Tisch), Futterwechsel (Trog zeigt Fisch) und Rand-Scrollen. Läuft grün.
 
 ## Vorgehen und Werkzeuge
@@ -101,6 +102,82 @@ Perspektiv-Bausteine (vollständig in `bilder_generieren.py`):
 8. **Prompt-Wörter ziehen Inhalte.** „Building sprite“ im Bauplatz-Prompt ergab ein Haus; der Stil-Satz („painted scene …“) machte aus der Pergamenttextur eine Landkarte mit Figuren. Texturen deshalb ohne Stil-Satz erzeugen, Objekt-Prompts ohne das Wort „building“.
 9. **Lizenz:** Qwen-Image 2.1 ist nicht-kommerziell (`qwen-research`), siehe ADR 0005.
 
+## Nachauftrag: Geräte und Figuren konsistent in den Raum stellen
+
+**Rückmeldung des Auftraggebers zu `labor-voll`:** Der Stil gefällt, aber die Geräte sehen nicht richtig aus. Es fehlen Schatten, und die Geräte sind frontal gemalt, während man den Tisch leicht von oben sieht. Verglichen wurden zwei Wege, dazu die Tröge im Stall.
+
+![](bilder/vergleich-labor-stufe2.jpg)
+
+Volle Aufnahmen (Stufe 2): [`labor-voll-stufe2-alt`](bilder/labor-voll-stufe2-alt.jpg) (vorher), [`labor-voll-stufe2-insitu`](bilder/labor-voll-stufe2-insitu.jpg) (A), [`labor-voll-stufe2-projektion`](bilder/labor-voll-stufe2-projektion.jpg) (B); Stufe 1: [`vergleich-labor-stufe1`](bilder/vergleich-labor-stufe1.jpg); Trog: [`vergleich-trog`](bilder/vergleich-trog.jpg). Auf der Seite wählt man das Verfahren im Debug-Panel („Geräte, Figuren“) oder mit `?verfahren=alt|insitu|projektion`. Standard ist die Mischform: A, wo ein Ausschnitt existiert, sonst B.
+
+### A: in situ malen und per Differenzmaske herauslösen ([`insitu.py`](insitu.py))
+
+**Ablauf:** Qwen bearbeitet den leeren Labor-Hintergrund der jeweiligen Ausbaustufe („Place … on the left workbench … casts a soft shadow … keep everything else exactly unchanged“). Danach wird das Gerät samt Schatten als Ebene herausgelöst:
+
+1. Bearbeitung auf das Original **registrieren**: Maßstab und Verschiebung per Phasenkorrelation. Das Modell verschiebt das ganze Bild bei Bearbeitungen um 2–4 px.
+2. Farbdrift im Ring um das Rechteck linear ausgleichen.
+3. Differenz beider weichgezeichneten Bilder nur im Rechteck um den Anker bilden; das Weichzeichnen sorgt dafür, dass neu gemalte Holzmaserung nicht zählt.
+4. Hohe Schwelle für das Gerät, niedrige für den angrenzenden Schatten.
+5. Öffnen gegen dünne Kantenlinien, Schließen, Löcher füllen, Dilatation, weiche Kante.
+
+Ergebnis ist ein RGBA-Ausschnitt mit Bühnenposition, dazu ein Umriss (Treffertest) und ein vorberechneter Glanzring (Hervorhebung). Varianten: nur Text (`text`), mit dem vorhandenen Sprite als zweitem Referenzbild (`ref`) und jeweils mit einem **roten Zielrahmen** im Referenzbild, den das Modell wieder entfernen soll (`marke`, `marke_ref`). Typische Treffer und Nieten zeigt [`insitu-beispiele.jpg`](bilder/insitu-beispiele.jpg).
+
+**Trefferquote** (automatischer Nieten-Filter: Änderung vorhanden, Lage zum Anker, Maßstab 0,72–1,28 der Sollhöhe, Drift um das Rechteck, keine abgeschnittene Kante; 114 Erzeugungen):
+
+| | ohne Zielrahmen | mit Zielrahmen |
+|---|---|---|
+| Geräte auf dem Tisch | 17 / 38 | 5 / 6 |
+| Geräte am Boden | 2 / 20 | 9 / 12 |
+| Figuren | 3 / 18 | 10 / 12 |
+| Trog im Stall | 0 / 4 | 4 / 4 |
+| **gesamt** | **22 / 80 (28 %)** | **28 / 34 (82 %)** |
+| davon Ausbaustufe 1 / 2 | 15 / 56 · 7 / 24 | 23 / 24 · 5 / 10 |
+
+Ablehnungsgründe: Maßstab 38, Drift 13, Lage neben dem Anker 12, sonstige 1. Für jeden der 17 Stellplätze (8 je Laborstufe plus ein Trog) gab es mindestens einen Treffer.
+
+**Was trägt:**
+- **Der überzeugendste Look.** Perspektive, Licht, Kontakt und Schatten bringt das Modell selbst mit. Die Geräte stehen auf der Tischplatte, die Figuren auf dem Boden. Die Schatten folgen dem *tatsächlich gemalten* Licht des Raums (Fenster in der Rückwand → Schatten nach vorn), nicht unserer Konvention „oben links“.
+- **Der rote Zielrahmen** löst das Hauptproblem: Ohne Rahmen malt das Modell Figuren lebensgroß relativ zum Tisch, Bodenobjekte doppelt so groß und den Trog an einen beliebigen Ort. Mit Rahmen liegen die Höhen bei 0,87–1,22 der Sollhöhe; ohne Rahmen streuen sie von 0,69 bis 1,83. Reste des Rahmens blieben in keinem Treffer stehen; geprüft über rote Pixel auf den Rahmenlinien, die wenigen Funde waren rotes Fleisch im Trog.
+- Geräte bleiben einzeln ein- und ausblendbar, der Treffertest funktioniert über den Umriss nur des Geräts.
+
+**Was nicht trägt oder riskant ist:**
+- **Ausbaustufe 2 ist schwieriger** (12 von 34 Treffern statt 38 von 80): Der reichere Hintergrund (Bücherwände, Teppich) wird bei der Bearbeitung stärker neu gemalt. Ohne die Registrierung wären fast alle Stufe-2-Bilder an der Drift gescheitert.
+- **Ein Ausschnitt nimmt Hintergrund mit**, nämlich Tischstücke im weichen Saum und in geschlossenen Lücken. Überlappen sich Stellplätze, übermalt der vordere Ausschnitt den hinteren mit leerem Tisch. Beim Messstand vor der Schierlampe ist ein heller Fleck über dem Ei zu sehen. Eine konvexe Hülle um die Maske machte das schlimmer und schnitt außerdem das Zifferblatt ab, das als eigene Komponente nicht am Sockel hing. Überlappende Plätze müssten gemeinsam erzeugt oder so gelegt werden, dass sie sich nicht überdecken.
+- **Der Filter allein reicht nicht.** Bevor die Maßstabsprüfung dazukam, rutschte eine lebensgroße Figur durch, weil Lage und Ränder stimmten. Eine kurze Sichtprüfung je Treffer bleibt nötig.
+- **Bindung an Hintergrund und Stellplatz.** Jeder Ausschnitt gilt nur für genau einen Hintergrund (Ausbaustufe, ggf. Jahreszeit oder Tageslicht) und einen Stellplatz. Ändert sich der Hintergrund, müssen alle Ausschnitte neu erzeugt werden. Bewegliche Dinge gehen damit nicht: Drachen, laufende Figuren, umstellbare Möbel.
+- Das Aussehen eines Geräts schwankt zwischen den Stufen leicht, auch mit dem Sprite als Referenz (Kartentisch, Abakus).
+- **Aufwand:** Mit Rahmen braucht es im Mittel etwa 1,2 Erzeugungen je Treffer (Stufe 2 eher 2), je Erzeugung 15–25 s. Fürs Labor (8 Plätze × 2 Stufen, je 2 Seeds mit und ohne Sprite-Referenz) wären das gut 60 Bilder, etwa 20 GPU-Minuten plus einige Minuten Sichtung. Für das ganze Spiel mit grob 100 festen Stellplätzen × 2–3 Ausbaustufen sind es 250–300 Ausschnitte, also etwa 600–900 Erzeugungen (3–5 GPU-Stunden) und ebenso viele Stunden Sichtung. Hinzu kommt je Stellplatz ein Zielrahmen, der aber aus den ohnehin nötigen Ankern und Sollgrößen entsteht.
+
+### B: vorhandene Sprites prozedural verbessern
+
+- **Neuer Kamera-Baustein für Objekte:** „Seen straight from the front, not rotated: the front side of the object is parallel to the image plane … The camera is elevated and looks down at about 25 degrees, like a standing person looking at a workbench, so the top surfaces are visible …“ (`neu2-*` in [`bilder_generieren.py`](bilder_generieren.py)). Er trifft die Aufsicht bei 6 von 8 Objekten mit einem der zwei Seeds: Sockel und Grundplatten sind von oben zu sehen, die Figuren leicht von oben. Ohne „straight from the front, not rotated“ (Fassung `neu-*`) drehte das Modell die Geräte schräg in die Dreiviertelansicht.
+- **Bearbeitung mit einem Tischausschnitt als Blickreferenz** (`neu-*-ref`, Referenz [`roh/tischblick.webp`](roh/tischblick.webp), ein Ausschnitt aus `labor-innen-s2`) **funktioniert nicht**: In 16 von 16 Fällen kam das alte Sprite fast unverändert zurück (mittlere Abweichung 1–7 Grauwerte gegenüber 9–45 bei v3). Den Blickwinkel überträgt das Modell nicht aus einem Referenzbild.
+- **Projizierter Schlagschatten:**
+  - Die Sprite-Silhouette dient als CSS-`mask-image` auf einer warmen dunklen Fläche, am Fußpunkt gestaucht und geschert, weichgezeichnet und mit `mix-blend-mode: multiply` auf den Hintergrund gelegt.
+  - Der Kontaktschatten (Ellipse) kommt dazu.
+  - **Die Richtung ist ein Merkmal des Raums:** Im Labor fällt das Licht durch die Fenster hinten, also gehen die Schatten nach vorn rechts. Im Stall kommt es von vorn links, also nach hinten rechts.
+  - Bei Objekten mit dünnen Beinen (Trog) wirkt ein nach vorn geklappter Schatten abgelöst, als schwebe das Objekt; nach hinten geneigt steht es.
+- **Ergebnis:** Deutlich besser als vorher, auf dem Tisch überzeugend. Am Boden und bei Figuren wirkt B weiter etwas eingeklebt: Die Schatten sind Silhouetten ohne Kontaktverdichtung, und Licht und Schattierung der Sprites stammen aus einem anderen Bild als der Raum. Die neuen Sprites weichen im Design etwas von den alten ab (es sind neue Geräte, keine gedrehten).
+- **Aufwand:** einmalig je Gerät 2 Seeds (16 Bilder fürs Labor, etwa 5 GPU-Minuten), dann null je Stellplatz, Ausbaustufe und Jahreszeit. Die Sprites lassen sich frei verschieben, skalieren und animieren. Für Drachen, Tröge und alles Bewegliche ist B ohnehin der einzige Weg.
+
+### Tröge im Stall
+
+[`vergleich-trog.jpg`](bilder/vergleich-trog.jpg): A mit Zielrahmen klappte für den Hammel-Trog 4 von 4 Mal und sitzt am natürlichsten. Ohne Rahmen landete der Trog 4 von 4 Mal am falschen Ort. Für den Stall lohnt sich A trotzdem kaum: Je Box, Futtersorte und Ausbaustufe bräuchte es einen eigenen Ausschnitt (bei 5 Sorten, 3–5 Boxen und 3 Stufen über 50). Und die Drachen, die in denselben Boxen stehen, kommen ohnehin aus dem Renderer. B mit Schatten nach hinten genügt hier.
+
+### Empfehlung für die Pipeline (`werkzeuge/raeume/`)
+
+1. **B als Grundlage für alles:**
+   - Kamera-Baustein v3 für Objekte und Figuren.
+   - Schlag- und Kontaktschatten automatisch aus dem Alphakanal (Fußpunkt, Standfläche).
+   - **Lichtrichtung als Datum je Raum und Hintergrundvariante** (Richtung, Länge, Weichheit, Deckung).
+   - Das deckt Drachen, Tröge, Figuren und alles Bewegliche ab und kostet nichts je Stellplatz.
+2. **A als optionale Veredelung für feste Stellplätze**, also Laborgeräte und Ausbau-Deko:
+   - Immer mit **Zielrahmen** und Sprite-Referenz, Registrierung, Nieten-Filter (inklusive Maßstab), kurzer Sichtprüfung.
+   - Ohne Treffer automatisch Rückfall auf B; so arbeitet die Seite schon jetzt.
+   - Ausschnitte als Datensatz je (Hintergrund, Stellplatz) ablegen und beim Ändern eines Hintergrunds als veraltet markieren.
+   - Überlappende Stellplätze bei der Planung vermeiden oder gemeinsam erzeugen.
+3. **Nicht übernehmen:** Blickwinkel per Referenzbild (wirkungslos) und A ohne Zielrahmen (28 % Treffer, Maßstab zufällig).
+
 ## Abschätzung des Asset-Bedarfs fürs ganze Spiel
 
 | Bereich | Annahme | ausgewählte Bilder |
@@ -127,7 +204,8 @@ Bei 2–3 Varianten je Bild sind das 500–750 Generierungen, also nur 1–2 Stu
 ## Dateien
 
 - `index.html`, `stil.css`, `spiel.js`, `raeume.js`, `selbsttest.js` – die Seite (reines HTML/CSS/ES-Module, kein Build)
-- `assets/` – aufbereitete Hintergründe und Sprites (WebP), `assets/drachen/` (Renderer-Export), `assets/sprites.js` (Manifest, erzeugt)
-- `roh/` – ausgewählte Rohbilder (WebP q 80) mit JSON (Prompt, Seed, Referenzen); `roh/verworfen/` ist nicht versioniert
+- `insitu.py` – Verfahren A (Erzeugen in situ, Ausschneiden per Differenzmaske, Beispielbogen)
+- `assets/` – aufbereitete Hintergründe und Sprites (WebP), `assets/drachen/` (Renderer-Export), `assets/sprites.js` (Manifest, erzeugt), `assets/labor/neu-*` (Sprites für B), `assets/labor/insitu/` und `assets/labor/insitu.js` (Ausschnitte für A, erzeugt)
+- `roh/` – ausgewählte Rohbilder (WebP) mit JSON (Prompt, Seed, Referenzen); `roh/verworfen/` ist nicht versioniert. `roh/insitu/` enthält zu allen 114 In-situ-Erzeugungen die JSON-Metadaten und Maskenkennzahlen (`*.maske.json`). Die Bilder selbst (261 MB PNG) und die Diagnosebögen sind nicht versioniert, lassen sich aber über Seed und Prompt neu erzeugen.
 - `bilder/` – Aufnahmen und Kontaktbögen
-- Größe der versionierten Bilder: rund 16,3 MB (Rohbilder 8,3 MB, Assets 3,1 MB, Aufnahmen und Kontaktbögen 4,9 MB) – etwas über dem Ziel von 15 MB; am meisten sparen ließe sich, wenn man die Rohbilder der Hintergründe nicht zusätzlich zu den Assets behält.
+- Größe der versionierten Bilder: rund 20 MB (Rohbilder 9,9 MB, Assets 3,9 MB, Aufnahmen und Kontaktbögen 6,1 MB), also über dem Ziel von 15 MB. Am meisten sparen ließe sich, wenn man die Rohbilder nicht zusätzlich zu den Assets behält (dann etwa 10 MB).

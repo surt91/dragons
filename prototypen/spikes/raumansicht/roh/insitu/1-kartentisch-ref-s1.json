@@ -1,0 +1,12 @@
+{
+  "stufe": 1,
+  "id": "kartentisch",
+  "variante": "ref",
+  "seed": 1,
+  "prompt": "Place the map table from image 2 on the floor in the front right part of the room, in front of the right workbench in image 1. Redraw it from the same elevated camera angle as the room, matching scale and warm lighting; it stands firmly on the surface and casts a soft shadow. Keep everything else in image 1 exactly unchanged.",
+  "referenzen": [
+    "labor-innen-s2",
+    "kartentisch-s1"
+  ],
+  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors"
+}

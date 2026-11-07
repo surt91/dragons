@@ -445,6 +445,150 @@ export const SPRITES = {
       0.5176
     ]
   },
+  "labor/neu-schierlampe": {
+    "datei": "assets/labor/neu-schierlampe.webp",
+    "quelle": "neu2-schierlampe-s2",
+    "breite": 171,
+    "hoehe": 360,
+    "fuss": [
+      0.5029,
+      0.9972
+    ],
+    "stand": [
+      0.0,
+      1.0
+    ],
+    "schwerpunkt": [
+      0.4993,
+      0.5999
+    ]
+  },
+  "labor/neu-pigmentprisma": {
+    "datei": "assets/labor/neu-pigmentprisma.webp",
+    "quelle": "neu2-pigmentprisma-s2",
+    "breite": 231,
+    "hoehe": 380,
+    "fuss": [
+      0.4848,
+      0.9974
+    ],
+    "stand": [
+      0.0043,
+      0.9697
+    ],
+    "schwerpunkt": [
+      0.4947,
+      0.6093
+    ]
+  },
+  "labor/neu-musterlinse": {
+    "datei": "assets/labor/neu-musterlinse.webp",
+    "quelle": "neu2-musterlinse-s2",
+    "breite": 265,
+    "hoehe": 380,
+    "fuss": [
+      0.4962,
+      0.9974
+    ],
+    "stand": [
+      0.0,
+      1.0
+    ],
+    "schwerpunkt": [
+      0.5114,
+      0.557
+    ]
+  },
+  "labor/neu-abakus": {
+    "datei": "assets/labor/neu-abakus.webp",
+    "quelle": "neu2-abakus-s1",
+    "breite": 356,
+    "hoehe": 360,
+    "fuss": [
+      0.4972,
+      0.9972
+    ],
+    "stand": [
+      0.0028,
+      0.9972
+    ],
+    "schwerpunkt": [
+      0.4986,
+      0.5272
+    ]
+  },
+  "labor/neu-messstand": {
+    "datei": "assets/labor/neu-messstand.webp",
+    "quelle": "neu2-messstand-s2",
+    "breite": 299,
+    "hoehe": 460,
+    "fuss": [
+      0.4872,
+      0.9978
+    ],
+    "stand": [
+      0.0167,
+      0.9967
+    ],
+    "schwerpunkt": [
+      0.5051,
+      0.6278
+    ]
+  },
+  "labor/neu-kartentisch": {
+    "datei": "assets/labor/neu-kartentisch.webp",
+    "quelle": "neu2-kartentisch-s1",
+    "breite": 480,
+    "hoehe": 262,
+    "fuss": [
+      0.4979,
+      1.0
+    ],
+    "stand": [
+      0.0812,
+      0.9188
+    ],
+    "schwerpunkt": [
+      0.5,
+      0.4272
+    ]
+  },
+  "labor/neu-tieraerztin": {
+    "datei": "assets/labor/neu-tieraerztin.webp",
+    "quelle": "neu2-tieraerztin-s1",
+    "breite": 205,
+    "hoehe": 640,
+    "fuss": [
+      0.278,
+      1.0
+    ],
+    "stand": [
+      0.2098,
+      0.7463
+    ],
+    "schwerpunkt": [
+      0.4742,
+      0.5043
+    ]
+  },
+  "labor/neu-farbkundler": {
+    "datei": "assets/labor/neu-farbkundler.webp",
+    "quelle": "neu2-farbkundler-s1",
+    "breite": 279,
+    "hoehe": 640,
+    "fuss": [
+      0.6344,
+      0.9984
+    ],
+    "stand": [
+      0.1613,
+      0.8315
+    ],
+    "schwerpunkt": [
+      0.5085,
+      0.5123
+    ]
+  },
   "stall/stall-1": {
     "datei": "assets/stall/stall-1.webp",
     "quelle": "stall-innen-1-v2-s2",

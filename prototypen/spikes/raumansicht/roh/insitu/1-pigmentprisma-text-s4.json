@@ -1,0 +1,11 @@
+{
+  "stufe": 1,
+  "id": "pigmentprisma",
+  "variante": "text",
+  "seed": 4,
+  "prompt": "Place a pigment prism: a clear crystal prism held in an ornate brass stand on a small wooden base, splitting a beam of light into a fan of rainbow colours on the right half of the left workbench, standing on its tabletop. Match the perspective, scale and warm lighting of the room exactly; it stands firmly on the surface and casts a soft shadow. Keep everything else in the image exactly unchanged.",
+  "referenzen": [
+    "labor-innen-s2"
+  ],
+  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors"
+}

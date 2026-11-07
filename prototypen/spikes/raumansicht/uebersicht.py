@@ -98,7 +98,7 @@ def main() -> None:
             zelle.alpha_composite(bild, ((ZELLE - bild.width) // 2, (ZELLE - bild.height) // 2))
             x = links + spalte * (ZELLE + 8)
             blatt.paste(zelle.convert("RGB"), (x, y))
-            marke = pfad.stem.rsplit("-", 1)[1] + (" verworfen" if verworfen else "")
+            marke = pfad.stem.rsplit("-", 1)[-1] + (" verworfen" if verworfen else "")
             z.rectangle([x, y, x + ZELLE // 30 * len(marke) + 8, y + ZELLE // 14], fill=(250, 248, 244))
             z.text((x + 4, y + 2), marke, fill=(170, 30, 20) if verworfen else (60, 50, 40), font=f_klein)
     ziel = Path(argumente[0]) if argumente else HIER / "bilder" / "kontaktbogen.jpg"

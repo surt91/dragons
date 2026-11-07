@@ -9,6 +9,7 @@
  * Darstellung eine reine Funktion des Spielzustands: Zustand ändern, neu aufbauen, fertig.
  */
 import { SPRITES } from './assets/sprites.js';
+import { INSITU } from './assets/labor/insitu.js';
 
 // ------------------------------------------------------------------ Spieldaten (Auszug für den Spike)
 
@@ -160,29 +161,66 @@ const GROESSE = {
 };
 const GERAET_AUF_TISCH = new Set(['schierlampe', 'pigmentprisma', 'musterlinse', 'abakus']);
 const breiteVon = (sprite, g) => g.b ?? (g.h * SPRITES[sprite].breite) / SPRITES[sprite].hoehe;
-function labor(z) {
+/**
+ * Verfahren für Geräte und Figuren (Nachauftrag, siehe README):
+ * - `alt`: Sprites aus dem ersten Durchgang (fast frontal gemalt) mit elliptischem Kontaktschatten
+ * - `insitu` (A): vom Modell an den Stellplatz gemalt und per Differenzmaske herausgelöst – Schatten inklusive;
+ *   wo es keinen Ausschnitt gibt, gilt B (Mischform, Standard der Seite)
+ * - `projektion` (B): neue Sprites mit dem Blickwinkel der Tische, projizierter Schlagschatten + Kontaktschatten
+ */
+export const VERFAHREN = { insitu: 'A in situ, sonst B (Standard)', projektion: 'B: neue Sprites + Schlagschatten', alt: 'vorher: erster Durchgang' };
+
+/**
+ * Projizierter Schlagschatten. Die Richtung ist ein Merkmal des Raums und folgt dem gemalten Licht: Im Labor fällt
+ * es durch die Fenster in der Rückwand (Schatten nach vorn rechts), im Stall von vorn links (Schatten nach hinten rechts).
+ */
+const SCHLAG_TISCH = { stauchung: 0.16, scher: 62, weich: 2.5, deckung: 0.55 };
+const SCHLAG_BODEN = { stauchung: 0.22, scher: 58, weich: 3.5, deckung: 0.5 };
+const neuOderAlt = (id) => (SPRITES[`labor/neu-${id}`] ? `labor/neu-${id}` : `labor/${id}`);
+
+function laborObjekt(id, z, ansicht, p, hotspot) {
+  const stufe = z.ausbau.labor;
+  const [x, y] = p[id];
+  const tisch = GERAET_AUF_TISCH.has(id);
+  const verfahren = ansicht?.verfahren ?? 'alt';
+  const ins = INSITU[`${stufe}-${id}`];
+  if (verfahren === 'insitu' && ins) {
+    // fester Ausschnitt mit Lage; Treffertest und Hervorhebung über den Umriss nur des Geräts
+    return { id, bild: ins.datei, umriss: ins.umriss, glanz: ins.glanz, x0: ins.x, y0: ins.y, b: ins.breite, h: ins.hoehe, z: ins.fuss_y, hotspot };
+  }
+  if (verfahren === 'projektion' || verfahren === 'insitu') {
+    const sprite = neuOderAlt(id);
+    return {
+      id, sprite, x, y, b: breiteVon(sprite, GROESSE[id]), hotspot,
+      schatten: tisch ? { w: 0.95, h: 0.14, deckung: 0.62 } : { w: 0.95, h: 0.16, deckung: 0.58 },
+      schlag: tisch ? SCHLAG_TISCH : SCHLAG_BODEN,
+    };
+  }
+  const sprite = `labor/${id}`;
+  const figur = id in WISSENSCHAFTLER;
+  return {
+    id, sprite, x, y, b: breiteVon(sprite, GROESSE[id]), hotspot,
+    schatten: figur ? { w: 1.3, h: 0.17, deckung: 0.5 } : tisch ? { w: 1.05, h: 0.16, deckung: 0.55 } : { w: 1.0, h: 0.2, deckung: 0.5 },
+  };
+}
+
+function labor(z, ansicht) {
   const stufe = z.ausbau.labor;
   const p = LABOR_PLAETZE[stufe];
   const objekte = [], flaechen = [];
   for (const [id, g] of Object.entries(GERAETE)) {
     const [x, y] = p[id];
-    const b = breiteVon(`labor/${id}`, GROESSE[id]);
     if (z.geraete[id]) {
-      objekte.push({
-        id, sprite: `labor/${id}`, x, y, b,
-        schatten: GERAET_AUF_TISCH.has(id) ? { w: 1.05, h: 0.16, deckung: 0.55 } : { w: 1.0, h: 0.2, deckung: 0.5 },
-        hotspot: { text: `${g.name}: zeigt ${g.zeigt}`, aktion: { dialog: 'geraet', id } },
-      });
+      objekte.push(laborObjekt(id, z, ansicht, p, { text: `${g.name}: zeigt ${g.zeigt}`, aktion: { dialog: 'geraet', id } }));
     } else {
       // freier Stellplatz: unsichtbare Fläche, die beim Überfahren aufleuchtet
+      const b = breiteVon(`labor/${id}`, GROESSE[id]);
       const h = GROESSE[id].h ?? (b * SPRITES[`labor/${id}`].hoehe) / SPRITES[`labor/${id}`].breite;
       flaechen.push({ id: `frei-${id}`, punkte: rechteck(x - b / 2, y - h, x + b / 2, y + 6), text: `Freier Platz – ${g.name} aufstellen (${g.preis} Gold)`, aktion: { dialog: 'geraet', id } });
     }
   }
   for (const [id, w] of Object.entries(WISSENSCHAFTLER)) {
-    if (!z.wissenschaftler[id]) continue;
-    const [x, y] = p[id];
-    objekte.push({ id, sprite: `labor/${id}`, x, y, b: breiteVon(`labor/${id}`, GROESSE[id]), schatten: { w: 1.3, h: 0.17, deckung: 0.5 }, hotspot: { text: `${w.name}: ${w.fach}`, aktion: { dialog: 'wissenschaftler', id } } });
+    if (z.wissenschaftler[id]) objekte.push(laborObjekt(id, z, ansicht, p, { text: `${w.name}: ${w.fach}`, aktion: { dialog: 'wissenschaftler', id } }));
   }
   flaechen.push({ id: 'regal', punkte: p.regal, text: 'Bücherregal mit Stellenaushang – Wissenschaftler einstellen', aktion: { dialog: 'personal' } });
   flaechen.push(ausgang());
@@ -199,6 +237,12 @@ const ausgang = (breite = 1600) => ({ id: 'ausgang', punkte: rechteck(0, 872, br
  * `vordergrund` sind Prioritätsmasken: Bildteile des Hintergrunds (Pfosten, Gatter), die räumlich vor den
  * Drachen liegen und deshalb über sie gelegt werden – die klassische Technik der Adventures der 90er.
  */
+/** Schlagschatten im Stall: Licht von vorn links, Schatten nach hinten rechts (siehe Labor). */
+const STALL_SCHLAG = {
+  drache: { stauchung: 0.32, scher: 55, weich: 4, deckung: 0.32, hinten: true },
+  trog: { stauchung: 0.45, scher: 55, weich: 3, deckung: 0.5, hinten: true },
+};
+
 const pfosten = (x0, x1, oben, tuer0, tuer1, tuerOben, unten) =>
   [[x0, oben], [x1, oben], [x1, tuerOben], [tuer1, tuerOben], [tuer1, unten], [tuer0, unten], [tuer0, tuerOben], [x0, tuerOben]];
 
@@ -233,7 +277,8 @@ const STALL = {
   ] },
 };
 
-function stall(z) {
+function stall(z, ansicht) {
+  const projektion = ansicht?.verfahren !== 'alt';
   const s = STALL[z.ausbau.stall];
   const objekte = [], schilder = [], flaechen = [];
   s.boxen.forEach((bx, i) => {
@@ -245,6 +290,7 @@ function stall(z) {
       objekte.push({
         id: `drache-${i}`, sprite: d.sprite, x: bx.x, y: bx.y, b, klassen: ['drache'], ankerU: spr.schwerpunkt?.[0],
         schatten: { w: 0.62, h: 0.1, dy: -0.01, deckung: 0.55, mitte: true },
+        schlag: projektion ? STALL_SCHLAG.drache : undefined,
         hotspot: { text: `${d.name} · ${d.art}`, aktion: { dialog: 'drache', box: i } },
       });
       schilder.push({ x: bx.schild[0], y: bx.schild[1], text: d.name, klein: d.art });
@@ -254,9 +300,20 @@ function stall(z) {
       flaechen.push({ id: `box-${i}`, punkte: rechteck(bx.x - halb, bx.y - 2.2 * halb, bx.x + halb, bx.y + 20), text: 'Freie Box – Drachen einstellen', aktion: { dialog: 'einstellen', box: i } });
     }
     const futter = belegt.futter;
+    // Gegenprobe Verfahren A: nur für Box 1, Stufe 1, Hammel gibt es einen in situ gemalten Trog
+    const insituTrog = ansicht?.verfahren === 'insitu' && z.ausbau.stall === 1 && i === 0 && futter === 'hammel' ? INSITU['1-trog'] : null;
+    if (insituTrog) {
+      objekte.push({
+        id: `trog-${i}`, bild: insituTrog.datei, umriss: insituTrog.umriss, glanz: insituTrog.glanz, x0: insituTrog.x, y0: insituTrog.y,
+        b: insituTrog.breite, h: insituTrog.hoehe, z: insituTrog.fuss_y,
+        hotspot: { text: `Trog: ${FUTTER[futter].name} – Futter wechseln`, aktion: { dialog: 'futter', box: i } },
+      });
+      return;
+    }
     objekte.push({
       id: `trog-${i}`, sprite: `stall/trog-${futter ?? 'leer'}`, x: bx.trog[0], y: bx.trog[1], b: 150,
       schatten: { w: 1.0, h: 0.2, deckung: 0.55 },
+      schlag: projektion ? { stauchung: 0.45, scher: 55, weich: 3, deckung: 0.5, hinten: true } : undefined,
       hotspot: { text: futter ? `Trog: ${FUTTER[futter].name} – Futter wechseln` : 'Leerer Trog – Futter einfüllen', aktion: { dialog: 'futter', box: i } },
     });
   });

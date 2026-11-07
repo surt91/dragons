@@ -1,0 +1,11 @@
+{
+  "stufe": 1,
+  "id": "abakus",
+  "variante": "text",
+  "seed": 3,
+  "prompt": "Place an inheritance abacus: an upright wooden abacus frame with five rows of coloured glass beads and small brass labels, standing on a wooden base near the right end of the right workbench, standing on its tabletop. Match the perspective, scale and warm lighting of the room exactly; it stands firmly on the surface and casts a soft shadow. Keep everything else in the image exactly unchanged.",
+  "referenzen": [
+    "labor-innen-s2"
+  ],
+  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors"
+}

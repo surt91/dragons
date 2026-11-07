@@ -7,3 +7,5 @@ dist/
 *.tsbuildinfo
 werkzeuge/teile/roh/verworfen/
 prototypen/spikes/raumansicht/roh/verworfen/
+prototypen/spikes/raumansicht/roh/insitu/*.png
+prototypen/spikes/raumansicht/roh/insitu/*.jpg

@@ -1,0 +1,11 @@
+{
+  "stufe": 1,
+  "id": "trog",
+  "variante": "text",
+  "seed": 3,
+  "prompt": "Place a sturdy rectangular wooden feeding trough with iron bands, filled with raw mutton legs and chunks of red meat on the packed earth floor in front of the left stall, slightly to the right of its centre. Match the perspective, scale and warm lighting of the room exactly; it stands firmly on the surface and casts a soft shadow. Keep everything else in the image exactly unchanged.",
+  "referenzen": [
+    "stall-innen-1-v2-s2"
+  ],
+  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors"
+}

@@ -309,6 +309,15 @@ export const VORLIEBEN_ERBGANG = {
   abneigungJeElternteil: 0.2,
 } as const;
 
+/**
+ * Prägung in der Aufzucht (drachenleben.md): Beim Übergang zum Halbstarken wird das Lieblingsfutter mit dieser
+ * Chance eines der Futter, die der Drache als Jungtier bekam – gewichtet nach Portionen, nie die Abneigung.
+ * Bis dahin ist es noch nicht festgelegt und lässt sich nicht aufdecken.
+ */
+export const VORLIEBEN_PRAEGUNG = {
+  chance: 0.5,
+} as const;
+
 // ---------------------------------------------------------------- Erfahrung
 
 export const ERFAHRUNG = {

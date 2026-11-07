@@ -4,6 +4,7 @@
  *
  * Version 2 (ADR 0007) hat das Spiel grundlegend umgebaut; Spielstände der Version 1 werden nicht
  * migriert, sondern mit dem Code `veralteterSpielstand` abgelehnt (die App bietet dann ein neues Spiel an).
+ * Version 3 ergänzt die Futter-Prägung (`Praegung.futter`); Version-2-Stände werden migriert.
  */
 import { pruefeGenom } from '../genetik/genom.ts';
 import { SPIELSTAND_VERSION, type Spielstand, Spielfehler } from './typen.ts';
@@ -13,11 +14,29 @@ const FORMAT = 'drachengestuet-spielstand';
 /** Migration von Version `von` auf `von + 1`. Arbeitet auf rohem JSON. */
 export type Migration = (roh: Record<string, unknown>) => Record<string, unknown>;
 
+type Roh = Record<string, unknown>;
+
+/** Drache der Version 2 → 3: leere Futter-Prägung (ältere Jungtiere behalten ihr geerbtes Lieblingsfutter). */
+function drachenMitFutterpraegung(d: Roh): Roh {
+  const praegung = (d.praegung ?? {}) as Roh;
+  return { ...d, praegung: { ...praegung, futter: praegung.futter ?? {} } };
+}
+
 /**
- * Migrationen je Ausgangsversion. Beispiel für eine spätere Version 3:
- *   2: (roh) => ({ ...roh, version: 3, neuesFeld: standardwert })
+ * Version 2 → 3: `Praegung.futter` für alle Drachen und Händlertiere. Die übrigen Neuerungen (angeschriebenes
+ * Nenngeld `Start.gestundet`, `StartErgebnis.einbehalten`) sind optional und brauchen keine Daten.
  */
-export const MIGRATIONEN: Readonly<Record<number, Migration>> = {};
+function vonVersion2(roh: Roh): Roh {
+  const drachen = Object.fromEntries(Object.entries((roh.drachen ?? {}) as Record<string, Roh>).map(([id, d]) => [id, drachenMitFutterpraegung(d)]));
+  const markt = (roh.markt ?? {}) as Roh;
+  const angebot = ((markt.angebot ?? []) as Roh[]).map((a) => ({ ...a, drache: drachenMitFutterpraegung(a.drache as Roh) }));
+  return { ...roh, version: 3, drachen, markt: { ...markt, angebot } };
+}
+
+/** Migrationen je Ausgangsversion (`von` → `von + 1`). */
+export const MIGRATIONEN: Readonly<Record<number, Migration>> = {
+  2: vonVersion2,
+};
 
 /** Älteste Version, die sich noch laden lässt. */
 export const AELTESTE_LADBARE_VERSION = 2;

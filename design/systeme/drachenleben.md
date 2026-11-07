@@ -37,6 +37,8 @@ Eigenheiten sind **nicht direkt erblich**. Das Wesen, aus dem sie entstehen, ist
 ### Vorlieben
 
 - **Lieblingsfutter und Abneigung:** teilweise erblich, prägbar in der Aufzucht.
+  - Das Lieblingsfutter steht wie die Eigenheiten erst beim Halbstarken fest. Mit etwa 50 % wird es dann eines der Futter, die der Drache als Jungtier bekam, gewichtet nach Portionen; sonst bleibt das geerbte. Die Abneigung wird nie zum Lieblingsfutter.
+  - Bis dahin lässt sich das Lieblingsfutter nicht aufdecken. Wer einem Jungtier viel Fisch gibt, hat also gute Aussichten auf einen Drachen, der Fisch liebt.
 - **Lieblingsbeschäftigung:** Spielen, Fliegen, Schwimmen, Graben oder Sonnenbaden.
 - **Hortvorliebe:** Gold, Edelsteine, Muscheln, Federn, Schriftrollen oder Glas (siehe [Hort](#hort)).
 

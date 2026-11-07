@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import {
-  type Spielstand, angebotsInfo, ausbauPreis, baueAus, belegteBoxen, genotyp, kapazitaet, kaufeDrache, moeglicheZertifikate,
-  neuesSpiel, phaenotypVon, qualitaet, setzeGenotyp, sichtbareInfo, verkaufeDrache, verkaufspreis,
+  RUF, type Spielstand, angebotsInfo, ausbauPreis, baueAus, belegteBoxen, eiPreis, erzeugeZufall, genotyp, kapazitaet,
+  kaufeDrache, lebensphase, moeglicheZertifikate, neuesSpiel, phaenotypVon, qualitaet, rufFaktor, setzeGenotyp, sichtbareInfo,
+  verkaufeDrache, verkaufspreis,
 } from '../../src/index.ts';
+import { frischesAngebot } from '../../src/spiel/markt.ts';
 import { aendereDrache, fuegeTierHinzu, leeresGestuet, reich, wochen } from './hilfen.ts';
 
 describe('Händlerangebot', () => {
@@ -105,5 +107,36 @@ describe('Kaufen und Verkaufen', () => {
     for (const l of ['SPD', 'AGI', 'END']) genom = setzeGenotyp(genom, l, ['h5', 'h5']);
     s = aendereDrache(s, gut.id, { genom });
     expect(verkaufeDrache(s, gut.id).rufAenderung).toBe(1);
+  });
+});
+
+describe('Ruf über 20 (Handel)', () => {
+  const mitRuf = (s: Spielstand, ruf: number): Spielstand => ({ ...s, gestuet: { ...s.gestuet, ruf } });
+
+  it('Verkaufserlöse für Drachen und Eier steigen mit dem Ruf – bis +20 % bei Ruf 100', () => {
+    expect(rufFaktor(0)).toBe(1);
+    expect(rufFaktor(RUF.verkaufAb)).toBe(1);
+    expect(rufFaktor(60)).toBeCloseTo(1.1, 9);
+    expect(rufFaktor(100)).toBeCloseTo(1.2, 9);
+    const s = neuesSpiel(3);
+    const ei = Object.keys(s.eier)[0]!;
+    expect(verkaufspreis(mitRuf(s, 15), 'D1')).toBe(verkaufspreis(mitRuf(s, 20), 'D1'));
+    expect(verkaufspreis(mitRuf(s, 100), 'D1') / verkaufspreis(mitRuf(s, 20), 'D1')).toBeCloseTo(1.2, 2);
+    expect(eiPreis(mitRuf(s, 100), ei)).toBeGreaterThan(eiPreis(mitRuf(s, 20), ei));
+    expect(verkaufeDrache(mitRuf(s, 100), 'D1').erloes).toBe(verkaufspreis(mitRuf(s, 100), 'D1'));
+  });
+
+  it('ab Ruf 50 bietet eine namhafte Zucht zusätzlich ein gut ausgebildetes Tier mit zwei Zertifikaten an', () => {
+    for (const seed of [1, 2, 3]) {
+      const s = neuesSpiel(seed);
+      const normal = frischesAngebot(mitRuf(s, RUF.namhafteZuchtAb - 1), erzeugeZufall(seed)).markt.angebot;
+      const namhaft = frischesAngebot(mitRuf(s, RUF.namhafteZuchtAb), erzeugeZufall(seed)).markt.angebot;
+      expect(namhaft).toHaveLength(normal.length + 1);
+      const tier = namhaft.at(-1)!;
+      expect(tier.quelle).toBe('zuechter');
+      expect(tier.drache.zertifikate).toHaveLength(RUF.namhaftZertifikate);
+      expect(tier.drache.erfahrung.schau).toBeGreaterThanOrEqual(RUF.namhaftErfahrung[0]);
+      expect(lebensphase(tier.drache, s.woche)).toBe('adult');
+    }
   });
 });

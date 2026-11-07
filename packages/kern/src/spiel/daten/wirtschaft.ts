@@ -23,6 +23,22 @@ export const KOSTEN = {
   goennerRufverlust: 8,
 } as const;
 
+/**
+ * Ruf (wirtschaft-und-progression.md): Ab 20 ist die Regionalliga offen (`LIGEN`). Darüber wirkt er im Slice
+ * auf den Handel; Ligen, Aufträge und Personal nach Ruf folgen in Phase 5.
+ */
+export const RUF = {
+  /** Verkaufserlöse (Drachen und Eier): + Anteil je Rufpunkt über `verkaufAb` – bei Ruf 100 also +20 %. */
+  verkaufAb: 20,
+  verkaufJePunkt: 0.0025,
+  /** Ab diesem Ruf bietet beim Händler zusätzlich eine namhafte Zucht ein gut ausgebildetes Tier an. */
+  namhafteZuchtAb: 50,
+  /** Tier der namhaften Zucht: Trainingsstand über der Reife, Erfahrung, Zertifikate. */
+  namhaftTrainiert: 0.25,
+  namhaftErfahrung: [15, 35] as readonly [number, number],
+  namhaftZertifikate: 2,
+} as const;
+
 // ---------------------------------------------------------------- Gebäude
 
 export interface GebaeudeStufe {

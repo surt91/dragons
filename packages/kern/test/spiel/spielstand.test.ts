@@ -10,7 +10,7 @@ import { tiefFrieren, wochen } from './hilfen.ts';
 describe('Neues Spiel', () => {
   it('Start-Gestüt (ADR 0007): Funkendrachen-Paar mit Lehrgen, ihr Ei im Nest, Gebäude der Stufe 1, Stallbursche', () => {
     const s = neuesSpiel(1);
-    expect(s.version).toBe(2);
+    expect(s.version).toBe(3);
     expect(s.woche).toBe(0);
     expect(s.gestuet).toMatchObject({ geld: 1200, kuerzel: 'AS', name: 'Aschenhorst' });
     expect(s.gebaeude).toEqual({ stall: 1, bruthaus: 1, labor: 1, kontor: 1, sonnenwiese: 1 });
@@ -110,14 +110,14 @@ describe('Speichern und Laden', () => {
     const geladen = deserialisiere(text);
     expect(geladen).toEqual(s);
     expect(beendeWoche(geladen)).toEqual(beendeWoche(s));
-    expect(JSON.parse(text)).toMatchObject({ format: 'drachengestuet-spielstand', version: 2 });
+    expect(JSON.parse(text)).toMatchObject({ format: 'drachengestuet-spielstand', version: 3 });
     // Reines JSON: keine Funktionen, keine undefinierten Werte, keine Unendlichkeiten.
     expect(JSON.parse(text).stand).toEqual(JSON.parse(JSON.stringify(s)));
   });
 
   it('lehnt Spielstände der Version 1 mit eigenem Code ab (neues Spiel nötig)', () => {
     const s = neuesSpiel(1);
-    expect(SPIELSTAND_VERSION).toBe(2);
+    expect(SPIELSTAND_VERSION).toBe(3);
     expect(AELTESTE_LADBARE_VERSION).toBe(2);
     const alt = JSON.stringify({ format: 'drachengestuet-spielstand', version: 1, stand: { ...s, version: 1 } });
     try {
@@ -135,7 +135,7 @@ describe('Speichern und Laden', () => {
     expect(() => deserialisiere('kein json')).toThrow(Spielfehler);
     expect(() => deserialisiere(JSON.stringify({ format: 'anderes', stand: s }))).toThrow(/kein Spielstand/);
     expect(() => deserialisiere(serialisiere({ ...s, version: 99 }))).toThrow(/neuer/);
-    expect(MIGRATIONEN).toEqual({});
+    expect(Object.keys(MIGRATIONEN)).toEqual(['2']);
     const migrationen = {
       2: (roh: Record<string, unknown>) => ({ ...roh, version: 3, neu: 'ja' }),
       3: (roh: Record<string, unknown>) => ({ ...roh, version: 4 }),
@@ -145,5 +145,30 @@ describe('Speichern und Laden', () => {
     const kaputt = JSON.parse(serialisiere(s));
     kaputt.stand.drachen.D1.genom.autosomen = [];
     expect(() => deserialisiere(JSON.stringify(kaputt))).toThrow(/Genom/);
+  });
+
+  it('migriert Spielstände der Version 2 (Futter-Prägung) und spielt sie weiter', () => {
+    let s = neuesSpiel(12);
+    s = wochen(s, 4);
+    s = bereiteStartVor(s, veranstaltungenInWoche(s.woche)[0]!.id, 'D1').stand;
+    // So sah ein Stand der Version 2 aus: ohne `praegung.futter`, auch bei Händlertieren.
+    const ohneFutter = (d: Record<string, unknown>) => {
+      const { futter: _, ...praegung } = d.praegung as Record<string, unknown>;
+      return { ...d, praegung };
+    };
+    const alt = JSON.parse(serialisiere(s));
+    alt.version = 2;
+    alt.stand.version = 2;
+    alt.stand.drachen = Object.fromEntries(Object.entries(alt.stand.drachen).map(([id, d]) => [id, ohneFutter(d as Record<string, unknown>)]));
+    alt.stand.markt.angebot = alt.stand.markt.angebot.map((a: { drache: Record<string, unknown> }) => ({ ...a, drache: ohneFutter(a.drache) }));
+    expect(alt.stand.drachen.D1.praegung.futter).toBeUndefined();
+    const geladen = deserialisiere(JSON.stringify(alt));
+    expect(geladen.version).toBe(3);
+    for (const d of Object.values(geladen.drachen)) expect(d.praegung.futter).toBeDefined();
+    for (const a of geladen.markt.angebot) expect(a.drache.praegung.futter).toBeDefined();
+    // Bis auf die ergänzte Prägung ist alles erhalten; Weiterspielen geht wie mit dem Original.
+    const ergaenzt = { ...geladen, drachen: Object.fromEntries(Object.entries(geladen.drachen).map(([id, d]) => [id, { ...d, praegung: s.drachen[id]!.praegung }])) };
+    expect({ ...ergaenzt, markt: s.markt }).toEqual(s);
+    expect(() => wochen(geladen, 4)).not.toThrow();
   });
 });

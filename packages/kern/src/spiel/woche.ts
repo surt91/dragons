@@ -8,8 +8,8 @@ import { BINDUNG, COACH_TRAINING_JE_SKILL, EIGENHEIT_WIRKUNG, LEBEN, STIMMUNG, Z
 import { KOSTEN } from './daten/wirtschaft.ts';
 import { entwickleDrache } from './aufzucht.ts';
 import {
-  bindungsZuwachs, deckeAuf, deckeZufaelligAuf, hatEigenheit, mitBindung, mitLebensbuch, stimmungAusWert, verabschiede,
-  waehleEigenheiten,
+  bindungsZuwachs, deckeAuf, deckeZufaelligAuf, hatEigenheit, istGepraegt, mitBindung, mitLebensbuch, praegeLieblingsfutter,
+  stimmungAusWert, verabschiede, waehleEigenheiten,
 } from './drachenleben.ts';
 import { EIGENHEITEN_AB_WOCHE } from './erzeugung.ts';
 import {
@@ -156,16 +156,21 @@ export function beendeWoche(stand: Spielstand): { stand: Spielstand; bericht: Wo
     // Stimmung der Woche.
     d = { ...d, stimmung: stimmungAusWert(stimmungsWert(d, phase, plan.futter, r.zustand, ph.erkrankungen.length > 0, z, umfeld, s.woche)) };
 
-    // Prägung in der Jugend, Phasenwechsel, Zuchtreife, Eigenheiten ab dem Halbstarken.
+    // Prägung in der Jugend (Abwechslung, Futter), Phasenwechsel, Zuchtreife, Eigenheiten und Lieblingsfutter ab dem Halbstarken.
     const alterNeu = alterInWochen(d, s.woche + 1);
-    if (alterNeu <= EIGENHEITEN_AB_WOCHE && r.zustand.abwechslung) d = { ...d, praegung: { ...d.praegung, abwechslung: d.praegung.abwechslung + 1 } };
+    if (alterNeu <= EIGENHEITEN_AB_WOCHE) {
+      const futter = { ...d.praegung.futter };
+      for (const [f, n] of Object.entries(plan.futter) as [FutterId, number][]) if (n > 0) futter[f] = (futter[f] ?? 0) + n;
+      d = { ...d, praegung: { ...d.praegung, futter, abwechslung: d.praegung.abwechslung + (r.zustand.abwechslung ? 1 : 0) } };
+    }
     const neuePhase = lebensphase(d, s.woche + 1, ph);
     if (neuePhase !== phase) {
       const name = PHASEN_NAMEN[neuePhase] ?? 'alt';
       ereignisse.push({ art: 'phasenwechsel', text: `${d.name} ist jetzt ${neuePhase === 'alt' ? 'alt' : name}.`, drachenId: d.id });
       d = mitLebensbuch(d, { woche: s.woche + 1, art: 'phasenwechsel', text: PHASEN_LEBENSBUCH[neuePhase] });
     }
-    if (d.eigenheiten.length === 0 && alterNeu >= EIGENHEITEN_AB_WOCHE) {
+    if (!istGepraegt(d) && alterNeu >= EIGENHEITEN_AB_WOCHE) {
+      d = praegeLieblingsfutter(d, festerZufall(s.zufall.seed, `praegung:${d.id}`));
       d = { ...d, eigenheiten: waehleEigenheiten(d, ph, festerZufall(s.zufall.seed, `eigenheiten:${d.id}`)) };
     }
     if (!istZuchtreif(d, s.woche) && istZuchtreif(d, s.woche + 1)) {
@@ -177,7 +182,7 @@ export function beendeWoche(stand: Spielstand): { stand: Spielstand; bericht: Wo
     const v = d.vorlieben;
     const futterImPlan = (f: FutterId) => (plan.futter[f] ?? 0) > 0;
     let entdeckung: Ereignis | null = null;
-    if (!v.aufgedeckt.lieblingsfutter && futterImPlan(v.lieblingsfutter) && zl.chance(ZUWENDUNG.futterBeobachtung)) {
+    if (!v.aufgedeckt.lieblingsfutter && istGepraegt(d) && futterImPlan(v.lieblingsfutter) && zl.chance(ZUWENDUNG.futterBeobachtung)) {
       ({ drache: d, ereignis: entdeckung } = deckeAuf(d, { art: 'vorliebe', vorliebe: 'lieblingsfutter' }, s.woche, 'beobachtung'));
     } else if (!v.aufgedeckt.abneigung && futterImPlan(v.abneigung) && zl.chance(ZUWENDUNG.futterBeobachtung)) {
       ({ drache: d, ereignis: entdeckung } = deckeAuf(d, { art: 'vorliebe', vorliebe: 'abneigung' }, s.woche, 'beobachtung'));

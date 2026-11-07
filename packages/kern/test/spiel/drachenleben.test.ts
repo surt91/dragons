@@ -3,8 +3,10 @@ import {
   BINDUNG, type Drache, EIGENHEITEN, LEBEN, type Spielstand, WOCHEN_JE_JAHR, ahnengalerie, altAbWochen, altersfaktor,
   auspraegung, beendeWoche, benenneDrache, bindungsstufe, eigeneDrachen, freieWiesenplaetze, lebensabschnitt,
   lebensendeAlter, lebensphase, legePlanAn, phaenotypVon, planeTagewerk, pruefeName, pruefeRuhestand, ruhestaendler,
-  schickeInRuhestand, setzeGenotyp, sichtbareInfo, unterbringung, verpaareDrachen, weisePlanZu,
+  schickeInRuhestand, setzeGenotyp, sichtbareInfo, unterbringung, verborgenes, verpaareDrachen, weisePlanZu,
+  VORLIEBEN_PRAEGUNG, erzeugeZufall,
 } from '../../src/index.ts';
+import { praegeLieblingsfutter } from '../../src/spiel/drachenleben.ts';
 import { aendereDrache, fuegeTierHinzu, leeresGestuet, wochen } from './hilfen.ts';
 
 /** Eine Woche mit den angegebenen Tagewerken. */
@@ -325,5 +327,59 @@ describe('Lebensdauer, Ruhestand, Abschied', () => {
     expect(eigeneDrachen(r.stand)).toHaveLength(0);
     expect(sichtbareInfo(r.stand, greis.id).status).toBe('verabschiedet');
     expect(LEBEN.altMinJahre).toBe(10);
+  });
+});
+
+describe('Prägung des Lieblingsfutters in der Aufzucht', () => {
+  it('das Futter der Jugend wird aufsummiert; bis zum Halbstarken lässt sich das Lieblingsfutter nicht aufdecken', () => {
+    let s = leeresGestuet(31);
+    const jung = fuegeTierHinzu(s, { geschlecht: 'weiblich', alter: 1 });
+    const plan = legePlanAn(jung.stand, { name: 'Fischkost', futter: { fisch: 4, hammel: 1, erz: 1 }, training: null });
+    s = weisePlanZu(plan.stand, plan.planId, [jung.id]);
+    const vorher = s.drachen[jung.id]!;
+    expect(vorher.praegung.futter).toEqual({});
+    s = wochen(s, 1);
+    expect(s.drachen[jung.id]!.praegung.futter).toEqual({ fisch: 4, hammel: 1, erz: 1 });
+    expect(verborgenes(s.drachen[jung.id]!).some((v) => v.art === 'vorliebe' && v.vorliebe === 'lieblingsfutter')).toBe(false);
+    expect(s.drachen[jung.id]!.vorlieben.aufgedeckt.lieblingsfutter).toBeNull();
+    // Viel Spielen deckt in der Jugend nie das Lieblingsfutter auf.
+    for (let w = 0; w < 3; w++) {
+      s = beendeWoche(planeTagewerk(planeTagewerk(s, { taetigkeit: 'spielen', ziel: jung.id }), { taetigkeit: 'spielen', ziel: jung.id })).stand;
+      expect(s.drachen[jung.id]!.vorlieben.aufgedeckt.lieblingsfutter).toBeNull();
+    }
+    s = wochen(s, 1);
+    const halbstark = s.drachen[jung.id]!;
+    expect(lebensphase(halbstark, s.woche)).toBe('halbstarker');
+    expect(halbstark.eigenheiten.length).toBeGreaterThanOrEqual(2);
+    expect(halbstark.praegung.futter).toEqual({ fisch: 20, hammel: 5, erz: 5 });
+    expect(halbstark.vorlieben.lieblingsfutter).not.toBe(halbstark.vorlieben.abneigung);
+    expect(verborgenes(halbstark).some((v) => v.art === 'vorliebe' && v.vorliebe === 'lieblingsfutter')).toBe(true);
+    // Nach der Prägung bleibt es dabei.
+    expect(wochen(s, 3).drachen[jung.id]!.vorlieben.lieblingsfutter).toBe(halbstark.vorlieben.lieblingsfutter);
+  });
+
+  it('etwa jedes zweite Mal wird ein Futter der Aufzucht zum Lieblingsfutter, gewichtet nach Portionen – nie die Abneigung', () => {
+    const { s, a } = zweiTiere(32, 3);
+    const d0 = s.drachen[a]!;
+    const d = {
+      ...d0,
+      praegung: { ...d0.praegung, futter: { fisch: 30, hammel: 6, kohle: 12 } },
+      vorlieben: { ...d0.vorlieben, lieblingsfutter: 'beeren' as const, abneigung: 'kohle' as const },
+    };
+    const zaehler: Record<string, number> = {};
+    const n = 2000;
+    for (let i = 0; i < n; i++) {
+      const f = praegeLieblingsfutter(d, erzeugeZufall(i)).vorlieben.lieblingsfutter;
+      zaehler[f] = (zaehler[f] ?? 0) + 1;
+    }
+    expect(zaehler.kohle).toBeUndefined();
+    expect(zaehler.beeren! / n).toBeCloseTo(1 - VORLIEBEN_PRAEGUNG.chance, 1);
+    expect(zaehler.fisch! / n).toBeCloseTo((VORLIEBEN_PRAEGUNG.chance * 30) / 36, 1);
+    expect(zaehler.hammel! / n).toBeCloseTo((VORLIEBEN_PRAEGUNG.chance * 6) / 36, 1);
+    // Ein schon bekanntes Lieblingsfutter und Tiere ohne Aufzucht im Gestüt bleiben unberührt.
+    const bekannt = { ...d, vorlieben: { ...d.vorlieben, aufgedeckt: { ...d.vorlieben.aufgedeckt, lieblingsfutter: { woche: 0, quelle: 'spielen' as const } } } };
+    expect(praegeLieblingsfutter(bekannt, erzeugeZufall(1))).toBe(bekannt);
+    const ohne = { ...d, praegung: { ...d.praegung, futter: {} } };
+    expect(praegeLieblingsfutter(ohne, erzeugeZufall(1))).toBe(ohne);
   });
 });

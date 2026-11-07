@@ -56,7 +56,7 @@ export function erzeugeWildDrache(art: ArtId, zufall: Zufall, o: WildtierOptione
   const basis = reifeZiel(o.alter);
   const entwicklung = {} as Record<Leistungsattribut, number>;
   for (const a of LEISTUNGSATTRIBUTE) entwicklung[a] = Math.min(1, basis + o.trainiert * zufall.zahl());
-  const praegung = EIGENHEITEN_ZUWEISUNG.neutral;
+  const praegung = { ...EIGENHEITEN_ZUWEISUNG.neutral, futter: {} };
   const persoenlichkeit = zufall.abzweigen();
   const vorlieben = waehleVorlieben(ph, persoenlichkeit);
   const eigenheiten = o.alter >= EIGENHEITEN_AB_WOCHE ? waehleEigenheiten({ praegung }, ph, persoenlichkeit) : [];
@@ -143,7 +143,7 @@ export function schluepfling(
     erfahrung: { schau: 0, rennen: 0 },
     eigenheiten: [],
     vorlieben: waehleVorlieben(ph, zufall, eltern),
-    praegung: { zuwendung: ei.brutpflege, abwechslung: 0 },
+    praegung: { zuwendung: ei.brutpflege, abwechslung: 0, futter: {} },
     lebensbuch: [{ woche, art: 'schlupf', text: `Geschlüpft im Bruthaus (${geschlecht === 'weiblich' ? 'Weibchen' : 'Männchen'}).`, bezug: ei.id }],
     planId: null,
     fruchtbarkeitsFaktor: ei.fruchtbarkeitsFaktor,

@@ -26,6 +26,8 @@ Ohne Grenzen und Senken explodieren Drachenzahl und Kontostand, und es gäbe kei
 - **Marktsättigung**: Wer viele Tiere derselben Art oder mit denselben Merkmalen verkauft, drückt den Preis; der Markt erholt sich über die Jahreszeiten. Bei wenigen Eiern spielt das eine kleinere Rolle als früher geplant, verhindert aber reine Eierproduktion.
 - **Ruf als „Vermehrer“**: Massenverkauf mittelmäßiger Tiere senkt den Ruf. Wenige, gute Tiere steigern ihn.
 - **Weiche Insolvenz**: Gerät das Gestüt in die roten Zahlen, übernimmt ein Gönner die Schulden gegen Deckrechte oder einen Drachen. Das ist ärgerlich, aber kein Spielende.
+  - **Angeschriebenes Nenngeld (Entscheidung 2026-11-07):** Damit ein Gestüt mit leerer Truhe nicht festsitzt, schreibt das Festkomitee der Dorfliga die Startgebühr an und behält sie vom Preisgeld ein. Ohne Preisgeld bleibt sie als Schuld, die am Wochenende notfalls der Gönner übernimmt. So kann man sich über Leistung wieder herausarbeiten, ohne einen Drachen verkaufen zu müssen. Die Regionalliga schreibt nicht an.
+  - Verworfen wurde ein Notgroschen vom Gönner: Er brächte bei jedem Einspringen Geld ohne Gegenleistung und würde die Notlage eher verlängern.
 
 ## Markt
 
@@ -57,6 +59,7 @@ Konkrete Zuchtziele mit Belohnung, z. B.:
 - Wächst durch Titel, gute Verkäufe und erfüllte Aufträge.
 - Schaltet höhere Ligen, bessere Händler, seltene Aufträge und Personal frei.
 - Sinkt durch Massenverkauf mittelmäßiger Tiere („Vermehrer“).
+- **Im zweiten Vertical Slice** (Startwerte, `RUF` im Kern): Ab Ruf 20 ist die Regionalliga offen. Darüber steigen die Verkaufserlöse für Drachen und Eier um 0,25 % je Rufpunkt (bis +20 % bei Ruf 100), und ab Ruf 50 bietet beim Händler zusätzlich eine namhafte Zucht ein gut ausgebildetes Tier mit zwei Zertifikaten an. Ligen, Aufträge und Personal nach Ruf folgen in Phase 5.
 - **Zwingername**: Das Gestüt hat einen Namen, der Teil des Namens aller eigenen Zuchttiere wird („… vom Aschenhorst“).
 
 ## Gestüt-Ausbau

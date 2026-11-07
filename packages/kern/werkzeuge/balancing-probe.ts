@@ -1,28 +1,32 @@
 /**
  * Balancing-Probe (Roadmap Phase 4): simuliert mit typischen Spielerentscheidungen einige Spieljahre
- * und druckt Kennzahlen je Halbjahr (Boxen, Geld, Eier, Bindung, Erfahrung, Siege).
+ * und druckt Kennzahlen je Halbjahr (Boxen, Geld, Eier, Bindung, Erfahrung, Siege) sowie eine
+ * Wettbewerbsstatistik je Liga und Disziplin.
  *
  * Aufruf (Node 26 führt TypeScript direkt aus):
- *   node packages/kern/werkzeuge/balancing-probe.ts [--seeds 6] [--jahre 3] [--p 0.55] [--ausfuehrlich] [--detail 2]
+ *   node packages/kern/werkzeuge/balancing-probe.ts [--seeds 6] [--jahre 3] [--p 0.55] [--profile] [--ausfuehrlich] [--detail 2]
  *
- * `--detail n` zeigt für Seed n jede Woche (Geld, Ruf, Drachen) und jeden Start (Basiswert, Platz, Gegner).
+ * `--profile` vergleicht zusätzlich die Spielerprofile p ≈ 0,3 / 0,55 / 0,85 (gleiche Seeds).
+ * `--detail n` zeigt für Seed n jede Woche (Geld, Ruf, Drachen) und jeden Start (Basiswert, Aussicht, Platz, Gegner).
  *
  * Typischer Spieler:
  * - Tagewerke: Brutpflege für Eier im Nest und Schlüpflinge, dann Spielen mit den Jüngsten und Pflegen bzw.
  *   selbst Trainieren der Wettbewerbsdrachen (5 je Woche).
  * - Pläne: Erwachsene trainieren ihre stärkere Disziplin, ab Erschöpfung 0,5 eine Woche Pause.
- * - Wettbewerbe: die bis zu drei stärksten startberechtigten Drachen, Minispiel mit p ≈ 0,55 (± 0,15).
+ * - Wettbewerbe: Vor der Nennung schaut er auf die Startaussicht (`startaussicht`) und nennt die bis zu drei
+ *   aussichtsreichsten Drachen, sofern mit perfektem Spiel ein Podestplatz möglich ist (nicht „chancenlos“).
+ *   Minispiel mit p ≈ 0,55 (± 0,15).
  * - Zucht: das Gründerpaar, sobald die Legepause vorbei ist; später auch eigener Nachwuchs (kein Inzest).
  *   Eier ins Nest, wenn Nest und (absehbar) Box frei sind, sonst an den Verband.
- * - Ausbau: Schierlampe, Fachwerkstall und Bruthaus, sobald genug Reserve da ist; bei Platznot verkauft er
- *   den schwächsten Jungdrachen.
+ * - Ausbau: Schierlampe, Fachwerkstall und Bruthaus, sobald genug Reserve da ist; bei Platz- oder Geldnot
+ *   verkauft er den schwächsten Nachwuchs.
  */
 import {
   type Spielstand, type Veranstaltung, ausbauPreis, baueAus, basiswert, beendeWoche, belegteBoxen, benenneDrache,
   bereiteStartVor, bindungsstufe, bruteAus, eigeneDrachen, erwarteteInzucht, erzeugeZufall, freieBoxen, freieNester,
-  freieTagewerke, gegnerfeld, gibEiAb, korridorFuer, istZuchtreif, kapazitaet, kaufeGeraet, lebensphase, neuesSpiel, planeTagewerk, pruefeStart,
-  pruefeTagewerk, pruefeVerpaarung, qualitaet, stallDrachen, veranstaltungenInWoche, verkaufeDrache, verpaareDrachen,
-  weisePlanZu, werteStartAus,
+  freieTagewerke, gibEiAb, istZuchtreif, kapazitaet, kaufeGeraet, lebensphase, neuesSpiel, planeTagewerk, pruefeStart,
+  pruefeTagewerk, pruefeVerpaarung, qualitaet, stallDrachen, startaussicht, veranstaltungenInWoche, verkaufeDrache,
+  verpaareDrachen, weisePlanZu, werteStartAus,
 } from '../src/index.ts';
 
 declare const process: { readonly argv: readonly string[] };
@@ -36,22 +40,38 @@ function zahl(name: string, standard: number): number {
 const SEEDS = zahl('seeds', 6);
 const JAHRE = zahl('jahre', 3);
 const P_MITTEL = zahl('p', 0.55);
+const PROFILE = process.argv.includes('--profile');
 const AUSFUEHRLICH = process.argv.includes('--ausfuehrlich');
 const DETAIL = zahl('detail', 0);
 const RESERVE = 400;
 /** Unter diesem Kontostand verkauft der Spieler Nachwuchs. */
 const GELDNOT = 150;
+/** Bezugswerte für die Wahl der Trainingsdisziplin: typische NPC-Basiswerte in Schau und Rennen. */
+const BEZUG = { schau: 85, rennen: 45 } as const;
 
 interface Zaehler {
   preisgeld: number; startgebuehren: number; verkaeufe: number; eierErloes: number; ausbau: number; laufend: number;
   gelegt: number; gebruetet: number; abgegeben: number; verfallen: number; geschluepft: number; taub: number;
-  starts: number; siege: number; podium: number; verkaufteDrachen: number; notWochen: number; goenner: number;
+  starts: number; siege: number; podium: number; verkaufteDrachen: number; notWochen: number; goenner: number; gestundet: number;
 }
 
 const neu = (): Zaehler => ({
   preisgeld: 0, startgebuehren: 0, verkaeufe: 0, eierErloes: 0, ausbau: 0, laufend: 0, gelegt: 0, gebruetet: 0,
-  abgegeben: 0, verfallen: 0, geschluepft: 0, taub: 0, starts: 0, siege: 0, podium: 0, verkaufteDrachen: 0, notWochen: 0, goenner: 0,
+  abgegeben: 0, verfallen: 0, geschluepft: 0, taub: 0, starts: 0, siege: 0, podium: 0, verkaufteDrachen: 0, notWochen: 0,
+  goenner: 0, gestundet: 0,
 });
+
+/** Wettbewerbsstatistik je Liga und Disziplin (über das ganze Spiel). */
+interface Wertung {
+  starts: number; siege: number; podium: number; platz: number; teilnehmer: number;
+  /** Summe der Plätze laut Startaussicht bei p = 0,3 / 0,5 / 0,8. */
+  aussicht: [number, number, number];
+}
+type Statistik = Record<string, Wertung>;
+
+function wertung(st: Statistik, schluessel: string): Wertung {
+  return (st[schluessel] ??= { starts: 0, siege: 0, podium: 0, platz: 0, teilnehmer: 0, aussicht: [0, 0, 0] });
+}
 
 /** Basiswert eines Drachen für eine Veranstaltung (für die Auswahl). */
 function staerke(s: Spielstand, id: string, v: Veranstaltung): number {
@@ -63,11 +83,11 @@ function bessereDisziplin(s: Spielstand, id: string): 'schau' | 'rennen' {
     id: 'probe', woche: s.woche, name: 'Probe', disziplin: d, liga: 'dorf', klasse: 'offen', strecke: 'sprint',
     startgebuehr: 0, preisgeld: [], rufMindestens: 0,
   });
-  // Rennwerte liegen absolut niedriger als Schauwerte; verglichen wird gegen die NPC-Mittel der Dorfliga.
-  return staerke(s, id, probe('schau')) / 58 >= staerke(s, id, probe('rennen')) / 36 ? 'schau' : 'rennen';
+  // Rennwerte liegen absolut niedriger als Schauwerte; verglichen wird gegen typische NPC-Werte.
+  return staerke(s, id, probe('schau')) / BEZUG.schau >= staerke(s, id, probe('rennen')) / BEZUG.rennen ? 'schau' : 'rennen';
 }
 
-function woche(s0: Spielstand, z: Zaehler, zufall: ReturnType<typeof erzeugeZufall>, detail: boolean): Spielstand {
+function woche(s0: Spielstand, z: Zaehler, st: Statistik, zufall: ReturnType<typeof erzeugeZufall>, pMittel: number, detail: boolean): Spielstand {
   let s = s0;
   // Namensgebung
   for (const d of stallDrachen(s)) if (!d.benannt) s = benenneDrache(s, d.id, `Jung${d.id}`.replace(/\d/g, (c) => 'abcdefghij'[Number(c)]!));
@@ -125,25 +145,41 @@ function woche(s0: Spielstand, z: Zaehler, zufall: ReturnType<typeof erzeugeZufa
     }
   }
 
-  // Wettbewerbe: die bis zu drei stärksten startberechtigten Drachen je Veranstaltung – aber nur, wenn die
-  // Obergrenze des Korridors einen Platz unter den ersten drei möglich macht (das Gegnerfeld ist vorher sichtbar).
+  // Wettbewerbe: Startaussicht vor der Nennung; die bis zu drei aussichtsreichsten Drachen, wenn ein Podestplatz
+  // möglich ist (nicht „chancenlos“).
   for (const v of veranstaltungenInWoche(s.woche)) {
-    const dritter = gegnerfeld(s.zufall.seed, v).map((g) => g.ergebnis).sort((a, b) => b - a)[2] ?? 0;
     const kandidaten = stallDrachen(s).filter((d) => pruefeStart(s, v.id, d.id) === null)
-      .filter((d) => korridorFuer(s, d, v, staerke(s, d.id, v)).max >= dritter)
-      .sort((a, b) => staerke(s, b.id, v) - staerke(s, a.id, v)).slice(0, 3);
-    for (const d of kandidaten) {
-      if (pruefeStart(s, v.id, d.id) !== null) continue;
-      const a = bereiteStartVor(s, v.id, d.id);
+      .map((d) => startaussicht(s, v.id, d.id))
+      .filter((a) => a.einschaetzung !== 'chancenlos')
+      .sort((a, b) => a.stufen[1]!.platz - b.stufen[1]!.platz || b.basiswert - a.basiswert)
+      .slice(0, 3);
+    for (const k of kandidaten) {
+      // Eigene, schon gewertete Starts zählen mit: die Aussicht vor jeder Nennung neu ansehen.
+      const aussicht = startaussicht(s, v.id, k.drachenId);
+      if (aussicht.grund !== null || aussicht.einschaetzung === 'chancenlos') continue;
+      const a = bereiteStartVor(s, v.id, k.drachenId);
       z.startgebuehren += v.startgebuehr;
-      const p = Math.min(1, Math.max(0, P_MITTEL + 0.15 * zufall.gauss()));
+      if (a.vorbereitung.start.gestundet) z.gestundet++;
+      const p = Math.min(1, Math.max(0, pMittel + 0.15 * zufall.gauss()));
       const r = werteStartAus(a.stand, a.vorbereitung.start.id, p);
-      if (detail) console.log('  Start', v.name, d.rufname, 'B', a.vorbereitung.basiswert, 'Platz', r.ergebnis.platz, 'Preis', r.ergebnis.preisgeld, 'Gebühr', v.startgebuehr, 'Gegner', a.vorbereitung.gegner.map((g) => g.basiswert).sort((x, y) => y - x).join(' '));
+      if (detail) {
+        console.log('  Start', v.name, s.drachen[k.drachenId]!.rufname, 'B', a.vorbereitung.basiswert, `Aussicht ${aussicht.einschaetzung} ${aussicht.stufen.map((x) => x.platz).join('/')}`,
+          'Platz', r.ergebnis.platz, 'Preis', r.ergebnis.preisgeld, 'Gebühr', v.startgebuehr,
+          'Gegner', a.vorbereitung.gegner.map((g) => `${g.art.slice(0, 2)}${g.basiswert}`).sort((x, y) => Number(y.slice(2)) - Number(x.slice(2))).join(' '));
+      }
       s = r.stand;
       z.starts++;
       z.preisgeld += r.ergebnis.preisgeld;
       if (r.ergebnis.platz === 1) z.siege++;
       if (r.ergebnis.platz <= 3) z.podium++;
+      for (const w of [wertung(st, `${v.liga}-${v.disziplin}`), wertung(st, `einschaetzung-${aussicht.einschaetzung}`)]) {
+        w.starts++;
+        w.siege += r.ergebnis.platz === 1 ? 1 : 0;
+        w.podium += r.ergebnis.platz <= 3 ? 1 : 0;
+        w.platz += r.ergebnis.platz;
+        w.teilnehmer += r.ergebnis.teilnehmer;
+        aussicht.stufen.forEach((x, i) => (w.aussicht[i] = (w.aussicht[i] ?? 0) + x.platz));
+      }
     }
   }
 
@@ -187,39 +223,57 @@ interface Zeile {
   z: Zaehler;
 }
 
-function lauf(seed: number): Zeile[] {
+function lauf(seed: number, pMittel: number): { zeilen: Zeile[]; statistik: Statistik } {
   let s = neuesSpiel(seed);
   const zufall = erzeugeZufall(seed * 7919 + 1);
   const zeilen: Zeile[] = [];
+  const statistik: Statistik = {};
   let z = neu();
+  const detail = seed === DETAIL && pMittel === P_MITTEL;
   for (let w = 0; w < JAHRE * 24; w++) {
-    s = woche(s, z, zufall, seed === DETAIL);
-    if (seed === DETAIL) console.log(s.woche, Math.round(s.gestuet.geld), s.gestuet.ruf, eigeneDrachen(s).map((d) => `${d.rufname}:${lebensphase(d, s.woche)[0]}`).join(','), Object.keys(s.eier).length);
+    s = woche(s, z, statistik, zufall, pMittel, detail);
+    if (detail) console.log(s.woche, Math.round(s.gestuet.geld), s.gestuet.ruf, eigeneDrachen(s).map((d) => `${d.rufname}:${lebensphase(d, s.woche)[0]}`).join(','), Object.keys(s.eier).length);
     if (s.woche % 12 === 0) {
       const eigene = eigeneDrachen(s);
       const erwachsen = eigene.filter((d) => lebensphase(d, s.woche) === 'adult');
-      const st = { scheu: 0, vertraut: 0, verbunden: 0, seelenband: 0 };
-      for (const d of eigene) st[bindungsstufe(d.bindung)]++;
+      const stufen = { scheu: 0, vertraut: 0, verbunden: 0, seelenband: 0 };
+      for (const d of eigene) stufen[bindungsstufe(d.bindung)]++;
       zeilen.push({
         woche: s.woche, geld: Math.round(s.gestuet.geld), ruf: s.gestuet.ruf, drachen: eigene.length,
         boxen: `${belegteBoxen(s)}/${kapazitaet(s, 'stall')}`,
         bindung: Math.round(eigene.reduce((x, d) => x + d.bindung, 0) / Math.max(1, eigene.length)),
-        stufen: `${st.scheu}/${st.vertraut}/${st.verbunden}/${st.seelenband}`,
+        stufen: `${stufen.scheu}/${stufen.vertraut}/${stufen.verbunden}/${stufen.seelenband}`,
         erfahrung: Math.round(erwachsen.reduce((x, d) => x + Math.max(d.erfahrung.schau, d.erfahrung.rennen), 0) / Math.max(1, erwachsen.length)),
         z,
       });
       z = neu();
     }
   }
-  return zeilen;
+  return { zeilen, statistik };
 }
 
-const alle = Array.from({ length: SEEDS }, (_, i) => lauf(i + 1));
-const mittel = (werte: number[]) => Math.round((werte.reduce((a, b) => a + b, 0) / werte.length) * 10) / 10;
+const mittel = (werte: number[]) => Math.round((werte.reduce((a, b) => a + b, 0) / Math.max(1, werte.length)) * 10) / 10;
+const komma = (x: number) => String(x).replace('.', ',');
+const prozent = (teil: number, ganz: number) => (ganz > 0 ? `${Math.round((100 * teil) / ganz)} %` : '–');
 
-console.log(`Balancing-Probe: ${SEEDS} Seeds, ${JAHRE} Jahre, Spieler-p ≈ ${P_MITTEL}\n`);
-console.log('| Woche | Geld | Ruf | Drachen | Boxen | Bindung Ø | Stufen S/V/Vb/Sb | Erfahrung Ø (Adulte, beste Disz.) | Preisgeld | Startgeb. | Laufend | Ausbau | Eier-Erlös | Verkäufe | gelegt/gebrütet/abgegeben/verfallen | Schlupf/taub | Starts/Siege/Podium | Notunterbr.-Wochen | Gönner |');
-console.log('|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|');
+function summiere(laeufe: { statistik: Statistik }[]): Statistik {
+  const summe: Statistik = {};
+  for (const l of laeufe) {
+    for (const [k, w] of Object.entries(l.statistik)) {
+      const x = (summe[k] ??= { starts: 0, siege: 0, podium: 0, platz: 0, teilnehmer: 0, aussicht: [0, 0, 0] });
+      x.starts += w.starts; x.siege += w.siege; x.podium += w.podium; x.platz += w.platz; x.teilnehmer += w.teilnehmer;
+      w.aussicht.forEach((a, i) => (x.aussicht[i] = (x.aussicht[i] ?? 0) + a));
+    }
+  }
+  return summe;
+}
+
+const laeufe = Array.from({ length: SEEDS }, (_, i) => lauf(i + 1, P_MITTEL));
+const alle = laeufe.map((l) => l.zeilen);
+
+console.log(`Balancing-Probe: ${SEEDS} Seeds, ${JAHRE} Jahre, Spieler-p ≈ ${komma(P_MITTEL)}\n`);
+console.log('| Woche | Geld | Ruf | Drachen | Boxen | Bindung Ø | Stufen S/V/Vb/Sb | Erfahrung Ø (Adulte, beste Disz.) | Preisgeld | Startgeb. | Laufend | Ausbau | Eier-Erlös | Verkäufe | gelegt/gebrütet/abgegeben/verfallen | Schlupf/taub | Starts/Siege/Podium | Notunterbr.-Wochen | Gönner | angeschrieben |');
+console.log('|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|');
 for (let i = 0; i < alle[0]!.length; i++) {
   const z = alle.map((l) => l[i]!);
   const m = (f: (x: Zeile) => number) => mittel(z.map(f));
@@ -227,6 +281,31 @@ for (let i = 0; i < alle[0]!.length; i++) {
   console.log(`| ${z[0]!.woche} | ${m((x) => x.geld)} | ${m((x) => x.ruf)} | ${m((x) => x.drachen)} | ${z.map((x) => x.boxen).join(' ')} | ${m((x) => x.bindung)} | ${z.map((x) => x.stufen).join(' ')} | ${m((x) => x.erfahrung)} `
     + `| ${zz((x) => x.preisgeld)} | ${zz((x) => x.startgebuehren)} | ${zz((x) => x.laufend)} | ${zz((x) => x.ausbau)} | ${zz((x) => x.eierErloes)} | ${zz((x) => x.verkaeufe)} `
     + `| ${zz((x) => x.gelegt)}/${zz((x) => x.gebruetet)}/${zz((x) => x.abgegeben)}/${zz((x) => x.verfallen)} | ${zz((x) => x.geschluepft)}/${zz((x) => x.taub)} `
-    + `| ${zz((x) => x.starts)}/${zz((x) => x.siege)}/${zz((x) => x.podium)} | ${zz((x) => x.notWochen)} | ${zz((x) => x.goenner)} |`);
+    + `| ${zz((x) => x.starts)}/${zz((x) => x.siege)}/${zz((x) => x.podium)} | ${zz((x) => x.notWochen)} | ${zz((x) => x.goenner)} | ${zz((x) => x.gestundet)} |`);
 }
+
+console.log('\nWettbewerbe (alle Seeds; Platz laut Startaussicht vor der Nennung, ohne Rauschen):\n');
+console.log('| Liga · Disziplin | Starts je Spiel | Siege | Podium | Ø Platz (Ø Teilnehmer) | Ø Platz bei p = 0,3 / 0,5 / 0,8 | Δ Plätze 0,3 → 0,8 |');
+console.log('|---|---|---|---|---|---|---|');
+for (const [k, w] of Object.entries(summiere(laeufe)).sort((a, b) => (a[0].startsWith('einschaetzung') ? 1 : 0) - (b[0].startsWith('einschaetzung') ? 1 : 0) || a[0].localeCompare(b[0]))) {
+  const a = w.aussicht.map((x) => komma(mittel([x / w.starts])));
+  console.log(`| ${k.replace('-', ' · ')} | ${komma(mittel([w.starts / SEEDS]))} | ${prozent(w.siege, w.starts)} | ${prozent(w.podium, w.starts)} `
+    + `| ${komma(mittel([w.platz / w.starts]))} (${komma(mittel([w.teilnehmer / w.starts]))}) | ${a.join(' / ')} | ${komma(mittel([(w.aussicht[0] - w.aussicht[2]) / w.starts]))} |`);
+}
+
+if (PROFILE) {
+  console.log(`\nSpielerprofile nach ${JAHRE} Jahren (je ${SEEDS} Seeds):\n`);
+  console.log('| Spieler-p | Geld | Ruf | Drachen | Preisgeld je Jahr | Starts je Jahr | Siege | Podium | Gönner (Wochen) | angeschrieben |');
+  console.log('|---|---|---|---|---|---|---|---|---|---|');
+  for (const p of [0.3, 0.55, 0.85]) {
+    const l = p === P_MITTEL ? laeufe : Array.from({ length: SEEDS }, (_, i) => lauf(i + 1, p));
+    const ende = l.map((x) => x.zeilen.at(-1)!);
+    const summe = (f: (z: Zaehler) => number) => mittel(l.map((x) => x.zeilen.reduce((a, z) => a + f(z.z), 0)));
+    const starts = summe((z) => z.starts);
+    console.log(`| ${komma(p)} | ${mittel(ende.map((x) => x.geld))} | ${mittel(ende.map((x) => x.ruf))} | ${mittel(ende.map((x) => x.drachen))} `
+      + `| ${Math.round(summe((z) => z.preisgeld) / JAHRE)} | ${komma(mittel([starts / JAHRE]))} | ${prozent(summe((z) => z.siege), starts)} | ${prozent(summe((z) => z.podium), starts)} `
+      + `| ${komma(summe((z) => z.goenner))} | ${komma(summe((z) => z.gestundet))} |`);
+  }
+}
+
 if (AUSFUEHRLICH) for (const [i, l] of alle.entries()) console.log(`Seed ${i + 1}:`, l.map((x) => `${x.woche}: ${x.geld} G, ${x.boxen}`).join(' · '));

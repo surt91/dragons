@@ -15,7 +15,7 @@ import { type Kreuzbarkeit, artanteileNachwuchs, kreuzbarkeit } from '../kreuzba
 import type { Zufall } from '../zufall.ts';
 import { BRUT } from './daten/aufzucht.ts';
 import { EIGENHEIT_WIRKUNG } from './daten/drachenleben.ts';
-import { KONTOR_VERKAUFSBONUS, MARKT } from './daten/wirtschaft.ts';
+import { KONTOR_VERKAUFSBONUS, MARKT, RUF } from './daten/wirtschaft.ts';
 import { hatEigenheit, mitLebensbuch } from './drachenleben.ts';
 import { schluepfling } from './erzeugung.ts';
 import {
@@ -241,13 +241,23 @@ export function kontorFaktor(stand: Spielstand): number {
   return 1 + KONTOR_VERKAUFSBONUS * Math.max(0, gebaeudeStufe(stand, 'kontor') - 1);
 }
 
-/** Erlös für ein Ei beim Verband: kleiner Anteil am Grundwert der Art, mehr bei Eltern mit Titeln. */
+/** Ruf: Aufschlag auf Verkaufserlöse über der Schwelle `RUF.verkaufAb` (Ruf 100: +20 %). */
+export function rufFaktor(ruf: number): number {
+  return 1 + RUF.verkaufJePunkt * Math.max(0, Math.min(100, ruf) - RUF.verkaufAb);
+}
+
+/** Alle Aufschläge auf Verkaufserlöse (Drachen, Eier): Kontor und Ruf. */
+export function erloesFaktor(stand: Spielstand): number {
+  return kontorFaktor(stand) * rufFaktor(stand.gestuet.ruf);
+}
+
+/** Erlös für ein Ei beim Verband: kleiner Anteil am Grundwert der Art, mehr bei Eltern mit Titeln, Kontor und Ruf. */
 export function eiPreis(stand: Spielstand, eiId: string): number {
   const e = ei(stand, eiId);
   const art = hauptart(e.artanteile) ?? 'mischling';
   const grund = MARKT.grundwert[art] ?? MARKT.grundwert.mischling!;
   const titel = (stand.drachen[e.mutter]?.titel.length ?? 0) + (stand.drachen[e.vater]?.titel.length ?? 0);
-  return Math.round(grund * MARKT.eiFaktor * (1 + Math.min(MARKT.eiTitelMax, MARKT.eiJeTitel * titel)) * kontorFaktor(stand));
+  return Math.round(grund * MARKT.eiFaktor * (1 + Math.min(MARKT.eiTitelMax, MARKT.eiJeTitel * titel)) * erloesFaktor(stand));
 }
 
 export function pruefeEiAbgabe(stand: Spielstand, eiId: string): string | null {

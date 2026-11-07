@@ -8,8 +8,12 @@ import type { ErbkrankheitId } from '../daten/erbkrankheiten.ts';
 import type { AllelId, Genom, Geschlecht, LocusId } from '../genetik/typen.ts';
 import type { Artanteile } from '../kreuzbarkeit.ts';
 
-/** Version 2: wenige Drachen, Gebäude mit Ausbaustufen, Drachenleben (ADR 0007). Version 1 wird nicht migriert. */
-export const SPIELSTAND_VERSION = 2;
+/**
+ * Version 2: wenige Drachen, Gebäude mit Ausbaustufen, Drachenleben (ADR 0007). Version 1 wird nicht migriert.
+ * Version 3: Prägung des Lieblingsfutters in der Aufzucht (`Praegung.futter`), angeschriebenes Nenngeld
+ * (`Start.gestundet`, `StartErgebnis.einbehalten`); Version-2-Stände werden migriert.
+ */
+export const SPIELSTAND_VERSION = 3;
 
 export type Disziplin = 'schau' | 'rennen';
 export type Lebensphase = 'schluepfling' | 'jungdrache' | 'halbstarker' | 'adult' | 'alt';
@@ -83,6 +87,8 @@ export interface Praegung {
   readonly zuwendung: number;
   /** Wochen mit abwechslungsreichem Futter (mindestens vier Sorten) in der Jugend. */
   readonly abwechslung: number;
+  /** Portionen je Futtersorte in der Jugend (Plan je Woche aufsummiert): prägt das Lieblingsfutter. */
+  readonly futter: Readonly<Partial<Record<FutterId, number>>>;
 }
 
 export type LebensbuchArt =
@@ -215,7 +221,12 @@ export interface Gegner {
   readonly name: string;
   readonly gestuet: string;
   readonly art: ArtId;
+  /** Basiswert einschließlich Erfahrung. */
   readonly basiswert: number;
+  /** Erfahrung in der Disziplin (0–100). */
+  readonly erfahrung: number;
+  /** Bindung zum eigenen Züchter (verschiebt die Korridor-Obergrenze wie bei eigenen Drachen). */
+  readonly bindungsstufe: Bindungsstufe;
   readonly korridor: Korridor;
   readonly ergebnis: number;
 }
@@ -233,6 +244,8 @@ export interface Start {
   readonly woche: number;
   readonly basiswert: number;
   readonly korridor: Korridor;
+  /** Angeschriebene Startgebühr (Dorfliga bei leerer Truhe): wird vom Preisgeld einbehalten. */
+  readonly gestundet?: number;
 }
 
 export interface Platzierung {
@@ -257,6 +270,8 @@ export interface StartErgebnis {
   readonly rufAenderung: number;
   /** Zuwachs an Erfahrung in der Disziplin. */
   readonly erfahrung: number;
+  /** Vom Preisgeld einbehaltene, angeschriebene Startgebühr (ohne Preisgeld als Schuld abgebucht). */
+  readonly einbehalten?: number;
 }
 
 /**

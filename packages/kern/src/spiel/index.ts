@@ -2,15 +2,16 @@
 export * from './typen.ts';
 export { FUTTER, BEDARF, AUFNAHME, TRAINING, LEBENSPHASEN, AUFZUCHT, BRUT, type FutterDef } from './daten/aufzucht.ts';
 export {
-  START, KOSTEN, GEBAEUDE, KONTOR_VERKAUFSBONUS, GERAETE, PIGMENT_LOCI, FACHGEBIETE, SPANNE_JE_STUFE, STALLBURSCHE,
+  START, KOSTEN, RUF, GEBAEUDE, KONTOR_VERKAUFSBONUS, GERAETE, PIGMENT_LOCI, FACHGEBIETE, SPANNE_JE_STUFE, STALLBURSCHE,
   PERSONAL_KANDIDATEN, COACH, MARKT, type GebaeudeDef, type GebaeudeStufe, type GeraetDef, type PersonalKandidat,
 } from './daten/wirtschaft.ts';
 export {
-  KORRIDOR, NENNUNGSLIMIT, TEILNEHMER, ASSISTENZ_P, STRECKENPROFILE, SCHAU, RENNEN, LIGEN, KALENDER, NPC_STAERKE,
+  KORRIDOR, NENNUNGSLIMIT, TEILNEHMER, ASSISTENZ_P, STRECKENPROFILE, SCHAU, RENNEN, LIGEN, KALENDER, NPC_ARTWERTE,
+  NPC_FELD, NPC_OFFENE_KLASSE, AUSSICHT_STUFEN, type NpcArtwerte, type NpcFeldDef, type Rennwerte,
 } from './daten/wettbewerb.ts';
 export {
   BINDUNG, BINDUNGSSTUFEN, STIMMUNG, STIMMUNGEN, TAGEWERKE_JE_WOCHE, TAETIGKEITEN, ZUWENDUNG, COACH_TRAINING_JE_SKILL,
-  EIGENHEITEN, EIGENHEIT_WIRKUNG, BESCHAEFTIGUNGEN, ERFAHRUNG, LEBEN,
+  EIGENHEITEN, EIGENHEIT_WIRKUNG, BESCHAEFTIGUNGEN, ERFAHRUNG, LEBEN, VORLIEBEN_ERBGANG, VORLIEBEN_PRAEGUNG,
   type BindungsstufeDef, type StimmungDef, type TaetigkeitDef, type EigenheitDef,
 } from './daten/drachenleben.ts';
 export { EI_SCHALE, EI_MUSTER, EI_FORM, EI_ZEICHNUNG } from './daten/eier.ts';
@@ -25,13 +26,13 @@ export { neuesSpiel, gestuetKuerzel, START_PLAENE, type NeuesSpielOptionen } fro
 export { beendeWoche } from './woche.ts';
 export {
   verpaareDrachen, pruefeVerpaarung, verpaarungsvorschau, gelegeSpanne, setzeBruttemperatur, brutdauer, schlupfchance,
-  bruteAus, pruefeAusbrueten, gibEiAb, pruefeEiAbgabe, eiPreis, kennzeichenFuer,
+  bruteAus, pruefeAusbrueten, gibEiAb, pruefeEiAbgabe, eiPreis, kennzeichenFuer, rufFaktor,
   type Verpaarungsergebnis, type Verpaarungsvorschau,
 } from './zucht.ts';
 export { eiAussehen, eiInfo, bruthausInfo, type EiInfo, type BruthausInfo, type SchierlampenBefund } from './eier.ts';
 export {
   bindungsstufe, bindungsstufeDef, stimmungDef, hatEigenheit, verborgenes, benenneDrache, pruefeName,
-  schickeInRuhestand, pruefeRuhestand, ahnengalerie, erfahrungsFaktor, type Verborgenes,
+  schickeInRuhestand, pruefeRuhestand, ahnengalerie, erfahrungsFaktor, istGepraegt, type Verborgenes,
 } from './drachenleben.ts';
 export {
   planeTagewerk, pruefeTagewerk, entferneTagewerk, wieLetzteWoche, freieTagewerke, verplanteTagewerke, moeglicheTagewerke,
@@ -45,8 +46,9 @@ export {
 export {
   veranstaltungenInWoche, kalenderVorschau, veranstaltung, rassestandard, standardtreue, basiswert, korridor, korridorFuer,
   korridorEinfluesse, gegnerfeld, besterCoach, coachP, pruefeStart, bereiteStartVor, startvorbereitung, werteStartAus,
-  pokale, SLICE_ARTEN, CHAMPION_SIEGE,
+  pokale, rennwert, startaussicht, gestundeteGebuehr, SLICE_ARTEN, CHAMPION_SIEGE, EINSCHAETZUNG_NAMEN,
   type Veranstaltung, type Rassestandard, type Basiswert, type Startvorbereitung, type KorridorEinfluss, type Pokal,
+  type Startaussicht, type Aussichtsstufe, type Einschaetzung,
 } from './wettbewerb.ts';
 export {
   angebotsInfo, kaufeDrache, pruefeKauf, verkaufeDrache, verkaufspreis, marktwert, qualitaet, moeglicheZertifikate,

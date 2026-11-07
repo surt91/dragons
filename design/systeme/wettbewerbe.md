@@ -22,6 +22,31 @@ Ergebnis       = Korridor_min + p · (Korridor_max − Korridor_min) + kleines R
 - **Kalibrierung der Minispiele**: Ein durchschnittlicher Spieler soll etwa `p ≈ 0,5` erreichen, ein geübter `p ≈ 0,8`. Die Coach-Formel ist darauf abgestimmt.
 - **Das Minispiel misst die Ausführungsqualität relativ zum eigenen Drachen**, nicht absolut. Mit einem langsamen Drachen kann man im Rennen-Minispiel trotzdem `p = 1` erreichen – schneller als sein Korridor erlaubt wird er dadurch aber nicht.
 
+### NPC-Felder
+
+Stand 2026-11-07, Zahlen in `packages/kern/src/spiel/daten/wettbewerb.ts`, Probe-Ergebnisse in [balancing.md](../balancing.md#fortschreibung-balancing-nach-der-probe-2026-11-07).
+
+- **Die Gegner sind an ihre Art gekoppelt.** Jede Art hat die typischen Werte eines gut gehaltenen Vertreters: einen Schau-Basiswert im eigenen Standard und Rennattribute. Funkendrachen sind die besten Schautiere, Wyvern die schnellsten Flieger.
+- **Schau:** In einer Artklasse treten nur starke Vertreter dieser Art an. Die offene Klasse zieht Schau-Spezialisten aller Arten an und ist etwas stärker.
+- **Rennen:** Dorfrennen haben ein gemischtes Feld; Regionalrennen locken Rennspezialisten an, vor allem Wyvern.
+- **Die Liga bestimmt die Stärke:** wie gut die Rivalen ihre Tiere halten, wie erfahren diese sind und wie gut ihre Coaches sind. In der Dorfliga gewinnt ein guter Drache oft, aber nicht immer; die Regionalliga ist stärker und ausgeglichener.
+- **NPCs haben wie eigene Drachen Erfahrung** (bis +8 % Basiswert) und eine Bindungsstufe. Bindungsboni sind bei ihnen aber nur gelegentlich (im Dorf etwa jeder vierte NPC, regional mehr als die Hälfte).
+- Die Garantie gilt auch gegen NPCs: Ihre Bindung verschiebt ebenfalls nur die Obergrenze des Korridors.
+- Die Rivalen-Simulation bleibt einfach: Die Werte stehen in einer Tabelle je Art, statt dass die Rivalen wirklich züchten ([Wirtschaft](wirtschaft-und-progression.md#rivalen)).
+
+### Startaussicht vor der Nennung
+
+Vor jeder Nennung zeigt das Anschlagbrett, worauf sich der Spieler einlässt: das feste Gegnerfeld, den Korridor des eigenen Drachen und den Platz, auf dem er bei schwachem (`p ≈ 0,3`), durchschnittlichem (0,5) und geübtem Spiel (0,8) landen würde, dazu den Platz mit dem Coach. Eine kurze Einschätzung fasst das zusammen:
+
+| Einschätzung | Bedeutung |
+|---|---|
+| Favorit | schon mit durchschnittlichem Spiel auf Platz 1 |
+| Podestkandidat | mit durchschnittlichem Spiel auf dem Podest |
+| Außenseiter | aufs Podest nur mit gutem Spiel |
+| chancenlos | selbst mit perfektem Spiel kein Preisgeld |
+
+So zahlt niemand blind Startgebühren für aussichtslose Starts, und man sieht, wie viel das eigene Spiel ausmacht.
+
 ### Erfahrung und Bindung
 
 - **Erfahrung** in der Disziplin hebt den Basiswert um bis zu +8 %. Ein erfahrener Veteran schlägt einen gleich begabten Neuling, aber keinen deutlich besser veranlagten ([Laufbahn](drachenleben.md#laufbahn-und-erfahrung)).
@@ -76,6 +101,12 @@ Entschieden in der [Ergänzung zu ADR 0002](../entscheidungen/0002-minispiele-le
 - **Minispiel**: Steuerung durch den Parcours, Energiemanagement (Sprinten kostet Ausdauer), Thermik und Windschatten nutzen. Die Attribute bestimmen Höchsttempo, Kurvenradius und Energievorrat.
 - **Animation**: Der eigene Drache und der Schrittmacher fliegen sichtbar. Beim Sprinten und Steigen schlagen sie kräftig mit den Flügeln, beim Reisetempo ruhiger, in der Thermik gleiten sie. Himmelsdrachen bewegen sich mit einer Körperwelle, Lindwürmer im Bodenrennen schlängelnd.
 - Korridor: weiter (Startwert ±15 %).
+- **Klassen (Entscheidung 2026-11-07): Rennen bleiben offen für alle Arten.** Es gibt keine Art- oder Bauplanklassen wie in der Schau.
+  - Begründung: Im Rennen zählt Tempo. Einen schnellen Drachen zu züchten ist genau die Aufgabe, also soll eine langsame Art nicht durch eine eigene Klasse geschützt werden („Zucht entscheidet“).
+  - Frust entsteht nicht durch langsame Arten, sondern durch blinde Nennungen. Dagegen hilft die [Startaussicht](#startaussicht-vor-der-nennung).
+  - Dorfrennen haben gemischte Felder, in denen auch Funkendrachen aufs Podest kommen, besonders auf dem Bergpass. Regionalrennen gehören den Rennzüchtern.
+  - Klassen nach Bauplan entstehen später als eigene Varianten (Flugrennen, Bodenrennen für Lindwürmer, Schwimmrennen für Gezeitendrachen), sobald es Arten gibt, die nicht fliegen. Im Vertical Slice fliegen alle drei Arten.
+  - Neu prüfen, wenn Spieltests zeigen, dass Züchter mit langsamen Arten das Rennen ganz meiden.
 
 ### Zielschießen
 
@@ -103,5 +134,5 @@ Kunstflug/Dressur, Lastenflug, Tauchen, Schatzsuche, **Staffeln** (Teamwettbewer
 - **Ligen**: Dorfschau → Regionalmeisterschaft → Königliche Meisterschaft. Aufstieg über Ruf und Platzierungen.
 - **Altersklassen**: Jugendwettbewerbe für Halbstarke, Veteranenklassen für Drachen ab 8 Jahren.
 - **Rivalen mit Gesichtern** treten mit ihren Aushängeschild-Drachen immer wieder an ([Drachenleben](drachenleben.md#rivalen-mit-gesichtern)).
-- **Startgebühren** und **Preisgelder**.
+- **Startgebühren** und **Preisgelder**. In der Dorfliga wird die Startgebühr bei leerer Truhe angeschrieben und vom Preisgeld einbehalten; ohne Preisgeld bleibt sie als Schuld ([weiche Insolvenz](wirtschaft-und-progression.md#kapazität-und-geldsenken)).
 - **Titel** werden im Stammbaum vermerkt („Ch. Glutherz vom Aschenhorst“) und steigern den Wert der Nachkommen. Sichtbar werden sie als Pokal im Kontor und als Rosette an der Boxtür ([Raumansichten](../oberflaeche/raumansichten.md)).

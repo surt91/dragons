@@ -8,7 +8,7 @@ import type { Zufall } from '../zufall.ts';
 import { FUTTER } from './daten/aufzucht.ts';
 import {
   BESCHAEFTIGUNGEN, BINDUNG, BINDUNGSSTUFEN, type BindungsstufeDef, EIGENHEITEN, EIGENHEITEN_ZUWEISUNG, ERFAHRUNG,
-  LEBEN, type Neigung, STIMMUNGEN, type StimmungDef, VORLIEBEN_ERBGANG,
+  LEBEN, type Neigung, STIMMUNGEN, type StimmungDef, VORLIEBEN_ERBGANG, VORLIEBEN_PRAEGUNG,
 } from './daten/drachenleben.ts';
 import {
   WOCHEN_JE_JAHR, alterInWochen, eigenerDrache, freieWiesenplaetze, kalender, lebensphase, mitDrache,
@@ -16,8 +16,8 @@ import {
 import { schreibeBrief } from './post.ts';
 import {
   type AhnenEintrag, type Aufdeckquelle, type Beschaeftigung, type Bindungsstufe, type Drache, type Eigenheit,
-  type EigenheitId, type Ereignis, type FutterId, type Lebensphase, type LebensbuchEintrag, type Spielstand, Spielfehler,
-  type Stimmung, type VorliebeArt, type Vorlieben,
+  type EigenheitId, type Ereignis, type FutterId, type Lebensphase, type LebensbuchEintrag, type Praegung, type Spielstand,
+  Spielfehler, type Stimmung, type VorliebeArt, type Vorlieben,
 } from './typen.ts';
 
 // ---------------------------------------------------------------- Bindung
@@ -92,7 +92,7 @@ function gewichteteWahl<T>(zufall: Zufall, eintraege: readonly (readonly [T, num
 }
 
 /** Abweichungen der Neigungen: Wesen und Brutpflege (Wert − 50)/50, Prägung 2 · Grad − 1. */
-function neigungen(ph: Phaenotyp, d: Pick<Drache, 'praegung'>): Record<Neigung, number> {
+function neigungen(ph: Phaenotyp, d: { readonly praegung: Pick<Praegung, 'zuwendung' | 'abwechslung'> }): Record<Neigung, number> {
   const w = (x: number) => (x - 50) / 50;
   const p = ph.potenzial;
   const grad = (x: number, voll: number) => 2 * Math.min(1, Math.max(0, x / voll)) - 1;
@@ -114,7 +114,7 @@ function neigungsGewicht(neigung: Readonly<Partial<Record<Neigung, number>>>, n:
  * Weist 2–3 Eigenheiten zu – deterministisch aus Wesen-Genen, Aufzucht (Prägung) und Zufall
  * (im Spiel ein fester Strom je Drache). Unverträgliche Eigenheiten schließen sich aus.
  */
-export function waehleEigenheiten(d: Pick<Drache, 'praegung'>, ph: Phaenotyp, zufall: Zufall): Eigenheit[] {
+export function waehleEigenheiten(d: { readonly praegung: Pick<Praegung, 'zuwendung' | 'abwechslung'> }, ph: Phaenotyp, zufall: Zufall): Eigenheit[] {
   const n = neigungen(ph, d);
   const anzahl = 2 + (zufall.chance(EIGENHEITEN_ZUWEISUNG.dritteChance) ? 1 : 0);
   const gewaehlt: EigenheitId[] = [];
@@ -154,14 +154,36 @@ export function waehleVorlieben(ph: Phaenotyp, zufall: Zufall, eltern: { mutter?
   };
 }
 
+/**
+ * Prägung beim Übergang zum Halbstarken: Mit der Chance `VORLIEBEN_PRAEGUNG.chance` wird das Lieblingsfutter eines
+ * der Futter aus der Aufzucht (gewichtet nach Portionen, nie die Abneigung). Ein schon bekanntes Lieblingsfutter
+ * bleibt, ebenso ohne Aufzucht im Gestüt (zugekaufte Tiere, Gründer).
+ */
+export function praegeLieblingsfutter(d: Drache, zufall: Zufall): Drache {
+  if (d.vorlieben.aufgedeckt.lieblingsfutter) return d;
+  const kandidaten = FUTTERSORTEN
+    .map((f) => [f, d.praegung.futter[f] ?? 0] as const)
+    .filter(([f, n]) => n > 0 && f !== d.vorlieben.abneigung);
+  if (kandidaten.length === 0 || !zufall.chance(VORLIEBEN_PRAEGUNG.chance)) return d;
+  return { ...d, vorlieben: { ...d.vorlieben, lieblingsfutter: gewichteteWahl(zufall, kandidaten) } };
+}
+
+/**
+ * Eigenheiten und Lieblingsfutter stehen erst beim Halbstarken fest (dann bekommt der Drache seine Eigenheiten).
+ * Bis dahin prägt die Aufzucht, und das Lieblingsfutter lässt sich noch nicht aufdecken.
+ */
+export function istGepraegt(d: Pick<Drache, 'eigenheiten'>): boolean {
+  return d.eigenheiten.length > 0;
+}
+
 export type Verborgenes = { readonly art: 'eigenheit'; readonly id: EigenheitId } | { readonly art: 'vorliebe'; readonly vorliebe: VorliebeArt };
 
-/** Noch unbekannte Eigenheiten und Vorlieben eines Drachen. */
+/** Noch unbekannte Eigenheiten und Vorlieben eines Drachen (das Lieblingsfutter erst nach der Prägung). */
 export function verborgenes(d: Drache): Verborgenes[] {
   return [
     ...d.eigenheiten.filter((e) => !e.aufgedeckt).map((e) => ({ art: 'eigenheit' as const, id: e.id })),
     ...(Object.keys(d.vorlieben.aufgedeckt) as VorliebeArt[])
-      .filter((v) => !d.vorlieben.aufgedeckt[v])
+      .filter((v) => !d.vorlieben.aufgedeckt[v] && (v !== 'lieblingsfutter' || istGepraegt(d)))
       .map((v) => ({ art: 'vorliebe' as const, vorliebe: v })),
   ];
 }

@@ -8,7 +8,7 @@ import { genotyp } from '../genetik/genom.ts';
 import type { Phaenotyp } from '../genetik/phaenotyp.ts';
 import { trageEin } from '../abstammung.ts';
 import type { Zufall } from '../zufall.ts';
-import { MARKT } from './daten/wirtschaft.ts';
+import { MARKT, RUF } from './daten/wirtschaft.ts';
 import { mitLebensbuch } from './drachenleben.ts';
 import { erzeugeWildDrache } from './erzeugung.ts';
 import {
@@ -16,7 +16,7 @@ import {
   mitDrache, phaenotypVon, zufallsname, zufallsstrom,
 } from './grundlagen.ts';
 import { SLICE_ARTEN, standardtreue } from './wettbewerb.ts';
-import { kontorFaktor } from './zucht.ts';
+import { erloesFaktor } from './zucht.ts';
 import {
   type Angebot, type Drache, type Lebensphase, type Spielstand, Spielfehler, type Zertifikat,
 } from './typen.ts';
@@ -46,11 +46,11 @@ function saettigungsSchluessel(d: Drache): string {
   return hauptart(d.artanteile) ?? 'mischling';
 }
 
-/** Erlös beim Verkauf an den Händler (mit Marktsättigung und Kontor-Aufschlag). */
+/** Erlös beim Verkauf an den Händler (mit Marktsättigung, Kontor- und Ruf-Aufschlag). */
 export function verkaufspreis(stand: Spielstand, drachenId: string): number {
   const d = eigenerDrache(stand, drachenId);
   const saettigung = stand.markt.saettigung[saettigungsSchluessel(d)] ?? 0;
-  return Math.round(marktwert(d, stand.woche) * (1 - saettigung) * kontorFaktor(stand));
+  return Math.round(marktwert(d, stand.woche) * (1 - saettigung) * erloesFaktor(stand));
 }
 
 /** Wahre Zertifikate eines Tieres, aus denen ein Züchter auswählt. */
@@ -67,27 +67,36 @@ export function moeglicheZertifikate(d: Drache): Zertifikat[] {
   return ergebnis;
 }
 
-/** Erzeugt ein neues Händlerangebot (Wildfänge und Züchtertiere mit Zertifikaten). */
+/**
+ * Erzeugt ein neues Händlerangebot (Wildfänge und Züchtertiere mit Zertifikaten). Ab Ruf
+ * `RUF.namhafteZuchtAb` bietet zusätzlich eine namhafte Zucht ein gut ausgebildetes Tier mit zwei Zertifikaten an.
+ */
 export function frischesAngebot(stand: Spielstand, zufall: Zufall): Spielstand {
   const { jahreszeit } = kalender(stand.woche);
-  const anzahl = MARKT.angebotGroesse[jahreszeit] ?? 3;
+  const namhaft = stand.gestuet.ruf >= RUF.namhafteZuchtAb;
+  const anzahl = (MARKT.angebotGroesse[jahreszeit] ?? 3) + (namhaft ? 1 : 0);
   let s = stand;
   const angebot: Angebot[] = [];
   for (let i = 0; i < anzahl; i++) {
     const id = `D${s.naechsteNummer}`;
     s = { ...s, naechsteNummer: s.naechsteNummer + 1 };
     const art = zufall.auswahl(SLICE_ARTEN);
-    const wildfang = zufall.chance(0.4);
-    const alter = wildfang ? 14 + zufall.ganzzahl(0, 60) : zufall.chance(0.5) ? 7 + zufall.ganzzahl(0, 4) : 14 + zufall.ganzzahl(0, 30);
+    const namhaftesTier = namhaft && i === anzahl - 1;
+    const wildfang = !namhaftesTier && zufall.chance(0.4);
+    const alter = namhaftesTier ? 20 + zufall.ganzzahl(0, 20)
+      : wildfang ? 14 + zufall.ganzzahl(0, 60) : zufall.chance(0.5) ? 7 + zufall.ganzzahl(0, 4) : 14 + zufall.ganzzahl(0, 30);
+    const [erfahrungMin, erfahrungMax] = RUF.namhaftErfahrung;
     let d = erzeugeWildDrache(art, zufall, {
       id, name: zufallsname(zufall), woche: s.woche, alter, herkunft: 'markt',
       kennzeichen: `${wildfang ? 'WF' : 'ZB'}-${idNummer(id)}`,
-      bindung: wildfang ? 10 : 30, trainiert: wildfang ? 0.05 : 0.15, erfahrung: wildfang ? 0 : zufall.ganzzahl(0, 15),
+      bindung: wildfang ? 10 : 30,
+      trainiert: namhaftesTier ? RUF.namhaftTrainiert : wildfang ? 0.05 : 0.15,
+      erfahrung: namhaftesTier ? zufall.ganzzahl(erfahrungMin, erfahrungMax) : wildfang ? 0 : zufall.ganzzahl(0, 15),
     });
     let zertifikate: Zertifikat[] = [];
     if (!wildfang) {
       const moeglich = moeglicheZertifikate(d);
-      const n = Math.min(moeglich.length, zufall.ganzzahl(1, 2));
+      const n = Math.min(moeglich.length, namhaftesTier ? RUF.namhaftZertifikate : zufall.ganzzahl(1, 2));
       for (let k = 0; k < n; k++) {
         const z = zufall.auswahl(moeglich.filter((x) => !zertifikate.includes(x)));
         zertifikate = [...zertifikate, z];

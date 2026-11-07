@@ -18,12 +18,14 @@
     type RennZustand,
     type Strecke,
     erzeugePilot,
+    linienHoehe,
     schritt,
     startZustand,
     verpassteTore,
     werteRennenAus,
   } from './logik.ts';
   import { BREITE, HOEHE, type Sprite, WELT_MASSSTAB, zeichneRennen } from './zeichnen.ts';
+  import { FLUG_START, type FlugAnimation, flugSchritt, schlagTakt } from './flug.ts';
 
   interface Props {
     strecke: Strecke;
@@ -59,6 +61,10 @@
   let knopfSprint = false;
   let zeigerY: number | null = null;
   let fertigSeit: number | null = null;
+  // Flügelschlag (nur Darstellung): Phase je Drache, mit der Bildzeit weitergeführt
+  let flugEigen: FlugAnimation = FLUG_START;
+  let flugRivale: FlugAnimation = { phase: 0.5, gleiten: false };
+  let letzteSpielzeit: number | null = null;
   let gemeldet = false;
   let schleife: Spielschleife;
 
@@ -85,6 +91,18 @@
       ansage = 'Im Ziel!';
     }
 
+    // Flügelschlag: Takt aus dem Flugzustand (Sprint und Steigen schneller, Thermik und Sinken gleiten)
+    const dt = letzteSpielzeit === null ? 0 : Math.max(0, Math.min(0.1, spielzeit - letzteSpielzeit));
+    letzteSpielzeit = spielzeit;
+    const imRennen = rennzeit >= 0 && !z.fertig;
+    const eigenTakt = imRennen
+      ? schlagTakt({ vy: z.vy, sprintet: z.sprintet, erschoepft: z.erschoepft, thermik: z.thermik, windschatten: z.windschatten }, fahrwerte)
+      : { frequenz: 1.6, gleiten: false };
+    flugEigen = flugSchritt(flugEigen, eigenTakt, dt, (sprite?.folge?.gleitbild ?? null) !== null);
+    const rivaleVy = ((linienHoehe(strecke, z.rivaleX + 5) - linienHoehe(strecke, z.rivaleX - 5)) / 10) * strecke.rivale.tempo;
+    const rivaleTakt = schlagTakt({ vy: rivaleVy, sprintet: false, erschoepft: false, thermik: false, windschatten: false }, fahrwerte);
+    flugRivale = flugSchritt(flugRivale, rivaleTakt, dt, (rivale?.folge?.gleitbild ?? null) !== null);
+
     anzeige = {
       zeit: Math.max(0, z.t),
       energie: z.energie / fahrwerte.energieMax,
@@ -110,6 +128,7 @@
           rivale,
           bewegung: !bewegungReduziert(),
           banner: z.fertig ? 'Ziel!' : null,
+          flug: { eigen: flugEigen, rivale: flugRivale },
         });
       }
     }

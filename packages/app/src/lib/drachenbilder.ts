@@ -7,8 +7,8 @@
  * - Das Rendern ist deterministisch (gleiches Aussehen → gleiches Bild). Deshalb lässt sich das
  *   Ergebnis über einen Schlüssel aus Aussehen und Größe zwischenspeichern.
  */
-import type { Aussehen } from '@drachen/kern';
-import { type DrachenRenderer, standardRenderer } from '@drachen/darstellung';
+import type { Aussehen, Pose } from '@drachen/kern';
+import { type Animation, type DrachenRenderer, standardRenderer } from '@drachen/darstellung';
 
 export interface BildOptionen {
   /** Breite in CSS-Pixeln. */
@@ -171,6 +171,35 @@ export function drachenSprite(aussehen: Aussehen, optionen: BildOptionen): Promi
   const o = aufgeloest({ bodenschatten: false, rand: 4, ...optionen });
   const kopie = datenKopie(aussehen);
   return sprites.holen(schluessel(kopie, o), () => einreihen((r) => zeichne(r, kopie, o)));
+}
+
+export interface AnimationsBildOptionen {
+  /** Breite eines Einzelbilds in CSS-Pixeln; der Drache wird über alle Bilder hinweg darin eingepasst. */
+  breite: number;
+  /** Höchsthöhe eines Einzelbilds (Standard: doppelte Breite, also praktisch nur durch die Breite begrenzt). */
+  hoehe?: number;
+  /** Pose der Bildfolge (Standard 'fliegend'). */
+  pose?: Pose;
+  /** Bilder je Zyklus (Standard 8). */
+  bilder?: number;
+  /** Pixeldichte; Standard: Gerätedichte, höchstens 2. */
+  dichte?: number;
+}
+
+const animationen = new Cache<Animation>(16);
+
+/**
+ * Bildfolge einer bewegten Pose (Flügelschlag, Gangzyklus) als Sprite-Blatt mit festem Anker, für Minispiele.
+ * Wird je Drache einmal gerendert und geteilt; das Ergebnis darf nicht verändert werden.
+ */
+export function drachenAnimation(aussehen: Aussehen, optionen: AnimationsBildOptionen): Promise<Animation> {
+  const dichte = optionen.dichte ?? Math.min(2, Math.max(1, globalThis.devicePixelRatio || 1));
+  const pose = optionen.pose ?? 'fliegend';
+  const bilder = Math.max(1, Math.round(optionen.bilder ?? 8));
+  const breite = Math.round(optionen.breite), hoehe = Math.round(optionen.hoehe ?? optionen.breite * 2);
+  const kopie = datenKopie(aussehen);
+  const s = `${pose}|${bilder}|${breite}x${hoehe}@${dichte}|${stabilerSchluessel(kopie)}`;
+  return animationen.holen(s, () => einreihen((r) => r.animation(kopie, { pose, bilder, dichte, rand: 2, passend: { breite, hoehe } })));
 }
 
 /** Startet das Laden des Renderers (Teile-Bilder, Shader) vorab. */

@@ -13,7 +13,8 @@
   import Minispielrahmen from './Minispielrahmen.svelte';
   import RennSpiel from './rennen/RennSpiel.svelte';
   import DrachenBild from '../lib/komponenten/DrachenBild.svelte';
-  import { drachenSprite } from '../lib/drachenbilder.ts';
+  import type { Animation } from '@drachen/darstellung';
+  import { drachenAnimation, drachenSprite } from '../lib/drachenbilder.ts';
   import { formatProzent, formatSekunden, stufe } from '../lib/format.ts';
   import { type MinispielProps, wert } from './typen.ts';
   import { RENNEN, erzeugeStrecke, fahrwerteAus, referenzzeiten } from './rennen/logik.ts';
@@ -34,18 +35,42 @@
   );
 
   const SPRITE = { breite: 200, hoehe: 128, dichte: 2 };
+  /** Flug-Bildfolge: 8 Bilder Flügelschlag plus Gleitbild, auf 200 Einheiten Breite eingepasst. */
+  const FLUG = { breite: 200, dichte: 2, bilder: 8, pose: 'fliegend' } as const;
   let sprite = $state<Sprite | null>(null);
   let rivale = $state<Sprite | null>(null);
   let geladen = $state(false);
+
+  function alsSprite(a: Animation): Sprite {
+    return {
+      bild: a.blatt,
+      breite: a.breite,
+      hoehe: a.hoehe,
+      folge: {
+        bilder: a.bilder,
+        gleitbild: a.gleitbild,
+        bildBreite: a.bildPixel.breite,
+        bildHoehe: a.bildPixel.hoehe,
+        anker: [a.anker[0] / a.breite, a.anker[1] / a.hoehe],
+      },
+    };
+  }
+
+  /** Animierter Drache; misslingt die Bildfolge, ein ruhendes Bild wie bisher. */
+  function laden(a: Aussehen): Promise<Sprite> {
+    return drachenAnimation(a, FLUG).then(alsSprite, () =>
+      drachenSprite(a, SPRITE).then((bild) => ({ bild, breite: SPRITE.breite, hoehe: SPRITE.hoehe })),
+    );
+  }
 
   $effect(() => {
     if (assistenz) return;
     let aktuell = true;
     geladen = false;
-    Promise.allSettled([drachenSprite(aussehen, SPRITE), drachenSprite(gegner, SPRITE)]).then(([eigen, fremd]) => {
+    Promise.allSettled([laden(aussehen), laden(gegner)]).then(([eigen, fremd]) => {
       if (!aktuell) return;
-      sprite = eigen.status === 'fulfilled' ? { bild: eigen.value, breite: SPRITE.breite, hoehe: SPRITE.hoehe } : null;
-      rivale = fremd.status === 'fulfilled' ? { bild: fremd.value, breite: SPRITE.breite, hoehe: SPRITE.hoehe } : null;
+      sprite = eigen.status === 'fulfilled' ? eigen.value : null;
+      rivale = fremd.status === 'fulfilled' ? fremd.value : null;
       geladen = true;
     });
     return () => {

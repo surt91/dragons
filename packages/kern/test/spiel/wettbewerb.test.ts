@@ -174,7 +174,7 @@ describe('Saisonkalender: acht Festtage, drei Ligen', () => {
     expect(brett.eintraege.filter((e) => e.zugang === null).map((e) => e.veranstaltung.liga)).toEqual(['dorf', 'dorf', 'dorf', 'dorf']);
     expect(brett.eintraege.every((e) => e.rufHinweis === null)).toBe(true);
     expect(anschlagbrett({ ...s, gestuet: { ...s.gestuet, ruf: 30 } }).eintraege.find((e) => e.veranstaltung.liga === 'dorf')!.rufHinweis)
-      .toMatch(/nur bis Ruf 25 bekannter – mehr Ruf bringt erst die Regionalliga/);
+      .toMatch(/Dorfliga .*keinen Ruf mehr/);
     expect(brett.nennungen).toMatchObject({ frei: 3, selbstGefuehrt: null });
   });
 });
@@ -353,15 +353,15 @@ describe('Starts und Nennungen je Festtag', () => {
     expect(vb.personal).toMatchObject({ name: 'Stallbursche Jost', skill: 0, erwartungP: 0.4 });
     expect(vb.gemessen).toBe(false);
     expect(vb.drache.aussehen.bauplan).toBe('wyvern');
-    expect(pruefeStart(t, v.id, ids[0]!)).toMatch(/bereits/);
+    expect(pruefeStart(t, v.id, ids[0]!)).toMatch(/schon genannt/);
     // Je Drache ein Start je Festtag – auch nicht in einer anderen Veranstaltung des Tages.
     const regional = rennen(s.woche, 'regional');
-    expect(pruefeStart({ ...t, gestuet: { ...t.gestuet, ruf: 30 } }, regional.id, ids[0]!)).toMatch(/an diesem Festtag bereits/);
+    expect(pruefeStart({ ...t, gestuet: { ...t.gestuet, ruf: 30 } }, regional.id, ids[0]!)).toMatch(/heute schon genannt/);
     const zweiter = bereiteStartVor(t, v.id, ids[1]!);
     expect(zweiter.vorbereitung.fuehrung).toBe('personal');
     t = zweiter.stand;
     t = bereiteStartVor(t, v.id, ids[2]!).stand;
-    expect(pruefeStart(t, v.id, ids[3]!)).toMatch(/Höchstens 3 Starts je Festtag/);
+    expect(pruefeStart(t, v.id, ids[3]!)).toMatch(/Alle 3 Nennungen/);
     expect(() => bereiteStartVor(t, v.id, ids[3]!)).toThrow();
     // Am nächsten Festtag ist wieder alles frei.
     const naechster = rennen(wocheMit('rennen', s.woche + 1));
@@ -377,10 +377,10 @@ describe('Starts und Nennungen je Festtag', () => {
     const spaeter = rennen(wocheMit('rennen', v.woche + 1));
     expect(pruefeStart(s, spaeter.id, Object.keys(s.drachen)[0]!)).toMatch(/nicht in dieser Woche/);
     const regional = rennen(s.woche, 'regional');
-    expect(pruefeStart(s, regional.id, ids[0]!)).toMatch(/Ruf von 25/);
+    expect(pruefeStart(s, regional.id, ids[0]!)).toMatch(/Ruf 25/);
     expect(pruefeStart({ ...s, gestuet: { ...s.gestuet, ruf: 25 } }, regional.id, ids[0]!)).toBeNull();
     const koeniglich = rennen(s.woche, 'koeniglich');
-    expect(pruefeStart({ ...s, gestuet: { ...s.gestuet, ruf: 59 } }, koeniglich.id, ids[0]!)).toMatch(/Ruf von 60/);
+    expect(pruefeStart({ ...s, gestuet: { ...s.gestuet, ruf: 59 } }, koeniglich.id, ids[0]!)).toMatch(/Ruf 60/);
     expect(pruefeStart({ ...s, gestuet: { ...s.gestuet, ruf: 60 } }, koeniglich.id, ids[0]!)).toBeNull();
     // Woche 1 (Frühlingsfest): Artklasse Funkendrache – Wyvern nur in der offenen Klasse.
     const artklasse = veranstaltungenInWoche(s.woche).find((x) => x.disziplin === 'schau' && x.liga === 'dorf')!;
@@ -820,7 +820,7 @@ describe('Startaussicht vor der Nennung (ADR 0001, 0014)', () => {
     const chancenlos = startaussicht(t, v.id, ids[1]!);
     expect(chancenlos.einschaetzung).toBe('chancenlos');
     expect(chancenlos.zahlen!.bestenfalls).toBe(8);
-    expect(chancenlos.text).toMatch(/^Chancenlos: selbst mit perfektem Spiel nur Platz 8 von 8/);
+    expect(chancenlos.text).toMatch(/^Chancenlos: bestenfalls Platz 8 von 8/);
     const jung = fuegeTierHinzu(t, { art: 'wyvern', geschlecht: 'weiblich', alter: 4 });
     expect(startaussicht(jung.stand, v.id, jung.id).grund).toBe(pruefeStart(jung.stand, v.id, jung.id));
     expect(startaussicht(jung.stand, v.id, jung.id).grund).toMatch(/zu jung/);
@@ -830,7 +830,7 @@ describe('Startaussicht vor der Nennung (ADR 0001, 0014)', () => {
     const danach = startaussicht(nach, v.id, ids[2]!);
     expect(danach.teilnehmer).toBe(9);
     expect(danach.zahlen!.bestenfalls).toBeGreaterThanOrEqual(2);
-    expect(startaussicht(nach, v.id, ids[0]!).grund).toMatch(/bereits genannt/);
+    expect(startaussicht(nach, v.id, ids[0]!).grund).toMatch(/schon genannt/);
   });
 
   it('Begegnungen: Je Gegner-Gestüt merkt sich das Spiel das letzte Ergebnis in Liga und Disziplin', () => {
@@ -854,7 +854,7 @@ describe('Startaussicht vor der Nennung (ADR 0001, 0014)', () => {
     expect(bekannt.length).toBeGreaterThanOrEqual(6);
     for (const g of bekannt) {
       expect(g.bekannt!.gestuet).toBe(g.gestuet);
-      expect(g.bekanntText).toMatch(/^Frühling, Jahr 1: .* Platz \d von 8 mit \d+,\d – (hat uns geschlagen|lag hinter uns) \(wir: Platz \d\)$/);
+      expect(g.bekanntText).toMatch(/^Frühling, Jahr 1: .* auf Platz \d von 8 mit \d+,\d, wir auf Platz \d$/);
     }
     // Andere Liga: noch keine Begegnung.
     const regional = rennen(naechstes.woche, 'regional');
@@ -877,7 +877,7 @@ describe('Leere Truhe: angeschriebenes Nenngeld (Dorfliga)', () => {
     const sieg = werteStartAus(a.stand, a.vorbereitung.start.id, 0.5);
     expect(sieg.ergebnis).toMatchObject({ platz: 1, einbehalten: v.startgebuehr });
     expect(sieg.stand.gestuet.geld).toBe(5 + v.preisgeld[0]! - v.startgebuehr);
-    expect(sieg.stand.post.at(-1)!.text).toMatch(/abzüglich 15 Gold angeschriebenes Nenngeld/);
+    expect(sieg.stand.post.at(-1)!.folgen).toContain('Davon 15 Gold für das angeschriebene Nenngeld');
   });
 
   it('ohne Preisgeld bleibt die Gebühr als Schuld, die am Wochenende der Gönner übernimmt', () => {

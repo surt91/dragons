@@ -90,7 +90,7 @@ function direktBekannt(stand: Spielstand, d: Drache): Record<LocusId, BekannterG
   }
   const jetzt = istEigen(d) ? stand.geraete : [];
   for (const g of bekannteGeraete(stand, d)) {
-    const grund = jetzt.includes(g) ? GERAETE[g].name : `${GERAETE[g].name} (früherer Befund)`;
+    const grund = jetzt.includes(g) ? GERAETE[g].name : `${GERAETE[g].name}, früherer Befund`;
     for (const locus of GERAET_LOCI[g] ?? []) ergebnis[locus] = { allele: genotyp(d.genom, locus), quelle: 'geraet', sicherheit: 1, grund };
   }
   return ergebnis;
@@ -135,8 +135,8 @@ export function zuchtnotizbuch(stand: Spielstand): Readonly<Record<string, Reado
 
     for (const t of tiere) {
       const ex = zeigt(t.id);
-      if (ex.length === 2) setze(t.id, locus, { allele: ex, quelle: 'erschlossen', sicherheit: 1, grund: 'beide Allele sichtbar (kodominant)' });
-      else if (ex[0] === r) setze(t.id, locus, { allele: [r, r], quelle: 'erschlossen', sicherheit: 1, grund: 'rezessives Merkmal sichtbar' });
+      if (ex.length === 2) setze(t.id, locus, { allele: ex, quelle: 'erschlossen', sicherheit: 1, grund: 'beide Allele sind sichtbar' });
+      else if (ex[0] === r) setze(t.id, locus, { allele: [r, r], quelle: 'erschlossen', sicherheit: 1, grund: 'das rezessive Merkmal ist sichtbar' });
     }
     for (let runde = 0; runde < 3; runde++) {
       for (const t of tiere) {
@@ -462,7 +462,7 @@ export const PROGNOSE_LOCI: readonly LocusId[] = [...new Set<LocusId>([...PIGMEN
  * eingetragenes Halter-Männchen (Rückdeckung) oder ein Deckrüde aus dem Deckkatalog sein.
  */
 export function prognose(stand0: Spielstand, mutterId: string, vaterId: string): Prognose {
-  if (!hatGeraet(stand0, 'erbfolgeAbakus')) throw new Spielfehler('keinAbakus', 'Für Prognosen braucht es den Erbfolge-Abakus.');
+  if (!hatGeraet(stand0, 'erbfolgeAbakus')) throw new Spielfehler('keinAbakus', 'Dafür fehlt dir der Erbfolge-Abakus.');
   const stand = mitPartner(stand0, vaterId);
   const m = drache(stand, mutterId);
   const v = drache(stand, vaterId);

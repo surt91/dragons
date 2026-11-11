@@ -30,7 +30,7 @@ import { type AnerkannterFarbschlag, type Drache, type Spielstand, Spielfehler }
 import type { Verweis } from './wissen.ts';
 import { bekannteGenotypen, zuchtnotizbuch } from './wissen.ts';
 import { generation } from './zuchtbuch.ts';
-import { zuchtRuf, zuchtRufText } from './wettbewerb.ts';
+import { zuchtRuf } from './wettbewerb.ts';
 
 /** Eine mögliche Ausprägung für einen Farbschlag. */
 export interface FarbschlagKandidat {
@@ -106,10 +106,10 @@ export interface FarbschlagAnmeldung {
 /** Gemeinsame Prüfung der Anmeldung (ohne Erbgut): Kandidat, schon anerkannt, Name. */
 function pruefeAngaben(stand: Spielstand, a: FarbschlagAnmeldung): string | null {
   const k = farbschlagKandidaten(a.art).find((x) => x.locus === a.locus && x.allel === a.allel);
-  if (!k) return 'Diese Ausprägung kommt für einen Farbschlag nicht in Frage (sie entspricht dem Standard oder dem Wildtyp).';
+  if (!k) return 'Diese Ausprägung eignet sich nicht für einen Farbschlag.';
   if (istAnerkannt(stand, a.art, a.locus, a.allel)) return `Der Farbschlag „${k.auspraegung}“ ist schon anerkannt.`;
   const name = a.name.trim().replace(/\s+/g, ' ');
-  if (name.length < FARBSCHLAG.nameMin || name.length > FARBSCHLAG.nameMax) return `Der Name braucht ${FARBSCHLAG.nameMin}–${FARBSCHLAG.nameMax} Zeichen.`;
+  if (name.length < FARBSCHLAG.nameMin || name.length > FARBSCHLAG.nameMax) return `Der Name braucht ${FARBSCHLAG.nameMin} bis ${FARBSCHLAG.nameMax} Zeichen.`;
   if (!NAME_MUSTER.test(name)) return 'Erlaubt sind Buchstaben, Ziffern, Leerzeichen, Bindestrich und Apostroph.';
   if (stand.zucht.farbschlaege.some((f) => f.name.toLocaleLowerCase('de') === name.toLocaleLowerCase('de'))) return `Einen Farbschlag „${name}“ gibt es schon.`;
   return null;
@@ -124,8 +124,11 @@ export function pruefeFarbschlag(stand: Spielstand, a: FarbschlagAnmeldung): str
   const angaben = pruefeAngaben(stand, a);
   if (angaben) return angaben;
   const f = farbschlagFortschritt(stand).find((x) => x.art === a.art && x.locus === a.locus && x.allel === a.allel);
-  if (!f || !f.bereit) return `Nach deinem Wissen ist der Farbschlag noch nicht erfüllt${f && f.fehlt.length > 0 ? `: Es fehlen ${f.fehlt.join('; ')}` : ''}.`;
-  if (stand.gestuet.geld < FARBSCHLAG.gebuehr) return `Für die Prüfgebühr fehlen ${Math.ceil(FARBSCHLAG.gebuehr - stand.gestuet.geld)} Gold.`;
+  if (!f || !f.bereit) {
+    const fehlt = f?.fehlt.filter((x) => !x.includes('Inzucht')) ?? [];
+    return fehlt.length > 0 ? `Nach deinem Wissen fehlt noch: ${fehlt.join(' und ')}.` : 'Nach deinem Wissen fehlen noch reinerbige Tiere.';
+  }
+  if (stand.gestuet.geld < FARBSCHLAG.gebuehr) return `Für die Prüfgebühr fehlen dir ${Math.ceil(FARBSCHLAG.gebuehr - stand.gestuet.geld)} Gold.`;
   return null;
 }
 
@@ -137,12 +140,12 @@ function verbandspruefung(stand: Spielstand, a: FarbschlagAnmeldung, gemeldet: r
   const tiere = zaehlendeTiere(stand, a.art);
   const reinerbig = tiere.filter((d) => genotyp(d.genom, a.locus).every((x) => x === a.allel));
   const { generationen, gueltig } = bewerte(stand, reinerbig);
-  const mischerbig = gemeldet.filter((id) => !reinerbig.some((d) => d.id === id)).map((id) => stand.drachen[id]?.name ?? id);
+  const mischerbig = gemeldet.filter((id) => !reinerbig.some((d) => d.id === id)).map((id) => stand.drachen[id]?.rufname ?? id);
   if (gueltig.length < FARBSCHLAG.mindestTiere) {
-    return `Der Verband findet nur ${gueltig.length} reinerbige Tiere aus eigener Zucht mit Inzucht unter ${prozent(FARBSCHLAG.inzuchtUnter)} (nötig: ${FARBSCHLAG.mindestTiere})`
-      + (mischerbig.length > 0 ? ` – ${mischerbig.join(', ')} ${mischerbig.length === 1 ? 'trägt' : 'tragen'} verdeckt ein anderes Allel.` : '.');
+    return `Wir finden nur ${gueltig.length} von ${FARBSCHLAG.mindestTiere} nötigen reinerbigen Tieren`
+      + (mischerbig.length > 0 ? `, denn ${mischerbig.join(' und ')} ${mischerbig.length === 1 ? 'trägt' : 'tragen'} verdeckt ein anderes Allel.` : '.');
   }
-  if (generationen < FARBSCHLAG.mindestGenerationen) return `Die reinerbigen Tiere stammen aus ${generationen} Generation – nötig sind ${FARBSCHLAG.mindestGenerationen}.`;
+  if (generationen < FARBSCHLAG.mindestGenerationen) return `Die reinerbigen Tiere stammen erst aus ${generationen} Generation.`;
   return null;
 }
 
@@ -175,9 +178,9 @@ export function meldeFarbschlagAn(stand: Spielstand, a: FarbschlagAnmeldung): Fa
   if (ablehnung) {
     s = schreibeBrief(s, {
       art: 'verband', absender: ABSENDER.verband, betreff: `Bescheid: Farbschlag „${name}“ abgelehnt`,
-      text: `Der Verband hat die Anmeldung des Farbschlags „${name}“ (${ARTEN[a.art].name}, ${k.merkmal}: ${k.auspraegung}) am Erbgut der Tiere geprüft `
-        + `und kann ihn noch nicht anerkennen.\n\nGrund: ${ablehnung}\n\nDie Prüfgebühr von ${FARBSCHLAG.gebuehr} Gold ist einbehalten. `
-        + `Sobald die Voraussetzungen erfüllt sind, können Sie den Farbschlag erneut anmelden.\n\n${briefschluss('Mit züchterischem Gruß', ABSENDER.verband)}`,
+      text: `Wir haben deinen Farbschlag „${name}“ am Erbgut der Tiere geprüft. Leider können wir ihn noch nicht anerkennen. `
+        + `${ablehnung}\n\nMelde ihn gern wieder an, sobald es passt.\n\n${briefschluss('Mit züchterischem Gruß', ABSENDER.verband)}`,
+      folgen: [`Prüfgebühr ${FARBSCHLAG.gebuehr} Gold einbehalten`],
     });
     return { stand: s, farbschlag: null, ablehnung, gebuehr: FARBSCHLAG.gebuehr, rufAenderung: 0, rufGedeckelt: false };
   }
@@ -194,17 +197,16 @@ export function meldeFarbschlagAn(stand: Spielstand, a: FarbschlagAnmeldung): Fa
   };
   s = schreibeBrief(s, {
     art: 'urkunde', absender: ABSENDER.verband, betreff: `Urkunde: Farbschlag „${name}“`,
-    text: `Der Verband der Drachenzüchter erkennt den Farbschlag „${name}“ des ${ARTEN[a.art].name}s an `
-      + `(${k.merkmal}: ${k.auspraegung}, reinerbig), gezüchtet vom Gestüt ${stand.gestuet.name}.\n\n`
-      + `Begründet mit ${tiere.map((d) => d.name).join(', ')}.\n\nDer Farbschlag steht ab heute auf der Standardtafel.`
-      + (ruf.ruf > 0 ? ` Ihr Ruf steigt um ${ruf.ruf}.` : '') + (ruf.gedeckelt ? ` ${zuchtRufText(stand)}` : ''),
+    text: `Der Verband der Drachenzüchter erkennt den Farbschlag „${name}“ des ${ARTEN[a.art].name}s an. `
+      + `Gezüchtet hat ihn das Gestüt ${stand.gestuet.name}, begründet mit ${aufzaehlung(tiere.map((d) => d.rufname))}.\n\n`
+      + 'Ab heute steht er auf der Standardtafel. Herzlichen Glückwunsch!',
+    ...(ruf.ruf > 0 || ruf.gedeckelt ? { folgen: [...(ruf.ruf > 0 ? [`Ruf +${ruf.ruf}`] : []), ...(ruf.gedeckelt ? ['Kein Ruf mehr aus der Zucht'] : [])] } : {}),
   });
   return { stand: s, farbschlag, ablehnung: null, gebuehr: FARBSCHLAG.gebuehr, rufAenderung: ruf.ruf, rufGedeckelt: ruf.gedeckelt };
 }
 
-/** Anteil als Prozent in Worten, z. B. 0,25 → „25 %“. */
-function prozent(x: number): string {
-  return `${Math.round(x * 100)} %`;
+function aufzaehlung(namen: readonly string[]): string {
+  return namen.length <= 1 ? (namen[0] ?? '') : `${namen.slice(0, -1).join(', ')} und ${namen[namen.length - 1]}`;
 }
 
 /** Anerkannte Farbschläge (für Standardtafel und Kontor), optional nur einer Art. */
@@ -259,9 +261,9 @@ export function farbschlagFortschritt(stand: Spielstand): FarbschlagFortschritt[
       };
       const fehlt: string[] = [];
       const mehr = FARBSCHLAG.mindestTiere - gueltig.length;
-      if (!erfuellt.tiere) fehlt.push(mehr === 1 ? 'ein reinerbiges Tier mehr' : `${mehr} reinerbige Tiere mehr`);
-      if (!erfuellt.generationen) fehlt.push(`Tiere aus ${FARBSCHLAG.mindestGenerationen} Generationen (bisher ${generationen})`);
-      if (!erfuellt.inzucht) fehlt.push(`${inzuchtZuHoch.length} ${inzuchtZuHoch.length === 1 ? 'Tier mit Inzucht ab ' + prozent(FARBSCHLAG.inzuchtUnter) + ' zählt' : 'Tiere mit Inzucht ab ' + prozent(FARBSCHLAG.inzuchtUnter) + ' zählen'} nicht`);
+      if (!erfuellt.tiere) fehlt.push(mehr === 1 ? 'ein reinerbiges Tier' : `${mehr} reinerbige Tiere`);
+      if (!erfuellt.generationen) fehlt.push(`Tiere aus ${FARBSCHLAG.mindestGenerationen} Generationen, bisher ${generationen}`);
+      if (!erfuellt.inzucht) fehlt.push(`${inzuchtZuHoch.length} ${inzuchtZuHoch.length === 1 ? 'Tier zählt' : 'Tiere zählen'} wegen Inzucht nicht`);
       const anerkannt = istAnerkannt(stand, art, k.locus, k.allel) ?? null;
       ergebnis.push({
         ...k, tiere: gueltig.map(verweis), inzuchtZuHoch: inzuchtZuHoch.map((id) => verweis(stand.drachen[id]!)), generationen, traeger,

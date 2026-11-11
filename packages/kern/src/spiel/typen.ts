@@ -525,8 +525,16 @@ export interface Brief {
   readonly woche: number;
   readonly absender: string;
   readonly betreff: string;
-  /** Absätze durch Leerzeilen, Aufzählungen mit „– “. */
+  /**
+   * Erzählung (ADR 0016): kurze Absätze durch Leerzeilen, keine Regeln und keine Zahlenkolonnen. Der Bericht über
+   * den Zeitraum besteht aus kurzen Zeilen, je eine mit „– “.
+   */
   readonly text: string;
+  /**
+   * Folgen für das Spiel als eigene kurze Zeilen unter dem Brief, z. B. „Preisgeld 190 Gold“, „Ruf +1“,
+   * „Kein Ruf mehr aus der Dorfliga“. Fehlt bei Briefen ohne Folgen (und in älteren Spielständen).
+   */
+  readonly folgen?: readonly string[];
   readonly art: BriefArt;
   readonly gelesen: boolean;
   readonly drachenId?: string;

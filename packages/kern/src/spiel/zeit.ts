@@ -11,17 +11,19 @@
  * (`stand.zeit.gesehen`). Ein legebereites Weibchen hält deshalb einmal je Legepause, nicht jede Woche.
  * `weiter` ist genau eine Folge von `naechsteWoche`-Schritten bis zum ersten Halt.
  */
-import { BESONDERE_TAGE } from './daten/zuwendung.ts';
 import { HALTE, HALT_TEXTE } from './daten/halte.ts';
 import { saisonSchluessel } from './drachenleben.ts';
 import { offeneEntscheidungen } from './entscheidungen.ts';
 import { festtagInWoche } from './festtage.ts';
 import {
-  JAHRESZEIT_NAMEN, WOCHEN_JE_JAHR, fuelleText, idNummer, istZuchtreif, kalender, kapazitaet, lebensphase,
+  JAHRESZEIT_NAMEN, WOCHEN_JE_JAHR, fuelleText, idNummer, istZuchtreif, kalender, lebensphase,
   unterbringung,
 } from './grundlagen.ts';
 import { ABSENDER, schreibeBrief } from './post.ts';
-import { type Halt, type HaltArt, type Spielstand, Spielfehler, type Wochenbericht, type Zeitraum, type ZeitraumEreignis, type Finanzen } from './typen.ts';
+import {
+  type EreignisArt, type Finanzen, type Halt, type HaltArt, type Spielstand, Spielfehler, type Wochenbericht, type Zeitraum,
+  type ZeitraumEreignis,
+} from './typen.ts';
 import { festtagErledigt, festtagNennbar, nennungen } from './wettbewerb.ts';
 import { beendeWoche } from './woche.ts';
 
@@ -46,7 +48,7 @@ function zustandsHalte(stand: Spielstand, ausgaben: number): Halt[] {
   // Beginn einer Jahreszeit: Plan der Zuwendung bestätigen.
   if ((k.wocheImJahr - 1) % (WOCHEN_JE_JAHR / 4) === 0) {
     const vorlage = k.wocheImJahr === 1 ? HALT_TEXTE.neuesJahr : HALT_TEXTE.jahreszeit;
-    let text = fuelleText(vorlage, null, { jahreszeit: JAHRESZEIT_NAMEN[k.jahreszeit], jahr: String(k.jahr), tage: String(BESONDERE_TAGE.jeJahreszeit) });
+    let text = fuelleText(vorlage, null, { jahreszeit: JAHRESZEIT_NAMEN[k.jahreszeit], jahr: String(k.jahr) });
     if (stand.zuwendung.frei.length > 0) text += ` ${HALT_TEXTE.schwerpunktFrei}`;
     liste.push(halt('jahreszeit', `jahreszeit:${saison}`, text, 'jahreszeitplan', { entscheidung: true }));
   }
@@ -109,7 +111,7 @@ function ereignisHalte(vorher: Spielstand, nachher: Spielstand, bericht: Wochenb
     if (n.status === 'verabschiedet') {
       const brief = neueBriefe.find((b) => b.art === 'abschied' && b.drachenId === id);
       const frei = nachher.zuwendung.frei.some((f) => f.vorher.ziel === id);
-      const text = `${n.name} hat Abschied genommen und fliegt zur Drachenruh.${frei ? ` ${HALT_TEXTE.schwerpunktFrei}` : ''}`;
+      const text = `${fuelleText(HALT_TEXTE.abschied, n)}${frei ? ` ${HALT_TEXTE.schwerpunktFrei}` : ''}`;
       liste.push(halt('abschied', `abschied:${id}`, text, 'post', { drachenId: id, ...(brief ? { briefId: brief.id } : {}) }));
       continue;
     }
@@ -188,25 +190,69 @@ function zeitraumBetreff(z: Zeitraum): string {
   return `Bericht von Woche ${a.wocheImJahr}, Jahr ${a.jahr}, bis Woche ${b.wocheImJahr}, Jahr ${b.jahr}`;
 }
 
-/** Schreibt den Brief des Stallburschen über den Zeitraum seit dem letzten Halt und beginnt einen neuen Zeitraum. */
-function schreibeZeitraumbrief(stand: Spielstand, halte: readonly Halt[]): { stand: Spielstand; briefId: string } {
+/** Reihenfolge im Bericht: Wichtiges zuerst (kleiner = weiter oben). */
+const BERICHT_RANG: Readonly<Partial<Record<EreignisArt, number>>> = {
+  insolvenz: 0, warnung: 1, mangel: 1, abschied: 2, schlupf: 3, taubesEi: 3, eiVerfallen: 3, mutation: 3, bindung: 4,
+  wettbewerb: 5, phasenwechsel: 6, kinderstube: 6, schlupfbrief: 7, zuchtbuch: 7, eiAbgegeben: 8, neuesJahr: 9,
+  besondererTag: 10, entdeckung: 11, notizbuch: 12, markt: 13,
+};
+
+/** Höchstzahl der Zeilen im Bericht; der Rest wird als „noch N Neuigkeiten“ zusammengefasst. */
+const BERICHT_ZEILEN_MAX = 6;
+
+function aufzaehlung(namen: readonly string[]): string {
+  return namen.length <= 1 ? (namen[0] ?? '') : `${namen.slice(0, -1).join(', ')} und ${namen[namen.length - 1]}`;
+}
+
+/**
+ * Zeilen des Berichts (ADR 0016): wenige kurze Zeilen, Wichtiges zuerst, Gleichartiges zusammengefasst – gleiche
+ * Zeilen einmal, Neues im Zuchtnotizbuch und viele Entdeckungen je eine Zeile, der Händler nur einmal.
+ */
+function berichtZeilen(stand: Spielstand, ereignisse: readonly ZeitraumEreignis[]): string[] {
+  const rufname = (id: string | undefined) => {
+    const d = id ? stand.drachen[id] : undefined;
+    return d ? (d.benannt ? d.rufname : d.name) : undefined;
+  };
+  const relevant = ereignisse.filter((e) => e.art !== 'jahreszeit' && e.art !== 'tagewerk' && e.art !== 'kosten');
+  const zeilen: { rang: number; text: string }[] = [];
+  const rang = (e: ZeitraumEreignis) => BERICHT_RANG[e.art] ?? 10;
+  const dazu = (r: number, text: string) => {
+    if (!zeilen.some((z) => z.text === text)) zeilen.push({ rang: r, text });
+  };
+  const notizbuch = [...new Set(relevant.filter((e) => e.art === 'notizbuch').map((e) => rufname(e.drachenId)).filter((n) => n !== undefined))];
+  const entdeckungen = relevant.filter((e) => e.art === 'entdeckung');
+  const markt = relevant.filter((e) => e.art === 'markt');
+  for (const e of relevant) {
+    if (e.art === 'notizbuch' || e.art === 'markt' || (e.art === 'entdeckung' && entdeckungen.length > 2)) continue;
+    dazu(rang(e), e.text);
+  }
+  if (entdeckungen.length > 2) {
+    const namen = [...new Set(entdeckungen.map((e) => rufname(e.drachenId)).filter((n) => n !== undefined))];
+    dazu(BERICHT_RANG.entdeckung!, namen.length > 0 ? `Du lernst ${aufzaehlung(namen)} besser kennen.` : 'Du lernst deine Drachen besser kennen.');
+  }
+  if (notizbuch.length > 0) dazu(BERICHT_RANG.notizbuch!, `Neues im Zuchtnotizbuch über ${aufzaehlung(notizbuch)}.`);
+  if (markt.length > 0) dazu(BERICHT_RANG.markt!, markt[markt.length - 1]!.text);
+  const geordnet = zeilen.map((z, i) => ({ ...z, i })).sort((a, b) => a.rang - b.rang || a.i - b.i).map((z) => z.text);
+  if (geordnet.length <= BERICHT_ZEILEN_MAX) return geordnet;
+  const rest = geordnet.length - (BERICHT_ZEILEN_MAX - 1);
+  return [...geordnet.slice(0, BERICHT_ZEILEN_MAX - 1), `Dazu ${rest} kleinere Neuigkeiten.`];
+}
+
+/**
+ * Schreibt den Brief des Stallburschen über den Zeitraum seit dem letzten Halt und beginnt einen neuen Zeitraum.
+ * Text: kurze Zeilen über das Geschehene; Ausgaben und Truhe stehen in den Folgen. Was jetzt ansteht, zeigt die App
+ * über `haltInfo` (`halte` bleibt Teil der Signatur).
+ */
+function schreibeZeitraumbrief(stand: Spielstand, _halte: readonly Halt[]): { stand: Spielstand; briefId: string } {
   const z = stand.zeit.zeitraum;
   const f = z.finanzen;
-  const mehrere = z.wochen > 1;
-  const zeilen = z.ereignisse
-    .filter((e) => e.art !== 'jahreszeit' && e.art !== 'tagewerk')
-    .map((e) => `– ${mehrere ? `Woche ${kalender(e.woche).wocheImJahr}: ` : ''}${e.text}`);
-  const zuwendung = [...z.ereignisse].reverse().find((e) => e.art === 'tagewerk');
-  const text = [
-    zeilen.length > 0 ? `Das ist passiert:\n${zeilen.join('\n')}` : `${mehrere ? 'Ruhige Wochen' : 'Eine ruhige Woche'}, nichts Besonderes.`,
-    zuwendung ? `${zuwendung.text.replace(/^Zuwendung: /, 'Deine Zuwendung in jeder Woche: ')}` : 'Niemand hatte einen Schwerpunkt deiner Zuwendung.',
-    `Ausgaben: ${f.ausgaben} Gold (Futter ${f.futter}, Unterhalt ${f.unterhalt}, Personal ${f.personal}`
-      + `${f.notunterbringung > 0 ? `, Notunterbringung ${f.notunterbringung}` : ''}${f.verbandsgebuehr > 0 ? `, Verband ${f.verbandsgebuehr}` : ''}). `
-      + `In der Truhe: ${stand.gestuet.geld} Gold.`,
-    halte.length > 0 ? `Jetzt steht an:\n${halte.map((h) => `– ${h.text}`).join('\n')}` : '',
-    `Im Stall: ${unterbringung(stand).boxen.filter((x) => x !== null).length} von ${kapazitaet(stand, 'stall')} Boxen belegt.`,
-  ].filter((x) => x !== '').join('\n\n');
-  const s = schreibeBrief(stand, { art: 'zeitraum', absender: ABSENDER.stallbursche, betreff: zeitraumBetreff(z), text });
+  const zeilen = berichtZeilen(stand, z.ereignisse);
+  if (!z.ereignisse.some((e) => e.art === 'tagewerk')) zeilen.push('Kein Drache hat einen Schwerpunkt.');
+  const text = zeilen.length > 0
+    ? zeilen.map((x) => `– ${x}`).join('\n')
+    : `${z.wochen > 1 ? 'Ruhige Wochen' : 'Eine ruhige Woche'} im Gestüt.`;
+  const folgen = [`Ausgaben ${Math.round(f.ausgaben)} Gold`, `In der Truhe ${Math.round(stand.gestuet.geld)} Gold`];
+  const s = schreibeBrief(stand, { art: 'zeitraum', absender: ABSENDER.stallbursche, betreff: zeitraumBetreff(z), text, folgen });
   const briefId = s.post[s.post.length - 1]!.id;
   return { stand: { ...s, zeit: { ...s.zeit, zeitraum: leererZeitraum(s.woche, s.gestuet.geld) } }, briefId };
 }

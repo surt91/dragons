@@ -202,7 +202,7 @@ export function migriere(
   let aktuell = roh;
   let version = Number(aktuell.version);
   if (!Number.isInteger(version) || version < 1) throw new Spielfehler('ungueltigerSpielstand', 'Spielstand ohne gültige Version.');
-  if (version > ziel) throw new Spielfehler('zuNeu', `Spielstand-Version ${version} ist neuer als dieses Spiel (${ziel}).`);
+  if (version > ziel) throw new Spielfehler('zuNeu', `Dieser Spielstand ist neuer als dieses Spiel.`);
   while (version < ziel) {
     const m = migrationen[version];
     if (!m) throw new Spielfehler('keineMigration', `Keine Migration von Version ${version}.`);
@@ -229,7 +229,7 @@ export function deserialisiere(text: string, migrationen: Readonly<Record<number
   if (Number.isInteger(version) && version >= 1 && version < AELTESTE_LADBARE_VERSION) {
     throw new Spielfehler(
       'veralteterSpielstand',
-      `Dieser Spielstand stammt aus einer früheren Spielversion (${version}) und lässt sich nicht mehr laden. Bitte beginne ein neues Spiel.`,
+      `Dieser Spielstand ist aus einer früheren Spielversion. Bitte beginne ein neues Spiel.`,
     );
   }
   // Kompakte Genome (ab Version 5) nach dem Schema der Hülle lesen; ältere Stände haben nur ausführliche.

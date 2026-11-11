@@ -65,7 +65,7 @@ describe('Gebäude mit Ausbaustufen', () => {
     expect(u.nester).toEqual([{ art: 'schluepfling', id: klein.id }, null]);
     const { bericht } = beendeWoche(s);
     expect(bericht.finanzen.notunterbringung).toBe(20);
-    expect(bericht.ereignisse.some((e) => e.art === 'warnung' && /Notunterbringung/.test(e.text))).toBe(true);
+    expect(bericht.ereignisse.some((e) => e.art === 'warnung' && /Box/.test(e.text))).toBe(true);
     // Mit dem Fachwerkstall hat jeder eine Box.
     expect(beendeWoche(baueAus(reich(s), 'stall')).bericht.finanzen.notunterbringung).toBe(0);
   });

@@ -46,7 +46,7 @@ describe('Ausflug in zwei Schritten', () => {
     expect(ausflugsziele(s, a).map((z) => [z.id, z.grund === null])).toEqual([
       ['wald', true], ['kueste', true], ['bergsee', true], ['ruinen', true], ['wolkenkamm', false], ['nebelinseln', false],
     ]);
-    expect(pruefeAusflug(s, a, 'wolkenkamm')).toMatch(/nur im Flug.*Verbunden/);
+    expect(pruefeAusflug(s, a, 'wolkenkamm')).toMatch(/Flug.*Verbunden/);
     expect(pruefeAusflug(s, a, 'mond')).toMatch(/gibt es nicht/);
     const b = beginneAusflug(s, a, 'bergsee');
     expect(b.szene).toMatchObject({ drachenId: a, name: 'Asche', ziel: { id: 'bergsee', name: 'Bergsee', reiten: false } });
@@ -132,8 +132,8 @@ describe('Bindungsmomente', () => {
     const r = beendeWoche(s);
     const brief = r.stand.post.find((b) => b.art === 'bindungsmoment')!;
     expect(brief).toMatchObject({ drachenId: a, betreff: 'Asche und du: Verbunden', absender: 'Aus dem Lebensbuch' });
-    expect(brief.text).toMatch(/Neu: Du kannst Asche jetzt reiten/);
-    expect(brief.text).not.toMatch(/[{}]/);
+    expect(brief.folgen).toEqual(['Reiten möglich', 'Neue Ausflugsziele: Wolkenkamm und Nebelinseln']);
+    expect(brief.text).not.toMatch(/Reiten|[{}]/);
     expect(r.stand.drachen[a]!.bindungsmomente).toEqual([{ stufe: 'verbunden', woche: s.woche, briefId: brief.id }]);
     expect(bindungsmomentInfo(r.stand, brief.id)).toMatchObject({ stufe: 'verbunden', moeglichkeit: 'reiten', reitenMoeglich: true, name: 'Asche' });
     expect(() => bindungsmomentInfo(r.stand, r.stand.post[0]!.id === brief.id ? 'B0-99' : r.stand.post[0]!.id)).toThrow();
@@ -150,11 +150,11 @@ describe('Bindungsmomente', () => {
     const r = beendeWoche(setzeZuwendung(s0, [{ taetigkeit: 'spielen', ziel: a }]));
     const brief = r.stand.post.find((b) => b.art === 'bindungsmoment')!;
     expect(brief.betreff).toBe('Asche und du: Seelenband');
-    expect(brief.text).toMatch(/Neu: Asche begleitet dich auf dem Hof/);
+    expect(brief.folgen).toEqual(['Asche begleitet dich auf dem Hof']);
     expect(hofbegleiter(r.stand)).toEqual([a]);
     expect(sichtbareInfo(r.stand, a).begleiter).toBe(true);
     const jung = fuegeTierHinzu(s0, { geschlecht: 'maennlich', alter: 4, aenderung: { bindung: 49.9, rufname: 'Funke' } });
     const j = beendeWoche(setzeZuwendung(jung.stand, [{ taetigkeit: 'spielen', ziel: jung.id }])).stand;
-    expect(j.post.find((b) => b.art === 'bindungsmoment' && b.drachenId === jung.id)!.text).toMatch(/Sobald Funke erwachsen ist, kannst du ihn reiten/);
+    expect(j.post.find((b) => b.art === 'bindungsmoment' && b.drachenId === jung.id)!.folgen?.[0]).toMatch(/Reiten, sobald Funke erwachsen ist/);
   });
 });

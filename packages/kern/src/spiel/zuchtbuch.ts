@@ -12,10 +12,9 @@ import type { Aussehen } from '../aussehen.ts';
 import { erzeugeVerwandtschaftsrechner } from '../abstammung.ts';
 import type { LocusId } from '../genetik/typen.ts';
 import type { Zufall } from '../zufall.ts';
-import { LIGEN } from './daten/wettbewerb.ts';
 import { HALTER, ZUCHTBUCH } from './daten/zucht.ts';
 import { mitLebensbuch } from './drachenleben.ts';
-import { festtageImJahr } from './festtage.ts';
+import { festtageImJahr, imWettbewerb, mitFesttag } from './festtage.ts';
 import {
   WOCHEN_JE_JAHR, alterInWochen, artBezeichnung, aussehenVon, festerZufall, hauptart, idNummer, istZuchtreif, kalender,
   lebensphase, lebtInDerLinie, mitDrache, phaenotypVon, unterbringung,
@@ -61,14 +60,14 @@ export function freieZuchtbuchPlaetze(stand: Spielstand): number {
  */
 export function pruefeEintragung(stand: Spielstand, drachenId: string, ersetzt?: string): string | null {
   const d = stand.drachen[drachenId];
-  if (!d || d.status !== 'halter') return 'Eintragen lassen sich nur Tiere, die bei einem Halter leben.';
+  if (!d || d.status !== 'halter') return 'Eintragen lassen sich nur Tiere bei Haltern.';
   if (d.herkunft !== 'zucht') return `${d.rufname} stammt nicht aus eigener Zucht.`;
   if (istEingetragen(stand, drachenId)) return `${d.rufname} ist schon eingetragen.`;
   if (freieZuchtbuchPlaetze(stand) <= 0) {
-    if (!ersetzt) return `Das Zuchtbuch ist voll (${ZUCHTBUCH.plaetze} Plätze) – ein älterer Eintrag muss dafür weichen.`;
-    if (!istEingetragen(stand, ersetzt)) return 'Der Eintrag, der weichen soll, steht nicht im Zuchtbuch.';
+    if (!ersetzt) return 'Das Zuchtbuch ist voll: Ein Eintrag muss weichen.';
+    if (!istEingetragen(stand, ersetzt)) return 'Dieser Eintrag steht nicht im Zuchtbuch.';
   }
-  if (stand.gestuet.geld < ZUCHTBUCH.gebuehrJeJahr) return `Für die Verbandsgebühr fehlen ${Math.ceil(ZUCHTBUCH.gebuehrJeJahr - stand.gestuet.geld)} Gold.`;
+  if (stand.gestuet.geld < ZUCHTBUCH.gebuehrJeJahr) return `Für die Gebühr fehlen dir ${Math.ceil(ZUCHTBUCH.gebuehrJeJahr - stand.gestuet.geld)} Gold.`;
   return null;
 }
 
@@ -142,18 +141,18 @@ export function halterBriefe(stand: Spielstand): { stand: Spielstand; ereignisse
     const liga = anlagen(d) >= ZUCHTBUCH.regionalAb ? 'regional' : 'dorf';
     const disziplin = halter?.vorliebe ?? (z.chance(0.5) ? 'schau' : 'rennen');
     const platz = z.chance(erfolgsChance(d) / 2) ? 1 : z.chance(0.5) ? 2 : 3;
-    const wettbewerb = `${LIGEN[liga][disziplin]}${fest ? ` beim ${fest.name}` : ''}`;
-    const erfolg = `${platz}. Platz in der ${wettbewerb}`;
+    const erfolg = `Platz ${platz} ${imWettbewerb(liga, disziplin)}${fest ? ` ${mitFesttag('bei', fest.name)}` : ''}`;
     const ruf = zuchtRuf(s, ZUCHTBUCH.erfolgRuf).ruf;
     s = { ...s, gestuet: { ...s.gestuet, ruf: Math.min(100, s.gestuet.ruf + ruf) } };
-    s = mitDrache(s, mitLebensbuch(d, { woche: s.woche, art: 'erfolg', text: `${erfolg} (bei ${halter?.name ?? 'seinem Halter'}).` }));
+    s = mitDrache(s, mitLebensbuch(d, { woche: s.woche, art: 'erfolg', text: `${erfolg}, bei ${halter?.name ?? 'seinem Halter'}.` }));
     s = schreibeBrief(s, {
       art: 'halterbrief', absender: halter?.name ?? 'Ein Halter', betreff: `${d.rufname}: ${platz}. Platz!`, drachenId: id, halterId: halter?.id,
-      text: `Liebe Züchterin, lieber Züchter,\n\nstellen Sie sich vor: ${d.name} hat den ${erfolg} geholt! `
-        + `Alle haben gefragt, aus welcher Zucht ${d.geschlecht === 'weiblich' ? 'sie' : 'er'} stammt.\n\n`
+      text: `Stell dir vor: ${d.rufname} holt ${erfolg}! `
+        + `Alle wollten wissen, aus welcher Zucht ${d.geschlecht === 'weiblich' ? 'sie' : 'er'} stammt.\n\n`
         + (halter ? briefschluss(`Herzliche Grüße aus ${halter.ort}`, halter.name) : 'Herzliche Grüße'),
+      ...(ruf > 0 ? { folgen: [`Ruf +${ruf}`] } : {}),
     });
-    ereignisse.push({ art: 'zuchtbuch', text: `Brief von ${halter?.name ?? 'einem Halter'}: ${d.rufname} – ${erfolg}${ruf > 0 ? ` (Ruf +${ruf})` : ''}.`, drachenId: id });
+    ereignisse.push({ art: 'zuchtbuch', text: `${erfolg} für ${d.rufname} bei ${halter?.name ?? 'einem Halter'}.`, drachenId: id });
   }
   return { stand: s, ereignisse };
 }

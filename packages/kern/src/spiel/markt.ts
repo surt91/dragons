@@ -142,8 +142,8 @@ export function angebotsInfo(stand: Spielstand, angebotId: string): Angebotsinfo
 export function pruefeKauf(stand: Spielstand, angebotId: string): string | null {
   const a = stand.markt.angebot.find((x) => x.id === angebotId);
   if (!a) return 'Dieses Angebot gibt es nicht mehr.';
-  if (stand.gestuet.geld < a.preis) return `Es fehlen ${Math.ceil(a.preis - stand.gestuet.geld)} Gold.`;
-  if (freieBoxen(stand) <= 0) return 'Im Stall ist keine Box frei.';
+  if (stand.gestuet.geld < a.preis) return `Dir fehlen ${Math.ceil(a.preis - stand.gestuet.geld)} Gold.`;
+  if (freieBoxen(stand) <= 0) return 'Keine freie Box im Stall.';
   return null;
 }
 
@@ -151,8 +151,8 @@ export function pruefeKauf(stand: Spielstand, angebotId: string): string | null 
 export function kaufeDrache(stand: Spielstand, angebotId: string): Spielstand {
   const a = stand.markt.angebot.find((x) => x.id === angebotId);
   if (!a) throw new Spielfehler('unbekanntesAngebot', `Angebot ${angebotId} gibt es nicht (mehr).`);
-  if (stand.gestuet.geld < a.preis) throw new Spielfehler('zuWenigGeld', `Für ${a.drache.name} fehlen ${a.preis - stand.gestuet.geld} Gold.`);
-  if (freieBoxen(stand) <= 0) throw new Spielfehler('stallVoll', 'Im Stall ist keine Box frei.');
+  if (stand.gestuet.geld < a.preis) throw new Spielfehler('zuWenigGeld', `Für ${a.drache.name} fehlen dir ${a.preis - stand.gestuet.geld} Gold.`);
+  if (freieBoxen(stand) <= 0) throw new Spielfehler('stallVoll', 'Keine freie Box im Stall.');
   const s: Spielstand = {
     ...stand,
     gestuet: { ...stand.gestuet, geld: stand.gestuet.geld - a.preis },

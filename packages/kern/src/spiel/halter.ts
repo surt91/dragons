@@ -100,14 +100,14 @@ function schlupfText(stand: Spielstand, h: HalterEi, halter: HalterDef, kind: Dr
   const eltern = `${name(h.ei.mutter)} und ${name(h.ei.vater)}`;
   const gruss = briefschluss(`Herzliche Grüße aus ${halter.ort}`, halter.name);
   if (!kind) {
-    return `Liebe Züchterin, lieber Züchter,\n\nleider ist das Ei von ${eltern}, das Sie mir anvertraut haben, nicht geschlüpft. `
-      + `Ich habe es zwei Wochen gewärmt und gewendet – es sollte wohl nicht sein.\n\n${gruss}`;
+    return `Leider ist das Ei von ${eltern} nicht geschlüpft. Ich habe es zwei Wochen gewärmt und gewendet. `
+      + `Es sollte wohl nicht sein.\n\n${gruss}`;
   }
   const w = kind.geschlecht === 'weiblich';
-  return `Liebe Züchterin, lieber Züchter,\n\naus dem Ei von ${eltern} ist ${w ? 'ein Weibchen' : 'ein Männchen'} geschlüpft! `
-    + `Ich nenne ${w ? 'sie' : 'ihn'} ${kind.rufname} – mit Ihrem Zwingernamen also ${kind.name} (${kind.kennzeichen}).`
-    + (besonderheit ? `\n\nEtwas Besonderes: ${besonderheit.text}` : '')
-    + `\n\nAnbei ein Bild. ${halter.profil}\n\n${gruss}`;
+  return `Aus dem Ei von ${eltern} ist ${w ? 'ein Weibchen' : 'ein Männchen'} geschlüpft! `
+    + `Ich nenne ${w ? 'sie' : 'ihn'} ${kind.rufname}, mit deinem Zwingernamen also ${kind.name}.`
+    + (besonderheit ? ` Und stell dir vor: ${besonderheit.text}` : '')
+    + ` Ein Bild liegt bei.\n\n${gruss}`;
 }
 
 /** Ein Ei schlüpft beim Halter (oder ist taub): Drache mit Status `halter`, Stammbaum, Lebensbuch, Schlupfbrief. */
@@ -121,7 +121,7 @@ function schluepfeBeimHalter(stand: Spielstand, h: HalterEi, zufall: Zufall): { 
       art: 'schlupfbrief', absender: halter.name, betreff: `Ein taubes Ei von ${mutterName}`, eiId: e.id, halterId: halter.id,
       text: schlupfText(s, h, halter, null, undefined),
     });
-    return { stand: s, ereignisse: [{ art: 'taubesEi', text: `Bei ${halter.name} ist ein Ei von ${mutterName} nicht geschlüpft.` }] };
+    return { stand: s, ereignisse: [{ art: 'taubesEi', text: `Bei ${halter.name} ist ein Ei von ${mutterName} taub geblieben.` }] };
   }
   const { geschlecht, umgekehrt } = bestimmeGeschlecht(e.genom, HALTER_BRUT.temperatur, zufall);
   const kennzeichen = kennzeichenFuer(s, e.id);
@@ -146,7 +146,7 @@ function schluepfeBeimHalter(stand: Spielstand, h: HalterEi, zufall: Zufall): { 
     art: 'schlupfbrief', absender: halter.name, betreff: `${rufname} ist geschlüpft`, drachenId: kind.id, eiId: e.id, halterId: halter.id,
     text: schlupfText(s, h, halter, kind, e.besonderheit),
   });
-  const ereignisse: Ereignis[] = [{ art: 'schlupfbrief', text: `Schlupfbrief von ${halter.name}: ${kind.name} ist geschlüpft.`, drachenId: kind.id }];
+  const ereignisse: Ereignis[] = [{ art: 'schlupfbrief', text: `Bei ${halter.name} ist ${rufname} geschlüpft.`, drachenId: kind.id }];
   if (e.besonderheit) ereignisse.push({ art: 'mutation', text: `Etwas Besonderes bei ${rufname}: ${e.besonderheit.text}`, drachenId: kind.id });
   return { stand: s, ereignisse };
 }
@@ -164,7 +164,7 @@ export function halterWoche(stand: Spielstand, zufall: Zufall): { stand: Spielst
     const r = uebergibEi(s, e, halter);
     s = r.stand;
     erloes += r.erloes;
-    ereignisse.push({ art: 'eiAbgegeben', text: `Ein Ei von ${s.drachen[e.mutter]?.rufname ?? e.mutter} ist zu ${halter.name} nach ${halter.ort} gegangen (${r.erloes} Gold).` });
+    ereignisse.push({ art: 'eiAbgegeben', text: `Ein Ei von ${s.drachen[e.mutter]?.rufname ?? e.mutter} ging für ${r.erloes} Gold an ${halter.name}.` });
   }
   for (const h of [...s.zucht.halterEier].sort((a, b) => idNummer(a.ei.id) - idNummer(b.ei.id))) {
     if (h.schlupfWoche > s.woche) continue;
@@ -189,11 +189,12 @@ export function abschiedBeiHaltern(stand: Spielstand): { stand: Spielstand; erei
     const halter = d.beiHalter ? halterDef(d.beiHalter.id) : null;
     s = schreibeBrief(s, {
       art: 'abschied', absender: halter?.name ?? 'Verband der Drachenzüchter', betreff: `Abschied von ${d.rufname}`, drachenId: d.id, halterId: halter?.id,
-      text: `${d.name} ist mit ${jahre} Jahren zur Drachenruh geflogen. Es waren gute Jahre${halter ? ` in ${halter.ort}` : ''}.\n\n`
-        + 'Der Eintrag im Zuchtbuch ist damit geschlossen; der Platz ist wieder frei.\n\n'
+      text: `${d.name} ist mit ${jahre} Jahren zur Drachenruh geflogen. Es waren gute Jahre${halter ? ` in ${halter.ort}` : ''}. `
+        + `Danke, dass ${d.geschlecht === 'weiblich' ? 'sie' : 'er'} bei uns sein durfte.\n\n`
         + (halter ? briefschluss(`In Dankbarkeit grüßt aus ${halter.ort}`, halter.name) : briefschluss('Mit züchterischem Gruß', ABSENDER.verband)),
+      folgen: ['Ein Platz im Zuchtbuch ist frei'],
     });
-    ereignisse.push({ art: 'abschied', text: `${d.name} (bei ${halter?.name ?? 'einem Halter'}) hat Abschied genommen.`, drachenId: d.id });
+    ereignisse.push({ art: 'abschied', text: `${d.rufname} ist bei ${halter?.name ?? 'einem Halter'} zur Drachenruh geflogen.`, drachenId: d.id });
   }
   return { stand: s, ereignisse };
 }
@@ -209,7 +210,7 @@ export function vermittlungspreis(stand: Spielstand, drachenId: string): number 
 export function pruefeVermittlung(stand: Spielstand, drachenId: string): string | null {
   const d = stand.drachen[drachenId];
   if (!d || !istEigen(d)) return 'Der Drache gehört nicht zum Gestüt.';
-  if (stand.wettbewerb.offeneStarts.some((x) => x.drachenId === drachenId)) return `${d.rufname} ist für einen Wettbewerb genannt.`;
+  if (stand.wettbewerb.offeneStarts.some((x) => x.drachenId === drachenId)) return `${d.rufname} ist für einen Start genannt.`;
   return null;
 }
 

@@ -111,6 +111,30 @@ export function festtag(id: string): Festtag {
   return f;
 }
 
+/**
+ * Festtagsname mit Präposition für Erzähltexte: „beim Blütenfest“, „bei der Meisterschaft“, „zum Erntefest“,
+ * „zur Wintersonnwende“. Weiblich sind die Namen auf „-schaft“ und „-wende“.
+ */
+export function mitFesttag(praeposition: 'bei' | 'zu', name: string): string {
+  const weiblich = /(schaft|wende)$/.test(name);
+  if (praeposition === 'bei') return `${weiblich ? 'bei der' : 'beim'} ${name}`;
+  return `${weiblich ? 'zur' : 'zum'} ${name}`;
+}
+
+function dativ(bezeichnung: string): string {
+  return bezeichnung.replace(/^Königliche[s]? /, 'Königlichen ');
+}
+
+/** Wettbewerb einer Liga im Dativ für Erzähltexte: „in der Dorfschau“, „im Königlichen Rennen“. */
+export function imWettbewerb(liga: Liga, disziplin: Disziplin): string {
+  return `${disziplin === 'schau' ? 'in der' : 'im'} ${dativ(LIGEN[liga][disziplin])}`;
+}
+
+/** Liga im Dativ: „Dorfliga“, „Königlichen Liga“ (für „aus der …“, „in der …“). */
+export function ligaImDativ(liga: Liga): string {
+  return dativ(LIGEN[liga].bezeichnung);
+}
+
 /** Alle Festtage eines Jahres. */
 export function festtageImJahr(jahr: number): Festtag[] {
   return FESTTAGE.map((def) => baueFesttag(jahr, def));

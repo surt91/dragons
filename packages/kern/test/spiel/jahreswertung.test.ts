@@ -80,11 +80,11 @@ describe('Jahreswertung der Gestüte (ADR 0013)', () => {
     expect(mit.stand.gestuet.ruf - ohne.stand.gestuet.ruf).toBe(lohn.ruf[0]);
     const brief = mit.stand.post.find((b) => b.art === 'ehrung')!;
     expect(brief.text).toContain(wertungsTitel('dorf', 'schau'));
-    expect(brief.text).toMatch(/Dorfliga Rennen: 1\. /);
+    expect(brief.folgen).toEqual([`${wertungsTitel('dorf', 'schau')}: ${lohn.preisgeld[0]} Gold, Ruf +${lohn.ruf[0]}`]);
     expect(mit.bericht.ereignisse.some((e) => e.art === 'wettbewerb' && /Jahreswertung/.test(e.text))).toBe(true);
     // Ohne Erfolg: Brief mit den Besten, aber kein Lohn.
     expect(ohne.stand.wettbewerb.ehrungen).toEqual([]);
-    expect(ohne.stand.post.find((b) => b.art === 'ehrung')!.text).toMatch(/nicht unter den ersten drei/);
+    expect(ohne.stand.post.find((b) => b.art === 'ehrung')!.text).toMatch(/nicht dabei/);
     // Nur in Woche 24.
     expect(beendeWoche({ ...geehrt, woche: 22 }).stand.wettbewerb.ehrungen).toEqual([]);
   });
@@ -98,8 +98,7 @@ describe('Jahreswertung der Gestüte (ADR 0013)', () => {
     expect(r.stand.wettbewerb.ehrungen).toEqual([expect.objectContaining({ liga: 'dorf', rang: 1, ruf: 0, rufGedeckelt: true })]);
     expect(r.stand.gestuet.ruf).toBe(25);
     const brief = r.stand.post.find((b) => b.art === 'ehrung')!;
-    expect(brief.text).toMatch(/kein Ruf mehr/);
-    expect(brief.text).toMatch(/Die Dorfliga macht ein Gestüt nur bis Ruf 25 bekannter – mehr Ruf bringt erst die Regionalliga\./);
+    expect(brief.folgen).toEqual([expect.stringMatching(/kein Ruf mehr aus der Dorfliga$/)]);
     // Knapp darunter: Ruf bis zum Deckel.
     const knapp = beendeWoche({ ...bekannt, gestuet: { ...bekannt.gestuet, ruf: 24 } });
     expect(knapp.stand.gestuet.ruf).toBe(25);

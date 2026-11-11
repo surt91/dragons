@@ -80,23 +80,23 @@ export const GEBAEUDE: Readonly<Record<GebaeudeId, GebaeudeDef>> = {
     id: 'stall', name: 'Stall', einheit: 'Boxen', start: 1,
     stufen: [
       { name: 'Holzstall', kapazitaet: 3, preis: 0, beschreibung: 'Drei Boxen aus Holz, Stroh auf dem Boden.' },
-      { name: 'Fachwerkstall', kapazitaet: 5, preis: 1400, beschreibung: 'Fünf Boxen, Ziegeldach, Futterkammer.' },
+      { name: 'Fachwerkstall', kapazitaet: 5, preis: 1400, beschreibung: 'Fünf Boxen unter einem Ziegeldach, dazu eine Futterkammer.' },
       { name: 'Steinstall', kapazitaet: 8, preis: 3600, beschreibung: 'Acht Boxen in einem Steinbau mit Türmchen.' },
     ],
   },
   bruthaus: {
     id: 'bruthaus', name: 'Bruthaus', einheit: 'Nester', start: 1,
     stufen: [
-      { name: 'Brutschuppen', kapazitaet: 2, preis: 0, beschreibung: 'Zwei Nester, Feuerbecken und Thermometer.' },
+      { name: 'Brutschuppen', kapazitaet: 2, preis: 0, beschreibung: 'Zwei Nester mit Feuerbecken und Thermometer.' },
       { name: 'Bruthaus', kapazitaet: 4, preis: 700, beschreibung: 'Vier Nester und ein Feuchteregler.' },
-      { name: 'Brutgewölbe', kapazitaet: 6, preis: 1800, beschreibung: 'Sechs Nester unter einem warmen Gewölbe; die Kinderstube hat zwei Plätze.' },
+      { name: 'Brutgewölbe', kapazitaet: 6, preis: 1800, beschreibung: 'Sechs Nester unter warmem Gewölbe und zwei Plätze in der Kinderstube.' },
     ],
   },
   labor: {
     id: 'labor', name: 'Labor', einheit: 'Stellplätze', start: 1,
     stufen: [
       { name: 'Laborkammer', kapazitaet: 6, preis: 0, beschreibung: 'Eine Kammer mit sechs Stellplätzen für Geräte.' },
-      { name: 'Werkstatt', kapazitaet: 10, preis: 900, beschreibung: 'Zehn Stellplätze, Werkbank und Archivregal.' },
+      { name: 'Werkstatt', kapazitaet: 10, preis: 900, beschreibung: 'Zehn Stellplätze mit Werkbank und Archivregal.' },
       { name: 'Turmlabor', kapazitaet: 14, preis: 2400, beschreibung: 'Vierzehn Stellplätze über zwei Etagen.' },
     ],
   },
@@ -104,15 +104,15 @@ export const GEBAEUDE: Readonly<Record<GebaeudeId, GebaeudeDef>> = {
     id: 'kontor', name: 'Kontor', einheit: '', start: 1,
     stufen: [
       { name: 'Stube', kapazitaet: 0, preis: 0, beschreibung: 'Schreibtisch, Poststapel und ein kleiner Pokalschrank.' },
-      { name: 'Arbeitszimmer', kapazitaet: 0, preis: 800, beschreibung: 'Ordentliche Buchführung: Verkäufe bringen 5 % mehr.' },
-      { name: 'Bibliothek', kapazitaet: 0, preis: 2000, beschreibung: 'Bibliothek und Handelskontakte: Verkäufe bringen 10 % mehr.' },
+      { name: 'Arbeitszimmer', kapazitaet: 0, preis: 800, beschreibung: 'Mit ordentlicher Buchführung bringen Verkäufe 5 % mehr.' },
+      { name: 'Bibliothek', kapazitaet: 0, preis: 2000, beschreibung: 'Mit Bibliothek und Handelskontakten bringen Verkäufe 10 % mehr.' },
     ],
   },
   sonnenwiese: {
     id: 'sonnenwiese', name: 'Sonnenwiese', einheit: 'Plätze', start: 1,
     stufen: [
       { name: 'Sonnenwiese', kapazitaet: 2, preis: 0, beschreibung: 'Platz für zwei Ruheständler.' },
-      { name: 'Große Sonnenwiese', kapazitaet: 4, preis: 500, beschreibung: 'Platz für vier Ruheständler, mit Unterstand.' },
+      { name: 'Große Sonnenwiese', kapazitaet: 4, preis: 500, beschreibung: 'Platz für vier Ruheständler und ein Unterstand.' },
     ],
   },
 };
@@ -138,14 +138,14 @@ export interface GeraetDef {
 }
 
 export const GERAETE: Readonly<Record<GeraetId, GeraetDef>> = {
-  messstand: { id: 'messstand', name: 'Messstand', preis: 300, zeigt: 'exakte Attributwerte (Ausprägung)', ort: 'labor', stellplaetze: 2, amEi: false },
-  pigmentprisma: { id: 'pigmentprisma', name: 'Pigmentprisma', preis: 400, zeigt: 'Farbgene (Grundton, Sättigung, Melanin, Albino, Schillern)', ort: 'labor', stellplaetze: 2, amEi: true },
-  blutprobenkasten: { id: 'blutprobenkasten', name: 'Blutprobenkasten', preis: 350, zeigt: 'Trägerstatus für Erbkrankheiten', ort: 'labor', stellplaetze: 1, amEi: true },
-  erbfolgeAbakus: { id: 'erbfolgeAbakus', name: 'Erbfolge-Abakus', preis: 600, zeigt: 'Prognosen und gezeichnete mögliche Kinder für Verpaarungen (nur bekannte Gene)', ort: 'labor', stellplaetze: 2, amEi: false },
-  schierlampe: { id: 'schierlampe', name: 'Schierlampe', preis: 250, zeigt: 'Blick ins Ei: Geschlecht (mit Umkehr-Prognose), Vitalität und Elementanlage; mit ihr zeigen die Laborgeräte ihren Bereich schon im Ei', ort: 'bruthaus', stellplaetze: 0, amEi: true },
-  knochenleuchte: { id: 'knochenleuchte', name: 'Knochenleuchte', preis: 450, zeigt: 'Potenzial der Leistungsattribute (genetische Obergrenze)', ort: 'labor', stellplaetze: 2, amEi: true },
-  musterlinse: { id: 'musterlinse', name: 'Musterlinse', preis: 350, zeigt: 'Mustergene (Mustertyp, Mustergröße, Kontrast)', ort: 'labor', stellplaetze: 1, amEi: true },
-  skelettspiegel: { id: 'skelettspiegel', name: 'Skelettspiegel', preis: 400, zeigt: 'Bauplan- und Kopfgene, auch verdeckte (Flügel, Rücken, Schwanz, Hörner, Schnauze, Kamm)', ort: 'labor', stellplaetze: 2, amEi: true },
+  messstand: { id: 'messstand', name: 'Messstand', preis: 300, zeigt: 'die genauen Werte deiner Drachen', ort: 'labor', stellplaetze: 2, amEi: false },
+  pigmentprisma: { id: 'pigmentprisma', name: 'Pigmentprisma', preis: 400, zeigt: 'die Gene für Farbe und Schimmer', ort: 'labor', stellplaetze: 2, amEi: true },
+  blutprobenkasten: { id: 'blutprobenkasten', name: 'Blutprobenkasten', preis: 350, zeigt: 'wer Erbkrankheiten verdeckt trägt', ort: 'labor', stellplaetze: 1, amEi: true },
+  erbfolgeAbakus: { id: 'erbfolgeAbakus', name: 'Erbfolge-Abakus', preis: 600, zeigt: 'mögliche Kinder einer Verpaarung', ort: 'labor', stellplaetze: 2, amEi: false },
+  schierlampe: { id: 'schierlampe', name: 'Schierlampe', preis: 250, zeigt: 'Geschlecht, Vitalität und Element schon im Ei', ort: 'bruthaus', stellplaetze: 0, amEi: true },
+  knochenleuchte: { id: 'knochenleuchte', name: 'Knochenleuchte', preis: 450, zeigt: 'das Potenzial eines Drachen', ort: 'labor', stellplaetze: 2, amEi: true },
+  musterlinse: { id: 'musterlinse', name: 'Musterlinse', preis: 350, zeigt: 'die Gene für das Muster', ort: 'labor', stellplaetze: 1, amEi: true },
+  skelettspiegel: { id: 'skelettspiegel', name: 'Skelettspiegel', preis: 400, zeigt: 'die Gene für Körperbau und Kopf, auch verdeckte', ort: 'labor', stellplaetze: 2, amEi: true },
 };
 
 /** Loci, die das Pigmentprisma zeigt. */

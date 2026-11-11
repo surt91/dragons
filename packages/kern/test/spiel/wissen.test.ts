@@ -96,7 +96,7 @@ describe('Geräte und Wissenschaftler', () => {
     const { s } = gestuetMitTraeger();
     let t = kaufeGeraet(kaufeGeraet(kaufeGeraet(s, 'messstand'), 'pigmentprisma'), 'erbfolgeAbakus');
     expect(belegteStellplaetze(t)).toBe(6);
-    expect(pruefeGeraetekauf(t, 'blutprobenkasten')).toMatch(/Stellplätze/);
+    expect(pruefeGeraetekauf(t, 'blutprobenkasten')).toMatch(/nicht genug Platz/);
     expect(() => kaufeGeraet(t, 'blutprobenkasten')).toThrow(/Labor/);
     // Die Schierlampe steht im Bruthaus.
     t = kaufeGeraet(t, 'schierlampe');

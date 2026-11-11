@@ -60,8 +60,8 @@ export function mitBindung(d: Drache, wert: number, woche: number): { drache: Dr
   const nachher = bindungsstufeDef(neu);
   let x: Drache = { ...d, bindung: neu };
   if (nachher.ab <= vorher.ab) return { drache: x, ereignis: null };
-  const text = `${d.rufname} und du: Bindungsstufe „${nachher.name}“ erreicht.`;
-  x = mitLebensbuch(x, { woche, art: 'bindung', text: `Bindungsstufe „${nachher.name}“ erreicht.` });
+  const text = `${d.rufname} und du seid jetzt „${nachher.name}“.`;
+  x = mitLebensbuch(x, { woche, art: 'bindung', text: `Bindung „${nachher.name}“ erreicht.` });
   for (const stufe of ['verbunden', 'seelenband'] as const) {
     const ab = BINDUNGSSTUFEN.find((b) => b.stufe === stufe)!.ab;
     if (neu >= ab && d.bindung < ab && !(x.bindungsmomente ?? []).some((m) => m.stufe === stufe)) {
@@ -225,7 +225,8 @@ export function deckeAuf(d: Drache, was: Verborgenes, woche: number, quelle: Auf
     { ...d, vorlieben: { ...d.vorlieben, aufgedeckt: { ...d.vorlieben.aufgedeckt, [v]: aufdeckung } } },
     { woche, art: 'vorliebe', text: `${VORLIEBE_TEXT[v]}: ${wert}.` },
   );
-  const text = v === 'abneigung' ? `${d.rufname} mag ${wert} nicht.` : `${VORLIEBE_TEXT[v]} von ${d.rufname}: ${wert}.`;
+  const text = v === 'abneigung' ? `${d.rufname} mag ${wert} nicht.`
+    : v === 'lieblingsfutter' ? `${d.rufname} frisst am liebsten ${wert}.` : `${d.rufname} liebt das ${wert}.`;
   return { drache: x, ereignis: { art: 'entdeckung', text, drachenId: d.id } };
 }
 
@@ -291,12 +292,12 @@ export function pruefeName(stand: Spielstand, drachenId: string, name: string): 
   const d = stand.drachen[drachenId];
   if (!d || (d.status !== 'stall' && d.status !== 'ruhestand')) return 'Der Drache gehört nicht zum Gestüt.';
   const n = bereinige(name);
-  if (n.length < 2) return 'Der Name ist zu kurz (mindestens 2 Zeichen).';
-  if (n.length > 20) return 'Der Name ist zu lang (höchstens 20 Zeichen).';
-  if (!NAME_MUSTER.test(n)) return 'Erlaubt sind Buchstaben, Leerzeichen, Bindestrich und Apostroph.';
+  if (n.length < 2) return 'Der Name braucht mindestens 2 Zeichen.';
+  if (n.length > 20) return 'Der Name darf höchstens 20 Zeichen haben.';
+  if (!NAME_MUSTER.test(n)) return 'Erlaubt sind nur Buchstaben, Leerzeichen, Bindestrich und Apostroph.';
   const vergeben = Object.values(stand.drachen).some((x) =>
     x.id !== drachenId && (x.status === 'stall' || x.status === 'ruhestand') && x.rufname.toLocaleLowerCase('de') === n.toLocaleLowerCase('de'));
-  if (vergeben) return `Im Gestüt gibt es schon einen Drachen namens ${n}.`;
+  if (vergeben) return `Es gibt schon einen Drachen namens ${n}.`;
   return null;
 }
 
@@ -306,7 +307,7 @@ export function benenneDrache(stand: Spielstand, drachenId: string, name: string
   if (grund) throw new Spielfehler('ungueltigerName', grund);
   const d = eigenerDrache(stand, drachenId);
   const rufname = bereinige(name);
-  const text = d.benannt ? `Heißt jetzt ${rufname} (vorher ${d.rufname}).` : `Bekommt den Namen ${rufname}.`;
+  const text = d.benannt ? `Heißt jetzt ${rufname}, vorher ${d.rufname}.` : `Bekommt den Namen ${rufname}.`;
   return mitDrache(stand, mitLebensbuch(
     { ...d, rufname, name: vollerName(stand, d, rufname), benannt: true },
     { woche: stand.woche, art: 'namensgebung', text },
@@ -321,7 +322,7 @@ export function pruefeRuhestand(stand: Spielstand, drachenId: string): string | 
   if (!d || d.status !== 'stall') return d?.status === 'ruhestand' ? `${d.rufname} ist schon im Ruhestand.` : 'Der Drache ist nicht im Stall.';
   const phase = lebensphase(d, stand.woche);
   if (phase !== 'alt' && alterInWochen(d, stand.woche) < LEBEN.ruhestandAbJahre * WOCHEN_JE_JAHR) {
-    return `${d.rufname} ist noch zu jung für den Ruhestand (ab ${LEBEN.ruhestandAbJahre} Jahren oder im Alter).`;
+    return `${d.rufname} ist noch zu jung für den Ruhestand.`;
   }
   if (stand.wettbewerb.offeneStarts.some((s) => s.drachenId === drachenId)) return `${d.rufname} ist für einen Wettbewerb genannt.`;
   if (freieWiesenplaetze(stand) <= 0) return 'Auf der Sonnenwiese ist kein Platz frei.';
@@ -369,14 +370,21 @@ export function verabschiede(stand: Spielstand, drachenId: string): { stand: Spi
     { ...d, status: 'verabschiedet' },
     { woche: stand.woche, art: 'abschied', text: `Fliegt mit ${jahre} Jahren ein letztes Mal zur Drachenruh.` },
   ));
+  const vorher = s.zuwendung.frei.length;
   s = gibZuwendungFrei({ ...s, ahnengalerie: [...s.ahnengalerie, eintrag] }, drachenId, `${d.rufname} hat Abschied genommen.`);
-  const titel = d.titel.length > 0 ? ` Seine Titel: ${d.titel.join('; ')}.` : '';
+  const w = d.geschlecht === 'weiblich';
+  const rahmenText = eintrag.rahmen === 'gold' ? 'goldenem' : eintrag.rahmen === 'silber' ? 'silbernem' : 'hölzernem';
   s = schreibeBrief(s, {
     art: 'abschied', absender: 'Stallbursche Jost', betreff: `Abschied von ${d.rufname}`, drachenId: d.id,
-    text: `${d.name} ist heute früh ein letztes Mal aufgestiegen und nach Westen geflogen, zur Drachenruh in den Bergen der Legenden. `
-      + `${jahre} Jahre hat ${d.rufname} im Gestüt gelebt.${titel}\n\nIn der Ahnengalerie hängt jetzt ein Porträt mit ${eintrag.rahmen === 'gold' ? 'goldenem' : eintrag.rahmen === 'silber' ? 'silbernem' : 'hölzernem'} Rahmen.`,
+    text: `${d.name} ist heute früh ein letztes Mal aufgestiegen. ${w ? 'Sie' : 'Er'} fliegt nach Westen, zur Drachenruh in den Bergen der Legenden.`
+      + ` ${jahre} Jahre hat ${d.rufname} bei uns gelebt.${d.titel.length > 0 ? ` Wir sind stolz auf ${w ? 'ihre' : 'seine'} Erfolge.` : ''}`
+      + `\n\nIn der Ahnengalerie hängt jetzt ${w ? 'ihr' : 'sein'} Porträt.`,
+    folgen: [
+      `Porträt mit ${rahmenText} Rahmen in der Ahnengalerie`,
+      ...(s.zuwendung.frei.length > vorher ? ['Ein Schwerpunkt ist frei'] : []),
+    ],
   });
-  return { stand: s, ereignis: { art: 'abschied', text: `${d.name} hat Abschied genommen und fliegt zur Drachenruh.`, drachenId: d.id } };
+  return { stand: s, ereignis: { art: 'abschied', text: `${d.rufname} ist zur Drachenruh geflogen.`, drachenId: d.id } };
 }
 
 /** Porträts der verabschiedeten Drachen (älteste zuerst); das Lebensbuch liefert `sichtbareInfo`. */

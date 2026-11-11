@@ -1,6 +1,7 @@
 /**
  * Halte für „Weiter“ (ADR 0013): Reihenfolge, Schwellen und Texte. Startwerte fürs Balancing.
- * Platzhalter in den Texten: `{name}`, `{festtag}`, `{jahreszeit}`, `{jahr}`, `{geld}`, `{tage}`, `{stufe}`.
+ * Texte nach ADR 0016: ein Satz, höchstens zwölf Wörter, sagt, was ansteht.
+ * Platzhalter in den Texten: `{name}`, `{festtag}`, `{jahreszeit}`, `{jahr}`, `{geld}`, `{stufe}`.
  */
 import type { HaltArt } from '../typen.ts';
 
@@ -19,19 +20,20 @@ export const HALTE = {
 } as const;
 
 export const HALT_TEXTE = {
-  festtag: 'Festtag – {festtag}: Schau und Rennen in allen drei Ligen. Wen nennst du, wen führst du selbst?',
-  meisterschaft: 'Festtag – die Meisterschaft: Schau und Rennen in allen drei Ligen, die Sieger tragen ein Jahr lang den Meistertitel.',
-  jahreszeit: 'Der {jahreszeit} beginnt. Wem widmest du dich in dieser Jahreszeit? Dazu stehen {tage} besondere Tage bereit.',
-  neuesJahr: 'Jahr {jahr} beginnt mit dem Frühling. Wem widmest du dich in dieser Jahreszeit? Dazu stehen {tage} besondere Tage bereit.',
-  geld: 'Die Truhe wird leer: Mit {geld} Gold reicht es nur noch für wenige Wochen.',
-  notunterbringung: 'Im Stall fehlen Boxen – {name} steht in der Notunterbringung.',
+  festtag: 'Festtag {festtag}: Wen nennst du, wen führst du selbst?',
+  meisterschaft: 'Festtag Meisterschaft: Wer holt den Meistertitel?',
+  jahreszeit: 'Der {jahreszeit} beginnt: Plane deine Schwerpunkte.',
+  neuesJahr: 'Jahr {jahr} beginnt: Plane deine Schwerpunkte.',
+  geld: 'Die Truhe wird leer: nur noch {geld} Gold.',
+  notunterbringung: '{name} hat keine Box und steht in der Notunterbringung.',
   phasen: {
     jungdrache: '{name} ist jetzt ein Jungdrache und verlässt das Nest.',
-    halbstarker: '{name} ist jetzt halbstark: Die ersten Eigenheiten zeigen sich, und an Festtagen darf {er} starten.',
-    alt: '{name} ist alt geworden. Auf der Sonnenwiese wäre ein Platz für einen verdienten Ruhestand.',
+    halbstarker: '{name} ist jetzt halbstark und darf an Festtagen starten.',
+    alt: '{name} ist alt und könnte auf die Sonnenwiese ziehen.',
   },
   erwachsen: '{name} ist erwachsen.',
   zuchtreif: '{name} ist jetzt zuchtreif.',
   bindungsmoment: '{name} und du: {stufe}.',
-  schwerpunktFrei: 'Ein Schwerpunkt ist frei geworden.',
+  schwerpunktFrei: 'Ein Schwerpunkt ist frei.',
+  abschied: '{name} ist zur Drachenruh geflogen.',
 } as const;

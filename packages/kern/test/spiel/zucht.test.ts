@@ -59,7 +59,7 @@ describe('Verpaarung', () => {
     expect(lebensphase(s.drachen[erwachsen.id]!, s.woche)).toBe('adult');
     expect(pruefeVerpaarung(s, m, w)).toMatch(/kein Weibchen/);
     expect(pruefeVerpaarung(s, w, w)).toMatch(/selbst/);
-    expect(pruefeVerpaarung(s, erwachsen.id, m)).toMatch(/zuchtreif \(ab einem Jahr\)/);
+    expect(pruefeVerpaarung(s, erwachsen.id, m)).toMatch(/nicht zuchtreif/);
     expect(pruefeVerpaarung(aendereDrache(s, erwachsen.id, { geschluepft: s.woche - 24 }), erwachsen.id, m)).toBeNull();
     expect(pruefeVerpaarung(s, w, lind.id)).toMatch(/Ritual/);
     expect(pruefeVerpaarung(s, w, m)).toBeNull();
@@ -163,7 +163,7 @@ describe('Eier im Bruthaus', () => {
     const preis = Object.keys(gelegt.eier).reduce((x, id) => x + eiPreis(gelegt, id), 0);
     const eins = beendeWoche(gelegt);
     expect(Object.keys(eins.stand.eier)).toHaveLength(n);
-    expect(eins.bericht.ereignisse.filter((e) => e.art === 'warnung' && /an einen Halter/.test(e.text))).toHaveLength(n);
+    expect(eins.bericht.ereignisse.filter((e) => e.art === 'warnung' && /braucht bis nächste Woche ein Nest/.test(e.text))).toHaveLength(n);
     const zwei = beendeWoche(eins.stand);
     expect(Object.keys(zwei.stand.eier)).toHaveLength(0);
     expect(zwei.bericht.ereignisse.filter((e) => e.art === 'eiAbgegeben')).toHaveLength(n);
@@ -185,9 +185,9 @@ describe('Eier im Bruthaus', () => {
     s = bruteAus(s, ids[0]!);
     s = bruteAus(s, ids[1]!);
     expect(freieNester(s)).toBe(0);
-    expect(pruefeAusbrueten(s, ids[2]!)).toMatch(/kein Nest frei/);
+    expect(pruefeAusbrueten(s, ids[2]!)).toMatch(/Kein freies Nest/);
     expect(pruefeAusbrueten(s, ids[0]!)).toMatch(/schon im Nest/);
-    expect(() => bruteAus(s, ids[2]!)).toThrow(/kein Nest/);
+    expect(() => bruteAus(s, ids[2]!)).toThrow(/Kein freies Nest/);
     expect(s.eier[ids[0]!]).toMatchObject({ zustand: 'nest', brutBeginn: s.woche, schlupfWoche: s.woche + 2, bruttemperatur: 30 });
     const nachEiner = wochen(s, 1);
     expect(nachEiner.eier[ids[0]!]).toBeDefined();

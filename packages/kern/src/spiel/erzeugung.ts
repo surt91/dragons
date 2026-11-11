@@ -144,7 +144,7 @@ export function schluepfling(
     eigenheiten: [],
     vorlieben: waehleVorlieben(ph, zufall, eltern),
     praegung: { zuwendung: ei.brutpflege, abwechslung: 0, futter: {} },
-    lebensbuch: [{ woche, art: 'schlupf', text: `Geschlüpft im Bruthaus (${geschlecht === 'weiblich' ? 'Weibchen' : 'Männchen'}).`, bezug: ei.id }],
+    lebensbuch: [{ woche, art: 'schlupf', text: `Als ${geschlecht === 'weiblich' ? 'Weibchen' : 'Männchen'} im Bruthaus geschlüpft.`, bezug: ei.id }],
     planId: null,
     fruchtbarkeitsFaktor: ei.fruchtbarkeitsFaktor,
     ...(ei.ausRitual ? { ausRitual: true } : {}),

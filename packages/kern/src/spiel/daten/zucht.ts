@@ -24,14 +24,14 @@ export interface HalterDef {
  * vermittelt. Ein Halter gibt dem Schlüpfling den Rufnamen, der Zwingername bleibt.
  */
 export const HALTER: readonly HalterDef[] = [
-  { id: 'hollerbusch', name: 'Hanne Hollerbusch', ort: 'Kaltfurt', vorliebe: null, profil: 'Witwe mit großem Kräutergarten; ihre Drachen schlafen zwischen den Beeten.' },
+  { id: 'hollerbusch', name: 'Hanne Hollerbusch', ort: 'Kaltfurt', vorliebe: null, profil: 'Hat einen großen Kräutergarten, ihre Drachen schlafen zwischen den Beeten.' },
   { id: 'imker-bode', name: 'Imker Bode', ort: 'Lindenau', vorliebe: 'schau', profil: 'Hält Bienen und Drachen und führt beide gern auf dem Markt vor.' },
-  { id: 'schmiedin-gerda', name: 'Schmiedin Gerda', ort: 'Eisenbach', vorliebe: 'rennen', profil: 'Braucht einen Drachen fürs Schmiedefeuer und einen fürs Herbstrennen.' },
+  { id: 'schmiedin-gerda', name: 'Schmiedin Gerda', ort: 'Eisenbach', vorliebe: 'rennen', profil: 'Braucht Drachen fürs Schmiedefeuer und fürs Herbstrennen.' },
   { id: 'pfarrer-anselm', name: 'Pfarrer Anselm', ort: 'Heiligenbronn', vorliebe: null, profil: 'Lässt die Drachen im Pfarrgarten weiden und liest ihnen abends vor.' },
-  { id: 'familie-moosgrund', name: 'Familie Moosgrund', ort: 'Moosgrund', vorliebe: null, profil: 'Fünf Kinder, ein Hof, viel Platz – jeder Drache hat hier eine Patin.' },
-  { id: 'kapitaenin-wiebke', name: 'Kapitänin Wiebke Strand', ort: 'Salzhafen', vorliebe: 'rennen', profil: 'Ehemals zur See; ihre Drachen fliegen jeden Morgen die Küste ab.' },
+  { id: 'familie-moosgrund', name: 'Familie Moosgrund', ort: 'Moosgrund', vorliebe: null, profil: 'Fünf Kinder, ein großer Hof, und jeder Drache hat eine Patin.' },
+  { id: 'kapitaenin-wiebke', name: 'Kapitänin Wiebke Strand', ort: 'Salzhafen', vorliebe: 'rennen', profil: 'Fuhr früher zur See, ihre Drachen fliegen jeden Morgen die Küste ab.' },
   { id: 'gaertner-ole', name: 'Hofgärtner Ole', ort: 'Schloss Rosenhag', vorliebe: 'schau', profil: 'Pflegt die Schlossdrachen so sorgfältig wie die Rosen.' },
-  { id: 'lehrerin-mathilde', name: 'Dorflehrerin Mathilde', ort: 'Birkenried', vorliebe: 'schau', profil: 'Ihre Schulklasse hilft beim Striegeln; zur Dorfschau kommt die ganze Klasse mit.' },
+  { id: 'lehrerin-mathilde', name: 'Dorflehrerin Mathilde', ort: 'Birkenried', vorliebe: 'schau', profil: 'Ihre Schulklasse hilft beim Striegeln und kommt zu jeder Schau mit.' },
   { id: 'postmeister-fritz', name: 'Postmeister Fritz', ort: 'Wegscheid', vorliebe: 'rennen', profil: 'Träumt von der Drachenpost und trainiert dafür jeden Tag.' },
 ];
 
@@ -145,10 +145,10 @@ export interface BemerkenswerteMutationDef {
 
 /** Mögliche bemerkenswerte Mutationen (sichtbar schon bei Mischerbigen); gewählt wird nur, was das Ei sichtbar ändert. */
 export const BEMERKENSWERTE_MUTATIONEN: readonly BemerkenswerteMutationDef[] = [
-  { locus: 'SCHUP', allel: 'kristall', gewicht: 3, name: 'Kristallschuppen', text: 'Die Schuppen schimmern wie Kristall – eine seltene Mutation.' },
-  { locus: 'MEL', allel: 'melano', gewicht: 2, name: 'Schwärzling', text: 'Ungewöhnlich dunkel gefärbt (Melanismus) – eine seltene Mutation.' },
-  { locus: 'IRI', allel: 'opal', gewicht: 2, name: 'Opalschimmer', text: 'Ein Opalschimmer liegt auf den Schuppen – eine seltene Mutation.' },
-  { locus: 'CREST', allel: 'praechtig', gewicht: 1, name: 'Prachtkamm', text: 'Ein prächtiger Kopfkamm wächst heran – eine seltene Mutation.' },
+  { locus: 'SCHUP', allel: 'kristall', gewicht: 3, name: 'Kristallschuppen', text: 'Die Schuppen schimmern wie Kristall.' },
+  { locus: 'MEL', allel: 'melano', gewicht: 2, name: 'Schwärzling', text: 'Die Schuppen sind ungewöhnlich dunkel.' },
+  { locus: 'IRI', allel: 'opal', gewicht: 2, name: 'Opalschimmer', text: 'Ein Opalschimmer liegt auf den Schuppen.' },
+  { locus: 'CREST', allel: 'praechtig', gewicht: 1, name: 'Prachtkamm', text: 'Ein prächtiger Kopfkamm wächst heran.' },
 ];
 
 // ---------------------------------------------------------------- Farbschlag (ADR 0011)

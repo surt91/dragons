@@ -167,20 +167,20 @@ export function pruefePartner(stand: Spielstand, vaterId: string): string | null
   const art = partnerArt(stand, vaterId);
   if (art === null) {
     const v = stand.drachen[vaterId];
-    return v ? `${v.name} kann nicht decken.` : 'Diesen Deckrüden bietet der Verband in dieser Jahreszeit nicht an.';
+    return v ? `${v.rufname} kann nicht decken.` : 'Diesen Deckrüden gibt es in dieser Jahreszeit nicht.';
   }
   if (art === 'eigen') return null;
   const gebuehr = partnerGebuehr(stand, vaterId);
   if (art === 'rueckdeckung') {
     const v = stand.drachen[vaterId]!;
-    if (!stand.zucht.zuchtbuch.includes(v.id)) return `${v.rufname} ist nicht im Zuchtbuch eingetragen – nur eingetragene Halter-Tiere decken.`;
-    if (v.geschlecht !== 'maennlich') return `${v.rufname} ist kein Männchen; Halter-Weibchen legen nicht für das Gestüt.`;
-    if (!istZuchtreif(v, stand.woche)) return `${v.rufname} ist noch nicht zuchtreif (ab einem Jahr).`;
-    if (rueckdeckungenImJahr(stand) >= RUECKDECKUNG.jeJahr) return `In diesem Jahr gab es schon ${RUECKDECKUNG.jeJahr} Rückdeckungen.`;
+    if (!stand.zucht.zuchtbuch.includes(v.id)) return `${v.rufname} steht nicht im Zuchtbuch.`;
+    if (v.geschlecht !== 'maennlich') return `${v.rufname} ist kein Männchen.`;
+    if (!istZuchtreif(v, stand.woche)) return `${v.rufname} ist noch nicht zuchtreif.`;
+    if (rueckdeckungenImJahr(stand) >= RUECKDECKUNG.jeJahr) return `Dieses Jahr gab es schon ${RUECKDECKUNG.jeJahr} Rückdeckungen.`;
   } else if (deckruedGenutzt(stand, vaterId)) {
     return 'Dieser Deckrüde hat in dieser Jahreszeit schon gedeckt.';
   }
-  if (stand.gestuet.geld < gebuehr) return `Für die Deckgebühr fehlen ${Math.ceil(gebuehr - stand.gestuet.geld)} Gold.`;
+  if (stand.gestuet.geld < gebuehr) return `Für die Deckgebühr fehlen dir ${Math.ceil(gebuehr - stand.gestuet.geld)} Gold.`;
   return null;
 }
 

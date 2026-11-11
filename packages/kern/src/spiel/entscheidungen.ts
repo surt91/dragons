@@ -39,7 +39,7 @@ export function offeneEntscheidungen(stand: Spielstand): OffeneEntscheidung[] {
   for (const e of Object.values(stand.eier).filter((x) => x.zustand === 'gelagert').sort((a, b) => idNummer(a.id) - idNummer(b.id))) {
     const frist = e.gelegt + BRUT.lagerWochen - 1;
     const mutter = stand.drachen[e.mutter]?.rufname ?? e.mutter;
-    liste.push({ art: 'eiLagert', text: `Ein Ei von ${mutter} wartet: ins Nest oder an einen Halter?`, bezug: e.id, frist, dringend: dringend(frist) });
+    liste.push({ art: 'eiLagert', text: `Ein Ei von ${mutter} wartet: ins Nest oder zu einem Halter?`, bezug: e.id, frist, dringend: dringend(frist) });
   }
   const eigene = eigeneDrachen(stand).sort((a, b) => idNummer(a.id) - idNummer(b.id));
   for (const d of eigene.filter((x) => !x.benannt)) {
@@ -48,7 +48,7 @@ export function offeneEntscheidungen(stand: Spielstand): OffeneEntscheidung[] {
   for (const d of eigene.filter((x) => x.status === 'stall' && x.kinderstube && stand.woche - x.geschluepft >= ERWACHSEN_AB_WOCHE)) {
     const frist = kinderstubeEntscheidungBis(d) - 1;
     liste.push({
-      art: 'kinderstube', text: `${d.name} ist erwachsen: behalten, an einen Halter vermitteln oder verkaufen?`, bezug: d.id, frist, dringend: dringend(frist),
+      art: 'kinderstube', text: `${d.rufname} ist erwachsen: behalten, vermitteln oder verkaufen?`, bezug: d.id, frist, dringend: dringend(frist),
     });
   }
   const maenner = [
@@ -60,18 +60,18 @@ export function offeneEntscheidungen(stand: Spielstand): OffeneEntscheidung[] {
     const partner = maenner.filter((m) => pruefeVerpaarung(stand, w.id, m) === null);
     if (partner.length === 0) continue;
     liste.push({
-      art: 'verpaarung', text: `${w.name} ist legebereit (${partner.length === 1 ? 'ein möglicher Partner' : `${partner.length} mögliche Partner`}).`,
+      art: 'verpaarung', text: `${w.rufname} ist legebereit.`,
       bezug: w.id, frist: null, dringend: false,
     });
   }
   for (const b of stand.post.filter((x) => x.art === 'schlupfbrief' && !x.gelesen && x.drachenId)) {
     const d = stand.drachen[b.drachenId!];
     if (!d || d.status !== 'halter' || stand.zucht.zuchtbuch.includes(d.id)) continue;
-    liste.push({ art: 'zuchtbuch', text: `Schlupfbrief: ${d.name} – ins Zuchtbuch eintragen?`, bezug: b.id, frist: null, dringend: false });
+    liste.push({ art: 'zuchtbuch', text: `${d.rufname} ist bei einem Halter geschlüpft: ins Zuchtbuch eintragen?`, bezug: b.id, frist: null, dringend: false });
   }
   for (const f of farbschlagFortschritt(stand).filter((x) => x.bereit)) {
     liste.push({
-      art: 'farbschlag', text: `Farbschlag „${f.auspraegung}“ (${f.merkmal}) scheint anmeldbar.`, bezug: `${f.art}:${f.locus}:${f.allel}`,
+      art: 'farbschlag', text: `Der Farbschlag „${f.auspraegung}“ lässt sich wohl anmelden.`, bezug: `${f.art}:${f.locus}:${f.allel}`,
       frist: null, dringend: false,
     });
   }

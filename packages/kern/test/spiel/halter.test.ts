@@ -184,7 +184,7 @@ describe('Vermittlung an einen Halter', () => {
 describe('Zuchtbuch (ADR 0012)', () => {
   it('eintragen und austragen mit Prüfung: nur Halter-Tiere aus eigener Zucht, höchstens zwölf, Gebühr', () => {
     let { s, w } = paar(9);
-    expect(pruefeEintragung(s, w)).toMatch(/bei einem Halter/);
+    expect(pruefeEintragung(s, w)).toMatch(/bei Haltern/);
     const ids: string[] = [];
     for (let i = 0; i < ZUCHTBUCH.plaetze + 1; i++) {
       const t = halterTier(s, i % 2 ? 'weiblich' : 'maennlich');
@@ -219,7 +219,8 @@ describe('Zuchtbuch (ADR 0012)', () => {
     s = { ...s, woche: 23 };
     const r = beendeWoche(s);
     expect(r.bericht.finanzen.verbandsgebuehr).toBe(2 * KOSTEN.verbandsgebuehr + 2 * ZUCHTBUCH.gebuehrJeJahr);
-    expect(r.bericht.ereignisse.find((e) => e.art === 'neuesJahr')!.text).toMatch(/2 Tiere im Zuchtbuch/);
+    expect(r.bericht.ereignisse.find((e) => e.art === 'neuesJahr')!.text).toMatch(new RegExp(`${r.bericht.finanzen.verbandsgebuehr} Gold`));
+    expect(r.stand.post.find((b) => b.art === 'verband' && b.betreff.startsWith('Jahresbeitrag'))!.folgen).toContain('2 Zuchttiere im Stall, 2 Tiere im Zuchtbuch');
   });
 
   it('Halter schreiben ein- bis zweimal im Jahr über Erfolge (Ruf +1); bessere Anlagen schreiben öfter', () => {

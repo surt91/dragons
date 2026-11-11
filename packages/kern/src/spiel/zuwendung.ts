@@ -30,12 +30,12 @@ import {
 /** Prüft, ob ein Schwerpunkt gerade wirken kann (Ziel, Tätigkeit, Disziplin, Alter); Grund oder `null`. */
 export function pruefeSchwerpunktZiel(stand: Spielstand, sp: Schwerpunkt): string | null {
   const def = TAETIGKEITEN[sp.taetigkeit];
-  if (!def || def.art !== 'schwerpunkt') return 'Diese Tätigkeit ist kein Schwerpunkt (trainieren, pflegen oder spielen).';
+  if (!def || def.art !== 'schwerpunkt') return 'Diese Tätigkeit ist kein Schwerpunkt.';
   const d = stand.drachen[sp.ziel];
   if (!d || !istEigen(d)) return 'Der Drache gehört nicht zum Gestüt.';
   if (sp.taetigkeit === 'trainieren') {
     if (!sp.disziplin || !(sp.disziplin in TRAINING)) return 'Bitte eine Disziplin zum Trainieren wählen.';
-    if (d.status === 'ruhestand') return `${d.rufname} genießt den Ruhestand und trainiert nicht mehr.`;
+    if (d.status === 'ruhestand') return `${d.rufname} trainiert im Ruhestand nicht mehr.`;
     if (trainingsFaktor(lebensphase(d, stand.woche)) <= 0) return `${d.rufname} ist noch zu jung zum Trainieren.`;
   }
   return null;
@@ -44,7 +44,7 @@ export function pruefeSchwerpunktZiel(stand: Spielstand, sp: Schwerpunkt): strin
 /** Prüft, ob Platz `platz` (0–4) auf `sp` gesetzt werden kann (`null` = Platz freigeben); Grund oder `null`. */
 export function pruefeSchwerpunkt(stand: Spielstand, platz: number, sp: Schwerpunkt | null): string | null {
   if (!(Number.isInteger(platz) && platz >= 0 && platz < SCHWERPUNKTE_JE_JAHRESZEIT)) {
-    return `Es gibt ${SCHWERPUNKTE_JE_JAHRESZEIT} Schwerpunkte (Platz 1 bis ${SCHWERPUNKTE_JE_JAHRESZEIT}).`;
+    return `Es gibt nur Platz 1 bis ${SCHWERPUNKTE_JE_JAHRESZEIT}.`;
   }
   return sp ? pruefeSchwerpunktZiel(stand, sp) : null;
 }

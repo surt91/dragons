@@ -218,12 +218,12 @@ describe('Namensgebung und Lebensbuch', () => {
     const kind = fuegeTierHinzu(s, { geschlecht: 'weiblich', alter: 0, aenderung: { benannt: false, rufname: 'Schlüpfling', name: 'Schlüpfling AS-1', herkunft: 'zucht' } });
     const anderer = fuegeTierHinzu(kind.stand, { geschlecht: 'maennlich', aenderung: { rufname: 'Glimmer' } });
     s = anderer.stand;
-    expect(pruefeName(s, kind.id, 'X')).toMatch(/zu kurz/);
-    expect(pruefeName(s, kind.id, 'A'.repeat(21))).toMatch(/zu lang/);
+    expect(pruefeName(s, kind.id, 'X')).toMatch(/mindestens 2/);
+    expect(pruefeName(s, kind.id, 'A'.repeat(21))).toMatch(/höchstens 20/);
     expect(pruefeName(s, kind.id, 'Funk3l')).toMatch(/Buchstaben/);
     expect(pruefeName(s, kind.id, 'glimmer')).toMatch(/schon einen Drachen/);
     expect(pruefeName(s, kind.id, '  Bärbel  Ölfeuer ')).toBeNull();
-    expect(() => benenneDrache(s, kind.id, '1')).toThrow(/zu kurz/);
+    expect(() => benenneDrache(s, kind.id, '1')).toThrow(/mindestens 2/);
     s = benenneDrache(s, kind.id, '  Bärbel  Ölfeuer ');
     const d = s.drachen[kind.id]!;
     expect(d).toMatchObject({ rufname: 'Bärbel Ölfeuer', name: 'Bärbel Ölfeuer vom Aschenhorst', benannt: true });

@@ -69,7 +69,9 @@ describe('Schwerpunkte planen', () => {
       { taetigkeit: 'spielen', ziel: 'D1' }, { taetigkeit: 'spielen', ziel: 'D2' },
       { taetigkeit: 'pflegen', ziel: 'D1' }, { taetigkeit: 'pflegen', ziel: 'D2' }, null,
     ]);
-    expect(s.post[0]!.text).toMatch(/fünf Schwerpunkte.*drei besondere Tage/s);
+    const willkommen = s.post[0]!;
+    expect(willkommen.art).toBe('mitteilung');
+    for (const id of ['D1', 'D2']) expect(willkommen.text).toContain(s.drachen[id]!.rufname);
   });
 
   it('Boxansicht: Schwerpunkte und besondere Tage mit Grund; am Ei nur Brutpflege', () => {

@@ -123,16 +123,11 @@ export function neuesSpiel(seed: number, optionen: NeuesSpielOptionen = {}): Spi
   const v = stand.drachen[vater]!;
   stand = schreibeBrief(stand, {
     art: 'mitteilung', absender: ABSENDER.stallbursche, betreff: 'Willkommen im Gestüt',
-    text: `Willkommen auf dem ${name}! ${m.rufname} und ${v.rufname}, unsere beiden Funkendrachen, stehen im Stall, `
-      + `und im Bruthaus liegt ihr erstes Ei im Nest. In etwa ${brutdauer(t)} Wochen schlüpft es – dann braucht der Kleine einen Namen.\n\n`
-      + 'In jeder Jahreszeit verteilst du fünf Schwerpunkte auf die Drachen – trainieren, pflegen oder spielen –, und sie wirken '
-      + 'jede Woche, bis du sie umstellst. Dazu hast du drei besondere Tage: für einen Ausflug, zum Üben einer Technik, '
-      + 'zur Schauvorbereitung oder für die Brutpflege. Um Futter und Stall kümmere ich mich.\n\n'
-      + 'Drück einfach auf „Weiter“: Die Zeit läuft, bis etwas deine Entscheidung braucht.\n\nAm Anschlagbrett hängen die Festtage: acht im Jahr, das erste schon nächste Woche. '
-      + 'In der Dorfliga können unsere beiden gut mithalten; in die Regionalliga kommen wir, wenn sich unser Name herumspricht.\n\n'
-      + 'Eier, die wir nicht selbst ausbrüten, nehmen gern Halter aus der Gegend – sie schreiben, wenn etwas schlüpft.\n\n'
-      + `Schau dir die Farbe der beiden an: ${m.rufname} und ${v.rufname} sind golden, aber ihre Eltern waren bernsteinfarben und zitronengelb. `
-      + 'Mal sehen, welche Farbe ihre Kinder bekommen. Und der Händler meinte, in der Linie habe es einmal einen weißen Drachen gegeben.',
+    text: `Willkommen auf dem ${name}! ${m.rufname} und ${v.rufname}, unsere beiden Funkendrachen, stehen schon im Stall. `
+      + `Im Bruthaus liegt ihr erstes Ei, in etwa ${brutdauer(t)} Wochen schlüpft es.\n\n`
+      + 'Die beiden sind golden, ihre Eltern waren es nicht. Welche Farbe die Kleinen wohl bekommen? '
+      + 'Der Händler meint, in der Linie gab es einmal einen weißen Drachen.\n\n'
+      + 'Drück auf „Weiter“, wenn du bereit bist.',
   });
 
   const marktStrom = zufallsstrom(stand);

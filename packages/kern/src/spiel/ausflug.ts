@@ -39,7 +39,7 @@ export interface AusflugszielInfo {
 function drachenGrund(stand: Spielstand, drachenId: string): string | null {
   const d = stand.drachen[drachenId];
   if (!d || !istEigen(d)) return 'Der Drache gehört nicht zum Gestüt.';
-  if (!AUSFLUG.abPhasen.includes(lebensphase(d, stand.woche))) return `${d.rufname} ist noch zu klein für einen Ausflug – ein Tag Brutpflege passt besser.`;
+  if (!AUSFLUG.abPhasen.includes(lebensphase(d, stand.woche))) return `${d.rufname} ist noch zu klein für einen Ausflug.`;
   return null;
 }
 
@@ -53,7 +53,7 @@ export function pruefeAusflug(stand: Spielstand, drachenId: string, zielId: stri
   if (grund) return grund;
   if (ziel.reiten) {
     const r = reitGrund(stand.drachen[drachenId]!, stand.woche);
-    if (r) return `${ziel.name} erreicht ihr nur im Flug. ${r}`;
+    if (r) return `Nur im Flug: ${r}`;
   }
   return null;
 }

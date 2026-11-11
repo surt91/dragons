@@ -28,7 +28,7 @@ export function kinderstubeEntscheidungBis(d: Pick<Drache, 'geschluepft'>): numb
 /** Prüft, ob ein Jungtier aus der Kinderstube in den Stall zieht (behalten); liefert den Grund oder `null`. */
 export function pruefeBehalten(stand: Spielstand, drachenId: string): string | null {
   const d = stand.drachen[drachenId];
-  if (!d || d.status !== 'stall' || !d.kinderstube) return 'Dieser Drache ist nicht in der Kinderstube.';
+  if (!d || d.status !== 'stall' || !d.kinderstube) return 'Der Drache ist nicht in der Kinderstube.';
   return null;
 }
 
@@ -101,7 +101,7 @@ export function kinderstubeImWochenwechsel(
   if (vorher === 'schluepfling' && nachher === 'jungdrache' && !d.kinderstube && freieKinderstubenPlaetze(stand) > 0) {
     return {
       drache: { ...d, kinderstube: true },
-      ereignis: { art: 'kinderstube', text: `${d.name} verlässt das Nest und zieht in die Kinderstube.`, drachenId: d.id },
+      ereignis: { art: 'kinderstube', text: `${d.rufname} verlässt das Nest und zieht in die Kinderstube.`, drachenId: d.id },
       lebensbuchText: 'Verlässt das Nest und zieht in die Kinderstube.',
     };
   }
@@ -110,7 +110,7 @@ export function kinderstubeImWochenwechsel(
   if (alter === ERWACHSEN_AB_WOCHE) {
     return {
       drache: d,
-      ereignis: { art: 'kinderstube', text: `${d.name} ist erwachsen: behalten, an einen Halter vermitteln oder verkaufen?`, drachenId: d.id },
+      ereignis: { art: 'kinderstube', text: `${d.rufname} wartet in der Kinderstube auf deine Entscheidung.`, drachenId: d.id },
       lebensbuchText: null,
     };
   }
@@ -118,7 +118,7 @@ export function kinderstubeImWochenwechsel(
     const { kinderstube: _, ...rest } = d;
     return {
       drache: mitLebensbuch(rest, { woche, art: 'kinderstube', text: 'Zieht aus der Kinderstube in den Stall.' }),
-      ereignis: { art: 'kinderstube', text: `${d.name} ist aus der Kinderstube in den Stall gezogen.`, drachenId: d.id },
+      ereignis: { art: 'kinderstube', text: `${d.rufname} ist aus der Kinderstube in den Stall gezogen.`, drachenId: d.id },
       lebensbuchText: null,
     };
   }

@@ -8,7 +8,6 @@
  * `beendeWoche` ist der Rechenschritt einer Woche. Die App nutzt `weiter` bzw. `naechsteWoche` (`zeit.ts`): Sie
  * halten an, sammeln den Zeitraum und schreiben beim Halt den Brief über den Zeitraum.
  */
-import { LEBENSPHASEN } from './daten/aufzucht.ts';
 import { BINDUNG, COACH_TRAINING_JE_SKILL, EIGENHEIT_WIRKUNG, LEBEN, STIMMUNG, ZUWENDUNG } from './daten/drachenleben.ts';
 import { KOSTEN } from './daten/wirtschaft.ts';
 import { entwickleDrache } from './aufzucht.ts';
@@ -26,10 +25,10 @@ import { ABSENDER, briefschluss, raeumeEinladungenAuf, schreibeBrief } from './p
 import { type Zuwendung, eigenheitTrainingsFaktor, werteZuwendungAus } from './zuwendung.ts';
 import { schreibeBindungsmomente } from './bindungsmomente.ts';
 import { saisonSchluessel } from './drachenleben.ts';
-import { festtag } from './festtage.ts';
-import { JAHRESWERTUNG, LIGA_REIHENFOLGE, LIGEN, NENNUNGSLIMIT } from './daten/wettbewerb.ts';
+import { type Festtag, festtag, festtagInWoche, imWettbewerb, mitFesttag } from './festtage.ts';
+import { JAHRESWERTUNG, LIGA_REIHENFOLGE, LIGEN } from './daten/wettbewerb.ts';
 import { ARTEN } from '../daten/arten.ts';
-import { festtagInWoche } from './festtage.ts';
+import type { BriefEntwurf } from './post.ts';
 import { ehreGestuete } from './jahreswertung.ts';
 import { archiviereWettbewerb, besterCoach, werteStartAus } from './wettbewerb.ts';
 import { zuchtnotizbuch } from './wissen.ts';
@@ -39,7 +38,11 @@ import { kinderstubeImWochenwechsel } from './kinderstube.ts';
 import { halterBriefe, zuchtbuchGebuehr } from './zuchtbuch.ts';
 import { type Drache, type Ereignis, type Finanzen, type FutterId, type Lebensphase, type Plan, type Spielstand, Spielfehler, type Wochenbericht } from './typen.ts';
 
-const PHASEN_NAMEN = Object.fromEntries(LEBENSPHASEN.map((p) => [p.phase, p.name])) as Record<string, string>;
+/** Satzende für den Phasenwechsel im Bericht: „Elster ist jetzt halbstark.“ */
+const PHASEN_SATZ: Readonly<Record<Lebensphase, string>> = {
+  schluepfling: 'ist geschlüpft', jungdrache: 'ist jetzt ein Jungdrache', halbstarker: 'ist jetzt halbstark',
+  adult: 'ist jetzt erwachsen', alt: 'ist jetzt alt',
+};
 const PHASEN_LEBENSBUCH: Readonly<Record<Lebensphase, string>> = {
   schluepfling: 'Geschlüpft.', jungdrache: 'Wird zum Jungdrachen und zieht in den Stall.', halbstarker: 'Wird halbstark.',
   adult: 'Ist erwachsen.', alt: 'Wird alt.',
@@ -89,6 +92,40 @@ function stimmungsWert(
   return w;
 }
 
+/** „1 Zuchttier“, „3 Zuchttiere“. */
+function anzahlText(n: number, eins: string, mehr: string): string {
+  return `${n} ${n === 1 ? eins : mehr}`;
+}
+
+const RENNEN_SATZ: Readonly<Record<Festtag['strecke'], string>> = {
+  sprint: 'Das Rennen ist ein kurzer Sprint.',
+  langstrecke: 'Das Rennen geht über die Langstrecke.',
+  bergpass: 'Das Rennen führt über den Bergpass.',
+};
+
+/**
+ * Einladung zum Festtag (ADR 0016): kurze Erzählung; Startgebühr, Preisgeld, Zugang und Ruf-Grenze je Liga stehen in
+ * den Folgen.
+ */
+function einladung(fest: Festtag, ruf: number): BriefEntwurf {
+  const folgen = LIGA_REIHENFOLGE.map((liga) => {
+    const l = LIGEN[liga];
+    const v = fest.veranstaltungen.find((x) => x.liga === liga && x.disziplin === 'rennen')!;
+    if (ruf < v.rufMindestens) return `${l.bezeichnung}: ab Ruf ${v.rufMindestens}`;
+    return `${l.bezeichnung}: Startgebühr ${v.startgebuehr} Gold, Sieg ${v.preisgeld[0]} Gold${ruf >= l.rufBis ? ', kein Ruf mehr' : ''}`;
+  });
+  if (fest.klasse === 'art') folgen.push(`Artklassen: ${fest.artklassen.map((a) => ARTEN[a].name).join(', ')}`);
+  const anfang = fest.meisterschaft
+    ? 'Herzlich willkommen zur Meisterschaft! Wer gewinnt, trägt ein Jahr lang den Meistertitel seiner Liga.'
+    : `Herzlich willkommen ${mitFesttag('zu', fest.name)}! Diese Woche gibt es Schau und Rennen in allen drei Ligen.`;
+  const schau = fest.klasse === 'art' ? 'Die Schau ist nach Arten getrennt.' : 'Bei der Schau treten alle Arten gemeinsam an.';
+  return {
+    art: 'einladung', absender: `${ABSENDER.festkomitee} ${fest.name}`, betreff: `Einladung: ${fest.name}`, festtagId: fest.id,
+    text: `${anfang} ${schau} ${RENNEN_SATZ[fest.strecke]}\n\nWir freuen uns auf deine Drachen!`,
+    folgen,
+  };
+}
+
 /** Summe zweier Finanzberichte (Kontostand vom zweiten). */
 export function summeFinanzen(a: Finanzen | null, b: Finanzen): Finanzen {
   if (!a) return b;
@@ -114,8 +151,8 @@ export function beendeWoche(stand: Spielstand): { stand: Spielstand; bericht: Wo
     s = r.stand;
     ereignisse.push({
       art: 'wettbewerb',
-      text: `${s.drachen[start.drachenId]?.name}: Platz ${r.ergebnis.platz} von ${r.ergebnis.teilnehmer} bei „${r.ergebnis.veranstaltung}“ (Personal)`
-        + (r.ergebnis.preisgeld > 0 ? `, ${r.ergebnis.preisgeld} Gold` : ''),
+      text: `Platz ${r.ergebnis.platz} für ${s.drachen[start.drachenId]?.rufname} ${imWettbewerb(r.ergebnis.liga, r.ergebnis.disziplin)}`
+        + (r.ergebnis.preisgeld > 0 ? `, ${r.ergebnis.preisgeld} Gold.` : '.'),
       drachenId: start.drachenId,
     });
   }
@@ -196,8 +233,7 @@ export function beendeWoche(stand: Spielstand): { stand: Spielstand; bericht: Wo
     const kinderstube = kinderstubeImWochenwechsel(s, d, phase, neuePhase, s.woche + 1);
     d = kinderstube.drache;
     if (neuePhase !== phase) {
-      const name = PHASEN_NAMEN[neuePhase] ?? 'alt';
-      ereignisse.push({ art: 'phasenwechsel', text: `${d.name} ist jetzt ${neuePhase === 'alt' ? 'alt' : name}.`, drachenId: d.id });
+      ereignisse.push({ art: 'phasenwechsel', text: `${d.rufname} ${PHASEN_SATZ[neuePhase]}.`, drachenId: d.id });
       d = mitLebensbuch(d, { woche: s.woche + 1, art: 'phasenwechsel', text: kinderstube.lebensbuchText ?? PHASEN_LEBENSBUCH[neuePhase] });
     }
     if (kinderstube.ereignis) ereignisse.push(kinderstube.ereignis);
@@ -206,7 +242,7 @@ export function beendeWoche(stand: Spielstand): { stand: Spielstand; bericht: Wo
       d = { ...d, eigenheiten: waehleEigenheiten(d, ph, festerZufall(s.zufall.seed, `eigenheiten:${d.id}`)) };
     }
     if (!istZuchtreif(d, s.woche) && istZuchtreif(d, s.woche + 1)) {
-      ereignisse.push({ art: 'phasenwechsel', text: `${d.name} ist jetzt zuchtreif.`, drachenId: d.id });
+      ereignisse.push({ art: 'phasenwechsel', text: `${d.rufname} ist jetzt zuchtreif.`, drachenId: d.id });
       d = mitLebensbuch(d, { woche: s.woche + 1, art: 'zuchtreif', text: 'Ist zuchtreif.' });
     }
 
@@ -231,7 +267,7 @@ export function beendeWoche(stand: Spielstand): { stand: Spielstand; bericht: Wo
   const ohneBox = unterbringung(s).notunterbringung.length;
   const notunterbringung = KOSTEN.notunterbringung * ohneBox;
   if (ohneBox > 0) {
-    ereignisse.push({ art: 'warnung', text: `Im Stall fehlen ${ohneBox} ${ohneBox === 1 ? 'Box' : 'Boxen'} (Notunterbringung, ${KOSTEN.notunterbringung} Gold je Tier).` });
+    ereignisse.push({ art: 'warnung', text: ohneBox === 1 ? 'Im Stall fehlt eine Box.' : `Im Stall fehlen ${ohneBox} Boxen.` });
   }
 
   // 5. Neue Woche: Brut (Schlupf, Verfall), Abschied, Jahreszeit, Markt.
@@ -264,15 +300,15 @@ export function beendeWoche(stand: Spielstand): { stand: Spielstand; bericht: Wo
     const zuchttiere = stallDrachen(s).filter((d) => istZuchtreif(d, s.woche)).length;
     const eingetragen = s.zucht.zuchtbuch.length;
     verbandsgebuehr = KOSTEN.verbandsgebuehr * zuchttiere + zuchtbuchGebuehr(s);
-    ereignisse.push({
-      art: 'neuesJahr',
-      text: `Jahr ${neu.jahr} beginnt. Verbandsgebühr für ${zuchttiere} Zuchttiere${eingetragen > 0 ? ` und ${eingetragen} Tiere im Zuchtbuch` : ''}: ${verbandsgebuehr} Gold.`,
-    });
+    ereignisse.push({ art: 'neuesJahr', text: `Jahr ${neu.jahr} beginnt, der Jahresbeitrag kostet ${verbandsgebuehr} Gold.` });
     s = schreibeBrief(s, {
       art: 'verband', absender: ABSENDER.verband, betreff: `Jahresbeitrag für Jahr ${neu.jahr}`,
-      text: `Für ${zuchttiere} Zuchttiere im Gestüt${eingetragen > 0 ? ` und ${eingetragen} eingetragene Tiere bei Haltern` : ''} berechnen wir `
-        + `${verbandsgebuehr} Gold (${KOSTEN.verbandsgebuehr} Gold je Tier). `
-        + `Ruheständler sind beitragsfrei.\n\n${briefschluss('Mit züchterischem Gruß', ABSENDER.verband)}`,
+      text: `Ein neues Zuchtjahr beginnt! Danke, dass du dabei bist. Wir wünschen dir und deinen Drachen ein gutes Jahr.\n\n`
+        + briefschluss('Mit züchterischem Gruß', ABSENDER.verband),
+      folgen: [
+        `Jahresbeitrag ${verbandsgebuehr} Gold`,
+        `${anzahlText(zuchttiere, 'Zuchttier', 'Zuchttiere')} im Stall${eingetragen > 0 ? `, ${anzahlText(eingetragen, 'Tier', 'Tiere')} im Zuchtbuch` : ''}`,
+      ],
     });
   }
   const briefe = halterBriefe(s);
@@ -282,14 +318,14 @@ export function beendeWoche(stand: Spielstand): { stand: Spielstand; bericht: Wo
 
   const markt = marktWoche(s);
   s = markt.stand;
-  if (markt.aufgefrischt) ereignisse.push({ art: 'markt', text: `Der Händler bietet ${s.markt.angebot.length} neue Tiere an.` });
+  if (markt.aufgefrischt) ereignisse.push({ art: 'markt', text: `Der Händler hat ${s.markt.angebot.length} neue Tiere.` });
 
   // 6. Abrechnung; weiche Insolvenz über den Gönner.
   futter = Math.round(futter);
   const ausgaben = futter + unterhalt + personal + notunterbringung + verbandsgebuehr;
   s = { ...s, gestuet: { ...s.gestuet, geld: Math.round((s.gestuet.geld - ausgaben) * 10) / 10 } };
   if (s.gestuet.geld < 0) {
-    ereignisse.push({ art: 'insolvenz', text: `Ein Gönner übernimmt ${-s.gestuet.geld} Gold Schulden – der Ruf leidet.` });
+    ereignisse.push({ art: 'insolvenz', text: `Ein Gönner zahlt ${Math.round(-s.gestuet.geld)} Gold Schulden, dein Ruf leidet.` });
     s = {
       ...s,
       gestuet: { ...s.gestuet, geld: 0, ruf: Math.max(0, s.gestuet.ruf - KOSTEN.goennerRufverlust), goennerHilfen: s.gestuet.goennerHilfen + 1 },
@@ -301,7 +337,7 @@ export function beendeWoche(stand: Spielstand): { stand: Spielstand; bericht: Wo
   for (const [id, n] of erschlossenNachher) {
     const d = s.drachen[id];
     if (n > (erschlossenVorher.get(id) ?? 0) && d && (d.status === 'stall' || d.status === 'ruhestand')) {
-      ereignisse.push({ art: 'notizbuch', text: `Zuchtnotizbuch: neuer Genotyp für ${d.name} erschlossen.`, drachenId: id });
+      ereignisse.push({ art: 'notizbuch', text: `Neues im Zuchtnotizbuch über ${d.benannt ? d.rufname : d.name}.`, drachenId: id });
     }
   }
 
@@ -310,28 +346,7 @@ export function beendeWoche(stand: Spielstand): { stand: Spielstand; bericht: Wo
   s = momente.stand;
   const finanzen: Finanzen = { futter, unterhalt, personal, notunterbringung, verbandsgebuehr, ausgaben, kontostand: s.gestuet.geld };
   const fest = festtagInWoche(s.woche);
-  if (fest) {
-    const ruf = s.gestuet.ruf;
-    const ligen = LIGA_REIHENFOLGE.map((liga) => {
-      const l = LIGEN[liga];
-      const v = fest.veranstaltungen.find((x) => x.liga === liga && x.disziplin === 'rennen')!;
-      const schau = fest.klasse === 'art' ? `${l.schau} in den Artklassen (${fest.artklassen.map((a) => ARTEN[a].name).join(', ')})` : `${l.schau} (offene Klasse)`;
-      return `– ${l.bezeichnung}: ${schau} und ${v.name.replace(`${fest.name}: `, '')}; `
-        + `Startgebühr ${v.startgebuehr} Gold, Preisgelder ${v.preisgeld.join(' / ')} Gold`
-        + (ruf >= v.rufMindestens ? '' : ` (startberechtigt ab Ruf ${v.rufMindestens})`)
-        + (ruf >= l.rufBis ? ` – bringt Ihrem Gestüt keinen Ruf mehr (nur bis Ruf ${l.rufBis})` : '');
-    });
-    s = schreibeBrief(s, {
-      art: 'einladung', absender: `${ABSENDER.festkomitee} ${fest.name}`, betreff: `Einladung: ${fest.name}`, festtagId: fest.id,
-      text: `Diese Woche ist ${fest.meisterschaft ? 'die Meisterschaft – die Sieger tragen ein Jahr lang den Meistertitel ihrer Liga' : `das ${fest.name}`}. Es gibt:
-${ligen.join('\n')}
-
-`
-        + `Jedes Gestüt darf bis zu ${NENNUNGSLIMIT} Drachen nennen, jeden einmal. Einen davon führen Sie selbst, die übrigen Ihr Personal. `
-        + 'Ruf gibt es je Festtag einmal, für den besten Platz Ihres Gestüts.'
-        + (fest.klasse === 'art' ? ' In den Artklassen tritt jeder Drache gegen seine eigene Art an; Mischlinge starten nur in der offenen Klasse.' : ''),
-    });
-  }
+  if (fest) s = schreibeBrief(s, einladung(fest, s.gestuet.ruf));
 
   // 9. Zuwendung: neue Jahreszeit – neue besondere Tage; vergangene Schauvorbereitungen entfallen.
   if (neu.jahreszeit !== datum.jahreszeit) s = { ...s, zuwendung: { ...s.zuwendung, tage: { saison: saisonSchluessel(s.woche), genutzt: [] } } };

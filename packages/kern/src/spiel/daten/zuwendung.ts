@@ -38,16 +38,16 @@ export interface TechnikDef {
 export const TECHNIKEN: Readonly<Record<string, TechnikDef>> = {
   blitzstart: {
     id: 'blitzstart', name: 'Blitzstart', anwendung: { disziplin: 'rennen', strecke: 'sprint' }, anwendungText: 'Rennen auf der Sprintstrecke',
-    beschreibung: 'Aus dem Stand mit zwei kräftigen Flügelschlägen auf volle Fahrt.',
+    beschreibung: 'Mit zwei kräftigen Flügelschlägen aus dem Stand auf volle Fahrt.',
     uebung: [
-      '{name} übt den Absprung auf der Koppel – noch etwas zu früh, aber mit viel Schwung.',
+      '{name} übt den Absprung auf der Koppel. Noch etwas zu früh, aber mit viel Schwung.',
       '{name} trifft den Moment schon öfter. Die Hühner flattern jedes Mal empört davon.',
       '{name} schnellt auf dein Zeichen in die Luft. Der Blitzstart sitzt!',
     ],
   },
   thermikflug: {
     id: 'thermikflug', name: 'Thermikflug', anwendung: { disziplin: 'rennen', strecke: 'langstrecke' }, anwendungText: 'Rennen auf der Langstrecke',
-    beschreibung: 'Warme Aufwinde finden und Kraft sparen.',
+    beschreibung: 'Warme Aufwinde finden und so Kraft sparen.',
     uebung: [
       '{name} kreist über dem Feld und sucht die warme Luft. Noch fällt {er} öfter durch, als {ihm} lieb ist.',
       '{name} findet den ersten Aufwind allein und steigt ohne einen Flügelschlag.',
@@ -58,14 +58,14 @@ export const TECHNIKEN: Readonly<Record<string, TechnikDef>> = {
     id: 'steilkurve', name: 'Steilkurve', anwendung: { disziplin: 'rennen', strecke: 'bergpass' }, anwendungText: 'Rennen über den Bergpass',
     beschreibung: 'Eng um Felsnadeln, ohne Fahrt zu verlieren.',
     uebung: [
-      '{name} umrundet die alte Eiche – weit, aber sauber.',
+      '{name} umrundet die alte Eiche. Weit, aber sauber.',
       '{name} legt sich schon tief in die Kurve. Ein paar Blätter bleiben auf der Strecke.',
-      '{name} zieht so eng um die Eiche, dass dir der Wind die Mütze vom Kopf weht. Die Steilkurve sitzt.',
+      '{name} zieht so eng um die Eiche, dass dir die Mütze davonfliegt. Die Steilkurve sitzt.',
     ],
   },
   standhaltung: {
     id: 'standhaltung', name: 'Standhaltung', anwendung: { disziplin: 'schau', klasse: 'art' }, anwendungText: 'Schauen in der Artklasse',
-    beschreibung: 'Ruhig und gerade stehen, wie es der Standard der Art verlangt.',
+    beschreibung: 'Ruhig und gerade stehen, wie es der Standard verlangt.',
     uebung: [
       '{name} soll still stehen. Nach zehn Atemzügen juckt es aber doch am Schwanz.',
       '{name} steht schon eine ganze Weile ruhig, Kopf hoch, Flügel angelegt.',
@@ -74,7 +74,7 @@ export const TECHNIKEN: Readonly<Record<string, TechnikDef>> = {
   },
   fluegelfaecher: {
     id: 'fluegelfaecher', name: 'Flügelfächer', anwendung: { disziplin: 'schau', klasse: 'offen' }, anwendungText: 'Schauen in der offenen Klasse',
-    beschreibung: 'Die Flügel langsam und gleichmäßig öffnen, damit die Richter die ganze Zeichnung sehen.',
+    beschreibung: 'Die Flügel langsam öffnen, damit die Richter die ganze Zeichnung sehen.',
     uebung: [
       '{name} reißt die Flügel auf wie ein erschrockener Hahn. Das wird noch.',
       '{name} öffnet die Flügel schon ruhiger und hält sie einen Moment.',
@@ -82,8 +82,8 @@ export const TECHNIKEN: Readonly<Record<string, TechnikDef>> = {
     ],
   },
   hallenauftritt: {
-    id: 'hallenauftritt', name: 'Hallenauftritt', anwendung: { disziplin: 'schau', jahreszeit: 'winter' }, anwendungText: 'Schauen im Winter (in der Halle)',
-    beschreibung: 'Gelassen bleiben unter Lampen, Echo und dicht gedrängtem Publikum.',
+    id: 'hallenauftritt', name: 'Hallenauftritt', anwendung: { disziplin: 'schau', jahreszeit: 'winter' }, anwendungText: 'Hallenschauen im Winter',
+    beschreibung: 'Gelassen bleiben bei Lampen, Echo und vielen Zuschauern.',
     uebung: [
       'In der Scheune hallt jedes Geräusch. {name} zuckt bei jedem Eimer zusammen.',
       '{name} schaut sich die Laternen schon neugierig an, statt sich zu ducken.',
@@ -125,17 +125,17 @@ export const BRUTPFLEGE_TAG = {
 export const TAG_TEXTE = {
   brutpflegeEi: {
     titel: 'Ein Tag am Nest',
-    text: 'Du wendest das Ei von {mutter} den ganzen Tag, hältst es warm und lauschst. Einmal glaubst du, ein leises Kratzen zu hören.',
+    text: 'Du wendest das Ei von {mutter}, hältst es warm und lauschst. Einmal glaubst du, ein leises Kratzen zu hören.',
   },
   brutpflegeJungtier: {
     titel: 'Ein Tag mit {name}',
-    text: 'Du fütterst {name} den ganzen Tag aus der Hand, trägst {ihn} herum und zeigst {ihm} den Hof. Am Abend schläft {name} auf deinem Schoß ein.',
+    text: 'Du fütterst {name} aus der Hand und zeigst {ihm} den ganzen Hof. Am Abend schläft {er} auf deinem Schoß ein.',
   },
   schauvorbereitung: {
     titel: 'Schauvorbereitung für {festtag}',
     text: [
       'Ihr übt im Ring: still stehen, Kopf hoch, Flügel zeigen. Danach polierst du die Schuppen von {name}, bis sie glänzen.',
-      'Noch ein Tag Feinschliff: Du ölst die Krallen, bürstest die Flügelhaut, und {name} läuft die Runde im Ring schon wie ein alter Hase.',
+      'Noch ein Tag Feinschliff: Du ölst die Krallen und bürstest die Flügelhaut. {name} läuft im Ring schon wie ein alter Hase.',
     ],
   },
   technik: { titel: '{name} übt: {technik}' },

@@ -120,9 +120,9 @@ export function pruefeBrutpflege(stand: Spielstand, zielId: string): string | nu
   const ei = stand.eier[zielId];
   if (ei) return ei.zustand === 'nest' ? null : 'Brutpflege braucht ein Ei im Nest.';
   const d = stand.drachen[zielId];
-  if (!d || d.status !== 'stall') return 'Dieses Ei bzw. dieses Jungtier gibt es nicht im Gestüt.';
+  if (!d || d.status !== 'stall') return 'Dieses Ei oder Jungtier gibt es nicht.';
   if (lebensphase(d, stand.woche) === 'schluepfling' || d.kinderstube) return null;
-  return `${d.rufname} ist kein Jungtier im Nest oder in der Kinderstube mehr.`;
+  return `${d.rufname} ist kein Jungtier mehr.`;
 }
 
 /**
@@ -155,7 +155,7 @@ export function pflegeBrut(stand: Spielstand, zielId: string): { stand: Spielsta
   if (alterInWochen(d, stand.woche) < EIGENHEITEN_AB_WOCHE) d = { ...d, praegung: { ...d.praegung, zuwendung: d.praegung.zuwendung + n } };
   const b = tagesBindung(d, stand.woche, TAETIGKEITEN.brutpflege.bindung * BRUTPFLEGE_TAG.bindungsFaktor);
   let s = mitTagesStimmung(mitDrache(stand, b.drache), d.id, 1);
-  s = nutzeTag(s, 'brutpflege', d.id, `Ein Tag mit ${d.rufname} (Brutpflege).`, d.id);
+  s = nutzeTag(s, 'brutpflege', d.id, `Brutpflege mit ${d.rufname}.`, d.id);
   const fertig = abschliessen(s);
   const t = TAG_TEXTE.brutpflegeJungtier;
   return {
@@ -181,11 +181,11 @@ export function pruefeSchauvorbereitung(stand: Spielstand, drachenId: string): s
   if (typeof d === 'string') return d;
   if (d.status === 'ruhestand') return `${d.rufname} genießt den Ruhestand.`;
   const phase = lebensphase(d, stand.woche);
-  if (phase !== 'halbstarker' && phase !== 'adult' && phase !== 'alt') return `${d.rufname} ist noch zu jung für Wettbewerbe.`;
+  if (phase !== 'halbstarker' && phase !== 'adult' && phase !== 'alt') return `${d.rufname} ist noch zu jung für die Schau.`;
   const f = naechsterFesttag(stand.woche);
-  if (genanntBei(stand, drachenId, f.id)) return `${d.rufname} ist für den Festtag „${f.name}“ schon genannt – die Vorbereitung käme zu spät.`;
+  if (genanntBei(stand, drachenId, f.id)) return `Zu spät: ${d.rufname} ist für „${f.name}“ schon genannt.`;
   const tage = d.schauvorbereitung?.festtag === f.id ? d.schauvorbereitung.tage : 0;
-  if (tage >= SCHAUVORBEREITUNG.maxTage) return `${d.rufname} ist für den Festtag „${f.name}“ schon bestens vorbereitet.`;
+  if (tage >= SCHAUVORBEREITUNG.maxTage) return `${d.rufname} ist für „${f.name}“ schon bestens vorbereitet.`;
   return null;
 }
 
@@ -199,7 +199,7 @@ export function bereiteSchauVor(stand: Spielstand, drachenId: string): { stand: 
   d = { ...d, schauvorbereitung: { festtag: f.id, tage } };
   const b = tagesBindung(d, stand.woche, TAETIGKEITEN.schauvorbereitung.bindung);
   let s = mitTagesStimmung(mitDrache(stand, b.drache), d.id, hatEigenheit(d, 'eitel') ? 2 : 1);
-  s = nutzeTag(s, 'schauvorbereitung', d.id, `Schauvorbereitung mit ${d.rufname} für den Festtag „${f.name}“.`, d.id);
+  s = nutzeTag(s, 'schauvorbereitung', d.id, `Schauvorbereitung mit ${d.rufname} für „${f.name}“.`, d.id);
   const fertig = abschliessen(s);
   const t = TAG_TEXTE.schauvorbereitung;
   return {
@@ -207,7 +207,7 @@ export function bereiteSchauVor(stand: Spielstand, drachenId: string): { stand: 
     ergebnis: {
       art: 'schauvorbereitung', zielId: drachenId, titel: fuelleText(t.titel, d, { festtag: f.name }),
       text: fuelleText(t.text[Math.min(tage, t.text.length) - 1]!, d), bindungsmomente: fertig.bindungsmomente,
-      wirkungen: [`Schau beim Festtag „${f.name}“: +${Math.round(SCHAUVORBEREITUNG.bonusJeTag * tage * 100)} % Basiswert`, `Bindung +${zahlText(b.zuwachs)}`],
+      wirkungen: [`Schau bei „${f.name}“: +${Math.round(SCHAUVORBEREITUNG.bonusJeTag * tage * 100)} % Basiswert`, `Bindung +${zahlText(b.zuwachs)}`],
     },
   };
 }
@@ -272,11 +272,11 @@ export function pruefeTechnik(stand: Spielstand, drachenId: string, technikId: s
   if (typeof d === 'string') return d;
   if (d.status === 'ruhestand') return `${d.rufname} genießt den Ruhestand.`;
   const phase = lebensphase(d, stand.woche);
-  if (phase !== 'halbstarker' && phase !== 'adult' && phase !== 'alt') return `${d.rufname} ist noch zu jung für Techniken (ab halbstark).`;
+  if (phase !== 'halbstarker' && phase !== 'adult' && phase !== 'alt') return `${d.rufname} ist noch zu jung für Techniken.`;
   const fortschritt = d.techniken?.[technikId] ?? 0;
   if (fortschritt >= TECHNIK.tage) return `${d.rufname} beherrscht ${def.name} schon.`;
   if (fortschritt === 0 && aktiveTechniken(d) >= TECHNIK.maxAktiv) {
-    return `${d.rufname} hat schon ${TECHNIK.maxAktiv} Techniken. Für eine neue muss ${d.geschlecht === 'weiblich' ? 'sie' : 'er'} erst eine vergessen.`;
+    return `Erst eine vergessen: ${d.rufname} hat schon ${TECHNIK.maxAktiv} Techniken.`;
   }
   return null;
 }
@@ -312,7 +312,7 @@ export function uebeTechnik(stand: Spielstand, drachenId: string, technikId: str
   if (gelernt) d = mitLebensbuch(d, { woche: stand.woche, art: 'technik', text: `Technik gelernt: ${def.name}.`, bezug: def.id });
   const b = tagesBindung(d, stand.woche, TAETIGKEITEN.technik.bindung);
   let s = mitTagesStimmung(mitDrache(stand, b.drache), d.id, 0.5);
-  s = nutzeTag(s, 'technik', d.id, `${d.rufname} übt ${def.name}${gelernt ? ' – gelernt!' : ` (${fortschritt} von ${TECHNIK.tage}).`}`, d.id);
+  s = nutzeTag(s, 'technik', d.id, gelernt ? `${d.rufname} hat ${def.name} gelernt.` : `${d.rufname} übt ${def.name}, Tag ${fortschritt} von ${TECHNIK.tage}.`, d.id);
   const fertig = abschliessen(s);
   return {
     stand: fertig.stand,
@@ -320,7 +320,7 @@ export function uebeTechnik(stand: Spielstand, drachenId: string, technikId: str
       art: 'technik', zielId: drachenId, titel: fuelleText(TAG_TEXTE.technik.titel, d, { technik: def.name }),
       text: fuelleText(def.uebung[Math.min(fortschritt, def.uebung.length) - 1]!, d), bindungsmomente: fertig.bindungsmomente,
       wirkungen: [
-        gelernt ? `${def.name} gelernt: +${Math.round(TECHNIK.bonus * 100)} % Basiswert bei ${def.anwendungText}` : `${def.name}: ${fortschritt} von ${TECHNIK.tage} Tagen`,
+        gelernt ? `${def.name} gelernt: +${Math.round(TECHNIK.bonus * 100)} % Basiswert bei ${def.anwendungText}` : `${def.name}: Tag ${fortschritt} von ${TECHNIK.tage}`,
         `Erfahrung ${DISZIPLIN_NAMEN[disziplin]} +${zahlText(erfahrung)}`, `Bindung +${zahlText(b.zuwachs)}`,
       ],
     },

@@ -31,7 +31,7 @@ describe('Weiter bis zum nächsten Halt', () => {
     const s = neuesSpiel(1);
     const info = haltInfo(s);
     expect(info.halte.map((h) => [h.art, h.ort, h.entscheidung])).toEqual([['jahreszeit', 'jahreszeitplan', true]]);
-    expect(info.halt!.text).toMatch(/Jahr 1 beginnt mit dem Frühling.*3 besondere Tage/);
+    expect(info.halt!.text).toMatch(/Jahr 1 beginnt.*Schwerpunkte/);
     expect(haltInfo(bestaetigeZuwendung(s)).halte[0]!.erledigt).toBe(true);
     expect(haltInfo(bestaetigeZuwendung(s)).halt).toBeNull();
   });
@@ -41,12 +41,12 @@ describe('Weiter bis zum nächsten Halt', () => {
     const r = weiter(s);
     expect(r.stand.woche).toBe(1);
     expect(r.halt).toMatchObject({ art: 'festtag', ort: 'anschlagbrett', festtagId: 'J1-W2', entscheidung: true });
-    expect(r.halt!.text).toMatch(/Festtag – Frühlingsfest: Schau und Rennen/);
+    expect(r.halt!.text).toMatch(/Festtag Frühlingsfest/);
     expect(r.bericht).toMatchObject({ von: 0, bis: 1, wochen: 1 });
     const brief = r.stand.post.find((b) => b.id === r.bericht.briefId)!;
     expect(brief).toMatchObject({ art: 'zeitraum', absender: 'Stallbursche Jost', betreff: 'Bericht zur Woche 1, Jahr 1' });
-    expect(brief.text).toMatch(/Deine Zuwendung in jeder Woche: .*gespielt/);
-    expect(brief.text).toMatch(/Jetzt steht an:\n– Festtag/);
+    expect(brief.text).not.toMatch(/Zuwendung|Jetzt steht an/);
+    expect(brief.folgen).toEqual([`Ausgaben ${Math.round(r.bericht.finanzen.ausgaben)} Gold`, `In der Truhe ${Math.round(r.stand.gestuet.geld)} Gold`]);
     expect(r.stand.zeit.zeitraum).toMatchObject({ von: 1, wochen: 0, ereignisse: [] });
     expect(haltInfo(r.stand).halt).toMatchObject({ art: 'festtag', erledigt: false });
     // Die Einladung bleibt ein eigener Brief.

@@ -22,16 +22,16 @@ export interface AusflugszielDef {
 
 export const AUSFLUGSZIELE: Readonly<Record<AusflugszielId, AusflugszielDef>> = {
   wald: { id: 'wald', name: 'Wald', richtung: 'in den Wald', reiten: false, beschreibung: 'Moos, Pilze und alte Eichen gleich hinter der Koppel.' },
-  kueste: { id: 'kueste', name: 'Küste', richtung: 'an die Küste', reiten: false, beschreibung: 'Wind, Salz und weiter Strand – einen halben Tag zu Fuß.' },
+  kueste: { id: 'kueste', name: 'Küste', richtung: 'an die Küste', reiten: false, beschreibung: 'Wind, Salz und weiter Strand, einen halben Tag zu Fuß.' },
   bergsee: { id: 'bergsee', name: 'Bergsee', richtung: 'an den Bergsee', reiten: false, beschreibung: 'Klares, kaltes Wasser zwischen Geröll und Latschen.' },
-  ruinen: { id: 'ruinen', name: 'Ruinen', richtung: 'zu den Ruinen', reiten: false, beschreibung: 'Die alte Burg auf dem Hügel, in der früher Drachenreiter lebten.' },
+  ruinen: { id: 'ruinen', name: 'Ruinen', richtung: 'zu den Ruinen', reiten: false, beschreibung: 'Die alte Burg auf dem Hügel, wo früher Drachenreiter lebten.' },
   wolkenkamm: {
     id: 'wolkenkamm', name: 'Wolkenkamm', richtung: 'zum Wolkenkamm', reiten: true,
-    beschreibung: 'Die Gipfel über den Wolken – nur auf dem Rücken eines Drachen zu erreichen.',
+    beschreibung: 'Gipfel über den Wolken, hoch über allen Wegen.',
   },
   nebelinseln: {
     id: 'nebelinseln', name: 'Nebelinseln', richtung: 'zu den Nebelinseln', reiten: true,
-    beschreibung: 'Kleine Inseln draußen im Meer, oft im Nebel verborgen. Hin geht es nur im Flug.',
+    beschreibung: 'Kleine Inseln draußen im Meer, oft im Nebel verborgen.',
   },
 };
 
@@ -110,7 +110,7 @@ export const AUSFLUG_SZENEN: readonly AusflugSzeneDef[] = [
     wahl: [
       {
         text: '{name} schnuppern lassen',
-        ergebnis: { text: 'Unter den Pilzen findet {name} eine Handvoll Waldbeeren und frisst sie dir fast aus der Hand. Den Rest nehmt ihr mit.', futter: 8, stimmung: 1, bindung: 1 },
+        ergebnis: { text: 'Unter den Pilzen findet {name} eine Handvoll Waldbeeren. Fast alle frisst {er} dir aus der Hand, den Rest nehmt ihr mit.', futter: 8, stimmung: 1, bindung: 1 },
       },
       {
         text: 'Gemeinsam Pilze sammeln',
@@ -125,7 +125,7 @@ export const AUSFLUG_SZENEN: readonly AusflugSzeneDef[] = [
     wahl: [
       {
         text: 'Spielen lassen',
-        ergebnis: { text: '{name} jagt das Eichhörnchen um den Baum, ohne es je zu erwischen. Ihr kommt beide außer Atem und bester Laune heim.', stimmung: 2, bindung: 1, aufdecken: 0.4 },
+        ergebnis: { text: '{name} jagt das Eichhörnchen um den Baum und erwischt es nie. Ihr kommt außer Atem und bester Laune heim.', stimmung: 2, bindung: 1, aufdecken: 0.4 },
       },
       {
         text: 'Ruhig weitergehen',
@@ -156,7 +156,7 @@ export const AUSFLUG_SZENEN: readonly AusflugSzeneDef[] = [
     wahl: [
       {
         text: 'Fische fangen lassen',
-        ergebnis: { text: '{name} fischt geschickt in den Pfützen. Den Fang trägst du in einem Eimer heim – genug für ein paar Tage.', futter: 12, stimmung: 1 },
+        ergebnis: { text: '{name} fischt geschickt in den Pfützen. Den Fang trägst du im Eimer heim, genug für ein paar Tage.', futter: 12, stimmung: 1 },
       },
       {
         text: 'Muscheln suchen',
@@ -190,7 +190,7 @@ export const AUSFLUG_SZENEN: readonly AusflugSzeneDef[] = [
       },
       {
         text: 'Nach Geschichten fragen',
-        ergebnis: { text: 'Der Fischer erzählt von Seedrachen, die er als Junge gesehen hat. {name} hört zu, als verstünde {er} jedes Wort.', bindung: 1, aufdecken: 0.35 },
+        ergebnis: { text: 'Der Fischer erzählt von Seedrachen aus seiner Jugend. {name} hört zu, als verstünde {er} jedes Wort.', bindung: 1, aufdecken: 0.35 },
       },
     ],
   }),
@@ -206,7 +206,7 @@ export const AUSFLUG_SZENEN: readonly AusflugSzeneDef[] = [
       },
       {
         text: 'Steine übers Wasser hüpfen lassen',
-        ergebnis: { text: 'Dein Stein hüpft fünfmal. {name} versucht es mit einem Felsbrocken – es spritzt gewaltig, und ihr lacht beide.', stimmung: 1, bindung: 1.5 },
+        ergebnis: { text: 'Dein Stein hüpft fünfmal. {name} versucht es mit einem Felsbrocken. Es spritzt gewaltig, und ihr lacht beide.', stimmung: 1, bindung: 1.5 },
       },
     ],
   }),
@@ -258,12 +258,12 @@ export const AUSFLUG_SZENEN: readonly AusflugSzeneDef[] = [
   }),
   S({
     id: 'ruinen-mosaik', ziel: 'ruinen', titel: 'Das Mosaik im Burghof',
-    text: 'Unter dem Moos im Burghof schimmert ein Mosaik: ein Drache mit ausgebreiteten Flügeln, umringt von Menschen.',
+    text: 'Unter dem Moos im Burghof schimmert ein Mosaik. Es zeigt einen Drachen mit ausgebreiteten Flügeln, umringt von Menschen.',
     passtZu: { eigenheiten: ['sternengucker', 'angeber'] },
     wahl: [
       {
         text: 'Das Moos wegkratzen',
-        ergebnis: { text: 'Stück für Stück kommt das Bild zum Vorschein. {name} stellt sich daneben und hebt den Kopf, genau wie der Drache im Stein.', aufdecken: 0.4, stimmung: 1, erfahrung: { disziplin: 'schau', wert: 1 } },
+        ergebnis: { text: 'Stück für Stück kommt das Bild zum Vorschein. {name} stellt sich daneben und hebt den Kopf wie der Drache im Stein.', aufdecken: 0.4, stimmung: 1, erfahrung: { disziplin: 'schau', wert: 1 } },
       },
       {
         text: 'Abzeichnen und weiterziehen',
@@ -297,14 +297,14 @@ export const AUSFLUG_SZENEN: readonly AusflugSzeneDef[] = [
       },
       {
         text: 'Mit einem Stock spielen',
-        ergebnis: { text: 'Du wirfst einen Stock über den Burghof. {name} bringt ihn zurück – meistens jedenfalls.', bindung: 1.5, stimmung: 1 },
+        ergebnis: { text: 'Du wirfst einen Stock über den Burghof. {name} bringt ihn zurück. Meistens jedenfalls.', bindung: 1.5, stimmung: 1 },
       },
     ],
   }),
   // ------------------------------------------------------------ Wolkenkamm (reitend)
   S({
     id: 'wolkenkamm-aufstieg', ziel: 'wolkenkamm', titel: 'Über den Wolken',
-    text: 'Du sitzt auf dem Rücken von {name}, und ihr steigt durch die Wolken. Oben scheint die Sonne auf ein weißes Meer.',
+    text: 'Du sitzt auf dem Rücken von {name}, und ihr steigt durch die Wolken. Oben liegt ein weißes Meer in der Sonne.',
     passtZu: { wesen: ['ehrgeizig', 'mutig'], beschaeftigung: ['fliegen'] },
     wahl: [
       {
@@ -355,7 +355,7 @@ export const AUSFLUG_SZENEN: readonly AusflugSzeneDef[] = [
     wahl: [
       {
         text: 'Still abwarten',
-        ergebnis: { text: 'Ihr setzt euch still an den Rand. Nach und nach kehren die Möwen zurück, eine landet sogar auf dem Schwanz von {name}.', bindung: 2, aufdecken: 0.4 },
+        ergebnis: { text: 'Ihr setzt euch still an den Rand. Nach und nach kehren die Möwen zurück. Eine landet sogar auf dem Schwanz von {name}.', bindung: 2, aufdecken: 0.4 },
       },
       {
         text: 'Am Strand nach Treibgut suchen',

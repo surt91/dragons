@@ -9,11 +9,11 @@
  * (`gegnerfeld`), die eigenen stehen in `stand.wettbewerb.ergebnisse`. Gewertet sind Festtage vergangener Wochen.
  */
 import { JAHRESWERTUNG, LIGA_REIHENFOLGE, LIGEN, RIVALEN_GESTUETE } from './daten/wettbewerb.ts';
-import { type Veranstaltung, festtageImJahr } from './festtage.ts';
+import { type Veranstaltung, festtageImJahr, ligaImDativ } from './festtage.ts';
 import { kalender } from './grundlagen.ts';
-import { ABSENDER, schreibeBrief } from './post.ts';
+import { ABSENDER, briefschluss, schreibeBrief } from './post.ts';
 import type { Disziplin, Ehrung, Ereignis, Liga, Platzierung, Spielstand } from './typen.ts';
-import { gegnerfeld, ligaRuf, rufDeckelText } from './wettbewerb.ts';
+import { gegnerfeld, ligaRuf, rufDeckelFolge } from './wettbewerb.ts';
 
 export interface GestuetPunkte {
   readonly gestuet: string;
@@ -116,6 +116,7 @@ export function ehreGestuete(stand: Spielstand): { stand: Spielstand; ereignisse
   const { jahr } = kalender(stand.woche);
   const wertung = jahreswertung({ ...stand, woche: stand.woche + 1 }, jahr);
   const ehrungen: Ehrung[] = [];
+  /** Wertungen mit Punkten (nur ob es welche gibt, zählt für den Brief). */
   const zeilen: string[] = [];
   // Ruf der Ehrungen nacheinander, jeweils unter dem Deckel ihrer Liga.
   let rufJetzt = stand.gestuet.ruf;
@@ -142,21 +143,23 @@ export function ehreGestuete(stand: Spielstand): { stand: Spielstand; ereignisse
   };
   const ereignisse: Ereignis[] = [];
   if (zeilen.length > 0) {
-    const rufText = (e: Ehrung) => (e.ruf > 0 ? `, Ruf +${e.ruf}` : e.rufGedeckelt ? ', kein Ruf mehr' : '');
-    const deckel = [...new Set(ehrungen.filter((e) => e.rufGedeckelt).map((e) => rufDeckelText(LIGEN[e.liga].rufBis, e.liga)))].filter((x) => x !== null);
-    const eigenText = ehrungen.length > 0
-      ? `Herzlichen Glückwunsch! Ihr Gestüt wird geehrt:\n${ehrungen.map((e) => `– ${e.rang === 1 ? wertungsTitel(e.liga, e.disziplin) : `${e.rang}. Platz ${LIGEN[e.liga].bezeichnung} ${DISZIPLIN_NAMEN[e.disziplin]}`} (${e.punkte} Punkte): ${e.preisgeld} Gold${rufText(e)}`).join('\n')}`
-        + (deckel.length > 0 ? `\n\n${deckel.join(' ')}` : '')
-      : 'Ihr Gestüt ist in diesem Jahr nicht unter den ersten drei einer Wertung. Im neuen Jahr beginnt die Wertung von vorn.';
+    const name = (e: Ehrung) => (e.rang === 1 ? wertungsTitel(e.liga, e.disziplin) : `Platz ${e.rang}, ${LIGEN[e.liga].bezeichnung} ${DISZIPLIN_NAMEN[e.disziplin]}`);
+    const rufFolge = (e: Ehrung) => (e.ruf > 0 ? `, Ruf +${e.ruf}` : e.rufGedeckelt ? `, ${rufDeckelFolge(e.liga).replace(/^Kein/, 'kein')}` : '');
+    const erste = ehrungen[0];
+    const eigen = !erste ? 'Diesmal ist dein Gestüt nicht dabei. Im neuen Jahr geht es von vorn los – viel Glück!'
+      : ehrungen.length > 1 ? `Herzlichen Glückwunsch: Dein Gestüt wird ${ehrungen.length}-mal geehrt!`
+        : erste.rang === 1 ? `Herzlichen Glückwunsch: Dein Gestüt ist ${wertungsTitel(erste.liga, erste.disziplin)}!`
+          : `Herzlichen Glückwunsch: Dein Gestüt belegt Platz ${erste.rang} ${erste.disziplin === 'schau' ? 'in der Schau' : 'im Rennen'} der ${ligaImDativ(erste.liga)}!`;
     s = schreibeBrief(s, {
       art: 'ehrung', absender: ABSENDER.verband, betreff: `Jahreswertung der Gestüte, Jahr ${jahr}`,
-      text: `Der Verband ehrt die besten Gestüte des Jahres ${jahr}:\n${zeilen.join('\n')}\n\n${eigenText}`,
+      text: `Das Jahr ${jahr} ist vorbei, und der Verband ehrt die besten Gestüte. ${eigen}\n\n${briefschluss('Mit züchterischem Gruß', ABSENDER.verband)}`,
+      ...(ehrungen.length > 0 ? { folgen: ehrungen.map((e) => `${name(e)}: ${e.preisgeld} Gold${rufFolge(e)}`) } : {}),
     });
     ereignisse.push({
       art: 'wettbewerb',
       text: ehrungen.length > 0
-        ? `Jahreswertung: Ehrung in ${ehrungen.length} ${ehrungen.length === 1 ? 'Wertung' : 'Wertungen'}, ${preisgeld} Gold${ruf > 0 ? ` und Ruf +${ruf}` : ''}.`
-        : 'Jahreswertung: Der Verband hat die besten Gestüte geehrt.',
+        ? `Ehrung in der Jahreswertung: ${preisgeld} Gold${ruf > 0 ? ` und Ruf +${ruf}` : ''}.`
+        : 'Der Verband hat die besten Gestüte des Jahres geehrt.',
     });
   }
   return { stand: s, ereignisse };

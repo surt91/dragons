@@ -37,12 +37,12 @@ describe('Farbschlag (ADR 0011)', () => {
     let { s, k2 } = linie('ALB', 'a');
     const anmeldung = { art: 'funkendrache' as const, locus: 'ALB', allel: 'a', name: 'Schneegold' };
     // Das Halter-Tier zählt erst eingetragen (Prüfung nach dem Wissen des Spielers).
-    expect(pruefeFarbschlag(s, anmeldung)).toMatch(/Nach deinem Wissen .*ein reinerbiges Tier mehr/);
+    expect(pruefeFarbschlag(s, anmeldung)).toMatch(/Nach deinem Wissen .*ein reinerbiges Tier/);
     s = trageInZuchtbuchEin(s, k2);
     expect(pruefeFarbschlag(s, anmeldung)).toBeNull();
     expect(pruefeFarbschlag(s, { ...anmeldung, name: 'X' })).toMatch(/Zeichen/);
-    expect(pruefeFarbschlag(s, { ...anmeldung, allel: 'A' })).toMatch(/nicht in Frage/);
-    expect(pruefeFarbschlag({ ...s, gestuet: { ...s.gestuet, geld: 50 } }, anmeldung)).toMatch(/Prüfgebühr fehlen 50 Gold/);
+    expect(pruefeFarbschlag(s, { ...anmeldung, allel: 'A' })).toMatch(/eignet sich nicht/);
+    expect(pruefeFarbschlag({ ...s, gestuet: { ...s.gestuet, geld: 50 } }, anmeldung)).toMatch(/Prüfgebühr fehlen dir 50 Gold/);
     // Albino ist sichtbar: Der Fortschritt kennt alle drei; die Entscheidung steht an.
     const f = farbschlagFortschritt(s).find((x) => x.locus === 'ALB' && x.allel === 'a')!;
     expect(f).toMatchObject({ generationen: 2, bereit: true, erfuellt: { tiere: true, generationen: true, inzucht: true } });
@@ -69,11 +69,11 @@ describe('Farbschlag (ADR 0011)', () => {
     const ohneEnkel = aendereDrache(s, e, { status: 'verkauft' });
     const k3 = fuegeTierHinzu(ohneEnkel, { art: 'funkendrache', geschlecht: 'weiblich', alter: 60, mutter: s.drachen[k1]!.mutter!, vater: s.drachen[k1]!.vater!, genotypen: { ALB: ['a', 'a'] } });
     const k4 = fuegeTierHinzu(k3.stand, { art: 'funkendrache', geschlecht: 'weiblich', alter: 60, mutter: s.drachen[k1]!.mutter!, vater: s.drachen[k1]!.vater!, genotypen: { ALB: ['a', 'a'] } });
-    expect(pruefeFarbschlag(k4.stand, anmeldung)).toMatch(/Generationen \(bisher 1\)/);
+    expect(pruefeFarbschlag(k4.stand, anmeldung)).toMatch(/2 Generationen, bisher 1/);
     // Enkel aus Geschwistern (Inzucht 0,25) zählt nicht.
     const k2 = Object.values(s.drachen).find((d) => d.mutter === s.drachen[k1]!.mutter && d.id !== k1)!.id;
     const inzucht = fuegeTierHinzu(aendereDrache(ohneEnkel, k2, { status: 'stall' }), { art: 'funkendrache', geschlecht: 'maennlich', alter: 30, mutter: k1, vater: k2, genotypen: { ALB: ['a', 'a'] } });
-    expect(pruefeFarbschlag(inzucht.stand, anmeldung)).toMatch(/1 Tier mit Inzucht ab 25 % zählt nicht/);
+    expect(pruefeFarbschlag(inzucht.stand, anmeldung)).toMatch(/fehlt noch/);
     const f = farbschlagFortschritt(inzucht.stand).find((x) => x.locus === 'ALB')!;
     expect(f.inzuchtZuHoch.map((x) => x.id)).toEqual([inzucht.id]);
     expect(f.erfuellt.inzucht).toBe(false);
@@ -109,14 +109,14 @@ describe('Farbschlag (ADR 0011)', () => {
     expect(pruefeFarbschlag(s, anmeldung)).toBeNull();
     const r = meldeFarbschlagAn(s, anmeldung);
     expect(r.farbschlag).toBeNull();
-    expect(r.ablehnung).toMatch(/nur 2 reinerbige Tiere.*trägt verdeckt ein anderes Allel/);
+    expect(r.ablehnung).toMatch(/nur 2 von 3 .*trägt verdeckt ein anderes Allel/);
     expect(r.stand.gestuet.geld).toBe(s.gestuet.geld - FARBSCHLAG.gebuehr);
     expect(r.stand.gestuet.ruf).toBe(s.gestuet.ruf);
     expect(anerkannteFarbschlaege(r.stand)).toEqual([]);
     const brief = r.stand.post.at(-1)!;
     expect(brief).toMatchObject({ art: 'verband', betreff: 'Bescheid: Farbschlag „Schneegold“ abgelehnt' });
-    expect(brief.text).toMatch(/Grund: Der Verband findet nur 2/);
-    expect(brief.text).toMatch(/Prüfgebühr von 100 Gold ist einbehalten/);
+    expect(brief.text).toContain(r.ablehnung!);
+    expect(brief.folgen).toEqual(['Prüfgebühr 100 Gold einbehalten']);
     expect(brief.text).toMatch(/Mit züchterischem Gruß\nVerband der Drachenzüchter$/);
   });
 });

@@ -34,7 +34,7 @@ import {
   bindungsZuwachs, bindungsstufe, bindungsstufeDef, deckeZufaelligAuf, erfahrungsFaktor, erfahrungsZuwachs, mitBindung,
   mitLebensbuch, saisonSchluessel, stimmungDef,
 } from './drachenleben.ts';
-import { type Festtag, type Veranstaltung, artklasse, festtag, festtagInWoche, veranstaltung } from './festtage.ts';
+import { type Festtag, type Veranstaltung, artklasse, festtag, festtagInWoche, ligaImDativ, mitFesttag, veranstaltung } from './festtage.ts';
 import {
   JAHRESZEIT_NAMEN, altersfaktor, aussehenVon, auspraegung, eigenerDrache, festerZufall, glanzAuspraegung, hauptart, kalender,
   lebensphase, mitDrache, neueId, phaenotypVon, symmetrieAuspraegung, zufallsname, zufallsstrom,
@@ -189,7 +189,7 @@ export function korridorEinfluesse(stand: Spielstand, d: Drache, v: Veranstaltun
   for (const t of technikWirkung(d, v).techniken) einfluesse.push({ quelle: 'technik', text: `Technik „${t.name}“`, o: 0, basis: TECHNIK.bonus });
   const vorbereitung = vorbereitungsFaktor(d, v) - 1;
   if (vorbereitung > 0) {
-    einfluesse.push({ quelle: 'vorbereitung', text: `Schauvorbereitung (${d.schauvorbereitung!.tage} ${d.schauvorbereitung!.tage === 1 ? 'Tag' : 'Tage'})`, o: 0, basis: Math.round(vorbereitung * 1000) / 1000 });
+    einfluesse.push({ quelle: 'vorbereitung', text: `Schauvorbereitung, ${d.schauvorbereitung!.tage} ${d.schauvorbereitung!.tage === 1 ? 'Tag' : 'Tage'}`, o: 0, basis: Math.round(vorbereitung * 1000) / 1000 });
   }
   return einfluesse;
 }
@@ -328,7 +328,7 @@ export interface GegnerAnzeige {
   readonly art: ArtId;
   /** Letzte Begegnung mit diesem Gestüt in Liga und Disziplin (oder `null`). */
   readonly bekannt: Begegnung | null;
-  /** z. B. „Frühling, Jahr 1: Platz 2 von 9 mit 71,4 – vor uns (wir: Platz 3)“; `null` ohne Begegnung. */
+  /** z. B. „Frühling, Jahr 1: Rotwind auf Platz 2 von 9 mit 71,4, wir auf Platz 3“; `null` ohne Begegnung. */
   readonly bekanntText: string | null;
 }
 
@@ -348,8 +348,7 @@ function zahlText(x: number): string {
 /** Kurztext einer Begegnung für das Anschlagbrett. */
 export function begegnungsText(b: Begegnung): string {
   const k = kalender(b.woche);
-  const lage = b.platz < b.unserPlatz ? 'hat uns geschlagen' : 'lag hinter uns';
-  return `${JAHRESZEIT_NAMEN[k.jahreszeit]}, Jahr ${k.jahr}: ${b.drache} Platz ${b.platz} von ${b.teilnehmer} mit ${zahlText(b.ergebnis)} – ${lage} (wir: Platz ${b.unserPlatz})`;
+  return `${JAHRESZEIT_NAMEN[k.jahreszeit]}, Jahr ${k.jahr}: ${b.drache} auf Platz ${b.platz} von ${b.teilnehmer} mit ${zahlText(b.ergebnis)}, wir auf Platz ${b.unserPlatz}`;
 }
 
 function gegnerAnzeigen(stand: Spielstand, v: Veranstaltung, gegner: readonly Gegner[]): GegnerAnzeige[] {
@@ -426,7 +425,7 @@ export function pruefeSelbstFuehren(stand: Spielstand, festtagId: string, ausser
   const selbst = nennungen(stand, festtagId).starts.filter((s) => s.fuehrung === 'selbst' && s.startId !== ausser);
   if (selbst.length < SELBST_GEFUEHRT_JE_FESTTAG) return null;
   const name = stand.drachen[selbst[0]!.drachenId]?.rufname ?? selbst[0]!.drachenId;
-  return `An diesem Festtag führst du schon ${name} selbst – alle weiteren Starts führt das Personal.`;
+  return `Du führst heute schon ${name} selbst.`;
 }
 
 // ---------------------------------------------------------------- Starts
@@ -475,24 +474,24 @@ export function pruefeStart(stand: Spielstand, veranstaltungId: string, drachenI
   }
   const d = stand.drachen[drachenId];
   if (!d || (d.status !== 'stall' && d.status !== 'ruhestand')) return 'Der Drache gehört nicht zum Gestüt.';
-  if (d.status === 'ruhestand') return `${d.name} genießt den Ruhestand.`;
-  if (v.woche !== stand.woche) return 'Die Veranstaltung findet nicht in dieser Woche statt.';
+  if (d.status === 'ruhestand') return `${d.rufname} genießt den Ruhestand.`;
+  if (v.woche !== stand.woche) return 'Dieser Wettbewerb ist nicht in dieser Woche.';
   const phase = lebensphase(d, stand.woche);
-  if (phase !== 'halbstarker' && phase !== 'adult' && phase !== 'alt') return `${d.name} ist noch zu jung für Wettbewerbe.`;
-  if (stand.gestuet.ruf < v.rufMindestens) return `Für die ${LIGEN[v.liga].bezeichnung} ist ein Ruf von ${v.rufMindestens} nötig.`;
+  if (phase !== 'halbstarker' && phase !== 'adult' && phase !== 'alt') return `${d.rufname} ist noch zu jung zum Starten.`;
+  if (stand.gestuet.ruf < v.rufMindestens) return zugangsGrund(v);
   if (v.disziplin === 'schau' && v.klasse && v.klasse !== 'offen') {
     const art = hauptart(d.artanteile);
-    if (!art) return `${d.rufname} ist ein Mischling und startet nur in der offenen Klasse – an diesem Festtag gibt es nur Artklassen.`;
+    if (!art) return 'Heute gibt es keine offene Klasse für Mischlinge.';
     if (art !== v.klasse) {
       const eigene = artklasse(festtag(v.festtag), v.liga, art);
       return eigene
-        ? `Das ist die Artklasse ${ARTEN[v.klasse].name} – ${d.rufname} startet in der Artklasse ${ARTEN[art].name}.`
-        : `In der Artklasse ${ARTEN[v.klasse].name} starten nur Drachen dieser Art.`;
+        ? `${d.rufname} startet in der Artklasse ${ARTEN[art].name}.`
+        : `Diese Klasse ist nur für die Art ${ARTEN[v.klasse].name}.`;
     }
   }
   const n = nennungen(stand, v.festtag);
-  if (n.starts.some((s) => s.drachenId === drachenId)) return `${d.name} ist an diesem Festtag bereits genannt.`;
-  if (n.frei <= 0) return `Höchstens ${NENNUNGSLIMIT} Starts je Festtag.`;
+  if (n.starts.some((s) => s.drachenId === drachenId)) return `${d.rufname} ist heute schon genannt.`;
+  if (n.frei <= 0) return `Alle ${NENNUNGSLIMIT} Nennungen sind vergeben.`;
   if (stand.gestuet.geld < v.startgebuehr && !LIGEN[v.liga].nenngeldStunden) return 'Nicht genug Geld für die Startgebühr.';
   return null;
 }
@@ -557,7 +556,7 @@ export function bereiteStartVor(
 /** Prüft, ob ein offener Start auf `fuehrung` umgestellt werden kann; Grund oder `null`. */
 export function pruefeFuehrung(stand: Spielstand, startId: string, fuehrung: Fuehrung): string | null {
   const start = stand.wettbewerb.offeneStarts.find((s) => s.id === startId);
-  if (!start) return 'Dieser Start ist nicht (mehr) offen.';
+  if (!start) return 'Dieser Start ist nicht mehr offen.';
   if (fuehrung === 'selbst') return pruefeSelbstFuehren(stand, start.festtag, startId);
   return null;
 }
@@ -652,7 +651,7 @@ export interface Startaussicht {
   /** Nur für den selbst geführten Start. */
   readonly assistenzmodus: boolean;
   readonly einschaetzung: Einschaetzung;
-  /** Ein Satz für die Anzeige, z. B. „Podestkandidat.“ bzw. mit Messstand „Podestkandidat: bei schwachem Spiel Platz 5, …“. */
+  /** Ein Satz für die Anzeige, z. B. „Podestkandidat.“ bzw. mit Messstand „Podestkandidat: je nach Spiel Platz 1 bis 5 von 9.“ */
   readonly text: string;
 }
 
@@ -690,12 +689,14 @@ export function startaussicht(stand: Spielstand, veranstaltungId: string, drache
   if (!gemessen) {
     text = einschaetzung === 'chancenlos' ? 'Chancenlos: Für einen Preis reicht es wohl nicht.' : `${EINSCHAETZUNG_NAMEN[einschaetzung]}.`;
   } else {
-    const plaetze = stufen.every((x) => x.platz === stufen[0]!.platz)
-      ? `Platz ${stufen[0]!.platz} von ${teilnehmer}, fast unabhängig vom Spiel`
-      : `${stufen.map((x) => `bei ${x.name}em Spiel Platz ${x.platz}`).join(', ')} von ${teilnehmer}`;
+    const plaetze = stufen.map((x) => x.platz);
+    const besterPlatz = Math.min(...plaetze);
+    const schlechtesterPlatz = Math.max(...plaetze);
     text = einschaetzung === 'chancenlos'
-      ? `Chancenlos: selbst mit perfektem Spiel nur Platz ${bestenfalls} von ${teilnehmer} – kein Preisgeld.`
-      : `${EINSCHAETZUNG_NAMEN[einschaetzung]}: ${plaetze}.`;
+      ? `Chancenlos: bestenfalls Platz ${bestenfalls} von ${teilnehmer}.`
+      : besterPlatz === schlechtesterPlatz
+        ? `${EINSCHAETZUNG_NAMEN[einschaetzung]}: Platz ${besterPlatz} von ${teilnehmer}, fast unabhängig vom Spiel.`
+        : `${EINSCHAETZUNG_NAMEN[einschaetzung]}: je nach Spiel Platz ${besterPlatz} bis ${schlechtesterPlatz} von ${teilnehmer}.`;
   }
   return {
     veranstaltung: v, drachenId, grund: pruefeStart(stand, veranstaltungId, drachenId), gemessen,
@@ -723,18 +724,29 @@ export function ligaRuf(ruf: number, liga: Liga, punkte: number): { readonly ruf
   return { ruf: zuwachs, gedeckelt: zuwachs < punkte };
 }
 
-/** Ruf gibt es je Festtag nur einmal: für den besten Platz des Gestüts. */
-export const RUF_JE_FESTTAG_TEXT = 'Ruf gibt es je Festtag nur einmal, für den besten Platz Ihres Gestüts – und den hat es heute schon bekommen.';
+/**
+ * Zustand, wenn es am Festtag schon Ruf gab (je Festtag nur für den besten eigenen Platz; die Regel erklärt die App).
+ */
+export const RUF_JE_FESTTAG_TEXT = 'Ruf gab es heute schon.';
 
 /**
- * Hinweis, wenn eine Liga bei diesem Ruf keinen Ruf mehr bringt (für Anschlagbrett, Ergebnis und Urkunde), sonst
- * `null`: „Die Dorfliga macht ein Gestüt nur bis Ruf 25 bekannter – mehr Ruf bringt erst die Regionalliga.“
+ * Zustand, wenn eine Liga bei diesem Ruf keinen Ruf mehr bringt (für Anschlagbrett, Ergebnis und Urkunde), sonst
+ * `null`: „Die Dorfliga bringt dir keinen Ruf mehr.“ Die Grenze selbst erklärt die App (Begriff „Ruf“).
  */
 export function rufDeckelText(ruf: number, liga: Liga): string | null {
   const l = LIGEN[liga];
   if (ruf < l.rufBis) return null;
-  const naechste = LIGA_REIHENFOLGE[LIGA_REIHENFOLGE.indexOf(liga) + 1];
-  return `Die ${l.bezeichnung} macht ein Gestüt nur bis Ruf ${l.rufBis} bekannter${naechste ? ` – mehr Ruf bringt erst die ${LIGEN[naechste].bezeichnung}` : ''}.`;
+  return `Die ${l.bezeichnung} bringt dir keinen Ruf mehr.`;
+}
+
+/** Folge-Zeile für Briefe, wenn die Liga keinen Ruf mehr bringt: „Kein Ruf mehr aus der Dorfliga“. */
+export function rufDeckelFolge(liga: Liga): string {
+  return `Kein Ruf mehr aus der ${ligaImDativ(liga)}`;
+}
+
+/** Grund, wenn der Ruf für eine Liga fehlt: „Für die Regionalliga brauchst du Ruf 25.“ */
+function zugangsGrund(v: Veranstaltung): string {
+  return `Für die ${LIGEN[v.liga].bezeichnung} brauchst du Ruf ${v.rufMindestens}.`;
 }
 
 /**
@@ -759,14 +771,15 @@ export function zuchtRuf(stand: Spielstand, punkte: number): { readonly ruf: num
   return { ruf: zuwachs, gedeckelt: zuwachs < punkte && stand.gestuet.ruf < 100 };
 }
 
-/** Hinweis, warum Ruf aus Zucht und Handel ausbleibt (für Texte), z. B. nach einer Vermittlung. */
+/**
+ * Zustand, wenn Ruf aus Zucht und Handel ausbleibt (z. B. nach einer Vermittlung): was für mehr Ruf fehlt. Die Grenze
+ * selbst erklärt die App (Begriff „Ruf“).
+ */
 export function zuchtRufText(stand: Spielstand): string {
   const deckel = zuchtRufDeckel(stand);
-  if (deckel >= RUF.zuchtHoechstens) {
-    return `Zucht und Handel machen ein Gestüt nur bis Ruf ${deckel} bekannter – darüber zählen nur Erfolge in der Königlichen Liga.`;
-  }
+  if (deckel >= RUF.zuchtHoechstens) return 'Mehr Ruf bringt dir jetzt nur die Königliche Liga.';
   const naechste = LIGA_REIHENFOLGE.find((l) => LIGEN[l].rufBis > deckel)!;
-  return `Zucht und Handel machen ein Gestüt nur bis Ruf ${deckel} bekannter – erst ein Podestplatz in der ${LIGEN[naechste].bezeichnung} öffnet mehr.`;
+  return `Für mehr Ruf aus der Zucht fehlt ein Podestplatz in der ${ligaImDativ(naechste)}.`;
 }
 
 // ---------------------------------------------------------------- Auswertung
@@ -792,7 +805,7 @@ export function werteStartAus(
   const v = veranstaltung(start.veranstaltungId);
   if (p !== 'coach' && start.fuehrung !== 'selbst') {
     const name = stand.drachen[start.drachenId]?.rufname ?? start.drachenId;
-    throw new Spielfehler('personalFuehrt', `${name} wird vom Personal geführt – nur der selbst geführte Start ist ein Minispiel.`);
+    throw new Spielfehler('personalFuehrt', `${name} wird vom Personal geführt.`);
   }
   const strom = zufallsstrom(stand);
   let s = strom.stand;
@@ -802,7 +815,7 @@ export function werteStartAus(
   let quelleP: StartErgebnis['quelleP'];
   if (p === 'coach') {
     const coach = besterCoach(s, v.disziplin);
-    if (!coach) throw new Spielfehler('keinCoach', 'Kein Coach für diese Disziplin angestellt.');
+    if (!coach) throw new Spielfehler('keinCoach', 'Für diese Disziplin ist niemand angestellt.');
     pWert = coachP(coach.stufe, zufall);
     quelleP = 'coach';
   } else if (s.einstellungen.assistenzmodus) {
@@ -858,7 +871,7 @@ export function werteStartAus(
     const siege = bisher.filter((e) => e.platz === 1 && e.disziplin === v.disziplin).length + 1;
     const champion = `Champion ${v.disziplin === 'schau' ? 'Schau' : 'Rennen'}`;
     if (siege >= CHAMPION_SIEGE && !x.titel.includes(champion)) {
-      x = mitLebensbuch({ ...x, titel: [...x.titel, champion] }, { woche: s.woche, art: 'titel', text: `Titel: ${champion} (${siege} Siege).` });
+      x = mitLebensbuch({ ...x, titel: [...x.titel, champion] }, { woche: s.woche, art: 'titel', text: `Titel: ${champion} nach ${siege} Siegen.` });
     }
   }
   if (quelleP !== 'coach') x = mitBindung(x, x.bindung + bindungsZuwachs(x, lebensphase(x, s.woche), BINDUNG.startSelbst), s.woche).drache;
@@ -885,15 +898,21 @@ export function werteStartAus(
     },
   };
   if (platz === 1) {
+    const fest = festtag(v.festtag).name;
+    const folgen = [
+      ...(preisgeld > 0 ? [`Preisgeld ${preisgeld} Gold`] : []),
+      ...(einbehalten > 0 ? [`Davon ${einbehalten} Gold für das angeschriebene Nenngeld`] : []),
+      ...(rufAenderung > 0 ? [`Ruf +${rufAenderung}`] : ligaZuwachs.gedeckelt ? [rufDeckelFolge(v.liga)] : rufSchonVergeben ? [RUF_JE_FESTTAG_TEXT] : []),
+    ];
     s = schreibeBrief(s, {
       art: 'urkunde', absender: `${ABSENDER.festkomitee} ${v.name}`, betreff: `Urkunde: ${d.rufname} gewinnt`,
       drachenId: d.id, veranstaltungId: v.id,
-      text: `Hiermit wird beurkundet, dass ${d.name} bei „${v.name}“ (Jahr ${jahr}) den ersten Platz unter ${feld.length} Teilnehmern errungen hat.`
-        + (meister ? ` ${d.rufname} trägt damit den Titel „${meister}“.` : '')
-        + (preisgeld > 0 ? `\n\nDas Preisgeld von ${preisgeld} Gold ist angewiesen${einbehalten > 0 ? ` (abzüglich ${einbehalten} Gold angeschriebenes Nenngeld)` : ''}.` : '')
-        + (rufAenderung > 0 ? ` Ihr Ruf steigt um ${rufAenderung}.`
-          : ligaZuwachs.gedeckelt ? `\n\nRuf bringt der Sieg nicht mehr: ${rufDeckelText(s.gestuet.ruf, v.liga) ?? ''}`
-            : rufSchonVergeben ? `\n\n${RUF_JE_FESTTAG_TEXT}` : ''),
+      text: `Hiermit wird beurkundet: ${d.name} gewinnt ${v.disziplin === 'schau' ? 'die' : 'das'} ${LIGEN[v.liga][v.disziplin]} `
+        + `${mitFesttag('bei', fest)}, Jahr ${jahr}.`
+        + (feld.length > 2 ? ` ${feld.length - 1} Drachen hatten das Nachsehen.` : feld.length === 2 ? ' Ein Drache hatte das Nachsehen.' : '')
+        + (meister ? ` ${d.rufname} trägt nun den Titel „${meister}“.` : '')
+        + '\n\nHerzlichen Glückwunsch!',
+      ...(folgen.length > 0 ? { folgen } : {}),
     });
   }
   return { stand: s, ergebnis, bindungsmomente: momente.briefe };
@@ -968,7 +987,7 @@ export function anschlagbrett(stand: Spielstand): Anschlagbrett {
     festtag: f, heute: heute !== null, nennungen: n,
     eintraege: f.veranstaltungen.map((v) => ({
       veranstaltung: v,
-      zugang: stand.gestuet.ruf < v.rufMindestens ? `Für die ${LIGEN[v.liga].bezeichnung} ist ein Ruf von ${v.rufMindestens} nötig.` : null,
+      zugang: stand.gestuet.ruf < v.rufMindestens ? zugangsGrund(v) : null,
       rufHinweis: rufDeckelText(stand.gestuet.ruf, v.liga),
       genannt: n.starts.filter((x) => x.veranstaltungId === v.id),
     })),

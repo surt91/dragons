@@ -44,7 +44,7 @@ export interface NachwuchsVorschau {
  * eingetragenes Halter-Männchen oder ein Deckrüde des Katalogs sein.
  */
 export function nachwuchsVorschau(stand0: Spielstand, mutterId: string, vaterId: string, anzahl: number = NACHWUCHS_VORSCHAU.anzahl): NachwuchsVorschau {
-  if (!hatGeraet(stand0, 'erbfolgeAbakus')) throw new Spielfehler('keinAbakus', 'Für die Nachwuchs-Vorschau braucht es den Erbfolge-Abakus.');
+  if (!hatGeraet(stand0, 'erbfolgeAbakus')) throw new Spielfehler('keinAbakus', 'Dafür fehlt dir der Erbfolge-Abakus.');
   const stand = mitPartner(stand0, vaterId);
   const m = drache(stand, mutterId);
   const v = drache(stand, vaterId);

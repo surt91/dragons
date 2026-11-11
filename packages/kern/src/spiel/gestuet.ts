@@ -6,7 +6,7 @@ import {
 import { type GebaeudeId, type GeraetId, type Personal, type Spielstand, Spielfehler } from './typen.ts';
 
 function zahle(stand: Spielstand, betrag: number, wofuer: string): Spielstand {
-  if (stand.gestuet.geld < betrag) throw new Spielfehler('zuWenigGeld', `Für ${wofuer} fehlen ${Math.ceil(betrag - stand.gestuet.geld)} Gold.`);
+  if (stand.gestuet.geld < betrag) throw new Spielfehler('zuWenigGeld', `Für ${wofuer} fehlen dir ${Math.ceil(betrag - stand.gestuet.geld)} Gold.`);
   return { ...stand, gestuet: { ...stand.gestuet, geld: stand.gestuet.geld - betrag } };
 }
 
@@ -25,7 +25,7 @@ export function pruefeAusbau(stand: Spielstand, g: GebaeudeId): string | null {
   if (!def) return `Gebäude ${g} gibt es nicht.`;
   const preis = ausbauPreis(stand, g);
   if (preis === null) return `${def.name} ist voll ausgebaut.`;
-  if (stand.gestuet.geld < preis) return `Es fehlen ${Math.ceil(preis - stand.gestuet.geld)} Gold.`;
+  if (stand.gestuet.geld < preis) return `Dir fehlen ${Math.ceil(preis - stand.gestuet.geld)} Gold.`;
   return null;
 }
 
@@ -88,9 +88,9 @@ export function pruefeGeraetekauf(stand: Spielstand, geraet: GeraetId): string |
   if (!def) return `Gerät ${geraet} gibt es nicht.`;
   if (stand.geraete.includes(geraet)) return `${def.name} ist schon vorhanden.`;
   if (def.ort === 'labor' && belegteStellplaetze(stand) + def.stellplaetze > kapazitaet(stand, 'labor')) {
-    return `Im Labor fehlt Platz: ${def.name} braucht ${def.stellplaetze} Stellplätze.`;
+    return `Im Labor ist nicht genug Platz für ${def.name}.`;
   }
-  if (stand.gestuet.geld < def.preis) return `Es fehlen ${Math.ceil(def.preis - stand.gestuet.geld)} Gold.`;
+  if (stand.gestuet.geld < def.preis) return `Dir fehlen ${Math.ceil(def.preis - stand.gestuet.geld)} Gold.`;
   return null;
 }
 

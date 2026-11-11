@@ -125,31 +125,31 @@ export interface TaetigkeitDef {
 export const TAETIGKEITEN: Readonly<Record<Taetigkeit, TaetigkeitDef>> = {
   trainieren: {
     id: 'trainieren', name: 'Selbst trainieren', art: 'schwerpunkt', bindung: 2,
-    beschreibung: 'Jede Woche Training in einer Disziplin – etwas weniger Fortschritt als mit einem Coach, dafür Bindung.',
+    beschreibung: 'Du trainierst jede Woche selbst in einer Disziplin und gewinnst dabei Bindung.',
   },
   pflegen: {
     id: 'pflegen', name: 'Pflegen', art: 'schwerpunkt', bindung: 2,
-    beschreibung: 'Jede Woche Schuppen polieren und Krallen pflegen: Glanz, Stimmung und Bindung steigen.',
+    beschreibung: 'Jede Woche Schuppen polieren und Krallen pflegen: mehr Glanz, Stimmung und Bindung.',
   },
   spielen: {
     id: 'spielen', name: 'Spielen', art: 'schwerpunkt', bindung: 3.5,
-    beschreibung: 'Jede Woche gemeinsame Zeit: viel Bindung, bessere Stimmung; dabei zeigt der Drache oft Eigenheiten und Vorlieben.',
+    beschreibung: 'Jede Woche gemeinsame Zeit: viel Bindung, gute Stimmung und oft eine neue Entdeckung.',
   },
   brutpflege: {
     id: 'brutpflege', name: 'Brutpflege', art: 'besondererTag', bindung: 4,
-    beschreibung: 'Ein Tag am Nest: Ei wenden oder Jungtier füttern – bessere Schlupfchance und Startwerte, frühe Bindung.',
+    beschreibung: 'Ein Tag am Nest: Das Ei schlüpft eher, das Jungtier wächst besser heran.',
   },
   technik: {
     id: 'technik', name: 'Technik üben', art: 'besondererTag', bindung: 1,
-    beschreibung: 'Ein Tag Üben bringt ein Drittel des Wegs zu einer Technik.',
+    beschreibung: 'Ein Tag Üben für eine neue Technik.',
   },
   ausflug: {
     id: 'ausflug', name: 'Ausflug', art: 'besondererTag', bindung: 2,
-    beschreibung: 'Ein Tag unterwegs mit einem Drachen – Wald, Küste, Bergsee oder Ruinen, verbunden auch im Flug.',
+    beschreibung: 'Ein Tag unterwegs mit einem Drachen, zu Fuß oder im Flug.',
   },
   schauvorbereitung: {
     id: 'schauvorbereitung', name: 'Schauvorbereitung', art: 'besondererTag', bindung: 1,
-    beschreibung: 'Ein Tag Waschen, Polieren und Üben im Ring: Glanz und Präsentation für den nächsten Festtag.',
+    beschreibung: 'Ein Tag Waschen, Polieren und Üben im Ring für die nächste Schau.',
   },
 };
 
@@ -204,65 +204,65 @@ const E = (d: EigenheitDef): EigenheitDef => d;
 export const EIGENHEITEN: Readonly<Record<EigenheitId, EigenheitDef>> = {
   angeber: E({
     id: 'angeber', name: 'Angeber', satz: 'ist ein Angeber', bereich: 'schau', neigung: { ehrgeiz: 1.2, mut: 0.4 }, ausschluss: ['lampenfieber'],
-    beschreibung: 'Zeigt sich gern und genießt jedes Publikum.', wirkung: 'Schau: Korridor-Obergrenze +2 Prozentpunkte.',
+    beschreibung: 'Zeigt sich gern und genießt jedes Publikum.', wirkung: 'Zeigt in der Schau etwas mehr.',
   }),
   lampenfieber: E({
     id: 'lampenfieber', name: 'Lampenfieber', satz: 'hat Lampenfieber', bereich: 'wettbewerb', neigung: { mut: -1.2, gelassenheit: -0.6 },
     ausschluss: ['angeber', 'draufgaenger'],
-    beschreibung: 'Wird vor den ersten Auftritten einer Saison unruhig.',
-    wirkung: 'Die ersten zwei Starts jeder Jahreszeit: Korridor-Obergrenze −3 Prozentpunkte.',
+    beschreibung: 'Wird vor den ersten Auftritten einer Jahreszeit unruhig.',
+    wirkung: 'Zeigt in den ersten zwei Starts jeder Jahreszeit etwas weniger.',
   }),
   draufgaenger: E({
     id: 'draufgaenger', name: 'Draufgänger', satz: 'ist ein Draufgänger', bereich: 'rennen', neigung: { mut: 1.2, aggression: 0.5 }, ausschluss: ['lampenfieber'],
-    beschreibung: 'Fliegt jede Kurve enger als nötig.', wirkung: 'Rennen: Korridor-Obergrenze +2 Prozentpunkte.',
+    beschreibung: 'Fliegt jede Kurve enger als nötig.', wirkung: 'Zeigt im Rennen etwas mehr.',
   }),
   eitel: E({
     id: 'eitel', name: 'Eitel', satz: 'ist eitel', bereich: 'schau', neigung: { ehrgeiz: 0.5 },
-    beschreibung: 'Bewundert sich in jeder Pfütze.', wirkung: 'Pflegen hebt Glanz und Stimmung doppelt.',
+    beschreibung: 'Bewundert sich in jeder Pfütze.', wirkung: 'Pflegen wirkt doppelt auf Glanz und Stimmung.',
   }),
   sonnenanbeter: E({
     id: 'sonnenanbeter', name: 'Sonnenanbeter', satz: 'ist ein Sonnenanbeter', bereich: 'stimmung', neigung: { gelassenheit: 0.6 },
-    beschreibung: 'Liegt am liebsten in der Sonne.', wirkung: 'Im Sommer bessere, im Winter schlechtere Stimmung.',
+    beschreibung: 'Liegt am liebsten in der Sonne.', wirkung: 'Im Sommer gut gelaunt, im Winter eher missmutig.',
   }),
   gesellig: E({
     id: 'gesellig', name: 'Gesellig', satz: 'ist gesellig', bereich: 'stimmung', neigung: { aggression: -1 },
     beschreibung: 'Braucht Gesellschaft im Stall.',
-    wirkung: 'Bessere Stimmung mit mindestens drei anderen Drachen im Stall, allein missmutig.',
+    wirkung: 'Froh mit vielen Drachen im Stall, allein missmutig.',
   }),
   anhaenglich: E({
     id: 'anhaenglich', name: 'Anhänglich', satz: 'ist anhänglich', bereich: 'bindung', neigung: { zuwendung: 1.2 }, ausschluss: ['eigensinnig'],
-    beschreibung: 'Folgt dem Züchter auf Schritt und Tritt.', wirkung: 'Bindung wächst durch Zuwendung um die Hälfte schneller.',
+    beschreibung: 'Folgt dir auf Schritt und Tritt.', wirkung: 'Die Bindung wächst schneller.',
   }),
   eigensinnig: E({
     id: 'eigensinnig', name: 'Eigensinnig', satz: 'ist eigensinnig', bereich: 'bindung', neigung: { ehrgeiz: 0.6, aggression: 0.6, zuwendung: -0.6 },
     ausschluss: ['anhaenglich'],
-    beschreibung: 'Lässt sich nur langsam gewinnen – dann aber ganz.',
-    wirkung: 'Bindung wächst langsamer (×0,7); ab „Verbunden“ +1 Prozentpunkt Korridor-Obergrenze.',
+    beschreibung: 'Lässt sich nur langsam gewinnen, dann aber ganz.',
+    wirkung: 'Die Bindung wächst langsamer, ab „Verbunden“ hilft sie im Wettbewerb mehr.',
   }),
   naschkatze: E({
     id: 'naschkatze', name: 'Naschkatze', satz: 'ist eine Naschkatze', bereich: 'bindung', neigung: { abwechslung: 1.2 },
-    beschreibung: 'Bettelt um Leckerbissen.', wirkung: 'Lieblingsfutter im Plan wirkt doppelt auf Stimmung und Bindung.',
+    beschreibung: 'Bettelt um Leckerbissen.', wirkung: 'Lieblingsfutter wirkt doppelt auf Stimmung und Bindung.',
   }),
   lernbegierig: E({
     id: 'lernbegierig', name: 'Lernbegierig', satz: 'ist lernbegierig', bereich: 'training', neigung: { intelligenz: 1.2 }, ausschluss: ['faulpelz'],
-    beschreibung: 'Will alles sofort können.', wirkung: 'Training wirkt um ein Fünftel stärker.',
+    beschreibung: 'Will alles sofort können.', wirkung: 'Training wirkt stärker.',
   }),
   faulpelz: E({
     id: 'faulpelz', name: 'Faulpelz', satz: 'ist ein Faulpelz', bereich: 'training', neigung: { ehrgeiz: -1.2 }, ausschluss: ['lernbegierig'],
-    beschreibung: 'Findet, dass Ruhe auch eine Leistung ist.', wirkung: 'Training wirkt schwächer (−15 %), erschöpft aber weniger.',
+    beschreibung: 'Findet, dass Ruhe auch eine Leistung ist.', wirkung: 'Training wirkt schwächer, erschöpft aber auch weniger.',
   }),
   beschuetzer: E({
     id: 'beschuetzer', name: 'Beschützer', satz: 'ist ein Beschützer', bereich: 'bindung', neigung: { mut: 1, brutpflege: 0.5 },
     beschreibung: 'Passt auf die Kleinen auf.',
-    wirkung: 'Jungtiere im Gestüt gewinnen jede Woche etwas Bindung; als Mentor auf der Sonnenwiese doppelt.',
+    wirkung: 'Jungtiere gewinnen jede Woche etwas Bindung, auf der Sonnenwiese doppelt.',
   }),
   fuersorglich: E({
     id: 'fuersorglich', name: 'Fürsorglich', satz: 'ist fürsorglich', bereich: 'brut', neigung: { brutpflege: 1.2 },
-    beschreibung: 'Wacht über jedes Gelege.', wirkung: 'Eigene Eier schlüpfen besser (Mutter +6, Vater +3 Prozentpunkte).',
+    beschreibung: 'Wacht über jedes Gelege.', wirkung: 'Eigene Eier schlüpfen öfter.',
   }),
   schmetterlingsjaeger: E({
     id: 'schmetterlingsjaeger', name: 'Schmetterlingsjäger', satz: 'ist ein Schmetterlingsjäger', bereich: 'charme', neigung: {},
-    beschreibung: 'Jagt im Sommer Schmetterlinge über die Koppel – erwischt aber nie einen.', wirkung: null,
+    beschreibung: 'Jagt im Sommer Schmetterlinge und erwischt nie einen.', wirkung: null,
   }),
   schnarcher: E({
     id: 'schnarcher', name: 'Schnarcher', satz: 'ist ein Schnarcher', bereich: 'charme', neigung: { gelassenheit: 0.5 },

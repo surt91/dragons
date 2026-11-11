@@ -1,6 +1,7 @@
 /**
  * Bindungsmomente (ADR 0013, drachenleben.md): Erreicht ein Drache zum ersten Mal „Verbunden“ oder „Seelenband“,
- * gibt es eine kurze Szene (Brief `bindungsmoment`, die App zeigt sie als Fenster) und eine neue Möglichkeit:
+ * gibt es eine kurze Szene (Brief `bindungsmoment`, die App zeigt sie als Fenster) und eine neue Möglichkeit
+ * (als `Brief.folgen`):
  * ab „Verbunden“ das Reiten (weitere Ausflugsziele), ab „Seelenband“ begleitet der Drache den Züchter auf dem Hof.
  *
  * `mitBindung` merkt den Moment am Drachen vor; `schreibeBindungsmomente` schreibt die Briefe (am Wochenende und
@@ -25,8 +26,8 @@ export function istFlugfaehig(d: Pick<Drache, 'genom' | 'musterSeed'>): boolean 
  * Warum der Züchter (noch) nicht auf diesem Drachen reiten kann, oder `null`: ab „Verbunden“, erwachsen, flugfähig.
  */
 export function reitGrund(d: Drache, woche: number): string | null {
-  if (d.bindung < AUSFLUG.reitenAbBindung) return `Reiten geht erst ab der Bindungsstufe „Verbunden“ (${d.rufname}: ${Math.round(d.bindung)}).`;
-  if (!AUSFLUG.reitenPhasen.includes(lebensphase(d, woche))) return `${d.rufname} ist noch zu jung, um dich zu tragen.`;
+  if (d.bindung < AUSFLUG.reitenAbBindung) return 'Reiten geht erst ab der Bindung „Verbunden“.';
+  if (!AUSFLUG.reitenPhasen.includes(lebensphase(d, woche))) return `${d.rufname} ist noch zu jung zum Reiten.`;
   if (!istFlugfaehig(d)) return `${d.rufname} kann nicht fliegen.`;
   return null;
 }
@@ -43,13 +44,14 @@ function reitZiele(): string {
   return Object.values(AUSFLUGSZIELE).filter((z) => z.reiten).map((z) => z.name).join(' und ');
 }
 
-/** Text der Szene samt neuer Möglichkeit (nach dem Wesen und dem Alter des Drachen). */
-function momentText(d: Drache, stufe: 'verbunden' | 'seelenband', woche: number): { titel: string; text: string } {
+/** Szene (nach dem Wesen des Drachen) und die neue Möglichkeit als Folgen (nach Stufe und Alter). */
+function momentText(d: Drache, stufe: 'verbunden' | 'seelenband', woche: number): { titel: string; text: string; folgen: string[] } {
   const def = BINDUNGSMOMENTE[stufe];
   const szene = def.szenen[staerksterWesenszug(d) ?? 'freundlich'];
-  const moeglichkeit = stufe === 'seelenband' ? BINDUNGSMOMENT_MOEGLICHKEIT.begleiten
-    : AUSFLUG.reitenPhasen.includes(lebensphase(d, woche)) ? BINDUNGSMOMENT_MOEGLICHKEIT.reiten : BINDUNGSMOMENT_MOEGLICHKEIT.reitenSpaeter;
-  return { titel: fuelleText(def.titel, d), text: `${fuelleText(szene, d)}\n\n${fuelleText(moeglichkeit, d, { ziele: reitZiele() })}` };
+  const m = BINDUNGSMOMENT_MOEGLICHKEIT;
+  const folgen = stufe === 'seelenband' ? [m.begleiten]
+    : [AUSFLUG.reitenPhasen.includes(lebensphase(d, woche)) ? m.reiten : m.reitenSpaeter, m.ziele];
+  return { titel: fuelleText(def.titel, d), text: fuelleText(szene, d), folgen: folgen.map((f) => fuelleText(f, d, { ziele: reitZiele() })) };
 }
 
 /**
@@ -63,8 +65,8 @@ export function schreibeBindungsmomente(stand: Spielstand): { stand: Spielstand;
     if (!(d0.bindungsmomente ?? []).some((m) => m.briefId === null)) continue;
     let d = s.drachen[d0.id]!;
     for (const m of d.bindungsmomente!.filter((x) => x.briefId === null)) {
-      const { titel, text } = momentText(d, m.stufe, s.woche);
-      s = schreibeBrief(s, { art: 'bindungsmoment', absender: BINDUNGSMOMENT_ABSENDER, betreff: titel, text, drachenId: d.id });
+      const { titel, text, folgen } = momentText(d, m.stufe, s.woche);
+      s = schreibeBrief(s, { art: 'bindungsmoment', absender: BINDUNGSMOMENT_ABSENDER, betreff: titel, text, folgen, drachenId: d.id });
       const brief = s.post[s.post.length - 1]!;
       briefe.push(brief);
       d = { ...d, bindungsmomente: d.bindungsmomente!.map((x) => (x === m ? { ...x, briefId: brief.id } : x)) };
@@ -80,7 +82,7 @@ export interface BindungsmomentInfo {
   readonly name: string;
   readonly stufe: 'verbunden' | 'seelenband';
   readonly titel: string;
-  /** Szene und neue Möglichkeit (Absätze durch Leerzeilen). */
+  /** Die Szene. Die neue Möglichkeit steht in `Brief.folgen`. */
   readonly text: string;
   /** Neue Möglichkeit: `reiten` (ab „Verbunden“) bzw. `begleiten` (ab „Seelenband“). */
   readonly moeglichkeit: 'reiten' | 'begleiten';

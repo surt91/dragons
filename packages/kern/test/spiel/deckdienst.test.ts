@@ -98,7 +98,7 @@ describe('Deckkatalog des Verbands (ab dem ersten Jahr)', () => {
     // Ohne Geld keine Deckung; ein Rüde aus einer anderen Jahreszeit steht nicht zur Verfügung.
     const arm = { ...s, gestuet: { ...s.gestuet, geld: 10 } };
     expect(pruefeVerpaarung(arm, w, rued.id)).toMatch(/Deckgebühr fehlen/);
-    expect(pruefeVerpaarung({ ...s, woche: s.woche + 6 }, w, rued.id)).toMatch(/Gestüt|Verband/);
+    expect(pruefeVerpaarung({ ...s, woche: s.woche + 6 }, w, rued.id)).toMatch(/nicht zu deiner Zucht/);
   });
 });
 
@@ -133,8 +133,8 @@ describe('Rückdeckung durch eingetragene Halter-Männchen', () => {
     s = sohn.s;
     const tochter = fuegeTierHinzu(s, { art: 'funkendrache', geschlecht: 'weiblich', mutter: w, vater: m, alter: 30 });
     s = trageInZuchtbuchEin(aendereDrache(tochter.stand, tochter.id, { status: 'halter', beiHalter: { id: 'hollerbusch', seit: 0, weg: 'ei' } }), tochter.id);
-    expect(pruefeVerpaarung(s, tochter.id, sohn.id)).toMatch(/Halter-Weibchen/);
-    expect(pruefeVerpaarung(s, tochter.id, m)).toMatch(/Halter-Weibchen/);
+    expect(pruefeVerpaarung(s, tochter.id, sohn.id)).toMatch(/in deinem Stall/);
+    expect(pruefeVerpaarung(s, tochter.id, m)).toMatch(/in deinem Stall/);
     expect(pruefeVerpaarung(s, w, tochter.id)).toMatch(/kein Männchen/);
   });
 });

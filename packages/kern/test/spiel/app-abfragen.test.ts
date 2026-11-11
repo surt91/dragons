@@ -40,7 +40,7 @@ describe('pruefeKauf', () => {
     expect(() => kaufeDrache(s, a.id)).not.toThrow();
     expect(pruefeKauf({ ...s, gestuet: { ...s.gestuet, geld: a.preis - 10 } }, a.id)).toMatch(/fehlen 10 Gold/);
     const voll: Spielstand = fuegeTierHinzu(s, { geschlecht: 'weiblich' }).stand;
-    expect(pruefeKauf(voll, a.id)).toMatch(/keine Box frei/);
+    expect(pruefeKauf(voll, a.id)).toMatch(/Keine freie Box/);
     expect(() => kaufeDrache(voll, a.id)).toThrow();
     expect(pruefeKauf(baueAus(reich(voll), 'stall'), a.id)).toBeNull();
     expect(pruefeKauf(s, 'gibtsnicht')).toMatch(/nicht mehr/);

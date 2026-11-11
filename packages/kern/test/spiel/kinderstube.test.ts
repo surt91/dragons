@@ -55,7 +55,7 @@ describe('Kinderstube (ADR 0012)', () => {
     const r = beendeWoche(s);
     s = r.stand;
     expect(s.woche - s.drachen[id]!.geschluepft).toBe(12);
-    expect(r.bericht.ereignisse.some((e) => e.art === 'kinderstube' && /erwachsen/.test(e.text))).toBe(true);
+    expect(r.bericht.ereignisse.some((e) => e.art === 'kinderstube' && /Entscheidung/.test(e.text))).toBe(true);
     const entscheidung = offeneEntscheidungen(s).find((e) => e.art === 'kinderstube')!;
     expect(entscheidung).toMatchObject({ bezug: id, frist: s.woche + KINDERSTUBE.bedenkzeitWochen - 1 });
     expect(kinderstubeInfo(s).tiere[0]).toMatchObject({ entscheidungFaellig: true, boxFrei: true });

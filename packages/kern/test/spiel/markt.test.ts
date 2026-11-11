@@ -59,7 +59,7 @@ describe('Kaufen und Verkaufen', () => {
     // Holzstall voll: Paar + 1 Kauf = 3 Boxen
     s = nach;
     expect(belegteBoxen(s)).toBe(3);
-    expect(() => kaufeDrache(s, s.markt.angebot[0]!.id)).toThrow(/keine Box/);
+    expect(() => kaufeDrache(s, s.markt.angebot[0]!.id)).toThrow(/Keine freie Box/);
     const preis = ausbauPreis(s, 'stall')!;
     const ausgebaut = baueAus(s, 'stall');
     expect(kapazitaet(ausgebaut, 'stall')).toBe(5);

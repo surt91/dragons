@@ -30,7 +30,7 @@ import { schluepfling } from './erzeugung.ts';
 import {
   freieNester, gebaeudeStufe, geraeteAmEi, hauptart, idNummer, kalender, mitDrache, phaenotypVon,
 } from './grundlagen.ts';
-import { ABSENDER, schreibeBrief } from './post.ts';
+import { ABSENDER, briefschluss, schreibeBrief } from './post.ts';
 import { type Drache, type Ei, type EiBesonderheit, type Ereignis, type Spielstand, Spielfehler } from './typen.ts';
 
 export function brutdauer(temperatur: number): number {
@@ -41,7 +41,7 @@ export function brutdauer(temperatur: number): number {
 /** Stellt das Feuerbecken des Bruthauses ein. Gilt für Eier, die ab jetzt ins Nest kommen. */
 export function setzeBruttemperatur(stand: Spielstand, temperatur: number): Spielstand {
   if (!(temperatur >= BRUT.temperaturMin && temperatur <= BRUT.temperaturMax)) {
-    throw new Spielfehler('ungueltigeTemperatur', `Das Bruthaus regelt ${BRUT.temperaturMin}–${BRUT.temperaturMax} °C.`);
+    throw new Spielfehler('ungueltigeTemperatur', `Das Bruthaus regelt nur ${BRUT.temperaturMin} bis ${BRUT.temperaturMax} °C.`);
   }
   return { ...stand, bruthaus: { temperatur } };
 }
@@ -175,7 +175,7 @@ function hybridBesonderheit(m: Mutationsereignis): EiBesonderheit {
   const name = ELEMENTE.find((e) => e.id === m.zu)?.name ?? m.zu;
   return {
     art: 'hybrid', locus: m.locus, allel: m.zu, name: `Hybrid-Element ${name}`,
-    text: `In diesem Ei hat sich das Hybrid-Element ${name} fixiert – es lässt sich jetzt reinerbig weiterzüchten.`,
+    text: `In diesem Ei ist das Hybrid-Element ${name} fest verankert.`,
   };
 }
 
@@ -214,7 +214,7 @@ export function legeEier(stand: Spielstand, mutterId: string, vaterId: string, a
       ...(besonderheit ? { besonderheit } : {}),
     });
   }
-  const text = (partner: Drache, rolle: string) => `${anzahl === 1 ? 'Ein Ei' : `Gelege mit ${anzahl} Eiern`} (${rolle} ${partner.rufname}).`;
+  const text = (partner: Drache, rolle: string) => `${anzahl === 1 ? 'Ein Ei' : `Gelege mit ${anzahl} Eiern`}, ${rolle}: ${partner.rufname}.`;
   s = mitDrache(s, mitLebensbuch({ ...m, letzteVerpaarung: s.woche, letztesGelege: s.woche }, { woche: s.woche, art: 'nachkommen', text: text(v, 'Vater'), bezug: v.id }));
   s = mitDrache(s, mitLebensbuch(s.drachen[v.id]!, { woche: s.woche, art: 'nachkommen', text: text(m, 'Mutter'), bezug: m.id }));
   s = { ...s, eier: { ...s.eier, ...Object.fromEntries(eier.map((e) => [e.id, e])) } };
@@ -234,7 +234,7 @@ export function pruefeAusbrueten(stand: Spielstand, eiId: string): string | null
   const e = stand.eier[eiId];
   if (!e) return 'Dieses Ei gibt es nicht mehr.';
   if (e.zustand === 'nest') return 'Das Ei liegt schon im Nest.';
-  if (freieNester(stand) <= 0) return 'Im Bruthaus ist kein Nest frei.';
+  if (freieNester(stand) <= 0) return 'Kein freies Nest.';
   return null;
 }
 
@@ -298,7 +298,7 @@ export function brutWoche(stand: Spielstand, zufall: Zufall): { stand: Spielstan
   for (const e of eier) {
     if (e.zustand === 'gelagert') {
       if (s.woche - e.gelegt === BRUT.lagerWochen - 1) {
-        ereignisse.push({ art: 'warnung', text: `Ein Ei von ${mutterName(e)} geht nächste Woche an einen Halter, wenn es nicht ins Nest kommt.` });
+        ereignisse.push({ art: 'warnung', text: `Ein Ei von ${mutterName(e)} braucht bis nächste Woche ein Nest.` });
       }
       continue;
     }
@@ -320,14 +320,14 @@ export function brutWoche(stand: Spielstand, zufall: Zufall): { stand: Spielstan
       if (el) s = mitDrache(s, mitLebensbuch(el, { woche: s.woche, art: 'nachkommen', text: `Nachwuchs geschlüpft: ${kennzeichen}.`, bezug: kind.id }));
     }
     const geschlechtText = geschlecht === 'weiblich' ? 'ein Weibchen' : 'ein Männchen';
-    ereignisse.push({ art: 'schlupf', text: `Im Bruthaus ist ${geschlechtText} geschlüpft (${kennzeichen}). Es wartet auf seinen Namen.`, drachenId: kind.id });
+    ereignisse.push({ art: 'schlupf', text: `Im Bruthaus ist ${geschlechtText} geschlüpft.`, drachenId: kind.id });
     if (e.besonderheit) ereignisse.push({ art: 'mutation', text: `Etwas Besonderes bei ${kennzeichen}: ${e.besonderheit.text}`, drachenId: kind.id });
     s = schreibeBrief(s, {
       art: 'verband', absender: ABSENDER.verband, betreff: `Eintragung ${kennzeichen}`, drachenId: kind.id,
-      text: `Der Schlüpfling von ${mutterName(e)} und ${s.drachen[e.vater]?.rufname ?? e.vater} ist unter dem Kennzeichen ${kennzeichen} `
-        + `ins Zuchtbuch eingetragen (${geschlecht === 'weiblich' ? 'Weibchen' : 'Männchen'}).`
-        + (e.besonderheit ? `\n\nBemerkenswert: ${e.besonderheit.text}` : '')
-        + '\n\nBitte teilen Sie uns bei Gelegenheit seinen Namen mit.',
+      text: `Herzlichen Glückwunsch zum Nachwuchs! Das ${geschlecht === 'weiblich' ? 'Weibchen' : 'Männchen'} von ${mutterName(e)} `
+        + `und ${s.drachen[e.vater]?.rufname ?? e.vater} steht jetzt als ${kennzeichen} im Zuchtbuch.`
+        + (e.besonderheit ? ` Bemerkenswert: ${e.besonderheit.text}` : '')
+        + `\n\nWie soll ${geschlecht === 'weiblich' ? 'sie' : 'er'} heißen? Wir sind gespannt.\n\n${briefschluss('Mit züchterischem Gruß', ABSENDER.verband)}`,
     });
   }
   return { stand: s, ereignisse };

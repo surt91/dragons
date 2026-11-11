@@ -141,7 +141,7 @@ export function entwickleDrache(
     erschoepfung = Math.min(1, erschoepfung + AUFZUCHT.erschoepfungJeTraining * (optionen.erschoepfungsFaktor ?? 1));
     erfahrung = { ...erfahrung, [training]: Math.min(100, erfahrung[training] + erfahrungsZuwachs(erfahrung[training], ERFAHRUNG.jeTrainingswoche)) };
     if (uebertrainiert) {
-      ereignisse.push({ art: 'warnung', text: `${d.name} ist übertrainiert – Pause empfohlen.`, drachenId: d.id });
+      ereignisse.push({ art: 'warnung', text: `${d.benannt ? d.rufname : d.name} ist übertrainiert und braucht eine Pause.`, drachenId: d.id });
     }
   } else {
     erschoepfung = Math.max(0, erschoepfung - AUFZUCHT.erholungJeWoche);
@@ -158,7 +158,7 @@ export function entwickleDrache(
   const mangel = Math.min(c.protein, v.gesamt);
   if ((phase === 'schluepfling' || phase === 'jungdrache') && mangel < AUFZUCHT.mangelSchwelle) {
     endgroesse = Math.max(AUFZUCHT.endgroesseMin, endgroesse - (AUFZUCHT.endgroesseVerlust * (AUFZUCHT.mangelSchwelle - mangel)) / AUFZUCHT.mangelSchwelle);
-    ereignisse.push({ art: 'mangel', text: `${d.name} ist im Wachstumsfenster unterversorgt – die Endgröße leidet.`, drachenId: d.id });
+    ereignisse.push({ art: 'mangel', text: `${d.benannt ? d.rufname : d.name} ist unterversorgt und bleibt kleiner.`, drachenId: d.id });
   }
 
   // Überschuss → Übergewicht; zu viel Elementarstoff → Verdauungsprobleme.
@@ -168,12 +168,12 @@ export function entwickleDrache(
     : d.uebergewicht - 0.05;
   uebergewicht = Math.min(1, Math.max(0, uebergewicht));
   if (uebergewicht >= 0.3 && d.uebergewicht < 0.3) {
-    ereignisse.push({ art: 'warnung', text: `${d.name} setzt Speck an (Masse ↑, Geschwindigkeit ↓).`, drachenId: d.id });
+    ereignisse.push({ art: 'warnung', text: `${d.benannt ? d.rufname : d.name} setzt Speck an und wird langsamer.`, drachenId: d.id });
   }
   const verdauung = c.element > AUFZUCHT.elementGrenze;
   if (verdauung) {
     erschoepfung = Math.min(1, erschoepfung + 0.1);
-    ereignisse.push({ art: 'warnung', text: `${d.name} hat Verdauungsprobleme (zu viel Elementarstoff).`, drachenId: d.id });
+    ereignisse.push({ art: 'warnung', text: `${d.benannt ? d.rufname : d.name} hat Bauchweh von zu viel Elementfutter.`, drachenId: d.id });
   }
 
   // Glanz aus Fett und Pigmenten, Farbintensität aus Pigmenten.
@@ -211,7 +211,7 @@ export interface PlanEingabe {
 function pruefePlan(p: PlanEingabe): void {
   for (const [id, n] of Object.entries(p.futter)) {
     if (!(id in FUTTER)) throw new Spielfehler('unbekanntesFutter', `Futter ${id} gibt es nicht.`);
-    if (!(typeof n === 'number' && n >= 0 && n <= 10)) throw new Spielfehler('ungueltigePortion', 'Portionen je Woche: 0–10.');
+    if (!(typeof n === 'number' && n >= 0 && n <= 10)) throw new Spielfehler('ungueltigePortion', 'Erlaubt sind 0 bis 10 Portionen je Woche.');
   }
   if (p.training !== null && !(p.training in TRAINING)) throw new Spielfehler('unbekanntesTraining', `Training ${p.training} gibt es nicht.`);
 }
@@ -246,7 +246,7 @@ export function setzeStandardplan(stand: Spielstand, phase: Lebensphase, planId:
 
 export function entfernePlan(stand: Spielstand, planId: string): Spielstand {
   if (!stand.plaene[planId]) throw new Spielfehler('unbekannterPlan', `Plan ${planId} ist unbekannt.`);
-  if (Object.values(stand.standardPlaene).includes(planId)) throw new Spielfehler('planInBenutzung', 'Der Plan ist Standardplan einer Lebensphase.');
+  if (Object.values(stand.standardPlaene).includes(planId)) throw new Spielfehler('planInBenutzung', 'Dieser Plan ist noch Standardplan einer Lebensphase.');
   const { [planId]: _, ...plaene } = stand.plaene;
   const drachen = Object.fromEntries(Object.entries(stand.drachen).map(([id, d]) => [id, d.planId === planId ? { ...d, planId: null } : d]));
   return { ...stand, plaene, drachen };

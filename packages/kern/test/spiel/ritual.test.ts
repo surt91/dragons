@@ -66,7 +66,7 @@ describe('Ritual (nach 1.0): Fernhybride und ihre Fruchtbarkeit', () => {
     expect(gelegeChance(t, t.drachen[m]!, t.drachen[lind.id]!, k)).toBe(0);
     expect(gelegeChance(t, t.drachen[m]!, t.drachen[lind.id]!, k, true)).toBeGreaterThan(0.2);
     // Die Aktion bleibt gesperrt.
-    expect(pruefeVerpaarung(t, m, lind.id)).toMatch(/Ritual \(noch nicht verfügbar\)/);
+    expect(pruefeVerpaarung(t, m, lind.id)).toMatch(/Ritual/);
     // Was ein Ritual hervorbrächte: F1 mit niedrigem Faktor, als Ritual-Kreuzung markiert; der Schlüpfling erbt die Marke.
     const { eier } = legeEier(t, m, lind.id, 2, erzeugeZufall(3));
     for (const e of eier) {

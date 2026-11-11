@@ -1,0 +1,61 @@
+--- /home/surt91/code/dragon_game/packages/kern/src/spiel/wettbewerb.ts	2026-11-07 22:43:45.240354682 +0100
++++ /home/surt91/code/dragon_game/prototypen/experimente/2026-11-konzept/langzeit/d/kern/spiel/wettbewerb.ts	2026-11-11 11:15:02.959123602 +0100
+@@ -30,7 +30,7 @@
+   mitLebensbuch, saisonSchluessel, stimmungDef,
+ } from './drachenleben.ts';
+ import {
+-  aussehenVon, auspraegung, eigenerDrache, festerZufall, glanzAuspraegung, kalender, lebensphase, mitDrache, neueId,
++  altersfaktor, aussehenVon, auspraegung, eigenerDrache, festerZufall, glanzAuspraegung, kalender, lebensphase, mitDrache, neueId,
+   phaenotypVon, symmetrieAuspraegung, zufallsname, zufallsstrom,
+ } from './grundlagen.ts';
+ import { ABSENDER, schreibeBrief } from './post.ts';
+@@ -66,15 +66,27 @@
+   const faktor = jahreszeit === 'sommer' ? SOMMER_PREISFAKTOR : 1;
+   const preisgeld = l.preisgeld.map((x) => Math.round(x * faktor));
+   const ergebnis: Veranstaltung[] = [];
++  const ligaSchau = (KALENDER as unknown as { ligaSchau?: Readonly<Record<string, readonly number[]>> }).ligaSchau;
+   if ((KALENDER.schauWochen as readonly number[]).includes(wocheImJahr)) {
+     const klassen: readonly SchauKlasse[] = ['offen', ...SLICE_ARTEN];
+     const klasse = klassen[(jahr + wocheImJahr) % klassen.length]!;
+-    const ort = jahreszeit === 'winter' ? 'Hallenschau' : liga === 'regional' ? 'Sommerschau' : 'Dorfschau';
++    const schauLiga: Liga = ligaSchau ? 'dorf' : liga;
++    const ls = LIGEN[schauLiga];
++    const ort = jahreszeit === 'winter' ? 'Hallenschau' : schauLiga === 'regional' ? 'Sommerschau' : 'Dorfschau';
+     ergebnis.push({
+-      id: `J${jahr}-W${wocheImJahr}-schau`, woche, disziplin: 'schau', liga, klasse,
++      id: `J${jahr}-W${wocheImJahr}-schau`, woche, disziplin: 'schau', liga: schauLiga, klasse,
+       name: `${ort} (${klasse === 'offen' ? 'offene Klasse' : ARTEN[klasse].name})`,
+-      startgebuehr: l.startgebuehr, preisgeld, rufMindestens: l.rufMindestens,
++      startgebuehr: ls.startgebuehr, preisgeld: ls.preisgeld.map((x) => Math.round(x * faktor)), rufMindestens: ls.rufMindestens,
+     });
++    for (const [hoehere, wochen] of Object.entries(ligaSchau ?? {})) {
++      if (!wochen.includes(wocheImJahr) || !(hoehere in LIGEN)) continue;
++      const lh = LIGEN[hoehere as Liga];
++      ergebnis.push({
++        id: `J${jahr}-W${wocheImJahr}-schau-${hoehere}`, woche, disziplin: 'schau', liga: hoehere as Liga, klasse,
++        name: `${lh.name}e Schau (${klasse === 'offen' ? 'offene Klasse' : ARTEN[klasse].name})`,
++        startgebuehr: lh.startgebuehr, preisgeld: lh.preisgeld.map((x) => Math.round(x * faktor)), rufMindestens: lh.rufMindestens,
++      });
++    }
+   }
+   if ((KALENDER.rennWochen as readonly number[]).includes(wocheImJahr)) {
+     const profile = Object.keys(STRECKENPROFILE) as Streckenprofil[];
+@@ -94,7 +106,7 @@
+ }
+ 
+ export function veranstaltung(id: string): Veranstaltung {
+-  const m = /^J(\d+)-W(\d+)-(schau|rennen)$/.exec(id);
++  const m = /^J(\d+)-W(\d+)-(schau|rennen)(-\w+)?$/.exec(id);
+   const v = m ? veranstaltungenInWoche((Number(m[1]) - 1) * 24 + Number(m[2]) - 1).find((x) => x.id === id) : undefined;
+   if (!v) throw new Spielfehler('unbekannteVeranstaltung', `Veranstaltung ${id} gibt es nicht.`);
+   return v;
+@@ -178,7 +190,8 @@
+   const b = SCHAU.standardtreue * werte.standardtreue + SCHAU.glanz * werte.glanz + SCHAU.symmetrie * werte.symmetrie
+     + SCHAU.seltenheit * werte.seltenheit + SCHAU.gelassenheit * werte.gelassenheit;
+   return {
+-    basiswert: runde(Math.max(1, b * tagesform * erfahrung * (1 + SCHAU.praesentationBonus * d.praesentation))),
++    basiswert: runde(Math.max(1, b * tagesform * erfahrung * (1 + SCHAU.praesentationBonus * d.praesentation)
++      * ((SCHAU as unknown as { altert?: boolean }).altert ? altersfaktor(d, woche, phaenotyp) : 1))),
+     werte, tagesform, erfahrung,
+   };
+ }

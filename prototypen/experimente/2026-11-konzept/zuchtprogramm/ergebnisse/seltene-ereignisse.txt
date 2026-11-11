@@ -1,0 +1,38 @@
+# Seltene Ereignisse – Monte Carlo über die Meiose des Kerns
+
+Kern-Parameter (packages/kern/src/daten/parameter.ts): mutationsrate = 0.00005 je Locus und Keimzelle, anteilBesondereMutation = 0.15, hybridFixierungsrate = 0.01 je Keimzelle eines mischerbigen Hybrid-Trägers.
+Gen-Katalog: 56 autosomale Loci + 4 Z-Loci. Erwartete Mutationen je Ei ≈ 2 · 60 · 0.00005 ≈ 0,60 %.
+
+## (a) Mutationen (400.000 Eier aus Funkendrachen-Paaren)
+
+| Ereignis je Ei | Anzahl | Wahrscheinlichkeit | Eier je Ereignis | nötiger Faktor auf mutationsrate für 1 je 20 Eier |
+|---|---|---|---|---|
+| irgendeine Mutation | 2198 | 0,549 % | 182 | × 9 |
+| Aussehen verändert (auch feine Verschiebung von Farbe, Leibform, Spannweite …) | 527 | 0,132 % | 759 | × 38 |
+| deutlich sichtbar (Mendel-Merkmal, Bauplan, Element oder ausgeprägtes Mutations-Allel) | 316 | 0,079 % | 1.266 | × 63 |
+| neues besonderes Allel (Mutations-Allel oder Defekt) | 28 | 0,007 % | 14.286 | × 714 |
+| Körper-Potenzial ändert sich um ≥ 5 Punkte | 503 | 0,126 % | 795 | × 40 |
+| **bemerkenswert** = deutlich sichtbar oder neues Allel | 334 | 0,084 % | 1.198 | × 60 |
+
+Loci mit besonderen Allelen (Ziel einer „besonderen“ Mutation möglich): WKRUEM, MASS, GLAND, HBRUCH, SCHUP.
+Häufigste mutierte Loci: ALB 51, PRE 51, LAST5 51, KNOCH 49, STOFF 49, INT 48, BODY 47, BRK 47.
+
+## (b) Hybrid-Element fixieren (4000 Zuchtpaare)
+
+Weg ohne Ritual: Funkendrache (Licht) × Wyvern mit Wind-Allel (Wildfrequenz 2 %) → F1 Licht/Wind = Polarlicht, mischerbig. Dann F1 × F1 (beide mischerbig), 1–3 (Art-Basis 2, CLUTCH ±1) Eier je Gelege, Gelegechance nach spiel/zucht.ts mit Fruchtbarkeitsfaktor 0,90 je F1-Elternteil, Legepause 12 Wochen.
+
+| Kennzahl | Mittel | Median | Anteil ≤ 4 Gelege |
+|---|---|---|---|
+| Gelege bis zum ersten Ei mit fixiertem Allel | 29,0 | 19 | 14 % |
+| Eier bis dahin | 51,1 | 36 | |
+| Spieljahre für **ein** Paar (Gelegechance, Legepause) | 14,6 | 9,5 | |
+
+Analytisch: je Ei 1 − (1 − 0.01)² = 1,99 % → ≈ 50 Eier.
+- Für im Mittel 2 Gelege (bei 1,76 Eiern je Gelege) bräuchte hybridFixierungsrate ≈ 0,179 (heute 0.01).
+- Für im Mittel 3 Gelege (bei 1,76 Eiern je Gelege) bräuchte hybridFixierungsrate ≈ 0,109 (heute 0.01).
+- Für im Mittel 4 Gelege (bei 1,76 Eiern je Gelege) bräuchte hybridFixierungsrate ≈ 0,078 (heute 0.01).
+
+Andere Wege (Hybrid aus zwei Grundarten, die nur per Ritual kreuzbar sind):
+- Magma: glutdrache × lindwurm: Distanz 5, Ritual nötig: ja, Nachwuchs-Fruchtbarkeit 0.05 → Gelegechance F1 × F1 je Versuch ≈ 0,153 % (≈ 654 Versuche je Gelege).
+- Polarlicht (direkt): funkendrache × himmelsdrache: Distanz 6, Ritual nötig: ja, Nachwuchs-Fruchtbarkeit 0.02 → Gelegechance F1 × F1 je Versuch ≈ 0,023 % (≈ 4340 Versuche je Gelege).
+(Kreuzungsstufen: packages/kern/src/daten/verwandtschaft.ts KREUZUNGSSTUFEN, 6 Stufen.)

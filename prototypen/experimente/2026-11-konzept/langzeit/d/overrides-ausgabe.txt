@@ -1,0 +1,12 @@
+Idealstandard Funkendrache: {"h":32,"ruecken":"keine","schwanz":"quaste","muster":"streifen","kontrast":0.45,"fluegel":1.3,"schnauze":1.15}
+200 Wild-Funkendrachen, 5 % / Median / 95 %:
+  Standardtreue vorher 85.0 / 93.0 / 99.0 (max 100.0), nachher 50.0 / 56.0 / 64.0 (max 68.0)
+  Schau-Potenzial vorher 86.2 / 92.6 / 96.9 (max 98.4), nachher 70.7 / 75.1 / 78.9 (max 85.0)
+  Theoretisches Maximum: Standardtreue 100 + beste übrige Anlagen (5000 Wildtiere) = 100.5; mit typischen übrigen Anlagen 96.4
+  Max. Standardtreue unter 5000 Wildtieren: 77; Anteil ≥ 90: 0.00 %
+  Ideal-Allel-Anteil (gewichtet) im Wildbestand: Median 0.14, 95 % 0.32
+  Zufälliges Gründerpaar trägt das Ideal-Allel: HUE 47 %, PAT 49 %, SNOUT 48 %, PCONT 46 %, DORS 58 %, WSPAN 35 %, TAIL 36 %; alle sieben: 0.5 %
+Liga-Leiter: Dorf-Ziel (NPC-Median) 69.1, Niveau {"dorf":0.781,"regional":0.852,"koeniglich":0.936}
+  dorf: 5 Schauen/Jahr (offen + Funkendrache), NPC-B stärkster 75.3, Dritter 70.7, Vierter 68.7
+  regional: 2.933333333333333 Schauen/Jahr (offen + Funkendrache), NPC-B stärkster 81.3, Dritter 78.5, Vierter 77.6
+  koeniglich: 1.5333333333333334 Schauen/Jahr (offen + Funkendrache), NPC-B stärkster 90.1, Dritter 87.7, Vierter 86.7

@@ -1,0 +1,3 @@
+# Rohdaten und die erzeugte Kernkopie lassen sich mit den Befehlen in ERGEBNISSE.md neu erzeugen.
+daten-*.json
+d/kern/

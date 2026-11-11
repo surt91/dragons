@@ -1,0 +1,29 @@
+1. Basiswert des Gründers D1 bei gleichem Zustand, nur älter (Schau offen / Rennen Sprint):
+   3 Jahre: Schau 82.1, Rennen 43.8 (alt ab 13.0 J.)
+   7 Jahre: Schau 82.1, Rennen 43.8 (alt ab 13.0 J.)
+   9 Jahre: Schau 82.1, Rennen 42.5 (alt ab 13.0 J.)
+   12 Jahre: Schau 82.1, Rennen 40.7 (alt ab 13.0 J.)
+   15 Jahre: Schau 82.1, Rennen 34.1 (alt ab 13.0 J.)
+   18 Jahre: Schau 82.1, Rennen 25.6 (alt ab 13.0 J.)
+
+2. Funkendrachen (n = 2000): „Alt“ ab 11.0 / 12.0 / 12.0 / 13.0 / 14.0 Jahren (5/25/50/75/95 %), Lebensende 14.9 / 16.2 / 16.9 / 18.0 / 19.5 Jahre. Ruhestand ab 8 Jahren erlaubt.
+   Gründer starten mit 2,0–3,25 Jahren; das Lebensende der Gründer liegt also im Median bei Spieljahr 14.3
+
+3. Futterkosten der Woche (ganzes Gestüt): Ruheständler behält „Schautraining“ 18 Gold, mit Standardplan 14 Gold. schickeInRuhestand setzt den Plan nicht zurück; der Ruheständler trainiert nicht, frisst aber weiter den Trainingsplan.
+
+4. 60 Loci, Mutationsrate 0.00005 je Locus und Keimzelle → erwartet 0.0060 Mutationen je Ei (eine je 167 Eier), davon 15 % besondere Allele (sofern der Locus welche hat). Hybrid-Fixierung 0.01 nur bei mischerbigen Element-Trägern.
+
+5. Stärkster NPC je Veranstaltung (Seed 1, 15 Jahre; Median [Min–Max]) – das Feld wird über die Jahre nicht stärker:
+   dorf schau Artklasse: 88.3 [81.9–97.2], n = 89
+   dorf schau Artklasse (Ergebnis Sieger-NPC): 87.3 [80.6–99.8], n = 89
+   dorf rennen: 50.4 [36.9–55.5], n = 90
+   dorf rennen (Ergebnis Sieger-NPC): 50.5 [37–56.5], n = 90
+   regional rennen: 55.6 [50.9–59.3], n = 60
+   regional rennen (Ergebnis Sieger-NPC): 58 [53.1–62.2], n = 60
+   regional schau Artklasse: 92.8 [89.1–97.8], n = 23
+   regional schau Artklasse (Ergebnis Sieger-NPC): 95.8 [89.7–103.1], n = 23
+   regional schau offen: 96.9 [95.3–99.2], n = 7
+   regional schau offen (Ergebnis Sieger-NPC): 100.3 [97.7–104.2], n = 7
+   dorf schau offen: 90.7 [85.4–97], n = 31
+   dorf schau offen (Ergebnis Sieger-NPC): 89.1 [84.4–97.3], n = 31
+   NPC-Artwerte Schau: glutdrache 85, wyvern 84, funkendrache 87

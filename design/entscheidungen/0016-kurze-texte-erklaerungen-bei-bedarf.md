@@ -1,4 +1,4 @@
-# 0015 – Kurze Texte, Erklärungen bei Bedarf
+# 0016 – Kurze Texte, Erklärungen bei Bedarf
 
 - Status: angenommen (Anforderung des Auftraggebers vom 2026-11-11; die Ausgestaltung wird im Spieltest bestätigt)
 - Datum: 2026-11-11

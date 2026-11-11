@@ -1,6 +1,6 @@
 # Texte und Hilfen
 
-Status: Entwurf · Grundsatzentscheidung: [ADR 0015](../entscheidungen/0015-kurze-texte-erklaerungen-bei-bedarf.md) · Verwandte Dokumente: [Raumansichten](raumansichten.md), [Forschung und Wissen](../systeme/forschung-und-wissen.md)
+Status: Entwurf · Grundsatzentscheidung: [ADR 0016](../entscheidungen/0016-kurze-texte-erklaerungen-bei-bedarf.md) · Verwandte Dokumente: [Raumansichten](raumansichten.md), [Forschung und Wissen](../systeme/forschung-und-wissen.md)
 
 Anlass ist die Rückmeldung des Auftraggebers vom 2026-11-11: Die Texte sind oft lang und kompliziert bis unverständlich, und Erklärungen stehen dauerhaft im Bild.
 

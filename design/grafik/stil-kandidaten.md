@@ -251,10 +251,11 @@ Aus demselben Grund sind Stacheln, Platten und Mähne jetzt eigene Papierteile, 
 | Art | Vorher | Jetzt |
 |---|---|---|
 | Himmelsdrache | kräftiger Leib (Dicke 24) in einem Bogen, gerader Schwanz mit engem Haken, wolkige Mähne | grazil und geschwungen: Dicke 17, Leib in drei Bögen, längerer Hals mit mehr Schwung, der Schwanz setzt die Bögen fort und läuft offen aus, feinere Mähne und Beine |
-| Lindwurm | kleiner Kopf, kleine Platten, kurze Vorderbeine, stark eingerollter Schwanz | massig und gepanzert: größerer Kopf, große Rückenplatten, kräftige Vorderbeine, Brust höher aufgerichtet, Schwanz nur noch halb eingerollt |
+| Lindwurm | kleiner Kopf, kleine Platten, kurze Vorderbeine, ein Bogen, stark eingerollter Schwanz | lang in zwei Bögen: schlankerer Leib, längerer Schwanz, größerer Kopf, große Rückenplatten, kräftige Vorderbeine, Brust höher aufgerichtet, Schwanz nur noch halb eingerollt |
 
-- Vergleich „bisher – neu – Alternative“ und Leitbilder der beiden Arten im Druckbild 5c stehen in den Aufnahmen des Spikes. Die Alternativen (Himmelsdrache noch schlanker, Lindwurm länger mit zwei Bögen) sind in `prototypen/spikes/papierdrache/entwuerfe.ts` als Zahlen hinterlegt.
-- Die Form des Lindwurms ist ein Vorschlag ohne Vorgabe des Auftraggebers; seine Rückmeldung steht aus.
+- Vergleich „bisher – neu – Alternative“ und Leitbilder der beiden Arten im Druckbild 5c stehen in den Aufnahmen des Spikes. Die Alternativen (Himmelsdrache noch schlanker, Lindwurm massig mit einem hohen Bogen) sind in `prototypen/spikes/papierdrache/entwuerfe.ts` als Zahlen hinterlegt.
+- Für den Lindwurm hat der Auftraggeber die Fassung mit zwei Bögen gewählt (2026-11-11). Der erste Vorschlag, massig mit einem hohen Bogen, bleibt als Alternative hinterlegt.
+- Der Kopf der Gliederfigur kommt ohne Halsstück: Das gemalte Kopfbild bringt einen Halsstumpf mit, der am gedrehten Kopf als weich abgeschnittener Rest abstand (Fresspose des Funkendrachen). Der Hals reicht jetzt bis unter den Hinterkopf.
 - Dabei behoben: Im Laufen falteten sich die Bögen des Lindwurms (die Bogenhöhe ist jetzt an die Bogenbreite gebunden), und an der Boxtür tauchte ein großer Kopf beim Fressen ganz ab.
 - Die langen Drachen schlängeln im Spike: Eine Biegewelle läuft vom Kopf zum Schwanzende durch die Leibglieder.
 

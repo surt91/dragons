@@ -129,8 +129,7 @@ Belege und Einordnung: [Konzept-Überarbeitung](reviews/2026-11-11-konzept-ueber
 | Lauf ohne Schwebephase; ein flügelloser Vierbeiner „fliegt“ mit Körperwelle | Darstellungs-Bericht | beobachten | – |
 | Mähne wirkt wolkig; gemalter und prozeduraler Kamm überlappen; Schwanzspitze verdickt; Naht zwischen Flügel und Rücken | Phase 2/3 | offen | – |
 | Eine Animations-Bildfolge kostet neun Zeichenpläne und Renderdurchgänge je Drache | Darstellungs-Bericht | beobachten | bei vielen Drachen im Raum messen |
-| Neue Formen von Himmelsdrache (schlank, drei Bögen) und Lindwurm (massig, große Platten) sind umgesetzt; die Form des Lindwurms ist ein Vorschlag ohne Vorgabe | Auftraggeber, Überarbeitung 2026-11-11 | beobachten | Rückmeldung des Auftraggebers abwarten; Alternativen als Zahlen in `prototypen/spikes/papierdrache/entwuerfe.ts` |
-| Himmelsdrache ist länger geworden (Referenzlänge 597 statt 521): im Nahraum 897 px, knapp unter der Obergrenze von 900 px, in der Boxansicht 1282 px (vorher 1141); die gestreckte Leibform stößt an die Kappung | Überarbeitung 2026-11-11 | beobachten | Boxansicht und Händlerhof im Spiel ansehen; Bildschirmfotos der App zeigen beide Arten noch in alter Form |
+| Die langen Arten sind länger geworden: Himmelsdrache Referenzlänge 597 statt 521 (Nahraum 897 px, knapp unter der Obergrenze von 900 px; Boxansicht 1282 px statt 1141), Lindwurm 511 statt 440 (Nahraum 786 px); die gestreckte Leibform des Himmelsdrachen stößt an die Kappung | Überarbeitung 2026-11-11 | beobachten | Boxansicht und Händlerhof im Spiel ansehen; Bildschirmfotos der App zeigen beide Arten noch in alter Form |
 | Schau-Minispiel wertet die Schwanzlänge (`minispiele/schau/logik.ts`): Der längere Schwanz des Himmelsdrachen (245 statt 220) hebt diesen Teilwert leicht | Überarbeitung 2026-11-11 | beobachten | beim nächsten Balancing der Schau mitprüfen |
 
 ## Technik und Pflege
@@ -152,6 +151,8 @@ Belege und Einordnung: [Konzept-Überarbeitung](reviews/2026-11-11-konzept-ueber
 | Papierdrache: zerschnittene Rückenplatten (Splitter beim Lindwurm) | Spike Papierdrache | 2ab3365 (Rückenkamm als eigene Papierteile) |
 | Himmelsdrache wirkt zu dick, soll grazil und geschwungen sein | Auftraggeber | 01efc37 |
 | Lindwurm: Bögen falten sich im Laufen; Kopf taucht an der Boxtür beim Fressen ab | Überarbeitung 2026-11-11 | 01efc37 |
+| Lindwurm braucht eine überarbeitete Form: lang in zwei Bögen (Wahl des Auftraggebers) | Auftraggeber | 01efc37, 1df792d |
+| Papierdrache: weich abgeschnittener Hals am Kopf, auffällig in der Fresspose des Funkendrachen | Auftraggeber | 933904f (Kopf ohne Halsstück) |
 | Weiße Seite beim Start ohne Fehlermeldung | Auftraggeber | 583ecea (Notfallanzeige) |
 | Überlappende Laborgeräte übermalen einander | Auftraggeber | b2494e6 (Ebenenpaare, Überlappungsprüfung) |
 | Laborgeräte ohne Schatten, falsche Perspektive | Auftraggeber | 0c1fd8e, b2494e6 |

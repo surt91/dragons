@@ -117,21 +117,24 @@ const LEIBFORMEN: Record<string, { name: string; masse: number; form: Leibform }
   },
   lind: {
     // spitzenGroesse ist latent: Lindwürmer tragen meist keine Schwanzspitze (TAIL „keine“).
+    // Überarbeitet 2026-11-11: massiger Vorderkörper, kräftige Vorderbeine, große Rückenplatten, Schwanz weniger eingerollt.
     name: 'Lindwurm-Leib', masse: 20,
     form: {
-      rumpfLaenge: 120, rumpfDicke: 34, rumpfNeigung: 4, rumpfWoelbung: 0, rumpfWelle: 0, rumpfFrequenz: 1,
-      beinHoehe: 32, beinDicke: 1.2, halsLaenge: 62, halsDicke: 27, halsWinkel: 46, halsS: 22,
-      schwanzLaenge: 360, schwanzDicke: 31, schwanzSenkung: 58, schwanzFrequenz: 2.4, schwanzPhase: 0.7, schwanzRollung: 0.8,
-      rueckenGroesse: 12, spitzenGroesse: 28, schwebe: 0,
+      rumpfLaenge: 125, rumpfDicke: 36, rumpfNeigung: 4, rumpfWoelbung: 0, rumpfWelle: 0, rumpfFrequenz: 1,
+      beinHoehe: 40, beinDicke: 1.4, halsLaenge: 66, halsDicke: 29, halsWinkel: 46, halsS: 22,
+      schwanzLaenge: 360, schwanzDicke: 30, schwanzSenkung: 58, schwanzFrequenz: 2.4, schwanzPhase: 0.7, schwanzRollung: 0.5,
+      rueckenGroesse: 19, spitzenGroesse: 28, schwebe: 0,
     },
   },
   himmel: {
+    // Überarbeitet 2026-11-11: grazil und geschwungen – deutlich schlanker, Leib in drei Bögen, der Schwanz setzt die
+    // Bögen fort und läuft offen aus statt in einem engen Haken.
     name: 'Himmels-Leib', masse: -6,
     form: {
-      rumpfLaenge: 300, rumpfDicke: 24, rumpfNeigung: -4, rumpfWoelbung: 0, rumpfWelle: 34, rumpfFrequenz: 2,
-      beinHoehe: 150, beinDicke: 0.75, halsLaenge: 70, halsDicke: 16, halsWinkel: 62, halsS: 34,
-      schwanzLaenge: 220, schwanzDicke: 16, schwanzSenkung: 40, schwanzFrequenz: 1.7, schwanzPhase: 0.5, schwanzRollung: 0.7,
-      rueckenGroesse: 16, spitzenGroesse: 46, schwebe: 1,
+      rumpfLaenge: 315, rumpfDicke: 17, rumpfNeigung: -6, rumpfWoelbung: 0, rumpfWelle: 40, rumpfFrequenz: 3,
+      beinHoehe: 150, beinDicke: 0.62, halsLaenge: 82, halsDicke: 12, halsWinkel: 62, halsS: 50,
+      schwanzLaenge: 245, schwanzDicke: 16, schwanzSenkung: 30, schwanzFrequenz: 2.6, schwanzPhase: 0.5, schwanzRollung: 0.25,
+      rueckenGroesse: 12, spitzenGroesse: 42, schwebe: 1,
     },
   },
 };
@@ -164,7 +167,7 @@ const KOPFFORMEN: AllelDef[] = [
   { id: 'glut', familie: 'glut', name: 'Glut-Kopf', werte: { kopfLaenge: 72, kopfHoehe: 37, kopfWinkel: -18, kraeftig: 1, wangenStacheln: 3, zaehne: 1, barthaare: 0 } },
   { id: 'wyvern', familie: 'wyvern', name: 'Wyvern-Kopf', werte: { kopfLaenge: 56, kopfHoehe: 24, kopfWinkel: -8, kraeftig: 0, wangenStacheln: 2, zaehne: 0, barthaare: 0 } },
   { id: 'funken', familie: 'funken', name: 'Funken-Kopf', werte: { kopfLaenge: 50, kopfHoehe: 26, kopfWinkel: -10, kraeftig: 0, wangenStacheln: 0, zaehne: 0, barthaare: 0 } },
-  { id: 'lind', familie: 'lind', name: 'Lindwurm-Kopf', werte: { kopfLaenge: 66, kopfHoehe: 40, kopfWinkel: -6, kraeftig: 1, wangenStacheln: 0, zaehne: 0, barthaare: 0 } },
+  { id: 'lind', familie: 'lind', name: 'Lindwurm-Kopf', werte: { kopfLaenge: 78, kopfHoehe: 46, kopfWinkel: -6, kraeftig: 1, wangenStacheln: 0, zaehne: 0, barthaare: 0 } },
   { id: 'himmel', familie: 'himmel', name: 'Himmels-Kopf', werte: { kopfLaenge: 66, kopfHoehe: 30, kopfWinkel: -6, kraeftig: 0, wangenStacheln: 0, zaehne: 0, barthaare: 2.2 } },
 ];
 

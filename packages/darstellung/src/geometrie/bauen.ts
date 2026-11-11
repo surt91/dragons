@@ -249,7 +249,7 @@ export function bauen(a: Aussehen, optionen: BauOptionen = {}): Geometrie {
   // ------------------------------------------------------------ Wirbelsäule
   // Schulter → Rumpf → Hüfte → Schwanz (rückwärts), Schulter → Hals (vorwärts)
   const S0: Punkt = [0, s0y + wippen - tuerY];
-  const schwanzR = (i: number): number => a.schwanzDicke + (2.2 * st - a.schwanzDicke) * Math.pow((i + 1) / nT, 0.95);
+  const schwanzR = (i: number): number => a.schwanzDicke + (2.2 * st - a.schwanzDicke) * Math.pow((i + 1) / nT, prof.verjuengung);
   const amBoden = (c: Kontrollpunkt): Kontrollpunkt => [c[0], Math.max(c[1], c[2] * c[4] + st), c[2], c[3], c[4]];
   const zuKontroll = (seg: readonly Segment[], start: Punkt): Kontrollpunkt[] => turtle(start, seg);
   /** Die Rolle der Schwanzspitze ist frei, wenn kein Punkt der letzten Schwanzstrecke in den Boden ragt. */
@@ -365,7 +365,6 @@ export function bauen(a: Aussehen, optionen: BauOptionen = {}): Geometrie {
   function leibAmBoden(): Kontrollpunkt[] {
     const L = Lr + Ls;
     const n = welle?.boegen ?? 0;
-    const H = (welle?.mindest ?? 0) * a.rumpfDicke;
     const mitRolle = !umlegen && rollGrad > 1;
     const sRolle = mitRolle ? L - Ls * rollAnteil : L;
     const sAb = pp.lage === 'stand' ? Lr * 0.5 : 0;
@@ -373,6 +372,9 @@ export function bauen(a: Aussehen, optionen: BauOptionen = {}): Geometrie {
     // Bögen bis zum Anstieg des Schwanzendes; beim Umlegen liegt der Scheitel des letzten Bogens an der Hüfte
     const breite = umlegen ? (Lr - sA) / Math.max(0.5, n - 0.5) : (Math.max(sA + 1, sRolle - Ls * 0.24) - sA) / Math.max(1, n);
     const sE = sA + breite * n;
+    // Scheitelhöhe der Bögen; zu steile Bögen falten sich (dicker Leib, zwei Bögen im Lauf), deshalb höchstens etwa
+    // ein Viertel der Bogenbreite – die Flanken bleiben dann flacher als 50°
+    const H = Math.min((welle?.mindest ?? 0) * a.rumpfDicke, 0.26 * Math.max(0, breite));
     const schwanzRBei = (s: number): number => schwanzR(klemme(Math.ceil((s - Lr) / Math.max(1e-6, Ls / nT) - 1e-6) - 1, 0, nT - 1));
     const grund = (s: number): number => (s <= Lr ? a.rumpfDicke * loR : schwanzRBei(s)) + st;
     // das Schwanzende steigt im Bogen an, oben setzt die Rolle waagrecht an und dreht bauchwärts nach unten
@@ -466,9 +468,10 @@ export function bauen(a: Aussehen, optionen: BauOptionen = {}): Geometrie {
     if (variante === 'wach') {
       halsSeg = halsSegmente((_, t) => tuerHalsWinkel(a, pp, t, 0));
     } else {
-      // dösen: Kinn auf der Türkante; fressen: Schnauze knapp hinter der Türkante (Raufe)
+      // dösen: Kinn auf der Türkante; fressen: Schnauze knapp hinter der Türkante (Raufe). Die Biegung darf auch
+      // negativ werden: Ein kurzer Hals mit großem Kopf (Lindwurm) reckt sich auf, statt mit dem Kopf abzutauchen.
       kopfZiel = variante === 'doesen' ? 1.2 * st : -a.kopfLaenge * 0.16;
-      halsSeg = suche((b) => halsSegmente((_, t) => tuerHalsWinkel(a, pp, t, b)), 0, 220, kopfZiel + korrektur, false, false);
+      halsSeg = suche((b) => halsSegmente((_, t) => tuerHalsWinkel(a, pp, t, b)), -70, 220, kopfZiel + korrektur, false, false);
     }
   } else if (pp.hals.ziel !== 'frei') {
     // Halswinkel so suchen, dass der Kopf den Boden (bzw. die Vorderpfoten) berührt

@@ -95,6 +95,11 @@ export interface Haltungsprofil {
   stand: { traeger: 'schulter' | 'huefte'; bein: number; rumpf: number; beinLaenge: number };
   /** Rollung der Schwanzspitze: Rollwinkel bei schwanzRollung = 1, Anteil des Schwanzes, der sich rollt. */
   rollung: { grad: number; anteil: number };
+  /**
+   * Verjüngung des Schwanzes (Exponent): ≈ 1 = gleichmäßig von der Schwanzwurzel zur Spitze; > 1 = der Schwanz bleibt
+   * länger kräftig und läuft erst zum Ende hin aus (Himmelsdrache: sonst wird das letzte Drittel zum dünnen Draht).
+   */
+  verjuengung: number;
   posen: Readonly<Record<Pose, Posenprofil>>;
 }
 
@@ -148,6 +153,7 @@ const VIERBEINER: Haltungsprofil = {
   beine: SAEUGER,
   stand: { traeger: 'schulter', bein: 1.18, rumpf: 0.35, beinLaenge: 1 },
   rollung: { grad: 250, anteil: 0.3 },
+  verjuengung: 0.95,
   posen: {
     stehend: pose({ fluegel: 'zeigen', rumpf: { aufrichtung: 3 }, welle: GEN_WELLE, hals: { winkel: 20, s: 1.2 } }),
     liegend: pose({
@@ -182,6 +188,7 @@ const WYVERN: Haltungsprofil = {
   },
   stand: { traeger: 'huefte', bein: 1.62, rumpf: 0, beinLaenge: 1 },
   rollung: { grad: 280, anteil: 0.3 },
+  verjuengung: 0.95,
   posen: {
     stehend: pose({
       fluegel: 'zeigen', rumpf: { aufrichtung: 2 }, hals: { winkel: 22, s: 1.9 },
@@ -215,8 +222,9 @@ const WURM: Haltungsprofil = {
   bauplan: 'wurm',
   name: 'Lindwurm',
   beine: { ...SAEUGER, paare: 'vorne' },
-  stand: { traeger: 'schulter', bein: 1.3, rumpf: 0.6, beinLaenge: 1 },
+  stand: { traeger: 'schulter', bein: 1.3, rumpf: 0.8, beinLaenge: 1 },
   rollung: { grad: 300, anteil: 0.3 },
+  verjuengung: 0.95,
   posen: {
     stehend: pose({
       leib: 'boden', welle: { faktor: 1, mindest: 1.5, boegen: 1, wandert: false },
@@ -253,6 +261,7 @@ const HIMMEL: Haltungsprofil = {
   beine: SAEUGER,
   stand: { traeger: 'schulter', bein: 1, rumpf: 0.35, beinLaenge: 0.42 },
   rollung: { grad: 260, anteil: 0.3 },
+  verjuengung: 1.7,
   posen: {
     stehend: pose({
       lage: 'schwebe', beine: 'baumeln', welle: { faktor: 1.45, mindest: 40, boegen: 0, wandert: false },

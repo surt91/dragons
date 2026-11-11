@@ -158,6 +158,15 @@ export function zeichenplan(a: Aussehen, optionen: PlanOptionen | Geometrie = {}
     geo = bauen(a, { ...o, kopfKorrektur: korrektur });
     plan = planAus(a, geo);
   }
+  // Boxtür (dösen, fressen): das Auge bleibt über der Türkante – ein großer, gedrungener Kopf tauchte sonst ganz ab
+  if (geo.pose === 'boxtuer' && geo.kopfZiel !== null) {
+    const frei = Math.max(3 * geo.statur, a.kopfHoehe * 0.12);
+    for (let k = 0; k < 3 && plan.auge && plan.auge[1] < frei; k++) {
+      korrektur += frei - plan.auge[1];
+      geo = bauen(a, { ...o, kopfKorrektur: korrektur });
+      plan = planAus(a, geo);
+    }
+  }
   return plan;
 }
 

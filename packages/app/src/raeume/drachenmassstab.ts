@@ -45,22 +45,22 @@ export const MENSCH_IN_DRACHENRAEUMEN = 244;
 
 /**
  * Länge und Höhe des stehenden Referenztiers je Art in Welteinheiten (`bauen(REFERENZ_AUSSEHEN[art]).bbox`, geprüft in
- * test/drachenmassstab.test.ts; Stand der Haltungsprofile vom 2026-11-08: aufrechter Wyvern, geschwungene Leiber).
+ * test/drachenmassstab.test.ts; Stand vom 2026-11-11: Himmelsdrache schlank in drei Bögen, Lindwurm massiger).
  * Frost- und Gezeitendrache haben noch kein Referenzaussehen: Mittel der übrigen.
  */
 export const REFERENZ_LAENGE: Readonly<Record<ArtId, number>> = {
   funkendrache: 343,
   wyvern: 418,
-  lindwurm: 440,
+  lindwurm: 453,
   glutdrache: 516,
-  himmelsdrache: 521,
+  himmelsdrache: 597,
 };
 export const REFERENZ_HOEHE: Readonly<Record<ArtId, number>> = {
   funkendrache: 212,
   wyvern: 329,
-  lindwurm: 155,
+  lindwurm: 180,
   glutdrache: 318,
-  himmelsdrache: 213,
+  himmelsdrache: 225,
 };
 
 const mittel = (r: Readonly<Record<ArtId, number>>): number => Object.values(r).reduce((a, b) => a + b, 0) / Object.keys(r).length;

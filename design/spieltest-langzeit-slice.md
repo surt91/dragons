@@ -81,6 +81,7 @@ Die Taste H hebt wie bisher alle anklickbaren Stellen hervor.
 
 ## Bekannt und kein Befund
 
+- Die Texte werden gerade überarbeitet: kürzer, und Erklärungen nur noch hinter einem Info-Zeichen ([ADR 0015](entscheidungen/0015-kurze-texte-erklaerungen-bei-bedarf.md)).
 - Neue Dinge im Raum sind Platzhalter: die drei neuen Laborgeräte, das Zuchtbuch auf dem Schreibtisch, die Schreiberin im Verbandshaus, die Kinderstube. Bilder folgen nach der Stilentscheidung.
 - Einige Fenster sind lang und brauchen Scrollen (Anschlagbrett, Ei-Vergleich mit vielen Geräten).
 - Ab etwa dem zwölften Jahr sammelt sich Gold ohne Verwendung; die Geldsenken des Spätspiels kommen in Phase 5.

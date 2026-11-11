@@ -1,0 +1,105 @@
+# Texte und Hilfen
+
+Status: Entwurf · Grundsatzentscheidung: [ADR 0015](../entscheidungen/0015-kurze-texte-erklaerungen-bei-bedarf.md) · Verwandte Dokumente: [Raumansichten](raumansichten.md), [Forschung und Wissen](../systeme/forschung-und-wissen.md)
+
+Anlass ist die Rückmeldung des Auftraggebers vom 2026-11-11: Die Texte sind oft lang und kompliziert bis unverständlich, und Erklärungen stehen dauerhaft im Bild.
+
+## Leitbild
+
+Der Bildschirm sagt, was ist und was man tun kann. Warum etwas so ist, erfährt man, wenn man danach fragt.
+
+## Fünf Arten von Text
+
+| Art | Aufgabe | Regel | Beispiel |
+|---|---|---|---|
+| Beschriftung | benennt eine Sache: Überschrift, Feld, Reiter | höchstens drei Wörter | „Deine Nennungen“ |
+| Handlung | Knopf oder anklickbare Stelle | höchstens drei Wörter, sagt was passiert | „Selbst führen“ |
+| Zustand | sagt, was gerade gilt | ein Satz, höchstens zwölf Wörter | „Noch 2 besondere Tage.“ |
+| Erklärung | sagt, warum oder wie | nie dauerhaft sichtbar, nur hinter dem Info-Zeichen; höchstens drei kurze Sätze | siehe unten |
+| Erzählung | Briefe und Szenen | darf erzählen; Briefe höchstens etwa 60 Wörter, Szenen etwa 80; keine Regeln im Brief | Schlupfbrief |
+
+Hat ein Brief eine Folge für das Spiel, steht sie als eigene kurze Zeile unter dem Brief („Ruf +1“), nicht im Brieftext.
+
+## Sprachregeln
+
+- Kurze Hauptsätze mit höchstens 15 Wörtern. Ein Gedanke je Satz.
+- Anrede „du“, Aktiv, Gegenwart.
+- Ein Wort je Sache (siehe [feste Begriffe](#feste-begriffe)). Ein Begriff des Spiels steht nie ohne Info-Zeichen in seiner Nähe.
+- Keine Klammern, keine Schachtelsätze, keine Aufzählung im Fließtext.
+- Zahlen nur, wenn der Spieler damit entscheidet.
+- Ein gesperrter Knopf nennt in einem Satz, was fehlt: „Kein freies Nest.“
+- Die Statuszeile bleibt kurz: Sie sagt, was ein Klick tut.
+
+## Erklärungen bei Bedarf: das Info-Zeichen
+
+- **Ein Zeichen überall:** ein kleines „i“ im Kreis, direkt hinter dem Begriff oder der Überschrift, die es erklärt.
+- **Der Erklärzettel:** Das Zeichen öffnet einen kleinen Zettel mit Titel und ein bis drei kurzen Sätzen (höchstens 240 Zeichen). Wo es mehr zu sagen gibt, führt ein Verweis ins Handbuch.
+- **Bedienung:** Klick, Tippen oder die Eingabetaste öffnen den Zettel; Zeigen mit der Maus öffnet ihn nach kurzer Verzögerung. Escape oder ein Klick daneben schließt ihn. Es ist immer nur ein Zettel offen.
+- **Ein Eintrag je Begriff:** Jede Erklärung steht genau einmal in einem Katalog. Dieselbe Sache wird überall mit denselben Worten erklärt.
+- **Handbuch:** Alle Erklärungen stehen, nach Themen geordnet, in einem Buch im Kontor und im Menü.
+- **Sparsam setzen:** Ein Info-Zeichen bekommt, was ein Begriff des Spiels ist oder eine Regel hat (Standardtreue, Schwerpunkt, Rückdeckung). Alltagswörter bekommen keines. Je Fenster steht das Zeichen beim ersten Vorkommen des Begriffs.
+- **Kein Erklärtext im Fenster:** Hinweisabsätze und Info-Kästen entfallen. Dauerhaft sichtbar bleibt nur, was eine Entscheidung unmittelbar betrifft, als Zustand in einem Satz („Die Prüfgebühr fällt auch bei Ablehnung an.“).
+
+Abgrenzung: Die Statuszeile sagt, was ein Klick tut. Das Info-Zeichen sagt, was etwas bedeutet.
+
+## Feste Begriffe
+
+Ein Wort je Sache. Die Spalte „Erklärung“ ist zugleich der Ausgangstext für den Katalog.
+
+| Begriff | Erklärung |
+|---|---|
+| Halt | Die Zeit hält an, wenn etwas deine Entscheidung braucht. Danach geht es mit „Weiter“ weiter. |
+| Schwerpunkt | Zuwendung, die jede Woche wirkt: trainieren, pflegen oder spielen. Du hast fünf und kannst sie jederzeit umstellen. |
+| Besonderer Tag | Ein einzelner Tag für etwas Besonderes, zum Beispiel einen Ausflug. Du hast drei je Jahreszeit; ungenutzte verfallen. |
+| Festtag | Achtmal im Jahr gibt es Schau und Rennen. Du nennst bis zu drei Drachen, jeden für einen Start. |
+| Selbst führen | Einen Start je Festtag führst du selbst im Minispiel. Nur er stärkt die Bindung. Die anderen führt dein Personal. |
+| Einschätzung | Sagt, was dein Drache erwarten kann: Favorit, Podestkandidat, Außenseiter oder chancenlos. Zahlen dazu zeigt der Messstand. |
+| Artklasse | Schau unter Drachen derselben Art. Mischlinge starten in der offenen Klasse. |
+| Liga | Dorf, Regional und Königlich. Höhere Ligen brauchen mehr Ruf und stärkere Drachen. |
+| Ruf | Dein Ansehen als Züchter. Jede Liga macht nur bis zu einer Grenze bekannt: Dorf bis 25, Regional bis 60. |
+| Standard | Das Ideal einer Art. Je näher dein Drache ihm kommt, desto besser steht er in der Schau. |
+| Standardtreue | Wie gut dein Drache zum Standard passt, in Prozent. |
+| Zuchtziel | Ein Merkmal des Standards, das sich erzüchten lässt. |
+| Grundton | Die Grundfarbe eines Drachen. Mischerbige Tiere liegen zwischen den Farben ihrer Eltern. |
+| Träger | Ein Drache, der eine Anlage verdeckt weitergibt, ohne sie selbst zu zeigen. |
+| Halter | Nimmt ein Ei oder einen Drachen aus deiner Zucht auf und schreibt dir. |
+| Schlupfbrief | Nachricht eines Halters mit Bild: Aus deinem Ei ist ein Drache geschlüpft. |
+| Zuchtbuch | Deine Linie in einem Buch. Zwölf Tiere bei Haltern kannst du eintragen; sie zählen für Farbschläge und stehen für Rückdeckungen bereit. |
+| Rückdeckung | Ein eingetragenes Männchen aus deiner Zucht deckt ein Weibchen in deinem Stall. Höchstens zweimal im Jahr. |
+| Deckrüde | Ein fremdes Männchen aus dem Katalog des Verbands. Es bringt neues Blut gegen eine Gebühr. |
+| Inzucht | Entsteht, wenn verwandte Drachen Nachwuchs haben. Viel Inzucht schwächt die Jungen. |
+| Kinderstube | Hier wächst ein Jungtier auf, ohne eine Box zu brauchen. Ist es erwachsen, entscheidest du: behalten, vermitteln oder verkaufen. |
+| Farbschlag | Eine eigene, anerkannte Farbvariante deiner Zucht. Dafür brauchst du drei reinerbige Tiere aus zwei Generationen. |
+| Bindung | Wie nah dir ein Drache steht. Sie wächst durch Zuwendung und hebt, was er im Wettbewerb zeigen kann. |
+| Technik | Etwas, das ein Drache gelernt hat. Sie hilft in einem bestimmten Wettbewerb. |
+| Potenzial | Die Obergrenze, die ein Drache durch seine Anlagen erreichen kann. |
+
+## Automatische Prüfung
+
+Ein Test hält die Regeln fest, damit sie nicht wieder verwildern:
+
+- Jeder Katalogeintrag hat einen Titel mit höchstens 30 Zeichen und einen Text mit höchstens 240 Zeichen und drei Sätzen.
+- Jedes Info-Zeichen verweist auf einen vorhandenen Eintrag, und jeder Eintrag steht im Handbuch.
+- Beschriftungen von Knöpfen haben höchstens 24 Zeichen.
+
+## Tutorial (geplant für 1.0)
+
+Ein optionales Tutorial führt durch alle wichtigen Funktionen ([Roadmap, Phase 6](../roadmap.md#phase-6--feinschliff-und-veröffentlichung)).
+
+- **Freiwillig:** Beim Spielstart wählbar, im Menü jederzeit abschaltbar und neu startbar.
+- **Lernen durch Tun:** Jeder Schritt ist eine Aufgabe in einem Satz. Die Stelle im Raum ist hervorgehoben; der Schritt ist erledigt, wenn man es getan hat.
+- **Ein Lehrjahr:** Das Tutorial begleitet das erste Spieljahr und folgt dem natürlichen Ablauf:
+  1. Stall und Boxansicht
+  2. Plan der Jahreszeit
+  3. „Weiter“ und der erste Halt
+  4. Festtag: nennen und selbst führen
+  5. Schlupf und Namensgebung
+  6. ein besonderer Tag
+  7. Post und der erste Schlupfbrief
+  8. Standardtafel
+  9. Verpaarung und Auswahl am Ei
+  10. Zuchtbuch
+  11. das erste Gerät im Labor
+  12. Kinderstube: behalten oder vermitteln
+- **Dieselben Worte:** Das Tutorial nutzt die Erklärungen aus dem Katalog und führt keine zweiten Texte.
+- **Im Ton des Spiels:** Die Aufgaben kommen als Lehrbriefe des Verbands; der Stallbursche zeigt, wo etwas ist.

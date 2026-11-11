@@ -14,6 +14,8 @@ Alles, was beobachtet oder verbessert werden muss, an einer Stelle. Quellen sind
 
 | Punkt | Quelle | Status | Idee |
 |---|---|---|---|
+| Texte sind oft lang und kompliziert bis unverständlich; Erklärungen stehen dauerhaft im Bild | Auftraggeber (Spieltest) | in Arbeit | [ADR 0015](entscheidungen/0015-kurze-texte-erklaerungen-bei-bedarf.md): kurze Texte, Erklärungen hinter einem einheitlichen Info-Zeichen, Handbuch; alle Texte in Kern und App überarbeiten |
+| Für 1.0 fehlt ein optionales Tutorial, das durch alle wichtigen Funktionen führt | Auftraggeber (Spieltest) | offen | Lehrjahr in Phase 6 ([Texte und Hilfen](oberflaeche/texte-und-hilfen.md#tutorial-geplant-für-10)) |
 | Wirtschaft nach dem Balancing knapper: ein mittlerer Spieler hat nach 3 Jahren etwa 1000 Gold statt 2000; Steinstall und Coaches rücken weit weg | Balancing-Probe v3 | beobachten | Preisgelder oder Ausbaupreise nachstellen |
 | Leerer erster Sommer: im Sommer nur Regionalturniere ab Ruf 20, in Woche 12 liegt der Ruf im Schnitt bei 13 | Balancing-Probe v3 | beobachten | Dorffeste parallel zu den Sommerturnieren |
 | Gründer starten als Außenseiter und werden erst um Woche 13 zu Podestkandidaten | Balancing-Probe v3 | beobachten | Gründer gepflegter starten lassen |

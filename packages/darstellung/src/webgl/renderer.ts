@@ -19,7 +19,7 @@ import type { BoxtuerVariante } from '../geometrie/haltung.ts';
 import type { Punkt } from '../geometrie/vektor.ts';
 import { type BildOptionen, type BildRahmen, type RaumBild, bildDaten, bildInhalt, bildRahmen, vereinige, zuschneiden } from './bild.ts';
 import { FRAGMENT_SHADER, VERTEX_SHADER } from './shader.ts';
-import type { Material } from './material.ts';
+import type { Einfaerbung, Material } from './material.ts';
 import { type Befehl, type Zeichenplan, zeichenplan } from './plan.ts';
 
 export interface RenderOptionen {
@@ -49,6 +49,8 @@ export interface RenderOptionen {
   variante?: BoxtuerVariante;
   /** Nur 'boxtuer': Höhe der Türkante über dem Boden (Welt-Einheiten). */
   tuerHoehe?: number;
+  /** Einfärbung (Standard 'gemalt'). */
+  einfaerbung?: Einfaerbung;
 }
 
 export interface AnimationsOptionen extends Omit<BildOptionen, 'phase' | 'ausschnitt' | 'fest'> {
@@ -105,7 +107,7 @@ const UNIFORMS = [
   'uSkala', 'uVersatz', 'uTex', 'uMuster', 'uMitTextur', 'uModus', 'uHaut', 'uBauch', 'uMusterF', 'uAugeF',
   'uBauchAb', 'uMusterAn', 'uMusterSkala', 'uMusterKante', 'uHell', 'uDeckung', 'uKontrast',
   'uFadeS', 'uFadeE', 'uFadeQ', 'uFadeKreis', 'uFadeEbene', 'uKante', 'uRundung', 'uSchillern',
-  'uAuge', 'uAugeZu', 'uFeld', 'uSchuppenV', 'uSchuppenP', 'uZylinder', 'uZahnBand',
+  'uAuge', 'uAugeZu', 'uFeld', 'uSchuppenV', 'uSchuppenP', 'uZylinder', 'uZahnBand', 'uPapier',
 ] as const;
 type UniformName = (typeof UNIFORMS)[number];
 
@@ -237,7 +239,10 @@ export class DrachenRenderer {
   /**
    * Führt einen Plan im GL-Kanvas aus: Bildgröße in Gerätepixeln, Kamera aus dem Weltausschnitt.
    */
-  private rendern(plan: Zeichenplan, welt: { minX: number; minY: number; maxX: number; maxY: number }, pxB: number, pxH: number, bodenschatten: boolean): void {
+  private rendern(
+    plan: Zeichenplan, welt: { minX: number; minY: number; maxX: number; maxY: number }, pxB: number, pxH: number, bodenschatten: boolean,
+    einfaerbung: Einfaerbung = 'gemalt',
+  ): void {
     const gl = this.gl;
     const breite = Math.max(1, Math.round(pxB)), hoehe = Math.max(1, Math.round(pxH));
     if (this.canvas.width !== breite || this.canvas.height !== hoehe) {
@@ -257,6 +262,7 @@ export class DrachenRenderer {
     const cx = (welt.minX + welt.maxX) / 2, cy = (welt.minY + welt.maxY) / 2;
     gl.uniform2f(this.uni.uSkala, (2 * sx) / breite, (2 * sy) / hoehe);
     gl.uniform2f(this.uni.uVersatz, (-cx * 2 * sx) / breite, (-cy * 2 * sy) / hoehe);
+    gl.uniform1f(this.uni.uPapier, einfaerbung === 'papier' ? 1 : 0);
 
     const musterTex = this.musterTextur(plan);
     const zelle = plan.muster.art === 'turing' ? Math.max(1e-6, plan.muster.zelle) : 1;
@@ -305,7 +311,7 @@ export class DrachenRenderer {
     const s = optionen.massstab ?? Math.max(1e-6, Math.min((breite - 2 * rand) / bw, (hoehe - 2 * rand) / bh));
     const [cx, cy] = optionen.mitte ?? [(bb.minX + bb.maxX) / 2, (bb.minY + bb.maxY) / 2];
     const welt = { minX: cx - breite / (2 * s), maxX: cx + breite / (2 * s), minY: cy - hoehe / (2 * s), maxY: cy + hoehe / (2 * s) };
-    this.rendern(plan, welt, breite, hoehe, optionen.bodenschatten ?? true);
+    this.rendern(plan, welt, breite, hoehe, optionen.bodenschatten ?? true, optionen.einfaerbung);
 
     const ctx = ziel.getContext('2d');
     if (!ctx) throw new Error('2D-Kontext nicht verfügbar');
@@ -329,7 +335,7 @@ export class DrachenRenderer {
   planBild(plan: Zeichenplan, optionen: BildOptionen = {}): RaumBild {
     let rahmen = bildRahmen(bildInhalt(plan, optionen), optionen);
     const d = rahmen.dichte;
-    this.rendern(plan, rahmen.welt, rahmen.breite * d, rahmen.hoehe * d, optionen.bodenschatten ?? false);
+    this.rendern(plan, rahmen.welt, rahmen.breite * d, rahmen.hoehe * d, optionen.bodenschatten ?? false, optionen.einfaerbung);
     let quelle: [number, number, number, number] = [0, 0, this.canvas.width, this.canvas.height];
     if (!optionen.fest) {
       const bereich = this.deckenderBereich();
@@ -390,7 +396,7 @@ export class DrachenRenderer {
     if (!rohCtx) throw new Error('2D-Kontext nicht verfügbar');
     let bereich: [number, number, number, number] | null = null;
     for (let i = 0; i < plaene.length; i++) {
-      this.rendern(plaene[i]!, rahmen.welt, pxB, pxH, optionen.bodenschatten ?? false);
+      this.rendern(plaene[i]!, rahmen.welt, pxB, pxH, optionen.bodenschatten ?? false, optionen.einfaerbung);
       const b = this.deckenderBereich();
       if (b) bereich = bereich ? [Math.min(bereich[0], b[0]), Math.min(bereich[1], b[1]), Math.max(bereich[2], b[2]), Math.max(bereich[3], b[3])] : b;
       rohCtx.drawImage(this.canvas, i * pxB, 0);

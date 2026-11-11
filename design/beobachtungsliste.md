@@ -93,7 +93,17 @@ Belege und Einordnung: [Konzept-Überarbeitung](reviews/2026-11-11-konzept-ueber
 | Anschlagbrett zeigt höchstens drei Aushänge; weitere Termine nur im Fenster | Optik-Bericht | beobachten | – |
 | Pipeline: `app_liefern.py` ohne `--nur` kodiert alle App-Bilder aus verlustbehafteten Rohbildern neu | Optik-Bericht | beobachten | nur mit `--nur=…` liefern (steht im README); Rohbilder verlustfrei halten |
 | Pipeline-Modell der Stadt zeigt noch die alten gemalten Zettel (Flicken erst bei der Lieferung) | Optik-Bericht | offen | Flicken in das Modell übernehmen |
-| Grafikstil wirkt generisch und „KI-generiert“; für 1.0 braucht das Spiel einen eigenen Stil ([Roadmap, Phase 6](roadmap.md#phase-6--feinschliff-und-veröffentlichung)) | Auftraggeber | offen | Kandidaten: „voll in den 90ern“; Pergament-Skizzen wie alte Bücher (Renaissance oder Mittelalter); evtl. mehrere Stile wählbar |
+| Grafikstil wirkt generisch und „KI-generiert“; für 1.0 braucht das Spiel einen eigenen Stil ([Roadmap, Phase 6](roadmap.md#phase-6--feinschliff-und-veröffentlichung)) | Auftraggeber | in Arbeit | Entschieden am 2026-11-11 ([ADR 0015](entscheidungen/0015-optik-papiertheater-in-kolorierter-federzeichnung.md)): Papiertheater in kolorierter Federzeichnung (5c), ohne Schnittkante, mit leichtem Schatten; Probebilder in der [Galerie](../prototypen/stilproben/index.html). Umsetzung offen: Papier-Einfärbung, Gliederfigur, Teile und Räume umzeichnen ([Stil-Kandidaten](grafik/stil-kandidaten.md#nach-der-entscheidung)) |
+| Papierdrache: Der weich schattierte Drache passt noch nicht in den gezeichneten Raum; umgezeichnete Teile allein ändern wenig (auch der Satz in 5c) | Spike Papierdrache | offen | nächster Schritt: Papier-Einfärbung im Renderer (Lasur über der Zeichnung, keine Rundung, kein Schillern, harte Kante der Flügelhaut); Ziel zeigen die Leitbilder in `prototypen/spikes/papierdrache/leitbilder/` |
+| Papierdrache: Gliederfigur trägt im Spike (Ruhe, Gehen, Fressen, Flügelschlag, Hinlegen, Schlängeln der langen Drachen), ist aber nicht in der Darstellung; Fliegen, Boxtür-Pose, Jungtiere und Eier ungeprüft; kein beweglicher Kiefer; überkreuzte Beine im Liegen; der schlängelnde Lindwurm taucht leicht in den Boden | Spike Papierdrache | offen | nach der Papier-Einfärbung in die Darstellung übernehmen: Teile einmal je Drache, Posen als Daten |
+| Papiertheater: In der Übersicht zeichnet das Bildmodell bei farbigen Druckbildern (5b, 5c) weiße Ränder um die Gebäude | Stilproben | beobachten | Gebäude ohnehin als eigene Sprites ohne Kante erzeugen; Kante und Schatten zeichnet die Bühne |
+| Stilproben zeigen keinen Spieldrachen im neuen Stil: Die Drachen der Probebilder und die Leitbilder hat das Bildmodell gemalt; der Drache aus Teilen ist im Spike zwar bewegt, aber noch weich schattiert | Stilproben | offen | Papier-Einfärbung, dann mit zwei Farbschlägen prüfen |
+| Studienblatt: Aquarell-Lasuren sind blass, die Flügelfarbe der Probe kam erst nach einer eigenen Regel; unklar, ob kräftige und blasse Gen-Farben unterscheidbar bleiben | Stilproben | beobachten | im Teile-Spike mit zwei Farbschlägen prüfen |
+| Schraffur-Stile (Studienblatt, Kupferstich): Strichdichte auf Teilen, die entlang der Körperkurve gestreckt werden, ist ungeprüft | Stilproben | beobachten | im Teile-Spike prüfen |
+| 90er-Raster: bei Faktor 4 ist ein Drache im Stall etwa 140 Pixel lang, feine Gen-Unterschiede gehen verloren; gemeinsame Palette verfälscht blasse Drachenfarben | Stilproben | beobachten | Faktor 2, Palette je Raum mit festen Plätzen für Drachenfarben |
+| Papiertheater: starke Biegungen zeigen die Glieder – am Hals fächern Bauchplatten und Schuppen an den Laschen auf | Spike Papierdrache | beobachten | mehr Glieder an stark gebogenen Stellen oder Laschen ohne Bauchplatten-Naht; beim Lindwurm senkt sich schon der Vorderkörper mit |
+| Farbholzschnitt: begrenzte Palette der Räume gegen frei vererbbare Drachenfarben; Zeichentrick: Ton kippt ins Kindliche | Stilproben | beobachten | nur relevant, falls einer der beiden Stile in die engere Wahl kommt |
+| Umzeichnen vorhandener Räume: nur am Kontor erprobt, Versatz 0–8 Pixel; Seed 1 war in allen acht Stilen eine Niete; Masken und Flicken ungeprüft | Stilproben | beobachten | nach der Stilentscheidung an Stall und Labor wiederholen, Deckung mit `anker.py` prüfen |
 | Stil nicht ganz aus einem Guss: Hintergründe eher realistisch gemalt, Gebäude eher wie Spiel-Assets | Spike | beobachten | Stil-Satz nachschärfen, gemeinsame Farbangleichung |
 | In-situ-Ausschnitte stoßen bei Figuren an Grenzen; Blutprobenkasten, Talentspäher und Messstand (Stufe 3) fallen auf das Sprite zurück | Pipeline-Bericht | beobachten | Masken verbessern oder bei Sprites bleiben |
 | Sonnenwiese und Tor liegen als Sprites vor, die App hat dafür keine Logik; Box je Stall-Stufe nur im Export | Pipeline-Bericht | offen | – |
@@ -117,6 +127,9 @@ Belege und Einordnung: [Konzept-Überarbeitung](reviews/2026-11-11-konzept-ueber
 | Lauf ohne Schwebephase; ein flügelloser Vierbeiner „fliegt“ mit Körperwelle | Darstellungs-Bericht | beobachten | – |
 | Mähne wirkt wolkig; gemalter und prozeduraler Kamm überlappen; Schwanzspitze verdickt; Naht zwischen Flügel und Rücken | Phase 2/3 | offen | – |
 | Eine Animations-Bildfolge kostet neun Zeichenpläne und Renderdurchgänge je Drache | Darstellungs-Bericht | beobachten | bei vielen Drachen im Raum messen |
+| Neue Formen von Himmelsdrache (schlank, drei Bögen) und Lindwurm (massig, große Platten) sind umgesetzt; die Form des Lindwurms ist ein Vorschlag ohne Vorgabe | Auftraggeber, Überarbeitung 2026-11-11 | beobachten | Rückmeldung des Auftraggebers abwarten; Alternativen als Zahlen in `prototypen/spikes/papierdrache/entwuerfe.ts` |
+| Himmelsdrache ist länger geworden (Referenzlänge 597 statt 521): im Nahraum 897 px, knapp unter der Obergrenze von 900 px, in der Boxansicht 1282 px (vorher 1141); die gestreckte Leibform stößt an die Kappung | Überarbeitung 2026-11-11 | beobachten | Boxansicht und Händlerhof im Spiel ansehen; Bildschirmfotos der App zeigen beide Arten noch in alter Form |
+| Schau-Minispiel wertet die Schwanzlänge (`minispiele/schau/logik.ts`): Der längere Schwanz des Himmelsdrachen (245 statt 220) hebt diesen Teilwert leicht | Überarbeitung 2026-11-11 | beobachten | beim nächsten Balancing der Schau mitprüfen |
 
 ## Technik und Pflege
 
@@ -133,6 +146,10 @@ Belege und Einordnung: [Konzept-Überarbeitung](reviews/2026-11-11-konzept-ueber
 
 | Punkt | Quelle | Commit |
 |---|---|---|
+| Darstellungsfehler am Schwanzende von Lindwurm und Himmelsdrache (verwaschener Stummel, Schatten an der Quaste, Doppelbild im Spike) | Auftraggeber | 9722ba1 (Renderer), 2ab3365 (Zuschnitt im Spike) |
+| Papierdrache: zerschnittene Rückenplatten (Splitter beim Lindwurm) | Spike Papierdrache | 2ab3365 (Rückenkamm als eigene Papierteile) |
+| Himmelsdrache wirkt zu dick, soll grazil und geschwungen sein | Auftraggeber | 01efc37 |
+| Lindwurm: Bögen falten sich im Laufen; Kopf taucht an der Boxtür beim Fressen ab | Überarbeitung 2026-11-11 | 01efc37 |
 | Weiße Seite beim Start ohne Fehlermeldung | Auftraggeber | 583ecea (Notfallanzeige) |
 | Überlappende Laborgeräte übermalen einander | Auftraggeber | b2494e6 (Ebenenpaare, Überlappungsprüfung) |
 | Laborgeräte ohne Schatten, falsche Perspektive | Auftraggeber | 0c1fd8e, b2494e6 |

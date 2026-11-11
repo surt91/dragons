@@ -1,6 +1,6 @@
 # Stil-Kandidaten für die Überarbeitung der Optik
 
-Status: entschieden – Papiertheater in kolorierter Federzeichnung (5c), ohne Schnittkante, mit leichtem Schatten ([ADR 0015](../entscheidungen/0015-optik-papiertheater-in-kolorierter-federzeichnung.md)) · Stand: 2026-11-11 (vierte Runde: Entscheidung, Schwanzenden, neue Formen von Himmelsdrache und Lindwurm)
+Status: entschieden – Papiertheater in kolorierter Federzeichnung (5c), ohne Schnittkante, mit leichtem Schatten ([ADR 0015](../entscheidungen/0015-optik-papiertheater-in-kolorierter-federzeichnung.md)) · Stand: 2026-11-11 (fünfte Runde: Papier-Einfärbung im Renderer)
 
 - **Probebilder:** [prototypen/stilproben/index.html](../../prototypen/stilproben/index.html) (im Browser öffnen, funktioniert direkt per Datei)
 - **Stile als Daten:** [werkzeuge/stile/stile.py](../../werkzeuge/stile/stile.py), Werkzeug und Ablauf in [werkzeuge/stile/README.md](../../werkzeuge/stile/README.md)
@@ -259,6 +259,16 @@ Aus demselben Grund sind Stacheln, Platten und Mähne jetzt eigene Papierteile, 
 - Dabei behoben: Im Laufen falteten sich die Bögen des Lindwurms (die Bogenhöhe ist jetzt an die Bogenbreite gebunden), und an der Boxtür tauchte ein großer Kopf beim Fressen ganz ab.
 - Die langen Drachen schlängeln im Spike: Eine Biegewelle läuft vom Kopf zum Schwanzende durch die Leibglieder.
 
+### Fünfte Runde: Papier-Einfärbung
+
+Der Renderer kann den Drachen jetzt als kolorierte Federzeichnung zeichnen (Option `einfaerbung: 'papier'`; das Spiel nutzt bis zum Umzeichnen von Teilen und Räumen weiter die bisherige Fassung „gemalt“).
+
+- **Lasur statt Farbverlauf.** Die Teile sind Federzeichnungen: dunkel ist die Linie, hell das blanke Papier. Die Gen-Farbe liegt als Aquarell-Lasur darüber. Linien bleiben braune Tinte, in den hellen Flächen scheint das Papier durch, Schraffuren bekommen eine zweite Lasur. Muster, Bauch und Auge sind weitere Lasuren.
+- **Flach und hart.** Die zylindrische Rundung entfällt bis auf einen Hauch Schatten an der Unterseite, der Glanz des Schillerns entfällt (es bleibt als zarter Farbwechsel), gemalte weiche Ränder werden zur Schnittkante, die Flügelhaut ist deckend.
+- **Die Teile müssen Zeichnungen sein.** Das Bildmodell behielt bei Körper und Kopf die weiche Schattierung der Vorlage; mit solchen Teilen bleibt die Lasur flau. `teile_umzeichnen.py` rechnet die Schattierung deshalb heraus: Jeder Bildpunkt wird auf die mittlere Helligkeit seiner Umgebung bezogen. Flächen werden zu Papier, Linien bleiben.
+- **Ergebnis** ([Aufnahmen](../../prototypen/spikes/papierdrache/aufnahmen.html), Abschnitt „Papier-Einfärbung“): Der Drache steht als kolorierte Zeichnung im gezeichneten Raum. Kräftige Farbschläge wie der Glutdrache überzeugen sofort; blasse wie Funken- und Himmelsdrache bleiben zart und heben sich weniger vom hellen Raum ab.
+- **Offen:** Feine Schuppenlinien nehmen den Ton der Körperfarbe an statt brauner Tinte, weil die Linien der Teile bleistiftgrau sind; Schraffur fehlt fast ganz. Die Flügelhaut endet über dem Rumpf mit einer geraden Kante. Eier und Schlüpflinge sind ungeprüft.
+
 ## 6 – Voll in den 90ern: Zeichentrick-Folie
 
 **Leitbild:** Das Spiel sieht aus wie ein handgezeichneter Trickfilm der frühen 90er. Das ist eine zweite Lesart von „voll in den 90ern“.
@@ -379,7 +389,7 @@ Der Auftraggeber hat am 2026-11-11 entschieden ([ADR 0015](../entscheidungen/001
 
 Nächste Schritte in dieser Reihenfolge:
 
-1. **Papier-Einfärbung im Renderer.** Der weich schattierte Drache passt noch nicht in den gezeichneten Raum. Erst mit Lasur über der Zeichnung lässt sich das Druckbild am Drachen beurteilen, auch die Frage, ob blasse und kräftige Gen-Farben unterscheidbar bleiben.
+1. **Papier-Einfärbung im Renderer:** liegt als Option vor (fünfte Runde). Zu prüfen bleibt, ob blasse und kräftige Gen-Farben auch in kleinen Bildern unterscheidbar bleiben.
 2. **Gliederfigur in die Darstellung übernehmen:** Teile je Drache einmal zeichnen, Posen als Daten, Bewegung in der Bühne. Die Bildfolgen je Pose entfallen.
 3. **Teile und Räume umzeichnen** (Abschnitt „Nach der Entscheidung“).
 

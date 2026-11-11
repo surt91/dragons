@@ -49,3 +49,7 @@ Lose Ideen, die noch keinen festen Platz im Design haben. Was übernommen wird, 
 - **Wunschbilder mit Bezug zum Spiel**: Die Malerin schlägt von sich aus Motive vor, wenn etwas Besonderes passiert („Darf ich Glimmers ersten Sieg malen?“).
 - **Galerie-Abend**: Ab der Ausbaustufe Galerie lädt man Rivalen und Gäste zur Ausstellung ein; rein kosmetisches Ereignis mit Briefen und Kommentaren.
 - **Umlackierte Requisiten**: Beim Umdekorieren auch Geräte, Tröge und Boxen im neuen Stil neu malen.
+
+## Vom Auftraggeber (2026-11-11)
+
+- **Fotomodus**: Der Spieler stellt einen Drachen selbst in Pose und macht ein Bild davon. Anknüpfungspunkte: Die Darstellung kennt schon Posen und Haltungsprofile je Bauplan; die Bilder könnten ins Fotoalbum und ins Lebensbuch wandern oder der Malerin als Vorlage dienen ([Künstler](systeme/kuenstler.md)).

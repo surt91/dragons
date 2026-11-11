@@ -238,6 +238,13 @@ export const NENNUNGSLIMIT = 3;
 export const SELBST_GEFUEHRT_JE_FESTTAG = 1;
 
 /**
+ * Archiv der Ergebnisse (Speicherplatz, Spielstand-Version 5): Ist ein Ergebnis mindestens `nachWochen` alt, behält
+ * seine Rangliste nur die ersten `podest` Plätze und die eigenen Drachen, jeweils mit ihrem Platz. Alles andere
+ * (Platz, Teilnehmerzahl, Pokale, Titel, Begegnungen, Jahreswertung) hängt nicht an der vollständigen Rangliste.
+ */
+export const ERGEBNIS_ARCHIV = { nachWochen: 24, podest: 3 } as const;
+
+/**
  * Jahreswertung der Gestüte (ADR 0013): je Liga und Disziplin Punkte für Platz 1–4 bei jeder Veranstaltung; an
  * Artklassen-Festtagen zählt je Gestüt nur sein bester Platz in einer der Artklassen. In Woche `ehrungWoche` ehrt
  * der Verband die drei besten Gestüte jeder Wertung; das eigene Gestüt bekommt dann Brief, Preisgeld und Ruf (Ruf

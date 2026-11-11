@@ -105,7 +105,7 @@ export function erzeugeWildDrache(art: ArtId, zufall: Zufall, o: WildtierOptione
  * Brutpflege am Ei hebt Startbindung und Startwerte; die Vorlieben erbt er teilweise von den Eltern.
  */
 export function schluepfling(
-  ei: Pick<Ei, 'id' | 'genom' | 'musterSeed' | 'mutter' | 'vater' | 'artanteile' | 'fruchtbarkeitsFaktor' | 'brutpflege' | 'besonderheit'>,
+  ei: Pick<Ei, 'id' | 'genom' | 'musterSeed' | 'mutter' | 'vater' | 'artanteile' | 'fruchtbarkeitsFaktor' | 'ausRitual' | 'brutpflege' | 'besonderheit'>,
   eltern: { readonly mutter?: Drache; readonly vater?: Drache },
   kennzeichen: string,
   geschlecht: Geschlecht,
@@ -147,6 +147,7 @@ export function schluepfling(
     lebensbuch: [{ woche, art: 'schlupf', text: `Geschlüpft im Bruthaus (${geschlecht === 'weiblich' ? 'Weibchen' : 'Männchen'}).`, bezug: ei.id }],
     planId: null,
     fruchtbarkeitsFaktor: ei.fruchtbarkeitsFaktor,
+    ...(ei.ausRitual ? { ausRitual: true } : {}),
     letzteVerpaarung: null,
     letztesGelege: null,
     titel: [],

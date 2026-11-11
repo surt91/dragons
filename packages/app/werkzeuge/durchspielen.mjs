@@ -13,12 +13,13 @@
  * Verpaarung mit einem Deckrüden → Vergleich der neuen Eier (ein Ei selbst ausbrüten, eines an einen Halter) →
  * Paarungsbuch mit Nachwuchs-Vorschau → Schlupfbrief mit Bild → ins Zuchtbuch → Zuchtbuch (Tier wählen,
  * Verwandtschaft) → Farbschläge; im Vorführstand `erwachsen` die Kinderstube (Jungtier im Bruthaus anklicken,
- * „vermitteln“); zuletzt im eigenen Spiel einen vorbereiteten Spielstand laden (Menü) und einmal „Weiter“.
- * Am Ende: keine Fehler in der Browser-Konsole.
+ * „vermitteln“); zuletzt im eigenen Spiel einen vorbereiteten Spielstand laden (Menü), einmal „Weiter“ und die
+ * archivierte Rangliste eines alten Festtags ansehen. Am Ende: keine Fehler in der Browser-Konsole.
  *
  * Aufruf (im Wurzelverzeichnis, nach `npm run -w packages/app build`):
- *   node packages/app/werkzeuge/durchspielen.mjs [--fotos] [--nur-zucht]
- * Mit `--fotos` landen die Aufnahmen der neuen Fenster in packages/app/screenshots/30-… und 70-… (und durchspiel-*.jpg).
+ *   node packages/app/werkzeuge/durchspielen.mjs [--fotos | --foto <name>] [--nur-zucht]
+ * Mit `--fotos` landen die Aufnahmen der neuen Fenster in packages/app/screenshots/30-…, 70-… und 88-… (und
+ * durchspiel-*.jpg); `--foto <name>` nimmt nur die eine Aufnahme dieses Namens auf.
  */
 import { spawn } from 'node:child_process';
 import { dirname, join } from 'node:path';
@@ -27,6 +28,8 @@ import { starteBrowser } from './cdp.mjs';
 
 const app = join(dirname(fileURLToPath(import.meta.url)), '..');
 const fotos = process.argv.includes('--fotos');
+/** `--foto <name>`: nur diese eine Aufnahme (z. B. `88-ergebnis-rangliste-archiviert`), die übrigen bleiben unberührt. */
+const einzelFoto = process.argv.includes('--foto') ? process.argv[process.argv.indexOf('--foto') + 1] : null;
 /** Nur den Zucht-Durchlauf (schneller, zum Prüfen der Zucht-Fenster). */
 const nurZucht = process.argv.includes('--nur-zucht');
 const port = 4191;
@@ -121,7 +124,7 @@ async function hotspot(text) {
 const gemacht = new Set();
 /** Aufnahme unter `screenshots/<name>.jpg` (nur mit --fotos; jede nur einmal). */
 async function foto(name) {
-  if (!fotos || gemacht.has(name)) return;
+  if ((!fotos && name !== einzelFoto) || gemacht.has(name)) return;
   gemacht.add(name);
   await warte(500);
   await b.foto(join(app, 'screenshots', `${name}.jpg`));
@@ -507,7 +510,34 @@ async function zuchtDurchlauf() {
     await warteAufFenster((x) => x !== null, 6000);
     pruefe((await datum()) !== geladen, `einmal „Weiter“: ${geladen} → ${await datum()}`);
     await schliesseAlles();
+    await archivierteRangliste();
   }
+}
+
+/**
+ * Archivierte Rangliste (Spielstand-Version 5): Im eben geladenen Stand (der erste der Liste) zeigt ein Festtag, der
+ * älter als ein Spieljahr ist, nur Podest und eigene Drachen mit ihren Plätzen, dazwischen „…“.
+ */
+async function archivierteRangliste() {
+  const index = await (await fetch(`http://127.0.0.1:${port}/spielstaende/index.json`)).json();
+  const roh = await (await fetch(`http://127.0.0.1:${port}/spielstaende/${index[0].datei}`)).json();
+  const alt = roh.stand.wettbewerb.ergebnisse.find((e) => e.rangliste.length < e.teilnehmer && e.rangliste.some((x) => x.platz > 3));
+  if (!alt) {
+    console.log('     (kein archiviertes Ergebnis mit Lücke im ersten vorbereiteten Stand)');
+    return;
+  }
+  // neu laden (anderer Suchteil), damit das Fenster aus der Adresse aufgeht; der geladene Stand ist gespeichert
+  await b.gehe(`http://127.0.0.1:${port}/?ansicht=archiv#/kontor?fenster=ergebnis:${alt.festtag}`, 4000);
+  await warteAufFenster((x) => x !== null && x !== 'Halt', 6000);
+  pruefe((await fensterText()).includes('(Auszug)'), `Ergebnisse ${alt.festtag}: Rangliste als Auszug`);
+  pruefe(await klickeSelektor('.fensterschicht details summary'), 'Rangliste aufklappen');
+  await b.auswerten(`document.querySelectorAll('.fensterschicht details').forEach((d) => { d.open = true; })`);
+  await warte(300);
+  const plaetze = await b.auswerten(`[...document.querySelectorAll('.fensterschicht details')].map((d) => [...d.querySelectorAll('tbody tr:not(.luecke) td:first-child')].map((t) => t.textContent.trim()))`);
+  const luecken = await b.auswerten(`document.querySelectorAll('.fensterschicht details tbody tr.luecke').length`);
+  pruefe(plaetze.some((p) => p.includes(`${alt.rangliste.at(-1).platz}.`)) && luecken > 0, `Plätze aus der vollständigen Liste mit Lücken: ${JSON.stringify(plaetze)}`);
+  await foto('88-ergebnis-rangliste-archiviert');
+  await schliesseAlles();
 }
 
 /** Das erste Spieljahr über die Oberfläche (siehe oben). */

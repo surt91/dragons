@@ -54,6 +54,19 @@ export const KREUZUNGSSTUFEN: readonly Kreuzungsstufe[] = [
   { distanz: 6, name: 'ritual', fruchtbarkeit: 0.2, schlupfrate: 0.25, nachwuchsFruchtbarkeit: 0.02, ritualNoetig: true },
 ];
 
+/**
+ * Ritual (kommt nach 1.0, im Spiel bis dahin gesperrt): Es wirkt je Verpaarung. Es macht Kreuzungen möglich, die ein
+ * Ritual brauchen (`ritualNoetig`), und hebt für dieses Gelege die Unfruchtbarkeit der Eltern auf, die selbst aus einer
+ * Ritual-Kreuzung stammen (`Drache.ausRitual`): Mit Ritual zählt für sie `fruchtbarkeitMitRitual` statt ihres niedrigen
+ * Fruchtbarkeitsfaktors (0,05 bzw. 0,02). Ohne Ritual bleiben Ritual-Hybride praktisch steril. So lässt sich ein
+ * Hybrid-Element (Magma, Polarlicht) aus zwei Ritual-F1 in wenigen Gelegen fixieren (arten-und-hybride.md).
+ * Fern gekreuzte Hybride ohne Ritual (Distanz 4, Faktor 0,1) bleiben auch mit Ritual, wie sie sind.
+ */
+export const RITUAL = {
+  /** Fruchtbarkeitsfaktor eines Elternteils aus einer Ritual-Kreuzung, wenn die Verpaarung mit Ritual geschieht. */
+  fruchtbarkeitMitRitual: 1,
+} as const;
+
 /** Zusatzwirkung eines Element-Gegensatzes: nur mit Ritual, instabil. */
 export const ELEMENT_GEGENSATZ_WIRKUNG = {
   schlupfrate: 0.5,

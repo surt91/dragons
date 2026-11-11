@@ -8,6 +8,7 @@
 import { trageEin } from '../abstammung.ts';
 import { ARTEN } from '../daten/arten.ts';
 import { ELEMENTE } from '../daten/elemente.ts';
+import { RITUAL } from '../daten/verwandtschaft.ts';
 import type { ArtId } from '../daten/referenz-aussehen.ts';
 import { locusAusdruck, werteLociAus } from '../genetik/ausdruck.ts';
 import { genotyp } from '../genetik/genom.ts';
@@ -90,12 +91,27 @@ export function gelegeSpanne(d: Pick<Drache, 'genom' | 'artanteile'>): { readonl
 
 // ---------------------------------------------------------------- Verpaarung (Grundlagen)
 
-/** Chance auf ein Gelege: Kreuzbarkeit, Fruchtbarkeit beider Eltern, Hybrid-Fruchtbarkeit, Frühling. */
-export function gelegeChance(stand: Spielstand, m: Drache, v: Drache, k: Kreuzbarkeit): number {
+/**
+ * Hybrid-Fruchtbarkeit eines Elternteils für ein Gelege: sein `fruchtbarkeitsFaktor`; mit Ritual zählt der niedrige
+ * Faktor eines Tiers aus einer Ritual-Kreuzung nicht (`RITUAL.fruchtbarkeitMitRitual`).
+ */
+export function elternFruchtbarkeit(d: Pick<Drache, 'fruchtbarkeitsFaktor' | 'ausRitual'>, mitRitual = false): number {
+  return mitRitual && d.ausRitual ? Math.max(d.fruchtbarkeitsFaktor, RITUAL.fruchtbarkeitMitRitual) : d.fruchtbarkeitsFaktor;
+}
+
+/**
+ * Chance auf ein Gelege: Kreuzbarkeit, Fruchtbarkeit beider Eltern, Hybrid-Fruchtbarkeit, Frühling. `mitRitual` ist
+ * der Schalter für das Ritual (nach 1.0, `RITUAL`): Ohne Ritual gelingt eine Kreuzung mit `ritualNoetig` nie (0), und
+ * Eltern aus einer Ritual-Kreuzung tragen ihren niedrigen Faktor bei; mit Ritual gelingt die Kreuzung, und deren
+ * Unfruchtbarkeit zählt für dieses Gelege nicht.
+ */
+export function gelegeChance(stand: Spielstand, m: Drache, v: Drache, k: Kreuzbarkeit, mitRitual = false): number {
+  if (k.ritualNoetig && !mitRitual) return 0;
   const fm = phaenotypVon(m).potenzial.fruchtbarkeit;
   const fv = phaenotypVon(v).potenzial.fruchtbarkeit;
   const fruehling = kalender(stand.woche).jahreszeit === 'fruehling' ? BRUT.fruehlingsBonus : 1;
-  const p = k.fruchtbarkeit * (0.55 + (0.45 * fm) / 100) * (0.8 + (0.2 * fv) / 100) * m.fruchtbarkeitsFaktor * v.fruchtbarkeitsFaktor * fruehling;
+  const hybrid = elternFruchtbarkeit(m, mitRitual) * elternFruchtbarkeit(v, mitRitual);
+  const p = k.fruchtbarkeit * (0.55 + (0.45 * fm) / 100) * (0.8 + (0.2 * fv) / 100) * hybrid * fruehling;
   return Math.min(0.98, Math.max(0, p));
 }
 
@@ -194,6 +210,7 @@ export function legeEier(stand: Spielstand, mutterId: string, vaterId: string, a
       gelegt: s.woche, zustand: 'gelagert', brutBeginn: null, schlupfWoche: null, bruttemperatur: null,
       vitalitaet: vitalitaet(m, v, k, embryo.zucht.schlupfchance), brutpflege: 0,
       fruchtbarkeitsFaktor: k.nachwuchsFruchtbarkeit,
+      ...(k.ritualNoetig ? { ausRitual: true } : {}),
       ...(besonderheit ? { besonderheit } : {}),
     });
   }

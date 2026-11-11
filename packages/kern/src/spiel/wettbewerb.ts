@@ -26,7 +26,7 @@ import type { Zufall } from '../zufall.ts';
 import { BINDUNG, BINDUNGSSTUFEN, EIGENHEIT_WIRKUNG, EIGENHEITEN, ERFAHRUNG, ZUWENDUNG } from './daten/drachenleben.ts';
 import { COACH, RUF } from './daten/wirtschaft.ts';
 import {
-  ASSISTENZ_P, AUSSICHT_STUFEN, ERGEBNIS_RAUSCHEN, KORRIDOR, LIGA_REIHENFOLGE, LIGEN, NENNUNGSLIMIT, NPC_ARTWERTE, NPC_FELD,
+  ASSISTENZ_P, AUSSICHT_STUFEN, ERGEBNIS_ARCHIV, ERGEBNIS_RAUSCHEN, KORRIDOR, LIGA_REIHENFOLGE, LIGEN, NENNUNGSLIMIT, NPC_ARTWERTE, NPC_FELD,
   NPC_OFFENE_KLASSE, NPC_SCHAU_HALTUNG, NPC_TAGESFORM, RENNEN, RIVALEN, RIVALE_SCHWERPUNKT, type RivaleDef, type Rennwerte,
   SCHAU, SELBST_GEFUEHRT_JE_FESTTAG, STRECKENPROFILE, TAGESFORM_JE_ERSCHOEPFUNG, TEILNEHMER,
 } from './daten/wettbewerb.ts';
@@ -1007,6 +1007,60 @@ export function pokale(stand: Spielstand, drachenId?: string): Pokal[] {
         art: platz === 1 ? 'gold' as const : platz === 2 ? 'silber' as const : 'bronze' as const,
       };
     });
+}
+
+// ---------------------------------------------------------------- Archiv der Ergebnisse
+
+/** Gekürzte Rangliste: Podest und eigene Drachen mit ihrem Platz; unverändert, wenn nichts wegfiele. */
+export function archivierteRangliste(rangliste: readonly Platzierung[]): readonly Platzierung[] {
+  const bleibt = rangliste.map((x, i) => ({ ...x, platz: x.platz ?? i + 1 })).filter((x, i) => i < ERGEBNIS_ARCHIV.podest || x.eigen);
+  return bleibt.length < rangliste.length ? bleibt : rangliste;
+}
+
+/**
+ * Archiviert die Ranglisten aller Ergebnisse, die mindestens `ERGEBNIS_ARCHIV.nachWochen` alt sind (im Wochenablauf,
+ * deterministisch). Liefert dieselbe Liste, wenn nichts zu tun ist.
+ */
+export function archiviereErgebnisse(ergebnisse: readonly StartErgebnis[], woche: number): readonly StartErgebnis[] {
+  let geaendert = false;
+  const neu = ergebnisse.map((e) => {
+    if (woche - e.woche < ERGEBNIS_ARCHIV.nachWochen || !Array.isArray(e.rangliste)) return e;
+    const rangliste = archivierteRangliste(e.rangliste);
+    if (rangliste === e.rangliste) return e;
+    geaendert = true;
+    return { ...e, rangliste };
+  });
+  return geaendert ? neu : ergebnisse;
+}
+
+/** Wochenablauf: alte Ranglisten archivieren (`archiviereErgebnisse`). */
+export function archiviereWettbewerb(stand: Spielstand): Spielstand {
+  const ergebnisse = archiviereErgebnisse(stand.wettbewerb.ergebnisse, stand.woche);
+  return ergebnisse === stand.wettbewerb.ergebnisse ? stand : { ...stand, wettbewerb: { ...stand.wettbewerb, ergebnisse } };
+}
+
+export interface RanglistenZeile {
+  readonly platz: number;
+  readonly eintrag: Platzierung;
+  /** Davor fehlen Plätze (archivierte Rangliste). */
+  readonly lueckeDavor: boolean;
+}
+
+/**
+ * Rangliste eines Ergebnisses zum Anzeigen: je Eintrag der Platz; bei archivierten Ranglisten Lücken davor bzw.
+ * dahinter (`lueckeDanach`, wenn die letzten Plätze fehlen). `gekuerzt`, wenn nicht alle Teilnehmer dabei sind.
+ */
+export function ranglistenZeilen(e: Pick<StartErgebnis, 'rangliste' | 'teilnehmer'>): {
+  readonly zeilen: readonly RanglistenZeile[]; readonly gekuerzt: boolean; readonly lueckeDanach: boolean;
+} {
+  let vorher = 0;
+  const zeilen = e.rangliste.map((eintrag, i) => {
+    const platz = eintrag.platz ?? i + 1;
+    const zeile = { platz, eintrag, lueckeDavor: platz > vorher + 1 };
+    vorher = platz;
+    return zeile;
+  });
+  return { zeilen, gekuerzt: e.rangliste.length < e.teilnehmer, lueckeDanach: vorher < e.teilnehmer };
 }
 
 function runde(x: number): number {

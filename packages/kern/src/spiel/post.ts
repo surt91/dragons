@@ -3,10 +3,10 @@
  * vom Verband (Mitteilungen, Registrierung), Einladungen zu Festtagen, Urkunden, Schlupf- und Halterbriefe,
  * Bindungsmomente und Abschiedsbriefe.
  */
-import { POST_MAX, ZEITRAUM_BRIEFE_MAX } from './daten/post.ts';
+import { EINLADUNG_AUFBEWAHREN_WOCHEN, POST_MAX, ZEITRAUM_BRIEFE_MAX } from './daten/post.ts';
 import { type Brief, type Spielstand, Spielfehler } from './typen.ts';
 
-export { POST_MAX, ZEITRAUM_BRIEFE_MAX };
+export { EINLADUNG_AUFBEWAHREN_WOCHEN, POST_MAX, ZEITRAUM_BRIEFE_MAX };
 
 export const ABSENDER = {
   stallbursche: 'Stallbursche Jost',
@@ -40,6 +40,16 @@ export function schreibeBrief(stand: Spielstand, entwurf: BriefEntwurf): Spielst
     post = post.filter((_, k) => k !== (i >= 0 ? i : 0));
   }
   return { ...stand, post };
+}
+
+/**
+ * Räumt alte Einladungen aus dem Poststapel (im Wochenablauf): Einladungen, die mindestens
+ * `EINLADUNG_AUFBEWAHREN_WOCHEN` alt sind, gehören zu längst vergangenen Festtagen. Alle anderen Briefe bleiben.
+ * Liefert denselben Stand, wenn nichts zu tun ist.
+ */
+export function raeumeEinladungenAuf(stand: Spielstand): Spielstand {
+  const alt = (b: Brief) => b.art === 'einladung' && stand.woche - b.woche >= EINLADUNG_AUFBEWAHREN_WOCHEN;
+  return stand.post.some(alt) ? { ...stand, post: stand.post.filter((b) => !alt(b)) } : stand;
 }
 
 export function markiereGelesen(stand: Spielstand, briefId: string): Spielstand {

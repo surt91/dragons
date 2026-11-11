@@ -4,7 +4,7 @@ Reine, deterministische Logik ohne DOM. Alles wird über `@drachen/kern` exporti
 
 ## Grundprinzip
 
-- Der `Spielstand` ist reines JSON (Versionsfeld `version` = 4, Zufallszustand `zufall: { seed, zaehler }`).
+- Der `Spielstand` ist reines JSON (Versionsfeld `version` = 5, Zufallszustand `zufall: { seed, zaehler }`).
 - **Jede Aktion ist eine reine Funktion**: `aktion(stand, …) → neuer stand` (oft mit Zusatzergebnis `{ stand, … }`). Der alte Stand wird nie verändert – die App ersetzt ihn einfach in einem `$state.raw`.
 - Unzulässige Aktionen werfen `Spielfehler` (`code` für die Logik, `message` auf Deutsch für die Anzeige). **Für jeden Knopf gibt es eine Prüffunktion**, die den Grund liefert oder `null` (siehe Tabellen, Spalte „Prüfung“).
 - Zeit: absolute Woche `stand.woche` (0 = Jahr 1, Woche 1). `kalender(woche)` → `{ jahr, wocheImJahr, jahreszeit }`, 24 Wochen je Jahr.
@@ -19,7 +19,7 @@ Reine, deterministische Logik ohne DOM. Alles wird über `@drachen/kern` exporti
 | `weiter(stand, { maxWochen? }) → WeiterErgebnis` | **„Weiter“** (ADR 0013): schließt Wochen nacheinander ab, bis ein Halt erreicht ist (siehe „Zeit im Fluss“). |
 | `naechsteWoche(stand) → WeiterErgebnis` | **„Nur eine Woche weiter“** (Einzelschritt); hält ebenso, wenn ein neuer Anlass entsteht. |
 | `beendeWoche(stand) → { stand, bericht }` | Der **Rechenschritt** einer Woche (für Tests und Werkzeuge; die App nimmt `weiter`/`naechsteWoche`). Reihenfolge: offene Starts (Personal) → in Woche 24 **Ehrung der Jahreswertung** → **Schwerpunkte der Zuwendung** (wie früher fünf Tagewerke; Stimmungspunkte besonderer Tage dieser Woche zählen mit) → Fütterung/Wachstum/Training → Bindung, Stimmung, Phasenwechsel (**Kinderstube**: Einzug, Erwachsenwerden, Bedenkzeit), Eigenheiten (beim Halbstarken), Entdeckungen → Kosten → neue Woche: Schlupf zu Hause → **Halter** → Abschied am Lebensende (eigene und bei Haltern; Schwerpunkte werden frei) → Jahreswechsel (Verbands- und Zuchtbuchgebühr) → **Briefe der Halter** (Wochen 9 und 21) → Markt → Abrechnung (Gönner) → Zuchtnotizbuch → **Bindungsmomente** (Briefe) → Einladung zum Festtag → neue Jahreszeit: neue besondere Tage, vergangene Schauvorbereitungen entfallen → **Zeitraum** fortschreiben (`stand.zeit.zeitraum`). Schreibt **keinen** Wochenbrief mehr. Wirft `ausflugLaeuft`, solange ein Ausflug auf die Wahl wartet. `bericht.ereignisse` und `bericht.finanzen` (`Finanzen`) wie bisher. |
-| `serialisiere(stand)` / `deserialisiere(text)` | Speichern/Laden mit Formatprüfung, Version und `MIGRATIONEN`. **Version-2- und Version-3-Stände werden beim Laden migriert** (`MIGRATIONEN[2]`: ergänzt `praegung.futter = {}` bei allen Drachen und Händlertieren; `MIGRATIONEN[3]`: siehe „Änderungen in Version 4“, auch die Tagewerke werden zu Schwerpunkten). **Version-1-Stände werden abgelehnt** mit `Spielfehler.code === 'veralteterSpielstand'` (Meldung: „… früheren Spielversion … Bitte beginne ein neues Spiel.“) – die App zeigt dann „Neues Spiel nötig“. `AELTESTE_LADBARE_VERSION` = 2. |
+| `serialisiere(stand)` / `deserialisiere(text)` | Speichern/Laden mit Formatprüfung, Version und `MIGRATIONEN`. **Version-2- bis Version-4-Stände werden beim Laden migriert** (`MIGRATIONEN[2]`: ergänzt `praegung.futter = {}` bei allen Drachen und Händlertieren; `MIGRATIONEN[3]`: siehe „Änderungen in Version 4“, auch die Tagewerke werden zu Schwerpunkten; `MIGRATIONEN[4]`: siehe „Änderungen in Version 5“). **Speicherform (Version 5):** Die Hülle `{ format, version, genschema, stand }` trägt das Genschema (Locus-IDs je Autosom und Z); im Stand steht jedes Genom als eine Textzeile (`speicherform.ts`: Herkünfte, dann die Stränge in Schema-Reihenfolge, `id@n` wechselt die Herkunft, `#W` für das W). Gelesen wird nach dem Schema der Datei, nicht nach dem heutigen Katalog; `deserialisiere(serialisiere(stand))` ergibt denselben Stand. Hilfen: `genschema()`, `kompaktesGenom(genom, schema)`, `leseKompaktesGenom(zeile, schema)`. **Version-1-Stände werden abgelehnt** mit `Spielfehler.code === 'veralteterSpielstand'` (Meldung: „… früheren Spielversion … Bitte beginne ein neues Spiel.“) – die App zeigt dann „Neues Spiel nötig“. `AELTESTE_LADBARE_VERSION` = 2. |
 | `setzeAssistenzmodus(stand, an)` | Barrierefreiheit: Beim selbst geführten Start ist p immer 0,5 (ersetzt das Minispiel, Bindungszuwachs bleibt) |
 
 Ereignisarten (`EreignisArt`): `besondererTag` (Ausflug, Technik, Schauvorbereitung, Brutpflege – nur im Zeitraum), `schlupf`, `taubesEi` (zu Hause oder beim Halter), `eiAbgegeben` (gelagertes Ei nach zwei Wochen an einen Halter), `schlupfbrief`, `kinderstube` (Einzug, erwachsen – Entscheidung, Umzug in den Stall), `zuchtbuch` (Erfolgsbrief eines Halters), `mutation` (Besonderheit beim Schlupf), `phasenwechsel` (auch „zuchtreif“), `jahreszeit`, `neuesJahr`, `markt`, `wettbewerb`, `warnung`, `mangel`, `insolvenz`, `notizbuch`, `kosten`, `tagewerk` (Zusammenfassung der Zuwendung der Woche, „Zuwendung: Funkel (gespielt, gepflegt)“), `entdeckung`, `bindung`, `abschied`. `eiVerfallen` kommt nicht mehr vor (bleibt im Typ für alte Berichte).
@@ -230,7 +230,7 @@ Erreicht ein Drache zum ersten Mal **„Verbunden“** bzw. **„Seelenband“**
 |---|---|---|
 | `verpaarungsvorschau(stand, mutter, vater)` | Kreuzbarkeit, erwartete Inzucht, Gelegechance, Eier je Gelege, freie Nester, **`partner`** (`'eigen' \| 'rueckdeckung' \| 'deckrued'`), **`gebuehr`**, Hinderungsgrund – auch mit Deckrüden und Rückdeckern | |
 | `verpaareDrachen(stand, mutter, vater) → { stand, ergebnis }` | bei Erfolg 1–3 **ungebrütete** Eier ins Bruthaus; `ergebnis.gebuehr` = bezahlte Deckgebühr | `pruefeVerpaarung` (Mutter: eigenes Weibchen im Stall; Vater: eigenes Männchen, eingetragenes Halter-Männchen oder Deckrüde; Zuchtreife ab 24 Wochen, **Legepause 12 Wochen**, nicht im Ruhestand, Grenzen und Gebühr der Deckdienste, Ritual) |
-| `gelegeSpanne(drache)`, `gelegeChance(stand, m, v, k)` | Eier je Gelege: Art-Basis (Funkendrache 2, Wyvern 2, Glutdrache 1–2, Lindwurm 1), `CLUTCH` ±1, immer 1–3; Chance auf ein Gelege | |
+| `gelegeSpanne(drache)`, `gelegeChance(stand, m, v, k, mitRitual = false)` | Eier je Gelege: Art-Basis (Funkendrache 2, Wyvern 2, Glutdrache 1–2, Lindwurm 1), `CLUTCH` ±1, immer 1–3; Chance auf ein Gelege. Ohne Ritual ist sie bei `k.ritualNoetig` 0 (siehe „Ritual“) | |
 | `bruthausInfo(stand)` | `{ temperatur, nester, freieNester, eier: EiInfo[] }` | |
 | `eiInfo(stand, eiId)` | **Ei-Fenster**, siehe „Auswahl am Ei“ | |
 | `bruteAus(stand, eiId)` | gelagertes Ei in ein freies Nest; Brutdauer und Schlupfchance nach der aktuellen Temperatur | `pruefeAusbrueten` |
@@ -342,6 +342,12 @@ Erste Stufe der Anerkennung (`FARBSCHLAG`): mindestens **3 lebende Tiere aus eig
 ## Nachwuchs-Vorschau (Erbfolge-Abakus)
 
 `nachwuchsVorschau(stand, mutter, vater, anzahl = 4) → { kinder: [{ geschlecht, aussehen, auspraegungen }], unbekannt, bekannteLoci, grundlage }` – nur mit Erbfolge-Abakus (`Spielfehler` `keinAbakus`). Gezogen wird nur aus Genen, die bei beiden Eltern bekannt sind (`PROGNOSE_LOCI`: Farbe, Muster, Bauplan, Kopf); alle übrigen Loci kommen vom typischen Vertreter der Art, nicht von den Eltern. `unbekannt` nennt die Bereiche des Bildes mit unbekannten Genen (`'farbe' | 'muster' | 'kopf' | 'koerper' | 'fluegel'`, `NACHWUCHS_VORSCHAU.bereiche`) – dort zeichnet die App Fragezeichen. Deterministisch aus Weltsamen, Eltern und Woche, ohne den Zufallszustand zu verbrauchen; der Vater kann Rückdecker oder Deckrüde sein.
+
+### Ritual (nach 1.0, im Spiel gesperrt)
+
+Regel (arten-und-hybride.md, `RITUAL` in `daten/verwandtschaft.ts`): Ein Ritual wirkt **je Verpaarung**. Es macht Kreuzungen mit `ritualNoetig` (Distanz ab 5, Element-Gegensatz) möglich und hebt **für dieses Gelege** die Unfruchtbarkeit der Eltern auf, die selbst aus einer Ritual-Kreuzung stammen: `elternFruchtbarkeit(drache, mitRitual)` zählt dann `RITUAL.fruchtbarkeitMitRitual` (1) statt ihres `fruchtbarkeitsFaktor` (0,05 bzw. 0,02). Ohne Ritual bleiben sie praktisch steril; fern gekreuzte Hybride ohne Ritual (Distanz 4, Faktor 0,1) gewinnen nichts. Erkannt wird die Herkunft am Feld **`Drache.ausRitual`** (`Ei.ausRitual`, gesetzt von `legeEier`, wenn die Kreuzung ein Ritual braucht; der Schlüpfling erbt es). Ältere Stände brauchen keine Migration: Ohne Ritual gab es nie eine solche Kreuzung. Das spätere Ritual muss nur `gelegeChance(…, mitRitual = true)` setzen; `pruefeVerpaarung` sperrt die Aktion weiter („nur mit einem Ritual (noch nicht verfügbar)“).
+
+Gemessen (Woche 0 = Frühling, Hybrid-Fixierung 0,1 je Keimzelle): Kreuzung Glutdrache × Lindwurm mit Ritual 0,24, Funkendrache × Himmelsdrache 0,18. Zwei Ritual-F1 untereinander ohne Ritual 0,0019 bzw. 0,0003, mit Ritual 0,75 bzw. 0,83. Bis zu einem Ei mit fixiertem Hybrid-Allel braucht gezielte Zucht im Mittel 3,7 Gelege (Magma, F1-Mutter mit 1–2 Eiern; Median 3) bzw. 2,9 (Polarlicht, 2 Eier; Median 2). Eine F1-Mutter mit nur einem Ei je Gelege bräuchte für Magma ≈ 5,3 Gelege. Ihre Kinder (F2) sind untereinander wieder fruchtbar (≈ 0,9–0,95).
 
 ## Offene Entscheidungen
 
@@ -456,6 +462,10 @@ Je Liga und Disziplin bekommen das eigene Gestüt und die Rivalen bei jeder Vera
 
 **Ehrung am Ende der Woche 24** (in `beendeWoche`): Brief des Verbands (`art: 'ehrung'`) mit den drei Besten jeder Wertung. Ist das eigene Gestüt darunter, gibt es Preisgeld und Ruf (`JAHRESWERTUNG.ehrung`: Dorf 200 / 120 / 60 Gold und Ruf 1 / 0 / 0, Regional 400 / 240 / 120 und 1 / 0 / 0, Königlich 600 / 360 / 180 und 1 / 0 / 0; Ruf nur unter dem Deckel der Liga), gemerkt in `stand.wettbewerb.ehrungen` (`Ehrung` = `{ jahr, liga, disziplin, rang, punkte, preisgeld, ruf, rufGedeckelt? }`).
 
+### Archiv der Ergebnisse
+
+Im Wochenablauf (und beim Laden eines Version-4-Stands) kürzt `archiviereWettbewerb` die `rangliste` jedes Ergebnisses, das mindestens ein Spieljahr alt ist (`ERGEBNIS_ARCHIV = { nachWochen: 24, podest: 3 }`): Es bleiben die ersten drei Plätze und die eigenen Drachen, jeweils mit **`Platzierung.platz`** (Platz in der vollständigen Liste). Platz, Teilnehmerzahl, Pokale, Titel, Begegnungen (`letzteBegegnung`) und Jahreswertung hängen nicht an der vollständigen Liste. **Anzeige:** `ranglistenZeilen(ergebnis) → { zeilen: [{ platz, eintrag, lueckeDavor }], gekuerzt, lueckeDanach }` – nie `index + 1` annehmen. Einzeln: `archivierteRangliste(rangliste)`, `archiviereErgebnisse(ergebnisse, woche)`.
+
 ### Pokale
 
 **`pokale(stand, drachenId?)`** → `Pokal[]` `{ veranstaltungId, veranstaltung, disziplin, liga, meisterschaft, drachenId, drache, platz, woche, art: 'gold' | 'silber' | 'bronze' }` für Pokalschrank (Kontor) und Rosetten (Boxtür) – aus den gespeicherten Ergebnissen (`StartErgebnis` hat jetzt `veranstaltung`, `liga`, `disziplin`, `festtag`, `meisterschaft`, `fuehrung`).
@@ -469,7 +479,7 @@ Je Liga und Disziplin bekommen das eigene Gestüt und die Rivalen bei jeder Vera
 | `zeitraum` | **bei jedem Halt** vom Stallburschen: Ereignisse seit dem letzten Halt (mit Woche, auch besondere Tage), Zuwendung, Ausgaben (Summe), was jetzt ansteht, Belegung |
 | `wochenbrief` | nur noch in alten Spielständen |
 | `bindungsmoment` | Szene beim ersten Erreichen von „Verbunden“ bzw. „Seelenband“ (`drachenId`); Darstellung über `bindungsmomentInfo` |
-| `einladung` | in jeder Festtagswoche (`festtagId`): alle Ligen mit Startgebühr, Preisgeldern, Ruf-Hinweis und der Regel „drei Nennungen, einen selbst führen“ |
+| `einladung` | in jeder Festtagswoche (`festtagId`): alle Ligen mit Startgebühr, Preisgeldern, Ruf-Hinweis und der Regel „drei Nennungen, einen selbst führen“; nach einem Spieljahr (`EINLADUNG_AUFBEWAHREN_WOCHEN` = 24) räumt der Wochenablauf sie fort (`raeumeEinladungenAuf`) |
 | `urkunde` | bei jedem Sieg; Anerkennung eines Farbschlags |
 | `verband` | Eintragung eines Schlüpflings (mit Besonderheit), Jahresbeitrag (mit Zuchtbuch), Bescheid über einen abgelehnten Farbschlag (mit Grund) |
 | `schlupfbrief` | ein Ei ist beim Halter geschlüpft (`drachenId`, `eiId`, `halterId`) oder war taub (nur `eiId`); Darstellung über `schlupfbriefInfo` |
@@ -530,7 +540,7 @@ Beide laufen mit `node` (Node 26 führt TypeScript direkt aus) und nutzen densel
 | Werkzeug | Aufruf | Ergebnis |
 |---|---|---|
 | Langzeit-Probe | `node packages/kern/werkzeuge/langzeit-probe.ts [--seeds 12] [--jahre 15] [--haltung bindung\|zucht] [--p 0.55] [--alle] [--profile zucht:0.55,bindung:0.3] [--ohne-coach] [--json datei] [--knapp]` | je Spieljahr Halte („Weiter“) nach Anlass, Minispiele und Starts, Siege und Podest je Liga, Ruf (mit Quellen), Wirtschaft, Eier, Schlupfbriefe, Kinderstube, Zuchtbuch, Generationen, Zuchtfortschritt (Schau-Potenzial je Generation und Schlupfjahr), Bindung, Techniken, Ruhestand und Abschiede; am Ende die Balancing-Ziele mit „erreicht“. `--alle`: beide Haltungen mit p = 0,3 / 0,55 / 0,85 parallel (12 Seeds × 15 Jahre ≈ 10 Minuten) |
-| Spielstände | `node packages/kern/werkzeuge/spielstaende.ts [--seed 3] [--ziel …] [--nur-pruefen]` | `packages/app/public/spielstaende/`: `jahr-3-fruehling.json`, `jahr-8-fruehling.json`, `vor-dem-abschied.json` (Format von `serialisiere`, jeweils am Halt, bevor der Spieler handelt) und `index.json` (`[{ datei, titel, beschreibung, jahr, jahreszeit, woche }]`); jeder Stand wird mit `deserialisiere` geladen und muss ein „Weiter“ überstehen |
+| Spielstände | `node packages/kern/werkzeuge/spielstaende.ts [--seed 3] [--ziel …] [--nur-pruefen \| --neu-schreiben]` (`--neu-schreiben`: vorhandene Stände laden, migrieren und in der heutigen Speicherform zurückschreiben, ohne neu zu spielen) | `packages/app/public/spielstaende/`: `jahr-3-fruehling.json`, `jahr-8-fruehling.json`, `vor-dem-abschied.json` (Format von `serialisiere`, jeweils am Halt, bevor der Spieler handelt) und `index.json` (`[{ datei, titel, beschreibung, jahr, jahreszeit, woche }]`); jeder Stand wird mit `deserialisiere` geladen und muss ein „Weiter“ überstehen |
 | Balancing-Probe | `node packages/kern/werkzeuge/balancing-probe.ts` | kürzere Probe mit einfachem Spieler (sieht Startzahlen wie mit Messstand) |
 
 „Schau-Potenzial“ ist eine Messgröße der Probe: der Schau-Basiswert bei voller Pflege und Ausbildung, ohne Erfahrung, Alter und Tagesform, mit der Standardtreue des ausgewachsenen Aussehens.
@@ -551,6 +561,18 @@ Beide laufen mit `node` (Node 26 führt TypeScript direkt aus) und nutzen densel
 | Fehlversuch beim Verpaaren: „kein Gelege diesmal“ | Text nennt Gebühr (keine), Legepause (keine) und den nächsten Versuch (ab nächster Woche) |
 | Dorfliga Schau 0,57 ± 0,09; Dorfliga Ruf 1 / 0 / 0 | 0,57 ± 0,11 (gemischteres Feld: Siegquote der ersten zwei Jahre wieder um 35–40 %); Ruf 1 / 1 / 0 (mit „je Festtag einmal“ bleibt Ruf 25 im zweiten bis dritten Jahr) |
 | Königliche Liga Schau 0,84, Rennen 1,15 | 0,86 bzw. 1,18 (das erste Königlich-Podest kommt nicht gleich mit Ruf 60) |
+
+## Änderungen in Version 5 (verdichtete Spielstände, Ritual-Regel)
+
+| Bisher | Neu |
+|---|---|
+| `SPIELSTAND_VERSION` = 4 | 5; `MIGRATIONEN[4]` archiviert alte Ranglisten und entfernt alte Einladungen |
+| Genome ausführlich in der Datei (`{ id, herkunft }` je Locus, ≈ 4,3 kB je Genom) | kompakte Zeile nach dem `genschema` der Hülle (≈ 0,5 kB); im Speicher unverändert `Genom` |
+| `StartErgebnis.rangliste` immer vollständig | nach einem Spieljahr Podest und eigene Drachen mit `Platzierung.platz`; Anzeige über `ranglistenZeilen` |
+| Einladungen bleiben bis `POST_MAX` | nach einem Spieljahr entfernt |
+| `gelegeChance(stand, m, v, k)` | `gelegeChance(stand, m, v, k, mitRitual = false)`, 0 bei `ritualNoetig` ohne Ritual; `elternFruchtbarkeit`, `RITUAL`, `Drache.ausRitual`, `Ei.ausRitual` |
+
+Größe der vorbereiteten Spielstände: Jahr 3 199 → 128 kB, Jahr 8 593 → 340 kB, Jahr 14 (vor dem Abschied) 1107 → 621 kB; ein Stand wächst danach um etwa 40 kB je Spieljahr (vorher ≈ 75 kB; die Post ist ohnehin auf 200 Briefe begrenzt).
 
 ## Änderungen in Version 4 (Block Wettbewerbe: ADR 0011, 0013, 0014; Block Zucht: ADR 0012, Farbschlag aus 0011; Block Zeit und Zuwendung: ADR 0013)
 

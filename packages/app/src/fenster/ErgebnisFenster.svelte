@@ -1,10 +1,11 @@
 <!--
   Ergebnisse eines Festtags als Urkunde: alle eigenen Starts (selbst geführt bzw. vom Personal), je Platz, Preisgeld,
   Ruf (mit dem Hinweis, wenn der Ruf-Deckel der Liga ihn schluckt), Erfahrung und – bei einem Sieg in der Meisterschaft – der Meistertitel; für den selbst geführten Start mit
-  Messstand die Erklärung über den Leistungskorridor (ADR 0002). Die Ranglisten lassen sich aufklappen.
+  Messstand die Erklärung über den Leistungskorridor (ADR 0002). Die Ranglisten lassen sich aufklappen (ältere als ein Spieljahr
+  nur im Auszug: Podest und eigene Drachen, `ranglistenZeilen`).
 -->
 <script lang="ts">
-  import { LIGEN, festtag, meistertitel, rufDeckelText } from '@drachen/kern';
+  import { LIGEN, festtag, meistertitel, ranglistenZeilen, rufDeckelText } from '@drachen/kern';
   import Fenster from './Fenster.svelte';
   import Piktogramm from '../lib/komponenten/Piktogramm.svelte';
   import DrachenBild from '../lib/komponenten/DrachenBild.svelte';
@@ -45,6 +46,7 @@
     {#each ergebnisse as e (e.startId)}
       {@const d = s.drachen[e.drachenId]}
       {@const k = korridore[e.startId]}
+      {@const rangliste = ranglistenZeilen(e)}
       <li class="start" class:selbst={e.fuehrung === 'selbst'}>
         <div class="kopf">
           {#if d}<DrachenBild aussehen={drachenAussehen(s, d.id)} alt="" groesse="mini" grund="keiner" />{/if}
@@ -74,15 +76,18 @@
           <div class="korridor" aria-hidden="true"><span class="marke" style:left="{anteil(k, e.ergebnis) * 100}%"></span></div>
         {/if}
         <details class="klein">
-          <summary>Rangliste</summary>
+          <summary>Rangliste{rangliste.gekuerzt ? ' (Auszug)' : ''}</summary>
           <table class="tabelle">
             <thead><tr><th scope="col">Platz</th><th scope="col">Drache</th><th scope="col">Gestüt</th><th scope="col">Ergebnis</th></tr></thead>
             <tbody>
-              {#each e.rangliste as r, i (i)}
-                <tr class:eigen={r.eigen}><td>{i + 1}.</td><th scope="row">{r.name}{r.eigen ? ' (du)' : ''}</th><td>{r.gestuet}</td><td class="ziffern">{formatEins(r.ergebnis)}</td></tr>
+              {#each rangliste.zeilen as z, i (i)}
+                {#if z.lueckeDavor}<tr class="luecke" aria-hidden="true"><td colspan="4">…</td></tr>{/if}
+                <tr class:eigen={z.eintrag.eigen}><td>{z.platz}.</td><th scope="row">{z.eintrag.name}{z.eintrag.eigen ? ' (du)' : ''}</th><td>{z.eintrag.gestuet}</td><td class="ziffern">{formatEins(z.eintrag.ergebnis)}</td></tr>
               {/each}
+              {#if rangliste.lueckeDanach}<tr class="luecke" aria-hidden="true"><td colspan="4">…</td></tr>{/if}
             </tbody>
           </table>
+          {#if rangliste.gekuerzt}<p class="leise">Ältere Ranglisten bewahrt der Verband nur im Auszug auf: das Podest und deine Drachen, {e.teilnehmer} Teilnehmer insgesamt.</p>{/if}
         </details>
       </li>
     {/each}
@@ -167,5 +172,10 @@
   tr.eigen {
     background: var(--moos-hauch);
     font-weight: 700;
+  }
+  tr.luecke td {
+    text-align: center;
+    opacity: 0.6;
+    padding-block: 0;
   }
 </style>

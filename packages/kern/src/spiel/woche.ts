@@ -2,7 +2,8 @@
  * Wochenabschluss (ADR 0003, ADR 0007, ADR 0012, ADR 0013): offene Starts auflösen, Schwerpunkte der Zuwendung
  * auswerten, füttern, wachsen, trainieren, Bindung und Stimmung, Eigenheiten beim Halbstarken, Kinderstube,
  * Entdeckungen, Kosten, Brut (Schlupf), Halter (abgelaufene Eier, Schlupfbriefe), Abschied am Lebensende (auch bei
- * Haltern), Jahreswechsel (Verbands- und Zuchtbuchgebühr), Briefe der Halter, Markt, Bindungsmomente, Einladung.
+ * Haltern), Jahreswechsel (Verbands- und Zuchtbuchgebühr), Briefe der Halter, Markt, Bindungsmomente, Einladung,
+ * Archiv (alte Ranglisten gekürzt, alte Einladungen entfernt).
  *
  * `beendeWoche` ist der Rechenschritt einer Woche. Die App nutzt `weiter` bzw. `naechsteWoche` (`zeit.ts`): Sie
  * halten an, sammeln den Zeitraum und schreiben beim Halt den Brief über den Zeitraum.
@@ -21,7 +22,7 @@ import {
   lebensendeAlter, lebensphase, mitDrache, phaenotypVon, planVon, stallDrachen, unterbringung, zufallsstrom,
 } from './grundlagen.ts';
 import { marktWoche } from './markt.ts';
-import { ABSENDER, briefschluss, schreibeBrief } from './post.ts';
+import { ABSENDER, briefschluss, raeumeEinladungenAuf, schreibeBrief } from './post.ts';
 import { type Zuwendung, eigenheitTrainingsFaktor, werteZuwendungAus } from './zuwendung.ts';
 import { schreibeBindungsmomente } from './bindungsmomente.ts';
 import { saisonSchluessel } from './drachenleben.ts';
@@ -30,7 +31,7 @@ import { JAHRESWERTUNG, LIGA_REIHENFOLGE, LIGEN, NENNUNGSLIMIT } from './daten/w
 import { ARTEN } from '../daten/arten.ts';
 import { festtagInWoche } from './festtage.ts';
 import { ehreGestuete } from './jahreswertung.ts';
-import { besterCoach, werteStartAus } from './wettbewerb.ts';
+import { archiviereWettbewerb, besterCoach, werteStartAus } from './wettbewerb.ts';
 import { zuchtnotizbuch } from './wissen.ts';
 import { brutWoche } from './zucht.ts';
 import { abschiedBeiHaltern, halterWoche } from './halter.ts';
@@ -348,7 +349,10 @@ ${ligen.join('\n')}
     }
   }
 
-  // 10. Zeitraum seit dem letzten Halt fortschreiben (daraus wird beim Halt der Brief).
+  // 10. Archiv (Speicherplatz): Ranglisten älter als ein Spieljahr kürzen, Einladungen zu lange vergangenen Festtagen entfernen.
+  s = raeumeEinladungenAuf(archiviereWettbewerb(s));
+
+  // 11. Zeitraum seit dem letzten Halt fortschreiben (daraus wird beim Halt der Brief).
   const z = s.zeit.zeitraum;
   s = {
     ...s,

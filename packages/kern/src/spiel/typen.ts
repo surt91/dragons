@@ -21,8 +21,10 @@ import type { Artanteile } from '../kreuzbarkeit.ts';
  * Block Zeit und Zuwendung (ADR 0013, noch Version 4): „Weiter“ bis zum nächsten Halt (`stand.zeit`), Schwerpunkte
  * und besondere Tage je Jahreszeit statt Tagewerken je Woche (`stand.zuwendung`, `stand.tagewerke` entfällt),
  * Techniken, Schauvorbereitung und Bindungsmomente am Drachen.
+ * Version 5: verdichtete Datei – Genome kompakt nach dem Genschema der Hülle (`speicherform.ts`), Ranglisten älter als
+ * ein Spieljahr gekürzt (`Platzierung.platz`), alte Einladungen entfernt; Version-4-Stände werden migriert.
  */
-export const SPIELSTAND_VERSION = 4;
+export const SPIELSTAND_VERSION = 5;
 
 export type Disziplin = 'schau' | 'rennen';
 export type Lebensphase = 'schluepfling' | 'jungdrache' | 'halbstarker' | 'adult' | 'alt';
@@ -196,6 +198,12 @@ export interface Drache {
   readonly planId: string | null;
   /** Fruchtbarkeit als Hybrid (1 = voll, ~0,1 = meist steril). */
   readonly fruchtbarkeitsFaktor: number;
+  /**
+   * Stammt aus einer Kreuzung, die ein Ritual braucht (F1 ferner Arten). Mit Ritual zählt sein niedriger
+   * Fruchtbarkeitsfaktor nicht (`RITUAL`, `elternFruchtbarkeit`). Fehlt bei allen anderen Tieren – auch in älteren
+   * Spielständen, denn ohne Ritual gab es nie eine solche Kreuzung.
+   */
+  readonly ausRitual?: boolean;
   readonly letzteVerpaarung: number | null;
   readonly letztesGelege: number | null;
   readonly titel: readonly string[];
@@ -251,6 +259,8 @@ export interface Ei {
   /** Einheiten Brutpflege durch den Züchter (ein Brutpflege-Tag: `BRUTPFLEGE_TAG.einheiten`). */
   readonly brutpflege: number;
   readonly fruchtbarkeitsFaktor: number;
+  /** Aus einer Ritual-Kreuzung (wird an den Schlüpfling weitergegeben, siehe `Drache.ausRitual`). */
+  readonly ausRitual?: boolean;
   /** Das erste Ei des Spiels schlüpft sicher (Einstieg). */
   readonly schlupfSicher?: boolean;
   /** Seltenes Ereignis (bemerkenswerte Mutation, fixiertes Hybrid-Element). */
@@ -405,6 +415,11 @@ export interface Platzierung {
   readonly art?: ArtId;
   /** Nur eigene Drachen. */
   readonly drachenId?: string;
+  /**
+   * Platz in der vollständigen Rangliste. Nur in archivierten (gekürzten) Ranglisten gesetzt, sonst ist es die Stelle
+   * in der Liste; zum Anzeigen `ranglistenZeilen` nutzen.
+   */
+  readonly platz?: number;
 }
 
 export interface StartErgebnis {
@@ -424,6 +439,10 @@ export interface StartErgebnis {
   readonly ergebnis: number;
   readonly platz: number;
   readonly teilnehmer: number;
+  /**
+   * Rangliste zum Zeitpunkt des Starts. Nach einem Spieljahr archiviert (`ERGEBNIS_ARCHIV`): nur Podest und eigene
+   * Drachen, jeweils mit `platz`. Zum Anzeigen `ranglistenZeilen`.
+   */
   readonly rangliste: readonly Platzierung[];
   readonly preisgeld: number;
   readonly rufAenderung: number;

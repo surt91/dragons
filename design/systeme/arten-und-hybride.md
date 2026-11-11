@@ -60,6 +60,15 @@ Die Vierschwinger bilden eine eigene Gruppe. So hängen vierbeinige Arten nicht 
 
 Hybrid-Elemente (Blitz, Magma, Dampf) sind zunächst mischerbig und spalten auf. Reinerbig züchtbar werden sie erst über eine Mutation ([Genetik](genetik.md#mutationen-und-atavismen)).
 
+### Ritual
+
+Das Ritual kommt mit dem Alchemisten nach 1.0; im Langzeit-Slice ist es gesperrt. Die Regel steht schon fest, damit die Zahlen zusammenpassen (entschieden 2026-11-11):
+
+- **Ein Ritual wirkt je Verpaarung.** Es macht die Kreuzung ferner Arten (ab Distanz 5) und gegensätzlicher Elemente möglich.
+- **Es hebt für dieses Gelege die Unfruchtbarkeit von Ritual-Hybriden auf.** Ein Tier aus einer Ritual-Kreuzung ist ohne Ritual praktisch steril. Mit Ritual zählt sein niedriger Fruchtbarkeitsfaktor nicht.
+- **Warum:** Ohne diese Regel bräuchte ein Gelege aus zwei Ritual-Hybriden Hunderte Versuche, und ein Hybrid-Element wie Magma oder Polarlicht ließe sich nie festigen. Das Ziel bleibt, dass gezielte Zucht ein Hybrid-Element in zwei bis vier Gelegen fixiert.
+- Betroffen ist die erste Generation: Die Kinder zweier Ritual-Hybride sind untereinander wieder fruchtbar. Eine Ritual-Linie braucht den Alchemisten also für die Kreuzung selbst und für die Weiterzucht der ersten Generation.
+
 ## Beispiel-Hybride
 
 | Kreuzung | Hybrid | Besonderheit |

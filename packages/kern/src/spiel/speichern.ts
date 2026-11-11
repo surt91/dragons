@@ -8,11 +8,17 @@
  * Version 4 bringt Festtage, drei Ligen und den selbst geführten Start und (Block Zucht) Halter, Zuchtbuch,
  * Deckdienste, Kinderstube und Farbschläge und (Block Zeit und Zuwendung) Schwerpunkte, besondere Tage und Halte;
  * Version-3-Stände werden nach bestem Bemühen migriert (siehe `vonVersion3`).
+ * Version 5 verdichtet die Datei: Genome stehen kompakt als Textzeile nach dem Genschema der Hülle (`speicherform.ts`),
+ * Ranglisten von Ergebnissen, die älter als ein Spieljahr sind, sind gekürzt (`Platzierung.platz`), und Einladungen zu
+ * lange vergangenen Festtagen fallen weg. Stände der Version 4 (ausführliche Genome) werden migriert (`vonVersion4`).
  */
 import { pruefeGenom } from '../genetik/genom.ts';
 import { SCHWERPUNKTE_JE_JAHRESZEIT } from './daten/drachenleben.ts';
 import { saisonSchluessel } from './drachenleben.ts';
+import { raeumeEinladungenAuf } from './post.ts';
+import { genschema, leseGenschema, mitAusfuehrlichenGenomen, mitKompaktenGenomen } from './speicherform.ts';
 import { SPIELSTAND_VERSION, type Spielstand, Spielfehler } from './typen.ts';
+import { archiviereWettbewerb } from './wettbewerb.ts';
 import { leererZeitraum, starteZeit } from './zeit.ts';
 
 const FORMAT = 'drachengestuet-spielstand';
@@ -156,17 +162,35 @@ function mitArtklassenIds(roh: Roh): Roh {
   };
 }
 
+/**
+ * Version 4 → 5: Die kompakte Speicherform der Genome betrifft nur die Datei (die Hülle liest beide Formen). Die
+ * Migration archiviert, was der Wochenablauf von nun an archiviert: alte Ranglisten und alte Einladungen. Stände aus
+ * früheren Blöcken ohne Wettbewerb oder Post bleiben, wie sie sind.
+ */
+function vonVersion4(roh: Roh): Roh {
+  let stand = { ...roh, version: 5 } as unknown as Spielstand;
+  if (Array.isArray(stand.wettbewerb?.ergebnisse)) stand = archiviereWettbewerb(stand);
+  if (Array.isArray(stand.post)) stand = raeumeEinladungenAuf(stand);
+  return stand as unknown as Roh;
+}
+
 /** Migrationen je Ausgangsversion (`von` → `von + 1`). */
 export const MIGRATIONEN: Readonly<Record<number, Migration>> = {
   2: vonVersion2,
   3: vonVersion3,
+  4: vonVersion4,
 };
 
 /** Älteste Version, die sich noch laden lässt. */
 export const AELTESTE_LADBARE_VERSION = 2;
 
+/**
+ * Spielstand als JSON-Text: Hülle mit Format, Version und Genschema; im Stand stehen die Genome kompakt
+ * (`speicherform.ts`). `deserialisiere(serialisiere(stand))` ergibt denselben Stand.
+ */
 export function serialisiere(stand: Spielstand): string {
-  return JSON.stringify({ format: FORMAT, version: stand.version, stand });
+  const schema = genschema();
+  return JSON.stringify({ format: FORMAT, version: stand.version, genschema: schema, stand: mitKompaktenGenomen(stand, schema) });
 }
 
 /** Bringt einen rohen Spielstand auf die Zielversion. */
@@ -197,7 +221,7 @@ export function deserialisiere(text: string, migrationen: Readonly<Record<number
   } catch {
     throw new Spielfehler('ungueltigerSpielstand', 'Der Spielstand ist kein gültiges JSON.');
   }
-  const huelle = daten as { format?: unknown; stand?: unknown } | null;
+  const huelle = daten as { format?: unknown; stand?: unknown; genschema?: unknown } | null;
   if (!huelle || huelle.format !== FORMAT || typeof huelle.stand !== 'object' || huelle.stand === null) {
     throw new Spielfehler('ungueltigerSpielstand', 'Das ist kein Spielstand des Drachengestüts.');
   }
@@ -208,15 +232,30 @@ export function deserialisiere(text: string, migrationen: Readonly<Record<number
       `Dieser Spielstand stammt aus einer früheren Spielversion (${version}) und lässt sich nicht mehr laden. Bitte beginne ein neues Spiel.`,
     );
   }
-  const ohneZeit = !(huelle.stand as Roh).zeit;
-  const roh = migriere(huelle.stand as Record<string, unknown>, migrationen);
+  // Kompakte Genome (ab Version 5) nach dem Schema der Hülle lesen; ältere Stände haben nur ausführliche.
+  const ausfuehrlich = huelle.genschema === undefined
+    ? pruefeOhneSchema(huelle.stand as Roh)
+    : mitAusfuehrlichenGenomen(huelle.stand, leseGenschema(huelle.genschema)) as Roh;
+  const ohneZeit = !ausfuehrlich.zeit;
+  const roh = migriere(ausfuehrlich, migrationen);
   // Stände aus früheren Blöcken (Version 4, unveröffentlicht) haben noch keinen Zucht-Bereich bzw. keine Zuwendung und Zeit.
   const mitZucht = mitArtklassenIds(roh.zucht ? roh : { ...roh, zucht: leereZucht() });
   let stand = mitZuwendungUndZeit(mitZucht) as unknown as Spielstand;
   if (ohneZeit) stand = starteZeit(stand);
   for (const d of Object.values(stand.drachen ?? {})) {
+    if (!d.genom || typeof d.genom !== 'object' || !Array.isArray(d.genom.autosomen) || !Array.isArray(d.genom.gonosomen)) {
+      throw new Spielfehler('ungueltigerSpielstand', `Genom von ${d.id} fehlt oder ist unlesbar.`);
+    }
     const fehler = pruefeGenom(d.genom);
     if (fehler.length > 0) throw new Spielfehler('ungueltigerSpielstand', `Genom von ${d.id} fehlerhaft: ${fehler[0]}`);
+  }
+  return stand;
+}
+
+/** Ohne Genschema darf kein Genom kompakt stehen. */
+function pruefeOhneSchema(stand: Roh): Roh {
+  for (const d of Object.values((stand.drachen ?? {}) as Record<string, Roh>)) {
+    if (typeof d?.genom === 'string') throw new Spielfehler('ungueltigerSpielstand', 'Kompakte Genome ohne Genschema in der Hülle.');
   }
   return stand;
 }

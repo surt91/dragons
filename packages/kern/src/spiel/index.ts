@@ -7,7 +7,7 @@ export {
   PERSONAL_KANDIDATEN, COACH, MARKT, type GebaeudeDef, type GebaeudeStufe, type GeraetDef, type PersonalKandidat,
 } from './daten/wirtschaft.ts';
 export {
-  KORRIDOR, ERGEBNIS_RAUSCHEN, NENNUNGSLIMIT, SELBST_GEFUEHRT_JE_FESTTAG, TEILNEHMER, ASSISTENZ_P, STRECKENPROFILE, SCHAU,
+  KORRIDOR, ERGEBNIS_RAUSCHEN, ERGEBNIS_ARCHIV, NENNUNGSLIMIT, SELBST_GEFUEHRT_JE_FESTTAG, TEILNEHMER, ASSISTENZ_P, STRECKENPROFILE, SCHAU,
   RENNEN, LIGEN, LIGA_REIHENFOLGE, FESTTAGE, ARTKLASSEN, MEISTERSCHAFT, JAHRESWERTUNG, NPC_ARTWERTE, NPC_FELD,
   NPC_OFFENE_KLASSE, NPC_SCHAU_HALTUNG, NPC_TAGESFORM, AUSSICHT_STUFEN, RIVALEN, RIVALEN_GESTUETE, RIVALE_SCHWERPUNKT,
   type NpcArtwerte, type NpcFeldDef, type Rennwerte, type LigaDef, type FesttagDef, type RivaleDef,
@@ -68,7 +68,7 @@ export {
   bindungsmomentInfo, hofbegleiter, reitGrund, istFlugfaehig, schreibeBindungsmomente, type BindungsmomentInfo,
 } from './bindungsmomente.ts';
 export {
-  gelegeSpanne, gelegeChance, setzeBruttemperatur, brutdauer, schlupfchance, bruteAus, pruefeAusbrueten, pruefeEiAbgabe,
+  gelegeSpanne, gelegeChance, elternFruchtbarkeit, setzeBruttemperatur, brutdauer, schlupfchance, bruteAus, pruefeAusbrueten, pruefeEiAbgabe,
   eiPreis, kennzeichenFuer, rufFaktor, bemerkenswerteMutation,
 } from './zucht.ts';
 export {
@@ -103,8 +103,8 @@ export {
   bindungsstufe, bindungsstufeDef, stimmungDef, hatEigenheit, verborgenes, benenneDrache, pruefeName,
   schickeInRuhestand, pruefeRuhestand, ahnengalerie, erfahrungsFaktor, istGepraegt, wesenZuege, staerksterWesenszug, type Verborgenes,
 } from './drachenleben.ts';
-export { markiereGelesen, markiereAlleGelesen, ungelesenePost, ABSENDER } from './post.ts';
-export { POST_MAX, ZEITRAUM_BRIEFE_MAX } from './daten/post.ts';
+export { markiereGelesen, markiereAlleGelesen, ungelesenePost, raeumeEinladungenAuf, ABSENDER } from './post.ts';
+export { POST_MAX, ZEITRAUM_BRIEFE_MAX, EINLADUNG_AUFBEWAHREN_WOCHEN } from './daten/post.ts';
 export {
   versorgung, legePlanAn, aenderePlan, weisePlanZu, setzeStandardplan, entfernePlan, trainingsFaktor,
   type Versorgung, type PlanEingabe,
@@ -123,6 +123,7 @@ export {
   gestundeteGebuehr, nennungen, pruefeSelbstFuehren, pruefeFuehrung, setzeFuehrung, startzahlenSichtbar, anschlagbrett,
   festtagNennbar, offenerSelbstStart, festtagErledigt, ligaRuf, rufDeckelText, RUF_JE_FESTTAG_TEXT, veranstaltungFuer, zuchtRuf, zuchtRufDeckel, zuchtRufText,
   letzteBegegnung, begegnungsSchluessel, begegnungsText, meistertitel, CHAMPION_SIEGE, EINSCHAETZUNG_NAMEN,
+  archivierteRangliste, archiviereErgebnisse, archiviereWettbewerb, ranglistenZeilen, type RanglistenZeile,
   type Basiswert, type Startvorbereitung, type KorridorEinfluss, type Pokal, type Startaussicht, type Aussichtsstufe,
   type Einschaetzung, type AussichtZahlen, type GegnerAnzeige, type Nennung, type Nennungen, type NennungsOptionen,
   type PersonalFuehrung, type Anschlagbrett, type AnschlagEintrag,
@@ -147,3 +148,4 @@ export {
 export {
   serialisiere, deserialisiere, migriere, MIGRATIONEN, AELTESTE_LADBARE_VERSION, type Migration,
 } from './speichern.ts';
+export { genschema, kompaktesGenom, leseKompaktesGenom, type Genschema } from './speicherform.ts';

@@ -10,8 +10,12 @@
  * Dazu `index.json` mit Titel und Beschreibung je Stand (für ein Menü in der App). Jeder Stand wird nach dem Schreiben
  * mit `deserialisiere` geladen und muss ein „Weiter“ überstehen.
  *
+ * Mit `--neu-schreiben` spielt das Werkzeug nicht neu, sondern lädt die vorhandenen Stände (samt Migration, z. B. auf
+ * die kompakte Speicherform der Version 5) und schreibt sie in der heutigen Form zurück; `index.json` bleibt. So
+ * bleiben die Stände dieselben, auch wenn sich Gen- oder Spieldaten geändert haben und ein neuer Lauf anders ausfiele.
+ *
  * Aufruf (Node 26 führt TypeScript direkt aus):
- *   node packages/kern/werkzeuge/spielstaende.ts [--seed 3] [--ziel packages/app/public/spielstaende] [--nur-pruefen]
+ *   node packages/kern/werkzeuge/spielstaende.ts [--seed 3] [--ziel packages/app/public/spielstaende] [--nur-pruefen | --neu-schreiben]
  */
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import {
@@ -33,6 +37,7 @@ const SEED = Number(text('seed', '3'));
 const WURZEL = (process.argv[1] ?? '').replace(/packages\/kern\/werkzeuge\/[^/]+$/, '');
 const ZIEL = text('ziel', `${WURZEL}packages/app/public/spielstaende`);
 const NUR_PRUEFEN = process.argv.includes('--nur-pruefen');
+const NEU_SCHREIBEN = process.argv.includes('--neu-schreiben');
 const PROFIL: Spielerprofil = { haltung: 'bindung', p: 0.55 };
 const GESTUET = 'Aschenhorst';
 const W = 24;
@@ -167,6 +172,26 @@ if (NUR_PRUEFEN) {
   for (const e of index) {
     const grund = pruefe(readFileSync(`${ZIEL}/${e.datei}`, 'utf8'));
     console.log(`${e.datei}: ${grund ?? 'lädt, „Weiter“ geht'}`);
+    if (grund) fehler++;
+  }
+  if (fehler > 0) process.exitCode = 1;
+} else if (NEU_SCHREIBEN) {
+  const index = JSON.parse(readFileSync(`${ZIEL}/index.json`, 'utf8')) as Eintrag[];
+  let fehler = 0;
+  for (const e of index) {
+    const vorher = readFileSync(`${ZIEL}/${e.datei}`, 'utf8');
+    let inhalt: string;
+    try {
+      inhalt = serialisiere(deserialisiere(vorher));
+    } catch (x) {
+      console.log(`${e.datei}: FEHLER beim Laden – ${(x as Error).message}`);
+      fehler++;
+      continue;
+    }
+    // Erst prüfen, dann schreiben: Ein Stand, der nicht lädt oder kein „Weiter“ übersteht, bleibt unverändert liegen.
+    const grund = pruefe(inhalt) ?? (JSON.stringify(deserialisiere(inhalt)) === JSON.stringify(deserialisiere(vorher)) ? null : 'neu geschrieben nicht derselbe Stand');
+    if (!grund) writeFileSync(`${ZIEL}/${e.datei}`, inhalt);
+    console.log(`${e.datei}: ${Math.round(vorher.length / 1024)} kB → ${Math.round(inhalt.length / 1024)} kB, ${grund ? `FEHLER – ${grund} (nicht geschrieben)` : 'lädt, „Weiter“ geht'}`);
     if (grund) fehler++;
   }
   if (fehler > 0) process.exitCode = 1;

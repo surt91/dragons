@@ -103,3 +103,97 @@ Zum Vergleich die erste Probe (8 Seeds): 1139 / 1966 / 3274 Gold. Weniger Geld b
 | Lieblingsfutter nur vererbt | Prägung beim Halbstarken; bis dahin lässt sich das Lieblingsfutter nicht aufdecken (es steht wie die Eigenheiten erst dann fest). | **umgesetzt** |
 | Wirtschaft knapper | Ab dem zweiten Halbjahr 1090–1310 Gold Preisgeld je Halbjahr gegen 490–820 laufende Kosten. Für Steinstall (3600) und Coaches reicht es nach drei Jahren beim mittleren Spieler noch nicht. | **beobachten**; Hebel: Dorf-Preisgelder, Laufende Kosten, Aufträge (Phase 5) |
 | Erstes Halbjahr zäh | Die Gründer (Basiswert etwa 83) starten in der Dorfschau als Außenseiter gegen Funkendrachen mit etwa 84 und werden durch Schautraining und Pflege bis etwa Woche 13 zu Podestkandidaten; Preisgeld im ersten Halbjahr nur etwa 180 Gold. | **beobachten**: als spürbarer Fortschritt gewollt; falls es im Spieltest frustriert, die Gründer gepflegter starten lassen (Glanz, Präsentation) |
+
+## Langzeit-Probe über 15 Spieljahre (2026-11-11)
+
+Die bisherigen Proben decken drei Spieljahre ab, eine Partie dauert aber 15 Jahre und mehr. Für die [Konzept-Überarbeitung](reviews/2026-11-11-konzept-ueberarbeitung.md) wurde deshalb nach den heutigen Regeln (Spielstand-Version 3) über 15 Jahre simuliert: 16 Seeds je Variante, Spieler-p ≈ 0,55, ein aufmerksamer Spieler, der seine Drachen ungern verkauft. Skripte, Spielerstrategie und alle Tabellen stehen in [`prototypen/experimente/2026-11-konzept/langzeit/`](../prototypen/experimente/2026-11-konzept/langzeit/ERGEBNISSE.md). Angaben sind Mediane über die Seeds, in Klammern die Spanne.
+
+| Kennzahl | Wert |
+|---|---|
+| Fachwerkstall / Steinstall | Woche 34 (25–64) / Woche 124 (56–205) |
+| Drachen im Stall in Jahr 1 / 5 / 10 / 15 | 3 / 5 / 8 / 7, dazu 0–2 auf der Sonnenwiese |
+| Eier in 15 Jahren: gelegt / ausgebrütet / abgegeben | 111 / 13 / 97 |
+| Schlüpfe in 15 Jahren (mit Start-Ei) | 13 (8–17), also weniger als einer je Jahr |
+| erster weiterer Nachkomme / erster Enkel (F2) | Woche 45 / Woche 199 (Jahr 9) |
+| längste Strecke ohne Schlupf | 102 Wochen (68–190) |
+| Starts je Jahr | 19 im ersten Jahr, danach 28–32; zusammen 416 |
+| Siege / Podest | ab Jahr 2 flach bei 24–36 % / 60–74 % |
+| Ruf 100 (Maximum) | Jahr 3 |
+| Wochen ohne Start, Zucht, Kauf oder Verkauf | 37 % |
+| Wochen mit regelbedingtem Anlass, die Tagewerke zu ändern | 3 % |
+| Bilanz in den Jahren 7–15 mit etwa 8 Drachen | +375 Gold je Jahr, in einem Viertel der Jahre negativ |
+| Mutationen | 0,006 je Ei (38 in 6290 Eiern), davon 2 besondere Allele |
+
+| Befund | Wirkung | Status |
+|---|---|---|
+| **Zucht ohne Durchsatz.** Sobald der Stall voll ist, wird ein Platz erst durch Ruhestand (frühestens mit 8 Jahren) oder Abschied frei. | 87 % der Eier werden ungesehen abgegeben; der erste Enkel schlüpft im Median im neunten Jahr. | offen → [ADR 0012](entscheidungen/0012-jedes-ei-erzaehlt.md) (angenommen) |
+| **Zucht ohne Ertrag.** Gründer, F1, F2 und F3 haben alle ein Schau-Potenzial von 92–93. Der beste Nachkomme liegt 2 Punkte über dem besseren Gründer, selbst bei harter Auslese (31 Schlüpfe) nur 4. | Die Siegquote ändert sich durch Zucht nicht. Der Standard beschreibt den Durchschnitt der Art, deshalb stehen schon die Gründer an der Decke. | offen → [ADR 0011](entscheidungen/0011-zucht-mit-ertrag.md) (angenommen) |
+| **Die Leiter endet im dritten Jahr.** Ruf 100 ist erreicht, die Regionalliga ist die höchste Liga und nur sechs Wochen im Jahr offen. Die NPC-Felder werden nie stärker. | Ab Jahr 3 gibt es im Wettbewerb nichts Neues mehr. | offen → ADR 0011 |
+| **Ein Drache ist nach zwei Jahren fertig.** 96 % seines Schau-Werts hat er mit einem halben Jahr. Danach kommt jede Veränderung aus der Erfahrung (+5 % bis zum zwölften Jahr). | Die lange Lebensmitte hat keine Entwicklung. | offen → Drachenleben-Inhalte vorziehen |
+| **Die Schau altert nicht.** Der Altersfaktor wirkt nur auf die Ausprägung, die die Schau nicht nutzt. Derselbe Drache hat mit 3 und mit 18 Jahren denselben Schau-Basiswert. | Es gibt keinen Leistungsgrund für den Ruhestand; Boxen werden kaum frei. | offen (Fehler im Kern) |
+| **Ohne Zukauf kein Enkel.** Mit einem Gründerpaar haben Geschwister- und Eltern-Kind-Paare eine Inzucht von 0,25. | „Eine Generation dauert etwa ein Spieljahr“ gilt nur auf dem Papier. | offen → Deckdienste vorziehen (ADR 0012) |
+| **Einnahmen wachsen nicht mit dem Stall.** Kalender und Nennungslimit deckeln das Preisgeld auf 2400–3300 Gold im Jahr; jeder Drache kostet 300–340 Gold im Jahr. | Mit 8 Drachen bleibt nichts übrig, und der Coach wird in jedem Lauf wieder entlassen. Der Probe-Spieler mit 5 Drachen hortet dagegen 13 650 Gold ohne Verwendung. | offen |
+| **Wochenritual ohne Entscheidung.** | 97 % der Wochen ließen sich mit „Wie letzte Woche“ spielen. | offen → [ADR 0013](entscheidungen/0013-zeit-im-fluss-saisonkalender-und-halte.md) (angenommen) |
+| **Ruhestand behält den Trainingsplan.** `schickeInRuhestand` setzt den Plan nicht zurück. | Der Ruheständler trainiert nicht, frisst aber das Trainingsfutter (18 statt 14 Gold je Woche im Gestüt). | offen (Fehler im Kern) |
+| **Lebensspanne kürzer als im Konzept.** Funkendrachen werden mit 11–14 Jahren alt und leben 14,9–19,5 Jahre. | Das Konzept nennt 10–16 und 14–22 Jahre. | beobachten |
+
+Varianten (je 16 Seeds):
+
+| | Basis | halbe Lebensspanne | 5 Boxen ab Start | Spieler gibt Erwachsene bereitwillig ab |
+|---|---|---|---|---|
+| Schlüpfe in 15 Jahren | 13 | 14 | 13 | 31 |
+| Abschiede in 15 Jahren | 1 | 7 | 1 | 0 |
+| erster Enkel (Woche) | 199 | 139 | 169 | 77 |
+| höchste Generation in Jahr 15 | 2 | 3 | 2 | 4 |
+| Siegquote | 29 % | 28 % | 28 % | 27 % |
+| bester Nachkomme gegenüber dem besseren Gründer (Schau-Potenzial) | +2,2 | +3,0 | +2,2 | +4,2 |
+
+- Eine halbe Lebensspanne bringt Generationswechsel und Abschiede, aber nicht mehr Schlüpfe. Der Engpass sind die Boxen.
+- Fünf Boxen ab Start bringen den ersten Nachkommen elf Wochen früher, danach gleicht sich alles an.
+- Wer bereitwillig abgibt, hat mehr als doppelt so viele Schlüpfe, aber keinen besseren Bestand und keine besseren Ergebnisse.
+
+Die Messung hat Grenzen: Der Spieler ist simuliert, hält nur Funkendrachen und kreuzt nicht; Inhalte aus Phase 5 fehlen. Was aus den Regeln folgt und was aus der Strategie, trennt die [Ergebnisdatei](../prototypen/experimente/2026-11-konzept/langzeit/ERGEBNISSE.md).
+
+## Langzeit-Probe nach dem Umbau (2026-11-11)
+
+Nach der Umsetzung von [ADR 0011](entscheidungen/0011-zucht-mit-ertrag.md)–[0014](entscheidungen/0014-ein-selbst-gefuehrter-start-je-veranstaltung.md) (Spielstand-Version 4) misst die Langzeit-Probe als festes Werkzeug: `node packages/kern/werkzeuge/langzeit-probe.ts --alle --seeds 12 --jahre 15`. Der simulierte Spieler (`packages/kern/werkzeuge/spieler.ts`) weiß nur, was das Spiel zeigt. Es gibt zwei Haltungen: **zuchtorientiert** (gibt Erwachsene bereitwillig an Halter ab) und **bindungsorientiert** (behält seine Drachen). Angaben sind Mediane über 12 Seeds bei p ≈ 0,55, in Klammern die Spanne.
+
+| Messgröße | alte Regeln | neu, zuchtorientiert | neu, bindungsorientiert |
+|---|---|---|---|
+| beobachtete Nachkommen je Jahr (Schlüpfe und Schlupfbriefe) | 0,9 | 11 | 8,8 |
+| Minispiele je Jahr | 28–32 | 8 | 8 |
+| Züge je Jahr | 24 Wochen, 37 % ohne Ereignis | 16–18 Klicks auf „Weiter“, etwa 1 % ohne Handlung | 16–18 |
+| Siegquote in der Dorfliga, Jahre 1–2 | 19 %, dann 31 % | 35 % | 36 % |
+| erstes Regional-Podest | – | Jahr 3 | Jahr 3 |
+| erstes Podest in der Königlichen Liga | Liga gab es nicht | Jahr 11,5 (6–14) | Jahr 8, aber nur in 4 von 12 Läufen |
+| Standardtreue der Kohorten, Jahre 1–3 → 13–15 | flach (Schau-Potenzial 92–93 in allen Generationen) | 60 → 83 | 57 → 67 |
+| gezielter Generationsschritt (behaltenes Tier gegen das Mittel der Eltern) | etwa 0 | 4 Punkte | 0 Punkte |
+| Ruf 25 / 60 / 100 | Ruf 100 im dritten Jahr | Jahr 2 / 6,5 / 13 | Jahr 2 / 9,5 / nie |
+| Gönner im ersten Jahr | – | in 0 von 12 Läufen | in 0 von 12 Läufen |
+| Gold im Jahr 15 | 700 mit acht Drachen, 13 650 mit fünf | 32 900 | 8 800 |
+
+Weitere Profile (zuchtorientiert): Mit p ≈ 0,3 fällt das erste Podest in der Königlichen Liga in das Jahr 13, mit p ≈ 0,85 in das Jahr 11; die Kohorten steigen auf 77 bzw. 81.
+
+| Befund | Wirkung | Status |
+|---|---|---|
+| **Zucht hat Durchsatz und Ertrag.** Der zuchtorientierte Spieler sieht elf Nachkommen im Jahr, und seine Kohorten steigen um 23 Punkte Standardtreue. | Die Ziele aus ADR 0011 sind erreicht: Generationsschritt 3–5 Punkte, Regional-Podest im dritten Jahr, Königlich-Podest im achten bis zwölften. | umgesetzt; im Spieltest prüfen |
+| **Wer nichts abgibt, kommt langsamer voran.** Der bindungsorientierte Spieler gewinnt je behaltenem Tier nichts, seine Kohorten steigen über Deckrüden um 10 Punkte. Das Königlich-Podest erreicht er nur in jedem dritten Lauf. | Gewollt als Zielkonflikt zwischen Bindung und Zucht. Offen ist, ob es sich so anfühlt oder wie eine Strafe. | beobachten |
+| **Ruf nach Liga gedeckelt.** Mit ganzen Ruf-Punkten je Platzierung ließ sich das Tempo nicht einstellen. Drei Regeln lösen es: Jede Liga macht nur bis zu ihrem Deckel bekannt (25, 60, 100); Zucht und Handel bringen Ruf nur bis zum Deckel der höchsten Liga mit eigenem Podest, höchstens bis 60; je Festtag zählt nur der beste eigene Platz. | Ruf 60 im sechsten bis achten Jahr, Ruf 100 im Median im Jahr 13. Ein Lauf von zwölf erreicht ihn schon im elften. | umgesetzt; beobachten, ob Erstspieler die Regeln verstehen |
+| **Spätes Geld.** Ab etwa dem zwölften Jahr ist alles gekauft, und das Preisgeld der höheren Ligen sammelt sich. | Der zuchtorientierte Spieler hat im Jahr 15 rund 32 900 Gold. | offen; Geldsenken des Spätspiels in Phase 5 |
+| **Die erste Stunde.** Im ersten Jahr gibt es in jedem Lauf ein Podest bis Woche 8, der erste Sieg fällt im Mittel in Woche 9, kein Lauf braucht den Gönner. | Die Gründer sind in der Dorfliga Podestkandidaten, in der Regionalliga chancenlos. | umgesetzt |
+| **Bindung der Gründer.** Die Startbindung liegt jetzt bei 20–22. | „Verbunden“ nach 13–14 Wochen; das Seelenband kommt nach etwa 65 Wochen und nur in 8 von 12 Läufen. | beobachten |
+| **Coach und großer Stall tragen sich.** Ein Coach der Stufe 3 bringt etwa 500–670 Gold im Jahr bei 360 Gold Gehalt; ein voller Steinstall trägt sich für den zuchtorientierten Spieler. | – | umgesetzt |
+
+Die wichtigsten geänderten Startwerte gegenüber den ADR-Abschnitten „Umsetzung im Langzeit-Slice“:
+
+| Wert | zuerst | nach der Abstimmung | Grund |
+|---|---|---|---|
+| Gewichte der Schau (Standardtreue / Glanz / Symmetrie / Seltenheit / Gelassenheit) | 0,45 / 0,15 / 0,2 / 0,05 / 0,15 | 0,65 / 0,15 / 0,1 / 0,05 / 0,05 | Zucht soll in der Schau sichtbar werden; vorher brachte ein Generationsschritt nur etwa 1,5 Punkte |
+| Schau-Stärke der NPCs als Anteil am Ideal (Dorf / Regional / Königlich) | 0,65 / 0,82 / 0,90 | 0,57 ± 0,11 / 0,75 / 0,86 | gemischtes Dorf-Feld: früh ein Podest, aber keine Vorherrschaft trainierter Gründer |
+| Ruf je Platz 1–3 (Dorf / Regional / Königlich) | 3-2-1 / 6-3-2 / 9-5-3 | 1-1-0 / 1-0-0 / 1-0-0, dazu die drei Deckel-Regeln | Ruf lief der Leiter davon |
+| Deckkatalog | 3–4 Rüden | 4–5 Rüden mit mehr Ideal-Allelen | Deckrüden sollen die Linie wirklich voranbringen |
+| Schauvorbereitung je Tag | 3 % | 2 % | Vorbereitung und Techniken übersprangen zusammen eine ganze Liga |
+| Bindung je Ausflug | 3 | 2 | die besonderen Tage hoben die Bindung über das alte Gleichgewicht |
+
+Grenzen: Der Spieler ist simuliert und züchtet nur Funkendrachen; das Minispiel ist eine Zufallszahl ohne Lernkurve. Ob die Zeit in echten Minuten passt, misst erst der [Spieltest](spieltest-langzeit-slice.md).
+

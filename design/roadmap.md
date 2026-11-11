@@ -51,9 +51,11 @@ Ein kleiner, aber vollständiger Spielausschnitt:
 - Barrierefreiheit von Anfang an: Assistenzmodus für Minispiele, Farbgene immer auch mit Namen oder Symbol
 - Start-Gestüt mit Lehrgen als Grundlage für das Tutorial
 
-## Phase 4 – Neuausrichtung: wenige Drachen, begehbares Gestüt *(in Arbeit)*
+## Phase 4 – Neuausrichtung: wenige Drachen, begehbares Gestüt *(abgeschlossen, Stand 2026-11-11)*
 
 Nach dem ersten Anspielen des Vertical Slice beschlossen ([ADR 0007](entscheidungen/0007-wenige-drachen-tiefe-bindung.md), [ADR 0008](entscheidungen/0008-begehbares-gestuet-raumansichten.md), [ADR 0009](entscheidungen/0009-technik-nach-neuausrichtung.md)). Ziel ist ein **zweiter Vertical Slice**: derselbe Inhalt wie Phase 3, aber mit wenigen Drachen, persönlicher Zuwendung und in Raumansichten spielbar.
+
+Der zweite Vertical Slice ist spielbar. Die noch offenen Bildpunkte unten ruhen, bis der Langzeit-Slice spielbar ist und der Grafikstil entschieden ist ([Raumansichten](oberflaeche/raumansichten.md#bilder-bis-zur-stilentscheidung)). Die Langzeit-Probe über 15 Spieljahre hat danach die [Konzept-Überarbeitung](reviews/2026-11-11-konzept-ueberarbeitung.md) ausgelöst.
 
 - [x] Konzept aktualisieren: [Vision](00-vision.md), [Drachenleben](systeme/drachenleben.md), [Raumansichten](oberflaeche/raumansichten.md), Systemdokumente
 - [x] Spike Raumansichten: Übersicht mit Ausbaustufen und Jahreszeiten, Labor und Stall mit dynamischen Requisiten ([Befunde](oberflaeche/raumansichten.md#befunde-aus-dem-spike-2026-11-07))
@@ -76,24 +78,42 @@ Nach dem ersten Anspielen des Vertical Slice beschlossen ([ADR 0007](entscheidun
   - die bisherigen Seiten werden Fenster in Räumen ([Umbau](oberflaeche/raumansichten.md#umbau-der-bestehenden-app))
   - Barrierefreiheit: Hotspots hervorheben, Tastatur, Hotspot-Liste
 
+## Langzeit-Slice *(umgesetzt, Spieltest offen)*
+
+Beschlossen nach der [Konzept-Überarbeitung](reviews/2026-11-11-konzept-ueberarbeitung.md#vorschlag-für-die-nächsten-schritte) ([ADR 0011](entscheidungen/0011-zucht-mit-ertrag.md)–[0014](entscheidungen/0014-ein-selbst-gefuehrter-start-je-veranstaltung.md) und die Vorschläge 5–7). Er kommt vor der Breite von Phase 5. Ziel: Zucht hat Durchsatz und Ertrag, die Zeit fließt, und der Lebensbogen eines Drachen wird über viele Spieljahre spielbar. Jeder Schritt hat ein sichtbares Ergebnis. Die Startwerte stehen in den Abschnitten „Umsetzung im Langzeit-Slice“ der ADRs.
+
+- [x] **Fehler und Zahlen im Kern** (Vorschlag 6): Mutation als Ereignis je Ei, Hybrid-Fixierung, Altersabbau der Schau, Ruhestand ohne Trainingsplan ([Genetik](systeme/genetik.md#mutationen-und-atavismen)). Die Langzeit-Probe wird zum festen Werkzeug mit den Messgrößen Schlüpfe je Jahr, Zuchtfortschritt je Generation, Halte und Minispiele je Jahr.
+- [x] **ADR 0012 im Kern und in der App:** Schlupfbrief mit Bild, Halter, Auswahl am Ei mit den neuen Geräten Knochenleuchte, Musterlinse und Skelettspiegel, Zuchtbuch im Kontor, Rückdeckung, Deckkatalog, Kinderstube; dazu die Gründer mit intermediärem Lehrgen und die Nachwuchs-Vorschau als Bild am Erbfolge-Abakus (Vorschlag 5)
+- [x] **ADR 0011:** Idealstandard für die drei Arten des Slice, Standardtafel, dritte Liga, abgeleitete NPC-Felder, Preisgeld nach Liga, Farbschlag als erste Stufe der Anerkennung
+- [x] **ADR 0013 und 0014:** Saisonkalender mit Festtagen, Meisterschaft und Jahreswertung, „Weiter“ bis zum nächsten Halt, Zuwendung je Jahreszeit mit besonderen Tagen, ein selbst geführter Start, Personal und Startaussicht nach ADR 0014
+- [x] **Drachenleben als Text** (Vorschlag 7): mindestens zwölf Ausflugsszenen, erste Techniken, Briefe der Halter, Bindungsmomente; mit Platzhalterbild
+- [ ] **Spieltest durch den Auftraggeber** ([Anleitung und Fragen](spieltest-langzeit-slice.md); vorbereitete Spielstände für Jahr 3, Jahr 8 und kurz vor einem Abschied liegen bereit): die ersten zwei Stunden, dazu ein vorbereiteter Spielstand im achten Jahr, damit Ruhestand und Abschied spielbar werden. Dabei messen, wie viele echte Stunden ein Drachenleben dauert ([offene Fragen](offene-fragen.md)).
+
+**Bilder:** Der Feinschliff der Optik ruht, bis der Langzeit-Slice spielbar ist. Neue Inhalte erscheinen im ersten Durchgang mit Platzhalterbild ([Raumansichten](oberflaeche/raumansichten.md#bilder-bis-zur-stilentscheidung)).
+
 ## Phase 5 – Kern-1.0
 
-Der verbindliche Mindestumfang eines vollständigen Spiels. Alles andere kommt erst danach.
+Der verbindliche Mindestumfang eines vollständigen Spiels. Alles andere kommt erst danach. Was der Langzeit-Slice vorzieht (Schlupfbriefe, Zuchtbuch, Rückdeckung, fremde Deckdienste, Kinderstube, dritte Liga, erste Ausflüge und Techniken als Text, Farbschlag), steht hier nicht mehr.
 
-- 4 Arten: Glutdrache, Wyvern, Funkendrache, Lindwurm (mit verdeckten Flügelanlagen)
-- 4 Disziplinen: Schau, Rennen, Zielschießen und Kampf (rundenbasierte Kommandos); Trainingsplatz mit Anlagen; Techniken; Jugend- und Veteranenklassen
-- Drachenleben: vollständiger Katalog der Eigenheiten, Hort, Ausflüge, Gesundheit, Ruhestand, Abschied und Ahnengalerie
+- 4 Arten: Glutdrache, Wyvern, Funkendrache, Lindwurm (mit verdeckten Flügelanlagen); Idealstandard auch für den Lindwurm
+- 4 Disziplinen: Schau, Rennen, Zielschießen und als letzte Disziplin der Kampf (rundenbasierte Kommandos); Trainingsplatz mit Anlagen; weitere Techniken; Jugend- und Veteranenklassen
+- Drachenleben: vollständiger Katalog der Eigenheiten, Hort, Ausflüge mit Bildern (sobald die Text-Szenen im Spieltest tragen), Gesundheit, Ruhestand, Abschied und Ahnengalerie
 - Rivalen mit Gesichtern (4–6 Züchter mit Aushängeschild-Drachen; ihre Linien „driften“ über Tabellenwerte)
-- Vermittlung mit Interessenten und Briefen abgegebener Drachen; Expeditionen als Händler für Wildfänge
-- Markt in der Stadt, Aufträge (inkl. Gebrauchskreuzungen), Deckdienste mit Limits
+- Vermittlung mit Interessenten über die Halter des Langzeit-Slice hinaus; Expeditionen als Händler für Wildfänge
+- Markt in der Stadt, Aufträge (inkl. Gebrauchskreuzungen); Deckdienste über den Deckkatalog des Langzeit-Slice hinaus: eigene Champions decken gegen Gebühr, Champions der Rivalen mit Limits und Beziehungswert
 - alle Gebäude in drei sichtbaren Ausbaustufen, Jahreszeiten in der Übersicht
-- vollständiges Labor (Geräte und Wissenschaftler), Rasse-Anerkennung, Mutationen, Codex
+- vollständiges Labor (Geräte und Wissenschaftler), Schlag und Rasse als weitere Stufen der Anerkennung mit eigenen Schauklassen, Mutationen, Codex
 - Spielstart mit Gründungsurkunde, Schwierigkeitsgraden, Startdrachen-Wahl und Gründerwerkstatt mit Punktesystem ([Spielstart](systeme/spielstart.md))
 - optionaler Künstler mit eigenem ComfyUI-Server, Grundumfang: Porträts, veredelte Ansichten, Umdekorieren ([Künstler](systeme/kuenstler.md))
 
 ## Phase 6 – Feinschliff und Veröffentlichung
 
 - Balancing, Sound (Raumklang, Klickgeräusche), Animationen, Tutorial-Feinschliff
+- **Eigener Grafikstil für 1.0:** Der jetzige Stil wirkt generisch und vermittelt den „KI-generiert“-Eindruck. Vor 1.0 einen unverwechselbaren Stil finden, Kandidaten:
+  - „voll in den 90ern“ (passend zu den Fenstern im 90er-Stil)
+  - Pergament-Skizzen wie aus alten Büchern, kunstvoll gezeichnet – Renaissance-Stil (Bestiarien, Studienblätter) oder mittelalterlich (Buchmalerei)
+  - Prüfen, ob mehrere Stile gleichzeitig wählbar ausgeliefert werden können (Teilebibliothek und Raumbilder je Stil)
+  - Die Stilentscheidung fällt, bevor weitere Raumbilder entstehen, also schon vor den Bildern für Phase 5. Sonst wird jedes Bild zweimal bezahlt ([Konzept-Überarbeitung](reviews/2026-11-11-konzept-ueberarbeitung.md#hinterfragte-grundsatzentscheidungen)).
 - Veröffentlichung (je nach Projektziel)
 
 ## Nach 1.0

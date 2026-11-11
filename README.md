@@ -6,7 +6,15 @@ Weitere Titelideen: *Hortmeister*, *Schuppen & Stammbaum*
 
 ## Stand
 
-Konzeptphase – es gibt noch keinen Code. Als Nächstes stehen die Entscheidungen zu Grafikstil und Technik an (siehe [Roadmap](design/roadmap.md)).
+Spielbarer Langzeit-Slice (siehe [Roadmap](design/roadmap.md)): Simulationskern, Darstellung und App sind umgesetzt, der Spieltest steht aus.
+
+```sh
+npm install
+npm run -w packages/app dev   # danach http://localhost:5180 öffnen
+npm test                      # Tests von Kern und App
+```
+
+Anleitung und Fragen für den Spieltest: [design/spieltest-langzeit-slice.md](design/spieltest-langzeit-slice.md).
 
 ## Dokumentation
 

@@ -24,6 +24,59 @@ Alles, was beobachtet oder verbessert werden muss, an einer Stelle. Quellen sind
 | Albino-Eier sind fast weiß: Das Lehrgen ist schon am Ei lesbar (gewollt als „Eier lesen“) | Kern-Bericht | beobachten | falls die Überraschung beim Schlupf fehlt: Albino nur leicht aufhellen |
 | Ruf wirkt bis 100, Ligen nach Ruf fehlen noch | Balancing-Probe | offen | Phase 5 |
 
+### Aus der Konzept-Überarbeitung (2026-11-11)
+
+Belege und Einordnung: [Konzept-Überarbeitung](reviews/2026-11-11-konzept-ueberarbeitung.md), Zahlen in [balancing.md](balancing.md#langzeit-probe-über-15-spieljahre-2026-11-11). ADR 0011–0014 sind angenommen; die Umsetzung läuft im Langzeit-Slice.
+
+| Punkt | Quelle | Status | Idee |
+|---|---|---|---|
+| Zucht ohne Durchsatz: weniger als ein Schlupf je Spieljahr, 97 von 111 Eiern werden ungesehen abgegeben, der erste Enkel schlüpft im Median im neunten Jahr | Langzeit-Probe | beobachten | umgesetzt (60dbdb9, 6cfd0a2); [ADR 0012](entscheidungen/0012-jedes-ei-erzaehlt.md) |
+| Zucht ohne Ertrag: Schau-Potenzial in allen Generationen 92–93, die Siegquote bleibt auch bei harter Auslese gleich | Langzeit-Probe | beobachten | umgesetzt (60dbdb9, 6cfd0a2); [ADR 0011](entscheidungen/0011-zucht-mit-ertrag.md) |
+| Die Leiter endet im dritten Jahr: Ruf 100, Regionalliga als höchste Liga nur sechs Wochen im Jahr, NPC-Felder werden nie stärker | Langzeit-Probe | beobachten | umgesetzt (60dbdb9, 6cfd0a2); ADR 0011 |
+| Eine Rasse mit eingekreuztem Merkmal gelingt in 20 Spieljahren in 98 % der Läufe nicht | Zuchtprogramm-Modell | offen | Farbschlag als erste Stufe ist umgesetzt; Schlag und Rasse folgen in Phase 5 |
+| Ohne Zukauf kein Enkel: Mit einem Gründerpaar haben alle möglichen Paare eine Inzucht von 0,25; Deckdienste kommen erst in Phase 5 | Langzeit-Probe | beobachten | umgesetzt (60dbdb9, 6cfd0a2); Deckkatalog und Rückdeckung sind umgesetzt |
+| 28–32 Minispiel-Starts je Spieljahr (416 in 15 Jahren) in zwei Spielarten | Langzeit-Probe | beobachten | umgesetzt (60dbdb9, 6cfd0a2); jetzt etwa 8 Minispiele je Jahr |
+| Nur 3 % der Wochen geben einen Anlass, die Tagewerke zu ändern; 37 % der Wochen haben weder Start noch Zucht, Kauf oder Verkauf | Langzeit-Probe | beobachten | umgesetzt (60dbdb9, 6cfd0a2); jetzt 16–18 Klicks auf „Weiter“ je Jahr |
+| Ein Drache ist nach etwa zwei Jahren fertig: Training gesättigt, Eigenheiten und Vorlieben nach 10–15 Wochen bekannt, Bindung auf dem Plateau | Langzeit-Probe, Durchsicht | beobachten | Ausflüge, Techniken, Bindungsmomente und Halterbriefe sind als Text umgesetzt; im Spieltest prüfen, ob sie die Lebensmitte tragen |
+| Fernhybride praktisch gesperrt: F1 aus Magma- und Polarlicht-Kreuzungen haben eine Nachwuchs-Fruchtbarkeit von 0,05 bzw. 0,02 | Zuchtprogramm-Modell | offen | mit dem Ritual-Konzept abgleichen |
+| Assistenzmodus (p 0,5, kostenlos, mit Bindung) schlägt Stallbursche und Coach der Stufe 3; der Coach wird in jedem Lauf wieder entlassen | Durchsicht, Langzeit-Probe | beobachten | umgesetzt (60dbdb9, 6cfd0a2); ADR 0014 |
+| Das Gründerpaar ist im Stall optisch kaum zu unterscheiden | Durchsicht | beobachten | umgesetzt (60dbdb9, 6cfd0a2); Gründer unterscheiden sich in Muster, Kamm und Helligkeit |
+| Lebensspanne der Funkendrachen im Kern 14,9–19,5 Jahre, alt mit 11–14; das Konzept nennt 14–22 und 10–16 | Langzeit-Probe | beobachten | zusammen mit der offenen Frage zur Lebensdauer klären |
+| Ruhestand, Mentor, Abschied und Ahnengalerie liegen in Spielstunde 9–26 und wurden noch nie gespielt | Durchsicht | in Arbeit | vorbereitete Spielstände für Jahr 8 und kurz vor einem Abschied liegen bereit; Spieltest steht aus |
+
+### Aus der Umsetzung des Langzeit-Slice (ab 2026-11-11)
+
+| Punkt | Quelle | Status | Idee |
+|---|---|---|---|
+| Artklassen der Schau stehen nur Drachen dieser Art offen; Mischlinge starten in der offenen Klasse (neue Regel aus der Umsetzung) | Kern-Bericht Block 1 | beobachten | im Spieltest prüfen, ob Kreuzungen dadurch zu wenig Startmöglichkeiten haben |
+| Für den Idealstandard wurden zwei Allelfrequenzen der Wildpopulation angehoben (Keule beim Glutdrachen, Prachtkamm beim Wyvern, je 5 auf 12 %) | Kern-Bericht Block 1 | beobachten | – |
+| Idealstandard für Lindwurm und Himmelsdrache fehlt | Kern-Bericht Block 1 | offen | Phase 5 |
+| Migration von Version 3: alte Ergebnisse bekommen nur ungefähre Veranstaltungsnamen, offene Starts entfallen (Startgebühr erstattet) | Kern-Bericht Block 1 | beobachten | – |
+| Lehrgen der Gründer: Bernstein, Gold und Zitrin liegen je etwa 12° Farbton auseinander | Kern-Bericht Block 2 | beobachten | im Spieltest prüfen, ob die drei Töne im Stall auf einen Blick zu unterscheiden sind; sonst weiter auseinanderliegende Allele wählen |
+| Bemerkenswerte Mutationen: Nur Kristallschuppen ist ein echtes Mutations-Allel; ergänzt um seltene sichtbare Allele der Art (Melanismus, Opalschimmer, Prachtkamm) | Kern-Bericht Block 2 | beobachten | weitere Mutations-Allele in Phase 5 |
+| Tiere bei Haltern entwickeln ihre Attribute nicht weiter; es gibt kein Zurückholen, und verabschiedete Halter-Tiere kommen nicht in die Ahnengalerie | Kern-Bericht Block 2 | beobachten | – |
+| Wissenschaftler wirken nicht am Ei, nur Geräte | Kern-Bericht Block 2 | beobachten | – |
+| Gelagerte Eier gehen nach zwei Wochen von selbst an einen Halter (mit Erlös), statt zu verderben | Kern-Bericht Block 2 | beobachten | – |
+| Halte je Spieljahr: etwa 17 Klicks auf „Weiter“ und 12 besondere Tage (Ziel waren 20–35 Halte mit Inhalt) | Kern-Bericht Block 3 | beobachten | im Spieltest prüfen, ob das Jahr zu schnell oder zu zäh läuft |
+| Der Plan der Jahreszeit muss nicht bestätigt werden; wer nicht bestätigt, spielt mit dem alten Plan weiter | Kern-Bericht Block 3 | beobachten | – |
+| „Höchstens vier aktive Techniken“ zählt begonnene mit; Reiten verlangt „Verbunden“, ein erwachsenes Tier und Flugfähigkeit | Kern-Bericht Block 3 | beobachten | – |
+| Drachen, die beim Laden eines alten Spielstands schon „Verbunden“ sind, bekommen keinen nachträglichen Bindungsmoment | Kern-Bericht Block 3 | beobachten | – |
+| `zeit.halte` enthält nur neue Anlässe: Ein unbestätigter Plan taucht beim nächsten Halt nicht mehr auf | App-Bericht Teil 1 | beobachten | – |
+| Die drei neuen Laborgeräte sind Platzhalter; ihre Anker im Turmlabor sind geschätzt | App-Bericht Teil 1 | offen | im Editor prüfen, Bilder nach der Stilentscheidung |
+| Ruf läuft der Leiter davon: Ruf 60 im fünften, Ruf 100 im siebten bis neunten Jahr (Ziel war das zwölfte); mit ganzen Ruf-Punkten je Platzierung nicht einstellbar | Zahlen-Abstimmung | beobachten | umgesetzt (60dbdb9, 6cfd0a2); drei Regeln: Deckel je Liga (25, 60, 100), Deckel für Zucht und Handel, je Festtag zählt nur der beste Platz. Ruf 100 jetzt im Median im Jahr 13; ein Lauf von zwölf erreicht ihn im elften. Im Spieltest prüfen, ob Erstspieler die Regeln verstehen |
+| Gründer sind nach etwa neun Wochen „Verbunden“, weil ihre Startbindung (30–42) im Code steht | Zahlen-Abstimmung | beobachten | umgesetzt (60dbdb9, 6cfd0a2); Startbindung 20–22 in den Daten; „Verbunden“ nach 13–14 Wochen, das Seelenband nach etwa 65 Wochen und nur in 8 von 12 Läufen |
+| Spätes Geld: Ab dem zwölften Jahr häuft sich Gold an (zuchtorientiert 17 700 im Jahr 15), weil alles gekauft ist | Zahlen-Abstimmung | offen | Geldsenken des Spätspiels in Phase 5 (Aufträge, Habitate, Künstler); nach der Nachbesserung hat der zuchtorientierte Spieler im Jahr 15 rund 32 900 Gold |
+| Bindungsorientierter Spieler mit bis zu 13 Drachen braucht in einem von zwölf Läufen ab dem zehnten Jahr wiederholt den Gönner | Zahlen-Abstimmung | beobachten | Unterhalt der Ruheständler prüfen |
+| Bindungsorientierter Spieler macht je behaltenem Tier kaum Zuchtfortschritt; seine Kohorten steigen trotzdem von 70 auf 78 (zuchtorientiert: 70 auf 87) | Zahlen-Abstimmung | beobachten | im Spieltest prüfen, ob sich Zucht ohne Abgeben lohnend anfühlt |
+| Spielstände wachsen bis zum 14. Jahr auf etwa 1 MB, weil jedes Tier bei einem Halter im Stand bleibt | Zahlen-Abstimmung | beobachten | nicht eingetragene Halter-Tiere ohne lebende Nachkommen verdichten |
+| Platzhalter in den neuen Fenstern: Das Zuchtbuch auf dem Schreibtisch nutzt das Bild des Lebensbuchs, die Schreiberin im Verbandshaus ein Platzhalter-Porträt | App-Bericht Teil 2 | offen | Bilder nach der Stilentscheidung |
+| Lage des zweiten Kinderstuben-Platzes ungetestet (kein Stand mit zwei Jungtieren) | App-Bericht Teil 2 | offen | Vorführstand mit Brutgewölbe und zwei Jungtieren |
+| Lange Fenster: Ei-Vergleich mit allen Geräten und die Tabellen des Skelettspiegels brauchen Scrollen; der Knopf „Vermitteln“ im Steckbrief liegt weit unten | App-Bericht Teil 2 | beobachten | im Spieltest prüfen |
+| Die „?“-Marken der Nachwuchs-Vorschau sitzen pauschal und passen nicht zu jeder Haltung (aufrechter Wyvern) | App-Bericht Teil 2 | beobachten | Lage aus der Geometrie des Drachen ableiten |
+| Bindungsorientierter Spieler bleibt lange bei Ruf 25 bzw. 60 hängen (Ruf 60 im Median erst im Jahr 9,5) und erreicht das Königlich-Podest nur in 4 von 12 Läufen | Nachbesserung | beobachten | im Spieltest prüfen, ob sich das wie ein Zielkonflikt oder wie eine Strafe anfühlt |
+| Im ersten Jahr gibt es gelegentlich nur einen Schlupf | Nachbesserung | beobachten | – |
+| Zwei Testschwellen gelockert: Podestkandidaten am ersten Festtag mindestens 50 % statt über 55 % | Nachbesserung | beobachten | – |
+
 ## Räume und Optik
 
 | Punkt | Quelle | Status | Idee |
@@ -40,6 +93,7 @@ Alles, was beobachtet oder verbessert werden muss, an einer Stelle. Quellen sind
 | Anschlagbrett zeigt höchstens drei Aushänge; weitere Termine nur im Fenster | Optik-Bericht | beobachten | – |
 | Pipeline: `app_liefern.py` ohne `--nur` kodiert alle App-Bilder aus verlustbehafteten Rohbildern neu | Optik-Bericht | beobachten | nur mit `--nur=…` liefern (steht im README); Rohbilder verlustfrei halten |
 | Pipeline-Modell der Stadt zeigt noch die alten gemalten Zettel (Flicken erst bei der Lieferung) | Optik-Bericht | offen | Flicken in das Modell übernehmen |
+| Grafikstil wirkt generisch und „KI-generiert“; für 1.0 braucht das Spiel einen eigenen Stil ([Roadmap, Phase 6](roadmap.md#phase-6--feinschliff-und-veröffentlichung)) | Auftraggeber | offen | Kandidaten: „voll in den 90ern“; Pergament-Skizzen wie alte Bücher (Renaissance oder Mittelalter); evtl. mehrere Stile wählbar |
 | Stil nicht ganz aus einem Guss: Hintergründe eher realistisch gemalt, Gebäude eher wie Spiel-Assets | Spike | beobachten | Stil-Satz nachschärfen, gemeinsame Farbangleichung |
 | In-situ-Ausschnitte stoßen bei Figuren an Grenzen; Blutprobenkasten, Talentspäher und Messstand (Stufe 3) fallen auf das Sprite zurück | Pipeline-Bericht | beobachten | Masken verbessern oder bei Sprites bleiben |
 | Sonnenwiese und Tor liegen als Sprites vor, die App hat dafür keine Logik; Box je Stall-Stufe nur im Export | Pipeline-Bericht | offen | – |
@@ -102,3 +156,19 @@ Alles, was beobachtet oder verbessert werden muss, an einer Stelle. Quellen sind
 | Stallübersicht neu: Boxen von vorn mit Halbtür, Kopf über der Tür in der Boxtür-Pose, Namensschild, Rosetten und Trog an der Tür gemalt, freie Box leer, Notunterbringung mit gemaltem Warnschild; damit entfallen Box 2 im Holzstall und die doppelte Hälfte im Steinstall | Auftraggeber | 61381af |
 | Namensschilder im Stall und in der Boxansicht als HTML statt gemalt | Konzept „alles auf der Bühne ist gemalt“ | 61381af |
 | Boxtür-Pose der Darstellung im Stall eingebaut (Türkante auf der Halbtür, Halsausschnitt, Fressen über dem Trog; Porträt-Ausschnitt nur noch als Rückfall), Jungtiere mit der Türhöhe des ausgewachsenen Tiers | Stall-Bericht | 61381af |
+| Mutationen: eine bemerkenswerte je etwa 1200 Eier, Ziel ist eine je 15–25; die in ADR 0007 zugesagte Anhebung fehlt im Kern – Ereignis mit 5 % je Ei | Zuchtprogramm-Modell | 60dbdb9 |
+| Hybrid-Element fixieren: im Mittel 29 Gelege, Ziel sind 2–4 – Rate 0,1 im Spiel | Zuchtprogramm-Modell | 60dbdb9 |
+| Die Schau altert nicht: Der Altersfaktor wirkt nur auf die Ausprägung, die die Schau nicht nutzt | Langzeit-Probe | 60dbdb9 |
+| `schickeInRuhestand` setzt den Plan nicht zurück: Der Ruheständler frisst weiter das Trainingsfutter | Langzeit-Probe | 60dbdb9 |
+| Einnahmen wachsen nicht mit dem Stall: Preisgeld durch Kalender und Nennungslimit gedeckelt, jeder Drache kostet 300–340 Gold im Jahr; acht Drachen tragen sich kaum, fünf horten 13 650 Gold – Preisgeld nach Liga; offen bleibt das späte Geld (siehe unten) | Langzeit-Probe | 60dbdb9, 6cfd0a2 |
+| Die Startaussicht zeigt ohne Messstand exakte Basiswerte und Korridore aller Gegner; das widerspricht ADR 0001 | Durchsicht | 60dbdb9, 6cfd0a2 |
+| Dorfliga für trainierte Gründer zu leicht: 55–58 % Siege und über 90 % Podest, Ruf 100 schon im dritten Jahr – jetzt 35 % Siege in den ersten zwei Jahren | Kern-Bericht Block 1 | 60dbdb9 |
+| Der Probe-Spieler der Balancing-Probe sieht Startzahlen, als hätte er einen Messstand – der Spieler der Langzeit-Probe weiß nur, was das Spiel zeigt | Kern-Bericht Block 1 | b77af3e |
+| Ruf erreicht in der Probe schon im dritten Jahr 100; Halterbriefe bringen bei vollem Zuchtbuch bis zu etwa 10 Ruf im Jahr dazu – siehe Ruf-Deckel | Kern-Bericht Block 2 | 60dbdb9 |
+| Qualitätsschwellen für Ruf beim Verkauf sind seit dem Idealstandard zu hoch: Typische Tiere bringen keinen Ruf mehr | Kern-Bericht Block 2 | 60dbdb9 |
+| Besondere Tage heben die mittlere Bindung um 3–5 Punkte gegenüber den Schwerpunkten allein – Bindung je Ausflug von 3 auf 2 gesenkt | Kern-Bericht Block 3 | 60dbdb9 |
+| `ZEITRAUM_BRIEFE_MAX` und `POST_MAX` stehen in `post.ts` statt unter `daten/` | Kern-Bericht Block 3 | 60dbdb9 |
+| Der Kern meldet den Festtag-Halt erst als erledigt, wenn alle drei Nennungen vergeben sind, auch wenn nur zwei Drachen starten dürfen; die App rechnet deshalb selbst | App-Bericht Teil 1 | 60dbdb9, 6cfd0a2 |
+| Das Anschlagbrett ist lang und muss gescrollt werden – neu angeordnet; bei 1600 × 900 ohne Scrollen | App-Bericht Teil 1 | 6cfd0a2 |
+| Kommentar zu `EiInfo.verfaelltWoche` spricht noch von „verdorben“; `brutpflege` am Ei zählt Einheiten (drei je Tag) | App-Bericht Teil 1 | 60dbdb9 |
+| Artklassen wechseln durch die drei Arten: Ein reines Funkendrachen-Gestüt hat an zwei von vier Artklassen-Festtagen keine Schau – an Artklassen-Festtagen startet jeder reinrassige Drache in der Klasse seiner Art; Mischlinge haben dort weiter keine Schau | Zahlen-Abstimmung | 60dbdb9, 6cfd0a2 |

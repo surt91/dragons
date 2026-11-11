@@ -6,29 +6,31 @@ Einstiegspunkt für alle Konzept- und Designdokumente.
 
 | Bereich | Dokument | Inhalt | Status |
 |---|---|---|---|
-| Vision | [00-vision.md](00-vision.md) | Pitch, Design-Säulen, Core Loop, Tonalität | Entwurf |
-| Systeme | [genetik.md](systeme/genetik.md) | Vererbung, Gen-Typen, Inzucht, Mutationen, Gen-Katalog | Entwurf |
-| | [arten-und-hybride.md](systeme/arten-und-hybride.md) | Grundarten, Verwandtschaft, Hybridisierung, eigene Rassen | Entwurf |
+| Vision | [00-vision.md](00-vision.md) | Pitch, Design-Säulen, Core Loop (Jahreszeit und Halte, Zucht mit Ziel), Tonalität | Entwurf (ADR 0011–0014) |
+| Systeme | [genetik.md](systeme/genetik.md) | Vererbung, Gen-Typen, Inzucht, Mutationen (Ereignis je Ei), Gen-Katalog | Entwurf |
+| | [arten-und-hybride.md](systeme/arten-und-hybride.md) | Grundarten, Verwandtschaft, Hybridisierung, Anerkennung in Stufen (Farbschlag, Schlag, Rasse) | Entwurf (ADR 0011) |
 | | [attribute.md](systeme/attribute.md) | Eigenschaften, Potenzial vs. Ausprägung, Bezug zu Wettbewerben | Entwurf |
-| | [aufzucht.md](systeme/aufzucht.md) | Brut, Lebensphasen, Futter, Training, Pflege | Entwurf |
-| | [drachenleben.md](systeme/drachenleben.md) | Persönlichkeit, Bindung, Tagewerke, Laufbahn, Hort, Ausflüge, Abschied | Entwurf |
-| | [spielstart.md](systeme/spielstart.md) | Gründungsurkunde, Schwierigkeitsgrade, Startdrachen, Gründerwerkstatt mit Punktesystem | Entwurf |
+| | [aufzucht.md](systeme/aufzucht.md) | Brut, Auswahl am Ei, Kinderstube, Lebensphasen, Futter, Training, Pflege | Entwurf (ADR 0012) |
+| | [drachenleben.md](systeme/drachenleben.md) | Persönlichkeit, Bindung, Zuwendung je Jahreszeit, Laufbahn, Hort, Ausflüge, Halter und Zuchtbuch, Abschied | Entwurf (ADR 0007, 0012, 0013) |
+| | [spielstart.md](systeme/spielstart.md) | Gründungsurkunde, Schwierigkeitsgrade, Gründerpaar mit Lehrgen, Startdrachen, Gründerwerkstatt mit Punktesystem | Entwurf |
 | | [kuenstler.md](systeme/kuenstler.md) | Optionaler Künstler: Porträts, veredelte Ansichten, Umdekorieren per eigenem ComfyUI-Server | Entwurf (ADR 0010) |
-| | [wettbewerbe.md](systeme/wettbewerbe.md) | Disziplinen, Leistungskorridor, Minispiele, Coaches | Entwurf |
-| | [forschung-und-wissen.md](systeme/forschung-und-wissen.md) | Was der Spieler sieht – Geräte und Wissenschaftler | Entwurf |
-| | [wirtschaft-und-progression.md](systeme/wirtschaft-und-progression.md) | Markt, Personal, Gestüt-Ausbau, Ligen, Endgame | Entwurf |
+| | [wettbewerbe.md](systeme/wettbewerbe.md) | Disziplinen, Leistungskorridor, Idealstandard, Liga-Leiter, Festtage, selbst geführter Start, Coaches | Entwurf (ADR 0002, 0011, 0013, 0014) |
+| | [forschung-und-wissen.md](systeme/forschung-und-wissen.md) | Was der Spieler sieht – Geräte (auch am Ei) und Wissenschaftler | Entwurf (ADR 0001, 0012) |
+| | [wirtschaft-und-progression.md](systeme/wirtschaft-und-progression.md) | Markt, Deckdienste, Personal, Gestüt-Ausbau, Ruf und Ligen, Kalender, Endgame | Entwurf |
 | Grafik | [stil-optionen.md](grafik/stil-optionen.md) | Grafikstile im Vergleich, Empfehlung | entschieden (ADR 0005) |
 | | [gemalt-und-individuell.md](grafik/gemalt-und-individuell.md) | Gemalter Look mit individuellen Drachen und Hybriden | Idee |
-| Oberfläche | [raumansichten.md](oberflaeche/raumansichten.md) | Begehbares Gestüt: Übersicht, Raumkatalog, 90er-Rahmen, Asset-Bedarf | Entwurf (ADR 0008) |
+| Oberfläche | [raumansichten.md](oberflaeche/raumansichten.md) | Begehbares Gestüt: Übersicht, Raumkatalog, neue Fenster, Platzhalterbilder, 90er-Rahmen, Asset-Bedarf | Entwurf (ADR 0008) |
 | Technik | [technik-optionen.md](technik/technik-optionen.md) | Engines/Frameworks im Vergleich, Architekturgrundsätze | entschieden (ADR 0004, bestätigt durch ADR 0009) |
-| Planung | [roadmap.md](roadmap.md) | Phasen bis zum ersten spielbaren Prototyp | Entwurf |
+| Planung | [roadmap.md](roadmap.md) | Phasen bis 1.0, mit dem Langzeit-Slice vor Phase 5 | Entwurf |
+| | [spieltest-langzeit-slice.md](spieltest-langzeit-slice.md) | Anleitung und Fragen für den Spieltest des Langzeit-Slice | bereit |
 | | [offene-fragen.md](offene-fragen.md) | Ungeklärte Punkte | laufend |
 | | [ideen-pool.md](ideen-pool.md) | Lose Ideen ohne festen Platz | laufend |
 | | [beobachtungsliste.md](beobachtungsliste.md) | Alles, was beobachtet oder verbessert werden muss, mit Status | laufend |
 | | [balancing.md](balancing.md) | Befunde aus Spieldurchläufen | laufend |
 | | [titelideen.md](titelideen.md) | Titelvorschläge mit Kollisionsprüfung | zur Entscheidung |
 | Entscheidungen | [entscheidungen/](entscheidungen/README.md) | Verbindliche Designentscheidungen (ADRs) | laufend |
-| Reviews | [reviews/](reviews/2026-11-06-konzept-review.md) | Externe Reviews mit Bewertung und Einarbeitung | laufend |
+| Reviews | [Konzept-Review 2026-11-06](reviews/2026-11-06-konzept-review.md) | Externes Review mit Bewertung und Einarbeitung | eingearbeitet |
+| | [Konzept-Überarbeitung 2026-11-11](reviews/2026-11-11-konzept-ueberarbeitung.md) | Befunde aus Langzeit-Simulationen, Vorschläge ADR 0011–0014 | entschieden (ADR 0011–0014), eingearbeitet |
 
 ## Konventionen
 

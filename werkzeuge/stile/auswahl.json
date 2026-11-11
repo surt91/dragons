@@ -1,0 +1,15 @@
+{
+  "_": "Gewählter Seed je Stil und Motiv für die Galerie (prototypen/stilproben). Weitere Seeds liegen in roh/.",
+  "bilderbuch/uebersicht": 1, "bilderbuch/box": 2, "bilderbuch/figur": 1, "bilderbuch/portraet": 1, "bilderbuch/gebaeude": 1, "bilderbuch/teil-kopf": 2,
+  "vga/uebersicht": 1, "vga/box": 2, "vga/figur": 1, "vga/portraet": 1, "vga/gebaeude": 1, "vga/teil-kopf": 2, "vga/umzeichnen": 2,
+  "studienblatt/uebersicht": 1, "studienblatt/box": 2, "studienblatt/figur": 1, "studienblatt/portraet": 1, "studienblatt/gebaeude": 1, "studienblatt/teil-kopf": 2, "studienblatt/umzeichnen": 2,
+  "buchmalerei/uebersicht": 1, "buchmalerei/box": 2, "buchmalerei/figur": 1, "buchmalerei/portraet": 1, "buchmalerei/gebaeude": 1, "buchmalerei/teil-kopf": 2, "buchmalerei/umzeichnen": 2,
+  "kupferstich/uebersicht": 1, "kupferstich/box": 2, "kupferstich/figur": 1, "kupferstich/portraet": 2, "kupferstich/gebaeude": 1, "kupferstich/teil-kopf": 2, "kupferstich/umzeichnen": 2,
+  "papiertheater/uebersicht": 2, "papiertheater/box": 2, "papiertheater/figur": 2, "papiertheater/portraet": 1, "papiertheater/gebaeude": 2, "papiertheater/teil-kopf": 2, "papiertheater/umzeichnen": 2,
+  "papier-studienblatt/uebersicht": 1, "papier-studienblatt/box": 2, "papier-studienblatt/figur": 1, "papier-studienblatt/portraet": 2, "papier-studienblatt/gebaeude": 1, "papier-studienblatt/teil-kopf": 2, "papier-studienblatt/umzeichnen": 2,
+  "papier-feldskizze/uebersicht": 1, "papier-feldskizze/box": 2, "papier-feldskizze/figur": 1, "papier-feldskizze/portraet": 2, "papier-feldskizze/gebaeude": 1, "papier-feldskizze/teil-kopf": 2, "papier-feldskizze/umzeichnen": 2,
+  "papier-federaquarell/uebersicht": 1, "papier-federaquarell/box": 2, "papier-federaquarell/figur": 1, "papier-federaquarell/portraet": 2, "papier-federaquarell/gebaeude": 1, "papier-federaquarell/teil-kopf": 2, "papier-federaquarell/umzeichnen": 2,
+  "zeichentrick/uebersicht": 1, "zeichentrick/box": 2, "zeichentrick/figur": 1, "zeichentrick/portraet": 1, "zeichentrick/gebaeude": 1, "zeichentrick/teil-kopf": 2, "zeichentrick/umzeichnen": 2,
+  "farbholzschnitt/uebersicht": 1, "farbholzschnitt/box": 2, "farbholzschnitt/figur": 1, "farbholzschnitt/portraet": 2, "farbholzschnitt/gebaeude": 1, "farbholzschnitt/teil-kopf": 2, "farbholzschnitt/umzeichnen": 2,
+  "feldskizze/uebersicht": 1, "feldskizze/box": 2, "feldskizze/figur": 1, "feldskizze/portraet": 1, "feldskizze/gebaeude": 1, "feldskizze/teil-kopf": 2, "feldskizze/umzeichnen": 2
+}

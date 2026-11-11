@@ -45,20 +45,20 @@ export const MENSCH_IN_DRACHENRAEUMEN = 244;
 
 /**
  * Länge und Höhe des stehenden Referenztiers je Art in Welteinheiten (`bauen(REFERENZ_AUSSEHEN[art]).bbox`, geprüft in
- * test/drachenmassstab.test.ts; Stand vom 2026-11-11: Himmelsdrache schlank in drei Bögen, Lindwurm massiger).
+ * test/drachenmassstab.test.ts; Stand vom 2026-11-11: Himmelsdrache schlank in drei Bögen, Lindwurm lang in zwei Bögen).
  * Frost- und Gezeitendrache haben noch kein Referenzaussehen: Mittel der übrigen.
  */
 export const REFERENZ_LAENGE: Readonly<Record<ArtId, number>> = {
   funkendrache: 343,
   wyvern: 418,
-  lindwurm: 453,
+  lindwurm: 511,
   glutdrache: 516,
   himmelsdrache: 597,
 };
 export const REFERENZ_HOEHE: Readonly<Record<ArtId, number>> = {
   funkendrache: 212,
   wyvern: 329,
-  lindwurm: 180,
+  lindwurm: 175,
   glutdrache: 318,
   himmelsdrache: 225,
 };

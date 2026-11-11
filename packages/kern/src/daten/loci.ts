@@ -117,13 +117,14 @@ const LEIBFORMEN: Record<string, { name: string; masse: number; form: Leibform }
   },
   lind: {
     // spitzenGroesse ist latent: Lindwürmer tragen meist keine Schwanzspitze (TAIL „keine“).
-    // Überarbeitet 2026-11-11: massiger Vorderkörper, kräftige Vorderbeine, große Rückenplatten, Schwanz weniger eingerollt.
+    // Überarbeitet 2026-11-11: langer Leib in zwei Bögen (Wahl des Auftraggebers), kräftige Vorderbeine, große
+    // Rückenplatten, Schwanz weniger eingerollt.
     name: 'Lindwurm-Leib', masse: 20,
     form: {
-      rumpfLaenge: 125, rumpfDicke: 36, rumpfNeigung: 4, rumpfWoelbung: 0, rumpfWelle: 0, rumpfFrequenz: 1,
-      beinHoehe: 40, beinDicke: 1.4, halsLaenge: 66, halsDicke: 29, halsWinkel: 46, halsS: 22,
-      schwanzLaenge: 360, schwanzDicke: 30, schwanzSenkung: 58, schwanzFrequenz: 2.4, schwanzPhase: 0.7, schwanzRollung: 0.5,
-      rueckenGroesse: 19, spitzenGroesse: 28, schwebe: 0,
+      rumpfLaenge: 125, rumpfDicke: 30, rumpfNeigung: 4, rumpfWoelbung: 0, rumpfWelle: 0, rumpfFrequenz: 1,
+      beinHoehe: 40, beinDicke: 1.4, halsLaenge: 66, halsDicke: 25, halsWinkel: 46, halsS: 22,
+      schwanzLaenge: 430, schwanzDicke: 27, schwanzSenkung: 58, schwanzFrequenz: 2.4, schwanzPhase: 0.7, schwanzRollung: 0.5,
+      rueckenGroesse: 17, spitzenGroesse: 28, schwebe: 0,
     },
   },
   himmel: {

@@ -11,7 +11,7 @@
  * - **Wyvern**: steht aufrecht auf zwei langen Vogelbeinen (Oberschenkel, Unterschenkel, Lauf), der Rumpf ist um die
  *   Hüfte geneigt, der Hals S-förmig erhoben, der Schwanz als Gegengewicht leicht angehoben mit eingerollter Spitze.
  *   Liegend und fressend stützt er sich auf den Flügelbug, schlafend liegt er eingerollt.
- * - **Lindwurm**: Vorderkörper auf den Vorderbeinen erhoben, der übrige Leib in S-Bögen am Boden, schlafend eingerollt.
+ * - **Lindwurm**: Vorderkörper auf den Vorderbeinen erhoben, der übrige Leib in zwei Bögen am Boden, schlafend eingerollt.
  * - **Himmelsdrache**: Leib in allen Posen in zwei bis drei Bögen gewellt; die Beine hängen bzw. setzen leicht auf.
  *   Liegend und schlafend bildet der Leib Bögen am Boden, schlafend mit umgelegtem Schwanz.
  *
@@ -227,7 +227,7 @@ const WURM: Haltungsprofil = {
   verjuengung: 0.95,
   posen: {
     stehend: pose({
-      leib: 'boden', welle: { faktor: 1, mindest: 1.5, boegen: 1, wandert: false },
+      leib: 'boden', welle: { faktor: 1, mindest: 1.15, boegen: 2, wandert: false },
       hals: { winkel: 26, s: 1.3 }, schwanz: { form: 'boden' },
     }),
     liegend: pose({
@@ -239,7 +239,7 @@ const WURM: Haltungsprofil = {
       hals: { ...RUHE, laenge: 0.8 }, schwanz: { form: 'umlegen', rollung: 1 }, kopf: KOPF_SCHLAF,
     }),
     fressend: pose({
-      leib: 'boden', hoehe: 0.92, welle: { faktor: 1, mindest: 1.5, boegen: 1, wandert: false },
+      leib: 'boden', hoehe: 0.92, welle: { faktor: 1, mindest: 1.15, boegen: 2, wandert: false },
       hals: FUTTER, schwanz: { form: 'boden', rollung: 0.8 }, kopf: KOPF_FRESSEN,
     }),
     // ohne Flügel: schlängelt mit wandernden Bögen über den Boden

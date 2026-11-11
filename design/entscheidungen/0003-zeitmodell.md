@@ -35,3 +35,12 @@ Mit [ADR 0007](0007-wenige-drachen-tiefe-bindung.md) ändern sich Teile dieser E
 | Versetzte Gelege sorgen für Ereignisse in fast jeder Woche | Ereignisse kommen aus dem Drachenleben (Briefe, Ausflüge, Wettbewerbe, Eigenheiten) |
 
 Unverändert gelten das 24-Wochen-Jahr, die Jahreszeiten als Schwerpunkte und die Jugendphasen.
+
+## Ergänzung 2026-11-11 (nach der Konzept-Überarbeitung)
+
+Ergänzt durch [ADR 0013](0013-zeit-im-fluss-saisonkalender-und-halte.md):
+
+- **Die Woche ist nicht mehr die Zugeinheit.** Der Spieler drückt „Weiter“, und die Zeit läuft bis zum nächsten Halt; der Einzelschritt um eine Woche bleibt. Ein gebündelter Brief ersetzt den Wochenbericht.
+- **Saisonkalender:** acht Festtage je Jahr statt vieler einzelner Veranstaltungen, mit der Meisterschaft jeder Liga im Sommer (Startwerte).
+- **Zuwendung je Jahreszeit** statt Tagewerken je Woche, dazu wenige besondere Tage.
+- **Unverändert:** das 24-Wochen-Jahr, die Lebensphasen, alle Wochenwerte und die ganzjährige Verpaarung. Die Lebensdauer in Spieljahren bleibt vorerst; wie viele echte Stunden ein Spieljahr dauert, wird nach dem Umbau gemessen.

@@ -56,3 +56,12 @@ Ausgearbeitet in [Drachenleben](../systeme/drachenleben.md):
 - **Rasse-Anerkennung:** Registrierte Tiere aus der eigenen Zucht bei anderen Haltern zählen mit ([Arten und Hybride](../systeme/arten-und-hybride.md#von-der-kreuzung-zur-rasse)).
 - **Wirtschaft:** Einnahmen kommen aus Leistung statt aus Masse – Preisgelder, Deckdienste, Aufträge, wenige gute Verkäufe ([Wirtschaft](../systeme/wirtschaft-und-progression.md)).
 - **Umbau im Kern:** Die Zahlen und Regeln im Kern (`packages/kern/src/spiel`) müssen angepasst werden; dazu kommen neue Zustände für Bindung, Eigenheiten, Erfahrung und Hort ([Roadmap](../roadmap.md)).
+
+## Ergänzung 2026-11-11 (nach der Konzept-Überarbeitung)
+
+Ergänzt durch [ADR 0012](0012-jedes-ei-erzaehlt.md) und [ADR 0013](0013-zeit-im-fluss-saisonkalender-und-halte.md):
+
+- **„Jedes Ei zählt“ wird eingelöst (ADR 0012):** Übrige Eier werden nicht mehr verkauft oder dem Verband überlassen, sondern gehen an benannte Halter und kommen als Schlupfbrief zurück. Die Auswahl am Ei nutzt alle Geräte. Dazu kommen ein Zuchtbuch mit zwölf Plätzen, Rückdeckung, fremde Deckdienste ab dem ersten Jahr und eine Kinderstube, die keine Box belegt.
+- **Tagewerke werden zur Zuwendung je Jahreszeit (ADR 0013):** fünf Schwerpunkte, die jede Woche wirken, und drei besondere Tage je Jahreszeit.
+- **Seltene Ereignisse** (Vorschlag 6 der [Konzept-Überarbeitung](../reviews/2026-11-11-konzept-ueberarbeitung.md#zu-6--seltene-ereignisse-und-fehler-im-kern)): Die Anhebung kommt als Mutations-Ereignis je Ei; die Rate je Locus bleibt. Das erste Lehrgen ist intermediär, Albino die zweite Lektion.
+- **Unverändert:** wenige Drachen zu Hause, 3, 5 und 8 Boxen, Gelege mit 1–3 Eiern, Legepause von zwölf Wochen, Zuchtreife nach einem Jahr. Die Lebensdauer bleibt vorerst und wird nach dem Umbau in echten Spielstunden gemessen.

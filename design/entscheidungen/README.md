@@ -14,6 +14,12 @@ Verbindliche Designentscheidungen im Format *Architecture Decision Record*: kurz
 | [0008](0008-begehbares-gestuet-raumansichten.md) | Präsentation: begehbares Gestüt in Raumansichten (90er-Stil) | angenommen | 2026-11-07 |
 | [0009](0009-technik-nach-neuausrichtung.md) | Technik nach der Neuausrichtung: Stack bleibt, Räume als Bühne im DOM | angenommen | 2026-11-07 |
 | [0010](0010-kuenstler-bilder-zur-laufzeit.md) | Optionaler Künstler: Bilder zur Laufzeit über einen eigenen ComfyUI-Server | angenommen | 2026-11-07 |
+| [0011](0011-zucht-mit-ertrag.md) | Zucht mit Ertrag: Idealstandard, Liga-Leiter, Anerkennung in Stufen | angenommen | 2026-11-11 |
+| [0012](0012-jedes-ei-erzaehlt.md) | Jedes Ei erzählt: Schlupfbriefe, Auswahl am Ei, Rückdeckung, Kinderstube (ergänzt 0007 und 0001) | angenommen | 2026-11-11 |
+| [0013](0013-zeit-im-fluss-saisonkalender-und-halte.md) | Zeit im Fluss: Saisonkalender, Halte statt Wochenritual (ergänzt 0003 und 0007) | angenommen | 2026-11-11 |
+| [0014](0014-ein-selbst-gefuehrter-start-je-veranstaltung.md) | Ein selbst geführter Start je Veranstaltung (ergänzt 0002 und 0001) | angenommen | 2026-11-11 |
+
+Die Entscheidungen 0011–0014 stammen aus der [Konzept-Überarbeitung vom 2026-11-11](../reviews/2026-11-11-konzept-ueberarbeitung.md). Der Auftraggeber hat sie am selben Tag angenommen; jede enthält einen Abschnitt mit den Startwerten für die Umsetzung.
 
 ## Vorlage
 

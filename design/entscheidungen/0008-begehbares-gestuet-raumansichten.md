@@ -47,3 +47,12 @@ Die Oberfläche des Vertical Slice wirkt laut Auftraggeber „eher wie eine Tabe
   - Porträts für die Ahnengalerie
 - Die App wird umgebaut (Räume statt Seiten). Kern und Darstellung bleiben unberührt ([ADR 0009](0009-technik-nach-neuausrichtung.md)).
 - Bei kommerzieller Nutzung gilt dieselbe Lizenzeinschränkung wie in [ADR 0005](0005-grafik-bemalte-teile.md).
+
+## Ergänzung 2026-11-11 (nach der Konzept-Überarbeitung)
+
+Ergänzt durch die Entscheidung des Auftraggebers zu den Bildern nach der [Konzept-Überarbeitung](../reviews/2026-11-11-konzept-ueberarbeitung.md#hinterfragte-grundsatzentscheidungen) sowie durch [ADR 0011](0011-zucht-mit-ertrag.md)–[0013](0013-zeit-im-fluss-saisonkalender-und-halte.md):
+
+- **Platzhalter im ersten Durchgang:** „Was man besitzt, sieht man“ gilt im ersten Durchgang auch mit Platzhalterbild als erfüllt. Der Feinschliff der Optik ruht, bis der Langzeit-Slice spielbar ist.
+- **Stil vor weiteren Bildern:** Der endgültige Grafikstil wird entschieden, bevor weitere Raumbilder entstehen.
+- **Neue Fenster an festen Orten:** Standardtafel (Verbandshaus und Kontor), Zuchtbuch (Kontor), Deckkatalog (Verbandshaus), Kinderstube (Bruthaus), Schlupfbriefe (Post); „Weiter“ statt „Woche beenden“ am Wandkalender ([Raumansichten](../oberflaeche/raumansichten.md#neue-fenster-aus-der-konzept-überarbeitung)).
+- **Unverändert:** Gestütsübersicht als Startbildschirm, gemalte Räume, sichtbarer Ausbau, Rahmen im Stil der 90er und moderne Bedienbarkeit.

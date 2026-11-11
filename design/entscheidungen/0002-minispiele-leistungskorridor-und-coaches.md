@@ -30,3 +30,11 @@ Details: [Wettbewerbe](../systeme/wettbewerbe.md)
 - **Nennungslimit**: höchstens drei Starts pro Veranstaltung und Gestüt.
 - **Assistenzmodus** (Barrierefreiheit): In den Einstellungen lässt sich `p` fest auf 0,5 setzen, ohne Coach-Kosten. Das entspricht einem durchschnittlichen Spieler und ist damit neutral fürs Balancing.
 - Präzisierte Garantie, Zielwerte für `p` und die Kampf-Schnittstelle: siehe [Wettbewerbe](../systeme/wettbewerbe.md).
+
+## Ergänzung 2026-11-11 (nach der Konzept-Überarbeitung)
+
+Ergänzt durch [ADR 0014](0014-ein-selbst-gefuehrter-start-je-veranstaltung.md):
+
+- **Statt „jeder Start ein Minispiel“:** Je Veranstaltung (Festtag) führt der Züchter höchstens einen Drachen selbst, mit Minispiel oder Assistenzmodus; nur dieser Start stärkt die Bindung. Alle weiteren Starts führt das Personal.
+- **Personal lohnt sich ab dem zweiten Starter:** Stallbursche mit Erwartungswert 0,40 statt 0,30, Coaches mit 0,40 + 0,05 je Skill-Punkt (Startwerte).
+- **Unverändert:** Leistungskorridor, Garantie, Zielwerte für `p`, Nennungslimit von drei Starts je Veranstaltung und der Assistenzmodus mit `p = 0,5`.

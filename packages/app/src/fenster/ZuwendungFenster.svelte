@@ -1,17 +1,20 @@
 <!--
-  Zuwendung (Boxansicht, Ei-Fenster): Tagewerke für diesen Drachen bzw. dieses Ei vergeben. Zeigt die Tätigkeiten mit
-  Beschreibung und Hinderungsgrund, die für das Ziel geplanten Tagewerke und den Vorrat der Woche.
+  Zuwendung für einen Drachen (Boxansicht: Drache, Bürste, Ball, Sattel; Kinderstube; Plan der Jahreszeit): seine
+  Schwerpunkte der Jahreszeit (einplanen, herausnehmen) und die besonderen Tage – Ausflug (Reisekarte), Technik üben,
+  Schauvorbereitung und Brutpflege – mit Hinderungsgrund. Der Gegenstand, über den man kam, hebt seine Tätigkeiten hervor
+  (Bürste: Pflegen und Schauvorbereitung, Ball: Spielen und Ausflug, Sattel: Training und Technik).
 -->
 <script lang="ts">
   import {
-    type Taetigkeit, TAGEWERKE_JE_WOCHE, entferneTagewerk, freieTagewerke, moeglicheTagewerke, planeTagewerk, TAETIGKEITEN,
-    wieLetzteWoche,
+    type BesondererTagArt, type MoeglicherSchwerpunkt, type Taetigkeit, bereiteSchauVor, besondereTage, festtag, kalender,
+    moeglicheZuwendung, pflegeBrut, setzeSchwerpunkt, sichtbareInfo, zuwendungsplan,
   } from '@drachen/kern';
   import Fenster from './Fenster.svelte';
-  import Aktionsknopf from '../lib/komponenten/Aktionsknopf.svelte';
   import Piktogramm from '../lib/komponenten/Piktogramm.svelte';
   import { spiel } from '../lib/spiel.svelte.ts';
+  import { oberflaeche } from '../lib/oberflaeche.svelte.ts';
   import { kurzname } from '../raeume/hilfen.ts';
+  import { jahreszeitName } from '../lib/texte.ts';
 
   interface Props {
     zielId: string;
@@ -23,50 +26,100 @@
   const s = $derived(spiel.stand);
   const d = $derived(s.drachen[zielId]);
   const name = $derived(d ? kurzname(d) : 'das Ei');
-  const moeglich = $derived(moeglicheTagewerke(s, zielId).filter((m) => TAETIGKEITEN[m.tagewerk.taetigkeit].verfuegbar || m.tagewerk.taetigkeit === taetigkeit));
-  const geplant = $derived(s.tagewerke.geplant.map((t, i) => ({ t, i })).filter(({ t }) => t.ziel === zielId));
-  const frei = $derived(freieTagewerke(s));
-  const SYMBOL: Partial<Record<Taetigkeit, string>> = { trainieren: 'wind', pflegen: 'stern', spielen: 'herz', brutpflege: 'ei' };
-  const zielName = (id: string): string => (s.drachen[id] ? kurzname(s.drachen[id]!) : 'Ei');
+  const moeglich = $derived(moeglicheZuwendung(s, zielId));
+  const plan = $derived(zuwendungsplan(s));
+  const tage = $derived(besondereTage(s));
+  const info = $derived(d ? sichtbareInfo(s, zielId) : null);
+  const freierPlatz = $derived(plan.plaetze.find((p) => !p.schwerpunkt)?.platz);
+  const GRUPPE: Partial<Record<Taetigkeit, readonly Taetigkeit[]>> = {
+    pflegen: ['pflegen', 'schauvorbereitung'], spielen: ['spielen', 'ausflug'], trainieren: ['trainieren', 'technik'],
+    brutpflege: ['brutpflege'], ausflug: ['ausflug'], technik: ['technik'], schauvorbereitung: ['schauvorbereitung'],
+  };
+  const hervor = (t: Taetigkeit): boolean => !!taetigkeit && (GRUPPE[taetigkeit] ?? [taetigkeit]).includes(t);
+  const SYMBOL: Readonly<Record<Taetigkeit, string>> = {
+    trainieren: 'wind', pflegen: 'stern', spielen: 'herz', brutpflege: 'ei', technik: 'blitz', ausflug: 'fluegel', schauvorbereitung: 'pokal',
+  };
+
+  function plus(m: MoeglicherSchwerpunkt): void {
+    if (freierPlatz === undefined) return;
+    spiel.tue((st) => setzeSchwerpunkt(st, freierPlatz, m.schwerpunkt), `${m.name} für ${name} eingeplant – wirkt jede Woche.`);
+  }
+  function minus(m: MoeglicherSchwerpunkt): void {
+    const sp = m.schwerpunkt;
+    const p = [...plan.plaetze].reverse().find((x) => x.schwerpunkt && x.schwerpunkt.ziel === sp.ziel && x.schwerpunkt.taetigkeit === sp.taetigkeit && x.schwerpunkt.disziplin === sp.disziplin);
+    if (p) spiel.tue((st) => setzeSchwerpunkt(st, p.platz, null));
+  }
+  const plusGrund = (m: MoeglicherSchwerpunkt): string | null => m.grund ?? (freierPlatz === undefined ? 'Alle fünf Schwerpunkte sind vergeben.' : null);
+
+  function tag(art: BesondererTagArt): void {
+    if (art === 'ausflug') oberflaeche.oeffne({ art: 'ausflug', drachenId: zielId });
+    else if (art === 'technik') oberflaeche.oeffne({ art: 'technik', drachenId: zielId });
+    else {
+      const r = spiel.tueMit((st) => (art === 'schauvorbereitung' ? bereiteSchauVor(st, zielId) : pflegeBrut(st, zielId)));
+      if (r) oberflaeche.oeffne({ art: 'tag', ergebnis: r.ergebnis });
+    }
+  }
+  const tagKnopf: Readonly<Record<BesondererTagArt, string>> = {
+    ausflug: 'Ziel wählen …', technik: 'Techniken …', schauvorbereitung: 'Vorbereiten', brutpflege: 'Pflegen',
+  };
+  const vorbereitung = $derived.by(() => {
+    const v = info?.schauvorbereitung;
+    if (!v) return null;
+    try {
+      return `${festtag(v.festtag).name}: ${v.tage} ${v.tage === 1 ? 'Tag' : 'Tage'} vorbereitet`;
+    } catch {
+      return null;
+    }
+  });
 </script>
 
-<Fenster titel="Zuwendung für {name}" untertitel="{frei} von {TAGEWERKE_JE_WOCHE} Tagewerken frei" art="holz" onschliessen={schliessen}>
-  <p class="klein leise">Tagewerke sind persönliche Zuwendung des Züchters. Die Grundversorgung übernehmen Pläne und Personal; ausgewertet wird am Wochenende.</p>
-  <ul class="liste-schlicht taetigkeiten">
-    {#each moeglich as m (`${m.tagewerk.taetigkeit}-${m.tagewerk.disziplin ?? ''}`)}
-      <li class:hervor={m.tagewerk.taetigkeit === taetigkeit}>
-        <span class="symbol"><Piktogramm name={SYMBOL[m.tagewerk.taetigkeit] ?? 'stern'} groesse="1.6rem" /></span>
-        <span><strong>{m.name}</strong><br /><span class="klein">{m.beschreibung}</span></span>
-        <Aktionsknopf art="klein" grund={m.grund} onclick={() => spiel.tue((st) => planeTagewerk(st, m.tagewerk), `${m.name} für ${name} geplant.`)}>Einplanen</Aktionsknopf>
-      </li>
-    {/each}
-  </ul>
-
-  <h3>Diese Woche für {name}</h3>
-  {#if geplant.length === 0}
-    <p class="leise">Noch nichts geplant.</p>
-  {:else}
-    <ul class="liste-schlicht">
-      {#each geplant as { t, i } (i)}
-        <li class="reihe">
-          <span>{TAETIGKEITEN[t.taetigkeit].name}{t.disziplin ? ` (${t.disziplin === 'rennen' ? 'Rennen' : 'Schau'})` : ''}</span>
-          <button class="knopf leise klein" type="button" onclick={() => spiel.tue((st) => entferneTagewerk(st, i))}>Streichen</button>
+<Fenster titel="Zuwendung für {name}" untertitel="{plan.frei} von 5 Schwerpunkten frei · {tage.uebrig} von {tage.gesamt} besonderen Tagen übrig" art="holz" onschliessen={schliessen}>
+  {#if moeglich.schwerpunkte.length > 0}
+    <h3 class="erste">Schwerpunkte im {jahreszeitName(plan.jahreszeit)}</h3>
+    <p class="klein leise">Wirken jede Woche, bis du sie umstellst. {name} im Plan: {info?.schwerpunkte.length ? info.schwerpunkte.join(', ') : 'noch kein Schwerpunkt'}.</p>
+    {#if freierPlatz === undefined}<p class="hinweis klein"><Piktogramm name="info" /> <span>Alle fünf Schwerpunkte sind vergeben – nimm erst einen heraus (hier oder im Plan der Jahreszeit).</span></p>{/if}
+    <ul class="liste-schlicht taetigkeiten">
+      {#each moeglich.schwerpunkte as m, i (m.name)}
+        <li class:hervor={hervor(m.schwerpunkt.taetigkeit)}>
+          <span class="symbol"><Piktogramm name={SYMBOL[m.schwerpunkt.taetigkeit]} groesse="1.6rem" /></span>
+          <span>
+            <strong>{m.name}</strong>{#if m.imPlan > 0}<span class="abzeichen moos im-plan"><Piktogramm name="haken" /> {m.imPlan}× im Plan</span>{/if}<br />
+            <span class="klein">{m.beschreibung}</span>
+            {#if m.grund}<br /><span class="klein grund" id="sp-grund-{i}">⚠ {m.grund}</span>{/if}
+          </span>
+          <span class="reihe knoepfe">
+            {#if m.imPlan > 0}<button class="knopf leise klein" type="button" onclick={() => minus(m)}>Herausnehmen</button>{/if}
+            <button class="knopf klein" type="button" disabled={plusGrund(m) !== null} title={plusGrund(m) ?? undefined} aria-describedby={m.grund ? `sp-grund-${i}` : undefined} onclick={() => plus(m)}>Einplanen</button>
+          </span>
         </li>
       {/each}
     </ul>
   {/if}
-  {#if s.tagewerke.geplant.length > geplant.length}
-    <p class="klein leise">Außerdem geplant: {s.tagewerke.geplant.filter((t) => t.ziel !== zielId).map((t) => `${TAETIGKEITEN[t.taetigkeit].name} (${zielName(t.ziel)})`).join(', ')}.</p>
-  {/if}
+
+  <h3 class:erste={moeglich.schwerpunkte.length === 0}>Besondere Tage <span class="klein leise">– noch {tage.uebrig} in diesem {jahreszeitName(tage.jahreszeit)}, bis Woche {kalender(tage.letzteWoche).wocheImJahr}</span></h3>
+  <ul class="liste-schlicht taetigkeiten">
+    {#each moeglich.besondereTage as t (t.art)}
+      <li class:hervor={hervor(t.art)}>
+        <span class="symbol"><Piktogramm name={SYMBOL[t.art]} groesse="1.6rem" /></span>
+        <span>
+          <strong>{t.name}</strong><br /><span class="klein">{t.beschreibung}</span>
+          {#if t.art === 'schauvorbereitung' && vorbereitung}<br /><span class="klein"><Piktogramm name="haken" /> {vorbereitung}</span>{/if}
+          {#if t.grund}<br /><span class="klein grund" id="tag-grund-{t.art}">⚠ {t.grund}</span>{/if}
+        </span>
+        <button class="knopf klein" type="button" disabled={t.grund !== null} aria-describedby={t.grund ? `tag-grund-${t.art}` : undefined} onclick={() => tag(t.art)}>{tagKnopf[t.art]}</button>
+      </li>
+    {/each}
+  </ul>
   {#snippet fuss()}
-    {#if s.tagewerke.vorwoche.length > 0}
-      <button class="knopf leise" type="button" onclick={() => spiel.tue((st) => wieLetzteWoche(st), 'Tagewerke wie letzte Woche verteilt.')}>Wie letzte Woche</button>
-    {/if}
+    <button class="knopf leise" type="button" onclick={() => oberflaeche.oeffne({ art: 'jahreszeit' })}><Piktogramm name="kalender" /> Plan der Jahreszeit</button>
     <button class="knopf" type="button" onclick={schliessen}>Fertig</button>
   {/snippet}
 </Fenster>
 
 <style>
+  .erste {
+    margin-top: 0;
+  }
   .taetigkeiten li {
     display: grid;
     grid-template-columns: auto 1fr auto;
@@ -82,5 +135,14 @@
   }
   .symbol {
     color: var(--glut-tief);
+  }
+  .knoepfe {
+    flex-wrap: nowrap;
+  }
+  .im-plan {
+    margin-left: 0.5rem;
+  }
+  .grund {
+    color: var(--tinte-leise);
   }
 </style>

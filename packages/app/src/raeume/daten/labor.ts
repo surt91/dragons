@@ -3,7 +3,8 @@
  * Turmlabor aus werkzeuge/raeume (Bearbeitung der Werkstatt mit Galerie und Wendeltreppe).
  *
  * Bearbeitete Innenräume verschieben Tische um bis zu 20 px – deshalb hat jede Stufe eigene Anker.
- * Anker: je Gerät (`messstand`, `pigmentprisma`, `erbfolgeAbakus`, `blutprobenkasten`) der Fußpunkt und die Höhe
+ * Anker: je Gerät (`messstand`, `pigmentprisma`, `erbfolgeAbakus`, `blutprobenkasten`; noch ohne Bild als Platzhalter
+ * `musterlinse` auf dem linken, `knochenleuchte` und `skelettspiegel` auf dem rechten Tisch) der Fußpunkt und die Höhe
  * des Bildes, je Fachgebiet ein Arbeitsplatz (`tieraerztin`, `talentspaeher`).
  * `<name>-insitu`: Lage eines in situ gemalten Ausschnitts (Verfahren A, werkzeuge/raeume/insitu.py) – Bild
  * `labor/insitu/<variante>-<name>` als Ebenenpaar; ohne Ausschnitt gilt das Sprite am normalen Anker.
@@ -27,6 +28,9 @@ export const LABOR_1: Variante = {
     blutprobenkasten: { x: 232, y: 482, h: 89 },
     pigmentprisma: { x: 565, y: 482, h: 134 },
     erbfolgeAbakus: { x: 1350, y: 482, h: 125 },
+    musterlinse: { x: 405, y: 482, b: 110, h: 90 },
+    knochenleuchte: { x: 1000, y: 482, b: 120, h: 100 },
+    skelettspiegel: { x: 1180, y: 482, b: 120, h: 100 },
     messstand: { x: 215, y: 805, h: 326 },
     tieraerztin: { x: 801, y: 842, h: 381 },
     talentspaeher: { x: 1432, y: 852, h: 397 },
@@ -52,6 +56,9 @@ export const LABOR_2: Variante = {
     blutprobenkasten: { x: 252, y: 495, h: 84 },
     pigmentprisma: { x: 570, y: 495, h: 126 },
     erbfolgeAbakus: { x: 1330, y: 495, h: 118 },
+    musterlinse: { x: 410, y: 495, b: 105, h: 86 },
+    knochenleuchte: { x: 990, y: 495, b: 115, h: 96 },
+    skelettspiegel: { x: 1165, y: 495, b: 115, h: 96 },
     messstand: { x: 220, y: 808, h: 314 },
     tieraerztin: { x: 801, y: 845, h: 369 },
     talentspaeher: { x: 1432, y: 855, h: 384 },
@@ -83,6 +90,9 @@ export const LABOR_3: Variante = gibtBild('labor/labor-3')
       blutprobenkasten: { x: 300, y: 640, h: 61 },
       pigmentprisma: { x: 590, y: 640, h: 92 },
       erbfolgeAbakus: { x: 1320, y: 640, h: 85 },
+      musterlinse: { x: 445, y: 640, b: 80, h: 64 },
+      knochenleuchte: { x: 1000, y: 640, b: 85, h: 70 },
+      skelettspiegel: { x: 1160, y: 640, b: 85, h: 70 },
       messstand: { x: 250, y: 862, h: 215 },
       tieraerztin: { x: 800, y: 870, h: 243 },
       talentspaeher: { x: 1450, y: 878, h: 254 },

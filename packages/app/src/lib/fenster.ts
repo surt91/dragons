@@ -4,7 +4,7 @@
  * Räume beschreiben ihre Hotspots mit einer `Aktion`; eine Aktion öffnet entweder einen anderen Raum oder ein Fenster.
  * Die Fensterschicht (fenster/FensterSchicht.svelte) wählt zu jedem Auftrag den Inhalt.
  */
-import type { GebaeudeId, GeraetId, StartErgebnis, Startvorbereitung, Taetigkeit } from '@drachen/kern';
+import type { ArtId, GebaeudeId, GeraetId, TagErgebnis, Taetigkeit } from '@drachen/kern';
 
 export type RaumId = 'hof' | 'stall' | 'box' | 'bruthaus' | 'labor' | 'kontor' | 'stadt' | 'haendlerhof';
 
@@ -16,6 +16,9 @@ export function istRaum(id: string): id is RaumId {
 
 export type SteckbriefReiter = 'steckbrief' | 'lebensbuch' | 'gene' | 'abstammung';
 
+/** Linke Seite des Zuchtbuchs: Stammbaum der Linie oder die zwölf Plätze. */
+export type ZuchtbuchReiter = 'stammbaum' | 'eingetragen';
+
 export type FensterAuftrag =
   | { art: 'ausbau'; gebaeude: GebaeudeId }
   | { art: 'bauplatz'; name: string; text: string }
@@ -23,7 +26,17 @@ export type FensterAuftrag =
   | { art: 'zuwendung'; zielId: string; taetigkeit?: Taetigkeit }
   | { art: 'name'; drachenId: string }
   | { art: 'futterplan'; drachenId?: string }
-  | { art: 'wochenprogramm' }
+  | { art: 'plaene' }
+  | { art: 'jahreszeit' }
+  | { art: 'halt' }
+  | { art: 'weiterFragen'; einzel: boolean }
+  | { art: 'ausflug'; drachenId: string }
+  | { art: 'technik'; drachenId: string }
+  | { art: 'tag'; ergebnis: TagErgebnis }
+  | { art: 'bindungsmoment'; briefId: string }
+  | { art: 'kinderstube'; drachenId?: string }
+  | { art: 'standardtafel'; artId?: ArtId; drachenId?: string }
+  | { art: 'jahreswertung' }
   | { art: 'freieBox' }
   | { art: 'ei'; eiId: string }
   | { art: 'eierkiste' }
@@ -31,14 +44,22 @@ export type FensterAuftrag =
   | { art: 'paarung'; mutter?: string; vater?: string }
   | { art: 'geraet'; geraet: GeraetId }
   | { art: 'geraete' }
-  | { art: 'stammbaum'; drachenId?: string }
+  /** Zuchtbuch (Kontor; früher „Stammbaum“ im Archivregal): die Linie, die zwölf Plätze, ein gewähltes Tier. */
+  | { art: 'zuchtbuch'; drachenId?: string; reiter?: ZuchtbuchReiter }
+  /** Deckkatalog des Verbands (Verbandshaus, Paarungsbuch), optional für ein Weibchen. */
+  | { art: 'deckkatalog'; mutter?: string }
+  | { art: 'farbschlag'; artId?: ArtId }
+  | { art: 'verbandshaus' }
+  /** Vorbereitete Spielstände für den Spieltest (Menü). */
+  | { art: 'spielstaende' }
   | { art: 'person'; personalId: string }
   | { art: 'gesinde' }
   | { art: 'haendler' }
   | { art: 'geraetehaendler' }
   | { art: 'anschlagbrett' }
   | { art: 'minispiel'; startId: string }
-  | { art: 'ergebnis'; ergebnis: StartErgebnis; vorbereitung: Startvorbereitung }
+  /** Ergebnisse aller Starts eines Festtags; `korridore` (nur mit Messstand) erklärt den selbst geführten Start. */
+  | { art: 'ergebnis'; festtagId: string; korridore?: Readonly<Record<string, KorridorAnzeige>> }
   | { art: 'post' }
   | { art: 'brief'; briefId: string }
   | { art: 'kalender' }
@@ -51,6 +72,13 @@ export type FensterAuftrag =
 
 export type FensterArt = FensterAuftrag['art'];
 
+/** Basiswert und Korridor eines Starts zum Zeitpunkt der Nennung (für die Erklärung im Ergebnis). */
+export interface KorridorAnzeige {
+  readonly basiswert: number;
+  readonly min: number;
+  readonly max: number;
+}
+
 /** Was ein Klick auf einen Hotspot tut. */
 export type Aktion =
   | { art: 'raum'; raum: RaumId; parameter?: string }
@@ -60,7 +88,7 @@ export const zumRaum = (raum: RaumId, parameter?: string): Aktion => (parameter 
 export const fenster = (f: FensterAuftrag): Aktion => ({ art: 'fenster', fenster: f });
 
 /**
- * Fenster aus einem Kurztext wie `ei:D5`, `steckbrief:D3`, `ausbau:stall` oder `post` (Adresszeile, für Aufnahmen und
+ * Fenster aus einem Kurztext wie `ei:D5`, `steckbrief:D3`, `zuchtbuch:D7:eingetragen`, `ausbau:stall`, `jahreszeit` oder `post` (Adresszeile, für Aufnahmen und
  * Tests). Unbekanntes liefert `null`.
  */
 export function fensterAusText(text: string): FensterAuftrag | null {
@@ -73,13 +101,27 @@ export function fensterAusText(text: string): FensterAuftrag | null {
     case 'futterplan': return wert ? { art, drachenId: wert } : { art };
     case 'ei': return wert ? { art, eiId: wert } : null;
     case 'geraet': return wert ? { art, geraet: wert as GeraetId } : null;
-    case 'stammbaum': return wert ? { art, drachenId: wert } : { art };
+    // „stammbaum“ (alte Adressen) öffnet das Zuchtbuch
+    case 'stammbaum': case 'zuchtbuch': {
+      const reiter = zusatz === 'eingetragen' || wert === 'eingetragen' ? 'eingetragen' : zusatz === 'stammbaum' ? 'stammbaum' : undefined;
+      const id = wert && wert !== 'eingetragen' ? wert : undefined;
+      return { art: 'zuchtbuch', ...(id ? { drachenId: id } : {}), ...(reiter ? { reiter } : {}) };
+    }
+    case 'deckkatalog': return wert ? { art, mutter: wert } : { art };
+    case 'farbschlag': return wert ? { art, artId: wert as ArtId } : { art };
+    case 'kinderstube': return wert ? { art, drachenId: wert } : { art };
     case 'person': return wert ? { art, personalId: wert } : null;
     case 'minispiel': return wert ? { art, startId: wert } : null;
     case 'brief': return wert ? { art, briefId: wert } : null;
+    case 'bindungsmoment': return wert ? { art, briefId: wert } : null;
+    case 'ausflug': return wert ? { art, drachenId: wert } : null;
+    case 'technik': return wert ? { art, drachenId: wert } : null;
+    case 'ergebnis': return wert ? { art, festtagId: wert } : null;
+    case 'weiterFragen': return { art, einzel: wert === 'einzel' };
+    case 'standardtafel': return { art, ...(wert ? { artId: wert as ArtId } : {}), ...(zusatz ? { drachenId: zusatz } : {}) };
     case 'paarung': return { art, ...(wert ? { mutter: wert } : {}), ...(zusatz ? { vater: zusatz } : {}) };
     case 'notizbuch': return { art, ...(wert === 'ahnen' ? { reiter: 'ahnen' as const } : {}) };
-    case 'wochenprogramm': case 'freieBox': case 'eierkiste': case 'temperatur': case 'geraete': case 'gesinde':
+    case 'plaene': case 'jahreszeit': case 'halt': case 'jahreswertung': case 'verbandshaus': case 'spielstaende': case 'freieBox': case 'eierkiste': case 'temperatur': case 'geraete': case 'gesinde':
     case 'haendler': case 'geraetehaendler': case 'anschlagbrett': case 'post': case 'kalender': case 'pokale':
     case 'finanzen': case 'sonnenwiese': case 'menue': case 'einstieg':
       return { art };

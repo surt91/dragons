@@ -1,0 +1,195 @@
+import { describe, expect, it } from 'vitest';
+import {
+  type Halt, type LinienEintrag, ZUCHTBUCH, bruthausInfo, deckkatalog, eiInfo, freieZuchtbuchPlaetze, haltInfo, kinderstubeInfo,
+  neuesSpiel, pruefeVerpaarung, schlupfbriefInfo, stallDrachen, verpaarungsvorschau, zuchtbuch,
+} from '@drachen/kern';
+import { DEMOS, istDemo } from '../src/lib/demo.ts';
+import { fensterAusText } from '../src/lib/fenster.ts';
+import { haltZiel } from '../src/lib/halte.ts';
+import { ladeIndex, ladeVorbereitetenStand, leseIndex } from '../src/lib/spielstaende.ts';
+import {
+  beziehung, ersatzVorschlag, gelegeVon, inzuchtStufe, nachGeneration, ortText, partnerListe, schaleText,
+} from '../src/lib/zucht.ts';
+import { szeneFuer } from '../src/raeume/index.ts';
+
+// Die Vorführstände sind teuer (bis zu zwei Spieljahre) – einmal bauen.
+const zucht = DEMOS.zucht().stand;
+const erwachsen = DEMOS.erwachsen().stand;
+
+describe('Vorführstände der Zucht', () => {
+  it('„zucht“: Zuchtbuch mit Einträgen und Rückdeckern, Halter-Tiere, frischer Schlupfbrief, Gelege in der Eierkiste', () => {
+    expect(istDemo('zucht') && istDemo('erwachsen')).toBe(true);
+    const linie = zuchtbuch(zucht);
+    expect(linie.filter((e) => e.eingetragen).length).toBeGreaterThanOrEqual(3);
+    expect(linie.some((e) => e.rueckdecker)).toBe(true);
+    expect(linie.filter((e) => e.ort === 'halter').length).toBeGreaterThanOrEqual(4);
+    expect(Math.max(...linie.map((e) => e.generation))).toBeGreaterThanOrEqual(2);
+    const brief = zucht.post.find((b) => b.art === 'schlupfbrief' && !b.gelesen && b.drachenId);
+    expect(brief).toBeDefined();
+    const info = schlupfbriefInfo(zucht, brief!.id);
+    expect(info.drache?.lebt && !info.drache.eingetragen).toBe(true);
+    const gelagert = bruthausInfo(zucht).eier.filter((e) => e.zustand === 'gelagert');
+    expect(gelagert.length).toBeGreaterThanOrEqual(2);
+    expect(gelegeVon(zucht, gelagert[0]!.id).length).toBeGreaterThanOrEqual(2);
+    expect(deckkatalog(zucht).length).toBeGreaterThanOrEqual(3);
+    // alle acht Geräte: das Ei zeigt Gene, Potenzial und Erbkrankheiten
+    const ei = eiInfo(zucht, gelagert[0]!.id);
+    expect(ei.schierlampe).not.toBeNull();
+    expect(ei.potenzial).not.toBeNull();
+    expect(ei.erbkrankheiten).not.toBeNull();
+    expect(new Set(ei.gene.map((g) => g.geraet))).toEqual(new Set(['pigmentprisma', 'musterlinse', 'skelettspiegel']));
+  });
+
+  it('„erwachsen“: das Jungtier der Kinderstube ist erwachsen, die Entscheidung steht an', () => {
+    const t = kinderstubeInfo(erwachsen).tiere;
+    expect(t.length).toBe(1);
+    expect(t[0]!.entscheidungFaellig).toBe(true);
+    const h = haltInfo(erwachsen).halte.find((x) => x.art === 'kinderstube');
+    if (h) expect(haltZiel(erwachsen, h).fenster).toEqual({ art: 'kinderstube', drachenId: t[0]!.drachenId });
+  });
+});
+
+describe('Gelege und Schale', () => {
+  it('ein Gelege: gleiche Eltern, gleiche Legewoche; fremde Eier gehören nicht dazu', () => {
+    const eier = bruthausInfo(zucht).eier;
+    const g = gelegeVon(zucht, eier[0]!.id);
+    expect(g.every((e) => e.mutter.id === g[0]!.mutter.id && e.vater.id === g[0]!.vater.id && e.gelegt === g[0]!.gelegt)).toBe(true);
+    expect(gelegeVon(zucht, 'D999999')).toEqual([]);
+  });
+
+  it('die Schale in Worten (ohne Gerät lesbar)', () => {
+    const s = neuesSpiel(4711);
+    const ei = Object.values(s.eier)[0]!;
+    const text = schaleText(eiInfo(s, ei.id).aussehen);
+    expect(text.split(', ').length).toBeGreaterThanOrEqual(3);
+    expect(schaleText({ schale: { h: 40, s: 0.05, l: 0.95 }, zeichnung: { h: 0, s: 0, l: 0 }, muster: 'glatt', kontrast: 0, groesse: 40, form: 0.7, glanz: 0, seed: 1 }))
+      .toBe('fast weiß, glatt, ohne Zeichnung, eiförmig');
+  });
+});
+
+describe('Partner und Linie', () => {
+  it('Partner: eigene Männchen, Rückdecker und Deckrüden – je mit Aussehen und Gebühr', () => {
+    const p = partnerListe(zucht);
+    expect(new Set(p.map((x) => x.art))).toEqual(new Set(['eigen', 'rueckdeckung', 'deckrued']));
+    expect(p.every((x) => x.aussehen && x.name.length > 0)).toBe(true);
+    expect(p.filter((x) => x.art === 'deckrued').every((x) => x.gebuehr >= 80)).toBe(true);
+    const stute = stallDrachen(zucht).find((d) => d.geschlecht === 'weiblich')!;
+    for (const x of p) expect(() => verpaarungsvorschau(zucht, stute.id, x.id)).not.toThrow();
+    // mit einem Deckrüden geht eine Verpaarung (Gründerin ohne Legepause), Grund sonst in Worten
+    for (const x of p.filter((y) => y.art === 'deckrued')) {
+      const g = pruefeVerpaarung(zucht, stute.id, x.id);
+      expect(g === null || g.length > 5).toBe(true);
+    }
+  });
+
+  it('Verwandtschaft in Worten', () => {
+    const e = (id: string, g: 'weiblich' | 'maennlich', m: string | null, v: string | null) =>
+      ({ id, geschlecht: g, eltern: { mutter: m ? { id: m, name: m } : null, vater: v ? { id: v, name: v } : null } }) as Pick<LinienEintrag, 'id' | 'eltern' | 'geschlecht'>;
+    const linie = [
+      e('M', 'weiblich', null, null), e('V', 'maennlich', null, null), e('X', 'maennlich', null, null),
+      e('A', 'weiblich', 'M', 'V'), e('B', 'maennlich', 'M', 'V'), e('C', 'weiblich', 'M', 'X'), e('K', 'maennlich', 'A', 'X'),
+    ];
+    expect(beziehung(linie, 'A', 'M')).toBe('Mutter');
+    expect(beziehung(linie, 'M', 'B')).toBe('Sohn');
+    expect(beziehung(linie, 'A', 'B')).toBe('Vollbruder');
+    expect(beziehung(linie, 'A', 'C')).toBe('Halbschwester');
+    expect(beziehung(linie, 'K', 'M')).toBe('Großmutter');
+    expect(beziehung(linie, 'V', 'K')).toBe('Enkel');
+    expect(beziehung(linie, 'K', 'B')).toBe('Onkel');
+    expect(beziehung(linie, 'M', 'X')).toBeNull();
+  });
+
+  it('Inzucht in Worten, Orte mit Zeichen, Generationen geordnet', () => {
+    expect(inzuchtStufe(0).stufe).toBe('keine');
+    expect(inzuchtStufe(0.03).stufe).toBe('gering');
+    expect(inzuchtStufe(0.125).stufe).toBe('hoch');
+    expect(inzuchtStufe(0.25).text).toBe('sehr hoch');
+    const linie = zuchtbuch(zucht);
+    const halter = linie.find((x) => x.ort === 'halter')!;
+    expect(ortText(halter).text).toContain(halter.halter!.name);
+    const gen = nachGeneration(linie).map(([g]) => g);
+    expect(gen).toEqual([...gen].sort((a, b) => a - b));
+  });
+
+  it('volles Zuchtbuch: der Vorschlag ist ein eingetragenes Tier, lieber kein Rückdecker', () => {
+    const linie = zuchtbuch(zucht);
+    const kandidaten = linie.filter((x) => x.ort === 'halter' && !x.eingetragen).map((x) => x.id);
+    const fuellung = [...zucht.zucht.zuchtbuch, ...kandidaten].slice(0, ZUCHTBUCH.plaetze);
+    const voll = { ...zucht, zucht: { ...zucht.zucht, zuchtbuch: fuellung } };
+    if (freieZuchtbuchPlaetze(voll) > 0) return; // zu wenige Halter-Tiere im Vorführstand
+    const v = ersatzVorschlag(voll);
+    expect(voll.zucht.zuchtbuch).toContain(v);
+    const l = zuchtbuch(voll);
+    if (l.some((x) => x.eingetragen && !x.rueckdecker)) expect(l.find((x) => x.id === v)!.rueckdecker).toBe(false);
+  });
+});
+
+describe('Räume der Zucht', () => {
+  it('Bruthaus: das Jungtier der Kinderstube steht im Raum und öffnet die Entscheidung', () => {
+    const sz = szeneFuer('bruthaus', erwachsen);
+    const t = kinderstubeInfo(erwachsen).tiere[0]!;
+    const o = sz.objekte.find((x) => x.art === 'drache' && x.drachenId === t.drachenId);
+    expect(o?.anker).toBe('kinderstube-1');
+    expect(o?.hotspot?.aktion).toEqual({ art: 'fenster', fenster: { art: 'kinderstube', drachenId: t.drachenId } });
+    expect(o?.hotspot?.text).toContain('Entscheidung');
+  });
+
+  it('Kontor: das Zuchtbuch liegt auf dem Schreibtisch; Stadt: das Verbandshaus öffnet das Gespräch', () => {
+    const k = szeneFuer('kontor', zucht);
+    expect(k.objekte.find((o) => o.id === 'zuchtbuch')?.hotspot?.aktion).toEqual({ art: 'fenster', fenster: { art: 'zuchtbuch' } });
+    const st = szeneFuer('stadt', zucht);
+    expect(st.flaechen.find((f) => f.id === 'verbandshaus')?.hotspot?.aktion).toEqual({ art: 'fenster', fenster: { art: 'verbandshaus' } });
+    const l = szeneFuer('labor', zucht);
+    expect(l.flaechen.find((f) => f.id === 'regal')?.hotspot?.aktion).toEqual({ art: 'fenster', fenster: { art: 'zuchtbuch' } });
+  });
+
+  it('Halte: Farbschlag führt zur Anmeldung, Schlupfbrief zum Brief', () => {
+    const basis: Omit<Halt, 'art' | 'ort'> = { text: '', schluessel: 'x', entscheidung: true, dringend: false };
+    expect(haltZiel(zucht, { ...basis, art: 'farbschlag', ort: 'verbandshaus' }).fenster).toEqual({ art: 'farbschlag' });
+    expect(haltZiel(zucht, { ...basis, art: 'brief', ort: 'post', briefId: 'B1-1' }).fenster).toEqual({ art: 'brief', briefId: 'B1-1' });
+  });
+});
+
+describe('Fenster-Kurztexte der Zucht', () => {
+  it('Zuchtbuch (auch unter dem alten Namen „stammbaum“), Deckkatalog, Farbschlag, Verbandshaus, Spielstände', () => {
+    expect(fensterAusText('zuchtbuch')).toEqual({ art: 'zuchtbuch' });
+    expect(fensterAusText('zuchtbuch:D7')).toEqual({ art: 'zuchtbuch', drachenId: 'D7' });
+    expect(fensterAusText('zuchtbuch:eingetragen')).toEqual({ art: 'zuchtbuch', reiter: 'eingetragen' });
+    expect(fensterAusText('zuchtbuch:D7:eingetragen')).toEqual({ art: 'zuchtbuch', drachenId: 'D7', reiter: 'eingetragen' });
+    expect(fensterAusText('stammbaum:D3')).toEqual({ art: 'zuchtbuch', drachenId: 'D3' });
+    expect(fensterAusText('deckkatalog:D1')).toEqual({ art: 'deckkatalog', mutter: 'D1' });
+    expect(fensterAusText('farbschlag:wyvern')).toEqual({ art: 'farbschlag', artId: 'wyvern' });
+    expect(fensterAusText('verbandshaus')).toEqual({ art: 'verbandshaus' });
+    expect(fensterAusText('spielstaende')).toEqual({ art: 'spielstaende' });
+    expect(fensterAusText('kinderstube:D5')).toEqual({ art: 'kinderstube', drachenId: 'D5' });
+  });
+});
+
+describe('Vorbereitete Spielstände', () => {
+  const antwort = (status: number, text: string) => Promise.resolve({ ok: status < 400, status, text: () => Promise.resolve(text), headers: new Headers() });
+
+  it('Index: Liste oder Objekt, unbrauchbare und gefährliche Einträge fallen heraus', () => {
+    expect(leseIndex([{ datei: 'jahr-3.json', titel: 'Jahr 3', beschreibung: 'Erste Briefe.', jahr: 3, jahreszeit: 'Frühling', woche: 1 }]))
+      .toEqual([{ datei: 'jahr-3.json', titel: 'Jahr 3', beschreibung: 'Erste Briefe.', jahr: 3, jahreszeit: 'Frühling', woche: 1 }]);
+    expect(leseIndex({ staende: [{ datei: 'a.json' }] })[0]).toMatchObject({ datei: 'a.json', titel: 'a', beschreibung: '', jahr: null });
+    expect(leseIndex([{ datei: '../geheim.json', titel: 'x' }, { datei: 'index.json' }, { titel: 'ohne Datei' }, 7, null, { datei: 'a.json' }, { datei: 'a.json' }]))
+      .toHaveLength(1);
+    expect(leseIndex('kaputt')).toEqual([]);
+    expect(leseIndex(null)).toEqual([]);
+  });
+
+  it('fehlendes Verzeichnis, HTML statt JSON und leerer Index ergeben „keine Stände“', async () => {
+    expect((await ladeIndex(() => antwort(404, ''))).art).toBe('keine');
+    expect((await ladeIndex(() => antwort(200, '<!doctype html><html></html>'))).art).toBe('keine');
+    expect((await ladeIndex(() => antwort(200, '[]'))).art).toBe('keine');
+    expect((await ladeIndex(() => Promise.reject(new Error('offline')))).art).toBe('keine');
+    const r = await ladeIndex(() => antwort(200, JSON.stringify([{ datei: 'x.json', titel: 'X' }])));
+    expect(r.art === 'liste' && r.staende[0]!.titel).toBe('X');
+  });
+
+  it('einen Stand laden: nur einfache Dateinamen, Fehler in Worten', async () => {
+    await expect(ladeVorbereitetenStand('../x.json', () => antwort(200, '{}'))).rejects.toThrow('Ungültiger Dateiname');
+    await expect(ladeVorbereitetenStand('x.json', () => antwort(404, ''))).rejects.toThrow('fehlt');
+    expect(await ladeVorbereitetenStand('x.json', () => antwort(200, '{"version":4}'))).toBe('{"version":4}');
+  });
+});

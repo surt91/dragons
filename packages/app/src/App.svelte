@@ -1,12 +1,15 @@
 <!--
   App: das begehbare Gestüt. Gehäuse aus Rahmen und Bühne (als Ganzes skaliert, Letterbox), Fenster über der
   abgedunkelten Bühne, Leiste unten. Räume sind Hash-Routen (`#/stall`, `#/box/D3`); Fenster liegen als Stapel im
-  Oberflächenzustand. Tastatur: 1–6 Räume, H Hotspots, M Menü, P Post, Esc schließt bzw. geht zurück, ←/→ Panorama.
+  Oberflächenzustand. Tastatur: 1–6 Räume, H Hotspots, M Menü, P Post, W „Weiter“ (Umschalt + W: nur eine Woche),
+  J Plan der Jahreszeit, A Anlässe des Halts, Z Zuchtbuch, Esc schließt bzw. geht zurück, ←/→ Panorama.
 
-  Entwicklung: `#/…?editor` öffnet den Editor der Bühne, `?demo=start|schlupf|ausgebaut` lädt einen Vorführstand,
-  `?fenster=ei:D5` öffnet ein Fenster (`minispiel:erster`, `brief:wochenbrief` als Kurzformen), `?blick=0..1` scrollt ein
+  Entwicklung: `#/…?editor` öffnet den Editor der Bühne, `?demo=start|schlupf|kinderstube|erwachsen|ausgebaut|zucht` lädt einen Vorführstand,
+  `?fenster=ei:D5` öffnet ein Fenster (`minispiel:erster`, `brief:zeitraum`, `bindungsmoment:erster` als Kurzformen), `?blick=0..1` scrollt ein
   Panorama, `?hotspots` hebt alle Hotspots hervor; im Vorführstand verschiebt `?woche=<n>` das Datum (Jahreszeiten),
-  `?stufen=labor:1` setzt Ausbaustufen, `?gold=0` den Kassenstand und `?ruhestand=D1` schickt Drachen auf die Sonnenwiese.
+  `?stufen=labor:1` setzt Ausbaustufen, `?gold=0` den Kassenstand, `?ruhestand=D1` schickt Drachen auf die Sonnenwiese und
+  `?geraete=keine` (bzw. `?geraete=schierlampe,pigmentprisma`) bestimmt die Geräte. `?fenster=brief:schlupfbrief` öffnet den
+  neuesten Schlupfbrief, `ei:gelege` das Ei-Fenster des neuesten ungebrüteten Geleges.
 -->
 <script lang="ts">
   import { lebensphase } from '@drachen/kern';
@@ -50,7 +53,7 @@
     const d = route.parameter ? spiel.stand.drachen[route.parameter] : undefined;
     if (!d) return 'stall';
     if (d.status === 'ruhestand') return 'hof';
-    return lebensphase(d, spiel.stand.woche) === 'schluepfling' ? 'bruthaus' : 'stall';
+    return lebensphase(d, spiel.stand.woche) === 'schluepfling' || d.kinderstube ? 'bruthaus' : 'stall';
   });
 
   // Einpassen: Rahmen (1640 × 940) in die Fläche über der Leiste
@@ -65,15 +68,29 @@
     gestartet = true;
     untrack(() => {
       let f = abfrage['fenster'] ? fensterAusText(abfrage['fenster']) : null;
-      // `minispiel:erster` – der erste offene Start (Aufnahmen, Tests)
+      // `minispiel:erster` – der erste offene, selbst geführte Start (Aufnahmen, Tests)
       if (f?.art === 'minispiel' && f.startId === 'erster') {
-        const start = spiel.stand.wettbewerb.offeneStarts[0];
+        const start = spiel.stand.wettbewerb.offeneStarts.find((x) => x.fuehrung === 'selbst') ?? spiel.stand.wettbewerb.offeneStarts[0];
         f = start ? { art: 'minispiel', startId: start.id } : null;
       }
-      // `brief:wochenbrief` – der neueste Wochenbrief
-      if (f?.art === 'brief' && f.briefId === 'wochenbrief') {
-        const brief = oberflaeche.neuesterBrief('wochenbrief');
+      // `brief:zeitraum` – der neueste Bericht über einen Zeitraum, `bindungsmoment:erster` – der neueste Bindungsmoment
+      if (f?.art === 'brief' && (f.briefId === 'zeitraum' || f.briefId === 'schlupfbrief')) {
+        const brief = oberflaeche.neuesterBrief(f.briefId);
         f = brief ? { art: 'brief', briefId: brief.id } : null;
+      }
+      // `ei:gelege` – das neueste ungebrütete Ei (Vergleich des Geleges)
+      if (f?.art === 'ei' && f.eiId === 'gelege') {
+        const ei = Object.values(spiel.stand.eier).filter((e) => e.zustand === 'gelagert').sort((a, b) => b.gelegt - a.gelegt)[0];
+        f = ei ? { art: 'ei', eiId: ei.id } : null;
+      }
+      if (f?.art === 'bindungsmoment' && f.briefId === 'erster') {
+        const brief = oberflaeche.neuesterBrief('bindungsmoment');
+        f = brief ? { art: 'bindungsmoment', briefId: brief.id } : null;
+      }
+      // `ergebnis:letzter` – der Festtag des letzten Ergebnisses
+      if (f?.art === 'ergebnis' && f.festtagId === 'letzter') {
+        const e = spiel.stand.wettbewerb.ergebnisse.at(-1);
+        f = e ? { art: 'ergebnis', festtagId: e.festtag } : null;
       }
       if (f) oberflaeche.oeffne(f);
       else if (spiel.einstieg && !spiel.demo) oberflaeche.oeffne({ art: 'einstieg' });
@@ -107,6 +124,10 @@
     } else if (e.key === 'h' || e.key === 'H') oberflaeche.hotspotsZeigen = !oberflaeche.hotspotsZeigen;
     else if (e.key === 'm' || e.key === 'M') oberflaeche.oeffne({ art: 'menue' });
     else if (e.key === 'p' || e.key === 'P') oberflaeche.oeffne({ art: 'post' });
+    else if (e.key === 'j' || e.key === 'J') oberflaeche.oeffne({ art: 'jahreszeit' });
+    else if (e.key === 'a' || e.key === 'A') oberflaeche.oeffne({ art: 'halt' });
+    else if (e.key === 'z' || e.key === 'Z') oberflaeche.oeffne({ art: 'zuchtbuch' });
+    else if ((e.key === 'w' || e.key === 'W') && !oben) oberflaeche.weiter(e.shiftKey);
   }
 </script>
 

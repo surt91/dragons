@@ -1,13 +1,15 @@
 <!--
-  Einstieg beim ersten Spiel: der neue Start (ein Paar Funkendrachen und ihr erstes Ei), das Lehrgen (verdecktes
-  Albino) und die ersten Wege durch das Gestüt.
+  Einstieg beim ersten Spiel: der Start (ein Paar Funkendrachen und ihr erstes Ei), das Lehrgen am Grundton der Farbe
+  (beide Gründer mischerbig zwischen Bernstein und Zitrin, dazu verdeckt Albino) und die neue Schleife: Plan der
+  Jahreszeit, „Weiter“ bis zum nächsten Halt, Festtage, Schlupfbriefe. Danach zeigt das Spiel den Plan des Frühlings.
 -->
 <script lang="ts">
-  import { hauptart, stallDrachen } from '@drachen/kern';
+  import { BESONDERE_TAGE, SCHWERPUNKTE_JE_JAHRESZEIT, hauptart, stallDrachen } from '@drachen/kern';
   import Fenster from './Fenster.svelte';
   import Piktogramm from '../lib/komponenten/Piktogramm.svelte';
   import { spiel } from '../lib/spiel.svelte.ts';
   import { oberflaeche } from '../lib/oberflaeche.svelte.ts';
+  import { offeneHalte } from '../lib/halte.ts';
 
   let { schliessen }: { schliessen: () => void } = $props();
   const s = $derived(spiel.stand);
@@ -15,10 +17,14 @@
   const weibchen = $derived(funken.find((d) => d.geschlecht === 'weiblich'));
   const maennchen = $derived(funken.find((d) => d.geschlecht === 'maennlich'));
   const willkommen = $derived(s.post.find((b) => b.art === 'mitteilung'));
+  const planOffen = $derived(offeneHalte(s).some((h) => h.art === 'jahreszeit'));
 
+  /** Einstieg schließen; steht der Plan der Jahreszeit noch offen, kommt er als Nächstes. */
   function fertig(): void {
+    const plan = planOffen;
     spiel.einstiegSchliessen();
     schliessen();
+    if (plan) oberflaeche.oeffne({ art: 'jahreszeit' });
   }
 </script>
 
@@ -29,24 +35,24 @@
     dann gibst du deinem ersten eigenen Drachen einen Namen.
   </p>
   <div class="lehrgen">
-    <Piktogramm name="buch" groesse="2rem" />
+    <Piktogramm name="farbe" groesse="2rem" />
     <p>
-      <strong>Das Lehrgen:</strong> Beide Funkendrachen sehen ganz normal aus, tragen aber verdeckt das Albino-Gen (<strong>A/a</strong>).
-      Im Mittel wird jedes vierte Junge ein Albino (<strong>a/a</strong>) – schon das erste Ei kann eines sein. Albino-Eier erkennst du an der fast weißen,
-      glatten Schale. Schlüpft ein Albino, schließt dein Zuchtnotizbuch im Kontor: Beide Eltern sind Träger.
+      <strong>Das Lehrgen:</strong> Beide Gründer sind golden – sie tragen am <strong>Grundton der Farbe</strong> je ein Bernstein- und ein Zitrin-Gen.
+      Der Erbgang ist intermediär: Ihre Kinder werden <strong>bernsteinfarben, golden oder zitronengelb</strong>, im Mittel etwa 1 : 2 : 1.
+      Und verdeckt tragen beide das Albino-Gen: Jedes vierte Junge kann ein weißer Drache sein – Albino-Eier sind fast weiß und glatt.
+      Was du über die Gene erschließt, steht im Zuchtnotizbuch im Kontor.
     </p>
   </div>
   <ol class="schritte">
-    <li><strong>Bruthaus:</strong> Sieh dir das Ei im Nest an; Brutpflege (ein Tagewerk) verbessert den Schlupf.</li>
-    <li><strong>Woche beenden:</strong> in der Leiste oder am Wandkalender im Kontor. Der Stallbursche schreibt dir jede Woche einen Brief.</li>
-    <li><strong>Stall:</strong> Klick auf einen Drachen öffnet seine Box – Bürste, Ball und Sattel vergeben deine fünf Tagewerke. Am Trog stellst du das Futter ein.</li>
-    <li><strong>Stadt:</strong> Am Anschlagbrett nennst du Drachen für Schau und Rennen – selbst spielen oder den Stallburschen schicken.</li>
+    <li><strong>Plan der Jahreszeit:</strong> Verteile {SCHWERPUNKTE_JE_JAHRESZEIT} Schwerpunkte – trainieren, pflegen, spielen –, sie wirken jede Woche. Dazu {BESONDERE_TAGE.jeJahreszeit} besondere Tage je Jahreszeit für einen Ausflug, eine Technik, die Schauvorbereitung oder die Brutpflege – in der Box eines Drachen bzw. am Ei.</li>
+    <li><strong>„Weiter“</strong> (Leiste oder Wandkalender im Kontor): Die Zeit läuft bis zum nächsten Halt – ein Festtag, ein Schlupf, eine neue Jahreszeit. Der Stallbursche berichtet, was dazwischen geschah; <strong>+1</strong> geht nur eine Woche weiter.</li>
+    <li><strong>Festtage:</strong> Achtmal im Jahr nennst du am Anschlagbrett in der Stadt bis zu drei Drachen. Einen Start führst du selbst im Minispiel, die anderen führt das Personal.</li>
+    <li><strong>Eier und Halter:</strong> Eier, die du nicht selbst ausbrütest, nehmen Halter aus der Gegend. Schlüpft dort etwas, kommt ein Schlupfbrief – und das Tier bleibt Teil deiner Linie.</li>
   </ol>
-  <p class="klein">Taste <kbd>H</kbd> zeigt alles, was man anklicken kann; die Statuszeile unten sagt, was ein Klick tut.</p>
-  {#if willkommen}<p class="klein"><button class="link" type="button" onclick={() => oberflaeche.oeffne({ art: 'brief', briefId: willkommen.id })}>Willkommensbrief des Verbands lesen</button></p>{/if}
+  <p class="klein">Taste <kbd>H</kbd> zeigt alles, was man anklicken kann; die Statuszeile unten sagt, was ein Klick tut. <kbd>W</kbd> ist „Weiter“, <kbd>J</kbd> der Plan der Jahreszeit.</p>
+  {#if willkommen}<p class="klein"><button class="link" type="button" onclick={() => oberflaeche.oeffne({ art: 'brief', briefId: willkommen.id })}>Willkommensbrief des Stallburschen lesen</button></p>{/if}
   {#snippet fuss()}
-    <button class="knopf" type="button" onclick={() => { fertig(); oberflaeche.betrete('bruthaus'); }}><Piktogramm name="ei" /> Zum Bruthaus</button>
-    <button class="knopf leise" type="button" onclick={fertig}>Verstanden</button>
+    <button class="knopf" type="button" onclick={fertig}>{#if planOffen}<Piktogramm name="kalender" /> Zum Plan der Jahreszeit{:else}Verstanden{/if}</button>
   {/snippet}
 </Fenster>
 

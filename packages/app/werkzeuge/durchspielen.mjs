@@ -1,12 +1,24 @@
 /**
- * Durchspiel-Test im echten Browser (headless Chromium über CDP, echte Maus- und Tastaturereignisse):
- * neues Spiel → Einstieg → Übersicht (Hover, Statuszeile, Klick) → Stall (Namensschild, Trog, Tür, Drache) →
- * Bruthaus (Ei-Fenster, Brutpflege) → zwei Wochen beenden (Wochenbrief) → Schlüpfling benennen → Stadt (Anschlagbrett
- * mit Startaussicht) → Händlerhof (über das Gehege) → Tastatur (Tab, H, Esc, 1–6).
+ * Durchspiel-Test im echten Browser (headless Chromium über CDP, echte Maus- und Tastaturereignisse): ein ganzes
+ * erstes Spieljahr über die Oberfläche.
+ *
+ * Neues Spiel → Einstieg → Plan der Jahreszeit (ändern, bestätigen) → Übersicht (Hover, Statuszeile) → Stall →
+ * Boxansicht → Bruthaus (Brutpflege am Ei: besonderer Tag) → „Weiter“ über alle Halte bis ins zweite Jahr: Festtage am
+ * Anschlagbrett (je ein selbst geführter Start – einmal das echte Minispiel im Testmodus, sonst im Assistenzmodus – und
+ * einer vom Personal, Ergebnisfenster), Schlupf mit Namensgebung, Kinderstube, Plan zu jeder Jahreszeit, Rückfrage vor
+ * „Weiter“, „Nur eine Woche“, besondere Tage jeder Art (Ausflug mit Szene und Wahl, Technik üben, Schauvorbereitung,
+ * Brutpflege), Bindungsmoment (falls einer entsteht), Standardtafel, Jahreswertung → Tastatur (Tab, H, Esc).
+ *
+ * Danach der Zucht-Durchlauf (ADR 0012) im Vorführstand `zucht` (fest aus dem Seed): Verbandshaus → Deckkatalog →
+ * Verpaarung mit einem Deckrüden → Vergleich der neuen Eier (ein Ei selbst ausbrüten, eines an einen Halter) →
+ * Paarungsbuch mit Nachwuchs-Vorschau → Schlupfbrief mit Bild → ins Zuchtbuch → Zuchtbuch (Tier wählen,
+ * Verwandtschaft) → Farbschläge; im Vorführstand `erwachsen` die Kinderstube (Jungtier im Bruthaus anklicken,
+ * „vermitteln“); zuletzt im eigenen Spiel einen vorbereiteten Spielstand laden (Menü) und einmal „Weiter“.
+ * Am Ende: keine Fehler in der Browser-Konsole.
  *
  * Aufruf (im Wurzelverzeichnis, nach `npm run -w packages/app build`):
- *   node packages/app/werkzeuge/durchspielen.mjs [--fotos]
- * Mit `--fotos` landen Zwischenstände in packages/app/screenshots/durchspiel-*.jpg.
+ *   node packages/app/werkzeuge/durchspielen.mjs [--fotos] [--nur-zucht]
+ * Mit `--fotos` landen die Aufnahmen der neuen Fenster in packages/app/screenshots/30-… und 70-… (und durchspiel-*.jpg).
  */
 import { spawn } from 'node:child_process';
 import { dirname, join } from 'node:path';
@@ -15,6 +27,8 @@ import { starteBrowser } from './cdp.mjs';
 
 const app = join(dirname(fileURLToPath(import.meta.url)), '..');
 const fotos = process.argv.includes('--fotos');
+/** Nur den Zucht-Durchlauf (schneller, zum Prüfen der Zucht-Fenster). */
+const nurZucht = process.argv.includes('--nur-zucht');
 const port = 4191;
 const server = spawn('npx', ['vite', 'preview', '--host', '127.0.0.1', '--port', String(port), '--strictPort'], { cwd: app, stdio: 'ignore' });
 const warte = (ms) => new Promise((ok) => setTimeout(ok, ms));
@@ -36,6 +50,7 @@ function pruefe(bedingung, text) {
 const status = () => b.auswerten(`document.querySelector('.statuszeile')?.textContent.trim() ?? ''`);
 const hash = () => b.auswerten('location.hash');
 const fensterTitel = () => b.auswerten(`document.querySelector('.fensterschicht [data-fenstertitel]')?.textContent.trim() ?? null`);
+const fensterText = () => b.auswerten(`document.querySelector('.fensterschicht')?.textContent ?? ''`);
 /** Bühnenpunkt (Bühnenpixel) → Bildschirmpunkt. */
 async function bildschirm(x, y) {
   return b.auswerten(`(() => { const r = document.querySelector('.raumbuehne').getBoundingClientRect(); return [r.left + ${x} / 1600 * r.width, r.top + ${y} / 900 * r.height]; })()`);
@@ -50,12 +65,39 @@ async function ueber(x, y) {
   await b.maus(sx, sy);
   await warte(150);
 }
-/** Knopf mit Text (im Fenster oder in der Leiste) per echtem Klick. */
-async function klickeKnopf(text) {
-  const p = await b.auswerten(`(() => { const k = [...document.querySelectorAll('.fensterschicht button'), ...document.querySelectorAll('button')].find((x) => x.textContent.includes(${JSON.stringify(text)}) && !x.disabled && x.offsetParent); if (!k) return null; const r = k.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; })()`);
+/** Mittelpunkt eines sichtbaren, benutzbaren Elements (CSS-Selektor, optional mit Text) oder `null`. */
+async function punkt(selektor, text = null) {
+  return b.auswerten(`(() => {
+    const k = [...document.querySelectorAll(${JSON.stringify(selektor)})].find((x) => (${JSON.stringify(text)} === null || x.textContent.includes(${JSON.stringify(text)})) && !x.disabled && x.offsetParent);
+    if (!k) return null;
+    k.scrollIntoView({ block: 'center' });
+    const r = k.getBoundingClientRect();
+    return [r.left + r.width / 2, r.top + r.height / 2];
+  })()`);
+}
+/** Knopf mit Text (zuerst im Fenster, dann überall) per echtem Klick. */
+async function klickeKnopf(text, selektor = '.fensterschicht button') {
+  const p = (await punkt(selektor, text)) ?? (selektor === '.fensterschicht button' ? await punkt('button', text) : null);
   if (!p) return false;
   await b.klick(p[0], p[1]);
+  await warte(250);
   return true;
+}
+async function klickeSelektor(selektor) {
+  const p = await punkt(selektor);
+  if (!p) return false;
+  await b.klick(p[0], p[1]);
+  await warte(250);
+  return true;
+}
+/** Wartet, bis das oberste Fenster einen Titel hat, der `bedingung` erfüllt. */
+async function warteAufFenster(bedingung, ms = 8000) {
+  for (let t = 0; t < ms; t += 200) {
+    const titel = await fensterTitel();
+    if (bedingung(titel)) return titel;
+    await warte(200);
+  }
+  return fensterTitel();
 }
 /** Sucht im Rahmen eines Objekts einen Punkt, an dem die Statuszeile `text` zeigt (Alphamaske!), in Bühnenpixeln. */
 async function treffer(id, text) {
@@ -70,127 +112,506 @@ async function treffer(id, text) {
   }
   return null;
 }
-const foto = async (name) => fotos && b.foto(join(app, 'screenshots', `durchspiel-${name}.jpg`));
+/** Hotspot über die Liste für Tastatur und Bildschirmleser auslösen (Fokus + Aktivieren wie mit Enter). */
+async function hotspot(text) {
+  const ok = await b.auswerten(`(() => { const k = [...document.querySelectorAll('.hotspot-liste button')].find((x) => x.textContent.includes(${JSON.stringify(text)})); if (!k) return false; k.focus(); k.click(); return true; })()`);
+  await warte(500);
+  return ok;
+}
+const gemacht = new Set();
+/** Aufnahme unter `screenshots/<name>.jpg` (nur mit --fotos; jede nur einmal). */
+async function foto(name) {
+  if (!fotos || gemacht.has(name)) return;
+  gemacht.add(name);
+  await warte(500);
+  await b.foto(join(app, 'screenshots', `${name}.jpg`));
+}
+const datum = () => b.auswerten(`document.querySelector('.leiste .zweizeilig small')?.textContent.trim() ?? ''`);
+const jahr = async () => Number(/Jahr (\d+)/.exec(await datum())?.[1] ?? 0);
+const wocheImJahr = async () => Number(/Woche (\d+)/.exec(await datum())?.[1] ?? 0);
 
-try {
+// Zähler für die Abnahme
+const zaehler = { festtage: 0, selbst: 0, personal: 0, minispiel: 0, namen: 0, ausflug: 0, technik: 0, schau: 0, brutpflege: 0, plan: 0, momente: 0, halte: 0, rueckfragen: 0, zucht: 0 };
+/** Text der letzten Meldungen (Erfolg, Fehler). */
+const meldungsText = () => b.auswerten(`[...document.querySelectorAll('.meldungen li, .meldungen .meldung, [role=status] li')].map((m) => m.textContent.trim()).join(' | ')`);
+/** Warten, bis alle Drachen- und Eierbilder im Fenster fertig gemalt sind (oder die Zeit um ist). */
+async function bilderFertig(ms = 15000) {
+  for (let t = 0; t < ms; t += 300) {
+    const offen = await b.auswerten(`document.querySelectorAll('.fensterschicht [aria-busy=true], .fensterschicht .eibild .platz, .fensterschicht .kopf .platz').length`);
+    if (offen === 0) return true;
+    await warte(300);
+  }
+  return false;
+}
+
+/** In einen Raum über die Leiste (Tasten 1–6). */
+async function raum(taste, ziel) {
+  await b.taste('Escape');
+  await b.taste(taste);
+  await warte(1400);
+  return (await hash()).startsWith(ziel);
+}
+
+/** In die Box des ersten Drachen im Stall und dort einen Gegenstand anklicken (Bürste, Ball, Sattel). */
+async function gegenstandInDerBox(gegenstand, text) {
+  if (!(await raum('2', '#/stall'))) return false;
+  for (let i = 0; i < 16 && (await b.auswerten(`document.querySelectorAll('.objekt.figur.drache').length`)) < 1; i++) await warte(500);
+  await hotspot('Box von');
+  await warte(1400);
+  if (!(await hash()).startsWith('#/box/')) return false;
+  const p = await treffer(gegenstand, text);
+  if (!p) return false;
+  await klickeBuehne(p[0], p[1]);
+  await warte(500);
+  return (await fensterTitel())?.startsWith('Zuwendung') ?? false;
+}
+
+async function ausflug() {
+  if (!(await gegenstandInDerBox('ball', 'Ausflug'))) return pruefe(false, 'Ball öffnet die Zuwendung');
+  await foto('34-zuwendung-box');
+  pruefe(await klickeKnopf('Ziel wählen'), 'Ausflug: Reisekarte öffnen');
+  await warte(400);
+  pruefe((await fensterTitel())?.startsWith('Ausflug mit'), `Reisekarte: „${await fensterTitel()}“`);
+  await foto('35-ausflug-reisekarte');
+  pruefe(await klickeKnopf('Aufbrechen'), 'Ausflug: aufbrechen');
+  await warte(500);
+  pruefe((await b.auswerten(`document.querySelectorAll('.fensterschicht .wahl button').length`)) === 2, 'Szene mit zwei Wahlmöglichkeiten');
+  await foto('36-ausflug-szene');
+  // Weiter ist gesperrt, solange die Wahl aussteht – die Statuszeile sagt warum
+  await b.auswerten(`document.querySelector('.leiste .woche:not(.einzel)').getAttribute('aria-disabled')`).then((x) => pruefe(x === 'true', '„Weiter“ ist während der Szene gesperrt'));
+  pruefe(await klickeSelektor('.fensterschicht .wahl button'), 'Ausflug: Wahl A');
+  await warte(500);
+  const titel = await fensterTitel();
+  pruefe(!!titel && !(titel.startsWith('Ausflug')), `Ergebnis des Ausflugs: „${titel}“`);
+  pruefe((await b.auswerten(`document.querySelectorAll('.fensterschicht .wirkungen li').length`)) > 0, 'Ergebnis nennt Wirkungen');
+  await foto('37-ausflug-ergebnis');
+  zaehler.ausflug++;
+  await schliesseAlles();
+}
+
+async function technik() {
+  if (!(await gegenstandInDerBox('sattel', 'Technik'))) return pruefe(false, 'Sattel öffnet die Zuwendung');
+  pruefe(await klickeKnopf('Techniken'), 'Technik üben öffnen');
+  await warte(400);
+  pruefe((await fensterTitel())?.startsWith('Technik üben'), `Fenster „${await fensterTitel()}“`);
+  await foto('38-technik-ueben');
+  pruefe(await klickeKnopf('Üben (1 Tag)'), 'Technik: einen Tag üben');
+  await warte(400);
+  pruefe((await fensterText()).includes('1 von 3'), 'Fortschritt 1 von 3');
+  zaehler.technik++;
+  await schliesseAlles();
+}
+
+async function schauvorbereitung() {
+  if (!(await gegenstandInDerBox('buerste', 'Schauvorbereitung'))) return pruefe(false, 'Bürste öffnet die Zuwendung');
+  pruefe(await klickeKnopf('Vorbereiten'), 'Schauvorbereitung');
+  await warte(400);
+  pruefe((await fensterText()).includes('Was der Tag gebracht hat'), 'Ergebnis der Schauvorbereitung');
+  await foto('39-schauvorbereitung');
+  zaehler.schau++;
+  await schliesseAlles();
+}
+
+async function schliesseAlles() {
+  for (let i = 0; i < 6 && (await fensterTitel()) !== null; i++) {
+    if ((await fensterTitel())?.includes('Weiter')) break;
+    await b.taste('Escape');
+    await warte(200);
+  }
+}
+
+/** Assistenzmodus über das Menü einschalten. */
+async function assistenzAn() {
+  await b.taste('Escape');
+  await b.taste('m');
+  await warte(300);
+  await klickeKnopf('Einstellungen');
+  const an = await b.auswerten(`[...document.querySelectorAll('.fensterschicht label.schalter')].find((l) => l.textContent.includes('Assistenzmodus'))?.querySelector('input').checked`);
+  if (!an) {
+    const p = await b.auswerten(`(() => { const r = [...document.querySelectorAll('.fensterschicht label.schalter')].find((l) => l.textContent.includes('Assistenzmodus')).getBoundingClientRect(); return [r.left + 20, r.top + r.height / 2]; })()`);
+    await b.klick(p[0], p[1]);
+  }
+  pruefe(await b.auswerten(`[...document.querySelectorAll('.fensterschicht label.schalter')].find((l) => l.textContent.includes('Assistenzmodus'))?.querySelector('input').checked`), 'Assistenzmodus über das Menü an');
+  await b.taste('Escape');
+}
+
+/** Festtag am Anschlagbrett: einen selbst führen, einen vom Personal, austragen, Ergebnisse. */
+async function festtag(mitMinispiel) {
+  pruefe((await fensterTitel()) === 'Anschlagbrett', 'Halt „Festtag“ führt zum Anschlagbrett');
+  pruefe((await hash()).startsWith('#/stadt'), '… in der Stadt');
+  await foto('31-anschlagbrett-festtag');
+  const vorher = await b.auswerten(`document.querySelectorAll('.fensterschicht .nennungen .start').length`);
+  let neu = 0;
+  if (await klickeKnopf('Nennen, selbst führen')) {
+    zaehler.selbst++;
+    neu++;
+  }
+  await warte(300);
+  if (await klickeKnopf('Nennen,')) {
+    zaehler.personal++;
+    neu++;
+  }
+  await warte(300);
+  const nachher = await b.auswerten(`document.querySelectorAll('.fensterschicht .nennungen .start').length`);
+  pruefe(neu > 0 && nachher === vorher + neu, `${neu} ${neu === 1 ? 'Drache' : 'Drachen'} genannt (zusammen ${nachher})`);
+  pruefe((await fensterText()).includes('selbst geführt') && (await fensterText()).includes('führt'), 'ein Start selbst geführt, einer vom Personal');
+  await foto('32-anschlagbrett-genannt');
+  if (mitMinispiel) await b.auswerten(`location.hash = '#/stadt?test=gut'`);
+  await warte(300);
+  pruefe(await klickeKnopf('Starts austragen'), 'Starts austragen');
+  await warte(500);
+  const ergebnisTitel = (t) => !!t && (t.startsWith('Urkunde') || t.startsWith('Ergebnisse'));
+  // Ein Bindungsmoment (der selbst geführte Start stärkt die Bindung) kann über dem Ergebnis liegen.
+  const moment = (t) => !!t && / und du: (Verbunden|Seelenband)$/.test(t);
+  let titel = await warteAufFenster((t) => ergebnisTitel(t) || moment(t), mitMinispiel ? 45000 : 12000);
+  if (mitMinispiel) zaehler.minispiel++;
+  if (moment(titel)) {
+    await bindungsmoment();
+    titel = await warteAufFenster(ergebnisTitel, 5000);
+  }
+  pruefe(ergebnisTitel(titel), `Ergebnisfenster für alle Starts: „${titel}“`);
+  if ((await fensterTitel()) && !ergebnisTitel(await fensterTitel())) await bindungsmoment();
+  const starts = await b.auswerten(`document.querySelectorAll('.fensterschicht .starts .start').length`);
+  pruefe(starts >= 2, `Ergebnis zeigt ${starts} Starts`);
+  pruefe((await fensterText()).includes('selbst geführt') && (await fensterText()).includes('vom Personal geführt'), 'Ergebnis: selbst geführt und vom Personal');
+  await foto(mitMinispiel ? '33-ergebnis-festtag' : '33b-ergebnis-festtag');
+  zaehler.festtage++;
+  if (mitMinispiel) await b.auswerten(`location.hash = '#/stadt'`);
+  await schliesseAlles();
+}
+
+async function bindungsmoment() {
+  const t = await fensterTitel();
+  pruefe((await fensterText()).includes('Neu:'), `Bindungsmoment „${t}“ nennt die neue Möglichkeit`);
+  await foto('40-bindungsmoment');
+  zaehler.momente++;
+  await klickeKnopf('Schließen');
+}
+
+async function namenGeben(name) {
+  await warte(300);
+  pruefe((await fensterTitel()) === 'Namen geben', 'Namensfenster offen');
+  await b.sende('Input.insertText', { text: name });
+  await warte(200);
+  pruefe(await klickeKnopf('Namen geben'), `Namen „${name}“ bestätigen`);
+  await warte(400);
+  zaehler.namen++;
+}
+
+/** Ein Halt: alle Fenster abarbeiten, offene Anlässe behandeln. */
+async function behandleHalt(nr) {
+  await warteAufFenster((t) => t !== null, 4000);
+  for (let runde = 0; runde < 12; runde++) {
+    const titel = await fensterTitel();
+    if (titel === null) return;
+    if (titel === 'Plan der Jahreszeit') {
+      await foto('30-plan-der-jahreszeit');
+      // neuen Jungtieren einen Schwerpunkt geben, wenn ein Platz frei ist
+      await klickeSelektor('.fensterschicht .verteilung tbody tr:last-child td:nth-child(5) button[aria-label*="einen mehr"]');
+      if (await klickeKnopf('Plan bestätigen')) zaehler.plan++;
+      else await b.taste('Escape');
+      continue;
+    }
+    if (titel === 'Halt' || titel === 'Die Zeit läuft') {
+      zaehler.halte++;
+      if (nr === 1) await foto('41-halt-bericht');
+      const anlaesse = await b.auswerten(`[...document.querySelectorAll('.fensterschicht .anlaesse li.offen')].map((li) => li.textContent.trim())`);
+      if (anlaesse.length === 0) {
+        await b.taste('Escape');
+        continue;
+      }
+      const text = anlaesse[0];
+      console.log(`     Halt: ${text.slice(0, 110)}`);
+      await klickeSelektor('.fensterschicht .anlaesse li.offen button');
+      await warte(1500);
+      const ziel = await fensterTitel();
+      if (ziel === 'Anschlagbrett') {
+        await festtag(zaehler.festtage === 0);
+        if (zaehler.festtage === 1) await assistenzAn();
+      } else if (ziel === 'Namen geben') {
+        await namenGeben(['Glimmer', 'Zunder', 'Ember', 'Flimmer', 'Asche'][zaehler.namen] ?? `Funke${zaehler.namen}`);
+        if (zaehler.namen === 1) await foto('durchspiel-schluepfling');
+      } else if (ziel === 'Kinderstube') {
+        await foto('42-kinderstube');
+        await klickeKnopf('Behalten');
+      } else if (ziel?.startsWith('Ei von') || ziel?.startsWith('Gelege von')) {
+        if (!(await klickeKnopf('Selbst ausbrüten'))) await klickeKnopf('An einen Halter');
+      } else if (ziel === 'Paarungsbuch' || ziel?.startsWith('Verpaarung')) {
+        await klickeKnopf('Verpaaren');
+      } else if (ziel === 'Plan der Jahreszeit') {
+        if (await klickeKnopf('Plan bestätigen')) zaehler.plan++;
+      } else if (ziel) {
+        // Brief, Bindungsmoment, Finanzen …: ansehen und weglegen
+        if ((await fensterText()).includes('Neu:')) await bindungsmoment();
+      }
+      await schliesseAlles();
+      // zurück zum Halt, falls noch etwas offen ist
+      if ((await b.auswerten(`!!document.querySelector('.leiste .halt-hinweis')`)) && runde < 10) {
+        await klickeSelektor('.leiste .halt-hinweis');
+        await warte(400);
+      }
+      continue;
+    }
+    if (titel === 'Weiter?' || titel === 'Eine Woche weiter?') return;
+    if ((await fensterText()).includes('Neu:')) {
+      await bindungsmoment();
+      continue;
+    }
+    await b.taste('Escape');
+  }
+}
+
+/** „Weiter“ in der Leiste; fragt das Spiel nach, wird je nach Lage bestätigt. */
+async function weiter(einzel = false) {
+  await schliesseAlles();
+  pruefe(await klickeSelektor(einzel ? '.leiste .woche.einzel' : '.leiste .woche:not(.einzel)'), einzel ? '„+1“ (nur eine Woche)' : '„Weiter“');
+  await warte(300);
+  const t = await fensterTitel();
+  if (t === 'Weiter?' || t === 'Eine Woche weiter?') {
+    zaehler.rueckfragen++;
+    await foto('43-rueckfrage-weiter');
+    if (!(await klickeKnopf('Plan bestätigen und weiter'))) await klickeKnopf('Trotzdem weiter');
+  }
+  await warte(1300);
+}
+
+/**
+ * Zucht über die Oberfläche (ADR 0012): im Vorführstand `zucht` Verpaarung mit einem Deckrüden, Eier vergleichen und
+ * entscheiden, Paarungsbuch mit Nachwuchs-Vorschau, Schlupfbrief ins Zuchtbuch, Zuchtbuch und Farbschläge; im
+ * Vorführstand `erwachsen` die Kinderstube; im eigenen Spiel ein vorbereiteter Spielstand und einmal „Weiter“.
+ */
+async function zuchtDurchlauf() {
+  console.log('     Zucht-Durchlauf (Vorführstand „zucht“)');
+  await b.gehe(`http://127.0.0.1:${port}/?demo=zucht#/stadt`, 7000);
+  pruefe((await hash()).startsWith('#/stadt'), 'Vorführstand „zucht“ in der Stadt');
+  // Verbandshaus → Deckkatalog
+  pruefe(await hotspot('Verbandshaus'), 'Hotspot „Verbandshaus“');
+  pruefe((await fensterTitel()) === 'Verbandshaus', `Verbandshaus: „${await fensterTitel()}“`);
+  pruefe(await klickeKnopf('Deckkatalog'), 'Verbandshaus → Deckkatalog');
+  pruefe((await fensterTitel()) === 'Deckkatalog des Verbands', `Deckkatalog offen: „${await fensterTitel()}“`);
+  await bilderFertig();
+  const rueden = await b.auswerten(`document.querySelectorAll('.fensterschicht article.ruede').length`);
+  pruefe(rueden >= 3, `Deckkatalog zeigt ${rueden} Deckrüden mit Bild`);
+  pruefe(await b.auswerten(`[...document.querySelectorAll('.fensterschicht article.ruede img')].length`) >= 3, 'Deckrüden sind gezeichnet');
+  pruefe(await klickeKnopf('Wählen', '.fensterschicht article.ruede button'), 'einen Deckrüden wählen');
+  pruefe((await fensterText()).includes('Chance auf ein Gelege'), 'Verpaarungsvorschau erscheint');
+  await foto('70-deckkatalog-gewaehlt');
+  pruefe(await klickeKnopf('Verpaaren', '.fensterschicht .paar button'), 'mit dem Deckrüden verpaaren');
+  await warte(600);
+  const eiTitel = await fensterTitel();
+  pruefe(!!eiTitel && (eiTitel.startsWith('Gelege von') || eiTitel.startsWith('Ei von')), `nach dem Gelege: Vergleich der Eier („${eiTitel}“) – ${await meldungsText()}`);
+  await bilderFertig();
+  const spalten = await b.auswerten(`document.querySelectorAll('.fensterschicht .vergleich thead th:not(.leer)').length`);
+  pruefe(spalten >= 2, `${spalten} Eier nebeneinander`);
+  pruefe(await b.auswerten(`[...document.querySelectorAll('.fensterschicht .vergleich thead img')].length`) === spalten, 'jedes Ei ist gezeichnet');
+  pruefe((await fensterText()).includes('Zuchtziele') || (await fensterText()).includes('Pigmentprisma'), 'Befunde der Geräte je Bereich');
+  await foto('71-ei-vergleich-deckrued');
+  pruefe(await klickeKnopf('Selbst ausbrüten'), 'Ei 1 selbst ausbrüten');
+  pruefe((await fensterText()).includes('im Nest'), 'Ei 1 liegt im Nest');
+  pruefe(await klickeKnopf('An einen Halter'), 'Ei 2 an einen Halter');
+  pruefe((await fensterText()).includes('abgegeben'), `Ei 2 abgegeben (${await meldungsText()})`);
+  await foto('72-ei-entschieden');
+  zaehler.zucht++;
+  await schliesseAlles();
+
+  // Paarungsbuch im Bruthaus: Partner aus drei Gruppen, Nachwuchs-Vorschau als Bilder
+  await raum('3', '#/bruthaus');
+  pruefe(await hotspot('Paarungsbuch'), 'Hotspot „Paarungsbuch“');
+  pruefe((await fensterTitel()) === 'Paarungsbuch', 'Paarungsbuch offen');
+  const gruppen = await b.auswerten(`[...document.querySelectorAll('.fensterschicht optgroup')].map((g) => g.label)`);
+  pruefe(gruppen.length === 3, `Vater aus ${gruppen.join(', ')}`);
+  await bilderFertig(20000);
+  const kinder = await b.auswerten(`document.querySelectorAll('.fensterschicht .kinder figure img').length`);
+  pruefe(kinder >= 2, `Nachwuchs-Vorschau: ${kinder} mögliche Kinder gezeichnet`);
+  await foto('73-paarungsbuch-nachwuchs');
+  await schliesseAlles();
+
+  // Schlupfbrief: Bild, Halter, ins Zuchtbuch
+  await b.taste('p');
+  await warte(400);
+  pruefe(await klickeKnopf('ist geschlüpft'), 'Post: den Schlupfbrief öffnen');
+  await bilderFertig();
+  pruefe(await b.auswerten(`!!document.querySelector('.fensterschicht .briefbild img')`), 'Schlupfbrief zeigt den gezeichneten Schlüpfling');
+  pruefe((await fensterText()).includes('Was du über'), 'Schlupfbrief nennt, was bekannt ist');
+  pruefe(await klickeKnopf('Ins Zuchtbuch'), 'Schlupfbrief: ins Zuchtbuch eintragen');
+  pruefe((await meldungsText()).includes('Zuchtbuch'), `eingetragen: ${await meldungsText()}`);
+  await foto('74-schlupfbrief-eingetragen');
+  pruefe(await klickeKnopf('Im Zuchtbuch'), 'vom Brief ins Zuchtbuch');
+  pruefe((await fensterTitel()) === 'Zuchtbuch', 'Zuchtbuch offen');
+  await bilderFertig();
+  pruefe((await fensterText()).includes('Im Zuchtbuch eingetragen'), 'das neue Tier ist eingetragen');
+  // ein Tier mit Eltern wählen: Verwandte nennen ihre Beziehung
+  pruefe(await klickeKnopf('Stammbaum der Linie'), 'Zuchtbuch: Stammbaum');
+  pruefe(await klickeKnopf('Funkel', '.fensterschicht .karte'), 'Zuchtbuch: Funkel wählen');
+  pruefe(await b.auswerten(`document.querySelectorAll('.fensterschicht .karte.verwandt').length`) >= 2, 'Verwandte sind markiert (Wort an der Karte)');
+  pruefe(await klickeKnopf('Zuchtbuch (', '.fensterschicht .reiter button'), 'Zuchtbuch: die zwölf Plätze');
+  pruefe(await b.auswerten(`document.querySelectorAll('.fensterschicht .plaetze li').length`) === 12, 'zwölf Plätze');
+  await schliesseAlles();
+  // Farbschläge über das Verbandshaus
+  await raum('6', '#/stadt');
+  await hotspot('Verbandshaus');
+  pruefe(await klickeKnopf('Farbschläge'), 'Verbandshaus → Farbschläge');
+  pruefe((await fensterTitel()) === 'Farbschläge', 'Farbschläge offen');
+  pruefe((await fensterText()).includes('von 3'), 'Fortschritt in Zahlen');
+  await schliesseAlles();
+  // Knochenleuchte im Labor
+  await raum('4', '#/labor');
+  pruefe(await hotspot('Knochenleuchte'), 'Knochenleuchte im Labor');
+  pruefe((await fensterText()).includes('Potenzial'), 'Knochenleuchte zeigt das Potenzial');
+  await schliesseAlles();
+
+  // Kinderstube: Jungtier im Bruthaus anklicken, vermitteln
+  console.log('     Kinderstube (Vorführstand „erwachsen“)');
+  await b.gehe(`http://127.0.0.1:${port}/?demo=erwachsen#/bruthaus`, 5000);
+  for (let i = 0; i < 16 && (await b.auswerten(`document.querySelectorAll('.objekt.figur.drache').length`)) < 1; i++) await warte(500);
+  const jung = await b.auswerten(`document.querySelector('.objekt.figur.drache')?.dataset.id`);
+  const p = jung ? await treffer(jung, 'Kinderstube') : null;
+  pruefe(p !== null, `das Jungtier steht in der Kinderstube: „${await status()}“`);
+  if (p) await klickeBuehne(p[0], p[1]);
+  await warte(600);
+  pruefe((await fensterTitel()) === 'Kinderstube', 'Klick auf das Jungtier öffnet die Kinderstube');
+  pruefe((await fensterText()).includes('Standardtreue') && (await fensterText()).includes('Drei Wege'), 'Entscheidung mit Standardvergleich und drei Wegen');
+  pruefe(await klickeKnopf('Vermitteln'), 'Kinderstube: vermitteln');
+  pruefe((await meldungsText()).includes('lebt jetzt bei'), `vermittelt: ${await meldungsText()}`);
+  pruefe((await fensterText()).includes('leer'), 'die Kinderstube ist danach leer');
+  zaehler.zucht++;
+  await schliesseAlles();
+
+  // Vorbereiteter Spielstand im eigenen Spiel laden, einmal „Weiter“
+  console.log('     Vorbereiteter Spielstand');
+  await b.gehe(`http://127.0.0.1:${port}/#/hof`, 4000);
+  await schliesseAlles();
+  await b.taste('m');
+  await warte(300);
+  await klickeKnopf('Spielstand');
+  pruefe(await klickeKnopf('Vorbereitete Spielstände'), 'Menü → Vorbereitete Spielstände');
+  await warte(800);
+  const staende = await b.auswerten(`document.querySelectorAll('.fensterschicht .stand').length`);
+  if (staende === 0) {
+    console.log(`     (keine vorbereiteten Spielstände: ${(await fensterText()).slice(0, 120)})`);
+    pruefe((await fensterText()).includes('keine') || (await fensterText()).includes('Keine'), 'ohne Verzeichnis: Hinweis statt Fehler');
+  } else {
+    pruefe(staende >= 1, `${staende} vorbereitete Spielstände mit Titel und Beschreibung`);
+    await foto('75-vorbereitete-spielstaende');
+    pruefe(await klickeKnopf('Laden …'), 'einen Stand wählen');
+    pruefe((await fensterText()).includes('ersetzt'), 'Hinweis: der laufende Stand wird ersetzt');
+    pruefe(await b.auswerten(`[...document.querySelectorAll('.fensterschicht button')].some((k) => k.textContent.includes('als Datei sichern'))`), 'Angebot, ihn vorher als Datei zu sichern');
+    const vorher = await datum();
+    pruefe(await klickeKnopf('Laden und ersetzen'), 'laden und ersetzen');
+    await warte(1500);
+    pruefe((await meldungsText()).includes('geladen'), `geladen: ${await meldungsText()}`);
+    pruefe((await datum()) !== vorher, `anderes Datum: ${await datum()}`);
+    pruefe(['Halt', 'Die Zeit läuft'].includes(await fensterTitel()), 'danach: was ansteht');
+    const geladen = await datum();
+    await weiter();
+    await warteAufFenster((x) => x !== null, 6000);
+    pruefe((await datum()) !== geladen, `einmal „Weiter“: ${geladen} → ${await datum()}`);
+    await schliesseAlles();
+  }
+}
+
+/** Das erste Spieljahr über die Oberfläche (siehe oben). */
+async function jahrDurchlauf() {
   await b.gehe(`http://127.0.0.1:${port}/#/hof`, 5000);
   pruefe((await fensterTitel())?.startsWith('Willkommen'), 'Einstieg erscheint beim ersten Spiel');
-  await foto('1-einstieg');
-  pruefe(await klickeKnopf('Verstanden'), 'Einstieg schließen');
+  pruefe((await fensterText()).includes('Grundton'), 'Einstieg erklärt das Lehrgen am Grundton der Farbe');
+  await foto('durchspiel-1-einstieg');
+  pruefe(await klickeKnopf('Zum Plan der Jahreszeit'), 'Einstieg schließen');
+  pruefe((await fensterTitel()) === 'Plan der Jahreszeit', 'danach der Plan des Frühlings');
+  pruefe((await b.auswerten(`document.querySelectorAll('.fensterschicht .plaetze li').length`)) === 5, 'fünf Schwerpunkte');
+  // einen Schwerpunkt umstellen: im freien Platz Training Rennen für den ersten Drachen
+  pruefe(await klickeSelektor('.fensterschicht .verteilung tbody tr:first-child td:nth-child(2) button[aria-label*="einen mehr"]'), 'Plan: Training Rennen einplanen');
+  pruefe((await b.auswerten(`document.querySelectorAll('.fensterschicht .plaetze li.frei').length`)) === 0, 'Plan: alle fünf Schwerpunkte vergeben');
+  await foto('30-plan-der-jahreszeit');
+  pruefe(await klickeKnopf('Plan bestätigen'), 'Plan bestätigen');
+  zaehler.plan++;
   pruefe((await fensterTitel()) === null, 'kein Fenster mehr offen');
 
   // Übersicht: Hover über dem Stall → Statuszeile und Hervorhebung
   await ueber(1029, 540);
   pruefe((await status()).includes('Holzstall'), `Statuszeile beim Stall: „${await status()}“`);
-  pruefe(await b.auswerten(`!!document.querySelector('.objekt.aktiv[data-id="gebaeude-stall"]')`), 'Stall ist hervorgehoben');
-  pruefe((await b.auswerten(`document.querySelector('.raumbuehne').dataset.zeiger`)) === 'gehen', 'Mauszeiger „Raum wechseln“');
-  await foto('2-hover-stall');
   await klickeBuehne(1029, 540);
   await warte(1500);
   pruefe((await hash()) === '#/stall', 'Klick auf den Stall betritt ihn');
-  // die Drachen rendert WebGL (SwiftShader) nacheinander: bis zu 8 s auf beide warten
   for (let i = 0; i < 16 && (await b.auswerten(`document.querySelectorAll('.objekt.figur.drache').length`)) < 2; i++) await warte(500);
   pruefe((await b.auswerten(`document.querySelectorAll('.objekt.figur.drache').length`)) === 2, 'im Stall stehen die zwei Gründer');
-
-  // Stall von vorn: gemaltes Namensschild mit Gravur, Trog an der Tür, Hover auf die Halbtür nennt die Box
-  pruefe(await b.auswerten(`!!document.querySelector('.objekt.bild-objekt[data-id="schild-1"] .beschriftung.gravur')`), 'gemaltes Namensschild an der ersten Box');
-  pruefe(await b.auswerten(`!!document.querySelector('.objekt.bild-objekt[data-id="trog-1"]')`), 'Trog hängt an der ersten Tür');
-  await ueber(400, 700);
-  pruefe((await status()).startsWith('Box von'), `Statuszeile an der Halbtür: „${await status()}“`);
-  const posen = await b.auswerten(`[...document.querySelectorAll('.objekt.figur.drache[data-boxtuer]')].map((o) => o.dataset.boxtuer).join(',')`);
-  pruefe(posen === 'pose,pose', `Drachen in der Boxtür-Pose der Darstellung (${posen})`);
-
-  // Hover auf einen Drachen, Klick → Boxansicht
-  const drache = await b.auswerten(`document.querySelector('.objekt.figur.drache')?.dataset.id`);
-  const mitte = await treffer(drache, 'Box betreten');
-  pruefe(mitte !== null, `Statuszeile beim Drachen: „${await status()}“`);
-  await klickeBuehne(mitte[0], mitte[1]);
-  await warte(1500);
-  pruefe((await hash()).startsWith('#/box/'), 'Klick auf den Drachen öffnet die Boxansicht');
-  const ball = await treffer('ball', 'spielen');
-  await klickeBuehne(ball[0], ball[1]);
-  await warte(500);
-  pruefe((await fensterTitel())?.startsWith('Zuwendung'), 'Ball öffnet die Zuwendung');
-  pruefe(await klickeKnopf('Einplanen'), 'Tagewerk einplanen');
-  pruefe((await b.auswerten(`document.querySelectorAll('.tagewerke i.verplant').length`)) === 1, 'Leiste zeigt ein verplantes Tagewerk');
+  const tafel = await treffer('tafel', 'Plan der Jahreszeit');
+  pruefe(tafel !== null, `Schiefertafel nennt den Plan der Jahreszeit: „${await status()}“`);
+  await klickeBuehne(tafel[0], tafel[1]);
+  await warte(400);
+  pruefe((await fensterTitel()) === 'Plan der Jahreszeit', 'Schiefertafel öffnet den Plan der Jahreszeit');
   await b.taste('Escape');
-  pruefe((await fensterTitel()) === null, 'Esc schließt das Fenster');
 
-  // Bruthaus über die Tastatur (3), Ei anklicken
+  // Bruthaus: Brutpflege am Ei (besonderer Tag)
   await b.taste('3');
-  await warte(1500);
-  pruefe((await hash()) === '#/bruthaus', 'Taste 3 führt ins Bruthaus');
-  await warte(1500);
+  await warte(2500);
   const ei = await b.auswerten(`document.querySelector('.objekt.figur.ei')?.dataset.id`);
-  pruefe(!!ei, 'das erste Ei liegt im Nest');
-  const eiMitte = await treffer(ei, 'Ei von');
+  const eiMitte = ei ? await treffer(ei, 'Ei von') : null;
+  pruefe(eiMitte !== null, 'das erste Ei liegt im Nest');
   await klickeBuehne(eiMitte[0], eiMitte[1]);
   await warte(600);
   pruefe((await fensterTitel())?.startsWith('Ei von'), 'Klick auf das Ei öffnet das Ei-Fenster');
-  await foto('3-ei-fenster');
-  pruefe(await klickeKnopf('Brutpflege'), 'Brutpflege einplanen');
-  await b.taste('Escape');
-
-  // zwei Wochen: Wochenbrief, Schlupf, Namensgebung
-  pruefe(await klickeKnopf('Woche beenden'), 'Woche beenden (1)');
-  await warte(1500);
-  pruefe((await fensterTitel())?.startsWith('Bericht zur Woche'), `Wochenbrief erscheint: „${await fensterTitel()}“`);
-  await klickeKnopf('Weglegen');
-  await klickeKnopf('Woche beenden');
-  await warte(1500);
-  await foto('4-wochenbrief');
-  pruefe(await klickeKnopf('Namen geben'), 'Wochenbrief bietet die Namensgebung an');
+  pruefe(await klickeKnopf('Brutpflege'), 'Brutpflege (besonderer Tag)');
   await warte(400);
-  pruefe((await fensterTitel()) === 'Namen geben', 'Namensfenster offen');
-  await b.sende('Input.insertText', { text: 'Glimmer' });
-  await warte(200);
-  pruefe(await klickeKnopf('Namen geben'), 'Namen bestätigen');
+  pruefe((await fensterText()).includes('Was der Tag gebracht hat'), 'Szene der Brutpflege mit Wirkungen');
+  await foto('44-brutpflege');
+  zaehler.brutpflege++;
+  await schliesseAlles();
+  pruefe((await b.auswerten(`document.querySelectorAll('.leiste .tage i.genutzt').length`)) === 1, 'Leiste: ein besonderer Tag verbraucht');
+
+  // Ausflug und Technik im Frühling
+  await ausflug();
+  await technik();
+  pruefe((await b.auswerten(`document.querySelectorAll('.leiste .tage i.genutzt').length`)) === 3, 'Leiste: alle drei Tage des Frühlings verbraucht');
+
+  // Standardtafel im Kontor (grüne Tafel)
+  await raum('5', '#/kontor');
+  pruefe(await hotspot('Standardtafel'), 'Hotspot „Standardtafel“ im Kontor');
+  await warte(1500);
+  pruefe((await fensterTitel())?.startsWith('Standardtafel'), `Standardtafel im Kontor: „${await fensterTitel()}“`);
+  await warte(1500);
+  await foto('45-standardtafel');
+  await b.taste('Escape');
+
+  // Das Jahr: „Weiter“ über alle Halte
+  let nr = 0;
+  let einzelGetestet = false;
+  for (let i = 0; i < 60 && (await jahr()) === 1; i++) {
+    const vorher = `${await datum()}`;
+    const einzel = !einzelGetestet && i === 3;
+    await weiter(einzel);
+    if (einzel) {
+      einzelGetestet = true;
+      pruefe((await datum()) !== vorher, `„+1“: eine Woche weiter (${await datum()})`);
+    }
+    nr++;
+    await behandleHalt(nr);
+    const w = await wocheImJahr();
+    // Sommer: Schauvorbereitung für den nächsten Festtag
+    if (w >= 7 && w < 8 && zaehler.schau === 0) await schauvorbereitung();
+    if (w >= 13 && !gemacht.has('46-kalender') && fotos) {
+      await raum('5', '#/kontor');
+      await hotspot('Wandkalender');
+      await warte(500);
+      await foto('46-kalender');
+      await schliesseAlles();
+    }
+  }
+  pruefe((await jahr()) === 2, `ein ganzes Jahr gespielt (${await datum()})`);
+
+  // Jahreswertung und Ehrung
+  await raum('6', '#/stadt');
+  await schliesseAlles();
+  pruefe(await hotspot('Anschlagbrett'), 'Anschlagbrett über die Hotspot-Liste');
+  await warte(600);
+  pruefe(await klickeKnopf('Jahreswertung'), 'Jahreswertung vom Anschlagbrett');
   await warte(400);
-  await b.taste('Escape');
-  await warte(1500);
-  pruefe((await b.auswerten(`[...document.querySelectorAll('.schild')].some((s) => s.textContent.includes('Glimmer'))`)), 'Schild im Bruthaus zeigt den neuen Namen');
-  await foto('5-schluepfling');
+  pruefe((await fensterTitel()) === 'Jahreswertung der Gestüte', 'Jahreswertung offen');
+  pruefe((await fensterText()).includes('(du)'), 'das eigene Gestüt ist markiert');
+  await foto('47-jahreswertung');
+  await schliesseAlles();
 
-  // Stadt: Anschlagbrett über die Fläche
-  await b.taste('6');
-  await warte(1800);
-  pruefe((await hash()) === '#/stadt', 'Taste 6 führt in die Stadt');
-  // Anschlagbrett liegt im Markt-Panorama rechts (x 1548–1822): hinscrollen, dann auf ein Plakat klicken
-  for (let i = 0; i < 8; i++) {
-    await b.taste('ArrowRight');
-    await warte(120);
-  }
-  await warte(500);
-  const plakat = await b.auswerten(`(() => { const e = document.querySelector('.raumbuehne [data-id^="plakat-"]'); if (!e) return null; const r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; })()`);
-  if (plakat) await b.klick(plakat[0], plakat[1]);
-  await warte(500);
-  pruefe((await fensterTitel()) === 'Anschlagbrett', 'Anschlagbrett öffnet sich');
-  pruefe(await b.auswerten(`!!document.querySelector('.fensterschicht .aussicht .einschaetzung') || document.querySelector('.fensterschicht')?.textContent.includes('keine Wettbewerbe')`),
-    'Anschlagbrett zeigt vor der Nennung Gegnerfeld und Einschätzung');
-  await b.taste('Escape');
-
-  // Händlerhof: über das leere Gehege links im Markt, angebotene Drachen groß, zurück mit Esc
-  for (let i = 0; i < 8; i++) {
-    await b.taste('ArrowLeft');
-    await warte(120);
-  }
-  await warte(500);
-  pruefe((await b.auswerten(`document.querySelectorAll('.raumbuehne .objekt.figur.drache').length`)) === 0, 'auf der Stadt-Übersicht stehen keine winzigen Drachen');
-  await ueber(300, 760);
-  pruefe((await status()).includes('Händlerhof') || (await status()).includes('Gehege'), `Statuszeile am Gehege: „${await status()}“`);
-  await klickeBuehne(300, 760);
-  await warte(1500);
-  pruefe((await hash()) === '#/haendlerhof', 'Klick auf das Gehege betritt den Händlerhof');
-  const rieke = await treffer('haendlerin', 'Rieke');
-  pruefe(rieke !== null, `Statuszeile bei der Händlerin: „${await status()}“`);
-  const angebot = Number(/(\d+) Drachen? im Angebot/.exec(await status())?.[1] ?? 0);
-  for (let i = 0; i < 20 && (await b.auswerten(`document.querySelectorAll('.objekt.figur.drache').length`)) < Math.min(4, angebot); i++) await warte(500);
-  pruefe((await b.auswerten(`document.querySelectorAll('.objekt.figur.drache').length`)) === Math.min(4, angebot), `im Gehege stehen die ${angebot} angebotenen Drachen`);
-  await b.taste('Escape');
-  await warte(1500);
-  pruefe((await hash()) === '#/stadt', 'Esc führt vom Händlerhof zurück auf den Markt');
-
-  // Tastatur: Tab auf den ersten Hotspot, H hebt alle hervor
+  // Tastatur: Tab auf den ersten Hotspot, H hebt alle hervor, A zeigt den Halt
   await b.auswerten(`document.activeElement?.blur()`);
   await b.taste('Tab', 'Tab');
   await b.taste('Tab', 'Tab');
@@ -198,15 +619,31 @@ try {
   pruefe(fokus.length > 0, `Tab erreicht Bedienelemente: „${fokus.slice(0, 60)}“`);
   await b.taste('h');
   pruefe(await b.auswerten(`document.querySelector('.raumbuehne').classList.contains('alle-zeigen')`), 'Taste H hebt alle Hotspots hervor');
-  await foto('6-hotspots');
   await b.taste('h');
+  await b.taste('a');
+  await warte(300);
+  pruefe(['Halt', 'Die Zeit läuft'].includes(await fensterTitel()), 'Taste A zeigt, was ansteht');
+  await b.taste('Escape');
   await b.taste('Escape');
   await warte(1500);
   pruefe((await hash()) === '#/hof', 'Esc führt aus der Stadt zur Übersicht');
+}
+
+try {
+  if (!nurZucht) await jahrDurchlauf();
+  await zuchtDurchlauf();
 } catch (e) {
   fehler++;
   console.log('FEHL', e.message);
 }
+console.log('     Zähler:', JSON.stringify(zaehler));
+pruefe(zaehler.zucht >= 2, `Zucht-Durchlauf: Eier entschieden und Kinderstube vermittelt (${zaehler.zucht})`);
+if (!nurZucht) pruefe(zaehler.festtage >= 2, `mindestens zwei Festtage ausgetragen (${zaehler.festtage})`);
+if (!nurZucht) pruefe(zaehler.selbst >= 2 && zaehler.personal >= 2, `selbst geführte (${zaehler.selbst}) und vom Personal geführte Starts (${zaehler.personal})`);
+if (!nurZucht) pruefe(zaehler.minispiel >= 1, 'ein echtes Minispiel (Testmodus)');
+if (!nurZucht) pruefe(zaehler.namen >= 1, `Schlupf mit Namensgebung (${zaehler.namen})`);
+if (!nurZucht) pruefe(zaehler.ausflug >= 1 && zaehler.technik >= 1 && zaehler.schau >= 1 && zaehler.brutpflege >= 1, 'jeder besondere Tag einmal');
+if (!nurZucht) pruefe(zaehler.plan >= 4, `Plan der Jahreszeit bestätigt (${zaehler.plan}×)`);
 const meldungen = b.konsole.filter((z) => /error|Ausnahme/i.test(z));
 pruefe(meldungen.length === 0, `keine Fehler in der Konsole${meldungen.length ? `: ${meldungen.join(' | ')}` : ''}`);
 await b.schliessen();

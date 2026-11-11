@@ -36,12 +36,16 @@ export function stufeText(p: Pick<PersonalKandidat, 'rolle' | 'stufe'>): string 
   return p.rolle === 'coach' ? `Skill ${p.stufe} von 10` : `Stufe ${p.stufe} von 3 (${['', 'Anfänger', 'Geselle', 'Experte'][p.stufe] ?? ''})`;
 }
 
-/** Absätze und Aufzählungen eines Brieftexts (Absätze durch Leerzeilen, Aufzählungen mit „– “). */
-export function briefAbsaetze(text: string): ({ art: 'absatz'; text: string } | { art: 'liste'; kopf: string | null; punkte: string[] })[] {
+/**
+ * Absätze und Aufzählungen eines Brieftexts (Absätze durch Leerzeilen, Aufzählungen mit „– “). Einfache Zeilenumbrüche
+ * in einem Absatz bleiben als `zeilen` erhalten – z. B. der Briefschluss („Herzliche Grüße aus Heiligenbronn“, darunter
+ * der Name).
+ */
+export function briefAbsaetze(text: string): ({ art: 'absatz'; text: string; zeilen: string[] } | { art: 'liste'; kopf: string | null; punkte: string[] })[] {
   return text.split(/\n\s*\n/).map((block) => {
     const zeilen = block.split('\n');
     const punkte = zeilen.filter((z) => z.startsWith('– ')).map((z) => z.slice(2));
-    if (punkte.length === 0) return { art: 'absatz' as const, text: block };
+    if (punkte.length === 0) return { art: 'absatz' as const, text: block, zeilen };
     const kopf = zeilen.filter((z) => !z.startsWith('– ')).join(' ').trim();
     return { art: 'liste' as const, kopf: kopf || null, punkte };
   });

@@ -1,4 +1,7 @@
-<!-- Feinmechaniker (Stadt): Geräte im Schaufenster kaufen; sie werden im Labor bzw. Bruthaus aufgestellt. -->
+<!--
+  Feinmechaniker (Stadt): Geräte im Schaufenster kaufen; sie werden im Labor bzw. Bruthaus aufgestellt. Geräte, die
+  Gene oder Anlagen lesen, zeigen mit der Schierlampe ihren Bereich schon im Ei.
+-->
 <script lang="ts">
   import { GERAETE, belegteStellplaetze, kapazitaet, kaufeGeraet, pruefeGeraetekauf } from '@drachen/kern';
   import Fenster from './Fenster.svelte';
@@ -10,6 +13,8 @@
 
   let { schliessen }: { schliessen: () => void } = $props();
   const s = $derived(spiel.stand);
+  /** Geräte, die erst seit dem Block Zucht im Angebot sind (Platzhalterbild im Labor). */
+  const neu = new Set(['knochenleuchte', 'musterlinse', 'skelettspiegel']);
 </script>
 
 <Fenster breite="breit" titel="Feinmechaniker Zahnrad & Sohn" untertitel="Labor: {belegteStellplaetze(s)} von {kapazitaet(s, 'labor')} Stellplätzen belegt" onschliessen={schliessen}>
@@ -19,7 +24,7 @@
     {#each Object.values(GERAETE) as g (g.id)}
       {@const da = s.geraete.includes(g.id)}
       <li class="zeile">
-        <span><strong>{g.name}</strong><br /><span class="klein">{g.zeigt}</span><br /><span class="klein leise">{g.ort === 'labor' ? `${g.stellplaetze} Stellplätze im Labor` : 'steht im Bruthaus'}</span></span>
+        <span><strong>{g.name}</strong><br /><span class="klein">{g.zeigt}</span><br /><span class="klein leise">{g.ort === 'labor' ? `${g.stellplaetze} ${g.stellplaetze === 1 ? 'Stellplatz' : 'Stellplätze'} im Labor` : 'steht im Bruthaus'}{g.amEi && g.id !== 'schierlampe' ? ' · mit der Schierlampe auch am Ei' : ''}{neu.has(g.id) ? ' · neu im Angebot' : ''}</span></span>
         {#if da}
           <span class="abzeichen moos"><Piktogramm name="haken" /> vorhanden</span>
         {:else}

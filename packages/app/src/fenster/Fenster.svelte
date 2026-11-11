@@ -3,7 +3,7 @@
   - pergament: Dokumente (Steckbrief, Ausbau, Ei)
   - holz: Werkzeuge (Futterplan, Thermometer, Geräte, Minispiele)
   - buch: Zuchtbuch, Lebensbuch, Notizbuch, Ahnengalerie
-  - brief: Ereignisse (Wochenbrief, Urkunde, Post)
+  - brief: Ereignisse (Bericht über den Zeitraum, Urkunde, Bindungsmoment, Post)
   Mit `portraet` wird es ein Dialog: links das Porträt der Figur, rechts Text und Antworten.
 -->
 <script lang="ts">

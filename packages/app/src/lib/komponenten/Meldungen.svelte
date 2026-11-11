@@ -26,7 +26,7 @@
   .meldungen {
     position: fixed;
     right: var(--a4);
-    /* über der Leiste, damit „Woche beenden“ frei bleibt */
+    /* über der Leiste, damit „Weiter“ frei bleibt */
     bottom: 5.5rem;
     z-index: 20;
     display: grid;

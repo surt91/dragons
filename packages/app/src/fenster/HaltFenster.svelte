@@ -1,0 +1,157 @@
+<!--
+  Halt (nach „Weiter“, Hinweis in der Leiste, Taste A): warum die Zeit angehalten hat – die Anlässe des Halts (wichtigste
+  zuerst, je mit einem Knopf an den richtigen Ort) und der Bericht über den Zeitraum seit dem letzten Halt
+  (Ereignisse je Woche, Ausgaben). Der Brief über den Zeitraum zählt damit als gelesen.
+-->
+<script lang="ts">
+  import { type HaltArt, haltInfo, kalender, markiereGelesen } from '@drachen/kern';
+  import { untrack } from 'svelte';
+  import Fenster from './Fenster.svelte';
+  import Piktogramm from '../lib/komponenten/Piktogramm.svelte';
+  import { spiel } from '../lib/spiel.svelte.ts';
+  import { oberflaeche } from '../lib/oberflaeche.svelte.ts';
+  import { haltZiel, istOffen } from '../lib/halte.ts';
+  import { formatGold, jahreszeitName } from '../lib/texte.ts';
+
+  let { schliessen }: { schliessen: () => void } = $props();
+  const s = $derived(spiel.stand);
+  const info = $derived(haltInfo(s));
+  const datum = $derived(kalender(s.woche));
+  /** Bericht dieses Halts: aus „Weiter“ (bis zur aktuellen Woche), sonst nichts (nach dem Laden steht er im Brief). */
+  const bericht = $derived(spiel.bericht && spiel.bericht.bis === s.woche ? spiel.bericht : null);
+  const brief = $derived(bericht?.briefId ? s.post.find((b) => b.id === bericht.briefId) : s.post.findLast((b) => b.art === 'zeitraum' && b.woche === s.woche));
+  /** Ereignisse: mit Halt der ganze Zeitraum, beim Einzelschritt ohne Halt nur diese Woche. */
+  const ereignisse = $derived.by(() => {
+    if (!bericht) return [];
+    const liste = bericht.briefId ? bericht.ereignisse : bericht.wochenberichte.flatMap((w) => w.ereignisse.map((e) => ({ ...e, woche: w.woche })));
+    return liste.filter((e) => e.art !== 'jahreszeit');
+  });
+  const mehrereWochen = $derived(new Set(ereignisse.map((e) => e.woche)).size > 1);
+
+  $effect(() => {
+    const b = brief;
+    if (b && !b.gelesen) untrack(() => spiel.tue((st) => markiereGelesen(st, b.id)));
+  });
+
+  const SYMBOL: Readonly<Record<HaltArt, string>> = {
+    festtag: 'pokal', jahreszeit: 'kalender', verpaarung: 'herz', gelege: 'ei', schlupf: 'ei', namenGeben: 'stift',
+    phasenwechsel: 'drache', erwachsen: 'drache', zuchtreif: 'drache', kinderstube: 'drache', brief: 'buch', farbschlag: 'farbe',
+    warnung: 'warnung', abschied: 'buch', bindungsmoment: 'herzVoll',
+  };
+  const ERGEBNIS_SYMBOL: Record<string, string> = {
+    schlupf: 'ei', taubesEi: 'ei', eiAbgegeben: 'ei', schlupfbrief: 'buch', wettbewerb: 'pokal', warnung: 'warnung', mangel: 'warnung',
+    insolvenz: 'warnung', tagewerk: 'herz', besondererTag: 'stern', bindung: 'herzVoll', abschied: 'buch', markt: 'waage', kosten: 'muenze',
+    entdeckung: 'auge', notizbuch: 'buch', phasenwechsel: 'drache', kinderstube: 'drache', zuchtbuch: 'buch', mutation: 'stern', neuesJahr: 'kalender',
+  };
+  const wochenText = (n: number) => (n === 1 ? 'einer Woche' : `${n} Wochen`);
+  const untertitel = $derived(bericht ? `nach ${wochenText(Math.max(1, bericht.wochen))}` : `${jahreszeitName(datum.jahreszeit)}, Woche ${datum.wocheImJahr}`);
+</script>
+
+<Fenster art="pergament" breite="breit" titel={info.halte.length ? 'Halt' : 'Die Zeit läuft'} untertitel="{jahreszeitName(datum.jahreszeit)}, Woche {datum.wocheImJahr}, Jahr {datum.jahr} · {untertitel}" onschliessen={schliessen}>
+  {#if info.halte.length > 0}
+    <h3 class="erste">Jetzt steht an</h3>
+    <ul class="liste-schlicht anlaesse">
+      {#each info.halte as h (h.schluessel)}
+        {@const ziel = haltZiel(s, h)}
+        {@const offen = istOffen(h)}
+        <li class:offen class:erledigt={h.entscheidung && !offen}>
+          <span class="symbol"><Piktogramm name={SYMBOL[h.art]} groesse="1.5rem" /></span>
+          <span>
+            {h.text}
+            <span class="marken klein">
+              {#if h.entscheidung && !offen}<span class="abzeichen moos"><Piktogramm name="haken" /> erledigt</span>
+              {:else if h.entscheidung}<span class="abzeichen glut">Entscheidung</span>
+              {:else}<span class="abzeichen">Nachricht</span>{/if}
+              {#if h.dringend && offen}<span class="abzeichen glut"><Piktogramm name="uhr" /> dringend</span>{/if}
+            </span>
+          </span>
+          <button class="knopf klein" class:leise={!offen} type="button" onclick={() => oberflaeche.gehe(ziel)}>{ziel.knopf}</button>
+        </li>
+      {/each}
+    </ul>
+  {:else}
+    <p>Nichts hält die Zeit an. Mit „Weiter“ läuft sie bis zum nächsten Anlass – einem Festtag, einem Ei, dem Beginn der Jahreszeit.</p>
+  {/if}
+
+  {#if bericht}
+    <h3>{bericht.briefId ? (bericht.wochen > 1 ? `Was in den letzten ${bericht.wochen} Wochen geschah` : 'Was diese Woche geschah') : 'Was diese Woche geschah'}</h3>
+    {#if ereignisse.length === 0}
+      <p class="leise">Eine ruhige Zeit, nichts Besonderes.</p>
+    {:else}
+      <ul class="liste-schlicht ereignisse">
+        {#each ereignisse as e, i (i)}
+          <li>
+            <Piktogramm name={ERGEBNIS_SYMBOL[e.art] ?? 'info'} />
+            <span>{#if mehrereWochen}<strong class="woche">Woche {kalender(e.woche).wocheImJahr}:</strong> {/if}{e.text}</span>
+          </li>
+        {/each}
+      </ul>
+    {/if}
+    <p class="reihe klein geld">
+      <span class="abzeichen"><Piktogramm name="muenze" /> Ausgaben {formatGold(bericht.finanzen.ausgaben)}</span>
+      <span class="abzeichen">Futter {formatGold(bericht.finanzen.futter)} · Unterhalt {formatGold(bericht.finanzen.unterhalt)} · Personal {formatGold(bericht.finanzen.personal)}</span>
+      <span class="abzeichen see">In der Truhe {formatGold(s.gestuet.geld)}</span>
+    </p>
+  {:else if brief}
+    <p class="klein leise">Der Bericht über den Zeitraum liegt in der Post: „{brief.betreff}“.</p>
+  {/if}
+
+  {#snippet fuss()}
+    {#if brief}<button class="knopf leise" type="button" onclick={() => oberflaeche.oeffne({ art: 'brief', briefId: brief.id })}><Piktogramm name="buch" /> Bericht als Brief</button>{/if}
+    <button class="knopf leise" type="button" onclick={() => oberflaeche.oeffne({ art: 'jahreszeit' })}><Piktogramm name="kalender" /> Plan der Jahreszeit</button>
+    <button class="knopf" type="button" onclick={schliessen}>Schließen</button>
+  {/snippet}
+</Fenster>
+
+<style>
+  .erste {
+    margin-top: 0;
+  }
+  .anlaesse li {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    gap: 0.8rem;
+    align-items: center;
+    padding: 0.5rem 0.7rem;
+    border-radius: 8px;
+    background: rgb(255 250 238 / 0.4);
+    border: 1px solid rgb(110 80 40 / 0.2);
+  }
+  .anlaesse li.offen {
+    background: rgb(255 236 180 / 0.8);
+    border-color: var(--gold);
+  }
+  .anlaesse li.erledigt {
+    opacity: 0.8;
+  }
+  .marken {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 0.3rem;
+    margin-left: 0.4rem;
+    vertical-align: middle;
+  }
+  .symbol {
+    color: var(--glut-tief);
+  }
+  .ereignisse {
+    gap: 0.25rem;
+  }
+  .ereignisse li {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 0.5rem;
+    align-items: start;
+  }
+  .ereignisse :global(svg) {
+    margin-top: 0.15rem;
+    color: var(--tinte-leise);
+  }
+  .woche {
+    font-weight: 600;
+    color: var(--tinte-leise);
+  }
+  .geld {
+    margin-top: 0.8rem;
+  }
+</style>

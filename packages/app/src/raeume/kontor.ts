@@ -1,12 +1,12 @@
 /**
- * Kontor: Schreibtisch mit Poststapel (Höhe = ungelesene Briefe), Wandkalender (Woche beenden, Termine),
- * Pokalschrank mit jedem gewonnenen Pokal, Truhe (Finanzen), Regal (Zuchtnotizbuch, Ahnengalerie), Wandkarte (Stadt),
- * Fenster mit der Jahreszeit.
+ * Kontor: Schreibtisch mit Poststapel (Höhe = ungelesene Briefe) und dem Zuchtbuch, Wandkalender („Weiter“, Festtage, Plan der
+ * Jahreszeit), Standardtafel (die grüne Tafel), Pokalschrank mit jedem gewonnenen Pokal, Truhe (Finanzen), Regal
+ * (Zuchtnotizbuch, Ahnengalerie), Wandkarte (Stadt), Fenster mit der Jahreszeit.
  *
  * Poststapel und Kalender sind gemalt: der Stapel in drei Höhen (`kontor/post-wenig|mittel|viel`), der Kalender als
  * Abreißkalender, auf dessen leeres Blatt die Woche gedruckt wird.
  */
-import { gebaeudeInfo, gebaeudeStufe, kalender, pokale, ungelesenePost } from '@drachen/kern';
+import { ZUCHTBUCH, freieZuchtbuchPlaetze, gebaeudeInfo, gebaeudeStufe, kalender, naechsterFesttag, pokale, ungelesenePost } from '@drachen/kern';
 import { fenster, zumRaum } from '../lib/fenster.ts';
 import { bild, gibtBild } from './bilder.ts';
 import { KONTOR_VARIANTEN } from './daten/kontor.ts';
@@ -53,9 +53,18 @@ export function aufbauenKontor(k: RaumKontext, v: Variante): Szene {
       schatten: { breite: 0.9, hoehe: 0.12, deckung: 0.4 }, platzhalter: true, hotspot: postHotspot,
     });
   }
+  // Zuchtbuch auf dem Schreibtisch (vor der Fläche des Schreibtischs, damit es eigens anklickbar ist)
+  const za = anker(v, 'zuchtbuch');
+  const eingetragen = ZUCHTBUCH.plaetze - freieZuchtbuchPlaetze(s);
+  objekte.push(requisite({
+    id: 'zuchtbuch', anker: 'zuchtbuch', x: za.x, y: za.y, schatten: { breite: 0.8, hoehe: 0.1, deckung: 0.4 },
+    hotspot: { text: `Zuchtbuch: deine Linie, ${eingetragen} von ${ZUCHTBUCH.plaetze} Plätzen eingetragen – aufschlagen`, aktion: fenster({ art: 'zuchtbuch' }), zeiger: 'benutzen' },
+  }, { typ: 'buch' }, (za.h ?? 100) * 0.8, za.h ?? 100, 'requisiten/lebensbuch'));
   flaechen.push({ id: 'schreibtisch', punkte: flaeche(v, 'schreibtisch'), hotspot: postHotspot });
 
-  const kalenderText = `Wandkalender: Jahr ${datum.jahr}, Woche ${datum.wocheImJahr} – Termine und Woche beenden`;
+  const festtag = naechsterFesttag(s.woche);
+  const bis = festtag.woche - s.woche;
+  const kalenderText = `Wandkalender: Woche ${datum.wocheImJahr}, ${festtag.name} ${bis === 0 ? 'diese Woche' : `in ${anzahl(bis, 'Woche', 'Wochen')}`} – Weiter, Plan der Jahreszeit`;
   const ka = anker(v, 'kalender');
   const kalenderHotspot = { text: kalenderText, aktion: fenster({ art: 'kalender' }), zeiger: 'benutzen' as const };
   if (gibtBild('kontor/abreisskalender')) {
@@ -101,12 +110,13 @@ export function aufbauenKontor(k: RaumKontext, v: Variante): Szene {
 
   flaechen.push({ id: 'truhe', punkte: flaeche(v, 'truhe'), hotspot: { text: `Truhe: ${gold(s.gestuet.geld)} – Finanzen`, aktion: fenster({ art: 'finanzen' }), zeiger: 'benutzen' } });
   flaechen.push({ id: 'regal', punkte: flaeche(v, 'regal'), hotspot: { text: 'Bücherregal: Zuchtnotizbuch und Ahnengalerie', aktion: fenster({ art: 'notizbuch' }), zeiger: 'benutzen' } });
+  flaechen.push({ id: 'standardtafel', punkte: flaeche(v, 'standardtafel'), hotspot: { text: 'Standardtafel: der Idealdrache jeder Art und dein Vergleich', aktion: fenster({ art: 'standardtafel' }), zeiger: 'ansehen' } });
   flaechen.push({ id: 'wandkarte', punkte: flaeche(v, 'wandkarte'), hotspot: { text: 'Wandkarte – in die Stadt reisen', aktion: zumRaum('stadt'), zeiger: 'gehen' } });
   flaechen.push({ id: 'ausgang', punkte: flaeche(v, 'ausgang'), hotspot: { text: 'Hinaus zur Übersicht', aktion: zumRaum('hof'), zeiger: 'gehen' } });
 
   const info = gebaeudeInfo(s, 'kontor');
   return {
-    ...grundSzene('kontor', v, s, `Kontor · ${info.stufenName}`, 'Das Kontor: Post, Kalender, Pokale und die Truhe mit dem Gold.'),
+    ...grundSzene('kontor', v, s, `Kontor · ${info.stufenName}`, 'Das Kontor: Post, Zuchtbuch, Wandkalender, Standardtafel, Pokale und die Truhe mit dem Gold.'),
     objekte, flaechen, schilder,
   };
 }

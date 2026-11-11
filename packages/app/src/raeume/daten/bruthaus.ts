@@ -5,7 +5,9 @@
  * sie Feuerbecken, Eierkiste und Pult nicht verdecken.
  *
  * Anker: `nest-i` (Mitte der Nest-Unterkante; das Ei liegt in der Mulde), `lager-i` (ungebrütete Eier auf der
- * Eierkiste), `feuer` (Flammen im Feuerbecken), `thermometer`, `schierlampe` (auf dem Wandbord).
+ * Eierkiste), `feuer` (Flammen im Feuerbecken), `thermometer`, `schierlampe` (auf dem Wandbord), `kinderstube`
+ * (Schild an der rechten Wand, bis die Kinderstube gemalt ist), `kinderstube-1`, `kinderstube-2` (Jungtiere an der
+ * rechten Wand, mit Tiefe weiter hinten; der zweite Platz gilt ab dem Brutgewölbe).
  * Flächen: `paarungsbuch` (Pult), `eierkiste`, `feuerbecken`, `ausgang`.
  */
 import { istPlatzhalter } from '../bilder.ts';
@@ -34,6 +36,9 @@ const AUSSTATTUNG = {
   feuer: { x: 800, y: 560, b: 210, h: 240 },
   thermometer: { x: 1018, y: 532, b: 60, h: 296 },
   schierlampe: { x: 290, y: 434, h: 175 },
+  kinderstube: { x: 1330, y: 330, b: 260, h: 150 },
+  'kinderstube-1': { x: 1150, y: 590, tiefe: 0.42 },
+  'kinderstube-2': { x: 975, y: 604, tiefe: 0.4 },
 } as const;
 
 export const BRUTHAUS_1: Variante = {

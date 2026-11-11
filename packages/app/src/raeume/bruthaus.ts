@@ -1,12 +1,14 @@
 /**
  * Bruthaus: Nester mit Eiern (Schalenfarbe aus den Genen) und Schlüpflingen, ungebrütete Eier auf der Eierkiste,
- * Feuerbecken und Thermometer (folgen der Temperatur), Schierlampe falls gekauft, Pult mit dem Paarungsbuch.
+ * Feuerbecken und Thermometer (folgen der Temperatur), Schierlampe falls gekauft, Pult mit dem Paarungsbuch, die
+ * Kinderstube: bis sie gemalt ist, ein Schild an der Wand und die Jungtiere, die dort aufwachsen, an der Wand dahinter
+ * (Anker `kinderstube-i`, etwas weiter hinten als die Nester).
  *
  * Feuer und Thermometer sind gemalt: Flammen in drei Stärken nach dem Temperaturbereich (je Stärke mehrere
  * Einzelbilder, die weich flackern; bei „wenig Bewegung“ ruhig), das Thermometer mit gemaltem Gehäuse und einer
  * gemalten Säule, die bis zur Temperatur sichtbar ist. Schlüpflinge folgen der Raumklasse `brut` (drachenmassstab.ts).
  */
-import { BRUT, GERAETE, eiAussehen, gebaeudeInfo, gebaeudeStufe, unterbringung } from '@drachen/kern';
+import { BRUT, GERAETE, eiAussehen, gebaeudeInfo, gebaeudeStufe, kinderstubeInfo, unterbringung } from '@drachen/kern';
 import { fenster, zumRaum } from '../lib/fenster.ts';
 import { gibtBild } from './bilder.ts';
 import { BRUTHAUS_VARIANTEN } from './daten/bruthaus.ts';
@@ -53,7 +55,7 @@ export function eiText(stand: RaumKontext['stand'], eiId: string): string {
   if (!e) return 'Ei';
   const eltern = `${stand.drachen[e.mutter]?.rufname ?? '?'} × ${stand.drachen[e.vater]?.rufname ?? '?'}`;
   if (e.zustand === 'nest') return `Ei von ${eltern} im Nest, schlüpft ${wochen((e.schlupfWoche ?? stand.woche) - stand.woche)}`;
-  return `Ungebrütetes Ei von ${eltern}, verdirbt ${wochen(e.gelegt + BRUT.lagerWochen - stand.woche - 1)}`;
+  return `Ungebrütetes Ei von ${eltern}, geht ${wochen(e.gelegt + BRUT.lagerWochen - stand.woche - 1)} an einen Halter`;
 }
 
 export function aufbauenBruthaus(k: RaumKontext, v: Variante): Szene {
@@ -172,12 +174,42 @@ export function aufbauenBruthaus(k: RaumKontext, v: Variante): Szene {
     });
   }
 
+  // Kinderstube: bis sie gemalt ist, ein Schild an der Wand mit den Jungtieren (ohne Box bis zum Erwachsenwerden)
+  const ks = kinderstubeInfo(s);
+  const ka = anker(v, 'kinderstube');
+  const faellig = ks.tiere.filter((t) => t.entscheidungFaellig).length;
+  const ksPlaetze = ankerReihe(v, 'kinderstube');
+  u.kinderstube.forEach((id, i) => {
+    const a = ksPlaetze[i];
+    const d = id ? s.drachen[id] : undefined;
+    const t = id ? ks.tiere.find((x) => x.drachenId === id) : undefined;
+    if (!a || !d) return;
+    const pose = drachenPose(d, s.woche, false, 'nest');
+    objekte.push({
+      art: 'drache', id: `drache-${d.id}`, anker: `kinderstube-${i + 1}`, drachenId: d.id, aussehen: drachenAussehen(s, d.id), pose, x: a.x, y: a.y,
+      massstab: massstabFuer(v, d, a), ausrichten: 'mitte', schatten: { breite: 0.9, hoehe: 0.12, deckung: 0.35 },
+      hotspot: {
+        text: `${kurzname(d)} in der Kinderstube ${posenText(pose)}${t?.entscheidungFaellig ? ' – erwachsen, Entscheidung fällig' : t ? ` – noch ${anzahl(t.wochenBisErwachsen, 'Woche', 'Wochen')} bis erwachsen` : ''}`,
+        aktion: fenster({ art: 'kinderstube', drachenId: d.id }), zeiger: 'ansehen',
+      },
+    });
+  });
+  const bewohner = ks.tiere.map((t) => kurzname(s.drachen[t.drachenId]!)).join(', ');
+  const ksHotspot = {
+    text: `Kinderstube: ${ks.tiere.length ? bewohner : 'leer'}${faellig ? ' – erwachsen, Entscheidung fällig' : ''} (${ks.tiere.length} von ${ks.plaetze} ${ks.plaetze === 1 ? 'Platz' : 'Plätzen'})`,
+    aktion: fenster({ art: 'kinderstube' }), zeiger: 'ansehen' as const,
+  };
+  schilder.push({
+    id: 'kinderstube', x: ka.x, y: ka.y, text: 'Kinderstube', klein: ks.tiere.length ? `${bewohner}${faellig ? ' · erwachsen!' : ''}` : `${ks.plaetze - ks.frei} von ${ks.plaetze} belegt`,
+    art: faellig ? 'warnung' : 'holz', hotspot: ksHotspot,
+  });
+
   flaechen.push({ id: 'paarungsbuch', punkte: flaeche(v, 'paarungsbuch'), hotspot: { text: 'Paarungsbuch – Verpaarung planen', aktion: fenster({ art: 'paarung' }), zeiger: 'benutzen' } });
   flaechen.push({ id: 'ausgang', punkte: flaeche(v, 'ausgang'), hotspot: { text: 'Hinaus zur Übersicht', aktion: zumRaum('hof'), zeiger: 'gehen' } });
 
   const info = gebaeudeInfo(s, 'bruthaus');
   return {
-    ...grundSzene('bruthaus', v, s, `${info.stufenName} · ${t} °C`, 'Das Bruthaus: Klicke auf ein Ei, das Thermometer oder das Paarungsbuch.'),
+    ...grundSzene('bruthaus', v, s, `${info.stufenName} · ${t} °C`, 'Das Bruthaus: Klicke auf ein Ei, das Thermometer, das Paarungsbuch oder die Kinderstube.'),
     objekte, flaechen, schilder,
   };
 }

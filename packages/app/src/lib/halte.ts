@@ -1,0 +1,127 @@
+/**
+ * Halte nach „Weiter“ (ADR 0013) aus Sicht der Oberfläche (rein, testbar): wohin ein Halt führt, was davon noch offen
+ * ist (Hinweis in der Leiste) und wann „Weiter“ besser nachfragt.
+ *
+ * Der Kern liefert mit `haltInfo` die Anlässe des letzten Anhaltens samt `erledigt` – der Festtag ist erledigt, sobald
+ * kein weiterer eigener Drache mehr genannt werden kann und kein selbst geführter Start mehr auf das Minispiel wartet
+ * (`festtagErledigt`).
+ */
+import { type Halt, type HaltEintrag, type Spielstand, festtag, haltInfo, nennungen, offenerSelbstStart } from '@drachen/kern';
+import type { FensterAuftrag, RaumId } from './fenster.ts';
+
+/** Ziel eines Halts: Raum (mit Parameter) und bzw. oder Fenster, dazu die Beschriftung des Knopfs. */
+export interface HaltZiel {
+  readonly raum?: RaumId;
+  readonly parameter?: string;
+  readonly fenster?: FensterAuftrag;
+  readonly knopf: string;
+}
+
+const name = (stand: Spielstand, id: string | undefined): string => {
+  const d = id ? stand.drachen[id] : undefined;
+  return d ? (d.benannt ? d.rufname : 'den Schlüpfling') : 'den Drachen';
+};
+
+/** Lebt der Drache noch im Gestüt (Stall, Bruthaus, Kinderstube, Sonnenwiese)? */
+const imGestuet = (stand: Spielstand, id: string | undefined): boolean => {
+  const d = id ? stand.drachen[id] : undefined;
+  return !!d && (d.status === 'stall' || d.status === 'ruhestand');
+};
+
+/** Wohin ein Halt führt (`ort` und IDs aus dem Kern). */
+export function haltZiel(stand: Spielstand, h: Halt): HaltZiel {
+  switch (h.ort) {
+    case 'jahreszeitplan':
+      return { fenster: { art: 'jahreszeit' }, knopf: 'Plan der Jahreszeit' };
+    case 'anschlagbrett':
+      return { raum: 'stadt', fenster: { art: 'anschlagbrett' }, knopf: 'Zum Anschlagbrett' };
+    case 'kinderstube':
+      if (h.art === 'namenGeben' && h.drachenId) return { raum: 'bruthaus', fenster: { art: 'name', drachenId: h.drachenId }, knopf: 'Namen geben' };
+      return { raum: 'bruthaus', fenster: h.drachenId ? { art: 'kinderstube', drachenId: h.drachenId } : { art: 'kinderstube' }, knopf: h.art === 'kinderstube' ? 'Entscheiden' : 'Zur Kinderstube' };
+    case 'bruthaus':
+      if (h.eiId) return { raum: 'bruthaus', fenster: { art: 'ei', eiId: h.eiId }, knopf: 'Zum Ei' };
+      if (h.art === 'namenGeben' && h.drachenId) return { raum: 'bruthaus', fenster: { art: 'name', drachenId: h.drachenId }, knopf: 'Namen geben' };
+      return { raum: 'bruthaus', knopf: 'Ins Bruthaus' };
+    case 'box':
+      if (!imGestuet(stand, h.drachenId)) return { raum: 'stall', knopf: 'Zum Stall' };
+      if (h.art === 'verpaarung') return { raum: 'bruthaus', fenster: { art: 'paarung', mutter: h.drachenId! }, knopf: 'Paarungsbuch' };
+      if (h.art === 'namenGeben') return { raum: 'box', parameter: h.drachenId!, fenster: { art: 'name', drachenId: h.drachenId! }, knopf: 'Namen geben' };
+      return { raum: 'box', parameter: h.drachenId!, knopf: `Zu ${name(stand, h.drachenId)}` };
+    case 'post':
+      if (h.art === 'bindungsmoment' && h.briefId) return { fenster: { art: 'bindungsmoment', briefId: h.briefId }, knopf: 'Moment ansehen' };
+      if (h.briefId) return { fenster: { art: 'brief', briefId: h.briefId }, knopf: h.art === 'brief' ? 'Schlupfbrief lesen' : 'Brief lesen' };
+      return { fenster: { art: 'post' }, knopf: 'Zur Post' };
+    case 'verbandshaus':
+      return { raum: 'stadt', fenster: { art: 'farbschlag' }, knopf: 'Farbschlag anmelden' };
+    case 'kontor':
+      return { raum: 'kontor', fenster: { art: 'finanzen' }, knopf: 'Finanzen ansehen' };
+    case 'stall':
+      return { raum: 'stall', knopf: 'Zum Stall' };
+  }
+}
+
+/** Ist ein Halt noch offen (Entscheidung nicht getroffen)? Nachrichten sind nie offen. */
+export function istOffen(h: HaltEintrag): boolean {
+  return h.entscheidung && !h.erledigt;
+}
+
+/** Noch offene Entscheidungen des aktuellen Halts, wichtigste zuerst. */
+export function offeneHalte(stand: Spielstand): HaltEintrag[] {
+  return haltInfo(stand).halte.filter(istOffen);
+}
+
+/** Ein Anlass, bei dem „Weiter“ besser nachfragt, mit dem Grund in Worten. */
+export interface Rueckfrage {
+  readonly halt: HaltEintrag;
+  readonly text: string;
+}
+
+/**
+ * Wann „Weiter“ nachfragt: Der Plan der Jahreszeit ist noch nicht bestätigt, am Festtag ist noch niemand genannt
+ * (obwohl jemand starten könnte), oder der selbst geführte Start wartet noch auf das Minispiel (sonst führt ihn das
+ * Personal). Alles andere geht ohne Nachfrage weiter.
+ */
+export function rueckfragen(stand: Spielstand): Rueckfrage[] {
+  const liste: Rueckfrage[] = [];
+  for (const h of haltInfo(stand).halte) {
+    if (!istOffen(h)) continue;
+    if (h.art === 'jahreszeit') liste.push({ halt: h, text: 'Der Plan der Jahreszeit ist noch nicht bestätigt.' });
+    if (h.art === 'festtag' && h.festtagId) {
+      const selbst = offenerSelbstStart(stand, h.festtagId);
+      const start = selbst !== null ? stand.wettbewerb.offeneStarts.find((x) => x.id === selbst) : undefined;
+      if (start) {
+        liste.push({ halt: h, text: `Den Start von ${name(stand, start.drachenId)} wolltest du selbst führen – sonst übernimmt ihn das Personal (ohne Bindung).` });
+      } else if (nennungen(stand, h.festtagId).starts.length === 0) {
+        liste.push({ halt: h, text: 'Heute ist Festtag, und noch ist kein Drache genannt.' });
+      }
+    }
+  }
+  return liste;
+}
+
+/** Kurzer Text eines Halts für die Leiste (ohne Satzende, höchstens etwa 40 Zeichen). */
+export function haltKurz(stand: Spielstand, h: Halt): string {
+  switch (h.art) {
+    case 'festtag': return h.festtagId ? `Festtag: ${festtagName(h.festtagId)}` : 'Festtag';
+    case 'jahreszeit': return 'Plan der Jahreszeit';
+    case 'verpaarung': return `${name(stand, h.drachenId)}: Verpaarung`;
+    case 'gelege': return 'Ein Ei wartet';
+    case 'schlupf': return 'Schlupf';
+    case 'namenGeben': return 'Namen geben';
+    case 'kinderstube': return `${name(stand, h.drachenId)}: Kinderstube`;
+    case 'brief': return 'Schlupfbrief';
+    case 'farbschlag': return 'Farbschlag anmeldbar';
+    case 'warnung': return 'Warnung';
+    case 'abschied': return 'Abschied';
+    case 'bindungsmoment': return 'Bindungsmoment';
+    case 'phasenwechsel': case 'erwachsen': case 'zuchtreif': return name(stand, h.drachenId);
+  }
+}
+
+function festtagName(id: string): string {
+  try {
+    return festtag(id).name;
+  } catch {
+    return id;
+  }
+}

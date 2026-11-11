@@ -1,8 +1,10 @@
 /**
  * Boxansicht eines eigenen Drachen: der Drache groß (Pose nach Zustand, Raumklasse `box` in drachenmassstab.ts), Porträt im Rahmen, Namensschild mit
- * Rosetten, Steckbrief (Pergament), Lebensbuch, Bürste, Ball und Sattel für die Tagewerke, Trog mit dem Futterplan.
+ * Rosetten, Steckbrief (Pergament), Lebensbuch, Bürste, Ball und Sattel für die Zuwendung (Schwerpunkte der Jahreszeit
+ * und besondere Tage: Bürste – Pflegen und Schauvorbereitung, Ball – Spielen und Ausflug, Sattel – Training und Technik),
+ * Trog mit dem Futterplan. Schlüpflinge und Jungtiere der Kinderstube sieht man im Nest.
  */
-import { lebensphase, pokale, sichtbareInfo, TAGEWERKE_JE_WOCHE } from '@drachen/kern';
+import { besondereTage, lebensphase, pokale, sichtbareInfo } from '@drachen/kern';
 import { fenster, zumRaum, type RaumId } from '../lib/fenster.ts';
 import { BOX_NEST, BOX_STALL, BOX_VARIANTEN, BOX_WIESE } from './daten/box.ts';
 import {
@@ -22,7 +24,7 @@ function ortVon(k: RaumKontext): { variante: Variante; zurueck: RaumId } {
   const d = k.parameter ? k.stand.drachen[k.parameter] : undefined;
   if (!d) return { variante: BOX_STALL, zurueck: 'stall' };
   if (d.status === 'ruhestand') return { variante: BOX_WIESE, zurueck: 'hof' };
-  if (lebensphase(d, k.stand.woche) === 'schluepfling') return { variante: BOX_NEST, zurueck: 'bruthaus' };
+  if (lebensphase(d, k.stand.woche) === 'schluepfling' || d.kinderstube) return { variante: BOX_NEST, zurueck: 'bruthaus' };
   return { variante: BOX_STALL, zurueck: 'stall' };
 }
 
@@ -68,10 +70,11 @@ export function aufbauenBox(k: RaumKontext, v: Variante): Szene {
     hotspot: { text: `Porträt von ${name} – Steckbrief`, aktion: fenster({ art: 'steckbrief', drachenId: d.id }), zeiger: 'ansehen' },
   });
 
-  const geplant = s.tagewerke.geplant.filter((t) => t.ziel === d.id).length;
-  const frei = TAGEWERKE_JE_WOCHE - s.tagewerke.geplant.length;
+  const info = sichtbareInfo(s, d.id);
+  const tage = besondereTage(s).uebrig;
+  const schwerpunkte = info.schwerpunkte.length ? `Schwerpunkte: ${info.schwerpunkte.join(', ')}` : 'noch kein Schwerpunkt';
   const zuwendung = (taetigkeit: 'pflegen' | 'spielen' | 'trainieren', text: string) => ({
-    text: `${text} – ${geplant > 0 ? `${anzahl(geplant, 'Tagewerk', 'Tagewerke')} für ${name} geplant` : `${anzahl(frei, 'Tagewerk', 'Tagewerke')} frei`}`,
+    text: `${text} – ${schwerpunkte}; ${anzahl(tage, 'besonderer Tag', 'besondere Tage')} übrig`,
     aktion: fenster({ art: 'zuwendung', zielId: d.id, taetigkeit }), zeiger: 'benutzen' as const,
   });
   const gegenstand = (id: 'pergament' | 'lebensbuch' | 'buerste' | 'ball' | 'sattel', hotspot: Objekt['hotspot']) => {
@@ -84,9 +87,9 @@ export function aufbauenBox(k: RaumKontext, v: Variante): Szene {
   gegenstand('pergament', { text: `Steckbrief von ${name}`, aktion: fenster({ art: 'steckbrief', drachenId: d.id }), zeiger: 'ansehen' });
   gegenstand('lebensbuch', { text: `Lebensbuch von ${name} (${anzahl(d.lebensbuch.length, 'Eintrag', 'Einträge')})`, aktion: fenster({ art: 'steckbrief', drachenId: d.id, reiter: 'lebensbuch' }), zeiger: 'ansehen' });
   if (eigen) {
-    gegenstand('buerste', zuwendung('pflegen', `Bürste: ${name} pflegen`));
-    gegenstand('ball', zuwendung('spielen', `Ball: mit ${name} spielen`));
-    gegenstand('sattel', zuwendung('trainieren', `Sattel: ${name} selbst trainieren`));
+    gegenstand('buerste', zuwendung('pflegen', `Bürste: ${name} pflegen, Schauvorbereitung`));
+    gegenstand('ball', zuwendung('spielen', `Ball: mit ${name} spielen, Ausflug`));
+    gegenstand('sattel', zuwendung('trainieren', `Sattel: ${name} trainieren, Technik üben`));
   }
 
   if (v.anker['trog'] && d.status === 'stall') {
@@ -100,7 +103,6 @@ export function aufbauenBox(k: RaumKontext, v: Variante): Szene {
 
   const sa = anker(v, 'schild');
   const rosetten = pokale(s, d.id).map((p) => p.art);
-  const info = sichtbareInfo(s, d.id);
   const schildHotspot = { text: d.benannt ? `Namensschild: ${d.name} – umbenennen` : `${name} braucht einen Namen`, aktion: fenster({ art: 'name', drachenId: d.id }), zeiger: 'benutzen' as const };
   if (gibtBild('stall/namensschild')) {
     // gemaltes Messingschild wie an der Boxtür (Mitte auf dem Anker); die Rosetten hängen im Stall an der Tür
@@ -123,7 +125,7 @@ export function aufbauenBox(k: RaumKontext, v: Variante): Szene {
 
   const titel = d.benannt ? `${d.name}` : name;
   return {
-    ...grundSzene('box', v, s, titel, `${name}: ${info.bindung.name}, ${stimmungName(d)}. Bürste, Ball und Sattel vergeben Tagewerke.`),
+    ...grundSzene('box', v, s, titel, `${name}: ${info.bindung.name}, ${stimmungName(d)}. Bürste, Ball und Sattel: Zuwendung und besondere Tage.`),
     objekte, flaechen, schilder,
   };
 }

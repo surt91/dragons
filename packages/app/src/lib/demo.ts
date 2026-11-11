@@ -1,25 +1,37 @@
 /**
  * Vorführstände für Aufnahmen, Tests und das Ausprobieren der Räume (`?demo=…`), deterministisch aus dem Kern
- * gebaut. Sie werden nie gespeichert.
+ * gebaut – mit der Schleife „Plan der Jahreszeit → Weiter → Halt“. Sie werden nie gespeichert.
  *
- * - `start`: neues Spiel (Paar und Ei, Lehrgen)
- * - `schlupf`: zwei Wochen später – der erste Schlüpfling liegt unbenannt im Nest
- * - `ausgebaut`: etwa ein Vierteljahr später – ausgebaute Gebäude, alle Geräte, Personal, Händlerkauf,
- *   Wettbewerbe mit Pokalen, ein neues Gelege (ein Ei im Nest, eines in der Eierkiste), ungelesene Post und ein
- *   offener Start am Anschlagbrett
+ * - `start`: neues Spiel (Paar und Ei, Lehrgen), Halt „Jahreszeit“ mit dem Vorschlag für den Plan
+ * - `schlupf`: zwei Wochen später (ein Tag Brutpflege am Ei) – der erste Schlüpfling liegt unbenannt im Nest
+ * - `kinderstube`: zwei Wochen nach dem Schlupf – das benannte Jungtier wächst in der Kinderstube auf
+ * - `ausgebaut`: gut ein halbes Jahr später – ausgebaute Gebäude, alle Geräte, Personal, Händlerkauf, Festtage mit
+ *   Pokalen (je ein Start selbst geführt, die anderen vom Personal), ein neues Gelege (ein Ei im Nest, eines in der
+ *   Eierkiste), ungelesene Post; es ist Festtag, ein selbst geführter Start ist genannt und wartet aufs Minispiel
+ * - `erwachsen`: das Jungtier der Kinderstube ist erwachsen – die Entscheidung (behalten, vermitteln, verkaufen) steht an
+ * - `zucht`: knapp zwei Jahre Zucht (Jahr 2, Woche 21): alles ausgebaut, alle acht Geräte, Gelege mit Deckrüden,
+ *   Rückdeckung und eigenen Männchen, Eier zu Hause und bei Haltern, ein Zuchtbuch mit Einträgen, behaltene Töchter und
+ *   vermittelte Söhne,
+ *   ein frischer, ungelesener Schlupfbrief und ein neues Gelege mit mehreren Eiern in der Eierkiste (Vergleich am Ei)
  */
 import {
-  type Spielstand, type Wochenbericht, baueAus, beendeWoche, benenneDrache, bereiteStartVor, bruteAus, kaufeDrache,
-  kaufeGeraet, istZuchtreif, lebensphase, markiereGelesen, neuesSpiel, planeTagewerk, pruefeKauf, pruefeStart,
-  pruefeVerpaarung, stallDrachen, stellePersonalEin, veranstaltungenInWoche, verpaareDrachen, werteStartAus,
+  GERAETE, type GeraetId, type PartnerArt, type Spielstand, type Zeitraumbericht, baueAus, behalteJungtier, benenneDrache,
+  bereiteStartVor, bestaetigeZuwendung, bruteAus, bruthausInfo, deckkatalog, eigeneDrachen, festtagInWoche, freieBoxen,
+  freieZuchtbuchPlaetze, gibEiAb, kaufeDrache, kaufeGeraet, istZuchtreif, kinderstubeInfo, lebensphase, markiereGelesen, naechsteWoche,
+  neuesSpiel, pflegeBrut, pruefeAusbrueten, pruefeEintragung, pruefeKauf, pruefeStart, pruefeVerpaarung, setzeSchwerpunkt, stallDrachen,
+  stellePersonalEin, trageInZuchtbuchEin, verpaareDrachen, vermittleDrache, werteStartAus, zuchtbuch, zuwendungsplan,
 } from '@drachen/kern';
 
-export type DemoName = 'start' | 'schlupf' | 'ausgebaut';
+export type DemoName = 'start' | 'schlupf' | 'kinderstube' | 'erwachsen' | 'ausgebaut' | 'zucht';
+
+const DEMO_NAMEN: readonly DemoName[] = ['start', 'schlupf', 'kinderstube', 'erwachsen', 'ausgebaut', 'zucht'];
 
 export const DEMO_SEED = 4711;
+/** Seed des Vorführstands `zucht` (Gründerin mit Gelegen aus zwei Eiern). */
+export const ZUCHT_SEED = 1;
 
 export function istDemo(name: string): name is DemoName {
-  return name === 'start' || name === 'schlupf' || name === 'ausgebaut';
+  return (DEMO_NAMEN as readonly string[]).includes(name);
 }
 
 const reich = (s: Spielstand, geld: number): Spielstand => ({ ...s, gestuet: { ...s.gestuet, geld: Math.max(s.gestuet.geld, geld) } });
@@ -35,60 +47,83 @@ function versuche(s: Spielstand, f: (s: Spielstand) => Spielstand): Spielstand {
 
 interface Demo {
   stand: Spielstand;
-  bericht: Wochenbericht | null;
+  bericht: Zeitraumbericht | null;
 }
 
-function woche(s: Spielstand): { stand: Spielstand; bericht: Wochenbericht } {
-  return beendeWoche(s);
+/** Eine Woche weiter (wie „Nur eine Woche“); der Plan der Jahreszeit wird vorher bestätigt. */
+function woche(s: Spielstand): { stand: Spielstand; bericht: Zeitraumbericht } {
+  const r = naechsteWoche(bestaetigeZuwendung(s));
+  return { stand: r.stand, bericht: r.bericht };
 }
 
 function start(): Demo {
   return { stand: neuesSpiel(DEMO_SEED), bericht: null };
 }
 
-function schlupf(): Demo {
-  let s = neuesSpiel(DEMO_SEED);
+function schlupf(seed: number = DEMO_SEED): Demo {
+  let s = bestaetigeZuwendung(neuesSpiel(seed));
   const ei = Object.keys(s.eier)[0];
-  if (ei) s = versuche(s, (x) => planeTagewerk(x, { taetigkeit: 'brutpflege', ziel: ei }));
+  if (ei) s = versuche(s, (x) => pflegeBrut(x, ei).stand);
   let r = woche(s);
   r = woche(r.stand);
   return { stand: r.stand, bericht: r.bericht };
 }
 
-/** Wettbewerbe der Woche: die stärksten startberechtigten Drachen nennen, gut spielen. */
-function wettbewerbe(s0: Spielstand): Spielstand {
+/** Unbenannte Drachen benennen (Funkel, Glimmer, …). */
+function benenne(s0: Spielstand): Spielstand {
   let s = s0;
-  for (const v of veranstaltungenInWoche(s.woche)) {
-    for (const d of stallDrachen(s).filter((x) => pruefeStart(s, v.id, x.id) === null).slice(0, 2)) {
-      const r = (() => {
-        try {
-          return bereiteStartVor(s, v.id, d.id);
-        } catch {
-          return null;
-        }
-      })();
-      if (!r) continue;
-      s = versuche(r.stand, (x) => werteStartAus(x, r.vorbereitung.start.id, 0.92).stand);
-    }
+  const namen = ['Funkel', 'Glimmer', 'Zunder', 'Ember', 'Asche', 'Flimmer', 'Lohe', 'Kohle', 'Ruß', 'Docht', 'Fackel', 'Zinder', 'Bernstein', 'Talg'];
+  for (const d of stallDrachen(s).filter((x) => !x.benannt)) {
+    const name = namen.find((n) => !Object.values(s.drachen).some((x) => x.rufname === n));
+    if (name) s = versuche(s, (x) => benenneDrache(x, d.id, name));
+  }
+  return s;
+}
+
+function kinderstube(): Demo {
+  let { stand: s } = schlupf();
+  s = benenne(s);
+  // ein freier Schwerpunkt für den Schlüpfling: spielen
+  const jung = stallDrachen(s).find((d) => lebensphase(d, s.woche) === 'schluepfling');
+  const frei = zuwendungsplan(s).plaetze.find((p) => !p.schwerpunkt);
+  if (jung && frei) s = versuche(s, (x) => setzeSchwerpunkt(x, frei.platz, { taetigkeit: 'spielen', ziel: jung.id }));
+  let r = woche(s);
+  r = woche(r.stand);
+  return { stand: r.stand, bericht: r.bericht };
+}
+
+/** Festtag dieser Woche: bis zu drei Drachen nennen, den ersten selbst führen (gut gespielt), die anderen das Personal. */
+function festtag(s0: Spielstand): Spielstand {
+  let s = s0;
+  const f = festtagInWoche(s.woche);
+  if (!f) return s;
+  for (const d of eigeneDrachen(s)) {
+    const v = f.veranstaltungen.find((x) => pruefeStart(s, x.id, d.id) === null);
+    if (!v) continue;
+    s = versuche(s, (x) => bereiteStartVor(x, v.id, d.id).stand);
+  }
+  for (const start of s.wettbewerb.offeneStarts.filter((x) => x.festtag === f.id)) {
+    s = versuche(s, (x) => werteStartAus(x, start.id, start.fuehrung === 'selbst' ? 0.92 : 'coach').stand);
   }
   return s;
 }
 
 function ausgebaut(): Demo {
   let { stand: s, bericht } = schlupf();
-  for (const d of stallDrachen(s)) if (!d.benannt) s = versuche(s, (x) => benenneDrache(x, d.id, 'Funkel'));
+  s = benenne(s);
   s = reich(s, 12000);
   for (const g of ['stall', 'labor', 'bruthaus', 'kontor', 'stall'] as const) s = versuche(s, (x) => baueAus(x, g));
   for (const g of ['messstand', 'pigmentprisma', 'erbfolgeAbakus', 'blutprobenkasten', 'schierlampe'] as const) s = versuche(s, (x) => kaufeGeraet(x, g));
   for (const p of ['tieraerztin-hella', 'talentspaeher-rudi', 'flugjockey-wendel']) s = versuche(s, (x) => stellePersonalEin(x, p));
   for (const a of s.markt.angebot.slice(0, 2)) if (pruefeKauf(s, a.id) === null) s = versuche(s, (x) => kaufeDrache(x, a.id));
 
-  // Bis die Legepause der Mutter vorbei ist: Wochen mit Zuwendung und Wettbewerben
-  for (let i = 0; i < 40 && s.woche < 14; i++) {
+  // Bis zum Herbstmarkt (Woche 17): Wochen mit Zuwendung und Festtagen
+  for (let i = 0; i < 40 && s.woche < 16; i++) {
     s = reich(s, 4000);
-    s = wettbewerbe(s);
+    s = festtag(s);
     const jung = stallDrachen(s).find((d) => lebensphase(d, s.woche) !== 'adult');
-    if (jung) s = versuche(s, (x) => planeTagewerk(x, { taetigkeit: 'spielen', ziel: jung.id }));
+    const frei = zuwendungsplan(s).plaetze.find((p) => !p.schwerpunkt);
+    if (jung && frei) s = versuche(s, (x) => setzeSchwerpunkt(x, frei.platz, { taetigkeit: 'spielen', ziel: jung.id }));
     const r = woche(s);
     s = r.stand;
     bericht = r.bericht;
@@ -109,22 +144,167 @@ function ausgebaut(): Demo {
       if (v) t = versuche(t, (x) => verpaareDrachen(x, m.id, v.id).stand);
     }
     s = t;
-    if (Object.values(t.eier).length >= 2) break;
+    if (Object.values(t.eier).filter((e) => e.zustand === 'gelagert').length >= 2) break;
   }
   const gelagert = Object.values(s.eier).filter((e) => e.zustand === 'gelagert');
   if (gelagert.length > 1) s = versuche(s, (x) => bruteAus(x, gelagert[0]!.id));
 
-  // Tagewerke dieser Woche, Post: nur die letzten Briefe ungelesen
-  const [erster, zweiter] = stallDrachen(s);
-  if (erster) s = versuche(s, (x) => planeTagewerk(x, { taetigkeit: 'pflegen', ziel: erster.id }));
-  if (zweiter) s = versuche(s, (x) => planeTagewerk(x, { taetigkeit: 'spielen', ziel: zweiter.id }));
+  // Post: nur die letzten Briefe ungelesen
   for (const b of s.post.slice(0, -3)) if (!b.gelesen) s = markiereGelesen(s, b.id);
-  // ein offener Start für das Anschlagbrett (selbst spielen oder Coach)
-  for (const v of veranstaltungenInWoche(s.woche)) {
-    const d = stallDrachen(s).find((x) => pruefeStart(s, v.id, x.id) === null);
-    if (d) s = versuche(s, (x) => bereiteStartVor(x, v.id, d.id).stand);
+  // Festtag: ein selbst geführter Start wartet am Anschlagbrett aufs Minispiel
+  const f = festtagInWoche(s.woche);
+  if (f) {
+    const d = stallDrachen(s).find((x) => f.veranstaltungen.some((v) => pruefeStart(s, v.id, x.id) === null));
+    const v = d ? f.veranstaltungen.find((x) => pruefeStart(s, x.id, d.id) === null) : undefined;
+    if (d && v) s = versuche(s, (x) => bereiteStartVor(x, v.id, d.id, { fuehrung: 'selbst' }).stand);
   }
   return { stand: s, bericht };
 }
 
-export const DEMOS: Readonly<Record<DemoName, () => Demo>> = { start, schlupf, ausgebaut };
+/** Das Jungtier der Kinderstube wird erwachsen: Die Entscheidung steht an (eine Box ist frei). */
+function erwachsen(): Demo {
+  let { stand: s, bericht } = kinderstube();
+  for (let i = 0; i < 16 && !kinderstubeInfo(s).tiere.some((t) => t.entscheidungFaellig); i++) {
+    const r = woche(s);
+    s = r.stand;
+    bericht = r.bericht;
+  }
+  return { stand: s, bericht };
+}
+
+/** Mögliche Väter in der gewünschten Reihenfolge der Arten (eigene Männchen, Rückdecker, Deckrüden). */
+function vaeter(s: Spielstand, arten: readonly PartnerArt[]): string[] {
+  return arten.flatMap((a) => (a === 'deckrued' ? deckkatalog(s).map((d) => d.id)
+    : a === 'rueckdeckung' ? zuchtbuch(s).filter((e) => e.rueckdecker).map((e) => e.id)
+      : stallDrachen(s).filter((d) => d.geschlecht === 'maennlich').map((d) => d.id)));
+}
+
+/** Der erste Vater, mit dem es jetzt ginge. */
+function partner(s: Spielstand, mutter: string, arten: readonly PartnerArt[]): string | undefined {
+  return vaeter(s, arten).find((id) => pruefeVerpaarung(s, mutter, id) === null);
+}
+
+/**
+ * Verpaart ein Weibchen, bis ein Gelege mit mindestens `mindestens` Eiern entsteht. Der Zufall hängt am Zähler im
+ * Spielstand; weitere Versuche verschieben ihn deterministisch. Gelingt nichts, bleibt der Stand.
+ */
+function gelege(s0: Spielstand, mutter: string, arten: readonly PartnerArt[], mindestens = 1): { stand: Spielstand; eier: string[] } {
+  const v = partner(s0, mutter, arten);
+  if (!v) return { stand: s0, eier: [] };
+  for (let versuch = 0; versuch < 30; versuch++) {
+    const t: Spielstand = { ...s0, zufall: { ...s0.zufall, zaehler: s0.zufall.zaehler + versuch } };
+    try {
+      const r = verpaareDrachen(t, mutter, v);
+      if (r.ergebnis.eier.length >= mindestens) return { stand: r.stand, eier: r.ergebnis.eier.map((e) => e.id) };
+    } catch {
+      break;
+    }
+  }
+  return { stand: s0, eier: [] };
+}
+
+/** Zuchtreife eigene Weibchen im Stall. */
+const stuten = (s: Spielstand): string[] =>
+  stallDrachen(s).filter((d) => d.geschlecht === 'weiblich' && !d.kinderstube && istZuchtreif(d, s.woche)).map((d) => d.id);
+
+/** Gelagerte Eier versorgen: je Gelege das erste ins Nest (wenn frei), die übrigen an Halter. */
+function versorgeEier(s0: Spielstand): Spielstand {
+  let s = s0;
+  const gesehen = new Set<string>();
+  for (const e of bruthausInfo(s).eier.filter((x) => x.zustand === 'gelagert')) {
+    const schluessel = `${e.mutter.id}:${e.vater.id}:${e.gelegt}`;
+    if (!gesehen.has(schluessel) && pruefeAusbrueten(s, e.id) === null) s = versuche(s, (x) => bruteAus(x, e.id));
+    else s = versuche(s, (x) => gibEiAb(x, e.id).stand);
+    gesehen.add(schluessel);
+  }
+  return s;
+}
+
+/** Schlupfbriefe bis zur Woche `bis` eintragen (bei vollem Buch weicht der älteste Eintrag) und als gelesen markieren. */
+function schlupfbriefeEintragen(s0: Spielstand, bis: number): Spielstand {
+  let s = s0;
+  for (const b of s.post.filter((x) => x.art === 'schlupfbrief' && !x.gelesen && x.woche <= bis)) {
+    const id = b.drachenId;
+    if (id) {
+      const ersetzt = freieZuchtbuchPlaetze(s) <= 0 ? s.zucht.zuchtbuch[0] : undefined;
+      if (pruefeEintragung(s, id, ersetzt) === null) s = versuche(s, (x) => trageInZuchtbuchEin(x, id, ersetzt ? { ersetzt } : {}));
+    }
+    s = markiereGelesen(s, b.id);
+  }
+  return s;
+}
+
+/**
+ * Knapp zwei Jahre Zucht über die Kernfunktionen, so wie ein Spieler sie über die Oberfläche spielen würde – fest aus
+ * dem Seed. Am Ende: Halterbriefe der Woche 21, ein frischer Schlupfbrief (Ei zwei Wochen vorher an einen Halter) und
+ * ein neues Gelege mit mehreren Eiern in der Eierkiste.
+ */
+function zucht(): Demo {
+  const ZIEL = 24 + 20; // Jahr 2, Woche 21
+  // eigener Seed: Bei 4711 legt die Gründerin nur Gelege mit einem Ei – zum Vergleichen am Ei braucht es mehr
+  let { stand: s, bericht } = schlupf(ZUCHT_SEED);
+  s = benenne(s);
+  s = reich(s, 30000);
+  for (const g of ['stall', 'stall', 'labor', 'labor', 'bruthaus', 'bruthaus', 'kontor'] as const) s = versuche(s, (x) => baueAus(x, g));
+  for (const g of Object.keys(GERAETE) as GeraetId[]) s = versuche(s, (x) => kaufeGeraet(x, g));
+  for (const p of ['tieraerztin-hella', 'talentspaeher-rudi', 'flugjockey-wendel']) s = versuche(s, (x) => stellePersonalEin(x, p));
+  const zukauf = s.markt.angebot.find((a) => a.drache.geschlecht === 'weiblich' && pruefeKauf(s, a.id) === null) ?? s.markt.angebot.find((a) => pruefeKauf(s, a.id) === null);
+  if (zukauf) s = versuche(s, (x) => kaufeDrache(x, zukauf.id));
+
+  for (let i = 0; i < 80 && s.woche < ZIEL - 2; i++) {
+    s = reich(s, 6000);
+    s = festtag(s);
+    s = benenne(s);
+    // Gelege, abwechselnd mit Deckrüden, eigenen Männchen und Rückdeckern – nicht mehr in den letzten Wochen
+    if (s.woche < ZIEL - 14) {
+      const folge: readonly PartnerArt[][] = [['deckrued', 'eigen'], ['eigen', 'deckrued'], ['rueckdeckung', 'deckrued', 'eigen']];
+      for (const m of stuten(s)) {
+        const g = gelege(s, m, folge[i % folge.length]!, 2);
+        s = g.eier.length ? g.stand : gelege(s, m, folge[i % folge.length]!).stand;
+      }
+    }
+    s = versorgeEier(s);
+    // Kinderstube: Töchter behalten (sie legen im zweiten Jahr), Söhne an Halter vermitteln (Rückdecker im Zuchtbuch)
+    for (const t of kinderstubeInfo(s).tiere.filter((x) => x.entscheidungFaellig)) {
+      const behalten = s.drachen[t.drachenId]?.geschlecht === 'weiblich' && freieBoxen(s) > 0;
+      s = behalten ? versuche(s, (x) => behalteJungtier(x, t.drachenId)) : versuche(s, (x) => vermittleDrache(x, t.drachenId).stand);
+    }
+    s = schlupfbriefeEintragen(s, ZIEL - 3);
+    const jung = stallDrachen(s).find((d) => lebensphase(d, s.woche) !== 'adult');
+    const frei = zuwendungsplan(s).plaetze.find((p) => !p.schwerpunkt);
+    if (jung && frei) s = versuche(s, (x) => setzeSchwerpunkt(x, frei.platz, { taetigkeit: 'spielen', ziel: jung.id }));
+    const r = woche(s);
+    s = r.stand;
+    bericht = r.bericht;
+  }
+
+  // Zwei Wochen vor dem Ende: ein Gelege mit einem Deckrüden, alle Eier an Halter (der frische Schlupfbrief)
+  const [erste, zweite] = stuten(s).filter((m) => partner(s, m, ['deckrued', 'eigen', 'rueckdeckung']));
+  if (erste) {
+    const g = gelege(s, erste, ['deckrued', 'eigen'], 1);
+    s = g.stand;
+    for (const e of g.eier) s = versuche(s, (x) => gibEiAb(x, e).stand);
+  }
+  for (let i = 0; i < 2; i++) {
+    s = reich(s, 6000);
+    s = festtag(s);
+    s = versorgeEier(s);
+    const r = woche(s);
+    s = r.stand;
+    bericht = r.bericht;
+  }
+  s = benenne(s);
+  // Das neue Gelege: mehrere Eier in der Eierkiste, zum Vergleichen
+  const mutter = (zweite && partner(s, zweite, ['rueckdeckung', 'deckrued', 'eigen']) ? zweite : undefined) ?? stuten(s).find((m) => partner(s, m, ['rueckdeckung', 'deckrued', 'eigen']));
+  if (mutter) {
+    let g = gelege(s, mutter, ['rueckdeckung', 'deckrued', 'eigen'], 3);
+    if (g.eier.length === 0) g = gelege(s, mutter, ['rueckdeckung', 'deckrued', 'eigen'], 2);
+    s = g.stand;
+  }
+  // Post: nur die letzten Briefe und der frische Schlupfbrief ungelesen
+  const neueste = new Set(s.post.slice(-4).map((b) => b.id));
+  for (const b of s.post) if (!b.gelesen && !neueste.has(b.id) && b.art !== 'schlupfbrief') s = markiereGelesen(s, b.id);
+  return { stand: s, bericht };
+}
+
+export const DEMOS: Readonly<Record<DemoName, () => Demo>> = { start, schlupf, kinderstube, erwachsen, ausgebaut, zucht };

@@ -1,12 +1,13 @@
 <!--
   Steckbrief (Boxansicht, Namensschild, Porträt) als Buch: Reiter Steckbrief (Werte, Wesen, Bindung, Eigenheiten,
-  Vorlieben, Zustand, Verkauf, Ruhestand), Lebensbuch, Gene und Abstammung. Zeigt nur, was der Spieler sehen kann
-  (`sichtbareInfo`).
+  Vorlieben, Zustand, Verkauf, Vermittlung an einen Halter, Ruhestand), Lebensbuch, Gene und Abstammung (mit Weg ins
+  Zuchtbuch). Zeigt nur, was der Spieler sehen kann (`sichtbareInfo`).
 -->
 <script lang="ts">
   import {
-    BESCHAEFTIGUNGEN, ERBKRANKHEITEN, FUTTER, GERAETE, LEISTUNGSATTRIBUTE, type LocusId, pruefeRuhestand, schickeInRuhestand,
-    sichtbareInfo, veranstaltung, verkaufeDrache, verkaufspreis, zuchtnotizbuch,
+    BESCHAEFTIGUNGEN, ERBKRANKHEITEN, FUTTER, GERAETE, LEISTUNGSATTRIBUTE, type LocusId, TECHNIK, VERMITTLUNG, zuchtRuf, pruefeRuhestand,
+    pruefeVermittlung, schickeInRuhestand, sichtbareInfo, veranstaltung, verkaufeDrache, verkaufspreis, vermittleDrache, vermittlungspreis,
+    zuchtnotizbuch,
   } from '@drachen/kern';
   import Fenster from './Fenster.svelte';
   import WertZeile from '../lib/komponenten/WertZeile.svelte';
@@ -38,6 +39,9 @@
   const genannt = $derived(s.wettbewerb.offeneStarts.some((x) => x.drachenId === drachenId));
   const genotypen = $derived(info ? (Object.entries(info.genotyp) as [LocusId, (typeof info.genotyp)[string]][]) : []);
   let verkaufFragen = $state(false);
+  let vermittelnFragen = $state(false);
+  /** Lebt im Gestüt (Stall, Nest, Kinderstube, Wiese): Vermittlung an einen Halter möglich (Prüfung im Kern). */
+  const imGestuet = $derived(info?.ort === 'box' || info?.ort === 'notunterbringung' || info?.ort === 'bruthaus' || info?.ort === 'kinderstube' || info?.ort === 'sonnenwiese');
 
   const WESEN = ['gelassenheit', 'mut', 'aggression', 'ehrgeiz', 'intelligenz'] as const;
   const ZUCHT = ['fruchtbarkeit', 'gelegegroesse', 'lebensdauer', 'brutpflege'] as const;
@@ -47,6 +51,13 @@
   ];
   const beschaeftigung = (b: string | null): string => (b ? (BESCHAEFTIGUNGEN as Record<string, { name: string } | undefined>)[b]?.name ?? b : '?');
   const futter = (f: string | null): string => (f ? FUTTER[f as keyof typeof FUTTER]?.name ?? f : '?');
+
+  function vermitteln(): void {
+    vermittelnFragen = false;
+    const name = info?.rufname;
+    const r = spiel.tueMit((st) => vermittleDrache(st, drachenId), (r) => `${name} lebt jetzt bei ${r.halter.name} in ${r.halter.ort} (${formatGold(r.erloes)}${r.rufAenderung > 0 ? `, Ruf +${r.rufAenderung}` : ''}).`);
+    if (r) oberflaeche.betrete('stall');
+  }
 
   function verkaufen(): void {
     verkaufFragen = false;
@@ -71,6 +82,10 @@
           <WertZeile name="Bindung: {info.bindung.name}" wert={{ art: 'exakt', wert: info.bindung.wert }} />
           <p class="klein">{info.bindung.naechsteStufeAb !== null ? `Nächste Stufe ab ${info.bindung.naechsteStufeAb}.` : 'Seelenband – die höchste Stufe.'} Stimmung: <strong>{info.stimmung.name}</strong>.</p>
           <p class="klein">Erfahrung: Schau {info.erfahrung.schau}, Rennen {info.erfahrung.rennen} (von 100).</p>
+          <p class="klein">Schwerpunkte der Jahreszeit: <strong>{info.schwerpunkte.length ? info.schwerpunkte.join(', ') : 'keiner'}</strong>{info.reitbar ? ' · lässt sich reiten' : ''}{info.begleiter ? ' · begleitet dich auf dem Hof' : ''}</p>
+          {#if info.techniken.length > 0}
+            <p class="klein">Techniken: {info.techniken.map((t) => (t.gelernt ? `${t.name} (gelernt)` : `${t.name} (${t.fortschritt} von ${TECHNIK.tage})`)).join(', ')}</p>
+          {/if}
           <h3>Eigenheiten</h3>
           {#if !info.eigenheiten.festgelegt}
             <p class="klein leise">Eigenheiten zeigen sich, wenn der Drache halbstark wird.</p>
@@ -108,7 +123,7 @@
         </section>
       </div>
       <div class="reihe aktionen">
-        {#if info.ort === 'box' || info.ort === 'notunterbringung' || info.ort === 'bruthaus'}
+        {#if info.ort === 'box' || info.ort === 'notunterbringung' || info.ort === 'bruthaus' || info.ort === 'kinderstube' || info.ort === 'sonnenwiese'}
           <button class="knopf" type="button" onclick={() => oberflaeche.oeffne({ art: 'zuwendung', zielId: drachenId })}><Piktogramm name="herz" /> Zuwendung</button>
         {/if}
         {#if imStall && info.plan}
@@ -127,6 +142,23 @@
               <Piktogramm name="waage" /> Verkaufen ({formatGold(verkaufspreis(s, drachenId))})
             </Aktionsknopf>
           {/if}
+        {/if}
+        {#if imGestuet}
+          {#if vermittelnFragen}
+            <span class="reihe" role="group" aria-label="Vermittlung bestätigen">
+              <span>{info.rufname} für {formatGold(vermittlungspreis(s, drachenId))} an einen Halter geben? {info.rufname} bleibt in deiner Linie.</span>
+              <button class="knopf" type="button" onclick={vermitteln}>Ja</button>
+              <button class="knopf leise" type="button" onclick={() => (vermittelnFragen = false)}>Nein</button>
+            </span>
+          {:else}
+            <Aktionsknopf art="leise" grund={pruefeVermittlung(s, drachenId)} onclick={() => (vermittelnFragen = true)}>
+              <Piktogramm name="person" /> An einen Halter ({formatGold(vermittlungspreis(s, drachenId))}{zuchtRuf(s, VERMITTLUNG.ruf).ruf > 0 ? `, Ruf +${zuchtRuf(s, VERMITTLUNG.ruf).ruf}` : ''})
+            </Aktionsknopf>
+          {/if}
+        {/if}
+        {#if info.ort === 'halter'}
+          <span class="klein">Lebt {info.halter ? `bei ${info.halter.name} in ${info.halter.ort}` : 'bei einem Halter'}.</span>
+          <button class="knopf leise" type="button" onclick={() => oberflaeche.oeffne({ art: 'zuchtbuch', drachenId })}><Piktogramm name="buch" /> Im Zuchtbuch</button>
         {/if}
       </div>
     {:else if reiter === 'lebensbuch'}
@@ -181,7 +213,8 @@
         {/each}
       </div>
       <p class="klein">Inzuchtkoeffizient: <strong>{formatAnteil(info.inzucht)}</strong> <span class="leise">– Anteil reinerbiger Gene durch gemeinsame Vorfahren. Hohe Werte schwächen Gesundheit und Symmetrie.</span></p>
-      <p class="klein leise">Kennzeichen {info.kennzeichen}{info.ort ? ` · wohnt: ${{ box: 'im Stall', notunterbringung: 'in der Notunterbringung', bruthaus: 'im Bruthaus', sonnenwiese: 'auf der Sonnenwiese' }[info.ort]}` : ''}</p>
+      <button class="knopf leise klein" type="button" onclick={() => oberflaeche.oeffne({ art: 'zuchtbuch', drachenId })}><Piktogramm name="buch" /> Linie im Zuchtbuch</button>
+      <p class="klein leise">Kennzeichen {info.kennzeichen}{info.ort ? ` · wohnt: ${{ box: 'im Stall', notunterbringung: 'in der Notunterbringung', bruthaus: 'im Bruthaus', kinderstube: 'in der Kinderstube', sonnenwiese: 'auf der Sonnenwiese', halter: info.halter ? `bei ${info.halter.name} in ${info.halter.ort}` : 'bei einem Halter' }[info.ort]}` : ''}</p>
     {/if}
   </Fenster>
 {:else}

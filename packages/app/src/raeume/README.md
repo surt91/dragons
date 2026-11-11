@@ -80,7 +80,26 @@ Namensschild. Jeder Drache schaut mit Hals und Kopf über seine Tür (`DrachenOb
 - **Notunterbringung:** Strohlager und Drache im Gang, gemaltes Warnschild `stall/warnschild` an der linken Stirnwand
   (Tinte: „Notunterbringung“, „n Tiere ohne Box“), die Zahl steht auch im Raumtitel.
 - **Klick:** Drache oder Tür → Boxansicht; Schild → Steckbrief bzw. Namen geben; Rosette → Steckbrief; Trog →
-  Futterplan; Schiefertafel → Wochenprogramm; Warnschild → Ausbau.
+  Futterplan; Schiefertafel → Plan der Jahreszeit; Warnschild → Ausbau.
+
+### Orte der neuen Fenster (Langzeit-Slice, ohne neue Bilder)
+
+Bis neue Raumbilder entstehen, sitzen die neuen Fenster an vorhandenen gemalten Dingen oder erscheinen als Platzhalter:
+
+| Fenster | Ort |
+|---|---|
+| Plan der Jahreszeit | Schiefertafel im Stall (Kreide: Jahreszeit, vergebene Schwerpunkte, übrige besondere Tage), Wandkalender im Kontor, Leiste (Rauten der besonderen Tage), Boxansicht |
+| Zuwendung, besondere Tage | Boxansicht: Bürste (Pflegen, Schauvorbereitung), Ball (Spielen, Ausflug), Sattel (Training, Technik üben); am Ei die Brutpflege |
+| Anschlagbrett, Startaussicht, Ergebnisse | Anschlagbrett in der Stadt (Aushänge: nächster und übernächster Festtag) |
+| Standardtafel | grüne Tafel im Kontor (Fläche `standardtafel`), Verbandshaus in der Stadt (Gespräch, siehe unten) |
+| Verbandshaus | Fläche `verbandshaus` in der Stadt → Gespräch mit der Schreiberin (Porträt-Platzhalter `portraets/verband`): Deckkatalog, Farbschläge, Standardtafel, Register des Zuchtbuchs |
+| Deckkatalog | Verbandshaus, Knopf im Paarungsbuch (Pult im Bruthaus), Menü |
+| Farbschläge | Verbandshaus, Knopf an der Standardtafel, Halt „Farbschlag anmeldbar“ |
+| Zuchtbuch | Buch auf dem Schreibtisch im Kontor (Anker `zuchtbuch`, gemaltes Buch `requisiten/lebensbuch`, bis ein eigenes Bild kommt), Archivregal im Labor (ersetzt das Stammbaum-Fenster), Taste Z, Schlupfbrief, Steckbrief |
+| Ei-Fenster (Vergleich des Geleges) | Eier in Nest und Eierkiste; nach einer Verpaarung öffnet es sich von selbst |
+| Kinderstube | Schild an der rechten Wand des Bruthauses (Anker `kinderstube`) und die Jungtiere selbst an der Wand dahinter (Anker `kinderstube-1`, `kinderstube-2` mit Tiefe, Raumklasse `brut`); Klick → Entscheidung |
+| Knochenleuchte, Musterlinse, Skelettspiegel | Labor, gezeichnete Platzhalter auf den Tischen (Anker `knochenleuchte`, `musterlinse`, `skelettspiegel`), bis `labor/<gerät>` im Manifest liegt |
+| Halt, Jahreswertung, Bindungsmoment | nur als Fenster (Leiste, Menü, Tasten A und J) |
 
 ## Manifest `bilder/manifest.json`
 
@@ -128,12 +147,12 @@ Schlüssel = Pfad ohne Endung relativ zu `bilder/` (z. B. `stall/stall-1`). Feld
 
 | Requisite | Bilder | Dynamik (Felder von `BildObjekt`) |
 |---|---|---|
-| Schiefertafel im Stall (Wochenprogramm) | `stall/schiefertafel` | `beschriftung` in Kreide (`schrift: 'kreide'`) auf der leeren Tafel |
+| Schiefertafel im Stall (Plan der Jahreszeit) | `stall/schiefertafel` | `beschriftung` in Kreide (`schrift: 'kreide'`) auf der leeren Tafel |
 | Namensschild an der Box (Stall, Boxansicht) | `stall/namensschild` | `beschriftung` in Gravur (`'gravur'`): Name und Art auf der leeren Messingplatte |
 | Warnschild der Notunterbringung | `stall/warnschild` | `beschriftung` in Tinte; nur bei Tieren ohne Box |
 | Trog an der Boxtür | `stall/tuertrog-<leer\|hammel\|fisch\|kohle\|erz\|beeren>` | Variante nach dem Futter laut Plan |
 | Aushänge am Anschlagbrett | `stadt/aushang-schau`, `stadt/aushang-rennen` | `beschriftung` im Holzschnitt-Druck (`'druck'`), leicht gedreht; das Brett ist im Hintergrund leer gemalt |
-| Abreißkalender im Kontor | `kontor/abreisskalender` | `beschriftung` (Woche, Jahr) auf dem leeren Blatt; deckt den gemalten Monatskalender ab |
+| Abreißkalender im Kontor | `kontor/abreisskalender` | `beschriftung` (Woche, Jahr) auf dem leeren Blatt; deckt den gemalten Monatskalender ab; Klick → Wandkalender („Weiter“, Festtage, Plan der Jahreszeit) |
 | Poststapel | `kontor/post-wenig`, `-mittel`, `-viel` | Variante nach ungelesenen Briefen (1–2, 3–5, ab 6; ohne Post kein Stapel) |
 | Feuer im Bruthaus | `bruthaus/flammen-<schwach\|mittel\|stark>` (+ `-2`, `-3`) | Stärke nach dem Temperaturdrittel; `flackern`: weitere Einzelbilder blenden weich darüber (bei „wenig Bewegung“ ruhig) |
 | Thermometer | `bruthaus/thermometer-leer` + `-voll` (deckungsgleich) | `fuellung`: die gemalte Säule ist bis zur Temperatur sichtbar |
@@ -243,5 +262,5 @@ Gemalt vorhanden (aus dem Spike): Übersicht Sommer/Herbst/Winter, Gebäude Stal
 ## Prüfen
 
 - `npx vitest run` – u. a. `test/raeume.test.ts` (Bilder vorhanden, Anker auf der Bühne, Boxen und Nester je Stufe, Szenen aus dem Spielstand), `test/buehne.test.ts` (Treffertest, Skalierung, Panorama, Posen, Schatten-Ebenen, Standlinien, Überlappungen)
-- `packages/app/werkzeuge/aufnehmen.sh` – Bildschirmfotos aller Räume nach `packages/app/screenshots/`
-- `node packages/app/werkzeuge/durchspielen.mjs` – Durchspiel-Test im Browser (Hover, Klick, Fenster, Woche, Namensgebung, Tastatur)
+- `packages/app/werkzeuge/aufnehmen.sh` – Bildschirmfotos aller Räume und Fenster nach `packages/app/screenshots/` (Vorschau-Server auf Port 4193, mit `PORT=…` änderbar); die Fenster der Zucht ab `50-…`
+- `node packages/app/werkzeuge/durchspielen.mjs [--fotos] [--nur-zucht]` – Durchspiel-Test im Browser: ein ganzes erstes Spieljahr über die Oberfläche (Plan der Jahreszeit, „Weiter“ über alle Halte, Festtage mit selbst geführtem und vom Personal geführtem Start, besondere Tage, Namensgebung, Tastatur), danach der Zucht-Durchlauf (Deckrüde, Eier vergleichen und entscheiden, Nachwuchs-Vorschau, Schlupfbrief ins Zuchtbuch, Kinderstube vermitteln, vorbereiteten Spielstand laden und „Weiter“); mit `--fotos` Aufnahmen ab `screenshots/30-…` und `70-…`

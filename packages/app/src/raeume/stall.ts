@@ -3,14 +3,14 @@
  * jeder Drache schaut mit Hals und Kopf über seine Halbtür (Boxtür-Pose: wach mit Blick nach links oder rechts,
  * dösend, fressend am Trog). An der Tür hängen das gemalte Namensschild, die Rosetten der Titel und der Trog mit dem
  * Futter laut Plan; eine freie Box bleibt dunkel und leer. Notunterbringung im Gang mit Warnschild, gemalte
- * Schiefertafel mit dem Wochenprogramm, Stallbursche und Coaches im Gang.
+ * Schiefertafel mit dem Plan der Jahreszeit (Schwerpunkte, besondere Tage), Stallbursche und Coaches im Gang.
  *
  * Die Drachen folgen dem zentralen Darstellungsmaßstab (drachenmassstab.ts, Raumklasse `nah`). Klick auf Drache oder
  * Tür öffnet die Boxansicht.
  */
 import {
-  AUFZUCHT, type Drache, freieTagewerke, gebaeudeInfo, gebaeudeStufe, KOSTEN, aussehenVon, lebensphase, pokale,
-  TAGEWERKE_JE_WOCHE, unterbringung,
+  AUFZUCHT, type Drache, JAHRESZEIT_NAMEN, SCHWERPUNKTE_JE_JAHRESZEIT, besondereTage, gebaeudeInfo, gebaeudeStufe, KOSTEN,
+  aussehenVon, lebensphase, pokale, unterbringung, zuwendungsplan,
 } from '@drachen/kern';
 import { tuerHoehe } from '@drachen/darstellung';
 import { fenster, zumRaum } from '../lib/fenster.ts';
@@ -189,12 +189,16 @@ export function aufbauenStall(k: RaumKontext, v: Variante): Szene {
     }
   }
 
-  // Gemalte Schiefertafel mit dem Wochenprogramm (Kreideschrift); ohne Bild ein gezeichneter Platzhalter
+  // Gemalte Schiefertafel mit dem Plan der Jahreszeit (Kreideschrift); ohne Bild ein gezeichneter Platzhalter
   const tafel = anker(v, 'tafel');
-  const frei = freieTagewerke(s);
-  const plaene = Object.keys(s.plaene).length;
-  const tafelHotspot = { text: `Schiefertafel: Wochenprogramm und Futterpläne – ${anzahl(frei, 'Tagewerk', 'Tagewerke')} frei`, aktion: fenster({ art: 'wochenprogramm' }), zeiger: 'benutzen' as const };
-  const kreide = [{ text: 'Tagewerke' }, { text: `${frei}/${TAGEWERKE_JE_WOCHE}`, gross: true, groesse: 1.9 }, { text: anzahl(plaene, 'Plan', 'Pläne') }];
+  const plan = zuwendungsplan(s);
+  const vergeben = SCHWERPUNKTE_JE_JAHRESZEIT - plan.frei;
+  const tage = besondereTage(s);
+  const tafelHotspot = {
+    text: `Schiefertafel: Plan der Jahreszeit – ${vergeben} von ${SCHWERPUNKTE_JE_JAHRESZEIT} Schwerpunkten vergeben, ${anzahl(tage.uebrig, 'besonderer Tag', 'besondere Tage')} übrig`,
+    aktion: fenster({ art: 'jahreszeit' }), zeiger: 'benutzen' as const,
+  };
+  const kreide = [{ text: JAHRESZEIT_NAMEN[plan.jahreszeit] }, { text: `${vergeben}/${SCHWERPUNKTE_JE_JAHRESZEIT}`, gross: true, groesse: 1.9 }, { text: `Tage: ${tage.uebrig}` }];
   if (gibtBild('stall/schiefertafel')) {
     objekte.push({
       art: 'bild', id: 'tafel', anker: 'tafel', bild: 'stall/schiefertafel', x: tafel.x, y: tafel.y, h: tafel.h ?? 170,
@@ -204,7 +208,7 @@ export function aufbauenStall(k: RaumKontext, v: Variante): Szene {
   } else {
     objekte.push({
       art: 'requisit', id: 'tafel', anker: 'tafel', x: tafel.x, y: tafel.y, b: tafel.b ?? 130, h: tafel.h ?? 104, schatten: false, platzhalter: true,
-      requisit: { typ: 'tafel', titel: 'Woche', zeilen: kreide.slice(1).map((z) => z.text) }, hotspot: tafelHotspot,
+      requisit: { typ: 'tafel', titel: kreide[0]!.text, zeilen: kreide.slice(1).map((z) => z.text) }, hotspot: tafelHotspot,
     });
   }
 

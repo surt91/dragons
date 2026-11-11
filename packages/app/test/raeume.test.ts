@@ -294,7 +294,7 @@ describe('Szenen aus dem Spielstand', () => {
     const sz = szeneFuer('labor', s);
     expect(ids(sz).filter((i) => i.startsWith('geraet-')).sort()).toEqual(['geraet-messstand', 'geraet-pigmentprisma']);
     expect(ids(sz)).toContain('person-tieraerztin-hella');
-    expect(sz.flaechen.filter((f) => f.id.startsWith('frei-'))).toHaveLength(2);
+    expect(sz.flaechen.filter((f) => f.id.startsWith('frei-'))).toHaveLength(Object.keys(LABOR_GERAETE).length - 2);
     // keine gezeichnete Tafel mehr: Die Belegung steht im Raumtitel, die Übersicht öffnet ein gemalter Gegenstand
     expect(ids(sz)).not.toContain('tafel');
     expect(sz.titel).toMatch(/von \d+ Stellplätzen/);

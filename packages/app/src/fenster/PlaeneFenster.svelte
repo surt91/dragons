@@ -1,11 +1,11 @@
 <!--
-  Wochenprogramm (Tafel im Stall, Leiste): Tagewerke der Woche, alle Pläne mit Versorgung, Standardpläne je
-  Lebensphase und Zuweisung der Drachen.
+  Futter- und Trainingspläne (Plan der Jahreszeit, Trog, Menü): alle Pläne mit Versorgung, Standardpläne je
+  Lebensphase und Zuweisung der Drachen. Die Zuwendung des Züchters steht im Plan der Jahreszeit.
 -->
 <script lang="ts">
   import {
-    type Disziplin, type Lebensphase, type Plan, TAETIGKEITEN, TAGEWERKE_JE_WOCHE, TRAINING, entfernePlan, entferneTagewerk,
-    freieTagewerke, kalender, lebensphase, setzeStandardplan, stallDrachen, versorgung, weisePlanZu, wieLetzteWoche,
+    type Disziplin, type Lebensphase, type Plan, TRAINING, entfernePlan, kalender, lebensphase, setzeStandardplan, stallDrachen,
+    versorgung, weisePlanZu,
   } from '@drachen/kern';
   import Fenster from './Fenster.svelte';
   import PlanEditor from './PlanEditor.svelte';
@@ -13,7 +13,6 @@
   import Piktogramm from '../lib/komponenten/Piktogramm.svelte';
   import Aktionsknopf from '../lib/komponenten/Aktionsknopf.svelte';
   import { spiel } from '../lib/spiel.svelte.ts';
-  import { oberflaeche } from '../lib/oberflaeche.svelte.ts';
   import { kurzname } from '../raeume/hilfen.ts';
   import { FUTTER_LISTE, LEBENSPHASEN_ALLE, jahreszeitName, phaseName } from '../lib/texte.ts';
 
@@ -22,47 +21,22 @@
   const jahreszeit = $derived(kalender(s.woche).jahreszeit);
   const drachen = $derived(stallDrachen(s).map((d) => ({ d, phase: lebensphase(d, s.woche) })));
   const plaene = $derived(Object.values(s.plaene));
-  let reiter = $state<'tagewerke' | 'plaene' | 'zuweisung'>('tagewerke');
+  let reiter = $state<'plaene' | 'zuweisung'>('plaene');
   let bearbeiten = $state<Plan | 'neu' | null>(null);
   let phase = $state<Lebensphase>('adult');
 
   const nutzer = (planId: string): number => drachen.filter(({ d, phase: p }) => (d.planId ?? s.standardPlaene[p]) === planId).length;
   const standardFuer = (planId: string): Lebensphase[] => LEBENSPHASEN_ALLE.filter((p) => s.standardPlaene[p] === planId);
   const trainingName = (t: Disziplin | null): string => (t ? TRAINING[t].name : 'kein Training');
-  const zielName = (id: string): string => (s.drachen[id] ? kurzname(s.drachen[id]!) : s.eier[id] ? 'Ei im Nest' : id);
 </script>
 
-<Fenster art="holz" breite="breit" titel="Wochenprogramm" untertitel="{freieTagewerke(s)} von {TAGEWERKE_JE_WOCHE} Tagewerken frei · {jahreszeitName(jahreszeit)}" onschliessen={schliessen}>
-  <div class="reiter" role="tablist" aria-label="Wochenprogramm">
-    <button type="button" role="tab" aria-selected={reiter === 'tagewerke'} onclick={() => (reiter = 'tagewerke')}>Tagewerke</button>
+<Fenster art="holz" breite="breit" titel="Futter- und Trainingspläne" untertitel="Versorgung im {jahreszeitName(jahreszeit)}" onschliessen={schliessen}>
+  <div class="reiter" role="tablist" aria-label="Futter- und Trainingspläne">
     <button type="button" role="tab" aria-selected={reiter === 'plaene'} onclick={() => (reiter = 'plaene')}>Futter- und Trainingspläne</button>
     <button type="button" role="tab" aria-selected={reiter === 'zuweisung'} onclick={() => (reiter = 'zuweisung')}>Zuweisung</button>
   </div>
 
-  {#if reiter === 'tagewerke'}
-    <p>Fünf Tagewerke je Woche für persönliche Zuwendung. Vergeben werden sie in der Boxansicht (Bürste, Ball, Sattel) bzw. am Ei.</p>
-    {#if s.tagewerke.geplant.length === 0}
-      <p class="leise">Diese Woche ist noch nichts geplant.</p>
-    {:else}
-      <ol class="liste-schlicht">
-        {#each s.tagewerke.geplant as t, i (i)}
-          <li class="reihe">
-            <strong>{TAETIGKEITEN[t.taetigkeit].name}{t.disziplin ? ` (${t.disziplin === 'rennen' ? 'Rennen' : 'Schau'})` : ''}</strong> · {zielName(t.ziel)}
-            <button class="knopf leise klein" type="button" onclick={() => spiel.tue((st) => entferneTagewerk(st, i))}>Streichen</button>
-          </li>
-        {/each}
-      </ol>
-    {/if}
-    <h3>Zuwendung vergeben</h3>
-    <div class="reihe">
-      {#each drachen as { d } (d.id)}
-        <button class="knopf leise klein" type="button" onclick={() => oberflaeche.oeffne({ art: 'zuwendung', zielId: d.id })}>{kurzname(d)}</button>
-      {/each}
-      {#each Object.values(s.eier).filter((e) => e.zustand === 'nest') as e (e.id)}
-        <button class="knopf leise klein" type="button" onclick={() => oberflaeche.oeffne({ art: 'zuwendung', zielId: e.id })}>Ei {e.id}</button>
-      {/each}
-    </div>
-  {:else if reiter === 'plaene'}
+  {#if reiter === 'plaene'}
     {#if bearbeiten}
       <PlanEditor plan={bearbeiten === 'neu' ? null : bearbeiten} {phase} onfertig={() => (bearbeiten = null)} />
     {:else}
@@ -131,9 +105,6 @@
     </div>
   {/if}
   {#snippet fuss()}
-    {#if reiter === 'tagewerke' && s.tagewerke.vorwoche.length > 0}
-      <button class="knopf leise" type="button" onclick={() => spiel.tue((st) => wieLetzteWoche(st), 'Tagewerke wie letzte Woche verteilt.')}>Wie letzte Woche</button>
-    {/if}
     <button class="knopf" type="button" onclick={schliessen}>Fertig</button>
   {/snippet}
 </Fenster>

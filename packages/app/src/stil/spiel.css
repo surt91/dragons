@@ -875,6 +875,9 @@ button.schild {
 .fenster.brief .fenster-kopf h2 {
   font-size: 1.35rem;
 }
+.fenster.brief .fenster-kopf .untertitel {
+  color: var(--tinte-leise);
+}
 .fenster.brief .fenster-koerper {
   padding: 0.6rem 2.4rem 1rem;
   background: none;

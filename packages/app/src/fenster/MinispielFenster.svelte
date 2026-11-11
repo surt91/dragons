@@ -1,10 +1,11 @@
 <!--
-  Minispiel als eigene Szene (Ringvorführung bzw. Flugrennen) für einen offenen Start. Das Ergebnis p geht an den Kern
-  (`werteStartAus`); danach erscheint die Urkunde. Adresszeile: `test=gut|mittel|schwach`, `halt=<s>` (Aufnahmen).
+  Minispiel als eigene Szene (Ringvorführung bzw. Flugrennen) für den selbst geführten Start eines Festtags. Das
+  Ergebnis p geht an den Kern (`werteStartAus`); danach führt das Personal die übrigen Starts, und das Ergebnisfenster
+  zeigt alle Starts des Festtags. Adresszeile: `test=gut|mittel|schwach`, `halt=<s>` (Aufnahmen).
 -->
 <script lang="ts">
   import { untrack } from 'svelte';
-  import { ATTRIBUTE, type AttributId, type Startvorbereitung, startvorbereitung, werteStartAus } from '@drachen/kern';
+  import { ATTRIBUTE, type AttributId, type Startvorbereitung, startvorbereitung } from '@drachen/kern';
   import Fenster from './Fenster.svelte';
   import Ringvorfuehrung from '../minispiele/Ringvorfuehrung.svelte';
   import Rennen from '../minispiele/Rennen.svelte';
@@ -43,20 +44,21 @@
   function fertig(e: MinispielErgebnis): void {
     const v = fest;
     if (!v) return;
-    const r = spiel.tueMit((st) => werteStartAus(st, startId, e.p));
-    if (r) setTimeout(() => oberflaeche.ersetze({ art: 'ergebnis', ergebnis: r.ergebnis, vorbereitung: v }), 900);
+    setTimeout(() => oberflaeche.trageAus(v.start.festtag, { startId, p: e.p }), 900);
   }
 </script>
 
-{#if fest}
-  <Fenster art="holz" breite="voll" titel={fest.veranstaltung.name} untertitel="Start von {fest.drache.name} · Korridor {formatEins(fest.korridor.min)}–{formatEins(fest.korridor.max)}" onschliessen={schliessen}>
+{#if fest && fest.fuehrung === 'selbst'}
+  <Fenster art="holz" breite="voll" titel={fest.veranstaltung.name} untertitel="Start von {fest.drache.name}{fest.gemessen ? ` · Korridor ${formatEins(fest.korridor.min)}–${formatEins(fest.korridor.max)}` : ''}" onschliessen={schliessen}>
     {#if fest.veranstaltung.disziplin === 'schau'}
-      <Ringvorfuehrung aussehen={fest.drache.aussehen} werte={werte(fest)} seed={seedFuer(startId)} assistenz={spiel.stand.einstellungen.assistenzmodus} {testmodus} {haltBei} onergebnis={fertig} />
+      <Ringvorfuehrung aussehen={fest.drache.aussehen} werte={werte(fest)} seed={seedFuer(startId)} assistenz={fest.assistenzmodus} {testmodus} {haltBei} onergebnis={fertig} />
     {:else}
-      <Rennen aussehen={fest.drache.aussehen} werte={werte(fest)} seed={seedFuer(startId)} assistenz={spiel.stand.einstellungen.assistenzmodus} {testmodus} {haltBei} onergebnis={fertig} />
+      <Rennen aussehen={fest.drache.aussehen} werte={werte(fest)} seed={seedFuer(startId)} assistenz={fest.assistenzmodus} {testmodus} {haltBei} onergebnis={fertig} />
     {/if}
-    {#snippet fuss()}<button class="knopf leise" type="button" onclick={schliessen}>Später spielen</button>{/snippet}
+    {#snippet fuss()}<button class="knopf leise" type="button" onclick={schliessen}>Später antreten</button>{/snippet}
   </Fenster>
+{:else if fest}
+  <Fenster titel="Start" breite="schmal" onschliessen={schliessen}><p>Diesen Start führt das Personal ({fest.personal?.name ?? 'Stallbursche'}). Selbst führen kannst du ihn am Anschlagbrett.</p></Fenster>
 {:else}
   <Fenster titel="Start" breite="schmal" onschliessen={schliessen}><p>Dieser Start ist nicht mehr offen.</p></Fenster>
 {/if}

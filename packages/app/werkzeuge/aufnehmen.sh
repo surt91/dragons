@@ -4,20 +4,22 @@
 #   packages/app/werkzeuge/aufnehmen.sh              → Build, Vorschau-Server, alle Standardaufnahmen nach screenshots/
 #   packages/app/werkzeuge/aufnehmen.sh "<hash>" name → eine Aufnahme, z. B. "#/stall?demo=ausgebaut" stall
 #   OHNE_BUILD=1 …                                   → vorhandenen Build verwenden
+#   PORT=4199 …                                      → anderer Port für den Vorschau-Server (Standard 4193)
 #
 # Die Aufnahmen nutzen Vorführstände (?demo=…, src/lib/demo.ts) und werden nie gespeichert.
 set -euo pipefail
 hier="$(cd "$(dirname "$0")/.." && pwd)"
 ziel="$hier/screenshots"
-port=4187
+port="${PORT:-4193}"
 mkdir -p "$ziel"
 
 if [[ "${OHNE_BUILD:-}" != "1" ]]; then
   (cd "$hier/../.." && npm run -s -w packages/app build >/dev/null)
 fi
-(cd "$hier" && npx vite preview --host 127.0.0.1 --port "$port" --strictPort >/dev/null 2>&1) &
+# eigene Prozessgruppe, damit beim Ende auch der von npx gestartete Vite-Prozess endet
+setsid bash -c 'cd "$1" && exec npx vite preview --host 127.0.0.1 --port "$2" --strictPort' _ "$hier" "$port" >/dev/null 2>&1 &
 server=$!
-trap 'kill $server 2>/dev/null || true' EXIT
+trap 'kill -- -$server 2>/dev/null || kill $server 2>/dev/null || true' EXIT
 for _ in $(seq 100); do curl -s -o /dev/null "http://127.0.0.1:$port/" && break; sleep 0.1; done
 
 aufnahme() {
@@ -55,7 +57,7 @@ aufnahme "?demo=schlupf#/box/D3" 08b-boxansicht-nest
 aufnahme "?demo=ausgebaut&ruhestand=D5#/box/D5" 08c-boxansicht-wiese
 aufnahme "?demo=ausgebaut#/bruthaus" 10-bruthaus-mit-ei
 aufnahme "?demo=schlupf#/bruthaus" 11-bruthaus-schluepfling
-aufnahme "?demo=ausgebaut#/bruthaus?fenster=ei:D30" 12-ei-fenster
+aufnahme "?demo=ausgebaut#/bruthaus?fenster=ei:gelege" 12-ei-fenster
 aufnahme "?demo=start#/labor" 13-labor-leer
 aufnahme "?demo=ausgebaut#/labor" 14-labor-alle-geraete
 aufnahme "?demo=ausgebaut&stufen=labor:1#/labor" 14b-labor-alle-geraete-stufe1
@@ -63,7 +65,7 @@ aufnahme "?demo=ausgebaut#/kontor" 15-kontor
 aufnahme "?demo=start#/kontor" 15b-kontor-stube
 aufnahme "?demo=ausgebaut&stufen=kontor:3#/kontor" 15c-kontor-bibliothek
 aufnahme "?demo=ausgebaut#/kontor?fenster=post" 16-kontor-post
-aufnahme "?demo=schlupf#/kontor?fenster=brief:wochenbrief" 17-wochenbrief
+aufnahme "?demo=schlupf#/kontor?fenster=brief:zeitraum" 17-bericht-zeitraum
 aufnahme "?demo=ausgebaut#/stadt" 18-stadt
 aufnahme "?demo=ausgebaut#/stadt?blick=0.55" 18b-stadt-anschlagbrett
 aufnahme "?demo=ausgebaut#/haendlerhof" 18c-haendlerhof
@@ -74,3 +76,35 @@ aufnahme "?demo=ausgebaut&gold=0#/stadt?fenster=anschlagbrett" 20b-anschlagbrett
 aufnahme "?demo=ausgebaut#/stall?fenster=futterplan:D3" 21-futterplan
 aufnahme "?demo=ausgebaut#/hof?fenster=menue" 22-menue
 aufnahme "?demo=ausgebaut#/stadt?fenster=minispiel:erster&test=gut&halt=4" 23-minispiel
+# neue Fenster der Schleife „Plan der Jahreszeit → Weiter → Halt“ (das Durchspiel-Skript nimmt weitere auf)
+aufnahme "?demo=start#/hof?fenster=jahreszeit" 30-plan-der-jahreszeit
+aufnahme "?demo=ausgebaut#/stadt?fenster=anschlagbrett" 31-anschlagbrett-festtag
+aufnahme "?demo=ausgebaut#/kontor?fenster=ergebnis:letzter" 33-ergebnis-festtag
+aufnahme "?demo=schlupf#/bruthaus?fenster=halt" 41-halt-bericht
+aufnahme "?demo=kinderstube#/bruthaus" 48-bruthaus-kinderstube
+aufnahme "?demo=kinderstube#/bruthaus?fenster=kinderstube" 42-kinderstube
+aufnahme "?demo=ausgebaut#/kontor?fenster=standardtafel:funkendrache:D3" 45-standardtafel
+aufnahme "?demo=ausgebaut#/kontor?fenster=jahreswertung" 47-jahreswertung
+aufnahme "?demo=ausgebaut#/kontor?fenster=kalender" 46-kalender
+aufnahme "?demo=ausgebaut&stufen=labor:2#/labor" 49-labor-neue-geraete
+# Zucht und Linie (ADR 0012, Farbschlag aus 0011)
+aufnahme "?demo=zucht#/bruthaus?fenster=ei:gelege" 50-ei-gelege-vergleich
+aufnahme "?demo=zucht&geraete=keine#/bruthaus?fenster=ei:gelege" 51-ei-ohne-geraete
+aufnahme "?demo=zucht&geraete=schierlampe,pigmentprisma#/bruthaus?fenster=ei:gelege" 51b-ei-schierlampe-prisma
+aufnahme "?demo=zucht#/kontor?fenster=brief:schlupfbrief" 52-schlupfbrief
+aufnahme "?demo=zucht#/kontor" 53-kontor-zuchtbuch
+aufnahme "?demo=zucht#/kontor?fenster=zuchtbuch" 54-zuchtbuch-linie
+aufnahme "?demo=zucht#/kontor?fenster=zuchtbuch:D3" 55-zuchtbuch-tier
+aufnahme "?demo=zucht#/kontor?fenster=zuchtbuch:eingetragen" 56-zuchtbuch-plaetze
+aufnahme "?demo=zucht#/stadt?fenster=verbandshaus" 57-verbandshaus
+aufnahme "?demo=zucht#/stadt?fenster=deckkatalog" 58-deckkatalog
+aufnahme "?demo=zucht#/bruthaus?fenster=paarung" 59-paarungsbuch-vorschau
+aufnahme "?demo=erwachsen#/bruthaus" 60-bruthaus-kinderstube-jungtier
+aufnahme "?demo=erwachsen#/bruthaus?fenster=kinderstube" 61-kinderstube-entscheidung
+aufnahme "?demo=zucht#/stadt?fenster=farbschlag" 62-farbschlag
+aufnahme "?demo=zucht#/labor?fenster=geraet:knochenleuchte" 63-knochenleuchte
+aufnahme "?demo=zucht#/labor?fenster=geraet:musterlinse" 64-musterlinse
+aufnahme "?demo=zucht#/labor?fenster=geraet:skelettspiegel" 65-skelettspiegel
+aufnahme "?demo=zucht#/stadt?fenster=geraetehaendler" 66-feinmechaniker
+aufnahme "?demo=zucht#/hof?fenster=spielstaende" 67-vorbereitete-spielstaende
+aufnahme "?demo=zucht#/labor" 69-labor-alle-acht-geraete

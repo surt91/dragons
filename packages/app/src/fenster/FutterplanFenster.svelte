@@ -66,7 +66,7 @@
       {#if !bearbeiten}
         <button class="knopf leise" type="button" onclick={() => (bearbeiten = 'aktuell')}><Piktogramm name="stift" /> „{plan.name}“ bearbeiten</button>
         <button class="knopf leise" type="button" onclick={() => (bearbeiten = 'neu')}><Piktogramm name="plus" /> Neuer Plan</button>
-        <button class="knopf leise" type="button" onclick={() => oberflaeche.oeffne({ art: 'wochenprogramm' })}>Alle Pläne</button>
+        <button class="knopf leise" type="button" onclick={() => oberflaeche.oeffne({ art: 'plaene' })}>Alle Pläne</button>
         <button class="knopf" type="button" onclick={schliessen}>Fertig</button>
       {/if}
     {/snippet}

@@ -130,3 +130,10 @@ export function deckungText(d: number): string {
 }
 
 export const geraetName = (id: keyof typeof GERAETE): string => GERAETE[id].name;
+
+/** Kurz: „Bernstein / Zitrin“ bzw. „Albino (reinerbig)“ – für lange Listen bekannter Gene. */
+export function genKurz(locus: LocusId, g: BekannterGenotyp): string {
+  const namen = g.allele.map((a) => allelName(locus, a));
+  if (namen.length === 2 && namen[0] === namen[1]) return `${namen[0]} (reinerbig)`;
+  return namen.join(' / ');
+}

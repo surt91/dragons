@@ -1,13 +1,16 @@
 <!--
-  Leiste unter der Bühne: Zurück, Schnellnavigation zu den Gebäuden (Tasten 1–6), Statuszeile, Gold, Datum und
-  Jahreszeit, Post mit Zahl der ungelesenen Briefe, Tagewerke, „Woche beenden“, Hotspots zeigen (H), Menü.
+  Leiste unter der Bühne: Zurück, Schnellnavigation zu den Gebäuden (Tasten 1–6), Statuszeile, Halt-Hinweis (offene
+  Entscheidungen des letzten Halts), Gold, Datum und Jahreszeit, besondere Tage der Jahreszeit (Plan der Jahreszeit),
+  Post mit Zahl der ungelesenen Briefe, „Weiter“ (bis zum nächsten Halt) und „Nur eine Woche“, Hotspots zeigen (H), Menü.
+  Geht „Weiter“ gerade nicht, sagt die Statuszeile warum; ein Klick führt dann zum Grund (dem laufenden Ausflug).
 -->
 <script lang="ts">
-  import { TAGEWERKE_JE_WOCHE, kalender, verplanteTagewerke } from '@drachen/kern';
+  import { besondereTage, kalender } from '@drachen/kern';
   import Piktogramm from '../lib/komponenten/Piktogramm.svelte';
   import { NAVIGATION } from '../raeume/index.ts';
   import type { Szene } from '../raeume/typen.ts';
   import type { RaumId } from '../lib/fenster.ts';
+  import { haltKurz, offeneHalte } from '../lib/halte.ts';
   import { oberflaeche } from '../lib/oberflaeche.svelte.ts';
   import { spiel } from '../lib/spiel.svelte.ts';
   import { jahreszeitName } from '../lib/texte.ts';
@@ -22,15 +25,21 @@
 
   const s = $derived(spiel.stand);
   const datum = $derived(kalender(s.woche));
-  const verplant = $derived(verplanteTagewerke(s));
+  const tage = $derived(besondereTage(s));
+  const offen = $derived(offeneHalte(s));
   const ungelesen = $derived(oberflaeche.ungelesen);
-  const status = $derived(oberflaeche.status ?? szene?.gruss ?? '');
+  const weiterGrund = $derived(oberflaeche.weiterGrund);
+  const status = $derived(oberflaeche.status ?? (weiterGrund ? `„Weiter“ geht gerade nicht: ${weiterGrund}` : szene?.gruss ?? ''));
   const SYMBOL = { fruehling: '❀', sommer: '☀', herbst: '❦', winter: '❄' } as const;
   const gold = (n: number) => Math.round(n).toLocaleString('de-DE');
+  const tageText = $derived(`Besondere Tage: ${tage.uebrig} von ${tage.gesamt} übrig, verfallen nach Woche ${kalender(tage.letzteWoche).wocheImJahr}`);
+  const haltText = $derived(offen.length ? `Noch offen: ${offen.map((h) => haltKurz(s, h)).join(', ')}` : '');
   const ZURUECK_NAME: Record<RaumId, string> = {
     hof: 'Übersicht', stall: 'Stall', bruthaus: 'Bruthaus', labor: 'Labor', kontor: 'Kontor', stadt: 'Stadt', box: 'Box',
     haendlerhof: 'Händlerhof',
   };
+  const zeige = (text: string) => () => (oberflaeche.status = text);
+  const verstecke = () => (oberflaeche.status = null);
 </script>
 
 <footer class="leiste" aria-label="Leiste">
@@ -64,6 +73,22 @@
   <div class="statuszeile" aria-hidden="true"><span>{status}</span></div>
 
   <div class="leiste-gruppe">
+    {#if offen.length > 0}
+      <button
+        type="button"
+        class="leistenknopf halt-hinweis"
+        title="{haltText} – Taste A"
+        onmouseenter={zeige(haltText)}
+        onmouseleave={verstecke}
+        onfocus={zeige(haltText)}
+        onblur={verstecke}
+        onclick={() => oberflaeche.oeffne({ art: 'halt' })}
+      >
+        <span aria-hidden="true">⚑</span><span class="halt-text">{haltKurz(s, offen[0]!)}</span>
+        <span class="unsichtbar">{haltText}</span>
+        {#if offen.length > 1}<span class="zahl" aria-hidden="true">{offen.length}</span>{/if}
+      </button>
+    {/if}
     <span class="leiste-feld" title="Gold in der Truhe"><span class="muenze" aria-hidden="true"></span><span class="unsichtbar">Gold:</span> {gold(s.gestuet.geld)}</span>
     <span class="leiste-feld zweizeilig" title="Datum und Jahreszeit">
       <span><span aria-hidden="true">{SYMBOL[datum.jahreszeit]}</span> {jahreszeitName(datum.jahreszeit)}</span>
@@ -71,22 +96,46 @@
     </span>
     <button
       type="button"
-      class="leiste-feld tagewerke-knopf"
-      title="Tagewerke: {TAGEWERKE_JE_WOCHE - verplant} von {TAGEWERKE_JE_WOCHE} frei – Wochenprogramm"
-      onclick={() => oberflaeche.oeffne({ art: 'wochenprogramm' })}
+      class="leiste-feld tage-knopf"
+      title="{tageText} – Plan der Jahreszeit (Taste J)"
+      onmouseenter={zeige(`${tageText} – Plan der Jahreszeit`)}
+      onmouseleave={verstecke}
+      onclick={() => oberflaeche.oeffne({ art: 'jahreszeit' })}
     >
-      <span class="tagewerke" aria-hidden="true">
-        {#each Array.from({ length: TAGEWERKE_JE_WOCHE }, (_, i) => i) as i (i)}<i class:verplant={i < verplant}></i>{/each}
+      <span class="tage" aria-hidden="true">
+        {#each Array.from({ length: tage.gesamt }, (_, i) => i) as i (i)}<i class:genutzt={i >= tage.uebrig}></i>{/each}
       </span>
-      <span class="unsichtbar">Tagewerke: {TAGEWERKE_JE_WOCHE - verplant} von {TAGEWERKE_JE_WOCHE} frei</span>
+      <span class="tage-zahl" aria-hidden="true">{tage.uebrig}</span>
+      <span class="unsichtbar">{tageText}. Plan der Jahreszeit öffnen</span>
     </button>
     <button type="button" class="leistenknopf" title="Post (Taste P)" onclick={() => oberflaeche.oeffne({ art: 'post' })}>
       <span aria-hidden="true">✉</span><span class="unsichtbar">Post, {ungelesen} ungelesen</span>
       {#if ungelesen > 0}<span class="zahl" aria-hidden="true">{ungelesen}</span>{/if}
     </button>
-    <button type="button" class="leistenknopf woche" disabled={oberflaeche.beschaeftigt} onclick={() => oberflaeche.wocheBeenden()}>
-      <Piktogramm name="pfeilRechts" /> Woche beenden
+    <button
+      type="button"
+      class="leistenknopf woche"
+      disabled={oberflaeche.beschaeftigt}
+      aria-disabled={weiterGrund !== null}
+      aria-describedby={weiterGrund ? 'weiter-grund' : undefined}
+      title={weiterGrund ? `„Weiter“ geht gerade nicht: ${weiterGrund}` : 'Weiter bis zum nächsten Halt (Taste W)'}
+      onclick={() => oberflaeche.weiter()}
+    >
+      <Piktogramm name="pfeilRechts" /> Weiter
     </button>
+    <button
+      type="button"
+      class="leistenknopf woche einzel"
+      disabled={oberflaeche.beschaeftigt}
+      aria-disabled={weiterGrund !== null}
+      title={weiterGrund ? `Geht gerade nicht: ${weiterGrund}` : 'Nur eine Woche weiter (Umschalt + W)'}
+      onmouseenter={zeige(weiterGrund ? `„Nur eine Woche“ geht gerade nicht: ${weiterGrund}` : 'Nur eine Woche weiter')}
+      onmouseleave={verstecke}
+      onclick={() => oberflaeche.weiter(true)}
+    >
+      <span aria-hidden="true">+1</span><span class="unsichtbar">Nur eine Woche weiter</span>
+    </button>
+    {#if weiterGrund}<span id="weiter-grund" class="unsichtbar">Geht gerade nicht: {weiterGrund}</span>{/if}
     <button
       type="button"
       class="leistenknopf leise"
@@ -103,10 +152,51 @@
 </footer>
 
 <style>
-  .tagewerke-knopf {
+  .tage-knopf {
     border: 0;
     color: inherit;
     font: inherit;
     cursor: var(--zeiger-benutzen);
+  }
+  .tage {
+    display: inline-flex;
+    gap: 3px;
+  }
+  .tage i {
+    width: 0.75rem;
+    height: 0.75rem;
+    transform: rotate(45deg);
+    border-radius: 2px;
+    background: #e8c060;
+    box-shadow: 0 0 0 1px #2a1606;
+  }
+  /* genutzte Tage: nur noch ein Umriss (nicht nur eine andere Farbe) */
+  .tage i.genutzt {
+    background: transparent;
+    box-shadow: inset 0 0 0 1.5px rgb(232 192 96 / 0.55), 0 0 0 1px #2a1606;
+  }
+  .tage-zahl {
+    font-weight: 700;
+    min-width: 0.7rem;
+  }
+  .einzel {
+    min-width: 2.4rem;
+    padding: 0 0.45rem;
+  }
+  .woche[aria-disabled='true'] {
+    filter: grayscale(0.8) brightness(0.8);
+  }
+  .halt-hinweis {
+    background: linear-gradient(#ffe7a0, #e0a040 55%, #b86a20);
+    max-width: 15rem;
+  }
+  .halt-text {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  @media (max-width: 1500px) {
+    .halt-text {
+      display: none;
+    }
   }
 </style>

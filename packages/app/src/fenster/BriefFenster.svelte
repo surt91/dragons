@@ -1,18 +1,26 @@
 <!--
-  Brief (Post, Wochenbrief nach „Woche beenden“): Absender, Datum, Text mit Absätzen und Aufzählungen. Wird beim Öffnen
-  als gelesen markiert. Beim aktuellen Wochenbrief stehen darunter die Finanzen und passende Wege – ein frisch
-  geschlüpfter, unbenannter Drache bekommt gleich einen Knopf „Namen geben“.
+  Brief (Post, Bericht über den Zeitraum nach „Weiter“): Absender, Datum, Text mit Absätzen und Aufzählungen. Wird beim
+  Öffnen als gelesen markiert. Beim aktuellen Bericht stehen darunter die Finanzen und passende Wege – ein frisch
+  geschlüpfter, unbenannter Drache bekommt gleich einen Knopf „Namen geben“. Schlupfbriefe der Halter zeigen den
+  gezeichneten Schlüpfling (`schlupfbriefInfo`), den Halter und was bekannt ist, und bieten das Eintragen ins
+  Zuchtbuch an (bei vollem Buch mit dem Eintrag, der weicht). Briefe über ein Tier (Erfolg beim Halter, Abschied,
+  Verband) zeigen es ebenfalls. Bindungsmomente zeigt ein eigenes Fenster.
 -->
 <script lang="ts">
-  import { markiereGelesen, stallDrachen, ungelesenePost } from '@drachen/kern';
+  import {
+    type LocusId, type SchlupfbriefInfo, markiereGelesen, schlupfbriefInfo, sichtbareInfo, stallDrachen, ungelesenePost,
+  } from '@drachen/kern';
   import { untrack } from 'svelte';
   import Fenster from './Fenster.svelte';
   import Piktogramm from '../lib/komponenten/Piktogramm.svelte';
+  import DrachenBild from '../lib/komponenten/DrachenBild.svelte';
+  import EintragTeil from './EintragTeil.svelte';
+  import GeneListe from '../lib/komponenten/GeneListe.svelte';
   import { spiel } from '../lib/spiel.svelte.ts';
   import { oberflaeche } from '../lib/oberflaeche.svelte.ts';
-  import { kurzname } from '../raeume/hilfen.ts';
+  import { drachenAussehen, kurzname } from '../raeume/hilfen.ts';
   import { briefAbsaetze } from './hilfen.ts';
-  import { datumText, formatGold } from '../lib/texte.ts';
+  import { attributName, datumText, formatGold, geschlechtText, geschlechtZeichen } from '../lib/texte.ts';
 
   interface Props {
     briefId: string;
@@ -27,7 +35,8 @@
     if (brief && !brief.gelesen) untrack(() => spiel.tue((st) => markiereGelesen(st, briefId)));
   });
 
-  const bericht = $derived(brief?.art === 'wochenbrief' && spiel.bericht && spiel.bericht.woche === brief.woche - 1 ? spiel.bericht : null);
+  const bericht = $derived(brief?.art === 'zeitraum' && spiel.bericht && spiel.bericht.briefId === brief.id ? spiel.bericht : null);
+  const aktuell = $derived(brief?.art === 'zeitraum' && brief.woche === s.woche);
   const posten = $derived(
     bericht
       ? ([['Futter', bericht.finanzen.futter], ['Unterhalt', bericht.finanzen.unterhalt], ['Personal', bericht.finanzen.personal], ['Notunterbringung', bericht.finanzen.notunterbringung], ['Verbandsgebühr', bericht.finanzen.verbandsgebuehr]] as [string, number][]).filter(([, b]) => b > 0)
@@ -37,13 +46,42 @@
   const unbenannt = $derived(stallDrachen(s).filter((d) => !d.benannt));
   const naechster = $derived([...s.post].reverse().find((b) => !b.gelesen && b.id !== briefId));
   const drache = $derived(brief?.drachenId ? s.drachen[brief.drachenId] : undefined);
+  /** Schlupfbrief: Halter, Bild beim Schlupf bzw. taubes Ei. */
+  const schlupf = $derived.by((): SchlupfbriefInfo | null => {
+    if (brief?.art !== 'schlupfbrief') return null;
+    try {
+      return schlupfbriefInfo(s, brief.id);
+    } catch {
+      return null;
+    }
+  });
+  /** Was über den Schlüpfling bekannt ist (Geräte im Ei, Zertifikate, Notizbuch) – nur über `sichtbareInfo`. */
+  const bekannt = $derived(schlupf?.drache ? sichtbareInfo(s, schlupf.drache.id) : null);
+  const gene = $derived(bekannt ? (Object.entries(bekannt.genotyp) as [LocusId, (typeof bekannt.genotyp)[string]][]) : []);
+  /** Andere Briefe über ein Tier (Erfolg beim Halter, Abschied, Verband, Urkunde): das Tier zeigen. */
+  const tierBild = $derived(!schlupf && drache && brief && ['halterbrief', 'abschied', 'verband', 'urkunde'].includes(brief.art) ? drache : undefined);
+  /** Lebt als Halter-Tier: im Zuchtbuch nachschlagen. */
+  const inDerLinie = $derived(drache && drache.status !== 'verkauft' && drache.status !== 'fremd' ? drache : undefined);
 </script>
 
 {#if brief}
   <Fenster art="brief" titel={brief.betreff} onschliessen={schliessen}>
     <p class="kopf klein">{brief.absender} · {datumText(brief.woche)}</p>
+    {#if schlupf?.drache}
+      <figure class="briefbild">
+        <DrachenBild aussehen={schlupf.drache.aussehenBeimSchlupf} alt="{schlupf.drache.rufname} kurz nach dem Schlupf" groesse="klein" />
+        <figcaption><strong>{schlupf.drache.rufname}</strong>, {geschlechtZeichen(schlupf.drache.geschlecht)} {geschlechtText(schlupf.drache.geschlecht)}<br /><span class="leise">beim Schlupf · {schlupf.drache.kennzeichen}</span></figcaption>
+      </figure>
+    {:else if schlupf}
+      <p class="hinweis klein"><Piktogramm name="ei" /> <span>Das Ei war taub – daraus ist nichts geschlüpft.</span></p>
+    {:else if tierBild}
+      <figure class="briefbild">
+        <DrachenBild aussehen={drachenAussehen(s, tierBild.id)} alt={tierBild.rufname} groesse="klein" />
+        <figcaption><strong>{tierBild.rufname}</strong> <span class="leise">· {tierBild.kennzeichen}</span></figcaption>
+      </figure>
+    {/if}
     {#each briefAbsaetze(brief.text) as a, i (i)}
-      {#if a.art === 'absatz'}<p>{a.text}</p>
+      {#if a.art === 'absatz'}<p>{#each a.zeilen as z, j (j)}{#if j > 0}<br />{/if}{z}{/each}</p>
       {:else}
         {#if a.kopf}<p>{a.kopf}</p>{/if}
         <ul>{#each a.punkte as p, k (k)}<li>{p}</li>{/each}</ul>
@@ -58,18 +96,42 @@
         </tbody>
       </table>
     {/if}
-    {#if brief.art === 'wochenbrief' && unbenannt.length > 0}
+    {#if schlupf?.drache && bekannt}
+      {@const d = schlupf.drache}
+      <section class="bekannt">
+        <h3><Piktogramm name="buch" /> Was du über {d.rufname} weißt</h3>
+        <dl class="steckbrief klein">
+          {#if schlupf.halter}<dt>Halter</dt><dd><strong>{schlupf.halter.name}</strong> in {schlupf.halter.ort} – {schlupf.halter.profil}</dd>{/if}
+          <dt>Art</dt><dd>{bekannt.art}, {geschlechtText(d.geschlecht)}</dd>
+          {#if schlupf.besonderheit}<dt>Besonderheit</dt><dd><Piktogramm name="stern" /> {schlupf.besonderheit.name}: {schlupf.besonderheit.text}</dd>{/if}
+          <dt>Gene</dt>
+          <dd>
+            {#if gene.length === 0}<span class="leise">noch keines bekannt – mit Schierlampe zeigen die Laborgeräte ihren Bereich schon im Ei</span>
+            {:else}<GeneListe {gene} klappbar />{/if}
+          </dd>
+          {#if bekannt.potenzial}<dt>Potenzial</dt><dd>{Object.entries(bekannt.potenzial).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([a, w]) => `${attributName(a)} ${Math.round(w)}`).join(', ')}</dd>{/if}
+          <dt>Zuchtbuch</dt><dd>{d.eingetragen ? 'eingetragen – zählt für Farbschlag und Rückdeckung' : d.lebt ? 'nicht eingetragen – eingetragen zählt es für Farbschlag und Rückdeckung' : 'lebt nicht mehr'}</dd>
+        </dl>
+        {#if d.lebt && !d.eingetragen && drache?.status === 'halter'}<EintragTeil drachenId={d.id} />{/if}
+      </section>
+    {/if}
+    {#if (brief.art === 'zeitraum' || brief.art === 'wochenbrief') && unbenannt.length > 0}
       <p class="hinweis"><Piktogramm name="ei" /> <span>{unbenannt.length === 1 ? 'Ein Jungtier wartet' : `${unbenannt.length} Jungtiere warten`} auf einen Namen.</span></p>
     {/if}
     {#snippet fuss()}
-      {#if brief.art === 'wochenbrief'}
+      {#if inDerLinie && (schlupf?.drache || tierBild)}
+        <button class="knopf leise" type="button" onclick={() => oberflaeche.oeffne({ art: 'zuchtbuch', drachenId: inDerLinie.id })}><Piktogramm name="buch" /> Im Zuchtbuch</button>
+      {/if}
+      {#if aktuell}<button class="knopf leise" type="button" onclick={() => oberflaeche.ersetze({ art: 'halt' })}>Was jetzt ansteht</button>{/if}
+      {#if brief.art === 'ehrung'}<button class="knopf leise" type="button" onclick={() => oberflaeche.oeffne({ art: 'jahreswertung' })}>Jahreswertung</button>{/if}
+      {#if brief.art === 'zeitraum' || brief.art === 'wochenbrief'}
         {#each unbenannt.slice(0, 3) as d (d.id)}
           <button class="knopf" type="button" onclick={() => oberflaeche.oeffne({ art: 'name', drachenId: d.id })}><Piktogramm name="stift" /> {kurzname(d)}: Namen geben</button>
         {/each}
       {/if}
       {#if brief.art === 'einladung'}<button class="knopf leise" type="button" onclick={() => { oberflaeche.betrete('stadt'); oberflaeche.oeffne({ art: 'anschlagbrett' }); }}>Zum Anschlagbrett</button>{/if}
       {#if drache && (drache.status === 'stall' || drache.status === 'ruhestand')}<button class="knopf leise" type="button" onclick={() => oberflaeche.betrete('box', drache.id)}>Zu {kurzname(drache)}</button>{/if}
-      {#if naechster}<button class="knopf leise" type="button" onclick={() => oberflaeche.ersetze({ art: 'brief', briefId: naechster.id })}>Nächster Brief ({ungelesenePost(s)})</button>{/if}
+      {#if naechster}<button class="knopf leise" type="button" onclick={() => { oberflaeche.schliesse(); oberflaeche.oeffneBrief(naechster); }}>Nächster Brief ({ungelesenePost(s)})</button>{/if}
       <button class="knopf leise" type="button" onclick={schliessen}>Weglegen</button>
     {/snippet}
   </Fenster>
@@ -115,5 +177,40 @@
   .hinweis {
     font-family: var(--schrift-text);
     font-size: 0.95em;
+  }
+  .briefbild {
+    float: right;
+    margin: 0 0 0.6rem 1rem;
+    display: grid;
+    justify-items: center;
+    gap: 0.2rem;
+    padding: 0.4rem 0.4rem 0.5rem;
+    background: #fbf4e2;
+    box-shadow: 0 0 0 1px #b49a70, 0 4px 10px rgb(60 30 0 / 0.25);
+    transform: rotate(1.2deg);
+    max-width: 45%;
+  }
+  .briefbild figcaption {
+    font-family: var(--schrift-text);
+    font-size: var(--groesse-klein);
+    text-align: center;
+  }
+  .bekannt {
+    clear: both;
+    margin-top: 0.8rem;
+    padding: 0.6rem 0.8rem;
+    border-radius: 6px;
+    background: rgb(236 220 185 / 0.45);
+    font-family: var(--schrift-text);
+  }
+  .bekannt h3 {
+    display: flex;
+    gap: 0.4rem;
+    align-items: center;
+    margin-top: 0;
+    font-size: 1.05rem;
+  }
+  .bekannt dl {
+    margin: 0 0 0.5rem;
   }
 </style>

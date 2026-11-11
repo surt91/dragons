@@ -10,7 +10,10 @@
   const s = $derived(spiel.stand);
   const briefe = $derived([...s.post].reverse());
   const ungelesen = $derived(ungelesenePost(s));
-  const ART: Record<string, string> = { wochenbrief: 'Wochenbrief', einladung: 'Einladung', urkunde: 'Urkunde', verband: 'Verband', abschied: 'Abschied', mitteilung: 'Mitteilung' };
+  const ART: Record<string, string> = {
+    zeitraum: 'Bericht', wochenbrief: 'Wochenbrief', einladung: 'Einladung', urkunde: 'Urkunde', verband: 'Verband', ehrung: 'Ehrung', abschied: 'Abschied',
+    mitteilung: 'Mitteilung', schlupfbrief: 'Schlupfbrief', halterbrief: 'Brief eines Halters', bindungsmoment: 'Bindungsmoment',
+  };
 </script>
 
 <Fenster art="pergament" titel="Post" untertitel={ungelesen ? `${ungelesen} ungelesen` : 'alles gelesen'} onschliessen={schliessen}>
@@ -20,7 +23,7 @@
     <ul class="liste-schlicht briefe">
       {#each briefe as b (b.id)}
         <li>
-          <button type="button" class:ungelesen={!b.gelesen} onclick={() => oberflaeche.oeffne({ art: 'brief', briefId: b.id })}>
+          <button type="button" class:ungelesen={!b.gelesen} onclick={() => oberflaeche.oeffneBrief(b)}>
             <span class="siegel" aria-hidden="true"></span>
             <span><strong>{b.betreff}</strong><br /><span class="klein leise">{b.absender} · {datumText(b.woche).split(' · ')[0]} · {ART[b.art] ?? b.art}</span></span>
             {#if !b.gelesen}<span class="neu">neu</span>{/if}

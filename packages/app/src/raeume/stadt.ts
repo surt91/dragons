@@ -1,9 +1,10 @@
 /**
  * Stadt mit Markt: die Drachenhändlerin mit ihrem Gehege (die angebotenen Drachen stehen im Händlerhof, auf der
  * Übersicht bleibt das Gehege leer), der Feinmechaniker mit den Geräten im Schaufenster, die Gesindebörse mit
- * wartenden Bewerbern, das Anschlagbrett mit gemalten Aushängen der Wettbewerbe.
+ * wartenden Bewerbern, das Anschlagbrett mit gemalten Aushängen der Festtage, das Verbandshaus (Deckkatalog,
+ * Farbschläge, Standardtafel, Register des Zuchtbuchs).
  */
-import { type GeraetId, type Veranstaltung, GERAETE, LIGEN, kalenderVorschau, personalKandidaten } from '@drachen/kern';
+import { type GeraetId, type Veranstaltung, GERAETE, LIGEN, festtagVorschau, personalKandidaten } from '@drachen/kern';
 import { fenster, zumRaum } from '../lib/fenster.ts';
 import { gibtBild } from './bilder.ts';
 import { STADT } from './daten/stadt.ts';
@@ -78,14 +79,20 @@ export function aufbauenStadt(k: RaumKontext, v: Variante): Szene {
   });
   flaechen.push({ id: 'gesindeboerse', punkte: flaeche(v, 'gesindeboerse'), hotspot: { text: `Gesindebörse: ${kandidaten.length} Bewerbungen`, aktion: gesinde, zeiger: 'sprechen' } });
 
-  // Gemalte Aushänge am Anschlagbrett: Veranstaltungen dieser und der nächsten Wochen, leicht schräg angepinnt
+  // Gemalte Aushänge am Anschlagbrett: der nächste Festtag (Dorfschau, Dorfrennen) und der übernächste, leicht schräg
   const brett = fenster({ art: 'anschlagbrett' });
-  const termine = kalenderVorschau(s, 6);
+  const [naechster, danach] = festtagVorschau(s, 2);
+  // Je Liga und Disziplin ein Aushang (an Artklassen-Festtagen steht die Schau für alle Artklassen).
+  const termine = [naechster!, danach!].flatMap((f) => f.veranstaltungen
+    .filter((x) => x.liga === 'dorf' || s.gestuet.ruf >= x.rufMindestens)
+    .filter((x, i, alle) => alle.findIndex((y) => y.liga === x.liga && y.disziplin === x.disziplin) === i)
+    .map((x) => (x.disziplin === 'schau' && f.klasse === 'art' ? { ...x, name: `${f.name}: ${LIGEN[x.liga].schau} (Artklassen)` } : x))
+    .slice(0, 2));
   ankerReihe(v, 'plakat').forEach((a, i) => {
     const t = termine[i];
     if (!t) return;
     const wann = t.woche === s.woche ? 'diese Woche' : `in ${anzahl(t.woche - s.woche, 'Woche', 'Wochen')}`;
-    const hotspot = { text: `Aushang: ${t.name} (${LIGEN[t.liga].name}-Liga, ${wann}) – Nennungen`, aktion: brett, zeiger: 'ansehen' as const };
+    const hotspot = { text: `Aushang: ${t.name}${t.meisterschaft ? ' – Meisterschaft' : ''} (${LIGEN[t.liga].name}-Liga, ${wann}) – Nennungen`, aktion: brett, zeiger: 'ansehen' as const };
     const bild = AUSHANG[t.disziplin === 'schau' ? 'schau' : 'rennen'];
     if (gibtBild(bild.bild)) {
       objekte.push({
@@ -99,12 +106,19 @@ export function aufbauenStadt(k: RaumKontext, v: Variante): Szene {
       });
     }
   });
-  flaechen.push({ id: 'anschlagbrett', punkte: flaeche(v, 'anschlagbrett'), hotspot: { text: 'Anschlagbrett: Wettbewerbe und Nennungen', aktion: brett, zeiger: 'benutzen' } });
+  flaechen.push({
+    id: 'anschlagbrett', punkte: flaeche(v, 'anschlagbrett'),
+    hotspot: { text: `Anschlagbrett: ${naechster!.name}${naechster!.woche === s.woche ? ' heute' : ''} – Nennungen und Startaussicht`, aktion: brett, zeiger: 'benutzen' },
+  });
+  flaechen.push({
+    id: 'verbandshaus', punkte: flaeche(v, 'verbandshaus'),
+    hotspot: { text: 'Verbandshaus: Deckkatalog, Farbschläge, Standardtafel und Register', aktion: fenster({ art: 'verbandshaus' }), zeiger: 'gehen' },
+  });
 
   flaechen.push({ id: 'weg', punkte: flaeche(v, 'weg'), hotspot: { text: 'Zurück zum Gestüt', aktion: zumRaum('hof'), zeiger: 'gehen' } });
 
   return {
-    ...grundSzene('stadt', v, s, 'Stadt · Markt', 'Der Markt: Händler, Feinmechaniker, Gesindebörse und das Anschlagbrett mit den Wettbewerben.'),
+    ...grundSzene('stadt', v, s, 'Stadt · Markt', 'Der Markt: Händler, Feinmechaniker, Gesindebörse, das Anschlagbrett mit den Festtagen und das Verbandshaus.'),
     objekte, flaechen, schilder,
   };
 }

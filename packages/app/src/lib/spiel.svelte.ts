@@ -3,13 +3,14 @@
  *
  * Der Kern liefert reine Aktionen `aktion(stand, …) → neuer stand`. Der Store hält den aktuellen
  * Stand (`$state.raw`: unveränderlich, wird nur ersetzt), führt Aktionen aus, fängt `Spielfehler`
- * ab und zeigt sie als Meldung, speichert automatisch im Browser und merkt sich den letzten Wochenbericht
- * (Finanzen für die Truhe im Kontor).
+ * ab und zeigt sie als Meldung, speichert automatisch im Browser und merkt sich den Bericht über den letzten
+ * Zeitraum („Weiter“ bzw. „Nur eine Woche“; Finanzen für die Truhe im Kontor).
  *
- * Vorführstände (`?demo=start|ausgebaut`, siehe demo.ts) werden nicht gespeichert – für Aufnahmen und Tests.
+ * Vorführstände (`?demo=start|ausgebaut|zucht|…`, siehe demo.ts) werden nicht gespeichert – für Aufnahmen und Tests.
  */
 import {
-  type Spielstand, type Wochenbericht, beendeWoche, neuesSpiel as kernNeuesSpiel, serialisiere,
+  GERAETE, type GeraetId, type Spielstand, type WeiterErgebnis, type Zeitraumbericht, naechsteWoche, neuesSpiel as kernNeuesSpiel,
+  serialisiere, weiter as kernWeiter,
 } from '@drachen/kern';
 import {
   type Speicher, dateiname, fehlerText, ladeSpielstand, speichereSpielstand, spielstandAusDatei, zufallsSeed,
@@ -23,7 +24,7 @@ export interface Meldung {
 }
 
 const EINSTIEG_SCHLUESSEL = 'drachengestuet.einstieg-gesehen.v2';
-const BERICHT_SCHLUESSEL = 'drachengestuet.letzter-bericht.v2';
+const BERICHT_SCHLUESSEL = 'drachengestuet.letzter-bericht.v3';
 
 function browserSpeicher(): Speicher | null {
   try {
@@ -42,8 +43,8 @@ function demoAusAdresse(): DemoName | null {
 class Spiel {
   /** Aktueller Spielstand (wird bei jeder Aktion ersetzt). */
   stand = $state.raw<Spielstand>(null as unknown as Spielstand);
-  /** Bericht der zuletzt beendeten Woche (Finanzen, Ereignisse). */
-  bericht = $state.raw<Wochenbericht | null>(null);
+  /** Bericht über den Zeitraum bis zum letzten Halt bzw. Einzelschritt (Finanzen, Ereignisse). */
+  bericht = $state.raw<Zeitraumbericht | null>(null);
   meldungen = $state<Meldung[]>([]);
   /** Einstieg (Willkommen, Lehrgen) zeigen? */
   einstieg = $state(false);
@@ -76,6 +77,9 @@ class Spiel {
         const d = stand.drachen[id];
         if (d) stand = { ...stand, drachen: { ...stand.drachen, [id]: { ...d, status: 'ruhestand' } } };
       }
+      // und die Geräte, `?geraete=keine` bzw. `?geraete=schierlampe,pigmentprisma` (Ei-Fenster ohne Geräte …)
+      const geraete = new URLSearchParams(location.search).get('geraete');
+      if (geraete !== null) stand = { ...stand, geraete: geraete === 'keine' ? [] : (geraete.split(',').filter((g) => g in GERAETE) as GeraetId[]) };
       this.stand = stand;
       this.bericht = d.bericht;
       return;
@@ -130,17 +134,20 @@ class Spiel {
     }
   }
 
-  /** Beendet die Woche; der Bericht bleibt für Truhe und Wochenbrief erhalten. */
-  wocheBeenden(): boolean {
-    const r = this.tueMit((s) => beendeWoche(s));
-    if (!r) return false;
+  /**
+   * „Weiter“ bis zum nächsten Halt bzw. „Nur eine Woche“ (`einzel`). Der Bericht bleibt für Halt-Fenster und Truhe
+   * erhalten. Liefert das Ergebnis oder `null` (z. B. ein Ausflug wartet noch auf die Wahl).
+   */
+  weiter(einzel = false): WeiterErgebnis | null {
+    const r = this.tueMit((s) => (einzel ? naechsteWoche(s) : kernWeiter(s)));
+    if (!r) return null;
     this.bericht = r.bericht;
     try {
       this.speicher?.setItem(BERICHT_SCHLUESSEL, JSON.stringify(r.bericht));
     } catch {
       // ignorieren
     }
-    return true;
+    return r;
   }
 
   neuesSpiel(seed: number = zufallsSeed(), gestuetName?: string): void {
@@ -151,12 +158,13 @@ class Spiel {
     this.melde('Ein neues Spiel hat begonnen.', 'info');
   }
 
-  /** Lädt einen Spielstand aus Dateitext; bei Fehlern bleibt alles, wie es war. */
-  ladeAusText(text: string): boolean {
+  /** Lädt einen Spielstand aus Dateitext (`titel`: Name eines vorbereiteten Stands); bei Fehlern bleibt alles, wie es war. */
+  ladeAusText(text: string, titel?: string): boolean {
     try {
       this.stand = spielstandAusDatei(text);
       this.bericht = null;
-      this.melde('Spielstand geladen.', 'erfolg');
+      this.einstiegSchliessen();
+      this.melde(titel ? `Spielstand „${titel}“ geladen.` : 'Spielstand geladen.', 'erfolg');
       return true;
     } catch (e) {
       this.melde(`Laden fehlgeschlagen: ${fehlerText(e)}`, 'fehler');
@@ -227,11 +235,11 @@ class Spiel {
     }
   }
 
-  private leseBericht(): Wochenbericht | null {
+  private leseBericht(): Zeitraumbericht | null {
     try {
       const roh = this.speicher?.getItem(BERICHT_SCHLUESSEL);
-      const b = roh ? (JSON.parse(roh) as Wochenbericht) : null;
-      return b && b.woche === this.stand.woche - 1 ? b : null;
+      const b = roh ? (JSON.parse(roh) as Zeitraumbericht) : null;
+      return b && b.bis === this.stand.woche ? b : null;
     } catch {
       return null;
     }

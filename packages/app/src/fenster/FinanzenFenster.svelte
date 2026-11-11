@@ -1,4 +1,4 @@
-<!-- Truhe (Kontor): Kasse, Ruf, laufende Kosten je Woche und die Abrechnung der letzten Woche. -->
+<!-- Truhe (Kontor): Kasse, Ruf, laufende Kosten je Woche und die Abrechnung des letzten Zeitraums („Weiter“). -->
 <script lang="ts">
   import { KOSTEN, eigeneDrachen, ruhestaendler, unterbringung } from '@drachen/kern';
   import Fenster from './Fenster.svelte';
@@ -8,6 +8,7 @@
   let { schliessen }: { schliessen: () => void } = $props();
   const s = $derived(spiel.stand);
   const b = $derived(spiel.bericht);
+  const zeitraum = $derived(b ? (b.wochen <= 1 ? 'Letzte Woche' : `Die letzten ${b.wochen} Wochen`) : 'Letzte Woche');
   const gehalt = $derived(s.personal.reduce((x, p) => x + p.gehalt, 0));
   const unterhalt = $derived((eigeneDrachen(s).length - ruhestaendler(s).length) * KOSTEN.unterhaltJeDrache + ruhestaendler(s).length * KOSTEN.unterhaltRuhestand);
   const not = $derived(unterbringung(s).notunterbringung.length * KOSTEN.notunterbringung);
@@ -24,7 +25,7 @@
     <dt>Unterhalt</dt><dd>{formatGold(unterhalt)}</dd>
     {#if not > 0}<dt>Notunterbringung</dt><dd>{formatGold(not)}</dd>{/if}
   </dl>
-  <h3>Letzte Woche</h3>
+  <h3>{zeitraum}</h3>
   {#if b}
     <dl class="steckbrief">
       <dt>Futter</dt><dd>− {formatGold(b.finanzen.futter)}</dd>
@@ -35,7 +36,7 @@
       <dt><strong>Ausgaben</strong></dt><dd>− {formatGold(b.finanzen.ausgaben)}</dd>
     </dl>
   {:else}
-    <p class="leise klein">Die Abrechnung steht im Wochenbrief des Stallburschen (Post).</p>
+    <p class="leise klein">Die Abrechnung steht im Bericht des Stallburschen (Post), sobald die Zeit weiterläuft.</p>
   {/if}
   {#snippet fuss()}<button class="knopf leise" type="button" onclick={schliessen}>Schließen</button>{/snippet}
 </Fenster>

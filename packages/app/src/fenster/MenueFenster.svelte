@@ -1,6 +1,7 @@
 <!--
   Menü (Zahnrad in der Leiste, Taste M): alle Funktionen mit ihrem Ort, Einstellungen (Assistenzmodus, Ton, große
-  Schrift, Bewegung reduzieren), Spielstand speichern, laden, exportieren, neues Spiel, Tastaturhilfe.
+  Schrift, Bewegung reduzieren), Spielstand speichern, laden, exportieren, vorbereitete Spielstände für den Spieltest,
+  neues Spiel, Tastaturhilfe.
 -->
 <script lang="ts">
   import { START, setzeAssistenzmodus } from '@drachen/kern';
@@ -11,6 +12,7 @@
   import { oberflaeche } from '../lib/oberflaeche.svelte.ts';
   import type { FensterAuftrag, RaumId } from '../lib/fenster.ts';
   import { datumText } from '../lib/texte.ts';
+  import { speichereAlsDatei } from '../lib/datei.ts';
 
   let { schliessen }: { schliessen: () => void } = $props();
   const s = $derived(spiel.stand);
@@ -27,23 +29,29 @@
       { name: 'Labor ausbauen', fenster: { art: 'ausbau', gebaeude: 'labor' } },
       { name: 'Kontor ausbauen', fenster: { art: 'ausbau', gebaeude: 'kontor' } },
       { name: 'Sonnenwiese', fenster: { art: 'sonnenwiese' } },
+      { name: 'Was gerade ansteht (Halt, Taste A)', fenster: { art: 'halt' } },
     ] },
     { raum: 'stall', ort: 'Stall', eintraege: [
-      { name: 'Wochenprogramm und Pläne (Schiefertafel)', fenster: { art: 'wochenprogramm' } },
+      { name: 'Plan der Jahreszeit (Schiefertafel, Taste J)', fenster: { art: 'jahreszeit' } },
+      { name: 'Futter- und Trainingspläne', fenster: { art: 'plaene' } },
     ] },
     { raum: 'bruthaus', ort: 'Bruthaus', eintraege: [
       { name: 'Paarungsbuch (Verpaarung)', fenster: { art: 'paarung' } },
+      { name: 'Eier vergleichen (Eierkiste)', fenster: { art: 'eierkiste' } },
+      { name: 'Kinderstube', fenster: { art: 'kinderstube' } },
       { name: 'Bruttemperatur (Thermometer)', fenster: { art: 'temperatur' } },
-      { name: 'Eierkiste', fenster: { art: 'eierkiste' } },
     ] },
     { raum: 'labor', ort: 'Labor', eintraege: [
       { name: 'Geräte und Stellplätze (Wandbord bzw. Anatomietafel)', fenster: { art: 'geraete' } },
-      { name: 'Stammbäume (Archivregal)', fenster: { art: 'stammbaum' } },
+      { name: 'Stammbäume (Archivregal → Zuchtbuch)', fenster: { art: 'zuchtbuch' } },
     ] },
     { raum: 'kontor', ort: 'Kontor', eintraege: [
       { name: 'Post (Schreibtisch)', fenster: { art: 'post' } },
-      { name: 'Kalender und Woche beenden', fenster: { art: 'kalender' } },
+      { name: 'Zuchtbuch (Buch auf dem Schreibtisch, Taste Z)', fenster: { art: 'zuchtbuch' } },
+      { name: 'Wandkalender: Weiter, Festtage', fenster: { art: 'kalender' } },
+      { name: 'Standardtafel (grüne Tafel)', fenster: { art: 'standardtafel' } },
       { name: 'Pokalschrank', fenster: { art: 'pokale' } },
+      { name: 'Jahreswertung der Gestüte', fenster: { art: 'jahreswertung' } },
       { name: 'Finanzen (Truhe)', fenster: { art: 'finanzen' } },
       { name: 'Zuchtnotizbuch und Ahnengalerie (Regal)', fenster: { art: 'notizbuch' } },
     ] },
@@ -51,7 +59,10 @@
       { name: 'Drachenhändlerin', fenster: { art: 'haendler' } },
       { name: 'Feinmechaniker (Geräte)', fenster: { art: 'geraetehaendler' } },
       { name: 'Gesindebörse (Personal)', fenster: { art: 'gesinde' } },
-      { name: 'Anschlagbrett (Wettbewerbe)', fenster: { art: 'anschlagbrett' } },
+      { name: 'Anschlagbrett (Festtage, Nennungen)', fenster: { art: 'anschlagbrett' } },
+      { name: 'Verbandshaus', fenster: { art: 'verbandshaus' } },
+      { name: 'Deckkatalog des Verbands', fenster: { art: 'deckkatalog' } },
+      { name: 'Farbschläge anmelden', fenster: { art: 'farbschlag' } },
     ] },
   ];
 
@@ -60,18 +71,7 @@
     oberflaeche.oeffne(f);
   }
 
-  function exportieren(): void {
-    const { name, text } = spiel.export();
-    const url = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = name;
-    document.body.append(a);
-    a.click();
-    a.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
-    spiel.melde(`Spielstand als „${name}“ gespeichert.`, 'erfolg');
-  }
+  const exportieren = speichereAlsDatei;
 
   async function importieren(e: Event & { currentTarget: HTMLInputElement }): Promise<void> {
     const datei = e.currentTarget.files?.[0];
@@ -110,7 +110,7 @@
     <div class="stapel">
       <label class="schalter">
         <input type="checkbox" checked={s.einstellungen.assistenzmodus} onchange={(e) => { const an = e.currentTarget.checked; spiel.tue((st) => setzeAssistenzmodus(st, an), an ? 'Assistenzmodus an.' : 'Assistenzmodus aus.'); }} />
-        <span><strong>Assistenzmodus</strong><span class="klein leise">Minispiele werden übersprungen; deine Leistung zählt fest mit p = 0,5. Wird im Spielstand gespeichert.</span></span>
+        <span><strong>Assistenzmodus</strong><span class="klein leise">Das Minispiel deines selbst geführten Starts wird übersprungen; deine Leistung zählt fest mit p = 0,5, die Bindung wächst trotzdem. Wird im Spielstand gespeichert.</span></span>
       </label>
       <label class="schalter">
         <input type="checkbox" bind:checked={einstellungen.ton} />
@@ -132,6 +132,9 @@
       <button class="knopf leise" type="button" onclick={() => dateiFeld?.click()}><Piktogramm name="laden" /> Aus Datei laden …</button>
       <input bind:this={dateiFeld} class="unsichtbar" type="file" accept=".json,application/json" tabindex="-1" aria-hidden="true" onchange={importieren} />
     </div>
+    <h3>Vorbereitete Spielstände</h3>
+    <p>Für den Spieltest: Stände aus späteren Jahren (z. B. Jahr 3 oder 8), mit Titel und Beschreibung. Sie ersetzen den laufenden Stand – du kannst ihn vorher als Datei sichern.</p>
+    <button class="knopf leise" type="button" onclick={() => oberflaeche.oeffne({ art: 'spielstaende' })}><Piktogramm name="buch" /> Vorbereitete Spielstände …</button>
     <h3>Neues Spiel</h3>
     {#if neuFragen}
       <p><strong>Wirklich neu beginnen?</strong> Der aktuelle Spielstand wird überschrieben.</p>
@@ -154,6 +157,11 @@
       <dt><kbd>H</kbd></dt><dd>alle Hotspots hervorheben</dd>
       <dt><kbd>←</kbd> <kbd>→</kbd></dt><dd>in breiten Räumen seitlich blicken (auch Mausrad oder Maus an den Rand)</dd>
       <dt><kbd>Esc</kbd></dt><dd>Fenster schließen bzw. zurück</dd>
+      <dt><kbd>W</kbd></dt><dd>„Weiter“: die Zeit läuft bis zum nächsten Halt</dd>
+      <dt><kbd>Umschalt</kbd> + <kbd>W</kbd></dt><dd>nur eine Woche weiter</dd>
+      <dt><kbd>A</kbd></dt><dd>was gerade ansteht (Anlässe des Halts)</dd>
+      <dt><kbd>J</kbd></dt><dd>Plan der Jahreszeit</dd>
+      <dt><kbd>Z</kbd></dt><dd>Zuchtbuch (die eigene Linie)</dd>
       <dt><kbd>M</kbd> / <kbd>P</kbd></dt><dd>Menü / Post</dd>
     </dl>
     {#if import.meta.env.DEV}<p class="klein leise">Entwicklung: <a href="#/minispiele">Minispiele ausprobieren</a> · Editor der Bühne mit <code>?editor</code> hinter der Raumadresse.</p>{/if}

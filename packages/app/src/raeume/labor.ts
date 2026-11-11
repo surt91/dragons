@@ -1,6 +1,6 @@
 /**
  * Labor: genau die gekauften Geräte an ihren Stellplätzen, freie Plätze mit Staubumriss, angestellte Wissenschaftler
- * an ihren Arbeitsplätzen, Archivregal mit den Stammbäumen. Die Belegung der Stellplätze steht im Raumtitel; die
+ * an ihren Arbeitsplätzen, Archivregal mit den Stammbäumen (öffnet das Zuchtbuch). Die Belegung der Stellplätze steht im Raumtitel; die
  * Geräteübersicht öffnet ein gemalter Gegenstand an der Wand (Fläche `geraete`).
  *
  * Geräte-Bilder sind austauschbar: `LABOR_GERAETE[g].bild` nennt den Manifest-Schlüssel (fehlt er, zeichnet die Bühne
@@ -22,6 +22,10 @@ export const LABOR_GERAETE: Readonly<Record<LaborGeraet, { bild: string; aktion:
   pigmentprisma: { bild: 'labor/pigmentprisma', aktion: 'Farbgene ansehen' },
   blutprobenkasten: { bild: 'labor/blutprobenkasten', aktion: 'Trägerstatus für Erbkrankheiten' },
   erbfolgeAbakus: { bild: 'labor/abakus', aktion: 'Prognose für eine Verpaarung' },
+  // noch ohne Bild: die Bühne zeichnet einen Platzhalter, bis `labor/<gerät>` im Manifest liegt
+  knochenleuchte: { bild: 'labor/knochenleuchte', aktion: 'Potenzial der Leistungsattribute' },
+  musterlinse: { bild: 'labor/musterlinse', aktion: 'Mustergene ansehen' },
+  skelettspiegel: { bild: 'labor/skelettspiegel', aktion: 'Bauplan- und Kopfgene ansehen' },
 };
 
 /** Bild je Fachgebiet; solange `labor/talentspaeher` fehlt, steht der Farbkundler aus dem Spike stellvertretend da. */
@@ -40,7 +44,7 @@ const GERAETE_ORT: Readonly<Record<string, string>> = {
 };
 
 /** Geräte auf dem Tisch (flacherer Schlagschatten als Geräte auf dem Boden). */
-const AUF_TISCH: ReadonlySet<LaborGeraet> = new Set(['pigmentprisma', 'blutprobenkasten', 'erbfolgeAbakus']);
+const AUF_TISCH: ReadonlySet<LaborGeraet> = new Set(['pigmentprisma', 'blutprobenkasten', 'erbfolgeAbakus', 'knochenleuchte', 'musterlinse', 'skelettspiegel']);
 
 /**
  * In situ gemalter Ausschnitt (Verfahren A, werkzeuge/raeume/insitu.py) für Gerät bzw. Fachgebiet `name` auf dieser
@@ -117,7 +121,7 @@ export function aufbauenLabor(k: RaumKontext, v: Variante): Szene {
     hotspot: { text: `${GERAETE_ORT[v.id] ?? 'Laborplan'}: ${anzahl(geraete, 'Gerät', 'Geräte')}, ${belegt} von ${info.kapazitaet} Stellplätzen belegt – Geräte und Ausbau`, aktion: fenster({ art: 'geraete' }), zeiger: 'ansehen' },
   });
 
-  flaechen.push({ id: 'regal', punkte: flaeche(v, 'regal'), hotspot: { text: 'Archivregal – Stammbäume', aktion: fenster({ art: 'stammbaum' }), zeiger: 'benutzen' } });
+  flaechen.push({ id: 'regal', punkte: flaeche(v, 'regal'), hotspot: { text: 'Archivregal – Zuchtbuch und Stammbäume der Linie', aktion: fenster({ art: 'zuchtbuch' }), zeiger: 'benutzen' } });
   flaechen.push({ id: 'ausgang', punkte: flaeche(v, 'ausgang'), hotspot: { text: 'Hinaus zur Übersicht', aktion: zumRaum('hof'), zeiger: 'gehen' } });
 
   return {

@@ -1,0 +1,90 @@
+import { describe, expect, it } from 'vitest';
+import {
+  type Spielstand, bereiteStartVor, bestaetigeZuwendung, eigeneDrachen, festtagInWoche, haltInfo, kalender, neuesSpiel,
+  nennungen, pruefeStart, weiter, werteStartAus,
+} from '@drachen/kern';
+import { haltKurz, haltZiel, istOffen, offeneHalte, rueckfragen } from '../src/lib/halte.ts';
+import { RAUM_IDS, fensterAusText } from '../src/lib/fenster.ts';
+import { DEMOS } from '../src/lib/demo.ts';
+
+/** Am Festtag: alle möglichen Nennungen, den ersten selbst führen, alle austragen (wie die App). */
+function festtagSpielen(s0: Spielstand): Spielstand {
+  let s = s0;
+  const f = festtagInWoche(s.woche);
+  if (!f) return s;
+  for (const d of eigeneDrachen(s)) {
+    const v = f.veranstaltungen.find((x) => pruefeStart(s, x.id, d.id) === null);
+    if (v) s = bereiteStartVor(s, v.id, d.id).stand;
+  }
+  for (const start of s.wettbewerb.offeneStarts.filter((x) => x.festtag === f.id)) {
+    s = werteStartAus(s, start.id, start.fuehrung === 'selbst' ? 0.5 : 'coach').stand;
+  }
+  return s;
+}
+
+describe('Halte in der Oberfläche', () => {
+  it('Spielstart: Plan der Jahreszeit ist offen, „Weiter“ fragt nach – nach der Bestätigung nicht mehr', () => {
+    const s = neuesSpiel(7);
+    const offen = offeneHalte(s);
+    expect(offen.map((h) => h.art)).toContain('jahreszeit');
+    expect(haltZiel(s, offen.find((h) => h.art === 'jahreszeit')!).fenster).toEqual({ art: 'jahreszeit' });
+    expect(rueckfragen(s).map((r) => r.halt.art)).toEqual(['jahreszeit']);
+    const b = bestaetigeZuwendung(s);
+    expect(offeneHalte(b)).toHaveLength(0);
+    expect(rueckfragen(b)).toHaveLength(0);
+  });
+
+  it('ein ganzes Jahr: jeder Halt führt an einen gültigen Ort, Festtage sind nach dem Austragen erledigt', () => {
+    let s = bestaetigeZuwendung(neuesSpiel(11));
+    const arten = new Set<string>();
+    let festtage = 0;
+    for (let i = 0; i < 60 && kalender(s.woche).jahr === 1; i++) {
+      s = weiter(s).stand;
+      for (const h of haltInfo(s).halte) {
+        arten.add(h.art);
+        const ziel = haltZiel(s, h);
+        expect(ziel.knopf.length, h.art).toBeGreaterThan(0);
+        expect(haltKurz(s, h).length, h.art).toBeGreaterThan(0);
+        if (ziel.raum) expect(RAUM_IDS).toContain(ziel.raum);
+        if (ziel.raum === 'box') expect(s.drachen[ziel.parameter!], h.art).toBeDefined();
+        if (ziel.fenster?.art === 'ei') expect(s.eier[ziel.fenster.eiId]).toBeDefined();
+        if (ziel.fenster?.art === 'bindungsmoment') expect(s.post.some((b) => b.id === (ziel.fenster as { briefId: string }).briefId)).toBe(true);
+      }
+      const festHalt = haltInfo(s).halte.find((h) => h.art === 'festtag');
+      if (festHalt) {
+        expect(istOffen(festHalt)).toBe(true);
+        expect(rueckfragen(s).some((r) => r.halt.art === 'festtag')).toBe(true);
+        s = festtagSpielen(s);
+        festtage++;
+        expect(nennungen(s, festHalt.festtagId!).starts.length).toBeGreaterThan(0);
+        expect(istOffen(haltInfo(s).halte.find((h) => h.art === 'festtag')!)).toBe(false);
+      }
+      s = bestaetigeZuwendung(s);
+    }
+    expect(kalender(s.woche).jahr).toBe(2);
+    expect(festtage).toBe(8);
+    expect(arten).toContain('jahreszeit');
+    expect(arten).toContain('schlupf');
+  });
+
+  it('Fenster-Kurztexte für die neuen Fenster', () => {
+    expect(fensterAusText('jahreszeit')).toEqual({ art: 'jahreszeit' });
+    expect(fensterAusText('halt')).toEqual({ art: 'halt' });
+    expect(fensterAusText('ausflug:D1')).toEqual({ art: 'ausflug', drachenId: 'D1' });
+    expect(fensterAusText('technik:D2')).toEqual({ art: 'technik', drachenId: 'D2' });
+    expect(fensterAusText('bindungsmoment:B3-1')).toEqual({ art: 'bindungsmoment', briefId: 'B3-1' });
+    expect(fensterAusText('ergebnis:J1-W2')).toEqual({ art: 'ergebnis', festtagId: 'J1-W2' });
+    expect(fensterAusText('standardtafel:wyvern')).toEqual({ art: 'standardtafel', artId: 'wyvern' });
+    expect(fensterAusText('weiterFragen:einzel')).toEqual({ art: 'weiterFragen', einzel: true });
+    expect(fensterAusText('kinderstube')).toEqual({ art: 'kinderstube' });
+    expect(fensterAusText('wochenprogramm')).toBeNull();
+  });
+
+  it('Vorführstände: Kinderstube bewohnt, „ausgebaut“ am Festtag mit einem selbst geführten offenen Start', () => {
+    const k = DEMOS.kinderstube().stand;
+    expect(Object.values(k.drachen).some((d) => d.kinderstube && d.benannt)).toBe(true);
+    const a = DEMOS.ausgebaut().stand;
+    expect(festtagInWoche(a.woche)).not.toBeNull();
+    expect(a.wettbewerb.offeneStarts.some((x) => x.fuehrung === 'selbst')).toBe(true);
+  });
+});

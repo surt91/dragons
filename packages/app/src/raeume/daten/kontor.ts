@@ -2,10 +2,11 @@
  * Kontor (Wohnhaus): Stube → Arbeitszimmer → Bibliothek. Bilder aus werkzeuge/raeume (Stufe 2 und 3 als Bearbeitung
  * der Stube, Möbel bleiben an ihrem Platz – Anker je Stufe um wenige Pixel verschoben).
  *
- * Anker: `post` (Poststapel auf dem Schreibtisch), `kalender` (Kalenderblatt über dem gemalten Wandkalender), `ausblick`
+ * Anker: `post` (Poststapel auf dem Schreibtisch), `zuchtbuch` (Buch rechts auf dem Schreibtisch), `kalender` (Kalenderblatt über dem gemalten Wandkalender), `ausblick`
  * (Ausblick je Jahreszeit über der ganzen Fensterscheibe), `pokal-1` … `pokal-12` (drei Fächer im offenen Pokalschrank,
  * je vier Plätze). Masken: Fenstersprossen und Vorhänge liegen über dem Ausblick.
- * Flächen: `schreibtisch`, `kalender`, `pokalschrank`, `truhe`, `regal`, `wandkarte`, `ausgang`.
+ * Flächen: `schreibtisch`, `kalender`, `pokalschrank`, `truhe`, `regal`, `wandkarte`, `standardtafel` (die grüne Tafel
+ * rechts vom Kalender), `ausgang`.
  * Weltmaßstab 0,78: Wandtäfelung 0,9 m = 225 px an der Rückwand.
  */
 import type { Anker, Polygon, Variante } from '../typen.ts';
@@ -45,6 +46,8 @@ function kontor(stufe: number, l: Lage): Variante {
     masken: l.vor_der_scheibe,
     anker: {
       post: { x: l.tisch[0], y: l.tisch[1], b: 140, h: 120 },
+      // das Zuchtbuch liegt rechts auf dem Schreibtisch (gemaltes Buch aus den Requisiten, bis es eigens gemalt ist)
+      zuchtbuch: { x: l.tisch[0] + 400, y: l.tisch[1] - 16, h: 100 },
       kalender: { x: Math.round((kx0 + kx1) / 2), y: ky1, b: kx1 - kx0, h: ky1 - ky0 },
       ausblick: { x: Math.round((fx0 + fx1) / 2), y: fy1, b: fx1 - fx0, h: fy1 - fy0 },
       ...pokale(l.schrank),
@@ -53,6 +56,7 @@ function kontor(stufe: number, l: Lage): Variante {
       regal: rechteck(...l.regal),
       kalender: rechteck(...l.kalender),
       wandkarte: rechteck(...l.karte),
+      standardtafel: rechteck(1040, 132, 1282, 358),
       pokalschrank: rechteck(1310 + l.schrank, 100, 1562 + l.schrank, 720),
       schreibtisch: [[380, 465], [1220, 465], [1222, 540], [1205, 812], [395, 812], [380, 540]],
       truhe: rechteck(...l.truhe),

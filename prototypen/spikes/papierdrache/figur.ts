@@ -206,11 +206,17 @@ function teile(s: readonly number[], von: number, bis: number, n: number): numbe
 export interface FigurOptionen {
   schwanzTeile?: number;
   halsTeile?: number;
+  /** Kopf mit gemaltem Halsstumpf wie im Stand des Renderers (nur zum Vergleich; siehe baueFigur). */
+  halsstumpf?: boolean;
 }
 
 export function baueFigur(renderer: DrachenRenderer, a: Aussehen, optionen: FigurOptionen = {}): Figur {
   const geo = bauen(a, { pose: 'stehend' });
-  const plan = zeichenplan(a, { geometrie: geo });
+  // Der gemalte Kopf bringt einen Halsstumpf mit, der im Stand weich in den Hals übergeht. Als Papierteil dreht sich
+  // der Kopf aber am Halsende; der Stumpf stünde dann als weich abgeschnittener Rest hinter dem Kopf (Fresspose).
+  // Deshalb zeichnet der Spike Hals und Kopf wie beim „Ansatz von hinten“ des Renderers: Der Halsstreifen reicht bis
+  // unter den Hinterkopf, der Kopf kommt ohne Stumpf.
+  const plan = zeichenplan(a, { geometrie: optionen.halsstumpf ? geo : { ...geo, kopf: { ...geo.kopf, ansatz: 'hinten' } } });
   const st = geo.statur;
   const bb = plan.bbox;
   const rahmen: Rahmen = {
@@ -336,7 +342,7 @@ export function baueFigur(renderer: DrachenRenderer, a: Aussehen, optionen: Figu
 
   // ---------------------------------------------------------------- Kopf (mit Hörnern, Kamm, Barthaaren)
   const kopf = neu('kopf', 'kopf', false, ebene(plan, istKopf), null, geo.kopf.basis, Math.max(1.8 * st, geo.kopf.hoehe * 0.06));
-  const planZu = zeichenplan(a, { geometrie: { ...geo, augenZu: true } });
+  const planZu = zeichenplan(a, { geometrie: { ...geo, augenZu: true, kopf: optionen.halsstumpf ? geo.kopf : { ...geo.kopf, ansatz: 'hinten' } } });
   const zuEbene = ebene(planZu, istKopf);
   const kt = teileListe[kopf]!;
   const kopfZu = document.createElement('canvas');

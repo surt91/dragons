@@ -1,6 +1,7 @@
 /**
  * Entwürfe für die Formen von Himmelsdrache und Lindwurm: der Stand vor der Überarbeitung vom 2026-11-11 zum
- * Vergleich und je eine Alternative zur umgesetzten Form.
+ * Vergleich und je eine Alternative zur umgesetzten Form. Im Spiel gelten der schlanke Himmelsdrache in drei Bögen und
+ * der lange Lindwurm in zwei Bögen (Wahl des Auftraggebers).
  *
  * Ein Entwurf ändert nur Zahlen, die es im Spiel schon gibt:
  * - Werte des Aussehens – im Kern die Leib- und Kopfformen der Art (`LEIBFORMEN`, `KOPFFORMEN` in
@@ -51,18 +52,19 @@ export const ENTWUERFE: Entwurf[] = [
   },
   {
     id: 'lindwurm-bisher', name: 'Lindwurm, bisherige Form', art: 'lindwurm',
-    absicht: 'Stand vor der Überarbeitung: kleiner Kopf, kleine Platten, kurze Vorderbeine, stark eingerollter Schwanz.',
+    absicht: 'Stand vor der Überarbeitung: kleiner Kopf, kleine Platten, kurze Vorderbeine, ein Bogen, stark eingerollter Schwanz.',
     aussehen: {
       rumpfLaenge: 120, rumpfDicke: 34, beinHoehe: 32, beinDicke: 1.2, halsLaenge: 62, halsDicke: 27, kopfLaenge: 66,
-      kopfHoehe: 40, schwanzDicke: 31, schwanzRollung: 0.8, rueckenGroesse: 12,
+      kopfHoehe: 40, schwanzLaenge: 360, schwanzDicke: 31, schwanzRollung: 0.8, rueckenGroesse: 12,
     },
     stand: { rumpf: 0.6 },
+    stehend: { welle: { faktor: 1, mindest: 1.5, boegen: 1, wandert: false } },
   },
   {
-    id: 'lindwurm-zwei-boegen', name: 'Lindwurm, länger mit zwei Bögen', art: 'lindwurm',
-    absicht: 'Alternative: schlanker und länger, der Leib liegt in zwei flachen Bögen; wirkt eher wie eine Schlange.',
-    aussehen: { rumpfDicke: 30, halsDicke: 25, schwanzLaenge: 430, schwanzDicke: 27, rueckenGroesse: 17 },
-    stehend: { welle: { faktor: 1, mindest: 1.15, boegen: 2, wandert: false } },
+    id: 'lindwurm-ein-bogen', name: 'Lindwurm, massig mit einem hohen Bogen', art: 'lindwurm',
+    absicht: 'Alternative (erster Vorschlag der Überarbeitung): kürzer und dicker, der Leib in einem hohen Bogen; wirkt schwerer.',
+    aussehen: { rumpfDicke: 36, halsDicke: 29, schwanzLaenge: 360, schwanzDicke: 30, rueckenGroesse: 19 },
+    stehend: { welle: { faktor: 1, mindest: 1.5, boegen: 1, wandert: false } },
   },
 ];
 

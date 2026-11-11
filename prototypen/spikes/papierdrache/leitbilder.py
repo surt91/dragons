@@ -45,7 +45,7 @@ ARTEN = {
         "plate clearly drawn, small pebble-like scales on the flanks and a broad cream plated belly. It has exactly "
         "one pair of legs: two short, powerful forelegs with strong dark claws directly behind the neck, which "
         "raise the chest off the ground. Behind them the body has no legs at all and lies on the ground like a "
-        "snake, forming one high arch and tapering to a pointed tail tip that curls upward. A broad, blunt, heavy "
+        "snake, undulating in two humps like a sea serpent and tapering to a pointed tail tip that curls upward. A broad, blunt, heavy "
         "head with a strong jaw, small amber eyes and two short stubby horns."),
 }
 

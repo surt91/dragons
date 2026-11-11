@@ -14,6 +14,7 @@
  *   auseinander=0…1   gelenke=1 (Drehpunkte zeigen)   grund=papier|karo|<bild-url>   boden=0.8 (Höhe der Bodenlinie)
  *   teile=<ordner> (anderer Satz gemalter Teile: teile/federaquarell; teile/studienblatt und teile/feldskizze nur, wenn
  *   sie mit teile_umzeichnen.py erzeugt wurden – sie liegen nicht im Repo)   zoom=1
+ *   halsstumpf=1 (Kopf mit gemaltem Halsstumpf wie vor der Korrektur, zum Vergleich)
  *   bogen=24&dauer=2.2&spalten=6 (Bildfolge als Bogen für Aufnahmen)   breite, hoehe (Größe der Bühne in Pixeln)
  * Wenn gezeichnet ist, steht data-fertig="1" am <body>.
  */
@@ -120,7 +121,7 @@ async function figur(): Promise<Gezeichnet> {
     const probe = probeEntwurf(d.entwurf);
     const a = probe ? { ...d.aussehen(), ...probe.aussehen } : d.aussehen();
     const r = await renderer(zustand.teile);
-    const f = mitEntwurf(a, probe ?? d.entwurf, () => baueFigur(r, a));
+    const f = mitEntwurf(a, probe ?? d.entwurf, () => baueFigur(r, a, { halsstumpf: an('halsstumpf', false) }));
     g = { figur: f, bilder: new Map(), kopfZu: new Map() };
     figuren.set(schluessel, g);
   }

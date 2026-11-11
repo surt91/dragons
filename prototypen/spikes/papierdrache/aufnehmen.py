@@ -110,7 +110,7 @@ AUFNAHMEN = {
         ("Alternative: noch schlanker („Band“)", {"art": "himmel-band", "szene": "still", "t": 0, "klammern": 0}),
         ("Lindwurm: bisherige Form", {"art": "lindwurm-bisher", "szene": "still", "t": 0, "klammern": 0}),
         ("Lindwurm: neue Form (im Spiel)", {"art": "lindwurm", "szene": "still", "t": 0, "klammern": 0}),
-        ("Alternative: länger, zwei Bögen", {"art": "lindwurm-zwei-boegen", "szene": "still", "t": 0, "klammern": 0}),
+        ("Alternative: massig, ein hoher Bogen", {"art": "lindwurm-ein-bogen", "szene": "still", "t": 0, "klammern": 0}),
     ], spalten=3, breite=640, hoehe=360),
     "schlangen": lambda: standbilder("schlangen", [
         ("Himmelsdrache: Papierteile auseinandergezogen", {"art": "himmelsdrache", "szene": "still", "t": 0, "auseinander": 0.7, "grund": "karo", "zoom": 0.62, "boden": 0.8}),

@@ -21,9 +21,10 @@ Der Spike liest `packages/darstellung` und `packages/kern` nur. Voreingestellt i
 
 1. **Zeichnen in Ebenen.** Der vorhandene Renderer zeichnet den stehenden Drachen Ebene für Ebene mit gefiltertem Zeichenplan: je Flügel und je Bein eine Ebene, dazu Leib und Kopf, der Kopf ein zweites Mal mit geschlossenen Augen (`zeichenplan()` → `befehle` nach Namen gefiltert → `zeichnePlan()` mit fester Kamera).
 2. **Schneiden an den Gelenken.** Aus der Geometrie (`bauen()`) entstehen Masken: Der Leib wird nach Bogenlänge in Schwanz-, Rumpf- und Halsglieder geteilt, Beine in Oberschenkel, Unterschenkel und Fuß, der Flügel in Innenteil (Arm, innere Haut) und Hand (Finger mit Haut). Nachbarn überlappen sich am Gelenk mit einer runden Lasche.
-3. **Rückenkamm und Schwanzspitze werden nicht geschnitten.** Stacheln, Platten und Mähne eines Leibglieds bilden zusammen ein eigenes Papierteil, das hinter den Leib geklebt ist; jedes Element gehört ganz zu einem Glied. Die Schwanzspitze (Quaste, Spaten, Keule, Stachel) ist ein eigenes Teil mit Gelenk am Schwanzende. Diese Teile zeichnet der Renderer einzeln in ein eng gefasstes Bild, eine Maske braucht es nicht.
-4. **Bewegen in 2D.** Eine Pose ist ein kleiner Satz Zahlen: Rumpflage, Winkel je Glied, Fußziele, Morphs. Hals, Kopf und Schwanz sind Ketten am Rumpf; die Beine werden rückwärts gelöst, damit die Füße am Boden bleiben. Posen lassen sich linear mischen, daraus entstehen die Übergänge.
-5. **Papier.** Schnittkante, Schatten zwischen den Teilen und Musterklammern zeichnet die Bühne, nicht das Bildmodell.
+3. **Der Kopf kommt ohne Halsstück.** Das gemalte Kopfbild bringt einen Halsstumpf mit, der im Stand weich in den Hals übergeht. Am drehbaren Kopf stünde er als weich abgeschnittener Rest hinter dem Kopf, gut sichtbar beim Fressen. Der Spike zeichnet Hals und Kopf deshalb wie beim „Ansatz von hinten“ des Renderers: Der Halsstreifen reicht bis unter den Hinterkopf, der Kopf deckt das Halsende.
+4. **Rückenkamm und Schwanzspitze werden nicht geschnitten.** Stacheln, Platten und Mähne eines Leibglieds bilden zusammen ein eigenes Papierteil, das hinter den Leib geklebt ist; jedes Element gehört ganz zu einem Glied. Die Schwanzspitze (Quaste, Spaten, Keule, Stachel) ist ein eigenes Teil mit Gelenk am Schwanzende. Diese Teile zeichnet der Renderer einzeln in ein eng gefasstes Bild, eine Maske braucht es nicht.
+5. **Bewegen in 2D.** Eine Pose ist ein kleiner Satz Zahlen: Rumpflage, Winkel je Glied, Fußziele, Morphs. Hals, Kopf und Schwanz sind Ketten am Rumpf; die Beine werden rückwärts gelöst, damit die Füße am Boden bleiben. Posen lassen sich linear mischen, daraus entstehen die Übergänge.
+6. **Papier.** Schnittkante, Schatten zwischen den Teilen und Musterklammern zeichnet die Bühne, nicht das Bildmodell.
 
 Nach dem einmaligen Zeichnen der Teile braucht eine Bewegung keinen Renderdurchgang mehr. Die Zahl der beweglichen Teile, Gelenke und aufgeklebten Stücke zeigt die Statuszeile der Bühne je Drache.
 
@@ -55,7 +56,7 @@ Nach dem einmaligen Zeichnen der Teile braucht eine Bewegung keinen Renderdurchg
 ## Schwanzende und neue Formen (vierte Runde)
 
 - **Schwanzende.** Zwei Fehler lagen im Renderer und sind dort behoben: Ohne Schwanzspitze läuft der Schwanz jetzt in eine runde Spitze aus statt in einen verwaschenen Stummel, und das gemalte Schwanzstück vor Quaste oder Spaten ragt nicht mehr aus einem eingerollten Ende. Der dritte lag im Zuschnitt des Spikes: Das Teil der Schwanzspitze nahm ein Stück des darüberliegenden Schwanzes mit.
-- **Himmelsdrache und Lindwurm** haben im Spiel neue Formen (Leib- und Kopfformen im Kern, Haltungsprofile in der Darstellung). `entwuerfe.ts` hält den Stand davor und je eine Alternative fest; die Bühne zeigt sie in der Auswahl „Drache“ als „Entwurf: …“.
+- **Himmelsdrache und Lindwurm** haben im Spiel neue Formen (Leib- und Kopfformen im Kern, Haltungsprofile in der Darstellung): der Himmelsdrache schlank in drei Bögen, der Lindwurm lang in zwei Bögen. `entwuerfe.ts` hält den Stand davor und je eine Alternative fest; die Bühne zeigt sie in der Auswahl „Drache“ als „Entwurf: …“.
 - **Formwerte ausprobieren** geht ohne Codeänderung über die Adresse, zum Beispiel `?art=himmelsdrache&aendern=rumpfDicke:14,halsLaenge:90` (Werte des Aussehens) oder `?art=lindwurm&stand={"rumpf":0.6}` (Werte des Haltungsprofils).
 - **Leitbilder** in `leitbilder/` zeigen beide Arten als Gliederfigur im Druckbild 5c. Das Bildmodell hat sie frei gemalt; sie sind Ziel für die Papier-Einfärbung, nicht deren Ergebnis.
 

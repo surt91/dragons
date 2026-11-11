@@ -1,0 +1,10 @@
+{
+  "stil": "papier-federaquarell",
+  "art": "lindwurm",
+  "seed": 2,
+  "breite": 1664,
+  "hoehe": 928,
+  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+  "prompt": "A flat paper cut-out for a 19th-century paper toy theatre, drawn as a hand-coloured pen drawing like a naturalist's study: firm, lively line work in warm brown ink with fine parallel hatching in the shadows, washed over with transparent watercolour in natural colours so that the ink lines show through everywhere, on cream paper that is left open for the lights; rooms and scenery are tinted in pale, restrained washes, no opaque paint and no smooth digital shading. It is cut cleanly along its drawn outline, without any white border, white outline or sticker edge. Completely flat, no three-dimensional modelling. A lindworm, a heavy wingless earth dragon shaped like a giant armoured snake with only two legs: a very long, thick, muscular snake body with large overlapping earth-brown armour plates along the back, each plate clearly drawn, small pebble-like scales on the flanks and a broad cream plated belly. It has exactly one pair of legs: two short, powerful forelegs with strong dark claws directly behind the neck, which raise the chest off the ground. Behind them the body has no legs at all and lies on the ground like a snake, forming one high arch and tapering to a pointed tail tip that curls upward. A broad, blunt, heavy head with a strong jaw, small amber eyes and two short stubby horns. The dragon is a jointed paper puppet made of flat paper parts that overlap at the joints and are held together at the neck, the shoulders, the hips, the wing roots and along the tail by small round brass paper fasteners. Its parts are pen drawings washed in clear, strong watercolour in exactly its described colours, noticeably more colourful than the pale room around it. No white border around the parts. The whole dragon is visible from snout to tail tip, centred, in strict side view facing right, on a plain sheet of cream paper with a soft drop shadow under the parts. Nothing else in the picture, no text.",
+  "dauer": 6.1
+}

@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="de">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spike Papierdrache – Aufnahmen</title>
+<style>
+  :root { color-scheme: dark; }
+  body { margin: 0 auto; padding: 24px 32px 80px; max-width: 1500px; background: #1d1b19; color: #e9e3d8;
+         font: 16px/1.5 system-ui, sans-serif; }
+  h1 { font-size: 28px; margin: 0 0 8px; }
+  h2 { font-size: 21px; margin: 44px 0 6px; padding-top: 14px; border-top: 1px solid #4a443c; }
+  h3 { font-size: 17px; margin: 22px 0 4px; }
+  p { margin: 6px 0 12px; max-width: 105ch; }
+  a { color: #f0c36a; }
+  .hinweis { color: #b9ae9c; font-size: 14.5px; }
+  .gitter { display: grid; gap: 14px; }
+  .zwei { grid-template-columns: 1fr 1fr; }
+  .drei { grid-template-columns: repeat(3, 1fr); }
+  figure { margin: 0; }
+  figure img { display: block; width: 100%; height: auto; border-radius: 3px; }
+  figcaption { font-size: 13.5px; color: #b9ae9c; margin-top: 4px; }
+  code { color: #d9d1c2; }
+</style>
+<h1>Spike Papierdrache – Aufnahmen</h1>
+<p>Ein Spieldrache aus dem vorhandenen Renderer, in flache Papierteile zerlegt und an den Gelenken bewegt
+(2026-11-11). Die Bilder laufen als Schleife. Zum Ausprobieren mit Schaltern: im Projektwurzelverzeichnis
+<code>npx vite prototypen/spikes/papierdrache</code> starten und die angezeigte Adresse öffnen. Einordnung und
+Befunde: <a href="README.md">README.md</a> und
+<a href="../../../design/grafik/stil-kandidaten.md">design/grafik/stil-kandidaten.md</a>.</p>
+<p class="hinweis">Was echt ist: Form, Farben und Muster kommen aus den Genen, die Teile aus dem Renderer des Spiels.
+Was nur angenähert ist: das Druckbild des Drachen. Die Teile wurden zwar umgezeichnet, der Renderer schattiert aber
+weiter weich; für eine echte kolorierte Federzeichnung braucht er eine eigene Einfärbung (Lasur). Wie das aussehen
+soll, zeigen die Leitbilder weiter unten.</p>
+
+<h2>Die gewählte Fassung: Druckbild 5c, keine Schnittkante, leichter Schatten</h2>
+<p>Die Box ist das vorhandene Raumbild der App, als Bearbeitung in die kolorierte Federzeichnung übertragen. Der
+Funkendrache durchläuft eine Abfolge: Ruhe, Gehen, Fressen, Flügelschlag, Hinlegen und Schlafen, mit überblendeten
+Übergängen.</p>
+<figure><img src="aufnahmen/box-federaquarell.webp" alt=""><figcaption>Funkendrache in der Box, Teile in 5c umgezeichnet</figcaption></figure>
+<div class="gitter zwei" style="margin-top: 14px">
+  <figure><img src="aufnahmen/box-himmelsdrache.webp" alt=""><figcaption>Himmelsdrache in neuer Form: schwebt und schlängelt, die Quaste schwingt nach</figcaption></figure>
+  <figure><img src="aufnahmen/box-lindwurm.webp" alt=""><figcaption>Lindwurm in neuer Form: frisst, der Vorderkörper senkt sich mit</figcaption></figure>
+</div>
+
+<h2>Neue Formen: Himmelsdrache und Lindwurm</h2>
+<p>Links der Stand vor der Überarbeitung, in der Mitte die Form, die jetzt im Spiel gilt, rechts eine Alternative. Der
+Himmelsdrache ist schlanker und liegt in drei Bögen; sein Schwanz setzt die Bögen fort und läuft offen aus. Der
+Lindwurm ist massiger: größerer Kopf, große Rückenplatten, kräftige Vorderbeine, höher aufgerichtete Brust. Die Zahlen
+der Alternativen stehen in <code>entwuerfe.ts</code>.</p>
+<figure><img src="aufnahmen/entwuerfe.jpg" alt=""><figcaption>Standbilder ohne Klammern. Beide Schwanzenden sind jetzt sauber: runde Spitze beim Lindwurm, Quaste ohne Schatten beim Himmelsdrachen.</figcaption></figure>
+<h3>Leitbilder im Druckbild 5c</h3>
+<p>Vom Bildmodell frei gemalt, nicht aus Spielteilen: So sollen die beiden Arten als Gliederfigur in kolorierter
+Federzeichnung wirken. Sie sind das Ziel für die Papier-Einfärbung des Renderers.</p>
+<div class="gitter zwei">
+  <figure><img src="leitbilder/himmelsdrache-s2.webp" alt=""><figcaption>Himmelsdrache</figcaption></figure>
+  <figure><img src="leitbilder/himmelsdrache-s3.webp" alt=""><figcaption>Himmelsdrache, zweite Fassung</figcaption></figure>
+  <figure><img src="leitbilder/lindwurm-s2.webp" alt=""><figcaption>Lindwurm</figcaption></figure>
+  <figure><img src="leitbilder/lindwurm-s4.webp" alt=""><figcaption>Lindwurm, zweite Fassung</figcaption></figure>
+</div>
+
+<h2>Bewegungen einzeln</h2>
+<p>Gedreht wird nur an den Gelenken. Die Füße bleiben am Boden, Knie und Hüfte folgen dem Rumpf.</p>
+<div class="gitter drei">
+  <figure><img src="aufnahmen/ruhe.webp" alt=""><figcaption>Ruhe: Atmen, Kopf und Schwanz pendeln, Blinzeln</figcaption></figure>
+  <figure><img src="aufnahmen/gehen.webp" alt=""><figcaption>Gehen: Trab auf der Stelle, die Bodenmarken wandern</figcaption></figure>
+  <figure><img src="aufnahmen/fluegel.webp" alt=""><figcaption>Flügelschlag: Innenteil und Hand drehen sich, der Flügel wird gestaucht</figcaption></figure>
+  <figure><img src="aufnahmen/fressen.webp" alt=""><figcaption>Fressen: der Hals senkt sich Glied für Glied</figcaption></figure>
+  <figure><img src="aufnahmen/schlafen.webp" alt=""><figcaption>Hinlegen und schlafen: die Beine klappen ein, die Augen schließen sich</figcaption></figure>
+  <figure><img src="aufnahmen/legetrick.webp" alt=""><figcaption>Legetrick: 12 Bilder je Sekunde mit leichtem Papierwackeln, deutliche Schatten</figcaption></figure>
+</div>
+
+<h2>Morphs</h2>
+<p>Morphs sind alles, was über das Drehen hinausgeht: Atmen (der Rumpf dehnt sich quer), Flügel stauchen (der Schlag
+geht in die Tiefe) und Blinzeln (zweites Kopfbild). Links ohne, rechts mit.</p>
+<div class="gitter zwei">
+  <figure><img src="aufnahmen/ohne-morphs.webp" alt=""><figcaption>Flügelschlag ohne Morphs: nur Drehungen</figcaption></figure>
+  <figure><img src="aufnahmen/fluegel.webp" alt=""><figcaption>Flügelschlag mit Morphs</figcaption></figure>
+</div>
+
+<h2>Schnittkante und Schatten</h2>
+<figure><img src="aufnahmen/kanten.jpg" alt=""><figcaption>Vier Fassungen derselben Haltung. Gewählt ist die erste: keine Kante, leichter Schatten. Die breite weiße Kante entspricht den Proben der zweiten Runde.</figcaption></figure>
+
+<h2>Teilesätze und Ausschneidebogen</h2>
+<figure><img src="aufnahmen/teilesaetze.jpg" alt=""><figcaption>Die heutigen Teile, die umgezeichneten Sätze und alle Papierteile auseinandergezogen.</figcaption></figure>
+<figure style="margin-top: 14px"><img src="aufnahmen/schlangen.jpg" alt=""><figcaption>Himmelsdrache und Lindwurm auseinandergezogen: Rückenkamm-Stücke und Quaste sind eigene Papierteile hinter dem Leib.</figcaption></figure>
+
+<h2>Andere Drachen</h2>
+<div class="gitter drei">
+  <figure><img src="aufnahmen/glutdrache.webp" alt=""><figcaption>Glutdrache: ganze Abfolge</figcaption></figure>
+  <figure><img src="aufnahmen/lindwurm.webp" alt=""><figcaption>Lindwurm: ganze Abfolge</figcaption></figure>
+  <figure><img src="aufnahmen/himmelsdrache.webp" alt=""><figcaption>Himmelsdrache: Ruhe, schwebend</figcaption></figure>
+  <figure><img src="aufnahmen/himmelsdrache-gehen.webp" alt=""><figcaption>Himmelsdrache: Gehen in der Luft</figcaption></figure>
+  <figure><img src="aufnahmen/wyvern.webp" alt=""><figcaption>Wyvern: zwei Beine, Vogelbein</figcaption></figure>
+</div>
+<figure style="margin-top: 14px"><img src="aufnahmen/arten.jpg" alt=""><figcaption>Standbilder: Glutdrache, Wyvern, Lindwurm, Himmelsdrache, ein Mischling und eine Gründerin.</figcaption></figure>
+<figure style="margin-top: 14px"><img src="aufnahmen/box.jpg" alt=""><figcaption>Die Box in 5c mit drei Arten; darunter zum Vergleich die nicht gewählten Druckbilder 5a und 5b.</figcaption></figure>
+</html>

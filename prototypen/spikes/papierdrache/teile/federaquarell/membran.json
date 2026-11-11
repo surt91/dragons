@@ -1,0 +1,13 @@
+{
+  "teil": "membran",
+  "stil": "papier-federaquarell",
+  "seed": 2,
+  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+  "prompt": "Redraw this grayscale picture in a completely different technique. Game art asset drawn like a Renaissance study from around 1500: pen and ink with fine parallel hatching and cross-hatching that follows the form, soft ink washes for the shadows, clear dark contours, completely flat like a part of a jointed paper puppet, without any white border, rendered entirely in neutral grayscale (shades of grey only, no colour at all), lit from the top-left. Strict side view. Keep exactly the same shape, silhouette, position, size and proportions as in the picture; only the technique changes. The background stays plain light grey.",
+  "arbeitsgroesse": [
+    1344,
+    1344
+  ],
+  "unterschied": 64.1,
+  "dauer": 10.2
+}

@@ -1,0 +1,69 @@
+# Spike: Papierdrache als Gliederfigur
+
+Experiment zum Stil „Papiertheater“ ([Stil-Kandidaten](../../../design/grafik/stil-kandidaten.md), gewählt in [ADR 0015](../../../design/entscheidungen/0015-optik-papiertheater-in-kolorierter-federzeichnung.md)), 2026-11-11. Fragen:
+
+1. Wirkt ein Spieldrache lebendig, wenn man ihn als Papierfigur nur an den Gelenken dreht?
+2. Was bringen zusätzliche Morphs?
+3. Wie sehen Schnittkante, Schatten und Klammern aus, und wie der Drache im gewählten Druckbild?
+4. Wie sehen Himmelsdrache und Lindwurm in überarbeiteter Form aus?
+
+**Ansehen ohne Server:** [aufnahmen.html](aufnahmen.html) im Browser öffnen (animierte Bilder).
+
+**Ausprobieren mit Schaltern** (aus dem Projektwurzelverzeichnis):
+
+```bash
+npx vite prototypen/spikes/papierdrache
+```
+
+Der Spike liest `packages/darstellung` und `packages/kern` nur. Voreingestellt ist die gewählte Fassung: keine Schnittkante, leichter Schatten.
+
+## Verfahren
+
+1. **Zeichnen in Ebenen.** Der vorhandene Renderer zeichnet den stehenden Drachen Ebene für Ebene mit gefiltertem Zeichenplan: je Flügel und je Bein eine Ebene, dazu Leib und Kopf, der Kopf ein zweites Mal mit geschlossenen Augen (`zeichenplan()` → `befehle` nach Namen gefiltert → `zeichnePlan()` mit fester Kamera).
+2. **Schneiden an den Gelenken.** Aus der Geometrie (`bauen()`) entstehen Masken: Der Leib wird nach Bogenlänge in Schwanz-, Rumpf- und Halsglieder geteilt, Beine in Oberschenkel, Unterschenkel und Fuß, der Flügel in Innenteil (Arm, innere Haut) und Hand (Finger mit Haut). Nachbarn überlappen sich am Gelenk mit einer runden Lasche.
+3. **Rückenkamm und Schwanzspitze werden nicht geschnitten.** Stacheln, Platten und Mähne eines Leibglieds bilden zusammen ein eigenes Papierteil, das hinter den Leib geklebt ist; jedes Element gehört ganz zu einem Glied. Die Schwanzspitze (Quaste, Spaten, Keule, Stachel) ist ein eigenes Teil mit Gelenk am Schwanzende. Diese Teile zeichnet der Renderer einzeln in ein eng gefasstes Bild, eine Maske braucht es nicht.
+4. **Bewegen in 2D.** Eine Pose ist ein kleiner Satz Zahlen: Rumpflage, Winkel je Glied, Fußziele, Morphs. Hals, Kopf und Schwanz sind Ketten am Rumpf; die Beine werden rückwärts gelöst, damit die Füße am Boden bleiben. Posen lassen sich linear mischen, daraus entstehen die Übergänge.
+5. **Papier.** Schnittkante, Schatten zwischen den Teilen und Musterklammern zeichnet die Bühne, nicht das Bildmodell.
+
+Nach dem einmaligen Zeichnen der Teile braucht eine Bewegung keinen Renderdurchgang mehr. Die Zahl der beweglichen Teile, Gelenke und aufgeklebten Stücke zeigt die Statuszeile der Bühne je Drache.
+
+## Dateien
+
+| Datei | Zweck |
+|---|---|
+| `figur.ts` | Ebenen zeichnen, an den Gelenken schneiden, Gliederfigur aufbauen; Schnittkante |
+| `bewegung.ts` | Posen, Mischen, Lösen (Ketten und Beine), Bewegungen: Ruhe, Gehen, Flügelschlag, Fressen, Hinlegen und Schlafen, Abfolge; Schlängeln der langen Drachen |
+| `entwuerfe.ts` | Formen von Himmelsdrache und Lindwurm als Zahlen: Stand vor der Überarbeitung und je eine Alternative |
+| `main.ts`, `index.html` | Bühne, Schalter, URL-Parameter für Aufnahmen und zum Ausprobieren von Formwerten |
+| `teile_umzeichnen.py` | die 19 Drachen-Teile per Bearbeitung in ein Druckbild übertragen → `teile/<ordner>/` |
+| `teile/federaquarell/` | Teilesatz im gewählten Druckbild 5c (Graustufe + Alpha, deckungsgleich mit den Originalen). Die Sätze für 5a und 5b liegen nicht im Repo; sie lassen sich mit `teile_umzeichnen.py` neu erzeugen. |
+| `grund_umzeichnen.py`, `grund/` | die Box der App, in die Druckbilder 5a, 5b und 5c umgezeichnet |
+| `leitbilder.py`, `leitbilder/` | Leitbilder für Himmelsdrache und Lindwurm im Druckbild 5c (Entwurfsziele, keine Spielgrafik) |
+| `aufnehmen.py`, `aufnahmen/`, `aufnahmen.html` | Aufnahmen als animiertes WebP und als Standbilder |
+
+## Befunde
+
+- **Drehen an den Gelenken trägt.** Ruhe, Gehen, Fressen, Flügelschlag und Hinlegen sind als Bewegung lesbar, auch beim zweibeinigen Wyvern, beim Mischling und bei den schlangenförmigen Arten.
+- **Posen werden Daten.** Liegen, Fressen oder Schlafen sind Gelenkwinkel statt eigener Geometrien. Übergänge zwischen Bewegungen kosten nichts außer einer Überblendung.
+- **Der Aufwand verschiebt sich.** Heute kostet jede Bildfolge neun Zeichenpläne und Renderdurchgänge je Drache ([Beobachtungsliste](../../../design/beobachtungsliste.md)), und sie zeigt nur diese eine Bewegung. Hier fallen die Durchgänge einmal je Drache an (Ebenen plus je ein kleines Bild für Rückenkamm-Stücke und Schwanzspitze), danach ist jede Bewegung 2D. Gemessen ist die Laufzeit nicht.
+- **Morphs helfen dort, wo Papier allein steif wirkt:** Atmen, das Stauchen des Flügels im Schlag und Blinzeln. Ohne Stauchung klappt der Flügel nur wie ein Scharnier.
+- **Lange Drachen brauchen eine Welle.** Himmelsdrache und Lindwurm schlängeln: Eine Biegewelle läuft vom Kopf zum Schwanzende durch die Leibglieder. Die Quaste schwingt als eigenes Teil nach.
+- **Starke Biegungen zeigen die Glieder.** Beim Fressen fächert der Hals in fünf Laschen auf. Das passt zur Papierfigur, sieht aber grob aus, wenn Bauchplatten und Schuppen an der Lasche versetzt aufeinandertreffen. Beim Lindwurm senkt sich deshalb der Vorderkörper mit, statt nur den kurzen Hals zu beugen.
+- **Schnittkante:** Ohne Kante bleibt die Figur in Ruhe nahtlos, erst die Bewegung und der Schatten zeigen die Teile. Die feine Tuschelinie zeichnet jedes Glied nach. Die breite weiße Kante zerlegt den Drachen in Aufkleber. Gewählt ist: keine Kante, leichter Schatten.
+- **Umzeichnen der Teile gelingt deckungsgleich**, Auge, Hornansatz und Schuppenreihen bleiben an ihrem Platz. Im fertigen Drachen ändert sich aber wenig: Der Renderer schattiert weiter weich und färbt über einen Farbverlauf ein. Das Druckbild kommt so nur als Andeutung an.
+
+## Schwanzende und neue Formen (vierte Runde)
+
+- **Schwanzende.** Zwei Fehler lagen im Renderer und sind dort behoben: Ohne Schwanzspitze läuft der Schwanz jetzt in eine runde Spitze aus statt in einen verwaschenen Stummel, und das gemalte Schwanzstück vor Quaste oder Spaten ragt nicht mehr aus einem eingerollten Ende. Der dritte lag im Zuschnitt des Spikes: Das Teil der Schwanzspitze nahm ein Stück des darüberliegenden Schwanzes mit.
+- **Himmelsdrache und Lindwurm** haben im Spiel neue Formen (Leib- und Kopfformen im Kern, Haltungsprofile in der Darstellung). `entwuerfe.ts` hält den Stand davor und je eine Alternative fest; die Bühne zeigt sie in der Auswahl „Drache“ als „Entwurf: …“.
+- **Formwerte ausprobieren** geht ohne Codeänderung über die Adresse, zum Beispiel `?art=himmelsdrache&aendern=rumpfDicke:14,halsLaenge:90` (Werte des Aussehens) oder `?art=lindwurm&stand={"rumpf":0.6}` (Werte des Haltungsprofils).
+- **Leitbilder** in `leitbilder/` zeigen beide Arten als Gliederfigur im Druckbild 5c. Das Bildmodell hat sie frei gemalt; sie sind Ziel für die Papier-Einfärbung, nicht deren Ergebnis.
+
+## Grenzen
+
+- Der Drache passt noch nicht zum gezeichneten Raum. Dafür braucht der Renderer eine eigene Einfärbung für Papier: Lasur über der Zeichnung, keine Rundung, kein Schillern, harte Kante an der Flügelhaut.
+- Die Kopfteile enthalten Hörner, Kamm und Barthaare. Ein beweglicher Kiefer fehlt, weil der Kopf ein gemaltes Bild ist.
+- Die Figur entsteht aus dem Stand. Fliegen fehlt ganz; der Lindwurm liegt schon im Stand in einem Bogen am Boden, „Hinlegen“ ändert bei ihm wenig.
+- Im Liegen überkreuzen sich eingeklappte Beine; das Fußziel weicht nur waagrecht aus.
+- Beim Schlängeln taucht der Leib des Lindwurms an der tiefsten Stelle leicht in den Boden.
+- Boxtür-Pose, Jungtiere und Eier sind nicht geprüft.

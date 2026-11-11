@@ -1,0 +1,10 @@
+{
+  "stil": "papier-federaquarell",
+  "art": "himmelsdrache",
+  "seed": 3,
+  "breite": 1664,
+  "hoehe": 928,
+  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+  "prompt": "A flat paper cut-out for a 19th-century paper toy theatre, drawn as a hand-coloured pen drawing like a naturalist's study: firm, lively line work in warm brown ink with fine parallel hatching in the shadows, washed over with transparent watercolour in natural colours so that the ink lines show through everywhere, on cream paper that is left open for the lights; rooms and scenery are tinted in pale, restrained washes, no opaque paint and no smooth digital shading. It is cut cleanly along its drawn outline, without any white border, white outline or sticker edge. Completely flat, no three-dimensional modelling. A sky dragon that floats without wings: an extremely long, slender and graceful serpentine body, thin like a ribbon in the wind, winding in three sweeping S-curves and tapering evenly from the chest to the tail tip. Pearly pale-blue scales with a faint iridescent shimmer and a narrow cream belly band. A fine, flowing white mane runs along the whole spine. Four short, delicate legs with small claws are drawn up under the body. A small, elegant head held high on a curved neck, with pale branching antlers, two very long trailing whiskers and bright blue eyes. The thin tail ends in a soft white tuft. The dragon is a jointed paper puppet made of flat paper parts that overlap at the joints and are held together at the neck, the shoulders, the hips, the wing roots and along the tail by small round brass paper fasteners. Its parts are pen drawings washed in clear, strong watercolour in exactly its described colours, noticeably more colourful than the pale room around it. No white border around the parts. The whole dragon is visible from snout to tail tip, centred, in strict side view facing right, on a plain sheet of cream paper with a soft drop shadow under the parts. Nothing else in the picture, no text.",
+  "dauer": 6.1
+}

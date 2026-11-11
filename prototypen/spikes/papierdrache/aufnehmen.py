@@ -1,0 +1,158 @@
+"""Aufnahmen des Spikes „Papierdrache“: animierte WebP-Bilder und Standbilder.
+
+Voraussetzung: der Entwicklungsserver läuft (im Projektwurzelverzeichnis):
+    npx vite prototypen/spikes/papierdrache --port 5199 --strictPort
+Dann:
+    python3 -I prototypen/spikes/papierdrache/aufnehmen.py [name ...]
+
+Je Bewegung zeichnet die Seite eine Bildfolge als Bogen (`?bogen=…`), Chromium nimmt den Bogen auf, und dieses
+Skript schneidet ihn in Einzelbilder und speichert sie als animiertes WebP nach aufnahmen/.
+"""
+
+from __future__ import annotations
+
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+from urllib.parse import urlencode
+
+from PIL import Image
+
+HIER = Path(__file__).resolve().parent
+ZIEL = HIER / "aufnahmen"
+URL = "http://localhost:5199/index.html"
+TAKT = 12   # Bilder je Sekunde
+
+
+def schirmfoto(parameter: dict, breite: int, hoehe: int) -> Image.Image:
+    datei = Path(tempfile.gettempdir()) / "papierdrache-aufnahme.png"
+    datei.unlink(missing_ok=True)
+    subprocess.run(
+        ["chromium", "--headless=new", "--hide-scrollbars", "--no-sandbox", "--enable-unsafe-swiftshader",
+         f"--window-size={breite},{hoehe}", "--virtual-time-budget=40000", f"--screenshot={datei}",
+         f"{URL}?{urlencode(parameter)}"],
+        check=False, capture_output=True, timeout=300)
+    if not datei.exists():
+        raise RuntimeError(f"Keine Aufnahme für {parameter}")
+    return Image.open(datei).convert("RGB")
+
+
+def bildfolge(parameter: dict, dauer: float, breite: int, hoehe: int, block: float = 9.0) -> list[Image.Image]:
+    """Bilder einer Bewegung; lange Bewegungen in Blöcken, damit der Bogen nicht zu groß wird."""
+    bilder: list[Image.Image] = []
+    von = 0.0
+    while von < dauer - 1e-6:
+        stueck = min(block, dauer - von)
+        anzahl = max(1, round(stueck * TAKT))
+        spalten = min(anzahl, 10)
+        zeilen = -(-anzahl // spalten)
+        bogen = schirmfoto({**parameter, "bogen": anzahl, "dauer": stueck, "von": von, "spalten": spalten,
+                            "breite": breite, "hoehe": hoehe}, breite * spalten, hoehe * zeilen)
+        for i in range(anzahl):
+            x, y = (i % spalten) * breite, (i // spalten) * hoehe
+            bilder.append(bogen.crop((x, y, x + breite, y + hoehe)))
+        von += stueck
+    return bilder
+
+
+def animation(name: str, parameter: dict, dauer: float, breite: int = 480, hoehe: int = 270) -> None:
+    bilder = bildfolge(parameter, dauer, breite, hoehe)
+    ziel = ZIEL / f"{name}.webp"
+    bilder[0].save(ziel, save_all=True, append_images=bilder[1:], duration=round(1000 / TAKT), loop=0, quality=74, method=4)
+    print(f"{ziel.relative_to(HIER)}: {len(bilder)} Bilder, {ziel.stat().st_size / 1e6:.1f} MB", flush=True)
+
+
+def standbilder(name: str, liste: list[tuple[str, dict]], breite: int = 800, hoehe: int = 450, spalten: int = 2) -> None:
+    from PIL import ImageDraw, ImageFont  # noqa: PLC0415
+    try:
+        schrift = ImageFont.truetype("DejaVuSans.ttf", 15)
+    except OSError:
+        schrift = ImageFont.load_default()
+    zeilen = -(-len(liste) // spalten)
+    bogen = Image.new("RGB", (breite * spalten, hoehe * zeilen), (29, 27, 25))
+    for i, (text, parameter) in enumerate(liste):
+        bild = schirmfoto({"nackt": 1, **parameter, "breite": breite, "hoehe": hoehe}, breite, hoehe)
+        ImageDraw.Draw(bild).text((10, 8), text, fill=(60, 40, 20), font=schrift, stroke_width=2, stroke_fill=(239, 229, 204))
+        bogen.paste(bild, ((i % spalten) * breite, (i // spalten) * hoehe))
+    ziel = ZIEL / f"{name}.jpg"
+    bogen.save(ziel, quality=88)
+    print(f"{ziel.relative_to(HIER)}: {len(liste)} Bilder", flush=True)
+
+
+FUNKE = {"art": "funkendrache"}
+# Vergleichsbilder der nicht gewählten Druckbilder 5a und 5b; ihre Teilesätze liegen nicht im Repo
+# (neu erzeugen: teile_umzeichnen.py papier-studienblatt studienblatt bzw. papier-feldskizze feldskizze)
+BOX_A = {"art": "funkendrache", "teile": "teile/studienblatt", "grund": "./grund/box-studienblatt.webp", "kante": "tinte", "zoom": 0.9}
+BOX_B = {"art": "funkendrache", "teile": "teile/feldskizze", "grund": "./grund/box-feldskizze.webp", "zoom": 0.9}
+# gewähltes Druckbild 5c mit der gewählten Fassung: keine Schnittkante, leichter Schatten (die Voreinstellung der Bühne)
+BOX_C = {"teile": "teile/federaquarell", "grund": "./grund/box-federaquarell.webp", "zoom": 0.9}
+
+AUFNAHMEN = {
+    "ruhe": lambda: animation("ruhe", {**FUNKE, "szene": "ruhe"}, 5.6),
+    "gehen": lambda: animation("gehen", {**FUNKE, "szene": "gehen"}, 2.2),
+    "fluegel": lambda: animation("fluegel", {**FUNKE, "szene": "fluegel"}, 2.4),
+    "fressen": lambda: animation("fressen", {**FUNKE, "szene": "fressen"}, 7),
+    "schlafen": lambda: animation("schlafen", {**FUNKE, "szene": "schlafen"}, 11),
+    "legetrick": lambda: animation("legetrick", {**FUNKE, "szene": "gehen", "takt": 12, "wackeln": 1, "schatten": 2}, 2.2),
+    "ohne-morphs": lambda: animation("ohne-morphs", {**FUNKE, "szene": "fluegel", "atmen": 0, "stauchen": 0, "blinzeln": 0}, 2.4),
+    "box-federaquarell": lambda: animation("box-federaquarell", {**BOX_C, "art": "funkendrache", "szene": "abfolge"}, 33, 640, 360),
+    "box-himmelsdrache": lambda: animation("box-himmelsdrache", {**BOX_C, "art": "himmelsdrache", "szene": "ruhe", "zoom": 1}, 8.8, 640, 360),
+    "box-lindwurm": lambda: animation("box-lindwurm", {**BOX_C, "art": "lindwurm", "szene": "fressen"}, 7, 640, 360),
+    "glutdrache": lambda: animation("glutdrache", {"art": "glutdrache", "szene": "abfolge"}, 33),
+    "wyvern": lambda: animation("wyvern", {"art": "wyvern", "szene": "gehen"}, 2.2),
+    "himmelsdrache": lambda: animation("himmelsdrache", {"art": "himmelsdrache", "szene": "ruhe"}, 8.8),
+    "himmelsdrache-gehen": lambda: animation("himmelsdrache-gehen", {"art": "himmelsdrache", "szene": "gehen"}, 2.2),
+    "lindwurm": lambda: animation("lindwurm", {"art": "lindwurm", "szene": "abfolge"}, 33),
+    "entwuerfe": lambda: standbilder("entwuerfe", [
+        ("Himmelsdrache: bisherige Form", {"art": "himmel-bisher", "szene": "still", "t": 0, "klammern": 0}),
+        ("Himmelsdrache: neue Form (im Spiel)", {"art": "himmelsdrache", "szene": "still", "t": 0, "klammern": 0}),
+        ("Alternative: noch schlanker („Band“)", {"art": "himmel-band", "szene": "still", "t": 0, "klammern": 0}),
+        ("Lindwurm: bisherige Form", {"art": "lindwurm-bisher", "szene": "still", "t": 0, "klammern": 0}),
+        ("Lindwurm: neue Form (im Spiel)", {"art": "lindwurm", "szene": "still", "t": 0, "klammern": 0}),
+        ("Alternative: länger, zwei Bögen", {"art": "lindwurm-zwei-boegen", "szene": "still", "t": 0, "klammern": 0}),
+    ], spalten=3, breite=640, hoehe=360),
+    "schlangen": lambda: standbilder("schlangen", [
+        ("Himmelsdrache: Papierteile auseinandergezogen", {"art": "himmelsdrache", "szene": "still", "t": 0, "auseinander": 0.7, "grund": "karo", "zoom": 0.62, "boden": 0.8}),
+        ("Lindwurm: Papierteile auseinandergezogen", {"art": "lindwurm", "szene": "still", "t": 0, "auseinander": 0.7, "grund": "karo", "zoom": 0.62, "boden": 0.8}),
+    ], breite=800, hoehe=450, spalten=2),
+    "kanten": lambda: standbilder("kanten", [
+        ("Schnittkante: keine, Schatten leicht", {**FUNKE, "szene": "fressen", "t": 2.6, "kante": "keine"}),
+        ("Schnittkante: feine Tuschelinie", {**FUNKE, "szene": "fressen", "t": 2.6, "kante": "tinte"}),
+        ("Schnittkante: schmal, papierfarben, Schatten deutlich", {**FUNKE, "szene": "fressen", "t": 2.6, "kante": "papier", "schatten": 2}),
+        ("Schnittkante: breit, weiß (wie in Runde 2)", {**FUNKE, "szene": "fressen", "t": 2.6, "kante": "weiss", "schatten": 2}),
+    ]),
+    "teilesaetze": lambda: standbilder("teilesaetze", [
+        ("Heutige Teile (gemalt)", {**FUNKE, "szene": "ruhe", "t": 1}),
+        ("Teile in Federzeichnung umgezeichnet", {**FUNKE, "szene": "ruhe", "t": 1, "teile": "teile/studienblatt"}),
+        ("Teile in Aquarell umgezeichnet", {**FUNKE, "szene": "ruhe", "t": 1, "teile": "teile/feldskizze"}),
+        ("Teile in kolorierter Federzeichnung umgezeichnet (5c)", {**FUNKE, "szene": "ruhe", "t": 1, "teile": "teile/federaquarell"}),
+        ("Heutige Teile, Glutdrache", {"art": "glutdrache", "szene": "ruhe", "t": 1}),
+        ("Ausschneidebogen: alle Papierteile auseinandergezogen", {**FUNKE, "szene": "still", "t": 0, "auseinander": 0.8, "grund": "karo", "zoom": 0.58, "boden": 0.8}),
+    ]),
+    "arten": lambda: standbilder("arten", [
+        ("Glutdrache, gehend", {"art": "glutdrache", "szene": "gehen", "t": 0.3}),
+        ("Wyvern, gehend", {"art": "wyvern", "szene": "gehen", "t": 0.3}),
+        ("Lindwurm (neue Form), fressend", {"art": "lindwurm", "szene": "fressen", "t": 2.6}),
+        ("Himmelsdrache (neue Form), Ruhe", {"art": "himmelsdrache", "szene": "ruhe", "t": 1}),
+        ("Glutfunke (Glut × Funken), liegend", {"art": "glutfunke", "szene": "schlafen", "t": 5}),
+        ("Moosschwinge (Wyvern), Flügelschlag", {"art": "moos", "szene": "fluegel", "t": 0.5}),
+    ], spalten=3, breite=640, hoehe=360),
+    "box": lambda: standbilder("box", [
+        ("5c · Box in kolorierter Federzeichnung, keine Schnittkante, leichter Schatten", {**BOX_C, "art": "funkendrache", "szene": "gehen", "t": 0.3}),
+        ("5c · Himmelsdrache in neuer Form", {**BOX_C, "art": "himmelsdrache", "szene": "ruhe", "t": 1, "zoom": 1}),
+        ("5c · Lindwurm in neuer Form", {**BOX_C, "art": "lindwurm", "szene": "ruhe", "t": 1}),
+        ("Zum Vergleich 5a · Federzeichnung mit Tuschelinie um jedes Teil", {**BOX_A, "szene": "gehen", "t": 0.3}),
+        ("Zum Vergleich 5b · Bleistift und Aquarell", {**BOX_B, "szene": "fressen", "t": 2.6}),
+    ], breite=1200, hoehe=675, spalten=1),
+}
+
+
+def main() -> None:
+    ZIEL.mkdir(exist_ok=True)
+    for name in sys.argv[1:] or list(AUFNAHMEN):
+        AUFNAHMEN[name]()
+
+
+if __name__ == "__main__":
+    main()

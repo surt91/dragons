@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Spike: Papierdrache als Gliederfigur</title>
+  <style>
+    :root { color-scheme: dark; }
+    body { margin: 0 auto; padding: 20px 28px 60px; max-width: 1260px; background: #1d1b19; color: #e9e3d8;
+           font: 15px/1.5 system-ui, sans-serif; }
+    body.nackt { padding: 0; max-width: none; background: #1d1b19; }
+    body.nackt header, body.nackt .schalter, body.nackt #status, body.nackt footer { display: none; }
+    h1 { font-size: 24px; margin: 0 0 6px; }
+    p { margin: 4px 0 12px; max-width: 100ch; color: #cfc4b0; }
+    canvas { display: block; border-radius: 4px; }
+    .schalter { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px 18px; margin: 14px 0 6px; }
+    .schalter label { display: flex; flex-direction: column; gap: 3px; font-size: 13px; color: #b9ae9c; }
+    .schalter label.haken { flex-direction: row; align-items: center; gap: 8px; color: #e9e3d8; }
+    select, input[type=range] { font: inherit; }
+    #status { font-size: 13px; color: #b9ae9c; margin-top: 8px; }
+    footer { font-size: 13px; color: #b9ae9c; margin-top: 18px; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Spike: Papierdrache als Gliederfigur</h1>
+    <p>Ein Spieldrache aus dem vorhandenen Renderer, in flache Papierteile zerlegt und an den Gelenken bewegt. Die
+      Teile entstehen einmal je Drache; danach wird nur noch gedreht, verschoben und leicht verformt.</p>
+  </header>
+  <canvas id="buehne"></canvas>
+  <div id="status"></div>
+  <div class="schalter">
+    <label>Drache <select id="art"></select></label>
+    <label>Bewegung <select id="szene"></select></label>
+    <label>Gemalte Teile <select id="teile"></select></label>
+    <label>Hintergrund <select id="grund"></select></label>
+    <label>Schnittkante <select id="kante"></select></label>
+    <label>Schatten zwischen den Teilen <select id="schatten"></select></label>
+    <label>Bildtakt <select id="takt"></select></label>
+    <label>Teile auseinanderziehen <input id="auseinander" type="range" min="0" max="1.5" step="0.01"></label>
+    <label class="haken"><input id="klammern" type="checkbox"> Musterklammern</label>
+    <label class="haken"><input id="atmen" type="checkbox"> Morph: Atmen</label>
+    <label class="haken"><input id="stauchen" type="checkbox"> Morph: Flügel stauchen</label>
+    <label class="haken"><input id="blinzeln" type="checkbox"> Morph: Blinzeln</label>
+    <label class="haken"><input id="wackeln" type="checkbox"> Papierwackeln</label>
+    <label class="haken"><input id="gelenke" type="checkbox"> Drehpunkte zeigen</label>
+  </div>
+  <footer>Starten: <code>npx vite prototypen/spikes/papierdrache</code> im Projektwurzelverzeichnis. Der Spike liest
+    <code>packages/darstellung</code> und <code>packages/kern</code> nur und ändert dort nichts.</footer>
+  <script type="module" src="./main.ts"></script>
+</body>
+</html>

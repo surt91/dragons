@@ -1,6 +1,6 @@
 # Spielstart: Gründung, Schwierigkeit, Startdrachen
 
-Status: Entwurf (für das Kern-1.0; der zweite Vertical Slice nutzt nur den klassischen Start) · Verwandte Dokumente: [Genetik](genetik.md), [Arten und Hybride](arten-und-hybride.md), [Forschung und Wissen](forschung-und-wissen.md), [Raumansichten](../oberflaeche/raumansichten.md)
+Status: Entwurf (für das Kern-1.0; der zweite Vertical Slice und der Langzeit-Slice nutzen nur den klassischen Start) · Verwandte Dokumente: [Genetik](genetik.md), [Arten und Hybride](arten-und-hybride.md), [Forschung und Wissen](forschung-und-wissen.md), [Raumansichten](../oberflaeche/raumansichten.md)
 
 ## Gründungsurkunde
 
@@ -33,7 +33,18 @@ Die Schwierigkeit ändert den **Rahmen, nicht die Regeln**: Genetik, Leistungsko
 
 ### 1 – Klassischer Start (Lehrgang)
 
-Ein Paar Funkendrachen, beide verdeckte Träger des Lehrgens Albino, und ihr erstes Ei im Bruthaus ([ADR 0007](../entscheidungen/0007-wenige-drachen-tiefe-bindung.md)). Das Tutorial baut darauf auf. Diese Variante ist für das erste Spiel empfohlen.
+Ein Paar Funkendrachen und ihr erstes Ei im Bruthaus ([ADR 0007](../entscheidungen/0007-wenige-drachen-tiefe-bindung.md)). Das Tutorial baut darauf auf. Diese Variante ist für das erste Spiel empfohlen.
+
+Das Gründerpaar ist nach [ADR 0012](../entscheidungen/0012-jedes-ei-erzaehlt.md) zusammengestellt (Startwerte im Langzeit-Slice):
+
+| Eigenschaft | Zweck |
+|---|---|
+| beide mischerbig an einem gut sichtbaren, intermediären Merkmal (Farbschlag), sodass der Nachwuchs 1 : 2 : 1 aufspaltet | erstes Lehrgen: Jedes Ei ist informativ |
+| in zwei bis drei Merkmalen sichtbar verschieden (zum Beispiel Horn, Muster, Kamm) | Die Gründer sind Individuen, und ihr erstes Kind zeigt, welches Merkmal sich durchsetzt |
+| beide weiterhin verdeckte Albino-Träger | zweite Lektion: verdeckte Träger |
+| zusammen fehlen ihnen mindestens zwei Ideal-Allele des Standards | Markt, Deckkatalog und Wildfänge haben eine Aufgabe ([ADR 0011](../entscheidungen/0011-zucht-mit-ertrag.md)) |
+
+Die Gründer sind in der Dorfliga von Anfang an Podestkandidaten. Den Aufstieg in die höheren Ligen bringt erst die Zucht ([Wettbewerbe](wettbewerbe.md#ligen-als-leiter)).
 
 ### 2 – Startdrachen wählen
 
@@ -69,6 +80,7 @@ Die Kosten werden aus den Daten **berechnet**, nicht von Hand je Allel gepflegt.
   - Trägerschaft einer Erbkrankheit, niedrige Werte, ungünstiges Wesen
   - höchstens +20 Punkte, damit niemand nur aus Nachteilen „spart“
 - **Nicht wählbar:** Mutationen, Atavismen und Hybrid-Elemente. Die bleiben Entdeckungen im Spiel.
+- **Offen: Ideal-Allele.** Nach [ADR 0011](../entscheidungen/0011-zucht-mit-ertrag.md) trägt ein Gründerpaar nie alle Ideal-Allele des Standards. Die Gründerwerkstatt erlaubt sie bisher, weil sie nur mäßig häufig sind und damit lediglich Punkte kosten. Ob dafür eine Grenze nötig ist, ist noch zu entscheiden.
 - **Alter:** Gründer starten als junge Erwachsene mit 1–2 Jahren, sind also sofort zuchtreif. Erfahrung und Bindung starten bei null bzw. „Vertraut“.
 
 #### Wissen über selbst erschaffene Gründer

@@ -1,28 +1,45 @@
 # Wirtschaft und Progression
 
-Status: Entwurf · Überarbeitet nach dem [Konzept-Review](../reviews/2026-11-06-konzept-review.md) und der Neuausrichtung auf wenige Drachen ([ADR 0007](../entscheidungen/0007-wenige-drachen-tiefe-bindung.md)) sowie das begehbare Gestüt ([ADR 0008](../entscheidungen/0008-begehbares-gestuet-raumansichten.md))
+Status: Entwurf · Überarbeitet nach dem [Konzept-Review](../reviews/2026-11-06-konzept-review.md), der Neuausrichtung auf wenige Drachen ([ADR 0007](../entscheidungen/0007-wenige-drachen-tiefe-bindung.md)), das begehbare Gestüt ([ADR 0008](../entscheidungen/0008-begehbares-gestuet-raumansichten.md)) und der [Konzept-Überarbeitung](../reviews/2026-11-11-konzept-ueberarbeitung.md) ([ADR 0011](../entscheidungen/0011-zucht-mit-ertrag.md)–[0014](../entscheidungen/0014-ein-selbst-gefuehrter-start-je-veranstaltung.md))
 
 ## Einnahmen
 
-Grundsatz: **Leistung statt Masse.** Mit 3–8 Drachen verdient man sein Geld durch wenige, gute Tiere und ihre Erfolge.
+Grundsatz: **Leistung statt Masse.** Mit 3–8 Drachen verdient man sein Geld durch wenige, gute Tiere und ihre Erfolge. Zuchtfortschritt trägt die Wirtschaft: Wer höher züchtet, startet in höheren Ligen und gewinnt mehr ([ADR 0011](../entscheidungen/0011-zucht-mit-ertrag.md)).
 
-- **Preisgelder** aus Wettbewerben – die wichtigste laufende Einnahme.
+- **Preisgelder** aus Wettbewerben – die wichtigste laufende Einnahme. Sie wachsen mit der Liga, die Meisterschaft zahlt das Anderthalbfache, und die Jahreswertung der Gestüte bringt zusätzlich Preisgeld ([Wettbewerbe](wettbewerbe.md#preisgeld-startgebühren-titel)).
+- **Einnahmen aus der Linie** (Vorschlag 6 der [Konzept-Überarbeitung](../reviews/2026-11-11-konzept-ueberarbeitung.md#zu-6--seltene-ereignisse-und-fehler-im-kern)): Deckgebühren und Zuchtprädikate für Eltern erfolgreicher Nachkommen sind vorgesehen, damit ein größerer Stall sich trägt. Die Zahlen sind noch offen.
 - **Deckdienste**: Eigene Champions decken gegen Gebühr; ihr Preis steigt mit Titeln.
-- **Vermittlung** von Eiern, Jungdrachen und ausgebildeten Drachen an Interessenten mit Namen und Profil (Wertschöpfungskette: je mehr Aufzucht, desto höher Preis und Risiko). Gute Vermittlungen steigern den Ruf ([Drachenleben](drachenleben.md#abgeben-und-vermitteln)).
+- **Vermittlung** von Eiern, Jungdrachen und ausgebildeten Drachen an Interessenten mit Namen und Profil (Wertschöpfungskette: je mehr Aufzucht, desto höher Preis und Risiko). Gute Vermittlungen steigern den Ruf ([Drachenleben](drachenleben.md#abgeben-und-vermitteln)). Im Langzeit-Slice (Startwerte, [ADR 0012](../entscheidungen/0012-jedes-ei-erzaehlt.md)):
+
+  | Abgabe | Erlös | Folge |
+  |---|---|---|
+  | Ei an einen Halter | wie bisher für ein abgegebenes Ei | Schlupfbrief mit Bild; eintragbar ins Zuchtbuch |
+  | Jungtier aus der Kinderstube an einen Halter | etwa 80 % des Händlerpreises | Ruf +1; bleibt als Nachzucht sichtbar und eintragbar |
+  | Jungtier beim Händler | voller Händlerpreis | verschwindet aus der Linie |
+
 - **Aufträge** von NPCs.
 - **Ausflugsfunde** (Kräuter, seltenes Futter; Hortschätze nur gegen den Willen des Drachen).
 - Später: Überschüsse der Futterproduktion.
 
 ## Ausgaben
 
-Futter, Stallplätze und Habitate, Personal (Pfleger, Coaches, Wissenschaftler), Geräte, Zertifikate, Startgebühren, Tierarzt, Expeditionen.
+Futter, Stallplätze und Habitate, Personal (Pfleger, Coaches, Wissenschaftler), Geräte, Zertifikate, Startgebühren, Tierarzt, Expeditionen, dazu seit der Konzept-Überarbeitung (Startwerte im Langzeit-Slice):
+
+| Ausgabe | Startwert | Quelle |
+|---|---|---|
+| Rückdeckung durch ein eingetragenes Männchen | 40 Gold Deckgebühr, höchstens zweimal je Spieljahr | [ADR 0012](../entscheidungen/0012-jedes-ei-erzaehlt.md) |
+| fremder Deckrüde aus dem Deckkatalog | 80–250 Gold je nach Güte | [ADR 0012](../entscheidungen/0012-jedes-ei-erzaehlt.md) |
+| Verbandsgebühr für Zuchtbuch-Einträge | 15 Gold je Tier und Jahr | [ADR 0012](../entscheidungen/0012-jedes-ei-erzaehlt.md) |
+| Anmeldung eines Farbschlags | 100 Gold | [ADR 0011](../entscheidungen/0011-zucht-mit-ertrag.md) |
+
+Die Geldsenken müssen mit den höheren Preisgeldern mitwachsen, sonst häuft sich Gold an ([ADR 0011](../entscheidungen/0011-zucht-mit-ertrag.md)). Preise, Gehälter und Preisgelder werden nach dem Umbau neu eingestellt.
 
 ## Kapazität und Geldsenken
 
 Ohne Grenzen und Senken explodieren Drachenzahl und Kontostand, und es gäbe keinen Grund, sich von Tieren zu trennen. Zahlen sind Startwerte fürs Balancing.
 
-- **Boxen im Stall** sind die wichtigste Kapazitätsgrenze: **3 Boxen** zu Beginn, 5 im Fachwerkstall, 8 im Steinstall ([ADR 0007](../entscheidungen/0007-wenige-drachen-tiefe-bindung.md)). Eier und Schlüpflinge im Bruthaus zählen nicht, Ruheständler leben auf der Sonnenwiese (2 Plätze, ausbaubar auf 4). Weil der Platz knapp ist, sind Ausbrüten, Behalten und Abgeben echte Entscheidungen. Wer ab dem Jungdrachen keine Box hat, kommt gegen eine Gebühr in die Notunterbringung (und ist missmutiger).
-- **Laufender Unterhalt** pro Drache und Woche (Futter nach Plan, Grundpflege), dazu eine **Verbandsgebühr** pro eingetragenem Zuchttier und Jahr.
+- **Boxen im Stall** sind die wichtigste Kapazitätsgrenze: **3 Boxen** zu Beginn, 5 im Fachwerkstall, 8 im Steinstall ([ADR 0007](../entscheidungen/0007-wenige-drachen-tiefe-bindung.md)). Eier und Schlüpflinge im Bruthaus zählen nicht, ein Jungtier in der **Kinderstube** beim Bruthaus auch nicht (ein Platz, zwei ab Bruthaus-Stufe 3, [ADR 0012](../entscheidungen/0012-jedes-ei-erzaehlt.md)). Ruheständler leben auf der Sonnenwiese (2 Plätze, ausbaubar auf 4). Weil der Platz knapp ist, sind Ausbrüten, Behalten und Abgeben echte Entscheidungen. Wer ein Jungtier weder in der Kinderstube noch in einer Box unterbringen kann, gibt es gegen eine Gebühr in die Notunterbringung (dort ist es missmutiger).
+- **Laufender Unterhalt** pro Drache und Woche (Futter nach Plan, Grundpflege), dazu eine **Verbandsgebühr** pro eingetragenem Zuchttier und Jahr. Für Einträge im Zuchtbuch liegt sie bei 15 Gold je Tier und Jahr; Nachzucht bei Haltern kostet sonst nichts ([ADR 0012](../entscheidungen/0012-jedes-ei-erzaehlt.md)).
 - **Marktsättigung**: Wer viele Tiere derselben Art oder mit denselben Merkmalen verkauft, drückt den Preis; der Markt erholt sich über die Jahreszeiten. Bei wenigen Eiern spielt das eine kleinere Rolle als früher geplant, verhindert aber reine Eierproduktion.
 - **Ruf als „Vermehrer“**: Massenverkauf mittelmäßiger Tiere senkt den Ruf. Wenige, gute Tiere steigern ihn.
 - **Weiche Insolvenz**: Gerät das Gestüt in die roten Zahlen, übernimmt ein Gönner die Schulden gegen Deckrechte oder einen Drachen. Das ist ärgerlich, aber kein Spielende.
@@ -35,6 +52,8 @@ Ohne Grenzen und Senken explodieren Drachenzahl und Kontostand, und es gäbe kei
 - Preisfaktoren eines Drachen: Art bzw. Rasse, Attribute, Aussehen, Seltenheit, **Stammbaum und Titel**, Alter, Gesundheit.
 - **Auktionen** für besondere Tiere.
 - **Deckdienste kaufen**: Zugriff auf die Gene eines fremden Champions, ohne ihn zu besitzen. Die Zahl der Deckakte pro Champion und Saison ist begrenzt (Fruchtbarkeit), der Preis hängt an seinen Titeln, und Rivalen mit schlechter Beziehung lehnen ab.
+  - **Ab dem ersten Jahr** ([ADR 0012](../entscheidungen/0012-jedes-ei-erzaehlt.md)): Ohne fremden Partner ist mit einem Gründerpaar kein Enkel möglich. Fremde Deckdienste kommen deshalb aus Phase 5 nach vorn, als **Deckkatalog des Verbands** mit drei bis vier Rüden je Jahreszeit aus den Arten des Slice (Startwerte). Sichtbar sind Aussehen und ein bis zwei Zertifikate; die Deckgebühr liegt bei 80–250 Gold je nach Güte.
+  - **Rückdeckung:** Ein eingetragenes, zuchtreifes Männchen aus dem Zuchtbuch deckt gegen 40 Gold ein Weibchen im eigenen Stall, höchstens zweimal je Spieljahr. Das Gelege liegt immer zu Hause ([Drachenleben](drachenleben.md#halter-schlupfbriefe-und-zuchtbuch)).
 - Ein Ankauf ist immer ein Risiko: Vor dem Kauf sieht man nur das Aussehen und die Zertifikate des Verkäufers; das eigene Labor untersucht das Tier erst danach ([Fremde Tiere](forschung-und-wissen.md#fremde-tiere)).
 
 ## Aufträge
@@ -53,13 +72,15 @@ Konkrete Zuchtziele mit Belohnung, z. B.:
 - Rivalen reagieren auf Moden und auf die Erfolge des Spielers (kaufen z. B. seine Nachzucht).
 - **Beziehungswert**: Rivalen tauschen Deckdienste, werben Coaches ab oder verweigern Geschäfte, je nachdem, wie man mit ihnen umgeht.
 - Für das Kern-1.0 reicht eine einfache Simulation: Die Linien der Rivalen „driften“ über Tabellenwerte, statt wirklich gezüchtet zu werden ([Roadmap](../roadmap.md)).
+- Die Jahreswertung des Langzeit-Slice führt acht Rivalen-Gestüte ([ADR 0013](../entscheidungen/0013-zeit-im-fluss-saisonkalender-und-halte.md)). Wie sie sich zu den 4–6 Rivalen mit Gesichtern verhalten, ist noch offen.
 
 ## Ruf
 
-- Wächst durch Titel, gute Verkäufe und erfüllte Aufträge.
+- Wächst durch Titel, gute Verkäufe und erfüllte Aufträge, dazu durch Vermittlungen an Halter (+1), Briefe der Halter über Erfolge eingetragener Tiere (+1), einen anerkannten Farbschlag (+10) und die Ehrung in der Jahreswertung (Startwerte, [ADR 0011](../entscheidungen/0011-zucht-mit-ertrag.md)–[0013](../entscheidungen/0013-zeit-im-fluss-saisonkalender-und-halte.md)).
 - Schaltet höhere Ligen, bessere Händler, seltene Aufträge und Personal frei.
 - Sinkt durch Massenverkauf mittelmäßiger Tiere („Vermehrer“).
-- **Im zweiten Vertical Slice** (Startwerte, `RUF` im Kern): Ab Ruf 20 ist die Regionalliga offen. Darüber steigen die Verkaufserlöse für Drachen und Eier um 0,25 % je Rufpunkt (bis +20 % bei Ruf 100), und ab Ruf 50 bietet beim Händler zusätzlich eine namhafte Zucht ein gut ausgebildetes Tier mit zwei Zertifikaten an. Ligen, Aufträge und Personal nach Ruf folgen in Phase 5.
+- **Ruf-Schwellen der Ligen** (Startwerte im Langzeit-Slice, [ADR 0011](../entscheidungen/0011-zucht-mit-ertrag.md)): Dorf ab Ruf 0, Regional ab Ruf 25, Königlich ab Ruf 60. Der Ruf ist nach Liga gedeckelt: Die Dorfliga macht nur bis Ruf 25 bekannt, die Regionalliga bis Ruf 60. Das ersetzt die Schwelle von Ruf 20 für die Regionalliga aus dem zweiten Vertical Slice.
+- **Im zweiten Vertical Slice** (Startwerte, `RUF` im Kern): Unabhängig von den Ligen steigen die Verkaufserlöse für Drachen und Eier um 0,25 % je Rufpunkt über 20 (bis +20 % bei Ruf 100), und ab Ruf 50 bietet beim Händler zusätzlich eine namhafte Zucht ein gut ausgebildetes Tier mit zwei Zertifikaten an. Aufträge und Personal nach Ruf folgen in Phase 5.
 - **Zwingername**: Das Gestüt hat einen Namen, der Teil des Namens aller eigenen Zuchttiere wird („… vom Aschenhorst“).
 
 ## Gestüt-Ausbau
@@ -69,7 +90,7 @@ Jedes Gebäude hat bis zu drei Ausbaustufen. Jede Stufe ist **sichtbar** – au�
 | Gebäude | Stufen (Entwurf) | Wirkung |
 |---|---|---|
 | Stall | Holzstall 3 Boxen → Fachwerkstall 5 → Steinstall 8 | wichtigste Kapazitätsgrenze; höhere Stufen heben die Stimmung leicht |
-| Bruthaus | 2 → 4 → 6 Nester; Thermometer und Feuerbecken ab Stufe 1, Feuchteregler ab Stufe 2 | exakte Bruttemperatur, Geschlechtsprognose, Kontrolle über die Schlupfrate |
+| Bruthaus | 2 → 4 → 6 Nester; Thermometer und Feuerbecken ab Stufe 1, Feuchteregler ab Stufe 2; Kinderstube mit einem Platz, ab Stufe 3 mit zwei | exakte Bruttemperatur, Geschlechtsprognose, Kontrolle über die Schlupfrate; Jungtiere wachsen ohne Box auf ([Aufzucht](aufzucht.md#kinderstube)) |
 | Labor | Kammer 6 → Werkstatt 10 → Turmlabor 14 Stellplätze | Platz für Geräte ([Forschung und Wissen](forschung-und-wissen.md)) |
 | Kontor | Stube → Arbeitszimmer → Bibliothek | Pokalschrank, Codex-Regal; Stufe 3 erlaubt mehr gleichzeitige Aufträge; im zweiten Vertical Slice vorerst: Verkäufe +5 % je Stufe |
 | Trainingsplatz | je Disziplin eine Anlage (Präsentationsring, Flugparcours, Schießstand, Kampfring), je 2 Stufen | Training pro Disziplin |
@@ -84,27 +105,33 @@ Jedes Gebäude hat bis zu drei Ausbaustufen. Jede Stufe ist **sichtbar** – au�
 | Rolle | Aufgabe |
 |---|---|
 | Pfleger | führen Futterplan und Wochenprogramm aus; nötig ab etwa 5 Drachen (bis dahin reicht der Stallbursche); halten die Bindung auf dem Sockel „Vertraut“ |
-| Coaches | trainieren in ihrer Disziplin und betreuen Starts; ein günstiger Stallbursche ist von Anfang an da ([Wettbewerbe](wettbewerbe.md)) |
+| Coaches | trainieren in ihrer Disziplin und führen alle Starts, die der Züchter nicht selbst führt; ein günstiger Stallbursche ist von Anfang an da. Personal lohnt sich ab dem zweiten Starter: Die Gehälter werden so eingestellt, dass sich ein Coach der Stufe 3 mit zwei regelmäßigen Startern trägt ([ADR 0014](../entscheidungen/0014-ein-selbst-gefuehrter-start-je-veranstaltung.md), [Wettbewerbe](wettbewerbe.md#selbst-führen-oder-personal)) |
 | Wissenschaftler | Informationen und Analysen ([Forschung und Wissen](forschung-und-wissen.md)) |
 | Expeditionsleiter | Wildfänge |
 
 ## Zeit und Kalender
 
-Entschieden in [ADR 0003](../entscheidungen/0003-zeitmodell.md); Feinschliff im Prototyp.
+Entschieden in [ADR 0003](../entscheidungen/0003-zeitmodell.md), ergänzt durch [ADR 0013](../entscheidungen/0013-zeit-im-fluss-saisonkalender-und-halte.md); Feinschliff im Prototyp.
 
-- Zeit vergeht in **Spielwochen** (Vorschlag: rundenbasiert, der Spieler beendet eine Woche aktiv). Ein **Wochenbericht** fasst die Ereignisse zusammen.
-- **Ein Jahr hat 24 Wochen**: vier Jahreszeiten zu je sechs Wochen. Mit Zuchtreife nach einem Jahr ([ADR 0007](../entscheidungen/0007-wenige-drachen-tiefe-bindung.md)) dauert eine Generation etwa ein Spieljahr. Ein Drache lebt 14–22 Jahre.
-- **Ablauf einer Woche:** Post im Kontor → Woche planen (Wochenprogramm, Tagewerke, Brut, Labor) → Wochenende mit Wettbewerb, Markttag oder Ausflug → Wochenbericht ([Vision](../00-vision.md#die-woche)).
-- **Keine harte Saisonbindung**: Verpaaren und Starten geht das ganze Jahr. Die Jahreszeiten setzen Schwerpunkte:
-  - Frühling: Fruchtbarkeitsbonus, Jungtiermärkte
-  - Sommer: große Turniere und Meisterschaften
-  - Herbst: Märkte und Auktionen
-  - Winter: Hallenschauen, Planung, Expeditionen
+- Zeit vergeht in **Spielwochen**. Die Woche ist die Recheneinheit, aber nicht mehr die Zugeinheit: Der Spieler drückt „Weiter“, und die Zeit läuft wochenweise bis zum nächsten **Halt**. „Nur eine Woche weiter“ bleibt jederzeit möglich. Was dazwischen geschah, fasst ein **gebündelter Brief** zusammen.
+- **Halte** (Startwerte im Langzeit-Slice): Festtag, legebereites Weibchen, Gelege, Schlupf, Erwachsenwerden und Zuchtreife, Brief mit Entscheidung, Beginn einer Jahreszeit, Warnung (Geld, Gesundheit, Übertraining). Auch jeder besondere Tag ist ein Halt mit eigener Szene.
+- **Ein Jahr hat 24 Wochen**: vier Jahreszeiten zu je sechs Wochen. Mit Zuchtreife nach einem Jahr ([ADR 0007](../entscheidungen/0007-wenige-drachen-tiefe-bindung.md)) dauert eine Generation etwa ein Spieljahr. Ein Drache lebt 14–22 Jahre; wie viele echte Stunden das nach dem Umbau sind, wird gemessen ([offene Fragen](../offene-fragen.md)).
+- **Ablauf einer Jahreszeit:** Zu Beginn hält die Zeit an, und der Spieler plant die Jahreszeit: fünf Schwerpunkte der Zuwendung, drei besondere Tage, Brut und Labor ([Drachenleben](drachenleben.md#zuwendung-je-jahreszeit)). Danach läuft die Zeit mit „Weiter“ von Halt zu Halt ([Vision](../00-vision.md#die-jahreszeit)).
+- **Keine harte Saisonbindung**: Verpaaren und Starten geht das ganze Jahr, alle Ligen haben in jeder Jahreszeit Festtage. Die Jahreszeiten geben dem Jahr einen Bogen (Festtage als Startwerte im Langzeit-Slice):
+
+  | Jahreszeit | Wochen | Festtage | Schwerpunkt |
+  |---|---|---|---|
+  | Frühling | 1–6 | Wochen 2 und 5 | Dorffeste und Punkte für die Jahreswertung; Fruchtbarkeitsbonus, Jungtiermärkte |
+  | Sommer | 7–12 | Wochen 8 und 11 | Meisterschaft **jeder** Liga in Woche 11 |
+  | Herbst | 13–18 | Wochen 14 und 17 | Markt, Vermittlung, Zuchtschau und Zuchtplanung; Auktionen |
+  | Winter | 19–24 | Wochen 20 und 23 | Hallenschau, Ausbau, Ruhe; Expeditionen; in Woche 24 ehrt der Verband die besten Gestüte |
+
 - Futterpreise und -verfügbarkeit schwanken saisonal.
 
 ## Langzeitziele (Endgame)
 
-- Eine eigene Rasse anerkennen lassen und benennen (den Standard leitet der Verband aus den eingereichten Tieren ab).
+- Die Leiter hinaufzüchten: mit einer Linie nahe am Idealstandard von der Dorfliga bis in die Königliche Liga ([ADR 0011](../entscheidungen/0011-zucht-mit-ertrag.md)).
+- Die Stufen der Anerkennung durchlaufen: Farbschlag, Schlag und am Ende eine eigene Rasse anerkennen lassen und benennen (den Standard leitet der Verband aus den eingereichten Tieren ab, [Arten und Hybride](arten-und-hybride.md#von-der-kreuzung-zur-rasse)).
 - Die Königliche Meisterschaft in allen Disziplinen gewinnen.
 - Den Codex vervollständigen: alle Arten, Hybride, Mutationen, Atavismen.
 - Ein Ur-Merkmal wiederbeleben.

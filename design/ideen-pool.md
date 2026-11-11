@@ -20,8 +20,8 @@ Lose Ideen, die noch keinen festen Platz im Design haben. Was übernommen wird, 
 ## Welt
 
 - Regionen mit eigenen Wildpopulationen und Expeditionen
-- Feste und Märkte im Jahreskreis
-- Ein Zuchtverband mit Rassebüchern, der Standards pflegt und anpasst
+- ~~**Feste und Märkte im Jahreskreis**~~ → übernommen als Saisonkalender mit Festtagen ([ADR 0013](entscheidungen/0013-zeit-im-fluss-saisonkalender-und-halte.md), [Kalender](systeme/wirtschaft-und-progression.md#zeit-und-kalender)).
+- **Ein Zuchtverband mit Rassebüchern, der Standards pflegt und anpasst** → teilweise übernommen: Der Verband führt Idealstandard und Standardtafel, das Zuchtbuch, den Deckkatalog und die Anerkennung in Stufen ([ADR 0011](entscheidungen/0011-zucht-mit-ertrag.md), [ADR 0012](entscheidungen/0012-jedes-ei-erzaehlt.md)). Offen bleibt, dass er Standards anpasst.
 - Legenden über ausgestorbene Ur-Drachen als Hinweise auf Atavismen
 
 ## Komfort
@@ -43,7 +43,7 @@ Lose Ideen, die noch keinen festen Platz im Design haben. Was übernommen wird, 
 - **Retro-Filter**: optionale Darstellung mit reduzierter Palette und leichtem Dithering, als Augenzwinkern an die 90er.
 - **Ausrüstung am Drachen**: Geschirr, Sattel, Schauschmuck als Sprites am Skelett; eingefärbt wie die Teile.
 - **Gestütswappen**: zu Beginn Farben und Symbol wählen; erscheint auf Bannern, Briefsiegeln und Rosetten.
-- **Zeitung**: Der „Drachenkurier“ berichtet wöchentlich über Turniere, Moden und Rivalen – auch über Drachen aus eigener Zucht.
+- **Zeitung**: Der „Drachenkurier“ berichtet wöchentlich über Turniere, Moden und Rivalen – auch über Drachen aus eigener Zucht. Nachrichten über die eigene Nachzucht kommen inzwischen als Schlupfbriefe und Briefe der Halter ([ADR 0012](entscheidungen/0012-jedes-ei-erzaehlt.md)); die Zeitung selbst bleibt eine Idee.
 - **Besuch**: Rivalen, die Gräfin oder Kinder aus dem Dorf besuchen das Gestüt und wollen einen bestimmten Drachen sehen.
 - **Fotoalbum**: Schnappschüsse besonderer Momente (erster Sieg, Schlupf) für das Lebensbuch.
 - **Wunschbilder mit Bezug zum Spiel**: Die Malerin schlägt von sich aus Motive vor, wenn etwas Besonderes passiert („Darf ich Glimmers ersten Sieg malen?“).

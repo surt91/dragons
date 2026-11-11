@@ -1,12 +1,14 @@
 # Aufzucht: Brut, Futter, Training, Pflege
 
-Status: Entwurf · Überarbeitet nach dem [Konzept-Review](../reviews/2026-11-06-konzept-review.md) und der Neuausrichtung auf wenige Drachen ([ADR 0007](../entscheidungen/0007-wenige-drachen-tiefe-bindung.md)) · Verwandte Dokumente: [Genetik](genetik.md), [Attribute](attribute.md), [Drachenleben](drachenleben.md)
+Status: Entwurf · Überarbeitet nach dem [Konzept-Review](../reviews/2026-11-06-konzept-review.md), der Neuausrichtung auf wenige Drachen ([ADR 0007](../entscheidungen/0007-wenige-drachen-tiefe-bindung.md)) und der [Konzept-Überarbeitung](../reviews/2026-11-11-konzept-ueberarbeitung.md) ([ADR 0012](../entscheidungen/0012-jedes-ei-erzaehlt.md), [ADR 0013](../entscheidungen/0013-zeit-im-fluss-saisonkalender-und-halte.md)) · Verwandte Dokumente: [Genetik](genetik.md), [Attribute](attribute.md), [Drachenleben](drachenleben.md)
 
 ## Brut
 
 - **Gelegegröße 1–3 Eier** ([ADR 0007](../entscheidungen/0007-wenige-drachen-tiefe-bindung.md)): Art-Basis Funkendrache 2, Wyvern 2, Glutdrache 1–2, Lindwurm 1; das Gen `CLUTCH` verschiebt um höchstens ±1. Jedes Ei ist ein Ereignis.
 - **Zuchtreife ab einem Jahr** (24 Wochen), **Legepause 12 Wochen** nach jedem Gelege (höchstens zwei Gelege pro Jahr und Weibchen). Eine Verpaarung gelingt je nach Fruchtbarkeit nicht immer.
-- **Auswählen statt alles ausbrüten:** Eier müssen nicht ausgebrütet werden. Wer eine Schierlampe hat, sieht vorher hinein und entscheidet. Übrige Eier lassen sich verkaufen oder dem Verband überlassen. Gelagert werden können sie höchstens zwei Wochen.
+- **Partner:** eigene Tiere, ein eingetragenes Männchen aus dem Zuchtbuch (Rückdeckung) oder ein fremder Deckrüde aus dem Deckkatalog des Verbands, ab dem ersten Jahr ([ADR 0012](../entscheidungen/0012-jedes-ei-erzaehlt.md), [Abgeben und Vermitteln](drachenleben.md#abgeben-und-vermitteln)). Das Gelege liegt immer zu Hause.
+- **Auswahl am Ei** ([ADR 0012](../entscheidungen/0012-jedes-ei-erzaehlt.md)): Eier müssen nicht ausgebrütet werden. Mit der Schierlampe zeigt jedes vorhandene Gerät seinen Bereich schon im Ei ([Forschung und Wissen](forschung-und-wissen.md#geräte-am-ei)). Der Spieler wählt, welches Ei er selbst ausbrütet. Gelagert werden können Eier höchstens zwei Wochen.
+- **Kein Ei wird verworfen:** Jedes Ei, das nicht zu Hause ausgebrütet wird, geht an einen benannten Halter und schlüpft dort. Der Spieler bekommt einen **Schlupfbrief** mit dem Bild des Schlüpflings; das kostet nichts und verlangt keine Pflege. Der Erlös für das abgegebene Ei bleibt wie bisher ([Abgeben und Vermitteln](drachenleben.md#abgeben-und-vermitteln)).
 - **Bruttemperatur** (geregelt über die Brutkammer):
   - bestimmt die Brutdauer,
   - kann bei hohen Werten genetische Männchen zu Weibchen umkehren ([Genetik](genetik.md#geschlecht)),
@@ -14,8 +16,24 @@ Status: Entwurf · Überarbeitet nach dem [Konzept-Review](../reviews/2026-11-06
 - **Feuchtigkeit und Nistmaterial** beeinflussen die Schlupfrate.
 - **Brutort**: Habitate (Vulkanhöhle, Eisgrotte …) prägen das Ei.
 - **Eier lesen**: Farbe und Muster der Schale sind eine feste, lernbare Funktion weniger Gene (Element, Melanin, Mustertyp). Erfahrene Spieler lesen Schalen wie echte Züchter; dieses Wissen ersetzt kein Gerät. Mit der **Schierlampe** sieht man ins Ei: Geschlecht, Vitalität und Elementanlage ([Forschung und Wissen](forschung-und-wissen.md)).
-- **Brutpflege**: Mütter mit hohem Brutpflege-Instinkt verbessern Schlupfrate und Startwerte. Der Spieler kann selbst Brutpflege leisten (1 Tagewerk, [Drachenleben](drachenleben.md#die-woche-des-züchters-tagewerke)); das stärkt die frühe Bindung.
+- **Brutpflege**: Mütter mit hohem Brutpflege-Instinkt verbessern Schlupfrate und Startwerte. Der Spieler kann selbst Brutpflege leisten, als besonderen Tag für ein Ei im Nest oder ein Jungtier ([Drachenleben](drachenleben.md#zuwendung-je-jahreszeit)); das stärkt die frühe Bindung.
 - **Schlupf und Namensgebung**: Jeder Schlupf ist eine kleine Szene im Bruthaus, danach benennt der Spieler den Drachen. Das Lebensbuch beginnt.
+
+## Kinderstube
+
+Entschieden in [ADR 0012](../entscheidungen/0012-jedes-ei-erzaehlt.md). Startwerte im Langzeit-Slice:
+
+- Ein Jungtier wächst in der Kinderstube beim Bruthaus auf, ohne eine Box zu belegen: vom Schlupf bis zum Erwachsenwerden nach zwölf Wochen.
+- Die Kinderstube hat einen Platz, mit der dritten Stufe des Bruthauses zwei. Mehr nicht, denn ein aufgezogenes Tier ist ein Vielfaches eines Eis wert.
+- Wird das Jungtier erwachsen, hält das Spiel an und verlangt die Entscheidung:
+
+  | Wahl | Folge |
+  |---|---|
+  | behalten | braucht eine Box im Stall |
+  | an einen Halter vermitteln | etwa 80 % des Händlerpreises und Ruf +1; das Tier bleibt als Nachzucht sichtbar und lässt sich ins Zuchtbuch eintragen |
+  | beim Händler verkaufen | voller Preis; das Tier verschwindet aus der Linie |
+
+- Der Spieler entscheidet also über ein Tier, das er kennt. Die Kinderstube ist ein Angebot: Eier lassen sich weiter direkt abgeben.
 
 ## Lebensphasen
 
@@ -29,11 +47,12 @@ Status: Entwurf · Überarbeitet nach dem [Konzept-Review](../reviews/2026-11-06
 | Adult: Veteran | ab etwa 8 Jahren | körperlich langsam schwächer, Erfahrung hoch, Veteranenklassen |
 | Alt | ab 10–16 Jahren (`LIFE`) | Ruhestand auf der Sonnenwiese, Mentor; Abschied mit etwa 14–22 Jahren |
 
-Zeiteinheit ist die Spielwoche, ein Spieljahr hat 24 Wochen ([Kalender](wirtschaft-und-progression.md#zeit-und-kalender)). Ein Drache ist nach etwa 14 Wochen erwachsen und nach einem Jahr zuchtreif. Die Jugend bleibt kurz und dicht, das Erwachsenenleben ist lang ([ADR 0007](../entscheidungen/0007-wenige-drachen-tiefe-bindung.md)).
+Recheneinheit ist die Spielwoche, ein Spieljahr hat 24 Wochen. Der Spieler beendet aber nicht jede Woche einzeln, sondern lässt die Zeit mit „Weiter“ bis zum nächsten Halt laufen ([ADR 0013](../entscheidungen/0013-zeit-im-fluss-saisonkalender-und-halte.md), [Kalender](wirtschaft-und-progression.md#zeit-und-kalender)). Ein Drache ist nach etwa 14 Wochen erwachsen (zwölf Wochen nach dem Schlupf) und nach einem Jahr zuchtreif. Die Jugend bleibt kurz und dicht, das Erwachsenenleben ist lang ([ADR 0007](../entscheidungen/0007-wenige-drachen-tiefe-bindung.md)).
 
-- **Ziel:** Ein Drache begleitet den Spieler über viele Spielstunden; die Gründer gehen etwa zur Mitte einer Partie in den Ruhestand.
-- Eine Generation dauert etwa ein Spieljahr (geschätzt 45–75 Minuten echte Spielzeit). Den frühen Puzzle-Einstieg trägt das Lehrgen: Schon das erste Ei der Gründer kann ein Albino sein.
-- Ereignisse in fast jeder Woche kommen nicht mehr aus versetzten Gelegen, sondern aus dem Drachenleben: Briefe, Ausflüge, Wettbewerbe, Eigenheiten, Besuch.
+- **Ziel:** Ein Drache begleitet den Spieler über viele Spielstunden; die Gründer gehen etwa zur Mitte einer Partie in den Ruhestand. Die Lebensdauer in Spieljahren bleibt vorerst unverändert. Wie viele echte Stunden ein Drachenleben dauert, wird nach dem Umbau auf ADR 0013 gemessen ([offene Fragen](../offene-fragen.md)).
+- Eine Generation dauert etwa ein Spieljahr. Mit „Weiter“ wird ein Spieljahr in echter Zeit kürzer als die bisher geschätzten 45–75 Minuten; gemessen ist das noch nicht.
+- Den frühen Puzzle-Einstieg trägt das **intermediäre Lehrgen**: Beide Gründer sind an einem gut sichtbaren Merkmal mischerbig, der Nachwuchs spaltet 1 : 2 : 1 auf, und jedes Ei ist informativ. Albino bleibt die zweite Lektion; schon das erste Ei der Gründer kann ein Albino sein ([Spielstart](spielstart.md#1--klassischer-start-lehrgang)).
+- Dazu kommen die Schlupfbriefe: Auch Eier, die bei Haltern schlüpfen, zeigen dem Spieler ihr Ergebnis.
 - Die genauen Werte werden im Prototyp ausbalanciert.
 
 ## Futter
@@ -73,22 +92,24 @@ Schafweide, Fischteich, Kräutergarten, Kristallmine – als Nebenökonomie im [
 - Training hebt die Ausprägung **bis zum Potenzial**; je näher am Potenzial, desto langsamer.
 - Intelligenz bestimmt die Lernrate.
 - **Übertraining** → Erschöpfung, Verletzungsrisiko, Stimmung ↓.
-- Techniken (Kampfmanöver, Flugfiguren, Posen) lernt ein Drache von seinem **Coach** oder von **Mentoren** (ältere Drachen im Gestüt), bis zu 4 aktive ([Laufbahn](drachenleben.md#laufbahn-und-erfahrung)).
-- **Selbst trainieren oder Coach:** Der Coach bringt mehr Fortschritt, das eigene Training (1 Tagewerk) bringt Bindung.
+- Techniken (Kampfmanöver, Flugfiguren, Posen) lernt ein Drache von seinem **Coach**, von **Mentoren** (ältere Drachen im Gestüt) oder an besonderen Tagen durch Üben, bis zu 4 aktive ([Laufbahn](drachenleben.md#laufbahn-und-erfahrung)).
+- **Selbst trainieren oder Coach:** Der Coach bringt mehr Fortschritt, das eigene Training (ein Schwerpunkt der Jahreszeit) bringt Bindung.
 
 ## Pläne und persönliche Zuwendung
 
 - **Futterplan und Wochenprogramm** je Drache laufen automatisch weiter: Das Personal (bzw. am Anfang der Stallbursche) führt sie aus. Im Stall sieht man den Futterplan im Trog ([Raumansichten](../oberflaeche/raumansichten.md#raumkatalog)).
-- **Persönliche Zuwendung** über 5 Tagewerke pro Woche kommt obendrauf: selbst trainieren, pflegen, spielen, Technik üben, Ausflug, Brutpflege ([Drachenleben](drachenleben.md#die-woche-des-züchters-tagewerke)).
-- Ein **Wochenbericht** in Briefform fasst zusammen, was passiert ist: Schlupf, Phasenwechsel, Krankheit, Richterwechsel, Unwetter, Marktbewegungen und kleine Geschichten der Drachen.
+- **Persönliche Zuwendung je Jahreszeit** kommt obendrauf ([ADR 0013](../entscheidungen/0013-zeit-im-fluss-saisonkalender-und-halte.md), [Drachenleben](drachenleben.md#zuwendung-je-jahreszeit)):
+  - fünf Schwerpunkte (selbst trainieren, pflegen, spielen), die jede Woche wirken und sich jederzeit umstellen lassen
+  - drei besondere Tage: Ausflug, Technik üben, Schauvorbereitung, Brutpflege
+- Ein **gebündelter Brief** fasst zusammen, was seit dem letzten Halt passiert ist: Schlupf, Phasenwechsel, Krankheit, Richterwechsel, Unwetter, Marktbewegungen und kleine Geschichten der Drachen.
 
 ## Pflege
 
 - **Bindung** wächst durch Füttern, Pflege und gemeinsame Zeit. Sie ist nicht genetisch, hat Stufen und wirkt im Wettbewerb ([Drachenleben](drachenleben.md#bindung)).
 - **Stimmung**: Futter, Hort, Zuwendung, Gesellschaft, Wetter; sichtbar an Pose und Animation im Stall.
 - **Gesundheit**: Krankheiten, Parasiten, Verletzungen; die Tierärztin heilt und beugt vor. Kein Tod durch Krankheit ([Drachenleben](drachenleben.md#gesundheit)).
-- **Schauvorbereitung**: Schuppen polieren, Krallen pflegen (Tagewerk „Pflegen“).
+- **Pflege und Schauvorbereitung**: Schuppen polieren und Krallen pflegen gehören zum Schwerpunkt „pflegen“. Vor einem Festtag gibt es zusätzlich den besonderen Tag „Schauvorbereitung“ für Glanz und Präsentation am nächsten Festtag.
 
 ## Alter und Ruhestand
 
-Siehe [Drachenleben](drachenleben.md#alter-abschied-und-vermächtnis): Veteranen bleiben durch Erfahrung konkurrenzfähig. Alte Drachen gehen auf die Sonnenwiese und werden Mentoren. Am Ende eines langen Lebens nehmen sie würdevoll Abschied und bekommen ein Porträt in der Ahnengalerie.
+Siehe [Drachenleben](drachenleben.md#alter-abschied-und-vermächtnis): Veteranen bleiben durch Erfahrung konkurrenzfähig. Auch die Schau altert: Glanz und Kondition lassen im Alter nach ([ADR 0011](../entscheidungen/0011-zucht-mit-ertrag.md)). Alte Drachen gehen auf die Sonnenwiese und werden Mentoren. Am Ende eines langen Lebens nehmen sie würdevoll Abschied und bekommen ein Porträt in der Ahnengalerie.

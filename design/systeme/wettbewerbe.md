@@ -1,12 +1,12 @@
 # Wettbewerbe
 
-Status: Entwurf · Überarbeitet nach dem [Konzept-Review](../reviews/2026-11-06-konzept-review.md) · Grundsatzentscheidung: [ADR 0002](../entscheidungen/0002-minispiele-leistungskorridor-und-coaches.md) · Verwandte Dokumente: [Attribute](attribute.md)
+Status: Entwurf · Überarbeitet nach dem [Konzept-Review](../reviews/2026-11-06-konzept-review.md) und der [Konzept-Überarbeitung](../reviews/2026-11-11-konzept-ueberarbeitung.md) · Grundsatzentscheidungen: [ADR 0002](../entscheidungen/0002-minispiele-leistungskorridor-und-coaches.md), [ADR 0011](../entscheidungen/0011-zucht-mit-ertrag.md) (Idealstandard, Liga-Leiter), [ADR 0013](../entscheidungen/0013-zeit-im-fluss-saisonkalender-und-halte.md) (Festtage), [ADR 0014](../entscheidungen/0014-ein-selbst-gefuehrter-start-je-veranstaltung.md) (ein selbst geführter Start) · Verwandte Dokumente: [Attribute](attribute.md)
 
 ## Grundprinzip: der Leistungskorridor
 
 **Zucht entscheidet, Können verfeinert.**
 
-Aus den Attributen des Drachen, seiner Erfahrung in der Disziplin, seiner Tagesform und ggf. dem Rassestandard berechnet sich ein **Basiswert B**. Um diesen Basiswert liegt ein schmaler **Leistungskorridor**. Das Minispiel (oder der Coach) bestimmt nur, **wo im Korridor** das Ergebnis landet.
+Aus den Attributen des Drachen, seiner Erfahrung in der Disziplin, seiner Tagesform und in der Schau dem [Idealstandard](#idealstandard-und-standardtafel) seiner Art berechnet sich ein **Basiswert B**. Um diesen Basiswert liegt ein schmaler **Leistungskorridor**. Das Minispiel (oder der Coach) bestimmt nur, **wo im Korridor** das Ergebnis landet.
 
 ```
 Basiswert   B  = f(Attribute, Erfahrung, Tagesform, Standard)   // deterministisch
@@ -29,14 +29,33 @@ Stand 2026-11-07, Zahlen in `packages/kern/src/spiel/daten/wettbewerb.ts`, Probe
 - **Die Gegner sind an ihre Art gekoppelt.** Jede Art hat die typischen Werte eines gut gehaltenen Vertreters: einen Schau-Basiswert im eigenen Standard und Rennattribute. Funkendrachen sind die besten Schautiere, Wyvern die schnellsten Flieger.
 - **Schau:** In einer Artklasse treten nur starke Vertreter dieser Art an. Die offene Klasse zieht Schau-Spezialisten aller Arten an und ist etwas stärker.
 - **Rennen:** Dorfrennen haben ein gemischtes Feld; Regionalrennen locken Rennspezialisten an, vor allem Wyvern.
-- **Die Liga bestimmt die Stärke:** wie gut die Rivalen ihre Tiere halten, wie erfahren diese sind und wie gut ihre Coaches sind. In der Dorfliga gewinnt ein guter Drache oft, aber nicht immer; die Regionalliga ist stärker und ausgeglichener.
+- **Die Liga bestimmt die Stärke:** wie gut die Rivalen ihre Tiere halten, wie erfahren diese sind und wie gut ihre Coaches sind. In der Dorfliga gewinnt ein guter Drache oft, aber nicht immer; die Regionalliga ist stärker und ausgeglichener, die Königliche Liga noch einmal stärker.
 - **NPCs haben wie eigene Drachen Erfahrung** (bis +8 % Basiswert) und eine Bindungsstufe. Bindungsboni sind bei ihnen aber nur gelegentlich (im Dorf etwa jeder vierte NPC, regional mehr als die Hälfte).
 - Die Garantie gilt auch gegen NPCs: Ihre Bindung verschiebt ebenfalls nur die Obergrenze des Korridors.
+- **Tagesform der Gegner:** verborgen, etwa ± 3 % ([ADR 0014](../entscheidungen/0014-ein-selbst-gefuehrter-start-je-veranstaltung.md)). Die Startaussicht rechnet ohne sie.
 - Die Rivalen-Simulation bleibt einfach: Die Werte stehen in einer Tabelle je Art, statt dass die Rivalen wirklich züchten ([Wirtschaft](wirtschaft-und-progression.md#rivalen)).
+
+**Im Langzeit-Slice** ([ADR 0011](../entscheidungen/0011-zucht-mit-ertrag.md)) wird die Schau-Stärke der NPCs nicht mehr als feste Zahl gepflegt, sondern aus dem Idealstandard berechnet: als Anteil am Ideal je Liga. Startwerte aus der Machbarkeitsprobe:
+
+| Liga | Schau-Stärke der NPCs |
+|---|---|
+| Dorf | etwa auf dem Niveau guter Wildtiere |
+| Regional | zwischen Dorf und Königlich, aber so hoch, dass trainierte Gründer dort nicht sofort aufs Podest kommen |
+| Königlich | etwa 25 % über der Dorfliga |
+
+Wie stark die Rennfelder der Königlichen Liga sind, legen die Entscheidungen nicht fest; das ist offen.
 
 ### Startaussicht vor der Nennung
 
-Vor jeder Nennung zeigt das Anschlagbrett, worauf sich der Spieler einlässt: das feste Gegnerfeld, den Korridor des eigenen Drachen und den Platz, auf dem er bei schwachem (`p ≈ 0,3`), durchschnittlichem (0,5) und geübtem Spiel (0,8) landen würde, dazu den Platz mit dem Coach. Eine kurze Einschätzung fasst das zusammen:
+Vor jeder Nennung zeigt das Anschlagbrett, worauf sich der Spieler einlässt. Was es zeigt, folgt der Regel aus [ADR 0001](../entscheidungen/0001-genetik-sichtbar-durch-geraete-und-wissenschaftler.md): Zahlen gibt es nur mit dem passenden Gerät ([ADR 0014](../entscheidungen/0014-ein-selbst-gefuehrter-start-je-veranstaltung.md)).
+
+| Stand | Startaussicht |
+|---|---|
+| ohne Messstand | die Einschätzung in Worten und die Liste der Gegner (Gestüt und Art) |
+| mit Messstand oder einem Talentspäher der Stufe 3 | zusätzlich Basiswert und Korridor des eigenen Drachen und sein Platz bei schwachem, durchschnittlichem und geübtem Spiel |
+| zu Gegnern | nur, was aus früheren Begegnungen bekannt ist: zu einem Gegner-Gestüt das letzte bekannte Ergebnis in dieser Liga und Disziplin („hat uns im Frühling geschlagen“) |
+
+Die Einschätzung fasst zusammen, wo der eigene Drache bei welchem Spiel landen würde. Das Spiel rechnet sie ohne die verborgene Tagesform der Gegner:
 
 | Einschätzung | Bedeutung |
 |---|---|
@@ -45,36 +64,44 @@ Vor jeder Nennung zeigt das Anschlagbrett, worauf sich der Spieler einlässt: da
 | Außenseiter | aufs Podest nur mit gutem Spiel |
 | chancenlos | selbst mit perfektem Spiel kein Preisgeld |
 
-So zahlt niemand blind Startgebühren für aussichtslose Starts, und man sieht, wie viel das eigene Spiel ausmacht.
+So zahlt niemand blind Startgebühren für aussichtslose Starts. Die Einschätzung hilft auch bei der Frage, wen man selbst führt: Am meisten lohnt das, wo das Spiel den Platz entscheidet.
 
 ### Erfahrung und Bindung
 
 - **Erfahrung** in der Disziplin hebt den Basiswert um bis zu +8 %. Ein erfahrener Veteran schlägt einen gleich begabten Neuling, aber keinen deutlich besser veranlagten ([Laufbahn](drachenleben.md#laufbahn-und-erfahrung)).
-- **Bindung erweitert den Korridor nach oben:** Ein Drache, der seinem Züchter vertraut, setzt Kommandos besser um. Ab der Stufe „Verbunden“ steigt `o` um 2 Prozentpunkte, bei „Seelenband“ um 4. Scheue Drachen setzen Kommandos unzuverlässig um ([Bindung](drachenleben.md#bindung)).
+- **Techniken** heben den Basiswert in ihrem Anwendungsfall (Startwert im Langzeit-Slice: um 2 %, [ADR 0013](../entscheidungen/0013-zeit-im-fluss-saisonkalender-und-halte.md)).
+- **Bindung erweitert den Korridor nach oben:** Ein Drache, der seinem Züchter vertraut, setzt Kommandos besser um. Ab der Stufe „Verbunden“ steigt `o` um 2 Prozentpunkte, bei „Seelenband“ um 4. Scheue Drachen setzen Kommandos unzuverlässig um ([Bindung](drachenleben.md#bindung)). Im Wettbewerb wächst die Bindung nur durch den selbst geführten Start.
 - **Eigenheiten** verschieben einzelne Starts leicht (z. B. „Angeber“, „Lampenfieber“).
 
-## Minispiel oder Coach
+## Selbst führen oder Personal
 
-| Situation | Ablauf |
+Entschieden in [ADR 0014](../entscheidungen/0014-ein-selbst-gefuehrter-start-je-veranstaltung.md); sie ersetzt „jeder Start ein Minispiel“ aus [ADR 0002](../entscheidungen/0002-minispiele-leistungskorridor-und-coaches.md). Der Leistungskorridor und seine Garantie gelten unverändert.
+
+| Start | Ablauf |
 |---|---|
-| Kein Coach für die Disziplin | Der Spieler spielt das Minispiel. |
-| Coach angestellt | Vor jedem Start wählbar: **selbst spielen** oder **Coach übernimmt** (automatische Auflösung). |
+| **selbst geführt** (höchstens einer je Festtag) | Der Spieler spielt das Minispiel oder nutzt den Assistenzmodus. Nur dieser Start stärkt die Bindung. |
+| **alle weiteren gemeldeten Drachen** | Das Personal führt sie: der Coach der Disziplin, sonst der Stallbursche (automatische Auflösung). |
+
+- „Wen führe ich heute selbst?“ ist bei jedem Festtag eine kleine Entscheidung über Bindung und Ertrag.
+- Mit dem [Saisonkalender](#festtage-und-meisterschaft) bleiben etwa 8–10 Minispiele je Spieljahr. Jedes soll ein Höhepunkt sein, keine Fließbandarbeit.
+- Falls Spieler, die die Minispiele lieben, im Spieltest zu wenige davon haben, kann eine Hausregel „alle Starts selbst führen“ in den Einstellungen folgen. Sie ist bewusst nicht der Standard.
 
 ### Gegen Minispiel-Ermüdung
 
-Entschieden in der [Ergänzung zu ADR 0002](../entscheidungen/0002-minispiele-leistungskorridor-und-coaches.md#ergänzung-2026-11-06-nach-dem-konzept-review).
+Entschieden in der [Ergänzung zu ADR 0002](../entscheidungen/0002-minispiele-leistungskorridor-und-coaches.md#ergänzung-2026-11-06-nach-dem-konzept-review), angepasst durch [ADR 0014](../entscheidungen/0014-ein-selbst-gefuehrter-start-je-veranstaltung.md).
 
-- **Stallbursche ab Spielbeginn**: Ein günstiger Einsteiger-Coach (Skill 0, `p̄ ≈ 0,30`) ist von Anfang an im Gestüt und kann alle Disziplinen automatisch auflösen. So gilt [ADR 0002](../entscheidungen/0002-minispiele-leistungskorridor-und-coaches.md) weiter (automatisch nur mit Personal), aber niemand muss jeden Start spielen. Echte Coaches heben den Erwartungswert.
-- **Nennungslimit**: höchstens drei Starts pro Veranstaltung und Gestüt. Das hält die Saison überschaubar und zwingt zur Auswahl der besten Drachen.
-- **Assistenzmodus** (Barrierefreiheit): In den Einstellungen lässt sich `p` fest auf 0,5 setzen, ohne Coach-Kosten. Das ist neutral fürs Balancing, weil es dem durchschnittlichen Spieler entspricht, und hilft bei Rhythmus- oder Feinmotorik-Hürden.
+- **Stallbursche ab Spielbeginn**: Ein günstiger Einsteiger-Coach (Skill 0, Startwert `p̄ ≈ 0,40`) ist von Anfang an im Gestüt und kann alle Disziplinen automatisch auflösen. So gilt [ADR 0002](../entscheidungen/0002-minispiele-leistungskorridor-und-coaches.md) weiter (automatisch nur mit Personal). Echte Coaches heben den Erwartungswert.
+- **Nennungslimit**: höchstens drei Starts je Festtag und Gestüt, je Drache ein Start. Das hält die Saison überschaubar und zwingt zur Auswahl der besten Drachen.
+- **Assistenzmodus** (Barrierefreiheit): In den Einstellungen lässt sich `p` fest auf 0,5 setzen, ohne Coach-Kosten. Er ersetzt das Minispiel des selbst geführten Starts und behält dessen Bindungszuwachs, damit niemand wegen einer Einschränkung schlechter gestellt ist. Weil er nur für diesen einen Start gilt, verdrängt er das Personal nicht. Er ist neutral fürs Balancing, weil er dem durchschnittlichen Spieler entspricht, und hilft bei Rhythmus- oder Feinmotorik-Hürden.
 
 ### Coaches
 
-- Ein Coach pro Disziplin: **Arenameister** (Kampf), **Schau-Handler** (Schau), **Flugjockey** (Rennen), **Schießmeister** (Zielschießen). Coaches trainieren die Drachen in ihrer Disziplin und betreuen ihre Starts.
+- Ein Coach pro Disziplin: **Arenameister** (Kampf), **Schau-Handler** (Schau), **Flugjockey** (Rennen), **Schießmeister** (Zielschießen). Coaches trainieren die Drachen in ihrer Disziplin und führen ihre Starts.
 - **Skill 1–10** bestimmt die Verteilung von `p`:
-  - Erwartungswert z. B. `p̄ = 0,30 + 0,06 · Skill` (Stallbursche mit Skill 0 → 0,30; Skill 1 → 0,36; Skill 10 → 0,90).
+  - Erwartungswert `p̄ = 0,40 + 0,05 · Skill` (Startwert, [ADR 0014](../entscheidungen/0014-ein-selbst-gefuehrter-start-je-veranstaltung.md): Stallbursche mit Skill 0 → 0,40; Skill 1 → 0,45; Skill 10 → 0,90).
   - Die Streuung sinkt mit steigendem Skill.
   - Ein sehr guter Spieler kann also mehr herausholen als ein Spitzencoach, aber der Spitzencoach ist verlässlich.
+- **Personal lohnt sich ab dem zweiten Starter:** Die Gehälter werden so eingestellt, dass sich ein Coach der Stufe 3 mit zwei regelmäßigen Startern trägt.
 - Coaches sammeln Erfahrung und steigen im Skill.
 - **Eigenheiten** (Beispiele): „Thermikflüsterer“ (Bonus auf Bergstrecken), „Liebling von Richterin Ammerland“ (Bonus bei einer bestimmten Richterin), „Hitzkopf“ (hohe Streuung).
 - Kosten: Gehalt pro Saison, Spitzencoaches zusätzlich Prämien bei Siegen.
@@ -84,8 +111,10 @@ Entschieden in der [Ergänzung zu ADR 0002](../entscheidungen/0002-minispiele-le
 
 ### Schau
 
-- Bewertung gegen einen **Rassestandard** (z. B. „Hörner sichelförmig, Spannweite 2,1 × Körperlänge, Muster getigert“).
+- Bewertung gegen den **Idealstandard** der Art (z. B. „Hörner sichelförmig, Spannweite 2,1 × Körperlänge, Muster getigert“, siehe [unten](#idealstandard-und-standardtafel)).
 - Basiswert aus Standardtreue, Farbe, Muster, Glanz, Symmetrie, Seltenheit und Zustand.
+- **Die Schau altert** ([ADR 0011](../entscheidungen/0011-zucht-mit-ertrag.md)): Glanz und Kondition lassen im Alter nach wie die Rennleistung; der Altersfaktor wirkt auch auf den Schau-Basiswert. Erfahrung gleicht das eine Weile aus. Erst damit gibt es einen Grund für den Generationswechsel.
+- **Klassen:** Je Festtag und Liga gibt es eine Schau, abwechselnd als Artklasse und als offene Klasse. An einem Festtag mit Artklasse startet jeder reinrassige Drache in der Klasse seiner Art; Mischlinge starten in der offenen Klasse. Eigene Klassen für Farbschlag, Schlag und Rasse folgen in Phase 5 ([Anerkennung in Stufen](arten-und-hybride.md#von-der-kreuzung-zur-rasse)).
 - **Richter** haben persönliche Vorlieben; wer sie kennt, präsentiert gezielt.
 - **Moden** wechseln jede Saison und verschieben Standards und Marktpreise.
 - **Minispiel „Ringvorführung“**:
@@ -93,9 +122,21 @@ Entschieden in der [Ergänzung zu ADR 0002](../entscheidungen/0002-minispiele-le
   - *Präsentation*: In Schlüsselmomenten wählt der Spieler, welche Stärke er dem Richter zeigt (Hörner, Flügel, Muster …). Wer die Vorlieben des Richters kennt, ist im Vorteil.
 - Korridor: eng (Startwert ±8 %).
 
+### Idealstandard und Standardtafel
+
+Entschieden in [ADR 0011](../entscheidungen/0011-zucht-mit-ertrag.md). Der Rassestandard beschreibt ein **Ideal, nicht den Durchschnitt der Art**. Bisher beschrieb er den Durchschnitt, deshalb standen schon Wildtiere an der Decke, und es gab nichts zu erzüchten.
+
+- Je Art verlangt der Standard bei 6–8 Merkmalen Ausprägungen, deren Allele in der Wildpopulation nur mäßig häufig sind (grob 10–30 %).
+- Ein typischer Gründer erreicht damit 55–65 % Standardtreue, eine durchgezüchtete Linie nahe 100 %.
+- Die meisten dieser Merkmale sind bei Mischerbigen sichtbar. Zwei bis drei sind rezessiv; dafür braucht man das Labor.
+- Ein Gründerpaar trägt nie alle Ideal-Allele. Markt, Deckdienste und Wildfänge bekommen dadurch eine Aufgabe, und Zertifikate („trägt Quaste“) einen Wert.
+- Das Ideal ist im Spiel zu sehen: als gemalte **Standardtafel** mit dem gezeichneten Idealdrachen im Verbandshaus und im Kontor ([Raumansichten](../oberflaeche/raumansichten.md#neue-fenster-aus-der-konzept-überarbeitung)). Anerkannte Farbschläge bekommen dort einen Eintrag.
+- **Im Langzeit-Slice** (Startwerte): ein Idealstandard für Funkendrache, Glutdrache und Wyvern mit je sieben Merkmalen. Zielverteilung der Wildtiere: Standardtreue 50 / 56 / 64 % (5 % / Median / 95 %); ein Test prüft das je Art.
+- **Risiko:** Ein Ideal je Art kann alle Spieler zum selben Drachen führen. Dagegen wirken Farbschläge als eigene Klassen, wechselnde Moden, Richtervorlieben und am Ende die eigene Rasse mit eigenem Standard.
+
 ### Rennen
 
-- Streckenprofile: Sprint, Langstrecke, Bergpass (viele Kurven), Thermikstrecke, Unwetter.
+- Streckenprofile: Sprint, Langstrecke, Bergpass (viele Kurven), Thermikstrecke, Unwetter. Je Festtag wechselt das Profil.
 - Varianten: Flugrennen, Bodenrennen (Lindwürmer), Schwimmrennen (Gezeitendrachen).
 - Basiswert aus Geschwindigkeit, Wendigkeit, Ausdauer und Masse, gewichtet nach Streckenprofil.
 - **Minispiel**: Steuerung durch den Parcours, Energiemanagement (Sprinten kostet Ausdauer), Thermik und Windschatten nutzen. Die Attribute bestimmen Höchsttempo, Kurvenradius und Energievorrat.
@@ -122,7 +163,7 @@ Entschieden in der [Ergänzung zu ADR 0002](../entscheidungen/0002-minispiele-le
 - **Techniken**: Gene (Stachel, Odem-Typ) sowie Training und Mentoren schalten **Kommandos frei**. Deren Grundwirkung gehört zum Basiswert B des Drachen, nicht zu `p`.
 - **Minispiel**: Rundenbasierte Kommandos (Angriff, Odem, Ausweichen, Abwehr, Technik).
 - **Schnittstelle zu ADR 0002**: Auch der Kampf liefert ein `p`, definiert als Anteil guter Entscheidungen im Vergleich zu einer Referenz-KI. Beide Kämpfer haben einen eigenen Korridor; NPC-Gegner und Coaches spielen mit einem `p` aus ihrer Skill-Verteilung. Die Auflösung ist deterministisch: Der Korridor skaliert die Wirksamkeit der Aktionen. Gute Taktik kann knappe Duelle drehen, aber keine deutlich überlegenen Gegner besiegen.
-- Der Kampf ist die aufwendigste Disziplin. Er gehört zum Kern-1.0, kommt aber erst nach dem Vertical Slice ([Roadmap](../roadmap.md)).
+- Der Kampf ist die aufwendigste Disziplin. Er gehört zum Kern-1.0, kommt aber als letzte Disziplin in Phase 5, nach dem Langzeit-Slice ([Roadmap](../roadmap.md)).
 - Der Coach übernimmt die Taktik mit einer KI, deren Entscheidungsqualität vom Skill abhängt.
 
 ### Weitere Disziplinen (Ideen)
@@ -131,8 +172,51 @@ Kunstflug/Dressur, Lastenflug, Tauchen, Schatzsuche, **Staffeln** (Teamwettbewer
 
 ## Rahmen
 
-- **Ligen**: Dorfschau → Regionalmeisterschaft → Königliche Meisterschaft. Aufstieg über Ruf und Platzierungen.
-- **Altersklassen**: Jugendwettbewerbe für Halbstarke, Veteranenklassen für Drachen ab 8 Jahren.
-- **Rivalen mit Gesichtern** treten mit ihren Aushängeschild-Drachen immer wieder an ([Drachenleben](drachenleben.md#rivalen-mit-gesichtern)).
-- **Startgebühren** und **Preisgelder**. In der Dorfliga wird die Startgebühr bei leerer Truhe angeschrieben und vom Preisgeld einbehalten; ohne Preisgeld bleibt sie als Schuld ([weiche Insolvenz](wirtschaft-und-progression.md#kapazität-und-geldsenken)).
+### Ligen als Leiter
+
+Drei Ligen bilden eine Leiter, die auf den Idealstandard abgestimmt ist ([ADR 0011](../entscheidungen/0011-zucht-mit-ertrag.md)). Alle Ligen haben das ganze Jahr über Festtage. Den Zugang öffnet der Ruf ([Wirtschaft](wirtschaft-und-progression.md#ruf)).
+
+| Liga | Zugang (Ruf, Startwert) | Niveau | Festplatz |
+|---|---|---|---|
+| Dorf | 0 | gute Wildtiere; die Gründer sind von Anfang an Podestkandidaten | Dorfwiese |
+| Regional | 25 | ein bis zwei Generationen gezielter Zucht voraus | Regionalarena |
+| Königlich | 60 | eine fast durchgezüchtete Linie | Königliche Arena |
+
+**Balancing-Ziele** ([ADR 0011](../entscheidungen/0011-zucht-mit-ertrag.md)), gemessen mit der Langzeit-Probe:
+
+- Ein gezielter Generationsschritt bringt 3–5 Punkte Schau-Potenzial.
+- Das erste Regional-Podest fällt in das dritte bis fünfte Jahr.
+- Das erste Podest in der Königlichen Liga fällt in das achte bis zwölfte Jahr.
+
+### Festtage und Meisterschaft
+
+Entschieden in [ADR 0013](../entscheidungen/0013-zeit-im-fluss-saisonkalender-und-halte.md). Statt vieler einzelner Veranstaltungen gibt es wenige, gewichtige **Festtage**, an denen beide Disziplinen ausgetragen werden. Startwerte im Langzeit-Slice:
+
+- **Acht Festtage je Jahr** in den Wochen 2 und 5 (Frühling), 8 und 11 (Sommer), 14 und 17 (Herbst), 20 und 23 (Winter) ([Kalender](wirtschaft-und-progression.md#zeit-und-kalender)).
+- Je Festtag und Liga gibt es eine Schau (abwechselnd Artklasse und offene Klasse) und ein Rennen (wechselndes Streckenprofil).
+- Je Festtag höchstens drei Starts des Gestüts, je Drache ein Start; höchstens einen davon führt der Züchter selbst ([oben](#selbst-führen-oder-personal)).
+- **Meisterschaft:** der Festtag in Woche 11, für **jede** Liga, auch die Dorfliga. Das Preisgeld ist anderthalbmal so hoch. Der Sieger trägt den Titel Dorfmeister, Regionalmeister oder Königlicher Meister der Disziplin.
+
+### Jahreswertung der Gestüte
+
+- Je Liga und Disziplin sammeln das eigene Gestüt und die acht Rivalen-Gestüte Punkte: 5 / 3 / 2 / 1 für Platz 1–4.
+- In Woche 24 ehrt der Verband die besten Gestüte mit Brief, Ruf und Preisgeld. Die Höhe von Ruf und Preisgeld ist noch offen.
+
+### Preisgeld, Startgebühren, Titel
+
+- **Preisgeld wächst mit der Liga** ([ADR 0011](../entscheidungen/0011-zucht-mit-ertrag.md)), damit Zuchtfortschritt die Wirtschaft trägt. Startwerte für Platz 1–3:
+
+  | Liga | Platz 1 | Platz 2 | Platz 3 |
+  |---|---|---|---|
+  | Dorf | 190 | 110 | 70 |
+  | Regional | 320 | 190 | 110 |
+  | Königlich | 520 | 310 | 180 |
+  | Meisterschaft | mal 1,5 | mal 1,5 | mal 1,5 |
+
+- **Startgebühren**: In der Dorfliga wird die Startgebühr bei leerer Truhe angeschrieben und vom Preisgeld einbehalten; ohne Preisgeld bleibt sie als Schuld ([weiche Insolvenz](wirtschaft-und-progression.md#kapazität-und-geldsenken)).
 - **Titel** werden im Stammbaum vermerkt („Ch. Glutherz vom Aschenhorst“) und steigern den Wert der Nachkommen. Sichtbar werden sie als Pokal im Kontor und als Rosette an der Boxtür ([Raumansichten](../oberflaeche/raumansichten.md)).
+
+### Altersklassen und Rivalen
+
+- **Altersklassen**: Jugendwettbewerbe für Halbstarke, Veteranenklassen für Drachen ab 8 Jahren (Phase 5).
+- **Rivalen mit Gesichtern** treten mit ihren Aushängeschild-Drachen immer wieder an ([Drachenleben](drachenleben.md#rivalen-mit-gesichtern)).

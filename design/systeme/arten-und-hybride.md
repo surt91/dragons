@@ -1,6 +1,6 @@
 # Arten und Hybride
 
-Status: Entwurf · Überarbeitet nach dem [Konzept-Review](../reviews/2026-11-06-konzept-review.md) · Verwandte Dokumente: [Genetik](genetik.md), [Attribute](attribute.md)
+Status: Entwurf · Überarbeitet nach dem [Konzept-Review](../reviews/2026-11-06-konzept-review.md) und der [Konzept-Überarbeitung](../reviews/2026-11-11-konzept-ueberarbeitung.md) ([ADR 0011](../entscheidungen/0011-zucht-mit-ertrag.md), [ADR 0012](../entscheidungen/0012-jedes-ei-erzaehlt.md)) · Verwandte Dokumente: [Genetik](genetik.md), [Attribute](attribute.md)
 
 ## Grundidee: Arten sind stabile Gen-Cluster
 
@@ -8,6 +8,7 @@ Eine Art ist **keine fest verdrahtete Klasse**, sondern eine typische Kombinatio
 
 Jede Art definiert:
 - typische Allele (die „Rassereinheit“ ergibt sich aus der Übereinstimmung damit),
+- einen **Idealstandard** für die Schau: 6–8 Merkmale mit Ausprägungen, deren Allele in der Wildpopulation nur mäßig häufig sind; er beschreibt ein Ideal, nicht den Durchschnitt der Art ([ADR 0011](../entscheidungen/0011-zucht-mit-ertrag.md), [Wettbewerbe](wettbewerbe.md#idealstandard-und-standardtafel)),
 - Basiswerte für polygene Merkmale,
 - Habitatansprüche und Futterbedarf,
 - ihre Position im Verwandtschaftsbaum.
@@ -76,11 +77,17 @@ Hybrid-Elemente (Blitz, Magma, Dampf) sind zunächst mischerbig und spalten auf.
 1. **F1** – einheitlich, oft vital (Heterosis), aber genetisch gemischt.
 2. **F2** – spaltet nach Mendel auf: große Vielfalt, viele Fehlschläge, einige Glückstreffer.
 3. **Stabilisieren** – über mehrere Generationen selektieren, bis die gewünschten Merkmale reinerbig sind; dabei die Inzucht im Blick behalten.
-4. **Anerkennung** – Erfüllt eine Linie die Kriterien, kann der Spieler sie beim Zuchtverband als **neue Rasse** eintragen lassen:
-   - mindestens 6 registrierte Tiere über mindestens 3 Generationen; Tiere aus eigener Zucht bei anderen Haltern zählen mit, sofern sie registriert sind ([Vermittlung](drachenleben.md#abgeben-und-vermitteln)),
-   - Merkmals-Einheitlichkeit über einem Schwellenwert,
-   - Inzuchtkoeffizient unter einer Obergrenze.
-5. Der **Zuchtverband leitet den Rassestandard aus den eingereichten Tieren ab** (Mittelwert und Toleranz der Merkmale). Der Spieler benennt die Rasse und gewichtet, welche Merkmale der Standard betont. Passgenau auf die eigenen Spitzentiere zuschneiden kann er ihn aber nicht.
+4. **Anerkennung in Stufen** ([ADR 0011](../entscheidungen/0011-zucht-mit-ertrag.md)) – Vor der eigenen Rasse stehen zwei Zwischenziele. Jede Stufe bringt eine eigene Schauklasse und einen Eintrag auf der Standardtafel. Es zählen Tiere aus eigener Zucht im Stall und die im **Zuchtbuch** eingetragenen Tiere bei Haltern ([ADR 0012](../entscheidungen/0012-jedes-ei-erzaehlt.md), [Zuchtbuch](drachenleben.md#halter-schlupfbriefe-und-zuchtbuch)).
+
+   | Stufe | Kriterien | Stand |
+   |---|---|---|
+   | **Farbschlag** | mindestens 3 lebende Tiere aus eigener Zucht (im Stall oder im Zuchtbuch) aus mindestens 2 Generationen; alle reinerbig für dieselbe Ausprägung eines sichtbaren Mendel-Merkmals, die vom Standard der Art abweicht (zum Beispiel Albino); Inzuchtkoeffizient jedes Tiers unter 0,25 | Langzeit-Slice (Startwerte) |
+   | **Schlag** | Zwischenziel zwischen Farbschlag und Rasse; die Kriterien sind noch offen | Phase 5 |
+   | **Rasse** | mindestens 6 eingetragene Tiere über mindestens 3 Generationen; Merkmals-Einheitlichkeit über einem Schwellenwert; Inzuchtkoeffizient unter einer Obergrenze | Phase 5 |
+
+   - **Farbschlag im Langzeit-Slice:** Anmeldung beim Verband für 100 Gold; der Spieler benennt den Farbschlag. Lohn: Urkunde, Ruf +10 und ein Eintrag auf der Standardtafel. Die eigenen Schauklassen für Farbschlag, Schlag und Rasse folgen in Phase 5.
+   - Mit Zuchtbuch, Rückdeckung und Auswahl am Ei wird der Farbschlag zum erreichbaren Ziel der ersten Jahre. Eine Rasse mit eingekreuztem Merkmal bleibt ein Ziel für eine lange Partie ([ADR 0012](../entscheidungen/0012-jedes-ei-erzaehlt.md#konsequenzen)).
+5. Der **Zuchtverband leitet den Rassestandard aus den eingereichten Tieren ab** (Mittelwert und Toleranz der Merkmale). Der Spieler benennt die Rasse und gewichtet, welche Merkmale der Standard betont. Passgenau auf die eigenen Spitzentiere zuschneiden kann er ihn aber nicht. Offen ist, wie diese Regel zum Grundsatz aus ADR 0011 passt, dass ein Standard ein Ideal beschreibt und nicht den Durchschnitt.
 6. Auf Schauen gibt es danach eine eigene Klasse. Ihr Preisgeld wächst mit der Zahl der Teilnehmer, die Rasse lohnt sich also erst richtig, wenn auch Rivalen sie züchten.
 
 ## Wildfänge

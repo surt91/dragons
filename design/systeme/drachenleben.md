@@ -1,6 +1,6 @@
 # Drachenleben: Persönlichkeit, Bindung, Laufbahn
 
-Status: Entwurf · Grundsatzentscheidung: [ADR 0007](../entscheidungen/0007-wenige-drachen-tiefe-bindung.md) · Verwandte Dokumente: [Aufzucht](aufzucht.md), [Attribute](attribute.md), [Wettbewerbe](wettbewerbe.md), [Raumansichten](../oberflaeche/raumansichten.md)
+Status: Entwurf · Grundsatzentscheidung: [ADR 0007](../entscheidungen/0007-wenige-drachen-tiefe-bindung.md), ergänzt durch [ADR 0012](../entscheidungen/0012-jedes-ei-erzaehlt.md) (Halter, Zuchtbuch, Kinderstube) und [ADR 0013](../entscheidungen/0013-zeit-im-fluss-saisonkalender-und-halte.md) (Zuwendung je Jahreszeit) · Verwandte Dokumente: [Aufzucht](aufzucht.md), [Attribute](attribute.md), [Wettbewerbe](wettbewerbe.md), [Raumansichten](../oberflaeche/raumansichten.md)
 
 Das Spiel dreht sich um wenige Drachen, die den Spieler lange begleiten. Dieses Dokument beschreibt alles, was einen Drachen abseits seiner Gene zum Individuum macht. Wo nicht anders angegeben, sind alle Zahlen Startwerte.
 
@@ -50,7 +50,7 @@ Eigenheiten sind **nicht direkt erblich**. Das Wesen, aus dem sie entstehen, ist
 
 ## Bindung
 
-Die Bindung ist ein Wert von 0 bis 100. Sie wächst durch Zuwendung, gemeinsame Ausflüge und Wettbewerbe. Schnell wächst sie in der Aufzucht, langsam bei Erwachsenen.
+Die Bindung ist ein Wert von 0 bis 100. Sie wächst durch Zuwendung, gemeinsame Ausflüge und Wettbewerbe, im Wettbewerb aber nur durch den selbst geführten Start ([ADR 0014](../entscheidungen/0014-ein-selbst-gefuehrter-start-je-veranstaltung.md)). Schnell wächst sie in der Aufzucht, langsam bei Erwachsenen.
 
 | Stufe | Bereich | Wirkung |
 |---|---|---|
@@ -62,35 +62,50 @@ Die Bindung ist ein Wert von 0 bis 100. Sie wächst durch Zuwendung, gemeinsame 
 - Die Korridor-Wirkung erweitert nur die Obergrenze. Die Garantie aus [ADR 0002](../entscheidungen/0002-minispiele-leistungskorridor-und-coaches.md) bleibt bestehen: Bei einem Basiswert-Abstand größer als die Korridorbreite entscheidet weiter der Drache.
 - **Vernachlässigung:** Ohne persönliche Zuwendung sinkt die Bindung langsam, aber nie unter „Vertraut“. Pfleger halten diesen Sockel.
 - Coaches trainieren wirksam, bauen aber keine Bindung zum Spieler auf. Das ist ein bewusster Zielkonflikt: selbst trainieren bringt Bindung, der Coach bringt Fortschritt.
+- **Bindungsmomente** ([ADR 0013](../entscheidungen/0013-zeit-im-fluss-saisonkalender-und-halte.md), Vorschlag 7 der [Konzept-Überarbeitung](../reviews/2026-11-11-konzept-ueberarbeitung.md#zu-7--drachenleben-zuerst-als-text)): Erreicht ein Drache „Verbunden“ oder „Seelenband“, gibt es eine kurze Szene und eine neue Möglichkeit – bei „Verbunden“ das Reiten mit weiteren Ausflugszielen, bei „Seelenband“ das Begleiten in der Gestütsübersicht. Eine Stufe ist damit ein Moment, nicht nur zwei Prozentpunkte Korridor.
 
-## Die Woche des Züchters: Tagewerke
+## Zuwendung je Jahreszeit
 
-Der Spieler hat **5 Tagewerke pro Woche** für persönliche Zuwendung. Die Grundversorgung (Futterplan, Wochenprogramm durch Personal) braucht keine Tagewerke.
+Entschieden in [ADR 0013](../entscheidungen/0013-zeit-im-fluss-saisonkalender-und-halte.md). Sie ersetzt die fünf Tagewerke je Woche, die der Spieler bisher jede Woche neu vergab, obwohl es dafür selten einen Anlass gab. Die Grundversorgung (Futterplan, Wochenprogramm durch Personal) braucht weiterhin keine Zuwendung. Startwerte im Langzeit-Slice:
 
-| Tätigkeit | Tagewerke | Wirkung |
-|---|---|---|
-| Selbst trainieren | 1 | Trainingsfortschritt (etwas weniger als mit einem guten Coach) + Bindung |
-| Pflegen (Schuppen polieren, Krallen) | 1 | Glanz ↑, Stimmung ↑, Bindung ↑ |
-| Spielen / Lieblingsbeschäftigung | 1 | Bindung ↑↑, Stimmung ↑; deckt Eigenheiten und Vorlieben auf |
-| Technik üben | 1 | Fortschritt bei einer Technik (siehe [Laufbahn](#laufbahn-und-erfahrung)) |
-| Ausflug | 2 | siehe [Ausflüge](#ausflüge) |
-| Brutpflege (Ei wenden, Schlüpfling füttern) | 1 | Schlupfrate und Startwerte ↑; frühe Bindung ↑↑ |
+### Schwerpunkte
 
-- Die Tagewerke werden **im Raum vergeben**: Man klickt im Stall auf den Drachen und wählt eine Tätigkeit in der Boxansicht.
-- Eine Woche mit 3–8 Drachen und 5 Tagewerken erzwingt kleine, angenehme Entscheidungen. Wem gebe ich diese Woche Zeit?
-- „Wie letzte Woche“ übernimmt die Verteilung der Vorwoche.
-- Personal erweitert die Kapazität nicht, macht die Tagewerke aber freier, weil es die Routine übernimmt.
+Zu Beginn jeder Jahreszeit legt der Spieler **fünf Schwerpunkte** fest: wem er sich womit widmet. Jeder Schwerpunkt wirkt jede Woche so wie bisher ein Tagewerk. Er lässt sich jederzeit umstellen.
+
+| Schwerpunkt | Wirkung je Woche |
+|---|---|
+| Selbst trainieren | Trainingsfortschritt (etwas weniger als mit einem guten Coach) + Bindung |
+| Pflegen (Schuppen polieren, Krallen) | Glanz ↑, Stimmung ↑, Bindung ↑ |
+| Spielen / Lieblingsbeschäftigung | Bindung ↑↑, Stimmung ↑; deckt Eigenheiten und Vorlieben auf |
+
+### Besondere Tage
+
+Dazu kommen **drei besondere Tage** je Jahreszeit, die der Spieler einzeln einsetzt. Sie verfallen am Ende der Jahreszeit. Jeder besondere Tag ist ein Halt mit eigener Szene.
+
+| Besonderer Tag | Wirkung |
+|---|---|
+| Ausflug | eine Text-Szene mit zwei Wahlmöglichkeiten (siehe [Ausflüge](#ausflüge)) |
+| Technik üben | ein Drittel des Wegs zu einer Technik (siehe [Laufbahn](#laufbahn-und-erfahrung)) |
+| Schauvorbereitung | Glanz und Präsentation für den nächsten Festtag |
+| Brutpflege (Ei wenden, Schlüpfling füttern) | wie bisher, für ein Ei im Nest oder ein Jungtier: Schlupfrate und Startwerte ↑; frühe Bindung ↑↑ |
+
+- Die Zuwendung wird **im Raum vergeben**: Man klickt im Stall auf den Drachen und wählt in der Boxansicht einen Schwerpunkt oder einen besonderen Tag.
+- Eine Jahreszeit mit 3–8 Drachen, fünf Schwerpunkten und drei besonderen Tagen verlangt kleine, angenehme Entscheidungen. Wem gebe ich in diesem Frühling Zeit, und wofür hebe ich die besonderen Tage auf?
+- Personal erweitert die Kapazität nicht, macht die Zuwendung aber freier, weil es die Routine übernimmt.
+- **Risiko:** Das gemütliche Wochenritual geht verloren. Der Einzelschritt um eine Woche bleibt deshalb erhalten, und der Spieltest muss zeigen, ob das Ritual vermisst wird.
 
 ## Laufbahn und Erfahrung
 
 - **Erfahrung je Disziplin** (0–100) wächst mit Starts und, etwas langsamer, mit Training. Sie erhöht den Basiswert B um bis zu +8 % ([Wettbewerbe](wettbewerbe.md#grundprinzip-der-leistungskorridor)). Die Gene bleiben bestimmend, aber ein erfahrener Drache schlägt einen gleich begabten Neuling.
 - **Techniken:** Kampfmanöver, Flugfiguren, Schaugesten und Schusstechniken.
   - Ein Drache beherrscht dauerhaft bis zu 4 aktive Techniken.
-  - Er lernt sie vom Coach, von einem Mentor (alter Drache im Gestüt) oder durch Üben.
+  - Er lernt sie vom Coach, von einem Mentor (alter Drache im Gestüt) oder durch Üben an besonderen Tagen.
   - Manche Techniken setzen Gene voraus (Stachel, Odem-Typ).
+  - **Im Langzeit-Slice** (Startwerte, [ADR 0013](../entscheidungen/0013-zeit-im-fluss-saisonkalender-und-halte.md)): je Disziplin drei Techniken; ein Tag „Technik üben“ bringt ein Drittel des Wegs; eine Technik hebt den Basiswert in ihrem Anwendungsfall um 2 %.
 - **Leistungskurve über das Alter:**
   - Die körperlichen Ausprägungen steigen bis etwa zum 3. Lebensjahr und bleiben bis etwa zum 7. auf dem Plateau.
   - Danach bauen sie langsam ab (etwa 1–2 % pro Jahr), ab „Alt“ deutlich.
+  - **Auch die Schau altert** ([ADR 0011](../entscheidungen/0011-zucht-mit-ertrag.md)): Glanz und Kondition lassen nach, der Altersfaktor wirkt auch auf den Schau-Basiswert. Erst damit gibt es einen Grund für den Generationswechsel.
   - Die Erfahrung gleicht das lange aus.
 - **Veteranenklassen** für Drachen ab 8 Jahren; dazu Jugendklassen für Halbstarke.
 - **Lebensbuch:** eine Chronik je Drache mit Schlupf, Namensgebung, ersten Siegen, Titeln, Ausflugsfunden, Verletzungen, Nachkommen und besonderen Ereignissen. Es wird automatisch geführt und bildet die Grundlage für die Ahnengalerie.
@@ -104,8 +119,10 @@ Der Spieler hat **5 Tagewerke pro Woche** für persönliche Zuwendung. Die Grund
 
 ## Ausflüge
 
-- Mit 2 Tagewerken geht der Spieler mit einem Drachen zu einem Ziel auf der Reisekarte. Ziele sind zum Beispiel Wald, Küste, Vulkanhang, Bergsee oder Ruinen. Weitere Ziele schalten sich über Ruf, Jahreszeit und Bindungsstufe frei.
-- Ablauf: eine kurze, bebilderte Szene mit 1–2 Entscheidungen, als kleines Text-Abenteuer im Stil der 90er.
+- An einem besonderen Tag geht der Spieler mit einem Drachen zu einem Ziel auf der Reisekarte. Ziele sind zum Beispiel Wald, Küste, Vulkanhang, Bergsee oder Ruinen. Weitere Ziele schalten sich über Ruf, Jahreszeit und Bindungsstufe frei.
+- Ablauf: eine kurze Szene mit 1–2 Entscheidungen, als kleines Text-Abenteuer im Stil der 90er.
+- **Zuerst als Text** (Vorschlag 7 der [Konzept-Überarbeitung](../reviews/2026-11-11-konzept-ueberarbeitung.md#zu-7--drachenleben-zuerst-als-text)): Ausflüge kommen als Text-Szenen mit Platzhalterbild in den Langzeit-Slice. Bilder entstehen erst, wenn sie im Spieltest tragen.
+- **Im Langzeit-Slice** (Startwerte, [ADR 0013](../entscheidungen/0013-zeit-im-fluss-saisonkalender-und-halte.md)): mindestens zwölf Text-Szenen mit je zwei Wahlmöglichkeiten; Ziele Wald, Küste, Bergsee und Ruinen, ab der Stufe „Verbunden“ weitere (Reiten).
 - Mögliche Ergebnisse:
   - Hortschätze, seltenes Futter, Kräuter
   - Erfahrung und Training in Ausdauer bzw. Wendigkeit
@@ -127,7 +144,24 @@ Der Spieler hat **5 Tagewerke pro Woche** für persönliche Zuwendung. Die Grund
 - **Vermittlung statt anonymem Verkauf:** Interessenten haben Namen und Profile, zum Beispiel die Postgilde, eine Bauernfamilie, die Gräfin oder ein Rivale.
   - Der Preis hängt vom Interessenten ab.
   - Gut passende Vermittlungen steigern den Ruf.
-- **Briefe von früher:** Abgegebene Drachen schreiben bzw. werden in Briefen erwähnt: „Glimmer hat das Herbstrennen in Kaltfurt gewonnen!“ Ihre Erfolge zahlen auf den Zwingernamen ein. Registrierte Tiere aus eigener Zucht zählen für die [Rasse-Anerkennung](arten-und-hybride.md#von-der-kreuzung-zur-rasse).
+- **Briefe von früher:** Abgegebene Drachen schreiben bzw. werden in Briefen erwähnt: „Glimmer hat das Herbstrennen in Kaltfurt gewonnen!“ Ihre Erfolge zahlen auf den Zwingernamen ein.
+
+### Halter, Schlupfbriefe und Zuchtbuch
+
+Entschieden in [ADR 0012](../entscheidungen/0012-jedes-ei-erzaehlt.md). Damit wird „jedes Ei zählt“ aus [ADR 0007](../entscheidungen/0007-wenige-drachen-tiefe-bindung.md) eingelöst: Bisher verschwanden fast alle Eier ungesehen. Startwerte im Langzeit-Slice:
+
+- **Halter:** acht bis zehn benannte Halter mit kurzem Profil. Sie nehmen die Eier, die der Spieler nicht selbst ausbrütet, und Jungtiere, die er aus der [Kinderstube](aufzucht.md#kinderstube) vermittelt.
+- **Schlupfbrief:** Ein abgegebenes Ei brütet beim Halter zwei Wochen mit der normalen Schlupfchance. Danach kommt ein Brief mit dem Bild des Schlüpflings. Der Halter gibt den Rufnamen, der Zwingername bleibt. Der Erlös für das Ei bleibt wie bisher.
+- **Nachzucht bei Haltern** altert und nimmt Abschied wie eigene Drachen. Sie braucht keine Pflege. Tiere bei Haltern werden nicht untereinander verpaart, und Halter-Weibchen legen nicht für den Spieler.
+- **Zuchtbuch mit zwölf Plätzen:** Tiere aus eigener Zucht, die bei Haltern leben, kann der Spieler eintragen.
+  - Eingetragene Tiere zählen für [Farbschlag und Rasse](arten-und-hybride.md#von-der-kreuzung-zur-rasse). Ihre Halter schreiben ein- bis zweimal im Jahr über Erfolge und Nachwuchs (Ruf +1).
+  - Ein Eintrag kostet die Verbandsgebühr (15 Gold je Tier und Jahr). Nicht eingetragene Tiere bleiben beim Schlupfbrief.
+  - Ist das Buch voll, löst ein neuer Eintrag einen älteren ab. „Eintragen oder nicht“ wird so zu einer kleinen Entscheidung je Brief.
+  - Das Zuchtbuch liegt als Buch mit Porträts und Stammbaum im Kontor. Es ist zum Nachschlagen und Planen da, nicht zum Verwalten, und zeigt die Verwandtschaft deutlich, denn die Inzucht steigt mit dem größeren Durchsatz.
+- **Rückdeckung:** Eingetragene, zuchtreife Männchen können gegen eine Deckgebühr (40 Gold) ein Weibchen im eigenen Stall decken, höchstens zweimal je Spieljahr. Das Gelege liegt immer zu Hause.
+- **Fremde Deckrüden** ab dem ersten Jahr: Der Deckkatalog des Verbands bietet je Jahreszeit vier bis fünf Rüden aus den Arten des Slice an. Sichtbar sind Aussehen und ein bis zwei Zertifikate; die Deckgebühr liegt je nach Güte bei 80–250 Gold ([Wirtschaft](wirtschaft-und-progression.md#markt)).
+- **Vermittlung an einen Halter** (aus der Kinderstube): etwa 80 % des Händlerpreises und Ruf +1. Das Tier bleibt als Nachzucht sichtbar und lässt sich eintragen. Der Verkauf beim Händler bringt den vollen Preis, das Tier verschwindet aber aus der Linie.
+- Wie sich die Halter des Slice zu den Interessenten mit eigenen Preisen verhalten, die oben beschrieben sind, legt ADR 0012 nicht fest. Die Interessenten bleiben bis zur Klärung ein Ziel für Phase 5.
 
 ## Alter, Abschied und Vermächtnis
 
@@ -160,5 +194,6 @@ Der Spieler hat **5 Tagewerke pro Woche** für persönliche Zuwendung. Die Grund
 Für die Umsetzung in `packages/kern/src/spiel`:
 
 - je Drache: Bindung, Stimmung, Eigenheiten (mit Aufgedeckt-Status), Vorlieben, Erfahrung je Disziplin, Techniken, Hort, Lebensbuch, Verletzungen
-- je Woche: Tagewerke und deren Verteilung, Ausflüge
-- je Gestüt: Sonnenwiese, Ahnengalerie, Vermittlungen, Briefe
+- je Jahreszeit: Schwerpunkte und ihre Verteilung, besondere Tage (Ausflüge, Technik üben, Schauvorbereitung, Brutpflege)
+- je Gestüt: Sonnenwiese, Ahnengalerie, Vermittlungen, Briefe, Kinderstube, Zuchtbuch
+- in der Welt: Halter mit ihrer Nachzucht ([ADR 0012](../entscheidungen/0012-jedes-ei-erzaehlt.md))

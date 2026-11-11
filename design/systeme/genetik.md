@@ -76,9 +76,11 @@ Status: Entwurf · Überarbeitet nach dem [Konzept-Review](../reviews/2026-11-06
 - Mutationen erzeugen meist kleine Verschiebungen, selten völlig neue Allele (z. B. Kristallschuppen, zweiter Kopf).
 - **Atavismen** sind rezessive Ur-Allele, die in Wildpopulationen in sehr geringer Frequenz vorkommen. Wer sie sammelt und kombiniert, kann Ur-Merkmale wiederbeleben.
 - Optional: Umweltfaktoren (seltenes Futter, besondere Brutorte) erhöhen die Mutationsrate leicht.
-- **An die Nachkommenzahl anpassen** ([ADR 0007](../entscheidungen/0007-wenige-drachen-tiefe-bindung.md)): Über eine Partie entstehen eher Dutzende als Hunderte Eier. Die Raten müssen so steigen, dass sich Seltenes trotzdem erleben lässt. Balancing-Ziele:
+- **An die Nachkommenzahl anpassen** ([ADR 0007](../entscheidungen/0007-wenige-drachen-tiefe-bindung.md)): Über eine Partie entstehen eher Dutzende als Hunderte Eier. Seltenes muss sich trotzdem erleben lassen. Balancing-Ziele:
   - etwa eine bemerkenswerte Mutation je 15–25 Eier
   - ein Hybrid-Element lässt sich bei gezielter Zucht in 2–4 Gelegen fixieren
+- **Mutation als Ereignis je Ei** (Vorschlag 6 der [Konzept-Überarbeitung](../reviews/2026-11-11-konzept-ueberarbeitung.md#zu-6--seltene-ereignisse-und-fehler-im-kern), Startwerte aus [ADR 0012](../entscheidungen/0012-jedes-ei-erzaehlt.md)): Eine bemerkenswerte Mutation ist ein eigenes Ereignis mit 5 % Chance je Ei. Die Rate je Locus bleibt dagegen klein, denn eine höhere Rate je Locus würde auch Defekt-Allele und die Erblast vervielfachen. Nach den bisherigen Regeln lag die gemessene Häufigkeit weit unter dem Balancing-Ziel ([balancing.md](../balancing.md#langzeit-probe-über-15-spieljahre-2026-11-11)).
+- **Hybrid-Fixierung:** Startwert 0,1 je Keimzelle bei mischerbigen Trägern statt bisher 0,01.
 - **Hybrid-Elemente fixieren**: Elemente wie Blitz (Wind/Wasser) oder Magma (Feuer/Erde) entstehen kodominant aus zwei verschiedenen Allelen. Sie spalten in der F2 deshalb immer wieder auf (1 : 2 : 1) – eine bewusste Mendel-Lektion. Bei mischerbigen Trägern entsteht mit kleiner Wahrscheinlichkeit per Mutation ein echtes, reinerbig züchtbares Allel (`Blitz`, `Magma` …), das die Funkenkammer erkennt. Erst damit kann eine Linie mit Hybrid-Element als Rasse anerkannt werden.
 
 ## Prägung durch die Umwelt (Epigenetik light)
@@ -124,6 +126,7 @@ Der Genetik-Kern ist umgesetzt (Roadmap Phase 2). Wo das Konzept offen war, gilt
 - **Erbkrankheiten:** Glutlosigkeit, Schuppenfäule und Kümmerwuchs sind defekte Allele an bestehenden Genen, keine eigenen Loci.
 - **Zucht-Gene:** je ein vierstufiger Locus statt polygen.
 - **Mutationsrate:** 5·10⁻⁵ je Locus und Keimzelle, meist ein kleiner Schritt innerhalb einer Allel-Familie. Mischerbige Hybrid-Element-Träger fixieren das Hybrid-Allel mit 1 % je Keimzelle.
+  - Geplant im Langzeit-Slice (der Kern wird parallel umgebaut): zusätzlich eine bemerkenswerte Mutation als eigenes Ereignis mit 5 % je Ei, die Rate je Locus bleibt; Hybrid-Fixierung 0,1 je Keimzelle ([Mutationen und Atavismen](#mutationen-und-atavismen)).
 - **Temperatur-Umkehr:** steigt linear zwischen 32 und 36 °C.
 - **Heterosis:** abhängig vom Anteil mischerbiger Loci (Wildtiere ≈ 0,45, F1 zweier Arten ≈ 0,7).
 - **Kopplung im Wildbestand:** Glutdrachen tragen Feuerdrüse und Jähzorn meist auf demselben Strang. Flügelanlage und Flügelform liegen 48 cM auseinander, damit verdeckte Flügel eines Lindwurms bei Kreuzungen wieder auftauchen können.
@@ -162,4 +165,4 @@ function express(genome: Genome, upbringing: Upbringing): Phenotype;
 
 - Wie viele Loci insgesamt? Genug für Tiefe, wenig genug für eine verständliche Gen-Ansicht (Richtwert jetzt 40–60).
 - Heritabilität je Merkmal: Wie stark wirkt die Umwelt im Vergleich zur Genetik?
-- Wie häufig dürfen Mutationen sein, damit sie besonders bleiben?
+- Bleiben Mutationen mit dem Startwert von 5 % je Ei besonders, oder werden sie gewöhnlich? Das muss der Spieltest zeigen.

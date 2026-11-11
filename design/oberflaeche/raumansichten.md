@@ -8,10 +8,18 @@ Das Spiel präsentiert sich wie ein Management-Spiel der 90er. Man sieht keine T
 
 1. **Was man besitzt, sieht man.**
    - Jedes Gerät, jede Person, jedes Futter, jeder Pokal, jede Ausbaustufe und jeder Drache hat eine sichtbare Darstellung.
-   - Ein Feature ist erst fertig, wenn es im passenden Raum zu sehen ist.
+   - Ein Feature ist erst fertig, wenn es im passenden Raum zu sehen ist. Im ersten Durchgang gilt die Regel auch mit einem Platzhalterbild als erfüllt (siehe [Bilder bis zur Stilentscheidung](#bilder-bis-zur-stilentscheidung)).
 2. **Jede Funktion hat einen Ort.**
-   - Den Futterplan öffnet man am Trog, die Bruttemperatur am Thermometer, die Woche beendet man am Wandkalender.
+   - Den Futterplan öffnet man am Trog, die Bruttemperatur am Thermometer, und „Weiter“ drückt man am Wandkalender.
    - Jede Funktion ist zusätzlich über die Leiste, die Tastatur und das Menü erreichbar.
+
+### Bilder bis zur Stilentscheidung
+
+Entschieden vom Auftraggeber am 2026-11-11 nach der [Konzept-Überarbeitung](../reviews/2026-11-11-konzept-ueberarbeitung.md#hinterfragte-grundsatzentscheidungen). Bisher machte die Regel „Was man besitzt, sieht man“ jeden neuen Inhalt zu einem Bildauftrag, und jedes Bild vor dem neuen Grafikstil aus Phase 6 würde zweimal bezahlt.
+
+- **Der Feinschliff der Optik ruht**, bis der Langzeit-Slice spielbar ist.
+- **Neue Inhalte dürfen im ersten Durchgang mit Platzhalterbild erscheinen**, zum Beispiel die neuen Laborgeräte ([ADR 0012](../entscheidungen/0012-jedes-ei-erzaehlt.md)) und die Ausflugsszenen ([Drachenleben](../systeme/drachenleben.md#ausflüge)). Drachen und ihre Porträts, auch in Briefen und im Zuchtbuch, kommen wie bisher aus dem Renderer. Die Regel „Was man besitzt, sieht man“ gilt damit als erfüllt.
+- **Der endgültige Grafikstil wird entschieden, bevor weitere Raumbilder entstehen** ([Roadmap, Phase 6](../roadmap.md#phase-6--feinschliff-und-veröffentlichung)).
 
 ## Bildschirmaufbau
 
@@ -40,14 +48,14 @@ Das Spiel präsentiert sich wie ein Management-Spiel der 90er. Man sieht keine T
   - **Statuszeile**, die beim Überfahren benennt, was ein Klick tut
   - Gold, Datum und Jahreszeit
   - Postsymbol mit Zahl der ungelesenen Briefe
-  - Knopf „Woche beenden“ (dieselbe Funktion wie der Wandkalender)
+  - Knopf „Weiter“ (dieselbe Funktion wie der Wandkalender): Die Zeit läuft bis zum nächsten Halt ([ADR 0013](../entscheidungen/0013-zeit-im-fluss-saisonkalender-und-halte.md)). Daneben bleibt der Einzelschritt um eine Woche.
 - **Fenster** öffnen sich über der Bühne. Der Raum bleibt abgedunkelt sichtbar. Je nach Inhalt gibt es verschiedene Rahmen:
   - Pergament für Dokumente
   - Holz für Werkzeuge
   - Buch für Zuchtbuch und Codex
   - Brief für Ereignisse
 - **Dialoge** mit Figuren zeigen links ein Porträt (Händler, Rivale, Richterin, Personal) und rechts den Text mit Antwortmöglichkeiten.
-- **Mauszeiger** je nach Ziel: Hand (benutzen), Lupe (ansehen), Pfeil bzw. Tür (Raum wechseln), Sanduhr (Woche läuft).
+- **Mauszeiger** je nach Ziel: Hand (benutzen), Lupe (ansehen), Pfeil bzw. Tür (Raum wechseln), Sanduhr (Zeit läuft).
 
 ## Navigation
 
@@ -84,17 +92,31 @@ Ein gemaltes Bild des Anwesens in erhöhter Dreiviertel-Vogelperspektive.
 | Raum | Ausbau | Dynamisch sichtbar | Hotspots → Funktion |
 |---|---|---|---|
 | **Stall** | Holzstall 3 Boxen → Fachwerkstall 5 → Steinstall 8 | **Boxen von vorn mit Halbtür, der Drache streckt Hals und Kopf (im Profil) über die Tür** (Entscheidung 2026-11-08): wach mit Blick nach links oder rechts, dösend mit auf der Tür abgelegtem Kopf und geschlossenen Augen, fressend mit dem Kopf in der Raufe an der Tür; Jungdrachen schauen gerade so über die Tür. Etwa 4 Boxen je Bildschirm, der Steinstall ist ein kurzes Panorama. An der Tür: Namensschild, Rosetten der Titel, Raufe bzw. Trog mit dem Futter laut Plan; Pfleger im Gang. Den ganzen Drachen zeigt die Boxansicht. | Drache bzw. Tür → Boxansicht; Raufe → Futterplan; Schiefertafel → Wochenprogramm; leere Box → Drachen einstellen |
-| **Boxansicht** | – | der Drache groß, sein Hort, seine Stimmung; Bürste, Spielzeug, Leckerbissen, Sattel als Gegenstände | Gegenstände → Zuwendung (Tagewerke); Namensschild → umbenennen; Pergament → Steckbrief und Lebensbuch |
-| **Bruthaus** | 2 → 4 → 6 Nester | Nester mit **Eiern in ihrer Schalenfarbe** (aus den Genen); Feuerbecken bzw. Ofen, dessen Flammen der eingestellten Temperatur folgen; Thermometer; Schierlampe, falls gekauft; Schlüpflinge im Nest | Ei → Ei-Fenster (Schierlampe, ausbrüten, verkaufen); Thermometer → Temperatur; Paarungsbuch → Verpaarung planen |
+| **Boxansicht** | – | der Drache groß, sein Hort, seine Stimmung; Bürste, Spielzeug, Leckerbissen, Sattel als Gegenstände | Gegenstände → Zuwendung (Schwerpunkte der Jahreszeit, besondere Tage); Namensschild → umbenennen; Pergament → Steckbrief und Lebensbuch |
+| **Bruthaus** | 2 → 4 → 6 Nester; Kinderstube mit 1 Platz, ab Stufe 3 mit 2 | Nester mit **Eiern in ihrer Schalenfarbe** (aus den Genen); Feuerbecken bzw. Ofen, dessen Flammen der eingestellten Temperatur folgen; Thermometer; Schierlampe, falls gekauft; Schlüpflinge im Nest; **Kinderstube** mit dem Jungtier, das dort bis zum Erwachsenwerden aufwächst | Ei → Ei-Fenster (Befund der Schierlampe und der Geräte am Ei, ausbrüten oder an einen Halter abgeben); Kinderstube → Jungtier, beim Erwachsenwerden die Entscheidung (behalten, vermitteln, verkaufen); Thermometer → Temperatur; Paarungsbuch → Verpaarung planen (eigene Tiere, Rückdeckung, Deckkatalog) |
 | **Labor** | Kammer (6 Stellplätze) → Werkstatt (10) → Turmlabor (14) | **genau die gekauften Geräte** an ihren Stellplätzen; freie Plätze mit Staubumriss; **angestellte Wissenschaftler** an ihren Arbeitsplätzen; Belegung der Stellplätze im Raumtitel | Gerät → seine Ansicht (z. B. Pigmentprisma → Farbgene, Erbfolge-Abakus → Prognose); Wissenschaftler → Gespräch, Erklärung; Archivregal → Stammbaum |
-| **Kontor** (Wohnhaus) | Stube → Arbeitszimmer → Bibliothek | Schreibtisch mit Poststapel (Höhe = ungelesene Briefe); **Pokalschrank mit jedem gewonnenen Pokal**; Rosettenwand; Wandkarte; Bücherregal, das mit dem Codex wächst; Fenster mit Jahreszeit | Kalender → Woche beenden, Termine; Post → Briefe; Truhe → Finanzen; Wandkarte → Reisekarte; Regal → Codex, Zuchtnotizbuch |
+| **Kontor** (Wohnhaus) | Stube → Arbeitszimmer → Bibliothek | Schreibtisch mit Poststapel (Höhe = ungelesene Briefe); **Pokalschrank mit jedem gewonnenen Pokal**; Rosettenwand; Wandkarte; Bücherregal, das mit dem Codex wächst; **Zuchtbuch**; **Standardtafel**; Fenster mit Jahreszeit | Kalender → „Weiter“, Festtage, Plan der Jahreszeit; Post → Briefe, Schlupfbriefe; Zuchtbuch → Zuchtbuch; Standardtafel → Idealstandard; Truhe → Finanzen; Wandkarte → Reisekarte; Regal → Codex, Zuchtnotizbuch |
 | **Trainingsplatz** | je Disziplin eine Anlage, je 2 Stufen | **gebaute Anlagen** (Präsentationsring, Flugparcours-Masten, Schießstand, Kampfring); Coaches; Drachen beim Training laut Wochenprogramm | Anlage → Training dieser Disziplin; Coach → Gespräch, Starts betreuen |
 | **Ahnengalerie** | Kapelle → Halle | Porträts aller verabschiedeten Drachen, Rahmen nach Titeln | Porträt → Lebensbuch |
 | **Personalhaus** | Kammer → Gesindehaus | Betten bzw. Plätze je angestellter Person | Person → Vertrag, Gehalt |
-| **Stadt / Markt** | – (wächst mit dem Ruf) | Drachenhändlerin mit ihrem Gehege (auf der Übersicht leer); Futterstand mit Waren der Saison; Feinmechaniker mit Geräten im Schaufenster; Gesindebörse mit wartenden Bewerbern; Anschlagbrett mit Aufträgen und Turnierplakaten; Verbandshaus | Gehege, Händlerin → Händlerhof; Stand → Handel; Bewerber → Gespräch, einstellen; Anschlagbrett (gemalte Aushänge) → Aufträge, Nennungen; Verbandshaus → Register, Rasse-Anerkennung |
+| **Stadt / Markt** | – (wächst mit dem Ruf) | Drachenhändlerin mit ihrem Gehege (auf der Übersicht leer); Futterstand mit Waren der Saison; Feinmechaniker mit Geräten im Schaufenster; Gesindebörse mit wartenden Bewerbern; Anschlagbrett mit Aufträgen und Turnierplakaten; Verbandshaus | Gehege, Händlerin → Händlerhof; Stand → Handel; Bewerber → Gespräch, einstellen; Anschlagbrett (gemalte Aushänge) → Aufträge, Nennungen, Startaussicht; Verbandshaus → Register, Standardtafel, Deckkatalog, Anerkennung (Farbschlag, später Schlag und Rasse) |
 | **Händlerhof** | – | Gehege der Drachenhändlerin als Nahraum: **die angebotenen Drachen groß im Bild**, die Händlerin vor ihrer Scheune | Drache, Händlerin → Handel; Weg → zurück auf den Markt |
-| **Festplatz** (je Liga) | Dorfwiese → Regionalarena → Königliche Arena | Tribünen, Fahnen, Plakate; Rivalen mit ihren Drachen | Meldestelle → Start; Tribüne → Ergebnisse |
+| **Festplatz** (je Liga) | Dorfwiese → Regionalarena → Königliche Arena | Tribünen, Fahnen, Plakate; Rivalen mit ihren Drachen | Meldestelle → Start, Wahl des selbst geführten Drachen; Tribüne → Ergebnisse, Jahreswertung |
 | **Reisekarte** | – | gemalte Landkarte; erreichbare Ziele markiert; Jahreszeit | Ziel → Reise bzw. Ausflug |
+
+### Neue Fenster aus der Konzept-Überarbeitung
+
+Mit [ADR 0011](../entscheidungen/0011-zucht-mit-ertrag.md)–[0014](../entscheidungen/0014-ein-selbst-gefuehrter-start-je-veranstaltung.md) kommen neue Fenster hinzu. Jedes hat einen Ort; im ersten Durchgang genügt dort ein [Platzhalterbild](#bilder-bis-zur-stilentscheidung).
+
+| Fenster | Ort | Rahmen | Inhalt |
+|---|---|---|---|
+| **Standardtafel** | Verbandshaus und Kontor (als gemalte Tafel im Raum) | Pergament | der gezeichnete Idealdrache der Art mit den Merkmalen des Standards; Einträge anerkannter Farbschläge |
+| **Zuchtbuch** | Kontor | Buch | Porträts und Stammbaum der Linie, Inzuchtkoeffizient, die zwölf Plätze für eingetragene Tiere bei Haltern |
+| **Deckkatalog** | Verbandshaus | Buch | vier bis fünf fremde Deckrüden je Jahreszeit mit Aussehen, Zertifikaten und Deckgebühr |
+| **Kinderstube** | Bruthaus | Holz | das Jungtier bis zum Erwachsenwerden; danach die Entscheidung: behalten, an einen Halter vermitteln oder verkaufen |
+| **Schlupfbrief** | Post im Kontor | Brief | das Bild des Schlüpflings, sein Halter und sein Rufname; Eintragen ins Zuchtbuch |
+| **Plan der Jahreszeit** | Wandkalender im Kontor; die einzelnen Schwerpunkte auch in der Boxansicht | Pergament | fünf Schwerpunkte und drei besondere Tage; öffnet sich beim Halt zu Beginn jeder Jahreszeit |
+| **Startaussicht** | Anschlagbrett und Meldestelle | Pergament | Einschätzung in Worten, Gegner (Gestüt und Art), mit Messstand die eigenen Zahlen |
 
 ## Darstellung der Drachen im Raum
 

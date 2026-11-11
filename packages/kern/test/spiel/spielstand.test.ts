@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   AELTESTE_LADBARE_VERSION, MIGRATIONEN, SPIELSTAND_VERSION, Spielfehler, beendeWoche, belegteBoxen, bereiteStartVor,
   bruthausInfo, deserialisiere, genotyp, gestuetKuerzel, hauptart, istZuchtreif, kapazitaet, kaufeDrache, lebensphase,
-  migriere, neuesSpiel, phaenotypVon, planeTagewerk, serialisiere, stallDrachen, unterbringung, veranstaltungenInWoche,
+  deckkatalog, gibEiAb, haltInfo, migriere, weiter, neuesSpiel, phaenotypVon, pflegeBrut, setzeSchwerpunkt, pokale, serialisiere, stallDrachen, unterbringung, veranstaltungenInWoche,
   verpaareDrachen, zufallsstrom,
 } from '../../src/index.ts';
 import { tiefFrieren, wochen } from './hilfen.ts';
@@ -10,7 +10,9 @@ import { tiefFrieren, wochen } from './hilfen.ts';
 describe('Neues Spiel', () => {
   it('Start-Gestüt (ADR 0007): Funkendrachen-Paar mit Lehrgen, ihr Ei im Nest, Gebäude der Stufe 1, Stallbursche', () => {
     const s = neuesSpiel(1);
-    expect(s.version).toBe(3);
+    expect(s.version).toBe(4);
+    expect(s.wettbewerb).toEqual({ offeneStarts: [], ergebnisse: [], begegnungen: {}, ehrungen: [] });
+    expect(s.zucht).toEqual({ halterEier: [], zuchtbuch: [], deckakte: [], farbschlaege: [] });
     expect(s.woche).toBe(0);
     expect(s.gestuet).toMatchObject({ geld: 1200, kuerzel: 'AS', name: 'Aschenhorst' });
     expect(s.gebaeude).toEqual({ stall: 1, bruthaus: 1, labor: 1, kontor: 1, sonnenwiese: 1 });
@@ -70,8 +72,8 @@ describe('Neues Spiel', () => {
   it('gleicher Seed → gleicher Spielverlauf, anderer Seed → anderer', () => {
     const lauf = (seed: number) => {
       let s = neuesSpiel(seed);
-      s = planeTagewerk(s, { taetigkeit: 'spielen', ziel: 'D1' });
-      s = planeTagewerk(s, { taetigkeit: 'brutpflege', ziel: 'D3' });
+      s = setzeSchwerpunkt(s, 4, { taetigkeit: 'spielen', ziel: 'D1' });
+      s = pflegeBrut(s, 'D3').stand;
       return wochen(s, 6);
     };
     expect(lauf(7)).toEqual(lauf(7));
@@ -83,7 +85,8 @@ describe('Neues Spiel', () => {
     const angebot = s.markt.angebot[0]!;
     expect(() => beendeWoche(s)).not.toThrow();
     expect(() => kaufeDrache(s, angebot.id)).not.toThrow();
-    expect(() => planeTagewerk(s, { taetigkeit: 'pflegen', ziel: 'D1' })).not.toThrow();
+    expect(() => setzeSchwerpunkt(s, 4, { taetigkeit: 'pflegen', ziel: 'D1' })).not.toThrow();
+    expect(() => pflegeBrut(s, 'D3')).not.toThrow();
     const spaeter = tiefFrieren(wochen(neuesSpiel(3), 12));
     expect(() => verpaareDrachen(spaeter, 'D1', 'D2')).not.toThrow();
     const schau = veranstaltungenInWoche(1);
@@ -100,24 +103,84 @@ describe('Neues Spiel', () => {
 });
 
 describe('Speichern und Laden', () => {
+  it('alte Artklassen-IDs (eine Schau je Liga, Art wechselte) bekommen beim Laden die ID der damaligen Artklasse', () => {
+    const s = neuesSpiel(15);
+    const alt = JSON.parse(serialisiere(s));
+    const e = (veranstaltungId: string) => ({ startId: `S-${veranstaltungId}`, veranstaltungId, festtag: veranstaltungId.slice(0, 5), platz: 2 });
+    alt.stand.wettbewerb.ergebnisse = [e('J1-W2-dorf-schau'), e('J1-W8-dorf-schau'), e('J2-W2-regional-schau'), e('J1-W5-dorf-schau'), e('J1-W2-dorf-rennen')];
+    alt.stand.wettbewerb.begegnungen = { 'dorf|schau|Haus Ammerland': { veranstaltungId: 'J1-W20-dorf-schau' } };
+    const geladen = deserialisiere(JSON.stringify(alt));
+    expect(geladen.wettbewerb.ergebnisse.map((x) => x.veranstaltungId)).toEqual([
+      'J1-W2-dorf-schau-funkendrache', 'J1-W8-dorf-schau-glutdrache', 'J2-W2-regional-schau-glutdrache', 'J1-W5-dorf-schau', 'J1-W2-dorf-rennen',
+    ]);
+    expect(geladen.wettbewerb.begegnungen['dorf|schau|Haus Ammerland']!.veranstaltungId).toBe('J1-W20-dorf-schau-funkendrache');
+  });
+
+  it('Stände der Version 4 ohne Zucht-Bereich (Block Wettbewerbe) bekommen ihn beim Laden', () => {
+    const s = wochen(neuesSpiel(14), 3);
+    const alt = JSON.parse(serialisiere(s));
+    delete alt.stand.zucht;
+    const geladen = deserialisiere(JSON.stringify(alt));
+    expect(geladen).toEqual(s);
+    expect(() => wochen(geladen, 4)).not.toThrow();
+  });
+
+  it('Stände der Version 4 ohne Zuwendung und Zeit (Blöcke Wettbewerbe, Zucht): Tagewerke werden zu Schwerpunkten', () => {
+    const s = wochen(neuesSpiel(16), 3);
+    const alt = JSON.parse(serialisiere(s));
+    delete alt.stand.zuwendung;
+    delete alt.stand.zeit;
+    alt.stand.tagewerke = {
+      geplant: [],
+      vorwoche: [
+        { taetigkeit: 'brutpflege', ziel: 'D3' }, { taetigkeit: 'trainieren', ziel: 'D1', disziplin: 'rennen' }, { taetigkeit: 'spielen', ziel: 'D2' },
+      ],
+    };
+    const geladen = deserialisiere(JSON.stringify(alt));
+    expect('tagewerke' in geladen).toBe(false);
+    expect(geladen.zuwendung.schwerpunkte).toEqual([
+      { taetigkeit: 'trainieren', ziel: 'D1', disziplin: 'rennen' }, { taetigkeit: 'spielen', ziel: 'D2' }, null, null, null,
+    ]);
+    expect(geladen.zuwendung.tage).toEqual({ saison: '1-fruehling', genutzt: [] });
+    expect(geladen.zeit.zeitraum).toMatchObject({ von: 3, wochen: 0 });
+    expect(haltInfo(geladen).woche).toBe(3);
+    expect(() => weiter(geladen)).not.toThrow();
+  });
+
+  it('Halter, Zuchtbuch, Kinderstube und Deckakte überstehen Speichern und Laden', () => {
+    let s = neuesSpiel(15);
+    s = wochen(s, 14);
+    const w = stallDrachen(s).find((d) => d.herkunft === 'start' && d.geschlecht === 'weiblich')!.id;
+    s = { ...s, gestuet: { ...s.gestuet, geld: 5000 } };
+    for (let i = 0; i < 30 && Object.keys(s.eier).length === 0; i++) {
+      const rued = deckkatalog(s)[0]!.id;
+      s = verpaareDrachen({ ...s, drachen: { ...s.drachen, [w]: { ...s.drachen[w]!, letzteVerpaarung: null, letztesGelege: null } } }, w, rued).stand;
+    }
+    for (const id of Object.keys(s.eier)) s = gibEiAb(s, id).stand;
+    s = wochen(s, 3);
+    const geladen = deserialisiere(serialisiere(s));
+    expect(geladen).toEqual(s);
+    expect(beendeWoche(geladen)).toEqual(beendeWoche(s));
+  });
+
   it('Spielstand übersteht Serialisierung verlustfrei, auch fürs Weiterspielen', () => {
     let s = neuesSpiel(11);
-    s = planeTagewerk(s, { taetigkeit: 'spielen', ziel: 'D2' });
+    s = setzeSchwerpunkt(s, 4, { taetigkeit: 'spielen', ziel: 'D2' });
     s = wochen(s, 14);
     s = verpaareDrachen(s, 'D1', 'D2').stand;
-    s = planeTagewerk(s, { taetigkeit: 'pflegen', ziel: 'D1' });
+    s = setzeSchwerpunkt(s, 4, { taetigkeit: 'pflegen', ziel: 'D1' });
     const text = serialisiere(s);
     const geladen = deserialisiere(text);
     expect(geladen).toEqual(s);
     expect(beendeWoche(geladen)).toEqual(beendeWoche(s));
-    expect(JSON.parse(text)).toMatchObject({ format: 'drachengestuet-spielstand', version: 3 });
+    expect(JSON.parse(text)).toMatchObject({ format: 'drachengestuet-spielstand', version: 4 });
     // Reines JSON: keine Funktionen, keine undefinierten Werte, keine Unendlichkeiten.
     expect(JSON.parse(text).stand).toEqual(JSON.parse(JSON.stringify(s)));
   });
 
   it('lehnt Spielstände der Version 1 mit eigenem Code ab (neues Spiel nötig)', () => {
     const s = neuesSpiel(1);
-    expect(SPIELSTAND_VERSION).toBe(3);
+    expect(SPIELSTAND_VERSION).toBe(4);
     expect(AELTESTE_LADBARE_VERSION).toBe(2);
     const alt = JSON.stringify({ format: 'drachengestuet-spielstand', version: 1, stand: { ...s, version: 1 } });
     try {
@@ -135,7 +198,7 @@ describe('Speichern und Laden', () => {
     expect(() => deserialisiere('kein json')).toThrow(Spielfehler);
     expect(() => deserialisiere(JSON.stringify({ format: 'anderes', stand: s }))).toThrow(/kein Spielstand/);
     expect(() => deserialisiere(serialisiere({ ...s, version: 99 }))).toThrow(/neuer/);
-    expect(Object.keys(MIGRATIONEN)).toEqual(['2']);
+    expect(Object.keys(MIGRATIONEN)).toEqual(['2', '3']);
     const migrationen = {
       2: (roh: Record<string, unknown>) => ({ ...roh, version: 3, neu: 'ja' }),
       3: (roh: Record<string, unknown>) => ({ ...roh, version: 4 }),
@@ -149,8 +212,7 @@ describe('Speichern und Laden', () => {
 
   it('migriert Spielstände der Version 2 (Futter-Prägung) und spielt sie weiter', () => {
     let s = neuesSpiel(12);
-    s = wochen(s, 4);
-    s = bereiteStartVor(s, veranstaltungenInWoche(s.woche)[0]!.id, 'D1').stand;
+    s = wochen(s, 3);
     // So sah ein Stand der Version 2 aus: ohne `praegung.futter`, auch bei Händlertieren.
     const ohneFutter = (d: Record<string, unknown>) => {
       const { futter: _, ...praegung } = d.praegung as Record<string, unknown>;
@@ -163,12 +225,47 @@ describe('Speichern und Laden', () => {
     alt.stand.markt.angebot = alt.stand.markt.angebot.map((a: { drache: Record<string, unknown> }) => ({ ...a, drache: ohneFutter(a.drache) }));
     expect(alt.stand.drachen.D1.praegung.futter).toBeUndefined();
     const geladen = deserialisiere(JSON.stringify(alt));
-    expect(geladen.version).toBe(3);
+    expect(geladen.version).toBe(4);
     for (const d of Object.values(geladen.drachen)) expect(d.praegung.futter).toBeDefined();
     for (const a of geladen.markt.angebot) expect(a.drache.praegung.futter).toBeDefined();
     // Bis auf die ergänzte Prägung ist alles erhalten; Weiterspielen geht wie mit dem Original.
     const ergaenzt = { ...geladen, drachen: Object.fromEntries(Object.entries(geladen.drachen).map(([id, d]) => [id, { ...d, praegung: s.drachen[id]!.praegung }])) };
     expect({ ...ergaenzt, markt: s.markt }).toEqual(s);
     expect(() => wochen(geladen, 4)).not.toThrow();
+  });
+
+  it('migriert Spielstände der Version 3 (alter Kalender) nach bestem Bemühen und spielt sie weiter', () => {
+    let s = neuesSpiel(13);
+    s = wochen(s, 3);
+    const alt = JSON.parse(serialisiere(s));
+    alt.version = 3;
+    alt.stand.version = 3;
+    // So sah der Wettbewerbsteil der Version 3 aus: alte IDs, keine Begegnungen, Ergebnisse ohne Liga und Name.
+    const ergebnis = {
+      startId: 'S90', veranstaltungId: 'J1-W8-schau', drachenId: 'D1', woche: 7, p: 0.6, quelleP: 'spieler', ergebnis: 80,
+      platz: 1, teilnehmer: 8, rangliste: [{ name: 'Funkel', gestuet: 'Aschenhorst', ergebnis: 80, eigen: true }],
+      preisgeld: 450, rufAenderung: 6, erfahrung: 6,
+    };
+    const offen = { id: 'S91', veranstaltungId: 'J1-W3-rennen', drachenId: 'D2', woche: 2, basiswert: 40, korridor: { min: 34, max: 46 } };
+    alt.stand.wettbewerb = { offeneStarts: [offen], ergebnisse: [ergebnis] };
+    delete alt.stand.zucht;
+    delete alt.stand.zuwendung;
+    delete alt.stand.zeit;
+    alt.stand.tagewerke = { geplant: [{ taetigkeit: 'pflegen', ziel: 'D1' }], vorwoche: [] };
+    const geladen = deserialisiere(JSON.stringify(alt));
+    expect(geladen.version).toBe(4);
+    expect(geladen.zucht).toEqual({ halterEier: [], zuchtbuch: [], deckakte: [], farbschlaege: [] });
+    expect(geladen.wettbewerb.offeneStarts).toEqual([]);
+    expect(geladen.zuwendung.schwerpunkte[0]).toEqual({ taetigkeit: 'pflegen', ziel: 'D1' });
+    expect('tagewerke' in geladen).toBe(false);
+    // Die alte Startgebühr (Dorfliga) wird erstattet.
+    expect(geladen.gestuet.geld).toBe(s.gestuet.geld + 15);
+    expect(geladen.wettbewerb.begegnungen).toEqual({});
+    expect(geladen.wettbewerb.ehrungen).toEqual([]);
+    expect(geladen.wettbewerb.ergebnisse[0]).toMatchObject({
+      liga: 'regional', disziplin: 'schau', festtag: 'J1-W8', meisterschaft: false, fuehrung: 'selbst', veranstaltung: 'Sommerschau (Jahr 1, Woche 8)',
+    });
+    expect(pokale(geladen)).toEqual([expect.objectContaining({ liga: 'regional', platz: 1, art: 'gold', veranstaltung: 'Sommerschau (Jahr 1, Woche 8)' })]);
+    expect(() => wochen(geladen, 30)).not.toThrow();
   });
 });

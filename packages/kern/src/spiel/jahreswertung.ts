@@ -1,0 +1,163 @@
+/**
+ * Jahreswertung der Gestüte (ADR 0013): Je Liga und Disziplin sammeln das eigene Gestüt und die acht
+ * Rivalen-Gestüte bei jeder Veranstaltung Punkte für Platz 1–4 (`JAHRESWERTUNG.punkte`). An Artklassen-Festtagen
+ * (je Art eine Schau) zählt je Gestüt nur sein bester Platz in einer der Artklassen – so bringt ein Festtag jedem
+ * Gestüt höchstens einmal Punkte je Liga und Disziplin. In Woche 24 ehrt der Verband die drei besten Gestüte jeder
+ * Wertung; ist das eigene darunter, gibt es Brief, Preisgeld und Ruf (Ruf nur unter dem Deckel der Liga).
+ *
+ * Die Wertung wird aus dem Kalender berechnet: Die NPC-Ergebnisse sind fest je Spiel und Veranstaltung
+ * (`gegnerfeld`), die eigenen stehen in `stand.wettbewerb.ergebnisse`. Gewertet sind Festtage vergangener Wochen.
+ */
+import { JAHRESWERTUNG, LIGA_REIHENFOLGE, LIGEN, RIVALEN_GESTUETE } from './daten/wettbewerb.ts';
+import { type Veranstaltung, festtageImJahr } from './festtage.ts';
+import { kalender } from './grundlagen.ts';
+import { ABSENDER, schreibeBrief } from './post.ts';
+import type { Disziplin, Ehrung, Ereignis, Liga, Platzierung, Spielstand } from './typen.ts';
+import { gegnerfeld, ligaRuf, rufDeckelText } from './wettbewerb.ts';
+
+export interface GestuetPunkte {
+  readonly gestuet: string;
+  readonly eigen: boolean;
+  readonly punkte: number;
+  /** Anzahl der Plätze 1, 2, 3 und 4. */
+  readonly plaetze: readonly number[];
+  /** Rang in der Wertung (1 = bestes Gestüt). */
+  readonly rang: number;
+}
+
+export interface Wertungstabelle {
+  readonly liga: Liga;
+  readonly disziplin: Disziplin;
+  readonly rangliste: readonly GestuetPunkte[];
+}
+
+export interface Jahreswertung {
+  readonly jahr: number;
+  /** Gewertete Festtage (vergangene Wochen) und noch ausstehende. */
+  readonly gewertet: number;
+  readonly ausstehend: number;
+  /** Je Liga (Dorf, Regional, Königlich) und Disziplin (Schau, Rennen) eine Tabelle. */
+  readonly tabellen: readonly Wertungstabelle[];
+}
+
+/**
+ * Vollständige Rangliste einer Veranstaltung: die Gegner (mit ihrer Tagesform) und alle gewerteten eigenen
+ * Starts. Ohne eigene Starts ist sie das reine NPC-Feld.
+ */
+export function wertungsRangliste(stand: Spielstand, v: Veranstaltung): Platzierung[] {
+  return [
+    ...gegnerfeld(stand.zufall.seed, v).map((g) => ({ name: g.name, gestuet: g.gestuet, ergebnis: g.ergebnis, eigen: false, art: g.art })),
+    ...stand.wettbewerb.ergebnisse.filter((e) => e.veranstaltungId === v.id).map((e) => ({
+      name: stand.drachen[e.drachenId]?.name ?? e.drachenId, gestuet: stand.gestuet.name, ergebnis: e.ergebnis, eigen: true, drachenId: e.drachenId,
+    })),
+  ].sort((a, b) => b.ergebnis - a.ergebnis);
+}
+
+/** Jahreswertung eines Jahres (Standard: das laufende), Stand nach den vergangenen Wochen. */
+export function jahreswertung(stand: Spielstand, jahr: number = kalender(stand.woche).jahr): Jahreswertung {
+  const tage = festtageImJahr(jahr);
+  const gewertet = tage.filter((f) => f.woche < stand.woche);
+  const konten = new Map<string, { punkte: number; plaetze: number[] }>();
+  const konto = (liga: Liga, disziplin: Disziplin, gestuet: string) => {
+    const k = `${liga}|${disziplin}|${gestuet}`;
+    let x = konten.get(k);
+    if (!x) konten.set(k, (x = { punkte: 0, plaetze: JAHRESWERTUNG.punkte.map(() => 0) }));
+    return x;
+  };
+  for (const f of gewertet) {
+    // Bester Platz je Gestüt, Liga und Disziplin an diesem Festtag (mehrere Artklassen zählen einmal).
+    const beste = new Map<string, number>();
+    for (const v of f.veranstaltungen) {
+      wertungsRangliste(stand, v).slice(0, JAHRESWERTUNG.punkte.length).forEach((x, i) => {
+        const k = `${v.liga}|${v.disziplin}|${x.gestuet}`;
+        beste.set(k, Math.min(beste.get(k) ?? Infinity, i));
+      });
+    }
+    for (const [k, i] of beste) {
+      const [liga, disziplin, gestuet] = k.split('|') as [Liga, Disziplin, string];
+      const x = konto(liga, disziplin, gestuet);
+      x.punkte += JAHRESWERTUNG.punkte[i]!;
+      x.plaetze[i]!++;
+    }
+  }
+  const gestuete = [stand.gestuet.name, ...RIVALEN_GESTUETE.filter((g) => g !== stand.gestuet.name)];
+  const tabellen: Wertungstabelle[] = [];
+  for (const liga of LIGA_REIHENFOLGE) {
+    for (const disziplin of ['schau', 'rennen'] as const) {
+      const zeilen = gestuete.map((g) => {
+        const k = konto(liga, disziplin, g);
+        return { gestuet: g, eigen: g === stand.gestuet.name, punkte: k.punkte, plaetze: k.plaetze };
+      }).sort((a, b) => b.punkte - a.punkte || vergleichePlaetze(a.plaetze, b.plaetze) || a.gestuet.localeCompare(b.gestuet, 'de'));
+      tabellen.push({ liga, disziplin, rangliste: zeilen.map((z, i) => ({ ...z, rang: i + 1 })) });
+    }
+  }
+  return { jahr, gewertet: gewertet.length, ausstehend: tage.length - gewertet.length, tabellen };
+}
+
+/** Bei Punktgleichheit entscheiden mehr erste, dann zweite Plätze … */
+function vergleichePlaetze(a: readonly number[], b: readonly number[]): number {
+  for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return (b[i] ?? 0) - (a[i] ?? 0);
+  return 0;
+}
+
+const DISZIPLIN_NAMEN: Readonly<Record<Disziplin, string>> = { schau: 'Schau', rennen: 'Rennen' };
+
+/** Titel des besten Gestüts einer Wertung, z. B. „Gestüt des Jahres – Dorfliga Schau“. */
+export function wertungsTitel(liga: Liga, disziplin: Disziplin): string {
+  return `Gestüt des Jahres – ${LIGEN[liga].bezeichnung} ${DISZIPLIN_NAMEN[disziplin]}`;
+}
+
+/**
+ * Ehrung am Ende der Woche 24 (aus `beendeWoche`): Brief des Verbands mit den drei Besten jeder Wertung;
+ * landet das eigene Gestüt unter den ersten drei, gibt es Preisgeld und Ruf (`JAHRESWERTUNG.ehrung`).
+ * Ehrungen mit Punkten bleiben in `stand.wettbewerb.ehrungen`.
+ */
+export function ehreGestuete(stand: Spielstand): { stand: Spielstand; ereignisse: Ereignis[] } {
+  const { jahr } = kalender(stand.woche);
+  const wertung = jahreswertung({ ...stand, woche: stand.woche + 1 }, jahr);
+  const ehrungen: Ehrung[] = [];
+  const zeilen: string[] = [];
+  // Ruf der Ehrungen nacheinander, jeweils unter dem Deckel ihrer Liga.
+  let rufJetzt = stand.gestuet.ruf;
+  for (const t of wertung.tabellen) {
+    const beste = t.rangliste.slice(0, 3).filter((x) => x.punkte > 0);
+    if (beste.length === 0) continue;
+    zeilen.push(`– ${LIGEN[t.liga].bezeichnung} ${DISZIPLIN_NAMEN[t.disziplin]}: ${beste.map((x) => `${x.rang}. ${x.gestuet} (${x.punkte})`).join(', ')}`);
+    const eigen = beste.find((x) => x.eigen);
+    if (!eigen) continue;
+    const lohn = JAHRESWERTUNG.ehrung[t.liga];
+    const r = ligaRuf(rufJetzt, t.liga, lohn.ruf[eigen.rang - 1] ?? 0);
+    rufJetzt += r.ruf;
+    ehrungen.push({
+      jahr, liga: t.liga, disziplin: t.disziplin, rang: eigen.rang, punkte: eigen.punkte,
+      preisgeld: lohn.preisgeld[eigen.rang - 1] ?? 0, ruf: r.ruf, ...(r.gedeckelt ? { rufGedeckelt: true } : {}),
+    });
+  }
+  const preisgeld = ehrungen.reduce((s, e) => s + e.preisgeld, 0);
+  const ruf = ehrungen.reduce((s, e) => s + e.ruf, 0);
+  let s: Spielstand = {
+    ...stand,
+    gestuet: { ...stand.gestuet, geld: stand.gestuet.geld + preisgeld, ruf: Math.min(100, Math.max(0, stand.gestuet.ruf + ruf)) },
+    wettbewerb: { ...stand.wettbewerb, ehrungen: [...stand.wettbewerb.ehrungen, ...ehrungen] },
+  };
+  const ereignisse: Ereignis[] = [];
+  if (zeilen.length > 0) {
+    const rufText = (e: Ehrung) => (e.ruf > 0 ? `, Ruf +${e.ruf}` : e.rufGedeckelt ? ', kein Ruf mehr' : '');
+    const deckel = [...new Set(ehrungen.filter((e) => e.rufGedeckelt).map((e) => rufDeckelText(LIGEN[e.liga].rufBis, e.liga)))].filter((x) => x !== null);
+    const eigenText = ehrungen.length > 0
+      ? `Herzlichen Glückwunsch! Ihr Gestüt wird geehrt:\n${ehrungen.map((e) => `– ${e.rang === 1 ? wertungsTitel(e.liga, e.disziplin) : `${e.rang}. Platz ${LIGEN[e.liga].bezeichnung} ${DISZIPLIN_NAMEN[e.disziplin]}`} (${e.punkte} Punkte): ${e.preisgeld} Gold${rufText(e)}`).join('\n')}`
+        + (deckel.length > 0 ? `\n\n${deckel.join(' ')}` : '')
+      : 'Ihr Gestüt ist in diesem Jahr nicht unter den ersten drei einer Wertung. Im neuen Jahr beginnt die Wertung von vorn.';
+    s = schreibeBrief(s, {
+      art: 'ehrung', absender: ABSENDER.verband, betreff: `Jahreswertung der Gestüte, Jahr ${jahr}`,
+      text: `Der Verband ehrt die besten Gestüte des Jahres ${jahr}:\n${zeilen.join('\n')}\n\n${eigenText}`,
+    });
+    ereignisse.push({
+      art: 'wettbewerb',
+      text: ehrungen.length > 0
+        ? `Jahreswertung: Ehrung in ${ehrungen.length} ${ehrungen.length === 1 ? 'Wertung' : 'Wertungen'}, ${preisgeld} Gold${ruf > 0 ? ` und Ruf +${ruf}` : ''}.`
+        : 'Jahreswertung: Der Verband hat die besten Gestüte geehrt.',
+    });
+  }
+  return { stand: s, ereignisse };
+}

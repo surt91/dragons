@@ -1,11 +1,12 @@
 /**
- * Post statt nur Wochenbericht (raumansichten.md, Kontor): Briefe vom Stallburschen (Wochenbrief),
- * vom Verband (Mitteilungen, Registrierung), Einladungen zu Veranstaltungen, Urkunden und Abschiedsbriefe.
+ * Post (raumansichten.md, Kontor): Briefe vom Stallburschen (Bericht über den Zeitraum seit dem letzten Halt),
+ * vom Verband (Mitteilungen, Registrierung), Einladungen zu Festtagen, Urkunden, Schlupf- und Halterbriefe,
+ * Bindungsmomente und Abschiedsbriefe.
  */
+import { POST_MAX, ZEITRAUM_BRIEFE_MAX } from './daten/post.ts';
 import { type Brief, type Spielstand, Spielfehler } from './typen.ts';
 
-/** Höchstzahl gespeicherter Briefe; ältere gelesene fallen zuerst heraus. */
-export const POST_MAX = 200;
+export { POST_MAX, ZEITRAUM_BRIEFE_MAX };
 
 export const ABSENDER = {
   stallbursche: 'Stallbursche Jost',
@@ -15,11 +16,25 @@ export const ABSENDER = {
 
 export type BriefEntwurf = Omit<Brief, 'id' | 'woche' | 'gelesen'>;
 
+/**
+ * Briefschluss als eigener Absatz: Grußformel und Name auf getrennten Zeilen („Herzliche Grüße aus Heiligenbronn“,
+ * darunter „Pfarrer Anselm“). Die Anzeige bricht einfache Zeilenumbrüche innerhalb eines Absatzes um.
+ */
+export function briefschluss(gruss: string, name: string): string {
+  return `${gruss}\n${name}`;
+}
+
 /** Legt einen neuen, ungelesenen Brief in den Poststapel (Woche = aktuelle Woche). */
 export function schreibeBrief(stand: Spielstand, entwurf: BriefEntwurf): Spielstand {
   const n = stand.post.filter((b) => b.woche === stand.woche).length + 1;
   const brief: Brief = { id: `B${stand.woche}-${n}`, woche: stand.woche, gelesen: false, ...entwurf };
   let post = [...stand.post, brief];
+  const routine = (b: Brief) => b.art === 'zeitraum' || b.art === 'wochenbrief';
+  while (post.filter(routine).length > ZEITRAUM_BRIEFE_MAX) {
+    const i = post.findIndex((b) => routine(b) && b.gelesen);
+    const k = i >= 0 ? i : post.findIndex(routine);
+    post = post.filter((_, j) => j !== k);
+  }
   while (post.length > POST_MAX) {
     const i = post.findIndex((b) => b.gelesen);
     post = post.filter((_, k) => k !== (i >= 0 ? i : 0));

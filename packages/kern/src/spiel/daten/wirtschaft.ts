@@ -2,6 +2,7 @@
  * Wirtschaft, Personal, Labor und Markt (wirtschaft-und-progression.md, forschung-und-wissen.md).
  * Startwerte fürs Balancing.
  */
+import type { LocusId } from '../../genetik/typen.ts';
 import type { Disziplin, GebaeudeId, GeraetId, Lebensphase, WissenschaftlerFach } from '../typen.ts';
 
 export const START = {
@@ -24,8 +25,8 @@ export const KOSTEN = {
 } as const;
 
 /**
- * Ruf (wirtschaft-und-progression.md): Ab 20 ist die Regionalliga offen (`LIGEN`). Darüber wirkt er im Slice
- * auf den Handel; Ligen, Aufträge und Personal nach Ruf folgen in Phase 5.
+ * Ruf (wirtschaft-und-progression.md): Ab 25 ist die Regionalliga offen, ab 60 die Königliche (`LIGEN`). Darüber
+ * wirkt er im Slice auf den Handel; Aufträge und Personal nach Ruf folgen in Phase 5.
  */
 export const RUF = {
   /** Verkaufserlöse (Drachen und Eier): + Anteil je Rufpunkt über `verkaufAb` – bei Ruf 100 also +20 %. */
@@ -37,6 +38,12 @@ export const RUF = {
   namhaftTrainiert: 0.25,
   namhaftErfahrung: [15, 35] as readonly [number, number],
   namhaftZertifikate: 2,
+  /**
+   * Ruf aus Zucht und Handel (Halterbriefe, Vermittlung, Verkauf, Farbschlag) reicht bis zum Ruf-Deckel der höchsten
+   * Liga, in der das Gestüt auf dem Podest stand (ohne Podest der Dorfliga), aber nie über `zuchtHoechstens`: Über 60
+   * macht ein Gestüt nur die Königliche Liga bekannter (`zuchtRuf`).
+   */
+  zuchtHoechstens: 60,
 } as const;
 
 // ---------------------------------------------------------------- Gebäude
@@ -63,7 +70,7 @@ export interface GebaeudeDef {
 /**
  * Gebäude mit sichtbaren Ausbaustufen (wirtschaft-und-progression.md, ADR 0007). Wirkungen:
  * - Stall: Boxen (3/5/8), höhere Stufen heben die Stimmung leicht
- * - Bruthaus: Nester (2/4/6) für Eier in Brut und Schlüpflinge
+ * - Bruthaus: Nester (2/4/6) für Eier in Brut und Schlüpflinge; Kinderstube mit 1/1/2 Plätzen (`KINDERSTUBE`)
  * - Labor: Stellplätze (6/10/14) für Geräte
  * - Kontor: Verkaufserlöse (Drachen, Eier) +5 % je Stufe über 1; später Pokalschrank, Aufträge
  * - Sonnenwiese: Plätze für Ruheständler (2/4)
@@ -82,7 +89,7 @@ export const GEBAEUDE: Readonly<Record<GebaeudeId, GebaeudeDef>> = {
     stufen: [
       { name: 'Brutschuppen', kapazitaet: 2, preis: 0, beschreibung: 'Zwei Nester, Feuerbecken und Thermometer.' },
       { name: 'Bruthaus', kapazitaet: 4, preis: 700, beschreibung: 'Vier Nester und ein Feuchteregler.' },
-      { name: 'Brutgewölbe', kapazitaet: 6, preis: 1800, beschreibung: 'Sechs Nester unter einem warmen Gewölbe.' },
+      { name: 'Brutgewölbe', kapazitaet: 6, preis: 1800, beschreibung: 'Sechs Nester unter einem warmen Gewölbe; die Kinderstube hat zwei Plätze.' },
     ],
   },
   labor: {
@@ -123,18 +130,37 @@ export interface GeraetDef {
   /** Aufstellort: Laborgeräte belegen Stellplätze, die Schierlampe steht im Bruthaus. */
   readonly ort: 'labor' | 'bruthaus';
   readonly stellplaetze: number;
+  /**
+   * Liest Gene oder Anlagen und zeigt seinen Bereich deshalb mit der Schierlampe schon im Ei (ADR 0012).
+   * Der Messstand misst Ausprägungen – die hat ein Ei noch nicht.
+   */
+  readonly amEi: boolean;
 }
 
 export const GERAETE: Readonly<Record<GeraetId, GeraetDef>> = {
-  messstand: { id: 'messstand', name: 'Messstand', preis: 300, zeigt: 'exakte Attributwerte (Ausprägung)', ort: 'labor', stellplaetze: 2 },
-  pigmentprisma: { id: 'pigmentprisma', name: 'Pigmentprisma', preis: 400, zeigt: 'Farbgene (Grundton, Sättigung, Melanin, Albino, Schillern)', ort: 'labor', stellplaetze: 2 },
-  blutprobenkasten: { id: 'blutprobenkasten', name: 'Blutprobenkasten', preis: 350, zeigt: 'Trägerstatus für Erbkrankheiten', ort: 'labor', stellplaetze: 1 },
-  erbfolgeAbakus: { id: 'erbfolgeAbakus', name: 'Erbfolge-Abakus', preis: 600, zeigt: 'Prognosen für Verpaarungen (nur bekannte Gene)', ort: 'labor', stellplaetze: 2 },
-  schierlampe: { id: 'schierlampe', name: 'Schierlampe', preis: 250, zeigt: 'Blick ins Ei: Geschlecht (mit Umkehr-Prognose), Vitalität und Elementanlage', ort: 'bruthaus', stellplaetze: 0 },
+  messstand: { id: 'messstand', name: 'Messstand', preis: 300, zeigt: 'exakte Attributwerte (Ausprägung)', ort: 'labor', stellplaetze: 2, amEi: false },
+  pigmentprisma: { id: 'pigmentprisma', name: 'Pigmentprisma', preis: 400, zeigt: 'Farbgene (Grundton, Sättigung, Melanin, Albino, Schillern)', ort: 'labor', stellplaetze: 2, amEi: true },
+  blutprobenkasten: { id: 'blutprobenkasten', name: 'Blutprobenkasten', preis: 350, zeigt: 'Trägerstatus für Erbkrankheiten', ort: 'labor', stellplaetze: 1, amEi: true },
+  erbfolgeAbakus: { id: 'erbfolgeAbakus', name: 'Erbfolge-Abakus', preis: 600, zeigt: 'Prognosen und gezeichnete mögliche Kinder für Verpaarungen (nur bekannte Gene)', ort: 'labor', stellplaetze: 2, amEi: false },
+  schierlampe: { id: 'schierlampe', name: 'Schierlampe', preis: 250, zeigt: 'Blick ins Ei: Geschlecht (mit Umkehr-Prognose), Vitalität und Elementanlage; mit ihr zeigen die Laborgeräte ihren Bereich schon im Ei', ort: 'bruthaus', stellplaetze: 0, amEi: true },
+  knochenleuchte: { id: 'knochenleuchte', name: 'Knochenleuchte', preis: 450, zeigt: 'Potenzial der Leistungsattribute (genetische Obergrenze)', ort: 'labor', stellplaetze: 2, amEi: true },
+  musterlinse: { id: 'musterlinse', name: 'Musterlinse', preis: 350, zeigt: 'Mustergene (Mustertyp, Mustergröße, Kontrast)', ort: 'labor', stellplaetze: 1, amEi: true },
+  skelettspiegel: { id: 'skelettspiegel', name: 'Skelettspiegel', preis: 400, zeigt: 'Bauplan- und Kopfgene, auch verdeckte (Flügel, Rücken, Schwanz, Hörner, Schnauze, Kamm)', ort: 'labor', stellplaetze: 2, amEi: true },
 };
 
 /** Loci, die das Pigmentprisma zeigt. */
 export const PIGMENT_LOCI = ['HUE', 'SAT', 'MEL', 'ALB', 'IRI'] as const;
+/** Loci, die die Musterlinse zeigt. */
+export const MUSTER_LOCI = ['PAT', 'PSCALE', 'PCONT'] as const;
+/** Loci, die der Skelettspiegel zeigt (Bauplan und Kopf). */
+export const SKELETT_LOCI = ['LIMB', 'WING', 'WSPAN', 'WSHAPE', 'BODY', 'DORS', 'TAIL', 'HEAD', 'HORN', 'SNOUT', 'CREST'] as const;
+
+/** Welche Loci ein Gerät als Genotyp zeigt (Knochenleuchte und Blutprobenkasten zeigen Anlagen bzw. Trägerstatus). */
+export const GERAET_LOCI: Readonly<Partial<Record<GeraetId, readonly LocusId[]>>> = {
+  pigmentprisma: PIGMENT_LOCI,
+  musterlinse: MUSTER_LOCI,
+  skelettspiegel: SKELETT_LOCI,
+};
 
 /** Was ein Wissenschaftler abdeckt (entspricht einem Gerät). */
 export const FACHGEBIETE: Readonly<Record<WissenschaftlerFach, { readonly name: string; readonly deckt: GeraetId }>> = {
@@ -165,25 +191,38 @@ export const STALLBURSCHE: PersonalKandidat = {
   id: 'stallbursche', name: 'Stallbursche Jost', rolle: 'coach', disziplin: 'alle', stufe: 0, gehalt: 5, handgeld: 0,
 };
 
+/**
+ * Gehälter (ADR 0014): Ein Coach der Stufe 3 (p ≈ 0,55 statt 0,40 beim Stallburschen) bringt einem umkämpften
+ * Dorf-Starter etwa 25 Gold mehr Preisgeld je Start; mit zwei regelmäßigen Startern an acht Festtagen sind das
+ * rund 400 Gold im Jahr – gut das Gehalt von 15 Gold je Woche (360 im Jahr). In höheren Ligen lohnt er mehr.
+ */
 export const PERSONAL_KANDIDATEN: readonly PersonalKandidat[] = [
-  { id: 'flugjockey-wendel', name: 'Flugjockey Wendel', rolle: 'coach', disziplin: 'rennen', stufe: 3, gehalt: 18, handgeld: 100 },
-  { id: 'flugjockey-ilka', name: 'Flugjockey Ilka', rolle: 'coach', disziplin: 'rennen', stufe: 6, gehalt: 40, handgeld: 300 },
-  { id: 'handlerin-ammerland', name: 'Schau-Handlerin Ammerland', rolle: 'coach', disziplin: 'schau', stufe: 3, gehalt: 18, handgeld: 100 },
+  { id: 'flugjockey-wendel', name: 'Flugjockey Wendel', rolle: 'coach', disziplin: 'rennen', stufe: 3, gehalt: 15, handgeld: 100 },
+  { id: 'flugjockey-ilka', name: 'Flugjockey Ilka', rolle: 'coach', disziplin: 'rennen', stufe: 6, gehalt: 30, handgeld: 300 },
+  { id: 'handlerin-ammerland', name: 'Schau-Handlerin Ammerland', rolle: 'coach', disziplin: 'schau', stufe: 3, gehalt: 15, handgeld: 100 },
   { id: 'talentspaeher-rudi', name: 'Talentspäher Rudi (Anfänger)', rolle: 'wissenschaftler', fach: 'talentspaeher', stufe: 1, gehalt: 12, handgeld: 50 },
   { id: 'talentspaeherin-marga', name: 'Talentspäherin Marga (Expertin)', rolle: 'wissenschaftler', fach: 'talentspaeher', stufe: 3, gehalt: 35, handgeld: 250 },
   { id: 'tieraerztin-hella', name: 'Tierärztin Hella (Gesellin)', rolle: 'wissenschaftler', fach: 'tieraerztin', stufe: 2, gehalt: 22, handgeld: 120 },
 ];
 
-/** Coach-Verteilung von p (wettbewerbe.md): Erwartung 0,30 + 0,06 · Skill, Streuung sinkt mit dem Skill. */
+/**
+ * Personal im Wettbewerb (ADR 0014): p-Verteilung mit Erwartung 0,40 + 0,05 · Skill (Stallbursche mit Skill 0:
+ * 0,40; Skill 10: 0,90), die Streuung sinkt mit dem Skill.
+ */
 export const COACH = {
-  pBasis: 0.3,
-  pJeSkill: 0.06,
+  pBasis: 0.4,
+  pJeSkill: 0.05,
   streuungBasis: 0.2,
   streuungJeSkill: 0.015,
   streuungMin: 0.05,
 } as const;
 
 export const MARKT = {
+  /**
+   * Marktwert = Grundwert · (Sockel + Qualität) · …: Seit die Qualität die Standardtreue am Idealstandard misst
+   * (typisches Wildtier ≈ 0,52 statt 0,70), hält der Sockel 0,68 (vorher 0,5) das Preisniveau typischer Tiere.
+   */
+  qualitaetSockel: 0.68,
   /** Grundwert je Art; Mischlinge (keine Art ≥ 75 %) erhalten `mischling`. */
   grundwert: { glutdrache: 320, wyvern: 300, funkendrache: 260, lindwurm: 300, himmelsdrache: 360, mischling: 220 } as Readonly<Record<string, number>>,
   phase: { schluepfling: 0.35, jungdrache: 0.55, halbstarker: 0.8, adult: 1, alt: 0.5 } as Readonly<Record<Lebensphase, number>>,
@@ -199,8 +238,8 @@ export const MARKT = {
   saettigungMax: 0.6,
   saettigungErholung: 0.02,
   /** Ruf durch Verkäufe: mittelmäßige Tiere („Vermehrer“) kosten Ruf, gute bringen Ruf. */
-  qualitaetSchlecht: 0.4,
-  qualitaetGut: 0.65,
+  qualitaetSchlecht: 0.5,
+  qualitaetGut: 0.62,
   /** Angebot: alle n Wochen neu, Größe je Jahreszeit. */
   auffrischenAlleWochen: 3,
   angebotGroesse: { fruehling: 4, sommer: 3, herbst: 4, winter: 3 } as Readonly<Record<string, number>>,

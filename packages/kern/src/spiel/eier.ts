@@ -2,9 +2,18 @@
  * Eier im Bruthaus: Aussehen der Schale („Eier lesen“, aufzucht.md) und was der Spieler über ein Ei weiß.
  * Ohne Gerät sieht man Eltern, Legewoche und die Schale; die Schierlampe zeigt ins Ei hinein:
  * Geschlecht (mit Umkehr-Prognose bei der Bruttemperatur), Vitalität bzw. Schlupfchance und Elementanlage.
+ * Auswahl am Ei (ADR 0012): Mit der Schierlampe zeigt jedes vorhandene Gerät, das Gene oder Anlagen liest, seinen
+ * Bereich schon im Ei – Pigmentprisma, Musterlinse, Skelettspiegel (Gene), Knochenleuchte (Potenzial),
+ * Blutprobenkasten (Trägerstatus). Der Messstand nicht: Ein Ei hat noch keine Ausprägung.
  */
 import type { EiAussehen, Hsl } from '../aussehen.ts';
 import { ELEMENTE } from '../daten/elemente.ts';
+import type { ArtId } from '../daten/referenz-aussehen.ts';
+import { ERBKRANKHEITEN, type ErbkrankheitId } from '../daten/erbkrankheiten.ts';
+import { genotyp } from '../genetik/genom.ts';
+import { GEN_KATALOG } from '../genetik/katalog.ts';
+import { ausdruecken } from '../genetik/phaenotyp.ts';
+import type { AllelId, LocusId } from '../genetik/typen.ts';
 import { ausgepraegteIds, kreismittel, locusAusdruck, werteLociAus } from '../genetik/ausdruck.ts';
 import { elementAuspraegung } from '../genetik/element.ts';
 import { genetischesGeschlecht } from '../genetik/genom.ts';
@@ -12,8 +21,13 @@ import type { ElementId } from '../genetik/typen.ts';
 import { umkehrWahrscheinlichkeit } from '../genetik/vererbung.ts';
 import { BRUT } from './daten/aufzucht.ts';
 import { EI_FORM, EI_MUSTER, EI_SCHALE, EI_ZEICHNUNG } from './daten/eier.ts';
-import { artBezeichnung, freieNester, idNummer, kapazitaet } from './grundlagen.ts';
-import { type Ei, type Spielstand, Spielfehler } from './typen.ts';
+import { IDEALSTANDARD, STANDARD_MERKMALE, type StandardMerkmal } from './daten/standard.ts';
+import { GERAET_LOCI } from './daten/wirtschaft.ts';
+import { artBezeichnung, freieNester, geraeteAmEi, hauptart, idNummer, kapazitaet } from './grundlagen.ts';
+import {
+  type EiBesonderheit, type Ei, type GeraetId, LEISTUNGSATTRIBUTE, type Leistungsattribut, type Spielstand, Spielfehler,
+} from './typen.ts';
+import { phaenotypLabel } from './wissen.ts';
 import { schlupfchance } from './zucht.ts';
 
 const r3 = (x: number) => Math.round(x * 1000) / 1000;
@@ -101,21 +115,66 @@ export interface SchierlampenBefund {
 
 export interface EiInfo {
   readonly id: string;
-  readonly mutter: { readonly id: string; readonly name: string };
-  readonly vater: { readonly id: string; readonly name: string };
+  /** Eltern: ID, voller Name („Funkel vom Aschenhorst“) und Rufname („Funkel“). */
+  readonly mutter: { readonly id: string; readonly name: string; readonly rufname: string };
+  readonly vater: { readonly id: string; readonly name: string; readonly rufname: string };
   /** Grobe Art bzw. Mischlingsgrad (aus den Eltern). */
   readonly art: string;
+  /**
+   * Art, deren Standard die Zuchtziele zeigen (Hauptart des Eis); `null` bei Mischlingen und Arten ohne Idealstandard –
+   * dann sind `zuchtziele` leer.
+   */
+  readonly standardArt: ArtId | null;
   readonly gelegt: number;
   readonly zustand: Ei['zustand'];
-  /** Gelagerte Eier: Woche, mit deren Beginn das Ei verdorben ist. */
+  /**
+   * Gelagerte Eier: Woche, mit deren Beginn das Ei von selbst an einen Halter geht (es verdirbt nicht, ADR 0012); bis
+   * dahin kann es ins Nest oder an einen Halter abgegeben werden. Bei Eiern im Nest `null`.
+   */
   readonly verfaelltWoche: number | null;
   readonly brutBeginn: number | null;
   readonly schlupfWoche: number | null;
   readonly bruttemperatur: number | null;
   readonly brutpflege: number;
   readonly aussehen: EiAussehen;
-  /** Nur mit Schierlampe. */
+  /** Nur mit Schierlampe (Geschlecht, Vitalität, Element). */
   readonly schierlampe: SchierlampenBefund | null;
+  /** Geräte, die gerade ins Ei schauen (nur mit Schierlampe; ohne sie leer). */
+  readonly geraete: readonly GeraetId[];
+  /** Gene aus Pigmentprisma, Musterlinse und Skelettspiegel – je Locus mit Ausprägung, zum Vergleichen zweier Eier. */
+  readonly gene: readonly EiGenbefund[];
+  /** Potenzial der Leistungsattribute (0–100) – nur mit Knochenleuchte. */
+  readonly potenzial: Readonly<Record<Leistungsattribut, number>> | null;
+  /** Trägerstatus je Erbkrankheit – nur mit Blutprobenkasten. */
+  readonly erbkrankheiten: Readonly<Record<ErbkrankheitId, 'frei' | 'traeger' | 'krank'>> | null;
+  /**
+   * Zuchtziele des Standards der Art (Hauptart aus den Eltern): je Ideal-Allel, wie oft es das Ei trägt (0–2) oder
+   * `null`, wenn kein Gerät den Locus zeigt.
+   */
+  readonly zuchtziele: readonly EiZuchtziel[];
+  /** Seltenes Ereignis im Ei (bemerkenswerte Mutation, Hybrid-Element) – nur mit Schierlampe. */
+  readonly besonderheit: EiBesonderheit | null;
+}
+
+export interface EiGenbefund {
+  readonly locus: LocusId;
+  /** Name des Locus, z. B. „Grundton (Farbschlag)“. */
+  readonly name: string;
+  readonly allele: readonly AllelId[];
+  readonly alleleNamen: readonly string[];
+  /** Ausprägung in Worten (z. B. „zwischen Bernstein und Zitrin“, „Flecken“), `null` bei additiven Loci. */
+  readonly auspraegung: string | null;
+  readonly geraet: GeraetId;
+}
+
+export interface EiZuchtziel {
+  readonly merkmal: StandardMerkmal;
+  readonly name: string;
+  readonly locus: LocusId;
+  readonly ideal: AllelId;
+  readonly idealName: string;
+  /** Kopien des Ideal-Allels im Ei (0–2) oder `null` = unbekannt. */
+  readonly kopien: number | null;
 }
 
 function elementName(e: { element: ElementId | null; elemente: readonly ElementId[] }): string {
@@ -143,12 +202,43 @@ export function eiInfo(stand: Spielstand, eiId: string): EiInfo {
       element: { element: el.element, elemente: el.elemente, name: elementName(el) },
     };
   }
-  const verweis = (id: string) => ({ id, name: stand.drachen[id]?.name ?? id });
+  const verweis = (id: string) => ({ id, name: stand.drachen[id]?.name ?? id, rufname: stand.drachen[id]?.rufname ?? id });
+  const geraete = geraeteAmEi(stand);
+  const gene: EiGenbefund[] = [];
+  for (const g of geraete) {
+    for (const locus of GERAET_LOCI[g] ?? []) {
+      const def = GEN_KATALOG.nachId[locus]!;
+      const allele = genotyp(e.genom, locus);
+      gene.push({
+        locus, name: def.name, allele, alleleNamen: allele.map((a) => def.allele.find((x) => x.id === a)?.name ?? a),
+        auspraegung: phaenotypLabel(locus, allele), geraet: g,
+      });
+    }
+  }
+  const ph = geraete.includes('knochenleuchte') || geraete.includes('blutprobenkasten') ? ausdruecken(e.genom, { musterSeed: e.musterSeed }) : null;
+  let erbkrankheiten: Record<ErbkrankheitId, 'frei' | 'traeger' | 'krank'> | null = null;
+  if (ph && geraete.includes('blutprobenkasten')) {
+    erbkrankheiten = {} as Record<ErbkrankheitId, 'frei' | 'traeger' | 'krank'>;
+    for (const k of ERBKRANKHEITEN) {
+      erbkrankheiten[k.id] = ph.erkrankungen.some((x) => x.id === k.id) ? 'krank' : ph.traeger.includes(k.id) ? 'traeger' : 'frei';
+    }
+  }
+  const art = hauptart(e.artanteile);
+  const zuchtziele: EiZuchtziel[] = Object.entries(art ? IDEALSTANDARD[art]?.ideal ?? {} : {}).map(([locus, ideal]) => {
+    const merkmal = (Object.keys(STANDARD_MERKMALE) as StandardMerkmal[]).find((m) => STANDARD_MERKMALE[m].locus === locus)!;
+    const befund = gene.find((x) => x.locus === locus);
+    const def = GEN_KATALOG.nachId[locus]!;
+    return {
+      merkmal, name: STANDARD_MERKMALE[merkmal].name, locus, ideal, idealName: def.allele.find((x) => x.id === ideal)?.name ?? ideal,
+      kopien: befund ? befund.allele.filter((x) => x === ideal).length : null,
+    };
+  });
   return {
     id: e.id,
     mutter: verweis(e.mutter),
     vater: verweis(e.vater),
     art: artBezeichnung(e.artanteile),
+    standardArt: art && IDEALSTANDARD[art] ? art : null,
     gelegt: e.gelegt,
     zustand: e.zustand,
     verfaelltWoche: e.zustand === 'gelagert' ? e.gelegt + BRUT.lagerWochen : null,
@@ -158,6 +248,13 @@ export function eiInfo(stand: Spielstand, eiId: string): EiInfo {
     brutpflege: e.brutpflege,
     aussehen: eiAussehen(e),
     schierlampe: befund,
+    geraete,
+    gene,
+    potenzial: ph && geraete.includes('knochenleuchte')
+      ? Object.fromEntries(LEISTUNGSATTRIBUTE.map((a) => [a, ph.potenzial[a]])) as Record<Leistungsattribut, number> : null,
+    erbkrankheiten,
+    zuchtziele,
+    besonderheit: befund ? e.besonderheit ?? null : null,
   };
 }
 

@@ -12,9 +12,10 @@ import { type Zufall, erzeugeZufall } from '../zufall.ts';
 import { AUFZUCHT, LEBENSPHASEN } from './daten/aufzucht.ts';
 import { LEBEN } from './daten/drachenleben.ts';
 import { NAMEN_HINTEN, NAMEN_VORNE } from './daten/namen.ts';
-import { GEBAEUDE } from './daten/wirtschaft.ts';
+import { GEBAEUDE, GERAETE } from './daten/wirtschaft.ts';
+import { KINDERSTUBE } from './daten/zucht.ts';
 import {
-  type Drache, type GebaeudeId, type Jahreszeit, LEISTUNGSATTRIBUTE, type Lebensabschnitt, type Lebensphase,
+  type Drache, type Ereignis, type GebaeudeId, type GeraetId, type Jahreszeit, LEISTUNGSATTRIBUTE, type Lebensabschnitt, type Lebensphase,
   type Leistungsattribut, type Plan, type Spielstand, Spielfehler,
 } from './typen.ts';
 
@@ -217,6 +218,11 @@ export function artBezeichnung(anteile: Artanteile): string {
   return `Mischling (${teile.join(' × ')})`;
 }
 
+/** Lebt der Drache noch (im Gestüt oder bei einem Halter)? */
+export function lebtInDerLinie(d: Pick<Drache, 'status'>): boolean {
+  return istEigen(d) || d.status === 'halter';
+}
+
 export function zufallsname(zufall: Zufall): string {
   return zufall.auswahl(NAMEN_VORNE) + zufall.auswahl(NAMEN_HINTEN);
 }
@@ -227,7 +233,7 @@ export function drache(stand: Spielstand, id: string): Drache {
   return d;
 }
 
-/** Eigener Drache im Gestüt (Stall, Bruthaus oder Sonnenwiese). */
+/** Eigener Drache im Gestüt (Stall, Kinderstube, Bruthaus oder Sonnenwiese). */
 export function istEigen(d: Pick<Drache, 'status'>): boolean {
   return d.status === 'stall' || d.status === 'ruhestand';
 }
@@ -271,11 +277,26 @@ export function kapazitaet(stand: Spielstand, g: GebaeudeId): number {
   return stufe > 0 ? (GEBAEUDE[g].stufen[stufe - 1]?.kapazitaet ?? 0) : 0;
 }
 
-/** Drachen, die eine Box brauchen: im Stall und kein Schlüpfling (die bleiben im Nest). */
+/** Drachen, die eine Box brauchen: im Stall, kein Schlüpfling (die bleiben im Nest) und nicht in der Kinderstube. */
 export function boxDrachen(stand: Spielstand): Drache[] {
   return stallDrachen(stand)
-    .filter((d) => lebensphase(d, stand.woche) !== 'schluepfling')
+    .filter((d) => !d.kinderstube && lebensphase(d, stand.woche) !== 'schluepfling')
     .sort((a, b) => idNummer(a.id) - idNummer(b.id));
+}
+
+/** Plätze der Kinderstube: einer, mit der dritten Stufe des Bruthauses zwei (ADR 0012). */
+export function kinderstubenPlaetze(stand: Spielstand): number {
+  const stufe = gebaeudeStufe(stand, 'bruthaus');
+  return stufe > 0 ? (KINDERSTUBE.plaetzeJeBruthausStufe[Math.min(stufe, KINDERSTUBE.plaetzeJeBruthausStufe.length) - 1] ?? 0) : 0;
+}
+
+/** Jungtiere in der Kinderstube (nach Ankunft). */
+export function kinderstubenTiere(stand: Spielstand): Drache[] {
+  return stallDrachen(stand).filter((d) => d.kinderstube).sort((a, b) => idNummer(a.id) - idNummer(b.id));
+}
+
+export function freieKinderstubenPlaetze(stand: Spielstand): number {
+  return Math.max(0, kinderstubenPlaetze(stand) - kinderstubenTiere(stand).length);
 }
 
 /** Belegte Boxen (einschließlich Notunterbringung über der Kapazität). */
@@ -322,8 +343,10 @@ export interface Unterbringung {
   readonly nester: readonly (NestBelegung | null)[];
   /** Schlüpflinge oder Brut-Eier ohne Nest (nur möglich, wenn von außen eingefügt). */
   readonly ohneNest: readonly NestBelegung[];
-  /** Ungebrütete Eier (Eierkiste im Bruthaus, verfallen nach zwei Wochen). */
+  /** Ungebrütete Eier (Eierkiste im Bruthaus; nach zwei Wochen gehen sie an einen Halter). */
   readonly gelagerteEier: readonly string[];
+  /** Je Platz der Kinderstube die Drachen-ID oder `null` (Jungtiere vom Verlassen des Nests bis zur Entscheidung). */
+  readonly kinderstube: readonly (string | null)[];
   /** Je Platz auf der Sonnenwiese die Drachen-ID oder `null`. */
   readonly sonnenwiese: readonly (string | null)[];
 }
@@ -345,8 +368,18 @@ export function unterbringung(stand: Spielstand): Unterbringung {
     nester: mitPlaetzen(nest, nester),
     ohneNest: nest.slice(nester),
     gelagerteEier: Object.values(stand.eier).filter((e) => e.zustand === 'gelagert').sort((a, b) => idNummer(a.id) - idNummer(b.id)).map((e) => e.id),
+    kinderstube: mitPlaetzen(kinderstubenTiere(stand).map((d) => d.id), Math.max(kinderstubenPlaetze(stand), kinderstubenTiere(stand).length)),
     sonnenwiese: mitPlaetzen(wiese, kapazitaet(stand, 'sonnenwiese')),
   };
+}
+
+/**
+ * Geräte, die gerade ins Ei schauen (ADR 0012): Mit der Schierlampe zeigt jedes vorhandene Gerät, das Gene oder
+ * Anlagen liest, seinen Bereich schon im Ei (nicht der Messstand). Ohne Schierlampe keines.
+ */
+export function geraeteAmEi(stand: Spielstand): GeraetId[] {
+  if (!stand.geraete.includes('schierlampe')) return [];
+  return stand.geraete.filter((g) => g !== 'schierlampe' && GERAETE[g]?.amEi);
 }
 
 export function planVon(stand: Spielstand, d: Drache, phase: Lebensphase): Plan {
@@ -372,4 +405,49 @@ export function reifeZiel(alter: number): number {
 
 export function gleicheEntwicklung(wert: number): Record<Leistungsattribut, number> {
   return Object.fromEntries(LEISTUNGSATTRIBUTE.map((a) => [a, wert])) as Record<Leistungsattribut, number>;
+}
+
+// ---------------------------------------------------------------- Zuwendung: frei werdende Schwerpunkte
+
+/**
+ * Fällt ein Ziel weg (verkauft, vermittelt, Abschied; beim Ruhestand nur das Training), werden seine Schwerpunkte
+ * frei. Das Spiel merkt sich einen Hinweis (`stand.zuwendung.frei`), bis der Spieler den Platz neu vergibt.
+ * Auch ein laufender Ausflug mit diesem Drachen entfällt (der besondere Tag bleibt verbraucht).
+ */
+export function gibZuwendungFrei(stand: Spielstand, drachenId: string, grund: string, nurTraining = false): Spielstand {
+  const z = stand.zuwendung;
+  const d = stand.drachen[drachenId];
+  const frei = [...z.frei];
+  const schwerpunkte = z.schwerpunkte.map((sp, platz) => {
+    if (!sp || sp.ziel !== drachenId || (nurTraining && sp.taetigkeit !== 'trainieren')) return sp;
+    frei.push({ platz, vorher: sp, name: d?.rufname ?? drachenId, grund, woche: stand.woche });
+    return null;
+  });
+  const ausflug = z.ausflug?.drachenId === drachenId ? null : z.ausflug;
+  if (frei.length === z.frei.length && ausflug === z.ausflug) return stand;
+  return { ...stand, zuwendung: { ...z, schwerpunkte, frei, ausflug } };
+}
+
+// ---------------------------------------------------------------- Texte und Zeitraum
+
+/**
+ * Füllt die Platzhalter eines Spieltexts: `{name}` (Rufname, bei unbenannten Schlüpflingen der Platzhaltername), `{er}`/`{Er}` (er/sie), `{ihn}` (ihn/sie), `{ihm}`
+ * (ihm/ihr) nach dem Geschlecht des Drachen, dazu beliebige weitere aus `extra` (z. B. `{festtag}`).
+ */
+export function fuelleText(
+  text: string, d: (Pick<Drache, 'rufname' | 'geschlecht'> & Partial<Pick<Drache, 'name' | 'benannt'>>) | null, extra: Readonly<Record<string, string>> = {},
+): string {
+  const w = d?.geschlecht === 'weiblich';
+  const werte: Record<string, string> = {
+    // Unbenannte Schlüpflinge heißen mit vollem Platzhalternamen („Schlüpfling AS-17“).
+    ...(d ? { name: d.benannt === false && d.name ? d.name : d.rufname, er: w ? 'sie' : 'er', Er: w ? 'Sie' : 'Er', ihn: w ? 'sie' : 'ihn', ihm: w ? 'ihr' : 'ihm' } : {}),
+    ...extra,
+  };
+  return text.replace(/\{(\w+)\}/g, (ganz, k: string) => werte[k] ?? ganz);
+}
+
+/** Merkt ein Ereignis aus einer Aktion des Spielers (z. B. einem besonderen Tag) für den Brief über den Zeitraum. */
+export function mitZeitraumEreignis(stand: Spielstand, e: Ereignis): Spielstand {
+  const z = stand.zeit.zeitraum;
+  return { ...stand, zeit: { ...stand.zeit, zeitraum: { ...z, ereignisse: [...z.ereignisse, { ...e, woche: stand.woche }] } } };
 }

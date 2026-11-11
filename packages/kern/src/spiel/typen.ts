@@ -12,8 +12,17 @@ import type { Artanteile } from '../kreuzbarkeit.ts';
  * Version 2: wenige Drachen, Gebäude mit Ausbaustufen, Drachenleben (ADR 0007). Version 1 wird nicht migriert.
  * Version 3: Prägung des Lieblingsfutters in der Aufzucht (`Praegung.futter`), angeschriebenes Nenngeld
  * (`Start.gestundet`, `StartErgebnis.einbehalten`); Version-2-Stände werden migriert.
+ * Version 4: Festtage und drei Ligen (ADR 0011, 0013), ein selbst geführter Start je Festtag (`Start.fuehrung`,
+ * ADR 0014), Begegnungen mit den Rivalen-Gestüten und Ehrungen der Jahreswertung (`wettbewerb.begegnungen`,
+ * `wettbewerb.ehrungen`), Ergebnisse mit Liga, Disziplin und Name der Veranstaltung; Version-3-Stände werden migriert.
+ * Block Zucht (ADR 0012, noch Version 4): Halter und Schlupfbriefe, Zuchtbuch, Rückdeckung und Deckkatalog
+ * (`stand.zucht`), Kinderstube (`Drache.kinderstube`), Wissen aus dem Ei (`Drache.befund`), seltene Ereignisse
+ * (`Ei.besonderheit`), Farbschläge.
+ * Block Zeit und Zuwendung (ADR 0013, noch Version 4): „Weiter“ bis zum nächsten Halt (`stand.zeit`), Schwerpunkte
+ * und besondere Tage je Jahreszeit statt Tagewerken je Woche (`stand.zuwendung`, `stand.tagewerke` entfällt),
+ * Techniken, Schauvorbereitung und Bindungsmomente am Drachen.
  */
-export const SPIELSTAND_VERSION = 3;
+export const SPIELSTAND_VERSION = 4;
 
 export type Disziplin = 'schau' | 'rennen';
 export type Lebensphase = 'schluepfling' | 'jungdrache' | 'halbstarker' | 'adult' | 'alt';
@@ -22,9 +31,12 @@ export type Lebensabschnitt = 'jugend' | 'bluete' | 'veteran' | 'alt';
 export type Jahreszeit = 'fruehling' | 'sommer' | 'herbst' | 'winter';
 export type FutterId = 'hammel' | 'fisch' | 'kohle' | 'erz' | 'beeren';
 export type Naehrstoff = 'protein' | 'fett' | 'mineralien' | 'pigmente' | 'element';
-export type GeraetId = 'messstand' | 'pigmentprisma' | 'blutprobenkasten' | 'erbfolgeAbakus' | 'schierlampe';
+export type GeraetId =
+  | 'messstand' | 'pigmentprisma' | 'blutprobenkasten' | 'erbfolgeAbakus' | 'schierlampe'
+  | 'knochenleuchte' | 'musterlinse' | 'skelettspiegel';
 export type WissenschaftlerFach = 'talentspaeher' | 'tieraerztin';
-export type Liga = 'dorf' | 'regional';
+/** Ligen als Leiter (ADR 0011): Dorf, Regional, Königlich. */
+export type Liga = 'dorf' | 'regional' | 'koeniglich';
 export type Streckenprofil = 'sprint' | 'langstrecke' | 'bergpass';
 /** Schau-Klasse: Rassestandard einer Art oder offene Klasse (bester passender Standard). */
 export type SchauKlasse = ArtId | 'offen';
@@ -40,11 +52,11 @@ export type EigenheitId =
   | 'angeber' | 'lampenfieber' | 'draufgaenger' | 'eitel' | 'sonnenanbeter' | 'gesellig' | 'anhaenglich'
   | 'eigensinnig' | 'naschkatze' | 'lernbegierig' | 'faulpelz' | 'beschuetzer' | 'fuersorglich'
   | 'schmetterlingsjaeger' | 'schnarcher' | 'sternengucker';
-/** Lieblingsbeschäftigung (im Slice wirkt sie beim Tagewerk „spielen“). */
+/** Lieblingsbeschäftigung (im Slice wirkt sie beim Schwerpunkt „spielen“). */
 export type Beschaeftigung = 'spielen' | 'fliegen' | 'schwimmen' | 'graben' | 'sonnenbaden';
 export type VorliebeArt = 'lieblingsfutter' | 'abneigung' | 'beschaeftigung';
 /** Wie etwas aufgedeckt wurde; die Verhaltensforscherin kommt in Phase 5. */
-export type Aufdeckquelle = 'spielen' | 'beobachtung' | 'forscherin';
+export type Aufdeckquelle = 'spielen' | 'beobachtung' | 'forscherin' | 'ausflug';
 
 /** Körperliche Leistungsattribute mit Ausprägung (entwickeln sich durch Wachstum und Training). */
 export type Leistungsattribut =
@@ -83,7 +95,7 @@ export interface Vorlieben {
 
 /** Prägung in der Aufzucht (bis zum Halbstarken): Grundlage für Eigenheiten. */
 export interface Praegung {
-  /** Tagewerke persönlicher Zuwendung in der Jugend. */
+  /** Wochen persönlicher Zuwendung je Schwerpunkt in der Jugend (Brutpflege-Tage zählen dreifach). */
   readonly zuwendung: number;
   /** Wochen mit abwechslungsreichem Futter (mindestens vier Sorten) in der Jugend. */
   readonly abwechslung: number;
@@ -93,7 +105,8 @@ export interface Praegung {
 
 export type LebensbuchArt =
   | 'schlupf' | 'ankunft' | 'namensgebung' | 'phasenwechsel' | 'zuchtreif' | 'eigenheit' | 'vorliebe' | 'bindung'
-  | 'ersterStart' | 'sieg' | 'titel' | 'nachkommen' | 'abgabe' | 'ruhestand' | 'abschied';
+  | 'ersterStart' | 'sieg' | 'titel' | 'nachkommen' | 'abgabe' | 'ruhestand' | 'abschied'
+  | 'kinderstube' | 'zuchtbuch' | 'erfolg' | 'ausflug' | 'fundstueck' | 'technik';
 
 export interface LebensbuchEintrag {
   readonly woche: number;
@@ -101,6 +114,30 @@ export interface LebensbuchEintrag {
   readonly text: string;
   /** Bezug, z. B. Veranstaltungs-, Ei- oder Drachen-ID. */
   readonly bezug?: string;
+}
+
+/**
+ * Seltenes Ereignis an einem Ei (ADR 0012): eine bemerkenswerte, sichtbare Mutation oder ein fixiertes
+ * Hybrid-Element. Ei- und Schlupftexte erwähnen sie.
+ */
+export interface EiBesonderheit {
+  readonly art: 'mutation' | 'hybrid';
+  readonly locus: LocusId;
+  readonly allel: AllelId;
+  /** Kurzer Name, z. B. „Kristallschuppen“. */
+  readonly name: string;
+  /** Satz für Briefe und Ei-Fenster. */
+  readonly text: string;
+}
+
+/** Wo ein Tier der eigenen Linie bei einem Halter lebt (ADR 0012). */
+export interface HalterPlatz {
+  /** Halter (`HALTER`). */
+  readonly id: string;
+  /** Woche, seit der das Tier beim Halter ist (Schlupf bzw. Vermittlung). */
+  readonly seit: number;
+  /** Als Ei abgegeben (Schlupfbrief) oder als Drache vermittelt. */
+  readonly weg: 'ei' | 'vermittelt';
 }
 
 export interface Drache {
@@ -124,10 +161,12 @@ export interface Drache {
   readonly mutter: string | null;
   readonly vater: string | null;
   /**
-   * `stall`: im Gestüt (Box, Schlüpflinge im Bruthaus); `ruhestand`: auf der Sonnenwiese (keine Box);
-   * `verkauft`: abgegeben, bleibt im Zuchtbuch; `verabschiedet`: verstorben, in der Ahnengalerie.
+   * `stall`: im Gestüt (Box, Kinderstube, Schlüpflinge im Bruthaus); `ruhestand`: auf der Sonnenwiese (keine Box);
+   * `halter`: Nachzucht bei einem Halter (`beiHalter`, ADR 0012); `verkauft`: an den Händler abgegeben;
+   * `verabschiedet`: verstorben (eigene in der Ahnengalerie); `fremd`: fremdes Tier, das nur als Elternteil im
+   * Stammbaum steht (Deckrüde des Verbands).
    */
-  readonly status: 'stall' | 'ruhestand' | 'verkauft' | 'verabschiedet';
+  readonly status: 'stall' | 'ruhestand' | 'halter' | 'verkauft' | 'verabschiedet' | 'fremd';
   readonly herkunft: 'start' | 'zucht' | 'markt';
   readonly zertifikate: readonly Zertifikat[];
   /** Erreichter Anteil des Potenzials je Leistungsattribut (0–1). Ausprägung = Potenzial · Entwicklung · Altersfaktor. */
@@ -160,6 +199,33 @@ export interface Drache {
   readonly letzteVerpaarung: number | null;
   readonly letztesGelege: number | null;
   readonly titel: readonly string[];
+  /** Nachzucht bei einem Halter (Status `halter`; bleibt nach dem Abschied als Herkunft erhalten). */
+  readonly beiHalter?: HalterPlatz;
+  /** Jungtier in der Kinderstube (vom Verlassen des Nests bis zur Entscheidung als Erwachsener, ADR 0012). */
+  readonly kinderstube?: boolean;
+  /**
+   * Geräte, deren Bereich für dieses Tier dauerhaft bekannt ist, auch wenn es nicht (mehr) im Gestüt lebt:
+   * Blick ins Ei mit der Schierlampe, Untersuchung vor der Vermittlung.
+   */
+  readonly befund?: readonly GeraetId[];
+  /** Seltenes Ereignis aus dem Ei (bemerkenswerte Mutation, fixiertes Hybrid-Element). */
+  readonly besonderheit?: EiBesonderheit;
+  /** Deckrüde des Verbands: Katalog-Eintrag (Jahr und Jahreszeit), aus dem er stammt. */
+  readonly deckkatalog?: string;
+  /** Techniken (ADR 0013): Fortschritt in geübten Tagen je Technik (`TECHNIKEN`); ab `TECHNIK.tage` gelernt. */
+  readonly techniken?: Readonly<Record<string, number>>;
+  /** Schauvorbereitung für einen Festtag (besondere Tage): Glanz und Präsentation, wirkt nur dort. */
+  readonly schauvorbereitung?: { readonly festtag: string; readonly tage: number };
+  /** Erreichte Bindungsmomente (Verbunden, Seelenband); `briefId: null`, solange die Szene noch nicht geschrieben ist. */
+  readonly bindungsmomente?: readonly BindungsmomentEintrag[];
+}
+
+/** Bindungsmoment (ADR 0013): eine kurze Szene beim ersten Erreichen von „Verbunden“ bzw. „Seelenband“. */
+export interface BindungsmomentEintrag {
+  readonly stufe: 'verbunden' | 'seelenband';
+  readonly woche: number;
+  /** Brief mit der Szene (`BriefArt` `'bindungsmoment'`), `null` bis er geschrieben ist. */
+  readonly briefId: string | null;
 }
 
 /**
@@ -182,11 +248,47 @@ export interface Ei {
   readonly bruttemperatur: number | null;
   /** Vitalität: Schlupfchance ohne Temperatureinfluss (Kreuzbarkeit · eigenes Genom · Brutpflege der Eltern). */
   readonly vitalitaet: number;
-  /** Tagewerke Brutpflege durch den Züchter. */
+  /** Einheiten Brutpflege durch den Züchter (ein Brutpflege-Tag: `BRUTPFLEGE_TAG.einheiten`). */
   readonly brutpflege: number;
   readonly fruchtbarkeitsFaktor: number;
   /** Das erste Ei des Spiels schlüpft sicher (Einstieg). */
   readonly schlupfSicher?: boolean;
+  /** Seltenes Ereignis (bemerkenswerte Mutation, fixiertes Hybrid-Element). */
+  readonly besonderheit?: EiBesonderheit;
+}
+
+/** Ein abgegebenes Ei, das bei einem Halter brütet (zwei Wochen, normale Schlupfchance). */
+export interface HalterEi {
+  readonly ei: Ei;
+  readonly halter: string;
+  readonly abgegeben: number;
+  readonly schlupfWoche: number;
+  /** Geräte, die das Ei vor der Abgabe gesehen haben (bleibt beim Schlüpfling bekannt). */
+  readonly befund: readonly GeraetId[];
+}
+
+/** Rückdeckung (eingetragenes Halter-Männchen) oder fremder Deckrüde des Verbands – mit Gelege. */
+export interface Deckakt {
+  readonly woche: number;
+  readonly mutter: string;
+  readonly vater: string;
+  readonly art: 'rueckdeckung' | 'deckrued';
+  readonly gebuehr: number;
+}
+
+/** Vom Verband anerkannter Farbschlag (ADR 0011). */
+export interface AnerkannterFarbschlag {
+  readonly id: string;
+  /** Vom Spieler gewählter Name. */
+  readonly name: string;
+  readonly art: ArtId;
+  readonly locus: LocusId;
+  readonly allel: AllelId;
+  /** Ausprägung in Worten, z. B. „Albino“. */
+  readonly auspraegung: string;
+  readonly woche: number;
+  /** Tiere, mit denen er angemeldet wurde. */
+  readonly tiere: readonly string[];
 }
 
 export interface Plan {
@@ -217,6 +319,10 @@ export interface Angebot {
   readonly quelle: 'wildfang' | 'zuechter';
 }
 
+/**
+ * NPC-Starter eines Rivalen-Gestüts (vollständig, für Wertung, Tests und Werkzeuge). **Nicht vor dem Start
+ * anzeigen:** Die Startaussicht zeigt nur `GegnerAnzeige` (ADR 0014).
+ */
 export interface Gegner {
   readonly name: string;
   readonly gestuet: string;
@@ -228,7 +334,45 @@ export interface Gegner {
   /** Bindung zum eigenen Züchter (verschiebt die Korridor-Obergrenze wie bei eigenen Drachen). */
   readonly bindungsstufe: Bindungsstufe;
   readonly korridor: Korridor;
+  /** Erwartetes Ergebnis ohne Tagesform und Rauschen – damit rechnet die Einschätzung. */
+  readonly erwartet: number;
+  /** Ergebnis in der Wertung: mit verborgener Tagesform (± 3 %) und Rauschen, immer innerhalb des Korridors. */
   readonly ergebnis: number;
+}
+
+/** Letzte bekannte Begegnung mit einem Rivalen-Gestüt in einer Liga und Disziplin (ADR 0014). */
+export interface Begegnung {
+  readonly gestuet: string;
+  readonly liga: Liga;
+  readonly disziplin: Disziplin;
+  readonly woche: number;
+  readonly veranstaltungId: string;
+  readonly veranstaltung: string;
+  /** Starter des Gestüts damals. */
+  readonly drache: string;
+  readonly art: ArtId;
+  readonly platz: number;
+  readonly teilnehmer: number;
+  readonly ergebnis: number;
+  /** Platz des besten eigenen Drachen bei dieser Veranstaltung. */
+  readonly unserPlatz: number;
+}
+
+/** Wer einen Start führt (ADR 0014): der Züchter selbst (Minispiel bzw. Assistenzmodus) oder das Personal. */
+export type Fuehrung = 'selbst' | 'personal';
+
+/** Ehrung des eigenen Gestüts in der Jahreswertung (Woche 24). */
+export interface Ehrung {
+  readonly jahr: number;
+  readonly liga: Liga;
+  readonly disziplin: Disziplin;
+  /** Rang 1–3 in der Wertung. */
+  readonly rang: number;
+  readonly punkte: number;
+  readonly preisgeld: number;
+  readonly ruf: number;
+  /** `true`, wenn der Ruf-Deckel der Liga den Ruf der Ehrung ganz oder teilweise geschluckt hat. */
+  readonly rufGedeckelt?: boolean;
 }
 
 export interface Korridor {
@@ -246,6 +390,10 @@ export interface Start {
   readonly korridor: Korridor;
   /** Angeschriebene Startgebühr (Dorfliga bei leerer Truhe): wird vom Preisgeld einbehalten. */
   readonly gestundet?: number;
+  /** Selbst geführt (höchstens einer je Festtag) oder vom Personal. */
+  readonly fuehrung: Fuehrung;
+  /** Festtag (z. B. „J1-W2“), zu dem die Veranstaltung gehört. */
+  readonly festtag: string;
 }
 
 export interface Platzierung {
@@ -253,11 +401,22 @@ export interface Platzierung {
   readonly gestuet: string;
   readonly ergebnis: number;
   readonly eigen: boolean;
+  /** Art des Drachen (fehlt bei Ergebnissen aus Version 3). */
+  readonly art?: ArtId;
+  /** Nur eigene Drachen. */
+  readonly drachenId?: string;
 }
 
 export interface StartErgebnis {
   readonly startId: string;
   readonly veranstaltungId: string;
+  /** Name, Liga und Disziplin der Veranstaltung (fest gespeichert, damit alte Ergebnisse lesbar bleiben). */
+  readonly veranstaltung: string;
+  readonly liga: Liga;
+  readonly disziplin: Disziplin;
+  readonly festtag: string;
+  readonly meisterschaft: boolean;
+  readonly fuehrung: Fuehrung;
   readonly drachenId: string;
   readonly woche: number;
   readonly p: number;
@@ -268,6 +427,13 @@ export interface StartErgebnis {
   readonly rangliste: readonly Platzierung[];
   readonly preisgeld: number;
   readonly rufAenderung: number;
+  /**
+   * `true`, wenn die Platzierung Ruf gebracht hätte, der Ruf-Deckel der Liga ihn aber ganz oder teilweise geschluckt
+   * hat (`LIGEN[liga].rufBis`, `rufDeckelText`).
+   */
+  readonly rufGedeckelt?: boolean;
+  /** `true`, wenn der Platz Ruf gebracht hätte, das Gestüt an diesem Festtag aber schon so viel Ruf bekommen hat. */
+  readonly rufAmFesttagVergeben?: boolean;
   /** Zuwachs an Erfahrung in der Disziplin. */
   readonly erfahrung: number;
   /** Vom Preisgeld einbehaltene, angeschriebene Startgebühr (ohne Preisgeld als Schuld abgebucht). */
@@ -275,24 +441,65 @@ export interface StartErgebnis {
 }
 
 /**
- * Persönliche Zuwendung (drachenleben.md, „Tagewerke“). Im Slice: trainieren, pflegen, spielen, Brutpflege.
- * `technik` und `ausflug` sind für Phase 5 vorgesehen und noch nicht planbar.
+ * Persönliche Zuwendung (drachenleben.md, ADR 0013): Schwerpunkte (trainieren, pflegen, spielen) wirken jede Woche,
+ * besondere Tage (Ausflug, Technik üben, Schauvorbereitung, Brutpflege) setzt der Spieler einzeln ein.
  */
-export type Taetigkeit = 'trainieren' | 'pflegen' | 'spielen' | 'brutpflege' | 'technik' | 'ausflug';
+export type Taetigkeit = 'trainieren' | 'pflegen' | 'spielen' | 'brutpflege' | 'technik' | 'ausflug' | 'schauvorbereitung';
 
-export interface Tagewerk {
-  readonly taetigkeit: Taetigkeit;
-  /** Drachen-ID; bei Brutpflege auch eine Ei-ID. */
+/** Tätigkeiten, die als Schwerpunkt jede Woche wirken. */
+export type SchwerpunktArt = 'trainieren' | 'pflegen' | 'spielen';
+
+/** Besondere Tage (drei je Jahreszeit, verfallen am Ende der Jahreszeit). */
+export type BesondererTagArt = 'ausflug' | 'technik' | 'schauvorbereitung' | 'brutpflege';
+
+/** Ein Schwerpunkt der Zuwendung: wirkt jede Woche wie früher ein Tagewerk, bis der Spieler ihn umstellt. */
+export interface Schwerpunkt {
+  readonly taetigkeit: SchwerpunktArt;
+  /** Drachen-ID. */
   readonly ziel: string;
-  /** Nur „trainieren“ (später auch „technik“). */
+  /** Nur „trainieren“. */
   readonly disziplin?: Disziplin;
-  /** Phase 5: geübte Technik. */
-  readonly technik?: string;
-  /** Phase 5: Ausflugsziel. */
-  readonly ausflugsziel?: string;
 }
 
-export type BriefArt = 'wochenbrief' | 'einladung' | 'urkunde' | 'verband' | 'abschied' | 'mitteilung';
+/** Ein genutzter besonderer Tag dieser Jahreszeit. */
+export interface GenutzterTag {
+  readonly art: BesondererTagArt;
+  /** Drachen- oder Ei-ID. */
+  readonly ziel: string;
+  readonly woche: number;
+  /** Kurzer Satz, z. B. „Ausflug mit Funkel an den Bergsee“. */
+  readonly text: string;
+}
+
+/** Ein Schwerpunkt, dessen Ziel weggefallen ist (verkauft, vermittelt, Ruhestand, Abschied) – Hinweis für den Spieler. */
+export interface FreierSchwerpunkt {
+  /** Platz 0–4 im Plan. */
+  readonly platz: number;
+  readonly vorher: Schwerpunkt;
+  /** Rufname des Drachen. */
+  readonly name: string;
+  /** z. B. „Funkel wurde verkauft.“ */
+  readonly grund: string;
+  readonly woche: number;
+}
+
+/** Ein begonnener Ausflug, dessen Wahl noch aussteht. */
+export interface LaufenderAusflug {
+  readonly drachenId: string;
+  /** Ausflugsziel (`AUSFLUGSZIELE`). */
+  readonly ziel: string;
+  /** Szene (`AUSFLUG_SZENEN`). */
+  readonly szene: string;
+  readonly woche: number;
+}
+
+/**
+ * Briefarten. `zeitraum` ist der Bericht des Stallburschen über die Zeit seit dem letzten Halt (früher `wochenbrief`,
+ * der nur noch in alten Spielständen vorkommt); `bindungsmoment` ist eine kurze Szene beim Erreichen einer Bindungsstufe.
+ */
+export type BriefArt =
+  | 'zeitraum' | 'wochenbrief' | 'einladung' | 'urkunde' | 'verband' | 'ehrung' | 'abschied' | 'mitteilung' | 'schlupfbrief'
+  | 'halterbrief' | 'bindungsmoment';
 
 export interface Brief {
   readonly id: string;
@@ -305,6 +512,12 @@ export interface Brief {
   readonly gelesen: boolean;
   readonly drachenId?: string;
   readonly veranstaltungId?: string;
+  /** Festtag (Einladungen), z. B. „J1-W2“. */
+  readonly festtagId?: string;
+  /** Schlupfbrief: das Ei, aus dem der Schlüpfling kam (auch bei taubem Ei). */
+  readonly eiId?: string;
+  /** Schlupf- und Halterbriefe: der Halter (`HALTER`). */
+  readonly halterId?: string;
 }
 
 export interface AhnenEintrag {
@@ -352,20 +565,114 @@ export interface Spielstand {
   readonly wettbewerb: {
     readonly offeneStarts: readonly Start[];
     readonly ergebnisse: readonly StartErgebnis[];
+    /** Letzte bekannte Begegnung je Rivalen-Gestüt, Liga und Disziplin (Schlüssel `begegnungsSchluessel`). */
+    readonly begegnungen: Readonly<Record<string, Begegnung>>;
+    /** Ehrungen des eigenen Gestüts in der Jahreswertung. */
+    readonly ehrungen: readonly Ehrung[];
   };
-  /** Tagewerke dieser Woche und der Vorwoche („wie letzte Woche“). */
-  readonly tagewerke: { readonly geplant: readonly Tagewerk[]; readonly vorwoche: readonly Tagewerk[] };
+  /** Zuwendung (ADR 0013): Schwerpunkte und besondere Tage der Jahreszeit. */
+  readonly zuwendung: Zuwendungsstand;
+  /** Zeit im Fluss (ADR 0013): Halte, schon gesehene Anlässe, Zeitraum seit dem letzten Halt. */
+  readonly zeit: Zeitstand;
   /** Briefe, neueste zuletzt. */
   readonly post: readonly Brief[];
   readonly ahnengalerie: readonly AhnenEintrag[];
+  /** Zucht über das eigene Gestüt hinaus (ADR 0012, 0011). */
+  readonly zucht: {
+    /** Abgegebene Eier, die bei Haltern brüten. */
+    readonly halterEier: readonly HalterEi[];
+    /** Eingetragene Halter-Tiere im Zuchtbuch (älteste Eintragung zuerst, höchstens `ZUCHTBUCH.plaetze`). */
+    readonly zuchtbuch: readonly string[];
+    /** Rückdeckungen und fremde Deckrüden mit Gelege (für Grenzen je Jahr bzw. Jahreszeit). */
+    readonly deckakte: readonly Deckakt[];
+    readonly farbschlaege: readonly AnerkannterFarbschlag[];
+  };
   readonly einstellungen: { readonly assistenzmodus: boolean };
   /** Laufende Nummer für IDs. */
   readonly naechsteNummer: number;
 }
 
+/** Zuwendung je Jahreszeit (ADR 0013). */
+export interface Zuwendungsstand {
+  /** Fünf Plätze (`SCHWERPUNKTE_JE_JAHRESZEIT`); `null` = frei. */
+  readonly schwerpunkte: readonly (Schwerpunkt | null)[];
+  /** Saison („1-fruehling“), für die der Spieler den Plan bestätigt hat, sonst `null`. */
+  readonly bestaetigt: string | null;
+  /** Frei gewordene Schwerpunkte (Hinweise), bis der Spieler den Platz neu vergibt oder den Plan bestätigt. */
+  readonly frei: readonly FreierSchwerpunkt[];
+  /** Besondere Tage der Saison; aus einer anderen Saison gelten sie als verfallen. */
+  readonly tage: { readonly saison: string; readonly genutzt: readonly GenutzterTag[] };
+  /** Begonnener Ausflug, dessen Wahl noch aussteht. */
+  readonly ausflug: LaufenderAusflug | null;
+  /** Zuletzt erlebte Ausflugsszenen (neueste zuletzt) – damit sie sich nicht zu schnell wiederholen. */
+  readonly szenen: readonly string[];
+  /** Stimmungspunkte aus besonderen Tagen dieser Woche (je Drache), gehen in die Stimmung der Woche ein. */
+  readonly stimmung: Readonly<Record<string, number>>;
+}
+
+/** Warum „Weiter“ anhält (ADR 0013). */
+export type HaltArt =
+  | 'festtag' | 'jahreszeit' | 'verpaarung' | 'gelege' | 'schlupf' | 'namenGeben' | 'phasenwechsel' | 'erwachsen'
+  | 'zuchtreif' | 'kinderstube' | 'brief' | 'farbschlag' | 'warnung' | 'abschied' | 'bindungsmoment';
+
+/** Wohin die App führt, um den Halt zu behandeln. */
+export type HaltOrt =
+  | 'anschlagbrett' | 'jahreszeitplan' | 'bruthaus' | 'kinderstube' | 'box' | 'post' | 'verbandshaus' | 'kontor' | 'stall';
+
+export interface Halt {
+  readonly art: HaltArt;
+  /** Lesbarer Satz, z. B. „Das Blütenfest ist da: Schau und Rennen in allen drei Ligen.“ */
+  readonly text: string;
+  /** Anlass; derselbe Anlass hält nur einmal. */
+  readonly schluessel: string;
+  readonly ort: HaltOrt;
+  /** Verlangt der Halt eine Entscheidung (sonst ist er eine Nachricht)? */
+  readonly entscheidung: boolean;
+  readonly dringend: boolean;
+  readonly drachenId?: string;
+  readonly eiId?: string;
+  readonly festtagId?: string;
+  readonly briefId?: string;
+}
+
+export interface Finanzen {
+  readonly futter: number;
+  readonly unterhalt: number;
+  readonly personal: number;
+  readonly notunterbringung: number;
+  readonly verbandsgebuehr: number;
+  readonly ausgaben: number;
+  readonly kontostand: number;
+}
+
+/** Ein Ereignis mit der Woche, in der es geschah (absolute Woche, abgeschlossene Woche). */
+export interface ZeitraumEreignis extends Ereignis {
+  readonly woche: number;
+}
+
+/** Was seit dem letzten Halt geschah – daraus wird beim nächsten Halt der Brief über den Zeitraum. */
+export interface Zeitraum {
+  /** Erste Woche des Zeitraums (absolut). */
+  readonly von: number;
+  /** Abgeschlossene Wochen. */
+  readonly wochen: number;
+  readonly ereignisse: readonly ZeitraumEreignis[];
+  /** Summen über den Zeitraum; `kontostand` am Ende. */
+  readonly finanzen: Finanzen;
+}
+
+export interface Zeitstand {
+  /** Schon gesehene Anlässe (`Halt.schluessel` → Woche, in der sie zuletzt bestanden). */
+  readonly gesehen: Readonly<Record<string, number>>;
+  /** Die Halte des letzten Anhaltens (für `haltInfo`, auch nach dem Laden). */
+  readonly halte: readonly Halt[];
+  readonly zeitraum: Zeitraum;
+}
+
 export type EreignisArt =
   | 'schlupf' | 'taubesEi' | 'eiVerfallen' | 'phasenwechsel' | 'jahreszeit' | 'neuesJahr' | 'markt' | 'wettbewerb'
-  | 'warnung' | 'mangel' | 'insolvenz' | 'notizbuch' | 'kosten' | 'tagewerk' | 'entdeckung' | 'bindung' | 'abschied';
+  | 'warnung' | 'mangel' | 'insolvenz' | 'notizbuch' | 'kosten' | 'tagewerk' | 'entdeckung' | 'bindung' | 'abschied'
+  | 'eiAbgegeben' | 'schlupfbrief' | 'kinderstube' | 'zuchtbuch' | 'mutation' | 'besondererTag';
 
 export interface Ereignis {
   readonly art: EreignisArt;
@@ -380,15 +687,7 @@ export interface Wochenbericht {
   readonly wocheImJahr: number;
   readonly jahreszeit: Jahreszeit;
   readonly ereignisse: readonly Ereignis[];
-  readonly finanzen: {
-    readonly futter: number;
-    readonly unterhalt: number;
-    readonly personal: number;
-    readonly notunterbringung: number;
-    readonly verbandsgebuehr: number;
-    readonly ausgaben: number;
-    readonly kontostand: number;
-  };
+  readonly finanzen: Finanzen;
 }
 
 /** Fehler bei unzulässigen Aktionen; `code` für die App, `message` lesbar auf Deutsch. */

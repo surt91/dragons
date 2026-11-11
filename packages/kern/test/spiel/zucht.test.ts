@@ -156,16 +156,20 @@ describe('Eier im Bruthaus', () => {
     expect(nach.drachen[m]!.lebensbuch.at(-1)).toMatchObject({ art: 'nachkommen' });
   });
 
-  it('ungebrütete Eier verfallen nach zwei Wochen (mit Warnung eine Woche vorher)', () => {
+  it('ungebrütete Eier gehen nach zwei Wochen an einen Halter (mit Warnung eine Woche vorher und Erlös)', () => {
     const { s, w, m } = paar(5);
     const gelegt = sicheresGelege(s, w, m);
     const n = Object.keys(gelegt.eier).length;
+    const preis = Object.keys(gelegt.eier).reduce((x, id) => x + eiPreis(gelegt, id), 0);
     const eins = beendeWoche(gelegt);
     expect(Object.keys(eins.stand.eier)).toHaveLength(n);
-    expect(eins.bericht.ereignisse.filter((e) => e.art === 'warnung' && /verdirbt/.test(e.text))).toHaveLength(n);
+    expect(eins.bericht.ereignisse.filter((e) => e.art === 'warnung' && /an einen Halter/.test(e.text))).toHaveLength(n);
     const zwei = beendeWoche(eins.stand);
     expect(Object.keys(zwei.stand.eier)).toHaveLength(0);
-    expect(zwei.bericht.ereignisse.filter((e) => e.art === 'eiVerfallen')).toHaveLength(n);
+    expect(zwei.bericht.ereignisse.filter((e) => e.art === 'eiAbgegeben')).toHaveLength(n);
+    expect(zwei.stand.zucht.halterEier).toHaveLength(n);
+    // Erlös wie bei der Abgabe von Hand (die Woche kostet nur Unterhalt und Futter).
+    expect(zwei.stand.gestuet.geld).toBeCloseTo(eins.stand.gestuet.geld - zwei.bericht.finanzen.ausgaben + preis, 5);
   });
 
   it('ausbrüten braucht ein freies Nest; Schlupf genau nach der Brutdauer, Schlüpfling bleibt im Nest', () => {
@@ -214,6 +218,8 @@ describe('Eier im Bruthaus', () => {
     expect(r.erloes).toBe(preis);
     expect(r.stand.gestuet.geld).toBe(s.gestuet.geld + preis);
     expect(r.stand.eier[id]).toBeUndefined();
+    expect(r.stand.zucht.halterEier.map((h) => h.ei.id)).toEqual([id]);
+    expect(r.halter.name.length).toBeGreaterThan(0);
     expect(() => gibEiAb(r.stand, id)).toThrow(/gibt es nicht/);
   });
 

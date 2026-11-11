@@ -5,9 +5,15 @@
  * Version 2 (ADR 0007) hat das Spiel grundlegend umgebaut; Spielstände der Version 1 werden nicht
  * migriert, sondern mit dem Code `veralteterSpielstand` abgelehnt (die App bietet dann ein neues Spiel an).
  * Version 3 ergänzt die Futter-Prägung (`Praegung.futter`); Version-2-Stände werden migriert.
+ * Version 4 bringt Festtage, drei Ligen und den selbst geführten Start und (Block Zucht) Halter, Zuchtbuch,
+ * Deckdienste, Kinderstube und Farbschläge und (Block Zeit und Zuwendung) Schwerpunkte, besondere Tage und Halte;
+ * Version-3-Stände werden nach bestem Bemühen migriert (siehe `vonVersion3`).
  */
 import { pruefeGenom } from '../genetik/genom.ts';
+import { SCHWERPUNKTE_JE_JAHRESZEIT } from './daten/drachenleben.ts';
+import { saisonSchluessel } from './drachenleben.ts';
 import { SPIELSTAND_VERSION, type Spielstand, Spielfehler } from './typen.ts';
+import { leererZeitraum, starteZeit } from './zeit.ts';
 
 const FORMAT = 'drachengestuet-spielstand';
 
@@ -33,9 +39,127 @@ function vonVersion2(roh: Roh): Roh {
   return { ...roh, version: 3, drachen, markt: { ...markt, angebot } };
 }
 
+/** Veranstaltungs-IDs der Version 3: „J1-W8-schau“. Regionalturniere lagen in den Sommerwochen 7–12. */
+const V3_VERANSTALTUNG = /^J(\d+)-W(\d+)-(schau|rennen)$/;
+const V3_REGIONAL_WOCHEN: ReadonlySet<number> = new Set([7, 8, 9, 10, 11, 12]);
+/** Startgebühren der Version 3 (für die Erstattung offener Starts). */
+const V3_STARTGEBUEHR = { dorf: 15, regional: 40 } as const;
+
+function v3Veranstaltung(id: string): { liga: 'dorf' | 'regional'; disziplin: 'schau' | 'rennen'; name: string; festtag: string } {
+  const m = V3_VERANSTALTUNG.exec(id);
+  const jahr = m ? Number(m[1]) : 1;
+  const w = m ? Number(m[2]) : 1;
+  const disziplin = m?.[3] === 'rennen' ? 'rennen' : 'schau';
+  const liga = V3_REGIONAL_WOCHEN.has(w) ? 'regional' : 'dorf';
+  const art = liga === 'regional' ? 'Sommer' : 'Dorf';
+  return { liga, disziplin, name: `${art}${disziplin} (Jahr ${jahr}, Woche ${w})`, festtag: `J${jahr}-W${w}` };
+}
+
+/**
+ * Version 3 → 4 (nach bestem Bemühen, alte Stände bleiben ladbar):
+ * - Ergebnisse bekommen Name, Liga, Disziplin und Festtag aus ihrer alten ID (Name nur ungefähr, z. B.
+ *   „Dorfschau (Jahr 1, Woche 5)“), `meisterschaft: false` und die Führung aus `quelleP`.
+ * - Offene Starts gehören zum alten Kalender und entfallen; die bezahlte Startgebühr wird erstattet.
+ * - Neu: `wettbewerb.begegnungen` (leer) und `wettbewerb.ehrungen` (leer), `zucht` (leer). Jungtiere bleiben in
+ *   ihren Boxen (die Kinderstube füllt sich erst mit dem nächsten Schlüpfling).
+ * - Zuwendung (ADR 0013): Die Tagewerke der laufenden Woche (sonst die der Vorwoche) werden zu Schwerpunkten, soweit
+ *   sie trainieren, pflegen oder spielen sind (höchstens fünf); `stand.tagewerke` entfällt (siehe `mitZuwendungUndZeit`).
+ * Gehälter angestellter Coaches bleiben, wie sie vereinbart wurden.
+ */
+function vonVersion3(roh: Roh): Roh {
+  const wettbewerb = (roh.wettbewerb ?? {}) as Roh;
+  const ergebnisse = ((wettbewerb.ergebnisse ?? []) as Roh[]).map((e) => {
+    const v = v3Veranstaltung(String(e.veranstaltungId));
+    return {
+      ...e, veranstaltung: e.veranstaltung ?? v.name, liga: e.liga ?? v.liga, disziplin: e.disziplin ?? v.disziplin,
+      festtag: e.festtag ?? v.festtag, meisterschaft: e.meisterschaft ?? false,
+      fuehrung: e.fuehrung ?? (e.quelleP === 'coach' ? 'personal' : 'selbst'),
+    };
+  });
+  let erstattung = 0;
+  for (const start of (wettbewerb.offeneStarts ?? []) as Roh[]) {
+    const v = v3Veranstaltung(String(start.veranstaltungId));
+    erstattung += Math.max(0, V3_STARTGEBUEHR[v.liga] - Number(start.gestundet ?? 0));
+  }
+  const gestuet = (roh.gestuet ?? {}) as Roh;
+  return mitZuwendungUndZeit({
+    ...roh,
+    version: 4,
+    gestuet: { ...gestuet, geld: Number(gestuet.geld ?? 0) + erstattung },
+    wettbewerb: { ...wettbewerb, offeneStarts: [], ergebnisse, begegnungen: wettbewerb.begegnungen ?? {}, ehrungen: wettbewerb.ehrungen ?? [] },
+    zucht: roh.zucht ?? leereZucht(),
+  });
+}
+
+/**
+ * Block Zeit und Zuwendung (ADR 0013): Ohne `zuwendung` und `zeit` (Version 3 und frühe Version-4-Stände) werden
+ * die Tagewerke zu Schwerpunkten – die der laufenden Woche, sonst die der Vorwoche; Brutpflege, Technik und Ausflug
+ * entfallen (das sind jetzt besondere Tage). Der Zeitraum beginnt in der aktuellen Woche, besondere Tage sind voll.
+ */
+function mitZuwendungUndZeit(roh: Roh): Roh {
+  if (roh.zuwendung && roh.zeit) return roh;
+  const { tagewerke, ...rest } = roh;
+  const tw = (tagewerke ?? {}) as { geplant?: Roh[]; vorwoche?: Roh[] };
+  const quelle = (tw.geplant && tw.geplant.length > 0 ? tw.geplant : tw.vorwoche) ?? [];
+  const schwerpunkte: (Roh | null)[] = quelle
+    .filter((t) => t.taetigkeit === 'trainieren' || t.taetigkeit === 'pflegen' || t.taetigkeit === 'spielen')
+    .slice(0, SCHWERPUNKTE_JE_JAHRESZEIT)
+    .map((t) => (t.taetigkeit === 'trainieren' ? { taetigkeit: t.taetigkeit, ziel: t.ziel, disziplin: t.disziplin } : { taetigkeit: t.taetigkeit, ziel: t.ziel }));
+  while (schwerpunkte.length < SCHWERPUNKTE_JE_JAHRESZEIT) schwerpunkte.push(null);
+  const woche = Number(roh.woche ?? 0);
+  const geld = Number(((roh.gestuet ?? {}) as Roh).geld ?? 0);
+  return {
+    ...rest,
+    zuwendung: roh.zuwendung ?? {
+      schwerpunkte, bestaetigt: null, frei: [], tage: { saison: saisonSchluessel(woche), genutzt: [] }, ausflug: null, szenen: [], stimmung: {},
+    },
+    zeit: roh.zeit ?? { gesehen: {}, halte: [], zeitraum: leererZeitraum(woche, geld) },
+  };
+}
+
+/** Leerer Zucht-Bereich (ADR 0012): keine Eier bei Haltern, leeres Zuchtbuch, keine Deckakte, keine Farbschläge. */
+function leereZucht(): Roh {
+  return { halterEier: [], zuchtbuch: [], deckakte: [], farbschlaege: [] };
+}
+
+/**
+ * Artklassen (Version 4, unveröffentlicht): Früher hatte ein Artklassen-Festtag eine einzige Schau je Liga, deren
+ * Art jahrweise wechselte (Funkendrache, Glutdrache, Wyvern); ihre ID war `J1-W2-dorf-schau`. Heute hat jede Art ihre
+ * eigene Schau (`J1-W2-dorf-schau-funkendrache`). Ergebnisse, offene Starts und Begegnungen alter Stände bekommen die
+ * ID der damaligen Artklasse.
+ */
+const ALTE_ARTKLASSEN_FOLGE = ['funkendrache', 'glutdrache', 'wyvern'] as const;
+const ALTE_ARTKLASSEN_WOCHEN = [2, 8, 14, 20] as const;
+
+function neueArtklassenId(id: unknown): unknown {
+  if (typeof id !== 'string') return id;
+  const m = /^J(\d+)-W(\d+)-(dorf|regional|koeniglich)-schau$/.exec(id);
+  if (!m) return id;
+  const i = (ALTE_ARTKLASSEN_WOCHEN as readonly number[]).indexOf(Number(m[2]));
+  if (i < 0) return id;
+  const k = (Number(m[1]) - 1) * ALTE_ARTKLASSEN_WOCHEN.length + i;
+  return `${id}-${ALTE_ARTKLASSEN_FOLGE[k % ALTE_ARTKLASSEN_FOLGE.length]}`;
+}
+
+function mitArtklassenIds(roh: Roh): Roh {
+  const w = roh.wettbewerb as Roh | undefined;
+  if (!w) return roh;
+  const umbenannt = (x: Roh) => ({ ...x, veranstaltungId: neueArtklassenId(x.veranstaltungId) });
+  return {
+    ...roh,
+    wettbewerb: {
+      ...w,
+      ergebnisse: ((w.ergebnisse ?? []) as Roh[]).map(umbenannt),
+      offeneStarts: ((w.offeneStarts ?? []) as Roh[]).map(umbenannt),
+      begegnungen: Object.fromEntries(Object.entries((w.begegnungen ?? {}) as Record<string, Roh>).map(([k, b]) => [k, umbenannt(b)])),
+    },
+  };
+}
+
 /** Migrationen je Ausgangsversion (`von` → `von + 1`). */
 export const MIGRATIONEN: Readonly<Record<number, Migration>> = {
   2: vonVersion2,
+  3: vonVersion3,
 };
 
 /** Älteste Version, die sich noch laden lässt. */
@@ -84,7 +208,12 @@ export function deserialisiere(text: string, migrationen: Readonly<Record<number
       `Dieser Spielstand stammt aus einer früheren Spielversion (${version}) und lässt sich nicht mehr laden. Bitte beginne ein neues Spiel.`,
     );
   }
-  const stand = migriere(huelle.stand as Record<string, unknown>, migrationen) as unknown as Spielstand;
+  const ohneZeit = !(huelle.stand as Roh).zeit;
+  const roh = migriere(huelle.stand as Record<string, unknown>, migrationen);
+  // Stände aus früheren Blöcken (Version 4, unveröffentlicht) haben noch keinen Zucht-Bereich bzw. keine Zuwendung und Zeit.
+  const mitZucht = mitArtklassenIds(roh.zucht ? roh : { ...roh, zucht: leereZucht() });
+  let stand = mitZuwendungUndZeit(mitZucht) as unknown as Spielstand;
+  if (ohneZeit) stand = starteZeit(stand);
   for (const d of Object.values(stand.drachen ?? {})) {
     const fehler = pruefeGenom(d.genom);
     if (fehler.length > 0) throw new Spielfehler('ungueltigerSpielstand', `Genom von ${d.id} fehlerhaft: ${fehler[0]}`);

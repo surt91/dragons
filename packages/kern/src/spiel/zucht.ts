@@ -1,29 +1,36 @@
 /**
- * Verpaarung und Brut (aufzucht.md, ADR 0007): Gelege mit 1–3 Eiern (Art-Basis, `CLUTCH` ±1),
- * Legepause 12 Wochen, Zuchtreife ab einem Jahr. Eier lagern zunächst ungebrütet im Bruthaus; der
- * Spieler legt sie in ein Nest (`bruteAus`) oder gibt sie ab (`gibEiAb`). Ungebrütete Eier verfallen
- * nach zwei Wochen. Im Nest bestimmt die Bruttemperatur Brutdauer, Temperatur-Umkehr und Schlupfchance.
+ * Gelege und Brut (aufzucht.md, ADR 0007, 0012): Gelege mit 1–3 Eiern (Art-Basis, `CLUTCH` ±1), seltene
+ * Ereignisse je Ei. Eier lagern zunächst ungebrütet im Bruthaus; der Spieler legt sie in ein Nest (`bruteAus`) oder
+ * gibt sie an einen Halter ab (`gibEiAb` in halter.ts). Nach zwei Wochen gehen ungebrütete Eier von selbst an einen
+ * Halter. Im Nest bestimmt die Bruttemperatur Brutdauer, Temperatur-Umkehr und Schlupfchance.
+ * Die Verpaarung selbst (Partner, Prüfung, Vorschau) steht in verpaarung.ts.
  */
-import { erwarteteInzucht, trageEin } from '../abstammung.ts';
+import { trageEin } from '../abstammung.ts';
 import { ARTEN } from '../daten/arten.ts';
+import { ELEMENTE } from '../daten/elemente.ts';
 import type { ArtId } from '../daten/referenz-aussehen.ts';
 import { locusAusdruck, werteLociAus } from '../genetik/ausdruck.ts';
+import { genotyp } from '../genetik/genom.ts';
+import { artFrequenzen } from '../genetik/gruender.ts';
 import { GEN_KATALOG } from '../genetik/katalog.ts';
+import {
+  type AllelId, type Genom, type LocusId, type Mutationsereignis, type Strang, type StrangPaar, mutationsHerkunft,
+} from '../genetik/typen.ts';
 import { verpaare, bestimmeGeschlecht } from '../genetik/vererbung.ts';
 import { ausdruecken } from '../genetik/phaenotyp.ts';
-import { type Kreuzbarkeit, artanteileNachwuchs, kreuzbarkeit } from '../kreuzbarkeit.ts';
+import { type Artanteile, type Kreuzbarkeit, artanteileNachwuchs, kreuzbarkeit } from '../kreuzbarkeit.ts';
 import type { Zufall } from '../zufall.ts';
 import { BRUT } from './daten/aufzucht.ts';
 import { EIGENHEIT_WIRKUNG } from './daten/drachenleben.ts';
 import { KONTOR_VERKAUFSBONUS, MARKT, RUF } from './daten/wirtschaft.ts';
+import { BEMERKENSWERTE_MUTATIONEN, type BemerkenswerteMutationDef, SELTENE_EREIGNISSE } from './daten/zucht.ts';
 import { hatEigenheit, mitLebensbuch } from './drachenleben.ts';
 import { schluepfling } from './erzeugung.ts';
 import {
-  eigenerDrache, freieNester, gebaeudeStufe, hauptart, idNummer, istZuchtreif, kalender, mitDrache, phaenotypVon,
-  zufallsstrom,
+  freieNester, gebaeudeStufe, geraeteAmEi, hauptart, idNummer, kalender, mitDrache, phaenotypVon,
 } from './grundlagen.ts';
 import { ABSENDER, schreibeBrief } from './post.ts';
-import { type Drache, type Ei, type Ereignis, type Spielstand, Spielfehler } from './typen.ts';
+import { type Drache, type Ei, type EiBesonderheit, type Ereignis, type Spielstand, Spielfehler } from './typen.ts';
 
 export function brutdauer(temperatur: number): number {
   for (const stufe of BRUT.brutdauer) if (temperatur < stufe.unter) return stufe.wochen;
@@ -81,70 +88,15 @@ export function gelegeSpanne(d: Pick<Drache, 'genom' | 'artanteile'>): { readonl
   return { min: lo, max: hi };
 }
 
-// ---------------------------------------------------------------- Verpaarung
+// ---------------------------------------------------------------- Verpaarung (Grundlagen)
 
-/** Prüft eine Verpaarung; liefert den Grund, warum sie nicht geht, oder `null`. */
-export function pruefeVerpaarung(stand: Spielstand, mutterId: string, vaterId: string): string | null {
-  const m = stand.drachen[mutterId];
-  const v = stand.drachen[vaterId];
-  if (!m || !v || (m.status !== 'stall' && m.status !== 'ruhestand') || (v.status !== 'stall' && v.status !== 'ruhestand')) {
-    return 'Beide Tiere müssen zum Gestüt gehören.';
-  }
-  if (mutterId === vaterId) return 'Ein Drache kann sich nicht mit sich selbst verpaaren.';
-  if (m.geschlecht !== 'weiblich') return `${m.name} ist kein Weibchen.`;
-  if (v.geschlecht !== 'maennlich') return `${v.name} ist kein Männchen.`;
-  for (const d of [m, v]) if (d.status === 'ruhestand') return `${d.name} ist im Ruhestand.`;
-  if (!istZuchtreif(m, stand.woche)) return `${m.name} ist noch nicht zuchtreif (ab einem Jahr).`;
-  if (!istZuchtreif(v, stand.woche)) return `${v.name} ist noch nicht zuchtreif (ab einem Jahr).`;
-  if (m.letzteVerpaarung === stand.woche) return `${m.name} wurde diese Woche schon verpaart.`;
-  if (m.letztesGelege !== null && stand.woche - m.letztesGelege < BRUT.legepause) {
-    const wieder = m.letztesGelege + BRUT.legepause;
-    const k = kalender(wieder);
-    return `${m.name} legt erst wieder ab Woche ${k.wocheImJahr} (Jahr ${k.jahr}) – Legepause nach dem letzten Gelege.`;
-  }
-  if (kreuzbarkeit(m.artanteile, v.artanteile).ritualNoetig) return 'Diese Kreuzung gelingt nur mit einem Ritual (noch nicht verfügbar).';
-  return null;
-}
-
-export interface Verpaarungsvorschau {
-  readonly kreuzbarkeit: Kreuzbarkeit;
-  /** Inzuchtkoeffizient, den der Nachwuchs hätte. */
-  readonly inzucht: number;
-  /** Chance auf ein Gelege. */
-  readonly gelegeChance: number;
-  readonly eier: { readonly min: number; readonly max: number };
-  /** Freie Nester im Bruthaus (Eier kann man aber auch zwei Wochen lagern). */
-  readonly freieNester: number;
-  readonly grund: string | null;
-}
-
-function gelegeChance(stand: Spielstand, m: Drache, v: Drache, k: Kreuzbarkeit): number {
+/** Chance auf ein Gelege: Kreuzbarkeit, Fruchtbarkeit beider Eltern, Hybrid-Fruchtbarkeit, Frühling. */
+export function gelegeChance(stand: Spielstand, m: Drache, v: Drache, k: Kreuzbarkeit): number {
   const fm = phaenotypVon(m).potenzial.fruchtbarkeit;
   const fv = phaenotypVon(v).potenzial.fruchtbarkeit;
   const fruehling = kalender(stand.woche).jahreszeit === 'fruehling' ? BRUT.fruehlingsBonus : 1;
   const p = k.fruchtbarkeit * (0.55 + (0.45 * fm) / 100) * (0.8 + (0.2 * fv) / 100) * m.fruchtbarkeitsFaktor * v.fruchtbarkeitsFaktor * fruehling;
   return Math.min(0.98, Math.max(0, p));
-}
-
-/** Vorschau für die App (ohne Zufall): Kreuzbarkeit, Inzucht, Gelegechance, Eierzahl. */
-export function verpaarungsvorschau(stand: Spielstand, mutterId: string, vaterId: string): Verpaarungsvorschau {
-  const m = eigenerDrache(stand, mutterId);
-  const v = eigenerDrache(stand, vaterId);
-  const k = kreuzbarkeit(m.artanteile, v.artanteile);
-  return {
-    kreuzbarkeit: k,
-    inzucht: erwarteteInzucht(stand.stammbaum, mutterId, vaterId),
-    gelegeChance: gelegeChance(stand, m, v, k),
-    eier: gelegeSpanne(m),
-    freieNester: freieNester(stand),
-    grund: pruefeVerpaarung(stand, mutterId, vaterId),
-  };
-}
-
-export interface Verpaarungsergebnis {
-  readonly erfolg: boolean;
-  readonly eier: readonly Ei[];
-  readonly text: string;
 }
 
 /** Vitalität eines Eis: Kreuzbarkeit · eigenes Genom · Brutpflege-Instinkt der Mutter, Fürsorgliche Eltern helfen. */
@@ -155,24 +107,94 @@ function vitalitaet(m: Drache, v: Drache, k: Kreuzbarkeit, embryoSchlupf: number
   return Math.min(BRUT.vitalitaetMax, Math.round((k.schlupfrate * embryoSchlupf * brutpflege + fuersorge) * 10000) / 10000);
 }
 
-/** Erzeugt die Eier eines Geleges (ungebrütet) – auch für den Spielstart. */
+/** Häufigkeit eines Allels in den Arten eines Tiers (nach Artanteilen gewichtet). */
+function allelHaeufigkeit(artanteile: Artanteile, locus: LocusId, allel: AllelId): number {
+  let summe = 0;
+  let gewicht = 0;
+  for (const [art, anteil] of Object.entries(artanteile) as [ArtId, number][]) {
+    if (!anteil || !ARTEN[art]) continue;
+    summe += anteil * (artFrequenzen(art, GEN_KATALOG.nachId[locus]!)[allel] ?? 0);
+    gewicht += anteil;
+  }
+  return gewicht > 0 ? summe / gewicht : 0;
+}
+
+/** Setzt ein Allel auf einem Strang (mütterlich oder väterlich) eines Locus. */
+function mitAllel(genom: Genom, locus: LocusId, seite: 0 | 1, allel: AllelId, herkunft: string): Genom {
+  const def = GEN_KATALOG.nachId[locus]!;
+  const neu = (strang: Strang): Strang => ({ ...strang, [locus]: { id: allel, herkunft } });
+  if (def.chromosom === 'Z') {
+    const [m, v] = genom.gonosomen;
+    return { ...genom, gonosomen: seite === 0 && m !== 'W' ? [neu(m), v] : [m, neu(v)] };
+  }
+  const i = def.chromosom - 1;
+  return { ...genom, autosomen: genom.autosomen.map((paar, k): StrangPaar => (k !== i ? paar : seite === 0 ? [neu(paar[0]), paar[1]] : [paar[0], neu(paar[1])])) };
+}
+
+/**
+ * Bemerkenswerte Mutation (ADR 0012): ein sichtbares, in der Art seltenes Allel aus `BEMERKENSWERTE_MUTATIONEN` auf
+ * einem Strang des Eis. Nur Kandidaten, die das Aussehen wirklich ändern; nie Defekte. `null`, wenn keiner passt.
+ */
+export function bemerkenswerteMutation(
+  genom: Genom, artanteile: Artanteile, kindId: string, z: Zufall,
+): { genom: Genom; besonderheit: EiBesonderheit } | null {
+  const vorher = JSON.stringify(ausdruecken(genom).aussehen);
+  const herkunft = mutationsHerkunft(kindId);
+  const kandidaten: { def: BemerkenswerteMutationDef; genom: Genom }[] = [];
+  for (const def of BEMERKENSWERTE_MUTATIONEN) {
+    if (genotyp(genom, def.locus).includes(def.allel)) continue;
+    if (allelHaeufigkeit(artanteile, def.locus, def.allel) >= SELTENE_EREIGNISSE.seltenUnter) continue;
+    const seite: 0 | 1 = GEN_KATALOG.nachId[def.locus]!.chromosom === 'Z' && genom.gonosomen[0] === 'W' ? 1 : z.chance(0.5) ? 0 : 1;
+    const neu = mitAllel(genom, def.locus, seite, def.allel, herkunft);
+    if (JSON.stringify(ausdruecken(neu).aussehen) !== vorher) kandidaten.push({ def, genom: neu });
+  }
+  if (kandidaten.length === 0) return null;
+  const summe = kandidaten.reduce((x, k) => x + k.def.gewicht, 0);
+  let r = z.zahl() * summe;
+  const wahl = kandidaten.find((k) => (r -= k.def.gewicht) < 0) ?? kandidaten[kandidaten.length - 1]!;
+  return { genom: wahl.genom, besonderheit: { art: 'mutation', locus: wahl.def.locus, allel: wahl.def.allel, name: wahl.def.name, text: wahl.def.text } };
+}
+
+function hybridBesonderheit(m: Mutationsereignis): EiBesonderheit {
+  const name = ELEMENTE.find((e) => e.id === m.zu)?.name ?? m.zu;
+  return {
+    art: 'hybrid', locus: m.locus, allel: m.zu, name: `Hybrid-Element ${name}`,
+    text: `In diesem Ei hat sich das Hybrid-Element ${name} fixiert – es lässt sich jetzt reinerbig weiterzüchten.`,
+  };
+}
+
+/**
+ * Erzeugt die Eier eines Geleges (ungebrütet) – auch für den Spielstart. Seltene Ereignisse je Ei: Hybrid-Fixierung
+ * (`SELTENE_EREIGNISSE.hybridFixierung` je Keimzelle) und eine bemerkenswerte Mutation (5 % je Ei).
+ */
 export function legeEier(stand: Spielstand, mutterId: string, vaterId: string, anzahl: number, z: Zufall): { stand: Spielstand; eier: Ei[] } {
   let s = stand;
   const m = s.drachen[mutterId]!;
   const v = s.drachen[vaterId]!;
   const k = kreuzbarkeit(m.artanteile, v.artanteile);
+  const artanteile = artanteileNachwuchs(m.artanteile, v.artanteile);
   const eier: Ei[] = [];
   for (let i = 0; i < anzahl; i++) {
     const id = `D${s.naechsteNummer}`;
     s = { ...s, naechsteNummer: s.naechsteNummer + 1 };
-    const { genom } = verpaare(m.genom, v.genom, z, { kindId: id });
+    const zeugung = verpaare(m.genom, v.genom, z, { kindId: id, parameter: { hybridFixierungsrate: SELTENE_EREIGNISSE.hybridFixierung } });
+    let genom = zeugung.genom;
+    const hybrid = zeugung.mutationen.find((x) => x.hybridFixierung);
+    let besonderheit: EiBesonderheit | undefined = hybrid ? hybridBesonderheit(hybrid) : undefined;
+    if (!besonderheit && z.chance(SELTENE_EREIGNISSE.bemerkenswerteMutation)) {
+      const mutation = bemerkenswerteMutation(genom, artanteile, id, z);
+      if (mutation) {
+        genom = mutation.genom;
+        besonderheit = mutation.besonderheit;
+      }
+    }
     const embryo = ausdruecken(genom);
     eier.push({
-      id, genom, musterSeed: Math.floor(z.zahl() * 2 ** 31), mutter: m.id, vater: v.id,
-      artanteile: artanteileNachwuchs(m.artanteile, v.artanteile),
+      id, genom, musterSeed: Math.floor(z.zahl() * 2 ** 31), mutter: m.id, vater: v.id, artanteile,
       gelegt: s.woche, zustand: 'gelagert', brutBeginn: null, schlupfWoche: null, bruttemperatur: null,
       vitalitaet: vitalitaet(m, v, k, embryo.zucht.schlupfchance), brutpflege: 0,
       fruchtbarkeitsFaktor: k.nachwuchsFruchtbarkeit,
+      ...(besonderheit ? { besonderheit } : {}),
     });
   }
   const text = (partner: Drache, rolle: string) => `${anzahl === 1 ? 'Ein Ei' : `Gelege mit ${anzahl} Eiern`} (${rolle} ${partner.rufname}).`;
@@ -180,33 +202,6 @@ export function legeEier(stand: Spielstand, mutterId: string, vaterId: string, a
   s = mitDrache(s, mitLebensbuch(s.drachen[v.id]!, { woche: s.woche, art: 'nachkommen', text: text(m, 'Mutter'), bezug: m.id }));
   s = { ...s, eier: { ...s.eier, ...Object.fromEntries(eier.map((e) => [e.id, e])) } };
   return { stand: s, eier };
-}
-
-/** Verpaart zwei Tiere. Bei Erfolg legt die Mutter 1–3 Eier ins Bruthaus (zunächst ungebrütet). */
-export function verpaareDrachen(stand: Spielstand, mutterId: string, vaterId: string): { stand: Spielstand; ergebnis: Verpaarungsergebnis } {
-  const grund = pruefeVerpaarung(stand, mutterId, vaterId);
-  if (grund) throw new Spielfehler('verpaarungNichtMoeglich', grund);
-  const strom = zufallsstrom(stand);
-  let s = strom.stand;
-  const z = strom.zufall;
-  const m = s.drachen[mutterId]!;
-  const v = s.drachen[vaterId]!;
-  const k = kreuzbarkeit(m.artanteile, v.artanteile);
-
-  if (!z.chance(gelegeChance(s, m, v, k))) {
-    s = mitDrache(s, { ...m, letzteVerpaarung: s.woche });
-    return { stand: s, ergebnis: { erfolg: false, eier: [], text: `${m.name} und ${v.name}: kein Gelege diesmal.` } };
-  }
-  const { min, max } = gelegeSpanne(m);
-  const anzahl = z.ganzzahl(min, max);
-  const r = legeEier(s, mutterId, vaterId, anzahl, z);
-  return {
-    stand: r.stand,
-    ergebnis: {
-      erfolg: true, eier: r.eier,
-      text: `${m.name} hat ${anzahl} ${anzahl === 1 ? 'Ei' : 'Eier'} gelegt. Sie liegen im Bruthaus und müssen binnen ${BRUT.lagerWochen} Wochen ins Nest.`,
-    },
-  };
 }
 
 // ---------------------------------------------------------------- Eier: ausbrüten oder abgeben
@@ -260,27 +255,12 @@ export function eiPreis(stand: Spielstand, eiId: string): number {
   return Math.round(grund * MARKT.eiFaktor * (1 + Math.min(MARKT.eiTitelMax, MARKT.eiJeTitel * titel)) * erloesFaktor(stand));
 }
 
+/** Prüft die Abgabe eines Eis an einen Halter (`gibEiAb`); liefert den Grund oder `null`. */
 export function pruefeEiAbgabe(stand: Spielstand, eiId: string): string | null {
   return stand.eier[eiId] ? null : 'Dieses Ei gibt es nicht mehr.';
 }
 
-/** Gibt ein Ei an den Verband ab (kleiner Erlös). Auch Eier im Nest lassen sich abgeben. */
-export function gibEiAb(stand: Spielstand, eiId: string): { stand: Spielstand; erloes: number } {
-  const e = ei(stand, eiId);
-  const erloes = eiPreis(stand, eiId);
-  const { [e.id]: _, ...eier } = stand.eier;
-  return {
-    stand: {
-      ...stand,
-      eier,
-      gestuet: { ...stand.gestuet, geld: stand.gestuet.geld + erloes },
-      tagewerke: { ...stand.tagewerke, geplant: stand.tagewerke.geplant.filter((t) => t.ziel !== eiId) },
-    },
-    erloes,
-  };
-}
-
-// ---------------------------------------------------------------- Schlupf und Verfall
+// ---------------------------------------------------------------- Schlupf
 
 /** Verbandskennzeichen aus Gestüt-Kürzel und laufender Nummer, z. B. „AS-17“. */
 export function kennzeichenFuer(stand: Spielstand, id: string): string {
@@ -289,22 +269,19 @@ export function kennzeichenFuer(stand: Spielstand, id: string): string {
 
 /**
  * Wochenwechsel im Bruthaus: Eier im Nest schlüpfen nach der Brutdauer (Geschlecht nach Bruttemperatur,
- * inkl. Umkehr), ungebrütete Eier verfallen nach zwei Wochen. Schlüpflinge bleiben im Nest.
+ * inkl. Umkehr). Schlüpflinge bleiben im Nest. Ungebrütete Eier, die nächste Woche an einen Halter gehen, werden
+ * angekündigt (die Abgabe selbst übernimmt `halterWoche`).
  */
 export function brutWoche(stand: Spielstand, zufall: Zufall): { stand: Spielstand; ereignisse: Ereignis[] } {
   let s = stand;
   const ereignisse: Ereignis[] = [];
   const eier = Object.values(s.eier).sort((a, b) => idNummer(a.id) - idNummer(b.id));
   const mutterName = (e: Ei) => s.drachen[e.mutter]?.rufname ?? e.mutter;
+  const befund = geraeteAmEi(s);
   for (const e of eier) {
     if (e.zustand === 'gelagert') {
-      const alter = s.woche - e.gelegt;
-      if (alter >= BRUT.lagerWochen) {
-        const { [e.id]: _, ...rest } = s.eier;
-        s = { ...s, eier: rest };
-        ereignisse.push({ art: 'eiVerfallen', text: `Ein ungebrütetes Ei von ${mutterName(e)} ist verdorben.` });
-      } else if (alter === BRUT.lagerWochen - 1) {
-        ereignisse.push({ art: 'warnung', text: `Ein Ei von ${mutterName(e)} verdirbt nächste Woche, wenn es nicht ins Nest kommt.` });
+      if (s.woche - e.gelegt === BRUT.lagerWochen - 1) {
+        ereignisse.push({ art: 'warnung', text: `Ein Ei von ${mutterName(e)} geht nächste Woche an einen Halter, wenn es nicht ins Nest kommt.` });
       }
       continue;
     }
@@ -318,7 +295,8 @@ export function brutWoche(stand: Spielstand, zufall: Zufall): { stand: Spielstan
     }
     const { geschlecht, umgekehrt } = bestimmeGeschlecht(e.genom, temperatur, zufall);
     const kennzeichen = kennzeichenFuer(s, e.id);
-    const kind = schluepfling(e, { mutter: s.drachen[e.mutter], vater: s.drachen[e.vater] }, kennzeichen, geschlecht, umgekehrt, s.woche, zufall.abzweigen());
+    let kind = schluepfling(e, { mutter: s.drachen[e.mutter], vater: s.drachen[e.vater] }, kennzeichen, geschlecht, umgekehrt, s.woche, zufall.abzweigen());
+    if (befund.length > 0) kind = { ...kind, befund };
     s = mitDrache({ ...s, stammbaum: trageEin(s.stammbaum, kind.id, { mutter: e.mutter, vater: e.vater }) }, kind);
     for (const elternId of [e.mutter, e.vater]) {
       const el = s.drachen[elternId];
@@ -326,10 +304,13 @@ export function brutWoche(stand: Spielstand, zufall: Zufall): { stand: Spielstan
     }
     const geschlechtText = geschlecht === 'weiblich' ? 'ein Weibchen' : 'ein Männchen';
     ereignisse.push({ art: 'schlupf', text: `Im Bruthaus ist ${geschlechtText} geschlüpft (${kennzeichen}). Es wartet auf seinen Namen.`, drachenId: kind.id });
+    if (e.besonderheit) ereignisse.push({ art: 'mutation', text: `Etwas Besonderes bei ${kennzeichen}: ${e.besonderheit.text}`, drachenId: kind.id });
     s = schreibeBrief(s, {
       art: 'verband', absender: ABSENDER.verband, betreff: `Eintragung ${kennzeichen}`, drachenId: kind.id,
       text: `Der Schlüpfling von ${mutterName(e)} und ${s.drachen[e.vater]?.rufname ?? e.vater} ist unter dem Kennzeichen ${kennzeichen} `
-        + `ins Zuchtbuch eingetragen (${geschlecht === 'weiblich' ? 'Weibchen' : 'Männchen'}).\n\nBitte teilen Sie uns bei Gelegenheit seinen Namen mit.`,
+        + `ins Zuchtbuch eingetragen (${geschlecht === 'weiblich' ? 'Weibchen' : 'Männchen'}).`
+        + (e.besonderheit ? `\n\nBemerkenswert: ${e.besonderheit.text}` : '')
+        + '\n\nBitte teilen Sie uns bei Gelegenheit seinen Namen mit.',
     });
   }
   return { stand: s, ereignisse };

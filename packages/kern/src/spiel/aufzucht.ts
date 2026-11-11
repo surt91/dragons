@@ -5,7 +5,7 @@
  * - Futterpläne liefern Nährstoffe; Mangel bremst, im kritischen Wachstumsfenster
  *   (Schlüpfling, Jungdrache) sinkt die Endgröße dauerhaft. Überschuss macht dick.
  * - Training nach Plan (Wochenprogramm durch Personal) bringt auch etwas Erfahrung; selbst trainieren
- *   (Tagewerk) ist eine zusätzliche, etwas schwächere Einheit.
+ *   (Schwerpunkt der Zuwendung) ist eine zusätzliche, etwas schwächere Einheit.
  */
 import type { Phaenotyp } from '../genetik/phaenotyp.ts';
 import { AUFNAHME, AUFZUCHT, BEDARF, FUTTER, NAEHRSTOFF_JE_ATTRIBUT, TRAINING } from './daten/aufzucht.ts';
@@ -88,7 +88,7 @@ export function trainingsSchritt(
 }
 
 /**
- * Selbst trainieren (Tagewerk): eine zusätzliche Trainingseinheit mit verringerter Wirkung
+ * Selbst trainieren (Schwerpunkt der Zuwendung): eine zusätzliche Trainingseinheit mit verringerter Wirkung
  * (`anteil`, etwa 0,7 einer Woche mit Coach), etwas Erschöpfung und Erfahrung.
  */
 export function trainiereSelbst(d: Drache, disziplin: Disziplin, phase: Lebensphase, ph: Phaenotyp, anteil: number, erschoepfung: number, erfahrung: number): Drache {

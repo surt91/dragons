@@ -1,10 +1,14 @@
 import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import {
-  type ArtId, type Drache, KORRIDOR, NPC_ARTWERTE, NPC_FELD, REFERENZ_AUSSEHEN, SLICE_ARTEN, type Spielstand, type Veranstaltung,
-  auspraegung, basiswert, beendeWoche, bereiteStartVor, coachP, erzeugeZufall, gegnerfeld, gestundeteGebuehr, korridor,
-  korridorEinfluesse, kalender, neuesSpiel, pokale, pruefeStart, rennwert, setzeAssistenzmodus, setzeGenotyp, standardtreue,
-  stallDrachen, startaussicht, veranstaltung, veranstaltungenInWoche, werteStartAus,
+  ARTKLASSEN, type ArtId, type Drache, FESTTAGE, IDEALSTANDARD, KORRIDOR, LIGEN, MEISTERSCHAFT, NPC_ARTWERTE, NPC_FELD, NPC_TAGESFORM,
+  REFERENZ_AUSSEHEN, RIVALEN_GESTUETE, SLICE_ARTEN, type Spielstand, type Veranstaltung, WOCHEN_JE_JAHR, anschlagbrett,
+  auspraegung, ausdruecken, basiswert, beendeWoche, bereiteStartVor, coachP, erzeugeGruender, erzeugeZufall, festtag,
+  festtagInWoche, festtagVorschau, festtageImJahr, gegnerfeld, genotyp, gestundeteGebuehr, kalender, kalenderVorschau,
+  korridor, korridorEinfluesse, letzteBegegnung, naechsterFesttag, nennungen, neuesSpiel, pokale, pruefeFuehrung,
+  pruefeSelbstFuehren, pruefeStart, rassestandard, rennwert, schauIdealwert, setzeAssistenzmodus, setzeFuehrung,
+  setzeGenotyp, stallDrachen, standardtreue, standardvergleich, startaussicht, startvorbereitung, veranstaltung,
+  veranstaltungenInWoche, vergleicheAussehen, werteStartAus, artklasse, veranstaltungFuer,
 } from '../../src/index.ts';
 import { erzeugeWildDrache } from '../../src/spiel/erzeugung.ts';
 import { aendereDrache, fuegeTierHinzu, leeresGestuet, tiefFrieren } from './hilfen.ts';
@@ -15,11 +19,12 @@ function wocheMit(disziplin: 'schau' | 'rennen', ab = 0): number {
   throw new Error('keine Veranstaltung');
 }
 
-function rennen(woche = wocheMit('rennen')) {
-  return veranstaltungenInWoche(woche).find((v) => v.disziplin === 'rennen')!;
+/** Dorfrennen (bzw. eine andere Liga) eines Festtags. */
+function rennen(woche = wocheMit('rennen'), liga: Veranstaltung['liga'] = 'dorf') {
+  return veranstaltungenInWoche(woche).find((v) => v.disziplin === 'rennen' && v.liga === liga)!;
 }
 
-/** Gestüt mit Wyvern-Renntieren unterschiedlicher Stärke in einer Rennwoche. */
+/** Gestüt mit Wyvern-Renntieren unterschiedlicher Stärke in einer Festtagswoche. */
 function rennstall(seed = 1) {
   const woche = wocheMit('rennen');
   let s: Spielstand = { ...leeresGestuet(seed), woche };
@@ -32,31 +37,253 @@ function rennstall(seed = 1) {
   return { s, ids, v: rennen(woche) };
 }
 
-describe('Kalender', () => {
-  it('Schauen und Rennen übers Jahr, im Sommer Regionalturniere mit höherem Preisgeld', () => {
-    const jahr = Array.from({ length: 24 }, (_, w) => veranstaltungenInWoche(w)).flat();
-    expect(jahr.filter((v) => v.disziplin === 'schau').length).toBeGreaterThanOrEqual(8);
-    expect(jahr.filter((v) => v.disziplin === 'rennen').length).toBeGreaterThanOrEqual(8);
-    for (const v of jahr) {
-      expect(veranstaltung(v.id)).toEqual(v);
-      expect(v.liga).toBe(kalender(v.woche).jahreszeit === 'sommer' ? 'regional' : 'dorf');
+/** Mit Messstand: Die Startaussicht zeigt die eigenen Zahlen. */
+function gemessen(s: Spielstand): Spielstand {
+  return { ...s, geraete: [...s.geraete, 'messstand'] };
+}
+
+const voll = (d: Drache, e: number) => Object.fromEntries(Object.keys(d.entwicklung).map((k) => [k, e])) as Drache['entwicklung'];
+
+/** Drache mit voller Entwicklung und Spitzengenen bzw. kaum entwickelt (für klare Abstände). */
+function starkUndSchwach(s: Spielstand, ids: readonly string[]): Spielstand {
+  let stark = s.drachen[ids[0]!]!;
+  for (const l of ['SPD', 'AGI', 'END']) stark = { ...stark, genom: setzeGenotyp(stark.genom, l, ['h5', 'h5']) };
+  stark = { ...stark, entwicklung: voll(stark, 1) };
+  const schwach = { ...s.drachen[ids[1]!]!, entwicklung: voll(stark, 0.1) };
+  return { ...s, drachen: { ...s.drachen, [stark.id]: stark, [schwach.id]: schwach } };
+}
+
+const quantil = (xs: readonly number[], p: number) => [...xs].sort((a, b) => a - b)[Math.floor((xs.length - 1) * p)]!;
+
+describe('Saisonkalender: acht Festtage, drei Ligen', () => {
+  const jahr = festtageImJahr(1);
+
+  it('Festtage in den Wochen 2, 5, 8, 11, 14, 17, 20, 23; je Liga Schau und Rennen, alle Ligen ganzjährig', () => {
+    expect(jahr.map((f) => f.wocheImJahr)).toEqual([2, 5, 8, 11, 14, 17, 20, 23]);
+    expect(jahr.map((f) => kalender(f.woche).jahreszeit)).toEqual(['fruehling', 'fruehling', 'sommer', 'sommer', 'herbst', 'herbst', 'winter', 'winter']);
+    for (const f of jahr) {
+      // Je Liga ein Rennen und die Schau: offene Klasse bzw. je Art eine Artklasse.
+      expect(f.veranstaltungen).toHaveLength(f.klasse === 'offen' ? 6 : 3 * (1 + ARTKLASSEN.length));
+      for (const liga of ['dorf', 'regional', 'koeniglich'] as const) {
+        for (const disziplin of ['schau', 'rennen'] as const) {
+          const alle = f.veranstaltungen.filter((x) => x.liga === liga && x.disziplin === disziplin);
+          expect(alle).toHaveLength(disziplin === 'schau' && f.klasse === 'art' ? ARTKLASSEN.length : 1);
+          for (const v of alle) {
+            expect(v.festtag).toBe(f.id);
+            expect(v.rufMindestens).toBe(LIGEN[liga].rufMindestens);
+            expect(veranstaltung(v.id)).toEqual(v);
+          }
+        }
+      }
+      expect(festtag(f.id)).toEqual(f);
+      expect(festtagInWoche(f.woche)).toEqual(f);
+      expect(veranstaltungenInWoche(f.woche)).toEqual(f.veranstaltungen);
     }
-    const dorf = jahr.find((v) => v.liga === 'dorf')!;
-    const regional = jahr.find((v) => v.liga === 'regional')!;
-    expect(regional.preisgeld[0]).toBeGreaterThan(dorf.preisgeld[0]!);
+    // Zwischen den Festtagen gibt es keine Veranstaltungen.
+    expect(veranstaltungenInWoche(2)).toEqual([]);
+    expect(festtagInWoche(23)).toBeNull();
     expect(() => veranstaltung('J1-W1-kampf')).toThrow();
+    expect(() => veranstaltung('J1-W3-dorf-schau')).toThrow();
+    expect(() => veranstaltung('J1-W8-schau')).toThrow();
+    expect(() => festtag('J1-W3')).toThrow(/Festtag/);
+  });
+
+  it('Schau wechselt zwischen Artklassen und offener Klasse, das Rennen das Streckenprofil; an Artklassen-Festtagen hat jede Art ihre Schau', () => {
+    expect(jahr.map((f) => f.klasse)).toEqual(['art', 'offen', 'art', 'offen', 'art', 'offen', 'art', 'offen']);
+    for (let i = 1; i < jahr.length; i++) expect(jahr[i]!.strecke).not.toBe(jahr[i - 1]!.strecke);
+    for (const f of [1, 2, 3].flatMap((j) => festtageImJahr(j))) {
+      expect(f.artklassen).toEqual(f.klasse === 'art' ? ARTKLASSEN : []);
+      for (const liga of ['dorf', 'regional', 'koeniglich'] as const) {
+        for (const art of SLICE_ARTEN) {
+          const v = artklasse(f, liga, art);
+          if (f.klasse === 'offen') expect(v).toBeNull();
+          else expect(v).toMatchObject({ klasse: art, liga, disziplin: 'schau', id: `${f.id}-${liga}-schau-${art}` });
+        }
+        expect(artklasse(f, liga, null)).toBeNull();
+      }
+    }
+    expect(jahr[0]!.veranstaltungen.find((v) => v.klasse === 'glutdrache' && v.liga === 'dorf')!.name).toBe('Frühlingsfest: Dorfschau (Glutdrache)');
+    expect(jahr[1]!.veranstaltungen.find((v) => v.disziplin === 'schau' && v.liga === 'dorf')!.name).toBe('Blütenfest: Dorfschau (offene Klasse)');
+  });
+
+  it('jeder reinrassige Drache hat an jedem Festtag eine Schau (Klasse seiner Art, Feld seiner Art); Mischlinge nur in der offenen Klasse', () => {
+    let s: Spielstand = leeresGestuet(5);
+    const ids: Record<string, string> = {};
+    for (const art of SLICE_ARTEN) {
+      const r = fuegeTierHinzu(s, { art, geschlecht: 'weiblich' });
+      s = r.stand;
+      ids[art] = r.id;
+    }
+    const misch = fuegeTierHinzu(s, { art: 'funkendrache', geschlecht: 'maennlich' });
+    s = aendereDrache(misch.stand, misch.id, { artanteile: { funkendrache: 0.5, glutdrache: 0.5 } });
+    for (const f of [1, 2].flatMap((j) => festtageImJahr(j))) {
+      const t = { ...s, woche: f.woche };
+      for (const art of SLICE_ARTEN) {
+        const v = veranstaltungFuer(t, f.id, 'dorf', 'schau', ids[art]!)!;
+        expect(v.klasse).toBe(f.klasse === 'art' ? art : 'offen');
+        expect(pruefeStart(t, v.id, ids[art]!)).toBeNull();
+        if (f.klasse === 'art') {
+          expect(gegnerfeld(t.zufall.seed, v).every((g) => g.art === art)).toBe(true);
+          const fremd = SLICE_ARTEN.find((a) => a !== art)!;
+          expect(pruefeStart(t, artklasse(f, 'dorf', fremd)!.id, ids[art]!)).toMatch(/startet in der Artklasse/);
+        }
+      }
+      const vm = veranstaltungFuer(t, f.id, 'dorf', 'schau', misch.id);
+      if (f.klasse === 'art') {
+        expect(vm).toBeNull();
+        expect(pruefeStart(t, artklasse(f, 'dorf', 'funkendrache')!.id, misch.id)).toMatch(/Mischling/);
+      } else {
+        expect(pruefeStart(t, vm!.id, misch.id)).toBeNull();
+      }
+      expect(veranstaltungFuer(t, f.id, 'dorf', 'rennen', misch.id)!.disziplin).toBe('rennen');
+    }
+  });
+
+  it('Preisgeld wächst mit der Liga; Meisterschaft in Woche 11 mit Preisgeld mal 1,5', () => {
+    const fest = jahr[0]!;
+    const preis = (liga: Veranstaltung['liga']) => fest.veranstaltungen.find((v) => v.liga === liga)!.preisgeld[0]!;
+    expect(preis('dorf')).toBe(LIGEN.dorf.preisgeld[0]);
+    expect(preis('regional')).toBe(LIGEN.regional.preisgeld[0]);
+    expect(preis('koeniglich')).toBe(LIGEN.koeniglich.preisgeld[0]);
+    expect(preis('dorf')).toBeLessThan(preis('regional'));
+    expect(preis('regional')).toBeLessThan(preis('koeniglich'));
+    const meister = jahr.find((f) => f.meisterschaft)!;
+    expect(meister.wocheImJahr).toBe(11);
+    expect(FESTTAGE.filter((f) => f.meisterschaft)).toHaveLength(1);
+    for (const v of meister.veranstaltungen) {
+      expect(v.meisterschaft).toBe(true);
+      expect(v.preisgeld).toEqual(LIGEN[v.liga].preisgeld.map((x) => Math.round(x * MEISTERSCHAFT.preisgeldFaktor)));
+    }
+    expect(jahr.filter((f) => !f.meisterschaft).flatMap((f) => f.veranstaltungen).every((v) => !v.meisterschaft)).toBe(true);
+  });
+
+  it('Vorschau: nächster Festtag, die nächsten Festtage, Veranstaltungen der nächsten Wochen', () => {
+    const s = leeresGestuet();
+    expect(naechsterFesttag(0).wocheImJahr).toBe(2);
+    expect(naechsterFesttag(1).wocheImJahr).toBe(2);
+    expect(naechsterFesttag(2).wocheImJahr).toBe(5);
+    expect(naechsterFesttag(23)).toMatchObject({ jahr: 2, wocheImJahr: 2 });
+    expect(festtagVorschau({ ...s, woche: 22 }, 3).map((f) => f.id)).toEqual(['J1-W23', 'J2-W2', 'J2-W5']);
+    // Woche 1–6: Frühlingsfest (Artklassen, 12) und Blütenfest (offene Klasse, 6).
+    expect(kalenderVorschau(s, 6)).toHaveLength(18);
+    const brett = anschlagbrett(s);
+    expect(brett.heute).toBe(false);
+    expect(brett.festtag.id).toBe('J1-W2');
+    expect(brett.eintraege).toHaveLength(12);
+    // Ruf 10: Nur die Dorfliga ist offen (drei Artklassen und das Rennen).
+    expect(brett.eintraege.filter((e) => e.zugang === null).map((e) => e.veranstaltung.liga)).toEqual(['dorf', 'dorf', 'dorf', 'dorf']);
+    expect(brett.eintraege.every((e) => e.rufHinweis === null)).toBe(true);
+    expect(anschlagbrett({ ...s, gestuet: { ...s.gestuet, ruf: 30 } }).eintraege.find((e) => e.veranstaltung.liga === 'dorf')!.rufHinweis)
+      .toMatch(/nur bis Ruf 25 bekannter – mehr Ruf bringt erst die Regionalliga/);
+    expect(brett.nennungen).toMatchObject({ frei: 3, selbstGefuehrt: null });
+  });
+});
+
+describe('Idealstandard (ADR 0011)', () => {
+  const wildtiere = (art: ArtId, n: number, seed: number) => {
+    const z = erzeugeZufall(seed);
+    return Array.from({ length: n }, (_, i) => {
+      const ind = erzeugeGruender(art, z, { id: `W${i}` });
+      return ausdruecken(ind.genom, { musterSeed: ind.musterSeed }).aussehen;
+    });
+  };
+
+  it('Wildtiere erreichen etwa 50 / 56 / 64 % Standardtreue (5 % / Median / 95 %), je Art', () => {
+    for (const art of SLICE_ARTEN) {
+      // Große Stichprobe mit festem Seed: die Quantile liegen auf ± 3 Punkte am Ziel.
+      const treue = wildtiere(art, 1500, 4711).map((a) => standardtreue(a, art));
+      expect(Math.abs(quantil(treue, 0.05) - 50), `${art} 5 %`).toBeLessThanOrEqual(3);
+      expect(Math.abs(quantil(treue, 0.5) - 56), `${art} Median`).toBeLessThanOrEqual(3);
+      expect(Math.abs(quantil(treue, 0.95) - 64), `${art} 95 %`).toBeLessThanOrEqual(3);
+      // Kaum ein Wildtier kommt über 80 %.
+      expect(treue.filter((x) => x >= 80).length / treue.length).toBeLessThan(0.01);
+    }
+  });
+
+  it('eine durchgezüchtete Linie erreicht fast 100 %; das typische Aussehen der Art ist kein Ideal', () => {
+    for (const art of SLICE_ARTEN) {
+      const st = rassestandard(art);
+      expect(standardtreue(st.ideal, art)).toBe(100);
+      expect(standardtreue(st.ideal, 'offen')).toBe(100);
+      expect(standardtreue(REFERENZ_AUSSEHEN[art], art)).toBeLessThan(70);
+      // Wildtiere mit allen Ideal-Allelen reinerbig (ohne die übrigen Anlagen anzufassen).
+      const z = erzeugeZufall(5);
+      for (let i = 0; i < 20; i++) {
+        let { genom, musterSeed } = erzeugeGruender(art, z, { id: `L${i}` });
+        for (const [locus, allel] of Object.entries(IDEALSTANDARD[art]!.ideal)) genom = setzeGenotyp(genom, locus, [allel, allel]);
+        expect(standardtreue(ausdruecken(genom, { musterSeed }).aussehen, art)).toBeGreaterThanOrEqual(92);
+      }
+    }
+  });
+
+  it('sieben Zuchtziele je Art, zwei bis drei davon rezessiv, die übrigen bei Mischerbigen sichtbar; die Arten bleiben erkennbar', () => {
+    for (const art of SLICE_ARTEN) {
+      const st = rassestandard(art);
+      expect(st.idealstandard).toBe(true);
+      expect(st.name).toMatch(/^Standard /);
+      const ziele = st.merkmale.filter((m) => m.zuchtziel);
+      expect(ziele).toHaveLength(7);
+      const rezessiv = ziele.filter((m) => m.erbgang === 'rezessiv').length;
+      expect(rezessiv).toBeGreaterThanOrEqual(2);
+      expect(rezessiv).toBeLessThanOrEqual(3);
+      for (const m of st.merkmale) {
+        expect(m.name.length).toBeGreaterThan(2);
+        expect(m.ideal.length).toBeGreaterThan(1);
+      }
+      // Körperbau, Hörner und Kopf bleiben die der Art.
+      expect(st.ideal.bauplan).toBe(REFERENZ_AUSSEHEN[art].bauplan);
+      expect(st.ideal.hornTyp).toBe(REFERENZ_AUSSEHEN[art].hornTyp);
+      expect(st.ideal.kopfTyp).toBe(REFERENZ_AUSSEHEN[art].kopfTyp);
+      // Das Ideal einer Art erfüllt den Standard einer anderen nur schlecht.
+      for (const andere of SLICE_ARTEN.filter((x) => x !== art)) expect(standardtreue(st.ideal, andere)).toBeLessThan(55);
+    }
+    expect(rassestandard('funkendrache').merkmale.find((m) => m.merkmal === 'farbton')).toMatchObject({ name: 'Grundton', ideal: 'Bernstein', erbgang: 'intermediaer' });
+  });
+
+  it('Ideal-Allele sind im Wildbestand nur mäßig häufig: Ein Gründerpaar trägt praktisch nie alle', () => {
+    for (const art of SLICE_ARTEN) {
+      const z = erzeugeZufall(21);
+      let alle = 0;
+      for (let i = 0; i < 300; i++) {
+        const a = erzeugeGruender(art, z, { id: 'A' }).genom;
+        const b = erzeugeGruender(art, z, { id: 'B' }).genom;
+        const traegt = (g: typeof a, locus: string, allel: string) => genotyp(g, locus).includes(allel);
+        if (Object.entries(IDEALSTANDARD[art]!.ideal).every(([l, al]) => traegt(a, l, al) || traegt(b, l, al))) alle++;
+      }
+      expect(alle / 300).toBeLessThan(0.05);
+    }
+  });
+
+  it('Standardvergleich zeigt nur, was man sieht: verdeckte Träger eines rezessiven Ideal-Allels sehen aus wie Nicht-Träger', () => {
+    const s = neuesSpiel(3);
+    const d = stallDrachen(s)[0]!;
+    const mit = (allele: string[]) => aendereDrache(s, d.id, { genom: setzeGenotyp(d.genom, 'DORS', allele) });
+    const ohne = standardvergleich(mit(['stacheln', 'stacheln']), d.id);
+    const traeger = standardvergleich(mit(['stacheln', 'keine']), d.id);
+    const glatt = standardvergleich(mit(['keine', 'keine']), d.id);
+    expect(traeger).toEqual(ohne);
+    expect(ohne.art).toBe('funkendrache');
+    expect(ohne.merkmale.find((m) => m.merkmal === 'rueckenTyp')).toMatchObject({ wert: 'Stacheln', ideal: 'glatt', stufe: 'abweichend', treffer: 0, erbgang: 'rezessiv' });
+    expect(glatt.merkmale.find((m) => m.merkmal === 'rueckenTyp')).toMatchObject({ wert: 'glatt', stufe: 'erfuellt', treffer: 1 });
+    expect(glatt.standardtreue).toBeGreaterThan(ohne.standardtreue);
+    expect(glatt.erfuellt).toBe(ohne.erfuellt + 1);
+    expect(ohne.zuchtziele).toBe(7);
+    // Intermediäre Merkmale: Mischerbige liegen sichtbar dazwischen.
+    const ton = (allele: string[]) => standardvergleich(aendereDrache(s, d.id, { genom: setzeGenotyp(d.genom, 'HUE', allele) }), d.id)
+      .merkmale.find((m) => m.merkmal === 'farbton')!;
+    expect(ton(['gold', 'gold']).wert).toBe('Gold');
+    expect(ton(['gold', 'bernstein']).wert).toBe('zwischen Bernstein und Gold');
+    expect(ton(['bernstein', 'bernstein'])).toMatchObject({ wert: 'Bernstein', stufe: 'erfuellt' });
+    expect(ton(['gold', 'bernstein']).treffer).toBeGreaterThan(ton(['gold', 'gold']).treffer);
+    // Albinos treffen keinen Grundton.
+    const albino = standardvergleich(aendereDrache(s, d.id, { genom: setzeGenotyp(d.genom, 'ALB', ['a', 'a']) }), d.id);
+    expect(albino.merkmale.find((m) => m.merkmal === 'farbton')).toMatchObject({ wert: 'weiß (ohne Farbe)', treffer: 0 });
+    // Auch ohne eigenen Drachen (Zuchtbuch, Händler): der Idealdrache erfüllt alle Zuchtziele.
+    for (const art of SLICE_ARTEN) expect(vergleicheAussehen(rassestandard(art).ideal, art)).toMatchObject({ art, standardtreue: 100, erfuellt: 7, zuchtziele: 7 });
   });
 });
 
 describe('Basiswert und Korridor', () => {
-  it('Rassestandard: das typische Aussehen erfüllt den eigenen Standard voll', () => {
-    for (const art of ['glutdrache', 'wyvern', 'funkendrache'] as const) {
-      expect(standardtreue(REFERENZ_AUSSEHEN[art], art)).toBe(100);
-      expect(standardtreue(REFERENZ_AUSSEHEN[art], 'offen')).toBe(100);
-    }
-    expect(standardtreue(REFERENZ_AUSSEHEN.wyvern, 'glutdrache')).toBeLessThan(60);
-  });
-
   it('Korridor: Schau ±8 %, Rennen ±15 %; Bindungsstufe verschiebt nur die Obergrenze', () => {
     expect(korridor('schau', 100, 20)).toEqual({ min: 92, max: 108 });
     expect(korridor('rennen', 100, 49)).toEqual({ min: 85, max: 115 });
@@ -93,10 +320,22 @@ describe('Basiswert und Korridor', () => {
     expect(basiswert(schnell, v, s.woche).basiswert).toBeGreaterThan(basiswert(d, v, s.woche).basiswert);
     expect(basiswert({ ...d, erschoepfung: 1 }, v, s.woche).basiswert).toBeLessThan(basiswert(d, v, s.woche).basiswert);
   });
+
+  it('die Schau altert: Ab dem 8. Lebensjahr sinkt auch der Schau-Basiswert (ADR 0011)', () => {
+    const s = neuesSpiel(4);
+    const d = stallDrachen(s)[0]!;
+    const v = veranstaltungenInWoche(1).find((x) => x.disziplin === 'schau' && x.liga === 'dorf')!;
+    const imAlter = (jahre: number) => basiswert({ ...d, geschluepft: s.woche - jahre * WOCHEN_JE_JAHR }, v, s.woche);
+    expect(imAlter(3).alter).toBe(1);
+    expect(imAlter(6).basiswert).toBe(imAlter(3).basiswert);
+    expect(imAlter(10).alter).toBeLessThan(1);
+    expect(imAlter(10).basiswert).toBeLessThan(imAlter(3).basiswert);
+    expect(imAlter(10).basiswert / imAlter(3).basiswert).toBeCloseTo(imAlter(10).alter, 2);
+  });
 });
 
-describe('Starts', () => {
-  it('Nennung: Startgebühr, Vorbereitung fürs Minispiel, Nennungslimit 3', () => {
+describe('Starts und Nennungen je Festtag', () => {
+  it('Nennung: Startgebühr, Vorbereitung fürs Minispiel; höchstens drei Starts je Festtag, je Drache einer', () => {
     const { s, ids, v } = rennstall();
     let t = s;
     const r = bereiteStartVor(t, v.id, ids[0]!);
@@ -104,28 +343,49 @@ describe('Starts', () => {
     expect(t.gestuet.geld).toBe(s.gestuet.geld - v.startgebuehr);
     const vb = r.vorbereitung;
     expect(vb.gegner).toHaveLength(7);
+    // Vor dem Start sieht man von den Gegnern nur Name, Gestüt und Art (und frühere Begegnungen).
+    expect(Object.keys(vb.gegner[0]!).sort()).toEqual(['art', 'bekannt', 'bekanntText', 'gestuet', 'name']);
     expect(vb.werte).toHaveProperty('geschwindigkeit');
     expect(vb.korridor.min).toBeLessThan(vb.basiswert);
     expect(vb.korridor.max).toBeGreaterThan(vb.basiswert);
-    expect(vb.coach).toMatchObject({ skill: 0, erwartungP: 0.3 });
+    expect(vb.fuehrung).toBe('selbst');
+    expect(vb.start).toMatchObject({ fuehrung: 'selbst', festtag: v.festtag });
+    expect(vb.personal).toMatchObject({ name: 'Stallbursche Jost', skill: 0, erwartungP: 0.4 });
+    expect(vb.gemessen).toBe(false);
     expect(vb.drache.aussehen.bauplan).toBe('wyvern');
     expect(pruefeStart(t, v.id, ids[0]!)).toMatch(/bereits/);
-    t = bereiteStartVor(t, v.id, ids[1]!).stand;
+    // Je Drache ein Start je Festtag – auch nicht in einer anderen Veranstaltung des Tages.
+    const regional = rennen(s.woche, 'regional');
+    expect(pruefeStart({ ...t, gestuet: { ...t.gestuet, ruf: 30 } }, regional.id, ids[0]!)).toMatch(/an diesem Festtag bereits/);
+    const zweiter = bereiteStartVor(t, v.id, ids[1]!);
+    expect(zweiter.vorbereitung.fuehrung).toBe('personal');
+    t = zweiter.stand;
     t = bereiteStartVor(t, v.id, ids[2]!).stand;
-    expect(pruefeStart(t, v.id, ids[3]!)).toMatch(/Höchstens 3/);
+    expect(pruefeStart(t, v.id, ids[3]!)).toMatch(/Höchstens 3 Starts je Festtag/);
     expect(() => bereiteStartVor(t, v.id, ids[3]!)).toThrow();
+    // Am nächsten Festtag ist wieder alles frei.
+    const naechster = rennen(wocheMit('rennen', s.woche + 1));
+    expect(pruefeStart({ ...t, woche: naechster.woche }, naechster.id, ids[3]!)).toBeNull();
+    expect(nennungen(t, v.festtag)).toMatchObject({ frei: 0, selbstGefuehrt: ids[0] });
   });
 
-  it('nur Halbstarke und Ältere, keine Ruheständler, nur in der Woche der Veranstaltung, Liga nach Ruf', () => {
+  it('nur Halbstarke und Ältere, keine Ruheständler, nur in der Woche der Veranstaltung, Liga nach Ruf, Artklasse nur für die Art', () => {
     const { s, v, ids } = rennstall();
     expect(pruefeStart(aendereDrache(s, ids[0]!, { status: 'ruhestand' }), v.id, ids[0]!)).toMatch(/Ruhestand/);
     const jung = fuegeTierHinzu(s, { geschlecht: 'weiblich', alter: 4 });
     expect(pruefeStart(jung.stand, v.id, jung.id)).toMatch(/zu jung/);
     const spaeter = rennen(wocheMit('rennen', v.woche + 1));
     expect(pruefeStart(s, spaeter.id, Object.keys(s.drachen)[0]!)).toMatch(/nicht in dieser Woche/);
-    const sommer = veranstaltungenInWoche(8).find((x) => x.liga === 'regional')!;
-    const imSommer = fuegeTierHinzu({ ...leeresGestuet(), woche: 8 }, { geschlecht: 'weiblich' });
-    expect(pruefeStart(imSommer.stand, sommer.id, imSommer.id)).toMatch(/Ruf/);
+    const regional = rennen(s.woche, 'regional');
+    expect(pruefeStart(s, regional.id, ids[0]!)).toMatch(/Ruf von 25/);
+    expect(pruefeStart({ ...s, gestuet: { ...s.gestuet, ruf: 25 } }, regional.id, ids[0]!)).toBeNull();
+    const koeniglich = rennen(s.woche, 'koeniglich');
+    expect(pruefeStart({ ...s, gestuet: { ...s.gestuet, ruf: 59 } }, koeniglich.id, ids[0]!)).toMatch(/Ruf von 60/);
+    expect(pruefeStart({ ...s, gestuet: { ...s.gestuet, ruf: 60 } }, koeniglich.id, ids[0]!)).toBeNull();
+    // Woche 1 (Frühlingsfest): Artklasse Funkendrache – Wyvern nur in der offenen Klasse.
+    const artklasse = veranstaltungenInWoche(s.woche).find((x) => x.disziplin === 'schau' && x.liga === 'dorf')!;
+    expect(artklasse.klasse).toBe('funkendrache');
+    expect(pruefeStart(s, artklasse.id, ids[0]!)).toMatch(/Artklasse/);
   });
 
   it('p = 0 landet am unteren, p = 1 am oberen Korridorrand; Preisgeld und Ruf nach Platz', () => {
@@ -141,6 +401,7 @@ describe('Starts', () => {
     const e = r.ergebnis;
     expect(e.rangliste).toHaveLength(8);
     expect(e.rangliste.filter((x) => x.ergebnis > e.ergebnis)).toHaveLength(e.platz - 1);
+    expect(e).toMatchObject({ liga: 'dorf', disziplin: 'rennen', veranstaltung: v.name, festtag: v.festtag, fuehrung: 'selbst', meisterschaft: false });
     expect(e.preisgeld).toBe(v.preisgeld[e.platz - 1] ?? 0);
     expect(r.stand.gestuet.geld).toBe(a.stand.gestuet.geld + e.preisgeld);
     expect(r.stand.wettbewerb.offeneStarts).toHaveLength(0);
@@ -154,41 +415,39 @@ describe('Starts', () => {
     for (const l of ['SPD', 'AGI', 'END', 'NERV', 'MUSK', 'LUNG']) {
       stark = { ...stark, genom: setzeGenotyp(stark.genom, l, l.length === 3 ? ['h5', 'h5'] : ['m++', 'm++']) };
     }
-    stark = { ...stark, entwicklung: Object.fromEntries(Object.keys(stark.entwicklung).map((k) => [k, 1])) as typeof stark.entwicklung };
-    const schwach = { ...s.drachen[ids[1]!]!, entwicklung: Object.fromEntries(Object.keys(stark.entwicklung).map((k) => [k, 0.1])) as typeof stark.entwicklung };
-    let t: Spielstand = { ...s, drachen: { ...s.drachen, [stark.id]: stark, [schwach.id]: schwach } };
+    stark = { ...stark, entwicklung: voll(stark, 1) };
+    const schwach = { ...s.drachen[ids[1]!]!, entwicklung: voll(stark, 0.1) };
+    const t: Spielstand = { ...s, drachen: { ...s.drachen, [stark.id]: stark, [schwach.id]: schwach } };
     const gegner = gegnerfeld(t.zufall.seed, v);
+    // Die Bedingung der Garantie: Untergrenze über der Obergrenze aller Gegner (Tagesform eingeschlossen).
     const a = bereiteStartVor(t, v.id, stark.id);
-    expect(a.vorbereitung.korridor.min).toBeGreaterThan(Math.max(...gegner.map((g) => g.ergebnis)));
-    t = a.stand;
-    const sieg = werteStartAus(t, a.vorbereitung.start.id, 0);
+    expect(a.vorbereitung.korridor.min).toBeGreaterThan(Math.max(...gegner.map((g) => g.korridor.max)));
+    const sieg = werteStartAus(a.stand, a.vorbereitung.start.id, 0);
     expect(sieg.ergebnis.platz).toBe(1);
     expect(sieg.stand.drachen[stark.id]!.titel).toHaveLength(1);
     expect(sieg.stand.gestuet.ruf).toBeGreaterThan(t.gestuet.ruf);
-    const b = bereiteStartVor(sieg.stand, v.id, schwach.id);
-    expect(b.vorbereitung.korridor.max).toBeLessThan(Math.min(...gegner.map((g) => g.ergebnis)));
-    expect(werteStartAus(b.stand, b.vorbereitung.start.id, 1).ergebnis.platz).toBe(9);
+    const b = bereiteStartVor(t, v.id, schwach.id);
+    expect(b.vorbereitung.korridor.max).toBeLessThan(Math.min(...gegner.map((g) => g.korridor.min)));
+    expect(werteStartAus(b.stand, b.vorbereitung.start.id, 1).ergebnis.platz).toBe(8);
   });
 
   it('Garantie mit Bindung und Erfahrung: Seelenband und volle Erfahrung retten keinen klar unterlegenen Drachen', () => {
     const { s, ids, v } = rennstall(7);
     let stark = s.drachen[ids[0]!]!;
     for (const l of ['SPD', 'AGI', 'END']) stark = { ...stark, genom: setzeGenotyp(stark.genom, l, ['h5', 'h5']) };
-    stark = { ...stark, bindung: 5, erfahrung: { schau: 0, rennen: 0 }, stimmung: 'missmutig', entwicklung: Object.fromEntries(Object.keys(stark.entwicklung).map((k) => [k, 1])) as Drache['entwicklung'] };
-    const schwach = { ...s.drachen[ids[1]!]!, bindung: 100, erfahrung: { schau: 100, rennen: 100 }, stimmung: 'uebermuetig' as const, entwicklung: Object.fromEntries(Object.keys(stark.entwicklung).map((k) => [k, 0.4])) as Drache['entwicklung'] };
-    let t: Spielstand = { ...s, drachen: { ...s.drachen, [stark.id]: stark, [schwach.id]: schwach } };
+    stark = { ...stark, bindung: 5, erfahrung: { schau: 0, rennen: 0 }, stimmung: 'missmutig', entwicklung: voll(stark, 1) };
+    const schwach = { ...s.drachen[ids[1]!]!, bindung: 100, erfahrung: { schau: 100, rennen: 100 }, stimmung: 'uebermuetig' as const, entwicklung: voll(stark, 0.4) };
+    const t: Spielstand = { ...s, drachen: { ...s.drachen, [stark.id]: stark, [schwach.id]: schwach } };
+    // Beide selbst geführt (je in einem eigenen Spielstand, denn je Festtag führt man nur einen selbst).
     const a = bereiteStartVor(t, v.id, stark.id);
-    t = a.stand;
     const b = bereiteStartVor(t, v.id, schwach.id);
-    t = b.stand;
-    // Die Bedingung der Garantie ist erfüllt: Untergrenze des Starken über der (erweiterten) Obergrenze des Schwachen.
     expect(a.vorbereitung.korridor.min).toBeGreaterThan(b.vorbereitung.korridor.max * 1.03);
     expect(b.vorbereitung.einfluesse).toContainEqual(expect.objectContaining({ quelle: 'bindung', o: 0.04 }));
     expect(a.vorbereitung.einfluesse).toContainEqual(expect.objectContaining({ quelle: 'bindung', o: -0.02 }));
-    const schwachOben = werteStartAus(t, b.vorbereitung.start.id, 1);
-    const starkUnten = werteStartAus(schwachOben.stand, a.vorbereitung.start.id, 0);
-    expect(starkUnten.ergebnis.ergebnis).toBeGreaterThan(schwachOben.ergebnis.ergebnis);
-    expect(starkUnten.ergebnis.platz).toBeLessThan(schwachOben.stand.wettbewerb.ergebnisse.find((e) => e.drachenId === schwach.id)!.platz + 1);
+    const schwachOben = werteStartAus(b.stand, b.vorbereitung.start.id, 1).ergebnis;
+    const starkUnten = werteStartAus(a.stand, a.vorbereitung.start.id, 0).ergebnis;
+    expect(starkUnten.ergebnis).toBeGreaterThan(schwachOben.ergebnis);
+    expect(starkUnten.platz).toBeLessThan(schwachOben.platz);
   });
 
   it('Eigenschaft: das Ergebnis liegt immer im Korridor, Bindung und Eigenheiten berühren nie die Untergrenze', () => {
@@ -204,9 +463,10 @@ describe('Starts', () => {
         expect(k.min).toBeCloseTo(b * (1 - KORRIDOR.rennen.u), 1);
         expect(k.max).toBeGreaterThanOrEqual(k.min);
         expect(k.max).toBeLessThanOrEqual(b * (1 + KORRIDOR.rennen.o + 0.04 + 0.03) + 0.1);
+        // Auch das Rauschen bleibt im Korridor.
         const e = werteStartAus(r.stand, r.vorbereitung.start.id, p).ergebnis.ergebnis;
-        expect(e).toBeGreaterThan(k.min - 0.03 * b);
-        expect(e).toBeLessThan(k.max + 0.03 * b);
+        expect(e).toBeGreaterThanOrEqual(k.min);
+        expect(e).toBeLessThanOrEqual(k.max);
       },
     ), { numRuns: 60 });
   });
@@ -230,11 +490,11 @@ describe('Starts', () => {
     expect(korridorEinfluesse(frueher, frueher.drachen[id]!, v).some((e) => e.o === -0.03)).toBe(false);
   });
 
-  it('nach dem Start: Erfahrung, Lebensbuch, Bindung nur bei eigenem Spiel, Urkunde und Pokal beim Sieg', () => {
+  it('nach dem Start: Erfahrung, Lebensbuch, Bindung nur beim selbst geführten Start, Urkunde und Pokal beim Sieg', () => {
     const { s, ids, v } = rennstall(10);
     let stark = s.drachen[ids[0]!]!;
     for (const l of ['SPD', 'AGI', 'END']) stark = { ...stark, genom: setzeGenotyp(stark.genom, l, ['h5', 'h5']) };
-    stark = { ...stark, bindung: 40, entwicklung: Object.fromEntries(Object.keys(stark.entwicklung).map((k) => [k, 1])) as Drache['entwicklung'] };
+    stark = { ...stark, bindung: 40, entwicklung: voll(stark, 1) };
     const t = aendereDrache(s, stark.id, stark);
     const a = bereiteStartVor(t, v.id, stark.id);
     const selbst = werteStartAus(a.stand, a.vorbereitung.start.id, 0.5);
@@ -246,32 +506,43 @@ describe('Starts', () => {
     expect(d.lebensbuch.map((e) => e.art)).toEqual(expect.arrayContaining(['ersterStart', 'sieg']));
     expect(d.titel).toHaveLength(1);
     expect(selbst.stand.post.at(-1)).toMatchObject({ art: 'urkunde', drachenId: stark.id, veranstaltungId: v.id, gelesen: false });
-    expect(pokale(selbst.stand)).toEqual([expect.objectContaining({ drachenId: stark.id, platz: 1, art: 'gold', veranstaltungId: v.id, woche: v.woche })]);
+    expect(pokale(selbst.stand)).toEqual([expect.objectContaining({ drachenId: stark.id, platz: 1, art: 'gold', veranstaltungId: v.id, woche: v.woche, liga: 'dorf', veranstaltung: v.name })]);
     expect(pokale(selbst.stand, ids[1]!)).toEqual([]);
-    const coach = werteStartAus(a.stand, a.vorbereitung.start.id, 'coach').stand.drachen[stark.id]!;
-    expect(coach.bindung).toBe(stark.bindung);
+    const coach = werteStartAus(a.stand, a.vorbereitung.start.id, 'coach');
+    expect(coach.stand.drachen[stark.id]!.bindung).toBe(stark.bindung);
+    expect(coach.ergebnis).toMatchObject({ quelleP: 'coach', fuehrung: 'personal' });
+    // Ein vom Personal geführter Start stärkt die Bindung nicht.
+    const personal = bereiteStartVor(t, v.id, stark.id, { fuehrung: 'personal' });
+    expect(werteStartAus(personal.stand, personal.vorbereitung.start.id, 'coach').stand.drachen[stark.id]!.bindung).toBe(stark.bindung);
   });
 
-  it('Champion nach drei Siegen in einer Disziplin', () => {
+  it('Champion nach drei Siegen in einer Disziplin; Meistertitel bei der Meisterschaft', () => {
     const { s, ids } = rennstall(11);
     let stark = s.drachen[ids[0]!]!;
     for (const l of ['SPD', 'AGI', 'END']) stark = { ...stark, genom: setzeGenotyp(stark.genom, l, ['h5', 'h5']) };
-    stark = { ...stark, entwicklung: Object.fromEntries(Object.keys(stark.entwicklung).map((k) => [k, 1])) as Drache['entwicklung'] };
+    stark = { ...stark, entwicklung: voll(stark, 1) };
     let t = aendereDrache(s, stark.id, stark);
     let siege = 0;
-    for (let w = t.woche; siege < 3 && w < t.woche + 30; w++) {
+    for (let w = t.woche; siege < 4 && w < t.woche + 30; w++) {
       const r = veranstaltungenInWoche(w).find((x) => x.disziplin === 'rennen' && x.liga === 'dorf');
       if (!r) continue;
       const a = bereiteStartVor({ ...t, woche: w }, r.id, stark.id);
       const e = werteStartAus(a.stand, a.vorbereitung.start.id, 1);
       t = { ...e.stand, woche: s.woche };
       if (e.ergebnis.platz === 1) siege++;
+      if (r.meisterschaft) {
+        expect(e.ergebnis).toMatchObject({ platz: 1, meisterschaft: true, preisgeld: Math.round(190 * 1.5) });
+        expect(t.drachen[stark.id]!.titel).toContain('Dorfmeister Rennen, Jahr 1');
+        expect(t.post.at(-1)!.text).toMatch(/Dorfmeister Rennen/);
+        expect(pokale(t).at(-1)).toMatchObject({ meisterschaft: true });
+      }
     }
-    expect(siege).toBe(3);
+    expect(siege).toBe(4);
     expect(t.drachen[stark.id]!.titel).toContain('Champion Rennen');
+    expect(t.drachen[stark.id]!.titel).toContain('Dorfmeister Rennen, Jahr 1');
   });
 
-  it('Coach-Verteilung: Erwartung 0,30 + 0,06 · Skill, Streuung sinkt mit dem Skill', () => {
+  it('Personal: Stallbursche mit Erwartungswert 0,40, Coaches 0,40 + 0,05 je Skill-Punkt; Streuung sinkt mit dem Skill', () => {
     const z = erzeugeZufall(4);
     const statistik = (skill: number) => {
       const werte = Array.from({ length: 4000 }, () => coachP(skill, z));
@@ -280,57 +551,76 @@ describe('Starts', () => {
       return { mittel, streuung };
     };
     const s0 = statistik(0);
-    const s5 = statistik(5);
+    const s3 = statistik(3);
     const s10 = statistik(10);
-    expect(s0.mittel).toBeCloseTo(0.3, 1);
-    expect(s5.mittel).toBeCloseTo(0.6, 1);
+    expect(Math.abs(s0.mittel - 0.4)).toBeLessThan(0.02);
+    expect(Math.abs(s3.mittel - 0.55)).toBeLessThan(0.02);
     expect(s10.mittel).toBeGreaterThan(0.85);
-    expect(s10.streuung).toBeLessThan(s5.streuung);
-    expect(s5.streuung).toBeLessThan(s0.streuung);
+    expect(s10.streuung).toBeLessThan(s3.streuung);
+    expect(s3.streuung).toBeLessThan(s0.streuung);
   });
 
-  it('Coach übernimmt auf Wunsch, Assistenzmodus setzt p = 0,5', () => {
+  it('Assistenzmodus gilt nur für den selbst geführten Start; Personal-Starts sind kein Minispiel', () => {
     const { s, ids, v } = rennstall(5);
     const a = bereiteStartVor(s, v.id, ids[0]!);
     expect(werteStartAus(a.stand, a.vorbereitung.start.id, 'coach').ergebnis.quelleP).toBe('coach');
     const assistiert = bereiteStartVor(setzeAssistenzmodus(s, true), v.id, ids[0]!);
     expect(assistiert.vorbereitung.assistenzmodus).toBe(true);
     const e = werteStartAus(assistiert.stand, assistiert.vorbereitung.start.id, 1).ergebnis;
-    expect(e).toMatchObject({ p: 0.5, quelleP: 'assistenz' });
+    expect(e).toMatchObject({ p: 0.5, quelleP: 'assistenz', fuehrung: 'selbst' });
+    const zweiter = bereiteStartVor(assistiert.stand, v.id, ids[1]!);
+    expect(zweiter.vorbereitung).toMatchObject({ fuehrung: 'personal', assistenzmodus: false });
+    expect(() => werteStartAus(zweiter.stand, zweiter.vorbereitung.start.id, 0.9)).toThrow(/Personal/);
+    expect(werteStartAus(zweiter.stand, zweiter.vorbereitung.start.id, 'coach').ergebnis).toMatchObject({ quelleP: 'coach', fuehrung: 'personal' });
   });
 
-  it('offene Starts löst am Wochenende der Coach auf; das Gegnerfeld ist fest je Veranstaltung', () => {
+  it('ein selbst geführter Start je Festtag; wer selbst geführt wird, lässt sich umstellen', () => {
+    const { s, ids, v } = rennstall(12);
+    expect(pruefeSelbstFuehren(s, v.festtag)).toBeNull();
+    let t = bereiteStartVor(s, v.id, ids[0]!, { fuehrung: 'personal' }).stand;
+    expect(pruefeSelbstFuehren(t, v.festtag)).toBeNull();
+    t = bereiteStartVor(t, v.id, ids[1]!, { fuehrung: 'selbst' }).stand;
+    expect(pruefeSelbstFuehren(t, v.festtag)).toMatch(/schon .* selbst/);
+    expect(() => bereiteStartVor(t, v.id, ids[2]!, { fuehrung: 'selbst' })).toThrow(/selbst/);
+    expect(startaussicht(t, v.id, ids[2]!).selbstMoeglich).toBe(false);
+    const [personalStart, selbstStart] = t.wettbewerb.offeneStarts;
+    expect(pruefeFuehrung(t, personalStart!.id, 'selbst')).toMatch(/selbst/);
+    t = setzeFuehrung(t, selbstStart!.id, 'personal');
+    expect(pruefeFuehrung(t, personalStart!.id, 'selbst')).toBeNull();
+    t = setzeFuehrung(t, personalStart!.id, 'selbst');
+    expect(startvorbereitung(t, personalStart!.id).fuehrung).toBe('selbst');
+    expect(nennungen(t, v.festtag).selbstGefuehrt).toBe(ids[0]);
+    expect(() => setzeFuehrung(t, selbstStart!.id, 'selbst')).toThrow();
+    // Auch ein schon gewerteter selbst geführter Start zählt.
+    const gewertet = werteStartAus(t, personalStart!.id, 0.6).stand;
+    expect(pruefeFuehrung(gewertet, selbstStart!.id, 'selbst')).toMatch(/selbst/);
+  });
+
+  it('offene Starts löst am Wochenende das Personal auf; das Gegnerfeld ist fest je Veranstaltung', () => {
     const { s, ids, v } = rennstall(6);
     const a = bereiteStartVor(s, v.id, ids[0]!);
     const { stand, bericht } = beendeWoche(a.stand);
     expect(stand.wettbewerb.offeneStarts).toHaveLength(0);
-    expect(stand.wettbewerb.ergebnisse[0]).toMatchObject({ drachenId: ids[0], quelleP: 'coach' });
+    expect(stand.wettbewerb.ergebnisse[0]).toMatchObject({ drachenId: ids[0], quelleP: 'coach', fuehrung: 'personal' });
     expect(bericht.ereignisse.some((e) => e.art === 'wettbewerb')).toBe(true);
     expect(gegnerfeld(1, v)).toEqual(gegnerfeld(1, v));
     expect(gegnerfeld(1, v)).not.toEqual(gegnerfeld(2, v));
   });
 });
 
-/** Drache mit voller Entwicklung und Spitzengenen bzw. kaum entwickelt (für klare Abstände). */
-function starkUndSchwach(s: Spielstand, ids: readonly string[]): Spielstand {
-  let stark = s.drachen[ids[0]!]!;
-  for (const l of ['SPD', 'AGI', 'END']) stark = { ...stark, genom: setzeGenotyp(stark.genom, l, ['h5', 'h5']) };
-  const voll = (e: number) => Object.fromEntries(Object.keys(stark.entwicklung).map((k) => [k, e])) as Drache['entwicklung'];
-  stark = { ...stark, entwicklung: voll(1) };
-  const schwach = { ...s.drachen[ids[1]!]!, entwicklung: voll(0.1) };
-  return { ...s, drachen: { ...s.drachen, [stark.id]: stark, [schwach.id]: schwach } };
-}
-
-describe('NPC-Felder (an die Art gekoppelt)', () => {
-  const zweiJahre = Array.from({ length: 48 }, (_, w) => veranstaltungenInWoche(w)).flat();
-  const probe = (liga: 'dorf' | 'regional', i: number, klasse: Veranstaltung['klasse'] = 'funkendrache'): Veranstaltung => ({
-    id: `Probe-${liga}-${i}`, woche: 0, name: 'Probe', disziplin: 'schau', liga, klasse, startgebuehr: 0, preisgeld: [], rufMindestens: 0,
+describe('NPC-Felder (Rivalen-Gestüte, aus dem Standard abgeleitet)', () => {
+  const zweiJahre = [1, 2].flatMap((j) => festtageImJahr(j)).flatMap((f) => f.veranstaltungen);
+  const probe = (liga: Veranstaltung['liga'], i: number, klasse: Veranstaltung['klasse'] = 'funkendrache', disziplin: Veranstaltung['disziplin'] = 'schau'): Veranstaltung => ({
+    id: `Probe-${liga}-${disziplin}-${i}`, woche: 0, name: 'Probe', disziplin, liga, klasse, strecke: 'sprint', startgebuehr: 0, preisgeld: [],
+    rufMindestens: 0, festtag: 'Probe', meisterschaft: false,
   });
 
-  it('Artklasse nur mit Vertretern der Art; Erfahrung, Bindung und Ergebnis im Korridor wie bei eigenen Drachen', () => {
+  it('sieben der acht Rivalen-Gestüte je Veranstaltung; Artklasse nur mit Vertretern der Art; Ergebnis im Korridor', () => {
     for (const v of zweiJahre) {
       const feld = gegnerfeld(5, v);
       expect(feld).toHaveLength(7);
+      expect(new Set(feld.map((g) => g.gestuet)).size).toBe(7);
+      for (const g of feld) expect(RIVALEN_GESTUETE).toContain(g.gestuet);
       const [eMin, eMax] = NPC_FELD[v.liga].erfahrung;
       for (const g of feld) {
         if (v.disziplin === 'schau' && v.klasse !== 'offen') expect(g.art).toBe(v.klasse);
@@ -341,113 +631,195 @@ describe('NPC-Felder (an die Art gekoppelt)', () => {
         // Bindung verschiebt nur die Obergrenze: Die Garantie gilt auch gegen NPCs.
         expect(g.korridor.min).toBeCloseTo(g.basiswert * (1 - KORRIDOR[v.disziplin].u), 0);
         expect(g.korridor.max).toBeGreaterThanOrEqual(g.basiswert * (1 + KORRIDOR[v.disziplin].o) - 0.1);
-        expect(g.ergebnis).toBeGreaterThan(g.korridor.min - 0.03 * g.basiswert);
-        expect(g.ergebnis).toBeLessThan(g.korridor.max + 0.03 * g.basiswert);
+        expect(g.ergebnis).toBeGreaterThanOrEqual(g.korridor.min);
+        expect(g.ergebnis).toBeLessThanOrEqual(g.korridor.max);
+        expect(g.erwartet).toBeGreaterThanOrEqual(g.korridor.min);
+        expect(g.erwartet).toBeLessThanOrEqual(g.korridor.max);
       }
     }
   });
 
-  it('Rennen: Wyvern sind die schnellsten NPCs, Regionalrennen locken Rennspezialisten an', () => {
+  it('verborgene Tagesform: etwa ± 3 %, nur innerhalb des Korridors – die Reihenfolge klar getrennter Korridore bleibt', () => {
+    const abweichungen: number[] = [];
+    let paare = 0;
+    for (const v of zweiJahre) {
+      const feld = gegnerfeld(8, v);
+      for (const g of feld) abweichungen.push((g.ergebnis - g.erwartet) / g.basiswert);
+      for (const a of feld) {
+        for (const b of feld) {
+          if (a.korridor.min > b.korridor.max) {
+            paare++;
+            expect(a.ergebnis).toBeGreaterThan(b.ergebnis);
+          }
+        }
+      }
+    }
+    expect(paare).toBeGreaterThan(50);
+    const grenze = NPC_TAGESFORM.max + 0.02;
+    expect(Math.max(...abweichungen.map(Math.abs))).toBeLessThanOrEqual(grenze);
+    // Sie wirkt tatsächlich: Bei vielen Gegnern weicht das Ergebnis spürbar von der Erwartung ab.
+    expect(abweichungen.filter((x) => Math.abs(x) > 0.01).length / abweichungen.length).toBeGreaterThan(0.3);
+  });
+
+  it('Rennen: Wyvern sind die schnellsten NPCs, höhere Ligen locken Rennspezialisten an', () => {
     const rennen = zweiJahre.filter((v) => v.disziplin === 'rennen');
     const nachArt = new Map<ArtId, number[]>();
-    for (const v of rennen) for (const g of gegnerfeld(9, v)) nachArt.set(g.art, [...(nachArt.get(g.art) ?? []), g.basiswert]);
+    for (const v of rennen.filter((x) => x.liga === 'dorf')) for (const g of gegnerfeld(9, v)) nachArt.set(g.art, [...(nachArt.get(g.art) ?? []), g.basiswert]);
     const mittel = (art: ArtId) => { const x = nachArt.get(art) ?? []; return x.reduce((a, b) => a + b, 0) / x.length; };
     expect(mittel('wyvern')).toBeGreaterThan(mittel('funkendrache'));
     expect(mittel('funkendrache')).toBeGreaterThan(mittel('glutdrache'));
-    const anteilWyvern = (liga: 'dorf' | 'regional') => {
+    const anteilWyvern = (liga: Veranstaltung['liga']) => {
       const g = rennen.filter((v) => v.liga === liga).flatMap((v) => gegnerfeld(9, v));
       return g.filter((x) => x.art === 'wyvern').length / g.length;
     };
     expect(anteilWyvern('regional')).toBeGreaterThan(anteilWyvern('dorf'));
+    expect(anteilWyvern('koeniglich')).toBeGreaterThan(anteilWyvern('dorf'));
   });
 
-  it('die Regionalliga ist stärker und ausgeglichener als die Dorfliga; Bindungsboni gibt es nur gelegentlich', () => {
-    const werte = (liga: 'dorf' | 'regional') => Array.from({ length: 80 }, (_, i) => gegnerfeld(3, probe(liga, i))).flat();
-    const kennzahlen = (liga: 'dorf' | 'regional') => {
-      const b = werte(liga).map((g) => g.basiswert);
+  it('Liga-Leiter: Dorf < Regional < Königlich in Schau und Rennen; Königlich gut 25 % über einem gepflegten Wildtier', () => {
+    const kennzahlen = (liga: Veranstaltung['liga'], disziplin: Veranstaltung['disziplin']) => {
+      const b = Array.from({ length: 60 }, (_, i) => gegnerfeld(3, probe(liga, i, 'funkendrache', disziplin))).flat().map((g) => g.basiswert);
       const m = b.reduce((x, y) => x + y, 0) / b.length;
       return { mittel: m, variation: Math.sqrt(b.reduce((x, y) => x + (y - m) ** 2, 0) / b.length) / m };
     };
-    const dorf = kennzahlen('dorf');
-    const regional = kennzahlen('regional');
-    expect(regional.mittel).toBeGreaterThan(dorf.mittel);
-    expect(regional.variation).toBeLessThan(dorf.variation);
-    // Funkendrachen-Klasse in der Dorfliga: auf Augenhöhe mit einem gut gehaltenen Funkendrachen.
-    expect(dorf.mittel).toBeGreaterThan(0.9 * NPC_ARTWERTE.funkendrache!.schau);
-    const vertraut = werte('dorf').filter((g) => g.bindungsstufe === 'vertraut').length / werte('dorf').length;
-    expect(vertraut).toBeGreaterThan(0.6);
+    for (const disziplin of ['schau', 'rennen'] as const) {
+      const [d, r, k] = (['dorf', 'regional', 'koeniglich'] as const).map((l) => kennzahlen(l, disziplin));
+      expect(r!.mittel).toBeGreaterThan(d!.mittel * 1.1);
+      expect(k!.mittel).toBeGreaterThan(r!.mittel * 1.05);
+      expect(r!.variation).toBeLessThan(d!.variation);
+    }
+    // Schau: aus dem Idealwert der Art abgeleitet (Anteil je Liga · Erfahrung).
+    const schau = kennzahlen('koeniglich', 'schau').mittel;
+    expect(schau / (schauIdealwert('funkendrache') * NPC_FELD.koeniglich.schau.mittel)).toBeGreaterThan(1.02);
+    expect(schau / (schauIdealwert('funkendrache') * NPC_FELD.koeniglich.schau.mittel)).toBeLessThan(1.09);
+    // Gut gehaltene Wild-Funkendrachen (Glanz 0,9, Präsentation 0,5, ohne Erfahrung).
+    const z = erzeugeZufall(31);
+    const wild = Array.from({ length: 80 }, (_, i) => ({
+      ...erzeugeWildDrache('funkendrache', z, { id: `K${i}`, name: 'K', woche: 100, alter: 40, herkunft: 'markt', bindung: 30, trainiert: 0.25 }),
+      glanz: 0.9, praesentation: 0.5,
+    })).map((d) => basiswert(d, { ...probe('dorf', 0), woche: 100 }, 100).basiswert);
+    const gut = quantil(wild, 0.75);
+    expect(schau / gut).toBeGreaterThan(1.2);
+    expect(schau / gut).toBeLessThan(1.4);
+    const vertraut = Array.from({ length: 60 }, (_, i) => gegnerfeld(3, probe('dorf', i))).flat();
+    expect(vertraut.filter((g) => g.bindungsstufe === 'vertraut').length / vertraut.length).toBeGreaterThan(0.6);
   });
 
-  it('die Artwerte passen zum Genetik-Katalog (gut gehaltene, erzeugte Tiere)', () => {
+  it('die Rennwerte passen zum Genetik-Katalog (gut gehaltene, erzeugte Tiere)', () => {
     const z = erzeugeZufall(77);
     for (const art of SLICE_ARTEN) {
-      const tiere = Array.from({ length: 80 }, (_, i) => ({
-        ...erzeugeWildDrache(art, z, { id: `K${i}`, name: 'K', woche: 100, alter: 40, herkunft: 'markt', bindung: 30, trainiert: 0.25 }),
-        glanz: 0.9, praesentation: 0.5,
-      }));
-      const schau: Veranstaltung = { ...probe('dorf', 0, art), woche: 100 };
+      const tiere = Array.from({ length: 80 }, (_, i) => erzeugeWildDrache(art, z, { id: `K${i}`, name: 'K', woche: 100, alter: 40, herkunft: 'markt', bindung: 30, trainiert: 0.25 }));
       const mittel = (f: (d: Drache) => number) => tiere.reduce((x, d) => x + f(d), 0) / tiere.length;
       const tabelle = NPC_ARTWERTE[art]!;
-      expect(Math.abs(mittel((d) => basiswert(d, schau, 100).basiswert) / tabelle.schau - 1)).toBeLessThan(0.06);
       for (const [attribut, wert] of Object.entries(tabelle.rennen)) {
         expect(Math.abs(mittel((d) => auspraegung(d, 100)[attribut as keyof typeof tabelle.rennen]) - wert)).toBeLessThan(5);
       }
       expect(rennwert(tabelle.rennen, 'sprint')).toBeGreaterThan(0);
+      // Der Idealwert liegt deutlich über einem gepflegten Wildtier derselben Art.
+      const schau = { ...probe('dorf', 0, art), woche: 100 };
+      expect(schauIdealwert(art)).toBeGreaterThan(1.15 * mittel((d) => basiswert({ ...d, glanz: 0.9, praesentation: 0.5 }, schau, 100).basiswert));
     }
   });
 
-  it('Funkendrachen-Schau: Die Gründer gewinnen nicht mehr unabhängig vom Spiel – p macht Plätze aus', () => {
+  it('die Gründer sind in der Dorfliga von Anfang an Podestkandidaten, in der Regionalliga auch trainiert noch nicht', () => {
+    const dorf: string[] = [];
+    let regionalPodest = 0;
+    let regionalStarts = 0;
+    for (let seed = 1; seed <= 20; seed++) {
+      const s = gemessen({ ...neuesSpiel(seed), woche: 1, gestuet: { ...neuesSpiel(seed).gestuet, ruf: 100 } });
+      for (const d of stallDrachen(s).filter((x) => x.herkunft === 'start')) {
+        const v = veranstaltungFuer(s, festtagInWoche(1)!.id, 'dorf', 'schau', d.id)!;
+        dorf.push(startaussicht(s, v.id, d.id).einschaetzung);
+        // Ein Jahr Training: Glanz, Präsentation, Erfahrung, Bindung „Verbunden“.
+        const trainiert = aendereDrache(s, d.id, { glanz: 0.9, praesentation: 0.6, erfahrung: { schau: 40, rennen: 10 }, bindung: 55 });
+        for (const f of festtageImJahr(2)) {
+          for (const v of f.veranstaltungen.filter((x) => x.liga === 'regional' && x.disziplin === 'schau' && (x.klasse === 'offen' || x.klasse === 'funkendrache'))) {
+            const a = startaussicht({ ...trainiert, woche: f.woche }, v.id, d.id);
+            regionalStarts++;
+            if (a.zahlen!.stufen[1]!.platz <= 3) regionalPodest++;
+          }
+        }
+      }
+    }
+    const podest = dorf.filter((e) => e === 'favorit' || e === 'podium').length / dorf.length;
+    // Etwa die Hälfte „Podestkandidat“ oder „Favorit“ (gemessen 0,55).
+    expect(podest).toBeGreaterThanOrEqual(0.5);
+    expect(dorf.filter((e) => e === 'chancenlos').length / dorf.length).toBeLessThanOrEqual(0.1);
+    expect(regionalPodest / regionalStarts).toBeLessThan(0.1);
+  });
+
+  it('Funkendrachen-Schau im Dorf: Die Gründer gewinnen nicht unabhängig vom Spiel – p macht Plätze aus', () => {
     let entscheidend = 0;
-    for (let seed = 1; seed <= 8; seed++) {
-      const s = neuesSpiel(seed);
-      const w = Array.from({ length: 24 }, (_, i) => i).find((x) => veranstaltungenInWoche(x).some((v) => v.disziplin === 'schau' && v.klasse === 'funkendrache'))!;
-      const t: Spielstand = { ...s, woche: w };
-      const v = veranstaltungenInWoche(w).find((x) => x.disziplin === 'schau')!;
+    let alle = 0;
+    for (let seed = 1; seed <= 30; seed++) {
+      const t = gemessen({ ...neuesSpiel(seed), woche: 1 });
+      const v = veranstaltungenInWoche(1).find((x) => x.disziplin === 'schau' && x.liga === 'dorf')!;
+      expect(v.klasse).toBe('funkendrache');
       for (const d of stallDrachen(t)) {
-        const a = startaussicht(t, v.id, d.id);
+        const a = startaussicht(t, v.id, d.id).zahlen!;
+        alle++;
         if (a.stufen[0]!.platz - a.stufen[2]!.platz >= 1) entscheidend++;
       }
     }
-    expect(entscheidend).toBeGreaterThanOrEqual(12);
+    expect(entscheidend / alle).toBeGreaterThan(0.6);
   });
 });
 
-describe('Startaussicht vor der Nennung', () => {
-  it('Gegnerfeld, Plätze bei p = 0,3 / 0,5 / 0,8 und Coach – ohne den Spielstand zu ändern', () => {
+describe('Startaussicht vor der Nennung (ADR 0001, 0014)', () => {
+  it('ohne Messstand nur die Einschätzung in Worten und die Gegner (Gestüt und Art)', () => {
     const { s, ids, v } = rennstall(4);
     const t = tiefFrieren(s);
     const a = startaussicht(t, v.id, ids[0]!);
     expect(a.grund).toBeNull();
-    expect(a.gegner).toEqual(gegnerfeld(t.zufall.seed, v));
+    expect(a.gemessen).toBe(false);
+    expect(a.zahlen).toBeNull();
+    expect(a.gegner).toHaveLength(7);
+    expect(a.gegner.map((g) => [g.gestuet, g.art])).toEqual(gegnerfeld(t.zufall.seed, v).map((g) => [g.gestuet, g.art]));
+    for (const g of a.gegner) expect(g).toEqual({ name: expect.any(String), gestuet: expect.any(String), art: expect.any(String), bekannt: null, bekanntText: null });
+    expect(a.text).not.toMatch(/\d/);
     expect(a.teilnehmer).toBe(8);
-    expect(a.stufen.map((x) => [x.p, x.name])).toEqual([[0.3, 'schwach'], [0.5, 'durchschnittlich'], [0.8, 'geübt']]);
-    const plaetze = [a.schlechtestenfalls, ...a.stufen.map((x) => x.platz), a.bestenfalls];
-    expect(plaetze).toEqual([...plaetze].sort((x, y) => y - x));
-    for (const x of a.stufen) expect(x.preisgeld).toBe(v.preisgeld[x.platz - 1] ?? 0);
-    expect(a.coach).toMatchObject({ p: 0.3, name: 'Stallbursche Jost' });
+    expect(a.selbstMoeglich).toBe(true);
     expect(a.startgebuehr).toBe(v.startgebuehr);
-    expect(a.gestundet).toBe(0);
-    expect(a.text.length).toBeGreaterThan(10);
-    // Dieselben Werte wie nach der Nennung; das Ergebnis liegt bis aufs Rauschen auf dem vorhergesagten Platz.
+  });
+
+  it('mit Messstand: Basiswert, Korridor, Plätze bei p = 0,3 / 0,5 / 0,8 und mit dem Personal – ohne den Spielstand zu ändern', () => {
+    const { s, ids, v } = rennstall(4);
+    const t = tiefFrieren(gemessen(s));
+    const a = startaussicht(t, v.id, ids[0]!);
+    expect(a.gemessen).toBe(true);
+    const z = a.zahlen!;
+    expect(z.stufen.map((x) => [x.p, x.name])).toEqual([[0.3, 'schwach'], [0.5, 'durchschnittlich'], [0.8, 'geübt']]);
+    const plaetze = [z.schlechtestenfalls, ...z.stufen.map((x) => x.platz), z.bestenfalls];
+    expect(plaetze).toEqual([...plaetze].sort((x, y) => y - x));
+    for (const x of z.stufen) expect(x.preisgeld).toBe(v.preisgeld[x.platz - 1] ?? 0);
+    expect(z.personal).toMatchObject({ p: 0.4, name: 'Stallbursche Jost' });
+    expect(a.text).toMatch(/Platz/);
+    // Dieselben Werte wie nach der Nennung; das Ergebnis liegt bis auf Rauschen und Tagesform nah am vorhergesagten Platz.
     const n = bereiteStartVor(t, v.id, ids[0]!);
-    expect(n.vorbereitung.basiswert).toBe(a.basiswert);
-    expect(n.vorbereitung.korridor).toEqual(a.korridor);
-    for (const x of a.stufen) {
+    expect(n.vorbereitung.basiswert).toBe(z.basiswert);
+    expect(n.vorbereitung.korridor).toEqual(z.korridor);
+    expect(n.vorbereitung.gemessen).toBe(true);
+    for (const x of z.stufen) {
       const e = werteStartAus(n.stand, n.vorbereitung.start.id, x.p).ergebnis;
-      expect(Math.abs(e.platz - x.platz)).toBeLessThanOrEqual(1);
+      expect(Math.abs(e.platz - x.platz)).toBeLessThanOrEqual(2);
     }
+    // Eine Talentspäherin der Stufe 3 ersetzt den Messstand.
+    const expertin = { ...s, personal: [...s.personal, { id: 'm', name: 'Marga', rolle: 'wissenschaftler' as const, fach: 'talentspaeher' as const, stufe: 3, gehalt: 35 }] };
+    expect(startaussicht(expertin, v.id, ids[0]!).gemessen).toBe(true);
+    expect(startaussicht({ ...expertin, personal: expertin.personal.map((p) => ({ ...p, stufe: Math.min(p.stufe, 2) })) }, v.id, ids[0]!).gemessen).toBe(false);
   });
 
   it('Einschätzung: Favorit, chancenlos; Grund wie bei pruefeStart; gewertete eigene Starts zählen mit', () => {
     const { s, ids, v } = rennstall(3);
-    const t = starkUndSchwach(s, ids);
+    const t = gemessen(starkUndSchwach(s, ids));
     const favorit = startaussicht(t, v.id, ids[0]!);
     expect(favorit.einschaetzung).toBe('favorit');
-    expect(favorit.schlechtestenfalls).toBe(1);
+    expect(favorit.zahlen!.schlechtestenfalls).toBe(1);
     expect(favorit.text).toMatch(/^Favorit: Platz 1 von 8, fast unabhängig vom Spiel\.$/);
+    expect(startaussicht(starkUndSchwach(s, ids), v.id, ids[0]!).text).toBe('Favorit.');
     const chancenlos = startaussicht(t, v.id, ids[1]!);
     expect(chancenlos.einschaetzung).toBe('chancenlos');
-    expect(chancenlos.bestenfalls).toBe(8);
+    expect(chancenlos.zahlen!.bestenfalls).toBe(8);
     expect(chancenlos.text).toMatch(/^Chancenlos: selbst mit perfektem Spiel nur Platz 8 von 8/);
     const jung = fuegeTierHinzu(t, { art: 'wyvern', geschlecht: 'weiblich', alter: 4 });
     expect(startaussicht(jung.stand, v.id, jung.id).grund).toBe(pruefeStart(jung.stand, v.id, jung.id));
@@ -457,8 +829,37 @@ describe('Startaussicht vor der Nennung', () => {
     const nach = werteStartAus(a.stand, a.vorbereitung.start.id, 0.5).stand;
     const danach = startaussicht(nach, v.id, ids[2]!);
     expect(danach.teilnehmer).toBe(9);
-    expect(danach.bestenfalls).toBeGreaterThanOrEqual(2);
+    expect(danach.zahlen!.bestenfalls).toBeGreaterThanOrEqual(2);
     expect(startaussicht(nach, v.id, ids[0]!).grund).toMatch(/bereits genannt/);
+  });
+
+  it('Begegnungen: Je Gegner-Gestüt merkt sich das Spiel das letzte Ergebnis in Liga und Disziplin', () => {
+    const { s, ids, v } = rennstall(14);
+    const a = bereiteStartVor(s, v.id, ids[0]!);
+    const r = werteStartAus(a.stand, a.vorbereitung.start.id, 0.5);
+    const rangliste = r.ergebnis.rangliste;
+    const npc = rangliste.find((x) => !x.eigen)!;
+    const b = letzteBegegnung(r.stand, npc.gestuet, 'dorf', 'rennen')!;
+    expect(b).toMatchObject({
+      gestuet: npc.gestuet, drache: npc.name, art: npc.art, ergebnis: npc.ergebnis, platz: rangliste.indexOf(npc) + 1,
+      teilnehmer: 8, unserPlatz: r.ergebnis.platz, veranstaltungId: v.id, woche: v.woche,
+    });
+    expect(Object.keys(r.stand.wettbewerb.begegnungen)).toHaveLength(7);
+    expect(letzteBegegnung(r.stand, npc.gestuet, 'dorf', 'schau')).toBeNull();
+    expect(letzteBegegnung(r.stand, npc.gestuet, 'regional', 'rennen')).toBeNull();
+    // Am nächsten Festtag zeigt die Startaussicht die letzte Begegnung je Gestüt.
+    const naechstes = rennen(wocheMit('rennen', s.woche + 1));
+    const aussicht = startaussicht({ ...r.stand, woche: naechstes.woche }, naechstes.id, ids[1]!);
+    const bekannt = aussicht.gegner.filter((g) => g.bekannt !== null);
+    expect(bekannt.length).toBeGreaterThanOrEqual(6);
+    for (const g of bekannt) {
+      expect(g.bekannt!.gestuet).toBe(g.gestuet);
+      expect(g.bekanntText).toMatch(/^Frühling, Jahr 1: .* Platz \d von 8 mit \d+,\d – (hat uns geschlagen|lag hinter uns) \(wir: Platz \d\)$/);
+    }
+    // Andere Liga: noch keine Begegnung.
+    const regional = rennen(naechstes.woche, 'regional');
+    const hoch = { ...r.stand, woche: naechstes.woche, gestuet: { ...r.stand.gestuet, ruf: 30 } };
+    expect(startaussicht(hoch, regional.id, ids[1]!).gegner.every((g) => g.bekannt === null)).toBe(true);
   });
 });
 
@@ -491,14 +892,13 @@ describe('Leere Truhe: angeschriebenes Nenngeld (Dorfliga)', () => {
     expect(w.bericht.ereignisse.some((e) => e.art === 'insolvenz')).toBe(true);
   });
 
-  it('mit genug Geld wird normal bezahlt; die Regionalliga schreibt nicht an', () => {
+  it('mit genug Geld wird normal bezahlt; höhere Ligen schreiben nicht an', () => {
     const { s, ids, v } = rennstall(3);
     expect(gestundeteGebuehr(s, v)).toBe(0);
     expect(bereiteStartVor(s, v.id, ids[0]!).vorbereitung.start.gestundet).toBeUndefined();
-    const sommer = veranstaltungenInWoche(8).find((x) => x.liga === 'regional')!;
-    const im = fuegeTierHinzu({ ...leeresGestuet(), woche: 8 }, { geschlecht: 'weiblich' });
-    const pleite: Spielstand = { ...im.stand, gestuet: { ...im.stand.gestuet, geld: 0, ruf: 30 } };
-    expect(gestundeteGebuehr(pleite, sommer)).toBe(0);
-    expect(pruefeStart(pleite, sommer.id, im.id)).toMatch(/Nicht genug Geld/);
+    const regional = rennen(s.woche, 'regional');
+    const pleite: Spielstand = { ...s, gestuet: { ...s.gestuet, geld: 0, ruf: 30 } };
+    expect(gestundeteGebuehr(pleite, regional)).toBe(0);
+    expect(pruefeStart(pleite, regional.id, ids[0]!)).toMatch(/Nicht genug Geld/);
   });
 });

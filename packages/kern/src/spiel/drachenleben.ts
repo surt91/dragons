@@ -6,12 +6,13 @@
 import type { Phaenotyp } from '../genetik/phaenotyp.ts';
 import type { Zufall } from '../zufall.ts';
 import { FUTTER } from './daten/aufzucht.ts';
+import { WESEN_ZUEGE, type WesenZug } from './daten/ausfluege.ts';
 import {
   BESCHAEFTIGUNGEN, BINDUNG, BINDUNGSSTUFEN, type BindungsstufeDef, EIGENHEITEN, EIGENHEITEN_ZUWEISUNG, ERFAHRUNG,
   LEBEN, type Neigung, STIMMUNGEN, type StimmungDef, VORLIEBEN_ERBGANG, VORLIEBEN_PRAEGUNG,
 } from './daten/drachenleben.ts';
 import {
-  WOCHEN_JE_JAHR, alterInWochen, eigenerDrache, freieWiesenplaetze, kalender, lebensphase, mitDrache,
+  WOCHEN_JE_JAHR, alterInWochen, eigenerDrache, freieWiesenplaetze, gibZuwendungFrei, kalender, lebensphase, mitDrache, phaenotypVon,
 } from './grundlagen.ts';
 import { schreibeBrief } from './post.ts';
 import {
@@ -39,7 +40,7 @@ export function hatEigenheit(d: Pick<Drache, 'eigenheiten'>, id: EigenheitId): b
 
 /**
  * Zuwachs an Bindung durch Zuwendung: Grundwert · Phasenfaktor (Aufzucht schneller) · Folgefaktor
- * (mehrere Tagewerke für denselben Drachen in einer Woche) · Dämpfung (1 − Bindung/100)² · Eigenheiten.
+ * (mehrere Schwerpunkte für denselben Drachen in einer Woche) · Dämpfung (1 − Bindung/100)² · Eigenheiten.
  */
 export function bindungsZuwachs(d: Drache, phase: Lebensphase, grundwert: number, folge = 0): number {
   const folgeFaktor = BINDUNG.folgeFaktor[Math.min(folge, BINDUNG.folgeFaktor.length - 1)]!;
@@ -48,7 +49,11 @@ export function bindungsZuwachs(d: Drache, phase: Lebensphase, grundwert: number
   return grundwert * BINDUNG.phasenFaktor[phase] * folgeFaktor * daempfung * eigen;
 }
 
-/** Setzt die Bindung (0–100); beim Erreichen einer höheren Stufe gibt es einen Lebensbuch-Eintrag und ein Ereignis. */
+/**
+ * Setzt die Bindung (0–100); beim Erreichen einer höheren Stufe gibt es einen Lebensbuch-Eintrag und ein Ereignis.
+ * Erreicht der Drache zum ersten Mal „Verbunden“ bzw. „Seelenband“, merkt er sich den Bindungsmoment
+ * (`Drache.bindungsmomente`, Szene noch ungeschrieben); den Brief schreibt `schreibeBindungsmomente`.
+ */
 export function mitBindung(d: Drache, wert: number, woche: number): { drache: Drache; ereignis: Ereignis | null } {
   const neu = Math.round(Math.min(100, Math.max(0, wert)) * 100) / 100;
   const vorher = bindungsstufeDef(d.bindung);
@@ -57,6 +62,12 @@ export function mitBindung(d: Drache, wert: number, woche: number): { drache: Dr
   if (nachher.ab <= vorher.ab) return { drache: x, ereignis: null };
   const text = `${d.rufname} und du: Bindungsstufe „${nachher.name}“ erreicht.`;
   x = mitLebensbuch(x, { woche, art: 'bindung', text: `Bindungsstufe „${nachher.name}“ erreicht.` });
+  for (const stufe of ['verbunden', 'seelenband'] as const) {
+    const ab = BINDUNGSSTUFEN.find((b) => b.stufe === stufe)!.ab;
+    if (neu >= ab && d.bindung < ab && !(x.bindungsmomente ?? []).some((m) => m.stufe === stufe)) {
+      x = { ...x, bindungsmomente: [...(x.bindungsmomente ?? []), { stufe, woche, briefId: null }] };
+    }
+  }
   return { drache: x, ereignis: { art: 'bindung', text, drachenId: d.id } };
 }
 
@@ -228,6 +239,29 @@ export function deckeZufaelligAuf(
   return deckeAuf(d, zufall.auswahl(kandidaten), woche, quelle);
 }
 
+// ---------------------------------------------------------------- Wesen
+
+/** Wesenszüge eines Drachen aus seinen Wesen-Genen (für passende Ausflugsszenen und Bindungsmomente). */
+export function wesenZuege(d: Pick<Drache, 'genom' | 'musterSeed'>, ph: Phaenotyp = phaenotypVon(d)): WesenZug[] {
+  return (Object.entries(WESEN_ZUEGE) as [WesenZug, (typeof WESEN_ZUEGE)[WesenZug]][])
+    .filter(([, z]) => (z.ab === undefined || ph.potenzial[z.attribut] >= z.ab) && (z.bis === undefined || ph.potenzial[z.attribut] <= z.bis))
+    .map(([id]) => id);
+}
+
+/** Der am stärksten ausgeprägte Wesenszug (größte Abweichung von 50) oder `null`, wenn keiner hervorsticht. */
+export function staerksterWesenszug(d: Pick<Drache, 'genom' | 'musterSeed'>, ph: Phaenotyp = phaenotypVon(d)): WesenZug | null {
+  let bester: WesenZug | null = null;
+  let abstand = -1;
+  for (const z of wesenZuege(d, ph)) {
+    const a = Math.abs(ph.potenzial[WESEN_ZUEGE[z].attribut] - 50);
+    if (a > abstand) {
+      bester = z;
+      abstand = a;
+    }
+  }
+  return bester;
+}
+
 // ---------------------------------------------------------------- Erfahrung
 
 /** Zuwachs an Erfahrung, abnehmend zur Obergrenze hin. */
@@ -294,21 +328,27 @@ export function pruefeRuhestand(stand: Spielstand, drachenId: string): string | 
   return null;
 }
 
-/** Schickt einen alten Drachen auf die Sonnenwiese: Er braucht keine Box mehr und wird Mentor der Jungtiere. */
+/**
+ * Schickt einen alten Drachen auf die Sonnenwiese: Er braucht keine Box mehr und wird Mentor der Jungtiere.
+ * Ein eigener Plan (z. B. Trainingsfutter) entfällt; er frisst den Standardplan seiner Lebensphase.
+ */
 export function schickeInRuhestand(stand: Spielstand, drachenId: string): Spielstand {
   const grund = pruefeRuhestand(stand, drachenId);
   if (grund) throw new Spielfehler('ruhestandNichtMoeglich', grund);
   const d = stand.drachen[drachenId]!;
   const s = mitDrache(stand, mitLebensbuch(
-    { ...d, status: 'ruhestand' },
+    { ...d, status: 'ruhestand', planId: null },
     { woche: stand.woche, art: 'ruhestand', text: 'Zieht auf die Sonnenwiese und wird Mentor der Jungtiere.' },
   ));
-  return { ...s, tagewerke: { ...s.tagewerke, geplant: s.tagewerke.geplant.filter((t) => !(t.ziel === drachenId && t.taetigkeit === 'trainieren')) } };
+  return gibZuwendungFrei(s, drachenId, `${d.rufname} ist im Ruhestand und trainiert nicht mehr.`, true);
 }
 
-/** Rahmen des Porträts: Gold für Champions und Regionalsieger, Silber für Sieger, sonst Holz. */
-function rahmen(d: Drache, siege: number): AhnenEintrag['rahmen'] {
-  if (d.titel.some((t) => t.startsWith('Champion') || t.startsWith('Sieger Sommer'))) return 'gold';
+/**
+ * Rahmen des Porträts: Gold für Champions, Meister und Sieger in der Regional- oder Königlichen Liga
+ * (aus Version 3: Sieger eines Sommerturniers), Silber für Sieger, sonst Holz.
+ */
+function rahmen(d: Drache, siege: number, hoheSiege: number): AhnenEintrag['rahmen'] {
+  if (hoheSiege > 0 || d.titel.some((t) => t.startsWith('Champion') || t.includes('meister') || t.includes('Meister') || t.startsWith('Sieger Sommer'))) return 'gold';
   return siege > 0 || d.titel.length > 0 ? 'silber' : 'holz';
 }
 
@@ -319,19 +359,17 @@ function rahmen(d: Drache, siege: number): AhnenEintrag['rahmen'] {
 export function verabschiede(stand: Spielstand, drachenId: string): { stand: Spielstand; ereignis: Ereignis } {
   const d = stand.drachen[drachenId]!;
   const jahre = Math.floor(alterInWochen(d, stand.woche) / WOCHEN_JE_JAHR);
-  const siege = stand.wettbewerb.ergebnisse.filter((e) => e.drachenId === d.id && e.platz === 1).length;
+  const siege = stand.wettbewerb.ergebnisse.filter((e) => e.drachenId === d.id && e.platz === 1);
+  const hoheSiege = siege.filter((e) => e.liga !== 'dorf').length;
   const eintrag: AhnenEintrag = {
-    drachenId: d.id, name: d.name, geschluepft: d.geschluepft, verabschiedet: stand.woche, titel: d.titel, siege, rahmen: rahmen(d, siege),
+    drachenId: d.id, name: d.name, geschluepft: d.geschluepft, verabschiedet: stand.woche, titel: d.titel, siege: siege.length,
+    rahmen: rahmen(d, siege.length, hoheSiege),
   };
   let s = mitDrache(stand, mitLebensbuch(
     { ...d, status: 'verabschiedet' },
     { woche: stand.woche, art: 'abschied', text: `Fliegt mit ${jahre} Jahren ein letztes Mal zur Drachenruh.` },
   ));
-  s = {
-    ...s,
-    ahnengalerie: [...s.ahnengalerie, eintrag],
-    tagewerke: { ...s.tagewerke, geplant: s.tagewerke.geplant.filter((t) => t.ziel !== drachenId) },
-  };
+  s = gibZuwendungFrei({ ...s, ahnengalerie: [...s.ahnengalerie, eintrag] }, drachenId, `${d.rufname} hat Abschied genommen.`);
   const titel = d.titel.length > 0 ? ` Seine Titel: ${d.titel.join('; ')}.` : '';
   s = schreibeBrief(s, {
     art: 'abschied', absender: 'Stallbursche Jost', betreff: `Abschied von ${d.rufname}`, drachenId: d.id,

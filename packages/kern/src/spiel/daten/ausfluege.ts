@@ -1,0 +1,366 @@
+/**
+ * Ausflüge (ADR 0013, drachenleben.md „Ausflüge“): Ziele und Text-Szenen mit je zwei Wahlmöglichkeiten.
+ * Zuerst als Text (Vorschlag 7 der Konzept-Überarbeitung); Bilder folgen, wenn die Szenen im Spieltest tragen.
+ *
+ * Platzhalter in allen Texten (`AUSFLUG_PLATZHALTER`): `{name}` Rufname, `{er}`/`{Er}` (er/sie), `{ihn}` (ihn/sie),
+ * `{ihm}` (ihm/ihr) nach dem Geschlecht des Drachen. Szenen mit `passtZu` kommen bei passenden Drachen öfter vor.
+ */
+import type { ArtId } from '../../daten/referenz-aussehen.ts';
+import type { Beschaeftigung, Disziplin, EigenheitId, Lebensphase } from '../typen.ts';
+
+export type AusflugszielId = 'wald' | 'kueste' | 'bergsee' | 'ruinen' | 'wolkenkamm' | 'nebelinseln';
+
+export interface AusflugszielDef {
+  readonly id: AusflugszielId;
+  readonly name: string;
+  /** „in den Wald“, „an die Küste“ – für Sätze wie „Ausflug mit Funkel in den Wald“. */
+  readonly richtung: string;
+  readonly beschreibung: string;
+  /** Nur reitend erreichbar: ab der Bindungsstufe „Verbunden“, mit einem erwachsenen, flugfähigen Drachen. */
+  readonly reiten: boolean;
+}
+
+export const AUSFLUGSZIELE: Readonly<Record<AusflugszielId, AusflugszielDef>> = {
+  wald: { id: 'wald', name: 'Wald', richtung: 'in den Wald', reiten: false, beschreibung: 'Moos, Pilze und alte Eichen gleich hinter der Koppel.' },
+  kueste: { id: 'kueste', name: 'Küste', richtung: 'an die Küste', reiten: false, beschreibung: 'Wind, Salz und weiter Strand – einen halben Tag zu Fuß.' },
+  bergsee: { id: 'bergsee', name: 'Bergsee', richtung: 'an den Bergsee', reiten: false, beschreibung: 'Klares, kaltes Wasser zwischen Geröll und Latschen.' },
+  ruinen: { id: 'ruinen', name: 'Ruinen', richtung: 'zu den Ruinen', reiten: false, beschreibung: 'Die alte Burg auf dem Hügel, in der früher Drachenreiter lebten.' },
+  wolkenkamm: {
+    id: 'wolkenkamm', name: 'Wolkenkamm', richtung: 'zum Wolkenkamm', reiten: true,
+    beschreibung: 'Die Gipfel über den Wolken – nur auf dem Rücken eines Drachen zu erreichen.',
+  },
+  nebelinseln: {
+    id: 'nebelinseln', name: 'Nebelinseln', richtung: 'zu den Nebelinseln', reiten: true,
+    beschreibung: 'Kleine Inseln draußen im Meer, oft im Nebel verborgen. Hin geht es nur im Flug.',
+  },
+};
+
+export const AUSFLUG = {
+  /** Ab welcher Lebensphase ein Drache mitkommt (Schlüpflinge bleiben im Nest). */
+  abPhasen: ['jungdrache', 'halbstarker', 'adult', 'alt'] as readonly Lebensphase[],
+  /** Reiten: ab dieser Bindung (Stufe „Verbunden“) und nur erwachsen. */
+  reitenAbBindung: 50,
+  reitenPhasen: ['adult', 'alt'] as readonly Lebensphase[],
+  /** Gewicht einer Szene je passendem Merkmal des Drachen (Eigenheit, Art, Wesen, Lieblingsbeschäftigung). */
+  passendGewicht: 3,
+  /** So viele zuletzt erlebte Szenen werden gemieden, solange es am Ziel andere gibt. */
+  erinnerung: 6,
+} as const;
+
+/** Wesenszug aus den Wesen-Genen (für passende Szenen und Bindungsmomente). */
+export type WesenZug = 'mutig' | 'vorsichtig' | 'gelassen' | 'ungestuem' | 'ehrgeizig' | 'neugierig';
+
+/** Ab bzw. bis zu welchem Wert (0–100) ein Wesenszug gilt. */
+export const WESEN_ZUEGE: Readonly<Record<WesenZug, { readonly attribut: 'mut' | 'gelassenheit' | 'aggression' | 'ehrgeiz' | 'intelligenz'; readonly ab?: number; readonly bis?: number }>> = {
+  mutig: { attribut: 'mut', ab: 62 },
+  vorsichtig: { attribut: 'mut', bis: 38 },
+  gelassen: { attribut: 'gelassenheit', ab: 62 },
+  ungestuem: { attribut: 'aggression', ab: 62 },
+  ehrgeizig: { attribut: 'ehrgeiz', ab: 62 },
+  neugierig: { attribut: 'intelligenz', ab: 62 },
+};
+
+export interface AusflugErgebnisDef {
+  readonly text: string;
+  /** Zusätzliche Bindung (Grundwert vor Phasen- und Dämpfungsfaktor; der Ausflug selbst bringt `TAETIGKEITEN.ausflug.bindung`). */
+  readonly bindung?: number;
+  /** Stimmungspunkte für diese Woche. */
+  readonly stimmung?: number;
+  /** Chance, eine Eigenheit oder Vorliebe zu entdecken (passende Eigenheiten der Szene zuerst). */
+  readonly aufdecken?: number;
+  readonly erfahrung?: { readonly disziplin: Disziplin; readonly wert: number };
+  readonly gold?: number;
+  /** Futter für so viel Gold (gespart, als Gold gutgeschrieben). */
+  readonly futter?: number;
+  /** Fundstück fürs Lebensbuch („einen Bergkristall vom Geröllhang“). */
+  readonly fundstueck?: string;
+  /** Etwas Erschöpfung (anstrengende Wahl). */
+  readonly erschoepfung?: number;
+}
+
+export interface AusflugWahlDef {
+  readonly text: string;
+  readonly ergebnis: AusflugErgebnisDef;
+}
+
+export interface AusflugSzeneDef {
+  readonly id: string;
+  readonly ziel: AusflugszielId;
+  readonly titel: string;
+  readonly text: string;
+  /** Passende Drachen erleben die Szene öfter (Gewicht `AUSFLUG.passendGewicht` je Treffer). */
+  readonly passtZu?: {
+    readonly eigenheiten?: readonly EigenheitId[];
+    readonly arten?: readonly ArtId[];
+    readonly wesen?: readonly WesenZug[];
+    readonly beschaeftigung?: readonly Beschaeftigung[];
+  };
+  readonly wahl: readonly [AusflugWahlDef, AusflugWahlDef];
+}
+
+const S = (d: AusflugSzeneDef): AusflugSzeneDef => d;
+
+/** Siebzehn Szenen: je drei bis vier an den vier Zielen zu Fuß, je zwei an den beiden Zielen im Flug. */
+export const AUSFLUG_SZENEN: readonly AusflugSzeneDef[] = [
+  // ------------------------------------------------------------ Wald
+  S({
+    id: 'wald-pilze', ziel: 'wald', titel: 'Die Lichtung mit den Pilzen',
+    text: 'Mitten im Wald liegt eine Lichtung voller Pilze. {name} schnuppert und stupst einen roten Hut mit der Schnauze an.',
+    passtZu: { wesen: ['neugierig'] },
+    wahl: [
+      {
+        text: '{name} schnuppern lassen',
+        ergebnis: { text: 'Unter den Pilzen findet {name} eine Handvoll Waldbeeren und frisst sie dir fast aus der Hand. Den Rest nehmt ihr mit.', futter: 8, stimmung: 1, bindung: 1 },
+      },
+      {
+        text: 'Gemeinsam Pilze sammeln',
+        ergebnis: { text: 'Ihr füllt einen ganzen Korb. Die Köchin im Dorf zahlt gut dafür, und {name} bekommt eine Brotkruste.', gold: 15, bindung: 0.5 },
+      },
+    ],
+  }),
+  S({
+    id: 'wald-eichhoernchen', ziel: 'wald', titel: 'Ein frecher Gast',
+    text: 'Ein Eichhörnchen keift {name} von einem Ast aus an. {name} legt den Kopf schief und schaut fragend zu dir.',
+    passtZu: { eigenheiten: ['schmetterlingsjaeger', 'draufgaenger'], beschaeftigung: ['spielen'] },
+    wahl: [
+      {
+        text: 'Spielen lassen',
+        ergebnis: { text: '{name} jagt das Eichhörnchen um den Baum, ohne es je zu erwischen. Ihr kommt beide außer Atem und bester Laune heim.', stimmung: 2, bindung: 1, aufdecken: 0.4 },
+      },
+      {
+        text: 'Ruhig weitergehen',
+        ergebnis: { text: 'Ihr geht weiter. {name} bleibt dicht an deiner Seite und schaut nur einmal zurück.', bindung: 1.5 },
+      },
+    ],
+  }),
+  S({
+    id: 'wald-baumstamm', ziel: 'wald', titel: 'Der umgestürzte Baum',
+    text: 'Ein umgestürzter Baum versperrt den Pfad. {name} prüft den Stamm mit einer Pranke und schaut dich an.',
+    passtZu: { wesen: ['mutig', 'ungestuem'], beschaeftigung: ['graben'] },
+    wahl: [
+      {
+        text: 'Den Stamm beiseiteschieben lassen',
+        ergebnis: { text: 'Mit einem Ruck schiebt {name} den Stamm vom Weg. Der Förster bedankt sich mit ein paar Münzen.', gold: 10, bindung: 0.5, erschoepfung: 0.03 },
+      },
+      {
+        text: 'Einen anderen Weg suchen',
+        ergebnis: { text: 'Der Umweg führt an einem Bach vorbei. Im Kies glitzert ein Stück grünes Glas, und {name} trägt es stolz nach Hause.', fundstueck: 'ein Stück grünes Bachglas aus dem Wald', bindung: 1 },
+      },
+    ],
+  }),
+  // ------------------------------------------------------------ Küste
+  S({
+    id: 'kueste-ebbe', ziel: 'kueste', titel: 'Ebbe am Strand',
+    text: 'Das Meer hat sich weit zurückgezogen. In den Pfützen zappeln kleine Fische, und {name} trippelt aufgeregt hin und her.',
+    passtZu: { beschaeftigung: ['schwimmen'], eigenheiten: ['naschkatze'] },
+    wahl: [
+      {
+        text: 'Fische fangen lassen',
+        ergebnis: { text: '{name} fischt geschickt in den Pfützen. Den Fang trägst du in einem Eimer heim – genug für ein paar Tage.', futter: 12, stimmung: 1 },
+      },
+      {
+        text: 'Muscheln suchen',
+        ergebnis: { text: 'Zwischen den Steinen findet ihr eine Muschel, die wie Perlmutt schimmert. {name} betrachtet sie lange.', fundstueck: 'eine schimmernde Muschel von der Küste', aufdecken: 0.3, bindung: 1 },
+      },
+    ],
+  }),
+  S({
+    id: 'kueste-wellen', ziel: 'kueste', titel: 'Die großen Wellen',
+    text: 'Hohe Wellen rollen an den Strand. {name} steht am Wasser und lässt sich die Gischt ins Gesicht wehen.',
+    passtZu: { wesen: ['mutig'], beschaeftigung: ['schwimmen'] },
+    wahl: [
+      {
+        text: 'Mit in die Wellen gehen',
+        ergebnis: { text: 'Ihr springt gemeinsam in die Brandung. Ihr seid nass bis auf die Knochen, aber {name} strahlt.', bindung: 2, stimmung: 2, erschoepfung: 0.03 },
+      },
+      {
+        text: 'Am Ufer bleiben und zuschauen',
+        ergebnis: { text: 'Ihr sitzt im warmen Sand und schaut den Wellen zu. Irgendwann legt {name} den Kopf auf deine Knie.', bindung: 1.5, stimmung: 1 },
+      },
+    ],
+  }),
+  S({
+    id: 'kueste-fischer', ziel: 'kueste', titel: 'Der alte Fischer',
+    text: 'Am Steg flickt ein alter Fischer seine Netze. Er wirft {name} einen misstrauischen Blick zu.',
+    passtZu: { wesen: ['vorsichtig', 'gelassen'] },
+    wahl: [
+      {
+        text: 'Beim Netzeschleppen helfen',
+        ergebnis: { text: '{name} zieht die schweren Netze ans Ufer. Der Fischer brummt zufrieden und gibt euch einen Korb Fisch mit.', futter: 10, erfahrung: { disziplin: 'rennen', wert: 0.5 }, erschoepfung: 0.02 },
+      },
+      {
+        text: 'Nach Geschichten fragen',
+        ergebnis: { text: 'Der Fischer erzählt von Seedrachen, die er als Junge gesehen hat. {name} hört zu, als verstünde {er} jedes Wort.', bindung: 1, aufdecken: 0.35 },
+      },
+    ],
+  }),
+  // ------------------------------------------------------------ Bergsee
+  S({
+    id: 'bergsee-spiegel', ziel: 'bergsee', titel: 'Spiegelglattes Wasser',
+    text: 'Der Bergsee liegt ganz still. {name} beugt sich über das Wasser und betrachtet das eigene Spiegelbild.',
+    passtZu: { eigenheiten: ['eitel', 'angeber'] },
+    wahl: [
+      {
+        text: '{name} sich bewundern lassen',
+        ergebnis: { text: '{name} dreht sich hin und her und kann sich kaum sattsehen. Für den nächsten Auftritt ist {er} jedenfalls bester Laune.', stimmung: 2, aufdecken: 0.5, erfahrung: { disziplin: 'schau', wert: 0.5 } },
+      },
+      {
+        text: 'Steine übers Wasser hüpfen lassen',
+        ergebnis: { text: 'Dein Stein hüpft fünfmal. {name} versucht es mit einem Felsbrocken – es spritzt gewaltig, und ihr lacht beide.', stimmung: 1, bindung: 1.5 },
+      },
+    ],
+  }),
+  S({
+    id: 'bergsee-bad', ziel: 'bergsee', titel: 'Ein Bad im kalten Wasser',
+    text: 'Das Wasser ist eiskalt und klar bis auf den Grund. {name} hält eine Kralle hinein und zieht sie schnell wieder zurück.',
+    passtZu: { beschaeftigung: ['schwimmen', 'sonnenbaden'], eigenheiten: ['sonnenanbeter', 'schnarcher'] },
+    wahl: [
+      {
+        text: 'Gemeinsam hineinspringen',
+        ergebnis: { text: 'Ihr schwimmt bis zur kleinen Insel und zurück. Danach zittert ihr beide, aber {name} weicht dir nicht von der Seite.', bindung: 2, erfahrung: { disziplin: 'rennen', wert: 1 }, erschoepfung: 0.03 },
+      },
+      {
+        text: 'Auf den warmen Felsen liegen',
+        ergebnis: { text: 'Ihr legt euch auf die sonnenwarmen Felsen. {name} döst, und du zählst die Wolken.', stimmung: 1, bindung: 1, aufdecken: 0.4 },
+      },
+    ],
+  }),
+  S({
+    id: 'bergsee-kristall', ziel: 'bergsee', titel: 'Am Geröllhang',
+    text: 'Am Hang über dem See funkelt etwas zwischen den Steinen. {name} hat es zuerst gesehen und scharrt schon.',
+    passtZu: { beschaeftigung: ['graben'], wesen: ['neugierig'] },
+    wahl: [
+      {
+        text: 'Graben lassen und behalten',
+        ergebnis: { text: '{name} gräbt einen faustgroßen Bergkristall aus. Er bekommt einen Ehrenplatz in der Box.', fundstueck: 'einen Bergkristall vom Geröllhang', bindung: 1, stimmung: 1 },
+      },
+      {
+        text: 'Den Kristall dem Händler bringen',
+        ergebnis: { text: 'Der Händler zahlt einen guten Preis für den Kristall. {name} schaut ihm ein bisschen wehmütig nach.', gold: 25 },
+      },
+    ],
+  }),
+  // ------------------------------------------------------------ Ruinen
+  S({
+    id: 'ruinen-turm', ziel: 'ruinen', titel: 'Der alte Wachturm',
+    text: 'Von der Burg steht nur noch ein halber Turm. Drinnen ist es dunkel, und es riecht nach altem Stein.',
+    passtZu: { wesen: ['mutig', 'neugierig'] },
+    wahl: [
+      {
+        text: 'Hinaufsteigen',
+        ergebnis: { text: 'Oben weht der Wind, und ihr seht bis zum Gestüt. {name} breitet die Flügel aus, als wolle {er} gleich losfliegen.', bindung: 1.5, erfahrung: { disziplin: 'rennen', wert: 0.5 } },
+      },
+      {
+        text: 'Im Schutt stöbern',
+        ergebnis: { text: 'Unter dem Schutt liegt eine alte Münze mit einem Drachenkopf. {name} hat sie mit der Schnauze freigeschoben.', gold: 8, fundstueck: 'eine alte Münze mit Drachenkopf aus den Ruinen' },
+      },
+    ],
+  }),
+  S({
+    id: 'ruinen-mosaik', ziel: 'ruinen', titel: 'Das Mosaik im Burghof',
+    text: 'Unter dem Moos im Burghof schimmert ein Mosaik: ein Drache mit ausgebreiteten Flügeln, umringt von Menschen.',
+    passtZu: { eigenheiten: ['sternengucker', 'angeber'] },
+    wahl: [
+      {
+        text: 'Das Moos wegkratzen',
+        ergebnis: { text: 'Stück für Stück kommt das Bild zum Vorschein. {name} stellt sich daneben und hebt den Kopf, genau wie der Drache im Stein.', aufdecken: 0.4, stimmung: 1, erfahrung: { disziplin: 'schau', wert: 1 } },
+      },
+      {
+        text: 'Abzeichnen und weiterziehen',
+        ergebnis: { text: 'Du zeichnest das Bild in dein Notizbuch. Zu Hause hängst du es neben die Box, und {name} schaut es oft an.', fundstueck: 'eine Zeichnung des Drachenmosaiks aus der Burg', bindung: 1 },
+      },
+    ],
+  }),
+  S({
+    id: 'ruinen-gewitter', ziel: 'ruinen', titel: 'Gewitter über den Ruinen',
+    text: 'Plötzlich zieht ein Gewitter auf. Der erste Donner rollt über die Mauern, und {name} drückt sich eng an dich.',
+    passtZu: { wesen: ['vorsichtig'], eigenheiten: ['lampenfieber', 'anhaenglich'] },
+    wahl: [
+      {
+        text: 'Unter dem Torbogen Schutz suchen',
+        ergebnis: { text: 'Ihr wartet dicht beieinander, bis das Gewitter vorbei ist. Nach jedem Donner wird {name} ein bisschen ruhiger.', bindung: 2.5 },
+      },
+      {
+        text: 'Schnell nach Hause laufen',
+        ergebnis: { text: 'Ihr rennt durch den Regen und kommt lachend und klatschnass im Stall an.', stimmung: 1, bindung: 1, erfahrung: { disziplin: 'rennen', wert: 1 }, erschoepfung: 0.03 },
+      },
+    ],
+  }),
+  S({
+    id: 'ruinen-warme-steine', ziel: 'ruinen', titel: 'Warme Steine',
+    text: 'Die Mauern der Ruine haben die Mittagssonne gespeichert. {name} legt sich bäuchlings auf die warmen Steine und seufzt.',
+    passtZu: { arten: ['glutdrache'], beschaeftigung: ['sonnenbaden'], eigenheiten: ['sonnenanbeter', 'faulpelz'] },
+    wahl: [
+      {
+        text: 'Liegen lassen',
+        ergebnis: { text: 'Eine ganze Stunde rührt sich {name} nicht. Danach ist {er} so zufrieden wie lange nicht.', stimmung: 2, bindung: 1, aufdecken: 0.4 },
+      },
+      {
+        text: 'Mit einem Stock spielen',
+        ergebnis: { text: 'Du wirfst einen Stock über den Burghof. {name} bringt ihn zurück – meistens jedenfalls.', bindung: 1.5, stimmung: 1 },
+      },
+    ],
+  }),
+  // ------------------------------------------------------------ Wolkenkamm (reitend)
+  S({
+    id: 'wolkenkamm-aufstieg', ziel: 'wolkenkamm', titel: 'Über den Wolken',
+    text: 'Du sitzt auf dem Rücken von {name}, und ihr steigt durch die Wolken. Oben scheint die Sonne auf ein weißes Meer.',
+    passtZu: { wesen: ['ehrgeizig', 'mutig'], beschaeftigung: ['fliegen'] },
+    wahl: [
+      {
+        text: 'Höher steigen',
+        ergebnis: { text: '{name} schraubt sich höher und höher, bis dir die Ohren knacken. Ihr landet erst, als die Sonne untergeht.', bindung: 2, erfahrung: { disziplin: 'rennen', wert: 1.5 }, erschoepfung: 0.05 },
+      },
+      {
+        text: 'Über das Wolkenmeer gleiten',
+        ergebnis: { text: 'Ihr gleitet lange und ganz still über die Wolken. Kein Laut ist zu hören außer dem Wind.', bindung: 2.5, stimmung: 1 },
+      },
+    ],
+  }),
+  S({
+    id: 'wolkenkamm-horst', ziel: 'wolkenkamm', titel: 'Der verlassene Horst',
+    text: 'Auf einem Felsvorsprung liegt ein alter Drachenhorst aus Ästen und Knochen. Hier hat lange niemand mehr gewohnt.',
+    passtZu: { arten: ['wyvern'], wesen: ['neugierig'] },
+    wahl: [
+      {
+        text: 'Landen und nachsehen',
+        ergebnis: { text: 'Im Horst liegt eine einzelne, glänzende Schuppe, größer als deine Hand. {name} schnuppert lange daran.', fundstueck: 'eine riesige alte Drachenschuppe vom Wolkenkamm', aufdecken: 0.3, bindung: 1 },
+      },
+      {
+        text: 'Weiterfliegen',
+        ergebnis: { text: 'Ihr umkreist den Horst einmal und fliegt weiter. {name} ruft laut in die Berge, und das Echo antwortet.', stimmung: 2, bindung: 1.5 },
+      },
+    ],
+  }),
+  // ------------------------------------------------------------ Nebelinseln (reitend)
+  S({
+    id: 'nebelinseln-landung', ziel: 'nebelinseln', titel: 'Landung im Nebel',
+    text: 'Ihr fliegt übers Meer zu den Nebelinseln. Der Nebel ist so dicht, dass du kaum den Kopf von {name} siehst.',
+    passtZu: { wesen: ['gelassen', 'vorsichtig'] },
+    wahl: [
+      {
+        text: 'Vorsichtig tiefer gehen',
+        ergebnis: { text: '{name} findet die Insel trotz des Nebels und landet sanft im Sand. Du klopfst {ihm} lange den Hals.', bindung: 2, erfahrung: { disziplin: 'rennen', wert: 1 } },
+      },
+      {
+        text: 'Über den Nebel steigen',
+        ergebnis: { text: 'Über dem Nebel ragen die Gipfel der Inseln wie Zähne aus dem Weiß. Ihr fliegt eine große Runde und kommt mit roten Wangen heim.', stimmung: 2, bindung: 1.5 },
+      },
+    ],
+  }),
+  S({
+    id: 'nebelinseln-moewen', ziel: 'nebelinseln', titel: 'Der Möwenfelsen',
+    text: 'Auf einem Felsen brüten tausend Möwen. Als {name} landet, steigen sie kreischend auf.',
+    passtZu: { eigenheiten: ['beschuetzer', 'fuersorglich', 'gesellig'] },
+    wahl: [
+      {
+        text: 'Still abwarten',
+        ergebnis: { text: 'Ihr setzt euch still an den Rand. Nach und nach kehren die Möwen zurück, eine landet sogar auf dem Schwanz von {name}.', bindung: 2, aufdecken: 0.4 },
+      },
+      {
+        text: 'Am Strand nach Treibgut suchen',
+        ergebnis: { text: 'Am Strand liegt eine alte Flaschenpost. Der Zettel darin ist unleserlich, aber die grüne Flasche ist wunderschön.', fundstueck: 'eine Flaschenpost von den Nebelinseln', gold: 5, stimmung: 1 },
+      },
+    ],
+  }),
+];

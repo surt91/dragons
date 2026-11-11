@@ -1,5 +1,6 @@
 /**
- * Wettbewerbe des Vertical Slice: Schau und Rennen (wettbewerbe.md, ADR 0002).
+ * Wettbewerbe: Schau und Rennen mit Leistungskorridor (wettbewerbe.md, ADR 0002), drei Ligen (ADR 0011),
+ * Festtage und Jahreswertung (ADR 0013), ein selbst geführter Start je Festtag (ADR 0014).
  */
 import type { ArtId } from '../../daten/referenz-aussehen.ts';
 import type { Bindungsstufe, Disziplin, Leistungsattribut, Liga, Streckenprofil } from '../typen.ts';
@@ -14,7 +15,6 @@ export const KORRIDOR: Readonly<Record<Disziplin, { readonly u: number; readonly
 };
 /** Kleines Rauschen auf das Ergebnis (Streuung relativ zu B). */
 export const ERGEBNIS_RAUSCHEN = 0.005;
-export const NENNUNGSLIMIT = 3;
 export const TEILNEHMER = 8;
 /** Feste p bei aktiviertem Assistenzmodus. */
 export const ASSISTENZ_P = 0.5;
@@ -33,13 +33,16 @@ export const RENNEN = {
   flugMindestFluegel: 0.6,
 } as const;
 
-/** Schau: Anteile am Basiswert (Summe 1), Präsentation als Zustand obendrauf. */
+/**
+ * Schau: Anteile am Basiswert (Summe 1), Präsentation als Zustand obendrauf. Der Altersfaktor wirkt wie im
+ * Rennen auch auf die Schau (Glanz und Kondition lassen im Alter nach, ADR 0011).
+ */
 export const SCHAU = {
-  standardtreue: 0.45,
+  standardtreue: 0.65,
   glanz: 0.15,
-  symmetrie: 0.2,
+  symmetrie: 0.1,
   seltenheit: 0.05,
-  gelassenheit: 0.15,
+  gelassenheit: 0.05,
   praesentationBonus: 0.08,
 } as const;
 
@@ -50,60 +53,87 @@ export const TAGESFORM_JE_ERSCHOEPFUNG = 0.1;
 export type Rennwerte = Readonly<Record<'geschwindigkeit' | 'wendigkeit' | 'ausdauer' | 'masse', number>>;
 
 export interface NpcArtwerte {
-  /** Schau-Basiswert im Standard der eigenen Art (ohne Erfahrung). */
-  readonly schau: number;
   /** Ausprägung der Rennattribute; daraus folgt der Renn-Basiswert je Streckenprofil. */
   readonly rennen: Rennwerte;
 }
 
 /**
- * NPC-Felder (wettbewerbe.md): typische Werte eines gut gehaltenen, ausgewachsenen Vertreters je Art ohne
- * Erfahrung (Glanz 0,9, Präsentation 0,5, etwas Training). Abgeleitet aus erzeugten Wildtieren; ein Test prüft,
- * dass die Tabelle zum Genetik-Katalog passt. Funkendrachen sind die besten Schautiere, Wyvern die schnellsten.
+ * Rennwerte der NPCs: typische Ausprägung eines gut gehaltenen, ausgewachsenen Vertreters je Art ohne Erfahrung
+ * (etwas Training). Abgeleitet aus erzeugten Wildtieren; ein Test prüft, dass die Tabelle zum Genetik-Katalog
+ * passt. Wyvern sind die schnellsten. Die Schau-Stärke steht nicht hier: Sie folgt aus dem Idealstandard
+ * (`NPC_FELD[liga].schau`).
  */
 export const NPC_ARTWERTE: Readonly<Partial<Record<ArtId, NpcArtwerte>>> = {
-  glutdrache: { schau: 85, rennen: { geschwindigkeit: 22, wendigkeit: 19, ausdauer: 36, masse: 50 } },
-  wyvern: { schau: 84, rennen: { geschwindigkeit: 52, wendigkeit: 55, ausdauer: 46, masse: 23 } },
-  funkendrache: { schau: 87, rennen: { geschwindigkeit: 36, wendigkeit: 49, ausdauer: 35, masse: 19 } },
+  glutdrache: { rennen: { geschwindigkeit: 22, wendigkeit: 19, ausdauer: 36, masse: 50 } },
+  wyvern: { rennen: { geschwindigkeit: 52, wendigkeit: 55, ausdauer: 46, masse: 23 } },
+  funkendrache: { rennen: { geschwindigkeit: 36, wendigkeit: 49, ausdauer: 35, masse: 19 } },
 };
 
+/**
+ * Wie die Rivalen ihre Schautiere halten (für den Idealwert einer Art): Anteil am genetischen Glanz und
+ * Präsentationsschliff.
+ */
+export const NPC_SCHAU_HALTUNG = { glanz: 0.9, praesentation: 0.5 } as const;
+
 export interface NpcFeldDef {
-  /** Faktor auf die Artwerte (Normalverteilung, auf 0,7–1,3 begrenzt): wie gut die Rivalen ihre Tiere halten. */
-  readonly niveau: { readonly mittel: number; readonly streuung: number };
+  /**
+   * Schau: Anteil am Idealwert der Art (Schau-Basiswert des Idealdrachen, siehe `schauIdealwert`), normalverteilt.
+   * So folgt die Stärke der Felder aus dem Standard: Dorf auf dem Niveau guter Wildtiere, Königlich fast am Ideal.
+   */
+  readonly schau: { readonly mittel: number; readonly streuung: number };
+  /** Rennen: Faktor auf die Rennwerte der Art (`NPC_ARTWERTE`), normalverteilt. */
+  readonly rennen: { readonly mittel: number; readonly streuung: number };
   /** Erfahrung der NPC-Drachen in der Disziplin (gleichverteilt, 0–100). */
   readonly erfahrung: readonly [number, number];
   /** Coach-Skill, aus dem das p der NPCs kommt (gleichverteilt). */
   readonly skill: readonly [number, number];
   /** Anteile der Bindungsstufen – Bindungsboni gibt es auch bei NPCs, aber nur gelegentlich. */
   readonly bindung: Readonly<Partial<Record<Bindungsstufe, number>>>;
-  /** Arten im Rennen (Gewichte): Dorfrennen sind gemischt, Regionalrennen locken Rennspezialisten an. */
+  /** Arten im Rennen (Gewichte): Dorfrennen sind gemischt, höhere Ligen locken Rennspezialisten an. */
   readonly rennArten: Readonly<Partial<Record<ArtId, number>>>;
 }
 
 /**
- * Stärke der NPC-Felder je Liga (balancing.md). Schau: In einer Artklasse treten nur Vertreter dieser Art an,
- * in der offenen Klasse Schau-Spezialisten aller Arten (Aufschlag `NPC_OFFENE_KLASSE`). Ziel: In der Dorfliga
- * gewinnt ein guter Drache oft, aber nicht immer, und gutes Spiel macht typischerweise 1–3 Plätze aus; die
- * Regionalliga ist stärker und ausgeglichener, dort entscheidet p öfter.
+ * Stärke der NPC-Felder je Liga (ADR 0011, balancing.md). Schau: In einer Artklasse treten nur Vertreter dieser
+ * Art an, in der offenen Klasse Schau-Spezialisten aller Arten (Aufschlag `NPC_OFFENE_KLASSE`). Startwerte:
+ * - Dorf: etwa auf dem Niveau guter Wildtiere – die Gründer sind dort von Anfang an Podestkandidaten.
+ * - Regional: ein bis zwei Generationen gezielter Zucht voraus; trainierte Gründer kommen nicht sofort aufs Podest.
+ * - Königlich: eine fast durchgezüchtete Linie, gut 25 % über der Dorfliga.
  */
 export const NPC_FELD: Readonly<Record<Liga, NpcFeldDef>> = {
   dorf: {
-    niveau: { mittel: 0.95, streuung: 0.05 },
+    schau: { mittel: 0.57, streuung: 0.11 },
+    rennen: { mittel: 0.8, streuung: 0.05 },
     erfahrung: [0, 40],
     skill: [0, 4],
     bindung: { vertraut: 0.75, verbunden: 0.2, seelenband: 0.05 },
     rennArten: { glutdrache: 1, wyvern: 1, funkendrache: 1 },
   },
   regional: {
-    niveau: { mittel: 1, streuung: 0.03 },
+    schau: { mittel: 0.75, streuung: 0.03 },
+    rennen: { mittel: 1.05, streuung: 0.03 },
     erfahrung: [30, 80],
     skill: [2, 7],
     bindung: { vertraut: 0.45, verbunden: 0.4, seelenband: 0.15 },
     rennArten: { glutdrache: 0.5, wyvern: 3, funkendrache: 1 },
   },
+  koeniglich: {
+    schau: { mittel: 0.86, streuung: 0.025 },
+    rennen: { mittel: 1.18, streuung: 0.03 },
+    erfahrung: [50, 100],
+    skill: [4, 9],
+    bindung: { vertraut: 0.3, verbunden: 0.45, seelenband: 0.25 },
+    rennArten: { glutdrache: 0.3, wyvern: 4, funkendrache: 1 },
+  },
 };
 /** Offene Schauklasse: Aufschlag auf das Niveau der NPCs (Schau-Spezialisten). */
 export const NPC_OFFENE_KLASSE = 0.02;
+
+/**
+ * Verborgene Tagesform der Gegner (ADR 0014): je Gegner und Veranstaltung fest, normalverteilt, begrenzt auf
+ * ± `max`. Sie wirkt erst in der Wertung und nur innerhalb des Korridors – die Einschätzung rechnet ohne sie.
+ */
+export const NPC_TAGESFORM = { streuung: 0.015, max: 0.03 } as const;
 
 /**
  * Startaussicht vor der Nennung: Platz bei schwachem, durchschnittlichem und geübtem Spiel
@@ -115,43 +145,133 @@ export const AUSSICHT_STUFEN: readonly { readonly p: number; readonly name: stri
   { p: 0.8, name: 'geübt' },
 ];
 
+export interface LigaDef {
+  readonly name: string;
+  /** Bezeichnung im Satz, z. B. „Dorfliga“, „Königliche Liga“. */
+  readonly bezeichnung: string;
+  /** Namen der Veranstaltungen dieser Liga. */
+  readonly schau: string;
+  readonly rennen: string;
+  /** Titel des Meisters, z. B. „Dorfmeister“ (dazu die Disziplin). */
+  readonly meister: string;
+  readonly rufMindestens: number;
+  /**
+   * Ruf-Deckel der Liga: Platzierungen und Jahres-Ehrungen dieser Liga bringen nur Ruf, solange der Ruf darunter liegt,
+   * und heben ihn höchstens bis dahin. Bekannter wird ein Gestüt dann erst in der nächsten Liga.
+   */
+  readonly rufBis: number;
+  readonly startgebuehr: number;
+  /** Preisgeld für Platz 1, 2, 3 (Meisterschaft mal `MEISTERSCHAFT.preisgeldFaktor`). */
+  readonly preisgeld: readonly number[];
+  /** Ruf für Platz 1, 2, 3 (nur unter `rufBis`; je Festtag zählt nur der beste eigene Platz). */
+  readonly ruf: readonly number[];
+  /** Fehlt das Geld für die Startgebühr, wird sie angeschrieben und vom Preisgeld einbehalten. */
+  readonly nenngeldStunden: boolean;
+}
+
+/** Reihenfolge der Ligen (Leiter). */
+export const LIGA_REIHENFOLGE: readonly Liga[] = ['dorf', 'regional', 'koeniglich'];
+
 /**
- * Ligen. `nenngeldStunden`: Fehlt das Geld für die Startgebühr, wird sie angeschrieben und vom Preisgeld
- * einbehalten (ohne Preisgeld bleibt sie als Schuld, die am Wochenende notfalls der Gönner übernimmt).
- * So kommt ein Gestüt mit leerer Truhe über Dorfwettbewerbe wieder zu Geld (wirtschaft-und-progression.md).
+ * Drei Ligen als Leiter (ADR 0011), alle ganzjährig an jedem Festtag. `nenngeldStunden`: In der Dorfliga kommt
+ * ein Gestüt mit leerer Truhe so über Wettbewerbe wieder zu Geld (wirtschaft-und-progression.md).
+ * Ruf-Deckel (`rufBis`): Die Dorfliga macht ein Gestüt bis Ruf 25 bekannt (Zugang zur Regionalliga), die Regionalliga
+ * bis 60 (Zugang zur Königlichen Liga), die Königliche Liga bis 100 – so läuft der Ruf der Leiter nicht davon.
  */
-export const LIGEN: Readonly<Record<Liga, {
-  readonly name: string; readonly rufMindestens: number; readonly startgebuehr: number; readonly preisgeld: readonly number[];
-  readonly ruf: readonly number[]; readonly nenngeldStunden: boolean;
-}>> = {
-  dorf: { name: 'Dorf', rufMindestens: 0, startgebuehr: 15, preisgeld: [190, 110, 70], ruf: [3, 2, 1], nenngeldStunden: true },
-  regional: { name: 'Regional', rufMindestens: 20, startgebuehr: 40, preisgeld: [300, 180, 100], ruf: [6, 3, 2], nenngeldStunden: false },
+export const LIGEN: Readonly<Record<Liga, LigaDef>> = {
+  dorf: {
+    name: 'Dorf', bezeichnung: 'Dorfliga', schau: 'Dorfschau', rennen: 'Dorfrennen', meister: 'Dorfmeister',
+    rufMindestens: 0, rufBis: 25, startgebuehr: 15, preisgeld: [190, 110, 70], ruf: [1, 1, 0], nenngeldStunden: true,
+  },
+  regional: {
+    name: 'Regional', bezeichnung: 'Regionalliga', schau: 'Regionalschau', rennen: 'Regionalrennen', meister: 'Regionalmeister',
+    rufMindestens: 25, rufBis: 60, startgebuehr: 40, preisgeld: [320, 190, 110], ruf: [1, 0, 0], nenngeldStunden: false,
+  },
+  koeniglich: {
+    name: 'Königlich', bezeichnung: 'Königliche Liga', schau: 'Königliche Schau', rennen: 'Königliches Rennen', meister: 'Königlicher Meister',
+    rufMindestens: 60, rufBis: 100, startgebuehr: 70, preisgeld: [480, 290, 170], ruf: [1, 0, 0], nenngeldStunden: false,
+  },
 };
 
-/** Sommer: große Turniere mit höherem Preisgeld. */
-export const SOMMER_PREISFAKTOR = 1.5;
+export interface FesttagDef {
+  /** Woche im Jahr (1–24). */
+  readonly wocheImJahr: number;
+  readonly name: string;
+  /**
+   * Schau dieses Festtags: Artklassen (je Art von `ARTKLASSEN` eine eigene Schau, jeder reinrassige Drache startet in
+   * der Klasse seiner Art) oder die offene Klasse (alle Arten, auch Mischlinge).
+   */
+  readonly schau: 'art' | 'offen';
+  readonly meisterschaft?: boolean;
+}
 
 /**
- * Kalender je Spieljahr (Wochen 1–24): Schauen und Rennen etwa alle drei Wochen,
- * im Sommer Regionalturniere, im Winter zusätzliche Hallenschauen.
+ * Saisonkalender (ADR 0013): acht Festtage je Jahr, an jedem Festtag je Liga Schau und Rennen.
+ * Die Schau wechselt zwischen Artklassen (je Art eine Schau) und offener Klasse, das Rennen zwischen den
+ * Streckenprofilen. Der Festtag in Woche 11 ist die Meisterschaft aller Ligen.
  */
-export const KALENDER = {
-  schauWochen: [2, 5, 8, 11, 14, 17, 19, 20, 22, 23],
-  rennWochen: [3, 6, 7, 9, 10, 12, 15, 18, 21, 24],
-  regionalWochen: [7, 8, 9, 10, 11, 12],
+export const FESTTAGE: readonly FesttagDef[] = [
+  { wocheImJahr: 2, name: 'Frühlingsfest', schau: 'art' },
+  { wocheImJahr: 5, name: 'Blütenfest', schau: 'offen' },
+  { wocheImJahr: 8, name: 'Mittsommerfest', schau: 'art' },
+  { wocheImJahr: 11, name: 'Meisterschaft', schau: 'offen', meisterschaft: true },
+  { wocheImJahr: 14, name: 'Erntefest', schau: 'art' },
+  { wocheImJahr: 17, name: 'Herbstmarkt', schau: 'offen' },
+  { wocheImJahr: 20, name: 'Lichterfest', schau: 'art' },
+  { wocheImJahr: 23, name: 'Wintersonnwende', schau: 'offen' },
+];
+
+/**
+ * Artklassen an einem Artklassen-Festtag: je Art eine Schau mit einem Feld dieser Art. So hat jeder reinrassige Drache
+ * an jedem Festtag eine Schau (Mischlinge starten in der offenen Klasse).
+ */
+export const ARTKLASSEN: readonly ArtId[] = ['funkendrache', 'glutdrache', 'wyvern'];
+
+/** Meisterschaft: höheres Preisgeld, der Sieger trägt den Meistertitel seiner Liga und Disziplin. */
+export const MEISTERSCHAFT = { preisgeldFaktor: 1.5 } as const;
+
+/**
+ * Nennungen (ADR 0013, 0014): höchstens drei Starts je Festtag (über alle Ligen und Disziplinen), je Drache
+ * ein Start. Einen davon führt der Züchter selbst (Minispiel oder Assistenzmodus), die übrigen das Personal.
+ */
+export const NENNUNGSLIMIT = 3;
+export const SELBST_GEFUEHRT_JE_FESTTAG = 1;
+
+/**
+ * Jahreswertung der Gestüte (ADR 0013): je Liga und Disziplin Punkte für Platz 1–4 bei jeder Veranstaltung; an
+ * Artklassen-Festtagen zählt je Gestüt nur sein bester Platz in einer der Artklassen. In Woche `ehrungWoche` ehrt
+ * der Verband die drei besten Gestüte jeder Wertung; das eigene Gestüt bekommt dann Brief, Preisgeld und Ruf (Ruf
+ * nur unter dem Deckel der Liga, `LigaDef.rufBis`).
+ */
+export const JAHRESWERTUNG = {
+  punkte: [5, 3, 2, 1],
+  ehrungWoche: 24,
+  ehrung: {
+    dorf: { preisgeld: [200, 120, 60], ruf: [1, 0, 0] },
+    regional: { preisgeld: [400, 240, 120], ruf: [1, 0, 0] },
+    koeniglich: { preisgeld: [600, 360, 180], ruf: [1, 0, 0] },
+  } as Readonly<Record<Liga, { readonly preisgeld: readonly number[]; readonly ruf: readonly number[] }>>,
 } as const;
 
-export const RIVALEN_GESTUETE = [
-  'Haus Ammerland', 'Gestüt Nebelmoor', 'Zwinger Kaltfurt', 'Hof Rabenstein',
-  'Gestüt Silberquell', 'Zucht Dornenhag', 'Hof Wolkenweid', 'Gestüt Glutgrund',
-] as const;
+export interface RivaleDef {
+  readonly name: string;
+  /** Lieblingsart: In der offenen Klasse und im Rennen schickt das Gestüt sie mit `RIVALE_SCHWERPUNKT`. */
+  readonly schwerpunkt: ArtId;
+  /** Zuschlag auf die Stärke seiner Tiere (0,02 = +2 %): Manche Gestüte sind beständig stärker. */
+  readonly staerke: number;
+}
 
-/** Gewichte der Merkmale im Rassestandard (aus REFERENZ_AUSSEHEN abgeleitet) und Toleranzen. */
-export const STANDARD_MERKMALE = {
-  diskret: { bauplan: 2, hornTyp: 1, rueckenTyp: 1, schwanzSpitze: 1, musterTyp: 1 },
-  farbton: { gewicht: 2, toleranz: 25 },
-  fluegel: { gewicht: 1, toleranz: 0.3 },
-  rumpfLaenge: { gewicht: 1, toleranz: 0.2 },
-  schnauze: { gewicht: 0.5, toleranz: 0.2 },
-  kontrast: { gewicht: 0.5, toleranz: 0.25 },
-} as const;
+/** Die acht Rivalen-Gestüte: Je Veranstaltung schicken sieben von ihnen einen Drachen. */
+export const RIVALEN: readonly RivaleDef[] = [
+  { name: 'Haus Ammerland', schwerpunkt: 'funkendrache', staerke: 0.02 },
+  { name: 'Gestüt Nebelmoor', schwerpunkt: 'wyvern', staerke: 0 },
+  { name: 'Zwinger Kaltfurt', schwerpunkt: 'wyvern', staerke: 0.01 },
+  { name: 'Hof Rabenstein', schwerpunkt: 'glutdrache', staerke: -0.01 },
+  { name: 'Gestüt Silberquell', schwerpunkt: 'funkendrache', staerke: 0.01 },
+  { name: 'Zucht Dornenhag', schwerpunkt: 'glutdrache', staerke: 0 },
+  { name: 'Hof Wolkenweid', schwerpunkt: 'wyvern', staerke: -0.02 },
+  { name: 'Gestüt Glutgrund', schwerpunkt: 'glutdrache', staerke: 0.02 },
+];
+export const RIVALEN_GESTUETE: readonly string[] = RIVALEN.map((r) => r.name);
+/** Anteil der Starts, in denen ein Rivale seine Lieblingsart schickt (offene Klasse, Rennen). */
+export const RIVALE_SCHWERPUNKT = 0.5;

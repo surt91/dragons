@@ -2,18 +2,16 @@ import { describe, expect, it } from 'vitest';
 import {
   BINDUNG, type Drache, EIGENHEITEN, LEBEN, type Spielstand, WOCHEN_JE_JAHR, ahnengalerie, altAbWochen, altersfaktor,
   auspraegung, beendeWoche, benenneDrache, bindungsstufe, eigeneDrachen, freieWiesenplaetze, lebensabschnitt,
-  lebensendeAlter, lebensphase, legePlanAn, phaenotypVon, planeTagewerk, pruefeName, pruefeRuhestand, ruhestaendler,
+  lebensendeAlter, lebensphase, legePlanAn, phaenotypVon, setzeSchwerpunkt, setzeZuwendung, type Schwerpunkt, pruefeName, pruefeRuhestand, ruhestaendler,
   schickeInRuhestand, setzeGenotyp, sichtbareInfo, unterbringung, verborgenes, verpaareDrachen, weisePlanZu,
   VORLIEBEN_PRAEGUNG, erzeugeZufall,
 } from '../../src/index.ts';
 import { praegeLieblingsfutter } from '../../src/spiel/drachenleben.ts';
-import { aendereDrache, fuegeTierHinzu, leeresGestuet, wochen } from './hilfen.ts';
+import { aendereDrache, eineWoche, fuegeTierHinzu, leeresGestuet, wochen } from './hilfen.ts';
 
-/** Eine Woche mit den angegebenen Tagewerken. */
-function mitTagewerken(s: Spielstand, tagewerke: Parameters<typeof planeTagewerk>[1][]): Spielstand {
-  let t = s;
-  for (const tw of tagewerke) t = planeTagewerk(t, tw);
-  return beendeWoche(t).stand;
+/** Eine Woche mit den angegebenen Schwerpunkten (früher Tagewerke). */
+function mitTagewerken(s: Spielstand, schwerpunkte: Schwerpunkt[]): Spielstand {
+  return eineWoche(s, schwerpunkte).stand;
 }
 
 function zweiTiere(seed = 1, alter = 40) {
@@ -84,7 +82,7 @@ describe('Stimmung', () => {
       const p = legePlanAn(s, { name: 'x', futter, training: null });
       return weisePlanZu(p.stand, p.planId, [a]);
     };
-    const stimmung = (t: Spielstand, tagewerke: Parameters<typeof planeTagewerk>[1][] = []) => mitTagewerken(t, tagewerke).drachen[a]!.stimmung;
+    const stimmung = (t: Spielstand, tagewerke: Schwerpunkt[] = []) => mitTagewerken(t, tagewerke).drachen[a]!.stimmung;
     expect(stimmung(plan({ hammel: 3, erz: 1, beeren: 1 }))).toBe('ruhig');
     expect(stimmung(plan({ hammel: 2, fisch: 1, erz: 1 }))).toBe('zufrieden');
     expect(stimmung(plan({ hammel: 2, fisch: 1, erz: 1 }), [{ taetigkeit: 'spielen', ziel: a }, { taetigkeit: 'pflegen', ziel: a }])).toBe('uebermuetig');
@@ -138,7 +136,7 @@ describe('Eigenheiten und Vorlieben', () => {
     expect(info.vorlieben).toEqual({ lieblingsfutter: null, abneigung: null, beschaeftigung: null, unbekannt: 3 });
     let entdeckt = 0;
     for (let w = 0; w < 12; w++) {
-      const r = beendeWoche(planeTagewerk(planeTagewerk(s, { taetigkeit: 'spielen', ziel: a }), { taetigkeit: 'spielen', ziel: a }));
+      const r = eineWoche(s, [{ taetigkeit: 'spielen', ziel: a }, { taetigkeit: 'spielen', ziel: a }]);
       entdeckt += r.bericht.ereignisse.filter((e) => e.art === 'entdeckung' && e.drachenId === a).length;
       s = r.stand;
     }
@@ -202,7 +200,7 @@ describe('Eigenheiten wirken im Slice', () => {
     s = ohne(b, ohne(a, s, { vorlieben: { ...d.vorlieben, lieblingsfutter: 'fisch', abneigung: 'kohle' } }));
     const stimmung = (t: Spielstand) => beendeWoche(t).stand.drachen[a]!.stimmung;
     // Lieblingsfutter (+1) und selbst trainiert (+0,5): zufrieden; die Eigenheit gibt jeweils +1 → übermütig.
-    const trainiert = (t: Spielstand) => planeTagewerk(t, { taetigkeit: 'trainieren', ziel: a, disziplin: 'rennen' });
+    const trainiert = (t: Spielstand) => setzeZuwendung(t, [{ taetigkeit: 'trainieren', ziel: a, disziplin: 'rennen' }]);
     expect(stimmung(trainiert(s))).toBe('zufrieden');
     expect(stimmung(trainiert(aendereDrache(s, a, { eigenheiten: mit('naschkatze') })))).toBe('uebermuetig');
     expect(stimmung(trainiert(aendereDrache({ ...s, woche: 8 }, a, { eigenheiten: mit('sonnenanbeter') })))).toBe('uebermuetig');
@@ -287,7 +285,7 @@ describe('Lebensdauer, Ruhestand, Abschied', () => {
 
   it('Ruhestand ab Veteran: Sonnenwiese statt Box, Mentor-Bonus für Jungtiere', () => {
     let s = leeresGestuet(13);
-    const alt = fuegeTierHinzu(s, { geschlecht: 'weiblich', alter: 9 * WOCHEN_JE_JAHR, aenderung: { eigenheiten: [] } });
+    const alt = fuegeTierHinzu(s, { geschlecht: 'weiblich', alter: 9 * WOCHEN_JE_JAHR, aenderung: { eigenheiten: [], planId: 'plan-schau' } });
     const jung = fuegeTierHinzu(alt.stand, { geschlecht: 'maennlich', alter: 40 });
     const klein = fuegeTierHinzu(jung.stand, { geschlecht: 'maennlich', alter: 3, aenderung: { bindung: 30, eigenheiten: [] } });
     s = klein.stand;
@@ -296,6 +294,8 @@ describe('Lebensdauer, Ruhestand, Abschied', () => {
     const vorher = wochen(s, 1).drachen[klein.id]!.bindung;
     s = schickeInRuhestand(s, alt.id);
     expect(s.drachen[alt.id]!.status).toBe('ruhestand');
+    // Der eigene Trainingsplan entfällt: Auf der Sonnenwiese gilt der Standardplan.
+    expect(s.drachen[alt.id]!.planId).toBeNull();
     expect(ruhestaendler(s).map((d) => d.id)).toEqual([alt.id]);
     expect(freieWiesenplaetze(s)).toBe(1);
     expect(unterbringung(s).boxen).not.toContain(alt.id);
@@ -305,8 +305,8 @@ describe('Lebensdauer, Ruhestand, Abschied', () => {
     expect(pruefeRuhestand(s, alt.id)).toMatch(/schon im Ruhestand/);
     expect(wochen(s, 1).drachen[klein.id]!.bindung).toBeGreaterThan(vorher);
     // Kein Training, keine Wettbewerbe im Ruhestand.
-    expect(() => planeTagewerk(s, { taetigkeit: 'trainieren', ziel: alt.id, disziplin: 'schau' })).toThrow(/Ruhestand/);
-    expect(() => planeTagewerk(s, { taetigkeit: 'spielen', ziel: alt.id })).not.toThrow();
+    expect(() => setzeSchwerpunkt(s, 0, { taetigkeit: 'trainieren', ziel: alt.id, disziplin: 'schau' })).toThrow(/Ruhestand/);
+    expect(() => setzeSchwerpunkt(s, 0, { taetigkeit: 'spielen', ziel: alt.id })).not.toThrow();
   });
 
   it('Abschied am Lebensende: Status, Brief, Ahnengalerie mit Rahmen nach Titeln', () => {
@@ -344,7 +344,7 @@ describe('Prägung des Lieblingsfutters in der Aufzucht', () => {
     expect(s.drachen[jung.id]!.vorlieben.aufgedeckt.lieblingsfutter).toBeNull();
     // Viel Spielen deckt in der Jugend nie das Lieblingsfutter auf.
     for (let w = 0; w < 3; w++) {
-      s = beendeWoche(planeTagewerk(planeTagewerk(s, { taetigkeit: 'spielen', ziel: jung.id }), { taetigkeit: 'spielen', ziel: jung.id })).stand;
+      s = eineWoche(s, [{ taetigkeit: 'spielen', ziel: jung.id }, { taetigkeit: 'spielen', ziel: jung.id }]).stand;
       expect(s.drachen[jung.id]!.vorlieben.aufgedeckt.lieblingsfutter).toBeNull();
     }
     s = wochen(s, 1);

@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import {
-  RUF, type Spielstand, angebotsInfo, ausbauPreis, baueAus, belegteBoxen, eiPreis, erzeugeZufall, genotyp, kapazitaet,
+  MARKT, RUF, type Spielstand, angebotsInfo, marktwert, ausbauPreis, baueAus, belegteBoxen, eiPreis, erzeugeZufall, genotyp, kapazitaet,
   kaufeDrache, lebensphase, moeglicheZertifikate, neuesSpiel, phaenotypVon, qualitaet, rufFaktor, setzeGenotyp, sichtbareInfo,
   verkaufeDrache, verkaufspreis,
 } from '../../src/index.ts';
+import { erzeugeWildDrache } from '../../src/spiel/erzeugung.ts';
 import { frischesAngebot } from '../../src/spiel/markt.ts';
 import { aendereDrache, fuegeTierHinzu, leeresGestuet, reich, wochen } from './hilfen.ts';
 
@@ -138,5 +139,23 @@ describe('Ruf über 20 (Handel)', () => {
       expect(tier.drache.erfahrung.schau).toBeGreaterThanOrEqual(RUF.namhaftErfahrung[0]);
       expect(lebensphase(tier.drache, s.woche)).toBe('adult');
     }
+  });
+});
+
+describe('Preisniveau (Idealstandard)', () => {
+  it('typische Wildtiere kosten etwa so viel wie vor dem Idealstandard: Sockel + Qualität ≈ 1,2', () => {
+    const arten = ['glutdrache', 'wyvern', 'funkendrache'] as const;
+    let faktor = 0;
+    const n = 300;
+    for (let i = 0; i < n; i++) {
+      const d = erzeugeWildDrache(arten[i % 3]!, erzeugeZufall(500 + i), {
+        id: `D${i}`, name: 'Probe', woche: 100, alter: 14 + (i % 60), herkunft: 'markt', bindung: 30, trainiert: 0.15,
+      });
+      faktor += MARKT.qualitaetSockel + qualitaet(d, 100);
+      expect(marktwert(d, 100)).toBeGreaterThan(0);
+    }
+    // Vor dem Idealstandard lag (0,5 + Qualität) für dieselben Tiere im Mittel bei etwa 1,2.
+    expect(faktor / n).toBeGreaterThan(1.12);
+    expect(faktor / n).toBeLessThan(1.28);
   });
 });

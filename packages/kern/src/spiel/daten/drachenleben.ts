@@ -1,5 +1,5 @@
 /**
- * Drachenleben (design/systeme/drachenleben.md, ADR 0007): Bindung, Stimmung, Tagewerke, Eigenheiten,
+ * Drachenleben (design/systeme/drachenleben.md, ADR 0007, 0013): Bindung, Stimmung, Zuwendung, Eigenheiten,
  * Vorlieben, Erfahrung, Lebensdauer. Startwerte fürs Balancing.
  */
 import type {
@@ -43,7 +43,7 @@ export const BINDUNG = {
   daempfungExponent: 2,
   /** Wachstum in der Aufzucht schneller. */
   phasenFaktor: { schluepfling: 2.5, jungdrache: 2, halbstarker: 1.5, adult: 1, alt: 1 } as Readonly<Record<Lebensphase, number>>,
-  /** Mehrere Tagewerke für denselben Drachen in einer Woche wirken abnehmend. */
+  /** Mehrere Schwerpunkte für denselben Drachen wirken in einer Woche abnehmend. */
   folgeFaktor: [1, 0.7, 0.5, 0.35, 0.25] as readonly number[],
   /** Eigener Start (Minispiel selbst gespielt oder Assistenzmodus); Coaches bauen keine Bindung auf. */
   startSelbst: 1,
@@ -53,7 +53,7 @@ export const BINDUNG = {
   mentorJeWoche: 0.5,
   /** Eigenheit „Beschützer“ im Stall: Jungtiere je Woche, vor Phasenfaktor und Dämpfung. */
   beschuetzerJeWoche: 0.5,
-  /** Bindung beim Schlupf und je Tagewerk Brutpflege am Ei. */
+  /** Bindung beim Schlupf und je Einheit Brutpflege am Ei. */
   schlupf: 22,
   jeBrutpflegeAmEi: 4,
   anhaenglich: 1.5,
@@ -84,7 +84,7 @@ export const STIMMUNGEN: readonly StimmungDef[] = [
 export const STIMMUNG = {
   lieblingsfutter: 1,
   abneigung: -1,
-  /** Je Tagewerk pflegen oder spielen (höchstens `zuwendungMax`). */
+  /** Je Schwerpunkt pflegen oder spielen in der Woche (höchstens `zuwendungMax`). */
   zuwendung: 1,
   selbstTraining: 0.5,
   zuwendungMax: 2,
@@ -104,17 +104,19 @@ export const STIMMUNG = {
   sonnenanbeterWinter: -1,
 } as const;
 
-// ---------------------------------------------------------------- Tagewerke
+// ---------------------------------------------------------------- Zuwendung (ADR 0013)
 
-export const TAGEWERKE_JE_WOCHE = 5;
+/**
+ * Fünf Schwerpunkte je Jahreszeit: Jeder wirkt jede Woche so wie früher ein Tagewerk (fünf je Woche), bis der
+ * Spieler ihn umstellt. So bleibt die Wirkung im Jahresmittel wie bisher.
+ */
+export const SCHWERPUNKTE_JE_JAHRESZEIT = 5;
 
 export interface TaetigkeitDef {
   readonly id: Taetigkeit;
   readonly name: string;
-  /** Verbrauchte Tagewerke. */
-  readonly tagewerke: number;
-  /** Im Slice planbar (Technik und Ausflug kommen in Phase 5). */
-  readonly verfuegbar: boolean;
+  /** Schwerpunkt (wirkt jede Woche) oder besonderer Tag (einzeln eingesetzt). */
+  readonly art: 'schwerpunkt' | 'besondererTag';
   /** Grund-Zuwachs an Bindung (vor Phasen-, Folge- und Dämpfungsfaktor). */
   readonly bindung: number;
   readonly beschreibung: string;
@@ -122,28 +124,32 @@ export interface TaetigkeitDef {
 
 export const TAETIGKEITEN: Readonly<Record<Taetigkeit, TaetigkeitDef>> = {
   trainieren: {
-    id: 'trainieren', name: 'Selbst trainieren', tagewerke: 1, verfuegbar: true, bindung: 2,
-    beschreibung: 'Training in einer Disziplin – etwas weniger Fortschritt als mit einem Coach, dafür Bindung.',
+    id: 'trainieren', name: 'Selbst trainieren', art: 'schwerpunkt', bindung: 2,
+    beschreibung: 'Jede Woche Training in einer Disziplin – etwas weniger Fortschritt als mit einem Coach, dafür Bindung.',
   },
   pflegen: {
-    id: 'pflegen', name: 'Pflegen', tagewerke: 1, verfuegbar: true, bindung: 2,
-    beschreibung: 'Schuppen polieren, Krallen pflegen: Glanz, Stimmung und Bindung steigen.',
+    id: 'pflegen', name: 'Pflegen', art: 'schwerpunkt', bindung: 2,
+    beschreibung: 'Jede Woche Schuppen polieren und Krallen pflegen: Glanz, Stimmung und Bindung steigen.',
   },
   spielen: {
-    id: 'spielen', name: 'Spielen', tagewerke: 1, verfuegbar: true, bindung: 3.5,
-    beschreibung: 'Viel Bindung, bessere Stimmung; dabei zeigt der Drache oft Eigenheiten und Vorlieben.',
+    id: 'spielen', name: 'Spielen', art: 'schwerpunkt', bindung: 3.5,
+    beschreibung: 'Jede Woche gemeinsame Zeit: viel Bindung, bessere Stimmung; dabei zeigt der Drache oft Eigenheiten und Vorlieben.',
   },
   brutpflege: {
-    id: 'brutpflege', name: 'Brutpflege', tagewerke: 1, verfuegbar: true, bindung: 4,
-    beschreibung: 'Ei wenden oder Schlüpfling füttern: bessere Schlupfchance und Startwerte, frühe Bindung.',
+    id: 'brutpflege', name: 'Brutpflege', art: 'besondererTag', bindung: 4,
+    beschreibung: 'Ein Tag am Nest: Ei wenden oder Jungtier füttern – bessere Schlupfchance und Startwerte, frühe Bindung.',
   },
   technik: {
-    id: 'technik', name: 'Technik üben', tagewerke: 1, verfuegbar: false, bindung: 1,
-    beschreibung: 'Fortschritt bei einer Technik (ab Phase 5).',
+    id: 'technik', name: 'Technik üben', art: 'besondererTag', bindung: 1,
+    beschreibung: 'Ein Tag Üben bringt ein Drittel des Wegs zu einer Technik.',
   },
   ausflug: {
-    id: 'ausflug', name: 'Ausflug', tagewerke: 2, verfuegbar: false, bindung: 4,
-    beschreibung: 'Gemeinsamer Ausflug zu einem Ziel auf der Reisekarte (ab Phase 5).',
+    id: 'ausflug', name: 'Ausflug', art: 'besondererTag', bindung: 2,
+    beschreibung: 'Ein Tag unterwegs mit einem Drachen – Wald, Küste, Bergsee oder Ruinen, verbunden auch im Flug.',
+  },
+  schauvorbereitung: {
+    id: 'schauvorbereitung', name: 'Schauvorbereitung', art: 'besondererTag', bindung: 1,
+    beschreibung: 'Ein Tag Waschen, Polieren und Üben im Ring: Glanz und Präsentation für den nächsten Festtag.',
   },
 };
 
@@ -157,7 +163,7 @@ export const ZUWENDUNG = {
   spielenAufdecken: 0.35,
   /** Spielen mit bekannter Lieblingsbeschäftigung bringt mehr Bindung. */
   lieblingsbeschaeftigung: 1.5,
-  /** Brutpflege am Ei: Schlupfchance je Tagewerk; Startwert der Entwicklung je Tagewerk. */
+  /** Brutpflege am Ei: Schlupfchance je Einheit; Startwert der Entwicklung je Einheit (ein Brutpflege-Tag: `BRUTPFLEGE_TAG.einheiten`). */
   brutpflegeSchlupf: 0.03,
   brutpflegeEntwicklung: 0.01,
   /** Zeit im Gestüt: Chance je Woche, dass dem Personal etwas auffällt. */
@@ -273,7 +279,7 @@ export const EIGENHEITEN_ZUWEISUNG = {
   charmeGewicht: 0.6,
   /** Chance auf eine dritte Eigenheit. */
   dritteChance: 0.4,
-  /** Prägung: so viele Tagewerke bzw. Wochen ergeben den vollen Grad 1. */
+  /** Prägung: so viele Wochen mit Zuwendung (je Schwerpunkt) bzw. abwechslungsreichem Futter ergeben den vollen Grad 1. */
   zuwendungVoll: 10,
   abwechslungVoll: 8,
   /** Prägung zugekaufter Tiere (Grad 0,5 = neutral). */

@@ -1,0 +1,171 @@
+/**
+ * Saisonkalender (ADR 0013): acht Festtage je Jahr, an jedem Festtag je Liga Schau und Rennen. An Artklassen-Festtagen
+ * hat jede Art (`ARTKLASSEN`) ihre eigene Schau: Jeder reinrassige Drache startet in der Klasse seiner Art, gegen ein
+ * Feld dieser Art; Mischlinge starten nur in der offenen Klasse.
+ * Alles ist eine reine Funktion der Woche – der Kalender steht im Spielstand nicht.
+ *
+ * Für das Anschlagbrett und die Vorschau:
+ * - `festtagInWoche(woche)` bzw. `festtag(id)` – ein Festtag mit seinen Veranstaltungen (oder `null`): je Liga ein
+ *   Rennen und eine Schau in der offenen Klasse bzw. eine Schau je Artklasse
+ * - `artklasse(festtag, liga, art)` – die Schau der Artklasse einer Art (oder `null`)
+ * - `naechsterFesttag(woche)`, `festtagVorschau(stand, anzahl)`, `festtageImJahr(jahr)`
+ * - `veranstaltungenInWoche(woche)`, `kalenderVorschau(stand, wochen)`, `veranstaltung(id)`
+ */
+import { ARTEN } from '../daten/arten.ts';
+import type { ArtId } from '../daten/referenz-aussehen.ts';
+import {
+  ARTKLASSEN, FESTTAGE, type FesttagDef, LIGA_REIHENFOLGE, LIGEN, MEISTERSCHAFT, STRECKENPROFILE,
+} from './daten/wettbewerb.ts';
+import { WOCHEN_JE_JAHR, absoluteWoche, kalender } from './grundlagen.ts';
+import {
+  type Disziplin, type Jahreszeit, type Liga, type SchauKlasse, type Spielstand, Spielfehler, type Streckenprofil,
+} from './typen.ts';
+
+export interface Veranstaltung {
+  /** z. B. „J1-W5-dorf-schau“ (offene Klasse), „J1-W2-dorf-schau-glutdrache“ (Artklasse), „J1-W2-dorf-rennen“ */
+  readonly id: string;
+  readonly woche: number;
+  readonly name: string;
+  readonly disziplin: Disziplin;
+  readonly liga: Liga;
+  /** Schau: offene Klasse oder die Art der Artklasse. */
+  readonly klasse?: SchauKlasse;
+  readonly strecke?: Streckenprofil;
+  readonly startgebuehr: number;
+  /** Preisgeld für Platz 1, 2, 3 … */
+  readonly preisgeld: readonly number[];
+  readonly rufMindestens: number;
+  /** Festtag, z. B. „J1-W2“. */
+  readonly festtag: string;
+  /** Meisterschaft (Woche 11): höheres Preisgeld, Meistertitel für den Sieger. */
+  readonly meisterschaft: boolean;
+}
+
+export interface Festtag {
+  /** z. B. „J1-W2“ */
+  readonly id: string;
+  readonly woche: number;
+  readonly jahr: number;
+  readonly wocheImJahr: number;
+  readonly jahreszeit: Jahreszeit;
+  readonly name: string;
+  readonly meisterschaft: boolean;
+  /** Schau aller Ligen an diesem Festtag: Artklassen (je Art eine Schau) oder die offene Klasse. */
+  readonly klasse: 'art' | 'offen';
+  /** Arten mit eigener Schau an diesem Festtag (leer bei der offenen Klasse). */
+  readonly artklassen: readonly ArtId[];
+  readonly strecke: Streckenprofil;
+  /** Je Liga (Dorf, Regional, Königlich) die Schau – offene Klasse oder je Artklasse eine – und ein Rennen. */
+  readonly veranstaltungen: readonly Veranstaltung[];
+}
+
+function festtagId(jahr: number, wocheImJahr: number): string {
+  return `J${jahr}-W${wocheImJahr}`;
+}
+
+function klassenName(klasse: SchauKlasse): string {
+  return klasse === 'offen' ? 'offene Klasse' : ARTEN[klasse as ArtId].name;
+}
+
+function baueFesttag(jahr: number, def: FesttagDef): Festtag {
+  const woche = absoluteWoche(jahr, def.wocheImJahr);
+  const id = festtagId(jahr, def.wocheImJahr);
+  const meisterschaft = def.meisterschaft === true;
+  const klassen: readonly SchauKlasse[] = def.schau === 'art' ? ARTKLASSEN : ['offen'];
+  const profile = Object.keys(STRECKENPROFILE) as Streckenprofil[];
+  const strecke = profile[(jahr - 1 + FESTTAGE.indexOf(def)) % profile.length]!;
+  const faktor = meisterschaft ? MEISTERSCHAFT.preisgeldFaktor : 1;
+  const veranstaltungen: Veranstaltung[] = [];
+  for (const liga of LIGA_REIHENFOLGE) {
+    const l = LIGEN[liga];
+    const gemeinsam = {
+      woche, liga, startgebuehr: l.startgebuehr, preisgeld: l.preisgeld.map((x) => Math.round(x * faktor)),
+      rufMindestens: l.rufMindestens, festtag: id, meisterschaft,
+    };
+    for (const klasse of klassen) {
+      veranstaltungen.push({
+        ...gemeinsam, id: klasse === 'offen' ? `${id}-${liga}-schau` : `${id}-${liga}-schau-${klasse}`, disziplin: 'schau', klasse,
+        name: `${def.name}: ${l.schau} (${klassenName(klasse)})`,
+      });
+    }
+    veranstaltungen.push({ ...gemeinsam, id: `${id}-${liga}-rennen`, disziplin: 'rennen', strecke, name: `${def.name}: ${l.rennen} (${STRECKENPROFILE[strecke].name})` });
+  }
+  return {
+    id, woche, jahr, wocheImJahr: def.wocheImJahr, jahreszeit: kalender(woche).jahreszeit, name: def.name, meisterschaft,
+    klasse: def.schau, artklassen: def.schau === 'art' ? ARTKLASSEN : [], strecke, veranstaltungen,
+  };
+}
+
+/** Festtag einer Woche oder `null`. */
+export function festtagInWoche(woche: number): Festtag | null {
+  const { jahr, wocheImJahr } = kalender(woche);
+  const def = FESTTAGE.find((f) => f.wocheImJahr === wocheImJahr);
+  return def ? baueFesttag(jahr, def) : null;
+}
+
+/** Festtag nach ID („J1-W2“). */
+export function festtag(id: string): Festtag {
+  const m = /^J(\d+)-W(\d+)$/.exec(id);
+  const f = m ? festtagInWoche(absoluteWoche(Number(m[1]), Number(m[2]))) : null;
+  if (!f || f.id !== id) throw new Spielfehler('unbekannterFesttag', `Einen Festtag ${id} gibt es nicht.`);
+  return f;
+}
+
+/** Alle Festtage eines Jahres. */
+export function festtageImJahr(jahr: number): Festtag[] {
+  return FESTTAGE.map((def) => baueFesttag(jahr, def));
+}
+
+/** Nächster Festtag ab der Woche `woche` (einschließlich). */
+export function naechsterFesttag(woche: number): Festtag {
+  for (let w = woche; w < woche + WOCHEN_JE_JAHR + 1; w++) {
+    const f = festtagInWoche(w);
+    if (f) return f;
+  }
+  throw new Spielfehler('keinFesttag', 'Im Kalender steht kein Festtag.');
+}
+
+/** Die nächsten Festtage ab der aktuellen Woche (einschließlich) – für Vorschau und Kontor-Kalender. */
+export function festtagVorschau(stand: Spielstand, anzahl = 3): Festtag[] {
+  const ergebnis: Festtag[] = [];
+  let w = stand.woche;
+  while (ergebnis.length < anzahl) {
+    const f = naechsterFesttag(w);
+    ergebnis.push(f);
+    w = f.woche + 1;
+  }
+  return ergebnis;
+}
+
+/**
+ * Schau der Artklasse einer Art an einem Festtag in einer Liga – `null` an Festtagen mit offener Klasse, für
+ * Mischlinge (`art` = `null`) und für Arten ohne eigene Klasse.
+ */
+export function artklasse(f: Festtag, liga: Liga, art: ArtId | null): Veranstaltung | null {
+  if (!art) return null;
+  return f.veranstaltungen.find((v) => v.liga === liga && v.disziplin === 'schau' && v.klasse === art) ?? null;
+}
+
+/** Veranstaltungen einer Woche (die des Festtags, sonst keine). */
+export function veranstaltungenInWoche(woche: number): Veranstaltung[] {
+  return [...(festtagInWoche(woche)?.veranstaltungen ?? [])];
+}
+
+/** Veranstaltungen der nächsten Wochen (inklusive der aktuellen). */
+export function kalenderVorschau(stand: Spielstand, wochen = 6): Veranstaltung[] {
+  return Array.from({ length: wochen }, (_, i) => veranstaltungenInWoche(stand.woche + i)).flat();
+}
+
+export function veranstaltung(id: string): Veranstaltung {
+  const m = /^(J\d+-W\d+)-(dorf|regional|koeniglich)-(schau|rennen)(-[a-z]+)?$/.exec(id);
+  let v: Veranstaltung | undefined;
+  if (m) {
+    try {
+      v = festtag(m[1]!).veranstaltungen.find((x) => x.id === id);
+    } catch {
+      v = undefined;
+    }
+  }
+  if (!v) throw new Spielfehler('unbekannteVeranstaltung', `Veranstaltung ${id} gibt es nicht.`);
+  return v;
+}

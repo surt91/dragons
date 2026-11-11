@@ -3,13 +3,16 @@
  * (Holzstall mit 3 Boxen, Brutschuppen mit 2 Nestern, Laborkammer, Stube, Sonnenwiese), Startgeld,
  * Stallbursche und ein Willkommensbrief.
  *
- * Lehrgen: Beide Funkendrachen tragen verdeckt Albino (A/a). Etwa jedes vierte Ei ergibt einen Albino –
- * schon das erste kann einer sein; das Zuchtnotizbuch erschließt daraus den Trägerstatus der Eltern.
+ * Lehrgen (ADR 0012, `GRUENDERPAAR`): Beide Funkendrachen sind mischerbig am Grundton (Bernstein/Zitrin,
+ * intermediär) – der Nachwuchs spaltet 1 : 2 : 1 in Bernstein, Gold und Zitrin auf, jedes Ei ist informativ. Als
+ * zweite Lektion tragen beide verdeckt Albino (A/a): Etwa jedes vierte Ei ergibt einen Albino, schon das erste kann
+ * einer sein; das Zuchtnotizbuch erschließt daraus den Trägerstatus der Eltern. Die Gründer unterscheiden sich
+ * sichtbar in Musterung, Kopfkamm und Helligkeit, und ihnen fehlen die Ideal-Allele Quaste und Streifen.
  */
 import { leererStammbaum, trageEin } from '../abstammung.ts';
-import type { AllelId, Geschlecht, LocusId } from '../genetik/typen.ts';
 import { BRUT } from './daten/aufzucht.ts';
 import { GEBAEUDE, START, STALLBURSCHE } from './daten/wirtschaft.ts';
+import { GRUENDERPAAR, GRUENDER_START } from './daten/zucht.ts';
 import { erzeugeWildDrache } from './erzeugung.ts';
 import { personalAusKandidat } from './gestuet.ts';
 import { idNummer, mitDrache, zufallsname, zufallsstrom } from './grundlagen.ts';
@@ -17,6 +20,7 @@ import { frischesAngebot } from './markt.ts';
 import { ABSENDER, schreibeBrief } from './post.ts';
 import { type GebaeudeId, type Lebensphase, type Plan, SPIELSTAND_VERSION, type Spielstand } from './typen.ts';
 import { brutdauer, legeEier } from './zucht.ts';
+import { leererZeitraum, starteZeit } from './zeit.ts';
 
 export interface NeuesSpielOptionen {
   /** Zwingername des Gestüts. */
@@ -34,11 +38,6 @@ export const START_PLAENE: readonly Plan[] = [
 const STANDARDPLAENE: Readonly<Record<Lebensphase, string>> = {
   schluepfling: 'plan-aufzucht', jungdrache: 'plan-aufzucht', halbstarker: 'plan-aufzucht', adult: 'plan-erhaltung', alt: 'plan-erhaltung',
 };
-
-const GRUENDER: readonly { geschlecht: Geschlecht; genotypen: Record<LocusId, AllelId[]> }[] = [
-  { geschlecht: 'weiblich', genotypen: { ALB: ['A', 'a'] } },
-  { geschlecht: 'maennlich', genotypen: { ALB: ['A', 'a'] } },
-];
 
 /** Kürzel für Verbandskennzeichen: Anfangsbuchstaben mehrerer Wörter oder die ersten zwei Buchstaben. */
 export function gestuetKuerzel(name: string): string {
@@ -67,10 +66,15 @@ export function neuesSpiel(seed: number, optionen: NeuesSpielOptionen = {}): Spi
     personal: [personalAusKandidat(STALLBURSCHE)],
     geraete: [],
     markt: { angebot: [], saettigung: {}, aufgefrischt: 0 },
-    wettbewerb: { offeneStarts: [], ergebnisse: [] },
-    tagewerke: { geplant: [], vorwoche: [] },
+    wettbewerb: { offeneStarts: [], ergebnisse: [], begegnungen: {}, ehrungen: [] },
+    zuwendung: {
+      schwerpunkte: [null, null, null, null, null], bestaetigt: null, frei: [], tage: { saison: '1-fruehling', genutzt: [] },
+      ausflug: null, szenen: [], stimmung: {},
+    },
+    zeit: { gesehen: {}, halte: [], zeitraum: leererZeitraum(0, START.geld) },
     post: [],
     ahnengalerie: [],
+    zucht: { halterEier: [], zuchtbuch: [], deckakte: [], farbschlaege: [] },
     einstellungen: { assistenzmodus: false },
     naechsteNummer: 1,
   };
@@ -79,14 +83,14 @@ export function neuesSpiel(seed: number, optionen: NeuesSpielOptionen = {}): Spi
   stand = strom.stand;
   const z = strom.zufall;
   const ids: string[] = [];
-  for (const g of GRUENDER) {
+  for (const g of GRUENDERPAAR) {
     const id = `D${stand.naechsteNummer}`;
     stand = { ...stand, naechsteNummer: stand.naechsteNummer + 1 };
     const rufname = zufallsname(z);
     const d = erzeugeWildDrache('funkendrache', z, {
       id, name: `${rufname} vom ${name}`, rufname, kennzeichen: `${stand.gestuet.kuerzel}-${idNummer(id)}`,
-      woche: 0, alter: 48 + z.ganzzahl(0, 30), herkunft: 'start', geschlecht: g.geschlecht, genotypen: g.genotypen,
-      bindung: 30 + z.ganzzahl(0, 12), trainiert: 0.1, erfahrung: 8 + z.ganzzahl(0, 10),
+      woche: 0, alter: z.ganzzahl(...GRUENDER_START.alterWochen), herkunft: 'start', geschlecht: g.geschlecht, genotypen: g.genotypen,
+      bindung: z.ganzzahl(...GRUENDER_START.bindung), trainiert: GRUENDER_START.trainiert, erfahrung: z.ganzzahl(...GRUENDER_START.erfahrung),
       lebensbuch: [{ woche: 0, art: 'ankunft', text: 'Gründer des Gestüts.' }],
     });
     stand = mitDrache({ ...stand, stammbaum: trageEin(stand.stammbaum, id) }, d);
@@ -95,6 +99,17 @@ export function neuesSpiel(seed: number, optionen: NeuesSpielOptionen = {}): Spi
 
   // Das erste Ei der beiden liegt schon im Nest und schlüpft sicher.
   const [mutter, vater] = ids as [string, string];
+  // Vorschlag für die erste Jahreszeit: beide spielen und pflegen; ein Platz bleibt für den Schlüpfling frei.
+  stand = {
+    ...stand,
+    zuwendung: {
+      ...stand.zuwendung,
+      schwerpunkte: [
+        { taetigkeit: 'spielen', ziel: mutter }, { taetigkeit: 'spielen', ziel: vater },
+        { taetigkeit: 'pflegen', ziel: mutter }, { taetigkeit: 'pflegen', ziel: vater }, null,
+      ],
+    },
+  };
   const gelege = legeEier(stand, mutter, vater, 1, z);
   stand = gelege.stand;
   const ei = gelege.eier[0]!;
@@ -110,10 +125,16 @@ export function neuesSpiel(seed: number, optionen: NeuesSpielOptionen = {}): Spi
     art: 'mitteilung', absender: ABSENDER.stallbursche, betreff: 'Willkommen im Gestüt',
     text: `Willkommen auf dem ${name}! ${m.rufname} und ${v.rufname}, unsere beiden Funkendrachen, stehen im Stall, `
       + `und im Bruthaus liegt ihr erstes Ei im Nest. In etwa ${brutdauer(t)} Wochen schlüpft es – dann braucht der Kleine einen Namen.\n\n`
-      + 'Fünf Tagewerke hast du jede Woche für die Drachen: trainieren, pflegen, spielen oder das Ei wenden. '
-      + 'Um Futter und Stall kümmere ich mich.\n\nÜbrigens: Der Händler meinte, in der Linie der beiden habe es einmal einen weißen Drachen gegeben.',
+      + 'In jeder Jahreszeit verteilst du fünf Schwerpunkte auf die Drachen – trainieren, pflegen oder spielen –, und sie wirken '
+      + 'jede Woche, bis du sie umstellst. Dazu hast du drei besondere Tage: für einen Ausflug, zum Üben einer Technik, '
+      + 'zur Schauvorbereitung oder für die Brutpflege. Um Futter und Stall kümmere ich mich.\n\n'
+      + 'Drück einfach auf „Weiter“: Die Zeit läuft, bis etwas deine Entscheidung braucht.\n\nAm Anschlagbrett hängen die Festtage: acht im Jahr, das erste schon nächste Woche. '
+      + 'In der Dorfliga können unsere beiden gut mithalten; in die Regionalliga kommen wir, wenn sich unser Name herumspricht.\n\n'
+      + 'Eier, die wir nicht selbst ausbrüten, nehmen gern Halter aus der Gegend – sie schreiben, wenn etwas schlüpft.\n\n'
+      + `Schau dir die Farbe der beiden an: ${m.rufname} und ${v.rufname} sind golden, aber ihre Eltern waren bernsteinfarben und zitronengelb. `
+      + 'Mal sehen, welche Farbe ihre Kinder bekommen. Und der Händler meinte, in der Linie habe es einmal einen weißen Drachen gegeben.',
   });
 
   const marktStrom = zufallsstrom(stand);
-  return frischesAngebot(marktStrom.stand, marktStrom.zufall);
+  return starteZeit(frischesAngebot(marktStrom.stand, marktStrom.zufall));
 }

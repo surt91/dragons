@@ -1,13 +1,22 @@
 import {
-  type AllelId, type ArtId, type Drache, type Geschlecht, type LocusId, type Spielstand, beendeWoche, brutdauer, erzeugeZufall,
-  neuesSpiel, trageEin,
+  type AllelId, type ArtId, type Drache, type Geschlecht, type LocusId, type Schwerpunkt, type Spielstand, beendeWoche, brutdauer,
+  erzeugeZufall, neuesSpiel, setzeZuwendung, trageEin,
 } from '../../src/index.ts';
 import { erzeugeWildDrache } from '../../src/spiel/erzeugung.ts';
 
 /** Neues Spiel ohne Gründer, Start-Ei, Post und Händlerangebot – für kontrollierte Szenarien. */
 export function leeresGestuet(seed = 1): Spielstand {
   const s = neuesSpiel(seed);
-  return { ...s, drachen: {}, eier: {}, stammbaum: {}, post: [], markt: { ...s.markt, angebot: [] } };
+  return {
+    ...s, drachen: {}, eier: {}, stammbaum: {}, post: [], markt: { ...s.markt, angebot: [] },
+    zuwendung: { ...s.zuwendung, schwerpunkte: [null, null, null, null, null] }, zeit: { ...s.zeit, halte: [], gesehen: {} },
+  };
+}
+
+/** Eine Woche mit genau diesen Schwerpunkten (danach ist der Plan wieder leer, wie früher bei den Tagewerken). */
+export function eineWoche(s: Spielstand, schwerpunkte: readonly Schwerpunkt[]): ReturnType<typeof beendeWoche> {
+  const r = beendeWoche(setzeZuwendung(s, schwerpunkte));
+  return { ...r, stand: setzeZuwendung(r.stand, []) };
 }
 
 /** Viel Geld (für Ausbau- und Kauftests). */

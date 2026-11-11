@@ -40,7 +40,6 @@ Belege und Einordnung: [Konzept-Überarbeitung](reviews/2026-11-11-konzept-ueber
 | 28–32 Minispiel-Starts je Spieljahr (416 in 15 Jahren) in zwei Spielarten | Langzeit-Probe | beobachten | umgesetzt (60dbdb9, 6cfd0a2); jetzt etwa 8 Minispiele je Jahr |
 | Nur 3 % der Wochen geben einen Anlass, die Tagewerke zu ändern; 37 % der Wochen haben weder Start noch Zucht, Kauf oder Verkauf | Langzeit-Probe | beobachten | umgesetzt (60dbdb9, 6cfd0a2); jetzt 16–18 Klicks auf „Weiter“ je Jahr |
 | Ein Drache ist nach etwa zwei Jahren fertig: Training gesättigt, Eigenheiten und Vorlieben nach 10–15 Wochen bekannt, Bindung auf dem Plateau | Langzeit-Probe, Durchsicht | beobachten | Ausflüge, Techniken, Bindungsmomente und Halterbriefe sind als Text umgesetzt; im Spieltest prüfen, ob sie die Lebensmitte tragen |
-| Fernhybride praktisch gesperrt: F1 aus Magma- und Polarlicht-Kreuzungen haben eine Nachwuchs-Fruchtbarkeit von 0,05 bzw. 0,02 | Zuchtprogramm-Modell | offen | mit dem Ritual-Konzept abgleichen |
 | Assistenzmodus (p 0,5, kostenlos, mit Bindung) schlägt Stallbursche und Coach der Stufe 3; der Coach wird in jedem Lauf wieder entlassen | Durchsicht, Langzeit-Probe | beobachten | umgesetzt (60dbdb9, 6cfd0a2); ADR 0014 |
 | Das Gründerpaar ist im Stall optisch kaum zu unterscheiden | Durchsicht | beobachten | umgesetzt (60dbdb9, 6cfd0a2); Gründer unterscheiden sich in Muster, Kamm und Helligkeit |
 | Lebensspanne der Funkendrachen im Kern 14,9–19,5 Jahre, alt mit 11–14; das Konzept nennt 14–22 und 10–16 | Langzeit-Probe | beobachten | zusammen mit der offenen Frage zur Lebensdauer klären |
@@ -64,20 +63,21 @@ Belege und Einordnung: [Konzept-Überarbeitung](reviews/2026-11-11-konzept-ueber
 | „Höchstens vier aktive Techniken“ zählt begonnene mit; Reiten verlangt „Verbunden“, ein erwachsenes Tier und Flugfähigkeit | Kern-Bericht Block 3 | beobachten | – |
 | Drachen, die beim Laden eines alten Spielstands schon „Verbunden“ sind, bekommen keinen nachträglichen Bindungsmoment | Kern-Bericht Block 3 | beobachten | – |
 | `zeit.halte` enthält nur neue Anlässe: Ein unbestätigter Plan taucht beim nächsten Halt nicht mehr auf | App-Bericht Teil 1 | beobachten | – |
-| Die drei neuen Laborgeräte sind Platzhalter; ihre Anker im Turmlabor sind geschätzt | App-Bericht Teil 1 | offen | im Editor prüfen, Bilder nach der Stilentscheidung |
 | Ruf läuft der Leiter davon: Ruf 60 im fünften, Ruf 100 im siebten bis neunten Jahr (Ziel war das zwölfte); mit ganzen Ruf-Punkten je Platzierung nicht einstellbar | Zahlen-Abstimmung | beobachten | umgesetzt (60dbdb9, 6cfd0a2); drei Regeln: Deckel je Liga (25, 60, 100), Deckel für Zucht und Handel, je Festtag zählt nur der beste Platz. Ruf 100 jetzt im Median im Jahr 13; ein Lauf von zwölf erreicht ihn im elften. Im Spieltest prüfen, ob Erstspieler die Regeln verstehen |
 | Gründer sind nach etwa neun Wochen „Verbunden“, weil ihre Startbindung (30–42) im Code steht | Zahlen-Abstimmung | beobachten | umgesetzt (60dbdb9, 6cfd0a2); Startbindung 20–22 in den Daten; „Verbunden“ nach 13–14 Wochen, das Seelenband nach etwa 65 Wochen und nur in 8 von 12 Läufen |
 | Spätes Geld: Ab dem zwölften Jahr häuft sich Gold an (zuchtorientiert 17 700 im Jahr 15), weil alles gekauft ist | Zahlen-Abstimmung | offen | Geldsenken des Spätspiels in Phase 5 (Aufträge, Habitate, Künstler); nach der Nachbesserung hat der zuchtorientierte Spieler im Jahr 15 rund 32 900 Gold |
 | Bindungsorientierter Spieler mit bis zu 13 Drachen braucht in einem von zwölf Läufen ab dem zehnten Jahr wiederholt den Gönner | Zahlen-Abstimmung | beobachten | Unterhalt der Ruheständler prüfen |
 | Bindungsorientierter Spieler macht je behaltenem Tier kaum Zuchtfortschritt; seine Kohorten steigen trotzdem von 70 auf 78 (zuchtorientiert: 70 auf 87) | Zahlen-Abstimmung | beobachten | im Spieltest prüfen, ob sich Zucht ohne Abgeben lohnend anfühlt |
-| Spielstände wachsen bis zum 14. Jahr auf etwa 1 MB, weil jedes Tier bei einem Halter im Stand bleibt | Zahlen-Abstimmung | beobachten | nicht eingetragene Halter-Tiere ohne lebende Nachkommen verdichten |
-| Platzhalter in den neuen Fenstern: Das Zuchtbuch auf dem Schreibtisch nutzt das Bild des Lebensbuchs, die Schreiberin im Verbandshaus ein Platzhalter-Porträt | App-Bericht Teil 2 | offen | Bilder nach der Stilentscheidung |
-| Lage des zweiten Kinderstuben-Platzes ungetestet (kein Stand mit zwei Jungtieren) | App-Bericht Teil 2 | offen | Vorführstand mit Brutgewölbe und zwei Jungtieren |
+| Platzhalter in den neuen Fenstern: die drei neuen Laborgeräte; Das Zuchtbuch auf dem Schreibtisch nutzt das Bild des Lebensbuchs, die Schreiberin im Verbandshaus ein Platzhalter-Porträt | App-Bericht Teil 2 | offen | Bilder nach der Stilentscheidung |
 | Lange Fenster: Ei-Vergleich mit allen Geräten und die Tabellen des Skelettspiegels brauchen Scrollen; der Knopf „Vermitteln“ im Steckbrief liegt weit unten | App-Bericht Teil 2 | beobachten | im Spieltest prüfen |
 | Die „?“-Marken der Nachwuchs-Vorschau sitzen pauschal und passen nicht zu jeder Haltung (aufrechter Wyvern) | App-Bericht Teil 2 | beobachten | Lage aus der Geometrie des Drachen ableiten |
 | Bindungsorientierter Spieler bleibt lange bei Ruf 25 bzw. 60 hängen (Ruf 60 im Median erst im Jahr 9,5) und erreicht das Königlich-Podest nur in 4 von 12 Läufen | Nachbesserung | beobachten | im Spieltest prüfen, ob sich das wie ein Zielkonflikt oder wie eine Strafe anfühlt |
 | Im ersten Jahr gibt es gelegentlich nur einen Schlupf | Nachbesserung | beobachten | – |
 | Zwei Testschwellen gelockert: Podestkandidaten am ersten Festtag mindestens 50 % statt über 55 % | Nachbesserung | beobachten | – |
+| Magma mit Müttern, die nur ein Ei legen (Lindwurm), braucht etwa fünf Gelege bis zum fixierten Allel; Ziel sind zwei bis vier | Umsetzung offene Punkte | beobachten | beim Einführen des Rituals prüfen: Gelegegröße oder Fixierungsrate |
+| Der Treffertest der Bühne beachtet Masken nicht: Ein Klick auf den vom Pult verdeckten Teil eines großen Tiers öffnet die Kinderstube statt des Paarungsbuchs | Umsetzung offene Punkte | offen | Masken im Treffertest berücksichtigen |
+| Die Anker der Kinderstube hängen an der heutigen Drachengröße | Umsetzung offene Punkte | beobachten | mit den Gliederfiguren der neuen Optik neu prüfen |
+| Im Labor der Stufen 1 und 2 steht die Mütze des Talentspähers knapp vor dem Abakus | Umsetzung offene Punkte | beobachten | – |
 
 ## Räume und Optik
 
@@ -191,3 +191,7 @@ Belege und Einordnung: [Konzept-Überarbeitung](reviews/2026-11-11-konzept-ueber
 | Das Anschlagbrett ist lang und muss gescrollt werden – neu angeordnet; bei 1600 × 900 ohne Scrollen | App-Bericht Teil 1 | 6cfd0a2 |
 | Kommentar zu `EiInfo.verfaelltWoche` spricht noch von „verdorben“; `brutpflege` am Ei zählt Einheiten (drei je Tag) | App-Bericht Teil 1 | 60dbdb9 |
 | Artklassen wechseln durch die drei Arten: Ein reines Funkendrachen-Gestüt hat an zwei von vier Artklassen-Festtagen keine Schau – an Artklassen-Festtagen startet jeder reinrassige Drache in der Klasse seiner Art; Mischlinge haben dort weiter keine Schau | Zahlen-Abstimmung | 60dbdb9, 6cfd0a2 |
+| Fernhybride praktisch gesperrt (Gelege aus zwei Ritual-Hybriden brauchte Hunderte Versuche) – Ritual-Regel: Ein Ritual wirkt je Verpaarung und hebt die Unfruchtbarkeit von Ritual-Hybriden auf; die Aktion bleibt bis zum Alchemisten gesperrt | Zuchtprogramm-Modell | d8c497c |
+| Spielstände wuchsen bis zum 14. Jahr auf etwa 1 MB – Genome kompakt gespeichert, alte Ranglisten und Einladungen gekürzt (Version 5); jetzt 621 KiB und etwa 40 kB je Spieljahr | Zahlen-Abstimmung | d8c497c |
+| Lage des zweiten Kinderstuben-Platzes ungetestet – Vorführstand mit zwei Jungtieren, Anker je Stufe | App-Bericht Teil 2 | 1810c50 |
+| Anker der drei neuen Laborgeräte waren geschätzt – in allen drei Laborstufen neu gesetzt und auf Überlappung geprüft | App-Bericht Teil 1 | 1810c50 |

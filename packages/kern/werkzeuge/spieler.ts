@@ -1,0 +1,869 @@
+/**
+ * Simulierter Spieler für die Langzeit-Probe und die vorbereiteten Spielstände (ADR 0011–0014).
+ *
+ * Der Spieler handelt nur an Halten und drückt dann „Weiter“. Er weiß nur, was das Spiel zeigt: Aussehen und
+ * Standardvergleich, die Einschätzung der Startaussicht (Zahlen erst mit Messstand), was die Geräte am Ei und im
+ * Labor zeigen, das Zuchtnotizbuch, den Deckkatalog (Aussehen, Zertifikate, Gebühr), die Inzucht der
+ * Verpaarungsvorschau und den Fortschritt zum Farbschlag. Verdeckte Gene, Potenziale ohne Knochenleuchte und die
+ * Zahlen der Gegner kennt er nicht.
+ *
+ * Zwei Haltungen:
+ * - **bindungsorientiert** (`bindung`): gibt Erwachsene ungern ab. Zuwendung für alle, eher Ausflüge; ein Jungtier
+ *   bleibt, wenn eine Box frei ist oder der Stall sich ausbauen lässt, sonst geht es an einen Halter; alte Drachen
+ *   ziehen auf die Sonnenwiese.
+ * - **zuchtorientiert** (`zucht`): gibt bereitwillig an Halter ab. Zuwendung vor allem für die Starter, eher
+ *   Techniken; behält ein Jungtier, wenn es sichtbar besser ist als der schwächste Erwachsene, und vermittelt dafür
+ *   den schwächsten; kauft die Geräte für die Auswahl am Ei früher und zahlt eher für einen guten Deckrüden.
+ *
+ * Minispiel: Der selbst geführte Start hat p ≈ `profil.p` ± 0,15 (normalverteilt, begrenzt auf 0–1).
+ */
+import {
+  type ArtId, type Aussehen, type Drache, type Ei, type Festtag, type GeraetId, type Halt, type Liga, type Schwerpunkt,
+  type Spielstand, type Startaussicht, GERAETE, IDEALSTANDARD, LIGEN, PERSONAL_KANDIDATEN, STANDARD_MERKMALE, TECHNIKEN,
+  alterInWochen, angebotsInfo, artBezeichnung, ausbauPreis, ausflugsziele, aussehenVon, baueAus, behalteJungtier,
+  beginneAusflug, bekannteGenotypen, benenneDrache, bereiteSchauVor, bereiteStartVor, besondereTage, bestaetigeZuwendung,
+  bruteAus, deckkatalog, eiAussehen, eiInfo, eigeneDrachen, entlassePersonal, erzeugeZufall, farbschlagFortschritt,
+  festtagInWoche, freieBoxen, freieKinderstubenPlaetze, freieNester, freieZuchtbuchPlaetze, gebaeudeStufe, gibEiAb, hauptart,
+  istZuchtreif, kalender, kapazitaet, kaufeDrache, kaufeGeraet, kinderstubenTiere, lebensphase, meldeFarbschlagAn,
+  nennungen, pflegeBrut, pruefeAusbau, pruefeAusflug, pruefeBehalten, pruefeBrutpflege, pruefeEintragung, pruefeFarbschlag,
+  pruefeGeraetekauf, pruefeKauf, pruefeName, pruefeRuhestand, pruefeSchauvorbereitung, pruefeSchwerpunktZiel, pruefeStart,
+  pruefeTechnik, pruefeVerpaarung, pruefeVermittlung, ruhestaendler, schickeInRuhestand, stallDrachen, standardvergleich,
+  startaussicht, stellePersonalEin, trageAusZuchtbuch, trageInZuchtbuchEin, uebeTechnik, vergleicheAussehen,
+  verkaufeDrache, vermittleDrache, verpaareDrachen, verpaarungsvorschau, waehleImAusflug, weisePlanZu, weiter, werteStartAus,
+  zuchtbuch, zuchtnotizbuch, haltInfo, neuesSpiel, type WeiterErgebnis,
+} from '../src/index.ts';
+
+export type Haltung = 'bindung' | 'zucht';
+
+export interface Spielerprofil {
+  readonly haltung: Haltung;
+  /** Mittleres p im Minispiel des selbst geführten Starts. */
+  readonly p: number;
+  /** Ohne Coach (Vergleich: trägt sich ein Coach?). */
+  readonly ohneCoach?: boolean;
+}
+
+/** Was der Spieler an einem Halt getan hat (für die Messung). */
+export type HandlungsArt =
+  | 'name' | 'plan' | 'training' | 'tag' | 'start' | 'verpaarung' | 'brut' | 'eiAbgabe' | 'kinderstube' | 'zuchtbuch'
+  | 'farbschlag' | 'kauf' | 'ausbau' | 'personal' | 'ruhestand' | 'vermittlung' | 'verkauf' | 'drachenkauf';
+
+export interface StartProtokoll {
+  readonly liga: Liga;
+  readonly disziplin: 'schau' | 'rennen';
+  readonly platz: number;
+  readonly teilnehmer: number;
+  readonly selbst: boolean;
+  readonly einschaetzung: string;
+  /** Ausgezahltes Preisgeld (ohne angeschriebenes Nenngeld). */
+  readonly preisgeld: number;
+  /** Bezahlte Startgebühr (angeschriebenes Nenngeld zählt beim Preisgeld). */
+  readonly gebuehr: number;
+  /** Ruf aus der Platzierung. */
+  readonly ruf: number;
+  readonly drachenId: string;
+}
+
+export interface Handlung {
+  readonly art: HandlungsArt;
+  readonly woche: number;
+  /** Gold: Erlös (positiv) oder Ausgabe (negativ), soweit bekannt. */
+  readonly gold?: number;
+  readonly text?: string;
+  readonly start?: StartProtokoll;
+  readonly tag?: 'brutpflege' | 'schauvorbereitung' | 'technik' | 'ausflug';
+  readonly entscheidung?: 'behalten' | 'vermittelt' | 'verkauft';
+  /** Verpaarung: Partner (eigen, Rückdeckung, Deckrüde) und Zahl der Eier. */
+  readonly partner?: 'eigen' | 'rueckdeckung' | 'deckrued';
+  readonly eier?: number;
+  readonly drachenId?: string;
+}
+
+type Tue = (art: HandlungsArt, weiteres?: Omit<Handlung, 'art' | 'woche'>) => void;
+type Notizbuch = ReturnType<typeof zuchtnotizbuch>;
+
+const LIGA_RANG: Readonly<Record<Liga, number>> = { dorf: 0, regional: 1, koeniglich: 2 };
+const EINSCHAETZUNG_RANG: Readonly<Record<string, number>> = { favorit: 3, podium: 2, aussenseiter: 1, chancenlos: 0 };
+/** Rezessive Ideal-Loci des Slice (nur reinerbig sichtbar): Träger erkennt man nur im Labor oder Notizbuch. */
+const REZESSIV: ReadonlySet<string> = new Set(['DORS', 'TAIL', 'PAT']);
+
+/** Rufnamen, wie sie ein Mensch vergibt (der Reihe nach, versetzt je Seed). */
+const RUFNAMEN = [
+  'Funkel', 'Ambra', 'Glimmer', 'Zunder', 'Bernstein', 'Flocke', 'Kiesel', 'Rubin', 'Schnuppe', 'Ember', 'Distel', 'Honig',
+  'Lunte', 'Mira', 'Pfeffer', 'Quitte', 'Rauchfuß', 'Safran', 'Tinka', 'Ulme', 'Wirbel', 'Zimt', 'Asche', 'Bodo', 'Candela',
+  'Dörte', 'Elster', 'Fiete', 'Graupel', 'Hagebutte', 'Ilse', 'Jasper', 'Kohle', 'Lotte', 'Mohn', 'Nelke', 'Ocker', 'Pünktchen',
+  'Rosmarin', 'Sternchen', 'Topas', 'Vesper', 'Wacholder', 'Xaver', 'Ysop', 'Zinnober', 'Brösel', 'Docht', 'Flämmchen',
+  'Glut', 'Holunder', 'Irmel', 'Knister', 'Lavendel', 'Murmel', 'Nugat', 'Opal', 'Pips', 'Quendel', 'Reisig', 'Sprotte',
+  'Tannin', 'Uschi', 'Walnuss', 'Zottel', 'Bärbel', 'Fenchel', 'Kandis', 'Melisse', 'Schlehe',
+];
+
+// ---------------------------------------------------------------- Was der Spieler sieht
+
+/** Sichtbare Treffer je Standardmerkmal (mit Locus des Zuchtziels) für ein Aussehen. */
+function trefferJeMerkmal(aussehen: Aussehen, art: ArtId): { gewicht: number; treffer: number; locus: string | null }[] {
+  const ideal = IDEALSTANDARD[art]?.ideal ?? {};
+  return vergleicheAussehen(aussehen, art).merkmale.map((m) => {
+    const locus = STANDARD_MERKMALE[m.merkmal].locus ?? null;
+    return { gewicht: m.gewicht, treffer: m.treffer, locus: m.zuchtziel && locus !== null && ideal[locus] !== undefined ? locus : null };
+  });
+}
+
+/** Bekannte Kopien des Ideal-Allels je Zuchtziel-Locus (Geräte, Befund, Zertifikate, Notizbuch); `null` = unbekannt. */
+function bekannteIdealKopien(s: Spielstand, id: string, art: ArtId, notizbuch: Notizbuch): Record<string, number | null> {
+  const ideal = IDEALSTANDARD[art]?.ideal ?? {};
+  const gene = s.drachen[id] ? bekannteGenotypen(s, id, notizbuch) : {};
+  const ergebnis: Record<string, number | null> = {};
+  for (const [locus, allel] of Object.entries(ideal)) {
+    const g = gene[locus];
+    ergebnis[locus] = g && g.sicherheit === 1 ? g.allele.filter((a) => a === allel).length : null;
+  }
+  return ergebnis;
+}
+
+/** Zertifikate eines Deckrüden als bekannte Kopien des Ideal-Allels (reinerbig = 2, anderes Allel = 0). */
+function zertifikatKopien(zertifikate: Drache['zertifikate'], art: ArtId): Record<string, number | null> {
+  const ideal = IDEALSTANDARD[art]?.ideal ?? {};
+  const ergebnis: Record<string, number | null> = {};
+  for (const z of zertifikate) if (z.typ === 'reinerbig' && ideal[z.locus] !== undefined) ergebnis[z.locus] = z.allel === ideal[z.locus] ? 2 : 0;
+  return ergebnis;
+}
+
+/** Wert eines Merkmals mit bekannten Trägern: Bei rezessiven Zuchtzielen zählt eine bekannte Kopie 0,4. */
+function merkmalWert(t: number, locus: string | null, kopien: Record<string, number | null>): number {
+  const k = locus ? kopien[locus] : null;
+  return locus && REZESSIV.has(locus) && k !== null && k !== undefined ? Math.max(t, 0.4 * k) : t;
+}
+
+/** Zuchtwert aus dem Sichtbaren (0–100): Standardtreue, dazu bekannte Träger rezessiver Zuchtziele. */
+function sichtbarerZuchtwert(aussehen: Aussehen, art: ArtId, kopien: Record<string, number | null>): number {
+  let summe = 0;
+  let gewichte = 0;
+  for (const m of trefferJeMerkmal(aussehen, art)) {
+    gewichte += m.gewicht;
+    summe += m.gewicht * merkmalWert(m.treffer, m.locus, kopien);
+  }
+  return gewichte > 0 ? (100 * summe) / gewichte : 0;
+}
+
+interface Farbziel { readonly art: ArtId; readonly locus: string; readonly allel: string; readonly auspraegung: string }
+
+/** Kopien des Farbschlag-Allels nach Wissen des Spielers (Albino sieht man auch ohne Labor), `null` = unbekannt. */
+function zielKopien(s: Spielstand, id: string, aussehen: Aussehen, ziel: Farbziel | null, notizbuch: Notizbuch): number | null {
+  if (!ziel) return null;
+  if (ziel.locus === 'ALB' && aussehen.farbe.s < 0.15) return 2;
+  if (!s.drachen[id]) return null;
+  const g = bekannteGenotypen(s, id, notizbuch)[ziel.locus];
+  return g && g.sicherheit === 1 ? g.allele.filter((a) => a === ziel.allel).length : null;
+}
+
+// ---------------------------------------------------------------- Spieler
+
+export interface Spieler {
+  readonly profil: Spielerprofil;
+  /** Handelt an einem Halt (alles, was gerade ansteht) und liefert, was er getan hat. */
+  zug(stand: Spielstand, halte: readonly Halt[]): { stand: Spielstand; handlungen: Handlung[] };
+}
+
+export function erzeugeSpieler(profil: Spielerprofil, seed: number): Spieler {
+  const zufall = erzeugeZufall(seed * 7919 + (profil.haltung === 'zucht' ? 17 : 1) + Math.round(profil.p * 1000));
+  const zucht = profil.haltung === 'zucht';
+  /** Disziplin je Drache (aus den Einschätzungen an den Festtagen). */
+  const disziplin = new Map<string, 'schau' | 'rennen'>();
+  /** Schon gesehene Halter-Tiere (Schlupfbriefe, Vermittlungen). */
+  const gesehen = new Set<string>();
+  /** Starts des Personals je Disziplin (für die Einstellung eines Coaches). */
+  const personalStarts: { woche: number; disziplin: 'schau' | 'rennen' }[] = [];
+  let letzterDrachenkauf = -999;
+  let tagRunde = 0;
+  let namenZaehler = (seed * 13) % RUFNAMEN.length;
+
+  /** Was nach einem Kauf mindestens in der Truhe bleiben soll. */
+  const reserve = (s: Spielstand) => 250 + 60 * eigeneDrachen(s).length + (s.woche < 24 ? 0 : 150);
+
+  function zug(stand: Spielstand, halte: readonly Halt[]): { stand: Spielstand; handlungen: Handlung[] } {
+    let s = stand;
+    const h: Handlung[] = [];
+    const tue: Tue = (art, weiteres = {}) => h.push({ art, woche: s.woche, ...weiteres });
+    const neuPlanen = s.zuwendung.bestaetigt === null || s.zuwendung.frei.length > 0
+      || halte.some((x) => ['jahreszeit', 'schlupf', 'phasenwechsel', 'erwachsen', 'abschied', 'kinderstube'].includes(x.art));
+
+    // 1. Namen geben.
+    for (const d of eigeneDrachen(s).filter((x) => !x.benannt)) {
+      const name = neuerName(s, d.id);
+      if (name) {
+        s = benenneDrache(s, d.id, name);
+        tue('name', { drachenId: d.id });
+      }
+    }
+
+    // 2. Kinderstube, Ruhestand.
+    s = kinderstube(s, tue);
+    s = ruhestand(s, tue);
+
+    // 3. Training: Halbstarke, Erwachsene und Alte trainieren ihre Disziplin, Pause, wenn sie erschöpft wirken.
+    for (const d of stallDrachen(s)) {
+      const phase = lebensphase(d, s.woche);
+      if (phase !== 'adult' && phase !== 'halbstarker' && phase !== 'alt') continue;
+      const plan = d.erschoepfung >= 0.6 ? null : (disziplin.get(d.id) ?? 'schau') === 'schau' ? 'plan-schau' : 'plan-rennen';
+      if (d.planId !== plan) {
+        s = weisePlanZu(s, plan, [d.id]);
+        tue('training', { drachenId: d.id });
+      }
+    }
+
+    // 4. Zucht: Verpaarung, Eier, Zuchtbuch, Farbschlag.
+    const notizbuch = zuchtnotizbuch(s);
+    const ziel = farbziel(s);
+    s = verpaarung(s, tue, notizbuch, ziel);
+    s = eier(s, tue, ziel);
+    s = zuchtbuchPflegen(s, tue, ziel);
+    s = farbschlag(s, tue);
+
+    // 5. Zuwendung der Jahreszeit.
+    if (neuPlanen) {
+      const vorher = JSON.stringify(s.zuwendung.schwerpunkte);
+      s = planeZuwendung(s);
+      if (JSON.stringify(s.zuwendung.schwerpunkte) !== vorher) tue('plan');
+    }
+    if (halte.some((x) => x.art === 'jahreszeit')) s = bestaetigeZuwendung(s);
+
+    // 6. Festtag und besondere Tage.
+    s = festtag(s, tue);
+    s = besondereTageNutzen(s, tue);
+
+    // 7. Personal, Käufe, Geldnot.
+    s = personal(s, tue);
+    s = kaeufe(s, tue);
+    s = drachenkauf(s, tue);
+    s = geldnot(s, tue);
+    return { stand: s, handlungen: h };
+  }
+
+  // -------------------------------------------------------------- Namen
+
+  function neuerName(s: Spielstand, id: string): string | null {
+    for (let i = 0; i < 3 * RUFNAMEN.length; i++) {
+      const basis = RUFNAMEN[namenZaehler++ % RUFNAMEN.length]!;
+      const runde = Math.floor(namenZaehler / RUFNAMEN.length);
+      const name = runde === 0 ? basis : `${basis} ${['der Zweite', 'die Junge', 'der Dritte'][runde % 3]}`;
+      if (name.length <= 20 && !Object.values(s.drachen).some((d) => d.rufname === name) && pruefeName(s, id, name) === null) return name;
+    }
+    return null;
+  }
+
+  // -------------------------------------------------------------- Bewertung eigener Drachen (sichtbar)
+
+  function guete(s: Spielstand, d: Drache, notizbuch: Notizbuch): number {
+    const art = hauptart(d.artanteile) ?? 'funkendrache';
+    return sichtbarerZuchtwert(aussehenVon(d, s.woche), art, bekannteIdealKopien(s, d.id, art, notizbuch));
+  }
+
+  /** Stammstarter: die drei sichtbar besten startfähigen Drachen im Stall. */
+  function stammstarter(s: Spielstand): Set<string> {
+    return new Set(stallDrachen(s).filter((d) => ['halbstarker', 'adult', 'alt'].includes(lebensphase(d, s.woche)))
+      .sort((a, b) => standardvergleich(s, b.id).standardtreue - standardvergleich(s, a.id).standardtreue || b.erfahrung.schau - a.erfahrung.schau)
+      .slice(0, 3).map((d) => d.id));
+  }
+
+  // -------------------------------------------------------------- Kinderstube und Ruhestand
+
+  function stallAusbauen(s: Spielstand, tue: Tue): Spielstand | null {
+    const preis = ausbauPreis(s, 'stall');
+    if (preis === null || pruefeAusbau(s, 'stall') !== null || s.gestuet.geld < preis + reserve(s)) return null;
+    tue('ausbau', { gold: -preis, text: gebaeudeStufe(s, 'stall') === 1 ? 'Fachwerkstall' : 'Steinstall' });
+    return baueAus(s, 'stall');
+  }
+
+  function kinderstube(s0: Spielstand, tue: Tue): Spielstand {
+    let s = s0;
+    for (const d of kinderstubenTiere(s).filter((x) => lebensphase(x, s.woche) === 'adult')) {
+      const notiz = zuchtnotizbuch(s);
+      const g = guete(s, d, notiz);
+      const erwachsene = stallDrachen(s).filter((x) => !x.kinderstube && ['adult', 'alt'].includes(lebensphase(x, s.woche)));
+      const schwaechste = Math.min(...erwachsene.map((x) => guete(s, x, notiz)));
+      let behalten = false;
+      if (freieBoxen(s) > 0) {
+        behalten = !zucht || erwachsene.length < 4 || g >= schwaechste - 2;
+      } else if (!zucht) {
+        const ausgebaut = stallAusbauen(s, tue);
+        if (ausgebaut) {
+          s = ausgebaut;
+          behalten = true;
+        }
+      } else {
+        // Den schwächsten Erwachsenen vermitteln, wenn das Jungtier sichtbar besser ist (Gründer zuletzt).
+        const stamm = stammstarter(s);
+        const schwach = erwachsene.filter((x) => pruefeVermittlung(s, x.id) === null)
+          .sort((a, b) => guete(s, a, notiz) - guete(s, b, notiz) || Number(a.herkunft === 'start') - Number(b.herkunft === 'start')
+            || Number(stamm.has(a.id)) - Number(stamm.has(b.id)))[0];
+        if (schwach && g > guete(s, schwach, notiz) + 2) {
+          const r = vermittleDrache(s, schwach.id);
+          s = r.stand;
+          tue('vermittlung', { gold: r.erloes, drachenId: schwach.id, text: 'Erwachsener für besseren Nachwuchs' });
+          behalten = freieBoxen(s) > 0;
+        } else {
+          const ausgebaut = g > schwaechste ? stallAusbauen(s, tue) : null;
+          if (ausgebaut) {
+            s = ausgebaut;
+            behalten = true;
+          }
+        }
+      }
+      if (behalten && pruefeBehalten(s, d.id) === null) {
+        s = behalteJungtier(s, d.id);
+        tue('kinderstube', { entscheidung: 'behalten', drachenId: d.id });
+      } else if (pruefeVermittlung(s, d.id) === null) {
+        const r = vermittleDrache(s, d.id);
+        s = r.stand;
+        tue('kinderstube', { entscheidung: 'vermittelt', gold: r.erloes, drachenId: d.id });
+      }
+    }
+    return s;
+  }
+
+  function ruhestand(s0: Spielstand, tue: Tue): Spielstand {
+    let s = s0;
+    const stamm = stammstarter(s);
+    const voll = freieBoxen(s) <= 0;
+    for (const d of stallDrachen(s)) {
+      const phase = lebensphase(d, s.woche);
+      const veteran = alterInWochen(d, s.woche) >= 8 * 24;
+      // Alte immer, Veteranen, wenn sie keine Stammstarter mehr sind und der Stall voll ist.
+      if (!(phase === 'alt' || (veteran && !stamm.has(d.id) && voll))) continue;
+      if (pruefeRuhestand(s, d.id) === 'Auf der Sonnenwiese ist kein Platz frei.') {
+        const preis = ausbauPreis(s, 'sonnenwiese');
+        if (preis !== null && s.gestuet.geld >= preis + reserve(s) && pruefeAusbau(s, 'sonnenwiese') === null) {
+          s = baueAus(s, 'sonnenwiese');
+          tue('ausbau', { gold: -preis, text: 'Große Sonnenwiese' });
+        } else if (zucht && phase !== 'alt' && pruefeVermittlung(s, d.id) === null) {
+          const r = vermittleDrache(s, d.id);
+          s = r.stand;
+          tue('vermittlung', { gold: r.erloes, drachenId: d.id, text: 'Veteran an einen Halter' });
+          continue;
+        }
+      }
+      if (pruefeRuhestand(s, d.id) === null) {
+        s = schickeInRuhestand(s, d.id);
+        tue('ruhestand', { drachenId: d.id });
+      }
+    }
+    return s;
+  }
+
+  // -------------------------------------------------------------- Zucht
+
+  /** Farbschlag-Ziel: der Kandidat mit dem meisten Fortschritt, sonst Albino (das Lehrgen der Gründer). */
+  function farbziel(s: Spielstand): Farbziel | null {
+    const k = farbschlagFortschritt(s).find((x) => !x.anerkannt && (x.tiere.length > 0 || x.traeger > 0));
+    if (k) return { art: k.art, locus: k.locus, allel: k.allel, auspraegung: k.auspraegung };
+    if (s.zucht.farbschlaege.some((x) => x.locus === 'ALB')) return null;
+    return { art: 'funkendrache', locus: 'ALB', allel: 'a', auspraegung: 'Albino' };
+  }
+
+  function verpaarung(s0: Spielstand, tue: Tue, notizbuch: Notizbuch, ziel: Farbziel | null): Spielstand {
+    let s = s0;
+    const weibchen = stallDrachen(s).filter((d) => d.geschlecht === 'weiblich' && !d.kinderstube && istZuchtreif(d, s.woche));
+    for (const w of weibchen) {
+      const art = hauptart(w.artanteile) ?? 'funkendrache';
+      const wAussehen = aussehenVon(w, s.woche);
+      const wKopien = bekannteIdealKopien(s, w.id, art, notizbuch);
+      const wTreffer = trefferJeMerkmal(wAussehen, art);
+      const wZiel = zielKopien(s, w.id, wAussehen, ziel, notizbuch);
+      type Kandidat = { id: string; wert: number; gebuehr: number; partner: 'eigen' | 'rueckdeckung' | 'deckrued' };
+      const kandidaten: Kandidat[] = [];
+      const bewerte = (id: string, aussehen: Aussehen, kopien: Record<string, number | null>, vArt: string, vZiel: number | null) => {
+        const v = verpaarungsvorschau(s, w.id, id);
+        if (v.grund !== null || v.partner === null || v.inzucht >= 0.13) return;
+        // Nur dieselbe Art: Mischlinge haben keinen Standard.
+        if (vArt !== artBezeichnung(w.artanteile)) return;
+        const pTreffer = trefferJeMerkmal(aussehen, art);
+        let summe = 0;
+        let gewichte = 0;
+        for (let i = 0; i < wTreffer.length; i++) {
+          const a = wTreffer[i]!;
+          const b = pTreffer[i]!;
+          const ta = merkmalWert(a.treffer, a.locus, wKopien);
+          const tb = merkmalWert(b.treffer, a.locus, kopien);
+          gewichte += a.gewicht;
+          // Im Mittel bekommt der Nachwuchs die Hälfte von jedem; was der Partner ergänzt, zählt etwas mehr.
+          summe += a.gewicht * (0.5 * (ta + tb) + 0.15 * Math.max(0, tb - ta));
+        }
+        let wert = gewichte > 0 ? (100 * summe) / gewichte : 0;
+        // Farbschlag als Ziel: Träger × Träger (oder Merkmalsträger) bringt Tiere für den Farbschlag.
+        if (ziel && ziel.art === art && (wZiel ?? 0) > 0 && (vZiel ?? 0) > 0) wert += zucht ? 3 : 4;
+        wert -= 30 * v.inzucht;
+        kandidaten.push({ id, wert, gebuehr: v.gebuehr, partner: v.partner });
+      };
+      for (const m of stallDrachen(s).filter((x) => x.geschlecht === 'maennlich')) {
+        const a = aussehenVon(m, s.woche);
+        bewerte(m.id, a, bekannteIdealKopien(s, m.id, art, notizbuch), artBezeichnung(m.artanteile), zielKopien(s, m.id, a, ziel, notizbuch));
+      }
+      for (const e of zuchtbuch(s).filter((x) => x.rueckdecker)) {
+        bewerte(e.id, e.aussehen, bekannteIdealKopien(s, e.id, art, notizbuch), e.art, zielKopien(s, e.id, e.aussehen, ziel, notizbuch));
+      }
+      for (const r of deckkatalog(s).filter((x) => !x.genutzt)) bewerte(r.id, r.aussehen, zertifikatKopien(r.zertifikate, art), r.art, null);
+      // Gebühr: Der zuchtorientierte zahlt eher für einen besseren Rüden, der bindungsorientierte spart lieber.
+      const frei = s.gestuet.geld - reserve(s);
+      const nutzen = (k: Kandidat) => k.wert - k.gebuehr / (zucht ? 40 : 20);
+      const wahl = kandidaten.filter((k) => k.gebuehr === 0 || k.gebuehr <= frei).sort((a, b) => nutzen(b) - nutzen(a))[0];
+      if (!wahl || pruefeVerpaarung(s, w.id, wahl.id) !== null) continue;
+      const r = verpaareDrachen(s, w.id, wahl.id);
+      s = r.stand;
+      tue('verpaarung', { gold: -r.ergebnis.gebuehr, drachenId: w.id, partner: wahl.partner, eier: r.ergebnis.eier.length });
+    }
+    return s;
+  }
+
+  /** Wert eines Eis aus dem, was Schierlampe und Geräte zeigen (ohne Geräte nur aus der Schale). */
+  function eiWert(s: Spielstand, e: Ei, ziel: Farbziel | null): number {
+    const info = eiInfo(s, e.id);
+    const art = hauptart(e.artanteile) ?? 'funkendrache';
+    const gewichte = IDEALSTANDARD[art]?.gewichte ?? {};
+    let wert = 0;
+    for (const z of info.zuchtziele) {
+      if (z.kopien === null) continue;
+      const g = gewichte[z.merkmal] ?? 1;
+      wert += REZESSIV.has(z.locus) ? g * (z.kopien === 2 ? 10 : z.kopien === 1 ? 3 : 0) : g * 5 * z.kopien;
+    }
+    const schale = eiAussehen(e);
+    // Ohne Geräte: Streifen auf der Schale und eine fast weiße Schale (Albino) erkennt man selbst.
+    if (info.zuchtziele.every((z) => z.kopien === null) && schale.muster === 'gestreift') wert += 8;
+    const albino = schale.schale.s < 0.1 && schale.schale.l > 0.9;
+    if (ziel?.locus === 'ALB' && albino) wert += zucht ? 6 : 10;
+    const zielGen = ziel ? info.gene.find((x) => x.locus === ziel.locus) : undefined;
+    if (ziel && zielGen && ziel.locus !== 'ALB') wert += 3 * zielGen.allele.filter((a) => a === ziel.allel).length;
+    if (info.schierlampe) {
+      wert += 10 * info.schierlampe.schlupfchance;
+      if (zucht && info.schierlampe.weibchenWahrscheinlichkeit > 0.5) wert += 3;
+    }
+    return wert + 0.01 * zufall.zahl();
+  }
+
+  function eier(s0: Spielstand, tue: Tue, ziel: Farbziel | null): Spielstand {
+    let s = s0;
+    const gelagert = Object.values(s.eier).filter((e) => e.zustand === 'gelagert')
+      .map((e) => ({ e, wert: eiWert(s, e, ziel) })).sort((a, b) => b.wert - a.wert);
+    for (const { e } of gelagert) {
+      const unterwegs = Object.values(s.eier).filter((x) => x.zustand === 'nest').length
+        + stallDrachen(s).filter((d) => lebensphase(d, s.woche) === 'schluepfling').length;
+      // Platz zu Hause: die Kinderstube, beim bindungsorientierten auch freie Boxen (eine bleibt frei).
+      const plaetze = freieKinderstubenPlaetze(s) + (zucht ? 0 : Math.max(0, freieBoxen(s) - 1));
+      if (freieNester(s) > 0 && plaetze - unterwegs > 0) {
+        s = bruteAus(s, e.id);
+        tue('brut', { text: e.id });
+      } else {
+        const r = gibEiAb(s, e.id);
+        s = r.stand;
+        tue('eiAbgabe', { gold: r.erloes, text: r.halter.name });
+      }
+    }
+    return s;
+  }
+
+  function zuchtbuchPflegen(s0: Spielstand, tue: Tue, ziel: Farbziel | null): Spielstand {
+    let s = s0;
+    const neu = Object.values(s.drachen).filter((d) => d.status === 'halter' && d.herkunft === 'zucht' && !gesehen.has(d.id));
+    if (neu.length === 0) return s;
+    const notiz = zuchtnotizbuch(s);
+    const wertVon = (d: Drache): number => {
+      const art = hauptart(d.artanteile) ?? 'funkendrache';
+      const aussehen = aussehenVon(d, s.woche);
+      let w = sichtbarerZuchtwert(aussehen, art, bekannteIdealKopien(s, d.id, art, notiz));
+      const zk = zielKopien(s, d.id, aussehen, ziel, notiz);
+      if (zk === 2) w += 15;
+      else if (zk === 1) w += 4;
+      // Männchen können zurückdecken.
+      if (d.geschlecht === 'maennlich') w += 2;
+      return w;
+    };
+    const schwelle = zucht ? 58 : 62;
+    for (const d of neu) {
+      gesehen.add(d.id);
+      if (lebensphase(d, s.woche) === 'alt') continue;
+      const wert = wertVon(d);
+      if (wert < schwelle || s.gestuet.geld < reserve(s) / 2) continue;
+      if (freieZuchtbuchPlaetze(s) > 0) {
+        if (pruefeEintragung(s, d.id) === null) {
+          s = trageInZuchtbuchEin(s, d.id);
+          tue('zuchtbuch', { gold: -15, drachenId: d.id });
+        }
+        continue;
+      }
+      const schwaechster = s.zucht.zuchtbuch.map((id) => s.drachen[id]).filter((x): x is Drache => x !== undefined)
+        .sort((a, b) => wertVon(a) - wertVon(b))[0];
+      if (schwaechster && wert > wertVon(schwaechster) + 4 && pruefeEintragung(s, d.id, schwaechster.id) === null) {
+        s = trageInZuchtbuchEin(trageAusZuchtbuch(s, schwaechster.id), d.id);
+        tue('zuchtbuch', { gold: -15, drachenId: d.id, text: 'ersetzt' });
+      }
+    }
+    return s;
+  }
+
+  function farbschlag(s0: Spielstand, tue: Tue): Spielstand {
+    let s = s0;
+    for (const f of farbschlagFortschritt(s).filter((x) => x.bereit)) {
+      const name = (f.locus === 'ALB' ? `${s.gestuet.name}er Schnee` : `${s.gestuet.name}er ${f.auspraegung}`).slice(0, 30);
+      const a = { art: f.art, locus: f.locus, allel: f.allel, name };
+      if (pruefeFarbschlag(s, a) !== null) continue;
+      s = meldeFarbschlagAn(s, a).stand;
+      tue('farbschlag', { gold: -100, text: f.auspraegung });
+    }
+    return s;
+  }
+
+  // -------------------------------------------------------------- Zuwendung
+
+  function planeZuwendung(s: Spielstand): Spielstand {
+    const plan: Schwerpunkt[] = [];
+    const dazu = (sp: Schwerpunkt) => {
+      if (plan.length < 5 && pruefeSchwerpunktZiel(s, sp) === null && !plan.some((x) => x.ziel === sp.ziel && x.taetigkeit === sp.taetigkeit)) plan.push(sp);
+    };
+    const imStall = stallDrachen(s);
+    const jung = imStall.filter((d) => ['schluepfling', 'jungdrache', 'halbstarker'].includes(lebensphase(d, s.woche)))
+      .sort((a, b) => b.geschluepft - a.geschluepft);
+    const erwachsene = imStall.filter((d) => ['adult', 'alt'].includes(lebensphase(d, s.woche)));
+    const stamm = stammstarter(s);
+    const pflege = (d: Drache): Schwerpunkt => ((disziplin.get(d.id) ?? 'schau') === 'schau'
+      ? { taetigkeit: 'pflegen', ziel: d.id } : { taetigkeit: 'trainieren', ziel: d.id, disziplin: 'rennen' });
+    if (zucht) {
+      const starter = erwachsene.filter((d) => stamm.has(d.id))
+        .sort((a, b) => standardvergleich(s, b.id).standardtreue - standardvergleich(s, a.id).standardtreue);
+      for (const d of starter) dazu(pflege(d));
+      for (const d of jung.slice(0, 2)) dazu({ taetigkeit: 'spielen', ziel: d.id });
+      for (const d of starter) dazu({ taetigkeit: 'spielen', ziel: d.id });
+      for (const d of erwachsene) dazu({ taetigkeit: 'spielen', ziel: d.id });
+    } else {
+      for (const d of jung) dazu({ taetigkeit: 'spielen', ziel: d.id });
+      const nachBindung = [...erwachsene].sort((a, b) => a.bindung - b.bindung);
+      for (const d of nachBindung.filter((x) => x.bindung < 80)) dazu({ taetigkeit: 'spielen', ziel: d.id });
+      for (const d of erwachsene.filter((x) => stamm.has(x.id))) dazu(pflege(d));
+      for (const d of nachBindung) dazu({ taetigkeit: 'spielen', ziel: d.id });
+      for (const d of ruhestaendler(s)) dazu({ taetigkeit: 'spielen', ziel: d.id });
+    }
+    const liste: (Schwerpunkt | null)[] = [...plan];
+    while (liste.length < 5) liste.push(null);
+    return { ...s, zuwendung: { ...s.zuwendung, schwerpunkte: liste, frei: [] } };
+  }
+
+  // -------------------------------------------------------------- Festtag
+
+  /** Rang einer Aussicht für die Liga-Wahl: höchste Liga mit Podestchance, sonst die beste Einschätzung. */
+  function aussichtsRang(a: Startaussicht): number {
+    const e = EINSCHAETZUNG_RANG[a.einschaetzung] ?? 0;
+    const l = LIGA_RANG[a.veranstaltung.liga];
+    if (a.zahlen) {
+      // Mit Messstand: Platz und Preisgeld bei durchschnittlichem Spiel, dazu der Ruf.
+      const stufe = a.zahlen.stufen[1]!;
+      const ruf = LIGEN[a.veranstaltung.liga].ruf[stufe.platz - 1] ?? 0;
+      return (stufe.platz <= 3 ? 1000 * (1 + l) : 0) + stufe.preisgeld + 15 * ruf - a.startgebuehr - 10 * stufe.platz;
+    }
+    return e >= 2 ? 1000 * (1 + l) + 100 * e : 100 * e - 10 * l;
+  }
+
+  /** Beste Veranstaltung des Festtags für einen Drachen (nach Aussicht); merkt die bessere Disziplin. */
+  function bestesZiel(s: Spielstand, f: Festtag, d: Drache): Startaussicht | null {
+    const moeglich: Startaussicht[] = [];
+    let besteSchau = -1;
+    let besteRennen = -1;
+    for (const v of f.veranstaltungen) {
+      if (pruefeStart(s, v.id, d.id) !== null) continue;
+      // Höhere Ligen kosten mehr: dort nur mit etwas Geld über der Startgebühr.
+      if (v.liga !== 'dorf' && s.gestuet.geld < v.startgebuehr + 100) continue;
+      const a = startaussicht(s, v.id, d.id);
+      const rang = (EINSCHAETZUNG_RANG[a.einschaetzung] ?? 0) + 4 * LIGA_RANG[v.liga];
+      if (v.disziplin === 'schau') besteSchau = Math.max(besteSchau, rang);
+      else besteRennen = Math.max(besteRennen, rang);
+      if (a.einschaetzung === 'chancenlos') continue;
+      // Außenseiter nur in der Dorfliga (billig, bringt Erfahrung).
+      if (a.einschaetzung === 'aussenseiter' && v.liga !== 'dorf') continue;
+      moeglich.push(a);
+    }
+    if (besteSchau >= 0 && besteRennen >= 0) disziplin.set(d.id, besteRennen > besteSchau ? 'rennen' : 'schau');
+    return moeglich.sort((a, b) => aussichtsRang(b) - aussichtsRang(a))[0] ?? null;
+  }
+
+  function festtag(s0: Spielstand, tue: Tue): Spielstand {
+    let s = s0;
+    const f = festtagInWoche(s.woche);
+    if (!f || nennungen(s, f.id).frei <= 0) return s;
+    const kandidaten = (x: Spielstand) => stallDrachen(x).filter((d) => ['halbstarker', 'adult', 'alt'].includes(lebensphase(d, x.woche)))
+      .map((d) => bestesZiel(x, f, d)).filter((a): a is Startaussicht => a !== null)
+      .sort((a, b) => aussichtsRang(b) - aussichtsRang(a)).slice(0, nennungen(x, f.id).frei);
+    let liste = kandidaten(s);
+    if (liste.length === 0) return s;
+    // Selbst führen: wo das Spiel den Platz entscheidet (mit Zahlen), sonst der unsicherste Podestplatz der höchsten Liga;
+    // der bindungsorientierte führt bei Gleichstand den Drachen mit der geringeren Bindung.
+    const selbstRang = (a: Startaussicht) => 10 * (a.zahlen ? a.zahlen.stufen[0]!.platz - a.zahlen.stufen[2]!.platz : 0)
+      + 3 * LIGA_RANG[a.veranstaltung.liga] + (a.einschaetzung === 'podium' ? 2 : a.einschaetzung === 'aussenseiter' ? 1 : 0)
+      - (zucht ? 0 : (s.drachen[a.drachenId]?.bindung ?? 0) / 50);
+    const waehleSelbst = (l: readonly Startaussicht[]) => [...l].sort((a, b) => selbstRang(b) - selbstRang(a))[0]!;
+    let selbst = waehleSelbst(liste);
+    // Schauvorbereitung für den selbst geführten Schaustart: ein Tag, zwei bei Meisterschaft oder höherer Liga.
+    if (selbst.veranstaltung.disziplin === 'schau') {
+      const wichtig = f.meisterschaft || selbst.veranstaltung.liga !== 'dorf';
+      const eierImNest = Object.values(s.eier).filter((e) => e.zustand === 'nest' && !s.zuwendung.tage.genutzt.some((t) => t.ziel === e.id)).length;
+      const zweiter = [5, 11, 17, 23].includes(f.wocheImJahr);
+      const tage = Math.min(wichtig ? 2 : 1, besondereTage(s).uebrig - eierImNest - (zweiter ? 0 : 1));
+      const id = selbst.drachenId;
+      for (let i = 0; i < tage; i++) {
+        if (pruefeSchauvorbereitung(s, id) !== null) break;
+        s = bereiteSchauVor(s, id).stand;
+        tue('tag', { tag: 'schauvorbereitung', drachenId: id });
+      }
+      liste = kandidaten(s);
+      selbst = liste.find((a) => a.drachenId === id) ?? waehleSelbst(liste);
+    }
+    for (const a of [selbst, ...liste.filter((x) => x !== selbst)]) {
+      const aussicht = startaussicht(s, a.veranstaltung.id, a.drachenId);
+      if (aussicht.grund !== null || aussicht.einschaetzung === 'chancenlos') continue;
+      const v = a.veranstaltung;
+      const fuehrung = a === selbst && aussicht.selbstMoeglich ? 'selbst' as const : 'personal' as const;
+      const r0 = bereiteStartVor(s, v.id, a.drachenId, { fuehrung });
+      const p = Math.min(1, Math.max(0, profil.p + 0.15 * zufall.gauss()));
+      const r = werteStartAus(r0.stand, r0.vorbereitung.start.id, fuehrung === 'selbst' ? p : 'coach');
+      s = r.stand;
+      if (fuehrung === 'personal') personalStarts.push({ woche: s.woche, disziplin: v.disziplin });
+      const gestundet = r0.vorbereitung.start.gestundet ?? 0;
+      tue('start', {
+        gold: r.ergebnis.preisgeld - v.startgebuehr,
+        start: {
+          liga: v.liga, disziplin: v.disziplin, platz: r.ergebnis.platz, teilnehmer: r.ergebnis.teilnehmer, selbst: fuehrung === 'selbst',
+          einschaetzung: aussicht.einschaetzung, preisgeld: r.ergebnis.preisgeld, gebuehr: v.startgebuehr - gestundet + (r.ergebnis.einbehalten ?? 0), ruf: r.ergebnis.rufAenderung,
+          drachenId: a.drachenId,
+        },
+      });
+    }
+    return s;
+  }
+
+  // -------------------------------------------------------------- Besondere Tage
+
+  function besondereTageNutzen(s0: Spielstand, tue: Tue): Spielstand {
+    let s = s0;
+    // Brutpflege: jedes Ei im Nest einmal.
+    for (const e of Object.values(s.eier).filter((x) => x.zustand === 'nest')) {
+      if (s.zuwendung.tage.genutzt.some((t) => t.ziel === e.id)) continue;
+      if (pruefeBrutpflege(s, e.id) !== null) break;
+      s = pflegeBrut(s, e.id).stand;
+      tue('tag', { tag: 'brutpflege' });
+    }
+    // Gegen Ende der Jahreszeit (ab ihrer fünften Woche) die übrigen Tage: Technik oder Ausflug.
+    const wocheInSaison = (kalender(s.woche).wocheImJahr - 1) % 6;
+    if (wocheInSaison < 4) return s;
+    let runde = 0;
+    while (besondereTage(s).uebrig > 0 && runde++ < 4) {
+      const startfaehig = stallDrachen(s).filter((d) => ['halbstarker', 'adult'].includes(lebensphase(d, s.woche)));
+      const stamm = stammstarter(s);
+      // Zuchtorientiert eher Techniken für die Starter, bindungsorientiert eher Ausflüge.
+      const technikZuerst = zucht ? tagRunde % 3 !== 2 : tagRunde % 3 === 0;
+      tagRunde++;
+      const technik = technikZuerst ? waehleTechnik(s, startfaehig.filter((d) => stamm.has(d.id))) : null;
+      if (technik) {
+        s = uebeTechnik(s, technik.drachenId, technik.technikId).stand;
+        tue('tag', { tag: 'technik', drachenId: technik.drachenId });
+        continue;
+      }
+      const ausflug = waehleAusflug(s);
+      if (ausflug) {
+        s = beginneAusflug(s, ausflug.drachenId, ausflug.ziel).stand;
+        s = waehleImAusflug(s, zufall.chance(0.5) ? 0 : 1).stand;
+        tue('tag', { tag: 'ausflug', drachenId: ausflug.drachenId });
+        continue;
+      }
+      const ersatz = waehleTechnik(s, startfaehig);
+      if (!ersatz) break;
+      s = uebeTechnik(s, ersatz.drachenId, ersatz.technikId).stand;
+      tue('tag', { tag: 'technik', drachenId: ersatz.drachenId });
+    }
+    return s;
+  }
+
+  /** Technik: begonnene zuerst, sonst die nützlichste der Disziplin (Artklasse und offene Klasse vor der Halle). */
+  function waehleTechnik(s: Spielstand, drachen: readonly Drache[]): { drachenId: string; technikId: string } | null {
+    const optionen: { drachenId: string; technikId: string; wert: number }[] = [];
+    for (const d of drachen) {
+      const diszi = disziplin.get(d.id) ?? 'schau';
+      for (const t of Object.values(TECHNIKEN)) {
+        if (t.anwendung.disziplin !== diszi || pruefeTechnik(s, d.id, t.id) !== null) continue;
+        const fortschritt = d.techniken?.[t.id] ?? 0;
+        optionen.push({ drachenId: d.id, technikId: t.id, wert: 2 * fortschritt + (t.anwendung.jahreszeit ? 0.5 : 1) + d.erfahrung[diszi] / 100 });
+      }
+    }
+    return optionen.sort((a, b) => b.wert - a.wert)[0] ?? null;
+  }
+
+  /** Ausflug: der Drache mit der geringsten Bindung (zuchtorientiert: ein Starter), reitend, wenn es geht. */
+  function waehleAusflug(s: Spielstand): { drachenId: string; ziel: string } | null {
+    const stamm = stammstarter(s);
+    const d = eigeneDrachen(s).filter((x) => ausflugsziele(s, x.id).some((z) => z.grund === null))
+      .sort((a, b) => (zucht ? Number(stamm.has(b.id)) - Number(stamm.has(a.id)) : 0) || a.bindung - b.bindung)[0];
+    if (!d) return null;
+    const ziele = ausflugsziele(s, d.id).filter((x) => x.grund === null);
+    const ziel = ziele.find((x) => x.reiten) ?? ziele[zufall.ganzzahl(0, ziele.length - 1)]!;
+    return pruefeAusflug(s, d.id, ziel.id) === null ? { drachenId: d.id, ziel: ziel.id } : null;
+  }
+
+  // -------------------------------------------------------------- Personal, Käufe, Geldnot
+
+  function personal(s0: Spielstand, tue: Tue): Spielstand {
+    let s = s0;
+    // Coach der Stufe 3, wenn das Personal in den letzten zwölf Wochen mindestens vier Starts der Disziplin führte.
+    for (const [diszi, id] of [['schau', 'handlerin-ammerland'], ['rennen', 'flugjockey-wendel']] as const) {
+      const zuletzt = personalStarts.filter((x) => x.disziplin === diszi && x.woche > s.woche - 12).length;
+      const hat = s.personal.some((p) => p.rolle === 'coach' && p.disziplin === diszi);
+      const k = PERSONAL_KANDIDATEN.find((x) => x.id === id)!;
+      if (!profil.ohneCoach && !hat && zuletzt >= 4 && s.gestuet.geld >= k.handgeld + 12 * k.gehalt + reserve(s)) {
+        s = stellePersonalEin(s, id);
+        tue('personal', { gold: -k.handgeld, text: k.name });
+      }
+    }
+    // Wird das Geld knapp (weniger als drei Wochen der laufenden Kosten), geht der teuerste Coach.
+    const z = s.zeit.zeitraum;
+    const jeWoche = z.wochen > 0 ? z.finanzen.ausgaben / z.wochen : 12 * eigeneDrachen(s).length;
+    const teuer = s.personal.filter((p) => p.id !== 'stallbursche').sort((a, b) => b.gehalt - a.gehalt)[0];
+    if (teuer && s.gestuet.geld < 3 * jeWoche) {
+      s = entlassePersonal(s, teuer.id);
+      tue('personal', { text: `entlässt ${teuer.name}` });
+    }
+    return s;
+  }
+
+  function belegt(s: Spielstand): number {
+    return stallDrachen(s).filter((d) => !d.kinderstube && lebensphase(d, s.woche) !== 'schluepfling').length;
+  }
+
+  function kaeufe(s0: Spielstand, tue: Tue): Spielstand {
+    const s = s0;
+    const stallVoll = belegt(s) >= kapazitaet(s, 'stall');
+    const wartend = kinderstubenTiere(s).length > 0;
+    type Posten = { was: string; preis: number | null; noetig: boolean; aktion: () => Spielstand; art: 'kauf' | 'ausbau' };
+    const laborVoll = (g: GeraetId) => pruefeGeraetekauf(s, g)?.startsWith('Im Labor') ?? false;
+    const geraet = (g: GeraetId): Posten => ({
+      was: GERAETE[g].name, preis: GERAETE[g].preis, noetig: !s.geraete.includes(g) && !laborVoll(g), aktion: () => kaufeGeraet(s, g), art: 'kauf',
+    });
+    const bau = (g: 'stall' | 'bruthaus' | 'labor' | 'kontor' | 'sonnenwiese', noetig: boolean): Posten => ({
+      was: `${g} Stufe ${gebaeudeStufe(s, g) + 1}`, preis: ausbauPreis(s, g), noetig: noetig && pruefeAusbau(s, g) === null, aktion: () => baueAus(s, g), art: 'ausbau',
+    });
+    const laborGeraete: GeraetId[] = ['messstand', 'pigmentprisma', 'knochenleuchte', 'musterlinse', 'skelettspiegel', 'erbfolgeAbakus', 'blutprobenkasten'];
+    const laborNoetig = laborGeraete.some((g) => !s.geraete.includes(g) && laborVoll(g));
+    const liste: Posten[] = zucht ? [
+      geraet('schierlampe'),
+      bau('stall', stallVoll && gebaeudeStufe(s, 'stall') === 1),
+      geraet('skelettspiegel'), geraet('musterlinse'), geraet('messstand'), geraet('pigmentprisma'),
+      bau('labor', laborNoetig),
+      bau('bruthaus', true),
+      geraet('knochenleuchte'), geraet('erbfolgeAbakus'),
+      bau('stall', stallVoll && wartend),
+      bau('kontor', true),
+      geraet('blutprobenkasten'),
+    ] : [
+      geraet('schierlampe'),
+      bau('stall', stallVoll && wartend),
+      geraet('messstand'),
+      bau('bruthaus', gebaeudeStufe(s, 'bruthaus') < 2),
+      geraet('pigmentprisma'), geraet('skelettspiegel'),
+      bau('labor', laborNoetig),
+      geraet('musterlinse'),
+      bau('sonnenwiese', ruhestaendler(s).length >= 1),
+      bau('stall', stallVoll),
+      bau('bruthaus', true),
+      geraet('knochenleuchte'), geraet('erbfolgeAbakus'), bau('kontor', true), geraet('blutprobenkasten'),
+    ];
+    // Höchstens ein Kauf je Halt, in der Reihenfolge der Liste: Was oben steht, wartet nicht auf Billigeres.
+    for (const p of liste) {
+      if (!p.noetig || p.preis === null) continue;
+      if (s.gestuet.geld >= p.preis + reserve(s)) {
+        const neu = p.aktion();
+        tue(p.art, { gold: -p.preis, text: p.was });
+        return neu;
+      }
+      return s;
+    }
+    return s;
+  }
+
+  /** Zuchtorientiert: höchstens alle zwei Jahre ein Weibchen vom Händler, das sichtbar besser ist als die eigenen. */
+  function drachenkauf(s0: Spielstand, tue: Tue): Spielstand {
+    let s = s0;
+    const weibchen = stallDrachen(s).filter((d) => d.geschlecht === 'weiblich' && !d.kinderstube);
+    const ohneWeibchen = weibchen.length === 0;
+    if ((!ohneWeibchen && (!zucht || s.woche - letzterDrachenkauf < 48)) || freieBoxen(s) <= 0) return s;
+    const besteEigene = Math.max(0, ...weibchen.map((d) => standardvergleich(s, d.id).standardtreue));
+    for (const a of s.markt.angebot) {
+      if (a.drache.geschlecht !== 'weiblich' || hauptart(a.drache.artanteile) !== 'funkendrache') continue;
+      if (alterInWochen(a.drache, s.woche) > 4 * 24) continue;
+      const st = vergleicheAussehen(angebotsInfo(s, a.id).aussehen, 'funkendrache').standardtreue;
+      if (!ohneWeibchen && st < besteEigene + 6) continue;
+      if (s.gestuet.geld < a.preis + reserve(s) + 400 || pruefeKauf(s, a.id) !== null) continue;
+      s = kaufeDrache(s, a.id);
+      letzterDrachenkauf = s.woche;
+      tue('drachenkauf', { gold: -a.preis, drachenId: a.id });
+      break;
+    }
+    return s;
+  }
+
+  /**
+   * Geldnot: Reicht die Truhe nur noch für wenige Wochen, gibt der Spieler ein Tier an einen Halter – zuerst ein
+   * Jungtier, sonst einen Erwachsenen, der kein Stammstarter ist (der bindungsorientierte nie Gründer oder
+   * Ruheständler, und erst, wenn es wirklich eng wird). Den Händler meidet er: Dort verschwindet das Tier aus der Linie.
+   */
+  function geldnot(s0: Spielstand, tue: Tue): Spielstand {
+    let s = s0;
+    const z = s.zeit.zeitraum;
+    const jeWoche = z.wochen > 0 ? z.finanzen.ausgaben / z.wochen : 12 * eigeneDrachen(s).length;
+    const grenze = (zucht ? 4 : 2.5) * jeWoche;
+    if (s.gestuet.geld >= grenze || eigeneDrachen(s).length <= 3) return s;
+    const notiz = zuchtnotizbuch(s);
+    const schwach = (a: Drache, b: Drache) => guete(s, a, notiz) - guete(s, b, notiz);
+    const stamm = stammstarter(s);
+    const frei = (d: Drache) => pruefeVermittlung(s, d.id) === null && !stamm.has(d.id);
+    const jung = stallDrachen(s).filter((d) => d.herkunft === 'zucht' && ['jungdrache', 'halbstarker'].includes(lebensphase(d, s.woche)) && frei(d)).sort(schwach)[0];
+    const erwachsen = stallDrachen(s).filter((d) => d.herkunft !== 'start' && ['adult', 'alt'].includes(lebensphase(d, s.woche)) && frei(d)).sort(schwach)[0];
+    const kandidat = jung ?? (zucht || stallDrachen(s).length >= 5 ? erwachsen : undefined);
+    if (!kandidat) return s;
+    const r = vermittleDrache(s, kandidat.id);
+    s = r.stand;
+    tue('vermittlung', { gold: r.erloes, drachenId: kandidat.id, text: 'Geldnot' });
+    return s;
+  }
+
+  return { profil, zug };
+}
+
+// ---------------------------------------------------------------- Ein ganzer Lauf
+
+/** Ein Spielerzug und das folgende „Weiter“. */
+export interface Schritt {
+  /** Der Stand am Halt, bevor der Spieler handelt. */
+  readonly amHalt: Spielstand;
+  readonly halte: readonly Halt[];
+  readonly handlungen: readonly Handlung[];
+  /** Der Stand nach dem Zug, vor „Weiter“. */
+  readonly nachZug: Spielstand;
+  readonly weiter: WeiterErgebnis;
+}
+
+export interface LaufOptionen {
+  readonly jahre: number;
+  readonly gestuetName?: string;
+  /** Wird nach jedem Schritt aufgerufen; `true` hält den Lauf am neuen Halt an (vor dem nächsten Zug). */
+  readonly schritt?: (x: Schritt) => boolean | void;
+}
+
+/** Spielt einen Lauf mit dem simulierten Spieler: am Halt handeln, „Weiter“, bis die Jahre um sind. */
+export function spiele(seed: number, profil: Spielerprofil, optionen: LaufOptionen): Spielstand {
+  let s = neuesSpiel(seed, optionen.gestuetName ? { gestuetName: optionen.gestuetName } : {});
+  const spieler = erzeugeSpieler(profil, seed);
+  let halte: readonly Halt[] = haltInfo(s).halte;
+  while (s.woche < optionen.jahre * 24) {
+    const amHalt = s;
+    const z = spieler.zug(s, halte);
+    const r = weiter(z.stand);
+    const anhalten = optionen.schritt?.({ amHalt, halte, handlungen: z.handlungen, nachZug: z.stand, weiter: r });
+    s = r.stand;
+    halte = r.halte;
+    if (anhalten) break;
+  }
+  return s;
+}

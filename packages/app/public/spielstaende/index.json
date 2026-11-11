@@ -1,0 +1,26 @@
+[
+  {
+    "datei": "jahr-3-fruehling.json",
+    "titel": "Jahr 3, Frühling",
+    "beschreibung": "Das dritte Jahr beginnt: Die ersten eigenen Jungtiere sind erwachsen, Briefe von Haltern kommen. 3 Drachen im Stall, 1 Eintrag im Zuchtbuch, 38 Pokale und Rosetten, 3 Geräte (Schierlampe, Messstand, Pigmentprisma), Ruf 25, 918 Gold.",
+    "jahr": 3,
+    "jahreszeit": "Frühling",
+    "woche": 1
+  },
+  {
+    "datei": "jahr-8-fruehling.json",
+    "titel": "Jahr 8, Frühling",
+    "beschreibung": "Beginn des achten Jahres. Auf der Sonnenwiese: Kupferhorn und Kupferflug. 6 Drachen im Stall (davon 1 Jungtier), 2 auf der Sonnenwiese, 6 Einträge im Zuchtbuch, 147 Pokale und Rosetten, 7 Geräte (Schierlampe, Messstand, Pigmentprisma, Skelettspiegel, Musterlinse, Knochenleuchte, Blutprobenkasten), Ruf 45, 2349 Gold.",
+    "jahr": 8,
+    "jahreszeit": "Frühling",
+    "woche": 1
+  },
+  {
+    "datei": "vor-dem-abschied.json",
+    "titel": "Vor dem Abschied (Jahr 14)",
+    "beschreibung": "Kupferflug ist 16 Jahre alt und wird in den nächsten 2 Wochen Abschied nehmen (Lebensende nach etwa 17 Jahren). Zeit für einen letzten Ausflug. 10 Drachen im Stall (davon 2 Jungtiere), 4 auf der Sonnenwiese, 12 Einträge im Zuchtbuch, 301 Pokale und Rosetten, 8 Geräte (Schierlampe, Messstand, Pigmentprisma, Skelettspiegel, Musterlinse, Knochenleuchte, Blutprobenkasten, Erbfolge-Abakus), Ruf 60, 7163 Gold.",
+    "jahr": 14,
+    "jahreszeit": "Herbst",
+    "woche": 18
+  }
+]

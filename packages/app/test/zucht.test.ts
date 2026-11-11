@@ -134,6 +134,25 @@ describe('Räume der Zucht', () => {
     expect(o?.hotspot?.text).toContain('Entscheidung');
   });
 
+  it('„jungtiere“: Brutgewölbe mit zwei Jungtieren in der Kinderstube – zwei Anker, beide anklickbar', () => {
+    expect(istDemo('jungtiere')).toBe(true);
+    const s = DEMOS.jungtiere().stand;
+    expect(s.gebaeude.bruthaus).toBe(3);
+    const tiere = kinderstubeInfo(s).tiere;
+    expect(tiere).toHaveLength(2);
+    const sz = szeneFuer('bruthaus', s);
+    const objekte = tiere.map((t) => sz.objekte.find((x) => x.art === 'drache' && x.drachenId === t.drachenId));
+    expect(objekte.map((o) => o?.anker)).toEqual(['kinderstube-1', 'kinderstube-2']);
+    const [a, b] = objekte;
+    expect(Math.hypot(a!.x - b!.x, a!.y - b!.y)).toBeGreaterThan(60);
+    tiere.forEach((t, i) => {
+      expect(objekte[i]?.hotspot?.aktion).toEqual({ art: 'fenster', fenster: { art: 'kinderstube', drachenId: t.drachenId } });
+      expect(objekte[i]?.hotspot?.text).toContain('Kinderstube');
+    });
+    const schild = sz.schilder.find((x) => x.id === 'kinderstube');
+    expect(schild?.hotspot?.text).toMatch(/2 von 2 Plätzen/);
+  });
+
   it('Kontor: das Zuchtbuch liegt auf dem Schreibtisch; Stadt: das Verbandshaus öffnet das Gespräch', () => {
     const k = szeneFuer('kontor', zucht);
     expect(k.objekte.find((o) => o.id === 'zuchtbuch')?.hotspot?.aktion).toEqual({ art: 'fenster', fenster: { art: 'zuchtbuch' } });

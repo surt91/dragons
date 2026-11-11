@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
-  type Spielstand, baueAus, beendeWoche, kalender, kapazitaet, kaufeGeraet, neuesSpiel, stallDrachen, stellePersonalEin,
+  type GeraetId, type Spielstand, baueAus, beendeWoche, kalender, kapazitaet, kaufeGeraet, kinderstubenPlaetze, neuesSpiel, stallDrachen,
+  stellePersonalEin,
 } from '@drachen/kern';
 import { BILDER, erstesBild, gibtBild, hintergrundBilder, kachelLagen } from '../src/raeume/bilder.ts';
 import { RAEUME, szeneFuer } from '../src/raeume/index.ts';
@@ -8,7 +9,10 @@ import type { Objekt, Szene, Variante } from '../src/raeume/typen.ts';
 import { BUEHNE } from '../src/raeume/typen.ts';
 import { STALL_MASSE, STALL_VARIANTEN } from '../src/raeume/daten/stall.ts';
 import { BRUTHAUS_VARIANTEN } from '../src/raeume/daten/bruthaus.ts';
+import { LABOR_VARIANTEN } from '../src/raeume/daten/labor.ts';
 import { LABOR_GERAETE } from '../src/raeume/labor.ts';
+import { ueberlappungen } from '../src/raeume/ebenen.ts';
+import { type Rechteck, objektRahmen, polygonRahmen } from '../src/raeume/geometrie.ts';
 import { ankerReihe } from '../src/raeume/hilfen.ts';
 import { boxtuerZustand, jungtierTuerHoehe } from '../src/raeume/stall.ts';
 import { tuerHoehe } from '@drachen/darstellung';
@@ -120,6 +124,31 @@ describe('Raumdaten', () => {
     for (const [i, v] of BRUTHAUS_VARIANTEN.entries()) {
       if (i > 0) s = baueAus(s, 'bruthaus');
       expect(ankerReihe(v, 'nest').length).toBe(kapazitaet(s, 'bruthaus'));
+    }
+  });
+
+  it('Kinderstube: so viele Plätze wie der Kern (1, 1, 2); die Jungtiere stehen frei von Nestern, Feuer, Thermometer und Schild', () => {
+    let s = reich(neuesSpiel(1));
+    const rahmen = (a: { x: number; y: number; b?: number; h?: number }): Rechteck => ({ x0: a.x - (a.b ?? 0) / 2, y0: a.y - (a.h ?? 0), x1: a.x + (a.b ?? 0) / 2, y1: a.y });
+    for (const [i, v] of BRUTHAUS_VARIANTEN.entries()) {
+      if (i > 0) s = baueAus(s, 'bruthaus');
+      const plaetze = ankerReihe(v, 'kinderstube');
+      expect(plaetze.length, v.id).toBe(kinderstubenPlaetze(s));
+      const schild = v.anker['kinderstube']!;
+      const hindernisse = [
+        ...ankerReihe(v, 'nest').map((a, k) => ({ id: `nest-${k + 1}`, umfang: rahmen(a) })),
+        { id: 'feuer', umfang: rahmen(v.anker['feuer']!) },
+        { id: 'thermometer', umfang: rahmen(v.anker['thermometer']!) },
+        // das Schild sitzt mit seiner Mitte auf dem Anker
+        { id: 'schild', umfang: { x0: schild.x - (schild.b ?? 0) / 2, y0: schild.y - (schild.h ?? 0) / 2, x1: schild.x + (schild.b ?? 0) / 2, y1: schild.y + (schild.h ?? 0) / 2 } },
+      ];
+      // Jungtier an der Wand (Raumklasse `brut`, mit Tiefe): etwa 340 × 200 px mal Tiefe
+      const tiere = plaetze.map((a, k) => {
+        const t = a.tiefe ?? 1;
+        return { id: `kinderstube-${k + 1}`, umfang: { x0: a.x - 170 * t, y0: a.y - 200 * t, x1: a.x + 170 * t, y1: a.y } };
+      });
+      for (const tier of tiere) expect(ueberlappungen([tier, ...hindernisse]).filter((u) => u.a === tier.id), `${v.id}/${tier.id}`).toEqual([]);
+      expect(ueberlappungen(tiere), v.id).toEqual([]);
     }
   });
 
@@ -299,6 +328,51 @@ describe('Szenen aus dem Spielstand', () => {
     expect(ids(sz)).not.toContain('tafel');
     expect(sz.titel).toMatch(/von \d+ Stellplätzen/);
     expect(sz.flaechen.find((f) => f.id === 'geraete')?.hotspot.aktion).toEqual({ art: 'fenster', fenster: { art: 'geraete' } });
+  });
+
+  it('Labor: alle Geräte jeder Stufe stehen frei – kein Gerät über einem anderen, der Anatomietafel oder den Fenstern, keines vor einer Person', () => {
+    // Wichtige Bildelemente, aus den Hintergründen abgelesen (Fenster mit Sims, Anatomietafel mit Rahmen)
+    const wichtig: Readonly<Record<string, readonly { id: string; umfang: Rechteck }[]>> = {
+      'labor-1': [
+        { id: 'fenster-links', umfang: { x0: 355, y0: 40, x1: 570, y1: 388 } },
+        { id: 'fenster-rechts', umfang: { x0: 1030, y0: 40, x1: 1245, y1: 388 } },
+      ],
+      'labor-2': [
+        { id: 'fenster-links', umfang: { x0: 355, y0: 40, x1: 570, y1: 388 } },
+        { id: 'anatomietafel', umfang: { x0: 605, y0: 145, x1: 985, y1: 428 } },
+        { id: 'fenster-rechts', umfang: { x0: 1025, y0: 40, x1: 1240, y1: 388 } },
+      ],
+      'labor-3': [
+        { id: 'fenster-links', umfang: { x0: 425, y0: 345, x1: 590, y1: 552 } },
+        { id: 'anatomietafel', umfang: { x0: 645, y0: 345, x1: 962, y1: 580 } },
+        { id: 'fenster-rechts', umfang: { x0: 1010, y0: 345, x1: 1200, y1: 557 } },
+      ],
+    };
+    let s = stellePersonalEin(stellePersonalEin(reich(start), 'tieraerztin-hella'), 'talentspaeher-rudi');
+    s = { ...s, geraete: Object.keys(LABOR_GERAETE) as GeraetId[] };
+    for (const [i, v] of LABOR_VARIANTEN.entries()) {
+      const sz = szeneFuer('labor', { ...s, gebaeude: { ...s.gebaeude, labor: i + 1 } });
+      const geraete = sz.objekte.filter((o) => o.id.startsWith('geraet-'));
+      expect(geraete.map((o) => o.id).sort(), v.id).toEqual(Object.keys(LABOR_GERAETE).map((g) => `geraet-${g}`).sort());
+      for (const o of geraete) expect(o.hotspot?.aktion, `${v.id}/${o.id}`).toEqual({ art: 'fenster', fenster: { art: 'geraet', geraet: o.id.slice('geraet-'.length) } });
+      const lagen = geraete.map((o) => ({ id: o.id, umfang: objektRahmen(o)!, insitu: o.anker?.endsWith('-insitu') === true }));
+      expect(ueberlappungen(lagen), v.id).toEqual([]);
+      // in situ gemalte Ausschnitte liegen, wo das Bild sie gemalt hat
+      for (const g of lagen.filter((x) => !x.insitu)) {
+        expect(ueberlappungen([g, ...(wichtig[v.id] ?? [])]).filter((u) => u.a === g.id), `${v.id}/${g.id}`).toEqual([]);
+      }
+      // Personen stehen vorn: Jedes Gerät steht weiter hinten als jede Person
+      const personen = sz.objekte.filter((o) => o.id.startsWith('person-'));
+      expect(personen.length, v.id).toBe(2);
+      for (const g of geraete) for (const p of personen) expect(g.y, `${v.id}: ${g.id} vor ${p.id}`).toBeLessThan(p.y);
+    }
+    // Freie Stellplätze der neuen Geräte: eigene Klickflächen, ohne andere Stellplätze zu überdecken
+    for (const [i, v] of LABOR_VARIANTEN.entries()) {
+      const sz = szeneFuer('labor', { ...start, gebaeude: { ...start.gebaeude, labor: i + 1 } });
+      const frei = sz.flaechen.filter((f) => f.id.startsWith('frei-')).map((f) => ({ id: f.id, umfang: polygonRahmen(f.punkte) }));
+      const neu = ['frei-knochenleuchte', 'frei-musterlinse', 'frei-skelettspiegel'];
+      expect(ueberlappungen(frei).filter((u) => neu.includes(u.a) || neu.includes(u.b)), v.id).toEqual([]);
+    }
   });
 
   it('Kontor: gemalter Poststapel in der Höhe der ungelesenen Briefe, gemalter Kalender, Pokalschrank leer', () => {

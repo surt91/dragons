@@ -13,6 +13,8 @@
  *   Rückdeckung und eigenen Männchen, Eier zu Hause und bei Haltern, ein Zuchtbuch mit Einträgen, behaltene Töchter und
  *   vermittelte Söhne,
  *   ein frischer, ungelesener Schlupfbrief und ein neues Gelege mit mehreren Eiern in der Eierkiste (Vergleich am Ei)
+ * - `jungtiere`: der Stand `zucht`, dessen neues Gelege im Brutgewölbe ausgebrütet wurde – beide Jungtiere wachsen
+ *   zugleich in der Kinderstube auf (zwei Plätze ab Bruthaus-Stufe 3)
  */
 import {
   GERAETE, type GeraetId, type PartnerArt, type Spielstand, type Zeitraumbericht, baueAus, behalteJungtier, benenneDrache,
@@ -22,9 +24,9 @@ import {
   stellePersonalEin, trageInZuchtbuchEin, verpaareDrachen, vermittleDrache, werteStartAus, zuchtbuch, zuwendungsplan,
 } from '@drachen/kern';
 
-export type DemoName = 'start' | 'schlupf' | 'kinderstube' | 'erwachsen' | 'ausgebaut' | 'zucht';
+export type DemoName = 'start' | 'schlupf' | 'kinderstube' | 'erwachsen' | 'ausgebaut' | 'zucht' | 'jungtiere';
 
-const DEMO_NAMEN: readonly DemoName[] = ['start', 'schlupf', 'kinderstube', 'erwachsen', 'ausgebaut', 'zucht'];
+const DEMO_NAMEN: readonly DemoName[] = ['start', 'schlupf', 'kinderstube', 'erwachsen', 'ausgebaut', 'zucht', 'jungtiere'];
 
 export const DEMO_SEED = 4711;
 /** Seed des Vorführstands `zucht` (Gründerin mit Gelegen aus zwei Eiern). */
@@ -307,4 +309,28 @@ function zucht(): Demo {
   return { stand: s, bericht };
 }
 
-export const DEMOS: Readonly<Record<DemoName, () => Demo>> = { start, schlupf, kinderstube, erwachsen, ausgebaut, zucht };
+/**
+ * Zwei Jungtiere zugleich in der Kinderstube (Brutgewölbe, zwei Plätze): Das neue Gelege des Stands `zucht` kommt ins
+ * Nest, bis beide geschlüpft und in die Kinderstube gezogen sind. Schlüpft eines nicht, beginnt die Brut mit
+ * verschobenem Zufallszähler neu (deterministisch).
+ */
+function jungtiere(): Demo {
+  const vorher = zucht();
+  const s0 = vorher.stand;
+  let ergebnis: Demo = vorher;
+  for (let versuch = 0; versuch < 20; versuch++) {
+    let s: Spielstand = { ...s0, zufall: { ...s0.zufall, zaehler: s0.zufall.zaehler + versuch } };
+    for (const e of Object.values(s.eier)) if (pruefeAusbrueten(s, e.id) === null) s = versuche(s, (x) => bruteAus(x, e.id));
+    let bericht = vorher.bericht;
+    for (let i = 0; i < 8 && kinderstubeInfo(s).tiere.length < 2; i++) {
+      const r = woche(s);
+      s = benenne(r.stand);
+      bericht = r.bericht;
+    }
+    ergebnis = { stand: s, bericht };
+    if (kinderstubeInfo(s).tiere.length >= 2) break;
+  }
+  return ergebnis;
+}
+
+export const DEMOS: Readonly<Record<DemoName, () => Demo>> = { start, schlupf, kinderstube, erwachsen, ausgebaut, zucht, jungtiere };

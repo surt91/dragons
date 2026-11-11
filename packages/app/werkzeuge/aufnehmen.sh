@@ -108,3 +108,9 @@ aufnahme "?demo=zucht#/labor?fenster=geraet:skelettspiegel" 65-skelettspiegel
 aufnahme "?demo=zucht#/stadt?fenster=geraetehaendler" 66-feinmechaniker
 aufnahme "?demo=zucht#/hof?fenster=spielstaende" 67-vorbereitete-spielstaende
 aufnahme "?demo=zucht#/labor" 69-labor-alle-acht-geraete
+# Kinderstube mit zwei Plätzen (Brutgewölbe) und Laborstufen mit den neuen Geräten
+aufnahme "?demo=jungtiere#/bruthaus" 80-bruthaus-kinderstube-zwei-jungtiere
+aufnahme "?demo=jungtiere&woche=60#/bruthaus" 81-bruthaus-kinderstube-zwei-erwachsen
+aufnahme "?demo=kinderstube&stufen=bruthaus:2#/bruthaus" 82-bruthaus-stufe2-kinderstube
+aufnahme "?demo=zucht&stufen=labor:1&geraete=blutprobenkasten,musterlinse,knochenleuchte,skelettspiegel#/labor" 83-labor-stufe1-neue-geraete
+aufnahme "?demo=zucht&stufen=labor:2&geraete=messstand,pigmentprisma,blutprobenkasten,musterlinse,knochenleuchte,skelettspiegel#/labor" 84-labor-stufe2-neue-geraete

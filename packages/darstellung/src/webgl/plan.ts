@@ -208,6 +208,18 @@ function planAus(a: Aussehen, geo: Geometrie): Zeichenplan {
   const koerperBogen = bogenlaengen(K.mitte);
   const koerperLaenge = koerperBogen.at(-1) ?? 1;
 
+  // Ohne Schwanzspitze läuft der Schwanz in eine runde Spitze aus. (Früher endete der Streifen stumpf und wurde nur
+  // weich ausgeblendet – das ergab einen verwaschenen Stummel, am eingerollten Ende des Lindwurms gut sichtbar.)
+  if (!geo.spitze && geo.pose !== 'boxtuer') {
+    const lang = Math.max(4 * st, ((koerperRO[0] ?? 0) + (koerperRU[0] ?? 0)) * 2.6);
+    for (let i = 0; i < K.mitte.length && koerperBogen[i]! < lang; i++) {
+      const u = koerperBogen[i]! / lang;
+      const f = Math.sqrt(1 - (1 - u) * (1 - u));
+      koerperRO[i] = koerperRO[i]! * f;
+      koerperRU[i] = koerperRU[i]! * f;
+    }
+  }
+
   // Halsende an den gemalten Hals anpassen: Ist der gemalte Hals schmaler als der Halsstreifen,
   // verjüngt sich der Streifen zum Kopf hin, damit er nicht hinter dem Kopf hervorsteht.
   const km = kopfMasse(a);
@@ -495,8 +507,8 @@ function planAus(a: Aussehen, geo: Geometrie): Zeichenplan {
   const koerperMaterial: Material = {
     textur: koerperTeil, modus: 'schuppen', schuppen: schuppenK, haut, bauch: bauchR, bauchAb: kMeta.bauchAb, ...muster,
     rundung: 1, schillern,
-    // ohne Schwanzspitze läuft das Schwanzende weich aus statt hart abgeschnitten
-    fadeS: geo.spitze ? undefined : [0, Math.min(0.2, (a.schwanzDicke * (a.schwanzRollung > 0.3 ? 0.5 : 0.9) + 5 * st) / koerperLaenge)],
+    // ohne Schwanzspitze: die runde Spitze (siehe oben) blendet nur auf dem letzten Stück ein, damit sie nicht ausfranst
+    fadeS: geo.spitze ? undefined : [0, Math.min(0.1, (3 * st) / koerperLaenge)],
     // unter dem Kopf endet der Halsstreifen weich (der gemalte Hals übernimmt); mündet der Hals von hinten
     // in den Kopf, liegt das Ende ganz unter dem Kopf und blendet nur kurz aus
     fadeEnde: geo.kopf.ansatz === 'hinten'
@@ -661,8 +673,21 @@ function planAus(a: Aussehen, geo: Geometrie): Zeichenplan {
     let oben = senkrecht(sp.d);
     if (oben[1] < 0) oben = mal(oben, -1);
     const farbe = sp.typ === 'quaste' ? maehneR : rampe(hell(a.farbe, a.farbe.l * 0.9), 0.45);
+    // Das gemalte Schwanzstück ist gerade. Rollt sich das Schwanzende ein, reicht es nur so weit zurück, wie der
+    // Schwanz dieser Geraden folgt – sonst ragt es als dunkler Schatten aus der Rolle (Quaste am dünnen Schwanzende).
+    const stummel = breiteW * meta.spitzeAb;
+    let gerade = stummel;
+    for (let i = 1; i < K.mitte.length && koerperBogen[i]! < stummel; i++) {
+      const v = minus(K.mitte[i]!, sp.p);
+      const quer = Math.abs(v[1] * sp.d[0] - v[0] * sp.d[1]);
+      if (quer > 0.3 * ((koerperRO[i] ?? 0) + (koerperRU[i] ?? 0)) + 0.5 * st) {
+        gerade = koerperBogen[i]!;
+        break;
+      }
+    }
+    const anteil = klemme(gerade / Math.max(1e-6, stummel), 0, 1);
     neu('schwanzspitze', sprite(sp.p, { ex: sp.d, ey: oben }, breiteW, hoeheW, [meta.spitzeAb, meta.ankerV], 6), {
-      textur: teil, haut: farbe, fadeS: [meta.spitzeAb * 0.55, meta.spitzeAb * 0.95], schillern: schillern * 0.5,
+      textur: teil, haut: farbe, fadeS: [meta.spitzeAb * (1 - 0.45 * anteil), meta.spitzeAb * (1 - 0.05 * anteil) + 1e-4], schillern: schillern * 0.5,
       ...(sp.typ === 'quaste' ? {} : muster),
     });
   }

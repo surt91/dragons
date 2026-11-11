@@ -14,7 +14,7 @@ Alles, was beobachtet oder verbessert werden muss, an einer Stelle. Quellen sind
 
 | Punkt | Quelle | Status | Idee |
 |---|---|---|---|
-| Texte sind oft lang und kompliziert bis unverständlich; Erklärungen stehen dauerhaft im Bild | Auftraggeber (Spieltest) | in Arbeit | [ADR 0016](entscheidungen/0016-kurze-texte-erklaerungen-bei-bedarf.md): kurze Texte, Erklärungen hinter einem einheitlichen Info-Zeichen, Handbuch; alle Texte in Kern und App überarbeiten |
+| Texte sind oft lang und kompliziert bis unverständlich; Erklärungen stehen dauerhaft im Bild | Auftraggeber (Spieltest) | beobachten | umgesetzt (542dc86, 6028222): kurze Texte in Kern und App, Erklärungen hinter dem Info-Zeichen, Handbuch im Kontor; im Spieltest prüfen, ob die Texte jetzt verständlich sind |
 | Für 1.0 fehlt ein optionales Tutorial, das durch alle wichtigen Funktionen führt | Auftraggeber (Spieltest) | offen | Lehrjahr in Phase 6 ([Texte und Hilfen](oberflaeche/texte-und-hilfen.md#tutorial-geplant-für-10)) |
 | Wirtschaft nach dem Balancing knapper: ein mittlerer Spieler hat nach 3 Jahren etwa 1000 Gold statt 2000; Steinstall und Coaches rücken weit weg | Balancing-Probe v3 | beobachten | Preisgelder oder Ausbaupreise nachstellen |
 | Leerer erster Sommer: im Sommer nur Regionalturniere ab Ruf 20, in Woche 12 liegt der Ruf im Schnitt bei 13 | Balancing-Probe v3 | beobachten | Dorffeste parallel zu den Sommerturnieren |
@@ -78,6 +78,18 @@ Belege und Einordnung: [Konzept-Überarbeitung](reviews/2026-11-11-konzept-ueber
 | Der Treffertest der Bühne beachtet Masken nicht: Ein Klick auf den vom Pult verdeckten Teil eines großen Tiers öffnet die Kinderstube statt des Paarungsbuchs | Umsetzung offene Punkte | offen | Masken im Treffertest berücksichtigen |
 | Die Anker der Kinderstube hängen an der heutigen Drachengröße | Umsetzung offene Punkte | beobachten | mit den Gliederfiguren der neuen Optik neu prüfen |
 | Im Labor der Stufen 1 und 2 steht die Mütze des Talentspähers knapp vor dem Abakus | Umsetzung offene Punkte | beobachten | – |
+
+### Aus der Text-Überarbeitung der App (ADR 0016, 2026-11-11)
+
+| Punkt | Quelle | Status | Idee |
+|---|---|---|---|
+| Info-Zeichen-Dichte: Ei-Vergleich und Anschlagbrett tragen je etwa zwölf Zeichen, Labortafel zehn – im Spieltest prüfen, ob das unruhig wirkt | App-Bericht Texte | beobachten | je Fenster nur das erste Vorkommen; notfalls Zeichen nur an Überschriften |
+| Paarungsbuch bleibt das wortreichste Fenster (Auswahllisten, Kennzahlen, Gene je möglichem Kind) – Gene der Kinder jetzt eingeklappt | App-Bericht Texte | beobachten | Kennzahlen als Tafel; Gene nur bei Unterschieden |
+| Beschreibungen von Tätigkeiten und Techniken aus dem Kern werden nicht mehr gezeigt (Info-Zeichen statt Text); die Technik-Beschreibungen sind eher Stimmung | App-Bericht Texte | beobachten | eine Zeile Stimmungstext je Technik zurückholen, falls er fehlt |
+| Namen aus dem Kern tragen Klammern („Wolkenkralle (Zucht Dornenhag)“, „Mischling (Funkendrache × Glutdrache)“) – widerspricht der Sprachregel | App-Bericht Texte | offen | im Kern als „Wolkenkralle, Zucht Dornenhag“ bzw. Art und Mischung getrennt liefern |
+| Bindungsmomente aus alten Spielständen haben kein `folgen` und zeigen nur die Stufe | App-Bericht Texte | beobachten | erledigt sich mit neuen Spielständen |
+| Handbuch sitzt bis zu einem gemalten Buch auf dem oberen Drittel des Regals im Kontor (Platzhalter) | App-Bericht Texte | offen | Requisit `requisiten/handbuch` mit eigenem Anker |
+| Die Prüfung „keine erklärenden Absätze“ liest Quelltexte: Sie misst ganze `p`/`li`/`dd` samt beider `{#if}`-Zweige und zwingt manchmal zu `div` statt `li` | App-Bericht Texte | beobachten | Zweige getrennt messen oder gerenderte Vorführstände prüfen |
 
 ## Räume und Optik
 

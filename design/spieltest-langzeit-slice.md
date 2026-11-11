@@ -37,6 +37,8 @@ Danach `http://localhost:5180` öffnen.
 | Deckkatalog, Rückdeckung, Farbschläge | Verbandshaus in der Stadt, Paarungsbuch im Bruthaus | – |
 | Kinderstube: aufziehen, dann entscheiden | Bruthaus | – |
 | Nachwuchs-Vorschau als Bilder | Paarungsbuch, mit dem Erbfolge-Abakus | – |
+| Info-Zeichen: Erklärung zu einem Begriff | kleines „i“ im Kreis hinter dem Begriff | Eingabetaste |
+| Handbuch mit allen Erklärungen | oberes Regal im Kontor, Menü | B |
 
 Die Taste H hebt wie bisher alle anklickbaren Stellen hervor.
 
@@ -74,6 +76,11 @@ Die Taste H hebt wie bisher alle anklickbaren Stellen hervor.
 - Wann hast du zuletzt etwas Neues über einen Drachen erfahren?
 - Ruhestand und Abschied (vorbereitete Stände): Stimmt der Ton?
 
+### Texte und Erklärungen
+- Sind die Texte jetzt kurz und verständlich? Wo nicht?
+- Findest du Erklärungen, wenn du sie brauchst? Fehlt irgendwo ein Info-Zeichen, oder stehen irgendwo zu viele?
+- Hilft das Handbuch?
+
 ### Allgemein
 - Wo wusstest du nicht, was du als Nächstes tun sollst?
 - Was hast du weggeklickt, ohne es zu lesen?
@@ -81,7 +88,6 @@ Die Taste H hebt wie bisher alle anklickbaren Stellen hervor.
 
 ## Bekannt und kein Befund
 
-- Die Texte werden gerade überarbeitet: kürzer, und Erklärungen nur noch hinter einem Info-Zeichen ([ADR 0016](entscheidungen/0016-kurze-texte-erklaerungen-bei-bedarf.md)).
 - Neue Dinge im Raum sind Platzhalter: die drei neuen Laborgeräte, das Zuchtbuch auf dem Schreibtisch, die Schreiberin im Verbandshaus, die Kinderstube. Bilder folgen nach der Stilentscheidung.
 - Einige Fenster sind lang und brauchen Scrollen (Anschlagbrett, Ei-Vergleich mit vielen Geräten).
 - Ab etwa dem zwölften Jahr sammelt sich Gold ohne Verwendung; die Geldsenken des Spätspiels kommen in Phase 5.

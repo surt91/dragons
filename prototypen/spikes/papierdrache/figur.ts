@@ -12,8 +12,8 @@
  */
 import type { Aussehen } from '@drachen/kern';
 import {
-  type Befehl, type Bein, type Fluegel, type Geometrie, type Punkt, type Roehre, type Zeichenplan, DrachenRenderer, bauen,
-  netzGrenzen, zeichenplan,
+  type Befehl, type Bein, type Einfaerbung, type Fluegel, type Geometrie, type Punkt, type Roehre, type Zeichenplan,
+  DrachenRenderer, bauen, netzGrenzen, zeichenplan,
 } from '../../../packages/darstellung/src/index.ts';
 
 /** Pixel je Welt-Einheit in den Teilebildern. */
@@ -208,6 +208,8 @@ export interface FigurOptionen {
   halsTeile?: number;
   /** Kopf mit gemaltem Halsstumpf wie im Stand des Renderers (nur zum Vergleich; siehe baueFigur). */
   halsstumpf?: boolean;
+  /** Einfärbung der Teile: gemalt (bisher) oder Papier (Lasur über der Zeichnung). */
+  einfaerbung?: Einfaerbung;
 }
 
 export function baueFigur(renderer: DrachenRenderer, a: Aussehen, optionen: FigurOptionen = {}): Figur {
@@ -226,7 +228,7 @@ export function baueFigur(renderer: DrachenRenderer, a: Aussehen, optionen: Figu
   const mitte: Punkt = [rahmen.minX + rahmen.breite / (2 * PX), rahmen.maxY - rahmen.hoehe / (2 * PX)];
   const ebene = (p: Zeichenplan, filter: (name: string) => boolean): HTMLCanvasElement =>
     renderer.zeichnePlan({ ...p, befehle: p.befehle.filter((b) => !b.schatten && !b.name.endsWith('-schatten') && filter(b.name)) },
-      { breite: rahmen.breite, hoehe: rahmen.hoehe, massstab: PX, mitte, bodenschatten: false, rand: 0 });
+      { breite: rahmen.breite, hoehe: rahmen.hoehe, massstab: PX, mitte, bodenschatten: false, rand: 0, einfaerbung: optionen.einfaerbung });
 
   const teileListe: Teil[] = [];
   const neu = (name: string, gruppe: Gruppe, fern: boolean, eb: HTMLCanvasElement, formen: Form[] | null, gelenk: Punkt, klammer: number): number => {
@@ -254,6 +256,7 @@ export function baueFigur(renderer: DrachenRenderer, a: Aussehen, optionen: Figu
     const b = x1 - x0, h = y1 - y0;
     const bild = renderer.zeichnePlan({ ...plan, befehle }, {
       breite: b, hoehe: h, massstab: PX, mitte: [rahmen.minX + (x0 + b / 2) / PX, rahmen.maxY - (y0 + h / 2) / PX], bodenschatten: false, rand: 0,
+      einfaerbung: optionen.einfaerbung,
     });
     const s = schneide(bild, null);
     if (!s) return -1;

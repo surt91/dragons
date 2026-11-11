@@ -15,7 +15,7 @@ Experiment zum Stil „Papiertheater“ ([Stil-Kandidaten](../../../design/grafi
 npx vite prototypen/spikes/papierdrache
 ```
 
-Der Spike liest `packages/darstellung` und `packages/kern` nur. Voreingestellt ist die gewählte Fassung: keine Schnittkante, leichter Schatten.
+Der Spike liest `packages/darstellung` und `packages/kern` nur. Voreingestellt ist die gewählte Fassung: Teile als Federzeichnung (5c), Papier-Einfärbung, keine Schnittkante, leichter Schatten.
 
 ## Verfahren
 
@@ -25,6 +25,7 @@ Der Spike liest `packages/darstellung` und `packages/kern` nur. Voreingestellt i
 4. **Rückenkamm und Schwanzspitze werden nicht geschnitten.** Stacheln, Platten und Mähne eines Leibglieds bilden zusammen ein eigenes Papierteil, das hinter den Leib geklebt ist; jedes Element gehört ganz zu einem Glied. Die Schwanzspitze (Quaste, Spaten, Keule, Stachel) ist ein eigenes Teil mit Gelenk am Schwanzende. Diese Teile zeichnet der Renderer einzeln in ein eng gefasstes Bild, eine Maske braucht es nicht.
 5. **Bewegen in 2D.** Eine Pose ist ein kleiner Satz Zahlen: Rumpflage, Winkel je Glied, Fußziele, Morphs. Hals, Kopf und Schwanz sind Ketten am Rumpf; die Beine werden rückwärts gelöst, damit die Füße am Boden bleiben. Posen lassen sich linear mischen, daraus entstehen die Übergänge.
 6. **Papier.** Schnittkante, Schatten zwischen den Teilen und Musterklammern zeichnet die Bühne, nicht das Bildmodell.
+7. **Einfärbung.** Der Renderer kennt zwei Fassungen (`einfaerbung` in den Zeichenoptionen): „gemalt“ legt wie bisher einen Farbverlauf über die Graustufen-Malerei und schattiert weich. „papier“ legt die Farbe als Aquarell-Lasur über eine Federzeichnung: Linien bleiben Tinte, in den hellen Flächen scheint das Papier durch, Rundung und Glanz entfallen, Kanten sind hart. Dafür müssen die Teile Zeichnungen sein (helles Papier, dunkle Linien).
 
 Nach dem einmaligen Zeichnen der Teile braucht eine Bewegung keinen Renderdurchgang mehr. Die Zahl der beweglichen Teile, Gelenke und aufgeklebten Stücke zeigt die Statuszeile der Bühne je Drache.
 
@@ -36,8 +37,8 @@ Nach dem einmaligen Zeichnen der Teile braucht eine Bewegung keinen Renderdurchg
 | `bewegung.ts` | Posen, Mischen, Lösen (Ketten und Beine), Bewegungen: Ruhe, Gehen, Flügelschlag, Fressen, Hinlegen und Schlafen, Abfolge; Schlängeln der langen Drachen |
 | `entwuerfe.ts` | Formen von Himmelsdrache und Lindwurm als Zahlen: Stand vor der Überarbeitung und je eine Alternative |
 | `main.ts`, `index.html` | Bühne, Schalter, URL-Parameter für Aufnahmen und zum Ausprobieren von Formwerten |
-| `teile_umzeichnen.py` | die 19 Drachen-Teile per Bearbeitung in ein Druckbild übertragen → `teile/<ordner>/` |
-| `teile/federaquarell/` | Teilesatz im gewählten Druckbild 5c (Graustufe + Alpha, deckungsgleich mit den Originalen). Die Sätze für 5a und 5b liegen nicht im Repo; sie lassen sich mit `teile_umzeichnen.py` neu erzeugen. |
+| `teile_umzeichnen.py` | die 19 Drachen-Teile per Bearbeitung in ein Druckbild übertragen → `teile/<ordner>/`; bei den Papier-Stilen wird die weiche Schattierung herausgerechnet, damit eine Zeichnung übrig bleibt |
+| `teile/federaquarell/` | Teilesatz im gewählten Druckbild 5c als Federzeichnung (Graustufe + Alpha, deckungsgleich mit den Originalen). Die Sätze für 5a und 5b liegen nicht im Repo; sie lassen sich mit `teile_umzeichnen.py` neu erzeugen. |
 | `grund_umzeichnen.py`, `grund/` | die Box der App, in die Druckbilder 5a, 5b und 5c umgezeichnet |
 | `leitbilder.py`, `leitbilder/` | Leitbilder für Himmelsdrache und Lindwurm im Druckbild 5c (Entwurfsziele, keine Spielgrafik) |
 | `aufnehmen.py`, `aufnahmen/`, `aufnahmen.html` | Aufnahmen als animiertes WebP und als Standbilder |
@@ -51,7 +52,8 @@ Nach dem einmaligen Zeichnen der Teile braucht eine Bewegung keinen Renderdurchg
 - **Lange Drachen brauchen eine Welle.** Himmelsdrache und Lindwurm schlängeln: Eine Biegewelle läuft vom Kopf zum Schwanzende durch die Leibglieder. Die Quaste schwingt als eigenes Teil nach.
 - **Starke Biegungen zeigen die Glieder.** Beim Fressen fächert der Hals in fünf Laschen auf. Das passt zur Papierfigur, sieht aber grob aus, wenn Bauchplatten und Schuppen an der Lasche versetzt aufeinandertreffen. Beim Lindwurm senkt sich deshalb der Vorderkörper mit, statt nur den kurzen Hals zu beugen.
 - **Schnittkante:** Ohne Kante bleibt die Figur in Ruhe nahtlos, erst die Bewegung und der Schatten zeigen die Teile. Die feine Tuschelinie zeichnet jedes Glied nach. Die breite weiße Kante zerlegt den Drachen in Aufkleber. Gewählt ist: keine Kante, leichter Schatten.
-- **Umzeichnen der Teile gelingt deckungsgleich**, Auge, Hornansatz und Schuppenreihen bleiben an ihrem Platz. Im fertigen Drachen ändert sich aber wenig: Der Renderer schattiert weiter weich und färbt über einen Farbverlauf ein. Das Druckbild kommt so nur als Andeutung an.
+- **Umzeichnen der Teile gelingt deckungsgleich**, Auge, Hornansatz und Schuppenreihen bleiben an ihrem Platz. Mit der alten Einfärbung änderte das am fertigen Drachen wenig, weil der Renderer weich schattierte und über einen Farbverlauf einfärbte.
+- **Die Papier-Einfärbung bringt den Drachen in den gezeichneten Raum.** Zwei Dinge waren nötig: die Lasur im Renderer und Teile, die wirklich Zeichnungen sind. Das Bildmodell behielt bei Körper und Kopf die weiche Schattierung der Vorlage; erst das Herausrechnen der Schattierung (jeder Bildpunkt relativ zum Mittel seiner Umgebung) ergab helles Papier mit dunklen Linien. Kräftige Farbschläge wie der Glutdrache wirken sofort wie eine kolorierte Zeichnung, blasse wie Funken- und Himmelsdrache bleiben zart.
 
 ## Schwanzende und neue Formen (vierte Runde)
 
@@ -62,7 +64,10 @@ Nach dem einmaligen Zeichnen der Teile braucht eine Bewegung keinen Renderdurchg
 
 ## Grenzen
 
-- Der Drache passt noch nicht zum gezeichneten Raum. Dafür braucht der Renderer eine eigene Einfärbung für Papier: Lasur über der Zeichnung, keine Rundung, kein Schillern, harte Kante an der Flügelhaut.
+- Die Papier-Einfärbung ist eine Option des Renderers; das Spiel zeichnet weiter „gemalt“, bis Teile und Räume umgezeichnet sind.
+- Die Linien der Teile sind bleistiftgrau. Feine Schuppenlinien nehmen deshalb den Ton der Körperfarbe an statt brauner Tinte, und Schraffur fehlt fast ganz.
+- Die Flügelhaut endet über dem Rumpf mit einer geraden, harten Kante (dort blendete sie bisher weich aus).
+- Das Ei ist nicht umgezeichnet; Eier und Schlüpflinge sind in der Papier-Einfärbung ungeprüft.
 - Die Kopfteile enthalten Hörner, Kamm und Barthaare. Ein beweglicher Kiefer fehlt, weil der Kopf ein gemaltes Bild ist.
 - Die Figur entsteht aus dem Stand. Fliegen fehlt ganz; der Lindwurm liegt schon im Stand in einem Bogen am Boden, „Hinlegen“ ändert bei ihm wenig.
 - Im Liegen überkreuzen sich eingeklappte Beine; das Fußziel weicht nur waagrecht aus.

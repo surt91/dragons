@@ -12,8 +12,10 @@
  *   szene=ruhe|gehen|fluegel|fressen|schlafen|abfolge|still     t=1.5 (feste Zeit, hält die Uhr an)
  *   kante=keine|tinte|papier|weiss   schatten=0|1|2   klammern=0|1   atmen, stauchen, blinzeln, wackeln=0|1   takt=12|60
  *   auseinander=0…1   gelenke=1 (Drehpunkte zeigen)   grund=papier|karo|<bild-url>   boden=0.8 (Höhe der Bodenlinie)
- *   teile=<ordner> (anderer Satz gemalter Teile: teile/federaquarell; teile/studienblatt und teile/feldskizze nur, wenn
- *   sie mit teile_umzeichnen.py erzeugt wurden – sie liegen nicht im Repo)   zoom=1
+ *   teile=<ordner> (Satz der Teile: teile/federaquarell ist voreingestellt, leer = die heutigen gemalten Teile;
+ *   teile/studienblatt und teile/feldskizze nur, wenn sie mit teile_umzeichnen.py erzeugt wurden – sie liegen nicht
+ *   im Repo)   zoom=1
+ *   einfaerbung=papier|gemalt (Papier: Lasur über der Zeichnung, Voreinstellung; gemalt: bisheriger Farbverlauf)
  *   halsstumpf=1 (Kopf mit gemaltem Halsstumpf wie vor der Korrektur, zum Vergleich)
  *   bogen=24&dauer=2.2&spalten=6 (Bildfolge als Bogen für Aufnahmen)   breite, hoehe (Größe der Bühne in Pixeln)
  * Wenn gezeichnet ist, steht data-fertig="1" am <body>.
@@ -21,7 +23,7 @@
 import {
   type Aussehen, type ArtId, type Individuum, REFERENZ_AUSSEHEN, berechneAussehen, erzeugeGruender, erzeugeNachkomme, erzeugeZufall,
 } from '@drachen/kern';
-import { DrachenRenderer, TEIL_NAMEN, type TeileQuellen } from '../../../packages/darstellung/src/index.ts';
+import { DrachenRenderer, TEIL_NAMEN, type Einfaerbung, type TeileQuellen } from '../../../packages/darstellung/src/index.ts';
 import { type Mat, type Morphs, type Szene, SZENEN, auf, loese, mal, pose, schiebe } from './bewegung.ts';
 import { type Entwurf, ENTWUERFE, aussehenMit, mitEntwurf } from './entwuerfe.ts';
 import { type Figur, PX, baueFigur, mitKante } from './figur.ts';
@@ -86,7 +88,9 @@ const zustand = {
   gelenke: an('gelenke', false),
   grund: param.get('grund') ?? 'papier',
   boden: zahl('boden', 0.82),
-  teile: param.get('teile') ?? '',
+  // Voreinstellung ist die gewählte Optik: Teile als Federzeichnung (5c), Farbe als Lasur darüber
+  teile: param.get('teile') ?? 'teile/federaquarell',
+  einfaerbung: (param.get('einfaerbung') ?? 'papier') as Einfaerbung,
   zoom: zahl('zoom', 1),
 };
 const FEST = param.has('t') ? Number(param.get('t')) : null;
@@ -114,14 +118,14 @@ interface Gezeichnet {
 }
 const figuren = new Map<string, Gezeichnet>();
 async function figur(): Promise<Gezeichnet> {
-  const schluessel = `${zustand.art}|${zustand.teile}`;
+  const schluessel = `${zustand.art}|${zustand.teile}|${zustand.einfaerbung}`;
   let g = figuren.get(schluessel);
   if (!g) {
     const d = DRACHEN.find((x) => x.id === zustand.art) ?? DRACHEN[0]!;
     const probe = probeEntwurf(d.entwurf);
     const a = probe ? { ...d.aussehen(), ...probe.aussehen } : d.aussehen();
     const r = await renderer(zustand.teile);
-    const f = mitEntwurf(a, probe ?? d.entwurf, () => baueFigur(r, a, { halsstumpf: an('halsstumpf', false) }));
+    const f = mitEntwurf(a, probe ?? d.entwurf, () => baueFigur(r, a, { halsstumpf: an('halsstumpf', false), einfaerbung: zustand.einfaerbung }));
     g = { figur: f, bilder: new Map(), kopfZu: new Map() };
     figuren.set(schluessel, g);
   }
@@ -360,8 +364,11 @@ function schalter(): void {
     { id: 'karo', name: 'ohne' },
   ], zustand.grund, (w) => (zustand.grund = w));
   wahl('teile', [
-    { id: '', name: 'heutige Teile (gemalt)' }, { id: 'teile/federaquarell', name: 'kolorierte Federzeichnung (5c, umgezeichnet)' },
+    { id: 'teile/federaquarell', name: 'Federzeichnung (5c, umgezeichnet)' }, { id: '', name: 'heutige Teile (gemalt)' },
   ], zustand.teile, (w) => (zustand.teile = w));
+  wahl('einfaerbung', [
+    { id: 'papier', name: 'Papier: Lasur über der Zeichnung' }, { id: 'gemalt', name: 'gemalt: Farbverlauf, weich schattiert (bisher)' },
+  ], zustand.einfaerbung, (w) => (zustand.einfaerbung = w as Einfaerbung));
   haken('klammern', zustand.klammern, (w) => (zustand.klammern = w));
   haken('atmen', zustand.morphs.atmen, (w) => (zustand.morphs.atmen = w));
   haken('stauchen', zustand.morphs.stauchen, (w) => (zustand.morphs.stauchen = w));

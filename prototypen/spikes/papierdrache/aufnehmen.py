@@ -83,10 +83,12 @@ def standbilder(name: str, liste: list[tuple[str, dict]], breite: int = 800, hoe
 FUNKE = {"art": "funkendrache"}
 # Vergleichsbilder der nicht gewählten Druckbilder 5a und 5b; ihre Teilesätze liegen nicht im Repo
 # (neu erzeugen: teile_umzeichnen.py papier-studienblatt studienblatt bzw. papier-feldskizze feldskizze)
-BOX_A = {"art": "funkendrache", "teile": "teile/studienblatt", "grund": "./grund/box-studienblatt.webp", "kante": "tinte", "zoom": 0.9}
-BOX_B = {"art": "funkendrache", "teile": "teile/feldskizze", "grund": "./grund/box-feldskizze.webp", "zoom": 0.9}
-# gewähltes Druckbild 5c mit der gewählten Fassung: keine Schnittkante, leichter Schatten (die Voreinstellung der Bühne)
-BOX_C = {"teile": "teile/federaquarell", "grund": "./grund/box-federaquarell.webp", "zoom": 0.9}
+GEMALT = {"einfaerbung": "gemalt"}
+BOX_A = {"art": "funkendrache", "teile": "teile/studienblatt", "grund": "./grund/box-studienblatt.webp", "kante": "tinte", "zoom": 0.9, **GEMALT}
+BOX_B = {"art": "funkendrache", "teile": "teile/feldskizze", "grund": "./grund/box-feldskizze.webp", "zoom": 0.9, **GEMALT}
+# gewähltes Druckbild 5c mit der gewählten Fassung: Papier-Einfärbung, keine Schnittkante, leichter Schatten
+# (alles Voreinstellung der Bühne)
+BOX_C = {"grund": "./grund/box-federaquarell.webp", "zoom": 0.9}
 
 AUFNAHMEN = {
     "ruhe": lambda: animation("ruhe", {**FUNKE, "szene": "ruhe"}, 5.6),
@@ -116,6 +118,12 @@ AUFNAHMEN = {
         ("Himmelsdrache: Papierteile auseinandergezogen", {"art": "himmelsdrache", "szene": "still", "t": 0, "auseinander": 0.7, "grund": "karo", "zoom": 0.62, "boden": 0.8}),
         ("Lindwurm: Papierteile auseinandergezogen", {"art": "lindwurm", "szene": "still", "t": 0, "auseinander": 0.7, "grund": "karo", "zoom": 0.62, "boden": 0.8}),
     ], breite=800, hoehe=450, spalten=2),
+    "einfaerbung": lambda: standbilder("einfaerbung", [
+        ("Bisher: gemalte Teile, Farbverlauf, weich schattiert", {**BOX_C, "art": "funkendrache", "szene": "ruhe", "t": 1, "teile": "", **GEMALT}),
+        ("Neu: Federzeichnung mit Lasur (Papier-Einfärbung)", {**BOX_C, "art": "funkendrache", "szene": "ruhe", "t": 1}),
+        ("Bisher, Glutdrache", {**BOX_C, "art": "glutdrache", "szene": "ruhe", "t": 1, "teile": "", **GEMALT}),
+        ("Neu, Glutdrache", {**BOX_C, "art": "glutdrache", "szene": "ruhe", "t": 1}),
+    ]),
     "kanten": lambda: standbilder("kanten", [
         ("Schnittkante: keine, Schatten leicht", {**FUNKE, "szene": "fressen", "t": 2.6, "kante": "keine"}),
         ("Schnittkante: feine Tuschelinie", {**FUNKE, "szene": "fressen", "t": 2.6, "kante": "tinte"}),
@@ -123,11 +131,11 @@ AUFNAHMEN = {
         ("Schnittkante: breit, weiß (wie in Runde 2)", {**FUNKE, "szene": "fressen", "t": 2.6, "kante": "weiss", "schatten": 2}),
     ]),
     "teilesaetze": lambda: standbilder("teilesaetze", [
-        ("Heutige Teile (gemalt)", {**FUNKE, "szene": "ruhe", "t": 1}),
-        ("Teile in Federzeichnung umgezeichnet", {**FUNKE, "szene": "ruhe", "t": 1, "teile": "teile/studienblatt"}),
-        ("Teile in Aquarell umgezeichnet", {**FUNKE, "szene": "ruhe", "t": 1, "teile": "teile/feldskizze"}),
-        ("Teile in kolorierter Federzeichnung umgezeichnet (5c)", {**FUNKE, "szene": "ruhe", "t": 1, "teile": "teile/federaquarell"}),
-        ("Heutige Teile, Glutdrache", {"art": "glutdrache", "szene": "ruhe", "t": 1}),
+        ("Bisher: gemalte Teile, Farbverlauf", {**FUNKE, "szene": "ruhe", "t": 1, "teile": "", **GEMALT}),
+        ("Neu: Federzeichnung (5c) mit Lasur", {**FUNKE, "szene": "ruhe", "t": 1}),
+        ("Bisher, Glutdrache", {"art": "glutdrache", "szene": "ruhe", "t": 1, "teile": "", **GEMALT}),
+        ("Neu, Glutdrache", {"art": "glutdrache", "szene": "ruhe", "t": 1}),
+        ("Lasur über den gemalten Teilen (ohne Zeichnung)", {**FUNKE, "szene": "ruhe", "t": 1, "teile": ""}),
         ("Ausschneidebogen: alle Papierteile auseinandergezogen", {**FUNKE, "szene": "still", "t": 0, "auseinander": 0.8, "grund": "karo", "zoom": 0.58, "boden": 0.8}),
     ]),
     "arten": lambda: standbilder("arten", [

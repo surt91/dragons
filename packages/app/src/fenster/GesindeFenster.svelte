@@ -4,6 +4,7 @@
   import Fenster from './Fenster.svelte';
   import Portraet from './Portraet.svelte';
   import Aktionsknopf from '../lib/komponenten/Aktionsknopf.svelte';
+  import Info from '../lib/komponenten/Info.svelte';
   import { spiel } from '../lib/spiel.svelte.ts';
   import { oberflaeche } from '../lib/oberflaeche.svelte.ts';
   import { rolleText, stufeText, wirkungText } from './hilfen.ts';
@@ -12,25 +13,27 @@
   let { schliessen }: { schliessen: () => void } = $props();
   const s = $derived(spiel.stand);
   const kandidaten = $derived(personalKandidaten(s));
+  /** Info-Zeichen nur bei der ersten Bewerbung jeder Rolle. */
+  const erster = $derived({ coach: kandidaten.findIndex((k) => k.rolle === 'coach'), wissenschaft: kandidaten.findIndex((k) => k.rolle !== 'coach') });
 </script>
 
 <Fenster breite="breit" titel="Gesindebörse" onschliessen={schliessen}>
   {#snippet portraet()}<Portraet bild="portraets/vermittlerin" name="Vermittlerin Agathe" rolle="Gesindebörse" farbe="#5a3a6e" />{/snippet}
-  <p class="rede">„Fleißige Leute suchen Arbeit! Coaches übernehmen Eure Starts, Gelehrte sehen, was Euren Augen verborgen bleibt.“</p>
+  <p class="rede">„Coaches führen Eure Starts, Gelehrte sehen, was Euch verborgen bleibt.“</p>
   <h3>Bewerbungen</h3>
   {#if kandidaten.length === 0}
     <p class="leise">Gerade sucht niemand eine Stelle.</p>
   {:else}
     <ul class="liste-schlicht">
-      {#each kandidaten as k (k.id)}
+      {#each kandidaten as k, i (k.id)}
         <li class="zeile">
-          <span><strong>{k.name}</strong> · {rolleText(k)}<br /><span class="klein">{stufeText(k)} · {formatGold(k.gehalt)} je Woche · Handgeld {formatGold(k.handgeld)}</span><br /><span class="klein leise">{wirkungText(k)}</span></span>
+          <span><strong>{k.name}</strong> · {rolleText(k)}{#if i === erster.coach}<Info von="coach" />{:else if i === erster.wissenschaft}<Info von="wissenschaftler" />{/if}<br /><span class="klein">{stufeText(k)} · {formatGold(k.gehalt)} je Woche · Handgeld {formatGold(k.handgeld)}</span><br /><span class="klein leise">{wirkungText(k)}</span></span>
           <Aktionsknopf art="klein" grund={s.gestuet.geld < k.handgeld ? `Es fehlen ${formatGold(k.handgeld - s.gestuet.geld)}.` : null} onclick={() => spiel.tue((st) => stellePersonalEin(st, k.id), `${k.name} ist eingestellt.`)}>Einstellen</Aktionsknopf>
         </li>
       {/each}
     </ul>
   {/if}
-  <h3>Dein Personal</h3>
+  <h3>Dein Personal<Info von="personal" /></h3>
   <ul class="liste-schlicht">
     {#each s.personal as p (p.id)}
       <li class="zeile">

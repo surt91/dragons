@@ -12,6 +12,7 @@
   import Versorgung from '../lib/komponenten/Versorgung.svelte';
   import Piktogramm from '../lib/komponenten/Piktogramm.svelte';
   import Aktionsknopf from '../lib/komponenten/Aktionsknopf.svelte';
+  import Info from '../lib/komponenten/Info.svelte';
   import { spiel } from '../lib/spiel.svelte.ts';
   import { kurzname } from '../raeume/hilfen.ts';
   import { FUTTER_LISTE, LEBENSPHASEN_ALLE, jahreszeitName, phaseName } from '../lib/texte.ts';
@@ -32,7 +33,7 @@
 
 <Fenster art="holz" breite="breit" titel="Futter- und Trainingspläne" untertitel="Versorgung im {jahreszeitName(jahreszeit)}" onschliessen={schliessen}>
   <div class="reiter" role="tablist" aria-label="Futter- und Trainingspläne">
-    <button type="button" role="tab" aria-selected={reiter === 'plaene'} onclick={() => (reiter = 'plaene')}>Futter- und Trainingspläne</button>
+    <button type="button" role="tab" aria-selected={reiter === 'plaene'} onclick={() => (reiter = 'plaene')}>Pläne</button>
     <button type="button" role="tab" aria-selected={reiter === 'zuweisung'} onclick={() => (reiter = 'zuweisung')}>Zuweisung</button>
   </div>
 
@@ -47,20 +48,20 @@
         <button class="knopf" type="button" onclick={() => (bearbeiten = 'neu')}><Piktogramm name="plus" /> Neuer Plan</button>
       </div>
       <div class="plaene">
-        {#each plaene as p (p.id)}
+        {#each plaene as p, i (p.id)}
           {@const standard = standardFuer(p.id)}
           <article class="plan">
-            <h3>{p.name}</h3>
+            <h3>{p.name}{#if i === 0}<Info von="futterplan" />{/if}</h3>
             <p class="reihe klein">
               <span class="abzeichen">{trainingName(p.training)}</span>
               <span class="abzeichen see">{nutzer(p.id)} {nutzer(p.id) === 1 ? 'Drache' : 'Drachen'}</span>
               {#each standard as ph (ph)}<span class="abzeichen moos">Standard: {phaseName(ph)}</span>{/each}
             </p>
             <p class="klein">{FUTTER_LISTE.filter((f) => (p.futter[f.id] ?? 0) > 0).map((f) => `${p.futter[f.id]} × ${f.name}`).join(', ') || 'kein Futter'}</p>
-            <Versorgung versorgung={versorgung(p, phase, jahreszeit)} />
+            <Versorgung versorgung={versorgung(p, phase, jahreszeit)} info={i === 0} />
             <div class="reihe">
               <button class="knopf leise klein" type="button" onclick={() => (bearbeiten = p)}><Piktogramm name="stift" /> Bearbeiten</button>
-              <Aktionsknopf art="leise klein" grund={standard.length > 0 ? 'Standardplan – erst einen anderen Standard wählen.' : null} onclick={() => spiel.tue((st) => entfernePlan(st, p.id), `Plan „${p.name}“ gelöscht.`)}>
+              <Aktionsknopf art="leise klein" grund={standard.length > 0 ? 'Ist Standardplan einer Lebensphase.' : null} onclick={() => spiel.tue((st) => entfernePlan(st, p.id), `Plan „${p.name}“ gelöscht.`)}>
                 <Piktogramm name="papierkorb" /> Löschen
               </Aktionsknopf>
             </div>
@@ -72,7 +73,7 @@
     <div class="zwei-spalten">
       <section>
         <h3>Standardpläne</h3>
-        <p class="klein leise">Gelten für alle Drachen ohne eigenen Plan.</p>
+        <p class="klein leise">Für alle Drachen ohne eigenen Plan.</p>
         {#each LEBENSPHASEN_ALLE as ph (ph)}
           <label class="feld zeile">
             <span>{phaseName(ph)}</span>
@@ -85,7 +86,7 @@
       <section>
         <h3>Drachen</h3>
         <table class="tabelle">
-          <thead><tr><th scope="col">Drache</th><th scope="col">Phase</th><th scope="col">Plan</th></tr></thead>
+          <thead><tr><th scope="col">Drache</th><th scope="col">Lebensphase<Info von="lebensphase" /></th><th scope="col">Plan</th></tr></thead>
           <tbody>
             {#each drachen as { d, phase: ph } (d.id)}
               <tr>

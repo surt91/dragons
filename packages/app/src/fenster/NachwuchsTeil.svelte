@@ -3,10 +3,10 @@
   die bei beiden Eltern bekannt sind (`nachwuchsVorschau`). Bereiche mit unbekannten Genen tragen ein Fragezeichen.
 -->
 <script lang="ts">
-  import { ARTEN, GERAETE, type LocusId, type NachwuchsVorschau, hatGeraet, nachwuchsVorschau } from '@drachen/kern';
+  import { ARTEN, type LocusId, type NachwuchsVorschau, hatGeraet, nachwuchsVorschau } from '@drachen/kern';
   import VorschauBild from '../lib/komponenten/VorschauBild.svelte';
   import { spiel } from '../lib/spiel.svelte.ts';
-  import { formatGold, geschlechtText, geschlechtZeichen, locusName } from '../lib/texte.ts';
+  import { geschlechtText, geschlechtZeichen, locusName } from '../lib/texte.ts';
 
   interface Props {
     mutterId: string | undefined;
@@ -28,24 +28,22 @@
 </script>
 
 {#if !abakus}
-  <p class="leise klein">Mögliche Kinder zeichnet der Erbfolge-Abakus im Labor ({formatGold(GERAETE.erbfolgeAbakus.preis)}) – aus den Genen, die du bei beiden Eltern kennst.</p>
+  <p class="leise klein">Erbfolge-Abakus fehlt.</p>
 {:else if vorschau}
   <div class="kinder">
     {#each vorschau.kinder as k, i (i)}
       <figure class="kind">
         <VorschauBild aussehen={k.aussehen} unbekannt={vorschau.unbekannt} alt="Mögliches Kind {i + 1}, {geschlechtText(k.geschlecht)}" breite={210} hoehe={136} />
-        <figcaption class="klein"><strong>{geschlechtZeichen(k.geschlecht)} {geschlechtText(k.geschlecht)}</strong>{#if text(k.auspraegungen)}<br /><span class="leise">{text(k.auspraegungen)}</span>{/if}</figcaption>
+        <figcaption class="klein"><strong>{geschlechtZeichen(k.geschlecht)} {geschlechtText(k.geschlecht)}</strong>{#if text(k.auspraegungen)}<details><summary>Gene</summary><span class="leise">{text(k.auspraegungen)}</span></details>{/if}</figcaption>
       </figure>
     {/each}
   </div>
-  <p class="klein leise">
-    {#if vorschau.bekannteLoci.length === 0}
-      Noch kein Gen ist bei beiden Eltern bekannt – die Bilder zeigen einen typischen {ARTEN[vorschau.grundlage].name}.
-    {:else}
-      Gezogen aus {vorschau.bekannteLoci.length} bei beiden Eltern bekannten Genen.
-    {/if}
-    {#if vorschau.unbekannt.length > 0}Mit „?“: unbekannte Gene ({vorschau.unbekannt.map((b) => BEREICHE[b]).join(', ')}) – dort zeigt das Bild einen typischen {ARTEN[vorschau.grundlage].name}{vorschau.unbekannt.includes('farbe') ? '; die Farbe ist deshalb entfärbt' : ''}.{/if}
-  </p>
+  {#if vorschau.bekannteLoci.length === 0}
+    <p class="klein leise">Noch kein Gen beider Eltern bekannt; die Bilder zeigen einen typischen {ARTEN[vorschau.grundlage].name}.</p>
+  {:else}
+    <p class="klein leise">Aus {vorschau.bekannteLoci.length} Genen, die du bei beiden Eltern kennst.</p>
+  {/if}
+  {#if vorschau.unbekannt.length > 0}<p class="klein leise">„?“ heißt unbekannt: {vorschau.unbekannt.map((b) => BEREICHE[b]).join(', ')}.</p>{/if}
 {/if}
 
 <style>
@@ -54,6 +52,13 @@
     flex-wrap: wrap;
     gap: 0.6rem;
     justify-content: center;
+  }
+  details {
+    text-align: left;
+  }
+  summary {
+    text-align: center;
+    cursor: var(--zeiger-benutzen);
   }
   .kind {
     margin: 0;

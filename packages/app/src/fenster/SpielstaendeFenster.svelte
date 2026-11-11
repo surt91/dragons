@@ -54,20 +54,20 @@
     <p class="leise" aria-busy="true">Die Liste wird geladen …</p>
   {:else if index.art === 'keine'}
     <p>{index.grund}</p>
-    <p class="klein leise">Vorbereitete Stände liegen im Verzeichnis <code>spielstaende/</code> neben dem Spiel (mit einer <code>index.json</code>). Du kannst einen Stand auch über „Aus Datei laden …“ im Menü öffnen.</p>
+    <p class="klein leise">Einzelne Stände lädst du im Menü aus einer Datei.</p>
   {:else if frage}
     <div class="frage" role="alertdialog" aria-labelledby="frage-titel">
       <h3 id="frage-titel"><Piktogramm name="warnung" /> „{frage.titel}“ laden?</h3>
-      <p>Der laufende Spielstand – Gestüt <strong>{spiel.stand.gestuet.name}</strong>, {datumText(spiel.stand.woche)} – wird dabei <strong>ersetzt</strong>{spiel.demo ? ' (Vorführstand, wird ohnehin nicht gespeichert)' : ''}. Sichere ihn vorher als Datei, wenn du später weiterspielen willst.</p>
+      <p>Dein Stand <strong>{spiel.stand.gestuet.name}, {datumText(spiel.stand.woche)}</strong> wird ersetzt.</p>
       <div class="reihe">
-        <button class="knopf leise" type="button" onclick={sichern}><Piktogramm name="herunterladen" /> {gesichert ? 'Noch einmal sichern' : 'Erst als Datei sichern'}</button>
+        <button class="knopf leise" type="button" onclick={sichern}><Piktogramm name="herunterladen" /> {gesichert ? 'Noch einmal sichern' : 'Erst sichern'}</button>
         <button class="knopf" type="button" disabled={laedt} onclick={() => frage && laden(frage)}><Piktogramm name="laden" /> {laedt ? 'Wird geladen …' : 'Laden und ersetzen'}</button>
         <button class="knopf leise" type="button" onclick={() => { frage = null; gesichert = false; }}>Abbrechen</button>
       </div>
       {#if gesichert}<p class="klein"><Piktogramm name="haken" /> Gesichert.</p>{/if}
     </div>
   {:else}
-    <p class="klein">Jeder Stand beginnt an einem Halt, bevor dort entschieden wurde. Laden ersetzt den laufenden Stand (vorher wird nachgefragt).</p>
+    <p class="klein">Jeder Stand beginnt an einem Halt.</p>
     <ul class="liste-schlicht staende">
       {#each index.staende as e (e.datei)}
         <li class="stand">

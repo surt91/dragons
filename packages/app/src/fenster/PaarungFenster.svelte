@@ -15,12 +15,14 @@
   import NachwuchsTeil from './NachwuchsTeil.svelte';
   import DrachenBild from '../lib/komponenten/DrachenBild.svelte';
   import Aktionsknopf from '../lib/komponenten/Aktionsknopf.svelte';
+  import Info from '../lib/komponenten/Info.svelte';
   import Piktogramm from '../lib/komponenten/Piktogramm.svelte';
+  import type { InfoSchluessel } from '../lib/katalog.ts';
   import { spiel } from '../lib/spiel.svelte.ts';
   import { oberflaeche } from '../lib/oberflaeche.svelte.ts';
   import { drachenAussehen, kurzname } from '../raeume/hilfen.ts';
   import { PARTNER_GRUPPE, partnerListe } from '../lib/zucht.ts';
-  import { datumText, phaseName } from '../lib/texte.ts';
+  import { phaseName } from '../lib/texte.ts';
 
   interface Props {
     mutter?: string;
@@ -57,11 +59,7 @@
     }
   });
   const boxenFrei = $derived(kapazitaet(s, 'stall') - belegteBoxen(s));
-  const legepause = (id: string): string => {
-    const d = s.drachen[id];
-    if (!d || d.letztesGelege === null) return '';
-    return ` (letztes Gelege ${datumText(d.letztesGelege).split(' · ')[0]})`;
-  };
+  const PARTNER_INFO: Readonly<Record<PartnerArt, InfoSchluessel | null>> = { eigen: null, rueckdeckung: 'rueckdeckung', deckrued: 'deckruede' };
 
   function verpaaren(): void {
     if (mutterId && vaterId) oberflaeche.verpaare(mutterId, vaterId);
@@ -70,13 +68,13 @@
 
 <Fenster art="buch" breite="breit" titel="Paarungsbuch" onschliessen={schliessen}>
   {#if weibchen.length === 0 || partner.length === 0}
-    <p>Für eine Verpaarung brauchst du ein Weibchen im Stall und einen Partner: ein eigenes Männchen, einen Rückdecker aus dem Zuchtbuch oder einen Deckrüden aus dem Deckkatalog des Verbands.</p>
+    <p>{weibchen.length === 0 ? 'Kein Weibchen im Stall.' : 'Kein Partner für eine Verpaarung.'}<Info von="verpaarung" /></p>
   {:else}
     <div class="paar">
       <div class="elter">
         <label class="feld"><span>Mutter</span>
           <select value={mutterId} onchange={(e) => (mutterWahl = e.currentTarget.value)}>
-            {#each weibchen as d (d.id)}<option value={d.id}>{kurzname(d)} – {phaseName(lebensphase(d, s.woche))}{istZuchtreif(d, s.woche) ? '' : ' (nicht zuchtreif)'}</option>{/each}
+            {#each weibchen as d (d.id)}<option value={d.id}>{kurzname(d)} – {phaseName(lebensphase(d, s.woche))}{istZuchtreif(d, s.woche) ? '' : ', nicht zuchtreif'}</option>{/each}
           </select>
         </label>
         {#if mutterId}<DrachenBild aussehen={drachenAussehen(s, mutterId)} alt="Mutter" breite={300} hoehe={170} grund="keiner" />{/if}
@@ -93,23 +91,20 @@
           </select>
         </label>
         {#if vater}<DrachenBild aussehen={vater.aussehen} alt="Vater: {vater.name}" breite={300} hoehe={170} grund="keiner" />{/if}
-        {#if vater}<span class="klein leise">{PARTNER_GRUPPE[vater.art]}</span>{/if}
+        {#if vater}<span class="klein leise">{PARTNER_GRUPPE[vater.art]}{#if PARTNER_INFO[vater.art]}<Info von={PARTNER_INFO[vater.art]!} />{/if}</span>{/if}
       </div>
     </div>
     {#if vorschau}
       <PaarVorschau {vorschau} />
-      <p class="hinweis klein">
-        <Piktogramm name="ei" />
-        <span>Die Eier kommen ungebrütet in die Eierkiste; im Ei-Fenster vergleichst du sie und wählst, welches du selbst ausbrütest – die übrigen schlüpfen bei Haltern. {vorschau.freieNester} Nester und {boxenFrei} Boxen sind frei. Nach einem Gelege legt ein Weibchen zwölf Wochen nicht{mutterId ? legepause(mutterId) : ''}.</span>
-      </p>
+      <p class="klein"><Piktogramm name="ei" /> Frei: {vorschau.freieNester} {vorschau.freieNester === 1 ? 'Nest' : 'Nester'}, {boxenFrei} {boxenFrei === 1 ? 'Box' : 'Boxen'} · danach Legepause<Info von="legepause" /></p>
     {/if}
-    <h3><Piktogramm name="drache" /> Mögliche Kinder</h3>
+    <h3><Piktogramm name="drache" /> Mögliche Kinder<Info von="erbfolgeAbakus" /></h3>
     <NachwuchsTeil {mutterId} {vaterId} />
     <h3><Piktogramm name="kolben" /> Prognose</h3>
     <PrognoseTeil {mutterId} {vaterId} />
   {/if}
   {#snippet fuss()}
-    <Aktionsknopf art="gross" grund={!vorschau ? 'Bitte ein Paar wählen.' : vorschau.grund} onclick={verpaaren}><Piktogramm name="herz" /> Verpaaren</Aktionsknopf>
+    <Aktionsknopf art="gross" grund={!vorschau ? 'Kein Paar gewählt.' : vorschau.grund} onclick={verpaaren}><Piktogramm name="herz" /> Verpaaren</Aktionsknopf>
     <button class="knopf leise" type="button" onclick={() => oberflaeche.oeffne({ art: 'deckkatalog', ...(mutterId ? { mutter: mutterId } : {}) })}><Piktogramm name="buch" /> Deckkatalog</button>
     <button class="knopf leise" type="button" onclick={schliessen}>Schließen</button>
   {/snippet}

@@ -2,7 +2,8 @@
   App: das begehbare Gestüt. Gehäuse aus Rahmen und Bühne (als Ganzes skaliert, Letterbox), Fenster über der
   abgedunkelten Bühne, Leiste unten. Räume sind Hash-Routen (`#/stall`, `#/box/D3`); Fenster liegen als Stapel im
   Oberflächenzustand. Tastatur: 1–6 Räume, H Hotspots, M Menü, P Post, W „Weiter“ (Umschalt + W: nur eine Woche),
-  J Plan der Jahreszeit, A Anlässe des Halts, Z Zuchtbuch, Esc schließt bzw. geht zurück, ←/→ Panorama.
+  J Plan der Jahreszeit, A Anlässe des Halts, Z Zuchtbuch, B Handbuch, Esc schließt (zuerst einen offenen Erklärzettel)
+  bzw. geht zurück, ←/→ Panorama.
 
   Entwicklung: `#/…?editor` öffnet den Editor der Bühne, `?demo=start|schlupf|kinderstube|erwachsen|ausgebaut|zucht|jungtiere` lädt einen Vorführstand,
   `?fenster=ei:D5` öffnet ein Fenster (`minispiel:erster`, `brief:zeitraum`, `bindungsmoment:erster` als Kurzformen), `?blick=0..1` scrollt ein
@@ -127,6 +128,7 @@
     else if (e.key === 'j' || e.key === 'J') oberflaeche.oeffne({ art: 'jahreszeit' });
     else if (e.key === 'a' || e.key === 'A') oberflaeche.oeffne({ art: 'halt' });
     else if (e.key === 'z' || e.key === 'Z') oberflaeche.oeffne({ art: 'zuchtbuch' });
+    else if (e.key === 'b' || e.key === 'B') oberflaeche.oeffne({ art: 'handbuch' });
     else if ((e.key === 'w' || e.key === 'W') && !oben) oberflaeche.weiter(e.shiftKey);
   }
 </script>

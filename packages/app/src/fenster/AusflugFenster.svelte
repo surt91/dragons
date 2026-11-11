@@ -9,6 +9,7 @@
   import Fenster from './Fenster.svelte';
   import Aktionsknopf from '../lib/komponenten/Aktionsknopf.svelte';
   import DrachenBild from '../lib/komponenten/DrachenBild.svelte';
+  import Info from '../lib/komponenten/Info.svelte';
   import Piktogramm from '../lib/komponenten/Piktogramm.svelte';
   import { spiel } from '../lib/spiel.svelte.ts';
   import { oberflaeche } from '../lib/oberflaeche.svelte.ts';
@@ -62,7 +63,7 @@
             {/each}
           </div>
         {:else}
-          <p>Wohin soll es mit {kurzname(d)} gehen? Ein Ausflug verbraucht einen besonderen Tag. Unterwegs zeigt {d.geschlecht === 'weiblich' ? 'sie' : 'er'} oft, was in {d.geschlecht === 'weiblich' ? 'ihr' : 'ihm'} steckt.</p>
+          <p>Wohin soll es mit {kurzname(d)} gehen?<Info von="ausflug" /></p>
           <ul class="liste-schlicht ziele">
             {#each ziele as z (z.id)}
               <li class:gesperrt={z.grund !== null}>
@@ -80,7 +81,7 @@
     </div>
     {#snippet fuss()}
       {#if szene}
-        <span class="klein">Die Szene wartet auf deine Wahl – vorher läuft die Zeit nicht weiter.</span>
+        <span class="klein">Bis zu deiner Wahl steht die Zeit still.</span>
         <button class="knopf leise" type="button" onclick={schliessen}>Später entscheiden</button>
       {:else}
         <button class="knopf leise" type="button" onclick={schliessen}>Doch nicht</button>

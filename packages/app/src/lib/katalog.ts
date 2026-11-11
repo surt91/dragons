@@ -1,0 +1,189 @@
+/**
+ * Katalog der Erklärungen (ADR 0016, design/oberflaeche/texte-und-hilfen.md): ein Eintrag je Begriff des Spiels.
+ *
+ * Erklärungen stehen nie dauerhaft im Bild. Ein Info-Zeichen (`<Info von="schluessel" />`) öffnet den Eintrag als
+ * Erklärzettel; das Handbuch zeigt alle Einträge nach Themen. Dieselbe Sache wird überall mit denselben Worten erklärt –
+ * neue Erklärungen kommen deshalb hierher und nirgends sonst.
+ *
+ * Regeln (geprüft in test/katalog.test.ts): Titel höchstens 30 Zeichen; Text ein bis drei kurze Sätze, höchstens
+ * 240 Zeichen; Anrede „du“, keine Klammern, keine Abkürzungen wie „z. B.“. `siehe` verweist auf verwandte Einträge und
+ * führt im Zettel zum Handbuch.
+ */
+
+export type Thema = 'zeit' | 'drachen' | 'festtage' | 'zucht' | 'brut' | 'labor' | 'gestuet' | 'bedienung';
+
+/** Kapitel des Handbuchs in ihrer Reihenfolge. */
+export const THEMEN: readonly { readonly id: Thema; readonly titel: string }[] = [
+  { id: 'zeit', titel: 'Zeit und Plan' },
+  { id: 'drachen', titel: 'Deine Drachen' },
+  { id: 'festtage', titel: 'Festtage' },
+  { id: 'zucht', titel: 'Zucht und Linie' },
+  { id: 'brut', titel: 'Eier und Brut' },
+  { id: 'labor', titel: 'Labor' },
+  { id: 'gestuet', titel: 'Gestüt und Geld' },
+  { id: 'bedienung', titel: 'Bedienung' },
+];
+
+export interface Eintrag {
+  readonly titel: string;
+  readonly text: string;
+  readonly thema: Thema;
+  /** Verwandte Einträge (im Handbuch verlinkt). */
+  readonly siehe?: readonly string[];
+}
+
+const e = (thema: Thema, titel: string, text: string, siehe?: readonly string[]): Eintrag => (siehe ? { thema, titel, text, siehe } : { thema, titel, text });
+
+export const KATALOG = {
+  // ------------------------------------------------------------ Zeit und Plan
+  weiter: e('zeit', 'Weiter', 'Die Zeit läuft bis zum nächsten Halt. Mit „+1“ geht nur eine Woche vorbei.', ['halt']),
+  halt: e('zeit', 'Halt', 'Die Zeit hält an, wenn etwas deine Entscheidung braucht. Danach geht es mit „Weiter“ weiter.', ['weiter']),
+  bericht: e('zeit', 'Bericht', 'Der Stallbursche schreibt auf, was seit dem letzten Halt geschah. Alle Berichte liegen in der Post.'),
+  jahreszeit: e('zeit', 'Jahreszeit', 'Ein Jahr hat vier Jahreszeiten zu je sechs Wochen. Zu Beginn jeder Jahreszeit legst du den Plan fest.', ['planDerJahreszeit']),
+  planDerJahreszeit: e('zeit', 'Plan der Jahreszeit', 'Hier verteilst du deine fünf Schwerpunkte. Der Plan gilt, bis du ihn änderst.', ['schwerpunkt', 'besondererTag']),
+  schwerpunkt: e('zeit', 'Schwerpunkt', 'Zuwendung, die jede Woche wirkt: trainieren, pflegen oder spielen. Du hast fünf und kannst sie jederzeit umstellen. Mehrere für denselben Drachen wirken etwas schwächer.', ['zuwendung']),
+  zuwendung: e('zeit', 'Zuwendung', 'Was du selbst mit einem Drachen tust. Sie stärkt die Bindung und hebt die Stimmung.', ['schwerpunkt', 'besondererTag', 'bindung']),
+  trainieren: e('zeit', 'Trainieren', 'Du trainierst selbst für Schau oder Rennen. Das stärkt die Werte der Disziplin und die Bindung.'),
+  pflegen: e('zeit', 'Pflegen', 'Schuppen polieren und Krallen pflegen. Das bringt Glanz, gute Stimmung und Bindung.'),
+  spielen: e('zeit', 'Spielen', 'Gemeinsame Zeit mit deinem Drachen. Das bringt viel Bindung und oft eine neue Entdeckung.'),
+  besondererTag: e('zeit', 'Besonderer Tag', 'Ein einzelner Tag für etwas Besonderes, zum Beispiel einen Ausflug. Du setzt ihn in der Box eines Drachen oder am Ei ein. Du hast drei je Jahreszeit; ungenutzte verfallen.', ['ausflug', 'technikUeben', 'schauvorbereitung', 'brutpflege']),
+  ausflug: e('zeit', 'Ausflug', 'Ein Tag unterwegs mit einem Drachen. Unterwegs triffst du eine Wahl, und am Ende gibt es Bindung und manchmal eine Entdeckung.'),
+  technikUeben: e('zeit', 'Technik üben', 'Ein Tag Üben bringt ein Drittel einer Technik. Nach drei Tagen kann dein Drache sie.', ['technik']),
+  schauvorbereitung: e('zeit', 'Schauvorbereitung', 'Ein Tag im Ring vor dem nächsten Festtag. Jeder Tag stärkt die nächste Schau, höchstens zwei Tage je Festtag.'),
+  brutpflege: e('zeit', 'Brutpflege', 'Ein Tag am Nest oder mit einem Jungtier. Das Ei schlüpft eher, das Jungtier wächst besser und bindet sich an dich.'),
+  personal: e('zeit', 'Personal', 'Dein Personal füttert und trainiert nach Plan und führt Starts, die du nicht selbst führst. Mehr Personal findest du in der Gesindebörse.'),
+
+  // ------------------------------------------------------------ Deine Drachen
+  bindung: e('drachen', 'Bindung', 'Wie nah dir ein Drache steht. Sie wächst durch Zuwendung und hebt, was er im Wettbewerb zeigen kann.', ['bindungsstufe', 'zuwendung']),
+  bindungsstufe: e('drachen', 'Bindungsstufen', 'Scheu, Vertraut, Verbunden und Seelenband. Ab Verbunden kannst du reiten, im Seelenband zeigt ein Drache am meisten. Ohne deine Zuwendung sinkt die Bindung bis Vertraut.', ['bindung']),
+  reiten: e('drachen', 'Reiten', 'Ab der Bindung Verbunden lässt sich ein erwachsener, flugfähiger Drache reiten. Manche Ausflugsziele erreichst du nur reitend.', ['bindungsstufe']),
+  bindungsmoment: e('drachen', 'Bindungsmoment', 'Ein besonderer Augenblick mit einem Drachen. Er steht im Lebensbuch und in der Post.'),
+  stimmung: e('drachen', 'Stimmung', 'Wie es deinem Drachen gerade geht. Gute Stimmung hilft ein wenig im Wettbewerb.'),
+  eigenheit: e('drachen', 'Eigenheit', 'Ein Zug im Wesen deines Drachen. Eigenheiten zeigen sich, wenn ein Jungtier halbstark wird.'),
+  vorlieben: e('drachen', 'Vorlieben', 'Lieblingsfutter hebt die Stimmung, die Abneigung drückt sie. Du entdeckst beides mit der Zeit.'),
+  technik: e('drachen', 'Technik', 'Etwas, das ein Drache gelernt hat. Sie hilft in einem bestimmten Wettbewerb. Üben kann er ab halbstark, höchstens vier Techniken.', ['technikUeben']),
+  erfahrung: e('drachen', 'Erfahrung', 'Jeder Start macht einen Drachen erfahrener, gute Plätze noch mehr. Erfahrung hebt seine Leistung ein wenig.'),
+  werte: e('drachen', 'Werte', 'Was ein Drache heute kann. Ohne Messstand siehst du nur grobe Stufen.', ['potenzial', 'messstand']),
+  potenzial: e('drachen', 'Potenzial', 'Die Obergrenze, die ein Drache durch seine Anlagen erreichen kann.', ['knochenleuchte']),
+  wesen: e('drachen', 'Wesen und Zucht', 'Anlagen wie Mut, Gelassenheit oder Fruchtbarkeit. Sie sind angeboren und ändern sich nicht.'),
+  lebensphase: e('drachen', 'Lebensphase', 'Schlüpfling, Jungdrache, Halbstarker, Adult und Alt. Mit einem halben Jahr ist ein Drache erwachsen, mit einem Jahr zuchtreif.'),
+  zuchtreif: e('drachen', 'Zuchtreif', 'Ab einem Jahr kann ein Drache Nachwuchs haben.'),
+  ahnengalerie: e('drachen', 'Ahnengalerie', 'Hier hängen die Porträts deiner verabschiedeten Drachen. Der Rahmen zeigt, wie erfolgreich sie waren.'),
+  lebensbuch: e('drachen', 'Lebensbuch', 'Alles, was dein Drache erlebt hat, mit Datum.'),
+  ruhestand: e('drachen', 'Ruhestand', 'Ab acht Jahren darf ein Drache auf die Sonnenwiese. Dort braucht er keine Box und kostet wenig. Als Mentor gibt er Bindung und Trainingseifer an die Jungen weiter.'),
+  erschoepfung: e('drachen', 'Erschöpfung', 'Zu viel Training erschöpft einen Drachen. Dann wirkt Training schwächer und die Stimmung sinkt.'),
+  notunterbringung: e('drachen', 'Notunterbringung', 'Drachen ohne Box schlafen im Gang. Das kostet Gold je Tier und Woche und drückt die Stimmung.', ['ausbau']),
+
+  // ------------------------------------------------------------ Festtage
+  festtag: e('festtage', 'Festtag', 'Achtmal im Jahr gibt es Schau und Rennen. Du nennst bis zu drei Drachen, jeden für einen Start.', ['selbstFuehren', 'liga']),
+  nennen: e('festtage', 'Nennen', 'Du meldest einen Drachen für einen Start an. Die Startgebühr zahlst du dabei.'),
+  selbstFuehren: e('festtage', 'Selbst führen', 'Einen Start je Festtag führst du selbst im Minispiel. Nur er stärkt die Bindung. Die anderen führt dein Personal.', ['assistenzmodus']),
+  schau: e('festtage', 'Schau', 'Richter bewerten, wie nah ein Drache dem Standard kommt. Dazu zählen Glanz und Symmetrie.', ['standard', 'artklasse']),
+  rennen: e('festtage', 'Rennen', 'Ein Flug über eine Strecke. Je nach Strecke zählen Tempo, Wendigkeit oder Ausdauer.'),
+  artklasse: e('festtage', 'Artklasse', 'Schau unter Drachen derselben Art. Mischlinge starten in der offenen Klasse.', ['offeneKlasse']),
+  offeneKlasse: e('festtage', 'Offene Klasse', 'Schau für alle Arten, auch für Mischlinge.'),
+  einschaetzung: e('festtage', 'Einschätzung', 'Sagt, was dein Drache erwarten kann: Favorit, Podestkandidat, Außenseiter oder chancenlos. Zahlen dazu zeigt der Messstand.'),
+  korridor: e('festtage', 'Basiswert und Korridor', 'Der Basiswert ist die Stärke deines Drachen am Festtag. Der Korridor zeigt, wie weit dein Spiel ihn nach oben oder unten verschiebt.'),
+  liga: e('festtage', 'Liga', 'Dorf, Regional und Königlich. Höhere Ligen brauchen mehr Ruf und stärkere Drachen.', ['ruf']),
+  ruf: e('festtage', 'Ruf', 'Dein Ansehen als Züchter. Mehr Ruf öffnet höhere Ligen und bringt bessere Preise.', ['rufGrenze', 'rufFesttag', 'rufZucht']),
+  rufFesttag: e('festtage', 'Ruf am Festtag', 'Ruf gibt es je Festtag nur einmal, für deinen besten Platz.', ['ruf']),
+  rufGrenze: e('festtage', 'Ruf-Grenze', 'Die Dorfliga bringt Ruf bis 25, die Regionalliga bis 60. Die Regionalliga öffnet ab Ruf 25, die Königliche Liga ab 60.', ['liga']),
+  startgebuehr: e('festtage', 'Startgebühr', 'Jeder Start kostet eine Gebühr. In der Dorfliga darfst du auch ohne Geld starten: Die Gebühr wird angeschrieben und geht vom Preisgeld ab.'),
+  meisterschaft: e('festtage', 'Meisterschaft', 'Der Festtag in Woche 11 mit höherem Preisgeld. Der Sieger trägt ein Jahr lang den Meistertitel seiner Liga.'),
+  jahreswertung: e('festtage', 'Jahreswertung', 'Die Plätze 1 bis 4 bringen den Gestüten Punkte. Am Jahresende ehrt der Verband die drei Besten jeder Wertung mit Preisgeld und Ruf.'),
+  leistung: e('festtage', 'Deine Leistung', 'Wie gut du im Minispiel warst, von 0 bis 1. Sie verschiebt das Ergebnis innerhalb des Korridors.', ['korridor']),
+  assistenzmodus: e('festtage', 'Assistenzmodus', 'Du spielst kein Minispiel. Dein selbst geführter Start zählt wie eine mittlere Leistung, und die Bindung wächst trotzdem.'),
+  ringvorfuehrung: e('festtage', 'Ringvorführung', 'Drücke im Takt, wenn ein Pfotenabdruck die Marke erreicht; ein unruhiger Drache läuft ungleichmäßiger. Viermal wählst du, was du zeigst. Gut ist, was dein Drache kann und worauf der Richter achtet.'),
+  flugrennen: e('festtage', 'Flugrennen', 'Fliege durch alle Tore; ein verpasstes Tor kostet Strafzeit. Sprinten kostet Ausdauer, Thermik füllt sie auf. Im Windschatten des Schrittmachers sprintest du günstiger.'),
+
+  // ------------------------------------------------------------ Zucht und Linie
+  standard: e('zucht', 'Standard', 'Das Ideal einer Art. Je näher dein Drache ihm kommt, desto besser steht er in der Schau. Es zählt nur, was man sieht.', ['standardtreue', 'zuchtziel']),
+  standardtreue: e('zucht', 'Standardtreue', 'Wie gut dein Drache zum Standard passt, in Prozent.', ['standard']),
+  zuchtziel: e('zucht', 'Zuchtziel', 'Ein Merkmal des Standards, das sich erzüchten lässt.', ['standard', 'erbgang']),
+  artmerkmal: e('zucht', 'Artmerkmal', 'Ein Merkmal, das jeder Drache seiner Art mitbringt. Es lässt sich nicht erzüchten.'),
+  erbgang: e('zucht', 'Erbgang', 'Dominant zeigt sich schon mit einer Anlage, rezessiv nur mit zweien. Intermediär liegt das Tier zwischen den Anlagen seiner Eltern.', ['reinerbig', 'traeger']),
+  grundton: e('zucht', 'Grundton', 'Die Grundfarbe eines Drachen. Mischerbige Tiere liegen zwischen den Farben ihrer Eltern.'),
+  reinerbig: e('zucht', 'Reinerbig', 'Beide Anlagen eines Gens sind gleich. Ein reinerbiges Tier gibt das Merkmal sicher weiter.'),
+  traeger: e('zucht', 'Träger', 'Ein Drache, der eine Anlage verdeckt weitergibt, ohne sie selbst zu zeigen.'),
+  gene: e('zucht', 'Gene', 'Die Anlagen eines Drachen. Was du über sie weißt, kommt aus Geräten, Zertifikaten oder dem Nachwuchs.', ['labor']),
+  erbkrankheit: e('zucht', 'Erbkrankheit', 'Eine Krankheit, die verdeckt vererbt wird. Zwei Träger können kranken Nachwuchs haben.', ['blutprobenkasten']),
+  zertifikat: e('zucht', 'Zertifikat', 'Eine Bescheinigung des Verbands über ein Gen, zum Beispiel frei von einer Erbkrankheit. Zertifikate gelten als sicheres Wissen.'),
+  mischling: e('zucht', 'Mischling', 'Ein Drache mit Eltern verschiedener Arten. Er hat keinen Standard und startet in der offenen Klasse.'),
+  inzucht: e('zucht', 'Inzucht', 'Entsteht, wenn verwandte Drachen Nachwuchs haben. Viel Inzucht schwächt die Jungen.', ['deckruede']),
+  linie: e('zucht', 'Linie', 'Alle Tiere aus deiner Zucht, auch die bei Haltern. Gründer und Zukäufe stehen am Anfang.', ['zuchtbuch']),
+  generation: e('zucht', 'Generation', 'Gründer und Zukäufe sind Generation 0. Ihre Kinder bilden Generation 1, deren Kinder Generation 2.'),
+  halter: e('zucht', 'Halter', 'Nimmt ein Ei oder einen Drachen aus deiner Zucht auf und schreibt dir.', ['schlupfbrief']),
+  schlupfbrief: e('zucht', 'Schlupfbrief', 'Nachricht eines Halters mit Bild: Aus deinem Ei ist ein Drache geschlüpft.'),
+  zuchtbuch: e('zucht', 'Zuchtbuch', 'Deine Linie in einem Buch. Zwölf Tiere bei Haltern kannst du eintragen; sie zählen für Farbschläge und stehen für Rückdeckungen bereit.', ['rueckdeckung', 'farbschlag']),
+  rueckdeckung: e('zucht', 'Rückdeckung', 'Ein eingetragenes Männchen aus deiner Zucht deckt ein Weibchen in deinem Stall. Höchstens zweimal im Jahr.', ['zuchtbuch']),
+  deckruede: e('zucht', 'Deckrüde', 'Ein fremdes Männchen aus dem Katalog des Verbands. Es bringt neues Blut gegen eine Gebühr.', ['inzucht']),
+  verpaarung: e('zucht', 'Verpaarung', 'Ein zuchtreifes Paar legt ein Gelege. Das Weibchen braucht danach eine Legepause.', ['legepause', 'gelege']),
+  legepause: e('zucht', 'Legepause', 'Nach einem Gelege ruht ein Weibchen zwölf Wochen. Ohne Gelege gibt es keine Legepause.'),
+  zuchtnotizbuch: e('zucht', 'Zuchtnotizbuch', 'Hier erschließt du Gene aus dem Nachwuchs. Ein Albino-Junges verrät zum Beispiel, dass beide Eltern das Albino-Gen tragen.', ['gene']),
+  kreuzbarkeit: e('zucht', 'Verwandtschaft der Arten', 'Je näher zwei Arten verwandt sind, desto größer ist die Chance auf ein Gelege. Sehr ferne Arten lassen sich noch nicht kreuzen.', ['mischling']),
+  deckgebuehr: e('zucht', 'Deckgebühr', 'Du zahlst nur, wenn ein Gelege entsteht; sonst zählt auch die Rückdeckung nicht. Ein Deckrüde bleibt bis zum Ende der Jahreszeit im Katalog.', ['deckruede', 'rueckdeckung']),
+  zuchtbuchVoll: e('zucht', 'Zuchtbuch voll', 'Sind alle zwölf Plätze belegt, muss ein Eintrag weichen. Nach einem Abschied wird ein Platz frei.', ['zuchtbuch']),
+  kinderstube: e('zucht', 'Kinderstube', 'Hier wächst ein Jungtier auf, ohne eine Box zu brauchen. Ist es erwachsen, entscheidest du: behalten, vermitteln oder verkaufen. Nach zwei Wochen ohne Entscheidung zieht es in den Stall.'),
+  vermitteln: e('zucht', 'Vermitteln', 'Ein Halter nimmt das Tier auf und zahlt etwas weniger als der Händler. Es bleibt in deiner Linie und bringt Ruf.', ['halter']),
+  farbschlag: e('zucht', 'Farbschlag', 'Eine eigene, anerkannte Farbvariante deiner Zucht. Du brauchst drei reinerbige Tiere aus eigener Zucht in zwei Generationen, jedes mit Inzucht unter 25 Prozent.', ['farbschlagPruefung', 'reinerbig', 'zuchtbuch']),
+  farbschlagPruefung: e('zucht', 'Prüfung des Farbschlags', 'Der Verband prüft am echten Erbgut, nicht nur an deinem Wissen. Die Prüfgebühr fällt auch bei Ablehnung an.', ['farbschlag']),
+  rufZucht: e('zucht', 'Ruf aus der Zucht', 'Halterbriefe, Vermittlungen und Farbschläge bringen Ruf. Er reicht nur bis zur Ruf-Grenze der höchsten Liga, in der du auf dem Podest standest, höchstens bis 60.', ['rufGrenze']),
+  verbandshaus: e('zucht', 'Verband', 'Der Verband der Drachenzüchter führt Standard, Deckkatalog und Zuchtbuch und erkennt Farbschläge an.'),
+
+  // ------------------------------------------------------------ Eier und Brut
+  gelege: e('brut', 'Gelege', 'Die Eier einer Verpaarung. Jedes Ei ist anders; vergleiche sie, bevor du wählst.', ['eierkiste']),
+  eierkiste: e('brut', 'Eierkiste', 'Hier liegen Eier, die noch nicht brüten. Ein Ei ohne Nest geht nach zwei Wochen von selbst an einen Halter.', ['halter']),
+  nest: e('brut', 'Nest', 'Im Nest brütet ein Ei. Wie lange es dauert, hängt von der Bruttemperatur ab.', ['bruttemperatur']),
+  bruttemperatur: e('brut', 'Bruttemperatur', 'Wärmer schlüpft schneller, aber außerhalb von 28 bis 34 Grad sinkt die Schlupfchance. Die Wärme beeinflusst auch das Geschlecht.'),
+  schlupfchance: e('brut', 'Schlupfchance', 'Wie wahrscheinlich ein Ei schlüpft. Sie hängt von der Vitalität des Eis und der Bruttemperatur ab.'),
+  schale: e('brut', 'Schale', 'Farbe und Muster der Schale verraten etwas über das Junge. Du siehst sie ohne Gerät.'),
+  elementanlage: e('brut', 'Elementanlage', 'Das Element, das ein Drache in sich trägt. Die Schierlampe zeigt es schon im Ei.'),
+
+  // ------------------------------------------------------------ Labor
+  labor: e('labor', 'Labor', 'Geräte zeigen, was du einem Drachen nicht ansiehst. Sie untersuchen jedes Tier im Gestüt von selbst. Jedes Gerät braucht einen Stellplatz.', ['stellplatz']),
+  stellplatz: e('labor', 'Stellplatz', 'Platz für Geräte im Labor. Ein Ausbau des Labors bringt mehr Stellplätze.'),
+  bereich: e('labor', 'Bereich eines Geräts', 'Jedes Gerät zeigt einen Bereich der Gene oder Werte. Mit der Schierlampe zeigt es ihn schon im Ei.'),
+  messstand: e('labor', 'Messstand', 'Misst die Werte eines Drachen genau. Am Anschlagbrett zeigt er Basiswert und Korridor.'),
+  pigmentprisma: e('labor', 'Pigmentprisma', 'Zeigt die Farbgene: Grundton, Sättigung, Melanin, Albino und Schillern.'),
+  musterlinse: e('labor', 'Musterlinse', 'Zeigt die Mustergene: Mustertyp, Mustergröße und Kontrast.'),
+  skelettspiegel: e('labor', 'Skelettspiegel', 'Zeigt die Gene für Körperbau und Kopf, auch verdeckte.'),
+  knochenleuchte: e('labor', 'Knochenleuchte', 'Zeigt das Potenzial der Werte, also wie stark ein Drache höchstens werden kann.', ['potenzial']),
+  blutprobenkasten: e('labor', 'Blutprobenkasten', 'Zeigt, ob ein Drache Träger einer Erbkrankheit ist.', ['erbkrankheit']),
+  erbfolgeAbakus: e('labor', 'Erbfolge-Abakus', 'Sagt für eine Verpaarung voraus, wie die Kinder aussehen können. Er rechnet nur mit bekannten Genen.'),
+  schierlampe: e('labor', 'Schierlampe', 'Leuchtet ins Ei: Geschlecht, Vitalität und Elementanlage. Mit ihr zeigen die Laborgeräte ihren Bereich schon im Ei.'),
+  wissenschaftler: e('labor', 'Wissenschaftler', 'Zeigt, was ein Gerät zeigt, auch ohne das Gerät. Anfänger nennen eine Spanne, Experten den genauen Wert.'),
+
+  // ------------------------------------------------------------ Gestüt und Geld
+  gold: e('gestuet', 'Gold', 'Dein Geld liegt in der Truhe. Futter, Unterhalt und Personal kosten jede Woche.'),
+  futterplan: e('gestuet', 'Futterplan', 'Legt fest, was ein Drache frisst und wie er trainiert. Jede Lebensphase hat einen Standardplan.', ['versorgung']),
+  versorgung: e('gestuet', 'Versorgung', 'Wie gut das Futter den Bedarf deckt. Mangel im Wachstum kostet dauerhaft Größe.'),
+  ausbau: e('gestuet', 'Ausbau', 'Größere Gebäude haben mehr Platz: mehr Boxen, Nester oder Stellplätze. Jede Stufe kostet Gold.'),
+  jahresbeitrag: e('gestuet', 'Jahresbeitrag', 'Zu Jahresbeginn zahlst du dem Verband 15 Gold je Zuchttier und je Tier im Zuchtbuch. Ruheständler zahlen nichts.'),
+  goenner: e('gestuet', 'Gönner', 'Ist die Truhe leer und du hast Schulden, springt ein Gönner ein. Er übernimmt die Schulden, aber dein Ruf sinkt.'),
+  coach: e('gestuet', 'Coach', 'Führt Starts für dich und trainiert nach Plan. Je höher sein Können, desto besser schneidet dein Drache ab.'),
+  verkaufen: e('gestuet', 'Verkaufen', 'Die Händlerin zahlt den vollen Preis. Das Tier verlässt deine Linie.'),
+
+  // ------------------------------------------------------------ Bedienung
+  infoZeichen: e('bedienung', 'Info-Zeichen', 'Das kleine „i“ erklärt einen Begriff. Klicke darauf oder zeige mit der Maus darauf.'),
+  statuszeile: e('bedienung', 'Statuszeile', 'Die Zeile unten sagt, was ein Klick tut.'),
+  hotspots: e('bedienung', 'Hotspots', 'Alles, was du im Raum anklicken kannst. Taste H hebt alle hervor.'),
+  handbuch: e('bedienung', 'Handbuch', 'Alle Erklärungen nach Themen. Du findest es im Regal im Kontor, im Menü und mit Taste B.'),
+} as const satisfies Record<string, Eintrag>;
+
+export type InfoSchluessel = keyof typeof KATALOG;
+
+export const istInfoSchluessel = (s: string): s is InfoSchluessel => Object.hasOwn(KATALOG, s);
+
+export function eintrag(s: InfoSchluessel): Eintrag {
+  return KATALOG[s];
+}
+
+/** Einträge eines Themas in der Reihenfolge des Katalogs. */
+export function eintraegeZu(thema: Thema): { schluessel: InfoSchluessel; eintrag: Eintrag }[] {
+  return (Object.entries(KATALOG) as [InfoSchluessel, Eintrag][]).filter(([, x]) => x.thema === thema).map(([schluessel, eintrag]) => ({ schluessel, eintrag }));
+}
+
+/** Das Handbuch: alle Themen mit ihren Einträgen (jeder Eintrag genau einmal). */
+export function handbuch(): { thema: Thema; titel: string; eintraege: { schluessel: InfoSchluessel; eintrag: Eintrag }[] }[] {
+  return THEMEN.map((t) => ({ thema: t.id, titel: t.titel, eintraege: eintraegeZu(t.id) }));
+}

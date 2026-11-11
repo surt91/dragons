@@ -12,7 +12,7 @@
   const ungelesen = $derived(ungelesenePost(s));
   const ART: Record<string, string> = {
     zeitraum: 'Bericht', wochenbrief: 'Wochenbrief', einladung: 'Einladung', urkunde: 'Urkunde', verband: 'Verband', ehrung: 'Ehrung', abschied: 'Abschied',
-    mitteilung: 'Mitteilung', schlupfbrief: 'Schlupfbrief', halterbrief: 'Brief eines Halters', bindungsmoment: 'Bindungsmoment',
+    mitteilung: 'Mitteilung', schlupfbrief: 'Schlupfbrief', halterbrief: 'Halterbrief', bindungsmoment: 'Bindungsmoment',
   };
 </script>
 
@@ -33,7 +33,7 @@
     </ul>
   {/if}
   {#snippet fuss()}
-    {#if ungelesen > 0}<button class="knopf leise" type="button" onclick={() => spiel.tue((st) => markiereAlleGelesen(st))}>Alle als gelesen markieren</button>{/if}
+    {#if ungelesen > 0}<button class="knopf leise" type="button" onclick={() => spiel.tue((st) => markiereAlleGelesen(st))}>Alle gelesen</button>{/if}
     <button class="knopf" type="button" onclick={schliessen}>Schließen</button>
   {/snippet}
 </Fenster>

@@ -19,8 +19,8 @@
  */
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import {
-  type Spielstand, JAHRESZEIT_NAMEN, deserialisiere, eigeneDrachen, haltInfo, kalender, lebensendeAlter, lebensphase, pokale,
-  ruhestaendler, serialisiere, stallDrachen, alterInWochen, weiter, pruefeWeiter, GERAETE, alterInJahren,
+  type Spielstand, JAHRESZEIT_NAMEN, deserialisiere, eigeneDrachen, haltInfo, kalender, lebensphase, pokale,
+  ruhestaendler, serialisiere, stallDrachen, alterInWochen, weiter, pruefeWeiter, alterInJahren,
 } from '../src/index.ts';
 import { spiele, type Spielerprofil } from './spieler.ts';
 
@@ -103,18 +103,9 @@ function namenListe(namen: readonly string[]): string {
 }
 
 function bestand(s: Spielstand): string {
-  const stall = stallDrachen(s);
-  const wiese = ruhestaendler(s);
-  const jung = stall.filter((d) => ['schluepfling', 'jungdrache', 'halbstarker'].includes(lebensphase(d, s.woche)));
-  const teile = [
-    `${stall.length} Drachen im Stall${jung.length > 0 ? ` (davon ${jung.length} ${jung.length === 1 ? 'Jungtier' : 'Jungtiere'})` : ''}`,
-    wiese.length > 0 ? `${wiese.length} auf der Sonnenwiese` : '',
-    `${s.zucht.zuchtbuch.length} ${s.zucht.zuchtbuch.length === 1 ? 'Eintrag' : 'Einträge'} im Zuchtbuch`,
-    `${pokale(s).length} Pokale und Rosetten`,
-    `${s.geraete.length} Geräte (${s.geraete.map((g) => GERAETE[g].name).join(', ')})`,
-    `Ruf ${s.gestuet.ruf}, ${Math.round(s.gestuet.geld)} Gold`,
-  ].filter((x) => x !== '');
-  return `${teile.join(', ')}.`;
+  const stall = stallDrachen(s).length;
+  const wiese = ruhestaendler(s).length;
+  return `${stall} Drachen im Stall${wiese > 0 ? `, ${wiese} auf der Sonnenwiese` : ''}, Ruf ${s.gestuet.ruf}.`;
 }
 
 function eintrag(datei: string, s: Spielstand, titel: string, anfang: string): Eintrag {
@@ -124,18 +115,13 @@ function eintrag(datei: string, s: Spielstand, titel: string, anfang: string): E
 
 function beschreibeJahr8(s: Spielstand): string {
   const wiese = ruhestaendler(s).map((d) => d.rufname);
-  const veteranen = stallDrachen(s).filter((d) => alterInWochen(d, s.woche) >= 8 * W).map((d) => `${d.rufname} (${alterInJahren(d, s.woche)} Jahre)`);
-  const teile: string[] = [];
-  if (wiese.length > 0) teile.push(`Auf der Sonnenwiese: ${namenListe(wiese)}.`);
-  if (veteranen.length > 0) teile.push(`Alt genug für den Ruhestand: ${namenListe(veteranen)}.`);
-  return `Beginn des achten Jahres. ${teile.join(' ')}`;
+  return wiese.length > 0 ? `${namenListe(wiese)} ${wiese.length === 1 ? 'lebt' : 'leben'} schon auf der Sonnenwiese.` : 'Das Gestüt ist gewachsen.';
 }
 
 function beschreibeAbschied(s: Spielstand, id: string, woche: number): string {
   const d = s.drachen[id]!;
   const wochen = woche + 1 - s.woche;
-  return `${d.rufname} ist ${alterInJahren(d, s.woche)} Jahre alt und wird in den nächsten ${wochen <= 1 ? 'Tagen' : `${wochen} Wochen`} Abschied nehmen `
-    + `(Lebensende nach etwa ${Math.round(lebensendeAlter(d) / W)} Jahren). Zeit für einen letzten Ausflug.`;
+  return `${d.rufname} ist ${alterInJahren(d, s.woche)} Jahre alt und nimmt ${wochen <= 1 ? 'in wenigen Tagen' : `in ${wochen} Wochen`} Abschied.`;
 }
 
 // ---------------------------------------------------------------- Prüfen
@@ -202,7 +188,7 @@ if (NUR_PRUEFEN) {
   const j3 = staende.get('jahr-3');
   const j8 = staende.get('jahr-8');
   const vor = staende.get('abschied');
-  if (j3) index.push(eintrag('jahr-3-fruehling.json', j3, 'Jahr 3, Frühling', 'Das dritte Jahr beginnt: Die ersten eigenen Jungtiere sind erwachsen, Briefe von Haltern kommen.'));
+  if (j3) index.push(eintrag('jahr-3-fruehling.json', j3, 'Jahr 3, Frühling', 'Die ersten eigenen Jungtiere sind erwachsen.'));
   if (j8) index.push(eintrag('jahr-8-fruehling.json', j8, 'Jahr 8, Frühling', beschreibeJahr8(j8)));
   if (vor && abschied) {
     const k = kalender(vor.woche);

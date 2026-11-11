@@ -52,7 +52,7 @@
   {/if}
   {#snippet fuss()}
     {#if moment}
-      <button class="knopf" type="button" onclick={weiter}><Piktogramm name="herzVoll" /> Weiter – ein besonderer Moment</button>
+      <button class="knopf" type="button" onclick={weiter}><Piktogramm name="herzVoll" /> Weiter zum Moment</button>
     {:else}
       <button class="knopf" type="button" onclick={schliessen}>Schließen</button>
     {/if}

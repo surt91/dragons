@@ -8,6 +8,7 @@
   import { untrack } from 'svelte';
   import Fenster from './Fenster.svelte';
   import DrachenBild from '../lib/komponenten/DrachenBild.svelte';
+  import Info from '../lib/komponenten/Info.svelte';
   import Piktogramm from '../lib/komponenten/Piktogramm.svelte';
   import { spiel } from '../lib/spiel.svelte.ts';
   import { oberflaeche } from '../lib/oberflaeche.svelte.ts';
@@ -30,6 +31,8 @@
   });
   const brief = $derived(s.post.find((b) => b.id === briefId));
   const absaetze = $derived(info ? briefAbsaetze(info.text) : []);
+  /** Folgen für das Spiel als eigene Zeilen unter der Szene (ADR 0016), z. B. „Reiten möglich“. */
+  const folgen = $derived(brief?.folgen ?? []);
   const lebt = $derived(info ? ['stall', 'ruhestand'].includes(s.drachen[info.drachenId]?.status ?? '') : false);
 
   $effect(() => {
@@ -38,19 +41,19 @@
 </script>
 
 {#if info}
-  <Fenster art="brief" titel={info.titel} untertitel={info.stufe === 'seelenband' ? 'Seelenband' : 'Verbunden'} onschliessen={schliessen}>
+  <Fenster art="brief" titel={info.titel} onschliessen={schliessen}>
     {#if brief}<p class="kopf klein">{brief.absender} · {datumText(brief.woche)}</p>{/if}
     <div class="bild"><DrachenBild aussehen={info.aussehen} alt="{info.name}, {info.stufe === 'seelenband' ? 'im Seelenband' : 'verbunden'}" groesse="mittel" /></div>
-    {#each absaetze.slice(0, -1) as a, i (i)}
+    {#each absaetze as a, i (i)}
       {#if a.art === 'absatz'}<p>{a.text}</p>{:else}<ul>{#each a.punkte as p, k (k)}<li>{p}</li>{/each}</ul>{/if}
     {/each}
-    {#if absaetze.length > 0}
-      {@const letzter = absaetze[absaetze.length - 1]!}
-      <p class="moeglichkeit">
-        <Piktogramm name={info.moeglichkeit === 'reiten' ? 'fluegel' : 'herzVoll'} groesse="1.6rem" />
-        <span>{letzter.art === 'absatz' ? letzter.text : letzter.punkte.join(' ')}</span>
-      </p>
-    {/if}
+    <p class="moeglichkeit">
+      <Piktogramm name={info.moeglichkeit === 'reiten' ? 'fluegel' : 'herzVoll'} groesse="1.6rem" />
+      <span>
+        <span class="stufe">{info.stufe === 'seelenband' ? 'Seelenband' : 'Verbunden'}<Info von="bindungsstufe" /></span>
+        {#each folgen as f (f)}<span class="folge">{f}{#if info.moeglichkeit === 'reiten' && f.includes('Reiten')}<Info von="reiten" />{/if}</span>{/each}
+      </span>
+    </p>
     {#snippet fuss()}
       {#if lebt}<button class="knopf leise" type="button" onclick={() => oberflaeche.betrete('box', info.drachenId)}>Zu {info.name}</button>{/if}
       <button class="knopf" type="button" onclick={schliessen}>Schließen</button>
@@ -85,6 +88,13 @@
     border: 1px solid var(--gold);
     font-family: var(--schrift-text);
     font-weight: 600;
+  }
+  .moeglichkeit > span {
+    display: grid;
+    gap: 0.15rem;
+  }
+  .folge {
+    font-weight: 400;
   }
   .moeglichkeit :global(svg) {
     color: var(--glut-tief);

@@ -2,6 +2,7 @@
 <script lang="ts">
   import { pokale } from '@drachen/kern';
   import Fenster from './Fenster.svelte';
+  import Info from '../lib/komponenten/Info.svelte';
   import Requisite from '../buehne/Requisite.svelte';
   import { spiel } from '../lib/spiel.svelte.ts';
   import { oberflaeche } from '../lib/oberflaeche.svelte.ts';
@@ -13,7 +14,7 @@
 
 <Fenster titel="Pokalschrank" untertitel="{alle.length} Auszeichnungen" onschliessen={schliessen}>
   {#if alle.length === 0}
-    <p class="leise">Noch leer. Pokale (Sieg) und Rosetten (2. und 3. Platz) gibt es an den Festtagen – genannt wird am Anschlagbrett in der Stadt.</p>
+    <p class="leise">Noch leer: Pokale und Rosetten gibt es an Festtagen<Info von="festtag" />.</p>
   {:else}
     <ul class="liste-schlicht">
       {#each alle as p, i (i)}
@@ -25,7 +26,7 @@
     </ul>
   {/if}
   {#snippet fuss()}
-    <button class="knopf leise" type="button" onclick={() => oberflaeche.oeffne({ art: 'jahreswertung' })}>Jahreswertung der Gestüte</button>
+    <button class="knopf leise" type="button" onclick={() => oberflaeche.oeffne({ art: 'jahreswertung' })}>Jahreswertung</button>
     <button class="knopf leise" type="button" onclick={schliessen}>Schließen</button>
   {/snippet}
 </Fenster>

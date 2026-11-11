@@ -7,11 +7,12 @@
 -->
 <script lang="ts">
   import {
-    ARTEN, type ArtId, ERBGANG_NAMEN, SLICE_ARTEN, anerkannteFarbschlaege, eigeneDrachen, farbschlagFortschritt, hauptart,
+    ARTEN, type ArtId, SLICE_ARTEN, anerkannteFarbschlaege, eigeneDrachen, farbschlagFortschritt, hauptart,
     rassestandard, standardvergleich,
   } from '@drachen/kern';
   import Fenster from './Fenster.svelte';
   import DrachenBild from '../lib/komponenten/DrachenBild.svelte';
+  import Info from '../lib/komponenten/Info.svelte';
   import Piktogramm from '../lib/komponenten/Piktogramm.svelte';
   import { spiel } from '../lib/spiel.svelte.ts';
   import { oberflaeche } from '../lib/oberflaeche.svelte.ts';
@@ -53,10 +54,12 @@
   const anmeldbar = $derived(fortschritt.filter((f) => f.bereit));
   const inReichweite = $derived(fortschritt.filter((f) => f.tiere.length > 0 || f.traeger > 0));
   const STUFE = { erfuellt: { zeichen: '✓', text: 'erfüllt' }, nah: { zeichen: '≈', text: 'nah' }, abweichend: { zeichen: '✗', text: 'weicht ab' } } as const;
+  const ersterZiel = $derived(std.merkmale.findIndex((m) => m.zuchtziel));
+  const ersterArt = $derived(std.merkmale.findIndex((m) => !m.zuchtziel));
   const ERBGANG_KURZ = { dominant: 'dominant', intermediaer: 'intermediär', rezessiv: 'rezessiv' } as const;
 </script>
 
-<Fenster art="pergament" breite="breit" titel="Standardtafel: {ARTEN[art].name}" untertitel={std.idealstandard ? 'Idealstandard des Verbands' : 'vorläufiger Standard (typischer Vertreter)'} onschliessen={schliessen}>
+<Fenster art="pergament" breite="breit" titel="Standardtafel: {ARTEN[art].name}" untertitel={std.idealstandard ? 'Standard des Verbands' : 'vorläufiger Standard'} onschliessen={schliessen}>
   <div class="reiter" role="tablist" aria-label="Art">
     {#each SLICE_ARTEN as a (a)}
       <button type="button" role="tab" aria-selected={art === a} onclick={() => { art = a; vergleichId = ''; }}>{ARTEN[a].name}</button>
@@ -66,12 +69,12 @@
   <div class="bilder">
     <figure>
       <DrachenBild aussehen={std.ideal} alt="Der Idealdrache: {std.name} nach dem Standard" groesse="mittel" />
-      <figcaption>Der Idealdrache</figcaption>
+      <figcaption>Der Idealdrache<Info von="standard" /></figcaption>
     </figure>
     {#if vergleich && s.drachen[gewaehlt]}
       <figure>
         <DrachenBild aussehen={drachenAussehen(s, gewaehlt)} alt={kurzname(s.drachen[gewaehlt]!)} groesse="mittel" />
-        <figcaption>{kurzname(s.drachen[gewaehlt]!)}: {formatAnteil(vergleich.standardtreue / 100)} Standardtreue, {vergleich.erfuellt} von {vergleich.zuchtziele} Zuchtzielen</figcaption>
+        <figcaption>{kurzname(s.drachen[gewaehlt]!)}: {formatAnteil(vergleich.standardtreue / 100)} Standardtreue<Info von="standardtreue" />, {vergleich.erfuellt} von {vergleich.zuchtziele} Zuchtzielen</figcaption>
       </figure>
     {/if}
   </div>
@@ -79,21 +82,21 @@
   <label class="feld vergleich"><span>Vergleichen mit</span>
     <select value={gewaehlt} onchange={(e) => (vergleichId = e.currentTarget.value)}>
       <option value="">– keinem Drachen –</option>
-      {#each drachen as d (d.id)}<option value={d.id}>{kurzname(d)} ({ARTEN[hauptart(d.artanteile) ?? 'funkendrache']?.name ?? '?'})</option>{/each}
+      {#each drachen as d (d.id)}<option value={d.id}>{kurzname(d)}, {ARTEN[hauptart(d.artanteile) ?? 'funkendrache']?.name ?? '?'}</option>{/each}
     </select>
   </label>
 
   <table class="tabelle merkmale">
     <thead>
-      <tr><th scope="col">Merkmal</th><th scope="col">Ideal</th><th scope="col">Erbgang</th>{#if vergleich}<th scope="col">{kurzname(s.drachen[gewaehlt]!)}</th><th scope="col">Stand</th>{/if}</tr>
+      <tr><th scope="col">Merkmal</th><th scope="col">Ideal</th><th scope="col">Erbgang<Info von="erbgang" /></th>{#if vergleich}<th scope="col">{kurzname(s.drachen[gewaehlt]!)}</th><th scope="col">Stand</th>{/if}</tr>
     </thead>
     <tbody>
-      {#each std.merkmale as m (m.merkmal)}
+      {#each std.merkmale as m, i (m.merkmal)}
         {@const v = jeMerkmal.get(m.merkmal)}
         <tr>
-          <th scope="row">{m.name}{#if m.zuchtziel} <span class="abzeichen glut">Zuchtziel</span>{:else} <span class="abzeichen">Artmerkmal</span>{/if}</th>
+          <th scope="row">{m.name}{#if m.zuchtziel} <span class="abzeichen glut">Zuchtziel</span>{#if i === ersterZiel}<Info von="zuchtziel" />{/if}{:else} <span class="abzeichen">Artmerkmal</span>{#if i === ersterArt}<Info von="artmerkmal" />{/if}{/if}</th>
           <td>{m.ideal}</td>
-          <td class="klein">{#if m.erbgang}<span title={ERBGANG_NAMEN[m.erbgang]}>{ERBGANG_KURZ[m.erbgang]}</span>{:else}–{/if}</td>
+          <td class="klein">{#if m.erbgang}{ERBGANG_KURZ[m.erbgang]}{:else}–{/if}</td>
           {#if vergleich}
             <td>{v?.wert ?? '?'}</td>
             <td class="stand {v?.stufe ?? ''}">{#if v}<span aria-hidden="true">{STUFE[v.stufe].zeichen}</span> {STUFE[v.stufe].text}{/if}</td>
@@ -102,18 +105,17 @@
       {/each}
     </tbody>
   </table>
-  <p class="klein leise">Es zählt nur das Aussehen: Ein verdeckter Träger sieht aus wie ein Nicht-Träger. Rezessive Zuchtziele zeigen sich nur reinerbig – das Labor hilft, sie zu finden.</p>
 
-  <h3><Piktogramm name="farbe" /> Anerkannte Farbschläge</h3>
-  {#if farbschlaege.length === 0}<p class="leise klein">Noch keiner. Drei reinerbige Tiere aus eigener Zucht in zwei Generationen mit einer seltenen Ausprägung – dann prüft der Verband.</p>{/if}
-  <ul class="klein">{#each farbschlaege as f (f.id)}<li><strong>{f.name}</strong> ({f.auspraegung}), anerkannt {datumText(f.woche)}</li>{/each}</ul>
+  <h3><Piktogramm name="farbe" /> Anerkannte Farbschläge<Info von="farbschlag" /></h3>
+  {#if farbschlaege.length === 0}<p class="leise klein">Noch keiner.</p>{/if}
+  <ul class="klein">{#each farbschlaege as f (f.id)}<li><strong>{f.name}</strong> · {f.auspraegung} · anerkannt {datumText(f.woche)}</li>{/each}</ul>
   {#if anmeldbar.length > 0}
     <p class="anmeldung"><Piktogramm name="stern" /> <span>Nach deinem Wissen anmeldbar: <strong>{anmeldbar.map((f) => f.auspraegung).join(', ')}</strong>.</span></p>
   {:else if inReichweite.length > 0}
-    <p class="klein">In Reichweite: {inReichweite.slice(0, 3).map((f) => `${f.auspraegung} (${f.tiere.length} reinerbig, ${f.traeger} Träger)`).join(' · ')}</p>
+    <p class="klein">In Reichweite: {inReichweite.slice(0, 3).map((f) => `${f.auspraegung}: ${f.tiere.length} reinerbig, ${f.traeger} Träger`).join(' · ')}</p>
   {/if}
   {#snippet fuss()}
-    <button class="knopf leise" type="button" onclick={() => oberflaeche.oeffne({ art: 'farbschlag', artId: art })}><Piktogramm name="farbe" /> Farbschläge{anmeldbar.length ? ` (${anmeldbar.length} anmeldbar)` : ''}</button>
+    <button class="knopf leise" type="button" onclick={() => oberflaeche.oeffne({ art: 'farbschlag', artId: art })}><Piktogramm name="farbe" /> Farbschläge{anmeldbar.length ? ` · ${anmeldbar.length} bereit` : ''}</button>
     <button class="knopf" type="button" onclick={schliessen}>Schließen</button>
   {/snippet}
 </Fenster>

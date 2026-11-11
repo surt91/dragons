@@ -5,6 +5,7 @@
 <script lang="ts">
   import { type LocusId, ahnengalerie, zuchtnotizbuch } from '@drachen/kern';
   import Fenster from './Fenster.svelte';
+  import Info from '../lib/komponenten/Info.svelte';
   import Piktogramm from '../lib/komponenten/Piktogramm.svelte';
   import { spiel } from '../lib/spiel.svelte.ts';
   import { oberflaeche } from '../lib/oberflaeche.svelte.ts';
@@ -38,10 +39,10 @@
     <button type="button" role="tab" aria-selected={reiter === 'ahnen'} onclick={() => (reiter = 'ahnen')}>Ahnengalerie</button>
   </div>
   {#if reiter === 'notizbuch'}
-    <p class="klein leise">Das Notizbuch erschließt Merkmalsgene aus sichtbaren rezessiven Merkmalen, Nachkommen mit rezessivem Merkmal und Testverpaarungen mit bekannt reinerbigen Partnern.</p>
-    {#if albino}<p class="hinweis klein"><Piktogramm name="haken" /> <span>Das Lehrgen ist gelöst: Die Albino-Träger (A/a) sind erkannt.</span></p>{/if}
+    <h3 class="erste">Erschlossene Gene<Info von="zuchtnotizbuch" /></h3>
+    {#if albino}<p class="klein"><Piktogramm name="haken" /> Das Lehrgen ist gelöst: Die Albino-Träger sind erkannt.</p>{/if}
     {#if notizen.length === 0}
-      <p class="leise">Noch keine Einträge. Schlüpft ein Albino, schließt das Notizbuch: Beide Eltern tragen das Albino-Gen.</p>
+      <p class="leise">Noch keine Einträge.</p>
     {:else}
       <table class="tabelle">
         <thead><tr><th scope="col">Drache</th><th scope="col">Gen</th><th scope="col">Genotyp</th><th scope="col">Sicherheit</th></tr></thead>
@@ -53,8 +54,9 @@
       </table>
     {/if}
   {:else if ahnen.length === 0}
-    <p class="leise">Noch hängt hier kein Porträt. Am Ende eines langen Lebens fliegt ein Drache ein letztes Mal zur Drachenruh – dann bekommt er hier seinen Platz.</p>
+    <p class="leise">Noch hängt hier kein Porträt.<Info von="ahnengalerie" /></p>
   {:else}
+    <h3 class="erste">Verabschiedet<Info von="ahnengalerie" /></h3>
     <ul class="ahnen">
       {#each ahnen as a (a.drachenId)}
         <li class="ahne {a.rahmen}">
@@ -70,6 +72,9 @@
 </Fenster>
 
 <style>
+  .erste {
+    margin-top: 0;
+  }
   .ahnen {
     list-style: none;
     padding: 0;

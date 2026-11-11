@@ -8,7 +8,7 @@ import { type GeraetId, type Veranstaltung, GERAETE, LIGEN, festtagVorschau, per
 import { fenster, zumRaum } from '../lib/fenster.ts';
 import { gibtBild } from './bilder.ts';
 import { STADT } from './daten/stadt.ts';
-import { anker, ankerReihe, anzahl, flaeche, gold, grundSzene, requisite } from './hilfen.ts';
+import { anker, ankerReihe, anzahl, flaeche, grundSzene, requisite } from './hilfen.ts';
 import { LABOR_GERAETE } from './labor.ts';
 import { FIGUR_FARBEN } from './stall.ts';
 import type { Beschriftung, Flaeche, Objekt, RaumDef, RaumKontext, Schild, Szene, Variante } from './typen.ts';
@@ -60,11 +60,11 @@ export function aufbauenStadt(k: RaumKontext, v: Variante): Szene {
   geraete.slice(0, schaufenster.length).forEach((g, i) => {
     const a = schaufenster[i]!;
     const bild = GERAET_BILD[g];
-    const hotspot = { text: `Im Schaufenster: ${GERAETE[g].name} für ${gold(GERAETE[g].preis)}`, aktion: geraeteFenster, zeiger: 'ansehen' as const };
+    const hotspot = { text: `Schaufenster: ${GERAETE[g].name} – ansehen`, aktion: geraeteFenster, zeiger: 'ansehen' as const };
     if (gibtBild(bild)) objekte.push({ art: 'bild', id: `schaufenster-${g}`, anker: `schaufenster-${i + 1}`, bild, x: a.x, y: a.y, h: a.h ?? 90, schatten: false, hotspot });
     else objekte.push({ art: 'requisit', id: `schaufenster-${g}`, anker: `schaufenster-${i + 1}`, x: a.x, y: a.y, b: (a.h ?? 90) * 1.1, h: (a.h ?? 90) * 0.8, platzhalter: true, requisit: { typ: 'geraet', name: GERAETE[g].name }, schatten: false, hotspot });
   });
-  flaechen.push({ id: 'feinmechaniker', punkte: flaeche(v, 'feinmechaniker'), hotspot: { text: `Feinmechaniker: ${geraete.length} Geräte im Angebot`, aktion: geraeteFenster, zeiger: 'sprechen' } });
+  flaechen.push({ id: 'feinmechaniker', punkte: flaeche(v, 'feinmechaniker'), hotspot: { text: 'Feinmechaniker – Geräte kaufen', aktion: geraeteFenster, zeiger: 'sprechen' } });
 
   // Bewerber vor der Gesindebörse
   const gesinde = fenster({ art: 'gesinde' });
@@ -74,10 +74,10 @@ export function aufbauenStadt(k: RaumKontext, v: Variante): Szene {
     if (!p) return;
     objekte.push(requisite({
       id: `bewerber-${p.id}`, anker: `bewerber-${i + 1}`, x: a.x, y: a.y, schatten: { breite: 0.9, hoehe: 0.12, deckung: 0.4 },
-      hotspot: { text: `${p.name} sucht eine Stelle (${gold(p.gehalt)} je Woche) – Gesindebörse`, aktion: gesinde, zeiger: 'sprechen' },
+      hotspot: { text: `${p.name} sucht Arbeit – Gesindebörse`, aktion: gesinde, zeiger: 'sprechen' },
     }, { typ: 'figur', name: '', farbe: FIGUR_FARBEN[(i + 2) % FIGUR_FARBEN.length]! }, (a.h ?? 210) * 0.42, a.h ?? 210, `figuren/${p.id}`));
   });
-  flaechen.push({ id: 'gesindeboerse', punkte: flaeche(v, 'gesindeboerse'), hotspot: { text: `Gesindebörse: ${kandidaten.length} Bewerbungen`, aktion: gesinde, zeiger: 'sprechen' } });
+  flaechen.push({ id: 'gesindeboerse', punkte: flaeche(v, 'gesindeboerse'), hotspot: { text: `Gesindebörse: ${anzahl(kandidaten.length, 'Bewerbung', 'Bewerbungen')} – ansehen`, aktion: gesinde, zeiger: 'sprechen' } });
 
   // Gemalte Aushänge am Anschlagbrett: der nächste Festtag (Dorfschau, Dorfrennen) und der übernächste, leicht schräg
   const brett = fenster({ art: 'anschlagbrett' });
@@ -92,7 +92,7 @@ export function aufbauenStadt(k: RaumKontext, v: Variante): Szene {
     const t = termine[i];
     if (!t) return;
     const wann = t.woche === s.woche ? 'diese Woche' : `in ${anzahl(t.woche - s.woche, 'Woche', 'Wochen')}`;
-    const hotspot = { text: `Aushang: ${t.name}${t.meisterschaft ? ' – Meisterschaft' : ''} (${LIGEN[t.liga].name}-Liga, ${wann}) – Nennungen`, aktion: brett, zeiger: 'ansehen' as const };
+    const hotspot = { text: `Aushang: ${t.name}, ${wann} – Anschlagbrett`, aktion: brett, zeiger: 'ansehen' as const };
     const bild = AUSHANG[t.disziplin === 'schau' ? 'schau' : 'rennen'];
     if (gibtBild(bild.bild)) {
       objekte.push({
@@ -108,17 +108,17 @@ export function aufbauenStadt(k: RaumKontext, v: Variante): Szene {
   });
   flaechen.push({
     id: 'anschlagbrett', punkte: flaeche(v, 'anschlagbrett'),
-    hotspot: { text: `Anschlagbrett: ${naechster!.name}${naechster!.woche === s.woche ? ' heute' : ''} – Nennungen und Startaussicht`, aktion: brett, zeiger: 'benutzen' },
+    hotspot: { text: `Anschlagbrett: ${naechster!.name}${naechster!.woche === s.woche ? ' diese Woche' : ''} – nennen`, aktion: brett, zeiger: 'benutzen' },
   });
   flaechen.push({
     id: 'verbandshaus', punkte: flaeche(v, 'verbandshaus'),
-    hotspot: { text: 'Verbandshaus: Deckkatalog, Farbschläge, Standardtafel und Register', aktion: fenster({ art: 'verbandshaus' }), zeiger: 'gehen' },
+    hotspot: { text: 'Verbandshaus – eintreten', aktion: fenster({ art: 'verbandshaus' }), zeiger: 'gehen' },
   });
 
   flaechen.push({ id: 'weg', punkte: flaeche(v, 'weg'), hotspot: { text: 'Zurück zum Gestüt', aktion: zumRaum('hof'), zeiger: 'gehen' } });
 
   return {
-    ...grundSzene('stadt', v, s, 'Stadt · Markt', 'Der Markt: Händler, Feinmechaniker, Gesindebörse, das Anschlagbrett mit den Festtagen und das Verbandshaus.'),
+    ...grundSzene('stadt', v, s, 'Stadt · Markt', 'Klicke auf einen Stand oder das Anschlagbrett.'),
     objekte, flaechen, schilder,
   };
 }

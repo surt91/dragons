@@ -32,7 +32,8 @@
   const status = $derived(oberflaeche.status ?? (weiterGrund ? `„Weiter“ geht gerade nicht: ${weiterGrund}` : szene?.gruss ?? ''));
   const SYMBOL = { fruehling: '❀', sommer: '☀', herbst: '❦', winter: '❄' } as const;
   const gold = (n: number) => Math.round(n).toLocaleString('de-DE');
-  const tageText = $derived(`Besondere Tage: ${tage.uebrig} von ${tage.gesamt} übrig, verfallen nach Woche ${kalender(tage.letzteWoche).wocheImJahr}`);
+  const tageText = $derived(`Besondere Tage: noch ${tage.uebrig}, bis Woche ${kalender(tage.letzteWoche).wocheImJahr}`);
+  const rauten = $derived(Array.from({ length: tage.gesamt }, (_, i) => i));
   const haltText = $derived(offen.length ? `Noch offen: ${offen.map((h) => haltKurz(s, h)).join(', ')}` : '');
   const ZURUECK_NAME: Record<RaumId, string> = {
     hof: 'Übersicht', stall: 'Stall', bruthaus: 'Bruthaus', labor: 'Labor', kontor: 'Kontor', stadt: 'Stadt', box: 'Box',
@@ -97,16 +98,16 @@
     <button
       type="button"
       class="leiste-feld tage-knopf"
+      aria-label="{tageText}. Plan der Jahreszeit"
       title="{tageText} – Plan der Jahreszeit (Taste J)"
-      onmouseenter={zeige(`${tageText} – Plan der Jahreszeit`)}
+      onmouseenter={zeige(`${tageText} – Plan öffnen`)}
       onmouseleave={verstecke}
       onclick={() => oberflaeche.oeffne({ art: 'jahreszeit' })}
     >
       <span class="tage" aria-hidden="true">
-        {#each Array.from({ length: tage.gesamt }, (_, i) => i) as i (i)}<i class:genutzt={i >= tage.uebrig}></i>{/each}
+        {#each rauten as i (i)}<i class:genutzt={i >= tage.uebrig}></i>{/each}
       </span>
       <span class="tage-zahl" aria-hidden="true">{tage.uebrig}</span>
-      <span class="unsichtbar">{tageText}. Plan der Jahreszeit öffnen</span>
     </button>
     <button type="button" class="leistenknopf" title="Post (Taste P)" onclick={() => oberflaeche.oeffne({ art: 'post' })}>
       <span aria-hidden="true">✉</span><span class="unsichtbar">Post, {ungelesen} ungelesen</span>
@@ -119,6 +120,8 @@
       aria-disabled={weiterGrund !== null}
       aria-describedby={weiterGrund ? 'weiter-grund' : undefined}
       title={weiterGrund ? `„Weiter“ geht gerade nicht: ${weiterGrund}` : 'Weiter bis zum nächsten Halt (Taste W)'}
+      onmouseenter={zeige(weiterGrund ? `„Weiter“ geht gerade nicht: ${weiterGrund}` : 'Weiter bis zum nächsten Halt')}
+      onmouseleave={verstecke}
       onclick={() => oberflaeche.weiter()}
     >
       <Piktogramm name="pfeilRechts" /> Weiter

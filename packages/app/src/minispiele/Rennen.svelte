@@ -79,27 +79,25 @@
   });
 
   const eigenschaften = $derived([
-    { name: 'Geschwindigkeit', wirkung: 'Reise- und Sprinttempo', wert: wert(werte, 'geschwindigkeit') },
-    { name: 'Wendigkeit', wirkung: 'Steigen und Sinken', wert: wert(werte, 'wendigkeit') },
-    { name: 'Ausdauer', wirkung: 'Energievorrat und Erholung', wert: wert(werte, 'ausdauer') },
+    { name: 'Geschwindigkeit', wert: wert(werte, 'geschwindigkeit') },
+    { name: 'Wendigkeit', wert: wert(werte, 'wendigkeit') },
+    { name: 'Ausdauer', wert: wert(werte, 'ausdauer') },
   ]);
 </script>
 
-<Minispielrahmen titel="Flugrennen" startText="Rennen starten" {assistenz} automatisch={testmodus !== undefined} bereit={geladen} {wiederholbar} {onergebnis}>
+<Minispielrahmen titel="Flugrennen" info="flugrennen" startText="Rennen starten" {assistenz} automatisch={testmodus !== undefined} bereit={geladen} {wiederholbar} {onergebnis}>
   {#snippet vorschau()}
     <DrachenBild {aussehen} alt="Dein Drache am Start" groesse="mittel" />
   {/snippet}
   {#snippet anleitung()}
-    <p>Fliege durch alle {strecke.tore.length} Tore und teile deine Kräfte klug ein.</p>
     <ul>
-      <li><strong>Steuern:</strong> <kbd>↑</kbd>/<kbd>↓</kbd> (oder <kbd>W</kbd>/<kbd>S</kbd>), mit Maus oder Finger im Bild ziehen.</li>
-      <li><strong>Sprint:</strong> <kbd>Leertaste</kbd> halten. Kostet Ausdauer; ist sie leer, ist dein Drache kurz erschöpft.</li>
-      <li><strong>Thermik</strong> füllt die Ausdauer auf. Im <strong>Windschatten</strong> des Schrittmachers wirst du mitgezogen und sprintest günstiger – einholen musst du ihn aber selbst.</li>
-      <li>Verpasste Tore kosten {formatSekunden(RENNEN.torStrafe)} Strafzeit.</li>
+      <li><kbd>↑</kbd> <kbd>↓</kbd> oder ziehen: steuern</li>
+      <li><kbd>Leertaste</kbd> halten: sprinten</li>
+      <li>Tore: {strecke.tore.length}, verpasst je {formatSekunden(RENNEN.torStrafe)} Strafe</li>
     </ul>
     <p class="klein leise">
       Dein Drache:
-      {#each eigenschaften as e, i (e.name)}{i > 0 ? ' · ' : ''}{e.name} {stufe(e.wert).name} ({e.wirkung}){/each}
+      {#each eigenschaften as e, i (e.name)}{i > 0 ? ' · ' : ''}{e.name} {stufe(e.wert).name}{/each}
     </p>
   {/snippet}
   {#snippet spiel(beenden)}

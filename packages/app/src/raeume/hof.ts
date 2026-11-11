@@ -8,7 +8,7 @@ import {
 import { fenster, zumRaum, type RaumId } from '../lib/fenster.ts';
 import { erstesBild, gibtBild } from './bilder.ts';
 import { HOF } from './daten/hof.ts';
-import { anker, anzahl, artVon, drachenAussehen, flaeche, gold, grundSzene, jahreszeitVon, kurzname, requisite } from './hilfen.ts';
+import { anker, anzahl, drachenAussehen, flaeche, gold, grundSzene, jahreszeitVon, kurzname, requisite } from './hilfen.ts';
 import { waehlePose } from './posen.ts';
 import type { Flaeche, Objekt, RaumDef, RaumKontext, Schild, Szene, Variante } from './typen.ts';
 
@@ -22,15 +22,13 @@ export const HOF_GEBAEUDE: readonly { id: Exclude<GebaeudeId, 'sonnenwiese'>; ra
 
 /** Bauplätze, auf denen im Kern-1.0 weitere Gebäude entstehen. */
 export const BAUPLAETZE: readonly { anker: string; name: string; text: string }[] = [
-  { anker: 'frei-1', name: 'Trainingsplatz', text: 'Hier entsteht im Kern-1.0 der Trainingsplatz mit Präsentationsring und Flugparcours.' },
-  { anker: 'frei-2', name: 'Personalhaus', text: 'Hier entsteht im Kern-1.0 das Personalhaus mit Kammern für Pfleger, Coaches und Gelehrte.' },
+  { anker: 'frei-1', name: 'Trainingsplatz', text: 'Hier entsteht später der Trainingsplatz.' },
+  { anker: 'frei-2', name: 'Personalhaus', text: 'Hier entsteht später das Personalhaus.' },
 ];
 
 function ausbauText(info: ReturnType<typeof gebaeudeInfo>): string {
-  if (!info.naechsteStufe) return `${info.name}: ${info.stufenName} ist voll ausgebaut`;
-  const n = info.naechsteStufe;
-  const was = info.einheit ? ` (${n.kapazitaet} ${info.einheit})` : '';
-  return `Bauschild am ${info.name}: Ausbau zum ${n.name}${was} für ${gold(n.preis)}`;
+  if (!info.naechsteStufe) return `${info.stufenName}: voll ausgebaut`;
+  return `Bauschild: ${info.naechsteStufe.name} für ${gold(info.naechsteStufe.preis)} – Bauplan`;
 }
 
 export function aufbauenHof(k: RaumKontext, v: Variante): Szene {
@@ -69,7 +67,7 @@ export function aufbauenHof(k: RaumKontext, v: Variante): Szene {
     objekte.push({
       art: 'bild', id: `bauplatz-${p.anker}`, anker: p.anker, bild: 'hof/bauplatz', x: a.x, y: a.y, b: a.b ?? 92,
       schatten: { breite: 0.8, hoehe: 0.3, deckung: 0.35 },
-      hotspot: { text: `Bauplatz: ${p.name} (folgt im Kern-1.0)`, aktion: fenster({ art: 'bauplatz', name: p.name, text: p.text }), zeiger: 'ansehen' },
+      hotspot: { text: `Bauplatz: ${p.name} – ansehen`, aktion: fenster({ art: 'bauplatz', name: p.name, text: p.text }), zeiger: 'ansehen' },
     });
   }
 
@@ -83,7 +81,7 @@ export function aufbauenHof(k: RaumKontext, v: Variante): Szene {
       pose: waehlePose({ id: d.id, erschoepfung: d.erschoepfung, stimmung: d.stimmung, lebensphase: lebensphase(d, s.woche) }, { woche: s.woche, ort: 'wiese' }),
       massstab: v.weltmassstab * (a.tiefe ?? 1), spiegeln: i % 2 === 1,
       schatten: { breite: 0.7, hoehe: 0.14, deckung: 0.4 },
-      hotspot: { text: `${kurzname(d)} genießt den Ruhestand auf der Sonnenwiese – besuchen`, aktion: zumRaum('box', d.id), zeiger: 'ansehen' },
+      hotspot: { text: `${kurzname(d)} im Ruhestand – besuchen`, aktion: zumRaum('box', d.id), zeiger: 'ansehen' },
     });
   }
   flaechen.push({
@@ -110,7 +108,7 @@ export function aufbauenHof(k: RaumKontext, v: Variante): Szene {
     objekte.push({
       art: 'drache', id: `liebling-${liebling.id}`, anker: 'liebling', drachenId: liebling.id, aussehen: drachenAussehen(s, liebling.id), x: a.x, y: a.y,
       pose: 'stehend', massstab: v.weltmassstab * (a.tiefe ?? 1), schatten: { breite: 0.6, hoehe: 0.14, deckung: 0.4 },
-      hotspot: { text: `${kurzname(liebling)} (${artVon(liebling)}, Seelenband) begleitet dich – zur Box`, aktion: zumRaum('box', liebling.id), zeiger: 'ansehen' },
+      hotspot: { text: `${kurzname(liebling)} begleitet dich – zur Box`, aktion: zumRaum('box', liebling.id), zeiger: 'ansehen' },
     });
   }
 
@@ -124,10 +122,10 @@ export function aufbauenHof(k: RaumKontext, v: Variante): Szene {
     });
   }
 
-  flaechen.push({ id: 'tor', punkte: flaeche(v, 'tor'), hotspot: { text: 'Weg zur Stadt mit Markt und Anschlagbrett', aktion: zumRaum('stadt'), zeiger: 'gehen' } });
+  flaechen.push({ id: 'tor', punkte: flaeche(v, 'tor'), hotspot: { text: 'Zur Stadt', aktion: zumRaum('stadt'), zeiger: 'gehen' } });
 
   return {
-    ...grundSzene('hof', v, s, `Gestüt ${s.gestuet.name}`, 'Willkommen im Gestüt. Klicke auf ein Gebäude, um es zu betreten.'),
+    ...grundSzene('hof', v, s, `Gestüt ${s.gestuet.name}`, 'Klicke auf ein Gebäude, um hineinzugehen.'),
     objekte, flaechen, schilder,
   };
 }

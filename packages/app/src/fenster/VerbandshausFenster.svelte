@@ -8,6 +8,7 @@
   } from '@drachen/kern';
   import Fenster from './Fenster.svelte';
   import Portraet from './Portraet.svelte';
+  import Info from '../lib/komponenten/Info.svelte';
   import Piktogramm from '../lib/komponenten/Piktogramm.svelte';
   import { spiel } from '../lib/spiel.svelte.ts';
   import { oberflaeche } from '../lib/oberflaeche.svelte.ts';
@@ -24,16 +25,16 @@
   const k = $derived(kalender(s.woche));
 
   const WEGE = $derived<{ titel: string; text: string; zeichen: string; fenster: FensterAuftrag }[]>([
-    { titel: 'Deckkatalog', zeichen: 'herz', fenster: { art: 'deckkatalog' }, text: `${katalog.length} Deckrüden für ${JAHRESZEIT_NAMEN[k.jahreszeit]}, ${frei} noch frei · Rückdeckungen: ${Math.max(0, RUECKDECKUNG.jeJahr - rueckdeckungenImJahr(s))} von ${RUECKDECKUNG.jeJahr} übrig` },
-    { titel: 'Farbschläge anmelden', zeichen: 'farbe', fenster: { art: 'farbschlag' }, text: anmeldbar > 0 ? `${anmeldbar} nach deinem Wissen anmeldbar!` : anerkannt > 0 ? `${anerkannt} anerkannt` : 'Fortschritt zu jeder möglichen Ausprägung' },
-    { titel: 'Standardtafel', zeichen: 'stern', fenster: { art: 'standardtafel' }, text: 'der Idealdrache jeder Art und dein Vergleich' },
-    { titel: 'Register: Zuchtbuch', zeichen: 'buch', fenster: { art: 'zuchtbuch', reiter: 'eingetragen' }, text: `${eingetragen} von ${ZUCHTBUCH.plaetze} Plätzen eingetragen, ${ZUCHTBUCH.gebuehrJeJahr} Gold je Tier und Jahr` },
+    { titel: 'Deckkatalog', zeichen: 'herz', fenster: { art: 'deckkatalog' }, text: `${JAHRESZEIT_NAMEN[k.jahreszeit]}: ${frei} von ${katalog.length} Deckrüden frei · ${Math.max(0, RUECKDECKUNG.jeJahr - rueckdeckungenImJahr(s))} Rückdeckungen übrig` },
+    { titel: 'Farbschläge', zeichen: 'farbe', fenster: { art: 'farbschlag' }, text: anmeldbar > 0 ? `${anmeldbar} anmeldbar` : anerkannt > 0 ? `${anerkannt} anerkannt` : 'noch keiner anmeldbar' },
+    { titel: 'Standardtafel', zeichen: 'stern', fenster: { art: 'standardtafel' }, text: 'Idealdrache jeder Art' },
+    { titel: 'Zuchtbuch', zeichen: 'buch', fenster: { art: 'zuchtbuch', reiter: 'eingetragen' }, text: `${eingetragen} von ${ZUCHTBUCH.plaetze} Plätzen eingetragen` },
   ]);
 </script>
 
-<Fenster breite="breit" titel="Verbandshaus" untertitel="Züchterverband · Register und Anerkennung" onschliessen={schliessen}>
+<Fenster breite="breit" titel="Verbandshaus" onschliessen={schliessen}>
   {#snippet portraet()}<Portraet bild="portraets/verband" name="Frau Siegelmann" rolle="Schreiberin des Verbands" farbe="#3a5a3a" />{/snippet}
-  <p class="rede">„Willkommen im Verbandshaus, Gestüt {s.gestuet.name}. Hier führen wir das Register, vermitteln Deckrüden und erkennen neue Farbschläge an. Womit kann ich dienen?“</p>
+  <p class="rede">„Willkommen im Verbandshaus<Info von="verbandshaus" />, was kann ich für dich tun?“</p>
   <ul class="liste-schlicht wege">
     {#each WEGE as w (w.titel)}
       <li>

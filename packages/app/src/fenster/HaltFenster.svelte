@@ -7,6 +7,7 @@
   import { type HaltArt, haltInfo, kalender, markiereGelesen } from '@drachen/kern';
   import { untrack } from 'svelte';
   import Fenster from './Fenster.svelte';
+  import Info from '../lib/komponenten/Info.svelte';
   import Piktogramm from '../lib/komponenten/Piktogramm.svelte';
   import { spiel } from '../lib/spiel.svelte.ts';
   import { oberflaeche } from '../lib/oberflaeche.svelte.ts';
@@ -49,7 +50,7 @@
 
 <Fenster art="pergament" breite="breit" titel={info.halte.length ? 'Halt' : 'Die Zeit läuft'} untertitel="{jahreszeitName(datum.jahreszeit)}, Woche {datum.wocheImJahr}, Jahr {datum.jahr} · {untertitel}" onschliessen={schliessen}>
   {#if info.halte.length > 0}
-    <h3 class="erste">Jetzt steht an</h3>
+    <h3 class="erste">Jetzt steht an<Info von="halt" /></h3>
     <ul class="liste-schlicht anlaesse">
       {#each info.halte as h (h.schluessel)}
         {@const ziel = haltZiel(s, h)}
@@ -70,7 +71,7 @@
       {/each}
     </ul>
   {:else}
-    <p>Nichts hält die Zeit an. Mit „Weiter“ läuft sie bis zum nächsten Anlass – einem Festtag, einem Ei, dem Beginn der Jahreszeit.</p>
+    <p>Gerade hält nichts die Zeit an<Info von="weiter" />.</p>
   {/if}
 
   {#if bericht}
@@ -93,7 +94,7 @@
       <span class="abzeichen see">In der Truhe {formatGold(s.gestuet.geld)}</span>
     </p>
   {:else if brief}
-    <p class="klein leise">Der Bericht über den Zeitraum liegt in der Post: „{brief.betreff}“.</p>
+    <p class="klein leise">Der Bericht liegt in der Post.</p>
   {/if}
 
   {#snippet fuss()}

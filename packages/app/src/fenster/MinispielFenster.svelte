@@ -58,7 +58,7 @@
     {#snippet fuss()}<button class="knopf leise" type="button" onclick={schliessen}>Später antreten</button>{/snippet}
   </Fenster>
 {:else if fest}
-  <Fenster titel="Start" breite="schmal" onschliessen={schliessen}><p>Diesen Start führt das Personal ({fest.personal?.name ?? 'Stallbursche'}). Selbst führen kannst du ihn am Anschlagbrett.</p></Fenster>
+  <Fenster titel="Start" breite="schmal" onschliessen={schliessen}><p>{fest.personal?.name ?? 'Das Personal'} führt diesen Start.</p></Fenster>
 {:else}
   <Fenster titel="Start" breite="schmal" onschliessen={schliessen}><p>Dieser Start ist nicht mehr offen.</p></Fenster>
 {/if}

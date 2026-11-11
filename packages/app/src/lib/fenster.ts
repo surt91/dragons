@@ -68,7 +68,9 @@ export type FensterAuftrag =
   | { art: 'notizbuch'; reiter?: 'notizbuch' | 'ahnen' }
   | { art: 'sonnenwiese' }
   | { art: 'menue' }
-  | { art: 'einstieg' };
+  | { art: 'einstieg' }
+  /** Handbuch: alle Erklärungen des Katalogs nach Themen, optional bei einem Eintrag aufgeschlagen. */
+  | { art: 'handbuch'; eintrag?: string };
 
 export type FensterArt = FensterAuftrag['art'];
 
@@ -118,6 +120,7 @@ export function fensterAusText(text: string): FensterAuftrag | null {
     case 'technik': return wert ? { art, drachenId: wert } : null;
     case 'ergebnis': return wert ? { art, festtagId: wert } : null;
     case 'weiterFragen': return { art, einzel: wert === 'einzel' };
+    case 'handbuch': return wert ? { art, eintrag: wert } : { art };
     case 'standardtafel': return { art, ...(wert ? { artId: wert as ArtId } : {}), ...(zusatz ? { drachenId: zusatz } : {}) };
     case 'paarung': return { art, ...(wert ? { mutter: wert } : {}), ...(zusatz ? { vater: zusatz } : {}) };
     case 'notizbuch': return { art, ...(wert === 'ahnen' ? { reiter: 'ahnen' as const } : {}) };

@@ -2,6 +2,7 @@
 <script lang="ts">
   import { baueAus, gebaeudeInfo, pruefeRuhestand, ruhestaendler, schickeInRuhestand, stallDrachen } from '@drachen/kern';
   import Fenster from './Fenster.svelte';
+  import Info from '../lib/komponenten/Info.svelte';
   import Aktionsknopf from '../lib/komponenten/Aktionsknopf.svelte';
   import DrachenBild from '../lib/komponenten/DrachenBild.svelte';
   import { spiel } from '../lib/spiel.svelte.ts';
@@ -17,9 +18,9 @@
 </script>
 
 <Fenster titel={info.stufenName} untertitel="{alte.length} von {info.kapazitaet} Plätzen" onschliessen={schliessen}>
-  <p>Alte Drachen brauchen keine Box mehr. Auf der Sonnenwiese geben sie als Mentoren Bindung und Trainingseifer an die Jungen weiter.</p>
+  <p class="klein">Hier leben deine Drachen im Ruhestand<Info von="ruhestand" />.</p>
   {#if alte.length === 0}
-    <p class="leise">Noch genießt niemand den Ruhestand. Ab etwa 8 Jahren dürfen Drachen hierher.</p>
+    <p class="leise">Noch niemand im Ruhestand.</p>
   {:else}
     <ul class="liste-schlicht">
       {#each alte as d (d.id)}
@@ -44,7 +45,7 @@
   {#snippet fuss()}
     {#if info.naechsteStufe}
       <Aktionsknopf grund={info.ausbauGrund} onclick={() => spiel.tue((st) => baueAus(st, 'sonnenwiese'), `${info.naechsteStufe?.name} angelegt.`)}>
-        Ausbau: {info.naechsteStufe.name} ({formatGold(info.naechsteStufe.preis)})
+        Ausbauen · {formatGold(info.naechsteStufe.preis)}
       </Aktionsknopf>
     {/if}
     <button class="knopf leise" type="button" onclick={schliessen}>Schließen</button>

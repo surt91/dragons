@@ -11,21 +11,21 @@ import { type GeraetId, type WissenschaftlerFach, GERAETE, belegteStellplaetze, 
 import { fenster, zumRaum } from '../lib/fenster.ts';
 import { gibtBild } from './bilder.ts';
 import { LABOR_VARIANTEN } from './daten/labor.ts';
-import { anker, ankerRechteck, anzahl, flaeche, gold, grundSzene } from './hilfen.ts';
+import { anker, ankerRechteck, anzahl, flaeche, grundSzene } from './hilfen.ts';
 import type { Flaeche, Objekt, RaumDef, RaumKontext, Schild, Szene, Variante } from './typen.ts';
 
 export type LaborGeraet = Exclude<GeraetId, 'schierlampe'>;
 
 /** Bild und Kurzbeschreibung je Laborgerät (Spike-Bilder; der Blutprobenkasten fehlt noch). */
 export const LABOR_GERAETE: Readonly<Record<LaborGeraet, { bild: string; aktion: string }>> = {
-  messstand: { bild: 'labor/messstand', aktion: 'exakte Werte aller Drachen' },
+  messstand: { bild: 'labor/messstand', aktion: 'Werte messen' },
   pigmentprisma: { bild: 'labor/pigmentprisma', aktion: 'Farbgene ansehen' },
-  blutprobenkasten: { bild: 'labor/blutprobenkasten', aktion: 'Trägerstatus für Erbkrankheiten' },
-  erbfolgeAbakus: { bild: 'labor/abakus', aktion: 'Prognose für eine Verpaarung' },
+  blutprobenkasten: { bild: 'labor/blutprobenkasten', aktion: 'Erbkrankheiten prüfen' },
+  erbfolgeAbakus: { bild: 'labor/abakus', aktion: 'Nachwuchs vorhersagen' },
   // noch ohne Bild: die Bühne zeichnet einen Platzhalter, bis `labor/<gerät>` im Manifest liegt
-  knochenleuchte: { bild: 'labor/knochenleuchte', aktion: 'Potenzial der Leistungsattribute' },
+  knochenleuchte: { bild: 'labor/knochenleuchte', aktion: 'Potenzial ansehen' },
   musterlinse: { bild: 'labor/musterlinse', aktion: 'Mustergene ansehen' },
-  skelettspiegel: { bild: 'labor/skelettspiegel', aktion: 'Bauplan- und Kopfgene ansehen' },
+  skelettspiegel: { bild: 'labor/skelettspiegel', aktion: 'Körperbau ansehen' },
 };
 
 /** Bild je Fachgebiet; solange `labor/talentspaeher` fehlt, steht der Farbkundler aus dem Spike stellvertretend da. */
@@ -92,7 +92,7 @@ export function aufbauenLabor(k: RaumKontext, v: Variante): Szene {
       flaechen.push({
         id: `frei-${g}`, punkte: ankerRechteck(a, Math.max(120, b), h),
         hotspot: {
-          text: `Freier Stellplatz – ${geraet.name} aufstellen (${gold(geraet.preis)}, ${geraet.stellplaetze} ${geraet.stellplaetze === 1 ? 'Stellplatz' : 'Stellplätze'})`,
+          text: `Freier Stellplatz – ${geraet.name} kaufen`,
           aktion: fenster({ art: 'geraet', geraet: g }), zeiger: 'benutzen',
         },
       });
@@ -118,15 +118,15 @@ export function aufbauenLabor(k: RaumKontext, v: Variante): Szene {
   const geraete = s.geraete.filter((g) => g !== 'schierlampe').length;
   flaechen.push({
     id: 'geraete', punkte: flaeche(v, 'geraete'),
-    hotspot: { text: `${GERAETE_ORT[v.id] ?? 'Laborplan'}: ${anzahl(geraete, 'Gerät', 'Geräte')}, ${belegt} von ${info.kapazitaet} Stellplätzen belegt – Geräte und Ausbau`, aktion: fenster({ art: 'geraete' }), zeiger: 'ansehen' },
+    hotspot: { text: `${GERAETE_ORT[v.id] ?? 'Laborplan'}: ${anzahl(geraete, 'Gerät', 'Geräte')} – Labortafel`, aktion: fenster({ art: 'geraete' }), zeiger: 'ansehen' },
   });
 
-  flaechen.push({ id: 'regal', punkte: flaeche(v, 'regal'), hotspot: { text: 'Archivregal – Zuchtbuch und Stammbäume der Linie', aktion: fenster({ art: 'zuchtbuch' }), zeiger: 'benutzen' } });
+  flaechen.push({ id: 'regal', punkte: flaeche(v, 'regal'), hotspot: { text: 'Archivregal – Zuchtbuch', aktion: fenster({ art: 'zuchtbuch' }), zeiger: 'benutzen' } });
   flaechen.push({ id: 'ausgang', punkte: flaeche(v, 'ausgang'), hotspot: { text: 'Hinaus zur Übersicht', aktion: zumRaum('hof'), zeiger: 'gehen' } });
 
   return {
     ...grundSzene('labor', v, s, `${info.stufenName} · ${belegt} von ${info.kapazitaet} Stellplätzen`,
-      'Das Labor: Jedes Gerät macht einen Teil der Gene sichtbar. Klicke auf ein Gerät oder einen freien Platz.'),
+      'Klicke auf ein Gerät oder einen freien Stellplatz.'),
     objekte, flaechen, schilder,
   };
 }

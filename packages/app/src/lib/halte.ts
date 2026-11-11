@@ -90,9 +90,9 @@ export function rueckfragen(stand: Spielstand): Rueckfrage[] {
       const selbst = offenerSelbstStart(stand, h.festtagId);
       const start = selbst !== null ? stand.wettbewerb.offeneStarts.find((x) => x.id === selbst) : undefined;
       if (start) {
-        liste.push({ halt: h, text: `Den Start von ${name(stand, start.drachenId)} wolltest du selbst führen – sonst übernimmt ihn das Personal (ohne Bindung).` });
+        liste.push({ halt: h, text: `Dein Start mit ${name(stand, start.drachenId)} ist noch offen.` });
       } else if (nennungen(stand, h.festtagId).starts.length === 0) {
-        liste.push({ halt: h, text: 'Heute ist Festtag, und noch ist kein Drache genannt.' });
+        liste.push({ halt: h, text: 'Festtag, und noch kein Drache genannt.' });
       }
     }
   }

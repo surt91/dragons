@@ -8,14 +8,13 @@
  * Einzelbilder, die weich flackern; bei „wenig Bewegung“ ruhig), das Thermometer mit gemaltem Gehäuse und einer
  * gemalten Säule, die bis zur Temperatur sichtbar ist. Schlüpflinge folgen der Raumklasse `brut` (drachenmassstab.ts).
  */
-import { BRUT, GERAETE, eiAussehen, gebaeudeInfo, gebaeudeStufe, kinderstubeInfo, unterbringung } from '@drachen/kern';
+import { BRUT, eiAussehen, gebaeudeInfo, gebaeudeStufe, kinderstubeInfo, unterbringung } from '@drachen/kern';
 import { fenster, zumRaum } from '../lib/fenster.ts';
 import { gibtBild } from './bilder.ts';
 import { BRUTHAUS_VARIANTEN } from './daten/bruthaus.ts';
 import {
-  anker, ankerRechteck, ankerReihe, anzahl, drachenAussehen, flaeche, gold, grundSzene, kurzname, massstabFuer, requisite,
+  anker, ankerRechteck, ankerReihe, anzahl, drachenAussehen, flaeche, grundSzene, kurzname, massstabFuer, requisite,
 } from './hilfen.ts';
-import { posenText } from './posen.ts';
 import { drachenPose } from './stall.ts';
 import type { Flaeche, Objekt, RaumDef, RaumKontext, Schild, Szene, Variante } from './typen.ts';
 
@@ -79,8 +78,8 @@ export function aufbauenBruthaus(k: RaumKontext, v: Variante): Szene {
       flaechen.push({
         id: `nest-${i + 1}`, punkte: ankerRechteck(a, b, h),
         hotspot: u.gelagerteEier.length > 0
-          ? { text: 'Leeres Nest – ein Ei aus der Eierkiste ausbrüten', aktion: fenster({ art: 'eierkiste' }), zeiger: 'benutzen' }
-          : { text: 'Leeres Nest – neue Eier gibt es über das Paarungsbuch', aktion: fenster({ art: 'paarung' }), zeiger: 'ansehen' },
+          ? { text: 'Leeres Nest – Ei aus der Eierkiste', aktion: fenster({ art: 'eierkiste' }), zeiger: 'benutzen' }
+          : { text: 'Leeres Nest – zum Paarungsbuch', aktion: fenster({ art: 'paarung' }), zeiger: 'ansehen' },
       });
     } else if (belegt.art === 'ei') {
       const ei = s.eier[belegt.id];
@@ -97,14 +96,14 @@ export function aufbauenBruthaus(k: RaumKontext, v: Variante): Szene {
         art: 'drache', id: `drache-${d.id}`, anker: `nest-${i + 1}`, drachenId: d.id, aussehen: drachenAussehen(s, d.id), pose, x: a.x, y: einstreu, z: a.y,
         massstab: massstabFuer(v, d, a), ausrichten: 'mitte', schatten: false,
         hotspot: d.benannt
-          ? { text: `Schlüpfling ${d.rufname} ${posenText(pose)} – ansehen`, aktion: zumRaum('box', d.id), zeiger: 'ansehen' }
-          : { text: `${kurzname(d)} ${posenText(pose)} – Namen geben`, aktion: fenster({ art: 'name', drachenId: d.id }), zeiger: 'benutzen' },
+          ? { text: `Schlüpfling ${d.rufname} – ansehen`, aktion: zumRaum('box', d.id), zeiger: 'ansehen' }
+          : { text: `${kurzname(d)} – Namen geben`, aktion: fenster({ art: 'name', drachenId: d.id }), zeiger: 'benutzen' },
       });
       schilder.push({
         id: `schild-${d.id}`, x: a.x, y: a.y + 22, text: d.benannt ? d.rufname : 'Namen geben', art: d.benannt ? 'messing' : 'leer',
         hotspot: d.benannt
           ? { text: `${d.rufname} – Steckbrief`, aktion: fenster({ art: 'steckbrief', drachenId: d.id }), zeiger: 'ansehen' }
-          : { text: `${kurzname(d)} braucht einen Namen`, aktion: fenster({ art: 'name', drachenId: d.id }), zeiger: 'benutzen' },
+          : { text: `${kurzname(d)} – Namen geben`, aktion: fenster({ art: 'name', drachenId: d.id }), zeiger: 'benutzen' },
       });
     }
   });
@@ -164,13 +163,13 @@ export function aufbauenBruthaus(k: RaumKontext, v: Variante): Szene {
     objekte.push({
       art: 'bild', id: 'schierlampe', anker: 'schierlampe', bild: 'labor/schierlampe', x: sl.x, y: sl.y, h: sl.h ?? 175,
       schatten: { breite: 1.05, hoehe: 0.16, deckung: 0.55, schlag: { stauchung: 0.16, scher: 62, weich: 2.5, deckung: 0.55 } },
-      hotspot: { text: 'Schierlampe: Blick ins Ei – Geschlecht, Vitalität, Element', aktion: fenster({ art: 'geraet', geraet: 'schierlampe' }), zeiger: 'benutzen' },
+      hotspot: { text: 'Schierlampe – Eier ansehen', aktion: fenster({ art: 'geraet', geraet: 'schierlampe' }), zeiger: 'benutzen' },
     });
   } else {
     objekte.push({ art: 'requisit', id: 'schierlampe-frei', anker: 'schierlampe', x: sl.x, y: sl.y, b: 110, h: 26, requisit: { typ: 'staubumriss' }, schatten: false });
     flaechen.push({
       id: 'schierlampe-frei', punkte: ankerRechteck(sl, 150, sl.h ?? 175),
-      hotspot: { text: `Freier Platz auf dem Bord – Schierlampe kaufen (${gold(GERAETE.schierlampe.preis)})`, aktion: fenster({ art: 'geraet', geraet: 'schierlampe' }), zeiger: 'benutzen' },
+      hotspot: { text: `Freies Bord – Schierlampe kaufen`, aktion: fenster({ art: 'geraet', geraet: 'schierlampe' }), zeiger: 'benutzen' },
     });
   }
 
@@ -189,14 +188,14 @@ export function aufbauenBruthaus(k: RaumKontext, v: Variante): Szene {
       art: 'drache', id: `drache-${d.id}`, anker: `kinderstube-${i + 1}`, drachenId: d.id, aussehen: drachenAussehen(s, d.id), pose, x: a.x, y: a.y,
       massstab: massstabFuer(v, d, a), ausrichten: 'mitte', schatten: { breite: 0.9, hoehe: 0.12, deckung: 0.35 },
       hotspot: {
-        text: `${kurzname(d)} in der Kinderstube ${posenText(pose)}${t?.entscheidungFaellig ? ' – erwachsen, Entscheidung fällig' : t ? ` – noch ${anzahl(t.wochenBisErwachsen, 'Woche', 'Wochen')} bis erwachsen` : ''}`,
+        text: `${kurzname(d)} in der Kinderstube – ${t?.entscheidungFaellig ? 'Entscheidung fällig' : 'ansehen'}`,
         aktion: fenster({ art: 'kinderstube', drachenId: d.id }), zeiger: 'ansehen',
       },
     });
   });
   const bewohner = ks.tiere.map((t) => kurzname(s.drachen[t.drachenId]!)).join(', ');
   const ksHotspot = {
-    text: `Kinderstube: ${ks.tiere.length ? bewohner : 'leer'}${faellig ? ' – erwachsen, Entscheidung fällig' : ''} (${ks.tiere.length} von ${ks.plaetze} ${ks.plaetze === 1 ? 'Platz' : 'Plätzen'})`,
+    text: `Kinderstube: ${ks.tiere.length} von ${ks.plaetze} ${ks.plaetze === 1 ? 'Platz' : 'Plätzen'} belegt – ${faellig ? 'Entscheidung fällig' : 'ansehen'}`,
     aktion: fenster({ art: 'kinderstube' }), zeiger: 'ansehen' as const,
   };
   schilder.push({
@@ -209,7 +208,7 @@ export function aufbauenBruthaus(k: RaumKontext, v: Variante): Szene {
 
   const info = gebaeudeInfo(s, 'bruthaus');
   return {
-    ...grundSzene('bruthaus', v, s, `${info.stufenName} · ${t} °C`, 'Das Bruthaus: Klicke auf ein Ei, das Thermometer, das Paarungsbuch oder die Kinderstube.'),
+    ...grundSzene('bruthaus', v, s, `${info.stufenName} · ${t} °C`, 'Klicke auf ein Ei, Thermometer oder Paarungsbuch.'),
     objekte, flaechen, schilder,
   };
 }

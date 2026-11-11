@@ -5,6 +5,7 @@
 <script lang="ts">
   import { ZUCHTBUCH, freieZuchtbuchPlaetze, pruefeEintragung, trageInZuchtbuchEin, zuchtbuch } from '@drachen/kern';
   import Aktionsknopf from '../lib/komponenten/Aktionsknopf.svelte';
+  import Info from '../lib/komponenten/Info.svelte';
   import Piktogramm from '../lib/komponenten/Piktogramm.svelte';
   import { spiel } from '../lib/spiel.svelte.ts';
   import { ersatzVorschlag, ortText } from '../lib/zucht.ts';
@@ -34,19 +35,19 @@
 
 <div class="eintrag" class:klein>
   {#if voll}
-    <p class="klein voll">
-      <Piktogramm name="warnung" />
-      <span>Das Zuchtbuch ist voll ({ZUCHTBUCH.plaetze} von {ZUCHTBUCH.plaetze}). Ein neuer Eintrag löst <strong>{ersatzName || 'einen älteren Eintrag'}</strong> ab.</span>
-    </p>
+    <p class="klein voll"><Piktogramm name="warnung" /> <span>Das Zuchtbuch ist voll.<Info von="zuchtbuchVoll" /></span></p>
     <label class="feld klein"><span>Dafür weicht</span>
       <select value={ersetzt} onchange={(e) => (wahl = e.currentTarget.value)}>
         {#each eingetragene as e (e.id)}<option value={e.id}>{e.rufname} – {ortText(e).kurz}, {alterText(e.alterWochen)}{e.rueckdecker ? ', Rückdecker' : ''}{e.lebt ? '' : ', verabschiedet'}</option>{/each}
       </select>
     </label>
   {/if}
-  <Aktionsknopf art={klein ? 'klein' : ''} grund={pruefeEintragung(s, drachenId, ersetzt)} onclick={eintragen}>
-    <Piktogramm name="buch" /> Ins Zuchtbuch ({ZUCHTBUCH.gebuehrJeJahr} Gold im Jahr)
-  </Aktionsknopf>
+  <span class="knopfzeile">
+    <Aktionsknopf art={klein ? 'klein' : ''} grund={pruefeEintragung(s, drachenId, ersetzt)} onclick={eintragen}>
+      <Piktogramm name="buch" /> Ins Zuchtbuch
+    </Aktionsknopf>
+    <span class="klein leise">{ZUCHTBUCH.gebuehrJeJahr} Gold im Jahr<Info von="jahresbeitrag" /></span>
+  </span>
 </div>
 
 <style>
@@ -60,6 +61,12 @@
     gap: 0.4rem;
     align-items: flex-start;
     margin: 0;
+  }
+  .knopfzeile {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.3rem 0.6rem;
+    align-items: baseline;
   }
   .feld {
     display: flex;

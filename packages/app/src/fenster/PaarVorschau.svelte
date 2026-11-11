@@ -6,19 +6,20 @@
   import type { Verpaarungsvorschau } from '@drachen/kern';
   import { formatAnteil, formatGold } from '../lib/texte.ts';
   import { inzuchtStufe } from '../lib/zucht.ts';
+  import Info from '../lib/komponenten/Info.svelte';
 
   let { vorschau }: { vorschau: Verpaarungsvorschau } = $props();
   const KREUZUNG: Record<string, string> = { gleich: 'gleiche Art', nah: 'nah verwandt', mittel: 'mittel verwandt', fern: 'fern verwandt', ritual: 'nur mit Ritual' };
-  const PARTNER = { eigen: 'eigenes Männchen', rueckdeckung: 'Rückdeckung aus dem Zuchtbuch', deckrued: 'Deckrüde des Verbands' } as const;
+  const PARTNER = { eigen: 'eigenes Männchen', rueckdeckung: 'Rückdeckung', deckrued: 'Deckrüde' } as const;
   const iz = $derived(inzuchtStufe(vorschau.inzucht));
 </script>
 
 <dl class="vorschau">
-  <div><dt>Verwandtschaft der Arten</dt><dd>{KREUZUNG[vorschau.kreuzbarkeit.stufe] ?? vorschau.kreuzbarkeit.stufe}{vorschau.kreuzbarkeit.elementGegensatz ? ' (gegensätzliche Elemente)' : ''}</dd></div>
+  <div><dt>Verwandtschaft<Info von="kreuzbarkeit" /></dt><dd>{KREUZUNG[vorschau.kreuzbarkeit.stufe] ?? vorschau.kreuzbarkeit.stufe}{vorschau.kreuzbarkeit.elementGegensatz ? ', gegensätzliche Elemente' : ''}</dd></div>
   <div><dt>Chance auf ein Gelege</dt><dd>{formatAnteil(vorschau.gelegeChance)}</dd></div>
   <div><dt>Eier je Gelege</dt><dd>{vorschau.eier.min === vorschau.eier.max ? vorschau.eier.min : `${vorschau.eier.min}–${vorschau.eier.max}`}</dd></div>
-  <div class:warnung={iz.stufe === 'hoch' || iz.stufe === 'sehrHoch'}><dt>Inzucht der Jungen</dt><dd>{formatAnteil(vorschau.inzucht)} ({iz.text})</dd></div>
-  <div><dt>Partner</dt><dd>{vorschau.partner ? PARTNER[vorschau.partner] : '–'}{vorschau.gebuehr > 0 ? `, ${formatGold(vorschau.gebuehr)} bei einem Gelege` : ''}</dd></div>
+  <div class:warnung={iz.stufe === 'hoch' || iz.stufe === 'sehrHoch'}><dt>Inzucht der Jungen<Info von="inzucht" /></dt><dd>{formatAnteil(vorschau.inzucht)}, {iz.text}</dd></div>
+  <div><dt>Partner</dt><dd>{vorschau.partner ? PARTNER[vorschau.partner] : '–'}{vorschau.gebuehr > 0 ? ` · ${formatGold(vorschau.gebuehr)} bei Gelege` : ''}</dd></div>
 </dl>
 
 <style>

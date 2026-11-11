@@ -4,6 +4,7 @@
 <script lang="ts">
   import { type GebaeudeId, baueAus, gebaeudeInfo } from '@drachen/kern';
   import Fenster from './Fenster.svelte';
+  import Info from '../lib/komponenten/Info.svelte';
   import Aktionsknopf from '../lib/komponenten/Aktionsknopf.svelte';
   import Piktogramm from '../lib/komponenten/Piktogramm.svelte';
   import { gibtBild } from '../raeume/bilder.ts';
@@ -39,17 +40,17 @@
       <div class="pfeil" aria-hidden="true"><Piktogramm name="pfeilRechts" groesse="2rem" /></div>
       <div class="stufe naechste">
         {#if gibtBild(bildNaechst)}<img src={bildUrl(bildNaechst)} alt="" />{:else}<div class="bild-folgt">Bild folgt</div>{/if}
-        <h3>Ausbau: {info.naechsteStufe.name}</h3>
+        <h3>Ausbau<Info von="ausbau" />: {info.naechsteStufe.name}</h3>
         <p>{info.naechsteStufe.beschreibung}</p>
         {#if info.einheit}<p class="klein">{info.naechsteStufe.kapazitaet} {info.einheit}</p>{/if}
         <p><strong>{formatGold(info.naechsteStufe.preis)}</strong></p>
       </div>
     {/if}
   </div>
-  {#if !info.naechsteStufe}<p class="hinweis"><Piktogramm name="haken" /> <span>{info.name} ist voll ausgebaut.</span></p>{/if}
+  {#if !info.naechsteStufe}<p><Piktogramm name="haken" /> {info.name} ist voll ausgebaut.</p>{/if}
   {#snippet fuss()}
     {#if info.naechsteStufe}
-      <Aktionsknopf grund={info.ausbauGrund} onclick={bauen}><Piktogramm name="plus" /> Ausbauen ({formatGold(info.naechsteStufe.preis)})</Aktionsknopf>
+      <Aktionsknopf grund={info.ausbauGrund} onclick={bauen}><Piktogramm name="plus" /> Ausbauen</Aktionsknopf>
     {/if}
     <button class="knopf leise" type="button" onclick={schliessen}>Schließen</button>
   {/snippet}

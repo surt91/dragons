@@ -1,8 +1,5 @@
 /** Kleine Hilfen für Fenster-Inhalte (rein). */
-import {
-  COACH, FACHGEBIETE, GERAETE, type Personal, type PersonalKandidat, SPANNE_JE_STUFE,
-} from '@drachen/kern';
-import { formatP } from '../lib/format.ts';
+import { FACHGEBIETE, GERAETE, type Personal, type PersonalKandidat } from '@drachen/kern';
 import { gibtBild } from '../raeume/bilder.ts';
 import { WISSENSCHAFTLER_BILD } from '../raeume/labor.ts';
 
@@ -20,20 +17,20 @@ export function rolleText(p: PersonArt): string {
   return p.fach ? FACHGEBIETE[p.fach].name : 'Wissenschaft';
 }
 
+/** Was eine Person tut, in einem kurzen Satz (die Regel dahinter erklärt der Katalog: `coach`, `wissenschaftler`). */
 export function wirkungText(p: PersonArt): string {
   if (p.rolle === 'coach') {
-    const fuer = p.disziplin === 'alle' ? 'alle Disziplinen' : p.disziplin === 'rennen' ? 'Rennen' : 'Schauen';
-    return `Übernimmt Starts für ${fuer} mit p ≈ ${formatP(COACH.pBasis + COACH.pJeSkill * p.stufe)} (Skill ${p.stufe}) und trainiert nach Plan.`;
+    const fuer = p.disziplin === 'alle' ? 'in Schau und Rennen' : p.disziplin === 'rennen' ? 'im Rennen' : 'in der Schau';
+    return `Führt deine Starts ${fuer} und trainiert nach Plan.`;
   }
   const fach = p.fach ? FACHGEBIETE[p.fach] : undefined;
   if (!fach) return '';
   const geraet = GERAETE[fach.deckt].name;
-  const genau = p.stufe >= 3 ? 'exakt wie das Gerät' : `als Spanne (Breite ${SPANNE_JE_STUFE[p.stufe]?.attribut ?? '?'} Punkte bei Werten)`;
-  return `Zeigt, was der ${geraet} zeigt – ${genau}.`;
+  return `Zeigt, was der ${geraet} zeigt, ${p.stufe >= 3 ? 'genau' : 'als Spanne'}.`;
 }
 
 export function stufeText(p: Pick<PersonalKandidat, 'rolle' | 'stufe'>): string {
-  return p.rolle === 'coach' ? `Skill ${p.stufe} von 10` : `Stufe ${p.stufe} von 3 (${['', 'Anfänger', 'Geselle', 'Experte'][p.stufe] ?? ''})`;
+  return p.rolle === 'coach' ? `Können ${p.stufe} von 10` : `${['', 'Anfänger', 'Geselle', 'Experte'][p.stufe] ?? 'Stufe'}, Stufe ${p.stufe} von 3`;
 }
 
 /**

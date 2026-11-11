@@ -16,11 +16,12 @@
   } from '@drachen/kern';
   import Fenster from './Fenster.svelte';
   import Aktionsknopf from '../lib/komponenten/Aktionsknopf.svelte';
+  import Info from '../lib/komponenten/Info.svelte';
   import Piktogramm from '../lib/komponenten/Piktogramm.svelte';
   import DrachenBild from '../lib/komponenten/DrachenBild.svelte';
   import { spiel } from '../lib/spiel.svelte.ts';
   import { oberflaeche } from '../lib/oberflaeche.svelte.ts';
-  import { type Plakat, klassenText, plakatGrund, plakatVeranstaltung, plakate } from '../lib/anschlag.ts';
+  import { type Plakat, plakatGrund, plakatVeranstaltung, plakate } from '../lib/anschlag.ts';
   import { drachenAussehen, kurzname } from '../raeume/hilfen.ts';
   import { attributName, formatEins, formatGold } from '../lib/texte.ts';
 
@@ -77,7 +78,7 @@
 
   const rennText = (p: Plakat): string => {
     const r = STRECKENPROFILE[p.eintraege[0]!.veranstaltung.strecke ?? 'sprint'];
-    return `${r.name} · zählt ${Object.entries(r.gewichte).sort((a, b) => (b[1] ?? 0) - (a[1] ?? 0)).map(([k]) => attributName(k)).join(', ')}`;
+    return `zählt ${Object.entries(r.gewichte).sort((a, b) => (b[1] ?? 0) - (a[1] ?? 0)).map(([k]) => attributName(k)).join(', ')}`;
   };
   const ligaZu = (l: Liga): boolean => s.gestuet.ruf < LIGEN[l].rufMindestens;
   const dracheVon = (id: string) => s.drachen[id];
@@ -86,15 +87,15 @@
 <Fenster breite="voll" titel="Anschlagbrett" untertitel="{f.name}{f.meisterschaft ? ' (Meisterschaft)' : ''} · {brett.heute ? 'diese Woche' : `in ${wochenBis} ${wochenBis === 1 ? 'Woche' : 'Wochen'} (Woche ${f.wocheImJahr})`}" onschliessen={schliessen}>
   <div class="brett">
     <div class="haupt">
-      <p class="klein regel">
-        {#if f.meisterschaft}<span class="abzeichen glut meister"><span aria-hidden="true">★</span> Meisterschaft – Preisgeld ×1,5, der Sieger trägt den Meistertitel</span>{/if}
+      <div class="regel">
+        {#if f.meisterschaft}<span class="abzeichen glut meister"><span aria-hidden="true">★</span> Meisterschaft<Info von="meisterschaft" /></span>{/if}
         {#if brett.heute}
-          Bis zu <strong>{NENNUNGSLIMIT} Starts</strong>, je Drache einer. <strong>Einen führst du selbst</strong> (Minispiel{s.einstellungen.assistenzmodus ? ', im Assistenzmodus mit p = 0,5' : ''}) – nur er stärkt die Bindung; die anderen führt das Personal.
+          <span>Bis zu {NENNUNGSLIMIT} Starts<Info von="festtag" />, einen davon selbst geführt<Info von="selbstFuehren" />.</span>
         {:else}
-          Nennen kannst du in der Festtagswoche. Bis dahin: trainieren, eine Schauvorbereitung, eine Technik üben.
+          <span>Nennen kannst du ab Woche {f.wocheImJahr}<Info von="festtag" />.</span>
         {/if}
-        {#if f.klasse === 'art'}<br /><strong>Artklassen:</strong> Jeder Drache tritt in der Klasse seiner Art gegen seine Art an; Mischlinge starten nur in der offenen Klasse (an anderen Festtagen).{/if}
-      </p>
+        {#if s.einstellungen.assistenzmodus}<span class="abzeichen">Assistenzmodus<Info von="assistenzmodus" /></span>{/if}
+      </div>
 
       <div class="reiter" role="tablist" aria-label="Ligen">
         {#each LIGA_REIHENFOLGE as l (l)}
@@ -103,30 +104,34 @@
           </button>
         {/each}
       </div>
-      <p class="klein leise ruf">
-        Dein Ruf: {s.gestuet.ruf}. Startgebühr {formatGold(LIGEN[liga].startgebuehr)}{LIGEN[liga].nenngeldStunden ? ' (bei leerer Truhe angeschrieben)' : ''}.
-        {#if rufHinweis}<br /><Piktogramm name="stern" /> {rufHinweis}{:else}<br />Ruf für {['Siege', 'die Plätze 1 und 2', 'Podestplätze'][Math.max(0, LIGEN[liga].ruf.filter((x) => x > 0).length - 1)]} dieser Liga{LIGEN[liga].rufBis < 100 ? ` bis Ruf ${LIGEN[liga].rufBis}` : ''} – je Festtag einmal, für deinen besten Platz.{/if}
+      <p class="klein ruf">
+        <span>Liga<Info von="liga" /></span> · <span>Dein Ruf: {s.gestuet.ruf}<Info von="ruf" /></span> · <span>Startgebühr {formatGold(LIGEN[liga].startgebuehr)}<Info von="startgebuehr" /></span>
       </p>
+      {#if rufHinweis}<p class="klein ruf"><Piktogramm name="stern" /> {rufHinweis}</p>{/if}
 
       <div class="karten">
-        {#each plakateHier as p (p.schluessel)}
+        {#each plakateHier as p, pi (p.schluessel)}
           {@const dId = gewaehlt(p)}
           {@const v = plakatVeranstaltung(s, brett, p, dId)}
           {@const zugang = p.eintraege[0]!.zugang}
           {@const a = zugang ? null : aussicht(v?.id, dId)}
           {@const grund = plakatGrund(s, brett, p, dId)}
           <article class="plakat">
-            <h4><Piktogramm name={p.disziplin === 'schau' ? 'pokal' : 'wind'} /> {p.disziplin === 'schau' ? `${LIGEN[p.liga].schau}${p.artklassen ? ' – Artklassen' : ' – offene Klasse'}` : kurz(p.eintraege[0]!.veranstaltung.name)}</h4>
-            <p class="klein leise">{p.disziplin === 'schau' ? `${klassenText(p)} · zählt Standardtreue, Glanz, Symmetrie` : rennText(p)} · Preisgeld {p.eintraege[0]!.veranstaltung.preisgeld.map((x) => formatGold(x)).join(' / ')}</p>
+            <h4>
+              <Piktogramm name={p.disziplin === 'schau' ? 'pokal' : 'wind'} />
+              {#if p.disziplin === 'schau'}<span>{LIGEN[p.liga].schau}<Info von="schau" /> – {#if p.artklassen}Artklassen<Info von="artklasse" />{:else}offene Klasse<Info von="offeneKlasse" />{/if}</span>
+              {:else}<span>{kurz(p.eintraege[0]!.veranstaltung.name)}<Info von="rennen" /></span>{/if}
+            </h4>
+            <p class="klein leise">{p.disziplin === 'rennen' ? `${rennText(p)} · ` : ''}Preisgeld {p.eintraege[0]!.veranstaltung.preisgeld.join(' / ')} Gold</p>
             {#each p.genannt as g (g.startId)}
               <p class="klein"><Piktogramm name="haken" /> genannt: <strong>{dracheVon(g.drachenId) ? kurzname(dracheVon(g.drachenId)!) : g.drachenId}</strong>{p.artklassen ? ` – Artklasse ${ARTEN[f.veranstaltungen.find((x) => x.id === g.veranstaltungId)?.klasse as keyof typeof ARTEN]?.name ?? ''}` : ''}</p>
             {/each}
             {#if zugang}
               <p class="klein"><Piktogramm name="warnung" /> {zugang}</p>
             {:else if !brett.heute}
-              <p class="klein leise">Nennungen in der Festtagswoche.</p>
+              <p class="klein leise">Nennen ab Woche {f.wocheImJahr}.</p>
             {:else if drachen.length > 0 && !drachen.some((d) => plakatGrund(s, brett, p, d.id) === null)}
-              <p class="klein leise">{n.frei === 0 ? 'Alle drei Nennungen sind vergeben.' : 'Hier kann gerade kein weiterer Drache starten (Alter, Art, schon genannt oder Ruhestand).'}</p>
+              <p class="klein leise">{n.frei === 0 ? 'Alle drei Nennungen sind vergeben.' : 'Hier kann gerade kein Drache starten.'}</p>
             {:else if drachen.length > 0}
               <label class="feld"><span class="klein">Drache</span>
                 <select value={dId} onchange={(e) => (wahl[p.schluessel] = e.currentTarget.value)}>
@@ -134,21 +139,19 @@
                 </select>
               </label>
               {#if p.artklassen && v && dId}
-                <p class="klein klasse"><Piktogramm name="stern" /> {kurzname(dracheVon(dId)!)} startet in der <strong>Artklasse {ARTEN[v.klasse as keyof typeof ARTEN]?.name}</strong> – gegen {a?.gegner.length ?? 7} Drachen dieser Art.</p>
+                <p class="klein klasse"><Piktogramm name="stern" /> Startet in der <strong>Artklasse {ARTEN[v.klasse as keyof typeof ARTEN]?.name}</strong>.</p>
               {/if}
               {#if a}
                 <div class="aussicht">
                   <p class="einschaetzung">
-                    <span class="abzeichen {EINSCHAETZUNG_ART[a.einschaetzung]}"><Piktogramm name={EINSCHAETZUNG_SYMBOL[a.einschaetzung]} /> {EINSCHAETZUNG_NAMEN[a.einschaetzung]}</span>
+                    <span class="abzeichen {EINSCHAETZUNG_ART[a.einschaetzung]}"><Piktogramm name={EINSCHAETZUNG_SYMBOL[a.einschaetzung]} /> {EINSCHAETZUNG_NAMEN[a.einschaetzung]}</span>{#if pi === 0}<Info von="einschaetzung" />{/if}
                     <span>{a.text.includes(':') ? a.text.slice(a.text.indexOf(':') + 1).trim() : ''}</span>
                   </p>
                   {#if a.zahlen}
-                    <p class="klein ziffern">Basiswert {formatEins(a.zahlen.basiswert)} · Korridor {formatEins(a.zahlen.korridor.min)}–{formatEins(a.zahlen.korridor.max)}{a.zahlen.personal ? ` · mit ${a.zahlen.personal.name}: Platz ${a.zahlen.personal.platz}` : ''}</p>
-                  {:else}
-                    <p class="klein leise">Zahlen zeigt erst der Messstand im Labor.</p>
+                    <p class="klein ziffern">Basiswert {formatEins(a.zahlen.basiswert)} · Korridor {formatEins(a.zahlen.korridor.min)}–{formatEins(a.zahlen.korridor.max)}{#if pi === 0}<Info von="korridor" />{/if}{a.zahlen.personal ? ` · mit ${a.zahlen.personal.name}: Platz ${a.zahlen.personal.platz}` : ''}</p>
                   {/if}
                   {#if a.einfluesse.length > 0}<p class="klein">{a.einfluesse.map((x) => (x.text === 'unbekannte Eigenheit' ? 'eine noch unbekannte Eigenheit wirkt mit' : x.text)).join(' · ')}</p>{/if}
-                  {#if a.gestundet > 0}<p class="klein">Die Truhe ist leer: Das Nenngeld wird angeschrieben und vom Preisgeld einbehalten.</p>{/if}
+                  {#if a.gestundet > 0}<p class="klein">Leere Truhe: Die Startgebühr wird angeschrieben.</p>{/if}
                   <details class="gegner klein">
                     <summary>Gegner: {a.gegner.length} Gestüte</summary>
                     <ul>
@@ -162,11 +165,12 @@
                 <p class="klein"><Piktogramm name="warnung" /> {grund}</p>
               {/if}
               {#if v && dId}
-                <div class="reihe">
+                <div class="reihe nennen">
+                  <span class="klein"><strong>Nennen</strong><Info von="nennen" />:</span>
                   {#if a?.selbstMoeglich}
-                    <Aktionsknopf art="klein" {grund} onclick={() => nennen(v.id, dId, 'selbst')}><span aria-hidden="true">★</span> Nennen, selbst führen</Aktionsknopf>
+                    <Aktionsknopf art="klein" {grund} onclick={() => nennen(v.id, dId, 'selbst')}><span aria-hidden="true">★</span> Selbst führen</Aktionsknopf>
                   {/if}
-                  <Aktionsknopf art={a?.selbstMoeglich ? 'leise klein' : 'klein'} {grund} onclick={() => nennen(v.id, dId, 'personal')}><Piktogramm name="person" /> Nennen, {personalName(v)} führt</Aktionsknopf>
+                  <Aktionsknopf art={a?.selbstMoeglich ? 'leise klein' : 'klein'} {grund} onclick={() => nennen(v.id, dId, 'personal')}><Piktogramm name="person" /> {personalName(v)} führt</Aktionsknopf>
                 </div>
               {/if}
             {:else}
@@ -181,7 +185,7 @@
       {#if brett.heute}
         <section class="nennungen" aria-label="Deine Nennungen">
           <h3>Deine Nennungen <span class="klein leise">({n.starts.length} von {NENNUNGSLIMIT})</span></h3>
-          {#if n.starts.length === 0}<p class="leise klein">Noch niemand genannt – wähle links Liga und Drachen.</p>{/if}
+          {#if n.starts.length === 0}<p class="leise klein">Noch niemand genannt.</p>{/if}
           <ul class="liste-schlicht">
             {#each n.starts as x (x.startId)}
               {@const d = dracheVon(x.drachenId)}
@@ -200,7 +204,7 @@
                     <span class="reihe">
                       {#if x.fuehrung === 'selbst'}
                         <button class="knopf klein" type="button" onclick={() => oberflaeche.oeffne({ art: 'minispiel', startId: x.startId })}><Piktogramm name="start" /> Antreten</button>
-                        <button class="knopf leise klein" type="button" onclick={() => spiel.tue((st) => setzeFuehrung(st, x.startId, 'personal'))}>Personal führen lassen</button>
+                        <button class="knopf leise klein" type="button" onclick={() => spiel.tue((st) => setzeFuehrung(st, x.startId, 'personal'))}>Personal führt</button>
                       {:else}
                         <button class="knopf leise klein" type="button" onclick={() => spiel.tue((st) => setzeFuehrung(st, x.startId, 'selbst'))}><span aria-hidden="true">★</span> Selbst führen</button>
                       {/if}
@@ -212,11 +216,11 @@
           </ul>
           {#if offen.length > 0}
             <p class="austragen">
-              <button class="knopf moos" type="button" onclick={austragen}><Piktogramm name="start" /> {selbstOffen ? 'Starts austragen: zuerst dein Start' : 'Starts austragen'}</button>
-              <span class="klein">{selbstOffen ? 'Erst dein Minispiel, dann führt das Personal die übrigen Starts.' : 'Das Personal führt die Starts; danach siehst du alle Ergebnisse.'}</span>
+              <button class="knopf moos" type="button" onclick={austragen}><Piktogramm name="start" /> Starts austragen</button>
+              <span class="klein">{selbstOffen ? 'Zuerst spielst du deinen Start.' : 'Das Personal führt alle Starts.'}</span>
             </p>
           {:else if n.starts.length > 0}
-            <p><button class="knopf leise klein" type="button" onclick={() => oberflaeche.oeffne({ art: 'ergebnis', festtagId: f.id })}><Piktogramm name="pokal" /> Ergebnisse des Festtags</button></p>
+            <p><button class="knopf leise klein" type="button" onclick={() => oberflaeche.oeffne({ art: 'ergebnis', festtagId: f.id })}><Piktogramm name="pokal" /> Ergebnisse</button></p>
           {/if}
         </section>
       {/if}
@@ -225,10 +229,10 @@
         <h3><Piktogramm name="kalender" /> Nächste Festtage</h3>
         <ul class="liste-schlicht klein">
           {#each vorschau as x (x.id)}
-            <li><strong>in {x.woche - s.woche} Wo.</strong> (Woche {x.wocheImJahr}{kalender(x.woche).jahr !== kalender(s.woche).jahr ? `, Jahr ${x.jahr}` : ''}): {x.name} <span class="leise">· Schau {x.klasse === 'art' ? 'in Artklassen' : 'offene Klasse'}</span>{#if x.meisterschaft && !x.name.includes('Meisterschaft')} <span class="abzeichen glut"><span aria-hidden="true">★</span> Meisterschaft</span>{/if}</li>
+            <li><strong>Woche {x.wocheImJahr}{kalender(x.woche).jahr !== kalender(s.woche).jahr ? `, Jahr ${x.jahr}` : ''}:</strong> {x.name} <span class="leise">· {x.klasse === 'art' ? 'Artklassen' : 'offene Klasse'}</span>{#if x.meisterschaft && !x.name.includes('Meisterschaft')} <span class="abzeichen glut"><span aria-hidden="true">★</span> Meisterschaft</span>{/if}</li>
           {/each}
         </ul>
-        <p><button class="knopf leise klein" type="button" onclick={() => oberflaeche.oeffne({ art: 'jahreswertung' })}><Piktogramm name="pokal" /> Jahreswertung der Gestüte</button></p>
+        <p><button class="knopf leise klein" type="button" onclick={() => oberflaeche.oeffne({ art: 'jahreswertung' })}><Piktogramm name="pokal" /> Jahreswertung</button></p>
       </section>
       <section>
         <h3>Letzte Ergebnisse</h3>
@@ -312,6 +316,18 @@
   }
   .ruf {
     margin: -0.5rem 0 0.5rem;
+  }
+  .ruf + .ruf {
+    margin-top: -0.3rem;
+  }
+  .nennen {
+    align-items: center;
+  }
+  .regel {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    align-items: center;
   }
   .karten {
     display: grid;

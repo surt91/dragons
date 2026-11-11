@@ -6,6 +6,7 @@
 <script lang="ts">
   import { DISZIPLIN_NAMEN, JAHRESWERTUNG, LIGEN, jahreswertung, kalender, wertungsTitel } from '@drachen/kern';
   import Fenster from './Fenster.svelte';
+  import Info from '../lib/komponenten/Info.svelte';
   import Piktogramm from '../lib/komponenten/Piktogramm.svelte';
   import { spiel } from '../lib/spiel.svelte.ts';
 
@@ -20,10 +21,7 @@
 </script>
 
 <Fenster art="pergament" breite="breit" titel="Jahreswertung der Gestüte" untertitel="Jahr {wertung.jahr} · {wertung.gewertet} Festtage gewertet, {wertung.ausstehend} ausstehend" onschliessen={schliessen}>
-  <p class="klein">
-    Je Liga und Disziplin bekommen die Gestüte bei jeder Veranstaltung Punkte für Platz 1–4 ({JAHRESWERTUNG.punkte.join(' / ')}).
-    Am Ende des Jahres ehrt der Verband die drei Besten jeder Wertung mit Preisgeld und Ruf.
-  </p>
+  <p class="klein">Punkte für Platz 1 bis 4: {JAHRESWERTUNG.punkte.join(' / ')}<Info von="jahreswertung" /></p>
   {#if jahr > 1}
     <div class="reiter" role="tablist" aria-label="Jahr">
       {#each Array.from({ length: jahr }, (_, i) => i + 1) as j (j)}
@@ -55,7 +53,7 @@
   {#if ehrungen.length > 0}
     <h3><Piktogramm name="stern" /> Ehrungen des Gestüts</h3>
     <ul class="klein">
-      {#each ehrungen as e, i (i)}<li>Jahr {e.jahr}: {e.rang}. Platz in {wertungsTitel(e.liga, e.disziplin)} – {e.punkte} Punkte, {e.preisgeld} Gold, Ruf +{e.ruf}</li>{/each}
+      {#each ehrungen as e, i (i)}<li>Jahr {e.jahr}: Platz {e.rang} in {wertungsTitel(e.liga, e.disziplin)} · {e.punkte} Punkte · {e.preisgeld} Gold · Ruf +{e.ruf}</li>{/each}
     </ul>
   {/if}
   {#snippet fuss()}<button class="knopf" type="button" onclick={schliessen}>Schließen</button>{/snippet}

@@ -38,7 +38,6 @@
 </script>
 
 <Fenster titel={einzel ? 'Eine Woche weiter?' : 'Weiter?'} breite="schmal" onschliessen={schliessen}>
-  <p>Bevor die Zeit weiterläuft:</p>
   <ul class="liste-schlicht">
     {#each fragen as f (f.halt.schluessel)}
       <li class="frage">
@@ -49,7 +48,7 @@
     {/each}
   </ul>
   {#snippet fuss()}
-    {#if planOffen}<button class="knopf moos" type="button" onclick={() => weiter(true)}><Piktogramm name="haken" /> Plan bestätigen und weiter</button>{/if}
+    {#if planOffen}<button class="knopf moos" type="button" onclick={() => weiter(true)}><Piktogramm name="haken" /> Bestätigen, weiter</button>{/if}
     <button class="knopf leise" type="button" onclick={() => weiter(false)}><Piktogramm name="pfeilRechts" /> Trotzdem weiter</button>
   {/snippet}
 </Fenster>

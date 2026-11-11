@@ -10,7 +10,9 @@
     moeglicheZuwendung, pflegeBrut, setzeSchwerpunkt, sichtbareInfo, zuwendungsplan,
   } from '@drachen/kern';
   import Fenster from './Fenster.svelte';
+  import Info from '../lib/komponenten/Info.svelte';
   import Piktogramm from '../lib/komponenten/Piktogramm.svelte';
+  import type { InfoSchluessel } from '../lib/katalog.ts';
   import { spiel } from '../lib/spiel.svelte.ts';
   import { oberflaeche } from '../lib/oberflaeche.svelte.ts';
   import { kurzname } from '../raeume/hilfen.ts';
@@ -59,8 +61,12 @@
       if (r) oberflaeche.oeffne({ art: 'tag', ergebnis: r.ergebnis });
     }
   }
+  const SCHWERPUNKT_INFO: Partial<Record<Taetigkeit, InfoSchluessel>> = { trainieren: 'trainieren', pflegen: 'pflegen', spielen: 'spielen' };
+  const TAG_INFO: Readonly<Record<BesondererTagArt, InfoSchluessel>> = {
+    ausflug: 'ausflug', technik: 'technikUeben', schauvorbereitung: 'schauvorbereitung', brutpflege: 'brutpflege',
+  };
   const tagKnopf: Readonly<Record<BesondererTagArt, string>> = {
-    ausflug: 'Ziel wählen …', technik: 'Techniken …', schauvorbereitung: 'Vorbereiten', brutpflege: 'Pflegen',
+    ausflug: 'Ziel wählen', technik: 'Techniken', schauvorbereitung: 'Vorbereiten', brutpflege: 'Pflegen',
   };
   const vorbereitung = $derived.by(() => {
     const v = info?.schauvorbereitung;
@@ -73,18 +79,16 @@
   });
 </script>
 
-<Fenster titel="Zuwendung für {name}" untertitel="{plan.frei} von 5 Schwerpunkten frei · {tage.uebrig} von {tage.gesamt} besonderen Tagen übrig" art="holz" onschliessen={schliessen}>
+<Fenster titel="Zuwendung für {name}" untertitel="{plan.frei} von 5 Schwerpunkten frei · {tage.uebrig} besondere Tage übrig" art="holz" onschliessen={schliessen}>
   {#if moeglich.schwerpunkte.length > 0}
-    <h3 class="erste">Schwerpunkte im {jahreszeitName(plan.jahreszeit)}</h3>
-    <p class="klein leise">Wirken jede Woche, bis du sie umstellst. {name} im Plan: {info?.schwerpunkte.length ? info.schwerpunkte.join(', ') : 'noch kein Schwerpunkt'}.</p>
-    {#if freierPlatz === undefined}<p class="hinweis klein"><Piktogramm name="info" /> <span>Alle fünf Schwerpunkte sind vergeben – nimm erst einen heraus (hier oder im Plan der Jahreszeit).</span></p>{/if}
+    <h3 class="erste">Schwerpunkte<Info von="schwerpunkt" /> <span class="klein leise">im {jahreszeitName(plan.jahreszeit)}</span></h3>
+    {#if freierPlatz === undefined}<p class="klein"><Piktogramm name="warnung" /> Alle fünf vergeben: Nimm erst einen heraus.</p>{/if}
     <ul class="liste-schlicht taetigkeiten">
       {#each moeglich.schwerpunkte as m, i (m.name)}
         <li class:hervor={hervor(m.schwerpunkt.taetigkeit)}>
           <span class="symbol"><Piktogramm name={SYMBOL[m.schwerpunkt.taetigkeit]} groesse="1.6rem" /></span>
           <span>
-            <strong>{m.name}</strong>{#if m.imPlan > 0}<span class="abzeichen moos im-plan"><Piktogramm name="haken" /> {m.imPlan}× im Plan</span>{/if}<br />
-            <span class="klein">{m.beschreibung}</span>
+            <strong>{m.name}</strong>{#if moeglich.schwerpunkte.findIndex((x) => x.schwerpunkt.taetigkeit === m.schwerpunkt.taetigkeit) === i}<Info von={SCHWERPUNKT_INFO[m.schwerpunkt.taetigkeit] ?? 'schwerpunkt'} />{/if}{#if m.imPlan > 0}<span class="abzeichen moos im-plan"><Piktogramm name="haken" /> {m.imPlan}× im Plan</span>{/if}
             {#if m.grund}<br /><span class="klein grund" id="sp-grund-{i}">⚠ {m.grund}</span>{/if}
           </span>
           <span class="reihe knoepfe">
@@ -96,13 +100,13 @@
     </ul>
   {/if}
 
-  <h3 class:erste={moeglich.schwerpunkte.length === 0}>Besondere Tage <span class="klein leise">– noch {tage.uebrig} in diesem {jahreszeitName(tage.jahreszeit)}, bis Woche {kalender(tage.letzteWoche).wocheImJahr}</span></h3>
+  <h3 class:erste={moeglich.schwerpunkte.length === 0}>Besondere Tage<Info von="besondererTag" /> <span class="klein leise">noch {tage.uebrig}, bis Woche {kalender(tage.letzteWoche).wocheImJahr}</span></h3>
   <ul class="liste-schlicht taetigkeiten">
     {#each moeglich.besondereTage as t (t.art)}
       <li class:hervor={hervor(t.art)}>
         <span class="symbol"><Piktogramm name={SYMBOL[t.art]} groesse="1.6rem" /></span>
         <span>
-          <strong>{t.name}</strong><br /><span class="klein">{t.beschreibung}</span>
+          <strong>{t.name}</strong><Info von={TAG_INFO[t.art]} />
           {#if t.art === 'schauvorbereitung' && vorbereitung}<br /><span class="klein"><Piktogramm name="haken" /> {vorbereitung}</span>{/if}
           {#if t.grund}<br /><span class="klein grund" id="tag-grund-{t.art}">⚠ {t.grund}</span>{/if}
         </span>

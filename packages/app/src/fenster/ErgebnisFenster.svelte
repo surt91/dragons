@@ -5,8 +5,9 @@
   nur im Auszug: Podest und eigene Drachen, `ranglistenZeilen`).
 -->
 <script lang="ts">
-  import { LIGEN, festtag, meistertitel, ranglistenZeilen, rufDeckelText } from '@drachen/kern';
+  import { festtag, meistertitel, ranglistenZeilen } from '@drachen/kern';
   import Fenster from './Fenster.svelte';
+  import Info from '../lib/komponenten/Info.svelte';
   import Piktogramm from '../lib/komponenten/Piktogramm.svelte';
   import DrachenBild from '../lib/komponenten/DrachenBild.svelte';
   import { spiel } from '../lib/spiel.svelte.ts';
@@ -33,7 +34,6 @@
   });
   const ergebnisse = $derived(s.wettbewerb.ergebnisse.filter((e) => e.festtag === festtagId).sort((a, b) => (a.fuehrung === 'selbst' ? -1 : 0) - (b.fuehrung === 'selbst' ? -1 : 0)));
   const sieg = $derived(ergebnisse.some((e) => e.platz === 1));
-  const quelle = (q: string): string => (q === 'coach' ? 'Personal' : q === 'assistenz' ? 'Assistenzmodus' : 'selbst gespielt');
   const anteil = (k: KorridorAnzeige, x: number) => Math.max(0, Math.min(1, (x - k.min) / Math.max(0.1, k.max - k.min)));
   const PLATZ = ['Gold', 'Silber', 'Bronze'];
 </script>
@@ -42,12 +42,12 @@
   {#if ergebnisse.length === 0}
     <p>Noch keine Ergebnisse an diesem Festtag.</p>
   {/if}
-  <ul class="liste-schlicht starts">
-    {#each ergebnisse as e (e.startId)}
+  <div class="liste-schlicht starts">
+    {#each ergebnisse as e, i (e.startId)}
       {@const d = s.drachen[e.drachenId]}
       {@const k = korridore[e.startId]}
       {@const rangliste = ranglistenZeilen(e)}
-      <li class="start" class:selbst={e.fuehrung === 'selbst'}>
+      <article class="start" class:selbst={e.fuehrung === 'selbst'}>
         <div class="kopf">
           {#if d}<DrachenBild aussehen={drachenAussehen(s, d.id)} alt="" groesse="mini" grund="keiner" />{/if}
           <div>
@@ -55,24 +55,26 @@
             <p class="platz">
               {#if e.platz <= 3}<span class="medaille m{e.platz}" aria-hidden="true">{e.platz}</span>{/if}
               <strong>Platz {e.platz} von {e.teilnehmer}</strong>{e.platz <= 3 ? ` (${PLATZ[e.platz - 1]})` : ''}
-              <span class="klein leise">· {e.fuehrung === 'selbst' ? `selbst geführt, ${quelle(e.quelleP)}` : 'vom Personal geführt'}, p = {formatP(e.p)}</span>
+              <span class="klein leise">
+                · {#if e.fuehrung === 'selbst'}selbst geführt<Info von="selbstFuehren" /> · {#if e.quelleP === 'assistenz'}Assistenzmodus{:else}Leistung {formatP(e.p)}<Info von="leistung" />{/if}{:else}vom Personal geführt{/if}
+              </span>
             </p>
             {#if e.meisterschaft && e.platz === 1}
-              <p class="meister"><span aria-hidden="true">★</span> {meistertitel(e.liga, e.disziplin)} – Titel für ein Jahr!</p>
+              <p class="meister"><span aria-hidden="true">★</span> {meistertitel(e.liga, e.disziplin)} – Titel für ein Jahr!<Info von="meisterschaft" /></p>
             {/if}
           </div>
         </div>
         <p class="reihe klein">
           <span class="abzeichen glut"><Piktogramm name="muenze" /> {e.preisgeld > 0 ? `+${formatGold(e.preisgeld)}` : 'kein Preisgeld'}</span>
-          {#if e.einbehalten}<span class="abzeichen">Angeschriebenes Nenngeld −{formatGold(e.einbehalten)}</span>{/if}
-          <span class="abzeichen see"><Piktogramm name="stern" /> Ruf {e.rufAenderung > 0 ? `+${e.rufAenderung}` : 'unverändert'}</span>
-          <span class="abzeichen">Erfahrung +{formatEins(e.erfahrung)}</span>
-          {#if e.fuehrung === 'selbst'}<span class="abzeichen moos"><Piktogramm name="herz" /> Bindung gestärkt</span>{/if}
+          {#if e.einbehalten}<span class="abzeichen">Startgebühr −{formatGold(e.einbehalten)}</span>{/if}
+          <span class="abzeichen see"><Piktogramm name="stern" /> Ruf {e.rufAenderung > 0 ? `+${e.rufAenderung}` : 'unverändert'}{#if i === 0}<Info von="ruf" />{/if}</span>
+          <span class="abzeichen">Erfahrung +{formatEins(e.erfahrung)}{#if i === 0}<Info von="erfahrung" />{/if}</span>
+          {#if e.fuehrung === 'selbst'}<span class="abzeichen moos"><Piktogramm name="herz" /> Bindung gestärkt<Info von="bindung" /></span>{/if}
         </p>
-        {#if e.rufGedeckelt}<p class="klein leise">{e.rufAenderung > 0 ? 'Nur ein Teil des Rufs zählt: ' : 'Kein Ruf für diesen Platz: '}{rufDeckelText(LIGEN[e.liga].rufBis, e.liga)}</p>
-        {:else if e.rufAmFesttagVergeben}<p class="klein leise">Kein Ruf für diesen Platz: Ruf gibt es je Festtag nur einmal, für den besten Platz deines Gestüts.</p>{/if}
+        {#if e.rufGedeckelt}<p class="klein leise">{e.rufAenderung > 0 ? 'Mehr Ruf bringt diese Liga nicht' : 'Diese Liga bringt dir keinen Ruf mehr'}<Info von="rufGrenze" />.</p>
+        {:else if e.rufAmFesttagVergeben}<p class="klein leise">Ruf gab es heute schon für einen besseren Platz<Info von="rufFesttag" />.</p>{/if}
         {#if k}
-          <p class="klein">Basiswert {formatEins(k.basiswert)}, Korridor {formatEins(k.min)}–{formatEins(k.max)}; p = {formatP(e.p)} ergibt <strong>{formatEins(e.ergebnis)}</strong>.</p>
+          <p class="klein">Basiswert {formatEins(k.basiswert)} · Korridor {formatEins(k.min)}–{formatEins(k.max)}<Info von="korridor" /> · Ergebnis <strong>{formatEins(e.ergebnis)}</strong></p>
           <div class="korridor" aria-hidden="true"><span class="marke" style:left="{anteil(k, e.ergebnis) * 100}%"></span></div>
         {/if}
         <details class="klein">
@@ -87,11 +89,11 @@
               {#if rangliste.lueckeDanach}<tr class="luecke" aria-hidden="true"><td colspan="4">…</td></tr>{/if}
             </tbody>
           </table>
-          {#if rangliste.gekuerzt}<p class="leise">Ältere Ranglisten bewahrt der Verband nur im Auszug auf: das Podest und deine Drachen, {e.teilnehmer} Teilnehmer insgesamt.</p>{/if}
+          {#if rangliste.gekuerzt}<p class="leise">Auszug: Podest und deine Drachen von {e.teilnehmer} Teilnehmern.</p>{/if}
         </details>
-      </li>
+      </article>
     {/each}
-  </ul>
+  </div>
   {#snippet fuss()}
     <button class="knopf leise" type="button" onclick={() => oberflaeche.oeffne({ art: 'jahreswertung' })}>Jahreswertung</button>
     <button class="knopf leise" type="button" onclick={() => oberflaeche.ersetze({ art: 'anschlagbrett' })}>Zum Anschlagbrett</button>

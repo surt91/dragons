@@ -8,6 +8,7 @@
   import Portraet from './Portraet.svelte';
   import Aktionsknopf from '../lib/komponenten/Aktionsknopf.svelte';
   import Piktogramm from '../lib/komponenten/Piktogramm.svelte';
+  import Info from '../lib/komponenten/Info.svelte';
   import { spiel } from '../lib/spiel.svelte.ts';
   import { formatGold } from '../lib/texte.ts';
 
@@ -19,16 +20,16 @@
 
 <Fenster breite="breit" titel="Feinmechaniker Zahnrad & Sohn" untertitel="Labor: {belegteStellplaetze(s)} von {kapazitaet(s, 'labor')} Stellplätzen belegt" onschliessen={schliessen}>
   {#snippet portraet()}<Portraet bild="portraets/feinmechaniker" name="Meister Zahnrad" rolle="Feinmechaniker" farbe="#3a4e6e" />{/snippet}
-  <p class="rede">„Jedes Gerät zeigt Euch einen Teil dessen, was in Euren Drachen steckt. Geliefert wird noch heute.“</p>
+  <p class="rede">„Jedes Gerät zeigt Euch, was in Euren Drachen steckt.“</p>
   <ul class="liste-schlicht">
     {#each Object.values(GERAETE) as g (g.id)}
       {@const da = s.geraete.includes(g.id)}
       <li class="zeile">
-        <span><strong>{g.name}</strong><br /><span class="klein">{g.zeigt}</span><br /><span class="klein leise">{g.ort === 'labor' ? `${g.stellplaetze} ${g.stellplaetze === 1 ? 'Stellplatz' : 'Stellplätze'} im Labor` : 'steht im Bruthaus'}{g.amEi && g.id !== 'schierlampe' ? ' · mit der Schierlampe auch am Ei' : ''}{neu.has(g.id) ? ' · neu im Angebot' : ''}</span></span>
+        <span><strong>{g.name}</strong><Info von={g.id} /><br /><span class="klein leise">{g.ort === 'labor' ? `${g.stellplaetze} ${g.stellplaetze === 1 ? 'Stellplatz' : 'Stellplätze'} im Labor` : 'steht im Bruthaus'}{g.amEi && g.id !== 'schierlampe' ? ' · auch am Ei' : ''}{neu.has(g.id) ? ' · neu' : ''}</span></span>
         {#if da}
           <span class="abzeichen moos"><Piktogramm name="haken" /> vorhanden</span>
         {:else}
-          <Aktionsknopf art="klein" grund={pruefeGeraetekauf(s, g.id)} onclick={() => spiel.tue((st) => kaufeGeraet(st, g.id), `${g.name} ist geliefert und aufgestellt.`)}>Kaufen ({formatGold(g.preis)})</Aktionsknopf>
+          <Aktionsknopf art="klein" grund={pruefeGeraetekauf(s, g.id)} onclick={() => spiel.tue((st) => kaufeGeraet(st, g.id), `${g.name} ist geliefert und aufgestellt.`)}>Kaufen · {formatGold(g.preis)}</Aktionsknopf>
         {/if}
       </li>
     {/each}

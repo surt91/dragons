@@ -3,6 +3,7 @@
   import { BRUT, brutdauer, setzeBruttemperatur, umkehrWahrscheinlichkeit } from '@drachen/kern';
   import Fenster from './Fenster.svelte';
   import Requisite from '../buehne/Requisite.svelte';
+  import Info from '../lib/komponenten/Info.svelte';
   import Piktogramm from '../lib/komponenten/Piktogramm.svelte';
   import { spiel } from '../lib/spiel.svelte.ts';
   import { formatAnteil } from '../lib/texte.ts';
@@ -29,10 +30,10 @@
       </label>
       <ul id="brut-wirkung" class="liste-schlicht klein">
         <li><Piktogramm name="uhr" /> Brutdauer: {brutdauer(t)} {brutdauer(t) === 1 ? 'Woche' : 'Wochen'}</li>
-        <li><Piktogramm name={optimal ? 'haken' : 'warnung'} /> Schlupfchance {optimal ? 'normal' : 'vermindert'} (am besten {BRUT.optimalMin}–{BRUT.optimalMax} °C)</li>
-        <li><Piktogramm name="ei" /> {umkehrWahrscheinlichkeit(t) > 0 ? `Etwa ${formatAnteil(umkehrWahrscheinlichkeit(t))} der männlichen Embryonen werden zu Weibchen` : 'Geschlecht wie vererbt (keine Temperatur-Umkehr)'}</li>
+        <li><Piktogramm name={optimal ? 'haken' : 'warnung'} /> Schlupfchance {optimal ? 'normal' : 'vermindert'} · am besten {BRUT.optimalMin}–{BRUT.optimalMax} °C</li>
+        <li><Piktogramm name="ei" /> {umkehrWahrscheinlichkeit(t) > 0 ? `Etwa ${formatAnteil(umkehrWahrscheinlichkeit(t))} der männlichen Embryonen werden zu Weibchen` : 'Geschlecht wie vererbt'}</li>
       </ul>
-      <p class="klein leise">Die Temperatur gilt für Eier, die ab jetzt ins Nest kommen. Eier im Nest behalten ihre.</p>
+      <p class="klein leise">Gilt für Eier, die ab jetzt ins Nest kommen.<Info von="bruttemperatur" /></p>
     </div>
   </div>
   {#snippet fuss()}<button class="knopf" type="button" onclick={schliessen}>Fertig</button>{/snippet}

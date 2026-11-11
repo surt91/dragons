@@ -3,13 +3,16 @@
 -->
 <script lang="ts">
   import type { Versorgung } from '@drachen/kern';
+  import Info from './Info.svelte';
   import { NAEHRSTOFFE, deckungText, formatAnteil, formatEins } from '../texte.ts';
 
   interface Props {
     versorgung: Versorgung;
+    /** Info-Zeichen zur Versorgung zeigen (je Fenster nur beim ersten Vorkommen). */
+    info?: boolean;
   }
 
-  let { versorgung }: Props = $props();
+  let { versorgung, info = false }: Props = $props();
 </script>
 
 <div class="versorgung">
@@ -25,8 +28,7 @@
     </div>
   {/each}
   <p class="leise klein">
-    Gesamtversorgung {formatAnteil(versorgung.gesamt)} · Kosten {formatEins(versorgung.kosten)} Gold je Woche.
-    Die Linie markiert den Bedarf (100 %).
+    Versorgung {formatAnteil(versorgung.gesamt)}{#if info}<Info von="versorgung" />{/if} · {formatEins(versorgung.kosten)} Gold je Woche
   </p>
 </div>
 

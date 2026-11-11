@@ -6,6 +6,7 @@
 <script lang="ts">
   import { BRUT, besondereTage, festtagVorschau, kalender, zuwendungsplan } from '@drachen/kern';
   import Fenster from './Fenster.svelte';
+  import Info from '../lib/komponenten/Info.svelte';
   import Piktogramm from '../lib/komponenten/Piktogramm.svelte';
   import { spiel } from '../lib/spiel.svelte.ts';
   import { oberflaeche } from '../lib/oberflaeche.svelte.ts';
@@ -28,23 +29,23 @@
 <Fenster titel="Wandkalender" untertitel="{jahreszeitName(datum.jahreszeit)}, Woche {datum.wocheImJahr}, Jahr {datum.jahr}" onschliessen={schliessen}>
   <h3 class="erste"><Piktogramm name="kalender" /> {jahreszeitName(datum.jahreszeit)}</h3>
   <ul class="liste-schlicht">
-    <li class="reihe"><Piktogramm name="herz" /> Schwerpunkte: {5 - plan.frei} von 5 vergeben{plan.bestaetigt ? '' : ' – Plan noch nicht bestätigt'}.</li>
-    <li class="reihe"><Piktogramm name="stern" /> Besondere Tage: noch {tage.uebrig} von {tage.gesamt}, sie verfallen nach Woche {kalender(tage.letzteWoche).wocheImJahr}.</li>
+    <li class="reihe"><Piktogramm name="herz" /> <span>Schwerpunkte<Info von="schwerpunkt" />: {5 - plan.frei} von 5 vergeben{plan.bestaetigt ? '' : ', Plan noch offen'}</span></li>
+    <li class="reihe"><Piktogramm name="stern" /> <span>Besondere Tage<Info von="besondererTag" />: noch {tage.uebrig} von {tage.gesamt}, bis Woche {kalender(tage.letzteWoche).wocheImJahr}</span></li>
     {#each offen as h (h.schluessel)}<li class="reihe"><Piktogramm name="warnung" /> Offen: {haltKurz(s, h)}</li>{/each}
-    {#if starts > 0}<li class="reihe"><Piktogramm name="pokal" /> {starts} offene{starts === 1 ? 'r' : ''} Start{starts === 1 ? '' : 's'} – sonst führt das Personal.</li>{/if}
+    {#if starts > 0}<li class="reihe"><Piktogramm name="pokal" /> {starts} offene{starts === 1 ? 'r' : ''} Start{starts === 1 ? '' : 's'}</li>{/if}
     {#if abgabe > 0}<li class="reihe"><Piktogramm name="ei" /> {abgabe} ungebrütete{abgabe === 1 ? 's Ei geht' : ' Eier gehen'} am Wochenende an einen Halter.</li>{/if}
   </ul>
-  <h3><Piktogramm name="pokal" /> Festtage</h3>
+  <h3><Piktogramm name="pokal" /> Festtage<Info von="festtag" /></h3>
   <ul class="liste-schlicht">
     {#each festtage as f (f.id)}
       <li>
         <strong>{wann(f.woche)}</strong> (Woche {f.wocheImJahr}{f.jahr !== datum.jahr ? `, Jahr ${f.jahr}` : ''}): {f.name}
         {#if f.meisterschaft && !f.name.includes('Meisterschaft')}<span class="abzeichen glut"><span aria-hidden="true">★</span> Meisterschaft</span>{/if}
-        <span class="klein leise">· Schau {f.klasse === 'offen' ? 'offene Klasse' : 'in Artklassen (jede Art für sich)'}, Rennen {f.strecke === 'sprint' ? 'Sprint' : f.strecke === 'langstrecke' ? 'Langstrecke' : 'Bergpass'}</span>
+        <span class="klein leise">· {f.klasse === 'offen' ? 'offene Klasse' : 'Artklassen'}, Rennen {f.strecke === 'sprint' ? 'Sprint' : f.strecke === 'langstrecke' ? 'Langstrecke' : 'Bergpass'}</span>
       </li>
     {/each}
   </ul>
-  {#if grund}<p class="hinweis klein"><Piktogramm name="info" /> <span>„Weiter“ geht gerade nicht: {grund}</span></p>{/if}
+  {#if grund}<p class="klein"><Piktogramm name="warnung" /> {grund}</p>{/if}
   {#snippet fuss()}
     <button class="knopf leise" type="button" onclick={() => oberflaeche.oeffne({ art: 'jahreszeit' })}><Piktogramm name="kalender" /> Plan der Jahreszeit</button>
     <button class="knopf leise" type="button" disabled={oberflaeche.beschaeftigt} onclick={() => oberflaeche.weiter(true)}>Nur eine Woche</button>

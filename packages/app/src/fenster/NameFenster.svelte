@@ -18,7 +18,7 @@
   let { drachenId, schliessen }: Props = $props();
   const d = $derived(spiel.stand.drachen[drachenId]);
   let name = $state('');
-  const grund = $derived(name.trim() ? pruefeName(spiel.stand, drachenId, name.trim()) : 'Bitte einen Namen eingeben.');
+  const grund = $derived(name.trim() ? pruefeName(spiel.stand, drachenId, name.trim()) : 'Noch kein Name.');
   const VORSCHLAEGE = ['Funkel', 'Glimmer', 'Asche', 'Zunder', 'Flocke', 'Kiesel', 'Nebel', 'Wirbel'];
   const frei = $derived(VORSCHLAEGE.filter((v) => pruefeName(spiel.stand, drachenId, v) === null).slice(0, 5));
 
@@ -33,10 +33,8 @@
   <Fenster titel={d.benannt ? `${kurzname(d)} umbenennen` : 'Namen geben'} breite="schmal" onschliessen={schliessen}>
     <div class="kopf">
       <DrachenBild aussehen={drachenAussehen(spiel.stand, drachenId)} alt="" groesse="klein" grund="keiner" />
-      <p>
-        {#if d.benannt}Derzeit heißt der Drache <strong>{d.name}</strong>. Das Lebensbuch merkt sich die Umbenennung.
-        {:else}Der Schlüpfling <strong>{d.kennzeichen}</strong> braucht einen Rufnamen. Er gilt fürs ganze Leben und steht im Lebensbuch.{/if}
-      </p>
+      {#if d.benannt}<p>Heißt jetzt <strong>{d.name}</strong>.</p>
+      {:else}<p><strong>{d.kennzeichen}</strong> braucht einen Rufnamen.</p>{/if}
     </div>
     <form onsubmit={(e) => { e.preventDefault(); if (!grund) benennen(); }}>
       <label class="feld">

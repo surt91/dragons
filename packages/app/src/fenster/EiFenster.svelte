@@ -8,14 +8,16 @@
 -->
 <script lang="ts">
   import {
-    BRUT, BRUTPFLEGE_TAG, ERBKRANKHEITEN, type EiInfo, GERAETE, type GeraetId, LEISTUNGSATTRIBUTE, besondereTage, bruteAus, eiInfo,
+    BRUTPFLEGE_TAG, ERBKRANKHEITEN, type EiInfo, GERAETE, type GeraetId, LEISTUNGSATTRIBUTE, besondereTage, bruteAus, eiInfo,
     eiPreis, gibEiAb, pflegeBrut, pruefeAusbrueten, pruefeBrutpflege, pruefeEiAbgabe,
   } from '@drachen/kern';
   import { untrack } from 'svelte';
   import Fenster from './Fenster.svelte';
   import EiBild from '../lib/komponenten/EiBild.svelte';
   import Aktionsknopf from '../lib/komponenten/Aktionsknopf.svelte';
+  import Info from '../lib/komponenten/Info.svelte';
   import Piktogramm from '../lib/komponenten/Piktogramm.svelte';
+  import type { InfoSchluessel } from '../lib/katalog.ts';
   import { spiel } from '../lib/spiel.svelte.ts';
   import { oberflaeche } from '../lib/oberflaeche.svelte.ts';
   import { gelegeVon, schaleText } from '../lib/zucht.ts';
@@ -41,17 +43,19 @@
   const schierlampe = $derived(s.geraete.includes('schierlampe'));
   const amEi = $derived(new Set<GeraetId>(erstes?.geraete ?? []));
 
-  /** Was das Fenster zeigt, wenn ein Gerät (noch) nicht ins Ei schaut. */
+  /** Was das Fenster zeigt, wenn ein Gerät (noch) nicht ins Ei schaut: was fehlt, in einem Satz. */
   function fehlt(g: GeraetId): string | null {
     if (amEi.has(g)) return null;
     const def = GERAETE[g];
-    if (!schierlampe && s.geraete.includes(g)) return `${def.name} steht im Labor – ins Ei schaut es erst mit der Schierlampe (${formatGold(GERAETE.schierlampe.preis)}).`;
-    if (!schierlampe) return `${def.name} (${formatGold(def.preis)}) und Schierlampe (${formatGold(GERAETE.schierlampe.preis)}) zeigen hier: ${def.zeigt}.`;
-    return `Das zeigt der ${def.name} (${formatGold(def.preis)} beim Feinmechaniker): ${def.zeigt}.`;
+    if (!schierlampe && s.geraete.includes(g)) return 'Schierlampe fehlt.';
+    if (!schierlampe) return `${def.name} und Schierlampe fehlen.`;
+    return `${def.name} fehlt.`;
   }
 
   interface Zeile {
     readonly name: string;
+    /** Erklärung des Merkmals (Info-Zeichen). */
+    readonly info?: InfoSchluessel;
     readonly zusatz?: string;
     readonly werte: readonly string[];
     /** Höchster Wert je Zeile (Potenzial): Index der Spalten mit Stern. */
@@ -59,6 +63,7 @@
   }
   interface Abschnitt {
     readonly titel: string;
+    readonly info?: InfoSchluessel;
     readonly zeichen: string;
     readonly zeilen: readonly Zeile[];
     readonly fehlt: string | null;
@@ -86,19 +91,22 @@
     liste.push({
       titel: 'Am Ei zu sehen', zeichen: 'ei', fehlt: null, filtern: false,
       zeilen: [
-        { name: 'Zustand', werte: spalten.map((x) => zustand(x.info, x.da)) },
-        { name: 'Schale', zusatz: 'ohne Gerät lesbar', werte: eier.map((e) => schaleText(e.aussehen)) },
-        { name: 'Art', zusatz: 'aus den Eltern', werte: eier.map((e) => e.art) },
-        ...(eier.some((e) => e.brutpflege > 0) ? [{ name: 'Brutpflege', werte: eier.map((e) => (e.brutpflege > 0 ? `${Math.round(e.brutpflege / BRUTPFLEGE_TAG.einheiten)} Tag(e)` : '–')) }] : []),
+        { name: 'Zustand', info: 'eierkiste', werte: spalten.map((x) => zustand(x.info, x.da)) },
+        { name: 'Schale', info: 'schale', werte: eier.map((e) => schaleText(e.aussehen)) },
+        { name: 'Art', werte: eier.map((e) => e.art) },
+        ...(eier.some((e) => e.brutpflege > 0) ? [{ name: 'Brutpflege', info: 'brutpflege' as const, werte: eier.map((e) => {
+          const n = Math.round(e.brutpflege / BRUTPFLEGE_TAG.einheiten);
+          return e.brutpflege > 0 ? `${n} ${n === 1 ? 'Tag' : 'Tage'}` : '–';
+        }) }] : []),
       ],
     });
     liste.push({
-      titel: 'Schierlampe', zeichen: 'auge', filtern: false,
-      fehlt: schierlampe ? null : `Die Schierlampe (${formatGold(GERAETE.schierlampe.preis)}, auf dem Wandbord) zeigt Geschlecht, Vitalität und Elementanlage – und öffnet das Ei für die Laborgeräte.`,
+      titel: 'Schierlampe', info: 'schierlampe', zeichen: 'auge', filtern: false,
+      fehlt: schierlampe ? null : 'Schierlampe fehlt.',
       zeilen: schierlampe ? [
         { name: 'Geschlecht', werte: eier.map((e) => (!e.schierlampe ? '?' : e.schierlampe.genetischesGeschlecht === 'weiblich' ? '♀ Weibchen' : e.schierlampe.umkehrWahrscheinlichkeit > 0 ? `♂ Männchen – bei ${e.schierlampe.temperatur} °C zu ${formatAnteil(e.schierlampe.umkehrWahrscheinlichkeit)} ein Weibchen` : '♂ Männchen')) },
-        { name: 'Schlupfchance', zusatz: 'bei der Temperatur', werte: eier.map((e) => (e.schierlampe ? `${formatAnteil(e.schierlampe.schlupfchance)} (Vitalität ${formatAnteil(e.schierlampe.vitalitaet)})` : '?')) },
-        { name: 'Elementanlage', werte: eier.map((e) => e.schierlampe?.element.name ?? '?') },
+        { name: 'Schlupfchance', info: 'schlupfchance', werte: eier.map((e) => (e.schierlampe ? `${formatAnteil(e.schierlampe.schlupfchance)} · Vitalität ${formatAnteil(e.schierlampe.vitalitaet)}` : '?')) },
+        { name: 'Elementanlage', info: 'elementanlage', werte: eier.map((e) => e.schierlampe?.element.name ?? '?') },
         ...(eier.some((e) => e.besonderheit) ? [{ name: 'Besonderheit', werte: eier.map((e) => (e.besonderheit ? `★ ${e.besonderheit.name}: ${e.besonderheit.text}` : '–')) }] : []),
       ] : [],
     });
@@ -106,15 +114,15 @@
     if (ziele.length === 0 && erstes) {
       // Mischlinge (und Arten ohne Idealstandard) haben keinen Rassestandard, also auch keine Zuchtziele.
       liste.push({
-        titel: 'Zuchtziele des Standards', zeichen: 'stern', filtern: false, zeilen: [], fehltZeichen: 'info',
+        titel: 'Zuchtziele', info: 'zuchtziel', zeichen: 'stern', filtern: false, zeilen: [], fehltZeichen: 'kreuz',
         fehlt: erstes.standardArt === null && erstes.art.startsWith('Mischling')
-          ? `Keine Zuchtziele: Ein ${erstes.art} hat keinen eigenen Rassestandard. In der Schau startet er in der offenen Klasse; Zuchtziele gibt es für reinrassige Funkendrachen, Glutdrachen und Wyvern.`
-          : `Keine Zuchtziele: Für ${erstes.art} gibt es noch keinen Rassestandard.`,
+          ? 'Ein Mischling hat keine Zuchtziele.'
+          : `Für ${erstes.art} gibt es noch keinen Standard.`,
       });
     }
     if (ziele.length) {
       liste.push({
-        titel: 'Zuchtziele des Standards', zeichen: 'stern', fehlt: null, filtern: true,
+        titel: 'Zuchtziele', info: 'zuchtziel', zeichen: 'stern', fehlt: null, filtern: true,
         zeilen: ziele.map((z, i) => ({
           name: z.name, zusatz: `Ideal: ${z.idealName}`,
           werte: eier.map((e) => {
@@ -127,7 +135,7 @@
     for (const g of ['pigmentprisma', 'musterlinse', 'skelettspiegel'] as const) {
       const loci = [...new Map(eier.flatMap((e) => e.gene.filter((x) => x.geraet === g)).map((x) => [x.locus, x.name])).entries()];
       liste.push({
-        titel: GERAETE[g].name, zeichen: g === 'pigmentprisma' ? 'farbe' : g === 'musterlinse' ? 'muster' : 'haltung', fehlt: fehlt(g), filtern: true,
+        titel: GERAETE[g].name, info: g, zeichen: g === 'pigmentprisma' ? 'farbe' : g === 'musterlinse' ? 'muster' : 'haltung', fehlt: fehlt(g), filtern: true,
         zeilen: loci.map(([locus, name]) => ({
           name,
           werte: eier.map((e) => {
@@ -138,7 +146,7 @@
       });
     }
     liste.push({
-      titel: `Potenzial (${GERAETE.knochenleuchte.name})`, zeichen: 'blitz', fehlt: fehlt('knochenleuchte'), filtern: false,
+      titel: `Potenzial · ${GERAETE.knochenleuchte.name}`, info: 'potenzial', zeichen: 'blitz', fehlt: fehlt('knochenleuchte'), filtern: false,
       zeilen: eier.some((e) => e.potenzial) ? LEISTUNGSATTRIBUTE.map((a) => {
         const werte = eier.map((e) => e.potenzial?.[a] ?? null);
         const hoechst = Math.max(...werte.map((w) => w ?? -1));
@@ -149,7 +157,7 @@
       }) : [],
     });
     liste.push({
-      titel: `Erbkrankheiten (${GERAETE.blutprobenkasten.name})`, zeichen: 'herz', fehlt: fehlt('blutprobenkasten'), filtern: true,
+      titel: `Erbkrankheiten · ${GERAETE.blutprobenkasten.name}`, info: 'erbkrankheit', zeichen: 'herz', fehlt: fehlt('blutprobenkasten'), filtern: true,
       zeilen: eier.some((e) => e.erbkrankheiten) ? ERBKRANKHEITEN.map((k) => ({ name: k.name, werte: eier.map((e) => (e.erbkrankheiten ? KRANK[e.erbkrankheiten[k.id]] : '?')) })) : [],
     });
     return liste;
@@ -163,19 +171,15 @@
     if (r) oberflaeche.oeffne({ art: 'tag', ergebnis: r.ergebnis });
   }
   function abgeben(id: string): void {
-    const r = spiel.tueMit((st) => gibEiAb(st, id), (r) => `Das Ei ging an ${r.halter.name} in ${r.halter.ort} (${formatGold(r.erloes)}). Schlüpft es, kommt ein Schlupfbrief.`);
+    const r = spiel.tueMit((st) => gibEiAb(st, id), (r) => `Das Ei ging an ${r.halter.name} in ${r.halter.ort}, Erlös ${formatGold(r.erloes)}.`);
     if (r) abgegeben = { ...abgegeben, [id]: `an ${r.halter.name} in ${r.halter.ort} abgegeben` };
   }
 </script>
 
 {#if anfang.length > 0 && erstes}
   <Fenster breite={anfang.length > 2 ? 'voll' : 'breit'} titel="{mehrere ? 'Gelege' : 'Ei'} von {rufname(erstes.mutter)} × {rufname(erstes.vater)}" untertitel="{mehrere ? `${anfang.length} Eier · ` : ''}gelegt {datumText(erstes.gelegt).split(' · ')[0]}" onschliessen={schliessen}>
-    <p class="klein einleitung">
-      <Piktogramm name="info" />
-      <span>Kein Ei wird verworfen: Was du nicht selbst ausbrütest, schlüpft bei einem Halter – du bekommst einen Schlupfbrief mit Bild. Ungebrütete Eier gehen nach {BRUT.lagerWochen} Wochen von selbst an einen Halter.</span>
-    </p>
     {#if mehrere}
-      <label class="schalter klein"><input type="checkbox" bind:checked={nurUnterschiede} /> <span>Nur Zeilen zeigen, in denen sich die Eier unterscheiden</span></label>
+      <label class="schalter klein kopfzeile"><input type="checkbox" bind:checked={nurUnterschiede} /> <span>Nur Unterschiede zeigen</span></label>
     {/if}
     <div class="vergleich-rahmen">
       <table class="vergleich" style:--spalten={anfang.length}>
@@ -185,7 +189,7 @@
             {#each spalten as x, i (x.id)}
               <th scope="col" class:gewaehlt={x.id === eiId} class:weg={!x.da}>
                 <EiBild ei={x.info.aussehen} hoehe={mehrere ? 104 : 140} alt="Ei {i + 1}: {schaleText(x.info.aussehen)}" />
-                <span class="ei-name">Ei {i + 1}{x.id === eiId && mehrere ? ' (angeklickt)' : ''}</span>
+                <span class="ei-name">Ei {i + 1}{x.id === eiId && mehrere ? ' · angeklickt' : ''}</span>
               </th>
             {/each}
           </tr>
@@ -193,7 +197,7 @@
         {#each abschnitte as a (a.titel)}
           {@const zeilen = sichtbar(a)}
           <tbody>
-            <tr class="abschnitt"><th scope="colgroup" colspan={anfang.length + 1}><Piktogramm name={a.zeichen} /> {a.titel}</th></tr>
+            <tr class="abschnitt"><th scope="colgroup" colspan={anfang.length + 1}><Piktogramm name={a.zeichen} /> {a.titel}{#if a.info}<Info von={a.info} />{/if}</th></tr>
             {#if a.fehlt}
               <tr class="fehlt"><td colspan={anfang.length + 1}><Piktogramm name={a.fehltZeichen ?? 'kolben'} /> {a.fehlt}</td></tr>
             {:else if zeilen.length === 0 && a.zeilen.length > 0}
@@ -201,7 +205,7 @@
             {/if}
             {#each zeilen as z (z.name)}
               <tr class:unterschied={mehrere && !gleich(z)}>
-                <th scope="row">{z.name}{#if z.zusatz}<span class="zusatz">{z.zusatz}</span>{/if}</th>
+                <th scope="row">{z.name}{#if z.info}<Info von={z.info} />{/if}{#if z.zusatz}<span class="zusatz">{z.zusatz}</span>{/if}</th>
                 {#each z.werte as w, i (i)}
                   <td class:weg={!spalten[i]?.da} class:bester={z.beste?.includes(i)}>{#if z.beste?.includes(i)}<span class="stern" aria-label="höchster Wert">★ </span>{/if}{w}</td>
                 {/each}
@@ -211,16 +215,18 @@
         {/each}
         <tfoot>
           <tr>
-            <th scope="row">Entscheidung</th>
+            <th scope="row">Entscheidung<Info von="halter" /></th>
             {#each spalten as x (x.id)}
               <td class="entscheidung">
                 {#if !x.da}
                   <span class="klein leise">{abgegeben[x.id] ?? 'versorgt'}</span>
                 {:else if x.info.zustand === 'gelagert'}
                   <Aktionsknopf art="klein" grund={pruefeAusbrueten(s, x.id)} onclick={() => spiel.tue((st) => bruteAus(st, x.id), 'Das Ei liegt jetzt im Nest.')}><Piktogramm name="ei" /> Selbst ausbrüten</Aktionsknopf>
-                  <Aktionsknopf art="leise klein" grund={pruefeEiAbgabe(s, x.id)} onclick={() => abgeben(x.id)}><Piktogramm name="person" /> An einen Halter ({formatGold(eiPreis(s, x.id))})</Aktionsknopf>
+                  <Aktionsknopf art="leise klein" grund={pruefeEiAbgabe(s, x.id)} onclick={() => abgeben(x.id)}><Piktogramm name="person" /> An einen Halter</Aktionsknopf>
+                  <span class="klein leise">Erlös {formatGold(eiPreis(s, x.id))}</span>
                 {:else}
-                  <Aktionsknopf art="klein" grund={pruefeBrutpflege(s, x.id)} onclick={() => brutpflege(x.id)}><Piktogramm name="herz" /> Brutpflege (noch {tage.uebrig} {tage.uebrig === 1 ? 'Tag' : 'Tage'})</Aktionsknopf>
+                  <Aktionsknopf art="klein" grund={pruefeBrutpflege(s, x.id)} onclick={() => brutpflege(x.id)}><Piktogramm name="herz" /> Brutpflege</Aktionsknopf>
+                  <span class="klein leise">Noch {tage.uebrig} {tage.uebrig === 1 ? 'besonderer Tag' : 'besondere Tage'}</span>
                 {/if}
               </td>
             {/each}
@@ -228,21 +234,17 @@
         </tfoot>
       </table>
     </div>
-    <p class="klein leise">Die Temperatur beim Einlegen bestimmt Brutdauer, Schlupfchance und – ab 32 °C – das Geschlecht. Was die Geräte im Ei zeigen, bleibt bekannt, auch wenn das Tier bei einem Halter schlüpft.</p>
     {#snippet fuss()}
-      <button class="knopf leise" type="button" onclick={() => oberflaeche.oeffne({ art: 'temperatur' })}><Piktogramm name="temperatur" /> Temperatur ({s.bruthaus.temperatur} °C)</button>
+      <button class="knopf leise" type="button" onclick={() => oberflaeche.oeffne({ art: 'temperatur' })}><Piktogramm name="temperatur" /> Temperatur: {s.bruthaus.temperatur} °C</button>
       <button class="knopf leise" type="button" onclick={schliessen}>Schließen</button>
     {/snippet}
   </Fenster>
 {:else}
-  <Fenster titel="Ei" breite="schmal" onschliessen={schliessen}><p>Dieses Ei gibt es nicht mehr – es ist geschlüpft oder ging an einen Halter.</p></Fenster>
+  <Fenster titel="Ei" breite="schmal" onschliessen={schliessen}><p>Dieses Ei ist geschlüpft oder lebt bei einem Halter.</p></Fenster>
 {/if}
 
 <style>
-  .einleitung {
-    display: flex;
-    gap: 0.4rem;
-    align-items: flex-start;
+  .kopfzeile {
     margin: 0 0 0.5rem;
   }
   .schalter {

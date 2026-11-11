@@ -9,6 +9,7 @@
   import DrachenBild from '../lib/komponenten/DrachenBild.svelte';
   import Aktionsknopf from '../lib/komponenten/Aktionsknopf.svelte';
   import Piktogramm from '../lib/komponenten/Piktogramm.svelte';
+  import Info from '../lib/komponenten/Info.svelte';
   import { spiel } from '../lib/spiel.svelte.ts';
   import { drachenAussehen, kurzname } from '../raeume/hilfen.ts';
   import { alterText, formatGold, geschlechtText, geschlechtZeichen, phaseName, zertifikatText } from '../lib/texte.ts';
@@ -24,7 +25,7 @@
 
 <Fenster breite="breit" titel="Drachenhändlerin Rieke" untertitel="Boxen: {belegteBoxen(s)} von {kapazitaet(s, 'stall')} belegt" onschliessen={schliessen}>
   {#snippet portraet()}<Portraet bild="portraets/haendlerin" name="Rieke" rolle="Drachenhändlerin" farbe="#7a3a2a" />{/snippet}
-  <p class="rede">„Wildfänge und Züchtertiere! Was drinsteckt, sieht man nicht – aber die Zertifikate lügen nicht.“</p>
+  <p class="rede">„Wildfänge und Züchtertiere! Die Zertifikate<Info von="zertifikat" /> lügen nicht.“</p>
   <div class="reiter" role="tablist" aria-label="Handel">
     <button type="button" role="tab" aria-selected={reiter === 'kaufen'} onclick={() => (reiter = 'kaufen')}>Kaufen</button>
     <button type="button" role="tab" aria-selected={reiter === 'verkaufen'} onclick={() => (reiter = 'verkaufen')}>Verkaufen</button>
@@ -47,7 +48,7 @@
       {/each}
     </ul>
   {:else}
-    <p class="klein leise">Verkäufe sättigen den Markt einer Art und drücken den Preis; gute Tiere bringen Ruf. Das Kontor gibt Aufschlag je Ausbaustufe.</p>
+    <p class="klein leise">Verkaufte Drachen verlassen deine Linie.<Info von="verkaufen" /></p>
     <ul class="liste-schlicht">
       {#each eigene as d (d.id)}
         {@const genannt = s.wettbewerb.offeneStarts.some((x) => x.drachenId === d.id)}
@@ -61,7 +62,7 @@
                 <button class="knopf leise klein" type="button" onclick={() => (verkaufFragen = null)}>Nein</button>
               </span>
             {:else}
-              <Aktionsknopf art="leise klein" grund={genannt ? 'für einen Wettbewerb genannt' : null} onclick={() => (verkaufFragen = d.id)}>Verkaufen …</Aktionsknopf>
+              <Aktionsknopf art="leise klein" grund={genannt ? 'Für einen Festtag genannt.' : null} onclick={() => (verkaufFragen = d.id)}>Verkaufen …</Aktionsknopf>
             {/if}
           </span>
         </li>

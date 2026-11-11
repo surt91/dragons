@@ -11,7 +11,7 @@ import { fenster, zumRaum } from '../lib/fenster.ts';
 import { bild, gibtBild } from './bilder.ts';
 import { KONTOR_VARIANTEN } from './daten/kontor.ts';
 import { anker, ankerReihe, anzahl, flaeche, gold, grundSzene, jahreszeitVon, requisite } from './hilfen.ts';
-import type { Flaeche, Objekt, RaumDef, RaumKontext, Schild, Szene, Variante } from './typen.ts';
+import type { Flaeche, Objekt, Polygon, Punkt, RaumDef, RaumKontext, Schild, Szene, Variante } from './typen.ts';
 
 export type PostHoehe = 'wenig' | 'mittel' | 'viel';
 
@@ -26,6 +26,16 @@ const POST_BREITE: Readonly<Record<PostHoehe, number>> = { wenig: 150, mittel: 1
 /** Leeres Blatt des gemalten Abreißkalenders (Bildanteile u0, v0, u1, v1). */
 export const KALENDERBLATT = [0.2, 0.36, 0.8, 0.86] as const;
 
+/** Teilt das Regal waagrecht: oberes Drittel (Handbuch) und der Rest (Zuchtnotizbuch). */
+export function regalTeilen(punkte: Polygon): [Punkt[], Punkt[]] {
+  const xs = punkte.map((p) => p[0]);
+  const ys = punkte.map((p) => p[1]);
+  const [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
+  const mitte = Math.round(y0 + (y1 - y0) / 3);
+  const rechteck = (a: number, b: number): Punkt[] => [[x0, a], [x1, a], [x1, b], [x0, b]];
+  return [rechteck(y0, mitte), rechteck(mitte, y1)];
+}
+
 export function kontorVariante(stufe: number): Variante {
   return KONTOR_VARIANTEN[Math.min(KONTOR_VARIANTEN.length, Math.max(1, stufe)) - 1]!;
 }
@@ -38,7 +48,7 @@ export function aufbauenKontor(k: RaumKontext, v: Variante): Szene {
   const post = ungelesenePost(s);
   const datum = kalender(s.woche);
 
-  const postText = post > 0 ? `Poststapel: ${anzahl(post, 'ungelesener Brief', 'ungelesene Briefe')} – lesen` : 'Schreibtisch mit der Post – alle Briefe';
+  const postText = post > 0 ? `Poststapel: ${anzahl(post, 'ungelesener Brief', 'ungelesene Briefe')} – lesen` : 'Schreibtisch – Post ansehen';
   const pa = anker(v, 'post');
   const hoehe = postHoehe(post);
   const postHotspot = { text: postText, aktion: fenster({ art: 'post' }), zeiger: 'benutzen' as const };
@@ -58,13 +68,13 @@ export function aufbauenKontor(k: RaumKontext, v: Variante): Szene {
   const eingetragen = ZUCHTBUCH.plaetze - freieZuchtbuchPlaetze(s);
   objekte.push(requisite({
     id: 'zuchtbuch', anker: 'zuchtbuch', x: za.x, y: za.y, schatten: { breite: 0.8, hoehe: 0.1, deckung: 0.4 },
-    hotspot: { text: `Zuchtbuch: deine Linie, ${eingetragen} von ${ZUCHTBUCH.plaetze} Plätzen eingetragen – aufschlagen`, aktion: fenster({ art: 'zuchtbuch' }), zeiger: 'benutzen' },
+    hotspot: { text: `Zuchtbuch: ${eingetragen} von ${ZUCHTBUCH.plaetze} eingetragen – aufschlagen`, aktion: fenster({ art: 'zuchtbuch' }), zeiger: 'benutzen' },
   }, { typ: 'buch' }, (za.h ?? 100) * 0.8, za.h ?? 100, 'requisiten/lebensbuch'));
   flaechen.push({ id: 'schreibtisch', punkte: flaeche(v, 'schreibtisch'), hotspot: postHotspot });
 
   const festtag = naechsterFesttag(s.woche);
   const bis = festtag.woche - s.woche;
-  const kalenderText = `Wandkalender: Woche ${datum.wocheImJahr}, ${festtag.name} ${bis === 0 ? 'diese Woche' : `in ${anzahl(bis, 'Woche', 'Wochen')}`} – Weiter, Plan der Jahreszeit`;
+  const kalenderText = `Wandkalender: ${festtag.name} ${bis === 0 ? 'diese Woche' : `in ${anzahl(bis, 'Woche', 'Wochen')}`} – öffnen`;
   const ka = anker(v, 'kalender');
   const kalenderHotspot = { text: kalenderText, aktion: fenster({ art: 'kalender' }), zeiger: 'benutzen' as const };
   if (gibtBild('kontor/abreisskalender')) {
@@ -109,14 +119,17 @@ export function aufbauenKontor(k: RaumKontext, v: Variante): Szene {
   });
 
   flaechen.push({ id: 'truhe', punkte: flaeche(v, 'truhe'), hotspot: { text: `Truhe: ${gold(s.gestuet.geld)} – Finanzen`, aktion: fenster({ art: 'finanzen' }), zeiger: 'benutzen' } });
-  flaechen.push({ id: 'regal', punkte: flaeche(v, 'regal'), hotspot: { text: 'Bücherregal: Zuchtnotizbuch und Ahnengalerie', aktion: fenster({ art: 'notizbuch' }), zeiger: 'benutzen' } });
-  flaechen.push({ id: 'standardtafel', punkte: flaeche(v, 'standardtafel'), hotspot: { text: 'Standardtafel: der Idealdrache jeder Art und dein Vergleich', aktion: fenster({ art: 'standardtafel' }), zeiger: 'ansehen' } });
+  // Regal: oberstes Brett das Handbuch, darunter Zuchtnotizbuch und Ahnengalerie
+  const [handbuchBrett, notizRegal] = regalTeilen(flaeche(v, 'regal'));
+  flaechen.push({ id: 'handbuch', punkte: handbuchBrett, hotspot: { text: 'Handbuch aufschlagen', aktion: fenster({ art: 'handbuch' }), zeiger: 'benutzen' } });
+  flaechen.push({ id: 'regal', punkte: notizRegal, hotspot: { text: 'Zuchtnotizbuch und Ahnengalerie', aktion: fenster({ art: 'notizbuch' }), zeiger: 'benutzen' } });
+  flaechen.push({ id: 'standardtafel', punkte: flaeche(v, 'standardtafel'), hotspot: { text: 'Standardtafel – ansehen', aktion: fenster({ art: 'standardtafel' }), zeiger: 'ansehen' } });
   flaechen.push({ id: 'wandkarte', punkte: flaeche(v, 'wandkarte'), hotspot: { text: 'Wandkarte – in die Stadt reisen', aktion: zumRaum('stadt'), zeiger: 'gehen' } });
   flaechen.push({ id: 'ausgang', punkte: flaeche(v, 'ausgang'), hotspot: { text: 'Hinaus zur Übersicht', aktion: zumRaum('hof'), zeiger: 'gehen' } });
 
   const info = gebaeudeInfo(s, 'kontor');
   return {
-    ...grundSzene('kontor', v, s, `Kontor · ${info.stufenName}`, 'Das Kontor: Post, Zuchtbuch, Wandkalender, Standardtafel, Pokale und die Truhe mit dem Gold.'),
+    ...grundSzene('kontor', v, s, `Kontor · ${info.stufenName}`, 'Klicke auf Post, Zuchtbuch oder Kalender.'),
     objekte, flaechen, schilder,
   };
 }

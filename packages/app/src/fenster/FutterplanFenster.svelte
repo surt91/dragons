@@ -7,6 +7,7 @@
   import Fenster from './Fenster.svelte';
   import PlanEditor from './PlanEditor.svelte';
   import Versorgung from '../lib/komponenten/Versorgung.svelte';
+  import Info from '../lib/komponenten/Info.svelte';
   import Piktogramm from '../lib/komponenten/Piktogramm.svelte';
   import { spiel } from '../lib/spiel.svelte.ts';
   import { oberflaeche } from '../lib/oberflaeche.svelte.ts';
@@ -49,22 +50,21 @@
         <img src={bildUrl(`stall/trog-${futter[0] ?? 'leer'}`)} alt="" />
         <div>
           <p>Im Trog: <strong>{futter.length ? futter.map(futterName).join(', ') : 'nichts'}</strong>.</p>
-          <label class="feld">
-            <span>Plan</span>
-            <select value={d.planId ?? ''} onchange={(e) => waehlen(e.currentTarget.value)}>
-              <option value="">Standardplan für {phaseName(phase)} ({s.plaene[s.standardPlaene[phase]]?.name})</option>
+          <div class="feld">
+            <span id="futterplan-wahl">Futterplan<Info von="futterplan" /></span>
+            <select aria-labelledby="futterplan-wahl" value={d.planId ?? ''} onchange={(e) => waehlen(e.currentTarget.value)}>
+              <option value="">Standard: {s.plaene[s.standardPlaene[phase]]?.name}</option>
               {#each Object.values(s.plaene) as p (p.id)}<option value={p.id}>{p.name}</option>{/each}
             </select>
-          </label>
+          </div>
         </div>
       </div>
       <h3>Versorgung mit „{plan.name}“</h3>
-      <Versorgung versorgung={versorgung(plan, phase, jahreszeit)} />
-      <p class="klein leise">Gerade im Wachstum (Schlüpfling, Jungdrache) kostet Mangel dauerhaft Endgröße. Lieblingsfutter hebt die Stimmung, die Abneigung drückt sie.</p>
+      <Versorgung versorgung={versorgung(plan, phase, jahreszeit)} info />
     {/if}
     {#snippet fuss()}
       {#if !bearbeiten}
-        <button class="knopf leise" type="button" onclick={() => (bearbeiten = 'aktuell')}><Piktogramm name="stift" /> „{plan.name}“ bearbeiten</button>
+        <button class="knopf leise" type="button" onclick={() => (bearbeiten = 'aktuell')}><Piktogramm name="stift" /> Plan bearbeiten</button>
         <button class="knopf leise" type="button" onclick={() => (bearbeiten = 'neu')}><Piktogramm name="plus" /> Neuer Plan</button>
         <button class="knopf leise" type="button" onclick={() => oberflaeche.oeffne({ art: 'plaene' })}>Alle Pläne</button>
         <button class="knopf" type="button" onclick={schliessen}>Fertig</button>

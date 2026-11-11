@@ -318,11 +318,11 @@
   <div class="steuerung">
     {#if aktuellerMoment && (wahlOffen || wahlen[momentIndex])}
       <div class="praesentation" role="group" aria-labelledby="praes-titel">
-        <p id="praes-titel" class="frage">
+        <div id="praes-titel" class="frage">
           <strong>Was zeigst du?</strong>
           <span>{programm.richter.name} achtet auf <strong>{MERKMAL_INFO[aktuellerMoment.blick].name}</strong>.</span>
           {#if wahlOffen}<span class="abzeichen ziffern"><Piktogramm name="uhr" /> {restzeit.toFixed(1)} s</span>{/if}
-        </p>
+        </div>
         <div class="optionen">
           {#each aktuellerMoment.optionen as option, i (option)}
             {@const info = MERKMAL_INFO[option]}
@@ -342,7 +342,7 @@
                 <span class="klein leise">{info.geste}</span>
                 <span class="klein">
                   <span aria-hidden="true" class="sterne">{sterne(programm.staerken[option])}</span>
-                  <span class="unsichtbar">Stärke deines Drachen:</span>
+                  <span class="unsichtbar">Stärke:</span>
                   {stufe(programm.staerken[option] * 100).name}
                 </span>
               </span>
@@ -362,7 +362,7 @@
         }}
       >
         <Piktogramm name="note" />
-        Takt <span class="klein">(<kbd>Leertaste</kbd> oder tippen)</span>
+        Takt <span class="klein"><kbd>Leertaste</kbd></span>
       </button>
     {/if}
   </div>

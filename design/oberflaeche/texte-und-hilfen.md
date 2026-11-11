@@ -82,6 +82,13 @@ Ein Test hält die Regeln fest, damit sie nicht wieder verwildern:
 - Jedes Info-Zeichen verweist auf einen vorhandenen Eintrag, und jeder Eintrag steht im Handbuch.
 - Beschriftungen von Knöpfen haben höchstens 24 Zeichen.
 
+## Umsetzung in der App
+
+- **Katalog:** `packages/app/src/lib/katalog.ts` – ein Eintrag je Begriff mit Titel, Text, Thema und optionalen Verweisen (`siehe`). Neue Erklärungen kommen nur hierher.
+- **Info-Zeichen:** `<Info von="schluessel" />` (`src/lib/komponenten/Info.svelte`) direkt hinter dem Begriff, vor dem Satzzeichen; nie in Knöpfen, Links oder Beschriftungen von Eingabefeldern. Der Zettel öffnet beim Zeigen nach 450 ms, steht unter der Zeile (sonst darüber) und bleibt in der Bühne; Verweise führen ins Handbuch.
+- **Handbuch:** Fenster `handbuch` (`src/fenster/HandbuchFenster.svelte`): oberstes Brett des Regals im Kontor, Menü, Taste B, Verweis „Im Handbuch“ im Zettel.
+- **Prüfung:** `packages/app/test/katalog.test.ts` (Katalog, Info-Schlüssel, Handbuch, Knopflängen, keine Hinweiskästen und keine Absätze über 15 Wörter oder mit mehr als einem Satz in Fenstern); `werkzeuge/durchspielen.mjs` bedient Info-Zeichen und Handbuch mit Maus und Tastatur.
+
 ## Tutorial (geplant für 1.0)
 
 Ein optionales Tutorial führt durch alle wichtigen Funktionen ([Roadmap, Phase 6](../roadmap.md#phase-6--feinschliff-und-veröffentlichung)).

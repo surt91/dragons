@@ -16,6 +16,7 @@
   import Aktionsknopf from '../lib/komponenten/Aktionsknopf.svelte';
   import DrachenBild from '../lib/komponenten/DrachenBild.svelte';
   import DrachenKopf from '../lib/komponenten/DrachenKopf.svelte';
+  import Info from '../lib/komponenten/Info.svelte';
   import Piktogramm from '../lib/komponenten/Piktogramm.svelte';
   import GeneListe from '../lib/komponenten/GeneListe.svelte';
   import { spiel } from '../lib/spiel.svelte.ts';
@@ -102,13 +103,13 @@
         {#if e.rueckdecker}<span class="abzeichen">Rückdecker</span>{/if}
         {#if iz.stufe !== 'keine'}<span class="abzeichen inzucht {iz.stufe}">Inzucht {formatAnteil(e.inzucht)}</span>{/if}
         {#if v.wort}<span class="abzeichen glut">{v.wort}</span>{/if}
-        {#if v.kind !== null}<span class="abzeichen kind" title="Inzucht eines gemeinsamen Kindes mit dem gewählten Tier">Kind: {formatAnteil(v.kind)}</span>{/if}
+        {#if v.kind !== null}<span class="abzeichen kind" aria-label="Inzucht eines gemeinsamen Kindes: {formatAnteil(v.kind)}">Kind: {formatAnteil(v.kind)}</span>{/if}
       </span>
     </span>
   </button>
 {/snippet}
 
-<Fenster art="buch" breite="voll" titel="Zuchtbuch" untertitel="Gestüt {s.gestuet.name} · {linie.length} Tiere in der Linie · {eingetragene.length} von {ZUCHTBUCH.plaetze} Plätzen eingetragen" onschliessen={schliessen}>
+<Fenster art="buch" breite="voll" titel="Zuchtbuch" untertitel="Gestüt {s.gestuet.name} · {linie.length} Tiere" onschliessen={schliessen}>
   <div class="seiten">
     <section class="seite links" aria-label="Linie">
       <div class="reiter" role="tablist" aria-label="Seiten des Zuchtbuchs">
@@ -116,31 +117,31 @@
         <button type="button" role="tab" aria-selected={reiter === 'eingetragen'} onclick={() => (reiter = 'eingetragen')}>Zuchtbuch ({eingetragene.length} von {ZUCHTBUCH.plaetze})</button>
       </div>
       {#if reiter === 'stammbaum'}
-        <p class="klein leise">Jede Zeile eine Generation, die Gründer oben. Wähle ein Tier: Die übrigen Karten nennen, wie sie mit ihm verwandt sind, und bei möglichen Partnern die Inzucht eines gemeinsamen Kindes.</p>
+        <p class="klein leise">Wähle ein Tier, um seine Verwandten und die Inzucht<Info von="inzucht" /> eines Kindes zu sehen.</p>
         <label class="schalter klein"><input type="checkbox" bind:checked={verabschiedeteZeigen} /> <span>Verabschiedete zeigen</span></label>
-        {#each generationen as [g, tiere] (g)}
-          <h3 class="generation">{generationText(g)} <span class="leise klein">({tiere.length})</span></h3>
+        {#each generationen as [g, tiere], i (g)}
+          <h3 class="generation">{generationText(g)}{#if i === 0}<Info von="generation" />{/if} <span class="leise klein">· {tiere.length}</span></h3>
           <div class="karten">{#each tiere as e (e.id)}{@render karte(e)}{/each}</div>
         {/each}
       {:else}
-        <p class="klein">Zwölf Plätze für Tiere aus eigener Zucht, die bei Haltern leben. Eingetragene zählen für den Farbschlag, eingetragene Männchen können zurückdecken (noch {rueckdeckungenUebrig(s)} von {RUECKDECKUNG.jeJahr} in diesem Jahr, je {RUECKDECKUNG.gebuehr} Gold). Gebühr: {ZUCHTBUCH.gebuehrJeJahr} Gold je Tier und Jahr – zusammen <strong>{eingetragene.length * ZUCHTBUCH.gebuehrJeJahr} Gold</strong> zum Jahresbeginn.</p>
+        <h3 class="erste">Eingetragen<Info von="zuchtbuch" /> <span class="leise klein">{eingetragene.length} von {ZUCHTBUCH.plaetze} · {eingetragene.length * ZUCHTBUCH.gebuehrJeJahr} Gold im Jahr</span><Info von="jahresbeitrag" /></h3>
         <ol class="plaetze">
           {#each plaetze as e, i (i)}
             <li>
               {#if e}
                 {@render karte(e)}
               {:else}
-                <span class="frei">Platz {i + 1} – frei</span>
+                <span class="frei">Platz {i + 1} · frei</span>
               {/if}
             </li>
           {/each}
         </ol>
-        <h3>Bei Haltern, nicht eingetragen <span class="leise klein">({kandidaten.length})</span></h3>
+        <h3>Bei Haltern<Info von="halter" /> <span class="leise klein">nicht eingetragen · {kandidaten.length}</span></h3>
         {#if kandidaten.length === 0}
-          <p class="klein leise">Gerade keines. Eier, die du nicht selbst ausbrütest, und vermittelte Jungtiere leben bei Haltern – ihr Schlupfbrief bietet das Eintragen an.</p>
+          <p class="klein leise">Gerade keines.</p>
         {:else}
           <div class="karten">{#each kandidaten as e (e.id)}{@render karte(e)}{/each}</div>
-          {#if freieZuchtbuchPlaetze(s) <= 0}<p class="klein leise">Das Buch ist voll: Ein neuer Eintrag löst einen älteren ab (auf der rechten Seite wählbar).</p>{/if}
+          {#if freieZuchtbuchPlaetze(s) <= 0}<p class="klein leise">Das Buch ist voll; ein neuer Eintrag ersetzt einen alten.<Info von="zuchtbuchVoll" /></p>{/if}
         {/if}
       {/if}
     </section>
@@ -162,11 +163,12 @@
 
         <div class="eintrag-box">
           {#if sel.eingetragen}
-            <p class="klein"><Piktogramm name="buch" /> <strong>Im Zuchtbuch eingetragen</strong> – zählt für den Farbschlag{sel.rueckdecker ? `; kann zurückdecken (noch ${rueckdeckungenUebrig(s)} von ${RUECKDECKUNG.jeJahr} in diesem Jahr)` : ''}.</p>
+            <p class="klein"><Piktogramm name="buch" /> <strong>Im Zuchtbuch eingetragen</strong>{#if reiter !== 'eingetragen'}<Info von="zuchtbuch" />{/if}</p>
+            {#if sel.rueckdecker}<p class="klein">Rückdecker<Info von="rueckdeckung" />: noch {rueckdeckungenUebrig(s)} von {RUECKDECKUNG.jeJahr} in diesem Jahr.</p>{/if}
             <div class="reihe">
               {#if sel.rueckdecker}<button class="knopf klein" type="button" onclick={() => oberflaeche.oeffne({ art: 'paarung', vater: sel.id })}><Piktogramm name="herz" /> Rückdeckung planen</button>{/if}
               {#if austragenFragen}
-                <span class="klein">Wirklich austragen? Die Gebühr wird nicht erstattet.</span>
+                <span class="klein">Austragen ohne Erstattung der Gebühr?</span>
                 <button class="knopf klein" type="button" onclick={austragen}>Ja, austragen</button>
                 <button class="knopf leise klein" type="button" onclick={() => (austragenFragen = false)}>Nein</button>
               {:else}
@@ -174,10 +176,10 @@
               {/if}
             </div>
           {:else if sel.ort === 'halter' && sel.lebt && sel.herkunft === 'zucht'}
-            <p class="klein">Nicht eingetragen. Eingetragen zählt {sel.rufname} für den Farbschlag{sel.geschlecht === 'maennlich' ? ' und kann zurückdecken, sobald zuchtreif' : ''}.</p>
+            <p class="klein">Nicht eingetragen.{#if reiter !== 'eingetragen'}<Info von="zuchtbuch" />{/if}</p>
             <EintragTeil drachenId={sel.id} klein />
           {:else if sel.lebt && sel.ort !== 'halter'}
-            <p class="klein leise">Lebt im Gestüt – zählt ohne Eintrag für den Farbschlag. Eintragen lassen sich Tiere bei Haltern.</p>
+            <p class="klein leise">Lebt im Gestüt und braucht keinen Eintrag.{#if reiter !== 'eingetragen'}<Info von="zuchtbuch" />{/if}</p>
           {:else if sel.lebt}
             <p class="klein leise">{sel.eintragGrund}</p>
           {/if}
@@ -188,7 +190,7 @@
           <div class="knoten selbst">{sel.rufname}</div>
           {#each [info.eltern.mutter, info.eltern.vater] as e, i (i)}
             <button type="button" class="knoten elter" style:grid-row="{i * 2 + 1} / span 2" disabled={!e} onclick={() => e && waehle(e.id)}>
-              <span class="rolle">{i === 0 ? 'Mutter' : 'Vater'}</span>{e?.name ?? 'unbekannt (Gründer)'}
+              <span class="rolle">{i === 0 ? 'Mutter' : 'Vater'}</span>{e?.name ?? 'unbekannt'}
             </button>
           {/each}
           {#each info.grosseltern as g, i (i)}
@@ -197,20 +199,20 @@
             </button>
           {/each}
         </div>
-        <p class="klein">Inzucht: <strong>{formatAnteil(sel.inzucht)} ({iz.text})</strong> <span class="leise">– Anteil reinerbiger Gene durch gemeinsame Vorfahren; hohe Werte schwächen Gesundheit und Symmetrie, ab 25 % zählt ein Tier nicht für den Farbschlag.</span></p>
+        <p class="klein">Inzucht{#if reiter !== 'stammbaum'}<Info von="inzucht" />{/if}: <strong>{formatAnteil(sel.inzucht)}, {iz.text}</strong></p>
         {#if kinder.length > 0}
-          <p class="klein"><strong>Kinder ({kinder.length}):</strong>
+          <p class="klein"><strong>Kinder, {kinder.length}:</strong>
             {#each kinder as k, i (k.id)}{i > 0 ? ', ' : ' '}<button type="button" class="verweis" onclick={() => waehle(k.id)}>{k.rufname}</button>{/each}
           </p>
         {/if}
 
         <h3>Was du weißt</h3>
         <dl class="steckbrief klein">
-          {#if info.zertifikate.length}<dt>Zertifikate</dt><dd>{info.zertifikate.map(zertifikatText).join(' · ')}</dd>{/if}
-          <dt>Gene</dt><dd><GeneListe {gene} klappbar={gene.length > 8} /></dd>
-          {#if info.potenzial}<dt>Potenzial</dt><dd>{Object.entries(info.potenzial).map(([a, w]) => `${attributName(a)} ${Math.round(w)}`).join(' · ')}</dd>{/if}
-          {#if info.quellen.traeger !== 'keine'}<dt>Erbkrankheiten</dt><dd>{Object.entries(info.traeger).map(([k, t]) => `${krankheitName(k)}: ${traegerText(t)}`).join(' · ')}</dd>{/if}
-          {#if info.eigenheiten.bekannt.length}<dt>Eigenheiten</dt><dd>{info.eigenheiten.bekannt.map((e) => e.name).join(', ')}</dd>{/if}
+          {#if info.zertifikate.length}<dt>Zertifikate<Info von="zertifikat" /></dt><dd>{info.zertifikate.map(zertifikatText).join(' · ')}</dd>{/if}
+          <dt>Gene<Info von="gene" /></dt><dd><GeneListe {gene} klappbar={gene.length > 8} /></dd>
+          {#if info.potenzial}<dt>Potenzial<Info von="potenzial" /></dt><dd>{Object.entries(info.potenzial).map(([a, w]) => `${attributName(a)} ${Math.round(w)}`).join(' · ')}</dd>{/if}
+          {#if info.quellen.traeger !== 'keine'}<dt>Erbkrankheiten<Info von="erbkrankheit" /></dt><dd>{Object.entries(info.traeger).map(([k, t]) => `${krankheitName(k)}: ${traegerText(t)}`).join(' · ')}</dd>{/if}
+          {#if info.eigenheiten.bekannt.length}<dt>Eigenheiten<Info von="eigenheit" /></dt><dd>{info.eigenheiten.bekannt.map((e) => e.name).join(', ')}</dd>{/if}
           {#if info.titel.length}<dt>Titel</dt><dd>{info.titel.join(', ')}</dd>{/if}
           {#if sel.besonderheit}<dt>Besonderheit</dt><dd><Piktogramm name="stern" /> {sel.besonderheit.name}</dd>{/if}
         </dl>
@@ -238,17 +240,16 @@
         </dl>
         <button class="knopf leise klein" type="button" onclick={() => (wahl = null)}>Zur Übersicht</button>
       {:else}
-        <h3 class="name">Die Linie von {s.gestuet.name}</h3>
-        <p>Hier steht jedes Tier deiner Zucht – im Stall, in der Kinderstube, auf der Sonnenwiese, bei Haltern und die verabschiedeten. Wähle links ein Tier, um zu sehen, was du über es weißt.</p>
+        <h3 class="name">Die Linie von {s.gestuet.name}<Info von="linie" /></h3>
+        <p>Wähle links ein Tier.</p>
         <dl class="steckbrief">
-          <dt>Tiere in der Linie</dt><dd>{linie.length} ({lebende.length} leben)</dd>
+          <dt>Tiere in der Linie</dt><dd>{linie.length}, davon {lebende.length} lebend</dd>
           <dt>Bei Haltern</dt><dd>{linie.filter((e) => e.ort === 'halter' && e.lebt).length}</dd>
-          <dt>Eingetragen</dt><dd>{eingetragene.length} von {ZUCHTBUCH.plaetze} ({eingetragene.length * ZUCHTBUCH.gebuehrJeJahr} Gold im Jahr)</dd>
+          <dt>Eingetragen</dt><dd>{eingetragene.length} von {ZUCHTBUCH.plaetze} · {eingetragene.length * ZUCHTBUCH.gebuehrJeJahr} Gold im Jahr</dd>
           <dt>Generationen</dt><dd>bis zur {Math.max(0, ...linie.map((e) => e.generation))}.</dd>
-          <dt>Mittlere Inzucht</dt><dd>{formatAnteil(mittlereInzucht)} ({inzuchtStufe(mittlereInzucht).text}) unter den lebenden Tieren</dd>
-          <dt>Rückdeckungen</dt><dd>noch {rueckdeckungenUebrig(s)} von {RUECKDECKUNG.jeJahr} in diesem Jahr</dd>
+          <dt>Mittlere Inzucht{#if reiter !== 'stammbaum'}<Info von="inzucht" />{/if}</dt><dd>{formatAnteil(mittlereInzucht)}, {inzuchtStufe(mittlereInzucht).text}</dd>
+          <dt>Rückdeckungen<Info von="rueckdeckung" /></dt><dd>noch {rueckdeckungenUebrig(s)} von {RUECKDECKUNG.jeJahr} in diesem Jahr</dd>
         </dl>
-        <p class="klein leise">Inzucht steigt, wenn verwandte Tiere Nachwuchs haben. Fremdes Blut bringen Deckrüden aus dem Deckkatalog des Verbands.</p>
         <button class="knopf leise klein" type="button" onclick={() => oberflaeche.oeffne({ art: 'deckkatalog' })}><Piktogramm name="buch" /> Deckkatalog</button>
       {/if}
     </section>
@@ -269,6 +270,9 @@
   .seite.rechts {
     position: sticky;
     top: 0;
+  }
+  .erste {
+    margin-top: 0;
   }
   .generation {
     font-size: 1.05rem;

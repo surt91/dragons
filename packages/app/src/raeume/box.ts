@@ -4,15 +4,14 @@
  * und besondere Tage: Bürste – Pflegen und Schauvorbereitung, Ball – Spielen und Ausflug, Sattel – Training und Technik),
  * Trog mit dem Futterplan. Schlüpflinge und Jungtiere der Kinderstube sieht man im Nest.
  */
-import { besondereTage, lebensphase, pokale, sichtbareInfo } from '@drachen/kern';
+import { lebensphase, pokale, sichtbareInfo } from '@drachen/kern';
 import { fenster, zumRaum, type RaumId } from '../lib/fenster.ts';
 import { BOX_NEST, BOX_STALL, BOX_VARIANTEN, BOX_WIESE } from './daten/box.ts';
 import {
-  anker, anzahl, artVon, boxGrenzen, drachenAussehen, flaeche, futterName, grundSzene, kurzname, massstabFuer, requisite, stimmungName,
+  anker, boxGrenzen, drachenAussehen, flaeche, futterName, grundSzene, kurzname, massstabFuer, requisite, stimmungName,
   trogFutter,
 } from './hilfen.ts';
 import { bild, gibtBild } from './bilder.ts';
-import { posenText } from './posen.ts';
 import { NAMENSSCHILD_FLAECHE, drachenPose } from './stall.ts';
 import type { Flaeche, Objekt, RaumDef, RaumKontext, Schild, Szene, Variante } from './typen.ts';
 
@@ -38,7 +37,7 @@ export function aufbauenBox(k: RaumKontext, v: Variante): Szene {
   const ausgangText = zurueck === 'hof' ? 'Zurück zur Übersicht' : zurueck === 'bruthaus' ? 'Zurück ins Bruthaus' : 'Zurück in den Stall';
   flaechen.push({ id: 'ausgang', punkte: flaeche(v, 'ausgang'), hotspot: { text: ausgangText, aktion: zumRaum(zurueck), zeiger: 'gehen' } });
   if (!d) {
-    return { ...grundSzene('box', v, s, 'Boxansicht', 'Dieser Drache lebt nicht (mehr) im Gestüt.'), objekte, flaechen, schilder };
+    return { ...grundSzene('box', v, s, 'Boxansicht', 'Dieser Drache lebt nicht mehr hier.'), objekte, flaechen, schilder };
   }
   const name = kurzname(d);
   const eigen = d.status === 'stall' || d.status === 'ruhestand';
@@ -57,7 +56,7 @@ export function aufbauenBox(k: RaumKontext, v: Variante): Szene {
   objekte.push({
     art: 'drache', id: `drache-${d.id}`, anker: 'drache', drachenId: d.id, aussehen: drachenAussehen(s, d.id), pose, x: da.x, y: da.y,
     massstab: massstabFuer(v, d, da), ausrichten: 'mitte', ...(grenzen ? { grenzen } : {}), schatten: { breite: 0.62, hoehe: 0.1, deckung: 0.55 },
-    hotspot: { text: `${name} (${artVon(d)}, ${stimmungName(d)}) ${posenText(pose)} – Zuwendung`, aktion: fenster({ art: 'zuwendung', zielId: d.id }), zeiger: 'benutzen' },
+    hotspot: { text: `${name}, ${stimmungName(d)} – Zuwendung`, aktion: fenster({ art: 'zuwendung', zielId: d.id }), zeiger: 'benutzen' },
   });
 
   // Porträt im Rahmen
@@ -71,10 +70,8 @@ export function aufbauenBox(k: RaumKontext, v: Variante): Szene {
   });
 
   const info = sichtbareInfo(s, d.id);
-  const tage = besondereTage(s).uebrig;
-  const schwerpunkte = info.schwerpunkte.length ? `Schwerpunkte: ${info.schwerpunkte.join(', ')}` : 'noch kein Schwerpunkt';
   const zuwendung = (taetigkeit: 'pflegen' | 'spielen' | 'trainieren', text: string) => ({
-    text: `${text} – ${schwerpunkte}; ${anzahl(tage, 'besonderer Tag', 'besondere Tage')} übrig`,
+    text,
     aktion: fenster({ art: 'zuwendung', zielId: d.id, taetigkeit }), zeiger: 'benutzen' as const,
   });
   const gegenstand = (id: 'pergament' | 'lebensbuch' | 'buerste' | 'ball' | 'sattel', hotspot: Objekt['hotspot']) => {
@@ -85,11 +82,11 @@ export function aufbauenBox(k: RaumKontext, v: Variante): Szene {
     }, { typ: id === 'lebensbuch' ? 'buch' : id }, a.b ?? 100, a.h ?? 100, `requisiten/${id}`));
   };
   gegenstand('pergament', { text: `Steckbrief von ${name}`, aktion: fenster({ art: 'steckbrief', drachenId: d.id }), zeiger: 'ansehen' });
-  gegenstand('lebensbuch', { text: `Lebensbuch von ${name} (${anzahl(d.lebensbuch.length, 'Eintrag', 'Einträge')})`, aktion: fenster({ art: 'steckbrief', drachenId: d.id, reiter: 'lebensbuch' }), zeiger: 'ansehen' });
+  gegenstand('lebensbuch', { text: `Lebensbuch von ${name}`, aktion: fenster({ art: 'steckbrief', drachenId: d.id, reiter: 'lebensbuch' }), zeiger: 'ansehen' });
   if (eigen) {
-    gegenstand('buerste', zuwendung('pflegen', `Bürste: ${name} pflegen, Schauvorbereitung`));
-    gegenstand('ball', zuwendung('spielen', `Ball: mit ${name} spielen, Ausflug`));
-    gegenstand('sattel', zuwendung('trainieren', `Sattel: ${name} trainieren, Technik üben`));
+    gegenstand('buerste', zuwendung('pflegen', 'Bürste: Pflegen, Schauvorbereitung'));
+    gegenstand('ball', zuwendung('spielen', 'Ball: Spielen, Ausflug'));
+    gegenstand('sattel', zuwendung('trainieren', 'Sattel: Trainieren, Technik üben'));
   }
 
   if (v.anker['trog'] && d.status === 'stall') {
@@ -125,7 +122,7 @@ export function aufbauenBox(k: RaumKontext, v: Variante): Szene {
 
   const titel = d.benannt ? `${d.name}` : name;
   return {
-    ...grundSzene('box', v, s, titel, `${name}: ${info.bindung.name}, ${stimmungName(d)}. Bürste, Ball und Sattel: Zuwendung und besondere Tage.`),
+    ...grundSzene('box', v, s, titel, `${name}, ${stimmungName(d)} – klicke auf Bürste, Ball oder Sattel.`),
     objekte, flaechen, schilder,
   };
 }

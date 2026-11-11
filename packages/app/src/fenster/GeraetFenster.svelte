@@ -14,6 +14,7 @@
   import PrognoseTeil from './PrognoseTeil.svelte';
   import NachwuchsTeil from './NachwuchsTeil.svelte';
   import Aktionsknopf from '../lib/komponenten/Aktionsknopf.svelte';
+  import Info from '../lib/komponenten/Info.svelte';
   import EiBild from '../lib/komponenten/EiBild.svelte';
   import DrachenKopf from '../lib/komponenten/DrachenKopf.svelte';
   import Requisite from '../buehne/Requisite.svelte';
@@ -40,16 +41,6 @@
   const maennchen = $derived(eigeneDrachen(s).filter((d) => d.geschlecht === 'maennlich' && istZuchtreif(d, s.woche)));
   let mutter = $state<string | undefined>(undefined);
   let vater = $state<string | undefined>(undefined);
-  const WIRKUNG: Record<GeraetId, string> = {
-    messstand: 'Steckbriefe zeigen exakte Zahlen statt fünf Stufen.',
-    pigmentprisma: 'Farbgene erscheinen im Steckbrief und in der Prognose.',
-    blutprobenkasten: 'Der Trägerstatus für Erbkrankheiten wird sichtbar.',
-    erbfolgeAbakus: 'Das Paarungsbuch zeigt Wahrscheinlichkeiten für den Nachwuchs – nur für bekannte Gene.',
-    schierlampe: 'Im Bruthaus werden Geschlecht, Vitalität und Elementanlage jedes Eis sichtbar – und die Laborgeräte zeigen ihren Bereich schon im Ei.',
-    knochenleuchte: 'Steckbriefe zeigen das genetische Potenzial der Leistungsattribute – mit Schierlampe schon im Ei.',
-    musterlinse: 'Die Mustergene (Mustertyp, Größe, Kontrast) erscheinen im Steckbrief und in der Prognose.',
-    skelettspiegel: 'Bauplan- und Kopfgene werden sichtbar, auch verdeckte – Flügel, Rücken, Schwanz, Hörner, Schnauze, Kamm.',
-  };
   const zeigeLocus = (info: (typeof drachen)[number]['info'], l: LocusId, kurz = false): string => {
     const g = info.genotyp[l];
     return g ? (kurz ? genKurz(l, g) : genotypText(l, g)) : '?';
@@ -58,17 +49,21 @@
   const KOPF_LOCI: readonly LocusId[] = ['HEAD', 'HORN', 'SNOUT', 'CREST'];
   const BAUPLAN_LOCI = $derived((SKELETT_LOCI as readonly LocusId[]).filter((l) => !KOPF_LOCI.includes(l)));
   const eierImBruthaus = $derived(bruthausInfo(s).eier.length);
+  /** Was die Tabelle zeigt (Beschriftung über dem Ergebnis). */
+  const BEREICH: Readonly<Record<GeraetId, string>> = {
+    messstand: 'Werte', pigmentprisma: 'Farbgene', blutprobenkasten: 'Erbkrankheiten', knochenleuchte: 'Potenzial',
+    musterlinse: 'Mustergene', skelettspiegel: 'Körperbau und Kopf', erbfolgeAbakus: 'mögliche Kinder', schierlampe: 'Eier im Bruthaus',
+  };
 </script>
 
-<Fenster art="holz" breite={!vorhanden ? 'mittel' : geraet === 'knochenleuchte' || geraet === 'messstand' ? 'voll' : 'breit'} titel={def.name} untertitel="zeigt {def.zeigt}" onschliessen={schliessen}>
+<Fenster art="holz" breite={!vorhanden ? 'mittel' : geraet === 'knochenleuchte' || geraet === 'messstand' ? 'voll' : 'breit'} titel={def.name} onschliessen={schliessen}>
   <div class="kopf">
     {#if gibtBild(bild)}<img src={bildUrl(bild)} alt="" />{:else}<span class="platzhalter" aria-hidden="true"><Requisite requisit={{ typ: 'geraet', name: def.name }} b={150} h={110} /></span>{/if}
     <div>
-      <p>{WIRKUNG[geraet]}</p>
-      {#if def.amEi && geraet !== 'schierlampe'}<p class="klein">Am Ei: {s.geraete.includes('schierlampe') ? `zeigt seinen Bereich mit der Schierlampe schon im Ei (${eierImBruthaus} ${eierImBruthaus === 1 ? 'Ei' : 'Eier'} im Bruthaus).` : 'mit der Schierlampe im Bruthaus zeigt es seinen Bereich schon im Ei.'}</p>{/if}
-      <p class="klein leise">Geräte untersuchen jedes Tier im Gestüt automatisch; ein Einzelscannen gibt es nicht.</p>
+      <p><strong>{def.name}</strong><Info von={geraet} />{#if vorhanden}{' '}zeigt: {BEREICH[geraet]}{/if}</p>
+      {#if def.amEi && geraet !== 'schierlampe'}<p class="klein">Am Ei<Info von="bereich" />: {s.geraete.includes('schierlampe') ? `${eierImBruthaus} ${eierImBruthaus === 1 ? 'Ei' : 'Eier'} im Bruthaus` : 'nur mit Schierlampe'}</p>{/if}
       {#if !vorhanden}
-        <p>Preis <strong>{formatGold(def.preis)}</strong>{def.ort === 'labor' ? ` · braucht ${def.stellplaetze} Stellplätze (${belegteStellplaetze(s)} von ${kapazitaet(s, 'labor')} belegt)` : ' · steht im Bruthaus'}.</p>
+        <p>Preis <strong>{formatGold(def.preis)}</strong>{#if def.ort === 'labor'} · {def.stellplaetze} Stellplätze<Info von="stellplatz" />, {kapazitaet(s, 'labor') - belegteStellplaetze(s)} frei{:else} · steht im Bruthaus{/if}</p>
       {/if}
     </div>
   </div>
@@ -101,7 +96,6 @@
           {/each}
         </tbody>
       </table>
-      <p class="klein leise">Potenzial ist die genetische Obergrenze (0–100): Training und Futter holen höchstens so viel heraus. Ausprägung heute zeigt der Messstand.</p>
     {:else if geraet === 'musterlinse'}
       <table class="tabelle">
         <thead><tr><th scope="col">Drache</th>{#each MUSTER_LOCI as l (l)}<th scope="col">{locusName(l)}</th>{/each}</tr></thead>
@@ -115,7 +109,6 @@
           <tbody>{#each drachen as { d, info } (d.id)}<tr><th scope="row"><span class="tier"><DrachenKopf aussehen={drachenAussehen(s, d.id)} groesse={32} /> {kurzname(d)}</span></th>{#each loci as l (l)}<td>{zeigeLocus(info, l, true)}</td>{/each}</tr>{/each}</tbody>
         </table>
       {/each}
-      <p class="klein leise">Der Skelettspiegel zeigt auch verdeckte Anlagen – ein Träger sieht aus wie ein Nicht-Träger, hier steht er mit beiden Allelen.</p>
     {:else if geraet === 'erbfolgeAbakus'}
       <div class="reihe">
         <label class="feld"><span>Mutter</span><select bind:value={mutter}><option value={undefined}>– wählen –</option>{#each weibchen as d (d.id)}<option value={d.id}>{kurzname(d)}</option>{/each}</select></label>
@@ -123,7 +116,7 @@
       </div>
       <PrognoseTeil mutterId={mutter ?? weibchen[0]?.id} vaterId={vater ?? maennchen[0]?.id} />
       <NachwuchsTeil mutterId={mutter ?? weibchen[0]?.id} vaterId={vater ?? maennchen[0]?.id} />
-      <p class="klein leise">Mit Rückdeckern und Deckrüden rechnet das Paarungsbuch im Bruthaus.</p>
+      <p class="klein leise">Fremde Partner wählst du im Paarungsbuch.</p>
     {:else}
       {@const eier = bruthausInfo(s).eier}
       {#if eier.length === 0}
@@ -142,7 +135,7 @@
   {/if}
   {#snippet fuss()}
     {#if !vorhanden}
-      <Aktionsknopf grund={pruefeGeraetekauf(s, geraet)} onclick={() => spiel.tue((st) => kaufeGeraet(st, geraet), `${def.name} ist aufgestellt.`)}>Kaufen und aufstellen ({formatGold(def.preis)})</Aktionsknopf>
+      <Aktionsknopf grund={pruefeGeraetekauf(s, geraet)} onclick={() => spiel.tue((st) => kaufeGeraet(st, geraet), `${def.name} ist aufgestellt.`)}>Kaufen · {formatGold(def.preis)}</Aktionsknopf>
     {/if}
     <button class="knopf leise" type="button" onclick={schliessen}>Schließen</button>
   {/snippet}

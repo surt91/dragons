@@ -10,12 +10,16 @@
 <script lang="ts">
   import type { Snippet } from 'svelte';
   import { tick, untrack } from 'svelte';
+  import Info from '../lib/komponenten/Info.svelte';
   import Piktogramm from '../lib/komponenten/Piktogramm.svelte';
+  import type { InfoSchluessel } from '../lib/katalog.ts';
   import { formatP, formatSekunden } from '../lib/format.ts';
   import { type MinispielErgebnis, assistenzErgebnis, urteil } from './typen.ts';
 
   interface Props {
     titel: string;
+    /** Katalogeintrag, der das Spiel erklärt (Info-Zeichen hinter dem Titel). */
+    info?: InfoSchluessel;
     /** Beschriftung des Startknopfs. */
     startText?: string;
     assistenz?: boolean;
@@ -37,6 +41,7 @@
 
   let {
     titel,
+    info,
     startText = 'Los geht’s',
     assistenz = false,
     automatisch = false,
@@ -93,7 +98,7 @@
     <div class="blatt pergament einfuehrung">
       {#if vorschau}<div class="vorschau">{@render vorschau()}</div>{/if}
       <div class="text">
-        <h2 class="zier">{titel}</h2>
+        <h2 class="zier">{titel}{#if info}<Info von={info} />{/if}</h2>
         {@render anleitung()}
         <div class="reihe">
           <button class="knopf gross" type="button" onclick={starten} disabled={!bereit} aria-describedby="hinweis-start">
@@ -114,17 +119,12 @@
         {ergebnis.assistenz ? 'Assistenzmodus' : urteil(ergebnis.p)}
       </h2>
       <p class="p-wert">
-        <span class="leise">Leistung</span>
-        <strong class="ziffern">p = {formatP(ergebnis.p)}</strong>
+        <span class="leise">Leistung<Info von={ergebnis.assistenz ? 'assistenzmodus' : 'leistung'} /></span>
+        <strong class="ziffern">{formatP(ergebnis.p)}</strong>
       </p>
-      {#if ergebnis.assistenz}
-        <p>Kein Minispiel: Im Assistenzmodus gilt fest p = 0,5 – so viel wie bei einem durchschnittlichen Spieler.</p>
-      {/if}
 
       <figure class="korridor">
-        <figcaption class="leise klein">
-          Lage im Leistungskorridor. Der Korridor selbst ergibt sich allein aus dem Drachen.
-        </figcaption>
+        <figcaption class="leise klein">Lage im Korridor<Info von="korridor" /></figcaption>
         <div class="leiste" aria-hidden="true">
           <span class="marker" style:left={markerLinks}></span>
         </div>

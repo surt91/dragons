@@ -4,6 +4,7 @@
   import Fenster from './Fenster.svelte';
   import Portraet from './Portraet.svelte';
   import Aktionsknopf from '../lib/komponenten/Aktionsknopf.svelte';
+  import Info from '../lib/komponenten/Info.svelte';
   import { spiel } from '../lib/spiel.svelte.ts';
   import { personBild, rolleText, stufeText, wirkungText } from './hilfen.ts';
   import { formatGold } from '../lib/texte.ts';
@@ -17,19 +18,19 @@
   const p = $derived(spiel.stand.personal.find((x) => x.id === personalId));
   let fragen = $state(false);
   const GRUSS: Record<string, string> = {
-    stallbursche: '„Die Tröge sind voll, die Boxen gemistet. Wenn ein Wettbewerb ansteht und Ihr keine Zeit habt, laufe ich mit – so gut ich eben kann.“',
-    'tieraerztin-hella': '„Ich sehe mir jedes Tier an, das ins Gestüt kommt. Erbkrankheiten verraten sich mir schon am Blut – nicht immer ganz sicher, aber meist.“',
+    stallbursche: '„Die Tröge sind voll, und Eure Starts führe ich gern.“',
+    'tieraerztin-hella': '„Erbkrankheiten verraten sich mir meist schon am Blut.“',
   };
 </script>
 
 {#if p}
   <Fenster titel={p.name} untertitel={rolleText(p)} onschliessen={schliessen}>
     {#snippet portraet()}<Portraet name={p.name} rolle={rolleText(p)} bild={personBild(p)} />{/snippet}
-    <p class="rede">{GRUSS[p.id] ?? (p.rolle === 'coach' ? '„Schickt mich zu den Starts, wenn Ihr selbst nicht wollt. Und ich trainiere nach Plan.“' : '„Ich untersuche jedes Tier, das zu uns kommt, und sage Euch, was ich sehe.“')}</p>
+    <p class="rede">{GRUSS[p.id] ?? (p.rolle === 'coach' ? '„Schickt mich zu den Starts, wenn Ihr selbst nicht wollt.“' : '„Ich sage Euch, was ich in Euren Tieren sehe.“')}</p>
     <dl class="steckbrief">
-      <dt>Können</dt><dd>{stufeText(p)}</dd>
+      <dt>Können</dt><dd>{p.rolle === 'coach' ? `${p.stufe} von 10` : stufeText(p)}</dd>
       <dt>Gehalt</dt><dd>{formatGold(p.gehalt)} je Woche</dd>
-      <dt>Wirkung</dt><dd>{wirkungText(p)}</dd>
+      <dt>Aufgabe{#if p.rolle === 'coach'}<Info von="coach" />{:else}<Info von="wissenschaftler" />{/if}</dt><dd>{wirkungText(p)}</dd>
     </dl>
     {#snippet fuss()}
       {#if fragen}
@@ -43,7 +44,7 @@
     {/snippet}
   </Fenster>
 {:else}
-  <Fenster titel="Personal" breite="schmal" onschliessen={schliessen}><p>Diese Person arbeitet nicht (mehr) im Gestüt.</p></Fenster>
+  <Fenster titel="Personal" breite="schmal" onschliessen={schliessen}><p>Diese Person arbeitet nicht mehr hier.</p></Fenster>
 {/if}
 
 <style>

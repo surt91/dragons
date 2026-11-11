@@ -76,6 +76,8 @@ aufnahme "?demo=ausgebaut&gold=0#/stadt?fenster=anschlagbrett" 20b-anschlagbrett
 aufnahme "?demo=ausgebaut#/stall?fenster=futterplan:D3" 21-futterplan
 aufnahme "?demo=ausgebaut#/hof?fenster=menue" 22-menue
 aufnahme "?demo=ausgebaut#/stadt?fenster=minispiel:erster&test=gut&halt=4" 23-minispiel
+aufnahme "?demo=ausgebaut#/kontor?fenster=handbuch" 25-handbuch
+aufnahme "?demo=ausgebaut#/kontor?fenster=handbuch:rueckdeckung" 25b-handbuch-eintrag
 # neue Fenster der Schleife „Plan der Jahreszeit → Weiter → Halt“ (das Durchspiel-Skript nimmt weitere auf)
 aufnahme "?demo=start#/hof?fenster=jahreszeit" 30-plan-der-jahreszeit
 aufnahme "?demo=ausgebaut#/stadt?fenster=anschlagbrett" 31-anschlagbrett-festtag

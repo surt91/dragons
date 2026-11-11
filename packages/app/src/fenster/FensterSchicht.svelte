@@ -50,6 +50,7 @@
   import SonnenwieseFenster from './SonnenwieseFenster.svelte';
   import MenueFenster from './MenueFenster.svelte';
   import EinstiegFenster from './EinstiegFenster.svelte';
+  import HandbuchFenster from './HandbuchFenster.svelte';
 
   const f = $derived(oberflaeche.oben);
   const schliessen = (): void => oberflaeche.schliesse();
@@ -84,7 +85,7 @@
     {#key JSON.stringify(f)}
       {#if f.art === 'ausbau'}<AusbauFenster gebaeude={f.gebaeude} {schliessen} />
       {:else if f.art === 'bauplatz'}<HinweisFenster titel="Bauplatz: {f.name}" text={f.text} {schliessen} />
-      {:else if f.art === 'freieBox'}<HinweisFenster titel="Freie Box" text="Diese Box ist frei. Neue Drachen gibt es beim Drachenhändler in der Stadt; Jungtiere aus der Kinderstube ziehen ein, wenn du sie behältst." ziel="stadt" zielText="Zur Stadt" {schliessen} />
+      {:else if f.art === 'freieBox'}<HinweisFenster titel="Freie Box" text="Neue Drachen gibt es bei der Drachenhändlerin in der Stadt." ziel="stadt" zielText="Zur Stadt" {schliessen} />
       {:else if f.art === 'steckbrief'}<SteckbriefFenster drachenId={f.drachenId} reiter={f.reiter} {schliessen} />
       {:else if f.art === 'zuwendung'}<ZuwendungFenster zielId={f.zielId} taetigkeit={f.taetigkeit} {schliessen} />
       {:else if f.art === 'name'}<NameFenster drachenId={f.drachenId} {schliessen} />
@@ -128,6 +129,7 @@
       {:else if f.art === 'sonnenwiese'}<SonnenwieseFenster {schliessen} />
       {:else if f.art === 'menue'}<MenueFenster {schliessen} />
       {:else if f.art === 'einstieg'}<EinstiegFenster {schliessen} />
+      {:else if f.art === 'handbuch'}<HandbuchFenster eintrag={f.eintrag} {schliessen} />
       {/if}
     {/key}
   </div>

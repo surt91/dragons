@@ -1,8 +1,8 @@
 <!-- Prognose des Erbfolge-Abakus für ein Paar: nur Gene, die bei beiden Eltern bekannt sind. -->
 <script lang="ts">
-  import { GERAETE, type Prognose, hatGeraet, prognose } from '@drachen/kern';
+  import { type Prognose, hatGeraet, prognose } from '@drachen/kern';
   import { spiel } from '../lib/spiel.svelte.ts';
-  import { formatAnteil, formatGold } from '../lib/texte.ts';
+  import { formatAnteil } from '../lib/texte.ts';
 
   interface Props {
     mutterId: string | undefined;
@@ -22,10 +22,10 @@
 </script>
 
 {#if !abakus}
-  <p class="leise klein">Wahrscheinlichkeiten für den Nachwuchs zeigt der Erbfolge-Abakus im Labor ({formatGold(GERAETE.erbfolgeAbakus.preis)}) – und zwar nur für Gene, die du bei beiden Eltern kennst.</p>
+  <p class="leise klein">Erbfolge-Abakus fehlt.</p>
 {:else if progn}
   {#if progn.loci.length === 0}
-    <p class="leise klein">Bei diesem Paar ist noch kein Gen beider Eltern bekannt – die Prognose bleibt „?“.</p>
+    <p class="leise klein">Noch kein Gen beider Eltern bekannt.</p>
   {:else}
     <ul class="loci">
       {#each progn.loci as l (l.locus)}
@@ -37,7 +37,7 @@
       {/each}
     </ul>
   {/if}
-  <p class="leise klein">{progn.unbekannteLoci.length} weitere Gene sind bei mindestens einem Elternteil unbekannt („?“).</p>
+  <p class="leise klein">{progn.unbekannteLoci.length} weitere Gene sind noch unbekannt.</p>
 {/if}
 
 <style>

@@ -72,7 +72,7 @@ export const krankheitName = (id: string): string => KRANKHEIT_NAMEN[id] ?? id;
 
 export function traegerText(t: TraegerAnzeige): string {
   if (t.art === 'unbekannt') return 'unbekannt';
-  if (t.art === 'zertifikat') return 'frei (Zertifikat)';
+  if (t.art === 'zertifikat') return 'frei, mit Zertifikat';
   if (t.art === 'spanne') return `Träger-Wahrscheinlichkeit ${formatAnteil(t.von)}–${formatAnteil(t.bis)}`;
   return t.status === 'frei' ? 'frei' : t.status === 'traeger' ? 'Träger' : 'erkrankt';
 }

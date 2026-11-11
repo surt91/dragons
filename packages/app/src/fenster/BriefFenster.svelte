@@ -8,11 +8,12 @@
 -->
 <script lang="ts">
   import {
-    type LocusId, type SchlupfbriefInfo, markiereGelesen, schlupfbriefInfo, sichtbareInfo, stallDrachen, ungelesenePost,
+    type Brief, type LocusId, type SchlupfbriefInfo, markiereGelesen, schlupfbriefInfo, sichtbareInfo, stallDrachen, ungelesenePost,
   } from '@drachen/kern';
   import { untrack } from 'svelte';
   import Fenster from './Fenster.svelte';
   import Piktogramm from '../lib/komponenten/Piktogramm.svelte';
+  import Info from '../lib/komponenten/Info.svelte';
   import DrachenBild from '../lib/komponenten/DrachenBild.svelte';
   import EintragTeil from './EintragTeil.svelte';
   import GeneListe from '../lib/komponenten/GeneListe.svelte';
@@ -30,6 +31,8 @@
   let { briefId, schliessen }: Props = $props();
   const s = $derived(spiel.stand);
   const brief = $derived(s.post.find((b) => b.id === briefId));
+  /** Folgen für das Spiel („Preisgeld 190 Gold“, „Ruf +1“) – eigene Zeilen unter dem Brief (Kern-Feld, optional). */
+  const folgen = $derived((brief as (Brief & { readonly folgen?: readonly string[] }) | undefined)?.folgen ?? []);
 
   $effect(() => {
     if (brief && !brief.gelesen) untrack(() => spiel.tue((st) => markiereGelesen(st, briefId)));
@@ -73,7 +76,7 @@
         <figcaption><strong>{schlupf.drache.rufname}</strong>, {geschlechtZeichen(schlupf.drache.geschlecht)} {geschlechtText(schlupf.drache.geschlecht)}<br /><span class="leise">beim Schlupf · {schlupf.drache.kennzeichen}</span></figcaption>
       </figure>
     {:else if schlupf}
-      <p class="hinweis klein"><Piktogramm name="ei" /> <span>Das Ei war taub – daraus ist nichts geschlüpft.</span></p>
+      <p class="klein"><Piktogramm name="ei" /> Das Ei war taub.</p>
     {:else if tierBild}
       <figure class="briefbild">
         <DrachenBild aussehen={drachenAussehen(s, tierBild.id)} alt={tierBild.rufname} groesse="klein" />
@@ -87,7 +90,10 @@
         <ul>{#each a.punkte as p, k (k)}<li>{p}</li>{/each}</ul>
       {/if}
     {/each}
-    {#if bericht && posten.length}
+    {#if folgen.length > 0}
+      <ul class="folgen" aria-label="Folgen">{#each folgen as f, i (i)}<li>{f}</li>{/each}</ul>
+    {/if}
+    {#if bericht && posten.length && folgen.length === 0}
       <table class="finanzen">
         <tbody>
           {#each posten as [name, betrag] (name)}<tr><th scope="row">{name}</th><td>− {formatGold(betrag)}</td></tr>{/each}
@@ -101,22 +107,22 @@
       <section class="bekannt">
         <h3><Piktogramm name="buch" /> Was du über {d.rufname} weißt</h3>
         <dl class="steckbrief klein">
-          {#if schlupf.halter}<dt>Halter</dt><dd><strong>{schlupf.halter.name}</strong> in {schlupf.halter.ort} – {schlupf.halter.profil}</dd>{/if}
+          {#if schlupf.halter}<dt>Halter<Info von="halter" /></dt><dd><strong>{schlupf.halter.name}</strong> in {schlupf.halter.ort} – {schlupf.halter.profil}</dd>{/if}
           <dt>Art</dt><dd>{bekannt.art}, {geschlechtText(d.geschlecht)}</dd>
           {#if schlupf.besonderheit}<dt>Besonderheit</dt><dd><Piktogramm name="stern" /> {schlupf.besonderheit.name}: {schlupf.besonderheit.text}</dd>{/if}
           <dt>Gene</dt>
           <dd>
-            {#if gene.length === 0}<span class="leise">noch keines bekannt – mit Schierlampe zeigen die Laborgeräte ihren Bereich schon im Ei</span>
+            {#if gene.length === 0}<span class="leise">noch keines bekannt</span>
             {:else}<GeneListe {gene} klappbar />{/if}
           </dd>
-          {#if bekannt.potenzial}<dt>Potenzial</dt><dd>{Object.entries(bekannt.potenzial).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([a, w]) => `${attributName(a)} ${Math.round(w)}`).join(', ')}</dd>{/if}
-          <dt>Zuchtbuch</dt><dd>{d.eingetragen ? 'eingetragen – zählt für Farbschlag und Rückdeckung' : d.lebt ? 'nicht eingetragen – eingetragen zählt es für Farbschlag und Rückdeckung' : 'lebt nicht mehr'}</dd>
+          {#if bekannt.potenzial}<dt>Potenzial<Info von="potenzial" /></dt><dd>{Object.entries(bekannt.potenzial).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([a, w]) => `${attributName(a)} ${Math.round(w)}`).join(', ')}</dd>{/if}
+          <dt>Zuchtbuch<Info von="zuchtbuch" /></dt><dd>{d.eingetragen ? 'eingetragen' : d.lebt ? 'nicht eingetragen' : 'lebt nicht mehr'}</dd>
         </dl>
         {#if d.lebt && !d.eingetragen && drache?.status === 'halter'}<EintragTeil drachenId={d.id} />{/if}
       </section>
     {/if}
     {#if (brief.art === 'zeitraum' || brief.art === 'wochenbrief') && unbenannt.length > 0}
-      <p class="hinweis"><Piktogramm name="ei" /> <span>{unbenannt.length === 1 ? 'Ein Jungtier wartet' : `${unbenannt.length} Jungtiere warten`} auf einen Namen.</span></p>
+      <p class="namen"><Piktogramm name="ei" /> {unbenannt.length === 1 ? 'Ein Jungtier wartet' : `${unbenannt.length} Jungtiere warten`} auf einen Namen.</p>
     {/if}
     {#snippet fuss()}
       {#if inDerLinie && (schlupf?.drache || tierBild)}
@@ -174,9 +180,22 @@
     font-weight: 700;
     color: var(--tinte);
   }
-  .hinweis {
+  .namen {
     font-family: var(--schrift-text);
     font-size: 0.95em;
+  }
+  /* Folgen für das Spiel: eigene kurze Zeilen unter dem Brief */
+  .folgen {
+    list-style: none;
+    margin: 0.8rem 0 0.4rem;
+    padding: 0.4rem 0 0;
+    border-top: 1px dashed rgb(110 80 40 / 0.35);
+    font-family: var(--schrift-text);
+    font-size: 0.92em;
+    font-weight: 600;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.2rem 1.2rem;
   }
   .briefbild {
     float: right;

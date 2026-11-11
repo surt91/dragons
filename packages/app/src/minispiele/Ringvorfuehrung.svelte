@@ -56,6 +56,7 @@
 
 <Minispielrahmen
   titel="Ringvorführung"
+  info="ringvorfuehrung"
   startText="Vorführung beginnen"
   {assistenz}
   automatisch={testmodus !== undefined}
@@ -67,17 +68,12 @@
     <DrachenBild {aussehen} alt="Dein Drache vor der Vorführung" groesse="mittel" />
   {/snippet}
   {#snippet anleitung()}
-    <p>Führe deinen Drachen im Takt durch den Ring und zeige dem Richter seine besten Seiten.</p>
     <ul>
-      <li>
-        <strong>Ringlauf:</strong> Drücke <kbd>Leertaste</kbd> (oder tippe auf „Takt“), wenn ein Pfotenabdruck die Marke
-        erreicht. Dein Drache ist <strong>{unruheText}</strong> – je unruhiger, desto ungleichmäßiger der Schritt.
-      </li>
-      <li>
-        <strong>Präsentation:</strong> Viermal wählst du mit <kbd>1</kbd>–<kbd>3</kbd>, was du zeigst. Gut ist, was dein
-        Drache kann, was {programm.richter.name} mag und worauf sie oder er gerade achtet.
-      </li>
-      <li>Dauer: etwa {Math.round(programm.ende)} Sekunden.</li>
+      <li><kbd>Leertaste</kbd>: im Takt laufen</li>
+      <li><kbd>1</kbd> bis <kbd>3</kbd>: wählen, was du zeigst</li>
+      <li>Dein Drache: <strong>{unruheText}</strong></li>
+      <li>Richter: {programm.richter.name}</li>
+      <li>Dauer: etwa {Math.round(programm.ende)} Sekunden</li>
     </ul>
   {/snippet}
   {#snippet spiel(beenden)}

@@ -10,7 +10,9 @@
     moeglicheZuwendung, schwerpunktText, setzeSchwerpunkt, zuwendungsplan,
   } from '@drachen/kern';
   import Fenster from './Fenster.svelte';
+  import Info from '../lib/komponenten/Info.svelte';
   import Piktogramm from '../lib/komponenten/Piktogramm.svelte';
+  import type { InfoSchluessel } from '../lib/katalog.ts';
   import { spiel } from '../lib/spiel.svelte.ts';
   import { oberflaeche } from '../lib/oberflaeche.svelte.ts';
   import { kurzname } from '../raeume/hilfen.ts';
@@ -25,7 +27,9 @@
   const eierImNest = $derived(Object.values(s.eier).filter((e) => e.zustand === 'nest'));
   const freierPlatz = $derived(plan.plaetze.find((p) => !p.schwerpunkt)?.platz);
   const restWochen = $derived(tage.letzteWoche - s.woche + 1);
-  const SPALTEN = ['Training Rennen', 'Training Schau', 'Pflegen', 'Spielen'] as const;
+  const SPALTEN: readonly { name: string; info?: InfoSchluessel }[] = [
+    { name: 'Training Rennen', info: 'trainieren' }, { name: 'Training Schau' }, { name: 'Pflegen', info: 'pflegen' }, { name: 'Spielen', info: 'spielen' },
+  ];
 
   const gleich = (a: Schwerpunkt, b: Schwerpunkt) => a.ziel === b.ziel && a.taetigkeit === b.taetigkeit && (a.disziplin ?? null) === (b.disziplin ?? null);
 
@@ -49,16 +53,12 @@
   art="pergament"
   breite="breit"
   titel="Plan der Jahreszeit"
-  untertitel="{jahreszeitName(plan.jahreszeit)}, Jahr {datum.jahr} · {plan.bestaetigt ? 'bestätigt' : 'noch nicht bestätigt'}"
+  untertitel="{jahreszeitName(plan.jahreszeit)}, Jahr {datum.jahr} · {plan.bestaetigt ? 'bestätigt' : 'noch offen'}"
   onschliessen={schliessen}
 >
-  <p class="klein">
-    Fünf <strong>Schwerpunkte</strong> deiner Zuwendung wirken jede Woche dieser Jahreszeit, bis du sie umstellst. Mehrere für denselben
-    Drachen wirken etwas schwächer. Futter, Stall und Training nach Plan übernimmt das Personal.
-  </p>
-
+  <h3 class="erste">Schwerpunkte<Info von="schwerpunkt" /> <span class="klein leise">{plan.frei} von 5 frei</span></h3>
   {#each plan.hinweise as h (h.platz)}
-    <p class="hinweis"><Piktogramm name="info" /> <span>Ein Schwerpunkt ist frei geworden: {h.grund} (vorher {h.name}: {schwerpunktText(h.vorher)}).</span></p>
+    <p class="klein"><Piktogramm name="warnung" /> Frei geworden: {h.name}, {schwerpunktText(h.vorher)} – {h.grund}</p>
   {/each}
 
   <ol class="plaetze" aria-label="Die fünf Schwerpunkte">
@@ -68,8 +68,8 @@
         <span class="text">{p.schwerpunkt ? p.text : 'frei'}{#if p.grund}<span class="unsichtbar"> – wirkt gerade nicht: {p.grund}</span>{/if}</span>
         {#if p.grund}<span class="warnung" title={p.grund} aria-hidden="true"><Piktogramm name="warnung" /></span>{/if}
         {#if p.schwerpunkt}
-          <button class="weg" type="button" title="Schwerpunkt {p.platz + 1} freigeben" onclick={() => spiel.tue((st) => setzeSchwerpunkt(st, p.platz, null))}>
-            <span aria-hidden="true">×</span><span class="unsichtbar">Schwerpunkt {p.platz + 1} freigeben</span>
+          <button class="weg" type="button" title="Freigeben" aria-label="Schwerpunkt {p.platz + 1} freigeben" onclick={() => spiel.tue((st) => setzeSchwerpunkt(st, p.platz, null))}>
+            <span aria-hidden="true">×</span>
           </button>
         {/if}
       </li>
@@ -81,7 +81,7 @@
 
   <table class="tabelle verteilung">
     <thead>
-      <tr><th scope="col">Drache</th>{#each SPALTEN as sp (sp)}<th scope="col">{sp}</th>{/each}<th scope="col"><span class="unsichtbar">Besondere Tage</span></th></tr>
+      <tr><th scope="col">Drache</th>{#each SPALTEN as sp (sp.name)}<th scope="col">{sp.name}{#if sp.info}<Info von={sp.info} />{/if}</th>{/each}<th scope="col"><span class="unsichtbar">Besondere Tage</span></th></tr>
     </thead>
     <tbody>
       {#each drachen as { d, moeglich } (d.id)}
@@ -120,11 +120,10 @@
     </tbody>
   </table>
 
-  <h3><Piktogramm name="stern" /> Besondere Tage</h3>
+  <h3><Piktogramm name="stern" /> Besondere Tage<Info von="besondererTag" /></h3>
   <p>
-    Noch <strong>{tage.uebrig} von {tage.gesamt}</strong> in diesem {jahreszeitName(tage.jahreszeit)} –
-    {restWochen <= 1 ? 'sie verfallen am Ende dieser Woche.' : `sie verfallen in ${restWochen} Wochen (nach Woche ${kalender(tage.letzteWoche).wocheImJahr}).`}
-    Einzusetzen in der Box eines Drachen (Ausflug, Technik üben, Schauvorbereitung) oder am Ei (Brutpflege).
+    Noch <strong>{tage.uebrig} von {tage.gesamt}</strong>,
+    {restWochen <= 1 ? 'nur noch diese Woche.' : `gültig bis Woche ${kalender(tage.letzteWoche).wocheImJahr}.`}
   </p>
   {#if tage.genutzt.length > 0}
     <ul class="klein">{#each tage.genutzt as t, i (i)}<li>Woche {kalender(t.woche).wocheImJahr}: {t.text}</li>{/each}</ul>
@@ -138,7 +137,7 @@
   {/if}
 
   {#snippet fuss()}
-    <button class="knopf leise" type="button" onclick={() => oberflaeche.oeffne({ art: 'plaene' })}><Piktogramm name="futter" /> Futter- und Trainingspläne</button>
+    <button class="knopf leise" type="button" onclick={() => oberflaeche.oeffne({ art: 'plaene' })}><Piktogramm name="futter" /> Futterpläne</button>
     {#if plan.bestaetigt}
       <button class="knopf" type="button" onclick={schliessen}>Fertig</button>
     {:else}
@@ -239,6 +238,9 @@
   h3 {
     display: flex;
     gap: 0.4rem;
-    align-items: center;
+    align-items: baseline;
+  }
+  h3.erste {
+    margin-top: 0;
   }
 </style>

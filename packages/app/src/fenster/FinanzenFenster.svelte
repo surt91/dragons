@@ -2,6 +2,7 @@
 <script lang="ts">
   import { KOSTEN, eigeneDrachen, ruhestaendler, unterbringung } from '@drachen/kern';
   import Fenster from './Fenster.svelte';
+  import Info from '../lib/komponenten/Info.svelte';
   import { spiel } from '../lib/spiel.svelte.ts';
   import { formatGold } from '../lib/texte.ts';
 
@@ -16,10 +17,10 @@
 
 <Fenster art="holz" breite="schmal" titel="Truhe" onschliessen={schliessen}>
   <dl class="steckbrief">
-    <dt>Gold</dt><dd>{formatGold(s.gestuet.geld)}</dd>
-    <dt>Ruf</dt><dd>{s.gestuet.ruf} von 100</dd>
+    <dt>Gold<Info von="gold" /></dt><dd>{formatGold(s.gestuet.geld)}</dd>
+    <dt>Ruf<Info von="ruf" /></dt><dd>{s.gestuet.ruf} von 100</dd>
   </dl>
-  <h3>Laufend je Woche (ohne Futter)</h3>
+  <h3>Fixkosten je Woche</h3>
   <dl class="steckbrief">
     <dt>Personal</dt><dd>{formatGold(gehalt)}</dd>
     <dt>Unterhalt</dt><dd>{formatGold(unterhalt)}</dd>
@@ -36,7 +37,7 @@
       <dt><strong>Ausgaben</strong></dt><dd>− {formatGold(b.finanzen.ausgaben)}</dd>
     </dl>
   {:else}
-    <p class="leise klein">Die Abrechnung steht im Bericht des Stallburschen (Post), sobald die Zeit weiterläuft.</p>
+    <p class="leise klein">Noch keine Abrechnung.</p>
   {/if}
   {#snippet fuss()}<button class="knopf leise" type="button" onclick={schliessen}>Schließen</button>{/snippet}
 </Fenster>

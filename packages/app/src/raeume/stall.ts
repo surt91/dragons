@@ -9,7 +9,7 @@
  * Tür öffnet die Boxansicht.
  */
 import {
-  AUFZUCHT, type Drache, JAHRESZEIT_NAMEN, SCHWERPUNKTE_JE_JAHRESZEIT, besondereTage, gebaeudeInfo, gebaeudeStufe, KOSTEN,
+  AUFZUCHT, type Drache, JAHRESZEIT_NAMEN, SCHWERPUNKTE_JE_JAHRESZEIT, besondereTage, gebaeudeInfo, gebaeudeStufe,
   aussehenVon, lebensphase, pokale, unterbringung, zuwendungsplan,
 } from '@drachen/kern';
 import { tuerHoehe } from '@drachen/darstellung';
@@ -89,7 +89,7 @@ export function aufbauenStall(k: RaumKontext, v: Variante): Szene {
       // Freie Box: Tür zu, dahinter dunkel und leer – kein Schild, kein Trog
       flaechen.push({
         id: `tuer-${n}`, punkte: tuerFlaeche,
-        hotspot: { text: 'Freie Box – neue Drachen gibt es beim Händler in der Stadt', aktion: fenster({ art: 'freieBox' }), zeiger: 'ansehen' },
+        hotspot: { text: 'Freie Box – ansehen', aktion: fenster({ art: 'freieBox' }), zeiger: 'ansehen' },
       });
       return;
     }
@@ -105,15 +105,15 @@ export function aufbauenStall(k: RaumKontext, v: Variante): Szene {
       aussehen: drachenAussehen(s, d.id), pose: 'stehend', x: Math.round(halsX), y: tuer.y,
       massstab: massstabFuer(v, d, tuer), spiegeln: zustand.links, schatten: false,
       boxtuer: { variante: zustand.variante, kante: tuer.y, tuer: tuerX, ...(jung !== undefined ? { tuerHoehe: Math.round(jung * 10) / 10 } : {}) },
-      hotspot: { text: `${name} (${artVon(d)}, ${stimmungName(d)}) ${boxtuerText(zustand.variante)} – Box betreten`, aktion: zurBox, zeiger: 'ansehen' },
+      hotspot: { text: `${name}, ${stimmungName(d)} – Box betreten`, aktion: zurBox, zeiger: 'ansehen' },
     });
     flaechen.push({ id: `tuer-${n}`, punkte: tuerFlaeche, hotspot: { text: `Box von ${name} – betreten`, aktion: zurBox, zeiger: 'gehen' } });
 
     // Namensschild am Sturz: Messing mit Gravur; ohne Namen ein Hinweis zum Benennen
     const sa = anker(v, `schild-${n}`);
     const schildHotspot = d.benannt
-      ? { text: `Namensschild von ${name} – Steckbrief`, aktion: fenster({ art: 'steckbrief', drachenId: d.id }), zeiger: 'ansehen' as const }
-      : { text: `${name} hat noch keinen Namen – Namen geben`, aktion: fenster({ art: 'name', drachenId: d.id }), zeiger: 'benutzen' as const };
+      ? { text: `${name} – Steckbrief`, aktion: fenster({ art: 'steckbrief', drachenId: d.id }), zeiger: 'ansehen' as const }
+      : { text: `${name} – Namen geben`, aktion: fenster({ art: 'name', drachenId: d.id }), zeiger: 'benutzen' as const };
     if (gemaltesSchild) {
       objekte.push({
         art: 'bild', id: `schild-${n}`, anker: `schild-${n}`, bild: 'stall/namensschild', x: sa.x, y: sa.y, b: sa.b ?? STALL_MASSE.schild,
@@ -131,10 +131,9 @@ export function aufbauenStall(k: RaumKontext, v: Variante): Szene {
     const titel = pokale(s, d.id).sort((a, c) => a.platz - c.platz || c.woche - a.woche);
     const ra = anker(v, `rosette-${n}`);
     titel.slice(0, ROSETTEN_JE_TUER).forEach((p, j) => {
-      const mehr = titel.length > ROSETTEN_JE_TUER ? ` (insgesamt ${anzahl(titel.length, 'Titel', 'Titel')})` : '';
       const basis = {
         id: `rosette-${n}-${j + 1}`, anker: `rosette-${n}`, x: ra.x + j * STALL_MASSE.rosettenAbstand, y: ra.y, schatten: false as const,
-        hotspot: { text: `${p.platz}. Platz: ${p.veranstaltung}${mehr} – Steckbrief von ${name}`, aktion: fenster({ art: 'steckbrief', drachenId: d.id }), zeiger: 'ansehen' as const },
+        hotspot: { text: `Platz ${p.platz} bei ${p.veranstaltung} – Steckbrief`, aktion: fenster({ art: 'steckbrief', drachenId: d.id }), zeiger: 'ansehen' as const },
       };
       const bild = `requisiten/rosette-${p.art}`;
       // an der Tür ohne den Bodenschatten des Pokalbords
@@ -149,7 +148,7 @@ export function aufbauenStall(k: RaumKontext, v: Variante): Szene {
       art: 'bild', id: `trog-${n}`, anker: `trog-${n}`, bild: gibtBild(`stall/tuertrog-${sorte}`) ? `stall/tuertrog-${sorte}` : `stall/trog-${sorte}`,
       x: trog.x, y: trog.y, b: trog.b ?? STALL_MASSE.trog, schatten: false,
       hotspot: {
-        text: `Futtertrog von ${name}: ${futter.length ? futter.map(futterName).join(', ') : 'leer'} – Futterplan ändern`,
+        text: `Trog von ${name}: ${futter.length ? futter.map(futterName).join(', ') : 'leer'} – Futterplan`,
         aktion: fenster({ art: 'futterplan', drachenId: d.id }), zeiger: 'benutzen',
       },
     });
@@ -169,7 +168,7 @@ export function aufbauenStall(k: RaumKontext, v: Variante): Szene {
       art: 'drache', id: `drache-${d.id}`, anker: `not-${nr}`, drachenId: d.id, aussehen: drachenAussehen(s, d.id), pose, x: a.x + versatz, y: a.y,
       massstab: massstabFuer(v, d, a), ausrichten: 'mitte', schatten: { breite: 0.6, hoehe: 0.1, deckung: 0.5 },
       hotspot: {
-        text: `${kurzname(d)} in der Notunterbringung (${KOSTEN.notunterbringung} Gold je Woche, drückt die Stimmung) – ansehen`,
+        text: `${kurzname(d)} hat keine Box – ansehen`,
         aktion: zumRaum('box', d.id), zeiger: 'ansehen',
       },
     });
@@ -177,7 +176,7 @@ export function aufbauenStall(k: RaumKontext, v: Variante): Szene {
   if (u.notunterbringung.length) {
     const wa = anker(v, 'warnschild');
     const text = `${anzahl(u.notunterbringung.length, 'Tier', 'Tiere')} ohne Box`;
-    const hotspot = { text: 'Zu wenig Boxen: Den Stall baust du auf der Übersicht am Bauschild aus', aktion: fenster({ art: 'ausbau', gebaeude: 'stall' }), zeiger: 'benutzen' as const };
+    const hotspot = { text: 'Zu wenig Boxen – Stall ausbauen', aktion: fenster({ art: 'ausbau', gebaeude: 'stall' }), zeiger: 'benutzen' as const };
     if (gibtBild('stall/warnschild')) {
       objekte.push({
         art: 'bild', id: 'warnschild', anker: 'warnschild', bild: 'stall/warnschild', x: wa.x, y: wa.y, h: wa.h ?? STALL_MASSE.warnschild,
@@ -195,7 +194,7 @@ export function aufbauenStall(k: RaumKontext, v: Variante): Szene {
   const vergeben = SCHWERPUNKTE_JE_JAHRESZEIT - plan.frei;
   const tage = besondereTage(s);
   const tafelHotspot = {
-    text: `Schiefertafel: Plan der Jahreszeit – ${vergeben} von ${SCHWERPUNKTE_JE_JAHRESZEIT} Schwerpunkten vergeben, ${anzahl(tage.uebrig, 'besonderer Tag', 'besondere Tage')} übrig`,
+    text: `Plan der Jahreszeit: ${vergeben} von ${SCHWERPUNKTE_JE_JAHRESZEIT} Schwerpunkten – öffnen`,
     aktion: fenster({ art: 'jahreszeit' }), zeiger: 'benutzen' as const,
   };
   const kreide = [{ text: JAHRESZEIT_NAMEN[plan.jahreszeit] }, { text: `${vergeben}/${SCHWERPUNKTE_JE_JAHRESZEIT}`, gross: true, groesse: 1.9 }, { text: `Tage: ${tage.uebrig}` }];
@@ -229,7 +228,7 @@ export function aufbauenStall(k: RaumKontext, v: Variante): Szene {
   const not = u.notunterbringung.length ? ` · ${u.notunterbringung.length} in Notunterbringung` : '';
   return {
     ...grundSzene('stall', v, s, `${info.stufenName} · ${u.boxen.filter(Boolean).length} von ${info.kapazitaet} Boxen belegt${not}`,
-      'Der Stall: Klicke auf einen Drachen bzw. seine Tür, einen Trog oder die Schiefertafel.'),
+      'Klicke auf einen Drachen, Trog oder die Tafel.'),
     objekte, flaechen, schilder,
   };
 }

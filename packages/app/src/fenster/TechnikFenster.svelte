@@ -7,6 +7,7 @@
   import { DISZIPLIN_NAMEN, TECHNIK, type TechnikInfo, besondereTage, pruefeVergessen, technikInfo, uebeTechnik, vergesseTechnik } from '@drachen/kern';
   import Fenster from './Fenster.svelte';
   import Aktionsknopf from '../lib/komponenten/Aktionsknopf.svelte';
+  import Info from '../lib/komponenten/Info.svelte';
   import Piktogramm from '../lib/komponenten/Piktogramm.svelte';
   import { spiel } from '../lib/spiel.svelte.ts';
   import { oberflaeche } from '../lib/oberflaeche.svelte.ts';
@@ -37,21 +38,21 @@
 </script>
 
 {#if d}
-  <Fenster art="holz" breite="breit" titel="Technik üben: {kurzname(d)}" untertitel="{aktiv} von {TECHNIK.maxAktiv} Techniken begonnen oder gelernt · {tage.uebrig} besondere {tage.uebrig === 1 ? 'Tag' : 'Tage'} übrig" onschliessen={schliessen}>
-    <p class="klein">Ein Tag Üben bringt ein Drittel des Wegs. Eine gelernte Technik hebt den Basiswert in ihrem Anwendungsfall um {Math.round(TECHNIK.bonus * 100)} %.</p>
+  <Fenster art="holz" breite="breit" titel="Technik üben: {kurzname(d)}" untertitel="{tage.uebrig} besondere {tage.uebrig === 1 ? 'Tag' : 'Tage'} übrig" onschliessen={schliessen}>
+    <p class="klein">{aktiv} von {TECHNIK.maxAktiv} Techniken begonnen oder gelernt<Info von="technikUeben" />.</p>
     <div class="zwei-spalten">
       {#each gruppen as g (g.disziplin)}
         <section>
           <h3><Piktogramm name={g.disziplin === 'rennen' ? 'wind' : 'pokal'} /> {DISZIPLIN_NAMEN[g.disziplin]}</h3>
-          <ul class="liste-schlicht">
+          <div class="liste-schlicht">
             {#each g.techniken as t (t.id)}
-              <li class="technik" class:gelernt={t.gelernt}>
+              <article class="technik" class:gelernt={t.gelernt}>
                 <div class="kopf">
                   <strong>{t.name}</strong>
                   {#if t.gelernt}<span class="abzeichen moos"><Piktogramm name="haken" /> gelernt</span>
                   {:else if t.aktiv}<span class="abzeichen see">begonnen</span>{/if}
                 </div>
-                <p class="klein">{t.beschreibung} <span class="leise">Wirkt bei: {t.anwendungText}.</span></p>
+                <p class="klein leise">Wirkt bei: {t.anwendungText}</p>
                 <div class="fortschritt" role="img" aria-label="{t.fortschritt} von {t.tage} Tagen geübt">
                   {#each Array.from({ length: t.tage }, (_, i) => i) as i (i)}<i class:voll={i < t.fortschritt}></i>{/each}
                   <span class="klein">{t.fortschritt} von {t.tage} Tagen</span>
@@ -68,9 +69,9 @@
                     {/if}
                   {/if}
                 </div>
-              </li>
+              </article>
             {/each}
-          </ul>
+          </div>
         </section>
       {/each}
     </div>

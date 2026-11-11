@@ -73,8 +73,8 @@ export interface PartnerWahl {
 
 export const PARTNER_GRUPPE: Readonly<Record<PartnerArt, string>> = {
   eigen: 'Eigene Männchen',
-  rueckdeckung: 'Rückdecker aus dem Zuchtbuch',
-  deckrued: 'Deckrüden des Verbands',
+  rueckdeckung: 'Rückdecker',
+  deckrued: 'Deckrüden',
 };
 
 /**
@@ -87,7 +87,7 @@ export function partnerListe(stand: Spielstand): PartnerWahl[] {
     .filter((d) => d.geschlecht === 'maennlich' && lebensphase(d, stand.woche) !== 'schluepfling' && !d.kinderstube)
     .map((d): PartnerWahl => ({
       id: d.id, name: kurzname(d), art: 'eigen', aussehen: aussehenVon(d, stand.woche), gebuehr: 0, genutzt: false,
-      zusatz: istZuchtreif(d, stand.woche) ? 'im eigenen Stall' : 'im eigenen Stall, noch nicht zuchtreif',
+      zusatz: istZuchtreif(d, stand.woche) ? 'im Stall' : 'im Stall, noch nicht zuchtreif',
     }));
   const rueck = zuchtbuch(stand).filter((e) => e.rueckdecker).map((e): PartnerWahl => ({
     id: e.id, name: e.rufname, art: 'rueckdeckung', aussehen: e.aussehen, gebuehr: RUECKDECKUNG.gebuehr, genutzt: false,
@@ -95,7 +95,7 @@ export function partnerListe(stand: Spielstand): PartnerWahl[] {
   }));
   const fremd = deckkatalog(stand).map((d): PartnerWahl => ({
     id: d.id, name: d.rufname, art: 'deckrued', aussehen: d.aussehen, gebuehr: d.gebuehr, genutzt: d.genutzt,
-    zusatz: `${d.art}, Deckgebühr ${d.gebuehr} Gold${d.genutzt ? ' (hat diese Jahreszeit schon gedeckt)' : ''}`,
+    zusatz: `${d.art}, Deckgebühr ${d.gebuehr} Gold${d.genutzt ? ', deckt erst nächste Jahreszeit' : ''}`,
   }));
   return [...eigene, ...rueck, ...fremd];
 }

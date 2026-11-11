@@ -7,7 +7,8 @@
  * Anschlagbrett (je ein selbst geführter Start – einmal das echte Minispiel im Testmodus, sonst im Assistenzmodus – und
  * einer vom Personal, Ergebnisfenster), Schlupf mit Namensgebung, Kinderstube, Plan zu jeder Jahreszeit, Rückfrage vor
  * „Weiter“, „Nur eine Woche“, besondere Tage jeder Art (Ausflug mit Szene und Wahl, Technik üben, Schauvorbereitung,
- * Brutpflege), Bindungsmoment (falls einer entsteht), Standardtafel, Jahreswertung → Tastatur (Tab, H, Esc).
+ * Brutpflege), Bindungsmoment (falls einer entsteht), Standardtafel, Jahreswertung → Tastatur (Tab, H, Esc, B). Im
+ * Einstieg die Info-Zeichen mit Maus und Tastatur und das Handbuch (Verweis im Erklärzettel, Taste B, Regal im Kontor).
  *
  * Danach der Zucht-Durchlauf (ADR 0012) im Vorführstand `zucht` (fest aus dem Seed): Verbandshaus → Deckkatalog →
  * Verpaarung mit einem Deckrüden → Vergleich der neuen Eier (ein Ei selbst ausbrüten, eines an einen Halter) →
@@ -245,12 +246,12 @@ async function festtag(mitMinispiel) {
   await foto('31-anschlagbrett-festtag');
   const vorher = await b.auswerten(`document.querySelectorAll('.fensterschicht .nennungen .start').length`);
   let neu = 0;
-  if (await klickeKnopf('Nennen, selbst führen')) {
+  if (await klickeKnopf('Selbst führen', '.fensterschicht .plakat button')) {
     zaehler.selbst++;
     neu++;
   }
   await warte(300);
-  if (await klickeKnopf('Nennen,')) {
+  if (await klickeKnopf('führt', '.fensterschicht .plakat button')) {
     zaehler.personal++;
     neu++;
   }
@@ -373,7 +374,7 @@ async function weiter(einzel = false) {
   if (t === 'Weiter?' || t === 'Eine Woche weiter?') {
     zaehler.rueckfragen++;
     await foto('43-rueckfrage-weiter');
-    if (!(await klickeKnopf('Plan bestätigen und weiter'))) await klickeKnopf('Trotzdem weiter');
+    if (!(await klickeKnopf('Bestätigen, weiter'))) await klickeKnopf('Trotzdem weiter');
   }
   await warte(1300);
 }
@@ -487,7 +488,7 @@ async function zuchtDurchlauf() {
   await b.taste('m');
   await warte(300);
   await klickeKnopf('Spielstand');
-  pruefe(await klickeKnopf('Vorbereitete Spielstände'), 'Menü → Vorbereitete Spielstände');
+  pruefe(await klickeKnopf('Spielstände'), 'Menü → Vorbereitete Spielstände');
   await warte(800);
   const staende = await b.auswerten(`document.querySelectorAll('.fensterschicht .stand').length`);
   if (staende === 0) {
@@ -498,7 +499,7 @@ async function zuchtDurchlauf() {
     await foto('75-vorbereitete-spielstaende');
     pruefe(await klickeKnopf('Laden …'), 'einen Stand wählen');
     pruefe((await fensterText()).includes('ersetzt'), 'Hinweis: der laufende Stand wird ersetzt');
-    pruefe(await b.auswerten(`[...document.querySelectorAll('.fensterschicht button')].some((k) => k.textContent.includes('als Datei sichern'))`), 'Angebot, ihn vorher als Datei zu sichern');
+    pruefe(await b.auswerten(`[...document.querySelectorAll('.fensterschicht button')].some((k) => k.textContent.includes('sichern'))`), 'Angebot, ihn vorher als Datei zu sichern');
     const vorher = await datum();
     pruefe(await klickeKnopf('Laden und ersetzen'), 'laden und ersetzen');
     await warte(1500);
@@ -540,13 +541,71 @@ async function archivierteRangliste() {
   await schliesseAlles();
 }
 
+/** Offene Erklärzettel (sichtbar). */
+const zettel = () => b.auswerten(`[...document.querySelectorAll('.erklaerzettel')].filter((z) => getComputedStyle(z).visibility === 'visible').map((z) => z.textContent.trim())`);
+
+/**
+ * Info-Zeichen und Handbuch (ADR 0016) im Einstieg: Zeigen mit der Maus öffnet nach kurzer Verzögerung, Weggehen
+ * schließt; Klick öffnet, Escape schließt nur den Zettel; immer nur ein Zettel; Tastatur (Fokus, Enter, Escape);
+ * der Zettel bleibt in der Bühne und verdeckt das Zeichen nicht; „Im Handbuch“ und Taste B öffnen das Handbuch.
+ */
+async function infoZeichen() {
+  const mitte = (sel) => b.auswerten(`(() => { const k = document.querySelector(${JSON.stringify(sel)}); if (!k) return null; const r = k.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; })()`);
+  const sp = await mitte('.fensterschicht [data-info="schwerpunkt"]');
+  if (!sp) return pruefe(false, 'Info-Zeichen „Schwerpunkt“ im Einstieg');
+  // Zeigen mit der Maus
+  await b.maus(sp[0] - 2, sp[1]);
+  await b.maus(sp[0], sp[1]);
+  await warte(150);
+  pruefe((await zettel()).length === 0, 'Info: beim Zeigen nicht sofort offen');
+  await warte(700);
+  const z = await zettel();
+  pruefe(z.length === 1 && z[0].startsWith('Schwerpunkt'), `Info: Zeigen öffnet den Zettel nach kurzer Verzögerung („${(z[0] ?? '').slice(0, 40)}“)`);
+  const lage = await b.auswerten(`(() => { const z = document.querySelector('.erklaerzettel').getBoundingClientRect(); const i = document.querySelector('.fensterschicht [data-info="schwerpunkt"]').getBoundingClientRect(); const bu = document.querySelector('.buehnenflaeche').getBoundingClientRect();
+    const drin = z.left >= bu.left && z.right <= bu.right && z.top >= bu.top && z.bottom <= bu.bottom; const deckt = !(z.right < i.left || z.left > i.right || z.bottom < i.top || z.top > i.bottom); return { drin, deckt }; })()`);
+  pruefe(lage.drin && !lage.deckt, `Info: Zettel bleibt in der Bühne und verdeckt das Zeichen nicht (${JSON.stringify(lage)})`);
+  await b.maus(sp[0] - 200, sp[1] + 200);
+  await warte(500);
+  pruefe((await zettel()).length === 0, 'Info: Weggehen mit der Maus schließt den Zettel');
+  // Klick, immer nur ein Zettel, Escape schließt nur den Zettel
+  await b.klick(sp[0], sp[1]);
+  const halt = await mitte('.fensterschicht [data-info="halt"]');
+  await b.klick(halt[0], halt[1]);
+  const zwei = await zettel();
+  pruefe(zwei.length === 1 && zwei[0].startsWith('Halt'), `Info: immer nur ein Zettel offen (${zwei.length})`);
+  await b.taste('Escape');
+  pruefe((await zettel()).length === 0 && (await fensterTitel())?.startsWith('Willkommen'), 'Info: Escape schließt den Zettel, das Fenster bleibt');
+  await b.klick(halt[0], halt[1]);
+  await b.klick(halt[0] - 300, halt[1] - 150);
+  pruefe((await zettel()).length === 0 && (await fensterTitel())?.startsWith('Willkommen'), 'Info: Klick daneben schließt den Zettel');
+  // Tastatur
+  await b.auswerten(`document.querySelector('.fensterschicht [data-info="weiter"]').focus()`);
+  await b.sende('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13, text: '\r' });
+  await b.sende('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13 });
+  await warte(300);
+  const tz = await zettel();
+  pruefe(tz.length === 1 && tz[0].startsWith('Weiter') && (await b.auswerten(`document.activeElement?.getAttribute('aria-expanded')`)) === 'true', 'Info: Eingabetaste öffnet den Zettel');
+  pruefe((await b.auswerten(`document.activeElement?.getAttribute('aria-label') ?? ''`)).startsWith('Erklärung:'), 'Info: Zeichen ist für Bildschirmleser benannt');
+  await b.taste('Escape');
+  pruefe((await zettel()).length === 0 && (await b.auswerten(`document.activeElement?.dataset.info ?? ''`)) === 'weiter', 'Info: Escape schließt, der Fokus bleibt am Zeichen');
+  // Handbuch über den Zettel und über Taste B
+  await b.klick(sp[0], sp[1]);
+  pruefe(await klickeSelektor('.erklaerzettel .mehr'), 'Info: Verweis „Im Handbuch“');
+  pruefe((await fensterTitel()) === 'Handbuch', 'Handbuch aufgeschlagen');
+  pruefe((await b.auswerten(`document.querySelector('.fensterschicht .eintrag.markiert dt')?.textContent ?? ''`)) === 'Schwerpunkt', 'Handbuch: Eintrag „Schwerpunkt“ markiert');
+  await foto('durchspiel-2-handbuch');
+  await b.taste('Escape');
+  pruefe((await fensterTitel())?.startsWith('Willkommen'), 'Esc schließt das Handbuch, der Einstieg bleibt');
+}
+
 /** Das erste Spieljahr über die Oberfläche (siehe oben). */
 async function jahrDurchlauf() {
   await b.gehe(`http://127.0.0.1:${port}/#/hof`, 5000);
   pruefe((await fensterTitel())?.startsWith('Willkommen'), 'Einstieg erscheint beim ersten Spiel');
-  pruefe((await fensterText()).includes('Grundton'), 'Einstieg erklärt das Lehrgen am Grundton der Farbe');
+  pruefe(await b.auswerten(`!!document.querySelector('.fensterschicht [data-info="grundton"]')`), 'Einstieg: Lehrgen am Grundton mit Info-Zeichen');
   await foto('durchspiel-1-einstieg');
-  pruefe(await klickeKnopf('Zum Plan der Jahreszeit'), 'Einstieg schließen');
+  await infoZeichen();
+  pruefe(await klickeKnopf('Plan festlegen'), 'Einstieg schließen');
   pruefe((await fensterTitel()) === 'Plan der Jahreszeit', 'danach der Plan des Frühlings');
   pruefe((await b.auswerten(`document.querySelectorAll('.fensterschicht .plaetze li').length`)) === 5, 'fünf Schwerpunkte');
   // einen Schwerpunkt umstellen: im freien Platz Training Rennen für den ersten Drachen
@@ -654,9 +713,20 @@ async function jahrDurchlauf() {
   await warte(300);
   pruefe(['Halt', 'Die Zeit läuft'].includes(await fensterTitel()), 'Taste A zeigt, was ansteht');
   await b.taste('Escape');
+  await b.taste('b');
+  await warte(300);
+  pruefe((await fensterTitel()) === 'Handbuch', 'Taste B öffnet das Handbuch');
+  pruefe((await b.auswerten(`document.querySelectorAll('.fensterschicht .inhalt .thema').length`)) >= 6, 'Handbuch: Themen im Inhalt');
+  await b.taste('Escape');
   await b.taste('Escape');
   await warte(1500);
   pruefe((await hash()) === '#/hof', 'Esc führt aus der Stadt zur Übersicht');
+  // Handbuch im Regal des Kontors
+  await raum('5', '#/kontor');
+  pruefe(await hotspot('Handbuch'), 'Hotspot „Handbuch“ im Kontor');
+  await warte(400);
+  pruefe((await fensterTitel()) === 'Handbuch', 'Regal im Kontor öffnet das Handbuch');
+  await schliesseAlles();
 }
 
 try {

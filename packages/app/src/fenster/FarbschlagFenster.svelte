@@ -12,6 +12,7 @@
   } from '@drachen/kern';
   import Fenster from './Fenster.svelte';
   import Aktionsknopf from '../lib/komponenten/Aktionsknopf.svelte';
+  import Info from '../lib/komponenten/Info.svelte';
   import Piktogramm from '../lib/komponenten/Piktogramm.svelte';
   import { spiel } from '../lib/spiel.svelte.ts';
   import { oberflaeche } from '../lib/oberflaeche.svelte.ts';
@@ -45,7 +46,7 @@
     const n = name(f);
     const r = spiel.tueMit((st) => meldeFarbschlagAn(st, { art: f.art, locus: f.locus, allel: f.allel, name: n }), (r) => r.farbschlag
       ? `Farbschlag „${r.farbschlag.name}“ anerkannt${r.rufAenderung > 0 ? ` – Ruf +${r.rufAenderung}` : ''}!`
-      : `Der Verband lehnt ab (Prüfgebühr ${formatGold(r.gebuehr)}): ${r.ablehnung}`);
+      : `Der Verband lehnt ab: ${r.ablehnung} Prüfgebühr ${formatGold(r.gebuehr)}.`);
     if (r?.farbschlag) urkunde = r.farbschlag.id;
     else if (r?.ablehnung) ablehnungen[schluessel(f)] = r.ablehnung;
   }
@@ -56,10 +57,9 @@
   const genitiv = (n: string): string => (n.endsWith('e') ? `${n}n` : n);
 </script>
 
-<Fenster breite="breit" titel="Farbschläge" untertitel="Anerkennung beim Züchterverband" onschliessen={schliessen}>
-  <p class="klein">Ein Farbschlag braucht <strong>{FARBSCHLAG.mindestTiere} lebende Tiere aus eigener Zucht</strong> (Stall, Sonnenwiese oder eingetragen im Zuchtbuch) aus <strong>{FARBSCHLAG.mindestGenerationen} Generationen</strong>, alle <strong>reinerbig</strong> für dieselbe sichtbare Ausprägung, die vom Standard abweicht, und jedes mit <strong>Inzucht unter {formatAnteil(FARBSCHLAG.inzuchtUnter)}</strong>. Prüfgebühr {formatGold(FARBSCHLAG.gebuehr)} (auch bei Ablehnung fällig); Lohn: Urkunde, Ruf +{FARBSCHLAG.ruf}, ein Eintrag auf der Standardtafel.</p>
+<Fenster breite="breit" titel="Farbschläge" untertitel="Lohn: Urkunde und Ruf +{FARBSCHLAG.ruf}" onschliessen={schliessen}>
   {#if arten.length === 0}
-    <p class="leise">Noch kommt nichts in Frage – dafür braucht es Tiere aus eigener Zucht.</p>
+    <p class="leise">Noch keine Tiere aus eigener Zucht.<Info von="farbschlag" /></p>
   {:else}
     {#if arten.length > 1}
       <div class="reiter" role="tablist" aria-label="Art">
@@ -72,53 +72,56 @@
       <ul class="liste-schlicht">
         {#each anerkannt as f (f.id)}
           <li class="anerkannt">
-            <span><strong>{f.name}</strong> – {f.auspraegung} ({ARTEN[f.art].name}), anerkannt {datumText(f.woche).split(' · ')[0]}</span>
+            <span><strong>{f.name}</strong> · {f.auspraegung} · {ARTEN[f.art].name} · anerkannt {datumText(f.woche).split(' · ')[0]}</span>
             <button class="knopf leise klein" type="button" aria-expanded={urkunde === f.id} onclick={() => (urkunde = urkunde === f.id ? null : f.id)}>Urkunde</button>
           </li>
-          {#if urkunde === f.id}
-            <li class="urkunde" aria-label="Urkunde">
-              <p class="kopfzeile">Urkunde des Züchterverbands</p>
-              <p>Der Verband erkennt an den Farbschlag</p>
-              <p class="titel">„{f.name}“</p>
-              <p>des {genitiv(ARTEN[f.art].name)} – {f.auspraegung} –,<br />gezüchtet vom Gestüt {s.gestuet.name}.</p>
-              <p class="klein">Angemeldet {datumText(f.woche)} mit {f.tiere.map(tierName).join(', ')}.</p>
-            </li>
-          {/if}
         {/each}
       </ul>
+      {#each anerkannt.filter((f) => f.id === urkunde) as f (f.id)}
+        <div class="urkunde" role="group" aria-label="Urkunde">
+          <p class="kopfzeile">Urkunde des Züchterverbands</p>
+          <p>Der Verband erkennt an den Farbschlag</p>
+          <p class="titel">„{f.name}“</p>
+          <p>des {genitiv(ARTEN[f.art].name)} – {f.auspraegung} –,<br />gezüchtet vom Gestüt {s.gestuet.name}.</p>
+          <p class="klein">Angemeldet {datumText(f.woche)} mit {f.tiere.map(tierName).join(', ')}.</p>
+        </div>
+      {/each}
     {/if}
 
-    <h3><Piktogramm name="farbe" /> In Reichweite – {ARTEN[art!].name}</h3>
+    <h3><Piktogramm name="farbe" /> In Reichweite<Info von="farbschlag" /> <span class="leise klein">{ARTEN[art!].name}</span></h3>
     {#if inReichweite.length === 0}
-      <p class="klein leise">Noch spricht kein Tier für eine abweichende Ausprägung. Reinerbig erkennst du Tiere an rezessiven Merkmalen (z. B. Albino) oder mit den Geräten im Labor; Träger zeigen Pigmentprisma, Musterlinse und Skelettspiegel.</p>
+      <p class="klein leise">Noch kein reinerbiges<Info von="reinerbig" /> Tier mit eigener Farbe.</p>
     {/if}
     <div class="karten">
-      {#each inReichweite as f (schluessel(f))}
+      {#each inReichweite as f, i (schluessel(f))}
         <article class="karte" class:bereit={f.bereit}>
-          <h4>{gross(f.auspraegung)} <span class="leise klein">({f.merkmal})</span></h4>
+          <h4>{gross(f.auspraegung)} <span class="leise klein">{f.merkmal}</span></h4>
           <ul class="liste-schlicht klein pruefung">
-            <li class:ok={f.erfuellt.tiere}><span aria-hidden="true">{f.erfuellt.tiere ? '✓' : '✗'}</span> Reinerbige Tiere: <strong>{f.tiere.length} von {FARBSCHLAG.mindestTiere}</strong>{f.tiere.length ? ` (${f.tiere.map((t) => t.name).join(', ')})` : ''}</li>
+            <li class:ok={f.erfuellt.tiere}><span aria-hidden="true">{f.erfuellt.tiere ? '✓' : '✗'}</span> Reinerbige Tiere: <strong>{f.tiere.length} von {FARBSCHLAG.mindestTiere}</strong>{f.tiere.length ? ` · ${f.tiere.map((t) => t.name).join(', ')}` : ''}</li>
             <li class:ok={f.erfuellt.generationen}><span aria-hidden="true">{f.erfuellt.generationen ? '✓' : '✗'}</span> Generationen: <strong>{f.generationen} von {FARBSCHLAG.mindestGenerationen}</strong></li>
-            <li class:ok={f.erfuellt.inzucht}><span aria-hidden="true">{f.erfuellt.inzucht ? '✓' : '✗'}</span> Inzucht unter {formatAnteil(FARBSCHLAG.inzuchtUnter)}{f.inzuchtZuHoch.length ? `: zählen nicht – ${f.inzuchtZuHoch.map((t) => t.name).join(', ')}` : ''}</li>
-            <li><span aria-hidden="true">·</span> Bekannte Träger (mischerbig): <strong>{f.traeger}</strong></li>
+            <li class:ok={f.erfuellt.inzucht}><span aria-hidden="true">{f.erfuellt.inzucht ? '✓' : '✗'}</span> Inzucht unter {formatAnteil(FARBSCHLAG.inzuchtUnter)}{f.inzuchtZuHoch.length ? ` · zu hoch: ${f.inzuchtZuHoch.map((t) => t.name).join(', ')}` : ''}</li>
+            <li><span aria-hidden="true">·</span> Bekannte Träger{#if i === 0}<Info von="traeger" />{/if}: <strong>{f.traeger}</strong></li>
           </ul>
           {#if f.fehlt.length > 0 && !f.bereit}<p class="klein fehlt">Es fehlen: {f.fehlt.join('; ')}.</p>{/if}
           {#if ablehnungen[schluessel(f)]}<p class="klein fehlt"><Piktogramm name="warnung" /> Abgelehnt: {ablehnungen[schluessel(f)]}</p>{/if}
           {#if f.bereit}
-            <p class="klein"><Piktogramm name="stern" /> <strong>Nach deinem Wissen erfüllt.</strong> Bei der Anmeldung prüft der Verband am echten Erbgut. Die Prüfgebühr von {formatGold(FARBSCHLAG.gebuehr)} ist auch fällig, wenn er ablehnt – etwa weil ein Tier verdeckt ein anderes Allel trägt.</p>
-            <label class="feld"><span class="klein">Name des Farbschlags ({FARBSCHLAG.nameMin}–{FARBSCHLAG.nameMax} Zeichen)</span>
-              <input type="text" maxlength={FARBSCHLAG.nameMax} value={namen[schluessel(f)] ?? ''} oninput={(e) => (namen[schluessel(f)] = e.currentTarget.value)} placeholder="z. B. Aschenhorster Mondweiß" />
+            <p class="klein"><Piktogramm name="stern" /> <strong>Nach deinem Wissen erfüllt.</strong></p>
+            <p class="klein">Die Prüfgebühr fällt auch bei Ablehnung an.<Info von="farbschlagPruefung" /></p>
+            <label class="feld"><span class="klein">Name des Farbschlags</span>
+              <input type="text" minlength={FARBSCHLAG.nameMin} maxlength={FARBSCHLAG.nameMax} value={namen[schluessel(f)] ?? ''} oninput={(e) => (namen[schluessel(f)] = e.currentTarget.value)} placeholder="Aschenhorster Mondweiß" />
             </label>
-            <Aktionsknopf grund={pruefeFarbschlag(s, { art: f.art, locus: f.locus, allel: f.allel, name: name(f) })} onclick={() => anmelden(f)}>Beim Verband anmelden (Prüfgebühr {formatGold(FARBSCHLAG.gebuehr)})</Aktionsknopf>
+            <span class="anmelden">
+              <Aktionsknopf grund={pruefeFarbschlag(s, { art: f.art, locus: f.locus, allel: f.allel, name: name(f) })} onclick={() => anmelden(f)}>Beim Verband anmelden</Aktionsknopf>
+              <span class="klein leise">Prüfgebühr {formatGold(FARBSCHLAG.gebuehr)}</span>
+            </span>
           {/if}
         </article>
       {/each}
     </div>
     {#if weitere.length > 0}
-      <p class="klein leise">Weitere mögliche Ausprägungen, für die noch kein Tier spricht: {weitere.map((f) => `${gross(f.auspraegung)} (${f.merkmal})`).join(', ')}.</p>
+      <p class="klein leise">Weitere Ausprägungen: {weitere.map((f) => `${gross(f.auspraegung)} · ${f.merkmal}`).join('; ')}.</p>
     {/if}
   {/if}
-  <p class="klein leise">Es zählt nur, was du weißt: Gründer und Zukäufe sind Generation 0 und zählen nicht; Tiere bei Haltern zählen nur eingetragen.</p>
   {#snippet fuss()}
     <button class="knopf leise" type="button" onclick={() => oberflaeche.oeffne({ art: 'zuchtbuch' })}><Piktogramm name="buch" /> Zuchtbuch</button>
     <button class="knopf leise" type="button" onclick={() => oberflaeche.oeffne({ art: 'standardtafel', ...(art ? { artId: art } : {}) })}>Standardtafel</button>
@@ -173,6 +176,12 @@
   .feld {
     display: grid;
     gap: 0.2rem;
+  }
+  .anmelden {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.3rem 0.6rem;
+    align-items: baseline;
   }
   .anerkannt {
     display: flex;

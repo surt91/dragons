@@ -14,6 +14,7 @@
   import Aktionsknopf from '../lib/komponenten/Aktionsknopf.svelte';
   import DrachenBild from '../lib/komponenten/DrachenBild.svelte';
   import DrachenKopf from '../lib/komponenten/DrachenKopf.svelte';
+  import Info from '../lib/komponenten/Info.svelte';
   import Piktogramm from '../lib/komponenten/Piktogramm.svelte';
   import { spiel } from '../lib/spiel.svelte.ts';
   import { oberflaeche } from '../lib/oberflaeche.svelte.ts';
@@ -70,32 +71,32 @@
     const art = (artId && SLICE_ARTEN.includes(artId) ? artId : null) ?? standardArt;
     if (!art) return null;
     const v = vergleicheAussehen(aussehen, art);
-    const fremd = standardArt && art !== standardArt ? ` – andere Art als ${mutterInfo?.rufname ?? 'die Stute'}` : '';
-    return `${formatAnteil(v.standardtreue / 100)} Standardtreue, ${v.erfuellt} von ${v.zuchtziele} Zuchtzielen (${ARTEN[art].name})${fremd}`;
+    const fremd = standardArt && art !== standardArt ? ` · andere Art als ${mutterInfo?.rufname ?? 'das Weibchen'}` : '';
+    return `${formatAnteil(v.standardtreue / 100)} Standardtreue · ${v.erfuellt} von ${v.zuchtziele} Zuchtzielen · ${ARTEN[art].name}${fremd}`;
   }
   function verpaaren(): void {
     if (!mutterId || !ruede) return;
     if (oberflaeche.verpaare(mutterId, ruede)) ruede = undefined;
   }
-  const grund = $derived(!mutterId ? 'Kein eigenes Weibchen im Stall.' : !ruede ? 'Bitte einen Rüden wählen.' : (vorschau?.grund ?? pruefeVerpaarung(s, mutterId, ruede)));
+  const grund = $derived(!mutterId ? 'Kein eigenes Weibchen im Stall.' : !ruede ? 'Kein Rüde gewählt.' : (vorschau?.grund ?? pruefeVerpaarung(s, mutterId, ruede)));
 </script>
 
-<Fenster art="buch" breite="voll" titel="Deckkatalog des Verbands" untertitel="{JAHRESZEIT_NAMEN[k.jahreszeit]}, Jahr {k.jahr}{bis ? ` · gilt bis Woche ${bis.wocheImJahr}` : ''}" onschliessen={schliessen}>
+<Fenster art="buch" breite="voll" titel="Deckkatalog des Verbands" untertitel="{JAHRESZEIT_NAMEN[k.jahreszeit]}, Jahr {k.jahr}{bis ? ` · bis Woche ${bis.wocheImJahr}` : ''}" onschliessen={schliessen}>
   <div class="seiten">
     <section class="seite">
-      <h3><Piktogramm name="herz" /> Deine Stute</h3>
+      <h3><Piktogramm name="herz" /> Dein Weibchen</h3>
       {#if weibchen.length === 0}
-        <p>Du hast kein Weibchen im Stall. Beim Drachenhändler in der Stadt gibt es Nachschub.</p>
+        <p>Kein Weibchen im Stall.</p>
       {:else}
         <label class="feld"><span>Weibchen</span>
           <select value={mutterId} onchange={(e) => (mutterWahl = e.currentTarget.value)}>
-            {#each weibchen as d (d.id)}<option value={d.id}>{kurzname(d)}{istZuchtreif(d, s.woche) ? '' : ' (nicht zuchtreif)'}</option>{/each}
+            {#each weibchen as d (d.id)}<option value={d.id}>{kurzname(d)}{istZuchtreif(d, s.woche) ? '' : ', nicht zuchtreif'}</option>{/each}
           </select>
         </label>
         {#if mutterId && mutterInfo}
           <div class="stute">
             <DrachenKopf aussehen={drachenAussehen(s, mutterId)} groesse={64} />
-            <p class="klein">{mutterInfo.art} · {alterText(mutterInfo.alterWochen)}{mutterInfo.zuchtreif ? '' : ', noch nicht zuchtreif'}{mutterInfo.legepauseBis !== null && mutterInfo.legepauseBis > s.woche ? ` · Legepause bis ${datumText(mutterInfo.legepauseBis).split(' · ')[0]}` : ''}</p>
+            <p class="klein">{mutterInfo.art} · {alterText(mutterInfo.alterWochen)}{mutterInfo.zuchtreif ? '' : ', noch nicht zuchtreif'}{#if mutterInfo.legepauseBis !== null && mutterInfo.legepauseBis > s.woche} · Legepause<Info von="legepause" /> bis {datumText(mutterInfo.legepauseBis).split(' · ')[0]}{/if}</p>
           </div>
         {/if}
       {/if}
@@ -105,18 +106,17 @@
         {#if vorschau}
           <PaarVorschau {vorschau} />
         {:else}
-          <p class="klein leise">Wähle rechts einen Rüden – hier erscheinen Kreuzbarkeit, Inzucht und die Chance auf ein Gelege.</p>
+          <p class="klein leise">Wähle rechts einen Rüden.</p>
         {/if}
         <div class="reihe">
           <Aktionsknopf art="gross" {grund} onclick={verpaaren}><Piktogramm name="herz" /> Verpaaren</Aktionsknopf>
-          {#if mutterId && ruede}<button class="knopf leise" type="button" onclick={() => oberflaeche.oeffne({ art: 'paarung', mutter: mutterId, vater: ruede })}><Piktogramm name="kolben" /> Nachwuchs im Paarungsbuch ansehen</button>{/if}
+          {#if mutterId && ruede}<button class="knopf leise" type="button" onclick={() => oberflaeche.oeffne({ art: 'paarung', mutter: mutterId, vater: ruede })}><Piktogramm name="kolben" /> Nachwuchs ansehen</button>{/if}
         </div>
       </div>
-      <p class="klein leise">Sichtbar sind nur Aussehen und Zertifikate. Die Gebühr ist nur bei einem Gelege fällig; das Gelege liegt immer zu Hause. Jeder Rüde deckt einmal je Jahreszeit; nach dem ersten Gelege steht er im Stammbaum deiner Linie.</p>
 
-      <h3><Piktogramm name="buch" /> Eigene Rückdecker <span class="leise klein">(noch {rueckdeckungenUebrig(s)} von {RUECKDECKUNG.jeJahr} in diesem Jahr, je {formatGold(RUECKDECKUNG.gebuehr)})</span></h3>
+      <h3><Piktogramm name="buch" /> Eigene Rückdecker<Info von="rueckdeckung" /> <span class="leise klein">noch {rueckdeckungenUebrig(s)} von {RUECKDECKUNG.jeJahr} · je {formatGold(RUECKDECKUNG.gebuehr)}</span></h3>
       {#if rueck.length === 0}
-        <p class="klein leise">Keiner. Eingetragene, zuchtreife Männchen bei Haltern können ein Weibchen in deinem Stall decken – trage sie im Zuchtbuch ein.</p>
+        <p class="klein leise">Keiner; trage dafür Männchen bei Haltern im Zuchtbuch ein.</p>
       {:else}
         <div class="rueden">
           {#each rueck as r (r.id)}
@@ -131,24 +131,24 @@
     </section>
 
     <section class="seite">
-      <h3><Piktogramm name="stall" /> Deckrüden der Jahreszeit</h3>
+      <h3><Piktogramm name="stall" /> Deckrüden der Jahreszeit<Info von="deckruede" /></h3>
       {#if katalog.length === 0}
         <p class="leise">Diese Jahreszeit bietet der Verband keine Rüden an.</p>
       {/if}
       <div class="rueden">
-        {#each katalog as d (d.id)}
+        {#each katalog as d, i (d.id)}
           <article class="ruede" class:gewaehlt={ruede === d.id} class:genutzt={d.genutzt}>
             <DrachenBild aussehen={d.aussehen} alt="{d.rufname}, {d.art}" breite={230} hoehe={148} grund="keiner" />
             <div class="text">
               <strong>{d.name}</strong>
               <span class="klein">{d.art} · {alterText(d.alterWochen)}</span>
-              {#if standard(d.aussehen, d.artId)}<span class="klein leise">{standard(d.aussehen, d.artId)}</span>{/if}
+              {#if standard(d.aussehen, d.artId)}<span class="klein leise">{standard(d.aussehen, d.artId)}{#if i === 0}<Info von="standardtreue" />{/if}</span>{/if}
               <ul class="liste-schlicht klein zert">
-                {#each d.zertifikate as z, i (i)}<li><Piktogramm name="haken" /> {zertifikatText(z)}</li>{/each}
+                {#each d.zertifikate as z, j (j)}<li><Piktogramm name="haken" /> {zertifikatText(z)}{#if i === 0 && j === 0}<Info von="zertifikat" />{/if}</li>{/each}
                 {#if d.zertifikate.length === 0}<li class="leise">ohne Zertifikat</li>{/if}
               </ul>
-              <span class="gebuehr"><Piktogramm name="muenze" /> Deckgebühr <strong>{formatGold(d.gebuehr)}</strong></span>
-              {#if d.genutzt}<span class="abzeichen">hat diese Jahreszeit schon gedeckt</span>{/if}
+              <span class="gebuehr"><Piktogramm name="muenze" /> Deckgebühr{#if i === 0}<Info von="deckgebuehr" />{/if} <strong>{formatGold(d.gebuehr)}</strong></span>
+              {#if d.genutzt}<span class="abzeichen">hat schon gedeckt</span>{/if}
               <button type="button" class="knopf klein" class:leise={ruede !== d.id} aria-pressed={ruede === d.id} disabled={d.genutzt} onclick={() => (ruede = ruede === d.id ? undefined : d.id)}>
                 {ruede === d.id ? '✓ gewählt' : 'Wählen'}
               </button>

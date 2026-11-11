@@ -8,13 +8,14 @@
 -->
 <script lang="ts">
   import {
-    KINDERSTUBE, KOSTEN, VERMITTLUNG, ZUCHTBUCH, zuchtRuf, zuchtRufText, behalteJungtier, freieBoxen, kalender, kinderstubeInfo, pruefeBehalten, sichtbareInfo,
+    VERMITTLUNG, ZUCHTBUCH, zuchtRuf, zuchtRufText, behalteJungtier, freieBoxen, kalender, kinderstubeInfo, pruefeBehalten, sichtbareInfo,
     standardvergleich, vermittleDrache, verkaufeDrache,
   } from '@drachen/kern';
   import Fenster from './Fenster.svelte';
   import Aktionsknopf from '../lib/komponenten/Aktionsknopf.svelte';
   import DrachenBild from '../lib/komponenten/DrachenBild.svelte';
   import DrachenKopf from '../lib/komponenten/DrachenKopf.svelte';
+  import Info from '../lib/komponenten/Info.svelte';
   import Piktogramm from '../lib/komponenten/Piktogramm.svelte';
   import WertZeile from '../lib/komponenten/WertZeile.svelte';
   import { spiel } from '../lib/spiel.svelte.ts';
@@ -47,7 +48,7 @@
   const STUFE = { erfuellt: { zeichen: '✓', text: 'erfüllt' }, nah: { zeichen: '≈', text: 'nah' }, abweichend: { zeichen: '✗', text: 'weicht ab' } } as const;
 
   function vermitteln(id: string, name: string): void {
-    spiel.tueMit((st) => vermittleDrache(st, id), (r) => `${name} lebt jetzt bei ${r.halter.name} in ${r.halter.ort} (${formatGold(r.erloes)}${r.rufAenderung > 0 ? `, Ruf +${r.rufAenderung}` : ''}).`);
+    spiel.tueMit((st) => vermittleDrache(st, id), (r) => `${name} lebt jetzt bei ${r.halter.name} in ${r.halter.ort}. Erlös ${formatGold(r.erloes)}${r.rufAenderung > 0 ? `, Ruf +${r.rufAenderung}` : ''}.`);
     wahl = undefined;
   }
   function verkaufen(id: string, name: string): void {
@@ -63,13 +64,13 @@
 
 <Fenster art="holz" breite="voll" titel="Kinderstube" untertitel="{info.tiere.length} von {info.plaetze} {info.plaetze === 1 ? 'Platz' : 'Plätzen'} belegt" onschliessen={schliessen}>
   {#if !tier || !d || !sicht}
-    <p>Die Kinderstube ist leer. Verlässt ein Schlüpfling das Nest (mit zwei Wochen), zieht er hier ein, solange ein Platz frei ist, und braucht bis zum Erwachsenwerden keine Box. Erst dann entscheidest du, ob er bleibt – über ein Tier, das du kennst.</p>
+    <p>Die Kinderstube ist leer.<Info von="kinderstube" /></p>
   {:else}
     {#if info.tiere.length > 1}
       <div class="reiter" role="tablist" aria-label="Jungtiere">
         {#each info.tiere as t (t.drachenId)}
           <button type="button" role="tab" aria-selected={t.drachenId === tier.drachenId} onclick={() => { wahl = t.drachenId; verkaufFragen = false; }}>
-            {kurzname(s.drachen[t.drachenId]!)}{t.entscheidungFaellig ? ' – erwachsen' : ''}
+            {kurzname(s.drachen[t.drachenId]!)}{t.entscheidungFaellig ? ' · erwachsen' : ''}
           </button>
         {/each}
       </div>
@@ -83,9 +84,10 @@
             <h3 class="name">{kurzname(d)}</h3>
             <p class="klein">{sicht.art} · {geschlechtZeichen(sicht.geschlecht)} {geschlechtText(sicht.geschlecht)} · {phaseName(tier.lebensphase)}, {tier.alterWochen} Wochen</p>
             {#if tier.entscheidungFaellig}
-              <p class="frist"><Piktogramm name="uhr" /> <strong>Erwachsen – entscheide bis Woche {kalender(tier.entscheidungBis - 1).wocheImJahr}.</strong> Sonst zieht {kurzname(d)} in den Stall{tier.boxFrei ? '' : ' – ohne freie Box in die Notunterbringung'}.</p>
+              <p class="frist"><Piktogramm name="uhr" /> <strong>Erwachsen: Entscheide bis Woche {kalender(tier.entscheidungBis - 1).wocheImJahr}.</strong><Info von="kinderstube" /></p>
+              <p class="klein">Sonst zieht {kurzname(d)} {tier.boxFrei ? 'in den Stall' : 'ohne freie Box in die Notunterbringung'}.</p>
             {:else}
-              <p class="klein">Noch {tier.wochenBisErwachsen} {tier.wochenBisErwachsen === 1 ? 'Woche' : 'Wochen'} bis zum Erwachsenwerden. Du kannst schon vorher entscheiden; danach bleiben {KINDERSTUBE.bedenkzeitWochen} Wochen Bedenkzeit.</p>
+              <p class="klein">Noch {tier.wochenBisErwachsen} {tier.wochenBisErwachsen === 1 ? 'Woche' : 'Wochen'} bis zum Erwachsenwerden.<Info von="kinderstube" /></p>
             {/if}
             <div class="reihe">
               {#if !d.benannt}<button class="knopf klein" type="button" onclick={() => oberflaeche.oeffne({ art: 'name', drachenId: d.id })}><Piktogramm name="stift" /> Namen geben</button>{/if}
@@ -95,11 +97,11 @@
           </div>
         </div>
         <section>
-          <h3><Piktogramm name="herz" /> Wesen und Bindung</h3>
+          <h3><Piktogramm name="herz" /> Wesen und Bindung<Info von="bindung" /></h3>
           <WertZeile name="Bindung: {sicht.bindung.name}" wert={{ art: 'exakt', wert: sicht.bindung.wert }} />
-          <p class="klein">Stimmung: <strong>{sicht.stimmung.name}</strong></p>
+          <p class="klein">Stimmung<Info von="stimmung" />: <strong>{sicht.stimmung.name}</strong></p>
           {#if !sicht.eigenheiten.festgelegt}
-            <p class="klein leise">Eigenheiten zeigen sich, wenn das Jungtier halbstark wird.</p>
+            <p class="klein leise">Eigenheiten<Info von="eigenheit" />: noch unbekannt.</p>
           {:else}
             <ul class="liste-schlicht klein">
               {#each sicht.eigenheiten.bekannt as e (e.id)}<li><strong>{e.name}</strong> – {e.beschreibung}</li>{/each}
@@ -107,17 +109,17 @@
             </ul>
           {/if}
           {#if sicht.potenzial}
-            <p class="klein">Potenzial: {Object.entries(sicht.potenzial).sort((a, b) => b[1] - a[1]).slice(0, 4).map(([a, w]) => `${attributName(a)} ${Math.round(w)}`).join(', ')}</p>
+            <p class="klein">Potenzial<Info von="potenzial" />: {Object.entries(sicht.potenzial).sort((a, b) => b[1] - a[1]).slice(0, 4).map(([a, w]) => `${attributName(a)} ${Math.round(w)}`).join(', ')}</p>
           {/if}
         </section>
       </div>
       <section class="standard">
-        <h3><Piktogramm name="stern" /> Im Vergleich zum Standard</h3>
+        <h3><Piktogramm name="stern" /> Im Vergleich zum Standard<Info von="standard" /></h3>
         {#if vergleich}
-          <p class="klein"><strong>{formatAnteil(vergleich.standardtreue / 100)} Standardtreue</strong>, {vergleich.erfuellt} von {vergleich.zuchtziele} Zuchtzielen erfüllt.</p>
+          <p class="klein"><strong>{formatAnteil(vergleich.standardtreue / 100)} Standardtreue</strong><Info von="standardtreue" />, {vergleich.erfuellt} von {vergleich.zuchtziele} Zuchtzielen erfüllt.</p>
           <ul class="liste-schlicht klein merkmale">
             {#each vergleich.merkmale.filter((m) => m.zuchtziel) as m (m.merkmal)}
-              <li class={m.stufe}><span class="zeichen" aria-hidden="true">{STUFE[m.stufe].zeichen}</span> <strong>{m.name}:</strong> {m.wert} <span class="leise">(Ideal {m.ideal} – {STUFE[m.stufe].text})</span></li>
+              <li class={m.stufe}><span class="zeichen" aria-hidden="true">{STUFE[m.stufe].zeichen}</span> <strong>{m.name}:</strong> {m.wert} <span class="leise">· Ideal {m.ideal} · {STUFE[m.stufe].text}</span></li>
             {/each}
           </ul>
           <button class="knopf leise klein" type="button" onclick={() => oberflaeche.oeffne({ art: 'standardtafel', drachenId: d.id })}>Standardtafel</button>
@@ -132,26 +134,27 @@
       <article class="weg">
         <h4><Piktogramm name="stall" /> Behalten</h4>
         <ul class="klein">
-          <li>zieht in den Stall und bleibt bei dir: Bindung, Starts, eigene Zucht</li>
-          <li>{freieBoxen(s) > 0 ? `braucht eine Box – ${freieBoxen(s)} ${freieBoxen(s) === 1 ? 'ist' : 'sind'} frei` : `braucht eine Box – keine frei: Notunterbringung (${formatGold(KOSTEN.notunterbringung)} je Woche, schlechtere Stimmung)`}</li>
-          <li>Unterhalt und Futter jede Woche</li>
+          <li>zieht in den Stall und bleibt bei dir</li>
+          {#if freieBoxen(s) > 0}<li>braucht eine Box: {freieBoxen(s)} frei</li>{:else}<li>keine Box frei: Notunterbringung<Info von="notunterbringung" /></li>{/if}
+          <li>kostet jede Woche Futter und Unterhalt</li>
         </ul>
         <Aktionsknopf grund={pruefeBehalten(s, d.id)} onclick={() => behalten(d.id, kurzname(d))}><Piktogramm name="stall" /> Behalten</Aktionsknopf>
       </article>
       <article class="weg">
-        <h4><Piktogramm name="person" /> An einen Halter vermitteln</h4>
+        <h4><Piktogramm name="person" /> An einen Halter vermitteln<Info von="vermitteln" /></h4>
         <ul class="klein">
-          <li>Erlös <strong>{formatGold(tier.vermittlungspreis)}</strong> (etwa {formatAnteil(VERMITTLUNG.preisAnteil)} des Händlerpreises), {#if zuchtRuf(s, VERMITTLUNG.ruf).ruf > 0}<strong>Ruf +{zuchtRuf(s, VERMITTLUNG.ruf).ruf}</strong>{:else}kein Ruf mehr <span class="leise">({zuchtRufText(s)})</span>{/if}</li>
-          <li>lebt bei einem Halter und <strong>bleibt in deiner Linie</strong> – Briefe, Zuchtbuch ({ZUCHTBUCH.gebuehrJeJahr} Gold im Jahr){sicht.geschlecht === 'maennlich' ? ', eingetragen auch als Rückdecker' : ''}</li>
-          <li>kostet sonst nichts; seine Schwerpunkte werden frei</li>
+          <li>Erlös <strong>{formatGold(tier.vermittlungspreis)}</strong></li>
+          {#if zuchtRuf(s, VERMITTLUNG.ruf).ruf > 0}<li><strong>Ruf +{zuchtRuf(s, VERMITTLUNG.ruf).ruf}</strong></li>{:else}<li>kein Ruf<Info von="rufZucht" />: {zuchtRufText(s)}</li>{/if}
+          <li><strong>bleibt in deiner Linie</strong>, Zuchtbuch für {ZUCHTBUCH.gebuehrJeJahr} Gold im Jahr</li>
+          <li>seine Schwerpunkte werden frei</li>
         </ul>
-        <Aktionsknopf art="leise" grund={tier.vermittlungGrund} onclick={() => vermitteln(d.id, kurzname(d))}><Piktogramm name="person" /> Vermitteln ({formatGold(tier.vermittlungspreis)})</Aktionsknopf>
+        <Aktionsknopf art="leise" grund={tier.vermittlungGrund} onclick={() => vermitteln(d.id, kurzname(d))}><Piktogramm name="person" /> Vermitteln</Aktionsknopf>
       </article>
       <article class="weg">
-        <h4><Piktogramm name="waage" /> Beim Händler verkaufen</h4>
+        <h4><Piktogramm name="waage" /> Beim Händler verkaufen<Info von="verkaufen" /></h4>
         <ul class="klein">
-          <li>voller Händlerpreis: <strong>{formatGold(tier.verkaufspreis)}</strong></li>
-          <li><strong>verlässt deine Linie</strong>: kein Zuchtbuch, keine Briefe, keine Rückdeckung</li>
+          <li>Erlös <strong>{formatGold(tier.verkaufspreis)}</strong></li>
+          <li><strong>verlässt deine Linie</strong></li>
           <li>seine Schwerpunkte werden frei</li>
         </ul>
         {#if verkaufFragen}

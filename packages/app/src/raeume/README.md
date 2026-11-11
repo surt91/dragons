@@ -100,6 +100,7 @@ Bis neue Raumbilder entstehen, sitzen die neuen Fenster an vorhandenen gemalten 
 | Kinderstube | Schild an der rechten Wand des Bruthauses (Anker `kinderstube`) und die Jungtiere selbst rechts zwischen Thermometer, Nestern und Pult (Anker `kinderstube-1` an der Rückwand, im Brutgewölbe `kinderstube-2` davor; mit Tiefe, Raumklasse `brut`; das Pult ist Prioritätsmaske); Klick → Entscheidung. Vorführstand mit zwei Jungtieren: `?demo=jungtiere` |
 | Knochenleuchte, Musterlinse, Skelettspiegel | Labor, gezeichnete Platzhalter auf den Tischen (Anker `knochenleuchte`, `musterlinse`, `skelettspiegel`; je Stufe geprüft: frei von Anatomietafel, Fenstern und den übrigen Geräten, siehe `test/raeume.test.ts`), bis `labor/<gerät>` im Manifest liegt |
 | Halt, Jahreswertung, Bindungsmoment | nur als Fenster (Leiste, Menü, Tasten A und J) |
+| Handbuch (ADR 0016) | oberes Drittel der Fläche `regal` im Kontor (`regalTeilen` in `kontor.ts`; darunter Zuchtnotizbuch und Ahnengalerie), Menü, Taste B |
 
 ## Manifest `bilder/manifest.json`
 

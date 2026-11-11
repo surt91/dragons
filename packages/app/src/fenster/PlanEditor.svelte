@@ -83,7 +83,7 @@
   </div>
   <div>
     <h3>Versorgung: {phaseName(phase)} im {jahreszeitName(jahreszeit)}</h3>
-    <Versorgung versorgung={versorgung({ id: 'vorschau', ...eingabe }, phase, jahreszeit)} />
+    <Versorgung versorgung={versorgung({ id: 'vorschau', ...eingabe }, phase, jahreszeit)} info />
   </div>
 </form>
 

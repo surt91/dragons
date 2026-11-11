@@ -1,0 +1,11 @@
+{
+  "stil": "buchmalerei",
+  "motiv": "box",
+  "seed": 2,
+  "breite": 1664,
+  "hoehe": 928,
+  "transparent": false,
+  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+  "prompt": "A miniature from an illuminated medieval manuscript of the early 14th century, in the manner of the Codex Manesse and of medieval bestiaries, filling the whole image: opaque tempera on vellum. Everything is flat: plain areas of strong colour (ultramarine blue, vermilion red, leaf green, ochre, rose) inside firm black outlines, details and folds drawn as lines, fine white line highlights, burnished gold leaf. No perspective, no depth, no cast shadows and no realistic light: figures, animals and objects are stylised with medieval naivety and arranged side by side on one plane. No modern rendering, no photo of a book. The room is only suggested by a flat architectural frame seen exactly from the front: slender columns at the sides carry a wide arch with small turrets and a tiled roof; instead of a back wall there is a flat red-and-gold diaper pattern, and the floor is a narrow plain band at the bottom. The things in the room are not arranged in space: they stand side by side on the floor band or hang flat on the patterned background. The inside of a large wooden dragon stable box. The box fills the entire picture from edge to edge. In the middle stands a small, graceful dragon standing in strict side view facing right: a slender reptilian body with pale golden scales and a white plated belly, a long curved neck, a small noble head with two short horns and fin-like frills behind the jaw, large lilac bat-like wings half raised, four slender legs and a long thin tail ending in a small spade-shaped tip. Golden straw covers the floor. On the plank wall behind the dragon there are a small window and a wooden hay rack. To the right stands a leather saddle on a wooden stand, in the right foreground a wooden feeding trough filled with chunks of meat, in the left foreground a red and yellow leather ball, and on the left wall a small shelf with a grooming brush. No people. The dragon is painted flat like a heraldic beast in a bestiary: plain colour areas inside a firm black outline, its scales drawn as an ornamental pattern of small arcs, without modelling or shading.",
+  "dauer": 6.2
+}

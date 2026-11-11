@@ -1,0 +1,11 @@
+{
+  "stil": "kupferstich",
+  "motiv": "portraet",
+  "seed": 2,
+  "breite": 1024,
+  "hoehe": 1024,
+  "transparent": false,
+  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+  "prompt": "A hand-coloured copperplate engraving of the 18th century, in the manner of the plates of Diderot's Encyclopedie and of old natural history books, filling the whole image: every form is built from precise, fine black engraved lines, and all shading consists of dense parallel hatching and cross-hatching without any smooth gradients. Afterwards the print was coloured by hand with thin, transparent watercolour washes in muted natural tones, so the black line work shows through everywhere. Printed on slightly yellowed laid paper. Clear, orderly, encyclopaedic. No modern rendering, no photo of a book. Engraved head-and-shoulders portrait, framed from the middle of the chest upwards, facing the viewer and turned very slightly to the right, in front of a background of fine horizontal engraved lines. A stout, jovial woman in her fifties, a dragon dealer: curly red hair, rosy cheeks and a friendly, knowing smile, a green wide-brimmed felt hat with a pheasant feather, a brown leather coat over a striped waistcoat and an amber pendant on a cord.",
+  "dauer": 4.1
+}

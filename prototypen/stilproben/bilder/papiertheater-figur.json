@@ -1,0 +1,12 @@
+{
+  "stil": "papiertheater",
+  "motiv": "figur",
+  "seed": 2,
+  "breite": 1664,
+  "hoehe": 928,
+  "transparent": false,
+  "referenzen": [],
+  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+  "prompt": "A 19th-century paper toy theatre seen exactly from the front, in sharp focus and soft even light, filling the whole image: the whole world is built from flat sheets of printed, hand-coloured paper. The scenery consists of flat paper cut-outs standing upright one behind another like stage wings, each with a thin white cut edge and a soft drop shadow on the layer behind it. The sheets are printed like old hand-coloured lithographs: fine black outlines, light hatching, flat watercolour tints in warm, slightly faded colours, visible paper grain. Nothing is modelled in three dimensions; depth comes only from the overlapping paper layers. No modern rendering. Frontal view of the paper stage: a printed paper backdrop at the back, flat paper side wings at the left and right, a paper floor in the lower third of the image, and every thing in the room is its own flat paper cut-out standing upright on the floor. The laboratory of a dragon stud farm. Along the back wall runs a long wooden workbench with brass instruments, glass flasks and a brass lamp for candling eggs; above it hang shelves with jars and books, and on the left there is a tall window. In the middle of the room stands a woman, the veterinarian of the stud farm, shown full body from head to feet and facing the viewer: in her forties, dark hair pinned up, round glasses, a long grey-green work coat over a white blouse, sturdy boots, a leather satchel over her shoulder and an open notebook in her hands. She stands on the wooden floor and takes up about half of the image height. No animals, no other people.",
+  "dauer": 6.2
+}

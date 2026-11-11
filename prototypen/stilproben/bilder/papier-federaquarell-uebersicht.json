@@ -1,0 +1,12 @@
+{
+  "stil": "papier-federaquarell",
+  "motiv": "uebersicht",
+  "seed": 1,
+  "breite": 1664,
+  "hoehe": 928,
+  "transparent": false,
+  "referenzen": [],
+  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+  "prompt": "A 19th-century paper toy theatre seen exactly from the front, in sharp focus and soft even light, filling the whole image from edge to edge: the whole world is built from flat sheets of paper, and every sheet is drawn as a hand-coloured pen drawing like a naturalist's study: firm, lively line work in warm brown ink with fine parallel hatching in the shadows, washed over with transparent watercolour in natural colours so that the ink lines show through everywhere, on cream paper that is left open for the lights; rooms and scenery are tinted in pale, restrained washes, no opaque paint and no smooth digital shading. The stage consists of one flat backdrop sheet at the back and a few flat cut-out pieces standing upright in front of it. The pieces are cut cleanly along their drawn outlines, without any white border, white outline or sticker edge around them; a soft, narrow drop shadow on the sheet behind them is the only thing that separates the layers. Nothing is modelled in three dimensions. No modern rendering, no white background around the stage. The landscape fills the whole image: one flat backdrop sheet shows the hills and the forest seen from an elevated angle, and in front of it the trees and the buildings are flat cut-outs standing upright in rows one behind another, each casting a small soft shadow on the sheet behind it. A dragon stud farm on a broad hilltop clearing surrounded by autumn forest. Four buildings stand well apart from each other: a half-timbered manor house with a red tiled roof, a long wooden dragon stable with three wide doors, a round hatchery with a glass dome and a smoking chimney, and a small stone laboratory with a round tower and a brass telescope on its roof. A winding dirt path leads from a small wooden bridge over a brook in the foreground up to the buildings. Beside the stable lies a fenced meadow in which a small dragon dozes. No people.",
+  "dauer": 6.2
+}

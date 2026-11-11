@@ -1,0 +1,14 @@
+{
+  "stil": "studienblatt",
+  "motiv": "umzeichnen",
+  "seed": 2,
+  "breite": 1664,
+  "hoehe": 928,
+  "transparent": false,
+  "referenzen": [
+    "packages/app/src/raeume/bilder/kontor/kontor-1.webp"
+  ],
+  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+  "prompt": "Redraw this picture in a completely different technique. A Renaissance study sheet from around 1500 in the manner of Leonardo da Vinci's notebooks and Albrecht Duerer's pen drawings: a pure line drawing in warm brown ink on aged, cream-coloured parchment that fills the whole image. Everything is drawn with the pen: contours of varying weight, shadows only from fine parallel hatching and cross-hatching, a little pale sepia wash, a few accents in red chalk. The bare parchment stays visible everywhere between the strokes, nothing is painted in solid colour, and thin ruled construction and perspective lines are left visible. The parchment shows subtle stains and foxing. No modern rendering, no photo of a book. Keep exactly the same room, composition, viewpoint, objects and proportions as in the picture; only the technique changes.",
+  "dauer": 6.1
+}

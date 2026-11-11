@@ -1,0 +1,14 @@
+{
+  "stil": "feldskizze",
+  "motiv": "umzeichnen",
+  "seed": 2,
+  "breite": 1664,
+  "hoehe": 928,
+  "transparent": false,
+  "referenzen": [
+    "packages/app/src/raeume/bilder/kontor/kontor-1.webp"
+  ],
+  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+  "prompt": "Redraw this picture in a completely different technique. A page from the field sketchbook of a 19th-century naturalist, filling the whole image: a loose, confident pencil drawing coloured with luminous, transparent watercolour washes. The cream paper is left open for the lights, the washes run softly into each other and thin out towards the edges of the page, a few details are picked out with a fine brush, and pencil lines and paper grain stay visible. Fresh, light and observed from life. No ink outlines, no hatching, no opaque paint, no modern rendering, no photo of a book. Keep exactly the same room, composition, viewpoint, objects and proportions as in the picture; only the technique changes.",
+  "dauer": 6.2
+}

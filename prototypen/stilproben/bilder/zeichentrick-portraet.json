@@ -1,0 +1,12 @@
+{
+  "stil": "zeichentrick",
+  "motiv": "portraet",
+  "seed": 1,
+  "breite": 1024,
+  "hoehe": 1024,
+  "transparent": false,
+  "referenzen": [],
+  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+  "prompt": "A frame from a classic hand-drawn animated fantasy film of the early 1990s, filling the whole image: the background is painted in gouache with soft, rich colours and simple shapes, while all characters, animals and movable objects are traditional animation cels lying on top of it: clean, even ink outlines, flat colour fills and exactly one flat darker tone for the shadows, no gradients and no texture on them. Clear, warm and friendly, with appealing simple shapes. No 3D rendering, no photorealism. Head-and-shoulders portrait, framed from the middle of the chest upwards, facing the viewer and turned very slightly to the right, drawn as an animation cel in front of a plain, softly painted background. A stout, jovial woman in her fifties, a dragon dealer: curly red hair, rosy cheeks and a friendly, knowing smile, a green wide-brimmed felt hat with a pheasant feather, a brown leather coat over a striped waistcoat and an amber pendant on a cord.",
+  "dauer": 4.1
+}

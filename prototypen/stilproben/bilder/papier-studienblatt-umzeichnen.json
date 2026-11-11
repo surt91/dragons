@@ -1,0 +1,14 @@
+{
+  "stil": "papier-studienblatt",
+  "motiv": "umzeichnen",
+  "seed": 2,
+  "breite": 1664,
+  "hoehe": 928,
+  "transparent": false,
+  "referenzen": [
+    "packages/app/src/raeume/bilder/kontor/kontor-1.webp"
+  ],
+  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+  "prompt": "Redraw this picture in a completely different technique. A 19th-century paper toy theatre seen exactly from the front, in sharp focus and soft even light, filling the whole image from edge to edge: the whole world is built from flat sheets of paper, and every sheet is drawn like a Renaissance study from around 1500 in the manner of Leonardo da Vinci's notebooks and Albrecht Duerer's pen drawings: a pure line drawing in warm brown ink on aged, cream-coloured parchment, shadows only from fine parallel hatching and cross-hatching, a little pale sepia wash and a few accents in red chalk, the bare parchment visible everywhere between the strokes. The stage consists of one flat backdrop sheet at the back and a few flat cut-out pieces standing upright in front of it. The pieces are cut cleanly along their drawn outlines, without any white border, white outline or sticker edge around them; a soft, narrow drop shadow on the sheet behind them is the only thing that separates the layers. Nothing is modelled in three dimensions. No modern rendering, no white background around the stage. Keep exactly the same room, composition, viewpoint, objects and proportions as in the picture; only the technique changes.",
+  "dauer": 6.1
+}

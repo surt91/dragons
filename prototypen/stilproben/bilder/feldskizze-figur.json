@@ -1,0 +1,12 @@
+{
+  "stil": "feldskizze",
+  "motiv": "figur",
+  "seed": 1,
+  "breite": 1664,
+  "hoehe": 928,
+  "transparent": false,
+  "referenzen": [],
+  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+  "prompt": "A page from the field sketchbook of a 19th-century naturalist, filling the whole image: a loose, confident pencil drawing coloured with luminous, transparent watercolour washes. The cream paper is left open for the lights, the washes run softly into each other and thin out towards the edges of the page, a few details are picked out with a fine brush, and pencil lines and paper grain stay visible. Fresh, light and observed from life. No ink outlines, no hatching, no opaque paint, no modern rendering, no photo of a book. Frontal view like a theatre stage: the back wall runs parallel to the image plane, the floor is visible in the lower third of the image. The laboratory of a dragon stud farm. Along the back wall runs a long wooden workbench with brass instruments, glass flasks and a brass lamp for candling eggs; above it hang shelves with jars and books, and on the left there is a tall window. In the middle of the room stands a woman, the veterinarian of the stud farm, shown full body from head to feet and facing the viewer: in her forties, dark hair pinned up, round glasses, a long grey-green work coat over a white blouse, sturdy boots, a leather satchel over her shoulder and an open notebook in her hands. She stands on the wooden floor and takes up about half of the image height. No animals, no other people.",
+  "dauer": 6.1
+}

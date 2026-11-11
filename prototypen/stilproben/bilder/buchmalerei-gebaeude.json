@@ -1,0 +1,11 @@
+{
+  "stil": "buchmalerei",
+  "motiv": "gebaeude",
+  "seed": 1,
+  "breite": 1024,
+  "hoehe": 1024,
+  "transparent": true,
+  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+  "prompt": "This is an RGBA format image with transparency. Painted like a figure in an illuminated medieval manuscript of the early 14th century, in the manner of the Codex Manesse and of medieval bestiaries: opaque tempera, plain flat areas of strong colour (ultramarine blue, vermilion red, leaf green, ochre, rose) inside firm black outlines, details drawn as lines, fine white line highlights, touches of gold leaf, stylised with medieval naivety, no realistic shading. Drawn in simple frontal elevation like a building on a medieval map, seen very slightly from above so that the roof is visible, flat and without perspective. Only this single building, isolated, nothing else: no ground, no landscape, no trees, no people. Centered with margin. A round dragon hatchery built of pale sandstone with a glass dome, a small arched wooden door, a stone chimney with a little smoke and a warm orange glow from inside. The image has an alpha channel and a transparent background.",
+  "dauer": 4.1
+}

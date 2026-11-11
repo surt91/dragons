@@ -1,0 +1,12 @@
+{
+  "stil": "papiertheater",
+  "motiv": "box",
+  "seed": 2,
+  "breite": 1664,
+  "hoehe": 928,
+  "transparent": false,
+  "referenzen": [],
+  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+  "prompt": "A 19th-century paper toy theatre seen exactly from the front, in sharp focus and soft even light, filling the whole image: the whole world is built from flat sheets of printed, hand-coloured paper. The scenery consists of flat paper cut-outs standing upright one behind another like stage wings, each with a thin white cut edge and a soft drop shadow on the layer behind it. The sheets are printed like old hand-coloured lithographs: fine black outlines, light hatching, flat watercolour tints in warm, slightly faded colours, visible paper grain. Nothing is modelled in three dimensions; depth comes only from the overlapping paper layers. No modern rendering. Frontal view of the paper stage: a printed paper backdrop at the back, flat paper side wings at the left and right, a paper floor in the lower third of the image, and every thing in the room is its own flat paper cut-out standing upright on the floor. The inside of a large wooden dragon stable box. The box fills the entire picture from edge to edge. In the middle stands a small, graceful dragon standing in strict side view facing right: a slender reptilian body with pale golden scales and a white plated belly, a long curved neck, a small noble head with two short horns and fin-like frills behind the jaw, large lilac bat-like wings half raised, four slender legs and a long thin tail ending in a small spade-shaped tip. Golden straw covers the floor. On the plank wall behind the dragon there are a small window and a wooden hay rack. To the right stands a leather saddle on a wooden stand, in the right foreground a wooden feeding trough filled with chunks of meat, in the left foreground a red and yellow leather ball, and on the left wall a small shelf with a grooming brush. No people. The dragon is a jointed paper puppet: flat, printed paper parts, hand-coloured in exactly its described colours, with thin white cut edges, joined at the neck, the shoulders, the hips, the wing roots and along the tail with small round brass paper fasteners.",
+  "dauer": 6.1
+}

@@ -1,0 +1,12 @@
+{
+  "stil": "papier-federaquarell",
+  "motiv": "gebaeude",
+  "seed": 1,
+  "breite": 1024,
+  "hoehe": 1024,
+  "transparent": true,
+  "referenzen": [],
+  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+  "prompt": "This is an RGBA format image with transparency. A flat paper cut-out for a 19th-century paper toy theatre, drawn as a hand-coloured pen drawing like a naturalist's study: firm, lively line work in warm brown ink with fine parallel hatching in the shadows, washed over with transparent watercolour in natural colours so that the ink lines show through everywhere, on cream paper that is left open for the lights; rooms and scenery are tinted in pale, restrained washes, no opaque paint and no smooth digital shading. It is cut cleanly along its drawn outline, without any white border, white outline or sticker edge. Completely flat, no three-dimensional modelling. A flat paper cut-out of the building, seen from the front in simple elevation and very slightly from above so that the roof is visible. Only this single building, isolated, nothing else: no ground, no landscape, no trees, no people. Centered with margin. A round dragon hatchery built of pale sandstone with a glass dome, a small arched wooden door, a stone chimney with a little smoke and a warm orange glow from inside. The image has an alpha channel and a transparent background.",
+  "dauer": 4.4
+}

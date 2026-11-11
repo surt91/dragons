@@ -1,0 +1,11 @@
+{
+  "stil": "kupferstich",
+  "motiv": "uebersicht",
+  "seed": 1,
+  "breite": 1664,
+  "hoehe": 928,
+  "transparent": false,
+  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+  "prompt": "A hand-coloured copperplate engraving of the 18th century, in the manner of the plates of Diderot's Encyclopedie and of old natural history books, filling the whole image: every form is built from precise, fine black engraved lines, and all shading consists of dense parallel hatching and cross-hatching without any smooth gradients. Afterwards the print was coloured by hand with thin, transparent watercolour washes in muted natural tones, so the black line work shows through everywhere. Printed on slightly yellowed laid paper. Clear, orderly, encyclopaedic. No modern rendering, no photo of a book. Engraved as a bird's-eye view from high above, like the plates in old topographical books showing a country estate with its grounds. A dragon stud farm on a broad hilltop clearing surrounded by autumn forest. Four buildings stand well apart from each other: a half-timbered manor house with a red tiled roof, a long wooden dragon stable with three wide doors, a round hatchery with a glass dome and a smoking chimney, and a small stone laboratory with a round tower and a brass telescope on its roof. A winding dirt path leads from a small wooden bridge over a brook in the foreground up to the buildings. Beside the stable lies a fenced meadow in which a small dragon dozes. No people.",
+  "dauer": 6.1
+}

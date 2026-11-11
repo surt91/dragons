@@ -1,0 +1,14 @@
+{
+  "stil": "farbholzschnitt",
+  "motiv": "umzeichnen",
+  "seed": 2,
+  "breite": 1664,
+  "hoehe": 928,
+  "transparent": false,
+  "referenzen": [
+    "packages/app/src/raeume/bilder/kontor/kontor-1.webp"
+  ],
+  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+  "prompt": "Redraw this picture in a completely different technique. A colour woodcut print from around 1900 in the manner of Jugendstil and Arts and Crafts printmaking, filling the whole image: bold, flowing black outlines cut in wood, large flat areas of colour printed from only five or six blocks in a harmonious limited palette (warm ochre, brick red, sage green, deep teal, cream and black), slight misregistration between the colours, visible wood grain and paper texture in the printed areas. Stylised, decorative and simplified, no gradients, no fine detail, no modern rendering. Keep exactly the same room, composition, viewpoint, objects and proportions as in the picture; only the technique changes.",
+  "dauer": 6.3
+}

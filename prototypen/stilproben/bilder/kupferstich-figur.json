@@ -1,0 +1,12 @@
+{
+  "stil": "kupferstich",
+  "motiv": "figur",
+  "seed": 1,
+  "breite": 1664,
+  "hoehe": 928,
+  "transparent": false,
+  "referenzen": [],
+  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+  "prompt": "A hand-coloured copperplate engraving of the 18th century, in the manner of the plates of Diderot's Encyclopedie and of old natural history books, filling the whole image: every form is built from precise, fine black engraved lines, and all shading consists of dense parallel hatching and cross-hatching without any smooth gradients. Afterwards the print was coloured by hand with thin, transparent watercolour washes in muted natural tones, so the black line work shows through everywhere. Printed on slightly yellowed laid paper. Clear, orderly, encyclopaedic. No modern rendering, no photo of a book. Frontal view like a theatre stage, like an instructional plate of an old encyclopaedia showing a workshop interior: the back wall runs parallel to the image plane, the floor is visible in the lower third of the image. The laboratory of a dragon stud farm. Along the back wall runs a long wooden workbench with brass instruments, glass flasks and a brass lamp for candling eggs; above it hang shelves with jars and books, and on the left there is a tall window. In the middle of the room stands a woman, the veterinarian of the stud farm, shown full body from head to feet and facing the viewer: in her forties, dark hair pinned up, round glasses, a long grey-green work coat over a white blouse, sturdy boots, a leather satchel over her shoulder and an open notebook in her hands. She stands on the wooden floor and takes up about half of the image height. No animals, no other people.",
+  "dauer": 6.2
+}

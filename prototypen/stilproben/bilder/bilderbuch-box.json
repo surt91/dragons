@@ -1,0 +1,11 @@
+{
+  "stil": "bilderbuch",
+  "motiv": "box",
+  "seed": 2,
+  "breite": 1664,
+  "hoehe": 928,
+  "transparent": false,
+  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+  "prompt": "Hand-painted 2D game art in a warm storybook illustration style with soft painterly shading and crisp detail, lit from the top-left by warm afternoon sunlight, rich but gentle colours, like a painted scene from a 1990s fantasy management game. Frontal view like a theatre stage: the back wall runs parallel to the image plane, the floor is visible in the lower third of the image, the camera is slightly elevated and looks a little downwards. The inside of a large wooden dragon stable box. The box fills the entire picture from edge to edge. In the middle stands a small, graceful dragon standing in strict side view facing right: a slender reptilian body with pale golden scales and a white plated belly, a long curved neck, a small noble head with two short horns and fin-like frills behind the jaw, large lilac bat-like wings half raised, four slender legs and a long thin tail ending in a small spade-shaped tip. Golden straw covers the floor. On the plank wall behind the dragon there are a small window and a wooden hay rack. To the right stands a leather saddle on a wooden stand, in the right foreground a wooden feeding trough filled with chunks of meat, in the left foreground a red and yellow leather ball, and on the left wall a small shelf with a grooming brush. No people.",
+  "dauer": 6.1
+}

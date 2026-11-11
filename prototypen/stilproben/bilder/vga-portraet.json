@@ -1,0 +1,11 @@
+{
+  "stil": "vga",
+  "motiv": "portraet",
+  "seed": 1,
+  "breite": 1024,
+  "hoehe": 1024,
+  "transparent": false,
+  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+  "prompt": "A background painting for an early 1990s fantasy PC game, painted by hand in opaque gouache: bold, simple, clearly readable shapes with firm dark contours, colourful and inviting with saturated warm colours, clear light and coloured shadows, every surface painted in a few clearly separated flat shading steps like cel shading, a little naive and cartoon-like, no fine texture, no soft glow, no blur, no photorealism. Lit from the top-left. Head-and-shoulders portrait like the character portrait of a dialogue screen in a 1990s PC game, framed from the middle of the chest upwards, facing the viewer and turned very slightly to the right, strong simple light and shadow on the face, on a plain dark blue-green background. A stout, jovial woman in her fifties, a dragon dealer: curly red hair, rosy cheeks and a friendly, knowing smile, a green wide-brimmed felt hat with a pheasant feather, a brown leather coat over a striped waistcoat and an amber pendant on a cord.",
+  "dauer": 4.1
+}

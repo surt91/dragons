@@ -1,0 +1,11 @@
+{
+  "stil": "studienblatt",
+  "motiv": "box",
+  "seed": 2,
+  "breite": 1664,
+  "hoehe": 928,
+  "transparent": false,
+  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+  "prompt": "A Renaissance study sheet from around 1500 in the manner of Leonardo da Vinci's notebooks and Albrecht Duerer's pen drawings: a pure line drawing in warm brown ink on aged, cream-coloured parchment that fills the whole image. Everything is drawn with the pen: contours of varying weight, shadows only from fine parallel hatching and cross-hatching, a little pale sepia wash, a few accents in red chalk. The bare parchment stays visible everywhere between the strokes, nothing is painted in solid colour, and thin ruled construction and perspective lines are left visible. The parchment shows subtle stains and foxing. No modern rendering, no photo of a book. Frontal view like a theatre stage, constructed in careful one-point perspective: the back wall runs parallel to the image plane, the floor is visible in the lower third of the image. The inside of a large wooden dragon stable box. The box fills the entire picture from edge to edge. In the middle stands a small, graceful dragon standing in strict side view facing right: a slender reptilian body with pale golden scales and a white plated belly, a long curved neck, a small noble head with two short horns and fin-like frills behind the jaw, large lilac bat-like wings half raised, four slender legs and a long thin tail ending in a small spade-shaped tip. Golden straw covers the floor. On the plank wall behind the dragon there are a small window and a wooden hay rack. To the right stands a leather saddle on a wooden stand, in the right foreground a wooden feeding trough filled with chunks of meat, in the left foreground a red and yellow leather ball, and on the left wall a small shelf with a grooming brush. No people. The dragon is the only fully coloured thing on the sheet: transparent watercolour washes are laid over its pen drawing so that the hatching still shows through, and every colour named in its description is clearly recognisable, with the wing membranes distinctly in their own colour. The room around it stays brown ink on bare parchment.",
+  "dauer": 6.2
+}

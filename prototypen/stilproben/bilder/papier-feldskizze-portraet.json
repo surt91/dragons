@@ -1,0 +1,12 @@
+{
+  "stil": "papier-feldskizze",
+  "motiv": "portraet",
+  "seed": 2,
+  "breite": 1024,
+  "hoehe": 1024,
+  "transparent": false,
+  "referenzen": [],
+  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+  "prompt": "A 19th-century paper toy theatre seen exactly from the front, in sharp focus and soft even light, filling the whole image from edge to edge: the whole world is built from flat sheets of paper, and every sheet is painted like a page from the field sketchbook of a 19th-century naturalist: a loose, confident pencil drawing coloured with luminous, transparent watercolour washes on cream paper, the paper left open for the lights, a few details picked out with a fine brush, pencil lines and paper grain still visible, no ink outlines and no opaque paint. The stage consists of one flat backdrop sheet at the back and a few flat cut-out pieces standing upright in front of it. The pieces are cut cleanly along their drawn outlines, without any white border, white outline or sticker edge around them; a soft, narrow drop shadow on the sheet behind them is the only thing that separates the layers. Nothing is modelled in three dimensions. No modern rendering, no white background around the stage. Head-and-shoulders portrait study, framed from the middle of the chest upwards, facing the viewer and turned very slightly to the right; the face is finished carefully, the clothes dissolve into loose washes and the paper stays empty around the figure. A stout, jovial woman in her fifties, a dragon dealer: curly red hair, rosy cheeks and a friendly, knowing smile, a green wide-brimmed felt hat with a pheasant feather, a brown leather coat over a striped waistcoat and an amber pendant on a cord.",
+  "dauer": 4.1
+}

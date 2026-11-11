@@ -1,0 +1,12 @@
+{
+  "stil": "studienblatt",
+  "motiv": "figur",
+  "seed": 1,
+  "breite": 1664,
+  "hoehe": 928,
+  "transparent": false,
+  "referenzen": [],
+  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+  "prompt": "A Renaissance study sheet from around 1500 in the manner of Leonardo da Vinci's notebooks and Albrecht Duerer's pen drawings: a pure line drawing in warm brown ink on aged, cream-coloured parchment that fills the whole image. Everything is drawn with the pen: contours of varying weight, shadows only from fine parallel hatching and cross-hatching, a little pale sepia wash, a few accents in red chalk. The bare parchment stays visible everywhere between the strokes, nothing is painted in solid colour, and thin ruled construction and perspective lines are left visible. The parchment shows subtle stains and foxing. No modern rendering, no photo of a book. Frontal view like a theatre stage, constructed in careful one-point perspective: the back wall runs parallel to the image plane, the floor is visible in the lower third of the image. The laboratory of a dragon stud farm. Along the back wall runs a long wooden workbench with brass instruments, glass flasks and a brass lamp for candling eggs; above it hang shelves with jars and books, and on the left there is a tall window. In the middle of the room stands a woman, the veterinarian of the stud farm, shown full body from head to feet and facing the viewer: in her forties, dark hair pinned up, round glasses, a long grey-green work coat over a white blouse, sturdy boots, a leather satchel over her shoulder and an open notebook in her hands. She stands on the wooden floor and takes up about half of the image height. No animals, no other people.",
+  "dauer": 6.1
+}

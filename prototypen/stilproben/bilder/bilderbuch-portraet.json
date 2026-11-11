@@ -1,0 +1,11 @@
+{
+  "stil": "bilderbuch",
+  "motiv": "portraet",
+  "seed": 1,
+  "breite": 1024,
+  "hoehe": 1024,
+  "transparent": false,
+  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+  "prompt": "Hand-painted 2D game art in a warm storybook illustration style with soft painterly shading and crisp detail, lit from the top-left by warm afternoon sunlight, rich but gentle colours, like a painted scene from a 1990s fantasy management game. Head-and-shoulders portrait, framed from the middle of the chest upwards, facing the viewer and turned very slightly to the right, on a plain warm background. A stout, jovial woman in her fifties, a dragon dealer: curly red hair, rosy cheeks and a friendly, knowing smile, a green wide-brimmed felt hat with a pheasant feather, a brown leather coat over a striped waistcoat and an amber pendant on a cord.",
+  "dauer": 4.1
+}

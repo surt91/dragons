@@ -1,0 +1,12 @@
+{
+  "stil": "farbholzschnitt",
+  "motiv": "uebersicht",
+  "seed": 1,
+  "breite": 1664,
+  "hoehe": 928,
+  "transparent": false,
+  "referenzen": [],
+  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+  "prompt": "A colour woodcut print from around 1900 in the manner of Jugendstil and Arts and Crafts printmaking, filling the whole image: bold, flowing black outlines cut in wood, large flat areas of colour printed from only five or six blocks in a harmonious limited palette (warm ochre, brick red, sage green, deep teal, cream and black), slight misregistration between the colours, visible wood grain and paper texture in the printed areas. Stylised, decorative and simplified, no gradients, no fine detail, no modern rendering. Shown as a bird's-eye view from high above, simplified into flat decorative shapes like a printed poster map. A dragon stud farm on a broad hilltop clearing surrounded by autumn forest. Four buildings stand well apart from each other: a half-timbered manor house with a red tiled roof, a long wooden dragon stable with three wide doors, a round hatchery with a glass dome and a smoking chimney, and a small stone laboratory with a round tower and a brass telescope on its roof. A winding dirt path leads from a small wooden bridge over a brook in the foreground up to the buildings. Beside the stable lies a fenced meadow in which a small dragon dozes. No people.",
+  "dauer": 6.1
+}

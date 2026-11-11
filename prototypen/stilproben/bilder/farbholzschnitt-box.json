@@ -1,0 +1,12 @@
+{
+  "stil": "farbholzschnitt",
+  "motiv": "box",
+  "seed": 2,
+  "breite": 1664,
+  "hoehe": 928,
+  "transparent": false,
+  "referenzen": [],
+  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+  "prompt": "A colour woodcut print from around 1900 in the manner of Jugendstil and Arts and Crafts printmaking, filling the whole image: bold, flowing black outlines cut in wood, large flat areas of colour printed from only five or six blocks in a harmonious limited palette (warm ochre, brick red, sage green, deep teal, cream and black), slight misregistration between the colours, visible wood grain and paper texture in the printed areas. Stylised, decorative and simplified, no gradients, no fine detail, no modern rendering. Frontal view like a theatre stage: the back wall runs parallel to the image plane, the floor is visible in the lower third of the image. The inside of a large wooden dragon stable box. The box fills the entire picture from edge to edge. In the middle stands a small, graceful dragon standing in strict side view facing right: a slender reptilian body with pale golden scales and a white plated belly, a long curved neck, a small noble head with two short horns and fin-like frills behind the jaw, large lilac bat-like wings half raised, four slender legs and a long thin tail ending in a small spade-shaped tip. Golden straw covers the floor. On the plank wall behind the dragon there are a small window and a wooden hay rack. To the right stands a leather saddle on a wooden stand, in the right foreground a wooden feeding trough filled with chunks of meat, in the left foreground a red and yellow leather ball, and on the left wall a small shelf with a grooming brush. No people. The dragon is printed from its own extra colour blocks in exactly its described colours, flat and clear, with a bold black outline and its scales as a simple cut pattern.",
+  "dauer": 6.2
+}

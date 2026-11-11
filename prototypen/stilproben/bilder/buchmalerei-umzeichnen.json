@@ -1,0 +1,14 @@
+{
+  "stil": "buchmalerei",
+  "motiv": "umzeichnen",
+  "seed": 2,
+  "breite": 1664,
+  "hoehe": 928,
+  "transparent": false,
+  "referenzen": [
+    "packages/app/src/raeume/bilder/kontor/kontor-1.webp"
+  ],
+  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+  "prompt": "Redraw this picture in a completely different technique. A miniature from an illuminated medieval manuscript of the early 14th century, in the manner of the Codex Manesse and of medieval bestiaries, filling the whole image: opaque tempera on vellum. Everything is flat: plain areas of strong colour (ultramarine blue, vermilion red, leaf green, ochre, rose) inside firm black outlines, details and folds drawn as lines, fine white line highlights, burnished gold leaf. No perspective, no depth, no cast shadows and no realistic light: figures, animals and objects are stylised with medieval naivety and arranged side by side on one plane. No modern rendering, no photo of a book. Keep exactly the same room, composition, viewpoint, objects and proportions as in the picture; only the technique changes.",
+  "dauer": 6.2
+}

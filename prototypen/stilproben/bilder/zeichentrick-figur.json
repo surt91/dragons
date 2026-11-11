@@ -1,0 +1,12 @@
+{
+  "stil": "zeichentrick",
+  "motiv": "figur",
+  "seed": 1,
+  "breite": 1664,
+  "hoehe": 928,
+  "transparent": false,
+  "referenzen": [],
+  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+  "prompt": "A frame from a classic hand-drawn animated fantasy film of the early 1990s, filling the whole image: the background is painted in gouache with soft, rich colours and simple shapes, while all characters, animals and movable objects are traditional animation cels lying on top of it: clean, even ink outlines, flat colour fills and exactly one flat darker tone for the shadows, no gradients and no texture on them. Clear, warm and friendly, with appealing simple shapes. No 3D rendering, no photorealism. Frontal view like a theatre stage: the back wall runs parallel to the image plane, the floor is visible in the lower third of the image, the camera is slightly elevated and looks a little downwards. The laboratory of a dragon stud farm. Along the back wall runs a long wooden workbench with brass instruments, glass flasks and a brass lamp for candling eggs; above it hang shelves with jars and books, and on the left there is a tall window. In the middle of the room stands a woman, the veterinarian of the stud farm, shown full body from head to feet and facing the viewer: in her forties, dark hair pinned up, round glasses, a long grey-green work coat over a white blouse, sturdy boots, a leather satchel over her shoulder and an open notebook in her hands. She stands on the wooden floor and takes up about half of the image height. No animals, no other people.",
+  "dauer": 6.1
+}

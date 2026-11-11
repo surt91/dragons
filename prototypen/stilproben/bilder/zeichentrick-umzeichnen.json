@@ -1,0 +1,14 @@
+{
+  "stil": "zeichentrick",
+  "motiv": "umzeichnen",
+  "seed": 2,
+  "breite": 1664,
+  "hoehe": 928,
+  "transparent": false,
+  "referenzen": [
+    "packages/app/src/raeume/bilder/kontor/kontor-1.webp"
+  ],
+  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+  "prompt": "Redraw this picture in a completely different technique. A frame from a classic hand-drawn animated fantasy film of the early 1990s, filling the whole image: the background is painted in gouache with soft, rich colours and simple shapes, while all characters, animals and movable objects are traditional animation cels lying on top of it: clean, even ink outlines, flat colour fills and exactly one flat darker tone for the shadows, no gradients and no texture on them. Clear, warm and friendly, with appealing simple shapes. No 3D rendering, no photorealism. Keep exactly the same room, composition, viewpoint, objects and proportions as in the picture; only the technique changes.",
+  "dauer": 6.2
+}

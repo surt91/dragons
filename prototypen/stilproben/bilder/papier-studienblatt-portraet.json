@@ -1,0 +1,12 @@
+{
+  "stil": "papier-studienblatt",
+  "motiv": "portraet",
+  "seed": 2,
+  "breite": 1024,
+  "hoehe": 1024,
+  "transparent": false,
+  "referenzen": [],
+  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+  "prompt": "A 19th-century paper toy theatre seen exactly from the front, in sharp focus and soft even light, filling the whole image from edge to edge: the whole world is built from flat sheets of paper, and every sheet is drawn like a Renaissance study from around 1500 in the manner of Leonardo da Vinci's notebooks and Albrecht Duerer's pen drawings: a pure line drawing in warm brown ink on aged, cream-coloured parchment, shadows only from fine parallel hatching and cross-hatching, a little pale sepia wash and a few accents in red chalk, the bare parchment visible everywhere between the strokes. The stage consists of one flat backdrop sheet at the back and a few flat cut-out pieces standing upright in front of it. The pieces are cut cleanly along their drawn outlines, without any white border, white outline or sticker edge around them; a soft, narrow drop shadow on the sheet behind them is the only thing that separates the layers. Nothing is modelled in three dimensions. No modern rendering, no white background around the stage. Head-and-shoulders portrait study, framed from the middle of the chest upwards, facing the viewer and turned very slightly to the right: the face is finished in careful detail with red chalk and brown ink, the hat, hair and clothes are sketched more loosely, the parchment stays empty around the figure. A stout, jovial woman in her fifties, a dragon dealer: curly red hair, rosy cheeks and a friendly, knowing smile, a green wide-brimmed felt hat with a pheasant feather, a brown leather coat over a striped waistcoat and an amber pendant on a cord.",
+  "dauer": 4.2
+}

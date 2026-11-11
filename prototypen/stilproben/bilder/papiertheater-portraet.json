@@ -1,0 +1,12 @@
+{
+  "stil": "papiertheater",
+  "motiv": "portraet",
+  "seed": 1,
+  "breite": 1024,
+  "hoehe": 1024,
+  "transparent": false,
+  "referenzen": [],
+  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+  "prompt": "A 19th-century paper toy theatre seen exactly from the front, in sharp focus and soft even light, filling the whole image: the whole world is built from flat sheets of printed, hand-coloured paper. The scenery consists of flat paper cut-outs standing upright one behind another like stage wings, each with a thin white cut edge and a soft drop shadow on the layer behind it. The sheets are printed like old hand-coloured lithographs: fine black outlines, light hatching, flat watercolour tints in warm, slightly faded colours, visible paper grain. Nothing is modelled in three dimensions; depth comes only from the overlapping paper layers. No modern rendering. Head-and-shoulders portrait from a toy theatre character sheet, framed from the middle of the chest upwards, facing the viewer and turned very slightly to the right, cut out with a thin white paper edge and lying on a plain sheet of grey-brown cardboard. A stout, jovial woman in her fifties, a dragon dealer: curly red hair, rosy cheeks and a friendly, knowing smile, a green wide-brimmed felt hat with a pheasant feather, a brown leather coat over a striped waistcoat and an amber pendant on a cord.",
+  "dauer": 4.4
+}

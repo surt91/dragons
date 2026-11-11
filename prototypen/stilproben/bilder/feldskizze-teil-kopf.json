@@ -1,0 +1,12 @@
+{
+  "stil": "feldskizze",
+  "motiv": "teil-kopf",
+  "seed": 2,
+  "breite": 1024,
+  "hoehe": 1024,
+  "transparent": true,
+  "referenzen": [],
+  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+  "prompt": "This is an RGBA format image with transparency. Game art asset painted like a naturalist's watercolour study: soft transparent washes over a light pencil drawing, the lights left open, gentle wet edges, a few fine brush details, rendered entirely in neutral grayscale (shades of grey only, no colour at all), lit from the top-left. Strict side view. A small, delicate and noble dragon head with a short rounded snout, a large bright expressive eye, fine smooth scales and small fin-like frills behind the jaw. The head is shown in strict profile facing right and sits on a short section of neck that is cut off cleanly by a horizontal line at the bottom edge. No horns, no antlers, no spikes on top of the head (horns are added separately). Centered with generous margin. The image has an alpha channel and a transparent background.",
+  "dauer": 4.1
+}

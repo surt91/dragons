@@ -1,0 +1,12 @@
+{
+  "stil": "papiertheater",
+  "motiv": "uebersicht",
+  "seed": 2,
+  "breite": 1664,
+  "hoehe": 928,
+  "transparent": false,
+  "referenzen": [],
+  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+  "prompt": "A 19th-century paper toy theatre seen exactly from the front, in sharp focus and soft even light, filling the whole image: the whole world is built from flat sheets of printed, hand-coloured paper. The scenery consists of flat paper cut-outs standing upright one behind another like stage wings, each with a thin white cut edge and a soft drop shadow on the layer behind it. The sheets are printed like old hand-coloured lithographs: fine black outlines, light hatching, flat watercolour tints in warm, slightly faded colours, visible paper grain. Nothing is modelled in three dimensions; depth comes only from the overlapping paper layers. No modern rendering. The landscape is built like the spread of an old pop-up book seen from an elevated angle: flat paper cut-out hills, trees and buildings stand upright in rows one behind another on a flat paper ground, each casting a small soft shadow. A dragon stud farm on a broad hilltop clearing surrounded by autumn forest. Four buildings stand well apart from each other: a half-timbered manor house with a red tiled roof, a long wooden dragon stable with three wide doors, a round hatchery with a glass dome and a smoking chimney, and a small stone laboratory with a round tower and a brass telescope on its roof. A winding dirt path leads from a small wooden bridge over a brook in the foreground up to the buildings. Beside the stable lies a fenced meadow in which a small dragon dozes. No people.",
+  "dauer": 6.3
+}

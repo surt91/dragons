@@ -1,0 +1,12 @@
+{
+  "stil": "feldskizze",
+  "motiv": "portraet",
+  "seed": 1,
+  "breite": 1024,
+  "hoehe": 1024,
+  "transparent": false,
+  "referenzen": [],
+  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+  "prompt": "A page from the field sketchbook of a 19th-century naturalist, filling the whole image: a loose, confident pencil drawing coloured with luminous, transparent watercolour washes. The cream paper is left open for the lights, the washes run softly into each other and thin out towards the edges of the page, a few details are picked out with a fine brush, and pencil lines and paper grain stay visible. Fresh, light and observed from life. No ink outlines, no hatching, no opaque paint, no modern rendering, no photo of a book. Head-and-shoulders portrait study, framed from the middle of the chest upwards, facing the viewer and turned very slightly to the right; the face is finished carefully, the clothes dissolve into loose washes and the paper stays empty around the figure. A stout, jovial woman in her fifties, a dragon dealer: curly red hair, rosy cheeks and a friendly, knowing smile, a green wide-brimmed felt hat with a pheasant feather, a brown leather coat over a striped waistcoat and an amber pendant on a cord.",
+  "dauer": 4.2
+}

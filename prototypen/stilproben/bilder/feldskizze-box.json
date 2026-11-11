@@ -1,0 +1,12 @@
+{
+  "stil": "feldskizze",
+  "motiv": "box",
+  "seed": 2,
+  "breite": 1664,
+  "hoehe": 928,
+  "transparent": false,
+  "referenzen": [],
+  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+  "prompt": "A page from the field sketchbook of a 19th-century naturalist, filling the whole image: a loose, confident pencil drawing coloured with luminous, transparent watercolour washes. The cream paper is left open for the lights, the washes run softly into each other and thin out towards the edges of the page, a few details are picked out with a fine brush, and pencil lines and paper grain stay visible. Fresh, light and observed from life. No ink outlines, no hatching, no opaque paint, no modern rendering, no photo of a book. Frontal view like a theatre stage: the back wall runs parallel to the image plane, the floor is visible in the lower third of the image. The inside of a large wooden dragon stable box. The box fills the entire picture from edge to edge. In the middle stands a small, graceful dragon standing in strict side view facing right: a slender reptilian body with pale golden scales and a white plated belly, a long curved neck, a small noble head with two short horns and fin-like frills behind the jaw, large lilac bat-like wings half raised, four slender legs and a long thin tail ending in a small spade-shaped tip. Golden straw covers the floor. On the plank wall behind the dragon there are a small window and a wooden hay rack. To the right stands a leather saddle on a wooden stand, in the right foreground a wooden feeding trough filled with chunks of meat, in the left foreground a red and yellow leather ball, and on the left wall a small shelf with a grooming brush. No people. The dragon is the most carefully finished study on the page, in clear, luminous watercolour in exactly its described colours.",
+  "dauer": 6.2
+}

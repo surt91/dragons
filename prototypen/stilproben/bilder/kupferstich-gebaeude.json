@@ -1,0 +1,11 @@
+{
+  "stil": "kupferstich",
+  "motiv": "gebaeude",
+  "seed": 1,
+  "breite": 1024,
+  "hoehe": 1024,
+  "transparent": true,
+  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+  "prompt": "This is an RGBA format image with transparency. A hand-coloured copperplate engraving of the 18th century, in the manner of the plates of Diderot's Encyclopedie and of old natural history books: every form is built from precise, fine black engraved lines, all shading consists of dense parallel hatching and cross-hatching without smooth gradients, coloured by hand with thin, transparent watercolour washes in muted natural tones, so the black line work shows through everywhere. Engraved from an elevated three-quarter bird's-eye view, about 45 degrees from above, with the front facade facing the viewer, so that the roof and the front wall are both clearly visible. Only this single building, isolated, nothing else: no ground, no landscape, no trees, no people. Centered with margin. A round dragon hatchery built of pale sandstone with a glass dome, a small arched wooden door, a stone chimney with a little smoke and a warm orange glow from inside. The image has an alpha channel and a transparent background.",
+  "dauer": 4.1
+}

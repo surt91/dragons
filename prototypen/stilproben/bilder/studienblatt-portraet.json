@@ -1,0 +1,11 @@
+{
+  "stil": "studienblatt",
+  "motiv": "portraet",
+  "seed": 1,
+  "breite": 1024,
+  "hoehe": 1024,
+  "transparent": false,
+  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+  "prompt": "A Renaissance study sheet from around 1500 in the manner of Leonardo da Vinci's notebooks and Albrecht Duerer's pen drawings: a pure line drawing in warm brown ink on aged, cream-coloured parchment that fills the whole image. Everything is drawn with the pen: contours of varying weight, shadows only from fine parallel hatching and cross-hatching, a little pale sepia wash, a few accents in red chalk. The bare parchment stays visible everywhere between the strokes, nothing is painted in solid colour, and thin ruled construction and perspective lines are left visible. The parchment shows subtle stains and foxing. No modern rendering, no photo of a book. Head-and-shoulders portrait study, framed from the middle of the chest upwards, facing the viewer and turned very slightly to the right: the face is finished in careful detail with red chalk and brown ink, the hat, hair and clothes are sketched more loosely, the parchment stays empty around the figure. A stout, jovial woman in her fifties, a dragon dealer: curly red hair, rosy cheeks and a friendly, knowing smile, a green wide-brimmed felt hat with a pheasant feather, a brown leather coat over a striped waistcoat and an amber pendant on a cord.",
+  "dauer": 4.1
+}

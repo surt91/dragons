@@ -1,0 +1,14 @@
+{
+  "stil": "vga",
+  "motiv": "umzeichnen",
+  "seed": 2,
+  "breite": 1664,
+  "hoehe": 928,
+  "transparent": false,
+  "referenzen": [
+    "packages/app/src/raeume/bilder/kontor/kontor-1.webp"
+  ],
+  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+  "prompt": "Redraw this picture in a completely different technique. A background painting for an early 1990s fantasy PC game, painted by hand in opaque gouache: bold, simple, clearly readable shapes with firm dark contours, colourful and inviting with saturated warm colours, clear light and coloured shadows, every surface painted in a few clearly separated flat shading steps like cel shading, a little naive and cartoon-like, no fine texture, no soft glow, no blur, no photorealism. Lit from the top-left. Keep exactly the same room, composition, viewpoint, objects and proportions as in the picture; only the technique changes.",
+  "dauer": 6.2
+}

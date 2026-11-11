@@ -1,0 +1,12 @@
+{
+  "stil": "papier-feldskizze",
+  "motiv": "gebaeude",
+  "seed": 1,
+  "breite": 1024,
+  "hoehe": 1024,
+  "transparent": true,
+  "referenzen": [],
+  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+  "prompt": "This is an RGBA format image with transparency. A flat paper cut-out for a 19th-century paper toy theatre, painted like a page from the field sketchbook of a 19th-century naturalist: a loose, confident pencil drawing coloured with luminous, transparent watercolour washes on cream paper, the paper left open for the lights, a few details picked out with a fine brush, pencil lines and paper grain still visible, no ink outlines and no opaque paint. It is cut cleanly along its drawn outline, without any white border, white outline or sticker edge. Completely flat, no three-dimensional modelling. A flat paper cut-out of the building, seen from the front in simple elevation and very slightly from above so that the roof is visible. Only this single building, isolated, nothing else: no ground, no landscape, no trees, no people. Centered with margin. A round dragon hatchery built of pale sandstone with a glass dome, a small arched wooden door, a stone chimney with a little smoke and a warm orange glow from inside. The image has an alpha channel and a transparent background.",
+  "dauer": 4.1
+}

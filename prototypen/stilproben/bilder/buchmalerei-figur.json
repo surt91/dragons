@@ -1,0 +1,12 @@
+{
+  "stil": "buchmalerei",
+  "motiv": "figur",
+  "seed": 1,
+  "breite": 1664,
+  "hoehe": 928,
+  "transparent": false,
+  "referenzen": [],
+  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+  "prompt": "A miniature from an illuminated medieval manuscript of the early 14th century, in the manner of the Codex Manesse and of medieval bestiaries, filling the whole image: opaque tempera on vellum. Everything is flat: plain areas of strong colour (ultramarine blue, vermilion red, leaf green, ochre, rose) inside firm black outlines, details and folds drawn as lines, fine white line highlights, burnished gold leaf. No perspective, no depth, no cast shadows and no realistic light: figures, animals and objects are stylised with medieval naivety and arranged side by side on one plane. No modern rendering, no photo of a book. The room is only suggested by a flat architectural frame seen exactly from the front: slender columns at the sides carry a wide arch with small turrets and a tiled roof; instead of a back wall there is a flat red-and-gold diaper pattern, and the floor is a narrow plain band at the bottom. The things in the room are not arranged in space: they stand side by side on the floor band or hang flat on the patterned background. The laboratory of a dragon stud farm. Along the back wall runs a long wooden workbench with brass instruments, glass flasks and a brass lamp for candling eggs; above it hang shelves with jars and books, and on the left there is a tall window. In the middle of the room stands a woman, the veterinarian of the stud farm, shown full body from head to feet and facing the viewer: in her forties, dark hair pinned up, round glasses, a long grey-green work coat over a white blouse, sturdy boots, a leather satchel over her shoulder and an open notebook in her hands. She stands on the wooden floor and takes up about half of the image height. No animals, no other people.",
+  "dauer": 6.1
+}

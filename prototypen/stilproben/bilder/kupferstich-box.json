@@ -1,0 +1,11 @@
+{
+  "stil": "kupferstich",
+  "motiv": "box",
+  "seed": 2,
+  "breite": 1664,
+  "hoehe": 928,
+  "transparent": false,
+  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+  "prompt": "A hand-coloured copperplate engraving of the 18th century, in the manner of the plates of Diderot's Encyclopedie and of old natural history books, filling the whole image: every form is built from precise, fine black engraved lines, and all shading consists of dense parallel hatching and cross-hatching without any smooth gradients. Afterwards the print was coloured by hand with thin, transparent watercolour washes in muted natural tones, so the black line work shows through everywhere. Printed on slightly yellowed laid paper. Clear, orderly, encyclopaedic. No modern rendering, no photo of a book. Frontal view like a theatre stage, like an instructional plate of an old encyclopaedia showing a workshop interior: the back wall runs parallel to the image plane, the floor is visible in the lower third of the image. The inside of a large wooden dragon stable box. The box fills the entire picture from edge to edge. In the middle stands a small, graceful dragon standing in strict side view facing right: a slender reptilian body with pale golden scales and a white plated belly, a long curved neck, a small noble head with two short horns and fin-like frills behind the jaw, large lilac bat-like wings half raised, four slender legs and a long thin tail ending in a small spade-shaped tip. Golden straw covers the floor. On the plank wall behind the dragon there are a small window and a wooden hay rack. To the right stands a leather saddle on a wooden stand, in the right foreground a wooden feeding trough filled with chunks of meat, in the left foreground a red and yellow leather ball, and on the left wall a small shelf with a grooming brush. No people. The dragon is the most carefully hand-coloured part of the plate, its colours clear and luminous against the muted surroundings.",
+  "dauer": 6.1
+}

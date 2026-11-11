@@ -1,0 +1,11 @@
+{
+  "stil": "bilderbuch",
+  "motiv": "gebaeude",
+  "seed": 1,
+  "breite": 1024,
+  "hoehe": 1024,
+  "transparent": true,
+  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+  "prompt": "This is an RGBA format image with transparency. Hand-painted 2D game art in a warm storybook illustration style with soft painterly shading and crisp detail, lit from the top-left, rich but gentle colours. Seen from an elevated three-quarter bird's-eye view, about 45 degrees from above, with the front facade facing the viewer, so that the roof and the front wall are both clearly visible, like a building sprite of a 1990s building strategy game. Only this single building, isolated, nothing else: no ground, no landscape, no trees, no people. Centered with margin. A round dragon hatchery built of pale sandstone with a glass dome, a small arched wooden door, a stone chimney with a little smoke and a warm orange glow from inside. The image has an alpha channel and a transparent background.",
+  "dauer": 4.1
+}

@@ -1,0 +1,12 @@
+{
+  "stil": "farbholzschnitt",
+  "motiv": "portraet",
+  "seed": 2,
+  "breite": 1024,
+  "hoehe": 1024,
+  "transparent": false,
+  "referenzen": [],
+  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+  "prompt": "A colour woodcut print from around 1900 in the manner of Jugendstil and Arts and Crafts printmaking, filling the whole image: bold, flowing black outlines cut in wood, large flat areas of colour printed from only five or six blocks in a harmonious limited palette (warm ochre, brick red, sage green, deep teal, cream and black), slight misregistration between the colours, visible wood grain and paper texture in the printed areas. Stylised, decorative and simplified, no gradients, no fine detail, no modern rendering. Head-and-shoulders portrait, framed from the middle of the chest upwards, facing the viewer and turned very slightly to the right, in front of a plain flat printed background. A stout, jovial woman in her fifties, a dragon dealer: curly red hair, rosy cheeks and a friendly, knowing smile, a green wide-brimmed felt hat with a pheasant feather, a brown leather coat over a striped waistcoat and an amber pendant on a cord.",
+  "dauer": 4.1
+}

@@ -1,0 +1,103 @@
+{
+  "art": "insitu",
+  "auftrag": "kontor-trophaee-meisterpokal",
+  "seed": 4,
+  "prompt": "Image 1 shows a study in a farmhouse: plastered walls above wooden panelling, a wall map, a window, a big wooden writing desk in the middle, an open wooden cupboard with shelves on the right and a wooden floor with a red rectangular frame drawn on it. Draw a large challenge cup exactly inside the red frame, filling it: a large silver challenge cup with two big handles and a lid, on a round stepped black base with a band of small engraved plates, standing on the shelf. It carries no letters, numbers, symbols or writing of any kind. Draw it from the same viewpoint as the room, in the same light, at the size of the frame and with the same line width as the room around it. It casts no shadow, and no shadow is painted anywhere. Then remove the red frame completely and keep everything else in image 1 exactly unchanged. Same hand-coloured pen drawing: warm brown ink line work with fine hatching, transparent watercolour washes and cream paper left open for the lights; no opaque paint, no smooth digital shading, no white borders or white outlines around anything.",
+  "referenzen": [
+    "app:kontor/kontor-1 (Ausschnitt ab 1067,26, 3-fach, roter Zielrahmen (1354, 130, 1412, 222))"
+  ],
+  "hintergrund": "kontor/kontor-1",
+  "hintergrund_blob": "98810fef8e711038b1fd1d9a25d89e109e7aed42",
+  "rahmen": [
+    1354,
+    130,
+    1412,
+    222
+  ],
+  "fenster": [
+    1067,
+    26,
+    3.0
+  ],
+  "stil": "papier-federaquarell",
+  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+  "werkzeug": "werkzeuge/raeume/insitu.py",
+  "dauer": 16.2,
+  "freistellen": {
+    "prompt": "Keep the cup exactly as it is, with all its parts and colours. Paint everything else in the picture – the background, the walls, the floor and everything around it – in one flat, uniform pure green colour (#00FF00) without any texture, lines or shading. Nothing else changes.",
+    "seed": 3,
+    "ausschnitt": [
+      531,
+      215,
+      1365,
+      685
+    ]
+  },
+  "registrierung": {
+    "massstab": 1.0,
+    "dx": 2,
+    "dy": -2,
+    "korrelation": 0.8851
+  },
+  "urteil": "ok",
+  "bbox_buehne": [
+    1359.7,
+    134.0,
+    1423.7,
+    220.7
+  ],
+  "zoom": 3.0,
+  "guete": 7.69,
+  "stem": "kontor-trophaee-meisterpokal:s4",
+  "messung": {
+    "rechteck": [
+      753,
+      209,
+      1214,
+      688
+    ],
+    "drift_ring": 7.49,
+    "drift_global": 18.98,
+    "registrierung": {
+      "massstab": 1.01,
+      "dx": 0,
+      "dy": 2,
+      "korrelation": 0.8662
+    },
+    "flaeche_geraet": 22896,
+    "soll_flaeche": 26413,
+    "flaeche_objekt": 28487,
+    "flaeche_umfeld": 39188,
+    "randberuehrung": 0.0,
+    "hintergrund_anteil": 0.05,
+    "unten": 583,
+    "oben": 325,
+    "mitte_x": 970,
+    "hoehe": 259,
+    "breite": 198,
+    "fuss_abstand": -5,
+    "mitte_abstand": 22,
+    "ok": true,
+    "schatten_bbox": [
+      849,
+      309,
+      1167,
+      674
+    ],
+    "glanz_bbox": [
+      862,
+      315,
+      1079,
+      593
+    ],
+    "freistellen": {
+      "iou_differenzmaske": 0.732,
+      "versatz": [
+        4,
+        -4
+      ]
+    },
+    "massstab_ist": 0.95
+  },
+  "geliefert": "2026-11-13 23:17"
+}

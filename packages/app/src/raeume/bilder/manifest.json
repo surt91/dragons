@@ -1428,32 +1428,32 @@
   "kontor/abreisskalender": {
     "datei": "kontor/abreisskalender.webp",
     "art": "sprite",
-    "breite": 165,
-    "hoehe": 300,
+    "breite": 239,
+    "hoehe": 365,
     "fuss": [
-      0.5061,
-      1.0
+      0.5,
+      0.9973
     ],
     "stand": [
-      0.0121,
-      0.9939
+      0.0042,
+      0.9958
     ],
     "schwerpunkt": [
-      0.4998,
-      0.5432
+      0.4986,
+      0.5137
     ],
-    "quelle": "werkzeuge/raeume: abreisskalender-s1",
+    "quelle": "werkzeuge/raeume/insitu.py: kontor-abreisskalender s5",
+    "schatten": "kontor/abreisskalender-schatten",
     "schattenVersatz": [
-      -24,
-      -24
-    ],
-    "schatten": "kontor/abreisskalender-schatten"
+      -5,
+      -2
+    ]
   },
   "kontor/abreisskalender-schatten": {
     "datei": "kontor/abreisskalender-schatten.webp",
     "art": "schatten",
-    "breite": 221,
-    "hoehe": 360
+    "breite": 253,
+    "hoehe": 378
   },
   "kontor/ausblick-fruehling": {
     "datei": "kontor/ausblick-fruehling.webp",
@@ -1483,6 +1483,96 @@
     "hoehe": 532,
     "quelle": "werkzeuge/raeume/umzeichnen.py: Ausschnitt von hof/hof-winter c-winter-s4"
   },
+  "kontor/bautisch": {
+    "datei": "kontor/bautisch.webp",
+    "art": "sprite",
+    "breite": 359,
+    "hoehe": 360,
+    "fuss": [
+      0.2326,
+      1.0
+    ],
+    "stand": [
+      0.1616,
+      0.9499
+    ],
+    "schwerpunkt": [
+      0.4737,
+      0.3546
+    ],
+    "quelle": "werkzeuge/raeume/insitu.py: kontor-bautisch s3",
+    "schatten": "kontor/bautisch-schatten",
+    "schattenVersatz": [
+      -6,
+      -4
+    ]
+  },
+  "kontor/bautisch-plan": {
+    "datei": "kontor/bautisch-plan.webp",
+    "art": "sprite",
+    "breite": 359,
+    "hoehe": 360,
+    "fuss": [
+      0.2326,
+      1.0
+    ],
+    "stand": [
+      0.1616,
+      0.9499
+    ],
+    "schwerpunkt": [
+      0.4767,
+      0.3568
+    ],
+    "quelle": "werkzeuge/raeume/insitu.py: kontor-bautisch-plan s3",
+    "schatten": "kontor/bautisch-plan-schatten",
+    "schattenVersatz": [
+      -6,
+      -4
+    ]
+  },
+  "kontor/bautisch-plan-schatten": {
+    "datei": "kontor/bautisch-plan-schatten.webp",
+    "art": "schatten",
+    "breite": 374,
+    "hoehe": 382
+  },
+  "kontor/bautisch-schatten": {
+    "datei": "kontor/bautisch-schatten.webp",
+    "art": "schatten",
+    "breite": 374,
+    "hoehe": 382
+  },
+  "kontor/handbuch": {
+    "datei": "kontor/handbuch.webp",
+    "art": "sprite",
+    "breite": 120,
+    "hoehe": 228,
+    "fuss": [
+      0.8265,
+      1.0
+    ],
+    "stand": [
+      0.0083,
+      0.9917
+    ],
+    "schwerpunkt": [
+      0.5108,
+      0.4984
+    ],
+    "quelle": "werkzeuge/raeume/insitu.py: kontor-handbuch s3",
+    "schatten": "kontor/handbuch-schatten",
+    "schattenVersatz": [
+      -11,
+      -7
+    ]
+  },
+  "kontor/handbuch-schatten": {
+    "datei": "kontor/handbuch-schatten.webp",
+    "art": "schatten",
+    "breite": 150,
+    "hoehe": 257
+  },
   "kontor/kontor-1": {
     "datei": "kontor/kontor-1.webp",
     "art": "hintergrund",
@@ -1503,6 +1593,25 @@
     "breite": 1600,
     "hoehe": 900,
     "quelle": "werkzeuge/raeume/umzeichnen.py: kontor/kontor-3 filz-s4"
+  },
+  "kontor/plakette": {
+    "datei": "kontor/plakette.webp",
+    "art": "sprite",
+    "breite": 95,
+    "hoehe": 79,
+    "fuss": [
+      0.4775,
+      1.0
+    ],
+    "stand": [
+      0.0,
+      0.9895
+    ],
+    "schwerpunkt": [
+      0.5055,
+      0.4853
+    ],
+    "quelle": "werkzeuge/raeume/insitu.py: kontor-plakette s3"
   },
   "kontor/post-mittel": {
     "datei": "kontor/post-mittel.webp",
@@ -1593,6 +1702,246 @@
     "art": "schatten",
     "breite": 239,
     "hoehe": 42
+  },
+  "kontor/trophaee-ehrenteller": {
+    "datei": "kontor/trophaee-ehrenteller.webp",
+    "art": "sprite",
+    "breite": 183,
+    "hoehe": 195,
+    "fuss": [
+      0.5165,
+      0.9949
+    ],
+    "stand": [
+      0.1475,
+      0.8852
+    ],
+    "schwerpunkt": [
+      0.4991,
+      0.4992
+    ],
+    "quelle": "werkzeuge/raeume/insitu.py: kontor-trophaee-ehrenteller s5",
+    "schatten": "kontor/trophaee-ehrenteller-schatten",
+    "schattenVersatz": [
+      -11,
+      -7
+    ]
+  },
+  "kontor/trophaee-ehrenteller-schatten": {
+    "datei": "kontor/trophaee-ehrenteller-schatten.webp",
+    "art": "schatten",
+    "breite": 213,
+    "hoehe": 224
+  },
+  "kontor/trophaee-meisterpokal": {
+    "datei": "kontor/trophaee-meisterpokal.webp",
+    "art": "sprite",
+    "breite": 192,
+    "hoehe": 260,
+    "fuss": [
+      0.5078,
+      1.0
+    ],
+    "stand": [
+      0.125,
+      0.8594
+    ],
+    "schwerpunkt": [
+      0.4918,
+      0.5379
+    ],
+    "quelle": "werkzeuge/raeume/insitu.py: kontor-trophaee-meisterpokal s4",
+    "schatten": "kontor/trophaee-meisterpokal-schatten",
+    "schattenVersatz": [
+      -11,
+      -4
+    ]
+  },
+  "kontor/trophaee-meisterpokal-schatten": {
+    "datei": "kontor/trophaee-meisterpokal-schatten.webp",
+    "art": "schatten",
+    "breite": 222,
+    "hoehe": 288
+  },
+  "kontor/trophaee-rennen-gold": {
+    "datei": "kontor/trophaee-rennen-gold.webp",
+    "art": "sprite",
+    "breite": 141,
+    "hoehe": 264,
+    "fuss": [
+      0.4926,
+      1.0
+    ],
+    "stand": [
+      0.1348,
+      0.9007
+    ],
+    "schwerpunkt": [
+      0.506,
+      0.5198
+    ],
+    "quelle": "werkzeuge/raeume/insitu.py: kontor-trophaee-rennen-gold s4",
+    "schatten": "kontor/trophaee-rennen-gold-schatten",
+    "schattenVersatz": [
+      -8,
+      -4
+    ]
+  },
+  "kontor/trophaee-rennen-gold-schatten": {
+    "datei": "kontor/trophaee-rennen-gold-schatten.webp",
+    "art": "schatten",
+    "breite": 165,
+    "hoehe": 291
+  },
+  "kontor/trophaee-rosette-bronze": {
+    "datei": "kontor/trophaee-rosette-bronze.webp",
+    "art": "sprite",
+    "breite": 141,
+    "hoehe": 252,
+    "fuss": [
+      0.4681,
+      0.996
+    ],
+    "stand": [
+      0.0355,
+      0.9716
+    ],
+    "schwerpunkt": [
+      0.4987,
+      0.4808
+    ],
+    "quelle": "werkzeuge/raeume/insitu.py: kontor-trophaee-rosette-bronze s3",
+    "schatten": "kontor/trophaee-rosette-bronze-schatten",
+    "schattenVersatz": [
+      -11,
+      -6
+    ]
+  },
+  "kontor/trophaee-rosette-bronze-schatten": {
+    "datei": "kontor/trophaee-rosette-bronze-schatten.webp",
+    "art": "schatten",
+    "breite": 171,
+    "hoehe": 281
+  },
+  "kontor/trophaee-rosette-silber": {
+    "datei": "kontor/trophaee-rosette-silber.webp",
+    "art": "sprite",
+    "breite": 139,
+    "hoehe": 250,
+    "fuss": [
+      0.4748,
+      0.996
+    ],
+    "stand": [
+      0.036,
+      0.964
+    ],
+    "schwerpunkt": [
+      0.499,
+      0.4777
+    ],
+    "quelle": "werkzeuge/raeume/insitu.py: kontor-trophaee-rosette-silber s4",
+    "schatten": "kontor/trophaee-rosette-silber-schatten",
+    "schattenVersatz": [
+      -11,
+      -6
+    ]
+  },
+  "kontor/trophaee-rosette-silber-schatten": {
+    "datei": "kontor/trophaee-rosette-silber-schatten.webp",
+    "art": "schatten",
+    "breite": 169,
+    "hoehe": 279
+  },
+  "kontor/trophaee-schau-gold": {
+    "datei": "kontor/trophaee-schau-gold.webp",
+    "art": "sprite",
+    "breite": 150,
+    "hoehe": 253,
+    "fuss": [
+      0.4746,
+      0.996
+    ],
+    "stand": [
+      0.08,
+      0.88
+    ],
+    "schwerpunkt": [
+      0.4943,
+      0.5246
+    ],
+    "quelle": "werkzeuge/raeume/insitu.py: kontor-trophaee-schau-gold s4",
+    "schatten": "kontor/trophaee-schau-gold-schatten",
+    "schattenVersatz": [
+      -11,
+      -4
+    ]
+  },
+  "kontor/trophaee-schau-gold-schatten": {
+    "datei": "kontor/trophaee-schau-gold-schatten.webp",
+    "art": "schatten",
+    "breite": 180,
+    "hoehe": 279
+  },
+  "kontor/trophaee-urkunde": {
+    "datei": "kontor/trophaee-urkunde.webp",
+    "art": "sprite",
+    "breite": 169,
+    "hoehe": 209,
+    "fuss": [
+      0.4885,
+      0.9952
+    ],
+    "stand": [
+      0.0888,
+      0.9941
+    ],
+    "schwerpunkt": [
+      0.4914,
+      0.4986
+    ],
+    "quelle": "werkzeuge/raeume/insitu.py: kontor-trophaee-urkunde s4",
+    "schatten": "kontor/trophaee-urkunde-schatten",
+    "schattenVersatz": [
+      -10,
+      -7
+    ]
+  },
+  "kontor/trophaee-urkunde-schatten": {
+    "datei": "kontor/trophaee-urkunde-schatten.webp",
+    "art": "schatten",
+    "breite": 197,
+    "hoehe": 239
+  },
+  "kontor/zuchtbuch": {
+    "datei": "kontor/zuchtbuch.webp",
+    "art": "sprite",
+    "breite": 269,
+    "hoehe": 145,
+    "fuss": [
+      0.3546,
+      0.9931
+    ],
+    "stand": [
+      0.3234,
+      0.3866
+    ],
+    "schwerpunkt": [
+      0.4938,
+      0.427
+    ],
+    "quelle": "werkzeuge/raeume/insitu.py: kontor-zuchtbuch s4",
+    "schatten": "kontor/zuchtbuch-schatten",
+    "schattenVersatz": [
+      -6,
+      -6
+    ]
+  },
+  "kontor/zuchtbuch-schatten": {
+    "datei": "kontor/zuchtbuch-schatten.webp",
+    "art": "schatten",
+    "breite": 287,
+    "hoehe": 164
   },
   "labor/abakus": {
     "datei": "labor/abakus.webp",

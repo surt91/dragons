@@ -1,0 +1,103 @@
+{
+  "art": "insitu",
+  "auftrag": "kontor-handbuch",
+  "seed": 3,
+  "prompt": "Image 1 shows a study in a farmhouse: plastered walls above wooden panelling, a wall map, a window, a big wooden writing desk in the middle, an open wooden cupboard with shelves on the right and a wooden floor with a red rectangular frame drawn on it. Draw a thick handbook on the shelf exactly inside the red frame, filling it: a thick handbook bound in dark red leather with gilt bands on its spine, standing upright on the shelf beside the other books, its spine facing us. It carries no letters, numbers, symbols or writing of any kind. Draw it from the same viewpoint as the room, in the same light, at the size of the frame and with the same line width as the room around it. It casts no shadow, and no shadow is painted anywhere. Then remove the red frame completely and keep everything else in image 1 exactly unchanged. Same hand-coloured pen drawing: warm brown ink line work with fine hatching, transparent watercolour washes and cream paper left open for the lights; no opaque paint, no smooth digital shading, no white borders or white outlines around anything.",
+  "referenzen": [
+    "app:kontor/kontor-1 (Ausschnitt ab 0,50, 3-fach, roter Zielrahmen (40, 166, 84, 234))"
+  ],
+  "hintergrund": "kontor/kontor-1",
+  "hintergrund_blob": "98810fef8e711038b1fd1d9a25d89e109e7aed42",
+  "rahmen": [
+    40,
+    166,
+    84,
+    234
+  ],
+  "fenster": [
+    0,
+    50,
+    3.0
+  ],
+  "stil": "papier-federaquarell",
+  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+  "werkzeug": "werkzeuge/raeume/insitu.py",
+  "dauer": 16.2,
+  "freistellen": {
+    "prompt": "Keep the book exactly as it is, with all its parts and colours. Paint everything else in the picture – the background, the walls, the floor and everything around it – in one flat, uniform pure green colour (#00FF00) without any texture, lines or shading. Nothing else changes.",
+    "seed": 3,
+    "ausschnitt": [
+      0,
+      277,
+      617,
+      623
+    ]
+  },
+  "registrierung": {
+    "massstab": 1.0,
+    "dx": 6,
+    "dy": -2,
+    "korrelation": 0.9304
+  },
+  "urteil": "ok",
+  "bbox_buehne": [
+    37.3,
+    163.3,
+    77.3,
+    239.3
+  ],
+  "zoom": 3.0,
+  "guete": 13.96,
+  "stem": "kontor-handbuch:s3",
+  "messung": {
+    "rechteck": [
+      31,
+      267,
+      398,
+      652
+    ],
+    "drift_ring": 13.8,
+    "drift_global": 12.4,
+    "registrierung": {
+      "massstab": 1.0,
+      "dx": 0,
+      "dy": 0,
+      "korrelation": 0.9138
+    },
+    "flaeche_geraet": 6304,
+    "soll_flaeche": 14810,
+    "flaeche_objekt": 30493,
+    "flaeche_umfeld": 25704,
+    "randberuehrung": 0.0,
+    "hintergrund_anteil": 0.009,
+    "unten": 566,
+    "oben": 340,
+    "mitte_x": 177,
+    "hoehe": 291,
+    "breite": 160,
+    "fuss_abstand": 16,
+    "mitte_abstand": -9,
+    "ok": true,
+    "schatten_bbox": [
+      65,
+      325,
+      245,
+      580
+    ],
+    "glanz_bbox": [
+      85,
+      268,
+      264,
+      578
+    ],
+    "freistellen": {
+      "iou_differenzmaske": 0.797,
+      "versatz": [
+        2,
+        4
+      ]
+    },
+    "massstab_ist": 1.04
+  },
+  "geliefert": "2026-11-13 23:17"
+}

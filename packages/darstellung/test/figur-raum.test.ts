@@ -128,7 +128,8 @@ describe('Papierfiguren in Räumen – Bewegung', () => {
     }
   });
 
-  it.each(FAELLE.map(([n]) => n).filter((n) => !n.startsWith('lindwurm') && !n.startsWith('himmels')))(
+  // Lindwurm und Himmelsdrache liegen in Bögen, der Wyvern lässt den Schwanz liegen
+  it.each(FAELLE.map(([n]) => n).filter((n) => !/^(lindwurm|himmels|wyvern)/.test(n)))(
     '%s: im Schlaf liegt der Drache enger als wach (Schwanz eingerollt, Flügel angelegt)',
     (name) => {
       const f = stand(name), papier = attrappe(f);

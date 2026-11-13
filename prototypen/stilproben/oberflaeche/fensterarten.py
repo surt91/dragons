@@ -466,6 +466,26 @@ def probe_brief() -> None:
           beschreibung="Fensterart Pergament: Brief mit Absender, Aufzählung und Siegel am Fuß")
 
 
+def probe_amtlich() -> None:
+    """Amtlicher Brief (Ton `amtlich`, Bescheid des Verbands): förmliches Briefpapier mit gedrucktem Kopf."""
+    b = I["verband"]
+    folgen = "".join(f"<li>{e(x)}</li>" for x in b["folgen"])
+    koerper = absaetze(b["absaetze"]) + (f'<ul class="folgen">{folgen}</ul>' if folgen else "")
+    kopf = (f'<div class="briefkopf"><img class="wappen" src="texturen/b-siegel.webp" alt="">'
+            f'<span class="absender-kopf {kap(b["absender"])}">{e(b["absender"])}</span></div>')
+    f = f"""<section class="fenster pergament amtlich mittel" role="dialog" aria-modal="true" aria-labelledby="titel" data-flaeche="Briefpapier">
+      <header class="fenster-kopf">{kopf}
+        <h2 id="titel">{e(b['betreff'])}</h2><p class="untertitel">{e(b['datum'])}</p>
+        <button type="button" class="schliessen" aria-label="Schließen (Esc)" data-flaeche="Schließen"><span>×</span></button>
+      </header>
+      <div class="fenster-koerper">{koerper}</div>
+      <footer class="fenster-fuss">{knopf(f"Nächster Brief ({I['ungelesen']})", "leise")}{knopf("Weglegen", "leise", kennung="weglegen-a")}</footer>
+    </section>"""
+    seite("fensterart-pergament-amtlich.html", "Briefpapier · amtlicher Brief (Verband)", "labor", f,
+          "Klicke auf einen Arbeitsplatz.", zeiger=zeiger_bild("hand", "#weglegen-a", "0.5,0.5"),
+          beschreibung="Amtlicher Brief: förmliches Briefpapier mit gedrucktem Kopf, Siegel und Datum")
+
+
 ART_BILD = {"Wyvern": "drache-wyvern", "Funkendrache": "drache-funkendrache", "Glutdrache": "drache-glutdrache"}
 
 
@@ -749,6 +769,8 @@ AUFTRAEGE = [
     ("fensterart-pergament-urkunde", "", "pergament-urkunde", 720),
     ("fensterart-pergament-brief", "", "pergament-brief", 720),
     ("fensterart-pergament-brief", "schrift=gross", "pergament-brief-grosse-schrift", 720),
+    ("fensterart-pergament-amtlich", "", "pergament-amtlich", 720),
+    ("fensterart-pergament-amtlich", "schrift=gross", "pergament-amtlich-grosse-schrift", 720),
     ("fensterart-dialog-portraet", "", "dialog-portraet", 720),
     ("fensterart-dialog-portraet", "abdunkeln=aus", "dialog-portraet-ohne-abdunkeln", 720),
     ("fensterart-dialog-portraet", "schrift=gross", "dialog-portraet-grosse-schrift", 720),
@@ -886,6 +908,7 @@ def main() -> None:
     probe_einstellungen()
     probe_urkunde()
     probe_brief()
+    probe_amtlich()
     probe_haendlerin()
     probe_jahreswertung()
     zustandstafel()

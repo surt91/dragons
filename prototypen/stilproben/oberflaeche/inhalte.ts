@@ -48,6 +48,7 @@ const ehrung = post.find((b) => b.art === 'ehrung');
 const tage = k.besondereTage(s);
 const einladung = post.find((b) => b.art === 'einladung');
 const halterbrief = post.find((b) => b.art === 'halterbrief');
+const verband = post.find((b) => b.art === 'verband');
 
 const gebaeude = (Object.keys(k.GEBAEUDE) as k.GebaeudeId[]).map((g) => {
   const i = k.gebaeudeInfo(s, g);
@@ -98,6 +99,7 @@ const inhalte = {
   ehrung: ehrung ? brief(ehrung) : null,
   einladung: einladung ? brief(einladung) : null,
   halterbrief: halterbrief ? brief(halterbrief) : null,
+  verband: verband ? brief(verband) : null,
   gebaeude,
   bauplaetze: ['Trainingsplatz', 'Personalhaus'], // BAUPLAETZE in packages/app/src/raeume/hof.ts
   jahreswertung,

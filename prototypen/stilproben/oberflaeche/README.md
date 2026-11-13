@@ -99,6 +99,7 @@ Je Fensterart ein Bildschirm (1280 × 720) im Stil B: umgezeichnetes Raumbild bi
 | Blatt, Einstellungen | [fensterart-blatt-einstellungen.html](fensterart-blatt-einstellungen.html) | `MenueFenster`, Reiter Einstellungen (breit) | `blatt-einstellungen` |
 | Pergament, Urkunde | [fensterart-pergament-urkunde.html](fensterart-pergament-urkunde.html) | `BriefFenster` mit `Urkunde`, `Siegel` (mittel) | `pergament-urkunde` |
 | Pergament, Brief | [fensterart-pergament-brief.html](fensterart-pergament-brief.html) | `BriefFenster`, Einladung (mittel) | `pergament-brief`, `…-grosse-schrift` |
+| Briefpapier, amtlich | [fensterart-pergament-amtlich.html](fensterart-pergament-amtlich.html) | `BriefFenster`, Bescheid des Verbands (Ton `amtlich`) | `pergament-amtlich`, `…-grosse-schrift` |
 | Dialog mit Porträt | [fensterart-dialog-portraet.html](fensterart-dialog-portraet.html) | `HaendlerFenster` mit `Portraet` (breit) | `dialog-portraet`, `…-ohne-abdunkeln`, `…-grosse-schrift` |
 | Lange Tabelle | [fensterart-tabelle.html](fensterart-tabelle.html) | `JahreswertungFenster` (breit) | `tabelle`, `…-gescrollt`, `…-grosse-schrift` |
 | Übersicht | [fensterart-uebersicht.html](fensterart-uebersicht.html) | Hof mit `BauplaeneFenster` (breit) | `uebersicht`, `…-ohne-abdunkeln`, `…-ohne-fenster` |
@@ -107,6 +108,7 @@ Je Fensterart ein Bildschirm (1280 × 720) im Stil B: umgezeichnetes Raumbild bi
 Festlegungen der Proben (Vorschlag für die Umsetzung):
 
 - **Blatt:** Geschäftspapier (`texturen/b-blatt.webp` als `border-image`), Lineatur im Raster 24 px (`--raster`, wächst mit der großen Schrift), rote Doppellinie am Rand und unter dem Kopf. Schmale Fenster sind Karteikarten ohne Randlinie. Tabellen haben eigene Zeilenlinien; dort weicht die Lineatur.
+- **Briefpapier nach dem Ton** (Auftraggeber: „Ja, passendes Briefpapier gefällt mir.“; Ton im Kern: `briefTon`): Amtliche Briefe (Bescheide des Verbands) stehen auf glattem, hellem Briefpapier mit gedrucktem Kopf (Siegel als Wappen, Absender in Kapitälchen, rote Doppellinie, Datum rechts), Alltagspost auf schlichtem Pergament ohne Kopf mit Siegel am Fuß, Urkunden und Ehrungen auf dem Urkundenblatt.
 - **Pergament:** `texturen/b-pergament.webp`, keine Lineatur, Zeilenabstand 1,5. Urkunde mit Doppelrahmen in Tinte und Wachssiegel (`texturen/b-siegel.webp`) unten rechts auf dem Rahmen; Brief mit Siegel links am Fuß.
 - **Zettel:** Löschpapier wie in Probe B, am Info-Zeichen ausgerichtet wie `Info.svelte` (darunter, sonst darüber).
 - **Dialog:** Porträt als eingeklebtes Bild mit Passepartout und Fotoecken, Rede kursiv in IM Fell English.
@@ -142,7 +144,7 @@ Gemessen statt geschätzt: `fensterarten.py` nimmt jede Probe zweimal auf (mit T
 
 Unterwegs gefunden und behoben: Der Stempel „neu“ hatte in Rot `#a3301f` bei 13,5 px nur 3,7 : 1 (jetzt eine Stufe dunkler und größer); gesperrte Knöpfe lagen mit Deckkraft 0,62 bei 2,2 : 1 (jetzt 0,72).
 
-**Fenstermaße mit EB Garamond 16,5 px:** Die Breiten der App (32, 46, 64 rem) reichen. Die Höhe des Inhalts wächst gegenüber Atkinson 15,3 px um 3 bis 5 % (Post 600 statt 574 px, Jahreswertung 696 statt 664 px, Urkunde 416 statt 394 px); das ist das Zeilenraster von 24 px, nicht die Schrift. Ohne Scrollen passen Rückfrage, Umbenennen, Einstellungen, Urkunde, Brief, Händlerin und Baupläne; Post (12 Briefe) und Jahreswertung scrollen. Mit großer Schrift scrollt auch die Händlerin (513 / 435 px).
+**Fenstermaße mit EB Garamond 16,5 px:** Die Breiten der App (32, 46, 64 rem) reichen. Die Höhe des Inhalts wächst gegenüber Atkinson 15,3 px um 3 bis 5 % (Post 600 statt 574 px, Jahreswertung 792 statt 756 px, Urkunde 353 statt 336 px); das ist das Zeilenraster von 24 px, nicht die Schrift. Ohne Scrollen passen Rückfrage, Umbenennen, Einstellungen, Urkunde, Brief, Händlerin und Baupläne; Post (12 Briefe) und Jahreswertung scrollen. Mit großer Schrift scrollt auch die Händlerin (513 / 435 px).
 
 ## Was je Richtung umzusetzen wäre
 

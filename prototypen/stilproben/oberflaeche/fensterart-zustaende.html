@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Zustände der Bedienelemente</title>
+<meta name="viewport" content="width=1280">
+<link rel="stylesheet" href="fensterarten.css">
+<style>
+  body { background: url('texturen/b-leinen.webp') 0 0 / 300px; }
+  .tafelseite { width: 100%; max-width: 1280px; padding: 18px 20px 24px; margin: 0 auto; }
+  .tafel { position: relative; border: 22px solid transparent; border-image: url('texturen/b-blatt.webp') 44 fill / 22px stretch;
+           padding: 0.4rem 1rem 1rem 2.6rem; filter: var(--schatten-papier); }
+  .tafel::before { content: ''; position: absolute; top: -14px; bottom: -14px; left: 1.55rem; width: 4px;
+                   border-left: 1px solid var(--rand-rot); border-right: 1px solid var(--rand-rot); }
+  .tafel h1 { font: 400 1.6em/1.2 var(--schrift-kap); margin: 0; padding-bottom: 0.3rem; border-bottom: 3px double var(--rote-tinte); }
+  .tafel .unter { font-style: italic; color: var(--tinte-leise); margin: 0.3rem 0 0.4rem; }
+  .zustand { width: 100%; border-collapse: collapse; }
+  .zustand th, .zustand td { padding: 6px 8px; border-bottom: 1px solid var(--linie); text-align: left; vertical-align: middle; }
+  .zustand thead th { font: 400 1em/1.2 var(--schrift-kap); color: var(--rote-tinte); border-bottom: 1.5px solid var(--tinte); }
+  .zustand tbody th { width: 10rem; line-height: 1.25; font-weight: 500; }
+  .zustand td.leer { color: var(--tinte-leise); }
+  .marmor { display: inline-flex; padding: 9px 12px; background: url('texturen/b-marmor.webp') 0 0 / 300px; }
+  .zeigerreihe { display: flex; gap: 22px; margin-top: 0.8rem; }
+  .zeigerreihe figure { width: 360px; }
+  .flaechen { display: flex; }
+  .flaechen span { width: 110px; height: 70px; display: grid; place-items: center; }
+  .auf-blatt { background: #f6efdc; box-shadow: inset 0 0 0 1px var(--linie); }
+  .auf-raum { background: url('texturen/buehne-box.webp') 62% 55% / 900px; }
+  .auf-marmor { background: url('texturen/b-marmor.webp') 0 0 / 300px; }
+  .zeigerreihe figcaption { line-height: 1.3; margin-top: 0.3rem; }
+  h2.abschnitt { font: italic 400 1.25em/1.3 var(--schrift-titel); color: var(--rote-tinte); margin: 0.9rem 0 0; }
+</style>
+</head>
+<body data-abdunkeln="aus">
+<main class="tafelseite">
+  <section class="tafel" data-flaeche="Blatt">
+    <h1>Zustände der Bedienelemente</h1>
+    <p class="unter">Gleiche Regeln wie :hover, :focus-visible, :active und :disabled; hier als Standbild. Fokus ist immer der blaue Tintenring (Tastatur).</p>
+    <table class="zustand"><thead><tr><th scope="col">Element</th><th scope="col">Ruhe</th><th scope="col">Schweben (Maus)</th><th scope="col">Fokus (Tastatur)</th><th scope="col">Gedrückt</th><th scope="col">Gesperrt</th></tr></thead><tbody><tr><th scope="row"><strong>Hauptaktion</strong><br><span class="klein leise">rotes Etikett</span></th><td><button type="button" class="knopf kap  " data-flaeche="Etikett rot"><svg class="pikto" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg> Ausbauen</button></td><td><button type="button" class="knopf kap  schwebt" data-flaeche="Etikett rot"><svg class="pikto" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg> Ausbauen</button></td><td><button type="button" class="knopf kap  fokus" data-flaeche="Etikett rot"><svg class="pikto" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg> Ausbauen</button></td><td><button type="button" class="knopf kap  gedrueckt" data-flaeche="Etikett rot"><svg class="pikto" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg> Ausbauen</button></td><td><span class="aktion"><button type="button" class="knopf kap  " disabled aria-describedby="g-k28" data-flaeche="Etikett gesperrt"><svg class="pikto" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg> Ausbauen</button><span class="grund" id="g-k28" data-flaeche="Grund">Dir fehlen 1251 Gold.</span></span></td></tr><tr><th scope="row"><strong>Nebenaktion</strong><br><span class="klein leise">helles Etikett</span></th><td><button type="button" class="knopf kap leise " data-flaeche="Etikett">Ansehen</button></td><td><button type="button" class="knopf kap leise schwebt" data-flaeche="Etikett">Ansehen</button></td><td><button type="button" class="knopf kap leise fokus" data-flaeche="Etikett">Ansehen</button></td><td><button type="button" class="knopf kap leise gedrueckt" data-flaeche="Etikett">Ansehen</button></td><td><span class="aktion"><button type="button" class="knopf kap leise " disabled aria-describedby="g-k33" data-flaeche="Etikett gesperrt">Ansehen</button><span class="grund" id="g-k33" data-flaeche="Grund">Dir fehlen 1251 Gold.</span></span></td></tr><tr><th scope="row"><strong>Bestätigen</strong><br><span class="klein leise">grünes Etikett (heute .moos)</span></th><td><button type="button" class="knopf kap moos " data-flaeche="Etikett grün"><svg class="pikto" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7"/></svg> Bestätigen</button></td><td><button type="button" class="knopf kap moos schwebt" data-flaeche="Etikett grün"><svg class="pikto" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7"/></svg> Bestätigen</button></td><td><button type="button" class="knopf kap moos fokus" data-flaeche="Etikett grün"><svg class="pikto" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7"/></svg> Bestätigen</button></td><td><button type="button" class="knopf kap moos gedrueckt" data-flaeche="Etikett grün"><svg class="pikto" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7"/></svg> Bestätigen</button></td><td><span class="aktion"><button type="button" class="knopf kap moos " disabled aria-describedby="g-k38" data-flaeche="Etikett gesperrt"><svg class="pikto" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7"/></svg> Bestätigen</button><span class="grund" id="g-k38" data-flaeche="Grund">Dir fehlen 1251 Gold.</span></span></td></tr><tr><th scope="row"><strong>Kleiner Knopf</strong><br><span class="klein leise">in Listen</span></th><td><button type="button" class="knopf kap klein " data-flaeche="Etikett rot"><svg class="pikto" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v16M7 20h10M5 7h14"/><path d="M5 7 2.5 13a2.6 2.6 0 0 0 5 0L5 7ZM19 7l-2.5 6a2.6 2.6 0 0 0 5 0L19 7Z"/><circle cx="12" cy="4" r="1"/></svg> Kaufen</button></td><td><button type="button" class="knopf kap klein schwebt" data-flaeche="Etikett rot"><svg class="pikto" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v16M7 20h10M5 7h14"/><path d="M5 7 2.5 13a2.6 2.6 0 0 0 5 0L5 7ZM19 7l-2.5 6a2.6 2.6 0 0 0 5 0L19 7Z"/><circle cx="12" cy="4" r="1"/></svg> Kaufen</button></td><td><button type="button" class="knopf kap klein fokus" data-flaeche="Etikett rot"><svg class="pikto" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v16M7 20h10M5 7h14"/><path d="M5 7 2.5 13a2.6 2.6 0 0 0 5 0L5 7ZM19 7l-2.5 6a2.6 2.6 0 0 0 5 0L19 7Z"/><circle cx="12" cy="4" r="1"/></svg> Kaufen</button></td><td><button type="button" class="knopf kap klein gedrueckt" data-flaeche="Etikett rot"><svg class="pikto" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v16M7 20h10M5 7h14"/><path d="M5 7 2.5 13a2.6 2.6 0 0 0 5 0L5 7ZM19 7l-2.5 6a2.6 2.6 0 0 0 5 0L19 7Z"/><circle cx="12" cy="4" r="1"/></svg> Kaufen</button></td><td><span class="aktion"><button type="button" class="knopf kap klein " disabled aria-describedby="g-k43" data-flaeche="Etikett gesperrt"><svg class="pikto" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v16M7 20h10M5 7h14"/><path d="M5 7 2.5 13a2.6 2.6 0 0 0 5 0L5 7ZM19 7l-2.5 6a2.6 2.6 0 0 0 5 0L19 7Z"/><circle cx="12" cy="4" r="1"/></svg> Kaufen</button><span class="grund" id="g-k43" data-flaeche="Grund">Dir fehlen 1251 Gold.</span></span></td></tr><tr><th scope="row"><strong>Karteireiter</strong><br><span class="klein leise">über dem Inhalt (Blatt)</span></th><td><div class="reiter" style="margin:0;width:max-content"><button type="button" role="tab" class="kap" aria-selected="true">Kaufen</button><button type="button" role="tab" class="kap " aria-selected="false">Verkaufen</button></div></td><td><div class="reiter" style="margin:0;width:max-content"><button type="button" role="tab" class="kap" aria-selected="true">Kaufen</button><button type="button" role="tab" class="kap schwebt" aria-selected="false">Verkaufen</button></div></td><td><div class="reiter" style="margin:0;width:max-content"><button type="button" role="tab" class="kap" aria-selected="true">Kaufen</button><button type="button" role="tab" class="kap fokus" aria-selected="false">Verkaufen</button></div></td><td><div class="reiter" style="margin:0;width:max-content"><button type="button" role="tab" class="kap" aria-selected="true">Kaufen</button><button type="button" role="tab" class="kap gedrueckt" aria-selected="false">Verkaufen</button></div></td><td class="leer">–</td></tr><tr><th scope="row"><strong>Griffregister</strong><br><span class="klein leise">am Seitenrand (Buch)</span></th><td><button type="button" class="griff kap " role="tab" aria-selected="false" style="background:#d9dcb4">Lebensbuch</button></td><td><button type="button" class="griff kap schwebt" role="tab" aria-selected="false" style="background:#d9dcb4">Lebensbuch</button></td><td><button type="button" class="griff kap fokus" role="tab" aria-selected="false" style="background:#d9dcb4">Lebensbuch</button></td><td><button type="button" class="griff kap gedrueckt" role="tab" aria-selected="false" style="background:#d9dcb4">Lebensbuch</button></td><td class="leer">–</td></tr><tr><th scope="row"><strong>Listeneintrag</strong><br><span class="klein leise">Post, Spielstände</span></th><td><button type="button" class="eintrag ungelesen " style="width:12.5rem"><span class="siegelpunkt"></span><span><strong>Jahresbeitrag</strong><br><span class="klein leise">Verband · Woche 1</span></span></button></td><td><button type="button" class="eintrag ungelesen schwebt" style="width:12.5rem"><span class="siegelpunkt"></span><span><strong>Jahresbeitrag</strong><br><span class="klein leise">Verband · Woche 1</span></span></button></td><td><button type="button" class="eintrag ungelesen fokus" style="width:12.5rem"><span class="siegelpunkt"></span><span><strong>Jahresbeitrag</strong><br><span class="klein leise">Verband · Woche 1</span></span></button></td><td><button type="button" class="eintrag ungelesen gedrueckt" style="width:12.5rem"><span class="siegelpunkt"></span><span><strong>Jahresbeitrag</strong><br><span class="klein leise">Verband · Woche 1</span></span></button></td><td class="leer">–</td></tr><tr><th scope="row"><strong>Wahlkarte</strong><br><span class="klein leise">Jahreswertung</span></th><td><button type="button" class="karte " style="width:12.5rem"><span class="titel"><svg class="pikto" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4h8v5a4 4 0 0 1-8 0V4Z"/><path d="M8 6H5.5a2.5 2.5 0 0 0 2.6 3.4M16 6h2.5a2.5 2.5 0 0 1-2.6 3.4"/><path d="M12 13v3.5M8.5 20h7M10 16.5h4l.5 3.5h-5l.5-3.5Z"/></svg> Schau</span><span><span class="medaille bronze">3.</span> <span class="ziffern">18</span> Punkte</span></button></td><td><button type="button" class="karte schwebt" style="width:12.5rem"><span class="titel"><svg class="pikto" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4h8v5a4 4 0 0 1-8 0V4Z"/><path d="M8 6H5.5a2.5 2.5 0 0 0 2.6 3.4M16 6h2.5a2.5 2.5 0 0 1-2.6 3.4"/><path d="M12 13v3.5M8.5 20h7M10 16.5h4l.5 3.5h-5l.5-3.5Z"/></svg> Schau</span><span><span class="medaille bronze">3.</span> <span class="ziffern">18</span> Punkte</span></button></td><td><button type="button" class="karte fokus" style="width:12.5rem"><span class="titel"><svg class="pikto" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4h8v5a4 4 0 0 1-8 0V4Z"/><path d="M8 6H5.5a2.5 2.5 0 0 0 2.6 3.4M16 6h2.5a2.5 2.5 0 0 1-2.6 3.4"/><path d="M12 13v3.5M8.5 20h7M10 16.5h4l.5 3.5h-5l.5-3.5Z"/></svg> Schau</span><span><span class="medaille bronze">3.</span> <span class="ziffern">18</span> Punkte</span></button></td><td><button type="button" class="karte gedrueckt" style="width:12.5rem"><span class="titel"><svg class="pikto" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4h8v5a4 4 0 0 1-8 0V4Z"/><path d="M8 6H5.5a2.5 2.5 0 0 0 2.6 3.4M16 6h2.5a2.5 2.5 0 0 1-2.6 3.4"/><path d="M12 13v3.5M8.5 20h7M10 16.5h4l.5 3.5h-5l.5-3.5Z"/></svg> Schau</span><span><span class="medaille bronze">3.</span> <span class="ziffern">18</span> Punkte</span></button></td><td class="leer">–</td></tr><tr><th scope="row"><strong>Textfeld</strong><br><span class="klein leise">Formulare</span></th><td><label class="feld" style="width:9.5rem"><span>Rufname</span><input type="text" value="" class=""></label></td><td><label class="feld" style="width:9.5rem"><span>Rufname</span><input type="text" value="" class="schwebt"></label></td><td><label class="feld" style="width:9.5rem"><span>Rufname</span><input type="text" value="Glimmer" class="fokus"></label></td><td><label class="feld" style="width:9.5rem"><span>Rufname</span><input type="text" value="Glimmer" class="gedrueckt"></label></td><td><label class="feld" style="width:9.5rem"><span>Rufname</span><input type="text" value="" class="gesperrt" disabled></label></td></tr><tr><th scope="row"><strong>Ankreuzfeld</strong><br><span class="klein leise">Einstellungen</span></th><td><label class="ankreuzen "><input type="checkbox" checked class=""><strong>Große Schrift</strong></label></td><td><label class="ankreuzen schwebt"><input type="checkbox" checked class=""><strong>Große Schrift</strong></label></td><td><label class="ankreuzen "><input type="checkbox" checked class="fokus"><strong>Große Schrift</strong></label></td><td><label class="ankreuzen gedrueckt"><input type="checkbox" checked class=""><strong>Große Schrift</strong></label></td><td><label class="ankreuzen gesperrt"><input type="checkbox" checked class="" disabled><strong>Große Schrift</strong></label></td></tr><tr><th scope="row"><strong>Info-Zeichen</strong><br><span class="klein leise">öffnet den Zettel</span></th><td><span style="font-size:1.2em">Werte <button type="button" class="info " aria-label="Erklärung"><span aria-hidden="true">i</span></button></span></td><td><span style="font-size:1.2em">Werte <button type="button" class="info schwebt" aria-label="Erklärung"><span aria-hidden="true">i</span></button></span></td><td><span style="font-size:1.2em">Werte <button type="button" class="info fokus" aria-label="Erklärung"><span aria-hidden="true">i</span></button></span></td><td><span style="font-size:1.2em">Werte <button type="button" class="info gedrueckt" aria-label="Erklärung"><span aria-hidden="true">i</span></button></span></td><td class="leer">–</td></tr><tr><th scope="row"><strong>Leistenknopf</strong><br><span class="klein leise">auf Marmorpapier</span></th><td><div class="marmor"><button type="button" class="leistenknopf kap "><span aria-hidden="true">◄</span>&nbsp;Stall</button></div></td><td><div class="marmor"><button type="button" class="leistenknopf kap schwebt"><span aria-hidden="true">◄</span>&nbsp;Stall</button></div></td><td><div class="marmor"><button type="button" class="leistenknopf kap fokus"><span aria-hidden="true">◄</span>&nbsp;Stall</button></div></td><td><div class="marmor"><button type="button" class="leistenknopf kap gedrueckt"><span aria-hidden="true">◄</span>&nbsp;Stall</button></div></td><td><div class="marmor"><button type="button" class="leistenknopf kap" disabled><span aria-hidden="true">◄</span>&nbsp;Zurück</button></div></td></tr><tr><th scope="row"><strong>Schließen</strong><br><span class="klein leise">Fensterecke</span></th><td><button type="button" class="schliessen " style="position:relative;right:auto;top:auto" aria-label="Schließen"><span>×</span></button></td><td><button type="button" class="schliessen schwebt" style="position:relative;right:auto;top:auto" aria-label="Schließen"><span>×</span></button></td><td><button type="button" class="schliessen fokus" style="position:relative;right:auto;top:auto" aria-label="Schließen"><span>×</span></button></td><td><button type="button" class="schliessen gedrueckt" style="position:relative;right:auto;top:auto" aria-label="Schließen"><span>×</span></button></td><td class="leer">–</td></tr><tr><th scope="row"><strong>Verweis</strong><br><span class="klein leise">im Zettel, im Text</span></th><td><a href="#" class="">Im Handbuch</a></td><td><a href="#" class="schwebt">Im Handbuch</a></td><td><a href="#" class="fokus">Im Handbuch</a></td><td><a href="#" class="gedrueckt">Im Handbuch</a></td><td class="leer">–</td></tr></tbody></table>
+    <h2 class="abschnitt">Mauszeiger (noch nicht entschieden)</h2>
+    
+      <div class="zeigerreihe">
+        <figure><div class="flaechen"><span class="auf-blatt"><img src="texturen/zeiger-feder-dunkel-klein.png" alt=""></span><span class="auf-raum"><img src="texturen/zeiger-feder-dunkel-klein.png" alt=""></span><span class="auf-marmor"><img src="texturen/zeiger-feder-dunkel-klein.png" alt=""></span></div>
+          <figcaption><strong>Grundzeiger: dunkle Feder</strong> (40 px). Spitze oben links.</figcaption></figure>
+        <figure><div class="flaechen"><span class="auf-blatt"><img src="texturen/zeiger-hand-klein.png" alt=""></span><span class="auf-raum"><img src="texturen/zeiger-hand-klein.png" alt=""></span><span class="auf-marmor"><img src="texturen/zeiger-hand-klein.png" alt=""></span></div>
+          <figcaption><strong>Hand, wie gezeichnet:</strong> verschwimmt auf hellem Papier.</figcaption></figure>
+        <figure><div class="flaechen"><span class="auf-blatt"><img src="texturen/zeiger-hand-kontur-klein.png" alt=""></span><span class="auf-raum"><img src="texturen/zeiger-hand-kontur-klein.png" alt=""></span><span class="auf-marmor"><img src="texturen/zeiger-hand-kontur-klein.png" alt=""></span></div>
+          <figcaption><strong>Hand mit Tintenkontur</strong> (Vorschlag über Klickbarem).</figcaption></figure>
+      </div>
+  </section>
+</main>
+<script>
+const p = new URLSearchParams(location.search);
+if (p.get('abdunkeln') === 'aus') document.body.dataset.abdunkeln = 'aus';
+if (p.get('schrift')) document.documentElement.dataset.schrift = p.get('schrift');
+if (p.has('ohne-text')) document.body.classList.add('ohne-text');
+if (p.get('fenster') === 'zu') {
+  document.body.classList.add('fenster-zu');
+  for (const s of document.querySelectorAll('.statuszeile [data-zu]')) s.textContent = s.dataset.zu;
+}
+if (p.get('zeiger') === 'aus') document.body.classList.add('ohne-zeiger');
+
+/* Zettel unter das Info-Zeichen legen (wie Info.svelte: darunter, sonst darüber; innerhalb der Bühne) */
+function zettel() {
+  for (const z of document.querySelectorAll('.zettel[data-fuer]')) {
+    const k = document.getElementById(z.dataset.fuer);
+    if (!k || !z.offsetParent) continue;
+    const bezug = z.offsetParent.getBoundingClientRect();
+    const r = k.getBoundingClientRect(), zr = z.getBoundingClientRect();
+    const links = Math.max(8, Math.min(r.left - bezug.left - 14, bezug.width - zr.width - 8));
+    let oben = r.bottom - bezug.top + 8;
+    if (oben + zr.height > bezug.height - 8) oben = r.top - bezug.top - 8 - zr.height;
+    z.style.left = links + 'px'; z.style.top = oben + 'px';
+    z.style.setProperty('--pfeil', Math.max(10, r.left - bezug.left - links + r.width / 2 - 7) + 'px');
+  }
+}
+/* Mauszeiger im Standbild auf sein Ziel setzen (Spitze = Hotspot des Bildes) */
+function zeiger() {
+  for (const z of document.querySelectorAll('.zeiger[data-auf]')) {
+    const ziel = document.querySelector(z.dataset.auf);
+    if (!ziel || !z.offsetParent) continue;
+    const r = ziel.getBoundingClientRect(), s = z.offsetParent.getBoundingClientRect();
+    const [fx, fy] = (z.dataset.stelle || '0.5,0.5').split(',').map(Number);
+    const [hx, hy] = (z.dataset.hotspot || '4,2').split(',').map(Number);
+    z.style.left = (r.left - s.left + fx * r.width - hx) + 'px';
+    z.style.top = (r.top - s.top + fy * r.height - hy) + 'px';
+  }
+}
+function messen() {
+  const aus = { texte: [], fenster: [] };
+  const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  let n;
+  while ((n = w.nextNode())) {
+    if (!n.data.trim()) continue;
+    const el = n.parentElement;
+    if (el.closest('script, style, .zeiger, .unsichtbar, [aria-hidden="true"]:not(.statuszeile)')) continue;
+    const cs = getComputedStyle(el);
+    if (cs.visibility !== 'visible') continue;
+    let alpha = 1;
+    for (let a = el; a && a !== document.documentElement; a = a.parentElement) {
+      const s = getComputedStyle(a);
+      alpha *= +s.opacity;
+      const m = /opacity\(([\d.]+)\)/.exec(s.filter);
+      if (m) alpha *= +m[1];
+    }
+    const r = document.createRange();
+    r.selectNodeContents(n);
+    // sichtbarer Ausschnitt: an allen scrollenden oder abschneidenden Vorfahren beschneiden
+    let clip = { l: 0, t: 0, r: innerWidth, b: innerHeight };
+    for (let a = el; a && a !== document.body; a = a.parentElement) {
+      const s = getComputedStyle(a);
+      if (s.overflowX !== 'visible' || s.overflowY !== 'visible') {
+        const c = a.getBoundingClientRect();
+        clip = { l: Math.max(clip.l, c.left), t: Math.max(clip.t, c.top), r: Math.min(clip.r, c.right), b: Math.min(clip.b, c.bottom) };
+      }
+    }
+    for (const q0 of r.getClientRects()) {
+      const l = Math.max(q0.left, clip.l), o = Math.max(q0.top, clip.t), re = Math.min(q0.right, clip.r), u = Math.min(q0.bottom, clip.b);
+      if (re - l < 3 || u - o < 0.8 * q0.height || q0.height < 6) continue;   // nur Zeilen, die fast ganz zu sehen sind
+      const q = { left: l, top: o, width: re - l, height: u - o };
+      const cx = q.left + q.width / 2, cy = q.top + q.height / 2;
+      if (cx < 0 || cy < 0 || cx > innerWidth || cy > innerHeight) continue;
+      const hit = document.elementFromPoint(cx, cy);
+      if (!hit || !(hit === el || el.contains(hit) || hit.contains(el))) continue;
+      aus.texte.push({ text: n.data.trim().slice(0, 48), x: q.left, y: q.top, b: q.width, h: q.height, farbe: cs.color, alpha,
+        groesse: parseFloat(cs.fontSize), gewicht: +cs.fontWeight, kursiv: cs.fontStyle === 'italic',
+        schrift: cs.fontFamily.split(',')[0].replace(/['"]/g, ''),
+        flaeche: el.closest('[data-flaeche]')?.dataset.flaeche ?? 'Bühne', gesperrt: !!el.closest(':disabled') });
+    }
+  }
+  for (const f of document.querySelectorAll('.fenster')) {
+    const k = f.querySelector('.fenster-koerper'), r = f.getBoundingClientRect();
+    if (!r.width) continue;
+    aus.fenster.push({ flaeche: f.dataset.flaeche, klasse: f.className, breite: Math.round(r.width), hoehe: Math.round(r.height),
+      koerper: k ? { breite: k.clientWidth, sichtbar: k.clientHeight, inhalt: k.scrollHeight } : null });
+  }
+  return aus;
+}
+document.fonts.ready.then(() => {
+  if (p.get('scroll') === 'ende') {
+    for (const k of document.querySelectorAll('.fenster-koerper')) k.scrollTop = k.scrollHeight;
+    for (const z of document.querySelectorAll('.zettel')) z.remove();   // wie in der App: Scrollen schließt den Zettel
+  }
+  zettel(); zeiger();
+  document.body.dataset.fertig = 'ja';
+});
+</script>
+</body>
+</html>

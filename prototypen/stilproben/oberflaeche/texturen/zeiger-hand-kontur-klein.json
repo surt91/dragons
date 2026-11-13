@@ -1,0 +1,5 @@
+{
+  "zweck": "Mauszeiger über Klickbarem: zeigende Hand mit 1 px Tintenkontur (Vorschlag)",
+  "abgeleitet_von": "texturen/zeiger-hand.png",
+  "verfahren": "auf 38 px verkleinert, Alpha um 1 px erweitert, Kontur #2a1f16"
+}

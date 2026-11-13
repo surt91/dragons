@@ -1,0 +1,468 @@
+/*
+ * Fensterarten im Stil „Zuchtbuch“ (Richtung B, ADR 0015, design/grafik/papiertheater-umsetzung.md 5.3):
+ * Blatt (Geschäftspapier mit Lineatur), Pergament (Urkunden, Briefe), Zettel (Erklärungen), Dialog mit Porträt,
+ * lange Tabelle (Kontobuch), dazu Leiste, Knöpfe, Reiter, Felder und ihre Zustände.
+ *
+ * Grundsätze:
+ * - Text ist HTML. Bilder sind nur Papier, Etiketten, Stempel, Siegel, Mauszeiger (texturen/, Herkunft als JSON).
+ * - Schriftgrößen in rem/em: Die Einstellung „große Schrift“ vergrößert wie in der App die Wurzelschrift auf 118,75 %.
+ * - Lesetext steht im Zeilenraster der Lineatur (--raster). Wo das nicht geht (Tabellen, Pergament), weicht die
+ *   Lineatur, nicht der Text.
+ * - Zustände: :hover, :focus-visible, :active, :disabled. Die Klassen .schwebt, .fokus, .gedrueckt zeigen dieselben
+ *   Zustände im Standbild (Bildschirmfotos, Zustandstafel).
+ */
+
+/* ---- Schriften (SIL OFL, schriften/LIES-MICH.md) */
+@font-face { font-family: 'IM Fell English'; src: url('schriften/im-fell-english.woff2') format('woff2'); font-weight: 400; font-style: normal; }
+@font-face { font-family: 'IM Fell English'; src: url('schriften/im-fell-english-kursiv.woff2') format('woff2'); font-weight: 400; font-style: italic; }
+@font-face { font-family: 'IM Fell English SC'; src: url('schriften/im-fell-english-sc.woff2') format('woff2'); font-weight: 400; font-style: normal; }
+@font-face { font-family: 'EB Garamond'; src: url('schriften/eb-garamond.woff2') format('woff2'); font-weight: 400 800; font-style: normal; }
+@font-face { font-family: 'EB Garamond'; src: url('schriften/eb-garamond-kursiv.woff2') format('woff2'); font-weight: 400 800; font-style: italic; }
+/* Ziffern immer aus EB Garamond (Versalziffern): IM Fell English hat Mediävalziffern, deren „1“ in Kapitälchen wie ein
+   „I“ aussieht („Jahr 1“, „+1“, „(154)“). Die Titelschriften greifen für 0–9 auf diese Schrift zurück. */
+@font-face { font-family: 'Ziffern'; src: url('schriften/eb-garamond.woff2') format('woff2'); font-weight: 400 800; font-style: normal; unicode-range: U+0030-0039; }
+@font-face { font-family: 'Ziffern'; src: url('schriften/eb-garamond-kursiv.woff2') format('woff2'); font-weight: 400 800; font-style: italic; unicode-range: U+0030-0039; }
+@font-face { font-family: 'Atkinson Hyperlegible Next'; src: url('schriften/atkinson-hyperlegible-next.woff2') format('woff2'); font-weight: 200 800; font-style: normal; }
+@font-face { font-family: 'Atkinson Hyperlegible Next'; src: url('schriften/atkinson-hyperlegible-next-kursiv.woff2') format('woff2'); font-weight: 200 800; font-style: italic; }
+
+:root {
+  --tinte: #2a1f16;
+  --tinte-leise: #55432f;
+  --rote-tinte: #a3301f;
+  --gruene-tinte: #3f5a24;
+  --fokus: #1d4f91;                       /* Königsblau wie die Lineatur, ≥ 3 : 1 zu Papier und Etikett */
+  --linie: rgb(58 92 122 / 0.3);          /* Lineatur */
+  --rand-rot: rgb(163 48 31 / 0.55);      /* Randlinie des Geschäftspapiers */
+  --hell: #fff6dc;                        /* Schrift auf roten und grünen Etiketten */
+  --wasch: rgb(214 170 80 / 0.18);        /* Schweben: ein Hauch Ocker-Lasur */
+  --wasch-tief: rgb(190 140 60 / 0.3);
+  --schrift-titel: 'Ziffern', 'IM Fell English', 'P052', 'Palatino Linotype', Georgia, serif;
+  --schrift-kap: 'Ziffern', 'IM Fell English SC', 'IM Fell English', 'P052', Georgia, serif;
+  --schrift-text: 'EB Garamond', 'P052', 'Palatino Linotype', Georgia, serif;
+  --t: 1.03125rem;                        /* 16,5 px Lesetext */
+  --raster: calc(var(--t) * 1.4545);      /* 24 px: Zeilenabstand und Lineatur */
+  --schatten-papier: drop-shadow(0 2px 2px rgb(40 25 10 / 0.45)) drop-shadow(0 10px 18px rgb(40 25 10 / 0.38));
+  --schatten-etikett: drop-shadow(0 1px 1px rgb(40 25 10 / 0.55)) drop-shadow(0 2px 3px rgb(40 25 10 / 0.25));
+  --schatten-etikett-hoch: drop-shadow(0 2px 1px rgb(40 25 10 / 0.5)) drop-shadow(0 5px 6px rgb(40 25 10 / 0.3));
+  --schatten-etikett-flach: drop-shadow(0 0 1px rgb(40 25 10 / 0.7));
+  --abdunkeln: rgb(30 20 10 / 0.32);
+  --zeiger: url('texturen/zeiger-feder-dunkel-klein.png') 1 1, default;
+  --zeiger-hand: url('texturen/zeiger-hand-kontur-klein.png') 4 2, pointer;
+  font-size: 16px;
+}
+/* Einstellung „große Schrift“ wie in der App (grundlagen.css) */
+html[data-schrift='gross'] { font-size: 19px; }
+/* Vergleich für die Fenstermaße: heutige Leseschrift der App (Atkinson, ≈ 15,3 px bei 1280 px Breite) */
+html[data-schrift='alt'] { --schrift-text: 'Atkinson Hyperlegible Next', system-ui, sans-serif; --t: 0.95625rem; --raster: calc(var(--t) * 1.5); }
+
+*, *::before, *::after { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: #1d1915; color: var(--tinte); font: 500 var(--t) / var(--raster) var(--schrift-text); font-variant-numeric: lining-nums; cursor: var(--zeiger); }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: var(--zeiger-hand); text-align: inherit; }
+button:disabled { cursor: not-allowed; }
+a { color: var(--rote-tinte); cursor: var(--zeiger-hand); text-underline-offset: 0.15em; }
+h2, h3, p, ul, ol, dl, dd, figure { margin: 0; }
+ul { padding: 0; }
+strong { font-weight: 700; }
+.klein { font-size: 0.94em; }
+.leise { color: var(--tinte-leise); }
+.unsichtbar { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.pikto { width: 1.2em; height: 1.2em; flex: none; vertical-align: -0.2em; }
+.ziffern { font-variant-numeric: tabular-nums lining-nums; }
+.kap { font-family: var(--schrift-kap); }       /* nur für Wörter ohne „ß“, siehe fensterarten.py */
+
+/* Fokus: immer sichtbar (Tastatur); im Standbild über .fokus */
+:is(button, a, input, [tabindex]):focus-visible, .fokus { outline: 3px solid var(--fokus); outline-offset: 2px; }
+
+/* ================================================================== Bildschirm */
+.schirm { position: relative; width: 1280px; height: 720px; overflow: hidden; margin: 0 auto; }
+.buehne { position: absolute; inset: 0 0 64px 0; overflow: hidden; }
+.buehne .raum { width: 100%; height: 100%; object-fit: cover; display: block; }
+.fensterschicht {
+  position: absolute; inset: 0 0 64px 0; z-index: 10;
+  display: flex; align-items: center; justify-content: center; padding: 1rem;
+}
+body[data-abdunkeln='an'] .fensterschicht { background: var(--abdunkeln); }
+
+/* ================================================================== Fenster (gemeinsam) */
+.fenster {
+  --breite: 46rem;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: min(var(--breite), 100%);
+  max-height: 100%;
+  filter: var(--schatten-papier);
+}
+.fenster.schmal { --breite: 32rem; }
+.fenster.breit { --breite: 64rem; }
+.fenster-kopf { position: relative; flex: none; display: flex; align-items: flex-end; gap: 0.9rem; }
+.fenster-kopf h2 { font: 400 1.5em/1.15 var(--schrift-titel); letter-spacing: 0.01em; }
+.fenster-kopf h2.kap { font-family: var(--schrift-kap); }
+.untertitel { font-style: italic; font-size: 0.94em; color: var(--tinte-leise); flex: 1; padding-bottom: 0.1em; }
+.fenster-koerper { flex: 0 1 auto; min-height: 0; overflow: auto; overscroll-behavior: contain;
+  scrollbar-width: thin; scrollbar-color: rgb(110 76 40 / 0.65) rgb(110 76 40 / 0.08); }
+.fenster-fuss { flex: none; display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 0.75rem; }
+.fenster-fuss .links { margin-right: auto; }
+
+/* Schließen: Tintenkreis auf Papier, über der Ecke */
+.schliessen {
+  position: absolute; right: -2.1rem; top: -2.1rem; z-index: 2;
+  width: 2.1rem; height: 2.1rem; border-radius: 50%;
+  display: grid; place-items: center;
+  background: #f7edd2;
+  box-shadow: inset 0 0 0 2px #f7edd2, inset 0 0 0 3.5px var(--tinte), 0 1px 2px rgb(40 25 10 / 0.6);
+  font: 400 1.5rem/1 var(--schrift-titel);
+}
+.schliessen span { transform: translateY(-0.08em); }
+.schliessen:hover, .schliessen.schwebt { background: #fffaf0; box-shadow: inset 0 0 0 2px #fffaf0, inset 0 0 0 3.5px var(--rote-tinte), 0 2px 4px rgb(40 25 10 / 0.6); color: var(--rote-tinte); }
+.schliessen:active, .schliessen.gedrueckt { transform: translateY(1px); box-shadow: inset 0 0 0 2px #efe3c2, inset 0 0 0 3.5px var(--tinte), 0 0 1px rgb(40 25 10 / 0.6); }
+
+/* ================================================================== Blatt: Geschäftspapier mit Lineatur */
+.fenster.blatt {
+  border: 22px solid transparent;
+  border-image: url('texturen/b-blatt.webp') 44 fill / 22px stretch;
+  padding: 0.4rem 0.6rem 0.2rem 2.6rem;
+}
+/* rote Randlinie links (doppelt), wie im Kontobuch */
+.fenster.blatt::before {
+  content: ''; position: absolute; top: -14px; bottom: -14px; left: 1.55rem; width: 4px;
+  border-left: 1px solid var(--rand-rot); border-right: 1px solid var(--rand-rot); pointer-events: none;
+}
+.fenster.blatt .fenster-kopf { min-height: calc(var(--raster) * 2); padding-bottom: 0.3rem; border-bottom: 3px double var(--rote-tinte); }
+.fenster.blatt .fenster-koerper {
+  padding: calc(var(--raster) / 2) 0.5rem 0 0;
+  margin-top: 2px;
+  background-image: repeating-linear-gradient(to bottom, transparent 0 calc(var(--raster) - 1px), var(--linie) calc(var(--raster) - 1px) var(--raster));
+  background-position: 0 calc(var(--raster) / 2);
+  background-attachment: local;
+}
+.fenster.blatt .fenster-koerper.ohne-lineatur { background-image: none; }
+.fenster.blatt .fenster-fuss { min-height: 3.6rem; padding-top: 0.55rem; border-top: 1px solid var(--rand-rot); }
+/* Karteikarte: schmale Fenster (Rückfragen, Formulare) – wie das Blatt, mit roter Kopflinie über die ganze Breite */
+.fenster.blatt.karteikarte { padding-left: 0.9rem; }
+.fenster.blatt.karteikarte::before { display: none; }
+
+/* Lesetext im Raster */
+.fenster h3 {
+  display: flex; align-items: center; gap: 0.35rem;
+  height: var(--raster); margin-top: var(--raster);
+  font: italic 400 1.2em/var(--raster) var(--schrift-titel);
+  color: var(--rote-tinte);
+}
+.fenster-koerper > :first-child, .fenster-inhalt > :first-child { margin-top: 0; }
+.fenster p, .fenster li { line-height: var(--raster); }
+.rede { font: italic 400 1.1em/var(--raster) var(--schrift-titel); }
+
+/* ================================================================== Pergament: Urkunden, Briefe */
+.fenster.pergament {
+  border: 34px solid transparent;
+  border-image: url('texturen/b-pergament.webp') 80 fill / 34px stretch;
+  padding: 0.2rem 1.2rem 0;
+}
+.fenster.pergament .fenster-kopf { flex-direction: column; align-items: flex-start; gap: 0.1rem; padding-bottom: 0.4rem; }
+.fenster.pergament .fenster-kopf h2 { font-size: 1.4em; }
+.fenster.pergament .absender { font-style: italic; color: var(--tinte-leise); }
+.fenster.pergament .fenster-koerper { padding: 0.4rem 0.6rem 0.6rem 0; line-height: 1.5; font-size: 1.06em; }
+.fenster.pergament .fenster-koerper p, .fenster.pergament .fenster-koerper li { line-height: 1.5; }
+.fenster.pergament .fenster-koerper p + p, .fenster.pergament .fenster-koerper p + ul, .fenster.pergament .fenster-koerper ul + p { margin-top: 0.6em; }
+.brief-liste { list-style: none; padding: 0; }
+.brief-liste li { padding-left: 1.1em; text-indent: -1.1em; }
+.brief-liste li::before { content: '– '; color: var(--tinte-leise); }
+.fenster.pergament .fenster-fuss { min-height: 4rem; padding: 0.5rem 0 0.4rem 4.6rem; border-top: 1px dashed rgb(90 60 30 / 0.45); position: relative; }
+.fenster.pergament .fenster-fuss.mit-siegel::before {
+  content: ''; position: absolute; left: 0; top: -0.6rem; width: 3.8rem; height: 5.3rem;
+  background: url('texturen/b-siegel.webp') center top / contain no-repeat;
+}
+.fenster.pergament:has(.urkunde) .fenster-fuss { padding-left: 0; }
+
+/* Urkunde auf dem Pergament: Doppelrahmen in Tinte, Kapitälchen, Siegel mit Bändern */
+.urkunde {
+  position: relative; margin: 0.2rem auto 0.4rem; max-width: 36rem; padding: 1.3rem 2.2rem 0.9rem;
+  text-align: center;
+  border: 3px double rgb(42 31 22 / 0.6);
+  outline: 1px solid rgb(42 31 22 / 0.35); outline-offset: -9px;
+}
+.urkunde .ueberschrift { font: 400 2.2em/1.05 var(--schrift-kap); letter-spacing: 0.1em; color: var(--rote-tinte); }
+.urkunde .aussteller { font-style: italic; color: var(--tinte-leise); margin-top: 0.15rem; }
+.urkunde .schmuck { margin: 0.35rem auto 0.5rem; width: 10rem; height: 1rem; color: var(--rote-tinte); display: flex; align-items: center; gap: 0.5rem; font-size: 1.1em; }
+.urkunde .schmuck::before, .urkunde .schmuck::after { content: ''; flex: 1; border-top: 1px solid rgb(163 48 31 / 0.7); }
+.urkunde .inhalt p { max-width: 46ch; margin: 0.35em auto 0; }
+.urkunde .inhalt p.gross { font: 400 1.35em/1.3 var(--schrift-titel); }
+/* Siegel unten rechts über dem Rahmen wie auf einer echten Urkunde: kostet keine eigene Zeile */
+.urkunde { padding-bottom: 2.4rem; }
+.urkunde .siegelplatz { position: absolute; right: 1rem; bottom: -0.9rem; width: 4.6rem; height: auto; transform: rotate(6deg); }
+
+/* ================================================================== Zettel: Erklärung am Info-Zeichen */
+.info {
+  display: inline-grid; place-items: center; flex: none;
+  width: 1.1em; height: 1.1em; min-width: 17px; min-height: 17px; margin-left: 0.3em; border-radius: 50%;
+  border: 1.5px solid var(--rote-tinte); color: var(--rote-tinte);
+  font: italic 700 0.8em/1 Georgia, 'DejaVu Serif', serif; vertical-align: 0.08em;
+  cursor: help;
+}
+h3 .info { margin-left: 0; }
+.info:hover, .info.schwebt, .info[aria-expanded='true'] { background: var(--rote-tinte); color: var(--hell); }
+.zettel {
+  position: absolute; z-index: 40; width: max-content; max-width: 19rem;
+  padding: 0.6rem 0.9rem 0.55rem;
+  background:
+    radial-gradient(ellipse 13px 9px at 93% 14%, rgb(40 50 90 / 0.26), transparent 70%),
+    radial-gradient(ellipse 60% 50% at 20% 20%, rgb(255 255 255 / 0.25), transparent 70%),
+    #f2d9cc;
+  box-shadow: 0 1px 1px rgb(40 25 10 / 0.5), 0 6px 12px rgb(40 25 10 / 0.35);
+  line-height: 1.38; font-size: 0.97rem; font-weight: 500;
+  transform: rotate(0.6deg);
+  cursor: auto;
+}
+.zettel::before { content: ''; position: absolute; left: var(--pfeil, 16px); top: -6px; width: 12px; height: 12px; background: #f2d9cc; transform: rotate(45deg); box-shadow: -1px -1px 1px rgb(40 25 10 / 0.25); }
+.zettel .titel { display: block; font: 400 1.15em/1.2 var(--schrift-kap); color: var(--rote-tinte); }
+.zettel .titel.ohne-kap { font-family: var(--schrift-titel); }
+.zettel .mehr { display: inline-block; margin-top: 0.25rem; font-style: italic; font-weight: 600; color: var(--rote-tinte); text-decoration: underline; }
+
+/* ================================================================== Knöpfe: Etiketten */
+.knopf {
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.4em;
+  height: 2.75rem; padding: 0 0.35rem;
+  border: 13px solid transparent;
+  border-image: url('texturen/b-etikett-rot.webp') 62 fill / 13px stretch;
+  color: var(--hell);
+  font: 400 1.06em/1 var(--schrift-titel);
+  letter-spacing: 0.02em; white-space: nowrap;
+  filter: var(--schatten-etikett);
+  transition: transform 0.08s, filter 0.08s;
+}
+.knopf.kap { font-family: var(--schrift-kap); }
+.knopf.leise { border-image-source: url('texturen/b-etikett.webp'); color: var(--tinte); }
+.knopf.moos { border-image-source: url('texturen/b-etikett-gruen.webp'); color: var(--hell); }
+.knopf.klein { height: 2.15rem; border-width: 10px; border-image-width: 10px; font-size: 0.94em; padding: 0 0.2rem; }
+.knopf:hover:not(:disabled), .knopf.schwebt { transform: translateY(-1px); filter: var(--schatten-etikett-hoch) brightness(1.05); }
+.knopf:active:not(:disabled), .knopf.gedrueckt { transform: translateY(1px); filter: var(--schatten-etikett-flach) brightness(0.9); }
+.knopf:focus-visible, .knopf.fokus { outline-offset: 3px; }
+/* Gesperrt: bleibt ein Etikett, liegt aber flach und blass auf dem Papier; der Grund steht daneben */
+.knopf:disabled {
+  border-image-source: url('texturen/b-etikett.webp'); color: var(--tinte-leise);
+  filter: grayscale(0.6) opacity(0.72); transform: none;
+}
+.aktion { display: inline-grid; gap: 0.1rem; justify-items: end; vertical-align: top; }
+.grund { font-size: 0.94em; font-style: italic; color: var(--tinte-leise); max-width: 28ch; line-height: 1.25; text-align: right; }
+.grund::before { content: '✗ '; font-style: normal; color: var(--rote-tinte); }
+
+/* ================================================================== Reiter: Karteireiter über dem Inhalt */
+.reiter { display: flex; flex-wrap: wrap; gap: 0.25rem; align-items: flex-end; border-bottom: 2px solid rgb(110 80 40 / 0.4); margin-bottom: calc(var(--raster) / 2); height: calc(var(--raster) * 1.5); }
+.reiter button {
+  height: 2.05rem; padding: 0 0.85rem;
+  border-radius: 7px 7px 0 0;
+  background: #e9d9ae;
+  box-shadow: inset 0 4px 5px -3px rgb(255 255 255 / 0.5), 0 -1px 2px rgb(40 25 10 / 0.35);
+  font: 400 0.98em/1 var(--schrift-kap);
+}
+.reiter button.ohne-kap { font-family: var(--schrift-titel); }
+.reiter button:nth-child(4n+2) { background: #d9dcb4; }
+.reiter button:nth-child(4n+3) { background: #cfd9cf; }
+.reiter button:nth-child(4n+4) { background: #ecccb2; }
+.reiter button:hover, .reiter button.schwebt { transform: translateY(-2px); filter: brightness(1.05); }
+.reiter button:active, .reiter button.gedrueckt { transform: translateY(1px); filter: brightness(0.94); }
+.reiter button[aria-selected='true'] {
+  height: 2.3rem; background: #fff7dc; color: var(--rote-tinte); transform: none; filter: none;
+  box-shadow: inset 0 3px 0 var(--rote-tinte), 0 -1px 2px rgb(40 25 10 / 0.35);
+}
+.reiter button:focus-visible, .reiter button.fokus { outline-offset: -3px; }
+
+/* Griffregister (Fensterart Buch, siehe b.css): nur in der Zustandstafel */
+.griff {
+  width: 7.4rem; height: 2.15rem; padding: 0 0.6rem 0 0.9rem; border-radius: 0 7px 7px 0;
+  background: #e9d9ae; box-shadow: inset 4px 0 5px -3px rgb(60 40 20 / 0.5), 0 1px 2px rgb(40 25 10 / 0.5);
+  font: 400 0.95em/1 var(--schrift-kap); text-align: left;
+}
+.griff:hover, .griff.schwebt { transform: translateX(3px); }
+.griff:active, .griff.gedrueckt { transform: translateX(1px); filter: brightness(0.94); }
+.griff[aria-selected='true'] { width: 8.1rem; background: #fff7dc; color: var(--rote-tinte); box-shadow: inset 4px 0 5px -3px rgb(60 40 20 / 0.5), inset -4px 0 0 var(--rote-tinte), 0 1px 2px rgb(40 25 10 / 0.5); }
+
+/* ================================================================== Listen auf der Lineatur */
+.liste { list-style: none; padding: 0; }
+.eintrag {
+  display: grid; grid-template-columns: auto 1fr auto; column-gap: 0.8rem; align-items: center;
+  width: 100%; min-height: calc(var(--raster) * 2); padding: 0 0.5rem 0 0.3rem;
+  line-height: var(--raster);
+}
+button.eintrag:hover, .eintrag.schwebt { background: var(--wasch); }
+button.eintrag:active, .eintrag.gedrueckt { background: var(--wasch-tief); }
+button.eintrag:focus-visible, .eintrag.fokus { outline-offset: -3px; }
+.siegelpunkt { width: 1.15rem; height: 1.15rem; border-radius: 50%; border: 1.5px solid rgb(85 67 47 / 0.6); }
+.ungelesen .siegelpunkt { border: 0; background: radial-gradient(circle at 38% 32%, #c4473a, #94251a 62%, #66140c); box-shadow: 0 1px 1px rgb(40 10 0 / 0.5); }
+.stempel {
+  /* kleine Schrift: einen Ton dunklere Stempelfarbe, damit sie auch auf dem Schwebe-Ton 4,5 : 1 hält */
+  display: inline-block; padding: 0 0.4em; border: 2.5px double #8c2416; border-radius: 3px;
+  font: 400 0.88em/1.35 var(--schrift-kap); letter-spacing: 0.08em; color: #8c2416;
+  transform: rotate(-4deg); mix-blend-mode: multiply;
+}
+.stempel.moos { border-color: var(--gruene-tinte); color: var(--gruene-tinte); }
+.stempel.ohne-kap { font-family: var(--schrift-titel); }
+
+/* Baupläne: Zeile mit Bild, Text und Handlung, drei Rasterzeilen hoch */
+.plan { display: grid; grid-template-columns: 5.4rem 1fr auto; column-gap: 0.9rem; align-items: center; min-height: calc(var(--raster) * 3); }
+.plan .bild { height: calc(var(--raster) * 3 - 6px); display: grid; place-items: center; }
+.plan .bild img { max-height: 100%; max-width: 100%; filter: drop-shadow(1.5px 2.5px 4px rgb(50 32 10 / 0.35)); }
+.plan h3 { margin: 0; font-size: 1.08em; color: var(--tinte); font-style: normal; font-family: var(--schrift-text); font-weight: 700; }
+.plan h3 .klein { font-weight: 500; font-style: italic; color: var(--tinte-leise); }
+.handlung { display: flex; align-items: center; gap: 0.6rem; justify-content: flex-end; }
+.preis { font-weight: 700; white-space: nowrap; }
+
+/* ================================================================== Formular */
+.feld { display: grid; gap: 0.2rem; }
+.feld > span { font-style: italic; color: var(--tinte-leise); }
+.feld input {
+  width: 100%; height: calc(var(--raster) * 1.5); padding: 0 0.5rem;
+  border: 0; border-bottom: 1.5px solid var(--tinte); border-radius: 0;
+  background: rgb(255 252 240 / 0.8); box-shadow: inset 0 1px 3px rgb(80 55 25 / 0.18);
+  font: 500 1.1em var(--schrift-text); color: var(--tinte); cursor: text;
+}
+.feld input:hover, .feld input.schwebt { background: #fffdf5; }
+.feld input:focus-visible, .feld input.fokus { background: #fffef9; outline: 3px solid var(--fokus); outline-offset: 2px; }
+.reihe { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }
+
+/* Ankreuzfeld: Kästchen mit Tintenkreuz */
+.ankreuzen { display: inline-flex; align-items: center; gap: 0.6rem; min-height: var(--raster); cursor: var(--zeiger-hand); }
+.ankreuzen input {
+  appearance: none; margin: 0; width: 1.25rem; height: 1.25rem; flex: none;
+  border: 1.5px solid var(--tinte); background: rgb(255 252 240 / 0.85); cursor: inherit;
+}
+.ankreuzen input:checked {
+  background: rgb(255 252 240 / 0.85) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M4 4.5 16 15.5M15.5 4 4.5 16' stroke='%232a1f16' stroke-width='2.4' stroke-linecap='round' fill='none'/%3E%3C/svg%3E") center / 100% no-repeat;
+}
+.ankreuzen:hover input, .ankreuzen.schwebt input { background-color: #fffdf3; box-shadow: 0 0 0 3px var(--wasch-tief); }
+.ankreuzen:active input, .ankreuzen.gedrueckt input { background-color: #efe2c0; }
+.ankreuzen input:focus-visible, .ankreuzen.fokus input { outline: 3px solid var(--fokus); outline-offset: 2px; }
+.ankreuzen input:disabled { opacity: 0.5; }
+
+/* ================================================================== Tabelle: Kontobuch */
+.tabelle { width: 100%; border-collapse: collapse; line-height: var(--raster); }
+.tabelle th, .tabelle td { height: var(--raster); padding: 0 0.5rem; text-align: left; border-bottom: 1px solid var(--linie); vertical-align: middle; white-space: nowrap; }
+.tabelle thead th { font: 400 0.9em/var(--raster) var(--schrift-kap); color: var(--tinte-leise); border-bottom: 1.5px solid var(--tinte); }
+.tabelle thead th.ohne-kap { font-family: var(--schrift-titel); }
+.tabelle tbody th { font-weight: 500; }
+.tabelle .spalte { border-left: 3px double var(--rand-rot); }
+.tabelle .zahl { text-align: right; font-variant-numeric: tabular-nums lining-nums; }
+.tabelle .mitte { text-align: center; font-variant-numeric: tabular-nums lining-nums; }
+.tabelle td.null { color: var(--tinte-leise); }
+.tabelle tr.eigen { background: rgb(72 101 42 / 0.12); }
+.tabelle tr.eigen th, .tabelle tr.eigen td { font-weight: 700; }
+.balkenzelle { width: 28%; }
+.balken { display: block; height: 0.65rem; border: 1px solid rgb(42 31 22 / 0.6);
+  background: repeating-linear-gradient(-58deg, rgb(52 30 12 / 0.9) 0 1.1px, transparent 1.1px 3.1px), rgb(170 92 40 / 0.34); }
+tr.eigen .balken { background: repeating-linear-gradient(-58deg, rgb(30 45 12 / 0.9) 0 1.1px, transparent 1.1px 3.1px), rgb(90 130 50 / 0.4); }
+.medaille { display: inline-grid; place-items: center; min-width: 1.45em; height: 1.45em; border-radius: 50%; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums lining-nums; }
+.medaille.gold { background: radial-gradient(circle at 40% 35%, #f6e2a0, #e2bc58); box-shadow: inset 0 0 0 1.2px #6e5010; }
+.medaille.silber { background: radial-gradient(circle at 40% 35%, #f4f2ec, #c9c8c2); box-shadow: inset 0 0 0 1.2px #5e6064; }
+.medaille.bronze { background: radial-gradient(circle at 40% 35%, #f2d2b2, #d29a6a); box-shadow: inset 0 0 0 1.2px #6e4420; }
+
+/* Wertungskarten: kleine Karteikarten, die gewählte mit roter Doppellinie */
+.karten { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 0.7rem; margin-bottom: var(--raster); }
+.karten .liga { font: italic 400 1.08em/var(--raster) var(--schrift-titel); color: var(--rote-tinte); }
+.karte {
+  display: flex; justify-content: space-between; align-items: center; gap: 0.5rem;
+  height: calc(var(--raster) * 2 - 6px); margin: 3px 0; padding: 0 0.6rem;
+  background: rgb(255 251 238 / 0.85); box-shadow: 0 0 0 1px rgb(110 80 40 / 0.45), 0 1px 2px rgb(40 25 10 / 0.3);
+}
+.karte .titel { font-weight: 700; display: flex; align-items: center; gap: 0.3rem; }
+.karte:hover, .karte.schwebt { background: #fffaf0; transform: translateY(-1px); box-shadow: 0 0 0 1px rgb(110 80 40 / 0.55), 0 3px 5px rgb(40 25 10 / 0.3); }
+.karte:active, .karte.gedrueckt { transform: translateY(1px); background: #f3e6c6; }
+.karte[aria-selected='true'] { background: #fffdf6; box-shadow: 0 0 0 3px var(--rote-tinte), 0 0 0 4.5px #fffdf6, 0 0 0 5.5px var(--rote-tinte); }
+.karte.leer { background: rgb(235 225 205 / 0.6); }
+
+/* ================================================================== Dialog mit Porträt */
+.mit-portraet { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 1.4rem; align-items: start; }
+.portraet { position: sticky; top: 0; display: grid; justify-items: center; gap: 0.3rem; text-align: center; padding-top: 0.2rem; }
+.portraet .passepartout {
+  position: relative; padding: 0.5rem; background: #fbf6e8;
+  box-shadow: 0 1px 1.5px rgb(40 25 10 / 0.45), 0 4px 8px rgb(40 25 10 / 0.2);
+  transform: rotate(-1.2deg);
+}
+.portraet .bild {
+  position: relative; width: 9.5rem; height: 11.5rem; overflow: hidden;
+  background: radial-gradient(ellipse at 50% 35%, #f3e7c8, #dcc79a 80%);
+  box-shadow: inset 0 0 0 1px rgb(42 31 22 / 0.7);
+}
+.portraet .bild img { position: absolute; left: 0; bottom: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; }
+/* Fotoecken aus dunklem Papier */
+.portraet .ecke { position: absolute; width: 1.3rem; height: 1.3rem; background: #4b3624; box-shadow: 0 1px 1px rgb(20 10 0 / 0.4); }
+.portraet .ecke.ol { left: -3px; top: -3px; clip-path: polygon(0 0, 100% 0, 0 100%); }
+.portraet .ecke.or { right: -3px; top: -3px; clip-path: polygon(0 0, 100% 0, 100% 100%); }
+.portraet .ecke.ul { left: -3px; bottom: -3px; clip-path: polygon(0 0, 100% 100%, 0 100%); }
+.portraet .ecke.ur { right: -3px; bottom: -3px; clip-path: polygon(100% 0, 100% 100%, 0 100%); }
+.portraet figcaption { line-height: 1.25; margin-top: 0.3rem; }
+.portraet figcaption strong { font: 400 1.25em/1.2 var(--schrift-titel); }
+.portraet figcaption span { font-style: italic; color: var(--tinte-leise); font-size: 0.94em; }
+.angebot { display: grid; grid-template-columns: 7.2rem 1fr auto; column-gap: 0.9rem; align-items: center; min-height: calc(var(--raster) * 3); }
+.bildchen { height: calc(var(--raster) * 3 - 8px); background: #fbf6e8; padding: 3px; box-shadow: 0 0 0 1px rgb(110 80 40 / 0.35), 0 1px 2px rgb(40 25 10 / 0.3); }
+.bildchen img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.angebot .preis-spalte { display: grid; justify-items: end; gap: 0.1rem; }
+
+/* ================================================================== Leiste: Marmorpapier mit Etiketten (aus b.css) */
+.leiste {
+  position: absolute; inset: auto 0 0 0; height: 64px; z-index: 20;
+  display: flex; align-items: center; gap: 9px; padding: 0 12px;
+  background: url('texturen/b-marmor.webp') 0 0 / 300px;
+  border-top: 6px solid transparent;
+  border-image: url('texturen/b-leinen.webp') 40 / 6px 0 0 0 repeat;
+  box-shadow: 0 -3px 7px rgb(30 18 6 / 0.55), inset 0 1px 0 rgb(214 178 96 / 0.9);
+  font-size: 15.5px; line-height: 1.2;
+}
+.leiste-gruppe { display: flex; align-items: center; gap: 3px; flex: none; }
+.leistenknopf, .leiste-feld, .statuszeile {
+  height: 42px; min-width: 42px; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  border: 11px solid transparent;
+  border-image: url('texturen/b-etikett.webp') 62 fill / 11px stretch;
+  filter: var(--schatten-etikett); white-space: nowrap; position: relative;
+  font-weight: 700;
+}
+.leistenknopf { padding: 0 1px; font: 400 17px/1 var(--schrift-kap); }
+.leistenknopf.ohne-kap { font-family: var(--schrift-titel); }
+.leistenknopf:hover:not(:disabled), .leistenknopf.schwebt { transform: translateY(-2px); filter: var(--schatten-etikett-hoch) brightness(1.05); }
+.leistenknopf:active:not(:disabled), .leistenknopf.gedrueckt { transform: translateY(1px); filter: var(--schatten-etikett-flach) brightness(0.9); }
+.leistenknopf[aria-current='page'] { color: var(--rote-tinte); transform: translateY(-4px); }
+.leistenknopf:disabled { filter: grayscale(0.6) opacity(0.72); color: var(--tinte-leise); }
+.leistenknopf.weiter { border-image-source: url('texturen/b-etikett-rot.webp'); color: var(--hell); padding: 0 6px; }
+.leistenknopf.halt { font: italic 600 15.5px/1 var(--schrift-text); color: var(--rote-tinte); padding: 0 4px; }
+.statuszeile { flex: 1; min-width: 0; justify-content: flex-start; padding: 0 8px; font-weight: 500; font-style: italic; }
+.statuszeile span { overflow: hidden; text-overflow: ellipsis; }
+.leiste-feld { padding: 0 4px; font-variant-numeric: tabular-nums lining-nums; }
+.leiste-feld.zweizeilig { flex-direction: column; gap: 0; align-items: flex-start; line-height: 1.12; }
+.leiste-feld.zweizeilig small { font-weight: 500; font-size: 0.8em; }
+.muenze { width: 17px; height: 17px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #f6dc8a, #c9952f 70%); box-shadow: 0 0 0 1px #8a6417; }
+.leiste-feld.tage i { width: 10px; height: 10px; transform: rotate(45deg); margin: 0 1px; border: 1px solid var(--tinte); background: repeating-linear-gradient(-45deg, rgb(52 30 12 / 0.9) 0 1px, transparent 1px 2.5px); }
+.leiste-feld.tage b { margin-left: 5px; }
+.post .zahl {
+  position: absolute; top: -9px; right: -9px; min-width: 20px; height: 20px; border-radius: 10px; padding: 0 4px;
+  display: grid; place-items: center; background: var(--rote-tinte); color: var(--hell); font: 700 12px/1 var(--schrift-text);
+}
+
+/* ================================================================== Mauszeiger im Standbild (die Seite setzt ihn zusätzlich als cursor) */
+.zeiger { position: absolute; z-index: 90; pointer-events: none; width: 40px; filter: drop-shadow(1px 2px 1.5px rgb(40 25 10 / 0.5)); }
+
+/* Messlauf: Text unsichtbar, Hintergrund bleibt (Kontrast gegen den echten Grund unter jeder Zeile) */
+body.ohne-text *, body.ohne-text *::before, body.ohne-text *::after { color: transparent !important; -webkit-text-fill-color: transparent !important; text-shadow: none !important; text-decoration-color: transparent !important; }
+body.ohne-text .zeiger { display: none; }
+
+/* ================================================================== Kleinteile der Proben */
+.kopfzeile { display: grid; grid-template-columns: auto 1fr; column-gap: 1rem; align-items: center; min-height: calc(var(--raster) * 3); margin-bottom: var(--raster); }
+.kopfzeile .bildchen { display: block; }
+.feld + .reihe { margin-top: calc(var(--raster) / 2); }
+.stapel { display: grid; }
+.stapel .einstellung { display: flex; align-items: center; height: calc(var(--raster) * 2); }
+.frage { display: grid; grid-template-columns: auto 1fr auto; column-gap: 0.6rem; align-items: center; min-height: calc(var(--raster) * 3); }
+.frage .pikto { width: 1.5em; height: 1.5em; color: var(--rote-tinte); }
+.liste.ehrungen li { line-height: var(--raster); }
+.leistenknopf .pikto { width: 1.25em; height: 1.25em; }
+
+/* Übersicht ohne Fenster (?fenster=zu); Mauszeiger je Zustand */
+body.fenster-zu .fensterschicht { display: none; }
+body:not(.fenster-zu) .zeiger.nur-zu, body.fenster-zu .zeiger:not(.nur-zu), body.ohne-zeiger .zeiger { display: none; }
+
+/* Fokus auf Marmorpapier: Der blaue Ring allein hat dort nur ≈ 2,3 : 1 (gemessen gegen das Marmorpapier). Hell
+   gesäumt hält er gegen beide Nachbarfarben ≥ 3 : 1. */
+.leiste :focus-visible, .leiste .fokus, .marmor :focus-visible, .marmor .fokus {
+  outline: none;
+  box-shadow: 0 0 0 2px #fff6dc, 0 0 0 5px var(--fokus), 0 0 0 7px #fff6dc;
+}

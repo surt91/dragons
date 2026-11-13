@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Fensterart: Blatt · schmales Fenster (Rückfrage vor „Weiter“)</title>
+<meta name="viewport" content="width=1280">
+<meta name="description" content="Fensterart Blatt (Karteikarte), schmal; Tastaturfokus auf der Hauptaktion">
+<link rel="stylesheet" href="fensterarten.css">
+</head>
+<body data-abdunkeln="an">
+<main class="schirm">
+  <div class="buehne"><img class="raum" src="../raeume-umzeichnen/bilder/stadt-c-s5-gerichtet.webp" alt="Stadt: Markt mit Drachenhändlerin, Läden, Anschlagbrett und Verbandshaus"></div>
+  <div class="fensterschicht">
+    <section class="fenster blatt karteikarte schmal" role="dialog" aria-modal="true" aria-labelledby="titel" data-flaeche="Blatt">
+      <header class="fenster-kopf">
+        <h2 id="titel" class="kap">Weiter?</h2>
+        <button type="button" class="schliessen" aria-label="Schließen (Esc)" title="Schließen (Esc)" data-flaeche="Schließen"><span>×</span></button>
+      </header>
+      
+      <div class="fenster-koerper "><ul class="liste"><li class="frage"><svg class="pikto" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/><circle cx="8.5" cy="14.5" r=".8" fill="currentColor"/><circle cx="12" cy="14.5" r=".8" fill="currentColor"/></svg><span>Der Plan der Jahreszeit ist noch nicht bestätigt.</span><button type="button" class="knopf kap klein " data-flaeche="Etikett rot">Plan der Jahreszeit</button></li></ul></div>
+      <footer class="fenster-fuss"><button type="button" class="knopf kap moos fokus" data-flaeche="Etikett grün"><svg class="pikto" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7"/></svg> Bestätigen, weiter</button><button type="button" class="knopf kap leise " id="trotzdem" data-flaeche="Etikett"><svg class="pikto" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg> Trotzdem weiter</button></footer>
+    </section>
+  </div>
+  <footer class="leiste" aria-label="Leiste">
+    <div class="leiste-gruppe"><button type="button" class="leistenknopf kap" title="Zurück: Übersicht (Esc)" data-flaeche="Leiste"><span aria-hidden="true">◄</span>&nbsp;Übersicht</button></div>
+    <nav class="leiste-gruppe" aria-label="Schnellnavigation"><button type="button" class="leistenknopf" title="Übersicht (Taste 1)" aria-label="Übersicht"><svg class="pikto" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"/><path d="M5 10v10h14V10"/><path d="M9.5 20v-5.5h5V20"/></svg></button><button type="button" class="leistenknopf" title="Stall (Taste 2)" aria-label="Stall"><svg class="pikto" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 20V9l9-5 9 5v11"/><path d="M3 20h18M8 20v-6h8v6M8 14l8 6M16 14l-8 6"/></svg></button><button type="button" class="leistenknopf" title="Bruthaus (Taste 3)" aria-label="Bruthaus"><svg class="pikto" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c-3.9 0-7 6-7 11a7 7 0 0 0 14 0c0-5-3.1-11-7-11Z"/><path d="M8 13.5l2 1.5 2-2 2 2 2-1.5"/></svg></button><button type="button" class="leistenknopf" title="Labor (Taste 4)" aria-label="Labor"><svg class="pikto" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 3h5M10.5 3v6L5.2 18.2A1.9 1.9 0 0 0 6.9 21h10.2a1.9 1.9 0 0 0 1.7-2.8L13.5 9V3"/><path d="M7.4 15h9.2"/></svg></button><button type="button" class="leistenknopf" title="Kontor (Taste 5)" aria-label="Kontor"><svg class="pikto" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5Z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/><path d="M8 7h8M8 10.5h6"/></svg></button><button type="button" class="leistenknopf" aria-current="page" title="Stadt (Taste 6)" aria-label="Stadt"><svg class="pikto" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v16M7 20h10M5 7h14"/><path d="M5 7 2.5 13a2.6 2.6 0 0 0 5 0L5 7ZM19 7l-2.5 6a2.6 2.6 0 0 0 5 0L19 7Z"/><circle cx="12" cy="4" r="1"/></svg></button></nav>
+    <div class="statuszeile" aria-hidden="true" data-flaeche="Leiste"><span data-zu="Klicke auf einen Stand oder das Anschlagbrett.">Klicke auf einen Stand oder das Anschlagbrett.</span></div>
+    <div class="leiste-gruppe">
+      <button type="button" class="leistenknopf halt" title="Noch offen: Plan der Jahreszeit – Taste A" aria-label="Noch offen: Plan der Jahreszeit" data-flaeche="Leiste"><span aria-hidden="true">⚑</span></button>
+      <span class="leiste-feld" title="Gold in der Truhe" data-flaeche="Leiste"><span class="muenze" aria-hidden="true"></span>&nbsp;2.349</span>
+      <span class="leiste-feld zweizeilig" title="Datum und Jahreszeit" data-flaeche="Leiste"><span>❀ Frühling</span><small>Woche 1 · Jahr 8</small></span>
+      <button type="button" class="leiste-feld tage" title="Besondere Tage: noch 3" data-flaeche="Leiste"><i></i><i></i><i></i><b>3</b></button>
+      <button type="button" class="leistenknopf post" title="Post: 154 ungelesen" aria-label="Post"><svg class="pikto" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="1.5"/><path d="m3.5 7 8.5 7 8.5-7"/></svg><span class="zahl" data-flaeche="Etikett rot">154</span></button>
+      <button type="button" class="leistenknopf weiter kap" data-flaeche="Etikett rot (Leiste)"><svg class="pikto" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg> Weiter</button>
+      <button type="button" class="leistenknopf ohne-kap" title="Nur eine Woche" data-flaeche="Leiste">+1</button>
+      <button type="button" class="leistenknopf" title="Menü" aria-label="Menü"><svg class="pikto" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/></svg></button>
+    </div>
+  </footer>
+  <img class="zeiger" src="texturen/zeiger-feder-dunkel-klein.png" alt="" data-auf="#titel" data-stelle="1.6,0.4" data-hotspot="1,1">
+</main>
+<script>
+const p = new URLSearchParams(location.search);
+if (p.get('abdunkeln') === 'aus') document.body.dataset.abdunkeln = 'aus';
+if (p.get('schrift')) document.documentElement.dataset.schrift = p.get('schrift');
+if (p.has('ohne-text')) document.body.classList.add('ohne-text');
+if (p.get('fenster') === 'zu') {
+  document.body.classList.add('fenster-zu');
+  for (const s of document.querySelectorAll('.statuszeile [data-zu]')) s.textContent = s.dataset.zu;
+}
+if (p.get('zeiger') === 'aus') document.body.classList.add('ohne-zeiger');
+
+/* Zettel unter das Info-Zeichen legen (wie Info.svelte: darunter, sonst darüber; innerhalb der Bühne) */
+function zettel() {
+  for (const z of document.querySelectorAll('.zettel[data-fuer]')) {
+    const k = document.getElementById(z.dataset.fuer);
+    if (!k || !z.offsetParent) continue;
+    const bezug = z.offsetParent.getBoundingClientRect();
+    const r = k.getBoundingClientRect(), zr = z.getBoundingClientRect();
+    const links = Math.max(8, Math.min(r.left - bezug.left - 14, bezug.width - zr.width - 8));
+    let oben = r.bottom - bezug.top + 8;
+    if (oben + zr.height > bezug.height - 8) oben = r.top - bezug.top - 8 - zr.height;
+    z.style.left = links + 'px'; z.style.top = oben + 'px';
+    z.style.setProperty('--pfeil', Math.max(10, r.left - bezug.left - links + r.width / 2 - 7) + 'px');
+  }
+}
+/* Mauszeiger im Standbild auf sein Ziel setzen (Spitze = Hotspot des Bildes) */
+function zeiger() {
+  for (const z of document.querySelectorAll('.zeiger[data-auf]')) {
+    const ziel = document.querySelector(z.dataset.auf);
+    if (!ziel || !z.offsetParent) continue;
+    const r = ziel.getBoundingClientRect(), s = z.offsetParent.getBoundingClientRect();
+    const [fx, fy] = (z.dataset.stelle || '0.5,0.5').split(',').map(Number);
+    const [hx, hy] = (z.dataset.hotspot || '4,2').split(',').map(Number);
+    z.style.left = (r.left - s.left + fx * r.width - hx) + 'px';
+    z.style.top = (r.top - s.top + fy * r.height - hy) + 'px';
+  }
+}
+function messen() {
+  const aus = { texte: [], fenster: [] };
+  const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  let n;
+  while ((n = w.nextNode())) {
+    if (!n.data.trim()) continue;
+    const el = n.parentElement;
+    if (el.closest('script, style, .zeiger, .unsichtbar, [aria-hidden="true"]:not(.statuszeile)')) continue;
+    const cs = getComputedStyle(el);
+    if (cs.visibility !== 'visible') continue;
+    let alpha = 1;
+    for (let a = el; a && a !== document.documentElement; a = a.parentElement) {
+      const s = getComputedStyle(a);
+      alpha *= +s.opacity;
+      const m = /opacity\(([\d.]+)\)/.exec(s.filter);
+      if (m) alpha *= +m[1];
+    }
+    const r = document.createRange();
+    r.selectNodeContents(n);
+    // sichtbarer Ausschnitt: an allen scrollenden oder abschneidenden Vorfahren beschneiden
+    let clip = { l: 0, t: 0, r: innerWidth, b: innerHeight };
+    for (let a = el; a && a !== document.body; a = a.parentElement) {
+      const s = getComputedStyle(a);
+      if (s.overflowX !== 'visible' || s.overflowY !== 'visible') {
+        const c = a.getBoundingClientRect();
+        clip = { l: Math.max(clip.l, c.left), t: Math.max(clip.t, c.top), r: Math.min(clip.r, c.right), b: Math.min(clip.b, c.bottom) };
+      }
+    }
+    for (const q0 of r.getClientRects()) {
+      const l = Math.max(q0.left, clip.l), o = Math.max(q0.top, clip.t), re = Math.min(q0.right, clip.r), u = Math.min(q0.bottom, clip.b);
+      if (re - l < 3 || u - o < 0.8 * q0.height || q0.height < 6) continue;   // nur Zeilen, die fast ganz zu sehen sind
+      const q = { left: l, top: o, width: re - l, height: u - o };
+      const cx = q.left + q.width / 2, cy = q.top + q.height / 2;
+      if (cx < 0 || cy < 0 || cx > innerWidth || cy > innerHeight) continue;
+      const hit = document.elementFromPoint(cx, cy);
+      if (!hit || !(hit === el || el.contains(hit) || hit.contains(el))) continue;
+      aus.texte.push({ text: n.data.trim().slice(0, 48), x: q.left, y: q.top, b: q.width, h: q.height, farbe: cs.color, alpha,
+        groesse: parseFloat(cs.fontSize), gewicht: +cs.fontWeight, kursiv: cs.fontStyle === 'italic',
+        schrift: cs.fontFamily.split(',')[0].replace(/['"]/g, ''),
+        flaeche: el.closest('[data-flaeche]')?.dataset.flaeche ?? 'Bühne', gesperrt: !!el.closest(':disabled') });
+    }
+  }
+  for (const f of document.querySelectorAll('.fenster')) {
+    const k = f.querySelector('.fenster-koerper'), r = f.getBoundingClientRect();
+    if (!r.width) continue;
+    aus.fenster.push({ flaeche: f.dataset.flaeche, klasse: f.className, breite: Math.round(r.width), hoehe: Math.round(r.height),
+      koerper: k ? { breite: k.clientWidth, sichtbar: k.clientHeight, inhalt: k.scrollHeight } : null });
+  }
+  return aus;
+}
+document.fonts.ready.then(() => {
+  if (p.get('scroll') === 'ende') {
+    for (const k of document.querySelectorAll('.fenster-koerper')) k.scrollTop = k.scrollHeight;
+    for (const z of document.querySelectorAll('.zettel')) z.remove();   // wie in der App: Scrollen schließt den Zettel
+  }
+  zettel(); zeiger();
+  document.body.dataset.fertig = 'ja';
+});
+</script>
+</body>
+</html>

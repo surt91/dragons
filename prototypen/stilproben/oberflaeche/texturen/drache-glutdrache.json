@@ -1,0 +1,11 @@
+{
+  "zweck": "Bildchen eines Drachen in Listen der Proben (Platzhalter für DrachenBild der App)",
+  "quelle": "prototypen/spikes/papierdrache/aufnahmen/einfaerbung.jpg",
+  "ausschnitt": [
+    950,
+    520,
+    1460,
+    825
+  ],
+  "erzeugt": "Ausschnitt, keine Generierung"
+}

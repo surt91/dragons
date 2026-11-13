@@ -1,0 +1,1495 @@
+{
+  "quelle": "packages/app/public/spielstaende/jahr-8-fruehling.json",
+  "gestuet": "Aschenhorst",
+  "gold": "2.349",
+  "tage": {
+    "uebrig": 3,
+    "gesamt": 3
+  },
+  "halt": [
+    "Plan der Jahreszeit"
+  ],
+  "datum": {
+    "jahreszeit": "Frühling",
+    "woche": 1,
+    "jahr": 8,
+    "text": "Jahr 8, Woche 1 · Frühling"
+  },
+  "ungelesen": 154,
+  "post": [
+    {
+      "id": "B168-2",
+      "art": "zeitraum",
+      "artName": "Bericht",
+      "betreff": "Bericht zur Woche 24, Jahr 7",
+      "absender": "Stallbursche Jost",
+      "gelesen": false,
+      "datum": "Jahr 8, Woche 1 · Frühling",
+      "datumKurz": "Jahr 8, Woche 1",
+      "absaetze": [
+        {
+          "art": "liste",
+          "kopf": "Das ist passiert:",
+          "punkte": [
+            "Jahreswertung: Ehrung in 2 Wertungen, 320 Gold.",
+            "Jahr 8 beginnt. Verbandsgebühr für 5 Zuchttiere und 6 Tiere im Zuchtbuch: 165 Gold.",
+            "Der Händler bietet 4 neue Tiere an."
+          ]
+        },
+        {
+          "art": "absatz",
+          "zeilen": [
+            "Deine Zuwendung in jeder Woche: Xaver (gepflegt); Ysop (gespielt); Zinnober (gepflegt); Brösel (gespielt); Docht (gespielt)."
+          ]
+        },
+        {
+          "art": "absatz",
+          "zeilen": [
+            "Ausgaben: 292 Gold (Futter 87, Unterhalt 20, Personal 20, Verband 165). In der Truhe: 2349 Gold."
+          ]
+        },
+        {
+          "art": "liste",
+          "kopf": "Jetzt steht an:",
+          "punkte": [
+            "Jahr 8 beginnt mit dem Frühling. Wem widmest du dich in dieser Jahreszeit? Dazu stehen 3 besondere Tage bereit."
+          ]
+        },
+        {
+          "art": "absatz",
+          "zeilen": [
+            "Im Stall: 5 von 5 Boxen belegt."
+          ]
+        }
+      ],
+      "folgen": []
+    },
+    {
+      "id": "B168-1",
+      "art": "verband",
+      "artName": "Verband",
+      "betreff": "Jahresbeitrag für Jahr 8",
+      "absender": "Verband der Drachenzüchter",
+      "gelesen": false,
+      "datum": "Jahr 8, Woche 1 · Frühling",
+      "datumKurz": "Jahr 8, Woche 1",
+      "absaetze": [
+        {
+          "art": "absatz",
+          "zeilen": [
+            "Für 5 Zuchttiere im Gestüt und 6 eingetragene Tiere bei Haltern berechnen wir 165 Gold (15 Gold je Tier). Ruheständler sind beitragsfrei."
+          ]
+        },
+        {
+          "art": "absatz",
+          "zeilen": [
+            "Mit züchterischem Gruß",
+            "Verband der Drachenzüchter"
+          ]
+        }
+      ],
+      "folgen": []
+    },
+    {
+      "id": "B167-3",
+      "art": "ehrung",
+      "artName": "Ehrung",
+      "betreff": "Jahreswertung der Gestüte, Jahr 7",
+      "absender": "Verband der Drachenzüchter",
+      "gelesen": false,
+      "datum": "Jahr 7, Woche 24 · Winter",
+      "datumKurz": "Jahr 7, Woche 24",
+      "absaetze": [
+        {
+          "art": "liste",
+          "kopf": "Der Verband ehrt die besten Gestüte des Jahres 7:",
+          "punkte": [
+            "Dorfliga Schau: 1. Aschenhorst (31), 2. Zucht Dornenhag (25), 3. Gestüt Nebelmoor (19)",
+            "Dorfliga Rennen: 1. Zwinger Kaltfurt (25), 2. Gestüt Nebelmoor (23), 3. Hof Wolkenweid (12)",
+            "Regionalliga Schau: 1. Haus Ammerland (23), 2. Zwinger Kaltfurt (19), 3. Aschenhorst (18)",
+            "Regionalliga Rennen: 1. Zwinger Kaltfurt (31), 2. Gestüt Nebelmoor (15), 3. Hof Wolkenweid (13)",
+            "Königliche Liga Schau: 1. Haus Ammerland (26), 2. Gestüt Silberquell (23), 3. Zwinger Kaltfurt (21)",
+            "Königliche Liga Rennen: 1. Haus Ammerland (22), 2. Gestüt Nebelmoor (19), 3. Zwinger Kaltfurt (16)"
+          ]
+        },
+        {
+          "art": "liste",
+          "kopf": "Herzlichen Glückwunsch! Ihr Gestüt wird geehrt:",
+          "punkte": [
+            "Gestüt des Jahres – Dorfliga Schau (31 Punkte): 200 Gold, kein Ruf mehr",
+            "3. Platz Regionalliga Schau (18 Punkte): 120 Gold"
+          ]
+        },
+        {
+          "art": "absatz",
+          "zeilen": [
+            "Die Dorfliga macht ein Gestüt nur bis Ruf 25 bekannter – mehr Ruf bringt erst die Regionalliga."
+          ]
+        }
+      ],
+      "folgen": []
+    },
+    {
+      "id": "B167-2",
+      "art": "zeitraum",
+      "artName": "Bericht",
+      "betreff": "Bericht zur Woche 23, Jahr 7",
+      "absender": "Stallbursche Jost",
+      "gelesen": false,
+      "datum": "Jahr 7, Woche 24 · Winter",
+      "datumKurz": "Jahr 7, Woche 24",
+      "absaetze": [
+        {
+          "art": "liste",
+          "kopf": "Das ist passiert:",
+          "punkte": [
+            "Schauvorbereitung mit Zinnober für den Festtag „Wintersonnwende“.",
+            "Docht und du: Bindungsstufe „Verbunden“ erreicht."
+          ]
+        },
+        {
+          "art": "absatz",
+          "zeilen": [
+            "Deine Zuwendung in jeder Woche: Xaver (gepflegt); Ysop (gespielt); Zinnober (gepflegt); Brösel (gespielt); Docht (gespielt)."
+          ]
+        },
+        {
+          "art": "absatz",
+          "zeilen": [
+            "Ausgaben: 117 Gold (Futter 77, Unterhalt 20, Personal 20). In der Truhe: 2321 Gold."
+          ]
+        },
+        {
+          "art": "liste",
+          "kopf": "Jetzt steht an:",
+          "punkte": [
+            "Docht und du: Verbunden."
+          ]
+        },
+        {
+          "art": "absatz",
+          "zeilen": [
+            "Im Stall: 5 von 5 Boxen belegt."
+          ]
+        }
+      ],
+      "folgen": []
+    },
+    {
+      "id": "B167-1",
+      "art": "bindungsmoment",
+      "artName": "Bindungsmoment",
+      "betreff": "Docht und du: Verbunden",
+      "absender": "Aus dem Lebensbuch",
+      "gelesen": false,
+      "datum": "Jahr 7, Woche 24 · Winter",
+      "datumKurz": "Jahr 7, Woche 24",
+      "absaetze": [
+        {
+          "art": "absatz",
+          "zeilen": [
+            "Docht hat sich lange Zeit gelassen. Heute kommt er zum ersten Mal von selbst zu dir, als du den Stall betrittst, und legt den Kopf ganz vorsichtig in deine Hände. Du hältst still, bis er die Augen schließt."
+          ]
+        },
+        {
+          "art": "absatz",
+          "zeilen": [
+            "Neu: Sobald Docht erwachsen ist, kannst du ihn reiten und auf Ausflügen weitere Ziele erreichen: Wolkenkamm und Nebelinseln."
+          ]
+        }
+      ],
+      "folgen": []
+    },
+    {
+      "id": "B166-2",
+      "art": "zeitraum",
+      "artName": "Bericht",
+      "betreff": "Bericht zur Woche 22, Jahr 7",
+      "absender": "Stallbursche Jost",
+      "gelesen": false,
+      "datum": "Jahr 7, Woche 23 · Winter",
+      "datumKurz": "Jahr 7, Woche 23",
+      "absaetze": [
+        {
+          "art": "liste",
+          "kopf": "Das ist passiert:",
+          "punkte": [
+            "Ysop und du: Bindungsstufe „Seelenband“ erreicht.",
+            "Lieblingsbeschäftigung von Docht: Schwimmen."
+          ]
+        },
+        {
+          "art": "absatz",
+          "zeilen": [
+            "Deine Zuwendung in jeder Woche: Xaver (gepflegt); Ysop (gespielt); Zinnober (gepflegt); Brösel (gespielt); Docht (gespielt)."
+          ]
+        },
+        {
+          "art": "absatz",
+          "zeilen": [
+            "Ausgaben: 112 Gold (Futter 72, Unterhalt 20, Personal 20). In der Truhe: 2098 Gold."
+          ]
+        },
+        {
+          "art": "liste",
+          "kopf": "Jetzt steht an:",
+          "punkte": [
+            "Festtag – Wintersonnwende: Schau und Rennen in allen drei Ligen. Wen nennst du, wen führst du selbst?"
+          ]
+        },
+        {
+          "art": "absatz",
+          "zeilen": [
+            "Im Stall: 5 von 5 Boxen belegt."
+          ]
+        }
+      ],
+      "folgen": []
+    },
+    {
+      "id": "B166-1",
+      "art": "einladung",
+      "artName": "Einladung",
+      "betreff": "Einladung: Wintersonnwende",
+      "absender": "Festkomitee Wintersonnwende",
+      "gelesen": false,
+      "datum": "Jahr 7, Woche 23 · Winter",
+      "datumKurz": "Jahr 7, Woche 23",
+      "absaetze": [
+        {
+          "art": "liste",
+          "kopf": "Diese Woche ist das Wintersonnwende. Es gibt:",
+          "punkte": [
+            "Dorfliga: Dorfschau (offene Klasse) und Dorfrennen (Langstrecke); Startgebühr 15 Gold, Preisgelder 190 / 110 / 70 Gold – bringt Ihrem Gestüt keinen Ruf mehr (nur bis Ruf 25)",
+            "Regionalliga: Regionalschau (offene Klasse) und Regionalrennen (Langstrecke); Startgebühr 40 Gold, Preisgelder 320 / 190 / 110 Gold",
+            "Königliche Liga: Königliche Schau (offene Klasse) und Königliches Rennen (Langstrecke); Startgebühr 70 Gold, Preisgelder 480 / 290 / 170 Gold (startberechtigt ab Ruf 60)"
+          ]
+        },
+        {
+          "art": "absatz",
+          "zeilen": [
+            "Jedes Gestüt darf bis zu 3 Drachen nennen, jeden einmal. Einen davon führen Sie selbst, die übrigen Ihr Personal. Ruf gibt es je Festtag einmal, für den besten Platz Ihres Gestüts."
+          ]
+        }
+      ],
+      "folgen": []
+    },
+    {
+      "id": "B165-1",
+      "art": "zeitraum",
+      "artName": "Bericht",
+      "betreff": "Bericht für die Wochen 20–21, Jahr 7",
+      "absender": "Stallbursche Jost",
+      "gelesen": false,
+      "datum": "Jahr 7, Woche 22 · Winter",
+      "datumKurz": "Jahr 7, Woche 22",
+      "absaetze": [
+        {
+          "art": "liste",
+          "kopf": "Das ist passiert:",
+          "punkte": [
+            "Woche 20: Schauvorbereitung mit Xaver für den Festtag „Lichterfest“.",
+            "Woche 20: Sternchen und du: Bindungsstufe „Seelenband“ erreicht.",
+            "Woche 21: Docht mag Erze und Kristalle nicht.",
+            "Woche 21: Docht vom Aschenhorst ist jetzt Jungdrache.",
+            "Woche 21: Docht vom Aschenhorst verlässt das Nest und zieht in die Kinderstube.",
+            "Woche 21: Der Händler bietet 3 neue Tiere an."
+          ]
+        },
+        {
+          "art": "absatz",
+          "zeilen": [
+            "Deine Zuwendung in jeder Woche: Sternchen (gespielt); Xaver (gepflegt); Ysop (gespielt); Brösel (gespielt); Docht (gespielt)."
+          ]
+        },
+        {
+          "art": "absatz",
+          "zeilen": [
+            "Ausgaben: 228 Gold (Futter 148, Unterhalt 40, Personal 40). In der Truhe: 2210 Gold."
+          ]
+        },
+        {
+          "art": "liste",
+          "kopf": "Jetzt steht an:",
+          "punkte": [
+            "Docht ist jetzt ein Jungdrache und verlässt das Nest."
+          ]
+        },
+        {
+          "art": "absatz",
+          "zeilen": [
+            "Im Stall: 5 von 5 Boxen belegt."
+          ]
+        }
+      ],
+      "folgen": []
+    },
+    {
+      "id": "B163-5",
+      "art": "urkunde",
+      "artName": "Urkunde",
+      "betreff": "Urkunde: Farbschlag „Aschenhorster hell“",
+      "absender": "Verband der Drachenzüchter",
+      "gelesen": false,
+      "datum": "Jahr 7, Woche 20 · Winter",
+      "datumKurz": "Jahr 7, Woche 20",
+      "absaetze": [
+        {
+          "art": "absatz",
+          "zeilen": [
+            "Der Verband der Drachenzüchter erkennt den Farbschlag „Aschenhorster hell“ des Funkendraches an (Melanin: hell, reinerbig), gezüchtet vom Gestüt Aschenhorst."
+          ]
+        },
+        {
+          "art": "absatz",
+          "zeilen": [
+            "Begründet mit Zinnober vom Aschenhorst, Rauchfang vom Aschenhorst, Docht vom Aschenhorst."
+          ]
+        },
+        {
+          "art": "absatz",
+          "zeilen": [
+            "Der Farbschlag steht ab heute auf der Standardtafel. Ihr Ruf steigt um 10."
+          ]
+        }
+      ],
+      "folgen": []
+    },
+    {
+      "id": "B163-4",
+      "art": "zeitraum",
+      "artName": "Bericht",
+      "betreff": "Bericht zur Woche 19, Jahr 7",
+      "absender": "Stallbursche Jost",
+      "gelesen": false,
+      "datum": "Jahr 7, Woche 20 · Winter",
+      "datumKurz": "Jahr 7, Woche 20",
+      "absaetze": [
+        {
+          "art": "liste",
+          "kopf": "Das ist passiert:",
+          "punkte": [
+            "Brutpflege am Ei von Ysop.",
+            "Brösel vom Aschenhorst ist jetzt zuchtreif.",
+            "Im Bruthaus ist ein Männchen geschlüpft (AS-372). Es wartet auf seinen Namen.",
+            "Schlupfbrief von Imker Bode: Sturmwind vom Aschenhorst ist geschlüpft.",
+            "Zuchtnotizbuch: neuer Genotyp für Zinnober vom Aschenhorst erschlossen."
+          ]
+        },
+        {
+          "art": "absatz",
+          "zeilen": [
+            "Deine Zuwendung in jeder Woche: Xaver (gepflegt); Ysop (gespielt); Zinnober (gepflegt); Brösel (gespielt, gepflegt)."
+          ]
+        },
+        {
+          "art": "absatz",
+          "zeilen": [
+            "Ausgaben: 117 Gold (Futter 80, Unterhalt 17, Personal 20). In der Truhe: 2143 Gold."
+          ]
+        },
+        {
+          "art": "liste",
+          "kopf": "Jetzt steht an:",
+          "punkte": [
+            "Im Bruthaus ist ein Männchen geschlüpft (AS-372). Es wartet auf seinen Namen.",
+            "Schlüpfling AS-372 braucht einen Namen.",
+            "Schlupfbrief: Sturmwind vom Aschenhorst – ins Zuchtbuch eintragen?",
+            "Brösel ist jetzt zuchtreif.",
+            "Farbschlag „hell“ (Melanin) scheint anmeldbar.",
+            "Festtag – Lichterfest: Schau und Rennen in allen drei Ligen. Wen nennst du, wen führst du selbst?"
+          ]
+        },
+        {
+          "art": "absatz",
+          "zeilen": [
+            "Im Stall: 5 von 5 Boxen belegt."
+          ]
+        }
+      ],
+      "folgen": []
+    },
+    {
+      "id": "B163-3",
+      "art": "einladung",
+      "artName": "Einladung",
+      "betreff": "Einladung: Lichterfest",
+      "absender": "Festkomitee Lichterfest",
+      "gelesen": false,
+      "datum": "Jahr 7, Woche 20 · Winter",
+      "datumKurz": "Jahr 7, Woche 20",
+      "absaetze": [
+        {
+          "art": "liste",
+          "kopf": "Diese Woche ist das Lichterfest. Es gibt:",
+          "punkte": [
+            "Dorfliga: Dorfschau in den Artklassen (Funkendrache, Glutdrache, Wyvern) und Dorfrennen (Sprint); Startgebühr 15 Gold, Preisgelder 190 / 110 / 70 Gold – bringt Ihrem Gestüt keinen Ruf mehr (nur bis Ruf 25)",
+            "Regionalliga: Regionalschau in den Artklassen (Funkendrache, Glutdrache, Wyvern) und Regionalrennen (Sprint); Startgebühr 40 Gold, Preisgelder 320 / 190 / 110 Gold",
+            "Königliche Liga: Königliche Schau in den Artklassen (Funkendrache, Glutdrache, Wyvern) und Königliches Rennen (Sprint); Startgebühr 70 Gold, Preisgelder 480 / 290 / 170 Gold (startberechtigt ab Ruf 60)"
+          ]
+        },
+        {
+          "art": "absatz",
+          "zeilen": [
+            "Jedes Gestüt darf bis zu 3 Drachen nennen, jeden einmal. Einen davon führen Sie selbst, die übrigen Ihr Personal. Ruf gibt es je Festtag einmal, für den besten Platz Ihres Gestüts. In den Artklassen tritt jeder Drache gegen seine eigene Art an; Mischlinge starten nur in der offenen Klasse."
+          ]
+        }
+      ],
+      "folgen": []
+    },
+    {
+      "id": "B163-2",
+      "art": "schlupfbrief",
+      "artName": "Schlupfbrief",
+      "betreff": "Sturmwind ist geschlüpft",
+      "absender": "Imker Bode",
+      "gelesen": false,
+      "datum": "Jahr 7, Woche 20 · Winter",
+      "datumKurz": "Jahr 7, Woche 20",
+      "absaetze": [
+        {
+          "art": "absatz",
+          "zeilen": [
+            "Liebe Züchterin, lieber Züchter,"
+          ]
+        },
+        {
+          "art": "absatz",
+          "zeilen": [
+            "aus dem Ei von Ysop und Zinnober ist ein Männchen geschlüpft! Ich nenne ihn Sturmwind – mit Ihrem Zwingernamen also Sturmwind vom Aschenhorst (AS-371)."
+          ]
+        },
+        {
+          "art": "absatz",
+          "zeilen": [
+            "Anbei ein Bild. Hält Bienen und Drachen und führt beide gern auf dem Markt vor."
+          ]
+        },
+        {
+          "art": "absatz",
+          "zeilen": [
+            "Herzliche Grüße aus Lindenau",
+            "Imker Bode"
+          ]
+        }
+      ],
+      "folgen": []
+    }
+  ],
+  "urkunde": {
+    "id": "B163-5",
+    "art": "urkunde",
+    "artName": "Urkunde",
+    "betreff": "Urkunde: Farbschlag „Aschenhorster hell“",
+    "absender": "Verband der Drachenzüchter",
+    "gelesen": false,
+    "datum": "Jahr 7, Woche 20 · Winter",
+    "datumKurz": "Jahr 7, Woche 20",
+    "absaetze": [
+      {
+        "art": "absatz",
+        "zeilen": [
+          "Der Verband der Drachenzüchter erkennt den Farbschlag „Aschenhorster hell“ des Funkendraches an (Melanin: hell, reinerbig), gezüchtet vom Gestüt Aschenhorst."
+        ]
+      },
+      {
+        "art": "absatz",
+        "zeilen": [
+          "Begründet mit Zinnober vom Aschenhorst, Rauchfang vom Aschenhorst, Docht vom Aschenhorst."
+        ]
+      },
+      {
+        "art": "absatz",
+        "zeilen": [
+          "Der Farbschlag steht ab heute auf der Standardtafel. Ihr Ruf steigt um 10."
+        ]
+      }
+    ],
+    "folgen": []
+  },
+  "ehrung": {
+    "id": "B167-3",
+    "art": "ehrung",
+    "artName": "Ehrung",
+    "betreff": "Jahreswertung der Gestüte, Jahr 7",
+    "absender": "Verband der Drachenzüchter",
+    "gelesen": false,
+    "datum": "Jahr 7, Woche 24 · Winter",
+    "datumKurz": "Jahr 7, Woche 24",
+    "absaetze": [
+      {
+        "art": "liste",
+        "kopf": "Der Verband ehrt die besten Gestüte des Jahres 7:",
+        "punkte": [
+          "Dorfliga Schau: 1. Aschenhorst (31), 2. Zucht Dornenhag (25), 3. Gestüt Nebelmoor (19)",
+          "Dorfliga Rennen: 1. Zwinger Kaltfurt (25), 2. Gestüt Nebelmoor (23), 3. Hof Wolkenweid (12)",
+          "Regionalliga Schau: 1. Haus Ammerland (23), 2. Zwinger Kaltfurt (19), 3. Aschenhorst (18)",
+          "Regionalliga Rennen: 1. Zwinger Kaltfurt (31), 2. Gestüt Nebelmoor (15), 3. Hof Wolkenweid (13)",
+          "Königliche Liga Schau: 1. Haus Ammerland (26), 2. Gestüt Silberquell (23), 3. Zwinger Kaltfurt (21)",
+          "Königliche Liga Rennen: 1. Haus Ammerland (22), 2. Gestüt Nebelmoor (19), 3. Zwinger Kaltfurt (16)"
+        ]
+      },
+      {
+        "art": "liste",
+        "kopf": "Herzlichen Glückwunsch! Ihr Gestüt wird geehrt:",
+        "punkte": [
+          "Gestüt des Jahres – Dorfliga Schau (31 Punkte): 200 Gold, kein Ruf mehr",
+          "3. Platz Regionalliga Schau (18 Punkte): 120 Gold"
+        ]
+      },
+      {
+        "art": "absatz",
+        "zeilen": [
+          "Die Dorfliga macht ein Gestüt nur bis Ruf 25 bekannter – mehr Ruf bringt erst die Regionalliga."
+        ]
+      }
+    ],
+    "folgen": []
+  },
+  "einladung": {
+    "id": "B166-1",
+    "art": "einladung",
+    "artName": "Einladung",
+    "betreff": "Einladung: Wintersonnwende",
+    "absender": "Festkomitee Wintersonnwende",
+    "gelesen": false,
+    "datum": "Jahr 7, Woche 23 · Winter",
+    "datumKurz": "Jahr 7, Woche 23",
+    "absaetze": [
+      {
+        "art": "liste",
+        "kopf": "Diese Woche ist das Wintersonnwende. Es gibt:",
+        "punkte": [
+          "Dorfliga: Dorfschau (offene Klasse) und Dorfrennen (Langstrecke); Startgebühr 15 Gold, Preisgelder 190 / 110 / 70 Gold – bringt Ihrem Gestüt keinen Ruf mehr (nur bis Ruf 25)",
+          "Regionalliga: Regionalschau (offene Klasse) und Regionalrennen (Langstrecke); Startgebühr 40 Gold, Preisgelder 320 / 190 / 110 Gold",
+          "Königliche Liga: Königliche Schau (offene Klasse) und Königliches Rennen (Langstrecke); Startgebühr 70 Gold, Preisgelder 480 / 290 / 170 Gold (startberechtigt ab Ruf 60)"
+        ]
+      },
+      {
+        "art": "absatz",
+        "zeilen": [
+          "Jedes Gestüt darf bis zu 3 Drachen nennen, jeden einmal. Einen davon führen Sie selbst, die übrigen Ihr Personal. Ruf gibt es je Festtag einmal, für den besten Platz Ihres Gestüts."
+        ]
+      }
+    ],
+    "folgen": []
+  },
+  "halterbrief": {
+    "id": "B152-1",
+    "art": "halterbrief",
+    "artName": "Halterbrief",
+    "betreff": "Vesper: 3. Platz!",
+    "absender": "Kapitänin Wiebke Strand",
+    "gelesen": false,
+    "datum": "Jahr 7, Woche 9 · Sommer",
+    "datumKurz": "Jahr 7, Woche 9",
+    "absaetze": [
+      {
+        "art": "absatz",
+        "zeilen": [
+          "Liebe Züchterin, lieber Züchter,"
+        ]
+      },
+      {
+        "art": "absatz",
+        "zeilen": [
+          "stellen Sie sich vor: Vesper vom Aschenhorst hat den 3. Platz in der Dorfrennen beim Mittsommerfest geholt! Alle haben gefragt, aus welcher Zucht sie stammt."
+        ]
+      },
+      {
+        "art": "absatz",
+        "zeilen": [
+          "Herzliche Grüße aus Salzhafen",
+          "Kapitänin Wiebke Strand"
+        ]
+      }
+    ],
+    "folgen": []
+  },
+  "gebaeude": [
+    {
+      "id": "stall",
+      "name": "Stall",
+      "stufe": 2,
+      "hoechsteStufe": 3,
+      "stufenName": "Fachwerkstall",
+      "naechste": {
+        "name": "Steinstall",
+        "beschreibung": "Acht Boxen in einem Steinbau mit Türmchen.",
+        "preis": "3.600 Gold"
+      },
+      "grund": "Dir fehlen 1251 Gold."
+    },
+    {
+      "id": "bruthaus",
+      "name": "Bruthaus",
+      "stufe": 2,
+      "hoechsteStufe": 3,
+      "stufenName": "Bruthaus",
+      "naechste": {
+        "name": "Brutgewölbe",
+        "beschreibung": "Sechs Nester unter warmem Gewölbe und zwei Plätze in der Kinderstube.",
+        "preis": "1.800 Gold"
+      },
+      "grund": null
+    },
+    {
+      "id": "labor",
+      "name": "Labor",
+      "stufe": 2,
+      "hoechsteStufe": 3,
+      "stufenName": "Werkstatt",
+      "naechste": {
+        "name": "Turmlabor",
+        "beschreibung": "Vierzehn Stellplätze über zwei Etagen.",
+        "preis": "2.400 Gold"
+      },
+      "grund": "Dir fehlen 51 Gold."
+    },
+    {
+      "id": "kontor",
+      "name": "Kontor",
+      "stufe": 2,
+      "hoechsteStufe": 3,
+      "stufenName": "Arbeitszimmer",
+      "naechste": {
+        "name": "Bibliothek",
+        "beschreibung": "Mit Bibliothek und Handelskontakten bringen Verkäufe 10 % mehr.",
+        "preis": "2.000 Gold"
+      },
+      "grund": null
+    },
+    {
+      "id": "sonnenwiese",
+      "name": "Sonnenwiese",
+      "stufe": 2,
+      "hoechsteStufe": 2,
+      "stufenName": "Große Sonnenwiese",
+      "naechste": null,
+      "grund": "Sonnenwiese ist voll ausgebaut."
+    }
+  ],
+  "bauplaetze": [
+    "Trainingsplatz",
+    "Personalhaus"
+  ],
+  "jahreswertung": {
+    "jahr": 7,
+    "gewertet": 8,
+    "ausstehend": 0,
+    "jahre": 8,
+    "ligen": [
+      "Dorfliga",
+      "Regionalliga",
+      "Königliche Liga"
+    ],
+    "tabellen": [
+      {
+        "liga": "dorf",
+        "disziplin": "schau",
+        "disziplinName": "Schau",
+        "titel": "Gestüt des Jahres – Dorfliga Schau",
+        "rangliste": [
+          {
+            "gestuet": "Aschenhorst",
+            "eigen": true,
+            "punkte": 31,
+            "plaetze": [
+              5,
+              2,
+              0,
+              0
+            ],
+            "rang": 1
+          },
+          {
+            "gestuet": "Zucht Dornenhag",
+            "eigen": false,
+            "punkte": 25,
+            "plaetze": [
+              5,
+              0,
+              0,
+              0
+            ],
+            "rang": 2
+          },
+          {
+            "gestuet": "Gestüt Nebelmoor",
+            "eigen": false,
+            "punkte": 19,
+            "plaetze": [
+              3,
+              1,
+              0,
+              1
+            ],
+            "rang": 3
+          },
+          {
+            "gestuet": "Zwinger Kaltfurt",
+            "eigen": false,
+            "punkte": 16,
+            "plaetze": [
+              2,
+              2,
+              0,
+              0
+            ],
+            "rang": 4
+          },
+          {
+            "gestuet": "Gestüt Glutgrund",
+            "eigen": false,
+            "punkte": 13,
+            "plaetze": [
+              1,
+              1,
+              1,
+              3
+            ],
+            "rang": 5
+          },
+          {
+            "gestuet": "Gestüt Silberquell",
+            "eigen": false,
+            "punkte": 10,
+            "plaetze": [
+              0,
+              1,
+              3,
+              1
+            ],
+            "rang": 6
+          },
+          {
+            "gestuet": "Hof Wolkenweid",
+            "eigen": false,
+            "punkte": 8,
+            "plaetze": [
+              0,
+              1,
+              2,
+              1
+            ],
+            "rang": 7
+          },
+          {
+            "gestuet": "Hof Rabenstein",
+            "eigen": false,
+            "punkte": 7,
+            "plaetze": [
+              0,
+              1,
+              2,
+              0
+            ],
+            "rang": 8
+          },
+          {
+            "gestuet": "Haus Ammerland",
+            "eigen": false,
+            "punkte": 4,
+            "plaetze": [
+              0,
+              1,
+              0,
+              1
+            ],
+            "rang": 9
+          }
+        ]
+      },
+      {
+        "liga": "dorf",
+        "disziplin": "rennen",
+        "disziplinName": "Rennen",
+        "titel": "Gestüt des Jahres – Dorfliga Rennen",
+        "rangliste": [
+          {
+            "gestuet": "Zwinger Kaltfurt",
+            "eigen": false,
+            "punkte": 25,
+            "plaetze": [
+              3,
+              2,
+              2,
+              0
+            ],
+            "rang": 1
+          },
+          {
+            "gestuet": "Gestüt Nebelmoor",
+            "eigen": false,
+            "punkte": 23,
+            "plaetze": [
+              4,
+              0,
+              0,
+              3
+            ],
+            "rang": 2
+          },
+          {
+            "gestuet": "Hof Wolkenweid",
+            "eigen": false,
+            "punkte": 12,
+            "plaetze": [
+              0,
+              1,
+              3,
+              3
+            ],
+            "rang": 3
+          },
+          {
+            "gestuet": "Haus Ammerland",
+            "eigen": false,
+            "punkte": 7,
+            "plaetze": [
+              0,
+              2,
+              0,
+              1
+            ],
+            "rang": 4
+          },
+          {
+            "gestuet": "Gestüt Silberquell",
+            "eigen": false,
+            "punkte": 6,
+            "plaetze": [
+              0,
+              1,
+              1,
+              1
+            ],
+            "rang": 5
+          },
+          {
+            "gestuet": "Zucht Dornenhag",
+            "eigen": false,
+            "punkte": 5,
+            "plaetze": [
+              1,
+              0,
+              0,
+              0
+            ],
+            "rang": 6
+          },
+          {
+            "gestuet": "Gestüt Glutgrund",
+            "eigen": false,
+            "punkte": 4,
+            "plaetze": [
+              0,
+              0,
+              2,
+              0
+            ],
+            "rang": 7
+          },
+          {
+            "gestuet": "Aschenhorst",
+            "eigen": true,
+            "punkte": 3,
+            "plaetze": [
+              0,
+              1,
+              0,
+              0
+            ],
+            "rang": 8
+          },
+          {
+            "gestuet": "Hof Rabenstein",
+            "eigen": false,
+            "punkte": 3,
+            "plaetze": [
+              0,
+              1,
+              0,
+              0
+            ],
+            "rang": 9
+          }
+        ]
+      },
+      {
+        "liga": "regional",
+        "disziplin": "schau",
+        "disziplinName": "Schau",
+        "titel": "Gestüt des Jahres – Regionalliga Schau",
+        "rangliste": [
+          {
+            "gestuet": "Haus Ammerland",
+            "eigen": false,
+            "punkte": 23,
+            "plaetze": [
+              4,
+              0,
+              0,
+              3
+            ],
+            "rang": 1
+          },
+          {
+            "gestuet": "Zwinger Kaltfurt",
+            "eigen": false,
+            "punkte": 19,
+            "plaetze": [
+              2,
+              2,
+              1,
+              1
+            ],
+            "rang": 2
+          },
+          {
+            "gestuet": "Aschenhorst",
+            "eigen": true,
+            "punkte": 18,
+            "plaetze": [
+              2,
+              2,
+              1,
+              0
+            ],
+            "rang": 3
+          },
+          {
+            "gestuet": "Gestüt Glutgrund",
+            "eigen": false,
+            "punkte": 18,
+            "plaetze": [
+              1,
+              4,
+              0,
+              1
+            ],
+            "rang": 4
+          },
+          {
+            "gestuet": "Gestüt Nebelmoor",
+            "eigen": false,
+            "punkte": 16,
+            "plaetze": [
+              1,
+              1,
+              3,
+              2
+            ],
+            "rang": 5
+          },
+          {
+            "gestuet": "Hof Rabenstein",
+            "eigen": false,
+            "punkte": 11,
+            "plaetze": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "rang": 6
+          },
+          {
+            "gestuet": "Gestüt Silberquell",
+            "eigen": false,
+            "punkte": 9,
+            "plaetze": [
+              1,
+              1,
+              0,
+              1
+            ],
+            "rang": 7
+          },
+          {
+            "gestuet": "Hof Wolkenweid",
+            "eigen": false,
+            "punkte": 8,
+            "plaetze": [
+              1,
+              1,
+              0,
+              0
+            ],
+            "rang": 8
+          },
+          {
+            "gestuet": "Zucht Dornenhag",
+            "eigen": false,
+            "punkte": 6,
+            "plaetze": [
+              0,
+              1,
+              1,
+              1
+            ],
+            "rang": 9
+          }
+        ]
+      },
+      {
+        "liga": "regional",
+        "disziplin": "rennen",
+        "disziplinName": "Rennen",
+        "titel": "Gestüt des Jahres – Regionalliga Rennen",
+        "rangliste": [
+          {
+            "gestuet": "Zwinger Kaltfurt",
+            "eigen": false,
+            "punkte": 31,
+            "plaetze": [
+              6,
+              0,
+              0,
+              1
+            ],
+            "rang": 1
+          },
+          {
+            "gestuet": "Gestüt Nebelmoor",
+            "eigen": false,
+            "punkte": 15,
+            "plaetze": [
+              0,
+              4,
+              1,
+              1
+            ],
+            "rang": 2
+          },
+          {
+            "gestuet": "Hof Wolkenweid",
+            "eigen": false,
+            "punkte": 13,
+            "plaetze": [
+              0,
+              2,
+              3,
+              1
+            ],
+            "rang": 3
+          },
+          {
+            "gestuet": "Gestüt Silberquell",
+            "eigen": false,
+            "punkte": 8,
+            "plaetze": [
+              1,
+              0,
+              1,
+              1
+            ],
+            "rang": 4
+          },
+          {
+            "gestuet": "Gestüt Glutgrund",
+            "eigen": false,
+            "punkte": 7,
+            "plaetze": [
+              1,
+              0,
+              1,
+              0
+            ],
+            "rang": 5
+          },
+          {
+            "gestuet": "Zucht Dornenhag",
+            "eigen": false,
+            "punkte": 5,
+            "plaetze": [
+              0,
+              1,
+              1,
+              0
+            ],
+            "rang": 6
+          },
+          {
+            "gestuet": "Haus Ammerland",
+            "eigen": false,
+            "punkte": 5,
+            "plaetze": [
+              0,
+              0,
+              1,
+              3
+            ],
+            "rang": 7
+          },
+          {
+            "gestuet": "Hof Rabenstein",
+            "eigen": false,
+            "punkte": 4,
+            "plaetze": [
+              0,
+              1,
+              0,
+              1
+            ],
+            "rang": 8
+          },
+          {
+            "gestuet": "Aschenhorst",
+            "eigen": true,
+            "punkte": 0,
+            "plaetze": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "rang": 9
+          }
+        ]
+      },
+      {
+        "liga": "koeniglich",
+        "disziplin": "schau",
+        "disziplinName": "Schau",
+        "titel": "Gestüt des Jahres – Königliche Liga Schau",
+        "rangliste": [
+          {
+            "gestuet": "Haus Ammerland",
+            "eigen": false,
+            "punkte": 26,
+            "plaetze": [
+              4,
+              2,
+              0,
+              0
+            ],
+            "rang": 1
+          },
+          {
+            "gestuet": "Gestüt Silberquell",
+            "eigen": false,
+            "punkte": 23,
+            "plaetze": [
+              3,
+              1,
+              2,
+              1
+            ],
+            "rang": 2
+          },
+          {
+            "gestuet": "Zwinger Kaltfurt",
+            "eigen": false,
+            "punkte": 21,
+            "plaetze": [
+              3,
+              1,
+              1,
+              1
+            ],
+            "rang": 3
+          },
+          {
+            "gestuet": "Zucht Dornenhag",
+            "eigen": false,
+            "punkte": 20,
+            "plaetze": [
+              2,
+              1,
+              3,
+              1
+            ],
+            "rang": 4
+          },
+          {
+            "gestuet": "Gestüt Glutgrund",
+            "eigen": false,
+            "punkte": 15,
+            "plaetze": [
+              1,
+              2,
+              1,
+              2
+            ],
+            "rang": 5
+          },
+          {
+            "gestuet": "Hof Rabenstein",
+            "eigen": false,
+            "punkte": 12,
+            "plaetze": [
+              1,
+              1,
+              2,
+              0
+            ],
+            "rang": 6
+          },
+          {
+            "gestuet": "Hof Wolkenweid",
+            "eigen": false,
+            "punkte": 10,
+            "plaetze": [
+              0,
+              1,
+              2,
+              3
+            ],
+            "rang": 7
+          },
+          {
+            "gestuet": "Gestüt Nebelmoor",
+            "eigen": false,
+            "punkte": 5,
+            "plaetze": [
+              0,
+              0,
+              2,
+              1
+            ],
+            "rang": 8
+          },
+          {
+            "gestuet": "Aschenhorst",
+            "eigen": true,
+            "punkte": 0,
+            "plaetze": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "rang": 9
+          }
+        ]
+      },
+      {
+        "liga": "koeniglich",
+        "disziplin": "rennen",
+        "disziplinName": "Rennen",
+        "titel": "Gestüt des Jahres – Königliche Liga Rennen",
+        "rangliste": [
+          {
+            "gestuet": "Haus Ammerland",
+            "eigen": false,
+            "punkte": 22,
+            "plaetze": [
+              3,
+              2,
+              0,
+              1
+            ],
+            "rang": 1
+          },
+          {
+            "gestuet": "Gestüt Nebelmoor",
+            "eigen": false,
+            "punkte": 19,
+            "plaetze": [
+              2,
+              1,
+              2,
+              2
+            ],
+            "rang": 2
+          },
+          {
+            "gestuet": "Zwinger Kaltfurt",
+            "eigen": false,
+            "punkte": 16,
+            "plaetze": [
+              1,
+              1,
+              4,
+              0
+            ],
+            "rang": 3
+          },
+          {
+            "gestuet": "Zucht Dornenhag",
+            "eigen": false,
+            "punkte": 12,
+            "plaetze": [
+              1,
+              1,
+              1,
+              2
+            ],
+            "rang": 4
+          },
+          {
+            "gestuet": "Hof Wolkenweid",
+            "eigen": false,
+            "punkte": 11,
+            "plaetze": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "rang": 5
+          },
+          {
+            "gestuet": "Gestüt Silberquell",
+            "eigen": false,
+            "punkte": 4,
+            "plaetze": [
+              0,
+              1,
+              0,
+              1
+            ],
+            "rang": 6
+          },
+          {
+            "gestuet": "Gestüt Glutgrund",
+            "eigen": false,
+            "punkte": 3,
+            "plaetze": [
+              0,
+              1,
+              0,
+              0
+            ],
+            "rang": 7
+          },
+          {
+            "gestuet": "Hof Rabenstein",
+            "eigen": false,
+            "punkte": 1,
+            "plaetze": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "rang": 8
+          },
+          {
+            "gestuet": "Aschenhorst",
+            "eigen": true,
+            "punkte": 0,
+            "plaetze": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "rang": 9
+          }
+        ]
+      }
+    ],
+    "ehrungen": [
+      "Jahr 7: Platz 3 in Gestüt des Jahres – Regionalliga Schau · 18 Punkte · 120 Gold · Ruf +0",
+      "Jahr 7: Platz 1 in Gestüt des Jahres – Dorfliga Schau · 31 Punkte · 200 Gold · Ruf +0",
+      "Jahr 6: Platz 1 in Gestüt des Jahres – Dorfliga Schau · 36 Punkte · 200 Gold · Ruf +0",
+      "Jahr 5: Platz 1 in Gestüt des Jahres – Dorfliga Schau · 31 Punkte · 200 Gold · Ruf +0",
+      "Jahr 4: Platz 1 in Gestüt des Jahres – Dorfliga Schau · 36 Punkte · 200 Gold · Ruf +0",
+      "Jahr 3: Platz 1 in Gestüt des Jahres – Dorfliga Schau · 36 Punkte · 200 Gold · Ruf +0",
+      "Jahr 2: Platz 2 in Gestüt des Jahres – Dorfliga Rennen · 15 Punkte · 120 Gold · Ruf +0",
+      "Jahr 2: Platz 1 in Gestüt des Jahres – Dorfliga Schau · 27 Punkte · 200 Gold · Ruf +0",
+      "Jahr 1: Platz 2 in Gestüt des Jahres – Dorfliga Schau · 23 Punkte · 120 Gold · Ruf +0"
+    ]
+  },
+  "angebote": [
+    {
+      "art": "Wyvern",
+      "geschlecht": "♂ Männchen",
+      "phase": "Halbstarker, 9 Wochen",
+      "herkunft": "vom Züchter",
+      "zertifikate": "reinerbig Albino: pigmentiert, frei von Kümmerwuchs",
+      "preis": "415 Gold",
+      "grund": "Keine freie Box im Stall."
+    },
+    {
+      "art": "Funkendrache",
+      "geschlecht": "♀ Weibchen",
+      "phase": "Adult, 1 Jahr, 9 Wo.",
+      "herkunft": "vom Züchter",
+      "zertifikate": "reinerbig Albino: pigmentiert",
+      "preis": "437 Gold",
+      "grund": "Keine freie Box im Stall."
+    },
+    {
+      "art": "Glutdrache",
+      "geschlecht": "♀ Weibchen",
+      "phase": "Adult, 21 Wochen",
+      "herkunft": "vom Züchter",
+      "zertifikate": "frei von Glutlosigkeit",
+      "preis": "566 Gold",
+      "grund": "Keine freie Box im Stall."
+    },
+    {
+      "art": "Glutdrache",
+      "geschlecht": "♀ Weibchen",
+      "phase": "Adult, 2 Jahre, 9 Wo.",
+      "herkunft": "Wildfang",
+      "zertifikate": "keine Zertifikate",
+      "preis": "396 Gold",
+      "grund": "Keine freie Box im Stall."
+    }
+  ],
+  "boxen": {
+    "belegt": 5,
+    "von": 5
+  },
+  "auffrischenIn": 3,
+  "rueckfragen": [
+    {
+      "text": "Der Plan der Jahreszeit ist noch nicht bestätigt.",
+      "art": "jahreszeit",
+      "knopf": "Plan der Jahreszeit"
+    }
+  ],
+  "name": {
+    "kennzeichen": "AS-3",
+    "benannt": true,
+    "rufname": "Sternchen",
+    "voll": "Sternchen vom Aschenhorst",
+    "vorschlaege": [
+      "Funkel",
+      "Glimmer",
+      "Asche",
+      "Zunder",
+      "Flocke"
+    ]
+  },
+  "katalog": {
+    "ausbau": {
+      "titel": "Ausbau",
+      "text": "Größere Gebäude haben mehr Platz: mehr Boxen, Nester oder Stellplätze. Jede Stufe kostet Gold."
+    },
+    "jahreswertung": {
+      "titel": "Jahreswertung",
+      "text": "Die Plätze 1 bis 4 bringen den Gestüten Punkte. Am Jahresende ehrt der Verband die drei Besten jeder Wertung mit Preisgeld und Ruf."
+    },
+    "zertifikat": {
+      "titel": "Zertifikat",
+      "text": "Eine Bescheinigung des Verbands über ein Gen, zum Beispiel frei von einer Erbkrankheit. Zertifikate gelten als sicheres Wissen."
+    },
+    "assistenzmodus": {
+      "titel": "Assistenzmodus",
+      "text": "Du spielst kein Minispiel. Dein selbst geführter Start zählt wie eine mittlere Leistung, und die Bindung wächst trotzdem."
+    },
+    "halter": {
+      "titel": "Halter",
+      "text": "Nimmt ein Ei oder einen Drachen aus deiner Zucht auf und schreibt dir."
+    },
+    "festtag": {
+      "titel": "Festtag",
+      "text": "Achtmal im Jahr gibt es Schau und Rennen. Du nennst bis zu drei Drachen, jeden für einen Start."
+    },
+    "verkaufen": {
+      "titel": "Verkaufen",
+      "text": "Die Händlerin zahlt den vollen Preis. Das Tier verlässt deine Linie."
+    }
+  },
+  "stallHotspot": "Fachwerkstall, 5 von 5 Boxen belegt – betreten",
+  "gruss": {
+    "hof": "Klicke auf ein Gebäude, um hineinzugehen.",
+    "haendlerhof": "4 Drachen im Angebot – klicke auf einen Drachen.",
+    "kontor": "Klicke auf Post, Zuchtbuch, Kalender oder Bautisch."
+  }
+}

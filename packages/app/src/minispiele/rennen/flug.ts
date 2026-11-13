@@ -1,6 +1,6 @@
 /**
  * Flügelschlag im Rennen – reine Logik ohne DOM: aus dem Flugzustand folgen Schlagfrequenz und Gleitwunsch,
- * daraus die Animationsphase der Bildfolge (Sprite-Blatt aus `@drachen/darstellung`, Phase 0 = Flügel oben).
+ * daraus die Phase im Schlagzyklus der Flugfigur (Papierfigur aus `@drachen/darstellung`, Phase 0 = Flügel oben).
  *
  * - Reisetempo: ruhiger Schlag
  * - Sprinten und Steigen: schneller, je steiler, desto schneller
@@ -80,9 +80,24 @@ export function flugSchritt(f: FlugAnimation, takt: { frequenz: number; gleiten:
   return { phase: bruch(vorher + weg), gleiten: false };
 }
 
-/** Einzelbild der Folge: Gleitbild oder das zur Phase nächstgelegene Bild des Zyklus. */
-export function flugBild(f: FlugAnimation, bilder: number, gleitbild: number | null): number {
-  if (f.gleiten && gleitbild !== null) return gleitbild;
-  const n = Math.max(1, Math.floor(bilder));
-  return Math.round(bruch(f.phase) * n) % n;
+/**
+ * Uhr der Flugfigur: zählt die durchlaufenen Zyklen mit, damit die Zeit der Figur (Runden plus Phase) stetig wächst,
+ * auch wenn die Phase am Zyklusende auf 0 springt. Langsame Anteile der Bewegung (Hals, Kopf) springen dann nicht.
+ */
+export interface FlugUhr {
+  runden: number;
+  phase: number;
+}
+
+export const FLUG_UHR_START: FlugUhr = { runden: 0, phase: 0 };
+
+/** Uhr auf die neue Phase stellen: Ein Sprung über die halbe Runde gilt als Zyklusende (bzw. als Rückschritt). */
+export function flugUhrStellen(u: FlugUhr, phase: number): FlugUhr {
+  const p = bruch(Number.isFinite(phase) ? phase : 0);
+  return { runden: u.runden + (p < u.phase - 0.5 ? 1 : p > u.phase + 0.5 ? -1 : 0), phase: p };
+}
+
+/** Zeit der Flugfigur in Sekunden bei einer Zyklusdauer (ein Flügelschlag bzw. eine Welle). */
+export function flugZeit(u: FlugUhr, zyklus: number): number {
+  return (u.runden + u.phase) * zyklus;
 }

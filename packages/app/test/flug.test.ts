@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { FLUG, FLUG_START, GLEIT_PHASE, flugBild, flugSchritt, schlagTakt } from '../src/minispiele/rennen/flug.ts';
+import { FLUG, FLUG_START, FLUG_UHR_START, GLEIT_PHASE, flugSchritt, flugUhrStellen, flugZeit, schlagTakt } from '../src/minispiele/rennen/flug.ts';
 
 const FW = { steig: 300 };
 const ruhig = { vy: 0, sprintet: false, erschoepft: false, thermik: false, windschatten: false };
@@ -43,11 +43,24 @@ describe('Flügelschlag im Rennen', () => {
     expect(flugSchritt(FLUG_START, schlag, Number.NaN, true)).toEqual(FLUG_START);
   });
 
-  it('wählt das passende Einzelbild', () => {
-    expect(flugBild({ phase: 0, gleiten: false }, 8, 8)).toBe(0);
-    expect(flugBild({ phase: 0.26, gleiten: false }, 8, 8)).toBe(2);
-    expect(flugBild({ phase: 0.97, gleiten: false }, 8, 8)).toBe(0);
-    expect(flugBild({ phase: 0.3, gleiten: true }, 8, 8)).toBe(8);
-    expect(flugBild({ phase: 0.3, gleiten: true }, 8, null)).toBe(2);
+  it('die Uhr der Flugfigur läuft über das Zyklusende stetig weiter', () => {
+    let u = FLUG_UHR_START;
+    const zeiten: number[] = [];
+    let f = FLUG_START;
+    const schlag = { frequenz: 2.5, gleiten: false };
+    for (let i = 0; i < 200; i++) {
+      f = flugSchritt(f, schlag, 1 / 60, true);
+      u = flugUhrStellen(u, f.phase);
+      zeiten.push(flugZeit(u, 0.88));
+    }
+    // monoton und ohne Sprung: je Bild 2,5 Schläge/s · 1/60 s · 0,88 s
+    for (let i = 1; i < zeiten.length; i++) expect(zeiten[i]! - zeiten[i - 1]!).toBeCloseTo((2.5 / 60) * 0.88, 9);
+    expect(u.runden).toBe(Math.floor((200 * 2.5) / 60));
+    // Gleiten hält die Phase an: die Uhr steht
+    expect(flugUhrStellen({ runden: 3, phase: GLEIT_PHASE }, GLEIT_PHASE)).toEqual({ runden: 3, phase: GLEIT_PHASE });
+    // ein kleiner Rückschritt zählt keine Runde, ein Sprung über das Zyklusende rückwärts eine zurück
+    expect(flugUhrStellen({ runden: 2, phase: 0.4 }, 0.38).runden).toBe(2);
+    expect(flugUhrStellen({ runden: 2, phase: 0.05 }, 0.95).runden).toBe(1);
+    expect(flugUhrStellen(FLUG_UHR_START, Number.NaN)).toEqual(FLUG_UHR_START);
   });
 });

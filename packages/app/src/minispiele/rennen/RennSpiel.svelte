@@ -98,10 +98,10 @@
     const eigenTakt = imRennen
       ? schlagTakt({ vy: z.vy, sprintet: z.sprintet, erschoepft: z.erschoepft, thermik: z.thermik, windschatten: z.windschatten }, fahrwerte)
       : { frequenz: 1.6, gleiten: false };
-    flugEigen = flugSchritt(flugEigen, eigenTakt, dt, (sprite?.folge?.gleitbild ?? null) !== null);
+    flugEigen = flugSchritt(flugEigen, eigenTakt, dt, sprite?.figur?.gleitet === true);
     const rivaleVy = ((linienHoehe(strecke, z.rivaleX + 5) - linienHoehe(strecke, z.rivaleX - 5)) / 10) * strecke.rivale.tempo;
     const rivaleTakt = schlagTakt({ vy: rivaleVy, sprintet: false, erschoepft: false, thermik: false, windschatten: false }, fahrwerte);
-    flugRivale = flugSchritt(flugRivale, rivaleTakt, dt, (rivale?.folge?.gleitbild ?? null) !== null);
+    flugRivale = flugSchritt(flugRivale, rivaleTakt, dt, rivale?.figur?.gleitet === true);
 
     anzeige = {
       zeit: Math.max(0, z.t),

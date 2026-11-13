@@ -13,9 +13,20 @@ const LEISTE = { x: 40, y: 470, b: 880, h: 54, ziel: 168, pxProS: 300 };
 const SCHRITTE_JE_RUNDE = 16;
 
 export interface Sprite {
+  /** Ruhendes Bild (bei der Papierfigur ihr Standbild im Rahmen der ganzen Bewegung). */
   bild: CanvasImageSource;
   breite: number;
   hoehe: number;
+  /** Papierfigur (Standfigur aus `@drachen/darstellung`): läuft im Takt der Schritte, steht im Moment in der Ringmitte. */
+  figur?: {
+    /** Bodenpunkt als Anteil von Breite und Höhe des Rahmens; er steht auf dem Ring. */
+    boden: readonly [number, number];
+    /**
+     * Zeichnet die Figur in den Rahmen (0, 0)–(breite, hoehe): `schritt` ist die Schrittposition (ein Schritt je
+     * Schlag), `stehen` der Anteil des Stehens (0 läuft, 1 steht), `zeit` in Sekunden.
+     */
+    zeichne(ctx: CanvasRenderingContext2D, schritt: number, stehen: number, zeit: number): void;
+  };
 }
 
 export interface SchauBild {
@@ -262,8 +273,8 @@ function zeichneDrache(ctx: CanvasRenderingContext2D, b: SchauBild): void {
   const tiefe = 0.62 + 0.38 * ((Math.sin(ring.winkel) + 1) / 2);
   const massstab = tiefe + (1.05 - tiefe) * mitteAnteil;
 
-  // Schritt-Wippen, Stolpern, Unruhe
-  const wippen = b.bewegung ? -Math.abs(Math.sin(Math.PI * phase)) * 5 * (1 - mitteAnteil) : 0;
+  // Schritt-Wippen (die Papierfigur wippt im Gang selbst), Stolpern, Unruhe
+  const wippen = b.bewegung && !sprite.figur ? -Math.abs(Math.sin(Math.PI * phase)) * 5 * (1 - mitteAnteil) : 0;
   const seitStolpern = zeit - b.stolpernSeit;
   const stolpern = seitStolpern >= 0 && seitStolpern < 0.5 ? (1 - seitStolpern / 0.5) : 0;
   const unruhe = b.bewegung ? programm.unruhe * Math.sin(zeit * 7.3) * Math.sin(zeit * 2.1) * 0.05 : 0;
@@ -294,14 +305,22 @@ function zeichneDrache(ctx: CanvasRenderingContext2D, b: SchauBild): void {
   const posiert = b.wahl && mitteAnteil > 0.5 ? glatt((zeit - b.wahl.zeit) / 0.4) : 0;
   const haltung = b.wahl?.merkmal === 'haltung' ? 1 + 0.06 * posiert : 1;
   ctx.scale(haltung, haltung);
-  ctx.drawImage(sprite.bild, -bb / 2, -bh * 0.92, bb, bh);
+  // Bezugspunkt des Bildes auf (x, y): bei der Papierfigur ihr Bodenpunkt, sonst unten in der Mitte
+  const ursprung = sprite.figur?.boden ?? [0.5, 0.92];
+  ctx.translate(-bb * ursprung[0], -bh * ursprung[1]);
+  if (sprite.figur && b.bewegung) {
+    ctx.scale(bb / sprite.breite, bh / sprite.hoehe);
+    sprite.figur.zeichne(ctx, pos, mitteAnteil, zeit);
+  } else {
+    ctx.drawImage(sprite.bild, 0, 0, bb, bh);
+  }
   ctx.restore();
 
   // Präsentation: Funkeln an der gezeigten Stelle
   if (b.wahl && posiert > 0) {
     const stelle = STELLEN[b.wahl.merkmal];
-    const sx = x + (stelle[0] - 0.5) * bb;
-    const sy = y - bh * 0.92 + stelle[1] * bh;
+    const sx = x + (stelle[0] - ursprung[0]) * bb;
+    const sy = y + (stelle[1] - ursprung[1]) * bh;
     funkeln(ctx, sx, sy, 26 + 30 * posiert, zeit, b.bewegung);
   }
 }

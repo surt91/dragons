@@ -13,11 +13,12 @@
   import Minispielrahmen from './Minispielrahmen.svelte';
   import RennSpiel from './rennen/RennSpiel.svelte';
   import DrachenBild from '../lib/komponenten/DrachenBild.svelte';
-  import type { Animation } from '@drachen/darstellung';
-  import { drachenAnimation, drachenSprite } from '../lib/drachenbilder.ts';
+  import { type Stellung, flugZyklus, mische } from '@drachen/darstellung';
+  import { type SpielFigur, drachenSpielFigur, drachenSprite } from '../lib/drachenbilder.ts';
   import { formatProzent, formatSekunden, stufe } from '../lib/format.ts';
   import { type MinispielProps, wert } from './typen.ts';
   import { RENNEN, erzeugeStrecke, fahrwerteAus, referenzzeiten } from './rennen/logik.ts';
+  import { FLUG_UHR_START, flugUhrStellen, flugZeit } from './rennen/flug.ts';
   import type { Sprite } from './rennen/zeichnen.ts';
 
   interface Props extends MinispielProps {
@@ -35,30 +36,53 @@
   );
 
   const SPRITE = { breite: 200, hoehe: 128, dichte: 2 };
-  /** Flug-Bildfolge: 8 Bilder Flügelschlag plus Gleitbild, auf 200 Einheiten Breite eingepasst. */
-  const FLUG = { breite: 200, dichte: 2, bilder: 8, pose: 'fliegend' } as const;
+  /** Flugfigur, über Flügelschlag und Gleiten auf 200 Einheiten Breite eingepasst. */
+  const FLUG = { passend: { breite: 200, hoehe: 400 }, dichte: 2 };
+  /** Übergang zwischen Schlag und Gleiten (Sekunden). */
+  const BLENDE = 0.3;
   let sprite = $state<Sprite | null>(null);
   let rivale = $state<Sprite | null>(null);
   let geladen = $state(false);
 
-  function alsSprite(a: Animation): Sprite {
+  /**
+   * Papierfigur als Sprite: Die Flugphase des Rennens treibt den Flügelschlag (eine Phase = ein Schlag bzw. ohne Flügel
+   * eine Welle); Gleiten hält die Flügel in der Gleitstellung, der Wechsel wird kurz überblendet.
+   */
+  function alsSprite(sf: SpielFigur): Sprite {
+    const g = sf.figur.glieder;
+    const fluegel = g.schlagRuhe !== null, zyklus = flugZyklus(g);
+    let uhr = FLUG_UHR_START, gleitet = false, wechsel = -Infinity;
+    let alt: Stellung | null = null, letzte: Stellung | null = null;
     return {
-      bild: a.blatt,
-      breite: a.breite,
-      hoehe: a.hoehe,
-      folge: {
-        bilder: a.bilder,
-        gleitbild: a.gleitbild,
-        bildBreite: a.bildPixel.breite,
-        bildHoehe: a.bildPixel.hoehe,
-        anker: [a.anker[0] / a.breite, a.anker[1] / a.hoehe],
+      bild: sf.bild.canvas,
+      breite: sf.bild.breite,
+      hoehe: sf.bild.hoehe,
+      figur: {
+        anker: [sf.bild.anker[0] / sf.bild.breite, sf.bild.anker[1] / sf.bild.hoehe],
+        gleitet: fluegel,
+        zeichne(ctx, flug, zeit) {
+          uhr = flugUhrStellen(uhr, flug.phase);
+          const neu = fluegel && flug.gleiten;
+          if (neu !== gleitet) {
+            gleitet = neu;
+            wechsel = zeit;
+            alt = letzte;
+          }
+          let p = gleitet ? sf.stellung('gleiten', zeit) : sf.stellung('fliegen', flugZeit(uhr, zyklus));
+          const u = (zeit - wechsel) / BLENDE;
+          if (alt && u >= 0 && u < 1) p = mische(alt, p, u * u * (3 - 2 * u));
+          letzte = p;
+          sf.zeichne(ctx, p);
+        },
       },
     };
   }
 
-  /** Animierter Drache; misslingt die Bildfolge, ein ruhendes Bild wie bisher. */
+  /** Drache als Flugfigur; misslingt sie, ein ruhendes Bild wie bisher. */
   function laden(a: Aussehen): Promise<Sprite> {
-    return drachenAnimation(a, FLUG).then(alsSprite, () =>
+    // Standbild: im Gleiten (mit Flügeln), sonst am Beginn der Welle
+    const stand = { bewegung: a.fluegel > 0.05 ? 'gleiten' : 'fliegen', t: 0 } as const;
+    return drachenSpielFigur(a, { ...FLUG, bewegungen: ['fliegen', 'gleiten'], stand }).then(alsSprite, () =>
       drachenSprite(a, SPRITE).then((bild) => ({ bild, breite: SPRITE.breite, hoehe: SPRITE.hoehe })),
     );
   }

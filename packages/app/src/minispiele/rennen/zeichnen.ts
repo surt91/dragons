@@ -3,7 +3,7 @@
  * Morgenhimmel, Bergketten mit Parallaxe, Tore aus Wimpelstangen, Thermiksäulen,
  * Schrittmacher mit Windschatten und der eigene Drache.
  */
-import { type FlugAnimation, flugBild } from './flug.ts';
+import type { FlugAnimation } from './flug.ts';
 import { RENNEN, type RennZustand, type Strecke, WELT_HOEHE, imWindschatten, linienHoehe } from './logik.ts';
 
 export const BREITE = 960;
@@ -14,23 +14,22 @@ const S = HOEHE / WELT_HOEHE;
 const DRACHE_X = 270;
 
 export interface Sprite {
+  /** Ruhendes Bild (bei der Papierfigur ihr Standbild im Rahmen der ganzen Bewegung). */
   bild: CanvasImageSource;
-  /** Größe (eines Einzelbilds) in Sprite-Einheiten. */
+  /** Größe des Bildes bzw. Rahmens in Sprite-Einheiten. */
   breite: number;
   hoehe: number;
   /**
-   * Bildfolge: `bild` ist ein Sprite-Blatt mit gleich großen Bildern nebeneinander (Flügelschlag aus
-   * `@drachen/darstellung`), alle mit derselben Kamera – der Anker bleibt fest, nichts springt.
+   * Papierfigur (Flugfigur aus `@drachen/darstellung`): Sie wird Bild für Bild in den Rahmen gezeichnet, den auch das
+   * Standbild hat – der Anker bleibt fest, nichts springt.
    */
-  folge?: {
-    bilder: number;
-    /** Index des Gleitbilds im Blatt oder null (flügellos: Körperwelle). */
-    gleitbild: number | null;
-    /** Größe eines Bildes im Blatt (Pixel). */
-    bildBreite: number;
-    bildHoehe: number;
-    /** Anker (Rumpfmitte) als Anteil von Breite und Höhe eines Bildes. */
+  figur?: {
+    /** Anker (Rumpfmitte) als Anteil von Breite und Höhe des Rahmens. */
     anker: readonly [number, number];
+    /** Hat eine Gleitstellung (Flügel); flügellose Drachen schlängeln auch beim „Gleiten“ weiter. */
+    gleitet: boolean;
+    /** Zeichnet die Figur zur Flugphase in den Rahmen (0, 0)–(breite, hoehe) des Kontexts; `zeit` in Sekunden. */
+    zeichne(ctx: CanvasRenderingContext2D, flug: FlugAnimation, zeit: number): void;
   };
 }
 
@@ -45,7 +44,7 @@ export interface RennBild {
   bewegung: boolean;
   /** Banner in der Bildmitte (z. B. „Ziel!“). */
   banner: string | null;
-  /** Flügelschlag des eigenen Drachen und des Schrittmachers (nur bei Bildfolgen). */
+  /** Flügelschlag des eigenen Drachen und des Schrittmachers (nur bei Papierfiguren). */
   flug?: { eigen: FlugAnimation; rivale: FlugAnimation };
 }
 
@@ -264,6 +263,7 @@ function drache(
   flattern: number,
   flug: FlugAnimation | undefined,
   bewegung: boolean,
+  zeit: number,
 ): void {
   const b = sprite.breite * 0.85 * S;
   const h = sprite.hoehe * 0.85 * S;
@@ -271,11 +271,16 @@ function drache(
   ctx.globalAlpha = alpha;
   ctx.translate(x, y);
   ctx.rotate(neigung);
-  const f = sprite.folge;
+  const f = sprite.figur;
   if (f) {
-    // Bildfolge: Einzelbild nach Phase (bei reduzierter Bewegung ruhig im Gleitbild bzw. im ersten Bild)
-    const i = bewegung && flug ? flugBild(flug, f.bilder, f.gleitbild) : (f.gleitbild ?? 0);
-    ctx.drawImage(sprite.bild, i * f.bildBreite, 0, f.bildBreite, f.bildHoehe, -b * f.anker[0], -h * f.anker[1], b, h);
+    // Papierfigur am Anker: Bild für Bild nach der Flugphase, bei reduzierter Bewegung das Standbild (Gleiten)
+    ctx.translate(-b * f.anker[0], -h * f.anker[1]);
+    if (bewegung && flug) {
+      ctx.scale(b / sprite.breite, h / sprite.hoehe);
+      f.zeichne(ctx, flug, zeit);
+    } else {
+      ctx.drawImage(sprite.bild, 0, 0, b, h);
+    }
   } else {
     ctx.scale(1, 1 + flattern * 0.03);
     ctx.drawImage(sprite.bild, -b * 0.55, -h * 0.55, b, h);
@@ -350,7 +355,7 @@ export function zeichneRennen(ctx: CanvasRenderingContext2D, massstab: number, b
     const rx = (z.rivaleX - kameraX) * S;
     const ry = linienHoehe(b.strecke, z.rivaleX) * S;
     if (rx > -150 && rx < BREITE + 150) {
-      drache(ctx, b.rivale, rx, ry, 0, 0.9, b.bewegung ? Math.sin(b.zeit * 9) : 0, b.flug?.rivale, b.bewegung);
+      drache(ctx, b.rivale, rx, ry, 0, 0.9, b.bewegung ? Math.sin(b.zeit * 9) : 0, b.flug?.rivale, b.bewegung, b.zeit);
       ctx.fillStyle = '#4a321c';
       ctx.font = '600 13px "Atkinson Hyperlegible Next Variable", sans-serif';
       ctx.textAlign = 'center';
@@ -366,7 +371,7 @@ export function zeichneRennen(ctx: CanvasRenderingContext2D, massstab: number, b
   if (z.erschoepft) erschoepfung(ctx, px, py, b.zeit);
   if (b.sprite) {
     const neigung = Math.atan2(z.vy, z.tempo) * 0.8;
-    drache(ctx, b.sprite, px, py, neigung, 1, b.bewegung ? Math.sin(b.zeit * (z.sprintet ? 16 : 10)) : 0, b.flug?.eigen, b.bewegung);
+    drache(ctx, b.sprite, px, py, neigung, 1, b.bewegung ? Math.sin(b.zeit * (z.sprintet ? 16 : 10)) : 0, b.flug?.eigen, b.bewegung, b.zeit);
   } else {
     ctx.fillStyle = '#a8401c';
     ctx.beginPath();

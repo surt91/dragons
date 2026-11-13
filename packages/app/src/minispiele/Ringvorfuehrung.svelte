@@ -11,7 +11,8 @@
   import Minispielrahmen from './Minispielrahmen.svelte';
   import SchauSpiel from './schau/SchauSpiel.svelte';
   import DrachenBild from '../lib/komponenten/DrachenBild.svelte';
-  import { drachenSprite } from '../lib/drachenbilder.ts';
+  import { mische } from '@drachen/darstellung';
+  import { type SpielFigur, drachenSpielFigur, drachenSprite } from '../lib/drachenbilder.ts';
   import { formatProzent } from '../lib/format.ts';
   import type { MinispielProps } from './typen.ts';
   import { type Richter, type Staerken, erzeugeProgramm } from './schau/logik.ts';
@@ -32,16 +33,40 @@
   );
 
   const SPRITE_GROESSE = { breite: 300, hoehe: 192 };
+  /** Dauer eines Gangzyklus der Figur (Sekunden) – ein Zyklus je Schritt der Vorführung. */
+  const GANG = 1.1;
   let sprite = $state<Sprite | null>(null);
   let spriteFehler = $state(false);
+
+  /** Papierfigur als Sprite: geht im Takt der Schritte, steht im Moment in der Ringmitte (überblendet). */
+  function alsSprite(sf: SpielFigur): Sprite {
+    return {
+      bild: sf.bild.canvas,
+      breite: sf.bild.breite,
+      hoehe: sf.bild.hoehe,
+      figur: {
+        boden: [sf.bild.boden[0] / sf.bild.breite, sf.bild.boden[1] / sf.bild.hoehe],
+        zeichne(ctx, schritt, stehen, zeit) {
+          const gehen = sf.stellung('gehen', schritt * GANG), ruhe = sf.stellung('ruhe', zeit);
+          sf.zeichne(ctx, stehen <= 0 ? gehen : stehen >= 1 ? ruhe : mische(gehen, ruhe, stehen));
+        },
+      },
+    };
+  }
+
+  /** Drache als Standfigur; misslingt sie, ein ruhendes Bild wie bisher. */
+  function laden(): Promise<Sprite> {
+    return drachenSpielFigur(aussehen, { bewegungen: ['gehen', 'ruhe'], stand: { bewegung: 'ruhe', t: 0 }, passend: SPRITE_GROESSE, dichte: 2 })
+      .then(alsSprite, () => drachenSprite(aussehen, { ...SPRITE_GROESSE, dichte: 2 }).then((bild) => ({ bild, ...SPRITE_GROESSE })));
+  }
 
   $effect(() => {
     if (assistenz) return;
     let aktuell = true;
     sprite = null;
-    drachenSprite(aussehen, { ...SPRITE_GROESSE, dichte: 2 }).then(
-      (bild) => {
-        if (aktuell) sprite = { bild, ...SPRITE_GROESSE };
+    laden().then(
+      (s) => {
+        if (aktuell) sprite = s;
       },
       () => {
         // Ohne WebGL läuft das Spiel trotzdem, nur ohne Drachenbild

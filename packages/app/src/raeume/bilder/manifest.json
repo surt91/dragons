@@ -704,28 +704,28 @@
     "art": "hintergrund",
     "breite": 1600,
     "hoehe": 900,
-    "quelle": "werkzeuge/raeume: hof-fruehling-s1"
+    "quelle": "werkzeuge/raeume/umzeichnen.py: hof/hof-fruehling c-fruehling-s4"
   },
   "hof/hof-herbst": {
     "datei": "hof/hof-herbst.webp",
     "art": "hintergrund",
     "breite": 1600,
     "hoehe": 900,
-    "quelle": "Spike raumansicht: hof-herbst-s1"
+    "quelle": "werkzeuge/raeume/umzeichnen.py: hof/hof-herbst c-herbst-s4"
   },
   "hof/hof-sommer": {
     "datei": "hof/hof-sommer.webp",
     "art": "hintergrund",
     "breite": 1600,
     "hoehe": 900,
-    "quelle": "Spike raumansicht: hof-s2"
+    "quelle": "werkzeuge/raeume/umzeichnen.py: hof/hof-sommer c-s4"
   },
   "hof/hof-winter": {
     "datei": "hof/hof-winter.webp",
     "art": "hintergrund",
     "breite": 1600,
     "hoehe": 900,
-    "quelle": "Spike raumansicht: hof-winter-s1"
+    "quelle": "werkzeuge/raeume/umzeichnen.py: hof/hof-winter c-winter-s4"
   },
   "hof/kontor-1": {
     "datei": "hof/kontor-1.webp",
@@ -1301,25 +1301,29 @@
     "datei": "kontor/ausblick-fruehling.webp",
     "art": "hintergrund",
     "breite": 292,
-    "hoehe": 532
+    "hoehe": 532,
+    "quelle": "werkzeuge/raeume/umzeichnen.py: Ausschnitt von hof/hof-fruehling c-fruehling-s4"
   },
   "kontor/ausblick-herbst": {
     "datei": "kontor/ausblick-herbst.webp",
     "art": "hintergrund",
     "breite": 292,
-    "hoehe": 532
+    "hoehe": 532,
+    "quelle": "werkzeuge/raeume/umzeichnen.py: Ausschnitt von hof/hof-herbst c-herbst-s4"
   },
   "kontor/ausblick-sommer": {
     "datei": "kontor/ausblick-sommer.webp",
     "art": "hintergrund",
     "breite": 292,
-    "hoehe": 532
+    "hoehe": 532,
+    "quelle": "werkzeuge/raeume/umzeichnen.py: Ausschnitt von hof/hof-sommer c-s4"
   },
   "kontor/ausblick-winter": {
     "datei": "kontor/ausblick-winter.webp",
     "art": "hintergrund",
     "breite": 292,
-    "hoehe": 532
+    "hoehe": 532,
+    "quelle": "werkzeuge/raeume/umzeichnen.py: Ausschnitt von hof/hof-winter c-winter-s4"
   },
   "kontor/kontor-1": {
     "datei": "kontor/kontor-1.webp",

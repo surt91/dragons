@@ -1,0 +1,71 @@
+{
+  "art": "umgezeichnet",
+  "schluessel": "hof/hof-winter",
+  "fassung": "c",
+  "jahreszeit": "winter",
+  "seed": 4,
+  "vorlage": "packages/app/src/raeume/bilder/hof/hof-winter.webp",
+  "vorlage_blob": "9a129988a3f4de2c1197d0c6911169c39219b2aa",
+  "vorlage_aufgehellt": false,
+  "vorlage_geflickt": "alle sechs abgesteckten Bauplätze zu Wiese bzw. Schnee geflickt (Entscheidung 2026-11-13: gebaut wird über den Bautisch; die Gebäude-Sprites bringen ihren Grund mit): Rand harmonisch eingefüllt, Struktur aus ruhigen Wiesenblöcken daneben; Skript werkzeuge/raeume/roh/papier/umzeichnen/hof/hof-winter/flicken.py (nicht versioniert)",
+  "vorlage_groesse": [
+    1600,
+    900
+  ],
+  "arbeitsgroesse": [
+    1664,
+    928
+  ],
+  "stil": "papier-federaquarell",
+  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+  "werkzeug": "werkzeuge/raeume/umzeichnen.py",
+  "prompt": "Redraw this picture in a completely different technique. A hand-coloured pen drawing like a naturalist's study, filling the whole image from edge to edge: firm, lively line work in warm brown ink with fine parallel hatching in the shadows, washed over with transparent watercolour in natural colours so that the ink lines show through everywhere, on cream paper that is left open for the lights. Everything is washed in clear, light watercolour colours – deep snow covering the meadows, the ground, the paths and the trees, left as the white of the paper with pale blue-grey shadows, snow-laden fir trees in muted dark greens, bare trees in brown ink, wood in its natural colours, the sky a very pale blue-grey wash – bright and airy with the paper showing through, no dark areas, no opaque paint, no smooth digital shading, no painted light effects, no white borders or white outlines around anything. Keep exactly the same scene, composition, viewpoint, objects and proportions as in the picture, every object stays at exactly the same place and size; only the technique changes.",
+  "dauer": 6.1,
+  "urteil": "ansehen",
+  "stem": "c-winter-s4",
+  "messung": {
+    "stil": {
+      "helligkeit": 218.4,
+      "saettigung": 24.5,
+      "dunkel_anteil": 0.033,
+      "dunkel_ausserhalb": 0.033
+    },
+    "kanten_roh": {
+      "wiederkehr_3px": 0.929,
+      "zufall_3px": 0.133
+    },
+    "farbdrift": {
+      "median": 20.6,
+      "p90": 35.0
+    },
+    "ausgleich": {
+      "massstab_x": 0.9992,
+      "massstab_y": 0.9975,
+      "matrix": [
+        [
+          0.99923,
+          -0.00035,
+          -0.77492
+        ],
+        [
+          -2e-05,
+          0.99745,
+          2.53515
+        ]
+      ]
+    },
+    "gerichtet": {
+      "kanten": {
+        "wiederkehr_3px": 0.94,
+        "zufall_3px": 0.134
+      },
+      "rest": {
+        "wiedergefunden": 1.0,
+        "versatz_median_px": 0.0,
+        "versatz_p90_px": 1.0,
+        "anteil_bis_3px": 0.989
+      }
+    }
+  },
+  "geliefert": "2026-11-13 22:02"
+}

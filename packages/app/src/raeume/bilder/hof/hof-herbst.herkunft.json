@@ -1,0 +1,71 @@
+{
+  "art": "umgezeichnet",
+  "schluessel": "hof/hof-herbst",
+  "fassung": "c",
+  "jahreszeit": "herbst",
+  "seed": 4,
+  "vorlage": "packages/app/src/raeume/bilder/hof/hof-herbst.webp",
+  "vorlage_blob": "e7e3875dc6a2b651116eb21667779b7b2fccee7f",
+  "vorlage_aufgehellt": false,
+  "vorlage_geflickt": "alle sechs abgesteckten Bauplätze zu Wiese bzw. Schnee geflickt (Entscheidung 2026-11-13: gebaut wird über den Bautisch; die Gebäude-Sprites bringen ihren Grund mit): Rand harmonisch eingefüllt, Struktur aus ruhigen Wiesenblöcken daneben; Skript werkzeuge/raeume/roh/papier/umzeichnen/hof/hof-herbst/flicken.py (nicht versioniert)",
+  "vorlage_groesse": [
+    1600,
+    900
+  ],
+  "arbeitsgroesse": [
+    1664,
+    928
+  ],
+  "stil": "papier-federaquarell",
+  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+  "werkzeug": "werkzeuge/raeume/umzeichnen.py",
+  "prompt": "Redraw this picture in a completely different technique. A hand-coloured pen drawing like a naturalist's study, filling the whole image from edge to edge: firm, lively line work in warm brown ink with fine parallel hatching in the shadows, washed over with transparent watercolour in natural colours so that the ink lines show through everywhere, on cream paper that is left open for the lights. Everything is washed in clear, light watercolour colours – meadows in faded yellowish green and straw, leafy trees in golden yellow, orange and russet, fir trees in soft dark greens, earth and paths in warm ochre, roofs, walls and wood in their natural colours, the sky a very pale blue wash – bright and airy with the paper showing through, no dark areas, no opaque paint, no smooth digital shading, no painted light effects, no white borders or white outlines around anything. Keep exactly the same scene, composition, viewpoint, objects and proportions as in the picture, every object stays at exactly the same place and size; only the technique changes.",
+  "dauer": 6.2,
+  "urteil": "ansehen",
+  "stem": "c-herbst-s4",
+  "messung": {
+    "stil": {
+      "helligkeit": 196.3,
+      "saettigung": 78.7,
+      "dunkel_anteil": 0.046,
+      "dunkel_ausserhalb": 0.007
+    },
+    "kanten_roh": {
+      "wiederkehr_3px": 0.779,
+      "zufall_3px": 0.216
+    },
+    "farbdrift": {
+      "median": 17.9,
+      "p90": 31.8
+    },
+    "ausgleich": {
+      "massstab_x": 1.001,
+      "massstab_y": 0.9948,
+      "matrix": [
+        [
+          1.00101,
+          0.00037,
+          -1.89804
+        ],
+        [
+          -0.00019,
+          0.99476,
+          4.67238
+        ]
+      ]
+    },
+    "gerichtet": {
+      "kanten": {
+        "wiederkehr_3px": 0.809,
+        "zufall_3px": 0.217
+      },
+      "rest": {
+        "wiedergefunden": 0.922,
+        "versatz_median_px": 0.0,
+        "versatz_p90_px": 1.3,
+        "anteil_bis_3px": 0.889
+      }
+    }
+  },
+  "geliefert": "2026-11-13 22:02"
+}

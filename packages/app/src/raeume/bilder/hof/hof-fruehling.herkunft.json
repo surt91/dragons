@@ -1,0 +1,71 @@
+{
+  "art": "umgezeichnet",
+  "schluessel": "hof/hof-fruehling",
+  "fassung": "c",
+  "jahreszeit": "fruehling",
+  "seed": 4,
+  "vorlage": "packages/app/src/raeume/bilder/hof/hof-fruehling.webp",
+  "vorlage_blob": "9f5094a623eddf428c3d16aa1c62bd6edeff284c",
+  "vorlage_aufgehellt": false,
+  "vorlage_geflickt": "alle sechs abgesteckten Bauplätze zu Wiese bzw. Schnee geflickt (Entscheidung 2026-11-13: gebaut wird über den Bautisch; die Gebäude-Sprites bringen ihren Grund mit): Rand harmonisch eingefüllt, Struktur aus ruhigen Wiesenblöcken daneben; Skript werkzeuge/raeume/roh/papier/umzeichnen/hof/hof-fruehling/flicken.py (nicht versioniert)",
+  "vorlage_groesse": [
+    1600,
+    900
+  ],
+  "arbeitsgroesse": [
+    1664,
+    928
+  ],
+  "stil": "papier-federaquarell",
+  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+  "werkzeug": "werkzeuge/raeume/umzeichnen.py",
+  "prompt": "Redraw this picture in a completely different technique. A hand-coloured pen drawing like a naturalist's study, filling the whole image from edge to edge: firm, lively line work in warm brown ink with fine parallel hatching in the shadows, washed over with transparent watercolour in natural colours so that the ink lines show through everywhere, on cream paper that is left open for the lights. Everything is washed in clear, light watercolour colours – meadows in fresh light green, blossoming fruit trees in white and pale pink, young leaves in tender light greens, fir trees in soft greens, earth and paths in warm ochre, roofs, walls and wood in their natural colours, the sky a very pale blue wash – bright and airy with the paper showing through, no dark areas, no opaque paint, no smooth digital shading, no painted light effects, no white borders or white outlines around anything. Keep exactly the same scene, composition, viewpoint, objects and proportions as in the picture, every object stays at exactly the same place and size; only the technique changes.",
+  "dauer": 6.1,
+  "urteil": "ansehen",
+  "stem": "c-fruehling-s4",
+  "messung": {
+    "stil": {
+      "helligkeit": 194.0,
+      "saettigung": 61.2,
+      "dunkel_anteil": 0.029,
+      "dunkel_ausserhalb": 0.005
+    },
+    "kanten_roh": {
+      "wiederkehr_3px": 0.767,
+      "zufall_3px": 0.223
+    },
+    "farbdrift": {
+      "median": 9.4,
+      "p90": 15.2
+    },
+    "ausgleich": {
+      "massstab_x": 0.9996,
+      "massstab_y": 0.993,
+      "matrix": [
+        [
+          0.99965,
+          -0.00014,
+          -1.22329
+        ],
+        [
+          -7e-05,
+          0.99303,
+          4.19018
+        ]
+      ]
+    },
+    "gerichtet": {
+      "kanten": {
+        "wiederkehr_3px": 0.792,
+        "zufall_3px": 0.223
+      },
+      "rest": {
+        "wiedergefunden": 0.889,
+        "versatz_median_px": 0.0,
+        "versatz_p90_px": 1.0,
+        "anteil_bis_3px": 0.889
+      }
+    }
+  },
+  "geliefert": "2026-11-13 22:02"
+}

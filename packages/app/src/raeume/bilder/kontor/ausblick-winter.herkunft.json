@@ -1,0 +1,13 @@
+{
+  "art": "abgeleitet",
+  "aus": "hof/hof-winter",
+  "stem": "c-winter-s4",
+  "ausschnitt": [
+    1200,
+    0,
+    1365,
+    300
+  ],
+  "werkzeug": "werkzeuge/raeume/umzeichnen.py",
+  "geliefert": "2026-11-13 22:02"
+}

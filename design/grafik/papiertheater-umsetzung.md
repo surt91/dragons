@@ -312,6 +312,7 @@ Fensterarten (Vorschlag für die Zuordnung; Abweichungen im Einzelfall sind erla
 - **Abdunkeln:** Der Raum hinter einem offenen Fenster wird leicht abgedunkelt (warmes Dunkelbraun, 32 % Deckung; die Leiste bleibt hell).
 - **Lineatur:** Linien einer Lineatur laufen nie durch Schrift. Die Lineatur richtet sich am Zeilenraster aus, wird hinter Text ausgespart oder entfällt (Befund an der Händlerin und den Bauplänen).
 - Karteikarte ohne Randlinie für schmale Fenster, grünes Etikett für bestätigende Aktionen, goldenes Wachssiegel für Ehrungen.
+- **Briefpapier nach dem Ton des Briefs** (Auftraggeber: „Ja, passendes Briefpapier gefällt mir.“): Der Kern gibt Briefen ein optionales Feld `ton` (`amtlich`: Sie, Verband, Bescheide; `alltag`: du, Einladungen, Halter, Stallbursche, Geschäftspost; ohne Feld gilt `alltag`). Amtliche Briefe stehen auf förmlichem Briefpapier mit Briefkopf des Absenders (Wappen oder Siegel, gesetzte Kopfzeile), Alltagspost auf schlichtem Papier ohne Kopf; Urkunden und Ehrungen bleiben das Urkundenblatt. Die Regel zur Lineatur gilt auch hier.
 
 Regeln für die Umsetzung:
 

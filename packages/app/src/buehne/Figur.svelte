@@ -7,6 +7,32 @@
   was vom Hals unter der Türkante liegt, schneidet die Bühne weg (die Halbtür steht davor).
   Meldet Rahmen und Alphamaske für den Treffertest an die Bühne (`onlage`).
 -->
+<script module lang="ts">
+  /**
+   * Die Bühne schafft die Bewegung nicht (etwa ohne Grafikbeschleunigung): Liegt der mittlere Bildabstand drei Sekunden
+   * hintereinander über 50 ms, bleiben ab dann alle Drachen bei ihren Standbildern – sonst hinge die Oberfläche.
+   */
+  const LANGSAM_MS = 50;
+  let fenster = { seit: 0, bilder: 0, zuletzt: 0 };
+  let langsameSekunden = 0;
+  let zuLangsam = $state(false);
+  /** Je Bild einmal aufrufen (alle Figuren eines Bildes teilen den Zeitstempel von requestAnimationFrame). */
+  function bildGezeigt(jetzt: number): void {
+    if (jetzt === fenster.zuletzt) return;
+    fenster.zuletzt = jetzt;
+    if (fenster.seit === 0) {
+      fenster.seit = jetzt;
+      return;
+    }
+    fenster.bilder++;
+    const dauer = jetzt - fenster.seit;
+    if (dauer < 1000) return;
+    langsameSekunden = dauer / fenster.bilder > LANGSAM_MS ? langsameSekunden + 1 : 0;
+    if (langsameSekunden >= 3) zuLangsam = true;
+    fenster = { seit: jetzt, bilder: 0, zuletzt: jetzt };
+  }
+</script>
+
 <script lang="ts">
   import {
     type RaumBewegung, type RaumBitmap, drachenBewegung, drachenBewegungSofort, drachenRaumBild, drachenRaumBildSofort, eiRaumBild,
@@ -57,8 +83,9 @@
     };
   });
 
-  // Laufende Bewegung der Papierfigur (nicht bei Porträt und Boxtür, nicht bei reduzierter Bewegung)
-  const bewegt = $derived(o.art === 'drache' && !o.portraet && !o.boxtuer && !bewegungReduziert());
+  // Laufende Bewegung der Papierfigur (nicht bei Porträt und Boxtür, nicht bei reduzierter Bewegung oder zu langsamem
+  // Zeichnen)
+  const bewegt = $derived(o.art === 'drache' && !o.portraet && !o.boxtuer && !bewegungReduziert() && !zuLangsam);
   $effect(() => {
     const obj = o;
     if (!bewegt || obj.art !== 'drache') {
@@ -89,6 +116,7 @@
     let naechstes = 0, rahmen = 0;
     const bild = (jetzt: number): void => {
       rahmen = requestAnimationFrame(bild);
+      bildGezeigt(jetzt);
       if (jetzt < naechstes) return;
       naechstes = jetzt + 1000 / TAKT - 2;
       b.zeichne(ctx, jetzt / 1000 + versatz);

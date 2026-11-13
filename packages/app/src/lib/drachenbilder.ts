@@ -13,8 +13,8 @@
 import type { Aussehen, EiAussehen, Pose } from '@drachen/kern';
 import {
   type Bewegung, type DrachenRenderer, type Einfaerbung, type Figurhaltung, type Papierfigur, type RaumBild, type Rechteck,
-  SCHATTEN_LEICHT, bewegungsGrenzen, figurBild, loese, papierfigur, posenFigur, skaliert, standStellung, standardRenderer, stellung,
-  zeichenplan, zeichneFigur,
+  SCHATTEN_LEICHT, bewegungsGrenzen, figurBild, loese, musterEintragen, papierfigurSchritte, posenFigur, skaliert, standStellung,
+  standardRenderer, stellung, zeichenplan, zeichneFigur,
 } from '@drachen/darstellung';
 import type { Alphamaske } from '../raeume/geometrie.ts';
 import type { BoxtuerVariante } from '../raeume/typen.ts';
@@ -72,18 +72,92 @@ function aufgeloest(o: BildOptionen): Required<BildOptionen> {
   };
 }
 
+// ------------------------------------------------------------------ Muster im Worker
+
+let werk: Worker | null | undefined;
+let werkNr = 0;
+const werkWartet = new Map<number, () => void>();
+const musterAuftraege = new Map<number, { typ: Aussehen['muster']['typ']; seed: number }>();
+const musterFertig = new Map<string, Promise<void>>();
+
+/**
+ * Rechnet das Turing-Muster eines Drachen vorab im Worker (musterwerk.ts) und legt es in den Muster-Cache der
+ * Darstellung; der folgende Renderauftrag findet es dort. Ohne Worker (oder bei einem Fehler) rechnet der Renderer wie
+ * bisher selbst.
+ */
+function musterVorab(a: Aussehen): Promise<void> {
+  const { typ, seed } = a.muster;
+  const schluessel = `${typ}:${seed}`;
+  const vorhanden = musterFertig.get(schluessel);
+  if (vorhanden) return vorhanden;
+  if (werk === undefined) {
+    try {
+      werk = new Worker(new URL('./musterwerk.ts', import.meta.url), { type: 'module' });
+      werk.onmessage = (e: MessageEvent<{ nr: number; daten: Float32Array; breite: number; hoehe: number }>) => {
+        const { nr, daten, breite, hoehe } = e.data;
+        const auftrag = musterAuftraege.get(nr);
+        musterAuftraege.delete(nr);
+        if (auftrag) musterEintragen(auftrag.typ, auftrag.seed, { daten, breite, hoehe });
+        werkWartet.get(nr)?.();
+        werkWartet.delete(nr);
+      };
+      werk.onerror = () => {
+        // Worker nicht verfügbar: alle Wartenden freigeben, der Renderer rechnet selbst
+        werkWartet.forEach((fertig) => fertig());
+        werkWartet.clear();
+        werk = null;
+      };
+    } catch {
+      werk = null;
+    }
+  }
+  const w = werk;
+  if (!w) return Promise.resolve();
+  const nr = ++werkNr;
+  musterAuftraege.set(nr, { typ, seed });
+  const versprechen = new Promise<void>((fertig) => {
+    werkWartet.set(nr, fertig);
+    w.postMessage({ nr, typ, seed });
+  });
+  musterFertig.set(schluessel, versprechen);
+  // der Muster-Cache der Darstellung hält 48 Felder; danach wird neu gerechnet
+  if (musterFertig.size > 40) musterFertig.delete(musterFertig.keys().next().value!);
+  return versprechen;
+}
 // ------------------------------------------------------------------ Warteschlange
 
 let kette: Promise<unknown> = Promise.resolve();
 
 /** Führt Render-Aufträge nacheinander aus; zwischen zwei Aufträgen bekommt der Browser Luft. */
-function einreihen<T>(auftrag: (r: DrachenRenderer) => T): Promise<T> {
+function einreihen<T>(auftrag: (r: DrachenRenderer) => T | Promise<T>): Promise<T> {
   const ergebnis = kette.then(async () => {
     const r = await standardRenderer();
     return auftrag(r);
   });
   kette = ergebnis.catch(() => undefined).then(() => new Promise<void>((ok) => setTimeout(ok, 0)));
   return ergebnis;
+}
+
+/** Längste Zeit am Stück (ms), die ein schrittweiser Auftrag den Hauptthread belegt. */
+const SCHEIBE_MS = 12;
+
+/** Führt einen Generator in Zeitscheiben aus; dazwischen bekommt der Browser Luft. */
+async function schrittweise<T>(schritte: Generator<void, T, void>): Promise<T> {
+  let seit = performance.now();
+  let s = schritte.next();
+  while (!s.done) {
+    if (performance.now() - seit > SCHEIBE_MS) {
+      await new Promise<void>((ok) => setTimeout(ok, 0));
+      seit = performance.now();
+    }
+    s = schritte.next();
+  }
+  return s.value;
+}
+
+/** Wie `einreihen`, für einen Drachen: Sein Muster wird vorher im Worker gerechnet (der Auftrag bleibt kurz). */
+function einreihenMitMuster<T>(aussehen: Aussehen, auftrag: (r: DrachenRenderer) => T | Promise<T>): Promise<T> {
+  return musterVorab(aussehen).then(() => einreihen(auftrag));
 }
 
 function zeichne(r: DrachenRenderer, aussehen: Aussehen, o: Required<BildOptionen>): HTMLCanvasElement {
@@ -171,7 +245,7 @@ function alsBlobUrl(canvas: HTMLCanvasElement): Promise<string> {
 export function drachenBildUrl(aussehen: Aussehen, optionen: BildOptionen): Promise<string> {
   const o = aufgeloest(optionen);
   const kopie = datenKopie(aussehen);
-  return bilder.holen(schluessel(kopie, o), async () => alsBlobUrl(await einreihen((r) => zeichne(r, kopie, o))));
+  return bilder.holen(schluessel(kopie, o), async () => alsBlobUrl(await einreihenMitMuster(kopie, (r) => zeichne(r, kopie, o))));
 }
 
 /** Bereits fertiges Bild ohne Warten (verhindert Flackern beim erneuten Anzeigen). */
@@ -186,7 +260,7 @@ export function drachenBildSofort(aussehen: Aussehen, optionen: BildOptionen): s
 export function drachenSprite(aussehen: Aussehen, optionen: BildOptionen): Promise<HTMLCanvasElement> {
   const o = aufgeloest({ bodenschatten: false, rand: 4, ...optionen });
   const kopie = datenKopie(aussehen);
-  return sprites.holen(schluessel(kopie, o), () => einreihen((r) => zeichne(r, kopie, o)));
+  return sprites.holen(schluessel(kopie, o), () => einreihenMitMuster(kopie, (r) => zeichne(r, kopie, o)));
 }
 
 // ------------------------------------------------------------------ Papierfiguren
@@ -200,7 +274,7 @@ const figuren = new Cache<Papierfigur>(48);
 function figurHolen(kopie: Aussehen, haltung: Figurhaltung, aufloesung: number): Promise<Papierfigur> {
   const a = Math.max(0.05, Math.round(aufloesung * 100) / 100);
   return figuren.holen(`${haltung}|${a}|${EINFAERBUNG}|${stabilerSchluessel(kopie)}`, () =>
-    einreihen((r) => papierfigur(r, kopie, { haltung, aufloesung: a, einfaerbung: EINFAERBUNG })));
+    einreihenMitMuster(kopie, (r) => schrittweise(papierfigurSchritte(r, kopie, { haltung, aufloesung: a, einfaerbung: EINFAERBUNG }))));
 }
 
 /** Abbildung Welt → Pixel eines Bildes mit Weltausschnitt `welt` und `massstab` Pixeln je Welt-Einheit. */
@@ -433,7 +507,7 @@ export function drachenRaumBild(aussehen: Aussehen, o: RaumBildOptionen): Promis
       const figur = await figurHolen(kopie, pf.haltung, o.massstab * o.dichte);
       return alsRaumBitmap(figurBild(figur, loese(figur.glieder, standStellung(figur.glieder, pf)), { massstab: o.massstab, dichte: o.dichte }));
     }
-    return alsRaumBitmap(await einreihen((r) => (o.portraet
+    return alsRaumBitmap(await einreihenMitMuster(kopie, (r) => (o.portraet
       ? r.bild(kopie, { ausschnitt: 'portraet', passend: o.portraet, fest: true, dichte: o.dichte, rand: 0, einfaerbung: EINFAERBUNG })
       : boxtuerBild(r, kopie, o))), o.boxtuer);
   });

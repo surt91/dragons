@@ -4,7 +4,9 @@ Voraussetzung: der Entwicklungsserver läuft (im Projektwurzelverzeichnis):
     npx vite prototypen/spikes/papierdrache --port 5199 --strictPort
 Dann:
     python3 -I prototypen/spikes/papierdrache/aufnehmen.py [name ...]
-`ap2` nimmt alle Abnahmebilder von Arbeitspaket 2 (Teile im Papierstil, Ei) nach aufnahmen/teile-ap2/ auf.
+`ap2` nimmt alle Abnahmebilder von Arbeitspaket 2 (Teile im Papierstil, Ei) nach aufnahmen/teile-ap2/ auf, `ap3` die
+Belege der Auflagen A–C aus Arbeitspaket 3 (Schlaflid, Muster, Ei) nach aufnahmen/auflagen-ap3/.
+Port des Servers: Umgebungsvariable PORT (Standard 5199).
 
 Je Bewegung zeichnet die Seite eine Bildfolge als Bogen (`?bogen=…`), Chromium nimmt den Bogen auf, und dieses
 Skript schneidet ihn in Einzelbilder und speichert sie als animiertes WebP nach aufnahmen/.
@@ -12,6 +14,7 @@ Skript schneidet ihn in Einzelbilder und speichert sie als animiertes WebP nach 
 
 from __future__ import annotations
 
+import os
 import subprocess
 import sys
 import tempfile
@@ -22,7 +25,7 @@ from PIL import Image
 
 HIER = Path(__file__).resolve().parent
 ZIEL = HIER / "aufnahmen"
-URL = "http://localhost:5199/index.html"
+URL = f"http://localhost:{os.environ.get('PORT', '5199')}/index.html"
 TAKT = 12   # Bilder je Sekunde
 
 
@@ -314,11 +317,51 @@ AUFNAHMEN_AP2 = {
 AUFNAHMEN.update(AUFNAHMEN_AP2)
 
 
+# ------------------------------------------------------------------ Arbeitspaket 3: Auflagen A–C (Lid, Muster, Ei)
+AP3 = HIER / "aufnahmen" / "auflagen-ap3"
+
+
+def seite(name: str, pfad: str, breite: int, hoehe: int, ordner: Path = AP3, qualitaet: int = 82) -> None:
+    """Ganze Prüfseite des Spikes aufnehmen (z. B. augen.html)."""
+    datei = Path(tempfile.gettempdir()) / "papierdrache-seite.png"
+    datei.unlink(missing_ok=True)
+    subprocess.run(["chromium", "--headless=new", "--hide-scrollbars", "--no-sandbox", "--enable-unsafe-swiftshader",
+                    f"--window-size={breite},{hoehe}", "--virtual-time-budget=60000", f"--screenshot={datei}",
+                    URL.replace("index.html", pfad)], check=False, capture_output=True, timeout=600)
+    ordner.mkdir(parents=True, exist_ok=True)
+    ziel = speichern(Image.open(datei).convert("RGB"), ordner, name, qualitaet)
+    print(f"{ziel.relative_to(HIER)}", flush=True)
+
+
+# Auflage B: Stufen der Musterlasur (0 = bis dahin, 0,6 = gewählt, 1 = kräftig)
+MUSTER_STUFEN = [(0.0, "bisher (0)"), (0.6, "gewählt (0,6)"), (1.0, "kräftig (1)")]
+MUSTER_DRACHEN = [("Glutdrache", "glutdrache"), ("Aschherz (Glutdrache)", "asche"), ("Glutfunke (Mischling)", "glutfunke"),
+                  ("Moosschwinge (Wyvern)", "moos"), ("Funkendrache", "funkendrache"), ("Wyvern", "wyvern"),
+                  ("Lindwurm", "lindwurm"), ("Himmelsdrache", "himmelsdrache")]
+
+AUFNAHMEN_AP3 = {
+    "30-augen": lambda: seite("30-augen", "augen.html", 1800, 2700),
+    "31-muster-stufen": lambda: standbilder("31-muster-stufen", [
+        (f"{text}, Muster {stufe_text}", {"art": art, "szene": "ruhe", "t": 1, "musterstufe": stufe})
+        for text, art in MUSTER_DRACHEN for stufe, stufe_text in MUSTER_STUFEN
+    ], 560, 315, 3, AP3, 78),
+    "32-muster-raum": lambda: standbilder("32-muster-raum", [
+        (f"{text}, Muster {stufe_text}", {**BOX_C, "art": art, "szene": "ruhe", "t": 1, "zoom": 0.6, "musterstufe": stufe})
+        for text, art in MUSTER_DRACHEN[:4] for stufe, stufe_text in MUSTER_STUFEN
+    ], 560, 315, 3, AP3, 78),
+    "33-eier": lambda: standbilder("33-eier", [("Eier, 1,5 Pixel je Einheit (Drachenmaß der Räume)", {"eier": "raum"})], 900, 520, 1, AP3, 80),
+    "34-eier-gross": lambda: standbilder("34-eier-gross", [("Eier, 3 Pixel je Einheit", {"eier": "gross"})], 1200, 960, 1, AP3, 78),
+    "35-schluepfling-ei": lambda: standbilder("35-schluepfling-ei", [(t, {**p, "zoom": 0.6}) for t, p in AP2_SCHLUEPFLINGE], 640, 360, 3, AP3, 76),
+}
+AUFNAHMEN.update(AUFNAHMEN_AP3)
+
+
 def main() -> None:
     ZIEL.mkdir(exist_ok=True)
     namen = sys.argv[1:] or list(AUFNAHMEN)
-    # „ap2“ steht für alle Aufnahmen von Arbeitspaket 2 (aufnahmen/teile-ap2/)
-    namen = [n for name in namen for n in (list(AUFNAHMEN_AP2) if name == "ap2" else [name])]
+    # „ap2“ bzw. „ap3“ steht für alle Aufnahmen von Arbeitspaket 2 (aufnahmen/teile-ap2/) bzw. 3 (aufnahmen/auflagen-ap3/)
+    gruppen = {"ap2": list(AUFNAHMEN_AP2), "ap3": list(AUFNAHMEN_AP3)}
+    namen = [n for name in namen for n in gruppen.get(name, [name])]
     for name in namen:
         AUFNAHMEN[name]()
 

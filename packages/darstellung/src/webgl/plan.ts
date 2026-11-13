@@ -162,7 +162,8 @@ export function zeichenplan(a: Aussehen, optionen: PlanOptionen | Geometrie = {}
   // Jungtiere (Türhöhe der Erwachsenen vorgegeben) schauen gerade so über die Tür: Auge und Stirn bleiben sichtbar.
   const jung = o.tuerHoehe !== undefined;
   if (geo.pose === 'boxtuer' && (geo.kopfZiel !== null || jung)) {
-    const frei = Math.max(3 * geo.statur, a.kopfHoehe * (jung ? 0.3 : 0.12));
+    // fressend hängt der Kopf zum Trog, dessen Rand über die Tür ragt: dort braucht ein Jungtier mehr Höhe
+    const frei = Math.max(3 * geo.statur, a.kopfHoehe * (!jung ? 0.12 : o.variante === 'fressen' ? 0.45 : 0.3));
     const k0 = korrektur;
     for (let k = 0; k < 3 && geo.kopfZiel !== null && plan.auge && plan.auge[1] < frei; k++) {
       korrektur += frei - plan.auge[1];
@@ -171,9 +172,14 @@ export function zeichenplan(a: Aussehen, optionen: PlanOptionen | Geometrie = {}
     }
     // Reicht der Hals dafür nicht (Jungtier hinter der Tür der Erwachsenen), steht der Drache höher: Die Türkante
     // sinkt, bis das Kinn wie gewollt auf der Tür liegt bzw. die Schnauze im Trog und das Auge darüber.
+    // Beim Dösen gehört dazu, dass das Kinn auf der Tür liegt (sonst wäre der halbe Kopf abgeschnitten).
+    const fehlt = (): number => Math.max(
+      plan.auge ? frei - plan.auge[1] : 0,
+      jung && o.variante === 'doesen' && geo.kopfZiel !== null && plan.kopfTief !== null ? geo.kopfZiel - 0.5 * geo.statur - plan.kopfTief : 0,
+    );
     let senkung = 0;
-    for (let k = 0; k < 4 && plan.auge && plan.auge[1] < frei; k++) {
-      senkung += frei - plan.auge[1];
+    for (let k = 0; k < 4 && fehlt() > 0; k++) {
+      senkung += fehlt() + (k === 0 ? 0 : 0.5 * geo.statur);
       geo = bauen(a, { ...o, kopfKorrektur: k0, tuerSenkung: (o.tuerSenkung ?? 0) + senkung });
       plan = planAus(a, geo);
     }

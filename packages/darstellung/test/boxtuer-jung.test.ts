@@ -24,8 +24,10 @@ describe('Boxtür: Jungtiere hinter der Tür der Erwachsenen', () => {
         const wo = `${art} Reife ${reife} ${variante}`;
         expect(p.tuer, wo).not.toBeNull();
         expect(p.auge![1], wo).toBeGreaterThan(a.kopfHoehe * 0.3 - 0.5);
-        // vom Kopf ist mehr als die Hälfte seiner Höhe über der Tür zu sehen
+        // vom Kopf ist mehr als die Hälfte seiner Höhe über der Tür zu sehen; dösend liegt das Kinn auf der Tür
         expect(p.bbox.maxY, wo).toBeGreaterThan(a.kopfHoehe * 0.5);
+        if (variante === 'doesen') expect(p.kopfTief!, wo).toBeGreaterThan(-1);
+        if (variante === 'fressen') expect(p.auge![1], wo).toBeGreaterThan(a.kopfHoehe * 0.45 - 0.5);
       }
     }
   });

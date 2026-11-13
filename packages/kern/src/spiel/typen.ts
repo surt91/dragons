@@ -520,11 +520,23 @@ export type BriefArt =
   | 'zeitraum' | 'wochenbrief' | 'einladung' | 'urkunde' | 'verband' | 'ehrung' | 'abschied' | 'mitteilung' | 'schlupfbrief'
   | 'halterbrief' | 'bindungsmoment';
 
+/**
+ * Ton eines Briefs (Texte und Hilfen, „Ton der Briefe“): `amtlich` siezt und ist gehoben formuliert (Urkunden,
+ * Ehrungen, Bescheide des Verbands), `alltag` duzt schlicht und freundlich (Halter, Stallbursche, Einladungen,
+ * Bindungsmomente). Festgelegt je Briefart in `BRIEF_TON` (`daten/post.ts`).
+ */
+export type BriefTon = 'amtlich' | 'alltag';
+
 export interface Brief {
   readonly id: string;
   readonly woche: number;
   readonly absender: string;
   readonly betreff: string;
+  /**
+   * Ton des Briefs, gesetzt von `schreibeBrief` nach `BRIEF_TON`. Fehlt nur in älteren Spielständen; dann gilt
+   * `alltag` (`briefTon`).
+   */
+  readonly ton?: BriefTon;
   /**
    * Erzählung (ADR 0016): kurze Absätze durch Leerzeilen, keine Regeln und keine Zahlenkolonnen. Der Bericht über
    * den Zeitraum besteht aus kurzen Zeilen, je eine mit „– “.

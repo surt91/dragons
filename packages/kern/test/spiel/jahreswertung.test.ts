@@ -84,7 +84,7 @@ describe('Jahreswertung der Gestüte (ADR 0013)', () => {
     expect(mit.bericht.ereignisse.some((e) => e.art === 'wettbewerb' && /Jahreswertung/.test(e.text))).toBe(true);
     // Ohne Erfolg: Brief mit den Besten, aber kein Lohn.
     expect(ohne.stand.wettbewerb.ehrungen).toEqual([]);
-    expect(ohne.stand.post.find((b) => b.art === 'ehrung')!.text).toMatch(/nicht dabei/);
+    expect(ohne.stand.post.find((b) => b.art === 'ehrung')!.text).toMatch(/nicht unter den Geehrten/);
     // Nur in Woche 24.
     expect(beendeWoche({ ...geehrt, woche: 22 }).stand.wettbewerb.ehrungen).toEqual([]);
   });

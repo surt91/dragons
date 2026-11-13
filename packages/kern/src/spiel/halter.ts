@@ -21,7 +21,7 @@ import {
   gibZuwendungFrei, lebtInDerLinie, mitDrache, zufallsname,
 } from './grundlagen.ts';
 import { verkaufspreis } from './markt.ts';
-import { ABSENDER, briefschluss, schreibeBrief } from './post.ts';
+import { briefschluss, schreibeBrief } from './post.ts';
 import { zuchtRuf } from './wettbewerb.ts';
 import {
   type Brief, type Drache, type Ei, type EiBesonderheit, type Ereignis, type GeraetId, type HalterEi, type Spielstand,
@@ -106,7 +106,7 @@ function schlupfText(stand: Spielstand, h: HalterEi, halter: HalterDef, kind: Dr
   const w = kind.geschlecht === 'weiblich';
   return `Aus dem Ei von ${eltern} ist ${w ? 'ein Weibchen' : 'ein Männchen'} geschlüpft! `
     + `Ich nenne ${w ? 'sie' : 'ihn'} ${kind.rufname}, mit deinem Zwingernamen also ${kind.name}.`
-    + (besonderheit ? ` Und stell dir vor: ${besonderheit.text}` : '')
+    + (besonderheit ? ` Und das Schönste: ${besonderheit.text}` : '')
     + ` Ein Bild liegt bei.\n\n${gruss}`;
 }
 
@@ -188,10 +188,10 @@ export function abschiedBeiHaltern(stand: Spielstand): { stand: Spielstand; erei
     s = { ...s, zucht: { ...s.zucht, zuchtbuch: s.zucht.zuchtbuch.filter((id) => id !== d.id) } };
     const halter = d.beiHalter ? halterDef(d.beiHalter.id) : null;
     s = schreibeBrief(s, {
-      art: 'abschied', absender: halter?.name ?? 'Verband der Drachenzüchter', betreff: `Abschied von ${d.rufname}`, drachenId: d.id, halterId: halter?.id,
+      art: 'abschied', absender: halter?.name ?? 'Ein Halter', betreff: `Abschied von ${d.rufname}`, drachenId: d.id, halterId: halter?.id,
       text: `${d.name} ist mit ${jahre} Jahren zur Drachenruh geflogen. Es waren gute Jahre${halter ? ` in ${halter.ort}` : ''}. `
         + `Danke, dass ${d.geschlecht === 'weiblich' ? 'sie' : 'er'} bei uns sein durfte.\n\n`
-        + (halter ? briefschluss(`In Dankbarkeit grüßt aus ${halter.ort}`, halter.name) : briefschluss('Mit züchterischem Gruß', ABSENDER.verband)),
+        + (halter ? briefschluss(`In Dankbarkeit grüßt aus ${halter.ort}`, halter.name) : 'In Dankbarkeit'),
       folgen: ['Ein Platz im Zuchtbuch ist frei'],
     });
     ereignisse.push({ art: 'abschied', text: `${d.rufname} ist bei ${halter?.name ?? 'einem Halter'} zur Drachenruh geflogen.`, drachenId: d.id });

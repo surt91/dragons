@@ -1,6 +1,8 @@
 /**
- * Post (raumansichten.md, Kontor): wie viele Briefe der Poststapel aufhebt.
+ * Post (raumansichten.md, Kontor): wie viele Briefe der Poststapel aufhebt und in welchem Ton welche Briefart
+ * geschrieben ist.
  */
+import type { BriefArt, BriefTon } from '../typen.ts';
 
 /** Höchstzahl gespeicherter Briefe; ältere gelesene fallen zuerst heraus. */
 export const POST_MAX = 200;
@@ -16,3 +18,25 @@ export const ZEITRAUM_BRIEFE_MAX = 30;
  * Sie nennen nur Startgebühren und Preisgelder eines vergangenen Festtags; Urkunden und Ergebnisse bleiben.
  */
 export const EINLADUNG_AUFBEWAHREN_WOCHEN = 24;
+
+/**
+ * Ton je Briefart (Entscheidung des Auftraggebers vom 2026-11-13): Sehr offizielle Briefe siezen und sind gehoben
+ * formuliert; alltägliche Post duzt. In keinem Brief steht Umgangssprache. Die einzige Stelle, an der der Ton
+ * festgelegt wird; `schreibeBrief` setzt ihn an jeden neuen Brief.
+ */
+export const BRIEF_TON: Readonly<Record<BriefArt, { readonly ton: BriefTon; readonly grund: string }>> = {
+  urkunde: { ton: 'amtlich', grund: 'Urkunde des Festkomitees über einen Sieg oder des Verbands über einen Farbschlag.' },
+  ehrung: { ton: 'amtlich', grund: 'Ehrung des Verbands in der Jahreswertung der Gestüte.' },
+  verband: { ton: 'amtlich', grund: 'Bescheid des Verbands: Eintragung, Jahresbeitrag, Ablehnung eines Farbschlags.' },
+  einladung: { ton: 'alltag', grund: 'Einladung zum Fest; das Festkomitee lädt herzlich ein, nicht förmlich.' },
+  schlupfbrief: { ton: 'alltag', grund: 'Ein Halter schreibt persönlich vom Schlupf.' },
+  halterbrief: { ton: 'alltag', grund: 'Ein Halter erzählt vom Erfolg seines Drachen.' },
+  abschied: { ton: 'alltag', grund: 'Stallbursche oder Halter schreiben persönlich vom Abschied.' },
+  zeitraum: { ton: 'alltag', grund: 'Bericht des Stallburschen über die letzten Wochen.' },
+  wochenbrief: { ton: 'alltag', grund: 'Früherer Wochenbericht des Stallburschen, nur in alten Spielständen.' },
+  mitteilung: { ton: 'alltag', grund: 'Willkommensbrief des Stallburschen, kein Schreiben des Verbands.' },
+  bindungsmoment: { ton: 'alltag', grund: 'Szene aus dem Lebensbuch, nah und persönlich.' },
+};
+
+/** Grußformel unter amtlichen Briefen des Verbands. */
+export const AMTLICHER_GRUSS = 'Mit vorzüglicher Hochachtung';

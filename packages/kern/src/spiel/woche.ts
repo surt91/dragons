@@ -21,7 +21,7 @@ import {
   lebensendeAlter, lebensphase, mitDrache, phaenotypVon, planVon, stallDrachen, unterbringung, zufallsstrom,
 } from './grundlagen.ts';
 import { marktWoche } from './markt.ts';
-import { ABSENDER, briefschluss, raeumeEinladungenAuf, schreibeBrief } from './post.ts';
+import { ABSENDER, AMTLICHER_GRUSS, briefschluss, raeumeEinladungenAuf, schreibeBrief } from './post.ts';
 import { type Zuwendung, eigenheitTrainingsFaktor, werteZuwendungAus } from './zuwendung.ts';
 import { schreibeBindungsmomente } from './bindungsmomente.ts';
 import { saisonSchluessel } from './drachenleben.ts';
@@ -121,7 +121,7 @@ function einladung(fest: Festtag, ruf: number): BriefEntwurf {
   const schau = fest.klasse === 'art' ? 'Die Schau ist nach Arten getrennt.' : 'Bei der Schau treten alle Arten gemeinsam an.';
   return {
     art: 'einladung', absender: `${ABSENDER.festkomitee} ${fest.name}`, betreff: `Einladung: ${fest.name}`, festtagId: fest.id,
-    text: `${anfang} ${schau} ${RENNEN_SATZ[fest.strecke]}\n\nWir freuen uns auf deine Drachen!`,
+    text: `${anfang} ${schau} ${RENNEN_SATZ[fest.strecke]}\n\nWir freuen uns auf dich und deine Drachen.`,
     folgen,
   };
 }
@@ -302,9 +302,9 @@ export function beendeWoche(stand: Spielstand): { stand: Spielstand; bericht: Wo
     verbandsgebuehr = KOSTEN.verbandsgebuehr * zuchttiere + zuchtbuchGebuehr(s);
     ereignisse.push({ art: 'neuesJahr', text: `Jahr ${neu.jahr} beginnt, der Jahresbeitrag kostet ${verbandsgebuehr} Gold.` });
     s = schreibeBrief(s, {
-      art: 'verband', absender: ABSENDER.verband, betreff: `Jahresbeitrag für Jahr ${neu.jahr}`,
-      text: `Ein neues Zuchtjahr beginnt! Danke, dass du dabei bist. Wir wünschen dir und deinen Drachen ein gutes Jahr.\n\n`
-        + briefschluss('Mit züchterischem Gruß', ABSENDER.verband),
+      art: 'verband', absender: ABSENDER.verband, betreff: `Jahresbeitrag für das Jahr ${neu.jahr}`,
+      text: `Mit dem Jahr ${neu.jahr} beginnt ein neues Zuchtjahr. Der Verband dankt Ihnen für Ihre Treue. `
+        + `Wir wünschen Ihnen und Ihren Drachen ein gedeihliches Jahr.\n\n${briefschluss(AMTLICHER_GRUSS, ABSENDER.verband)}`,
       folgen: [
         `Jahresbeitrag ${verbandsgebuehr} Gold`,
         `${anzahlText(zuchttiere, 'Zuchttier', 'Zuchttiere')} im Stall${eingetragen > 0 ? `, ${anzahlText(eingetragen, 'Tier', 'Tiere')} im Zuchtbuch` : ''}`,

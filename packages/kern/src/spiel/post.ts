@@ -3,10 +3,10 @@
  * vom Verband (Mitteilungen, Registrierung), Einladungen zu Festtagen, Urkunden, Schlupf- und Halterbriefe,
  * Bindungsmomente und Abschiedsbriefe.
  */
-import { EINLADUNG_AUFBEWAHREN_WOCHEN, POST_MAX, ZEITRAUM_BRIEFE_MAX } from './daten/post.ts';
-import { type Brief, type Spielstand, Spielfehler } from './typen.ts';
+import { AMTLICHER_GRUSS, BRIEF_TON, EINLADUNG_AUFBEWAHREN_WOCHEN, POST_MAX, ZEITRAUM_BRIEFE_MAX } from './daten/post.ts';
+import { type Brief, type BriefTon, type Spielstand, Spielfehler } from './typen.ts';
 
-export { EINLADUNG_AUFBEWAHREN_WOCHEN, POST_MAX, ZEITRAUM_BRIEFE_MAX };
+export { AMTLICHER_GRUSS, BRIEF_TON, EINLADUNG_AUFBEWAHREN_WOCHEN, POST_MAX, ZEITRAUM_BRIEFE_MAX };
 
 export const ABSENDER = {
   stallbursche: 'Stallbursche Jost',
@@ -14,7 +14,13 @@ export const ABSENDER = {
   festkomitee: 'Festkomitee',
 } as const;
 
-export type BriefEntwurf = Omit<Brief, 'id' | 'woche' | 'gelesen'>;
+/** Was der Schreiber eines Briefs angibt; Ton, ID, Woche und `gelesen` setzt `schreibeBrief`. */
+export type BriefEntwurf = Omit<Brief, 'id' | 'woche' | 'gelesen' | 'ton'>;
+
+/** Ton eines Briefs; Briefe aus älteren Spielständen ohne Ton gelten als `alltag`. */
+export function briefTon(brief: Pick<Brief, 'ton'>): BriefTon {
+  return brief.ton ?? 'alltag';
+}
 
 /**
  * Briefschluss als eigener Absatz: Grußformel und Name auf getrennten Zeilen („Herzliche Grüße aus Heiligenbronn“,
@@ -24,10 +30,10 @@ export function briefschluss(gruss: string, name: string): string {
   return `${gruss}\n${name}`;
 }
 
-/** Legt einen neuen, ungelesenen Brief in den Poststapel (Woche = aktuelle Woche). */
+/** Legt einen neuen, ungelesenen Brief in den Poststapel (Woche = aktuelle Woche, Ton nach `BRIEF_TON`). */
 export function schreibeBrief(stand: Spielstand, entwurf: BriefEntwurf): Spielstand {
   const n = stand.post.filter((b) => b.woche === stand.woche).length + 1;
-  const brief: Brief = { id: `B${stand.woche}-${n}`, woche: stand.woche, gelesen: false, ...entwurf };
+  const brief: Brief = { id: `B${stand.woche}-${n}`, woche: stand.woche, gelesen: false, ...entwurf, ton: BRIEF_TON[entwurf.art].ton };
   let post = [...stand.post, brief];
   const routine = (b: Brief) => b.art === 'zeitraum' || b.art === 'wochenbrief';
   while (post.filter(routine).length > ZEITRAUM_BRIEFE_MAX) {

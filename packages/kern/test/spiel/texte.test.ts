@@ -1,13 +1,16 @@
 import { describe, expect, it } from 'vitest';
 import {
-  AUSFLUG_SZENEN, AUSFLUGSZIELE, BEMERKENSWERTE_MUTATIONEN, BINDUNGSMOMENT_MOEGLICHKEIT, BINDUNGSMOMENTE, type Brief,
-  type BriefArt, EIGENHEITEN, GEBAEUDE, GERAETE, HALT_TEXTE, HALTER, type Spielstand, TAETIGKEITEN, TAG_TEXTE, TECHNIKEN,
-  eigeneDrachen, festtagInWoche, pruefeAusbau, pruefeAusbrueten, pruefeAusflug, pruefeBehalten, pruefeBesondererTag,
-  pruefeBrutpflege, pruefeEintragung, pruefeGeraetekauf, pruefeKauf, pruefeName, pruefeRuhestand, pruefeSchauvorbereitung,
-  pruefeStart, pruefeTechnik, pruefeVermittlung, pruefeVerpaarung, pruefeWeiter, startaussicht,
+  AMTLICHER_GRUSS, AUSFLUG_SZENEN, AUSFLUGSZIELE, BEMERKENSWERTE_MUTATIONEN, BINDUNGSMOMENT_MOEGLICHKEIT, BINDUNGSMOMENTE,
+  BRIEF_TON, type Brief, type BriefArt, EIGENHEITEN, GEBAEUDE, GERAETE, HALT_TEXTE, HALTER, type Spielstand,
+  type StartErgebnis, TAETIGKEITEN, TAG_TEXTE, TECHNIKEN, beendeWoche, briefTon, deserialisiere, eigeneDrachen,
+  festtageImJahr, festtagInWoche, lebensendeAlter, meldeFarbschlagAn, pruefeAusbau, pruefeAusbrueten, pruefeAusflug,
+  pruefeBehalten, pruefeBesondererTag, pruefeBrutpflege, pruefeEintragung, pruefeGeraetekauf, pruefeKauf, pruefeName,
+  pruefeRuhestand, pruefeSchauvorbereitung, pruefeStart, pruefeTechnik, pruefeVermittlung, pruefeVerpaarung, pruefeWeiter,
+  serialisiere, setzeGenotyp, startaussicht, trageInZuchtbuchEin,
 } from '../../src/index.ts';
 import type { GebaeudeId, GeraetId } from '../../src/index.ts';
 import { spiele } from '../../werkzeuge/spieler.ts';
+import { aendereDrache, fuegeTierHinzu, leeresGestuet, reich, wochen } from './hilfen.ts';
 
 /**
  * Textregeln (ADR 0016, design/oberflaeche/texte-und-hilfen.md), mit etwas Luft: Briefe erzählen kurz (etwa 60 Wörter),
@@ -40,8 +43,9 @@ const WAHL_WOERTER = 5;
 const ERGEBNIS_WOERTER = 35;
 
 /** Zwei Spieljahre mit dem simulierten Spieler: alle Briefe, Halt-Texte und Gründe, die dabei entstehen. */
-function sammle(): { briefe: Map<string, Brief>; halte: Set<string>; gruende: Set<string> } {
+function sammle(): { briefe: Map<string, Brief>; halte: Set<string>; gruende: Set<string>; namen: Set<string> } {
   const briefe = new Map<string, Brief>();
+  const namen = new Set<string>();
   const halte = new Set<string>();
   const gruende = new Set<string>();
   const grund = (g: string | null) => {
@@ -81,16 +85,28 @@ function sammle(): { briefe: Map<string, Brief>; halte: Set<string>; gruende: Se
       jahre: 2,
       schritt: (x) => {
         for (const st of [x.amHalt, x.nachZug, x.weiter.stand]) for (const b of st.post) briefe.set(`${seed}:${b.id}`, b);
+        namen.add(x.amHalt.gestuet.name);
+        for (const d of Object.values(x.weiter.stand.drachen)) {
+          namen.add(d.name);
+          namen.add(d.rufname);
+        }
         for (const h of x.weiter.halte) halte.add(h.text);
         pruefe(x.amHalt);
       },
     });
   }
-  return { briefe, halte, gruende };
+  return { briefe, halte, gruende, namen };
+}
+
+let gesammelt: ReturnType<typeof sammle> | undefined;
+/** Der Lauf ist teuer: einmal für alle Prüfungen dieser Datei. */
+function lauf(): ReturnType<typeof sammle> {
+  gesammelt ??= sammle();
+  return gesammelt;
 }
 
 describe('Textregeln (ADR 0016)', () => {
-  const { briefe, halte, gruende } = sammle();
+  const { briefe, halte, gruende } = lauf();
 
   it('zwei Spieljahre erzeugen Briefe der wichtigen Arten', () => {
     const arten = new Set([...briefe.values()].map((b) => b.art));
@@ -180,5 +196,209 @@ describe('Textregeln (ADR 0016)', () => {
     for (const stufe of Object.values(BINDUNGSMOMENTE)) {
       for (const t of Object.values(stufe.szenen)) expect(woerter(t), t).toBeLessThanOrEqual(BRIEF_WOERTER.bindungsmoment);
     }
+  });
+});
+
+// ---------------------------------------------------------------- Ton der Briefe
+
+/**
+ * Ton der Briefe (Texte und Hilfen, „Ton der Briefe“; Entscheidung vom 2026-11-13): Amtliche Briefe siezen und sind
+ * gehoben formuliert, Alltagsbriefe duzen. In keinem Brief steht Umgangssprache.
+ */
+
+/** Umgangssprachliche Wörter und Wendungen (Regex-Quellen, ganze Wörter, ohne Groß- und Kleinschreibung zu beachten). */
+const UMGANGSSPRACHE: readonly string[] = [
+  'super', 'toll', 'tolle[nmrs]?', 'okay', 'ok', 'cool', 'krass', 'geil', 'mega', 'prima', 'hey', 'hallo', 'naja', 'nö',
+  'jo', 'wow', 'quatsch', 'kram', 'kumpel', 'kriegen', 'kriegst', 'kriegt', 'gekriegt', 'gucken', 'guck', 'kucken',
+  'pennen', 'futtern', 'stibitz\\p{L}*', 'gemopst', 'mopsen', 'kapieren', 'kapiert', 'mal eben', 'schau mal', 'echt jetzt',
+  'voll gut', 'stell dir vor', 'ne\\?',
+];
+/** Wörter, die zugleich Begriffe des Spiels sind („offene Klasse“): nur klein geschrieben umgangssprachlich. */
+const UMGANGSSPRACHE_KLEIN: readonly string[] = ['klasse', 'spitze'];
+
+const BUCHSTABE = '\\p{L}';
+const wort = (quelle: string, flags = 'iu') => new RegExp(`(?<!${BUCHSTABE})(?:${quelle})(?!${BUCHSTABE})`, flags);
+const UMGANGSSPRACHE_RE = [...UMGANGSSPRACHE.map((w) => wort(w)), ...UMGANGSSPRACHE_KLEIN.map((w) => wort(w, 'u')), /(?:^|[.!?]\s+)Na,/u, /[!?]{2,}/u];
+const DU_RE = wort('du|dich|dir|dein|deine|deinen|deinem|deiner|deines|euch|euer|eure|euren|eurem|eurer');
+/** Sie-Anrede mitten im Satz (am Satzanfang kann „Sie“ auch „sie“ heißen). */
+const SIE_MITTEN_RE = /(?<![.!?:„]\s*|^\s*|\n\s*)(?<!\p{L})(?:Sie|Ihnen|Ihr|Ihre|Ihren|Ihrem|Ihrer|Ihres)(?!\p{L})/u;
+
+/** Text ohne Zitate in „…“ und ohne Namen (Drachen, Gestüte), damit sie die Prüfung nicht stören. */
+function ohneNamenUndZitate(text: string, namen: ReadonlySet<string>): string {
+  let t = text.replace(/„[^“]*“/gu, '„…“');
+  for (const n of [...namen].sort((a, b) => b.length - a.length)) if (n.length > 1) t = t.split(n).join('Name');
+  return t;
+}
+
+function umgangssprache(text: string): string | null {
+  for (const re of UMGANGSSPRACHE_RE) {
+    const m = re.exec(text);
+    if (m) return m[0];
+  }
+  return null;
+}
+
+/** Ein erfundenes eigenes Ergebnis (wie im Test der Jahreswertung). */
+function ergebnis(veranstaltungId: string, woche: number): StartErgebnis {
+  const [, , liga, disziplin] = veranstaltungId.split('-');
+  return {
+    startId: `S-${veranstaltungId}`, veranstaltungId, veranstaltung: 'Probe', liga: liga as StartErgebnis['liga'], disziplin: disziplin as StartErgebnis['disziplin'],
+    festtag: veranstaltungId.split('-').slice(0, 2).join('-'), meisterschaft: false, fuehrung: 'personal', drachenId: 'T1', woche, p: 0.5,
+    quelleP: 'coach', ergebnis: 999, platz: 1, teilnehmer: 8, rangliste: [], preisgeld: 0, rufAenderung: 0, erfahrung: 0,
+  };
+}
+
+/**
+ * Briefe, die in zwei Spieljahren selten oder nie vorkommen: Farbschlag (Urkunde und Bescheid), Abschied im Gestüt
+ * und beim Halter, Erfolgsbriefe der Halter, Ehrungen mit einer und mit mehreren Auszeichnungen.
+ */
+function seltene(): { briefe: Brief[]; namen: Set<string> } {
+  const briefe: Brief[] = [];
+  const namen = new Set<string>();
+  const merke = (s: Spielstand) => {
+    briefe.push(...s.post);
+    namen.add(s.gestuet.name);
+    for (const d of Object.values(s.drachen)) {
+      namen.add(d.name);
+      namen.add(d.rufname);
+    }
+  };
+  // Farbschlag: drei reinerbige Tiere aus zwei Generationen (wie im Farbschlag-Test); einmal mischerbig getarnt.
+  for (const getarnt of [false, true]) {
+    let s = reich(leeresGestuet(getarnt ? 4 : 1));
+    const start = { herkunft: 'start' as const };
+    const g = { ALB: ['a', 'a'] };
+    const a = fuegeTierHinzu(s, { art: 'funkendrache', geschlecht: 'weiblich', alter: 100, aenderung: start });
+    const b = fuegeTierHinzu(a.stand, { art: 'funkendrache', geschlecht: 'maennlich', alter: 100, aenderung: start });
+    const c = fuegeTierHinzu(b.stand, { art: 'funkendrache', geschlecht: 'maennlich', alter: 100, aenderung: { herkunft: 'markt' } });
+    const k1 = fuegeTierHinzu(c.stand, { art: 'funkendrache', geschlecht: 'weiblich', alter: 60, mutter: a.id, vater: b.id, genotypen: g });
+    const k2 = fuegeTierHinzu(k1.stand, { art: 'funkendrache', geschlecht: 'maennlich', alter: 60, mutter: a.id, vater: b.id, genotypen: g });
+    const e = fuegeTierHinzu(k2.stand, { art: 'funkendrache', geschlecht: 'weiblich', alter: 30, mutter: k1.id, vater: c.id, genotypen: g });
+    s = aendereDrache(e.stand, k2.id, { status: 'halter', beiHalter: { id: 'imker-bode', seit: 0, weg: 'vermittelt' } });
+    s = trageInZuchtbuchEin(s, k2.id);
+    if (getarnt) {
+      s = aendereDrache(s, e.id, { genom: setzeGenotyp(s.drachen[e.id]!.genom, 'ALB', ['A', 'a']), zertifikate: [{ typ: 'reinerbig', locus: 'ALB', allel: 'a' }] });
+    }
+    merke(meldeFarbschlagAn(s, { art: 'funkendrache', locus: 'ALB', allel: 'a', name: 'Schneegold' }).stand);
+  }
+  // Abschied im Gestüt und beim Halter (eingetragen).
+  {
+    let s = leeresGestuet(6);
+    const greis = fuegeTierHinzu(s, { geschlecht: 'weiblich', alter: 0 });
+    const alt = fuegeTierHinzu(greis.stand, { art: 'funkendrache', geschlecht: 'maennlich' });
+    s = aendereDrache(alt.stand, alt.id, { status: 'halter', beiHalter: { id: 'pfarrer-anselm', seit: 0, weg: 'ei' } });
+    s = trageInZuchtbuchEin(s, alt.id);
+    for (const id of [greis.id, alt.id]) s = aendereDrache(s, id, { geschluepft: s.woche - lebensendeAlter(s.drachen[id]!) + 1, titel: ['Sieger Dorfschau, Jahr 1'] });
+    merke(beendeWoche(s).stand);
+  }
+  // Erfolgsbriefe der Halter: zwölf eingetragene Tiere, ein Jahr (wie im Halter-Test).
+  {
+    let s = reich(leeresGestuet(11));
+    for (let i = 0; i < 12; i++) {
+      const t = fuegeTierHinzu(s, { art: 'funkendrache', geschlecht: i % 2 ? 'weiblich' : 'maennlich', alter: 60 });
+      s = trageInZuchtbuchEin(aendereDrache(t.stand, t.id, { status: 'halter', beiHalter: { id: HALTER[i % HALTER.length]!.id, seit: 0, weg: 'ei' } }), t.id);
+    }
+    merke(wochen(s, 24));
+  }
+  // Ehrungen: eine Auszeichnung (jede Dorfschau gewonnen) und mehrere (dazu jedes Dorfrennen).
+  for (const disziplinen of [['schau'], ['schau', 'rennen']]) {
+    const basis: Spielstand = { ...leeresGestuet(6), woche: 23 };
+    const siege = festtageImJahr(1).flatMap((f) => f.veranstaltungen.filter((v) => v.liga === 'dorf' && disziplinen.includes(v.disziplin)))
+      .map((v) => ergebnis(v.id, v.woche));
+    merke(beendeWoche({ ...basis, wettbewerb: { ...basis.wettbewerb, ergebnisse: siege } }).stand);
+  }
+  return { briefe, namen };
+}
+
+describe('Ton der Briefe', () => {
+  const gelaufen = lauf();
+  const selten = seltene();
+  const namen = new Set([...gelaufen.namen, ...selten.namen]);
+  const alle = [...gelaufen.briefe.values(), ...selten.briefe];
+
+  it('der Ton steht je Briefart an einer Stelle, mit Begründung', () => {
+    for (const [art, t] of Object.entries(BRIEF_TON)) {
+      expect(['amtlich', 'alltag'], art).toContain(t.ton);
+      expect(t.grund.length, art).toBeGreaterThan(10);
+    }
+    expect(BRIEF_TON.urkunde.ton).toBe('amtlich');
+    expect(BRIEF_TON.schlupfbrief.ton).toBe('alltag');
+    expect(UMGANGSSPRACHE.length + UMGANGSSPRACHE_KLEIN.length).toBeGreaterThanOrEqual(20);
+  });
+
+  it('Briefe aller Arten haben ihren Ton', () => {
+    const arten = new Set(alle.map((b) => b.art));
+    for (const a of Object.keys(BRIEF_TON) as BriefArt[]) if (a !== 'wochenbrief') expect(arten, a).toContain(a);
+    for (const b of alle) expect(b.ton, `${b.art}: ${b.betreff}`).toBe(BRIEF_TON[b.art].ton);
+    // Beide Fassungen des Farbschlags, Abschied beim Halter, mehrere Ehrungen.
+    expect(alle.some((b) => b.art === 'verband' && /Farbschlag/.test(b.betreff))).toBe(true);
+    expect(alle.some((b) => b.art === 'urkunde' && /Farbschlag/.test(b.betreff))).toBe(true);
+    expect(alle.some((b) => b.art === 'abschied' && b.halterId)).toBe(true);
+    expect(alle.some((b) => b.art === 'ehrung' && /Wertungen/.test(b.text))).toBe(true);
+    // Auch die seltenen Briefe bleiben kurz.
+    for (const b of selten.briefe) expect(woerter(b.text), `${b.art}: ${b.text}`).toBeLessThanOrEqual(BRIEF_WOERTER[b.art]);
+  }, 60000);
+
+  it('amtliche Briefe siezen: keine du-Formen, die Anrede großgeschrieben', () => {
+    const amtlich = alle.filter((b) => briefTon(b) === 'amtlich');
+    expect(amtlich.length).toBeGreaterThan(10);
+    for (const b of amtlich) {
+      const t = ohneNamenUndZitate(`${b.betreff}\n${b.text}`, namen);
+      expect(DU_RE.exec(t)?.[0], b.text).toBeUndefined();
+      // Direkte Anrede mitten im Satz, großgeschrieben; „ihnen“ klein kommt in amtlichen Briefen nicht vor.
+      expect(t, b.text).toMatch(SIE_MITTEN_RE);
+      expect(t, b.text).not.toMatch(wort('ihnen', 'u'));
+    }
+    for (const b of amtlich.filter((x) => x.absender.startsWith('Verband') && x.art !== 'urkunde')) {
+      expect(b.text, b.text).toMatch(new RegExp(`${AMTLICHER_GRUSS}\\n`));
+    }
+  });
+
+  it('Alltagsbriefe duzen: keine Sie-Anrede', () => {
+    const alltag = alle.filter((b) => briefTon(b) === 'alltag');
+    expect(alltag.length).toBeGreaterThan(50);
+    for (const b of alltag) {
+      const t = ohneNamenUndZitate(`${b.betreff}\n${b.text}`, namen);
+      expect(SIE_MITTEN_RE.exec(t)?.[0], b.text).toBeUndefined();
+    }
+    // Textbausteine der Daten, die im Lauf nicht alle vorkommen: Szenen und Titel der Bindungsmomente.
+    for (const stufe of Object.values(BINDUNGSMOMENTE)) {
+      for (const t of [stufe.titel, ...Object.values(stufe.szenen)]) expect(SIE_MITTEN_RE.exec(t)?.[0], t).toBeUndefined();
+    }
+  });
+
+  it('kein Brief enthält Umgangssprache', () => {
+    for (const b of alle) {
+      expect(umgangssprache(ohneNamenUndZitate(`${b.betreff}\n${b.text}`, namen)), `${b.art}: ${b.betreff}\n${b.text}`).toBeNull();
+    }
+    const bausteine = [
+      ...Object.values(BINDUNGSMOMENTE).flatMap((s) => [s.titel, ...Object.values(s.szenen)]),
+      ...BEMERKENSWERTE_MUTATIONEN.map((m) => m.text),
+      ...HALTER.flatMap((h) => [h.name, h.ort]),
+    ];
+    for (const t of bausteine) expect(umgangssprache(t), t).toBeNull();
+    // Besonderheiten stehen auch in amtlichen Briefen: keine Anrede darin.
+    for (const m of BEMERKENSWERTE_MUTATIONEN) {
+      expect(DU_RE.exec(m.text)?.[0], m.text).toBeUndefined();
+      expect(SIE_MITTEN_RE.exec(m.text)?.[0], m.text).toBeUndefined();
+    }
+    // Die Prüfung selbst greift.
+    expect(umgangssprache('Das war super!')).toBe('super');
+    expect(umgangssprache('Na, wie geht es?')).not.toBeNull();
+    expect(umgangssprache('Mischlinge starten in der offenen Klasse.')).toBeNull();
+    expect(DU_RE.exec('Wir freuen uns auf dich.')?.[0]).toBe('dich');
+    expect(DU_RE.exec('Der Verband dankt Ihnen. Dudelsack und Direktor.')).toBeNull();
+    expect(SIE_MITTEN_RE.exec('Sie fliegt nach Westen.')).toBeNull();
+    expect(SIE_MITTEN_RE.exec('Wir danken Ihnen.')?.[0]).toBe('Ihnen');
+  });
+
+  it('alte Briefe ohne Ton gelten als Alltag und laden ohne neue Spielstand-Version', () => {
+    const s = leeresGestuet(3);
+    const brief = selten.briefe.find((b) => b.art === 'urkunde')!;
+    const { ton: _ton, ...alt } = brief;
+    const geladen = deserialisiere(serialisiere({ ...s, post: [alt, brief] }));
+    expect(geladen.post[0]!.ton).toBeUndefined();
+    expect(briefTon(geladen.post[0]!)).toBe('alltag');
+    expect(briefTon(geladen.post[1]!)).toBe('amtlich');
   });
 });

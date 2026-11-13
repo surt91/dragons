@@ -14,7 +14,7 @@ import {
 import {
   WOCHEN_JE_JAHR, alterInWochen, eigenerDrache, freieWiesenplaetze, gibZuwendungFrei, kalender, lebensphase, mitDrache, phaenotypVon,
 } from './grundlagen.ts';
-import { schreibeBrief } from './post.ts';
+import { ABSENDER, schreibeBrief } from './post.ts';
 import {
   type AhnenEintrag, type Aufdeckquelle, type Beschaeftigung, type Bindungsstufe, type Drache, type Eigenheit,
   type EigenheitId, type Ereignis, type FutterId, type Lebensphase, type LebensbuchEintrag, type Praegung, type Spielstand,
@@ -375,7 +375,7 @@ export function verabschiede(stand: Spielstand, drachenId: string): { stand: Spi
   const w = d.geschlecht === 'weiblich';
   const rahmenText = eintrag.rahmen === 'gold' ? 'goldenem' : eintrag.rahmen === 'silber' ? 'silbernem' : 'hölzernem';
   s = schreibeBrief(s, {
-    art: 'abschied', absender: 'Stallbursche Jost', betreff: `Abschied von ${d.rufname}`, drachenId: d.id,
+    art: 'abschied', absender: ABSENDER.stallbursche, betreff: `Abschied von ${d.rufname}`, drachenId: d.id,
     text: `${d.name} ist heute früh ein letztes Mal aufgestiegen. ${w ? 'Sie' : 'Er'} fliegt nach Westen, zur Drachenruh in den Bergen der Legenden.`
       + ` ${jahre} Jahre hat ${d.rufname} bei uns gelebt.${d.titel.length > 0 ? ` Wir sind stolz auf ${w ? 'ihre' : 'seine'} Erfolge.` : ''}`
       + `\n\nIn der Ahnengalerie hängt jetzt ${w ? 'ihr' : 'sein'} Porträt.`,

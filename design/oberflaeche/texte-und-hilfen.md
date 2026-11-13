@@ -23,12 +23,50 @@ Hat ein Brief eine Folge für das Spiel, steht sie als eigene kurze Zeile unter 
 ## Sprachregeln
 
 - Kurze Hauptsätze mit höchstens 15 Wörtern. Ein Gedanke je Satz.
-- Anrede „du“, Aktiv, Gegenwart.
+- Anrede: In der Oberfläche immer „du“. Briefe reden nach ihrem Ton an, siehe [Ton der Briefe](#ton-der-briefe).
+- Aktiv, Gegenwart.
 - Ein Wort je Sache (siehe [feste Begriffe](#feste-begriffe)). Ein Begriff des Spiels steht nie ohne Info-Zeichen in seiner Nähe.
 - Keine Klammern, keine Schachtelsätze, keine Aufzählung im Fließtext.
 - Zahlen nur, wenn der Spieler damit entscheidet.
 - Ein gesperrter Knopf nennt in einem Satz, was fehlt: „Kein freies Nest.“
 - Die Statuszeile bleibt kurz: Sie sagt, was ein Klick tut.
+
+## Ton der Briefe
+
+Entscheidung des Auftraggebers vom 2026-11-13: Sehr offizielle Briefe siezen und sind gehoben formuliert. Alltägliche Post duzt. In Briefen steht nie Umgangssprache.
+
+- **Amtlich:** Sie, gehoben und förmlich, ganze Sätze. Höflichkeitsformen stehen groß: Sie, Ihr, Ihnen. Der Ton darf feierlich und etwas altmodisch klingen, bleibt aber verständlich.
+- **Alltag:** du, schlicht und freundlich, kurze Sätze. Auch Halter schreiben gepflegt.
+- **Nie:** Umgangssprache wie „super“, „toll“, „okay“ oder „kriegen“. Keine Ketten von Ausrufezeichen.
+- Die Zeilen unter dem Brief („Ruf +1“) sind Zustände ohne Anrede. Sie bleiben in beiden Tönen gleich.
+
+Der Ton hängt an der Briefart. Er steht an einer Stelle im Kern (`BRIEF_TON` in `packages/kern/src/spiel/daten/post.ts`).
+
+| Briefart | Absender | Ton | Grund |
+|---|---|---|---|
+| Urkunde | Festkomitee, Verband | amtlich | Sieg oder anerkannter Farbschlag wird beurkundet. |
+| Ehrung | Verband | amtlich | Ehrung der Jahreswertung. |
+| Bescheid des Verbands | Verband | amtlich | Eintragung, Jahresbeitrag, abgelehnter Farbschlag. |
+| Einladung | Festkomitee | Alltag | Einladung zum Fest, herzlich statt förmlich. |
+| Schlupfbrief, Erfolg, Abschied | Halter | Alltag | Persönliche Post. |
+| Bericht, Abschied, Willkommen | Stallbursche Jost | Alltag | Er gehört zum Hof. |
+| Bindungsmoment | Aus dem Lebensbuch | Alltag | Eine nahe, persönliche Szene. |
+
+Beispiel amtlich:
+
+> Der Verband beglückwünscht Sie zum Nachwuchs. Das Männchen von Goldfang und Rauchglanz ist unter dem Kennzeichen AS-61 im Zuchtbuch eingetragen.
+>
+> Den Namen des Tieres erwarten wir mit Interesse.
+>
+> Mit vorzüglicher Hochachtung\
+> Verband der Drachenzüchter
+
+Beispiel Alltag:
+
+> Aus dem Ei von Goldfang und Rauchglanz ist ein Weibchen geschlüpft! Ich nenne sie Mooswind, mit deinem Zwingernamen also Mooswind vom Aschenhorst. Ein Bild liegt bei.
+>
+> Herzliche Grüße aus Eisenbach\
+> Schmiedin Gerda
 
 ## Erklärungen bei Bedarf: das Info-Zeichen
 
@@ -81,6 +119,7 @@ Ein Test hält die Regeln fest, damit sie nicht wieder verwildern:
 - Jeder Katalogeintrag hat einen Titel mit höchstens 30 Zeichen und einen Text mit höchstens 240 Zeichen und drei Sätzen.
 - Jedes Info-Zeichen verweist auf einen vorhandenen Eintrag, und jeder Eintrag steht im Handbuch.
 - Beschriftungen von Knöpfen haben höchstens 24 Zeichen.
+- Jeder Brief hat seinen Ton. Amtliche Briefe enthalten keine du-Formen und reden groß mit „Sie“ an. Alltagsbriefe enthalten keine Sie-Anrede. Kein Brief enthält ein Wort aus der Liste der Umgangssprache (`packages/kern/test/spiel/texte.test.ts`).
 
 ## Umsetzung in der App
 

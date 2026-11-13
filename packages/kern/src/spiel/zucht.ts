@@ -30,7 +30,7 @@ import { schluepfling } from './erzeugung.ts';
 import {
   freieNester, gebaeudeStufe, geraeteAmEi, hauptart, idNummer, kalender, mitDrache, phaenotypVon,
 } from './grundlagen.ts';
-import { ABSENDER, briefschluss, schreibeBrief } from './post.ts';
+import { ABSENDER, AMTLICHER_GRUSS, briefschluss, schreibeBrief } from './post.ts';
 import { type Drache, type Ei, type EiBesonderheit, type Ereignis, type Spielstand, Spielfehler } from './typen.ts';
 
 export function brutdauer(temperatur: number): number {
@@ -324,10 +324,10 @@ export function brutWoche(stand: Spielstand, zufall: Zufall): { stand: Spielstan
     if (e.besonderheit) ereignisse.push({ art: 'mutation', text: `Etwas Besonderes bei ${kennzeichen}: ${e.besonderheit.text}`, drachenId: kind.id });
     s = schreibeBrief(s, {
       art: 'verband', absender: ABSENDER.verband, betreff: `Eintragung ${kennzeichen}`, drachenId: kind.id,
-      text: `Herzlichen Glückwunsch zum Nachwuchs! Das ${geschlecht === 'weiblich' ? 'Weibchen' : 'Männchen'} von ${mutterName(e)} `
-        + `und ${s.drachen[e.vater]?.rufname ?? e.vater} steht jetzt als ${kennzeichen} im Zuchtbuch.`
-        + (e.besonderheit ? ` Bemerkenswert: ${e.besonderheit.text}` : '')
-        + `\n\nWie soll ${geschlecht === 'weiblich' ? 'sie' : 'er'} heißen? Wir sind gespannt.\n\n${briefschluss('Mit züchterischem Gruß', ABSENDER.verband)}`,
+      text: `Der Verband beglückwünscht Sie zum Nachwuchs. Das ${geschlecht === 'weiblich' ? 'Weibchen' : 'Männchen'} von ${mutterName(e)} `
+        + `und ${s.drachen[e.vater]?.rufname ?? e.vater} ist unter dem Kennzeichen ${kennzeichen} im Zuchtbuch eingetragen.`
+        + (e.besonderheit ? ` Besonders vermerkt sei: ${e.besonderheit.text}` : '')
+        + `\n\nDen Namen des Tieres erwarten wir mit Interesse.\n\n${briefschluss(AMTLICHER_GRUSS, ABSENDER.verband)}`,
     });
   }
   return { stand: s, ereignisse };

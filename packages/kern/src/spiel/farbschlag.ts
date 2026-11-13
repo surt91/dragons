@@ -24,7 +24,7 @@ import type { AllelId, LocusId } from '../genetik/typen.ts';
 import { IDEALSTANDARD } from './daten/standard.ts';
 import { FARBSCHLAG } from './daten/zucht.ts';
 import { hauptart, idNummer, istEigen } from './grundlagen.ts';
-import { ABSENDER, briefschluss, schreibeBrief } from './post.ts';
+import { ABSENDER, AMTLICHER_GRUSS, briefschluss, schreibeBrief } from './post.ts';
 import { SLICE_ARTEN } from './standard.ts';
 import { type AnerkannterFarbschlag, type Drache, type Spielstand, Spielfehler } from './typen.ts';
 import type { Verweis } from './wissen.ts';
@@ -142,10 +142,12 @@ function verbandspruefung(stand: Spielstand, a: FarbschlagAnmeldung, gemeldet: r
   const { generationen, gueltig } = bewerte(stand, reinerbig);
   const mischerbig = gemeldet.filter((id) => !reinerbig.some((d) => d.id === id)).map((id) => stand.drachen[id]?.rufname ?? id);
   if (gueltig.length < FARBSCHLAG.mindestTiere) {
-    return `Wir finden nur ${gueltig.length} von ${FARBSCHLAG.mindestTiere} nötigen reinerbigen Tieren`
+    return `Es fanden sich nur ${gueltig.length} der ${FARBSCHLAG.mindestTiere} erforderlichen reinerbigen Tiere`
       + (mischerbig.length > 0 ? `, denn ${mischerbig.join(' und ')} ${mischerbig.length === 1 ? 'trägt' : 'tragen'} verdeckt ein anderes Allel.` : '.');
   }
-  if (generationen < FARBSCHLAG.mindestGenerationen) return `Die reinerbigen Tiere stammen erst aus ${generationen} Generation.`;
+  if (generationen < FARBSCHLAG.mindestGenerationen) {
+    return `Die reinerbigen Tiere stammen erst aus ${generationen === 1 ? 'einer Generation' : `${generationen} Generationen`}.`;
+  }
   return null;
 }
 
@@ -177,9 +179,10 @@ export function meldeFarbschlagAn(stand: Spielstand, a: FarbschlagAnmeldung): Fa
   const ablehnung = verbandspruefung(stand, a, gemeldet);
   if (ablehnung) {
     s = schreibeBrief(s, {
-      art: 'verband', absender: ABSENDER.verband, betreff: `Bescheid: Farbschlag „${name}“ abgelehnt`,
-      text: `Wir haben deinen Farbschlag „${name}“ am Erbgut der Tiere geprüft. Leider können wir ihn noch nicht anerkennen. `
-        + `${ablehnung}\n\nMelde ihn gern wieder an, sobald es passt.\n\n${briefschluss('Mit züchterischem Gruß', ABSENDER.verband)}`,
+      art: 'verband', absender: ABSENDER.verband, betreff: `Bescheid über den Farbschlag „${name}“`,
+      text: `Der Verband hat den von Ihnen angemeldeten Farbschlag „${name}“ am Erbgut der Tiere geprüft. `
+        + `Zu unserem Bedauern kann er derzeit nicht anerkannt werden. ${ablehnung}\n\n`
+        + `Eine erneute Anmeldung steht Ihnen jederzeit offen.\n\n${briefschluss(AMTLICHER_GRUSS, ABSENDER.verband)}`,
       folgen: [`Prüfgebühr ${FARBSCHLAG.gebuehr} Gold einbehalten`],
     });
     return { stand: s, farbschlag: null, ablehnung, gebuehr: FARBSCHLAG.gebuehr, rufAenderung: 0, rufGedeckelt: false };
@@ -196,10 +199,10 @@ export function meldeFarbschlagAn(stand: Spielstand, a: FarbschlagAnmeldung): Fa
     zucht: { ...s.zucht, farbschlaege: [...s.zucht.farbschlaege, farbschlag] },
   };
   s = schreibeBrief(s, {
-    art: 'urkunde', absender: ABSENDER.verband, betreff: `Urkunde: Farbschlag „${name}“`,
-    text: `Der Verband der Drachenzüchter erkennt den Farbschlag „${name}“ des ${ARTEN[a.art].name}s an. `
-      + `Gezüchtet hat ihn das Gestüt ${stand.gestuet.name}, begründet mit ${aufzaehlung(tiere.map((d) => d.rufname))}.\n\n`
-      + 'Ab heute steht er auf der Standardtafel. Herzlichen Glückwunsch!',
+    art: 'urkunde', absender: ABSENDER.verband, betreff: `Urkunde über den Farbschlag „${name}“`,
+    text: `Hiermit erkennt der Verband der Drachenzüchter den Farbschlag „${name}“ des ${ARTEN[a.art].name}s an. `
+      + `Gezüchtet wurde er vom Gestüt ${stand.gestuet.name}, begründet mit ${aufzaehlung(tiere.map((d) => d.rufname))}.\n\n`
+      + 'Der Farbschlag wird fortan auf der Standardtafel geführt. Der Verband beglückwünscht Sie herzlich.',
     ...(ruf.ruf > 0 || ruf.gedeckelt ? { folgen: [...(ruf.ruf > 0 ? [`Ruf +${ruf.ruf}`] : []), ...(ruf.gedeckelt ? ['Kein Ruf mehr aus der Zucht'] : [])] } : {}),
   });
   return { stand: s, farbschlag, ablehnung: null, gebuehr: FARBSCHLAG.gebuehr, rufAenderung: ruf.ruf, rufGedeckelt: ruf.gedeckelt };

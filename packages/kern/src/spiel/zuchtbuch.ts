@@ -146,8 +146,8 @@ export function halterBriefe(stand: Spielstand): { stand: Spielstand; ereignisse
     s = { ...s, gestuet: { ...s.gestuet, ruf: Math.min(100, s.gestuet.ruf + ruf) } };
     s = mitDrache(s, mitLebensbuch(d, { woche: s.woche, art: 'erfolg', text: `${erfolg}, bei ${halter?.name ?? 'seinem Halter'}.` }));
     s = schreibeBrief(s, {
-      art: 'halterbrief', absender: halter?.name ?? 'Ein Halter', betreff: `${d.rufname}: ${platz}. Platz!`, drachenId: id, halterId: halter?.id,
-      text: `Stell dir vor: ${d.rufname} holt ${erfolg}! `
+      art: 'halterbrief', absender: halter?.name ?? 'Ein Halter', betreff: `${d.rufname} auf Platz ${platz}`, drachenId: id, halterId: halter?.id,
+      text: `Ich habe gute Nachrichten: ${d.rufname} holt ${erfolg}. `
         + `Alle wollten wissen, aus welcher Zucht ${d.geschlecht === 'weiblich' ? 'sie' : 'er'} stammt.\n\n`
         + (halter ? briefschluss(`Herzliche Grüße aus ${halter.ort}`, halter.name) : 'Herzliche Grüße'),
       ...(ruf > 0 ? { folgen: [`Ruf +${ruf}`] } : {}),

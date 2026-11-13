@@ -109,14 +109,14 @@ describe('Farbschlag (ADR 0011)', () => {
     expect(pruefeFarbschlag(s, anmeldung)).toBeNull();
     const r = meldeFarbschlagAn(s, anmeldung);
     expect(r.farbschlag).toBeNull();
-    expect(r.ablehnung).toMatch(/nur 2 von 3 .*trägt verdeckt ein anderes Allel/);
+    expect(r.ablehnung).toMatch(/nur 2 der 3 .*trägt verdeckt ein anderes Allel/);
     expect(r.stand.gestuet.geld).toBe(s.gestuet.geld - FARBSCHLAG.gebuehr);
     expect(r.stand.gestuet.ruf).toBe(s.gestuet.ruf);
     expect(anerkannteFarbschlaege(r.stand)).toEqual([]);
     const brief = r.stand.post.at(-1)!;
-    expect(brief).toMatchObject({ art: 'verband', betreff: 'Bescheid: Farbschlag „Schneegold“ abgelehnt' });
+    expect(brief).toMatchObject({ art: 'verband', ton: 'amtlich', betreff: 'Bescheid über den Farbschlag „Schneegold“' });
     expect(brief.text).toContain(r.ablehnung!);
     expect(brief.folgen).toEqual(['Prüfgebühr 100 Gold einbehalten']);
-    expect(brief.text).toMatch(/Mit züchterischem Gruß\nVerband der Drachenzüchter$/);
+    expect(brief.text).toMatch(/Mit vorzüglicher Hochachtung\nVerband der Drachenzüchter$/);
   });
 });

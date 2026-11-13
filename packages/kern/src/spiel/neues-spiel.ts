@@ -125,9 +125,9 @@ export function neuesSpiel(seed: number, optionen: NeuesSpielOptionen = {}): Spi
     art: 'mitteilung', absender: ABSENDER.stallbursche, betreff: 'Willkommen im Gestüt',
     text: `Willkommen auf dem ${name}! ${m.rufname} und ${v.rufname}, unsere beiden Funkendrachen, stehen schon im Stall. `
       + `Im Bruthaus liegt ihr erstes Ei, in etwa ${brutdauer(t)} Wochen schlüpft es.\n\n`
-      + 'Die beiden sind golden, ihre Eltern waren es nicht. Welche Farbe die Kleinen wohl bekommen? '
+      + 'Die beiden sind golden, ihre Eltern waren es nicht. Welche Farbe die Jungen wohl bekommen? '
       + 'Der Händler meint, in der Linie gab es einmal einen weißen Drachen.\n\n'
-      + 'Drück auf „Weiter“, wenn du bereit bist.',
+      + 'Drücke auf „Weiter“, wenn du bereit bist.',
   });
 
   const marktStrom = zufallsstrom(stand);

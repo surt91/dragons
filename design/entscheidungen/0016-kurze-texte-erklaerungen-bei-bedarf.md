@@ -36,3 +36,7 @@ Die Statuszeile bleibt: Sie sagt beim Zeigen, was ein Klick tut. Das Info-Zeiche
 - **Aufwand:** Alle Fenster und alle Spieltexte in App und Kern werden überarbeitet. Erklärende Absätze und Info-Kästen entfallen.
 - **Definition of Done:** Ein neues Fenster ist erst fertig, wenn seine Texte den Regeln folgen und seine Begriffe im Katalog stehen.
 - **Risiko:** Zu viele Info-Zeichen machen das Bild unruhig. Sie stehen deshalb nur bei Begriffen des Spiels und je Fenster nur beim ersten Vorkommen.
+
+## Nachtrag 2026-11-13: Ton der Briefe
+
+Der Auftraggeber hat den Ton der Briefe festgelegt. Sehr offizielle Briefe siezen und sind gehoben formuliert. Das sind Urkunden, Ehrungen und Bescheide des Verbands. Alltägliche Post duzt: Einladungen, Briefe der Halter, Berichte des Stallburschen und Bindungsmomente. In Briefen steht nie Umgangssprache. Die Oberfläche duzt weiter. Der Ton hängt an der Briefart und steht an einer Stelle im Kern. Ein Test prüft Anrede und Wortwahl. Einzelheiten stehen in [Texte und Hilfen](../oberflaeche/texte-und-hilfen.md#ton-der-briefe).

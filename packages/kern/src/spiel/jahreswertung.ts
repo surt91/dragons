@@ -11,7 +11,7 @@
 import { JAHRESWERTUNG, LIGA_REIHENFOLGE, LIGEN, RIVALEN_GESTUETE } from './daten/wettbewerb.ts';
 import { type Veranstaltung, festtageImJahr, ligaImDativ } from './festtage.ts';
 import { kalender } from './grundlagen.ts';
-import { ABSENDER, briefschluss, schreibeBrief } from './post.ts';
+import { ABSENDER, AMTLICHER_GRUSS, briefschluss, schreibeBrief } from './post.ts';
 import type { Disziplin, Ehrung, Ereignis, Liga, Platzierung, Spielstand } from './typen.ts';
 import { gegnerfeld, ligaRuf, rufDeckelFolge } from './wettbewerb.ts';
 
@@ -146,13 +146,16 @@ export function ehreGestuete(stand: Spielstand): { stand: Spielstand; ereignisse
     const name = (e: Ehrung) => (e.rang === 1 ? wertungsTitel(e.liga, e.disziplin) : `Platz ${e.rang}, ${LIGEN[e.liga].bezeichnung} ${DISZIPLIN_NAMEN[e.disziplin]}`);
     const rufFolge = (e: Ehrung) => (e.ruf > 0 ? `, Ruf +${e.ruf}` : e.rufGedeckelt ? `, ${rufDeckelFolge(e.liga).replace(/^Kein/, 'kein')}` : '');
     const erste = ehrungen[0];
-    const eigen = !erste ? 'Diesmal ist dein Gestüt nicht dabei. Im neuen Jahr geht es von vorn los – viel Glück!'
-      : ehrungen.length > 1 ? `Herzlichen Glückwunsch: Dein Gestüt wird ${ehrungen.length}-mal geehrt!`
-        : erste.rang === 1 ? `Herzlichen Glückwunsch: Dein Gestüt ist ${wertungsTitel(erste.liga, erste.disziplin)}!`
-          : `Herzlichen Glückwunsch: Dein Gestüt belegt Platz ${erste.rang} ${erste.disziplin === 'schau' ? 'in der Schau' : 'im Rennen'} der ${ligaImDativ(erste.liga)}!`;
+    const beehrt = 'Der Verband beehrt sich, Ihnen eine Auszeichnung mitzuteilen.';
+    const gratulation = 'Wir gratulieren herzlich.';
+    const eigen = !erste
+      ? 'Der Verband ehrt die besten Gestüte des Jahres. Ihr Gestüt ist diesmal nicht unter den Geehrten. Für das neue Jahr wünschen wir Ihnen viel Erfolg.'
+      : ehrungen.length > 1 ? `Der Verband beehrt sich, Ihnen mitzuteilen: Ihr Gestüt wird in ${ehrungen.length} Wertungen geehrt. ${gratulation}`
+        : erste.rang === 1 ? `${beehrt} Ihr Gestüt trägt den Titel „${wertungsTitel(erste.liga, erste.disziplin)}“. ${gratulation}`
+          : `${beehrt} Ihr Gestüt belegt Platz ${erste.rang} ${erste.disziplin === 'schau' ? 'in der Schau' : 'im Rennen'} der ${ligaImDativ(erste.liga)}. ${gratulation}`;
     s = schreibeBrief(s, {
       art: 'ehrung', absender: ABSENDER.verband, betreff: `Jahreswertung der Gestüte, Jahr ${jahr}`,
-      text: `Das Jahr ${jahr} ist vorbei, und der Verband ehrt die besten Gestüte. ${eigen}\n\n${briefschluss('Mit züchterischem Gruß', ABSENDER.verband)}`,
+      text: `Das Zuchtjahr ${jahr} ist beendet. ${eigen}\n\n${briefschluss(AMTLICHER_GRUSS, ABSENDER.verband)}`,
       ...(ehrungen.length > 0 ? { folgen: ehrungen.map((e) => `${name(e)}: ${e.preisgeld} Gold${rufFolge(e)}`) } : {}),
     });
     ereignisse.push({

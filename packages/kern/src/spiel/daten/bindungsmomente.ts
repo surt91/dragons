@@ -27,7 +27,7 @@ export const BINDUNGSMOMENTE: Readonly<Record<'verbunden' | 'seelenband', Bindun
         + 'Dann schiebt {er} dir den Kopf unter den Arm und brummt. So stürmisch hat noch keiner Freundschaft geschlossen.',
       ehrgeizig: 'Nach dem Training wartet {name} am Gatter. {Er} schaut dich an, als wolle {er} fragen: Und, war das gut? '
         + 'Du lobst {ihn}, und {er} reckt stolz den Hals. Von jetzt an trainiert ihr füreinander.',
-      neugierig: '{name} hat dir die Mütze stibitzt und bringt sie zurück. Darin liegt ein Tannenzapfen. Ein Geschenk! '
+      neugierig: '{name} hat dir heimlich die Mütze genommen und bringt sie zurück. Darin liegt ein Tannenzapfen. Ein Geschenk! '
         + 'Du stellst ihn aufs Fensterbrett im Kontor. Seitdem schaut {name} jeden Tag nach, ob er noch da ist.',
       freundlich: 'Heute Morgen wartet {name} schon am Gatter, bevor du den Hof betrittst. '
         + 'Als du näher kommst, brummt {er} leise. Dann legt {er} dir den Kopf auf die Schulter.',

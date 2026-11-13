@@ -103,8 +103,8 @@ export {
   bindungsstufe, bindungsstufeDef, stimmungDef, hatEigenheit, verborgenes, benenneDrache, pruefeName,
   schickeInRuhestand, pruefeRuhestand, ahnengalerie, erfahrungsFaktor, istGepraegt, wesenZuege, staerksterWesenszug, type Verborgenes,
 } from './drachenleben.ts';
-export { markiereGelesen, markiereAlleGelesen, ungelesenePost, raeumeEinladungenAuf, ABSENDER } from './post.ts';
-export { POST_MAX, ZEITRAUM_BRIEFE_MAX, EINLADUNG_AUFBEWAHREN_WOCHEN } from './daten/post.ts';
+export { markiereGelesen, markiereAlleGelesen, ungelesenePost, raeumeEinladungenAuf, briefTon, ABSENDER } from './post.ts';
+export { POST_MAX, ZEITRAUM_BRIEFE_MAX, EINLADUNG_AUFBEWAHREN_WOCHEN, BRIEF_TON, AMTLICHER_GRUSS } from './daten/post.ts';
 export {
   versorgung, legePlanAn, aenderePlan, weisePlanZu, setzeStandardplan, entfernePlan, trainingsFaktor,
   type Versorgung, type PlanEingabe,

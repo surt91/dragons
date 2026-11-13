@@ -905,13 +905,13 @@ export function werteStartAus(
       ...(rufAenderung > 0 ? [`Ruf +${rufAenderung}`] : ligaZuwachs.gedeckelt ? [rufDeckelFolge(v.liga)] : rufSchonVergeben ? [RUF_JE_FESTTAG_TEXT] : []),
     ];
     s = schreibeBrief(s, {
-      art: 'urkunde', absender: `${ABSENDER.festkomitee} ${v.name}`, betreff: `Urkunde: ${d.rufname} gewinnt`,
+      art: 'urkunde', absender: `${ABSENDER.festkomitee} ${v.name}`, betreff: `Siegerurkunde für ${d.rufname}`,
       drachenId: d.id, veranstaltungId: v.id,
       text: `Hiermit wird beurkundet: ${d.name} gewinnt ${v.disziplin === 'schau' ? 'die' : 'das'} ${LIGEN[v.liga][v.disziplin]} `
         + `${mitFesttag('bei', fest)}, Jahr ${jahr}.`
         + (feld.length > 2 ? ` ${feld.length - 1} Drachen hatten das Nachsehen.` : feld.length === 2 ? ' Ein Drache hatte das Nachsehen.' : '')
-        + (meister ? ` ${d.rufname} trägt nun den Titel „${meister}“.` : '')
-        + '\n\nHerzlichen Glückwunsch!',
+        + (meister ? ` ${d.rufname} trägt fortan den Titel „${meister}“.` : '')
+        + '\n\nDas Festkomitee gratuliert Ihnen herzlich.',
       ...(folgen.length > 0 ? { folgen } : {}),
     });
   }

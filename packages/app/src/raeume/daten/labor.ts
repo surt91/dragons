@@ -78,6 +78,8 @@ export const LABOR_2: Variante = {
 /**
  * Turmlabor: größerer Raum, von weiter weg gesehen – Tischkante (0,9 m) nur 168 px statt 220 px wie in Stufe 1,
  * daher Weltmaßstab 0,6. Die Galerie (weitere Stellplätze) erreicht man über die Wendeltreppe links.
+ * Figuren vorn 340/350 px (Maßstabs-Durchsicht 2026-11-13: mit 243/254 px reichte der Kopf nur bis zur Tischhöhe;
+ * mit Tisch 0,95 m und Mensch 1,75 m ergibt sich ein Horizont bei y ≈ 110).
  */
 export const LABOR_3: Variante = gibtBild('labor/labor-3')
   ? {
@@ -94,8 +96,8 @@ export const LABOR_3: Variante = gibtBild('labor/labor-3')
       knochenleuchte: { x: 1018, y: 636, b: 80, h: 66 },
       skelettspiegel: { x: 1150, y: 636, b: 80, h: 66 },
       messstand: { x: 250, y: 862, h: 215 },
-      tieraerztin: { x: 800, y: 870, h: 243 },
-      talentspaeher: { x: 1450, y: 878, h: 254 },
+      tieraerztin: { x: 800, y: 870, h: 340 },
+      talentspaeher: { x: 1450, y: 878, h: 350 },
       'pigmentprisma-insitu': { x: 600, y: 628, h: 73 },
     },
     masken: [],

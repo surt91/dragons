@@ -15,7 +15,7 @@ Experiment zum Stil „Papiertheater“ ([Stil-Kandidaten](../../../design/grafi
 npx vite prototypen/spikes/papierdrache
 ```
 
-Voreingestellt ist die gewählte Fassung: Teile als Federzeichnung (5c), Papier-Einfärbung, keine Schnittkante, leichter Schatten.
+Voreingestellt ist die gewählte Fassung: die Teile des Pakets (seit Arbeitspaket 2 die Federzeichnung 5c), Papier-Einfärbung, keine Schnittkante, leichter Schatten. `?teile=gemalt` zeigt die bisherigen gemalten Teile, `?ei=1` das Ei der Art neben dem Drachen, `?eier=gross|raum|klein` eine Eiertafel (alle Parameter im Kopf von `main.ts`).
 
 **Stand 2026-11-13: Die Gliederfigur ist in die Darstellung übernommen** (`packages/darstellung/src/figur/`, mit Tests in `packages/darstellung/test/figur.test.ts`). Der Spike ist seitdem nur noch ihre Bühne zum Ausprobieren: Er hält Schalter, Hintergründe, Entwürfe, den umgezeichneten Teilesatz und die Aufnahmen. Im Spiel selbst wird die Figur noch nicht benutzt.
 
@@ -42,10 +42,11 @@ Nach dem einmaligen Zeichnen der Teile braucht eine Bewegung keinen Renderdurchg
 | `entwuerfe.ts` | Formen von Himmelsdrache und Lindwurm als Zahlen: Stand vor der Überarbeitung und je eine Alternative |
 | `main.ts`, `index.html` | Bühne, Schalter, URL-Parameter für Aufnahmen, zum Ausprobieren von Formwerten und für Jungtiere (`reife=0…1`) |
 | `teile_umzeichnen.py` | die 19 Drachen-Teile per Bearbeitung in ein Druckbild übertragen → `teile/<ordner>/`; bei den Papier-Stilen wird die weiche Schattierung herausgerechnet, damit eine Zeichnung übrig bleibt |
-| `teile/federaquarell/` | Teilesatz im gewählten Druckbild 5c als Federzeichnung (Graustufe + Alpha, deckungsgleich mit den Originalen). Die Sätze für 5a und 5b liegen nicht im Repo; sie lassen sich mit `teile_umzeichnen.py` neu erzeugen. |
+| `teile/federaquarell/` | Teilesatz im gewählten Druckbild 5c als Federzeichnung (Graustufe + Alpha, deckungsgleich mit den Originalen). Seit Arbeitspaket 2 (2026-11-13) mit dem Ei aus `teile/federzeichnung/` nach `packages/darstellung/assets/teile/` geliefert; die gemalten Originale liegen dort in `assets/teile-gemalt/`. Die Sätze für 5a und 5b liegen nicht im Repo; sie lassen sich mit `teile_umzeichnen.py` neu erzeugen. |
 | `grund_umzeichnen.py`, `grund/` | die Box der App, in die Druckbilder 5a, 5b und 5c umgezeichnet |
 | `leitbilder.py`, `leitbilder/` | Leitbilder für Himmelsdrache und Lindwurm im Druckbild 5c (Entwurfsziele, keine Spielgrafik) |
 | `aufnehmen.py`, `aufnahmen/`, `aufnahmen.html` | Aufnahmen als animiertes WebP und als Standbilder |
+| `aufnahmen/teile-ap2/` | Abnahme der gelieferten Teile (Arbeitspaket 2): alle Arten, Mischling, Schlüpfling, Bewegung, Flug, Eier, Schlüpfling neben Ei, Nahaufnahmen; Übersicht `index.html`, neu erzeugen mit `aufnehmen.py ap2` |
 
 ## Befunde
 
@@ -72,11 +73,11 @@ Nach dem einmaligen Zeichnen der Teile braucht eine Bewegung keinen Renderdurchg
 
 - Die Papier-Einfärbung ist eine Option des Renderers; das Spiel zeichnet weiter „gemalt“, bis Teile und Räume umgezeichnet sind.
 - Die Linien der Teile sind bleistiftgrau. Die Lasur lässt die Tinte deshalb früh einsetzen, damit auch feine Schuppenlinien braun werden. Echte Schraffur fehlt weiter; sie kommt erst mit Teilen, die mit kräftiger Tintenlinie umgezeichnet sind.
-- Das Ei ist nicht umgezeichnet; Eier und Schlüpflinge sind in der Papier-Einfärbung ungeprüft.
+- Eier und Schlüpflinge in der Papier-Einfärbung: geprüft in `aufnahmen/teile-ap2/` (Befunde dort in `index.html`).
 - Die Kopfteile enthalten Hörner, Kamm und Barthaare. Ein beweglicher Kiefer fehlt, weil der Kopf ein gemaltes Bild ist.
 - Der Lindwurm liegt schon im Stand in Bögen am Boden, „Hinlegen“ ändert bei ihm wenig.
 - Zwischen Stand- und Flugfigur gibt es keinen Übergang (Abheben und Landen fehlen); die Bühne wechselt die Figur.
 - Im Liegen überkreuzen sich eingeklappte Beine; das Fußziel weicht nur waagrecht aus.
 - Beim Schlängeln taucht der Leib des Lindwurms an der tiefsten Stelle leicht in den Boden.
 - Die Figur ist nicht in der App eingebaut: Räume zeigen weiter gerenderte Einzelbilder und Bildfolgen. Der Weg dorthin steht in der [Umsetzung](../../../design/grafik/papiertheater-umsetzung.md), Arbeitspaket 3; `?standbild=1` zeigt das Bild, das Räume bekämen.
-- Boxtür-Pose und Eier sind nicht geprüft.
+- Die Boxtür-Pose ist nicht geprüft.

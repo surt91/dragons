@@ -8,7 +8,9 @@ Umgezeichnete Fassungen der Teilebibliothek (`packages/darstellung/assets/teile/
 | `federzeichnung/` | **neuer Satz, 2026-11-13** (20 Teile, mit Ei): Tuschezeichnung mit kräftiger Kontur und sichtbarer Schraffur |
 | `vergleich/` | Vergleichsbilder beider Sätze (links bzw. oben `federaquarell`, rechts bzw. unten `federzeichnung`) |
 
-Ansehen auf der Bühne: `?teile=teile/federzeichnung` (das Ei lädt die Bühne nicht).
+Ansehen auf der Bühne: `?teile=teile/federzeichnung` (das Ei kommt dabei aus dem Paket).
+
+**Geliefert am 2026-11-13 (Arbeitspaket 2):** Die 19 Drachen-Teile aus `federaquarell/` und `ei.png` aus `federzeichnung/` liegen jetzt in `packages/darstellung/assets/teile/` (Pixel unverändert, verlustfrei neu kodiert; Herkunft je Teil als `.json` daneben). Die gemalten Originale, aus denen `teile_umzeichnen.py` umzeichnet, liegen in `packages/darstellung/assets/teile-gemalt/`. Abnahmebilder: [`../aufnahmen/teile-ap2/`](../aufnahmen/teile-ap2/index.html).
 
 ## Verfahren für `federzeichnung`
 

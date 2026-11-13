@@ -13,10 +13,16 @@
  *   szene=ruhe|gehen|fluegel|fressen|schlafen|abfolge|fliegen|gleiten|still     t=1.5 (feste Zeit, hält die Uhr an)
  *   kante=keine|tinte|papier|weiss   schatten=0|1|2   klammern=0|1   atmen, stauchen, blinzeln, wackeln=0|1   takt=12|60
  *   auseinander=0…1   gelenke=1 (Drehpunkte zeigen)   grund=papier|karo|<bild-url>   boden=0.8 (Höhe der Bodenlinie)
- *   teile=<ordner> (Satz der Teile: teile/federaquarell ist voreingestellt, leer = die heutigen gemalten Teile;
- *   teile/studienblatt und teile/feldskizze nur, wenn sie mit teile_umzeichnen.py erzeugt wurden – sie liegen nicht
- *   im Repo)   zoom=1
+ *   teile=<ordner> (Satz der Teile: leer = die Teile des Pakets, seit Arbeitspaket 2 im Papierstil – 19 Teile aus
+ *   teile/federaquarell, das Ei aus teile/federzeichnung; voreingestellt. gemalt = die bisherigen gemalten Teile aus
+ *   packages/darstellung/assets/teile-gemalt, mit Ei. teile/federaquarell, teile/federzeichnung = Satz des Spikes,
+ *   ohne Ei; teile/studienblatt und teile/feldskizze nur, wenn sie mit teile_umzeichnen.py erzeugt wurden – sie
+ *   liegen nicht im Repo)   zoom=1
  *   einfaerbung=papier|gemalt (Papier: Lasur über der Zeichnung, Voreinstellung; gemalt: bisheriger Farbverlauf)
+ *   ei=1 (das Ei der Art neben den Drachen, im selben Maßstab, z. B. mit reife=0 und zoom=0.35 für „Schlüpfling neben
+ *   Ei“)   eimuster=glatt|gesprenkelt|gestreift|marmoriert (Muster dieses Eis erzwingen)
+ *   eier=gross|raum|klein (Eiertafel statt Drache: Zeilen = vier Muster, Spalten = Eier der fünf Arten und eines
+ *   Mischlings; 3, 1,5 bzw. 0,6 Pixel je Welt-Einheit)
  *   halsstumpf=1 (Kopf mit gemaltem Halsstumpf wie vor der Korrektur, zum Vergleich)
  *   standbild=1 (Figur als fertiges Bild über figurBild, mit Rahmen, Bodenpunkt, Auflage und Auge in Rot)
  *   reife=0…1 (Jungtier: Längen wie im Kern mit dem Wachstumsfaktor 0,35 + 0,65 · Reife)
@@ -24,10 +30,11 @@
  * Wenn gezeichnet ist, steht data-fertig="1" am <body>.
  */
 import {
-  type Aussehen, type ArtId, type Individuum, REFERENZ_AUSSEHEN, berechneAussehen, erzeugeGruender, erzeugeNachkomme, erzeugeZufall,
+  type Aussehen, type ArtId, type EiAussehen, type EiMuster, type Individuum, REFERENZ_AUSSEHEN, berechneAussehen, eiAussehen,
+  erzeugeGruender, erzeugeNachkomme, erzeugeZufall,
 } from '@drachen/kern';
 import {
-  type Bewegung, type Einfaerbung, type Morphs, type Papierfigur, type TeileQuellen,
+  type Bewegung, type Einfaerbung, type Morphs, type Papierfigur, type RaumBild, type TeileQuellen,
   BEWEGUNGEN, DrachenRenderer, SCHATTEN_DEUTLICH, SCHATTEN_LEICHT, TEIL_NAMEN, figurBild, haltungVon, loese, papierfigur, skaliert, stellung, zeichneFigur,
 } from '../../../packages/darstellung/src/index.ts';
 import { type Entwurf, ENTWUERFE, aussehenMit, mitEntwurf } from './entwuerfe.ts';
@@ -46,20 +53,35 @@ const gruender = (art: ArtId, seed: number, geschlecht: 'weiblich' | 'maennlich'
   erzeugeGruender(art, erzeugeZufall(seed), { id: `papier-${art}-${seed}`, geschlecht });
 const aussehenVon = (t: Individuum): Aussehen => berechneAussehen(t.genom, { musterSeed: t.musterSeed });
 
-const DRACHEN: { id: string; name: string; aussehen: () => Aussehen; entwurf?: Entwurf }[] = [
-  { id: 'funkendrache', name: 'Funkendrache', aussehen: () => REFERENZ_AUSSEHEN.funkendrache },
-  { id: 'glutdrache', name: 'Glutdrache', aussehen: () => REFERENZ_AUSSEHEN.glutdrache },
-  { id: 'wyvern', name: 'Wyvern', aussehen: () => REFERENZ_AUSSEHEN.wyvern },
-  { id: 'lindwurm', name: 'Lindwurm', aussehen: () => REFERENZ_AUSSEHEN.lindwurm },
-  { id: 'himmelsdrache', name: 'Himmelsdrache', aussehen: () => REFERENZ_AUSSEHEN.himmelsdrache },
-  { id: 'asche', name: 'Aschherz (Glutdrache, Gründerin)', aussehen: () => aussehenVon(gruender('glutdrache', 101, 'weiblich')) },
-  { id: 'moos', name: 'Moosschwinge (Wyvern, Gründerin)', aussehen: () => aussehenVon(gruender('wyvern', 303, 'weiblich')) },
+const glutfunke = (): Individuum =>
+  erzeugeNachkomme(gruender('glutdrache', 101, 'weiblich'), gruender('funkendrache', 202, 'maennlich'), erzeugeZufall(606));
+
+/** Ei eines Tiers wie im Kern (`eiAussehen`): Schale aus dem Element, Zeichnung aus Melanin und Mustertyp. */
+const eiVon = (t: Individuum, artanteile: Partial<Record<ArtId, number>>): EiAussehen =>
+  eiAussehen({ genom: t.genom, artanteile, musterSeed: t.musterSeed });
+const reinesEi = (art: ArtId, seed: number): (() => EiAussehen) => () => eiVon(gruender(art, seed, 'weiblich'), { [art]: 1 });
+
+const DRACHEN: { id: string; name: string; aussehen: () => Aussehen; ei: () => EiAussehen; entwurf?: Entwurf }[] = [
+  { id: 'funkendrache', name: 'Funkendrache', aussehen: () => REFERENZ_AUSSEHEN.funkendrache, ei: reinesEi('funkendrache', 202) },
+  { id: 'glutdrache', name: 'Glutdrache', aussehen: () => REFERENZ_AUSSEHEN.glutdrache, ei: reinesEi('glutdrache', 101) },
+  { id: 'wyvern', name: 'Wyvern', aussehen: () => REFERENZ_AUSSEHEN.wyvern, ei: reinesEi('wyvern', 303) },
+  { id: 'lindwurm', name: 'Lindwurm', aussehen: () => REFERENZ_AUSSEHEN.lindwurm, ei: reinesEi('lindwurm', 404) },
+  { id: 'himmelsdrache', name: 'Himmelsdrache', aussehen: () => REFERENZ_AUSSEHEN.himmelsdrache, ei: reinesEi('himmelsdrache', 505) },
+  { id: 'asche', name: 'Aschherz (Glutdrache, Gründerin)', aussehen: () => aussehenVon(gruender('glutdrache', 101, 'weiblich')), ei: reinesEi('glutdrache', 101) },
+  { id: 'moos', name: 'Moosschwinge (Wyvern, Gründerin)', aussehen: () => aussehenVon(gruender('wyvern', 303, 'weiblich')), ei: reinesEi('wyvern', 303) },
   {
-    id: 'glutfunke', name: 'Glutfunke (Glut × Funken)',
-    aussehen: () => aussehenVon(erzeugeNachkomme(gruender('glutdrache', 101, 'weiblich'), gruender('funkendrache', 202, 'maennlich'), erzeugeZufall(606))),
+    id: 'glutfunke', name: 'Glutfunke (Glut × Funken)', aussehen: () => aussehenVon(glutfunke()),
+    ei: () => eiVon(glutfunke(), { glutdrache: 0.5, funkendrache: 0.5 }),
   },
-  ...ENTWUERFE.map((e) => ({ id: e.id, name: `Entwurf: ${e.name}`, aussehen: () => aussehenMit(REFERENZ_AUSSEHEN[e.art], e), entwurf: e })),
+  ...ENTWUERFE.map((e) => ({
+    id: e.id, name: `Entwurf: ${e.name}`, aussehen: () => aussehenMit(REFERENZ_AUSSEHEN[e.art], e), ei: reinesEi(e.art, 505), entwurf: e,
+  })),
 ];
+
+const EI_MUSTER_ALLE: readonly EiMuster[] = ['glatt', 'gesprenkelt', 'gestreift', 'marmoriert'];
+/** Spalten der Eiertafel: die fünf Arten und ein Mischling. */
+const EI_SPALTEN = ['funkendrache', 'glutdrache', 'wyvern', 'lindwurm', 'himmelsdrache', 'glutfunke'] as const;
+const EI_MASSSTAB: Record<string, number> = { gross: 3, raum: 1.5, klein: 0.6 };
 
 /** Entwurf aus den URL-Parametern `aendern`, `stand`, `rollung`, `stehend` (zum Ausprobieren), sonst null. */
 function probeEntwurf(basis: Entwurf | undefined): Entwurf | null {
@@ -109,8 +131,8 @@ const zustand = {
   gelenke: an('gelenke', false),
   grund: param.get('grund') ?? 'papier',
   boden: zahl('boden', 0.82),
-  // Voreinstellung ist die gewählte Optik: Teile als Federzeichnung (5c), Farbe als Lasur darüber
-  teile: param.get('teile') ?? 'teile/federaquarell',
+  // Voreinstellung ist die gewählte Optik: die Teile des Pakets (Federzeichnung 5c), Farbe als Lasur darüber
+  teile: param.get('teile') ?? '',
   einfaerbung: (param.get('einfaerbung') ?? 'papier') as Einfaerbung,
   zoom: zahl('zoom', 1),
 };
@@ -119,12 +141,16 @@ const BREITE = zahl('breite', 1200), HOEHE = zahl('hoehe', 675);
 
 // ------------------------------------------------------------------ Renderer und Figuren
 
+/** Die bisherigen gemalten Teile (bis Arbeitspaket 7 im Paket aufgehoben, dort unbenutzt). */
+const GEMALT = import.meta.glob<string>('../../../packages/darstellung/assets/teile-gemalt/*.png', { eager: true, query: '?url', import: 'default' });
+
 const rendererJe = new Map<string, Promise<DrachenRenderer>>();
 function renderer(satz: string): Promise<DrachenRenderer> {
   let r = rendererJe.get(satz);
   if (!r) {
     const quellen: TeileQuellen = {};
-    if (satz) for (const n of TEIL_NAMEN) if (n !== 'ei') quellen[n] = `./${satz}/${n}.png`;
+    if (satz === 'gemalt') for (const n of TEIL_NAMEN) quellen[n] = GEMALT[`../../../packages/darstellung/assets/teile-gemalt/${n}.png`];
+    else if (satz) for (const n of TEIL_NAMEN) if (n !== 'ei') quellen[n] = `./${satz}/${n}.png`;
     r = DrachenRenderer.erzeugen(quellen);
     rendererJe.set(satz, r);
   }
@@ -138,6 +164,13 @@ interface Gezeichnet {
   /** Je Teil und Kantenart das Bild samt Versatz. */
   bilder: Map<Kante, { bild: HTMLCanvasElement; versatz: number }[]>;
   kopfZu: Map<Kante, { bild: HTMLCanvasElement; versatz: number }>;
+  /** Ei der Art (nur mit `ei=1`), gezeichnet mit PX Pixeln je Welt-Einheit wie die Teile. */
+  ei: RaumBild | null;
+}
+
+/** Ei für die Bühne: wie die Teile mit PX Pixeln je Welt-Einheit gezeichnet, auf der Bühne skaliert. */
+function eiBild(r: DrachenRenderer, ei: EiAussehen, massstab = PX): RaumBild {
+  return r.eiBild(ei, { massstab, dichte: devicePixelRatio, einfaerbung: zustand.einfaerbung });
 }
 const figuren = new Map<string, Gezeichnet>();
 async function figur(): Promise<Gezeichnet> {
@@ -153,7 +186,12 @@ async function figur(): Promise<Gezeichnet> {
     const r = await renderer(zustand.teile);
     const beginn = performance.now();
     const f = mitEntwurf(a, probe ?? d.entwurf, () => papierfigur(r, a, { aufloesung: PX, haltung, halsstumpf: an('halsstumpf', false), einfaerbung: zustand.einfaerbung }));
-    g = { figur: f, bauzeit: performance.now() - beginn, bilder: new Map(), kopfZu: new Map() };
+    let ei: RaumBild | null = null;
+    if (an('ei', false)) {
+      const e = d.ei();
+      ei = eiBild(r, param.has('eimuster') ? { ...e, muster: param.get('eimuster') as EiMuster } : e);
+    }
+    g = { figur: f, bauzeit: performance.now() - beginn, bilder: new Map(), kopfZu: new Map(), ei };
     figuren.set(schluessel, g);
   }
   if (!g.bilder.has(zustand.kante)) {
@@ -260,6 +298,25 @@ function zeichne(ctx: CanvasRenderingContext2D, g: Gezeichnet, t: number, b: num
     ctx.restore();
   }
 
+  if (g.ei) {
+    // Ei rechts vor dem Kopf, im selben Maßstab wie der Drache, mit eigenem Kontaktschatten
+    const s = z / PX, e = g.ei;
+    const breit = e.breite * s;
+    const x0 = b / 2 + (bb.maxX - mx) * z + Math.max(16, breit * 0.25);
+    ctx.save();
+    ctx.translate(x0 + breit / 2, boden + 2);
+    ctx.scale(1, 0.18);
+    const sch = ctx.createRadialGradient(0, 0, breit * 0.1, 0, 0, breit * 0.62);
+    sch.addColorStop(0, 'rgba(60, 40, 15, 0.32)');
+    sch.addColorStop(1, 'rgba(60, 40, 15, 0)');
+    ctx.fillStyle = sch;
+    ctx.beginPath();
+    ctx.arc(0, 0, breit * 0.62, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+    ctx.drawImage(e.canvas, x0 + breit / 2 - e.boden[0] * s, boden - e.boden[1] * s, e.breite * s, e.hoehe * s);
+  }
+
   if (an('standbild', false)) {
     // Prüfbild für den Einbau in Räume: die Figur als fertiges Bild (figurBild), gesetzt allein über seinen Bodenpunkt
     const bild = figurBild(g.figur, l, { massstab: z, dichte: devicePixelRatio, klammern: zustand.klammern });
@@ -324,6 +381,43 @@ async function bogen(anzahl: number, dauer: number, spalten: number): Promise<vo
   }
 }
 
+/**
+ * Eiertafel: Zeilen = die vier Muster, Spalten = Eier der fünf Arten und eines Mischlings (Schale, Zeichnung, Form und
+ * Größe wie im Kern; nur das Muster ist je Zeile erzwungen). Maßstab aus `eier=gross|raum|klein`.
+ */
+async function eiertafel(art: string): Promise<void> {
+  const r = await renderer(zustand.teile);
+  const massstab = EI_MASSSTAB[art] ?? (Number.isFinite(Number(art)) && Number(art) > 0 ? Number(art) : 1.5);
+  groesse(BREITE, HOEHE);
+  ctx.setTransform(devicePixelRatio, 0, 0, devicePixelRatio, 0, 0);
+  ctx.fillStyle = zustand.grund === 'karo' ? '#e6e0d2' : '#efe5cc';
+  ctx.fillRect(0, 0, BREITE, HOEHE);
+  const links = 120, oben = 46;
+  const zb = (BREITE - links) / EI_SPALTEN.length, zh = (HOEHE - oben) / EI_MUSTER_ALLE.length;
+  ctx.font = `${Math.min(13, Math.floor(zb / 8))}px system-ui, sans-serif`;
+  ctx.fillStyle = '#4b3621';
+  ctx.textAlign = 'center';
+  EI_SPALTEN.forEach((id, j) => ctx.fillText(DRACHEN.find((x) => x.id === id)!.name.replace(/ \(.*/, ''), links + (j + 0.5) * zb, 38));
+  EI_MUSTER_ALLE.forEach((muster, i) => {
+    const boden = oben + (i + 0.82) * zh;
+    ctx.fillStyle = '#4b3621';
+    ctx.textAlign = 'left';
+    ctx.fillText(muster, 10, boden - zh * 0.3);
+    ctx.strokeStyle = 'rgba(96, 70, 40, 0.35)';
+    ctx.beginPath();
+    ctx.moveTo(links, boden);
+    ctx.lineTo(BREITE - 10, boden);
+    ctx.stroke();
+    EI_SPALTEN.forEach((id, j) => {
+      const e = DRACHEN.find((x) => x.id === id)!.ei();
+      const bild = eiBild(r, { ...e, muster }, massstab);
+      const x = links + (j + 0.5) * zb;
+      ctx.drawImage(bild.canvas, x - bild.boden[0], boden - bild.boden[1], bild.breite, bild.hoehe);
+    });
+  });
+  status.textContent = `Eiertafel, ${massstab} Pixel je Welt-Einheit, Teile: ${zustand.teile || 'Paket'}, Einfärbung: ${zustand.einfaerbung}`;
+}
+
 function schalter(): void {
   const wahl = <T extends string>(id: string, werte: { id: T; name: string }[], aktuell: T, setze: (w: T) => void): void => {
     const s = document.getElementById(id) as HTMLSelectElement;
@@ -349,7 +443,9 @@ function schalter(): void {
     { id: 'karo', name: 'ohne' },
   ], zustand.grund, (w) => (zustand.grund = w));
   wahl('teile', [
-    { id: 'teile/federaquarell', name: 'Federzeichnung (5c, umgezeichnet)' }, { id: '', name: 'heutige Teile (gemalt)' },
+    { id: '', name: 'Paket: Federzeichnung (5c, federaquarell; Ei aus federzeichnung)' },
+    { id: 'gemalt', name: 'bisherige gemalte Teile (bis Arbeitspaket 7 aufgehoben)' },
+    { id: 'teile/federzeichnung', name: 'Satz federzeichnung (kräftige Linie, für Drachen verworfen)' },
   ], zustand.teile, (w) => (zustand.teile = w));
   wahl('einfaerbung', [
     { id: 'papier', name: 'Papier: Lasur über der Zeichnung' }, { id: 'gemalt', name: 'gemalt: Farbverlauf, weich schattiert (bisher)' },
@@ -378,6 +474,11 @@ async function schleife(): Promise<void> {
 
 async function los(): Promise<void> {
   if (param.has('nackt')) document.body.classList.add('nackt');
+  if (param.has('eier')) {
+    await eiertafel(param.get('eier') ?? 'raum');
+    document.body.dataset.fertig = '1';
+    return;
+  }
   if (param.has('bogen')) {
     document.body.classList.add('nackt');
     if (zustand.grund !== 'papier' && zustand.grund !== 'karo') {

@@ -43,12 +43,12 @@ APP_RAEUME = HIER.parents[1] / "packages" / "app" / "src" / "raeume"
 # Grenzen (entschieden, Abschnitt 5.2 und 4 des Umsetzungsdokuments)
 DUNKEL_NIETE = 0.20         # Anteil dunkler Pixel ab dem ein Hintergrund das Original mit Flecken ist
 # Vorlagen mit gewollt dunklen Flächen (Türöffnungen im Stall von vorn: 20–24 % des Bildes) zeichnet auch ein gutes
-# Ergebnis dort dunkel. Liegt das Dunkle nur in den dunklen Flächen der Vorlage (außerhalb < 8 %), ist es keine Niete.
-# Gemessen 2026-11-13: Stall 1 Seed 1 (Original mit Flecken) außerhalb 10 %, brauchbare Umzeichnungen ≤ 0,5 %,
-# Stall 3 bis 5 % (dunkelblaue Banner, Holz der Halbtüren); Flecken-Nieten der Raumprobe 16–24 %; gute Bilder der
-# Probe ≤ 4,9 %, aber alle unter 20 % dunkel (also unberührt).
+# Ergebnis dort dunkel. Liegt das Dunkle nur in den dunklen Flächen der Vorlage (außerhalb < 4 %), ist es keine Niete.
+# Gemessen 2026-11-13: Stall 1 Seed 1 (Original mit Flecken) außerhalb 10 %, Labor 3 Seed 3 (fleckig nachgeschärft)
+# 5 %, gelieferte Ställe 0,6–2,5 %; Flecken-Nieten der Raumprobe 16–24 %; gute Bilder der Probe ≤ 4,9 %, aber alle
+# unter 20 % dunkel (also unberührt).
 DUNKEL_VORLAGE = 0.10       # Vorlage mindestens so dunkel, damit die Ausnahme gilt
-DUNKEL_AUSSERHALB_NIETE = 0.08
+DUNKEL_AUSSERHALB_NIETE = 0.04
 MASSSTAB_NIETE = 0.03       # |Maßstab des Ausgleichs − 1| darüber: verkleinert/verzogen
 IOU_NIETE = 0.96            # Sprites: Deckung der Silhouette darunter
 RANDBAND_HINWEIS = 0.05     # Sprites: Unterlage im 6-px-Randband darüber → heller Saum? (ansehen)

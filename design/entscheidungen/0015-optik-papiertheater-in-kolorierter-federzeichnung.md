@@ -16,7 +16,7 @@ In drei Runden lagen Probebilder zu acht Stilen vor, alle mit denselben Motiven.
 1. **Die Welt ist ein Papiertheater.** Räume sind flache Bögen: ein Prospekt hinten, wenige flache Kulissen davor. Figuren, Drachen und bewegliche Dinge sind ausgeschnittene Papierteile.
 2. **Das Druckbild der Bögen ist die kolorierte Federzeichnung** (Kandidat 5c, `papier-federaquarell` in `werkzeuge/stile/stile.py`): Linie in brauner Tinte mit Schraffur, darüber Aquarell-Lasuren. Räume sind zart getönt, Drachen und Figuren kräftiger.
 3. **Papierteile haben keine gezeichnete Schnittkante**, weder weiß noch als Tuschelinie. Die Ebenen trennt allein ein leichter Schatten. Kante und Schatten zeichnet die Bühne, nicht das Bildmodell; sie sind damit überall gleich.
-4. **Drachen sind Gliederfiguren aus Papier.** Die Teile eines Drachen entstehen einmal aus Genen und Teilebibliothek, bewegt wird in 2D an den Gelenken, ergänzt um Morphs (Atmen, Stauchen des Flügels, Blinzeln). Der Spike belegt das für alle fünf Arten; die Übernahme in `packages/darstellung` steht aus.
+4. **Drachen sind Gliederfiguren aus Papier.** Die Teile eines Drachen entstehen einmal aus Genen und Teilebibliothek, bewegt wird in 2D an den Gelenken, ergänzt um Morphs (Atmen, Stauchen des Flügels, Blinzeln). Der Spike belegt das für alle fünf Arten. Seit dem 2026-11-13 liegt die Gliederfigur in `packages/darstellung/src/figur/`; der Einbau in die Räume der App steht aus.
 
 ## Erwogene Alternativen
 

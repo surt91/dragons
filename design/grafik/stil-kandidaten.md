@@ -267,7 +267,20 @@ Der Renderer kann den Drachen jetzt als kolorierte Federzeichnung zeichnen (Opti
 - **Flach und hart.** Die zylindrische Rundung entfällt bis auf einen Hauch Schatten an der Unterseite, der Glanz des Schillerns entfällt (es bleibt als zarter Farbwechsel), gemalte weiche Ränder werden zur Schnittkante, die Flügelhaut ist deckend.
 - **Die Teile müssen Zeichnungen sein.** Das Bildmodell behielt bei Körper und Kopf die weiche Schattierung der Vorlage; mit solchen Teilen bleibt die Lasur flau. `teile_umzeichnen.py` rechnet die Schattierung deshalb heraus: Jeder Bildpunkt wird auf die mittlere Helligkeit seiner Umgebung bezogen. Flächen werden zu Papier, Linien bleiben.
 - **Ergebnis** ([Aufnahmen](../../prototypen/spikes/papierdrache/aufnahmen.html), Abschnitt „Papier-Einfärbung“): Der Drache steht als kolorierte Zeichnung im gezeichneten Raum. Kräftige Farbschläge wie der Glutdrache überzeugen sofort; blasse wie Funken- und Himmelsdrache bleiben zart und heben sich weniger vom hellen Raum ab.
-- **Offen:** Feine Schuppenlinien nehmen den Ton der Körperfarbe an statt brauner Tinte, weil die Linien der Teile bleistiftgrau sind; Schraffur fehlt fast ganz. Die Flügelhaut endet über dem Rumpf mit einer geraden Kante. Eier und Schlüpflinge sind ungeprüft.
+- **Offen:** Schraffur fehlt fast ganz, weil die Linien der Teile bleistiftgrau und dünn sind (die Linienfarbe selbst ist in der sechsten Runde nachgebessert). Die Flügelhaut endet über dem Rumpf mit einer geraden Kante. Eier und Schlüpflinge sind ungeprüft.
+
+### Sechste Runde: Gliederfigur in der Darstellung
+
+Die Gliederfigur des Spikes liegt seit dem 2026-11-13 im Paket (`packages/darstellung/src/figur/`). Der Spike nutzt das Paket und ist nur noch die Bühne zum Ausprobieren.
+
+- **Aufbau in vier Teilen.** `gliederfigur(aussehen)` zerlegt den stehenden Drachen in Glieder mit Gelenken; Ebenen und Schnittformen sind Daten und ohne Browser prüfbar. `papierfigur(renderer, aussehen)` zeichnet die Teile einmal. `stellung(figur, bewegung, t)` liefert Gelenkwinkel, Fußziele und Morphs als Zahlen, `loese` daraus die Lage jedes Teils. `zeichneFigur` setzt die Teile in 2D zusammen und zeichnet Schatten und Klammern.
+- **„Stellung“ statt „Pose“.** `Pose` heißt im Kern schon die Haltung (stehend, liegend, fressend …). Die Zahlen der Gliederfigur heißen deshalb Stellung.
+- **Geprüft:** 119 Tests über alle fünf Arten, einen Mischling und vier Jungtiere: Kein Befehl des Zeichenplans geht beim Zerlegen verloren, Glieder bleiben am Gelenk verbunden, Knochen behalten ihre Länge, Füße sinken beim Gehen nicht ein, Übergänge springen nicht. Das Bild ist gegenüber dem Spike unverändert bis auf die Kantenglättung.
+- **Dabei behoben:** Der Lindwurm hob sich beim Hinlegen leicht an, weil sein Bauch schon am Boden liegt.
+- **Linienfarbe.** Die Lasur lässt die Tinte früher einsetzen: Auch die bleistiftgrauen Schuppenlinien der Teile werden braun. Echte Schraffur fehlt weiter.
+- **Jungtiere** aller Baupläne lassen sich gliedern und bewegen ([Aufnahmen](../../prototypen/spikes/papierdrache/aufnahmen.html), „Andere Drachen“). Beim Fressen knickt der kurze Hals des Schlüpflings stark.
+- **Laufzeit:** Das einmalige Zeichnen der Teile dauerte rund 0,5 s je Drache, gemessen nur im Aufnahme-Browser ohne Grafikkarte.
+- **Offen:** Einbau in die App (Räume zeigen weiter gerenderte Einzelbilder und Bildfolgen), Fliegen, Boxtür-Pose, Eier, Messung auf echter Hardware.
 
 ## 6 – Voll in den 90ern: Zeichentrick-Folie
 
@@ -390,7 +403,7 @@ Der Auftraggeber hat am 2026-11-11 entschieden ([ADR 0015](../entscheidungen/001
 Nächste Schritte in dieser Reihenfolge:
 
 1. **Papier-Einfärbung im Renderer:** liegt als Option vor (fünfte Runde). Zu prüfen bleibt, ob blasse und kräftige Gen-Farben auch in kleinen Bildern unterscheidbar bleiben.
-2. **Gliederfigur in die Darstellung übernehmen:** Teile je Drache einmal zeichnen, Posen als Daten, Bewegung in der Bühne. Die Bildfolgen je Pose entfallen.
+2. **Gliederfigur in die Darstellung übernehmen:** begonnen (sechste Runde). Das Modul liegt in `packages/darstellung/src/figur/`; offen ist der Einbau in die Räume der App. Erst damit entfallen die Bildfolgen je Pose.
 3. **Teile und Räume umzeichnen** (Abschnitt „Nach der Entscheidung“).
 
 Nicht entschieden: Das 90er-Raster (1) bleibt eine mögliche Darstellungsoption, die Buchmalerei (3) ein Stil für Schmuckstücke wie Urkunden und Rassetafeln. Die übrigen Kandidaten (2, 4, 6, 7, 8) sind keine Hauptstile mehr; ihre Prompt-Bausteine bleiben in `stile.py`.

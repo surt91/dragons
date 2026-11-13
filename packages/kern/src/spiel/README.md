@@ -79,7 +79,7 @@ Jedes Gebäude hat sichtbare Ausbaustufen (`stand.gebaeude[g]`, 1 = Grundstufe).
 |---|---|---|
 | `baueAus(stand, g)` | nächste Ausbaustufe bauen | `pruefeAusbau(stand, g)` |
 | `ausbauPreis(stand, g)` | Preis der nächsten Stufe oder `null` (voll ausgebaut) | |
-| `gebaeudeInfo(stand, g)` | Stufe, Stufenname, Beschreibung, Kapazität, Belegung, nächste Stufe, `ausbauGrund` – für Übersicht und Bauplatz-Schilder | |
+| `gebaeudeInfo(stand, g)` | Stufe, Stufenname, Beschreibung, Kapazität, Belegung, nächste Stufe, `ausbauGrund` – für die Baupläne am Bautisch im Kontor | |
 | `gebaeudeStufe(stand, g)`, `kapazitaet(stand, g)` | Kurzabfragen | |
 | `unterbringung(stand)` | **Wer wohnt wo** (für Raumansichten): `boxen` (je Box Drachen-ID oder `null`), `notunterbringung`, `nester` (je Nest `{ art: 'ei' \| 'schluepfling', id }` oder `null`), `gelagerteEier`, **`kinderstube`** (je Platz Drachen-ID oder `null`), `sonnenwiese` | |
 | `belegteBoxen`, `freieBoxen`, `boxDrachen`, `schluepflinge`, `belegteNester`, `freieNester`, `freieWiesenplaetze`, `kinderstubenPlaetze`, `kinderstubenTiere`, `freieKinderstubenPlaetze` | Hilfen (Kinderstuben-Tiere belegen keine Box) | |
@@ -468,7 +468,23 @@ Im Wochenablauf (und beim Laden eines Version-4-Stands) kürzt `archiviereWettbe
 
 ### Pokale
 
-**`pokale(stand, drachenId?)`** → `Pokal[]` `{ veranstaltungId, veranstaltung, disziplin, liga, meisterschaft, drachenId, drache, platz, woche, art: 'gold' | 'silber' | 'bronze' }` für Pokalschrank (Kontor) und Rosetten (Boxtür) – aus den gespeicherten Ergebnissen (`StartErgebnis` hat jetzt `veranstaltung`, `liga`, `disziplin`, `festtag`, `meisterschaft`, `fuehrung`).
+**`pokale(stand, drachenId?)`** → `Pokal[]` `{ veranstaltungId, veranstaltung, disziplin, liga, meisterschaft, drachenId, drache, platz, woche, art: 'gold' | 'silber' | 'bronze' }` für die Rosetten (Boxtür) und als Grundlage der Trophäen – aus den gespeicherten Ergebnissen (`StartErgebnis` hat jetzt `veranstaltung`, `liga`, `disziplin`, `festtag`, `meisterschaft`, `fuehrung`).
+
+### Trophäen: Stapel und Auswahl (`trophaeen.ts`)
+
+Das Regal im Kontor zeigt höchstens `TROPHAEEN.regalPlaetze` (8) Stücke. Gleiche Pokale und Rosetten bilden einen **Stapel**, besondere Erfolge sind **Einzelstücke**.
+
+| Funktion | Zweck | Prüfung |
+|---|---|---|
+| `trophaeen(stand)` | alle Stücke, wertvollste zuerst: `Trophaee` = `{ schluessel, art, name, liga, disziplin, platz, stufe, anzahl, einzelstueck, woche, drachen }` | |
+| `ausgestellteTrophaeen(stand)` | die Stücke im Regal: die Wahl des Spielers, sonst die ersten 8 aus `trophaeen` | |
+| `trophaeenGewaehlt(stand)` | ob der Spieler selbst gewählt hat | |
+| `stelleTrophaeenAus(stand, schluessel[] \| null)` | Regal bestücken; `null` = wieder automatisch (Feld entfällt). `Spielfehler` `trophaeenAuswahl` | `pruefeTrophaeenAuswahl(stand, schluessel)`: höchstens 8, keine Doppelten, nur vorhandene Schlüssel |
+
+- **Stapel** (`art` `'pokal'` bei Platz 1, sonst `'rosette'`): je Liga × Disziplin × Platz, Schlüssel `stapel:<liga>:<disziplin>:<platz>`, `anzahl` = wie oft gewonnen, `drachen` = Namen ohne Doppelte, neueste zuerst.
+- **Einzelstücke:** Sieg einer Meisterschaft (`'meisterpokal'`, `meister:<veranstaltungId>`, „Dorfmeister Schau, Jahr 1“; zählt nicht zusätzlich im Stapel), jede Ehrung der Jahreswertung (`'ehrenteller'`, `ehrung:<jahr>:<liga>:<disziplin>`, Rang 1 „Gestüt des Jahres – …“, `platz` = Rang), jeder anerkannte Farbschlag (`'urkunde'`, `farbschlag:<id>`).
+- **Wert:** Einzelstücke zuerst, dann Königlich vor Regional vor Dorf (Farbschlag ohne Liga zuletzt unter den Einzelstücken), Platz 1 vor 2 vor 3, dann das jüngere.
+- **Spielstand:** `stand.wettbewerb.ausgestellt?: string[]` – optional; fehlt es (auch bei allen älteren Ständen), gilt die automatische Wahl. Keine neue Spielstand-Version. Stücke einer Wahl, die es nicht mehr gibt, fallen beim Anzeigen still heraus.
 
 ## Post
 
@@ -514,14 +530,14 @@ Im Wochenablauf (und beim Laden eines Version-4-Stands) kürzt `archiviereWettbe
 
 | Raum | Daten |
 |---|---|
-| Übersicht | `stand.gebaeude`, `gebaeudeInfo(stand, g)` (Bauplatz-Schild: `naechsteStufe`, `ausbauGrund`), `ruhestaendler` (Sonnenwiese), **Hofbegleiter** `hofbegleiter(stand)` (Seelenband), `ungelesenePost` (Postbote), `kalender(stand.woche).jahreszeit`, Knöpfe „Weiter“ / „Nur eine Woche“ (`weiter`, `naechsteWoche`, `pruefeWeiter`) |
+| Übersicht | `stand.gebaeude`, `gebaeudeInfo(stand, g)` (Gebäudestufe; Ausbau in den Bauplänen im Kontor), `ruhestaendler` (Sonnenwiese), **Hofbegleiter** `hofbegleiter(stand)` (Seelenband), `ungelesenePost` (Postbote), `kalender(stand.woche).jahreszeit`, Knöpfe „Weiter“ / „Nur eine Woche“ (`weiter`, `naechsteWoche`, `pruefeWeiter`) |
 | Stall | `unterbringung(stand).boxen` und `.notunterbringung`; je Drache `sichtbareInfo` (Name, Stimmung, Zustand, Pokale), `planVon` (Trog), `aussehenVon` |
 | Boxansicht | `sichtbareInfo` (Steckbrief, Lebensbuch, Eigenheiten, Vorlieben, Bindung, Techniken, Schwerpunkte, `reitbar`), `moeglicheZuwendung` (Schwerpunkte und besondere Tage mit Grund), `benenneDrache` (Namensschild) |
 | Bruthaus | `bruthausInfo`, `unterbringung(stand).nester` und `.gelagerteEier`, Schierlampe = `stand.geraete.includes('schierlampe')`, Thermometer `setzeBruttemperatur`, Eier bei Haltern `eierBeiHaltern` |
 | **Ei-Fenster** | `eiInfo` (Schale, Schierlampe, `geraete`, `gene`, `potenzial`, `erbkrankheiten`, `zuchtziele` zum Vergleichen, `besonderheit`), Knöpfe `bruteAus` / `pruefeAusbrueten` und `gibEiAb` / `pruefeEiAbgabe` (Erlös `eiPreis`), Brutpflege `pflegeBrut` / `pruefeBrutpflege` (`moeglicheZuwendung`) |
 | **Kinderstube** (beim Bruthaus) | `unterbringung(stand).kinderstube`, `kinderstubeInfo` (Entscheidung, Erlöse), Knöpfe `behalteJungtier` / `pruefeBehalten`, `vermittleDrache` / `pruefeVermittlung`, `verkaufeDrache` |
 | Labor | `stand.geraete`, `GERAETE[g].stellplaetze`, `GERAETE[g].amEi`, `gebaeudeInfo(stand, 'labor')`, `stand.personal`; Abakus: `prognose`, `nachwuchsVorschau` |
-| Kontor | `stand.post`, `pokale(stand)`, Kalender (`festtagVorschau`, `kalenderVorschau`), Finanzen (`bericht.finanzen`), Jahreswertung (`jahreswertung(stand)`, `stand.wettbewerb.ehrungen`), Standardtafel (siehe unten) |
+| Kontor | `stand.post`, `ausgestellteTrophaeen(stand)` (Regal) und `trophaeen(stand)` (Trophäenfenster), Bautisch: `gebaeudeInfo`/`pruefeAusbau` je Gebäude, Kalender (`festtagVorschau`, `kalenderVorschau`), Finanzen (`bericht.finanzen`), Jahreswertung (`jahreswertung(stand)`, `stand.wettbewerb.ehrungen`), Standardtafel (siehe unten) |
 | **Schlupfbrief** (Post) | `schlupfbriefInfo(stand, briefId)` (Bild beim Schlupf bzw. taubes Ei, Halter, Besonderheit), Knopf „ins Zuchtbuch“ `trageInZuchtbuchEin` / `pruefeEintragung` |
 | **Zuchtbuch** (Kontor) | `zuchtbuch(stand)` (Porträts mit `aussehen`, Stammbaum über `eltern`/`generation`, Inzucht, Halter, Eintrag, bekannte Gene), `HALTER` (Profile), `freieZuchtbuchPlaetze`, Knöpfe `trageInZuchtbuchEin` (mit `ersetzt`), `trageAusZuchtbuch` |
 | **Deckkatalog** (Verbandshaus) | `deckkatalog(stand)` (Aussehen, Zertifikate, Gebühr, genutzt), `verpaarungsvorschau(stand, w, rüde)`, `prognose` / `nachwuchsVorschau` (mit Abakus), Knopf `verpaareDrachen` / `pruefeVerpaarung`; Rückdecker aus `zuchtbuch(stand)` (`rueckdecker`), `rueckdeckungenImJahr` |
@@ -565,6 +581,12 @@ Beide laufen mit `node` (Node 26 führt TypeScript direkt aus) und nutzen densel
 | Fehlversuch beim Verpaaren: „kein Gelege diesmal“ | Text nennt Gebühr (keine), Legepause (keine) und den nächsten Versuch (ab nächster Woche) |
 | Dorfliga Schau 0,57 ± 0,09; Dorfliga Ruf 1 / 0 / 0 | 0,57 ± 0,11 (gemischteres Feld: Siegquote der ersten zwei Jahre wieder um 35–40 %); Ruf 1 / 1 / 0 (mit „je Festtag einmal“ bleibt Ruf 25 im zweiten bis dritten Jahr) |
 | Königliche Liga Schau 0,84, Rennen 1,15 | 0,86 bzw. 1,18 (das erste Königlich-Podest kommt nicht gleich mit Ruf 60) |
+
+## Nachbesserungen nach dem Spieltest 2026-11-13 (Version bleibt 5)
+
+| Bisher | Neu |
+|---|---|
+| Pokalschrank zeigt alle `pokale(stand)` | Trophäen mit Stapeln und Einzelstücken (`trophaeen`, `ausgestellteTrophaeen`, `trophaeenGewaehlt`, `stelleTrophaeenAus`, `pruefeTrophaeenAuswahl`, `Trophaee`, `TrophaeenArt`, `TROPHAEEN`); optionales Feld `stand.wettbewerb.ausgestellt` |
 
 ## Änderungen in Version 5 (verdichtete Spielstände, Ritual-Regel)
 

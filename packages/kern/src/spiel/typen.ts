@@ -596,6 +596,11 @@ export interface Spielstand {
     readonly begegnungen: Readonly<Record<string, Begegnung>>;
     /** Ehrungen des eigenen Gestüts in der Jahreswertung. */
     readonly ehrungen: readonly Ehrung[];
+    /**
+     * Vom Spieler gewählte Trophäen im Regal des Kontors (Schlüssel aus `trophaeen`, höchstens
+     * `TROPHAEEN.regalPlaetze`). Fehlt das Feld, stehen dort die wertvollsten Stücke (auch bei älteren Ständen).
+     */
+    readonly ausgestellt?: readonly string[];
   };
   /** Zuwendung (ADR 0013): Schwerpunkte und besondere Tage der Jahreszeit. */
   readonly zuwendung: Zuwendungsstand;

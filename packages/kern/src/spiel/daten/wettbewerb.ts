@@ -231,6 +231,12 @@ export const ARTKLASSEN: readonly ArtId[] = ['funkendrache', 'glutdrache', 'wyve
 export const MEISTERSCHAFT = { preisgeldFaktor: 1.5 } as const;
 
 /**
+ * Trophäen im Kontor (Spieltest 2026-11-13): Das Regal hat `regalPlaetze` Plätze. Ohne Wahl des Spielers stehen dort
+ * die wertvollsten Stücke (`trophaeen`, `ausgestellteTrophaeen`).
+ */
+export const TROPHAEEN = { regalPlaetze: 8 } as const;
+
+/**
  * Nennungen (ADR 0013, 0014): höchstens drei Starts je Festtag (über alle Ligen und Disziplinen), je Drache
  * ein Start. Einen davon führt der Züchter selbst (Minispiel oder Assistenzmodus), die übrigen das Personal.
  */

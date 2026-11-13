@@ -8,7 +8,7 @@ export {
 } from './daten/wirtschaft.ts';
 export {
   KORRIDOR, ERGEBNIS_RAUSCHEN, ERGEBNIS_ARCHIV, NENNUNGSLIMIT, SELBST_GEFUEHRT_JE_FESTTAG, TEILNEHMER, ASSISTENZ_P, STRECKENPROFILE, SCHAU,
-  RENNEN, LIGEN, LIGA_REIHENFOLGE, FESTTAGE, ARTKLASSEN, MEISTERSCHAFT, JAHRESWERTUNG, NPC_ARTWERTE, NPC_FELD,
+  RENNEN, LIGEN, LIGA_REIHENFOLGE, FESTTAGE, ARTKLASSEN, MEISTERSCHAFT, TROPHAEEN, JAHRESWERTUNG, NPC_ARTWERTE, NPC_FELD,
   NPC_OFFENE_KLASSE, NPC_SCHAU_HALTUNG, NPC_TAGESFORM, AUSSICHT_STUFEN, RIVALEN, RIVALEN_GESTUETE, RIVALE_SCHWERPUNKT,
   type NpcArtwerte, type NpcFeldDef, type Rennwerte, type LigaDef, type FesttagDef, type RivaleDef,
 } from './daten/wettbewerb.ts';
@@ -128,6 +128,9 @@ export {
   type Einschaetzung, type AussichtZahlen, type GegnerAnzeige, type Nennung, type Nennungen, type NennungsOptionen,
   type PersonalFuehrung, type Anschlagbrett, type AnschlagEintrag,
 } from './wettbewerb.ts';
+export {
+  trophaeen, ausgestellteTrophaeen, trophaeenGewaehlt, pruefeTrophaeenAuswahl, stelleTrophaeenAus, type Trophaee, type TrophaeenArt,
+} from './trophaeen.ts';
 export {
   jahreswertung, wertungsRangliste, wertungsTitel, ehreGestuete, type Jahreswertung, type Wertungstabelle, type GestuetPunkte,
 } from './jahreswertung.ts';

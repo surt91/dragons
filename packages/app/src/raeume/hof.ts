@@ -8,7 +8,7 @@ import {
 import { fenster, zumRaum, type RaumId } from '../lib/fenster.ts';
 import { erstesBild, gibtBild } from './bilder.ts';
 import { HOF } from './daten/hof.ts';
-import { anker, anzahl, drachenAussehen, flaeche, grundSzene, jahreszeitVon, kurzname, requisite } from './hilfen.ts';
+import { anker, anzahl, drachenAussehen, flaeche, grundSzene, jahreszeitVon, kurzname } from './hilfen.ts';
 import { waehlePose } from './posen.ts';
 import type { Flaeche, Objekt, RaumDef, RaumKontext, Schild, Szene, Variante } from './typen.ts';
 
@@ -24,12 +24,6 @@ export const HOF_GEBAEUDE: readonly { id: Exclude<GebaeudeId, 'sonnenwiese'>; ra
   { id: 'bruthaus', raum: 'bruthaus' },
   { id: 'labor', raum: 'labor' },
   { id: 'kontor', raum: 'kontor' },
-];
-
-/** Bauplätze, auf denen im Kern-1.0 weitere Gebäude entstehen (auch in den Bauplänen genannt). */
-export const BAUPLAETZE: readonly { anker: string; name: string }[] = [
-  { anker: 'frei-1', name: 'Trainingsplatz' },
-  { anker: 'frei-2', name: 'Personalhaus' },
 ];
 
 export function aufbauenHof(k: RaumKontext, v: Variante): Szene {
@@ -56,15 +50,6 @@ export function aufbauenHof(k: RaumKontext, v: Variante): Szene {
       schatten: { breite: 0.95, hoehe: 0.42, dx: 0.12, dy: -0.16, deckung: 0.42 },
       hotspot: { text: `${info.stufenName}${belegung} – betreten`, aktion: zumRaum(g.raum), zeiger: 'gehen' },
     });
-  }
-
-  // Freie Bauplätze: mit Pflöcken und Schnur abgesteckt (gezeichnet, bis der neue Stil sie malt)
-  for (const p of BAUPLAETZE) {
-    const a = anker(v, p.anker);
-    objekte.push(requisite({
-      id: `bauplatz-${p.anker}`, anker: p.anker, x: a.x, y: a.y, schatten: false,
-      hotspot: { text: `Bauplatz: ${p.name} – Baupläne`, aktion: fenster({ art: 'bauplaene' }), zeiger: 'ansehen' },
-    }, { typ: 'bauplatz' }, a.b ?? 200, a.h ?? 90));
   }
 
   // Sonnenwiese mit Ruheständlern

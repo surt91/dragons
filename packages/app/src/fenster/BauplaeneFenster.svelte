@@ -1,16 +1,14 @@
 <!--
-  Baupläne (Bautisch im Kontor, freie Bauplätze auf der Übersicht): alle Gebäude mit Stufe, Bild der nächsten Stufe,
+  Baupläne (Bautisch im Kontor): alle Gebäude mit Stufe, Bild der nächsten Stufe,
   Kosten und Nutzen in einem Satz; gebaut wird hier. „Ansehen“ öffnet das Gebäude im Einzelnen (AusbauFenster).
 -->
 <script lang="ts">
   import { GEBAEUDE, type GebaeudeId, baueAus, gebaeudeInfo } from '@drachen/kern';
   import Fenster from './Fenster.svelte';
-  import Info from '../lib/komponenten/Info.svelte';
   import Aktionsknopf from '../lib/komponenten/Aktionsknopf.svelte';
   import Piktogramm from '../lib/komponenten/Piktogramm.svelte';
   import { gibtBild } from '../raeume/bilder.ts';
   import { bildUrl } from '../raeume/bildquellen.ts';
-  import { BAUPLAETZE } from '../raeume/hof.ts';
   import { spiel } from '../lib/spiel.svelte.ts';
   import { oberflaeche } from '../lib/oberflaeche.svelte.ts';
   import { formatGold } from '../lib/texte.ts';
@@ -56,8 +54,6 @@
       </section>
     {/each}
   </div>
-  <h3 class="frei">Freie Bauplätze<Info von="ausbau" /></h3>
-  <p class="klein leise">{BAUPLAETZE.map((p) => p.name).join(' und ')}: kommen später.</p>
   {#snippet fuss()}
     <button class="knopf leise" type="button" onclick={schliessen}>Schließen</button>
   {/snippet}
@@ -115,8 +111,5 @@
   }
   .preis {
     font-weight: 700;
-  }
-  .frei {
-    margin: 0.8rem 0 0.1rem;
   }
 </style>

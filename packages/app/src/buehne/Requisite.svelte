@@ -173,22 +173,6 @@
       <path d="M{b * 0.5} {cy - ry} c {-b * 0.1} {-h * 0.07} {-b * 0.12} {h * 0.02} 0 0 c {b * 0.12} {h * 0.02} {b * 0.1} {-h * 0.07} 0 0" fill="#c8303c" stroke="#6a0c12" stroke-width="1.2" />
       <path d="M{b * 0.49} {cy + ry} l {-b * 0.05} {h * 0.14} l {b * 0.03} {-h * 0.02} l {b * 0.02} {h * 0.03} Z M{b * 0.51} {cy + ry} l {b * 0.06} {h * 0.12} l {-b * 0.03} {-h * 0.01} l {-b * 0.02} {h * 0.03} Z" fill="#b0202c" stroke="#6a0c12" stroke-width="1" />
     {/if}
-  {:else if r.typ === 'bauplatz'}
-    <!-- Abgesteckter Bauplatz: vier Pflöcke an den Ecken, Schnur dazwischen, ein Fähnchen -->
-    {@const ecken = [[0.5, 0.3], [0.97, 0.62], [0.5, 0.96], [0.03, 0.62]].map(([x, y]) => [b * x!, h * y!] as const)}
-    {@const pflock = h * 0.24}
-    <path d="M{ecken.map(([x, y]) => `${x} ${y}`).join(' L ')} Z" fill="#c8a060" fill-opacity=".28" stroke="#6a4a26" stroke-opacity=".35" stroke-dasharray="5 4" />
-    {#each ecken as [x, y], i (i)}
-      {@const [nx, ny] = ecken[(i + 1) % 4]!}
-      <path d="M{x} {y - pflock * 0.75} Q {(x + nx) / 2} {(y + ny) / 2 - pflock * 0.55} {nx} {ny - pflock * 0.75}" fill="none" stroke="#f4ead0" stroke-width="1.6" />
-    {/each}
-    {#each ecken as [x, y], i (i)}
-      <path d="M{x} {y} V {y - pflock}" stroke="#5a3a1e" stroke-width="4.5" stroke-linecap="round" />
-      <path d="M{x - 1} {y - pflock} V {y - pflock * 0.7}" stroke="#c49a5a" stroke-width="1.5" />
-      {#if i === 2}
-        <path d="M{x + 2} {y - pflock} l {b * 0.08} {pflock * 0.18} l {-b * 0.08} {pflock * 0.18} Z" fill="#c0281c" stroke="#5a0c06" stroke-width="1" />
-      {/if}
-    {/each}
   {:else if r.typ === 'trophaee'}
     {@const mat = TROPHAEE_MATERIAL[r.material]}
     {@const m = r.art === 'ehrenteller' ? METALL[r.stufe] : mat}

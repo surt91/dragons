@@ -165,14 +165,12 @@ describe('Raumdaten', () => {
 describe('Szenen aus dem Spielstand', () => {
   const start = neuesSpiel(4711);
 
-  it('Übersicht: vier Gebäude in Stufe 1, keine Bauschilder, zwei abgesteckte Bauplätze, Tor zur Stadt, Brief am Kontor', () => {
+  it('Übersicht: vier Gebäude in Stufe 1, keine Bauschilder, keine Bauplätze, Tor zur Stadt, Brief am Kontor', () => {
     const sz = szeneFuer('hof', start);
     const gebaeude = objekteArt(sz, 'bild').filter((o) => o.id.startsWith('gebaeude-'));
     expect(gebaeude.map((g) => g.bild).sort()).toEqual(['hof/bruthaus-1', 'hof/kontor-1', 'hof/labor-1', 'hof/stall-1']);
     expect(ids(sz).filter((i) => i.startsWith('ausbau-'))).toHaveLength(0);
-    const bauplaetze = objekteArt(sz, 'requisit').filter((o) => o.id.startsWith('bauplatz-'));
-    expect(bauplaetze.map((o) => o.requisit.typ)).toEqual(['bauplatz', 'bauplatz']);
-    for (const b of bauplaetze) expect(b.hotspot?.aktion).toEqual({ art: 'fenster', fenster: { art: 'bauplaene' } });
+    expect(ids(sz).filter((i) => i.startsWith('bauplatz-'))).toHaveLength(0);
     expect(sz.flaechen.find((f) => f.id === 'tor')?.hotspot.aktion).toEqual({ art: 'raum', raum: 'stadt' });
     expect(ids(sz)).toContain('post');
   });

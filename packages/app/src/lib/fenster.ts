@@ -22,7 +22,7 @@ export type ZuchtbuchReiter = 'stammbaum' | 'eingetragen';
 export type FensterAuftrag =
   /** Ein Gebäude im Einzelnen: jetzige und nächste Stufe (Menü, Stall, Labor, aus den Bauplänen). */
   | { art: 'ausbau'; gebaeude: GebaeudeId }
-  /** Baupläne am Bautisch im Kontor (auch von den freien Bauplätzen): alle Gebäude mit nächster Stufe, Kosten, Nutzen. */
+  /** Baupläne am Bautisch im Kontor: alle Gebäude mit nächster Stufe, Kosten, Nutzen. */
   | { art: 'bauplaene' }
   | { art: 'steckbrief'; drachenId: string; reiter?: SteckbriefReiter }
   | { art: 'zuwendung'; zielId: string; taetigkeit?: Taetigkeit }

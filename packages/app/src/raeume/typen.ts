@@ -280,8 +280,6 @@ export type Requisit =
   | { readonly typ: 'strohlager' }
   /** Zeichentisch im Kontor (Baupläne); `plan`: Ein Ausbau ist bezahlbar, ein aufgerollter Plan mit Band liegt bereit. */
   | { readonly typ: 'bautisch'; readonly plan: boolean }
-  /** Freier Bauplatz auf der Übersicht: mit Pflöcken und Schnur abgesteckt. */
-  | { readonly typ: 'bauplatz' }
   /**
    * Trophäe im Regal des Kontors: Die Disziplin bestimmt die Form des Pokals (Schau Kelch mit Schleife, Rennen
    * geflügelte Figur), die Liga das Material; Platz 2 und 3 sind Rosetten. `anzahl` > 1 zeigt eine Plakette.

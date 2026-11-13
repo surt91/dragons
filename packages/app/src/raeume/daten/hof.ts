@@ -3,8 +3,7 @@
  * Sommerbilds aus werkzeuge/raeume). Gebäude aller Stufen samt Winterfassung als Ebenenpaar (Objekt + Schatten).
  *
  * Anker: `<gebaeude>-<stufe>` (Fußpunkt und Breite des Gebäudes je Ausbaustufe; Bauplätze aus dem Spike, per
- * Farbsegmentierung gefunden), `frei-1`/`frei-2` (freie Bauplätze: Mitte der Unterkante und Größe der abgesteckten
- * Fläche auf dem gemalten Erdfleck), `wiese-i`
+ * Farbsegmentierung gefunden), `wiese-i`
  * (Ruheständler), `sonnenwiese` (Schild), `liebling` (Drache mit Seelenband), `post` (Briefsymbol über dem Kontor).
  * Flächen: `tor` (Weg zur Stadt), `sonnenwiese`.
  */
@@ -36,8 +35,6 @@ export const HOF: Variante = {
     'kontor-1': { x: 569, y: 560, b: 225 },
     'kontor-2': { x: 569, y: 560, b: 250 },
     'kontor-3': { x: 569, y: 560, b: 285 },
-    'frei-1': { x: 760, y: 200, b: 200, h: 84 },
-    'frei-2': { x: 1210, y: 410, b: 170, h: 96 },
     'wiese-1': { x: 1160, y: 748 },
     'wiese-2': { x: 1310, y: 728 },
     'wiese-3': { x: 1235, y: 800 },

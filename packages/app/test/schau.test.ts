@@ -212,3 +212,23 @@ describe('Ringvorführung: Gesamtwertung', () => {
     expect(mittel).toBeGreaterThan(schwach);
   });
 });
+
+describe('Ringvorführung – Gang der Papierfigur', () => {
+  it('die Gangzyklen wachsen mit dem Weg auf dem Ring und fallen mit der Schrittweite', async () => {
+    const { gangZyklen } = await import('../src/minispiele/schau/zeichnen.ts');
+    expect(gangZyklen(0, 30)).toBe(0);
+    expect(gangZyklen(5, 0)).toBe(0);
+    let vorher = 0;
+    for (let pos = 0.5; pos <= 40; pos += 0.5) {
+      const z = gangZyklen(pos, 30);
+      expect(z).toBeGreaterThanOrEqual(vorher);
+      vorher = z;
+    }
+    // doppelte Schrittweite: halb so viele Zyklen
+    expect(gangZyklen(20, 60)).toBeCloseTo(gangZyklen(20, 30) / 2, 9);
+    // im Takt etwa ein bis zwei Gangzyklen je Schritt (Drache mit rund 30 Einheiten je Zyklus)
+    const jeSchritt = gangZyklen(32, 30) / 32;
+    expect(jeSchritt).toBeGreaterThan(0.5);
+    expect(jeSchritt).toBeLessThan(2.5);
+  });
+});

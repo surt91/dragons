@@ -13,7 +13,7 @@
 import type { Aussehen, EiAussehen, Pose } from '@drachen/kern';
 import {
   type Bewegung, type DrachenRenderer, type Einfaerbung, type Figurhaltung, type Papierfigur, type RaumBild, type Rechteck,
-  SCHATTEN_LEICHT, bewegungsGrenzen, figurBild, loese, musterEintragen, papierfigurSchritte, posenFigur, skaliert, standStellung,
+  SCHATTEN_LEICHT, bewegungsGrenzen, figurBild, gangWeite, loese, musterEintragen, papierfigurSchritte, posenFigur, skaliert, standStellung,
   standardRenderer, stellung, zeichenplan, zeichneFigur,
 } from '@drachen/darstellung';
 import type { Alphamaske } from '../raeume/geometrie.ts';
@@ -303,6 +303,8 @@ export interface SpielFigur {
   readonly figur: Papierfigur;
   /** Standbild im gemeinsamen Rahmen: Größe, Bodenpunkt und Anker (Rumpfmitte) in CSS-Pixeln des Rahmens. */
   readonly bild: RaumBild;
+  /** Strecke je Gangzyklus in CSS-Pixeln des Rahmens (so weit kommt der Drache beim Gehen, ohne dass die Füße rutschen). */
+  readonly gangWeite: number;
   /** Stellung in einer Bewegung zur Zeit t (Sekunden). */
   stellung(bewegung: Bewegung, t: number): ReturnType<typeof stellung>;
   /**
@@ -336,7 +338,7 @@ export function drachenSpielFigur(aussehen: Aussehen, o: SpielFigurOptionen): Pr
     const bild = figurBild(figur, standbild, { massstab, dichte, grenzen: g, rand });
     const abbildung = bildAbbildung(bild.welt, massstab);
     return {
-      figur, bild,
+      figur, bild, gangWeite: gangWeite(f) * massstab,
       stellung: (b, t) => stellung(f, b, t),
       zeichne: (ctx, p) => zeichneFigur(ctx, figur, loese(f, p), { abbildung, schatten: skaliert(SCHATTEN_LEICHT, kontextSkala(ctx)) }),
     };

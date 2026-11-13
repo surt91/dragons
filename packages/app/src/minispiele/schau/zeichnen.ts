@@ -9,8 +9,14 @@ export const HOEHE = 540;
 
 const RING = { x: 480, y: 336, rx: 384, ry: 100 };
 const LEISTE = { x: 40, y: 470, b: 880, h: 54, ziel: 168, pxProS: 300 };
-/** Schritte je Runde. */
-const SCHRITTE_JE_RUNDE = 16;
+/**
+ * Schritte je Runde: so viele, dass ein Drache im Takt (ein Schritt je Schlag) etwa einen bis zwei Gangzyklen je Schritt
+ * geht, ohne dass seine Füße rutschen (vorher 16: Der Drache glitt mehr, als er ging).
+ */
+const SCHRITTE_JE_RUNDE = 64;
+/** Größe des Drachen auf dem Ring (Anteil der Sprite-Größe) und Tiefe am Ort des Rings. */
+const DRACHE_GROESSE = 0.78;
+const tiefeBei = (winkel: number): number => 0.62 + 0.38 * ((Math.sin(winkel) + 1) / 2);
 
 export interface Sprite {
   /** Ruhendes Bild (bei der Papierfigur ihr Standbild im Rahmen der ganzen Bewegung). */
@@ -21,11 +27,13 @@ export interface Sprite {
   figur?: {
     /** Bodenpunkt als Anteil von Breite und Höhe des Rahmens; er steht auf dem Ring. */
     boden: readonly [number, number];
+    /** Strecke je Gangzyklus in Sprite-Einheiten (Füße rutschen nicht, wenn der Drache so weit vorankommt). */
+    gangWeite: number;
     /**
-     * Zeichnet die Figur in den Rahmen (0, 0)–(breite, hoehe): `schritt` ist die Schrittposition (ein Schritt je
-     * Schlag), `stehen` der Anteil des Stehens (0 läuft, 1 steht), `zeit` in Sekunden.
+     * Zeichnet die Figur in den Rahmen (0, 0)–(breite, hoehe): `zyklen` sind die bisher gegangenen Gangzyklen (aus dem
+     * Weg auf dem Ring), `stehen` der Anteil des Stehens (0 läuft, 1 steht), `zeit` in Sekunden.
      */
-    zeichne(ctx: CanvasRenderingContext2D, schritt: number, stehen: number, zeit: number): void;
+    zeichne(ctx: CanvasRenderingContext2D, zyklen: number, stehen: number, zeit: number): void;
   };
 }
 
@@ -59,6 +67,23 @@ function abgerundet(ctx: CanvasRenderingContext2D, x: number, y: number, b: numb
 }
 
 /** Position auf dem Ring zu einer (gleitenden) Schrittzahl. */
+/**
+ * Gangzyklen, die ein Drache bis zur Schrittposition `pos` auf dem Ring geht: waagrechter Weg (die Seitenansicht zeigt
+ * nur ihn) geteilt durch die Strecke je Zyklus in Bühnenpixeln, die mit der Tiefe kleiner wird. Rein, ohne Zustand.
+ */
+export function gangZyklen(pos: number, gangWeite: number, groesse = DRACHE_GROESSE): number {
+  if (!(gangWeite > 0) || !(pos > 0)) return 0;
+  const n = Math.max(1, Math.ceil(pos * 8)), d = pos / n;
+  let zyklen = 0, vorher = ringPunkt(0);
+  for (let i = 1; i <= n; i++) {
+    const p = ringPunkt(i * d);
+    const k = gangWeite * groesse * tiefeBei((p.winkel + vorher.winkel) / 2);
+    zyklen += Math.abs(p.x - vorher.x) / k;
+    vorher = p;
+  }
+  return zyklen;
+}
+
 function ringPunkt(schritte: number): { x: number; y: number; winkel: number } {
   const winkel = Math.PI * 0.62 - (schritte / SCHRITTE_JE_RUNDE) * Math.PI * 2;
   return { x: RING.x + RING.rx * Math.cos(winkel), y: RING.y + RING.ry * Math.sin(winkel), winkel };
@@ -270,7 +295,7 @@ function zeichneDrache(ctx: CanvasRenderingContext2D, b: SchauBild): void {
   const x = ring.x + (ziel.x - ring.x) * mitteAnteil;
   const y = ring.y + (ziel.y - ring.y) * mitteAnteil;
   const nachRechts = mitteAnteil > 0.5 || Math.sin(ring.winkel) > 0;
-  const tiefe = 0.62 + 0.38 * ((Math.sin(ring.winkel) + 1) / 2);
+  const tiefe = tiefeBei(ring.winkel);
   const massstab = tiefe + (1.05 - tiefe) * mitteAnteil;
 
   // Schritt-Wippen (die Papierfigur wippt im Gang selbst), Stolpern, Unruhe
@@ -280,8 +305,8 @@ function zeichneDrache(ctx: CanvasRenderingContext2D, b: SchauBild): void {
   const unruhe = b.bewegung ? programm.unruhe * Math.sin(zeit * 7.3) * Math.sin(zeit * 2.1) * 0.05 : 0;
   const drehung = (b.bewegung ? Math.sin(seitStolpern * 30) * 0.12 * stolpern : 0) + unruhe;
 
-  const bb = sprite.breite * 0.78 * massstab;
-  const bh = sprite.hoehe * 0.78 * massstab;
+  const bb = sprite.breite * DRACHE_GROESSE * massstab;
+  const bh = sprite.hoehe * DRACHE_GROESSE * massstab;
 
   // Schatten
   ctx.fillStyle = 'rgba(74, 48, 20, 0.22)';
@@ -310,7 +335,7 @@ function zeichneDrache(ctx: CanvasRenderingContext2D, b: SchauBild): void {
   ctx.translate(-bb * ursprung[0], -bh * ursprung[1]);
   if (sprite.figur && b.bewegung) {
     ctx.scale(bb / sprite.breite, bh / sprite.hoehe);
-    sprite.figur.zeichne(ctx, pos, mitteAnteil, zeit);
+    sprite.figur.zeichne(ctx, gangZyklen(pos, sprite.figur.gangWeite), mitteAnteil, zeit);
   } else {
     ctx.drawImage(sprite.bild, 0, 0, bb, bh);
   }

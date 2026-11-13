@@ -19,6 +19,7 @@
  *   ohne Ei; teile/studienblatt und teile/feldskizze nur, wenn sie mit teile_umzeichnen.py erzeugt wurden – sie
  *   liegen nicht im Repo)   zoom=1
  *   einfaerbung=papier|gemalt (Papier: Lasur über der Zeichnung, Voreinstellung; gemalt: bisheriger Farbverlauf)
+ *   musterstufe=0…1 (Papier: Stärke der zweiten Lasur auf den Turing-Mustern, 0 = wie bis Auflage B, Standard MUSTER_PAPIER)
  *   ei=1 (das Ei der Art neben den Drachen, im selben Maßstab, z. B. mit reife=0 und zoom=0.35 für „Schlüpfling neben
  *   Ei“)   eimuster=glatt|gesprenkelt|gestreift|marmoriert (Muster dieses Eis erzwingen)
  *   eier=gross|raum|klein (Eiertafel statt Drache: Zeilen = vier Muster, Spalten = Eier der fünf Arten und eines
@@ -151,7 +152,11 @@ function renderer(satz: string): Promise<DrachenRenderer> {
     const quellen: TeileQuellen = {};
     if (satz === 'gemalt') for (const n of TEIL_NAMEN) quellen[n] = GEMALT[`../../../packages/darstellung/assets/teile-gemalt/${n}.png`];
     else if (satz) for (const n of TEIL_NAMEN) if (n !== 'ei') quellen[n] = `./${satz}/${n}.png`;
-    r = DrachenRenderer.erzeugen(quellen);
+    r = DrachenRenderer.erzeugen(quellen).then((x) => {
+      // Stärke der Musterlasur auf Papier (Auflage B), zum Vergleichen der Stufen
+      if (param.has('musterstufe')) x.musterPapier = zahl('musterstufe', x.musterPapier);
+      return x;
+    });
     rendererJe.set(satz, r);
   }
   return r;

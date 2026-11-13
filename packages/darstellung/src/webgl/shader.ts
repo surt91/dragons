@@ -52,6 +52,7 @@ uniform vec3 uAugeF[3];
 
 uniform float uBauchAb;        // < 0: kein Bauch
 uniform float uMusterAn;
+uniform float uMusterPapier;   // Papier: Stärke der zweiten Lasur auf den Musterflecken (0 = nur die Musterfarbe)
 uniform vec2 uMusterSkala;
 uniform vec2 uMusterKante;
 uniform float uHell;
@@ -213,7 +214,16 @@ void main() {
   if (uMusterAn > 0.0) {
     float m = texture(uMuster, vMu * uMusterSkala).r;
     float mm = glatt01((m - uMusterKante.x) / (uMusterKante.y - uMusterKante.x));
-    haut = mix(haut, farbe(L, uMusterF), mm * uMusterAn);
+    vec3 mf = farbe(L, uMusterF);
+    float an = uMusterAn;
+    if (papier && uMusterPapier > 0.0) {
+      // Papier: Die Musterflecken bekommen eine zweite, kräftigere Lasur – die Musterfarbe als Tönung (auf ihren hellsten
+      // Kanal bezogen, Farbton bleibt) multipliziert, etwas dunkler. Die Grundlasur der Haut bleibt, wie sie ist.
+      vec3 ton = uMusterF[1] / max(0.2, max(uMusterF[1].r, max(uMusterF[1].g, uMusterF[1].b)));
+      mf *= mix(vec3(1.0), ton * (1.0 - 0.18 * uMusterPapier), 0.75 * uMusterPapier);
+      an = min(1.0, an * (1.0 + 0.6 * uMusterPapier));
+    }
+    haut = mix(haut, mf, mm * an);
   }
   vec3 c = haut;
   if (uBauchAb >= 0.0) {

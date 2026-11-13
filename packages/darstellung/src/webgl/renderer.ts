@@ -107,7 +107,7 @@ const UNIFORMS = [
   'uSkala', 'uVersatz', 'uTex', 'uMuster', 'uMitTextur', 'uModus', 'uHaut', 'uBauch', 'uMusterF', 'uAugeF',
   'uBauchAb', 'uMusterAn', 'uMusterSkala', 'uMusterKante', 'uHell', 'uDeckung', 'uKontrast',
   'uFadeS', 'uFadeE', 'uFadeQ', 'uFadeKreis', 'uFadeEbene', 'uKante', 'uRundung', 'uSchillern',
-  'uAuge', 'uAugeZu', 'uFeld', 'uSchuppenV', 'uSchuppenP', 'uZylinder', 'uZahnBand', 'uPapier',
+  'uAuge', 'uAugeZu', 'uFeld', 'uSchuppenV', 'uSchuppenP', 'uZylinder', 'uZahnBand', 'uPapier', 'uMusterPapier',
 ] as const;
 type UniformName = (typeof UNIFORMS)[number];
 
@@ -124,6 +124,9 @@ function bildLaden(url: string): Promise<HTMLImageElement> {
 
 const rampeArray = (r: Rampe): Float32Array => new Float32Array([...r[0], ...r[1], ...r[2]]);
 
+/** Voreingestellte Stärke der Musterlasur auf Papier (Auflage B: Muster prominenter). */
+export const MUSTER_PAPIER = 0.6;
+
 export class DrachenRenderer {
   readonly canvas: HTMLCanvasElement;
   private readonly gl: WebGL2RenderingContext;
@@ -134,6 +137,12 @@ export class DrachenRenderer {
   private readonly weiss: WebGLTexture;
   private readonly musterTexturen = new Map<string, WebGLTexture>();
   private readonly vao: WebGLVertexArrayObject;
+
+  /**
+   * Papier-Einfärbung: Stärke der zweiten Lasur auf den Turing-Mustern (0 = Musterfarbe nur als Lasur wie die Haut,
+   * 1 = kräftig). Grundlasur und blasse Farbschläge bleiben davon unberührt.
+   */
+  musterPapier = MUSTER_PAPIER;
 
   /** Köpfe mit geschlossenem Auge (nur für Köpfe aus dem Paket; mit eigenen Quellen bleibt das Lid des Shaders). */
   private readonly kopfZu = new Map<KopfName, Textur>();
@@ -277,6 +286,7 @@ export class DrachenRenderer {
     gl.uniform2f(this.uni.uSkala, (2 * sx) / breite, (2 * sy) / hoehe);
     gl.uniform2f(this.uni.uVersatz, (-cx * 2 * sx) / breite, (-cy * 2 * sy) / hoehe);
     gl.uniform1f(this.uni.uPapier, einfaerbung === 'papier' ? 1 : 0);
+    gl.uniform1f(this.uni.uMusterPapier, this.musterPapier);
 
     const musterTex = this.musterTextur(plan);
     const zelle = plan.muster.art === 'turing' ? Math.max(1e-6, plan.muster.zelle) : 1;

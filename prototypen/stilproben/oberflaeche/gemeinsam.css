@@ -1,0 +1,141 @@
+/*
+ * Gemeinsame Grundlage der drei Oberflächen-Proben: Schriften, Maße und Aufbau des Bildschirms (1280 × 720).
+ * Alles, was eine Richtung ausmacht (Papier, Rahmen, Knöpfe, Schrift), steht in a.css, b.css und c.css.
+ */
+
+/* ---- Schriften, alle SIL Open Font License 1.1 (schriften/LIES-MICH.md) */
+@font-face { font-family: 'Fraunces'; src: url('schriften/fraunces.woff2') format('woff2'); font-weight: 100 900; font-style: normal; }
+@font-face { font-family: 'Fraunces'; src: url('schriften/fraunces-kursiv.woff2') format('woff2'); font-weight: 100 900; font-style: italic; }
+@font-face { font-family: 'Atkinson Hyperlegible Next'; src: url('schriften/atkinson-hyperlegible-next.woff2') format('woff2'); font-weight: 200 800; font-style: normal; }
+@font-face { font-family: 'Atkinson Hyperlegible Next'; src: url('schriften/atkinson-hyperlegible-next-kursiv.woff2') format('woff2'); font-weight: 200 800; font-style: italic; }
+@font-face { font-family: 'IM Fell English'; src: url('schriften/im-fell-english.woff2') format('woff2'); font-weight: 400; font-style: normal; }
+@font-face { font-family: 'IM Fell English'; src: url('schriften/im-fell-english-kursiv.woff2') format('woff2'); font-weight: 400; font-style: italic; }
+@font-face { font-family: 'IM Fell English SC'; src: url('schriften/im-fell-english-sc.woff2') format('woff2'); font-weight: 400; font-style: normal; }
+@font-face { font-family: 'EB Garamond'; src: url('schriften/eb-garamond.woff2') format('woff2'); font-weight: 400 800; font-style: normal; }
+@font-face { font-family: 'EB Garamond'; src: url('schriften/eb-garamond-kursiv.woff2') format('woff2'); font-weight: 400 800; font-style: italic; }
+@font-face { font-family: 'Playfair Display'; src: url('schriften/playfair-display.woff2') format('woff2'); font-weight: 400 900; font-style: normal; }
+@font-face { font-family: 'Playfair Display'; src: url('schriften/playfair-display-kursiv.woff2') format('woff2'); font-weight: 400 900; font-style: italic; }
+@font-face { font-family: 'Literata'; src: url('schriften/literata.woff2') format('woff2'); font-weight: 200 900; font-style: normal; }
+@font-face { font-family: 'Literata'; src: url('schriften/literata-kursiv.woff2') format('woff2'); font-weight: 200 900; font-style: italic; }
+
+:root {
+  /* Tinte: braunschwarz statt Schwarz, wie die Linie der Raumbilder */
+  --tinte: #2a1f16;
+  --tinte-leise: #55432f;
+  --papier: #f6efdd;
+  --glut: #a03a1c;
+  --moos: #48652a;
+  --fokus: #1d4f91;
+  --schrift-titel: Georgia, serif;
+  --schrift-text: system-ui, sans-serif;
+  --groesse-text: 15px;
+  --zeile: 1.45;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html, body { margin: 0; height: 100%; }
+
+body {
+  background: #1d1915;
+  color: var(--tinte);
+  font-family: var(--schrift-text);
+  font-size: var(--groesse-text);
+  line-height: var(--zeile);
+  display: grid;
+  place-items: start center;
+}
+
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: inherit; }
+button:focus-visible, a:focus-visible { outline: 3px solid var(--fokus); outline-offset: 2px; }
+h2, h3, p, ul { margin: 0; }
+strong { font-weight: 700; }
+.klein { font-size: 0.9em; }
+.leise { color: var(--tinte-leise); }
+.pikto { width: 1.25em; height: 1.25em; flex: none; vertical-align: -0.22em; }
+
+/* ---- Bildschirm */
+.schirm { position: relative; width: 1280px; height: 720px; overflow: hidden; }
+
+.buehne { position: absolute; inset: 0 0 64px 0; overflow: hidden; }
+.buehne .raum { width: 100%; height: 100%; object-fit: cover; display: block; }
+.buehnenrahmen { position: absolute; inset: 0; pointer-events: none; }
+
+/* ---- Fenster */
+.fenster {
+  position: absolute;
+  left: 34px;
+  top: 30px;
+  width: 800px;
+  height: 598px;
+  display: flex;
+  flex-direction: column;
+}
+.fenster-kopf { position: relative; flex: none; }
+.fenster-kopf h2 { font-family: var(--schrift-titel); line-height: 1.15; }
+.schliessen { position: absolute; display: grid; place-items: center; }
+.reiter { display: flex; flex: none; }
+.fenster-koerper { flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr 1fr; }
+.seite { min-width: 0; position: relative; }
+.fenster h3 { font-family: var(--schrift-titel); display: flex; align-items: center; gap: 6px; }
+.liste-schlicht { list-style: none; padding: 0; }
+.fenster-fuss { flex: none; display: flex; align-items: center; gap: 12px; }
+
+/* ---- Werte */
+.wertzeile { display: grid; grid-template-columns: 122px 1fr 3.4em; align-items: center; column-gap: 10px; }
+.wertzeile.breit { grid-template-columns: 122px 1fr 3.4em; }
+.wertzeile .zahl { font-variant-numeric: tabular-nums lining-nums; font-weight: 700; text-align: right; }
+.wertzeile .zahl.wort { text-align: left; font-weight: 600; white-space: nowrap; }
+.wertzeile:has(.stufen) { grid-template-columns: 122px 1fr 6.2em; }
+.balken { display: block; position: relative; height: 12px; }
+.balken i { display: block; height: 100%; }
+.stufen { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; height: 12px; }
+.stufen i { display: block; }
+
+/* ---- Info-Zeichen und Erklärzettel */
+.info {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  display: inline-grid;
+  place-items: center;
+  font: italic 700 13px/1 Georgia, 'DejaVu Serif', serif;
+  vertical-align: 0.1em;
+  margin-left: 5px;
+}
+h3 .info { margin-left: 0; }
+.zettel { position: absolute; left: 508px; top: 196px; width: 292px; z-index: 5; }
+.zettel a { color: inherit; }
+
+/* ---- Knöpfe */
+.knopf { display: inline-flex; align-items: center; gap: 7px; font-weight: 700; white-space: nowrap; }
+.knopf:disabled { cursor: not-allowed; }
+
+/* ---- Leiste */
+.leiste {
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 64px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 12px;
+}
+.leiste-gruppe { display: flex; align-items: center; gap: 6px; flex: none; }
+.statuszeile { flex: 1; min-width: 0; align-self: center; }
+.statuszeile span { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.leistenknopf, .leiste-feld { height: 42px; min-width: 42px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; font-weight: 700; white-space: nowrap; position: relative; }
+.leiste-feld { font-variant-numeric: tabular-nums lining-nums; }
+.leiste-feld.zweizeilig { flex-direction: column; gap: 0; line-height: 1.15; align-items: flex-start; }
+.leiste-feld.zweizeilig small { font-weight: 400; font-size: 0.78em; }
+.leiste-feld.tage i { width: 10px; height: 10px; transform: rotate(45deg); margin: 0 1px; }
+.leiste-feld.tage b { margin-left: 5px; }
+.muenze { width: 17px; height: 17px; border-radius: 50%; }
+.post .zahl {
+  position: absolute; top: -7px; right: -7px; min-width: 19px; height: 19px; border-radius: 10px; padding: 0 4px;
+  display: grid; place-items: center; font-size: 12px; font-weight: 700; line-height: 1;
+}
+
+/* ---- Mauszeiger im Bildschirmfoto (die echte Seite setzt ihn zusätzlich als cursor) */
+.zeiger { position: absolute; left: 498px; top: 178px; width: 44px; z-index: 9; pointer-events: none; filter: drop-shadow(1px 2px 1.5px rgb(40 25 10 / 0.45)); }

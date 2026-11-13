@@ -1,0 +1,14 @@
+{
+  "zweck": "A: Musterbeutelklammer (Schließen-Knopf, Gelenk der Gliederfigur)",
+  "seed": 2,
+  "arbeitsgroesse": [
+    1024,
+    1024
+  ],
+  "groesse": [
+    96,
+    96
+  ],
+  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+  "prompt": "This is an RGBA format image with transparency. The round domed head of a small brass paper fastener (split pin) seen exactly from above, a simple golden disc with one small highlight. Drawn as a hand-coloured pen drawing like a naturalist's study: firm, lively line work in warm brown ink with fine parallel hatching in the shadows, washed over with transparent watercolour in natural colours so that the ink lines show through everywhere, on cream paper; no opaque paint, no smooth digital shading, not a photo. Completely flat, seen exactly from the front, evenly lit. A single isolated object, centred with a clear margin all around, nothing else in the picture. The image has an alpha channel and a transparent background."
+}

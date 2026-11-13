@@ -1,0 +1,177 @@
+/*
+ * Richtung C · Bühnenrahmen
+ * Die Oberfläche ist das Theater um die Papierbühne: Ein gezeichnetes Proszenium mit Vorhang rahmt den Raum, die
+ * Leiste ist die Bühnenrampe mit Holzschildern, Fenster sind Theaterzettel mit gedruckter Zierleiste und mittigem
+ * Titel. Gedruckt wird in zwei Farben: Braunschwarz und Karmin.
+ * Schrift: Playfair Display (Titel) und Literata (Text).
+ */
+:root {
+  --schrift-titel: 'Playfair Display', 'C059', 'Century Schoolbook', 'P052', Georgia, serif;
+  --schrift-text: 'Literata', 'P052', 'Palatino Linotype', 'DejaVu Serif', Georgia, serif;
+  --groesse-text: 14.5px;
+  --karmin: #8f2a2c;
+  --druck: #33241a;
+  --schatten-schild: drop-shadow(0 1px 1px rgb(40 25 10 / 0.6)) drop-shadow(0 2px 3px rgb(40 25 10 / 0.3));
+}
+
+body { cursor: url('texturen/zeiger-pfeil-klein.png') 2 2, default; }
+button:not(:disabled), a { cursor: url('texturen/zeiger-hand-klein.png') 3 2, pointer; }
+
+/* ---- Proszenium um die Bühne */
+.buehnenrahmen { background: url('texturen/c-rahmen.webp') center / 100% 100%; filter: drop-shadow(0 3px 5px rgb(40 25 10 / 0.45)); }
+
+/* ---- Fenster: Theaterzettel */
+.fenster {
+  left: 60px;
+  top: 28px;
+  width: 800px;
+  height: 606px;
+  border: 38px solid transparent;
+  border-image: url('texturen/c-zettel.webp') 112 fill / 38px stretch;
+  padding: 0 8px 0;
+  filter: drop-shadow(0 2px 2px rgb(40 25 10 / 0.5)) drop-shadow(0 12px 20px rgb(40 25 10 / 0.42));
+}
+.fenster-kopf { text-align: center; padding: 2px 0 0; }
+.fenster-kopf h2 {
+  font-size: 25px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  color: var(--druck);
+}
+.fenster-kopf h2::before, .fenster-kopf h2::after { content: ''; flex: 1; height: 5px; border-top: 3px solid var(--druck); border-bottom: 1px solid var(--druck); }
+.untertitel { font-style: italic; font-size: 14px; color: var(--tinte-leise); margin-top: 1px; }
+.schliessen {
+  right: -34px; top: -32px; width: 32px; height: 32px; border-radius: 50%;
+  background: var(--druck);
+  color: #fbf3df;
+  box-shadow: 0 0 0 2px #f6edd6, 0 0 0 3px var(--druck), 0 2px 3px rgb(40 25 10 / 0.5);
+}
+.schliessen span { font: 700 20px/1 var(--schrift-text); transform: translateY(-1px); }
+
+/* ---- Reiter: Felder einer gedruckten Kopfleiste */
+.reiter { justify-content: center; margin: 9px 0 10px; }
+.reiter button {
+  height: 30px;
+  padding: 0 20px;
+  font-family: var(--schrift-titel);
+  font-weight: 700;
+  font-size: 14px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  border: 1.5px solid var(--druck);
+  margin-left: -1.5px;
+  color: var(--druck);
+}
+.reiter button[aria-selected='true'] { background: var(--druck); color: #fbf3df; }
+
+/* ---- Inhalt */
+.fenster-koerper { column-gap: 36px; }
+.fenster h3 {
+  font-size: 15.5px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--karmin);
+  margin: 9px 0 2px;
+  height: 22px;
+}
+.seite > h3:first-child { margin-top: 0; }
+.fenster h3::after { content: ''; flex: 1; border-top: 1px solid var(--druck); margin-left: 4px; }
+.seite p { margin: 2px 0; }
+.liste-schlicht li { margin: 3px 0 6px; line-height: 1.32; }
+.wertzeile { height: 22.5px; }
+
+/* Balken: gedruckte Leiste, voll in Druckfarbe */
+.balken, .stufen i { border: 1px solid var(--druck); }
+.balken { height: 10px; }
+.stufen { height: 10px; gap: 3px; }
+.balken i, .stufen i.voll { background: var(--druck); }
+.wertzeile.breit .balken i { background: var(--karmin); }
+
+/* Abzeichen: Zierzeile in Karmin */
+.stempel { margin-top: 10px; text-align: center; }
+.stempel span {
+  font-family: var(--schrift-titel);
+  font-weight: 800;
+  font-size: 14px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--karmin);
+  border-block: 1px solid var(--karmin);
+  padding: 2px 10px;
+}
+.stempel span::before { content: '❦  '; }
+.stempel span::after { content: '  ❦'; }
+
+/* ---- Info-Zeichen: gefüllter Druckpunkt */
+.info { background: var(--druck); color: #fbf3df; width: 17px; height: 17px; font-size: 12px; }
+.info.offen { background: var(--karmin); }
+
+/* ---- Erklärzettel: kleiner Anschlag mit Doppellinie */
+.zettel {
+  left: 524px;
+  top: 222px;
+  padding: 10px 14px 9px;
+  background: #fbf3df;
+  border: 4px double var(--druck);
+  outline: 4px solid #fbf3df;
+  box-shadow: 0 2px 3px 4px rgb(40 25 10 / 0.25), 0 10px 16px 4px rgb(40 25 10 / 0.3);
+  line-height: 1.4;
+}
+.zettel-titel { font-family: var(--schrift-titel); font-weight: 800; font-size: 14px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--karmin); }
+.zettel-fuss { margin-top: 5px; padding-top: 5px; border-top: 1px solid var(--druck); font-size: 0.92em; font-style: italic; }
+
+/* ---- Knöpfe: Holzschilder */
+.fenster-fuss { padding-top: 8px; border-top: 1px solid var(--druck); justify-content: center; }
+.knopf {
+  border: 12px solid transparent;
+  border-image: url('texturen/c-schild.webp') 44 fill / 12px stretch;
+  height: 42px;
+  padding: 0 8px;
+  font-family: var(--schrift-titel);
+  font-size: 15px;
+  letter-spacing: 0.03em;
+  filter: var(--schatten-schild);
+}
+.knopf:not(.leise) { border-image-source: url('texturen/c-schild-dunkel.webp'); color: #fff6e4; }
+.knopf:disabled { filter: grayscale(0.6) opacity(0.55); }
+
+/* ---- Leiste: Bühnenrampe mit Holzschildern */
+.leiste {
+  border-style: solid;
+  border-color: transparent;
+  border-width: 9px 14px 7px 14px;
+  border-image: url('texturen/c-rampe.webp') 58 74 52 74 fill / 9px 14px 7px 14px stretch;
+  padding: 0 2px;
+  gap: 10px;
+  box-shadow: 0 -3px 7px rgb(40 25 10 / 0.5);
+}
+.leistenknopf {
+  height: 40px;
+  min-width: 40px;
+  border: 10px solid transparent;
+  border-image: url('texturen/c-schild.webp') 44 fill / 10px stretch;
+  padding: 0 1px;
+  font-family: var(--schrift-titel);
+  filter: var(--schatten-schild);
+}
+.leistenknopf[aria-current='page'] { border-image-source: url('texturen/c-schild-rot.webp'); color: #5c1415; }
+.leistenknopf.zurueck { padding: 0 5px; }
+.leistenknopf.weiter { border-image-source: url('texturen/c-schild-dunkel.webp'); color: #fff6e4; padding: 0 7px; }
+.statuszeile, .leiste-feld {
+  height: 40px;
+  background: #fbf3df;
+  box-shadow: inset 0 0 0 1px var(--druck), inset 0 0 0 3px #fbf3df, inset 0 0 0 4px rgb(51 36 26 / 0.5), 0 1px 2px rgb(40 25 10 / 0.5);
+}
+.statuszeile { padding: 0 16px; font-style: italic; display: flex; align-items: center; }
+.leiste-feld { padding: 0 13px; }
+.muenze { background: radial-gradient(circle at 35% 30%, #f6dc8a, #c9952f 70%); box-shadow: 0 0 0 1px #8a6417; }
+.leiste-feld.tage i { background: var(--karmin); }
+.post .zahl { background: var(--karmin); color: #fff6e4; font-family: var(--schrift-text); }
+
+.zeiger { left: 557px; top: 180px; width: 40px; }
+.leiste-gruppe { gap: 4px; }

@@ -1,0 +1,14 @@
+{
+  "zweck": "B: aufgeschlagenes Zuchtbuch als Fenster",
+  "seed": 2,
+  "arbeitsgroesse": [
+    1664,
+    1024
+  ],
+  "groesse": [
+    1400,
+    937
+  ],
+  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+  "prompt": "This is an RGBA format image with transparency. An open blank account book seen exactly from above, lying flat and filling almost the whole image: two large empty cream pages with slightly yellowed edges, a soft hatched shadow in the gutter in the middle, the stacked page edges visible at the left and right, and around the pages a narrow border of the dark green cloth cover with brown leather corners. The pages are unruled and completely empty. Drawn as a hand-coloured pen drawing like a naturalist's study: firm, lively line work in warm brown ink with fine parallel hatching in the shadows, washed over with transparent watercolour in natural colours so that the ink lines show through everywhere, on cream paper; no opaque paint, no smooth digital shading, not a photo. Completely flat, seen exactly from the front, evenly lit. Completely blank: no text, no letters, no numbers, no writing, no signature, no stamp. A single isolated object, centred with a clear margin all around, nothing else in the picture. The image has an alpha channel and a transparent background."
+}

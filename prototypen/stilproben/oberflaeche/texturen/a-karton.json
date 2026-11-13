@@ -1,0 +1,14 @@
+{
+  "zweck": "A: Graupappe für Leiste und Bühnenrand",
+  "seed": 2,
+  "arbeitsgroesse": [
+    1024,
+    1024
+  ],
+  "groesse": [
+    512,
+    512
+  ],
+  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+  "prompt": "A flat texture of grey-brown bookbinder's cardboard seen exactly from above, filling the whole image from edge to edge: fine fibrous grain and tiny darker flecks, soft and even, without any objects, edges, folds or shadows. Completely blank: no text, no letters, no numbers, no writing, no signature, no stamp."
+}

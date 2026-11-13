@@ -1,0 +1,14 @@
+{
+  "zweck": "C: Bühnenrampe als Leiste",
+  "seed": 2,
+  "arbeitsgroesse": [
+    1664,
+    416
+  ],
+  "groesse": [
+    1600,
+    341
+  ],
+  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+  "prompt": "The front board of the stage of a paper toy theatre: one long horizontal wooden panel that fills the whole image from edge to edge, with a simple moulding along its top edge and plain rectangular panel fields, pale warm wood with drawn grain. Drawn as a hand-coloured pen drawing like a naturalist's study: firm, lively line work in warm brown ink with fine parallel hatching in the shadows, washed over with transparent watercolour in natural colours so that the ink lines show through everywhere, on cream paper; no opaque paint, no smooth digital shading, not a photo. Completely flat, seen exactly from the front, evenly lit. Completely blank: no text, no letters, no numbers, no writing, no signature, no stamp."
+}

@@ -1,0 +1,14 @@
+{
+  "zweck": "A: Knopf (Nebenaktion), ockerfarbenes Papierstück",
+  "seed": 2,
+  "arbeitsgroesse": [
+    1344,
+    768
+  ],
+  "groesse": [
+    360,
+    194
+  ],
+  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+  "prompt": "This is an RGBA format image with transparency. A blank rectangular tag cut from thick paper with slightly rounded corners, three times as wide as high, evenly washed in pale golden ochre watercolour with soft visible brush streaks and paper grain. No outline, no hole, no string. Flat, seen exactly from above, evenly lit, no shadow. Completely blank: no text, no letters, no numbers, no writing, no signature, no stamp. A single isolated object, centred with a clear margin all around, nothing else in the picture. The image has an alpha channel and a transparent background."
+}

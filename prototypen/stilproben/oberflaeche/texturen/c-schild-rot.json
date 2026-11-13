@@ -1,0 +1,14 @@
+{
+  "zweck": "C: Holzschild (Hauptaktion), rot lasiert",
+  "seed": 2,
+  "arbeitsgroesse": [
+    1344,
+    768
+  ],
+  "groesse": [
+    360,
+    172
+  ],
+  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+  "prompt": "This is an RGBA format image with transparency. A blank small wooden signboard: a wide rectangle with slightly notched corners, three times as wide as high, wood with drawn grain, a thin drawn frame line just inside its edge, washed all over in transparent dull crimson red. No nails, no chains, no hooks. Drawn as a hand-coloured pen drawing like a naturalist's study: firm, lively line work in warm brown ink with fine parallel hatching in the shadows, washed over with transparent watercolour in natural colours so that the ink lines show through everywhere, on cream paper; no opaque paint, no smooth digital shading, not a photo. Completely flat, seen exactly from the front, evenly lit. Completely blank: no text, no letters, no numbers, no writing, no signature, no stamp. A single isolated object, centred with a clear margin all around, nothing else in the picture. The image has an alpha channel and a transparent background."
+}

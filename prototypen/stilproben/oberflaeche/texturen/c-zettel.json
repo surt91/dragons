@@ -1,0 +1,14 @@
+{
+  "zweck": "C: Theaterzettel als Fenster, 9-teilig als border-image",
+  "seed": 2,
+  "arbeitsgroesse": [
+    1344,
+    1024
+  ],
+  "groesse": [
+    900,
+    680
+  ],
+  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+  "prompt": "This is an RGBA format image with transparency. A blank playbill sheet of a 19th-century theatre: a cream paper sheet, a clean rectangle that fills most of the image, with a printed ornamental border close to its edge made of one thick and one thin rule in dark brown ink and a small ornament in each corner. The whole inside of the border is completely empty. Drawn as a hand-coloured pen drawing like a naturalist's study: firm, lively line work in warm brown ink with fine parallel hatching in the shadows, washed over with transparent watercolour in natural colours so that the ink lines show through everywhere, on cream paper; no opaque paint, no smooth digital shading, not a photo. Completely flat, seen exactly from the front, evenly lit. Completely blank: no text, no letters, no numbers, no writing, no signature, no stamp. A single isolated object, centred with a clear margin all around, nothing else in the picture. The image has an alpha channel and a transparent background."
+}

@@ -1,0 +1,14 @@
+{
+  "zweck": "C: Proszenium um die Bühne",
+  "seed": 2,
+  "arbeitsgroesse": [
+    1664,
+    928
+  ],
+  "groesse": [
+    1600,
+    892
+  ],
+  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+  "prompt": "This is an RGBA format image with transparency. The proscenium front of a 19th-century paper toy theatre, a flat frame around a large empty opening: slim wooden pilasters on the left and right, a straight wooden beam across the top, a gathered dull red curtain valance hanging along the top edge and narrow red curtains tied back at both sides. The frame reaches the edges of the image. The large rectangular stage opening in the middle takes up most of the picture and is completely empty and transparent: no stage, no floor, no backdrop, no figures. Drawn as a hand-coloured pen drawing like a naturalist's study: firm, lively line work in warm brown ink with fine parallel hatching in the shadows, washed over with transparent watercolour in natural colours so that the ink lines show through everywhere, on cream paper; no opaque paint, no smooth digital shading, not a photo. Completely flat, seen exactly from the front, evenly lit. Completely blank: no text, no letters, no numbers, no writing, no signature, no stamp. The image has an alpha channel and a transparent background."
+}

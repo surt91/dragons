@@ -1,0 +1,14 @@
+{
+  "zweck": "Mauszeiger: Pfeil aus Papier, Spitze oben links",
+  "seed": 2,
+  "arbeitsgroesse": [
+    1024,
+    1024
+  ],
+  "groesse": [
+    96,
+    116
+  ],
+  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+  "prompt": "This is an RGBA format image with transparency. A classic mouse pointer arrow cut from thick paper: a slim arrowhead with a short straight tail, its tip pointing exactly to the top left corner of the image, washed in warm golden ochre watercolour with a brown ink outline and a few hatching strokes along one side. Drawn as a hand-coloured pen drawing like a naturalist's study: firm, lively line work in warm brown ink with fine parallel hatching in the shadows, washed over with transparent watercolour in natural colours so that the ink lines show through everywhere, on cream paper; no opaque paint, no smooth digital shading, not a photo. Completely flat, seen exactly from the front, evenly lit. A single isolated object, centred with a clear margin all around, nothing else in the picture. The image has an alpha channel and a transparent background."
+}

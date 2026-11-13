@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Oberflächen-Proben zum Papiertheater</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="gemeinsam.css">
+<style>
+  body { display: block; background: #efe6d2; color: #2a1f16; cursor: auto;
+         font: 16px/1.5 'Atkinson Hyperlegible Next', 'Open Sans', 'DejaVu Sans', system-ui, sans-serif; }
+  main { max-width: 1680px; margin: 0 auto; padding: 28px 28px 60px; }
+  h1, h2, h3 { font-family: 'Fraunces', 'P052', Georgia, serif; font-weight: 600; line-height: 1.2; }
+  h1 { font-size: 32px; margin: 0 0 6px; }
+  h2 { font-size: 24px; margin: 40px 0 10px; }
+  h3 { font-size: 20px; margin: 0 0 4px; }
+  p { margin: 0 0 10px; max-width: 78ch; }
+  a { color: #7d2c10; }
+  .drei { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; align-items: start; }
+  @media (max-width: 1100px) { .drei { grid-template-columns: 1fr; } }
+  .richtung { background: #fbf6ea; padding: 14px 16px 16px; box-shadow: 0 1px 2px rgb(60 40 20 / .3), 0 6px 14px rgb(60 40 20 / .14); }
+  .richtung img.foto { width: 100%; height: auto; display: block; margin: 8px 0 10px; box-shadow: 0 0 0 1px rgb(60 40 20 / .35); }
+  .richtung ul, .entscheidungen { margin: 4px 0 10px; padding-left: 1.2em; }
+  .richtung li { margin: 3px 0; }
+  .richtung .kurz { min-height: 4.6em; }
+  dl { display: grid; grid-template-columns: max-content 1fr; gap: 2px 12px; margin: 8px 0 0; font-size: 15px; }
+  dt { font-weight: 700; }
+  dd { margin: 0; }
+  .plus::marker { content: '+ '; color: #48652a; font-weight: 700; }
+  .minus::marker { content: '– '; color: #a1261b; font-weight: 700; }
+  .zeigerreihe { display: flex; flex-wrap: wrap; gap: 18px; }
+  .zeigerreihe figure { margin: 0; background: #fbf6ea; padding: 12px 16px; width: 230px;
+                        box-shadow: 0 1px 2px rgb(60 40 20 / .3); }
+  .zeigerreihe .gross { height: 110px; display: flex; align-items: center; gap: 22px; }
+  .zeigerreihe .gross span { background: url('texturen/buehne-box.webp') 100% 45% / 900px; width: 70px; height: 70px; display: grid; place-items: center; }
+  .zeigerreihe figcaption { font-size: 14.5px; line-height: 1.35; }
+  .entscheidungen li { margin: 7px 0; max-width: 90ch; }
+  table { border-collapse: collapse; margin: 6px 0 12px; }
+  th, td { text-align: left; padding: 4px 14px 4px 0; border-bottom: 1px solid rgb(90 62 30 / .3); vertical-align: top; }
+  .schriftprobe { font-size: 19px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Oberflächen-Proben zum Papiertheater</h1>
+  <p>Drei Richtungen für Rahmen, Fenster, Knöpfe, Schrift und Mauszeiger im gewählten Stil (Papiertheater in kolorierter Federzeichnung, ADR 0015). Alle drei zeigen denselben Bildschirm aus demselben HTML: Boxansicht, Leiste, Steckbrief mit Reitern, Werten, Knöpfen, Info-Zeichen und offenem Erklärzettel. Nur das Stylesheet wechselt. Der Text ist echtes HTML; Bilder sind nur Papier, Rahmen und Schmuck (Qwen-Image 2.1, lokal erzeugt).</p>
+  <p>Ein Klick auf ein Bild öffnet die Probe (1280 × 720, im Browser mit echtem Mauszeiger). Inventar und Umsetzung je Richtung: <a href="README.md">README.md</a>.</p>
+
+  <h2>Die drei Richtungen</h2>
+  <div class="drei">
+    <section class="richtung">
+      <h3>A · Papier und Karton</h3>
+      <p class="kurz">Die Oberfläche ist aus demselben Material wie die Welt. Fenster sind aufgelegte Bögen, Reiter sind Registerlaschen, Knöpfe sind lasierte Papierstücke auf einer Leiste aus Graupappe. Nichts hat eine gezeichnete Kante, nur Schatten.</p>
+      <a href="a-papier-und-karton.html"><img class="foto" src="aufnahmen/a-papier-und-karton.jpg" alt="Probe A: Steckbrief als aufgelegter Papierbogen mit Registerlaschen"></a>
+      <ul>
+        <li class="plus">Setzt die Regel der Welt fort (keine Kante, leichter Schatten); Fenster und Bühne wirken wie ein Stück.</li>
+        <li class="plus">Beste Lesbarkeit: ruhiger Grund, serifenlose Leseschrift, Schrift wie heute (kein Umbau).</li>
+        <li class="plus">Knöpfe sind durch Farbe und Schatten sofort als Knöpfe zu erkennen; wenige Bilder nötig.</li>
+        <li class="minus">Am wenigsten eigenes Thema; kann ohne Schmuck nüchtern wirken.</li>
+        <li class="minus">Die serifenlose Schrift ist das modernste Element im Bild.</li>
+      </ul>
+      <dl><dt>Titel</dt><dd>Fraunces (SIL OFL)</dd><dt>Text</dt><dd>Atkinson Hyperlegible Next (SIL OFL)</dd><dt>Zeiger</dt><dd>Papierpfeil, Hand über Bedienbarem</dd></dl>
+    </section>
+    <section class="richtung">
+      <h3>B · Zuchtbuch</h3>
+      <p class="kurz">Die Oberfläche ist die Buchführung des Gestüts. Fenster sind aufgeschlagene Bücher mit Lineatur, Reiter sind Griffregister am Seitenrand, Knöpfe sind Etiketten, Balken sind schraffiert, Zustände werden gestempelt. Die Leiste ist Marmorpapier.</p>
+      <a href="b-zuchtbuch.html"><img class="foto" src="aufnahmen/b-zuchtbuch.jpg" alt="Probe B: Steckbrief als aufgeschlagenes Zuchtbuch mit Griffregister und Stempel"></a>
+      <ul>
+        <li class="plus">Stärkstes Thema: Zucht ist Buchführung. Zuchtbuch, Lebensbuch, Kontor und Post gibt es im Spiel schon als Bücher und Briefe.</li>
+        <li class="plus">Stempel, rote Tinte und Schraffur geben Zuständen und Werten eine eigene Sprache.</li>
+        <li class="minus">Das Buchbild hat feste Seiten: zwei Spalten fester Breite, Text im Zeilenraster. Schmale Fenster, Dialoge und lange Listen brauchen eigene Träger (Zettel, Karteikarte).</li>
+        <li class="minus">Etiketten sehen Feldern ähnlich; Knöpfe sind schwächer zu erkennen als in A und C.</li>
+        <li class="minus">Antiqua-Leseschrift mit kleiner Mittellänge: braucht 16,5 px statt 15 px, also weniger Inhalt je Fenster.</li>
+      </ul>
+      <dl><dt>Titel</dt><dd>IM Fell English, mit Kapitälchen (SIL OFL)</dd><dt>Text</dt><dd>EB Garamond (SIL OFL)</dd><dt>Zeiger</dt><dd>dunkle Schreibfeder, Hand über Bedienbarem</dd></dl>
+    </section>
+    <section class="richtung">
+      <h3>C · Bühnenrahmen</h3>
+      <p class="kurz">Die Oberfläche ist das Theater um die Papierbühne. Ein gezeichnetes Proszenium mit Vorhang rahmt den Raum, die Leiste ist die Bühnenrampe mit Holzschildern, Fenster sind Theaterzettel mit Zierleiste, gedruckt in Braunschwarz und Karmin.</p>
+      <a href="c-buehnenrahmen.html"><img class="foto" src="aufnahmen/c-buehnenrahmen.jpg" alt="Probe C: Steckbrief als Theaterzettel vor einer Bühne mit Vorhang"></a>
+      <ul>
+        <li class="plus">Nimmt das Papiertheater wörtlich: Der Rahmen erklärt, warum die Welt flach ist. Hoher Wiedererkennungswert schon im Standbild.</li>
+        <li class="plus">Klare Trennung von Welt (Bühne) und Bedienung (Rampe, Zettel); Knöpfe als Schilder gut zu erkennen.</li>
+        <li class="minus">Der Rahmen kostet Bildfläche (hier rund 6 % je Seite, 12 % oben, der Vorhang seitlich bis 13 %) und verdeckt Ränder der Raumbilder; Hotspots am Rand müssten nach innen.</li>
+        <li class="minus">Vorhang und Zierleisten sind laut. Auf Dauer und bei jedem Fenster kann das ermüden.</li>
+        <li class="minus">Versalien-Titel sind in langen Überschriften schlechter lesbar; das Theater ist als Thema für ein Gestüt geliehen.</li>
+      </ul>
+      <dl><dt>Titel</dt><dd>Playfair Display (SIL OFL)</dd><dt>Text</dt><dd>Literata (SIL OFL)</dd><dt>Zeiger</dt><dd>zeigende Hand (Druckerfaust)</dd></dl>
+    </section>
+  </div>
+
+  <h2>Schriften</h2>
+  <p>Alle sechs Schriften stehen unter der SIL Open Font License, haben ä, ö, ü, ß und Tabellenziffern und liegen als WOFF2 in <code>schriften/</code>. A behält die heutigen Schriften der App.</p>
+  <table>
+    <tr><th>Richtung</th><th>Titel</th><th>Text</th></tr>
+    <tr><td>A</td><td class="schriftprobe" style="font-family:'Fraunces',serif;font-weight:600">Funkel vom Aschenhorst · Größe</td><td class="schriftprobe" style="font-family:'Atkinson Hyperlegible Next',sans-serif">Lieblingsfutter wirkt doppelt auf Stimmung und Bindung. Stärke 20 · 3.490</td></tr>
+    <tr><td>B</td><td class="schriftprobe" style="font-family:'IM Fell English SC',serif">Funkel vom Aschenhorst · Größe</td><td class="schriftprobe" style="font-family:'EB Garamond',serif;font-weight:500">Lieblingsfutter wirkt doppelt auf Stimmung und Bindung. Stärke 20 · 3.490</td></tr>
+    <tr><td>C</td><td class="schriftprobe" style="font-family:'Playfair Display',serif;font-weight:800;letter-spacing:.06em;text-transform:uppercase;font-size:17px">Funkel vom Aschenhorst · Größe</td><td class="schriftprobe" style="font-family:'Literata',serif">Lieblingsfutter wirkt doppelt auf Stimmung und Bindung. Stärke 20 · 3.490</td></tr>
+  </table>
+
+  <h2>Mauszeiger</h2>
+  <p>Je Zeiger links die Zeichnung, rechts die Größe im Spiel (40 px) auf dem Raumbild. Die Zeiger sind von der Richtung unabhängig wählbar. Heute gibt es sechs Zeiger (Pfeil, Benutzen, Ansehen, Gehen, Sprechen, Warten); gezeigt sind Kandidaten für den Grundzeiger und zwei Verben.</p>
+  <div class="zeigerreihe">
+    <figure><div class="gross"><img src="texturen/zeiger-pfeil.png" width="80" alt=""><span><img src="texturen/zeiger-pfeil-klein.png" alt=""></span></div><figcaption><strong>Papierpfeil.</strong> Vertraute Form, auf jedem Grund zu sehen, Spitze eindeutig.</figcaption></figure>
+    <figure><div class="gross"><img src="texturen/zeiger-hand.png" width="88" alt=""><span><img src="texturen/zeiger-hand-klein.png" alt=""></span></div><figcaption><strong>Zeigende Hand.</strong> Druckerfaust aus alten Büchern; als Grundzeiger oder nur für „Benutzen“.</figcaption></figure>
+    <figure><div class="gross"><img src="texturen/zeiger-feder-dunkel.png" width="88" alt=""><span><img src="texturen/zeiger-feder-dunkel-klein.png" alt=""></span></div><figcaption><strong>Dunkle Feder.</strong> Passt zum Zuchtbuch; schmal, die Spitze ist klein.</figcaption></figure>
+    <figure><div class="gross"><img src="texturen/zeiger-feder.png" width="88" alt=""><span><img src="texturen/zeiger-feder-klein.png" alt=""></span></div><figcaption><strong>Weiße Feder.</strong> Verschwindet auf hellem Papier; nicht empfohlen.</figcaption></figure>
+    <figure><div class="gross"><img src="texturen/zeiger-lupe.png" width="84" alt=""><span><img src="texturen/zeiger-lupe-klein.png" alt=""></span></div><figcaption><strong>Lupe.</strong> Für „Ansehen“, in jeder Richtung brauchbar.</figcaption></figure>
+  </div>
+
+  <h2>Was zu entscheiden ist</h2>
+  <ol class="entscheidungen">
+    <li><strong>Richtung:</strong> A, B oder C als Grundlage – oder A als Grundlage mit Leihgaben (siehe 2 und 3).</li>
+    <li><strong>Bühnenrahmen:</strong> Bekommt die Bühne ein Proszenium (C), oder füllt das Raumbild den Bildschirm bis zum Rand (A, B)? Das entscheidet über Bildfläche und über die Ränder aller Raumbilder, also vor dem Umzeichnen der Räume.</li>
+    <li><strong>Fensterarten:</strong> Heute gibt es vier (Pergament, Holz, Buch, Brief). Sollen Fenster je nach Inhalt verschiedene Träger haben (Buch für Zuchtbuch und Steckbrief, Zettel für Meldungen, Brief für Post), oder ein Träger für alles?</li>
+    <li><strong>Schrift:</strong> serifenlose Leseschrift wie heute (A, am besten lesbar) oder Antiqua (B, C: stimmiger, braucht mehr Platz)? Titel in Fraunces, IM Fell English oder Playfair Display?</li>
+    <li><strong>Knöpfe:</strong> lasiertes Papier (A), Etikett (B) oder Holzschild (C)? Gilt unabhängig von der Richtung der Fenster.</li>
+    <li><strong>Balken und Stufen:</strong> Papierstreifen im Schlitz (A), Federschraffur (B) oder Druckfarbe (C)?</li>
+    <li><strong>Stempel und Abzeichen:</strong> Sollen Zustände wie „Zuchtreif“, „Verkauft“ oder Titel gestempelt werden (B)? Das geht auch in A und C.</li>
+    <li><strong>Mauszeiger:</strong> Papierpfeil, zeigende Hand oder Feder als Grundzeiger; die Verben (Ansehen, Gehen, Sprechen, Warten) folgen dann im selben Strich.</li>
+    <li><strong>Abdunkeln:</strong> Heute dunkelt ein Fenster die Bühne ab. In den Proben bleibt die Bühne hell und das Fenster liegt als Papier davor. Soll das so bleiben?</li>
+  </ol>
+
+  <h2>Empfehlung</h2>
+  <p><strong>A als Grundlage, mit dem Buch aus B für die Bücher des Spiels und dem Stempel aus B für Zustände.</strong> A trägt jede Art von Fenster (schmal, breit, Dialog, Liste), liest sich am besten, hält die Regel „keine Kante, nur Schatten“ und braucht die wenigsten Bilder. B ist das stärkste Thema, aber sein Buch passt nur auf zweispaltige Inhalte; als eigene Fensterart für Zuchtbuch, Lebensbuch, Steckbrief und Handbuch kommt es genau dort zur Geltung. C ist das auffälligste Bild, kostet aber dauerhaft Bildfläche und legt die Ränder aller Raumbilder fest.</p>
+</main>
+</body>
+</html>

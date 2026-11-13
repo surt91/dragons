@@ -151,5 +151,5 @@ Frage des Auftraggebers: Wohin kommen die Dinge, die man mit dem Drachen auf Aus
 - **Der Hort des Drachen** liegt in seiner Box ([Drachenleben](../systeme/drachenleben.md#hort)). Dorthin kommt, was der Drache findet oder geschenkt bekommt. Er gehört dem Drachen und hebt seine Stimmung.
 - **Der Raum des Züchters** zeigt, was dem Gestüt gehört: Trophäen, Urkunden, später Beute aus Jagd oder Schatzsuche.
 - **Die Verbindung:** Beim Abschied eines Drachen wandert das schönste Stück seines Horts als Andenken in den Raum des Züchters.
-- **Name:** Zwei Dinge dürfen nicht beide „Hort“ heißen. Vorschlag: Der Hort bleibt beim Drachen, der Raum des Züchters heißt „Trophäenzimmer“.
+- **Name (entschieden 2026-11-13):** Der Hort bleibt beim Drachen, der Raum des Züchters heißt „Trophäenzimmer“.
 

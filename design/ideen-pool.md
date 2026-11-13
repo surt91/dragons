@@ -61,5 +61,5 @@ Lose Ideen, die noch keinen festen Platz im Design haben. Was übernommen wird, 
 
 ## Vom Auftraggeber (2026-11-13)
 
-- **Der Hort des Drachenzüchters**: ein eigener Trophäenraum hinter dem Kontor. Dort stehen Trophäen, Urkunden und Fundstücke von Ausflügen; später kommt Beute aus einem Jagd- oder Schatzsuche-Feature dazu. Der Spieler richtet ihn selbst ein. Einschätzung: passt zum geplanten Hort der Drachen in Phase 5 und gibt dem späten Geld ein Ziel. Vorstufe bis 1.0 ist das Regal mit eigener Auswahl ([Spieltest-Befunde](reviews/2026-11-13-spieltest-befunde.md#trophäen-und-hort)).
+- **Das Trophäenzimmer** (Name entschieden am 2026-11-13; „Hort“ bleibt der Hort des Drachen in seiner Box): ein eigener Raum hinter dem Kontor. Dort stehen Trophäen, Urkunden und Fundstücke von Ausflügen; später kommt Beute aus einem Jagd- oder Schatzsuche-Feature dazu. Der Spieler richtet ihn selbst ein. Einschätzung: passt zum geplanten Hort der Drachen in Phase 5 und gibt dem späten Geld ein Ziel. Vorstufe bis 1.0 ist das Regal mit eigener Auswahl ([Spieltest-Befunde](reviews/2026-11-13-spieltest-befunde.md#trophäen-und-hort)).
 - **Jagd oder Schatzsuche** als weitere Tätigkeit mit dem Drachen, die den Hort füllt. Noch ohne Konzept; Anknüpfung an die Ausflüge.

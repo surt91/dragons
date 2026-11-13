@@ -100,9 +100,19 @@ describe('Training', () => {
     const p = phaenotypVon(d).potenzial;
     const a = auspraegung(mit.drache, 10);
     for (const k of LEISTUNGSATTRIBUTE) expect(a[k]).toBeLessThanOrEqual(p[k]);
-    // Dauertraining führt zu Übertraining.
-    expect(mit.drache.erschoepfung).toBeGreaterThan(0.8);
-    expect(mit.ereignisse).toContain('warnung');
+  });
+
+  it('Das Personal legt Ruhewochen ein: Plantraining allein erschöpft und überanstrengt nie', () => {
+    const d = tier(40, 5);
+    const lang = entwickle(d, plan('plan-rennen'), 0, 30);
+    expect(lang.drache.erschoepfung).toBeLessThan(0.6);
+    expect(lang.ereignisse).not.toContain('warnung');
+    // Überanstrengt (etwa durch eigenes Training): Warnung, die Woche ruht, die Erschöpfung sinkt.
+    const muede = { ...d, erschoepfung: 0.9 };
+    const woche = entwickle(muede, plan('plan-rennen'), 0, 1);
+    expect(woche.ereignisse).toContain('warnung');
+    expect(woche.drache.erschoepfung).toBeLessThan(0.9);
+    expect(woche.drache.entwicklung.geschwindigkeit).toBeLessThanOrEqual(muede.entwicklung.geschwindigkeit);
   });
 
   it('Schautraining verbessert die Präsentation; Intelligenz bestimmt die Lernrate', () => {

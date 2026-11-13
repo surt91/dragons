@@ -92,6 +92,7 @@ Schafweide, Fischteich, Kräutergarten, Kristallmine – als Nebenökonomie im [
 - Training hebt die Ausprägung **bis zum Potenzial**; je näher am Potenzial, desto langsamer.
 - Intelligenz bestimmt die Lernrate.
 - **Übertraining** → Erschöpfung, Verletzungsrisiko, Stimmung ↓.
+  - Das Personal trainiert nach Plan und legt von selbst Ruhewochen ein, bevor ein Drache erschöpft wäre (Spieltest 2026-11-13). Überanstrengen kann ihn nur der Spieler selbst: durch eigenes Training, Technik-Tage und Ausflüge.
 - Techniken (Kampfmanöver, Flugfiguren, Posen) lernt ein Drache von seinem **Coach**, von **Mentoren** (ältere Drachen im Gestüt) oder an besonderen Tagen durch Üben, bis zu 4 aktive ([Laufbahn](drachenleben.md#laufbahn-und-erfahrung)).
 - **Selbst trainieren oder Coach:** Der Coach bringt mehr Fortschritt, das eigene Training (ein Schwerpunkt der Jahreszeit) bringt Bindung.
 

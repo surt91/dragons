@@ -55,7 +55,7 @@ Die Woche bleibt die Recheneinheit, aber nicht die Zugeinheit. **Ablauf eines Sp
 | `kinderstube` | erwachsenes Jungtier in der Kinderstube | `kinderstube` | je Drache (einmal, auch über die Bedenkzeit) |
 | `brief` | ungelesener Schlupfbrief: ins Zuchtbuch? | `post` | je Brief |
 | `farbschlag` | Farbschlag anmeldbar | `verbandshaus` | je Ausprägung |
-| `warnung` | Geld reicht für weniger als `HALTE.geldWochen` (3) Wochen; Notunterbringung; Gesundheit (Übertraining, Verdauung, Mangel, Speck); Gönner | `kontor`/`stall`/`box` | Geld, Notunterbringung und Gönner je Saison, Gesundheit je Drache und Saison |
+| `warnung` | Geld reicht für weniger als `HALTE.geldWochen` (3) Wochen; Notunterbringung; Gesundheit (Überanstrengung, Verdauung, Mangel, Speck); Gönner | `kontor`/`stall`/`box` | Geld, Notunterbringung und Gönner je Saison, Gesundheit je Drache und Saison |
 | `abschied` | ein eigener Drache nimmt Abschied (Text nennt frei gewordene Schwerpunkte) | `post` | je Drache |
 | `bindungsmoment` | neuer Bindungsmoment (Brief) | `post` | je Brief |
 

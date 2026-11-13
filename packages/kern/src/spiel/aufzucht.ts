@@ -130,19 +130,23 @@ export function entwickleDrache(
   let erschoepfung = d.erschoepfung;
   let praesentation = d.praesentation;
   let erfahrung = d.erfahrung;
-  const training = optionen.ohneTraining ? null : plan.training;
+  // Das Personal trainiert nach Plan und legt von selbst eine Ruhewoche ein, bevor der Drache erschöpft wäre.
+  // Überanstrengung entsteht deshalb nur durch eigenes Training, Technik-Tage, Ausflüge oder Bauchweh.
+  const zuwachs = AUFZUCHT.erschoepfungJeTraining * (optionen.erschoepfungsFaktor ?? 1);
+  const ruhewoche = erschoepfung + zuwachs >= AUFZUCHT.planPauseAb;
+  const training = optionen.ohneTraining || ruhewoche ? null : plan.training;
   const tf = training ? trainingsFaktor(phase) : 0;
-  const uebertrainiert = training !== null && tf > 0 && erschoepfung >= AUFZUCHT.uebertraining;
+  const uebertrainiert = erschoepfung >= AUFZUCHT.uebertraining;
+  if (uebertrainiert) {
+    ereignisse.push({ art: 'warnung', text: `${d.benannt ? d.rufname : d.name} ist überanstrengt und ruht diese Woche.`, drachenId: d.id });
+  }
   if (training && tf > 0) {
-    const lern = lernrate(ph, phase, uebertrainiert, v.gesamt) * (optionen.trainingsFaktor ?? 1);
+    const lern = lernrate(ph, phase, false, v.gesamt) * (optionen.trainingsFaktor ?? 1);
     const r = trainingsSchritt(entwicklung, praesentation, training, lern);
     entwicklung = r.entwicklung;
     praesentation = r.praesentation;
-    erschoepfung = Math.min(1, erschoepfung + AUFZUCHT.erschoepfungJeTraining * (optionen.erschoepfungsFaktor ?? 1));
+    erschoepfung = Math.min(1, erschoepfung + zuwachs);
     erfahrung = { ...erfahrung, [training]: Math.min(100, erfahrung[training] + erfahrungsZuwachs(erfahrung[training], ERFAHRUNG.jeTrainingswoche)) };
-    if (uebertrainiert) {
-      ereignisse.push({ art: 'warnung', text: `${d.benannt ? d.rufname : d.name} ist übertrainiert und braucht eine Pause.`, drachenId: d.id });
-    }
   } else {
     erschoepfung = Math.max(0, erschoepfung - AUFZUCHT.erholungJeWoche);
     praesentation = Math.max(0, praesentation - 0.01);

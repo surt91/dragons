@@ -103,6 +103,8 @@ export const AUFZUCHT = {
   trainingsAbbau: 0.004,
   erschoepfungJeTraining: 0.12,
   erholungJeWoche: 0.2,
+  /** Das Personal lässt das Plantraining ruhen, wenn die Woche den Drachen auf diese Erschöpfung brächte. */
+  planPauseAb: 0.6,
   /** Ab dieser Erschöpfung gilt Übertraining. */
   uebertraining: 0.8,
   /** Kritisches Fenster: unter dieser Versorgung sinkt die Endgröße. */

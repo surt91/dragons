@@ -94,11 +94,11 @@ Jedes Gebäude hat sichtbare Ausbaustufen (`stand.gebaeude[g]`, 1 = Grundstufe).
 | `eigeneDrachen(stand)`, `ruhestaendler(stand)`, `istEigen(d)` | alle eigenen bzw. die auf der Sonnenwiese |
 | `sichtbareInfo(stand, id, notizbuch?)` | **alles Sichtbare** – siehe unten |
 | `aussehenVon(drache, woche)` | `Aussehen` für die Darstellung (Jungtiere kleiner, Futter-Pigmente) |
-| `lebensphase(d, woche)` | Schlüpfling (0) → Jungdrache (2) → Halbstarker (6) → Adult (12) → Alt (10–16 Jahre nach `LIFE`) |
-| `lebensabschnitt(d, woche)` | `jugend` \| `bluete` (bis 7 Jahre) \| `veteran` (ab 8) \| `alt` |
+| `lebensphase(d, woche)` | Schlüpfling (0) → Jungdrache (2) → Halbstarker (6) → Adult (12) → Alt (20–32 Jahre nach `LIFE`) |
+| `lebensabschnitt(d, woche)` | `jugend` \| `bluete` (bis 14 Jahre) \| `veteran` (ab 16) \| `alt` |
 | `istZuchtreif(d, woche)` | **ab 24 Wochen Lebensalter** (geändert: nimmt jetzt Drache und Woche) |
 | `auspraegung(d, woche)` | Ausprägung mit **Altersfaktor** (geändert: Woche ist jetzt Pflicht); `altersfaktor(d, woche)`: Plateau bis 7 Jahre, dann 1,5 %/Jahr, ab „Alt“ zusätzlich 5 %/Jahr (Masse und Panzerung bleiben) |
-| `altAbWochen(lebensdauer)`, `lebensendeAlter(d)`, `alterInJahren(d, woche)` | „Alt“ ab 10–16 Jahren, Lebensende etwa 14–22 Jahre |
+| `altAbWochen(lebensdauer)`, `lebensendeAlter(d)`, `alterInJahren(d, woche)` | „Alt“ ab 20–32 Jahren, Lebensende etwa 28–44 Jahre |
 | `zuchtnotizbuch(stand)` | erschlossene Mendel-Genotypen; bei vielen Tieren einmal berechnen und an `sichtbareInfo` übergeben |
 
 `SichtbareInfo` enthält wie bisher Aussehen, Attribute (`WertAnzeige`), Wesen, Zucht, Eltern/Großeltern, Inzucht, Trägerstatus, Genotypen, Zertifikate, Titel, Ergebnisse, Plan, Quellen – und neu:
@@ -156,7 +156,7 @@ Jedes Gebäude hat sichtbare Ausbaustufen (`stand.gebaeude[g]`, 1 = Grundstufe).
 
 | Funktion | Zweck | Prüfung |
 |---|---|---|
-| `schickeInRuhestand(stand, id)` | ab 8 Jahren (Veteran) oder „Alt“ auf die Sonnenwiese: keine Box, kein Training, keine Starts, geringerer Unterhalt, **eigener Plan entfällt** (`planId = null`, Standardplan der Lebensphase); Mentor-Bonus für Jungtiere (Bindung, Training +5 % je Mentor, höchstens 2) | `pruefeRuhestand(stand, id)` |
+| `schickeInRuhestand(stand, id)` | ab 16 Jahren (Veteran) oder „Alt“ auf die Sonnenwiese: keine Box, kein Training, keine Starts, geringerer Unterhalt, **eigener Plan entfällt** (`planId = null`, Standardplan der Lebensphase); Mentor-Bonus für Jungtiere (Bindung, Training +5 % je Mentor, höchstens 2) | `pruefeRuhestand(stand, id)` |
 | `ahnengalerie(stand)` | Einträge `{ drachenId, name, geschluepft, verabschiedet, titel, siege, rahmen: 'holz' \| 'silber' \| 'gold' }`; das Lebensbuch liefert `sichtbareInfo(stand, drachenId)` | |
 
 `schickeInRuhestand` gibt die **Trainings-Schwerpunkte** des Drachen frei (Pflegen und Spielen bleiben). Am Lebensende nimmt ein Drache in `beendeWoche` Abschied (alle Schwerpunkte werden frei): `status: 'verabschiedet'`, Brief (`art: 'abschied'`), Lebensbuch, Eintrag in der Ahnengalerie (Gold für Champions, Meister und Sieger in der Regional- oder Königlichen Liga, Silber für Sieger).

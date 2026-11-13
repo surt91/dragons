@@ -197,3 +197,30 @@ Die wichtigsten geänderten Startwerte gegenüber den ADR-Abschnitten „Umsetzu
 
 Grenzen: Der Spieler ist simuliert und züchtet nur Funkendrachen; das Minispiel ist eine Zufallszahl ohne Lernkurve. Ob die Zeit in echten Minuten passt, misst erst der [Spieltest](spieltest-langzeit-slice.md).
 
+## Lange Drachenleben (2026-11-13)
+
+Im Spieltest dauert ein Spieljahr etwa zehn Minuten. Ein Drache begleitete den Spieler damit rund drei Stunden. Der Auftraggeber wünscht sehr lange Drachenleben und stört sich nicht daran, dass ein Champion lange vorn bleibt. Entschieden: **Alle Altersgrenzen sind verdoppelt** (`LEBEN` in `packages/kern/src/spiel/daten/drachenleben.ts`).
+
+| Größe | vorher | jetzt |
+|---|---|---|
+| Leistungsplateau bis | 7 Jahre | 14 Jahre |
+| Veteran und Ruhestand ab | 8 Jahre | 16 Jahre |
+| „Alt“ ab | 10–16 Jahre | 20–32 Jahre |
+| Lebensende | etwa 14–22 Jahre | etwa 28–44 Jahre |
+| Abbau je Jahr nach dem Plateau / ab „Alt“ zusätzlich | 1,5 % / 5 % | 0,75 % / 2,5 % |
+| echte Zeit mit einem Drachen bei 10 Minuten je Jahr | etwa 3 Stunden | etwa 5 bis 7 Stunden |
+
+Probe über 40 Spieljahre, 6 Seeds, p ≈ 0,55 (`langzeit-probe.ts --seeds 6 --jahre 40`), Mediane:
+
+| Messgröße | zucht, vorher | zucht, jetzt | bindung, vorher | bindung, jetzt |
+|---|---|---|---|---|
+| erster Abschied (Jahr) | 17 | 33,5 (nur in 2 von 6 Läufen) | 13,5 | 29,5 |
+| Abschiede eigener Drachen in 40 Jahren | 7 | 0 | 17,5 | 5 |
+| beste Standardtreue im Stall, Jahr 10 / 40 | 79 / 98 | 80 / 99 | 75 / 88 | 70 / 85 |
+| erstes Podest in der Königlichen Liga (Jahr) | 13,5 | 13 | 22 | 15 |
+| Gold im Jahr 40 | 139 900 | 156 100 | 62 200 | 85 000 |
+
+- Die Zucht kommt gleich schnell voran; der bindungsorientierte Spieler erreicht die Königliche Liga früher.
+- Abschiede werden selten: In einer Partie von 30 Jahren erlebt man höchstens den der Gründer. Im Spieltest prüfen, ob der Abschied als Moment noch vorkommt.
+- Das späte Geld wächst weiter ([Geldsenken in Phase 5](roadmap.md)).
+- Eine dritte Variante (Laufbahn wie vorher, nur der Lebensabend lang) wurde nicht zu Ende gemessen; der Auftraggeber zog die lange Laufbahn vor.

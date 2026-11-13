@@ -42,7 +42,7 @@ const PROFIL: Spielerprofil = { haltung: 'bindung', p: 0.55 };
 const GESTUET = 'Aschenhorst';
 const W = 24;
 /** So viele Jahre spielt das Werkzeug höchstens, um einen Abschied zu finden. */
-const HOECHSTENS_JAHRE = 24;
+const HOECHSTENS_JAHRE = 40;
 
 interface Eintrag {
   readonly datei: string;

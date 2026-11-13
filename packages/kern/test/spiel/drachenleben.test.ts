@@ -246,46 +246,46 @@ describe('Erfahrung durch Training', () => {
 });
 
 describe('Lebensdauer, Ruhestand, Abschied', () => {
-  it('„Alt“ ab 10–16 Jahren nach LIFE, Lebensende etwa 14–22 Jahre', () => {
-    expect(altAbWochen(20)).toBe(10 * WOCHEN_JE_JAHR);
-    expect(altAbWochen(92)).toBe(16 * WOCHEN_JE_JAHR);
+  it('„Alt“ ab 20–32 Jahren nach LIFE, Lebensende etwa 28–44 Jahre', () => {
+    expect(altAbWochen(20)).toBe(20 * WOCHEN_JE_JAHR);
+    expect(altAbWochen(92)).toBe(32 * WOCHEN_JE_JAHR);
     const { s, a } = zweiTiere(11);
     const d = s.drachen[a]!;
     for (const life of ['s0', 's3']) {
       const x = { ...d, genom: setzeGenotyp(d.genom, 'LIFE', [life, life]) };
       const ende = lebensendeAlter(x) / WOCHEN_JE_JAHR;
       const alt = altAbWochen(phaenotypVon(x).potenzial.lebensdauer) / WOCHEN_JE_JAHR;
-      expect(alt).toBeGreaterThanOrEqual(10);
-      expect(alt).toBeLessThanOrEqual(16);
-      expect(ende).toBeGreaterThan(13.4);
-      expect(ende).toBeLessThan(22.6);
-      expect(ende - alt).toBeGreaterThanOrEqual(3.4);
+      expect(alt).toBeGreaterThanOrEqual(20);
+      expect(alt).toBeLessThanOrEqual(32);
+      expect(ende).toBeGreaterThan(27.4);
+      expect(ende).toBeLessThan(44.6);
+      expect(ende - alt).toBeGreaterThanOrEqual(7.4);
     }
   });
 
-  it('Leistungskurve: Plateau bis 7 Jahre, dann 1–2 % je Jahr, ab „Alt“ deutlich', () => {
+  it('Leistungskurve: Plateau bis 14 Jahre, dann knapp 1 % je Jahr, ab „Alt“ deutlich', () => {
     const { s, a } = zweiTiere(12);
     const d = s.drachen[a]!;
     const mit = (jahre: number): Drache => ({ ...d, geschluepft: s.woche - jahre * WOCHEN_JE_JAHR });
     expect(altersfaktor(mit(3), s.woche)).toBe(1);
-    expect(altersfaktor(mit(7), s.woche)).toBe(1);
-    const neun = altersfaktor(mit(9), s.woche);
+    expect(altersfaktor(mit(14), s.woche)).toBe(1);
+    const neun = altersfaktor(mit(18), s.woche);
     expect(1 - neun).toBeGreaterThan(0.02 - 1e-9);
     expect(1 - neun).toBeLessThan(0.04 + 1e-9);
     const alt = altAbWochen(phaenotypVon(d).potenzial.lebensdauer) / WOCHEN_JE_JAHR;
     const vorAlt = altersfaktor(mit(alt), s.woche);
-    const nachAlt = altersfaktor(mit(alt + 2), s.woche);
+    const nachAlt = altersfaktor(mit(alt + 4), s.woche);
     expect(vorAlt - nachAlt).toBeGreaterThan(0.1);
     expect(auspraegung(mit(alt + 2), s.woche).geschwindigkeit).toBeLessThan(auspraegung(mit(5), s.woche).geschwindigkeit);
     expect(auspraegung(mit(alt + 2), s.woche).masse).toBe(auspraegung(mit(5), s.woche).masse);
     expect(lebensabschnitt(mit(5), s.woche)).toBe('bluete');
-    expect(lebensabschnitt(mit(9), s.woche)).toBe(alt > 9 ? 'veteran' : 'alt');
+    expect(lebensabschnitt(mit(18), s.woche)).toBe(alt > 18 ? 'veteran' : 'alt');
     expect(lebensabschnitt(mit(alt + 1), s.woche)).toBe('alt');
   });
 
   it('Ruhestand ab Veteran: Sonnenwiese statt Box, Mentor-Bonus für Jungtiere', () => {
     let s = leeresGestuet(13);
-    const alt = fuegeTierHinzu(s, { geschlecht: 'weiblich', alter: 9 * WOCHEN_JE_JAHR, aenderung: { eigenheiten: [], planId: 'plan-schau' } });
+    const alt = fuegeTierHinzu(s, { geschlecht: 'weiblich', alter: 17 * WOCHEN_JE_JAHR, aenderung: { eigenheiten: [], planId: 'plan-schau' } });
     const jung = fuegeTierHinzu(alt.stand, { geschlecht: 'maennlich', alter: 40 });
     const klein = fuegeTierHinzu(jung.stand, { geschlecht: 'maennlich', alter: 3, aenderung: { bindung: 30, eigenheiten: [] } });
     s = klein.stand;
@@ -326,7 +326,7 @@ describe('Lebensdauer, Ruhestand, Abschied', () => {
     expect(ahnengalerie(r.stand)).toEqual([expect.objectContaining({ drachenId: greis.id, rahmen: 'silber', titel: ['Sieger Dorfschau, Jahr 1'] })]);
     expect(eigeneDrachen(r.stand)).toHaveLength(0);
     expect(sichtbareInfo(r.stand, greis.id).status).toBe('verabschiedet');
-    expect(LEBEN.altMinJahre).toBe(10);
+    expect(LEBEN.altMinJahre).toBe(20);
   });
 });
 

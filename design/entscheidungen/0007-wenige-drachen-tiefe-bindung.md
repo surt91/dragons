@@ -32,6 +32,7 @@ Gewünscht ist das Gegenteil: wenige Drachen, mit denen sich der Spieler verbund
   - Leistungshöhepunkt etwa im 2. bis 7. Lebensjahr.
   - „Alt“ beginnt erst mit **10–16 Jahren** (Gen `LIFE`); bisher waren es 4–8.
   - Das Lebensende liegt bei etwa 14–22 Jahren.
+  - **Nachtrag 2026-11-13:** Alle Altersgrenzen sind verdoppelt (Höhepunkt bis zum 14. Lebensjahr, „Alt“ ab 20–32 Jahren, Lebensende etwa 28–44 Jahre). Begründung und Messung: [Balancing](../balancing.md#lange-drachenleben-2026-11-13).
 - Bei geschätzt 45–75 Minuten echter Spielzeit pro Spieljahr begleitet ein Drache den Spieler über viele Spielstunden. Die Gründer gehen etwa zur Mitte einer Partie in den Ruhestand.
 
 ### Mehr Spiel abseits der Zucht

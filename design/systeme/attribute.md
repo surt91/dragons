@@ -67,7 +67,7 @@ Details: [Laufbahn und Erfahrung](drachenleben.md#laufbahn-und-erfahrung)
 
 ### Zucht
 
-Fruchtbarkeit, Gelegegröße (1–3 Eier), Lebensdauer (Beginn von „Alt“ mit 10–16 Jahren), Brutpflege-Instinkt ([ADR 0007](../entscheidungen/0007-wenige-drachen-tiefe-bindung.md)).
+Fruchtbarkeit, Gelegegröße (1–3 Eier), Lebensdauer (Beginn von „Alt“ mit 20–32 Jahren), Brutpflege-Instinkt ([ADR 0007](../entscheidungen/0007-wenige-drachen-tiefe-bindung.md)).
 
 ## Attribute und Gene
 

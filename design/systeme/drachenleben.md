@@ -107,7 +107,7 @@ Dazu kommen **drei besondere Tage** je Jahreszeit, die der Spieler einzeln einse
   - Danach bauen sie langsam ab (etwa 1–2 % pro Jahr), ab „Alt“ deutlich.
   - **Auch die Schau altert** ([ADR 0011](../entscheidungen/0011-zucht-mit-ertrag.md)): Glanz und Kondition lassen nach, der Altersfaktor wirkt auch auf den Schau-Basiswert. Erst damit gibt es einen Grund für den Generationswechsel.
   - Die Erfahrung gleicht das lange aus.
-- **Veteranenklassen** für Drachen ab 8 Jahren; dazu Jugendklassen für Halbstarke.
+- **Veteranenklassen** für Drachen ab 16 Jahren; dazu Jugendklassen für Halbstarke.
 - **Lebensbuch:** eine Chronik je Drache mit Schlupf, Namensgebung, ersten Siegen, Titeln, Ausflugsfunden, Verletzungen, Nachkommen und besonderen Ereignissen. Es wird automatisch geführt und bildet die Grundlage für die Ahnengalerie.
 
 ## Hort
@@ -169,8 +169,8 @@ Entschieden in [ADR 0012](../entscheidungen/0012-jedes-ei-erzaehlt.md). Damit wi
 |---|---|---|
 | Blüte | 1–7 Jahre | Höhepunkt der Leistung, Zucht ab einem Jahr |
 | Veteran | ab etwa 8 Jahren | körperlich langsam schwächer, Erfahrung hoch, Veteranenklassen |
-| Alt | ab 10–16 Jahren (Gen `LIFE`) | Ruhestand auf der Sonnenwiese (keine Box nötig), Mentor für Techniken |
-| Abschied | etwa 14–22 Jahre | würdevolles Lebensende |
+| Alt | ab 20–32 Jahren (Gen `LIFE`) | Ruhestand auf der Sonnenwiese (keine Box nötig), Mentor für Techniken |
+| Abschied | etwa 28–44 Jahre (verdoppelt am 2026-11-13, siehe [Balancing](../balancing.md#lange-drachenleben-2026-11-13)) | würdevolles Lebensende |
 
 - **Ruhestand:** Alte Drachen liegen auf der Sonnenwiese der Gestütsübersicht. Als Mentoren geben sie Techniken weiter und heben die Bindung der Jungdrachen.
 - **Abschied:** Am Ende eines langen Lebens fliegt der Drache ein letztes Mal zur Drachenruh, den Bergen der Legenden. Das ist eine ruhige Szene ohne Drama.

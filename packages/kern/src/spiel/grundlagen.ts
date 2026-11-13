@@ -101,14 +101,14 @@ export function alterInJahren(drache: Pick<Drache, 'geschluepft'>, woche: number
   return Math.floor(alterInWochen(drache, woche) / WOCHEN_JE_JAHR);
 }
 
-/** „Alt“ ab 10–16 Jahren nach der Lebensdauer-Anlage (`LIFE`, ADR 0007). */
+/** „Alt“ ab 20–32 Jahren nach der Lebensdauer-Anlage (`LIFE`, ADR 0007). */
 export function altAbWochen(lebensdauer: number): number {
   const t = Math.min(1, Math.max(0, (lebensdauer - LEBEN.lebensdauerMin) / (LEBEN.lebensdauerMax - LEBEN.lebensdauerMin)));
   return Math.round(WOCHEN_JE_JAHR * (LEBEN.altMinJahre + (LEBEN.altMaxJahre - LEBEN.altMinJahre) * t));
 }
 
 /**
- * Woche (Alter in Wochen), in der ein Drache Abschied nimmt: etwa 14–22 Jahre, abhängig von `LIFE`
+ * Woche (Alter in Wochen), in der ein Drache Abschied nimmt: etwa 28–44 Jahre, abhängig von `LIFE`
  * und einer festen, kleinen Streuung je Drache.
  */
 export function lebensendeAlter(drache: Pick<Drache, 'genom' | 'musterSeed'>, phaenotyp: Phaenotyp = phaenotypVon(drache)): number {
@@ -127,7 +127,7 @@ export function lebensphase(drache: Drache, woche: number, phaenotyp: Phaenotyp 
   return phase;
 }
 
-/** Lebensabschnitt: Jugend (bis erwachsen), Blüte (bis 7 Jahre), Veteran (ab 8), Alt (nach `LIFE`). */
+/** Lebensabschnitt: Jugend (bis erwachsen), Blüte (bis 14 Jahre), Veteran (ab 16), Alt (nach `LIFE`). */
 export function lebensabschnitt(drache: Drache, woche: number, phaenotyp: Phaenotyp = phaenotypVon(drache)): Lebensabschnitt {
   const phase = lebensphase(drache, woche, phaenotyp);
   if (phase === 'alt') return 'alt';
@@ -141,7 +141,7 @@ export function istZuchtreif(drache: Drache, woche: number): boolean {
 }
 
 /**
- * Leistungskurve über das Alter (drachenleben.md): Plateau bis etwa zum 7. Lebensjahr, danach etwa
+ * Leistungskurve über das Alter (drachenleben.md): Plateau bis etwa zum 14. Lebensjahr, danach etwa
  * 1,5 % Abbau je Jahr, ab „Alt“ zusätzlich 5 % je Jahr.
  */
 export function altersfaktor(drache: Drache, woche: number, phaenotyp: Phaenotyp = phaenotypVon(drache)): number {

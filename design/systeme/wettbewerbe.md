@@ -218,5 +218,5 @@ Entschieden in [ADR 0013](../entscheidungen/0013-zeit-im-fluss-saisonkalender-un
 
 ### Altersklassen und Rivalen
 
-- **Altersklassen**: Jugendwettbewerbe für Halbstarke, Veteranenklassen für Drachen ab 8 Jahren (Phase 5).
+- **Altersklassen**: Jugendwettbewerbe für Halbstarke, Veteranenklassen für Drachen ab 16 Jahren (Phase 5).
 - **Rivalen mit Gesichtern** treten mit ihren Aushängeschild-Drachen immer wieder an ([Drachenleben](drachenleben.md#rivalen-mit-gesichtern)).

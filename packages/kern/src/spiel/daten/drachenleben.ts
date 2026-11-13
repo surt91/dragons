@@ -345,25 +345,25 @@ export const ERFAHRUNG = {
 export const LEBEN = {
   /** Zuchtreife ab einem Jahr (ADR 0007). */
   zuchtreifAbWochen: 24,
-  /** Leistungsplateau bis etwa zum 7. Lebensjahr. */
-  plateauBisJahre: 7,
-  veteranAbJahre: 8,
-  /** „Alt“ ab 10–16 Jahren nach der Lebensdauer-Anlage (`LIFE`, Potenzial 20–92). */
-  altMinJahre: 10,
-  altMaxJahre: 16,
+  /** Leistungsplateau bis etwa zum 14. Lebensjahr. Alle Altersgrenzen sind seit dem 2026-11-13 verdoppelt (Entscheidung des Auftraggebers: lange Drachenleben). */
+  plateauBisJahre: 14,
+  veteranAbJahre: 16,
+  /** „Alt“ ab 20–32 Jahren nach der Lebensdauer-Anlage (`LIFE`, Potenzial 20–92). */
+  altMinJahre: 20,
+  altMaxJahre: 32,
   lebensdauerMin: 20,
   lebensdauerMax: 92,
-  /** Lebensende: alt + endeNachAlt + (alt − altMin) · endeJeAltjahr, also etwa 14–22 Jahre. */
-  endeNachAltJahre: 4,
+  /** Lebensende: alt + endeNachAlt + (alt − altMin) · endeJeAltjahr, also etwa 28–44 Jahre. */
+  endeNachAltJahre: 8,
   endeJeAltjahr: 1 / 3,
   /** Individuelle Streuung des Lebensendes (± Wochen, fest je Drache). */
   endeStreuungWochen: 12,
   /** Leistungsabbau je Jahr nach dem Plateau bzw. ab „Alt“ zusätzlich. */
-  abbauJeJahr: 0.015,
-  abbauAltJeJahr: 0.05,
+  abbauJeJahr: 0.0075,
+  abbauAltJeJahr: 0.025,
   altersfaktorMin: 0.5,
   /** In den Ruhestand ab diesem Alter (Veteran) oder ab „Alt“. */
-  ruhestandAbJahre: 8,
+  ruhestandAbJahre: 16,
   /** Mentor-Bonus je Ruheständler (höchstens zwei zählen) auf das Training der Jungtiere. */
   mentorTraining: 0.05,
   mentorMax: 2,

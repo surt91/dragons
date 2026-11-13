@@ -45,7 +45,7 @@ Entschieden in [ADR 0012](../entscheidungen/0012-jedes-ei-erzaehlt.md). Startwer
 | Halbstarker | 6 Wochen | Hauptphase des Trainings, Jugendwettbewerbe |
 | Adult: Blüte | bis etwa 7 Jahre | Wettbewerbe, Ausflüge, Zucht ab einem Jahr |
 | Adult: Veteran | ab etwa 8 Jahren | körperlich langsam schwächer, Erfahrung hoch, Veteranenklassen |
-| Alt | ab 10–16 Jahren (`LIFE`) | Ruhestand auf der Sonnenwiese, Mentor; Abschied mit etwa 14–22 Jahren |
+| Alt | ab 20–32 Jahren (`LIFE`) | Ruhestand auf der Sonnenwiese, Mentor; Abschied mit etwa 28–44 Jahren |
 
 Recheneinheit ist die Spielwoche, ein Spieljahr hat 24 Wochen. Der Spieler beendet aber nicht jede Woche einzeln, sondern lässt die Zeit mit „Weiter“ bis zum nächsten Halt laufen ([ADR 0013](../entscheidungen/0013-zeit-im-fluss-saisonkalender-und-halte.md), [Kalender](wirtschaft-und-progression.md#zeit-und-kalender)). Ein Drache ist nach etwa 14 Wochen erwachsen (zwölf Wochen nach dem Schlupf) und nach einem Jahr zuchtreif. Die Jugend bleibt kurz und dicht, das Erwachsenenleben ist lang ([ADR 0007](../entscheidungen/0007-wenige-drachen-tiefe-bindung.md)).
 

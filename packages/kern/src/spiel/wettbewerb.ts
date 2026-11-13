@@ -60,7 +60,7 @@ export interface Basiswert {
   readonly tagesform: number;
   /** Faktor aus der Erfahrung in der Disziplin (1 bis 1,08). */
   readonly erfahrung: number;
-  /** Altersfaktor (1 bis zum 7. Lebensjahr, dann sinkend) – wirkt in Schau und Rennen. */
+  /** Altersfaktor (1 bis zum 14. Lebensjahr, dann sinkend) – wirkt in Schau und Rennen. */
   readonly alter: number;
   /** Faktor aus gelernten Techniken, die hier wirken (+2 % je Technik, ADR 0013). */
   readonly technik: number;

@@ -28,7 +28,7 @@ export const SPIELSTAND_VERSION = 5;
 
 export type Disziplin = 'schau' | 'rennen';
 export type Lebensphase = 'schluepfling' | 'jungdrache' | 'halbstarker' | 'adult' | 'alt';
-/** Lebensabschnitt (drachenleben.md): Jugend bis erwachsen, Blüte bis etwa 7 Jahre, Veteran ab 8, Alt nach `LIFE`. */
+/** Lebensabschnitt (drachenleben.md): Jugend bis erwachsen, Blüte bis etwa 14 Jahre, Veteran ab 16, Alt nach `LIFE`. */
 export type Lebensabschnitt = 'jugend' | 'bluete' | 'veteran' | 'alt';
 export type Jahreszeit = 'fruehling' | 'sommer' | 'herbst' | 'winter';
 export type FutterId = 'hammel' | 'fisch' | 'kohle' | 'erz' | 'beeren';

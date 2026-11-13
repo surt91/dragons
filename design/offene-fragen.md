@@ -5,7 +5,6 @@
 - **Titel** des Spiels: Vorschläge in [titelideen.md](titelideen.md).
 - **Künstler – Ausbau-Kosten**: Soll das Neumalen einer umdekorierten Ausbaustufe im Ausbaupreis enthalten sein (Vorschlag) oder extra kosten?
 - **Kampf**: rundenbasierte Kommandos (laut [Wettbewerbe](systeme/wettbewerbe.md)) oder Echtzeit mit Pausenfunktion? Bis zur Entscheidung gilt: rundenbasiert.
-- **Lebensdauer in echten Spielstunden**: Wie viele echte Stunden soll ein Drache den Spieler begleiten? Die Lebensdauer in Spieljahren bleibt vorerst unverändert. Weil mit „Weiter“ ein Spieljahr in echter Zeit kürzer wird ([ADR 0013](entscheidungen/0013-zeit-im-fluss-saisonkalender-und-halte.md)), wird nach dem Umbau gemessen, wie viele echte Stunden ein Drachenleben dauert; danach wird entschieden ([Roadmap](roadmap.md#langzeit-slice-umgesetzt-spieltest-offen)).
 - **Lücken aus ADR 0011–0014**, die die Entscheidungen nicht festlegen:
   - Kriterien für den Schlag als zweite Stufe der Anerkennung ([Arten und Hybride](systeme/arten-und-hybride.md#von-der-kreuzung-zur-rasse))
   - wie der Standard einer eigenen Rasse, den der Verband aus den eingereichten Tieren ableitet, zum Idealgedanken aus ADR 0011 passt

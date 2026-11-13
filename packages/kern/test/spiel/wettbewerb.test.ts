@@ -321,16 +321,16 @@ describe('Basiswert und Korridor', () => {
     expect(basiswert({ ...d, erschoepfung: 1 }, v, s.woche).basiswert).toBeLessThan(basiswert(d, v, s.woche).basiswert);
   });
 
-  it('die Schau altert: Ab dem 8. Lebensjahr sinkt auch der Schau-Basiswert (ADR 0011)', () => {
+  it('die Schau altert: Ab dem 15. Lebensjahr sinkt auch der Schau-Basiswert (ADR 0011)', () => {
     const s = neuesSpiel(4);
     const d = stallDrachen(s)[0]!;
     const v = veranstaltungenInWoche(1).find((x) => x.disziplin === 'schau' && x.liga === 'dorf')!;
     const imAlter = (jahre: number) => basiswert({ ...d, geschluepft: s.woche - jahre * WOCHEN_JE_JAHR }, v, s.woche);
     expect(imAlter(3).alter).toBe(1);
     expect(imAlter(6).basiswert).toBe(imAlter(3).basiswert);
-    expect(imAlter(10).alter).toBeLessThan(1);
-    expect(imAlter(10).basiswert).toBeLessThan(imAlter(3).basiswert);
-    expect(imAlter(10).basiswert / imAlter(3).basiswert).toBeCloseTo(imAlter(10).alter, 2);
+    expect(imAlter(20).alter).toBeLessThan(1);
+    expect(imAlter(20).basiswert).toBeLessThan(imAlter(3).basiswert);
+    expect(imAlter(20).basiswert / imAlter(3).basiswert).toBeCloseTo(imAlter(20).alter, 2);
   });
 });
 

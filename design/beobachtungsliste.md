@@ -42,7 +42,6 @@ Belege und Einordnung: [Konzept-Überarbeitung](reviews/2026-11-11-konzept-ueber
 | Ein Drache ist nach etwa zwei Jahren fertig: Training gesättigt, Eigenheiten und Vorlieben nach 10–15 Wochen bekannt, Bindung auf dem Plateau | Langzeit-Probe, Durchsicht | beobachten | Ausflüge, Techniken, Bindungsmomente und Halterbriefe sind als Text umgesetzt; im Spieltest prüfen, ob sie die Lebensmitte tragen |
 | Assistenzmodus (p 0,5, kostenlos, mit Bindung) schlägt Stallbursche und Coach der Stufe 3; der Coach wird in jedem Lauf wieder entlassen | Durchsicht, Langzeit-Probe | beobachten | umgesetzt (60dbdb9, 6cfd0a2); ADR 0014 |
 | Das Gründerpaar ist im Stall optisch kaum zu unterscheiden | Durchsicht | beobachten | umgesetzt (60dbdb9, 6cfd0a2); Gründer unterscheiden sich in Muster, Kamm und Helligkeit |
-| Lebensspanne der Funkendrachen im Kern 14,9–19,5 Jahre, alt mit 11–14; das Konzept nennt 14–22 und 10–16 | Langzeit-Probe | beobachten | zusammen mit der offenen Frage zur Lebensdauer klären |
 | Ruhestand, Mentor, Abschied und Ahnengalerie liegen in Spielstunde 9–26 und wurden noch nie gespielt | Durchsicht | in Arbeit | vorbereitete Spielstände für Jahr 8 und kurz vor einem Abschied liegen bereit; Spieltest steht aus |
 
 ### Aus der Umsetzung des Langzeit-Slice (ab 2026-11-11)
@@ -117,6 +116,7 @@ Alle Befunde mit Einordnung, Abnahmekriterien und Konzepten: [Spieltest-Befunde]
 | Ruhewochen des Personals: Plantraining pausiert von selbst vor der Erschöpfung – prüfen, ob Drachen dadurch spürbar langsamer lernen | Spieltest 2026-11-13 | beobachten | Schwelle `AUFZUCHT.planPauseAb` (0,6) anpassen |
 | Drachen auf der Übersicht stehen 2,2-fach größer als maßstabsgetreu | Spieltest 2026-11-13 | beobachten | Faktor `HOF_FIGUREN` in `raeume/hof.ts` |
 | Der Spieltest beantwortet noch nicht: Anrede in Briefen, Dichte der Info-Zeichen, Verständlichkeit der Ruf-Regeln | Spieltest 2026-11-13 | offen | beim nächsten Spieltest erfragen |
+| Lange Drachenleben: Abschiede werden selten (in 30 Jahren höchstens die Gründer); Veteranen bleiben bis zum 16. Jahr im Wettbewerb | Auftraggeber 2026-11-13, Langzeit-Probe | beobachten | im Spieltest prüfen, ob der Abschied als Moment noch vorkommt und ob Nachzucht gegen alte Champions lohnt |
 | Nicht mehr genutzte Bilder liegen noch im Manifest: `requisiten/bauschild`, `hof/bauplatz`, `requisiten/pokal-gold`, `rosette-silber`, `rosette-bronze` (Rosetten prüfen: die Stalltüren nutzen sie weiter) | Umbau Bautisch und Trophäen | offen | beim Abschluss des neuen Stils aufräumen |
 
 ## Räume und Optik
@@ -224,6 +224,7 @@ Alle Befunde mit Einordnung, Abnahmekriterien und Konzepten: [Spieltest-Befunde]
 
 | Punkt | Quelle | Commit |
 |---|---|---|
+| Lebensdauer: alle Altersgrenzen verdoppelt (Abschied mit etwa 28–44 Jahren); die offene Frage zur Lebensdauer ist damit entschieden | Auftraggeber 2026-11-13 | siehe Commit „Drachenleben verdoppelt“; Messung in [balancing.md](balancing.md#lange-drachenleben-2026-11-13) |
 | Meldung „übertrainiert“, obwohl nur gepflegt und gespielt wurde | Spieltest 2026-11-13 | 42a3277 (Personal legt Ruhewochen ein) |
 | Papiertextur kachelte mit Naht im Zuchtbuch und in der Tabelle des Messstands | Spieltest 2026-11-13 | e44b11d (Textur füllt die Fläche) |
 | Urkunden sahen nicht nach Urkunde aus | Spieltest 2026-11-13 | e44b11d (Urkundenblatt mit Rahmen, Überschrift, Wachssiegel) |

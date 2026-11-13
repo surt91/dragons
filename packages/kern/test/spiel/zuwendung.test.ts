@@ -148,7 +148,7 @@ describe('Frei werdende Schwerpunkte', () => {
     expect(zuwendungsplan(vermittelt).hinweise.map((h) => h.grund)).toEqual([expect.stringMatching(/lebt jetzt bei/), expect.stringMatching(/lebt jetzt bei/)]);
 
     // Ruhestand: nur das Training entfällt.
-    s = aendereDrache(s, b, { geschluepft: s.woche - 9 * WOCHEN_JE_JAHR });
+    s = aendereDrache(s, b, { geschluepft: s.woche - 17 * WOCHEN_JE_JAHR });
     const ruhe = schickeInRuhestand(s, b);
     expect(ruhe.zuwendung.schwerpunkte.slice(1, 3)).toEqual([{ taetigkeit: 'pflegen', ziel: b }, null]);
     expect(zuwendungsplan(ruhe).hinweise).toEqual([expect.objectContaining({ platz: 2, grund: expect.stringMatching(/Ruhestand/) })]);

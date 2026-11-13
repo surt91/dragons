@@ -40,16 +40,19 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "comfyui"))
 import qwen  # noqa: E402
 from aufbereiten import buehne_bild  # noqa: E402
-from bausteine import AUSWAHL_DATEI, BUEHNE, EXPORT, ROH, auswahl_laden, rohpfad  # noqa: E402
+from bausteine import (AUSWAHL_DATEI, BUEHNE, EXPORT, GEWAEHLT, PAPIER, ROH, VERWEIS, WURZEL,  # noqa: E402
+                       auswahl_laden, blob_sha1, herkunft_schreiben, rohpfad)
 from raeume import FIGUREN, INSITU, RAEUME, REQUISITEN  # noqa: E402
 
 ORDNER = ROH / "insitu"
 
+# Papiertheater (ADR 0015): Der Gegenstand wird im Druckbild des Raums gezeichnet (Stilverweis aus werkzeuge/stile,
+# `VERWEIS`) und wirft keinen gemalten Schatten – den leichten Schatten zeichnet die Bühne (ebenen.py, `papier`).
 MARKE_REF = ("Image 1 shows a room with a red rectangular frame drawn on it. Place the {kurz} from image 2 exactly "
              "inside the red frame, filling it: {desc}. Its lowest point stands on the {flaeche} at the bottom edge "
-             "of the frame. Redraw it from the same elevated camera angle as the room, with matching warm lighting; "
-             "it casts a soft shadow. Then remove the red frame completely and keep everything else in image 1 "
-             "exactly unchanged.")
+             "of the frame. Redraw it from the same camera angle as the room, in the same light and with the same "
+             "line width as the room around it; it casts no shadow, and no shadow is painted anywhere. Then remove "
+             "the red frame completely and keep everything else in image 1 exactly unchanged. " + VERWEIS)
 
 
 def argument(name: str, standard: list[str]) -> list[str]:
@@ -335,7 +338,7 @@ def kleine_loecher_fuellen(maske: np.ndarray, groesse: int = 150) -> np.ndarray:
     return maske | np.isin(lab, [i + 1 for i, f in enumerate(flaechen) if f <= grenze])
 
 
-def bewerten(info: dict, anker: dict, soll_h: int) -> tuple[bool, str]:
+def bewerten(info: dict, anker: dict, soll_h: int, drift_max: float = 8) -> tuple[bool, str]:
     """Nieten-Filter: Gerät da, am richtigen Ort, Maßstab passt, wenig Drift, Maske nicht abgeschnitten."""
     if not info.get("ok"):
         return False, info.get("grund", "")
@@ -352,7 +355,7 @@ def bewerten(info: dict, anker: dict, soll_h: int) -> tuple[bool, str]:
     info["massstab_ist"] = round(verhaeltnis, 2)
     if not 0.72 <= verhaeltnis <= 1.28:
         return False, f"Maßstab {verhaeltnis:.2f} der Sollhöhe"
-    if info["drift_ring"] > 8:
+    if info["drift_ring"] > drift_max:
         return False, f"starke Drift um das Rechteck ({info['drift_ring']:.1f})"
     return True, "ok"
 
@@ -495,5 +498,495 @@ def ausschneiden() -> None:
         print("Rückfall auf Sprite:", ", ".join(fehlend))
 
 
+# ================================================================ Neuer Stil: in situ auf den Bildern der App
+#
+# Arbeitspaket 5 der Papiertheater-Umsetzung: Jedes Requisit wird für seinen Platz gezeichnet, in Perspektive, Licht,
+# Linienstärke und Größe des umgezeichneten Raums. Anders als oben arbeitet dieser Teil direkt auf den gelieferten
+# Hintergründen der App (packages/app/src/raeume/bilder/<hg>.webp) und ohne Sprite als Vorlage (Wörter beschreiben den
+# Gegenstand; eine Referenz zöge den alten Malstil zurück).
+#
+#   python3 -I werkzeuge/raeume/insitu.py app-liste
+#   python3 -I werkzeuge/raeume/insitu.py app-erzeugen <auftrag|muster*> … [--seeds=3,4,5] [--neu]
+#   python3 -I werkzeuge/raeume/insitu.py app-ausschneiden <auftrag|muster*> …     # Ebenen, Urteil, Diagnosebogen
+#   python3 -I werkzeuge/raeume/insitu.py app-liefern <schlüssel>=<auftrag>:<stem> … [--licht=papier] [--trotzdem]
+#   python3 -I werkzeuge/raeume/insitu.py schatten <schlüssel>[@skala] … [--licht=papier-boden]
+#
+# Ablauf je Auftrag:
+# 1. Fenster: ein Ausschnitt des Hintergrunds um den Zielrahmen, `zoom`-fach vergrößert auf die Arbeitsgröße
+#    1664 × 928 (bei zoom 1 genau die Bühne; größer für kleine Dinge, damit sie scharf genug werden – das Modell
+#    übernimmt die Linienstärke der vergrößerten Umgebung). Darauf der rote Zielrahmen.
+# 2. Erzeugen (Seeds ab 3) mit MARKE_APP; Bearbeitungen eines Ergebnisses (`basis`, z. B. Futter im Trog) mit INHALT_APP
+#    auf dem gerichteten Fenster der Basis.
+# 3. Ausschneiden wie oben (Registrierung, Differenzmaske, Nieten-Filter), nur die Objekt-Ebene wird verwendet: gemalte
+#    Schatten gibt es nicht, die Schatten-Ebene rechnet ebenen.py (`papier`, `papier-boden`). Bei Bearbeitungen kommt
+#    zur Basis hinzu, was sich geändert hat (gleiche Form, deckungsgleich).
+# 4. Liefern: Objekt-Ebene unter dem Schlüssel der App, Herkunft daneben, Schatten-Ebene, Manifest-Einträge nur
+#    dieser Schlüssel (Sperre /tmp/dg-raumdaten.lock nehmen, siehe Aufruf im Bericht von Arbeitspaket 5).
+#
+# Alles Erzeugte liegt in roh/papier/insitu/<auftrag>/ (nicht versioniert): fenster.png (Ausschnitt ohne Rahmen),
+# ref.png (mit Rahmen), <stem>.png (Rohbild), <stem>-fenster.png (gerichtet), <stem>.webp (Objekt-Ebene),
+# <stem>.json (Herkunft, Messwerte, Urteil), diagnose.jpg.
+
+APP_BILDER = WURZEL / "packages" / "app" / "src" / "raeume" / "bilder"
+APP_MANIFEST = APP_BILDER / "manifest.json"
+APP_ORDNER = PAPIER / "insitu"
+APP_SEEDS = (3, 4, 5)
+ARBEIT = (1664, 928)
+WERKZEUG_APP = "werkzeuge/raeume/insitu.py"
+
+MARKE_APP = ("Image 1 shows {raum} with a red rectangular frame drawn on it. Draw {was} exactly inside the red frame, "
+             "filling it: {desc} Draw it from the same viewpoint as the room, in the same light, at the size of the "
+             "frame and with the same line width as the room around it. It casts no shadow, and no shadow is painted "
+             "anywhere. Then remove the red frame completely and keep everything else in image 1 exactly unchanged. "
+             + VERWEIS)
+INHALT_APP = ("Change only the {was} in this picture: {wie} Keep its shape, size and position and everything else in "
+              "the picture exactly unchanged; no shadows are added. " + VERWEIS)
+KEY_APP = ("Keep the {was} exactly as it is, with all its parts and colours. Paint everything else in the picture "
+           "– the background, the walls, the floor and everything around it – in one flat, uniform pure green colour "
+           "(#00FF00) without any texture, lines or shading. Nothing else changes.")
+KEIN_TEXT = " It carries no letters, numbers, symbols or writing of any kind."
+
+_STALL = ("the front of a wooden dragon stable: tall dark door openings above wooden half doors, oak posts and "
+          "beams, a straw-covered floor in front")
+_TROG = ("a sturdy open feeding trough of thick oak boards bound with dark iron bands that hangs on the outside of "
+         "the half door from two short iron hooks over the top edge of the door. Its top rim stands a little above "
+         "the top edge of the door; its plain front board faces us, and above it a thin strip of the inside and "
+         "the higher back rim are visible.")
+_FUTTER = {
+    "hammel": "it is now filled with raw mutton legs and chunks of red meat, heaped a little above its front rim.",
+    "fisch": "it is now filled with fresh silvery fish, heaped a little above its front rim.",
+    "kohle": "it is now filled with lumps of black coal and a few yellow sulphur crystals, heaped a little above its "
+             "front rim.",
+    "erz": "it is now filled with chunks of raw grey ore and glittering coloured crystals, heaped a little above its "
+           "front rim.",
+    "beeren": "it is now filled with heaps of red and blue berries and a few colourful flowers, heaped a little above "
+              "its front rim.",
+}
+
+# Aufträge: hg = Hintergrund der App, rahmen = Zielrahmen in Bühnenpixeln (x0, y0, x1, y1), zoom = Vergrößerung des
+# Fensters; Bearbeitungen: basis = Auftrag, dessen gerichtetes Fenster sie verändern (Stem in auswahl „basis_stem“).
+AUFTRAEGE: dict[str, dict] = {
+    # ---- Stall (Trog an der Tür von Box 1 im Holzstall: Tür 327–610, Türkante y 515)
+    "stall-trog-leer": {"hg": "stall/stall-1", "rahmen": (465, 495, 605, 567), "zoom": 2, "raum": _STALL,
+                        "was": "an empty wooden feeding trough",
+                        "desc": _TROG + " It is empty, the bare wooden inside shows."},
+    **{f"stall-trog-{f}": {"basis": "stall-trog-leer", "was": "wooden feeding trough on the half door", "wie": w}
+       for f, w in _FUTTER.items()},
+    # Namensschild am Sturz über Box 1 (Anker schild-1: x 468, Fuß y 151, b 170)
+    "stall-namensschild": {"hg": "stall/stall-1", "rahmen": (383, 86, 553, 151), "zoom": 2, "raum": _STALL,
+                           "was": "a blank name plate",
+                           "desc": ("a wide polished brass plate with a thin engraved border line, mounted on a "
+                                    "slightly larger dark oak board with rounded corners and fixed with four brass "
+                                    "screws to the beam above the door opening. The brass plate is completely blank."
+                                    + KEIN_TEXT)},
+    # Rosette auf der Halbtür (Anker rosette-1: x 357, Fuß y 623, h 70); Silber und Bronze als Bearbeitung
+    "stall-rosette-gold": {"hg": "stall/stall-1", "rahmen": (338, 553, 376, 623), "zoom": 3, "raum": _STALL,
+                           "was": "a prize rosette",
+                           "desc": ("a prize rosette pinned flat to the boards of the half door: a round pleated "
+                                    "ribbon rosette in golden yellow satin with a round centre button and two short "
+                                    "ribbon tails hanging straight down below it." + KEIN_TEXT)},
+    "stall-rosette-silber": {"basis": "stall-rosette-gold", "was": "prize rosette on the door",
+                             "wie": "its ribbons and centre are now pale silver-grey satin instead of gold."},
+    "stall-rosette-bronze": {"basis": "stall-rosette-gold", "was": "prize rosette on the door",
+                             "wie": "its ribbons and centre are now warm bronze-brown satin instead of gold."},
+    # Schiefertafel und Warnschild an der linken Stirnwand (Anker tafel: x 118, Fuß y 440, h 170; warnschild: x 118,
+    # Fuß y 628, h 150)
+    "stall-schiefertafel": {"hg": "stall/stall-1", "rahmen": (65, 270, 171, 440), "zoom": 2, "raum": _STALL,
+                            "was": "a blank slate board",
+                            "desc": ("a small dark grey school slate in a plain light wooden frame, hanging from a "
+                                     "cord on an iron nail on the plastered wall. The slate is completely empty."
+                                     + KEIN_TEXT)},
+    "stall-warnschild": {"hg": "stall/stall-1", "rahmen": (25, 478, 211, 628), "zoom": 2, "raum": _STALL,
+                         "was": "a blank wooden sign",
+                         "desc": ("a weathered wooden sign board with a thick red painted frame, hanging from a short "
+                                  "rope between two iron nails on the wall. The pale wooden panel inside the frame is "
+                                  "completely blank." + KEIN_TEXT)},
+    # Strohlager der Notunterbringung vorn im Gang (Anker not-1: x 760, y 884, b 300, h 80)
+    "stall-strohlager": {"hg": "stall/stall-1", "rahmen": (610, 806, 910, 888), "zoom": 1.5, "raum": _STALL,
+                         "was": "a straw bed on the floor",
+                         "desc": ("a low, flat bed of loose golden straw lying on the floor of the aisle, much wider "
+                                  "than high, with a few loose stalks at its edges.")},
+}
+
+
+def app_auftraege(muster: list[str]) -> list[str]:
+    import fnmatch  # noqa: PLC0415
+    aus: list[str] = []
+    for m in muster:
+        treffer = [k for k in AUFTRAEGE if fnmatch.fnmatch(k, m)]
+        if not treffer:
+            raise SystemExit(f"Unbekannter Auftrag: {m}")
+        aus += [k for k in treffer if k not in aus]
+    return aus
+
+
+def _wurzel_auftrag(name: str) -> dict:
+    """Auftrag mit den Feldern seiner Basis (hg, rahmen, zoom)."""
+    a = AUFTRAEGE[name]
+    return {**_wurzel_auftrag(a["basis"]), **a} if "basis" in a else a
+
+
+def app_fenster(name: str) -> tuple[int, int, float]:
+    """Linke obere Ecke (Bühnenpixel) und Vergrößerung des Fensters um den Zielrahmen."""
+    a = _wurzel_auftrag(name)
+    z = float(a.get("zoom", 1))
+    hg = Image.open(APP_BILDER / f"{a['hg']}.webp")
+    w, h = BUEHNE[0] / z, BUEHNE[1] / z
+    x0, y0, x1, y1 = a["rahmen"]
+    fx = min(max(0, (x0 + x1) / 2 - w / 2), hg.width - w)
+    fy = min(max(0, (y0 + y1) / 2 - h / 2), hg.height - h)
+    return round(fx), round(fy), z
+
+
+def _fenster_bild(name: str) -> Image.Image:
+    """Ausschnitt des App-Hintergrunds, vergrößert auf Bühnengröße (1600 × 900)."""
+    a = _wurzel_auftrag(name)
+    fx, fy, z = app_fenster(name)
+    hg = Image.open(APP_BILDER / f"{a['hg']}.webp").convert("RGB")
+    return hg.crop((fx, fy, fx + round(BUEHNE[0] / z), fy + round(BUEHNE[1] / z))).resize(BUEHNE, Image.LANCZOS)
+
+
+def _rahmen_fenster(name: str) -> tuple[float, float, float, float]:
+    """Zielrahmen in Fensterkoordinaten (1600 × 900)."""
+    a = _wurzel_auftrag(name)
+    fx, fy, z = app_fenster(name)
+    x0, y0, x1, y1 = a["rahmen"]
+    return (x0 - fx) * z, (y0 - fy) * z, (x1 - fx) * z, (y1 - fy) * z
+
+
+def app_erzeugen(namen: list[str], seeds: tuple[int, ...], neu: bool) -> None:
+    import qwen  # noqa: PLC0415  (über comfyui)
+    for name in namen:
+        a = AUFTRAEGE[name]
+        o = APP_ORDNER / name
+        o.mkdir(parents=True, exist_ok=True)
+        if "basis" in a:
+            basis_stem = a.get("basis_stem") or _gewaehlt(a["basis"])
+            fenster = Image.open(APP_ORDNER / a["basis"] / f"{basis_stem}-fenster.png").convert("RGB")
+            fenster.save(o / "fenster.png")
+            fenster.resize(ARBEIT, Image.LANCZOS).save(o / "ref.png")
+            prompt = INHALT_APP.format(was=a["was"], wie=a["wie"])
+            referenz = f"insitu:{a['basis']}:{basis_stem} (gerichtetes Fenster)"
+        else:
+            fenster = _fenster_bild(name)
+            fenster.save(o / "fenster.png")
+            ref = fenster.resize(ARBEIT, Image.LANCZOS)
+            sx, sy = ARBEIT[0] / BUEHNE[0], ARBEIT[1] / BUEHNE[1]
+            x0, y0, x1, y1 = _rahmen_fenster(name)
+            ImageDraw.Draw(ref).rectangle([x0 * sx, y0 * sy, x1 * sx, y1 * sy], outline=(230, 20, 20), width=5)
+            ref.save(o / "ref.png")
+            prompt = MARKE_APP.format(raum=a["raum"], was=a["was"], desc=a["desc"] + a.get("zusatz", ""))
+            fx, fy, z = app_fenster(name)
+            referenz = (f"app:{a['hg']} (Ausschnitt ab {fx},{fy}, {z:g}-fach, roter Zielrahmen "
+                        f"{tuple(a['rahmen'])})")
+        for seed in seeds:
+            roh = o / f"s{seed}.png"
+            if roh.exists() and not neu:
+                continue
+            for versuch in range(4):
+                try:
+                    dauer = qwen.erzeugen(prompt, roh, breite=ARBEIT[0], hoehe=ARBEIT[1], seed=seed, turbo=True,
+                                          referenzen=[o / "ref.png"])
+                    break
+                except Exception as fehler:  # noqa: BLE001 – GPU wird geteilt: Zeitüberschreitungen wiederholen
+                    print(f"  {name} s{seed}: Versuch {versuch + 1} fehlgeschlagen: {fehler}", flush=True)
+                    time.sleep(15)
+            else:
+                continue
+            hg_pfad = APP_BILDER / f"{_wurzel_auftrag(name)['hg']}.webp"
+            (o / f"s{seed}.json").write_text(json.dumps({
+                "art": "insitu", "auftrag": name, "seed": seed, "prompt": prompt, "referenzen": [referenz],
+                "hintergrund": _wurzel_auftrag(name)["hg"], "hintergrund_blob": blob_sha1(hg_pfad),
+                "rahmen": list(_wurzel_auftrag(name)["rahmen"]), "fenster": list(app_fenster(name)),
+                "stil": GEWAEHLT, "modell": qwen.MODELL_TURBO, "werkzeug": WERKZEUG_APP, "dauer": round(dauer, 1)},
+                ensure_ascii=False, indent=2) + "\n")
+            print(f"{name} s{seed}: {dauer:.0f} s", flush=True)
+        for seed in seeds:
+            if (o / f"s{seed}.png").exists() and (neu or not (o / f"s{seed}-key.png").exists()):
+                _key_erzeugen(name, seed)
+
+
+def _key_ausschnitt(name: str) -> tuple[int, int, int, int]:
+    """Ausschnitt (Fensterkoordinaten, 16:9) um den Zielrahmen für das Freistellen."""
+    x0, y0, x1, y1 = _rahmen_fenster(name)
+    w = max(x1 - x0, (y1 - y0) * 16 / 9) * 1.7
+    w = min(w, BUEHNE[0])
+    h = w * 9 / 16
+    cx = min(max((x0 + x1) / 2, w / 2), BUEHNE[0] - w / 2)
+    cy = min(max((y0 + y1) / 2, h / 2), BUEHNE[1] - h / 2)
+    return round(cx - w / 2), round(cy - h / 2), round(cx + w / 2), round(cy + h / 2)
+
+
+def _key_erzeugen(name: str, seed: int) -> None:
+    """Freistellen per Bearbeitung: Alles außer dem Gegenstand wird reines Grün (#00FF00). Die Differenzmaske allein
+    nahm neu gemalte Bretter der Tür und gemalte Schatten mit; das Grün trennt den Gegenstand sauber. Alpha kommt aus
+    diesem Bild, die Farben aus dem In-situ-Bild."""
+    import qwen  # noqa: PLC0415
+    a = AUFTRAEGE[name]
+    o = APP_ORDNER / name
+    fenster = buehne_bild(Image.open(o / f"s{seed}.png"))
+    box = _key_ausschnitt(name)
+    fenster.crop(box).resize(ARBEIT, Image.LANCZOS).save(o / f"s{seed}-keyref.png")
+    prompt = KEY_APP.format(was=a.get("kurz") or a["was"].removeprefix("a ").removeprefix("an "))
+    for versuch in range(4):
+        try:
+            qwen.erzeugen(prompt, o / f"s{seed}-key.png", breite=ARBEIT[0], hoehe=ARBEIT[1], seed=3, turbo=True,
+                          referenzen=[o / f"s{seed}-keyref.png"])
+            break
+        except Exception as fehler:  # noqa: BLE001
+            print(f"  {name} s{seed} Freistellen: Versuch {versuch + 1} fehlgeschlagen: {fehler}", flush=True)
+            time.sleep(15)
+    else:
+        return
+    meta = json.loads((o / f"s{seed}.json").read_text())
+    meta["freistellen"] = {"prompt": prompt, "seed": 3, "ausschnitt": list(box)}
+    (o / f"s{seed}.json").write_text(json.dumps(meta, ensure_ascii=False, indent=2) + "\n")
+    print(f"{name} s{seed}: freigestellt", flush=True)
+
+
+def _key_maske(name: str, stem: str, registrierung: dict) -> np.ndarray | None:
+    """Alpha (0–1, Fensterkoordinaten, gerichtet wie das In-situ-Bild) aus dem grünen Schlüsselbild."""
+    o = APP_ORDNER / name
+    if not (o / f"{stem}-key.png").exists():
+        return None
+    meta = json.loads((o / f"{stem}.json").read_text())
+    x0, y0, x1, y1 = meta.get("freistellen", {}).get("ausschnitt") or _key_ausschnitt(name)
+    k = np.asarray(Image.open(o / f"{stem}-key.png").convert("RGB").resize((x1 - x0, y1 - y0), Image.LANCZOS),
+                   np.float32)
+    gruen = k[..., 1] - np.maximum(k[..., 0], k[..., 2])
+    a = np.clip((90 - gruen) / 60, 0, 1)
+    voll = np.zeros((BUEHNE[1], BUEHNE[0]), np.float32)
+    voll[y0:y1, x0:x1] = a
+    s, dx, dy = registrierung.get("massstab", 1.0), registrierung.get("dx", 0), registrierung.get("dy", 0)
+    bild = Image.fromarray((voll * 255).astype(np.uint8))
+    cx, cy = bild.width / 2, bild.height / 2
+    bild = bild.transform(bild.size, Image.AFFINE, (1 / s, 0, cx - (cx + dx) / s, 0, 1 / s, cy - (cy + dy) / s),
+                          resample=Image.BILINEAR)
+    return np.asarray(bild, np.float32) / 255
+
+
+def _mit_key(info: dict, key: np.ndarray, e: np.ndarray) -> dict:
+    """Objekt-Ebene neu aus dem Schlüssel-Alpha: nahe am Objekt der Differenzmaske (Restversatz bis 8 px gesucht),
+    kleine Inseln weg, Farben aus dem gerichteten In-situ-Bild."""
+    x0, y0, x1, y1 = info["rechteck"]
+    obj = info["_objekt"]
+    teil = key[y0:y1, x0:x1]
+    beste, versatz = -1.0, (0, 0)
+    for dy in range(-8, 9, 2):
+        for dx in range(-8, 9, 2):
+            v = np.roll(np.roll(teil > 0.5, dy, axis=0), dx, axis=1)
+            iou = (v & obj).sum() / max(1, (v | obj).sum())
+            if iou > beste:
+                beste, versatz = iou, (dx, dy)
+    teil = np.roll(np.roll(teil, versatz[1], axis=0), versatz[0], axis=1)
+    nah = ndimage.binary_dilation(info["_maske"] | obj, scheibe(14))
+    fest = (teil > 0.5) & nah
+    lab, n = ndimage.label(fest)
+    if n:
+        fl = ndimage.sum(fest, lab, range(1, n + 1))
+        fest = np.isin(lab, [i + 1 for i, f in enumerate(fl) if f >= 0.02 * fl.max()])
+    fest = ndimage.binary_fill_holes(fest)
+    alpha = np.where(ndimage.binary_dilation(fest, scheibe(1)), teil, 0) * ndimage.binary_dilation(fest, scheibe(2))
+    alpha = np.clip(alpha, 0, 1)
+    bb = Image.fromarray((alpha > 0.02).astype(np.uint8) * 255).getbbox()
+    if bb is None:
+        return info
+    rgb = e[y0:y1, x0:x1].clip(0, 255).astype(np.uint8)
+    rgba = np.dstack([rgb, (alpha * 255).astype(np.uint8)])
+    info = dict(info)
+    info["_rgba"] = Image.fromarray(rgba).crop(bb)
+    info["bbox"] = [x0 + bb[0], y0 + bb[1], x0 + bb[2], y0 + bb[3]]
+    info["_objekt"] = fest
+    info["freistellen"] = {"iou_differenzmaske": round(float(beste), 3), "versatz": list(versatz)}
+    ys, xs = np.where(fest)
+    info["unten"], info["oben"] = int(y0 + ys.max()), int(y0 + ys.min())
+    return info
+
+
+def _gewaehlt(name: str) -> str:
+    """Gewählter Stem eines Auftrags (auswahl.txt im Auftragsordner, sonst der beste Treffer)."""
+    datei = APP_ORDNER / name / "auswahl.txt"
+    if datei.exists():
+        return datei.read_text().strip()
+    besten = sorted((json.loads(j.read_text()) for j in (APP_ORDNER / name).glob("s*.json")),
+                    key=lambda m: (not m.get("urteil", "").startswith("ok"), m.get("guete", 99)))
+    if not besten:
+        raise SystemExit(f"{name}: noch nichts erzeugt")
+    return f"s{besten[0]['seed']}"
+
+
+def app_ausschneiden(namen: list[str]) -> None:
+    for name in namen:
+        a = AUFTRAEGE[name]
+        o = APP_ORDNER / name
+        orig = buehne(Image.open(o / "fenster.png"))
+        x0, y0, x1, y1 = _rahmen_fenster(name)
+        b, h = x1 - x0, y1 - y0
+        anker = {"x": round((x0 + x1) / 2), "y": round(y1)}
+        basis = None
+        if "basis" in a:
+            bs = a.get("basis_stem") or _gewaehlt(a["basis"])
+            basis = (Image.open(APP_ORDNER / a["basis"] / f"{bs}.webp").convert("RGBA"),
+                     json.loads((APP_ORDNER / a["basis"] / f"{bs}.json").read_text()))
+        streifen = []
+        for roh in sorted(o.glob("s*.png")):
+            if not roh.stem[1:].isdigit():
+                continue
+            meta = json.loads(roh.with_suffix(".json").read_text())
+            e = buehne(Image.open(roh))
+            e, registrierung = registrieren(orig, e, (round(x0), round(y0), round(x1), round(y1)))
+            Image.fromarray(e.clip(0, 255).astype(np.uint8)).save(o / f"{roh.stem}-fenster.png")
+            rel = rechteck_um(anker, round(b), round(h))
+            info = ausschneiden_eins(orig, e, anker, rel, 0.55 * b * h, (b, h))
+            key = _key_maske(name, roh.stem, registrierung) if info.get("ok") else None
+            if key is not None:
+                info = _mit_key(info, key, e)
+            if basis is None:
+                ok, urteil = bewerten(info, anker, round(h), drift_max=11)  # vergrößerte Fenster: gröbere Textur
+            else:
+                ok, urteil = (info.get("ok", False), "ok" if info.get("ok") else info.get("grund", ""))
+            streifen.append(diagnose(orig, e, info, f"{name} {roh.stem}", urteil))
+            meta.update(registrierung=registrierung, urteil=urteil if ok else f"niete: {urteil}")
+            if ok:
+                fx, fy, z = (meta["fenster"] if "fenster" in meta else app_fenster(name))
+                rgba = info["_rgba"]
+                bx0, by0 = info["bbox"][0], info["bbox"][1]
+                if basis is not None:
+                    rgba, (bx0, by0) = _vereinen(basis, rgba, (bx0, by0), z, fx, fy)
+                rgba.save(o / f"{roh.stem}.webp", quality=92, alpha_quality=95, method=6)
+                meta["bbox_buehne"] = [round(fx + bx0 / z, 1), round(fy + by0 / z, 1),
+                                       round(fx + (bx0 + rgba.width) / z, 1), round(fy + (by0 + rgba.height) / z, 1)]
+                meta["zoom"] = z
+                meta["guete"] = round(info["drift_ring"] + 4 * abs(1 - info.get("massstab_ist", 1)), 3)
+                meta["messung"] = {k: v for k, v in info.items() if not k.startswith("_") and k != "bbox"}
+            roh.with_suffix(".json").write_text(json.dumps(meta, ensure_ascii=False, indent=2) + "\n")
+            print(f"{name} {roh.stem}: {meta['urteil']}" + (f" · Bühne {meta.get('bbox_buehne')}" if ok else ""))
+        if streifen:
+            breite = max(s.width for s in streifen)
+            blatt = Image.new("RGB", (breite, sum(s.height for s in streifen)), (250, 248, 244))
+            y = 0
+            for s in streifen:
+                blatt.paste(s, (0, y))
+                y += s.height
+            blatt.save(o / "diagnose.jpg", quality=80)
+
+
+def _vereinen(basis: tuple[Image.Image, dict], aenderung: Image.Image, lage: tuple[int, int], z: float, fx: int,
+              fy: int) -> tuple[Image.Image, tuple[int, int]]:
+    """Basis-Objekt (z. B. leerer Trog) und die Änderung (Futter) zu einer Ebene: gleiche Form wie die Basis, darüber
+    die geänderten Pixel. Lage in Fensterkoordinaten."""
+    bild, meta = basis
+    bb = meta["bbox_buehne"]
+    bx, by = round((bb[0] - fx) * z), round((bb[1] - fy) * z)
+    x0, y0 = min(bx, lage[0]), min(by, lage[1])
+    x1, y1 = max(bx + bild.width, lage[0] + aenderung.width), max(by + bild.height, lage[1] + aenderung.height)
+    leinwand = Image.new("RGBA", (x1 - x0, y1 - y0), (0, 0, 0, 0))
+    leinwand.alpha_composite(bild, (bx - x0, by - y0))
+    leinwand.alpha_composite(aenderung, (lage[0] - x0, lage[1] - y0))
+    return leinwand, (x0, y0)
+
+
+def _manifest_eintraege(schluessel: list[str], versaetze: dict[str, list[int]], quellen: dict[str, str]) -> None:
+    """Manifest-Einträge nur dieser Schlüssel (und ihrer Schatten-Ebenen) neu schreiben – die übrigen bleiben, wie sie
+    sind (andere Sitzungen liefern gleichzeitig)."""
+    sys.path.insert(0, str(WURZEL / "packages" / "app" / "werkzeuge"))
+    import raumbilder  # noqa: PLC0415
+    daten = json.loads(APP_MANIFEST.read_text())
+    for k in schluessel:
+        alt = daten.get(k, {})
+        e = raumbilder.eintrag(APP_BILDER / f"{k}.webp")
+        for feld in ("hinweis",):
+            if feld in alt:
+                e[feld] = alt[feld]
+        e["quelle"] = quellen.get(k, alt.get("quelle", ""))
+        s = APP_BILDER / f"{k}-schatten.webp"
+        if s.exists():
+            daten[f"{k}-schatten"] = raumbilder.eintrag(s)
+            e["schatten"] = f"{k}-schatten"
+            if k in versaetze:
+                e["schattenVersatz"] = versaetze[k]
+        else:
+            daten.pop(f"{k}-schatten", None)
+        daten[k] = e
+    APP_MANIFEST.write_text(json.dumps(dict(sorted(daten.items())), indent=2, ensure_ascii=False) + "\n")
+
+
+def schatten_ebene(schluessel: str, licht: str, skala: float) -> list[int] | None:
+    """Schatten-Ebene eines App-Bildes neu rechnen (ebenen.py); liefert den Versatz fürs Manifest."""
+    from ebenen import LICHT_PAPIER, sprite_schatten  # noqa: PLC0415
+    sys.path.insert(0, str(WURZEL / "packages" / "app" / "werkzeuge"))
+    import raumbilder  # noqa: PLC0415
+    pfad = APP_BILDER / f"{schluessel}.webp"
+    ziel = APP_BILDER / f"{schluessel}-schatten.webp"
+    if licht == "-":
+        ziel.unlink(missing_ok=True)
+        return None
+    bild = Image.open(pfad)
+    meta = raumbilder.eintrag(pfad)
+    s_bild, lage = sprite_schatten(pfad, meta, LICHT_PAPIER[licht], bild.height / skala)
+    s_bild.convert("RGB").save(ziel, quality=85, method=6)
+    return [round(lage["x"] * bild.width), round(lage["y"] * bild.height)]
+
+
+def app_liefern(paare: list[str], licht: str, trotzdem: bool) -> None:
+    versaetze: dict[str, list[int]] = {}
+    quellen: dict[str, str] = {}
+    for paar in paare:
+        k, _, rest = paar.partition("=")
+        name, _, stem = rest.partition(":")
+        meta = json.loads((APP_ORDNER / name / f"{stem}.json").read_text())
+        if not meta.get("urteil", "").startswith("ok") and not trotzdem:
+            raise SystemExit(f"{k}={rest}: {meta.get('urteil')} – nicht geliefert")
+        ziel = APP_BILDER / f"{k}.webp"
+        ziel.parent.mkdir(parents=True, exist_ok=True)
+        Image.open(APP_ORDNER / name / f"{stem}.webp").save(ziel, quality=86, alpha_quality=90, method=6)
+        herkunft_schreiben(ziel, {**{f: w for f, w in meta.items() if f not in ("messung",)}, "stem": f"{name}:{stem}",
+                                  "messung": meta.get("messung", {}), "geliefert": time.strftime("%Y-%m-%d %H:%M")})
+        v = schatten_ebene(k, licht, float(meta.get("zoom", 1)))
+        if v is not None:
+            versaetze[k] = v
+        quellen[k] = f"{WERKZEUG_APP}: {name} {stem}"
+        print(f"{k} ← {name}:{stem} ({meta.get('urteil')}; Bühne {meta.get('bbox_buehne')})")
+    _manifest_eintraege([p.partition("=")[0] for p in paare], versaetze, quellen)
+
+
+def schatten_liefern(angaben: list[str], licht: str) -> None:
+    """Schatten-Ebenen für schon gelieferte Bilder (z. B. umgezeichnete Figuren); <schlüssel>@<bildpixel je
+    Bühnenpixel>, ohne Angabe 1."""
+    versaetze: dict[str, list[int]] = {}
+    quellen: dict[str, str] = {}
+    for angabe in angaben:
+        k, _, sk = angabe.partition("@")
+        v = schatten_ebene(k, licht, float(sk or 1))
+        if v is not None:
+            versaetze[k] = v
+        h = APP_BILDER / f"{k}.herkunft.json"
+        if h.exists():
+            hk = json.loads(h.read_text())
+            quellen[k] = f"{hk.get('werkzeug', '')}: {k} {hk.get('stem', '')}".strip()
+    _manifest_eintraege([a.partition("@")[0] for a in angaben], versaetze, quellen)
+
+
+def _opt(name: str) -> str | None:
+    return next((a.split("=", 1)[1] for a in sys.argv if a.startswith(f"--{name}=")), None)
+
+
 if __name__ == "__main__":
-    {"erzeugen": erzeugen, "ausschneiden": ausschneiden}[sys.argv[1]]()
+    befehl = sys.argv[1] if len(sys.argv) > 1 else ""
+    rest = [a for a in sys.argv[2:] if not a.startswith("--")]
+    if befehl == "app-liste":
+        for n in AUFTRAEGE:
+            a = _wurzel_auftrag(n)
+            print(f"{n:28s} {a['hg']:18s} Rahmen {a['rahmen']} zoom {a.get('zoom', 1)}"
+                  + (f"  (Bearbeitung von {AUFTRAEGE[n]['basis']})" if "basis" in AUFTRAEGE[n] else ""))
+    elif befehl == "app-erzeugen":
+        app_erzeugen(app_auftraege(rest), tuple(int(s) for s in (_opt("seeds") or "3,4,5").split(",")),
+                     "--neu" in sys.argv)
+    elif befehl == "app-ausschneiden":
+        app_ausschneiden(app_auftraege(rest))
+    elif befehl == "app-liefern":
+        app_liefern(rest, _opt("licht") or "papier", "--trotzdem" in sys.argv)
+    elif befehl == "schatten":
+        schatten_liefern(rest, _opt("licht") or "papier-boden")
+    else:
+        {"erzeugen": erzeugen, "ausschneiden": ausschneiden}[befehl]()

@@ -91,13 +91,56 @@ def wand_schatten(alpha: np.ndarray, wand: dict, skala: float = 1.0) -> tuple[np
     return faktor, -rand - min(0, dx), -rand - min(0, dy)
 
 
+# Papiertheater (ADR 0015): Jedes Papierteil wirft nur einen leichten Schatten, den die Bühne zeichnet – wie
+# SCHATTEN_LEICHT der Drachen in packages/darstellung/src/figur/papierfigur.ts (rgba(50, 32, 10, 0.28), weich 5 px,
+# Versatz 1,5 / 2,5 px). Werte in Bühnenpixeln; `weich` ist die Standardabweichung (CSS-Unschärfe 5 px ≈ σ 2,5).
+# `papier`: Hängendes und Liegendes (Schild, Trog, Rosette, Tafel, Buch); `papier-boden`: Stehendes (Personen,
+# Möbel) zusätzlich mit einem flachen Kontaktschatten unter der Standfläche, wie die Bühne ihn unter Drachen legt.
+PAPIER = {"papier": {"dx": 1.5, "dy": 2.5, "weich": 2.5, "deckung": 0.28, "farbe": [50, 32, 10]}}
+LICHT_PAPIER = {
+    "papier": PAPIER,
+    "papier-boden": {**PAPIER, "kontakt": {"w": 0.9, "h": 0.14, "deckung": 0.3}},
+}
+
+
+def papier_schatten(alpha: np.ndarray, fuss: tuple[float, float], stand: tuple[float, float], licht: dict,
+                    skala: float = 1.0) -> tuple[np.ndarray, int, int]:
+    """Leichter Schatten eines Papierteils: die Silhouette leicht versetzt und weich (wie die Drachen), bei
+    `kontakt` dazu eine flache Ellipse unter der Standfläche. Rückgabe wie `schatten_faktor`."""
+    faktor, ox, oy = wand_schatten(alpha, licht["papier"], skala)
+    k = licht.get("kontakt")
+    if k:
+        h, w = alpha.shape
+        # Leinwand nach unten erweitern, damit die Ellipse unter dem Fuß Platz hat
+        sw = k["w"] * max(0.05, stand[1] - stand[0]) * w
+        sh = max(4 * skala, k["h"] * sw)
+        unten = int(fuss[1] - oy + sh) + 2
+        if unten > faktor.shape[0]:
+            faktor = np.concatenate([faktor, np.ones((unten - faktor.shape[0], *faktor.shape[1:]), np.float32)])
+        cx, cy = (stand[0] + stand[1]) / 2 * w - ox, fuss[1] - oy
+        yy, xx = np.ogrid[0:faktor.shape[0], 0:faktor.shape[1]]
+        r = np.sqrt(((xx - cx) / max(1, sw / 2)) ** 2 + ((yy - cy) / max(1, sh / 2)) ** 2)
+        kontakt = np.clip(1 - r, 0, 1) ** 1.3
+        faktor = faktor * (1 - (k["deckung"] * kontakt)[..., None] * (1 - np.asarray(licht["papier"]["farbe"],
+                                                                                    np.float32) / 255))
+    wirk = (faktor < 0.996).any(axis=2)
+    if not wirk.any():
+        return np.ones((1, 1, 3), np.float32), 0, 0
+    ys, xs = np.where(wirk)
+    y0, y1, x0, x1 = ys.min(), ys.max() + 1, xs.min(), xs.max() + 1
+    return faktor[y0:y1, x0:x1], int(ox + x0), int(oy + y0)
+
+
 def sprite_schatten(pfad, meta: dict, licht: dict, anzeige_hoehe: float) -> tuple[Image.Image, dict]:
     """Schatten-Ebene eines Sprites für einen Raum; Lage relativ zum Sprite (Bruchteile von Breite/Höhe)."""
     bild = Image.open(pfad).convert("RGBA")
     alpha = np.asarray(bild, np.float32)[..., 3] / 255
     w, h = bild.size
     skala = h / max(1.0, anzeige_hoehe)
-    if "wand" in licht:
+    if "papier" in licht:
+        faktor, ox, oy = papier_schatten(alpha, (meta["fuss"][0] * w, meta["fuss"][1] * h), meta["stand"], licht,
+                                         skala)
+    elif "wand" in licht:
         faktor, ox, oy = wand_schatten(alpha, licht["wand"], skala)
     else:
         faktor, ox, oy = schatten_faktor(alpha, (meta["fuss"][0] * w, meta["fuss"][1] * h), meta["stand"], licht,

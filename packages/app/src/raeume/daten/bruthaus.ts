@@ -95,7 +95,7 @@ export const BRUTHAUS_1: Variante = {
 
 const STUFE_2: Einrichtung = {
   bord: { x: 315, y: 415 }, kiste: [122, 705, 505, 870], becken: [668, 505, 955, 628], pult: [1458, 655, 1660, 872],
-  thermometer: 1110, kinderstube: KINDERSTUBE_FLAECHE,
+  thermometer: 1160, kinderstube: KINDERSTUBE_FLAECHE,
 };
 
 export const BRUTHAUS_2: Variante = {
@@ -128,12 +128,12 @@ export const BRUTHAUS_3: Variante = {
   flaechen: flaechen(STUFE_3),
   anker: {
     ...ausstattung(STUFE_3),
-    'nest-1': { x: 680, y: 790, b: 170, h: 156 },
-    'nest-2': { x: 960, y: 790, b: 170, h: 156 },
-    'nest-3': { x: 1240, y: 790, b: 170, h: 156 },
-    'nest-4': { x: 820, y: 878, b: 170, h: 156 },
-    'nest-5': { x: 1100, y: 878, b: 170, h: 156 },
-    'nest-6': { x: 1380, y: 878, b: 170, h: 156 },
+    'nest-1': { x: 670, y: 790, b: 170, h: 156 },
+    'nest-2': { x: 930, y: 790, b: 170, h: 156 },
+    'nest-3': { x: 1190, y: 790, b: 170, h: 156 },
+    'nest-4': { x: 800, y: 878, b: 170, h: 156 },
+    'nest-5': { x: 1060, y: 878, b: 170, h: 156 },
+    'nest-6': { x: 1320, y: 878, b: 170, h: 156 },
     kinderstube: { x: 2290, y: 300, b: 230, h: 120 },
     'kinderstube-1': { x: 2120, y: 790, tiefe: 0.92 },
     'kinderstube-2': { x: 2460, y: 870, tiefe: 1 },

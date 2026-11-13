@@ -1469,32 +1469,32 @@
   "labor/blutprobenkasten": {
     "datei": "labor/blutprobenkasten.webp",
     "art": "sprite",
-    "breite": 299,
-    "hoehe": 300,
+    "breite": 166,
+    "hoehe": 142,
     "fuss": [
-      0.4983,
+      0.5361,
       1.0
     ],
     "stand": [
-      0.0067,
-      0.9933
+      0.0482,
+      0.988
     ],
     "schwerpunkt": [
-      0.5016,
-      0.5215
+      0.4724,
+      0.5042
     ],
-    "quelle": "werkzeuge/raeume: blutprobenkasten-s1",
+    "quelle": "werkzeuge/raeume/insitu.py: labor-blutprobenkasten s4",
+    "schatten": "labor/blutprobenkasten-schatten",
     "schattenVersatz": [
-      2,
-      278
-    ],
-    "schatten": "labor/blutprobenkasten-schatten"
+      -7,
+      -5
+    ]
   },
   "labor/blutprobenkasten-schatten": {
     "datei": "labor/blutprobenkasten-schatten.webp",
     "art": "schatten",
-    "breite": 377,
-    "hoehe": 87
+    "breite": 185,
+    "hoehe": 162
   },
   "labor/farbkundler": {
     "datei": "labor/farbkundler.webp",
@@ -1747,6 +1747,36 @@
     "breite": 100,
     "hoehe": 114
   },
+  "labor/knochenleuchte": {
+    "datei": "labor/knochenleuchte.webp",
+    "art": "sprite",
+    "breite": 97,
+    "hoehe": 150,
+    "fuss": [
+      0.4691,
+      1.0
+    ],
+    "stand": [
+      0.0619,
+      0.9691
+    ],
+    "schwerpunkt": [
+      0.4839,
+      0.5396
+    ],
+    "quelle": "werkzeuge/raeume/insitu.py: labor-knochenleuchte s5",
+    "schatten": "labor/knochenleuchte-schatten",
+    "schattenVersatz": [
+      -6,
+      -5
+    ]
+  },
+  "labor/knochenleuchte-schatten": {
+    "datei": "labor/knochenleuchte-schatten.webp",
+    "art": "schatten",
+    "breite": 115,
+    "hoehe": 170
+  },
   "labor/labor-1": {
     "datei": "labor/labor-1.webp",
     "art": "hintergrund",
@@ -1771,92 +1801,152 @@
   "labor/messstand": {
     "datei": "labor/messstand.webp",
     "art": "sprite",
-    "breite": 299,
-    "hoehe": 460,
+    "breite": 241,
+    "hoehe": 395,
     "fuss": [
-      0.4872,
-      0.9978
+      0.7739,
+      0.9975
     ],
     "stand": [
-      0.0167,
-      0.9967
+      0.0041,
+      0.9917
     ],
     "schwerpunkt": [
-      0.5051,
-      0.6278
+      0.5024,
+      0.5395
     ],
-    "quelle": "werkzeuge/raeume: spike:neu2-messstand-s2",
+    "quelle": "werkzeuge/raeume/insitu.py: labor-messstand s4",
+    "schatten": "labor/messstand-schatten",
     "schattenVersatz": [
-      0,
-      436
-    ],
-    "schatten": "labor/messstand-schatten"
+      -5,
+      -3
+    ]
   },
   "labor/messstand-schatten": {
     "datei": "labor/messstand-schatten.webp",
     "art": "schatten",
-    "breite": 412,
-    "hoehe": 116
+    "breite": 255,
+    "hoehe": 412
+  },
+  "labor/musterlinse": {
+    "datei": "labor/musterlinse.webp",
+    "art": "sprite",
+    "breite": 186,
+    "hoehe": 218,
+    "fuss": [
+      0.5914,
+      1.0
+    ],
+    "stand": [
+      0.2204,
+      0.9892
+    ],
+    "schwerpunkt": [
+      0.4814,
+      0.5014
+    ],
+    "quelle": "werkzeuge/raeume/insitu.py: labor-musterlinse s5",
+    "schatten": "labor/musterlinse-schatten",
+    "schattenVersatz": [
+      -8,
+      -5
+    ]
+  },
+  "labor/musterlinse-schatten": {
+    "datei": "labor/musterlinse-schatten.webp",
+    "art": "schatten",
+    "breite": 206,
+    "hoehe": 239
   },
   "labor/pigmentprisma": {
     "datei": "labor/pigmentprisma.webp",
     "art": "sprite",
-    "breite": 182,
-    "hoehe": 300,
+    "breite": 128,
+    "hoehe": 236,
     "fuss": [
-      0.4863,
-      0.9967
+      0.4805,
+      1.0
     ],
     "stand": [
-      0.0055,
-      0.9725
+      0.1406,
+      0.8359
     ],
     "schwerpunkt": [
-      0.4941,
-      0.6089
+      0.5079,
+      0.5201
     ],
-    "quelle": "werkzeuge/raeume: spike:neu2-pigmentprisma-s2",
+    "quelle": "werkzeuge/raeume/insitu.py: labor-pigmentprisma s4",
+    "schatten": "labor/pigmentprisma-schatten",
     "schattenVersatz": [
-      -5,
-      285
-    ],
-    "schatten": "labor/pigmentprisma-schatten"
+      -7,
+      -4
+    ]
   },
   "labor/pigmentprisma-schatten": {
     "datei": "labor/pigmentprisma-schatten.webp",
     "art": "schatten",
-    "breite": 231,
-    "hoehe": 78
+    "breite": 148,
+    "hoehe": 255
   },
   "labor/schierlampe": {
     "datei": "labor/schierlampe.webp",
     "art": "sprite",
-    "breite": 142,
-    "hoehe": 300,
+    "breite": 100,
+    "hoehe": 228,
     "fuss": [
-      0.4895,
+      0.48,
       1.0
     ],
     "stand": [
-      0.0,
-      1.0
+      0.05,
+      0.93
     ],
     "schwerpunkt": [
-      0.4987,
-      0.5996
+      0.4888,
+      0.4641
     ],
-    "quelle": "werkzeuge/raeume: spike:neu2-schierlampe-s2",
+    "quelle": "werkzeuge/raeume/insitu.py: labor-schierlampe s4",
+    "schatten": "labor/schierlampe-schatten",
     "schattenVersatz": [
-      -6,
-      181
-    ],
-    "schatten": "labor/schierlampe-schatten"
+      -7,
+      -6
+    ]
   },
   "labor/schierlampe-schatten": {
     "datei": "labor/schierlampe-schatten.webp",
     "art": "schatten",
-    "breite": 252,
-    "hoehe": 134
+    "breite": 119,
+    "hoehe": 250
+  },
+  "labor/skelettspiegel": {
+    "datei": "labor/skelettspiegel.webp",
+    "art": "sprite",
+    "breite": 345,
+    "hoehe": 241,
+    "fuss": [
+      0.6914,
+      0.9959
+    ],
+    "stand": [
+      0.3362,
+      0.8029
+    ],
+    "schwerpunkt": [
+      0.423,
+      0.5846
+    ],
+    "quelle": "werkzeuge/raeume/insitu.py: labor-skelettspiegel s4",
+    "schatten": "labor/skelettspiegel-schatten",
+    "schattenVersatz": [
+      -6,
+      -3
+    ]
+  },
+  "labor/skelettspiegel-schatten": {
+    "datei": "labor/skelettspiegel-schatten.webp",
+    "art": "schatten",
+    "breite": 361,
+    "hoehe": 258
   },
   "labor/talentspaeher": {
     "datei": "labor/talentspaeher.webp",

@@ -1,0 +1,103 @@
+{
+  "art": "insitu",
+  "auftrag": "labor-musterlinse",
+  "seed": 5,
+  "prompt": "Image 1 shows a bright laboratory room with plastered walls, two arched windows, long plain wooden work tables along the back wall and a wooden plank floor with a red rectangular frame drawn on it. Draw a large magnifying lens on a stand exactly inside the red frame, filling it: a large round magnifying glass in a brass ring, mounted tilted on an adjustable brass arm with a heavy round wooden base, standing on the table top. It carries no letters, numbers, symbols or writing of any kind. Draw it from the same viewpoint as the room, in the same light, at the size of the frame and with the same line width as the room around it. It casts no shadow, and no shadow is painted anywhere. Then remove the red frame completely and keep everything else in image 1 exactly unchanged. Same hand-coloured pen drawing: warm brown ink line work with fine hatching, transparent watercolour washes and cream paper left open for the lights; no opaque paint, no smooth digital shading, no white borders or white outlines around anything.",
+  "referenzen": [
+    "app:labor/labor-1 (Ausschnitt ab 24,217, 2-fach, roter Zielrahmen (372, 398, 476, 486))"
+  ],
+  "hintergrund": "labor/labor-1",
+  "hintergrund_blob": "1328792330e1cbcc62138879ad1d7a3c1cf143e6",
+  "rahmen": [
+    372,
+    398,
+    476,
+    486
+  ],
+  "fenster": [
+    24,
+    217,
+    2.0
+  ],
+  "stil": "papier-federaquarell",
+  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+  "werkzeug": "werkzeuge/raeume/insitu.py",
+  "dauer": 16.1,
+  "freistellen": {
+    "prompt": "Keep the magnifying lens on its stand exactly as it is, with all its parts and colours. Paint everything else in the picture – the background, the walls, the floor and everything around it – in one flat, uniform pure green colour (#00FF00) without any texture, lines or shading. Nothing else changes.",
+    "seed": 3,
+    "ausschnitt": [
+      534,
+      300,
+      1066,
+      600
+    ]
+  },
+  "registrierung": {
+    "massstab": 1.0,
+    "dx": 2,
+    "dy": -2,
+    "korrelation": 0.8662
+  },
+  "urteil": "ok",
+  "bbox_buehne": [
+    377.5,
+    400.5,
+    470.5,
+    509.5
+  ],
+  "zoom": 2.0,
+  "guete": 7.4,
+  "stem": "labor-musterlinse:s5",
+  "messung": {
+    "rechteck": [
+      572,
+      289,
+      1110,
+      638
+    ],
+    "drift_ring": 7.28,
+    "drift_global": 21.57,
+    "registrierung": {
+      "massstab": 1.0,
+      "dx": 0,
+      "dy": 0,
+      "korrelation": 0.8588
+    },
+    "flaeche_geraet": 27293,
+    "soll_flaeche": 20134,
+    "flaeche_objekt": 18866,
+    "flaeche_umfeld": 34846,
+    "randberuehrung": 0.0,
+    "hintergrund_anteil": 0.009,
+    "unten": 584,
+    "oben": 368,
+    "mitte_x": 788,
+    "hoehe": 155,
+    "breite": 193,
+    "fuss_abstand": -18,
+    "mitte_abstand": -12,
+    "ok": true,
+    "schatten_bbox": [
+      634,
+      359,
+      947,
+      604
+    ],
+    "glanz_bbox": [
+      693,
+      356,
+      905,
+      529
+    ],
+    "freistellen": {
+      "iou_differenzmaske": 0.589,
+      "versatz": [
+        0,
+        -6
+      ]
+    },
+    "massstab_ist": 0.97
+  },
+  "geliefert": "2026-11-13 22:47"
+}

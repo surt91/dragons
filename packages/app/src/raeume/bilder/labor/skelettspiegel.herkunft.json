@@ -1,0 +1,103 @@
+{
+  "art": "insitu",
+  "auftrag": "labor-skelettspiegel",
+  "seed": 4,
+  "prompt": "Image 1 shows a bright laboratory room with plastered walls, two arched windows, long plain wooden work tables along the back wall and a wooden plank floor with a red rectangular frame drawn on it. Draw a small standing mirror with a skeleton drawing exactly inside the red frame, filling it: a small oval mirror in a turned wooden frame on a tilting stand; next to it lies an open sheet with a pen drawing of a dragon skeleton, all standing on the table top. It carries no letters, numbers, symbols or writing of any kind. Draw it from the same viewpoint as the room, in the same light, at the size of the frame and with the same line width as the room around it. It casts no shadow, and no shadow is painted anywhere. Then remove the red frame completely and keep everything else in image 1 exactly unchanged. Same hand-coloured pen drawing: warm brown ink line work with fine hatching, transparent watercolour washes and cream paper left open for the lights; no opaque paint, no smooth digital shading, no white borders or white outlines around anything.",
+  "referenzen": [
+    "app:labor/labor-1 (Ausschnitt ab 765,217, 2-fach, roter Zielrahmen (1110, 396, 1220, 488))"
+  ],
+  "hintergrund": "labor/labor-1",
+  "hintergrund_blob": "1328792330e1cbcc62138879ad1d7a3c1cf143e6",
+  "rahmen": [
+    1110,
+    396,
+    1220,
+    488
+  ],
+  "fenster": [
+    765,
+    217,
+    2.0
+  ],
+  "stil": "papier-federaquarell",
+  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+  "werkzeug": "werkzeuge/raeume/insitu.py",
+  "dauer": 14.4,
+  "freistellen": {
+    "prompt": "Keep the mirror on its stand and the drawn sheet exactly as it is, with all its parts and colours. Paint everything else in the picture – the background, the walls, the floor and everything around it – in one flat, uniform pure green colour (#00FF00) without any texture, lines or shading. Nothing else changes.",
+    "seed": 3,
+    "ausschnitt": [
+      522,
+      294,
+      1078,
+      606
+    ]
+  },
+  "registrierung": {
+    "massstab": 1.01,
+    "dx": 6,
+    "dy": 0,
+    "korrelation": 0.8547
+  },
+  "urteil": "ok",
+  "bbox_buehne": [
+    1111.0,
+    393.5,
+    1283.5,
+    514.0
+  ],
+  "zoom": 2.0,
+  "guete": 9.52,
+  "stem": "labor-skelettspiegel:s4",
+  "messung": {
+    "rechteck": [
+      561,
+      283,
+      1126,
+      642
+    ],
+    "drift_ring": 9.44,
+    "drift_global": 21.65,
+    "registrierung": {
+      "massstab": 1.0,
+      "dx": -6,
+      "dy": 0,
+      "korrelation": 0.8334
+    },
+    "flaeche_geraet": 26426,
+    "soll_flaeche": 22264,
+    "flaeche_objekt": 20483,
+    "flaeche_umfeld": 39313,
+    "randberuehrung": 0.0,
+    "hintergrund_anteil": 0.009,
+    "unten": 592,
+    "oben": 354,
+    "mitte_x": 781,
+    "hoehe": 163,
+    "breite": 268,
+    "fuss_abstand": -23,
+    "mitte_abstand": -19,
+    "ok": true,
+    "schatten_bbox": [
+      668,
+      343,
+      1055,
+      608
+    ],
+    "glanz_bbox": [
+      678,
+      347,
+      964,
+      529
+    ],
+    "freistellen": {
+      "iou_differenzmaske": 0.473,
+      "versatz": [
+        -8,
+        -6
+      ]
+    },
+    "massstab_ist": 1.02
+  },
+  "geliefert": "2026-11-13 22:47"
+}

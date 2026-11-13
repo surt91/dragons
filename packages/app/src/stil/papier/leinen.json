@@ -1,0 +1,16 @@
+{
+  "zweck": "B: Buchleinen für Einband und Bühnenrand",
+  "stueck": "b-leinen",
+  "seed": 2,
+  "arbeitsgroesse": [
+    1024,
+    1024
+  ],
+  "groesse": [
+    768,
+    768
+  ],
+  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+  "prompt": "A flat texture of dark bottle-green bookbinding cloth seen exactly from above, filling the whole image from edge to edge: fine woven linen structure, slightly worn and faded in places, without any objects, edges, folds or shadows. Completely blank: no text, no letters, no numbers, no writing, no signature, no stamp.",
+  "werkzeug": "prototypen/stilproben/oberflaeche/texturen_erzeugen.py, app_liefern.py"
+}

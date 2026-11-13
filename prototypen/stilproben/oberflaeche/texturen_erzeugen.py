@@ -165,6 +165,36 @@ STUECKE: dict[str, Stueck] = {s.kennung: s for s in (
            "highlights. Below the seal two short ribbon ends, one washed in dull indigo blue and one in dull red, "
            f"hang down in a V shape. {STIL} No letters, no writing, no numbers. {EINZELN}",
            zielbreite=240),
+    Stueck("b-siegel-gold", "Wachssiegel in Gold für Ehrungen (Arbeitspaket 6)",
+           "A pen drawing of a wax seal seen exactly from above: a round blob of sealing wax with an irregular, "
+           "wavy pressed rim, a raised ring and in its centre the embossed profile of a dragon's head, all drawn "
+           "with brown ink lines and hatching and washed in warm golden ochre and honey-yellow watercolour, matt, "
+           "without any gloss or metallic highlights. Below the seal two short ribbon ends, one washed in dull "
+           "indigo blue and one in dull red, hang down in a V shape. "
+           f"{STIL} No letters, no writing, no numbers. {EINZELN}",
+           zielbreite=240),
+
+    # ---------------------------------------------------------------- Mauszeiger der App (Arbeitspaket 6)
+    Stueck("zeiger-sanduhr", "Mauszeiger „Warten“: Sanduhr",
+           f"A small hourglass standing upright: two clear glass bulbs with pale sand, a little sand in the upper "
+           f"bulb and a heap in the lower one, held by a simple turned wooden frame at top and bottom. {STIL} "
+           f"{EINZELN}", zielbreite=96, png=True),
+    Stueck("zeiger-hand-offen", "Mauszeiger „Ziehen“: offene Hand",
+           f"An open human hand seen from the back, fingers slightly spread and pointing upwards, with a short "
+           f"white shirt cuff at the wrist. The skin is washed in pale warm watercolour. {STIL} {EINZELN}",
+           zielbreite=96, png=True),
+    Stueck("zeiger-hand-greift", "Mauszeiger „Ziehen“ (gedrückt): greifende Hand",
+           f"A human hand seen from the back, closed into a loose grip as if holding something, fingers curled "
+           f"in, with a short white shirt cuff at the wrist. The skin is washed in pale warm watercolour. {STIL} "
+           f"{EINZELN}", zielbreite=96, png=True),
+    Stueck("zeiger-wegweiser", "Mauszeiger „Gehen“: Wegweiser",
+           f"A single small wooden signpost arm shaped like an arrow pointing to the right, on a short post, "
+           f"plain wood with drawn grain, washed in warm ochre. The board is blank. {STIL} {OHNE_TEXT} {EINZELN}",
+           zielbreite=96, png=True),
+    Stueck("zeiger-sprechen", "Mauszeiger „Sprechen“: Sprechblase",
+           f"A small round speech bubble with a short pointed tail at its lower left, drawn with a firm brown ink "
+           f"outline and washed inside with pale cream, completely empty inside. {STIL} {OHNE_TEXT} {EINZELN}",
+           zielbreite=96, png=True),
 
     # ---------------------------------------------------------------- Richtung C: Bühnenrahmen
     Stueck("c-rahmen", "C: Proszenium um die Bühne",

@@ -1,0 +1,16 @@
+{
+  "zweck": "B: Stempelabdruck (Siegel des Gestüts)",
+  "stueck": "b-stempel",
+  "seed": 2,
+  "arbeitsgroesse": [
+    1024,
+    1024
+  ],
+  "groesse": [
+    440,
+    445
+  ],
+  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+  "prompt": "This is an RGBA format image with transparency. The imprint of a round rubber stamp in faded brick-red ink on nothing: a double ring, and in its centre the simple silhouette of a small standing dragon with raised wings in side view. Uneven, worn ink coverage as from a real stamp, only red ink. Completely blank: no text, no letters, no numbers, no writing, no signature, no stamp. A single isolated object, centred with a clear margin all around, nothing else in the picture. The image has an alpha channel and a transparent background.",
+  "werkzeug": "prototypen/stilproben/oberflaeche/texturen_erzeugen.py, app_liefern.py"
+}

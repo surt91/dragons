@@ -1,0 +1,16 @@
+{
+  "zweck": "Wachssiegel in Gold für Ehrungen (Arbeitspaket 6)",
+  "stueck": "b-siegel-gold",
+  "seed": 2,
+  "arbeitsgroesse": [
+    1024,
+    1024
+  ],
+  "groesse": [
+    480,
+    631
+  ],
+  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+  "prompt": "This is an RGBA format image with transparency. A pen drawing of a wax seal seen exactly from above: a round blob of sealing wax with an irregular, wavy pressed rim, a raised ring and in its centre the embossed profile of a dragon's head, all drawn with brown ink lines and hatching and washed in warm golden ochre and honey-yellow watercolour, matt, without any gloss or metallic highlights. Below the seal two short ribbon ends, one washed in dull indigo blue and one in dull red, hang down in a V shape. Drawn as a hand-coloured pen drawing like a naturalist's study: firm, lively line work in warm brown ink with fine parallel hatching in the shadows, washed over with transparent watercolour in natural colours so that the ink lines show through everywhere, on cream paper; no opaque paint, no smooth digital shading, not a photo. Completely flat, seen exactly from the front, evenly lit. No letters, no writing, no numbers. A single isolated object, centred with a clear margin all around, nothing else in the picture. The image has an alpha channel and a transparent background.",
+  "werkzeug": "prototypen/stilproben/oberflaeche/texturen_erzeugen.py, app_liefern.py"
+}

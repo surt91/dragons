@@ -1,0 +1,13 @@
+{
+  "zweck": "Gesperrt: Feder mit rotem Tintenkreis",
+  "quelle": "zeiger-feder-dunkel + gezeichneter Verbotskreis",
+  "groesse": [
+    32,
+    32
+  ],
+  "hotspot": [
+    3,
+    3
+  ],
+  "verfahren": "eingepasst auf 32 px, 1 px Tintenkontur, 1 px heller Saum (app_liefern.py)"
+}

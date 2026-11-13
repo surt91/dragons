@@ -1,0 +1,16 @@
+{
+  "zweck": "Fensterart Blatt: einzelnes Geschäftspapier (Listen, Formulare, schmale Fenster)",
+  "stueck": "b-blatt",
+  "seed": 2,
+  "arbeitsgroesse": [
+    1344,
+    1024
+  ],
+  "groesse": [
+    1290,
+    967
+  ],
+  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+  "prompt": "This is an RGBA format image with transparency. A single blank sheet of good cream writing paper as used for ledgers and business letters in the 19th century, seen exactly from above, lying flat and filling most of the image: a clean rectangle with straight cut edges and sharp corners, the faintest warm yellowing towards the edges and fine paper grain. The sheet is unruled and completely empty. Flat and evenly lit, no shadow, no curl, no fold. Completely blank: no text, no letters, no numbers, no writing, no signature, no stamp. A single isolated object, centred with a clear margin all around, nothing else in the picture. The image has an alpha channel and a transparent background.",
+  "werkzeug": "prototypen/stilproben/oberflaeche/texturen_erzeugen.py, app_liefern.py"
+}

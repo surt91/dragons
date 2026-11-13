@@ -1,0 +1,13 @@
+{
+  "zweck": "Grundzeiger: dunkle Schreibfeder",
+  "quelle": "prototypen/stilproben/roh/oberflaeche/zeiger-feder-dunkel-s2.png (texturen_erzeugen.py, Stück zeiger-feder-dunkel)",
+  "groesse": [
+    32,
+    32
+  ],
+  "hotspot": [
+    3,
+    3
+  ],
+  "verfahren": "eingepasst auf 32 px, 1 px Tintenkontur, 1 px heller Saum (app_liefern.py)"
+}

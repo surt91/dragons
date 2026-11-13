@@ -1,0 +1,13 @@
+{
+  "zweck": "Ziehen: offene Hand",
+  "quelle": "prototypen/stilproben/roh/oberflaeche/zeiger-hand-offen-s2.png (texturen_erzeugen.py, Stück zeiger-hand-offen)",
+  "groesse": [
+    32,
+    32
+  ],
+  "hotspot": [
+    16,
+    16
+  ],
+  "verfahren": "eingepasst auf 32 px, 1 px Tintenkontur, 1 px heller Saum (app_liefern.py)"
+}

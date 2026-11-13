@@ -1,0 +1,16 @@
+{
+  "zweck": "B: Marmorpapier (Vorsatz) für die Leiste",
+  "stueck": "b-marmor",
+  "seed": 2,
+  "arbeitsgroesse": [
+    1024,
+    1024
+  ],
+  "groesse": [
+    1024,
+    1024
+  ],
+  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+  "prompt": "Traditional hand-marbled paper as used for the endpapers and covers of 19th-century account books, filling the whole image from edge to edge: a combed feather pattern in muted brown, ochre, dull blue-green and cream. Flat, evenly lit, no objects, no edges. Completely blank: no text, no letters, no numbers, no writing, no signature, no stamp.",
+  "werkzeug": "prototypen/stilproben/oberflaeche/texturen_erzeugen.py, app_liefern.py"
+}

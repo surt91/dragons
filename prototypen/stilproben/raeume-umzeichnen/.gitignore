@@ -1,0 +1,6 @@
+roh/
+__pycache__/
+# Alle Ergebnisse (37 MB) bleiben lokal; im Repo liegen nur die besten je Motiv. Neu erzeugen: umzeichnen.py
+bilder/*
+!bilder/*-gerichtet.webp
+!bilder/*-gerichtet.json

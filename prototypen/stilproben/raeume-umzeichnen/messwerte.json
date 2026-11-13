@@ -1,0 +1,11950 @@
+{
+ "uebersicht-original": {
+  "stil": {
+   "helligkeit": 106.2,
+   "saettigung": 182.4,
+   "dunkel_anteil": 0.342
+  }
+ },
+ "uebersicht-a-s2": {
+  "kanten": {
+   "wiederkehr_3px": 0.759,
+   "wiederkehr_6px": 0.941,
+   "neue_kanten_6px": 0.4,
+   "zufall_3px": 0.31,
+   "zufall_6px": 0.53
+  },
+  "feld": {
+   "ausschnitte": 90,
+   "wiedergefunden": 1.0,
+   "guete_median": 0.696,
+   "versatz_median_px": 3.0,
+   "versatz_p90_px": 6.0,
+   "anteil_bis_5px": 0.856,
+   "ausgleich": {
+    "massstab_x": 0.9913,
+    "massstab_y": 1.0,
+    "verschub_mitte_px": [
+     0.0,
+     0.0
+    ],
+    "rest_median_px": 0.2,
+    "rest_p90_px": 0.5,
+    "matrix": [
+     [
+      0.99133,
+      9e-05,
+      6.91669
+     ],
+     [
+      -0.0,
+      1.0,
+      0.0
+     ]
+    ]
+   }
+  },
+  "stil": {
+   "helligkeit": 138.0,
+   "saettigung": 111.4,
+   "dunkel_anteil": 0.318
+  },
+  "anker": {
+   "stall-1": {
+    "dx": -2,
+    "dy": 0,
+    "guete": 0.69
+   },
+   "stall-2": {
+    "dx": -2,
+    "dy": 0,
+    "guete": 0.69
+   },
+   "stall-3": {
+    "dx": -2,
+    "dy": 0,
+    "guete": 0.69
+   },
+   "labor-1": {
+    "dx": 3,
+    "dy": 0,
+    "guete": 0.69
+   },
+   "labor-2": {
+    "dx": 3,
+    "dy": 0,
+    "guete": 0.69
+   },
+   "labor-3": {
+    "dx": 3,
+    "dy": 0,
+    "guete": 0.69
+   },
+   "bruthaus-1": {
+    "dx": -2,
+    "dy": 0,
+    "guete": 0.66
+   },
+   "bruthaus-2": {
+    "dx": -2,
+    "dy": 0,
+    "guete": 0.66
+   },
+   "bruthaus-3": {
+    "dx": -2,
+    "dy": 0,
+    "guete": 0.66
+   },
+   "kontor-1": {
+    "dx": 2,
+    "dy": 0,
+    "guete": 0.66
+   },
+   "kontor-2": {
+    "dx": 2,
+    "dy": 0,
+    "guete": 0.66
+   },
+   "kontor-3": {
+    "dx": 2,
+    "dy": 0,
+    "guete": 0.66
+   },
+   "ausbau-stall": {
+    "dx": -4,
+    "dy": 0,
+    "guete": 0.69
+   },
+   "ausbau-labor": {
+    "dx": 4,
+    "dy": 0,
+    "guete": 0.58
+   },
+   "ausbau-bruthaus": {
+    "dx": -3,
+    "dy": 0,
+    "guete": 0.64
+   },
+   "ausbau-kontor": {
+    "dx": 0,
+    "dy": 0,
+    "guete": 0.55
+   },
+   "ausbau-sonnenwiese": {
+    "dx": -6,
+    "dy": 0,
+    "guete": 0.8
+   },
+   "frei-1": {
+    "dx": 0,
+    "dy": 0,
+    "guete": 0.73
+   },
+   "frei-2": {
+    "dx": -3,
+    "dy": 0,
+    "guete": 0.67
+   },
+   "wiese-1": {
+    "dx": -3,
+    "dy": 0,
+    "guete": 0.6
+   },
+   "wiese-2": {
+    "dx": -5,
+    "dy": 0,
+    "guete": 0.75
+   },
+   "wiese-3": {
+    "dx": -4,
+    "dy": 0,
+    "guete": 0.78
+   },
+   "wiese-4": {
+    "dx": -5,
+    "dy": 0,
+    "guete": 0.76
+   },
+   "sonnenwiese": {
+    "dx": -4,
+    "dy": 0,
+    "guete": 0.77
+   },
+   "liebling": {
+    "dx": -1,
+    "dy": 0,
+    "guete": 0.62
+   },
+   "post": {
+    "dx": 2,
+    "dy": 0,
+    "guete": 0.77
+   }
+  },
+  "niete_dunkel": true,
+  "verzogen": false,
+  "gerichtet": {
+   "kanten": {
+    "wiederkehr_3px": 0.858,
+    "wiederkehr_6px": 0.951,
+    "neue_kanten_6px": 0.39,
+    "zufall_3px": 0.32,
+    "zufall_6px": 0.54
+   },
+   "feld": {
+    "wiedergefunden": 1.0,
+    "versatz_median_px": 0.0,
+    "versatz_p90_px": 0.0,
+    "anteil_bis_3px": 1.0,
+    "anteil_bis_5px": 1.0
+   },
+   "anker": {
+    "stall-1": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.69
+    },
+    "stall-2": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.69
+    },
+    "stall-3": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.69
+    },
+    "labor-1": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.69
+    },
+    "labor-2": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.69
+    },
+    "labor-3": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.69
+    },
+    "bruthaus-1": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.66
+    },
+    "bruthaus-2": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.66
+    },
+    "bruthaus-3": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.66
+    },
+    "kontor-1": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.66
+    },
+    "kontor-2": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.66
+    },
+    "kontor-3": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.66
+    },
+    "ausbau-stall": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.69
+    },
+    "ausbau-labor": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.57
+    },
+    "ausbau-bruthaus": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.64
+    },
+    "ausbau-kontor": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.56
+    },
+    "ausbau-sonnenwiese": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.81
+    },
+    "frei-1": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.74
+    },
+    "frei-2": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.67
+    },
+    "wiese-1": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.6
+    },
+    "wiese-2": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.76
+    },
+    "wiese-3": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.79
+    },
+    "wiese-4": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.76
+    },
+    "sonnenwiese": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.78
+    },
+    "liebling": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.63
+    },
+    "post": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.78
+    }
+   }
+  }
+ },
+ "uebersicht-a-s3": {
+  "kanten": {
+   "wiederkehr_3px": 0.302,
+   "wiederkehr_6px": 0.46,
+   "neue_kanten_6px": 0.605,
+   "zufall_3px": 0.201,
+   "zufall_6px": 0.307
+  },
+  "feld": {
+   "ausschnitte": 90,
+   "wiedergefunden": 0.678,
+   "guete_median": 0.472,
+   "versatz_median_px": 24.2,
+   "versatz_p90_px": 32.2,
+   "anteil_bis_5px": 0.011,
+   "ausgleich": {
+    "massstab_x": 0.9551,
+    "massstab_y": 0.9472,
+    "verschub_mitte_px": [
+     2.9,
+     -5.4
+    ],
+    "rest_median_px": 2.4,
+    "rest_p90_px": 19.9,
+    "matrix": [
+     [
+      0.95512,
+      -0.00177,
+      39.5668
+     ],
+     [
+      -0.00012,
+      0.9472,
+      18.50123
+     ]
+    ]
+   }
+  },
+  "stil": {
+   "helligkeit": 206.8,
+   "saettigung": 48.8,
+   "dunkel_anteil": 0.012
+  },
+  "anker": {
+   "stall-1": {
+    "dx": 13,
+    "dy": -7,
+    "guete": 0.35
+   },
+   "stall-2": {
+    "dx": 13,
+    "dy": -7,
+    "guete": 0.35
+   },
+   "stall-3": {
+    "dx": 13,
+    "dy": -7,
+    "guete": 0.35
+   },
+   "labor-1": {
+    "dx": 24,
+    "dy": 17,
+    "guete": 0.26
+   },
+   "labor-2": {
+    "dx": 24,
+    "dy": 17,
+    "guete": 0.26
+   },
+   "labor-3": {
+    "dx": 24,
+    "dy": 17,
+    "guete": 0.26
+   },
+   "bruthaus-1": {
+    "dx": -15,
+    "dy": 6,
+    "guete": 0.25
+   },
+   "bruthaus-2": {
+    "dx": -15,
+    "dy": 6,
+    "guete": 0.25
+   },
+   "bruthaus-3": {
+    "dx": -15,
+    "dy": 6,
+    "guete": 0.25
+   },
+   "kontor-1": {
+    "dx": 3,
+    "dy": -16,
+    "guete": 0.34
+   },
+   "kontor-2": {
+    "dx": 3,
+    "dy": -16,
+    "guete": 0.34
+   },
+   "kontor-3": {
+    "dx": 3,
+    "dy": -16,
+    "guete": 0.34
+   },
+   "ausbau-stall": {
+    "dx": -4,
+    "dy": -25,
+    "guete": 0.3
+   },
+   "ausbau-labor": {
+    "dx": 18,
+    "dy": 11,
+    "guete": 0.63
+   },
+   "ausbau-bruthaus": {
+    "dx": 0,
+    "dy": -2,
+    "guete": 0.24
+   },
+   "ausbau-kontor": {
+    "dx": -9,
+    "dy": 19,
+    "guete": 0.48
+   },
+   "ausbau-sonnenwiese": {
+    "dx": -27,
+    "dy": -19,
+    "guete": 0.35
+   },
+   "frei-1": {
+    "dx": 14,
+    "dy": 17,
+    "guete": 0.35
+   },
+   "frei-2": {
+    "dx": 59,
+    "dy": -52,
+    "guete": 0.21
+   },
+   "wiese-1": {
+    "dx": -18,
+    "dy": -23,
+    "guete": 0.76
+   },
+   "wiese-2": {
+    "dx": -21,
+    "dy": -21,
+    "guete": 0.6
+   },
+   "wiese-3": {
+    "dx": -19,
+    "dy": -23,
+    "guete": 0.57
+   },
+   "wiese-4": {
+    "dx": -24,
+    "dy": -24,
+    "guete": 0.51
+   },
+   "sonnenwiese": {
+    "dx": -20,
+    "dy": -18,
+    "guete": 0.52
+   },
+   "liebling": {
+    "dx": 2,
+    "dy": -16,
+    "guete": 0.61
+   },
+   "post": {
+    "dx": -55,
+    "dy": -60,
+    "guete": 0.28
+   }
+  },
+  "niete_dunkel": false,
+  "verzogen": true,
+  "gerichtet": {
+   "kanten": {
+    "wiederkehr_3px": 0.556,
+    "wiederkehr_6px": 0.686,
+    "neue_kanten_6px": 0.428,
+    "zufall_3px": 0.232,
+    "zufall_6px": 0.354
+   },
+   "feld": {
+    "wiedergefunden": 0.789,
+    "versatz_median_px": 2.0,
+    "versatz_p90_px": 15.0,
+    "anteil_bis_3px": 0.567,
+    "anteil_bis_5px": 0.6
+   },
+   "anker": {
+    "stall-1": {
+     "dx": 15,
+     "dy": 7,
+     "guete": 0.32
+    },
+    "stall-2": {
+     "dx": 15,
+     "dy": 7,
+     "guete": 0.32
+    },
+    "stall-3": {
+     "dx": 15,
+     "dy": 7,
+     "guete": 0.32
+    },
+    "labor-1": {
+     "dx": 2,
+     "dy": 13,
+     "guete": 0.24
+    },
+    "labor-2": {
+     "dx": 2,
+     "dy": 13,
+     "guete": 0.24
+    },
+    "labor-3": {
+     "dx": 2,
+     "dy": 13,
+     "guete": 0.24
+    },
+    "bruthaus-1": {
+     "dx": -8,
+     "dy": 5,
+     "guete": 0.26
+    },
+    "bruthaus-2": {
+     "dx": -8,
+     "dy": 5,
+     "guete": 0.26
+    },
+    "bruthaus-3": {
+     "dx": -8,
+     "dy": 5,
+     "guete": 0.26
+    },
+    "kontor-1": {
+     "dx": -12,
+     "dy": -2,
+     "guete": 0.34
+    },
+    "kontor-2": {
+     "dx": -12,
+     "dy": -2,
+     "guete": 0.34
+    },
+    "kontor-3": {
+     "dx": -12,
+     "dy": -2,
+     "guete": 0.34
+    },
+    "ausbau-stall": {
+     "dx": 9,
+     "dy": -12,
+     "guete": 0.33
+    },
+    "ausbau-labor": {
+     "dx": -4,
+     "dy": 10,
+     "guete": 0.63
+    },
+    "ausbau-bruthaus": {
+     "dx": 14,
+     "dy": -5,
+     "guete": 0.23
+    },
+    "ausbau-kontor": {
+     "dx": -5,
+     "dy": 14,
+     "guete": 0.47
+    },
+    "ausbau-sonnenwiese": {
+     "dx": -1,
+     "dy": 0,
+     "guete": 0.41
+    },
+    "frei-1": {
+     "dx": 11,
+     "dy": -1,
+     "guete": 0.41
+    },
+    "frei-2": {
+     "dx": 7,
+     "dy": 13,
+     "guete": 0.11
+    },
+    "wiese-1": {
+     "dx": -4,
+     "dy": -1,
+     "guete": 0.77
+    },
+    "wiese-2": {
+     "dx": -1,
+     "dy": 0,
+     "guete": 0.66
+    },
+    "wiese-3": {
+     "dx": -2,
+     "dy": 0,
+     "guete": 0.6
+    },
+    "wiese-4": {
+     "dx": -1,
+     "dy": 0,
+     "guete": 0.58
+    },
+    "sonnenwiese": {
+     "dx": -1,
+     "dy": 0,
+     "guete": 0.53
+    },
+    "liebling": {
+     "dx": 1,
+     "dy": -2,
+     "guete": 0.64
+    },
+    "post": {
+     "dx": 3,
+     "dy": 11,
+     "guete": 0.21
+    }
+   }
+  }
+ },
+ "uebersicht-a-s4": {
+  "kanten": {
+   "wiederkehr_3px": 0.354,
+   "wiederkehr_6px": 0.532,
+   "neue_kanten_6px": 0.557,
+   "zufall_3px": 0.202,
+   "zufall_6px": 0.311
+  },
+  "feld": {
+   "ausschnitte": 90,
+   "wiedergefunden": 1.0,
+   "guete_median": 0.694,
+   "versatz_median_px": 19.6,
+   "versatz_p90_px": 29.2,
+   "anteil_bis_5px": 0.033,
+   "ausgleich": {
+    "massstab_x": 0.9693,
+    "massstab_y": 0.9527,
+    "verschub_mitte_px": [
+     4.6,
+     9.5
+    ],
+    "rest_median_px": 1.6,
+    "rest_p90_px": 3.3,
+    "matrix": [
+     [
+      0.9693,
+      0.00071,
+      28.83578
+     ],
+     [
+      3e-05,
+      0.95267,
+      30.72551
+     ]
+    ]
+   }
+  },
+  "stil": {
+   "helligkeit": 193.3,
+   "saettigung": 61.9,
+   "dunkel_anteil": 0.061
+  },
+  "anker": {
+   "stall-1": {
+    "dx": -1,
+    "dy": 1,
+    "guete": 0.68
+   },
+   "stall-2": {
+    "dx": -1,
+    "dy": 1,
+    "guete": 0.68
+   },
+   "stall-3": {
+    "dx": -1,
+    "dy": 1,
+    "guete": 0.68
+   },
+   "labor-1": {
+    "dx": 17,
+    "dy": 14,
+    "guete": 0.67
+   },
+   "labor-2": {
+    "dx": 17,
+    "dy": 14,
+    "guete": 0.67
+   },
+   "labor-3": {
+    "dx": 17,
+    "dy": 14,
+    "guete": 0.67
+   },
+   "bruthaus-1": {
+    "dx": -2,
+    "dy": 14,
+    "guete": 0.66
+   },
+   "bruthaus-2": {
+    "dx": -2,
+    "dy": 14,
+    "guete": 0.66
+   },
+   "bruthaus-3": {
+    "dx": -2,
+    "dy": 14,
+    "guete": 0.66
+   },
+   "kontor-1": {
+    "dx": 11,
+    "dy": 4,
+    "guete": 0.65
+   },
+   "kontor-2": {
+    "dx": 11,
+    "dy": 4,
+    "guete": 0.65
+   },
+   "kontor-3": {
+    "dx": 11,
+    "dy": 4,
+    "guete": 0.65
+   },
+   "ausbau-stall": {
+    "dx": -2,
+    "dy": -13,
+    "guete": 0.31
+   },
+   "ausbau-labor": {
+    "dx": 43,
+    "dy": 38,
+    "guete": 0.68
+   },
+   "ausbau-bruthaus": {
+    "dx": -6,
+    "dy": 15,
+    "guete": 0.65
+   },
+   "ausbau-kontor": {
+    "dx": 7,
+    "dy": 4,
+    "guete": 0.78
+   },
+   "ausbau-sonnenwiese": {
+    "dx": -16,
+    "dy": -2,
+    "guete": 0.6
+   },
+   "frei-1": {
+    "dx": 8,
+    "dy": 21,
+    "guete": 0.72
+   },
+   "frei-2": {
+    "dx": -5,
+    "dy": 10,
+    "guete": 0.66
+   },
+   "wiese-1": {
+    "dx": -9,
+    "dy": -6,
+    "guete": 0.79
+   },
+   "wiese-2": {
+    "dx": -12,
+    "dy": -4,
+    "guete": 0.73
+   },
+   "wiese-3": {
+    "dx": -10,
+    "dy": -6,
+    "guete": 0.74
+   },
+   "wiese-4": {
+    "dx": -14,
+    "dy": -7,
+    "guete": 0.67
+   },
+   "sonnenwiese": {
+    "dx": -12,
+    "dy": -1,
+    "guete": 0.66
+   },
+   "liebling": {
+    "dx": 1,
+    "dy": -6,
+    "guete": 0.66
+   },
+   "post": {
+    "dx": 16,
+    "dy": 17,
+    "guete": 0.67
+   }
+  },
+  "niete_dunkel": false,
+  "verzogen": true,
+  "gerichtet": {
+   "kanten": {
+    "wiederkehr_3px": 0.785,
+    "wiederkehr_6px": 0.876,
+    "neue_kanten_6px": 0.189,
+    "zufall_3px": 0.223,
+    "zufall_6px": 0.342
+   },
+   "feld": {
+    "wiedergefunden": 1.0,
+    "versatz_median_px": 1.0,
+    "versatz_p90_px": 2.2,
+    "anteil_bis_3px": 0.933,
+    "anteil_bis_5px": 0.978
+   },
+   "anker": {
+    "stall-1": {
+     "dx": 1,
+     "dy": 0,
+     "guete": 0.67
+    },
+    "stall-2": {
+     "dx": 1,
+     "dy": 0,
+     "guete": 0.67
+    },
+    "stall-3": {
+     "dx": 1,
+     "dy": 0,
+     "guete": 0.67
+    },
+    "labor-1": {
+     "dx": 1,
+     "dy": 1,
+     "guete": 0.66
+    },
+    "labor-2": {
+     "dx": 1,
+     "dy": 1,
+     "guete": 0.66
+    },
+    "labor-3": {
+     "dx": 1,
+     "dy": 1,
+     "guete": 0.66
+    },
+    "bruthaus-1": {
+     "dx": 0,
+     "dy": -1,
+     "guete": 0.67
+    },
+    "bruthaus-2": {
+     "dx": 0,
+     "dy": -1,
+     "guete": 0.67
+    },
+    "bruthaus-3": {
+     "dx": 0,
+     "dy": -1,
+     "guete": 0.67
+    },
+    "kontor-1": {
+     "dx": -1,
+     "dy": 0,
+     "guete": 0.66
+    },
+    "kontor-2": {
+     "dx": -1,
+     "dy": 0,
+     "guete": 0.66
+    },
+    "kontor-3": {
+     "dx": -1,
+     "dy": 0,
+     "guete": 0.66
+    },
+    "ausbau-stall": {
+     "dx": 1,
+     "dy": -1,
+     "guete": 0.36
+    },
+    "ausbau-labor": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.7
+    },
+    "ausbau-bruthaus": {
+     "dx": 1,
+     "dy": -1,
+     "guete": 0.66
+    },
+    "ausbau-kontor": {
+     "dx": 1,
+     "dy": 0,
+     "guete": 0.79
+    },
+    "ausbau-sonnenwiese": {
+     "dx": -1,
+     "dy": 0,
+     "guete": 0.64
+    },
+    "frei-1": {
+     "dx": 1,
+     "dy": 1,
+     "guete": 0.71
+    },
+    "frei-2": {
+     "dx": 1,
+     "dy": 0,
+     "guete": 0.67
+    },
+    "wiese-1": {
+     "dx": -2,
+     "dy": 0,
+     "guete": 0.8
+    },
+    "wiese-2": {
+     "dx": -1,
+     "dy": 0,
+     "guete": 0.82
+    },
+    "wiese-3": {
+     "dx": -1,
+     "dy": 1,
+     "guete": 0.8
+    },
+    "wiese-4": {
+     "dx": -1,
+     "dy": 0,
+     "guete": 0.68
+    },
+    "sonnenwiese": {
+     "dx": -2,
+     "dy": 0,
+     "guete": 0.72
+    },
+    "liebling": {
+     "dx": -1,
+     "dy": -1,
+     "guete": 0.63
+    },
+    "post": {
+     "dx": 4,
+     "dy": -1,
+     "guete": 0.62
+    }
+   }
+  }
+ },
+ "uebersicht-a-s5": {
+  "kanten": {
+   "wiederkehr_3px": 0.307,
+   "wiederkehr_6px": 0.461,
+   "neue_kanten_6px": 0.602,
+   "zufall_3px": 0.214,
+   "zufall_6px": 0.322
+  },
+  "feld": {
+   "ausschnitte": 90,
+   "wiedergefunden": 0.789,
+   "guete_median": 0.54,
+   "versatz_median_px": 30.9,
+   "versatz_p90_px": 47.4,
+   "anteil_bis_5px": 0.044,
+   "ausgleich": {
+    "massstab_x": 0.9362,
+    "massstab_y": 0.9182,
+    "verschub_mitte_px": [
+     -3.9,
+     5.1
+    ],
+    "rest_median_px": 3.9,
+    "rest_p90_px": 15.3,
+    "matrix": [
+     [
+      0.93619,
+      0.0026,
+      45.97424
+     ],
+     [
+      -0.00067,
+      0.91819,
+      42.46439
+     ]
+    ]
+   }
+  },
+  "stil": {
+   "helligkeit": 199.8,
+   "saettigung": 51.7,
+   "dunkel_anteil": 0.026
+  },
+  "anker": {
+   "stall-1": {
+    "dx": -1,
+    "dy": -1,
+    "guete": 0.51
+   },
+   "stall-2": {
+    "dx": -1,
+    "dy": -1,
+    "guete": 0.51
+   },
+   "stall-3": {
+    "dx": -1,
+    "dy": -1,
+    "guete": 0.51
+   },
+   "labor-1": {
+    "dx": 28,
+    "dy": 17,
+    "guete": 0.55
+   },
+   "labor-2": {
+    "dx": 28,
+    "dy": 17,
+    "guete": 0.55
+   },
+   "labor-3": {
+    "dx": 28,
+    "dy": 17,
+    "guete": 0.55
+   },
+   "bruthaus-1": {
+    "dx": -18,
+    "dy": 22,
+    "guete": 0.5
+   },
+   "bruthaus-2": {
+    "dx": -18,
+    "dy": 22,
+    "guete": 0.5
+   },
+   "bruthaus-3": {
+    "dx": -18,
+    "dy": 22,
+    "guete": 0.5
+   },
+   "kontor-1": {
+    "dx": 17,
+    "dy": -4,
+    "guete": 0.49
+   },
+   "kontor-2": {
+    "dx": 17,
+    "dy": -4,
+    "guete": 0.49
+   },
+   "kontor-3": {
+    "dx": 17,
+    "dy": -4,
+    "guete": 0.49
+   },
+   "ausbau-stall": {
+    "dx": -55,
+    "dy": 15,
+    "guete": 0.28
+   },
+   "ausbau-labor": {
+    "dx": 14,
+    "dy": 8,
+    "guete": 0.66
+   },
+   "ausbau-bruthaus": {
+    "dx": -25,
+    "dy": 18,
+    "guete": 0.41
+   },
+   "ausbau-kontor": {
+    "dx": 1,
+    "dy": -1,
+    "guete": 0.5
+   },
+   "ausbau-sonnenwiese": {
+    "dx": -50,
+    "dy": -14,
+    "guete": 0.27
+   },
+   "frei-1": {
+    "dx": 5,
+    "dy": 30,
+    "guete": 0.5
+   },
+   "frei-2": {
+    "dx": -22,
+    "dy": 10,
+    "guete": 0.5
+   },
+   "wiese-1": {
+    "dx": -30,
+    "dy": -21,
+    "guete": 0.72
+   },
+   "wiese-2": {
+    "dx": -36,
+    "dy": -20,
+    "guete": 0.53
+   },
+   "wiese-3": {
+    "dx": -35,
+    "dy": -23,
+    "guete": 0.41
+   },
+   "wiese-4": {
+    "dx": -43,
+    "dy": -23,
+    "guete": 0.52
+   },
+   "sonnenwiese": {
+    "dx": -34,
+    "dy": -16,
+    "guete": 0.4
+   },
+   "liebling": {
+    "dx": -9,
+    "dy": -16,
+    "guete": 0.61
+   },
+   "post": {
+    "dx": 15,
+    "dy": 21,
+    "guete": 0.56
+   }
+  },
+  "niete_dunkel": false,
+  "verzogen": true,
+  "gerichtet": {
+   "kanten": {
+    "wiederkehr_3px": 0.621,
+    "wiederkehr_6px": 0.773,
+    "neue_kanten_6px": 0.341,
+    "zufall_3px": 0.222,
+    "zufall_6px": 0.34
+   },
+   "feld": {
+    "wiedergefunden": 0.856,
+    "versatz_median_px": 4.0,
+    "versatz_p90_px": 11.5,
+    "anteil_bis_3px": 0.367,
+    "anteil_bis_5px": 0.589
+   },
+   "anker": {
+    "stall-1": {
+     "dx": 15,
+     "dy": 12,
+     "guete": 0.5
+    },
+    "stall-2": {
+     "dx": 15,
+     "dy": 12,
+     "guete": 0.5
+    },
+    "stall-3": {
+     "dx": 15,
+     "dy": 12,
+     "guete": 0.5
+    },
+    "labor-1": {
+     "dx": 14,
+     "dy": 6,
+     "guete": 0.52
+    },
+    "labor-2": {
+     "dx": 14,
+     "dy": 6,
+     "guete": 0.52
+    },
+    "labor-3": {
+     "dx": 14,
+     "dy": 6,
+     "guete": 0.52
+    },
+    "bruthaus-1": {
+     "dx": 4,
+     "dy": 6,
+     "guete": 0.51
+    },
+    "bruthaus-2": {
+     "dx": 4,
+     "dy": 6,
+     "guete": 0.51
+    },
+    "bruthaus-3": {
+     "dx": 4,
+     "dy": 6,
+     "guete": 0.51
+    },
+    "kontor-1": {
+     "dx": 2,
+     "dy": 5,
+     "guete": 0.48
+    },
+    "kontor-2": {
+     "dx": 2,
+     "dy": 5,
+     "guete": 0.48
+    },
+    "kontor-3": {
+     "dx": 2,
+     "dy": 5,
+     "guete": 0.48
+    },
+    "ausbau-stall": {
+     "dx": 6,
+     "dy": -5,
+     "guete": 0.27
+    },
+    "ausbau-labor": {
+     "dx": -11,
+     "dy": -10,
+     "guete": 0.65
+    },
+    "ausbau-bruthaus": {
+     "dx": 2,
+     "dy": 1,
+     "guete": 0.41
+    },
+    "ausbau-kontor": {
+     "dx": 0,
+     "dy": 6,
+     "guete": 0.63
+    },
+    "ausbau-sonnenwiese": {
+     "dx": -5,
+     "dy": 0,
+     "guete": 0.31
+    },
+    "frei-1": {
+     "dx": 4,
+     "dy": 3,
+     "guete": 0.52
+    },
+    "frei-2": {
+     "dx": 8,
+     "dy": 6,
+     "guete": 0.52
+    },
+    "wiese-1": {
+     "dx": -4,
+     "dy": 0,
+     "guete": 0.68
+    },
+    "wiese-2": {
+     "dx": -3,
+     "dy": -1,
+     "guete": 0.67
+    },
+    "wiese-3": {
+     "dx": -3,
+     "dy": 0,
+     "guete": 0.53
+    },
+    "wiese-4": {
+     "dx": -4,
+     "dy": 1,
+     "guete": 0.53
+    },
+    "sonnenwiese": {
+     "dx": -3,
+     "dy": -1,
+     "guete": 0.55
+    },
+    "liebling": {
+     "dx": -7,
+     "dy": -4,
+     "guete": 0.54
+    },
+    "post": {
+     "dx": 5,
+     "dy": 5,
+     "guete": 0.59
+    }
+   }
+  }
+ },
+ "uebersicht-b-s2": {
+  "kanten": {
+   "wiederkehr_3px": 0.75,
+   "wiederkehr_6px": 0.935,
+   "neue_kanten_6px": 0.417,
+   "zufall_3px": 0.315,
+   "zufall_6px": 0.54
+  },
+  "feld": {
+   "ausschnitte": 90,
+   "wiedergefunden": 1.0,
+   "guete_median": 0.693,
+   "versatz_median_px": 3.0,
+   "versatz_p90_px": 6.0,
+   "anteil_bis_5px": 0.856,
+   "ausgleich": {
+    "massstab_x": 0.9913,
+    "massstab_y": 1.0,
+    "verschub_mitte_px": [
+     0.0,
+     0.0
+    ],
+    "rest_median_px": 0.2,
+    "rest_p90_px": 0.5,
+    "matrix": [
+     [
+      0.99133,
+      9e-05,
+      6.91669
+     ],
+     [
+      -0.0,
+      1.0,
+      0.0
+     ]
+    ]
+   }
+  },
+  "stil": {
+   "helligkeit": 143.7,
+   "saettigung": 105.2,
+   "dunkel_anteil": 0.295
+  },
+  "anker": {
+   "stall-1": {
+    "dx": -2,
+    "dy": 0,
+    "guete": 0.67
+   },
+   "stall-2": {
+    "dx": -2,
+    "dy": 0,
+    "guete": 0.67
+   },
+   "stall-3": {
+    "dx": -2,
+    "dy": 0,
+    "guete": 0.67
+   },
+   "labor-1": {
+    "dx": 3,
+    "dy": 0,
+    "guete": 0.66
+   },
+   "labor-2": {
+    "dx": 3,
+    "dy": 0,
+    "guete": 0.66
+   },
+   "labor-3": {
+    "dx": 3,
+    "dy": 0,
+    "guete": 0.66
+   },
+   "bruthaus-1": {
+    "dx": -2,
+    "dy": 0,
+    "guete": 0.64
+   },
+   "bruthaus-2": {
+    "dx": -2,
+    "dy": 0,
+    "guete": 0.64
+   },
+   "bruthaus-3": {
+    "dx": -2,
+    "dy": 0,
+    "guete": 0.64
+   },
+   "kontor-1": {
+    "dx": 2,
+    "dy": 0,
+    "guete": 0.64
+   },
+   "kontor-2": {
+    "dx": 2,
+    "dy": 0,
+    "guete": 0.64
+   },
+   "kontor-3": {
+    "dx": 2,
+    "dy": 0,
+    "guete": 0.64
+   },
+   "ausbau-stall": {
+    "dx": -4,
+    "dy": 0,
+    "guete": 0.68
+   },
+   "ausbau-labor": {
+    "dx": 4,
+    "dy": 0,
+    "guete": 0.56
+   },
+   "ausbau-bruthaus": {
+    "dx": -3,
+    "dy": 0,
+    "guete": 0.62
+   },
+   "ausbau-kontor": {
+    "dx": 0,
+    "dy": 0,
+    "guete": 0.54
+   },
+   "ausbau-sonnenwiese": {
+    "dx": -6,
+    "dy": 0,
+    "guete": 0.78
+   },
+   "frei-1": {
+    "dx": 0,
+    "dy": 0,
+    "guete": 0.71
+   },
+   "frei-2": {
+    "dx": -3,
+    "dy": 0,
+    "guete": 0.65
+   },
+   "wiese-1": {
+    "dx": -3,
+    "dy": 0,
+    "guete": 0.6
+   },
+   "wiese-2": {
+    "dx": -5,
+    "dy": 0,
+    "guete": 0.75
+   },
+   "wiese-3": {
+    "dx": -4,
+    "dy": 0,
+    "guete": 0.78
+   },
+   "wiese-4": {
+    "dx": -5,
+    "dy": 0,
+    "guete": 0.76
+   },
+   "sonnenwiese": {
+    "dx": -4,
+    "dy": 0,
+    "guete": 0.77
+   },
+   "liebling": {
+    "dx": -1,
+    "dy": 0,
+    "guete": 0.61
+   },
+   "post": {
+    "dx": 2,
+    "dy": 0,
+    "guete": 0.76
+   }
+  },
+  "niete_dunkel": true,
+  "verzogen": false,
+  "gerichtet": {
+   "kanten": {
+    "wiederkehr_3px": 0.85,
+    "wiederkehr_6px": 0.945,
+    "neue_kanten_6px": 0.408,
+    "zufall_3px": 0.324,
+    "zufall_6px": 0.548
+   },
+   "feld": {
+    "wiedergefunden": 1.0,
+    "versatz_median_px": 0.0,
+    "versatz_p90_px": 0.0,
+    "anteil_bis_3px": 1.0,
+    "anteil_bis_5px": 1.0
+   },
+   "anker": {
+    "stall-1": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.67
+    },
+    "stall-2": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.67
+    },
+    "stall-3": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.67
+    },
+    "labor-1": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.66
+    },
+    "labor-2": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.66
+    },
+    "labor-3": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.66
+    },
+    "bruthaus-1": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.64
+    },
+    "bruthaus-2": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.64
+    },
+    "bruthaus-3": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.64
+    },
+    "kontor-1": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.64
+    },
+    "kontor-2": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.64
+    },
+    "kontor-3": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.64
+    },
+    "ausbau-stall": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.68
+    },
+    "ausbau-labor": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.56
+    },
+    "ausbau-bruthaus": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.62
+    },
+    "ausbau-kontor": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.55
+    },
+    "ausbau-sonnenwiese": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.8
+    },
+    "frei-1": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.72
+    },
+    "frei-2": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.65
+    },
+    "wiese-1": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.6
+    },
+    "wiese-2": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.76
+    },
+    "wiese-3": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.79
+    },
+    "wiese-4": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.76
+    },
+    "sonnenwiese": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.78
+    },
+    "liebling": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.63
+    },
+    "post": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.76
+    }
+   }
+  }
+ },
+ "uebersicht-b-s3": {
+  "kanten": {
+   "wiederkehr_3px": 0.665,
+   "wiederkehr_6px": 0.765,
+   "neue_kanten_6px": 0.246,
+   "zufall_3px": 0.229,
+   "zufall_6px": 0.346
+  },
+  "feld": {
+   "ausschnitte": 90,
+   "wiedergefunden": 0.978,
+   "guete_median": 0.745,
+   "versatz_median_px": 2.2,
+   "versatz_p90_px": 3.6,
+   "anteil_bis_5px": 0.967,
+   "ausgleich": {
+    "massstab_x": 0.9991,
+    "massstab_y": 0.9965,
+    "verschub_mitte_px": [
+     -1.4,
+     1.7
+    ],
+    "rest_median_px": 0.5,
+    "rest_p90_px": 1.0,
+    "matrix": [
+     [
+      0.99913,
+      0.00078,
+      -1.01087
+     ],
+     [
+      5e-05,
+      0.99645,
+      3.23734
+     ]
+    ]
+   }
+  },
+  "stil": {
+   "helligkeit": 226.9,
+   "saettigung": 26.6,
+   "dunkel_anteil": 0.002
+  },
+  "anker": {
+   "stall-1": {
+    "dx": -1,
+    "dy": 1,
+    "guete": 0.75
+   },
+   "stall-2": {
+    "dx": -1,
+    "dy": 1,
+    "guete": 0.75
+   },
+   "stall-3": {
+    "dx": -1,
+    "dy": 1,
+    "guete": 0.75
+   },
+   "labor-1": {
+    "dx": -1,
+    "dy": 2,
+    "guete": 0.82
+   },
+   "labor-2": {
+    "dx": -1,
+    "dy": 2,
+    "guete": 0.82
+   },
+   "labor-3": {
+    "dx": -1,
+    "dy": 2,
+    "guete": 0.82
+   },
+   "bruthaus-1": {
+    "dx": -1,
+    "dy": 2,
+    "guete": 0.76
+   },
+   "bruthaus-2": {
+    "dx": -1,
+    "dy": 2,
+    "guete": 0.76
+   },
+   "bruthaus-3": {
+    "dx": -1,
+    "dy": 2,
+    "guete": 0.76
+   },
+   "kontor-1": {
+    "dx": -1,
+    "dy": 2,
+    "guete": 0.85
+   },
+   "kontor-2": {
+    "dx": -1,
+    "dy": 2,
+    "guete": 0.85
+   },
+   "kontor-3": {
+    "dx": -1,
+    "dy": 2,
+    "guete": 0.85
+   },
+   "ausbau-stall": {
+    "dx": 0,
+    "dy": 0,
+    "guete": 0.36
+   },
+   "ausbau-labor": {
+    "dx": -2,
+    "dy": 2,
+    "guete": 0.71
+   },
+   "ausbau-bruthaus": {
+    "dx": -2,
+    "dy": 1,
+    "guete": 0.83
+   },
+   "ausbau-kontor": {
+    "dx": -1,
+    "dy": 1,
+    "guete": 0.74
+   },
+   "ausbau-sonnenwiese": {
+    "dx": -1,
+    "dy": 1,
+    "guete": 0.52
+   },
+   "frei-1": {
+    "dx": -2,
+    "dy": 3,
+    "guete": 0.78
+   },
+   "frei-2": {
+    "dx": -1,
+    "dy": 2,
+    "guete": 0.74
+   },
+   "wiese-1": {
+    "dx": -2,
+    "dy": 1,
+    "guete": 0.9
+   },
+   "wiese-2": {
+    "dx": -2,
+    "dy": 1,
+    "guete": 0.78
+   },
+   "wiese-3": {
+    "dx": -2,
+    "dy": 1,
+    "guete": 0.67
+   },
+   "wiese-4": {
+    "dx": -2,
+    "dy": 1,
+    "guete": 0.71
+   },
+   "sonnenwiese": {
+    "dx": -2,
+    "dy": 1,
+    "guete": 0.75
+   },
+   "liebling": {
+    "dx": -30,
+    "dy": -39,
+    "guete": 0.62
+   },
+   "post": {
+    "dx": -1,
+    "dy": 2,
+    "guete": 0.77
+   }
+  },
+  "niete_dunkel": false,
+  "verzogen": false,
+  "gerichtet": {
+   "kanten": {
+    "wiederkehr_3px": 0.682,
+    "wiederkehr_6px": 0.768,
+    "neue_kanten_6px": 0.243,
+    "zufall_3px": 0.234,
+    "zufall_6px": 0.349
+   },
+   "feld": {
+    "wiedergefunden": 0.978,
+    "versatz_median_px": 0.0,
+    "versatz_p90_px": 1.1,
+    "anteil_bis_3px": 0.956,
+    "anteil_bis_5px": 0.956
+   },
+   "anker": {
+    "stall-1": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.75
+    },
+    "stall-2": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.75
+    },
+    "stall-3": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.75
+    },
+    "labor-1": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.82
+    },
+    "labor-2": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.82
+    },
+    "labor-3": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.82
+    },
+    "bruthaus-1": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.76
+    },
+    "bruthaus-2": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.76
+    },
+    "bruthaus-3": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.76
+    },
+    "kontor-1": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.85
+    },
+    "kontor-2": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.85
+    },
+    "kontor-3": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.85
+    },
+    "ausbau-stall": {
+     "dx": 1,
+     "dy": -1,
+     "guete": 0.36
+    },
+    "ausbau-labor": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.71
+    },
+    "ausbau-bruthaus": {
+     "dx": 0,
+     "dy": -1,
+     "guete": 0.83
+    },
+    "ausbau-kontor": {
+     "dx": 0,
+     "dy": -1,
+     "guete": 0.75
+    },
+    "ausbau-sonnenwiese": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.53
+    },
+    "frei-1": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.77
+    },
+    "frei-2": {
+     "dx": 1,
+     "dy": 0,
+     "guete": 0.74
+    },
+    "wiese-1": {
+     "dx": -1,
+     "dy": 0,
+     "guete": 0.89
+    },
+    "wiese-2": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.78
+    },
+    "wiese-3": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.67
+    },
+    "wiese-4": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.71
+    },
+    "sonnenwiese": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.75
+    },
+    "liebling": {
+     "dx": 0,
+     "dy": 1,
+     "guete": 0.59
+    },
+    "post": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.78
+    }
+   }
+  }
+ },
+ "uebersicht-c-s2": {
+  "kanten": {
+   "wiederkehr_3px": 0.761,
+   "wiederkehr_6px": 0.94,
+   "neue_kanten_6px": 0.396,
+   "zufall_3px": 0.309,
+   "zufall_6px": 0.528
+  },
+  "feld": {
+   "ausschnitte": 90,
+   "wiedergefunden": 1.0,
+   "guete_median": 0.707,
+   "versatz_median_px": 3.0,
+   "versatz_p90_px": 6.0,
+   "anteil_bis_5px": 0.856,
+   "ausgleich": {
+    "massstab_x": 0.9914,
+    "massstab_y": 1.0,
+    "verschub_mitte_px": [
+     0.0,
+     0.0
+    ],
+    "rest_median_px": 0.2,
+    "rest_p90_px": 0.5,
+    "matrix": [
+     [
+      0.99135,
+      0.00012,
+      6.8741
+     ],
+     [
+      -0.0,
+      1.0,
+      0.0
+     ]
+    ]
+   }
+  },
+  "stil": {
+   "helligkeit": 146.5,
+   "saettigung": 119.6,
+   "dunkel_anteil": 0.273
+  },
+  "anker": {
+   "stall-1": {
+    "dx": -2,
+    "dy": 0,
+    "guete": 0.69
+   },
+   "stall-2": {
+    "dx": -2,
+    "dy": 0,
+    "guete": 0.69
+   },
+   "stall-3": {
+    "dx": -2,
+    "dy": 0,
+    "guete": 0.69
+   },
+   "labor-1": {
+    "dx": 3,
+    "dy": 0,
+    "guete": 0.68
+   },
+   "labor-2": {
+    "dx": 3,
+    "dy": 0,
+    "guete": 0.68
+   },
+   "labor-3": {
+    "dx": 3,
+    "dy": 0,
+    "guete": 0.68
+   },
+   "bruthaus-1": {
+    "dx": -2,
+    "dy": 0,
+    "guete": 0.66
+   },
+   "bruthaus-2": {
+    "dx": -2,
+    "dy": 0,
+    "guete": 0.66
+   },
+   "bruthaus-3": {
+    "dx": -2,
+    "dy": 0,
+    "guete": 0.66
+   },
+   "kontor-1": {
+    "dx": 2,
+    "dy": 0,
+    "guete": 0.66
+   },
+   "kontor-2": {
+    "dx": 2,
+    "dy": 0,
+    "guete": 0.66
+   },
+   "kontor-3": {
+    "dx": 2,
+    "dy": 0,
+    "guete": 0.66
+   },
+   "ausbau-stall": {
+    "dx": -4,
+    "dy": 0,
+    "guete": 0.7
+   },
+   "ausbau-labor": {
+    "dx": 4,
+    "dy": 0,
+    "guete": 0.58
+   },
+   "ausbau-bruthaus": {
+    "dx": -3,
+    "dy": 0,
+    "guete": 0.64
+   },
+   "ausbau-kontor": {
+    "dx": 0,
+    "dy": 0,
+    "guete": 0.56
+   },
+   "ausbau-sonnenwiese": {
+    "dx": -6,
+    "dy": 0,
+    "guete": 0.8
+   },
+   "frei-1": {
+    "dx": 0,
+    "dy": 0,
+    "guete": 0.72
+   },
+   "frei-2": {
+    "dx": -3,
+    "dy": 0,
+    "guete": 0.66
+   },
+   "wiese-1": {
+    "dx": -3,
+    "dy": 0,
+    "guete": 0.63
+   },
+   "wiese-2": {
+    "dx": -5,
+    "dy": 0,
+    "guete": 0.76
+   },
+   "wiese-3": {
+    "dx": -4,
+    "dy": 0,
+    "guete": 0.78
+   },
+   "wiese-4": {
+    "dx": -5,
+    "dy": 0,
+    "guete": 0.76
+   },
+   "sonnenwiese": {
+    "dx": -4,
+    "dy": 0,
+    "guete": 0.78
+   },
+   "liebling": {
+    "dx": -1,
+    "dy": 0,
+    "guete": 0.63
+   },
+   "post": {
+    "dx": 2,
+    "dy": 0,
+    "guete": 0.76
+   }
+  },
+  "niete_dunkel": true,
+  "verzogen": false,
+  "gerichtet": {
+   "kanten": {
+    "wiederkehr_3px": 0.859,
+    "wiederkehr_6px": 0.949,
+    "neue_kanten_6px": 0.386,
+    "zufall_3px": 0.319,
+    "zufall_6px": 0.538
+   },
+   "feld": {
+    "wiedergefunden": 1.0,
+    "versatz_median_px": 0.0,
+    "versatz_p90_px": 0.0,
+    "anteil_bis_3px": 1.0,
+    "anteil_bis_5px": 1.0
+   },
+   "anker": {
+    "stall-1": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.69
+    },
+    "stall-2": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.69
+    },
+    "stall-3": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.69
+    },
+    "labor-1": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.67
+    },
+    "labor-2": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.67
+    },
+    "labor-3": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.67
+    },
+    "bruthaus-1": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.66
+    },
+    "bruthaus-2": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.66
+    },
+    "bruthaus-3": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.66
+    },
+    "kontor-1": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.66
+    },
+    "kontor-2": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.66
+    },
+    "kontor-3": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.66
+    },
+    "ausbau-stall": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.7
+    },
+    "ausbau-labor": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.58
+    },
+    "ausbau-bruthaus": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.64
+    },
+    "ausbau-kontor": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.57
+    },
+    "ausbau-sonnenwiese": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.81
+    },
+    "frei-1": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.72
+    },
+    "frei-2": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.66
+    },
+    "wiese-1": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.63
+    },
+    "wiese-2": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.77
+    },
+    "wiese-3": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.79
+    },
+    "wiese-4": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.77
+    },
+    "sonnenwiese": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.8
+    },
+    "liebling": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.64
+    },
+    "post": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.77
+    }
+   }
+  }
+ },
+ "uebersicht-c-s3": {
+  "kanten": {
+   "wiederkehr_3px": 0.695,
+   "wiederkehr_6px": 0.814,
+   "neue_kanten_6px": 0.224,
+   "zufall_3px": 0.229,
+   "zufall_6px": 0.346
+  },
+  "feld": {
+   "ausschnitte": 90,
+   "wiedergefunden": 1.0,
+   "guete_median": 0.77,
+   "versatz_median_px": 3.6,
+   "versatz_p90_px": 5.0,
+   "anteil_bis_5px": 0.911,
+   "ausgleich": {
+    "massstab_x": 0.9979,
+    "massstab_y": 0.9964,
+    "verschub_mitte_px": [
+     -2.0,
+     2.6
+    ],
+    "rest_median_px": 0.5,
+    "rest_p90_px": 1.1,
+    "matrix": [
+     [
+      0.99787,
+      0.00163,
+      -1.07373
+     ],
+     [
+      -5e-05,
+      0.99639,
+      4.29831
+     ]
+    ]
+   }
+  },
+  "stil": {
+   "helligkeit": 205.5,
+   "saettigung": 62.2,
+   "dunkel_anteil": 0.022
+  },
+  "anker": {
+   "stall-1": {
+    "dx": -2,
+    "dy": 2,
+    "guete": 0.8
+   },
+   "stall-2": {
+    "dx": -2,
+    "dy": 2,
+    "guete": 0.8
+   },
+   "stall-3": {
+    "dx": -2,
+    "dy": 2,
+    "guete": 0.8
+   },
+   "labor-1": {
+    "dx": -1,
+    "dy": 3,
+    "guete": 0.83
+   },
+   "labor-2": {
+    "dx": -1,
+    "dy": 3,
+    "guete": 0.83
+   },
+   "labor-3": {
+    "dx": -1,
+    "dy": 3,
+    "guete": 0.83
+   },
+   "bruthaus-1": {
+    "dx": -3,
+    "dy": 3,
+    "guete": 0.77
+   },
+   "bruthaus-2": {
+    "dx": -3,
+    "dy": 3,
+    "guete": 0.77
+   },
+   "bruthaus-3": {
+    "dx": -3,
+    "dy": 3,
+    "guete": 0.77
+   },
+   "kontor-1": {
+    "dx": -1,
+    "dy": 2,
+    "guete": 0.87
+   },
+   "kontor-2": {
+    "dx": -1,
+    "dy": 2,
+    "guete": 0.87
+   },
+   "kontor-3": {
+    "dx": -1,
+    "dy": 2,
+    "guete": 0.87
+   },
+   "ausbau-stall": {
+    "dx": 17,
+    "dy": -38,
+    "guete": 0.33
+   },
+   "ausbau-labor": {
+    "dx": -1,
+    "dy": 4,
+    "guete": 0.74
+   },
+   "ausbau-bruthaus": {
+    "dx": -3,
+    "dy": 3,
+    "guete": 0.82
+   },
+   "ausbau-kontor": {
+    "dx": -1,
+    "dy": 2,
+    "guete": 0.78
+   },
+   "ausbau-sonnenwiese": {
+    "dx": -3,
+    "dy": 2,
+    "guete": 0.61
+   },
+   "frei-1": {
+    "dx": -2,
+    "dy": 4,
+    "guete": 0.81
+   },
+   "frei-2": {
+    "dx": -2,
+    "dy": 3,
+    "guete": 0.76
+   },
+   "wiese-1": {
+    "dx": -3,
+    "dy": 2,
+    "guete": 0.9
+   },
+   "wiese-2": {
+    "dx": -3,
+    "dy": 2,
+    "guete": 0.81
+   },
+   "wiese-3": {
+    "dx": -3,
+    "dy": 2,
+    "guete": 0.74
+   },
+   "wiese-4": {
+    "dx": -3,
+    "dy": 2,
+    "guete": 0.73
+   },
+   "sonnenwiese": {
+    "dx": -3,
+    "dy": 2,
+    "guete": 0.77
+   },
+   "liebling": {
+    "dx": -31,
+    "dy": -37,
+    "guete": 0.56
+   },
+   "post": {
+    "dx": -1,
+    "dy": 3,
+    "guete": 0.82
+   }
+  },
+  "niete_dunkel": false,
+  "verzogen": false,
+  "gerichtet": {
+   "kanten": {
+    "wiederkehr_3px": 0.74,
+    "wiederkehr_6px": 0.82,
+    "neue_kanten_6px": 0.22,
+    "zufall_3px": 0.231,
+    "zufall_6px": 0.35
+   },
+   "feld": {
+    "wiedergefunden": 1.0,
+    "versatz_median_px": 0.0,
+    "versatz_p90_px": 1.0,
+    "anteil_bis_3px": 1.0,
+    "anteil_bis_5px": 1.0
+   },
+   "anker": {
+    "stall-1": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.79
+    },
+    "stall-2": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.79
+    },
+    "stall-3": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.79
+    },
+    "labor-1": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.83
+    },
+    "labor-2": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.83
+    },
+    "labor-3": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.83
+    },
+    "bruthaus-1": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.77
+    },
+    "bruthaus-2": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.77
+    },
+    "bruthaus-3": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.77
+    },
+    "kontor-1": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.87
+    },
+    "kontor-2": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.87
+    },
+    "kontor-3": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.87
+    },
+    "ausbau-stall": {
+     "dx": 2,
+     "dy": -1,
+     "guete": 0.3
+    },
+    "ausbau-labor": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.74
+    },
+    "ausbau-bruthaus": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.82
+    },
+    "ausbau-kontor": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.78
+    },
+    "ausbau-sonnenwiese": {
+     "dx": 1,
+     "dy": 0,
+     "guete": 0.61
+    },
+    "frei-1": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.82
+    },
+    "frei-2": {
+     "dx": 1,
+     "dy": 0,
+     "guete": 0.77
+    },
+    "wiese-1": {
+     "dx": -1,
+     "dy": 0,
+     "guete": 0.89
+    },
+    "wiese-2": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.82
+    },
+    "wiese-3": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.74
+    },
+    "wiese-4": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.73
+    },
+    "sonnenwiese": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.77
+    },
+    "liebling": {
+     "dx": -1,
+     "dy": 0,
+     "guete": 0.54
+    },
+    "post": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.83
+    }
+   }
+  }
+ },
+ "uebersicht-c-s4": {
+  "kanten": {
+   "wiederkehr_3px": 0.754,
+   "wiederkehr_6px": 0.872,
+   "neue_kanten_6px": 0.177,
+   "zufall_3px": 0.221,
+   "zufall_6px": 0.334
+  },
+  "feld": {
+   "ausschnitte": 90,
+   "wiedergefunden": 1.0,
+   "guete_median": 0.812,
+   "versatz_median_px": 3.2,
+   "versatz_p90_px": 5.0,
+   "anteil_bis_5px": 0.922,
+   "ausgleich": {
+    "massstab_x": 0.9971,
+    "massstab_y": 0.9905,
+    "verschub_mitte_px": [
+     -1.5,
+     1.3
+    ],
+    "rest_median_px": 0.4,
+    "rest_p90_px": 1.0,
+    "matrix": [
+     [
+      0.99713,
+      0.00019,
+      0.74988
+     ],
+     [
+      1e-05,
+      0.99049,
+      5.59153
+     ]
+    ]
+   }
+  },
+  "stil": {
+   "helligkeit": 191.0,
+   "saettigung": 70.3,
+   "dunkel_anteil": 0.055
+  },
+  "anker": {
+   "stall-1": {
+    "dx": -2,
+    "dy": 0,
+    "guete": 0.83
+   },
+   "stall-2": {
+    "dx": -2,
+    "dy": 0,
+    "guete": 0.83
+   },
+   "stall-3": {
+    "dx": -2,
+    "dy": 0,
+    "guete": 0.83
+   },
+   "labor-1": {
+    "dx": 0,
+    "dy": 2,
+    "guete": 0.83
+   },
+   "labor-2": {
+    "dx": 0,
+    "dy": 2,
+    "guete": 0.83
+   },
+   "labor-3": {
+    "dx": 0,
+    "dy": 2,
+    "guete": 0.83
+   },
+   "bruthaus-1": {
+    "dx": -2,
+    "dy": 3,
+    "guete": 0.8
+   },
+   "bruthaus-2": {
+    "dx": -2,
+    "dy": 3,
+    "guete": 0.8
+   },
+   "bruthaus-3": {
+    "dx": -2,
+    "dy": 3,
+    "guete": 0.8
+   },
+   "kontor-1": {
+    "dx": -1,
+    "dy": 0,
+    "guete": 0.86
+   },
+   "kontor-2": {
+    "dx": -1,
+    "dy": 0,
+    "guete": 0.86
+   },
+   "kontor-3": {
+    "dx": -1,
+    "dy": 0,
+    "guete": 0.86
+   },
+   "ausbau-stall": {
+    "dx": -2,
+    "dy": -2,
+    "guete": 0.38
+   },
+   "ausbau-labor": {
+    "dx": 0,
+    "dy": 3,
+    "guete": 0.64
+   },
+   "ausbau-bruthaus": {
+    "dx": -2,
+    "dy": 2,
+    "guete": 0.85
+   },
+   "ausbau-kontor": {
+    "dx": -1,
+    "dy": 0,
+    "guete": 0.83
+   },
+   "ausbau-sonnenwiese": {
+    "dx": -3,
+    "dy": -1,
+    "guete": 0.68
+   },
+   "frei-1": {
+    "dx": -1,
+    "dy": 4,
+    "guete": 0.83
+   },
+   "frei-2": {
+    "dx": -2,
+    "dy": 2,
+    "guete": 0.78
+   },
+   "wiese-1": {
+    "dx": -3,
+    "dy": -2,
+    "guete": 0.9
+   },
+   "wiese-2": {
+    "dx": -3,
+    "dy": -2,
+    "guete": 0.84
+   },
+   "wiese-3": {
+    "dx": -3,
+    "dy": -2,
+    "guete": 0.79
+   },
+   "wiese-4": {
+    "dx": -3,
+    "dy": -2,
+    "guete": 0.78
+   },
+   "sonnenwiese": {
+    "dx": -3,
+    "dy": -1,
+    "guete": 0.81
+   },
+   "liebling": {
+    "dx": -1,
+    "dy": -2,
+    "guete": 0.57
+   },
+   "post": {
+    "dx": -1,
+    "dy": 3,
+    "guete": 0.79
+   }
+  },
+  "niete_dunkel": false,
+  "verzogen": false,
+  "gerichtet": {
+   "kanten": {
+    "wiederkehr_3px": 0.816,
+    "wiederkehr_6px": 0.885,
+    "neue_kanten_6px": 0.174,
+    "zufall_3px": 0.227,
+    "zufall_6px": 0.341
+   },
+   "feld": {
+    "wiedergefunden": 1.0,
+    "versatz_median_px": 0.0,
+    "versatz_p90_px": 0.1,
+    "anteil_bis_3px": 1.0,
+    "anteil_bis_5px": 1.0
+   },
+   "anker": {
+    "stall-1": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.83
+    },
+    "stall-2": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.83
+    },
+    "stall-3": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.83
+    },
+    "labor-1": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.83
+    },
+    "labor-2": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.83
+    },
+    "labor-3": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.83
+    },
+    "bruthaus-1": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.8
+    },
+    "bruthaus-2": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.8
+    },
+    "bruthaus-3": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.8
+    },
+    "kontor-1": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.86
+    },
+    "kontor-2": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.86
+    },
+    "kontor-3": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.86
+    },
+    "ausbau-stall": {
+     "dx": 1,
+     "dy": -1,
+     "guete": 0.38
+    },
+    "ausbau-labor": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.67
+    },
+    "ausbau-bruthaus": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.85
+    },
+    "ausbau-kontor": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.83
+    },
+    "ausbau-sonnenwiese": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.69
+    },
+    "frei-1": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.84
+    },
+    "frei-2": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.77
+    },
+    "wiese-1": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.89
+    },
+    "wiese-2": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.83
+    },
+    "wiese-3": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.78
+    },
+    "wiese-4": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.77
+    },
+    "sonnenwiese": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.79
+    },
+    "liebling": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.56
+    },
+    "post": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.79
+    }
+   }
+  }
+ },
+ "uebersicht-c-s5": {
+  "kanten": {
+   "wiederkehr_3px": 0.743,
+   "wiederkehr_6px": 0.867,
+   "neue_kanten_6px": 0.178,
+   "zufall_3px": 0.223,
+   "zufall_6px": 0.338
+  },
+  "feld": {
+   "ausschnitte": 90,
+   "wiedergefunden": 1.0,
+   "guete_median": 0.773,
+   "versatz_median_px": 3.1,
+   "versatz_p90_px": 6.1,
+   "anteil_bis_5px": 0.778,
+   "ausgleich": {
+    "massstab_x": 0.998,
+    "massstab_y": 0.9894,
+    "verschub_mitte_px": [
+     -1.5,
+     1.9
+    ],
+    "rest_median_px": 0.6,
+    "rest_p90_px": 1.0,
+    "matrix": [
+     [
+      0.99796,
+      8e-05,
+      0.14209
+     ],
+     [
+      -8e-05,
+      0.98943,
+      6.71376
+     ]
+    ]
+   }
+  },
+  "stil": {
+   "helligkeit": 197.3,
+   "saettigung": 54.7,
+   "dunkel_anteil": 0.032
+  },
+  "anker": {
+   "stall-1": {
+    "dx": -2,
+    "dy": 0,
+    "guete": 0.79
+   },
+   "stall-2": {
+    "dx": -2,
+    "dy": 0,
+    "guete": 0.79
+   },
+   "stall-3": {
+    "dx": -2,
+    "dy": 0,
+    "guete": 0.79
+   },
+   "labor-1": {
+    "dx": -1,
+    "dy": 3,
+    "guete": 0.77
+   },
+   "labor-2": {
+    "dx": -1,
+    "dy": 3,
+    "guete": 0.77
+   },
+   "labor-3": {
+    "dx": -1,
+    "dy": 3,
+    "guete": 0.77
+   },
+   "bruthaus-1": {
+    "dx": -2,
+    "dy": 3,
+    "guete": 0.75
+   },
+   "bruthaus-2": {
+    "dx": -2,
+    "dy": 3,
+    "guete": 0.75
+   },
+   "bruthaus-3": {
+    "dx": -2,
+    "dy": 3,
+    "guete": 0.75
+   },
+   "kontor-1": {
+    "dx": -1,
+    "dy": 1,
+    "guete": 0.86
+   },
+   "kontor-2": {
+    "dx": -1,
+    "dy": 1,
+    "guete": 0.86
+   },
+   "kontor-3": {
+    "dx": -1,
+    "dy": 1,
+    "guete": 0.86
+   },
+   "ausbau-stall": {
+    "dx": 17,
+    "dy": -41,
+    "guete": 0.34
+   },
+   "ausbau-labor": {
+    "dx": -1,
+    "dy": 3,
+    "guete": 0.66
+   },
+   "ausbau-bruthaus": {
+    "dx": -3,
+    "dy": 3,
+    "guete": 0.79
+   },
+   "ausbau-kontor": {
+    "dx": 0,
+    "dy": 1,
+    "guete": 0.77
+   },
+   "ausbau-sonnenwiese": {
+    "dx": -3,
+    "dy": -1,
+    "guete": 0.6
+   },
+   "frei-1": {
+    "dx": -1,
+    "dy": 4,
+    "guete": 0.81
+   },
+   "frei-2": {
+    "dx": -3,
+    "dy": 2,
+    "guete": 0.78
+   },
+   "wiese-1": {
+    "dx": -3,
+    "dy": -1,
+    "guete": 0.88
+   },
+   "wiese-2": {
+    "dx": -2,
+    "dy": -1,
+    "guete": 0.8
+   },
+   "wiese-3": {
+    "dx": -3,
+    "dy": -1,
+    "guete": 0.77
+   },
+   "wiese-4": {
+    "dx": -2,
+    "dy": -1,
+    "guete": 0.74
+   },
+   "sonnenwiese": {
+    "dx": -3,
+    "dy": -1,
+    "guete": 0.7
+   },
+   "liebling": {
+    "dx": -33,
+    "dy": -42,
+    "guete": 0.51
+   },
+   "post": {
+    "dx": -1,
+    "dy": 4,
+    "guete": 0.75
+   }
+  },
+  "niete_dunkel": false,
+  "verzogen": false,
+  "gerichtet": {
+   "kanten": {
+    "wiederkehr_3px": 0.802,
+    "wiederkehr_6px": 0.883,
+    "neue_kanten_6px": 0.17,
+    "zufall_3px": 0.226,
+    "zufall_6px": 0.344
+   },
+   "feld": {
+    "wiedergefunden": 1.0,
+    "versatz_median_px": 0.0,
+    "versatz_p90_px": 1.0,
+    "anteil_bis_3px": 0.989,
+    "anteil_bis_5px": 1.0
+   },
+   "anker": {
+    "stall-1": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.79
+    },
+    "stall-2": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.79
+    },
+    "stall-3": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.79
+    },
+    "labor-1": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.77
+    },
+    "labor-2": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.77
+    },
+    "labor-3": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.77
+    },
+    "bruthaus-1": {
+     "dx": -1,
+     "dy": 0,
+     "guete": 0.75
+    },
+    "bruthaus-2": {
+     "dx": -1,
+     "dy": 0,
+     "guete": 0.75
+    },
+    "bruthaus-3": {
+     "dx": -1,
+     "dy": 0,
+     "guete": 0.75
+    },
+    "kontor-1": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.85
+    },
+    "kontor-2": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.85
+    },
+    "kontor-3": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.85
+    },
+    "ausbau-stall": {
+     "dx": 8,
+     "dy": -15,
+     "guete": 0.24
+    },
+    "ausbau-labor": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.66
+    },
+    "ausbau-bruthaus": {
+     "dx": 0,
+     "dy": -1,
+     "guete": 0.78
+    },
+    "ausbau-kontor": {
+     "dx": 1,
+     "dy": 0,
+     "guete": 0.77
+    },
+    "ausbau-sonnenwiese": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.6
+    },
+    "frei-1": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.8
+    },
+    "frei-2": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.78
+    },
+    "wiese-1": {
+     "dx": -1,
+     "dy": 0,
+     "guete": 0.87
+    },
+    "wiese-2": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.81
+    },
+    "wiese-3": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.75
+    },
+    "wiese-4": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.73
+    },
+    "sonnenwiese": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.71
+    },
+    "liebling": {
+     "dx": -12,
+     "dy": -4,
+     "guete": 0.38
+    },
+    "post": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.76
+    }
+   }
+  }
+ },
+ "uebersicht-c-s6": {
+  "kanten": {
+   "wiederkehr_3px": 0.779,
+   "wiederkehr_6px": 0.886,
+   "neue_kanten_6px": 0.162,
+   "zufall_3px": 0.224,
+   "zufall_6px": 0.341
+  },
+  "feld": {
+   "ausschnitte": 90,
+   "wiedergefunden": 1.0,
+   "guete_median": 0.776,
+   "versatz_median_px": 3.2,
+   "versatz_p90_px": 4.1,
+   "anteil_bis_5px": 0.989,
+   "ausgleich": {
+    "massstab_x": 0.9998,
+    "massstab_y": 0.9978,
+    "verschub_mitte_px": [
+     -1.0,
+     2.8
+    ],
+    "rest_median_px": 0.5,
+    "rest_p90_px": 1.2,
+    "matrix": [
+     [
+      0.99983,
+      0.00037,
+      -1.02361
+     ],
+     [
+      -9e-05,
+      0.99784,
+      3.80117
+     ]
+    ]
+   }
+  },
+  "stil": {
+   "helligkeit": 191.7,
+   "saettigung": 75.4,
+   "dunkel_anteil": 0.046
+  },
+  "anker": {
+   "stall-1": {
+    "dx": -1,
+    "dy": 3,
+    "guete": 0.77
+   },
+   "stall-2": {
+    "dx": -1,
+    "dy": 3,
+    "guete": 0.77
+   },
+   "stall-3": {
+    "dx": -1,
+    "dy": 3,
+    "guete": 0.77
+   },
+   "labor-1": {
+    "dx": -1,
+    "dy": 3,
+    "guete": 0.8
+   },
+   "labor-2": {
+    "dx": -1,
+    "dy": 3,
+    "guete": 0.8
+   },
+   "labor-3": {
+    "dx": -1,
+    "dy": 3,
+    "guete": 0.8
+   },
+   "bruthaus-1": {
+    "dx": -1,
+    "dy": 3,
+    "guete": 0.78
+   },
+   "bruthaus-2": {
+    "dx": -1,
+    "dy": 3,
+    "guete": 0.78
+   },
+   "bruthaus-3": {
+    "dx": -1,
+    "dy": 3,
+    "guete": 0.78
+   },
+   "kontor-1": {
+    "dx": -1,
+    "dy": 2,
+    "guete": 0.83
+   },
+   "kontor-2": {
+    "dx": -1,
+    "dy": 2,
+    "guete": 0.83
+   },
+   "kontor-3": {
+    "dx": -1,
+    "dy": 2,
+    "guete": 0.83
+   },
+   "ausbau-stall": {
+    "dx": 18,
+    "dy": -39,
+    "guete": 0.31
+   },
+   "ausbau-labor": {
+    "dx": 0,
+    "dy": 3,
+    "guete": 0.64
+   },
+   "ausbau-bruthaus": {
+    "dx": -1,
+    "dy": 2,
+    "guete": 0.83
+   },
+   "ausbau-kontor": {
+    "dx": -1,
+    "dy": 3,
+    "guete": 0.78
+   },
+   "ausbau-sonnenwiese": {
+    "dx": -1,
+    "dy": 3,
+    "guete": 0.61
+   },
+   "frei-1": {
+    "dx": -1,
+    "dy": 3,
+    "guete": 0.79
+   },
+   "frei-2": {
+    "dx": -1,
+    "dy": 2,
+    "guete": 0.77
+   },
+   "wiese-1": {
+    "dx": -1,
+    "dy": 2,
+    "guete": 0.86
+   },
+   "wiese-2": {
+    "dx": -1,
+    "dy": 2,
+    "guete": 0.78
+   },
+   "wiese-3": {
+    "dx": -1,
+    "dy": 2,
+    "guete": 0.7
+   },
+   "wiese-4": {
+    "dx": -1,
+    "dy": 2,
+    "guete": 0.66
+   },
+   "sonnenwiese": {
+    "dx": -1,
+    "dy": 2,
+    "guete": 0.75
+   },
+   "liebling": {
+    "dx": -31,
+    "dy": -36,
+    "guete": 0.51
+   },
+   "post": {
+    "dx": -1,
+    "dy": 3,
+    "guete": 0.77
+   }
+  },
+  "niete_dunkel": false,
+  "verzogen": false,
+  "gerichtet": {
+   "kanten": {
+    "wiederkehr_3px": 0.823,
+    "wiederkehr_6px": 0.895,
+    "neue_kanten_6px": 0.159,
+    "zufall_3px": 0.225,
+    "zufall_6px": 0.345
+   },
+   "feld": {
+    "wiedergefunden": 1.0,
+    "versatz_median_px": 0.0,
+    "versatz_p90_px": 1.0,
+    "anteil_bis_3px": 0.989,
+    "anteil_bis_5px": 1.0
+   },
+   "anker": {
+    "stall-1": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.77
+    },
+    "stall-2": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.77
+    },
+    "stall-3": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.77
+    },
+    "labor-1": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.8
+    },
+    "labor-2": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.8
+    },
+    "labor-3": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.8
+    },
+    "bruthaus-1": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.78
+    },
+    "bruthaus-2": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.78
+    },
+    "bruthaus-3": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.78
+    },
+    "kontor-1": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.83
+    },
+    "kontor-2": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.83
+    },
+    "kontor-3": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.83
+    },
+    "ausbau-stall": {
+     "dx": 3,
+     "dy": -2,
+     "guete": 0.26
+    },
+    "ausbau-labor": {
+     "dx": -13,
+     "dy": -13,
+     "guete": 0.64
+    },
+    "ausbau-bruthaus": {
+     "dx": 0,
+     "dy": -1,
+     "guete": 0.83
+    },
+    "ausbau-kontor": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.78
+    },
+    "ausbau-sonnenwiese": {
+     "dx": 0,
+     "dy": 1,
+     "guete": 0.6
+    },
+    "frei-1": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.79
+    },
+    "frei-2": {
+     "dx": 1,
+     "dy": 0,
+     "guete": 0.76
+    },
+    "wiese-1": {
+     "dx": -1,
+     "dy": 0,
+     "guete": 0.86
+    },
+    "wiese-2": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.78
+    },
+    "wiese-3": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.7
+    },
+    "wiese-4": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.66
+    },
+    "sonnenwiese": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.75
+    },
+    "liebling": {
+     "dx": 1,
+     "dy": 0,
+     "guete": 0.48
+    },
+    "post": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.77
+    }
+   }
+  }
+ },
+ "uebersicht-c-s7": {
+  "kanten": {
+   "wiederkehr_3px": 0.732,
+   "wiederkehr_6px": 0.845,
+   "neue_kanten_6px": 0.224,
+   "zufall_3px": 0.229,
+   "zufall_6px": 0.343
+  },
+  "feld": {
+   "ausschnitte": 90,
+   "wiedergefunden": 1.0,
+   "guete_median": 0.779,
+   "versatz_median_px": 2.2,
+   "versatz_p90_px": 5.1,
+   "anteil_bis_5px": 0.889,
+   "ausgleich": {
+    "massstab_x": 0.999,
+    "massstab_y": 0.9915,
+    "verschub_mitte_px": [
+     -0.9,
+     1.6
+    ],
+    "rest_median_px": 0.5,
+    "rest_p90_px": 0.8,
+    "matrix": [
+     [
+      0.999,
+      -5e-05,
+      -0.08028
+     ],
+     [
+      2e-05,
+      0.99153,
+      5.37257
+     ]
+    ]
+   }
+  },
+  "stil": {
+   "helligkeit": 206.7,
+   "saettigung": 49.6,
+   "dunkel_anteil": 0.019
+  },
+  "anker": {
+   "stall-1": {
+    "dx": -1,
+    "dy": 0,
+    "guete": 0.81
+   },
+   "stall-2": {
+    "dx": -1,
+    "dy": 0,
+    "guete": 0.81
+   },
+   "stall-3": {
+    "dx": -1,
+    "dy": 0,
+    "guete": 0.81
+   },
+   "labor-1": {
+    "dx": -1,
+    "dy": 2,
+    "guete": 0.83
+   },
+   "labor-2": {
+    "dx": -1,
+    "dy": 2,
+    "guete": 0.83
+   },
+   "labor-3": {
+    "dx": -1,
+    "dy": 2,
+    "guete": 0.83
+   },
+   "bruthaus-1": {
+    "dx": -2,
+    "dy": 3,
+    "guete": 0.8
+   },
+   "bruthaus-2": {
+    "dx": -2,
+    "dy": 3,
+    "guete": 0.8
+   },
+   "bruthaus-3": {
+    "dx": -2,
+    "dy": 3,
+    "guete": 0.8
+   },
+   "kontor-1": {
+    "dx": -1,
+    "dy": 1,
+    "guete": 0.87
+   },
+   "kontor-2": {
+    "dx": -1,
+    "dy": 1,
+    "guete": 0.87
+   },
+   "kontor-3": {
+    "dx": -1,
+    "dy": 1,
+    "guete": 0.87
+   },
+   "ausbau-stall": {
+    "dx": 19,
+    "dy": -41,
+    "guete": 0.33
+   },
+   "ausbau-labor": {
+    "dx": -1,
+    "dy": 3,
+    "guete": 0.73
+   },
+   "ausbau-bruthaus": {
+    "dx": -1,
+    "dy": 2,
+    "guete": 0.83
+   },
+   "ausbau-kontor": {
+    "dx": -1,
+    "dy": 1,
+    "guete": 0.76
+   },
+   "ausbau-sonnenwiese": {
+    "dx": -2,
+    "dy": 0,
+    "guete": 0.57
+   },
+   "frei-1": {
+    "dx": -1,
+    "dy": 3,
+    "guete": 0.83
+   },
+   "frei-2": {
+    "dx": -1,
+    "dy": 1,
+    "guete": 0.75
+   },
+   "wiese-1": {
+    "dx": -1,
+    "dy": -1,
+    "guete": 0.89
+   },
+   "wiese-2": {
+    "dx": -1,
+    "dy": -1,
+    "guete": 0.8
+   },
+   "wiese-3": {
+    "dx": -1,
+    "dy": -1,
+    "guete": 0.68
+   },
+   "wiese-4": {
+    "dx": -1,
+    "dy": -1,
+    "guete": 0.7
+   },
+   "sonnenwiese": {
+    "dx": -1,
+    "dy": 0,
+    "guete": 0.75
+   },
+   "liebling": {
+    "dx": -1,
+    "dy": -1,
+    "guete": 0.6
+   },
+   "post": {
+    "dx": -1,
+    "dy": 3,
+    "guete": 0.78
+   }
+  },
+  "niete_dunkel": false,
+  "verzogen": false,
+  "gerichtet": {
+   "kanten": {
+    "wiederkehr_3px": 0.776,
+    "wiederkehr_6px": 0.856,
+    "neue_kanten_6px": 0.222,
+    "zufall_3px": 0.231,
+    "zufall_6px": 0.347
+   },
+   "feld": {
+    "wiedergefunden": 1.0,
+    "versatz_median_px": 0.0,
+    "versatz_p90_px": 1.0,
+    "anteil_bis_3px": 1.0,
+    "anteil_bis_5px": 1.0
+   },
+   "anker": {
+    "stall-1": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.81
+    },
+    "stall-2": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.81
+    },
+    "stall-3": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.81
+    },
+    "labor-1": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.83
+    },
+    "labor-2": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.83
+    },
+    "labor-3": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.83
+    },
+    "bruthaus-1": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.8
+    },
+    "bruthaus-2": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.8
+    },
+    "bruthaus-3": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.8
+    },
+    "kontor-1": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.87
+    },
+    "kontor-2": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.87
+    },
+    "kontor-3": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.87
+    },
+    "ausbau-stall": {
+     "dx": 14,
+     "dy": -12,
+     "guete": 0.26
+    },
+    "ausbau-labor": {
+     "dx": -1,
+     "dy": 0,
+     "guete": 0.73
+    },
+    "ausbau-bruthaus": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.84
+    },
+    "ausbau-kontor": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.76
+    },
+    "ausbau-sonnenwiese": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.56
+    },
+    "frei-1": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.82
+    },
+    "frei-2": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.75
+    },
+    "wiese-1": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.89
+    },
+    "wiese-2": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.79
+    },
+    "wiese-3": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.69
+    },
+    "wiese-4": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.71
+    },
+    "sonnenwiese": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.75
+    },
+    "liebling": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.61
+    },
+    "post": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.78
+    }
+   }
+  }
+ },
+ "uebersicht-ch-s2": {
+  "kanten": {
+   "wiederkehr_3px": 0.774,
+   "wiederkehr_6px": 0.951,
+   "neue_kanten_6px": 0.375,
+   "zufall_3px": 0.309,
+   "zufall_6px": 0.526
+  },
+  "feld": {
+   "ausschnitte": 90,
+   "wiedergefunden": 1.0,
+   "guete_median": 0.712,
+   "versatz_median_px": 3.0,
+   "versatz_p90_px": 6.0,
+   "anteil_bis_5px": 0.856,
+   "ausgleich": {
+    "massstab_x": 0.9913,
+    "massstab_y": 1.0,
+    "verschub_mitte_px": [
+     0.0,
+     0.0
+    ],
+    "rest_median_px": 0.2,
+    "rest_p90_px": 0.5,
+    "matrix": [
+     [
+      0.99131,
+      0.00012,
+      6.90732
+     ],
+     [
+      -0.0,
+      1.0,
+      0.0
+     ]
+    ]
+   }
+  },
+  "stil": {
+   "helligkeit": 140.8,
+   "saettigung": 116.3,
+   "dunkel_anteil": 0.306
+  },
+  "anker": {
+   "stall-1": {
+    "dx": -2,
+    "dy": 0,
+    "guete": 0.7
+   },
+   "stall-2": {
+    "dx": -2,
+    "dy": 0,
+    "guete": 0.7
+   },
+   "stall-3": {
+    "dx": -2,
+    "dy": 0,
+    "guete": 0.7
+   },
+   "labor-1": {
+    "dx": 3,
+    "dy": 0,
+    "guete": 0.68
+   },
+   "labor-2": {
+    "dx": 3,
+    "dy": 0,
+    "guete": 0.68
+   },
+   "labor-3": {
+    "dx": 3,
+    "dy": 0,
+    "guete": 0.68
+   },
+   "bruthaus-1": {
+    "dx": -2,
+    "dy": 0,
+    "guete": 0.67
+   },
+   "bruthaus-2": {
+    "dx": -2,
+    "dy": 0,
+    "guete": 0.67
+   },
+   "bruthaus-3": {
+    "dx": -2,
+    "dy": 0,
+    "guete": 0.67
+   },
+   "kontor-1": {
+    "dx": 2,
+    "dy": 0,
+    "guete": 0.66
+   },
+   "kontor-2": {
+    "dx": 2,
+    "dy": 0,
+    "guete": 0.66
+   },
+   "kontor-3": {
+    "dx": 2,
+    "dy": 0,
+    "guete": 0.66
+   },
+   "ausbau-stall": {
+    "dx": -4,
+    "dy": 0,
+    "guete": 0.7
+   },
+   "ausbau-labor": {
+    "dx": 4,
+    "dy": 0,
+    "guete": 0.59
+   },
+   "ausbau-bruthaus": {
+    "dx": -3,
+    "dy": 0,
+    "guete": 0.65
+   },
+   "ausbau-kontor": {
+    "dx": 0,
+    "dy": 0,
+    "guete": 0.57
+   },
+   "ausbau-sonnenwiese": {
+    "dx": -6,
+    "dy": 0,
+    "guete": 0.81
+   },
+   "frei-1": {
+    "dx": 0,
+    "dy": 0,
+    "guete": 0.73
+   },
+   "frei-2": {
+    "dx": -3,
+    "dy": 0,
+    "guete": 0.67
+   },
+   "wiese-1": {
+    "dx": -3,
+    "dy": 0,
+    "guete": 0.66
+   },
+   "wiese-2": {
+    "dx": -5,
+    "dy": 0,
+    "guete": 0.75
+   },
+   "wiese-3": {
+    "dx": -4,
+    "dy": 0,
+    "guete": 0.79
+   },
+   "wiese-4": {
+    "dx": -5,
+    "dy": 0,
+    "guete": 0.76
+   },
+   "sonnenwiese": {
+    "dx": -4,
+    "dy": 0,
+    "guete": 0.78
+   },
+   "liebling": {
+    "dx": -1,
+    "dy": 0,
+    "guete": 0.64
+   },
+   "post": {
+    "dx": 2,
+    "dy": 0,
+    "guete": 0.77
+   }
+  },
+  "niete_dunkel": true,
+  "verzogen": false,
+  "gerichtet": {
+   "kanten": {
+    "wiederkehr_3px": 0.874,
+    "wiederkehr_6px": 0.959,
+    "neue_kanten_6px": 0.365,
+    "zufall_3px": 0.317,
+    "zufall_6px": 0.534
+   },
+   "feld": {
+    "wiedergefunden": 1.0,
+    "versatz_median_px": 0.0,
+    "versatz_p90_px": 0.0,
+    "anteil_bis_3px": 1.0,
+    "anteil_bis_5px": 1.0
+   },
+   "anker": {
+    "stall-1": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.7
+    },
+    "stall-2": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.7
+    },
+    "stall-3": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.7
+    },
+    "labor-1": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.68
+    },
+    "labor-2": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.68
+    },
+    "labor-3": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.68
+    },
+    "bruthaus-1": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.67
+    },
+    "bruthaus-2": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.67
+    },
+    "bruthaus-3": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.67
+    },
+    "kontor-1": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.67
+    },
+    "kontor-2": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.67
+    },
+    "kontor-3": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.67
+    },
+    "ausbau-stall": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.7
+    },
+    "ausbau-labor": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.59
+    },
+    "ausbau-bruthaus": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.65
+    },
+    "ausbau-kontor": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.58
+    },
+    "ausbau-sonnenwiese": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.82
+    },
+    "frei-1": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.74
+    },
+    "frei-2": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.67
+    },
+    "wiese-1": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.66
+    },
+    "wiese-2": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.77
+    },
+    "wiese-3": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.79
+    },
+    "wiese-4": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.77
+    },
+    "sonnenwiese": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.8
+    },
+    "liebling": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.65
+    },
+    "post": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.77
+    }
+   }
+  }
+ },
+ "uebersicht-ch-s3": {
+  "kanten": {
+   "wiederkehr_3px": 0.754,
+   "wiederkehr_6px": 0.883,
+   "neue_kanten_6px": 0.169,
+   "zufall_3px": 0.226,
+   "zufall_6px": 0.341
+  },
+  "feld": {
+   "ausschnitte": 90,
+   "wiedergefunden": 1.0,
+   "guete_median": 0.818,
+   "versatz_median_px": 3.9,
+   "versatz_p90_px": 5.7,
+   "anteil_bis_5px": 0.811,
+   "ausgleich": {
+    "massstab_x": 0.998,
+    "massstab_y": 0.996,
+    "verschub_mitte_px": [
+     -2.6,
+     2.8
+    ],
+    "rest_median_px": 0.5,
+    "rest_p90_px": 1.1,
+    "matrix": [
+     [
+      0.99799,
+      0.00145,
+      -1.62838
+     ],
+     [
+      5e-05,
+      0.99603,
+      4.56268
+     ]
+    ]
+   }
+  },
+  "stil": {
+   "helligkeit": 196.0,
+   "saettigung": 74.8,
+   "dunkel_anteil": 0.027
+  },
+  "anker": {
+   "stall-1": {
+    "dx": -3,
+    "dy": 2,
+    "guete": 0.84
+   },
+   "stall-2": {
+    "dx": -3,
+    "dy": 2,
+    "guete": 0.84
+   },
+   "stall-3": {
+    "dx": -3,
+    "dy": 2,
+    "guete": 0.84
+   },
+   "labor-1": {
+    "dx": -2,
+    "dy": 3,
+    "guete": 0.87
+   },
+   "labor-2": {
+    "dx": -2,
+    "dy": 3,
+    "guete": 0.87
+   },
+   "labor-3": {
+    "dx": -2,
+    "dy": 3,
+    "guete": 0.87
+   },
+   "bruthaus-1": {
+    "dx": -4,
+    "dy": 3,
+    "guete": 0.81
+   },
+   "bruthaus-2": {
+    "dx": -4,
+    "dy": 3,
+    "guete": 0.81
+   },
+   "bruthaus-3": {
+    "dx": -4,
+    "dy": 3,
+    "guete": 0.81
+   },
+   "kontor-1": {
+    "dx": -2,
+    "dy": 2,
+    "guete": 0.88
+   },
+   "kontor-2": {
+    "dx": -2,
+    "dy": 2,
+    "guete": 0.88
+   },
+   "kontor-3": {
+    "dx": -2,
+    "dy": 2,
+    "guete": 0.88
+   },
+   "ausbau-stall": {
+    "dx": -2,
+    "dy": 1,
+    "guete": 0.42
+   },
+   "ausbau-labor": {
+    "dx": -2,
+    "dy": 4,
+    "guete": 0.76
+   },
+   "ausbau-bruthaus": {
+    "dx": -3,
+    "dy": 3,
+    "guete": 0.84
+   },
+   "ausbau-kontor": {
+    "dx": -2,
+    "dy": 2,
+    "guete": 0.83
+   },
+   "ausbau-sonnenwiese": {
+    "dx": -3,
+    "dy": 2,
+    "guete": 0.69
+   },
+   "frei-1": {
+    "dx": -3,
+    "dy": 4,
+    "guete": 0.85
+   },
+   "frei-2": {
+    "dx": -3,
+    "dy": 3,
+    "guete": 0.81
+   },
+   "wiese-1": {
+    "dx": -3,
+    "dy": 2,
+    "guete": 0.91
+   },
+   "wiese-2": {
+    "dx": -3,
+    "dy": 2,
+    "guete": 0.85
+   },
+   "wiese-3": {
+    "dx": -3,
+    "dy": 2,
+    "guete": 0.8
+   },
+   "wiese-4": {
+    "dx": -3,
+    "dy": 2,
+    "guete": 0.79
+   },
+   "sonnenwiese": {
+    "dx": -3,
+    "dy": 2,
+    "guete": 0.81
+   },
+   "liebling": {
+    "dx": -3,
+    "dy": 2,
+    "guete": 0.62
+   },
+   "post": {
+    "dx": -2,
+    "dy": 3,
+    "guete": 0.87
+   }
+  },
+  "niete_dunkel": false,
+  "verzogen": false,
+  "gerichtet": {
+   "kanten": {
+    "wiederkehr_3px": 0.827,
+    "wiederkehr_6px": 0.895,
+    "neue_kanten_6px": 0.162,
+    "zufall_3px": 0.228,
+    "zufall_6px": 0.344
+   },
+   "feld": {
+    "wiedergefunden": 1.0,
+    "versatz_median_px": 0.0,
+    "versatz_p90_px": 1.0,
+    "anteil_bis_3px": 1.0,
+    "anteil_bis_5px": 1.0
+   },
+   "anker": {
+    "stall-1": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.84
+    },
+    "stall-2": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.84
+    },
+    "stall-3": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.84
+    },
+    "labor-1": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.87
+    },
+    "labor-2": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.87
+    },
+    "labor-3": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.87
+    },
+    "bruthaus-1": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.81
+    },
+    "bruthaus-2": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.81
+    },
+    "bruthaus-3": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.81
+    },
+    "kontor-1": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.89
+    },
+    "kontor-2": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.89
+    },
+    "kontor-3": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.89
+    },
+    "ausbau-stall": {
+     "dx": 1,
+     "dy": -1,
+     "guete": 0.41
+    },
+    "ausbau-labor": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.76
+    },
+    "ausbau-bruthaus": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.84
+    },
+    "ausbau-kontor": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.83
+    },
+    "ausbau-sonnenwiese": {
+     "dx": 1,
+     "dy": 0,
+     "guete": 0.68
+    },
+    "frei-1": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.86
+    },
+    "frei-2": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.81
+    },
+    "wiese-1": {
+     "dx": -1,
+     "dy": 0,
+     "guete": 0.9
+    },
+    "wiese-2": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.84
+    },
+    "wiese-3": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.79
+    },
+    "wiese-4": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.77
+    },
+    "sonnenwiese": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.81
+    },
+    "liebling": {
+     "dx": -1,
+     "dy": 0,
+     "guete": 0.61
+    },
+    "post": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.88
+    }
+   }
+  }
+ },
+ "uebersicht-neu-druck-s2": {
+  "kanten": {
+   "wiederkehr_3px": 0.453,
+   "wiederkehr_6px": 0.608,
+   "neue_kanten_6px": 0.51,
+   "zufall_3px": 0.243,
+   "zufall_6px": 0.388
+  },
+  "feld": {
+   "ausschnitte": 90,
+   "wiedergefunden": 0.533,
+   "guete_median": 0.409,
+   "versatz_median_px": 5.0,
+   "versatz_p90_px": 56.4,
+   "anteil_bis_5px": 0.333,
+   "ausgleich": {
+    "massstab_x": 0.9914,
+    "massstab_y": 0.9998,
+    "verschub_mitte_px": [
+     -0.0,
+     -0.0
+    ],
+    "rest_median_px": 0.4,
+    "rest_p90_px": 58.5,
+    "matrix": [
+     [
+      0.9914,
+      0.00029,
+      6.7371
+     ],
+     [
+      -4e-05,
+      0.99981,
+      0.09733
+     ]
+    ]
+   }
+  },
+  "stil": {
+   "helligkeit": 183.1,
+   "saettigung": 136.3,
+   "dunkel_anteil": 0.053
+  }
+ },
+ "uebersicht-neu-druck-s3": {
+  "kanten": {
+   "wiederkehr_3px": 0.3,
+   "wiederkehr_6px": 0.461,
+   "neue_kanten_6px": 0.63,
+   "zufall_3px": 0.251,
+   "zufall_6px": 0.392
+  },
+  "feld": {
+   "ausschnitte": 90,
+   "wiedergefunden": 0.178,
+   "guete_median": 0.272,
+   "versatz_median_px": 48.8,
+   "versatz_p90_px": 72.8,
+   "anteil_bis_5px": 0.0,
+   "ausgleich": {
+    "massstab_x": 1.0282,
+    "massstab_y": 0.9101,
+    "verschub_mitte_px": [
+     -6.5,
+     0.8
+    ],
+    "rest_median_px": 45.3,
+    "rest_p90_px": 70.0,
+    "matrix": [
+     [
+      1.02819,
+      0.02054,
+      -38.25971
+     ],
+     [
+      -0.00825,
+      0.91009,
+      47.83141
+     ]
+    ]
+   }
+  },
+  "stil": {
+   "helligkeit": 186.0,
+   "saettigung": 133.9,
+   "dunkel_anteil": 0.029
+  }
+ },
+ "uebersicht-neu-s2": {
+  "kanten": {
+   "wiederkehr_3px": 0.339,
+   "wiederkehr_6px": 0.478,
+   "neue_kanten_6px": 0.583,
+   "zufall_3px": 0.221,
+   "zufall_6px": 0.33
+  },
+  "feld": {
+   "ausschnitte": 90,
+   "wiedergefunden": 0.322,
+   "guete_median": 0.338,
+   "versatz_median_px": 6.0,
+   "versatz_p90_px": 70.6,
+   "anteil_bis_5px": 0.144,
+   "ausgleich": {
+    "massstab_x": 0.9908,
+    "massstab_y": 0.9997,
+    "verschub_mitte_px": [
+     0.2,
+     0.1
+    ],
+    "rest_median_px": 0.7,
+    "rest_p90_px": 68.5,
+    "matrix": [
+     [
+      0.99082,
+      0.00047,
+      7.35503
+     ],
+     [
+      9e-05,
+      0.99966,
+      0.15713
+     ]
+    ]
+   }
+  },
+  "stil": {
+   "helligkeit": 181.0,
+   "saettigung": 101.0,
+   "dunkel_anteil": 0.073
+  }
+ },
+ "uebersicht-neu-s3": {
+  "kanten": {
+   "wiederkehr_3px": 0.236,
+   "wiederkehr_6px": 0.351,
+   "neue_kanten_6px": 0.665,
+   "zufall_3px": 0.196,
+   "zufall_6px": 0.3
+  },
+  "feld": {
+   "ausschnitte": 90,
+   "wiedergefunden": 0.111,
+   "guete_median": 0.274,
+   "versatz_median_px": 58.2,
+   "versatz_p90_px": 68.5,
+   "anteil_bis_5px": 0.0
+  },
+  "stil": {
+   "helligkeit": 176.2,
+   "saettigung": 105.9,
+   "dunkel_anteil": 0.071
+  }
+ },
+ "stadt-original": {
+  "stil": {
+   "helligkeit": 146.9,
+   "saettigung": 117.9,
+   "dunkel_anteil": 0.26
+  }
+ },
+ "stadt-a-s2": {
+  "kanten": {
+   "wiederkehr_3px": 0.616,
+   "wiederkehr_6px": 0.809,
+   "neue_kanten_6px": 0.433,
+   "zufall_3px": 0.278,
+   "zufall_6px": 0.446
+  },
+  "feld": {
+   "ausschnitte": 150,
+   "wiedergefunden": 1.0,
+   "guete_median": 0.83,
+   "versatz_median_px": 6.1,
+   "versatz_p90_px": 13.0,
+   "anteil_bis_5px": 0.387,
+   "ausgleich": {
+    "massstab_x": 1.0063,
+    "massstab_y": 0.99,
+    "verschub_mitte_px": [
+     6.5,
+     -1.5
+    ],
+    "rest_median_px": 0.7,
+    "rest_p90_px": 1.2,
+    "matrix": [
+     [
+      1.00631,
+      0.00029,
+      -1.84596
+     ],
+     [
+      1e-05,
+      0.99003,
+      2.95867
+     ]
+    ]
+   }
+  },
+  "stil": {
+   "helligkeit": 154.9,
+   "saettigung": 84.6,
+   "dunkel_anteil": 0.282
+  },
+  "anker": {
+   "haendler": {
+    "dx": 3,
+    "dy": -4,
+    "guete": 0.84
+   },
+   "schaufenster-1": {
+    "dx": 3,
+    "dy": -3,
+    "guete": 0.65
+   },
+   "schaufenster-2": {
+    "dx": 4,
+    "dy": -3,
+    "guete": 0.72
+   },
+   "schaufenster-3": {
+    "dx": 4,
+    "dy": -3,
+    "guete": 0.78
+   },
+   "schaufenster-4": {
+    "dx": 4,
+    "dy": -2,
+    "guete": 0.81
+   },
+   "bewerber-1": {
+    "dx": 5,
+    "dy": -3,
+    "guete": 0.73
+   },
+   "bewerber-2": {
+    "dx": 5,
+    "dy": -3,
+    "guete": 0.7
+   },
+   "bewerber-3": {
+    "dx": 7,
+    "dy": -3,
+    "guete": 0.71
+   },
+   "bewerber-4": {
+    "dx": 7,
+    "dy": -3,
+    "guete": 0.67
+   },
+   "bewerber-5": {
+    "dx": 7,
+    "dy": -4,
+    "guete": 0.59
+   },
+   "plakat-1": {
+    "dx": 7,
+    "dy": -3,
+    "guete": 0.84
+   },
+   "plakat-2": {
+    "dx": 8,
+    "dy": -3,
+    "guete": 0.87
+   },
+   "plakat-3": {
+    "dx": 9,
+    "dy": -3,
+    "guete": 0.86
+   }
+  },
+  "niete_dunkel": true,
+  "verzogen": false,
+  "gerichtet": {
+   "kanten": {
+    "wiederkehr_3px": 0.85,
+    "wiederkehr_6px": 0.903,
+    "neue_kanten_6px": 0.384,
+    "zufall_3px": 0.279,
+    "zufall_6px": 0.446
+   },
+   "feld": {
+    "wiedergefunden": 1.0,
+    "versatz_median_px": 0.0,
+    "versatz_p90_px": 1.0,
+    "anteil_bis_3px": 1.0,
+    "anteil_bis_5px": 1.0
+   },
+   "anker": {
+    "haendler": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.85
+    },
+    "schaufenster-1": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.65
+    },
+    "schaufenster-2": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.71
+    },
+    "schaufenster-3": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.76
+    },
+    "schaufenster-4": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.83
+    },
+    "bewerber-1": {
+     "dx": -1,
+     "dy": 0,
+     "guete": 0.73
+    },
+    "bewerber-2": {
+     "dx": -1,
+     "dy": 0,
+     "guete": 0.73
+    },
+    "bewerber-3": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.74
+    },
+    "bewerber-4": {
+     "dx": -1,
+     "dy": 0,
+     "guete": 0.71
+    },
+    "bewerber-5": {
+     "dx": -1,
+     "dy": 0,
+     "guete": 0.6
+    },
+    "plakat-1": {
+     "dx": -1,
+     "dy": 0,
+     "guete": 0.85
+    },
+    "plakat-2": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.87
+    },
+    "plakat-3": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.86
+    }
+   }
+  }
+ },
+ "stadt-a-s3": {
+  "kanten": {
+   "wiederkehr_3px": 0.492,
+   "wiederkehr_6px": 0.671,
+   "neue_kanten_6px": 0.381,
+   "zufall_3px": 0.264,
+   "zufall_6px": 0.387
+  },
+  "feld": {
+   "ausschnitte": 150,
+   "wiedergefunden": 1.0,
+   "guete_median": 0.752,
+   "versatz_median_px": 32.7,
+   "versatz_p90_px": 51.2,
+   "anteil_bis_5px": 0.027,
+   "ausgleich": {
+    "massstab_x": 0.9543,
+    "massstab_y": 0.9742,
+    "verschub_mitte_px": [
+     -1.5,
+     7.4
+    ],
+    "rest_median_px": 2.2,
+    "rest_p90_px": 4.8,
+    "matrix": [
+     [
+      0.95429,
+      1e-05,
+      58.09887
+     ],
+     [
+      0.00023,
+      0.97419,
+      18.67395
+     ]
+    ]
+   }
+  },
+  "stil": {
+   "helligkeit": 191.3,
+   "saettigung": 78.6,
+   "dunkel_anteil": 0.06
+  },
+  "anker": {
+   "haendler": {
+    "dx": 23,
+    "dy": 1,
+    "guete": 0.85
+   },
+   "schaufenster-1": {
+    "dx": 21,
+    "dy": 4,
+    "guete": 0.58
+   },
+   "schaufenster-2": {
+    "dx": 13,
+    "dy": 4,
+    "guete": 0.7
+   },
+   "schaufenster-3": {
+    "dx": 9,
+    "dy": 4,
+    "guete": 0.73
+   },
+   "schaufenster-4": {
+    "dx": 19,
+    "dy": 5,
+    "guete": 0.42
+   },
+   "bewerber-1": {
+    "dx": 4,
+    "dy": 2,
+    "guete": 0.86
+   },
+   "bewerber-2": {
+    "dx": 1,
+    "dy": 2,
+    "guete": 0.86
+   },
+   "bewerber-3": {
+    "dx": -6,
+    "dy": 2,
+    "guete": 0.88
+   },
+   "bewerber-4": {
+    "dx": -12,
+    "dy": 2,
+    "guete": 0.86
+   },
+   "bewerber-5": {
+    "dx": -15,
+    "dy": 1,
+    "guete": 0.81
+   },
+   "plakat-1": {
+    "dx": -15,
+    "dy": 2,
+    "guete": 0.69
+   },
+   "plakat-2": {
+    "dx": -19,
+    "dy": 2,
+    "guete": 0.74
+   },
+   "plakat-3": {
+    "dx": -27,
+    "dy": 2,
+    "guete": 0.68
+   }
+  },
+  "niete_dunkel": false,
+  "verzogen": true,
+  "gerichtet": {
+   "kanten": {
+    "wiederkehr_3px": 0.867,
+    "wiederkehr_6px": 0.924,
+    "neue_kanten_6px": 0.142,
+    "zufall_3px": 0.272,
+    "zufall_6px": 0.399
+   },
+   "feld": {
+    "wiedergefunden": 1.0,
+    "versatz_median_px": 2.0,
+    "versatz_p90_px": 4.0,
+    "anteil_bis_3px": 0.827,
+    "anteil_bis_5px": 0.96
+   },
+   "anker": {
+    "haendler": {
+     "dx": -1,
+     "dy": 0,
+     "guete": 0.91
+    },
+    "schaufenster-1": {
+     "dx": 0,
+     "dy": 1,
+     "guete": 0.61
+    },
+    "schaufenster-2": {
+     "dx": -1,
+     "dy": 0,
+     "guete": 0.72
+    },
+    "schaufenster-3": {
+     "dx": -1,
+     "dy": 0,
+     "guete": 0.77
+    },
+    "schaufenster-4": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.48
+    },
+    "bewerber-1": {
+     "dx": -1,
+     "dy": 0,
+     "guete": 0.92
+    },
+    "bewerber-2": {
+     "dx": -1,
+     "dy": 0,
+     "guete": 0.89
+    },
+    "bewerber-3": {
+     "dx": -2,
+     "dy": 0,
+     "guete": 0.87
+    },
+    "bewerber-4": {
+     "dx": -3,
+     "dy": 0,
+     "guete": 0.87
+    },
+    "bewerber-5": {
+     "dx": -3,
+     "dy": 0,
+     "guete": 0.84
+    },
+    "plakat-1": {
+     "dx": -2,
+     "dy": 0,
+     "guete": 0.68
+    },
+    "plakat-2": {
+     "dx": -2,
+     "dy": 0,
+     "guete": 0.71
+    },
+    "plakat-3": {
+     "dx": -3,
+     "dy": 0,
+     "guete": 0.7
+    }
+   }
+  }
+ },
+ "stadt-a-s4": {
+  "kanten": {
+   "wiederkehr_3px": 0.414,
+   "wiederkehr_6px": 0.571,
+   "neue_kanten_6px": 0.471,
+   "zufall_3px": 0.282,
+   "zufall_6px": 0.408
+  },
+  "feld": {
+   "ausschnitte": 150,
+   "wiedergefunden": 1.0,
+   "guete_median": 0.734,
+   "versatz_median_px": 29.7,
+   "versatz_p90_px": 41.7,
+   "anteil_bis_5px": 0.0,
+   "ausgleich": {
+    "massstab_x": 0.9785,
+    "massstab_y": 1.0284,
+    "verschub_mitte_px": [
+     -14.8,
+     22.4
+    ],
+    "rest_median_px": 1.7,
+    "rest_p90_px": 3.2,
+    "matrix": [
+     [
+      0.97852,
+      0.0004,
+      13.05508
+     ],
+     [
+      1e-05,
+      1.02844,
+      9.57897
+     ]
+    ]
+   }
+  },
+  "stil": {
+   "helligkeit": 191.6,
+   "saettigung": 86.7,
+   "dunkel_anteil": 0.081
+  },
+  "anker": {
+   "haendler": {
+    "dx": -2,
+    "dy": 30,
+    "guete": 0.85
+   },
+   "schaufenster-1": {
+    "dx": -3,
+    "dy": 26,
+    "guete": 0.5
+   },
+   "schaufenster-2": {
+    "dx": -5,
+    "dy": 26,
+    "guete": 0.63
+   },
+   "schaufenster-3": {
+    "dx": -6,
+    "dy": 26,
+    "guete": 0.62
+   },
+   "schaufenster-4": {
+    "dx": -4,
+    "dy": 25,
+    "guete": 0.7
+   },
+   "bewerber-1": {
+    "dx": -10,
+    "dy": 28,
+    "guete": 0.74
+   },
+   "bewerber-2": {
+    "dx": -13,
+    "dy": 28,
+    "guete": 0.77
+   },
+   "bewerber-3": {
+    "dx": -13,
+    "dy": 28,
+    "guete": 0.71
+   },
+   "bewerber-4": {
+    "dx": -16,
+    "dy": 28,
+    "guete": 0.74
+   },
+   "bewerber-5": {
+    "dx": -19,
+    "dy": 29,
+    "guete": 0.72
+   },
+   "plakat-1": {
+    "dx": -18,
+    "dy": 28,
+    "guete": 0.74
+   },
+   "plakat-2": {
+    "dx": -24,
+    "dy": 28,
+    "guete": 0.7
+   },
+   "plakat-3": {
+    "dx": -26,
+    "dy": 28,
+    "guete": 0.66
+   }
+  },
+  "niete_dunkel": false,
+  "verzogen": false,
+  "gerichtet": {
+   "kanten": {
+    "wiederkehr_3px": 0.874,
+    "wiederkehr_6px": 0.925,
+    "neue_kanten_6px": 0.153,
+    "zufall_3px": 0.276,
+    "zufall_6px": 0.403
+   },
+   "feld": {
+    "wiedergefunden": 1.0,
+    "versatz_median_px": 1.4,
+    "versatz_p90_px": 3.0,
+    "anteil_bis_3px": 0.94,
+    "anteil_bis_5px": 0.993
+   },
+   "anker": {
+    "haendler": {
+     "dx": 0,
+     "dy": 1,
+     "guete": 0.86
+    },
+    "schaufenster-1": {
+     "dx": 1,
+     "dy": -1,
+     "guete": 0.51
+    },
+    "schaufenster-2": {
+     "dx": 2,
+     "dy": -1,
+     "guete": 0.65
+    },
+    "schaufenster-3": {
+     "dx": 2,
+     "dy": 0,
+     "guete": 0.65
+    },
+    "schaufenster-4": {
+     "dx": 2,
+     "dy": 0,
+     "guete": 0.75
+    },
+    "bewerber-1": {
+     "dx": 2,
+     "dy": 0,
+     "guete": 0.8
+    },
+    "bewerber-2": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.82
+    },
+    "bewerber-3": {
+     "dx": 3,
+     "dy": 0,
+     "guete": 0.76
+    },
+    "bewerber-4": {
+     "dx": 2,
+     "dy": 0,
+     "guete": 0.81
+    },
+    "bewerber-5": {
+     "dx": 1,
+     "dy": 0,
+     "guete": 0.76
+    },
+    "plakat-1": {
+     "dx": 2,
+     "dy": 0,
+     "guete": 0.75
+    },
+    "plakat-2": {
+     "dx": -2,
+     "dy": 1,
+     "guete": 0.71
+    },
+    "plakat-3": {
+     "dx": -1,
+     "dy": 0,
+     "guete": 0.67
+    }
+   }
+  }
+ },
+ "stadt-a-s5": {
+  "kanten": {
+   "wiederkehr_3px": 0.454,
+   "wiederkehr_6px": 0.624,
+   "neue_kanten_6px": 0.432,
+   "zufall_3px": 0.246,
+   "zufall_6px": 0.361
+  },
+  "feld": {
+   "ausschnitte": 150,
+   "wiedergefunden": 1.0,
+   "guete_median": 0.731,
+   "versatz_median_px": 19.8,
+   "versatz_p90_px": 36.2,
+   "anteil_bis_5px": 0.027,
+   "ausgleich": {
+    "massstab_x": 0.98,
+    "massstab_y": 1.0209,
+    "verschub_mitte_px": [
+     -7.7,
+     15.8
+    ],
+    "rest_median_px": 4.7,
+    "rest_p90_px": 9.0,
+    "matrix": [
+     [
+      0.97998,
+      -0.00362,
+      20.02813
+     ],
+     [
+      0.00315,
+      1.0209,
+      2.27156
+     ]
+    ]
+   }
+  },
+  "stil": {
+   "helligkeit": 190.2,
+   "saettigung": 85.6,
+   "dunkel_anteil": 0.084
+  },
+  "anker": {
+   "haendler": {
+    "dx": 3,
+    "dy": 21,
+    "guete": 0.85
+   },
+   "schaufenster-1": {
+    "dx": 2,
+    "dy": 19,
+    "guete": 0.67
+   },
+   "schaufenster-2": {
+    "dx": 1,
+    "dy": 19,
+    "guete": 0.61
+   },
+   "schaufenster-3": {
+    "dx": 0,
+    "dy": 20,
+    "guete": 0.63
+   },
+   "schaufenster-4": {
+    "dx": 2,
+    "dy": 17,
+    "guete": 0.76
+   },
+   "bewerber-1": {
+    "dx": 1,
+    "dy": 20,
+    "guete": 0.83
+   },
+   "bewerber-2": {
+    "dx": 0,
+    "dy": 20,
+    "guete": 0.84
+   },
+   "bewerber-3": {
+    "dx": -1,
+    "dy": 19,
+    "guete": 0.85
+   },
+   "bewerber-4": {
+    "dx": -3,
+    "dy": 19,
+    "guete": 0.78
+   },
+   "bewerber-5": {
+    "dx": -5,
+    "dy": 20,
+    "guete": 0.71
+   },
+   "plakat-1": {
+    "dx": -6,
+    "dy": 18,
+    "guete": 0.72
+   },
+   "plakat-2": {
+    "dx": 4,
+    "dy": 18,
+    "guete": 0.66
+   },
+   "plakat-3": {
+    "dx": -14,
+    "dy": 18,
+    "guete": 0.68
+   }
+  },
+  "niete_dunkel": false,
+  "verzogen": false,
+  "gerichtet": {
+   "kanten": {
+    "wiederkehr_3px": 0.77,
+    "wiederkehr_6px": 0.887,
+    "neue_kanten_6px": 0.198,
+    "zufall_3px": 0.247,
+    "zufall_6px": 0.361
+   },
+   "feld": {
+    "wiedergefunden": 1.0,
+    "versatz_median_px": 4.7,
+    "versatz_p90_px": 8.2,
+    "anteil_bis_3px": 0.327,
+    "anteil_bis_5px": 0.533
+   },
+   "anker": {
+    "haendler": {
+     "dx": 1,
+     "dy": 1,
+     "guete": 0.87
+    },
+    "schaufenster-1": {
+     "dx": 1,
+     "dy": 1,
+     "guete": 0.65
+    },
+    "schaufenster-2": {
+     "dx": 2,
+     "dy": 1,
+     "guete": 0.63
+    },
+    "schaufenster-3": {
+     "dx": 3,
+     "dy": 1,
+     "guete": 0.65
+    },
+    "schaufenster-4": {
+     "dx": 2,
+     "dy": 1,
+     "guete": 0.79
+    },
+    "bewerber-1": {
+     "dx": 7,
+     "dy": 1,
+     "guete": 0.82
+    },
+    "bewerber-2": {
+     "dx": 7,
+     "dy": 0,
+     "guete": 0.81
+    },
+    "bewerber-3": {
+     "dx": 8,
+     "dy": -1,
+     "guete": 0.86
+    },
+    "bewerber-4": {
+     "dx": 8,
+     "dy": -2,
+     "guete": 0.81
+    },
+    "bewerber-5": {
+     "dx": 8,
+     "dy": -1,
+     "guete": 0.73
+    },
+    "plakat-1": {
+     "dx": 8,
+     "dy": -2,
+     "guete": 0.73
+    },
+    "plakat-2": {
+     "dx": 15,
+     "dy": -3,
+     "guete": 0.67
+    },
+    "plakat-3": {
+     "dx": 4,
+     "dy": -3,
+     "guete": 0.7
+    }
+   }
+  }
+ },
+ "stadt-b-s2": {
+  "kanten": {
+   "wiederkehr_3px": 0.6,
+   "wiederkehr_6px": 0.797,
+   "neue_kanten_6px": 0.459,
+   "zufall_3px": 0.285,
+   "zufall_6px": 0.459
+  },
+  "feld": {
+   "ausschnitte": 150,
+   "wiedergefunden": 1.0,
+   "guete_median": 0.802,
+   "versatz_median_px": 6.1,
+   "versatz_p90_px": 13.0,
+   "anteil_bis_5px": 0.38,
+   "ausgleich": {
+    "massstab_x": 1.0063,
+    "massstab_y": 0.9902,
+    "verschub_mitte_px": [
+     6.5,
+     -1.5
+    ],
+    "rest_median_px": 0.7,
+    "rest_p90_px": 1.2,
+    "matrix": [
+     [
+      1.00631,
+      0.00019,
+      -1.79885
+     ],
+     [
+      3e-05,
+      0.99017,
+      2.84321
+     ]
+    ]
+   }
+  },
+  "stil": {
+   "helligkeit": 159.3,
+   "saettigung": 79.0,
+   "dunkel_anteil": 0.268
+  },
+  "anker": {
+   "haendler": {
+    "dx": 3,
+    "dy": -4,
+    "guete": 0.83
+   },
+   "schaufenster-1": {
+    "dx": 3,
+    "dy": -3,
+    "guete": 0.59
+   },
+   "schaufenster-2": {
+    "dx": 4,
+    "dy": -3,
+    "guete": 0.68
+   },
+   "schaufenster-3": {
+    "dx": 4,
+    "dy": -3,
+    "guete": 0.75
+   },
+   "schaufenster-4": {
+    "dx": 4,
+    "dy": -2,
+    "guete": 0.76
+   },
+   "bewerber-1": {
+    "dx": 5,
+    "dy": -3,
+    "guete": 0.71
+   },
+   "bewerber-2": {
+    "dx": 5,
+    "dy": -3,
+    "guete": 0.68
+   },
+   "bewerber-3": {
+    "dx": 7,
+    "dy": -3,
+    "guete": 0.69
+   },
+   "bewerber-4": {
+    "dx": 7,
+    "dy": -3,
+    "guete": 0.65
+   },
+   "bewerber-5": {
+    "dx": 7,
+    "dy": -4,
+    "guete": 0.57
+   },
+   "plakat-1": {
+    "dx": 8,
+    "dy": -3,
+    "guete": 0.82
+   },
+   "plakat-2": {
+    "dx": 8,
+    "dy": -3,
+    "guete": 0.84
+   },
+   "plakat-3": {
+    "dx": 9,
+    "dy": -3,
+    "guete": 0.84
+   }
+  },
+  "niete_dunkel": true,
+  "verzogen": false,
+  "gerichtet": {
+   "kanten": {
+    "wiederkehr_3px": 0.832,
+    "wiederkehr_6px": 0.891,
+    "neue_kanten_6px": 0.412,
+    "zufall_3px": 0.287,
+    "zufall_6px": 0.461
+   },
+   "feld": {
+    "wiedergefunden": 1.0,
+    "versatz_median_px": 0.0,
+    "versatz_p90_px": 1.0,
+    "anteil_bis_3px": 1.0,
+    "anteil_bis_5px": 1.0
+   },
+   "anker": {
+    "haendler": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.84
+    },
+    "schaufenster-1": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.59
+    },
+    "schaufenster-2": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.66
+    },
+    "schaufenster-3": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.74
+    },
+    "schaufenster-4": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.79
+    },
+    "bewerber-1": {
+     "dx": -1,
+     "dy": 0,
+     "guete": 0.72
+    },
+    "bewerber-2": {
+     "dx": -1,
+     "dy": 0,
+     "guete": 0.71
+    },
+    "bewerber-3": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.71
+    },
+    "bewerber-4": {
+     "dx": -1,
+     "dy": 0,
+     "guete": 0.68
+    },
+    "bewerber-5": {
+     "dx": -1,
+     "dy": 0,
+     "guete": 0.58
+    },
+    "plakat-1": {
+     "dx": -1,
+     "dy": 0,
+     "guete": 0.83
+    },
+    "plakat-2": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.84
+    },
+    "plakat-3": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.84
+    }
+   }
+  }
+ },
+ "stadt-b-s3": {
+  "kanten": {
+   "wiederkehr_3px": 0.649,
+   "wiederkehr_6px": 0.783,
+   "neue_kanten_6px": 0.294,
+   "zufall_3px": 0.289,
+   "zufall_6px": 0.416
+  },
+  "feld": {
+   "ausschnitte": 150,
+   "wiedergefunden": 0.98,
+   "guete_median": 0.737,
+   "versatz_median_px": 10.2,
+   "versatz_p90_px": 20.0,
+   "anteil_bis_5px": 0.247,
+   "ausgleich": {
+    "massstab_x": 0.9837,
+    "massstab_y": 0.9959,
+    "verschub_mitte_px": [
+     -3.9,
+     0.8
+    ],
+    "rest_median_px": 0.6,
+    "rest_p90_px": 1.3,
+    "matrix": [
+     [
+      0.98365,
+      -0.00018,
+      17.51121
+     ],
+     [
+      2e-05,
+      0.99587,
+      2.67603
+     ]
+    ]
+   }
+  },
+  "stil": {
+   "helligkeit": 216.6,
+   "saettigung": 43.2,
+   "dunkel_anteil": 0.012
+  },
+  "anker": {
+   "haendler": {
+    "dx": 5,
+    "dy": 0,
+    "guete": 0.86
+   },
+   "schaufenster-1": {
+    "dx": 4,
+    "dy": 0,
+    "guete": 0.45
+   },
+   "schaufenster-2": {
+    "dx": 2,
+    "dy": 0,
+    "guete": 0.47
+   },
+   "schaufenster-3": {
+    "dx": 0,
+    "dy": 0,
+    "guete": 0.57
+   },
+   "schaufenster-4": {
+    "dx": 4,
+    "dy": 0,
+    "guete": 0.59
+   },
+   "bewerber-1": {
+    "dx": -1,
+    "dy": 0,
+    "guete": 0.82
+   },
+   "bewerber-2": {
+    "dx": -2,
+    "dy": 0,
+    "guete": 0.74
+   },
+   "bewerber-3": {
+    "dx": -5,
+    "dy": 0,
+    "guete": 0.75
+   },
+   "bewerber-4": {
+    "dx": -7,
+    "dy": 0,
+    "guete": 0.81
+   },
+   "bewerber-5": {
+    "dx": -8,
+    "dy": 0,
+    "guete": 0.81
+   },
+   "plakat-1": {
+    "dx": -9,
+    "dy": 0,
+    "guete": 0.71
+   },
+   "plakat-2": {
+    "dx": -8,
+    "dy": 0,
+    "guete": 0.71
+   },
+   "plakat-3": {
+    "dx": -12,
+    "dy": 0,
+    "guete": 0.69
+   }
+  },
+  "niete_dunkel": false,
+  "verzogen": false,
+  "gerichtet": {
+   "kanten": {
+    "wiederkehr_3px": 0.837,
+    "wiederkehr_6px": 0.886,
+    "neue_kanten_6px": 0.202,
+    "zufall_3px": 0.297,
+    "zufall_6px": 0.425
+   },
+   "feld": {
+    "wiedergefunden": 0.98,
+    "versatz_median_px": 0.0,
+    "versatz_p90_px": 1.0,
+    "anteil_bis_3px": 0.98,
+    "anteil_bis_5px": 0.98
+   },
+   "anker": {
+    "haendler": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.87
+    },
+    "schaufenster-1": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.43
+    },
+    "schaufenster-2": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.46
+    },
+    "schaufenster-3": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.64
+    },
+    "schaufenster-4": {
+     "dx": 1,
+     "dy": 0,
+     "guete": 0.56
+    },
+    "bewerber-1": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.82
+    },
+    "bewerber-2": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.73
+    },
+    "bewerber-3": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.73
+    },
+    "bewerber-4": {
+     "dx": -1,
+     "dy": 0,
+     "guete": 0.8
+    },
+    "bewerber-5": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.8
+    },
+    "plakat-1": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.72
+    },
+    "plakat-2": {
+     "dx": 2,
+     "dy": 0,
+     "guete": 0.7
+    },
+    "plakat-3": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.68
+    }
+   }
+  }
+ },
+ "stadt-c-s2": {
+  "kanten": {
+   "wiederkehr_3px": 0.609,
+   "wiederkehr_6px": 0.803,
+   "neue_kanten_6px": 0.446,
+   "zufall_3px": 0.283,
+   "zufall_6px": 0.454
+  },
+  "feld": {
+   "ausschnitte": 150,
+   "wiedergefunden": 1.0,
+   "guete_median": 0.809,
+   "versatz_median_px": 6.1,
+   "versatz_p90_px": 13.0,
+   "anteil_bis_5px": 0.387,
+   "ausgleich": {
+    "massstab_x": 1.0063,
+    "massstab_y": 0.9901,
+    "verschub_mitte_px": [
+     6.5,
+     -1.5
+    ],
+    "rest_median_px": 0.7,
+    "rest_p90_px": 1.2,
+    "matrix": [
+     [
+      1.00632,
+      0.00031,
+      -1.88016
+     ],
+     [
+      3e-05,
+      0.99007,
+      2.90554
+     ]
+    ]
+   }
+  },
+  "stil": {
+   "helligkeit": 160.2,
+   "saettigung": 88.8,
+   "dunkel_anteil": 0.261
+  },
+  "anker": {
+   "haendler": {
+    "dx": 3,
+    "dy": -4,
+    "guete": 0.84
+   },
+   "schaufenster-1": {
+    "dx": 3,
+    "dy": -3,
+    "guete": 0.62
+   },
+   "schaufenster-2": {
+    "dx": 4,
+    "dy": -3,
+    "guete": 0.7
+   },
+   "schaufenster-3": {
+    "dx": 4,
+    "dy": -3,
+    "guete": 0.77
+   },
+   "schaufenster-4": {
+    "dx": 4,
+    "dy": -2,
+    "guete": 0.78
+   },
+   "bewerber-1": {
+    "dx": 5,
+    "dy": -3,
+    "guete": 0.73
+   },
+   "bewerber-2": {
+    "dx": 5,
+    "dy": -3,
+    "guete": 0.7
+   },
+   "bewerber-3": {
+    "dx": 7,
+    "dy": -3,
+    "guete": 0.71
+   },
+   "bewerber-4": {
+    "dx": 7,
+    "dy": -3,
+    "guete": 0.67
+   },
+   "bewerber-5": {
+    "dx": 7,
+    "dy": -4,
+    "guete": 0.58
+   },
+   "plakat-1": {
+    "dx": 8,
+    "dy": -3,
+    "guete": 0.83
+   },
+   "plakat-2": {
+    "dx": 8,
+    "dy": -3,
+    "guete": 0.85
+   },
+   "plakat-3": {
+    "dx": 9,
+    "dy": -3,
+    "guete": 0.86
+   }
+  },
+  "niete_dunkel": true,
+  "verzogen": false,
+  "gerichtet": {
+   "kanten": {
+    "wiederkehr_3px": 0.841,
+    "wiederkehr_6px": 0.896,
+    "neue_kanten_6px": 0.398,
+    "zufall_3px": 0.284,
+    "zufall_6px": 0.455
+   },
+   "feld": {
+    "wiedergefunden": 1.0,
+    "versatz_median_px": 0.0,
+    "versatz_p90_px": 1.0,
+    "anteil_bis_3px": 1.0,
+    "anteil_bis_5px": 1.0
+   },
+   "anker": {
+    "haendler": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.85
+    },
+    "schaufenster-1": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.62
+    },
+    "schaufenster-2": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.68
+    },
+    "schaufenster-3": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.75
+    },
+    "schaufenster-4": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.81
+    },
+    "bewerber-1": {
+     "dx": -1,
+     "dy": 0,
+     "guete": 0.73
+    },
+    "bewerber-2": {
+     "dx": -1,
+     "dy": 0,
+     "guete": 0.72
+    },
+    "bewerber-3": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.73
+    },
+    "bewerber-4": {
+     "dx": -1,
+     "dy": 0,
+     "guete": 0.7
+    },
+    "bewerber-5": {
+     "dx": -1,
+     "dy": 0,
+     "guete": 0.59
+    },
+    "plakat-1": {
+     "dx": -1,
+     "dy": 0,
+     "guete": 0.84
+    },
+    "plakat-2": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.86
+    },
+    "plakat-3": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.85
+    }
+   }
+  }
+ },
+ "stadt-c-s3": {
+  "kanten": {
+   "wiederkehr_3px": 0.667,
+   "wiederkehr_6px": 0.8,
+   "neue_kanten_6px": 0.258,
+   "zufall_3px": 0.279,
+   "zufall_6px": 0.402
+  },
+  "feld": {
+   "ausschnitte": 150,
+   "wiedergefunden": 0.993,
+   "guete_median": 0.785,
+   "versatz_median_px": 10.2,
+   "versatz_p90_px": 19.0,
+   "anteil_bis_5px": 0.253,
+   "ausgleich": {
+    "massstab_x": 0.9834,
+    "massstab_y": 0.9955,
+    "verschub_mitte_px": [
+     -3.9,
+     0.9
+    ],
+    "rest_median_px": 0.7,
+    "rest_p90_px": 1.1,
+    "matrix": [
+     [
+      0.98343,
+      -0.00038,
+      17.82401
+     ],
+     [
+      -5e-05,
+      0.99554,
+      2.98962
+     ]
+    ]
+   }
+  },
+  "stil": {
+   "helligkeit": 202.3,
+   "saettigung": 63.3,
+   "dunkel_anteil": 0.035
+  },
+  "anker": {
+   "haendler": {
+    "dx": 5,
+    "dy": 0,
+    "guete": 0.9
+   },
+   "schaufenster-1": {
+    "dx": 4,
+    "dy": 0,
+    "guete": 0.57
+   },
+   "schaufenster-2": {
+    "dx": 2,
+    "dy": 0,
+    "guete": 0.6
+   },
+   "schaufenster-3": {
+    "dx": 0,
+    "dy": 0,
+    "guete": 0.66
+   },
+   "schaufenster-4": {
+    "dx": 4,
+    "dy": 0,
+    "guete": 0.68
+   },
+   "bewerber-1": {
+    "dx": -1,
+    "dy": 0,
+    "guete": 0.87
+   },
+   "bewerber-2": {
+    "dx": -3,
+    "dy": 0,
+    "guete": 0.83
+   },
+   "bewerber-3": {
+    "dx": -5,
+    "dy": 0,
+    "guete": 0.85
+   },
+   "bewerber-4": {
+    "dx": -7,
+    "dy": 0,
+    "guete": 0.88
+   },
+   "bewerber-5": {
+    "dx": -8,
+    "dy": 0,
+    "guete": 0.85
+   },
+   "plakat-1": {
+    "dx": -9,
+    "dy": 0,
+    "guete": 0.77
+   },
+   "plakat-2": {
+    "dx": -10,
+    "dy": 0,
+    "guete": 0.79
+   },
+   "plakat-3": {
+    "dx": -12,
+    "dy": 0,
+    "guete": 0.78
+   }
+  },
+  "niete_dunkel": false,
+  "verzogen": false,
+  "gerichtet": {
+   "kanten": {
+    "wiederkehr_3px": 0.872,
+    "wiederkehr_6px": 0.912,
+    "neue_kanten_6px": 0.155,
+    "zufall_3px": 0.285,
+    "zufall_6px": 0.411
+   },
+   "feld": {
+    "wiedergefunden": 0.993,
+    "versatz_median_px": 0.0,
+    "versatz_p90_px": 1.0,
+    "anteil_bis_3px": 0.993,
+    "anteil_bis_5px": 0.993
+   },
+   "anker": {
+    "haendler": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.9
+    },
+    "schaufenster-1": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.55
+    },
+    "schaufenster-2": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.59
+    },
+    "schaufenster-3": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.73
+    },
+    "schaufenster-4": {
+     "dx": 1,
+     "dy": 0,
+     "guete": 0.65
+    },
+    "bewerber-1": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.87
+    },
+    "bewerber-2": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.82
+    },
+    "bewerber-3": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.84
+    },
+    "bewerber-4": {
+     "dx": -1,
+     "dy": 0,
+     "guete": 0.87
+    },
+    "bewerber-5": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.84
+    },
+    "plakat-1": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.78
+    },
+    "plakat-2": {
+     "dx": 1,
+     "dy": 0,
+     "guete": 0.79
+    },
+    "plakat-3": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.78
+    }
+   }
+  }
+ },
+ "stadt-c-s4": {
+  "kanten": {
+   "wiederkehr_3px": 0.507,
+   "wiederkehr_6px": 0.701,
+   "neue_kanten_6px": 0.349,
+   "zufall_3px": 0.29,
+   "zufall_6px": 0.417
+  },
+  "feld": {
+   "ausschnitte": 150,
+   "wiedergefunden": 0.987,
+   "guete_median": 0.694,
+   "versatz_median_px": 14.1,
+   "versatz_p90_px": 25.7,
+   "anteil_bis_5px": 0.033,
+   "ausgleich": {
+    "massstab_x": 0.9806,
+    "massstab_y": 1.0119,
+    "verschub_mitte_px": [
+     -8.0,
+     6.8
+    ],
+    "rest_median_px": 1.1,
+    "rest_p90_px": 2.7,
+    "matrix": [
+     [
+      0.98062,
+      0.0003,
+      17.12005
+     ],
+     [
+      -0.00015,
+      1.01189,
+      1.67094
+     ]
+    ]
+   }
+  },
+  "stil": {
+   "helligkeit": 208.7,
+   "saettigung": 63.8,
+   "dunkel_anteil": 0.032
+  },
+  "anker": {
+   "haendler": {
+    "dx": 3,
+    "dy": 10,
+    "guete": 0.83
+   },
+   "schaufenster-1": {
+    "dx": 1,
+    "dy": 8,
+    "guete": 0.45
+   },
+   "schaufenster-2": {
+    "dx": -1,
+    "dy": 8,
+    "guete": 0.49
+   },
+   "schaufenster-3": {
+    "dx": -3,
+    "dy": 8,
+    "guete": 0.55
+   },
+   "schaufenster-4": {
+    "dx": 0,
+    "dy": 7,
+    "guete": 0.58
+   },
+   "bewerber-1": {
+    "dx": -5,
+    "dy": 9,
+    "guete": 0.78
+   },
+   "bewerber-2": {
+    "dx": -7,
+    "dy": 9,
+    "guete": 0.78
+   },
+   "bewerber-3": {
+    "dx": -10,
+    "dy": 9,
+    "guete": 0.73
+   },
+   "bewerber-4": {
+    "dx": -13,
+    "dy": 9,
+    "guete": 0.77
+   },
+   "bewerber-5": {
+    "dx": -14,
+    "dy": 10,
+    "guete": 0.7
+   },
+   "plakat-1": {
+    "dx": -14,
+    "dy": 9,
+    "guete": 0.74
+   },
+   "plakat-2": {
+    "dx": -19,
+    "dy": 9,
+    "guete": 0.66
+   },
+   "plakat-3": {
+    "dx": -19,
+    "dy": 9,
+    "guete": 0.63
+   }
+  },
+  "niete_dunkel": false,
+  "verzogen": false,
+  "gerichtet": {
+   "kanten": {
+    "wiederkehr_3px": 0.828,
+    "wiederkehr_6px": 0.882,
+    "neue_kanten_6px": 0.196,
+    "zufall_3px": 0.299,
+    "zufall_6px": 0.428
+   },
+   "feld": {
+    "wiedergefunden": 0.987,
+    "versatz_median_px": 1.0,
+    "versatz_p90_px": 2.1,
+    "anteil_bis_3px": 0.953,
+    "anteil_bis_5px": 0.973
+   },
+   "anker": {
+    "haendler": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.81
+    },
+    "schaufenster-1": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.47
+    },
+    "schaufenster-2": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.53
+    },
+    "schaufenster-3": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.59
+    },
+    "schaufenster-4": {
+     "dx": 0,
+     "dy": -1,
+     "guete": 0.61
+    },
+    "bewerber-1": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.81
+    },
+    "bewerber-2": {
+     "dx": -1,
+     "dy": 0,
+     "guete": 0.78
+    },
+    "bewerber-3": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.73
+    },
+    "bewerber-4": {
+     "dx": -1,
+     "dy": 0,
+     "guete": 0.79
+    },
+    "bewerber-5": {
+     "dx": -1,
+     "dy": 0,
+     "guete": 0.71
+    },
+    "plakat-1": {
+     "dx": -1,
+     "dy": 0,
+     "guete": 0.74
+    },
+    "plakat-2": {
+     "dx": -3,
+     "dy": 0,
+     "guete": 0.67
+    },
+    "plakat-3": {
+     "dx": -2,
+     "dy": 0,
+     "guete": 0.62
+    }
+   }
+  }
+ },
+ "stadt-c-s5": {
+  "kanten": {
+   "wiederkehr_3px": 0.721,
+   "wiederkehr_6px": 0.886,
+   "neue_kanten_6px": 0.169,
+   "zufall_3px": 0.278,
+   "zufall_6px": 0.402
+  },
+  "feld": {
+   "ausschnitte": 150,
+   "wiedergefunden": 1.0,
+   "guete_median": 0.813,
+   "versatz_median_px": 5.7,
+   "versatz_p90_px": 9.5,
+   "anteil_bis_5px": 0.367,
+   "ausgleich": {
+    "massstab_x": 0.9938,
+    "massstab_y": 1.0066,
+    "verschub_mitte_px": [
+     -3.4,
+     3.5
+    ],
+    "rest_median_px": 0.7,
+    "rest_p90_px": 1.2,
+    "matrix": [
+     [
+      0.99375,
+      -0.00022,
+      4.7986
+     ],
+     [
+      3e-05,
+      1.00658,
+      0.52888
+     ]
+    ]
+   }
+  },
+  "stil": {
+   "helligkeit": 198.9,
+   "saettigung": 69.9,
+   "dunkel_anteil": 0.057
+  },
+  "anker": {
+   "haendler": {
+    "dx": 0,
+    "dy": 5,
+    "guete": 0.87
+   },
+   "schaufenster-1": {
+    "dx": 0,
+    "dy": 5,
+    "guete": 0.67
+   },
+   "schaufenster-2": {
+    "dx": -1,
+    "dy": 5,
+    "guete": 0.63
+   },
+   "schaufenster-3": {
+    "dx": -1,
+    "dy": 5,
+    "guete": 0.67
+   },
+   "schaufenster-4": {
+    "dx": 0,
+    "dy": 4,
+    "guete": 0.7
+   },
+   "bewerber-1": {
+    "dx": -2,
+    "dy": 5,
+    "guete": 0.86
+   },
+   "bewerber-2": {
+    "dx": -3,
+    "dy": 5,
+    "guete": 0.85
+   },
+   "bewerber-3": {
+    "dx": -4,
+    "dy": 5,
+    "guete": 0.84
+   },
+   "bewerber-4": {
+    "dx": -5,
+    "dy": 5,
+    "guete": 0.86
+   },
+   "bewerber-5": {
+    "dx": -5,
+    "dy": 5,
+    "guete": 0.84
+   },
+   "plakat-1": {
+    "dx": -5,
+    "dy": 5,
+    "guete": 0.76
+   },
+   "plakat-2": {
+    "dx": -8,
+    "dy": 5,
+    "guete": 0.69
+   },
+   "plakat-3": {
+    "dx": -6,
+    "dy": 5,
+    "guete": 0.7
+   }
+  },
+  "niete_dunkel": false,
+  "verzogen": false,
+  "gerichtet": {
+   "kanten": {
+    "wiederkehr_3px": 0.881,
+    "wiederkehr_6px": 0.923,
+    "neue_kanten_6px": 0.131,
+    "zufall_3px": 0.282,
+    "zufall_6px": 0.405
+   },
+   "feld": {
+    "wiedergefunden": 1.0,
+    "versatz_median_px": 0.0,
+    "versatz_p90_px": 1.0,
+    "anteil_bis_3px": 1.0,
+    "anteil_bis_5px": 1.0
+   },
+   "anker": {
+    "haendler": {
+     "dx": -1,
+     "dy": 0,
+     "guete": 0.86
+    },
+    "schaufenster-1": {
+     "dx": 1,
+     "dy": 0,
+     "guete": 0.65
+    },
+    "schaufenster-2": {
+     "dx": 0,
+     "dy": 1,
+     "guete": 0.62
+    },
+    "schaufenster-3": {
+     "dx": 0,
+     "dy": 1,
+     "guete": 0.68
+    },
+    "schaufenster-4": {
+     "dx": 1,
+     "dy": 0,
+     "guete": 0.7
+    },
+    "bewerber-1": {
+     "dx": 1,
+     "dy": 0,
+     "guete": 0.84
+    },
+    "bewerber-2": {
+     "dx": 1,
+     "dy": 0,
+     "guete": 0.85
+    },
+    "bewerber-3": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.87
+    },
+    "bewerber-4": {
+     "dx": -1,
+     "dy": 0,
+     "guete": 0.88
+    },
+    "bewerber-5": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.83
+    },
+    "plakat-1": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.76
+    },
+    "plakat-2": {
+     "dx": -1,
+     "dy": 0,
+     "guete": 0.68
+    },
+    "plakat-3": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.7
+    }
+   }
+  }
+ },
+ "stadt-c-s6": {
+  "kanten": {
+   "wiederkehr_3px": 0.625,
+   "wiederkehr_6px": 0.768,
+   "neue_kanten_6px": 0.304,
+   "zufall_3px": 0.286,
+   "zufall_6px": 0.414
+  },
+  "feld": {
+   "ausschnitte": 150,
+   "wiedergefunden": 0.987,
+   "guete_median": 0.718,
+   "versatz_median_px": 11.0,
+   "versatz_p90_px": 21.4,
+   "anteil_bis_5px": 0.24,
+   "ausgleich": {
+    "massstab_x": 0.9821,
+    "massstab_y": 1.0063,
+    "verschub_mitte_px": [
+     -4.0,
+     -0.9
+    ],
+    "rest_median_px": 0.9,
+    "rest_p90_px": 1.8,
+    "matrix": [
+     [
+      0.9821,
+      -0.00049,
+      19.5654
+     ],
+     [
+      -0.00013,
+      1.00631,
+      -3.57621
+     ]
+    ]
+   }
+  },
+  "stil": {
+   "helligkeit": 206.1,
+   "saettigung": 66.5,
+   "dunkel_anteil": 0.047
+  },
+  "anker": {
+   "haendler": {
+    "dx": 6,
+    "dy": 1,
+    "guete": 0.84
+   },
+   "schaufenster-1": {
+    "dx": 5,
+    "dy": 0,
+    "guete": 0.58
+   },
+   "schaufenster-2": {
+    "dx": 2,
+    "dy": 1,
+    "guete": 0.67
+   },
+   "schaufenster-3": {
+    "dx": 1,
+    "dy": 0,
+    "guete": 0.62
+   },
+   "schaufenster-4": {
+    "dx": 3,
+    "dy": -1,
+    "guete": 0.59
+   },
+   "bewerber-1": {
+    "dx": 0,
+    "dy": 0,
+    "guete": 0.78
+   },
+   "bewerber-2": {
+    "dx": -2,
+    "dy": 0,
+    "guete": 0.77
+   },
+   "bewerber-3": {
+    "dx": -5,
+    "dy": 1,
+    "guete": 0.75
+   },
+   "bewerber-4": {
+    "dx": -7,
+    "dy": 0,
+    "guete": 0.77
+   },
+   "bewerber-5": {
+    "dx": -9,
+    "dy": 0,
+    "guete": 0.78
+   },
+   "plakat-1": {
+    "dx": -9,
+    "dy": 1,
+    "guete": 0.72
+   },
+   "plakat-2": {
+    "dx": -12,
+    "dy": 1,
+    "guete": 0.7
+   },
+   "plakat-3": {
+    "dx": -13,
+    "dy": 1,
+    "guete": 0.58
+   }
+  },
+  "niete_dunkel": false,
+  "verzogen": false,
+  "gerichtet": {
+   "kanten": {
+    "wiederkehr_3px": 0.829,
+    "wiederkehr_6px": 0.881,
+    "neue_kanten_6px": 0.203,
+    "zufall_3px": 0.293,
+    "zufall_6px": 0.421
+   },
+   "feld": {
+    "wiedergefunden": 0.987,
+    "versatz_median_px": 1.0,
+    "versatz_p90_px": 1.4,
+    "anteil_bis_3px": 0.973,
+    "anteil_bis_5px": 0.98
+   },
+   "anker": {
+    "haendler": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.85
+    },
+    "schaufenster-1": {
+     "dx": 1,
+     "dy": 0,
+     "guete": 0.61
+    },
+    "schaufenster-2": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.68
+    },
+    "schaufenster-3": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.66
+    },
+    "schaufenster-4": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.62
+    },
+    "bewerber-1": {
+     "dx": 1,
+     "dy": 0,
+     "guete": 0.82
+    },
+    "bewerber-2": {
+     "dx": 1,
+     "dy": 0,
+     "guete": 0.79
+    },
+    "bewerber-3": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.76
+    },
+    "bewerber-4": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.79
+    },
+    "bewerber-5": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.79
+    },
+    "plakat-1": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.71
+    },
+    "plakat-2": {
+     "dx": -3,
+     "dy": 1,
+     "guete": 0.68
+    },
+    "plakat-3": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.6
+    }
+   }
+  }
+ },
+ "stadt-c-s7": {
+  "kanten": {
+   "wiederkehr_3px": 0.778,
+   "wiederkehr_6px": 0.879,
+   "neue_kanten_6px": 0.178,
+   "zufall_3px": 0.282,
+   "zufall_6px": 0.411
+  },
+  "feld": {
+   "ausschnitte": 150,
+   "wiedergefunden": 1.0,
+   "guete_median": 0.804,
+   "versatz_median_px": 4.1,
+   "versatz_p90_px": 12.1,
+   "anteil_bis_5px": 0.567,
+   "ausgleich": {
+    "massstab_x": 0.9926,
+    "massstab_y": 1.0043,
+    "verschub_mitte_px": [
+     -4.7,
+     -0.8
+    ],
+    "rest_median_px": 0.6,
+    "rest_p90_px": 1.4,
+    "matrix": [
+     [
+      0.99262,
+      -0.001,
+      5.34386
+     ],
+     [
+      -6e-05,
+      1.00432,
+      -2.63731
+     ]
+    ]
+   }
+  },
+  "stil": {
+   "helligkeit": 191.4,
+   "saettigung": 57.8,
+   "dunkel_anteil": 0.07
+  },
+  "anker": {
+   "haendler": {
+    "dx": 0,
+    "dy": 1,
+    "guete": 0.87
+   },
+   "schaufenster-1": {
+    "dx": -1,
+    "dy": 0,
+    "guete": 0.57
+   },
+   "schaufenster-2": {
+    "dx": -2,
+    "dy": 0,
+    "guete": 0.63
+   },
+   "schaufenster-3": {
+    "dx": -2,
+    "dy": 0,
+    "guete": 0.69
+   },
+   "schaufenster-4": {
+    "dx": -1,
+    "dy": -1,
+    "guete": 0.71
+   },
+   "bewerber-1": {
+    "dx": -3,
+    "dy": 0,
+    "guete": 0.87
+   },
+   "bewerber-2": {
+    "dx": -3,
+    "dy": 0,
+    "guete": 0.86
+   },
+   "bewerber-3": {
+    "dx": -5,
+    "dy": 0,
+    "guete": 0.86
+   },
+   "bewerber-4": {
+    "dx": -5,
+    "dy": 0,
+    "guete": 0.86
+   },
+   "bewerber-5": {
+    "dx": -5,
+    "dy": 0,
+    "guete": 0.83
+   },
+   "plakat-1": {
+    "dx": -6,
+    "dy": 0,
+    "guete": 0.74
+   },
+   "plakat-2": {
+    "dx": -8,
+    "dy": 0,
+    "guete": 0.66
+   },
+   "plakat-3": {
+    "dx": -9,
+    "dy": 0,
+    "guete": 0.69
+   }
+  },
+  "niete_dunkel": false,
+  "verzogen": false,
+  "gerichtet": {
+   "kanten": {
+    "wiederkehr_3px": 0.903,
+    "wiederkehr_6px": 0.94,
+    "neue_kanten_6px": 0.124,
+    "zufall_3px": 0.282,
+    "zufall_6px": 0.413
+   },
+   "feld": {
+    "wiedergefunden": 1.0,
+    "versatz_median_px": 0.0,
+    "versatz_p90_px": 1.4,
+    "anteil_bis_3px": 0.987,
+    "anteil_bis_5px": 0.993
+   },
+   "anker": {
+    "haendler": {
+     "dx": 1,
+     "dy": 0,
+     "guete": 0.88
+    },
+    "schaufenster-1": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.55
+    },
+    "schaufenster-2": {
+     "dx": 0,
+     "dy": 1,
+     "guete": 0.63
+    },
+    "schaufenster-3": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.7
+    },
+    "schaufenster-4": {
+     "dx": 1,
+     "dy": 0,
+     "guete": 0.71
+    },
+    "bewerber-1": {
+     "dx": 1,
+     "dy": 0,
+     "guete": 0.86
+    },
+    "bewerber-2": {
+     "dx": 2,
+     "dy": 0,
+     "guete": 0.86
+    },
+    "bewerber-3": {
+     "dx": 1,
+     "dy": 0,
+     "guete": 0.86
+    },
+    "bewerber-4": {
+     "dx": 1,
+     "dy": 0,
+     "guete": 0.86
+    },
+    "bewerber-5": {
+     "dx": 1,
+     "dy": 0,
+     "guete": 0.84
+    },
+    "plakat-1": {
+     "dx": 1,
+     "dy": 0,
+     "guete": 0.74
+    },
+    "plakat-2": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.66
+    },
+    "plakat-3": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.71
+    }
+   }
+  }
+ },
+ "stadt-ch-s2": {
+  "kanten": {
+   "wiederkehr_3px": 0.603,
+   "wiederkehr_6px": 0.798,
+   "neue_kanten_6px": 0.454,
+   "zufall_3px": 0.284,
+   "zufall_6px": 0.456
+  },
+  "feld": {
+   "ausschnitte": 150,
+   "wiedergefunden": 1.0,
+   "guete_median": 0.81,
+   "versatz_median_px": 6.1,
+   "versatz_p90_px": 13.0,
+   "anteil_bis_5px": 0.387,
+   "ausgleich": {
+    "massstab_x": 1.0063,
+    "massstab_y": 0.99,
+    "verschub_mitte_px": [
+     6.5,
+     -1.5
+    ],
+    "rest_median_px": 0.7,
+    "rest_p90_px": 1.2,
+    "matrix": [
+     [
+      1.00632,
+      0.00039,
+      -1.93462
+     ],
+     [
+      3e-05,
+      0.99004,
+      2.90908
+     ]
+    ]
+   }
+  },
+  "stil": {
+   "helligkeit": 157.0,
+   "saettigung": 80.4,
+   "dunkel_anteil": 0.278
+  },
+  "anker": {
+   "haendler": {
+    "dx": 3,
+    "dy": -4,
+    "guete": 0.85
+   },
+   "schaufenster-1": {
+    "dx": 3,
+    "dy": -3,
+    "guete": 0.62
+   },
+   "schaufenster-2": {
+    "dx": 4,
+    "dy": -3,
+    "guete": 0.7
+   },
+   "schaufenster-3": {
+    "dx": 4,
+    "dy": -3,
+    "guete": 0.76
+   },
+   "schaufenster-4": {
+    "dx": 4,
+    "dy": -2,
+    "guete": 0.78
+   },
+   "bewerber-1": {
+    "dx": 5,
+    "dy": -3,
+    "guete": 0.72
+   },
+   "bewerber-2": {
+    "dx": 5,
+    "dy": -3,
+    "guete": 0.68
+   },
+   "bewerber-3": {
+    "dx": 7,
+    "dy": -3,
+    "guete": 0.68
+   },
+   "bewerber-4": {
+    "dx": 7,
+    "dy": -3,
+    "guete": 0.65
+   },
+   "bewerber-5": {
+    "dx": 7,
+    "dy": -4,
+    "guete": 0.58
+   },
+   "plakat-1": {
+    "dx": 7,
+    "dy": -3,
+    "guete": 0.83
+   },
+   "plakat-2": {
+    "dx": 8,
+    "dy": -3,
+    "guete": 0.84
+   },
+   "plakat-3": {
+    "dx": 9,
+    "dy": -3,
+    "guete": 0.84
+   }
+  },
+  "niete_dunkel": true,
+  "verzogen": false,
+  "gerichtet": {
+   "kanten": {
+    "wiederkehr_3px": 0.834,
+    "wiederkehr_6px": 0.892,
+    "neue_kanten_6px": 0.408,
+    "zufall_3px": 0.285,
+    "zufall_6px": 0.456
+   },
+   "feld": {
+    "wiedergefunden": 1.0,
+    "versatz_median_px": 0.0,
+    "versatz_p90_px": 1.0,
+    "anteil_bis_3px": 1.0,
+    "anteil_bis_5px": 1.0
+   },
+   "anker": {
+    "haendler": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.85
+    },
+    "schaufenster-1": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.62
+    },
+    "schaufenster-2": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.68
+    },
+    "schaufenster-3": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.74
+    },
+    "schaufenster-4": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.81
+    },
+    "bewerber-1": {
+     "dx": -1,
+     "dy": 0,
+     "guete": 0.72
+    },
+    "bewerber-2": {
+     "dx": -1,
+     "dy": 0,
+     "guete": 0.71
+    },
+    "bewerber-3": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.71
+    },
+    "bewerber-4": {
+     "dx": -1,
+     "dy": 0,
+     "guete": 0.68
+    },
+    "bewerber-5": {
+     "dx": -1,
+     "dy": 0,
+     "guete": 0.59
+    },
+    "plakat-1": {
+     "dx": -1,
+     "dy": 0,
+     "guete": 0.84
+    },
+    "plakat-2": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.84
+    },
+    "plakat-3": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.83
+    }
+   }
+  }
+ },
+ "stadt-ch-s3": {
+  "kanten": {
+   "wiederkehr_3px": 0.682,
+   "wiederkehr_6px": 0.82,
+   "neue_kanten_6px": 0.238,
+   "zufall_3px": 0.275,
+   "zufall_6px": 0.397
+  },
+  "feld": {
+   "ausschnitte": 150,
+   "wiedergefunden": 1.0,
+   "guete_median": 0.828,
+   "versatz_median_px": 10.2,
+   "versatz_p90_px": 21.0,
+   "anteil_bis_5px": 0.26,
+   "ausgleich": {
+    "massstab_x": 0.983,
+    "massstab_y": 0.9958,
+    "verschub_mitte_px": [
+     -4.3,
+     0.9
+    ],
+    "rest_median_px": 0.6,
+    "rest_p90_px": 1.2,
+    "matrix": [
+     [
+      0.98299,
+      -0.00031,
+      18.0459
+     ],
+     [
+      -5e-05,
+      0.99576,
+      2.91091
+     ]
+    ]
+   }
+  },
+  "stil": {
+   "helligkeit": 198.6,
+   "saettigung": 64.6,
+   "dunkel_anteil": 0.023
+  },
+  "anker": {
+   "haendler": {
+    "dx": 6,
+    "dy": 0,
+    "guete": 0.92
+   },
+   "schaufenster-1": {
+    "dx": 4,
+    "dy": 0,
+    "guete": 0.67
+   },
+   "schaufenster-2": {
+    "dx": 2,
+    "dy": 0,
+    "guete": 0.7
+   },
+   "schaufenster-3": {
+    "dx": 1,
+    "dy": 0,
+    "guete": 0.73
+   },
+   "schaufenster-4": {
+    "dx": 4,
+    "dy": 0,
+    "guete": 0.75
+   },
+   "bewerber-1": {
+    "dx": -1,
+    "dy": 0,
+    "guete": 0.89
+   },
+   "bewerber-2": {
+    "dx": -3,
+    "dy": 0,
+    "guete": 0.88
+   },
+   "bewerber-3": {
+    "dx": -5,
+    "dy": 0,
+    "guete": 0.9
+   },
+   "bewerber-4": {
+    "dx": -7,
+    "dy": 0,
+    "guete": 0.9
+   },
+   "bewerber-5": {
+    "dx": -8,
+    "dy": 0,
+    "guete": 0.87
+   },
+   "plakat-1": {
+    "dx": -9,
+    "dy": 0,
+    "guete": 0.8
+   },
+   "plakat-2": {
+    "dx": -10,
+    "dy": 0,
+    "guete": 0.81
+   },
+   "plakat-3": {
+    "dx": -13,
+    "dy": 0,
+    "guete": 0.81
+   }
+  },
+  "niete_dunkel": false,
+  "verzogen": false,
+  "gerichtet": {
+   "kanten": {
+    "wiederkehr_3px": 0.916,
+    "wiederkehr_6px": 0.946,
+    "neue_kanten_6px": 0.121,
+    "zufall_3px": 0.279,
+    "zufall_6px": 0.405
+   },
+   "feld": {
+    "wiedergefunden": 1.0,
+    "versatz_median_px": 0.0,
+    "versatz_p90_px": 1.0,
+    "anteil_bis_3px": 1.0,
+    "anteil_bis_5px": 1.0
+   },
+   "anker": {
+    "haendler": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.92
+    },
+    "schaufenster-1": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.64
+    },
+    "schaufenster-2": {
+     "dx": 1,
+     "dy": 0,
+     "guete": 0.69
+    },
+    "schaufenster-3": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.77
+    },
+    "schaufenster-4": {
+     "dx": 1,
+     "dy": -1,
+     "guete": 0.72
+    },
+    "bewerber-1": {
+     "dx": 1,
+     "dy": 0,
+     "guete": 0.89
+    },
+    "bewerber-2": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.87
+    },
+    "bewerber-3": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.88
+    },
+    "bewerber-4": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.89
+    },
+    "bewerber-5": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.86
+    },
+    "plakat-1": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.81
+    },
+    "plakat-2": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.8
+    },
+    "plakat-3": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.8
+    }
+   }
+  }
+ },
+ "stadt-neu-druck-s2": {
+  "kanten": {
+   "wiederkehr_3px": 0.424,
+   "wiederkehr_6px": 0.589,
+   "neue_kanten_6px": 0.447,
+   "zufall_3px": 0.266,
+   "zufall_6px": 0.389
+  },
+  "feld": {
+   "ausschnitte": 150,
+   "wiedergefunden": 0.487,
+   "guete_median": 0.395,
+   "versatz_median_px": 18.7,
+   "versatz_p90_px": 68.4,
+   "anteil_bis_5px": 0.08,
+   "ausgleich": {
+    "massstab_x": 0.9918,
+    "massstab_y": 0.9727,
+    "verschub_mitte_px": [
+     2.6,
+     6.3
+    ],
+    "rest_median_px": 20.2,
+    "rest_p90_px": 65.2,
+    "matrix": [
+     [
+      0.99177,
+      -0.0018,
+      14.14776
+     ],
+     [
+      -0.00427,
+      0.97272,
+      24.11457
+     ]
+    ]
+   }
+  },
+  "stil": {
+   "helligkeit": 200.8,
+   "saettigung": 75.4,
+   "dunkel_anteil": 0.063
+  }
+ },
+ "stadt-neu-druck-s3": {
+  "kanten": {
+   "wiederkehr_3px": 0.349,
+   "wiederkehr_6px": 0.503,
+   "neue_kanten_6px": 0.564,
+   "zufall_3px": 0.278,
+   "zufall_6px": 0.405
+  },
+  "feld": {
+   "ausschnitte": 150,
+   "wiedergefunden": 0.233,
+   "guete_median": 0.299,
+   "versatz_median_px": 47.3,
+   "versatz_p90_px": 61.3,
+   "anteil_bis_5px": 0.0,
+   "ausgleich": {
+    "massstab_x": 0.9934,
+    "massstab_y": 0.9953,
+    "verschub_mitte_px": [
+     -6.3,
+     -8.2
+    ],
+    "rest_median_px": 39.7,
+    "rest_p90_px": 64.3,
+    "matrix": [
+     [
+      0.99335,
+      -0.05425,
+      26.77452
+     ],
+     [
+      -0.02535,
+      0.99528,
+      26.94444
+     ]
+    ]
+   }
+  },
+  "stil": {
+   "helligkeit": 203.4,
+   "saettigung": 81.9,
+   "dunkel_anteil": 0.047
+  }
+ },
+ "stadt-neu-s2": {
+  "kanten": {
+   "wiederkehr_3px": 0.402,
+   "wiederkehr_6px": 0.544,
+   "neue_kanten_6px": 0.502,
+   "zufall_3px": 0.233,
+   "zufall_6px": 0.328
+  },
+  "feld": {
+   "ausschnitte": 150,
+   "wiedergefunden": 0.473,
+   "guete_median": 0.383,
+   "versatz_median_px": 46.8,
+   "versatz_p90_px": 69.0,
+   "anteil_bis_5px": 0.02,
+   "ausgleich": {
+    "massstab_x": 0.9927,
+    "massstab_y": 1.0036,
+    "verschub_mitte_px": [
+     5.7,
+     -1.3
+    ],
+    "rest_median_px": 47.9,
+    "rest_p90_px": 64.8,
+    "matrix": [
+     [
+      0.99269,
+      -0.00434,
+      17.13857
+     ],
+     [
+      -0.00166,
+      1.00358,
+      -0.75862
+     ]
+    ]
+   }
+  },
+  "stil": {
+   "helligkeit": 218.3,
+   "saettigung": 46.7,
+   "dunkel_anteil": 0.039
+  }
+ },
+ "stadt-neu-s3": {
+  "kanten": {
+   "wiederkehr_3px": 0.325,
+   "wiederkehr_6px": 0.469,
+   "neue_kanten_6px": 0.59,
+   "zufall_3px": 0.235,
+   "zufall_6px": 0.337
+  },
+  "feld": {
+   "ausschnitte": 150,
+   "wiedergefunden": 0.32,
+   "guete_median": 0.308,
+   "versatz_median_px": 50.8,
+   "versatz_p90_px": 68.2,
+   "anteil_bis_5px": 0.0,
+   "ausgleich": {
+    "massstab_x": 0.9827,
+    "massstab_y": 0.9321,
+    "verschub_mitte_px": [
+     -7.9,
+     -5.6
+    ],
+    "rest_median_px": 42.4,
+    "rest_p90_px": 67.9,
+    "matrix": [
+     [
+      0.98271,
+      0.01803,
+      6.51728
+     ],
+     [
+      0.00632,
+      0.93215,
+      16.66556
+     ]
+    ]
+   }
+  },
+  "stil": {
+   "helligkeit": 209.4,
+   "saettigung": 57.3,
+   "dunkel_anteil": 0.053
+  }
+ },
+ "haendlerhof-original": {
+  "stil": {
+   "helligkeit": 158.5,
+   "saettigung": 138.0,
+   "dunkel_anteil": 0.104
+  }
+ },
+ "haendlerhof-a-s2": {
+  "kanten": {
+   "wiederkehr_3px": 0.721,
+   "wiederkehr_6px": 0.866,
+   "neue_kanten_6px": 0.546,
+   "zufall_3px": 0.316,
+   "zufall_6px": 0.501
+  },
+  "feld": {
+   "ausschnitte": 150,
+   "wiedergefunden": 0.953,
+   "guete_median": 0.699,
+   "versatz_median_px": 0.0,
+   "versatz_p90_px": 1.0,
+   "anteil_bis_5px": 0.947,
+   "ausgleich": {
+    "massstab_x": 1.0,
+    "massstab_y": 1.0003,
+    "verschub_mitte_px": [
+     -0.0,
+     -0.0
+    ],
+    "rest_median_px": 0.1,
+    "rest_p90_px": 0.9,
+    "matrix": [
+     [
+      1.00001,
+      1e-05,
+      -0.03296
+     ],
+     [
+      -1e-05,
+      1.0003,
+      -0.15117
+     ]
+    ]
+   }
+  },
+  "stil": {
+   "helligkeit": 148.9,
+   "saettigung": 96.0,
+   "dunkel_anteil": 0.311
+  },
+  "anker": {
+   "platz-1": {
+    "dx": 0,
+    "dy": 0,
+    "guete": 0.73
+   },
+   "platz-2": {
+    "dx": 0,
+    "dy": 0,
+    "guete": 0.77
+   },
+   "platz-3": {
+    "dx": 0,
+    "dy": 0,
+    "guete": 0.7
+   },
+   "platz-4": {
+    "dx": 0,
+    "dy": 0,
+    "guete": 0.51
+   },
+   "haendlerin": {
+    "dx": 0,
+    "dy": 0,
+    "guete": 0.71
+   }
+  },
+  "niete_dunkel": true,
+  "verzogen": false,
+  "gerichtet": {
+   "kanten": {
+    "wiederkehr_3px": 0.721,
+    "wiederkehr_6px": 0.865,
+    "neue_kanten_6px": 0.546,
+    "zufall_3px": 0.316,
+    "zufall_6px": 0.5
+   },
+   "feld": {
+    "wiedergefunden": 0.953,
+    "versatz_median_px": 0.0,
+    "versatz_p90_px": 1.0,
+    "anteil_bis_3px": 0.947,
+    "anteil_bis_5px": 0.947
+   },
+   "anker": {
+    "platz-1": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.73
+    },
+    "platz-2": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.77
+    },
+    "platz-3": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.7
+    },
+    "platz-4": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.51
+    },
+    "haendlerin": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.71
+    }
+   }
+  }
+ },
+ "haendlerhof-a-s3": {
+  "kanten": {
+   "wiederkehr_3px": 0.292,
+   "wiederkehr_6px": 0.415,
+   "neue_kanten_6px": 0.643,
+   "zufall_3px": 0.232,
+   "zufall_6px": 0.337
+  },
+  "feld": {
+   "ausschnitte": 150,
+   "wiedergefunden": 0.607,
+   "guete_median": 0.428,
+   "versatz_median_px": 62.6,
+   "versatz_p90_px": 79.2,
+   "anteil_bis_5px": 0.0,
+   "ausgleich": {
+    "massstab_x": 0.9449,
+    "massstab_y": 0.9965,
+    "verschub_mitte_px": [
+     -2.6,
+     49.4
+    ],
+    "rest_median_px": 20.4,
+    "rest_p90_px": 86.3,
+    "matrix": [
+     [
+      0.94494,
+      0.00546,
+      66.68002
+     ],
+     [
+      0.001,
+      0.99646,
+      49.73305
+     ]
+    ]
+   }
+  },
+  "stil": {
+   "helligkeit": 205.5,
+   "saettigung": 85.6,
+   "dunkel_anteil": 0.054
+  },
+  "anker": {
+   "platz-1": {
+    "dx": -41,
+    "dy": -57,
+    "guete": 0.16
+   },
+   "platz-2": {
+    "dx": -3,
+    "dy": 46,
+    "guete": 0.28
+   },
+   "platz-3": {
+    "dx": -39,
+    "dy": -20,
+    "guete": 0.21
+   },
+   "platz-4": {
+    "dx": -57,
+    "dy": 52,
+    "guete": 0.51
+   },
+   "haendlerin": {
+    "dx": 10,
+    "dy": -45,
+    "guete": 0.12
+   }
+  },
+  "niete_dunkel": false,
+  "verzogen": true,
+  "gerichtet": {
+   "kanten": {
+    "wiederkehr_3px": 0.53,
+    "wiederkehr_6px": 0.681,
+    "neue_kanten_6px": 0.459,
+    "zufall_3px": 0.2,
+    "zufall_6px": 0.294
+   },
+   "feld": {
+    "wiedergefunden": 0.573,
+    "versatz_median_px": 14.2,
+    "versatz_p90_px": 19.5,
+    "anteil_bis_3px": 0.047,
+    "anteil_bis_5px": 0.1
+   },
+   "anker": {
+    "platz-1": {
+     "dx": 10,
+     "dy": 15,
+     "guete": 0.03
+    },
+    "platz-2": {
+     "dx": -5,
+     "dy": -11,
+     "guete": 0.27
+    },
+    "platz-3": {
+     "dx": 15,
+     "dy": -15,
+     "guete": 0.01
+    },
+    "platz-4": {
+     "dx": -5,
+     "dy": 2,
+     "guete": 0.52
+    },
+    "haendlerin": {
+     "dx": 9,
+     "dy": 0,
+     "guete": 0.04
+    }
+   }
+  }
+ },
+ "haendlerhof-a-s4": {
+  "kanten": {
+   "wiederkehr_3px": 0.278,
+   "wiederkehr_6px": 0.396,
+   "neue_kanten_6px": 0.65,
+   "zufall_3px": 0.246,
+   "zufall_6px": 0.354
+  },
+  "feld": {
+   "ausschnitte": 150,
+   "wiedergefunden": 0.207,
+   "guete_median": 0.273,
+   "versatz_median_px": 63.7,
+   "versatz_p90_px": 83.5,
+   "anteil_bis_5px": 0.0,
+   "ausgleich": {
+    "massstab_x": 1.0052,
+    "massstab_y": 0.9279,
+    "verschub_mitte_px": [
+     22.2,
+     6.7
+    ],
+    "rest_median_px": 53.8,
+    "rest_p90_px": 72.6,
+    "matrix": [
+     [
+      1.0052,
+      0.08861,
+      -24.46749
+     ],
+     [
+      0.00662,
+      0.92791,
+      30.51722
+     ]
+    ]
+   }
+  },
+  "stil": {
+   "helligkeit": 204.9,
+   "saettigung": 91.4,
+   "dunkel_anteil": 0.064
+  },
+  "anker": {
+   "platz-1": {
+    "dx": -60,
+    "dy": -34,
+    "guete": 0.25
+   },
+   "platz-2": {
+    "dx": 40,
+    "dy": 44,
+    "guete": 0.24
+   },
+   "platz-3": {
+    "dx": 47,
+    "dy": -60,
+    "guete": 0.01
+   },
+   "platz-4": {
+    "dx": 49,
+    "dy": 53,
+    "guete": 0.29
+   },
+   "haendlerin": {
+    "dx": 19,
+    "dy": -57,
+    "guete": 0.21
+   }
+  },
+  "niete_dunkel": false,
+  "verzogen": true,
+  "gerichtet": {
+   "kanten": {
+    "wiederkehr_3px": 0.293,
+    "wiederkehr_6px": 0.415,
+    "neue_kanten_6px": 0.638,
+    "zufall_3px": 0.233,
+    "zufall_6px": 0.345
+   },
+   "feld": {
+    "wiedergefunden": 0.027,
+    "versatz_median_px": 12.5,
+    "versatz_p90_px": 18.9,
+    "anteil_bis_3px": 0.0,
+    "anteil_bis_5px": 0.0
+   },
+   "anker": {
+    "platz-1": {
+     "dx": 1,
+     "dy": 13,
+     "guete": 0.18
+    },
+    "platz-2": {
+     "dx": -13,
+     "dy": -10,
+     "guete": 0.17
+    },
+    "platz-3": {
+     "dx": -15,
+     "dy": -12,
+     "guete": -0.06
+    },
+    "platz-4": {
+     "dx": 12,
+     "dy": -11,
+     "guete": 0.09
+    },
+    "haendlerin": {
+     "dx": 15,
+     "dy": -3,
+     "guete": 0.06
+    }
+   }
+  }
+ },
+ "haendlerhof-a-s5": {
+  "kanten": {
+   "wiederkehr_3px": 0.344,
+   "wiederkehr_6px": 0.466,
+   "neue_kanten_6px": 0.6,
+   "zufall_3px": 0.225,
+   "zufall_6px": 0.327
+  },
+  "feld": {
+   "ausschnitte": 150,
+   "wiedergefunden": 0.793,
+   "guete_median": 0.562,
+   "versatz_median_px": 62.9,
+   "versatz_p90_px": 82.7,
+   "anteil_bis_5px": 0.0,
+   "ausgleich": {
+    "massstab_x": 0.9671,
+    "massstab_y": 1.0036,
+    "verschub_mitte_px": [
+     31.8,
+     54.4
+    ],
+    "rest_median_px": 11.4,
+    "rest_p90_px": 67.7,
+    "matrix": [
+     [
+      0.96709,
+      0.00885,
+      70.75545
+     ],
+     [
+      0.00227,
+      1.00357,
+      49.80795
+     ]
+    ]
+   }
+  },
+  "stil": {
+   "helligkeit": 197.8,
+   "saettigung": 97.3,
+   "dunkel_anteil": 0.076
+  },
+  "anker": {
+   "platz-1": {
+    "dx": -19,
+    "dy": -44,
+    "guete": 0.24
+   },
+   "platz-2": {
+    "dx": -2,
+    "dy": 60,
+    "guete": 0.28
+   },
+   "platz-3": {
+    "dx": 22,
+    "dy": 14,
+    "guete": 0.15
+   },
+   "platz-4": {
+    "dx": -60,
+    "dy": -42,
+    "guete": 0.46
+   },
+   "haendlerin": {
+    "dx": -60,
+    "dy": -13,
+    "guete": 0.21
+   }
+  },
+  "niete_dunkel": false,
+  "verzogen": true,
+  "gerichtet": {
+   "kanten": {
+    "wiederkehr_3px": 0.572,
+    "wiederkehr_6px": 0.753,
+    "neue_kanten_6px": 0.349,
+    "zufall_3px": 0.219,
+    "zufall_6px": 0.318
+   },
+   "feld": {
+    "wiedergefunden": 0.873,
+    "versatz_median_px": 10.4,
+    "versatz_p90_px": 16.2,
+    "anteil_bis_3px": 0.093,
+    "anteil_bis_5px": 0.147
+   },
+   "anker": {
+    "platz-1": {
+     "dx": 15,
+     "dy": -11,
+     "guete": 0.08
+    },
+    "platz-2": {
+     "dx": -1,
+     "dy": 12,
+     "guete": 0.34
+    },
+    "platz-3": {
+     "dx": -4,
+     "dy": -13,
+     "guete": 0.2
+    },
+    "platz-4": {
+     "dx": -8,
+     "dy": 11,
+     "guete": 0.66
+    },
+    "haendlerin": {
+     "dx": 7,
+     "dy": -15,
+     "guete": 0.21
+    }
+   }
+  }
+ },
+ "haendlerhof-b-s2": {
+  "kanten": {
+   "wiederkehr_3px": 0.706,
+   "wiederkehr_6px": 0.859,
+   "neue_kanten_6px": 0.559,
+   "zufall_3px": 0.326,
+   "zufall_6px": 0.516
+  },
+  "feld": {
+   "ausschnitte": 150,
+   "wiedergefunden": 0.953,
+   "guete_median": 0.69,
+   "versatz_median_px": 0.0,
+   "versatz_p90_px": 1.0,
+   "anteil_bis_5px": 0.947,
+   "ausgleich": {
+    "massstab_x": 1.0,
+    "massstab_y": 1.0005,
+    "verschub_mitte_px": [
+     -0.0,
+     -0.0
+    ],
+    "rest_median_px": 0.1,
+    "rest_p90_px": 0.8,
+    "matrix": [
+     [
+      1.00001,
+      1e-05,
+      -0.03296
+     ],
+     [
+      -0.0,
+      1.00048,
+      -0.24956
+     ]
+    ]
+   }
+  },
+  "stil": {
+   "helligkeit": 156.5,
+   "saettigung": 79.2,
+   "dunkel_anteil": 0.296
+  },
+  "anker": {
+   "platz-1": {
+    "dx": 0,
+    "dy": 0,
+    "guete": 0.71
+   },
+   "platz-2": {
+    "dx": 0,
+    "dy": 0,
+    "guete": 0.76
+   },
+   "platz-3": {
+    "dx": 0,
+    "dy": 0,
+    "guete": 0.69
+   },
+   "platz-4": {
+    "dx": 0,
+    "dy": 0,
+    "guete": 0.5
+   },
+   "haendlerin": {
+    "dx": 0,
+    "dy": 0,
+    "guete": 0.69
+   }
+  },
+  "niete_dunkel": true,
+  "verzogen": false,
+  "gerichtet": {
+   "kanten": {
+    "wiederkehr_3px": 0.707,
+    "wiederkehr_6px": 0.86,
+    "neue_kanten_6px": 0.559,
+    "zufall_3px": 0.325,
+    "zufall_6px": 0.515
+   },
+   "feld": {
+    "wiedergefunden": 0.953,
+    "versatz_median_px": 0.0,
+    "versatz_p90_px": 1.0,
+    "anteil_bis_3px": 0.94,
+    "anteil_bis_5px": 0.947
+   },
+   "anker": {
+    "platz-1": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.71
+    },
+    "platz-2": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.76
+    },
+    "platz-3": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.69
+    },
+    "platz-4": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.5
+    },
+    "haendlerin": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.68
+    }
+   }
+  }
+ },
+ "haendlerhof-b-s3": {
+  "kanten": {
+   "wiederkehr_3px": 0.414,
+   "wiederkehr_6px": 0.538,
+   "neue_kanten_6px": 0.531,
+   "zufall_3px": 0.202,
+   "zufall_6px": 0.29
+  },
+  "feld": {
+   "ausschnitte": 150,
+   "wiedergefunden": 0.953,
+   "guete_median": 0.626,
+   "versatz_median_px": 29.3,
+   "versatz_p90_px": 60.4,
+   "anteil_bis_5px": 0.0,
+   "ausgleich": {
+    "massstab_x": 0.9757,
+    "massstab_y": 1.0219,
+    "verschub_mitte_px": [
+     10.5,
+     23.0
+    ],
+    "rest_median_px": 6.9,
+    "rest_p90_px": 41.9,
+    "matrix": [
+     [
+      0.97573,
+      -0.00109,
+      42.58681
+     ],
+     [
+      -0.00293,
+      1.02191,
+      16.99695
+     ]
+    ]
+   }
+  },
+  "stil": {
+   "helligkeit": 227.4,
+   "saettigung": 40.3,
+   "dunkel_anteil": 0.014
+  },
+  "anker": {
+   "platz-1": {
+    "dx": 3,
+    "dy": 30,
+    "guete": 0.48
+   },
+   "platz-2": {
+    "dx": -3,
+    "dy": 29,
+    "guete": 0.56
+   },
+   "platz-3": {
+    "dx": 1,
+    "dy": 1,
+    "guete": 0.19
+   },
+   "platz-4": {
+    "dx": -8,
+    "dy": 30,
+    "guete": 0.64
+   },
+   "haendlerin": {
+    "dx": 23,
+    "dy": -60,
+    "guete": 0.27
+   }
+  },
+  "niete_dunkel": false,
+  "verzogen": false,
+  "gerichtet": {
+   "kanten": {
+    "wiederkehr_3px": 0.606,
+    "wiederkehr_6px": 0.738,
+    "neue_kanten_6px": 0.353,
+    "zufall_3px": 0.22,
+    "zufall_6px": 0.304
+   },
+   "feld": {
+    "wiedergefunden": 0.933,
+    "versatz_median_px": 6.4,
+    "versatz_p90_px": 15.0,
+    "anteil_bis_3px": 0.06,
+    "anteil_bis_5px": 0.3
+   },
+   "anker": {
+    "platz-1": {
+     "dx": -8,
+     "dy": 0,
+     "guete": 0.49
+    },
+    "platz-2": {
+     "dx": -4,
+     "dy": 3,
+     "guete": 0.58
+    },
+    "platz-3": {
+     "dx": 2,
+     "dy": 2,
+     "guete": 0.19
+    },
+    "platz-4": {
+     "dx": 5,
+     "dy": 5,
+     "guete": 0.65
+    },
+    "haendlerin": {
+     "dx": -11,
+     "dy": -2,
+     "guete": 0.22
+    }
+   }
+  }
+ },
+ "haendlerhof-c-s2": {
+  "kanten": {
+   "wiederkehr_3px": 0.714,
+   "wiederkehr_6px": 0.861,
+   "neue_kanten_6px": 0.55,
+   "zufall_3px": 0.319,
+   "zufall_6px": 0.505
+  },
+  "feld": {
+   "ausschnitte": 150,
+   "wiedergefunden": 0.953,
+   "guete_median": 0.7,
+   "versatz_median_px": 0.0,
+   "versatz_p90_px": 1.0,
+   "anteil_bis_5px": 0.947,
+   "ausgleich": {
+    "massstab_x": 1.0,
+    "massstab_y": 1.0004,
+    "verschub_mitte_px": [
+     -0.0,
+     -0.0
+    ],
+    "rest_median_px": 0.1,
+    "rest_p90_px": 0.9,
+    "matrix": [
+     [
+      1.00001,
+      1e-05,
+      -0.03296
+     ],
+     [
+      -2e-05,
+      1.00038,
+      -0.16759
+     ]
+    ]
+   }
+  },
+  "stil": {
+   "helligkeit": 155.7,
+   "saettigung": 98.5,
+   "dunkel_anteil": 0.292
+  },
+  "anker": {
+   "platz-1": {
+    "dx": 0,
+    "dy": 0,
+    "guete": 0.73
+   },
+   "platz-2": {
+    "dx": 0,
+    "dy": 0,
+    "guete": 0.77
+   },
+   "platz-3": {
+    "dx": 0,
+    "dy": 0,
+    "guete": 0.7
+   },
+   "platz-4": {
+    "dx": 0,
+    "dy": 0,
+    "guete": 0.51
+   },
+   "haendlerin": {
+    "dx": 0,
+    "dy": 0,
+    "guete": 0.7
+   }
+  },
+  "niete_dunkel": true,
+  "verzogen": false,
+  "gerichtet": {
+   "kanten": {
+    "wiederkehr_3px": 0.715,
+    "wiederkehr_6px": 0.862,
+    "neue_kanten_6px": 0.55,
+    "zufall_3px": 0.318,
+    "zufall_6px": 0.505
+   },
+   "feld": {
+    "wiedergefunden": 0.953,
+    "versatz_median_px": 0.0,
+    "versatz_p90_px": 0.8,
+    "anteil_bis_3px": 0.947,
+    "anteil_bis_5px": 0.947
+   },
+   "anker": {
+    "platz-1": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.73
+    },
+    "platz-2": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.77
+    },
+    "platz-3": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.7
+    },
+    "platz-4": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.51
+    },
+    "haendlerin": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.7
+    }
+   }
+  }
+ },
+ "haendlerhof-c-s3": {
+  "kanten": {
+   "wiederkehr_3px": 0.469,
+   "wiederkehr_6px": 0.619,
+   "neue_kanten_6px": 0.479,
+   "zufall_3px": 0.211,
+   "zufall_6px": 0.316
+  },
+  "feld": {
+   "ausschnitte": 150,
+   "wiedergefunden": 0.987,
+   "guete_median": 0.679,
+   "versatz_median_px": 25.4,
+   "versatz_p90_px": 59.0,
+   "anteil_bis_5px": 0.007,
+   "ausgleich": {
+    "massstab_x": 0.9789,
+    "massstab_y": 1.0247,
+    "verschub_mitte_px": [
+     9.6,
+     20.5
+    ],
+    "rest_median_px": 4.4,
+    "rest_p90_px": 36.8,
+    "matrix": [
+     [
+      0.97887,
+      -0.00206,
+      38.06044
+     ],
+     [
+      -0.00136,
+      1.0247,
+      11.19172
+     ]
+    ]
+   }
+  },
+  "stil": {
+   "helligkeit": 212.3,
+   "saettigung": 72.8,
+   "dunkel_anteil": 0.047
+  },
+  "anker": {
+   "platz-1": {
+    "dx": 4,
+    "dy": 29,
+    "guete": 0.47
+   },
+   "platz-2": {
+    "dx": -2,
+    "dy": 26,
+    "guete": 0.51
+   },
+   "platz-3": {
+    "dx": 59,
+    "dy": 2,
+    "guete": 0.18
+   },
+   "platz-4": {
+    "dx": -8,
+    "dy": 26,
+    "guete": 0.67
+   },
+   "haendlerin": {
+    "dx": 22,
+    "dy": -60,
+    "guete": 0.21
+   }
+  },
+  "niete_dunkel": false,
+  "verzogen": false,
+  "gerichtet": {
+   "kanten": {
+    "wiederkehr_3px": 0.729,
+    "wiederkehr_6px": 0.849,
+    "neue_kanten_6px": 0.276,
+    "zufall_3px": 0.223,
+    "zufall_6px": 0.321
+   },
+   "feld": {
+    "wiedergefunden": 0.993,
+    "versatz_median_px": 4.1,
+    "versatz_p90_px": 15.0,
+    "anteil_bis_3px": 0.32,
+    "anteil_bis_5px": 0.587
+   },
+   "anker": {
+    "platz-1": {
+     "dx": -5,
+     "dy": 0,
+     "guete": 0.45
+    },
+    "platz-2": {
+     "dx": -3,
+     "dy": 1,
+     "guete": 0.54
+    },
+    "platz-3": {
+     "dx": 3,
+     "dy": -1,
+     "guete": 0.22
+    },
+    "platz-4": {
+     "dx": 3,
+     "dy": 2,
+     "guete": 0.68
+    },
+    "haendlerin": {
+     "dx": -2,
+     "dy": -2,
+     "guete": 0.12
+    }
+   }
+  }
+ },
+ "haendlerhof-c-s4": {
+  "kanten": {
+   "wiederkehr_3px": 0.396,
+   "wiederkehr_6px": 0.574,
+   "neue_kanten_6px": 0.494,
+   "zufall_3px": 0.224,
+   "zufall_6px": 0.345
+  },
+  "feld": {
+   "ausschnitte": 150,
+   "wiedergefunden": 0.947,
+   "guete_median": 0.677,
+   "versatz_median_px": 25.9,
+   "versatz_p90_px": 39.9,
+   "anteil_bis_5px": 0.0,
+   "ausgleich": {
+    "massstab_x": 0.9678,
+    "massstab_y": 1.0149,
+    "verschub_mitte_px": [
+     1.2,
+     10.8
+    ],
+    "rest_median_px": 2.0,
+    "rest_p90_px": 17.6,
+    "matrix": [
+     [
+      0.9678,
+      -0.00266,
+      44.32679
+     ],
+     [
+      -0.00026,
+      1.01492,
+      4.44217
+     ]
+    ]
+   }
+  },
+  "stil": {
+   "helligkeit": 216.5,
+   "saettigung": 76.6,
+   "dunkel_anteil": 0.037
+  },
+  "anker": {
+   "platz-1": {
+    "dx": 1,
+    "dy": 15,
+    "guete": 0.6
+   },
+   "platz-2": {
+    "dx": -14,
+    "dy": 15,
+    "guete": 0.67
+   },
+   "platz-3": {
+    "dx": -26,
+    "dy": 14,
+    "guete": 0.42
+   },
+   "platz-4": {
+    "dx": -30,
+    "dy": 15,
+    "guete": 0.7
+   },
+   "haendlerin": {
+    "dx": 19,
+    "dy": -60,
+    "guete": 0.21
+   }
+  },
+  "niete_dunkel": false,
+  "verzogen": true,
+  "gerichtet": {
+   "kanten": {
+    "wiederkehr_3px": 0.748,
+    "wiederkehr_6px": 0.844,
+    "neue_kanten_6px": 0.258,
+    "zufall_3px": 0.229,
+    "zufall_6px": 0.349
+   },
+   "feld": {
+    "wiedergefunden": 0.94,
+    "versatz_median_px": 1.4,
+    "versatz_p90_px": 7.1,
+    "anteil_bis_3px": 0.687,
+    "anteil_bis_5px": 0.807
+   },
+   "anker": {
+    "platz-1": {
+     "dx": 0,
+     "dy": -1,
+     "guete": 0.59
+    },
+    "platz-2": {
+     "dx": -1,
+     "dy": 1,
+     "guete": 0.66
+    },
+    "platz-3": {
+     "dx": 0,
+     "dy": -3,
+     "guete": 0.4
+    },
+    "platz-4": {
+     "dx": 0,
+     "dy": 1,
+     "guete": 0.71
+    },
+    "haendlerin": {
+     "dx": 2,
+     "dy": -3,
+     "guete": 0.35
+    }
+   }
+  }
+ },
+ "haendlerhof-c-s5": {
+  "kanten": {
+   "wiederkehr_3px": 0.629,
+   "wiederkehr_6px": 0.791,
+   "neue_kanten_6px": 0.339,
+   "zufall_3px": 0.227,
+   "zufall_6px": 0.329
+  },
+  "feld": {
+   "ausschnitte": 150,
+   "wiedergefunden": 0.953,
+   "guete_median": 0.751,
+   "versatz_median_px": 10.0,
+   "versatz_p90_px": 22.7,
+   "anteil_bis_5px": 0.173,
+   "ausgleich": {
+    "massstab_x": 0.9881,
+    "massstab_y": 1.0117,
+    "verschub_mitte_px": [
+     2.1,
+     2.4
+    ],
+    "rest_median_px": 1.9,
+    "rest_p90_px": 21.8,
+    "matrix": [
+     [
+      0.98815,
+      -0.00167,
+      18.33619
+     ],
+     [
+      -3e-05,
+      1.01175,
+      -2.88302
+     ]
+    ]
+   }
+  },
+  "stil": {
+   "helligkeit": 207.8,
+   "saettigung": 79.4,
+   "dunkel_anteil": 0.061
+  },
+  "anker": {
+   "platz-1": {
+    "dx": 2,
+    "dy": 6,
+    "guete": 0.66
+   },
+   "platz-2": {
+    "dx": -4,
+    "dy": 5,
+    "guete": 0.68
+   },
+   "platz-3": {
+    "dx": -10,
+    "dy": 7,
+    "guete": 0.41
+   },
+   "platz-4": {
+    "dx": -11,
+    "dy": 5,
+    "guete": 0.79
+   },
+   "haendlerin": {
+    "dx": 15,
+    "dy": 0,
+    "guete": 0.17
+   }
+  },
+  "niete_dunkel": false,
+  "verzogen": false,
+  "gerichtet": {
+   "kanten": {
+    "wiederkehr_3px": 0.779,
+    "wiederkehr_6px": 0.857,
+    "neue_kanten_6px": 0.26,
+    "zufall_3px": 0.227,
+    "zufall_6px": 0.331
+   },
+   "feld": {
+    "wiedergefunden": 0.973,
+    "versatz_median_px": 2.0,
+    "versatz_p90_px": 12.0,
+    "anteil_bis_3px": 0.707,
+    "anteil_bis_5px": 0.827
+   },
+   "anker": {
+    "platz-1": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.66
+    },
+    "platz-2": {
+     "dx": -1,
+     "dy": 0,
+     "guete": 0.67
+    },
+    "platz-3": {
+     "dx": -1,
+     "dy": 0,
+     "guete": 0.43
+    },
+    "platz-4": {
+     "dx": -2,
+     "dy": 0,
+     "guete": 0.79
+    },
+    "haendlerin": {
+     "dx": 3,
+     "dy": 0,
+     "guete": 0.43
+    }
+   }
+  }
+ },
+ "haendlerhof-c-s6": {
+  "kanten": {
+   "wiederkehr_3px": 0.61,
+   "wiederkehr_6px": 0.743,
+   "neue_kanten_6px": 0.388,
+   "zufall_3px": 0.238,
+   "zufall_6px": 0.357
+  },
+  "feld": {
+   "ausschnitte": 150,
+   "wiedergefunden": 0.94,
+   "guete_median": 0.697,
+   "versatz_median_px": 17.0,
+   "versatz_p90_px": 41.2,
+   "anteil_bis_5px": 0.16,
+   "ausgleich": {
+    "massstab_x": 0.9785,
+    "massstab_y": 0.9968,
+    "verschub_mitte_px": [
+     -2.4,
+     0.9
+    ],
+    "rest_median_px": 1.2,
+    "rest_p90_px": 42.2,
+    "matrix": [
+     [
+      0.97852,
+      -0.00124,
+      26.18919
+     ],
+     [
+      -0.00018,
+      0.99679,
+      2.596
+     ]
+    ]
+   }
+  },
+  "stil": {
+   "helligkeit": 214.2,
+   "saettigung": 75.2,
+   "dunkel_anteil": 0.035
+  },
+  "anker": {
+   "platz-1": {
+    "dx": -3,
+    "dy": 0,
+    "guete": 0.64
+   },
+   "platz-2": {
+    "dx": -13,
+    "dy": 1,
+    "guete": 0.63
+   },
+   "platz-3": {
+    "dx": -20,
+    "dy": 0,
+    "guete": 0.4
+   },
+   "platz-4": {
+    "dx": -23,
+    "dy": 1,
+    "guete": 0.75
+   },
+   "haendlerin": {
+    "dx": 6,
+    "dy": 0,
+    "guete": 0.46
+   }
+  },
+  "niete_dunkel": false,
+  "verzogen": false,
+  "gerichtet": {
+   "kanten": {
+    "wiederkehr_3px": 0.797,
+    "wiederkehr_6px": 0.878,
+    "neue_kanten_6px": 0.266,
+    "zufall_3px": 0.239,
+    "zufall_6px": 0.355
+   },
+   "feld": {
+    "wiedergefunden": 0.94,
+    "versatz_median_px": 1.0,
+    "versatz_p90_px": 11.0,
+    "anteil_bis_3px": 0.807,
+    "anteil_bis_5px": 0.813
+   },
+   "anker": {
+    "platz-1": {
+     "dx": -1,
+     "dy": 1,
+     "guete": 0.63
+    },
+    "platz-2": {
+     "dx": -1,
+     "dy": 0,
+     "guete": 0.63
+    },
+    "platz-3": {
+     "dx": 0,
+     "dy": 1,
+     "guete": 0.38
+    },
+    "platz-4": {
+     "dx": 0,
+     "dy": 1,
+     "guete": 0.75
+    },
+    "haendlerin": {
+     "dx": -1,
+     "dy": 0,
+     "guete": 0.45
+    }
+   }
+  }
+ },
+ "haendlerhof-c-s7": {
+  "kanten": {
+   "wiederkehr_3px": 0.364,
+   "wiederkehr_6px": 0.534,
+   "neue_kanten_6px": 0.568,
+   "zufall_3px": 0.225,
+   "zufall_6px": 0.345
+  },
+  "feld": {
+   "ausschnitte": 150,
+   "wiedergefunden": 0.96,
+   "guete_median": 0.72,
+   "versatz_median_px": 24.7,
+   "versatz_p90_px": 32.6,
+   "anteil_bis_5px": 0.0,
+   "ausgleich": {
+    "massstab_x": 0.9787,
+    "massstab_y": 1.004,
+    "verschub_mitte_px": [
+     8.2,
+     15.2
+    ],
+    "rest_median_px": 4.7,
+    "rest_p90_px": 23.0,
+    "matrix": [
+     [
+      0.97871,
+      -0.00331,
+      37.43157
+     ],
+     [
+      -0.00063,
+      1.00404,
+      14.19166
+     ]
+    ]
+   }
+  },
+  "stil": {
+   "helligkeit": 203.8,
+   "saettigung": 66.4,
+   "dunkel_anteil": 0.063
+  },
+  "anker": {
+   "platz-1": {
+    "dx": 12,
+    "dy": 17,
+    "guete": 0.53
+   },
+   "platz-2": {
+    "dx": -1,
+    "dy": 17,
+    "guete": 0.62
+   },
+   "platz-3": {
+    "dx": -15,
+    "dy": 17,
+    "guete": 0.41
+   },
+   "platz-4": {
+    "dx": -17,
+    "dy": 17,
+    "guete": 0.64
+   },
+   "haendlerin": {
+    "dx": 17,
+    "dy": -59,
+    "guete": 0.25
+   }
+  },
+  "niete_dunkel": false,
+  "verzogen": false,
+  "gerichtet": {
+   "kanten": {
+    "wiederkehr_3px": 0.732,
+    "wiederkehr_6px": 0.861,
+    "neue_kanten_6px": 0.297,
+    "zufall_3px": 0.225,
+    "zufall_6px": 0.338
+   },
+   "feld": {
+    "wiedergefunden": 0.973,
+    "versatz_median_px": 5.0,
+    "versatz_p90_px": 15.0,
+    "anteil_bis_3px": 0.22,
+    "anteil_bis_5px": 0.547
+   },
+   "anker": {
+    "platz-1": {
+     "dx": 4,
+     "dy": 0,
+     "guete": 0.54
+    },
+    "platz-2": {
+     "dx": 0,
+     "dy": 1,
+     "guete": 0.63
+    },
+    "platz-3": {
+     "dx": -3,
+     "dy": 0,
+     "guete": 0.4
+    },
+    "platz-4": {
+     "dx": -5,
+     "dy": 1,
+     "guete": 0.64
+    },
+    "haendlerin": {
+     "dx": 1,
+     "dy": -1,
+     "guete": 0.11
+    }
+   }
+  }
+ },
+ "haendlerhof-ch-s2": {
+  "kanten": {
+   "wiederkehr_3px": 0.728,
+   "wiederkehr_6px": 0.873,
+   "neue_kanten_6px": 0.539,
+   "zufall_3px": 0.318,
+   "zufall_6px": 0.504
+  },
+  "feld": {
+   "ausschnitte": 150,
+   "wiedergefunden": 0.967,
+   "guete_median": 0.709,
+   "versatz_median_px": 0.0,
+   "versatz_p90_px": 1.0,
+   "anteil_bis_5px": 0.96,
+   "ausgleich": {
+    "massstab_x": 1.0,
+    "massstab_y": 1.0003,
+    "verschub_mitte_px": [
+     -0.0,
+     -0.0
+    ],
+    "rest_median_px": 0.1,
+    "rest_p90_px": 0.9,
+    "matrix": [
+     [
+      1.0,
+      -5e-05,
+      0.01112
+     ],
+     [
+      -3e-05,
+      1.00029,
+      -0.11514
+     ]
+    ]
+   }
+  },
+  "stil": {
+   "helligkeit": 155.9,
+   "saettigung": 89.8,
+   "dunkel_anteil": 0.298
+  },
+  "anker": {
+   "platz-1": {
+    "dx": 0,
+    "dy": 0,
+    "guete": 0.74
+   },
+   "platz-2": {
+    "dx": 0,
+    "dy": 0,
+    "guete": 0.78
+   },
+   "platz-3": {
+    "dx": 0,
+    "dy": 0,
+    "guete": 0.72
+   },
+   "platz-4": {
+    "dx": 0,
+    "dy": 0,
+    "guete": 0.53
+   },
+   "haendlerin": {
+    "dx": 0,
+    "dy": 0,
+    "guete": 0.72
+   }
+  },
+  "niete_dunkel": true,
+  "verzogen": false,
+  "gerichtet": {
+   "kanten": {
+    "wiederkehr_3px": 0.73,
+    "wiederkehr_6px": 0.874,
+    "neue_kanten_6px": 0.539,
+    "zufall_3px": 0.318,
+    "zufall_6px": 0.504
+   },
+   "feld": {
+    "wiedergefunden": 0.967,
+    "versatz_median_px": 0.0,
+    "versatz_p90_px": 1.0,
+    "anteil_bis_3px": 0.953,
+    "anteil_bis_5px": 0.96
+   },
+   "anker": {
+    "platz-1": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.74
+    },
+    "platz-2": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.78
+    },
+    "platz-3": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.72
+    },
+    "platz-4": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.53
+    },
+    "haendlerin": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.71
+    }
+   }
+  }
+ },
+ "haendlerhof-ch-s3": {
+  "kanten": {
+   "wiederkehr_3px": 0.46,
+   "wiederkehr_6px": 0.669,
+   "neue_kanten_6px": 0.398,
+   "zufall_3px": 0.202,
+   "zufall_6px": 0.293
+  },
+  "feld": {
+   "ausschnitte": 150,
+   "wiedergefunden": 1.0,
+   "guete_median": 0.793,
+   "versatz_median_px": 12.8,
+   "versatz_p90_px": 22.0,
+   "anteil_bis_5px": 0.0,
+   "ausgleich": {
+    "massstab_x": 0.9875,
+    "massstab_y": 1.0112,
+    "verschub_mitte_px": [
+     2.6,
+     9.3
+    ],
+    "rest_median_px": 1.0,
+    "rest_p90_px": 13.4,
+    "matrix": [
+     [
+      0.9875,
+      -0.00039,
+      19.0666
+     ],
+     [
+      9e-05,
+      1.01123,
+      4.13452
+     ]
+    ]
+   }
+  },
+  "stil": {
+   "helligkeit": 209.5,
+   "saettigung": 80.3,
+   "dunkel_anteil": 0.036
+  },
+  "anker": {
+   "platz-1": {
+    "dx": 2,
+    "dy": 13,
+    "guete": 0.7
+   },
+   "platz-2": {
+    "dx": -3,
+    "dy": 12,
+    "guete": 0.69
+   },
+   "platz-3": {
+    "dx": -8,
+    "dy": 13,
+    "guete": 0.67
+   },
+   "platz-4": {
+    "dx": -10,
+    "dy": 12,
+    "guete": 0.82
+   },
+   "haendlerin": {
+    "dx": -32,
+    "dy": -43,
+    "guete": 0.15
+   }
+  },
+  "niete_dunkel": false,
+  "verzogen": false,
+  "gerichtet": {
+   "kanten": {
+    "wiederkehr_3px": 0.825,
+    "wiederkehr_6px": 0.893,
+    "neue_kanten_6px": 0.219,
+    "zufall_3px": 0.206,
+    "zufall_6px": 0.295
+   },
+   "feld": {
+    "wiedergefunden": 1.0,
+    "versatz_median_px": 1.0,
+    "versatz_p90_px": 6.0,
+    "anteil_bis_3px": 0.86,
+    "anteil_bis_5px": 0.887
+   },
+   "anker": {
+    "platz-1": {
+     "dx": -1,
+     "dy": 0,
+     "guete": 0.7
+    },
+    "platz-2": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.68
+    },
+    "platz-3": {
+     "dx": -1,
+     "dy": 0,
+     "guete": 0.65
+    },
+    "platz-4": {
+     "dx": -1,
+     "dy": 0,
+     "guete": 0.82
+    },
+    "haendlerin": {
+     "dx": 1,
+     "dy": 0,
+     "guete": 0.36
+    }
+   }
+  }
+ },
+ "labor-original": {
+  "stil": {
+   "helligkeit": 86.7,
+   "saettigung": 185.7,
+   "dunkel_anteil": 0.561
+  }
+ },
+ "labor-a-s2": {
+  "kanten": {
+   "wiederkehr_3px": 0.798,
+   "wiederkehr_6px": 0.872,
+   "neue_kanten_6px": 0.358,
+   "zufall_3px": 0.164,
+   "zufall_6px": 0.236
+  },
+  "feld": {
+   "ausschnitte": 90,
+   "wiedergefunden": 0.956,
+   "guete_median": 0.795,
+   "versatz_median_px": 3.0,
+   "versatz_p90_px": 8.1,
+   "anteil_bis_5px": 0.8,
+   "ausgleich": {
+    "massstab_x": 0.9943,
+    "massstab_y": 1.0049,
+    "verschub_mitte_px": [
+     -0.0,
+     1.2
+    ],
+    "rest_median_px": 0.8,
+    "rest_p90_px": 6.5,
+    "matrix": [
+     [
+      0.99425,
+      -0.00258,
+      5.75702
+     ],
+     [
+      -0.00031,
+      1.00486,
+      -0.69777
+     ]
+    ]
+   }
+  },
+  "stil": {
+   "helligkeit": 171.6,
+   "saettigung": 86.6,
+   "dunkel_anteil": 0.139
+  },
+  "anker": {
+   "blutprobenkasten": {
+    "dx": 3,
+    "dy": 2,
+    "guete": 0.57
+   },
+   "pigmentprisma": {
+    "dx": -60,
+    "dy": -42,
+    "guete": 0.66
+   },
+   "erbfolgeAbakus": {
+    "dx": -3,
+    "dy": 2,
+    "guete": 0.63
+   },
+   "musterlinse": {
+    "dx": -32,
+    "dy": 1,
+    "guete": 0.68
+   },
+   "knochenleuchte": {
+    "dx": -18,
+    "dy": 1,
+    "guete": 0.68
+   },
+   "skelettspiegel": {
+    "dx": 1,
+    "dy": 1,
+    "guete": 0.68
+   },
+   "messstand": {
+    "dx": 3,
+    "dy": 3,
+    "guete": 0.88
+   },
+   "tieraerztin": {
+    "dx": -1,
+    "dy": 3,
+    "guete": 0.74
+   },
+   "talentspaeher": {
+    "dx": -19,
+    "dy": -13,
+    "guete": 0.76
+   },
+   "pigmentprisma-insitu": {
+    "dx": 2,
+    "dy": 1,
+    "guete": 0.8
+   },
+   "erbfolgeAbakus-insitu": {
+    "dx": -3,
+    "dy": 1,
+    "guete": 0.67
+   },
+   "messstand-insitu": {
+    "dx": 3,
+    "dy": 3,
+    "guete": 0.86
+   },
+   "tieraerztin-insitu": {
+    "dx": -1,
+    "dy": 3,
+    "guete": 0.85
+   }
+  },
+  "niete_dunkel": false,
+  "verzogen": false,
+  "gerichtet": {
+   "kanten": {
+    "wiederkehr_3px": 0.833,
+    "wiederkehr_6px": 0.872,
+    "neue_kanten_6px": 0.356,
+    "zufall_3px": 0.157,
+    "zufall_6px": 0.237
+   },
+   "feld": {
+    "wiedergefunden": 0.967,
+    "versatz_median_px": 1.0,
+    "versatz_p90_px": 4.0,
+    "anteil_bis_3px": 0.844,
+    "anteil_bis_5px": 0.889
+   },
+   "anker": {
+    "blutprobenkasten": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.58
+    },
+    "pigmentprisma": {
+     "dx": 3,
+     "dy": 0,
+     "guete": 0.61
+    },
+    "erbfolgeAbakus": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.64
+    },
+    "musterlinse": {
+     "dx": -15,
+     "dy": 0,
+     "guete": 0.68
+    },
+    "knochenleuchte": {
+     "dx": -15,
+     "dy": 0,
+     "guete": 0.69
+    },
+    "skelettspiegel": {
+     "dx": 13,
+     "dy": 0,
+     "guete": 0.69
+    },
+    "messstand": {
+     "dx": 1,
+     "dy": 0,
+     "guete": 0.88
+    },
+    "tieraerztin": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.74
+    },
+    "talentspaeher": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.81
+    },
+    "pigmentprisma-insitu": {
+     "dx": 2,
+     "dy": 0,
+     "guete": 0.78
+    },
+    "erbfolgeAbakus-insitu": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.68
+    },
+    "messstand-insitu": {
+     "dx": 0,
+     "dy": 1,
+     "guete": 0.85
+    },
+    "tieraerztin-insitu": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.87
+    }
+   }
+  }
+ },
+ "labor-a-s3": {
+  "kanten": {
+   "wiederkehr_3px": 0.711,
+   "wiederkehr_6px": 0.825,
+   "neue_kanten_6px": 0.379,
+   "zufall_3px": 0.178,
+   "zufall_6px": 0.259
+  },
+  "feld": {
+   "ausschnitte": 90,
+   "wiedergefunden": 0.944,
+   "guete_median": 0.759,
+   "versatz_median_px": 5.7,
+   "versatz_p90_px": 43.4,
+   "anteil_bis_5px": 0.4,
+   "ausgleich": {
+    "massstab_x": 0.9943,
+    "massstab_y": 0.9852,
+    "verschub_mitte_px": [
+     -3.1,
+     0.5
+    ],
+    "rest_median_px": 1.8,
+    "rest_p90_px": 44.4,
+    "matrix": [
+     [
+      0.99429,
+      -0.00124,
+      2.04966
+     ],
+     [
+      -0.0,
+      0.98518,
+      7.15107
+     ]
+    ]
+   }
+  },
+  "stil": {
+   "helligkeit": 192.0,
+   "saettigung": 72.7,
+   "dunkel_anteil": 0.046
+  },
+  "anker": {
+   "blutprobenkasten": {
+    "dx": 60,
+    "dy": 22,
+    "guete": 0.5
+   },
+   "pigmentprisma": {
+    "dx": -26,
+    "dy": -46,
+    "guete": 0.64
+   },
+   "erbfolgeAbakus": {
+    "dx": -5,
+    "dy": 1,
+    "guete": 0.59
+   },
+   "musterlinse": {
+    "dx": -14,
+    "dy": 1,
+    "guete": 0.61
+   },
+   "knochenleuchte": {
+    "dx": -1,
+    "dy": -46,
+    "guete": 0.65
+   },
+   "skelettspiegel": {
+    "dx": -60,
+    "dy": 1,
+    "guete": 0.62
+   },
+   "messstand": {
+    "dx": 1,
+    "dy": -6,
+    "guete": 0.81
+   },
+   "tieraerztin": {
+    "dx": -3,
+    "dy": -5,
+    "guete": 0.62
+   },
+   "talentspaeher": {
+    "dx": -9,
+    "dy": -5,
+    "guete": 0.78
+   },
+   "pigmentprisma-insitu": {
+    "dx": -60,
+    "dy": 1,
+    "guete": 0.82
+   },
+   "erbfolgeAbakus-insitu": {
+    "dx": -5,
+    "dy": 1,
+    "guete": 0.62
+   },
+   "messstand-insitu": {
+    "dx": 3,
+    "dy": -9,
+    "guete": 0.84
+   },
+   "tieraerztin-insitu": {
+    "dx": -3,
+    "dy": -6,
+    "guete": 0.87
+   }
+  },
+  "niete_dunkel": false,
+  "verzogen": false,
+  "gerichtet": {
+   "kanten": {
+    "wiederkehr_3px": 0.791,
+    "wiederkehr_6px": 0.837,
+    "neue_kanten_6px": 0.377,
+    "zufall_3px": 0.173,
+    "zufall_6px": 0.256
+   },
+   "feld": {
+    "wiedergefunden": 0.933,
+    "versatz_median_px": 1.4,
+    "versatz_p90_px": 9.2,
+    "anteil_bis_3px": 0.8,
+    "anteil_bis_5px": 0.811
+   },
+   "anker": {
+    "blutprobenkasten": {
+     "dx": -5,
+     "dy": 2,
+     "guete": 0.46
+    },
+    "pigmentprisma": {
+     "dx": -3,
+     "dy": 1,
+     "guete": 0.56
+    },
+    "erbfolgeAbakus": {
+     "dx": 1,
+     "dy": 1,
+     "guete": 0.58
+    },
+    "musterlinse": {
+     "dx": -4,
+     "dy": 1,
+     "guete": 0.59
+    },
+    "knochenleuchte": {
+     "dx": 15,
+     "dy": 1,
+     "guete": 0.62
+    },
+    "skelettspiegel": {
+     "dx": -15,
+     "dy": 1,
+     "guete": 0.59
+    },
+    "messstand": {
+     "dx": 1,
+     "dy": -1,
+     "guete": 0.79
+    },
+    "tieraerztin": {
+     "dx": 1,
+     "dy": 0,
+     "guete": 0.58
+    },
+    "talentspaeher": {
+     "dx": -3,
+     "dy": 0,
+     "guete": 0.77
+    },
+    "pigmentprisma-insitu": {
+     "dx": -15,
+     "dy": 1,
+     "guete": 0.79
+    },
+    "erbfolgeAbakus-insitu": {
+     "dx": 1,
+     "dy": 1,
+     "guete": 0.64
+    },
+    "messstand-insitu": {
+     "dx": 4,
+     "dy": -5,
+     "guete": 0.83
+    },
+    "tieraerztin-insitu": {
+     "dx": 1,
+     "dy": -1,
+     "guete": 0.8
+    }
+   }
+  }
+ },
+ "labor-a-s4": {
+  "kanten": {
+   "wiederkehr_3px": 0.765,
+   "wiederkehr_6px": 0.856,
+   "neue_kanten_6px": 0.381,
+   "zufall_3px": 0.169,
+   "zufall_6px": 0.247
+  },
+  "feld": {
+   "ausschnitte": 90,
+   "wiedergefunden": 0.944,
+   "guete_median": 0.723,
+   "versatz_median_px": 3.2,
+   "versatz_p90_px": 46.2,
+   "anteil_bis_5px": 0.689,
+   "ausgleich": {
+    "massstab_x": 0.9975,
+    "massstab_y": 0.9955,
+    "verschub_mitte_px": [
+     -1.2,
+     1.9
+    ],
+    "rest_median_px": 0.8,
+    "rest_p90_px": 46.7,
+    "matrix": [
+     [
+      0.99748,
+      -0.00066,
+      1.13509
+     ],
+     [
+      -0.00035,
+      0.99553,
+      4.20053
+     ]
+    ]
+   }
+  },
+  "stil": {
+   "helligkeit": 181.4,
+   "saettigung": 81.3,
+   "dunkel_anteil": 0.07
+  },
+  "anker": {
+   "blutprobenkasten": {
+    "dx": 0,
+    "dy": 3,
+    "guete": 0.49
+   },
+   "pigmentprisma": {
+    "dx": -25,
+    "dy": -45,
+    "guete": 0.71
+   },
+   "erbfolgeAbakus": {
+    "dx": -2,
+    "dy": 2,
+    "guete": 0.59
+   },
+   "musterlinse": {
+    "dx": 59,
+    "dy": 2,
+    "guete": 0.68
+   },
+   "knochenleuchte": {
+    "dx": 3,
+    "dy": -44,
+    "guete": 0.71
+   },
+   "skelettspiegel": {
+    "dx": 11,
+    "dy": -44,
+    "guete": 0.67
+   },
+   "messstand": {
+    "dx": -1,
+    "dy": 0,
+    "guete": 0.86
+   },
+   "tieraerztin": {
+    "dx": 0,
+    "dy": 0,
+    "guete": 0.69
+   },
+   "talentspaeher": {
+    "dx": -2,
+    "dy": 0,
+    "guete": 0.79
+   },
+   "pigmentprisma-insitu": {
+    "dx": -30,
+    "dy": 2,
+    "guete": 0.82
+   },
+   "erbfolgeAbakus-insitu": {
+    "dx": -2,
+    "dy": 2,
+    "guete": 0.6
+   },
+   "messstand-insitu": {
+    "dx": 3,
+    "dy": -4,
+    "guete": 0.85
+   },
+   "tieraerztin-insitu": {
+    "dx": 0,
+    "dy": 0,
+    "guete": 0.88
+   }
+  },
+  "niete_dunkel": false,
+  "verzogen": false,
+  "gerichtet": {
+   "kanten": {
+    "wiederkehr_3px": 0.805,
+    "wiederkehr_6px": 0.855,
+    "neue_kanten_6px": 0.379,
+    "zufall_3px": 0.164,
+    "zufall_6px": 0.245
+   },
+   "feld": {
+    "wiedergefunden": 0.911,
+    "versatz_median_px": 1.0,
+    "versatz_p90_px": 12.6,
+    "anteil_bis_3px": 0.767,
+    "anteil_bis_5px": 0.778
+   },
+   "anker": {
+    "blutprobenkasten": {
+     "dx": 0,
+     "dy": 1,
+     "guete": 0.5
+    },
+    "pigmentprisma": {
+     "dx": -15,
+     "dy": 0,
+     "guete": 0.6
+    },
+    "erbfolgeAbakus": {
+     "dx": 0,
+     "dy": 1,
+     "guete": 0.59
+    },
+    "musterlinse": {
+     "dx": 15,
+     "dy": 0,
+     "guete": 0.67
+    },
+    "knochenleuchte": {
+     "dx": -15,
+     "dy": 0,
+     "guete": 0.61
+    },
+    "skelettspiegel": {
+     "dx": 12,
+     "dy": 1,
+     "guete": 0.61
+    },
+    "messstand": {
+     "dx": -1,
+     "dy": 0,
+     "guete": 0.86
+    },
+    "tieraerztin": {
+     "dx": 1,
+     "dy": 0,
+     "guete": 0.69
+    },
+    "talentspaeher": {
+     "dx": 1,
+     "dy": 0,
+     "guete": 0.79
+    },
+    "pigmentprisma-insitu": {
+     "dx": -15,
+     "dy": 0,
+     "guete": 0.8
+    },
+    "erbfolgeAbakus-insitu": {
+     "dx": 1,
+     "dy": 1,
+     "guete": 0.59
+    },
+    "messstand-insitu": {
+     "dx": 3,
+     "dy": -4,
+     "guete": 0.85
+    },
+    "tieraerztin-insitu": {
+     "dx": 1,
+     "dy": -1,
+     "guete": 0.86
+    }
+   }
+  }
+ },
+ "labor-a-s5": {
+  "kanten": {
+   "wiederkehr_3px": 0.707,
+   "wiederkehr_6px": 0.829,
+   "neue_kanten_6px": 0.424,
+   "zufall_3px": 0.18,
+   "zufall_6px": 0.264
+  },
+  "feld": {
+   "ausschnitte": 90,
+   "wiedergefunden": 0.933,
+   "guete_median": 0.76,
+   "versatz_median_px": 4.0,
+   "versatz_p90_px": 41.3,
+   "anteil_bis_5px": 0.744,
+   "ausgleich": {
+    "massstab_x": 0.9975,
+    "massstab_y": 0.999,
+    "verschub_mitte_px": [
+     -1.0,
+     3.3
+    ],
+    "rest_median_px": 0.8,
+    "rest_p90_px": 42.3,
+    "matrix": [
+     [
+      0.99753,
+      -0.00054,
+      1.20318
+     ],
+     [
+      -0.00029,
+      0.99905,
+      3.92184
+     ]
+    ]
+   }
+  },
+  "stil": {
+   "helligkeit": 178.3,
+   "saettigung": 66.7,
+   "dunkel_anteil": 0.085
+  },
+  "anker": {
+   "blutprobenkasten": {
+    "dx": 0,
+    "dy": 5,
+    "guete": 0.5
+   },
+   "pigmentprisma": {
+    "dx": -24,
+    "dy": -43,
+    "guete": 0.67
+   },
+   "erbfolgeAbakus": {
+    "dx": 19,
+    "dy": 4,
+    "guete": 0.57
+   },
+   "musterlinse": {
+    "dx": 60,
+    "dy": 4,
+    "guete": 0.62
+   },
+   "knochenleuchte": {
+    "dx": 32,
+    "dy": 3,
+    "guete": 0.67
+   },
+   "skelettspiegel": {
+    "dx": -60,
+    "dy": 3,
+    "guete": 0.67
+   },
+   "messstand": {
+    "dx": 0,
+    "dy": 3,
+    "guete": 0.68
+   },
+   "tieraerztin": {
+    "dx": -1,
+    "dy": 3,
+    "guete": 0.61
+   },
+   "talentspaeher": {
+    "dx": -27,
+    "dy": -23,
+    "guete": 0.57
+   },
+   "pigmentprisma-insitu": {
+    "dx": -34,
+    "dy": 3,
+    "guete": 0.85
+   },
+   "erbfolgeAbakus-insitu": {
+    "dx": -2,
+    "dy": 3,
+    "guete": 0.57
+   },
+   "messstand-insitu": {
+    "dx": 3,
+    "dy": 0,
+    "guete": 0.7
+   },
+   "tieraerztin-insitu": {
+    "dx": -1,
+    "dy": 3,
+    "guete": 0.84
+   }
+  },
+  "niete_dunkel": false,
+  "verzogen": false,
+  "gerichtet": {
+   "kanten": {
+    "wiederkehr_3px": 0.774,
+    "wiederkehr_6px": 0.827,
+    "neue_kanten_6px": 0.423,
+    "zufall_3px": 0.179,
+    "zufall_6px": 0.262
+   },
+   "feld": {
+    "wiedergefunden": 0.9,
+    "versatz_median_px": 1.0,
+    "versatz_p90_px": 6.1,
+    "anteil_bis_3px": 0.789,
+    "anteil_bis_5px": 0.8
+   },
+   "anker": {
+    "blutprobenkasten": {
+     "dx": 0,
+     "dy": 1,
+     "guete": 0.52
+    },
+    "pigmentprisma": {
+     "dx": 13,
+     "dy": 0,
+     "guete": 0.6
+    },
+    "erbfolgeAbakus": {
+     "dx": 15,
+     "dy": 1,
+     "guete": 0.56
+    },
+    "musterlinse": {
+     "dx": 15,
+     "dy": 0,
+     "guete": 0.62
+    },
+    "knochenleuchte": {
+     "dx": 15,
+     "dy": 0,
+     "guete": 0.67
+    },
+    "skelettspiegel": {
+     "dx": -15,
+     "dy": 0,
+     "guete": 0.66
+    },
+    "messstand": {
+     "dx": -1,
+     "dy": 0,
+     "guete": 0.68
+    },
+    "tieraerztin": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.6
+    },
+    "talentspaeher": {
+     "dx": -1,
+     "dy": 0,
+     "guete": 0.57
+    },
+    "pigmentprisma-insitu": {
+     "dx": -15,
+     "dy": 0,
+     "guete": 0.85
+    },
+    "erbfolgeAbakus-insitu": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.58
+    },
+    "messstand-insitu": {
+     "dx": 3,
+     "dy": -3,
+     "guete": 0.69
+    },
+    "tieraerztin-insitu": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.85
+    }
+   }
+  }
+ },
+ "labor-ah-s2": {
+  "kanten": {
+   "wiederkehr_3px": 0.788,
+   "wiederkehr_6px": 0.872,
+   "neue_kanten_6px": 0.38,
+   "zufall_3px": 0.161,
+   "zufall_6px": 0.232
+  },
+  "feld": {
+   "ausschnitte": 90,
+   "wiedergefunden": 0.978,
+   "guete_median": 0.805,
+   "versatz_median_px": 3.2,
+   "versatz_p90_px": 10.1,
+   "anteil_bis_5px": 0.811,
+   "ausgleich": {
+    "massstab_x": 0.9941,
+    "massstab_y": 1.0053,
+    "verschub_mitte_px": [
+     0.0,
+     1.3
+    ],
+    "rest_median_px": 0.7,
+    "rest_p90_px": 8.9,
+    "matrix": [
+     [
+      0.99413,
+      -0.00253,
+      5.85692
+     ],
+     [
+      -0.00026,
+      1.00529,
+      -0.88105
+     ]
+    ]
+   }
+  },
+  "stil": {
+   "helligkeit": 173.0,
+   "saettigung": 97.0,
+   "dunkel_anteil": 0.135
+  },
+  "anker": {
+   "blutprobenkasten": {
+    "dx": 3,
+    "dy": 2,
+    "guete": 0.61
+   },
+   "pigmentprisma": {
+    "dx": -60,
+    "dy": -42,
+    "guete": 0.7
+   },
+   "erbfolgeAbakus": {
+    "dx": -3,
+    "dy": 2,
+    "guete": 0.64
+   },
+   "musterlinse": {
+    "dx": -32,
+    "dy": 1,
+    "guete": 0.7
+   },
+   "knochenleuchte": {
+    "dx": -4,
+    "dy": 1,
+    "guete": 0.69
+   },
+   "skelettspiegel": {
+    "dx": 1,
+    "dy": 1,
+    "guete": 0.69
+   },
+   "messstand": {
+    "dx": 3,
+    "dy": 3,
+    "guete": 0.89
+   },
+   "tieraerztin": {
+    "dx": -1,
+    "dy": 3,
+    "guete": 0.75
+   },
+   "talentspaeher": {
+    "dx": -26,
+    "dy": -21,
+    "guete": 0.75
+   },
+   "pigmentprisma-insitu": {
+    "dx": 3,
+    "dy": 1,
+    "guete": 0.81
+   },
+   "erbfolgeAbakus-insitu": {
+    "dx": -3,
+    "dy": 1,
+    "guete": 0.7
+   },
+   "messstand-insitu": {
+    "dx": 2,
+    "dy": 4,
+    "guete": 0.86
+   },
+   "tieraerztin-insitu": {
+    "dx": -1,
+    "dy": 3,
+    "guete": 0.87
+   }
+  },
+  "niete_dunkel": false,
+  "verzogen": false,
+  "gerichtet": {
+   "kanten": {
+    "wiederkehr_3px": 0.816,
+    "wiederkehr_6px": 0.872,
+    "neue_kanten_6px": 0.376,
+    "zufall_3px": 0.155,
+    "zufall_6px": 0.233
+   },
+   "feld": {
+    "wiedergefunden": 0.978,
+    "versatz_median_px": 0.0,
+    "versatz_p90_px": 5.3,
+    "anteil_bis_3px": 0.844,
+    "anteil_bis_5px": 0.878
+   },
+   "anker": {
+    "blutprobenkasten": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.62
+    },
+    "pigmentprisma": {
+     "dx": 3,
+     "dy": 0,
+     "guete": 0.63
+    },
+    "erbfolgeAbakus": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.66
+    },
+    "musterlinse": {
+     "dx": -15,
+     "dy": 0,
+     "guete": 0.7
+    },
+    "knochenleuchte": {
+     "dx": -14,
+     "dy": 0,
+     "guete": 0.69
+    },
+    "skelettspiegel": {
+     "dx": 12,
+     "dy": 0,
+     "guete": 0.7
+    },
+    "messstand": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.88
+    },
+    "tieraerztin": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.73
+    },
+    "talentspaeher": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.8
+    },
+    "pigmentprisma-insitu": {
+     "dx": 2,
+     "dy": 0,
+     "guete": 0.79
+    },
+    "erbfolgeAbakus-insitu": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.69
+    },
+    "messstand-insitu": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.86
+    },
+    "tieraerztin-insitu": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.86
+    }
+   }
+  }
+ },
+ "labor-ah-s3": {
+  "kanten": {
+   "wiederkehr_3px": 0.758,
+   "wiederkehr_6px": 0.835,
+   "neue_kanten_6px": 0.386,
+   "zufall_3px": 0.171,
+   "zufall_6px": 0.256
+  },
+  "feld": {
+   "ausschnitte": 90,
+   "wiedergefunden": 0.944,
+   "guete_median": 0.781,
+   "versatz_median_px": 4.1,
+   "versatz_p90_px": 32.3,
+   "anteil_bis_5px": 0.511,
+   "ausgleich": {
+    "massstab_x": 0.9951,
+    "massstab_y": 0.9959,
+    "verschub_mitte_px": [
+     -3.7,
+     0.5
+    ],
+    "rest_median_px": 0.7,
+    "rest_p90_px": 33.3,
+    "matrix": [
+     [
+      0.99513,
+      -0.00134,
+      0.76824
+     ],
+     [
+      0.00011,
+      0.99588,
+      2.22207
+     ]
+    ]
+   }
+  },
+  "stil": {
+   "helligkeit": 196.4,
+   "saettigung": 80.2,
+   "dunkel_anteil": 0.024
+  },
+  "anker": {
+   "blutprobenkasten": {
+    "dx": -1,
+    "dy": 0,
+    "guete": 0.49
+   },
+   "pigmentprisma": {
+    "dx": -27,
+    "dy": -47,
+    "guete": 0.62
+   },
+   "erbfolgeAbakus": {
+    "dx": -5,
+    "dy": 0,
+    "guete": 0.6
+   },
+   "musterlinse": {
+    "dx": -3,
+    "dy": 0,
+    "guete": 0.66
+   },
+   "knochenleuchte": {
+    "dx": 47,
+    "dy": 0,
+    "guete": 0.68
+   },
+   "skelettspiegel": {
+    "dx": -60,
+    "dy": 0,
+    "guete": 0.67
+   },
+   "messstand": {
+    "dx": -1,
+    "dy": 0,
+    "guete": 0.86
+   },
+   "tieraerztin": {
+    "dx": -5,
+    "dy": 0,
+    "guete": 0.7
+   },
+   "talentspaeher": {
+    "dx": -6,
+    "dy": 0,
+    "guete": 0.81
+   },
+   "pigmentprisma-insitu": {
+    "dx": -60,
+    "dy": -1,
+    "guete": 0.85
+   },
+   "erbfolgeAbakus-insitu": {
+    "dx": -5,
+    "dy": 0,
+    "guete": 0.63
+   },
+   "messstand-insitu": {
+    "dx": 0,
+    "dy": -1,
+    "guete": 0.86
+   },
+   "tieraerztin-insitu": {
+    "dx": -4,
+    "dy": -1,
+    "guete": 0.87
+   }
+  },
+  "niete_dunkel": false,
+  "verzogen": false,
+  "gerichtet": {
+   "kanten": {
+    "wiederkehr_3px": 0.797,
+    "wiederkehr_6px": 0.836,
+    "neue_kanten_6px": 0.381,
+    "zufall_3px": 0.169,
+    "zufall_6px": 0.254
+   },
+   "feld": {
+    "wiedergefunden": 0.933,
+    "versatz_median_px": 1.0,
+    "versatz_p90_px": 4.7,
+    "anteil_bis_3px": 0.822,
+    "anteil_bis_5px": 0.844
+   },
+   "anker": {
+    "blutprobenkasten": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.5
+    },
+    "pigmentprisma": {
+     "dx": -15,
+     "dy": -1,
+     "guete": 0.59
+    },
+    "erbfolgeAbakus": {
+     "dx": 1,
+     "dy": 0,
+     "guete": 0.6
+    },
+    "musterlinse": {
+     "dx": -14,
+     "dy": -1,
+     "guete": 0.65
+    },
+    "knochenleuchte": {
+     "dx": 15,
+     "dy": -1,
+     "guete": 0.68
+    },
+    "skelettspiegel": {
+     "dx": -15,
+     "dy": -1,
+     "guete": 0.66
+    },
+    "messstand": {
+     "dx": 0,
+     "dy": 1,
+     "guete": 0.86
+    },
+    "tieraerztin": {
+     "dx": 0,
+     "dy": 1,
+     "guete": 0.7
+    },
+    "talentspaeher": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.79
+    },
+    "pigmentprisma-insitu": {
+     "dx": -15,
+     "dy": -1,
+     "guete": 0.83
+    },
+    "erbfolgeAbakus-insitu": {
+     "dx": 1,
+     "dy": -1,
+     "guete": 0.63
+    },
+    "messstand-insitu": {
+     "dx": 4,
+     "dy": -3,
+     "guete": 0.86
+    },
+    "tieraerztin-insitu": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.86
+    }
+   }
+  }
+ },
+ "labor-b-s2": {
+  "kanten": {
+   "wiederkehr_3px": 0.747,
+   "wiederkehr_6px": 0.825,
+   "neue_kanten_6px": 0.419,
+   "zufall_3px": 0.175,
+   "zufall_6px": 0.259
+  },
+  "feld": {
+   "ausschnitte": 90,
+   "wiedergefunden": 0.922,
+   "guete_median": 0.729,
+   "versatz_median_px": 3.0,
+   "versatz_p90_px": 22.6,
+   "anteil_bis_5px": 0.722,
+   "ausgleich": {
+    "massstab_x": 0.9939,
+    "massstab_y": 1.0042,
+    "verschub_mitte_px": [
+     0.2,
+     1.0
+    ],
+    "rest_median_px": 0.8,
+    "rest_p90_px": 22.4,
+    "matrix": [
+     [
+      0.99385,
+      -0.00209,
+      6.09301
+     ],
+     [
+      -0.00024,
+      1.00422,
+      -0.69376
+     ]
+    ]
+   }
+  },
+  "stil": {
+   "helligkeit": 201.0,
+   "saettigung": 42.2,
+   "dunkel_anteil": 0.058
+  },
+  "anker": {
+   "blutprobenkasten": {
+    "dx": 60,
+    "dy": 22,
+    "guete": 0.43
+   },
+   "pigmentprisma": {
+    "dx": -60,
+    "dy": -43,
+    "guete": 0.6
+   },
+   "erbfolgeAbakus": {
+    "dx": 13,
+    "dy": 22,
+    "guete": 0.51
+   },
+   "musterlinse": {
+    "dx": -18,
+    "dy": 1,
+    "guete": 0.57
+   },
+   "knochenleuchte": {
+    "dx": -3,
+    "dy": -46,
+    "guete": 0.64
+   },
+   "skelettspiegel": {
+    "dx": 2,
+    "dy": 1,
+    "guete": 0.57
+   },
+   "messstand": {
+    "dx": 3,
+    "dy": 3,
+    "guete": 0.81
+   },
+   "tieraerztin": {
+    "dx": -1,
+    "dy": 3,
+    "guete": 0.64
+   },
+   "talentspaeher": {
+    "dx": -22,
+    "dy": -17,
+    "guete": 0.69
+   },
+   "pigmentprisma-insitu": {
+    "dx": 60,
+    "dy": 1,
+    "guete": 0.77
+   },
+   "erbfolgeAbakus-insitu": {
+    "dx": -3,
+    "dy": 1,
+    "guete": 0.51
+   },
+   "messstand-insitu": {
+    "dx": 3,
+    "dy": 3,
+    "guete": 0.78
+   },
+   "tieraerztin-insitu": {
+    "dx": 0,
+    "dy": 2,
+    "guete": 0.82
+   }
+  },
+  "niete_dunkel": false,
+  "verzogen": false,
+  "gerichtet": {
+   "kanten": {
+    "wiederkehr_3px": 0.771,
+    "wiederkehr_6px": 0.824,
+    "neue_kanten_6px": 0.419,
+    "zufall_3px": 0.171,
+    "zufall_6px": 0.258
+   },
+   "feld": {
+    "wiedergefunden": 0.9,
+    "versatz_median_px": 1.0,
+    "versatz_p90_px": 5.1,
+    "anteil_bis_3px": 0.767,
+    "anteil_bis_5px": 0.8
+   },
+   "anker": {
+    "blutprobenkasten": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.41
+    },
+    "pigmentprisma": {
+     "dx": 7,
+     "dy": -1,
+     "guete": 0.5
+    },
+    "erbfolgeAbakus": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.45
+    },
+    "musterlinse": {
+     "dx": -15,
+     "dy": -1,
+     "guete": 0.56
+    },
+    "knochenleuchte": {
+     "dx": -15,
+     "dy": 0,
+     "guete": 0.57
+    },
+    "skelettspiegel": {
+     "dx": 11,
+     "dy": 0,
+     "guete": 0.57
+    },
+    "messstand": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.8
+    },
+    "tieraerztin": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.67
+    },
+    "talentspaeher": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.71
+    },
+    "pigmentprisma-insitu": {
+     "dx": 1,
+     "dy": -1,
+     "guete": 0.75
+    },
+    "erbfolgeAbakus-insitu": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.49
+    },
+    "messstand-insitu": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.77
+    },
+    "tieraerztin-insitu": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.83
+    }
+   }
+  }
+ },
+ "labor-b-s3": {
+  "kanten": {
+   "wiederkehr_3px": 0.718,
+   "wiederkehr_6px": 0.812,
+   "neue_kanten_6px": 0.425,
+   "zufall_3px": 0.196,
+   "zufall_6px": 0.286
+  },
+  "feld": {
+   "ausschnitte": 90,
+   "wiedergefunden": 0.933,
+   "guete_median": 0.74,
+   "versatz_median_px": 5.1,
+   "versatz_p90_px": 57.4,
+   "anteil_bis_5px": 0.456,
+   "ausgleich": {
+    "massstab_x": 0.9945,
+    "massstab_y": 0.9964,
+    "verschub_mitte_px": [
+     -3.7,
+     0.4
+    ],
+    "rest_median_px": 0.7,
+    "rest_p90_px": 54.0,
+    "matrix": [
+     [
+      0.99446,
+      -0.00147,
+      1.4376
+     ],
+     [
+      -0.00014,
+      0.99636,
+      2.13591
+     ]
+    ]
+   }
+  },
+  "stil": {
+   "helligkeit": 217.6,
+   "saettigung": 33.1,
+   "dunkel_anteil": 0.005
+  },
+  "anker": {
+   "blutprobenkasten": {
+    "dx": 60,
+    "dy": 21,
+    "guete": 0.48
+   },
+   "pigmentprisma": {
+    "dx": -27,
+    "dy": -47,
+    "guete": 0.64
+   },
+   "erbfolgeAbakus": {
+    "dx": -60,
+    "dy": 21,
+    "guete": 0.56
+   },
+   "musterlinse": {
+    "dx": -18,
+    "dy": -46,
+    "guete": 0.57
+   },
+   "knochenleuchte": {
+    "dx": -7,
+    "dy": -47,
+    "guete": 0.67
+   },
+   "skelettspiegel": {
+    "dx": 8,
+    "dy": -47,
+    "guete": 0.58
+   },
+   "messstand": {
+    "dx": -1,
+    "dy": 0,
+    "guete": 0.81
+   },
+   "tieraerztin": {
+    "dx": -5,
+    "dy": 0,
+    "guete": 0.64
+   },
+   "talentspaeher": {
+    "dx": -7,
+    "dy": 0,
+    "guete": 0.76
+   },
+   "pigmentprisma-insitu": {
+    "dx": -60,
+    "dy": -1,
+    "guete": 0.84
+   },
+   "erbfolgeAbakus-insitu": {
+    "dx": -60,
+    "dy": 21,
+    "guete": 0.52
+   },
+   "messstand-insitu": {
+    "dx": 4,
+    "dy": -4,
+    "guete": 0.82
+   },
+   "tieraerztin-insitu": {
+    "dx": -4,
+    "dy": -1,
+    "guete": 0.86
+   }
+  },
+  "niete_dunkel": false,
+  "verzogen": false,
+  "gerichtet": {
+   "kanten": {
+    "wiederkehr_3px": 0.764,
+    "wiederkehr_6px": 0.819,
+    "neue_kanten_6px": 0.424,
+    "zufall_3px": 0.195,
+    "zufall_6px": 0.284
+   },
+   "feld": {
+    "wiedergefunden": 0.889,
+    "versatz_median_px": 1.0,
+    "versatz_p90_px": 2.2,
+    "anteil_bis_3px": 0.833,
+    "anteil_bis_5px": 0.833
+   },
+   "anker": {
+    "blutprobenkasten": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.37
+    },
+    "pigmentprisma": {
+     "dx": -3,
+     "dy": -1,
+     "guete": 0.5
+    },
+    "erbfolgeAbakus": {
+     "dx": 1,
+     "dy": 0,
+     "guete": 0.46
+    },
+    "musterlinse": {
+     "dx": -15,
+     "dy": -1,
+     "guete": 0.57
+    },
+    "knochenleuchte": {
+     "dx": 14,
+     "dy": -1,
+     "guete": 0.61
+    },
+    "skelettspiegel": {
+     "dx": -15,
+     "dy": -1,
+     "guete": 0.55
+    },
+    "messstand": {
+     "dx": 0,
+     "dy": 1,
+     "guete": 0.81
+    },
+    "tieraerztin": {
+     "dx": 0,
+     "dy": 1,
+     "guete": 0.63
+    },
+    "talentspaeher": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.74
+    },
+    "pigmentprisma-insitu": {
+     "dx": -15,
+     "dy": -1,
+     "guete": 0.83
+    },
+    "erbfolgeAbakus-insitu": {
+     "dx": 1,
+     "dy": -1,
+     "guete": 0.5
+    },
+    "messstand-insitu": {
+     "dx": 5,
+     "dy": -3,
+     "guete": 0.82
+    },
+    "tieraerztin-insitu": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.85
+    }
+   }
+  }
+ },
+ "labor-c-s2": {
+  "kanten": {
+   "wiederkehr_3px": 0.762,
+   "wiederkehr_6px": 0.843,
+   "neue_kanten_6px": 0.395,
+   "zufall_3px": 0.161,
+   "zufall_6px": 0.238
+  },
+  "feld": {
+   "ausschnitte": 90,
+   "wiedergefunden": 0.933,
+   "guete_median": 0.737,
+   "versatz_median_px": 3.2,
+   "versatz_p90_px": 48.9,
+   "anteil_bis_5px": 0.7,
+   "ausgleich": {
+    "massstab_x": 0.9936,
+    "massstab_y": 1.0047,
+    "verschub_mitte_px": [
+     0.2,
+     1.2
+    ],
+    "rest_median_px": 0.9,
+    "rest_p90_px": 46.8,
+    "matrix": [
+     [
+      0.99365,
+      -0.00175,
+      6.09027
+     ],
+     [
+      -0.00013,
+      1.0047,
+      -0.84157
+     ]
+    ]
+   }
+  },
+  "stil": {
+   "helligkeit": 194.9,
+   "saettigung": 57.3,
+   "dunkel_anteil": 0.073
+  },
+  "anker": {
+   "blutprobenkasten": {
+    "dx": 4,
+    "dy": 2,
+    "guete": 0.49
+   },
+   "pigmentprisma": {
+    "dx": -60,
+    "dy": -43,
+    "guete": 0.59
+   },
+   "erbfolgeAbakus": {
+    "dx": -3,
+    "dy": 1,
+    "guete": 0.52
+   },
+   "musterlinse": {
+    "dx": -18,
+    "dy": 1,
+    "guete": 0.63
+   },
+   "knochenleuchte": {
+    "dx": -3,
+    "dy": -46,
+    "guete": 0.65
+   },
+   "skelettspiegel": {
+    "dx": 1,
+    "dy": 1,
+    "guete": 0.62
+   },
+   "messstand": {
+    "dx": 3,
+    "dy": 3,
+    "guete": 0.83
+   },
+   "tieraerztin": {
+    "dx": -1,
+    "dy": 3,
+    "guete": 0.66
+   },
+   "talentspaeher": {
+    "dx": -19,
+    "dy": -13,
+    "guete": 0.71
+   },
+   "pigmentprisma-insitu": {
+    "dx": 60,
+    "dy": 1,
+    "guete": 0.76
+   },
+   "erbfolgeAbakus-insitu": {
+    "dx": -3,
+    "dy": 1,
+    "guete": 0.59
+   },
+   "messstand-insitu": {
+    "dx": 3,
+    "dy": 3,
+    "guete": 0.81
+   },
+   "tieraerztin-insitu": {
+    "dx": -1,
+    "dy": 3,
+    "guete": 0.81
+   }
+  },
+  "niete_dunkel": false,
+  "verzogen": false,
+  "gerichtet": {
+   "kanten": {
+    "wiederkehr_3px": 0.794,
+    "wiederkehr_6px": 0.843,
+    "neue_kanten_6px": 0.395,
+    "zufall_3px": 0.156,
+    "zufall_6px": 0.238
+   },
+   "feld": {
+    "wiedergefunden": 0.922,
+    "versatz_median_px": 1.0,
+    "versatz_p90_px": 5.0,
+    "anteil_bis_3px": 0.789,
+    "anteil_bis_5px": 0.833
+   },
+   "anker": {
+    "blutprobenkasten": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.5
+    },
+    "pigmentprisma": {
+     "dx": 9,
+     "dy": -1,
+     "guete": 0.56
+    },
+    "erbfolgeAbakus": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.53
+    },
+    "musterlinse": {
+     "dx": -15,
+     "dy": 0,
+     "guete": 0.62
+    },
+    "knochenleuchte": {
+     "dx": -15,
+     "dy": 0,
+     "guete": 0.62
+    },
+    "skelettspiegel": {
+     "dx": 11,
+     "dy": 0,
+     "guete": 0.62
+    },
+    "messstand": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.84
+    },
+    "tieraerztin": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.66
+    },
+    "talentspaeher": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.73
+    },
+    "pigmentprisma-insitu": {
+     "dx": 0,
+     "dy": -1,
+     "guete": 0.75
+    },
+    "erbfolgeAbakus-insitu": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.58
+    },
+    "messstand-insitu": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.81
+    },
+    "tieraerztin-insitu": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.84
+    }
+   }
+  }
+ },
+ "labor-c-s3": {
+  "kanten": {
+   "wiederkehr_3px": 0.702,
+   "wiederkehr_6px": 0.786,
+   "neue_kanten_6px": 0.39,
+   "zufall_3px": 0.189,
+   "zufall_6px": 0.275
+  },
+  "feld": {
+   "ausschnitte": 90,
+   "wiedergefunden": 0.933,
+   "guete_median": 0.749,
+   "versatz_median_px": 5.2,
+   "versatz_p90_px": 54.4,
+   "anteil_bis_5px": 0.411,
+   "ausgleich": {
+    "massstab_x": 0.9945,
+    "massstab_y": 0.9956,
+    "verschub_mitte_px": [
+     -3.4,
+     0.8
+    ],
+    "rest_median_px": 1.1,
+    "rest_p90_px": 54.6,
+    "matrix": [
+     [
+      0.99451,
+      -0.00144,
+      1.62888
+     ],
+     [
+      0.00015,
+      0.99562,
+      2.63921
+     ]
+    ]
+   }
+  },
+  "stil": {
+   "helligkeit": 214.3,
+   "saettigung": 45.1,
+   "dunkel_anteil": 0.008
+  },
+  "anker": {
+   "blutprobenkasten": {
+    "dx": 60,
+    "dy": 21,
+    "guete": 0.46
+   },
+   "pigmentprisma": {
+    "dx": -26,
+    "dy": -46,
+    "guete": 0.68
+   },
+   "erbfolgeAbakus": {
+    "dx": -60,
+    "dy": 21,
+    "guete": 0.57
+   },
+   "musterlinse": {
+    "dx": 59,
+    "dy": 0,
+    "guete": 0.61
+   },
+   "knochenleuchte": {
+    "dx": -6,
+    "dy": -46,
+    "guete": 0.7
+   },
+   "skelettspiegel": {
+    "dx": -60,
+    "dy": 0,
+    "guete": 0.64
+   },
+   "messstand": {
+    "dx": 0,
+    "dy": 0,
+    "guete": 0.81
+   },
+   "tieraerztin": {
+    "dx": -5,
+    "dy": 0,
+    "guete": 0.61
+   },
+   "talentspaeher": {
+    "dx": -7,
+    "dy": 0,
+    "guete": 0.76
+   },
+   "pigmentprisma-insitu": {
+    "dx": -59,
+    "dy": 0,
+    "guete": 0.85
+   },
+   "erbfolgeAbakus-insitu": {
+    "dx": -5,
+    "dy": 0,
+    "guete": 0.54
+   },
+   "messstand-insitu": {
+    "dx": 4,
+    "dy": -4,
+    "guete": 0.83
+   },
+   "tieraerztin-insitu": {
+    "dx": -4,
+    "dy": -1,
+    "guete": 0.85
+   }
+  },
+  "niete_dunkel": false,
+  "verzogen": false,
+  "gerichtet": {
+   "kanten": {
+    "wiederkehr_3px": 0.735,
+    "wiederkehr_6px": 0.791,
+    "neue_kanten_6px": 0.384,
+    "zufall_3px": 0.187,
+    "zufall_6px": 0.275
+   },
+   "feld": {
+    "wiedergefunden": 0.922,
+    "versatz_median_px": 1.0,
+    "versatz_p90_px": 4.8,
+    "anteil_bis_3px": 0.8,
+    "anteil_bis_5px": 0.833
+   },
+   "anker": {
+    "blutprobenkasten": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.42
+    },
+    "pigmentprisma": {
+     "dx": -5,
+     "dy": 0,
+     "guete": 0.55
+    },
+    "erbfolgeAbakus": {
+     "dx": 1,
+     "dy": 0,
+     "guete": 0.51
+    },
+    "musterlinse": {
+     "dx": 1,
+     "dy": 0,
+     "guete": 0.6
+    },
+    "knochenleuchte": {
+     "dx": 15,
+     "dy": 0,
+     "guete": 0.66
+    },
+    "skelettspiegel": {
+     "dx": -15,
+     "dy": -1,
+     "guete": 0.58
+    },
+    "messstand": {
+     "dx": 0,
+     "dy": 1,
+     "guete": 0.81
+    },
+    "tieraerztin": {
+     "dx": -1,
+     "dy": 0,
+     "guete": 0.6
+    },
+    "talentspaeher": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.76
+    },
+    "pigmentprisma-insitu": {
+     "dx": -15,
+     "dy": 0,
+     "guete": 0.81
+    },
+    "erbfolgeAbakus-insitu": {
+     "dx": 1,
+     "dy": 0,
+     "guete": 0.54
+    },
+    "messstand-insitu": {
+     "dx": 5,
+     "dy": -3,
+     "guete": 0.83
+    },
+    "tieraerztin-insitu": {
+     "dx": -1,
+     "dy": 0,
+     "guete": 0.83
+    }
+   }
+  }
+ },
+ "labor-c-s4": {
+  "kanten": {
+   "wiederkehr_3px": 0.715,
+   "wiederkehr_6px": 0.818,
+   "neue_kanten_6px": 0.451,
+   "zufall_3px": 0.187,
+   "zufall_6px": 0.278
+  },
+  "feld": {
+   "ausschnitte": 90,
+   "wiedergefunden": 0.944,
+   "guete_median": 0.691,
+   "versatz_median_px": 2.2,
+   "versatz_p90_px": 53.0,
+   "anteil_bis_5px": 0.667,
+   "ausgleich": {
+    "massstab_x": 0.9973,
+    "massstab_y": 0.9985,
+    "verschub_mitte_px": [
+     -1.2,
+     1.1
+    ],
+    "rest_median_px": 1.0,
+    "rest_p90_px": 54.5,
+    "matrix": [
+     [
+      0.99733,
+      -0.00122,
+      1.45671
+     ],
+     [
+      -0.00042,
+      0.9985,
+      2.12084
+     ]
+    ]
+   }
+  },
+  "stil": {
+   "helligkeit": 201.6,
+   "saettigung": 51.0,
+   "dunkel_anteil": 0.027
+  },
+  "anker": {
+   "blutprobenkasten": {
+    "dx": -50,
+    "dy": 22,
+    "guete": 0.46
+   },
+   "pigmentprisma": {
+    "dx": -25,
+    "dy": -45,
+    "guete": 0.71
+   },
+   "erbfolgeAbakus": {
+    "dx": -54,
+    "dy": 21,
+    "guete": 0.55
+   },
+   "musterlinse": {
+    "dx": 1,
+    "dy": 1,
+    "guete": 0.64
+   },
+   "knochenleuchte": {
+    "dx": -2,
+    "dy": -45,
+    "guete": 0.74
+   },
+   "skelettspiegel": {
+    "dx": 11,
+    "dy": -45,
+    "guete": 0.65
+   },
+   "messstand": {
+    "dx": 0,
+    "dy": 0,
+    "guete": 0.85
+   },
+   "tieraerztin": {
+    "dx": 0,
+    "dy": 0,
+    "guete": 0.65
+   },
+   "talentspaeher": {
+    "dx": -4,
+    "dy": 0,
+    "guete": 0.74
+   },
+   "pigmentprisma-insitu": {
+    "dx": -60,
+    "dy": 1,
+    "guete": 0.79
+   },
+   "erbfolgeAbakus-insitu": {
+    "dx": -49,
+    "dy": 21,
+    "guete": 0.52
+   },
+   "messstand-insitu": {
+    "dx": 3,
+    "dy": -3,
+    "guete": 0.84
+   },
+   "tieraerztin-insitu": {
+    "dx": 0,
+    "dy": 0,
+    "guete": 0.85
+   }
+  },
+  "niete_dunkel": false,
+  "verzogen": false,
+  "gerichtet": {
+   "kanten": {
+    "wiederkehr_3px": 0.74,
+    "wiederkehr_6px": 0.817,
+    "neue_kanten_6px": 0.449,
+    "zufall_3px": 0.185,
+    "zufall_6px": 0.277
+   },
+   "feld": {
+    "wiedergefunden": 0.889,
+    "versatz_median_px": 1.0,
+    "versatz_p90_px": 10.5,
+    "anteil_bis_3px": 0.767,
+    "anteil_bis_5px": 0.767
+   },
+   "anker": {
+    "blutprobenkasten": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.4
+    },
+    "pigmentprisma": {
+     "dx": -15,
+     "dy": 0,
+     "guete": 0.55
+    },
+    "erbfolgeAbakus": {
+     "dx": 0,
+     "dy": 1,
+     "guete": 0.47
+    },
+    "musterlinse": {
+     "dx": 3,
+     "dy": 0,
+     "guete": 0.63
+    },
+    "knochenleuchte": {
+     "dx": -12,
+     "dy": 0,
+     "guete": 0.55
+    },
+    "skelettspiegel": {
+     "dx": -4,
+     "dy": 0,
+     "guete": 0.55
+    },
+    "messstand": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.85
+    },
+    "tieraerztin": {
+     "dx": 1,
+     "dy": 0,
+     "guete": 0.66
+    },
+    "talentspaeher": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.74
+    },
+    "pigmentprisma-insitu": {
+     "dx": -15,
+     "dy": 0,
+     "guete": 0.78
+    },
+    "erbfolgeAbakus-insitu": {
+     "dx": 0,
+     "dy": 1,
+     "guete": 0.47
+    },
+    "messstand-insitu": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.84
+    },
+    "tieraerztin-insitu": {
+     "dx": 1,
+     "dy": 0,
+     "guete": 0.83
+    }
+   }
+  }
+ },
+ "labor-c-s5": {
+  "kanten": {
+   "wiederkehr_3px": 0.642,
+   "wiederkehr_6px": 0.751,
+   "neue_kanten_6px": 0.457,
+   "zufall_3px": 0.192,
+   "zufall_6px": 0.273
+  },
+  "feld": {
+   "ausschnitte": 90,
+   "wiedergefunden": 0.922,
+   "guete_median": 0.743,
+   "versatz_median_px": 3.2,
+   "versatz_p90_px": 52.0,
+   "anteil_bis_5px": 0.678,
+   "ausgleich": {
+    "massstab_x": 0.9993,
+    "massstab_y": 1.0003,
+    "verschub_mitte_px": [
+     -0.2,
+     3.3
+    ],
+    "rest_median_px": 0.9,
+    "rest_p90_px": 55.3,
+    "matrix": [
+     [
+      0.99929,
+      -0.00028,
+      0.45802
+     ],
+     [
+      -0.00022,
+      1.00029,
+      3.34498
+     ]
+    ]
+   }
+  },
+  "stil": {
+   "helligkeit": 202.5,
+   "saettigung": 40.4,
+   "dunkel_anteil": 0.026
+  },
+  "anker": {
+   "blutprobenkasten": {
+    "dx": 0,
+    "dy": 5,
+    "guete": 0.56
+   },
+   "pigmentprisma": {
+    "dx": -24,
+    "dy": -43,
+    "guete": 0.7
+   },
+   "erbfolgeAbakus": {
+    "dx": 16,
+    "dy": 4,
+    "guete": 0.53
+   },
+   "musterlinse": {
+    "dx": 60,
+    "dy": 3,
+    "guete": 0.66
+   },
+   "knochenleuchte": {
+    "dx": -3,
+    "dy": -43,
+    "guete": 0.71
+   },
+   "skelettspiegel": {
+    "dx": -60,
+    "dy": 3,
+    "guete": 0.68
+   },
+   "messstand": {
+    "dx": -60,
+    "dy": 40,
+    "guete": 0.65
+   },
+   "tieraerztin": {
+    "dx": 0,
+    "dy": 4,
+    "guete": 0.53
+   },
+   "talentspaeher": {
+    "dx": 24,
+    "dy": -1,
+    "guete": 0.57
+   },
+   "pigmentprisma-insitu": {
+    "dx": -56,
+    "dy": 4,
+    "guete": 0.83
+   },
+   "erbfolgeAbakus-insitu": {
+    "dx": 0,
+    "dy": 4,
+    "guete": 0.53
+   },
+   "messstand-insitu": {
+    "dx": -60,
+    "dy": 40,
+    "guete": 0.64
+   },
+   "tieraerztin-insitu": {
+    "dx": 0,
+    "dy": 3,
+    "guete": 0.82
+   }
+  },
+  "niete_dunkel": false,
+  "verzogen": false,
+  "gerichtet": {
+   "kanten": {
+    "wiederkehr_3px": 0.698,
+    "wiederkehr_6px": 0.755,
+    "neue_kanten_6px": 0.456,
+    "zufall_3px": 0.187,
+    "zufall_6px": 0.272
+   },
+   "feld": {
+    "wiedergefunden": 0.911,
+    "versatz_median_px": 1.0,
+    "versatz_p90_px": 6.6,
+    "anteil_bis_3px": 0.811,
+    "anteil_bis_5px": 0.811
+   },
+   "anker": {
+    "blutprobenkasten": {
+     "dx": 0,
+     "dy": 1,
+     "guete": 0.57
+    },
+    "pigmentprisma": {
+     "dx": 11,
+     "dy": 0,
+     "guete": 0.63
+    },
+    "erbfolgeAbakus": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.52
+    },
+    "musterlinse": {
+     "dx": 15,
+     "dy": 0,
+     "guete": 0.66
+    },
+    "knochenleuchte": {
+     "dx": 15,
+     "dy": 0,
+     "guete": 0.69
+    },
+    "skelettspiegel": {
+     "dx": -15,
+     "dy": 0,
+     "guete": 0.67
+    },
+    "messstand": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.57
+    },
+    "tieraerztin": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.55
+    },
+    "talentspaeher": {
+     "dx": 14,
+     "dy": -15,
+     "guete": 0.55
+    },
+    "pigmentprisma-insitu": {
+     "dx": -15,
+     "dy": 0,
+     "guete": 0.83
+    },
+    "erbfolgeAbakus-insitu": {
+     "dx": 0,
+     "dy": 0,
+     "guete": 0.53
+    },
+    "messstand-insitu": {
+     "dx": 4,
+     "dy": -5,
+     "guete": 0.62
+    },
+    "tieraerztin-insitu": {
+     "dx": 0,
+     "dy": -1,
+     "guete": 0.79
+    }
+   }
+  }
+ },
+ "labor-neu-druck-s2": {
+  "kanten": {
+   "wiederkehr_3px": 0.355,
+   "wiederkehr_6px": 0.482,
+   "neue_kanten_6px": 0.645,
+   "zufall_3px": 0.173,
+   "zufall_6px": 0.262
+  },
+  "feld": {
+   "ausschnitte": 90,
+   "wiedergefunden": 0.5,
+   "guete_median": 0.4,
+   "versatz_median_px": 25.2,
+   "versatz_p90_px": 61.0,
+   "anteil_bis_5px": 0.011,
+   "ausgleich": {
+    "massstab_x": 0.9712,
+    "massstab_y": 0.9698,
+    "verschub_mitte_px": [
+     13.1,
+     2.7
+    ],
+    "rest_median_px": 28.1,
+    "rest_p90_px": 57.2,
+    "matrix": [
+     [
+      0.97124,
+      0.03789,
+      19.07207
+     ],
+     [
+      0.0013,
+      0.96976,
+      15.22799
+     ]
+    ]
+   }
+  },
+  "stil": {
+   "helligkeit": 191.9,
+   "saettigung": 97.1,
+   "dunkel_anteil": 0.062
+  }
+ },
+ "labor-neu-druck-s3": {
+  "kanten": {
+   "wiederkehr_3px": 0.336,
+   "wiederkehr_6px": 0.461,
+   "neue_kanten_6px": 0.645,
+   "zufall_3px": 0.176,
+   "zufall_6px": 0.276
+  },
+  "feld": {
+   "ausschnitte": 90,
+   "wiedergefunden": 0.511,
+   "guete_median": 0.409,
+   "versatz_median_px": 54.6,
+   "versatz_p90_px": 69.2,
+   "anteil_bis_5px": 0.0,
+   "ausgleich": {
+    "massstab_x": 0.9069,
+    "massstab_y": 0.8862,
+    "verschub_mitte_px": [
+     -4.6,
+     -7.0
+    ],
+    "rest_median_px": 31.6,
+    "rest_p90_px": 58.6,
+    "matrix": [
+     [
+      0.90693,
+      -0.04174,
+      88.63293
+     ],
+     [
+      -0.00735,
+      0.88624,
+      50.06814
+     ]
+    ]
+   }
+  },
+  "stil": {
+   "helligkeit": 193.4,
+   "saettigung": 85.9,
+   "dunkel_anteil": 0.065
+  }
+ },
+ "labor-neu-s2": {
+  "kanten": {
+   "wiederkehr_3px": 0.237,
+   "wiederkehr_6px": 0.381,
+   "neue_kanten_6px": 0.752,
+   "zufall_3px": 0.216,
+   "zufall_6px": 0.318
+  },
+  "feld": {
+   "ausschnitte": 90,
+   "wiedergefunden": 0.456,
+   "guete_median": 0.378,
+   "versatz_median_px": 45.2,
+   "versatz_p90_px": 67.2,
+   "anteil_bis_5px": 0.0,
+   "ausgleich": {
+    "massstab_x": 0.9454,
+    "massstab_y": 0.9725,
+    "verschub_mitte_px": [
+     -2.3,
+     28.1
+    ],
+    "rest_median_px": 26.1,
+    "rest_p90_px": 66.4,
+    "matrix": [
+     [
+      0.94536,
+      0.02576,
+      29.78502
+     ],
+     [
+      -0.00746,
+      0.97253,
+      46.39641
+     ]
+    ]
+   }
+  },
+  "stil": {
+   "helligkeit": 194.0,
+   "saettigung": 84.7,
+   "dunkel_anteil": 0.094
+  }
+ },
+ "labor-neu-s3": {
+  "kanten": {
+   "wiederkehr_3px": 0.316,
+   "wiederkehr_6px": 0.42,
+   "neue_kanten_6px": 0.701,
+   "zufall_3px": 0.173,
+   "zufall_6px": 0.253
+  },
+  "feld": {
+   "ausschnitte": 90,
+   "wiedergefunden": 0.467,
+   "guete_median": 0.374,
+   "versatz_median_px": 60.1,
+   "versatz_p90_px": 76.3,
+   "anteil_bis_5px": 0.0,
+   "ausgleich": {
+    "massstab_x": 0.9226,
+    "massstab_y": 1.0248,
+    "verschub_mitte_px": [
+     2.4,
+     35.2
+    ],
+    "rest_median_px": 33.1,
+    "rest_p90_px": 72.2,
+    "matrix": [
+     [
+      0.92261,
+      -0.0124,
+      69.88232
+     ],
+     [
+      0.00796,
+      1.02482,
+      17.66631
+     ]
+    ]
+   }
+  },
+  "stil": {
+   "helligkeit": 200.8,
+   "saettigung": 75.4,
+   "dunkel_anteil": 0.068
+  }
+ },
+ "sprite-stall-a-s2": {
+  "silhouette": {
+   "unterlage_rgb": [
+    252,
+    247,
+    229
+   ],
+   "iou": 0.905,
+   "vorlage_ohne_figur": 0.0116,
+   "figur_ausserhalb": 0.0613,
+   "unterlage_im_randband": 0.2637
+  }
+ },
+ "sprite-stall-a-s3": {
+  "silhouette": {
+   "unterlage_rgb": [
+    253,
+    251,
+    233
+   ],
+   "iou": 0.912,
+   "vorlage_ohne_figur": 0.0003,
+   "figur_ausserhalb": 0.069,
+   "unterlage_im_randband": 0.0337
+  }
+ },
+ "sprite-stall-objekt-b-s2": {
+  "silhouette": {
+   "unterlage_rgb": [
+    250,
+    251,
+    248
+   ],
+   "iou": 0.962,
+   "vorlage_ohne_figur": 0.0037,
+   "figur_ausserhalb": 0.0099,
+   "unterlage_im_randband": 0.2295
+  }
+ },
+ "sprite-stall-objekt-b-s3": {
+  "silhouette": {
+   "unterlage_rgb": [
+    253,
+    253,
+    249
+   ],
+   "iou": 0.979,
+   "vorlage_ohne_figur": 0.0061,
+   "figur_ausserhalb": 0.0002,
+   "unterlage_im_randband": 0.0683
+  }
+ },
+ "sprite-stall-objekt-s2": {
+  "silhouette": {
+   "unterlage_rgb": [
+    253,
+    249,
+    235
+   ],
+   "iou": 0.936,
+   "vorlage_ohne_figur": 0.0311,
+   "figur_ausserhalb": 0.0066,
+   "unterlage_im_randband": 0.4694
+  }
+ },
+ "sprite-stall-objekt-s3": {
+  "silhouette": {
+   "unterlage_rgb": [
+    254,
+    251,
+    234
+   ],
+   "iou": 0.986,
+   "vorlage_ohne_figur": 0.0,
+   "figur_ausserhalb": 0.0004,
+   "unterlage_im_randband": 0.0313
+  }
+ },
+ "sprite-messstand-objekt-b-s2": {
+  "silhouette": {
+   "unterlage_rgb": [
+    250,
+    251,
+    248
+   ],
+   "iou": 0.876,
+   "vorlage_ohne_figur": 0.0074,
+   "figur_ausserhalb": 0.061,
+   "unterlage_im_randband": 0.1779
+  }
+ },
+ "sprite-messstand-objekt-b-s3": {
+  "silhouette": {
+   "unterlage_rgb": [
+    252,
+    252,
+    247
+   ],
+   "iou": 0.965,
+   "vorlage_ohne_figur": 0.0113,
+   "figur_ausserhalb": 0.0007,
+   "unterlage_im_randband": 0.1064
+  }
+ },
+ "sprite-messstand-objekt-s2": {
+  "silhouette": {
+   "unterlage_rgb": [
+    254,
+    251,
+    233
+   ],
+   "iou": 0.854,
+   "vorlage_ohne_figur": 0.0053,
+   "figur_ausserhalb": 0.0921,
+   "unterlage_im_randband": 0.1462
+  }
+ },
+ "sprite-messstand-objekt-s3": {
+  "silhouette": {
+   "unterlage_rgb": [
+    254,
+    252,
+    234
+   ],
+   "iou": 0.961,
+   "vorlage_ohne_figur": 0.0045,
+   "figur_ausserhalb": 0.0056,
+   "unterlage_im_randband": 0.0429
+  }
+ }
+}

@@ -17,8 +17,8 @@ export const TEIL_DATEN = {
       "verhaeltnis": 0.5139,
       "schnauzeAb": 0.66,
       "auge": {
-        "mitte": [0.6, 0.27],
-        "radius": [0.034, 0.055],
+        "mitte": [0.605, 0.277],
+        "radius": [0.045, 0.04],
       },
       "hornBasis": {
         "nah": [0.42, 0.1],
@@ -45,8 +45,8 @@ export const TEIL_DATEN = {
       "verhaeltnis": 0.4286,
       "schnauzeAb": 0.62,
       "auge": {
-        "mitte": [0.553, 0.37],
-        "radius": [0.032, 0.062],
+        "mitte": [0.552, 0.4],
+        "radius": [0.049, 0.05],
       },
       "hornBasis": {
         "nah": [0.38, 0.17],
@@ -72,8 +72,8 @@ export const TEIL_DATEN = {
       "verhaeltnis": 0.52,
       "schnauzeAb": 0.72,
       "auge": {
-        "mitte": [0.6, 0.38],
-        "radius": [0.06, 0.075],
+        "mitte": [0.642, 0.41],
+        "radius": [0.09, 0.075],
       },
       "hornBasis": {
         "nah": [0.47, 0.12],
@@ -99,8 +99,8 @@ export const TEIL_DATEN = {
       "verhaeltnis": 0.6061,
       "schnauzeAb": 0.72,
       "auge": {
-        "mitte": [0.66, 0.22],
-        "radius": [0.022, 0.04],
+        "mitte": [0.66, 0.24],
+        "radius": [0.023, 0.04],
       },
       "hornBasis": {
         "nah": [0.45, 0.08],
@@ -126,8 +126,8 @@ export const TEIL_DATEN = {
       "verhaeltnis": 0.4545,
       "schnauzeAb": 0.68,
       "auge": {
-        "mitte": [0.64, 0.335],
-        "radius": [0.035, 0.03],
+        "mitte": [0.655, 0.348],
+        "radius": [0.03, 0.022],
       },
       "hornBasis": {
         "nah": [0.42, 0.15],

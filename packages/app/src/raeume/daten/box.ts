@@ -32,7 +32,9 @@ const ph = (schluessel: string, text: string): string | undefined => (gibtBild(s
 /**
  * Box im Stall (werkzeuge/raeume: aus einer Blockout-Skizze einer breiten Box, damit ein langer Drache hineinpasst).
  * Porträtrahmen auf der Rückwand links vom Fenster, Steckbrief an der rechten Seitenwand, Bürste auf dem Brett links,
- * Sattel in der hinteren rechten Ecke, Trog vorn rechts.
+ * Sattel in der hinteren rechten Ecke, Trog vorn links: Die Drachen schauen nach rechts; stand der Trog vorn rechts,
+ * lag der Kopf eines liegenden oder schlafenden großen Drachen dahinter (Spieltest 2026-11-13). Links liegt höchstens
+ * die Schwanzspitze hinter dem Trog.
  */
 const GEGENSTAENDE_STALL = {
   schild: { x: 800, y: 118 },
@@ -53,7 +55,7 @@ export const BOX_STALL: Variante = {
   licht: { art: 'warm', x: 0.5, y: 0.2 },
   platzhalter: ph('box/box-stall', 'Boxansicht: vergrößerter Stall als Platzhalter'),
   anker: gibtBild('box/box-stall')
-    ? { ...GEGENSTAENDE_STALL, drache: { x: 760, y: 772, b: 1420 }, trog: { x: 1215, y: 856, b: 270 } }
+    ? { ...GEGENSTAENDE_STALL, drache: { x: 760, y: 772, b: 1420 }, trog: { x: 245, y: 862, b: 250 } }
     : { ...GEGENSTAENDE, drache: { x: 518, y: 822 }, trog: { x: 930, y: 890, b: 270 } },
   masken: gibtBild('box/box-stall') ? [[[28, 0], [66, 0], [66, 900], [28, 900]], [[1532, 0], [1572, 0], [1572, 900], [1532, 900]]] : [],
   flaechen: AUSGANG,

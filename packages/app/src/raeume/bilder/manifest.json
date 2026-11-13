@@ -1759,14 +1759,14 @@
     "art": "hintergrund",
     "breite": 1600,
     "hoehe": 900,
-    "quelle": "werkzeuge/raeume/umzeichnen.py: labor/labor-2 a-s10"
+    "quelle": "werkzeuge/raeume/umzeichnen.py: labor/labor-2 a-s10t"
   },
   "labor/labor-3": {
     "datei": "labor/labor-3.webp",
     "art": "hintergrund",
     "breite": 1600,
     "hoehe": 900,
-    "quelle": "werkzeuge/raeume/umzeichnen.py: labor/labor-3 a-s4"
+    "quelle": "werkzeuge/raeume/umzeichnen.py: labor/labor-3 a-s4t"
   },
   "labor/messstand": {
     "datei": "labor/messstand.webp",
@@ -2391,11 +2391,11 @@
       0.4377
     ],
     "quelle": "werkzeuge/raeume/insitu.py: stall-rosette-gold s4",
-    "schatten": "requisiten/rosette-gold-schatten",
     "schattenVersatz": [
       -11,
       -7
-    ]
+    ],
+    "schatten": "requisiten/rosette-gold-schatten"
   },
   "requisiten/rosette-gold-schatten": {
     "datei": "requisiten/rosette-gold-schatten.webp",
@@ -2481,11 +2481,11 @@
       0.4967
     ],
     "quelle": "werkzeuge/raeume/insitu.py: stall-strohlager s5",
-    "schatten": "requisiten/strohlager-schatten",
     "schattenVersatz": [
       -2,
       -1
-    ]
+    ],
+    "schatten": "requisiten/strohlager-schatten"
   },
   "requisiten/strohlager-schatten": {
     "datei": "requisiten/strohlager-schatten.webp",
@@ -2608,11 +2608,11 @@
       0.5248
     ],
     "quelle": "werkzeuge/raeume/insitu.py: stall-namensschild s4-oben",
-    "schatten": "stall/namensschild-schatten",
     "schattenVersatz": [
       -7,
       1
-    ]
+    ],
+    "schatten": "stall/namensschild-schatten"
   },
   "stall/namensschild-schatten": {
     "datei": "stall/namensschild-schatten.webp",
@@ -2638,11 +2638,11 @@
       0.6154
     ],
     "quelle": "werkzeuge/raeume/insitu.py: stall-schiefertafel s3",
-    "schatten": "stall/schiefertafel-schatten",
     "schattenVersatz": [
       -8,
       -4
-    ]
+    ],
+    "schatten": "stall/schiefertafel-schatten"
   },
   "stall/schiefertafel-schatten": {
     "datei": "stall/schiefertafel-schatten.webp",
@@ -3049,11 +3049,11 @@
       0.5752
     ],
     "quelle": "werkzeuge/raeume/insitu.py: stall-warnschild s6",
-    "schatten": "stall/warnschild-schatten",
     "schattenVersatz": [
       -7,
       -4
-    ]
+    ],
+    "schatten": "stall/warnschild-schatten"
   },
   "stall/warnschild-schatten": {
     "datei": "stall/warnschild-schatten.webp",

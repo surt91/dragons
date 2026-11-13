@@ -1,0 +1,20 @@
+{
+  "zweck": "B: Etikett für bestätigende Aktionen (heute .moos), aus b-etikett mit grüner Lasur",
+  "seed": 2,
+  "arbeitsgroesse": [
+    1024,
+    1024
+  ],
+  "groesse": [
+    480,
+    264
+  ],
+  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+  "prompt": "This is an RGBA format image with transparency. A blank old paper label as glued on the cover of a ledger: cream paper, a wide rectangle with clipped corners, three times as wide as high, with an ornamental double-line border in dark brown ink close to its edge and a tiny flourish in each corner; the inside of the label is completely empty. Drawn as a hand-coloured pen drawing like a naturalist's study: firm, lively line work in warm brown ink with fine parallel hatching in the shadows, washed over with transparent watercolour in natural colours so that the ink lines show through everywhere, on cream paper; no opaque paint, no smooth digital shading, not a photo. Completely flat, seen exactly from the front, evenly lit. Completely blank: no text, no letters, no numbers, no writing, no signature, no stamp. A single isolated object, centred with a clear margin all around, nothing else in the picture. The image has an alpha channel and a transparent background.",
+  "abgeleitet_von": "b-etikett",
+  "lasur": [
+    0.3,
+    0.42,
+    0.2
+  ]
+}

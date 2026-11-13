@@ -136,11 +136,35 @@ STUECKE: dict[str, Stueck] = {s.kennung: s for s in (
            1344, 768, zielbreite=480),
     Stueck("b-etikett-rot", "B: Etikett für die Hauptaktion, aus b-etikett mit roter Lasur abgeleitet", "",
            quelle="b-etikett", lasur=(0.66, 0.24, 0.16), zielbreite=480),
+    Stueck("b-etikett-gruen", "B: Etikett für bestätigende Aktionen (heute .moos), aus b-etikett mit grüner Lasur", "",
+           quelle="b-etikett", lasur=(0.30, 0.42, 0.20), zielbreite=480),
     Stueck("b-stempel", "B: Stempelabdruck (Siegel des Gestüts)",
            "The imprint of a round rubber stamp in faded brick-red ink on nothing: a double ring, and in its centre "
            "the simple silhouette of a small standing dragon with raised wings in side view. Uneven, worn ink "
            f"coverage as from a real stamp, only red ink. {OHNE_TEXT} {EINZELN}",
            zielbreite=220),
+
+    # ---------------------------------------------------------------- Fensterarten (Richtung B, Arbeitspaket 6)
+    Stueck("b-blatt", "Fensterart Blatt: einzelnes Geschäftspapier (Listen, Formulare, schmale Fenster)",
+           "A single blank sheet of good cream writing paper as used for ledgers and business letters in the 19th "
+           "century, seen exactly from above, lying flat and filling most of the image: a clean rectangle with "
+           "straight cut edges and sharp corners, the faintest warm yellowing towards the edges and fine paper "
+           "grain. The sheet is unruled and completely empty. Flat and evenly lit, no shadow, no curl, no fold. "
+           f"{OHNE_TEXT} {EINZELN}",
+           1344, 1024, zielbreite=1100),
+    Stueck("b-pergament", "Fensterart Pergament: Urkunden, Briefe, Einladungen",
+           "A blank sheet of old parchment seen exactly from above, lying flat and filling most of the image: "
+           "warm ivory colour with a soft, light, mottled tone, slightly darker honey-coloured edges and gently "
+           "uneven cut borders, fine natural texture. The sheet is completely empty, nothing written or drawn on "
+           f"it. Flat and evenly lit, no shadow, no curl, no rolled ends, no fold. {OHNE_TEXT} {EINZELN}",
+           1024, 1344, zielbreite=900),
+    Stueck("b-siegel", "Fensterart Pergament: Wachssiegel mit Bändern (Urkunde, Brief)",
+           "A pen drawing of a wax seal seen exactly from above: a round blob of sealing wax with an irregular, "
+           "wavy pressed rim, a raised ring and in its centre the embossed profile of a dragon's head, all drawn "
+           "with brown ink lines and hatching and washed in dull brick-red watercolour, matt, without any gloss or "
+           "highlights. Below the seal two short ribbon ends, one washed in dull indigo blue and one in dull red, "
+           f"hang down in a V shape. {STIL} No letters, no writing, no numbers. {EINZELN}",
+           zielbreite=240),
 
     # ---------------------------------------------------------------- Richtung C: Bühnenrahmen
     Stueck("c-rahmen", "C: Proszenium um die Bühne",

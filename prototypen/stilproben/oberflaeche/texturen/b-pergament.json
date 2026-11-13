@@ -1,0 +1,14 @@
+{
+  "zweck": "Fensterart Pergament: Urkunden, Briefe, Einladungen",
+  "seed": 2,
+  "arbeitsgroesse": [
+    1024,
+    1344
+  ],
+  "groesse": [
+    900,
+    1248
+  ],
+  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+  "prompt": "This is an RGBA format image with transparency. A blank sheet of old parchment seen exactly from above, lying flat and filling most of the image: warm ivory colour with a soft, light, mottled tone, slightly darker honey-coloured edges and gently uneven cut borders, fine natural texture. The sheet is completely empty, nothing written or drawn on it. Flat and evenly lit, no shadow, no curl, no rolled ends, no fold. Completely blank: no text, no letters, no numbers, no writing, no signature, no stamp. A single isolated object, centred with a clear margin all around, nothing else in the picture. The image has an alpha channel and a transparent background."
+}

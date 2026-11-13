@@ -1,0 +1,112 @@
+{
+  "art": "insitu",
+  "auftrag": "kontor-post-wenig",
+  "seed": 4,
+  "prompt": "Image 1 shows a study in a farmhouse: plastered walls above wooden panelling, a wall map, a window, a big wooden writing desk in the middle, an open wooden cupboard with shelves on the right and a wooden floor with a red rectangular frame drawn on it. Draw two letters lying on the desk exactly inside the red frame, filling it: two sealed paper letters lying flat on the desk top, one slightly askew on the other, each closed with a red wax seal; seen from the same height as the desk. It carries no letters, numbers, symbols or writing of any kind. Draw it from the same viewpoint as the room, in the same light, at the size of the frame and with the same line width as the room around it. It casts no shadow, and no shadow is painted anywhere. Then remove the red frame completely and keep everything else in image 1 exactly unchanged. Same hand-coloured pen drawing: warm brown ink line work with fine hatching, transparent watercolour washes and cream paper left open for the lights; no opaque paint, no smooth digital shading, no white borders or white outlines around anything.",
+  "referenzen": [
+    "app:kontor/kontor-1 (Ausschnitt ab 200,264, 2-fach, roter Zielrahmen (540, 474, 660, 504))"
+  ],
+  "hintergrund": "kontor/kontor-1",
+  "hintergrund_blob": "98810fef8e711038b1fd1d9a25d89e109e7aed42",
+  "rahmen": [
+    540,
+    474,
+    660,
+    504
+  ],
+  "fenster": [
+    200,
+    264,
+    2.0
+  ],
+  "stil": "papier-federaquarell",
+  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+  "werkzeug": "werkzeuge/raeume/insitu.py",
+  "dauer": 16.2,
+  "freistellen": {
+    "prompt": "Keep the letters exactly as it is, with all its parts and colours. Paint everything else in the picture – the background, the walls, the floor and everything around it – in one flat, uniform pure green colour (#00FF00) without any texture, lines or shading. Nothing else changes.",
+    "seed": 3,
+    "ausschnitt": [
+      596,
+      335,
+      1004,
+      565
+    ]
+  },
+  "registrierung": {
+    "massstab": 1.0,
+    "dx": 4,
+    "dy": -2,
+    "korrelation": 0.7066
+  },
+  "urteil": "ok",
+  "bbox_buehne": [
+    485.0,
+    424.0,
+    731.0,
+    523.5
+  ],
+  "zoom": 2.0,
+  "guete": 5.72,
+  "teil": {
+    "art": "hintere Ebene (mit vorderer Ebene darüber)",
+    "vorn": "kontor-post-wenig:s4 ab Zeile 99999",
+    "gemeinsam_mit": [
+      "kontor-post-wenig:s4",
+      "kontor-post-mittel:s3",
+      "kontor-post-viel:s4"
+    ]
+  },
+  "stem": "kontor-post-wenig:s4-gemeinsam",
+  "messung": {
+    "rechteck": [
+      542,
+      382,
+      1152,
+      580
+    ],
+    "drift_ring": 5.64,
+    "drift_global": 29.34,
+    "registrierung": {
+      "massstab": 1.0,
+      "dx": 0,
+      "dy": 0,
+      "korrelation": 0.6753
+    },
+    "flaeche_geraet": 13931,
+    "soll_flaeche": 7920,
+    "flaeche_objekt": 12714,
+    "flaeche_umfeld": 18080,
+    "randberuehrung": 0.0,
+    "hintergrund_anteil": 0.0,
+    "unten": 506,
+    "oben": 419,
+    "mitte_x": 795,
+    "hoehe": 73,
+    "breite": 237,
+    "fuss_abstand": 11,
+    "mitte_abstand": -5,
+    "ok": true,
+    "schatten_bbox": [
+      673,
+      410,
+      938,
+      528
+    ],
+    "glanz_bbox": [
+      671,
+      409,
+      927,
+      501
+    ],
+    "freistellen": {
+      "iou_differenzmaske": 0.79,
+      "versatz": [
+        0,
+        -4
+      ]
+    },
+    "massstab_ist": 1.02
+  },
+  "geliefert": "2026-11-13 23:38"
+}

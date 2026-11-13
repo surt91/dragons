@@ -1616,92 +1616,92 @@
   "kontor/post-mittel": {
     "datei": "kontor/post-mittel.webp",
     "art": "sprite",
-    "breite": 220,
-    "hoehe": 147,
+    "breite": 492,
+    "hoehe": 199,
     "fuss": [
-      0.6502,
+      0.4654,
       1.0
     ],
     "stand": [
-      0.0,
-      0.9727
+      0.3435,
+      0.7988
     ],
     "schwerpunkt": [
-      0.4912,
-      0.5256
+      0.5164,
+      0.7245
     ],
-    "quelle": "werkzeuge/raeume: post-mittel-s1",
+    "quelle": "werkzeuge/raeume/insitu.py: kontor-post-mittel s3-gemeinsam",
+    "schatten": "kontor/post-mittel-schatten",
     "schattenVersatz": [
-      -1,
-      131
-    ],
-    "schatten": "kontor/post-mittel-schatten"
+      95,
+      87
+    ]
   },
   "kontor/post-mittel-schatten": {
     "datei": "kontor/post-mittel-schatten.webp",
     "art": "schatten",
-    "breite": 239,
-    "hoehe": 49
+    "breite": 316,
+    "hoehe": 127
   },
   "kontor/post-viel": {
     "datei": "kontor/post-viel.webp",
     "art": "sprite",
-    "breite": 210,
-    "hoehe": 220,
+    "breite": 492,
+    "hoehe": 199,
     "fuss": [
-      0.6932,
-      1.0
+      0.5893,
+      0.995
     ],
     "stand": [
-      0.0333,
-      0.981
+      0.1667,
+      0.8394
     ],
     "schwerpunkt": [
-      0.497,
-      0.5385
+      0.4888,
+      0.5354
     ],
-    "quelle": "werkzeuge/raeume: post-viel-s1",
+    "quelle": "werkzeuge/raeume/insitu.py: kontor-post-viel s4-gemeinsam",
+    "schatten": "kontor/post-viel-schatten",
     "schattenVersatz": [
-      7,
-      204
-    ],
-    "schatten": "kontor/post-viel-schatten"
+      -7,
+      -4
+    ]
   },
   "kontor/post-viel-schatten": {
     "datei": "kontor/post-viel-schatten.webp",
     "art": "schatten",
-    "breite": 224,
-    "hoehe": 60
+    "breite": 510,
+    "hoehe": 217
   },
   "kontor/post-wenig": {
     "datei": "kontor/post-wenig.webp",
     "art": "sprite",
-    "breite": 220,
-    "hoehe": 123,
+    "breite": 492,
+    "hoehe": 199,
     "fuss": [
-      0.4136,
-      0.9919
+      0.4207,
+      0.9397
     ],
     "stand": [
-      0.0,
-      0.8318
+      0.3435,
+      0.7215
     ],
     "schwerpunkt": [
-      0.4751,
-      0.5267
+      0.4713,
+      0.7207
     ],
-    "quelle": "werkzeuge/raeume: post-wenig-s2",
+    "quelle": "werkzeuge/raeume/insitu.py: kontor-post-wenig s4-gemeinsam",
+    "schatten": "kontor/post-wenig-schatten",
     "schattenVersatz": [
-      -4,
-      108
-    ],
-    "schatten": "kontor/post-wenig-schatten"
+      108,
+      93
+    ]
   },
   "kontor/post-wenig-schatten": {
     "datei": "kontor/post-wenig-schatten.webp",
     "art": "schatten",
-    "breite": 239,
-    "hoehe": 42
+    "breite": 259,
+    "hoehe": 109
   },
   "kontor/trophaee-ehrenteller": {
     "datei": "kontor/trophaee-ehrenteller.webp",

@@ -2346,32 +2346,32 @@
   "requisiten/rosette-bronze": {
     "datei": "requisiten/rosette-bronze.webp",
     "art": "sprite",
-    "breite": 81,
-    "hoehe": 160,
+    "breite": 143,
+    "hoehe": 255,
     "fuss": [
-      0.4656,
-      1.0
+      0.5513,
+      0.9961
     ],
     "stand": [
-      0.0864,
-      0.9259
+      0.1329,
+      0.8811
     ],
     "schwerpunkt": [
-      0.4914,
-      0.4299
+      0.5006,
+      0.4374
     ],
-    "quelle": "werkzeuge/raeume: rosette-bronze-s2",
+    "quelle": "werkzeuge/raeume/insitu.py: stall-rosette-bronze s3",
+    "schatten": "requisiten/rosette-bronze-schatten",
     "schattenVersatz": [
-      4,
-      152
-    ],
-    "schatten": "requisiten/rosette-bronze-schatten"
+      -11,
+      -7
+    ]
   },
   "requisiten/rosette-bronze-schatten": {
     "datei": "requisiten/rosette-bronze-schatten.webp",
     "art": "schatten",
-    "breite": 113,
-    "hoehe": 43
+    "breite": 173,
+    "hoehe": 280
   },
   "requisiten/rosette-gold": {
     "datei": "requisiten/rosette-gold.webp",
@@ -2406,32 +2406,32 @@
   "requisiten/rosette-silber": {
     "datei": "requisiten/rosette-silber.webp",
     "art": "sprite",
-    "breite": 81,
-    "hoehe": 160,
+    "breite": 143,
+    "hoehe": 252,
     "fuss": [
-      0.4656,
+      0.542,
       1.0
     ],
     "stand": [
-      0.0864,
-      0.9259
+      0.1329,
+      0.8811
     ],
     "schwerpunkt": [
-      0.4913,
-      0.4302
+      0.5005,
+      0.4392
     ],
-    "quelle": "werkzeuge/raeume: rosette-silber-s2",
+    "quelle": "werkzeuge/raeume/insitu.py: stall-rosette-silber s3",
+    "schatten": "requisiten/rosette-silber-schatten",
     "schattenVersatz": [
-      4,
-      152
-    ],
-    "schatten": "requisiten/rosette-silber-schatten"
+      -11,
+      -7
+    ]
   },
   "requisiten/rosette-silber-schatten": {
     "datei": "requisiten/rosette-silber-schatten.webp",
     "art": "schatten",
-    "breite": 112,
-    "hoehe": 43
+    "breite": 173,
+    "hoehe": 279
   },
   "requisiten/sattel": {
     "datei": "requisiten/sattel.webp",

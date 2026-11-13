@@ -23,23 +23,23 @@
   "bruthaus/bruthaus-1": {
     "datei": "bruthaus/bruthaus-1.webp",
     "art": "hintergrund",
-    "breite": 1600,
+    "breite": 2902,
     "hoehe": 900,
-    "quelle": "werkzeuge/raeume: app-bruthaus-1-s3"
+    "quelle": "werkzeuge/raeume: papier/bruthaus-druck-1-s3"
   },
   "bruthaus/bruthaus-2": {
     "datei": "bruthaus/bruthaus-2.webp",
     "art": "hintergrund",
-    "breite": 1600,
+    "breite": 2902,
     "hoehe": 900,
-    "quelle": "werkzeuge/raeume: app-bruthaus-2-s1"
+    "quelle": "werkzeuge/raeume: papier/bruthaus-ton-2-s3"
   },
   "bruthaus/bruthaus-3": {
     "datei": "bruthaus/bruthaus-3.webp",
     "art": "hintergrund",
-    "breite": 1600,
+    "breite": 2902,
     "hoehe": 900,
-    "quelle": "werkzeuge/raeume: app-bruthaus-3-s2"
+    "quelle": "werkzeuge/raeume: papier/bruthaus-ton-3-s4"
   },
   "bruthaus/flammen-mittel": {
     "datei": "bruthaus/flammen-mittel.webp",

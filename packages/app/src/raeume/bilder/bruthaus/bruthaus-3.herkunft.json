@@ -1,0 +1,24 @@
+{
+  "art": "erzeugt",
+  "schluessel": "bruthaus/bruthaus-3",
+  "werkzeug": "werkzeuge/raeume/app_liefern.py",
+  "export_ziel": "bruthaus/bruthaus-panorama-3",
+  "quellen": [
+    {
+      "stem": "papier/bruthaus-ton-3-s4",
+      "seed": 4,
+      "breite": 2992,
+      "hoehe": 928,
+      "transparent": false,
+      "referenzen": [
+        "skizze-bruthaus-panorama-3"
+      ],
+      "stil": "papier-federaquarell",
+      "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+      "prompt": "Turn this rough blockout sketch into a detailed drawing with exactly the same layout and proportions: a wide panoramic view of the interior of a grand hatching vault of dressed stone in warm sandy ochre and light grey tones with shallow arched niches along the wall, seen frontally like a theatre stage, the floor covered with clean pale straw. On the left the hatching area: a low open wooden crate filled with straw at the front left, an empty small wooden shelf on the back wall, a raised round stone fire basin with dark coals and no flames in the middle at the back, an empty stretch of wall to the right of it, and a wooden standing lectern with a closed leather book at the front right of the hatching area. The middle of the floor is open and empty. A low wooden rail fence runs from the front to the back wall and separates the nursery pen on the right: a huge closed double door of wooden planks under a round stone arch in the back wall, a climbing beam resting on two wooden trestles, a bed of straw against the back wall on the far right, a red ball lying on the straw floor and a warm lantern hanging from a beam, a wooden ramp leading up to the climbing beam, a small wooden platform beside it, a rope ring, a woollen blanket and two cushions on the straw bed, a woven rug on the floor, a few wooden blocks and a second lantern on the far right. Completely empty of animals: no animals, no eggs, no nests, no people, no flames, no signs, no lettering. A hand-coloured pen drawing like a naturalist's study, filling the whole image from edge to edge: firm, lively line work in warm brown ink with fine parallel hatching in the shadows, washed over with transparent watercolour in natural colours so that the ink lines show through everywhere, on cream paper that is left open for the lights. Everything is washed in clear, light watercolour colours – wood in warm honey and walnut browns, brick in pale faded terracotta, stone in warm sandy ochre and light grey, straw in pale golden yellow, iron in grey – bright and airy with the paper showing through, no dark areas, no opaque paint, no smooth digital shading, no painted light effects, no white borders or white outlines around anything.",
+      "urteil": "ok"
+    }
+  ],
+  "skalierung": 1.0,
+  "flicken": []
+}

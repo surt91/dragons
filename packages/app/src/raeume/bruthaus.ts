@@ -1,8 +1,9 @@
 /**
  * Bruthaus: Nester mit Eiern (Schalenfarbe aus den Genen) und Schlüpflingen, ungebrütete Eier auf der Eierkiste,
- * Feuerbecken und Thermometer (folgen der Temperatur), Schierlampe falls gekauft, Pult mit dem Paarungsbuch, die
- * Kinderstube: bis sie gemalt ist, ein Schild an der Wand und die Jungtiere, die dort aufwachsen, an der Wand dahinter
- * (Anker `kinderstube-i`, etwas weiter hinten als die Nester).
+ * Feuerbecken und Thermometer (folgen der Temperatur), Schierlampe falls gekauft, Pult mit dem Paarungsbuch. Das
+ * Bruthaus ist ein Panorama wie der Stall: Rechts hinter dem niedrigen Zaun liegt die eingerichtete Kinderstube
+ * (Fläche `kinderstube`) mit den Jungtieren (Anker `kinderstube-i`) und einem Schild an ihrer Wand (Namen, Warnung,
+ * wenn eine Entscheidung fällig ist).
  *
  * Feuer und Thermometer sind gemalt: Flammen in drei Stärken nach dem Temperaturbereich (je Stärke mehrere
  * Einzelbilder, die weich flackern; bei „wenig Bewegung“ ruhig), das Thermometer mit gemaltem Gehäuse und einer
@@ -173,7 +174,7 @@ export function aufbauenBruthaus(k: RaumKontext, v: Variante): Szene {
     });
   }
 
-  // Kinderstube: bis sie gemalt ist, ein Schild an der Wand mit den Jungtieren (ohne Box bis zum Erwachsenwerden)
+  // Kinderstube: eigener Bereich rechts im Panorama; die Jungtiere wachsen dort auf (ohne Box bis zum Erwachsenwerden)
   const ks = kinderstubeInfo(s);
   const ka = anker(v, 'kinderstube');
   const faellig = ks.tiere.filter((t) => t.entscheidungFaellig).length;
@@ -198,6 +199,7 @@ export function aufbauenBruthaus(k: RaumKontext, v: Variante): Szene {
     text: `Kinderstube: ${ks.tiere.length} von ${ks.plaetze} ${ks.plaetze === 1 ? 'Platz' : 'Plätzen'} belegt – ${faellig ? 'Entscheidung fällig' : 'ansehen'}`,
     aktion: fenster({ art: 'kinderstube' }), zeiger: 'ansehen' as const,
   };
+  flaechen.push({ id: 'kinderstube', punkte: flaeche(v, 'kinderstube'), hotspot: ksHotspot });
   schilder.push({
     id: 'kinderstube', x: ka.x, y: ka.y, text: 'Kinderstube', klein: ks.tiere.length ? `${bewohner}${faellig ? ' · erwachsen!' : ''}` : `${ks.plaetze - ks.frei} von ${ks.plaetze} belegt`,
     art: faellig ? 'warnung' : 'holz', hotspot: ksHotspot,

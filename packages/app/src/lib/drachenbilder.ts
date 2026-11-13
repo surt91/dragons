@@ -33,10 +33,10 @@ export interface BildOptionen {
 }
 
 /**
- * Einfärbung aller Drachen, Porträts, Eier und der Boxtür in der App. 'papier' (Gen-Farbe als Lasur über der Zeichnung)
- * gehört zu den Teilen in kolorierter Federzeichnung; bis sie geliefert sind, bleibt 'gemalt'.
+ * Einfärbung aller Drachen, Porträts, Eier und der Boxtür in der App: 'papier' – die Gen-Farbe liegt als Lasur über den
+ * Teilen in kolorierter Federzeichnung (ADR 0015).
  */
-export const EINFAERBUNG: Einfaerbung = 'gemalt';
+export const EINFAERBUNG: Einfaerbung = 'papier';
 
 export type Groesse = 'mini' | 'klein' | 'mittel' | 'gross' | 'buehne';
 

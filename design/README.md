@@ -32,6 +32,7 @@ Einstiegspunkt für alle Konzept- und Designdokumente.
 | | [titelideen.md](titelideen.md) | Titelvorschläge mit Kollisionsprüfung | zur Entscheidung |
 | Entscheidungen | [entscheidungen/](entscheidungen/README.md) | Verbindliche Designentscheidungen (ADRs) | laufend |
 | Reviews | [Konzept-Review 2026-11-06](reviews/2026-11-06-konzept-review.md) | Externes Review mit Bewertung und Einarbeitung | eingearbeitet |
+| | [Spieltest-Befunde 2026-11-13](reviews/2026-11-13-spieltest-befunde.md) | Befunde des Auftraggebers aus dem ersten Spieltest: Behobenes, Abnahmekriterien für den neuen Stil, Konzepte für Bauen, Trophäen, Kinderstube und Briefkasten | Konzepte zur Entscheidung |
 | | [Konzept-Überarbeitung 2026-11-11](reviews/2026-11-11-konzept-ueberarbeitung.md) | Befunde aus Langzeit-Simulationen, Vorschläge ADR 0011–0014 | entschieden (ADR 0011–0014), eingearbeitet |
 
 ## Konventionen

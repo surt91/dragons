@@ -58,3 +58,8 @@ Lose Ideen, die noch keinen festen Platz im Design haben. Was übernommen wird, 
     - Der Drache prägt die Schwierigkeit: Gelassenheit hält die Pose ruhig, Bindung lässt ihn Kommandos genauer umsetzen, eine gelernte Schaugeste nimmt er von selbst ein.
     - Derselbe Pose-Baukasten trägt den freien Fotomodus und das Üben einer Technik am besonderen Tag.
     - Risiko: Posieren mit vielen Gelenken wird fummelig. Zuerst ein kleiner Spike mit vier bis fünf Griffen (Kopf, Hals, Flügel, Schwanz, Rumpf), bevor es eine eigene Disziplin „Dressur“ wird.
+
+## Vom Auftraggeber (2026-11-13)
+
+- **Der Hort des Drachenzüchters**: ein eigener Trophäenraum hinter dem Kontor. Dort stehen Trophäen, Urkunden und Fundstücke von Ausflügen; später kommt Beute aus einem Jagd- oder Schatzsuche-Feature dazu. Der Spieler richtet ihn selbst ein. Einschätzung: passt zum geplanten Hort der Drachen in Phase 5 und gibt dem späten Geld ein Ziel. Vorstufe bis 1.0 ist das Regal mit eigener Auswahl ([Spieltest-Befunde](reviews/2026-11-13-spieltest-befunde.md#trophäen-und-hort)).
+- **Jagd oder Schatzsuche** als weitere Tätigkeit mit dem Drachen, die den Hort füllt. Noch ohne Konzept; Anknüpfung an die Ausflüge.

@@ -88,7 +88,7 @@ Beschlossen nach der [Konzept-Überarbeitung](reviews/2026-11-11-konzept-ueberar
 - [x] **ADR 0013 und 0014:** Saisonkalender mit Festtagen, Meisterschaft und Jahreswertung, „Weiter“ bis zum nächsten Halt, Zuwendung je Jahreszeit mit besonderen Tagen, ein selbst geführter Start, Personal und Startaussicht nach ADR 0014
 - [x] **Drachenleben als Text** (Vorschlag 7): mindestens zwölf Ausflugsszenen, erste Techniken, Briefe der Halter, Bindungsmomente; mit Platzhalterbild
 - [x] **Kurze Texte und Info-Zeichen** ([ADR 0016](entscheidungen/0016-kurze-texte-erklaerungen-bei-bedarf.md), [Texte und Hilfen](oberflaeche/texte-und-hilfen.md)): alle Spieltexte in Kern und App überarbeiten, Erklärungen nur noch hinter dem Info-Zeichen, Handbuch im Kontor
-- [ ] **Spieltest durch den Auftraggeber** ([Anleitung und Fragen](spieltest-langzeit-slice.md); vorbereitete Spielstände für Jahr 3, Jahr 8 und kurz vor einem Abschied liegen bereit): die ersten zwei Stunden, dazu ein vorbereiteter Spielstand im achten Jahr, damit Ruhestand und Abschied spielbar werden. Dabei messen, wie viele echte Stunden ein Drachenleben dauert ([offene Fragen](offene-fragen.md)).
+- [ ] **Spieltest durch den Auftraggeber** (erste Runde am 2026-11-13, [Befunde](reviews/2026-11-13-spieltest-befunde.md); offen bleiben die Zeit je Spieljahr und die Fragen zu Texten und Ruf; [Anleitung und Fragen](spieltest-langzeit-slice.md); vorbereitete Spielstände für Jahr 3, Jahr 8 und kurz vor einem Abschied liegen bereit): die ersten zwei Stunden, dazu ein vorbereiteter Spielstand im achten Jahr, damit Ruhestand und Abschied spielbar werden. Dabei messen, wie viele echte Stunden ein Drachenleben dauert ([offene Fragen](offene-fragen.md)).
 
 **Bilder:** Der Feinschliff der Optik ruht, bis der Langzeit-Slice spielbar ist. Neue Inhalte erscheinen im ersten Durchgang mit Platzhalterbild ([Raumansichten](oberflaeche/raumansichten.md#bilder-bis-zur-stilentscheidung)).
 
@@ -110,6 +110,9 @@ Der verbindliche Mindestumfang eines vollständigen Spiels. Alles andere kommt e
 ## Phase 6 – Feinschliff und Veröffentlichung
 
 - Balancing, Sound (Raumklang, Klickgeräusche), Animationen
+- **Befunde aus dem Spieltest vom 2026-11-13** ([Dokument](reviews/2026-11-13-spieltest-befunde.md)), alle bis 1.0:
+  - mit dem neuen Stil: Maßstab der Räume, Futterpose und Schlaflider der Drachen, Gegenstände passend zum Raum gezeichnet
+  - nach Entscheidung des Auftraggebers: Bautisch statt Hammerschilder, Trophäen mit eigenen Formen, Stapeln und Auswahl, Kinderstube als eigener Bereich, Briefkasten statt Briefsymbol
 - **Optionales Tutorial:** ein Lehrjahr, das durch alle wichtigen Funktionen führt, beim Spielstart wählbar und jederzeit abschaltbar ([Texte und Hilfen](oberflaeche/texte-und-hilfen.md#tutorial-geplant-für-10))
 - **Eigener Grafikstil für 1.0:** Der jetzige Stil wirkt generisch und vermittelt den „KI-generiert“-Eindruck. Vor 1.0 einen unverwechselbaren Stil finden, Kandidaten:
   - „voll in den 90ern“ (passend zu den Fenstern im 90er-Stil)

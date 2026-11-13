@@ -91,6 +91,25 @@ Belege und Einordnung: [Konzept-Überarbeitung](reviews/2026-11-11-konzept-ueber
 | Handbuch sitzt bis zu einem gemalten Buch auf dem oberen Drittel des Regals im Kontor (Platzhalter) | App-Bericht Texte | offen | Requisit `requisiten/handbuch` mit eigenem Anker |
 | Die Prüfung „keine erklärenden Absätze“ liest Quelltexte: Sie misst ganze `p`/`li`/`dd` samt beider `{#if}`-Zweige und zwingt manchmal zu `div` statt `li` | App-Bericht Texte | beobachten | Zweige getrennt messen oder gerenderte Vorführstände prüfen |
 
+### Aus dem Spieltest des Auftraggebers (2026-11-13)
+
+Alle Befunde mit Einordnung, Abnahmekriterien und Konzepten: [Spieltest-Befunde](reviews/2026-11-13-spieltest-befunde.md). Die Grafik-Punkte werden mit dem [Papiertheater](grafik/papiertheater-umsetzung.md) umgesetzt, nicht mehr im alten Stil.
+
+| Punkt | Quelle | Status | Idee |
+|---|---|---|---|
+| Maßstab der Räume: Strohballen im Stall riesig, Gatter der Händlerin zu klein für Drachen; viele Bilder müssen unter diesem Gesichtspunkt neu gezeichnet werden. Deckungsgleiches Umzeichnen behält die Fehler | Spieltest 2026-11-13 | offen (bis 1.0) | alle Räume am Menschen messen, fehlerhafte neu aufbauen und Anker neu setzen; Abnahmekriterium in den [Spieltest-Befunde](reviews/2026-11-13-spieltest-befunde.md#maßstab-der-räume) |
+| Futterpose im Stall: Schnauze liegt hinter Tür und Trog statt vor der Tür im Trog | Spieltest 2026-11-13 | offen (bis 1.0) | mit den Papierfiguren (Arbeitspaket 3); Trog mit eigener vorderer Ebene |
+| Schlafende Drachen: geschlossene Lider halb durchsichtig und nicht auf dem Auge | Spieltest 2026-11-13 | offen (bis 1.0) | mit den Papierfiguren (Arbeitspaket 3): deckendes Lid genau auf dem Auge |
+| Gegenstände wirken eingeklebt und haben falsche Perspektive: in der Stallbox, Schierlampe in der Brutkammer, Zuchtbuch und Briefe im Kontor | Spieltest 2026-11-13 | offen (bis 1.0) | jedes Requisit für seinen Platz zeichnen („in situ“), Arbeitspaket 5 |
+| Trophäen sollen einzigartiger wirken: eigene Formen je Liga und Disziplin, Stapel gleicher Trophäen, eigene Auswahl der ausgestellten Stücke, weniger Plätze | Spieltest 2026-11-13 | offen (bis 1.0), Entscheidung ausstehend | Konzept in den [Spieltest-Befunde](reviews/2026-11-13-spieltest-befunde.md#trophäen-und-hort); Trophäenraum „Hort“ für Phase 5 im Ideen-Pool |
+| Kinderstube ist nur ein Stück Wand im Bruthaus | Spieltest 2026-11-13 | offen (bis 1.0), Entscheidung ausstehend | Bruthaus als Panorama mit eingerichteter Kinderstube ([Spieltest-Befunde](reviews/2026-11-13-spieltest-befunde.md#kinderstube-als-eigener-bereich)) |
+| Schilder mit Hammersymbol zum Bauen und Ausbauen gefallen nicht | Spieltest 2026-11-13 | offen (bis 1.0), Entscheidung ausstehend | Bautisch im Kontor mit Bauplänen, abgesteckte Bauplätze statt Schilder; Alternative Baumeisterin ([Spieltest-Befunde](reviews/2026-11-13-spieltest-befunde.md#bauen-ohne-hammerschilder)) |
+| Briefsymbol auf der Übersicht passt nicht | Spieltest 2026-11-13 | offen (bis 1.0), Entscheidung ausstehend | Briefkasten am Weg, Fahne oben bei neuer Post ([Spieltest-Befunde](reviews/2026-11-13-spieltest-befunde.md#briefkasten-statt-briefsymbol)) |
+| Urkunde und Jahreswertung sind neu gebaut, aber noch im alten Stil gezeichnet | Spieltest 2026-11-13 | beobachten | Feinschliff mit der Oberfläche des Papiertheaters (Arbeitspaket 6); das Ergebnisfenster eines Festtags bleibt eine Liste |
+| Ruhewochen des Personals: Plantraining pausiert von selbst vor der Erschöpfung – prüfen, ob Drachen dadurch spürbar langsamer lernen | Spieltest 2026-11-13 | beobachten | Schwelle `AUFZUCHT.planPauseAb` (0,6) anpassen |
+| Drachen auf der Übersicht stehen 2,2-fach größer als maßstabsgetreu | Spieltest 2026-11-13 | beobachten | Faktor `HOF_FIGUREN` in `raeume/hof.ts` |
+| Der Spieltest beantwortet noch nicht: Minuten je Spieljahr (Entscheidung zur Lebensdauer), Anrede in Briefen, Dichte der Info-Zeichen, Verständlichkeit der Ruf-Regeln | Spieltest 2026-11-13 | offen | beim nächsten Spieltest erfragen |
+
 ## Räume und Optik
 
 | Punkt | Quelle | Status | Idee |
@@ -163,6 +182,11 @@ Belege und Einordnung: [Konzept-Überarbeitung](reviews/2026-11-11-konzept-ueber
 
 | Punkt | Quelle | Commit |
 |---|---|---|
+| Meldung „übertrainiert“, obwohl nur gepflegt und gespielt wurde | Spieltest 2026-11-13 | 42a3277 (Personal legt Ruhewochen ein) |
+| Papiertextur kachelte mit Naht im Zuchtbuch und in der Tabelle des Messstands | Spieltest 2026-11-13 | e44b11d (Textur füllt die Fläche) |
+| Urkunden sahen nicht nach Urkunde aus | Spieltest 2026-11-13 | e44b11d (Urkundenblatt mit Rahmen, Überschrift, Wachssiegel) |
+| Jahreswertung unübersichtlich | Spieltest 2026-11-13 | e44b11d (Karten je Liga und Disziplin, eine Rangliste mit Medaillen und Balken) |
+| Drachen mit Seelenband auf der Übersicht zu klein | Spieltest 2026-11-13 | e44b11d (2,2-fach) |
 | Darstellungsfehler am Schwanzende von Lindwurm und Himmelsdrache (verwaschener Stummel, Schatten an der Quaste, Doppelbild im Spike) | Auftraggeber | 9722ba1 (Renderer), 2ab3365 (Zuschnitt im Spike) |
 | Papierdrache: zerschnittene Rückenplatten (Splitter beim Lindwurm) | Spike Papierdrache | 2ab3365 (Rückenkamm als eigene Papierteile) |
 | Himmelsdrache wirkt zu dick, soll grazil und geschwungen sein | Auftraggeber | 01efc37 |

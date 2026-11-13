@@ -108,7 +108,10 @@ describe('Raumdaten', () => {
         expect(trog.x, id).toBeGreaterThan(tuer.x);
         expect(trog.x + trog.b! / 2, id).toBeLessThanOrEqual(tuer.x + halb);
         expect(trog.y, id).toBeGreaterThan(tuer.y);
-        expect(fressen.y, id).toBe(tuer.y);
+        // Schnauzenspitze im Trog: knapp unter der Türkante, über dem Fuß des Trogs
+        expect(fressen.y, id).toBeGreaterThan(tuer.y);
+        expect(fressen.y, id).toBeLessThan(tuer.y + 15);
+        expect(fressen.y, id).toBeLessThan(trog.y);
         expect(Math.abs(fressen.x - trog.x), id).toBeLessThan(trog.b! / 2);
         expect(rosette.x, id).toBeGreaterThan(tuer.x - halb);
         expect(rosette.x + 2 * STALL_MASSE.rosettenAbstand + 18, id).toBeLessThan(trog.x - trog.b! / 2);
@@ -252,7 +255,7 @@ describe('Szenen aus dem Spielstand', () => {
     for (const d of objekteArt(sz, 'drache')) {
       expect(d.massstab).toBeCloseTo(drachenMassstab('nah', start.drachen[d.drachenId]!.artanteile));
       expect(d.boxtuer).toBeDefined();
-      const tuer = sz.variante.anker[d.anker!]!;
+      const tuer = sz.variante.anker[`tuer-${d.anker!.split('-')[1]}`]!;
       expect(d.y).toBe(tuer.y);
       expect(d.boxtuer!.kante).toBe(tuer.y);
       expect(d.hotspot?.aktion).toEqual({ art: 'raum', raum: 'box', parameter: d.drachenId });
@@ -260,6 +263,34 @@ describe('Szenen aus dem Spielstand', () => {
     const tafel = sz.objekte.find((o) => o.id === 'tafel')!;
     expect(tafel.art).toBe('bild');
     if (tafel.art === 'bild') expect(tafel.beschriftung?.schrift).toBe('kreide');
+  });
+
+  it('Stall, Futterpose: Trog in zwei Ebenen um den Kopf, die Schnauze liegt am Anker im Trog', () => {
+    expect(gibtBild('stall/tuertrog-rand')).toBe(true);
+    let fressende = 0;
+    for (let w = 1; w <= 40; w++) {
+      const sz = szeneFuer('stall', { ...start, woche: w });
+      const v = sz.variante;
+      const bilder = objekteArt(sz, 'bild');
+      for (const d of objekteArt(sz, 'drache')) {
+        const n = d.anker!.split('-')[1];
+        const tuer = v.anker[`tuer-${n}`]!;
+        const hinten = bilder.find((o) => o.id === `trog-${n}`)!, vorn = bilder.find((o) => o.id === `trogrand-${n}`)!;
+        // beim Fressen: hinterer Trog < Türkante (Drache) < vorderer Rand; sonst hängt der ganze Trog vor dem Hals.
+        // Beide Ebenen deckungsgleich am Anker trog-n
+        if (d.boxtuer?.variante === 'fressen') expect(hinten.z, `${w} ${n}`).toBeLessThan(tuer.y);
+        else expect(hinten.z ?? hinten.y).toBeGreaterThan(tuer.y);
+        expect(vorn.z ?? vorn.y).toBeGreaterThan(tuer.y);
+        expect([vorn.x, vorn.y, vorn.b]).toEqual([hinten.x, hinten.y, hinten.b]);
+        expect(vorn.bild).toBe('stall/tuertrog-rand');
+        if (d.boxtuer?.variante === 'fressen') {
+          fressende++;
+          const f = v.anker[`fressen-${n}`]!;
+          expect(d.boxtuer.schnauze).toEqual([f.x, f.y]);
+        } else expect(d.boxtuer?.schnauze).toBeUndefined();
+      }
+    }
+    expect(fressende).toBeGreaterThan(0);
   });
 
   it('Boxtür-Zustand: dösend, fressend oder wach mit Blick nach links bzw. rechts – deterministisch je Woche', () => {

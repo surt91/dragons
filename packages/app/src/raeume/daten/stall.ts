@@ -12,9 +12,11 @@
  * Anker je Box i:
  * - `tuer-i` – **Türkanten-Anker**: Mitte der Türöffnung auf der Oberkante der Halbtür (`b` = lichte Türbreite). Hier
  *   kreuzt der Hals des Drachen die Türkante.
- * - `fressen-i` – Auge des fressenden Drachen über dem Trog, auf der Türkante.
- * - `trog-i` – Futtertrog, der außen an der Halbtür hängt (rechts; der Rand liegt knapp über der Türkante, damit der
- *   fressende Drache die Schnauze hineinsenkt), Fußpunkt des Bildes.
+ * - `fressen-i` – Schnauzenspitze des fressenden Drachen im Trog, knapp hinter dem vorderen Trogrand (unter der
+ *   Türkante, damit nur der Rand die Spitze verdeckt).
+ * - `trog-i` – Futtertrog, der außen an der Halbtür hängt (rechts), Fußpunkt des Bildes. Er liegt in zwei Ebenen um den
+ *   Kopf: hinten der ganze Trog mit Futter (hinter dem Drachen), vorn nur der vordere Rand (`stall/tuertrog-rand`,
+ *   davor). Der Rand schließt mit der Türkante ab; in situ gezeichnet (werkzeuge/raeume/insitu.py, `stall-trog-*`).
  * - `schild-i` – gemaltes Namensschild am Sturz über der Tür (Fußpunkt, `b` = Breite).
  * - `rosette-i` – erste Rosette links oben auf der Halbtür (weitere rücken nach rechts).
  * Dazu `not-i` (Notunterbringung im Gang), `warnschild` (an der Stirnwand), `tafel` (gemalte Schiefertafel an der
@@ -25,6 +27,8 @@
  * dort messen Halbtür ≈ 1,6 m und Tür ≈ 4,2 m gegen den Menschen (244 px = 1,75 m). Links stehen sie vor dem Pfosten
  * neben der Stirnwand (frei von Tafel und Warnschild), rechts an der Stirnwand bzw. im Holzstall vor dem Pfosten neben
  * dem Strohballen. Drachen der Notunterbringung bleiben vorn im Gang (y 884).
+ * Tafel, Warnschild, Strohlager, Trog, Namensschild und Rosetten sind in situ im Holzstall gezeichnet (Arbeitspaket 5,
+ * werkzeuge/raeume/insitu.py `stall-*`); Größen und Lagen hier nach den Ausschnitten.
  * Keine Prioritätsmasken: Was vom Hals unter der Türkante liegt, schneidet die Bühne weg (`BoxtuerAngabe`).
  */
 import { MENSCH_IN_DRACHENRAEUMEN } from '../drachenmassstab.ts';
@@ -53,13 +57,13 @@ interface StallFront {
 /** Gemalte Größen in Bühnenpixeln (Drachenmaß: Mensch ≈ 245 px). */
 export const STALL_MASSE = {
   /** Breite des Namensschilds (Messing auf Eiche) und des Trogs an der Tür, Höhe einer Rosette. */
-  schild: 170,
-  trog: 130,
+  schild: 160,
+  trog: 146,
   rosette: 70,
   /** Abstand der Rosetten auf der Tür. */
-  rosettenAbstand: 38,
-  tafel: 170,
-  warnschild: 150,
+  rosettenAbstand: 35,
+  tafel: 143,
+  warnschild: 124,
   person: MENSCH_IN_DRACHENRAEUMEN,
 } as const;
 
@@ -69,15 +73,17 @@ function stall(m: StallFront): Variante {
   m.tueren.forEach(([x0, x1], i) => {
     const n = i + 1;
     const mitte = Math.round((x0 + x1) / 2);
-    const trogX = x1 - Math.round(STALL_MASSE.trog / 2) - 10;
+    const trogX = x1 - 75;
     anker[`tuer-${n}`] = { x: mitte, y: m.kante, b: x1 - x0 };
-    anker[`trog-${n}`] = { x: trogX, y: m.kante + 58, b: STALL_MASSE.trog };
-    anker[`fressen-${n}`] = { x: trogX - 35, y: m.kante };
-    anker[`schild-${n}`] = { x: mitte, y: m.sturz + 6, b: STALL_MASSE.schild };
+    // Trog in situ gemessen (Stall 1, Box 1): Fuß 42 px unter der Türkante, Oberkante des vorderen Rands 1,5 px
+    // über ihr; die Schnauzenspitze liegt 7 px unter der Türkante, also 8 px hinter dem Rand
+    anker[`trog-${n}`] = { x: trogX, y: m.kante + 42, b: STALL_MASSE.trog };
+    anker[`fressen-${n}`] = { x: trogX, y: m.kante + 7 };
+    anker[`schild-${n}`] = { x: mitte, y: m.sturz - 1, b: STALL_MASSE.schild };
     anker[`rosette-${n}`] = { x: x0 + 30, y: m.kante + 108, h: STALL_MASSE.rosette };
     flaechen[`tuer-${n}`] = rechteck(x0, m.sturz, x1, m.schwelle);
   });
-  m.not.forEach((x, i) => (anker[`not-${i + 1}`] = { x, y: 884, b: 300, h: 80 }));
+  m.not.forEach((x, i) => (anker[`not-${i + 1}`] = { x, y: 884, b: 320, h: 69 }));
   anker['tafel'] = { x: m.tafel[0], y: m.tafel[1], h: STALL_MASSE.tafel };
   anker['warnschild'] = { x: m.warnschild[0], y: m.warnschild[1], h: STALL_MASSE.warnschild };
   anker['person-1'] = { x: m.personen[0], y: m.wandfuss, h: STALL_MASSE.person };
@@ -103,7 +109,7 @@ export const STALL_1: Variante = stall({
   tueren: [[327, 610], [699, 982], [1082, 1352]],
   sturz: 145, kante: 515, schwelle: 735,
   not: [760, 1200, 430],
-  tafel: [118, 440], warnschild: [118, 628],
+  tafel: [116, 418], warnschild: [118, 611],
   personen: [290, 1415], wandfuss: 742,
 });
 
@@ -113,7 +119,7 @@ export const STALL_2: Variante = stall({
   tueren: [[350, 651], [747, 1047], [1146, 1446], [1540, 1843], [1937, 2237]],
   sturz: 150, kante: 508, schwelle: 715,
   not: [1290, 1900, 690],
-  tafel: [135, 425], warnschild: [135, 612],
+  tafel: [135, 403], warnschild: [135, 595],
   personen: [315, 2420], wandfuss: 726,
 });
 
@@ -123,7 +129,7 @@ export const STALL_3: Variante = stall({
   tueren: [[395, 667], [800, 1069], [1203, 1471], [1603, 1881], [2009, 2285], [2413, 2685], [2815, 3086], [3220, 3492]],
   sturz: 140, kante: 519, schwelle: 712,
   not: [1440, 2240, 3040],
-  tafel: [130, 440], warnschild: [130, 625],
+  tafel: [130, 418], warnschild: [130, 608],
   personen: [340, 3715], wandfuss: 724,
 });
 

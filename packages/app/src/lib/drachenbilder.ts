@@ -435,12 +435,18 @@ export function halsAmUnterrand(maske: Alphamaske, breite: number, augeX: number
 
 /**
  * Tiefste deckende Stelle einer Alphamaske (Bildpixel; waagrecht die Mitte der deckenden Punkte in der untersten
- * Zeile), z. B. die Schnauzenspitze des fressenden Drachen an der Boxtür; null, wenn nichts deckt.
+ * Zeile), z. B. die Schnauzenspitze des fressenden Drachen an der Boxtür; null, wenn nichts deckt. `ausser`: ein
+ * waagrechter Bereich [x0, x1] in Bildpixeln, der nicht zählt – an der Boxtür der Hals, der ebenfalls bis an die
+ * Türkante reicht (sonst läge der Punkt zwischen Hals und Schnauze).
  */
-export function tiefsterPunkt(maske: Alphamaske, breite: number, hoehe: number, schwelle = 128): [number, number] | null {
+export function tiefsterPunkt(
+  maske: Alphamaske, breite: number, hoehe: number, schwelle = 128, ausser?: readonly [number, number],
+): [number, number] | null {
+  const skala = breite / maske.w;
   for (let y = maske.h - 1; y >= 0; y--) {
     let summe = 0, n = 0;
     for (let x = 0; x < maske.w; x++) {
+      if (ausser && (x + 0.5) * skala >= ausser[0] && (x + 0.5) * skala <= ausser[1]) continue;
       if ((maske.a[y * maske.w + x] ?? 0) > schwelle) {
         summe += x + 0.5;
         n++;
@@ -458,8 +464,11 @@ async function alsRaumBitmap(bild: RaumBild, boxtuer?: BoxtuerVariante): Promise
   if (boxtuer && bild.tuerkante) {
     tuerkante = [bild.tuerkante[0], bild.tuerkante[1]];
     halsBreite = bild.halsBreite ?? null;
-    // beim Fressen hängt der Kopf vor der Tür; sein tiefster Punkt ist die Schnauzenspitze
-    if (boxtuer === 'fressen') schnauze = tiefsterPunkt(maske, bild.breite, bild.hoehe);
+    // beim Fressen hängt der Kopf vor der Tür; sein tiefster Punkt neben dem Hals ist die Schnauzenspitze
+    if (boxtuer === 'fressen') {
+      const halb = 0.75 * (halsBreite ?? 0);
+      schnauze = tiefsterPunkt(maske, bild.breite, bild.hoehe, 128, [tuerkante[0] - halb, tuerkante[0] + halb]);
+    }
   } else if (boxtuer) {
     const hals = halsAmUnterrand(maske, bild.breite, bild.auge?.[0] ?? null);
     tuerkante = [hals?.x ?? mitteX, bild.hoehe];

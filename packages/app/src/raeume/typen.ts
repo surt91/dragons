@@ -253,6 +253,13 @@ export interface BoxtuerAngabe {
    * schaut der Kopf gerade so über die Tür. Ohne Angabe wählt die Darstellung sie passend zum Drachen.
    */
   readonly tuerHoehe?: number;
+  /**
+   * Nur `fressen`: Bühnenpunkt der Schnauzenspitze im Trog (Anker `fressen-i`, knapp hinter dem vorderen Trogrand).
+   * Dort sitzt die Schnauze der Darstellung (`RaumBitmap.schnauze`) statt des Auges; die Türkante des Bildes rückt dabei
+   * nie über die Kante der Halbtür. Der Trog liegt in zwei Ebenen um den Kopf: hinten (Innenraum, Futter) unter der
+   * Türkante, der vordere Rand darüber.
+   */
+  readonly schnauze?: readonly [number, number];
 }
 
 /** Ei aus dem Renderer. */

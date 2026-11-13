@@ -47,7 +47,7 @@ describe('Editor-Ausgabe', () => {
   it('TS-Ausschnitt enthält Anker, Masken und Flächen zum Einfügen', () => {
     const ts = varianteAlsTs(STALL_1);
     expect(ts).toContain("'tuer-1': { x: 469, y: 515, b: 283 },");
-    expect(ts).toContain("'trog-1': { x: 535, y: 573, b: 130 },");
+    expect(ts).toContain("'trog-1': { x: 535, y: 557, b: 146 },");
     expect(ts).toContain('masken: [');
     expect(ts).toContain('ausgang: [[0, 872], [1598, 872], [1598, 900], [0, 900]],');
     expect(ts).toContain('weltmassstab: 1.36,');

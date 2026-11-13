@@ -28,10 +28,10 @@ import type { BoxtuerVariante, Flaeche, Objekt, RaumDef, RaumKontext, Schild, Sz
 export const FIGUR_FARBEN = ['#5a6e3a', '#7a3a2a', '#3a4e6e', '#6e5a2a', '#5a3a6e'] as const;
 
 /** Schreibfläche der gemalten Schiefertafel (Bildanteile u0, v0, u1, v1). */
-export const SCHIEFERTAFEL_FLAECHE = [0.15, 0.3, 0.85, 0.86] as const;
+export const SCHIEFERTAFEL_FLAECHE = [0.17, 0.4, 0.83, 0.93] as const;
 /** Messingplatte des Namensschilds und Holzfläche des Warnschilds (Bildanteile). */
-export const NAMENSSCHILD_FLAECHE = [0.12, 0.2, 0.88, 0.8] as const;
-export const WARNSCHILD_FLAECHE = [0.11, 0.37, 0.89, 0.88] as const;
+export const NAMENSSCHILD_FLAECHE = [0.14, 0.27, 0.86, 0.83] as const;
+export const WARNSCHILD_FLAECHE = [0.12, 0.35, 0.85, 0.84] as const;
 /** Höchstens so viele Rosetten passen auf eine Tür (weitere nennt die Statuszeile). */
 export const ROSETTEN_JE_TUER = 3;
 
@@ -106,7 +106,10 @@ export function aufbauenStall(k: RaumKontext, v: Variante): Szene {
       art: 'drache', id: `drache-${d.id}`, anker: zustand.variante === 'fressen' ? `fressen-${n}` : `tuer-${n}`, drachenId: d.id,
       aussehen: drachenAussehen(s, d.id), pose: 'stehend', x: Math.round(halsX), y: tuer.y,
       massstab: massstabFuer(v, d, tuer), spiegeln: zustand.links, schatten: false,
-      boxtuer: { variante: zustand.variante, kante: tuer.y, tuer: tuerX, ...(jung !== undefined ? { tuerHoehe: Math.round(jung * 10) / 10 } : {}) },
+      boxtuer: {
+        variante: zustand.variante, kante: tuer.y, tuer: tuerX, ...(jung !== undefined ? { tuerHoehe: Math.round(jung * 10) / 10 } : {}),
+        ...(zustand.variante === 'fressen' ? { schnauze: [anker(v, `fressen-${n}`).x, anker(v, `fressen-${n}`).y] as const } : {}),
+      },
       hotspot: { text: `${name}, ${stimmungName(d)} – Box betreten`, aktion: zurBox, zeiger: 'ansehen' },
     });
     flaechen.push({ id: `tuer-${n}`, punkte: tuerFlaeche, hotspot: { text: `Box von ${name} – betreten`, aktion: zurBox, zeiger: 'gehen' } });
@@ -143,17 +146,27 @@ export function aufbauenStall(k: RaumKontext, v: Variante): Szene {
         : requisite(basis, { typ: 'rosette', stufe: p.art }, (ra.h ?? 70) * 0.5, ra.h ?? 70));
     });
 
-    // Trog außen an der Tür mit dem Futter laut Plan (gemalte Varianten)
+    // Trog außen an der Tür mit dem Futter laut Plan (gemalte Varianten). Frisst der Drache, liegt der Trog in zwei
+    // Ebenen um den Kopf: der ganze Trog hinter dem Drachen (Standlinie knapp über der Türkante), der vordere Rand
+    // davor – so liegt die Schnauze im Trog und nur der Rand verdeckt ihre Spitze. Sonst hängt der Trog vor dem Hals,
+    // der hinter der Tür steckt.
     const trog = anker(v, `trog-${n}`);
     const sorte = futter[0] ?? 'leer';
+    const trogHotspot = {
+      text: `Trog von ${name}: ${futter.length ? futter.map(futterName).join(', ') : 'leer'} – Futterplan`,
+      aktion: fenster({ art: 'futterplan', drachenId: d.id }), zeiger: 'benutzen' as const,
+    };
+    const rand = gibtBild('stall/tuertrog-rand');
     objekte.push({
       art: 'bild', id: `trog-${n}`, anker: `trog-${n}`, bild: gibtBild(`stall/tuertrog-${sorte}`) ? `stall/tuertrog-${sorte}` : `stall/trog-${sorte}`,
-      x: trog.x, y: trog.y, b: trog.b ?? STALL_MASSE.trog, schatten: false,
-      hotspot: {
-        text: `Trog von ${name}: ${futter.length ? futter.map(futterName).join(', ') : 'leer'} – Futterplan`,
-        aktion: fenster({ art: 'futterplan', drachenId: d.id }), zeiger: 'benutzen',
-      },
+      x: trog.x, y: trog.y, b: trog.b ?? STALL_MASSE.trog, schatten: false, ...(rand && zustand.variante === 'fressen' ? { z: tuer.y - 1 } : {}), hotspot: trogHotspot,
     });
+    if (rand) {
+      objekte.push({
+        art: 'bild', id: `trogrand-${n}`, anker: `trog-${n}`, bild: 'stall/tuertrog-rand', x: trog.x, y: trog.y, b: trog.b ?? STALL_MASSE.trog,
+        schatten: false, schattenEbene: false, hotspot: trogHotspot,
+      });
+    }
   });
 
   // Notunterbringung: Strohlager im Gang, sichtbar und mit gemaltem Warnschild an der Stirnwand

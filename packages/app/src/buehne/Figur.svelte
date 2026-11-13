@@ -3,8 +3,9 @@
   Ganze Drachen sind Papierfiguren (ADR 0015): Rahmen, Alphamaske und Schatten kommen aus dem Standbild in fester
   Stellung; darüber läuft die Bewegung der Pose (Atmen, Fressen …) Bild für Bild in einem Canvas, das die ganze Bewegung
   fasst. Bei reduzierter Bewegung bleibt das Standbild.
-  In der Boxtür-Pose (gerendertes Standbild) sitzt die Türkante des Bildes (bzw. beim Fressen das Auge) auf dem Anker;
-  was vom Hals unter der Türkante liegt, schneidet die Bühne weg (die Halbtür steht davor).
+  In der Boxtür-Pose (gerendertes Standbild) sitzt die Türkante des Bildes auf dem Anker, beim Fressen die
+  Schnauzenspitze im Trog (`BoxtuerAngabe.schnauze`); was vom Hals unter der Türkante liegt, schneidet die Bühne weg
+  (die Halbtür steht davor).
   Meldet Rahmen und Alphamaske für den Treffertest an die Bühne (`onlage`).
 -->
 <script module lang="ts">
@@ -137,6 +138,16 @@
       // (echte Pose) das Auge über dem Trog. Platzhalter dösend: tiefer hinter die Tür, nur der Kopf liegt oben auf.
       const echt = bitmap.halsBreite !== null;
       const [tx, ty] = bitmap.tuerkante;
+      // Futterpose: Die Schnauzenspitze liegt am Anker im Trog (zwischen hinterem Trog und vorderem Rand). Darf der Kopf
+      // dafür nicht so tief, bleibt die Türkante auf der Kante der Halbtür – sonst endete der Hals sichtbar über der Tür.
+      const ziel = o.boxtuer.schnauze;
+      if (o.boxtuer.variante === 'fressen' && echt && bitmap.schnauze && ziel) {
+        const r = drachenRahmen(ziel[0], ziel[1], bitmap.breite, bitmap.hoehe, bitmap.schnauze, spiegeln);
+        // Das Auge bleibt über dem Trogrand (kleine Köpfe von Jungtieren verschwänden sonst dahinter)
+        const augeOben = bitmap.auge ? o.boxtuer.kante - 6 - bitmap.auge[1] : r.y0;
+        const y0 = Math.max(Math.min(r.y0, augeOben), o.boxtuer.kante - ty);
+        return { ...r, y0, y1: y0 + bitmap.hoehe };
+      }
       const bx = o.boxtuer.variante === 'fressen' && echt && bitmap.auge ? bitmap.auge[0] : tx;
       const by = o.boxtuer.variante === 'doesen' && !echt ? ty - bitmap.hoehe * 0.42 : ty;
       return drachenRahmen(o.x, o.y, bitmap.breite, bitmap.hoehe, [bx, by], spiegeln);

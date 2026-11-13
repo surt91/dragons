@@ -301,7 +301,7 @@ function senkungen(f: Gliederfigur): Senkungen {
     let rollen = 0;
     if (!istSchlange(f.aussehen) && nH > 0) {
       for (let w = EINROLLEN; w > 0; w -= grad(10)) {
-        if (schwanzOben(w) <= 1.6 * ruecken + 2 * st) {
+        if (schwanzOben(w) <= 1.3 * ruecken + 2 * st) {
           rollen = w;
           break;
         }

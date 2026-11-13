@@ -1,7 +1,7 @@
 """Teilebibliothek (Qwen-Image 2.1) für die Darstellung aufbereiten.
 
 Liest werkzeuge/teile/auswahl.json und schreibt je Rolle
-    packages/darstellung/assets/teile/<rolle>.png      (Graustufe + Alpha)
+    packages/darstellung/assets/teile-gemalt/<rolle>.png      (Graustufe + Alpha)
 sowie alle Maße und Metadaten nach
     packages/darstellung/src/teile/daten.generiert.ts
 
@@ -30,7 +30,10 @@ from PIL import Image, ImageDraw
 HIER = Path(__file__).resolve().parent
 WURZEL = HIER.parent.parent
 ROH = HIER / "roh"
-ZIEL = WURZEL / "packages" / "darstellung" / "assets" / "teile"
+# Die gemalten Teile sind seit dem Papiertheater (ADR 0015) nur noch Vorlage für teile_umzeichnen.py; assets/teile/
+# trägt den Papiersatz und darf von hier nie überschrieben werden.
+ZIEL = WURZEL / "packages" / "darstellung" / "assets" / "teile-gemalt"
+PAPIERSATZ = WURZEL / "packages" / "darstellung" / "assets" / "teile"
 TS_ZIEL = WURZEL / "packages" / "darstellung" / "src" / "teile" / "daten.generiert.ts"
 
 KOEPFE = ["kopf-kraeftig", "kopf-schlank", "kopf-funke", "kopf-wurm", "kopf-himmel"]
@@ -46,36 +49,38 @@ GROESSE = {
 STANDARD_GROESSE = (900, 900)
 
 # Per Kontrollbild festgelegt (Koordinaten im fertigen Bild). Köpfe: siehe KopfMeta in manifest.ts.
+# `auge` am 2026-11-13 nachgemessen (Arbeitspaket 3): Ellipse um das ganze gemalte Auge samt Umriss, damit das
+# geschlossene Lid und die Irisfarbe genau darauf sitzen.
 # `verhaeltnis` ist kein Messwert, sondern das Kopfhöhe/Kopflänge-Verhältnis der Referenzart, für die der Kopf
 # gemalt wurde: bei genau diesem Gen-Verhältnis wird das Bild unverzerrt gezeigt.
 MANUELL: dict[str, dict] = {
     "kopf-kraeftig": {
         "verhaeltnis": 37 / 72, "schnauzeAb": 0.66,
-        "auge": {"mitte": [0.6, 0.27], "radius": [0.034, 0.055]},
+        "auge": {"mitte": [0.605, 0.277], "radius": [0.045, 0.04]},
         "hornBasis": {"nah": [0.42, 0.1], "fern": [0.5, 0.09]}, "kamm": [[0.3, 0.08], [0.08, 0.36]],
         "wange": [0.34, 0.62], "maul": [0.95, 0.55], "zaehne": [0.55, 0.44, 0.8, 0.56],
     },
     "kopf-schlank": {
         "verhaeltnis": 24 / 56, "schnauzeAb": 0.62,
-        "auge": {"mitte": [0.553, 0.37], "radius": [0.032, 0.062]},
+        "auge": {"mitte": [0.552, 0.4], "radius": [0.049, 0.05]},
         "hornBasis": {"nah": [0.38, 0.17], "fern": [0.45, 0.2]}, "kamm": [[0.3, 0.12], [0.06, 0.42]],
         "wange": [0.3, 0.58], "maul": [0.95, 0.74],
     },
     "kopf-funke": {
         "verhaeltnis": 26 / 50, "schnauzeAb": 0.72,
-        "auge": {"mitte": [0.6, 0.38], "radius": [0.06, 0.075]},
+        "auge": {"mitte": [0.642, 0.41], "radius": [0.09, 0.075]},
         "hornBasis": {"nah": [0.47, 0.12], "fern": [0.55, 0.11]}, "kamm": [[0.42, 0.08], [0.18, 0.32]],
         "wange": [0.42, 0.6], "maul": [0.95, 0.6],
     },
     "kopf-wurm": {
         "verhaeltnis": 40 / 66, "schnauzeAb": 0.72,
-        "auge": {"mitte": [0.66, 0.22], "radius": [0.022, 0.04]},
+        "auge": {"mitte": [0.66, 0.24], "radius": [0.023, 0.04]},
         "hornBasis": {"nah": [0.45, 0.08], "fern": [0.53, 0.06]}, "kamm": [[0.38, 0.06], [0.1, 0.3]],
         "wange": [0.42, 0.55], "maul": [0.97, 0.5],
     },
     "kopf-himmel": {
         "verhaeltnis": 30 / 66, "schnauzeAb": 0.68,
-        "auge": {"mitte": [0.64, 0.335], "radius": [0.035, 0.03]},
+        "auge": {"mitte": [0.655, 0.348], "radius": [0.03, 0.022]},
         "hornBasis": {"nah": [0.42, 0.15], "fern": [0.48, 0.15]}, "kamm": [[0.3, 0.1], [0.05, 0.3]],
         "wange": [0.38, 0.48], "maul": [0.96, 0.45],
         # gemalt: Barthaare an der Schnauze und Mähne am Hinterkopf → keine prozeduralen Barthaare
@@ -490,6 +495,8 @@ def main() -> None:
         i = sys.argv.index("--kontrolle")
         kontrolle = Path(sys.argv[i + 1]) if len(sys.argv) > i + 1 else Path("/tmp/teile-kontrolle")
         kontrolle.mkdir(parents=True, exist_ok=True)
+    if ZIEL.resolve() == PAPIERSATZ.resolve():
+        sys.exit("Abbruch: assets/teile/ ist der Papiersatz und wird von diesem Werkzeug nicht beschrieben.")
     ZIEL.mkdir(parents=True, exist_ok=True)
     # alte Teile (Spike) entfernen, damit die Bibliothek einheitlich bleibt
     for alt in ZIEL.glob("*.png"):

@@ -1793,6 +1793,66 @@
     "breite": 165,
     "hoehe": 291
   },
+  "kontor/trophaee-rennen-messing": {
+    "datei": "kontor/trophaee-rennen-messing.webp",
+    "art": "sprite",
+    "breite": 130,
+    "hoehe": 250,
+    "fuss": [
+      0.5058,
+      0.996
+    ],
+    "stand": [
+      0.0,
+      0.9154
+    ],
+    "schwerpunkt": [
+      0.4897,
+      0.5155
+    ],
+    "quelle": "werkzeuge/raeume/insitu.py: kontor-trophaee-rennen-messing s3",
+    "schatten": "kontor/trophaee-rennen-messing-schatten",
+    "schattenVersatz": [
+      -8,
+      -4
+    ]
+  },
+  "kontor/trophaee-rennen-messing-schatten": {
+    "datei": "kontor/trophaee-rennen-messing-schatten.webp",
+    "art": "schatten",
+    "breite": 153,
+    "hoehe": 276
+  },
+  "kontor/trophaee-rennen-zinn": {
+    "datei": "kontor/trophaee-rennen-zinn.webp",
+    "art": "sprite",
+    "breite": 136,
+    "hoehe": 225,
+    "fuss": [
+      0.4485,
+      0.9956
+    ],
+    "stand": [
+      0.0074,
+      0.8971
+    ],
+    "schwerpunkt": [
+      0.4781,
+      0.5243
+    ],
+    "quelle": "werkzeuge/raeume/insitu.py: kontor-trophaee-rennen-zinn s3",
+    "schatten": "kontor/trophaee-rennen-zinn-schatten",
+    "schattenVersatz": [
+      -9,
+      -4
+    ]
+  },
+  "kontor/trophaee-rennen-zinn-schatten": {
+    "datei": "kontor/trophaee-rennen-zinn-schatten.webp",
+    "art": "schatten",
+    "breite": 160,
+    "hoehe": 252
+  },
   "kontor/trophaee-rosette-bronze": {
     "datei": "kontor/trophaee-rosette-bronze.webp",
     "art": "sprite",
@@ -1882,6 +1942,66 @@
     "art": "schatten",
     "breite": 180,
     "hoehe": 279
+  },
+  "kontor/trophaee-schau-messing": {
+    "datei": "kontor/trophaee-schau-messing.webp",
+    "art": "sprite",
+    "breite": 154,
+    "hoehe": 249,
+    "fuss": [
+      0.4949,
+      0.996
+    ],
+    "stand": [
+      0.1104,
+      0.8831
+    ],
+    "schwerpunkt": [
+      0.4985,
+      0.4849
+    ],
+    "quelle": "werkzeuge/raeume/insitu.py: kontor-trophaee-schau-messing s4",
+    "schatten": "kontor/trophaee-schau-messing-schatten",
+    "schattenVersatz": [
+      -11,
+      -5
+    ]
+  },
+  "kontor/trophaee-schau-messing-schatten": {
+    "datei": "kontor/trophaee-schau-messing-schatten.webp",
+    "art": "schatten",
+    "breite": 183,
+    "hoehe": 277
+  },
+  "kontor/trophaee-schau-zinn": {
+    "datei": "kontor/trophaee-schau-zinn.webp",
+    "art": "sprite",
+    "breite": 151,
+    "hoehe": 181,
+    "fuss": [
+      0.4868,
+      0.9945
+    ],
+    "stand": [
+      0.1656,
+      0.8212
+    ],
+    "schwerpunkt": [
+      0.4932,
+      0.4299
+    ],
+    "quelle": "werkzeuge/raeume/insitu.py: kontor-trophaee-schau-zinn s4",
+    "schatten": "kontor/trophaee-schau-zinn-schatten",
+    "schattenVersatz": [
+      -11,
+      -7
+    ]
+  },
+  "kontor/trophaee-schau-zinn-schatten": {
+    "datei": "kontor/trophaee-schau-zinn-schatten.webp",
+    "art": "schatten",
+    "breite": 181,
+    "hoehe": 211
   },
   "kontor/trophaee-urkunde": {
     "datei": "kontor/trophaee-urkunde.webp",

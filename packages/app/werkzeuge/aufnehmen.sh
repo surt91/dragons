@@ -117,3 +117,8 @@ aufnahme "?demo=jungtiere&woche=60#/bruthaus" 81-bruthaus-kinderstube-zwei-erwac
 aufnahme "?demo=kinderstube&stufen=bruthaus:2#/bruthaus" 82-bruthaus-stufe2-kinderstube
 aufnahme "?demo=zucht&stufen=labor:1&geraete=blutprobenkasten,musterlinse,knochenleuchte,skelettspiegel#/labor" 83-labor-stufe1-neue-geraete
 aufnahme "?demo=zucht&stufen=labor:2&geraete=messstand,pigmentprisma,blutprobenkasten,musterlinse,knochenleuchte,skelettspiegel#/labor" 84-labor-stufe2-neue-geraete
+# Bautisch, abgesteckte Bauplätze und Trophäen (Spieltest 2026-11-13)
+aufnahme "?demo=ausgebaut#/kontor?fenster=bauplaene" 90-bauplaene
+aufnahme "?demo=start&gold=0#/kontor" 90b-kontor-bautisch-ohne-plan
+aufnahme "?demo=ausgebaut&trophaeen=viele#/kontor" 91-kontor-trophaeen
+aufnahme "?demo=ausgebaut&trophaeen=viele#/kontor?fenster=pokale" 92-trophaeen

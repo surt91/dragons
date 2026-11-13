@@ -9,7 +9,7 @@
   `?fenster=ei:D5` öffnet ein Fenster (`minispiel:erster`, `brief:zeitraum`, `bindungsmoment:erster` als Kurzformen), `?blick=0..1` scrollt ein
   Panorama, `?hotspots` hebt alle Hotspots hervor; im Vorführstand verschiebt `?woche=<n>` das Datum (Jahreszeiten),
   `?stufen=labor:1` setzt Ausbaustufen, `?gold=0` den Kassenstand, `?ruhestand=D1` schickt Drachen auf die Sonnenwiese und
-  `?geraete=keine` (bzw. `?geraete=schierlampe,pigmentprisma`) bestimmt die Geräte. `?fenster=brief:schlupfbrief` öffnet den
+  `?geraete=keine` (bzw. `?geraete=schierlampe,pigmentprisma`) bestimmt die Geräte, `?trophaeen=viele` füllt den Pokalschrank. `?fenster=brief:schlupfbrief` öffnet den
   neuesten Schlupfbrief, `ei:gelege` das Ei-Fenster des neuesten ungebrüteten Geleges.
 -->
 <script lang="ts">

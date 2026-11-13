@@ -7,6 +7,7 @@
   import { oberflaeche } from '../lib/oberflaeche.svelte.ts';
   import { spiel } from '../lib/spiel.svelte.ts';
   import AusbauFenster from './AusbauFenster.svelte';
+  import BauplaeneFenster from './BauplaeneFenster.svelte';
   import HinweisFenster from './HinweisFenster.svelte';
   import SteckbriefFenster from './SteckbriefFenster.svelte';
   import ZuwendungFenster from './ZuwendungFenster.svelte';
@@ -84,7 +85,7 @@
   <div class="fensterschicht" bind:this={schicht} onclick={daneben}>
     {#key JSON.stringify(f)}
       {#if f.art === 'ausbau'}<AusbauFenster gebaeude={f.gebaeude} {schliessen} />
-      {:else if f.art === 'bauplatz'}<HinweisFenster titel="Bauplatz: {f.name}" text={f.text} {schliessen} />
+      {:else if f.art === 'bauplaene'}<BauplaeneFenster {schliessen} />
       {:else if f.art === 'freieBox'}<HinweisFenster titel="Freie Box" text="Neue Drachen gibt es bei der Drachenhändlerin in der Stadt." ziel="stadt" zielText="Zur Stadt" {schliessen} />
       {:else if f.art === 'steckbrief'}<SteckbriefFenster drachenId={f.drachenId} reiter={f.reiter} {schliessen} />
       {:else if f.art === 'zuwendung'}<ZuwendungFenster zielId={f.zielId} taetigkeit={f.taetigkeit} {schliessen} />

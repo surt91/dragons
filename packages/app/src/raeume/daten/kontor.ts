@@ -3,8 +3,9 @@
  * der Stube, Möbel bleiben an ihrem Platz – Anker je Stufe um wenige Pixel verschoben).
  *
  * Anker: `post` (Poststapel auf dem Schreibtisch), `zuchtbuch` (Buch rechts auf dem Schreibtisch), `kalender` (Kalenderblatt über dem gemalten Wandkalender), `ausblick`
- * (Ausblick je Jahreszeit über der ganzen Fensterscheibe), `pokal-1` … `pokal-12` (drei Fächer im offenen Pokalschrank,
- * je vier Plätze). Masken: Fenstersprossen und Vorhänge liegen über dem Ausblick.
+ * (Ausblick je Jahreszeit über der ganzen Fensterscheibe), `pokal-1` … `pokal-8` (die ausgestellten Trophäen in den
+ * drei Fächern des offenen Pokalschranks: 3, 3 und 2 Plätze), `bautisch` (Zeichentisch rechts vorn vor dem Schrank).
+ * Masken: Fenstersprossen und Vorhänge liegen über dem Ausblick.
  * Flächen: `schreibtisch`, `kalender`, `pokalschrank`, `truhe`, `regal`, `wandkarte`, `standardtafel` (die grüne Tafel
  * rechts vom Kalender), `ausgang`.
  * Weltmaßstab 0,78: Wandtäfelung 0,9 m = 225 px an der Rückwand.
@@ -13,11 +14,12 @@ import type { Anker, Polygon, Variante } from '../typen.ts';
 
 const rechteck = (x0: number, y0: number, x1: number, y1: number): Polygon => [[x0, y0], [x1, y0], [x1, y1], [x0, y1]];
 
-/** Pokalschrank: Böden der drei offenen Fächer und vier Plätze je Fach. */
+/** Pokalschrank: Böden der drei offenen Fächer mit 3, 3 und 2 Plätzen (`TROPHAEEN.regalPlaetze` = 8). */
 function pokale(dx: number): Record<string, Anker> {
   const a: Record<string, Anker> = {};
-  for (const [fach, y] of [222, 332, 437].entries()) {
-    for (const [platz, x] of [1370, 1415, 1460, 1505].entries()) a[`pokal-${fach * 4 + platz + 1}`] = { x: x + dx, y, b: 44, h: 64 };
+  let n = 0;
+  for (const [y, plaetze] of [[222, [1383, 1438, 1493]], [332, [1383, 1438, 1493]], [437, [1410, 1466]]] as const) {
+    for (const x of plaetze) a[`pokal-${++n}`] = { x: x + dx, y, b: 52, h: 86 };
   }
   return a;
 }
@@ -51,6 +53,8 @@ function kontor(stufe: number, l: Lage): Variante {
       kalender: { x: Math.round((kx0 + kx1) / 2), y: ky1, b: kx1 - kx0, h: ky1 - ky0 },
       ausblick: { x: Math.round((fx0 + fx1) / 2), y: fy1, b: fx1 - fx0, h: fy1 - fy0 },
       ...pokale(l.schrank),
+      // Zeichentisch für die Baupläne (gezeichnet, bis der neue Stil ihn malt)
+      bautisch: { x: 1400, y: 866, b: 240, h: 260 },
     },
     flaechen: {
       regal: rechteck(...l.regal),

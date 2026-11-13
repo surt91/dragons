@@ -278,7 +278,19 @@ export type Requisit =
   | { readonly typ: 'geraet'; readonly name: string }
   | { readonly typ: 'staubumriss' }
   | { readonly typ: 'strohlager' }
-  | { readonly typ: 'bauschild' }
+  /** Zeichentisch im Kontor (Baupläne); `plan`: Ein Ausbau ist bezahlbar, ein aufgerollter Plan mit Band liegt bereit. */
+  | { readonly typ: 'bautisch'; readonly plan: boolean }
+  /** Freier Bauplatz auf der Übersicht: mit Pflöcken und Schnur abgesteckt. */
+  | { readonly typ: 'bauplatz' }
+  /**
+   * Trophäe im Regal des Kontors: Die Disziplin bestimmt die Form des Pokals (Schau Kelch mit Schleife, Rennen
+   * geflügelte Figur), die Liga das Material; Platz 2 und 3 sind Rosetten. `anzahl` > 1 zeigt eine Plakette.
+   */
+  | {
+    readonly typ: 'trophaee'; readonly art: 'pokal' | 'rosette' | 'meisterpokal' | 'ehrenteller' | 'urkunde';
+    readonly disziplin: 'schau' | 'rennen' | null; readonly material: 'zinn' | 'messing' | 'gold';
+    readonly stufe: 'gold' | 'silber' | 'bronze'; readonly krone: boolean; readonly anzahl: number;
+  }
   | { readonly typ: 'brief'; readonly anzahl: number }
   | { readonly typ: 'plakat'; readonly titel: string; readonly zeile: string; readonly farbe: string }
   | { readonly typ: 'buerste' }

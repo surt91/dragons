@@ -1,6 +1,6 @@
 /**
- * Gestütsübersicht (Hub): Gebäude in ihrer Ausbaustufe, Bauschilder für den Ausbau, freie Bauplätze, Sonnenwiese
- * mit Ruheständlern, Drache mit Seelenband, Post am Kontor, Tor zur Stadt.
+ * Gestütsübersicht (Hub): Gebäude in ihrer Ausbaustufe, abgesteckte freie Bauplätze (öffnen die Baupläne; gebaut wird
+ * am Bautisch im Kontor), Sonnenwiese mit Ruheständlern, Drache mit Seelenband, Post am Kontor, Tor zur Stadt.
  */
 import {
   type GebaeudeId, bindungsstufe, gebaeudeInfo, lebensphase, ruhestaendler, stallDrachen, ungelesenePost,
@@ -8,7 +8,7 @@ import {
 import { fenster, zumRaum, type RaumId } from '../lib/fenster.ts';
 import { erstesBild, gibtBild } from './bilder.ts';
 import { HOF } from './daten/hof.ts';
-import { anker, anzahl, drachenAussehen, flaeche, gold, grundSzene, jahreszeitVon, kurzname, requisite } from './hilfen.ts';
+import { anker, anzahl, drachenAussehen, flaeche, grundSzene, jahreszeitVon, kurzname, requisite } from './hilfen.ts';
 import { waehlePose } from './posen.ts';
 import type { Flaeche, Objekt, RaumDef, RaumKontext, Schild, Szene, Variante } from './typen.ts';
 
@@ -26,16 +26,11 @@ export const HOF_GEBAEUDE: readonly { id: Exclude<GebaeudeId, 'sonnenwiese'>; ra
   { id: 'kontor', raum: 'kontor' },
 ];
 
-/** Bauplätze, auf denen im Kern-1.0 weitere Gebäude entstehen. */
-export const BAUPLAETZE: readonly { anker: string; name: string; text: string }[] = [
-  { anker: 'frei-1', name: 'Trainingsplatz', text: 'Hier entsteht später der Trainingsplatz.' },
-  { anker: 'frei-2', name: 'Personalhaus', text: 'Hier entsteht später das Personalhaus.' },
+/** Bauplätze, auf denen im Kern-1.0 weitere Gebäude entstehen (auch in den Bauplänen genannt). */
+export const BAUPLAETZE: readonly { anker: string; name: string }[] = [
+  { anker: 'frei-1', name: 'Trainingsplatz' },
+  { anker: 'frei-2', name: 'Personalhaus' },
 ];
-
-function ausbauText(info: ReturnType<typeof gebaeudeInfo>): string {
-  if (!info.naechsteStufe) return `${info.stufenName}: voll ausgebaut`;
-  return `Bauschild: ${info.naechsteStufe.name} für ${gold(info.naechsteStufe.preis)} – Bauplan`;
-}
 
 export function aufbauenHof(k: RaumKontext, v: Variante): Szene {
   const s = k.stand;
@@ -61,20 +56,15 @@ export function aufbauenHof(k: RaumKontext, v: Variante): Szene {
       schatten: { breite: 0.95, hoehe: 0.42, dx: 0.12, dy: -0.16, deckung: 0.42 },
       hotspot: { text: `${info.stufenName}${belegung} – betreten`, aktion: zumRaum(g.raum), zeiger: 'gehen' },
     });
-    const sa = anker(v, `ausbau-${g.id}`);
-    objekte.push(requisite({
-      id: `ausbau-${g.id}`, anker: `ausbau-${g.id}`, x: sa.x, y: sa.y, schatten: { breite: 0.9, hoehe: 0.25, deckung: 0.35 },
-      hotspot: { text: ausbauText(info), aktion: fenster({ art: 'ausbau', gebaeude: g.id }), zeiger: 'benutzen' },
-    }, { typ: 'bauschild' }, sa.b ?? 46, sa.h ?? 58, 'requisiten/bauschild'));
   }
 
+  // Freie Bauplätze: mit Pflöcken und Schnur abgesteckt (gezeichnet, bis der neue Stil sie malt)
   for (const p of BAUPLAETZE) {
     const a = anker(v, p.anker);
-    objekte.push({
-      art: 'bild', id: `bauplatz-${p.anker}`, anker: p.anker, bild: 'hof/bauplatz', x: a.x, y: a.y, b: a.b ?? 92,
-      schatten: { breite: 0.8, hoehe: 0.3, deckung: 0.35 },
-      hotspot: { text: `Bauplatz: ${p.name} – ansehen`, aktion: fenster({ art: 'bauplatz', name: p.name, text: p.text }), zeiger: 'ansehen' },
-    });
+    objekte.push(requisite({
+      id: `bauplatz-${p.anker}`, anker: p.anker, x: a.x, y: a.y, schatten: false,
+      hotspot: { text: `Bauplatz: ${p.name} – Baupläne`, aktion: fenster({ art: 'bauplaene' }), zeiger: 'ansehen' },
+    }, { typ: 'bauplatz' }, a.b ?? 200, a.h ?? 90));
   }
 
   // Sonnenwiese mit Ruheständlern
@@ -99,11 +89,6 @@ export function aufbauenHof(k: RaumKontext, v: Variante): Szene {
   });
   const sw = anker(v, 'sonnenwiese');
   schilder.push({ id: 'schild-sonnenwiese', x: sw.x, y: sw.y, text: wiese.stufenName, art: 'holz' });
-  const sa = anker(v, 'ausbau-sonnenwiese');
-  objekte.push(requisite({
-    id: 'ausbau-sonnenwiese', anker: 'ausbau-sonnenwiese', x: sa.x, y: sa.y, schatten: { breite: 0.9, hoehe: 0.25, deckung: 0.35 },
-    hotspot: { text: ausbauText(wiese), aktion: fenster({ art: 'ausbau', gebaeude: 'sonnenwiese' }), zeiger: 'benutzen' },
-  }, { typ: 'bauschild' }, sa.b ?? 46, sa.h ?? 58, 'requisiten/bauschild'));
 
   // Drache mit Seelenband streift über das Gelände
   const liebling = stallDrachen(s)

@@ -25,10 +25,6 @@
 
   const FUNKTIONEN: { raum: RaumId; ort: string; eintraege: { name: string; fenster: FensterAuftrag }[] }[] = [
     { raum: 'hof', ort: 'Übersicht', eintraege: [
-      { name: 'Stall ausbauen', fenster: { art: 'ausbau', gebaeude: 'stall' } },
-      { name: 'Bruthaus ausbauen', fenster: { art: 'ausbau', gebaeude: 'bruthaus' } },
-      { name: 'Labor ausbauen', fenster: { art: 'ausbau', gebaeude: 'labor' } },
-      { name: 'Kontor ausbauen', fenster: { art: 'ausbau', gebaeude: 'kontor' } },
       { name: 'Sonnenwiese', fenster: { art: 'sonnenwiese' } },
       { name: 'Was ansteht', fenster: { art: 'halt' } },
     ] },
@@ -50,6 +46,7 @@
       { name: 'Zuchtbuch', fenster: { art: 'zuchtbuch' } },
       { name: 'Wandkalender', fenster: { art: 'kalender' } },
       { name: 'Standardtafel', fenster: { art: 'standardtafel' } },
+      { name: 'Baupläne', fenster: { art: 'bauplaene' } },
       { name: 'Pokalschrank', fenster: { art: 'pokale' } },
       { name: 'Jahreswertung', fenster: { art: 'jahreswertung' } },
       { name: 'Truhe', fenster: { art: 'finanzen' } },

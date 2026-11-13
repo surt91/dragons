@@ -21,6 +21,13 @@
     bronze: ['#ffd9b0', '#c07a3c', '#6a3a14'],
   } as const;
 
+  /** Material der Trophäen je Liga: Zinn (Dorf), Messing (Regional), Gold (Königlich) – hell, mittel, dunkel. */
+  const TROPHAEE_MATERIAL = {
+    zinn: ['#d4d8d6', '#8e9592', '#474d4b'],
+    messing: ['#fff0c0', '#c9a24a', '#6e5418'],
+    gold: ['#fff4b8', '#f0bf2c', '#8a5c10'],
+  } as const;
+
   const JAHRESZEIT = {
     fruehling: { himmel: '#bfe0f0', fern: '#9cc08a', nah: '#86b860', akzent: '#f3c6d8' },
     sommer: { himmel: '#9ccbe8', fern: '#7ea86a', nah: '#6a9a48', akzent: '#e8d070' },
@@ -143,11 +150,114 @@
     {#each Array.from({ length: 22 }, (_, i) => i) as i (i)}
       <path d="M{(i * 47) % b} {h * 0.4 + ((i * 29) % (h * 0.45))} l{14 + (i % 3) * 6} {-6 + (i % 4) * 3}" stroke={i % 2 ? '#e5c36e' : '#a8822e'} stroke-width="2" />
     {/each}
-  {:else if r.typ === 'bauschild'}
-    <rect x={b * 0.44} y={h * 0.35} width={b * 0.12} height={h * 0.65} fill="#5a3a1e" />
-    <rect x="1" y="1" width={b - 2} height={h * 0.5} rx="3" fill="#a07a4a" stroke="#3a2410" stroke-width="2" />
-    <path d="M{b * 0.28} {h * 0.38} l{b * 0.36} {-h * 0.26}" stroke="#4a2e18" stroke-width={b * 0.09} stroke-linecap="round" />
-    <rect x={b * 0.52} y={h * 0.06} width={b * 0.26} height={h * 0.13} rx="2" fill="#6a6a70" transform="rotate(-35 {b * 0.65} {h * 0.12})" />
+  {:else if r.typ === 'bautisch'}
+    <!-- Zeichentisch: Böcke, schräges Brett mit Plan, Zirkel und Lineal; mit `plan` liegt ein aufgerollter Plan mit Band vorn -->
+    <path d="M{b * 0.14} {h} L {b * 0.32} {h * 0.5} M{b * 0.86} {h} L {b * 0.68} {h * 0.5} M{b * 0.3} {h} L {b * 0.36} {h * 0.55} M{b * 0.7} {h} L {b * 0.64} {h * 0.55}" stroke="#4a2e18" stroke-width={b * 0.035} stroke-linecap="round" />
+    <path d="M{b * 0.2} {h * 0.82} H {b * 0.8}" stroke="#5a3a1e" stroke-width={b * 0.025} />
+    <path d="M{b * 0.02} {h * 0.54} L {b * 0.98} {h * 0.54} L {b * 0.9} {h * 0.1} L {b * 0.1} {h * 0.1} Z" fill="#8d6640" stroke="#2a1606" stroke-width="2.5" />
+    <path d="M{b * 0.11} {h * 0.5} L {b * 0.88} {h * 0.5} L {b * 0.82} {h * 0.14} L {b * 0.18} {h * 0.14} Z" fill="#e4eef2" stroke="#7a8a98" stroke-width="1.5" />
+    {#each [0.22, 0.3, 0.38, 0.46] as y (y)}<path d="M{b * (0.18 - (y - 0.14) * 0.2)} {h * y} H {b * (0.82 + (y - 0.14) * 0.2)}" stroke="#a8bccb" stroke-width="1" />{/each}
+    <path d="M{b * 0.3} {h * 0.44} V {h * 0.3} L {b * 0.42} {h * 0.2} L {b * 0.54} {h * 0.3} V {h * 0.44} Z M{b * 0.39} {h * 0.44} V {h * 0.36} H {b * 0.45} V {h * 0.44}" fill="none" stroke="#2c4a8a" stroke-width="2" />
+    <path d="M{b * 0.7} {h * 0.17} L {b * 0.63} {h * 0.42} M{b * 0.7} {h * 0.17} L {b * 0.77} {h * 0.42}" stroke="#6a737c" stroke-width={b * 0.014} stroke-linecap="round" />
+    <circle cx={b * 0.7} cy={h * 0.17} r={b * 0.018} fill="#c4ccd4" stroke="#3a3f44" />
+    <path d="M{b * 0.16} {h * 0.47} L {b * 0.6} {h * 0.4}" stroke="#d8b878" stroke-width={b * 0.03} stroke-linecap="square" />
+    <rect x="0" y={h * 0.53} width={b} height={h * 0.05} rx="2" fill="#6b4a2b" stroke="#2a1606" stroke-width="2" />
+    {#if r.plan}
+      {@const ry = h * 0.065}
+      {@const cy = h * 0.53 - ry}
+      <rect x={b * 0.2} y={cy - ry} width={b * 0.6} height={ry * 2} fill="#f2e6c8" stroke="#7a5a2a" stroke-width="1.5" />
+      <ellipse cx={b * 0.2} cy={cy} rx={ry * 0.45} ry={ry} fill="#e4d4ac" stroke="#7a5a2a" stroke-width="1.5" />
+      <ellipse cx={b * 0.8} cy={cy} rx={ry * 0.45} ry={ry} fill="#f8f0dc" stroke="#7a5a2a" stroke-width="1.5" />
+      <ellipse cx={b * 0.8} cy={cy} rx={ry * 0.15} ry={ry * 0.35} fill="none" stroke="#b49a70" />
+      <rect x={b * 0.47} y={cy - ry - 1} width={b * 0.06} height={ry * 2 + 2} fill="#b0202c" />
+      <path d="M{b * 0.5} {cy - ry} c {-b * 0.1} {-h * 0.07} {-b * 0.12} {h * 0.02} 0 0 c {b * 0.12} {h * 0.02} {b * 0.1} {-h * 0.07} 0 0" fill="#c8303c" stroke="#6a0c12" stroke-width="1.2" />
+      <path d="M{b * 0.49} {cy + ry} l {-b * 0.05} {h * 0.14} l {b * 0.03} {-h * 0.02} l {b * 0.02} {h * 0.03} Z M{b * 0.51} {cy + ry} l {b * 0.06} {h * 0.12} l {-b * 0.03} {-h * 0.01} l {-b * 0.02} {h * 0.03} Z" fill="#b0202c" stroke="#6a0c12" stroke-width="1" />
+    {/if}
+  {:else if r.typ === 'bauplatz'}
+    <!-- Abgesteckter Bauplatz: vier Pflöcke an den Ecken, Schnur dazwischen, ein Fähnchen -->
+    {@const ecken = [[0.5, 0.3], [0.97, 0.62], [0.5, 0.96], [0.03, 0.62]].map(([x, y]) => [b * x!, h * y!] as const)}
+    {@const pflock = h * 0.24}
+    <path d="M{ecken.map(([x, y]) => `${x} ${y}`).join(' L ')} Z" fill="#c8a060" fill-opacity=".28" stroke="#6a4a26" stroke-opacity=".35" stroke-dasharray="5 4" />
+    {#each ecken as [x, y], i (i)}
+      {@const [nx, ny] = ecken[(i + 1) % 4]!}
+      <path d="M{x} {y - pflock * 0.75} Q {(x + nx) / 2} {(y + ny) / 2 - pflock * 0.55} {nx} {ny - pflock * 0.75}" fill="none" stroke="#f4ead0" stroke-width="1.6" />
+    {/each}
+    {#each ecken as [x, y], i (i)}
+      <path d="M{x} {y} V {y - pflock}" stroke="#5a3a1e" stroke-width="4.5" stroke-linecap="round" />
+      <path d="M{x - 1} {y - pflock} V {y - pflock * 0.7}" stroke="#c49a5a" stroke-width="1.5" />
+      {#if i === 2}
+        <path d="M{x + 2} {y - pflock} l {b * 0.08} {pflock * 0.18} l {-b * 0.08} {pflock * 0.18} Z" fill="#c0281c" stroke="#5a0c06" stroke-width="1" />
+      {/if}
+    {/each}
+  {:else if r.typ === 'trophaee'}
+    {@const mat = TROPHAEE_MATERIAL[r.material]}
+    {@const m = r.art === 'ehrenteller' ? METALL[r.stufe] : mat}
+    {@const verlauf = r.art === 'ehrenteller' ? `trophaee-rang-${r.stufe}` : `trophaee-${r.material}`}
+    {@const fuell = `url(#${verlauf})`}
+    <defs>
+      <linearGradient id={verlauf} x1="0" x2="1">
+        <stop offset="0" stop-color={m[2]} /><stop offset=".35" stop-color={m[0]} /><stop offset=".7" stop-color={m[1]} /><stop offset="1" stop-color={m[2]} />
+      </linearGradient>
+    </defs>
+    {#if r.art !== 'rosette'}
+      <!-- Sockel: Holz in der Dorfliga, dunkles Holz mit Messing- bzw. Goldkante darüber -->
+      <rect x={b * 0.14} y={h * 0.86} width={b * 0.72} height={h * 0.14} rx="2" fill={r.material === 'zinn' ? '#7a5532' : '#3a2410'} stroke="#2a1606" stroke-width="1.5" />
+      {#if r.material !== 'zinn'}<rect x={b * 0.14} y={h * 0.86} width={b * 0.72} height={h * 0.025} fill={mat[1]} />{/if}
+    {/if}
+    {#if r.art === 'pokal' && r.disziplin === 'rennen'}
+      <!-- Rennen: geflügelte Figur auf einer Säule -->
+      <path d="M{b * 0.36} {h * 0.86} L {b * 0.4} {h * 0.56} H {b * 0.6} L {b * 0.64} {h * 0.86} Z" fill={fuell} stroke={m[2]} stroke-width="1.2" />
+      <rect x={b * 0.32} y={h * 0.52} width={b * 0.36} height={h * 0.05} rx="1.5" fill={m[1]} stroke={m[2]} />
+      <path d="M{b * 0.48} {h * 0.25} C {b * 0.3} {h * 0.12} {b * 0.12} {h * 0.06} {b * 0.02} {h * 0.08} C {b * 0.12} {h * 0.16} {b * 0.2} {h * 0.26} {b * 0.42} {h * 0.36} Z" fill={fuell} stroke={m[2]} stroke-width="1.2" />
+      <path d="M{b * 0.52} {h * 0.25} C {b * 0.7} {h * 0.12} {b * 0.88} {h * 0.06} {b * 0.98} {h * 0.08} C {b * 0.88} {h * 0.16} {b * 0.8} {h * 0.26} {b * 0.58} {h * 0.36} Z" fill={fuell} stroke={m[2]} stroke-width="1.2" />
+      <path d="M{b * 0.5} {h * 0.2} C {b * 0.4} {h * 0.24} {b * 0.38} {h * 0.4} {b * 0.42} {h * 0.52} H {b * 0.58} C {b * 0.62} {h * 0.4} {b * 0.6} {h * 0.24} {b * 0.5} {h * 0.2} Z" fill={fuell} stroke={m[2]} stroke-width="1.2" />
+      <circle cx={b / 2} cy={h * 0.16} r={b * 0.07} fill={fuell} stroke={m[2]} stroke-width="1.2" />
+      {#if r.material === 'messing'}<path d="M{b * 0.44} {h * 0.62} h{b * 0.12} v{h * 0.06} l{-b * 0.06} {h * 0.05} l{-b * 0.06} {-h * 0.05} z" fill="#8a2c2c" stroke={m[2]} />{/if}
+    {:else if r.art === 'pokal'}
+      <!-- Schau: Kelch mit Schleife -->
+      <path d="M{b * 0.16} {h * 0.12} H {b * 0.84} C {b * 0.84} {h * 0.36} {b * 0.66} {h * 0.48} {b * 0.55} {h * 0.5} V {h * 0.72} H {b * 0.7} V {h * 0.8} H {b * 0.3} V {h * 0.72} H {b * 0.45} V {h * 0.5} C {b * 0.34} {h * 0.48} {b * 0.16} {h * 0.36} {b * 0.16} {h * 0.12} Z" fill={fuell} stroke={m[2]} stroke-width="1.5" />
+      <path d="M{b * 0.17} {h * 0.16} c{-b * 0.17} 0 {-b * 0.15} {h * 0.18} {b * 0.06} {h * 0.22} M{b * 0.83} {h * 0.16} c{b * 0.17} 0 {b * 0.15} {h * 0.18} {-b * 0.06} {h * 0.22}" fill="none" stroke={m[1]} stroke-width="3" />
+      <path d="M{b * 0.5} {h * 0.58} c {-b * 0.24} {-h * 0.08} {-b * 0.26} {h * 0.08} 0 0 c {b * 0.26} {h * 0.08} {b * 0.24} {-h * 0.08} 0 0 M{b * 0.48} {h * 0.59} l {-b * 0.1} {h * 0.14} l {b * 0.06} {-h * 0.02} Z M{b * 0.52} {h * 0.59} l {b * 0.1} {h * 0.14} l {-b * 0.06} {-h * 0.02} Z" fill="#b0283c" stroke="#5a0c16" stroke-width="1" />
+      {#if r.material === 'messing'}<path d="M{b * 0.43} {h * 0.2} h{b * 0.14} v{h * 0.08} l{-b * 0.07} {h * 0.06} l{-b * 0.07} {-h * 0.06} z" fill="#8a2c2c" stroke={m[2]} />{/if}
+    {:else if r.art === 'meisterpokal'}
+      <!-- Meisterschaft: Wanderpokal mit Deckel und großen Henkeln -->
+      <path d="M{b * 0.2} {h * 0.22} H {b * 0.8} C {b * 0.8} {h * 0.48} {b * 0.64} {h * 0.58} {b * 0.56} {h * 0.6} V {h * 0.74} H {b * 0.72} V {h * 0.84} H {b * 0.28} V {h * 0.74} H {b * 0.44} V {h * 0.6} C {b * 0.36} {h * 0.58} {b * 0.2} {h * 0.48} {b * 0.2} {h * 0.22} Z" fill={fuell} stroke={m[2]} stroke-width="1.5" />
+      <path d="M{b * 0.2} {h * 0.22} C {b * 0.24} {h * 0.1} {b * 0.76} {h * 0.1} {b * 0.8} {h * 0.22} Z" fill={fuell} stroke={m[2]} stroke-width="1.5" />
+      <circle cx={b / 2} cy={h * 0.1} r={b * 0.05} fill={m[1]} stroke={m[2]} />
+      <path d="M{b * 0.2} {h * 0.26} C {b * -0.06} {h * 0.22} {b * -0.02} {h * 0.5} {b * 0.3} {h * 0.52} M{b * 0.8} {h * 0.26} C {b * 1.06} {h * 0.22} {b * 1.02} {h * 0.5} {b * 0.7} {h * 0.52}" fill="none" stroke={m[1]} stroke-width="3.5" />
+      <path d="M{b * 0.5} {h * 0.28} l{b * 0.04} {h * 0.06} h{b * 0.07} l{-b * 0.055} {h * 0.04} l{b * 0.02} {h * 0.07} l{-b * 0.075} {-h * 0.04} l{-b * 0.075} {h * 0.04} l{b * 0.02} {-h * 0.07} l{-b * 0.055} {-h * 0.04} h{b * 0.07} z" fill="#fff6d0" stroke={m[2]} stroke-width=".8" />
+    {:else if r.art === 'ehrenteller'}
+      <!-- Jahreswertung: Ehrenteller auf einem Ständer -->
+      <path d="M{b * 0.36} {h * 0.86} L {b * 0.5} {h * 0.62} L {b * 0.64} {h * 0.86}" fill="none" stroke="#4a2e18" stroke-width="3" />
+      <circle cx={b / 2} cy={h * 0.44} r={b * 0.44} fill={fuell} stroke={m[2]} stroke-width="1.5" />
+      <circle cx={b / 2} cy={h * 0.44} r={b * 0.32} fill={m[0]} stroke={m[1]} stroke-width="2" />
+      <text x={b / 2} y={h * 0.44 + b * 0.12} text-anchor="middle" font-size={b * 0.34} font-weight="700" fill={m[2]}>{r.stufe === 'gold' ? 1 : r.stufe === 'silber' ? 2 : 3}</text>
+    {:else if r.art === 'urkunde'}
+      <!-- Farbschlag: gerahmte Urkunde mit Siegel -->
+      <path d="M{b * 0.34} {h * 0.86} L {b * 0.42} {h * 0.7} M{b * 0.66} {h * 0.86} L {b * 0.58} {h * 0.7}" stroke="#4a2e18" stroke-width="3" />
+      <rect x={b * 0.06} y={h * 0.1} width={b * 0.88} height={h * 0.64} rx="2" fill="#5a3a1e" stroke="#2a1606" stroke-width="1.5" />
+      <rect x={b * 0.14} y={h * 0.15} width={b * 0.72} height={h * 0.54} fill="#f4ead0" />
+      {#each [0.24, 0.32, 0.4, 0.48] as y (y)}<path d="M{b * 0.24} {h * y} h{b * (y === 0.24 ? 0.52 : 0.4)}" stroke="#7a5a2a" stroke-width={y === 0.24 ? 2.2 : 1.2} opacity=".7" />{/each}
+      <circle cx={b * 0.62} cy={h * 0.58} r={b * 0.09} fill="#a8281c" stroke="#5a0c06" />
+    {:else}
+      {@const band = r.stufe === 'silber' ? '#2c4a8a' : r.stufe === 'bronze' ? '#8a2c2c' : '#2c6a3a'}
+      {@const ms = METALL[r.stufe]}
+      <path d="M{b * 0.35} {h * 0.5} l{-b * 0.12} {h * 0.42} l{b * 0.12} {-h * 0.07} l{b * 0.08} {h * 0.09} l{b * 0.02} {-h * 0.44}z" fill={band} />
+      <path d="M{b * 0.65} {h * 0.5} l{b * 0.12} {h * 0.42} l{-b * 0.12} {-h * 0.07} l{-b * 0.08} {h * 0.09} l{-b * 0.02} {-h * 0.44}z" fill={band} />
+      {#each Array.from({ length: 12 }, (_, i) => i) as i (i)}
+        <ellipse cx={b / 2 + Math.cos((i / 12) * Math.PI * 2) * b * 0.28} cy={h * 0.34 + Math.sin((i / 12) * Math.PI * 2) * b * 0.28} rx={b * 0.13} ry={b * 0.13} fill={band} />
+      {/each}
+      <circle cx={b / 2} cy={h * 0.34} r={b * 0.27} fill={ms[1]} stroke={ms[2]} stroke-width="2" />
+      <circle cx={b / 2} cy={h * 0.34} r={b * 0.17} fill={ms[0]} />
+    {/if}
+    {#if r.krone}
+      {@const ky = r.art === 'rosette' ? h * 0.34 - b * 0.44 : r.art === 'pokal' && r.disziplin === 'rennen' ? h * 0.02 : r.art === 'meisterpokal' ? h * -0.02 : h * 0.06}
+      <path d="M{b * 0.36} {ky + h * 0.07} L {b * 0.34} {ky} L {b * 0.42} {ky + h * 0.035} L {b * 0.5} {ky - h * 0.01} L {b * 0.58} {ky + h * 0.035} L {b * 0.66} {ky} L {b * 0.64} {ky + h * 0.07} Z" fill="#f0c840" stroke="#7a5410" stroke-width="1" />
+    {/if}
+    {#if r.anzahl > 1}
+      <rect x={b * 0.16} y={h * 0.865} width={b * 0.68} height={h * 0.13} rx="2" fill="#ecd690" stroke="#5a3a10" stroke-width="1" />
+      <text x={b / 2} y={h * 0.968} text-anchor="middle" font-size={h * 0.115} font-weight="700" fill="#2a1a0c">{r.anzahl}×</text>
+    {/if}
   {:else if r.typ === 'brief'}
     <rect x="2" y={h * 0.18} width={b - 4} height={h * 0.78} rx="3" fill="#f6ecd4" stroke="#6a4a26" stroke-width="2" />
     <path d="M2 {h * 0.2} L {b / 2} {h * 0.62} L {b - 2} {h * 0.2}" fill="none" stroke="#6a4a26" stroke-width="2" />

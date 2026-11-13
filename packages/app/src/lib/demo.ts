@@ -17,7 +17,7 @@
  *   zugleich in der Kinderstube auf (zwei Plätze ab Bruthaus-Stufe 3)
  */
 import {
-  GERAETE, type GeraetId, type PartnerArt, type Spielstand, type Zeitraumbericht, baueAus, behalteJungtier, benenneDrache,
+  GERAETE, type GeraetId, type PartnerArt, type Spielstand, type StartErgebnis, type Zeitraumbericht, baueAus, behalteJungtier, benenneDrache,
   bereiteStartVor, bestaetigeZuwendung, bruteAus, bruthausInfo, deckkatalog, eigeneDrachen, festtagInWoche, freieBoxen,
   freieZuchtbuchPlaetze, gibEiAb, kaufeDrache, kaufeGeraet, istZuchtreif, kinderstubeInfo, lebensphase, markiereGelesen, naechsteWoche,
   neuesSpiel, pflegeBrut, pruefeAusbrueten, pruefeEintragung, pruefeKauf, pruefeStart, pruefeVerpaarung, setzeSchwerpunkt, stallDrachen,
@@ -334,3 +334,39 @@ function jungtiere(): Demo {
 }
 
 export const DEMOS: Readonly<Record<DemoName, () => Demo>> = { start, schlupf, kinderstube, erwachsen, ausgebaut, zucht, jungtiere };
+
+/**
+ * Nur für Aufnahmen (`?trophaeen=viele`): ein Trophäenschrank voller Stücke aller Ligen und Disziplinen, dazu eine
+ * Ehrung der Jahreswertung und ein anerkannter Farbschlag – mehr als ins Regal passen.
+ */
+export function mitVielenTrophaeen(stand: Spielstand): Spielstand {
+  const drachen = Object.keys(stand.drachen);
+  const ergebnisse: StartErgebnis[] = [];
+  let n = 0;
+  for (const [i, liga] of (['dorf', 'regional', 'koeniglich'] as const).entries()) {
+    for (const disziplin of ['schau', 'rennen'] as const) {
+      for (const platz of [1, 1, 2, 3, 3, 3].slice(0, 6 - i * 2)) {
+        n++;
+        ergebnisse.push({
+          startId: `T${n}`, veranstaltungId: `trophaee-${n}`, veranstaltung: `Festtag ${n}`, liga, disziplin, festtag: `trophaee-${n}`,
+          meisterschaft: false, fuehrung: 'personal', drachenId: drachen[n % drachen.length] ?? 'D1', woche: n % 24, p: 0.5, quelleP: 'coach',
+          ergebnis: 50, platz, teilnehmer: 8, rangliste: [], preisgeld: 0, rufAenderung: 0, erfahrung: 0,
+        });
+      }
+    }
+  }
+  return {
+    ...stand,
+    wettbewerb: {
+      ...stand.wettbewerb,
+      ergebnisse: [...stand.wettbewerb.ergebnisse, ...ergebnisse],
+      ehrungen: [...stand.wettbewerb.ehrungen, { jahr: 1, liga: 'regional', disziplin: 'rennen', rang: 1, punkte: 40, preisgeld: 400, ruf: 1 }],
+    },
+    zucht: {
+      ...stand.zucht,
+      farbschlaege: [...stand.zucht.farbschlaege, {
+        id: 'trophaee-farbschlag', name: 'Mondweiß', art: 'glutdrache', locus: 'ALB', allel: 'a', auspraegung: 'Albino', woche: 12, tiere: [],
+      }],
+    },
+  };
+}

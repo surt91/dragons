@@ -20,8 +20,10 @@ export type SteckbriefReiter = 'steckbrief' | 'lebensbuch' | 'gene' | 'abstammun
 export type ZuchtbuchReiter = 'stammbaum' | 'eingetragen';
 
 export type FensterAuftrag =
+  /** Ein Gebäude im Einzelnen: jetzige und nächste Stufe (Menü, Stall, Labor, aus den Bauplänen). */
   | { art: 'ausbau'; gebaeude: GebaeudeId }
-  | { art: 'bauplatz'; name: string; text: string }
+  /** Baupläne am Bautisch im Kontor (auch von den freien Bauplätzen): alle Gebäude mit nächster Stufe, Kosten, Nutzen. */
+  | { art: 'bauplaene' }
   | { art: 'steckbrief'; drachenId: string; reiter?: SteckbriefReiter }
   | { art: 'zuwendung'; zielId: string; taetigkeit?: Taetigkeit }
   | { art: 'name'; drachenId: string }
@@ -124,7 +126,7 @@ export function fensterAusText(text: string): FensterAuftrag | null {
     case 'standardtafel': return { art, ...(wert ? { artId: wert as ArtId } : {}), ...(zusatz ? { drachenId: zusatz } : {}) };
     case 'paarung': return { art, ...(wert ? { mutter: wert } : {}), ...(zusatz ? { vater: zusatz } : {}) };
     case 'notizbuch': return { art, ...(wert === 'ahnen' ? { reiter: 'ahnen' as const } : {}) };
-    case 'plaene': case 'jahreszeit': case 'halt': case 'jahreswertung': case 'verbandshaus': case 'spielstaende': case 'freieBox': case 'eierkiste': case 'temperatur': case 'geraete': case 'gesinde':
+    case 'bauplaene': case 'plaene': case 'jahreszeit': case 'halt': case 'jahreswertung': case 'verbandshaus': case 'spielstaende': case 'freieBox': case 'eierkiste': case 'temperatur': case 'geraete': case 'gesinde':
     case 'haendler': case 'geraetehaendler': case 'anschlagbrett': case 'post': case 'kalender': case 'pokale':
     case 'finanzen': case 'sonnenwiese': case 'menue': case 'einstieg':
       return { art };

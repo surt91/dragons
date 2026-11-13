@@ -1,17 +1,34 @@
 /**
  * Kontor: Schreibtisch mit Poststapel (Höhe = ungelesene Briefe) und dem Zuchtbuch, Wandkalender („Weiter“, Festtage, Plan der
- * Jahreszeit), Standardtafel (die grüne Tafel), Pokalschrank mit jedem gewonnenen Pokal, Truhe (Finanzen), Regal
+ * Jahreszeit), Standardtafel (die grüne Tafel), Pokalschrank mit den ausgestellten Trophäen (`ausgestellteTrophaeen`),
+ * Bautisch (Baupläne; ein aufgerollter Plan mit Band, wenn ein Ausbau bezahlbar ist), Truhe (Finanzen), Regal
  * (Zuchtnotizbuch, Ahnengalerie), Wandkarte (Stadt), Fenster mit der Jahreszeit.
  *
  * Poststapel und Kalender sind gemalt: der Stapel in drei Höhen (`kontor/post-wenig|mittel|viel`), der Kalender als
  * Abreißkalender, auf dessen leeres Blatt die Woche gedruckt wird.
  */
-import { ZUCHTBUCH, freieZuchtbuchPlaetze, gebaeudeInfo, gebaeudeStufe, kalender, naechsterFesttag, pokale, ungelesenePost } from '@drachen/kern';
+import {
+  GEBAEUDE, type GebaeudeId, type Spielstand, type Trophaee, ZUCHTBUCH, ausgestellteTrophaeen, freieZuchtbuchPlaetze, gebaeudeInfo, gebaeudeStufe,
+  kalender, naechsterFesttag, pruefeAusbau, trophaeen, ungelesenePost,
+} from '@drachen/kern';
 import { fenster, zumRaum } from '../lib/fenster.ts';
 import { bild, gibtBild } from './bilder.ts';
 import { KONTOR_VARIANTEN } from './daten/kontor.ts';
 import { anker, ankerReihe, anzahl, flaeche, gold, grundSzene, jahreszeitVon, requisite } from './hilfen.ts';
-import type { Flaeche, Objekt, Polygon, Punkt, RaumDef, RaumKontext, Schild, Szene, Variante } from './typen.ts';
+import type { Flaeche, Objekt, Polygon, Punkt, RaumDef, RaumKontext, Requisit, Schild, Szene, Variante } from './typen.ts';
+
+/** Gebäude, deren nächste Stufe gerade bezahlbar und erlaubt ist (dann liegt ein Plan auf dem Bautisch). */
+export function bezahlbareAusbauten(stand: Spielstand): GebaeudeId[] {
+  return (Object.keys(GEBAEUDE) as GebaeudeId[]).filter((g) => pruefeAusbau(stand, g) === null);
+}
+
+/** Gezeichnete Trophäe: Form aus Art und Disziplin, Material aus der Liga (Dorf Zinn, Regional Messing, Königlich Gold mit Krone). */
+export function trophaeenRequisit(t: Trophaee): Requisit {
+  return {
+    typ: 'trophaee', art: t.art, disziplin: t.disziplin, stufe: t.stufe, anzahl: t.anzahl, krone: t.liga === 'koeniglich',
+    material: t.liga === 'dorf' ? 'zinn' : t.liga === 'regional' ? 'messing' : 'gold',
+  };
+}
 
 export type PostHoehe = 'wenig' | 'mittel' | 'viel';
 
@@ -102,21 +119,33 @@ export function aufbauenKontor(k: RaumKontext, v: Variante): Szene {
   const j = jahreszeitVon(s);
   objekte.push(requisite({ id: 'ausblick', anker: 'ausblick', x: au.x, y: au.y, z: 1, schatten: false }, { typ: 'ausblick', jahreszeit: j }, au.b ?? 236, au.h ?? 306, `kontor/ausblick-${j}`));
 
-  // Pokalschrank: Pokale (1. Platz) und Rosetten (2. und 3.), neueste vorn
-  const alle = pokale(s);
+  // Pokalschrank: nur die ausgestellten Trophäen, die wertvollste oben links
+  const alle = trophaeen(s);
+  const ausgestellt = ausgestellteTrophaeen(s);
   const plaetze = ankerReihe(v, 'pokal');
-  alle.slice(-plaetze.length).forEach((p, i) => {
+  const trophaeenHotspot = { aktion: fenster({ art: 'pokale' }), zeiger: 'ansehen' as const };
+  ausgestellt.slice(0, plaetze.length).forEach((t, i) => {
     const a = plaetze[i]!;
     objekte.push(requisite({
-      id: `pokal-${i}`, anker: `pokal-${i + 1}`, x: a.x, y: a.y, schatten: { breite: 0.9, hoehe: 0.14, deckung: 0.45 },
-      hotspot: { text: `${p.art === 'gold' ? 'Pokal' : 'Rosette'}: ${p.drache}, Platz ${p.platz} bei „${p.veranstaltung}“`, aktion: fenster({ art: 'pokale' }), zeiger: 'ansehen' },
-    }, p.art === 'gold' ? { typ: 'pokal', stufe: 'gold' } : { typ: 'rosette', stufe: p.art }, a.b ?? 52, a.h ?? 72,
-    p.art === 'gold' ? 'requisiten/pokal-gold' : `requisiten/rosette-${p.art}`));
+      id: `pokal-${i}`, anker: `pokal-${i + 1}`, x: a.x, y: a.y, schatten: { breite: 0.9, hoehe: 0.12, deckung: 0.45 },
+      hotspot: { ...trophaeenHotspot, text: t.anzahl > 1 ? `${t.name}: ${t.anzahl}-mal gewonnen` : t.name },
+    }, trophaeenRequisit(t), a.b ?? 52, a.h ?? 86));
   });
   flaechen.push({
     id: 'pokalschrank', punkte: flaeche(v, 'pokalschrank'),
-    hotspot: { text: alle.length ? `Pokalschrank: ${anzahl(alle.length, 'Auszeichnung', 'Auszeichnungen')}` : 'Pokalschrank – noch leer', aktion: fenster({ art: 'pokale' }), zeiger: 'ansehen' },
+    hotspot: { ...trophaeenHotspot, text: alle.length ? `Pokalschrank: ${anzahl(alle.length, 'Trophäe', 'Trophäen')} – auswählen` : 'Pokalschrank – noch leer' },
   });
+
+  // Bautisch: Baupläne aller Gebäude; ist ein Ausbau bezahlbar, liegt ein aufgerollter Plan mit Band darauf
+  const bt = anker(v, 'bautisch');
+  const bereit = bezahlbareAusbauten(s).length;
+  objekte.push(requisite({
+    id: 'bautisch', anker: 'bautisch', x: bt.x, y: bt.y, schatten: { breite: 0.95, hoehe: 0.1, deckung: 0.4 },
+    hotspot: {
+      text: bereit > 0 ? `Bautisch: ${anzahl(bereit, 'Ausbau', 'Ausbauten')} bezahlbar – Baupläne` : 'Bautisch – Baupläne ansehen',
+      aktion: fenster({ art: 'bauplaene' }), zeiger: 'benutzen',
+    },
+  }, { typ: 'bautisch', plan: bereit > 0 }, bt.b ?? 240, bt.h ?? 260));
 
   flaechen.push({ id: 'truhe', punkte: flaeche(v, 'truhe'), hotspot: { text: `Truhe: ${gold(s.gestuet.geld)} – Finanzen`, aktion: fenster({ art: 'finanzen' }), zeiger: 'benutzen' } });
   // Regal: oberstes Brett das Handbuch, darunter Zuchtnotizbuch und Ahnengalerie
@@ -129,7 +158,7 @@ export function aufbauenKontor(k: RaumKontext, v: Variante): Szene {
 
   const info = gebaeudeInfo(s, 'kontor');
   return {
-    ...grundSzene('kontor', v, s, `Kontor · ${info.stufenName}`, 'Klicke auf Post, Zuchtbuch oder Kalender.'),
+    ...grundSzene('kontor', v, s, `Kontor · ${info.stufenName}`, 'Klicke auf Post, Zuchtbuch, Kalender oder Bautisch.'),
     objekte, flaechen, schilder,
   };
 }

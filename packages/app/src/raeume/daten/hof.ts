@@ -3,7 +3,8 @@
  * Sommerbilds aus werkzeuge/raeume). Gebäude aller Stufen samt Winterfassung als Ebenenpaar (Objekt + Schatten).
  *
  * Anker: `<gebaeude>-<stufe>` (Fußpunkt und Breite des Gebäudes je Ausbaustufe; Bauplätze aus dem Spike, per
- * Farbsegmentierung gefunden), `ausbau-<gebaeude>` (Bauschild), `frei-1`/`frei-2` (freie Bauplätze), `wiese-i`
+ * Farbsegmentierung gefunden), `frei-1`/`frei-2` (freie Bauplätze: Mitte der Unterkante und Größe der abgesteckten
+ * Fläche auf dem gemalten Erdfleck), `wiese-i`
  * (Ruheständler), `sonnenwiese` (Schild), `liebling` (Drache mit Seelenband), `post` (Briefsymbol über dem Kontor).
  * Flächen: `tor` (Weg zur Stadt), `sonnenwiese`.
  */
@@ -35,13 +36,8 @@ export const HOF: Variante = {
     'kontor-1': { x: 569, y: 560, b: 225 },
     'kontor-2': { x: 569, y: 560, b: 250 },
     'kontor-3': { x: 569, y: 560, b: 285 },
-    'ausbau-stall': { x: 1200, y: 640, b: 46, h: 58 },
-    'ausbau-labor': { x: 322, y: 352, b: 46, h: 58 },
-    'ausbau-bruthaus': { x: 1172, y: 330, b: 46, h: 58 },
-    'ausbau-kontor': { x: 712, y: 588, b: 46, h: 58 },
-    'ausbau-sonnenwiese': { x: 1420, y: 700, b: 46, h: 58 },
-    'frei-1': { x: 762, y: 204, b: 92 },
-    'frei-2': { x: 1183, y: 407, b: 92 },
+    'frei-1': { x: 760, y: 200, b: 200, h: 84 },
+    'frei-2': { x: 1210, y: 410, b: 170, h: 96 },
     'wiese-1': { x: 1160, y: 748 },
     'wiese-2': { x: 1310, y: 728 },
     'wiese-3': { x: 1235, y: 800 },

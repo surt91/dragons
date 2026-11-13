@@ -15,7 +15,7 @@ import {
 import {
   type Speicher, dateiname, fehlerText, ladeSpielstand, speichereSpielstand, spielstandAusDatei, zufallsSeed,
 } from './speicher.ts';
-import { DEMOS, istDemo, type DemoName } from './demo.ts';
+import { DEMOS, istDemo, mitVielenTrophaeen, type DemoName } from './demo.ts';
 
 export interface Meldung {
   id: number;
@@ -80,6 +80,8 @@ class Spiel {
       // und die Geräte, `?geraete=keine` bzw. `?geraete=schierlampe,pigmentprisma` (Ei-Fenster ohne Geräte …)
       const geraete = new URLSearchParams(location.search).get('geraete');
       if (geraete !== null) stand = { ...stand, geraete: geraete === 'keine' ? [] : (geraete.split(',').filter((g) => g in GERAETE) as GeraetId[]) };
+      // und einen vollen Trophäenschrank, `?trophaeen=viele` (Regal und Trophäenfenster)
+      if (new URLSearchParams(location.search).get('trophaeen') === 'viele') stand = mitVielenTrophaeen(stand);
       this.stand = stand;
       this.bericht = d.bericht;
       return;

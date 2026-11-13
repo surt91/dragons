@@ -25,5 +25,11 @@
   },
   "dichte": 0.5,
   "unterschied": 91.3,
-  "dauer": 0.0
+  "dauer": 0.0,
+  "kontur": {
+    "werkzeug": "prototypen/spikes/papierdrache/ei_kontur.py",
+    "anteil": 0.3,
+    "band": 16,
+    "geliefert": "2026-11-13, Auflage C zu Arbeitspaket 3: Tintenkontur aufgehellt, Alpha unverändert"
+  }
 }

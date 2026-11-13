@@ -147,8 +147,23 @@ function ruhe(f: Gliederfigur, t: number, m: Morphs): Stellung {
   return p;
 }
 
+/** Dauer eines Gangzyklus (Sekunden): jedes Bein setzt einmal auf. */
+export const GANGDAUER = 1.1;
+/** Anteil des Zyklus, in dem ein Fuß am Boden steht, und Ausschlag des Fußes nach vorn bzw. hinten (Anteil der Beinlänge). */
+const STAND_ANTEIL = 0.56, SCHRITT = 0.24;
+
+/**
+ * Strecke (Welt-Einheiten), um die der Drache je Gangzyklus vorankommt, wenn seine Füße nicht rutschen: Ein Fuß
+ * wandert im Stand um 2 · 0,24 Beinlängen nach hinten, in 0,56 des Zyklus (Mittel über alle Beine).
+ */
+export function gangWeite(f: Gliederfigur): number {
+  if (f.beine.length === 0) return 0;
+  const mittel = f.beine.reduce((summe, _, i) => summe + beinLaenge(f, i), 0) / f.beine.length;
+  return (2 * SCHRITT * mittel) / STAND_ANTEIL;
+}
+
 function gehen(f: Gliederfigur, t: number, m: Morphs): Stellung {
-  const p = ruheStellung(f), st = f.geo.statur, ph = t / 1.1, ab = halsAb(f);
+  const p = ruheStellung(f), st = f.geo.statur, ph = t / GANGDAUER, ab = halsAb(f);
   p.atem = m.atmen ? 0.012 * Math.sin(TAU * ph) : 0;
   p.dy = st * 1.6 * Math.sin(2 * TAU * ph + 0.5);
   p.dreh = grad(0.9) * Math.sin(TAU * ph);
@@ -160,9 +175,9 @@ function gehen(f: Gliederfigur, t: number, m: Morphs): Stellung {
   p.fluegelInnen = grad(2) * Math.sin(2 * TAU * ph);
   p.fluegelHand = grad(2.5) * Math.sin(2 * TAU * ph + 0.9);
   p.fuss = f.beine.map((r, i) => {
-    const bahn = fussBahn(ph + beinVersatz(f.aussehen, r.bein.vorne, r.bein.fern), 0.56);
+    const bahn = fussBahn(ph + beinVersatz(f.aussehen, r.bein.vorne, r.bein.fern), STAND_ANTEIL);
     const l = beinLaenge(f, i);
-    return { dx: bahn.vor * l * 0.24, dy: bahn.hub * l * 0.17, dreh: -grad(24) * bahn.hub };
+    return { dx: bahn.vor * l * SCHRITT, dy: bahn.hub * l * 0.17, dreh: -grad(24) * bahn.hub };
   });
   p.augenZu = m.blinzeln ? blinzeln(t) : 0;
   return p;
@@ -187,17 +202,112 @@ function fluegelschlag(f: Gliederfigur, t: number, m: Morphs): Stellung {
 /** Strecke, um die sich der Rumpf zum Liegen senkt; ein Drache, der schon am Boden liegt (Lindwurm), bleibt, wo er ist. */
 const absenkung = (f: Gliederfigur): number => Math.max(0, f.bauchTief - 1.5 * f.geo.statur);
 
-const SENKUNG = new WeakMap<Gliederfigur, { fressen: number; liegen: number; schwanz: number }>();
-function senkungen(f: Gliederfigur): { fressen: number; liegen: number; schwanz: number } {
+interface Senkungen {
+  fressen: number;
+  /** Halswinkel im Schlaf (Kopf am Boden) und wach im Liegen (Kopf erhoben). */
+  liegen: number;
+  liegenWach: number;
+  schwanz: number;
+  /** Anteil (0 … 1) der angelegten Flügel, bei dem keine Flügelspitze unter den Boden reicht. */
+  fluegel: number;
+  /** Je Bein: Versatz des Fußziels im Liegen (Welt-Einheiten), so dass kein Knie unter den Boden klappt. */
+  fuss: number[];
+  /** Winkel (rad), um den sich der Schwanz im Schlaf einrollt; höchstens so weit, dass er nicht über den Rücken ragt. */
+  rollen: number;
+}
+const SENKUNG = new WeakMap<Gliederfigur, Senkungen>();
+
+/** Gesamtwinkel, um den sich der Schwanz im Schlaf höchstens einrollt (rad). */
+const EINROLLEN = grad(250);
+
+/** Flügel im Liegen angelegt: Innenteil und Hand zum Rücken bzw. am Leib entlang (rad, bei Anteil 1). */
+const ANGELEGT = { innen: grad(32), hand: grad(75) };
+
+/** Tiefster Punkt eines Flügels (Welt-y) in einer gelösten Stellung. */
+function fluegelTief(f: Gliederfigur, l: ReturnType<typeof loese>): number {
+  let tief = Infinity;
+  for (const r of f.fluegel) {
+    const fl = r.fluegel, innen = l.lage[r.innen]!, hand = r.hand >= 0 ? l.lage[r.hand]! : innen;
+    for (const q of [fl.E, fl.W]) tief = Math.min(tief, auf(innen, q)[1]);
+    for (const q of [...fl.F, ...fl.hautUmriss]) tief = Math.min(tief, auf(hand, q)[1]);
+  }
+  return tief;
+}
+
+function senkungen(f: Gliederfigur): Senkungen {
   let s = SENKUNG.get(f);
   if (!s) {
     const st = f.geo.statur, basis = ruheStellung(f);
     const liegend = ruheStellung(f);
     liegend.dy = -absenkung(f);
-    s = {
-      fressen: halsSenkung(f, basis, 5 * st, 0.4), liegen: halsSenkung(f, liegend, f.geo.kopf.hoehe * 0.55, 0.92),
-      schwanz: schwanzHebung(f, liegend, 3 * st),
+    const liegen = halsSenkung(f, liegend, f.geo.kopf.hoehe * 0.55, 0.92);
+    // wach im Liegen: Kopf erhoben, etwa auf Schulterhöhe des liegenden Drachen
+    const liegenWach = halsSenkung(f, liegend, Math.max(f.geo.kopf.hoehe * 1.4, f.bauchTief), 0.85) * 0.75;
+    // Flügel anlegen, so weit keine Spitze den Boden durchstößt
+    const mitFluegel = (k: number): Stellung => {
+      const p = mische(liegend, liegend, 0);
+      halsBeugen(f, p, liegen);
+      p.fluegelInnen = ANGELEGT.innen * k;
+      p.fluegelHand = ANGELEGT.hand * k;
+      return p;
     };
+    let fluegel = 1;
+    if (f.fluegel.length > 0 && fluegelTief(f, loese(f, mitFluegel(1))) < 2 * st) {
+      let lo = 0, hi = 1;
+      for (let i = 0; i < 18; i++) {
+        const m = (lo + hi) / 2;
+        if (fluegelTief(f, loese(f, mitFluegel(m))) >= 2 * st) lo = m;
+        else hi = m;
+      }
+      fluegel = lo;
+    }
+    // Füße: unter den Kandidaten den nächsten am Standardversatz, bei dem das Knie über dem Boden bleibt
+    const fuss = f.beine.map((r, i) => {
+      const b = r.bein, l0 = beinLaenge(f, i) * 0.3, standard = r.bein.vorne ? 1 : -0.35;
+      const knie = (c: number): number => {
+        const p = mitFluegel(fluegel);
+        p.fuss = f.beine.map((x, j) => ({ dx: j === i ? c * l0 : (x.bein.vorne ? 1 : -0.35) * beinLaenge(f, j) * 0.3, dy: 0, dreh: 0 }));
+        return auf(loese(f, p).lage[r.unten]!, b.knie)[1];
+      };
+      const grenze = Math.max(0.5, b.dicke * 0.6);
+      const kandidaten = [standard, 0.6, 0.2, -0.2, -0.6, -1, 1.3, -1.4].sort((x, y) => Math.abs(x - standard) - Math.abs(y - standard));
+      let beste = standard, besteKnie = -Infinity;
+      for (const c of kandidaten) {
+        const k = knie(c);
+        if (k >= grenze) return c * l0;
+        if (k > besteKnie) {
+          besteKnie = k;
+          beste = c;
+        }
+      }
+      return beste * l0;
+    });
+    const schwanz = schwanzHebung(f, liegend, 3 * st);
+    // Einrollen: der Schwanz reicht höchstens bis knapp über den Rücken des liegenden Drachen
+    const K = f.geo.koerper, rumpf = f.teile[f.leib[f.wurzel]!]!.gelenk;
+    const ruecken = auf(loese(f, liegend).lage[f.leib[f.wurzel]!]!, rumpf)[1] + Math.max(0, rumpf[1] - f.bauchTief);
+    const nH = f.wurzel, summe = (nH * (nH + 1)) / 2;
+    const schwanzOben = (w: number): number => {
+      const p = ruheStellung(f);
+      p.dy = -absenkung(f);
+      p.hinten = p.hinten.map((_, j) => -schwanz - (w * (j + 1)) / summe);
+      const l = loese(f, p);
+      let oben = auf(l.lage[f.leib[0]!]!, K.mitte[0]!)[1];
+      for (let k = 0; k < f.wurzel; k++) oben = Math.max(oben, auf(l.lage[f.leib[k]!]!, f.teile[f.leib[k]!]!.gelenk)[1]);
+      return oben;
+    };
+    // die Höhe des Schwanzes wächst beim Einrollen nicht stetig (erst hebt er sich, dann legt er sich zum Ring):
+    // vom vollen Winkel abwärts den ersten nehmen, bei dem er höchstens etwas über den Rücken ragt
+    let rollen = 0;
+    if (!istSchlange(f.aussehen) && nH > 0) {
+      for (let w = EINROLLEN; w > 0; w -= grad(10)) {
+        if (schwanzOben(w) <= 1.6 * ruecken + 2 * st) {
+          rollen = w;
+          break;
+        }
+      }
+    }
+    s = { fressen: halsSenkung(f, basis, 5 * st, 0.4), liegen, liegenWach, schwanz, fluegel, fuss, rollen };
     SENKUNG.set(f, s);
   }
   return s;
@@ -231,20 +341,26 @@ function schlafen(f: Gliederfigur, t: number, m: Morphs): Stellung {
  * liegt wach und blinzelt).
  */
 function liegeStellung(f: Gliederfigur, t: number, m: Morphs, e: number, wach = false): Stellung {
-  const p = ruheStellung(f), st = f.geo.statur;
+  const p = ruheStellung(f), st = f.geo.statur, s = senkungen(f);
   const tief = e > 0.98 ? 1 : 0;
   const a = (TAU * t) / (3.6 + 1.6 * e);
   p.dy = -absenkung(f) * e + st * 0.7 * Math.sin(a) * (1 - 0.6 * e);
   p.atem = m.atmen ? (0.024 + 0.022 * e) * Math.sin(a) : 0;
-  const w = senkungen(f).liegen * e;
+  // im Schlaf liegt der Kopf am Boden; wach bleibt er erhoben und wiegt sich leicht
+  const w = (wach ? s.liegenWach : s.liegen) * e;
   halsBeugen(f, p, w);
-  p.kopf = w * 0.92 + grad(1.2) * Math.sin(a) * tief;
-  const hebung = senkungen(f).schwanz * e;
-  p.hinten = p.hinten.map((_, j) => -hebung + grad(Math.min(6, 1.6 + 0.7 * j)) * Math.sin((TAU * t) / 3.3 - j * 0.75) * (1 - 0.8 * e));
+  p.kopf = wach ? w * 0.85 + grad(2) * Math.sin((TAU * t) / 5.6 + 2.2) * tief : w * 0.92 + grad(1.2) * Math.sin(a) * tief;
+  const hebung = s.schwanz * e;
+  // im Schlaf rollt sich der Drache ein: der Schwanz biegt sich nach oben zum Rücken (zum Ende hin stärker); lange
+  // Drachen liegen ohnehin in Bögen
+  const n = p.hinten.length, summe = (n * (n + 1)) / 2;
+  const rollen = wach ? 0 : s.rollen * e;
+  p.hinten = p.hinten.map((_, j) => -hebung - (rollen * (j + 1)) / summe + grad(Math.min(6, 1.6 + 0.7 * j)) * Math.sin((TAU * t) / 3.3 - j * 0.75) * (1 - 0.8 * e));
   p.spitze = spitzeNach(f, grad(6) * (1 - 0.8 * e), (TAU * t) / 3.3 - p.hinten.length * 0.75);
-  p.fluegelInnen = grad(14) * e;
-  p.fluegelHand = grad(34) * e;
-  p.fuss = f.beine.map((r, i) => ({ dx: (r.bein.vorne ? 1 : -0.35) * beinLaenge(f, i) * 0.3 * e, dy: 0, dreh: 0 }));
+  // Flügel am Leib angelegt (so weit, dass keine Spitze in den Boden reicht)
+  p.fluegelInnen = ANGELEGT.innen * s.fluegel * e;
+  p.fluegelHand = ANGELEGT.hand * s.fluegel * e;
+  p.fuss = f.beine.map((_, i) => ({ dx: (s.fuss[i] ?? 0) * e, dy: 0, dreh: 0 }));
   p.augenZu = e > 0.85 && !wach ? 1 : m.blinzeln ? blinzeln(t) : 0;
   return p;
 }

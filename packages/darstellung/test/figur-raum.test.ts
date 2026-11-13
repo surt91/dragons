@@ -2,7 +2,7 @@ import { type Aussehen, type ArtId, type Pose, REFERENZ_AUSSEHEN } from '@drache
 import { describe, expect, it } from 'vitest';
 import {
   type Gliederfigur, type Papierfigur, type Punkt,
-  STANDBILD_MORPHS, abtastZeiten, auf, bewegungsGrenzen, figurGrenzen, gliederfigur, haltungVon, loese, posenFigur, standStellung, stellung,
+  GANGDAUER, STANDBILD_MORPHS, abtastZeiten, gangWeite, auf, bewegungsGrenzen, figurGrenzen, gliederfigur, haltungVon, loese, posenFigur, standStellung, stellung,
 } from '../src/index.ts';
 
 const ARTEN = Object.keys(REFERENZ_AUSSEHEN) as ArtId[];
@@ -53,7 +53,14 @@ describe('Papierfiguren in Räumen – Zuordnung', () => {
     const f = stand(name);
     const schlaf = stellung(f, 'schlafen', 5, STANDBILD_MORPHS);
     expect(standStellung(f, posenFigur('schlafend')!)).toEqual(schlaf);
-    expect(standStellung(f, posenFigur('liegend')!)).toEqual({ ...schlaf, augenZu: 0 });
+    // liegend: derselbe Leib, dieselben Füße und Flügel wie im Schlaf, aber offene Augen und der Kopf erhoben
+    const wach = standStellung(f, posenFigur('liegend')!);
+    expect(wach.augenZu).toBe(0);
+    expect(wach.dy).toBeCloseTo(schlaf.dy, 9);
+    expect(wach.fuss).toEqual(schlaf.fuss);
+    expect(wach.fluegelInnen).toBeCloseTo(schlaf.fluegelInnen, 9);
+    const schnauze = (p: typeof wach): number => auf(loese(f, p).lage[f.kopf]!, f.schnauze)[1];
+    expect(schnauze(wach)).toBeGreaterThan(schnauze(schlaf) + f.geo.kopf.hoehe * 0.3);
     expect(standStellung(f, posenFigur('fressend')!)).toEqual(stellung(f, 'fressen', 3, STANDBILD_MORPHS));
     // Standbilder blinzeln nicht
     for (const pose of ['stehend', 'laufend'] as const) expect(standStellung(f, posenFigur(pose)!).augenZu, pose).toBe(0);
@@ -98,6 +105,59 @@ describe('Papierfiguren in Räumen – Bewegung', () => {
         vorher = l;
       }
     }
+  });
+
+  it.each(FAELLE.map(([n]) => n))('%s: im Liegen bleiben Knie, Flügel und Schwanz über dem Boden', (name) => {
+    const f = stand(name), st = f.geo.statur;
+    for (const b of ['liegen', 'schlummern'] as const) {
+      for (const t of [2.6, 5, 7.3]) {
+        const l = loese(f, stellung(f, b, t));
+        const wo = `${b} t=${t}`;
+        if (f.geo.boden.amBoden) {
+          for (const r of f.beine) expect(auf(l.lage[r.unten]!, r.bein.knie)[1], `${wo} Knie`).toBeGreaterThan(-0.5 * st);
+        }
+        // angelegte Flügel: keine Spitze und kein Hautrand im Boden
+        for (const r of f.fluegel) {
+          const hand = l.lage[r.hand >= 0 ? r.hand : r.innen]!;
+          for (const q of [...r.fluegel.F, ...r.fluegel.hautUmriss]) expect(auf(hand, q)[1], `${wo} Flügel`).toBeGreaterThan(0);
+        }
+        for (let k = 0; k < f.wurzel; k++) {
+          expect(auf(l.lage[f.leib[k]!]!, f.teile[f.leib[k]!]!.gelenk)[1], `${wo} Schwanz ${k}`).toBeGreaterThan(0);
+        }
+      }
+    }
+  });
+
+  it.each(FAELLE.map(([n]) => n).filter((n) => !n.startsWith('lindwurm') && !n.startsWith('himmels')))(
+    '%s: im Schlaf liegt der Drache enger als wach (Schwanz eingerollt, Flügel angelegt)',
+    (name) => {
+      const f = stand(name), papier = attrappe(f);
+      const breite = (b: 'liegen' | 'schlummern'): number => {
+        const g = figurGrenzen(papier, [loese(f, stellung(f, b, 5))]);
+        return g.maxX - g.minX;
+      };
+      expect(breite('schlummern')).toBeLessThanOrEqual(breite('liegen') + 1e-6);
+      // die Flügel stehen nicht hoch: ihr höchster Punkt liegt tiefer als im Stand
+      const hoch = (l: ReturnType<typeof loese>): number => Math.max(...f.fluegel.flatMap((r) => r.fluegel.F.map((q) => auf(l.lage[r.hand >= 0 ? r.hand : r.innen]!, q)[1])));
+      if (f.fluegel.length > 0) expect(hoch(loese(f, stellung(f, 'schlummern', 5)))).toBeLessThan(hoch(loese(f, stellung(f, 'still', 0))));
+    },
+  );
+
+  it.each(FAELLE.map(([n]) => n).filter((n) => !n.startsWith('himmels')))('%s: wer gangWeite je Zyklus vorankommt, rutscht nicht', (name) => {
+    const f = stand(name), w = gangWeite(f), st = f.geo.statur;
+    expect(w).toBeGreaterThan(0);
+    // ein Fuß im Stand bleibt am Boden stehen, wenn sich der Leib um w je Zyklus vorschiebt (Mittel über die Beine)
+    const fehler: number[] = [];
+    f.beine.forEach((r) => {
+      const ort = (t: number): number => auf(loese(f, stellung(f, 'gehen', t)).lage[r.fuss]!, r.bein.knoechel)[0] + (w * t) / GANGDAUER;
+      const amBoden = (t: number): boolean => auf(loese(f, stellung(f, 'gehen', t)).lage[r.fuss]!, r.bein.knoechel)[1] < r.bein.knoechel[1] + 0.05 * st;
+      for (let t = 0; t < GANGDAUER; t += GANGDAUER / 40) {
+        if (amBoden(t) && amBoden(t + GANGDAUER / 40)) fehler.push(Math.abs(ort(t + GANGDAUER / 40) - ort(t)) / (w / 40));
+      }
+    });
+    // Rutschen je Schritt höchstens ein Viertel der Bewegung (Vorder- und Hinterbeine sind verschieden lang)
+    const mittel = fehler.reduce((a, b) => a + b, 0) / Math.max(1, fehler.length);
+    expect(mittel).toBeLessThan(0.25);
   });
 
   it('die Grenzen einer Bewegung umfassen jedes Bild und das Standbild', () => {

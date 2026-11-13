@@ -198,6 +198,10 @@ Alle Befunde mit Einordnung, Abnahmekriterien und Konzepten: [Spieltest-Befunde]
 | Übersicht: Alle sechs abgesteckten Flächen sind geflickt; der Weg endet jetzt in der Wiese, wo früher frei-1 lag | Arbeitspaket 4, Übersicht | beobachten | gewollt |
 | Pipeline: `ankermasse` in `richten.py` findet die errechneten Anker von Kontor und Stall nicht; geprüft wird dort nur über die Kantenüberlagerung | Arbeitspaket 4 | beobachten | – |
 | Aufnahmen: Mit SwiftShader und virtueller Zeit zeichnet die App die Papierfiguren nicht zuverlässig; Aufnahmen in Echtzeit mit Grafikkarte, Arbeitskopie aus `git archive HEAD` | Arbeitspaket 4 | beobachten | `packages/app/werkzeuge/aufnehmen.sh` in Arbeitspaket 7 entsprechend umbauen |
+| Bruthaus-Nester sind nur in der Aufsicht gezeichnet (flach); die vordere Ebene deckt das Ei kaum | Arbeitspaket 5, Bruthaus (2026-11-13) | beobachten | – |
+| Figuren im Papierstil wirken etwas schlanker als die alten (Höhe über den Anker, Breite aus dem Bild); das Kinderstuben-Schild bleibt HTML, weil Namen und Warnung wechseln | Arbeitspaket 5, Figuren | beobachten | – |
+| Alte Bilder bis Arbeitspaket 7: `labor/schierlampe` und `requisiten/nest-*` als Rückfall, Rohbilder von `labor/farbkundler` (Stellvertreter); ungetrackt im Arbeitsbaum `requisiten/bilderrahmen-schatten.webp`, `pergament-schatten.webp` | Arbeitspaket 5 | offen | in Arbeitspaket 7 aufräumen |
+| Stall: Der Raumtitel überdeckt seit dem Beschnitt der Bühne die Namensschilder der Boxen | Durchsicht Arbeitspaket 5 (2026-11-13) | in Arbeit | Überdeckung von Bedienelementen automatisch prüfen |
 | Stil nicht ganz aus einem Guss: Hintergründe eher realistisch gemalt, Gebäude eher wie Spiel-Assets | Spike | beobachten | Stil-Satz nachschärfen, gemeinsame Farbangleichung |
 | In-situ-Ausschnitte stoßen bei Figuren an Grenzen; Blutprobenkasten, Talentspäher und Messstand (Stufe 3) fallen auf das Sprite zurück | Pipeline-Bericht | beobachten | Masken verbessern oder bei Sprites bleiben |
 | Sonnenwiese und Tor liegen als Sprites vor, die App hat dafür keine Logik; Box je Stall-Stufe nur im Export | Pipeline-Bericht | offen | – |

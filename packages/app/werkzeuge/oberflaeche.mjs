@@ -14,7 +14,8 @@
  *   npx vite build packages/app --outDir /tmp/dg-ap6-dist   (oder ein anderer Ordner, siehe AUSGABE)
  *   node packages/app/werkzeuge/oberflaeche.mjs [--nur <name,…>] [--ohne-gross] [--ohne-kontrast]
  *   python3 -I packages/app/werkzeuge/kontrast.py
- * Bilder: packages/app/screenshots/papiertheater/oberflaeche/<name>.jpg und <name>-gross.jpg; Prüfbericht
+ * Bilder: packages/app/screenshots/papiertheater/oberflaeche/<name>.jpg und <name>-gross.jpg (für das Repository
+ * danach als WebP abgelegt); Prüfbericht
  * pruefung.json daneben. Umgebung: AUSGABE (gebaute App, Standard /tmp/dg-ap6-dist), PORT (Standard 4241).
  */
 import { spawn } from 'node:child_process';

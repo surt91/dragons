@@ -111,7 +111,7 @@ def uebersicht(bericht: dict, alle: list[dict]) -> None:
     for name, v in bericht.items():
         n, g = v.get("normal", {}), v.get("gross", {})
         ks = [z["kontrast"] for z in alle if z["fenster"] == name and not z["gesperrt"]]
-        zeilen.append(f"| [{name}]({name}.jpg) · [groß]({name}-gross.jpg) | {n.get('titel') or '(Raum)'} | {n.get('linien', 0)} | "
+        zeilen.append(f"| [{name}]({name}.webp) · [groß]({name}-gross.webp) | {n.get('titel') or '(Raum)'} | {n.get('linien', 0)} | "
                       f"{len(n.get('verstoesse', []))} / {len(g.get('verstoesse', []))} | {len(n.get('zeiger', []))} / {len(g.get('zeiger', []))} | "
                       f"{f'{min(ks):.1f}' if ks else '–'} |")
     (ZIEL / "README.md").write_text("\n".join(zeilen) + "\n")

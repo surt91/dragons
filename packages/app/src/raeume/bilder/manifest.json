@@ -2651,21 +2651,21 @@
     "art": "hintergrund",
     "breite": 1598,
     "hoehe": 900,
-    "quelle": "werkzeuge/raeume: stall-front-1-s1"
+    "quelle": "werkzeuge/raeume/umzeichnen.py: stall/stall-1 dunkel-s13"
   },
   "stall/stall-2": {
     "datei": "stall/stall-2.webp",
     "art": "hintergrund",
     "breite": 2498,
     "hoehe": 900,
-    "quelle": "werkzeuge/raeume: stall-front-2-s1"
+    "quelle": "werkzeuge/raeume/umzeichnen.py: stall/stall-2 dunkel-s14"
   },
   "stall/stall-3": {
     "datei": "stall/stall-3.webp",
     "art": "hintergrund",
     "breite": 3802,
     "hoehe": 900,
-    "quelle": "werkzeuge/raeume: stall-front-3-s1"
+    "quelle": "werkzeuge/raeume/umzeichnen.py: stall/stall-3 dunkel-s9"
   },
   "stall/trog-beeren": {
     "datei": "stall/trog-beeren.webp",

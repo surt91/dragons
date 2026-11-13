@@ -1,0 +1,70 @@
+{
+  "art": "umgezeichnet",
+  "schluessel": "stall/stall-1",
+  "fassung": "dunkel",
+  "seed": 13,
+  "vorlage": "packages/app/src/raeume/bilder/stall/stall-1.webp",
+  "vorlage_blob": "bb61797766680c790252590ad3fdc5d470d41ea4",
+  "vorlage_aufgehellt": false,
+  "vorlage_geflickt": "oberer Strohballen rechts entfernt (Maßstabs-Durchsicht 2026-11-13: eine Lage, kniehoch bis hüfthoch); Täfelung der linken Stirnwand (x 58–198) farblich angeglichen nach x 1458–1598, y 498–640 gelegt, Maske x 1466–1598, y 508–617, weich 3 px; Skript werkzeuge/raeume/roh/papier/umzeichnen/stall/stall-1/flicken.py (nicht versioniert)",
+  "vorlage_groesse": [
+    1598,
+    900
+  ],
+  "arbeitsgroesse": [
+    1648,
+    928
+  ],
+  "stil": "papier-federaquarell",
+  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+  "werkzeug": "werkzeuge/raeume/umzeichnen.py",
+  "prompt": "Redraw this picture in a completely different technique. A 19th-century paper toy theatre seen exactly from the front, in sharp focus and soft even light, filling the whole image from edge to edge: the whole world is built from flat sheets of paper, and every sheet is drawn as a hand-coloured pen drawing like a naturalist's study: firm, lively line work in warm brown ink with fine parallel hatching in the shadows, washed over with transparent watercolour in natural colours so that the ink lines show through everywhere, on cream paper that is left open for the lights; rooms and scenery are tinted in pale, restrained washes, no opaque paint and no smooth digital shading. The stage consists of one flat backdrop sheet at the back and a few flat cut-out pieces standing upright in front of it. The pieces are cut cleanly along their drawn outlines, without any white border, white outline or sticker edge around them; a soft, narrow drop shadow on the sheet behind them is the only thing that separates the layers. Nothing is modelled in three dimensions. No modern rendering, no white background around the stage. The tall door openings above the half doors stay dark and empty: filled edge to edge with dense dark brown ink cross-hatching, evenly dark without any glow, nothing visible inside them. Keep exactly the same scene, composition, viewpoint, objects and proportions as in the picture; only the technique changes.",
+  "dauer": 6.1,
+  "urteil": "ansehen",
+  "stem": "dunkel-s13",
+  "messung": {
+    "stil": {
+      "helligkeit": 178.0,
+      "saettigung": 82.6,
+      "dunkel_anteil": 0.206,
+      "dunkel_ausserhalb": 0.006
+    },
+    "kanten_roh": {
+      "wiederkehr_3px": 0.757,
+      "zufall_3px": 0.161
+    },
+    "farbdrift": {
+      "median": 7.2,
+      "p90": 17.2
+    },
+    "ausgleich": {
+      "massstab_x": 1.0007,
+      "massstab_y": 0.9971,
+      "matrix": [
+        [
+          1.00069,
+          -0.00057,
+          -0.43871
+        ],
+        [
+          0.00012,
+          0.99708,
+          -0.11763
+        ]
+      ]
+    },
+    "gerichtet": {
+      "kanten": {
+        "wiederkehr_3px": 0.771,
+        "zufall_3px": 0.163
+      },
+      "rest": {
+        "wiedergefunden": 1.0,
+        "versatz_median_px": 1.0,
+        "versatz_p90_px": 15.0,
+        "anteil_bis_3px": 0.789
+      }
+    }
+  },
+  "geliefert": "2026-11-13 21:02"
+}

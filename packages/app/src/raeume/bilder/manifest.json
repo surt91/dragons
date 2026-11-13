@@ -2854,182 +2854,201 @@
   "stall/tuertrog-beeren": {
     "datei": "stall/tuertrog-beeren.webp",
     "art": "sprite",
-    "breite": 320,
-    "hoehe": 199,
+    "breite": 292,
+    "hoehe": 170,
     "fuss": [
-      0.49,
+      0.5291,
       1.0
     ],
     "stand": [
-      0.0531,
-      0.9438
+      0.0925,
+      0.9692
     ],
     "schwerpunkt": [
-      0.4985,
-      0.5778
+      0.5344,
+      0.5416
     ],
-    "quelle": "werkzeuge/raeume: tuertrog-beeren-s1",
+    "quelle": "werkzeuge/raeume/insitu.py: stall-trog-beeren s5-gemeinsam",
+    "schatten": "stall/tuertrog-beeren-schatten",
     "schattenVersatz": [
-      -24,
-      -24
-    ],
-    "schatten": "stall/tuertrog-beeren-schatten"
+      9,
+      -1
+    ]
   },
   "stall/tuertrog-beeren-schatten": {
     "datei": "stall/tuertrog-beeren-schatten.webp",
     "art": "schatten",
-    "breite": 376,
-    "hoehe": 259
+    "breite": 294,
+    "hoehe": 187
   },
   "stall/tuertrog-erz": {
     "datei": "stall/tuertrog-erz.webp",
     "art": "sprite",
-    "breite": 320,
-    "hoehe": 199,
+    "breite": 292,
+    "hoehe": 170,
     "fuss": [
-      0.49,
+      0.5291,
       1.0
     ],
     "stand": [
-      0.0531,
-      0.9438
+      0.0925,
+      0.9692
     ],
     "schwerpunkt": [
-      0.4985,
-      0.5775
+      0.5318,
+      0.5777
     ],
-    "quelle": "werkzeuge/raeume: tuertrog-erz-s1",
+    "quelle": "werkzeuge/raeume/insitu.py: stall-trog-erz s4-gemeinsam",
+    "schatten": "stall/tuertrog-erz-schatten",
     "schattenVersatz": [
-      -24,
-      -24
-    ],
-    "schatten": "stall/tuertrog-erz-schatten"
+      10,
+      -4
+    ]
   },
   "stall/tuertrog-erz-schatten": {
     "datei": "stall/tuertrog-erz-schatten.webp",
     "art": "schatten",
-    "breite": 376,
-    "hoehe": 259
+    "breite": 293,
+    "hoehe": 190
   },
   "stall/tuertrog-fisch": {
     "datei": "stall/tuertrog-fisch.webp",
     "art": "sprite",
-    "breite": 320,
-    "hoehe": 199,
+    "breite": 292,
+    "hoehe": 170,
     "fuss": [
-      0.49,
+      0.5291,
       1.0
     ],
     "stand": [
-      0.0531,
-      0.9438
+      0.0925,
+      0.9692
     ],
     "schwerpunkt": [
-      0.4985,
-      0.5777
+      0.5235,
+      0.595
     ],
-    "quelle": "werkzeuge/raeume: tuertrog-fisch-s1",
+    "quelle": "werkzeuge/raeume/insitu.py: stall-trog-fisch s4-gemeinsam",
+    "schatten": "stall/tuertrog-fisch-schatten",
     "schattenVersatz": [
-      -24,
-      -24
-    ],
-    "schatten": "stall/tuertrog-fisch-schatten"
+      -5,
+      14
+    ]
   },
   "stall/tuertrog-fisch-schatten": {
     "datei": "stall/tuertrog-fisch-schatten.webp",
     "art": "schatten",
-    "breite": 376,
-    "hoehe": 259
+    "breite": 308,
+    "hoehe": 172
   },
   "stall/tuertrog-hammel": {
     "datei": "stall/tuertrog-hammel.webp",
     "art": "sprite",
-    "breite": 320,
-    "hoehe": 199,
+    "breite": 292,
+    "hoehe": 170,
     "fuss": [
-      0.49,
+      0.5291,
       1.0
     ],
     "stand": [
-      0.0531,
-      0.9438
+      0.0925,
+      0.9692
     ],
     "schwerpunkt": [
-      0.499,
-      0.5787
+      0.5315,
+      0.5529
     ],
-    "quelle": "werkzeuge/raeume: tuertrog-hammel-s2",
+    "quelle": "werkzeuge/raeume/insitu.py: stall-trog-hammel s4-gemeinsam",
+    "schatten": "stall/tuertrog-hammel-schatten",
     "schattenVersatz": [
-      -24,
-      -24
-    ],
-    "schatten": "stall/tuertrog-hammel-schatten"
+      2,
+      -3
+    ]
   },
   "stall/tuertrog-hammel-schatten": {
     "datei": "stall/tuertrog-hammel-schatten.webp",
     "art": "schatten",
-    "breite": 376,
-    "hoehe": 259
+    "breite": 301,
+    "hoehe": 189
   },
   "stall/tuertrog-kohle": {
     "datei": "stall/tuertrog-kohle.webp",
     "art": "sprite",
-    "breite": 320,
-    "hoehe": 200,
+    "breite": 292,
+    "hoehe": 170,
     "fuss": [
-      0.49,
+      0.5291,
       1.0
     ],
     "stand": [
-      0.05,
-      0.9469
+      0.0925,
+      0.9692
     ],
     "schwerpunkt": [
-      0.4991,
-      0.5775
+      0.5297,
+      0.6188
     ],
-    "quelle": "werkzeuge/raeume: tuertrog-kohle-s1",
+    "quelle": "werkzeuge/raeume/insitu.py: stall-trog-kohle s4-gemeinsam",
+    "schatten": "stall/tuertrog-kohle-schatten",
     "schattenVersatz": [
-      -24,
-      -24
-    ],
-    "schatten": "stall/tuertrog-kohle-schatten"
+      13,
+      8
+    ]
   },
   "stall/tuertrog-kohle-schatten": {
     "datei": "stall/tuertrog-kohle-schatten.webp",
     "art": "schatten",
-    "breite": 376,
-    "hoehe": 260
+    "breite": 290,
+    "hoehe": 178
   },
   "stall/tuertrog-leer": {
     "datei": "stall/tuertrog-leer.webp",
     "art": "sprite",
-    "breite": 320,
-    "hoehe": 200,
+    "breite": 292,
+    "hoehe": 170,
     "fuss": [
-      0.49,
+      0.5291,
       1.0
     ],
     "stand": [
-      0.05,
-      0.9469
+      0.0925,
+      0.9692
     ],
     "schwerpunkt": [
-      0.4991,
-      0.5774
+      0.5338,
+      0.6593
     ],
-    "quelle": "werkzeuge/raeume: tuertrog-leer-s1",
+    "quelle": "werkzeuge/raeume/insitu.py: stall-trog-leer s4-gemeinsam",
+    "schatten": "stall/tuertrog-leer-schatten",
     "schattenVersatz": [
-      -24,
-      -24
-    ],
-    "schatten": "stall/tuertrog-leer-schatten"
+      13,
+      50
+    ]
   },
   "stall/tuertrog-leer-schatten": {
     "datei": "stall/tuertrog-leer-schatten.webp",
     "art": "schatten",
-    "breite": 376,
-    "hoehe": 260
+    "breite": 290,
+    "hoehe": 136
+  },
+  "stall/tuertrog-rand": {
+    "datei": "stall/tuertrog-rand.webp",
+    "art": "sprite",
+    "breite": 292,
+    "hoehe": 170,
+    "fuss": [
+      0.5291,
+      1.0
+    ],
+    "stand": [
+      0.0959,
+      0.9692
+    ],
+    "schwerpunkt": [
+      0.5287,
+      0.7383
+    ],
+    "quelle": "werkzeuge/raeume/insitu.py: stall-trog-leer s4-vorn"
   },
   "stall/warnschild": {
     "datei": "stall/warnschild.webp",

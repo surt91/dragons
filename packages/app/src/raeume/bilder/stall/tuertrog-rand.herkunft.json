@@ -1,0 +1,115 @@
+{
+  "art": "insitu",
+  "auftrag": "stall-trog-leer",
+  "seed": 4,
+  "prompt": "Image 1 shows the front of a wooden dragon stable: tall dark door openings above wooden half doors, oak posts and beams, a straw-covered floor in front with a red rectangular frame drawn on it. Draw an empty wooden feeding trough exactly inside the red frame, filling it: a sturdy open feeding trough of thick oak boards bound with dark iron bands that hangs on the outside of the half door from two short iron hooks over the top edge of the door. Its top rim stands a little above the top edge of the door; its plain front board faces us, and above it a thin strip of the inside and the higher back rim are visible. It is empty, the bare wooden inside shows. Draw it from the same viewpoint as the room, in the same light, at the size of the frame and with the same line width as the room around it. It casts no shadow, and no shadow is painted anywhere. Then remove the red frame completely and keep everything else in image 1 exactly unchanged. Same hand-coloured pen drawing: warm brown ink line work with fine hatching, transparent watercolour washes and cream paper left open for the lights; no opaque paint, no smooth digital shading, no white borders or white outlines around anything.",
+  "referenzen": [
+    "app:stall/stall-1 (Ausschnitt ab 135,306, 2-fach, roter Zielrahmen (465, 495, 605, 567))"
+  ],
+  "hintergrund": "stall/stall-1",
+  "hintergrund_blob": "88d8d4464035ec48b60d116efe3257f8df32a5dc",
+  "rahmen": [
+    465,
+    495,
+    605,
+    567
+  ],
+  "fenster": [
+    135,
+    306,
+    2.0
+  ],
+  "stil": "papier-federaquarell",
+  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+  "werkzeug": "werkzeuge/raeume/insitu.py",
+  "dauer": 18.2,
+  "registrierung": {
+    "massstab": 1.0,
+    "dx": 0,
+    "dy": 0,
+    "korrelation": 0.9252
+  },
+  "urteil": "ok",
+  "bbox_buehne": [
+    457.5,
+    471.5,
+    603.5,
+    556.5
+  ],
+  "zoom": 2.0,
+  "guete": 9.48,
+  "freistellen": {
+    "prompt": "Keep the empty wooden feeding trough exactly as it is, with all its parts and colours. Paint everything else in the picture – the background, the walls, the floor and everything around it – in one flat, uniform pure green colour (#00FF00) without any texture, lines or shading. Nothing else changes.",
+    "seed": 3,
+    "ausschnitt": [
+      562,
+      316,
+      1038,
+      584
+    ]
+  },
+  "teil": {
+    "art": "vordere Ebene",
+    "vorn": "stall-trog-leer:s4 ab Zeile 28",
+    "gemeinsam_mit": [
+      "stall-trog-leer:s4",
+      "stall-trog-hammel:s4",
+      "stall-trog-fisch:s4",
+      "stall-trog-kohle:s4",
+      "stall-trog-erz:s4",
+      "stall-trog-beeren:s5"
+    ]
+  },
+  "stem": "stall-trog-leer:s4-vorn",
+  "messung": {
+    "rechteck": [
+      504,
+      315,
+      1204,
+      622
+    ],
+    "drift_ring": 9.24,
+    "drift_global": 22.81,
+    "registrierung": {
+      "massstab": 1.0,
+      "dx": 4,
+      "dy": -2,
+      "korrelation": 0.9247
+    },
+    "flaeche_geraet": 39721,
+    "soll_flaeche": 22176,
+    "flaeche_objekt": 33550,
+    "flaeche_umfeld": 48351,
+    "randberuehrung": 0.0,
+    "hintergrund_anteil": 0.002,
+    "unten": 500,
+    "oben": 387,
+    "mitte_x": 803,
+    "hoehe": 119,
+    "breite": 321,
+    "fuss_abstand": -18,
+    "mitte_abstand": 3,
+    "ok": true,
+    "schatten_bbox": [
+      590,
+      319,
+      972,
+      608
+    ],
+    "glanz_bbox": [
+      621,
+      376,
+      960,
+      514
+    ],
+    "freistellen": {
+      "iou_differenzmaske": 0.871,
+      "versatz": [
+        6,
+        -6
+      ]
+    },
+    "massstab_ist": 0.94
+  },
+  "geliefert": "2026-11-13 22:33"
+}

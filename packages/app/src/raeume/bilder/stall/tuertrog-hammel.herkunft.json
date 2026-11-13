@@ -1,0 +1,114 @@
+{
+  "art": "insitu",
+  "auftrag": "stall-trog-hammel",
+  "seed": 4,
+  "prompt": "Change only the wooden feeding trough on the half door in this picture: it is now filled with raw mutton legs and chunks of red meat, heaped a little above its front rim. Keep its shape, size and position and everything else in the picture exactly unchanged; no shadows are added. Same hand-coloured pen drawing: warm brown ink line work with fine hatching, transparent watercolour washes and cream paper left open for the lights; no opaque paint, no smooth digital shading, no white borders or white outlines around anything.",
+  "referenzen": [
+    "insitu:stall-trog-leer:s4 (gerichtetes Fenster)"
+  ],
+  "hintergrund": "stall/stall-1",
+  "hintergrund_blob": "88d8d4464035ec48b60d116efe3257f8df32a5dc",
+  "rahmen": [
+    465,
+    495,
+    605,
+    567
+  ],
+  "fenster": [
+    135,
+    306,
+    2.0
+  ],
+  "stil": "papier-federaquarell",
+  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+  "werkzeug": "werkzeuge/raeume/insitu.py",
+  "dauer": 16.1,
+  "freistellen": {
+    "prompt": "Keep the wooden feeding trough on the half door exactly as it is, with all its parts and colours. Paint everything else in the picture – the background, the walls, the floor and everything around it – in one flat, uniform pure green colour (#00FF00) without any texture, lines or shading. Nothing else changes.",
+    "seed": 3,
+    "ausschnitt": [
+      562,
+      316,
+      1038,
+      584
+    ]
+  },
+  "registrierung": {
+    "massstab": 1.0,
+    "dx": 0,
+    "dy": 0,
+    "korrelation": 0.9789
+  },
+  "urteil": "ok",
+  "bbox_buehne": [
+    457.5,
+    471.5,
+    603.5,
+    556.5
+  ],
+  "zoom": 2.0,
+  "guete": 9.76,
+  "teil": {
+    "art": "hintere Ebene (mit vorderer Ebene darüber)",
+    "vorn": "stall-trog-leer:s4 ab Zeile 28",
+    "gemeinsam_mit": [
+      "stall-trog-leer:s4",
+      "stall-trog-hammel:s4",
+      "stall-trog-fisch:s4",
+      "stall-trog-kohle:s4",
+      "stall-trog-erz:s4",
+      "stall-trog-beeren:s5"
+    ]
+  },
+  "stem": "stall-trog-hammel:s4-gemeinsam",
+  "messung": {
+    "rechteck": [
+      504,
+      315,
+      1204,
+      622
+    ],
+    "drift_ring": 9.76,
+    "drift_global": 14.92,
+    "registrierung": {
+      "massstab": 1.0,
+      "dx": 0,
+      "dy": 0,
+      "korrelation": 0.9784
+    },
+    "flaeche_geraet": 20381,
+    "soll_flaeche": 22176,
+    "flaeche_objekt": 26803,
+    "flaeche_umfeld": 30110,
+    "randberuehrung": 0.0,
+    "hintergrund_anteil": 0.002,
+    "unten": 497,
+    "oben": 333,
+    "mitte_x": 786,
+    "hoehe": 172,
+    "breite": 330,
+    "fuss_abstand": -18,
+    "mitte_abstand": -14,
+    "ok": true,
+    "schatten_bbox": [
+      579,
+      377,
+      944,
+      527
+    ],
+    "glanz_bbox": [
+      595,
+      323,
+      944,
+      514
+    ],
+    "freistellen": {
+      "iou_differenzmaske": 0.615,
+      "versatz": [
+        0,
+        -8
+      ]
+    }
+  },
+  "geliefert": "2026-11-13 22:33"
+}

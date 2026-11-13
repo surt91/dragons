@@ -1,0 +1,51 @@
+{
+  "art": "umgezeichnet",
+  "schluessel": "hof/kontor-3",
+  "fassung": "objekt",
+  "seed": 5,
+  "vorlage": "packages/app/src/raeume/bilder/hof/kontor-3.webp",
+  "vorlage_blob": "e26e79b4ebd7f17131be8aa355aed0ed1353a084",
+  "vorlage_aufgehellt": false,
+  "vorlage_groesse": [
+    451,
+    460
+  ],
+  "arbeitsgroesse": [
+    1024,
+    1024
+  ],
+  "unterlage": [
+    150,
+    150,
+    150
+  ],
+  "stil": "papier-federaquarell",
+  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+  "werkzeug": "werkzeuge/raeume/umzeichnen.py",
+  "prompt": "Redraw this picture in a completely different technique. A flat paper cut-out for a 19th-century paper toy theatre, drawn as a hand-coloured pen drawing like a naturalist's study: firm, lively line work in warm brown ink with fine parallel hatching in the shadows, washed over with transparent watercolour in natural colours so that the ink lines show through everywhere, on cream paper that is left open for the lights; rooms and scenery are tinted in pale, restrained washes, no opaque paint and no smooth digital shading. It is cut cleanly along its drawn outline, without any white border, white outline or sticker edge. Completely flat, no three-dimensional modelling. Keep exactly the same object, outline, silhouette, viewpoint, details and proportions as in the picture, at exactly the same place and size, on the same plain background; only the technique changes.",
+  "dauer": 14.2,
+  "urteil": "ansehen (heller Saum? (Unterlage im Randband 13%))",
+  "stem": "objekt-s5",
+  "messung": {
+    "kanten": {
+      "wiederkehr_3px": 0.92,
+      "zufall_3px": 0.337
+    },
+    "stil": {
+      "helligkeit": 165.0,
+      "saettigung": 106.5,
+      "dunkel_anteil": 0.065
+    },
+    "silhouette": {
+      "unterlage_rgb": [
+        253,
+        251,
+        237
+      ],
+      "iou": 0.966,
+      "figur_ausserhalb": 0.003,
+      "unterlage_im_randband": 0.1264
+    }
+  },
+  "geliefert": "2026-11-13 22:50"
+}

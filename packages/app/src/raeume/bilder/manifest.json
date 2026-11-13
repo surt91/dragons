@@ -536,18 +536,18 @@
       0.4941,
       0.605
     ],
-    "quelle": "werkzeuge/raeume: bruthaus-1-s2",
+    "quelle": "werkzeuge/raeume/umzeichnen.py: hof/bruthaus-1 objekt-s4",
+    "schatten": "hof/bruthaus-1-schatten",
     "schattenVersatz": [
-      28,
-      233
-    ],
-    "schatten": "hof/bruthaus-1-schatten"
+      -4,
+      -3
+    ]
   },
   "hof/bruthaus-1-schatten": {
     "datei": "hof/bruthaus-1-schatten.webp",
     "art": "schatten",
-    "breite": 391,
-    "hoehe": 182
+    "breite": 358,
+    "hoehe": 414
   },
   "hof/bruthaus-1-winter": {
     "datei": "hof/bruthaus-1-winter.webp",
@@ -566,18 +566,18 @@
       0.4935,
       0.6059
     ],
-    "quelle": "werkzeuge/raeume: bruthaus-1-winter-s1",
+    "quelle": "werkzeuge/raeume/umzeichnen.py: hof/bruthaus-1-winter objekt-s4",
+    "schatten": "hof/bruthaus-1-winter-schatten",
     "schattenVersatz": [
-      28,
-      232
-    ],
-    "schatten": "hof/bruthaus-1-winter-schatten"
+      -5,
+      -4
+    ]
   },
   "hof/bruthaus-1-winter-schatten": {
     "datei": "hof/bruthaus-1-winter-schatten.webp",
     "art": "schatten",
-    "breite": 389,
-    "hoehe": 181
+    "breite": 358,
+    "hoehe": 413
   },
   "hof/bruthaus-2": {
     "datei": "hof/bruthaus-2.webp",
@@ -596,18 +596,18 @@
       0.4993,
       0.5802
     ],
-    "quelle": "werkzeuge/raeume: spike:bruthaus-s1",
+    "quelle": "werkzeuge/raeume/umzeichnen.py: hof/bruthaus-2 objekt-s4",
+    "schatten": "hof/bruthaus-2-schatten",
     "schattenVersatz": [
-      39,
-      250
-    ],
-    "schatten": "hof/bruthaus-2-schatten"
+      -5,
+      -2
+    ]
   },
   "hof/bruthaus-2-schatten": {
     "datei": "hof/bruthaus-2-schatten.webp",
     "art": "schatten",
-    "breite": 366,
-    "hoehe": 191
+    "breite": 342,
+    "hoehe": 436
   },
   "hof/bruthaus-2-winter": {
     "datei": "hof/bruthaus-2-winter.webp",
@@ -626,18 +626,18 @@
       0.4987,
       0.5792
     ],
-    "quelle": "werkzeuge/raeume: spike:bruthaus-winter-v2-s3",
+    "quelle": "werkzeuge/raeume/umzeichnen.py: hof/bruthaus-2-winter objekt-s4",
+    "schatten": "hof/bruthaus-2-winter-schatten",
     "schattenVersatz": [
-      39,
-      250
-    ],
-    "schatten": "hof/bruthaus-2-winter-schatten"
+      -5,
+      -2
+    ]
   },
   "hof/bruthaus-2-winter-schatten": {
     "datei": "hof/bruthaus-2-winter-schatten.webp",
     "art": "schatten",
-    "breite": 366,
-    "hoehe": 191
+    "breite": 342,
+    "hoehe": 436
   },
   "hof/bruthaus-3": {
     "datei": "hof/bruthaus-3.webp",
@@ -656,18 +656,18 @@
       0.4901,
       0.5912
     ],
-    "quelle": "werkzeuge/raeume: bruthaus-3-s3",
+    "quelle": "werkzeuge/raeume/umzeichnen.py: hof/bruthaus-3 objekt-s7",
+    "schatten": "hof/bruthaus-3-schatten",
     "schattenVersatz": [
-      41,
-      274
-    ],
-    "schatten": "hof/bruthaus-3-schatten"
+      -5,
+      -3
+    ]
   },
   "hof/bruthaus-3-schatten": {
     "datei": "hof/bruthaus-3-schatten.webp",
     "art": "schatten",
-    "breite": 445,
-    "hoehe": 207
+    "breite": 431,
+    "hoehe": 482
   },
   "hof/bruthaus-3-winter": {
     "datei": "hof/bruthaus-3-winter.webp",
@@ -686,18 +686,18 @@
       0.4896,
       0.5915
     ],
-    "quelle": "werkzeuge/raeume: bruthaus-3-winter-s1",
+    "quelle": "werkzeuge/raeume/umzeichnen.py: hof/bruthaus-3-winter objekt-s7",
+    "schatten": "hof/bruthaus-3-winter-schatten",
     "schattenVersatz": [
-      41,
-      274
-    ],
-    "schatten": "hof/bruthaus-3-winter-schatten"
+      -5,
+      -3
+    ]
   },
   "hof/bruthaus-3-winter-schatten": {
     "datei": "hof/bruthaus-3-winter-schatten.webp",
     "art": "schatten",
-    "breite": 446,
-    "hoehe": 207
+    "breite": 431,
+    "hoehe": 482
   },
   "hof/hof-fruehling": {
     "datei": "hof/hof-fruehling.webp",
@@ -744,18 +744,18 @@
       0.5129,
       0.5468
     ],
-    "quelle": "werkzeuge/raeume: spike:kontor-s1",
+    "quelle": "werkzeuge/raeume/umzeichnen.py: hof/kontor-1 objekt-s6",
+    "schatten": "hof/kontor-1-schatten",
     "schattenVersatz": [
-      41,
-      237
-    ],
-    "schatten": "hof/kontor-1-schatten"
+      -2,
+      -2
+    ]
   },
   "hof/kontor-1-schatten": {
     "datei": "hof/kontor-1-schatten.webp",
     "art": "schatten",
-    "breite": 397,
-    "hoehe": 182
+    "breite": 340,
+    "hoehe": 410
   },
   "hof/kontor-1-winter": {
     "datei": "hof/kontor-1-winter.webp",
@@ -774,18 +774,18 @@
       0.5165,
       0.5484
     ],
-    "quelle": "werkzeuge/raeume: spike:kontor-winter-v2-s3",
+    "quelle": "werkzeuge/raeume/umzeichnen.py: hof/kontor-1-winter objekt-s6",
+    "schatten": "hof/kontor-1-winter-schatten",
     "schattenVersatz": [
-      43,
-      237
-    ],
-    "schatten": "hof/kontor-1-winter-schatten"
+      -1,
+      -3
+    ]
   },
   "hof/kontor-1-winter-schatten": {
     "datei": "hof/kontor-1-winter-schatten.webp",
     "art": "schatten",
-    "breite": 399,
-    "hoehe": 184
+    "breite": 343,
+    "hoehe": 414
   },
   "hof/kontor-2": {
     "datei": "hof/kontor-2.webp",
@@ -804,18 +804,18 @@
       0.5154,
       0.5538
     ],
-    "quelle": "werkzeuge/raeume: kontor-2-s3",
+    "quelle": "werkzeuge/raeume/umzeichnen.py: hof/kontor-2 objekt-s4",
+    "schatten": "hof/kontor-2-schatten",
     "schattenVersatz": [
-      49,
-      250
-    ],
-    "schatten": "hof/kontor-2-schatten"
+      -4,
+      -3
+    ]
   },
   "hof/kontor-2-schatten": {
     "datei": "hof/kontor-2-schatten.webp",
     "art": "schatten",
-    "breite": 452,
-    "hoehe": 191
+    "breite": 425,
+    "hoehe": 435
   },
   "hof/kontor-2-winter": {
     "datei": "hof/kontor-2-winter.webp",
@@ -834,18 +834,18 @@
       0.5145,
       0.554
     ],
-    "quelle": "werkzeuge/raeume: kontor-2-winter-s1",
+    "quelle": "werkzeuge/raeume/umzeichnen.py: hof/kontor-2-winter objekt-s4",
+    "schatten": "hof/kontor-2-winter-schatten",
     "schattenVersatz": [
-      48,
-      250
-    ],
-    "schatten": "hof/kontor-2-winter-schatten"
+      -5,
+      -4
+    ]
   },
   "hof/kontor-2-winter-schatten": {
     "datei": "hof/kontor-2-winter-schatten.webp",
     "art": "schatten",
-    "breite": 452,
-    "hoehe": 191
+    "breite": 426,
+    "hoehe": 436
   },
   "hof/kontor-3": {
     "datei": "hof/kontor-3.webp",
@@ -864,18 +864,18 @@
       0.5044,
       0.5475
     ],
-    "quelle": "werkzeuge/raeume: kontor-3-s2",
+    "quelle": "werkzeuge/raeume/umzeichnen.py: hof/kontor-3 objekt-s5",
+    "schatten": "hof/kontor-3-schatten",
     "schattenVersatz": [
-      53,
-      275
-    ],
-    "schatten": "hof/kontor-3-schatten"
+      -5,
+      -3
+    ]
   },
   "hof/kontor-3-schatten": {
     "datei": "hof/kontor-3-schatten.webp",
     "art": "schatten",
-    "breite": 495,
-    "hoehe": 206
+    "breite": 465,
+    "hoehe": 475
   },
   "hof/kontor-3-winter": {
     "datei": "hof/kontor-3-winter.webp",
@@ -894,18 +894,18 @@
       0.5041,
       0.5472
     ],
-    "quelle": "werkzeuge/raeume: kontor-3-winter-s1",
+    "quelle": "werkzeuge/raeume/umzeichnen.py: hof/kontor-3-winter objekt-s5",
+    "schatten": "hof/kontor-3-winter-schatten",
     "schattenVersatz": [
-      53,
-      275
-    ],
-    "schatten": "hof/kontor-3-winter-schatten"
+      -5,
+      -3
+    ]
   },
   "hof/kontor-3-winter-schatten": {
     "datei": "hof/kontor-3-winter-schatten.webp",
     "art": "schatten",
-    "breite": 497,
-    "hoehe": 206
+    "breite": 466,
+    "hoehe": 476
   },
   "hof/labor-1": {
     "datei": "hof/labor-1.webp",
@@ -924,18 +924,18 @@
       0.5172,
       0.5692
     ],
-    "quelle": "werkzeuge/raeume: spike:labor-1-s1",
+    "quelle": "werkzeuge/raeume/umzeichnen.py: hof/labor-1 objekt-s3",
+    "schatten": "hof/labor-1-schatten",
     "schattenVersatz": [
-      38,
-      224
-    ],
-    "schatten": "hof/labor-1-schatten"
+      -2,
+      -2
+    ]
   },
   "hof/labor-1-schatten": {
     "datei": "hof/labor-1-schatten.webp",
     "art": "schatten",
-    "breite": 336,
-    "hoehe": 173
+    "breite": 308,
+    "hoehe": 389
   },
   "hof/labor-1-winter": {
     "datei": "hof/labor-1-winter.webp",
@@ -954,18 +954,18 @@
       0.5162,
       0.5716
     ],
-    "quelle": "werkzeuge/raeume: spike:labor-1-winter-v2-s3",
+    "quelle": "werkzeuge/raeume/umzeichnen.py: hof/labor-1-winter objekt-s3",
+    "schatten": "hof/labor-1-winter-schatten",
     "schattenVersatz": [
-      37,
-      225
-    ],
-    "schatten": "hof/labor-1-winter-schatten"
+      -2,
+      -2
+    ]
   },
   "hof/labor-1-winter-schatten": {
     "datei": "hof/labor-1-winter-schatten.webp",
     "art": "schatten",
-    "breite": 340,
-    "hoehe": 174
+    "breite": 309,
+    "hoehe": 392
   },
   "hof/labor-2": {
     "datei": "hof/labor-2.webp",
@@ -984,18 +984,18 @@
       0.4804,
       0.5278
     ],
-    "quelle": "werkzeuge/raeume: spike:labor-2-ref-s1",
+    "quelle": "werkzeuge/raeume/umzeichnen.py: hof/labor-2 objekt-s3",
+    "schatten": "hof/labor-2-schatten",
     "schattenVersatz": [
-      42,
-      265
-    ],
-    "schatten": "hof/labor-2-schatten"
+      -3,
+      4
+    ]
   },
   "hof/labor-2-schatten": {
     "datei": "hof/labor-2-schatten.webp",
     "art": "schatten",
-    "breite": 430,
-    "hoehe": 196
+    "breite": 345,
+    "hoehe": 447
   },
   "hof/labor-2-winter": {
     "datei": "hof/labor-2-winter.webp",
@@ -1014,18 +1014,18 @@
       0.4823,
       0.5245
     ],
-    "quelle": "werkzeuge/raeume: spike:labor-2-winter-v2-s3",
+    "quelle": "werkzeuge/raeume/umzeichnen.py: hof/labor-2-winter objekt-s3",
+    "schatten": "hof/labor-2-winter-schatten",
     "schattenVersatz": [
-      43,
-      264
-    ],
-    "schatten": "hof/labor-2-winter-schatten"
+      -2,
+      2
+    ]
   },
   "hof/labor-2-winter-schatten": {
     "datei": "hof/labor-2-winter-schatten.webp",
     "art": "schatten",
-    "breite": 432,
-    "hoehe": 197
+    "breite": 346,
+    "hoehe": 449
   },
   "hof/labor-3": {
     "datei": "hof/labor-3.webp",
@@ -1044,18 +1044,18 @@
       0.5016,
       0.5331
     ],
-    "quelle": "werkzeuge/raeume: labor-3-s3",
+    "quelle": "werkzeuge/raeume/umzeichnen.py: hof/labor-3 objekt-s6",
+    "schatten": "hof/labor-3-schatten",
     "schattenVersatz": [
-      59,
-      302
-    ],
-    "schatten": "hof/labor-3-schatten"
+      -4,
+      3
+    ]
   },
   "hof/labor-3-schatten": {
     "datei": "hof/labor-3-schatten.webp",
     "art": "schatten",
-    "breite": 512,
-    "hoehe": 219
+    "breite": 475,
+    "hoehe": 510
   },
   "hof/labor-3-winter": {
     "datei": "hof/labor-3-winter.webp",
@@ -1074,18 +1074,18 @@
       0.5007,
       0.5328
     ],
-    "quelle": "werkzeuge/raeume: labor-3-winter-s1",
+    "quelle": "werkzeuge/raeume/umzeichnen.py: hof/labor-3-winter objekt-s6",
+    "schatten": "hof/labor-3-winter-schatten",
     "schattenVersatz": [
-      58,
-      301
-    ],
-    "schatten": "hof/labor-3-winter-schatten"
+      -4,
+      -2
+    ]
   },
   "hof/labor-3-winter-schatten": {
     "datei": "hof/labor-3-winter-schatten.webp",
     "art": "schatten",
-    "breite": 515,
-    "hoehe": 220
+    "breite": 478,
+    "hoehe": 515
   },
   "hof/stall-1": {
     "datei": "hof/stall-1.webp",
@@ -1484,11 +1484,11 @@
       0.5042
     ],
     "quelle": "werkzeuge/raeume/insitu.py: labor-blutprobenkasten s4",
-    "schatten": "labor/blutprobenkasten-schatten",
     "schattenVersatz": [
       -7,
       -5
-    ]
+    ],
+    "schatten": "labor/blutprobenkasten-schatten"
   },
   "labor/blutprobenkasten-schatten": {
     "datei": "labor/blutprobenkasten-schatten.webp",
@@ -1765,11 +1765,11 @@
       0.5396
     ],
     "quelle": "werkzeuge/raeume/insitu.py: labor-knochenleuchte s5",
-    "schatten": "labor/knochenleuchte-schatten",
     "schattenVersatz": [
       -6,
       -5
-    ]
+    ],
+    "schatten": "labor/knochenleuchte-schatten"
   },
   "labor/knochenleuchte-schatten": {
     "datei": "labor/knochenleuchte-schatten.webp",
@@ -1816,11 +1816,11 @@
       0.5395
     ],
     "quelle": "werkzeuge/raeume/insitu.py: labor-messstand s4",
-    "schatten": "labor/messstand-schatten",
     "schattenVersatz": [
       -5,
       -3
-    ]
+    ],
+    "schatten": "labor/messstand-schatten"
   },
   "labor/messstand-schatten": {
     "datei": "labor/messstand-schatten.webp",
@@ -1846,11 +1846,11 @@
       0.5014
     ],
     "quelle": "werkzeuge/raeume/insitu.py: labor-musterlinse s5",
-    "schatten": "labor/musterlinse-schatten",
     "schattenVersatz": [
       -8,
       -5
-    ]
+    ],
+    "schatten": "labor/musterlinse-schatten"
   },
   "labor/musterlinse-schatten": {
     "datei": "labor/musterlinse-schatten.webp",
@@ -1876,11 +1876,11 @@
       0.5201
     ],
     "quelle": "werkzeuge/raeume/insitu.py: labor-pigmentprisma s4",
-    "schatten": "labor/pigmentprisma-schatten",
     "schattenVersatz": [
       -7,
       -4
-    ]
+    ],
+    "schatten": "labor/pigmentprisma-schatten"
   },
   "labor/pigmentprisma-schatten": {
     "datei": "labor/pigmentprisma-schatten.webp",
@@ -1906,11 +1906,11 @@
       0.4641
     ],
     "quelle": "werkzeuge/raeume/insitu.py: labor-schierlampe s4",
-    "schatten": "labor/schierlampe-schatten",
     "schattenVersatz": [
       -7,
       -6
-    ]
+    ],
+    "schatten": "labor/schierlampe-schatten"
   },
   "labor/schierlampe-schatten": {
     "datei": "labor/schierlampe-schatten.webp",
@@ -1936,11 +1936,11 @@
       0.5846
     ],
     "quelle": "werkzeuge/raeume/insitu.py: labor-skelettspiegel s4",
-    "schatten": "labor/skelettspiegel-schatten",
     "schattenVersatz": [
       -6,
       -3
-    ]
+    ],
+    "schatten": "labor/skelettspiegel-schatten"
   },
   "labor/skelettspiegel-schatten": {
     "datei": "labor/skelettspiegel-schatten.webp",
@@ -2451,11 +2451,11 @@
       0.4374
     ],
     "quelle": "werkzeuge/raeume/insitu.py: stall-rosette-bronze s3",
-    "schatten": "requisiten/rosette-bronze-schatten",
     "schattenVersatz": [
       -11,
       -7
-    ]
+    ],
+    "schatten": "requisiten/rosette-bronze-schatten"
   },
   "requisiten/rosette-bronze-schatten": {
     "datei": "requisiten/rosette-bronze-schatten.webp",
@@ -2511,11 +2511,11 @@
       0.4392
     ],
     "quelle": "werkzeuge/raeume/insitu.py: stall-rosette-silber s3",
-    "schatten": "requisiten/rosette-silber-schatten",
     "schattenVersatz": [
       -11,
       -7
-    ]
+    ],
+    "schatten": "requisiten/rosette-silber-schatten"
   },
   "requisiten/rosette-silber-schatten": {
     "datei": "requisiten/rosette-silber-schatten.webp",
@@ -2959,11 +2959,11 @@
       0.5416
     ],
     "quelle": "werkzeuge/raeume/insitu.py: stall-trog-beeren s5-gemeinsam",
-    "schatten": "stall/tuertrog-beeren-schatten",
     "schattenVersatz": [
       9,
       -1
-    ]
+    ],
+    "schatten": "stall/tuertrog-beeren-schatten"
   },
   "stall/tuertrog-beeren-schatten": {
     "datei": "stall/tuertrog-beeren-schatten.webp",
@@ -2989,11 +2989,11 @@
       0.5777
     ],
     "quelle": "werkzeuge/raeume/insitu.py: stall-trog-erz s4-gemeinsam",
-    "schatten": "stall/tuertrog-erz-schatten",
     "schattenVersatz": [
       10,
       -4
-    ]
+    ],
+    "schatten": "stall/tuertrog-erz-schatten"
   },
   "stall/tuertrog-erz-schatten": {
     "datei": "stall/tuertrog-erz-schatten.webp",
@@ -3019,11 +3019,11 @@
       0.595
     ],
     "quelle": "werkzeuge/raeume/insitu.py: stall-trog-fisch s4-gemeinsam",
-    "schatten": "stall/tuertrog-fisch-schatten",
     "schattenVersatz": [
       -5,
       14
-    ]
+    ],
+    "schatten": "stall/tuertrog-fisch-schatten"
   },
   "stall/tuertrog-fisch-schatten": {
     "datei": "stall/tuertrog-fisch-schatten.webp",
@@ -3049,11 +3049,11 @@
       0.5529
     ],
     "quelle": "werkzeuge/raeume/insitu.py: stall-trog-hammel s4-gemeinsam",
-    "schatten": "stall/tuertrog-hammel-schatten",
     "schattenVersatz": [
       2,
       -3
-    ]
+    ],
+    "schatten": "stall/tuertrog-hammel-schatten"
   },
   "stall/tuertrog-hammel-schatten": {
     "datei": "stall/tuertrog-hammel-schatten.webp",
@@ -3079,11 +3079,11 @@
       0.6188
     ],
     "quelle": "werkzeuge/raeume/insitu.py: stall-trog-kohle s4-gemeinsam",
-    "schatten": "stall/tuertrog-kohle-schatten",
     "schattenVersatz": [
       13,
       8
-    ]
+    ],
+    "schatten": "stall/tuertrog-kohle-schatten"
   },
   "stall/tuertrog-kohle-schatten": {
     "datei": "stall/tuertrog-kohle-schatten.webp",
@@ -3109,11 +3109,11 @@
       0.6593
     ],
     "quelle": "werkzeuge/raeume/insitu.py: stall-trog-leer s4-gemeinsam",
-    "schatten": "stall/tuertrog-leer-schatten",
     "schattenVersatz": [
       13,
       50
-    ]
+    ],
+    "schatten": "stall/tuertrog-leer-schatten"
   },
   "stall/tuertrog-leer-schatten": {
     "datei": "stall/tuertrog-leer-schatten.webp",

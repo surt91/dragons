@@ -49,8 +49,8 @@ HINTERGRUENDE: dict[str, tuple[str, float]] = {
     "kontor/kontor-2": ("kontor/kontor-2", 1.0),
     "kontor/kontor-3": ("kontor/kontor-3", 1.0),
     "stadt/stadt": ("stadt/markt", 1.0),
-    # Händlerhof in Drachenmaß (Drachenscheune mit hohem Tor, Rieke ≈ 230 px; 2026-11-08)
-    "haendlerhof/haendlerhof": ("haendlerhof/haendlerhof-drachenmass", 1.0),
+    # Händlerhof mit Koppel in Drachenmaß (Neuaufbau im Papierstil 2026-11-13: Gatter und Scheunentor ≈ 4,7–4,8 m)
+    "haendlerhof/haendlerhof": ("haendlerhof/haendlerhof-koppel", 1.0),
     "box/box-stall": ("box/box-1", 1.0),
     # Boxansicht im Bruthaus und auf der Sonnenwiese (Bearbeitungen der Stall-Box, 2026-11-07)
     "box/box-nest": ("box/box-nest", 1.0),

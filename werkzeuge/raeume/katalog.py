@@ -788,3 +788,35 @@ _add("haendlerhof-drachenmass-skizze", Bild(
     "twice as tall as a man and as wide as a small house, the barn wall rises up to the top edge of the picture. "
     + _STIL_AUSSEN, breite=2688, hoehe=928, referenzen=["skizze-haendlerhof-drachenmass"], seeds=[1, 2, 3],
     diff_max=999))
+
+# Händlerhof mit Koppel in Drachenmaß (Neuaufbau 2026-11-13, Arbeitspaket 4 der Papiertheater-Umsetzung): Gatter und
+# Scheunentor höher als der größte Drache, Zaun ≈ 2,4 m, Heuhaufen und Tränke in Drachenmaß (layout.HAENDLERHOF_KOPPEL).
+# Nur nach der Skizze. Keine Vergleiche mit Menschen im Prompt (Wörter ziehen Inhalte), kein Schild (Text).
+_HOF_KOPPEL = ("the sales paddock of a dragon dealer at the edge of a small medieval market town on a sunny summer "
+               "day, seen frontally like a theatre stage. Everything here is built for dragons, which are far bigger "
+               "than people. On the left the gable end of a huge weathered wooden dragon barn of faded, pale red-brown "
+               "vertical planks that rises beyond the top of the picture, with an enormous open dark gateway framed by "
+               "heavy timber, almost as tall as the picture, a little straw on its threshold. A very tall, sturdy "
+               "paddock fence of thick wooden posts and three heavy horizontal rails runs across the back of a wide "
+               "sandy paddock with trampled straw. On the right the fence has a huge open gate: two very tall square "
+               "timber gate posts joined high above by a heavy crossbeam near the top edge of the picture; one wide "
+               "gate wing of rails with a diagonal brace stands open, folded back against the fence on the left of "
+               "the gateway; a sandy track leads out through the gateway into the meadow. In front of the fence on the "
+               "left stand a tall rounded haystack and a long, high, rectangular stone water trough. Behind the fence "
+               "a green meadow and leafy trees. No signs, no lettering. The sandy ground in front is wide, open and "
+               "completely empty: no animals, no people. ")
+ZIELE["haendlerhof/haendlerhof-koppel"] = ("panorama", 0)
+_add("haendlerhof-koppel", Bild(
+    "haendlerhof/haendlerhof-koppel", _SKIZZE + _HOF_KOPPEL + _STIL_AUSSEN, breite=2688, hoehe=928,
+    referenzen=["skizze-haendlerhof-koppel"], seeds=[3, 4, 5, 6, 7, 8, 9, 10], diff_max=999))
+# v2: Die schwarze Toröffnung machte 13 % des Bilds dunkel (Helligkeit 160 statt ≈ 183 wie Box und umgezeichnete
+# Außenbilder; ohne Tor 179–184). Jetzt sieht man durch das Tor ins leere Innere der Scheune im Halbschatten.
+_HOF_KOPPEL_INNEN = _HOF_KOPPEL.replace(
+    "a little straw on its threshold.",
+    "a little straw on its threshold. Through the wide open gateway the empty inside of the barn is visible in soft, "
+    "light shade: a back wall of vertical planks, a crossbeam, two wooden posts and straw on the floor, drawn in "
+    "brown ink hatching with light washes, not black.")
+assert _HOF_KOPPEL_INNEN != _HOF_KOPPEL
+_add("haendlerhof-koppel-innen", Bild(
+    "haendlerhof/haendlerhof-koppel", _SKIZZE + _HOF_KOPPEL_INNEN + _STIL_AUSSEN, breite=2688, hoehe=928,
+    referenzen=["skizze-haendlerhof-koppel-innen"], seeds=[3, 4, 5, 6, 7, 8, 9, 10], diff_max=999))

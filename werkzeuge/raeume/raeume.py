@@ -18,7 +18,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from bausteine import EXPORT  # noqa: E402
-from layout import HAENDLERHOF_DRACHENMASS, MENSCH, STALL_FRONT_GEMESSEN, STALL_FRONT_MASSE, stall_front_anker  # noqa: E402
+from layout import HAENDLERHOF_KOPPEL, MENSCH, STALL_FRONT_GEMESSEN, STALL_FRONT_MASSE, stall_front_anker  # noqa: E402
 
 WELT = {
     "einheit": "Welteinheit (E) des Drachen-Renderers (rendereBild: massstab = Pixel je E)",
@@ -443,15 +443,16 @@ RAEUME["stall"] = {
 }
 
 # ================================================================ Händlerhof
-_HH = HAENDLERHOF_DRACHENMASS
+_HH = HAENDLERHOF_KOPPEL
 RAEUME["haendlerhof"] = {
     "titel": "Händlerhof",
     "kern": "stand.markt.angebot (2–4 Drachen), Händler-Fenster",
     "licht": LICHT["stadt"],
     "hintergruende": {"1": {
-        "bild": "haendlerhof/haendlerhof-drachenmass", "name": "Gehege der Drachenhändlerin (Drachenmaß)",
+        "bild": "haendlerhof/haendlerhof-koppel", "name": "Koppel der Drachenhändlerin (Drachenmaß, 2026-11-13)",
         "breite": 2607, "weltmassstab": 1.36, "drachen": "nah",
-        "bezug": f"Drachenmaß: Rieke ≈ {MENSCH} px (1,8 m), Scheunentor ≈ 4 m, Zaun ≈ 1,5 m",
+        "bezug": f"Drachenmaß: Rieke ≈ {MENSCH} px (1,75 m); an der Koppel ≈ 119 px/m: Scheunentor ≈ 4,8 m, "
+                 "Gatteröffnung ≈ 4,7 m, Zaun ≈ 2,5 m, Heu ≈ 2,5 m, Tränke ≈ 1 m",
         "anker": {
             **{f"platz-{i}": {"x": x, "y": y, "massstab": t, "ebene": 2, "art": "drache", "spiegeln": i % 2 == 0}
                for i, (x, y, t) in enumerate(_HH["plaetze"], start=1)},
@@ -460,12 +461,13 @@ RAEUME["haendlerhof"] = {
                            "figuren": ["haendlerin"]},
         },
         "masken": [],
-        "hotspots": [{"id": "scheune", "punkte": rechteck(50, 0, 1050, 620), "text": "Drachenscheune der Händlerin",
+        "hotspots": [{"id": "scheune", "punkte": rechteck(50, 0, 1005, 645), "text": "Drachenscheune der Händlerin",
                       "aktion": "haendler"},
                      {"id": "ausgang", "punkte": rechteck(0, 872, 2607, 900), "text": "Zurück auf den Markt",
                       "aktion": "stadt"}]}},
     "requisiten": {},
-    "hinweise": ["Angebotene Drachen: 1 und 3 vorn, 2 und 4 hinten am Zaun (Tiefe 0,9), jeder zweite gespiegelt."],
+    "hinweise": ["Angebotene Drachen: 1 und 3 vorn, 2 und 4 hinten vor Zaun, Tränke und Gatter (Tiefe 0,9), jeder "
+                 "zweite gespiegelt."],
 }
 
 # ================================================================ Boxansicht

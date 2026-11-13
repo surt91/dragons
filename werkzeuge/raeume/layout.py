@@ -172,6 +172,46 @@ HAENDLERHOF_DRACHENMASS = {
 }
 
 
+# ---------------------------------------------------------------- Händlerhof mit Koppel in Drachenmaß (2026-11-13)
+# Neuaufbau nach der Maßstabs-Durchsicht (prototypen/stilproben/massstab/README.md): Koppel, Gatter, Tränke und Heu
+# waren in Menschenmaß. Kamera und Bildaufbau bleiben (Scheune links, Rieke davor, Koppel rechts), nur die Maße
+# stimmen jetzt. Perspektive bewusst flach wie bisher (Theaterbühne): Horizont weit über dem Bild, Maßstab 1 auf der
+# Bezugszeile, Tiefe 0,9 an den hinteren Plätzen. Bühnenpixel je Meter in der Tiefe der Fußlinie y:
+#     px_je_meter(y) = MENSCH / 1,75 · (y − HORIZONT) / (BEZUG − HORIZONT)
+# An der Koppel (Fuß y 640) sind das ≈ 119 px/m, vorn bei Rieke (y 868) ≈ 142 px/m.
+# Größter Drache im Nahraum: aufrechter Wyvern 521 px vorn, an der Koppel ≈ 447 px. Gatteröffnung und Scheunentor
+# sind höher als der Wyvern selbst vorn.
+HAENDLERHOF_KOPPEL = {
+    "breite": 2600,
+    "horizont": -560, "bezug": 840,     # Perspektive (siehe oben)
+    "boden": 640,                       # Fuß von Scheune, Zaun und Gatter (hinterer Rand des Sandplatzes)
+    "scheune": (40, 0, 1000, 640),      # Giebelseite der Drachenscheune, reicht über den oberen Bildrand
+    "tor": (250, 60, 790, 640),         # Scheunentor offen: 540 × 580 px ≈ 4,5 × 4,85 m
+    "tor_rahmen": 30,
+    "zaun": (1000, 353, 2600, 640),     # Koppelzaun ≈ 2,4 m, drei Riegel
+    "riegel": (359, 449, 544),          # Oberkanten der Riegel (≈ 2,35 / 1,6 / 0,8 m)
+    "pfosten": (1000, 1330, 1660, 2550),
+    "gatter": (2020, 78, 2500, 640),    # lichte Öffnung 480 × 562 px ≈ 4,0 × 4,7 m
+    "gatter_pfosten": 50,
+    "gatter_balken": (1950, 40, 2570, 78),   # Torbalken über dem Gatter
+    "fluegel": (1730, 353, 1970, 640),  # linker Gatterflügel, offen an den Zaun geklappt
+    "heu": (1010, 355, 1260, 655),      # Heuhaufen ≈ 2,5 m hoch, vor dem Zaun
+    "traenke": (1320, 535, 1680, 655),  # steinerne Tränke ≈ 3 m lang, 1 m hoch
+    # Anker (gleich in daten/haendlerhof.ts): vorn wie bisher, hinten vor Zaun, Tränke und Gatter (Fuß 640–655)
+    "plaetze": [(1290, 818, 1.0), (1720, 700, 0.9), (2120, 836, 1.0), (2250, 704, 0.9)],
+    "haendlerin": (800, 868, 244),
+    # gemessen am gewählten Bild haendlerhof-koppel-innen-s9 (2607 × 900, Bühnenpixel)
+    "gemessen": {"scheune": (58, 0, 1005, 640), "tor": (265, 58, 800, 635), "gatter": (2018, 78, 2492, 640),
+                 "zaun_pfosten": (340, 640), "zaun_riegel_oben": 360, "heu": (1010, 358, 1265, 655),
+                 "traenke": (1320, 535, 1680, 655), "fluegel": (1728, 348, 1975, 640)},
+}
+
+
+def hof_px_je_meter(y: float, hh: dict = HAENDLERHOF_KOPPEL) -> float:
+    """Bühnenpixel je Meter in der Tiefe der Fußlinie y (Händlerhof mit Koppel)."""
+    return MENSCH / 1.75 * (y - hh["horizont"]) / (hh["bezug"] - hh["horizont"])
+
+
 # ---------------------------------------------------------------- Händlerhof (Nahraum beim Drachenhändler)
 
 HAENDLERHOF = {

@@ -310,9 +310,81 @@ def _haendlerhof_drachenmass() -> tuple[tuple[int, int], list, tuple[int, int]]:
     return _erzeugungsgroesse(B), f, (B, H)
 
 
+SCHEUNE, SCHEUNE_FUGE, WIESE, TRAENKE, WASSER = (172, 112, 92), (128, 80, 62), (130, 160, 90), (176, 168, 152), \
+    (150, 185, 205)
+INNEN, INNEN_FUGE = (150, 122, 92), (112, 88, 64)
+
+
+def _haendlerhof_koppel(innen: bool = False) -> tuple[tuple[int, int], list, tuple[int, int]]:
+    """Händlerhof mit Koppel in Drachenmaß (layout.HAENDLERHOF_KOPPEL): Scheunentor und Gatter höher als der größte
+    Drache, Koppelzaun ≈ 2,4 m, Heuhaufen und Tränke in Drachenmaß. Bildaufbau wie bisher. Das Scheunenrot ist
+    gedämpft (in der Probe aus Arbeitspaket 1 war es zu kräftig). `innen`: Durch das Tor sieht man das Innere der
+    Scheune im Halbschatten statt einer schwarzen Öffnung (die machte 13 % des Bilds dunkel)."""
+    from layout import HAENDLERHOF_KOPPEL as HH  # noqa: PLC0415
+    B, H = HH["breite"], 900
+    boden = HH["boden"]
+    f: list = [(HIMMEL, [(0, 0), (B, 0), (B, H), (0, H)])]
+    for x in range(900, B, 250):   # Baumkronen hinter der Koppel
+        f.append((BAUM, [(x, 400), (x + 50, 230), (x + 160, 190), (x + 250, 260), (x + 280, 470), (x, 470)]))
+    f.append((WIESE, [(0, 460), (B, 460), (B, boden), (0, boden)]))           # Wiese hinter dem Zaun
+    f.append((SAND, [(0, boden), (B, boden), (B, H), (0, H)]))                # Sandplatz der Koppel
+    # Zaun: Riegel, Pfosten
+    zx0, zy0, zx1, zy1 = HH["zaun"]
+    for y in HH["riegel"]:
+        f.append((HOLZ, [(zx0, y), (zx1, y), (zx1, y + 24), (zx0, y + 24)]))
+    for x in HH["pfosten"]:
+        f.append((HOLZ_DUNKEL, [(x, zy0 - 12), (x + 36, zy0 - 12), (x + 36, zy1), (x, zy1)]))
+    # Gatter: offene Öffnung zwischen zwei hohen Pfosten mit Torbalken, linker Flügel an den Zaun geklappt
+    gx0, gy0, gx1, gy1 = HH["gatter"]
+    p = HH["gatter_pfosten"]
+    f.append((WIESE, [(gx0, zy0 - 12), (gx1, zy0 - 12), (gx1, gy1), (gx0, gy1)]))   # keine Riegel in der Öffnung
+    f.append((SAND, [(gx0 + 20, gy1 - 6), (gx1 - 20, gy1 - 6), (gx1 - 60, 470), (gx0 + 60, 470)]))   # Weg hinaus
+    fx0, fy0, fx1, fy1 = HH["fluegel"]
+    f.append((HOLZ_HELL, [(fx0, fy0), (fx0 + 20, fy0), (fx0 + 20, fy1), (fx0, fy1)]))
+    f.append((HOLZ_HELL, [(fx1 - 20, fy0), (fx1, fy0), (fx1, fy1), (fx1 - 20, fy1)]))
+    for y in (fy0 + 10, (fy0 + fy1) // 2, fy1 - 40):
+        f.append((HOLZ_HELL, [(fx0, y), (fx1, y), (fx1, y + 22), (fx0, y + 22)]))
+    f.append((HOLZ_HELL, [(fx0, fy1 - 30), (fx0 + 26, fy1 - 30), (fx1, fy0 + 30), (fx1 - 26, fy0 + 30)]))   # Strebe
+    for x0 in (gx0 - p, gx1):
+        f.append((HOLZ_DUNKEL, [(x0, gy0 - 30), (x0 + p, gy0 - 30), (x0 + p, gy1), (x0, gy1)]))
+    bx0, by0, bx1, by1 = HH["gatter_balken"]
+    f.append((HOLZ_DUNKEL, [(bx0, by0), (bx1, by0), (bx1, by1), (bx0, by1)]))
+    # Heuhaufen und Tränke vor dem Zaun
+    hx0, hy0, hx1, hy1 = HH["heu"]
+    f.append((STROH, [(hx0, hy1), *[((hx0 + hx1) / 2 - (hx1 - hx0) / 2 * math.cos(a / 16 * math.pi),
+                                     hy1 - 0.25 * (hy1 - hy0) - 0.75 * (hy1 - hy0) * math.sin(a / 16 * math.pi))
+                                    for a in range(17)], (hx1, hy1)]))
+    tx0, ty0, tx1, ty1 = HH["traenke"]
+    f.append((TRAENKE, [(tx0, ty0), (tx1, ty0), (tx1, ty1), (tx0, ty1)]))
+    f.append((WASSER, [(tx0 + 14, ty0 + 6), (tx1 - 14, ty0 + 6), (tx1 - 14, ty0 + 22), (tx0 + 14, ty0 + 22)]))
+    f.append((STEIN_DUNKEL, [(tx0, ty0 + 30), (tx1, ty0 + 30), (tx1, ty0 + 34), (tx0, ty0 + 34)]))
+    # Drachenscheune: Giebelseite aus gedämpft roten Brettern, Tor mit schwerem Rahmen
+    sx0, sy0, sx1, sy1 = HH["scheune"]
+    f.append((SCHEUNE, [(sx0, sy0), (sx1, sy0), (sx1, sy1), (sx0, sy1)]))
+    for x in range(sx0, sx1, 48):
+        f.append((SCHEUNE_FUGE, [(x, sy0), (x + 5, sy0), (x + 5, sy1), (x, sy1)]))
+    tx0, ty0, tx1, ty1 = HH["tor"]
+    r = HH["tor_rahmen"]
+    f.append((HOLZ_DUNKEL, [(tx0 - r, ty0 - r), (tx1 + r, ty0 - r), (tx1 + r, ty1), (tx0 - r, ty1)]))
+    if innen:   # Rückwand aus Brettern, Querbalken, zwei Pfosten, Stroh auf dem Boden – im Halbschatten
+        f.append((INNEN, [(tx0, ty0), (tx1, ty0), (tx1, ty1), (tx0, ty1)]))
+        for x in range(tx0 + 30, tx1, 60):
+            f.append((INNEN_FUGE, [(x, ty0), (x + 4, ty0), (x + 4, ty1 - 90), (x, ty1 - 90)]))
+        f.append((INNEN_FUGE, [(tx0, ty0 + 150), (tx1, ty0 + 150), (tx1, ty0 + 172), (tx0, ty0 + 172)]))
+        for x in (tx0 + 150, tx1 - 170):
+            f.append((INNEN_FUGE, [(x, ty0), (x + 26, ty0), (x + 26, ty1 - 80), (x, ty1 - 80)]))
+        f.append((STROH, [(tx0, ty1 - 90), (tx1, ty1 - 90), (tx1, ty1), (tx0, ty1)]))
+    else:
+        f.append((NISCHE, [(tx0, ty0), (tx1, ty0), (tx1, ty1), (tx0, ty1)]))
+    f.append((STROH, [(tx0, ty1 - 14), (tx1, ty1 - 14), (tx1 + 20, ty1 + 4), (tx0 - 20, ty1 + 4)]))   # Stroh an der Schwelle
+    return _erzeugungsgroesse(B), f, (B, H)
+
+
 for _s in (1, 2, 3):
     SKIZZEN[f"stall-front-{_s}"] = _stall_front(_s)
 SKIZZEN["haendlerhof-drachenmass"] = _haendlerhof_drachenmass()
+SKIZZEN["haendlerhof-koppel"] = _haendlerhof_koppel()
+SKIZZEN["haendlerhof-koppel-innen"] = _haendlerhof_koppel(innen=True)
 
 for _s in (1, 2, 3):
     SKIZZEN[f"stall-breit-{_s}"] = _stall_breit(_s)

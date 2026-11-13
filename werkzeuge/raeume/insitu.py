@@ -338,7 +338,8 @@ def kleine_loecher_fuellen(maske: np.ndarray, groesse: int = 150) -> np.ndarray:
     return maske | np.isin(lab, [i + 1 for i, f in enumerate(flaechen) if f <= grenze])
 
 
-def bewerten(info: dict, anker: dict, soll_h: int, drift_max: float = 8) -> tuple[bool, str]:
+def bewerten(info: dict, anker: dict, soll_h: int, drift_max: float = 8, massstab_max: float = 1.28,
+             massstab_min: float = 0.72) -> tuple[bool, str]:
     """Nieten-Filter: Gerät da, am richtigen Ort, Maßstab passt, wenig Drift, Maske nicht abgeschnitten."""
     if not info.get("ok"):
         return False, info.get("grund", "")
@@ -353,7 +354,7 @@ def bewerten(info: dict, anker: dict, soll_h: int, drift_max: float = 8) -> tupl
         return False, f"Mitte {info['mitte_abstand']:+d} px neben dem Anker"
     verhaeltnis = (anker["y"] - info["oben"]) / soll_h
     info["massstab_ist"] = round(verhaeltnis, 2)
-    if not 0.72 <= verhaeltnis <= 1.28:
+    if not massstab_min <= verhaeltnis <= massstab_max:
         return False, f"Maßstab {verhaeltnis:.2f} der Sollhöhe"
     if info["drift_ring"] > drift_max:
         return False, f"starke Drift um das Rechteck ({info['drift_ring']:.1f})"
@@ -544,8 +545,15 @@ MARKE_APP = ("Image 1 shows {raum} with a red rectangular frame drawn on it. Dra
 INHALT_APP = ("Change only the {was} in this picture: {wie} Keep its shape, size and position and everything else in "
               "the picture exactly unchanged; no shadows are added. " + VERWEIS)
 KEY_APP = ("Keep the {was} exactly as it is, with all its parts and colours. Paint everything else in the picture "
-           "– the background, the walls, the floor and everything around it – in one flat, uniform pure green colour "
-           "(#00FF00) without any texture, lines or shading. Nothing else changes.")
+           "– the background, the walls, the floor and everything around it – in one flat, uniform pure {farbe} "
+           "without any texture, lines or shading. Nothing else changes.")
+# Schlüsselfarbe je Auftrag (`schluessel`): Grün, für grüne Gegenstände Magenta
+SCHLUESSEL = {"gruen": ("green colour (#00FF00)", 1), "magenta": ("magenta colour (#FF00FF)", -1)}
+
+
+def _key_datei(name: str, seed: int | str) -> str:
+    farbe = _wurzel_auftrag(name).get("schluessel", "gruen")
+    return f"s{seed}-key.png" if farbe == "gruen" else f"s{seed}-key-{farbe}.png"
 KEIN_TEXT = " It carries no letters, numbers, symbols or writing of any kind."
 
 _STALL = ("the front of a wooden dragon stable: tall dark door openings above wooden half doors, oak posts and "
@@ -558,8 +566,12 @@ _BOX = ("the inside of a big wooden stable box for a dragon: plank walls, a smal
         "wall, a shelf on the left wall and deep straw on the floor")
 _HOF = ("a hand-coloured map-like view of a green meadow seen from high above at an angle, with a winding dirt path, "
         "fir forests and single trees")
-_TOR = ("In the middle of its front long side is a very large double barn gate, wide and so tall that it reaches more "
-        "than half of the wall height up into the roof, big enough for a dragon to walk through.")
+_TOR = ("The gable end facing us is almost entirely one huge open double barn gate for dragons: the opening starts on "
+        "the ground and reaches up into the gable to just below the roof ridge, much taller than the side walls, and "
+        "it is nearly as wide as the whole gable end; the two gate leaves stand wide open, and inside it is dark.")
+# 2026-11-13: Mit dem ersten Satz („reaches more than half of the wall height up into the roof“) war das Tor auf der
+# Übersicht 78–97 px hoch (Ziel ≥ 110 px, Glutdrache dort ≈ 105 px).
+# Mit dem neuen Satz im alten Rahmen (300 × 220) ≈ 80 px; deshalb sind die Rahmen jetzt gut ein Drittel größer.
 _TROG = ("a sturdy open feeding trough of thick oak boards bound with dark iron bands that hangs on the outside of "
          "the half door from two short iron hooks over the top edge of the door. Its top rim stands a little above "
          "the top edge of the door; its plain front board faces us, and above it a thin strip of the inside and "
@@ -618,7 +630,7 @@ AUFTRAEGE: dict[str, dict] = {
     # ---- Labor: Geräte auf den Tischen und am Boden der Laborkammer (Anker von LABOR_1, Breite nach dem Bild); sie
     # werden als allgemeine Sprites labor/<gerät> geliefert und stehen so auch in Werkstatt, Turmlabor und Schaufenster
     **{f"labor-{g}": {"hg": "labor/labor-1", "rahmen": r, "zoom": z, "raum": _LABOR, "was": w, "desc": d + KEIN_TEXT,
-                      **({"kurz": k} if k else {})}
+                      **({"kurz": k} if k else {}), **({"schluessel": "magenta"} if g == "abakus" else {})}
        for g, r, z, w, d, k in (
         ("pigmentprisma", (526, 352, 604, 482), 2, "a colour prism on a stand",
          "a tall triangular glass prism held upright in a small brass stand on a round wooden foot, standing on the "
@@ -652,9 +664,9 @@ AUFTRAEGE: dict[str, dict] = {
                           "desc": ("two sealed paper letters lying flat on the desk top, one slightly askew on the "
                                    "other, each closed with a red wax seal; seen from the same height as the desk."
                                    + KEIN_TEXT)},
-    "kontor-post-mittel": {"basis": "kontor-post-wenig", "was": "letters on the desk", "kurz": "pile of letters",
+    "kontor-post-mittel": {"basis": "kontor-post-wenig", "was": "letters on the desk", "kurz": "pile of letters", "hoeher": 2,
                            "wie": "there is now a small pile of five sealed letters lying flat on top of each other."},
-    "kontor-post-viel": {"basis": "kontor-post-wenig", "was": "letters on the desk", "kurz": "pile of letters",
+    "kontor-post-viel": {"basis": "kontor-post-wenig", "was": "letters on the desk", "kurz": "pile of letters", "hoeher": 3,
                          "wie": "there is now a tall untidy pile of many sealed letters and envelopes lying flat on "
                                 "top of each other, about three times as high."},
     "kontor-zuchtbuch": {"hg": "kontor/kontor-1", "rahmen": (928, 458, 1072, 500), "zoom": 2, "raum": _KONTOR,
@@ -690,18 +702,25 @@ AUFTRAEGE: dict[str, dict] = {
          "a round pleated ribbon rosette in pale silver-grey satin with two ribbon tails, propped upright on a "
          "small wooden stand on the shelf."),
     )},
+    # Messing (Regionalliga) und Zinn (Dorfliga) eigens gezeichnet: Als Bearbeitung des goldenen Pokals blieb die Krone
+    **{f"kontor-trophaee-{k}": {"hg": "kontor/kontor-1", "rahmen": (1354, 130, 1412, 222), "zoom": 3,
+                                "raum": _KONTOR, "was": w, "kurz": "trophy", "desc": d + KEIN_TEXT}
+       for k, w, d in (
+        ("schau-messing", "a brass show trophy",
+         "a plain brass goblet trophy with two handles and no lid, a red and blue ribbon band around its stem, on a "
+         "square dark wooden base, standing on the shelf; no crown."),
+        ("schau-zinn", "a small pewter show trophy",  # bewusst kleiner (massstab_min unten)
+         "a small plain goblet of dull grey pewter with two handles and no lid, on a square light wooden base, "
+         "standing on the shelf; no crown, no ribbon."),
+        ("rennen-messing", "a brass racing trophy",
+         "a brass statuette of a small winged dragon with spread wings on a slender column, a red and blue band "
+         "around the column, on a square dark wooden base, standing on the shelf; no crown."),
+        ("rennen-zinn", "a small pewter racing trophy",
+         "a small statuette of dull grey pewter showing a little winged dragon with spread wings on a short column, "
+         "on a square light wooden base, standing on the shelf; no crown, no ribbon."),
+    )},
     **{f"kontor-trophaee-{k}": {"basis": b_, "was": w, "kurz": "trophy", "wie": wie}
        for k, b_, w, wie in (
-        ("schau-messing", "kontor-trophaee-schau-gold", "goblet trophy",
-         "it is now made of plain brass instead of gilded, without the crown, with a red and blue band around its "
-         "base instead of the bow."),
-        ("schau-zinn", "kontor-trophaee-schau-gold", "goblet trophy",
-         "it is now made of dull grey pewter instead of gold, without the crown, on a plain light wooden base."),
-        ("rennen-messing", "kontor-trophaee-rennen-gold", "racing trophy",
-         "it is now made of plain brass instead of gilded, without the crown, with a red and blue band around the "
-         "base."),
-        ("rennen-zinn", "kontor-trophaee-rennen-gold", "racing trophy",
-         "it is now made of dull grey pewter instead of gold, without the crown, on a plain light wooden base."),
         ("rosette-bronze", "kontor-trophaee-rosette-silber", "rosette",
          "its ribbons and centre are now warm bronze-brown satin instead of silver."),
     )},
@@ -764,14 +783,14 @@ AUFTRAEGE: dict[str, dict] = {
     **{f"hof-stall-{s}": {"hg": "hof/hof-sommer", "rahmen": r, "zoom": 1.5, "raum": _HOF, "was": w, "kurz": k,
                           "desc": d + " " + _TOR}
        for s, r, w, k, d in (
-        (1, (880, 393, 1180, 613), "a wooden dragon stable", "stable building",
+        (1, (840, 333, 1220, 613), "a wooden dragon stable", "stable building",
          "a long simple barn of dark weathered wooden boards with a steep shingled roof, standing on the meadow, "
          "seen from above at the same angle as the landscape."),
-        (2, (858, 371, 1200, 613), "a half-timbered dragon stable", "stable building",
+        (2, (830, 313, 1230, 613), "a half-timbered dragon stable", "stable building",
          "a long half-timbered stable with white plaster panels between dark oak beams, a stone base and a steep "
          "tiled roof with a small roof turret, standing on the meadow, seen from above at the same angle as the "
          "landscape."),
-        (3, (832, 345, 1226, 613), "a stone dragon stable", "stable building",
+        (3, (815, 293, 1245, 613), "a stone dragon stable", "stable building",
          "a long, grand stable of pale dressed stone with buttresses, a slate roof with two small turrets and blue "
          "pennants, standing on the meadow, seen from above at the same angle as the landscape."),
     )},
@@ -796,6 +815,9 @@ AUFTRAEGE: dict[str, dict] = {
                          "desc": ("a low, flat bed of loose golden straw lying on the floor of the aisle, much wider "
                                   "than high, with a few loose stalks at its edges.")},
 }
+
+
+AUFTRAEGE["kontor-trophaee-schau-zinn"]["massstab_min"] = 0.6   # Dorfpokal bewusst klein
 
 
 def app_auftraege(muster: list[str]) -> list[str]:
@@ -891,13 +913,14 @@ def app_erzeugen(namen: list[str], seeds: tuple[int, ...], neu: bool) -> None:
                 ensure_ascii=False, indent=2) + "\n")
             print(f"{name} s{seed}: {dauer:.0f} s", flush=True)
         for seed in seeds:
-            if (o / f"s{seed}.png").exists() and (neu or not (o / f"s{seed}-key.png").exists()):
+            if (o / f"s{seed}.png").exists() and (neu or not (o / _key_datei(name, seed)).exists()):
                 _key_erzeugen(name, seed)
 
 
 def _key_ausschnitt(name: str) -> tuple[int, int, int, int]:
     """Ausschnitt (Fensterkoordinaten, 16:9) um den Zielrahmen für das Freistellen."""
     x0, y0, x1, y1 = _rahmen_fenster(name)
+    y0 = y1 - (y1 - y0) * AUFTRAEGE[name].get("hoeher", 1)
     w = max(x1 - x0, (y1 - y0) * 16 / 9) * 1.7
     w = min(w, BUEHNE[0])
     h = w * 9 / 16
@@ -916,10 +939,12 @@ def _key_erzeugen(name: str, seed: int) -> None:
     fenster = buehne_bild(Image.open(o / f"s{seed}.png"))
     box = _key_ausschnitt(name)
     fenster.crop(box).resize(ARBEIT, Image.LANCZOS).save(o / f"s{seed}-keyref.png")
-    prompt = KEY_APP.format(was=a.get("kurz") or a["was"].removeprefix("a ").removeprefix("an "))
+    farbe = _wurzel_auftrag(name).get("schluessel", "gruen")
+    prompt = KEY_APP.format(was=a.get("kurz") or a["was"].removeprefix("a ").removeprefix("an "),
+                            farbe=SCHLUESSEL[farbe][0])
     for versuch in range(4):
         try:
-            qwen.erzeugen(prompt, o / f"s{seed}-key.png", breite=ARBEIT[0], hoehe=ARBEIT[1], seed=3, turbo=True,
+            qwen.erzeugen(prompt, o / _key_datei(name, seed), breite=ARBEIT[0], hoehe=ARBEIT[1], seed=3, turbo=True,
                           referenzen=[o / f"s{seed}-keyref.png"])
             break
         except Exception as fehler:  # noqa: BLE001
@@ -936,13 +961,16 @@ def _key_erzeugen(name: str, seed: int) -> None:
 def _key_maske(name: str, stem: str, registrierung: dict) -> np.ndarray | None:
     """Alpha (0–1, Fensterkoordinaten, gerichtet wie das In-situ-Bild) aus dem grünen Schlüsselbild."""
     o = APP_ORDNER / name
-    if not (o / f"{stem}-key.png").exists():
+    datei = _key_datei(name, stem[1:])
+    if not (o / datei).exists():
         return None
     meta = json.loads((o / f"{stem}.json").read_text())
     x0, y0, x1, y1 = meta.get("freistellen", {}).get("ausschnitt") or _key_ausschnitt(name)
-    k = np.asarray(Image.open(o / f"{stem}-key.png").convert("RGB").resize((x1 - x0, y1 - y0), Image.LANCZOS),
-                   np.float32)
-    gruen = k[..., 1] - np.maximum(k[..., 0], k[..., 2])
+    k = np.asarray(Image.open(o / datei).convert("RGB").resize((x1 - x0, y1 - y0), Image.LANCZOS), np.float32)
+    if "magenta" in datei:
+        gruen = np.minimum(k[..., 0], k[..., 2]) - k[..., 1]
+    else:
+        gruen = k[..., 1] - np.maximum(k[..., 0], k[..., 2])
     a = np.clip((90 - gruen) / 60, 0, 1)
     voll = np.zeros((BUEHNE[1], BUEHNE[0]), np.float32)
     voll[y0:y1, x0:x1] = a
@@ -968,26 +996,36 @@ def _mit_key(info: dict, key: np.ndarray, e: np.ndarray, o: np.ndarray) -> dict:
             if iou > beste:
                 beste, versatz = iou, (dx, dy)
     teil = np.roll(np.roll(teil, versatz[1], axis=0), versatz[0], axis=1)
-    nah = ndimage.binary_dilation(info["_maske"] | obj, scheibe(14))
+    # Umgebung des Gegenstands laut Differenzmaske, ohne deren Löcher (wo der Gegenstand zufällig wie das Original
+    # aussieht, z. B. ein leeres Kalenderblatt über einem hellen Kalender)
+    nah = ndimage.binary_dilation(ndimage.binary_fill_holes(info["_maske"] | obj), scheibe(14))
     fest = (teil > 0.5) & nah
     lab, n = ndimage.label(fest)
     if n:
         fl = ndimage.sum(fest, lab, range(1, n + 1))
         fest = np.isin(lab, [i + 1 for i, f in enumerate(fl) if f >= 0.02 * fl.max()])
-    fest = ndimage.binary_fill_holes(fest)
+    # nur kleine Löcher füllen: Lücken zwischen Teilen (Stäbe des Abakus) hat das Grün schon als Hintergrund markiert
+    fest = kleine_loecher_fuellen(fest, groesse=60)
+    # Saum: Am Rand der grünen Maske bleibt oft ein Streifen Wand stehen (heller Rand um den Gegenstand). Randpixel,
+    # die im In-situ-Bild unverändert den Hintergrund zeigen, gehören nicht zum Gegenstand.
+    weich = lambda a: np.stack([ndimage.gaussian_filter(a[..., k], 1.0) for k in range(3)], axis=2)  # noqa: E731
+    gleich = np.abs(weich(e[y0:y1, x0:x1]) - weich(o[y0:y1, x0:x1])).max(axis=2) < 22
+    band = fest & ~ndimage.binary_erosion(fest, scheibe(5))
+    fest = fest & ~(band & gleich)
+    fest = ndimage.binary_opening(fest, scheibe(1))
     alpha = np.where(ndimage.binary_dilation(fest, scheibe(1)), teil, 0) * ndimage.binary_dilation(fest, scheibe(2))
     alpha = np.clip(alpha, 0, 1)
     bb = Image.fromarray((alpha > 0.02).astype(np.uint8) * 255).getbbox()
     if bb is None:
         return info
-    # Farben wie oben über den Ring um das Rechteck an das Original angleichen
+    # Farbstich über den Ring um das Rechteck ausgleichen – nur als kleine Verschiebung je Kanal: Eine lineare
+    # Anpassung an eine einfarbige Wand verzerrte dunkle Farben des Gegenstands (dunkles Holz wurde hellbraun)
     ring = np.zeros(o.shape[:2], bool)
     ring[max(0, y0 - 70):y1 + 70, max(0, x0 - 70):x1 + 70] = True
     ring[y0:y1, x0:x1] = False
     rgb = e[y0:y1, x0:x1].copy()
     for kanal in range(3):
-        a_, b_ = np.polyfit(e[..., kanal][ring], o[..., kanal][ring], 1)
-        rgb[..., kanal] = rgb[..., kanal] * a_ + b_
+        rgb[..., kanal] += float(np.clip(np.median(o[..., kanal][ring]) - np.median(e[..., kanal][ring]), -12, 12))
     rgba = np.dstack([rgb.clip(0, 255).astype(np.uint8), (alpha * 255).astype(np.uint8)])
     info = dict(info)
     info["randberuehrung"] = 0.0
@@ -1033,15 +1071,18 @@ def app_ausschneiden(namen: list[str]) -> None:
             e = buehne(Image.open(roh))
             e, registrierung = registrieren(orig, e, (round(x0), round(y0), round(x1), round(y1)))
             Image.fromarray(e.clip(0, 255).astype(np.uint8)).save(o / f"{roh.stem}-fenster.png")
-            rel = rechteck_um(anker, round(b), round(h))
-            info = ausschneiden_eins(orig, e, anker, rel, 0.55 * b * h, (b, h))
+            # Bearbeitungen, die höher werden als die Basis (Poststapel), schneiden höher aus (`hoeher`)
+            rel = rechteck_um(anker, round(b * a.get("hoeher", 1) ** 0.5), round(h * a.get("hoeher", 1)))
+            info = ausschneiden_eins(orig, e, anker, rel, 0.55 * b * h, (b, h * a.get("hoeher", 1)))
             key = _key_maske(name, roh.stem, registrierung) if info.get("ok") else None
             if key is not None:
                 info = _mit_key(info, key, e, orig)
             if basis is None:
                 # Mit Grün freigestellt zählt die Umgebung nicht (neu getönte Wand, gemalter Schatten): Rand und Drift
                 # nur noch grob; die Farben gleicht der Ring um den Rahmen aus
-                ok, urteil = bewerten(info, anker, round(h), drift_max=25 if key is not None else 11)
+                ok, urteil = bewerten(info, anker, round(h), drift_max=40 if key is not None else 11,
+                                     massstab_max=1.6 if key is not None else 1.28,
+                                     massstab_min=a.get("massstab_min", 0.72))
             else:
                 ok, urteil = (info.get("ok", False), "ok" if info.get("ok") else info.get("grund", ""))
             streifen.append(diagnose(orig, e, info, f"{name} {roh.stem}", urteil))
@@ -1166,7 +1207,7 @@ def schatten_liefern(angaben: list[str], licht: str) -> None:
     _manifest_eintraege([a.partition("@")[0] for a in angaben], versaetze, quellen)
 
 
-def app_teilen(angabe: str, ab: int, teil: str = "rand") -> None:
+def app_teilen(angabe: str, ab: int, teil: str = "rand", ellipse: tuple[float, ...] | None = None) -> None:
     """Vordere Ebene eines Gegenstands, um den ein Drache greift (Trog an der Boxtür): dieselbe Objekt-Ebene, aber nur
     ab Zeile `ab` (Bildpixel; Oberkante des vorderen Rands). Deckungsgleich mit dem Ganzen; Ergebnis <stem>-rand.webp
     mit eigener Herkunft. Der ganze Gegenstand steht hinter dem Drachen, der Rand davor."""
@@ -1174,6 +1215,12 @@ def app_teilen(angabe: str, ab: int, teil: str = "rand") -> None:
     o = APP_ORDNER / name
     bild = np.asarray(Image.open(o / f"{stem}.webp").convert("RGBA")).copy()
     bild[:ab, :, 3] = 0
+    if ellipse:
+        # Mulde (z. B. eines Nests) als Ellipse cx, cy, a, b: Der vordere Rand ist, was unter ihr und außerhalb liegt
+        cx, cy, ea, eb = ellipse
+        yy, xx = np.mgrid[0:bild.shape[0], 0:bild.shape[1]]
+        innen = ((xx - cx) / ea) ** 2 + ((yy - cy) / eb) ** 2 < 1
+        bild[innen | (yy < cy), 3] = 0
     Image.fromarray(bild).save(o / f"{stem}-{teil}.webp", quality=92, alpha_quality=95, method=6)
     meta = json.loads((o / f"{stem}.json").read_text())
     meta["teil"] = {"art": "vorderer Rand" if teil == "rand" else "oben beschnitten (Reste des Hintergrunds)",
@@ -1251,7 +1298,8 @@ if __name__ == "__main__":
     elif befehl == "app-liefern":
         app_liefern(rest, _opt("licht") or "papier", "--trotzdem" in sys.argv)
     elif befehl == "app-teilen":
-        app_teilen(rest[0], int(_opt("ab") or 0), _opt("teil") or "rand")
+        app_teilen(rest[0], int(_opt("ab") or 0), _opt("teil") or "rand",
+                   tuple(float(v) for v in _opt("ellipse").split(",")) if _opt("ellipse") else None)
     elif befehl == "app-gemeinsam":
         app_gemeinsam(rest, _opt("vorn") or rest[0], int(_opt("ab") or 0))
     elif befehl == "schatten":

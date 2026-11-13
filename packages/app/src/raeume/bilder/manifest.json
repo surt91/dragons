@@ -2588,7 +2588,7 @@
     "art": "hintergrund",
     "breite": 2607,
     "hoehe": 900,
-    "quelle": "werkzeuge/raeume: markt-ohne-schrift-s1"
+    "quelle": "werkzeuge/raeume/umzeichnen.py: stadt/stadt c-s3-haendler-s3"
   },
   "stall/namensschild": {
     "datei": "stall/namensschild.webp",

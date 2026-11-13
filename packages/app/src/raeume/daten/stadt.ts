@@ -8,6 +8,10 @@
  * `feinmechaniker`, `gesindeboerse`, `anschlagbrett`, `weg` (zurück zum Gestüt). Das Gehege bleibt auf der Übersicht leer:
  * Winzige Drachen zeigt die Stadt nicht (raumansichten.md, „Darstellung der Drachen im Raum“).
  *
+ * Abschnitt Drachenhändler (x 0–745) in Drachenmaß neu aufgebaut (2026-11-13, `layout.STADT_HAENDLER`,
+ * `werkzeuge/raeume/stadt_haendler.py`), der Rest umgezeichnet (Fassung c). Gemessen an der Scheune (Fuß y 600,
+ * ≈ 89 px/m): Toröffnung 366 × 405 px ≈ 4,1 × 4,6 m, Wand bis zur Traufe ≈ 5,1 m; Gehegezaun vorn ≈ 2 m.
+ *
  * Weltmaßstab 0,33 statt 0,42 der Platzhalter-Skizze: Gemessen an der Bank der Gesindebörse (1,8 m = 170 px) und am
  * Anschlagbrett zeigt das Panorama den ganzen Platz aus größerer Entfernung; Menschen stehen ≈ 165 px hoch.
  */
@@ -36,8 +40,8 @@ export const STADT: Variante = {
   },
   masken: [],
   flaechen: {
-    drachenhaendler: [[160, 150], [735, 150], [735, 590], [690, 590], [160, 610]],
-    gehege: [[0, 625], [160, 610], [690, 590], [690, 640], [505, 845], [0, 850]],
+    drachenhaendler: [[10, 0], [720, 0], [720, 600], [10, 600]],
+    gehege: [[0, 600], [705, 600], [705, 640], [495, 838], [0, 840]],
     feinmechaniker: [[735, 170], [1125, 170], [1125, 640], [735, 640]],
     gesindeboerse: [[1125, 80], [1545, 80], [1545, 662], [1125, 662]],
     anschlagbrett: [[1548, 448], [1822, 448], [1822, 705], [1548, 705]],

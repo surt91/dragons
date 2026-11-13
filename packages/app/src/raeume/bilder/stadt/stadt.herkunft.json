@@ -1,0 +1,97 @@
+{
+  "art": "umgezeichnet",
+  "schluessel": "stadt/stadt",
+  "fassung": "c",
+  "jahreszeit": "sommer",
+  "seed": 3,
+  "vorlage": "packages/app/src/raeume/bilder/stadt/stadt.webp",
+  "vorlage_blob": "14c8eaa97049501eff7257aa4e4f969cbb5d6018",
+  "vorlage_aufgehellt": false,
+  "vorlage_groesse": [
+    2607,
+    900
+  ],
+  "arbeitsgroesse": [
+    2688,
+    928
+  ],
+  "stil": "papier-federaquarell",
+  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+  "werkzeug": "werkzeuge/raeume/umzeichnen.py",
+  "prompt": "Redraw this picture in a completely different technique. A hand-coloured pen drawing like a naturalist's study, filling the whole image from edge to edge: firm, lively line work in warm brown ink with fine parallel hatching in the shadows, washed over with transparent watercolour in natural colours so that the ink lines show through everywhere, on cream paper that is left open for the lights. Everything is washed in clear, light watercolour colours – meadows in fresh light green, trees in soft greens, earth and paths in warm ochre, roofs, walls and wood in their natural colours, the sky a very pale blue wash – bright and airy with the paper showing through, no dark areas, no opaque paint, no smooth digital shading, no painted light effects, no white borders or white outlines around anything. Keep exactly the same scene, composition, viewpoint, objects and proportions as in the picture, every object stays at exactly the same place and size; only the technique changes.",
+  "dauer": 16.3,
+  "urteil": "ansehen",
+  "teilneubau": {
+    "werkzeug": "werkzeuge/raeume/stadt_haendler.py",
+    "abschnitt": [
+      0,
+      993
+    ],
+    "blende": [
+      690,
+      745
+    ],
+    "versatz": [
+      -4,
+      2
+    ],
+    "quelle": {
+      "stem": "papier/stadt-haendler-s3",
+      "seed": 3,
+      "breite": 1024,
+      "hoehe": 928,
+      "referenzen": [
+        "skizze-stadt-haendler"
+      ],
+      "stil": "papier-federaquarell",
+      "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+      "prompt": "Turn this rough blockout sketch into a detailed drawing with exactly the same layout and proportions: the left end of the market square of a small medieval town on a sunny summer day, seen frontally. On the left the gable end of a huge weathered dragon barn of faded, pale red-brown vertical planks with a dark shingle roof, its gable rising beyond the top of the picture, with an enormous open gateway framed by heavy timber; through the gateway the empty inside of the barn is visible in soft, light shade with straw on the floor, drawn in brown ink hatching with light washes, not black. In front of the barn a very tall, sturdy paddock fence of thick wooden posts and three heavy rails encloses a sandy paddock. On the right keep the half-timbered workshop with its shop window, the trees and the cobblestone square exactly as they are. No animals, no people, no signs, no lettering. A hand-coloured pen drawing like a naturalist's study, filling the whole image from edge to edge: firm, lively line work in warm brown ink with fine parallel hatching in the shadows, washed over with transparent watercolour in natural colours so that the ink lines show through everywhere, on cream paper that is left open for the lights. Everything is washed in clear, light watercolour colours – meadows in fresh light green, trees in soft greens, earth and paths in warm ochre, roofs, walls and wood in their natural colours, the sky a very pale blue wash – bright and airy with the paper showing through, no dark areas, no opaque paint, no smooth digital shading, no painted light effects, no white borders or white outlines around anything."
+    }
+  },
+  "stem": "c-s3-haendler-s3",
+  "messung": {
+    "stil": {
+      "helligkeit": 202.4,
+      "saettigung": 61.9,
+      "dunkel_anteil": 0.037,
+      "dunkel_ausserhalb": 0.011
+    },
+    "kanten_roh": {
+      "wiederkehr_3px": 0.667,
+      "zufall_3px": 0.279
+    },
+    "farbdrift": {
+      "median": 10.0,
+      "p90": 22.7
+    },
+    "ausgleich": {
+      "massstab_x": 0.9834,
+      "massstab_y": 0.9955,
+      "matrix": [
+        [
+          0.98343,
+          -0.00038,
+          17.82401
+        ],
+        [
+          -5e-05,
+          0.99554,
+          2.98962
+        ]
+      ]
+    },
+    "gerichtet": {
+      "kanten": {
+        "wiederkehr_3px": 0.872,
+        "zufall_3px": 0.285
+      },
+      "rest": {
+        "wiedergefunden": 0.993,
+        "versatz_median_px": 0.0,
+        "versatz_p90_px": 1.0,
+        "anteil_bis_3px": 0.993
+      }
+    }
+  },
+  "geliefert": "2026-11-13 22:08"
+}

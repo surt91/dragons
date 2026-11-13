@@ -1,0 +1,167 @@
+/**
+ * Stellung der Gliederfigur: Gelenkwinkel, Fußziele und Morphs als Zahlen – und ihre Umsetzung in Matrizen.
+ *
+ * Eine Stellung ist ein kleiner Satz Zahlen und lässt sich deshalb mischen: Übergänge zwischen Bewegungen entstehen
+ * durch lineares Überblenden. Der Rumpf ist die Wurzel; Hals, Kopf und Schwanz hängen als Ketten daran
+ * (Vorwärtskinematik), die Beine werden rückwärts gelöst (die Füße bleiben am Boden, Knie und Hüfte folgen).
+ *
+ * Morphs sind alles, was über das Drehen am Gelenk hinausgeht: Atmen (Rumpf dehnt sich quer), Flügel stauchen (Schlag
+ * in die Tiefe), Blinzeln (zweites Kopfbild) und das leichte Wackeln von Hand bewegter Papierteile.
+ *
+ * „Stellung“ heißt hier, was der Spike „Pose“ nannte: `Pose` ist im Kern schon der Name der Haltung (stehend, liegend …).
+ */
+import type { Punkt } from '../geometrie/vektor.ts';
+import type { Gliederfigur } from './gliederung.ts';
+import { type Mat, EINS, auf, dehne, dreheUm, mal, schiebe } from './matrix.ts';
+
+const winkel = (a: Punkt, b: Punkt): number => Math.atan2(b[1] - a[1], b[0] - a[0]);
+
+// ------------------------------------------------------------------ Stellung
+
+export interface Stellung {
+  /** Rumpf: Versatz in Welt-Einheiten und Drehung (rad) um die Rumpfmitte. */
+  dx: number;
+  dy: number;
+  dreh: number;
+  /** Atmen: relative Dehnung des Rumpfes quer zur Achse. */
+  atem: number;
+  /** Drehung je Leibteil vom Rumpf zum Kopf hin (rad). */
+  vorn: number[];
+  /** Drehung je Leibteil vom Rumpf zum Schwanzende hin (rad). */
+  hinten: number[];
+  kopf: number;
+  /** Flügel: Drehung des Innenteils (rad), Schließen der Hand (rad, + = zum Rücken), Stauchung 0 … 1. */
+  fluegelInnen: number;
+  fluegelHand: number;
+  stauch: number;
+  /** Je Bein: Versatz des Knöchelziels gegenüber dem Stand und Drehung des Fußes. */
+  fuss: { dx: number; dy: number; dreh: number }[];
+  /** Augen zu (ab 0,5 geschlossen). */
+  augenZu: number;
+  /** Drehung der Schwanzspitze (Quaste, Spaten …) um das Schwanzende (rad). */
+  spitze: number;
+}
+
+export function ruheStellung(f: Gliederfigur): Stellung {
+  return {
+    dx: 0, dy: 0, dreh: 0, atem: 0, vorn: new Array<number>(f.leib.length - 1 - f.wurzel).fill(0),
+    hinten: new Array<number>(f.wurzel).fill(0), kopf: 0, fluegelInnen: 0, fluegelHand: 0, stauch: 0,
+    fuss: f.beine.map(() => ({ dx: 0, dy: 0, dreh: 0 })), augenZu: 0, spitze: 0,
+  };
+}
+
+export function mische(a: Stellung, b: Stellung, t: number): Stellung {
+  const m = (x: number, y: number): number => x + (y - x) * t;
+  return {
+    dx: m(a.dx, b.dx), dy: m(a.dy, b.dy), dreh: m(a.dreh, b.dreh), atem: m(a.atem, b.atem),
+    vorn: a.vorn.map((x, i) => m(x, b.vorn[i] ?? 0)), hinten: a.hinten.map((x, i) => m(x, b.hinten[i] ?? 0)), kopf: m(a.kopf, b.kopf),
+    fluegelInnen: m(a.fluegelInnen, b.fluegelInnen), fluegelHand: m(a.fluegelHand, b.fluegelHand), stauch: m(a.stauch, b.stauch),
+    fuss: a.fuss.map((x, i) => ({ dx: m(x.dx, b.fuss[i]?.dx ?? 0), dy: m(x.dy, b.fuss[i]?.dy ?? 0), dreh: m(x.dreh, b.fuss[i]?.dreh ?? 0) })),
+    augenZu: m(a.augenZu, b.augenZu), spitze: m(a.spitze, b.spitze),
+  };
+}
+
+// ------------------------------------------------------------------ Lösen: Stellung → Matrizen
+
+export interface Loesung {
+  /** Je Teil: Lage des Teils in Welt-Koordinaten (Abbildung aus der Ruhelage). */
+  lage: Mat[];
+  /** Je Teil: Abbildung zum Zeichnen (Lage mit Morph). */
+  zeichnen: Mat[];
+  augenZu: boolean;
+}
+
+/** Pseudozufall −1 … 1 aus zwei ganzen Zahlen. */
+function rausch(i: number, k: number): number {
+  const x = Math.sin(i * 127.1 + k * 311.7) * 43758.5453;
+  return (x - Math.floor(x)) * 2 - 1;
+}
+
+export interface LoeseOptionen {
+  /** Stärke des Papierwackelns in rad (0 = aus) und der Bildtakt, in dem es wechselt. */
+  wackeln?: number;
+  takt?: number;
+}
+
+export function loese(f: Gliederfigur, p: Stellung, optionen: LoeseOptionen = {}): Loesung {
+  const lage: Mat[] = f.teile.map(() => EINS), zeichnen: Mat[] = f.teile.map(() => EINS);
+  const zittern = (i: number): number => (optionen.wackeln ? optionen.wackeln * rausch(i + 1, optionen.takt ?? 0) : 0);
+  const K = f.geo.koerper;
+  const wurzelTeil = f.leib[f.wurzel]!;
+  const mitte = f.teile[wurzelTeil]!.gelenk;
+  const rumpfWinkel = winkel(K.mitte[f.geo.index.huefte]!, K.mitte[f.geo.index.schulter]!);
+
+  const W = mal(schiebe(p.dx, p.dy), dreheUm(mitte, p.dreh));
+  lage[wurzelTeil] = W;
+  zeichnen[wurzelTeil] = mal(W, dehne(mitte, rumpfWinkel, 1 - p.atem * 0.2, 1 + p.atem));
+
+  // Leibkette zum Kopf hin, dann der Kopf
+  let F = W;
+  for (let k = f.wurzel + 1; k < f.leib.length; k++) {
+    const ti = f.leib[k]!;
+    F = mal(F, dreheUm(f.teile[ti]!.gelenk, (p.vorn[k - f.wurzel - 1] ?? 0) + zittern(ti)));
+    lage[ti] = zeichnen[ti] = F;
+  }
+  lage[f.kopf] = zeichnen[f.kopf] = mal(F, dreheUm(f.teile[f.kopf]!.gelenk, p.kopf + zittern(f.kopf)));
+  // Leibkette zum Schwanzende hin
+  F = W;
+  for (let k = f.wurzel - 1; k >= 0; k--) {
+    const ti = f.leib[k]!;
+    F = mal(F, dreheUm(f.teile[ti]!.gelenk, (p.hinten[f.wurzel - 1 - k] ?? 0) + zittern(ti)));
+    lage[ti] = zeichnen[ti] = F;
+  }
+  // Schwanzspitze am Schwanzende; aufgeklebte Teile (Rückenkamm) folgen ihrem Leibteil
+  if (f.spitze >= 0 && f.geo.spitze) lage[f.spitze] = zeichnen[f.spitze] = mal(F, dreheUm(f.geo.spitze.p, p.spitze + zittern(f.spitze)));
+  for (const x of f.anhang) {
+    lage[x.teil] = lage[x.eltern]!;
+    zeichnen[x.teil] = zeichnen[x.eltern]!;
+  }
+
+  // Flügel: Innenteil am Rumpf, Hand am Innenteil; der ferne Flügel läuft leicht nach
+  for (const r of f.fluegel) {
+    const fl = r.fluegel;
+    const nach = fl.fern ? 0.82 : 1;
+    let Fi = mal(lage[f.leib[r.eltern]!]!, dreheUm(fl.R, p.fluegelInnen * nach + zittern(r.innen)));
+    if (p.stauch > 1e-4) Fi = mal(Fi, dehne(fl.R, winkel(fl.R, fl.W), 1, 1 - p.stauch));
+    lage[r.innen] = zeichnen[r.innen] = Fi;
+    if (r.hand >= 0) lage[r.hand] = zeichnen[r.hand] = mal(Fi, dreheUm(fl.W, p.fluegelHand * r.schliessen * nach + zittern(r.hand)));
+  }
+
+  // Beine: rückwärts gelöst – Hüfte bzw. Schulter folgt dem Rumpf, der Knöchel bleibt am Ziel
+  f.beine.forEach((r, i) => {
+    const b = r.bein, ziel = p.fuss[i] ?? { dx: 0, dy: 0, dreh: 0 };
+    const A = auf(lage[f.leib[r.eltern]!]!, b.anker);
+    const l1 = Math.hypot(b.knie[0] - b.anker[0], b.knie[1] - b.anker[1]), l2 = Math.hypot(b.knoechel[0] - b.knie[0], b.knoechel[1] - b.knie[1]);
+    let T: Punkt;
+    if (f.geo.boden.amBoden) {
+      T = [b.knoechel[0] + ziel.dx, Math.max(b.knoechel[1] + ziel.dy, b.knoechel[1] - 0.001)];
+    } else {
+      // schwebende Drachen: die Beine baumeln mit dem Rumpf mit; legt sich der Drache hin, bleiben die Füße auf dem Boden
+      T = auf(lage[f.leib[r.eltern]!]!, [b.knoechel[0] + ziel.dx, b.knoechel[1] + ziel.dy]);
+      T = [T[0], Math.max(T[1], b.knoechel[1] - Math.min(b.zehe[1], b.fuss[1]) + b.zehR)];
+    }
+    const dMin = Math.abs(l1 - l2) + 0.02 * (l1 + l2), dMax = (l1 + l2) * 0.999;
+    let d = Math.hypot(T[0] - A[0], T[1] - A[1]);
+    if (d < dMin) {
+      // zu nah (hingelegt): das Fußziel weicht waagrecht aus, das Bein klappt zusammen
+      const hy = T[1] - A[1];
+      const hx = Math.sqrt(Math.max(0, dMin * dMin - hy * hy));
+      T = [A[0] + (b.vorne ? 1 : -1) * hx, T[1]];
+      d = Math.max(dMin, Math.hypot(T[0] - A[0], T[1] - A[1]));
+    } else if (d > dMax) {
+      T = [A[0] + ((T[0] - A[0]) / d) * dMax, A[1] + ((T[1] - A[1]) / d) * dMax];
+      d = dMax;
+    }
+    const ex = (T[0] - A[0]) / d, ey = (T[1] - A[1]) / d;
+    const a = (l1 * l1 - l2 * l2 + d * d) / (2 * d), h = Math.sqrt(Math.max(0, l1 * l1 - a * a));
+    // Knie auf derselben Seite wie in der Ruhelage
+    const seite = Math.sign((b.knoechel[0] - b.anker[0]) * (b.knie[1] - b.anker[1]) - (b.knoechel[1] - b.anker[1]) * (b.knie[0] - b.anker[0])) || 1;
+    const knie: Punkt = [A[0] + ex * a - ey * h * seite, A[1] + ey * a + ex * h * seite];
+    const von = (ruhe: Punkt, neu: Punkt, w: number): Mat => mal(schiebe(neu[0] - ruhe[0], neu[1] - ruhe[1]), dreheUm(ruhe, w));
+    lage[r.oben] = zeichnen[r.oben] = von(b.anker, A, winkel(A, knie) - winkel(b.anker, b.knie));
+    lage[r.unten] = zeichnen[r.unten] = von(b.knie, knie, winkel(knie, T) - winkel(b.knie, b.knoechel));
+    lage[r.fuss] = zeichnen[r.fuss] = von(b.knoechel, T, ziel.dreh);
+  });
+
+  return { lage, zeichnen, augenZu: p.augenZu >= 0.5 };
+}

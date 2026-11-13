@@ -1,0 +1,267 @@
+import { type Aussehen, type ArtId, REFERENZ_AUSSEHEN, berechneAussehen, erzeugeGruender, erzeugeNachkomme, erzeugeZufall } from '@drachen/kern';
+import { describe, expect, it } from 'vitest';
+import {
+  type Bewegung, type Gliederfigur, type Mat, type Punkt,
+  ALLE_MORPHS, BEWEGUNGEN, EINS, auf, dehne, dreheUm, gliederfigur, loese, mal, mische, ruheStellung, schiebe, stellung, weltAbbildung,
+} from '../src/index.ts';
+import { alleZahlen, ersteUnendliche } from './hilfen.ts';
+
+const ARTEN = Object.keys(REFERENZ_AUSSEHEN) as ArtId[];
+const BEWEGT = BEWEGUNGEN.map((b) => b.id).filter((b): b is Exclude<Bewegung, 'still'> => b !== 'still');
+
+/** Jungtier wie im Kern (`aussehenVon`): alle Längen mit dem Wachstumsfaktor. */
+function jungtier(a: Aussehen, reife: number): Aussehen {
+  const s = 0.35 + 0.65 * reife;
+  const l = (x: number): number => x * s;
+  return {
+    ...structuredClone(a),
+    rumpfLaenge: l(a.rumpfLaenge), rumpfDicke: l(a.rumpfDicke), beinHoehe: l(a.beinHoehe), halsLaenge: l(a.halsLaenge),
+    halsDicke: l(a.halsDicke), kopfLaenge: l(a.kopfLaenge), kopfHoehe: l(a.kopfHoehe), schwanzLaenge: l(a.schwanzLaenge),
+    schwanzDicke: l(a.schwanzDicke), hornLaenge: l(a.hornLaenge * reife), hornBreite: l(a.hornBreite),
+    rueckenGroesse: l(a.rueckenGroesse), spitzenGroesse: l(a.spitzenGroesse),
+  };
+}
+
+const gruender = (art: ArtId, seed: number, geschlecht: 'weiblich' | 'maennlich') =>
+  erzeugeGruender(art, erzeugeZufall(seed), { id: `test-${art}-${seed}`, geschlecht });
+const mischling = erzeugeNachkomme(gruender('glutdrache', 101, 'weiblich'), gruender('funkendrache', 202, 'maennlich'), erzeugeZufall(606));
+
+const FAELLE: [string, Aussehen][] = [
+  ...ARTEN.map((art): [string, Aussehen] => [art, REFERENZ_AUSSEHEN[art]]),
+  ['mischling', berechneAussehen(mischling.genom, { musterSeed: mischling.musterSeed })],
+  ['glutdrache-schluepfling', jungtier(REFERENZ_AUSSEHEN.glutdrache, 0)],
+  ['wyvern-jungdrache', jungtier(REFERENZ_AUSSEHEN.wyvern, 0.5)],
+  ['lindwurm-schluepfling', jungtier(REFERENZ_AUSSEHEN.lindwurm, 0.1)],
+  ['himmelsdrache-jungdrache', jungtier(REFERENZ_AUSSEHEN.himmelsdrache, 0.4)],
+];
+const FIGUREN = new Map(FAELLE.map(([name, a]) => [name, gliederfigur(a)]));
+const figur = (name: string): Gliederfigur => FIGUREN.get(name)!;
+const NAMEN = FAELLE.map(([name]) => name);
+
+const abstand = (a: Punkt, b: Punkt): number => Math.hypot(a[0] - b[0], a[1] - b[1]);
+const gleich = (m: Mat, n: Mat, eps = 1e-9): boolean => m.every((x, i) => Math.abs(x - n[i]!) <= eps);
+
+describe('Matrizen', () => {
+  it('Drehung um einen Punkt lässt ihn fest und erhält Abstände', () => {
+    const p: Punkt = [3, -2], q: Punkt = [10, 5];
+    const m = dreheUm(p, 0.7);
+    expect(abstand(auf(m, p), p)).toBeLessThan(1e-12);
+    expect(abstand(auf(m, q), p)).toBeCloseTo(abstand(q, p), 10);
+  });
+
+  it('mal verkettet: erst die rechte, dann die linke Abbildung', () => {
+    const p: Punkt = [1, 2];
+    const m = mal(schiebe(5, 0), dreheUm([0, 0], Math.PI / 2));
+    expect(auf(m, p)[0]).toBeCloseTo(3, 10);
+    expect(auf(m, p)[1]).toBeCloseTo(1, 10);
+    expect(gleich(mal(EINS, m), m)).toBe(true);
+  });
+
+  it('Dehnung mit Faktor 1 ist die Identität, quer dehnt senkrecht zur Richtung', () => {
+    expect(gleich(dehne([4, 4], 0.3, 1, 1), EINS, 1e-12)).toBe(true);
+    const m = dehne([0, 0], 0, 1, 2);
+    expect(auf(m, [3, 1])).toEqual([3, 2]);
+  });
+
+  it('weltAbbildung setzt den Bodenpunkt und spiegelt auf Wunsch', () => {
+    expect(auf(weltAbbildung(2, [100, 300], 10), [10, 0])).toEqual([100, 300]);
+    expect(auf(weltAbbildung(2, [100, 300], 10), [15, 20])).toEqual([110, 260]);
+    expect(auf(weltAbbildung(2, [100, 300], 10, true), [15, 20])).toEqual([90, 260]);
+  });
+});
+
+describe('Gliederfigur – Aufbau', () => {
+  it.each(NAMEN)('%s: endliche Werte, jedes Teil hat eine Ebene', (name) => {
+    const f = figur(name);
+    expect(ersteUnendliche(f.teile.map((t) => ({ gelenk: t.gelenk, klammer: t.klammer, formen: t.formen })))).toBeNull();
+    expect(ersteUnendliche({ rahmen: f.rahmen, schnauze: f.schnauze, bauchTief: f.bauchTief })).toBeNull();
+    for (const t of f.teile) expect(f.ebenen[t.ebene], t.name).toBeDefined();
+    expect(f.ebenen.leib!.length).toBeGreaterThan(0);
+    expect(f.ebenen.kopf!.length).toBeGreaterThan(0);
+    expect(f.kopfZu.length).toBe(f.ebenen.kopf!.length);
+  });
+
+  it.each(NAMEN)('%s: kein sichtbarer Befehl des Zeichenplans geht verloren oder liegt doppelt', (name) => {
+    const f = figur(name);
+    const verteilt = Object.values(f.ebenen).flat();
+    const sichtbar = f.plan.befehle.filter((b) => !b.schatten && !b.name.endsWith('-schatten'));
+    expect(new Set(verteilt).size).toBe(verteilt.length);
+    expect(sichtbar.filter((b) => !verteilt.includes(b)).map((b) => b.name)).toEqual([]);
+  });
+
+  it.each(NAMEN)('%s: die Zeichenreihenfolge nennt jedes Teil genau einmal', (name) => {
+    const f = figur(name);
+    expect([...f.reihenfolge].sort((x, y) => x - y)).toEqual(f.teile.map((_, i) => i));
+  });
+
+  it.each(NAMEN)('%s: Leibkette aus Schwanz, Rumpf und Hals; Beine und Flügel hängen am Rumpf', (name) => {
+    const f = figur(name);
+    expect(f.schwanzTeile).toBeGreaterThanOrEqual(3);
+    expect(f.halsTeile).toBeGreaterThanOrEqual(2);
+    expect(f.wurzel).toBeGreaterThanOrEqual(f.schwanzTeile);
+    expect(f.wurzel).toBeLessThan(f.leib.length - f.halsTeile);
+    for (const b of [...f.beine, ...f.fluegel]) {
+      expect(b.eltern).toBeGreaterThanOrEqual(f.schwanzTeile);
+      expect(b.eltern).toBeLessThan(f.leib.length - f.halsTeile);
+    }
+    expect(f.beine.length).toBe(f.geo.beine.nah.length + f.geo.beine.fern.length);
+    expect(f.fluegel.length).toBe(f.geo.fluegel ? 2 : 0);
+    expect(f.spitze >= 0).toBe(f.geo.spitze !== null && f.ebenen.spitze !== undefined);
+  });
+
+  it.each(NAMEN)('%s: alle Schnittformen liegen im Rahmen', (name) => {
+    const f = figur(name), r = f.rahmen;
+    for (const t of f.teile) {
+      expect(t.gelenk[0], t.name).toBeGreaterThan(r.minX);
+      expect(t.gelenk[0], t.name).toBeLessThan(r.maxX);
+      expect(t.gelenk[1], t.name).toBeGreaterThan(r.minY);
+      expect(t.gelenk[1], t.name).toBeLessThan(r.maxY);
+    }
+  });
+
+  it('ist deterministisch', () => {
+    const a = gliederfigur(REFERENZ_AUSSEHEN.glutdrache), b = gliederfigur(REFERENZ_AUSSEHEN.glutdrache);
+    expect(a.teile.map((t) => [t.name, t.gelenk, t.klammer])).toEqual(b.teile.map((t) => [t.name, t.gelenk, t.klammer]));
+    expect(a.reihenfolge).toEqual(b.reihenfolge);
+  });
+
+  it('schlangenförmige Drachen haben einen gegliederten Rumpf, die anderen einen starren', () => {
+    const rumpf = (f: Gliederfigur): number => f.leib.length - f.schwanzTeile - f.halsTeile;
+    expect(rumpf(figur('glutdrache'))).toBe(1);
+    expect(rumpf(figur('wyvern'))).toBe(1);
+    expect(rumpf(figur('lindwurm'))).toBeGreaterThan(1);
+    expect(rumpf(figur('himmelsdrache'))).toBeGreaterThan(1);
+  });
+
+  it('Optionen: Zahl der Schwanz- und Halsglieder', () => {
+    const f = gliederfigur(REFERENZ_AUSSEHEN.glutdrache, { schwanzTeile: 4, halsTeile: 3 });
+    expect(f.schwanzTeile).toBe(4);
+    expect(f.halsTeile).toBe(3);
+  });
+});
+
+describe('Stellung lösen', () => {
+  it.each(NAMEN)('%s: in der Ruhestellung liegt jedes Teil an seinem Platz', (name) => {
+    const f = figur(name), l = loese(f, ruheStellung(f));
+    // die Beine werden auch in Ruhe rückwärts gelöst; ein fast gestrecktes Bein darf um Bruchteile nachgeben
+    const tol = 0.02 * f.geo.statur + 0.5;
+    f.teile.forEach((t, i) => expect(abstand(auf(l.lage[i]!, t.gelenk), t.gelenk), t.name).toBeLessThan(tol));
+    for (const i of [...f.leib, f.kopf]) expect(gleich(l.lage[i]!, EINS, 1e-9), f.teile[i]!.name).toBe(true);
+    expect(l.augenZu).toBe(false);
+  });
+
+  it.each(NAMEN)('%s: Glieder bleiben am Gelenk verbunden, Knochen behalten ihre Länge', (name) => {
+    const f = figur(name);
+    for (const b of BEWEGT) {
+      for (const t of [0.3, 1.7, 4.1, 6.5, 9.2]) {
+        const l = loese(f, stellung(f, b, t));
+        const wo = `${b} t=${t}`;
+        // Leibkette: das Gelenk eines Glieds liegt dort, wo es sein Nachbar zur Wurzel hin hinträgt
+        for (let k = 0; k < f.leib.length; k++) {
+          if (k === f.wurzel) continue;
+          const ich = f.leib[k]!, eltern = f.leib[k < f.wurzel ? k + 1 : k - 1]!;
+          const g = f.teile[ich]!.gelenk;
+          expect(abstand(auf(l.lage[ich]!, g), auf(l.lage[eltern]!, g)), `${wo} ${f.teile[ich]!.name}`).toBeLessThan(1e-6);
+        }
+        const hals = f.leib[f.leib.length - 1]!, kg = f.teile[f.kopf]!.gelenk;
+        expect(abstand(auf(l.lage[f.kopf]!, kg), auf(l.lage[hals]!, kg)), `${wo} kopf`).toBeLessThan(1e-6);
+        for (const x of f.anhang) expect(l.lage[x.teil], wo).toBe(l.lage[x.eltern]);
+        // Beine: Hüfte am Leib, Knie und Knöchel verbunden, Längen erhalten
+        for (const r of f.beine) {
+          const bein = r.bein;
+          const huefte = auf(l.lage[r.oben]!, bein.anker), knie = auf(l.lage[r.oben]!, bein.knie), knoechel = auf(l.lage[r.unten]!, bein.knoechel);
+          expect(abstand(huefte, auf(l.lage[f.leib[r.eltern]!]!, bein.anker)), `${wo} Hüfte`).toBeLessThan(1e-6);
+          expect(abstand(knie, auf(l.lage[r.unten]!, bein.knie)), `${wo} Knie`).toBeLessThan(1e-6);
+          expect(abstand(knoechel, auf(l.lage[r.fuss]!, bein.knoechel)), `${wo} Knöchel`).toBeLessThan(1e-6);
+          expect(abstand(huefte, knie), `${wo} Oberschenkel`).toBeCloseTo(abstand(bein.anker, bein.knie), 6);
+          expect(abstand(knie, knoechel), `${wo} Unterschenkel`).toBeCloseTo(abstand(bein.knie, bein.knoechel), 6);
+        }
+        // Flügel: Wurzel am Leib, Hand am Handgelenk
+        for (const r of f.fluegel) {
+          expect(abstand(auf(l.lage[r.innen]!, r.fluegel.R), auf(l.lage[f.leib[r.eltern]!]!, r.fluegel.R)), `${wo} Flügelwurzel`).toBeLessThan(1e-6);
+          if (r.hand >= 0) expect(abstand(auf(l.lage[r.hand]!, r.fluegel.W), auf(l.lage[r.innen]!, r.fluegel.W)), `${wo} Hand`).toBeLessThan(1e-6);
+        }
+        expect(ersteUnendliche({ lage: l.lage, zeichnen: l.zeichnen })).toBeNull();
+      }
+    }
+  });
+
+  it.each(NAMEN.filter((n) => figur(n).geo.boden.amBoden))('%s: beim Gehen sinkt kein Knöchel unter seine Standhöhe', (name) => {
+    const f = figur(name);
+    for (let t = 0; t < 2.2; t += 0.11) {
+      const l = loese(f, stellung(f, 'gehen', t));
+      for (const r of f.beine) expect(auf(l.lage[r.fuss]!, r.bein.knoechel)[1], `t=${t}`).toBeGreaterThan(r.bein.knoechel[1] - 0.01);
+    }
+  });
+
+  it('Mischen: an den Enden die Ausgangsstellungen, dazwischen linear', () => {
+    const f = figur('glutdrache');
+    const a = stellung(f, 'gehen', 0.4), b = stellung(f, 'schlafen', 5);
+    const zahlen = (x: unknown): number[] => alleZahlen(x).map((z) => z.zahl);
+    zahlen(mische(a, b, 0)).forEach((z, i) => expect(z).toBeCloseTo(zahlen(a)[i]!, 9));
+    zahlen(mische(a, b, 1)).forEach((z, i) => expect(z).toBeCloseTo(zahlen(b)[i]!, 9));
+    const m = mische(a, b, 0.5);
+    expect(m.dy).toBeCloseTo((a.dy + b.dy) / 2, 10);
+    expect(m.vorn[0]).toBeCloseTo((a.vorn[0]! + b.vorn[0]!) / 2, 10);
+    expect(m.fuss[0]!.dx).toBeCloseTo((a.fuss[0]!.dx + b.fuss[0]!.dx) / 2, 10);
+  });
+
+  it('Papierwackeln ist je Bildtakt fest und ohne Stärke aus', () => {
+    const f = figur('funkendrache'), p = ruheStellung(f);
+    const a = loese(f, p, { wackeln: 0.01, takt: 3 }), b = loese(f, p, { wackeln: 0.01, takt: 3 }), c = loese(f, p, { wackeln: 0.01, takt: 4 });
+    expect(a.lage).toEqual(b.lage);
+    expect(a.lage).not.toEqual(c.lage);
+    expect(gleich(loese(f, p, { wackeln: 0, takt: 3 }).lage[f.kopf]!, EINS)).toBe(true);
+  });
+});
+
+describe('Bewegungen', () => {
+  it.each(NAMEN)('%s: Standbild ist die Ruhestellung', (name) => {
+    const f = figur(name);
+    expect(stellung(f, 'still', 2.5)).toEqual(ruheStellung(f));
+  });
+
+  it.each(NAMEN)('%s: Fressen senkt die Schnauze zum Boden, Schlafen legt den Rumpf ab und schließt die Augen', (name) => {
+    const f = figur(name), st = f.geo.statur;
+    const schnauze = (b: Bewegung, t: number): number => auf(loese(f, stellung(f, b, t)).lage[f.kopf]!, f.schnauze)[1];
+    const inRuhe = schnauze('still', 0);
+    expect(schnauze('fressen', 3)).toBeLessThan(Math.max(8 * st, inRuhe * 0.6));
+    const schlaf = stellung(f, 'schlafen', 5);
+    expect(schlaf.augenZu).toBe(1);
+    expect(schlaf.dy).toBeLessThanOrEqual(0.7 * st);
+    expect(schnauze('schlafen', 5)).toBeLessThan(inRuhe);
+  });
+
+  it.each(NAMEN)('%s: Gehen und Flügelschlag wiederholen sich', (name) => {
+    const f = figur(name);
+    const ohneBlinzeln = { ...ALLE_MORPHS, blinzeln: false };
+    for (const [b, periode] of [['gehen', 2.2], ['fluegel', 1.2]] as const) {
+      const p = stellung(f, b, 0.37, ohneBlinzeln), q = stellung(f, b, 0.37 + periode, ohneBlinzeln);
+      expect(q.dy).toBeCloseTo(p.dy, 6);
+      expect(q.fluegelInnen).toBeCloseTo(p.fluegelInnen, 6);
+      q.hinten.forEach((w, i) => expect(w).toBeCloseTo(p.hinten[i]!, 6));
+      q.fuss.forEach((x, i) => expect(x.dx).toBeCloseTo(p.fuss[i]!.dx, 6));
+    }
+  });
+
+  it('die Abfolge blendet ohne Sprung von einer Bewegung in die nächste', () => {
+    const f = figur('glutdrache');
+    const kopf = (t: number): Punkt => auf(loese(f, stellung(f, 'abfolge', t)).lage[f.kopf]!, f.schnauze);
+    // Wechsel Ruhe → Gehen bei 5 s, Gehen → Fressen bei 10,5 s
+    for (const wechsel of [5, 10.5, 17.5, 21.1]) {
+      for (let t = wechsel - 0.7; t < wechsel + 0.2; t += 1 / 60) {
+        expect(abstand(kopf(t), kopf(t + 1 / 60)), `t=${t.toFixed(2)}`).toBeLessThan(4 * f.geo.statur + 4);
+      }
+    }
+  });
+
+  it('ohne Morphs: kein Atmen, kein Stauchen, kein Blinzeln', () => {
+    const f = figur('glutdrache');
+    const aus = { atmen: false, stauchen: false, blinzeln: false };
+    for (let t = 0; t < 5; t += 0.05) {
+      expect(stellung(f, 'ruhe', t, aus).atem).toBe(0);
+      expect(stellung(f, 'ruhe', t, aus).augenZu).toBe(0);
+      expect(stellung(f, 'fluegel', t, aus).stauch).toBe(0);
+    }
+  });
+});

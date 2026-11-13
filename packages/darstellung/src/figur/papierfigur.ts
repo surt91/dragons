@@ -1,0 +1,310 @@
+/**
+ * Papierfigur: die Gliederfigur als Bilder. Jedes Glied wird einmal mit dem WebGL-Renderer gezeichnet und an den
+ * Gelenken ausgeschnitten; danach braucht eine Bewegung keinen Renderdurchgang mehr – `zeichneFigur` setzt die Teile
+ * in 2D mit den Matrizen einer gelösten Stellung zusammen.
+ *
+ * Schatten zwischen den Teilen und Musterklammern zeichnet die Bühne (hier), nicht das Bildmodell; eine gezeichnete
+ * Schnittkante gibt es nicht (ADR 0015).
+ */
+import type { Aussehen } from '@drachen/kern';
+import type { Rechteck } from '../geometrie/typen.ts';
+import type { Punkt } from '../geometrie/vektor.ts';
+import type { Einfaerbung } from '../webgl/material.ts';
+import type { Befehl } from '../webgl/plan.ts';
+import { type DrachenRenderer, standardRenderer } from '../webgl/renderer.ts';
+import { type Form, type GliederOptionen, type Gliederfigur, befehlsGrenzen, formGrenzen, gliederfigur } from './gliederung.ts';
+import { type Mat, auf, mal, schiebe } from './matrix.ts';
+import type { Loesung } from './stellung.ts';
+
+/** Bild eines Teils; (x, y) ist die linke obere Ecke im Raster der Figur (Pixel ab `rahmen.minX`, `rahmen.maxY`). */
+export interface Teilbild {
+  bild: HTMLCanvasElement;
+  x: number;
+  y: number;
+}
+
+export interface Papierfigur {
+  glieder: Gliederfigur;
+  /** Pixel je Welt-Einheit in den Teilbildern. */
+  aufloesung: number;
+  /** Je Glied (Index wie `glieder.teile`) das ausgeschnittene Bild. */
+  bilder: Teilbild[];
+  /** Kopfbild mit geschlossenen Augen, deckungsgleich mit dem Kopfteil. */
+  kopfZu: HTMLCanvasElement;
+  /** Abbildung vom Raster der Teilbilder in die Welt (y nach oben). */
+  rasterZuWelt: Mat;
+}
+
+export interface PapierfigurOptionen extends GliederOptionen {
+  /** Pixel je Welt-Einheit in den Teilbildern (Standard 2,5). Für Räume: Maßstab · Pixeldichte. */
+  aufloesung?: number;
+  /** Einfärbung der Teile (Standard 'gemalt'). */
+  einfaerbung?: Einfaerbung;
+}
+
+interface Fenster {
+  x0: number;
+  y0: number;
+  x1: number;
+  y1: number;
+}
+
+const leeresBild = (): HTMLCanvasElement => {
+  const c = document.createElement('canvas');
+  c.width = c.height = 1;
+  return c;
+};
+
+/** Engster Bereich deckender Bildpunkte oder null. */
+function deckend(ctx: CanvasRenderingContext2D, breite: number, hoehe: number): Fenster | null {
+  const daten = ctx.getImageData(0, 0, breite, hoehe).data;
+  let x0 = breite, x1 = -1, y0 = hoehe, y1 = -1;
+  for (let y = 0; y < hoehe; y++) {
+    const zeile = y * breite * 4;
+    for (let x = 0; x < breite; x++) {
+      if (daten[zeile + x * 4 + 3]! > 3) {
+        if (x < x0) x0 = x;
+        if (x > x1) x1 = x;
+        if (y < y0) y0 = y;
+        if (y > y1) y1 = y;
+      }
+    }
+  }
+  return x1 < 0 ? null : { x0, y0, x1: x1 + 1, y1: y1 + 1 };
+}
+
+/** Zeichnet eine Schnittform als Maske; der Kontext ist auf das Raster der Figur verschoben. */
+function formZeichnen(ctx: CanvasRenderingContext2D, f: Form, px: (p: Punkt) => [number, number], s: number): void {
+  const kreis = (m: Punkt, r: number): void => {
+    const [x, y] = px(m);
+    ctx.beginPath();
+    ctx.arc(x, y, Math.max(0.5, r * s), 0, Math.PI * 2);
+    ctx.fill();
+  };
+  const vieleck = (punkte: readonly Punkt[], aufblasen: number): void => {
+    if (punkte.length < 3) return;
+    ctx.beginPath();
+    punkte.forEach((p, i) => {
+      const [x, y] = px(p);
+      if (i === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    });
+    ctx.closePath();
+    ctx.fill();
+    if (aufblasen > 0) {
+      ctx.lineJoin = 'round';
+      ctx.lineWidth = 2 * aufblasen * s;
+      ctx.stroke();
+    }
+  };
+  if (f.art === 'kreis') kreis(f.mitte, f.radius);
+  else if (f.art === 'vieleck') vieleck(f.punkte, f.aufblasen);
+  else {
+    const dx = f.b[0] - f.a[0], dy = f.b[1] - f.a[1];
+    const l = Math.hypot(dx, dy) || 1;
+    const n: Punkt = [-dy / l, dx / l];
+    vieleck([
+      [f.a[0] + n[0] * f.ra, f.a[1] + n[1] * f.ra], [f.b[0] + n[0] * f.rb, f.b[1] + n[1] * f.rb],
+      [f.b[0] - n[0] * f.rb, f.b[1] - n[1] * f.rb], [f.a[0] - n[0] * f.ra, f.a[1] - n[1] * f.ra],
+    ], 0);
+    kreis(f.a, f.ra);
+    kreis(f.b, f.rb);
+  }
+}
+
+/** Zeichnet alle Teile einer Gliederfigur einmal mit dem Renderer und schneidet sie aus. */
+export function papierfigur(renderer: DrachenRenderer, aussehen: Aussehen | Gliederfigur, optionen: PapierfigurOptionen = {}): Papierfigur {
+  const g = 'teile' in aussehen ? aussehen : gliederfigur(aussehen, optionen);
+  const s = Math.max(0.05, optionen.aufloesung ?? 2.5);
+  const r = g.rahmen;
+  const breite = Math.ceil((r.maxX - r.minX) * s), hoehe = Math.ceil((r.maxY - r.minY) * s);
+  const px = (p: Punkt): [number, number] => [(p[0] - r.minX) * s, (r.maxY - p[1]) * s];
+  /** Weltrechteck → Fenster im Raster, auf ganze Pixel gerundet und auf den Rahmen beschnitten. */
+  const fenster = (w: Rechteck, rand: number): Fenster | null => {
+    const f = {
+      x0: Math.max(0, Math.floor((w.minX - r.minX) * s) - rand), y0: Math.max(0, Math.floor((r.maxY - w.maxY) * s) - rand),
+      x1: Math.min(breite, Math.ceil((w.maxX - r.minX) * s) + rand), y1: Math.min(hoehe, Math.ceil((r.maxY - w.minY) * s) + rand),
+    };
+    return f.x1 > f.x0 && f.y1 > f.y0 ? f : null;
+  };
+
+  /** Ebene in ein eng gefasstes Bild zeichnen (deckungsgleich mit dem Raster). */
+  const zeichneEbene = (befehle: Befehl[], f: Fenster): HTMLCanvasElement => {
+    const b = f.x1 - f.x0, h = f.y1 - f.y0;
+    return renderer.zeichnePlan({ ...g.plan, befehle }, {
+      breite: b, hoehe: h, massstab: s, mitte: [r.minX + (f.x0 + b / 2) / s, r.maxY - (f.y0 + h / 2) / s], bodenschatten: false, rand: 0,
+      einfaerbung: optionen.einfaerbung,
+    });
+  };
+  const ebenen = new Map<string, { bild: HTMLCanvasElement; f: Fenster } | null>();
+  const ebene = (schluessel: string): { bild: HTMLCanvasElement; f: Fenster } | null => {
+    if (!ebenen.has(schluessel)) {
+      const befehle = g.ebenen[schluessel] ?? [];
+      const grenzen = befehlsGrenzen(befehle);
+      const f = grenzen ? fenster(grenzen, 2) : null;
+      ebenen.set(schluessel, f ? { bild: zeichneEbene(befehle, f), f } : null);
+    }
+    return ebenen.get(schluessel) ?? null;
+  };
+
+  const bilder: Teilbild[] = g.teile.map((teil) => {
+    const eb = ebene(teil.ebene);
+    if (!eb) return { bild: leeresBild(), x: 0, y: 0 };
+    // Ausschnitt: die Ebene, bei geschnittenen Teilen eingeschränkt auf die Grenzen der Schnittformen
+    let f: Fenster | null = eb.f;
+    if (teil.formen) {
+      const w = teil.formen.map(formGrenzen).reduce((a, b) => ({
+        minX: Math.min(a.minX, b.minX), minY: Math.min(a.minY, b.minY), maxX: Math.max(a.maxX, b.maxX), maxY: Math.max(a.maxY, b.maxY),
+      }));
+      const m = fenster(w, 2);
+      f = m && { x0: Math.max(m.x0, eb.f.x0), y0: Math.max(m.y0, eb.f.y0), x1: Math.min(m.x1, eb.f.x1), y1: Math.min(m.y1, eb.f.y1) };
+      if (!f || f.x1 <= f.x0 || f.y1 <= f.y0) return { bild: leeresBild(), x: 0, y: 0 };
+    }
+    const maske = document.createElement('canvas');
+    maske.width = f.x1 - f.x0;
+    maske.height = f.y1 - f.y0;
+    const ctx = maske.getContext('2d', { willReadFrequently: true });
+    if (!ctx) throw new Error('2D-Kontext nicht verfügbar');
+    if (teil.formen) {
+      const x0 = f.x0, y0 = f.y0;
+      ctx.fillStyle = '#fff';
+      ctx.strokeStyle = '#fff';
+      for (const form of teil.formen) formZeichnen(ctx, form, (p) => { const q = px(p); return [q[0] - x0, q[1] - y0]; }, s);
+      ctx.globalCompositeOperation = 'source-in';
+    }
+    ctx.drawImage(eb.bild, eb.f.x0 - f.x0, eb.f.y0 - f.y0);
+    const d = deckend(ctx, maske.width, maske.height);
+    if (!d) return { bild: leeresBild(), x: 0, y: 0 };
+    const bild = document.createElement('canvas');
+    bild.width = d.x1 - d.x0;
+    bild.height = d.y1 - d.y0;
+    bild.getContext('2d')!.drawImage(maske, d.x0, d.y0, bild.width, bild.height, 0, 0, bild.width, bild.height);
+    return { bild, x: f.x0 + d.x0, y: f.y0 + d.y0 };
+  });
+
+  // Kopf mit geschlossenen Augen: gleiches Raster, gleicher Zuschnitt wie das Kopfteil
+  const kt = bilder[g.kopf]!;
+  const kopfZu = document.createElement('canvas');
+  kopfZu.width = kt.bild.width;
+  kopfZu.height = kt.bild.height;
+  const kf: Fenster = { x0: kt.x, y0: kt.y, x1: kt.x + kt.bild.width, y1: kt.y + kt.bild.height };
+  kopfZu.getContext('2d')!.drawImage(zeichneEbene(g.kopfZu, kf), 0, 0);
+
+  return { glieder: g, aufloesung: s, bilder, kopfZu, rasterZuWelt: [1 / s, 0, 0, -1 / s, r.minX, r.maxY] };
+}
+
+/** Papierfigur mit dem gemeinsamen Renderer. */
+export async function renderePapierfigur(aussehen: Aussehen | Gliederfigur, optionen: PapierfigurOptionen = {}): Promise<Papierfigur> {
+  return papierfigur(await standardRenderer(), aussehen, optionen);
+}
+
+// ------------------------------------------------------------------ Zeichnen in 2D
+
+/** Schatten, den jedes Papierteil auf die Teile darunter wirft (Zielpixel des Kontexts). */
+export interface Papierschatten {
+  farbe: string;
+  weich: number;
+  dx: number;
+  dy: number;
+}
+/** Der gewählte leichte Schatten (ADR 0015), für ein Bild in CSS-Pixeln; bei höherer Pixeldichte mit `skaliert` anpassen. */
+export const SCHATTEN_LEICHT: Papierschatten = { farbe: 'rgba(50, 32, 10, 0.28)', weich: 5, dx: 1.5, dy: 2.5 };
+export const SCHATTEN_DEUTLICH: Papierschatten = { farbe: 'rgba(50, 32, 10, 0.5)', weich: 9, dx: 3, dy: 5 };
+export const skaliert = (s: Papierschatten, faktor: number): Papierschatten => ({ farbe: s.farbe, weich: s.weich * faktor, dx: s.dx * faktor, dy: s.dy * faktor });
+
+export interface ZeichenOptionen {
+  /** Abbildung Welt → Koordinaten des Kontexts (vor dessen eigener Transformation), siehe `weltAbbildung`. */
+  abbildung: Mat;
+  /** Schatten zwischen den Teilen (Standard: leicht); null = aus. */
+  schatten?: Papierschatten | null;
+  /** Musterklammern an den Gelenken (Standard: ja). */
+  klammern?: boolean;
+  /** Teile auseinanderziehen (0 … 1), um den Aufbau zu zeigen. */
+  auseinander?: number;
+  /** Drehpunkte markieren (zum Prüfen). */
+  gelenke?: boolean;
+  /** Anderes Bild für ein Teil, etwa mit Schnittkante: Bild und Versatz (Pixel, um die es über das Teilbild hinausragt). */
+  teilbild?: (index: number, augenZu: boolean) => { bild: CanvasImageSource; versatz: number } | undefined;
+}
+
+/**
+ * Abbildung Welt → Bild: `massstab` Pixel je Welt-Einheit, der Weltpunkt (x, 0) am Boden landet auf `boden`.
+ * `gespiegelt`: Blick nach links.
+ */
+export function weltAbbildung(massstab: number, boden: Punkt, weltX = 0, gespiegelt = false): Mat {
+  const sx = gespiegelt ? -massstab : massstab;
+  return [sx, 0, 0, -massstab, boden[0] - weltX * sx, boden[1]];
+}
+
+function klammer(ctx: CanvasRenderingContext2D, x: number, y: number, r: number): void {
+  const g = ctx.createRadialGradient(x - r * 0.35, y - r * 0.4, r * 0.1, x, y, r);
+  g.addColorStop(0, '#f6e3a1');
+  g.addColorStop(0.55, '#c9a04a');
+  g.addColorStop(1, '#7a5a1f');
+  ctx.save();
+  ctx.shadowColor = 'rgba(40, 25, 5, 0.45)';
+  ctx.shadowBlur = r * 0.8;
+  ctx.shadowOffsetY = r * 0.25;
+  ctx.fillStyle = g;
+  ctx.beginPath();
+  ctx.arc(x, y, r, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+  ctx.strokeStyle = 'rgba(70, 48, 12, 0.7)';
+  ctx.lineWidth = Math.max(0.6, r * 0.14);
+  ctx.stroke();
+}
+
+/** Setzt die Figur in einer gelösten Stellung aus ihren Teilen zusammen. Kein Renderdurchgang, nur `drawImage`. */
+export function zeichneFigur(ctx: CanvasRenderingContext2D, figur: Papierfigur, loesung: Loesung, optionen: ZeichenOptionen): void {
+  const g = figur.glieder, V = optionen.abbildung, L = figur.rasterZuWelt;
+  const schatten = optionen.schatten === undefined ? SCHATTEN_LEICHT : optionen.schatten;
+  const auseinander = optionen.auseinander ?? 0;
+  const massstab = Math.hypot(V[0], V[1]);
+  const bb = g.geo.bbox;
+  const mitte: Punkt = [(bb.minX + bb.maxX) / 2, (bb.minY + bb.maxY) / 2];
+  // Klammern liegen auf ihrer Teilegruppe: erst alle Teile der Gruppe, dann ihre Klammern
+  let offen: { x: number; y: number; r: number }[] = [];
+  let gruppe = '';
+  const klammernZeichnen = (): void => {
+    offen.forEach((k) => klammer(ctx, k.x, k.y, k.r));
+    offen = [];
+  };
+  for (const i of g.reihenfolge) {
+    const teil = g.teile[i]!, tb = figur.bilder[i]!;
+    const schluessel = `${teil.gruppe}-${teil.fern}`;
+    if (schluessel !== gruppe) {
+      klammernZeichnen();
+      gruppe = schluessel;
+    }
+    let Z = loesung.zeichnen[i]!, G = loesung.lage[i]!;
+    if (auseinander > 0) {
+      const c = auf(G, auf(L, [tb.x + tb.bild.width / 2, tb.y + tb.bild.height / 2]));
+      const weg = schiebe((c[0] - mitte[0]) * auseinander, (c[1] - mitte[1]) * auseinander);
+      Z = mal(weg, Z);
+      G = mal(weg, G);
+    }
+    const C = mal(V, mal(Z, L));
+    const augenZu = i === g.kopf && loesung.augenZu;
+    const quelle = optionen.teilbild?.(i, augenZu) ?? { bild: augenZu ? figur.kopfZu : tb.bild, versatz: 0 };
+    ctx.save();
+    ctx.transform(C[0], C[1], C[2], C[3], C[4], C[5]);
+    if (schatten) {
+      ctx.shadowColor = schatten.farbe;
+      ctx.shadowBlur = schatten.weich;
+      ctx.shadowOffsetX = schatten.dx;
+      ctx.shadowOffsetY = schatten.dy;
+    }
+    ctx.drawImage(quelle.bild, tb.x - quelle.versatz, tb.y - quelle.versatz);
+    ctx.restore();
+    if (teil.klammer > 0 && ((optionen.klammern ?? true) || optionen.gelenke)) {
+      const q = auf(mal(V, G), teil.gelenk);
+      if (optionen.klammern ?? true) offen.push({ x: q[0], y: q[1], r: Math.max(1.6, teil.klammer * massstab) });
+      if (optionen.gelenke) {
+        ctx.fillStyle = '#d0202a';
+        ctx.fillRect(q[0] - 2, q[1] - 2, 4, 4);
+      }
+    }
+  }
+  klammernZeichnen();
+}

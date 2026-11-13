@@ -1,0 +1,23 @@
+{
+  "teil": "horn",
+  "stil": "federzeichnung",
+  "seed": 2,
+  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+  "prompt": "Redraw this grayscale picture as a bold pen-and-ink drawing on white paper, drawn with a thick reed pen. Heavy, thick dark ink outlines around every form. Shadows only as a few coarse, widely spaced parallel hatching strokes, each stroke clearly separate; most of the surface is left as blank white paper. No grey tones, no soft shading, no gradients, no pencil, no wash, no fine detail lines: only thick dark ink lines on white paper, completely flat like a part of a jointed paper puppet, without any white border. Keep exactly the same shape, silhouette, position, size and proportions as in the picture, every scale, plate and detail stays where it is; only the technique changes. The background stays plain light grey.",
+  "arbeitsgroesse": [
+    1344,
+    384
+  ],
+  "lang": 1344,
+  "flach": 0.0,
+  "tinte": {
+    "papier": 0.03,
+    "schwelle": 0.06,
+    "gamma": 1.0,
+    "breite": 0.0,
+    "rand": 0.008
+  },
+  "dichte": 0.5,
+  "unterschied": 83.6,
+  "dauer": 0.0
+}

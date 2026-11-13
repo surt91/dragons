@@ -1,0 +1,103 @@
+{
+  "art": "insitu",
+  "auftrag": "stall-warnschild",
+  "seed": 6,
+  "prompt": "Image 1 shows the front of a wooden dragon stable: tall dark door openings above wooden half doors, oak posts and beams, a straw-covered floor in front with a red rectangular frame drawn on it. Draw a blank wooden sign exactly inside the red frame, filling it: a weathered wooden sign board with a thick red painted frame, hanging from a short rope between two iron nails on the wall. The pale wooden panel inside the frame is completely blank. It carries no letters, numbers, symbols or writing of any kind. Draw it from the same viewpoint as the room, in the same light, at the size of the frame and with the same line width as the room around it. It casts no shadow, and no shadow is painted anywhere. Then remove the red frame completely and keep everything else in image 1 exactly unchanged. Same hand-coloured pen drawing: warm brown ink line work with fine hatching, transparent watercolour washes and cream paper left open for the lights; no opaque paint, no smooth digital shading, no white borders or white outlines around anything.",
+  "referenzen": [
+    "app:stall/stall-1 (Ausschnitt ab 0,328, 2-fach, roter Zielrahmen (25, 478, 211, 628))"
+  ],
+  "hintergrund": "stall/stall-1",
+  "hintergrund_blob": "88d8d4464035ec48b60d116efe3257f8df32a5dc",
+  "rahmen": [
+    25,
+    478,
+    211,
+    628
+  ],
+  "fenster": [
+    0,
+    328,
+    2.0
+  ],
+  "stil": "papier-federaquarell",
+  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+  "werkzeug": "werkzeuge/raeume/insitu.py",
+  "dauer": 16.1,
+  "freistellen": {
+    "prompt": "Keep the blank wooden sign exactly as it is, with all its parts and colours. Paint everything else in the picture – the background, the walls, the floor and everything around it – in one flat, uniform pure green colour (#00FF00) without any texture, lines or shading. Nothing else changes.",
+    "seed": 3,
+    "ausschnitt": [
+      0,
+      195,
+      907,
+      705
+    ]
+  },
+  "registrierung": {
+    "massstab": 1.0,
+    "dx": 0,
+    "dy": 0,
+    "korrelation": 0.9088
+  },
+  "urteil": "ok",
+  "bbox_buehne": [
+    36.5,
+    487.0,
+    199.0,
+    610.5
+  ],
+  "zoom": 2.0,
+  "guete": 11.33,
+  "stem": "stall-warnschild:s6",
+  "messung": {
+    "rechteck": [
+      0,
+      190,
+      760,
+      700
+    ],
+    "drift_ring": 11.09,
+    "drift_global": 24.82,
+    "registrierung": {
+      "massstab": 1.0,
+      "dx": 0,
+      "dy": 0,
+      "korrelation": 0.9206
+    },
+    "flaeche_geraet": 55648,
+    "soll_flaeche": 61380,
+    "flaeche_objekt": 73742,
+    "flaeche_umfeld": 84348,
+    "randberuehrung": 0.0,
+    "hintergrund_anteil": 0.006,
+    "unten": 564,
+    "oben": 318,
+    "mitte_x": 264,
+    "hoehe": 431,
+    "breite": 404,
+    "fuss_abstand": 26,
+    "mitte_abstand": 28,
+    "ok": true,
+    "schatten_bbox": [
+      48,
+      306,
+      430,
+      665
+    ],
+    "glanz_bbox": [
+      59,
+      190,
+      482,
+      636
+    ],
+    "freistellen": {
+      "iou_differenzmaske": 0.743,
+      "versatz": [
+        6,
+        -2
+      ]
+    },
+    "massstab_ist": 0.94
+  },
+  "geliefert": "2026-11-13 22:22"
+}

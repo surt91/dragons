@@ -2376,32 +2376,32 @@
   "requisiten/rosette-gold": {
     "datei": "requisiten/rosette-gold.webp",
     "art": "sprite",
-    "breite": 81,
-    "hoehe": 160,
+    "breite": 143,
+    "hoehe": 252,
     "fuss": [
-      0.4656,
+      0.542,
       1.0
     ],
     "stand": [
-      0.0864,
-      0.9259
+      0.1329,
+      0.8741
     ],
     "schwerpunkt": [
-      0.4914,
-      0.4301
+      0.5,
+      0.4377
     ],
-    "quelle": "werkzeuge/raeume: rosette-gold-s2",
+    "quelle": "werkzeuge/raeume/insitu.py: stall-rosette-gold s4",
+    "schatten": "requisiten/rosette-gold-schatten",
     "schattenVersatz": [
-      4,
-      152
-    ],
-    "schatten": "requisiten/rosette-gold-schatten"
+      -11,
+      -7
+    ]
   },
   "requisiten/rosette-gold-schatten": {
     "datei": "requisiten/rosette-gold-schatten.webp",
     "art": "schatten",
-    "breite": 113,
-    "hoehe": 43
+    "breite": 172,
+    "hoehe": 278
   },
   "requisiten/rosette-silber": {
     "datei": "requisiten/rosette-silber.webp",
@@ -2466,32 +2466,32 @@
   "requisiten/strohlager": {
     "datei": "requisiten/strohlager.webp",
     "art": "sprite",
-    "breite": 360,
-    "hoehe": 187,
+    "breite": 479,
+    "hoehe": 104,
     "fuss": [
-      0.6292,
-      0.984
+      0.532,
+      0.9904
     ],
     "stand": [
-      0.0139,
-      0.9944
+      0.1023,
+      0.9102
     ],
     "schwerpunkt": [
-      0.4993,
-      0.5197
+      0.4961,
+      0.4967
     ],
-    "quelle": "werkzeuge/raeume: strohlager-s1",
+    "quelle": "werkzeuge/raeume/insitu.py: stall-strohlager s5",
+    "schatten": "requisiten/strohlager-schatten",
     "schattenVersatz": [
-      10,
-      102
-    ],
-    "schatten": "requisiten/strohlager-schatten"
+      -2,
+      -1
+    ]
   },
   "requisiten/strohlager-schatten": {
     "datei": "requisiten/strohlager-schatten.webp",
     "art": "schatten",
-    "breite": 410,
-    "hoehe": 105
+    "breite": 487,
+    "hoehe": 114
   },
   "stadt/aushang-rennen": {
     "datei": "stadt/aushang-rennen.webp",
@@ -2593,40 +2593,40 @@
   "stall/namensschild": {
     "datei": "stall/namensschild.webp",
     "art": "sprite",
-    "breite": 360,
-    "hoehe": 139,
+    "breite": 321,
+    "hoehe": 113,
     "fuss": [
-      0.4972,
-      0.9928
+      0.4969,
+      1.0
     ],
     "stand": [
-      0.0056,
-      0.9944
+      0.0062,
+      0.9969
     ],
     "schwerpunkt": [
-      0.4989,
-      0.4958
+      0.4983,
+      0.5248
     ],
-    "quelle": "werkzeuge/raeume: namensschild-s1",
+    "quelle": "werkzeuge/raeume/insitu.py: stall-namensschild s4-oben",
+    "schatten": "stall/namensschild-schatten",
     "schattenVersatz": [
-      -24,
-      -24
-    ],
-    "schatten": "stall/namensschild-schatten"
+      -7,
+      1
+    ]
   },
   "stall/namensschild-schatten": {
     "datei": "stall/namensschild-schatten.webp",
     "art": "schatten",
-    "breite": 416,
-    "hoehe": 199
+    "breite": 341,
+    "hoehe": 128
   },
   "stall/schiefertafel": {
     "datei": "stall/schiefertafel.webp",
     "art": "sprite",
-    "breite": 197,
-    "hoehe": 320,
+    "breite": 168,
+    "hoehe": 285,
     "fuss": [
-      0.5,
+      0.497,
       1.0
     ],
     "stand": [
@@ -2634,21 +2634,21 @@
       1.0
     ],
     "schwerpunkt": [
-      0.4993,
-      0.6076
+      0.4995,
+      0.6154
     ],
-    "quelle": "werkzeuge/raeume: schiefertafel-s1",
+    "quelle": "werkzeuge/raeume/insitu.py: stall-schiefertafel s3",
+    "schatten": "stall/schiefertafel-schatten",
     "schattenVersatz": [
-      -24,
-      -24
-    ],
-    "schatten": "stall/schiefertafel-schatten"
+      -8,
+      -4
+    ]
   },
   "stall/schiefertafel-schatten": {
     "datei": "stall/schiefertafel-schatten.webp",
     "art": "schatten",
-    "breite": 253,
-    "hoehe": 380
+    "breite": 190,
+    "hoehe": 305
   },
   "stall/stall-1": {
     "datei": "stall/stall-1.webp",
@@ -3034,32 +3034,32 @@
   "stall/warnschild": {
     "datei": "stall/warnschild.webp",
     "art": "sprite",
-    "breite": 360,
-    "hoehe": 290,
+    "breite": 325,
+    "hoehe": 247,
     "fuss": [
-      0.4986,
+      0.4985,
       1.0
     ],
     "stand": [
-      0.0028,
-      0.9972
+      0.0,
+      0.9969
     ],
     "schwerpunkt": [
-      0.4999,
-      0.6134
+      0.4992,
+      0.5752
     ],
-    "quelle": "werkzeuge/raeume: warnschild-s2",
+    "quelle": "werkzeuge/raeume/insitu.py: stall-warnschild s6",
+    "schatten": "stall/warnschild-schatten",
     "schattenVersatz": [
-      -24,
-      -24
-    ],
-    "schatten": "stall/warnschild-schatten"
+      -7,
+      -4
+    ]
   },
   "stall/warnschild-schatten": {
     "datei": "stall/warnschild-schatten.webp",
     "art": "schatten",
-    "breite": 416,
-    "hoehe": 350
+    "breite": 345,
+    "hoehe": 267
   },
   "ui/ecke": {
     "datei": "ui/ecke.webp",

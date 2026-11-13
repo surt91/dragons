@@ -1,0 +1,103 @@
+{
+  "art": "insitu",
+  "auftrag": "stall-strohlager",
+  "seed": 5,
+  "prompt": "Image 1 shows the front of a wooden dragon stable: tall dark door openings above wooden half doors, oak posts and beams, a straw-covered floor in front with a red rectangular frame drawn on it. Draw a straw bed on the floor exactly inside the red frame, filling it: a low, flat bed of loose golden straw lying on the floor of the aisle, much wider than high, with a few loose stalks at its edges. Draw it from the same viewpoint as the room, in the same light, at the size of the frame and with the same line width as the room around it. It casts no shadow, and no shadow is painted anywhere. Then remove the red frame completely and keep everything else in image 1 exactly unchanged. Same hand-coloured pen drawing: warm brown ink line work with fine hatching, transparent watercolour washes and cream paper left open for the lights; no opaque paint, no smooth digital shading, no white borders or white outlines around anything.",
+  "referenzen": [
+    "app:stall/stall-1 (Ausschnitt ab 227,300, 1.5-fach, roter Zielrahmen (610, 806, 910, 888))"
+  ],
+  "hintergrund": "stall/stall-1",
+  "hintergrund_blob": "88d8d4464035ec48b60d116efe3257f8df32a5dc",
+  "rahmen": [
+    610,
+    806,
+    910,
+    888
+  ],
+  "fenster": [
+    227,
+    300,
+    1.5
+  ],
+  "stil": "papier-federaquarell",
+  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+  "werkzeug": "werkzeuge/raeume/insitu.py",
+  "dauer": 16.8,
+  "freistellen": {
+    "prompt": "Keep the straw bed on the floor exactly as it is, with all its parts and colours. Paint everything else in the picture – the background, the walls, the floor and everything around it – in one flat, uniform pure green colour (#00FF00) without any texture, lines or shading. Nothing else changes.",
+    "seed": 3,
+    "ausschnitt": [
+      417,
+      470,
+      1182,
+      900
+    ]
+  },
+  "registrierung": {
+    "massstab": 0.99,
+    "dx": 2,
+    "dy": 0,
+    "korrelation": 0.9404
+  },
+  "urteil": "ok",
+  "bbox_buehne": [
+    601.7,
+    810.0,
+    921.0,
+    879.3
+  ],
+  "zoom": 1.5,
+  "guete": 9.47,
+  "stem": "stall-strohlager:s5",
+  "messung": {
+    "rechteck": [
+      342,
+      702,
+      1425,
+      900
+    ],
+    "drift_ring": 9.23,
+    "drift_global": 18.83,
+    "registrierung": {
+      "massstab": 1.0,
+      "dx": 0,
+      "dy": 0,
+      "korrelation": 0.9402
+    },
+    "flaeche_geraet": 42873,
+    "soll_flaeche": 30442,
+    "flaeche_objekt": 45734,
+    "flaeche_umfeld": 51020,
+    "randberuehrung": 0.0,
+    "hintergrund_anteil": 0.0,
+    "unten": 867,
+    "oben": 766,
+    "mitte_x": 801,
+    "hoehe": 105,
+    "breite": 515,
+    "fuss_abstand": -15,
+    "mitte_abstand": 1,
+    "ok": true,
+    "schatten_bbox": [
+      529,
+      750,
+      1075,
+      898
+    ],
+    "glanz_bbox": [
+      535,
+      753,
+      1069,
+      877
+    ],
+    "freistellen": {
+      "iou_differenzmaske": 0.744,
+      "versatz": [
+        -2,
+        2
+      ]
+    },
+    "massstab_ist": 0.94
+  },
+  "geliefert": "2026-11-13 22:22"
+}

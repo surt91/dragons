@@ -1,0 +1,108 @@
+{
+  "art": "insitu",
+  "auftrag": "stall-namensschild",
+  "seed": 4,
+  "prompt": "Image 1 shows the front of a wooden dragon stable: tall dark door openings above wooden half doors, oak posts and beams, a straw-covered floor in front with a red rectangular frame drawn on it. Draw a blank name plate exactly inside the red frame, filling it: a wide plate of dull, unpolished brass with a thin engraved border line, mounted on a slightly larger dark oak board with rounded corners and fixed with four brass screws to the beam above the door opening; the brass is drawn with ink lines and a little hatching like the wood around it, without any shine. The brass plate is completely blank. It carries no letters, numbers, symbols or writing of any kind. Draw it from the same viewpoint as the room, in the same light, at the size of the frame and with the same line width as the room around it. It casts no shadow, and no shadow is painted anywhere. Then remove the red frame completely and keep everything else in image 1 exactly unchanged. Same hand-coloured pen drawing: warm brown ink line work with fine hatching, transparent watercolour washes and cream paper left open for the lights; no opaque paint, no smooth digital shading, no white borders or white outlines around anything.",
+  "referenzen": [
+    "app:stall/stall-1 (Ausschnitt ab 68,0, 2-fach, roter Zielrahmen (383, 86, 553, 151))"
+  ],
+  "hintergrund": "stall/stall-1",
+  "hintergrund_blob": "88d8d4464035ec48b60d116efe3257f8df32a5dc",
+  "rahmen": [
+    383,
+    86,
+    553,
+    151
+  ],
+  "fenster": [
+    68,
+    0,
+    2.0
+  ],
+  "stil": "papier-federaquarell",
+  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+  "werkzeug": "werkzeuge/raeume/insitu.py",
+  "dauer": 16.6,
+  "freistellen": {
+    "prompt": "Keep the blank name plate exactly as it is, with all its parts and colours. Paint everything else in the picture – the background, the walls, the floor and everything around it – in one flat, uniform pure green colour (#00FF00) without any texture, lines or shading. Nothing else changes.",
+    "seed": 3,
+    "ausschnitt": [
+      511,
+      74,
+      1089,
+      400
+    ]
+  },
+  "registrierung": {
+    "massstab": 1.0,
+    "dx": 0,
+    "dy": 0,
+    "korrelation": 0.7465
+  },
+  "urteil": "ok",
+  "bbox_buehne": [
+    389.5,
+    87.5,
+    550.0,
+    144.0
+  ],
+  "zoom": 2.0,
+  "guete": 8.21,
+  "teil": {
+    "art": "oben beschnitten (Reste des Hintergrunds)",
+    "von": "stall-namensschild:s4",
+    "ab_zeile": 7
+  },
+  "stem": "stall-namensschild:s4-oben",
+  "messung": {
+    "rechteck": [
+      447,
+      113,
+      1282,
+      402
+    ],
+    "drift_ring": 8.13,
+    "drift_global": 37.19,
+    "registrierung": {
+      "massstab": 1.01,
+      "dx": 0,
+      "dy": 2,
+      "korrelation": 0.7197
+    },
+    "flaeche_geraet": 40953,
+    "soll_flaeche": 24310,
+    "flaeche_objekt": 37310,
+    "flaeche_umfeld": 43650,
+    "randberuehrung": 0.0,
+    "hintergrund_anteil": 0.001,
+    "unten": 287,
+    "oben": 175,
+    "mitte_x": 803,
+    "hoehe": 121,
+    "breite": 344,
+    "fuss_abstand": -16,
+    "mitte_abstand": 3,
+    "ok": true,
+    "schatten_bbox": [
+      622,
+      151,
+      986,
+      316
+    ],
+    "glanz_bbox": [
+      622,
+      157,
+      984,
+      296
+    ],
+    "freistellen": {
+      "iou_differenzmaske": 0.926,
+      "versatz": [
+        2,
+        -8
+      ]
+    },
+    "massstab_ist": 0.98
+  },
+  "geliefert": "2026-11-13 22:22"
+}

@@ -1,0 +1,103 @@
+{
+  "art": "insitu",
+  "auftrag": "stall-rosette-gold",
+  "seed": 4,
+  "prompt": "Image 1 shows the front of a wooden dragon stable: tall dark door openings above wooden half doors, oak posts and beams, a straw-covered floor in front with a red rectangular frame drawn on it. Draw a prize rosette exactly inside the red frame, filling it: a prize rosette pinned flat to the boards of the half door: a round pleated ribbon rosette in golden yellow satin with a round centre button and two short ribbon tails hanging straight down below it. It carries no letters, numbers, symbols or writing of any kind. Draw it from the same viewpoint as the room, in the same light, at the size of the frame and with the same line width as the room around it. It casts no shadow, and no shadow is painted anywhere. Then remove the red frame completely and keep everything else in image 1 exactly unchanged. Same hand-coloured pen drawing: warm brown ink line work with fine hatching, transparent watercolour washes and cream paper left open for the lights; no opaque paint, no smooth digital shading, no white borders or white outlines around anything.",
+  "referenzen": [
+    "app:stall/stall-1 (Ausschnitt ab 188,473, 3-fach, roter Zielrahmen (436, 588, 474, 658))"
+  ],
+  "hintergrund": "stall/stall-1",
+  "hintergrund_blob": "88d8d4464035ec48b60d116efe3257f8df32a5dc",
+  "rahmen": [
+    436,
+    588,
+    474,
+    658
+  ],
+  "fenster": [
+    188,
+    473,
+    3.0
+  ],
+  "stil": "papier-federaquarell",
+  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+  "werkzeug": "werkzeuge/raeume/insitu.py",
+  "dauer": 18.1,
+  "freistellen": {
+    "prompt": "Keep the prize rosette exactly as it is, with all its parts and colours. Paint everything else in the picture – the background, the walls, the floor and everything around it – in one flat, uniform pure green colour (#00FF00) without any texture, lines or shading. Nothing else changes.",
+    "seed": 3,
+    "ausschnitt": [
+      484,
+      272,
+      1118,
+      628
+    ]
+  },
+  "registrierung": {
+    "massstab": 1.0,
+    "dx": 0,
+    "dy": 0,
+    "korrelation": 0.8653
+  },
+  "urteil": "ok",
+  "bbox_buehne": [
+    432.3,
+    584.3,
+    480.0,
+    668.3
+  ],
+  "zoom": 3.0,
+  "guete": 11.5,
+  "stem": "stall-rosette-gold:s4",
+  "messung": {
+    "rechteck": [
+      663,
+      262,
+      989,
+      655
+    ],
+    "drift_ring": 11.3,
+    "drift_global": 22.08,
+    "registrierung": {
+      "massstab": 1.0,
+      "dx": 0,
+      "dy": 0,
+      "korrelation": 0.8692
+    },
+    "flaeche_geraet": 29432,
+    "soll_flaeche": 13167,
+    "flaeche_objekt": 29940,
+    "flaeche_umfeld": 41364,
+    "randberuehrung": 0.0,
+    "hintergrund_anteil": 0.001,
+    "unten": 585,
+    "oben": 334,
+    "mitte_x": 803,
+    "hoehe": 303,
+    "breite": 158,
+    "fuss_abstand": 20,
+    "mitte_abstand": 2,
+    "ok": true,
+    "schatten_bbox": [
+      695,
+      268,
+      954,
+      655
+    ],
+    "glanz_bbox": [
+      713,
+      263,
+      890,
+      585
+    ],
+    "freistellen": {
+      "iou_differenzmaske": 0.776,
+      "versatz": [
+        0,
+        -6
+      ]
+    },
+    "massstab_ist": 1.05
+  },
+  "geliefert": "2026-11-13 22:22"
+}

@@ -4,21 +4,21 @@
     "art": "hintergrund",
     "breite": 1600,
     "hoehe": 900,
-    "quelle": "werkzeuge/raeume: box-nest-v2-s2"
+    "quelle": "werkzeuge/raeume/umzeichnen.py: box/box-nest ziegel-s5"
   },
   "box/box-stall": {
     "datei": "box/box-stall.webp",
     "art": "hintergrund",
     "breite": 1600,
     "hoehe": 900,
-    "quelle": "werkzeuge/raeume: box-1-skizze-s1"
+    "quelle": "werkzeuge/raeume/umzeichnen.py: box/box-stall a-s5"
   },
   "box/box-wiese": {
     "datei": "box/box-wiese.webp",
     "art": "hintergrund",
     "breite": 1600,
     "hoehe": 900,
-    "quelle": "werkzeuge/raeume: box-wiese-s3"
+    "quelle": "werkzeuge/raeume/umzeichnen.py: box/box-wiese a-s5"
   },
   "bruthaus/bruthaus-1": {
     "datei": "bruthaus/bruthaus-1.webp",

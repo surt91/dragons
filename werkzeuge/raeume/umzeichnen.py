@@ -8,6 +8,7 @@ Fassungen (Prompt-Vorlagen aus werkzeuge/stile/proben.py, Stil-Sätze aus werkze
     a       Innenräume: UMZEICHNEN mit Stil.szene (Papierbühne)                     – Standard für Innenräume
     dunkel  wie a, die Türöffnungen über den Halbtüren bleiben dunkel (Schraffur)   – Standard für stall/stall-*
     filz    wie a, die grüne Filztafel bleibt eine durchscheinende Lasur             – Standard für kontor/kontor-*
+    ziegel  wie a, die Ziegelwände bleiben rötlich                                    – Standard für box/box-nest
     c       Übersicht, Stadt, Außenräume: UMZEICHNEN_GENAU mit Stil.aussen          – Standard für hof/, stadt/,
             (nur das Druckbild, Farben benannt, ohne Bühne)                           haendlerhof/
     objekt  Sprites: UMZEICHNEN_OBJEKT mit Stil.objekt; das Sprite liegt vergrößert   – Standard für Bilder mit Alpha
@@ -78,13 +79,17 @@ DUNKLE_OEFFNUNGEN = ("The tall door openings above the half doors stay dark and 
 # Kontor: Die grüne Filztafel an der Wand wurde mit Fassung a in 24 von 24 Seeds eine deckende grüne Fläche.
 FILZTAFEL = ("The green felt board on the wall is only a pale, transparent green watercolour wash over the paper, with "
              "fine ink hatching showing through, never a solid flat green.")
+# Nische im Bruthaus (Boxansicht Nest): Mit Fassung a wurden die roten Ziegelwände in 6 von 6 Seeds weiß.
+ZIEGEL = ("The brick walls keep their warm brick-red colour as a light, transparent red-brown watercolour wash over "
+          "the ink drawing of the bricks, clearly reddish, not white.")
 # Fassung je Schlüssel-Präfix (Hintergründe; sonst a bzw. c)
-FASSUNG_JE_PRAEFIX = {"stall/stall-": "dunkel", "kontor/kontor-": "filz"}
+FASSUNG_JE_PRAEFIX = {"stall/stall-": "dunkel", "kontor/kontor-": "filz", "box/box-nest": "ziegel"}
 FASSUNGEN = {
     "a": lambda zeit="": UMZEICHNEN.format(stil=SATZ["szene"]),
     "dunkel": lambda zeit="": UMZEICHNEN.replace(" Keep exactly", f" {DUNKLE_OEFFNUNGEN} Keep exactly").format(
         stil=SATZ["szene"]),
     "filz": lambda zeit="": UMZEICHNEN.replace(" Keep exactly", f" {FILZTAFEL} Keep exactly").format(stil=SATZ["szene"]),
+    "ziegel": lambda zeit="": UMZEICHNEN.replace(" Keep exactly", f" {ZIEGEL} Keep exactly").format(stil=SATZ["szene"]),
     # c: Farben der Jahreszeit der Vorlage (mit den Sommerfarben wurde die Winter-Übersicht zur Sommerwiese)
     "c": lambda zeit="": UMZEICHNEN_GENAU.format(stil=STIL_GEWAEHLT.satz_aussen(zeit)),
     "objekt": lambda zeit="": UMZEICHNEN_OBJEKT.format(stil=SATZ["objekt"]),

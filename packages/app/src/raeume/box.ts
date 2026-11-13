@@ -90,10 +90,15 @@ export function aufbauenBox(k: RaumKontext, v: Variante): Szene {
   }
 
   if (v.anker['trog'] && d.status === 'stall') {
+    // Die Tröge je Futter liegen deckungsgleich auf einer Leinwand (in situ gezeichnet); der Anker ist deren linke
+    // untere Ecke, der Fuß jedes Trogs liegt darin, wo er gezeichnet ist
     const t = anker(v, 'trog');
+    const trogBild = `stall/trog-${futter[0] ?? 'leer'}`;
+    const e = bild(trogBild);
+    const tb = t.b ?? 235, th = (tb * e.hoehe) / e.breite;
+    const [fu, fv] = e.fuss ?? [0.5, 1];
     objekte.push({
-      art: 'bild', id: 'trog', anker: 'trog', bild: `stall/trog-${futter[0] ?? 'leer'}`, x: t.x, y: t.y, b: t.b ?? 270,
-      schatten: { breite: 1, hoehe: 0.2, deckung: 0.55, schlag: { stauchung: 0.25, scher: 58, weich: 4, deckung: 0.45 } },
+      art: 'bild', id: 'trog', anker: 'trog', bild: trogBild, x: Math.round(t.x + fu * tb), y: Math.round(t.y - (1 - fv) * th), b: tb,
       hotspot: { text: `Futtertrog: ${futter.length ? futter.map(futterName).join(', ') : 'leer'} – Futterplan ändern`, aktion: fenster({ art: 'futterplan', drachenId: d.id }), zeiger: 'benutzen' },
     });
   }

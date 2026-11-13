@@ -57,7 +57,7 @@ export const BOX_STALL: Variante = {
   licht: { art: 'warm', x: 0.5, y: 0.2 },
   platzhalter: ph('box/box-stall', 'Boxansicht: vergrößerter Stall als Platzhalter'),
   anker: gibtBild('box/box-stall')
-    ? { ...GEGENSTAENDE_STALL, drache: { x: 760, y: 772, b: 1420 }, trog: { x: 308, y: 856, b: 216 } }
+    ? { ...GEGENSTAENDE_STALL, drache: { x: 760, y: 772, b: 1420 }, trog: { x: 129, y: 863, b: 235 } }
     : { ...GEGENSTAENDE, drache: { x: 518, y: 822 }, trog: { x: 930, y: 890, b: 270 } },
   masken: gibtBild('box/box-stall') ? [[[28, 0], [66, 0], [66, 900], [28, 900]], [[1532, 0], [1572, 0], [1572, 900], [1532, 900]]] : [],
   flaechen: AUSGANG,

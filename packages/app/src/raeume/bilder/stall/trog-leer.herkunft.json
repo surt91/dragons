@@ -1,0 +1,115 @@
+{
+  "art": "insitu",
+  "auftrag": "box-trog-leer",
+  "seed": 4,
+  "prompt": "Image 1 shows the inside of a big wooden stable box for a dragon: plank walls, a small window and a hay rack on the back wall, a shelf on the left wall and deep straw on the floor with a red rectangular frame drawn on it. Draw an empty wooden feeding trough exactly inside the red frame, filling it: a long, low open feeding trough of thick oak boards bound with dark iron bands, standing on the straw; one looks a little into it from above. It is empty. Draw it from the same viewpoint as the room, in the same light, at the size of the frame and with the same line width as the room around it. It casts no shadow, and no shadow is painted anywhere. Then remove the red frame completely and keep everything else in image 1 exactly unchanged. Same hand-coloured pen drawing: warm brown ink line work with fine hatching, transparent watercolour washes and cream paper left open for the lights; no opaque paint, no smooth digital shading, no white borders or white outlines around anything.",
+  "referenzen": [
+    "app:box/box-stall (Ausschnitt ab 0,300, 1.5-fach, roter Zielrahmen (125, 772, 365, 862))"
+  ],
+  "hintergrund": "box/box-stall",
+  "hintergrund_blob": "ee60f4fbce7352e3c496b387bc4df7adb1090003",
+  "rahmen": [
+    125,
+    772,
+    365,
+    862
+  ],
+  "fenster": [
+    0,
+    300,
+    1.5
+  ],
+  "stil": "papier-federaquarell",
+  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+  "werkzeug": "werkzeuge/raeume/insitu.py",
+  "dauer": 16.2,
+  "freistellen": {
+    "prompt": "Keep the feeding trough exactly as it is, with all its parts and colours. Paint everything else in the picture – the background, the walls, the floor and everything around it – in one flat, uniform pure green colour (#00FF00) without any texture, lines or shading. Nothing else changes.",
+    "seed": 3,
+    "ausschnitt": [
+      62,
+      556,
+      674,
+      900
+    ]
+  },
+  "registrierung": {
+    "massstab": 1.0,
+    "dx": 0,
+    "dy": 0,
+    "korrelation": 0.8088
+  },
+  "urteil": "ok",
+  "bbox_buehne": [
+    129.3,
+    742.0,
+    364.0,
+    863.3
+  ],
+  "zoom": 1.5,
+  "guete": 14.43,
+  "teil": {
+    "art": "hintere Ebene (mit vorderer Ebene darüber)",
+    "vorn": "box-trog-leer:s4 ab Zeile 99999",
+    "gemeinsam_mit": [
+      "box-trog-leer:s4",
+      "box-trog-hammel:s4",
+      "box-trog-fisch:s4",
+      "box-trog-kohle:s4",
+      "box-trog-erz:s4",
+      "box-trog-beeren:s4"
+    ]
+  },
+  "stem": "box-trog-leer:s4-gemeinsam",
+  "messung": {
+    "rechteck": [
+      0,
+      647,
+      876,
+      900
+    ],
+    "drift_ring": 14.27,
+    "drift_global": 21.85,
+    "registrierung": {
+      "massstab": 1.0,
+      "dx": 0,
+      "dy": 0,
+      "korrelation": 0.8268
+    },
+    "flaeche_geraet": 32104,
+    "soll_flaeche": 26730,
+    "flaeche_objekt": 56065,
+    "flaeche_umfeld": 85185,
+    "randberuehrung": 0.0,
+    "hintergrund_anteil": 0.07,
+    "unten": 833,
+    "oben": 713,
+    "mitte_x": 291,
+    "hoehe": 198,
+    "breite": 421,
+    "fuss_abstand": 16,
+    "mitte_abstand": -77,
+    "ok": true,
+    "schatten_bbox": [
+      24,
+      647,
+      567,
+      900
+    ],
+    "glanz_bbox": [
+      108,
+      652,
+      547,
+      869
+    ],
+    "freistellen": {
+      "iou_differenzmaske": 0.476,
+      "versatz": [
+        -8,
+        -2
+      ]
+    },
+    "massstab_ist": 0.96
+  },
+  "geliefert": "2026-11-13 23:44"
+}

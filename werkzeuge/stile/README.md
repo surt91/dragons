@@ -19,8 +19,8 @@ python3 -I werkzeuge/stile/nachbearbeitung.py quelle.png ziel.png --faktor=4 --f
 
 | Datei | Zweck |
 |---|---|
-| `stile.py` | **Stile als Daten:** `szene`, `objekt`, `teile`, `verweis`, `darstellung` je Bildart, `drache`, `nachbearbeitung` |
-| `proben.py` | Motive (stilneutraler Inhalt) und Erzeugung; Vorlage `UMZEICHNEN` für das Übertragen eines vorhandenen Bilds |
+| `stile.py` | **Stile als Daten:** `szene`, `aussen` (Satz ohne Bühne für Außenbilder), `objekt`, `teile`, `verweis`, `darstellung` je Bildart, `drache`, `nachbearbeitung` |
+| `proben.py` | Motive (stilneutraler Inhalt) und Erzeugung; Vorlagen für das Übertragen eines vorhandenen Bilds: `UMZEICHNEN` (Innenräume, Fassung `a`), `UMZEICHNEN_GENAU` (Übersicht, Stadt, Außenräume, Fassung `c`), `UMZEICHNEN_OBJEKT` (Sprites, Fassung `objekt`) |
 | `nachbearbeitung.py` | 90er-Raster: verkleinern, geordnet rastern (Bayer 8 × 8), Palette, hart vergrößern |
 | `galerie.py`, `auswahl.json` | Auswahl und Galerie |
 
@@ -52,12 +52,14 @@ python3 -I werkzeuge/stile/nachbearbeitung.py quelle.png ziel.png --faktor=4 --f
 
 ## Einen Stil in die Pipelines übernehmen
 
-Nach der Stilentscheidung beziehen die Pipelines ihre Sätze aus `stile.py` statt aus festen Konstanten:
+Seit 2026-11-13 (Arbeitspaket 1 der [Umsetzung](../../design/grafik/papiertheater-umsetzung.md)) beziehen die Pipelines ihre Sätze aus `stile.py` (`STILE[GEWAEHLT]`) statt aus festen Konstanten:
 
-- `werkzeuge/raeume/bausteine.py`: `STIL` → `szene` bzw. `objekt`; `KAMERA` → `darstellung`, wo der Stil eine eigene Darstellung braucht; „Same painting style“ in den Vorlagen für Bearbeitungen → `verweis`
-- `werkzeuge/raeume/katalog.py`: `_STIL_SKIZZE` und die Einträge mit festem Stilverweis
-- `werkzeuge/teile/teile_generieren.py`: `STIL` → `teile`
-- vorhandene Hintergründe mit `UMZEICHNEN` übertragen, das Ergebnis auf Bühnengröße strecken (nicht zuschneiden)
+- `werkzeuge/raeume/bausteine.py`: Neu-Prompts bekommen je Kamera `szene` (Innenräume), `aussen` (Übersicht, Straße) oder `objekt` (Gebäude, Gegenstände, Figuren); die Vorlagen für Bearbeitungen enden mit `verweis` statt „Same painting style“. `KAMERA` beschreibt nur noch Blickwinkel und Ausschnitt; die `darstellung` des Stils wird nicht übernommen (sie verlangt aufgestellte Kulissen bzw. die Papierbühne, die das Modell bei Neu-Prompts als Papiermodell auf weißem Grund malt).
+- `werkzeuge/raeume/katalog.py`: Skizzen- und Ausschnitt-Einträge nehmen `szene` bzw. `aussen`, Bearbeitungen `verweis`; kein Eintrag trägt mehr einen festen Stil-Satz.
+- `werkzeuge/teile/teile_generieren.py`: `teile`.
+- Vorhandene Bilder: `werkzeuge/raeume/umzeichnen.py` (Fassungen `a`, `c`, `objekt` mit den Vorlagen aus `proben.py`), Ergebnis auf die Größe der Vorlage strecken (nicht zuschneiden) und richten.
+
+Für `papier-federaquarell` gilt: `szene` (Papierbühne) nur für Innenräume; bei Außenbildern zeichnet das Modell die Bühne wörtlich (Papierbogen mit Rand, verkleinerte Bühne, Kulissenschatten), dort `aussen` (nur das Druckbild, Farben benannt; [Probe](../../prototypen/stilproben/raeume-umzeichnen/README.md)). Der `verweis` ist eigens formuliert: Der abgeleitete („Renaissance … parchment“, „separated only by soft shadows“) zog zum Studienblatt und verlangte gemalte Schatten, die laut ADR 0015 die Bühne zeichnet.
 
 ## Erfahrungswerte
 

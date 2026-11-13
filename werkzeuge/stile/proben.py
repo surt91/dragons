@@ -101,9 +101,20 @@ MOTIVE: dict[str, Motiv] = {m.kennung: m for m in (
 )}
 
 
-# Vorlage für das Umzeichnen eines vorhandenen Bilds (Image Edit); der Stil-Satz steht in der Mitte
-UMZEICHNEN = ("Redraw this picture in a completely different technique. {stil} Keep exactly the same room, "
+# Vorlagen für das Umzeichnen eines vorhandenen Bilds (Image Edit); der Stil-Satz steht in der Mitte. Erprobt in
+# prototypen/stilproben/raeume-umzeichnen/ (Fassungen a, c, objekt). „scene“ statt „room“: „same room“ machte aus den
+# Bauplätzen der Übersicht Zimmer mit Möbeln.
+#   UMZEICHNEN         Innenräume mit Stil.szene (Fassung a)
+#   UMZEICHNEN_GENAU   Übersicht, Stadt, Außenräume mit Stil.aussen (Fassung c, wörtlich)
+#   UMZEICHNEN_OBJEKT  Sprites auf einfarbiger Unterlage mit Stil.objekt (Fassung objekt, wörtlich)
+UMZEICHNEN = ("Redraw this picture in a completely different technique. {stil} Keep exactly the same scene, "
               "composition, viewpoint, objects and proportions as in the picture; only the technique changes.")
+UMZEICHNEN_GENAU = ("Redraw this picture in a completely different technique. {stil} Keep exactly the same scene, "
+                    "composition, viewpoint, objects and proportions as in the picture, every object stays at "
+                    "exactly the same place and size; only the technique changes.")
+UMZEICHNEN_OBJEKT = ("Redraw this picture in a completely different technique. {stil} Keep exactly the same object, "
+                     "outline, silhouette, viewpoint, details and proportions as in the picture, at exactly the same "
+                     "place and size, on the same plain background; only the technique changes.")
 
 
 def prompt(stil: Stil, motiv: Motiv) -> str:

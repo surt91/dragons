@@ -4,7 +4,12 @@ Jeder Stil besteht aus Prompt-Bausteinen, die genauso zusammengesetzt werden wie
 (`werkzeuge/raeume/bausteine.py`: Stil-Satz + Darstellung/Kamera + Inhalt). Nach der Stilentscheidung ersetzt der
 gewählte Stil den festen `STIL` der Raum-Pipeline und der Teile-Pipeline (`werkzeuge/teile/teile_generieren.py`):
 
-    szene        Stil-Satz vor jedem Neu-Prompt für Räume, Landschaften und ganze Szenen
+    szene        Stil-Satz vor jedem Neu-Prompt für Räume, Landschaften und ganze Szenen; beim gewählten Stil
+                 (Papierbühne) nur für Innenräume
+    aussen       Stil-Satz ohne Bühne für Übersicht, Straße und Außenräume (nur das Druckbild, Farben benannt);
+                 leer = `szene` gilt auch dort. Grund: Den Satz der Papierbühne zeichnet das Modell bei
+                 Außenbildern wörtlich (Papierbogen mit Rand, verkleinerte Bühne, Kulissenschatten), siehe
+                 prototypen/stilproben/raeume-umzeichnen/README.md
     objekt       Stil-Satz vor freigestellten Requisiten, Gebäuden und Figuren (ohne Blatt, Rand und Grund)
     teile        Stil-Satz für die Drachen-Teile (Graustufen, eingefärbt wird im Spiel)
     verweis      Schlusssatz für Bearbeitungen (Image Edit), dort steht kein Stil-Satz davor
@@ -35,6 +40,17 @@ class Stil:
     drache: str = ""
     nachbearbeitung: tuple[dict, ...] = ()      # jede Fassung erzeugt ein eigenes Probebild
     kandidat: bool = True                       # False = Vergleichsstil (Ist-Stand)
+    aussen: str = ""                            # Satz ohne Bühne für Außenbilder; leer = wie `szene`
+    # Farbangaben in `aussen` je Jahreszeit: „sommer“ ist der Wortlaut, der in `aussen` steht, die anderen ersetzen ihn
+    aussen_farben: dict[str, str] = field(default_factory=dict)
+
+    def satz_aussen(self, zeit: str = "") -> str:
+        """Satz für Außenbilder; mit `zeit` (fruehling, herbst, winter) die Farben der Jahreszeit statt der des
+        Sommers – benannte Sommerfarben machten beim Umzeichnen aus dem Winterbild eine Sommerwiese."""
+        satz = self.aussen or self.szene
+        if zeit and zeit != "sommer" and zeit in self.aussen_farben and "sommer" in self.aussen_farben:
+            satz = satz.replace(self.aussen_farben["sommer"], self.aussen_farben[zeit])
+        return satz
 
 
 # Gemeinsame Regeln für Drachen-Teile (wie in werkzeuge/teile/teile_generieren.py)
@@ -420,9 +436,13 @@ _add(Stil(
 # verbunden (Auftraggeber: Stil 2 oder 8). Gegenüber Stil 5 entfallen die weißen Schnittkanten: Die Ebenen trennt
 # nur ein weicher Schatten, der Prospekt ist ein einziger Bogen ohne Kanten im Bild.
 
-def _papierbuehne(kennung: str, name: str, kurz: str, druck: Stil, bogen: str, drachenfarbe: str) -> Stil:
-    """Papiertheater, dessen Bögen im Druckbild `bogen` gezeichnet sind (`druck` liefert Porträt und Verweis)."""
+def _papierbuehne(kennung: str, name: str, kurz: str, druck: Stil, bogen: str, drachenfarbe: str,
+                  aussen: str = "", verweis: str = "", aussen_farben: dict[str, str] | None = None) -> Stil:
+    """Papiertheater, dessen Bögen im Druckbild `bogen` gezeichnet sind (`druck` liefert Porträt und Verweis).
+    `aussen`: Satz ohne Bühne für Außenbilder; `verweis`: eigener Schlusssatz für Bearbeitungen statt des
+    abgeleiteten."""
     return Stil(
+        aussen=aussen, aussen_farben=aussen_farben or {},
         kennung=kennung, name=name, kurz=kurz,
         szene=("A 19th-century paper toy theatre seen exactly from the front, in sharp focus and soft even light, "
                "filling the whole image from edge to edge: the whole world is built from flat sheets of paper, and "
@@ -436,7 +456,7 @@ def _papierbuehne(kennung: str, name: str, kurz: str, druck: Stil, bogen: str, d
                 "three-dimensional modelling."),
         teile=druck.teile.replace(TEILE_REGEL, "completely flat like a part of a jointed paper puppet, without any "
                                                "white border, " + TEILE_REGEL),
-        verweis=druck.verweis + " Flat paper cut-outs without white borders, separated only by soft shadows.",
+        verweis=verweis or druck.verweis + " Flat paper cut-outs without white borders, separated only by soft shadows.",
         darstellung={
             "uebersicht": ("The landscape fills the whole image: one flat backdrop sheet shows the hills and the "
                            "forest seen from an elevated angle, and in front of it the trees and the buildings are "
@@ -494,6 +514,37 @@ _add(_papierbuehne(
            "and scenery are tinted in pale, restrained washes, no opaque paint and no smooth digital shading"),
     drachenfarbe=("Its parts are pen drawings washed in clear, strong watercolour in exactly its described colours, "
                   "noticeably more colourful than the pale room around it."),
+    # Fassung „c“ der Probe prototypen/stilproben/raeume-umzeichnen/ (wörtlich): nur das Druckbild, Farben benannt,
+    # ohne Bühne – für Übersicht, Stadt und Außenräume. „pale, restrained washes“ allein gab fast farblose Bilder;
+    # im Innenraum ziehen die benannten Farben Inhalte (Bäume im Fenster), dort gilt `szene`.
+    aussen=("A hand-coloured pen drawing like a naturalist's study, filling the whole image from edge to edge: firm, "
+            "lively line work in warm brown ink with fine parallel hatching in the shadows, washed over with "
+            "transparent watercolour in natural colours so that the ink lines show through everywhere, on cream "
+            "paper that is left open for the lights. Everything is washed in clear, light watercolour colours – "
+            "meadows in fresh light green, trees in soft greens, earth and paths in warm ochre, roofs, walls and "
+            "wood in their natural colours, the sky a very pale blue wash – bright and airy with the paper showing "
+            "through, no dark areas, no opaque paint, no smooth digital shading, no painted light effects, no white "
+            "borders or white outlines around anything."),
+    # Jahreszeiten (Probe 2026-11-13, werkzeuge/raeume/README.md): Mit den Sommerfarben wurde die Winter-Übersicht
+    # in drei von drei Seeds zur grünen Sommerwiese. Die Farben müssen die Jahreszeit der Vorlage nennen.
+    aussen_farben={
+        "sommer": ("meadows in fresh light green, trees in soft greens, earth and paths in warm ochre, roofs, walls and "
+                   "wood in their natural colours, the sky a very pale blue wash"),
+        "fruehling": ("meadows in fresh light green, blossoming fruit trees in white and pale pink, young leaves in "
+                      "tender light greens, fir trees in soft greens, earth and paths in warm ochre, roofs, walls and "
+                      "wood in their natural colours, the sky a very pale blue wash"),
+        "herbst": ("meadows in faded yellowish green and straw, leafy trees in golden yellow, orange and russet, fir "
+                   "trees in soft dark greens, earth and paths in warm ochre, roofs, walls and wood in their natural "
+                   "colours, the sky a very pale blue wash"),
+        "winter": ("deep snow covering the meadows, the ground, the paths and the trees, left as the white of the "
+                   "paper with pale blue-grey shadows, snow-laden fir trees in muted dark greens, bare trees in brown "
+                   "ink, wood in its natural colours, the sky a very pale blue-grey wash"),
+    },
+    # Eigener Verweis statt des abgeleiteten („Renaissance … parchment“ zieht zum Studienblatt, „separated only by
+    # soft shadows“ verlangt gemalte Schatten – die zeichnet laut ADR 0015 die Bühne, nicht das Bildmodell)
+    verweis=("Same hand-coloured pen drawing: warm brown ink line work with fine hatching, transparent watercolour "
+             "washes and cream paper left open for the lights; no opaque paint, no smooth digital shading, no white "
+             "borders or white outlines around anything."),
 ))
 
 

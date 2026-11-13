@@ -6,9 +6,16 @@
  *   flüssig bleibt, auch wenn eine Seite viele Drachen zeigt.
  * - Das Rendern ist deterministisch (gleiches Aussehen → gleiches Bild). Deshalb lässt sich das
  *   Ergebnis über einen Schlüssel aus Aussehen und Größe zwischenspeichern.
+ * - Drachen in Räumen und Minispielen sind Papierfiguren (ADR 0015): Die Teile werden je Drache, Haltung und Auflösung
+ *   einmal gezeichnet (`papierfigur`, zwischengespeichert); Standbilder und laufende Bewegung setzen sie in 2D zusammen.
+ *   Porträt, Boxtür und Eier bleiben gerenderte Bilder.
  */
 import type { Aussehen, EiAussehen, Pose } from '@drachen/kern';
-import { type Animation, type DrachenRenderer, type RaumBild, standardRenderer } from '@drachen/darstellung';
+import {
+  type Bewegung, type DrachenRenderer, type Einfaerbung, type Figurhaltung, type Papierfigur, type RaumBild, type Rechteck,
+  SCHATTEN_LEICHT, bewegungsGrenzen, figurBild, loese, papierfigur, posenFigur, skaliert, standStellung, standardRenderer, stellung,
+  zeichenplan, zeichneFigur,
+} from '@drachen/darstellung';
 import type { Alphamaske } from '../raeume/geometrie.ts';
 import type { BoxtuerVariante } from '../raeume/typen.ts';
 
@@ -24,6 +31,12 @@ export interface BildOptionen {
   /** Pixeldichte; Standard: Gerätedichte, höchstens 2. */
   dichte?: number;
 }
+
+/**
+ * Einfärbung aller Drachen, Porträts, Eier und der Boxtür in der App. 'papier' (Gen-Farbe als Lasur über der Zeichnung)
+ * gehört zu den Teilen in kolorierter Federzeichnung; bis sie geliefert sind, bleibt 'gemalt'.
+ */
+export const EINFAERBUNG: Einfaerbung = 'gemalt';
 
 export type Groesse = 'mini' | 'klein' | 'mittel' | 'gross' | 'buehne';
 
@@ -79,6 +92,7 @@ function zeichne(r: DrachenRenderer, aussehen: Aussehen, o: Required<BildOptione
     hoehe: o.hoehe * o.dichte,
     rand: o.rand * o.dichte,
     bodenschatten: o.bodenschatten,
+    einfaerbung: EINFAERBUNG,
   });
 }
 
@@ -175,33 +189,84 @@ export function drachenSprite(aussehen: Aussehen, optionen: BildOptionen): Promi
   return sprites.holen(schluessel(kopie, o), () => einreihen((r) => zeichne(r, kopie, o)));
 }
 
-export interface AnimationsBildOptionen {
-  /** Breite eines Einzelbilds in CSS-Pixeln; der Drache wird über alle Bilder hinweg darin eingepasst. */
-  breite: number;
-  /** Höchsthöhe eines Einzelbilds (Standard: doppelte Breite, also praktisch nur durch die Breite begrenzt). */
-  hoehe?: number;
-  /** Pose der Bildfolge (Standard 'fliegend'). */
-  pose?: Pose;
-  /** Bilder je Zyklus (Standard 8). */
-  bilder?: number;
+// ------------------------------------------------------------------ Papierfiguren
+
+const figuren = new Cache<Papierfigur>(48);
+
+/**
+ * Papierfigur eines Drachen: Teile in einer Haltung (Stand- oder Flugfigur) einmal gezeichnet, mit `aufloesung` Pixeln je
+ * Welt-Einheit (Maßstab · Pixeldichte). Wird geteilt und darf nicht verändert werden.
+ */
+function figurHolen(kopie: Aussehen, haltung: Figurhaltung, aufloesung: number): Promise<Papierfigur> {
+  const a = Math.max(0.05, Math.round(aufloesung * 100) / 100);
+  return figuren.holen(`${haltung}|${a}|${EINFAERBUNG}|${stabilerSchluessel(kopie)}`, () =>
+    einreihen((r) => papierfigur(r, kopie, { haltung, aufloesung: a, einfaerbung: EINFAERBUNG })));
+}
+
+/** Abbildung Welt → Pixel eines Bildes mit Weltausschnitt `welt` und `massstab` Pixeln je Welt-Einheit. */
+const bildAbbildung = (welt: Pick<Rechteck, 'minX' | 'maxY'>, massstab: number): [number, number, number, number, number, number] =>
+  [massstab, 0, 0, -massstab, -welt.minX * massstab, welt.maxY * massstab];
+
+/** Gerätepixel je Einheit des Kontexts (aus seiner Transformation), für den Schatten der Teile. */
+function kontextSkala(ctx: CanvasRenderingContext2D): number {
+  const m = ctx.getTransform();
+  return Math.hypot(m.a, m.b) || 1;
+}
+
+export interface SpielFigurOptionen {
+  /** Alle Bewegungen, die gezeigt werden; sie teilen einen Rahmen (fliegen und gleiten brauchen die Flugfigur). */
+  bewegungen: readonly Bewegung[];
+  /** Feste Stellung des Standbilds (bei reduzierter Bewegung). */
+  stand: { bewegung: Bewegung; t: number };
+  /** Größe in CSS-Pixeln, in die der Drache über alle Bewegungen eingepasst wird. */
+  passend: { breite: number; hoehe: number };
   /** Pixeldichte; Standard: Gerätedichte, höchstens 2. */
   dichte?: number;
 }
 
-const animationen = new Cache<Animation>(16);
+/** Drache als Papierfigur für Minispiele: ein fester Rahmen für alle Bewegungen, darin Standbild und Bild für Bild. */
+export interface SpielFigur {
+  readonly figur: Papierfigur;
+  /** Standbild im gemeinsamen Rahmen: Größe, Bodenpunkt und Anker (Rumpfmitte) in CSS-Pixeln des Rahmens. */
+  readonly bild: RaumBild;
+  /** Stellung in einer Bewegung zur Zeit t (Sekunden). */
+  stellung(bewegung: Bewegung, t: number): ReturnType<typeof stellung>;
+  /**
+   * Zeichnet die Figur in einer Stellung in den Rahmen: Der Kontext ist so transformiert, dass (0, 0) die linke obere
+   * Ecke des Rahmens ist und eine Einheit ein CSS-Pixel des Rahmens.
+   */
+  zeichne(ctx: CanvasRenderingContext2D, p: ReturnType<typeof stellung>): void;
+}
 
-/**
- * Bildfolge einer bewegten Pose (Flügelschlag, Gangzyklus) als Sprite-Blatt mit festem Anker, für Minispiele.
- * Wird je Drache einmal gerendert und geteilt; das Ergebnis darf nicht verändert werden.
- */
-export function drachenAnimation(aussehen: Aussehen, optionen: AnimationsBildOptionen): Promise<Animation> {
-  const dichte = optionen.dichte ?? Math.min(2, Math.max(1, globalThis.devicePixelRatio || 1));
-  const pose = optionen.pose ?? 'fliegend';
-  const bilder = Math.max(1, Math.round(optionen.bilder ?? 8));
-  const breite = Math.round(optionen.breite), hoehe = Math.round(optionen.hoehe ?? optionen.breite * 2);
+const spielFiguren = new Cache<SpielFigur>(8);
+
+/** Papierfigur für ein Minispiel (Flugrennen: Flugfigur, Ringvorführung: Standfigur). Wird je Drache einmal gebaut. */
+export function drachenSpielFigur(aussehen: Aussehen, o: SpielFigurOptionen): Promise<SpielFigur> {
+  const dichte = o.dichte ?? Math.min(2, Math.max(1, globalThis.devicePixelRatio || 1));
   const kopie = datenKopie(aussehen);
-  const s = `${pose}|${bilder}|${breite}x${hoehe}@${dichte}|${stabilerSchluessel(kopie)}`;
-  return animationen.holen(s, () => einreihen((r) => r.animation(kopie, { pose, bilder, dichte, rand: 2, passend: { breite, hoehe } })));
+  const haltung: Figurhaltung = o.bewegungen.some((b) => b === 'fliegen' || b === 'gleiten') ? 'fliegend' : 'stehend';
+  const s = `${haltung}|${o.bewegungen.join(',')}|${o.stand.bewegung}@${o.stand.t}|${o.passend.breite}x${o.passend.hoehe}@${dichte}|${stabilerSchluessel(kopie)}`;
+  return spielFiguren.holen(s, async () => {
+    // Auflösung der Teile vorab aus dem Umriss der Figur geschätzt; der Rahmen der Bewegung ist etwas größer, die
+    // Teile werden also höchstens leicht verkleinert gezeichnet
+    const rand = 8;
+    const bb = zeichenplan(kopie, { pose: haltung }).bbox;
+    const grob = Math.min((o.passend.breite - 2 * rand) / Math.max(1, bb.maxX - bb.minX), (o.passend.hoehe - 2 * rand) / Math.max(1, bb.maxY - bb.minY));
+    const figur = await figurHolen(kopie, haltung, grob * dichte);
+    const f = figur.glieder;
+    const standbild = loese(f, stellung(f, o.stand.bewegung, o.stand.t));
+    const g = o.bewegungen.map((b) => bewegungsGrenzen(figur, b, [standbild])).reduce((a, b) => ({
+      minX: Math.min(a.minX, b.minX), minY: Math.min(a.minY, b.minY), maxX: Math.max(a.maxX, b.maxX), maxY: Math.max(a.maxY, b.maxY),
+    }));
+    const massstab = Math.max(1e-3, Math.min((o.passend.breite - 2 * rand) / (g.maxX - g.minX), (o.passend.hoehe - 2 * rand) / (g.maxY - g.minY)));
+    const bild = figurBild(figur, standbild, { massstab, dichte, grenzen: g, rand });
+    const abbildung = bildAbbildung(bild.welt, massstab);
+    return {
+      figur, bild,
+      stellung: (b, t) => stellung(f, b, t),
+      zeichne: (ctx, p) => zeichneFigur(ctx, figur, loese(f, p), { abbildung, schatten: skaliert(SCHATTEN_LEICHT, kontextSkala(ctx)) }),
+    };
+  });
 }
 
 // ------------------------------------------------------------------ Bitmaps für Raumansichten
@@ -224,6 +289,13 @@ export interface RaumBitmap {
   readonly tuerkante: readonly [number, number] | null;
   /** Boxtür-Pose: Breite des Halses an der Türkante (Bildpixel); `null` beim Platzhalter (verdeckt die ganze Tür). */
   readonly halsBreite: number | null;
+  /**
+   * Boxtür beim Fressen: Schnauzenspitze (Bildpixel), die tiefste Stelle des Kopfes vor der Tür – der Bezugspunkt für
+   * den Trog (vordere Ebene: nur der Trogrand verdeckt die Spitze). Sonst `null`.
+   */
+  readonly schnauze: readonly [number, number] | null;
+  /** Weltausschnitt des Bildes (Welt-Einheiten, y nach oben). */
+  readonly welt: Rechteck;
 }
 
 export interface RaumBildOptionen {
@@ -285,20 +357,40 @@ export function halsAmUnterrand(maske: Alphamaske, breite: number, augeX: number
   return { x: ((a + b) / 2) * skala, breite: (b - a) * skala };
 }
 
-async function alsRaumBitmap(bild: RaumBild, boxtuer = false): Promise<RaumBitmap> {
+/**
+ * Tiefste deckende Stelle einer Alphamaske (Bildpixel; waagrecht die Mitte der deckenden Punkte in der untersten
+ * Zeile), z. B. die Schnauzenspitze des fressenden Drachen an der Boxtür; null, wenn nichts deckt.
+ */
+export function tiefsterPunkt(maske: Alphamaske, breite: number, hoehe: number, schwelle = 128): [number, number] | null {
+  for (let y = maske.h - 1; y >= 0; y--) {
+    let summe = 0, n = 0;
+    for (let x = 0; x < maske.w; x++) {
+      if ((maske.a[y * maske.w + x] ?? 0) > schwelle) {
+        summe += x + 0.5;
+        n++;
+      }
+    }
+    if (n > 0) return [(summe / n / maske.w) * breite, ((y + 1) / maske.h) * hoehe];
+  }
+  return null;
+}
+
+async function alsRaumBitmap(bild: RaumBild, boxtuer?: BoxtuerVariante): Promise<RaumBitmap> {
   const { maske, mitteX } = maskeAus(bild.canvas, bild.breite);
   const url = await alsBlobUrl(bild.canvas);
-  let tuerkante: readonly [number, number] | null = null, halsBreite: number | null = null;
+  let tuerkante: readonly [number, number] | null = null, halsBreite: number | null = null, schnauze: [number, number] | null = null;
   if (boxtuer && bild.tuerkante) {
     tuerkante = [bild.tuerkante[0], bild.tuerkante[1]];
     halsBreite = bild.halsBreite ?? null;
+    // beim Fressen hängt der Kopf vor der Tür; sein tiefster Punkt ist die Schnauzenspitze
+    if (boxtuer === 'fressen') schnauze = tiefsterPunkt(maske, bild.breite, bild.hoehe);
   } else if (boxtuer) {
     const hals = halsAmUnterrand(maske, bild.breite, bild.auge?.[0] ?? null);
     tuerkante = [hals?.x ?? mitteX, bild.hoehe];
   }
   return {
     url, breite: bild.breite, hoehe: bild.hoehe, boden: [bild.boden[0], bild.boden[1]], auflage: [bild.auflage[0], bild.auflage[1]],
-    mitteX, maske, auge: bild.auge ? [bild.auge[0], bild.auge[1]] : null, tuerkante, halsBreite,
+    mitteX, maske, auge: bild.auge ? [bild.auge[0], bild.auge[1]] : null, tuerkante, halsBreite, schnauze, welt: { ...bild.welt },
   };
 }
 
@@ -308,11 +400,11 @@ async function alsRaumBitmap(bild: RaumBild, boxtuer = false): Promise<RaumBitma
  */
 function boxtuerBild(r: DrachenRenderer, aussehen: Aussehen, o: RaumBildOptionen): RaumBild {
   const echt = r.bild(aussehen, {
-    pose: 'boxtuer', variante: o.boxtuer, massstab: o.massstab, dichte: o.dichte, rand: 2,
+    pose: 'boxtuer', variante: o.boxtuer, massstab: o.massstab, dichte: o.dichte, rand: 2, einfaerbung: EINFAERBUNG,
     ...(o.tuerHoehe !== undefined ? { tuerHoehe: o.tuerHoehe } : {}),
   });
   if (echt.tuerkante) return echt;
-  return r.bild(aussehen, { ausschnitt: 'portraet', pose: 'stehend', massstab: o.massstab, dichte: o.dichte, rand: 0 });
+  return r.bild(aussehen, { ausschnitt: 'portraet', pose: 'stehend', massstab: o.massstab, dichte: o.dichte, rand: 0, einfaerbung: EINFAERBUNG });
 }
 
 const raumBilder = new Cache<RaumBitmap>(160, (b) => URL.revokeObjectURL(b.url));
@@ -323,14 +415,78 @@ function raumSchluessel(art: string, daten: unknown, o: RaumBildOptionen): strin
   return `${art}|${pose}|${o.massstab.toFixed(4)}|${o.dichte}|${p}|${stabilerSchluessel(daten)}`;
 }
 
-/** Drache als Bitmap für einen Raum (Pose, Maßstab bzw. Porträt); gleiche Eingaben werden nur einmal gerendert. */
+/** Papierfigur einer Pose im Raum: Figur, Bewegung und Stellung des Standbilds (null: Porträt, Boxtür). */
+function raumFigur(o: RaumBildOptionen): ReturnType<typeof posenFigur> {
+  return o.portraet || o.boxtuer ? null : posenFigur(o.pose ?? 'stehend');
+}
+
+/**
+ * Drache als Bitmap für einen Raum; gleiche Eingaben werden nur einmal gezeichnet. Ganze Drachen (stehend, liegend,
+ * schlafend, fressend, laufend, fliegend) sind Standbilder der Papierfigur in einer festen Stellung, mit denselben
+ * Platzierungsdaten wie gerenderte Bilder (Bodenpunkt, Auflage, Auge); Porträt und Boxtür rendert der Renderer.
+ */
 export function drachenRaumBild(aussehen: Aussehen, o: RaumBildOptionen): Promise<RaumBitmap> {
   const kopie = datenKopie(aussehen);
-  return raumBilder.holen(raumSchluessel('drache', kopie, o), async () => alsRaumBitmap(await einreihen((r) => (o.portraet
-    ? r.bild(kopie, { ausschnitt: 'portraet', passend: o.portraet, fest: true, dichte: o.dichte, rand: 0 })
-    : o.boxtuer
-      ? boxtuerBild(r, kopie, o)
-      : r.bild(kopie, { pose: o.pose ?? 'stehend', massstab: o.massstab, dichte: o.dichte, rand: 2 }))), o.boxtuer !== undefined));
+  const pf = raumFigur(o);
+  return raumBilder.holen(raumSchluessel('drache', kopie, o), async () => {
+    if (pf) {
+      const figur = await figurHolen(kopie, pf.haltung, o.massstab * o.dichte);
+      return alsRaumBitmap(figurBild(figur, loese(figur.glieder, standStellung(figur.glieder, pf)), { massstab: o.massstab, dichte: o.dichte }));
+    }
+    return alsRaumBitmap(await einreihen((r) => (o.portraet
+      ? r.bild(kopie, { ausschnitt: 'portraet', passend: o.portraet, fest: true, dichte: o.dichte, rand: 0, einfaerbung: EINFAERBUNG })
+      : boxtuerBild(r, kopie, o))), o.boxtuer);
+  });
+}
+
+/**
+ * Laufende Bewegung eines Drachen im Raum (Papierfigur, Bild für Bild in 2D gezeichnet). Der Zeichenbereich umfasst die
+ * ganze Bewegung; seine Lage ist relativ zum Standbild (`drachenRaumBild`) angegeben, Bodenpunkt und Anker stimmen
+ * überein.
+ */
+export interface RaumBewegung {
+  /** Größe des Zeichenbereichs in Bühnenpixeln. */
+  readonly breite: number;
+  readonly hoehe: number;
+  /** Linke obere Ecke des Zeichenbereichs relativ zur linken oberen Ecke des Standbilds (Bühnenpixel). */
+  readonly x: number;
+  readonly y: number;
+  /** Pixeldichte: Das Canvas hat `breite · dichte × hoehe · dichte` Pixel. */
+  readonly dichte: number;
+  /** Zeichnet die Figur zur Zeit t (Sekunden) in ein Canvas dieser Größe (Kontext ohne Transformation). */
+  zeichne(ctx: CanvasRenderingContext2D, t: number): void;
+}
+
+const raumBewegungen = new Cache<RaumBewegung>(64);
+
+/** Bewegung für einen Drachen im Raum; null für Porträt und Boxtür (dort bleibt das Standbild). */
+export function drachenBewegung(aussehen: Aussehen, o: RaumBildOptionen): Promise<RaumBewegung | null> {
+  const pf = raumFigur(o);
+  if (!pf) return Promise.resolve(null);
+  const kopie = datenKopie(aussehen);
+  return raumBewegungen.holen(raumSchluessel('bewegung', kopie, o), async () => {
+    const [figur, stand] = await Promise.all([figurHolen(kopie, pf.haltung, o.massstab * o.dichte), drachenRaumBild(kopie, o)]);
+    const f = figur.glieder, m = o.massstab, d = Math.max(0.25, Math.min(4, o.dichte));
+    const rand = 8 / m;
+    const g = bewegungsGrenzen(figur, pf.bewegung, [loese(f, standStellung(f, pf))]);
+    const pxB = Math.ceil((g.maxX - g.minX + 2 * rand) * m * d), pxH = Math.ceil((g.maxY - g.minY + 2 * rand) * m * d);
+    const welt = { minX: g.minX - rand, maxY: g.maxY + rand };
+    const abbildung = bildAbbildung(welt, m * d);
+    const schatten = skaliert(SCHATTEN_LEICHT, d);
+    return {
+      breite: pxB / d, hoehe: pxH / d, dichte: d,
+      x: (welt.minX - stand.welt.minX) * m, y: (stand.welt.maxY - welt.maxY) * m,
+      zeichne(ctx, t) {
+        ctx.clearRect(0, 0, pxB, pxH);
+        zeichneFigur(ctx, figur, loese(f, stellung(f, pf.bewegung, t)), { abbildung, schatten });
+      },
+    };
+  });
+}
+
+/** Bereits fertige Bewegung ohne Warten (kein Wechsel zum Standbild, wenn die Szene neu aufgebaut wird). */
+export function drachenBewegungSofort(aussehen: Aussehen, o: RaumBildOptionen): RaumBewegung | undefined {
+  return raumFigur(o) ? raumBewegungen.sofort(raumSchluessel('bewegung', aussehen, o)) : undefined;
 }
 
 export function drachenRaumBildSofort(aussehen: Aussehen, o: RaumBildOptionen): RaumBitmap | undefined {
@@ -340,7 +496,7 @@ export function drachenRaumBildSofort(aussehen: Aussehen, o: RaumBildOptionen): 
 /** Ei als Bitmap für einen Raum. */
 export function eiRaumBild(ei: EiAussehen, o: Omit<RaumBildOptionen, 'pose' | 'portraet'>): Promise<RaumBitmap> {
   const kopie = datenKopie(ei);
-  return raumBilder.holen(raumSchluessel('ei', kopie, o), async () => alsRaumBitmap(await einreihen((r) => r.eiBild(kopie, { massstab: o.massstab, dichte: o.dichte, rand: 2 }))));
+  return raumBilder.holen(raumSchluessel('ei', kopie, o), async () => alsRaumBitmap(await einreihen((r) => r.eiBild(kopie, { massstab: o.massstab, dichte: o.dichte, rand: 2, einfaerbung: EINFAERBUNG }))));
 }
 
 export function eiRaumBildSofort(ei: EiAussehen, o: Omit<RaumBildOptionen, 'pose' | 'portraet'>): RaumBitmap | undefined {

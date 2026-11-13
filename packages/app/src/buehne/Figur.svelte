@@ -1,11 +1,18 @@
 <!--
-  Figur auf der Bühne: Drache (Pose, Maßstab oder Porträt) bzw. Ei aus dem Renderer, mit Bodenpunkt auf dem Anker.
-  In der Boxtür-Pose sitzt die Türkante des Bildes (bzw. beim Fressen das Auge) auf dem Anker; was vom Hals unter der
-  Türkante liegt, schneidet die Bühne weg (die Halbtür steht davor).
-  Meldet Rahmen und Alphamaske für den Treffertest an die Bühne (`onlage`). Leichtes Atmen per CSS.
+  Figur auf der Bühne: Drache (Pose, Maßstab oder Porträt) bzw. Ei, mit Bodenpunkt auf dem Anker.
+  Ganze Drachen sind Papierfiguren (ADR 0015): Rahmen, Alphamaske und Schatten kommen aus dem Standbild in fester
+  Stellung; darüber läuft die Bewegung der Pose (Atmen, Fressen …) Bild für Bild in einem Canvas, das die ganze Bewegung
+  fasst. Bei reduzierter Bewegung bleibt das Standbild.
+  In der Boxtür-Pose (gerendertes Standbild) sitzt die Türkante des Bildes (bzw. beim Fressen das Auge) auf dem Anker;
+  was vom Hals unter der Türkante liegt, schneidet die Bühne weg (die Halbtür steht davor).
+  Meldet Rahmen und Alphamaske für den Treffertest an die Bühne (`onlage`).
 -->
 <script lang="ts">
-  import { type RaumBitmap, drachenRaumBild, drachenRaumBildSofort, eiRaumBild, eiRaumBildSofort } from '../lib/drachenbilder.ts';
+  import {
+    type RaumBewegung, type RaumBitmap, drachenBewegung, drachenBewegungSofort, drachenRaumBild, drachenRaumBildSofort, eiRaumBild,
+    eiRaumBildSofort,
+  } from '../lib/drachenbilder.ts';
+  import { bewegungReduziert } from '../lib/einstellungen.svelte.ts';
   import { type Lage, type Rechteck, drachenRahmen, inGrenzen, objektZ, stabilerWert, tuerAusschnitt } from '../raeume/geometrie.ts';
   import { figurSchatten, objektEbene, schattenEbene, umfangMitSchatten } from '../raeume/ebenen.ts';
   import SchattenEbenen from './SchattenEbenen.svelte';
@@ -21,6 +28,8 @@
   let { objekt: o, dichte, aktiv, onlage }: Props = $props();
 
   let bitmap = $state.raw<RaumBitmap | null>(null);
+  let bewegung = $state.raw<RaumBewegung | null>(null);
+  let leinwand = $state<HTMLCanvasElement | null>(null);
 
   $effect(() => {
     const obj = o;
@@ -46,6 +55,47 @@
     return () => {
       aktuell = false;
     };
+  });
+
+  // Laufende Bewegung der Papierfigur (nicht bei Porträt und Boxtür, nicht bei reduzierter Bewegung)
+  const bewegt = $derived(o.art === 'drache' && !o.portraet && !o.boxtuer && !bewegungReduziert());
+  $effect(() => {
+    const obj = o;
+    if (!bewegt || obj.art !== 'drache') {
+      bewegung = null;
+      return;
+    }
+    const opt = { massstab: obj.massstab, pose: obj.pose, dichte };
+    const sofort = drachenBewegungSofort(obj.aussehen, opt);
+    bewegung = sofort ?? null;
+    if (sofort) return;
+    let aktuell = true;
+    drachenBewegung(obj.aussehen, opt).then((b) => {
+      if (aktuell) bewegung = b;
+    }, () => {});
+    return () => {
+      aktuell = false;
+    };
+  });
+
+  /** Bilder je Sekunde: Papierteile ruckeln nicht sichtbar, und acht Drachen bleiben leicht. */
+  const TAKT = 30;
+  $effect(() => {
+    const b = bewegung, c = leinwand;
+    const ctx = c?.getContext('2d');
+    if (!b || !ctx) return;
+    // jeder Drache hat seinen eigenen Atem: Versatz aus der Kennung
+    const versatz = stabilerWert(o.id) * 60;
+    let naechstes = 0, rahmen = 0;
+    const bild = (jetzt: number): void => {
+      rahmen = requestAnimationFrame(bild);
+      if (jetzt < naechstes) return;
+      naechstes = jetzt + 1000 / TAKT - 2;
+      b.zeichne(ctx, jetzt / 1000 + versatz);
+    };
+    b.zeichne(ctx, performance.now() / 1000 + versatz);
+    rahmen = requestAnimationFrame(bild);
+    return () => cancelAnimationFrame(rahmen);
   });
 
   const spiegeln = $derived(o.spiegeln === true);
@@ -85,9 +135,6 @@
   });
   $effect(() => () => onlage(o.id, null));
 
-  const atmen = $derived(o.art === 'drache' && !o.portraet && o.pose !== 'fliegend' && o.pose !== 'laufend');
-  const atemDauer = $derived(o.art === 'drache' && o.pose === 'schlafend' ? 5.2 : 3.6);
-  const verzug = $derived(-stabilerWert(o.id) * 4);
 </script>
 
 {#if bitmap && rahmen}
@@ -105,18 +152,20 @@
     data-boxtuer={o.art === 'drache' && o.boxtuer ? (bitmap.halsBreite !== null ? 'pose' : 'platzhalter') : undefined}
   >
     <div class="spiegel" class:gespiegelt={spiegeln}>
-      <img
-        class="bild"
-        class:atmen
-        src={bitmap.url}
-        alt=""
-        draggable="false"
-        width={bitmap.breite}
-        height={bitmap.hoehe}
-        style:transform-origin="{(bitmap.tuerkante ?? bitmap.boden)[0]}px {(bitmap.tuerkante ?? bitmap.boden)[1]}px"
-        style:--atem-dauer="{atemDauer}s"
-        style:--atem-verzug="{verzug}s"
-      />
+      {#if bewegung}
+        <canvas
+          class="bild bewegt"
+          bind:this={leinwand}
+          width={Math.round(bewegung.breite * bewegung.dichte)}
+          height={Math.round(bewegung.hoehe * bewegung.dichte)}
+          style:left="{bewegung.x}px"
+          style:top="{bewegung.y}px"
+          style:width="{bewegung.breite}px"
+          style:height="{bewegung.hoehe}px"
+        ></canvas>
+      {:else}
+        <img class="bild" src={bitmap.url} alt="" draggable="false" width={bitmap.breite} height={bitmap.hoehe} />
+      {/if}
     </div>
   </div>
 {/if}
@@ -130,16 +179,16 @@
   .spiegel.gespiegelt {
     transform: scaleX(-1);
   }
-  .atmen {
-    animation: atmen var(--atem-dauer, 3.6s) ease-in-out var(--atem-verzug, 0s) infinite;
+  /* Zeichenbereich der Bewegung: größer als das Standbild, an dessen Bodenpunkt ausgerichtet */
+  .objekt .spiegel canvas.bewegt {
+    position: absolute;
+    max-width: none;
   }
-  @keyframes atmen {
-    0%,
-    100% {
-      transform: scale(1, 1);
-    }
-    50% {
-      transform: scale(1.006, 1.022);
-    }
+  /* Farbangleichung und Hervorhebung (Taste H) wie beim Standbild (img.bild in stil/spiel.css) */
+  :global(.raumbuehne) .objekt.figur.drache:not(.aktiv) canvas.bewegt {
+    filter: saturate(0.9) sepia(0.12) contrast(0.95) brightness(0.97);
+  }
+  :global(.raumbuehne.alle-zeigen) .objekt.figur.drache:not(.aktiv) canvas.bewegt {
+    filter: drop-shadow(0 0 1px #bde) drop-shadow(0 0 3px #6af) drop-shadow(0 0 6px rgb(90 160 255 / 0.7));
   }
 </style>

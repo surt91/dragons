@@ -1,12 +1,12 @@
 # Spieltest 2026-11-13: Befunde und Folgen
 
-Status: Befunde aufgenommen · behebbare Fehler behoben · Konzepte zur Entscheidung · Verwandte Dokumente: [Beobachtungsliste](../beobachtungsliste.md), [Papiertheater: Umsetzung](../grafik/papiertheater-umsetzung.md), [Raumansichten](../oberflaeche/raumansichten.md), [Roadmap](../roadmap.md)
+Status: Befunde aufgenommen · behebbare Fehler behoben · Konzepte am 2026-11-13 entschieden · Verwandte Dokumente: [Beobachtungsliste](../beobachtungsliste.md), [Papiertheater: Umsetzung](../grafik/papiertheater-umsetzung.md), [Raumansichten](../oberflaeche/raumansichten.md), [Roadmap](../roadmap.md)
 
 Der Auftraggeber hat den Langzeit-Slice gespielt, noch mit den alten Grafiken. Dieses Dokument hält jeden Befund fest, damit bis 1.0 keiner verloren geht.
 
 - **Behoben** ist, was sich ohne neue Bilder beheben ließ.
 - **Wartet auf den neuen Stil** ist, was an Bildern oder am Drachen-Renderer hängt. Diese Punkte werden mit dem [Papiertheater](../entscheidungen/0015-optik-papiertheater-in-kolorierter-federzeichnung.md) umgesetzt und sind dort Abnahmekriterien.
-- **Konzept** ist, was eine neue Idee braucht. Die Vorschläge stehen unten; die Entscheidung liegt beim Auftraggeber.
+- **Konzept** ist, was eine neue Idee braucht. Die Vorschläge stehen unten; der Auftraggeber hat sie am 2026-11-13 [entschieden](#entscheidungen-vom-2026-11-13).
 
 ## Übersicht
 
@@ -24,9 +24,9 @@ Der Auftraggeber hat den Langzeit-Slice gespielt, noch mit den alten Grafiken. D
 | 10 | Gegenstände in der Stallbox wirken eingeklebt, Perspektive falsch | Requisiten | wartet auf den neuen Stil, [Gegenstände](#gegenstände-im-raum) |
 | 11 | Dasselbe für die Schierlampe in der Brutkammer | Requisiten | wartet auf den neuen Stil, [Gegenstände](#gegenstände-im-raum) |
 | 12 | Dasselbe für Zuchtbuch und Briefe im Kontor | Requisiten | wartet auf den neuen Stil, [Gegenstände](#gegenstände-im-raum) |
-| 13 | Trophäen sollen einzigartiger wirken; Stapel, eigene Auswahl, vielleicht ein Trophäenraum | Konzept | [Trophäen und Hort](#trophäen-und-hort) |
+| 13 | Trophäen sollen einzigartiger wirken; Stapel, eigene Auswahl, vielleicht ein Trophäenraum | Konzept | Stapel, Auswahl und Formen gebaut (Platzhalter-Grafik); Trophäenzimmer in Phase 5, [Trophäen und Hort](#trophäen-und-hort) |
 | 14 | Kinderstube ist nur ein Stück Wand im Bruthaus | Konzept, Raumbild | [Kinderstube](#kinderstube-als-eigener-bereich) |
-| 15 | Schilder mit Hammersymbol zum Bauen gefallen nicht | Konzept | [Bauen](#bauen-ohne-hammerschilder) |
+| 15 | Schilder mit Hammersymbol zum Bauen gefallen nicht | Konzept | gebaut (Platzhalter-Grafik), [Bauen](#bauen-ohne-hammerschilder) |
 | 16 | Briefsymbol auf der Übersicht passt nicht | Konzept, Requisit | [Briefkasten](#briefkasten-statt-briefsymbol) |
 
 **Gefällt und bleibt:** das Trophäenregal im Kontor, die Abzeichen an den Stalltüren, die Größe von Drachen und Menschen im Allgemeinen.
@@ -74,7 +74,7 @@ Befunde 10 bis 12. Zuordnung: Arbeitspaket 5 (Sprites).
 - **Abnahmekriterium:** Im Bildschirmfoto des Raums fällt kein Gegenstand durch Perspektive, Lichtrichtung, Linienstärke oder Größe heraus. Liegende Dinge (Buch, Briefe) liegen auf der Fläche, nicht davor.
 - Die Platzhalter aus der Beobachtungsliste (neue Laborgeräte, Zuchtbuch, Handbuch, Schreiber des Verbands) entstehen im selben Zug.
 
-## Konzepte zur Entscheidung
+## Konzepte
 
 ### Bauen ohne Hammerschilder
 
@@ -91,6 +91,8 @@ Befund 15. Heute steht neben jedem Gebäude ein Schild mit Hammer; ein Klick öf
 **Alternative: die Baumeisterin.** Eine Person in der Stadt nimmt Aufträge an, wie die Händlerin. Das gibt dem Bauen ein Gesicht, kostet aber einen Weg in die Stadt für jede Entscheidung und ein weiteres Porträt. Als Zwischenweg kann sie nach einem Auftrag eine Woche lang auf der Baustelle stehen.
 
 **Empfehlung:** Bautisch und abgesteckte Bauplätze. Die Baumeisterin als Figur auf der Baustelle ist eine spätere Zugabe.
+
+**Umgesetzt (2026-11-13):** Die Bauschilder sind weg. Im Kontor steht der Bautisch; ein aufgerollter Plan mit Band zeigt, dass ein Ausbau bezahlbar ist. Er öffnet das Fenster „Baupläne“ mit allen Gebäuden. Freie Bauplätze sind abgesteckt. Bautisch und Bauplatz sind gezeichnete Platzhalter und warten auf den neuen Stil. Offen: Gerüst nach dem Ausbau, Baumeisterin.
 
 ### Trophäen und Hort
 
@@ -109,6 +111,8 @@ Befund 13. Heute stehen alle Pokale (Platz 1) und Rosetten (Platz 2 und 3) im Re
 
 2. **Stapel und Auswahl.** Gleiche Trophäen bilden ein Stück mit einer kleinen Plakette für die Anzahl. Das Regal zeigt wenige Plätze, etwa acht, dafür größer. Der Spieler wählt im Trophäenfenster, was ausgestellt ist; ohne Wahl stehen die wertvollsten Stücke dort. Der Rest liegt im Schrank darunter.
 3. **Der Hort.** Ein eigener Raum hinter dem Kontor, als dritte Ausbaustufe oder als eigenes Gebäude: Trophäen, Urkunden, Fundstücke von Ausflügen, später Beute aus Jagd oder Schatzsuche. Er ist der Hort des Drachenzüchters und passt zum geplanten Hort der Drachen in Phase 5.
+
+**Umgesetzt (2026-11-13):** Schritt 1 und 2 mit gezeichneten Platzhaltern. Gleiche Trophäen (Liga, Disziplin, Platz) bilden einen Stapel mit Plakette. Meisterschaft, Ehrung der Jahreswertung und Farbschlag sind Einzelstücke. Das Regal hat acht Plätze; im Trophäenfenster wählt der Spieler die Stücke, „Automatisch“ stellt die wertvollsten hinein. Die Wahl steht im Spielstand (optionales Feld, Version bleibt 5). Offen: der Schrank für nicht ausgestellte Stücke, die echten Bilder.
 
 **Empfehlung:** Schritt 1 und 2 bis 1.0, zusammen mit den neuen Requisiten des Papiertheaters. Schritt 3 kommt in Phase 5 in die Planung, sobald feststeht, was außer Trophäen hineingehört; bis dahin steht er im [Ideen-Pool](../ideen-pool.md).
 
@@ -130,10 +134,20 @@ Befund 16. Heute schwebt ein Briefumschlag mit Zahl über dem Kontor, aber nur b
 
 - Das Requisit braucht zwei Zustände (Fahne oben, Fahne unten) und entsteht mit den Sprites des Papiertheaters (Arbeitspaket 5).
 
-## Offene Entscheidungen
+## Entscheidungen vom 2026-11-13
 
-1. Bauen: Bautisch im Kontor mit abgesteckten Bauplätzen, oder Baumeisterin in der Stadt?
-2. Trophäen: Formen nach Disziplin und Liga, Stapel und eigene Auswahl bis 1.0; der Hort erst in Phase 5?
-3. Kinderstube: Bruthaus als Panorama mit eingerichteter Kinderstube?
-4. Briefkasten mit Fahne am Weg vor dem Kontor?
-5. Maßstab: Räume mit Maßstabsfehlern neu aufbauen statt deckungsgleich umzeichnen. Das muss die Stil-Sitzung erfahren, bevor sie Arbeitspaket 4 beginnt.
+1. **Bauen:** Bautisch im Kontor mit abgesteckten Bauplätzen. Angenommen.
+2. **Trophäen:** Formen nach Disziplin und Liga, Stapel und eigene Auswahl bis 1.0. Angenommen. Der Trophäenraum bleibt für Phase 5 im Ideen-Pool.
+3. **Kinderstube:** Bruthaus als Panorama mit eingerichteter Kinderstube. Angenommen; das Bild entsteht mit dem neuen Stil.
+4. **Briefkasten** mit Fahne am Weg vor dem Kontor. Angenommen; das Requisit entsteht mit dem neuen Stil.
+5. **Lebensdauer:** Ein Spieljahr dauert beim Auftraggeber etwa zehn Minuten. Ein Drache begleitet den Spieler heute also zweieinhalb bis gut drei Stunden. Die Lebensdauer wird nicht gekürzt; der Auftraggeber findet ein sehr langes Drachenleben passend, weil man eine Bindung aufbaut. Ob und wie sie verlängert wird, steht in der [Beobachtungsliste](../beobachtungsliste.md).
+
+### Zwei Horte
+
+Frage des Auftraggebers: Wohin kommen die Dinge, die man mit dem Drachen auf Ausflügen findet?
+
+- **Der Hort des Drachen** liegt in seiner Box ([Drachenleben](../systeme/drachenleben.md#hort)). Dorthin kommt, was der Drache findet oder geschenkt bekommt. Er gehört dem Drachen und hebt seine Stimmung.
+- **Der Raum des Züchters** zeigt, was dem Gestüt gehört: Trophäen, Urkunden, später Beute aus Jagd oder Schatzsuche.
+- **Die Verbindung:** Beim Abschied eines Drachen wandert das schönste Stück seines Horts als Andenken in den Raum des Züchters.
+- **Name:** Zwei Dinge dürfen nicht beide „Hort“ heißen. Vorschlag: Der Hort bleibt beim Drachen, der Raum des Züchters heißt „Trophäenzimmer“.
+

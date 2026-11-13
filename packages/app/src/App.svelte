@@ -61,6 +61,8 @@
   let flaecheB = $state(0);
   let flaecheH = $state(0);
   const passung = $derived(buehnePassen(flaecheB, flaecheH, 1600, 900));
+  /** Beschnittener Rand in Bühnenpixeln: Bedienelemente auf der Bühne (Titel, Schilder, Pfeile) rücken davor. */
+  const sicht = $derived({ oben: Math.max(0, -passung.oben) / passung.skala, unten: 0, seite: Math.max(0, -passung.links) / passung.skala });
 
   // Beim Start: Fenster aus der Adresse, sonst der Einstieg beim ersten Spiel
   let gestartet = false;
@@ -139,7 +141,13 @@
   <div class="spiel" class:beschaeftigt={oberflaeche.beschaeftigt}>
     <main class="buehnenflaeche" bind:clientWidth={flaecheB} bind:clientHeight={flaecheH} aria-label="Gestüt {spiel.stand.gestuet.name}">
       <h1 class="unsichtbar">Drachengestüt {spiel.stand.gestuet.name}: {szene.titel}</h1>
-      <div class="rahmen" style:transform="translate({passung.links}px, {passung.oben}px) scale({passung.skala})">
+      <div
+        class="rahmen"
+        style:transform="translate({passung.links}px, {passung.oben}px) scale({passung.skala})"
+        style:--sicht-oben="{sicht.oben}px"
+        style:--sicht-unten="{sicht.unten}px"
+        style:--sicht-seite="{sicht.seite}px"
+      >
         <Buehne
           {szene}
           skala={passung.skala}

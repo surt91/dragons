@@ -96,9 +96,12 @@ const FENSTER = [
   ['61-uebersicht-hotspots', '?demo=ausgebaut#/hof?hotspots'],
   ['62-stall', '?demo=ausgebaut#/stall'],
   ['63-box', '?demo=ausgebaut#/box/D3'],
-  // kleiner Bildschirm: Was weicht in der Leiste (1280 × 720)?
+  // Formate: Bedienelemente auf der Bühne bleiben ganz sichtbar, nur das Raumbild wird beschnitten; die Leiste weicht
   ['64-uebersicht-1280', '?demo=ausgebaut#/hof', [1280, 720]],
   ['65-post-1280', '?demo=ausgebaut#/kontor?fenster=post', [1280, 720]],
+  ...['stall', 'stadt', 'haendlerhof', 'kontor', 'hof', 'labor', 'bruthaus', 'box/D3'].flatMap((raum) => [[1280, 720], [1920, 1080], [1280, 1024]]
+    .map(([b, h]) => [`7-${raum.replace("/D3", "")}-${b}x${h}`, `?demo=ausgebaut#/${raum}`, [b, h]])),
+  ['7-haendlerin-1920x1080', '?demo=ausgebaut#/haendlerhof?fenster=haendler', [1920, 1080]],
 ];
 
 const server = spawn('npx', ['vite', 'preview', '--host', '127.0.0.1', '--port', String(port), '--strictPort', '--outDir', ausgabe], { cwd: app, stdio: 'ignore', detached: true });
@@ -190,8 +193,30 @@ const PRUEFEN = `(() => {
     const c = getComputedStyle(el).cursor;
     if (!c.includes('url(')) zeiger.push({ el: pfad(el), cursor: c });
   }
+  // Bedienelemente auf der Bühne ganz im sichtbaren Bereich (der Beschnitt betrifft nur das Raumbild)
+  const flaeche = document.querySelector('.buehnenflaeche')?.getBoundingClientRect();
+  const verdeckt = [];
+  if (flaeche) {
+    for (const el of document.querySelectorAll('.raumtitel, .platzhalter-schild, .schild, .pfeil:not(.ende), .hotspot-liste button')) {
+      const r = el.getBoundingClientRect();
+      if (!r.width || !r.height) continue;
+      const waagrechtImBild = r.right > flaeche.left && r.left < flaeche.right;
+      if (el.matches('.hotspot-liste button')) {
+        // Hotspots: mindestens die Hälfte der Höhe sichtbar (waagrecht dürfen Panoramen scrollen)
+        const h = Math.min(r.bottom, flaeche.bottom) - Math.max(r.top, flaeche.top);
+        if (waagrechtImBild && h < 0.5 * r.height) verdeckt.push({ el: pfad(el), r: [r.left, r.top, r.right, r.bottom].map(Math.round) });
+        continue;
+      }
+      const senkrecht = r.top >= flaeche.top - 1 && r.bottom <= flaeche.bottom + 1;
+      const waagrecht = r.left >= flaeche.left - 1 && r.right <= flaeche.right + 1;
+      // Namensschilder: senkrecht immer ganz; waagrecht dürfen sie in Panoramen aus dem Blick scrollen
+      if (el.matches('.schild') ? waagrechtImBild && !senkrecht : !(senkrecht && waagrecht)) {
+        verdeckt.push({ el: pfad(el) + (el.textContent?.trim() ? ' „' + el.textContent.trim().slice(0, 40) + '“' : ''), r: [r.left, r.top, r.right, r.bottom].map(Math.round) });
+      }
+    }
+  }
   const fenster = [...document.querySelectorAll('.fenster')].map((f) => { const k = f.querySelector('.fenster-koerper'); const r = f.getBoundingClientRect(); return { klasse: f.className, breite: Math.round(r.width), hoehe: Math.round(r.height), koerper: k ? { sichtbar: k.clientHeight, inhalt: k.scrollHeight } : null }; });
-  return { texte: texte.filter((t) => t.oben).map(({ _el, oben, ...t }) => t), linien: linien.length, lineatur, verstoesse, zeiger, fenster, titel: document.querySelector('[data-fenstertitel]')?.textContent?.trim() ?? null };
+  return { texte: texte.filter((t) => t.oben).map(({ _el, oben, ...t }) => t), linien: linien.length, lineatur, verstoesse, zeiger, verdeckt, fenster, titel: document.querySelector('[data-fenstertitel]')?.textContent?.trim() ?? null };
 })()`;
 
 const OHNE_TEXT = `(() => { const s = document.createElement('style'); s.id = 'ohne-text'; s.textContent = '*,*::before,*::after{color:transparent!important;-webkit-text-fill-color:transparent!important;text-shadow:none!important;text-decoration-color:transparent!important;caret-color:transparent!important}'; document.head.append(s); })()`;
@@ -213,8 +238,16 @@ for (const [name, adresse, groesse = [1600, 900]] of FENSTER) {
   const [suche, hash] = adresse.split('#');
   await b.gehe(`http://127.0.0.1:${port}/${suche}&lauf=${++n}#${hash}`, 3500);
   await b.auswerten(`document.fonts.ready.then(() => true)`);
-  // warten, bis die Drachenbilder gezeichnet sind (SwiftShader ist langsam)
-  for (let i = 0; i < 40 && (await b.auswerten(`!!document.querySelector('.drachenbild .platzhalter, .fensterschicht .platzhalter')`)); i++) await warte(250);
+  // warten, bis alle Drachenbilder gezeichnet sind (SwiftShader ist langsam); auffällig lange ist ein Befund
+  const malStart = Date.now();
+  let offeneBilder = 0;
+  for (let i = 0; i < 360; i++) {
+    offeneBilder = await b.auswerten(`document.querySelectorAll('.drachenbild .platzhalter').length`);
+    if (!offeneBilder) break;
+    await warte(250);
+  }
+  const malDauer = (Date.now() - malStart) / 1000;
+  if (offeneBilder || malDauer > 20) console.log(`   Befund: ${offeneBilder} Drachenbilder ungezeichnet nach ${malDauer.toFixed(0)} s`);
   await warte(400);
   const eintrag = {};
   for (const gross of mitGross ? [false, true] : [false]) {
@@ -230,7 +263,8 @@ for (const [name, adresse, groesse = [1600, 900]] of FENSTER) {
       await b.auswerten(MIT_TEXT);
     }
     eintrag[gross ? 'gross' : 'normal'] = { ...p, adresse };
-    console.log(`${datei.padEnd(34)} ${p.titel ?? '(kein Fenster)'} · Linien ${p.linien}, durch Schrift ${p.verstoesse.length}, Lineatur-Bilder ${p.lineatur.length}, Systemzeiger ${p.zeiger.length}`);
+    console.log(`${datei.padEnd(34)} ${p.titel ?? '(kein Fenster)'} · Linien ${p.linien}, durch Schrift ${p.verstoesse.length}, Lineatur-Bilder ${p.lineatur.length}, Systemzeiger ${p.zeiger.length}, verdeckt ${p.verdeckt.length}`);
+    for (const v of p.verdeckt.slice(0, 3)) console.log(`   S: ${v.el} ${JSON.stringify(v.r)}`);
     for (const v of p.verstoesse.slice(0, 3)) console.log(`   D: „${v.text}“ (${v.textPfad}) ← ${v.linie} @${v.y}`);
     for (const z of p.zeiger.slice(0, 3)) console.log(`   E: ${z.el}: ${z.cursor}`);
   }
@@ -238,7 +272,7 @@ for (const [name, adresse, groesse = [1600, 900]] of FENSTER) {
 }
 const konsole = b.konsole.filter((k) => !/Download the Svelte|GPU stall|WebGL/.test(k));
 writeFileSync(join(roh, 'pruefung.json'), JSON.stringify(bericht));
-writeFileSync(join(ziel, 'pruefung.json'), JSON.stringify(Object.fromEntries(Object.entries(bericht).map(([k, v]) => [k, Object.fromEntries(Object.entries(v).map(([g, p]) => [g, { titel: p.titel, adresse: p.adresse, linien: p.linien, durchSchrift: p.verstoesse, lineaturBilder: p.lineatur, systemzeiger: p.zeiger, fenster: p.fenster }]))])), null, 1));
+writeFileSync(join(ziel, 'pruefung.json'), JSON.stringify(Object.fromEntries(Object.entries(bericht).map(([k, v]) => [k, Object.fromEntries(Object.entries(v).map(([g, p]) => [g, { titel: p.titel, adresse: p.adresse, linien: p.linien, durchSchrift: p.verstoesse, lineaturBilder: p.lineatur, systemzeiger: p.zeiger, verdeckt: p.verdeckt, fenster: p.fenster }]))])), null, 1));
 if (konsole.length) console.log('Konsole:', konsole.slice(0, 10));
 await b.schliessen();
 try {

@@ -350,7 +350,8 @@ img.schatten-ebene {
 .raumtitel {
   position: absolute;
   left: 50%;
-  top: 10px;
+  /* unter dem beschnittenen Rand der Bühne (App.svelte setzt --sicht-oben) */
+  top: calc(10px + var(--sicht-oben, 0px));
   transform: translateX(-50%);
   z-index: 5;
   padding: 0 14px;
@@ -366,8 +367,8 @@ img.schatten-ebene {
 
 .platzhalter-schild {
   position: absolute;
-  right: 14px;
-  top: 14px;
+  right: calc(14px + var(--sicht-seite, 0px));
+  top: calc(14px + var(--sicht-oben, 0px));
   z-index: 5;
   max-width: 420px;
   padding: 6px 14px;
@@ -382,8 +383,8 @@ img.schatten-ebene {
 /* Pfeile am Rand von Panoramen: Federpfeil auf hellem Papiersaum */
 .pfeil {
   position: absolute;
-  top: 0;
-  bottom: 0;
+  top: var(--sicht-oben, 0px);
+  bottom: var(--sicht-unten, 0px);
   width: 70px;
   z-index: 5;
   pointer-events: none;
@@ -401,7 +402,7 @@ img.schatten-ebene {
   filter: drop-shadow(0 0 1.5px #fff6dc) drop-shadow(0 0 3px #fff6dc);
 }
 .pfeil.links {
-  left: 0;
+  left: var(--sicht-seite, 0px);
   background: linear-gradient(to right, rgb(30 20 10 / 0.28), transparent);
 }
 .pfeil.links::after {
@@ -409,7 +410,7 @@ img.schatten-ebene {
   clip-path: polygon(100% 0, 0 50%, 100% 100%, 72% 50%);
 }
 .pfeil.rechts {
-  right: 0;
+  right: var(--sicht-seite, 0px);
   background: linear-gradient(to left, rgb(30 20 10 / 0.28), transparent);
 }
 .pfeil.rechts::after {

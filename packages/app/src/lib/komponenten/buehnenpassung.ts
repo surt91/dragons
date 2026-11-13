@@ -2,7 +2,8 @@
  * Passung der Bühne ohne Rahmen (design/grafik/papiertheater-umsetzung.md 5.3: „Das Raumbild reicht bis zum Rand“).
  * Die Bühne füllt die Fläche über der Leiste und wird dafür an einer Seite leicht beschnitten, solange der Beschnitt
  * klein bleibt (Standard: insgesamt höchstens 10 % der Bühnenhöhe oder -breite; bei 16:9 mit Leiste sind es rund
- * 7 %, also je 32 Bühnenpixel oben und unten). Bei stark abweichendem Seitenverhältnis bleibt die ganze Bühne sichtbar (Ränder aus Buchleinen).
+ * 7 %, also 64 Bühnenpixel). Beschnitten wird senkrecht nur oben (Himmel, Decke), weil unten Wege und Ausgänge liegen.
+ * Bedienelemente auf der Bühne (Raumtitel, Schilder, Pfeile) rücken unter den beschnittenen Rand (--sicht-oben). Bei stark abweichendem Seitenverhältnis bleibt die ganze Bühne sichtbar (Ränder aus Buchleinen).
  */
 export interface Passung {
   readonly skala: number;
@@ -16,5 +17,7 @@ export function buehnePassen(verfuegbarB: number, verfuegbarH: number, inhaltB: 
   const beschnittB = (inhaltB * fuellen - verfuegbarB) / (inhaltB * fuellen);
   const beschnittH = (inhaltH * fuellen - verfuegbarH) / (inhaltH * fuellen);
   const skala = Math.max(beschnittB, beschnittH) <= maxBeschnitt ? fuellen : Math.min(verfuegbarB / inhaltB, verfuegbarH / inhaltH);
-  return { skala, links: (verfuegbarB - inhaltB * skala) / 2, oben: (verfuegbarH - inhaltH * skala) / 2 };
+  // Beschnitt nur oben (Himmel, Decke): Unten liegen die Wege und Ausgänge, die Hotspots bleiben ganz erreichbar
+  const ueberH = verfuegbarH - inhaltH * skala;
+  return { skala, links: (verfuegbarB - inhaltB * skala) / 2, oben: ueberH < 0 ? ueberH : ueberH / 2 };
 }

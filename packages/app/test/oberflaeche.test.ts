@@ -111,11 +111,11 @@ describe('Texturen und Schriften', () => {
 describe('Bühne ohne Rahmen', () => {
   it('füllt die Fläche bis zum Rand, solange der Beschnitt klein bleibt', async () => {
     const { buehnePassen } = await import('../src/lib/komponenten/buehnenpassung.ts');
-    // 1600 × 900 Fenster, Leiste 64 px: Bühne füllt die Breite, oben und unten je 32 Bühnenpixel beschnitten
+    // 1600 × 900 Fenster, Leiste 64 px: Bühne füllt die Breite, oben 64 Bühnenpixel beschnitten, unten nichts
     const p = buehnePassen(1600, 836, 1600, 900);
     expect(p.skala).toBeCloseTo(1, 6);
     expect(p.links).toBeCloseTo(0, 6);
-    expect(p.oben).toBeCloseTo(-32, 6);
+    expect(p.oben).toBeCloseTo(-64, 6);
     // stark abweichendes Seitenverhältnis: ganze Bühne sichtbar
     const q = buehnePassen(1600, 600, 1600, 900);
     expect(q.skala).toBeCloseTo(600 / 900, 6);

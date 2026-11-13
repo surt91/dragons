@@ -245,7 +245,7 @@
   onpointerleave={verlassen}
   onclick={klicken}
 >
-  <div class="welt" style:width="{szene.breite}px" style:transform="translateX({-blick}px)">
+  <div class="welt" style:width="{szene.breite}px" style:--welt-breite="{szene.breite}px" style:transform="translateX({-blick}px)">
     <div class="ebene hintergrund" aria-hidden="true"><Hintergrund bild={szene.hintergrund} /></div>
 
     <div class="ebene szene" aria-hidden="true">
@@ -353,8 +353,8 @@
           class:aktiv={istAktiv('schild', s.id)}
           data-hotspot={s.hotspot ? '' : undefined}
           aria-label={s.hotspot?.text}
-          style:left="{s.x}px"
-          style:top="{s.y}px"
+          style:left="clamp(calc(var(--sicht-seite, 0px) + 90px), {s.x}px, calc(var(--welt-breite) - var(--sicht-seite, 0px) - 90px))"
+          style:top="clamp(calc(var(--sicht-oben, 0px) + 36px), {s.y}px, calc(900px - var(--sicht-unten, 0px) - 36px))"
           role={s.hotspot ? undefined : 'presentation'}
           onpointerenter={() => schildAktiv(s, true)}
           onpointerleave={() => schildAktiv(s, false)}

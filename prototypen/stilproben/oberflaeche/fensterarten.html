@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Fensterarten im Stil „Zuchtbuch“ – Proben</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="gemeinsam.css">
+<style>
+  body { display: block; background: #efe6d2; color: #2a1f16; cursor: auto;
+         font: 16px/1.5 'Atkinson Hyperlegible Next', 'Open Sans', 'DejaVu Sans', system-ui, sans-serif; }
+  main { max-width: 1500px; margin: 0 auto; padding: 28px 28px 60px; }
+  h1, h2, h3 { font-family: 'Fraunces', 'P052', Georgia, serif; font-weight: 600; line-height: 1.2; }
+  h1 { font-size: 32px; margin: 0 0 6px; }
+  h2 { font-size: 24px; margin: 42px 0 10px; }
+  h3 { font-size: 19px; margin: 0 0 4px; }
+  p, li { max-width: 92ch; }
+  p { margin: 0 0 10px; }
+  a { color: #7d2c10; }
+  .reihe { display: grid; grid-template-columns: repeat(auto-fill, minmax(440px, 1fr)); gap: 22px; align-items: start; }
+  figure { margin: 0; background: #fbf6ea; padding: 12px 14px 14px; box-shadow: 0 1px 2px rgb(60 40 20 / .3), 0 6px 14px rgb(60 40 20 / .14); }
+  figure img { width: 100%; height: auto; display: block; margin: 0 0 8px; box-shadow: 0 0 0 1px rgb(60 40 20 / .35); }
+  figcaption { font-size: 15px; line-height: 1.4; }
+  figcaption ul { margin: 4px 0 0; padding-left: 1.2em; }
+  .gross figure { grid-column: 1 / -1; }
+  .paar { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .paar span { display: block; font-weight: 700; margin-bottom: 4px; }
+  .frage { background: #fff4d8; border-left: 5px solid #a3301f; padding: 12px 16px; margin: 12px 0; max-width: 100ch; }
+  table { border-collapse: collapse; margin: 6px 0 12px; font-size: 15px; }
+  th, td { text-align: left; padding: 4px 14px 4px 0; border-bottom: 1px solid rgb(90 62 30 / .3); vertical-align: top; }
+  td.z { text-align: right; font-variant-numeric: tabular-nums; }
+  code { font-size: 14px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Fensterarten im Stil „Zuchtbuch“</h1>
+  <p>Proben zu Arbeitspaket 6, Schritt 1 (<a href="../../../design/grafik/papiertheater-umsetzung.md">Umsetzungsplan</a>, Abschnitt 5.3): je Fensterart ein Bildschirm in 1280 × 720 mit umgezeichnetem Raumbild bis zum Rand, Leiste und einem offenen Fenster. Richtung B ohne Bühnenrahmen ist entschieden; hier geht es um die Träger je Inhalt (Blatt, Pergament, Zettel, Dialog, Tabelle), die Zustände der Bedienelemente und zwei offene Fragen: <strong>Mauszeiger</strong> und <strong>Abdunkeln</strong>.</p>
+  <p>Alle Inhalte sind echt: Sie kommen aus dem vorbereiteten Spielstand „Jahr 8, Frühling“ der App und den Svelte-Fenstern (Wortlaut, Aufbau, gesperrte Knöpfe mit Grund). Text ist HTML. Generiert sind nur Papier, Pergament, Etiketten, Stempel, Siegel und Mauszeiger. Ein Klick auf ein Bild öffnet die Probe im Browser; dort gehen echte Maus- und Tastaturzustände. Schalter in der Adresse: <code>?abdunkeln=aus</code>, <code>?schrift=gross</code>, <code>?fenster=zu</code> (nur Übersicht), <code>?scroll=ende</code>.</p>
+
+  <h2>Zu entscheiden</h2>
+  <div class="frage"><strong>Mauszeiger:</strong> Gilt die dunkle Feder als Grundzeiger und über allem Klickbaren die zeigende Hand mit Tintenkontur? In den Bildern unten ist der Zeiger als Bild eingesetzt (Feder über Text, Hand über Knöpfen); im Browser setzen die Proben beide als echte Zeiger. Vergleich der Zeiger auf Papier, Raum und Marmor: unten in der <a href="#zustaende">Zustandstafel</a>.</div>
+  <div class="frage"><strong>Abdunkeln:</strong> Soll der Raum hinter einem offenen Fenster leicht abgedunkelt werden (Vorschlag: warmes Dunkelbraun mit 32 % Deckung), damit das helle Papier vor hellen Räumen wie Stadt und Übersicht absetzt?</div>
+  <div class="reihe">
+    <figure><div class="paar"><a href="fensterart-blatt-rueckfrage.html"><span>abgedunkelt (Vorschlag)</span><img src="aufnahmen/fensterarten/blatt-rueckfrage.webp" alt="Rückfrage über der Stadt, Raum abgedunkelt"></a><a href="fensterart-blatt-rueckfrage.html?abdunkeln=aus"><span>nicht abgedunkelt</span><img src="aufnahmen/fensterarten/blatt-rueckfrage-ohne-abdunkeln.webp" alt="Rückfrage über der Stadt, Raum hell"></a></div>
+      <figcaption>Schmales Fenster über der hellen Stadt: Hier zeigt sich der Unterschied am deutlichsten.</figcaption></figure>
+    <figure><div class="paar"><a href="fensterart-dialog-portraet.html"><span>abgedunkelt (Vorschlag)</span><img src="aufnahmen/fensterarten/dialog-portraet.webp" alt="Händlerin, Raum abgedunkelt"></a><a href="fensterart-dialog-portraet.html?abdunkeln=aus"><span>nicht abgedunkelt</span><img src="aufnahmen/fensterarten/dialog-portraet-ohne-abdunkeln.webp" alt="Händlerin, Raum hell"></a></div>
+      <figcaption>Breites Fenster: Es deckt den Raum fast ganz; das Abdunkeln betrifft nur die Ränder.</figcaption></figure>
+    <figure><div class="paar"><a href="fensterart-uebersicht.html"><span>abgedunkelt (Vorschlag)</span><img src="aufnahmen/fensterarten/uebersicht.webp" alt="Übersicht mit Bauplänen, abgedunkelt"></a><a href="fensterart-uebersicht.html?abdunkeln=aus"><span>nicht abgedunkelt</span><img src="aufnahmen/fensterarten/uebersicht-ohne-abdunkeln.webp" alt="Übersicht mit Bauplänen, hell"></a></div>
+      <figcaption>Übersicht mit Bauplänen. Die Leiste bleibt in beiden Fällen hell und bedienbar.</figcaption></figure>
+  </div>
+
+  <h2>Blatt: Listen, Formulare, schmale Fenster</h2>
+  <p>Einzelnes Geschäftspapier mit Lineatur (Zeilenraster 24 px), roter Doppellinie am Rand und unter dem Kopf. Schmale Fenster (Rückfrage, Formular) sind Karteikarten ohne Randlinie. Knöpfe sind Etiketten (rot: Hauptaktion, hell: Nebenaktion, grün: bestätigen), Reiter sind Karteireiter über dem Inhalt; das Griffregister bleibt der Fensterart Buch vorbehalten (<a href="b-zuchtbuch.html">Probe B</a>).</p>
+  <div class="reihe">
+    <figure><a href="fensterart-blatt-liste.html"><img src="aufnahmen/fensterarten/blatt-liste.webp" alt="Post als Liste auf dem Blatt"></a>
+      <figcaption><strong>Liste: Post.</strong> Jede Zeile zwei Rasterzeilen; ungelesen mit Siegelpunkt und Stempel „neu“. Die Hand zeigt den Schwebe-Zustand einer Zeile (ockerfarbene Lasur). Das Blatt scrollt mit der Lineatur.</figcaption></figure>
+    <figure><a href="fensterart-blatt-formular.html"><img src="aufnahmen/fensterarten/blatt-formular.webp" alt="Namen geben als Karteikarte"></a>
+      <figcaption><strong>Formular: Umbenennen.</strong> Textfeld als Schreibzeile mit Tastaturfokus (blauer Ring), Vorschläge als kleine Etiketten, „Namen geben“ gesperrt mit sichtbarem Grund.</figcaption></figure>
+    <figure><a href="fensterart-blatt-rueckfrage.html"><img src="aufnahmen/fensterarten/blatt-rueckfrage.webp" alt="Rückfrage vor Weiter"></a>
+      <figcaption><strong>Schmales Fenster: Rückfrage vor „Weiter“.</strong> Tastaturfokus auf „Bestätigen, weiter“ (grünes Etikett).</figcaption></figure>
+    <figure><a href="fensterart-blatt-einstellungen.html"><img src="aufnahmen/fensterarten/blatt-einstellungen.webp" alt="Menü mit Einstellungen"></a>
+      <figcaption><strong>Einstellungen (Menü).</strong> Ankreuzfelder mit Tintenkreuz, Karteireiter, offener Erklärzettel am Info-Zeichen; die Hand schwebt über „Große Schrift“.</figcaption></figure>
+  </div>
+
+  <h2>Pergament: Urkunden und Briefe</h2>
+  <div class="reihe">
+    <figure><a href="fensterart-pergament-urkunde.html"><img src="aufnahmen/fensterarten/pergament-urkunde.webp" alt="Urkunde auf Pergament mit Wachssiegel"></a>
+      <figcaption><strong>Urkunde: Farbschlag anerkannt.</strong> Doppelrahmen in Tinte, Kapitälchen, Wachssiegel mit Bändern unten rechts auf dem Rahmen (so passt die Urkunde ohne Scrollen ins mittlere Fenster).</figcaption></figure>
+    <figure><a href="fensterart-pergament-brief.html"><img src="aufnahmen/fensterarten/pergament-brief.webp" alt="Einladung als Brief auf Pergament"></a>
+      <figcaption><strong>Brief: Einladung.</strong> Ohne Lineatur, Zeilenabstand 1,5; Absender kursiv; Siegel links am Fuß wie heute beim Brief.</figcaption></figure>
+  </div>
+
+  <h2>Dialog mit Porträt</h2>
+  <div class="reihe">
+    <figure><a href="fensterart-dialog-portraet.html"><img src="aufnahmen/fensterarten/dialog-portraet.webp" alt="Drachenhändlerin mit Porträt"></a>
+      <figcaption><strong>Drachenhändlerin Rieke.</strong> Porträt als eingeklebtes Bild mit Fotoecken und Passepartout, Rede kursiv in IM Fell English, Angebot als Liste mit Bildchen; alle Käufe gesperrt („Keine freie Box im Stall.“, so im Spielstand). Das Porträt ist noch das gemalte aus dem Bestand (Arbeitspaket 5 zeichnet es neu).</figcaption></figure>
+  </div>
+
+  <h2>Lange Tabelle</h2>
+  <div class="reihe">
+    <figure><a href="fensterart-tabelle.html"><img src="aufnahmen/fensterarten/tabelle.webp" alt="Jahreswertung als Kontobuch"></a>
+      <figcaption><strong>Jahreswertung als Kontobuch.</strong> Wahlkarten (gewählt: rote Doppellinie), Rangliste mit roten Spaltenlinien, Medaillen als Lasur mit Tintenrand, Balken in Federschraffur, eigenes Gestüt grün unterlegt. Hier weicht die Lineatur: Die Tabelle hat ihre eigenen Zeilenlinien.</figcaption></figure>
+    <figure><a href="fensterart-tabelle.html?scroll=ende"><img src="aufnahmen/fensterarten/tabelle-gescrollt.webp" alt="Jahreswertung ans Ende gescrollt"></a>
+      <figcaption><strong>Gescrollt.</strong> Schmale Bildlaufleiste in Tintenbraun; Kopf und Fuß bleiben stehen.</figcaption></figure>
+  </div>
+
+  <h2>Die Übersicht</h2>
+  <div class="reihe">
+    <figure><a href="fensterart-uebersicht.html?fenster=zu"><img src="aufnahmen/fensterarten/uebersicht-ohne-fenster.webp" alt="Übersicht ohne Fenster"></a>
+      <figcaption><strong>Ohne Fenster.</strong> Raumbild bis zum Rand, kein Bühnenrahmen; Leiste aus Marmorpapier mit Etiketten. Die Hand zeigt auf den Stall, die Statuszeile nennt ihn. Nur der Stall ist umgezeichnet; die übrigen Gebäude fehlen in der Probe.</figcaption></figure>
+    <figure><a href="fensterart-uebersicht.html"><img src="aufnahmen/fensterarten/uebersicht.webp" alt="Übersicht mit Bauplänen"></a>
+      <figcaption><strong>Mit offenem Fenster: Baupläne.</strong> Breites Blatt, Zeilen mit Bild, Preis und Knöpfen; „Ausbauen“ gesperrt mit Grund, wo Gold fehlt. Die Gebäudebilder sind noch im alten Stil.</figcaption></figure>
+  </div>
+
+  <h2>Große Schrift</h2>
+  <p>Wie in der App: Die Einstellung vergrößert die Wurzelschrift auf 118,75 % (Lesetext 19,6 px, Raster 28,5 px); Fensterbreiten wachsen mit.</p>
+  <div class="reihe">
+    <figure><a href="fensterart-blatt-liste.html?schrift=gross"><img src="aufnahmen/fensterarten/blatt-liste-grosse-schrift.webp" alt="Post in großer Schrift"></a><figcaption>Post</figcaption></figure>
+    <figure><a href="fensterart-blatt-formular.html?schrift=gross"><img src="aufnahmen/fensterarten/blatt-formular-grosse-schrift.webp" alt="Formular in großer Schrift"></a><figcaption>Formular</figcaption></figure>
+    <figure><a href="fensterart-pergament-brief.html?schrift=gross"><img src="aufnahmen/fensterarten/pergament-brief-grosse-schrift.webp" alt="Brief in großer Schrift"></a><figcaption>Brief</figcaption></figure>
+    <figure><a href="fensterart-dialog-portraet.html?schrift=gross"><img src="aufnahmen/fensterarten/dialog-portraet-grosse-schrift.webp" alt="Händlerin in großer Schrift"></a><figcaption>Dialog mit Porträt (breit wird fast bildschirmbreit)</figcaption></figure>
+    <figure><a href="fensterart-tabelle.html?schrift=gross"><img src="aufnahmen/fensterarten/tabelle-grosse-schrift.webp" alt="Jahreswertung in großer Schrift"></a><figcaption>Lange Tabelle</figcaption></figure>
+  </div>
+
+  <h2 id="zustaende">Zustände und Mauszeiger</h2>
+  <p>Schweben, Tastaturfokus, gedrückt und gesperrt je Bedienelement. Im Browser folgen die Elemente denselben Regeln über <code>:hover</code>, <code>:focus-visible</code>, <code>:active</code> und <code>:disabled</code>.</p>
+  <div class="reihe gross">
+    <figure><a href="fensterart-zustaende.html"><img src="aufnahmen/fensterarten/zustaende.webp" alt="Zustandstafel aller Bedienelemente"></a>
+      <figcaption><ul>
+        <li><strong>Schweben:</strong> Etiketten heben sich um 1 px mit stärkerem Schatten, Listen und Karten bekommen eine ockerfarbene Lasur.</li>
+        <li><strong>Fokus:</strong> blauer Tintenring, 3 px (6,8 : 1 gegen das Blatt). Auf Marmorpapier hell gesäumt, weil der Ring dort allein nur 2,3 : 1 hätte.</li>
+        <li><strong>Gedrückt:</strong> Etikett sinkt, Schatten fast weg, einen Ton dunkler.</li>
+        <li><strong>Gesperrt:</strong> Das Etikett bleibt als Knopf erkennbar, liegt aber flach und blass (rot wird hell); der Grund steht daneben mit rotem Kreuz.</li>
+      </ul></figcaption></figure>
+  </div>
+
+  <h2>Messwerte</h2>
+  <p>Kontrast nach WCAG 2.x, gemessen an jeder sichtbaren Textzeile aller Aufnahmen (Schriftfarbe gegen das 10. Perzentil des Grundes unter der Zeile, also gegen die dunkelsten Stellen des Papiers). Werkzeug und Rohdaten: <code>fensterarten.py</code>, <code>aufnahmen/fensterarten/messwerte.json</code>. Ziel: mindestens 4,5 : 1.</p>
+  <table>
+    <tr><th>Schrift auf Grund</th><th>kleinster Wert</th><th>Median</th><th>kleinste Schrift</th></tr>
+    <tr><td>Tinte auf Blatt (Fließtext, Tabellen)</td><td class="z">7,5</td><td class="z">13,6</td><td class="z">15,5 px</td></tr>
+    <tr><td>leise Tinte auf Blatt</td><td class="z">6,1</td><td class="z">8,0</td><td class="z">14,8 px</td></tr>
+    <tr><td>rote Tinte auf Blatt (Überschriften, Verweise)</td><td class="z">5,4</td><td class="z">5,9</td><td class="z">16,2 px</td></tr>
+    <tr><td>Stempel „neu“ auf Blatt, auch auf dem Schwebe-Ton</td><td class="z">5,1</td><td class="z">7,0</td><td class="z">14,5 px</td></tr>
+    <tr><td>Tinte auf Pergament</td><td class="z">11,7</td><td class="z">12,6</td><td class="z">16,5 px</td></tr>
+    <tr><td>leise Tinte auf Pergament</td><td class="z">7,2</td><td class="z">7,2</td><td class="z">16,5 px</td></tr>
+    <tr><td>Tinte auf Zettel</td><td class="z">11,9</td><td class="z">11,9</td><td class="z">15,5 px</td></tr>
+    <tr><td>rote Tinte auf Zettel (Titel, Verweis)</td><td class="z">5,2</td><td class="z">5,3</td><td class="z">15,5 px</td></tr>
+    <tr><td>Tinte auf hellem Etikett</td><td class="z">10,9</td><td class="z">13,5</td><td class="z">14,6 px</td></tr>
+    <tr><td>helle Schrift auf rotem Etikett</td><td class="z">5,7</td><td class="z">6,5</td><td class="z">12 px (Postzahl)</td></tr>
+    <tr><td>helle Schrift auf grünem Etikett</td><td class="z">5,8</td><td class="z">6,3</td><td class="z">17,5 px</td></tr>
+    <tr><td>Tinte auf Etiketten der Leiste</td><td class="z">13,4</td><td class="z">13,5</td><td class="z">12,4 px</td></tr>
+    <tr><td>Karteireiter (gewählt: rote Tinte)</td><td class="z">10,6 / 6,5</td><td class="z">11,4 / 6,5</td><td class="z">16,2 px</td></tr>
+    <tr><td>Grund neben gesperrtem Knopf</td><td class="z">7,0</td><td class="z">7,9</td><td class="z">15,5 px</td></tr>
+    <tr><td>Beschriftung gesperrter Knöpfe (WCAG nimmt sie aus)</td><td class="z">3,2</td><td class="z">–</td><td class="z">bis 3,9</td></tr>
+  </table>
+  <p><strong>Fenstermaße mit EB Garamond 16,5 px</strong> (Höhe des Inhalts im Körper; zum Vergleich dieselbe Probe mit der heutigen Leseschrift Atkinson 15,3 px). Die Breiten der App (schmal 32 rem, mittel 46 rem, breit 64 rem) reichen; die Höhe wächst um 3 bis 5 %, das ist das größere Zeilenraster, nicht die Schrift.</p>
+  <table>
+    <tr><th>Probe</th><th>Fenster</th><th>Inhalt</th><th>sichtbar</th><th>Atkinson</th><th>scrollt?</th></tr>
+    <tr><td>Post (mittel)</td><td>736 × 624</td><td class="z">600</td><td class="z">463</td><td class="z">574</td><td>ja (12 Briefe)</td></tr>
+    <tr><td>Umbenennen (schmal)</td><td>512 × 438</td><td class="z">260</td><td class="z">260</td><td class="z">252</td><td>nein</td></tr>
+    <tr><td>Rückfrage (schmal)</td><td>512 × 245</td><td class="z">84</td><td class="z">84</td><td class="z">80</td><td>nein</td></tr>
+    <tr><td>Einstellungen (breit)</td><td>1024 × 413</td><td class="z">204</td><td class="z">204</td><td class="z">195</td><td>nein</td></tr>
+    <tr><td>Urkunde (mittel)</td><td>736 × 584</td><td class="z">416</td><td class="z">416</td><td class="z">394</td><td>nein (Siegel auf dem Rahmen)</td></tr>
+    <tr><td>Brief (mittel)</td><td>736 × 519</td><td class="z">325</td><td class="z">325</td><td class="z">327</td><td>nein</td></tr>
+    <tr><td>Händlerin (breit)</td><td>1024 × 593</td><td class="z">432</td><td class="z">432</td><td class="z">417</td><td>nein; mit großer Schrift ja</td></tr>
+    <tr><td>Jahreswertung (breit)</td><td>1024 × 624</td><td class="z">696</td><td class="z">415</td><td class="z">664</td><td>ja</td></tr>
+    <tr><td>Baupläne (breit)</td><td>1024 × 605</td><td class="z">444</td><td class="z">444</td><td class="z">425</td><td>nein</td></tr>
+  </table>
+
+  <h2>Was die Proben noch nicht lösen</h2>
+  <ul>
+    <li><strong>Leiste:</strong> Mit IM Fell English und EB Garamond ist die Leiste bei 1280 px so voll, dass die Statuszeile nur rund 200 px behält. Der Halt-Hinweis steht deshalb nur als ⚑ da (Text im Titel). Für die Umsetzung braucht die Leiste eine Regel, was bei Platzmangel weicht.</li>
+    <li><strong>Ziffern:</strong> IM Fell English hat Mediävalziffern; in Kapitälchen sieht die „1“ wie ein „I“ aus („Jahr 1“, „+1“). Die Proben holen 0–9 aus EB Garamond (eigene Schriftfamilie mit <code>unicode-range</code>).</li>
+    <li><strong>Bilder im Fenster:</strong> Porträt, Gebäudebilder und Drachenbildchen sind Platzhalter aus dem Bestand bzw. Ausschnitte aus dem Spike; sie entstehen in Arbeitspaket 3 und 5 neu.</li>
+    <li><strong>Gold-Siegel:</strong> Für Ehrungen (heute goldenes Siegel) gibt es noch kein Wachssiegel in Gold.</li>
+  </ul>
+  <p>Übersicht der drei Richtungen: <a href="index.html">index.html</a> · Inventar, Dateien, Verfahren: <a href="README.md">README.md</a></p>
+</main>
+</body>
+</html>

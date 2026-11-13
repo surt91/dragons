@@ -2,6 +2,8 @@
 
 Drei Richtungen für Rahmen, Fenster, Knöpfe, Schrift und Mauszeiger im gewählten Stil ([ADR 0015](../../../design/entscheidungen/0015-optik-papiertheater-in-kolorierter-federzeichnung.md)), zur Entscheidung durch den Auftraggeber. Einstieg: **[index.html](index.html)** im Browser öffnen (funktioniert direkt per Datei).
 
+**Entschieden am 2026-11-13: Richtung B „Zuchtbuch“ ohne Bühnenrahmen.** Die Proben je Fensterart (Arbeitspaket 6, Schritt 1) stehen auf **[fensterarten.html](fensterarten.html)**, beschrieben im [Abschnitt Fensterarten](#fensterarten-arbeitspaket-6-schritt-1).
+
 | Richtung | Probe | Bildschirmfoto | Kern |
 |---|---|---|---|
 | A · Papier und Karton | [a-papier-und-karton.html](a-papier-und-karton.html) | [aufnahmen/a-papier-und-karton.jpg](aufnahmen/a-papier-und-karton.jpg) | Fenster als aufgelegte Bögen, Registerlaschen, lasierte Papierstücke, Leiste aus Graupappe; keine Kante, nur Schatten |
@@ -22,14 +24,23 @@ Alle drei Proben haben dasselbe HTML (Vorlage in `bauen.py`, Aufbau und Wortlaut
 | `texturen/` | fertige Texturen (WebP, Mauszeiger PNG), je Bild ein JSON mit Prompt und Seed |
 | `schriften/` | sechs Schriften als WOFF2, alle SIL OFL ([LIES-MICH.md](schriften/LIES-MICH.md)) |
 | `aufnahmen/` | Bildschirmfotos der Proben |
+| `fensterarten.html` | Übersicht der Proben je Fensterart, offene Entscheidungen (Mauszeiger, Abdunkeln), Messwerte |
+| `fensterart-*.html` | je Fensterart ein Bildschirm (geschrieben von `fensterarten.py`) |
+| `fensterarten.css` | Stylesheet aller Fensterarten (Blatt, Pergament, Zettel, Dialog, Tabelle, Leiste, Zustände) |
+| `fensterarten.py` | schreibt die Proben aus `inhalte.json`, nimmt sie auf und misst Kontrast und Fenstermaße |
+| `aufnehmen.mjs` | Chromium über das DevTools-Protokoll: Bildschirmfotos und Messläufe in fester Fenstergröße |
+| `inhalte.ts`, `inhalte.json` | echte Inhalte aus dem Spielstand „Jahr 8, Frühling“ der App (Kern und Texthilfen der App) |
+| `aufnahmen/fensterarten/` | Bildschirmfotos (WebP) und `messwerte.json` (Kontrast je Textzeile, Fenstermaße) |
 
 ```bash
+node prototypen/stilproben/oberflaeche/inhalte.ts                             # Inhalte der Fensterarten aus dem Spielstand
+python3 -I prototypen/stilproben/oberflaeche/fensterarten.py                  # Fensterarten: HTML, Bildschirmfotos, Messwerte
 python3 -I prototypen/stilproben/oberflaeche/texturen_erzeugen.py [kennung,…|alle] [--seed=N] [--neu] [--liste]
 python3 -I prototypen/stilproben/oberflaeche/texturen_erzeugen.py --bogen     # Kontaktbogen der Rohbilder
 python3 -I prototypen/stilproben/oberflaeche/bauen.py                         # HTML und Bildschirmfotos
 ```
 
-Rohbilder liegen in `prototypen/stilproben/roh/oberflaeche/` und sind nicht versioniert. Alle Texturen stammen aus Seed 2 und dem ersten Versuch. Lizenz der Bilder wie in ADR 0005: Qwen-Image 2.1 ist nicht-kommerziell lizenziert.
+Rohbilder liegen in `prototypen/stilproben/roh/oberflaeche/` und sind nicht versioniert. Alle Texturen stammen aus Seed 2; beim Siegel erst im zweiten Prompt-Versuch (der erste gab glänzendes, fotoartiges Wachs). Lizenz der Bilder wie in ADR 0005: Qwen-Image 2.1 ist nicht-kommerziell lizenziert.
 
 ## Inventar der Oberflächen-Elemente
 
@@ -59,7 +70,7 @@ Stand der App (`packages/app/src/stil/`, `fenster/`, `buehne/Leiste.svelte`, `li
 | **Farben** | Papier, Pergament, Holz, Tinte, Glut, Moos, See, Gold, Fehler, Fokus | Tinte, Glut bzw. Karmin, Moos |
 | **Fokusring, Hotspot-Marken** | blauer Ring, Marken bei Taste H | nein |
 
-Nicht in den Proben und vor einer Umsetzung zu entwerfen: Dialog mit Porträt, Brief und Urkunde, Formulare, Meldungen, schmale Fenster, Tabellen mit vielen Zeilen, Fokusring auf den neuen Flächen, Einstellung „große Schrift“.
+Nicht in den drei Richtungsproben, inzwischen in den [Fensterarten](#fensterarten-arbeitspaket-6-schritt-1) geprobt: Dialog mit Porträt, Brief und Urkunde, Formulare, schmale Fenster, Tabellen mit vielen Zeilen, Fokusring auf den neuen Flächen, Einstellung „große Schrift“. Weiter offen: Meldungen (`Meldungen.svelte`), Hinweiskasten, Raumtitel und Namensschild, Hotspot-Marken (Taste H), Formulare mit Schieberegler und Radioknöpfen.
 
 ## Lesbarkeit
 
@@ -75,6 +86,63 @@ Kontrast nach WCAG, gemessen an den Bildschirmfotos (Fläche) gegen die Schriftf
 | Text auf Erklärzettel | 11,2 | 11,3 | 14,6 |
 
 Der rote Knopf in A liegt nah an der Grenze; die Lasur müsste bei der Umsetzung einen Ton dunkler werden. In B kreuzt die Lineatur keine Schrift, solange alles im Zeilenraster von 24 px steht.
+
+## Fensterarten (Arbeitspaket 6, Schritt 1)
+
+Je Fensterart ein Bildschirm (1280 × 720) im Stil B: umgezeichnetes Raumbild bis zum Rand (aus `../raeume-umzeichnen/`, Box aus dem Spike), Leiste aus Marmorpapier, ein offenes Fenster. Inhalte aus dem Spielstand „Jahr 8, Frühling“ der App (`inhalte.ts` rechnet sie mit dem Kern und den Texthilfen der App aus), Aufbau und Wortlaut aus den Svelte-Fenstern. Einstieg und Bildschirmfotos: [fensterarten.html](fensterarten.html).
+
+| Fensterart | Probe | Fenster der App | Aufnahmen (`aufnahmen/fensterarten/`) |
+|---|---|---|---|
+| Blatt, Liste | [fensterart-blatt-liste.html](fensterart-blatt-liste.html) | `PostFenster` (mittel) | `blatt-liste`, `…-grosse-schrift` |
+| Blatt, Formular | [fensterart-blatt-formular.html](fensterart-blatt-formular.html) | `NameFenster` (schmal, Karteikarte) | `blatt-formular`, `…-grosse-schrift` |
+| Blatt, schmal | [fensterart-blatt-rueckfrage.html](fensterart-blatt-rueckfrage.html) | `WeiterFragenFenster` (schmal, Karteikarte) | `blatt-rueckfrage`, `…-ohne-abdunkeln` |
+| Blatt, Einstellungen | [fensterart-blatt-einstellungen.html](fensterart-blatt-einstellungen.html) | `MenueFenster`, Reiter Einstellungen (breit) | `blatt-einstellungen` |
+| Pergament, Urkunde | [fensterart-pergament-urkunde.html](fensterart-pergament-urkunde.html) | `BriefFenster` mit `Urkunde`, `Siegel` (mittel) | `pergament-urkunde` |
+| Pergament, Brief | [fensterart-pergament-brief.html](fensterart-pergament-brief.html) | `BriefFenster`, Einladung (mittel) | `pergament-brief`, `…-grosse-schrift` |
+| Dialog mit Porträt | [fensterart-dialog-portraet.html](fensterart-dialog-portraet.html) | `HaendlerFenster` mit `Portraet` (breit) | `dialog-portraet`, `…-ohne-abdunkeln`, `…-grosse-schrift` |
+| Lange Tabelle | [fensterart-tabelle.html](fensterart-tabelle.html) | `JahreswertungFenster` (breit) | `tabelle`, `…-gescrollt`, `…-grosse-schrift` |
+| Übersicht | [fensterart-uebersicht.html](fensterart-uebersicht.html) | Hof mit `BauplaeneFenster` (breit) | `uebersicht`, `…-ohne-abdunkeln`, `…-ohne-fenster` |
+| Zustände | [fensterart-zustaende.html](fensterart-zustaende.html) | alle Bedienelemente, Mauszeiger | `zustaende` |
+
+Festlegungen der Proben (Vorschlag für die Umsetzung):
+
+- **Blatt:** Geschäftspapier (`texturen/b-blatt.webp` als `border-image`), Lineatur im Raster 24 px (`--raster`, wächst mit der großen Schrift), rote Doppellinie am Rand und unter dem Kopf. Schmale Fenster sind Karteikarten ohne Randlinie. Tabellen haben eigene Zeilenlinien; dort weicht die Lineatur.
+- **Pergament:** `texturen/b-pergament.webp`, keine Lineatur, Zeilenabstand 1,5. Urkunde mit Doppelrahmen in Tinte und Wachssiegel (`texturen/b-siegel.webp`) unten rechts auf dem Rahmen; Brief mit Siegel links am Fuß.
+- **Zettel:** Löschpapier wie in Probe B, am Info-Zeichen ausgerichtet wie `Info.svelte` (darunter, sonst darüber).
+- **Dialog:** Porträt als eingeklebtes Bild mit Passepartout und Fotoecken, Rede kursiv in IM Fell English.
+- **Knöpfe:** Etiketten rot (Hauptaktion), hell (Nebenaktion), grün (`texturen/b-etikett-gruen.webp`, heute `.moos`). Gesperrt: hell, flach, blass; der Grund steht daneben.
+- **Zustände:** Schweben hebt Etiketten um 1 px und legt auf Listen und Karten eine Ocker-Lasur; Fokus ist ein blauer Tintenring (3 px), auf Marmorpapier hell gesäumt; gedrückt sinkt das Etikett und wird dunkler.
+- **Ziffern:** immer aus EB Garamond (Versalziffern). IM Fell English hat Mediävalziffern, deren „1“ in Kapitälchen wie „I“ aussieht.
+- **Mauszeiger (offen):** dunkle Feder als Grundzeiger, über Klickbarem die Hand mit 1 px Tintenkontur (`texturen/zeiger-hand-kontur-klein.png`, aus `zeiger-hand.png` abgeleitet).
+- **Abdunkeln (offen):** Raum hinter einem offenen Fenster mit `rgb(30 20 10 / 0.32)`; die Leiste bleibt hell.
+
+### Lesbarkeit der Fensterarten
+
+Gemessen statt geschätzt: `fensterarten.py` nimmt jede Probe zweimal auf (mit Text und mit unsichtbarem Text) und lässt die Seite Lage, Farbe und Größe jeder sichtbaren Textzeile melden. Kontrast nach WCAG 2.x mit der berechneten Schriftfarbe (Deckkraft eingerechnet) gegen das 10. Perzentil der Helligkeit des Grundes unter der Zeile, also gegen die dunkelsten Stellen des Papiers. Über alle 20 Aufnahmen, auch große Schrift; Rohdaten in `aufnahmen/fensterarten/messwerte.json`.
+
+| Schrift auf Grund | kleinster Wert | Median | kleinste Schrift |
+|---|---|---|---|
+| Tinte auf Blatt (Fließtext, Tabellen) | 7,5 | 13,6 | 15,5 px |
+| leise Tinte auf Blatt | 6,1 | 8,0 | 14,8 px |
+| rote Tinte auf Blatt (Überschriften, Verweise) | 5,4 | 5,9 | 16,2 px |
+| Stempel „neu“ (`#8c2416`) auf Blatt, auch auf dem Schwebe-Ton | 5,1 | 7,0 | 14,5 px |
+| Tinte auf Pergament | 11,7 | 12,6 | 16,5 px |
+| leise Tinte auf Pergament | 7,2 | 7,2 | 16,5 px |
+| Tinte auf Zettel | 11,9 | 11,9 | 15,5 px |
+| rote Tinte auf Zettel | 5,2 | 5,3 | 15,5 px |
+| Tinte auf hellem Etikett | 10,9 | 13,5 | 14,6 px |
+| helle Schrift auf rotem Etikett | 5,7 | 6,5 | 12 px (Postzahl der Leiste) |
+| helle Schrift auf grünem Etikett | 5,8 | 6,3 | 17,5 px |
+| Tinte auf Etiketten der Leiste | 13,4 | 13,5 | 12,4 px |
+| Karteireiter, Tinte / gewählt in roter Tinte | 10,6 / 6,5 | 11,4 / 6,5 | 16,2 px |
+| Wahlkarte (Jahreswertung), Tinte / leise | 8,2 / 7,5 | 15,4 / 7,5 | 16,5 px |
+| Grund neben gesperrtem Knopf | 7,0 | 7,9 | 15,5 px |
+| Beschriftung gesperrter Knöpfe (WCAG nimmt sie aus) | 3,2 | – | höchstens 3,9 |
+| Fokusring `#1d4f91` gegen Blatt / Pergament / Marmor allein | 6,8 / 6,2 / 2,3 | | darum auf Marmor hell gesäumt |
+
+Unterwegs gefunden und behoben: Der Stempel „neu“ hatte in Rot `#a3301f` bei 13,5 px nur 3,7 : 1 (jetzt eine Stufe dunkler und größer); gesperrte Knöpfe lagen mit Deckkraft 0,62 bei 2,2 : 1 (jetzt 0,72).
+
+**Fenstermaße mit EB Garamond 16,5 px:** Die Breiten der App (32, 46, 64 rem) reichen. Die Höhe des Inhalts wächst gegenüber Atkinson 15,3 px um 3 bis 5 % (Post 600 statt 574 px, Jahreswertung 696 statt 664 px, Urkunde 416 statt 394 px); das ist das Zeilenraster von 24 px, nicht die Schrift. Ohne Scrollen passen Rückfrage, Umbenennen, Einstellungen, Urkunde, Brief, Händlerin und Baupläne; Post (12 Briefe) und Jahreswertung scrollen. Mit großer Schrift scrollt auch die Händlerin (513 / 435 px).
 
 ## Was je Richtung umzusetzen wäre
 

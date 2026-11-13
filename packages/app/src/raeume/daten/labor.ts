@@ -3,9 +3,11 @@
  * Turmlabor aus werkzeuge/raeume (Bearbeitung der Werkstatt mit Galerie und Wendeltreppe).
  *
  * Bearbeitete Innenräume verschieben Tische um bis zu 20 px – deshalb hat jede Stufe eigene Anker.
- * Anker: je Gerät (`messstand`, `pigmentprisma`, `erbfolgeAbakus`, `blutprobenkasten`; noch ohne Bild als Platzhalter
- * `musterlinse` auf dem linken, `knochenleuchte` und `skelettspiegel` auf dem rechten Tisch) der Fußpunkt und die Höhe
- * des Bildes, je Fachgebiet ein Arbeitsplatz (`tieraerztin`, `talentspaeher`).
+ * Anker: je Gerät (`messstand`, `pigmentprisma`, `erbfolgeAbakus`, `blutprobenkasten`, `musterlinse` auf dem linken,
+ * `knochenleuchte` und `skelettspiegel` auf dem rechten Tisch) der Fußpunkt und die Höhe des Bildes, je Fachgebiet ein
+ * Arbeitsplatz (`tieraerztin`, `talentspaeher`). Die Geräte sind in situ in der Laborkammer gezeichnet
+ * (werkzeuge/raeume/insitu.py, `labor-*`); ihre Anker in Stufe 1 sind die Ausschnitte, in Stufe 2 und 3 im selben
+ * Verhältnis übertragen.
  * `<name>-insitu`: Lage eines in situ gemalten Ausschnitts (Verfahren A, werkzeuge/raeume/insitu.py) – Bild
  * `labor/insitu/<variante>-<name>` als Ebenenpaar; ohne Ausschnitt gilt das Sprite am normalen Anker.
  * Flächen: `regal` (Archiv mit Stammbäumen), `geraete` (Wandbord bzw. Anatomietafel: Geräteübersicht), `ausgang`.
@@ -27,7 +29,7 @@ export const LABOR_1: Variante = {
   anker: {
     blutprobenkasten: { x: 232, y: 474, h: 71 },
     pigmentprisma: { x: 606, y: 474, h: 118 },
-    erbfolgeAbakus: { x: 1350, y: 482, h: 125 },
+    erbfolgeAbakus: { x: 1354, y: 472, h: 110 },
     musterlinse: { x: 448, y: 510, h: 109 },
     knochenleuchte: { x: 996, y: 477, h: 75 },
     skelettspiegel: { x: 1230, y: 514, h: 120 },
@@ -52,7 +54,7 @@ export const LABOR_2: Variante = {
   anker: {
     blutprobenkasten: { x: 252, y: 487, h: 67 },
     pigmentprisma: { x: 330, y: 487, h: 98 },
-    erbfolgeAbakus: { x: 1330, y: 495, h: 118 },
+    erbfolgeAbakus: { x: 1334, y: 485, h: 103 },
     musterlinse: { x: 448, y: 516, h: 102 },
     knochenleuchte: { x: 1053, y: 481, h: 70 },
     skelettspiegel: { x: 1205, y: 518, h: 112 },
@@ -85,7 +87,7 @@ export const LABOR_3: Variante = gibtBild('labor/labor-3')
     anker: {
       blutprobenkasten: { x: 300, y: 634, h: 49 },
       pigmentprisma: { x: 616, y: 634, h: 81 },
-      erbfolgeAbakus: { x: 1320, y: 638, h: 85 },
+      erbfolgeAbakus: { x: 1323, y: 630, h: 74 },
       musterlinse: { x: 457, y: 654, h: 77 },
       knochenleuchte: { x: 1019, y: 628, h: 54 },
       skelettspiegel: { x: 1200, y: 656, h: 86 },

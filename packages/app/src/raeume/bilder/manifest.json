@@ -1597,32 +1597,32 @@
   "labor/abakus": {
     "datei": "labor/abakus.webp",
     "art": "sprite",
-    "breite": 296,
-    "hoehe": 300,
+    "breite": 223,
+    "hoehe": 219,
     "fuss": [
-      0.4983,
-      0.9967
+      0.4963,
+      0.9954
     ],
     "stand": [
-      0.0034,
-      1.0
+      0.0045,
+      0.9955
     ],
     "schwerpunkt": [
-      0.4984,
-      0.527
+      0.4988,
+      0.49
     ],
-    "quelle": "werkzeuge/raeume: spike:neu2-abakus-s1",
+    "quelle": "werkzeuge/raeume/insitu.py: labor-abakus s4",
+    "schatten": "labor/abakus-schatten",
     "schattenVersatz": [
       -5,
-      277
-    ],
-    "schatten": "labor/abakus-schatten"
+      -5
+    ]
   },
   "labor/abakus-schatten": {
     "datei": "labor/abakus-schatten.webp",
     "art": "schatten",
-    "breite": 382,
-    "hoehe": 87
+    "breite": 240,
+    "hoehe": 239
   },
   "labor/blutprobenkasten": {
     "datei": "labor/blutprobenkasten.webp",

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   type GeraetId, type Spielstand, baueAus, beendeWoche, kalender, kapazitaet, kaufeGeraet, kinderstubenPlaetze, neuesSpiel, stallDrachen,
-  stellePersonalEin, stelleTrophaeenAus, TROPHAEEN,
+  stellePersonalEin, stelleTrophaeenAus, TROPHAEEN, markiereAlleGelesen, ungelesenePost,
 } from '@drachen/kern';
 import { BILDER, erstesBild, gibtBild, hintergrundBilder, kachelLagen } from '../src/raeume/bilder.ts';
 import { RAEUME, szeneFuer } from '../src/raeume/index.ts';
@@ -165,14 +165,31 @@ describe('Raumdaten', () => {
 describe('Szenen aus dem Spielstand', () => {
   const start = neuesSpiel(4711);
 
-  it('Übersicht: vier Gebäude in Stufe 1, keine Bauschilder, keine Bauplätze, Tor zur Stadt, Brief am Kontor', () => {
+  it('Übersicht: vier Gebäude in Stufe 1, keine Bauschilder, keine Bauplätze, Tor zur Stadt', () => {
     const sz = szeneFuer('hof', start);
     const gebaeude = objekteArt(sz, 'bild').filter((o) => o.id.startsWith('gebaeude-'));
     expect(gebaeude.map((g) => g.bild).sort()).toEqual(['hof/bruthaus-1', 'hof/kontor-1', 'hof/labor-1', 'hof/stall-1']);
     expect(ids(sz).filter((i) => i.startsWith('ausbau-'))).toHaveLength(0);
     expect(ids(sz).filter((i) => i.startsWith('bauplatz-'))).toHaveLength(0);
     expect(sz.flaechen.find((f) => f.id === 'tor')?.hotspot.aktion).toEqual({ art: 'raum', raum: 'stadt' });
-    expect(ids(sz)).toContain('post');
+  });
+
+  it('Übersicht: Briefkasten vor dem Kontor, immer da, Fahne oben nur bei ungelesener Post, Klick öffnet die Post', () => {
+    const mitPost = start;
+    const ohnePost = markiereAlleGelesen(start);
+    expect(ungelesenePost(mitPost)).toBeGreaterThan(0);
+    expect(ungelesenePost(ohnePost)).toBe(0);
+    const a = szeneFuer('hof', mitPost).objekte.find((o) => o.id === 'briefkasten');
+    const b = szeneFuer('hof', ohnePost).objekte.find((o) => o.id === 'briefkasten');
+    expect(ids(szeneFuer('hof', mitPost))).not.toContain('post');
+    expect(a?.hotspot?.aktion).toEqual({ art: 'fenster', fenster: { art: 'post' } });
+    if (gibtBild('hof/briefkasten') && gibtBild('hof/briefkasten-fahne')) {
+      expect(a?.art === 'bild' && a.bild).toBe('hof/briefkasten-fahne');
+      expect(b?.art === 'bild' && b.bild).toBe('hof/briefkasten');
+      expect(b?.hotspot?.aktion).toEqual({ art: 'fenster', fenster: { art: 'post' } });
+    }
+    // die Zahl steht nur in der Statuszeile, nicht im Bild
+    expect(a?.hotspot?.text).toMatch(/ungelesener? Briefe?/);
   });
 
   it('Übersicht im Winter: Winterbild und Winter-Sprites, fehlende per Filter', () => {

@@ -1,6 +1,5 @@
 /**
- * Gestütsübersicht (Hub): Gebäude in ihrer Ausbaustufe, abgesteckte freie Bauplätze (öffnen die Baupläne; gebaut wird
- * am Bautisch im Kontor), Sonnenwiese mit Ruheständlern, Drache mit Seelenband, Post am Kontor, Tor zur Stadt.
+ * Gestütsübersicht (Hub): Gebäude in ihrer Ausbaustufe (gebaut wird am Bautisch im Kontor), Sonnenwiese mit Ruheständlern, Drache mit Seelenband, Briefkasten vor dem Kontor, Tor zur Stadt.
  */
 import {
   type GebaeudeId, bindungsstufe, gebaeudeInfo, lebensphase, ruhestaendler, stallDrachen, ungelesenePost,
@@ -88,13 +87,25 @@ export function aufbauenHof(k: RaumKontext, v: Variante): Szene {
     });
   }
 
-  // Post: Briefsymbol über dem Kontor
+  // Post: Briefkasten am Weg vor dem Kontor, immer da; die Fahne ist oben, wenn ungelesene Briefe warten. Die Zahl
+  // steht in Leiste und Statuszeile, nicht im Bild (Spieltest 2026-11-13, Befund 16).
   const post = ungelesenePost(s);
-  if (post > 0) {
-    const a = anker(v, 'post');
+  const bk = anker(v, 'briefkasten');
+  const postHotspot = {
+    text: post > 0 ? `Briefkasten: ${anzahl(post, 'ungelesener Brief', 'ungelesene Briefe')} – lesen` : 'Briefkasten: keine neue Post – Briefe ansehen',
+    aktion: fenster({ art: 'post' }), zeiger: 'benutzen' as const,
+  };
+  const bkBild = post > 0 ? 'hof/briefkasten-fahne' : 'hof/briefkasten';
+  if (gibtBild(bkBild)) {
     objekte.push({
-      art: 'requisit', id: 'post', anker: 'post', x: a.x, y: a.y, z: 2000, b: a.b ?? 54, h: a.h ?? 46, requisit: { typ: 'brief', anzahl: post }, schatten: false,
-      hotspot: { text: `${anzahl(post, 'ungelesener Brief', 'ungelesene Briefe')} im Kontor – lesen`, aktion: fenster({ art: 'post' }), zeiger: 'benutzen' },
+      art: 'bild', id: 'briefkasten', anker: 'briefkasten', bild: bkBild, x: bk.x, y: bk.y, ...(bk.b !== undefined ? { b: bk.b } : {}),
+      ...(winter && gibtBild(`${bkBild}-winter`) ? { bild: `${bkBild}-winter` } : {}), hotspot: postHotspot,
+    });
+  } else if (post > 0) {
+    // ohne Bild: gezeichneter Brief am Platz des Briefkastens
+    objekte.push({
+      art: 'requisit', id: 'briefkasten', anker: 'briefkasten', x: bk.x, y: bk.y, b: 54, h: 46, requisit: { typ: 'brief', anzahl: post },
+      schatten: false, platzhalter: true, hotspot: postHotspot,
     });
   }
 

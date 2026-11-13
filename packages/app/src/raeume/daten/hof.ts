@@ -4,7 +4,7 @@
  *
  * Anker: `<gebaeude>-<stufe>` (Fußpunkt und Breite des Gebäudes je Ausbaustufe; Bauplätze aus dem Spike, per
  * Farbsegmentierung gefunden), `wiese-i`
- * (Ruheständler), `sonnenwiese` (Schild), `liebling` (Drache mit Seelenband), `post` (Briefsymbol über dem Kontor).
+ * (Ruheständler), `sonnenwiese` (Schild), `liebling` (Drache mit Seelenband), `briefkasten` (am Weg vor dem Kontor).
  * Flächen: `tor` (Weg zur Stadt), `sonnenwiese`.
  */
 import { gibtBild } from '../bilder.ts';
@@ -41,7 +41,9 @@ export const HOF: Variante = {
     'wiese-4': { x: 1390, y: 785 },
     sonnenwiese: { x: 1290, y: 668 },
     liebling: { x: 935, y: 700 },
-    post: { x: 512, y: 300, b: 54, h: 46 },
+    // Briefkasten am Weg vor dem Kontor (Fußpunkt des Pfostens, Breite des Bilds; in situ gezeichnet,
+    // werkzeuge/raeume/insitu.py hof-briefkasten)
+    briefkasten: { x: 732, y: 600, b: 36 },
   },
   masken: [],
   flaechen: {

@@ -146,6 +146,15 @@ AUFNAHMEN = {
         ("Glutfunke (Glut × Funken), liegend", {"art": "glutfunke", "szene": "schlafen", "t": 5}),
         ("Moosschwinge (Wyvern), Flügelschlag", {"art": "moos", "szene": "fluegel", "t": 0.5}),
     ], spalten=3, breite=640, hoehe=360),
+    # Jungtiere im Größenverhältnis zum erwachsenen Tier (zoom = Wachstumsfaktor 0,35 + 0,65 · Reife)
+    "jungtiere": lambda: standbilder("jungtiere", [
+        ("Glutdrache, Schlüpfling (Reife 0), Ruhe", {**BOX_C, "art": "glutdrache", "reife": 0, "zoom": 0.35, "szene": "ruhe", "t": 1}),
+        ("Glutdrache, Schlüpfling, fressend", {**BOX_C, "art": "glutdrache", "reife": 0, "zoom": 0.35, "szene": "fressen", "t": 3}),
+        ("Wyvern, Jungdrache (Reife 0,5), Flügelschlag", {**BOX_C, "art": "wyvern", "reife": 0.5, "zoom": 0.675, "szene": "fluegel", "t": 0.5}),
+        ("Himmelsdrache, Jungdrache (Reife 0,3), gehend", {**BOX_C, "art": "himmelsdrache", "reife": 0.3, "zoom": 0.545, "szene": "gehen", "t": 0.6}),
+        ("Lindwurm, Schlüpfling (Reife 0,1), schlafend", {**BOX_C, "art": "lindwurm", "reife": 0.1, "zoom": 0.415, "szene": "schlafen", "t": 5}),
+        ("Funkendrache, Jungdrache (Reife 0,5), gehend", {**BOX_C, "art": "funkendrache", "reife": 0.5, "zoom": 0.675, "szene": "gehen", "t": 0.3}),
+    ], spalten=3, breite=640, hoehe=360),
     "box": lambda: standbilder("box", [
         ("5c · Box in kolorierter Federzeichnung, keine Schnittkante, leichter Schatten", {**BOX_C, "art": "funkendrache", "szene": "gehen", "t": 0.3}),
         ("5c · Himmelsdrache in neuer Form", {**BOX_C, "art": "himmelsdrache", "szene": "ruhe", "t": 1, "zoom": 1}),

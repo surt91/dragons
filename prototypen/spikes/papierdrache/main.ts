@@ -2,8 +2,9 @@
  * Spike „Papierdrache“: ein Spieldrache als Gliederfigur aus Papier.
  *
  * Fragen: Wirkt der Drache lebendig, wenn man ihn nur an den Gelenken dreht? Was bringen zusätzliche Morphs? Wie
- * sehen Schnittkante, Schatten und Klammern aus? Die Teile entstehen einmal je Drache aus dem vorhandenen Renderer
- * (figur.ts), bewegt wird danach nur in 2D (bewegung.ts).
+ * sehen Schnittkante, Schatten und Klammern aus? Die Teile entstehen einmal je Drache aus dem vorhandenen Renderer,
+ * bewegt wird danach nur in 2D. Die Gliederfigur liegt inzwischen in packages/darstellung (src/figur/); dieser Spike
+ * ist ihre Bühne zum Ausprobieren.
  *
  * URL-Parameter (für Aufnahmen, alle optional):
  *   art=funkendrache|glutdrache|wyvern|lindwurm|himmelsdrache|asche|moos|glutfunke|<Entwurf aus entwuerfe.ts>
@@ -17,16 +18,22 @@
  *   im Repo)   zoom=1
  *   einfaerbung=papier|gemalt (Papier: Lasur über der Zeichnung, Voreinstellung; gemalt: bisheriger Farbverlauf)
  *   halsstumpf=1 (Kopf mit gemaltem Halsstumpf wie vor der Korrektur, zum Vergleich)
+ *   reife=0…1 (Jungtier: Längen wie im Kern mit dem Wachstumsfaktor 0,35 + 0,65 · Reife)
  *   bogen=24&dauer=2.2&spalten=6 (Bildfolge als Bogen für Aufnahmen)   breite, hoehe (Größe der Bühne in Pixeln)
  * Wenn gezeichnet ist, steht data-fertig="1" am <body>.
  */
 import {
   type Aussehen, type ArtId, type Individuum, REFERENZ_AUSSEHEN, berechneAussehen, erzeugeGruender, erzeugeNachkomme, erzeugeZufall,
 } from '@drachen/kern';
-import { DrachenRenderer, TEIL_NAMEN, type Einfaerbung, type TeileQuellen } from '../../../packages/darstellung/src/index.ts';
-import { type Mat, type Morphs, type Szene, SZENEN, auf, loese, mal, pose, schiebe } from './bewegung.ts';
+import {
+  type Bewegung, type Einfaerbung, type Morphs, type Papierfigur, type TeileQuellen,
+  BEWEGUNGEN, DrachenRenderer, SCHATTEN_DEUTLICH, SCHATTEN_LEICHT, TEIL_NAMEN, loese, papierfigur, skaliert, stellung, zeichneFigur,
+} from '../../../packages/darstellung/src/index.ts';
 import { type Entwurf, ENTWUERFE, aussehenMit, mitEntwurf } from './entwuerfe.ts';
-import { type Figur, PX, baueFigur, mitKante } from './figur.ts';
+import { mitKante } from './figur.ts';
+
+/** Pixel je Welt-Einheit in den Teilebildern. */
+const PX = 2.5;
 
 const param = new URLSearchParams(location.search);
 const zahl = (name: string, standard: number): number => (param.has(name) ? Number(param.get(name)) : standard);
@@ -72,12 +79,25 @@ function probeEntwurf(basis: Entwurf | undefined): Entwurf | null {
   };
 }
 
+/** Jungtier wie im Kern (`aussehenVon`): alle Längen mit dem Wachstumsfaktor, Hörner wachsen mit der Reife. */
+function jungtier(a: Aussehen, reife: number): Aussehen {
+  const s = 0.35 + 0.65 * reife;
+  const l = (x: number): number => Math.round(x * s * 10) / 10;
+  return {
+    ...a,
+    rumpfLaenge: l(a.rumpfLaenge), rumpfDicke: l(a.rumpfDicke), beinHoehe: l(a.beinHoehe), halsLaenge: l(a.halsLaenge),
+    halsDicke: l(a.halsDicke), kopfLaenge: l(a.kopfLaenge), kopfHoehe: l(a.kopfHoehe), schwanzLaenge: l(a.schwanzLaenge),
+    schwanzDicke: l(a.schwanzDicke), hornLaenge: l(a.hornLaenge * reife), hornBreite: l(a.hornBreite),
+    rueckenGroesse: l(a.rueckenGroesse), spitzenGroesse: l(a.spitzenGroesse),
+  };
+}
+
 // ------------------------------------------------------------------ Zustand
 
 type Kante = 'keine' | 'tinte' | 'papier' | 'weiss';
 const zustand = {
   art: param.get('art') ?? 'funkendrache',
-  szene: (param.get('szene') ?? 'abfolge') as Szene,
+  szene: (param.get('szene') ?? 'abfolge') as Bewegung,
   kante: (param.get('kante') ?? 'keine') as Kante,
   schatten: zahl('schatten', 1),
   klammern: an('klammern', true),
@@ -111,7 +131,9 @@ function renderer(satz: string): Promise<DrachenRenderer> {
 }
 
 interface Gezeichnet {
-  figur: Figur;
+  figur: Papierfigur;
+  /** Zeit für das einmalige Zeichnen und Schneiden der Teile (Millisekunden). */
+  bauzeit: number;
   /** Je Teil und Kantenart das Bild samt Versatz. */
   bilder: Map<Kante, { bild: HTMLCanvasElement; versatz: number }[]>;
   kopfZu: Map<Kante, { bild: HTMLCanvasElement; versatz: number }>;
@@ -123,10 +145,12 @@ async function figur(): Promise<Gezeichnet> {
   if (!g) {
     const d = DRACHEN.find((x) => x.id === zustand.art) ?? DRACHEN[0]!;
     const probe = probeEntwurf(d.entwurf);
-    const a = probe ? { ...d.aussehen(), ...probe.aussehen } : d.aussehen();
+    const erwachsen = probe ? { ...d.aussehen(), ...probe.aussehen } : d.aussehen();
+    const a = param.has('reife') ? jungtier(erwachsen, Math.max(0, Math.min(1, zahl('reife', 1)))) : erwachsen;
     const r = await renderer(zustand.teile);
-    const f = mitEntwurf(a, probe ?? d.entwurf, () => baueFigur(r, a, { halsstumpf: an('halsstumpf', false), einfaerbung: zustand.einfaerbung }));
-    g = { figur: f, bilder: new Map(), kopfZu: new Map() };
+    const beginn = performance.now();
+    const f = mitEntwurf(a, probe ?? d.entwurf, () => papierfigur(r, a, { aufloesung: PX, halsstumpf: an('halsstumpf', false), einfaerbung: zustand.einfaerbung }));
+    g = { figur: f, bauzeit: performance.now() - beginn, bilder: new Map(), kopfZu: new Map() };
     figuren.set(schluessel, g);
   }
   if (!g.bilder.has(zustand.kante)) {
@@ -134,7 +158,7 @@ async function figur(): Promise<Gezeichnet> {
       zustand.kante === 'papier' ? mitKante(b, 1.3, '#cdbb97')
         : zustand.kante === 'tinte' ? mitKante(b, 1.0, '#4b3621')
         : zustand.kante === 'weiss' ? mitKante(b, 4.5, '#fffdf6') : { bild: b, versatz: 0 };
-    g.bilder.set(zustand.kante, g.figur.teile.map((t) => rand(t.bild)));
+    g.bilder.set(zustand.kante, g.figur.bilder.map((t) => rand(t.bild)));
     g.kopfZu.set(zustand.kante, rand(g.figur.kopfZu));
   }
   return g;
@@ -201,31 +225,12 @@ function buehne(ctx: CanvasRenderingContext2D, b: number, h: number, laufweg: nu
   }
 }
 
-function klammer(ctx: CanvasRenderingContext2D, x: number, y: number, r: number): void {
-  const g = ctx.createRadialGradient(x - r * 0.35, y - r * 0.4, r * 0.1, x, y, r);
-  g.addColorStop(0, '#f6e3a1');
-  g.addColorStop(0.55, '#c9a04a');
-  g.addColorStop(1, '#7a5a1f');
-  ctx.save();
-  ctx.shadowColor = 'rgba(40, 25, 5, 0.45)';
-  ctx.shadowBlur = r * 0.8;
-  ctx.shadowOffsetY = r * 0.25;
-  ctx.fillStyle = g;
-  ctx.beginPath();
-  ctx.arc(x, y, r, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.restore();
-  ctx.strokeStyle = 'rgba(70, 48, 12, 0.7)';
-  ctx.lineWidth = Math.max(0.6, r * 0.14);
-  ctx.stroke();
-}
-
 /** Zeichnet die Figur zur Zeit t in das Rechteck (0, 0, b, h) des Kontexts. */
 function zeichne(ctx: CanvasRenderingContext2D, g: Gezeichnet, t: number, b: number, h: number): void {
-  const f = g.figur, bb = f.geo.bbox;
+  const f = g.figur.glieder, bb = f.geo.bbox;
   const zeit = zustand.takt < 60 ? Math.floor(t * zustand.takt) / zustand.takt : t;
   const takt = Math.floor(t * Math.min(zustand.takt, 12));
-  const p = pose(f, zustand.szene, zeit, zustand.morphs);
+  const p = stellung(f, zustand.szene, zeit, zustand.morphs);
   const l = loese(f, p, { wackeln: zustand.wackeln ? 0.007 : 0, takt });
 
   const schrittweite = zustand.szene === 'gehen' ? 1 : 0;
@@ -233,8 +238,6 @@ function zeichne(ctx: CanvasRenderingContext2D, g: Gezeichnet, t: number, b: num
   const boden = h * bodenAnteil();
   const z = Math.min((b * 0.72) / (bb.maxX - bb.minX), (boden * 0.86) / (bb.maxY - bb.minY)) * zustand.zoom;
   const mx = (bb.minX + bb.maxX) / 2;
-  const V: Mat = [z, 0, 0, -z, b / 2 - mx * z, boden - (f.geo.boden.amBoden ? 0 : 0) * z];
-  const L: Mat = [1 / PX, 0, 0, -1 / PX, f.minX, f.maxY];
 
   buehne(ctx, b, h, schrittweite * zeit * 150);
 
@@ -254,50 +257,13 @@ function zeichne(ctx: CanvasRenderingContext2D, g: Gezeichnet, t: number, b: num
     ctx.restore();
   }
 
-  const bilder = g.bilder.get(zustand.kante)!;
-  const mitteWelt: [number, number] = [mx, (bb.minY + bb.maxY) / 2];
-  let offen: { x: number; y: number; r: number }[] = [];
-  let gruppe = '';
-  const klammernZeichnen = (): void => {
-    offen.forEach((k) => klammer(ctx, k.x, k.y, k.r));
-    offen = [];
-  };
-  for (const i of f.reihenfolge) {
-    const teil = f.teile[i]!;
-    const schluessel = `${teil.gruppe}-${teil.fern}`;
-    if (schluessel !== gruppe) {
-      klammernZeichnen();
-      gruppe = schluessel;
-    }
-    let Z = l.zeichnen[i]!;
-    if (zustand.auseinander > 0) {
-      const c = auf(l.lage[i]!, [f.minX + (teil.x + teil.bild.width / 2) / PX, f.maxY - (teil.y + teil.bild.height / 2) / PX]);
-      Z = mal(schiebe((c[0] - mitteWelt[0]) * zustand.auseinander, (c[1] - mitteWelt[1]) * zustand.auseinander), Z);
-    }
-    const C = mal(V, mal(Z, L));
-    const quelle = i === f.kopf && l.augenZu ? g.kopfZu.get(zustand.kante)! : bilder[i]!;
-    ctx.save();
-    ctx.setTransform(ctx.getTransform().multiply(new DOMMatrix([C[0], C[1], C[2], C[3], C[4], C[5]])));
-    if (zustand.schatten > 0) {
-      ctx.shadowColor = `rgba(50, 32, 10, ${zustand.schatten === 1 ? 0.28 : 0.5})`;
-      ctx.shadowBlur = (zustand.schatten === 1 ? 5 : 9) * devicePixelRatio;
-      ctx.shadowOffsetX = (zustand.schatten === 1 ? 1.5 : 3) * devicePixelRatio;
-      ctx.shadowOffsetY = (zustand.schatten === 1 ? 2.5 : 5) * devicePixelRatio;
-    }
-    ctx.drawImage(quelle.bild, teil.x - quelle.versatz, teil.y - quelle.versatz);
-    ctx.restore();
-    if ((zustand.klammern || zustand.gelenke) && teil.klammer > 0) {
-      let G = l.lage[i]!;
-      if (zustand.auseinander > 0) G = mal(schiebe(Z[4] - l.zeichnen[i]![4], Z[5] - l.zeichnen[i]![5]), G);
-      const q = auf(mal(V, G), teil.gelenk);
-      if (zustand.klammern) offen.push({ x: q[0], y: q[1], r: Math.max(1.6, teil.klammer * z) });
-      if (zustand.gelenke) {
-        ctx.fillStyle = '#d0202a';
-        ctx.fillRect(q[0] - 2, q[1] - 2, 4, 4);
-      }
-    }
-  }
-  klammernZeichnen();
+  const kanten = zustand.kante === 'keine' ? null : g.bilder.get(zustand.kante)!;
+  zeichneFigur(ctx, g.figur, l, {
+    abbildung: [z, 0, 0, -z, b / 2 - mx * z, boden],
+    schatten: zustand.schatten === 0 ? null : skaliert(zustand.schatten === 1 ? SCHATTEN_LEICHT : SCHATTEN_DEUTLICH, devicePixelRatio),
+    klammern: zustand.klammern, auseinander: zustand.auseinander, gelenke: zustand.gelenke,
+    teilbild: kanten ? (i, augenZu) => (augenZu ? g.kopfZu.get(zustand.kante)! : kanten[i]!) : undefined,
+  });
 }
 
 // ------------------------------------------------------------------ Seite
@@ -318,9 +284,9 @@ async function einmal(t: number): Promise<void> {
   ctx.setTransform(devicePixelRatio, 0, 0, devicePixelRatio, 0, 0);
   ctx.clearRect(0, 0, BREITE, HOEHE);
   zeichne(ctx, g, t, BREITE, HOEHE);
-  const fest = g.figur.anhang.length;
-  status.textContent = `${g.figur.teile.length - fest} bewegliche Papierteile${fest > 0 ? ` (dazu ${fest} aufgeklebte Stücke Rückenkamm)` : ''} · `
-    + `${g.figur.teile.filter((x) => x.klammer > 0).length} Gelenke · Bewegung in 2D, die Teile wurden einmal gezeichnet`;
+  const glieder = g.figur.glieder, fest = glieder.anhang.length;
+  status.textContent = `${glieder.teile.length - fest} bewegliche Papierteile${fest > 0 ? ` (dazu ${fest} aufgeklebte Stücke Rückenkamm)` : ''} · `
+    + `${glieder.teile.filter((x) => x.klammer > 0).length} Gelenke · Bewegung in 2D, die Teile wurden einmal gezeichnet (${Math.round(g.bauzeit)} ms)`;
 }
 
 /** Bildfolge als Bogen: `anzahl` Bilder über `dauer` Sekunden, für Aufnahmen. */
@@ -351,7 +317,7 @@ function schalter(): void {
     c.onchange = () => setze(c.checked);
   };
   wahl('art', DRACHEN, zustand.art, (w) => (zustand.art = w));
-  wahl('szene', SZENEN, zustand.szene, (w) => { zustand.szene = w; start = performance.now(); });
+  wahl('szene', BEWEGUNGEN, zustand.szene, (w) => { zustand.szene = w; start = performance.now(); });
   wahl('kante', [
     { id: 'keine', name: 'keine' }, { id: 'tinte', name: 'feine Tuschelinie' }, { id: 'papier', name: 'schmal, papierfarben' },
     { id: 'weiss', name: 'breit, weiß' },

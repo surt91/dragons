@@ -2,14 +2,18 @@
 
 Werkzeug für die gemalten Raumansichten ([Raumansichten](../../design/oberflaeche/raumansichten.md), [ADR 0008](../../design/entscheidungen/0008-begehbares-gestuet-raumansichten.md), [ADR 0005](../../design/entscheidungen/0005-grafik-bemalte-teile.md)). Übernommen und aufgeräumt aus dem Spike [`prototypen/spikes/raumansicht/`](../../prototypen/spikes/raumansicht/README.md). Bilder entstehen lokal mit Qwen-Image 2.1 über ComfyUI ([`werkzeuge/comfyui/`](../comfyui/README.md)); Lizenz `qwen-research`, nicht-kommerziell.
 
+**Stil:** Papiertheater in kolorierter Federzeichnung ([ADR 0015](../../design/entscheidungen/0015-optik-papiertheater-in-kolorierter-federzeichnung.md), [Umsetzung](../../design/grafik/papiertheater-umsetzung.md)). Die Stil-Sätze kommen aus [`werkzeuge/stile/stile.py`](../stile/README.md) (`GEWAEHLT`); kein Prompt der Pipeline trägt mehr einen festen Stil-Satz. Vorhandene Bilder werden **umgezeichnet** (`umzeichnen.py`), Räume mit Maßstabsfehlern **neu aufgebaut** (Skizze → `erzeugen.py`). Ablauf unten im Abschnitt [Neuer Stil](#neuer-stil-umzeichnen-neu-aufbauen-liefern).
+
 ## Ablauf
 
 ```bash
+python3 -I werkzeuge/raeume/umzeichnen.py erzeugen <schlüssel> …   # App-Bild umzeichnen, richten, Nieten-Kennzahlen
+python3 -I werkzeuge/raeume/umzeichnen.py bogen|anker|liefern …    # sichten, Anker prüfen, in die App (siehe unten)
 python3 -I werkzeuge/raeume/erzeugen.py [name|muster* …]      # Rohbilder + JSON, Nieten-Filter bei Bearbeitungen
 python3 -I werkzeuge/raeume/kontaktbogen.py [/tmp/bogen.jpg] [--nur=…]   # Sichtung
 python3 -I werkzeuge/raeume/waehlen.py ziel=stem …            # Auswahl in auswahl.json
 python3 -I werkzeuge/raeume/aufbereiten.py [--aufraeumen]     # export/<ziel>.webp + export/bilder.json
-python3 -I werkzeuge/raeume/skizzen.py [--nur=praefix,…]       # Blockout-Skizzen roh/skizze-<name>.png
+python3 -I werkzeuge/raeume/skizzen.py [--nur=praefix,…]       # Blockout-Skizzen roh/papier/skizze-<name>.png
 python3 -I werkzeuge/raeume/anker.py raster <ziel>            # Raster zum Ablesen von Ankern, Masken, Flächen
 python3 -I werkzeuge/raeume/anker.py tueren <ziel>            # Stall von vorn: Türöffnungen und Türkante messen
 python3 -I werkzeuge/raeume/insitu.py erzeugen|ausschneiden   # Verfahren A für feste Stellplätze (Labor)
@@ -25,9 +29,11 @@ Gestufte Ketten (Stufe 1 → 2 → 3, Sommer → Winter) entstehen in mehreren L
 
 | Datei | Zweck |
 |---|---|
-| `bausteine.py` | Stil-Satz, Kamera-Bausteine (`hof`, `gebaeude`, `hof-objekt`, `innen`, `strasse`, `objekt`, `wand`, `figur`), Vorlagen für Bearbeitungen (Ausbau, Rückbau, Winter, Jahreszeit, Inhalt, Variante, Porträt), `Bild`-Datenklasse, Referenzen auflösen |
+| `bausteine.py` | Stil-Sätze aus `stile.py` (`SATZ`: `szene` für Innenräume, `aussen` für Übersicht und Straße, `objekt` für Freigestelltes; Zuordnung je Kamera `SATZ_JE_KAMERA`; `VERWEIS` am Schluss jeder Bearbeitung), Kamera-Bausteine (`hof`, `gebaeude`, `hof-objekt`, `innen`, `strasse`, `objekt`, `wand`, `figur`), Vorlagen für Bearbeitungen (Ausbau, Rückbau, Winter, Jahreszeit, Inhalt, Variante, Porträt), `Bild`-Datenklasse, Referenzen auflösen, Herkunft schreiben |
+| `umzeichnen.py` | **Umzeichnen** vorhandener App-Bilder in den Stil (Fassungen `a`, `c`, `objekt`), Richten, Nieten-Kennzahlen, Bogen, Anker-Bild, Liefern mit Herkunft |
+| `richten.py` | Messen und Richten (aus der Probe `raeume-umzeichnen`): Versatzfeld, affiner Ausgleich, Restversatz, Stilkennzahlen, Silhouette der Sprites, Anker der App auslesen |
 | `katalog.py` | **alle Prompts als Daten** je Raum; `ZIELE` (Export-Ziel → Art, Kantenlänge) |
-| `erzeugen.py` | Erzeugung; JSON neben jedem Bild (Prompt, Seed, Größe, Referenzen, Modell, Dauer, Urteil des Nieten-Filters) |
+| `erzeugen.py` | Erzeugung nach `roh/papier/`; JSON neben jedem Bild (Prompt, Seed, Größe, Referenzen, Stil, Modell, Dauer, Urteil des Nieten-Filters, bei Hintergründen Anteil dunkler Pixel); `--prompts` zeigt die vollständigen Prompts |
 | `skizzen.py` | Blockout-Skizzen als Referenz, wo der Text die Proportionen nicht trägt (breite Box, Ställe von vorn, Händlerhof in Drachenmaß); `--nur=` schreibt nur ausgewählte |
 | `layout.py` | Geometrie des Stalls von vorn (geplant für die Skizze: `STALL_FRONT`, gemessen am Bild: `STALL_FRONT_GEMESSEN`, Anker wie die App: `stall_front_anker`), Händlerhof in Drachenmaß, Darstellungsmaßstab der Drachen (Spiegel von `drachenmassstab.ts` der App); frühere breite Ställe (`STALL`) nur noch für die alten Skizzen |
 | `kontaktbogen.py`, `waehlen.py`, `auswahl.json` | Sichtung und Auswahl als Daten (Ziel → Rohbild bzw. `spike:<stem>`); `insitu/<raum>/<hg>/<anker>`: Hand-Auswahl oder `-` = Rückfall auf das Sprite |
@@ -38,9 +44,57 @@ Gestufte Ketten (Stufe 1 → 2 → 3, Sommer → Winter) entstehen in mehreren L
 | `anker.py` | Raster zum Ablesen; Anker per lokaler Korrelation auf eine Bearbeitung übertragen; Anker eines Raums anzeigen; Türöffnungen eines Stalls von vorn messen (`tueren`) |
 | `probebild.py`, `probeszenen.py` | Probebilder aus dem Export (dieselbe Darstellung wie die Bühne); Szenen und Worst-Case-Belegungen; Boxtür-Pose als Kopf-Ausschnitt des Drachen-Exports (`boxtuer_bauen`) |
 | `pruefen.py` | Überlappungsprüfung, Worst-Case-Probebilder, Nachweis zum Spike-Fehler |
-| `app_liefern.py` | Lieferung in die App (Schlüssel der App, Ebenenpaare, `schattenVersatz`, In-situ-Anker, `FLICKEN`: bearbeitete Ausschnitte nur innerhalb eines Rechtecks zurück in einen Hintergrund) |
+| `app_liefern.py` | Lieferung in die App (Schlüssel der App, Ebenenpaare, `schattenVersatz`, In-situ-Anker, `FLICKEN`: bearbeitete Ausschnitte nur innerhalb eines Rechtecks zurück in einen Hintergrund); schreibt `<schlüssel>.herkunft.json` neben jedes gelieferte Bild |
 
-Nicht versioniert: `roh/verworfen/`, `roh/insitu/*.png`, Diagnose- und Kontaktbögen, `logs/`. Ausgewählte Rohbilder liegen als WebP in `roh/` (Referenzen für weitere Bearbeitungen); alles lässt sich über Prompt und Seed neu erzeugen.
+Nicht versioniert: `roh/papier/` (alles, was seit ADR 0015 entsteht: Rohbilder, Skizzen, Umzeichnungen), `roh/verworfen/`, `roh/insitu/*.png`, Diagnose- und Kontaktbögen, `logs/`, `export/`, `probebilder/`. Die ausgewählten Rohbilder des alten Malstils liegen als WebP in `roh/` (Referenzen für die alten Rezepte, nur lesen); alles lässt sich über Prompt und Seed neu erzeugen. Die Herkunft eines gelieferten Bildes steht als `<schlüssel>.herkunft.json` neben ihm in `packages/app/src/raeume/bilder/`.
+
+## Neuer Stil: umzeichnen, neu aufbauen, liefern
+
+Seit 2026-11-13 (Arbeitspaket 1 der [Umsetzung](../../design/grafik/papiertheater-umsetzung.md)). Verfahren und Grenzen: [Abschnitt 5.2](../../design/grafik/papiertheater-umsetzung.md#52-räume-und-sprites) und [Probe „Räume umzeichnen“](../../prototypen/stilproben/raeume-umzeichnen/README.md). Alle Rohbilder landen in `roh/papier/` (nicht versioniert); geliefert wird mit Herkunft (`<schlüssel>.herkunft.json` neben dem Bild in der App).
+
+### Umzeichnen (Räume und Gebäude ohne Maßstabsfehler)
+
+```bash
+python3 -I werkzeuge/raeume/umzeichnen.py liste labor/* hof/hof-*         # Bildart, Arbeitsgröße, Fassung je Schlüssel
+python3 -I werkzeuge/raeume/umzeichnen.py erzeugen labor/labor-1          # Innenraum: Fassung a, Seeds 3–6
+python3 -I werkzeuge/raeume/umzeichnen.py erzeugen hof/hof-herbst stadt/stadt   # Übersicht, Stadt: Fassung c (Farben der Jahreszeit)
+python3 -I werkzeuge/raeume/umzeichnen.py erzeugen haendlerhof/haendlerhof --seeds=3,4,5,6,7,8   # Außenraum: mehr Seeds
+python3 -I werkzeuge/raeume/umzeichnen.py erzeugen hof/stall-2            # Sprite: Fassung objekt, Alpha der Vorlage
+python3 -I werkzeuge/raeume/umzeichnen.py bogen labor/labor-1             # probebilder/umzeichnen-labor-labor-1.jpg
+python3 -I werkzeuge/raeume/umzeichnen.py anker labor/labor-1 a-s4        # Anker/Flächen der App + Kanten-Überlagerung
+python3 -I werkzeuge/raeume/umzeichnen.py liefern labor/labor-1=a-s4 hof/stall-2=objekt-s3   # in die App
+```
+
+- **Schlüssel** sind die der App (`packages/app/src/raeume/bilder/<schlüssel>.webp`); Muster wie `hof/hof-*` gehen. Die Fassung folgt aus dem Bild: mit Alpha `objekt`, `hof/`, `stadt/`, `haendlerhof/` → `c`, sonst `a`; `--fassung=` überschreibt. Fassung `c` nennt die Farben der Jahreszeit aus dem Schlüssel (`--zeit=` überschreibt).
+- **`erzeugen`** sichert die Vorlage (`roh/papier/umzeichnen/<schlüssel>/vorlage.webp`, mit Git-Blob-Kennung), zeichnet je Seed um und wertet sofort aus: Hintergründe werden auf die Vorlage gestreckt und **gerichtet** (affiner Ausgleich), Sprites zurückskaliert und mit dem **Alpha der Vorlage** freigestellt. Ergebnis `<stem>.webp` in Vorlagengröße, `<stem>.json` mit Herkunft, Messwerten und Urteil. Vorhandene Stems werden übersprungen (`--neu` überschreibt). `messen` wertet vorhandene Rohbilder neu aus.
+- **Urteil** (`richten.py`): `niete: …` bei Anteil dunkler Pixel ≥ 20 % (Original mit Flecken), Maßstab des Ausgleichs mehr als 3 % von 1 (verkleinert, verzogen), Rest nach dem Richten Median > 2 px oder < 70 % der Ausschnitte ≤ 3 px (Abnahmekriterium), Sprite-IoU < 0,96. Sonst `ansehen`, dazu Hinweise: Farbdrift > 25 (Jahreszeit, Farben), heller Saum bei Sprites. Nieten nicht nachbessern, anderen Seed nehmen. Ansehen bleibt Pflicht: Papierrand, Kulissenschatten, fremde Inhalte, Text, gemalte Figurenschatten.
+- **`liefern`** schreibt `<schlüssel>.webp` (Hintergrund q80, Sprite q86/Alpha q90) und `<schlüssel>.herkunft.json`, trägt `quelle` ins Manifest und ruft `packages/app/werkzeuge/raumbilder.py`. Raumdaten, Masken und Schatten-Ebenen (`-schatten.webp`) bleiben. Nieten liefert es nur mit `--trotzdem`; `--app=/tmp/ordner` liefert probeweise woanders hin (ohne Manifest). Danach `pruefen.py` und die Tests.
+- **Varianten** (Jahreszeiten, Ausbaustufen): jede einzeln aus ihrer eigenen Vorlage umzeichnen; sie wird auf sich selbst gerichtet.
+- **Nach dem Liefern** ist das App-Bild ersetzt; weitere Seeds nutzen die gesicherte Vorlage. Fehlt sie, bricht `erzeugen` ab und nennt den Git-Befehl, mit dem die alte Fassung zurückkommt.
+
+### Neu aufbauen (Räume mit Maßstabsfehlern) und neue Bilder
+
+1. Skizze im richtigen Maßstab: `layout.py` und `skizzen.py` ergänzen, `python3 -I werkzeuge/raeume/skizzen.py --nur=<name>` → `roh/papier/skizze-<name>.png`.
+2. Eintrag in `katalog.py`, z. B. `Bild(<ziel>, _SKIZZE + <inhalt> + " " + _STIL_INNEN, breite=…, hoehe=928, referenzen=["skizze-<name>"], seeds=[1, 2, 3], diff_max=999)`; Außenräume mit `_STIL_AUSSEN`. Neu-Prompts (ohne Referenz) bekommen den Stil-Satz automatisch nach der Kamera (`innen` → `szene`, `hof`/`strasse` → `aussen`, freigestellt → `objekt`), Bearbeitungen enden mit `VERWEIS`.
+3. `python3 -I werkzeuge/raeume/erzeugen.py <name> [--seeds=…]` → `roh/papier/<name>-s<seed>.png` + JSON; `--prompts` zeigt den vollständigen Prompt vorher.
+4. Sichten (`kontaktbogen.py --nur=<name>`), wählen (`waehlen.py <ziel>=papier/<name>-s<seed>`), `aufbereiten.py --nur=<ziel>`, Anker/Flächen/Türmessung neu (`anker.py`, `raeume.py`, App-Daten), `pruefen.py`, `app_liefern.py --nur=<schlüssel>` (schreibt die Herkunft mit).
+5. Varianten eines neuen oder umgezeichneten Bilds als Bearbeitung mit Referenz im Stil: `"umzeichnen:<schlüssel>:<stem>"` (Ergebnis von `umzeichnen.py`), `"app:<schlüssel>"` (gelieferte Fassung) oder `"papier/<stem>"`. Referenzen auf alte Rohbilder (`@ziel` der alten Auswahl, `spike:…`) ziehen den alten Malstil zurück.
+
+### Probelauf (2026-11-13)
+
+Bilder verkleinert mit Herkunft in `probebilder/ap1-stil/` (nicht versioniert); Rohbilder in `roh/papier/`.
+
+| Lauf | Ergebnis |
+|---|---|
+| `umzeichnen.py erzeugen kontor/kontor-1` (Innenraum, `a`, Seeds 3–6) | 3 von 4 brauchbar (Rest Median 1,0–1,4 px, 73–81 % ≤ 3 px); s3 knapp nicht deckungsgleich (67 %). Hell, braune Linie mit Schraffur, keine weißen Ränder. Die Pseudo-Ziffern des Wandkalenders stammen aus der Vorlage. |
+| `umzeichnen.py erzeugen hof/kontor-2` (Sprite, `objekt`, Seeds 3–5) | 1 von 3 (s4, IoU 0,975); s3 0,937 und s5 0,958 Nieten. Kein weißer Rand. |
+| `umzeichnen.py erzeugen hof/hof-winter` (Jahreszeit, `c`) | **Mit den Sommerfarben von `c` 0 von 3:** deckungsgleich (Rest 0–1 px), aber der Schnee ist weg, die Wiese grün – die Kennzahlen merken es nicht, daher der Hinweis „Farbdrift“ (36–44 gegen 9–17 bei brauchbaren Bildern). **Mit den Winterfarben (`c-winter`) 3 von 3** (Rest 0 px, 99–100 % ≤ 3 px); alle 21 Anker der Übersicht höchstens 1 px daneben. |
+| `erzeugen.py app-bruthaus-1` (Neuaufbau nach Skizze, `szene`) | Stil getroffen, kein Papiermodell, Aufbau der Skizze gehalten; oben ein schmaler heller Streifen. |
+| `erzeugen.py haendlerhof-drachenmass-skizze` (Außenraum nach Skizze, `aussen`) | Stil getroffen, Aufbau gehalten; das Rot der Scheune ist kräftig. |
+| `erzeugen.py tor` (Sprite neu, `objekt` + Kamera `hof-objekt`) | Stil getroffen, freigestellt, ohne weißen Rand; Blick flacher als 45°, bei s3 trotz Verbot ein Stück Boden. |
+| Winter des umgezeichneten Kontors (Bearbeitung mit `WINTER_GEBAEUDE` + `VERWEIS`, Referenz `umzeichnen:hof/kontor-2:objekt-s4`) | 2 von 2: Stil bleibt, Schnee, Form gehalten (IoU 0,986 und 0,993). |
+
+Kein Prompt in den JSON-Dateien enthält einen der alten Stil-Sätze (`STIL`, `_STIL_SKIZZE`, Teile-`STIL`, „painting style“); geprüft auch für alle 135 Katalog- und 31 Teile-Prompts.
 
 ## Regeln, die sich bewährt haben
 

@@ -1330,21 +1330,21 @@
     "art": "hintergrund",
     "breite": 1600,
     "hoehe": 900,
-    "quelle": "werkzeuge/raeume: kontor-innen-1-s1"
+    "quelle": "werkzeuge/raeume/umzeichnen.py: kontor/kontor-1 filz-s4"
   },
   "kontor/kontor-2": {
     "datei": "kontor/kontor-2.webp",
     "art": "hintergrund",
     "breite": 1600,
     "hoehe": 900,
-    "quelle": "werkzeuge/raeume: kontor-innen-2-s2"
+    "quelle": "werkzeuge/raeume/umzeichnen.py: kontor/kontor-2 filz-s4"
   },
   "kontor/kontor-3": {
     "datei": "kontor/kontor-3.webp",
     "art": "hintergrund",
     "breite": 1600,
     "hoehe": 900,
-    "quelle": "werkzeuge/raeume: kontor-innen-3-s1"
+    "quelle": "werkzeuge/raeume/umzeichnen.py: kontor/kontor-3 filz-s4"
   },
   "kontor/post-mittel": {
     "datei": "kontor/post-mittel.webp",

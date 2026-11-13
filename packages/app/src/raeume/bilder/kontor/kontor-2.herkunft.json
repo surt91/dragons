@@ -1,0 +1,69 @@
+{
+  "art": "umgezeichnet",
+  "schluessel": "kontor/kontor-2",
+  "fassung": "filz",
+  "seed": 4,
+  "vorlage": "packages/app/src/raeume/bilder/kontor/kontor-2.webp",
+  "vorlage_blob": "36a6dcabaa800633c7d4b46abfa6f3a8ed2ce551",
+  "vorlage_aufgehellt": false,
+  "vorlage_groesse": [
+    1600,
+    900
+  ],
+  "arbeitsgroesse": [
+    1664,
+    928
+  ],
+  "stil": "papier-federaquarell",
+  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+  "werkzeug": "werkzeuge/raeume/umzeichnen.py",
+  "prompt": "Redraw this picture in a completely different technique. A 19th-century paper toy theatre seen exactly from the front, in sharp focus and soft even light, filling the whole image from edge to edge: the whole world is built from flat sheets of paper, and every sheet is drawn as a hand-coloured pen drawing like a naturalist's study: firm, lively line work in warm brown ink with fine parallel hatching in the shadows, washed over with transparent watercolour in natural colours so that the ink lines show through everywhere, on cream paper that is left open for the lights; rooms and scenery are tinted in pale, restrained washes, no opaque paint and no smooth digital shading. The stage consists of one flat backdrop sheet at the back and a few flat cut-out pieces standing upright in front of it. The pieces are cut cleanly along their drawn outlines, without any white border, white outline or sticker edge around them; a soft, narrow drop shadow on the sheet behind them is the only thing that separates the layers. Nothing is modelled in three dimensions. No modern rendering, no white background around the stage. The green felt board on the wall is only a pale, transparent green watercolour wash over the paper, with fine ink hatching showing through, never a solid flat green. Keep exactly the same scene, composition, viewpoint, objects and proportions as in the picture; only the technique changes.",
+  "dauer": 14.2,
+  "urteil": "ansehen",
+  "stem": "filz-s4",
+  "messung": {
+    "stil": {
+      "helligkeit": 177.8,
+      "saettigung": 88.2,
+      "dunkel_anteil": 0.076,
+      "dunkel_ausserhalb": 0.012
+    },
+    "kanten_roh": {
+      "wiederkehr_3px": 0.871,
+      "zufall_3px": 0.142
+    },
+    "farbdrift": {
+      "median": 11.7,
+      "p90": 23.0
+    },
+    "ausgleich": {
+      "massstab_x": 1.0025,
+      "massstab_y": 1.0038,
+      "matrix": [
+        [
+          1.00251,
+          0.00095,
+          -1.57403
+        ],
+        [
+          -0.00024,
+          1.0038,
+          -0.88094
+        ]
+      ]
+    },
+    "gerichtet": {
+      "kanten": {
+        "wiederkehr_3px": 0.869,
+        "zufall_3px": 0.143
+      },
+      "rest": {
+        "wiedergefunden": 0.989,
+        "versatz_median_px": 1.0,
+        "versatz_p90_px": 15.0,
+        "anteil_bis_3px": 0.744
+      }
+    }
+  },
+  "geliefert": "2026-11-13 22:12"
+}

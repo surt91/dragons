@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   type GeraetId, type Spielstand, baueAus, beendeWoche, kalender, kapazitaet, kaufeGeraet, kinderstubenPlaetze, neuesSpiel, stallDrachen,
-  stellePersonalEin, stelleTrophaeenAus, TROPHAEEN, markiereAlleGelesen, ungelesenePost,
+  stellePersonalEin, stelleTrophaeenAus, ausgestellteTrophaeen, TROPHAEEN, markiereAlleGelesen, ungelesenePost,
 } from '@drachen/kern';
 import { BILDER, erstesBild, gibtBild, hintergrundBilder, kachelLagen } from '../src/raeume/bilder.ts';
 import { RAEUME, szeneFuer } from '../src/raeume/index.ts';
@@ -16,7 +16,7 @@ import { type Rechteck, objektRahmen, polygonRahmen } from '../src/raeume/geomet
 import { ankerReihe } from '../src/raeume/hilfen.ts';
 import { boxtuerZustand, jungtierTuerHoehe } from '../src/raeume/stall.ts';
 import { tuerHoehe } from '@drachen/darstellung';
-import { postHoehe } from '../src/raeume/kontor.ts';
+import { postHoehe, trophaeenRequisit } from '../src/raeume/kontor.ts';
 import { KONTOR_VARIANTEN } from '../src/raeume/daten/kontor.ts';
 import { feuerStufe } from '../src/raeume/bruthaus.ts';
 import { drachenMassstab, referenzDarstellung } from '../src/raeume/drachenmassstab.ts';
@@ -440,12 +440,13 @@ describe('Szenen aus dem Spielstand', () => {
   });
 
   it('Kontor: Bautisch öffnet die Baupläne; der Plan mit Band liegt nur bereit, wenn ein Ausbau bezahlbar ist', () => {
-    const bautisch = (s: Spielstand) => objekteArt(szeneFuer('kontor', s), 'requisit').find((o) => o.id === 'bautisch')!;
+    // gemalt in zwei Zuständen: ohne und mit aufgerolltem Plan
+    const bautisch = (s: Spielstand) => objekteArt(szeneFuer('kontor', s), 'bild').find((o) => o.id === 'bautisch')!;
     const arm = bautisch({ ...start, gestuet: { ...start.gestuet, geld: 0 } });
-    expect(arm.requisit).toEqual({ typ: 'bautisch', plan: false });
+    expect(arm.bild).toBe('kontor/bautisch');
     expect(arm.hotspot?.aktion).toEqual({ art: 'fenster', fenster: { art: 'bauplaene' } });
     const voll = bautisch(reich(start));
-    expect(voll.requisit).toEqual({ typ: 'bautisch', plan: true });
+    expect(voll.bild).toBe('kontor/bautisch-plan');
     expect(voll.hotspot?.text).toMatch(/bezahlbar/);
     expect(fensterAusText('bauplaene')).toEqual({ art: 'bauplaene' });
   });
@@ -459,14 +460,20 @@ describe('Szenen aus dem Spielstand', () => {
     const ergebnisse = (['dorf', 'regional', 'koeniglich'] as const).flatMap((liga, i) => (['schau', 'rennen'] as const)
       .flatMap((d) => [1, 1, 2, 3].map((platz, k) => ergebnis(liga, d, platz, i * 10 + k))));
     const s: Spielstand = { ...start, wettbewerb: { ...start.wettbewerb, ergebnisse } };
-    const pokale = objekteArt(szeneFuer('kontor', s), 'requisit').filter((o) => o.id.startsWith('pokal-'));
+    // Formen und Material sind gemalte Bilder je Disziplin und Liga (in situ im Pokalschrank gezeichnet)
+    const sz = szeneFuer('kontor', s);
+    const pokale = objekteArt(sz, 'bild').filter((o) => o.id.startsWith('pokal-'));
     expect(pokale).toHaveLength(8);
-    expect(pokale[0]!.requisit).toMatchObject({ typ: 'trophaee', art: 'pokal', disziplin: 'rennen', material: 'gold', krone: true, anzahl: 2 });
-    expect(pokale.map((p) => p.requisit).filter((r) => r.typ === 'trophaee' && r.material === 'messing')).toHaveLength(2);
+    for (const p of pokale) expect(gibtBild(p.bild), p.bild).toBe(true);
+    expect(pokale[0]!.bild).toBe('kontor/trophaee-rennen-gold');
+    // Stapel: Plakette mit der Anzahl vor dem Fuß
+    expect(objekteArt(sz, 'bild').find((o) => o.id === 'plakette-0')?.beschriftung?.zeilen[0]?.text).toBe('2×');
+    expect(pokale.filter((p) => p.bild.endsWith('-messing'))).toHaveLength(2);
+    expect(trophaeenRequisit(ausgestellteTrophaeen(s)[0]!)).toMatchObject({ typ: 'trophaee', art: 'pokal', disziplin: 'rennen', material: 'gold', krone: true, anzahl: 2 });
     for (const v of KONTOR_VARIANTEN) expect(ankerReihe(v, 'pokal'), v.id).toHaveLength(TROPHAEEN.regalPlaetze);
     const gewaehlt = stelleTrophaeenAus(s, ['stapel:dorf:schau:3']);
-    const eins = objekteArt(szeneFuer('kontor', gewaehlt), 'requisit').filter((o) => o.id.startsWith('pokal-'));
-    expect(eins.map((p) => p.requisit)).toEqual([expect.objectContaining({ art: 'rosette', stufe: 'bronze', material: 'zinn' })]);
+    const eins = objekteArt(szeneFuer('kontor', gewaehlt), 'bild').filter((o) => o.id.startsWith('pokal-'));
+    expect(eins.map((p) => p.bild)).toEqual(['kontor/trophaee-rosette-bronze']);
   });
 
   it('Stadt: keine Drachen auf der Übersicht, Gehege und Händlerin führen in den Händlerhof; gemalte Aushänge', () => {

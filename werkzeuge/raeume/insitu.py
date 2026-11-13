@@ -509,6 +509,8 @@ def ausschneiden() -> None:
 #   python3 -I werkzeuge/raeume/insitu.py app-erzeugen <auftrag|muster*> … [--seeds=3,4,5] [--neu]
 #   python3 -I werkzeuge/raeume/insitu.py app-ausschneiden <auftrag|muster*> …     # Ebenen, Urteil, Diagnosebogen
 #   python3 -I werkzeuge/raeume/insitu.py app-liefern <schlüssel>=<auftrag>:<stem> … [--licht=papier] [--trotzdem]
+#   python3 -I werkzeuge/raeume/insitu.py app-teilen <auftrag>:<stem> --ab=<zeile>       # vordere Ebene (Trogrand)
+#   python3 -I werkzeuge/raeume/insitu.py app-gemeinsam <auftrag>:<stem> … --vorn=<auftrag>:<stem> --ab=<zeile>
 #   python3 -I werkzeuge/raeume/insitu.py schatten <schlüssel>[@skala] … [--licht=papier-boden]
 #
 # Ablauf je Auftrag:
@@ -548,6 +550,16 @@ KEIN_TEXT = " It carries no letters, numbers, symbols or writing of any kind."
 
 _STALL = ("the front of a wooden dragon stable: tall dark door openings above wooden half doors, oak posts and "
           "beams, a straw-covered floor in front")
+_LABOR = ("a bright laboratory room with plastered walls, two arched windows, long plain wooden work tables along "
+          "the back wall and a wooden plank floor")
+_KONTOR = ("a study in a farmhouse: plastered walls above wooden panelling, a wall map, a window, a big wooden "
+           "writing desk in the middle, an open wooden cupboard with shelves on the right and a wooden floor")
+_BOX = ("the inside of a big wooden stable box for a dragon: plank walls, a small window and a hay rack on the back "
+        "wall, a shelf on the left wall and deep straw on the floor")
+_HOF = ("a hand-coloured map-like view of a green meadow seen from high above at an angle, with a winding dirt path, "
+        "fir forests and single trees")
+_TOR = ("In the middle of its front long side is a very large double barn gate, wide and so tall that it reaches more "
+        "than half of the wall height up into the roof, big enough for a dragon to walk through.")
 _TROG = ("a sturdy open feeding trough of thick oak boards bound with dark iron bands that hangs on the outside of "
          "the half door from two short iron hooks over the top edge of the door. Its top rim stands a little above "
          "the top edge of the door; its plain front board faces us, and above it a thin strip of the inside and "
@@ -575,12 +587,14 @@ AUFTRAEGE: dict[str, dict] = {
     # Namensschild am Sturz über Box 1 (Anker schild-1: x 468, Fuß y 151, b 170)
     "stall-namensschild": {"hg": "stall/stall-1", "rahmen": (383, 86, 553, 151), "zoom": 2, "raum": _STALL,
                            "was": "a blank name plate",
-                           "desc": ("a wide polished brass plate with a thin engraved border line, mounted on a "
-                                    "slightly larger dark oak board with rounded corners and fixed with four brass "
-                                    "screws to the beam above the door opening. The brass plate is completely blank."
-                                    + KEIN_TEXT)},
+                           "desc": ("a wide plate of dull, unpolished brass with a thin engraved border line, "
+                                    "mounted on a slightly larger dark oak board with rounded corners and fixed with "
+                                    "four brass screws to the beam above the door opening; the brass is drawn with "
+                                    "ink lines and a little hatching like the wood around it, without any shine. The "
+                                    "brass plate is completely blank." + KEIN_TEXT)},
     # Rosette auf der Halbtür (Anker rosette-1: x 357, Fuß y 623, h 70); Silber und Bronze als Bearbeitung
-    "stall-rosette-gold": {"hg": "stall/stall-1", "rahmen": (338, 553, 376, 623), "zoom": 3, "raum": _STALL,
+    # (gezeichnet auf freien Brettern der Tür, nicht auf dem Scharnier – die Rosette hängt an jeder Tür woanders)
+    "stall-rosette-gold": {"hg": "stall/stall-1", "rahmen": (436, 588, 474, 658), "zoom": 3, "raum": _STALL,
                            "was": "a prize rosette",
                            "desc": ("a prize rosette pinned flat to the boards of the half door: a round pleated "
                                     "ribbon rosette in golden yellow satin with a round centre button and two short "
@@ -601,6 +615,181 @@ AUFTRAEGE: dict[str, dict] = {
                          "desc": ("a weathered wooden sign board with a thick red painted frame, hanging from a short "
                                   "rope between two iron nails on the wall. The pale wooden panel inside the frame is "
                                   "completely blank." + KEIN_TEXT)},
+    # ---- Labor: Geräte auf den Tischen und am Boden der Laborkammer (Anker von LABOR_1, Breite nach dem Bild); sie
+    # werden als allgemeine Sprites labor/<gerät> geliefert und stehen so auch in Werkstatt, Turmlabor und Schaufenster
+    **{f"labor-{g}": {"hg": "labor/labor-1", "rahmen": r, "zoom": z, "raum": _LABOR, "was": w, "desc": d + KEIN_TEXT,
+                      **({"kurz": k} if k else {})}
+       for g, r, z, w, d, k in (
+        ("pigmentprisma", (526, 352, 604, 482), 2, "a colour prism on a stand",
+         "a tall triangular glass prism held upright in a small brass stand on a round wooden foot, standing on the "
+         "back part of the table top; the clear glass shows only faint rainbow tints at its edges.", None),
+        ("blutprobenkasten", (186, 400, 278, 482), 2, "a box of blood sample vials",
+         "a small open wooden case with a hinged lid standing up at the back, holding two rows of slim glass vials "
+         "with dark red contents and cork stoppers, standing on the back part of the table top.", None),
+        ("abakus", (1290, 360, 1410, 482), 2, "an abacus of coloured beads",
+         "an upright wooden abacus frame on two small feet with several rows of round beads in red, green, blue and "
+         "amber, standing on the back part of the table top.", "abacus"),
+        ("musterlinse", (372, 398, 476, 486), 2, "a large magnifying lens on a stand",
+         "a large round magnifying glass in a brass ring, mounted tilted on an adjustable brass arm with a heavy "
+         "round wooden base, standing on the table top.", "magnifying lens on its stand"),
+        ("knochenleuchte", (940, 396, 1050, 488), 2, "a glowing bone lantern",
+         "a small square lantern of dark iron with panes of milky glass, inside it a pale bone faintly glowing in "
+         "warm light, standing on the table top.", "lantern"),
+        ("skelettspiegel", (1110, 396, 1220, 488), 2, "a small standing mirror with a skeleton drawing",
+         "a small oval mirror in a turned wooden frame on a tilting stand; next to it lies an open sheet with a "
+         "pen drawing of a dragon skeleton, all standing on the table top.", "mirror on its stand and the drawn sheet"),
+        ("schierlampe", (650, 360, 720, 482), 2, "an egg candling lamp",
+         "a small brass oil lamp with a tall cylindrical shade of dark tin that has a round opening at the top where "
+         "an egg is held for candling, standing on the back part of the table top.", "candling lamp"),
+        ("messstand", (110, 486, 320, 805), 1.4, "a measuring stand for dragons",
+         "a tall measuring stand on the floor: a heavy wooden base plate with a large round brass scale dial on a "
+         "short column and beside it an upright wooden measuring rod with a sliding brass arm.", "measuring stand"),
+    )},
+    # ---- Kontor (Stube, kontor-1): Liegendes liegt auf der Tischplatte (Vorderkante y ≈ 506), Trophäen im offenen
+    # Pokalschrank (Platz pokal-1: x 1383, Boden y 222), Bautisch rechts vorn (Anker x 1400, y 866)
+    "kontor-post-wenig": {"hg": "kontor/kontor-1", "rahmen": (540, 474, 660, 504), "zoom": 2, "raum": _KONTOR,
+                          "was": "two letters lying on the desk", "kurz": "letters",
+                          "desc": ("two sealed paper letters lying flat on the desk top, one slightly askew on the "
+                                   "other, each closed with a red wax seal; seen from the same height as the desk."
+                                   + KEIN_TEXT)},
+    "kontor-post-mittel": {"basis": "kontor-post-wenig", "was": "letters on the desk", "kurz": "pile of letters",
+                           "wie": "there is now a small pile of five sealed letters lying flat on top of each other."},
+    "kontor-post-viel": {"basis": "kontor-post-wenig", "was": "letters on the desk", "kurz": "pile of letters",
+                         "wie": "there is now a tall untidy pile of many sealed letters and envelopes lying flat on "
+                                "top of each other, about three times as high."},
+    "kontor-zuchtbuch": {"hg": "kontor/kontor-1", "rahmen": (928, 458, 1072, 500), "zoom": 2, "raum": _KONTOR,
+                         "was": "a closed stud book lying on the desk", "kurz": "book",
+                         "desc": ("a thick closed ledger bound in dark red leather with brass corners and a ribbon "
+                                  "bookmark, lying flat on the desk top, its cover facing up." + KEIN_TEXT)},
+    "kontor-bautisch": {"hg": "kontor/kontor-1", "rahmen": (1282, 600, 1518, 866), "zoom": 1.5, "raum": _KONTOR,
+                        "was": "a drafting table", "kurz": "drafting table",
+                        "desc": ("a wooden architect's drafting table on four legs with a tilted board; on the board "
+                                 "lie sheets of building plans, a pair of compasses and a ruler; the table stands on "
+                                 "the floor in front of the cupboard." + KEIN_TEXT)},
+    "kontor-bautisch-plan": {"basis": "kontor-bautisch", "was": "drafting table", "kurz": "drafting table",
+                             "wie": "a rolled-up building plan tied with a red ribbon now lies across the front of "
+                                    "the tilted board."},
+    **{f"kontor-trophaee-{k}": {"hg": "kontor/kontor-1", "rahmen": (1354, 130, 1412, 222), "zoom": 3,
+                                "raum": _KONTOR, "was": w, "kurz": ku, "desc": d + KEIN_TEXT}
+       for k, w, ku, d in (
+        ("schau-gold", "a gilded show trophy", "trophy",
+         "a gilded goblet trophy with two handles and a small crown on its lid, a ribbon bow tied around its stem, "
+         "on a square dark wooden base, standing on the shelf."),
+        ("rennen-gold", "a gilded racing trophy", "trophy",
+         "a gilded statuette of a small winged dragon with spread wings on a slender column, a small crown at its "
+         "foot, on a square dark wooden base, standing on the shelf."),
+        ("meisterpokal", "a large challenge cup", "cup",
+         "a large silver challenge cup with two big handles and a lid, on a round stepped black base with a band of "
+         "small engraved plates, standing on the shelf."),
+        ("ehrenteller", "a decorative honour plate", "plate and its stand",
+         "a round silver honour plate with an embossed rim, standing upright on a small wooden stand on the shelf."),
+        ("urkunde", "a framed certificate", "framed certificate",
+         "a small framed certificate in a dark wooden frame with a red wax seal at the bottom, standing upright on "
+         "the shelf, leaning slightly back; the paper inside shows only faint lines."),
+        ("rosette-silber", "a prize rosette on a little stand", "rosette and its stand",
+         "a round pleated ribbon rosette in pale silver-grey satin with two ribbon tails, propped upright on a "
+         "small wooden stand on the shelf."),
+    )},
+    **{f"kontor-trophaee-{k}": {"basis": b_, "was": w, "kurz": "trophy", "wie": wie}
+       for k, b_, w, wie in (
+        ("schau-messing", "kontor-trophaee-schau-gold", "goblet trophy",
+         "it is now made of plain brass instead of gilded, without the crown, with a red and blue band around its "
+         "base instead of the bow."),
+        ("schau-zinn", "kontor-trophaee-schau-gold", "goblet trophy",
+         "it is now made of dull grey pewter instead of gold, without the crown, on a plain light wooden base."),
+        ("rennen-messing", "kontor-trophaee-rennen-gold", "racing trophy",
+         "it is now made of plain brass instead of gilded, without the crown, with a red and blue band around the "
+         "base."),
+        ("rennen-zinn", "kontor-trophaee-rennen-gold", "racing trophy",
+         "it is now made of dull grey pewter instead of gold, without the crown, on a plain light wooden base."),
+        ("rosette-bronze", "kontor-trophaee-rosette-silber", "rosette",
+         "its ribbons and centre are now warm bronze-brown satin instead of silver."),
+    )},
+    # Abreißkalender über dem gemalten Monatskalender (deckt dessen Pseudo-Ziffern ab), Handbuch im Regal links
+    "kontor-abreisskalender": {"hg": "kontor/kontor-1", "rahmen": (820, 112, 1010, 340), "zoom": 1.5, "raum": _KONTOR,
+                               "was": "a tear-off calendar", "kurz": "tear-off calendar",
+                               "desc": ("a tear-off wall calendar hanging on a nail: a dark wooden backboard with a "
+                                        "small painted landscape picture at the top and below it a thick pad of blank "
+                                        "cream paper sheets held by two brass clips; it covers the old calendar on "
+                                        "the wall completely. The sheets are completely blank." + KEIN_TEXT)},
+    "kontor-handbuch": {"hg": "kontor/kontor-1", "rahmen": (40, 166, 84, 234), "zoom": 3, "raum": _KONTOR,
+                        "was": "a thick handbook on the shelf", "kurz": "book",
+                        "desc": ("a thick handbook bound in dark red leather with gilt bands on its spine, standing "
+                                 "upright on the shelf beside the other books, its spine facing us." + KEIN_TEXT)},
+    # Plakette mit der Anzahl gleicher Trophäen (die Zahl setzt die App)
+    "kontor-plakette": {"hg": "kontor/kontor-1", "rahmen": (1366, 200, 1400, 222), "zoom": 4, "raum": _KONTOR,
+                        "was": "a tiny blank brass plaque", "kurz": "plaque",
+                        "desc": "a tiny blank oval brass plaque on a small wooden foot, standing on the shelf."
+                                + KEIN_TEXT},
+    # ---- Boxansicht (box-stall; Rückwand 0,58-fach: Mensch dort ≈ 133 px, vorn ≈ 230 px). Größen für den Platz:
+    # Bild an der Rückwand ≈ 1,7 m, Steckbrief ≈ 0,8 m, Sattel auf dem Bock ≈ 1,3 m, Ball ≈ 0,7 m, Buch ≈ 0,5 m
+    "box-bilderrahmen": {"hg": "box/box-stall", "rahmen": (415, 322, 525, 452), "zoom": 2, "raum": _BOX,
+                         "was": "an empty picture frame on the back wall", "kurz": "picture frame",
+                         "desc": ("a carved dark wooden picture frame hanging on the boards of the back wall, the "
+                                  "canvas inside it plain, pale and empty." + KEIN_TEXT)},
+    "box-pergament": {"hg": "box/box-stall", "rahmen": (1418, 398, 1472, 470), "zoom": 3, "raum": _BOX,
+                      "was": "a parchment sheet nailed to the side wall", "kurz": "parchment sheet",
+                      "desc": ("a sheet of parchment with slightly curled corners nailed flat to the boards of the "
+                               "right side wall, following the slant of that wall; it shows only faint ruled lines."
+                               + KEIN_TEXT)},
+    "box-sattel": {"hg": "box/box-stall", "rahmen": (1238, 505, 1352, 614), "zoom": 2, "raum": _BOX,
+                   "was": "a dragon saddle on a saddle rack", "kurz": "saddle on its rack",
+                   "desc": ("a large leather riding saddle with stirrups and girth straps resting on a simple wooden "
+                            "saddle rack that stands on the straw near the back corner.")},
+    "box-buerste": {"hg": "box/box-stall", "rahmen": (100, 372, 176, 399), "zoom": 3, "raum": _BOX,
+                    "was": "a grooming brush on the shelf", "kurz": "brush",
+                    "desc": "a big wooden grooming brush with stiff bristles and a leather hand strap, lying on the "
+                            "wall shelf."},
+    "box-ball": {"hg": "box/box-stall", "rahmen": (424, 780, 516, 872), "zoom": 2, "raum": _BOX,
+                 "was": "a big leather play ball", "kurz": "ball",
+                 "desc": "a big round play ball sewn from brown and red leather panels, lying on the straw."},
+    "box-lebensbuch": {"hg": "box/box-stall", "rahmen": (1370, 824, 1440, 858), "zoom": 3, "raum": _BOX,
+                       "was": "a closed book lying on the straw", "kurz": "book",
+                       "desc": ("a thick closed book bound in brown leather with a ribbon bookmark, lying flat on the "
+                                "straw, its cover facing up." + KEIN_TEXT)},
+    "box-trog-leer": {"hg": "box/box-stall", "rahmen": (125, 772, 365, 862), "zoom": 1.5, "raum": _BOX,
+                      "was": "an empty wooden feeding trough", "kurz": "feeding trough",
+                      "desc": ("a long, low open feeding trough of thick oak boards bound with dark iron bands, "
+                               "standing on the straw; one looks a little into it from above. It is empty.")},
+    **{f"box-trog-{f}": {"basis": "box-trog-leer", "was": "wooden feeding trough on the floor", "kurz":
+                         "feeding trough and its contents", "wie": w.replace("front rim", "rim")}
+       for f, w in _FUTTER.items()},
+    "box-nest": {"hg": "box/box-nest", "rahmen": (530, 712, 910, 862), "zoom": 1.5, "raum": _BOX,
+                 "was": "a round nest of straw", "kurz": "nest",
+                 "desc": ("a big round, shallow nest of woven straw and twigs lying on the floor, its rim raised all "
+                          "around and the hollow inside lined with soft hay; one looks a little into it from above.")},
+    # ---- Übersicht (hof-sommer, Kartenmaßstab; Drachen stehen 2,2-fach vergrößert, ein Glutdrache ≈ 105 px): die
+    # Ställe mit einem Tor, das höher ist als ein Drache auf der Übersicht (≥ 110 px), am Anker stall-<stufe>
+    # (Fuß x 1029, y 613); Briefkasten am Weg vor dem Kontor, im Schaubild-Maßstab der Drachen
+    **{f"hof-stall-{s}": {"hg": "hof/hof-sommer", "rahmen": r, "zoom": 1.5, "raum": _HOF, "was": w, "kurz": k,
+                          "desc": d + " " + _TOR}
+       for s, r, w, k, d in (
+        (1, (880, 393, 1180, 613), "a wooden dragon stable", "stable building",
+         "a long simple barn of dark weathered wooden boards with a steep shingled roof, standing on the meadow, "
+         "seen from above at the same angle as the landscape."),
+        (2, (858, 371, 1200, 613), "a half-timbered dragon stable", "stable building",
+         "a long half-timbered stable with white plaster panels between dark oak beams, a stone base and a steep "
+         "tiled roof with a small roof turret, standing on the meadow, seen from above at the same angle as the "
+         "landscape."),
+        (3, (832, 345, 1226, 613), "a stone dragon stable", "stable building",
+         "a long, grand stable of pale dressed stone with buttresses, a slate roof with two small turrets and blue "
+         "pennants, standing on the meadow, seen from above at the same angle as the landscape."),
+    )},
+    **{f"hof-stall-{s}-winter": {"basis": f"hof-stall-{s}", "was": "stable building", "kurz": "snowy stable building",
+                                 "wie": "it is now winter: thick snow lies on its roof and on the ledges, icicles hang "
+                                        "from the eaves; the ground stays as it is."}
+       for s in (1, 2, 3)},
+    # Briefkasten (Anker briefkasten: Fuß x 732, y 600) am linken Wegrand vor dem Kontor, nicht auf dem Weg
+    "hof-briefkasten": {"hg": "hof/hof-sommer", "rahmen": (714, 548, 750, 600), "zoom": 4, "raum": _HOF,
+                        "was": "a letterbox on a post beside the path", "kurz": "letterbox on its post",
+                        "desc": ("a wooden letterbox with a rounded lid on a single wooden post standing in the grass "
+                                 "at the edge of the path, a small red metal flag on its side folded down." + KEIN_TEXT)},
+    "hof-briefkasten-fahne": {"basis": "hof-briefkasten", "was": "letterbox", "kurz": "letterbox on its post",
+                              "wie": "its small red flag on the side is now raised straight up."},
+    **{f"{n}-winter": {"basis": n, "was": "letterbox", "kurz": "snowy letterbox on its post",
+                       "wie": "it is now winter: a thick cap of snow lies on its lid and the grass around the post is "
+                              "covered with snow; the flag stays as it is."}
+       for n in ("hof-briefkasten", "hof-briefkasten-fahne")},
     # Strohlager der Notunterbringung vorn im Gang (Anker not-1: x 760, y 884, b 300, h 80)
     "stall-strohlager": {"hg": "stall/stall-1", "rahmen": (610, 806, 910, 888), "zoom": 1.5, "raum": _STALL,
                          "was": "a straw bed on the floor",
@@ -765,7 +954,7 @@ def _key_maske(name: str, stem: str, registrierung: dict) -> np.ndarray | None:
     return np.asarray(bild, np.float32) / 255
 
 
-def _mit_key(info: dict, key: np.ndarray, e: np.ndarray) -> dict:
+def _mit_key(info: dict, key: np.ndarray, e: np.ndarray, o: np.ndarray) -> dict:
     """Objekt-Ebene neu aus dem Schlüssel-Alpha: nahe am Objekt der Differenzmaske (Restversatz bis 8 px gesucht),
     kleine Inseln weg, Farben aus dem gerichteten In-situ-Bild."""
     x0, y0, x1, y1 = info["rechteck"]
@@ -791,9 +980,17 @@ def _mit_key(info: dict, key: np.ndarray, e: np.ndarray) -> dict:
     bb = Image.fromarray((alpha > 0.02).astype(np.uint8) * 255).getbbox()
     if bb is None:
         return info
-    rgb = e[y0:y1, x0:x1].clip(0, 255).astype(np.uint8)
-    rgba = np.dstack([rgb, (alpha * 255).astype(np.uint8)])
+    # Farben wie oben über den Ring um das Rechteck an das Original angleichen
+    ring = np.zeros(o.shape[:2], bool)
+    ring[max(0, y0 - 70):y1 + 70, max(0, x0 - 70):x1 + 70] = True
+    ring[y0:y1, x0:x1] = False
+    rgb = e[y0:y1, x0:x1].copy()
+    for kanal in range(3):
+        a_, b_ = np.polyfit(e[..., kanal][ring], o[..., kanal][ring], 1)
+        rgb[..., kanal] = rgb[..., kanal] * a_ + b_
+    rgba = np.dstack([rgb.clip(0, 255).astype(np.uint8), (alpha * 255).astype(np.uint8)])
     info = dict(info)
+    info["randberuehrung"] = 0.0
     info["_rgba"] = Image.fromarray(rgba).crop(bb)
     info["bbox"] = [x0 + bb[0], y0 + bb[1], x0 + bb[2], y0 + bb[3]]
     info["_objekt"] = fest
@@ -840,9 +1037,11 @@ def app_ausschneiden(namen: list[str]) -> None:
             info = ausschneiden_eins(orig, e, anker, rel, 0.55 * b * h, (b, h))
             key = _key_maske(name, roh.stem, registrierung) if info.get("ok") else None
             if key is not None:
-                info = _mit_key(info, key, e)
+                info = _mit_key(info, key, e, orig)
             if basis is None:
-                ok, urteil = bewerten(info, anker, round(h), drift_max=11)  # vergrößerte Fenster: gröbere Textur
+                # Mit Grün freigestellt zählt die Umgebung nicht (neu getönte Wand, gemalter Schatten): Rand und Drift
+                # nur noch grob; die Farben gleicht der Ring um den Rahmen aus
+                ok, urteil = bewerten(info, anker, round(h), drift_max=25 if key is not None else 11)
             else:
                 ok, urteil = (info.get("ok", False), "ok" if info.get("ok") else info.get("grund", ""))
             streifen.append(diagnose(orig, e, info, f"{name} {roh.stem}", urteil))
@@ -967,6 +1166,71 @@ def schatten_liefern(angaben: list[str], licht: str) -> None:
     _manifest_eintraege([a.partition("@")[0] for a in angaben], versaetze, quellen)
 
 
+def app_teilen(angabe: str, ab: int, teil: str = "rand") -> None:
+    """Vordere Ebene eines Gegenstands, um den ein Drache greift (Trog an der Boxtür): dieselbe Objekt-Ebene, aber nur
+    ab Zeile `ab` (Bildpixel; Oberkante des vorderen Rands). Deckungsgleich mit dem Ganzen; Ergebnis <stem>-rand.webp
+    mit eigener Herkunft. Der ganze Gegenstand steht hinter dem Drachen, der Rand davor."""
+    name, _, stem = angabe.partition(":")
+    o = APP_ORDNER / name
+    bild = np.asarray(Image.open(o / f"{stem}.webp").convert("RGBA")).copy()
+    bild[:ab, :, 3] = 0
+    Image.fromarray(bild).save(o / f"{stem}-{teil}.webp", quality=92, alpha_quality=95, method=6)
+    meta = json.loads((o / f"{stem}.json").read_text())
+    meta["teil"] = {"art": "vorderer Rand" if teil == "rand" else "oben beschnitten (Reste des Hintergrunds)",
+                    "von": f"{name}:{stem}", "ab_zeile": ab}
+    (o / f"{stem}-{teil}.json").write_text(json.dumps(meta, ensure_ascii=False, indent=2) + "\n")
+    print(f"{name}:{stem}-{teil} (ab Zeile {ab} von {bild.shape[0]})")
+
+
+def app_gemeinsam(angaben: list[str], vorn: str, ab: int) -> None:
+    """Varianten eines Gegenstands in zwei Ebenen (Trog: leer und je Futter) auf eine gemeinsame Leinwand: gleiche
+    Größe und Lage für alle (Union der Ausschnitte in Bühnenpixeln), damit jede Variante am selben Anker deckungsgleich
+    steht. Die vordere Ebene `vorn` (Basis, Zeilen ab `ab`) wird zusätzlich in jede hintere Ebene kopiert: Unterkante
+    und Fuß sind dann bei allen gleich, und kein Rest der Vorderseite einer Variante schaut unter dem Rand hervor.
+    Ergebnis je Angabe <stem>-gemeinsam.webp, dazu <basis>/<stem>-vorn.webp."""
+    teile = []
+    for angabe in [vorn, *angaben]:
+        name, _, stem = angabe.partition(":")
+        o = APP_ORDNER / name
+        meta = json.loads((o / f"{stem}.json").read_text())
+        teile.append((name, stem, Image.open(o / f"{stem}.webp").convert("RGBA"), meta))
+    z = teile[0][3]["zoom"]
+    x0 = min(m["bbox_buehne"][0] for *_, m in teile)
+    y0 = min(m["bbox_buehne"][1] for *_, m in teile)
+    x1 = max(m["bbox_buehne"][2] for *_, m in teile)
+    y1 = max(m["bbox_buehne"][3] for *_, m in teile)
+    groesse = (round((x1 - x0) * z), round((y1 - y0) * z))
+    lage = lambda m: (round((m["bbox_buehne"][0] - x0) * z), round((m["bbox_buehne"][1] - y0) * z))  # noqa: E731
+    _, vstem, vbild, vmeta = teile[0]
+    front = np.asarray(vbild).copy()
+    front[:ab, :, 3] = 0
+    front_bild = Image.new("RGBA", groesse, (0, 0, 0, 0))
+    front_bild.alpha_composite(Image.fromarray(front), lage(vmeta))
+    bbox = [round(x0, 1), round(y0, 1), round(x0 + groesse[0] / z, 1), round(y0 + groesse[1] / z, 1)]
+
+    def schreiben(name: str, stem: str, bild: Image.Image, meta: dict, art: str) -> None:
+        o = APP_ORDNER / name
+        bild.save(o / f"{stem}.webp", quality=92, alpha_quality=95, method=6)
+        (o / f"{stem}.json").write_text(json.dumps({**meta, "bbox_buehne": bbox, "teil": {
+            "art": art, "vorn": f"{teile[0][0]}:{vstem} ab Zeile {ab}", "gemeinsam_mit": [vorn, *angaben]}},
+            ensure_ascii=False, indent=2) + "\n")
+        print(f"{name}:{stem} ({art}, {groesse[0]} × {groesse[1]}, Bühne {bbox})")
+
+    schreiben(teile[0][0], f"{vstem}-vorn", front_bild, vmeta, "vordere Ebene")
+    # ab der Oberkante des vorderen Rands gehört nur der Umriss der Basis zur hinteren Ebene (sonst schauen Seitenteile
+    # einer anders gezeichneten Variante unter dem Rand hervor, und der Fuß im Manifest wandert)
+    rand_oben = lage(vmeta)[1] + ab
+    front_alpha = np.asarray(front_bild)[..., 3]
+    for name, stem, bild, meta in teile:
+        leinwand = Image.new("RGBA", groesse, (0, 0, 0, 0))
+        leinwand.alpha_composite(bild, lage(meta))
+        feld = np.asarray(leinwand).copy()
+        feld[rand_oben:, :, 3] = np.minimum(feld[rand_oben:, :, 3], front_alpha[rand_oben:])
+        leinwand = Image.fromarray(feld)
+        leinwand.alpha_composite(front_bild)
+        schreiben(name, f"{stem}-gemeinsam", leinwand, meta, "hintere Ebene (mit vorderer Ebene darüber)")
+
+
 def _opt(name: str) -> str | None:
     return next((a.split("=", 1)[1] for a in sys.argv if a.startswith(f"--{name}=")), None)
 
@@ -986,6 +1250,10 @@ if __name__ == "__main__":
         app_ausschneiden(app_auftraege(rest))
     elif befehl == "app-liefern":
         app_liefern(rest, _opt("licht") or "papier", "--trotzdem" in sys.argv)
+    elif befehl == "app-teilen":
+        app_teilen(rest[0], int(_opt("ab") or 0), _opt("teil") or "rand")
+    elif befehl == "app-gemeinsam":
+        app_gemeinsam(rest, _opt("vorn") or rest[0], int(_opt("ab") or 0))
     elif befehl == "schatten":
         schatten_liefern(rest, _opt("licht") or "papier-boden")
     else:

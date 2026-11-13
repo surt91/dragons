@@ -7,6 +7,7 @@ Technik ändert sich; nach dem Richten passen Anker, Masken, Flächen und Schatt
 Fassungen (Prompt-Vorlagen aus werkzeuge/stile/proben.py, Stil-Sätze aus werkzeuge/stile/stile.py):
     a       Innenräume: UMZEICHNEN mit Stil.szene (Papierbühne)                     – Standard für Innenräume
     dunkel  wie a, die Türöffnungen über den Halbtüren bleiben dunkel (Schraffur)   – Standard für stall/stall-*
+    filz    wie a, die grüne Filztafel bleibt eine durchscheinende Lasur             – Standard für kontor/kontor-*
     c       Übersicht, Stadt, Außenräume: UMZEICHNEN_GENAU mit Stil.aussen          – Standard für hof/, stadt/,
             (nur das Druckbild, Farben benannt, ohne Bühne)                           haendlerhof/
     objekt  Sprites: UMZEICHNEN_OBJEKT mit Stil.objekt; das Sprite liegt vergrößert   – Standard für Bilder mit Alpha
@@ -65,17 +66,25 @@ ORDNER = PAPIER / "umzeichnen"
 SEEDS = (3, 4, 5, 6)            # Seed 1 (und bei Außenbildern Seed 2) gab das Original mit Flecken zurück
 AUSSEN = ("hof/", "stadt/", "haendlerhof/")     # Hintergründe mit Fassung c
 WERKZEUG = "werkzeuge/raeume/umzeichnen.py"
+# Fensterausblick im Kontor: Ausschnitt der Übersicht je Jahreszeit (wie AUSBLICK_AUSSCHNITT in app_liefern.py);
+# `liefern` schneidet ihn mit jeder gelieferten Übersicht neu zu, damit der Blick aus dem Fenster im Stil bleibt.
+AUSBLICK_AUSSCHNITT = (1200, 0, 1365, 300)
 
 ZEITEN = ("fruehling", "sommer", "herbst", "winter")
 # Stall von vorn: Mit Fassung a wurden die dunklen Türöffnungen in 12 von 12 Seeds zu hellen, leeren Boxen (der Satz
 # verlangt helles Papier). Dahinter muss der Körper des Drachen im Dunkeln verschwinden, also bleiben sie dunkel.
 DUNKLE_OEFFNUNGEN = ("The tall door openings above the half doors stay dark and empty: filled edge to edge with dense "
                      "dark brown ink cross-hatching, evenly dark without any glow, nothing visible inside them.")
-STALL_VON_VORN = ("stall/stall-",)              # Hintergründe mit Fassung dunkel
+# Kontor: Die grüne Filztafel an der Wand wurde mit Fassung a in 24 von 24 Seeds eine deckende grüne Fläche.
+FILZTAFEL = ("The green felt board on the wall is only a pale, transparent green watercolour wash over the paper, with "
+             "fine ink hatching showing through, never a solid flat green.")
+# Fassung je Schlüssel-Präfix (Hintergründe; sonst a bzw. c)
+FASSUNG_JE_PRAEFIX = {"stall/stall-": "dunkel", "kontor/kontor-": "filz"}
 FASSUNGEN = {
     "a": lambda zeit="": UMZEICHNEN.format(stil=SATZ["szene"]),
     "dunkel": lambda zeit="": UMZEICHNEN.replace(" Keep exactly", f" {DUNKLE_OEFFNUNGEN} Keep exactly").format(
         stil=SATZ["szene"]),
+    "filz": lambda zeit="": UMZEICHNEN.replace(" Keep exactly", f" {FILZTAFEL} Keep exactly").format(stil=SATZ["szene"]),
     # c: Farben der Jahreszeit der Vorlage (mit den Sommerfarben wurde die Winter-Übersicht zur Sommerwiese)
     "c": lambda zeit="": UMZEICHNEN_GENAU.format(stil=STIL_GEWAEHLT.satz_aussen(zeit)),
     "objekt": lambda zeit="": UMZEICHNEN_OBJEKT.format(stil=SATZ["objekt"]),
@@ -142,8 +151,9 @@ def ist_sprite(bild: Image.Image) -> bool:
 def fassung_standard(schluessel: str) -> str:
     if ist_sprite(vorlage(schluessel)):
         return "objekt"
-    if schluessel.startswith(STALL_VON_VORN):
-        return "dunkel"
+    for praefix, f in FASSUNG_JE_PRAEFIX.items():
+        if schluessel.startswith(praefix):
+            return f
     return "c" if schluessel.startswith(AUSSEN) else "a"
 
 
@@ -366,6 +376,15 @@ def liefern(paare: list[str], trotzdem: bool, app: Path | None) -> None:
                                   "geliefert": time.strftime("%Y-%m-%d %H:%M")})
         gelieferte.append((k, stem))
         print(f"{k} ← {stem} ({meta.get('urteil', '')})")
+        if k.startswith("hof/hof-") and bild.mode != "RGBA":
+            ausblick = ziel_ordner / f"kontor/ausblick-{k.removeprefix('hof/hof-')}.webp"
+            bild.convert("RGB").crop(AUSBLICK_AUSSCHNITT).resize((292, 532), Image.LANCZOS).save(ausblick, quality=82,
+                                                                                                    method=6)
+            herkunft_schreiben(ausblick, {"art": "abgeleitet", "aus": k, "stem": stem,
+                                          "ausschnitt": list(AUSBLICK_AUSSCHNITT), "werkzeug": WERKZEUG,
+                                          "geliefert": time.strftime("%Y-%m-%d %H:%M")})
+            gelieferte.append((f"kontor/ausblick-{k.removeprefix('hof/hof-')}", f"Ausschnitt von {k} {stem}"))
+            print(f"  {ausblick.relative_to(ziel_ordner)} ← Ausschnitt {list(AUSBLICK_AUSSCHNITT)}")
     if app:
         return
     skript = WURZEL / "packages" / "app" / "werkzeuge" / "raumbilder.py"
@@ -373,7 +392,7 @@ def liefern(paare: list[str], trotzdem: bool, app: Path | None) -> None:
     daten = manifest()
     for k, stem in gelieferte:
         if k in daten:
-            daten[k]["quelle"] = f"{WERKZEUG}: {k} {stem}"
+            daten[k]["quelle"] = f"{WERKZEUG}: {stem}" if stem.startswith("Ausschnitt") else f"{WERKZEUG}: {k} {stem}"
     MANIFEST.write_text(json.dumps(daten, indent=2, ensure_ascii=False) + "\n")
     subprocess.run([sys.executable, "-I", str(skript)], check=True)
 
@@ -396,8 +415,8 @@ def main() -> None:
         for k in schluessel_waehlen(rest):
             v = Image.open(APP_BILDER / f"{k}.webp")
             art = "Sprite" if ist_sprite(v) else "Hintergrund"
-            f = "objekt" if ist_sprite(v) else ("dunkel" if k.startswith(STALL_VON_VORN) else
-                                                ("c" if k.startswith(AUSSEN) else "a"))
+            f = "objekt" if ist_sprite(v) else next(
+                (f for pr, f in FASSUNG_JE_PRAEFIX.items() if k.startswith(pr)), "c" if k.startswith(AUSSEN) else "a")
             zeit = f" ({jahreszeit(k)})" if f == "c" else ""
             print(f"{k:36s} {art:11s} {v.width}×{v.height} → {arbeitsgroesse(v)}  Fassung {f}{zeit}")
     elif befehl == "erzeugen":

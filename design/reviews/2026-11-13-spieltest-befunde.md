@@ -92,7 +92,9 @@ Befund 15. Heute steht neben jedem Gebäude ein Schild mit Hammer; ein Klick öf
 
 **Empfehlung:** Bautisch und abgesteckte Bauplätze. Die Baumeisterin als Figur auf der Baustelle ist eine spätere Zugabe.
 
-**Umgesetzt (2026-11-13):** Die Bauschilder sind weg. Im Kontor steht der Bautisch; ein aufgerollter Plan mit Band zeigt, dass ein Ausbau bezahlbar ist. Er öffnet das Fenster „Baupläne“ mit allen Gebäuden. Freie Bauplätze sind abgesteckt. Bautisch und Bauplatz sind gezeichnete Platzhalter und warten auf den neuen Stil. Offen: Gerüst nach dem Ausbau, Baumeisterin.
+**Umgesetzt (2026-11-13):** Die Bauschilder sind weg. Im Kontor steht der Bautisch; ein aufgerollter Plan mit Band zeigt, dass ein Ausbau bezahlbar ist. Er öffnet das Fenster „Baupläne“ mit allen Gebäuden. Bautisch und Plan sind gezeichnete Platzhalter und warten auf den neuen Stil. Offen: Gerüst nach dem Ausbau, Baumeisterin.
+
+**Nachtrag (2026-11-13, Auftraggeber):** „Bei der Übersicht sind die vorgezeichneten Bauplätze nicht nötig, da nun über den bautisch gebaut wird.“ Die abgesteckten Bauplätze sind entfernt (`629a345`), ebenso der Abschnitt „Freie Bauplätze“ im Fenster Baupläne. Die umgezeichnete Übersicht zeigt keine leeren Bauplätze.
 
 ### Trophäen und Hort
 
@@ -136,7 +138,7 @@ Befund 16. Heute schwebt ein Briefumschlag mit Zahl über dem Kontor, aber nur b
 
 ## Entscheidungen vom 2026-11-13
 
-1. **Bauen:** Bautisch im Kontor mit abgesteckten Bauplätzen. Angenommen.
+1. **Bauen:** Bautisch im Kontor. Angenommen. Die abgesteckten Bauplätze entfallen nach dem Nachtrag des Auftraggebers; gebaut wird nur am Bautisch.
 2. **Trophäen:** Formen nach Disziplin und Liga, Stapel und eigene Auswahl bis 1.0. Angenommen. Der Trophäenraum bleibt für Phase 5 im Ideen-Pool.
 3. **Kinderstube:** Bruthaus als Panorama mit eingerichteter Kinderstube. Angenommen; das Bild entsteht mit dem neuen Stil.
 4. **Briefkasten** mit Fahne am Weg vor dem Kontor. Angenommen; das Requisit entsteht mit dem neuen Stil.

@@ -127,7 +127,7 @@ Siehe [Abschnitt 5.2](#52-räume-und-sprites). Rund 130 Bilder in `packages/app/
 4. **Neue Bilder aus den Konzepten des Spieltests** entstehen im selben Zug:
    - Bruthaus als Panorama mit eingerichteter Kinderstube rechts ([Konzept](../reviews/2026-11-13-spieltest-befunde.md#kinderstube-als-eigener-bereich)).
    - Briefkasten am Weg vor dem Kontor auf der Übersicht, mit Fahne oben und unten ([Konzept](../reviews/2026-11-13-spieltest-befunde.md#briefkasten-statt-briefsymbol)).
-   - Die Bauschilder mit Hammer entfallen; freie Bauplätze sind mit Pflöcken und Schnur abgesteckt, im Kontor steht ein Bautisch ([Konzept](../reviews/2026-11-13-spieltest-befunde.md#bauen-ohne-hammerschilder)).
+   - Die Bauschilder mit Hammer entfallen, im Kontor steht ein Bautisch. Leere Bauplätze werden auf der Übersicht nicht gezeichnet; wo die Vorlage welche zeigt, werden sie vor dem Umzeichnen zu Wiese geflickt (Entscheidung vom 2026-11-13, [Konzept](../reviews/2026-11-13-spieltest-befunde.md#bauen-ohne-hammerschilder)).
    - Der Trog an der Boxtür bekommt eine vordere Ebene (Arbeitspaket 3, Futterpose).
 
 - Abnahme: Kriterien „Räume“ und „Maßstab“; `packages/app/test/raeume.test.ts` und `buehne.test.ts` laufen durch; Bildschirmfotos aller Räume in allen Ausbaustufen und Jahreszeiten gesichtet.
@@ -207,6 +207,8 @@ Ein Bild oder ein Stand ist abgenommen, wenn alle Punkte seiner Gruppe zutreffen
 2. Knöpfe sind als Knöpfe erkennbar, auch gesperrte und gedrückte.
 3. Die Oberfläche gehört sichtbar zur selben Welt wie Räume und Drachen, drängt sich aber nicht vor das Geschehen.
 4. Text ist echter Text (HTML), nie Teil eines generierten Bildes.
+5. Keine Linie einer Lineatur läuft durch Schrift, in keinem Fenster und keiner Schriftgröße (im Bildschirmfoto jedes Fensters prüfen).
+6. Jeder Zustand des Mauszeigers ist im Stil; nirgends erscheint ein Systemzeiger (gesperrte Knöpfe, Textfelder, Warten, Ziehen).
 
 **Technik**
 
@@ -234,7 +236,7 @@ Vergleichsbilder: `prototypen/spikes/papierdrache/teile/vergleich/` (je links `f
 
 Fest steht außerdem:
 
-- **Die Lasur im Shader bleibt, wie sie ist.** Späterer Tinteneinsatz oder ein anderer Exponent nahmen den verkleinerten Schuppenlinien ihr Braun.
+- **Die Lasur im Shader bleibt, wie sie ist.** Späterer Tinteneinsatz oder ein anderer Exponent nahmen den verkleinerten Schuppenlinien ihr Braun. **Ausnahme (Auftraggeber, 2026-11-13):** Die Muster werden prominenter; nur der Kontrast der Turing-Muster steigt, die Grundlasur und blasse Farbschläge bleiben zart. Die Tintenkontur des Eis wird aufgehellt. Das geschlossene Auge muss das offene ganz decken; ein eigener Kopf mit geschlossenem Auge je Kopfform ist erlaubt.
 - **Alpha kommt immer unverändert vom Original.** Das Ei braucht einen leichten Grundton (`GRUNDTON["ei"]`), sonst trägt die Lasur zu dünn auf.
 
 Arbeitsschritte für Arbeitspaket 2:
@@ -304,10 +306,12 @@ Fensterarten (Vorschlag für die Zuordnung; Abweichungen im Einzelfall sind erla
 | Pergament | Pergamentblatt mit Siegel oder Stempel | Urkunden (Gründung, Anerkennung, Siege), Briefe und Einladungen |
 | Zettel | kleiner Notizzettel | Tooltips, Erklärungen am Info-Zeichen, kurze Hinweise |
 
-Noch nicht entschieden, bis zur Rückmeldung gilt der Vorschlag:
+**Entschieden am 2026-11-13** (nach den [Proben je Fensterart](../../prototypen/stilproben/oberflaeche/fensterarten.html)): Die Fensterarten sind freigegeben, mit zwei Auflagen.
 
-- **Mauszeiger:** dunkle Feder wie in Probe B (eine weiße verschwindet auf hellem Papier); über Klickbarem die zeigende Hand.
-- **Abdunkeln:** Der Raum hinter einem offenen Fenster wird leicht abgedunkelt, damit das helle Papier des Fensters vor dem hellen Raum steht.
+- **Mauszeiger:** dunkle Feder als Grundzeiger, über Klickbarem die zeigende Hand mit Tintenkontur. **Jeder Zustand hat einen Zeiger im Stil** (gesperrt, Text, warten, ziehen, Größe ändern …); kein Systemzeiger darf durchscheinen.
+- **Abdunkeln:** Der Raum hinter einem offenen Fenster wird leicht abgedunkelt (warmes Dunkelbraun, 32 % Deckung; die Leiste bleibt hell).
+- **Lineatur:** Linien einer Lineatur laufen nie durch Schrift. Die Lineatur richtet sich am Zeilenraster aus, wird hinter Text ausgespart oder entfällt (Befund an der Händlerin und den Bauplänen).
+- Karteikarte ohne Randlinie für schmale Fenster, grünes Etikett für bestätigende Aktionen, goldenes Wachssiegel für Ehrungen.
 
 Regeln für die Umsetzung:
 
@@ -335,9 +339,8 @@ Regeln für die Umsetzung:
 
 Rückfragen an den Auftraggeber, in der Reihenfolge, in der sie die Arbeit aufhalten:
 
-1. **Mauszeiger und Abdunkeln** (vor Arbeitspaket 6): Vorschlag in Abschnitt 5.3.
-2. **Proben je Fensterart** (in Arbeitspaket 6): Blatt, Pergament, Dialog mit Porträt, Tabelle und Übersicht bauen und zeigen, bevor die ganze Oberfläche umgestellt wird.
-3. **Alte Fassung** (in Arbeitspaket 7): `einfaerbung: 'gemalt'` und die alten Teile entfernen oder als Darstellungsoption behalten.
+1. ~~Mauszeiger und Abdunkeln~~ und ~~Proben je Fensterart~~: entschieden am 2026-11-13 (Abschnitt 5.3).
+2. **Alte Fassung** (in Arbeitspaket 7): `einfaerbung: 'gemalt'` und die alten Teile entfernen oder als Darstellungsoption behalten.
 
 Offen, ohne dass es eine Entscheidung braucht (steht auch in der [Beobachtungsliste](../beobachtungsliste.md)):
 

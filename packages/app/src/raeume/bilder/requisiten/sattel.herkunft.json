@@ -1,0 +1,103 @@
+{
+  "art": "insitu",
+  "auftrag": "box-sattel",
+  "seed": 4,
+  "prompt": "Image 1 shows the inside of a big wooden stable box for a dragon: plank walls, a small window and a hay rack on the back wall, a shelf on the left wall and deep straw on the floor with a red rectangular frame drawn on it. Draw a dragon saddle on a saddle rack exactly inside the red frame, filling it: a large leather riding saddle with stirrups and girth straps resting on a simple wooden saddle rack that stands on the straw near the back corner. Draw it from the same viewpoint as the room, in the same light, at the size of the frame and with the same line width as the room around it. It casts no shadow, and no shadow is painted anywhere. Then remove the red frame completely and keep everything else in image 1 exactly unchanged. Same hand-coloured pen drawing: warm brown ink line work with fine hatching, transparent watercolour washes and cream paper left open for the lights; no opaque paint, no smooth digital shading, no white borders or white outlines around anything.",
+  "referenzen": [
+    "app:box/box-stall (Ausschnitt ab 800,334, 2-fach, roter Zielrahmen (1238, 505, 1352, 614))"
+  ],
+  "hintergrund": "box/box-stall",
+  "hintergrund_blob": "ee60f4fbce7352e3c496b387bc4df7adb1090003",
+  "rahmen": [
+    1238,
+    505,
+    1352,
+    614
+  ],
+  "fenster": [
+    800,
+    334,
+    2.0
+  ],
+  "stil": "papier-federaquarell",
+  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+  "werkzeug": "werkzeuge/raeume/insitu.py",
+  "dauer": 16.2,
+  "freistellen": {
+    "prompt": "Keep the saddle on its rack exactly as it is, with all its parts and colours. Paint everything else in the picture – the background, the walls, the floor and everything around it – in one flat, uniform pure green colour (#00FF00) without any texture, lines or shading. Nothing else changes.",
+    "seed": 3,
+    "ausschnitt": [
+      661,
+      266,
+      1319,
+      636
+    ]
+  },
+  "registrierung": {
+    "massstab": 1.02,
+    "dx": 4,
+    "dy": 0,
+    "korrelation": 0.7601
+  },
+  "urteil": "ok",
+  "bbox_buehne": [
+    1244.5,
+    501.0,
+    1360.5,
+    620.0
+  ],
+  "zoom": 2.0,
+  "guete": 13.31,
+  "stem": "box-sattel:s4",
+  "messung": {
+    "rechteck": [
+      743,
+      257,
+      1326,
+      660
+    ],
+    "drift_ring": 13.19,
+    "drift_global": 22.49,
+    "registrierung": {
+      "massstab": 1.0,
+      "dx": 0,
+      "dy": 0,
+      "korrelation": 0.7263
+    },
+    "flaeche_geraet": 31830,
+    "soll_flaeche": 27337,
+    "flaeche_objekt": 56237,
+    "flaeche_umfeld": 91073,
+    "randberuehrung": 0.0,
+    "hintergrund_anteil": 0.017,
+    "unten": 570,
+    "oben": 335,
+    "mitte_x": 1015,
+    "hoehe": 315,
+    "breite": 318,
+    "fuss_abstand": 21,
+    "mitte_abstand": 25,
+    "ok": true,
+    "schatten_bbox": [
+      743,
+      257,
+      1318,
+      660
+    ],
+    "glanz_bbox": [
+      822,
+      257,
+      1159,
+      591
+    ],
+    "freistellen": {
+      "iou_differenzmaske": 0.441,
+      "versatz": [
+        4,
+        -8
+      ]
+    },
+    "massstab_ist": 1.03
+  },
+  "geliefert": "2026-11-13 23:32"
+}

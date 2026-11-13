@@ -38,12 +38,14 @@ const ph = (schluessel: string, text: string): string | undefined => (gibtBild(s
  */
 const GEGENSTAENDE_STALL = {
   schild: { x: 800, y: 118 },
-  portraet: { x: 470, y: 452, b: 200, h: 236 },
-  pergament: { x: 1445, y: 470, b: 92, h: 120 },
-  sattel: { x: 1295, y: 614, b: 170, h: 230 },
-  buerste: { x: 138, y: 399, b: 92, h: 40 },
-  ball: { x: 470, y: 872, b: 130, h: 130 },
-  lebensbuch: { x: 1405, y: 858, b: 110, h: 76 },
+  // in situ gezeichnet (werkzeuge/raeume/insitu.py, box-*), in der Größe ihres Platzes: An der Rückwand (0,58-fach,
+  // Mensch dort ≈ 133 px) misst das Bild ≈ 1,5 m, der Sattel auf dem Bock ≈ 1,2 m, vorn der Ball ≈ 0,6 m
+  portraet: { x: 472, y: 439, b: 95, h: 116 },
+  pergament: { x: 1453, y: 494, b: 52, h: 95 },
+  sattel: { x: 1256, y: 620, b: 116, h: 119 },
+  buerste: { x: 119, y: 409, b: 76, h: 50 },
+  ball: { x: 472, y: 865, b: 82, h: 79 },
+  lebensbuch: { x: 1407, y: 867, b: 64, h: 53 },
 } as const;
 
 export const BOX_STALL: Variante = {
@@ -55,7 +57,7 @@ export const BOX_STALL: Variante = {
   licht: { art: 'warm', x: 0.5, y: 0.2 },
   platzhalter: ph('box/box-stall', 'Boxansicht: vergrößerter Stall als Platzhalter'),
   anker: gibtBild('box/box-stall')
-    ? { ...GEGENSTAENDE_STALL, drache: { x: 760, y: 772, b: 1420 }, trog: { x: 245, y: 862, b: 250 } }
+    ? { ...GEGENSTAENDE_STALL, drache: { x: 760, y: 772, b: 1420 }, trog: { x: 308, y: 856, b: 216 } }
     : { ...GEGENSTAENDE, drache: { x: 518, y: 822 }, trog: { x: 930, y: 890, b: 270 } },
   masken: gibtBild('box/box-stall') ? [[[28, 0], [66, 0], [66, 900], [28, 900]], [[1532, 0], [1572, 0], [1572, 900], [1532, 900]]] : [],
   flaechen: AUSGANG,
@@ -71,7 +73,7 @@ export const BOX_NEST: Variante = {
   licht: { art: 'warm', x: 0.5, y: 0.3 },
   platzhalter: ph('box/box-nest', 'Nest im Bruthaus: Platzhalter'),
   anker: gibtBild('box/box-nest')
-    ? { ...GEGENSTAENDE_STALL, drache: { x: 720, y: 712, b: 900 }, nest: { x: 720, y: 862, b: 380, h: 330 } }
+    ? { ...GEGENSTAENDE_STALL, drache: { x: 720, y: 712, b: 900 }, nest: { x: 688, y: 865, b: 350, h: 161 } }
     : { ...GEGENSTAENDE, drache: { x: 560, y: 800 }, nest: { x: 560, y: 840, b: 760, h: 200 } },
   masken: gibtBild('box/box-nest') ? [[[28, 0], [66, 0], [66, 900], [28, 900]], [[1532, 0], [1572, 0], [1572, 900], [1532, 900]]] : [],
   flaechen: AUSGANG,
@@ -80,12 +82,12 @@ export const BOX_NEST: Variante = {
 /** Unterstand auf der Sonnenwiese (Bearbeitung der Stall-Box): Porträt und Steckbrief an der Rückwand, Bürste auf dem Brett. */
 const GEGENSTAENDE_WIESE = {
   schild: { x: 815, y: 118 },
-  portraet: { x: 520, y: 450, b: 200, h: 236 },
-  pergament: { x: 1062, y: 492, b: 92, h: 120 },
-  sattel: { x: 1322, y: 662, b: 170, h: 230 },
-  buerste: { x: 290, y: 377, b: 92, h: 40 },
-  ball: { x: 470, y: 872, b: 130, h: 130 },
-  lebensbuch: { x: 1330, y: 862, b: 110, h: 76 },
+  portraet: { x: 520, y: 450, b: 95, h: 116 },
+  pergament: { x: 1062, y: 492, b: 52, h: 95 },
+  sattel: { x: 1322, y: 662, b: 116, h: 119 },
+  buerste: { x: 290, y: 377, b: 76, h: 50 },
+  ball: { x: 470, y: 872, b: 82, h: 79 },
+  lebensbuch: { x: 1330, y: 862, b: 64, h: 53 },
 } as const;
 
 export const BOX_WIESE: Variante = {

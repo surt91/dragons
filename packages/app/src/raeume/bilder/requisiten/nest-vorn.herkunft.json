@@ -1,0 +1,108 @@
+{
+  "art": "insitu",
+  "auftrag": "box-nest",
+  "seed": 5,
+  "prompt": "Image 1 shows the inside of a big wooden stable box for a dragon: plank walls, a small window and a hay rack on the back wall, a shelf on the left wall and deep straw on the floor with a red rectangular frame drawn on it. Draw a round nest of straw exactly inside the red frame, filling it: a big round, shallow nest of woven straw and twigs lying on the floor, its rim raised all around and the hollow inside lined with soft hay; one looks a little into it from above. Draw it from the same viewpoint as the room, in the same light, at the size of the frame and with the same line width as the room around it. It casts no shadow, and no shadow is painted anywhere. Then remove the red frame completely and keep everything else in image 1 exactly unchanged. Same hand-coloured pen drawing: warm brown ink line work with fine hatching, transparent watercolour washes and cream paper left open for the lights; no opaque paint, no smooth digital shading, no white borders or white outlines around anything.",
+  "referenzen": [
+    "app:box/box-nest (Ausschnitt ab 187,300, 1.5-fach, roter Zielrahmen (530, 712, 910, 862))"
+  ],
+  "hintergrund": "box/box-nest",
+  "hintergrund_blob": "4070184e329659be3a78844c54693e071538f9fd",
+  "rahmen": [
+    530,
+    712,
+    910,
+    862
+  ],
+  "fenster": [
+    187,
+    300,
+    1.5
+  ],
+  "stil": "papier-federaquarell",
+  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+  "werkzeug": "werkzeuge/raeume/insitu.py",
+  "dauer": 6.2,
+  "freistellen": {
+    "prompt": "Keep the nest exactly as it is, with all its parts and colours. Paint everything else in the picture – the background, the walls, the floor and everything around it – in one flat, uniform pure green colour (#00FF00) without any texture, lines or shading. Nothing else changes.",
+    "seed": 3,
+    "ausschnitt": [
+      315,
+      355,
+      1284,
+      900
+    ]
+  },
+  "registrierung": {
+    "massstab": 1.0,
+    "dx": 0,
+    "dy": 0,
+    "korrelation": 0.7292
+  },
+  "urteil": "ok",
+  "bbox_buehne": [
+    549.0,
+    704.0,
+    899.0,
+    865.3
+  ],
+  "zoom": 1.5,
+  "guete": 9.14,
+  "teil": {
+    "art": "oben beschnitten (Reste des Hintergrunds)",
+    "von": "box-nest:s5",
+    "ab_zeile": 0
+  },
+  "stem": "box-nest:s5-vorn",
+  "messung": {
+    "rechteck": [
+      228,
+      531,
+      1581,
+      900
+    ],
+    "drift_ring": 8.94,
+    "drift_global": 26.21,
+    "registrierung": {
+      "massstab": 1.0,
+      "dx": 0,
+      "dy": 0,
+      "korrelation": 0.7325
+    },
+    "flaeche_geraet": 57537,
+    "soll_flaeche": 70537,
+    "flaeche_objekt": 136949,
+    "flaeche_umfeld": 135181,
+    "randberuehrung": 0.0,
+    "hintergrund_anteil": 0.045,
+    "unten": 846,
+    "oben": 607,
+    "mitte_x": 853,
+    "hoehe": 276,
+    "breite": 670,
+    "fuss_abstand": -27,
+    "mitte_abstand": 53,
+    "ok": true,
+    "schatten_bbox": [
+      484,
+      537,
+      1132,
+      881
+    ],
+    "glanz_bbox": [
+      521,
+      531,
+      1209,
+      826
+    ],
+    "freistellen": {
+      "iou_differenzmaske": 0.607,
+      "versatz": [
+        8,
+        -8
+      ]
+    },
+    "massstab_ist": 1.05
+  },
+  "geliefert": "2026-11-13 23:32"
+}

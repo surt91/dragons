@@ -2708,32 +2708,32 @@
   "requisiten/ball": {
     "datei": "requisiten/ball.webp",
     "art": "sprite",
-    "breite": 245,
-    "hoehe": 260,
+    "breite": 163,
+    "hoehe": 158,
     "fuss": [
-      0.498,
-      0.9923
+      0.5,
+      1.0
     ],
     "stand": [
-      0.2122,
-      0.8
+      0.1718,
+      0.816
     ],
     "schwerpunkt": [
-      0.4997,
-      0.4853
+      0.4974,
+      0.4972
     ],
-    "quelle": "werkzeuge/raeume: spielzeug-s1",
+    "quelle": "werkzeuge/raeume/insitu.py: box-ball s3",
+    "schatten": "requisiten/ball-schatten",
     "schattenVersatz": [
-      -1,
-      243
-    ],
-    "schatten": "requisiten/ball-schatten"
+      -8,
+      -6
+    ]
   },
   "requisiten/ball-schatten": {
     "datei": "requisiten/ball-schatten.webp",
     "art": "schatten",
-    "breite": 273,
-    "hoehe": 86
+    "breite": 185,
+    "hoehe": 179
   },
   "requisiten/bauschild": {
     "datei": "requisiten/bauschild.webp",
@@ -2768,147 +2768,171 @@
   "requisiten/bilderrahmen": {
     "datei": "requisiten/bilderrahmen.webp",
     "art": "sprite",
-    "breite": 283,
-    "hoehe": 320,
+    "breite": 189,
+    "hoehe": 232,
     "fuss": [
-      0.4958,
+      0.5,
       1.0
     ],
     "stand": [
-      0.0071,
-      0.9929
+      0.0053,
+      1.0
     ],
     "schwerpunkt": [
-      0.5008,
-      0.4987
+      0.4984,
+      0.4999
     ],
-    "quelle": "werkzeuge/raeume: bilderrahmen-s1"
+    "quelle": "werkzeuge/raeume/insitu.py: box-bilderrahmen s3",
+    "schatten": "requisiten/bilderrahmen-schatten",
+    "schattenVersatz": [
+      -7,
+      -5
+    ]
+  },
+  "requisiten/bilderrahmen-schatten": {
+    "datei": "requisiten/bilderrahmen-schatten.webp",
+    "art": "schatten",
+    "breite": 210,
+    "hoehe": 253
   },
   "requisiten/buerste": {
     "datei": "requisiten/buerste.webp",
     "art": "sprite",
-    "breite": 260,
-    "hoehe": 99,
+    "breite": 228,
+    "hoehe": 151,
     "fuss": [
-      0.5228,
+      0.2721,
       1.0
     ],
     "stand": [
-      0.2077,
-      0.8154
+      0.0,
+      0.8026
     ],
     "schwerpunkt": [
-      0.5017,
-      0.4947
+      0.4786,
+      0.5755
     ],
-    "quelle": "werkzeuge/raeume: buerste-s1",
+    "quelle": "werkzeuge/raeume/insitu.py: box-buerste s4",
+    "schatten": "requisiten/buerste-schatten",
     "schattenVersatz": [
-      -6,
-      84
-    ],
-    "schatten": "requisiten/buerste-schatten"
+      -10,
+      -7
+    ]
   },
   "requisiten/buerste-schatten": {
     "datei": "requisiten/buerste-schatten.webp",
     "art": "schatten",
-    "breite": 280,
-    "hoehe": 52
+    "breite": 255,
+    "hoehe": 181
   },
   "requisiten/lebensbuch": {
     "datei": "requisiten/lebensbuch.webp",
     "art": "sprite",
-    "breite": 176,
-    "hoehe": 220,
+    "breite": 191,
+    "hoehe": 158,
     "fuss": [
-      0.1847,
+      0.5236,
       1.0
     ],
     "stand": [
-      0.1193,
-      0.2557
+      0.4764,
+      0.623
     ],
     "schwerpunkt": [
-      0.4962,
-      0.4569
+      0.4922,
+      0.431
     ],
-    "quelle": "werkzeuge/raeume: lebensbuch-s1",
+    "quelle": "werkzeuge/raeume/insitu.py: box-lebensbuch s4",
+    "schatten": "requisiten/lebensbuch-schatten",
     "schattenVersatz": [
-      -6,
-      206
-    ],
-    "schatten": "requisiten/lebensbuch-schatten"
+      -11,
+      -6
+    ]
   },
   "requisiten/lebensbuch-schatten": {
     "datei": "requisiten/lebensbuch-schatten.webp",
     "art": "schatten",
-    "breite": 201,
-    "hoehe": 77
+    "breite": 219,
+    "hoehe": 184
   },
   "requisiten/nest-hinten": {
     "datei": "requisiten/nest-hinten.webp",
     "art": "sprite",
-    "breite": 380,
-    "hoehe": 351,
+    "breite": 525,
+    "hoehe": 242,
     "fuss": [
-      0.5665,
-      0.9972
+      0.3969,
+      0.9959
     ],
     "stand": [
-      0.2132,
-      0.7974
+      0.2114,
+      0.821
     ],
     "schwerpunkt": [
-      0.4989,
-      0.4984
+      0.4988,
+      0.4854
     ],
+    "quelle": "werkzeuge/raeume/insitu.py: box-nest s5",
+    "schatten": "requisiten/nest-hinten-schatten",
     "schattenVersatz": [
-      54,
-      217
-    ],
-    "schatten": "requisiten/nest-hinten-schatten"
+      -3,
+      -2
+    ]
   },
   "requisiten/nest-hinten-schatten": {
     "datei": "requisiten/nest-hinten-schatten.webp",
     "art": "schatten",
-    "breite": 422,
-    "hoehe": 153
+    "breite": 536,
+    "hoehe": 263
   },
   "requisiten/nest-vorn": {
     "datei": "requisiten/nest-vorn.webp",
     "art": "sprite",
-    "breite": 380,
-    "hoehe": 351,
+    "breite": 525,
+    "hoehe": 242,
     "fuss": [
-      0.5665,
-      0.9972
+      0.3969,
+      0.9959
     ],
     "stand": [
-      0.2132,
-      0.7974
+      0.2114,
+      0.821
     ],
     "schwerpunkt": [
-      0.5038,
-      0.7148
-    ]
+      0.4898,
+      0.7299
+    ],
+    "quelle": "werkzeuge/raeume/insitu.py: box-nest s5-vorn"
   },
   "requisiten/pergament": {
     "datei": "requisiten/pergament.webp",
     "art": "sprite",
-    "breite": 158,
-    "hoehe": 220,
+    "breite": 156,
+    "hoehe": 285,
     "fuss": [
-      0.4778,
-      0.9955
-    ],
-    "stand": [
-      0.0127,
+      0.6122,
       1.0
     ],
-    "schwerpunkt": [
-      0.4933,
-      0.5116
+    "stand": [
+      0.0064,
+      0.9295
     ],
-    "quelle": "werkzeuge/raeume: pergament-s2"
+    "schwerpunkt": [
+      0.5314,
+      0.5001
+    ],
+    "quelle": "werkzeuge/raeume/insitu.py: box-pergament s3",
+    "schatten": "requisiten/pergament-schatten",
+    "schattenVersatz": [
+      -9,
+      -7
+    ]
+  },
+  "requisiten/pergament-schatten": {
+    "datei": "requisiten/pergament-schatten.webp",
+    "art": "schatten",
+    "breite": 184,
+    "hoehe": 316
   },
   "requisiten/pokal-gold": {
     "datei": "requisiten/pokal-gold.webp",
@@ -3033,32 +3057,32 @@
   "requisiten/sattel": {
     "datei": "requisiten/sattel.webp",
     "art": "sprite",
-    "breite": 279,
-    "hoehe": 380,
+    "breite": 232,
+    "hoehe": 238,
     "fuss": [
-      0.4821,
-      1.0
+      0.1013,
+      0.9958
     ],
     "stand": [
-      0.0824,
-      0.9068
+      0.0302,
+      0.9784
     ],
     "schwerpunkt": [
-      0.5067,
-      0.5148
+      0.4936,
+      0.4944
     ],
-    "quelle": "werkzeuge/raeume: sattel-s1",
+    "quelle": "werkzeuge/raeume/insitu.py: box-sattel s4",
+    "schatten": "requisiten/sattel-schatten",
     "schattenVersatz": [
-      12,
-      361
-    ],
-    "schatten": "requisiten/sattel-schatten"
+      -7,
+      -4
+    ]
   },
   "requisiten/sattel-schatten": {
     "datei": "requisiten/sattel-schatten.webp",
     "art": "schatten",
-    "breite": 295,
-    "hoehe": 117
+    "breite": 251,
+    "hoehe": 256
   },
   "requisiten/strohlager": {
     "datei": "requisiten/strohlager.webp",

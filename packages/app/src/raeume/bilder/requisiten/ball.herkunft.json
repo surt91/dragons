@@ -1,0 +1,103 @@
+{
+  "art": "insitu",
+  "auftrag": "box-ball",
+  "seed": 3,
+  "prompt": "Image 1 shows the inside of a big wooden stable box for a dragon: plank walls, a small window and a hay rack on the back wall, a shelf on the left wall and deep straw on the floor with a red rectangular frame drawn on it. Draw a big leather play ball exactly inside the red frame, filling it: a big round play ball sewn from brown and red leather panels, lying on the straw. Draw it from the same viewpoint as the room, in the same light, at the size of the frame and with the same line width as the room around it. It casts no shadow, and no shadow is painted anywhere. Then remove the red frame completely and keep everything else in image 1 exactly unchanged. Same hand-coloured pen drawing: warm brown ink line work with fine hatching, transparent watercolour washes and cream paper left open for the lights; no opaque paint, no smooth digital shading, no white borders or white outlines around anything.",
+  "referenzen": [
+    "app:box/box-stall (Ausschnitt ab 70,450, 2-fach, roter Zielrahmen (424, 780, 516, 872))"
+  ],
+  "hintergrund": "box/box-stall",
+  "hintergrund_blob": "ee60f4fbce7352e3c496b387bc4df7adb1090003",
+  "rahmen": [
+    424,
+    780,
+    516,
+    872
+  ],
+  "fenster": [
+    70,
+    450,
+    2.0
+  ],
+  "stil": "papier-federaquarell",
+  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+  "werkzeug": "werkzeuge/raeume/insitu.py",
+  "dauer": 16.9,
+  "freistellen": {
+    "prompt": "Keep the ball exactly as it is, with all its parts and colours. Paint everything else in the picture – the background, the walls, the floor and everything around it – in one flat, uniform pure green colour (#00FF00) without any texture, lines or shading. Nothing else changes.",
+    "seed": 3,
+    "ausschnitt": [
+      522,
+      587,
+      1078,
+      900
+    ]
+  },
+  "registrierung": {
+    "massstab": 1.0,
+    "dx": 4,
+    "dy": -2,
+    "korrelation": 0.6137
+  },
+  "urteil": "ok",
+  "bbox_buehne": [
+    431.0,
+    785.5,
+    512.5,
+    864.5
+  ],
+  "zoom": 2.0,
+  "guete": 12.18,
+  "stem": "box-ball:s3",
+  "messung": {
+    "rechteck": [
+      595,
+      585,
+      1079,
+      900
+    ],
+    "drift_ring": 11.94,
+    "drift_global": 32.8,
+    "registrierung": {
+      "massstab": 1.0,
+      "dx": 0,
+      "dy": 0,
+      "korrelation": 0.6145
+    },
+    "flaeche_geraet": 18585,
+    "soll_flaeche": 18620,
+    "flaeche_objekt": 27591,
+    "flaeche_umfeld": 45574,
+    "randberuehrung": 0.0,
+    "hintergrund_anteil": 0.004,
+    "unten": 828,
+    "oben": 671,
+    "mitte_x": 802,
+    "hoehe": 196,
+    "breite": 256,
+    "fuss_abstand": 19,
+    "mitte_abstand": 2,
+    "ok": true,
+    "schatten_bbox": [
+      595,
+      656,
+      920,
+      900
+    ],
+    "glanz_bbox": [
+      663,
+      659,
+      938,
+      873
+    ],
+    "freistellen": {
+      "iou_differenzmaske": 0.706,
+      "versatz": [
+        0,
+        -2
+      ]
+    },
+    "massstab_ist": 0.94
+  },
+  "geliefert": "2026-11-13 23:32"
+}

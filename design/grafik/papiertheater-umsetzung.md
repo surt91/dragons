@@ -1,6 +1,7 @@
 # Papiertheater: Umsetzung des neuen Stils
 
-- Status: bereit zur Umsetzung (Stand 2026-11-13); Arbeitspaket 2 wartet auf Rückfrage 1 in Abschnitt 7
+- Status: bereit zur Umsetzung (Stand 2026-11-13)
+- Zusätzliche Abnahmekriterien aus dem Spieltest des Auftraggebers: [Spieltest-Befunde, „Wartet auf den neuen Stil“](../reviews/2026-11-13-spieltest-befunde.md#wartet-auf-den-neuen-stil); sie sind unten eingearbeitet
 - Entscheidung: [ADR 0015](../entscheidungen/0015-optik-papiertheater-in-kolorierter-federzeichnung.md)
 - Zweck: Einstieg für den Agenten, der den Stil im Spiel umsetzt. Dieses Dokument gilt; die [Stil-Kandidaten](stil-kandidaten.md) erzählen nur, wie es dazu kam.
 
@@ -17,6 +18,9 @@ Bei Zweifeln: den Auftraggeber fragen. Was offen ist, steht in [Abschnitt 7](#7-
 | Musterklammern | Aus. Sie gehören nicht zu den Bildern; die Bühne kann sie jederzeit zuschalten (`klammern: true` in `zeichneFigur`). |
 | Drachen | Gliederfiguren aus Papier. Teile einmal je Drache zeichnen, Bewegung in 2D an den Gelenken. Einfärbung `papier`: Gen-Farbe als Lasur über der Zeichnung. |
 | Blasse Farbschläge | Bleiben zart (Funkendrache, Himmelsdrache). Keine kräftigere Lasur. |
+| Teile der Drachen | Der zarte Satz mit dünner Linie (`federaquarell`). Das Ei kommt aus dem Satz `federzeichnung` (Kontur und Schraffur). |
+| Maßstab | Jeder Gegenstand passt zum Menschen im selben Bild (Mensch 1,75 m, Tür 2 m, Strohballen kniehoch bis hüfthoch); Tore, Gatter und Wege passen für den größten Drachen, der hindurch muss. Räume mit Maßstabsfehlern werden neu aufgebaut, nicht umgezeichnet. |
+| Gegenstände | Jedes Requisit wird für seinen Platz gezeichnet: in Perspektive, Licht und Größe des Raums. |
 | Fliegen | Muss funktionieren. Gelöst als zweite Figur desselben Drachen aus der Flugpose. |
 | Arten | Himmelsdrache schlank in drei Bögen, Lindwurm lang in zwei Bögen (Formen stehen im Kern). |
 | Oberfläche | Vollständig im Stil, Richtung „Zuchtbuch“: liniertes Papier, Etiketten als Knöpfe, Griffregister, Federschraffur, Stempel und Abzeichen. Kein Bühnenrahmen. Fensterarten je nach Inhalt (Buch, Blatt, Pergament, Zettel), siehe [Abschnitt 5.3](#53-oberfläche). |
@@ -38,7 +42,7 @@ Vorbilder zum Ansehen:
 | Papier-Einfärbung | `packages/darstellung/src/webgl/shader.ts` (`lasur`), Option `einfaerbung: 'papier'` | fertig; das Spiel zeichnet noch `gemalt` |
 | Gliederfigur | `packages/darstellung/src/figur/` | fertig mit Tests: Zerlegen, Zeichnen, Stellungen, Bewegungen (Ruhe, Gehen, Flügelschlag, Fressen, Schlafen, Fliegen, Gleiten), Standbild für Räume |
 | Bühne zum Ausprobieren | `prototypen/spikes/papierdrache/` ([README](../../prototypen/spikes/papierdrache/README.md)) | `npx vite prototypen/spikes/papierdrache` |
-| Teilesätze in 5c | `prototypen/spikes/papierdrache/teile/` ([README](../../prototypen/spikes/papierdrache/teile/README.md)) | zwei Probesätze mit Vergleich, das Ei ist gelöst; die Wahl für die Drachen ist offen; noch nichts in `packages/darstellung/src/teile/` |
+| Teilesätze in 5c | `prototypen/spikes/papierdrache/teile/` ([README](../../prototypen/spikes/papierdrache/teile/README.md)) | gewählt: Drachen aus `federaquarell`, Ei aus `federzeichnung`; noch nichts in `packages/darstellung/src/teile/` |
 | Umgezeichnete Räume | `prototypen/spikes/papierdrache/grund/` (Box), `prototypen/stilproben/raeume-umzeichnen/` (Labor, Übersicht, Stadt, Händlerhof, zwei Sprites, mit Werkzeug und Messwerten) | Proben; die App zeigt die alten Bilder |
 | Proben der Oberfläche | `prototypen/stilproben/oberflaeche/` | Proben; die App hat die alte Oberfläche |
 
@@ -94,22 +98,36 @@ Heute holt die Bühne je Drache ein gerendertes Bild (`drachenRaumBild`) oder ei
 
 3. **Laufende Bewegung:** `Figur.svelte` bekommt statt des `<img>` ein `<canvas>` in der Größe von `figurGrenzen` über die ganze Bewegung und zeichnet je Bild mit `zeichneFigur`. Das CSS-Atmen entfällt (die Figur atmet selbst). Die Alphamaske für den Treffertest kommt aus dem Standbild. Bewegung abschalten, wenn der Spieler reduzierte Bewegung eingestellt hat (dann das Standbild).
 4. **Minispiele:** Rennen und Ringvorführung nutzen heute `drachenAnimation` (Sprite-Blatt). Umstellen auf die Flug- bzw. Standfigur mit `zeichneFigur`; Anker und Bodenpunkt aus `figurBild`.
-5. **Boxtür:** bleibt vorerst ein gerendertes Standbild der Pose `boxtuer` mit `einfaerbung: 'papier'`. Die Halbtür verdeckt den Schnitt; die Figur aus Hals und Kopf hinter der Tür ist eine spätere Verbesserung.
-6. **Porträts:** Ausschnitt `portraet` des Renderers mit `einfaerbung: 'papier'` (kein Gelenk sichtbar, deshalb keine Figur nötig).
+5. **Boxtür:** bleibt vorerst ein gerendertes Standbild der Pose `boxtuer` mit `einfaerbung: 'papier'`. Die Halbtür verdeckt den Schnitt; die Figur aus Hals und Kopf hinter der Tür ist eine spätere Verbesserung. **Futterpose:** Der Kopf kommt über die Halbtür, die Schnauze liegt vor der Tür im Trog; nur der vordere Trogrand darf die Schnauzenspitze verdecken. Der Trog braucht dafür eine eigene vordere Ebene (Sprite vor dem Drachen; entsteht mit dem Stall in Arbeitspaket 4).
+6. **Schlaf:** Das geschlossene Lid ist deckend und sitzt genau auf dem Auge; vom offenen Auge ist nichts zu sehen. Das gilt für das Kopfbild mit geschlossenen Augen der Figur (`kopfZu`) wie für gerenderte Standbilder.
+7. **Porträts:** Ausschnitt `portraet` des Renderers mit `einfaerbung: 'papier'` (kein Gelenk sichtbar, deshalb keine Figur nötig).
 
-- Abnahme: Kriterien „Drachen“ und „Bewegung“; `packages/app/test/` läuft durch; `packages/app/werkzeuge/aufnehmen.sh` liefert Bildschirmfotos aller Räume, in denen jeder Drache auf seinem Anker steht wie vorher (Vergleich mit den alten Bildschirmfotos); ein Raum mit acht Drachen baut sich auf, ohne dass die Oberfläche spürbar hängt.
+- Abnahme: Kriterien „Drachen“ und „Bewegung“; `packages/app/test/` läuft durch; `packages/app/werkzeuge/aufnehmen.sh` liefert Bildschirmfotos aller Räume, in denen jeder Drache auf seinem Anker steht wie vorher (Vergleich mit den alten Bildschirmfotos); ein Raum mit acht Drachen baut sich auf, ohne dass die Oberfläche spürbar hängt; Bildschirmfotos für jede Art und für Jungtiere: Stall mit fressendem und mit dösendem Drachen an der Boxtür, Box mit schlafendem Drachen ([Spieltest-Befunde 8 und 9](../reviews/2026-11-13-spieltest-befunde.md#drachen-an-der-boxtür-und-im-schlaf)).
 
 ### Arbeitspaket 4: Räume
 
 Siehe [Abschnitt 5.2](#52-räume-und-sprites). Rund 130 Bilder in `packages/app/src/raeume/bilder/` (ohne Schatten-Ebenen).
 
-- Abnahme: Kriterien „Räume“; `packages/app/test/raeume.test.ts` und `buehne.test.ts` laufen durch; Bildschirmfotos aller Räume in allen Ausbaustufen und Jahreszeiten gesichtet.
+1. **Zuerst die Maßstabs-Durchsicht** ([Spieltest-Befund 7](../reviews/2026-11-13-spieltest-befunde.md#maßstab-der-räume)). Deckungsgleiches Umzeichnen behält Maßstabsfehler. Deshalb vor dem Umzeichnen jeden Raum in jeder Ausbaustufe am Menschen im Bild messen (Mensch 1,75 m, Tür 2 m, Strohballen kniehoch bis hüfthoch; Tore, Gatter, Boxtüren und Wege gegen den größten Drachen, der hindurch muss; Weltmaßstab und Drachenmaß stehen in `packages/app/src/raeume/README.md` und `werkzeuge/raeume/layout.py`). Ergebnis ist eine Liste: je Raum und Stufe „umzeichnen“ oder „neu aufbauen“, mit Messwert und Begründung. Bekannt fehlerhaft sind der Stall (Strohballen viel zu groß) und der Händlerhof (Gatter viel zu klein); der Auftraggeber rechnet mit vielen weiteren. **Die Liste geht an den Auftraggeber und an die Sitzung der Spieltest-Befunde, bevor ein Raum erzeugt wird.**
+2. **Räume ohne Maßstabsfehler umzeichnen** (Abschnitt 5.2); ihre Raumdaten bleiben.
+3. **Räume mit Maßstabsfehlern neu aufbauen:** Blockout-Skizze im richtigen Maßstab (`werkzeuge/raeume/skizzen.py`, `layout.py`), neu erzeugen im Stil, Anker, Masken, Flächen und Türmessung neu setzen (`anker.py`, `raeume.py`), `pruefen.py`. Der einheitliche Drachenmaßstab ([raumansichten.md](../oberflaeche/raumansichten.md)) bleibt.
+4. **Neue Bilder aus den Konzepten des Spieltests** entstehen im selben Zug:
+   - Bruthaus als Panorama mit eingerichteter Kinderstube rechts ([Konzept](../reviews/2026-11-13-spieltest-befunde.md#kinderstube-als-eigener-bereich)).
+   - Briefkasten am Weg vor dem Kontor auf der Übersicht, mit Fahne oben und unten ([Konzept](../reviews/2026-11-13-spieltest-befunde.md#briefkasten-statt-briefsymbol)).
+   - Die Bauschilder mit Hammer entfallen; freie Bauplätze sind mit Pflöcken und Schnur abgesteckt, im Kontor steht ein Bautisch ([Konzept](../reviews/2026-11-13-spieltest-befunde.md#bauen-ohne-hammerschilder)).
+   - Der Trog an der Boxtür bekommt eine vordere Ebene (Arbeitspaket 3, Futterpose).
+
+- Abnahme: Kriterien „Räume“ und „Maßstab“; `packages/app/test/raeume.test.ts` und `buehne.test.ts` laufen durch; Bildschirmfotos aller Räume in allen Ausbaustufen und Jahreszeiten gesichtet.
 
 ### Arbeitspaket 5: Sprites, Figuren, Porträts
 
 Gebäude, Requisiten, Personen und ihre Porträts, samt Varianten (Ausbau, Winter, Inhalt). Verfahren in [Abschnitt 5.2](#52-räume-und-sprites). Schatten-Ebenen der Sprites danach neu rechnen (`werkzeuge/raeume/ebenen.py` über `raeume.py`).
 
-- Abnahme: Kriterien „Räume“ sinngemäß; kein Sprite mit weißem Rand oder gemaltem Schatten; Personen stehen wie die Drachen als Papierteile mit leichtem Schatten im Raum.
+- **Requisiten für ihren Platz zeichnen** ([Spieltest-Befunde 10 bis 12](../reviews/2026-11-13-spieltest-befunde.md#gegenstände-im-raum)): Die Gegenstände in der Stallbox, die Schierlampe in der Brutkammer sowie Zuchtbuch und Briefe im Kontor wirken heute eingeklebt und haben eine andere Perspektive als der Raum. Ein deckungsgleich umgezeichnetes Sprite behielte das. Für alle Requisiten gilt deshalb das Verfahren „in situ“ (`werkzeuge/raeume/insitu.py`): den Gegenstand direkt in den leeren Raum zeichnen, dann freistellen. Umzeichnen auf Unterlage (Abschnitt 5.2) bleibt für Gebäude der Übersicht und für Dinge, die schon stimmig im Raum stehen.
+- **Platzhalter ersetzen:** neue Laborgeräte, Zuchtbuch, Handbuch, Schreiber des Verbands (Beobachtungsliste) entstehen im selben Zug.
+- **Trophäen** bekommen eigene Formen je Disziplin und Liga ([Konzept](../reviews/2026-11-13-spieltest-befunde.md#trophäen-und-hort)).
+
+- Abnahme: Kriterien „Räume“ sinngemäß, dazu „Maßstab“ und „Gegenstände“; kein Sprite mit weißem Rand oder gemaltem Schatten; Personen stehen wie die Drachen als Papierteile mit leichtem Schatten im Raum.
 
 ### Arbeitspaket 6: Oberfläche
 
@@ -133,10 +151,21 @@ Ein Bild oder ein Stand ist abgenommen, wenn alle Punkte seiner Gruppe zutreffen
 1. Helles Papier, zart getönt; die Linie ist braune Tinte mit Schraffur in den Schatten. Keine deckenden Farbflächen, keine weichen Verläufe, kein Glanz.
 2. Keine weißen Ränder, Aufkleberkanten oder Tuschelinien um Gebäude und Gegenstände.
 3. Keine gemalten Schatten von Figuren oder Drachen und keine Figuren im Hintergrund, wo die Bühne welche setzt.
-4. Deckungsgleich mit dem Vorgänger: nach dem Richten im Median höchstens 2 Pixel daneben, mindestens 70 % der Ausschnitte höchstens 3 Pixel. Anker, Masken und Klickflächen passen ohne Nacharbeit.
+4. Wenn umgezeichnet wurde: deckungsgleich mit dem Vorgänger, nach dem Richten im Median höchstens 2 Pixel daneben, mindestens 70 % der Ausschnitte höchstens 3 Pixel. Anker, Masken und Klickflächen passen ohne Nacharbeit.
 5. Kein Text, keine Schriftzeichen, keine Signatur im Bild.
 6. Der Raum passt zur umgezeichneten Box: gleiche Helligkeit, gleiche Linienstärke, gleiche Farbigkeit.
 7. Varianten eines Raums (Ausbaustufe, Jahreszeit) unterscheiden sich nur im Gewollten.
+
+**Maßstab** (aus dem Spieltest)
+
+1. Jeder Gegenstand passt zum Menschen im selben Bild. Richtwerte: Mensch 1,75 m, Tür 2 m, Strohballen kniehoch bis hüfthoch.
+2. Tore, Gatter, Boxtüren und Wege sind groß genug für den größten Drachen, der hindurch muss.
+3. Der einheitliche Drachenmaßstab bleibt erhalten.
+
+**Gegenstände** (aus dem Spieltest)
+
+1. Im Bildschirmfoto des Raums fällt kein Gegenstand durch Perspektive, Lichtrichtung, Linienstärke oder Größe heraus.
+2. Liegende Dinge (Buch, Briefe) liegen auf der Fläche, nicht davor.
 
 **Drachen**
 
@@ -149,6 +178,8 @@ Ein Bild oder ein Stand ist abgenommen, wenn alle Punkte seiner Gruppe zutreffen
 7. Der Himmelsdrache ist grazil und geschwungen (drei Bögen), der Lindwurm lang in zwei Bögen mit zwei Vorderbeinen.
 8. Gen-Farben und Muster bleiben unterscheidbar; blasse Farbschläge dürfen zart sein.
 9. Jungtiere und Mischlinge sehen so aus wie erwachsene Reinrassige (keine eigene Fehlerklasse).
+10. Schlaf: Das geschlossene Lid ist deckend und sitzt genau auf dem Auge.
+11. Futterpose an der Boxtür: Die Schnauze liegt vor der Tür im Trog; nur der vordere Trogrand verdeckt die Schnauzenspitze.
 
 **Bewegung**
 
@@ -179,32 +210,31 @@ Ein Bild oder ein Stand ist abgenommen, wenn alle Punkte seiner Gruppe zutreffen
 
 Die 20 Teile werden umgezeichnet, nicht neu erzeugt: Maße, Alpha und Metadaten bleiben gültig. Werkzeug: `prototypen/spikes/papierdrache/teile_umzeichnen.py`; Verfahren, Prompts und Befunde im [README der Teilesätze](../../prototypen/spikes/papierdrache/teile/README.md).
 
-Zwei Sätze liegen vor. **Keiner ist als Ganzes abgenommen**; welcher die Grundlage wird, entscheidet der Auftraggeber (Rückfrage 1 in Abschnitt 7).
+**Entschieden am 2026-11-13:** Die 19 Drachen-Teile kommen aus dem zarten Satz `teile/federaquarell/`, das Ei aus `teile/federzeichnung/`.
 
-| Satz | Aufruf | Stärke | Schwäche |
+| Satz | Aufruf | Verwendung | Warum |
 |---|---|---|---|
-| `teile/federaquarell/` (19 Teile, ohne Ei) | `teile_umzeichnen.py papier-federaquarell federaquarell` | hell und zart; blasse Farbschläge bleiben blass | Linien dünn und grau, kaum Schraffur |
-| `teile/federzeichnung/` (20 Teile, mit Ei) | `teile_umzeichnen.py federzeichnung federzeichnung` | echte Federzeichnung: braune Kontur um jede Schuppe, Schraffur; in der Nahaufnahme deutlich besser; das Ei überzeugt | in Raumgröße verschmilzt die Schraffur zu Ton: Köpfe, Mähne und Quaste werden dunkel, der Himmelsdrache wird grau statt zart; die Flügelhaut verliert ihre Adern |
+| `teile/federaquarell/` (19 Teile, ohne Ei) | `teile_umzeichnen.py papier-federaquarell federaquarell` | alle Drachen-Teile | hell und zart; blasse Farbschläge bleiben blass. Linien sind dünn, Schraffur gibt es kaum – das ist so gewollt. |
+| `teile/federzeichnung/` (20 Teile, mit Ei) | `teile_umzeichnen.py federzeichnung federzeichnung` | nur `ei.png` | Das gemalte Ei wird in der Papier-Einfärbung fast ganz tintenbraun; das gezeichnete zeigt Schalenfarbe und Muster klar. Für Drachen verworfen: In Raumgröße verschmilzt die Schraffur zu Ton, Köpfe, Mähne und der Himmelsdrache werden dunkel. |
 
-Vergleichsbilder: `prototypen/spikes/papierdrache/teile/vergleich/` (je links der erste, rechts der zweite Satz; `ei.webp` oben das bisherige Ei, unten das neue).
+Vergleichsbilder: `prototypen/spikes/papierdrache/teile/vergleich/` (je links `federaquarell`, rechts `federzeichnung`; `ei.webp` oben das bisherige Ei, unten das neue).
 
-Fest steht:
+Fest steht außerdem:
 
-- **Das Ei kommt aus `federzeichnung`.** Das bisherige gemalte Ei wird in der Papier-Einfärbung fast ganz tintenbraun; das neue zeigt Schalenfarbe und Muster klar. Es braucht einen leichten Grundton (`GRUNDTON["ei"]`), sonst trägt die Lasur zu dünn auf.
 - **Die Lasur im Shader bleibt, wie sie ist.** Späterer Tinteneinsatz oder ein anderer Exponent nahmen den verkleinerten Schuppenlinien ihr Braun.
-- **Alpha kommt immer unverändert vom Original**, die Kachelnaht von Leib und Glied wird überblendet (im Skript gelöst).
+- **Alpha kommt immer unverändert vom Original.** Das Ei braucht einen leichten Grundton (`GRUNDTON["ei"]`), sonst trägt die Lasur zu dünn auf.
 
 Arbeitsschritte für Arbeitspaket 2:
 
-1. Je Teil den Satz wählen oder die Dichte der Schraffur einstellen (`--dichte`, Zusatzsätze je Teil in `ZUSATZ`), bis Kriterium 8 der Drachen hält: Der Himmelsdrache bleibt zart, Köpfe und Mähne laufen in Raumgröße nicht zu. Geprüft wird in Raumgröße, nicht in der Nahaufnahme.
-2. Den Satz an allen fünf Arten, einem Mischling und einem Schlüpfling in der Bühne des Spikes ansehen (`?teile=teile/<ordner>`), im Stand, in Bewegung und im Flug; Eier in allen vier Mustern, auch klein.
-3. Nach `packages/darstellung/src/teile/` liefern (dort liegen die Bilder des Manifests) und die Demo und Tests der Darstellung laufen lassen.
+1. Die 19 Teile aus `federaquarell` und `ei.png` aus `federzeichnung` nach `packages/darstellung/src/teile/` liefern (dort liegen die Bilder des Manifests; die alten Teile bis Arbeitspaket 7 aufheben, solange `gemalt` noch gebraucht wird).
+2. An allen fünf Arten, einem Mischling und einem Schlüpfling in der Bühne des Spikes ansehen, im Stand, in Bewegung und im Flug; Eier in allen vier Mustern, auch klein. Das Ei hat eine Tintenkontur, die Drachen-Teile nicht: prüfen, ob Ei und Schlüpfling nebeneinander zusammenpassen.
+3. Demo und Tests der Darstellung laufen lassen.
 
-Was beim Umzeichnen der Teile versagt hat: feine Schraffur im Prompt (läuft verkleinert zu Flecken zu), „sepia“ im Prompt (das Modell tönt das Papier und schattiert wieder weich), Linien nachträglich verbreitern oder abdunkeln (macht die Teile schmutzig), ein kleineres Arbeitsbild (nur Unschärfe), Nähte durch Spiegeln (Doppelbilder).
+Was beim Umzeichnen der Teile versagt hat (falls ein Teil neu entstehen muss): feine Schraffur im Prompt (läuft verkleinert zu Flecken zu), „sepia“ im Prompt (das Modell tönt das Papier und schattiert wieder weich), Linien nachträglich verbreitern oder abdunkeln (macht die Teile schmutzig), ein kleineres Arbeitsbild (nur Unschärfe), Nähte durch Spiegeln (Doppelbilder).
 
 ### 5.2 Räume und Sprites
 
-**Umzeichnen, nicht neu generieren – für Innenräume, Außenräume, Übersicht und Sprites.** Beleg: [Probe „Räume umzeichnen“](../../prototypen/stilproben/raeume-umzeichnen/README.md) mit 76 Bildern, Messwerten und Vergleichsbögen. Umgezeichnete Hintergründe liegen nach einem affinen Ausgleich („Richten“) im Median 0 bis 2 Pixel neben der Vorlage; Anker, Flächen und Schatten-Ebenen der App passen weiter. Neu generierte Bilder treffen den Stil nicht besser, zeigen aber anderen Inhalt (vier statt sechs Bauplätze, andere Möbel), und über 130 Anker, die Flächen, der Weltmaßstab, die Türmessung der Ställe und die In-situ-Paare wären neu zu setzen.
+**Umzeichnen, nicht neu generieren – für Innenräume, Außenräume, Übersicht und Gebäude-Sprites, sofern ihr Maßstab stimmt.** Räume mit Maßstabsfehlern werden neu aufgebaut, Requisiten für ihren Platz gezeichnet (Arbeitspakete 4 und 5). Beleg: [Probe „Räume umzeichnen“](../../prototypen/stilproben/raeume-umzeichnen/README.md) mit 76 Bildern, Messwerten und Vergleichsbögen. Umgezeichnete Hintergründe liegen nach einem affinen Ausgleich („Richten“) im Median 0 bis 2 Pixel neben der Vorlage; Anker, Flächen und Schatten-Ebenen der App passen weiter. Neu generierte Bilder treffen den Stil nicht besser, zeigen aber anderen Inhalt (vier statt sechs Bauplätze, andere Möbel), und über 130 Anker, die Flächen, der Weltmaßstab, die Türmessung der Ställe und die In-situ-Paare wären neu zu setzen.
 
 Die Stichprobe ist klein: ein Motiv je Bildart, vier bis sieben Seeds. Die Ausbeuten sind Anhaltswerte.
 
@@ -292,7 +322,7 @@ Regeln für die Umsetzung:
 
 Rückfragen an den Auftraggeber, in der Reihenfolge, in der sie die Arbeit aufhalten:
 
-1. **Teilesatz der Drachen** (vor Arbeitspaket 2): zart mit dünner Linie (`federaquarell`) oder kräftige Federzeichnung (`federzeichnung`), die blasse Drachen und Köpfe dunkler macht – oder eine Mischung je Teil. Vergleich: `prototypen/spikes/papierdrache/teile/vergleich/`, vor allem `himmelsdrache.webp` und `nah-kopf.webp`.
+1. **Liste der neu aufzubauenden Räume** (erster Schritt von Arbeitspaket 4): geht an den Auftraggeber und an die Sitzung der Spieltest-Befunde, bevor ein Raum erzeugt wird.
 2. **Mauszeiger und Abdunkeln** (vor Arbeitspaket 6): Vorschlag in Abschnitt 5.3.
 3. **Proben je Fensterart** (in Arbeitspaket 6): Blatt, Pergament, Dialog mit Porträt, Tabelle und Übersicht bauen und zeigen, bevor die ganze Oberfläche umgestellt wird.
 4. **Alte Fassung** (in Arbeitspaket 7): `einfaerbung: 'gemalt'` und die alten Teile entfernen oder als Darstellungsoption behalten.
@@ -302,6 +332,7 @@ Offen, ohne dass es eine Entscheidung braucht (steht auch in der [Beobachtungsli
 - Zwischen Stand- und Flugfigur gibt es keinen Übergang (Abheben, Landen); die Bühne wechselt die Figur.
 - Die Boxtür-Pose bleibt vorerst ein gerendertes Standbild.
 - Beim Fressen knickt der kurze Hals des Schlüpflings stark; im Liegen überkreuzen sich Beine; der schlängelnde Lindwurm taucht leicht in den Boden.
+- Welche Räume neu aufgebaut werden müssen, ist nicht gemessen; bekannt sind Stall und Händlerhof. Die Schätzung „rund 130 Bilder umzeichnen“ sinkt entsprechend, der Aufwand für Anker steigt.
 - Die Raumprobe deckt ein Motiv je Bildart ab; Stall von vorn, Bruthaus, Kontor, Jahreszeiten, Figuren und Porträts sind ungeprüft.
 - Von der Oberfläche ist nur der Steckbrief geprobt.
 

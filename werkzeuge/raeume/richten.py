@@ -52,6 +52,11 @@ DUNKEL_AUSSERHALB_NIETE = 0.04
 MASSSTAB_NIETE = 0.03       # |Maßstab des Ausgleichs − 1| darüber: verkleinert/verzogen
 IOU_NIETE = 0.96            # Sprites: Deckung der Silhouette darunter
 RANDBAND_HINWEIS = 0.05     # Sprites: Unterlage im 6-px-Randband darüber → heller Saum? (ansehen)
+# Winter-Sprites: Das Modell malt die Unterlage papierweiß, der Schnee am Rand verschmilzt mit ihr und die Silhouette
+# (IoU 0,54–0,62) taugt nicht. Dann zählen die Kanten im Sprite (Wiederkehr ≤ 3 px; Übersicht 2026-11-13: brauchbare
+# Sommer- und Winterbilder 0,81–0,91, Nieten mit verschobener Silhouette 0,67–0,72).
+SCHNEE_RANDBAND = 0.30
+KANTEN_SPRITE_MIN = 0.80
 REST_MEDIAN_MAX = 2.0       # nach dem Richten: Median des Restversatzes höchstens
 REST_ANTEIL_3PX_MIN = 0.70  # nach dem Richten: Anteil der Ausschnitte ≤ 3 px mindestens
 FARBDRIFT_HINWEIS = 25.0    # Median der Farbabweichung darüber → andere Jahreszeit/andere Farben? (ansehen)
@@ -255,7 +260,13 @@ def sprite_freistellen(vorlage: Image.Image, blatt: Image.Image) -> tuple[Image.
     schnitt, vereinigung = (alpha & figur).sum(), (alpha | figur).sum()
     aussen = ~ndimage.binary_dilation(alpha, iterations=4)
     band = alpha & ~ndimage.binary_erosion(alpha, iterations=6)
+    # Kanten im Sprite (Vorlage auf der Unterlage gegen das Blatt, beide in Vorlagengröße): unabhängig davon, ob das
+    # Modell die Unterlage behalten hat. Bei Schnee malt es sie oft papierweiß, dann versagt die Silhouette.
+    v_rgb = Image.new("RGBA", vorlage.size, (*GRUND, 255))
+    v_rgb.alpha_composite(vorlage)
+    t_rgb = blatt.convert("RGB").crop((x, y, x + nb, y + nh)).resize(vorlage.size, Image.LANCZOS)
     werte = {
+        "kanten": kantenmasse(grau(v_rgb), grau(t_rgb)),
         "stil": stilmasse(Image.fromarray(np.asarray(teil)[..., :3][np.asarray(teil)[..., 3] > 128][None])),
         "silhouette": {
             "unterlage_rgb": [int(v) for v in grund],
@@ -266,11 +277,18 @@ def sprite_freistellen(vorlage: Image.Image, blatt: Image.Image) -> tuple[Image.
     }
     s = werte["silhouette"]
     nieten = []
-    if s["iou"] < IOU_NIETE:
-        nieten.append(f"Silhouette verändert (IoU {s['iou']:.3f})")
+    k3 = werte["kanten"]["wiederkehr_3px"]
+    hell_am_rand = s["unterlage_im_randband"] > SCHNEE_RANDBAND
+    if s["iou"] < IOU_NIETE and not (hell_am_rand and k3 >= KANTEN_SPRITE_MIN):
+        nieten.append(f"Silhouette verändert (IoU {s['iou']:.3f}, Kanten {k3:.2f})")
+    elif s["iou"] < IOU_NIETE:
+        werte["hinweise_silhouette"] = (f"Silhouette nicht messbar (helle Ränder, Schnee?), Kanten {k3:.2f} ≥ "
+                                        f"{KANTEN_SPRITE_MIN} – ansehen")
     werte["nieten"] = nieten
     werte["hinweise"] = ([f"heller Saum? (Unterlage im Randband {s['unterlage_im_randband']:.0%})"]
                          if s["unterlage_im_randband"] > RANDBAND_HINWEIS else [])
+    if "hinweise_silhouette" in werte:
+        werte["hinweise"].append(werte.pop("hinweise_silhouette"))
     return teil, werte
 
 

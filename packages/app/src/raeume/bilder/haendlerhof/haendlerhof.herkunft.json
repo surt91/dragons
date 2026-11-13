@@ -1,0 +1,24 @@
+{
+  "art": "erzeugt",
+  "schluessel": "haendlerhof/haendlerhof",
+  "werkzeug": "werkzeuge/raeume/app_liefern.py",
+  "export_ziel": "haendlerhof/haendlerhof-koppel",
+  "quellen": [
+    {
+      "stem": "papier/haendlerhof-koppel-innen-s9",
+      "seed": 9,
+      "breite": 2688,
+      "hoehe": 928,
+      "transparent": false,
+      "referenzen": [
+        "skizze-haendlerhof-koppel-innen"
+      ],
+      "stil": "papier-federaquarell",
+      "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+      "prompt": "Turn this rough blockout sketch into a detailed drawing with exactly the same layout and proportions: the sales paddock of a dragon dealer at the edge of a small medieval market town on a sunny summer day, seen frontally like a theatre stage. Everything here is built for dragons, which are far bigger than people. On the left the gable end of a huge weathered wooden dragon barn of faded, pale red-brown vertical planks that rises beyond the top of the picture, with an enormous open dark gateway framed by heavy timber, almost as tall as the picture, a little straw on its threshold. Through the wide open gateway the empty inside of the barn is visible in soft, light shade: a back wall of vertical planks, a crossbeam, two wooden posts and straw on the floor, drawn in brown ink hatching with light washes, not black. A very tall, sturdy paddock fence of thick wooden posts and three heavy horizontal rails runs across the back of a wide sandy paddock with trampled straw. On the right the fence has a huge open gate: two very tall square timber gate posts joined high above by a heavy crossbeam near the top edge of the picture; one wide gate wing of rails with a diagonal brace stands open, folded back against the fence on the left of the gateway; a sandy track leads out through the gateway into the meadow. In front of the fence on the left stand a tall rounded haystack and a long, high, rectangular stone water trough. Behind the fence a green meadow and leafy trees. No signs, no lettering. The sandy ground in front is wide, open and completely empty: no animals, no people. A hand-coloured pen drawing like a naturalist's study, filling the whole image from edge to edge: firm, lively line work in warm brown ink with fine parallel hatching in the shadows, washed over with transparent watercolour in natural colours so that the ink lines show through everywhere, on cream paper that is left open for the lights. Everything is washed in clear, light watercolour colours – meadows in fresh light green, trees in soft greens, earth and paths in warm ochre, roofs, walls and wood in their natural colours, the sky a very pale blue wash – bright and airy with the paper showing through, no dark areas, no opaque paint, no smooth digital shading, no painted light effects, no white borders or white outlines around anything.",
+      "urteil": "ok"
+    }
+  ],
+  "skalierung": 1.0,
+  "flicken": []
+}

@@ -122,20 +122,24 @@ def drachen_massstab(raum: str, art: str) -> float:
 
 
 # ---------------------------------------------------------------- gemessen am gemalten Stall von vorn
-# Türöffnungen (anker.py tueren), Sturz, Türkante und Fuß der Boxfront, Notunterbringung, Tafel, Warnschild, Personal –
-# dieselben Werte stehen in packages/app/src/raeume/daten/stall.ts (dort maßgeblich, getestet). Die übrigen Anker
-# leiten beide gleich ab (stall_front_anker).
+# Türöffnungen (anker.py tueren), Sturz, Türkante und Fuß der Boxfront, Notunterbringung, Tafel, Warnschild, Personal
+# (am Wandfuß der Boxfront, `wandfuss`; Maßstabs-Durchsicht 2026-11-13) – dieselben Werte stehen in
+# packages/app/src/raeume/daten/stall.ts (dort maßgeblich, getestet). Die übrigen Anker leiten beide gleich ab
+# (stall_front_anker).
 STALL_FRONT_GEMESSEN = {
     1: {"bild": "stall/stall-front-1", "breite": 1598, "sturz": 145, "kante": 515, "schwelle": 735,
         "tueren": [(327, 610), (699, 982), (1082, 1352)],
-        "not": [760, 1200, 430], "tafel": (118, 440), "warnschild": (118, 628), "personen": (112, 1515)},
+        "not": [760, 1200, 430], "tafel": (118, 440), "warnschild": (118, 628),
+        "personen": (290, 1415), "wandfuss": 742},
     2: {"bild": "stall/stall-front-2", "breite": 2498, "sturz": 150, "kante": 508, "schwelle": 715,
         "tueren": [(350, 651), (747, 1047), (1146, 1446), (1540, 1843), (1937, 2237)],
-        "not": [1290, 1900, 690], "tafel": (135, 425), "warnschild": (135, 612), "personen": (125, 2420)},
+        "not": [1290, 1900, 690], "tafel": (135, 425), "warnschild": (135, 612),
+        "personen": (315, 2420), "wandfuss": 726},
     3: {"bild": "stall/stall-front-3", "breite": 3802, "sturz": 140, "kante": 519, "schwelle": 712,
         "tueren": [(395, 667), (800, 1069), (1203, 1471), (1603, 1881), (2009, 2285), (2413, 2685), (2815, 3086),
                    (3220, 3492)],
-        "not": [1440, 2240, 3040], "tafel": (130, 440), "warnschild": (130, 625), "personen": (130, 3715)},
+        "not": [1440, 2240, 3040], "tafel": (130, 440), "warnschild": (130, 625),
+        "personen": (340, 3715), "wandfuss": 724},
 }
 # Gemalte Größen (Bühnenpixel) wie STALL_MASSE in daten/stall.ts
 STALL_FRONT_MASSE = {"schild": 170, "trog": 130, "rosette": 70, "rosetten_abstand": 38, "tafel": 170,

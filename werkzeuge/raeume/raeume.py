@@ -402,7 +402,7 @@ def _stall_front_hg(stufe: int) -> dict:
         a[aid] = {"x": x, "y": y, "massstab": 1.0, "ebene": 2, "art": "requisite",
                   "requisite": "schiefertafel" if aid == "tafel" else "warnschild", "flaeche": "wand"}
     for j, x in enumerate(g["personen"], start=1):
-        a[f"person-{j}"] = {"x": x, "y": 886, "massstab": round(MENSCH / 330, 3), "ebene": 2, "art": "figur",
+        a[f"person-{j}"] = {"x": x, "y": g["wandfuss"], "massstab": round(MENSCH / 330, 3), "ebene": 2, "art": "figur",
                             "figuren": ["jost"]}
     hotspots = [{"id": f"tuer-{i}", "punkte": rechteck(x0, g["sturz"], x1, g["schwelle"]),
                  "text": "Box betreten (Boxansicht) bzw. freie Box", "aktion": "box"}

@@ -2,6 +2,9 @@
  * Bewegungen der Gliederfigur: Ruhe, Gehen, Flügelschlag, Fressen, Hinlegen und Schlafen (Standfigur) sowie Fliegen und
  * Gleiten (Flugfigur) als Stellungen über der Zeit.
  *
+ * Für Räume bleiben „liegen“ (wach) und „schlummern“ in der hingelegten Stellung von „schlafen“; dort atmet der Drache
+ * nur noch.
+ *
  * Jede Bewegung ist eine reine Funktion (Figur, Zeit) → Stellung. Übergänge entstehen durch Mischen zweier Stellungen
  * (`mische`). Lange Drachen (Lindwurm, Himmelsdrache) schlängeln zusätzlich: Eine Biegewelle läuft durch die Leibglieder.
  */
@@ -25,7 +28,7 @@ export interface Morphs {
 }
 export const ALLE_MORPHS: Morphs = { atmen: true, stauchen: true, blinzeln: true };
 
-export type Bewegung = 'ruhe' | 'gehen' | 'fluegel' | 'fressen' | 'schlafen' | 'abfolge' | 'fliegen' | 'gleiten' | 'still';
+export type Bewegung = 'ruhe' | 'gehen' | 'fluegel' | 'fressen' | 'schlafen' | 'liegen' | 'schlummern' | 'abfolge' | 'fliegen' | 'gleiten' | 'still';
 /** Bewegungen mit Dauer einer Schleife (Sekunden) und der Figur, die sie brauchen (Stand- oder Flugfigur). */
 export const BEWEGUNGEN: { id: Bewegung; name: string; dauer: number; haltung: Figurhaltung }[] = [
   { id: 'ruhe', name: 'Ruhe', dauer: 5.6, haltung: 'stehend' },
@@ -33,6 +36,8 @@ export const BEWEGUNGEN: { id: Bewegung; name: string; dauer: number; haltung: F
   { id: 'fluegel', name: 'Flügelschlag am Boden', dauer: 2.4, haltung: 'stehend' },
   { id: 'fressen', name: 'Fressen', dauer: 7, haltung: 'stehend' },
   { id: 'schlafen', name: 'Hinlegen und schlafen', dauer: 11, haltung: 'stehend' },
+  { id: 'liegen', name: 'Liegen (wach)', dauer: 5.2, haltung: 'stehend' },
+  { id: 'schlummern', name: 'Liegen und schlafen', dauer: 5.2, haltung: 'stehend' },
   { id: 'abfolge', name: 'Abfolge mit Übergängen', dauer: 33, haltung: 'stehend' },
   { id: 'fliegen', name: 'Fliegen', dauer: 4.4, haltung: 'fliegend' },
   { id: 'gleiten', name: 'Gleiten', dauer: 4.4, haltung: 'fliegend' },
@@ -217,8 +222,16 @@ function fressen(f: Gliederfigur, t: number, m: Morphs): Stellung {
 }
 
 function schlafen(f: Gliederfigur, t: number, m: Morphs): Stellung {
-  const p = ruheStellung(f), st = f.geo.statur, u = t % 11;
-  const e = weich((u - 0.4) / 2.2) * (1 - weich((u - 8.2) / 2));
+  const u = t % 11;
+  return liegeStellung(f, t, m, weich((u - 0.4) / 2.2) * (1 - weich((u - 8.2) / 2)));
+}
+
+/**
+ * Hingelegt (Anteil `e` von 0 = steht bis 1 = liegt). Ab e > 0,85 sind die Augen zu; `wach` hält sie offen (der Drache
+ * liegt wach und blinzelt).
+ */
+function liegeStellung(f: Gliederfigur, t: number, m: Morphs, e: number, wach = false): Stellung {
+  const p = ruheStellung(f), st = f.geo.statur;
   const tief = e > 0.98 ? 1 : 0;
   const a = (TAU * t) / (3.6 + 1.6 * e);
   p.dy = -absenkung(f) * e + st * 0.7 * Math.sin(a) * (1 - 0.6 * e);
@@ -232,12 +245,16 @@ function schlafen(f: Gliederfigur, t: number, m: Morphs): Stellung {
   p.fluegelInnen = grad(14) * e;
   p.fluegelHand = grad(34) * e;
   p.fuss = f.beine.map((r, i) => ({ dx: (r.bein.vorne ? 1 : -0.35) * beinLaenge(f, i) * 0.3 * e, dy: 0, dreh: 0 }));
-  p.augenZu = e > 0.85 ? 1 : m.blinzeln ? blinzeln(t) : 0;
+  p.augenZu = e > 0.85 && !wach ? 1 : m.blinzeln ? blinzeln(t) : 0;
   return p;
 }
 
 /** Dauer eines Flügelschlags in Sekunden. */
-const SCHLAGDAUER = 0.88;
+export const SCHLAGDAUER = 0.88;
+/** Dauer einer Schlängelwelle im Flug (Drachen ohne Flügel), Sekunden. */
+export const WELLENDAUER = 2.2;
+/** Dauer eines Zyklus von „fliegen“: ein Flügelschlag bzw. ohne Flügel eine Welle. */
+export const flugZyklus = (f: Gliederfigur): number => (f.schlagRuhe !== null ? SCHLAGDAUER : WELLENDAUER);
 
 /**
  * Fliegen (Flugfigur): Die Flügel schlagen wie in der Flugpose des Renderers – kräftiger Abschlag, im Aufschlag
@@ -267,14 +284,14 @@ function fliegen(f: Gliederfigur, t: number, m: Morphs, gleitend = false): Stell
     p.dreh = grad(1.2) * wippen;
   } else {
     p.dy = st * 3 * Math.sin(a * 2);
-    schlaengeln(f, p, t, 2.2, grad(4), grad(5));
+    schlaengeln(f, p, t, WELLENDAUER, grad(4), grad(5));
   }
   const n = Math.max(1, f.halsTeile);
   p.vorn = p.vorn.map((w, j) => w + (j >= ab ? -grad(4) * wippen / n : 0) + grad(0.4) * Math.sin(a + j * 0.5));
   p.kopf = grad(2.5) * wippen + grad(1.2) * Math.sin(a + 1.4);
   // Schwanz: schwingt im Schlag mit, zum Ende hin stärker (Ausschlag gegenüber der Schnittlage bei Phase 0)
   const aus = (u: number, phase: number): number => grad(7) * (0.3 + u) * Math.sin(TAU * (phase - 0.3 - 0.6 * u));
-  const weg = (u: number): number => (aus(u, hatFluegel ? ph : t / 2.2) - aus(u, 0)) * schwung;
+  const weg = (u: number): number => (aus(u, hatFluegel ? ph : t / WELLENDAUER) - aus(u, 0)) * schwung;
   if (hatFluegel || !istSchlange(f.aussehen)) {
     const teile = p.hinten.length;
     p.hinten = p.hinten.map((w, j) => w + weg((j + 1) / teile) - weg(j / teile));
@@ -292,8 +309,12 @@ const ABFOLGE: { bewegung: Exclude<Bewegung, 'abfolge' | 'still' | 'fliegen' | '
 ];
 const BLENDE = 0.6;
 
+/** Liegen bleiben (Räume): die Stellung von „schlafen“ auf dem Höhepunkt, nur Atmen und leichte Bewegung laufen weiter. */
+const liegen = (f: Gliederfigur, t: number, m: Morphs): Stellung => liegeStellung(f, t, m, 1, true);
+const schlummern = (f: Gliederfigur, t: number, m: Morphs): Stellung => liegeStellung(f, t, m, 1);
+
 const EINZELN = {
-  ruhe, gehen, fluegel: fluegelschlag, fressen, schlafen, fliegen,
+  ruhe, gehen, fluegel: fluegelschlag, fressen, schlafen, liegen, schlummern, fliegen,
   gleiten: (f: Gliederfigur, t: number, m: Morphs): Stellung => fliegen(f, t, m, true),
 };
 

@@ -1,0 +1,76 @@
+/**
+ * Papierfiguren in Räumen: welche Figur, welche Bewegung und welche feste Stellung zu einer Pose der App gehört, und
+ * der Weltausschnitt, den eine Bewegung braucht (damit Bodenpunkt und Anker von Bild zu Bild an derselben Stelle bleiben).
+ *
+ * Zuordnung (Umsetzung Papiertheater, Arbeitspaket 3):
+ *
+ * | Pose      | Figur | Bewegung im Raum | Standbild                                  |
+ * |-----------|-------|------------------|--------------------------------------------|
+ * | stehend   | Stand | ruhe             | ruhe                                       |
+ * | fressend  | Stand | fressen          | fressen bei 3 s (Kopf am Boden)            |
+ * | liegend   | Stand | liegen           | schlafen bei 5 s mit offenen Augen         |
+ * | schlafend | Stand | schlummern       | schlafen bei 5 s                           |
+ * | laufend   | Stand | gehen            | gehen                                      |
+ * | fliegend  | Flug  | fliegen          | fliegen                                    |
+ *
+ * Standbilder blinzeln nicht. Die Boxtür-Pose hat keine Figur (gerendertes Standbild).
+ */
+import type { Pose } from '@drachen/kern';
+import type { Rechteck } from '../geometrie/typen.ts';
+import { ALLE_MORPHS, type Bewegung, type Morphs, stellung } from './bewegung.ts';
+import type { Figurhaltung, Gliederfigur } from './gliederung.ts';
+import { figurGrenzen, type Papierfigur } from './papierfigur.ts';
+import { type Loesung, type Stellung, loese } from './stellung.ts';
+
+export interface PosenFigur {
+  /** Figur, aus der der Drache geschnitten wird. */
+  haltung: Figurhaltung;
+  /** Bewegung, die im Raum läuft. */
+  bewegung: Bewegung;
+  /** Zeitpunkt (Sekunden) der festen Stellung des Standbilds in dieser Bewegung. */
+  standzeit: number;
+}
+
+const POSEN: Readonly<Record<Exclude<Pose, 'boxtuer'>, PosenFigur>> = {
+  stehend: { haltung: 'stehend', bewegung: 'ruhe', standzeit: 0 },
+  fressend: { haltung: 'stehend', bewegung: 'fressen', standzeit: 3 },
+  liegend: { haltung: 'stehend', bewegung: 'liegen', standzeit: 5 },
+  schlafend: { haltung: 'stehend', bewegung: 'schlummern', standzeit: 5 },
+  laufend: { haltung: 'stehend', bewegung: 'gehen', standzeit: 0 },
+  fliegend: { haltung: 'fliegend', bewegung: 'fliegen', standzeit: 0 },
+};
+
+/** Figur, Bewegung und Standbild-Zeit einer Pose; null für die Boxtür (keine Figur). */
+export function posenFigur(pose: Pose): PosenFigur | null {
+  return pose === 'boxtuer' ? null : POSEN[pose];
+}
+
+/** Morphs der Standbilder: Atmen und Stauchen wie in der Bewegung, aber ohne Blinzeln (keine halb geschlossenen Augen). */
+export const STANDBILD_MORPHS: Morphs = { ...ALLE_MORPHS, blinzeln: false };
+
+/** Feste Stellung des Standbilds einer Pose. */
+export function standStellung(f: Gliederfigur, p: PosenFigur): Stellung {
+  return stellung(f, p.bewegung, p.standzeit, STANDBILD_MORPHS);
+}
+
+/**
+ * Zeiten, an denen eine Bewegung für ihre Grenzen abgetastet wird: eine Schleife (Fressen 7 s, Gehen 2,2 s …), bei
+ * den ruhigen Bewegungen so lang, dass alle Schwingungen ihre Ausschläge erreichen.
+ */
+export function abtastZeiten(bewegung: Bewegung, schritt = 1 / 15): number[] {
+  const dauer: Partial<Record<Bewegung, number>> = { ruhe: 16.8, fressen: 14, liegen: 17, schlummern: 17, gehen: 2.2, fluegel: 2.4, fliegen: 4.4, gleiten: 4.4 };
+  const bis = dauer[bewegung] ?? 12;
+  const zeiten: number[] = [];
+  for (let t = 0; t < bis; t += schritt) zeiten.push(t);
+  return zeiten;
+}
+
+/**
+ * Weltausschnitt, den die Figur in einer Bewegung braucht (Grenzen aller abgetasteten Bilder, dazu die Stellungen in
+ * `auch`, etwa das Standbild). Wer die Figur Bild für Bild in diesen Ausschnitt zeichnet, hat einen festen Bodenpunkt.
+ */
+export function bewegungsGrenzen(figur: Papierfigur, bewegung: Bewegung, auch: readonly Loesung[] = []): Rechteck {
+  const f = figur.glieder;
+  const loesungen = abtastZeiten(bewegung).map((t) => loese(f, stellung(f, bewegung, t)));
+  return figurGrenzen(figur, [...loesungen, ...auch]);
+}

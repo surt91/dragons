@@ -229,3 +229,78 @@ HAENDLERHOF = {
     "plaetze": [(1010, 815, 1.0), (1420, 668, 0.9), (1860, 830, 1.0), (2190, 672, 0.9)],
     "haendlerin": (520, 870, 410),
 }
+
+
+# ---------------------------------------------------------------- Bruthaus als Panorama mit Kinderstube (2026-11-13)
+# Neuaufbau (Arbeitspaket 4, Spieltest-Befund 14): links der Brutbereich wie bisher (Eierkiste, Wandbord, Feuerbecken,
+# Thermometer, Nester, Pult), rechts die eingerichtete Kinderstube; man scrollt hinüber wie im Stall. Drachenmaß:
+# 1 E ≈ 1 cm, Weltmaßstab 1,5, ein Mensch ist vorn (y 870) 260 px hoch. Hohe Kamera (Nester von oben): Horizont
+# y −100, Bühnenpixel je Meter in der Tiefe der Fußlinie y:
+#     px_je_meter(y) = MENSCH_BRUT / 1,75 · (y − HORIZONT) / (BEZUG − HORIZONT)
+# An der Rückwand (y 540) ≈ 98 px/m, vorn ≈ 149 px/m. Größtes Tier, das hinaus muss: erwachsener Glutdrache der
+# Raumklasse `brut` (900 × 555 px vorn, an der Rückwand ≈ 366 px hoch); das Tor der Kinderstube ist ≈ 4,6 m hoch.
+MENSCH_BRUT = 260
+BRUTHAUS_PANORAMA = {
+    "breite": 2900,
+    "horizont": -100, "bezug": 870,
+    "rueckwand": 540,                    # Fuß der Rückwand
+    "decke": 40,                         # Unterkante der Balkenlage bzw. des Gewölbes
+    # Brutbereich (x 0–1600)
+    "bord": (190, 412, 410, 428),        # Wandbord der Schierlampe, ≈ 1,2 m über dem Boden
+    "eierkiste": (110, 760, 440, 870),   # Kiste für ungebrütete Eier, ≈ 0,7 m, oben offen mit Stroh
+    "feuerbecken": (655, 525, 945, 625), # gemauertes Feuerbecken, ≈ 0,9 m hoch, 2,6 m breit, nur Glut
+    "thermometer": (990, 330, 1050, 500),  # freie Wandstelle für das Thermometer (setzt die App)
+    "pult": (1300, 690, 1500, 862),      # Stehpult des Paarungsbuchs, ≈ 1,2 m
+    "grenze": 1640,                      # niedriger Zaun zwischen Brutbereich und Kinderstube
+    # Kinderstube (x 1650–2900)
+    "tor": (1760, 90, 2150, 540),        # Drachentor in der Rückwand, geschlossen: 390 × 450 px ≈ 4,0 × 4,6 m
+    "kletterbalken": (2230, 430, 2620, 610),
+    "strohlager": (2560, 600, 2890, 680),   # Strohlager ≈ 0,6 m
+    "lampe": (2420, 120, 2480, 230),     # warme Laterne am Balken
+    "spielzeug": (1880, 690, 1960, 760), # Ball
+    # Anker der Jungtiere und des Schilds (gleich in daten/bruthaus.ts)
+    "kinderstube_plaetze": [(2120, 790, 0.92), (2460, 870, 1.0)],
+    "kinderstube_schild": (2430, 330),
+}
+
+
+def brut_px_je_meter(y: float, bh: dict = BRUTHAUS_PANORAMA) -> float:
+    """Bühnenpixel je Meter in der Tiefe der Fußlinie y (Bruthaus-Panorama)."""
+    return MENSCH_BRUT / 1.75 * (y - bh["horizont"]) / (bh["bezug"] - bh["horizont"])
+
+
+# ---------------------------------------------------------------- Stadt, Abschnitt Drachenhändler (2026-11-13)
+# Teilneubau (Maßstabs-Durchsicht): Scheune und Gehege des Drachenhändlers (x 0–760) in Drachenmaß, der Rest der Stadt
+# umgezeichnet (umzeichnen.py, Fassung c). Menschenmaß der Stadt: Menschen 165–180 px bei y 650–712, Horizont y −175:
+#     px_je_meter(y) = (y − HORIZONT) / 8,75      (an der Scheune y 612 ≈ 90 px/m, am vorderen Zaun y 848 ≈ 117 px/m)
+# Drachen, die durch Scheune und Gehege in den Händlerhof gehen: aufrechter Wyvern ≈ 3,85 m.
+STADT_HAENDLER = {
+    "horizont": -175,
+    "basis": "c-s3",                     # Stem der umgezeichneten Stadt (roh/papier/umzeichnen/stadt/stadt/)
+    "ausschnitt": 993,                   # Arbeitsausschnitt x 0–993 (→ 1024 × 928)
+    "naht": 745,                         # dort wird der neue Abschnitt in die umgezeichnete Stadt geblendet
+    "boden": 612,                        # Fuß der Scheune
+    "scheune": (30, 140, 700, 612),      # Giebelwand, Traufe bei y 140, Giebel über den Bildrand
+    "tor": (175, 195, 545, 612),         # offenes Tor, Inneres im Halbschatten: 370 × 417 px ≈ 4,1 × 4,6 m
+    "zaun_vorn": (0, 480, 848),          # Gehegezaun vorn von x 0 bis 480 bei y 848, ≈ 2,3 m
+    "zaun_seite": ((480, 848), (705, 640)),
+}
+
+
+def stadt_px_je_meter(y: float, st: dict = STADT_HAENDLER) -> float:
+    return (y - st["horizont"]) / 8.75
+
+
+# gemessen an den gewählten Bildern (Bühnenpixel, 2902 × 900) – dieselben Werte stehen in daten/bruthaus.ts
+BRUTHAUS_GEMESSEN = {
+    1: {"bild": "bruthaus/bruthaus-panorama-1", "bord": (330, 416), "kiste": (122, 690, 538, 870),
+        "becken": (665, 505, 950, 632), "pult": (1455, 645, 1665, 872), "thermometer": 1080,
+        "nester": [(760, 800), (1110, 800)], "kinderstube": [(2120, 790, 0.92)]},
+    2: {"bild": "bruthaus/bruthaus-panorama-2", "bord": (315, 415), "kiste": (122, 705, 505, 870),
+        "becken": (668, 505, 955, 628), "pult": (1458, 655, 1660, 872), "thermometer": 1110,
+        "nester": [(720, 790), (1060, 790), (890, 878), (1230, 878)], "kinderstube": [(2120, 790, 0.92)]},
+    3: {"bild": "bruthaus/bruthaus-panorama-3", "bord": (324, 416), "kiste": (120, 678, 512, 842),
+        "becken": (680, 508, 965, 632), "pult": (1468, 655, 1665, 862), "thermometer": 1148,
+        "nester": [(680, 790), (960, 790), (1240, 790), (820, 878), (1100, 878), (1380, 878)],
+        "kinderstube": [(2120, 790, 0.92), (2460, 870, 1.0)]},
+}

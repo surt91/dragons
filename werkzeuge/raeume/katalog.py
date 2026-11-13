@@ -820,3 +820,63 @@ assert _HOF_KOPPEL_INNEN != _HOF_KOPPEL
 _add("haendlerhof-koppel-innen", Bild(
     "haendlerhof/haendlerhof-koppel", _SKIZZE + _HOF_KOPPEL_INNEN + _STIL_AUSSEN, breite=2688, hoehe=928,
     referenzen=["skizze-haendlerhof-koppel-innen"], seeds=[3, 4, 5, 6, 7, 8, 9, 10], diff_max=999))
+
+# Bruthaus als Panorama mit Kinderstube (Neuaufbau 2026-11-13, Arbeitspaket 4; layout.BRUTHAUS_PANORAMA, Skizze
+# skizze-bruthaus-panorama-<stufe>): links der Brutbereich, rechts hinter einem niedrigen Zaun die Kinderstube, je
+# Stufe reicher eingerichtet. Innenraum: Stil-Satz der Papierbühne. Nester, Eier, Flammen, Thermometer und Schierlampe
+# setzt die App; der Boden bleibt dort leer. Das Tor ist geschlossen und hell (keine schwarze Öffnung).
+_BRUT_PANORAMA = (
+    "a wide panoramic view of the interior of {raum}, seen frontally like a theatre stage, the floor covered with clean "
+    "pale straw. On the left the hatching area: a low open wooden crate filled with straw at the front left, an empty "
+    "small wooden shelf on the back wall, a raised round stone fire basin with dark coals and no flames in the middle "
+    "at the back, an empty stretch of wall to the right of it, and a wooden standing lectern with a closed leather "
+    "book at the front right of the hatching area. The middle of the floor is open and empty. A low wooden rail fence "
+    "runs from the front to the back wall and separates the nursery pen on the right: a huge closed double door of "
+    "wooden planks {tor} in the back wall, a climbing beam resting on two wooden trestles, a bed of straw against the "
+    "back wall on the far right, a red ball lying on the straw floor and a warm lantern hanging from a beam{mehr}. "
+    "Completely empty of animals: no animals, no eggs, no nests, no people, no flames, no signs, no lettering.")
+_BRUT_STUFEN = {
+    1: dict(raum="a simple wooden hatching shed with rough vertical plank walls and timber ceiling beams",
+            tor="with diagonal braces", mehr=""),
+    2: dict(raum="a well-kept hatching house with walls of warm red brick between heavy oak posts and timber ceiling "
+                 "beams", tor="with diagonal braces",
+            mehr=", a wooden ramp leading up to the climbing beam, a rope ring, a woollen blanket on the straw bed and "
+                 "a few wooden blocks on the floor"),
+    3: dict(raum="a grand hatching vault of pale dressed stone with shallow arched niches along the wall",
+            tor="under a round stone arch",
+            mehr=", a wooden ramp leading up to the climbing beam, a small wooden platform beside it, a rope ring, a "
+                 "woollen blanket and two cushions on the straw bed, a woven rug on the floor, a few wooden blocks and "
+                 "a second lantern on the far right"),
+}
+for _s, _w in _BRUT_STUFEN.items():
+    ZIELE[f"bruthaus/bruthaus-panorama-{_s}"] = ("panorama", 0)
+    _add(f"bruthaus-panorama-{_s}", Bild(
+        f"bruthaus/bruthaus-panorama-{_s}", _SKIZZE + _BRUT_PANORAMA.format(**_w) + " " + _STIL_INNEN,
+        breite=2992, hoehe=928, referenzen=[f"skizze-bruthaus-panorama-{_s}"], seeds=[3, 4, 5, 6, 7, 8], diff_max=999))
+# v2 (Druckbild ohne Bühne): Mit dem Bühnen-Satz (_STIL_INNEN) malte das Modell den Neuaufbau als Papiermodell mit
+# weißem Rand (s6, s7) und fast weiße Wände (Helligkeit 185–197). Wie Fassung c der Außenbilder: nur das Druckbild,
+# Farben benannt – hier die eines Innenraums (keine Wiesen und kein Himmel, die ziehen Inhalte).
+_STIL_INNEN_DRUCK = SATZ["aussen"].replace(
+    "meadows in fresh light green, trees in soft greens, earth and paths in warm ochre, roofs, walls and wood in their "
+    "natural colours, the sky a very pale blue wash",
+    "wood in warm honey and walnut browns, brick in warm brick red, stone in warm grey and pale ochre, straw in pale "
+    "golden yellow, iron in grey")
+assert _STIL_INNEN_DRUCK != SATZ["aussen"]
+for _s, _w in _BRUT_STUFEN.items():
+    _add(f"bruthaus-druck-{_s}", Bild(
+        f"bruthaus/bruthaus-panorama-{_s}", _SKIZZE + _BRUT_PANORAMA.format(**_w) + " " + _STIL_INNEN_DRUCK,
+        breite=2992, hoehe=928, referenzen=[f"skizze-bruthaus-panorama-{_s}"], seeds=[3, 4, 5, 6, 7, 8], diff_max=999))
+# v3 für Stufe 2 und 3: Wandfarbe nachgestimmt. Ziegel in „warm red“ gab Helligkeit 152–162 und Sättigung 108–130
+# (Box ≈ 184 / 69), der helle Stein blieb ungetöntes Papierweiß (Helligkeit 202–207).
+_BRUT_TON = {
+    2: dict(_BRUT_STUFEN[2], raum="a well-kept hatching house with walls of pale, weathered, softly faded brick "
+                                  "between heavy oak posts and timber ceiling beams"),
+    3: dict(_BRUT_STUFEN[3], raum="a grand hatching vault of dressed stone in warm sandy ochre and light grey tones "
+                                  "with shallow arched niches along the wall"),
+}
+_STIL_INNEN_TON = _STIL_INNEN_DRUCK.replace("brick in warm brick red", "brick in pale faded terracotta").replace(
+    "stone in warm grey and pale ochre", "stone in warm sandy ochre and light grey")
+for _s, _w in _BRUT_TON.items():
+    _add(f"bruthaus-ton-{_s}", Bild(
+        f"bruthaus/bruthaus-panorama-{_s}", _SKIZZE + _BRUT_PANORAMA.format(**_w) + " " + _STIL_INNEN_TON,
+        breite=2992, hoehe=928, referenzen=[f"skizze-bruthaus-panorama-{_s}"], seeds=[3, 4, 5, 6, 7, 8], diff_max=999))

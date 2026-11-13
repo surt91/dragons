@@ -7,7 +7,7 @@ Anker, die mit „@“ beginnen, sind freie Positionen mit eigenem x, y, masssta
 
 from __future__ import annotations
 
-from layout import STALL_FRONT_GEMESSEN, drachen_massstab
+from layout import BRUTHAUS_GEMESSEN, STALL_FRONT_GEMESSEN, drachen_massstab
 
 # Art der Spike-Drachen (assets/drachen) für den Darstellungsmaßstab der Nahräume (layout.drachen_massstab)
 _ART = {"aschherz": "glutdrache", "funkenfeder": "funkendrache", "moosschwinge": "wyvern", "steinklaue": "lindwurm",
@@ -164,6 +164,10 @@ for _s, _n, _feuer in ((1, 2, "flammen"), (2, 4, "flammen"), (3, 6, "flammen")):
         if _i < _n:                       # ein Nest hält ein Ei oder einen Schlüpfling
             _b[f"ei-{_i}"] = {"ei": _SCHALEN[_i - 1]}
     _b[f"schluepfling-{_n}"] = {"drache": "glutfunke", "faktor": round(drachen_massstab("brut", "glutdrache") * 0.4, 4)}
+    # Kinderstube (Panorama, 2026-11-13): erwachsene Glutdrachen – das größte Jungtier, das hier aufwächst
+    for _k, (_x, _y, _t) in enumerate(BRUTHAUS_GEMESSEN[_s]["kinderstube"], start=1):
+        _b[f"kinderstube-{_k}"] = {"drache": "referenz-glutdrache", "faktor": round(drachen_massstab("brut", "glutdrache"), 4),
+                                   "spiegeln": _k == 2}
     VOLL[f"bruthaus-{_s}-voll"] = {"raum": "bruthaus", "hg": str(_s), "belegung": _b,
                                    "titel": f"Bruthaus Stufe {_s} – Worst Case: {_n} Nester mit Eiern, Schlüpfling, "
                                             "Schierlampe, Feuer stark",

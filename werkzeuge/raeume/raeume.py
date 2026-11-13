@@ -18,7 +18,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from bausteine import EXPORT  # noqa: E402
-from layout import HAENDLERHOF_KOPPEL, MENSCH, STALL_FRONT_GEMESSEN, STALL_FRONT_MASSE, stall_front_anker  # noqa: E402
+from layout import BRUTHAUS_GEMESSEN, HAENDLERHOF_KOPPEL, MENSCH, STALL_FRONT_GEMESSEN, STALL_FRONT_MASSE, stall_front_anker  # noqa: E402
 
 WELT = {
     "einheit": "Welteinheit (E) des Drachen-Renderers (rendereBild: massstab = Pixel je E)",
@@ -544,29 +544,33 @@ def _bruthaus_hg(stufe: int, herd: tuple[int, int], tisch: tuple[int, int], feue
                  "aktion": "hof"}]}
 
 
-# Hintergründe der App (aus den Platzhalter-Skizzen gemalt) mit den Ankern aus packages/app/src/raeume/daten/bruthaus.ts
-_APP_NESTER = {1: [(640, 790), (960, 790)], 2: [(560, 742), (1040, 742), (720, 870), (900, 870)],
-               3: [(560, 745), (800, 745), (1040, 745), (620, 872), (860, 872), (1100, 872)]}
-_APP_HERD = {1: 565, 2: 572, 3: 535}
-_APP_LAMPE = {1: 432, 2: 452, 3: 422}
-
-
+# Hintergründe der App: Panorama mit Kinderstube (Neuaufbau 2026-11-13) mit den Ankern aus daten/bruthaus.ts
+# (layout.BRUTHAUS_GEMESSEN)
 def _bruthaus_app_hg(stufe: int) -> dict:
-    a = {"feuer": {"x": 800, "y": _APP_HERD[stufe], "massstab": 1.0, "ebene": 2, "art": "requisite",
+    g = BRUTHAUS_GEMESSEN[stufe]
+    b0, b1, b2, _ = g["becken"]
+    k0, k1, k2, _ = g["kiste"]
+    a = {"feuer": {"x": round((b0 + b2) / 2), "y": b1 + 32, "massstab": 1.0, "ebene": 2, "art": "requisite",
                    "requisite": "flammen", "flaeche": "herd"},
-         "thermometer": {"x": 1018, "y": 532, "massstab": 1.0, "ebene": 1, "art": "requisite",
-                         "requisite": "thermometer-gemalt", "flaeche": "wand"},
-         "schierlampe": {"x": 290, "y": _APP_LAMPE[stufe], "massstab": round(175 / 150, 3), "ebene": 1,
+         "thermometer": {"x": g["thermometer"], "y": 505, "massstab": round(200 / 296, 3), "ebene": 1,
+                         "art": "requisite", "requisite": "thermometer-gemalt", "flaeche": "wand"},
+         "schierlampe": {"x": g["bord"][0], "y": g["bord"][1], "massstab": round(120 / 150, 3), "ebene": 1,
                          "art": "geraet", "requisite": "schierlampe", "flaeche": "tisch"}}
-    for i, (x, y) in enumerate(_APP_NESTER[stufe], start=1):
+    for i, (x, y) in enumerate(g["nester"], start=1):
         a[f"nest-{i}"] = {"x": x, "y": y, "massstab": round(170 / 220, 3), "ebene": 2, "art": "requisite",
                           "requisite": "nest", "nest": i}
-    for i, x in enumerate((172, 240, 308, 376), start=1):
-        a[f"lager-{i}"] = {"x": x, "y": 738, "massstab": 1.5, "ebene": 2, "art": "ei"}
-    return {"bild": f"bruthaus/app-bruthaus-{stufe}", "name": ["Brutschuppen", "Bruthaus", "Brutgewölbe"][stufe - 1],
-            "weltmassstab": 1.5, "drachen": "brut", "bezug": "App: Eier 1,5 px/E, Schlüpflinge Raumklasse brut",
+    for i in range(4):
+        a[f"lager-{i + 1}"] = {"x": round(k0 + (k2 - k0) * (0.2 + 0.2 * i)), "y": k1 + 45, "massstab": 1.5,
+                               "ebene": 2, "art": "ei"}
+    for i, (x, y, t) in enumerate(g["kinderstube"], start=1):
+        a[f"kinderstube-{i}"] = {"x": x, "y": y, "massstab": t, "ebene": 2, "art": "drache"}
+    return {"bild": g["bild"], "name": ["Brutschuppen", "Bruthaus", "Brutgewölbe"][stufe - 1],
+            "breite": 2902, "weltmassstab": 1.5, "drachen": "brut",
+            "bezug": "Drachenmaß: Mensch vorn 260 px, Rückwand ≈ 98 px/m (layout.BRUTHAUS_PANORAMA)",
             "anker": a, "masken": [],
-            "hotspots": [{"id": "ausgang", "punkte": rechteck(0, 880, 1600, 900), "text": "Hinaus auf den Hof",
+            "hotspots": [{"id": "kinderstube", "punkte": rechteck(1700, 60, 2902, 878), "text": "Kinderstube",
+                          "aktion": "kinderstube"},
+                         {"id": "ausgang", "punkte": rechteck(0, 880, 2902, 900), "text": "Hinaus auf den Hof",
                           "aktion": "hof"}]}
 
 
@@ -585,7 +589,7 @@ RAEUME["bruthaus"] = {
     "licht": LICHT["bruthaus"],
     "hintergruende": {str(s): _bruthaus_app_hg(s) for s in (1, 2, 3)},
     "requisiten": {k: REQUISITEN[k] for k in ("nest", "flammen", "thermometer-gemalt", "schierlampe")},
-    "hinweise": ["Hintergründe und Anker der App (app-bruthaus-<stufe>); das Feuer steht in der gemalten Feuerstelle.",
+    "hinweise": ["Panorama 2902 px mit Kinderstube rechts (bruthaus-panorama-<stufe>); das Feuer steht im gemalten Feuerbecken.",
                  "ei-* und schluepfling-* hängen an den Nestern (aus Nestgröße berechnet)."],
 }
 

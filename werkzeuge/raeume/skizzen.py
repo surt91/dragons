@@ -380,8 +380,133 @@ def _haendlerhof_koppel(innen: bool = False) -> tuple[tuple[int, int], list, tup
     return _erzeugungsgroesse(B), f, (B, H)
 
 
+ZIEGEL, ZIEGEL_FUGE, STROH_HELL, DECKE, KISSEN, TEPPICH, BALL = (190, 140, 115), (160, 112, 90), (218, 196, 140), \
+    (150, 160, 178), (186, 120, 104), (178, 140, 112), (184, 96, 76)
+
+
+def _bruthaus_panorama(stufe: int) -> tuple[tuple[int, int], list, tuple[int, int]]:
+    """Bruthaus als Panorama (layout.BRUTHAUS_PANORAMA): links der Brutbereich, rechts die Kinderstube hinter einem
+    niedrigen Zaun, mit Drachentor (geschlossen, hell – keine schwarze Öffnung), Kletterbalken, Strohlager, Ball und
+    warmer Laterne. Stufe 1 Holz, 2 Ziegel mit Fachwerkständern, 3 heller Stein mit Bögen; je Stufe ist die Kinderstube
+    reicher eingerichtet. Boden und Nester bleiben leer (Nester, Eier, Feuer, Thermometer, Schierlampe setzt die App)."""
+    from layout import BRUTHAUS_PANORAMA as BH, brut_px_je_meter  # noqa: PLC0415
+    B, H = BH["breite"], 900
+    w, d = BH["rueckwand"], BH["decke"]
+    holz, ziegel, stein = stufe == 1, stufe == 2, stufe == 3
+    f: list = [(HOLZ_HELL if holz else (ZIEGEL if ziegel else STEIN), [(0, 0), (B, 0), (B, w), (0, w)])]
+    if holz:      # senkrechte Bretter
+        for x in range(0, B, 52):
+            f.append((HOLZ, [(x, d), (x + 4, d), (x + 4, w), (x, w)]))
+    if ziegel:    # Ziegelfugen und Fachwerkständer
+        for y in range(d + 30, w, 34):
+            f.append((ZIEGEL_FUGE, [(0, y), (B, y), (B, y + 3), (0, y + 3)]))
+        for x in range(0, B, 540):
+            f.append((HOLZ_DUNKEL, [(x, d), (x + 34, d), (x + 34, w), (x, w)]))
+    if stein:     # Quaderfugen und flache Bögen
+        for y in range(d + 40, w, 58):
+            f.append((STEIN_DUNKEL, [(0, y), (B, y), (B, y + 3), (0, y + 3)]))
+        for x0 in (40, 600, 1180):
+            x1 = x0 + 480
+            m, r = (x0 + x1) / 2, (x1 - x0) / 2
+            bogen = [(m + r * math.cos(a / 24 * math.pi), 300 - 200 * math.sin(a / 24 * math.pi)) for a in range(25)]
+            f.append((STEIN_DUNKEL, [(x1, w), (x1, 300), *bogen, (x0, 300), (x0, w), (x0 + 10, w),
+                                     (x0 + 10, 300), *[(m + (p[0] - m) * 0.96, p[1] + 10) for p in bogen][::-1],
+                                     (x1 - 10, 300), (x1 - 10, w)]))
+    # Balkenlage bzw. Gewölbeband
+    f.append((STEIN_DUNKEL if stein else HOLZ_DUNKEL, [(0, 0), (B, 0), (B, d), (0, d)]))
+    if not stein:
+        for x in range(60, B, 420):
+            f.append((HOLZ_DUNKEL, [(x - 12, 0), (x + 40, 0), (x + 30, d + 16), (x - 2, d + 16)]))
+    # Strohboden (hell)
+    f.append((STROH_HELL, [(0, w), (B, w), (B, H), (0, H)]))
+    # --- Brutbereich: Wandbord, Eierkiste, Feuerbecken, Pult
+    x0, y0, x1, y1 = BH["bord"]
+    f.append((HOLZ_DUNKEL, [(x0, y0), (x1, y0), (x1, y1), (x0, y1)]))
+    for x in (x0 + 30, x1 - 40):
+        f.append((HOLZ_DUNKEL, [(x, y1), (x + 10, y1), (x + 10, y1 + 34), (x, y1 + 34)]))
+    x0, y0, x1, y1 = BH["eierkiste"]
+    f.append((HOLZ, [(x0 + 24, y0 - 28), (x1 - 24, y0 - 28), (x1, y0), (x0, y0)]))       # Oberseite (offen)
+    f.append((STROH, [(x0 + 34, y0 - 22), (x1 - 34, y0 - 22), (x1 - 12, y0 - 4), (x0 + 12, y0 - 4)]))
+    f.append((HOLZ, [(x0, y0), (x1, y0), (x1, y1), (x0, y1)]))
+    for y in (y0 + 36, y0 + 72):
+        f.append((HOLZ_DUNKEL, [(x0, y), (x1, y), (x1, y + 4), (x0, y + 4)]))
+    x0, y0, x1, y1 = BH["feuerbecken"]
+    f.append((STEIN if not stein else STEIN_DUNKEL, [(x0, y0 + 22), (x1, y0 + 22), (x1 - 8, y1), (x0 + 8, y1)]))
+    f.append(((120, 92, 78), [(x0 + 14, y0), (x1 - 14, y0), (x1, y0 + 22), (x0, y0 + 22)]))   # Glut (gedämpft)
+    x0, y0, x1, y1 = BH["pult"]
+    f.append((HOLZ, [(x0 + 30, y0 + 30), (x1 - 30, y0 + 30), (x1 - 30, y1), (x0 + 30, y1)]))
+    f.append((HOLZ_DUNKEL, [(x0, y0 + 10), (x1, y0 - 10), (x1, y0 + 30), (x0, y0 + 40)]))     # schräge Platte
+    f.append(((130, 70, 52), [(x0 + 50, y0 - 4), (x1 - 60, y0 - 18), (x1 - 60, y0 + 8), (x0 + 50, y0 + 22)]))  # Buch
+    # --- Grenze: niedriger Zaun (≈ 1 m), schräg von vorn (x grenze − 90) bis an die Rückwand (x grenze + 70)
+    gx = BH["grenze"]
+    def zaun_x(y: float) -> float:
+        return gx - 90 + 160 * (900 - y) / (900 - w)
+    for y in (900, 800, 712, 636, 572):
+        x, h = zaun_x(y), brut_px_je_meter(y)
+        f.append((HOLZ_DUNKEL, [(x - 11, y - h), (x + 11, y - h), (x + 11, y), (x - 11, y)]))
+    for anteil in (0.45, 0.95):
+        ya, yb = 900, 572
+        f.append((HOLZ, [(zaun_x(ya), ya - brut_px_je_meter(ya) * anteil),
+                         (zaun_x(yb), yb - brut_px_je_meter(yb) * anteil),
+                         (zaun_x(yb), yb - brut_px_je_meter(yb) * anteil + 12),
+                         (zaun_x(ya), ya - brut_px_je_meter(ya) * anteil + 18)]))
+    # --- Kinderstube: Tor, Kletterbalken, Strohlager, Spielzeug, Laterne
+    x0, y0, x1, y1 = BH["tor"]
+    if stein:
+        m, r = (x0 + x1) / 2, (x1 - x0) / 2
+        bogen = [(m + (r + 30) * math.cos(a / 24 * math.pi), y0 + 90 - 120 * math.sin(a / 24 * math.pi)) for a in range(25)]
+        f.append((STEIN_DUNKEL, [(x1 + 30, y1), (x1 + 30, y0 + 90), *bogen, (x0 - 30, y0 + 90), (x0 - 30, y1)]))
+    else:
+        f.append((HOLZ_DUNKEL, [(x0 - 28, y0 - 28), (x1 + 28, y0 - 28), (x1 + 28, y1), (x0 - 28, y1)]))
+    tor_oben = y0 + (60 if stein else 0)
+    f.append((HOLZ_HELL, [(x0, tor_oben), (x1, tor_oben), (x1, y1), (x0, y1)]))
+    for x in range(x0, x1, 44):
+        f.append((HOLZ, [(x, tor_oben), (x + 4, tor_oben), (x + 4, y1), (x, y1)]))
+    m = (x0 + x1) // 2
+    f.append((HOLZ_DUNKEL, [(m - 4, tor_oben), (m + 4, tor_oben), (m + 4, y1), (m - 4, y1)]))
+    for y in (tor_oben + 70, y1 - 90):
+        f.append((HOLZ_DUNKEL, [(x0, y), (x1, y), (x1, y + 16), (x0, y + 16)]))
+    for (a0, a1) in ((x0, m), (m, x1)):
+        f.append((HOLZ_DUNKEL, [(a0 + 6, y1 - 90), (a0 + 26, y1 - 90), (a1 - 6, tor_oben + 86), (a1 - 26, tor_oben + 86)]))
+    x0, y0, x1, y1 = BH["kletterbalken"]
+    for x in (x0 + 20, x1 - 20):   # zwei Böcke
+        f.append((HOLZ_DUNKEL, [(x - 40, y1), (x - 26, y1), (x + 6, y0 + 10), (x - 6, y0 + 10)]))
+        f.append((HOLZ_DUNKEL, [(x + 26, y1), (x + 40, y1), (x + 6, y0 + 10), (x - 6, y0 + 10)]))
+    f.append((HOLZ, [(x0 - 20, y0), (x1 + 20, y0), (x1 + 20, y0 + 26), (x0 - 20, y0 + 26)]))   # Balken
+    if stufe >= 2:   # Rampe vom Boden auf den Balken
+        f.append((HOLZ_HELL, [(x0 - 150, y1 + 60), (x0 - 100, y1 + 70), (x0 + 60, y0 + 26), (x0 + 20, y0 + 20)]))
+        f.append((DECKE, [(x0 + 150, y1 - 60), (x0 + 220, y1 - 60), (x0 + 220, y1 - 20), (x0 + 150, y1 - 20)]))  # Seilring
+    if stufe >= 3:   # Plattform am rechten Bock
+        f.append((HOLZ, [(x1 - 90, y0 - 70), (x1 + 50, y0 - 70), (x1 + 50, y0 - 50), (x1 - 90, y0 - 50)]))
+        for x in (x1 - 80, x1 + 40):
+            f.append((HOLZ_DUNKEL, [(x, y0 - 50), (x + 10, y0 - 50), (x + 10, y1), (x, y1)]))
+    x0, y0, x1, y1 = BH["strohlager"]
+    f.append((STROH, [(x0, y1), (x0 + 40, y0 + 10), (x0 + 160, y0 - 8), (x1 - 40, y0), (x1, y1 - 10), (x1, y1)]))
+    if stufe >= 2:   # Decke auf dem Stroh
+        f.append((DECKE, [(x0 + 70, y0 + 20), (x1 - 80, y0 + 14), (x1 - 50, y1 - 16), (x0 + 50, y1 - 10)]))
+    if stufe >= 3:   # Kissen
+        for k in range(2):
+            f.append((KISSEN, [(x0 + 100 + 110 * k, y0 + 6), (x0 + 190 + 110 * k, y0), (x0 + 196 + 110 * k, y0 + 40),
+                               (x0 + 96 + 110 * k, y0 + 44)]))
+        f.append((TEPPICH, [(1900, 720), (2700, 720), (2760, 830), (1860, 830)]))
+    x0, y0, x1, y1 = BH["spielzeug"]
+    m, r = ((x0 + x1) / 2, (y0 + y1) / 2), (x1 - x0) / 2
+    f.append((BALL, [(m[0] + r * math.cos(a / 12 * math.pi), m[1] + r * math.sin(a / 12 * math.pi)) for a in range(24)]))
+    if stufe >= 2:   # Holzklötze
+        f.append((HOLZ_HELL, [(2020, 770), (2070, 770), (2070, 810), (2020, 810)]))
+        f.append((HOLZ, [(2075, 780), (2115, 780), (2115, 812), (2075, 812)]))
+    lampen = [BH["lampe"]] + ([(2820, 130, 2870, 220)] if stufe >= 3 else [])
+    for x0, y0, x1, y1 in lampen:
+        mx = (x0 + x1) / 2
+        f.append((EISEN, [(mx - 2, d), (mx + 2, d), (mx + 2, y0), (mx - 2, y0)]))
+        f.append((LATERNE, [(x0, y0 + 14), (x1, y0 + 14), (x1, y1), (x0, y1)]))
+        f.append((EISEN, [(x0 - 4, y0), (x1 + 4, y0), (x1 + 4, y0 + 14), (x0 - 4, y0 + 14)]))
+    return _erzeugungsgroesse(B), f, (B, H)
+
+
 for _s in (1, 2, 3):
     SKIZZEN[f"stall-front-{_s}"] = _stall_front(_s)
+    SKIZZEN[f"bruthaus-panorama-{_s}"] = _bruthaus_panorama(_s)
 SKIZZEN["haendlerhof-drachenmass"] = _haendlerhof_drachenmass()
 SKIZZEN["haendlerhof-koppel"] = _haendlerhof_koppel()
 SKIZZEN["haendlerhof-koppel-innen"] = _haendlerhof_koppel(innen=True)
@@ -395,6 +520,56 @@ SKIZZEN["stall-breit-3-offen"] = _stall_breit(3, boxen=4, tueren=False)
 SKIZZEN["haendlerhof"] = _haendlerhof()
 
 
+def _stadt_haendler() -> tuple[tuple[int, int], list, tuple[int, int], Image.Image] | None:
+    """Stadt, Abschnitt Drachenhändler in Drachenmaß (layout.STADT_HAENDLER): Blockout über der umgezeichneten Stadt
+    (Ausschnitt x 0–993), damit der umgezeichnete Rest als Stilvorbild im selben Bild steht. Fehlt die Umzeichnung,
+    entfällt die Skizze."""
+    from layout import STADT_HAENDLER as ST, stadt_px_je_meter  # noqa: PLC0415
+    basis = PAPIER / "umzeichnen" / "stadt" / "stadt" / f"{ST['basis']}.webp"
+    if not basis.exists():
+        return None
+    B, H = ST["ausschnitt"], 900
+    grund = Image.open(basis).convert("RGB").crop((0, 0, B, H))
+    f: list = []
+    boden = ST["boden"]
+    x0, y0, x1, y1 = ST["scheune"]
+    f.append((SAND, [(0, boden), (720, boden), (720, 870), (0, 870)]))       # Gehegeboden
+    f.append((SCHEUNE, [(x0, y0), (x1, y0), (x1, y1), (x0, y1)]))
+    for x in range(x0, x1, 40):
+        f.append((SCHEUNE_FUGE, [(x, y0 - 40), (x + 4, y0 - 40), (x + 4, y1), (x, y1)]))
+    m = (x0 + x1) / 2
+    f.append((SCHEUNE, [(x0, y0), (m, -60), (x1, y0)]))                        # Giebel über den Bildrand
+    f.append((DACH, [(x0 - 30, y0 + 10), (m, -90), (m, -50), (x0 + 10, y0 + 20)]))
+    f.append((DACH, [(x1 + 30, y0 + 10), (m, -90), (m, -50), (x1 - 10, y0 + 20)]))
+    tx0, ty0, tx1, ty1 = ST["tor"]
+    f.append((HOLZ_DUNKEL, [(tx0 - 26, ty0 - 26), (tx1 + 26, ty0 - 26), (tx1 + 26, ty1), (tx0 - 26, ty1)]))
+    f.append((INNEN, [(tx0, ty0), (tx1, ty0), (tx1, ty1), (tx0, ty1)]))
+    for x in range(tx0 + 30, tx1, 60):
+        f.append((INNEN_FUGE, [(x, ty0), (x + 4, ty0), (x + 4, ty1 - 70), (x, ty1 - 70)]))
+    f.append((INNEN_FUGE, [(tx0, ty0 + 120), (tx1, ty0 + 120), (tx1, ty0 + 138), (tx0, ty0 + 138)]))
+    f.append((STROH, [(tx0, ty1 - 70), (tx1, ty1 - 70), (tx1, ty1), (tx0, ty1)]))
+    # Gehegezaun ≈ 2,3 m aus Pfosten und drei Riegeln (durchsichtig)
+    zx0, zx1, zy = ST["zaun_vorn"]
+    (ax, ay), (bx, by) = ST["zaun_seite"]
+    def pfosten(x: float, y: float) -> None:
+        h = stadt_px_je_meter(y) * 2.3
+        f.append((HOLZ_DUNKEL, [(x - 13, y - h), (x + 13, y - h), (x + 13, y), (x - 13, y)]))
+    for x in range(zx0 + 20, zx1 + 1, 115):
+        pfosten(x, zy)
+    for k in range(1, 4):
+        pfosten(ax + (bx - ax) * k / 3, ay + (by - ay) * k / 3)
+    for anteil in (0.33, 0.66, 0.98):
+        hv, hb = stadt_px_je_meter(zy) * 2.3 * anteil, stadt_px_je_meter(by) * 2.3 * anteil
+        f.append((HOLZ, [(zx0, zy - hv), (ax, zy - hv), (ax, zy - hv + 16), (zx0, zy - hv + 16)]))
+        f.append((HOLZ, [(ax, ay - hv), (bx, by - hb), (bx, by - hb + 13), (ax, ay - hv + 16)]))
+    return _erzeugungsgroesse(B), f, (B, H), grund
+
+
+_STADT = _stadt_haendler()
+if _STADT:
+    SKIZZEN["stadt-haendler"] = _STADT
+
+
 def main() -> None:
     """Aufruf: skizzen.py [--nur=praefix,…] – ohne --nur alle Skizzen (ältere liegen außerdem als WebP in roh/)."""
     nur = next((a.split("=", 1)[1].split(",") for a in sys.argv if a.startswith("--nur=")), [])
@@ -403,11 +578,14 @@ def main() -> None:
         if nur and not any(name.startswith(p) for p in nur):
             continue
         flaeche_groesse = zeichnung[0] if zeichnung else groesse
-        bild = Image.new("RGB", flaeche_groesse, (0, 0, 0))
-        z = ImageDraw.Draw(bild)
+        # mit Grundbild (z. B. umgezeichnete Stadt): Flächen auf eigener Ebene weichzeichnen, das Grundbild bleibt scharf
+        ebene = Image.new("RGBA", flaeche_groesse, (0, 0, 0, 0 if len(zeichnung) > 1 else 255))
+        z = ImageDraw.Draw(ebene)
         for farbe, punkte in flaechen:
-            z.polygon(punkte, fill=farbe)
-        bild = bild.filter(ImageFilter.GaussianBlur(2))
+            z.polygon(punkte, fill=(*farbe, 255))
+        ebene = ebene.filter(ImageFilter.GaussianBlur(2))
+        grund = zeichnung[1].convert("RGBA") if len(zeichnung) > 1 else Image.new("RGBA", flaeche_groesse, (0, 0, 0, 255))
+        bild = Image.alpha_composite(grund, ebene).convert("RGB")
         if bild.size != groesse:
             bild = bild.resize(groesse, Image.LANCZOS)
         ziel = PAPIER / f"skizze-{name}.png"

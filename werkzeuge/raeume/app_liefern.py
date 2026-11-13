@@ -55,9 +55,10 @@ HINTERGRUENDE: dict[str, tuple[str, float]] = {
     # Boxansicht im Bruthaus und auf der Sonnenwiese (Bearbeitungen der Stall-Box, 2026-11-07)
     "box/box-nest": ("box/box-nest", 1.0),
     "box/box-wiese": ("box/box-wiese", 1.0),
-    "bruthaus/bruthaus-1": ("bruthaus/app-bruthaus-1", 1.0),
-    "bruthaus/bruthaus-2": ("bruthaus/app-bruthaus-2", 1.0),
-    "bruthaus/bruthaus-3": ("bruthaus/app-bruthaus-3", 1.0),
+    # Bruthaus als Panorama mit Kinderstube (Neuaufbau im Papierstil 2026-11-13, layout.BRUTHAUS_PANORAMA)
+    "bruthaus/bruthaus-1": ("bruthaus/bruthaus-panorama-1", 1.0),
+    "bruthaus/bruthaus-2": ("bruthaus/bruthaus-panorama-2", 1.0),
+    "bruthaus/bruthaus-3": ("bruthaus/bruthaus-panorama-3", 1.0),
 }
 
 # Flicken: Bearbeitung eines Ausschnitts (Export-Ziel, Ausschnitt im Hintergrund x0, y0, x1, y1), die nur innerhalb
@@ -265,6 +266,9 @@ def main() -> None:
         elif key in manifest:
             manifest[key].pop("schattenVersatz", None)
     for key in manifest:
+        # nur die gelieferten Schlüssel: Umgezeichnete Bilder (umzeichnen.py liefern) tragen ihre eigene Quelle
+        if nur and not any(key.startswith(p) for p in nur):
+            continue
         quelle = next((z for k, (z, _) in {**SPRITES, **HINTERGRUENDE}.items() if k == key), None)
         if quelle and quelle in manifest_export:
             manifest[key]["quelle"] = f"werkzeuge/raeume: {manifest_export[quelle]['quelle']}"

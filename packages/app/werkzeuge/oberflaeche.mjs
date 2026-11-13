@@ -99,8 +99,13 @@ const FENSTER = [
   // Formate: Bedienelemente auf der Bühne bleiben ganz sichtbar, nur das Raumbild wird beschnitten; die Leiste weicht
   ['64-uebersicht-1280', '?demo=ausgebaut#/hof', [1280, 720]],
   ['65-post-1280', '?demo=ausgebaut#/kontor?fenster=post', [1280, 720]],
-  ...['stall', 'stadt', 'haendlerhof', 'kontor', 'hof', 'labor', 'bruthaus', 'box/D3'].flatMap((raum) => [[1280, 720], [1920, 1080], [1280, 1024]]
-    .map(([b, h]) => [`7-${raum.replace("/D3", "")}-${b}x${h}`, `?demo=ausgebaut#/${raum}`, [b, h]])),
+  ...[['stall', 'stall'], ['stall-1', 'stall', '&stufen=stall:1'], ['stall-2', 'stall', '&stufen=stall:2'], ['stall-3', 'stall', '&stufen=stall:3'],
+    ['stadt', 'stadt'], ['haendlerhof', 'haendlerhof'], ['kontor', 'kontor'], ['hof', 'hof'], ['labor', 'labor'], ['bruthaus', 'bruthaus'],
+    ['bruthaus-kinderstube', 'bruthaus', '', 'demo=kinderstube'], ['box', 'box/D3']]
+    .flatMap(([name, raum, zusatz = '', demo = 'demo=ausgebaut']) => [[1280, 720], [1600, 900], [1920, 1080], [1280, 1024]]
+      .map(([b, h]) => [`7-${name}-${b}x${h}`, `?${demo}${zusatz}#/${raum}`, [b, h]])),
+  // Panoramen ans rechte Ende geblickt
+  ...['stall', 'stadt', 'haendlerhof', 'bruthaus'].map((raum) => [`7-${raum}-rechts-1600x900`, `?demo=ausgebaut#/${raum}?blick=1`, [1600, 900]]),
   ['7-haendlerin-1920x1080', '?demo=ausgebaut#/haendlerhof?fenster=haendler', [1920, 1080]],
 ];
 
@@ -215,8 +220,26 @@ const PRUEFEN = `(() => {
       }
     }
   }
+  // Bedienelemente der Bühne überdecken sich nicht (Raumtitel, Namensschilder, Rosetten, Beschriftungen, Pfeilspitzen)
+  const ueberdeckt = [];
+  if (flaeche) {
+    const teile = [...document.querySelectorAll('.raumbuehne :is(.raumtitel, .schild, .rosetten, .beschriftung, .platzhalter-schild)')]
+      .map((el) => ({ el, r: el.getBoundingClientRect() }))
+      .filter(({ r }) => r.width > 0 && r.right > flaeche.left && r.left < flaeche.right);
+    for (const p of document.querySelectorAll('.raumbuehne .pfeil:not(.ende)')) {
+      const r = p.getBoundingClientRect(), m = (r.top + r.bottom) / 2, s = r.height / ((r.bottom - r.top) || 1);
+      teile.push({ el: p, r: { left: r.left, right: r.right, top: m - 30, bottom: m + 30 } });
+    }
+    for (let i = 0; i < teile.length; i++) for (let j = i + 1; j < teile.length; j++) {
+      const a = teile[i], c = teile[j];
+      if (a.el.contains(c.el) || c.el.contains(a.el)) continue;
+      const w = Math.min(a.r.right, c.r.right) - Math.max(a.r.left, c.r.left);
+      const h = Math.min(a.r.bottom, c.r.bottom) - Math.max(a.r.top, c.r.top);
+      if (w > 2 && h > 2) ueberdeckt.push({ a: pfad(a.el) + ' „' + (a.el.textContent ?? '').trim().slice(0, 30) + '“', b: pfad(c.el) + ' „' + (c.el.textContent ?? '').trim().slice(0, 30) + '“' });
+    }
+  }
   const fenster = [...document.querySelectorAll('.fenster')].map((f) => { const k = f.querySelector('.fenster-koerper'); const r = f.getBoundingClientRect(); return { klasse: f.className, breite: Math.round(r.width), hoehe: Math.round(r.height), koerper: k ? { sichtbar: k.clientHeight, inhalt: k.scrollHeight } : null }; });
-  return { texte: texte.filter((t) => t.oben).map(({ _el, oben, ...t }) => t), linien: linien.length, lineatur, verstoesse, zeiger, verdeckt, fenster, titel: document.querySelector('[data-fenstertitel]')?.textContent?.trim() ?? null };
+  return { texte: texte.filter((t) => t.oben).map(({ _el, oben, ...t }) => t), linien: linien.length, lineatur, verstoesse, zeiger, verdeckt, ueberdeckt, fenster, titel: document.querySelector('[data-fenstertitel]')?.textContent?.trim() ?? null };
 })()`;
 
 const OHNE_TEXT = `(() => { const s = document.createElement('style'); s.id = 'ohne-text'; s.textContent = '*,*::before,*::after{color:transparent!important;-webkit-text-fill-color:transparent!important;text-shadow:none!important;text-decoration-color:transparent!important;caret-color:transparent!important}'; document.head.append(s); })()`;
@@ -263,7 +286,8 @@ for (const [name, adresse, groesse = [1600, 900]] of FENSTER) {
       await b.auswerten(MIT_TEXT);
     }
     eintrag[gross ? 'gross' : 'normal'] = { ...p, adresse };
-    console.log(`${datei.padEnd(34)} ${p.titel ?? '(kein Fenster)'} · Linien ${p.linien}, durch Schrift ${p.verstoesse.length}, Lineatur-Bilder ${p.lineatur.length}, Systemzeiger ${p.zeiger.length}, verdeckt ${p.verdeckt.length}`);
+    console.log(`${datei.padEnd(34)} ${p.titel ?? '(kein Fenster)'} · Linien ${p.linien}, durch Schrift ${p.verstoesse.length}, Lineatur-Bilder ${p.lineatur.length}, Systemzeiger ${p.zeiger.length}, verdeckt ${p.verdeckt.length}, überdeckt ${p.ueberdeckt.length}`);
+    for (const v of p.ueberdeckt.slice(0, 3)) console.log(`   Ü: ${v.a} ↔ ${v.b}`);
     for (const v of p.verdeckt.slice(0, 3)) console.log(`   S: ${v.el} ${JSON.stringify(v.r)}`);
     for (const v of p.verstoesse.slice(0, 3)) console.log(`   D: „${v.text}“ (${v.textPfad}) ← ${v.linie} @${v.y}`);
     for (const z of p.zeiger.slice(0, 3)) console.log(`   E: ${z.el}: ${z.cursor}`);
@@ -272,7 +296,7 @@ for (const [name, adresse, groesse = [1600, 900]] of FENSTER) {
 }
 const konsole = b.konsole.filter((k) => !/Download the Svelte|GPU stall|WebGL/.test(k));
 writeFileSync(join(roh, 'pruefung.json'), JSON.stringify(bericht));
-writeFileSync(join(ziel, 'pruefung.json'), JSON.stringify(Object.fromEntries(Object.entries(bericht).map(([k, v]) => [k, Object.fromEntries(Object.entries(v).map(([g, p]) => [g, { titel: p.titel, adresse: p.adresse, linien: p.linien, durchSchrift: p.verstoesse, lineaturBilder: p.lineatur, systemzeiger: p.zeiger, verdeckt: p.verdeckt, fenster: p.fenster }]))])), null, 1));
+writeFileSync(join(ziel, 'pruefung.json'), JSON.stringify(Object.fromEntries(Object.entries(bericht).map(([k, v]) => [k, Object.fromEntries(Object.entries(v).map(([g, p]) => [g, { titel: p.titel, adresse: p.adresse, linien: p.linien, durchSchrift: p.verstoesse, lineaturBilder: p.lineatur, systemzeiger: p.zeiger, verdeckt: p.verdeckt, ueberdeckt: p.ueberdeckt, fenster: p.fenster }]))])), null, 1));
 if (konsole.length) console.log('Konsole:', konsole.slice(0, 10));
 await b.schliessen();
 try {

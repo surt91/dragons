@@ -74,6 +74,56 @@
     blick = begrenzeBlick(untrack(() => blick), szene.breite);
   });
 
+  // Raumtitel: weicht Namensschildern, Beschriftungen und Pfeilen aus (oben Mitte, oben links, oben rechts, unten
+  // links, unten rechts, unten Mitte); er liegt nie über einem anderen Bedienelement der Bühne.
+  let titelEl = $state<HTMLElement | null>(null);
+  let titelLage = $state<{ x: number; y: number } | null>(null);
+  const HINDERNISSE = '.schild, .rosetten, .beschriftung, .platzhalter-schild';
+  function titelPlatzieren(): void {
+    if (!buehne || !titelEl) return;
+    const b = buehne.getBoundingClientRect();
+    if (!b.width) return;
+    const s = b.width / BUEHNE.breite;
+    const stil = getComputedStyle(buehne);
+    const oben = parseFloat(stil.getPropertyValue('--sicht-oben')) || 0;
+    const seite = parseFloat(stil.getPropertyValue('--sicht-seite')) || 0;
+    const t = titelEl.getBoundingClientRect();
+    const w = t.width / s;
+    const h = t.height / s;
+    const imBild = (r: DOMRect) => ({ x0: (r.left - b.left) / s, y0: (r.top - b.top) / s, x1: (r.right - b.left) / s, y1: (r.bottom - b.top) / s });
+    const hindernisse = [...buehne.querySelectorAll<HTMLElement>(HINDERNISSE)].map((e) => imBild(e.getBoundingClientRect()))
+      .filter((r) => r.x1 > 0 && r.x0 < BUEHNE.breite && r.x1 - r.x0 > 0);
+    // Pfeilspitzen der Panoramen (mittig am Rand)
+    for (const p of buehne.querySelectorAll<HTMLElement>('.pfeil:not(.ende)')) {
+      const r = imBild(p.getBoundingClientRect());
+      const m = (r.y0 + r.y1) / 2;
+      hindernisse.push({ ...r, y0: m - 34, y1: m + 34 });
+    }
+    const rand = 12;
+    const unten = BUEHNE.hoehe - rand - h;
+    const kandidaten = [
+      [(BUEHNE.breite - w) / 2, oben + 10], [seite + rand, oben + 10], [BUEHNE.breite - seite - rand - w, oben + 10],
+      [seite + rand, unten], [BUEHNE.breite - seite - rand - w, unten], [(BUEHNE.breite - w) / 2, unten],
+    ] as const;
+    const frei = ([x, y]: readonly [number, number]) => hindernisse.every((r) => x + w + 6 <= r.x0 || x - 6 >= r.x1 || y + h + 6 <= r.y0 || y - 6 >= r.y1);
+    const wahl = kandidaten.find(frei) ?? kandidaten[0];
+    if (titelLage?.x !== wahl[0] || titelLage?.y !== wahl[1]) titelLage = { x: wahl[0], y: wahl[1] };
+  }
+  $effect(() => {
+    void ort;
+    void blick;
+    void skala;
+    void szene;
+    let n = 0;
+    // nach dem Aufbau (Schilder, Bilder mit Beschriftung) und wenn spät geladene Bilder die Lage ändern
+    const lauf = () => {
+      titelPlatzieren();
+      if (++n < 4) zeit = setTimeout(lauf, 250 * n);
+    };
+    let zeit = setTimeout(lauf, 0);
+    return () => clearTimeout(zeit);
+  });
+
   // Alphamasken der Bild-Requisiten laden
   $effect(() => {
     for (const o of szene.objekte) {
@@ -416,7 +466,14 @@
     <div class="pfeil rechts" class:aktiv={richtung > 0} class:ende={blick >= maxBlick(szene.breite)} aria-hidden="true"></div>
   {/if}
 
-  <div class="raumtitel" aria-hidden="true">{szene.titel}</div>
+  <div
+    bind:this={titelEl}
+    class="raumtitel"
+    class:gelegt={titelLage !== null}
+    style:left={titelLage ? `${titelLage.x}px` : undefined}
+    style:top={titelLage ? `${titelLage.y}px` : undefined}
+    aria-hidden="true"
+  >{szene.titel}</div>
   {#if szene.platzhalter}
     <div class="platzhalter-schild" aria-hidden="true">Platzhalter · {szene.platzhalter}</div>
   {/if}

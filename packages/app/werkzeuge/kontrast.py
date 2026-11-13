@@ -107,14 +107,15 @@ def uebersicht(bericht: dict, alle: list[dict]) -> None:
               "Je Fenster ein Bild normal und eines mit großer Schrift (`-gross`). D: Linien einer Lineatur (Zeilenlinien, Kopf- und",
               "Fußlinien) durch Schrift; E: Elemente ohne Zeiger im Stil; Kontrast: kleinster Wert einer nicht gesperrten Textzeile",
               "(WCAG, gegen die dunkelsten Stellen des Grundes); verdeckt: Raumtitel, Schilder, Pfeile oder Hotspots, die der Beschnitt",
-              "der Bühne anschneidet (– = vor dieser Prüfung aufgenommen). `7-<raum>-<format>`: Räume in 1280 × 720, 1920 × 1080, 1280 × 1024.", "",
-              "| Bild | Fenster | Linien | D normal / groß | E normal / groß | verdeckt normal / groß | kleinster Kontrast |", "|---|---|---|---|---|---|---|"]
+              "der Bühne anschneidet; überdeckt: Paare von Bedienelementen der Bühne, die sich überdecken (– = vor dieser Prüfung aufgenommen). `7-<raum>-<format>`: Räume in 1280 × 720, 1600 × 900, 1920 × 1080, 1280 × 1024 (Stall 1–3, Kinderstube; `-rechts`: Panorama am rechten Ende).", "",
+              "| Bild | Fenster | Linien | D normal / groß | E normal / groß | verdeckt normal / groß | überdeckt normal / groß | kleinster Kontrast |", "|---|---|---|---|---|---|---|---|"]
     for name, v in bericht.items():
         n, g = v.get("normal", {}), v.get("gross", {})
         ks = [z["kontrast"] for z in alle if z["fenster"] == name and not z["gesperrt"]]
         zeilen.append(f"| [{name}]({name}.webp) · [groß]({name}-gross.webp) | {n.get('titel') or '(Raum)'} | {n.get('linien', 0)} | "
                       f"{len(n.get('verstoesse', []))} / {len(g.get('verstoesse', []))} | {len(n.get('zeiger', []))} / {len(g.get('zeiger', []))} | "
                       f"{len(n.get('verdeckt', [])) if 'verdeckt' in n else '–'} / {len(g.get('verdeckt', [])) if 'verdeckt' in g else '–'} | "
+                      f"{len(n.get('ueberdeckt', [])) if 'ueberdeckt' in n else '–'} / {len(g.get('ueberdeckt', [])) if 'ueberdeckt' in g else '–'} | "
                       f"{f'{min(ks):.1f}' if ks else '–'} |")
     (ZIEL / "README.md").write_text("\n".join(zeilen) + "\n")
 

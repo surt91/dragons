@@ -364,6 +364,10 @@ img.schatten-ebene {
   color: var(--tinte);
   filter: var(--schatten-etikett);
 }
+/* vom Ausweichen gesetzt (Buehne.svelte): linke obere Ecke in Bühnenpixeln */
+.raumtitel.gelegt {
+  transform: none;
+}
 
 .platzhalter-schild {
   position: absolute;

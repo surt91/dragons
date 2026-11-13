@@ -371,6 +371,7 @@ function planAus(a: Aussehen, geo: Geometrie): Zeichenplan {
     const ruecken = minus(f.R, f.B);
     const rueckenN = normiert(senkrecht(ruecken));
     const ansatz = Math.max(3 * st, a.rumpfDicke * 0.22);
+    const zurHand = skalar(minus(f.W, f.B), rueckenN) >= 0 ? 1 : -1;
     f.felder.forEach((fe, j) => {
       const [w0, w1, rAussen] = (fe.innen ? mm.innen : mm.sektoren[j % mm.sektoren.length]) ?? [50, 90, 0.6];
       // im Innenfeld blendet die Haut zum Rücken hin (Linie B → R) weich in den Körper
@@ -380,7 +381,8 @@ function planAus(a: Aussehen, geo: Geometrie): Zeichenplan {
         const p = lerp(f.W, r, s);
         const t = skalar(minus(p, f.B), ruecken) / Math.max(1e-6, skalar(ruecken, ruecken));
         if (t < -0.15 || t > 1.15) return 1;
-        const abstand = Math.abs(skalar(minus(p, f.B), rueckenN));
+        // jenseits der Linie (Wölbung in den Rumpf hinein, siehe bauen) zählt als Abstand 0: dort ist die Haut fast durchsichtig
+        const abstand = Math.max(0, skalar(minus(p, f.B), rueckenN) * zurHand);
         return 1 - 0.85 * (1 - glatt01(abstand / ansatz)) * (1 - glatt01((Math.abs(t - 0.5) - 0.5) / 0.15));
       };
       const uvVon = (q: number, s: number): Punkt => {

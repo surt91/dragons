@@ -818,8 +818,16 @@ export function bauen(a: Aussehen, optionen: BauOptionen = {}): Geometrie {
       const hinterBogen = quadratisch(letzter, hinterKontrolle, B);
       hautUmriss = hautUmriss.concat(hinterBogen);
       // Innenfeld: letzter Finger → Rücken (B) → Schulter (R) → Ellbogen (E)
+      // Die Kante am Rücken wölbt sich leicht in den Rumpf hinein. Gemalt blendet die Haut dort ohnehin aus; als
+      // Papierteil (deckend, harte Kante) endet der Flügel so in einem Bogen statt in einer geraden Linie.
       const amRuecken: Punkt[] = [];
-      for (let j = 1; j <= 4; j++) amRuecken.push(lerp(B, R, j / 4));
+      const rb = minus(R, B), rbLaenge = Math.hypot(rb[0], rb[1]);
+      const quer: Punkt = rbLaenge > 1e-6 ? [-rb[1] / rbLaenge, rb[0] / rbLaenge] : [0, -1];
+      const zumRumpf = (W[0] - B[0]) * quer[0] + (W[1] - B[1]) * quer[1] > 0 ? -1 : 1;
+      for (let j = 1; j <= 8; j++) {
+        const u = j / 8;
+        amRuecken.push(plus(lerp(B, R, u), mal(quer, zumRumpf * 0.13 * rbLaenge * Math.sin(Math.PI * u))));
+      }
       const amArm: Punkt[] = [];
       for (let j = 1; j <= 3; j++) amArm.push(lerp(R, E, j / 3));
       felder.push({ rand: [letzter, ...hinterBogen, ...amRuecken, ...amArm], finger: F.length - 1, innen: true });

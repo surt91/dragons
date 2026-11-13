@@ -49,7 +49,7 @@
 </script>
 
 {#if fest && fest.fuehrung === 'selbst'}
-  <Fenster art="holz" breite="voll" titel={fest.veranstaltung.name} untertitel="Start von {fest.drache.name}{fest.gemessen ? ` · Korridor ${formatEins(fest.korridor.min)}–${formatEins(fest.korridor.max)}` : ''}" onschliessen={schliessen}>
+  <Fenster breite="voll" titel={fest.veranstaltung.name} untertitel="Start von {fest.drache.name}{fest.gemessen ? ` · Korridor ${formatEins(fest.korridor.min)}–${formatEins(fest.korridor.max)}` : ''}" onschliessen={schliessen}>
     {#if fest.veranstaltung.disziplin === 'schau'}
       <Ringvorfuehrung aussehen={fest.drache.aussehen} werte={werte(fest)} seed={seedFuer(startId)} assistenz={fest.assistenzmodus} {testmodus} {haltBei} onergebnis={fertig} />
     {:else}

@@ -422,7 +422,7 @@
     border: 2px solid rgb(90 62 30 / 0.45);
     background: #ecdfc4;
     touch-action: none;
-    cursor: ns-resize;
+    cursor: var(--zeiger-hoehe);
   }
   .pause {
     position: absolute;

@@ -293,7 +293,7 @@
     padding: 0.4rem 0.5rem;
     text-align: left;
     border: 1px solid rgb(110 80 40 / 0.3);
-    border-radius: 8px;
+    border-radius: 2px;
     background: rgb(255 250 238 / 0.65);
     font: inherit;
     color: var(--tinte);
@@ -368,7 +368,7 @@
     place-items: center;
     min-height: 4.2rem;
     border: 2px dashed rgb(110 80 40 / 0.3);
-    border-radius: 8px;
+    border-radius: 2px;
     color: var(--tinte-leise);
     font-size: var(--groesse-klein);
     font-style: italic;
@@ -401,7 +401,7 @@
   .eintrag-box {
     margin: 0.6rem 0;
     padding: 0.5rem 0.7rem;
-    border-radius: 6px;
+    border-radius: 2px;
     background: rgb(236 220 185 / 0.5);
   }
   .eintrag-box p {

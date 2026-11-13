@@ -73,7 +73,7 @@
     place-items: center;
     height: 9rem;
     border: 2px dashed rgb(110 80 40 / 0.5);
-    border-radius: 8px;
+    border-radius: 2px;
     color: var(--tinte-leise);
     font-style: italic;
   }
@@ -89,7 +89,7 @@
   }
   .naechste {
     padding: 0.6rem;
-    border-radius: 8px;
+    border-radius: 2px;
     background: rgb(255 250 238 / 0.5);
     border: 1px solid rgb(110 80 40 / 0.3);
   }

@@ -422,7 +422,7 @@
     border: 2px solid rgb(90 62 30 / 0.45);
     background: #e8cf9f;
     touch-action: none;
-    cursor: pointer;
+    cursor: var(--zeiger-benutzen);
   }
   .pause {
     position: absolute;
@@ -475,7 +475,7 @@
     border: var(--rand-kraeftig);
     background: var(--papier-hell);
     box-shadow: inset 0 -3px 0 rgb(90 62 30 / 0.25);
-    cursor: pointer;
+    cursor: var(--zeiger-benutzen);
     min-height: 4.2rem;
   }
   .option:hover:not(:disabled) {
@@ -487,7 +487,7 @@
     outline-offset: 2px;
   }
   .option:disabled {
-    cursor: default;
+    cursor: var(--zeiger-pfeil);
     opacity: 0.7;
   }
   .option.gewaehlt {

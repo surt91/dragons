@@ -1,6 +1,6 @@
 <!--
-  App: das begehbare Gestüt. Gehäuse aus Rahmen und Bühne (als Ganzes skaliert, Letterbox), Fenster über der
-  abgedunkelten Bühne, Leiste unten. Räume sind Hash-Routen (`#/stall`, `#/box/D3`); Fenster liegen als Stapel im
+  App: das begehbare Gestüt. Bühne ohne Rahmen (das Raumbild reicht bis zum Rand; als Ganzes skaliert, Letterbox),
+  Fenster über der leicht abgedunkelten Bühne, Leiste unten. Räume sind Hash-Routen (`#/stall`, `#/box/D3`); Fenster liegen als Stapel im
   Oberflächenzustand. Tastatur: 1–6 Räume, H Hotspots, M Menü, P Post, W „Weiter“ (Umschalt + W: nur eine Woche),
   J Plan der Jahreszeit, A Anlässe des Halts, Z Zuchtbuch, B Handbuch, Esc schließt (zuerst einen offenen Erklärzettel)
   bzw. geht zurück, ←/→ Panorama.
@@ -10,7 +10,7 @@
   Panorama, `?hotspots` hebt alle Hotspots hervor; im Vorführstand verschiebt `?woche=<n>` das Datum (Jahreszeiten),
   `?stufen=labor:1` setzt Ausbaustufen, `?gold=0` den Kassenstand, `?ruhestand=D1` schickt Drachen auf die Sonnenwiese und
   `?geraete=keine` (bzw. `?geraete=schierlampe,pigmentprisma`) bestimmt die Geräte, `?trophaeen=viele` füllt den Pokalschrank. `?fenster=brief:schlupfbrief` öffnet den
-  neuesten Schlupfbrief, `ei:gelege` das Ei-Fenster des neuesten ungebrüteten Geleges.
+  neuesten Schlupfbrief (ebenso `zeitraum`, `urkunde`, `ehrung`, `verband`, `einladung`), `ei:gelege` das Ei-Fenster des neuesten ungebrüteten Geleges.
 -->
 <script lang="ts">
   import { lebensphase } from '@drachen/kern';
@@ -22,7 +22,7 @@
   import Minispiele from './seiten/Minispiele.svelte';
   import { NAVIGATION, szeneFuer } from './raeume/index.ts';
   import type { Variante } from './raeume/typen.ts';
-  import { einpassen } from './raeume/geometrie.ts';
+  import { buehnePassen } from './lib/komponenten/buehnenpassung.ts';
   import { type RaumId, fensterAusText } from './lib/fenster.ts';
   import { navigation, START_RAUM } from './lib/navigation.svelte.ts';
   import { oberflaeche } from './lib/oberflaeche.svelte.ts';
@@ -57,10 +57,10 @@
     return lebensphase(d, spiel.stand.woche) === 'schluepfling' || d.kinderstube ? 'bruthaus' : 'stall';
   });
 
-  // Einpassen: Rahmen (1640 × 940) in die Fläche über der Leiste
+  // Bühne (1600 × 900, ohne Rahmen) füllt die Fläche über der Leiste, bei kleinem Beschnitt bis zum Rand
   let flaecheB = $state(0);
   let flaecheH = $state(0);
-  const passung = $derived(einpassen(flaecheB, flaecheH, 1640, 940));
+  const passung = $derived(buehnePassen(flaecheB, flaecheH, 1600, 900));
 
   // Beim Start: Fenster aus der Adresse, sonst der Einstieg beim ersten Spiel
   let gestartet = false;
@@ -75,7 +75,7 @@
         f = start ? { art: 'minispiel', startId: start.id } : null;
       }
       // `brief:zeitraum` – der neueste Bericht über einen Zeitraum, `bindungsmoment:erster` – der neueste Bindungsmoment
-      if (f?.art === 'brief' && (f.briefId === 'zeitraum' || f.briefId === 'schlupfbrief' || f.briefId === 'urkunde' || f.briefId === 'ehrung')) {
+      if (f?.art === 'brief' && (f.briefId === 'zeitraum' || f.briefId === 'schlupfbrief' || f.briefId === 'urkunde' || f.briefId === 'ehrung' || f.briefId === 'verband' || f.briefId === 'einladung')) {
         const brief = oberflaeche.neuesterBrief(f.briefId);
         f = brief ? { art: 'brief', briefId: brief.id } : null;
       }
@@ -140,7 +140,6 @@
     <main class="buehnenflaeche" bind:clientWidth={flaecheB} bind:clientHeight={flaecheH} aria-label="Gestüt {spiel.stand.gestuet.name}">
       <h1 class="unsichtbar">Drachengestüt {spiel.stand.gestuet.name}: {szene.titel}</h1>
       <div class="rahmen" style:transform="translate({passung.links}px, {passung.oben}px) scale({passung.skala})">
-        <div class="ecke ol"></div><div class="ecke or"></div><div class="ecke ul"></div><div class="ecke ur"></div>
         <Buehne
           {szene}
           skala={passung.skala}

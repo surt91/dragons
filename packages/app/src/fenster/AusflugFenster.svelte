@@ -125,7 +125,7 @@
     gap: 0.8rem;
     align-items: center;
     padding: 0.45rem 0.6rem;
-    border-radius: 8px;
+    border-radius: 2px;
     background: rgb(255 250 238 / 0.45);
   }
   .ziele li.gesperrt {

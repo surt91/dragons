@@ -32,6 +32,7 @@
 </div>
 
 <style>
+  /* Werte in Federschraffur (Stil „Zuchtbuch“): Balken und Stufen mit Tinte umrissen und schraffiert */
   .zeile {
     display: grid;
     grid-template-columns: minmax(8rem, auto) minmax(5rem, 1fr) minmax(6.5rem, auto);
@@ -45,36 +46,44 @@
     position: relative;
     display: flex;
     gap: 3px;
-    height: 0.75rem;
+    height: 0.72rem;
   }
   .stufe {
     flex: 1;
-    border-radius: 3px;
-    background: rgb(150 108 54 / 0.18);
+    border: 1px solid rgb(42 31 22 / 0.55);
+    border-radius: 1px;
+    background: rgb(255 252 240 / 0.6);
   }
   .stufe.an {
-    background: linear-gradient(90deg, var(--glut-hell), var(--glut));
+    background:
+      repeating-linear-gradient(-58deg, rgb(52 30 12 / 0.85) 0 1.1px, transparent 1.1px 3.1px),
+      rgb(170 92 40 / 0.34);
   }
   .spanne,
   .fuellung {
     position: absolute;
     top: 0;
     bottom: 0;
-    border-radius: 999px;
   }
   .balken:has(.spanne),
   .balken:has(.fuellung) {
-    border-radius: 999px;
-    background: rgb(150 108 54 / 0.16);
+    border: 1px solid rgb(42 31 22 / 0.55);
+    border-radius: 1px;
+    background: rgb(255 252 240 / 0.6);
   }
+  /* Spanne (Schätzung): nur schraffiert, ohne Lasur, damit sie sich vom gemessenen Wert unterscheidet */
   .spanne {
-    background: repeating-linear-gradient(135deg, var(--glut) 0 4px, var(--glut-hell) 4px 8px);
+    background: repeating-linear-gradient(58deg, rgb(52 30 12 / 0.7) 0 1px, transparent 1px 4px);
+    box-shadow: inset 0 0 0 1px rgb(52 30 12 / 0.35);
   }
   .fuellung {
     left: 0;
-    background: linear-gradient(90deg, var(--glut-hell), var(--glut));
+    background:
+      repeating-linear-gradient(-58deg, rgb(52 30 12 / 0.85) 0 1.1px, transparent 1.1px 3.1px),
+      rgb(170 92 40 / 0.34);
   }
   .text {
-    font-weight: 650;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums lining-nums;
   }
 </style>

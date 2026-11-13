@@ -1,27 +1,27 @@
 /*
- * Spiel im Stil der 90er: Gehäuse (Rahmen, Bühne, Leiste), Ebenen der Bühne, Hotspots, Mauszeiger, Fenster.
+ * Spiel im Stil „Zuchtbuch“ (Papiertheater, design/grafik/papiertheater-umsetzung.md 5.3): Gehäuse ohne Bühnenrahmen,
+ * Ebenen der Bühne, Hotspots, Raumtitel und Namensschilder als Etiketten, Leiste aus Marmorpapier, Fenster als
+ * Blatt, Karteikarte, Pergament oder Buch.
  * Die Bühne arbeitet in Bühnenpixeln (1600 × 900) und wird als Ganzes skaliert; Fenster und Leiste bleiben in
  * normaler Größe, damit Text gut lesbar ist.
+ *
+ * Lineatur (Abnahmekriterium „Oberfläche“ 5): Keine Linie läuft durch Schrift. Es gibt keine durchgehende Lineatur
+ * hinter dem Fensterinhalt; Linien sitzen als Zeilenlinien unter Zeilen von Listen, Tabellen und Steckbriefen
+ * (unterer Rand der Zeile). Geprüft wird das in packages/app/werkzeuge/oberflaeche.mjs.
  */
 
 :root {
+  /* alte Namen, noch in einzelnen Fenstern benutzt */
   --gold-glanz: #fff1b8;
   --gold-hell: #e8c060;
   --gold-dunkel: #7a5418;
   --holz-dunkel: #2a1606;
   --holztextur: none;
-  --pergamenttextur: none;
-
-  /* Mauszeiger (32 × 32, Hotspot jeweils dahinter) */
-  --zeiger-pfeil: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32'%3E%3Cpath d='M3 2 L3 25 L9 19.5 L13.5 29 L18 27 L13.6 17.8 L21.5 17.5 Z' fill='%23e8b84a' stroke='%232a1606' stroke-width='2' stroke-linejoin='round'/%3E%3Cpath d='M5.5 6.5 L5.5 19 L9 15.8' fill='none' stroke='%23fff3c4' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E") 3 2, default;
-  --zeiger-benutzen: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32'%3E%3Cpath d='M11 3c1.6 0 2.6 1.1 2.6 2.6v8.2l1.2-.2c1.2-.2 2.3.4 2.7 1.4l.6-.1c1.3-.2 2.4.5 2.7 1.6l.6-.1c1.5-.2 2.8.9 2.8 2.4V24c0 3.6-2.6 6-6.4 6h-3.2c-2.3 0-3.9-.9-5.2-2.8L4.6 21c-.7-1-.5-2.3.5-3 .9-.7 2.2-.5 3 .3L8.4 19V5.6C8.4 4.1 9.4 3 11 3Z' fill='%23ffd866' stroke='%232a1606' stroke-width='1.8' stroke-linejoin='round'/%3E%3Cpath d='M13.6 14v4M17.5 15v3.6M21.3 16.6v2.6' stroke='%237a5418' stroke-width='1.4' stroke-linecap='round'/%3E%3C/svg%3E") 10 3, pointer;
-  --zeiger-ansehen: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32'%3E%3Ccircle cx='12' cy='12' r='8.5' fill='%23cfe8f0' fill-opacity='.55' stroke='%23e8b84a' stroke-width='3'/%3E%3Ccircle cx='12' cy='12' r='10' fill='none' stroke='%232a1606' stroke-width='1.4'/%3E%3Cpath d='M18.5 18.5 L28 28' stroke='%232a1606' stroke-width='6' stroke-linecap='round'/%3E%3Cpath d='M18.5 18.5 L28 28' stroke='%237a4a1c' stroke-width='3.6' stroke-linecap='round'/%3E%3Cpath d='M8 9a5 5 0 0 1 4-3' stroke='%23fff' stroke-width='1.6' fill='none' stroke-linecap='round'/%3E%3C/svg%3E") 12 12, zoom-in;
-  --zeiger-gehen: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32'%3E%3Cpath d='M6 29V5.5L17 3v26Z' fill='%237a4a1c' stroke='%232a1606' stroke-width='1.8' stroke-linejoin='round'/%3E%3Cpath d='M17 3h6v26h-6' fill='none' stroke='%232a1606' stroke-width='1.8'/%3E%3Ccircle cx='14' cy='17' r='1.4' fill='%23ffd866'/%3E%3Cpath d='M20 16h9M25 12l4 4-4 4' fill='none' stroke='%23ffd866' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M20 16h9M25 12l4 4-4 4' fill='none' stroke='%232a1606' stroke-width='1' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") 16 16, pointer;
-  --zeiger-sprechen: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32'%3E%3Cpath d='M4 5h24a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2H14l-7 6v-6H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2Z' fill='%23fff3c4' stroke='%232a1606' stroke-width='1.8' stroke-linejoin='round'/%3E%3Ccircle cx='10' cy='13.5' r='1.7' fill='%237a5418'/%3E%3Ccircle cx='16' cy='13.5' r='1.7' fill='%237a5418'/%3E%3Ccircle cx='22' cy='13.5' r='1.7' fill='%237a5418'/%3E%3C/svg%3E") 4 5, pointer;
-  --zeiger-warten: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32'%3E%3Cpath d='M8 3h16M8 29h16' stroke='%237a4a1c' stroke-width='3.5' stroke-linecap='round'/%3E%3Cpath d='M10 4.5c0 6 5 8 5 11.5s-5 5.5-5 11.5h12c0-6-5-8-5-11.5s5-5.5 5-11.5Z' fill='%23fff3c4' fill-opacity='.7' stroke='%232a1606' stroke-width='1.6'/%3E%3Cpath d='M12.5 27c.5-3 3.5-4.5 3.5-6.5s3 3.5 3.5 6.5Z' fill='%23e8b84a'/%3E%3Cpath d='M13 8h6l-3 4Z' fill='%23e8b84a'/%3E%3C/svg%3E") 16 16, wait;
+  --pergamenttextur: var(--papier-pergament);
+  --abdunkeln: rgb(30 20 10 / 0.32);
 }
 
-/* ------------------------------------------------------------------ Gehäuse */
+/* ------------------------------------------------------------------ Gehäuse: kein Bühnenrahmen */
 
 html,
 body {
@@ -29,7 +29,8 @@ body {
 }
 body.spiel-aktiv {
   overflow: hidden;
-  background: #140d08 radial-gradient(ellipse at center, #2a1a10 0%, #0c0805 80%);
+  /* Ränder neben der Bühne (anderes Seitenverhältnis): Buchleinen */
+  background: #22301f var(--papier-leinen) 0 0 / 384px;
   cursor: var(--zeiger-pfeil);
 }
 
@@ -50,33 +51,16 @@ body.spiel-aktiv {
   overflow: hidden;
 }
 
+/* Hülle der Bühne: genau so groß wie das Raumbild, ohne Rand und Zierrat */
 .rahmen {
   position: absolute;
   left: 0;
   top: 0;
-  width: 1640px;
-  height: 940px;
-  padding: 20px;
+  width: 1600px;
+  height: 900px;
   transform-origin: 0 0;
-  background: var(--holztextur) center / 512px, #4a2e18;
-  border-radius: 6px;
-  box-shadow:
-    inset 0 0 0 2px #1a0e06, inset 0 0 0 5px var(--gold-dunkel), inset 0 0 0 7px var(--gold-hell),
-    inset 0 0 0 9px #2a1606, inset 0 2px 30px rgb(0 0 0 / 0.6), 0 10px 40px rgb(0 0 0 / 0.6);
+  box-shadow: 0 0 18px rgb(0 0 0 / 0.45);
 }
-.rahmen .ecke {
-  position: absolute;
-  width: 120px;
-  height: 120px;
-  z-index: 3;
-  pointer-events: none;
-  background: var(--ecke) center / contain no-repeat;
-  filter: drop-shadow(2px 3px 2px rgb(0 0 0 / 0.6));
-}
-.ecke.ol { left: -6px; top: -6px; }
-.ecke.or { right: -6px; top: -6px; transform: scaleX(-1); }
-.ecke.ul { left: -6px; bottom: -6px; transform: scaleY(-1); }
-.ecke.ur { right: -6px; bottom: -6px; transform: scale(-1, -1); }
 
 /* ------------------------------------------------------------------ Bühne und Ebenen */
 
@@ -86,12 +70,11 @@ body.spiel-aktiv {
   height: 900px;
   overflow: hidden;
   background: #000;
-  box-shadow: 0 0 0 2px #120a04, 0 0 0 4px var(--gold-hell), 0 0 0 6px #3a2210;
   user-select: none;
   -webkit-user-select: none;
   touch-action: pan-y;
   cursor: var(--zeiger-pfeil);
-  font-family: var(--schrift-titel);
+  font-family: var(--schrift-buehne);
 }
 .raumbuehne[data-zeiger='benutzen'] { cursor: var(--zeiger-benutzen); }
 .raumbuehne[data-zeiger='ansehen'] { cursor: var(--zeiger-ansehen); }
@@ -138,12 +121,15 @@ body.spiel-aktiv {
   height: auto;
 }
 
-/* Farbangleichung: Sprites einen Hauch wärmer und weicher, damit sie zum gemalten Hintergrund passen */
+/* Farbangleichung: Nur noch für Sprites im alten, gemalten Stil (Gebäude, Requisiten, bis Arbeitspaket 5 sie neu
+   zeichnet). Figuren und Drachen sind Papierfiguren im selben Druckbild wie die Räume; Sepia und Entsättigung nähmen
+   den Gen-Farben und den zarten Farbschlägen die Lasur (Abnahmekriterium „Drachen“ 8). */
 .raumbuehne .objekt img.bild {
   filter: saturate(0.92) sepia(0.08) contrast(0.97);
 }
-.raumbuehne .objekt.figur.drache img.bild {
-  filter: saturate(0.9) sepia(0.12) contrast(0.95) brightness(0.97);
+.raumbuehne .objekt.figur img.bild,
+.raumbuehne .objekt.figur canvas {
+  filter: none;
 }
 .objekt.bild-objekt img.fuellung {
   position: absolute;
@@ -204,7 +190,7 @@ body.spiel-aktiv {
   font-size: 1.35em;
 }
 .beschriftung.kreide {
-  font-family: var(--schrift-titel);
+  font-family: var(--schrift-buehne);
   font-style: italic;
   font-weight: 500;
   font-variation-settings: 'SOFT' 100;
@@ -214,13 +200,13 @@ body.spiel-aktiv {
   filter: blur(0.25px);
 }
 .beschriftung.tinte {
-  font-family: var(--schrift-titel);
+  font-family: var(--schrift-buehne);
   font-style: italic;
   font-weight: 500;
   color: rgb(52 34 20 / 0.92);
 }
 .beschriftung.druck {
-  font-family: var(--schrift-titel);
+  font-family: var(--schrift-buehne);
   font-weight: 800;
   font-variation-settings: 'SOFT' 0;
   color: rgb(40 26 16 / 0.9);
@@ -239,7 +225,7 @@ body.spiel-aktiv {
 
 /* Gravur im Messingschild: dunkel eingeschnitten mit hellem Grat */
 .beschriftung.gravur {
-  font-family: var(--schrift-titel);
+  font-family: var(--schrift-buehne);
   font-weight: 700;
   font-variation-settings: 'SOFT' 0;
   color: rgb(66 42 14 / 0.9);
@@ -280,18 +266,21 @@ img.schatten-ebene {
   pointer-events: none;
 }
 
-/* Hervorhebung: goldener Umriss entlang der Silhouette; Taste H zeigt alle (bläulich) */
+/* Hervorhebung: heller Papiersaum mit rotem Tintenschein entlang der Silhouette (auf hellen und dunklen Räumen zu
+   sehen); Taste H zeigt alle Hotspot-Marken in blauer Tinte */
 .raumbuehne .objekt.aktiv img.bild,
-.raumbuehne .objekt.aktiv .bild {
-  filter: drop-shadow(0 0 1px var(--gold-glanz)) drop-shadow(0 0 2px var(--gold-hell)) drop-shadow(0 0 8px rgb(255 200 70 / 0.85)) brightness(1.07);
+.raumbuehne .objekt.aktiv .bild,
+.raumbuehne .objekt.aktiv canvas {
+  filter: drop-shadow(0 0 1px #fff6dc) drop-shadow(0 0 2px #fff6dc) drop-shadow(0 0 6px rgb(163 48 31 / 0.75)) brightness(1.05);
 }
 .raumbuehne.alle-zeigen .objekt.hotspot:not(.aktiv) img.bild,
 .raumbuehne.alle-zeigen .objekt.hotspot:not(.aktiv) .bild,
-.raumbuehne.alle-zeigen .objekt.figur:not(.aktiv) img.bild {
-  filter: drop-shadow(0 0 1px #bde) drop-shadow(0 0 3px #6af) drop-shadow(0 0 6px rgb(90 160 255 / 0.7));
+.raumbuehne.alle-zeigen .objekt.figur:not(.aktiv) img.bild,
+.raumbuehne.alle-zeigen .objekt.figur:not(.aktiv) canvas {
+  filter: drop-shadow(0 0 1px #fff6dc) drop-shadow(0 0 2px #fff6dc) drop-shadow(0 0 6px rgb(29 79 145 / 0.8));
 }
 
-/* Flächen-Hotspots: „Ameisenstraße“ wie in alten Spielen */
+/* Flächen-Hotspots: gestrichelte Tintenlinie („Ameisenstraße“) mit hellem Saum */
 .flaeche {
   fill: transparent;
   stroke: transparent;
@@ -300,13 +289,14 @@ img.schatten-ebene {
 }
 .flaeche.aktiv,
 .alle-zeigen .flaeche {
-  fill: rgb(255 220 120 / 0.13);
-  stroke: var(--gold-hell);
+  fill: rgb(255 246 220 / 0.16);
+  stroke: var(--rote-tinte);
+  filter: drop-shadow(0 0 1.5px #fff6dc);
   animation: ameisen 0.8s linear infinite;
 }
 .alle-zeigen .flaeche:not(.aktiv) {
-  fill: rgb(120 180 255 / 0.1);
-  stroke: #8bf;
+  fill: rgb(200 220 255 / 0.12);
+  stroke: var(--fokus);
 }
 @keyframes ameisen {
   to {
@@ -322,10 +312,10 @@ img.schatten-ebene {
   right: 10%;
   bottom: -4px;
   height: 0;
-  border-bottom: 2px dashed rgb(255 230 160 / 0.5);
+  border-bottom: 2px dashed rgb(255 246 220 / 0.6);
 }
 
-/* ------------------------------------------------------------------ Licht, Titel, Pfeile */
+/* ------------------------------------------------------------------ Licht, Raumtitel, Pfeile */
 
 .licht {
   position: absolute;
@@ -356,27 +346,22 @@ img.schatten-ebene {
   background: radial-gradient(ellipse 70% 70% at var(--lx) var(--ly), transparent 40%, rgb(20 10 2 / 0.6) 100%);
 }
 
+/* Raumtitel: Etikett oben in der Mitte (Bühnenpixel) */
 .raumtitel {
   position: absolute;
   left: 50%;
-  top: 0;
+  top: 10px;
   transform: translateX(-50%);
   z-index: 5;
-  padding: 4px 34px 6px;
+  padding: 0 14px;
   pointer-events: none;
   white-space: nowrap;
-  font-family: var(--schrift-titel);
-  font-variation-settings: 'SOFT' 100;
-  font-size: 24px;
-  font-variant: small-caps;
-  letter-spacing: 0.06em;
-  color: var(--gold-glanz);
-  text-shadow: 0 2px 0 #1a0c02, 0 0 8px rgb(0 0 0 / 0.8);
-  background: var(--holztextur) center / 400px, #4a2e18;
-  border: 2px solid var(--gold-hell);
-  border-top: 0;
-  border-radius: 0 0 6px 6px;
-  box-shadow: 0 0 0 2px #1a0c04, 0 6px 14px rgb(0 0 0 / 0.55), inset 0 0 12px rgb(0 0 0 / 0.6);
+  border: 14px solid transparent;
+  border-image: var(--etikett-hell) 62 fill / 14px stretch;
+  font: 400 26px/1.1 var(--schrift-titel);
+  letter-spacing: 0.03em;
+  color: var(--tinte);
+  filter: var(--schatten-etikett);
 }
 
 .platzhalter-schild {
@@ -387,13 +372,14 @@ img.schatten-ebene {
   max-width: 420px;
   padding: 6px 14px;
   pointer-events: none;
-  font: italic 16px/1.3 var(--schrift-text);
-  color: #fff1c8;
-  background: rgb(42 26 12 / 0.78);
-  border: 2px dashed var(--gold-hell);
-  border-radius: 6px;
+  font: italic 17px/1.3 var(--schrift-text);
+  color: var(--tinte);
+  background: rgb(255 249 226 / 0.9);
+  border-left: 3px double var(--rand-rot);
+  box-shadow: 0 1px 3px rgb(40 25 10 / 0.4);
 }
 
+/* Pfeile am Rand von Panoramen: Federpfeil auf hellem Papiersaum */
 .pfeil {
   position: absolute;
   top: 0;
@@ -401,34 +387,34 @@ img.schatten-ebene {
   width: 70px;
   z-index: 5;
   pointer-events: none;
-  opacity: 0.55;
+  opacity: 0.6;
   transition: opacity 0.2s;
 }
 .pfeil::after {
   content: '';
   position: absolute;
   top: 50%;
+  width: 40px;
+  height: 52px;
   margin-top: -26px;
-  border: 26px solid transparent;
-  filter: drop-shadow(0 0 4px rgb(0 0 0 / 0.8));
+  background: var(--tinte);
+  filter: drop-shadow(0 0 1.5px #fff6dc) drop-shadow(0 0 3px #fff6dc);
 }
 .pfeil.links {
   left: 0;
-  background: linear-gradient(to right, rgb(0 0 0 / 0.35), transparent);
+  background: linear-gradient(to right, rgb(30 20 10 / 0.28), transparent);
 }
 .pfeil.links::after {
-  left: 4px;
-  border-right: 30px solid var(--gold-hell);
-  border-left-width: 0;
+  left: 8px;
+  clip-path: polygon(100% 0, 0 50%, 100% 100%, 72% 50%);
 }
 .pfeil.rechts {
   right: 0;
-  background: linear-gradient(to left, rgb(0 0 0 / 0.35), transparent);
+  background: linear-gradient(to left, rgb(30 20 10 / 0.28), transparent);
 }
 .pfeil.rechts::after {
-  right: 4px;
-  border-left: 30px solid var(--gold-hell);
-  border-right-width: 0;
+  right: 8px;
+  clip-path: polygon(0 0, 100% 50%, 0 100%, 28% 50%);
 }
 .pfeil.aktiv {
   opacity: 1;
@@ -451,24 +437,22 @@ img.schatten-ebene {
   transition: none;
 }
 
-/* ------------------------------------------------------------------ Namensschilder */
+/* ------------------------------------------------------------------ Namensschilder (Etiketten auf der Bühne) */
 
 .schild {
   position: absolute;
   transform: translate(-50%, -50%);
   min-width: 150px;
-  padding: 4px 16px 5px;
+  padding: 0 12px;
   text-align: center;
   white-space: nowrap;
-  font: 700 19px/1.1 var(--schrift-titel);
-  font-variation-settings: 'SOFT' 100;
+  border: 12px solid transparent;
+  border-image: var(--etikett-hell) 62 fill / 12px stretch;
+  background: none;
+  font: 400 21px/1.15 var(--schrift-titel);
   letter-spacing: 0.02em;
-  color: #2a1604;
-  background: linear-gradient(#f6dc8a, #d4a640 45%, #b8892a 55%, #e8c766);
-  border: 1px solid #5a3a0c;
-  border-radius: 3px;
-  box-shadow: 0 0 0 2px #2a1806, 0 4px 8px rgb(0 0 0 / 0.55), inset 0 1px 0 rgb(255 255 255 / 0.6);
-  text-shadow: 0 1px 0 rgb(255 240 190 / 0.7);
+  color: var(--tinte);
+  filter: var(--schatten-etikett);
   pointer-events: none;
 }
 button.schild {
@@ -477,37 +461,35 @@ button.schild {
 }
 .schild small {
   display: block;
-  font: italic 400 13px/1.2 var(--schrift-text);
+  font: italic 500 15px/1.2 var(--schrift-text);
+  color: var(--tinte-leise);
 }
 .schild.leer {
-  color: #4a3418;
+  color: var(--tinte-leise);
   font-style: italic;
-  font-weight: 600;
-  filter: saturate(0.5) brightness(0.9);
+  filter: var(--schatten-etikett) grayscale(0.4);
 }
 .schild.holz {
-  color: var(--gold-glanz);
-  background: var(--holztextur) center / 300px, #6b4a2b;
-  border-color: #2a1606;
-  text-shadow: 0 1px 2px #000;
+  font-style: italic;
 }
 .schild.warnung {
-  color: #fff3e0;
-  background: linear-gradient(#c04a24, #8a2c10);
-  border-color: #3a0c02;
-  text-shadow: 0 1px 1px #000;
+  border-image-source: var(--etikett-rot);
+  color: var(--hell);
+}
+.schild.warnung small {
+  color: var(--hell);
 }
 .schild.aktiv,
 .schild:focus-visible {
-  outline: 3px solid var(--gold-glanz);
-  outline-offset: 2px;
-  filter: brightness(1.08);
+  outline: 3px solid var(--fokus);
+  outline-offset: 3px;
+  filter: var(--schatten-etikett-hoch) brightness(1.05);
 }
 .rosetten {
   position: absolute;
   left: 50%;
   top: 100%;
-  margin-top: 6px;
+  margin-top: 12px;
   transform: translateX(-50%);
   display: flex;
   gap: 4px;
@@ -521,7 +503,7 @@ button.schild {
 .rosette.gold { background: radial-gradient(circle at 35% 30%, #fff1b0, #e2b23c 55%, #8a5c10); box-shadow: 0 0 0 3px #2c6a3a, 0 2px 3px rgb(0 0 0 / 0.5); }
 .rosette.silber { background: radial-gradient(circle at 35% 30%, #fff, #c4ccd4 55%, #6a737c); }
 .rosette.bronze { background: radial-gradient(circle at 35% 30%, #ffd9b0, #c07a3c 55%, #6a3a14); box-shadow: 0 0 0 3px #8a2c2c, 0 2px 3px rgb(0 0 0 / 0.5); }
-.rosetten .mehr { font: 700 14px var(--schrift-text); color: #fff1c8; text-shadow: 0 1px 2px #000; }
+.rosetten .mehr { font: 700 15px var(--schrift-text); color: #fff6dc; text-shadow: 0 1px 2px #000; }
 
 /* ------------------------------------------------------------------ Hotspot-Liste (Tastatur, Bildschirmleser) */
 
@@ -542,60 +524,64 @@ button.schild {
   pointer-events: none;
 }
 .hotspot-liste button:focus-visible {
-  outline: 4px solid var(--gold-glanz);
+  outline: 4px solid var(--fokus);
   outline-offset: 2px;
-  border-radius: 6px;
-  box-shadow: 0 0 0 8px rgb(30 60 120 / 0.55);
+  border-radius: 4px;
+  box-shadow: 0 0 0 2px #fff6dc, 0 0 0 10px rgb(255 246 220 / 0.45);
 }
 
-/* ------------------------------------------------------------------ Leiste */
+/* ------------------------------------------------------------------ Leiste: Marmorpapier mit Etiketten */
 
 .leiste {
   position: relative;
   z-index: 20;
   display: flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: 0.55rem;
   min-height: 4rem;
-  padding: 0.45rem 0.9rem;
-  color: var(--gold-glanz);
-  background: var(--holztextur) center / 512px, #4a2e18;
-  box-shadow: inset 0 3px 0 var(--gold-dunkel), inset 0 5px 0 var(--gold-hell), inset 0 7px 0 #2a1606, inset 0 0 24px rgb(0 0 0 / 0.6);
+  padding: 0.35rem 0.8rem;
+  color: var(--tinte);
+  background: #6b5a44 var(--papier-marmor) 0 0 / 320px;
+  border-top: 6px solid transparent;
+  border-image: var(--papier-leinen) 40 / 6px 0 0 0 repeat;
+  box-shadow: 0 -3px 7px rgb(30 18 6 / 0.55), inset 0 1px 0 rgb(214 178 96 / 0.9);
   font-family: var(--schrift-text);
-  text-shadow: 0 1px 2px #120800;
+  font-size: 1rem;
 }
 .leiste-gruppe {
   display: flex;
   align-items: center;
-  gap: 0.3rem;
+  gap: 0.2rem;
 }
-.leiste-feld {
+.leistenknopf,
+.leiste-feld,
+.statuszeile {
+  position: relative;
   display: inline-flex;
   align-items: center;
-  gap: 0.4rem;
-  min-height: 2.6rem;
-  padding: 0 0.7rem;
-  border-radius: 4px;
-  background: rgb(20 10 2 / 0.55);
-  box-shadow: inset 0 2px 5px rgb(0 0 0 / 0.8), 0 1px 0 rgb(255 220 150 / 0.25);
+  justify-content: center;
+  gap: 0.35rem;
+  min-height: 2.65rem;
+  border: 11px solid transparent;
+  border-image: var(--etikett-hell) 62 fill / 11px stretch;
+  background: none;
+  color: var(--tinte);
   white-space: nowrap;
-  font-variant-numeric: tabular-nums;
+  filter: var(--schatten-etikett);
+}
+.leiste-feld {
+  padding: 0 0.2rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums lining-nums;
 }
 .statuszeile {
   flex: 1;
   min-width: 8rem;
-  min-height: 2.6rem;
-  padding: 0 1rem;
-  display: flex;
-  align-items: center;
+  justify-content: flex-start;
+  padding: 0 0.4rem;
   overflow: hidden;
-  border-radius: 3px;
-  color: var(--tinte);
-  text-shadow: none;
   font-style: italic;
-  font-size: 1.02rem;
-  background: var(--pergamenttextur) center / cover no-repeat, #e8d4a8;
-  box-shadow: inset 0 0 0 1px #6a4a20, inset 0 2px 8px rgb(80 50 10 / 0.5), 0 0 0 2px #1a0c04;
+  font-size: 1.04rem;
 }
 .statuszeile span {
   overflow: hidden;
@@ -603,79 +589,78 @@ button.schild {
   text-overflow: ellipsis;
 }
 .leistenknopf {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-  min-height: 2.6rem;
-  min-width: 2.6rem;
-  justify-content: center;
-  padding: 0 0.6rem;
-  font: 700 0.95rem/1 var(--schrift-text);
-  color: #2a1604;
-  text-shadow: 0 1px 0 rgb(255 240 200 / 0.6);
-  background: linear-gradient(#f4d88a, #c99a3a 55%, #a87a22);
-  border: 2px solid;
-  border-color: #fff0c0 #5a3a0c #3a2406 #f0d090;
-  border-radius: 4px;
-  box-shadow: 0 0 0 1px #1a0c02, 0 3px 5px rgb(0 0 0 / 0.4);
+  min-width: 2.65rem;
+  padding: 0 0.15rem;
+  font: 400 1.06rem/1 var(--schrift-titel);
   cursor: var(--zeiger-benutzen);
-  white-space: nowrap;
+  transition: transform 0.08s, filter 0.08s;
 }
-.leistenknopf:hover {
-  filter: brightness(1.1);
+.leistenknopf:hover:not(:disabled, [aria-disabled='true']) {
+  transform: translateY(-2px);
+  filter: var(--schatten-etikett-hoch) brightness(1.05);
 }
-.leistenknopf:active {
-  border-color: #3a2406 #f0d090 #fff0c0 #5a3a0c;
+.leistenknopf:active:not(:disabled, [aria-disabled='true']) {
   transform: translateY(1px);
+  filter: var(--schatten-etikett-flach) brightness(0.9);
 }
-.leistenknopf:focus-visible {
-  outline: 3px solid #fff;
-  outline-offset: 2px;
+/* Fokus auf Marmorpapier: Der blaue Ring allein hätte dort nur ≈ 2,3 : 1; hell gesäumt hält er gegen beide
+   Nachbarfarben ≥ 3 : 1 */
+.leiste :focus-visible {
+  outline: none;
+  border-radius: 2px;
+  box-shadow: 0 0 0 2px #fff6dc, 0 0 0 5px var(--fokus), 0 0 0 7px #fff6dc;
 }
-.leistenknopf[aria-current='page'],
+.leistenknopf[aria-current='page'] {
+  color: var(--rote-tinte);
+  transform: translateY(-4px);
+}
 .leistenknopf[aria-pressed='true'] {
-  background: linear-gradient(#fff4c8, #e8c060 55%, #c99a3a);
-  box-shadow: 0 0 0 1px #1a0c02, inset 0 0 0 2px #7a3a10, 0 0 10px rgb(255 220 120 / 0.6);
+  color: var(--rote-tinte);
+  filter: var(--schatten-etikett-flach) brightness(0.93);
 }
-.leistenknopf:disabled {
-  filter: grayscale(0.8) brightness(0.75);
-  cursor: not-allowed;
+.leistenknopf:disabled,
+.leistenknopf[aria-disabled='true'] {
+  color: var(--tinte-leise);
+  filter: grayscale(0.6) opacity(0.72);
+  cursor: var(--zeiger-gesperrt);
 }
 .leistenknopf.leise {
-  background: linear-gradient(#e8d8b0, #b8a070);
+  color: var(--tinte);
 }
 .leistenknopf.woche {
-  background: linear-gradient(#cfe0a8, #6a8a3a 55%, #48652a);
-  color: #fff;
-  text-shadow: 0 1px 1px #1a2a08;
+  border-image-source: var(--etikett-rot);
+  color: var(--hell);
+  padding: 0 0.3rem;
+}
+.leistenknopf.woche:disabled,
+.leistenknopf.woche[aria-disabled='true'] {
+  border-image-source: var(--etikett-hell);
+  color: var(--tinte-leise);
 }
 .leistenknopf .zahl {
   position: absolute;
-  right: -6px;
-  top: -7px;
-  min-width: 1.35rem;
-  height: 1.35rem;
-  padding: 0 0.3rem;
+  right: -9px;
+  top: -10px;
+  min-width: 1.3rem;
+  height: 1.3rem;
+  padding: 0 0.28rem;
   border-radius: 999px;
-  background: #a8281c;
-  color: #fff;
-  font-size: 0.8rem;
-  line-height: 1.35rem;
-  text-shadow: none;
-  box-shadow: 0 0 0 2px #fff1c8;
+  background: var(--rote-tinte);
+  color: var(--hell);
+  font: 700 0.8rem/1.3rem var(--schrift-text);
+  box-shadow: 0 0 0 1.5px #fff6dc;
 }
 .leistenknopf svg {
-  width: 1.25rem;
-  height: 1.25rem;
+  width: 1.2rem;
+  height: 1.2rem;
 }
 .muenze {
-  width: 1.3rem;
-  height: 1.3rem;
+  width: 1.15rem;
+  height: 1.15rem;
   border-radius: 50%;
   display: inline-block;
-  background: radial-gradient(circle at 35% 30%, #fff6c0, #e8b83a 45%, #8a5c10);
-  box-shadow: 0 0 0 1px #3a2204, 0 2px 2px rgb(0 0 0 / 0.5);
+  background: radial-gradient(circle at 35% 30%, #f6dc8a, #c9952f 70%);
+  box-shadow: 0 0 0 1px #6e5010;
 }
 .tagewerke {
   display: inline-flex;
@@ -685,33 +670,59 @@ button.schild {
   width: 0.7rem;
   height: 0.7rem;
   border-radius: 50%;
-  background: #e8c060;
-  box-shadow: 0 0 0 1px #2a1606;
+  background: var(--rote-tinte);
+  box-shadow: 0 0 0 1px var(--tinte);
 }
 .tagewerke i.verplant {
-  background: rgb(255 255 255 / 0.15);
+  background: transparent;
 }
 .leiste-feld.zweizeilig {
   flex-direction: column;
   align-items: flex-start;
   justify-content: center;
   gap: 0;
-  line-height: 1.15;
+  line-height: 1.1;
 }
 .leiste-feld.zweizeilig small {
-  font-size: 0.78rem;
-  color: #e8d4a8;
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: var(--tinte-leise);
 }
+/* Was weicht, wenn die Leiste zu voll wird (EB Garamond und IM Fell English sind breiter als die alte Schrift):
+   1. Ortsnamen der Schnellnavigation, 2. Text des Halt-Hinweises (das Zeichen bleibt), 3. die zweite Zeile des
+   Datums; zuletzt bricht die Leiste um, die Statuszeile steht dann oben. Mit großer Schrift greift jede Stufe früher. */
 @media (max-width: 1950px) {
-  .leiste .nav-text {
-    display: none;
-  }
+  .leiste .nav-text { display: none; }
+}
+@media (max-width: 1600px) {
+  .leiste .halt-text { display: none; }
+}
+@media (max-width: 1180px) {
+  .leiste .leiste-feld.zweizeilig small { display: none; }
+}
+@media (max-width: 2300px) {
+  :root[data-schrift='gross'] .leiste .nav-text { display: none; }
+}
+@media (max-width: 1900px) {
+  :root[data-schrift='gross'] .leiste .halt-text { display: none; }
+}
+@media (max-width: 1400px) {
+  :root[data-schrift='gross'] .leiste .leiste-feld.zweizeilig small { display: none; }
 }
 @media (max-width: 1100px) {
   .leiste {
     flex-wrap: wrap;
   }
   .statuszeile {
+    order: -1;
+    flex-basis: 100%;
+  }
+}
+@media (max-width: 1300px) {
+  :root[data-schrift='gross'] .leiste {
+    flex-wrap: wrap;
+  }
+  :root[data-schrift='gross'] .statuszeile {
     order: -1;
     flex-basis: 100%;
   }
@@ -726,10 +737,11 @@ button.schild {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 1rem;
-  background: rgb(12 6 2 / 0.55);
+  padding: 1.1rem 2.4rem 1rem;
+  /* Der Raum hinter einem offenen Fenster wird leicht abgedunkelt; die Leiste bleibt hell */
+  background: var(--abdunkeln);
   cursor: var(--zeiger-pfeil);
-  font-size: clamp(0.95rem, 0.62rem + 0.42vw, 1.12rem);
+  font-size: clamp(1.03rem, 0.7rem + 0.42vw, 1.2rem);
 }
 
 .fenster {
@@ -739,62 +751,85 @@ button.schild {
   flex-direction: column;
   width: min(var(--fenster-breite), 100%);
   max-height: 100%;
-  border-radius: 6px;
   color: var(--tinte);
   font-family: var(--schrift-text);
-  box-shadow: 0 0 0 2px #120800, 0 0 0 5px var(--gold-dunkel), 0 0 0 7px var(--gold-hell), 0 0 0 9px #1a0c04, 0 20px 50px rgb(0 0 0 / 0.7);
-  background: var(--holztextur) center / 400px, #4a2e18;
-  padding: 0 0.9rem 0.9rem;
+  line-height: 1.5;
+  filter: var(--schatten-papier);
 }
 .fenster.schmal { --fenster-breite: 32rem; }
 .fenster.breit { --fenster-breite: 64rem; }
 .fenster.voll { --fenster-breite: 90rem; height: 100%; }
 
 .fenster-kopf {
+  position: relative;
   display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  padding: 0.6rem 0.2rem 0.5rem;
-  color: var(--gold-glanz);
-  text-shadow: 0 2px 0 #1a0c02;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  column-gap: 0.9rem;
+  row-gap: 0.1rem;
+  padding: 0 2.2rem 0.35rem 0;
+  color: var(--tinte);
 }
 .fenster-kopf h2 {
   margin: 0;
+  font: 400 1.5rem/1.15 var(--schrift-titel);
+  letter-spacing: 0.01em;
   color: inherit;
-  font-size: 1.5rem;
-  font-variant: small-caps;
-  letter-spacing: 0.04em;
+}
+.fenster-kopf h2.kap {
+  font-family: var(--schrift-kap);
 }
 .fenster-kopf .untertitel {
   margin: 0;
-  flex: 1;
+  flex: 1 1 12rem;
+  padding-bottom: 0.12em;
   font-style: italic;
-  color: #e8d4a8;
+  font-size: 0.94em;
+  color: var(--tinte-leise);
 }
-.fenster-kopf h2 + .schliessen {
-  margin-left: auto;
-}
+/* Schließen: Tintenkreis auf Papier, über der Ecke des Fensters */
 .fenster .schliessen {
-  flex: none;
+  position: absolute;
+  right: -1.9rem;
+  top: -1.9rem;
+  z-index: 2;
+  display: grid;
+  place-items: center;
   width: 2.2rem;
   height: 2.2rem;
+  padding: 0;
+  border: 0;
   border-radius: 50%;
-  font-size: 1.5rem;
-  line-height: 1;
-  color: #2a1604;
-  background: radial-gradient(circle at 35% 30%, #fff0b0, #c8962c 60%, #7a5418);
-  border: 2px solid #2a1604;
+  background: #f7edd2;
+  box-shadow: inset 0 0 0 2px #f7edd2, inset 0 0 0 3.5px var(--tinte), 0 1px 3px rgb(40 25 10 / 0.6);
+  color: var(--tinte);
+  font: 400 1.5rem/1 var(--schrift-titel);
   cursor: var(--zeiger-benutzen);
 }
+.fenster .schliessen:hover {
+  background: #fffaf0;
+  box-shadow: inset 0 0 0 2px #fffaf0, inset 0 0 0 3.5px var(--rote-tinte), 0 2px 4px rgb(40 25 10 / 0.6);
+  color: var(--rote-tinte);
+}
+.fenster .schliessen:active {
+  transform: translateY(1px);
+}
+.fenster .schliessen:focus-visible {
+  outline: 3px solid var(--fokus);
+  outline-offset: 2px;
+  border-radius: 50%;
+}
 .fenster-koerper {
-  flex: 1;
+  flex: 0 1 auto;
   min-height: 0;
   overflow: auto;
-  border-radius: 3px;
-  padding: 1.2rem 1.4rem 1rem;
-  background: var(--pergamenttextur) center / cover no-repeat, #ecdcb4;
-  box-shadow: inset 0 0 0 1px #8a6a3a, inset 0 0 26px rgb(120 80 30 / 0.45);
-  line-height: 1.5;
+  overscroll-behavior: contain;
+  padding: 0.75rem 0.5rem 0.6rem 0;
+  scrollbar-width: thin;
+  scrollbar-color: rgb(110 76 40 / 0.65) rgb(110 76 40 / 0.08);
+}
+.fenster.voll .fenster-koerper {
+  flex: 1 1 auto;
 }
 .fenster-koerper.mit-portraet {
   display: grid;
@@ -815,161 +850,301 @@ button.schild {
 .fenster-fuss {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.6rem;
+  gap: 0.65rem;
   align-items: center;
   justify-content: flex-end;
-  padding-top: 0.7rem;
-  color: var(--gold-glanz);
-}
-/* leise Knöpfe auf Holz: helles Pergament statt durchsichtig */
-.fenster:not(.brief) .fenster-fuss .knopf.leise {
-  --knopf-grund: #ead8b0;
-  --knopf-tief: #8a6a3a;
-  --knopf-text: var(--tinte);
-  border-color: #3a2410;
-}
-.fenster:not(.brief) .fenster-fuss .knopf.leise:hover {
-  background: #f6e8c8;
-}
-.fenster .fenster-fuss .grund {
-  color: #f0dcb0;
-}
-.fenster.brief .fenster-fuss {
+  padding-top: 0.55rem;
   color: var(--tinte);
 }
-
-/* Holz: Werkzeuge – dunkleres Pergament, kräftiger Rahmen */
-.fenster.holz .fenster-koerper {
-  background: var(--pergamenttextur) center / cover no-repeat, #e4d0a4;
-  box-shadow: inset 0 0 0 1px #6a4a20, inset 0 0 30px rgb(90 60 20 / 0.5);
+.fenster .fenster-fuss .grund {
+  color: var(--tinte-leise);
 }
 
-/* Buch: Ledereinband, zwei Seiten mit Falz */
+/* ---- Blatt: Geschäftspapier mit roter Doppellinie am Rand und unter dem Kopf */
+.fenster.blatt {
+  border: 22px solid transparent;
+  border-image: var(--papier-blatt) 44 fill / 22px stretch;
+  padding: 0.35rem 0.6rem 0.15rem 2.5rem;
+}
+.fenster.blatt::before {
+  content: '';
+  position: absolute;
+  top: -14px;
+  bottom: -14px;
+  left: 1.5rem;
+  width: 4px;
+  border-left: 1px solid var(--rand-rot);
+  border-right: 1px solid var(--rand-rot);
+  pointer-events: none;
+}
+.fenster.blatt .fenster-kopf,
+.fenster.buch .fenster-kopf {
+  border-bottom: 3px double var(--rote-tinte);
+}
+.fenster.blatt .fenster-fuss,
+.fenster.buch .fenster-fuss {
+  border-top: 1px solid var(--rand-rot);
+}
+/* Karteikarte: schmale Fenster ohne Randlinie */
+.fenster.blatt.schmal {
+  padding-left: 0.8rem;
+}
+.fenster.blatt.schmal::before {
+  display: none;
+}
+
+/* ---- Pergament: Urkunden und Briefe, keine Lineatur, ruhiger Satz */
+.fenster.pergament {
+  border: 34px solid transparent;
+  border-image: var(--papier-pergament) 80 fill / 34px stretch;
+  padding: 0.1rem 1rem 0;
+}
+.fenster.pergament .fenster-kopf h2 {
+  font-size: 1.4rem;
+}
+.fenster.pergament .fenster-koerper {
+  font-size: 1.04em;
+}
+.fenster.pergament .fenster-fuss {
+  border-top: 1px dashed rgb(90 60 30 / 0.45);
+}
+
+/* ---- Buch: Leineneinband mit Lederecken, zwei Seiten (Steckbrief, Zuchtbuch, Handbuch, Notizbuch, Kataloge) */
 .fenster.buch {
-  background: radial-gradient(ellipse at 40% 30%, #7a2c1c, #4a160c);
-  box-shadow: 0 0 0 2px #1a0602, 0 0 0 5px #8a5c10, 0 0 0 7px #d4a640, 0 0 0 9px #1a0602, 0 20px 50px rgb(0 0 0 / 0.7);
+  border: 14px solid transparent;
+  border-image: var(--papier-leinen) 60 / 14px round;
+  background: var(--papier-hell) var(--koernung);
+  background-clip: padding-box;
+  padding: 0.55rem 1.1rem 0.2rem;
+  box-shadow: inset 0 0 0 1px rgb(60 40 20 / 0.5), inset 0 0 26px rgb(150 110 50 / 0.22);
 }
-.fenster.buch .fenster-koerper {
-  background:
-    linear-gradient(90deg, transparent calc(50% - 18px), rgb(90 60 20 / 0.28) 50%, transparent calc(50% + 18px)),
-    var(--pergamenttextur) center / cover no-repeat, #f2e6c8;
-  box-shadow: inset 0 0 0 1px #8a6a3a, inset 0 0 40px rgb(120 80 30 / 0.35), 0 3px 0 #d8c8a0, 0 6px 0 #c8b890;
+/* Mittelfalz nur, wo der Inhalt wirklich zwei Seiten hat */
+.fenster.buch .fenster-koerper:has(.seiten, .zwei-spalten) {
+  background: linear-gradient(90deg, transparent calc(50% - 16px), rgb(90 60 20 / 0.16) 50%, transparent calc(50% + 16px));
+  background-attachment: local;
 }
 .fenster.buch.breit .fenster-koerper,
 .fenster.buch.voll .fenster-koerper {
   column-gap: 3rem;
 }
 
-/* Brief: Papier mit Wachssiegel, ohne Holzrahmen */
-.fenster.brief {
-  padding: 0;
-  border-radius: 2px;
-  background: var(--pergamenttextur) center / cover no-repeat, #f4ead2;
-  box-shadow: 0 0 0 1px #b49a70, 0 14px 40px rgb(0 0 0 / 0.6), inset 0 0 60px rgb(150 110 50 / 0.25);
+/* Griffregister im Buch: Reiter am rechten Seitenrand, wenn sie den Inhalt anführen */
+.fenster.buch .fenster-inhalt:has(> .reiter:first-child) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: 0.9rem;
+  align-content: start;
 }
-.fenster.brief .fenster-kopf {
-  padding: 1.2rem 1.4rem 0 2.4rem;
-  color: var(--tinte);
-  text-shadow: none;
+.fenster.buch .fenster-inhalt:has(> .reiter:first-child) > * {
+  grid-column: 1;
 }
-.fenster.brief .fenster-kopf h2 {
-  font-size: 1.35rem;
+.fenster.buch .fenster-inhalt:has(> .reiter:first-child) > .reiter {
+  grid-column: 2;
+  grid-row: 1 / span 40;
+  align-self: start;
+  position: sticky;
+  top: 0;
+  flex-direction: column;
+  flex-wrap: nowrap;
+  align-items: stretch;
+  gap: 0.35rem;
+  margin: 0;
+  border: 0;
+  border-left: 1px solid var(--rand-rot);
+  padding-left: 0;
 }
-.fenster.brief .fenster-kopf .untertitel {
-  color: var(--tinte-leise);
+.fenster.buch .fenster-inhalt:has(> .reiter:first-child) > .reiter button {
+  min-width: 7.6rem;
+  border-radius: 0 7px 7px 0;
+  text-align: left;
+  box-shadow: inset 4px 0 5px -3px rgb(60 40 20 / 0.5), 0 1px 2px rgb(40 25 10 / 0.45);
 }
-.fenster.brief .fenster-koerper {
-  padding: 0.6rem 2.4rem 1rem;
-  background: none;
-  box-shadow: none;
-  font-family: var(--schrift-titel);
-  font-variation-settings: 'SOFT' 100;
-  font-size: 1.08em;
+.fenster.buch .fenster-inhalt:has(> .reiter:first-child) > .reiter button:hover {
+  transform: translateX(3px);
 }
-.fenster.brief .fenster-fuss {
-  position: relative;
-  padding: 0.6rem 1.4rem 1.2rem 6rem;
-  border-top: 1px dashed rgb(110 80 40 / 0.35);
-  margin: 0 1.4rem;
-}
-.fenster.brief .fenster-fuss::before {
-  content: '';
-  position: absolute;
-  left: 0.6rem;
-  top: 0.4rem;
-  width: 3.4rem;
-  height: 3.4rem;
-  border-radius: 50%;
-  background: radial-gradient(circle at 35% 30%, #d84a3a, #8a1c10 60%, #5a0c06);
-  box-shadow: 0 2px 4px rgb(0 0 0 / 0.4), inset 0 0 0 5px rgb(255 255 255 / 0.08);
-  pointer-events: none;
+.fenster.buch .fenster-inhalt:has(> .reiter:first-child) > .reiter button[aria-selected='true'] {
+  transform: none;
+  box-shadow: inset 4px 0 5px -3px rgb(60 40 20 / 0.5), inset -4px 0 0 var(--rote-tinte), 0 1px 2px rgb(40 25 10 / 0.45);
 }
 
-/* Urkunden tragen ihr Siegel auf dem Blatt; das Briefsiegel am Fuß entfällt */
-.fenster.brief:has(.urkunde) .fenster-fuss {
-  padding-left: 1.4rem;
-}
-.fenster.brief:has(.urkunde) .fenster-fuss::before {
-  display: none;
-}
-
-/* kleine Bausteine in Fenstern */
+/* ---- kleine Bausteine in Fenstern */
 .fenster h3 {
-  font-size: 1.2rem;
-  margin: 1rem 0 0.4rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+  margin: 1rem 0 0.35rem;
+  font: italic 400 1.2rem/1.25 var(--schrift-titel);
+  color: var(--rote-tinte);
+}
+.fenster h4 {
+  font: 400 1.08rem/1.25 var(--schrift-titel);
+  margin: 0.8rem 0 0.25rem;
 }
 .fenster .knopf {
-  min-height: 2.5rem;
+  min-height: 2.75rem;
 }
+.fenster .knopf.klein {
+  min-height: 2.2rem;
+}
+
+/* Reiter: Karteireiter über dem Inhalt (im Buch als Griffregister am Rand, siehe oben) */
 .reiter {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.3rem;
-  margin: -0.3rem 0 1rem;
-  border-bottom: 2px solid rgb(110 80 40 / 0.35);
+  align-items: flex-end;
+  gap: 0.25rem;
+  margin: 0 0 0.9rem;
+  border-bottom: 2px solid rgb(110 80 40 / 0.4);
 }
 .reiter button {
-  padding: 0.35rem 0.9rem;
-  border: 1px solid rgb(110 80 40 / 0.4);
-  border-bottom: 0;
-  border-radius: 6px 6px 0 0;
-  background: rgb(255 250 238 / 0.35);
-  font: 600 0.95rem var(--schrift-text);
+  min-height: 2.15rem;
+  padding: 0.2rem 0.85rem 0.1rem;
+  border: 0;
+  border-radius: 7px 7px 0 0;
+  background: #e9d9ae;
+  box-shadow: inset 0 4px 5px -3px rgb(255 255 255 / 0.5), 0 -1px 2px rgb(40 25 10 / 0.35);
+  font: 400 1rem/1.15 var(--schrift-titel);
   color: var(--tinte);
   cursor: var(--zeiger-benutzen);
+  transition: transform 0.08s;
+}
+.reiter button:nth-child(4n + 2) { background: #d9dcb4; }
+.reiter button:nth-child(4n + 3) { background: #cfd9cf; }
+.reiter button:nth-child(4n + 4) { background: #ecccb2; }
+.reiter button:hover {
+  transform: translateY(-2px);
+  filter: brightness(1.04);
+}
+.reiter button:active {
+  transform: translateY(1px);
+  filter: brightness(0.94);
+}
+.reiter button:focus-visible {
+  outline: 3px solid var(--fokus);
+  outline-offset: -3px;
 }
 .reiter button[aria-selected='true'] {
-  background: var(--papier-hell);
-  color: var(--glut-tief);
-  box-shadow: inset 0 3px 0 var(--glut);
+  min-height: 2.35rem;
+  background: #fff7dc;
+  color: var(--rote-tinte);
+  transform: none;
+  filter: none;
+  box-shadow: inset 0 3px 0 var(--rote-tinte), 0 -1px 2px rgb(40 25 10 / 0.35);
 }
+.reiter button:disabled {
+  color: var(--tinte-leise);
+  filter: grayscale(0.6) opacity(0.72);
+  cursor: var(--zeiger-gesperrt);
+}
+
+/* Tabelle als Kontobuch: Zeilenlinien in blauer Tinte unter jeder Zeile, Kopf mit Tintenstrich */
 .tabelle {
   width: 100%;
   border-collapse: collapse;
-  font-size: 0.95em;
+  font-size: 0.97em;
+  font-variant-numeric: tabular-nums lining-nums;
 }
 .tabelle th,
 .tabelle td {
   text-align: left;
-  padding: 0.3rem 0.5rem 0.3rem 0;
-  border-bottom: 1px solid rgb(110 80 40 / 0.2);
+  padding: 0.22rem 0.55rem 0.26rem 0;
+  border-bottom: 1px solid var(--linie);
   vertical-align: top;
 }
 .tabelle thead th {
   color: var(--tinte-leise);
-  font-weight: 600;
-  font-size: 0.9em;
+  font: italic 400 0.94em/1.3 var(--schrift-titel);
+  border-bottom: 1.5px solid var(--tinte);
+  vertical-align: bottom;
 }
+.tabelle tbody th {
+  font-weight: 600;
+}
+/* Listen: Zeilenlinien unter jedem Eintrag */
 .liste-schlicht {
   list-style: none;
   margin: 0;
   padding: 0;
   display: grid;
-  gap: 0.5rem;
+  gap: 0;
+}
+.liste-schlicht > li {
+  padding: 0.3rem 0 0.36rem;
+  border-bottom: 1px solid var(--linie);
+}
+.liste-schlicht > li:first-child {
+  border-top: 1px solid var(--linie);
 }
 .zwei-spalten {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
-  gap: 1rem 1.6rem;
+  gap: 1rem 2.4rem;
   align-items: start;
+}
+
+/* ---- Briefpapier nach dem Ton des Briefs (BriefFenster) */
+.briefkopf:empty {
+  display: none;
+}
+/* amtlich: glattes, helles Briefpapier mit gedrucktem Kopf (Siegel, Absender, Doppellinie), ruhiger Satz */
+.fenster.pergament.amtlich {
+  border-width: 22px;
+  border-image: var(--papier-blatt) 44 fill / 22px stretch;
+  padding: 0.5rem 1.6rem 0.1rem;
+}
+.fenster.amtlich .fenster-kopf {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  column-gap: 1rem;
+  padding-right: 0;
+}
+.fenster.amtlich .briefkopf {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.2rem;
+  margin-bottom: 0.8rem;
+  padding-bottom: 0.45rem;
+  border-bottom: 3px double var(--rote-tinte);
+}
+.fenster.amtlich .absender-kopf {
+  font: 400 1.35rem/1.15 var(--schrift-titel);
+  letter-spacing: 0.06em;
+  color: var(--tinte);
+}
+.fenster.amtlich .absender-kopf.kap {
+  font-family: var(--schrift-kap);
+}
+.fenster.amtlich .fenster-kopf h2 {
+  font: 700 1.08rem/1.3 var(--schrift-text);
+  letter-spacing: 0;
+}
+.fenster.amtlich .fenster-kopf .untertitel {
+  text-align: right;
+  white-space: nowrap;
+}
+.fenster.amtlich .fenster-koerper {
+  line-height: 1.6;
+}
+.fenster.amtlich .fenster-fuss {
+  border-top: 1px solid var(--rand-rot);
+}
+/* Alltagspost: schlichtes Pergament ohne Kopf, verschlossen mit Wachssiegel am Fuß */
+.fenster.alltag .fenster-fuss {
+  position: relative;
+  min-height: 4rem;
+  padding-left: 4.4rem;
+}
+.fenster.alltag .fenster-fuss::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: -0.5rem;
+  width: 3.6rem;
+  height: 5rem;
+  background: var(--siegel-rot) center top / contain no-repeat;
+  pointer-events: none;
 }

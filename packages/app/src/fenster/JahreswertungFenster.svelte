@@ -1,5 +1,6 @@
 <!--
-  Jahreswertung der Gestüte (Anschlagbrett, Pokalschrank, Ergebnisse). Oben steht je Liga und Disziplin eine Karte
+  Jahreswertung der Gestüte (Anschlagbrett, Pokalschrank, Ergebnisse), gesetzt als Kontobuch: Zeilenlinien in blauer
+  Tinte, rote Spaltenlinien vor Punkten und Plätzen, Medaillen als Lasur mit Tintenrand. Oben steht je Liga und Disziplin eine Karte
   mit dem eigenen Rang, den Punkten und dem Abstand zum Nachbarn; ein Klick wählt die Wertung. Darunter steht nur
   die gewählte Rangliste aller neun Gestüte: Rang (Platz 1 bis 3 als Medaille), Punkte mit Balken und die Plätze
   1 bis 4 in eigenen Spalten. Das eigene Gestüt ist hervorgehoben. Dazu die bisherigen Ehrungen.
@@ -49,7 +50,7 @@
   const ligen = $derived([...new Set(wertung.tabellen.map((t) => t.liga))]);
 </script>
 
-<Fenster art="pergament" breite="breit" titel="Jahreswertung der Gestüte" untertitel="Jahr {wertung.jahr} · {wertung.gewertet} Festtage gewertet, {wertung.ausstehend} ausstehend" onschliessen={schliessen}>
+<Fenster breite="breit" titel="Jahreswertung der Gestüte" untertitel="Jahr {wertung.jahr} · {wertung.gewertet} Festtage gewertet, {wertung.ausstehend} ausstehend" onschliessen={schliessen}>
   {#if jahr > 1}
     <div class="reiter" role="tablist" aria-label="Jahr">
       {#each Array.from({ length: jahr }, (_, i) => i + 1) as j (j)}
@@ -80,18 +81,18 @@
         <caption class="unsichtbar">{wertungsTitel(tabelle.liga, tabelle.disziplin)}</caption>
         <thead>
           <tr>
-            <th scope="col">Rang</th><th scope="col">Gestüt</th><th scope="col" colspan="2">Punkte</th>
-            {#each JAHRESWERTUNG.punkte as _, i (i)}<th scope="col" class="platz" aria-label="Zahl der Plätze {i + 1}">{i + 1}.</th>{/each}
+            <th scope="col" class="rang">Rang</th><th scope="col">Gestüt</th><th scope="col" colspan="2" class="spalte">Punkte</th>
+            {#each JAHRESWERTUNG.punkte as _, i (i)}<th scope="col" class="platz" class:spalte={i === 0} aria-label="Zahl der Plätze {i + 1}">{i + 1}.</th>{/each}
           </tr>
         </thead>
         <tbody>
           {#each tabelle.rangliste as r (r.gestuet)}
             <tr class:eigen={r.eigen}>
-              <td><span class="medaille {r.punkte > 0 ? (MEDAILLE[r.rang - 1] ?? 'ohne') : 'ohne'}">{r.rang}.</span></td>
+              <td class="rang"><span class="medaille {r.punkte > 0 ? (MEDAILLE[r.rang - 1] ?? 'ohne') : 'ohne'}">{r.rang}.</span></td>
               <th scope="row">{r.gestuet}{r.eigen ? ' (du)' : ''}</th>
-              <td class="ziffern punkte">{r.punkte}</td>
+              <td class="ziffern punkte spalte">{r.punkte}</td>
               <td class="balkenzelle" aria-hidden="true"><span class="balken" style:width="{(r.punkte / hoechste) * 100}%"></span></td>
-              {#each r.plaetze as n, i (i)}<td class="ziffern platz" class:null={n === 0}>{n === 0 ? '–' : n}</td>{/each}
+              {#each r.plaetze as n, i (i)}<td class="ziffern platz" class:spalte={i === 0} class:null={n === 0}>{n === 0 ? '–' : n}</td>{/each}
             </tr>
           {/each}
         </tbody>
@@ -111,14 +112,14 @@
   .karten {
     display: grid;
     grid-template-columns: repeat(var(--spalten), minmax(0, 1fr));
-    gap: 0.35rem 0.6rem;
-    margin-block: 0.4rem 1rem;
+    gap: 0.35rem 0.7rem;
+    margin-block: 0.2rem 1rem;
   }
   .liga {
-    font-family: var(--schrift-titel, inherit);
-    font-weight: 700;
-    border-bottom: 1px solid rgb(110 80 40 / 0.25);
+    font: italic 400 1.08em/1.3 var(--schrift-titel);
+    color: var(--rote-tinte);
   }
+  /* Wahlkarten: kleine Karteikarten; die gewählte mit roter Doppellinie */
   .karte {
     display: flex;
     flex-wrap: wrap;
@@ -130,21 +131,28 @@
     text-align: left;
     font: inherit;
     color: var(--tinte);
-    border: 1px solid rgb(110 80 40 / 0.35);
-    border-radius: 8px;
-    background: rgb(255 250 238 / 0.6);
+    border: 0;
+    border-radius: 0;
+    background: rgb(255 251 238 / 0.85);
+    box-shadow: 0 0 0 1px rgb(110 80 40 / 0.45), 0 1px 2px rgb(40 25 10 / 0.3);
     cursor: var(--zeiger-benutzen);
+    transition: transform 0.08s;
   }
   .karte:hover {
-    background: var(--papier-hell);
+    background: #fffaf0;
+    transform: translateY(-1px);
+    box-shadow: 0 0 0 1px rgb(110 80 40 / 0.55), 0 3px 5px rgb(40 25 10 / 0.3);
+  }
+  .karte:active {
+    transform: translateY(1px);
+    background: #f3e6c6;
   }
   .karte.gewaehlt {
-    border-color: var(--glut);
-    box-shadow: inset 0 0 0 2px var(--glut);
-    background: #fff6e0;
+    background: #fffdf6;
+    box-shadow: 0 0 0 3px var(--rote-tinte), 0 0 0 4.5px #fffdf6, 0 0 0 5.5px var(--rote-tinte);
   }
   .karte.leer {
-    background: rgb(235 225 205 / 0.45);
+    background: rgb(235 225 205 / 0.6);
   }
   .karte-titel {
     display: flex;
@@ -155,6 +163,7 @@
   .abstand {
     margin-left: auto;
     font-weight: 400;
+    font-style: italic;
   }
   h3 {
     display: flex;
@@ -166,50 +175,63 @@
   }
   tr.eigen {
     background: var(--moos-hauch);
+  }
+  tr.eigen :is(th, td) {
     font-weight: 700;
   }
   .tabelle td,
   .tabelle th {
-    padding-block: 0.2rem;
+    padding-block: 0.18rem 0.22rem;
+    vertical-align: middle;
+  }
+  .tabelle .spalte {
+    border-left: 3px double var(--rand-rot);
+    padding-left: 0.5rem;
+  }
+  .rang {
+    text-align: center;
+    width: 3.4rem;
   }
   .medaille {
     display: inline-grid;
     place-items: center;
-    min-width: 1.9em;
-    height: 1.9em;
+    min-width: 1.55em;
+    height: 1.55em;
     border-radius: 50%;
     font-weight: 700;
-    font-variant-numeric: tabular-nums;
+    line-height: 1;
+    font-variant-numeric: tabular-nums lining-nums;
   }
+  /* Medaillen: flache Lasur mit Tintenrand, wie gezeichnet */
   .medaille.gold {
-    background: radial-gradient(circle at 35% 30%, #ffe9a0, #d9a520);
-    box-shadow: inset 0 0 0 1px #8a6410;
+    background: radial-gradient(circle at 40% 35%, #f6e2a0, #e2bc58);
+    box-shadow: inset 0 0 0 1.2px #6e5010;
   }
   .medaille.silber {
-    background: radial-gradient(circle at 35% 30%, #f4f4f0, #b4b6b8);
-    box-shadow: inset 0 0 0 1px #70747a;
+    background: radial-gradient(circle at 40% 35%, #f4f2ec, #c9c8c2);
+    box-shadow: inset 0 0 0 1.2px #5e6064;
   }
   .medaille.bronze {
-    background: radial-gradient(circle at 35% 30%, #f0c098, #b87440);
-    box-shadow: inset 0 0 0 1px #6e4420;
+    background: radial-gradient(circle at 40% 35%, #f2d2b2, #d29a6a);
+    box-shadow: inset 0 0 0 1.2px #6e4420;
   }
   .punkte {
     text-align: right;
-    width: 3rem;
+    width: 3.4rem;
   }
   .balkenzelle {
-    width: 30%;
+    width: 28%;
   }
+  /* Balken in Federschraffur; das eigene Gestüt grün lasiert */
   .balken {
     display: block;
-    height: 0.6rem;
+    height: 0.65rem;
     min-width: 1px;
-    border-radius: 3px;
-    background: linear-gradient(180deg, #e8b84a, #b8862a);
-    box-shadow: inset 0 0 0 1px rgb(90 60 20 / 0.4);
+    border: 1px solid rgb(42 31 22 / 0.6);
+    background: repeating-linear-gradient(-58deg, rgb(52 30 12 / 0.85) 0 1.1px, transparent 1.1px 3.1px), rgb(170 92 40 / 0.34);
   }
   tr.eigen .balken {
-    background: linear-gradient(180deg, #8fb070, #5c8048);
+    background: repeating-linear-gradient(-58deg, rgb(30 45 12 / 0.85) 0 1.1px, transparent 1.1px 3.1px), rgb(90 130 50 / 0.4);
   }
   .platz {
     text-align: center;
@@ -217,6 +239,5 @@
   }
   td.null {
     color: var(--tinte-leise);
-    opacity: 0.6;
   }
 </style>

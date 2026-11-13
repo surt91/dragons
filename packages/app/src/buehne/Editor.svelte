@@ -248,7 +248,7 @@
     width: 1600px;
     height: 900px;
     z-index: 60;
-    cursor: crosshair;
+    cursor: var(--zeiger-ziel);
   }
   .e-rahmen {
     fill: none;
@@ -307,7 +307,7 @@
   .griff {
     fill: rgb(255 255 0 / 0.5);
     stroke: #000;
-    cursor: grab;
+    cursor: var(--zeiger-ziehen);
   }
   .griff.maske {
     fill: rgb(255 0 255 / 0.7);
@@ -340,7 +340,7 @@
     color: #e8e0d4;
     font: 14px/1.35 system-ui, sans-serif;
     box-shadow: 0 8px 30px rgb(0 0 0 / 0.6);
-    cursor: default;
+    cursor: var(--zeiger-pfeil);
   }
   header {
     font-weight: 700;
@@ -363,7 +363,7 @@
     border: 1px solid #6a5030;
     border-radius: 4px;
     padding: 3px 8px;
-    cursor: pointer;
+    cursor: var(--zeiger-benutzen);
     font: inherit;
   }
   button.an {

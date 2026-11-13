@@ -1,32 +1,31 @@
 /*
- * Bausteine des Design-Systems: Blatt (Karte), Knöpfe, Abzeichen, Formulare, Hinweise, Raster.
- * Komponenten nutzen diese Klassen; eigene Stile bleiben in den Svelte-Dateien.
+ * Bausteine im Stil „Zuchtbuch“: Blatt (Karte), Knöpfe als Etiketten, Stempel und Abzeichen, Hinweiszettel,
+ * Formulare (Schreibzeile, Ankreuzfeld, Wahlkreis, Schieber), Raster. Komponenten nutzen diese Klassen; eigene Stile
+ * bleiben in den Svelte-Dateien.
+ *
+ * Zustände: Schweben hebt Etiketten um 1 px, Gedrückt senkt sie und dunkelt ab, Fokus ist der blaue Tintenring,
+ * Gesperrt liegt flach und blass auf dem Papier (der Grund steht daneben, Aktionsknopf.svelte).
  */
 
-/* ------------------------------------------------------------------ Blatt (Karte) */
+/* ------------------------------------------------------------------ Blatt (Karte im Fenster oder auf Seiten) */
 
 .blatt {
   position: relative;
-  background:
-    linear-gradient(180deg, rgb(255 255 255 / 0.55), rgb(255 255 255 / 0) 40%),
-    var(--papier-hell);
-  border: var(--rand);
-  border-radius: var(--rund);
-  box-shadow: var(--buchrahmen), var(--schatten);
+  background: var(--papier-hell);
+  border: 0;
+  border-radius: var(--rund-klein);
+  box-shadow: 0 0 0 1px rgb(110 80 40 / 0.3), var(--schatten);
   padding: var(--a5);
 }
 .blatt.pergament {
-  background:
-    radial-gradient(ellipse at 30% 20%, rgb(255 248 230 / 0.7), transparent 60%),
-    radial-gradient(ellipse at 80% 90%, rgb(180 130 60 / 0.16), transparent 55%),
-    var(--pergament);
-  box-shadow: inset 0 0 0 5px var(--pergament), inset 0 0 0 6px rgb(130 90 40 / 0.3), var(--schatten);
+  background: radial-gradient(ellipse at 30% 20%, rgb(255 248 230 / 0.6), transparent 60%), var(--pergament);
+  box-shadow: 0 0 0 1px rgb(130 90 40 / 0.35), var(--schatten);
 }
 .blatt.eng {
   padding: var(--a4);
 }
 
-/* Überschrift mit kleinem Zierstrich */
+/* Überschrift mit Zierstrich in roter Tinte */
 .zier {
   display: flex;
   align-items: center;
@@ -35,141 +34,154 @@
 .zier::after {
   content: '';
   flex: 1;
-  height: 2px;
   min-width: 2rem;
-  background: linear-gradient(90deg, rgb(150 108 54 / 0.5), rgb(150 108 54 / 0));
-  border-radius: 2px;
+  border-top: 3px double var(--rand-rot);
 }
 
-/* ------------------------------------------------------------------ Knöpfe */
+/* ------------------------------------------------------------------ Knöpfe: Etiketten */
 
 .knopf {
-  --knopf-grund: var(--glut);
-  --knopf-tief: var(--glut-tief);
-  --knopf-text: var(--papier-hell);
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: var(--a2);
+  gap: 0.4em;
   min-height: 2.75rem;
-  padding: 0.55rem 1.1rem;
-  border: 0;
-  border-radius: var(--rund);
-  background: var(--knopf-grund);
-  color: var(--knopf-text);
-  font-weight: 650;
-  letter-spacing: 0.01em;
+  padding: 0 0.4rem;
+  border: 13px solid transparent;
+  border-radius: 0;
+  border-image: var(--etikett-rot) 62 fill / 13px stretch;
+  background: none;
+  color: var(--hell);
+  font: 400 1.06em/1.1 var(--schrift-titel);
+  letter-spacing: 0.02em;
   text-decoration: none;
-  cursor: pointer;
-  box-shadow: inset 0 -3px 0 var(--knopf-tief), 0 2px 6px rgb(74 48 20 / 0.18);
-  transition: transform 0.08s ease, box-shadow 0.08s ease, background-color 0.15s ease;
+  white-space: nowrap;
+  cursor: var(--zeiger-benutzen);
+  filter: var(--schatten-etikett);
+  transition: transform 0.08s ease, filter 0.08s ease;
 }
-.knopf:hover {
-  background: color-mix(in oklab, var(--knopf-grund) 88%, white);
-  color: var(--knopf-text);
+.knopf:hover:not(:disabled, [aria-disabled='true']) {
+  color: var(--hell);
+  transform: translateY(-1px);
+  filter: var(--schatten-etikett-hoch) brightness(1.05);
 }
-.knopf:active {
-  transform: translateY(2px);
-  box-shadow: inset 0 -1px 0 var(--knopf-tief), 0 1px 2px rgb(74 48 20 / 0.18);
+.knopf:active:not(:disabled, [aria-disabled='true']) {
+  transform: translateY(1px);
+  filter: var(--schatten-etikett-flach) brightness(0.9);
 }
 .knopf:focus-visible {
-  outline: none;
-  box-shadow: var(--fokus-ring), inset 0 -3px 0 var(--knopf-tief);
+  outline: 3px solid var(--fokus);
+  outline-offset: 3px;
 }
-.knopf:disabled,
-.knopf[aria-disabled='true'] {
-  cursor: not-allowed;
-  --knopf-grund: #b7a68b;
-  --knopf-tief: #8f7f66;
-  --knopf-text: #2a1f16;
-  opacity: 0.85;
+.knopf.leise,
+.knopf.see {
+  border-image-source: var(--etikett-hell);
+  color: var(--tinte);
 }
-.knopf.leise {
-  --knopf-grund: transparent;
-  --knopf-tief: rgb(90 62 30 / 0.35);
-  --knopf-text: var(--tinte);
-  border: var(--rand-kraeftig);
-  box-shadow: inset 0 -2px 0 var(--knopf-tief);
-}
-.knopf.leise:hover {
-  background: rgb(255 255 255 / 0.5);
-}
-.knopf.moos {
-  --knopf-grund: var(--moos);
-  --knopf-tief: #2f4419;
+.knopf.leise:hover:not(:disabled),
+.knopf.see:hover:not(:disabled) {
+  color: var(--tinte);
 }
 .knopf.see {
-  --knopf-grund: var(--see);
-  --knopf-tief: #183e4b;
+  color: var(--see);
+}
+.knopf.moos {
+  border-image-source: var(--etikett-gruen);
+  color: var(--hell);
+}
+/* Gesperrt: bleibt ein Etikett, liegt aber flach und blass auf dem Papier */
+.knopf:disabled,
+.knopf[aria-disabled='true'] {
+  border-image-source: var(--etikett-hell);
+  color: var(--tinte-leise);
+  filter: grayscale(0.6) opacity(0.72);
+  transform: none;
+  cursor: var(--zeiger-gesperrt);
 }
 .knopf.gross {
-  min-height: 3.25rem;
-  padding: 0.7rem 1.5rem;
-  font-size: var(--groesse-gross);
+  min-height: 3.2rem;
+  padding: 0 0.8rem;
+  font-size: 1.2em;
 }
 .knopf.klein {
-  min-height: 2.25rem;
-  padding: 0.3rem 0.75rem;
-  font-size: var(--groesse-klein);
+  min-height: 2.2rem;
+  border-width: 10px;
+  border-image-width: 10px;
+  padding: 0 0.25rem;
+  font-size: 0.94em;
 }
 .knopf :where(svg) {
-  width: 1.25em;
-  height: 1.25em;
+  width: 1.15em;
+  height: 1.15em;
   flex: none;
 }
 
-/* ------------------------------------------------------------------ Abzeichen und Hinweise */
+/* ------------------------------------------------------------------ Stempel, Abzeichen und Hinweise */
 
+/* Abzeichen: kleiner Stempelabdruck in Tinte (doppelter Rand, leicht gedreht) */
 .abzeichen {
   display: inline-flex;
   align-items: center;
   gap: 0.3em;
-  padding: 0.12rem 0.6rem;
-  border-radius: 999px;
-  border: 1px solid rgb(90 62 30 / 0.35);
-  background: var(--papier-hell);
+  padding: 0 0.45em;
+  border: 2.5px double rgb(42 31 22 / 0.75);
+  border-radius: 3px;
+  background: none;
   color: var(--tinte);
-  font-size: var(--groesse-klein);
-  font-weight: 600;
-  line-height: 1.5;
+  font: 400 0.88em/1.4 var(--schrift-titel);
+  letter-spacing: 0.04em;
   white-space: nowrap;
+  margin-inline: 0.2em;
+  transform: rotate(-2deg);
 }
 .abzeichen.glut {
-  background: var(--glut-hauch);
-  border-color: rgb(168 64 28 / 0.45);
-  color: var(--glut-tief);
+  border-color: var(--stempelrot);
+  color: var(--stempelrot);
 }
 .abzeichen.moos {
-  background: var(--moos-hauch);
-  border-color: rgb(72 101 42 / 0.45);
-  color: #2f4419;
+  border-color: var(--moos);
+  color: var(--moos);
 }
 .abzeichen.see {
-  background: var(--see-hauch);
-  border-color: rgb(40 94 112 / 0.45);
-  color: #183e4b;
+  border-color: var(--see);
+  color: var(--see);
 }
 .abzeichen :where(svg) {
   width: 1em;
   height: 1em;
 }
+/* großer Stempel (Zustände wie „Zuchtreif“) */
+.stempel {
+  display: inline-block;
+  padding: 0.05em 0.5em 0;
+  border: 3px double var(--stempelrot);
+  border-radius: 3px;
+  color: var(--stempelrot);
+  font: 400 1.2em/1.3 var(--schrift-titel);
+  letter-spacing: 0.12em;
+  transform: rotate(-6deg);
+  mix-blend-mode: multiply;
+}
 
+/* Hinweis: Notizzettel, an den Rand geheftet */
 .hinweis {
   display: flex;
   gap: var(--a3);
   align-items: flex-start;
   padding: var(--a3) var(--a4);
-  border-radius: var(--rund);
-  border: 1px dashed rgb(122 87 20 / 0.6);
-  background: rgb(250 238 205 / 0.75);
+  border-radius: 0;
+  border: 0;
+  border-left: 3px double var(--rand-rot);
+  background: rgb(255 249 226 / 0.85);
+  box-shadow: 0 1px 2px rgb(40 25 10 / 0.25);
   color: var(--tinte);
 }
 .hinweis > :where(svg) {
   flex: none;
-  width: 1.4rem;
-  height: 1.4rem;
-  margin-top: 0.1rem;
-  color: var(--gold-tief);
+  width: 1.3rem;
+  height: 1.3rem;
+  margin-top: 0.15rem;
+  color: var(--rote-tinte);
 }
 .hinweis p:last-child {
   margin-bottom: 0;
@@ -182,7 +194,7 @@
   font-size: var(--groesse-klein);
 }
 .ziffern {
-  font-variant-numeric: tabular-nums;
+  font-variant-numeric: tabular-nums lining-nums;
 }
 
 /* ------------------------------------------------------------------ Formulare */
@@ -192,25 +204,45 @@
   gap: var(--a1);
 }
 .feld > span,
-.feld > label,
+.feld > label {
+  font-style: italic;
+  color: var(--tinte-leise);
+}
 legend {
-  font-weight: 650;
+  font-weight: 400;
 }
 .feld .erklaerung {
   font-size: var(--groesse-klein);
   color: var(--tinte-leise);
 }
 
+/* Schreibzeile: helles Feld mit Tintenlinie darunter */
 select,
 input[type='number'],
-input[type='text'] {
+input[type='text'],
+input:not([type]) {
   max-width: 100%;
-  min-height: 2.6rem;
-  padding: 0.35rem 0.6rem;
-  border: var(--rand-kraeftig);
-  border-radius: var(--rund-klein);
-  background: var(--papier-hell);
+  min-height: 2.5rem;
+  padding: 0.3rem 0.55rem;
+  border: 0;
+  border-bottom: 1.5px solid var(--tinte);
+  border-radius: 0;
+  background: rgb(255 252 240 / 0.85);
+  box-shadow: inset 0 1px 3px rgb(80 55 25 / 0.18);
   color: var(--tinte);
+  font-size: 1.05em;
+}
+select {
+  cursor: var(--zeiger-benutzen);
+  appearance: none;
+  padding-right: 1.8rem;
+  background:
+    linear-gradient(45deg, transparent 50%, var(--tinte) 50%) calc(100% - 13px) 55% / 6px 6px no-repeat,
+    linear-gradient(-45deg, transparent 50%, var(--tinte) 50%) calc(100% - 7px) 55% / 6px 6px no-repeat,
+    rgb(255 252 240 / 0.85);
+}
+:is(select, input[type='number'], input[type='text'], input:not([type])):hover {
+  background-color: #fffdf5;
 }
 select:focus-visible,
 input:focus-visible {
@@ -218,26 +250,93 @@ input:focus-visible {
   outline-offset: 2px;
 }
 
+/* Schieber: Federstrich als Bahn, Wachstropfen als Griff */
 input[type='range'] {
   width: 100%;
-  accent-color: var(--glut);
   min-height: 1.75rem;
+  appearance: none;
+  background: none;
+  cursor: var(--zeiger-benutzen);
+}
+input[type='range']::-webkit-slider-runnable-track {
+  height: 6px;
+  border: 1px solid rgb(42 31 22 / 0.6);
+  background: repeating-linear-gradient(-58deg, rgb(52 30 12 / 0.55) 0 1px, transparent 1px 3px), rgb(255 252 240 / 0.8);
+}
+input[type='range']::-moz-range-track {
+  height: 6px;
+  border: 1px solid rgb(42 31 22 / 0.6);
+  background: repeating-linear-gradient(-58deg, rgb(52 30 12 / 0.55) 0 1px, transparent 1px 3px), rgb(255 252 240 / 0.8);
+}
+input[type='range']::-webkit-slider-thumb {
+  appearance: none;
+  width: 1.15rem;
+  height: 1.15rem;
+  margin-top: -0.38rem;
+  border-radius: 50%;
+  background: radial-gradient(circle at 38% 32%, #c4473a, #94251a 62%, #66140c);
+  box-shadow: 0 0 0 1.5px var(--papier-hell), 0 1px 2px rgb(40 10 0 / 0.6);
+  cursor: var(--zeiger-ziehen);
+}
+input[type='range']::-moz-range-thumb {
+  width: 1.15rem;
+  height: 1.15rem;
+  border: 0;
+  border-radius: 50%;
+  background: radial-gradient(circle at 38% 32%, #c4473a, #94251a 62%, #66140c);
+  box-shadow: 0 0 0 1.5px var(--papier-hell), 0 1px 2px rgb(40 10 0 / 0.6);
+  cursor: var(--zeiger-ziehen);
+}
+input[type='range']:active::-webkit-slider-thumb {
+  cursor: var(--zeiger-greifen);
+}
+input[type='range']:disabled {
+  opacity: 0.55;
+  cursor: var(--zeiger-gesperrt);
 }
 
+/* Ankreuzfeld (Kästchen mit Tintenkreuz) und Wahlkreis (Kreis mit Tintenpunkt) */
 input[type='checkbox'],
 input[type='radio'] {
-  width: 1.3rem;
-  height: 1.3rem;
-  accent-color: var(--glut);
+  appearance: none;
+  width: 1.25rem;
+  height: 1.25rem;
   margin: 0;
   flex: none;
+  border: 1.5px solid var(--tinte);
+  background: rgb(255 252 240 / 0.85) center / 100% no-repeat;
+  cursor: var(--zeiger-benutzen);
+}
+input[type='radio'] {
+  border-radius: 50%;
+}
+input[type='checkbox']:checked {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M4 4.5 16 15.5M15.5 4 4.5 16' stroke='%232a1f16' stroke-width='2.4' stroke-linecap='round' fill='none'/%3E%3C/svg%3E");
+}
+input[type='radio']:checked {
+  background-image: radial-gradient(circle, var(--tinte) 0 38%, transparent 42%);
+}
+input:is([type='checkbox'], [type='radio']):hover:not(:disabled),
+label:hover > input:is([type='checkbox'], [type='radio']):not(:disabled) {
+  background-color: #fffdf3;
+  box-shadow: 0 0 0 3px var(--wasch-tief);
+}
+input:is([type='checkbox'], [type='radio']):active:not(:disabled) {
+  background-color: #efe2c0;
+}
+input:is([type='checkbox'], [type='radio']):disabled {
+  opacity: 0.5;
+  cursor: var(--zeiger-gesperrt);
 }
 
 .schalter {
   display: flex;
   gap: var(--a3);
   align-items: flex-start;
-  cursor: pointer;
+  cursor: var(--zeiger-benutzen);
+}
+.schalter > input {
+  margin-top: 0.15rem;
 }
 .schalter > span {
   display: grid;
@@ -245,16 +344,18 @@ input[type='radio'] {
 }
 
 fieldset {
-  border: var(--rand);
-  border-radius: var(--rund);
-  padding: var(--a3) var(--a4) var(--a4);
+  border: 0;
+  border-top: 1px solid rgb(110 80 40 / 0.4);
+  border-radius: 0;
+  padding: var(--a2) 0 var(--a3);
   margin: 0;
 }
 legend {
-  padding: 0 var(--a2);
+  padding: 0 var(--a2) 0 0;
   font-family: var(--schrift-titel);
-  font-variation-settings: 'SOFT' 100;
+  font-style: italic;
   font-size: var(--groesse-gross);
+  color: var(--rote-tinte);
 }
 
 /* ------------------------------------------------------------------ Raster */
@@ -276,12 +377,17 @@ legend {
   align-items: center;
 }
 
-/* Definitionsliste für Steckbriefe */
+/* Definitionsliste für Steckbriefe: Zeilenlinien wie im Kontobuch (unter jeder Zeile, nie durch Schrift) */
 .steckbrief {
   display: grid;
   grid-template-columns: auto 1fr;
-  gap: var(--a1) var(--a4);
+  gap: 0 var(--a4);
   margin: 0;
+}
+.steckbrief dt,
+.steckbrief dd {
+  padding: 0.12rem 0 0.18rem;
+  border-bottom: 1px solid var(--linie);
 }
 .steckbrief dt {
   color: var(--tinte-leise);

@@ -15,7 +15,7 @@
   const not = $derived(unterbringung(s).notunterbringung.length * KOSTEN.notunterbringung);
 </script>
 
-<Fenster art="holz" breite="schmal" titel="Truhe" onschliessen={schliessen}>
+<Fenster breite="schmal" titel="Truhe" onschliessen={schliessen}>
   <dl class="steckbrief">
     <dt>Gold<Info von="gold" /></dt><dd>{formatGold(s.gestuet.geld)}</dd>
     <dt>Ruf<Info von="ruf" /></dt><dd>{s.gestuet.ruf} von 100</dd>

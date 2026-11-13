@@ -20,7 +20,7 @@
   }
 </script>
 
-<Fenster art="holz" breite="schmal" titel="Bruttemperatur" onschliessen={schliessen}>
+<Fenster breite="schmal" titel="Bruttemperatur" onschliessen={schliessen}>
   <div class="aufbau">
     <Requisite requisit={{ typ: 'thermometer', temperatur: t, min: BRUT.temperaturMin, max: BRUT.temperaturMax }} b={60} h={220} />
     <div class="stapel">

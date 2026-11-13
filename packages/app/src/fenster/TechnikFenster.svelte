@@ -38,7 +38,7 @@
 </script>
 
 {#if d}
-  <Fenster art="holz" breite="breit" titel="Technik üben: {kurzname(d)}" untertitel="{tage.uebrig} besondere {tage.uebrig === 1 ? 'Tag' : 'Tage'} übrig" onschliessen={schliessen}>
+  <Fenster breite="breit" titel="Technik üben: {kurzname(d)}" untertitel="{tage.uebrig} besondere {tage.uebrig === 1 ? 'Tag' : 'Tage'} übrig" onschliessen={schliessen}>
     <p class="klein">{aktiv} von {TECHNIK.maxAktiv} Techniken begonnen oder gelernt<Info von="technikUeben" />.</p>
     <div class="zwei-spalten">
       {#each gruppen as g (g.disziplin)}
@@ -86,7 +86,7 @@
     display: grid;
     gap: 0.3rem;
     padding: 0.55rem 0.7rem;
-    border-radius: 8px;
+    border-radius: 2px;
     background: rgb(255 250 238 / 0.45);
     border: 1px solid rgb(110 80 40 / 0.25);
   }

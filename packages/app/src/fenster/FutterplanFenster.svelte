@@ -42,7 +42,7 @@
 </script>
 
 {#if d && plan}
-  <Fenster art="holz" breite="breit" titel="Futterplan von {kurzname(d)}" untertitel="{phaseName(phase)} · {jahreszeitName(jahreszeit)}" onschliessen={schliessen}>
+  <Fenster breite="breit" titel="Futterplan von {kurzname(d)}" untertitel="{phaseName(phase)} · {jahreszeitName(jahreszeit)}" onschliessen={schliessen}>
     {#if bearbeiten}
       <PlanEditor plan={bearbeiten === 'aktuell' ? plan : null} {phase} onfertig={fertig} />
     {:else}

@@ -31,7 +31,7 @@
   const trainingName = (t: Disziplin | null): string => (t ? TRAINING[t].name : 'kein Training');
 </script>
 
-<Fenster art="holz" breite="breit" titel="Futter- und Trainingspläne" untertitel="Versorgung im {jahreszeitName(jahreszeit)}" onschliessen={schliessen}>
+<Fenster breite="breit" titel="Futter- und Trainingspläne" untertitel="Versorgung im {jahreszeitName(jahreszeit)}" onschliessen={schliessen}>
   <div class="reiter" role="tablist" aria-label="Futter- und Trainingspläne">
     <button type="button" role="tab" aria-selected={reiter === 'plaene'} onclick={() => (reiter = 'plaene')}>Pläne</button>
     <button type="button" role="tab" aria-selected={reiter === 'zuweisung'} onclick={() => (reiter = 'zuweisung')}>Zuweisung</button>
@@ -132,7 +132,7 @@
   }
   .plan {
     padding: 0.8rem;
-    border-radius: 8px;
+    border-radius: 2px;
     background: rgb(255 250 238 / 0.45);
     border: 1px solid rgb(110 80 40 / 0.3);
     display: grid;

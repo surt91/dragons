@@ -59,7 +59,7 @@
   const ERBGANG_KURZ = { dominant: 'dominant', intermediaer: 'intermediär', rezessiv: 'rezessiv' } as const;
 </script>
 
-<Fenster art="pergament" breite="breit" titel="Standardtafel: {ARTEN[art].name}" untertitel={std.idealstandard ? 'Standard des Verbands' : 'vorläufiger Standard'} onschliessen={schliessen}>
+<Fenster breite="breit" titel="Standardtafel: {ARTEN[art].name}" untertitel={std.idealstandard ? 'Standard des Verbands' : 'vorläufiger Standard'} onschliessen={schliessen}>
   <div class="reiter" role="tablist" aria-label="Art">
     {#each SLICE_ARTEN as a (a)}
       <button type="button" role="tab" aria-selected={art === a} onclick={() => { art = a; vergleichId = ''; }}>{ARTEN[a].name}</button>
@@ -164,8 +164,8 @@
     gap: 0.4rem;
     align-items: center;
     padding: 0.5rem 0.6rem;
-    border-radius: 6px;
-    background: rgb(255 236 180 / 0.6);
+    border-radius: 2px;
+    background: rgb(248 232 190 / 0.6);
   }
   h3 {
     display: flex;

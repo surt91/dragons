@@ -156,27 +156,25 @@
 
 <style>
   .tage-knopf {
-    border: 0;
-    color: inherit;
-    font: inherit;
+    gap: 0.3rem;
+    padding: 0 0.15rem;
     cursor: var(--zeiger-benutzen);
   }
+  /* besondere Tage: Rauten in Federschraffur; genutzte nur noch als Umriss (nicht nur eine andere Farbe) */
   .tage {
     display: inline-flex;
     gap: 3px;
   }
   .tage i {
-    width: 0.75rem;
-    height: 0.75rem;
+    width: 0.68rem;
+    height: 0.68rem;
     transform: rotate(45deg);
-    border-radius: 2px;
-    background: #e8c060;
-    box-shadow: 0 0 0 1px #2a1606;
+    border: 1.2px solid var(--tinte);
+    background: repeating-linear-gradient(-45deg, rgb(52 30 12 / 0.85) 0 1px, transparent 1px 2.6px), rgb(170 92 40 / 0.35);
   }
-  /* genutzte Tage: nur noch ein Umriss (nicht nur eine andere Farbe) */
   .tage i.genutzt {
     background: transparent;
-    box-shadow: inset 0 0 0 1.5px rgb(232 192 96 / 0.55), 0 0 0 1px #2a1606;
+    border-color: rgb(42 31 22 / 0.5);
   }
   .tage-zahl {
     font-weight: 700;
@@ -184,22 +182,16 @@
   }
   .einzel {
     min-width: 2.4rem;
-    padding: 0 0.45rem;
+    padding: 0 0.3rem;
   }
-  .woche[aria-disabled='true'] {
-    filter: grayscale(0.8) brightness(0.8);
-  }
+  /* Halt-Hinweis: Fähnchen in roter Tinte auf dem Etikett */
   .halt-hinweis {
-    background: linear-gradient(#ffe7a0, #e0a040 55%, #b86a20);
     max-width: 15rem;
+    color: var(--rote-tinte);
+    font: italic 600 1rem/1 var(--schrift-text);
   }
   .halt-text {
     overflow: hidden;
     text-overflow: ellipsis;
-  }
-  @media (max-width: 1500px) {
-    .halt-text {
-      display: none;
-    }
   }
 </style>

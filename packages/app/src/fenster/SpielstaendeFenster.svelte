@@ -49,7 +49,7 @@
   }
 </script>
 
-<Fenster art="holz" breite="breit" titel="Vorbereitete Spielstände" untertitel="für den Spieltest" onschliessen={schliessen}>
+<Fenster breite="breit" titel="Vorbereitete Spielstände" untertitel="für den Spieltest" onschliessen={schliessen}>
   {#if index === null}
     <p class="leise" aria-busy="true">Die Liste wird geladen …</p>
   {:else if index.art === 'keine'}
@@ -93,15 +93,15 @@
     gap: 1rem;
     align-items: center;
     padding: 0.5rem 0.7rem;
-    border-radius: 8px;
+    border-radius: 2px;
     background: rgb(255 250 238 / 0.6);
     box-shadow: inset 0 0 0 1px rgb(110 80 40 / 0.25);
   }
   .frage {
     padding: 0.6rem 0.9rem 0.8rem;
-    border-radius: 8px;
-    background: rgb(255 236 180 / 0.7);
-    box-shadow: inset 0 0 0 2px var(--gold);
+    border-radius: 2px;
+    background: rgb(248 232 190 / 0.7);
+    box-shadow: inset 0 0 0 2px var(--rote-tinte);
   }
   .frage h3 {
     display: flex;

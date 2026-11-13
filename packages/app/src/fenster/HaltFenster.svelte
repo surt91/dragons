@@ -48,7 +48,7 @@
   const untertitel = $derived(bericht ? `nach ${wochenText(Math.max(1, bericht.wochen))}` : `${jahreszeitName(datum.jahreszeit)}, Woche ${datum.wocheImJahr}`);
 </script>
 
-<Fenster art="pergament" breite="breit" titel={info.halte.length ? 'Halt' : 'Die Zeit läuft'} untertitel="{jahreszeitName(datum.jahreszeit)}, Woche {datum.wocheImJahr}, Jahr {datum.jahr} · {untertitel}" onschliessen={schliessen}>
+<Fenster breite="breit" titel={info.halte.length ? 'Halt' : 'Die Zeit läuft'} untertitel="{jahreszeitName(datum.jahreszeit)}, Woche {datum.wocheImJahr}, Jahr {datum.jahr} · {untertitel}" onschliessen={schliessen}>
   {#if info.halte.length > 0}
     <h3 class="erste">Jetzt steht an<Info von="halt" /></h3>
     <ul class="liste-schlicht anlaesse">
@@ -114,13 +114,13 @@
     gap: 0.8rem;
     align-items: center;
     padding: 0.5rem 0.7rem;
-    border-radius: 8px;
+    border-radius: 2px;
     background: rgb(255 250 238 / 0.4);
     border: 1px solid rgb(110 80 40 / 0.2);
   }
   .anlaesse li.offen {
-    background: rgb(255 236 180 / 0.8);
-    border-color: var(--gold);
+    background: rgb(248 232 190 / 0.8);
+    border-color: var(--rand-rot);
   }
   .anlaesse li.erledigt {
     opacity: 0.8;

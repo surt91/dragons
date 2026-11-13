@@ -87,7 +87,7 @@
   }
 </script>
 
-<Fenster art="holz" breite="breit" titel="Menü" untertitel="Gestüt {s.gestuet.name} · {datumText(s.woche)}" onschliessen={schliessen}>
+<Fenster breite="breit" titel="Menü" untertitel="Gestüt {s.gestuet.name} · {datumText(s.woche)}" onschliessen={schliessen}>
   <div class="reiter" role="tablist" aria-label="Menü">
     <button type="button" role="tab" aria-selected={reiter === 'funktionen'} onclick={() => (reiter = 'funktionen')}>Alle Funktionen</button>
     <button type="button" role="tab" aria-selected={reiter === 'einstellungen'} onclick={() => (reiter = 'einstellungen')}>Einstellungen</button>

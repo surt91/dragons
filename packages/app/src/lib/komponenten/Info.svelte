@@ -15,6 +15,7 @@
   import { type InfoSchluessel, KATALOG } from '../katalog.ts';
   import { erklaerung } from '../erklaerung.svelte.ts';
   import { oberflaeche } from '../oberflaeche.svelte.ts';
+  import { kapKlasse } from './kapitaelchen.ts';
 
   interface Props {
     /** Schlüssel des Katalogeintrags. */
@@ -170,7 +171,7 @@
         style:visibility={lage ? 'visible' : 'hidden'}
         style:--pfeil="{lage?.pfeil ?? 16}px"
       >
-        <strong class="titel">{e.titel}</strong>
+        <strong class="titel {kapKlasse(e.titel)}">{e.titel}</strong>
         <span class="text">{e.text}</span>
         {#if mitHandbuch}<button type="button" class="mehr" onclick={zumHandbuch}>Im Handbuch</button>{/if}
       </span>
@@ -191,8 +192,9 @@
     text-transform: none;
     text-shadow: none;
   }
+  /* Info-Zeichen: kursives „i“, mit roter Tinte eingekreist */
   .info-zeichen {
-    --info-farbe: var(--gold-tief);
+    --info-farbe: var(--rote-tinte);
     display: inline-grid;
     place-items: center;
     width: 1.05em;
@@ -202,80 +204,74 @@
     padding: 0;
     border: 1.5px solid var(--info-farbe);
     border-radius: 50%;
-    background: rgb(255 250 238 / 0.7);
+    background: rgb(255 250 238 / 0.6);
     color: var(--info-farbe);
-    font: italic 700 0.78em/1 var(--schrift-titel);
+    font: italic 700 0.78em/1 Georgia, 'DejaVu Serif', serif;
     vertical-align: 0.05em;
-    cursor: help;
+    cursor: var(--zeiger-benutzen);
     transition: background-color 0.15s, color 0.15s;
   }
   .info-zeichen span {
     transform: translateY(0.02em);
   }
-  /* auf Holz (Fensterkopf, Leiste) hell */
-  :global(.fenster-kopf) .info-zeichen,
-  :global(.leiste) .info-zeichen {
-    --info-farbe: var(--gold-glanz);
-    background: rgb(0 0 0 / 0.15);
-  }
   .info-zeichen:hover,
   .info-zeichen[aria-expanded='true'] {
     background: var(--info-farbe);
-    color: var(--papier-hell);
-  }
-  :global(.fenster-kopf) .info-zeichen:hover,
-  :global(.fenster-kopf) .info-zeichen[aria-expanded='true'] {
-    color: #2a1604;
+    color: var(--hell);
   }
   .info-zeichen:focus-visible {
     outline: 3px solid var(--fokus);
     outline-offset: 2px;
   }
 
+  /* Erklärzettel: ein Stück Löschpapier mit Tintenklecks, rote Kapitälchen als Titel */
   .erklaerzettel {
     position: fixed;
     z-index: 60;
     display: grid;
-    gap: 0.3rem;
+    gap: 0.25rem;
     width: max-content;
     max-width: min(22rem, calc(100vw - 16px));
-    padding: 0.55rem 0.8rem 0.65rem;
-    border-radius: 4px;
-    background: var(--pergamenttextur) center / cover no-repeat, #f6ecd2;
-    box-shadow: 0 0 0 1px #2a1604, 0 0 0 3px #6b4a2b, 0 0 0 4px var(--gold-hell), 0 8px 22px rgb(0 0 0 / 0.45);
+    padding: 0.6rem 0.9rem 0.6rem;
+    border-radius: 0;
+    background:
+      radial-gradient(ellipse 13px 9px at 93% 14%, rgb(40 50 90 / 0.24), transparent 70%),
+      radial-gradient(ellipse 60% 50% at 20% 20%, rgb(255 255 255 / 0.25), transparent 70%),
+      #f2d9cc;
+    box-shadow: 0 1px 1px rgb(40 25 10 / 0.5), 0 6px 12px rgb(40 25 10 / 0.35);
     color: var(--tinte);
-    font: normal 400 clamp(0.88rem, 0.62rem + 0.36vw, 1.02rem) / 1.4 var(--schrift-text);
+    font: normal 500 clamp(0.95rem, 0.68rem + 0.36vw, 1.08rem) / 1.38 var(--schrift-text);
     font-variant: normal;
     letter-spacing: normal;
     text-align: left;
     text-transform: none;
     text-shadow: none;
     white-space: normal;
-    cursor: auto;
+    cursor: var(--zeiger-pfeil);
   }
-  /* kleiner Zeiger zum Zeichen */
+  /* kleine Spitze zum Zeichen */
   .erklaerzettel::before {
     content: '';
     position: absolute;
     left: var(--pfeil);
-    top: -7px;
+    top: -6px;
     width: 12px;
     height: 12px;
-    background: #f6ecd2;
-    border-left: 2px solid #6b4a2b;
-    border-top: 2px solid #6b4a2b;
+    background: #f2d9cc;
+    box-shadow: -1px -1px 1px rgb(40 25 10 / 0.25);
     transform: rotate(45deg);
   }
   .erklaerzettel.ueber::before {
     top: auto;
-    bottom: -7px;
-    transform: rotate(225deg);
+    bottom: -6px;
+    box-shadow: 1px 1px 1px rgb(40 25 10 / 0.25);
   }
   .titel {
-    font: 700 1.02em/1.2 var(--schrift-titel);
-    font-variant: small-caps;
-    letter-spacing: 0.03em;
-    color: var(--glut-tief);
+    font: 400 1.12em/1.2 var(--schrift-titel);
+    color: var(--rote-tinte);
+  }
+  .titel.kap {
+    font-family: var(--schrift-kap);
   }
   .text {
     display: block;
@@ -285,8 +281,8 @@
     padding: 0;
     border: 0;
     background: none;
-    font: 600 0.9em var(--schrift-text);
-    color: var(--glut-tief);
+    font: italic 600 0.95em var(--schrift-text);
+    color: var(--rote-tinte);
     text-decoration: underline;
     text-underline-offset: 0.15em;
     cursor: var(--zeiger-benutzen);

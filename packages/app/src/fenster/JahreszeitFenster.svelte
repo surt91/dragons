@@ -50,7 +50,6 @@
 </script>
 
 <Fenster
-  art="pergament"
   breite="breit"
   titel="Plan der Jahreszeit"
   untertitel="{jahreszeitName(plan.jahreszeit)}, Jahr {datum.jahr} · {plan.bestaetigt ? 'bestätigt' : 'noch offen'}"
@@ -161,9 +160,9 @@
     align-items: center;
     min-height: 2.6rem;
     padding: 0.3rem 0.4rem;
-    border-radius: 6px;
-    border: 2px solid var(--gold-tief);
-    background: rgb(255 236 180 / 0.75);
+    border-radius: 2px;
+    border: 2px solid var(--rote-tinte);
+    background: rgb(248 232 190 / 0.75);
     font-size: 0.92em;
     font-weight: 600;
   }

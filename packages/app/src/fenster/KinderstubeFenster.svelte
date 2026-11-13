@@ -62,7 +62,7 @@
   }
 </script>
 
-<Fenster art="holz" breite="voll" titel="Kinderstube" untertitel="{info.tiere.length} von {info.plaetze} {info.plaetze === 1 ? 'Platz' : 'Plätzen'} belegt" onschliessen={schliessen}>
+<Fenster breite="voll" titel="Kinderstube" untertitel="{info.tiere.length} von {info.plaetze} {info.plaetze === 1 ? 'Platz' : 'Plätzen'} belegt" onschliessen={schliessen}>
   {#if !tier || !d || !sicht}
     <p>Die Kinderstube ist leer.<Info von="kinderstube" /></p>
   {:else}
@@ -187,12 +187,12 @@
     gap: 1rem;
     align-items: center;
     padding: 0.5rem;
-    border-radius: 8px;
+    border-radius: 2px;
     background: rgb(255 250 238 / 0.45);
   }
   .kopf.faellig {
-    background: rgb(255 236 180 / 0.8);
-    box-shadow: inset 0 0 0 2px var(--gold);
+    background: rgb(248 232 190 / 0.8);
+    box-shadow: inset 0 0 0 2px var(--rote-tinte);
   }
   .kopf p {
     margin: 0.15rem 0 0.4rem;
@@ -243,7 +243,7 @@
     grid-template-rows: auto 1fr auto;
     gap: 0.3rem;
     padding: 0.6rem 0.8rem 0.8rem;
-    border-radius: 8px;
+    border-radius: 2px;
     background: rgb(255 250 238 / 0.6);
     box-shadow: inset 0 0 0 1px rgb(110 80 40 / 0.3);
   }

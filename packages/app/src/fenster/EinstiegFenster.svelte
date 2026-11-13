@@ -29,7 +29,7 @@
   }
 </script>
 
-<Fenster art="brief" titel="Willkommen im Gestüt {s.gestuet.name}!" onschliessen={fertig}>
+<Fenster art="pergament" titel="Willkommen im Gestüt {s.gestuet.name}!" onschliessen={fertig}>
   <p>Du führst jetzt ein kleines Drachengestüt.</p>
   {#if weibchen && maennchen}<p>Es beginnt mit <strong>{weibchen.rufname}</strong> und <strong>{maennchen.rufname}</strong>, ihrem ersten Ei und Stallbursche Jost.</p>{/if}
   <p>Ihre Jungen werden bernsteinfarben, golden oder zitronengelb.<Info von="grundton" /></p>

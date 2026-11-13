@@ -13,7 +13,7 @@
   const labor = $derived(gebaeudeInfo(s, 'labor'));
 </script>
 
-<Fenster art="holz" titel="Labortafel" untertitel={labor.stufenName} onschliessen={schliessen}>
+<Fenster titel="Labortafel" untertitel={labor.stufenName} onschliessen={schliessen}>
   <p class="klein">Geräte<Info von="labor" />: {belegteStellplaetze(s)} von {labor.kapazitaet} Stellplätzen<Info von="stellplatz" /> belegt</p>
   <ul class="liste-schlicht">
     {#each Object.values(GERAETE) as g (g.id)}

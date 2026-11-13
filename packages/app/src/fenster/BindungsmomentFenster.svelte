@@ -41,7 +41,7 @@
 </script>
 
 {#if info}
-  <Fenster art="brief" titel={info.titel} onschliessen={schliessen}>
+  <Fenster art="pergament" titel={info.titel} onschliessen={schliessen}>
     {#if brief}<p class="kopf klein">{brief.absender} · {datumText(brief.woche)}</p>{/if}
     <div class="bild"><DrachenBild aussehen={info.aussehen} alt="{info.name}, {info.stufe === 'seelenband' ? 'im Seelenband' : 'verbunden'}" groesse="mittel" /></div>
     {#each absaetze as a, i (i)}
@@ -83,9 +83,9 @@
     gap: 0.7rem;
     align-items: center;
     padding: 0.6rem 0.8rem;
-    border-radius: 8px;
-    background: rgb(255 236 180 / 0.7);
-    border: 1px solid var(--gold);
+    border-radius: 2px;
+    background: rgb(248 232 190 / 0.7);
+    border: 1px solid var(--rand-rot);
     font-family: var(--schrift-text);
     font-weight: 600;
   }

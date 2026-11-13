@@ -70,7 +70,7 @@
     gap: 0.8rem;
     align-items: center;
     padding: 0.35rem 0.6rem;
-    border-radius: 8px;
+    border-radius: 2px;
     border: 1px solid rgb(110 80 40 / 0.25);
     background: rgb(255 250 238 / 0.35);
   }

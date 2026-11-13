@@ -96,7 +96,7 @@
     width: 100%;
     padding: 0.35rem 0.6rem;
     border: 0;
-    border-radius: 6px;
+    border-radius: 2px;
     background: none;
     font: 600 1.05em var(--schrift-titel);
     color: var(--tinte);
@@ -104,10 +104,10 @@
     cursor: var(--zeiger-benutzen);
   }
   .thema:hover {
-    background: rgb(255 236 180 / 0.6);
+    background: rgb(248 232 190 / 0.6);
   }
   .thema[aria-current='true'] {
-    background: rgb(255 236 180 / 0.95);
+    background: rgb(248 232 190 / 0.95);
     box-shadow: inset 3px 0 0 var(--glut);
     color: var(--glut-tief);
   }
@@ -123,16 +123,15 @@
   }
   .eintrag {
     padding: 0.3rem 0.5rem;
-    border-radius: 6px;
+    border-radius: 2px;
   }
   .eintrag.markiert {
-    background: rgb(255 236 180 / 0.85);
-    box-shadow: inset 0 0 0 2px var(--gold);
+    background: var(--wasch);
+    box-shadow: inset 3px 0 0 var(--rote-tinte);
   }
   dt {
-    font: 700 1.02em var(--schrift-titel);
-    font-variant: small-caps;
-    color: var(--glut-tief);
+    font: italic 400 1.1em var(--schrift-titel);
+    color: var(--rote-tinte);
   }
   dd {
     margin: 0.1rem 0 0;

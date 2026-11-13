@@ -89,7 +89,7 @@
     justify-items: center;
     padding: 0.8rem;
     text-align: center;
-    border-radius: 6px;
+    border-radius: 2px;
     background: rgb(255 250 238 / 0.6);
     box-shadow: 0 0 0 5px #8a5c2a, 0 0 0 7px #3a2410;
   }

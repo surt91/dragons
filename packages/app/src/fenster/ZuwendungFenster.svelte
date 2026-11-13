@@ -79,7 +79,7 @@
   });
 </script>
 
-<Fenster titel="Zuwendung für {name}" untertitel="{plan.frei} von 5 Schwerpunkten frei · {tage.uebrig} besondere Tage übrig" art="holz" onschliessen={schliessen}>
+<Fenster titel="Zuwendung für {name}" untertitel="{plan.frei} von 5 Schwerpunkten frei · {tage.uebrig} besondere Tage übrig" onschliessen={schliessen}>
   {#if moeglich.schwerpunkte.length > 0}
     <h3 class="erste">Schwerpunkte<Info von="schwerpunkt" /> <span class="klein leise">im {jahreszeitName(plan.jahreszeit)}</span></h3>
     {#if freierPlatz === undefined}<p class="klein"><Piktogramm name="warnung" /> Alle fünf vergeben: Nimm erst einen heraus.</p>{/if}
@@ -130,12 +130,12 @@
     gap: 0.8rem;
     align-items: center;
     padding: 0.5rem 0.6rem;
-    border-radius: 8px;
+    border-radius: 2px;
     background: rgb(255 250 238 / 0.4);
   }
   .taetigkeiten li.hervor {
-    background: rgb(255 236 180 / 0.85);
-    box-shadow: inset 0 0 0 2px var(--gold);
+    background: rgb(248 232 190 / 0.85);
+    box-shadow: inset 0 0 0 2px var(--rote-tinte);
   }
   .symbol {
     color: var(--glut-tief);

@@ -1,58 +1,82 @@
 /*
- * Grundlagen des Design-Systems: Farben, Schriften, Abstände, Papier.
+ * Grundlagen des Design-Systems im Stil „Zuchtbuch“ (Papiertheater, ADR 0015; design/grafik/papiertheater-umsetzung.md
+ * Abschnitt 5.3): Farben, Schriften, Abstände, Papier, Mauszeiger.
  *
- * Stil: warm und „bilderbuchhaft“ – Papier und Pergament, Tinte statt Schwarz,
- * Glutrot als Akzent. Alle Text-Farbpaare erfüllen WCAG AA (≥ 4,5:1) auf Papier
- * und Pergament; die Werte stehen jeweils dahinter.
+ * Die Oberfläche ist die Buchführung des Gestüts: Papier und Pergament, braunschwarze Tinte, rote Tinte als Akzent,
+ * Etiketten, Stempel. Alle Text-Farbpaare sind an Bildschirmfotos gemessen (≥ 4,5 : 1 gegen die dunkelsten Stellen
+ * des Papiers, siehe prototypen/stilproben/oberflaeche/README.md); die Werte stehen dahinter.
  */
+/* Fraunces und Atkinson bleiben für die Beschriftungen auf der Bühne (Maße in raeume/geometrie.ts) und die
+   Zeichnungen der Minispiele (Canvas). */
 @import '@fontsource-variable/fraunces/soft.css';
-/* Kursive für Kreide und Tinte auf gemalten Trägern (Schiefertafel, Kalenderblatt) */
 @import '@fontsource-variable/fraunces/soft-italic.css';
 @import '@fontsource-variable/atkinson-hyperlegible-next/index.css';
 @import '@fontsource-variable/atkinson-hyperlegible-next/wght-italic.css';
 
+/* ---- Schriften der Oberfläche (SIL OFL, schriften/LIES-MICH.md) */
+@font-face { font-family: 'IM Fell English'; src: url('./schriften/im-fell-english.woff2') format('woff2'); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: 'IM Fell English'; src: url('./schriften/im-fell-english-kursiv.woff2') format('woff2'); font-weight: 400; font-style: italic; font-display: swap; }
+@font-face { font-family: 'IM Fell English SC'; src: url('./schriften/im-fell-english-sc.woff2') format('woff2'); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: 'EB Garamond'; src: url('./schriften/eb-garamond.woff2') format('woff2'); font-weight: 400 800; font-style: normal; font-display: swap; }
+@font-face { font-family: 'EB Garamond'; src: url('./schriften/eb-garamond-kursiv.woff2') format('woff2'); font-weight: 400 800; font-style: italic; font-display: swap; }
+/* Ziffern immer aus EB Garamond: IM Fell English hat Mediävalziffern, deren „1“ in Kapitälchen wie ein „I“ aussieht
+   („Jahr 1“, „+1“). Die Titelschriften greifen für 0–9 auf diese Familie zurück. */
+@font-face { font-family: 'Ziffern'; src: url('./schriften/eb-garamond.woff2') format('woff2'); font-weight: 400 800; font-style: normal; unicode-range: U+0030-0039; }
+@font-face { font-family: 'Ziffern'; src: url('./schriften/eb-garamond-kursiv.woff2') format('woff2'); font-weight: 400 800; font-style: italic; unicode-range: U+0030-0039; }
+
 :root {
   /* ---- Flächen */
-  --papier: #f5ecd9;
-  --papier-hell: #fbf6ea;
-  --pergament: #ecdcb9;
+  --papier: #f3ecd3; /* Grundton des Blatts */
+  --papier-hell: #fbf6e8;
+  --pergament: #efe0bd;
   --pergament-tief: #dcc596;
   --holz: #6b4a2b;
   --holz-tief: #4a321c;
 
   /* ---- Tinte (Text) */
-  --tinte: #2a1f16; /* 14,6:1 auf Papier */
-  --tinte-leise: #5b4936; /* 7,3:1 auf Papier, 6,3:1 auf Pergament */
+  --tinte: #2a1f16; /* 13,6 : 1 auf dem Blatt (Median), ≥ 7,5 an den dunkelsten Stellen */
+  --tinte-leise: #55432f; /* 8,0 : 1 (Median), ≥ 6,1 */
   --tinte-hauch: rgb(42 31 22 / 0.14);
 
-  /* ---- Akzente (als Text auf Papier jeweils ≥ 5:1) */
-  --glut: #a8401c; /* 5,2:1 auf Papier; Papier-Text auf Glut 6,1:1 */
-  --glut-tief: #7d2c10;
-  --glut-hell: #e9a46a;
-  --glut-hauch: #f6d9bd;
-  --moos: #48652a; /* 5,6:1 */
-  --moos-hauch: #dde5c4;
-  --see: #285e70; /* 5,9:1 */
-  --see-hauch: #d3e3e3;
+  /* ---- Akzente */
+  --rote-tinte: #a3301f; /* 5,9 : 1 auf dem Blatt; Überschriften, Verweise, Info-Zeichen */
+  --stempelrot: #8c2416; /* kleine Stempelschrift, auch auf dem Schwebe-Ton ≥ 5 : 1 */
+  --glut: var(--rote-tinte);
+  --glut-tief: #7d2416;
+  --glut-hell: #e2a07a;
+  --glut-hauch: #f3d7c6;
+  --moos: #3f5a24; /* grüne Tinte, 6,8 : 1 */
+  --moos-hauch: rgb(72 101 42 / 0.12);
+  --see: #285e70;
+  --see-hauch: #d6e2df;
   --gold: #c99a3a;
-  --gold-tief: #7a5714; /* 5,6:1 */
+  --gold-tief: #7a5714;
   --fehler: #a1261b;
   --fehler-hauch: #f4d3c8;
+  --hell: #fff6dc; /* Schrift auf roten und grünen Etiketten: 5,7 bzw. 5,8 : 1 */
+  --linie: rgb(58 92 122 / 0.32); /* Lineatur (Zeilenlinien) */
+  --rand-rot: rgb(163 48 31 / 0.55); /* Randlinien des Geschäftspapiers */
+  --wasch: rgb(214 170 80 / 0.18); /* Schweben: ein Hauch Ocker-Lasur */
+  --wasch-tief: rgb(190 140 60 / 0.3);
 
-  /* ---- Fokus: immer sichtbar, ≥ 3:1 zu allen Flächen */
+  /* ---- Fokus: blauer Tintenring, 6,8 : 1 gegen das Blatt; auf Marmor hell gesäumt (spiel.css) */
   --fokus: #1d4f91;
-  --fokus-ring: 0 0 0 3px var(--papier-hell), 0 0 0 6px var(--fokus);
+  --fokus-ring: 0 0 0 2px var(--papier-hell), 0 0 0 5px var(--fokus);
 
   /* ---- Schriften */
-  --schrift-titel: 'Fraunces Variable', 'Iowan Old Style', 'Palatino Linotype', Georgia, serif;
-  --schrift-text: 'Atkinson Hyperlegible Next Variable', 'Atkinson Hyperlegible', 'Segoe UI', system-ui, sans-serif;
+  --schrift-titel: 'Ziffern', 'IM Fell English', 'P052', 'Palatino Linotype', Georgia, serif;
+  --schrift-kap: 'Ziffern', 'IM Fell English SC', 'IM Fell English', 'P052', Georgia, serif;
+  --schrift-text: 'EB Garamond', 'P052', 'Palatino Linotype', Georgia, serif;
+  /* Beschriftungen auf der Bühne und Minispiele: Maße hängen an Fraunces (raeume/geometrie.ts) */
+  --schrift-buehne: 'Fraunces Variable', 'Iowan Old Style', 'Palatino Linotype', Georgia, serif;
   --schrift-ziffern: tabular-nums;
 
-  --groesse-klein: 0.875rem;
-  --groesse-text: 1rem;
-  --groesse-gross: 1.2rem;
+  /* EB Garamond braucht 16,5 px für die Lesbarkeit von 15 px Atkinson */
+  --groesse-klein: 0.9375rem;
+  --groesse-text: 1.03125rem;
+  --groesse-gross: 1.22rem;
   --groesse-h3: 1.3rem;
-  --groesse-h2: 1.65rem;
+  --groesse-h2: 1.6rem;
   --groesse-h1: clamp(1.9rem, 1.4rem + 1.6vw, 2.6rem);
 
   /* ---- Abstände */
@@ -64,25 +88,52 @@
   --a6: 2rem;
   --a7: 3rem;
 
-  /* ---- Formen */
-  --rund-klein: 6px;
-  --rund: 12px;
-  --rund-gross: 22px;
-  --rand: 1px solid rgb(110 80 40 / 0.3);
-  --rand-kraeftig: 2px solid rgb(90 62 30 / 0.55);
-  --schatten: 0 1px 2px rgb(74 48 20 / 0.1), 0 6px 18px rgb(74 48 20 / 0.1);
-  --schatten-hoch: 0 2px 4px rgb(74 48 20 / 0.12), 0 14px 34px rgb(74 48 20 / 0.16);
-  /* Buchrahmen: feine Innenlinie wie in einem gedruckten Bilderbuch */
-  --buchrahmen: inset 0 0 0 5px var(--papier-hell), inset 0 0 0 6px rgb(150 108 54 / 0.28);
+  /* ---- Formen: Papier hat kaum Rundungen */
+  --rund-klein: 2px;
+  --rund: 3px;
+  --rund-gross: 4px;
+  --rand: 1px solid rgb(110 80 40 / 0.32);
+  --rand-kraeftig: 1.5px solid rgb(42 31 22 / 0.7);
+  --schatten: 0 1px 2px rgb(40 25 10 / 0.3), 0 4px 10px rgb(40 25 10 / 0.14);
+  --schatten-hoch: 0 2px 3px rgb(40 25 10 / 0.35), 0 10px 20px rgb(40 25 10 / 0.22);
+  --schatten-papier: drop-shadow(0 2px 2px rgb(40 25 10 / 0.45)) drop-shadow(0 10px 18px rgb(40 25 10 / 0.38));
+  --schatten-etikett: drop-shadow(0 1px 1px rgb(40 25 10 / 0.55)) drop-shadow(0 2px 3px rgb(40 25 10 / 0.25));
+  --schatten-etikett-hoch: drop-shadow(0 2px 1px rgb(40 25 10 / 0.5)) drop-shadow(0 5px 6px rgb(40 25 10 / 0.3));
+  --schatten-etikett-flach: drop-shadow(0 0 1px rgb(40 25 10 / 0.7));
+  --buchrahmen: inset 0 0 0 4px var(--papier-hell), inset 0 0 0 5px rgb(42 31 22 / 0.25);
 
-  /* ---- Papierstruktur (SVG-Rauschen, keine Bilddateien) */
+  /* ---- Papier: generierte Texturen (papier/, Herkunft als JSON daneben) */
+  --papier-blatt: url('./papier/blatt.webp');
+  --papier-pergament: url('./papier/pergament.webp');
+  --papier-buch: url('./papier/buch.webp');
+  --papier-marmor: url('./papier/marmor.webp');
+  --papier-leinen: url('./papier/leinen.webp');
+  --etikett-hell: url('./papier/etikett.webp');
+  --etikett-rot: url('./papier/etikett-rot.webp');
+  --etikett-gruen: url('./papier/etikett-gruen.webp');
+  --stempel-gestuet: url('./papier/stempel.webp');
+  --siegel-rot: url('./papier/siegel-rot.webp');
+  --siegel-gold: url('./papier/siegel-gold.webp');
+  /* Papierstruktur ohne Bilddatei (für kleine Flächen) */
   --koernung: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='k'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .32 0 0 0 0 .22 0 0 0 0 .1 0 0 0 -1.5 .7'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23k)'/%3E%3C/svg%3E");
-  /* Aquarell-Flecken: große, weiche Verläufe (ohne Kachelnaht) */
   --flecken:
-    radial-gradient(ellipse 38% 30% at 12% 18%, rgb(196 150 84 / 0.16), transparent 70%),
-    radial-gradient(ellipse 30% 40% at 88% 30%, rgb(196 150 84 / 0.14), transparent 70%),
-    radial-gradient(ellipse 45% 30% at 70% 85%, rgb(180 130 70 / 0.13), transparent 70%),
-    radial-gradient(ellipse 30% 25% at 25% 75%, rgb(205 165 100 / 0.12), transparent 70%);
+    radial-gradient(ellipse 38% 30% at 12% 18%, rgb(196 150 84 / 0.12), transparent 70%),
+    radial-gradient(ellipse 45% 30% at 70% 85%, rgb(180 130 70 / 0.1), transparent 70%);
+
+  /* ---- Mauszeiger im Stil (32 × 32 px, zeiger/; Hotspot jeweils dahinter). Kein Systemzeiger darf durchscheinen:
+     Die Ausweichwerte greifen nur, wenn ein Bild fehlt. */
+  --zeiger-pfeil: url('./zeiger/feder.png') 3 3, default;
+  --zeiger-benutzen: url('./zeiger/hand.png') 2 2, pointer;
+  --zeiger-gesperrt: url('./zeiger/gesperrt.png') 3 3, not-allowed;
+  --zeiger-text: url('./zeiger/text.png') 16 16, text;
+  --zeiger-ansehen: url('./zeiger/lupe.png') 11 11, zoom-in;
+  --zeiger-gehen: url('./zeiger/gehen.png') 16 16, pointer;
+  --zeiger-sprechen: url('./zeiger/sprechen.png') 6 4, pointer;
+  --zeiger-warten: url('./zeiger/warten.png') 16 16, wait;
+  --zeiger-ziehen: url('./zeiger/ziehen.png') 16 14, grab;
+  --zeiger-greifen: url('./zeiger/greifen.png') 16 14, grabbing;
+  --zeiger-hoehe: url('./zeiger/hoehe.png') 16 16, ns-resize;
+  --zeiger-ziel: url('./zeiger/ziel.png') 16 16, crosshair;
 
   --bewegung: 1;
   color-scheme: light;
@@ -114,6 +165,7 @@
 html {
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
+  cursor: var(--zeiger-pfeil);
 }
 
 body {
@@ -121,15 +173,15 @@ body {
   min-height: 100vh;
   font-family: var(--schrift-text);
   font-size: var(--groesse-text);
-  line-height: 1.55;
+  font-weight: 500;
+  line-height: 1.5;
+  font-variant-numeric: lining-nums;
   color: var(--tinte);
   background-color: var(--papier);
-  background-image: var(--koernung), var(--flecken),
-    radial-gradient(ellipse at 50% 0%, rgb(255 250 238 / 0.9), transparent 60%),
-    radial-gradient(ellipse at 50% 120%, rgb(170 120 60 / 0.18), transparent 60%);
-  background-attachment: scroll;
+  background-image: var(--koernung), var(--flecken);
   font-feature-settings: 'kern';
   -webkit-font-smoothing: antialiased;
+  cursor: var(--zeiger-pfeil);
 }
 
 h1,
@@ -137,8 +189,7 @@ h2,
 h3,
 h4 {
   font-family: var(--schrift-titel);
-  font-variation-settings: 'SOFT' 100;
-  font-weight: 600;
+  font-weight: 400;
   line-height: 1.15;
   margin: 0 0 var(--a3);
   color: var(--tinte);
@@ -146,8 +197,6 @@ h4 {
 }
 h1 {
   font-size: var(--groesse-h1);
-  font-weight: 650;
-  letter-spacing: -0.01em;
 }
 h2 {
   font-size: var(--groesse-h2);
@@ -164,13 +213,18 @@ p {
   max-width: 68ch;
 }
 
+strong,
+b {
+  font-weight: 700;
+}
+
 a {
-  color: var(--glut-tief);
-  text-decoration-thickness: 1.5px;
+  color: var(--rote-tinte);
+  text-decoration-thickness: 1px;
   text-underline-offset: 0.18em;
 }
 a:hover {
-  color: var(--glut);
+  color: var(--glut-tief);
 }
 
 img,
@@ -191,19 +245,42 @@ textarea {
 code,
 kbd {
   font-family: ui-monospace, 'DejaVu Sans Mono', monospace;
-  font-size: 0.9em;
+  font-size: 0.86em;
 }
 
 kbd {
   display: inline-block;
   min-width: 1.6em;
-  padding: 0.05em 0.4em;
-  border: var(--rand-kraeftig);
-  border-bottom-width: 3px;
-  border-radius: var(--rund-klein);
+  padding: 0.02em 0.4em;
+  border: 1px solid rgb(42 31 22 / 0.55);
+  border-bottom-width: 2.5px;
+  border-radius: 2px;
   background: var(--papier-hell);
   text-align: center;
   line-height: 1.3;
+}
+
+/* ---- Mauszeiger: jedes Bedienelement hat einen Zeiger im Stil */
+:where(a[href], button, summary, select, label:has(input[type='checkbox'], input[type='radio']), input[type='checkbox'], input[type='radio'], input[type='range'], input[type='file'], [role='button'], [role='tab'], [role='link'], [role='option']) {
+  cursor: var(--zeiger-benutzen);
+}
+:where(input:not([type]), input[type='text'], input[type='number'], input[type='search'], textarea, [contenteditable='true']) {
+  cursor: var(--zeiger-text);
+}
+:where(button, input, select, textarea, [role='button'], [role='tab']):is(:disabled, [aria-disabled='true']),
+:where(label:has(input:disabled)) {
+  cursor: var(--zeiger-gesperrt);
+}
+
+/* Beschriftungen: Der Browser setzt dort sonst den Systempfeil */
+label {
+  cursor: var(--zeiger-pfeil);
+}
+label:has(input:is([type='checkbox'], [type='radio'])) {
+  cursor: var(--zeiger-benutzen);
+}
+label:has(input:disabled) {
+  cursor: var(--zeiger-gesperrt);
 }
 
 /* Fokus: deutlich sichtbar, nur bei Tastaturbedienung */
@@ -235,6 +312,12 @@ kbd {
   clip-path: inset(50%);
   white-space: nowrap;
   border: 0;
+}
+
+/* Kapitälchen nur für Wörter ohne „ß“ (Kapitaelchen.svelte bzw. kap() wählen die Klasse) */
+.kap {
+  font-family: var(--schrift-kap);
+  font-variant: normal;
 }
 
 @media (prefers-reduced-motion: reduce) {

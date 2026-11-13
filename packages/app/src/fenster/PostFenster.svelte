@@ -16,7 +16,7 @@
   };
 </script>
 
-<Fenster art="pergament" titel="Post" untertitel={ungelesen ? `${ungelesen} ungelesen` : 'alles gelesen'} onschliessen={schliessen}>
+<Fenster titel="Post" untertitel={ungelesen ? `${ungelesen} ungelesen` : 'alles gelesen'} onschliessen={schliessen}>
   {#if briefe.length === 0}
     <p class="leise">Noch keine Briefe.</p>
   {:else}
@@ -39,36 +39,51 @@
 </Fenster>
 
 <style>
+  /* Briefe als Zeilen auf dem Blatt: Zeilenlinie darunter (liste-schlicht), Schweben als Ocker-Lasur */
   .briefe button {
     display: grid;
     grid-template-columns: auto 1fr auto;
     gap: 0.8rem;
     align-items: center;
     width: 100%;
-    padding: 0.5rem 0.7rem;
+    padding: 0.2rem 0.6rem 0.2rem 0.3rem;
     text-align: left;
-    border: 1px solid rgb(110 80 40 / 0.25);
-    border-radius: 6px;
-    background: rgb(255 250 238 / 0.45);
+    border: 0;
+    border-radius: 0;
+    background: none;
     font: inherit;
     color: var(--tinte);
     cursor: var(--zeiger-benutzen);
   }
   .briefe button:hover {
-    background: var(--papier-hell);
+    background: var(--wasch);
   }
+  .briefe button:active {
+    background: var(--wasch-tief);
+  }
+  .briefe button:focus-visible {
+    outline-offset: -3px;
+  }
+  /* gelesen: leerer Tintenkreis; ungelesen: roter Wachspunkt */
   .siegel {
-    width: 1.3rem;
-    height: 1.3rem;
+    width: 1.15rem;
+    height: 1.15rem;
     border-radius: 50%;
-    background: radial-gradient(circle at 35% 30%, #d0b890, #8a7050);
+    border: 1.5px solid rgb(85 67 47 / 0.6);
   }
   .ungelesen .siegel {
-    background: radial-gradient(circle at 35% 30%, #d84a3a, #8a1c10 60%, #5a0c06);
+    border: 0;
+    background: radial-gradient(circle at 38% 32%, #c4473a, #94251a 62%, #66140c);
+    box-shadow: 0 1px 1px rgb(40 10 0 / 0.5);
   }
+  /* „neu“ als kleiner Stempel */
   .neu {
-    font-size: var(--groesse-klein);
-    font-weight: 700;
-    color: var(--glut-tief);
+    padding: 0 0.4em;
+    border: 2.5px double var(--stempelrot);
+    border-radius: 3px;
+    font: 400 0.88em/1.35 var(--schrift-titel);
+    letter-spacing: 0.06em;
+    color: var(--stempelrot);
+    transform: rotate(-4deg);
   }
 </style>

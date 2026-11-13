@@ -47,23 +47,25 @@
   .name {
     color: var(--tinte-leise);
   }
+  /* Balken in Federschraffur: gut grün lasiert, Überschuss ocker, Mangel rot und gegenläufig schraffiert
+     (die Form unterscheidet, nicht nur die Farbe) */
   .balken {
     position: relative;
     height: 0.7rem;
-    border-radius: 999px;
-    background: rgb(150 108 54 / 0.15);
+    border: 1px solid rgb(42 31 22 / 0.55);
+    background: rgb(255 252 240 / 0.6);
     overflow: hidden;
   }
   .fuellung {
     position: absolute;
     inset: 0 auto 0 0;
-    background: var(--moos);
+    background: repeating-linear-gradient(-58deg, rgb(30 45 12 / 0.8) 0 1.1px, transparent 1.1px 3.1px), rgb(90 130 50 / 0.42);
   }
   .fuellung.mangel {
-    background: repeating-linear-gradient(135deg, var(--fehler) 0 4px, #c9614f 4px 8px);
+    background: repeating-linear-gradient(58deg, rgb(110 20 10 / 0.85) 0 1.4px, transparent 1.4px 3.4px), rgb(190 70 50 / 0.4);
   }
   .fuellung.viel {
-    background: var(--gold);
+    background: repeating-linear-gradient(-58deg, rgb(80 55 10 / 0.8) 0 1.1px, transparent 1.1px 3.1px), rgb(220 170 70 / 0.5);
   }
   .bedarf {
     position: absolute;

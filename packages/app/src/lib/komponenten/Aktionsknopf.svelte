@@ -32,13 +32,17 @@
     justify-items: start;
     vertical-align: top;
   }
+  /* Grund als Bleistiftnotiz neben dem gesperrten Etikett, mit rotem Tintenkreuz */
   .grund {
     font-size: var(--groesse-klein);
+    font-style: italic;
+    line-height: 1.3;
     color: var(--tinte-leise);
     max-width: 32ch;
   }
   .grund::before {
-    content: '⚠ ';
-    color: var(--gold-tief);
+    content: '✗ ';
+    font-style: normal;
+    color: var(--rote-tinte);
   }
 </style>

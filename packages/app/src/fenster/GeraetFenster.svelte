@@ -56,7 +56,7 @@
   };
 </script>
 
-<Fenster art="holz" breite={!vorhanden ? 'mittel' : geraet === 'knochenleuchte' || geraet === 'messstand' ? 'voll' : 'breit'} titel={def.name} onschliessen={schliessen}>
+<Fenster breite={!vorhanden ? 'mittel' : geraet === 'knochenleuchte' || geraet === 'messstand' ? 'voll' : 'breit'} titel={def.name} onschliessen={schliessen}>
   <div class="kopf">
     {#if gibtBild(bild)}<img src={bildUrl(bild)} alt="" />{:else}<span class="platzhalter" aria-hidden="true"><Requisite requisit={{ typ: 'geraet', name: def.name }} b={150} h={110} /></span>{/if}
     <div>

@@ -75,18 +75,18 @@
     align-items: start;
     text-align: left;
     padding: 0.4rem 0.5rem;
-    border-radius: 8px;
+    border-radius: 2px;
     border: 1px solid rgb(110 80 40 / 0.3);
     background: rgb(255 250 238 / 0.35);
     color: inherit;
     font: inherit;
-    cursor: pointer;
+    cursor: var(--zeiger-benutzen);
   }
   .stueck:hover:not(:disabled) {
     background: rgb(255 244 210 / 0.7);
   }
   .stueck:disabled {
-    cursor: not-allowed;
+    cursor: var(--zeiger-gesperrt);
     opacity: 0.6;
   }
   .stueck.drin {

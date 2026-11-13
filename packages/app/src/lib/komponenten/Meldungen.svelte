@@ -33,29 +33,37 @@
     gap: var(--a2);
     width: min(26rem, calc(100vw - 2rem));
   }
+  /* Meldung: Notizzettel am Rand, links eine Tintenlinie in der Farbe der Art (Farbe trägt nie allein: Zeichen und
+     bei Fehlern der fette Satz „Das geht gerade nicht.“) */
   .meldung {
     display: grid;
     grid-template-columns: auto 1fr auto;
     gap: var(--a3);
     align-items: start;
-    padding: var(--a3) var(--a4);
-    border-radius: var(--rund);
-    background: var(--papier-hell);
-    border: 2px solid var(--see);
-    box-shadow: var(--schatten-hoch);
+    padding: var(--a3) var(--a3) var(--a3) var(--a4);
+    border-radius: 0;
+    background: var(--papier-hell) var(--koernung);
+    border: 0;
+    border-left: 4px double var(--see);
+    box-shadow: 0 1px 2px rgb(40 25 10 / 0.45), 0 6px 14px rgb(40 25 10 / 0.3);
+    transform: rotate(-0.4deg);
   }
   .meldung p {
     margin: 0;
   }
+  .meldung > :global(svg) {
+    color: var(--see);
+    margin-top: 0.2rem;
+  }
   .meldung.fehler {
-    border-color: var(--fehler);
-    background: #fdf1ec;
+    border-left-color: var(--fehler);
+    background-color: #fbefe6;
   }
   .meldung.fehler > :global(svg) {
     color: var(--fehler);
   }
   .meldung.erfolg {
-    border-color: var(--moos);
+    border-left-color: var(--moos);
   }
   .meldung.erfolg > :global(svg) {
     color: var(--moos);
@@ -66,11 +74,13 @@
     width: 2rem;
     height: 2rem;
     border: 0;
-    border-radius: var(--rund-klein);
+    border-radius: 50%;
     background: transparent;
-    cursor: pointer;
+    box-shadow: inset 0 0 0 1.5px rgb(42 31 22 / 0.5);
+    cursor: var(--zeiger-benutzen);
   }
   .schliessen:hover {
-    background: rgb(90 62 30 / 0.1);
+    box-shadow: inset 0 0 0 1.5px var(--rote-tinte);
+    color: var(--rote-tinte);
   }
 </style>

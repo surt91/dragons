@@ -201,7 +201,7 @@
   .paar {
     margin: 0.8rem 0;
     padding: 0.4rem 0.8rem 0.8rem;
-    border-radius: 8px;
+    border-radius: 2px;
     background: rgb(255 246 220 / 0.7);
     box-shadow: inset 0 0 0 1px rgb(110 80 40 / 0.3);
   }
@@ -217,7 +217,7 @@
     align-items: center;
     padding: 0.5rem;
     border: 1px solid rgb(110 80 40 / 0.3);
-    border-radius: 8px;
+    border-radius: 2px;
     background: rgb(255 250 238 / 0.65);
     text-align: left;
     font: inherit;

@@ -142,7 +142,7 @@
   }
   .karte {
     padding: 0.5rem 0.8rem 0.7rem;
-    border-radius: 8px;
+    border-radius: 2px;
     background: rgb(255 250 238 / 0.6);
     box-shadow: inset 0 0 0 1px rgb(110 80 40 / 0.3);
     display: grid;
@@ -150,8 +150,8 @@
     align-content: start;
   }
   .karte.bereit {
-    background: rgb(255 236 180 / 0.75);
-    box-shadow: inset 0 0 0 2px var(--gold);
+    background: rgb(248 232 190 / 0.75);
+    box-shadow: inset 0 0 0 2px var(--rote-tinte);
   }
   .karte h4 {
     margin: 0;

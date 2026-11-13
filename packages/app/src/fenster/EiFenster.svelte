@@ -272,7 +272,7 @@
     border-bottom: 2px solid rgb(110 80 40 / 0.35);
   }
   .vergleich thead th.gewaehlt {
-    background: rgb(255 236 180 / 0.55);
+    background: rgb(248 232 190 / 0.55);
     border-radius: 8px 8px 0 0;
   }
   .ei-name {

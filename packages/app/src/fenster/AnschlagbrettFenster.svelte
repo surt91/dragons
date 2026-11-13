@@ -293,7 +293,7 @@
   }
   .nennungen {
     padding: 0.3rem 0.7rem 0.6rem;
-    border-radius: 6px;
+    border-radius: 2px;
     background: rgb(236 220 185 / 0.55);
     border: 1px solid rgb(110 80 40 / 0.3);
   }
@@ -303,7 +303,7 @@
     gap: 0.5rem;
     align-items: center;
     padding: 0.3rem;
-    border-radius: 6px;
+    border-radius: 2px;
     background: rgb(255 250 238 / 0.55);
   }
   .start .reihe {
@@ -339,7 +339,7 @@
     gap: 0.35rem;
     align-content: start;
     padding: 0.7rem 0.9rem;
-    border-radius: 6px;
+    border-radius: 2px;
     background: rgb(255 250 238 / 0.55);
     border: 1px solid rgb(110 80 40 / 0.35);
     box-shadow: 2px 3px 0 rgb(110 80 40 / 0.2);
@@ -369,7 +369,7 @@
     font-weight: 600;
   }
   .gegner summary {
-    cursor: pointer;
+    cursor: var(--zeiger-benutzen);
   }
   .gegner ul {
     margin: 0.3rem 0 0;

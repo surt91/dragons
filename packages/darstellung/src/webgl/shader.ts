@@ -224,15 +224,20 @@ void main() {
     vec2 pa = (vUV - uAuge.xy) / uAuge.zw;
     float d = length(pa);
     if (uAugeZu > 0.5) {
-      // Geschlossenes Lid: Augapfel mit Haut überdecken (gewölbt, Licht von oben), darunter die Lidfalte
-      // als dunkler, nach unten gebogener Strich mit leichtem Wimpernschatten
-      float lid = 1.0 - glatt01((d - 1.05) / 0.45);
+      // Geschlossenes Lid: Augapfel deckend mit Haut überdecken (gewölbt, Licht von oben; vom gemalten offenen Auge
+      // bleibt nichts), darunter die Lidfalte als dunkler, nach unten gebogener Strich mit leichtem Wimpernschatten.
+      // Papier: das Lid ist blankes Papier unter der Hautlasur, die Falte ein Strich brauner Tinte.
+      float lid = 1.0 - glatt01((d - 1.08) / (papier ? 0.3 : 0.45));
       float wolbung = clamp(0.52 - 0.16 * pa.y - 0.08 * d * d, 0.0, 1.0);
-      c = mix(c, farbe(mix(L, wolbung, papier ? 0.5 : 0.8), uHaut), lid);
+      float lidL = papier ? clamp(0.9 - 0.08 * pa.y - 0.06 * d * d, 0.0, 1.0) : wolbung;
+      c = mix(c, farbe(lidL, uHaut), lid);
+      // was danach noch von der Helligkeit der Malerei abhängt (Schillern), sieht unter dem Lid nur das Lid
+      L = mix(L, lidL, lid);
       float bahn = 0.28 - 0.32 * pa.x * pa.x;
       float falte = (1.0 - glatt01(abs(pa.y - bahn) / 0.13)) * (1.0 - glatt01((abs(pa.x) - 0.9) / 0.2));
       float schatten = (1.0 - glatt01(abs(pa.y - bahn - 0.18) / 0.2)) * (1.0 - glatt01((abs(pa.x) - 0.8) / 0.3));
-      c *= 1.0 - 0.62 * falte - 0.12 * schatten;
+      if (papier) c = mix(c * (1.0 - 0.12 * schatten), vec3(0.29, 0.19, 0.1), 0.75 * falte);
+      else c *= 1.0 - 0.62 * falte - 0.12 * schatten;
     } else {
       float e = 1.0 - glatt01((d - 0.75) / 0.35);
       vec3 auge = farbe(L, uAugeF) * (papier ? 1.0 : 1.0 + 0.25 * glatt01(L * 1.6 - 0.4));

@@ -51,7 +51,9 @@ export function drachenPose(d: Drache, woche: number, futterImTrog: boolean, ort
 export function boxtuerZustand(d: Drache, woche: number, futterImTrog: boolean): { variante: BoxtuerVariante; links: boolean } {
   const pose = drachenPose(d, woche, futterImTrog);
   const variante: BoxtuerVariante = pose === 'schlafend' ? 'doesen' : pose === 'fressend' ? 'fressen' : 'wach';
-  return { variante, links: variante !== 'fressen' && stabilerWert(`${d.id}|${woche}|blick`) < 0.5 };
+  // Fressend schaut er zum Trog rechts an der Tür, dösend legt er den Kopf neben den Trog (links), sonst läge ein kleiner
+  // Kopf (Jungtier) hinter dem Trog; wach blickt er nach links oder rechts
+  return { variante, links: variante === 'doesen' || (variante === 'wach' && stabilerWert(`${d.id}|${woche}|blick`) < 0.5) };
 }
 
 /**

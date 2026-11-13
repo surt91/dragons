@@ -256,12 +256,13 @@ describe('Szenen aus dem Spielstand', () => {
       varianten.add(z.variante);
       if (z.variante === 'wach') blicke.add(z.links);
       if (z.variante === 'fressen') expect(z.links).toBe(false);
+      if (z.variante === 'doesen') expect(z.links).toBe(true);
     }
     expect(varianten).toContain('fressen');
     expect(varianten).toContain('wach');
     expect(blicke.size).toBe(2);
     // erschöpft → döst; ohne Futter im Trog frisst er nicht
-    expect(boxtuerZustand({ ...a!, erschoepfung: 0.9 }, 5, true).variante).toBe('doesen');
+    expect(boxtuerZustand({ ...a!, erschoepfung: 0.9 }, 5, true)).toEqual({ variante: 'doesen', links: true });
     for (let w = 1; w <= 30; w++) expect(boxtuerZustand(a!, w, false).variante).not.toBe('fressen');
   });
 

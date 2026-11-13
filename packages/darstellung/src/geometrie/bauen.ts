@@ -243,6 +243,7 @@ export function bauen(a: Aussehen, optionen: BauOptionen = {}): Geometrie {
     const grenze = tuerKopfUnten(a, pp, s0y) + Math.max(0, a.kopfHoehe) * 0.68;
     if (Number.isFinite(grenze)) tuerY = Math.min(tuerY, grenze);
     if (!Number.isFinite(tuerY)) tuerY = s0y;
+    tuerY -= Math.max(0, endlich(optionen.tuerSenkung, 0));
   }
   const anker: Punkt = [-a.rumpfLaenge * 0.5, s0y - tuerY];
 

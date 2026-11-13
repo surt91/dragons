@@ -159,11 +159,22 @@ export function zeichenplan(a: Aussehen, optionen: PlanOptionen | Geometrie = {}
     plan = planAus(a, geo);
   }
   // Boxtür (dösen, fressen): das Auge bleibt über der Türkante – ein großer, gedrungener Kopf tauchte sonst ganz ab
-  if (geo.pose === 'boxtuer' && geo.kopfZiel !== null) {
-    const frei = Math.max(3 * geo.statur, a.kopfHoehe * 0.12);
-    for (let k = 0; k < 3 && plan.auge && plan.auge[1] < frei; k++) {
+  // Jungtiere (Türhöhe der Erwachsenen vorgegeben) schauen gerade so über die Tür: Auge und Stirn bleiben sichtbar.
+  const jung = o.tuerHoehe !== undefined;
+  if (geo.pose === 'boxtuer' && (geo.kopfZiel !== null || jung)) {
+    const frei = Math.max(3 * geo.statur, a.kopfHoehe * (jung ? 0.3 : 0.12));
+    const k0 = korrektur;
+    for (let k = 0; k < 3 && geo.kopfZiel !== null && plan.auge && plan.auge[1] < frei; k++) {
       korrektur += frei - plan.auge[1];
       geo = bauen(a, { ...o, kopfKorrektur: korrektur });
+      plan = planAus(a, geo);
+    }
+    // Reicht der Hals dafür nicht (Jungtier hinter der Tür der Erwachsenen), steht der Drache höher: Die Türkante
+    // sinkt, bis das Kinn wie gewollt auf der Tür liegt bzw. die Schnauze im Trog und das Auge darüber.
+    let senkung = 0;
+    for (let k = 0; k < 4 && plan.auge && plan.auge[1] < frei; k++) {
+      senkung += frei - plan.auge[1];
+      geo = bauen(a, { ...o, kopfKorrektur: k0, tuerSenkung: (o.tuerSenkung ?? 0) + senkung });
       plan = planAus(a, geo);
     }
   }

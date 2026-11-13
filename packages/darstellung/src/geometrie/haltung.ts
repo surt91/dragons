@@ -40,6 +40,11 @@ export interface BauOptionen {
    * kann die App die Türhöhe des erwachsenen Referenztiers übergeben, dann schaut der Kopf gerade so über die Tür.
    */
   tuerHoehe?: number;
+  /**
+   * Nur 'boxtuer': Die Türkante liegt um so viel tiefer (Welt-Einheiten). Der Zeichenplan setzt das, wenn der Hals
+   * eines Jungtiers den Kopf beim Dösen oder Fressen nicht über die Tür bringt – es steht dann höher (auf dem Stroh).
+   */
+  tuerSenkung?: number;
 }
 
 /** Wie die Beine gesetzt werden. */

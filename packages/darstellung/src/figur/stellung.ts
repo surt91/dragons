@@ -11,7 +11,7 @@
  * „Stellung“ heißt hier, was der Spike „Pose“ nannte: `Pose` ist im Kern schon der Name der Haltung (stehend, liegend …).
  */
 import type { Punkt } from '../geometrie/vektor.ts';
-import type { Gliederfigur } from './gliederung.ts';
+import { type Gliederfigur, schlagAnteil } from './gliederung.ts';
 import { type Mat, EINS, auf, dehne, dreheUm, mal, schiebe } from './matrix.ts';
 
 const winkel = (a: Punkt, b: Punkt): number => Math.atan2(b[1] - a[1], b[0] - a[0]);
@@ -34,6 +34,8 @@ export interface Stellung {
   fluegelInnen: number;
   fluegelHand: number;
   stauch: number;
+  /** Nur Flugfigur: Hebung der Flügel im Schlag (Grad, + = oben). Die Flügel kippen um die Längsachse des Rumpfes. */
+  schlag: number;
   /** Je Bein: Versatz des Knöchelziels gegenüber dem Stand und Drehung des Fußes. */
   fuss: { dx: number; dy: number; dreh: number }[];
   /** Augen zu (ab 0,5 geschlossen). */
@@ -45,7 +47,7 @@ export interface Stellung {
 export function ruheStellung(f: Gliederfigur): Stellung {
   return {
     dx: 0, dy: 0, dreh: 0, atem: 0, vorn: new Array<number>(f.leib.length - 1 - f.wurzel).fill(0),
-    hinten: new Array<number>(f.wurzel).fill(0), kopf: 0, fluegelInnen: 0, fluegelHand: 0, stauch: 0,
+    hinten: new Array<number>(f.wurzel).fill(0), kopf: 0, fluegelInnen: 0, fluegelHand: 0, stauch: 0, schlag: f.schlagRuhe ?? 0,
     fuss: f.beine.map(() => ({ dx: 0, dy: 0, dreh: 0 })), augenZu: 0, spitze: 0,
   };
 }
@@ -55,7 +57,7 @@ export function mische(a: Stellung, b: Stellung, t: number): Stellung {
   return {
     dx: m(a.dx, b.dx), dy: m(a.dy, b.dy), dreh: m(a.dreh, b.dreh), atem: m(a.atem, b.atem),
     vorn: a.vorn.map((x, i) => m(x, b.vorn[i] ?? 0)), hinten: a.hinten.map((x, i) => m(x, b.hinten[i] ?? 0)), kopf: m(a.kopf, b.kopf),
-    fluegelInnen: m(a.fluegelInnen, b.fluegelInnen), fluegelHand: m(a.fluegelHand, b.fluegelHand), stauch: m(a.stauch, b.stauch),
+    fluegelInnen: m(a.fluegelInnen, b.fluegelInnen), fluegelHand: m(a.fluegelHand, b.fluegelHand), stauch: m(a.stauch, b.stauch), schlag: m(a.schlag, b.schlag),
     fuss: a.fuss.map((x, i) => ({ dx: m(x.dx, b.fuss[i]?.dx ?? 0), dy: m(x.dy, b.fuss[i]?.dy ?? 0), dreh: m(x.dreh, b.fuss[i]?.dreh ?? 0) })),
     augenZu: m(a.augenZu, b.augenZu), spitze: m(a.spitze, b.spitze),
   };
@@ -121,7 +123,14 @@ export function loese(f: Gliederfigur, p: Stellung, optionen: LoeseOptionen = {}
   for (const r of f.fluegel) {
     const fl = r.fluegel;
     const nach = fl.fern ? 0.82 : 1;
-    let Fi = mal(lage[f.leib[r.eltern]!]!, dreheUm(fl.R, p.fluegelInnen * nach + zittern(r.innen)));
+    let Fi = lage[f.leib[r.eltern]!]!;
+    if (f.schlagRuhe !== null) {
+      // Flügelschlag: Der Flügel kippt um die Längsachse; in der Seitenansicht staucht sich seine Spannweite und
+      // schlägt unter den Rumpf durch (das Papierteil wird gespiegelt).
+      const ruhe = schlagAnteil(f.schlagRuhe, fl.fern);
+      if (Math.abs(ruhe) > 1e-3) Fi = mal(Fi, dehne(fl.R, 0, 1, schlagAnteil(p.schlag, fl.fern) / ruhe));
+    }
+    Fi = mal(Fi, dreheUm(fl.R, p.fluegelInnen * nach + zittern(r.innen)));
     if (p.stauch > 1e-4) Fi = mal(Fi, dehne(fl.R, winkel(fl.R, fl.W), 1, 1 - p.stauch));
     lage[r.innen] = zeichnen[r.innen] = Fi;
     if (r.hand >= 0) lage[r.hand] = zeichnen[r.hand] = mal(Fi, dreheUm(fl.W, p.fluegelHand * r.schliessen * nach + zittern(r.hand)));

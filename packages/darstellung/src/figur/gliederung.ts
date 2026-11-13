@@ -1,7 +1,9 @@
 /**
  * Gliederfigur: zerlegt einen Drachen in flache Papierteile mit Gelenken (ADR 0015) – als Daten, ohne DOM und GL.
  *
- * Der Drache steht in der Pose 'stehend'. Sein Zeichenplan wird in Ebenen geteilt (ferner Flügel, ferne Beine, Leib,
+ * Der Drache steht in der Pose 'stehend' – oder fliegt (`haltung: 'fliegend'`): Im Flug sind die Flügel gespreizt, die
+ * Beine angezogen und der Leib gestreckt; das lässt sich aus den Teilen des Standes nicht drehen, deshalb ist die
+ * Flugfigur eine zweite Figur desselben Drachen, geschnitten aus der Flugpose mit erhobenen Flügeln. Der Zeichenplan wird in Ebenen geteilt (ferner Flügel, ferne Beine, Leib,
  * nahe Beine, Kopf, naher Flügel), und jede Ebene entlang der Gelenke der Geometrie in Teile geschnitten. Benachbarte
  * Teile überlappen sich am Gelenk mit einer runden Lasche, wie bei einer Gliederfigur aus Papier. Hier entstehen nur
  * die Ebenen (Befehle des Zeichenplans) und die Schnittformen; gezeichnet wird in papierfigur.ts, bewegt in
@@ -11,7 +13,8 @@
  * einem Leibteil und ist ein eigenes Papierteil hinter dem Leib. So entstehen an den Gliedgrenzen keine Splitter.
  */
 import type { Aussehen } from '@drachen/kern';
-import { bauen } from '../geometrie/bauen.ts';
+import { AUFSICHT, bauen } from '../geometrie/bauen.ts';
+import { fluegelSchlag } from '../geometrie/haltung.ts';
 import type { Roehre } from '../geometrie/kurven.ts';
 import type { Bein, Fluegel, Geometrie, Rechteck } from '../geometrie/typen.ts';
 import type { Punkt } from '../geometrie/vektor.ts';
@@ -65,8 +68,23 @@ export interface FluegelGlieder {
   schliessen: number;
 }
 
+/** Grundhaltung, aus der die Figur geschnitten ist: am Boden (Stand) oder in der Luft (Flug). */
+export type Figurhaltung = 'stehend' | 'fliegend';
+
+/**
+ * Anteil der Spannweite, der in der Seitenansicht zu sehen ist, wenn der Flügel um `hebung` Grad um die Längsachse
+ * gekippt ist (wie in `bauen`): 1 = ganz von der Seite, 0 = auf die Kante, negativ = nach unten geschlagen.
+ */
+export function schlagAnteil(hebung: number, fern: boolean): number {
+  const w = (hebung * Math.PI) / 180;
+  return Math.sin(w) + (fern ? 1 : -1) * AUFSICHT * Math.cos(w);
+}
+
 export interface Gliederfigur {
   aussehen: Aussehen;
+  haltung: Figurhaltung;
+  /** Hebung der Flügel (Grad), mit der die Flugfigur geschnitten ist; null: Standfigur, die Flügel schlagen nicht. */
+  schlagRuhe: number | null;
   geo: Geometrie;
   /** Zeichenplan des stehenden Drachen (Muster und Grenzen; die Befehle stehen nach Ebenen in `ebenen`). */
   plan: Zeichenplan;
@@ -101,6 +119,8 @@ export interface Gliederfigur {
 }
 
 export interface GliederOptionen {
+  /** Grundhaltung (Standard 'stehend'). Bewegungen am Boden brauchen die Standfigur, Fliegen und Gleiten die Flugfigur. */
+  haltung?: Figurhaltung;
   /** Zahl der Schwanzglieder (Standard 7, bei schlangenförmigen Drachen 9). */
   schwanzTeile?: number;
   /** Zahl der Halsglieder (Standard 5). */
@@ -147,6 +167,9 @@ export function befehlsGrenzen(befehle: readonly Befehl[]): Rechteck | null {
   return r && r.maxX > r.minX && r.maxY > r.minY ? r : null;
 }
 
+/** Lange Drachen (Lindwurm, Himmelsdrache): gegliederter Rumpf, Bewegung als Biegewelle. */
+export const istSchlange = (a: Pick<Aussehen, 'bauplan'>): boolean => a.bauplan === 'wurm' || a.bauplan === 'himmel';
+
 const istKopf = (n: string): boolean => /^(kopf|kamm|wange|horn-|barthaar)/.test(n);
 const istLeib = (n: string): boolean => /^(koerper|schwanz-vorn)/.test(n);
 const istRuecken = (n: string): boolean => /^(stachel|platte|maehne)\d+$/.test(n);
@@ -171,7 +194,9 @@ function schnitte(s: readonly number[], von: number, bis: number, n: number): nu
 
 /** Zerlegt den stehenden Drachen in Glieder mit Gelenken. Rein und deterministisch. */
 export function gliederfigur(a: Aussehen, optionen: GliederOptionen = {}): Gliederfigur {
-  const geo = bauen(a, { pose: 'stehend' });
+  const haltung = optionen.haltung ?? 'stehend';
+  // Flugfigur: Flügel oben am Beginn des Abschlags (Phase 0), dort sind sie gestreckt und fast ganz zu sehen
+  const geo = haltung === 'fliegend' ? bauen(a, { pose: 'fliegend', phase: 0 }) : bauen(a, { pose: 'stehend' });
   // Der gemalte Kopf bringt einen Halsstumpf mit, der im Stand weich in den Hals übergeht. Als Papierteil dreht sich
   // der Kopf aber am Halsende; der Stumpf stünde dann als weich abgeschnittener Rest hinter dem Kopf (Fresspose).
   const kopfGeo = optionen.halsstumpf ? geo.kopf : { ...geo.kopf, ansatz: 'hinten' as const };
@@ -200,7 +225,7 @@ export function gliederfigur(a: Aussehen, optionen: GliederOptionen = {}): Glied
   const s = bogen(K.mitte);
   const rO = K.s.map((x) => x[2] * x[3] * 1.1), rU = K.s.map((x) => x[2] * x[4] * 1.04);
   const iH = Math.max(2, Math.min(n - 3, geo.index.huefte)), iS = Math.max(iH + 1, Math.min(n - 2, geo.index.schulter));
-  const schlange = a.bauplan === 'wurm' || geo.schwebt;
+  const schlange = istSchlange(a);
   const nSchwanz = optionen.schwanzTeile ?? (schlange ? 9 : 7), nHals = optionen.halsTeile ?? 5, nRumpf = schlange ? 5 : 1;
   const schwanzSchnitte = schnitte(s, 0, iH, nSchwanz), rumpfSchnitte = schnitte(s, iH, iS, nRumpf), halsSchnitte = schnitte(s, iS, n - 1, nHals);
   const grenzen = [0, ...schwanzSchnitte, iH, ...rumpfSchnitte, iS, ...halsSchnitte, n - 1];
@@ -307,7 +332,7 @@ export function gliederfigur(a: Aussehen, optionen: GliederOptionen = {}): Glied
     const k = Math.max(1e-3, f.spannweite) / 200;
     const klammer = Math.max(1.8 * st, 3 * k);
     const aussen = f.felder.filter((fe) => !fe.innen), innenFeld = f.felder.find((fe) => fe.innen);
-    if (f.art !== 'zeigen' || aussen.length === 0 || !innenFeld) {
+    if ((f.art !== 'zeigen' && f.art !== 'schlag') || aussen.length === 0 || !innenFeld) {
       fluegel.push({ fluegel: f, innen: neu(`fluegel-${seite}`, 'fluegel', f.fern, eb, null, f.R, klammer), hand: -1, eltern, schliessen: 1 });
       return;
     }
@@ -353,7 +378,7 @@ export function gliederfigur(a: Aussehen, optionen: GliederOptionen = {}): Glied
   for (let i = iH; i <= iS; i++) bauchTief = Math.min(bauchTief, K.mitte[i]![1] - rU[i]!);
 
   return {
-    aussehen: a, geo, plan, ebenen, kopfZu, teile, reihenfolge, leib, wurzel, halsTeile: zahl.hals, schwanzTeile: zahl.schwanz,
+    aussehen: a, haltung, schlagRuhe: haltung === 'fliegend' && geo.fluegel ? fluegelSchlag(0, a.fluegelHebung).hebung : null, geo, plan, ebenen, kopfZu, teile, reihenfolge, leib, wurzel, halsTeile: zahl.hals, schwanzTeile: zahl.schwanz,
     anhang, spitze, kopf, beine, fluegel, schnauze, bauchTief, rahmen,
   };
 }

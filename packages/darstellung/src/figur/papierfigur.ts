@@ -3,13 +3,14 @@
  * Gelenken ausgeschnitten; danach braucht eine Bewegung keinen Renderdurchgang mehr – `zeichneFigur` setzt die Teile
  * in 2D mit den Matrizen einer gelösten Stellung zusammen.
  *
- * Schatten zwischen den Teilen und Musterklammern zeichnet die Bühne (hier), nicht das Bildmodell; eine gezeichnete
- * Schnittkante gibt es nicht (ADR 0015).
+ * Den Schatten zwischen den Teilen zeichnet die Bühne (hier), nicht das Bildmodell; eine gezeichnete Schnittkante gibt
+ * es nicht, und Musterklammern an den Gelenken sind abgeschaltet, aber als Option vorhanden (ADR 0015).
  */
 import type { Aussehen } from '@drachen/kern';
 import type { Rechteck } from '../geometrie/typen.ts';
 import type { Punkt } from '../geometrie/vektor.ts';
 import type { Einfaerbung } from '../webgl/material.ts';
+import type { RaumBild } from '../webgl/bild.ts';
 import type { Befehl } from '../webgl/plan.ts';
 import { type DrachenRenderer, standardRenderer } from '../webgl/renderer.ts';
 import { type Form, type GliederOptionen, type Gliederfigur, befehlsGrenzen, formGrenzen, gliederfigur } from './gliederung.ts';
@@ -217,7 +218,7 @@ export interface ZeichenOptionen {
   abbildung: Mat;
   /** Schatten zwischen den Teilen (Standard: leicht); null = aus. */
   schatten?: Papierschatten | null;
-  /** Musterklammern an den Gelenken (Standard: ja). */
+  /** Musterklammern an den Gelenken (Standard: nein). Sie sind nicht Teil der Teilbilder und lassen sich jederzeit zuschalten. */
   klammern?: boolean;
   /** Teile auseinanderziehen (0 … 1), um den Aufbau zu zeigen. */
   auseinander?: number;
@@ -297,9 +298,9 @@ export function zeichneFigur(ctx: CanvasRenderingContext2D, figur: Papierfigur, 
     }
     ctx.drawImage(quelle.bild, tb.x - quelle.versatz, tb.y - quelle.versatz);
     ctx.restore();
-    if (teil.klammer > 0 && ((optionen.klammern ?? true) || optionen.gelenke)) {
+    if (teil.klammer > 0 && (optionen.klammern || optionen.gelenke)) {
       const q = auf(mal(V, G), teil.gelenk);
-      if (optionen.klammern ?? true) offen.push({ x: q[0], y: q[1], r: Math.max(1.6, teil.klammer * massstab) });
+      if (optionen.klammern) offen.push({ x: q[0], y: q[1], r: Math.max(1.6, teil.klammer * massstab) });
       if (optionen.gelenke) {
         ctx.fillStyle = '#d0202a';
         ctx.fillRect(q[0] - 2, q[1] - 2, 4, 4);
@@ -307,4 +308,73 @@ export function zeichneFigur(ctx: CanvasRenderingContext2D, figur: Papierfigur, 
     }
   }
   klammernZeichnen();
+}
+
+// ------------------------------------------------------------------ Standbild für Räume
+
+/** Grenzen der Figur in der Welt über eine oder mehrere gelöste Stellungen (z. B. alle Bilder einer Bewegung). */
+export function figurGrenzen(figur: Papierfigur, loesungen: readonly Loesung[]): Rechteck {
+  let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+  for (const l of loesungen) {
+    figur.bilder.forEach((tb, i) => {
+      const M = mal(l.zeichnen[i]!, figur.rasterZuWelt);
+      for (const ecke of [[tb.x, tb.y], [tb.x + tb.bild.width, tb.y], [tb.x, tb.y + tb.bild.height], [tb.x + tb.bild.width, tb.y + tb.bild.height]] as Punkt[]) {
+        const p = auf(M, ecke);
+        minX = Math.min(minX, p[0]); maxX = Math.max(maxX, p[0]); minY = Math.min(minY, p[1]); maxY = Math.max(maxY, p[1]);
+      }
+    });
+  }
+  return { minX, minY, maxX, maxY };
+}
+
+export interface FigurBildOptionen extends Pick<ZeichenOptionen, 'schatten' | 'klammern'> {
+  /** CSS-Pixel je Welt-Einheit (wie `BildOptionen.massstab`). */
+  massstab: number;
+  /** Pixeldichte der Bitmap (Standard 1). */
+  dichte?: number;
+  /** Transparenter Rand in CSS-Pixeln (Standard 8: Platz für den Schatten der Teile). */
+  rand?: number;
+  /**
+   * Weltausschnitt des Bildes. Standard: die Grenzen dieser Stellung. Für eine Bewegung die gemeinsamen Grenzen aller
+   * Bilder übergeben (`figurGrenzen`), dann bleiben Bodenpunkt und Anker von Bild zu Bild an derselben Stelle.
+   */
+  grenzen?: Rechteck;
+}
+
+/**
+ * Die Papierfigur in einer Stellung als Bild für Räume – mit denselben Platzierungsdaten wie `DrachenRenderer.bild`
+ * (Bodenpunkt, Auflage, Anker, Auge in CSS-Pixeln). Räume können es genauso setzen wie die bisherigen Drachenbilder;
+ * Anker, Masken und Klickflächen der Raumdaten bleiben gültig. Für laufende Bewegung zeichnet die Bühne stattdessen je
+ * Bild mit `zeichneFigur` in ein Canvas derselben Größe.
+ */
+export function figurBild(figur: Papierfigur, loesung: Loesung, optionen: FigurBildOptionen): RaumBild {
+  const g = figur.glieder, plan = g.plan;
+  const m = Math.max(1e-4, optionen.massstab), d = Math.max(0.25, Math.min(4, optionen.dichte ?? 1));
+  const rand = Math.max(0, optionen.rand ?? 8) / m;
+  const eng = optionen.grenzen ?? figurGrenzen(figur, [loesung]);
+  const pxB = Math.max(1, Math.ceil((eng.maxX - eng.minX + 2 * rand) * m * d)), pxH = Math.max(1, Math.ceil((eng.maxY - eng.minY + 2 * rand) * m * d));
+  const welt: Rechteck = { minX: eng.minX - rand, maxY: eng.maxY + rand, maxX: eng.minX - rand + pxB / (m * d), minY: eng.maxY + rand - pxH / (m * d) };
+  const canvas = document.createElement('canvas');
+  canvas.width = pxB;
+  canvas.height = pxH;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) throw new Error('2D-Kontext nicht verfügbar');
+  const schatten = optionen.schatten === undefined ? SCHATTEN_LEICHT : optionen.schatten;
+  zeichneFigur(ctx, figur, loesung, {
+    abbildung: [m * d, 0, 0, -m * d, -welt.minX * m * d, welt.maxY * m * d],
+    schatten: schatten ? skaliert(schatten, d) : null, klammern: optionen.klammern,
+  });
+  const zuBild = (p: Punkt): Punkt => [(p[0] - welt.minX) * m, (welt.maxY - p[1]) * m];
+  // Bodenpunkt und Auflage wandern mit dem Rumpf, das Auge mit dem Kopf; der Anker ist der feste Bezugspunkt der Ruhelage
+  const rumpf = loesung.lage[g.leib[g.wurzel]!]!;
+  const amBoden = (x: number): number => zuBild([auf(rumpf, [x, plan.boden.amBoden ? 0 : g.geo.koerper.mitte[g.geo.index.schulter]![1]])[0], 0])[0];
+  return {
+    canvas, breite: pxB / d, hoehe: pxH / d, dichte: d, massstab: m, weltProPixel: 1 / m,
+    boden: [amBoden(plan.boden.x), zuBild([0, 0])[1]],
+    auflage: [amBoden(plan.boden.von), amBoden(plan.boden.bis)],
+    amBoden: plan.boden.amBoden,
+    anker: zuBild(plan.anker),
+    auge: plan.auge ? zuBild(auf(loesung.lage[g.kopf]!, plan.auge)) : null,
+    welt,
+  };
 }

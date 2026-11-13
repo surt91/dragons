@@ -2,12 +2,13 @@ import { type Aussehen, type ArtId, REFERENZ_AUSSEHEN, berechneAussehen, erzeuge
 import { describe, expect, it } from 'vitest';
 import {
   type Bewegung, type Gliederfigur, type Mat, type Punkt,
-  ALLE_MORPHS, BEWEGUNGEN, EINS, auf, dehne, dreheUm, gliederfigur, loese, mal, mische, ruheStellung, schiebe, stellung, weltAbbildung,
+  ALLE_MORPHS, BEWEGUNGEN, EINS, auf, dehne, dreheUm, gliederfigur, haltungVon, loese, mal, mische, ruheStellung, schiebe, schlagAnteil, stellung,
+  weltAbbildung,
 } from '../src/index.ts';
 import { alleZahlen, ersteUnendliche } from './hilfen.ts';
 
 const ARTEN = Object.keys(REFERENZ_AUSSEHEN) as ArtId[];
-const BEWEGT = BEWEGUNGEN.map((b) => b.id).filter((b): b is Exclude<Bewegung, 'still'> => b !== 'still');
+const BEWEGT = BEWEGUNGEN.filter((b) => b.id !== 'still' && b.haltung === 'stehend').map((b) => b.id);
 
 /** Jungtier wie im Kern (`aussehenVon`): alle Längen mit dem Wachstumsfaktor. */
 function jungtier(a: Aussehen, reife: number): Aussehen {
@@ -262,6 +263,86 @@ describe('Bewegungen', () => {
       expect(stellung(f, 'ruhe', t, aus).atem).toBe(0);
       expect(stellung(f, 'ruhe', t, aus).augenZu).toBe(0);
       expect(stellung(f, 'fluegel', t, aus).stauch).toBe(0);
+    }
+  });
+});
+
+describe('Flugfigur', () => {
+  const FLUG = new Map(FAELLE.map(([name, a]) => [name, gliederfigur(a, { haltung: 'fliegend' })]));
+  const flug = (name: string): Gliederfigur => FLUG.get(name)!;
+
+  it('Fliegen und Gleiten brauchen die Flugfigur, alles andere die Standfigur', () => {
+    expect(haltungVon('fliegen')).toBe('fliegend');
+    expect(haltungVon('gleiten')).toBe('fliegend');
+    expect(haltungVon('gehen')).toBe('stehend');
+    expect(figur('glutdrache').schlagRuhe).toBeNull();
+    expect(flug('glutdrache').schlagRuhe).toBeGreaterThan(45);
+    expect(flug('lindwurm').schlagRuhe).toBeNull();
+  });
+
+  it.each(NAMEN)('%s: vollständig zerlegt, in Ruhe an ihrem Platz, in der Luft', (name) => {
+    const f = flug(name);
+    const verteilt = Object.values(f.ebenen).flat();
+    const sichtbar = f.plan.befehle.filter((b) => !b.schatten && !b.name.endsWith('-schatten'));
+    expect(sichtbar.filter((b) => !verteilt.includes(b)).map((b) => b.name)).toEqual([]);
+    expect([...f.reihenfolge].sort((x, y) => x - y)).toEqual(f.teile.map((_, i) => i));
+    // der Lindwurm hebt auch in der Flugpose nicht ab: Er kriecht in Bögen am Boden
+    expect(f.geo.boden.amBoden).toBe(f.aussehen.bauplan === 'wurm');
+    const l = loese(f, ruheStellung(f));
+    for (const i of [...f.leib, f.kopf, ...f.fluegel.map((r) => r.innen)]) expect(gleich(l.lage[i]!, EINS, 1e-9), f.teile[i]!.name).toBe(true);
+    expect(ersteUnendliche(f.teile.map((t) => ({ gelenk: t.gelenk, formen: t.formen })))).toBeNull();
+  });
+
+  it.each(NAMEN)('%s: im Flug bleiben die Glieder verbunden, die Flügel sitzen an der Schulter', (name) => {
+    const f = flug(name);
+    for (const b of ['fliegen', 'gleiten'] as const) {
+      for (let t = 0; t < 2; t += 0.07) {
+        const l = loese(f, stellung(f, b, t));
+        expect(ersteUnendliche({ lage: l.lage, zeichnen: l.zeichnen })).toBeNull();
+        for (let k = 0; k < f.leib.length; k++) {
+          if (k === f.wurzel) continue;
+          const ich = f.leib[k]!, eltern = f.leib[k < f.wurzel ? k + 1 : k - 1]!, g = f.teile[ich]!.gelenk;
+          expect(abstand(auf(l.lage[ich]!, g), auf(l.lage[eltern]!, g))).toBeLessThan(1e-6);
+        }
+        for (const r of f.fluegel) {
+          expect(abstand(auf(l.lage[r.innen]!, r.fluegel.R), auf(l.lage[f.leib[r.eltern]!]!, r.fluegel.R))).toBeLessThan(1e-6);
+          if (r.hand >= 0) expect(abstand(auf(l.lage[r.hand]!, r.fluegel.W), auf(l.lage[r.innen]!, r.fluegel.W))).toBeLessThan(1e-6);
+        }
+        for (const r of f.beine) {
+          const huefte = auf(l.lage[r.oben]!, r.bein.anker);
+          expect(abstand(huefte, auf(l.lage[f.leib[r.eltern]!]!, r.bein.anker))).toBeLessThan(1e-6);
+        }
+      }
+    }
+  });
+
+  it('der Flügel schlägt von oben unter den Rumpf durch und wieder zurück', () => {
+    const f = flug('glutdrache'), nah = f.fluegel.find((r) => !r.fluegel.fern)!;
+    const spitze = nah.fluegel.F[0]!, schulter = nah.fluegel.R;
+    const hoehe = (t: number): number => {
+      const l = loese(f, stellung(f, 'fliegen', t));
+      return auf(l.lage[nah.hand >= 0 ? nah.hand : nah.innen]!, spitze)[1] - auf(l.lage[nah.innen]!, schulter)[1];
+    };
+    const werte = Array.from({ length: 44 }, (_, i) => hoehe((i / 44) * 0.88));
+    expect(hoehe(0)).toBeGreaterThan(0);
+    expect(Math.min(...werte)).toBeLessThan(-0.3 * hoehe(0));
+    expect(hoehe(0.88)).toBeCloseTo(hoehe(0), 4);
+  });
+
+  it('schlagAnteil: von der Seite voll, auf der Kante null, ferner und naher Flügel leicht versetzt', () => {
+    expect(schlagAnteil(90, false)).toBeCloseTo(1, 10);
+    expect(schlagAnteil(90, true)).toBeCloseTo(1, 10);
+    expect(schlagAnteil(0, true)).toBeGreaterThan(0);
+    expect(schlagAnteil(0, false)).toBeLessThan(0);
+    expect(schlagAnteil(-58, false)).toBeLessThan(-0.8);
+  });
+
+  it('Gleiten hält die Flügel ruhig über dem Rumpf', () => {
+    const f = flug('wyvern');
+    for (let t = 0; t < 4.4; t += 0.2) {
+      const p = stellung(f, 'gleiten', t);
+      expect(p.schlag).toBeGreaterThan(15);
+      expect(p.schlag).toBeLessThan(50);
     }
   });
 });

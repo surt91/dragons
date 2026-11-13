@@ -34,7 +34,7 @@ import { type Punkt, plus, minus, mal, laenge, normiert, richtung, drehe, lerp, 
 const STATUR_BEZUG = (150 + 122 + 235) * 40;
 
 /** Kamera leicht von oben: Anteil, mit dem die waagrechte Flügelspannweite im Bild sichtbar wird. */
-const AUFSICHT = 0.3;
+export const AUFSICHT = 0.3;
 
 /** Segmente der Wirbelsäule (Rumpf, Schwanz, Hals, Stummel unter der Boxtür) und Stützstellen je Segment. */
 const N_RUMPF = 8, N_SCHWANZ = 16, N_HALS = 6, N_STUMMEL = 3, PRO_SEG = 8;

@@ -1748,21 +1748,21 @@
     "art": "hintergrund",
     "breite": 1600,
     "hoehe": 900,
-    "quelle": "Spike raumansicht: labor-innen-s2"
+    "quelle": "werkzeuge/raeume/umzeichnen.py: labor/labor-1 ah-s8"
   },
   "labor/labor-2": {
     "datei": "labor/labor-2.webp",
     "art": "hintergrund",
     "breite": 1600,
     "hoehe": 900,
-    "quelle": "Spike raumansicht: labor-innen-2-s1"
+    "quelle": "werkzeuge/raeume/umzeichnen.py: labor/labor-2 a-s10"
   },
   "labor/labor-3": {
     "datei": "labor/labor-3.webp",
     "art": "hintergrund",
     "breite": 1600,
     "hoehe": 900,
-    "quelle": "werkzeuge/raeume: labor-innen-3-s3"
+    "quelle": "werkzeuge/raeume/umzeichnen.py: labor/labor-3 a-s4"
   },
   "labor/messstand": {
     "datei": "labor/messstand.webp",

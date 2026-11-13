@@ -87,12 +87,13 @@ const vec3 TINTE = vec3(0.25, 0.16, 0.09);
 const vec3 BOGEN = vec3(0.97, 0.93, 0.84);
 
 // Lasur über der Zeichnung: L = 0 ist die Tintenlinie, L = 1 blankes Papier. Dazwischen liegt die Aquarellfarbe –
-// in den Lichtern dünn (das Papier scheint durch), in den Schraffuren ein zweites Mal aufgetragen.
+// in den Lichtern dünn (das Papier scheint durch), in den Schraffuren ein zweites Mal aufgetragen. Die Tinte setzt früh
+// ein: Auch bleistiftgraue Linien der Teile werden braun, statt nur die Körperfarbe abzudunkeln.
 vec3 lasur(float L, vec3 r[3]) {
   vec3 duenn = mix(mix(r[1], r[2], 0.7), BOGEN, 0.3);
   vec3 dicht = mix(r[1], r[0], 0.3);
   vec3 c = L > 0.66 ? mix(r[1], duenn, glatt01((L - 0.66) / 0.3)) : mix(dicht, r[1], glatt01((L - 0.4) / 0.26));
-  float linie = 1.0 - glatt01((L - 0.18) / 0.5);
+  float linie = 1.0 - glatt01((L - 0.28) / 0.44);
   return mix(c, TINTE, linie * 0.92);
 }
 vec3 farbe(float L, vec3 r[3]) { return uPapier > 0.5 ? lasur(L, r) : rampe(L, r); }

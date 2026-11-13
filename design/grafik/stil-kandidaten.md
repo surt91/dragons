@@ -1,5 +1,7 @@
 # Stil-Kandidaten für die Überarbeitung der Optik
 
+> **Für die Umsetzung gilt [papiertheater-umsetzung.md](papiertheater-umsetzung.md).** Dieses Dokument hält fest, wie die Entscheidung entstand: Kandidaten, Runden, Rückmeldungen. Wo es dem Umsetzungsdokument widerspricht, gilt jenes.
+
 Status: entschieden – Papiertheater in kolorierter Federzeichnung (5c), ohne Schnittkante, mit leichtem Schatten ([ADR 0015](../entscheidungen/0015-optik-papiertheater-in-kolorierter-federzeichnung.md)) · Stand: 2026-11-11 (fünfte Runde: Papier-Einfärbung im Renderer)
 
 - **Probebilder:** [prototypen/stilproben/index.html](../../prototypen/stilproben/index.html) (im Browser öffnen, funktioniert direkt per Datei)
@@ -280,7 +282,18 @@ Die Gliederfigur des Spikes liegt seit dem 2026-11-13 im Paket (`packages/darste
 - **Linienfarbe.** Die Lasur lässt die Tinte früher einsetzen: Auch die bleistiftgrauen Schuppenlinien der Teile werden braun. Echte Schraffur fehlt weiter.
 - **Jungtiere** aller Baupläne lassen sich gliedern und bewegen ([Aufnahmen](../../prototypen/spikes/papierdrache/aufnahmen.html), „Andere Drachen“). Beim Fressen knickt der kurze Hals des Schlüpflings stark.
 - **Laufzeit:** Das einmalige Zeichnen der Teile dauerte rund 0,5 s je Drache, gemessen nur im Aufnahme-Browser ohne Grafikkarte.
-- **Offen:** Einbau in die App (Räume zeigen weiter gerenderte Einzelbilder und Bildfolgen), Fliegen, Boxtür-Pose, Eier, Messung auf echter Hardware.
+- **Offen:** Einbau in die App (Räume zeigen weiter gerenderte Einzelbilder und Bildfolgen), Boxtür-Pose, Eier.
+
+### Siebte Runde: Fliegen, Flügelansatz, Klammern, Brücke zur App
+
+Nach den Antworten des Auftraggebers vom 2026-11-13 (Klammern aus; Fliegen ist wichtig; blasse Farben bleiben; Oberfläche vollständig; gemischter Stand auf `main` erlaubt):
+
+- **Fliegen:** Die Standfigur lässt sich nicht in den Flug drehen (Flügel gespreizt, Beine angezogen, Leib gestreckt). Deshalb gibt es je Drache eine zweite Figur, geschnitten aus der Flugpose. Der Flügelschlag kippt die Flügel um die Längsachse wie im Renderer: Die Spannweite staucht sich und schlägt unter den Rumpf durch. Drachen ohne Flügel schlängeln.
+- **Flügelansatz:** Die Kante der Flughaut am Rücken wölbt sich in den Rumpf hinein; als Papierteil endet der Flügel in einem Bogen statt in einer geraden Linie.
+- **Klammern:** abgeschaltet, als Option der Bühne erhalten.
+- **Brücke zur App:** `figurBild` liefert die Figur in einer Stellung als Bild mit Bodenpunkt, Auflage, Anker und Auge wie die bisherigen Drachenbilder; Anker und Masken der Räume bleiben gültig.
+- **Laufzeit:** Auf einer Grafikkarte (AMD Radeon 780M) kostet das Zeichnen der Teile rund 0,1 s je Figur; die zuvor gemessenen 0,5 s waren überwiegend die Musterberechnung, die jedes Drachenbild einmal braucht.
+- Alles Weitere steht im [Umsetzungsdokument](papiertheater-umsetzung.md).
 
 ## 6 – Voll in den 90ern: Zeichentrick-Folie
 

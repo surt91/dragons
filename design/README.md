@@ -20,6 +20,7 @@ Einstiegspunkt für alle Konzept- und Designdokumente.
 | Grafik | [stil-optionen.md](grafik/stil-optionen.md) | Grafikstile im Vergleich, Empfehlung | entschieden (ADR 0005) |
 | | [gemalt-und-individuell.md](grafik/gemalt-und-individuell.md) | Gemalter Look mit individuellen Drachen und Hybriden | Idee |
 | | [stil-kandidaten.md](grafik/stil-kandidaten.md) | Überarbeitung der Optik: acht Stil-Kandidaten mit Probebildern und Prompt-Bausteinen; gewählt ist das Papiertheater in kolorierter Federzeichnung ([ADR 0015](entscheidungen/0015-optik-papiertheater-in-kolorierter-federzeichnung.md)) | entschieden, Umsetzung offen |
+| | [papiertheater-umsetzung.md](grafik/papiertheater-umsetzung.md) | Umsetzung des gewählten Stils: Festlegungen auf einer Seite, Arbeitspakete, Abnahmekriterien, Verfahren, Fallen | bereit zur Umsetzung (ADR 0015) |
 | Oberfläche | [texte-und-hilfen.md](oberflaeche/texte-und-hilfen.md) | Textregeln, Erklärungen bei Bedarf über das Info-Zeichen, feste Begriffe, geplantes Tutorial | Entwurf (ADR 0016) |
 | | [raumansichten.md](oberflaeche/raumansichten.md) | Begehbares Gestüt: Übersicht, Raumkatalog, neue Fenster, Platzhalterbilder, 90er-Rahmen, Asset-Bedarf | Entwurf (ADR 0008) |
 | Technik | [technik-optionen.md](technik/technik-optionen.md) | Engines/Frameworks im Vergleich, Architekturgrundsätze | entschieden (ADR 0004, bestätigt durch ADR 0009) |

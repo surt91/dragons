@@ -3,6 +3,7 @@
 - Status: angenommen (vom Auftraggeber am 2026-11-11 gewählt)
 - Datum: 2026-11-11
 - Ergänzt: [ADR 0005](0005-grafik-bemalte-teile.md) (bemalte Teile bleiben, ihr Druckbild und die Einfärbung ändern sich), [ADR 0008](0008-begehbares-gestuet-raumansichten.md) (Raumansichten bleiben, sie werden zur Papierbühne)
+- Umsetzung: [Papiertheater: Umsetzung des neuen Stils](../grafik/papiertheater-umsetzung.md) (Arbeitspakete, Abnahmekriterien)
 - Belege: [Stil-Kandidaten](../grafik/stil-kandidaten.md), [Galerie der Probebilder](../../prototypen/stilproben/index.html), [Spike „Papierdrache“](../../prototypen/spikes/papierdrache/README.md)
 
 ## Kontext
@@ -15,8 +16,10 @@ In drei Runden lagen Probebilder zu acht Stilen vor, alle mit denselben Motiven.
 
 1. **Die Welt ist ein Papiertheater.** Räume sind flache Bögen: ein Prospekt hinten, wenige flache Kulissen davor. Figuren, Drachen und bewegliche Dinge sind ausgeschnittene Papierteile.
 2. **Das Druckbild der Bögen ist die kolorierte Federzeichnung** (Kandidat 5c, `papier-federaquarell` in `werkzeuge/stile/stile.py`): Linie in brauner Tinte mit Schraffur, darüber Aquarell-Lasuren. Räume sind zart getönt, Drachen und Figuren kräftiger.
-3. **Papierteile haben keine gezeichnete Schnittkante**, weder weiß noch als Tuschelinie. Die Ebenen trennt allein ein leichter Schatten. Kante und Schatten zeichnet die Bühne, nicht das Bildmodell; sie sind damit überall gleich.
-4. **Drachen sind Gliederfiguren aus Papier.** Die Teile eines Drachen entstehen einmal aus Genen und Teilebibliothek, bewegt wird in 2D an den Gelenken, ergänzt um Morphs (Atmen, Stauchen des Flügels, Blinzeln). Der Spike belegt das für alle fünf Arten. Seit dem 2026-11-13 liegt die Gliederfigur in `packages/darstellung/src/figur/`; der Einbau in die Räume der App steht aus.
+3. **Papierteile haben keine gezeichnete Schnittkante**, weder weiß noch als Tuschelinie. Die Ebenen trennt allein ein leichter Schatten. Kante und Schatten zeichnet die Bühne, nicht das Bildmodell; sie sind damit überall gleich. **Musterklammern an den Gelenken werden nicht gezeigt** (Nachtrag 2026-11-13); auch sie zeichnete die Bühne, sie lassen sich später zuschalten.
+4. **Drachen sind Gliederfiguren aus Papier.** Die Teile eines Drachen entstehen einmal aus Genen und Teilebibliothek, bewegt wird in 2D an den Gelenken, ergänzt um Morphs (Atmen, Stauchen des Flügels, Blinzeln). Der Spike belegt das für alle fünf Arten. Seit dem 2026-11-13 liegt die Gliederfigur in `packages/darstellung/src/figur/`; der Einbau in die Räume der App steht aus. Für den Flug gibt es eine zweite Figur desselben Drachen, geschnitten aus der Flugpose.
+5. **Die Oberfläche wird vollständig in den Stil überführt** (Nachtrag 2026-11-13): Rahmen, Fenster, Knöpfe, Schrift, Mauszeiger, Symbole. Gewählt ist die Richtung „Zuchtbuch“ aus den [Proben der Oberfläche](../../prototypen/stilproben/oberflaeche/index.html): liniertes Papier, Etiketten, Griffregister, Federschraffur, Stempel und Abzeichen; kein Bühnenrahmen um den Raum. Fensterarten dürfen sich nach Inhalt unterscheiden (Buch, Blatt, Pergament für Urkunden und Briefe).
+6. **Blasse Farbschläge bleiben zart** (Nachtrag 2026-11-13); die Lasur wird für sie nicht kräftiger.
 
 ## Erwogene Alternativen
 
@@ -32,6 +35,6 @@ In drei Runden lagen Probebilder zu acht Stilen vor, alle mit denselben Motiven.
 - **Positiv:** Posen werden Daten statt eigener Geometrien. Nach dem einmaligen Zeichnen der Teile braucht eine Bewegung keinen Renderdurchgang mehr, und Übergänge zwischen Bewegungen entstehen durch Überblenden.
 - **Positiv:** Die Linie nimmt den KI-Eindruck; die Farbe hält Gen-Farben und Jahreszeiten lesbar.
 - **Risiko:** In der Übersicht zeichnet das Bildmodell bei 5c weiße Ränder um die Gebäude. Gebäude entstehen deshalb als eigene Sprites ohne Kante.
-- **Risiko:** Ob blasse und kräftige Gen-Farben unter der Lasur unterscheidbar bleiben, ist erst mit der Papier-Einfärbung prüfbar.
+- **Zwischenstände:** Während der Umsetzung darf `main` alte und neue Bilder mischen (Entwicklungsstand); am Ende muss alles einheitlich sein.
 - **Offen:** Das 90er-Raster (Kandidat 1) bleibt eine mögliche Darstellungsoption, die Buchmalerei (Kandidat 3) ein Stil für Schmuckstücke wie Urkunden. Beides ist nicht entschieden.
-- **Lizenz:** unverändert wie in ADR 0005. Qwen-Image 2.1 ist nicht-kommerziell lizenziert.
+- **Lizenz:** unverändert wie in ADR 0005. Qwen-Image 2.1 ist nicht-kommerziell lizenziert; der Auftraggeber hat das am 2026-11-13 für die Umsetzung des Stils ausdrücklich akzeptiert.

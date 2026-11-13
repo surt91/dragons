@@ -118,7 +118,7 @@
 
 /* ------------------------------------------------------------------ Stempel, Abzeichen und Hinweise */
 
-/* Abzeichen: kleiner Stempelabdruck in Tinte (doppelter Rand, leicht gedreht) */
+/* Abzeichen: kleiner Stempelabdruck in Tinte (doppelter Rand; gerade, damit der Rand nie in die Schrift ragt) */
 .abzeichen {
   display: inline-flex;
   align-items: center;
@@ -128,11 +128,10 @@
   border-radius: 3px;
   background: none;
   color: var(--tinte);
-  font: 400 0.88em/1.4 var(--schrift-titel);
+  font: 400 0.94em/1.4 var(--schrift-titel);
   letter-spacing: 0.04em;
   white-space: nowrap;
   margin-inline: 0.2em;
-  transform: rotate(-2deg);
 }
 .abzeichen.glut {
   border-color: var(--stempelrot);

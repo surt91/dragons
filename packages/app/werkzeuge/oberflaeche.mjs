@@ -18,7 +18,7 @@
  * pruefung.json daneben. Umgebung: AUSGABE (gebaute App, Standard /tmp/dg-ap6-dist), PORT (Standard 4241).
  */
 import { spawn } from 'node:child_process';
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { starteBrowser } from './cdp.mjs';
@@ -196,7 +196,15 @@ const PRUEFEN = `(() => {
 const OHNE_TEXT = `(() => { const s = document.createElement('style'); s.id = 'ohne-text'; s.textContent = '*,*::before,*::after{color:transparent!important;-webkit-text-fill-color:transparent!important;text-shadow:none!important;text-decoration-color:transparent!important;caret-color:transparent!important}'; document.head.append(s); })()`;
 const MIT_TEXT = `document.getElementById('ohne-text')?.remove()`;
 
-const bericht = {};
+// mit --nur: Ergebnisse früherer Läufe behalten und nur die gewählten Fenster ersetzen
+let bericht = {};
+if (nur) {
+  try {
+    bericht = JSON.parse(readFileSync(join(roh, 'pruefung.json'), 'utf8'));
+  } catch {
+    bericht = {};
+  }
+}
 let n = 0;
 for (const [name, adresse, groesse = [1600, 900]] of FENSTER) {
   if (nur && !nur.some((x) => name.includes(x))) continue;

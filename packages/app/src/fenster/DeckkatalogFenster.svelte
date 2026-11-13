@@ -235,8 +235,13 @@
     box-shadow: inset 0 0 0 2px var(--glut);
     background: #fff6e0;
   }
+  /* schon genutzt: Karte und Bild blasser, die Schrift bleibt lesbar (≥ 4,5 : 1) */
   .ruede.genutzt {
-    opacity: 0.7;
+    background: rgb(235 225 205 / 0.6);
+  }
+  .ruede.genutzt :global(.drachenbild) {
+    opacity: 0.65;
+    filter: grayscale(0.4);
   }
   .text {
     display: grid;

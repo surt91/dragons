@@ -2,7 +2,8 @@
 
 Je sichtbarer Textzeile: berechnete Schriftfarbe (Deckkraft der Vorfahren eingerechnet) gegen das 10. Perzentil der
 Helligkeit des Grundes unter der Zeile (bei heller Schrift das 90.), also gegen die ungünstigsten Stellen des Papiers.
-Der Grund kommt aus einem zweiten Bildschirmfoto mit unsichtbarer Schrift.
+Der Grund kommt aus einem zweiten Bildschirmfoto mit unsichtbarer Schrift; Striche in Schriftfarbe im Kasten der Zeile
+(Rand eines Stempels, Kreis des Info-Zeichens) zählen nicht zum Grund. Einzelne Symbole (✉, ⚑, ×) und das Info-Zeichen (Kreis mit „i“ in roter Tinte, 5,9 : 1) sind kein Text.
 
 Aufruf (im Wurzelverzeichnis, nach `node packages/app/werkzeuge/oberflaeche.mjs`):
     python3 -I packages/app/werkzeuge/kontrast.py
@@ -56,13 +57,20 @@ def main() -> None:
                 continue
             grund = np.asarray(Image.open(datei).convert("RGB"))
             for t in p["texte"]:
+                # einzelne Zeichen ohne Buchstaben (✉, ⚑, ◄, ×) sind Symbole: Nicht-Text-Kontrast, hier nicht gezählt
+                if (len(t["text"]) == 1 and not t["text"].isalnum()) or "info-zeichen" in t["el"]:
+                    continue
                 x0, y0 = max(0, int(t["x"]) + 1), max(0, int(t["y"]) + 1)
                 x1, y1 = min(grund.shape[1], int(t["x"] + t["b"]) - 1), min(grund.shape[0], int(t["y"] + t["h"]) - 1)
                 if x1 - x0 < 2 or y1 - y0 < 3:
                     continue
                 px = grund[y0:y1, x0:x1].reshape(-1, 3)
-                lg = leuchtdichte(px)
                 rgb, a = farbe(t["farbe"])
+                # Striche in Schriftfarbe im Kasten (Stempelrand, Kreis um ein Zeichen) sind kein Grund
+                grundpx = px[np.abs(px.astype(float) - rgb).sum(axis=1) > 90]
+                if len(grundpx) >= 0.5 * len(px):
+                    px = grundpx
+                lg = leuchtdichte(px)
                 a *= t["alpha"]
                 wirksam = rgb * a + np.median(px, axis=0) * (1 - a)
                 lt = float(leuchtdichte(wirksam[None, :])[0])
@@ -89,6 +97,24 @@ def main() -> None:
     gesperrt = [z["kontrast"] for z in alle if z["gesperrt"]]
     if gesperrt:
         print(f"gesperrte Bedienelemente (WCAG-Ausnahme): {min(gesperrt):.2f} bis {max(gesperrt):.2f}")
+    uebersicht(bericht, alle)
+
+
+def uebersicht(bericht: dict, alle: list[dict]) -> None:
+    """README.md neben den Bildern: je Fenster Titel, Linien durch Schrift (D), Systemzeiger (E), kleinster Kontrast."""
+    zeilen = ["# Oberfläche im Stil „Zuchtbuch“: Prüfung je Fenster", "",
+              "Erzeugt von `werkzeuge/oberflaeche.mjs` (Bilder, Prüfung) und `werkzeuge/kontrast.py` (Kontrast, diese Datei).",
+              "Je Fenster ein Bild normal und eines mit großer Schrift (`-gross`). D: Linien einer Lineatur (Zeilenlinien, Kopf- und",
+              "Fußlinien) durch Schrift; E: Elemente ohne Zeiger im Stil; Kontrast: kleinster Wert einer nicht gesperrten Textzeile",
+              "(WCAG, gegen die dunkelsten Stellen des Grundes).", "",
+              "| Bild | Fenster | Linien | D normal / groß | E normal / groß | kleinster Kontrast |", "|---|---|---|---|---|---|"]
+    for name, v in bericht.items():
+        n, g = v.get("normal", {}), v.get("gross", {})
+        ks = [z["kontrast"] for z in alle if z["fenster"] == name and not z["gesperrt"]]
+        zeilen.append(f"| [{name}]({name}.jpg) · [groß]({name}-gross.jpg) | {n.get('titel') or '(Raum)'} | {n.get('linien', 0)} | "
+                      f"{len(n.get('verstoesse', []))} / {len(g.get('verstoesse', []))} | {len(n.get('zeiger', []))} / {len(g.get('zeiger', []))} | "
+                      f"{f'{min(ks):.1f}' if ks else '–'} |")
+    (ZIEL / "README.md").write_text("\n".join(zeilen) + "\n")
 
 
 if __name__ == "__main__":

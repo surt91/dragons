@@ -100,6 +100,10 @@
     right: 0;
     bottom: 0.4rem;
     z-index: 1;
+    margin: 0 auto;
+    width: max-content;
+    padding: 0 0.4em;
+    background: rgb(251 246 232 / 0.92);
     font-size: var(--groesse-klein);
     font-style: italic;
     color: var(--tinte);

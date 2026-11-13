@@ -1,6 +1,7 @@
 """Drachen-Teile in ein anderes Druckbild umzeichnen (Spike Papierdrache).
 
-Nimmt die fertigen Teile der Darstellung (packages/darstellung/assets/teile/*.png, Graustufe + Alpha, nur gelesen) und
+Nimmt die gemalten Teile der Darstellung (packages/darstellung/assets/teile-gemalt/*.png, Graustufe + Alpha, nur
+gelesen; seit Arbeitspaket 2 liegt unter assets/teile/ der umgezeichnete Satz) und
 lässt jedes Teil von Qwen-Image 2.1 als Bearbeitung in den Stil eines Kandidaten übertragen. Form und Lage bleiben,
 deshalb gelten Maße und Metadaten der Teilebibliothek (Auge, Hornansatz, Schuppenreihen) unverändert weiter. Der
 Alphakanal kommt vom Original; die Helligkeit wird wie in der Teile-Pipeline auf 10 … 245 gestreckt, Streifentexturen
@@ -48,7 +49,7 @@ sys.path.insert(0, str(WURZEL / "werkzeuge" / "stile"))
 import qwen  # noqa: E402
 from stile import STILE  # noqa: E402
 
-QUELLE = WURZEL / "packages" / "darstellung" / "assets" / "teile"
+QUELLE = WURZEL / "packages" / "darstellung" / "assets" / "teile-gemalt"
 GRAU = 205
 # Texturen, die der Renderer waagrecht bzw. in beiden Richtungen kachelt
 KACHEL_U = {"koerper", "koerper-gepanzert", "glied"}

@@ -1,9 +1,17 @@
 /**
- * Manifest der gemalten Teile (Teilebibliothek Qwen-Image 2.1, werkzeuge/teile/auswahl.json).
+ * Manifest der Teile (Teilebibliothek Qwen-Image 2.1, werkzeuge/teile/auswahl.json).
  *
- * Bilder und Metadaten erzeugt `werkzeuge/teile/teile_aufbereiten.py`: die PNGs (Graustufe + Alpha)
- * nach `assets/teile/<rolle>.png`, Maße und Metadaten nach `daten.generiert.ts`. Geladen wird über
- * Vite-Asset-URLs. Koordinaten in den Metadaten sind normierte Bildkoordinaten (u nach rechts, v nach unten).
+ * `assets/teile/<rolle>.png` (Graustufe + Alpha) ist seit 2026-11-13 der Satz im Papierstil (ADR 0015): die
+ * 19 Drachen-Teile als kolorierbare Federzeichnung (`federaquarell`), das Ei aus dem Satz `federzeichnung`, beide
+ * aus `prototypen/spikes/papierdrache/teile/` umgezeichnet. Sie sind deckungsgleich mit den gemalten Teilen
+ * (gleiche Maße, Alpha bitgleich), deshalb gelten Maße und Metadaten aus `daten.generiert.ts` unverändert. Die
+ * Herkunft (Vorlage, Prompt, Seed, Modell) steht je Teil in `assets/teile/<rolle>.json`. Gedacht für
+ * `einfaerbung: 'papier'`; mit `'gemalt'` läuft der Renderer weiter, schattiert dann aber die Zeichnung.
+ *
+ * Die gemalten Teile von `werkzeuge/teile/teile_aufbereiten.py` liegen bis Arbeitspaket 7 unbenutzt in
+ * `assets/teile-gemalt/` (Vorlage für `teile_umzeichnen.py`; laden über `DrachenRenderer.erzeugen(quellen)`).
+ * Geladen wird über Vite-Asset-URLs. Koordinaten in den Metadaten sind normierte Bildkoordinaten (u nach rechts,
+ * v nach unten).
  */
 import { TEIL_DATEN } from './daten.generiert.ts';
 

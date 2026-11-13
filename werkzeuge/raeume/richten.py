@@ -42,6 +42,13 @@ APP_RAEUME = HIER.parents[1] / "packages" / "app" / "src" / "raeume"
 
 # Grenzen (entschieden, Abschnitt 5.2 und 4 des Umsetzungsdokuments)
 DUNKEL_NIETE = 0.20         # Anteil dunkler Pixel ab dem ein Hintergrund das Original mit Flecken ist
+# Vorlagen mit gewollt dunklen Flächen (Türöffnungen im Stall von vorn: 20–24 % des Bildes) zeichnet auch ein gutes
+# Ergebnis dort dunkel. Liegt das Dunkle nur in den dunklen Flächen der Vorlage (außerhalb < 8 %), ist es keine Niete.
+# Gemessen 2026-11-13: Stall 1 Seed 1 (Original mit Flecken) außerhalb 10 %, brauchbare Umzeichnungen ≤ 0,5 %,
+# Stall 3 bis 5 % (dunkelblaue Banner, Holz der Halbtüren); Flecken-Nieten der Raumprobe 16–24 %; gute Bilder der
+# Probe ≤ 4,9 %, aber alle unter 20 % dunkel (also unberührt).
+DUNKEL_VORLAGE = 0.10       # Vorlage mindestens so dunkel, damit die Ausnahme gilt
+DUNKEL_AUSSERHALB_NIETE = 0.08
 MASSSTAB_NIETE = 0.03       # |Maßstab des Ausgleichs − 1| darüber: verkleinert/verzogen
 IOU_NIETE = 0.96            # Sprites: Deckung der Silhouette darunter
 RANDBAND_HINWEIS = 0.05     # Sprites: Unterlage im 6-px-Randband darüber → heller Saum? (ansehen)
@@ -177,8 +184,14 @@ def richten(vorlage: Image.Image, ergebnis: Image.Image) -> tuple[Image.Image, d
     nieten: list[str] = []
     werte["hinweise"] = ([f"Farbdrift {werte['farbdrift']['median']} (Jahreszeit, Farben, Inhalt prüfen)"]
                          if werte["farbdrift"]["median"] > FARBDRIFT_HINWEIS else [])
-    if werte["stil"]["dunkel_anteil"] >= DUNKEL_NIETE:
-        nieten.append(f"dunkel {werte['stil']['dunkel_anteil']:.0%} (Original mit Flecken)")
+    v_hell = np.asarray(vorlage.convert("RGB").convert("HSV"), np.float32)[..., 2] >= 80
+    e_v = np.asarray(erg.convert("HSV"), np.float32)[..., 2]
+    werte["stil"]["dunkel_ausserhalb"] = round(float((e_v[v_hell] < 80).mean()), 3)
+    nur_in_dunklen_flaechen = ((~v_hell).mean() >= DUNKEL_VORLAGE
+                               and werte["stil"]["dunkel_ausserhalb"] < DUNKEL_AUSSERHALB_NIETE)
+    if werte["stil"]["dunkel_anteil"] >= DUNKEL_NIETE and not nur_in_dunklen_flaechen:
+        nieten.append(f"dunkel {werte['stil']['dunkel_anteil']:.0%}, außerhalb der dunklen Flächen der Vorlage "
+                      f"{werte['stil']['dunkel_ausserhalb']:.0%} (Original mit Flecken)")
     if not fit:
         nieten.append("kein Ausgleich (zu wenig wiedergefunden: neu komponiert?)")
         werte["nieten"] = nieten

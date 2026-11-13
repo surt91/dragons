@@ -6,6 +6,7 @@ Technik ändert sich; nach dem Richten passen Anker, Masken, Flächen und Schatt
 
 Fassungen (Prompt-Vorlagen aus werkzeuge/stile/proben.py, Stil-Sätze aus werkzeuge/stile/stile.py):
     a       Innenräume: UMZEICHNEN mit Stil.szene (Papierbühne)                     – Standard für Innenräume
+    dunkel  wie a, die Türöffnungen über den Halbtüren bleiben dunkel (Schraffur)   – Standard für stall/stall-*
     c       Übersicht, Stadt, Außenräume: UMZEICHNEN_GENAU mit Stil.aussen          – Standard für hof/, stadt/,
             (nur das Druckbild, Farben benannt, ohne Bühne)                           haendlerhof/
     objekt  Sprites: UMZEICHNEN_OBJEKT mit Stil.objekt; das Sprite liegt vergrößert   – Standard für Bilder mit Alpha
@@ -66,8 +67,15 @@ AUSSEN = ("hof/", "stadt/", "haendlerhof/")     # Hintergründe mit Fassung c
 WERKZEUG = "werkzeuge/raeume/umzeichnen.py"
 
 ZEITEN = ("fruehling", "sommer", "herbst", "winter")
+# Stall von vorn: Mit Fassung a wurden die dunklen Türöffnungen in 12 von 12 Seeds zu hellen, leeren Boxen (der Satz
+# verlangt helles Papier). Dahinter muss der Körper des Drachen im Dunkeln verschwinden, also bleiben sie dunkel.
+DUNKLE_OEFFNUNGEN = ("The tall door openings above the half doors stay dark and empty: filled edge to edge with dense "
+                     "dark brown ink cross-hatching, evenly dark without any glow, nothing visible inside them.")
+STALL_VON_VORN = ("stall/stall-",)              # Hintergründe mit Fassung dunkel
 FASSUNGEN = {
     "a": lambda zeit="": UMZEICHNEN.format(stil=SATZ["szene"]),
+    "dunkel": lambda zeit="": UMZEICHNEN.replace(" Keep exactly", f" {DUNKLE_OEFFNUNGEN} Keep exactly").format(
+        stil=SATZ["szene"]),
     # c: Farben der Jahreszeit der Vorlage (mit den Sommerfarben wurde die Winter-Übersicht zur Sommerwiese)
     "c": lambda zeit="": UMZEICHNEN_GENAU.format(stil=STIL_GEWAEHLT.satz_aussen(zeit)),
     "objekt": lambda zeit="": UMZEICHNEN_OBJEKT.format(stil=SATZ["objekt"]),
@@ -134,6 +142,8 @@ def ist_sprite(bild: Image.Image) -> bool:
 def fassung_standard(schluessel: str) -> str:
     if ist_sprite(vorlage(schluessel)):
         return "objekt"
+    if schluessel.startswith(STALL_VON_VORN):
+        return "dunkel"
     return "c" if schluessel.startswith(AUSSEN) else "a"
 
 
@@ -237,6 +247,7 @@ def erzeugen(schluessel_liste: list[str], seeds: tuple[int, ...], fassung: str |
             (ordner(k) / f"{stem}.json").write_text(json.dumps({
                 "art": "umgezeichnet", "schluessel": k, "fassung": f, **({"jahreszeit": z} if z else {}), "seed": seed,
                 "vorlage": vjs["quelle"], "vorlage_blob": vjs["blob"], "vorlage_aufgehellt": hell,
+                **({"vorlage_geflickt": vjs["geflickt"]} if vjs.get("geflickt") else {}),
                 "vorlage_groesse": list(v.size), "arbeitsgroesse": list(arbeit),
                 **({"unterlage": list(GRUND)} if ist_sprite(v) else {}),
                 "stil": GEWAEHLT, "modell": qwen.MODELL_TURBO, "werkzeug": WERKZEUG, "prompt": text,
@@ -385,7 +396,8 @@ def main() -> None:
         for k in schluessel_waehlen(rest):
             v = Image.open(APP_BILDER / f"{k}.webp")
             art = "Sprite" if ist_sprite(v) else "Hintergrund"
-            f = "objekt" if ist_sprite(v) else ("c" if k.startswith(AUSSEN) else "a")
+            f = "objekt" if ist_sprite(v) else ("dunkel" if k.startswith(STALL_VON_VORN) else
+                                                ("c" if k.startswith(AUSSEN) else "a"))
             zeit = f" ({jahreszeit(k)})" if f == "c" else ""
             print(f"{k:36s} {art:11s} {v.width}×{v.height} → {arbeitsgroesse(v)}  Fassung {f}{zeit}")
     elif befehl == "erzeugen":

@@ -73,7 +73,7 @@ export const BOX_NEST: Variante = {
   licht: { art: 'warm', x: 0.5, y: 0.3 },
   platzhalter: ph('box/box-nest', 'Nest im Bruthaus: Platzhalter'),
   anker: gibtBild('box/box-nest')
-    ? { ...GEGENSTAENDE_STALL, drache: { x: 720, y: 712, b: 900 }, nest: { x: 688, y: 865, b: 350, h: 161 } }
+    ? { ...GEGENSTAENDE_STALL, drache: { x: 700, y: 805, b: 900 }, nest: { x: 688, y: 865, b: 350, h: 161 } }
     : { ...GEGENSTAENDE, drache: { x: 560, y: 800 }, nest: { x: 560, y: 840, b: 760, h: 200 } },
   masken: gibtBild('box/box-nest') ? [[[28, 0], [66, 0], [66, 900], [28, 900]], [[1532, 0], [1572, 0], [1572, 900], [1532, 900]]] : [],
   flaechen: AUSGANG,

@@ -4,7 +4,7 @@
  * Halbtür (Boxtür-Pose der Darstellung); den ganzen Drachen zeigt die Boxansicht.
  *
  * Weltbild „Drachen sind größer als Menschen“: Die Architektur hat Drachenmaß (Türöffnung ≈ 4,3 m, Halbtür ≈ 1,6 m,
- * breiter Gang), Menschen im Gang sind ≈ 245 px hoch (`MENSCH_IN_DRACHENRAEUMEN`). Etwa vier Boxen je
+ * breiter Gang), Menschen an der Boxfront sind ≈ 245 px hoch (`MENSCH_IN_DRACHENRAEUMEN`). Etwa vier Boxen je
  * Bildschirmbreite; der Holzstall passt auf eine Bühne (1598 px), Fachwerk- (2498 px) und Steinstall (3802 px) sind
  * Panoramen. Gemalt in werkzeuge/raeume aus Blockout-Skizzen (layout.STALL_FRONT, skizze-stall-front-<stufe>) im Stil
  * der bisherigen Stufen; die Türen sind am Bild gemessen (`anker.py tueren`, layout.STALL_FRONT_GEMESSEN).
@@ -19,6 +19,12 @@
  * - `rosette-i` – erste Rosette links oben auf der Halbtür (weitere rücken nach rechts).
  * Dazu `not-i` (Notunterbringung im Gang), `warnschild` (an der Stirnwand), `tafel` (gemalte Schiefertafel an der
  * Stirnwand) und `person-i` (Stallbursche, Coaches). Flächen: `tuer-i` (Türöffnung samt Halbtür), `ausgang`.
+ *
+ * Maßstab (Durchsicht 2026-11-13, prototypen/stilproben/massstab/README.md): Die Boxfront ist für Menschen gemalt, die
+ * an der Wand stehen. Die Personen stehen deshalb am Wandfuß (Stall 1 y 742, Stall 2 und 3 ≈ 725), nicht vorn im Gang;
+ * dort messen Halbtür ≈ 1,6 m und Tür ≈ 4,2 m gegen den Menschen (244 px = 1,75 m). Links stehen sie vor dem Pfosten
+ * neben der Stirnwand (frei von Tafel und Warnschild), rechts an der Stirnwand bzw. im Holzstall vor dem Pfosten neben
+ * dem Strohballen. Drachen der Notunterbringung bleiben vorn im Gang (y 884).
  * Keine Prioritätsmasken: Was vom Hals unter der Türkante liegt, schneidet die Bühne weg (`BoxtuerAngabe`).
  */
 import { MENSCH_IN_DRACHENRAEUMEN } from '../drachenmassstab.ts';
@@ -39,7 +45,9 @@ interface StallFront {
   /** Schiefertafel und Warnschild an der linken Stirnwand (x, Fußpunkt y). */
   readonly tafel: readonly [number, number];
   readonly warnschild: readonly [number, number];
+  /** Stallbursche und Coaches: x links und rechts, Fußpunkt y am Fuß der Boxfront. */
   readonly personen: readonly [number, number];
+  readonly wandfuss: number;
 }
 
 /** Gemalte Größen in Bühnenpixeln (Drachenmaß: Mensch ≈ 245 px). */
@@ -72,8 +80,8 @@ function stall(m: StallFront): Variante {
   m.not.forEach((x, i) => (anker[`not-${i + 1}`] = { x, y: 884, b: 300, h: 80 }));
   anker['tafel'] = { x: m.tafel[0], y: m.tafel[1], h: STALL_MASSE.tafel };
   anker['warnschild'] = { x: m.warnschild[0], y: m.warnschild[1], h: STALL_MASSE.warnschild };
-  anker['person-1'] = { x: m.personen[0], y: 886, h: STALL_MASSE.person };
-  anker['person-2'] = { x: m.personen[1], y: 886, h: STALL_MASSE.person };
+  anker['person-1'] = { x: m.personen[0], y: m.wandfuss, h: STALL_MASSE.person };
+  anker['person-2'] = { x: m.personen[1], y: m.wandfuss, h: STALL_MASSE.person };
   flaechen['ausgang'] = [[0, 872], [m.breite, 872], [m.breite, 900], [0, 900]];
   return {
     id: m.id,
@@ -96,7 +104,7 @@ export const STALL_1: Variante = stall({
   sturz: 145, kante: 515, schwelle: 735,
   not: [760, 1200, 430],
   tafel: [118, 440], warnschild: [118, 628],
-  personen: [112, 1515],
+  personen: [290, 1415], wandfuss: 742,
 });
 
 /** Fachwerkstall, 5 Boxen: Eichenpfosten mit Laternen, weiße Gefache über dem Sturz, Halbtüren mit Messing. */
@@ -106,7 +114,7 @@ export const STALL_2: Variante = stall({
   sturz: 150, kante: 508, schwelle: 715,
   not: [1290, 1900, 690],
   tafel: [135, 425], warnschild: [135, 612],
-  personen: [125, 2420],
+  personen: [315, 2420], wandfuss: 726,
 });
 
 /** Steinstall, 8 Boxen unter Rundbögen mit Schlussstein, Pfeiler mit Bannern und Laternen, Steinplatten im Gang. */
@@ -116,7 +124,7 @@ export const STALL_3: Variante = stall({
   sturz: 140, kante: 519, schwelle: 712,
   not: [1440, 2240, 3040],
   tafel: [130, 440], warnschild: [130, 625],
-  personen: [130, 3715],
+  personen: [340, 3715], wandfuss: 724,
 });
 
 export const STALL_VARIANTEN: readonly Variante[] = [STALL_1, STALL_2, STALL_3];

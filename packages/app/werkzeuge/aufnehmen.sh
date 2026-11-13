@@ -94,6 +94,7 @@ aufnahme "?demo=zucht#/bruthaus?fenster=ei:gelege" 50-ei-gelege-vergleich
 aufnahme "?demo=zucht&geraete=keine#/bruthaus?fenster=ei:gelege" 51-ei-ohne-geraete
 aufnahme "?demo=zucht&geraete=schierlampe,pigmentprisma#/bruthaus?fenster=ei:gelege" 51b-ei-schierlampe-prisma
 aufnahme "?demo=zucht#/kontor?fenster=brief:schlupfbrief" 52-schlupfbrief
+aufnahme "?demo=ausgebaut#/kontor?fenster=brief:urkunde" 53b-urkunde
 aufnahme "?demo=zucht#/kontor" 53-kontor-zuchtbuch
 aufnahme "?demo=zucht#/kontor?fenster=zuchtbuch" 54-zuchtbuch-linie
 aufnahme "?demo=zucht#/kontor?fenster=zuchtbuch:D3" 55-zuchtbuch-tier

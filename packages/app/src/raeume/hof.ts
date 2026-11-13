@@ -13,6 +13,12 @@ import { waehlePose } from './posen.ts';
 import type { Flaeche, Objekt, RaumDef, RaumKontext, Schild, Szene, Variante } from './typen.ts';
 
 /** Gebäude auf der Übersicht und der Raum dahinter. */
+/**
+ * Drachen stehen auf der Übersicht größer als maßstabsgetreu: Die Karte ist ein Schaubild, und in echter Größe
+ * (ein Drache neben einem Haus) erkennt man sie kaum (Spieltest 2026-11-13).
+ */
+const HOF_FIGUREN = 2.2;
+
 export const HOF_GEBAEUDE: readonly { id: Exclude<GebaeudeId, 'sonnenwiese'>; raum: RaumId }[] = [
   { id: 'stall', raum: 'stall' },
   { id: 'bruthaus', raum: 'bruthaus' },
@@ -79,7 +85,7 @@ export function aufbauenHof(k: RaumKontext, v: Variante): Szene {
     objekte.push({
       art: 'drache', id: `wiese-${d.id}`, anker: `wiese-${i + 1}`, drachenId: d.id, aussehen: drachenAussehen(s, d.id), x: a.x, y: a.y,
       pose: waehlePose({ id: d.id, erschoepfung: d.erschoepfung, stimmung: d.stimmung, lebensphase: lebensphase(d, s.woche) }, { woche: s.woche, ort: 'wiese' }),
-      massstab: v.weltmassstab * (a.tiefe ?? 1), spiegeln: i % 2 === 1,
+      massstab: v.weltmassstab * HOF_FIGUREN * (a.tiefe ?? 1), spiegeln: i % 2 === 1,
       schatten: { breite: 0.7, hoehe: 0.14, deckung: 0.4 },
       hotspot: { text: `${kurzname(d)} im Ruhestand – besuchen`, aktion: zumRaum('box', d.id), zeiger: 'ansehen' },
     });
@@ -107,7 +113,7 @@ export function aufbauenHof(k: RaumKontext, v: Variante): Szene {
     const a = anker(v, 'liebling');
     objekte.push({
       art: 'drache', id: `liebling-${liebling.id}`, anker: 'liebling', drachenId: liebling.id, aussehen: drachenAussehen(s, liebling.id), x: a.x, y: a.y,
-      pose: 'stehend', massstab: v.weltmassstab * (a.tiefe ?? 1), schatten: { breite: 0.6, hoehe: 0.14, deckung: 0.4 },
+      pose: 'stehend', massstab: v.weltmassstab * HOF_FIGUREN * (a.tiefe ?? 1), schatten: { breite: 0.6, hoehe: 0.14, deckung: 0.4 },
       hotspot: { text: `${kurzname(liebling)} begleitet dich – zur Box`, aktion: zumRaum('box', liebling.id), zeiger: 'ansehen' },
     });
   }

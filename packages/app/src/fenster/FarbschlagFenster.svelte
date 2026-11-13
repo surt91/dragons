@@ -10,6 +10,7 @@
     ARTEN, type ArtId, FARBSCHLAG, type FarbschlagFortschritt, SLICE_ARTEN, anerkannteFarbschlaege, farbschlagFortschritt, meldeFarbschlagAn,
     pruefeFarbschlag,
   } from '@drachen/kern';
+  import Urkunde from '../lib/komponenten/Urkunde.svelte';
   import Fenster from './Fenster.svelte';
   import Aktionsknopf from '../lib/komponenten/Aktionsknopf.svelte';
   import Info from '../lib/komponenten/Info.svelte';
@@ -78,13 +79,12 @@
         {/each}
       </ul>
       {#each anerkannt.filter((f) => f.id === urkunde) as f (f.id)}
-        <div class="urkunde" role="group" aria-label="Urkunde">
-          <p class="kopfzeile">Urkunde des Züchterverbands</p>
+        <Urkunde aussteller="Züchterverband · {datumText(f.woche)}">
           <p>Der Verband erkennt an den Farbschlag</p>
-          <p class="titel">„{f.name}“</p>
+          <p class="gross">„{f.name}“</p>
           <p>des {genitiv(ARTEN[f.art].name)} – {f.auspraegung} –,<br />gezüchtet vom Gestüt {s.gestuet.name}.</p>
-          <p class="klein">Angemeldet {datumText(f.woche)} mit {f.tiere.map(tierName).join(', ')}.</p>
-        </div>
+          <p class="klein">Angemeldet mit {f.tiere.map(tierName).join(', ')}.</p>
+        </Urkunde>
       {/each}
     {/if}
 
@@ -188,26 +188,5 @@
     gap: 0.8rem;
     align-items: center;
     justify-content: space-between;
-  }
-  .urkunde {
-    margin: 0.2rem 0 0.6rem;
-    padding: 1rem 1.4rem;
-    text-align: center;
-    background: #fbf4e0;
-    border: 3px double var(--gold-tief);
-    box-shadow: inset 0 0 0 6px #fbf4e0, inset 0 0 0 7px rgb(122 87 20 / 0.5);
-    font-family: var(--schrift-titel);
-  }
-  .urkunde p {
-    margin: 0.2rem 0;
-  }
-  .urkunde .kopfzeile {
-    font-variant: small-caps;
-    letter-spacing: 0.08em;
-    color: var(--gold-tief);
-  }
-  .urkunde .titel {
-    font-size: 1.5rem;
-    font-weight: 700;
   }
 </style>

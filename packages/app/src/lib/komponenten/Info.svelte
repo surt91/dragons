@@ -241,7 +241,7 @@
     max-width: min(22rem, calc(100vw - 16px));
     padding: 0.55rem 0.8rem 0.65rem;
     border-radius: 4px;
-    background: var(--pergamenttextur) center / 400px, #f6ecd2;
+    background: var(--pergamenttextur) center / cover no-repeat, #f6ecd2;
     box-shadow: 0 0 0 1px #2a1604, 0 0 0 3px #6b4a2b, 0 0 0 4px var(--gold-hell), 0 8px 22px rgb(0 0 0 / 0.45);
     color: var(--tinte);
     font: normal 400 clamp(0.88rem, 0.62rem + 0.36vw, 1.02rem) / 1.4 var(--schrift-text);

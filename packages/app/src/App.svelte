@@ -75,7 +75,7 @@
         f = start ? { art: 'minispiel', startId: start.id } : null;
       }
       // `brief:zeitraum` – der neueste Bericht über einen Zeitraum, `bindungsmoment:erster` – der neueste Bindungsmoment
-      if (f?.art === 'brief' && (f.briefId === 'zeitraum' || f.briefId === 'schlupfbrief')) {
+      if (f?.art === 'brief' && (f.briefId === 'zeitraum' || f.briefId === 'schlupfbrief' || f.briefId === 'urkunde' || f.briefId === 'ehrung')) {
         const brief = oberflaeche.neuesterBrief(f.briefId);
         f = brief ? { art: 'brief', briefId: brief.id } : null;
       }

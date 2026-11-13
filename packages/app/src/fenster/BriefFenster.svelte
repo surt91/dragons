@@ -11,6 +11,7 @@
     type Brief, type LocusId, type SchlupfbriefInfo, markiereGelesen, schlupfbriefInfo, sichtbareInfo, stallDrachen, ungelesenePost,
   } from '@drachen/kern';
   import { untrack } from 'svelte';
+  import Urkunde from '../lib/komponenten/Urkunde.svelte';
   import Fenster from './Fenster.svelte';
   import Piktogramm from '../lib/komponenten/Piktogramm.svelte';
   import Info from '../lib/komponenten/Info.svelte';
@@ -63,12 +64,28 @@
   const gene = $derived(bekannt ? (Object.entries(bekannt.genotyp) as [LocusId, (typeof bekannt.genotyp)[string]][]) : []);
   /** Andere Briefe über ein Tier (Erfolg beim Halter, Abschied, Verband, Urkunde): das Tier zeigen. */
   const tierBild = $derived(!schlupf && drache && brief && ['halterbrief', 'abschied', 'verband', 'urkunde'].includes(brief.art) ? drache : undefined);
+  /** Urkunden und Ehrungen stehen als Urkundenblatt mit Rahmen, Überschrift und Siegel im Brief. */
+  const urkunde = $derived(brief?.art === 'urkunde' || brief?.art === 'ehrung');
   /** Lebt als Halter-Tier: im Zuchtbuch nachschlagen. */
   const inDerLinie = $derived(drache && drache.status !== 'verkauft' && drache.status !== 'fremd' ? drache : undefined);
 </script>
 
 {#if brief}
   <Fenster art="brief" titel={brief.betreff} onschliessen={schliessen}>
+    {#if urkunde}
+      <Urkunde titel={brief.art === 'ehrung' ? 'Ehrung' : 'Urkunde'} aussteller="{brief.absender} · {datumText(brief.woche)}" farbe={brief.art === 'ehrung' ? 'gold' : 'rot'}>
+        {#if tierBild}
+          <div class="urkundenbild"><DrachenBild aussehen={drachenAussehen(s, tierBild.id)} alt={tierBild.rufname} groesse="klein" /></div>
+        {/if}
+        {#each briefAbsaetze(brief.text) as a, i (i)}
+          {#if a.art === 'absatz'}<p class:gross={i === 0 && a.zeilen.join(' ').length <= 60}>{#each a.zeilen as z, j (j)}{#if j > 0}<br />{/if}{z}{/each}</p>
+          {:else}
+            {#if a.kopf}<p>{a.kopf}</p>{/if}
+            {#each a.punkte as p, k (k)}<p>{p}</p>{/each}
+          {/if}
+        {/each}
+      </Urkunde>
+    {:else}
     <p class="kopf klein">{brief.absender} · {datumText(brief.woche)}</p>
     {#if schlupf?.drache}
       <figure class="briefbild">
@@ -90,6 +107,7 @@
         <ul>{#each a.punkte as p, k (k)}<li>{p}</li>{/each}</ul>
       {/if}
     {/each}
+    {/if}
     {#if folgen.length > 0}
       <ul class="folgen" aria-label="Folgen">{#each folgen as f, i (i)}<li>{f}</li>{/each}</ul>
     {/if}
@@ -146,6 +164,11 @@
 {/if}
 
 <style>
+  .urkundenbild {
+    display: grid;
+    justify-items: center;
+    margin-bottom: 0.3rem;
+  }
   .kopf {
     color: var(--tinte-leise);
     font-family: var(--schrift-text);

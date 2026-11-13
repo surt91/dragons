@@ -106,6 +106,11 @@ AUFNAHMEN = {
     "himmelsdrache": lambda: animation("himmelsdrache", {"art": "himmelsdrache", "szene": "ruhe"}, 8.8),
     "himmelsdrache-gehen": lambda: animation("himmelsdrache-gehen", {"art": "himmelsdrache", "szene": "gehen"}, 2.2),
     "lindwurm": lambda: animation("lindwurm", {"art": "lindwurm", "szene": "abfolge"}, 33),
+    # Flugfigur: zweite Figur desselben Drachen, geschnitten aus der Flugpose
+    "fliegen": lambda: animation("fliegen", {"art": "glutdrache", "szene": "fliegen", "zoom": 0.85}, 4.4),
+    "fliegen-wyvern": lambda: animation("fliegen-wyvern", {"art": "wyvern", "szene": "fliegen", "zoom": 0.85}, 4.4),
+    "fliegen-himmelsdrache": lambda: animation("fliegen-himmelsdrache", {"art": "himmelsdrache", "szene": "fliegen", "zoom": 0.85}, 4.4),
+    "gleiten": lambda: animation("gleiten", {"art": "funkendrache", "szene": "gleiten", "zoom": 0.85}, 4.4),
     "entwuerfe": lambda: standbilder("entwuerfe", [
         ("Himmelsdrache: bisherige Form", {"art": "himmel-bisher", "szene": "still", "t": 0, "klammern": 0}),
         ("Himmelsdrache: neue Form (im Spiel)", {"art": "himmelsdrache", "szene": "still", "t": 0, "klammern": 0}),

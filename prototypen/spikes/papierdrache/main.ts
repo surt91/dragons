@@ -10,7 +10,7 @@
  *   art=funkendrache|glutdrache|wyvern|lindwurm|himmelsdrache|asche|moos|glutfunke|<Entwurf aus entwuerfe.ts>
  *   Entwürfe ausprobieren, ohne Code zu ändern: aendern=rumpfDicke:16,halsLaenge:90 (Werte des Aussehens) sowie
  *   stand, rollung, stehend als JSON und verjuengung als Zahl (Werte des Haltungsprofils), z. B. stand={"rumpf":0.6}
- *   szene=ruhe|gehen|fluegel|fressen|schlafen|abfolge|still     t=1.5 (feste Zeit, hält die Uhr an)
+ *   szene=ruhe|gehen|fluegel|fressen|schlafen|abfolge|fliegen|gleiten|still     t=1.5 (feste Zeit, hält die Uhr an)
  *   kante=keine|tinte|papier|weiss   schatten=0|1|2   klammern=0|1   atmen, stauchen, blinzeln, wackeln=0|1   takt=12|60
  *   auseinander=0…1   gelenke=1 (Drehpunkte zeigen)   grund=papier|karo|<bild-url>   boden=0.8 (Höhe der Bodenlinie)
  *   teile=<ordner> (Satz der Teile: teile/federaquarell ist voreingestellt, leer = die heutigen gemalten Teile;
@@ -18,6 +18,7 @@
  *   im Repo)   zoom=1
  *   einfaerbung=papier|gemalt (Papier: Lasur über der Zeichnung, Voreinstellung; gemalt: bisheriger Farbverlauf)
  *   halsstumpf=1 (Kopf mit gemaltem Halsstumpf wie vor der Korrektur, zum Vergleich)
+ *   standbild=1 (Figur als fertiges Bild über figurBild, mit Rahmen, Bodenpunkt, Auflage und Auge in Rot)
  *   reife=0…1 (Jungtier: Längen wie im Kern mit dem Wachstumsfaktor 0,35 + 0,65 · Reife)
  *   bogen=24&dauer=2.2&spalten=6 (Bildfolge als Bogen für Aufnahmen)   breite, hoehe (Größe der Bühne in Pixeln)
  * Wenn gezeichnet ist, steht data-fertig="1" am <body>.
@@ -27,7 +28,7 @@ import {
 } from '@drachen/kern';
 import {
   type Bewegung, type Einfaerbung, type Morphs, type Papierfigur, type TeileQuellen,
-  BEWEGUNGEN, DrachenRenderer, SCHATTEN_DEUTLICH, SCHATTEN_LEICHT, TEIL_NAMEN, loese, papierfigur, skaliert, stellung, zeichneFigur,
+  BEWEGUNGEN, DrachenRenderer, SCHATTEN_DEUTLICH, SCHATTEN_LEICHT, TEIL_NAMEN, figurBild, haltungVon, loese, papierfigur, skaliert, stellung, zeichneFigur,
 } from '../../../packages/darstellung/src/index.ts';
 import { type Entwurf, ENTWUERFE, aussehenMit, mitEntwurf } from './entwuerfe.ts';
 import { mitKante } from './figur.ts';
@@ -100,7 +101,7 @@ const zustand = {
   szene: (param.get('szene') ?? 'abfolge') as Bewegung,
   kante: (param.get('kante') ?? 'keine') as Kante,
   schatten: zahl('schatten', 1),
-  klammern: an('klammern', true),
+  klammern: an('klammern', false),
   morphs: { atmen: an('atmen', true), stauchen: an('stauchen', true), blinzeln: an('blinzeln', true) } as Morphs,
   wackeln: an('wackeln', false),
   takt: zahl('takt', 60),
@@ -140,7 +141,9 @@ interface Gezeichnet {
 }
 const figuren = new Map<string, Gezeichnet>();
 async function figur(): Promise<Gezeichnet> {
-  const schluessel = `${zustand.art}|${zustand.teile}|${zustand.einfaerbung}`;
+  // Fliegen und Gleiten brauchen die Flugfigur, alles andere die Standfigur
+  const haltung = haltungVon(zustand.szene);
+  const schluessel = `${zustand.art}|${zustand.teile}|${zustand.einfaerbung}|${haltung}`;
   let g = figuren.get(schluessel);
   if (!g) {
     const d = DRACHEN.find((x) => x.id === zustand.art) ?? DRACHEN[0]!;
@@ -149,7 +152,7 @@ async function figur(): Promise<Gezeichnet> {
     const a = param.has('reife') ? jungtier(erwachsen, Math.max(0, Math.min(1, zahl('reife', 1)))) : erwachsen;
     const r = await renderer(zustand.teile);
     const beginn = performance.now();
-    const f = mitEntwurf(a, probe ?? d.entwurf, () => papierfigur(r, a, { aufloesung: PX, halsstumpf: an('halsstumpf', false), einfaerbung: zustand.einfaerbung }));
+    const f = mitEntwurf(a, probe ?? d.entwurf, () => papierfigur(r, a, { aufloesung: PX, haltung, halsstumpf: an('halsstumpf', false), einfaerbung: zustand.einfaerbung }));
     g = { figur: f, bauzeit: performance.now() - beginn, bilder: new Map(), kopfZu: new Map() };
     figuren.set(schluessel, g);
   }
@@ -236,7 +239,7 @@ function zeichne(ctx: CanvasRenderingContext2D, g: Gezeichnet, t: number, b: num
   const schrittweite = zustand.szene === 'gehen' ? 1 : 0;
   // Maßstab: der stehende Drache füllt gut zwei Drittel der Breite bzw. der Höhe über dem Boden
   const boden = h * bodenAnteil();
-  const z = Math.min((b * 0.72) / (bb.maxX - bb.minX), (boden * 0.86) / (bb.maxY - bb.minY)) * zustand.zoom;
+  const z = Math.min((b * 0.72) / (bb.maxX - bb.minX), (boden * 0.86) / Math.max(bb.maxY, bb.maxY - bb.minY)) * zustand.zoom;
   const mx = (bb.minX + bb.maxX) / 2;
 
   buehne(ctx, b, h, schrittweite * zeit * 150);
@@ -257,6 +260,22 @@ function zeichne(ctx: CanvasRenderingContext2D, g: Gezeichnet, t: number, b: num
     ctx.restore();
   }
 
+  if (an('standbild', false)) {
+    // Prüfbild für den Einbau in Räume: die Figur als fertiges Bild (figurBild), gesetzt allein über seinen Bodenpunkt
+    const bild = figurBild(g.figur, l, { massstab: z, dichte: devicePixelRatio, klammern: zustand.klammern });
+    const x0 = b / 2 - bild.boden[0], y0 = boden - bild.boden[1];
+    ctx.drawImage(bild.canvas, x0, y0, bild.breite, bild.hoehe);
+    ctx.strokeStyle = '#d0202a';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(x0, y0, bild.breite, bild.hoehe);
+    ctx.beginPath();
+    ctx.moveTo(x0 + bild.auflage[0], boden);
+    ctx.lineTo(x0 + bild.auflage[1], boden);
+    ctx.stroke();
+    ctx.fillStyle = '#d0202a';
+    for (const q of [bild.boden, ...(bild.auge ? [bild.auge] : [])]) ctx.fillRect(x0 + q[0] - 4, y0 + q[1] - 4, 8, 8);
+    return;
+  }
   const kanten = zustand.kante === 'keine' ? null : g.bilder.get(zustand.kante)!;
   zeichneFigur(ctx, g.figur, l, {
     abbildung: [z, 0, 0, -z, b / 2 - mx * z, boden],

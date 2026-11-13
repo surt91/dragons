@@ -403,242 +403,242 @@
   "figuren/flugjockey-ilka": {
     "datei": "figuren/flugjockey-ilka.webp",
     "art": "sprite",
-    "breite": 188,
-    "hoehe": 620,
+    "breite": 213,
+    "hoehe": 700,
     "fuss": [
-      0.7899,
-      0.9984
+      0.7887,
+      1.0
     ],
     "stand": [
-      0.0426,
-      0.8989
+      0.0423,
+      0.892
     ],
     "schwerpunkt": [
-      0.5166,
-      0.46
+      0.5163,
+      0.4598
     ],
-    "quelle": "werkzeuge/raeume: ilka-s2",
+    "quelle": "werkzeuge/raeume/figuren_freistellen.py: figuren/flugjockey-ilka objekt-s3",
+    "schatten": "figuren/flugjockey-ilka-schatten",
     "schattenVersatz": [
-      27,
-      359
-    ],
-    "schatten": "figuren/flugjockey-ilka-schatten"
+      -6,
+      -4
+    ]
   },
   "figuren/flugjockey-ilka-schatten": {
     "datei": "figuren/flugjockey-ilka-schatten.webp",
     "art": "schatten",
-    "breite": 455,
-    "hoehe": 273
+    "breite": 231,
+    "hoehe": 719
   },
   "figuren/flugjockey-wendel": {
     "datei": "figuren/flugjockey-wendel.webp",
     "art": "sprite",
-    "breite": 247,
-    "hoehe": 620,
+    "breite": 281,
+    "hoehe": 700,
     "fuss": [
-      0.7834,
-      0.9984
+      0.7811,
+      0.9986
     ],
     "stand": [
-      0.004,
-      0.8664
+      0.0,
+      0.8648
     ],
     "schwerpunkt": [
-      0.5585,
-      0.4659
+      0.5566,
+      0.4673
     ],
-    "quelle": "werkzeuge/raeume: wendel-s2",
+    "quelle": "werkzeuge/raeume/figuren_freistellen.py: figuren/flugjockey-wendel objekt-s3",
+    "schatten": "figuren/flugjockey-wendel-schatten",
     "schattenVersatz": [
-      19,
-      359
-    ],
-    "schatten": "figuren/flugjockey-wendel-schatten"
+      -7,
+      -5
+    ]
   },
   "figuren/flugjockey-wendel-schatten": {
     "datei": "figuren/flugjockey-wendel-schatten.webp",
     "art": "schatten",
-    "breite": 506,
-    "hoehe": 273
+    "breite": 300,
+    "hoehe": 720
   },
   "figuren/haendlerin": {
     "datei": "figuren/haendlerin.webp",
     "art": "sprite",
-    "breite": 298,
-    "hoehe": 620,
+    "breite": 335,
+    "hoehe": 700,
     "fuss": [
-      0.6745,
-      0.9984
+      0.6806,
+      1.0
     ],
     "stand": [
-      0.0772,
-      0.8456
+      0.0836,
+      0.8478
     ],
     "schwerpunkt": [
-      0.5229,
-      0.524
+      0.5264,
+      0.5247
     ],
-    "quelle": "werkzeuge/raeume: haendlerin-s1",
+    "quelle": "werkzeuge/raeume/figuren_freistellen.py: figuren/haendlerin objekt-s3",
+    "schatten": "figuren/haendlerin-schatten",
     "schattenVersatz": [
-      46,
-      423
-    ],
-    "schatten": "figuren/haendlerin-schatten"
+      -7,
+      -4
+    ]
   },
   "figuren/haendlerin-schatten": {
     "datei": "figuren/haendlerin-schatten.webp",
     "art": "schatten",
-    "breite": 511,
-    "hoehe": 215
+    "breite": 355,
+    "hoehe": 720
   },
   "figuren/handlerin-ammerland": {
     "datei": "figuren/handlerin-ammerland.webp",
     "art": "sprite",
-    "breite": 184,
-    "hoehe": 620,
+    "breite": 209,
+    "hoehe": 700,
     "fuss": [
-      0.5842,
-      0.9984
+      0.5789,
+      0.9986
     ],
     "stand": [
-      0.087,
-      0.7065
+      0.0861,
+      0.7129
     ],
     "schwerpunkt": [
       0.5564,
-      0.4616
+      0.4626
     ],
-    "quelle": "werkzeuge/raeume: ammerland-s1",
+    "quelle": "werkzeuge/raeume/figuren_freistellen.py: figuren/handlerin-ammerland objekt-s3",
+    "schatten": "figuren/handlerin-ammerland-schatten",
     "schattenVersatz": [
-      16,
-      359
-    ],
-    "schatten": "figuren/handlerin-ammerland-schatten"
+      -6,
+      -5
+    ]
   },
   "figuren/handlerin-ammerland-schatten": {
     "datei": "figuren/handlerin-ammerland-schatten.webp",
     "art": "schatten",
-    "breite": 470,
-    "hoehe": 273
+    "breite": 228,
+    "hoehe": 719
   },
   "figuren/stallbursche": {
     "datei": "figuren/stallbursche.webp",
     "art": "sprite",
-    "breite": 281,
-    "hoehe": 620,
+    "breite": 321,
+    "hoehe": 700,
     "fuss": [
-      0.7082,
-      0.9984
+      0.7103,
+      0.9986
     ],
     "stand": [
-      0.1779,
-      0.8399
+      0.1776,
+      0.8411
     ],
     "schwerpunkt": [
-      0.5539,
-      0.4785
+      0.5436,
+      0.4774
     ],
-    "quelle": "werkzeuge/raeume: jost-s1",
+    "quelle": "werkzeuge/raeume/figuren_freistellen.py: figuren/stallbursche objekt-s3",
+    "schatten": "figuren/stallbursche-schatten",
     "schattenVersatz": [
-      73,
-      360
-    ],
-    "schatten": "figuren/stallbursche-schatten"
+      -7,
+      -4
+    ]
   },
   "figuren/stallbursche-schatten": {
     "datei": "figuren/stallbursche-schatten.webp",
     "art": "schatten",
-    "breite": 468,
-    "hoehe": 272
+    "breite": 340,
+    "hoehe": 718
   },
   "figuren/talentspaeher-rudi": {
     "datei": "figuren/talentspaeher-rudi.webp",
     "art": "sprite",
-    "breite": 217,
-    "hoehe": 620,
+    "breite": 249,
+    "hoehe": 700,
     "fuss": [
-      0.7465,
-      0.9984
+      0.749,
+      0.9986
     ],
     "stand": [
-      0.0922,
-      0.8341
+      0.0964,
+      0.8313
     ],
     "schwerpunkt": [
-      0.501,
-      0.4667
+      0.5025,
+      0.4664
     ],
-    "quelle": "werkzeuge/raeume: rudi-s2",
+    "quelle": "werkzeuge/raeume/figuren_freistellen.py: figuren/talentspaeher-rudi objekt-s3",
+    "schatten": "figuren/talentspaeher-rudi-schatten",
     "schattenVersatz": [
-      33,
-      423
-    ],
-    "schatten": "figuren/talentspaeher-rudi-schatten"
+      -5,
+      -5
+    ]
   },
   "figuren/talentspaeher-rudi-schatten": {
     "datei": "figuren/talentspaeher-rudi-schatten.webp",
     "art": "schatten",
-    "breite": 433,
-    "hoehe": 209
+    "breite": 266,
+    "hoehe": 719
   },
   "figuren/talentspaeherin-marga": {
     "datei": "figuren/talentspaeherin-marga.webp",
     "art": "sprite",
-    "breite": 209,
-    "hoehe": 620,
+    "breite": 236,
+    "hoehe": 700,
     "fuss": [
-      0.5287,
-      1.0
+      0.5275,
+      0.9986
     ],
     "stand": [
-      0.2584,
-      0.6938
+      0.2585,
+      0.6949
     ],
     "schwerpunkt": [
-      0.5353,
-      0.5125
+      0.533,
+      0.5128
     ],
-    "quelle": "werkzeuge/raeume: marga-s1",
+    "quelle": "werkzeuge/raeume/figuren_freistellen.py: figuren/talentspaeherin-marga objekt-s3",
+    "schatten": "figuren/talentspaeherin-marga-schatten",
     "schattenVersatz": [
-      66,
-      424
-    ],
-    "schatten": "figuren/talentspaeherin-marga-schatten"
+      -5,
+      -4
+    ]
   },
   "figuren/talentspaeherin-marga-schatten": {
     "datei": "figuren/talentspaeherin-marga-schatten.webp",
     "art": "schatten",
-    "breite": 386,
-    "hoehe": 207
+    "breite": 253,
+    "hoehe": 718
   },
   "figuren/tieraerztin-hella": {
     "datei": "figuren/tieraerztin-hella.webp",
     "art": "sprite",
-    "breite": 199,
-    "hoehe": 620,
+    "breite": 227,
+    "hoehe": 700,
     "fuss": [
-      0.2764,
+      0.2753,
       1.0
     ],
     "stand": [
-      0.2111,
-      0.7487
+      0.207,
+      0.7445
     ],
     "schwerpunkt": [
-      0.4742,
-      0.5043
+      0.4736,
+      0.505
     ],
-    "quelle": "werkzeuge/raeume: spike:neu2-tieraerztin-s1",
+    "quelle": "werkzeuge/raeume/figuren_freistellen.py: figuren/tieraerztin-hella objekt-s3",
+    "schatten": "figuren/tieraerztin-hella-schatten",
     "schattenVersatz": [
-      38,
-      423
-    ],
-    "schatten": "figuren/tieraerztin-hella-schatten"
+      -6,
+      -4
+    ]
   },
   "figuren/tieraerztin-hella-schatten": {
     "datei": "figuren/tieraerztin-hella-schatten.webp",
     "art": "schatten",
-    "breite": 401,
-    "hoehe": 208
+    "breite": 246,
+    "hoehe": 719
   },
   "haendlerhof/haendlerhof": {
     "datei": "haendlerhof/haendlerhof.webp",
@@ -2196,35 +2196,6 @@
     "breite": 120,
     "hoehe": 143
   },
-  "labor/insitu/labor-2-tieraerztin": {
-    "datei": "labor/insitu/labor-2-tieraerztin.webp",
-    "art": "sprite",
-    "breite": 139,
-    "hoehe": 378,
-    "fuss": [
-      0.3597,
-      0.9974
-    ],
-    "stand": [
-      0.0072,
-      0.9928
-    ],
-    "schwerpunkt": [
-      0.5155,
-      0.5334
-    ],
-    "schattenVersatz": [
-      -26,
-      -6
-    ],
-    "schatten": "labor/insitu/labor-2-tieraerztin-schatten"
-  },
-  "labor/insitu/labor-2-tieraerztin-schatten": {
-    "datei": "labor/insitu/labor-2-tieraerztin-schatten.webp",
-    "art": "schatten",
-    "breite": 180,
-    "hoehe": 430
-  },
   "labor/insitu/labor-3-pigmentprisma": {
     "datei": "labor/insitu/labor-3-pigmentprisma.webp",
     "art": "sprite",
@@ -2458,252 +2429,252 @@
   "labor/talentspaeher": {
     "datei": "labor/talentspaeher.webp",
     "art": "sprite",
-    "breite": 217,
-    "hoehe": 620,
+    "breite": 249,
+    "hoehe": 700,
     "fuss": [
-      0.7465,
-      0.9984
+      0.749,
+      0.9986
     ],
     "stand": [
-      0.0922,
-      0.8341
+      0.0964,
+      0.8313
     ],
     "schwerpunkt": [
-      0.501,
-      0.4667
+      0.5025,
+      0.4664
     ],
-    "quelle": "werkzeuge/raeume: rudi-s2",
+    "quelle": "werkzeuge/raeume/figuren_freistellen.py: labor/talentspaeher objekt-s3",
+    "schatten": "labor/talentspaeher-schatten",
     "schattenVersatz": [
-      26,
-      605
-    ],
-    "schatten": "labor/talentspaeher-schatten"
+      -5,
+      -5
+    ]
   },
   "labor/talentspaeher-schatten": {
     "datei": "labor/talentspaeher-schatten.webp",
     "art": "schatten",
-    "breite": 327,
-    "hoehe": 136
+    "breite": 266,
+    "hoehe": 719
   },
   "labor/tieraerztin": {
     "datei": "labor/tieraerztin.webp",
     "art": "sprite",
-    "breite": 199,
-    "hoehe": 620,
+    "breite": 227,
+    "hoehe": 700,
     "fuss": [
-      0.2764,
+      0.2753,
       1.0
     ],
     "stand": [
-      0.2111,
-      0.7487
+      0.207,
+      0.7445
     ],
     "schwerpunkt": [
-      0.4742,
-      0.5043
+      0.4736,
+      0.505
     ],
-    "quelle": "werkzeuge/raeume: spike:neu2-tieraerztin-s1",
+    "quelle": "werkzeuge/raeume/figuren_freistellen.py: labor/tieraerztin objekt-s3",
+    "schatten": "labor/tieraerztin-schatten",
     "schattenVersatz": [
-      33,
-      609
-    ],
-    "schatten": "labor/tieraerztin-schatten"
+      -6,
+      -4
+    ]
   },
   "labor/tieraerztin-schatten": {
     "datei": "labor/tieraerztin-schatten.webp",
     "art": "schatten",
-    "breite": 297,
-    "hoehe": 133
+    "breite": 246,
+    "hoehe": 719
   },
   "portraets/feinmechaniker": {
     "datei": "portraets/feinmechaniker.webp",
     "art": "sprite",
-    "breite": 560,
-    "hoehe": 525,
+    "breite": 622,
+    "hoehe": 600,
     "fuss": [
-      0.4893,
-      1.0
+      0.496,
+      0.9983
     ],
     "stand": [
-      0.0036,
-      0.9804
+      0.0,
+      1.0
     ],
     "schwerpunkt": [
-      0.4868,
-      0.63
+      0.4951,
+      0.6261
     ],
-    "quelle": "werkzeuge/raeume: geraetehaendler-portraet-s1"
+    "quelle": "werkzeuge/raeume/figuren_freistellen.py: portraets/feinmechaniker objekt-s4"
   },
   "portraets/flugjockey-ilka": {
     "datei": "portraets/flugjockey-ilka.webp",
     "art": "sprite",
-    "breite": 414,
-    "hoehe": 560,
+    "breite": 453,
+    "hoehe": 600,
     "fuss": [
-      0.4792,
-      1.0
+      0.4781,
+      0.9983
     ],
     "stand": [
-      0.0024,
-      0.9976
+      0.0,
+      1.0
     ],
     "schwerpunkt": [
-      0.4833,
-      0.6008
+      0.4783,
+      0.599
     ],
-    "quelle": "werkzeuge/raeume: ilka-portraet-s2"
+    "quelle": "werkzeuge/raeume/figuren_freistellen.py: portraets/flugjockey-ilka objekt-s5"
   },
   "portraets/flugjockey-wendel": {
     "datei": "portraets/flugjockey-wendel.webp",
     "art": "sprite",
-    "breite": 505,
-    "hoehe": 560,
+    "breite": 539,
+    "hoehe": 600,
     "fuss": [
-      0.498,
-      1.0
+      0.497,
+      0.9983
     ],
     "stand": [
-      0.004,
-      0.9941
+      0.0019,
+      1.0
     ],
     "schwerpunkt": [
-      0.488,
-      0.6189
+      0.4874,
+      0.6172
     ],
-    "quelle": "werkzeuge/raeume: wendel-portraet-s2"
+    "quelle": "werkzeuge/raeume/figuren_freistellen.py: portraets/flugjockey-wendel objekt-s5"
   },
   "portraets/haendlerin": {
     "datei": "portraets/haendlerin.webp",
     "art": "sprite",
-    "breite": 553,
-    "hoehe": 560,
-    "fuss": [
-      0.5,
-      1.0
-    ],
-    "stand": [
-      0.0036,
-      0.9982
-    ],
-    "schwerpunkt": [
-      0.4951,
-      0.5994
-    ],
-    "quelle": "werkzeuge/raeume: haendlerin-portraet-s1"
-  },
-  "portraets/handlerin-ammerland": {
-    "datei": "portraets/handlerin-ammerland.webp",
-    "art": "sprite",
-    "breite": 465,
-    "hoehe": 560,
-    "fuss": [
-      0.5,
-      1.0
-    ],
-    "stand": [
-      0.0043,
-      1.0
-    ],
-    "schwerpunkt": [
-      0.483,
-      0.6126
-    ],
-    "quelle": "werkzeuge/raeume: ammerland-portraet-s1"
-  },
-  "portraets/stallbursche": {
-    "datei": "portraets/stallbursche.webp",
-    "art": "sprite",
-    "breite": 497,
-    "hoehe": 560,
-    "fuss": [
-      0.5,
-      1.0
-    ],
-    "stand": [
-      0.006,
-      0.996
-    ],
-    "schwerpunkt": [
-      0.4792,
-      0.6053
-    ],
-    "quelle": "werkzeuge/raeume: jost-portraet-s1"
-  },
-  "portraets/talentspaeher-rudi": {
-    "datei": "portraets/talentspaeher-rudi.webp",
-    "art": "sprite",
-    "breite": 546,
-    "hoehe": 560,
+    "breite": 587,
+    "hoehe": 600,
     "fuss": [
       0.4991,
       1.0
     ],
     "stand": [
-      0.0018,
-      0.9982
+      0.0017,
+      1.0
     ],
     "schwerpunkt": [
-      0.4868,
-      0.6104
+      0.4938,
+      0.5989
     ],
-    "quelle": "werkzeuge/raeume: rudi-portraet-s2"
+    "quelle": "werkzeuge/raeume/figuren_freistellen.py: portraets/haendlerin objekt-s4"
+  },
+  "portraets/handlerin-ammerland": {
+    "datei": "portraets/handlerin-ammerland.webp",
+    "art": "sprite",
+    "breite": 490,
+    "hoehe": 600,
+    "fuss": [
+      0.499,
+      1.0
+    ],
+    "stand": [
+      0.0041,
+      0.9959
+    ],
+    "schwerpunkt": [
+      0.4829,
+      0.6134
+    ],
+    "quelle": "werkzeuge/raeume/figuren_freistellen.py: portraets/handlerin-ammerland objekt-s3"
+  },
+  "portraets/stallbursche": {
+    "datei": "portraets/stallbursche.webp",
+    "art": "sprite",
+    "breite": 538,
+    "hoehe": 600,
+    "fuss": [
+      0.5022,
+      0.9983
+    ],
+    "stand": [
+      0.0,
+      1.0
+    ],
+    "schwerpunkt": [
+      0.4771,
+      0.6071
+    ],
+    "quelle": "werkzeuge/raeume/figuren_freistellen.py: portraets/stallbursche objekt-s4"
+  },
+  "portraets/talentspaeher-rudi": {
+    "datei": "portraets/talentspaeher-rudi.webp",
+    "art": "sprite",
+    "breite": 580,
+    "hoehe": 600,
+    "fuss": [
+      0.4983,
+      1.0
+    ],
+    "stand": [
+      0.0,
+      0.9983
+    ],
+    "schwerpunkt": [
+      0.4829,
+      0.6099
+    ],
+    "quelle": "werkzeuge/raeume/figuren_freistellen.py: portraets/talentspaeher-rudi objekt-s5"
   },
   "portraets/talentspaeherin-marga": {
     "datei": "portraets/talentspaeherin-marga.webp",
     "art": "sprite",
-    "breite": 442,
-    "hoehe": 560,
+    "breite": 481,
+    "hoehe": 600,
     "fuss": [
       0.5,
-      1.0
+      0.9983
     ],
     "stand": [
-      0.0023,
+      0.0021,
       1.0
     ],
     "schwerpunkt": [
-      0.4833,
-      0.625
+      0.4817,
+      0.6242
     ],
-    "quelle": "werkzeuge/raeume: marga-portraet-s2"
+    "quelle": "werkzeuge/raeume/figuren_freistellen.py: portraets/talentspaeherin-marga objekt-s4"
   },
   "portraets/tieraerztin-hella": {
     "datei": "portraets/tieraerztin-hella.webp",
     "art": "sprite",
-    "breite": 457,
-    "hoehe": 560,
+    "breite": 497,
+    "hoehe": 600,
     "fuss": [
-      0.4978,
-      1.0
+      0.5002,
+      0.9983
     ],
     "stand": [
-      0.0044,
-      0.9978
+      0.0,
+      0.998
     ],
     "schwerpunkt": [
-      0.4841,
-      0.6115
+      0.4819,
+      0.6131
     ],
-    "quelle": "werkzeuge/raeume: hella-portraet-s2"
+    "quelle": "werkzeuge/raeume/figuren_freistellen.py: portraets/tieraerztin-hella objekt-s4"
   },
   "portraets/vermittlerin": {
     "datei": "portraets/vermittlerin.webp",
     "art": "sprite",
-    "breite": 406,
-    "hoehe": 560,
+    "breite": 436,
+    "hoehe": 600,
     "fuss": [
-      0.5012,
+      0.4985,
       1.0
     ],
     "stand": [
-      0.0074,
-      0.9975
+      0.0023,
+      0.9977
     ],
     "schwerpunkt": [
-      0.4954,
-      0.612
+      0.4936,
+      0.6113
     ],
-    "quelle": "werkzeuge/raeume: vermittlerin-portraet-s2"
+    "quelle": "werkzeuge/raeume/figuren_freistellen.py: portraets/vermittlerin objekt-s4"
   },
   "requisiten/ball": {
     "datei": "requisiten/ball.webp",

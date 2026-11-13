@@ -190,6 +190,19 @@ export const TEILE: TeileManifest = {
 
 export const TEIL_NAMEN: readonly TeilName[] = Object.keys(TEILE) as TeilName[];
 
+/**
+ * Köpfe mit geschlossenem Auge (Schlaf, Dösen): je Kopfform ein eigenes Bild `assets/teile/<kopf>-zu.png`,
+ * deckungsgleich mit dem offenen Kopf (gleiche Maße, Alpha bitgleich, gleiche Metadaten). Nur die Augengegend ist neu
+ * gezeichnet (`prototypen/spikes/papierdrache/augen_zu.py`); ein Lid als Auflage deckte das gemalte Auge nicht sicher.
+ */
+export const KOPF_NAMEN: readonly KopfName[] = ['kopf-kraeftig', 'kopf-schlank', 'kopf-funke', 'kopf-wurm', 'kopf-himmel'];
+export const KOPF_ZU: Readonly<Record<KopfName, string>> = Object.fromEntries(KOPF_NAMEN.map((n) => {
+  const url = URLS[`../../assets/teile/${n}-zu.png`];
+  if (!url) throw new Error(`Teil fehlt: assets/teile/${n}-zu.png`);
+  return [n, url];
+})) as Record<KopfName, string>;
+export const istKopf = (n: TeilName | null | undefined): n is KopfName => (KOPF_NAMEN as readonly string[]).includes(n ?? '');
+
 export function seitenverhaeltnis(name: TeilName): number {
   const t = TEILE[name];
   return t.breite / t.hoehe;

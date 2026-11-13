@@ -13,7 +13,7 @@ import type { Aussehen, EiAussehen, Pose } from '@drachen/kern';
 import { eiMuster } from '../ei/muster.ts';
 import { eiPlan } from '../ei/plan.ts';
 import { musterBytes, turing } from '../muster/turing.ts';
-import { TEILE, TEIL_NAMEN, type TeilName } from '../teile/manifest.ts';
+import { KOPF_NAMEN, KOPF_ZU, TEILE, TEIL_NAMEN, type KopfName, type TeilName, istKopf } from '../teile/manifest.ts';
 import type { Rampe } from '../farbe.ts';
 import type { BoxtuerVariante } from '../geometrie/haltung.ts';
 import type { Punkt } from '../geometrie/vektor.ts';
@@ -135,7 +135,12 @@ export class DrachenRenderer {
   private readonly musterTexturen = new Map<string, WebGLTexture>();
   private readonly vao: WebGLVertexArrayObject;
 
-  private constructor(canvas: HTMLCanvasElement, gl: WebGL2RenderingContext, teile: Map<TeilName, HTMLImageElement>) {
+  /** Köpfe mit geschlossenem Auge (nur für Köpfe aus dem Paket; mit eigenen Quellen bleibt das Lid des Shaders). */
+  private readonly kopfZu = new Map<KopfName, Textur>();
+
+  private constructor(
+    canvas: HTMLCanvasElement, gl: WebGL2RenderingContext, teile: Map<TeilName, HTMLImageElement>, kopfZu: Map<KopfName, HTMLImageElement> = new Map(),
+  ) {
     this.canvas = canvas;
     this.gl = gl;
     const shader = (typ: number, quelle: string): WebGLShader => {
@@ -172,6 +177,13 @@ export class DrachenRenderer {
       if (aniso) gl.texParameterf(gl.TEXTURE_2D, aniso.TEXTURE_MAX_ANISOTROPY_EXT, Math.min(8, gl.getParameter(aniso.MAX_TEXTURE_MAX_ANISOTROPY_EXT) as number));
       this.teile.set(name, { tex, breite: bild.width, hoehe: bild.height });
     }
+    for (const [name, bild] of kopfZu) {
+      const tex = this.textur(gl.CLAMP_TO_EDGE, gl.CLAMP_TO_EDGE);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, bild);
+      gl.generateMipmap(gl.TEXTURE_2D);
+      if (aniso) gl.texParameterf(gl.TEXTURE_2D, aniso.TEXTURE_MAX_ANISOTROPY_EXT, Math.min(8, gl.getParameter(aniso.MAX_TEXTURE_MAX_ANISOTROPY_EXT) as number));
+      this.kopfZu.set(name, { tex, breite: bild.width, hoehe: bild.height });
+    }
     this.weiss = this.textur(gl.CLAMP_TO_EDGE, gl.CLAMP_TO_EDGE);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([255, 255, 255, 255]));
   }
@@ -182,7 +194,9 @@ export class DrachenRenderer {
     const gl = canvas.getContext('webgl2', { premultipliedAlpha: true, preserveDrawingBuffer: true, antialias: true, alpha: true });
     if (!gl) throw new Error('WebGL2 ist nicht verfügbar');
     const bilder = await Promise.all(TEIL_NAMEN.map(async (n) => [n, await bildLaden(quellen[n] ?? TEILE[n].url)] as const));
-    return new DrachenRenderer(canvas, gl, new Map(bilder));
+    // geschlossene Augen nur zu den Köpfen des Pakets (deckungsgleich mit ihnen)
+    const zu = await Promise.all(KOPF_NAMEN.filter((n) => !quellen[n]).map(async (n) => [n, await bildLaden(KOPF_ZU[n])] as const));
+    return new DrachenRenderer(canvas, gl, new Map(bilder), new Map(zu));
   }
 
   private textur(wrapS: number, wrapT: number): WebGLTexture {
@@ -452,7 +466,9 @@ export class DrachenRenderer {
     gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib);
     gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint32Array(n.idx), gl.STREAM_DRAW);
 
-    const teil = m.textur ? this.teile.get(m.textur) : undefined;
+    // Schlaf: eigener Kopf mit geschlossenem Auge statt des Lids als Auflage
+    const zu = m.auge?.zu && istKopf(m.textur) ? this.kopfZu.get(m.textur) : undefined;
+    const teil = zu ?? (m.textur ? this.teile.get(m.textur) : undefined);
     gl.activeTexture(gl.TEXTURE0);
     gl.bindTexture(gl.TEXTURE_2D, teil?.tex ?? this.weiss);
     gl.uniform1i(u.uTex, 0);
@@ -482,7 +498,7 @@ export class DrachenRenderer {
     gl.uniform1f(u.uKante, m.kante ?? 0);
     gl.uniform1f(u.uRundung, m.rundung ?? 0);
     gl.uniform1f(u.uSchillern, m.schillern ?? 0);
-    gl.uniform4fv(u.uAuge, m.auge ? [...m.auge.mitte, ...m.auge.radius] : [0, 0, 0, 0]);
+    gl.uniform4fv(u.uAuge, m.auge && !zu ? [...m.auge.mitte, ...m.auge.radius] : [0, 0, 0, 0]);
     gl.uniform1f(u.uAugeZu, m.auge?.zu ? 1 : 0);
     gl.uniform1f(u.uFeld, m.feld ?? 0);
     gl.uniform4fv(u.uZahnBand, m.zahnMaske ?? [0, 0, 0, 0]);

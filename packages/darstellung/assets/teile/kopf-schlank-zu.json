@@ -1,0 +1,27 @@
+{
+  "teil": "kopf-schlank-zu",
+  "vorlage": "packages/darstellung/assets/teile/kopf-schlank.png",
+  "werkzeug": "prototypen/spikes/papierdrache/augen_zu.py",
+  "seed": 3,
+  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+  "prompt": "Edit this grayscale pen-and-ink drawing of a dragon head: the dragon is asleep and its eye is closed. Draw the closed eyelid where the eye was: a calm, slightly curved lid line with a few short lashes or scale lines, the eyeball completely covered by the lid, the lid drawn in the same fine ink lines and light hatching as the surrounding skin. Keep everything else exactly the same: same drawing, same lines, same scales, same shape, silhouette, position and size. Grayscale only. The background stays plain light grey.",
+  "arbeitsgroesse": [
+    1344,
+    816
+  ],
+  "uebernommen": "Ellipse um das Auge, 1.7–2.6 Augenradien weich",
+  "auge": {
+    "mitte": [
+      0.552,
+      0.4
+    ],
+    "radius": [
+      0.049,
+      0.05
+    ]
+  },
+  "pupillenrest": 0.035,
+  "unterschied_ausserhalb": 0.0,
+  "geliefert": "2026-11-13, Auflage A (Schlaflid) zu Arbeitspaket 3; verlustfrei neu kodiert (optipng -o2)",
+  "rohbild": "nicht im Repo (Temp-Ordner)"
+}

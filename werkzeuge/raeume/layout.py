@@ -161,7 +161,9 @@ def stall_front_anker(g: dict) -> dict:
     return a
 
 
-# ---------------------------------------------------------------- Händlerhof in Drachenmaß (2026-11-08)
+# ---------------------------------------------------------------- Händlerhof in Drachenmaß (2026-11-08, abgelöst)
+# Abgelöst durch HAENDLERHOF_KOPPEL (2026-11-13): Koppel, Gatter, Tränke und Heu waren hier in Menschenmaß. Bleibt
+# für die Skizze skizze-haendlerhof-drachenmass der alten Rohbilder; die App nutzt diese Werte nicht mehr.
 # Weltbild „Drachen größer als Menschen“: Rieke ≈ 245 px, die Scheune hat ein Drachentor (≈ 4 m), der Zaun ≈ 1,5 m.
 HAENDLERHOF_DRACHENMASS = {
     "breite": 2600,
@@ -216,7 +218,8 @@ def hof_px_je_meter(y: float, hh: dict = HAENDLERHOF_KOPPEL) -> float:
     return MENSCH / 1.75 * (y - hh["horizont"]) / (hh["bezug"] - hh["horizont"])
 
 
-# ---------------------------------------------------------------- Händlerhof (Nahraum beim Drachenhändler)
+# ---------------------------------------------------------------- Händlerhof (Nahraum beim Drachenhändler, abgelöst)
+# Erste Fassung (2026-11-07), nur noch für die Skizze skizze-haendlerhof der alten Rohbilder.
 
 HAENDLERHOF = {
     "breite": 2480,

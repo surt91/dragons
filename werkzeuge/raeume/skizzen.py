@@ -279,7 +279,8 @@ def _stall_front(stufe: int) -> tuple[tuple[int, int], list, tuple[int, int]]:
 
 
 def _haendlerhof_drachenmass() -> tuple[tuple[int, int], list, tuple[int, int]]:
-    """Händlerhof in Drachenmaß: große Drachenscheune mit hohem Tor links, Zaun hinten, weiter Sandplatz vorn."""
+    """Händlerhof in Drachenmaß (2026-11-08, abgelöst durch `_haendlerhof_koppel`): große Drachenscheune mit hohem Tor
+    links, Zaun hinten, weiter Sandplatz vorn. Bleibt für die alten Rohbilder."""
     from layout import HAENDLERHOF_DRACHENMASS as HH  # noqa: PLC0415
     B, H = HH["breite"], 900
     f: list = [(HIMMEL, [(0, 0), (B, 0), (B, H), (0, H)])]

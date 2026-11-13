@@ -82,6 +82,15 @@ python3 -I werkzeuge/raeume/umzeichnen.py liefern labor/labor-1=a-s4 hof/stall-2
 4. Sichten (`kontaktbogen.py --nur=<name>`), wählen (`waehlen.py <ziel>=papier/<name>-s<seed>`), `aufbereiten.py --nur=<ziel>`, Anker/Flächen/Türmessung neu (`anker.py`, `raeume.py`, App-Daten), `pruefen.py`, `app_liefern.py --nur=<schlüssel>` (schreibt die Herkunft mit).
 5. Varianten eines neuen oder umgezeichneten Bilds als Bearbeitung mit Referenz im Stil: `"umzeichnen:<schlüssel>:<stem>"` (Ergebnis von `umzeichnen.py`), `"app:<schlüssel>"` (gelieferte Fassung) oder `"papier/<stem>"`. Referenzen auf alte Rohbilder (`@ziel` der alten Auswahl, `spike:…`) ziehen den alten Malstil zurück.
 
+### Neu aufgebaut (Arbeitspaket 4, 2026-11-13)
+
+| Raum | Skizze, Katalog | Befund |
+|---|---|---|
+| Händlerhof | `skizze-haendlerhof-koppel-innen`, `haendlerhof-koppel-innen` (Außen-Satz), gewählt s9 | 6 von 8; Nieten mit Papierrand unten (s5, s8). Die erste Runde mit schwarzer Toröffnung war zu dunkel (Helligkeit 160 statt ≈ 183). |
+| Bruthaus 1–3 | `skizze-bruthaus-panorama-<stufe>`, `bruthaus-druck-1`, `bruthaus-ton-2/-3`, gewählt s3, s3, s4 | Mit dem Bühnen-Satz (`szene`) malte das Modell den Neuaufbau als Papiermodell mit weißem Rand und fast weißen Wänden. Das Druckbild ohne Bühne mit Innenraumfarben (`_STIL_INNEN_DRUCK`) trifft den Stil; „warm red brick“ wurde zu satt, heller Stein blieb papierweiß – nachgestimmt in `bruthaus-ton-*`. Je Stufe 2–3 von 6 ohne Rand. |
+
+Prüfen je Seed (Zahlen, dann ansehen): Helligkeit 175–195 wie Box und umgezeichnete Außenbilder, Anteil weißer Pixel in den unteren 6 % der Zeilen, in den Ecken und in den äußeren 12 Spalten (Papierrand); große Öffnungen im Bild nicht schwarz skizzieren.
+
 ### Probelauf (2026-11-13)
 
 Bilder verkleinert mit Herkunft in `probebilder/ap1-stil/` (nicht versioniert); Rohbilder in `roh/papier/`.
@@ -113,10 +122,10 @@ Pixel je Welteinheit (E) des Drachen-Renderers, gemessen an gemalten Bezugsgrö�
 | Raum | App-Weltmaßstab | Bezug |
 |---|---|---|
 | Stall 1–3 (von vorn) | 1,36 (Drachenmaß; Drachen: Raumklasse `nah`) | Menschen ≈ 244 px (1,8 m), Türöffnung ≈ 4,3 m, Halbtür ≈ 1,6 m; 1598, 2498, 3802 px |
-| Händlerhof | 1,36 (Drachenmaß; Drachen: `nah`) | Rieke ≈ 244 px, Scheunentor ≈ 4 m, Zaun ≈ 1,5 m; Panorama 2607 px |
+| Händlerhof | 1,36 (Drachenmaß; Drachen: `nah`) | Rieke ≈ 244 px; an der Koppel ≈ 119 px/m: Scheunentor ≈ 4,8 m, Gatteröffnung ≈ 4,7 m, Zaun ≈ 2,5 m, Heu ≈ 2,5 m, Tränke ≈ 1 m (`layout.HAENDLERHOF_KOPPEL`, neu aufgebaut 2026-11-13); Panorama 2607 px |
 | Labor 1/2, 3 | 0,78, 0,60 | Tischhöhe (Hinterkante bis Boden) 220 bzw. 168 px; Figuren nach der Tischvorderkante 380–400 px |
 | Kontor | 0,78 | Wandtäfelung 0,9 m = 225 px |
-| Bruthaus | 1,5 (Schlüpflinge: `brut`) | Nahansicht nach der Platzhalter-Skizze der App (Eier gut sichtbar; bewusst vergrößert) |
+| Bruthaus | 1,5 (Drachenmaß; Schlüpflinge und Jungtiere: `brut`) | Panorama 2902 px mit Kinderstube (`layout.BRUTHAUS_PANORAMA`, neu aufgebaut 2026-11-13): Mensch vorn 260 px, Rückwand ≈ 98 px/m; Pult ≈ 1,3 m, Feuerbecken ≈ 1 m, Tor der Kinderstube ≈ 4,0 × 4,6 m |
 | Boxansicht | 1,3 (Drachen: `box`) | breite Box; Funkendrache ≈ 800 px |
 | Stadt | 0,33 | Panorama; Bank 1,8 m = 170 px, Menschen ≈ 165 px |
 | Übersicht | 0,15 | Kartenmaßstab |

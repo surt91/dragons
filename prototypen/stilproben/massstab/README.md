@@ -25,7 +25,12 @@ Auftrag: vor dem Umzeichnen jeden Raum in jeder Ausbaustufe am Menschen messen u
 
 **Vom Auftraggeber am 2026-11-13 freigegeben**, mit zwei Entscheidungen: Bruthaus in Drachenmaß (Mensch ≈ 260 px); die Stalltore der Übersicht werden vergrößert, der Faktor der Drachen bleibt.
 
-**Neu aufzubauen:** Händlerhof, Bruthaus 1–3 (ohnehin neu), Stadt im Abschnitt Drachenhändler. **Mit Korrektur umzuzeichnen:** Stall 1–3 (Personen-Anker an die Wand, in Stall 1 Ballen), Labor 3 (Figurhöhen). **Ohne Befund im Hintergrund:** Labor 1–2, Kontor 1–3, Boxansicht, Übersicht (dort aber die Stalltore der Gebäude-Sprites, Arbeitspaket 5).
+**Neu aufzubauen:** Händlerhof, Bruthaus 1–3 (ohnehin neu), Stadt im Abschnitt Drachenhändler.
+
+**Neu aufgebaut am 2026-11-13** (Arbeitspaket 4, gemessen mit `werkzeuge/raeume/massstab.py` und `layout.py`):
+
+- Händlerhof: an der Koppel (Fuß y 640) ≈ 119 px/m, Horizont y −560. Scheunentor 535 × 577 px ≈ 4,5 × 4,8 m, Gatteröffnung unter dem Torbalken 474 × 562 px ≈ 4,0 × 4,7 m, Zaun ≈ 2,5 m, Heuhaufen ≈ 2,45 m, Tränke ≈ 1 m hoch und 3 m lang. Der aufrechte Wyvern (521 px vorn) passt unter Tor und Torbalken. Belege: `packages/app/screenshots/papiertheater/haendlerhof/` (Messbogen, vorher/nachher).
+- Bruthaus 1–3: Panorama 2902 px mit Kinderstube in Drachenmaß, Mensch vorn 260 px, Horizont y −100, Rückwand ≈ 98 px/m. Pult ≈ 1,3 m, Feuerbecken ≈ 1 m, Eierkiste ≈ 0,8 m, Wandbord ≈ 1,2 m, Tor der Kinderstube ≈ 4,0 × 4,6 m. Belege: `packages/app/screenshots/papiertheater/bruthaus/`. **Mit Korrektur umzuzeichnen:** Stall 1–3 (Personen-Anker an die Wand, in Stall 1 Ballen), Labor 3 (Figurhöhen). **Ohne Befund im Hintergrund:** Labor 1–2, Kontor 1–3, Boxansicht, Übersicht (dort aber die Stalltore der Gebäude-Sprites, Arbeitspaket 5).
 
 ## Grenzen
 

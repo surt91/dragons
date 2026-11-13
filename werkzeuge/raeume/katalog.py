@@ -765,8 +765,10 @@ _add("rosette-gold", Bild("kontor/rosette-gold", VARIANTE.format(
     was="rosette", wie="Make this prize rosette shiny gold satin with a bright gold centre instead of blue."),
     transparent=True, referenzen=["@kontor/rosette-blau"], seeds=[1, 2, 3], form_halten=True))
 
-# Händlerhof in Drachenmaß: Drachenscheune mit hohem Tor, Rieke ≈ 230 px (layout.HAENDLERHOF_DRACHENMASS); der bisherige
-# Händlerhof ist das Stilvorbild
+# Händlerhof in Drachenmaß (2026-11-08, abgelöst durch haendlerhof-koppel-innen am 2026-11-13; das Export-Ziel
+# haendlerhof/haendlerhof-drachenmass liefert app_liefern.py nicht mehr). Bleibt als Rezept der alten Rohbilder.
+# Drachenscheune mit hohem Tor, Rieke ≈ 230 px (layout.HAENDLERHOF_DRACHENMASS); der bisherige Händlerhof ist das
+# Stilvorbild.
 _HOF_DRACHENMASS = ("the sales paddock of a dragon dealer at the edge of a small medieval market town on a sunny day, "
                     "seen frontally like a theatre stage. On the left the gable end of a huge red wooden dragon barn "
                     "that reaches beyond the top of the picture, with a very tall and wide open dark gateway big enough "

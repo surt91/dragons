@@ -2,7 +2,8 @@
 
 Qwen ignoriert Proportionsangaben im Text („twice as wide as high“), folgt aber der Komposition eines
 Referenzbilds. Eine Skizze aus wenigen Flächen legt deshalb Raumaufteilung und Seitenverhältnis fest; die
-Bearbeitung malt sie aus. Ergebnis: roh/skizze-<name>.png (wird wie ein Rohbild referenziert: "skizze-box").
+Bearbeitung malt sie aus. Ergebnis: roh/papier/skizze-<name>.png (nicht versioniert; wird wie ein Rohbild referenziert:
+"skizze-box", bausteine.rohpfad findet sie vor der älteren WebP in roh/).
 
 Aufruf: python3 -I werkzeuge/raeume/skizzen.py
 """
@@ -16,7 +17,7 @@ from pathlib import Path
 from PIL import Image, ImageDraw, ImageFilter
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from bausteine import ROH  # noqa: E402
+from bausteine import PAPIER  # noqa: E402
 
 HOLZ_DUNKEL, HOLZ, HOLZ_HELL = (78, 52, 30), (120, 82, 48), (150, 108, 66)
 STROH, LICHT = (205, 170, 90), (240, 225, 180)
@@ -323,9 +324,9 @@ SKIZZEN["haendlerhof"] = _haendlerhof()
 
 
 def main() -> None:
-    """Aufruf: skizzen.py [--nur=praefix,…] – ohne --nur alle Skizzen (ältere liegen schon als WebP in roh/)."""
+    """Aufruf: skizzen.py [--nur=praefix,…] – ohne --nur alle Skizzen (ältere liegen außerdem als WebP in roh/)."""
     nur = next((a.split("=", 1)[1].split(",") for a in sys.argv if a.startswith("--nur=")), [])
-    ROH.mkdir(parents=True, exist_ok=True)
+    PAPIER.mkdir(parents=True, exist_ok=True)
     for name, (groesse, flaechen, *zeichnung) in SKIZZEN.items():
         if nur and not any(name.startswith(p) for p in nur):
             continue
@@ -337,7 +338,7 @@ def main() -> None:
         bild = bild.filter(ImageFilter.GaussianBlur(2))
         if bild.size != groesse:
             bild = bild.resize(groesse, Image.LANCZOS)
-        ziel = ROH / f"skizze-{name}.png"
+        ziel = PAPIER / f"skizze-{name}.png"
         bild.save(ziel)
         print(ziel, bild.size)
 

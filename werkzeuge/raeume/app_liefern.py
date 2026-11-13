@@ -9,6 +9,10 @@ Ziel: packages/app/src/raeume/bilder/<schlüssel>.webp – Format siehe packages
   passenden Anker `<gerät>-insitu` stehen in packages/app/src/raeume/daten/labor.ts (Ausgabe dieses Skripts).
 - Danach: python3 -I packages/app/werkzeuge/raumbilder.py (Manifest), dann trägt dieses Skript die Versätze ein und
   ruft das Manifest-Skript erneut auf (handgepflegte Felder bleiben erhalten).
+- Herkunft: Neben jedes gelieferte Bild schreibt es `<schlüssel>.herkunft.json` (Prompt, Seed, Referenzen, Stil,
+  Modell aus dem JSON des Rohbilds; die Rohbilder selbst liegen nicht im Repo). Schatten-Ebenen sind abgeleitet und
+  bekommen keine eigene Herkunft.
+- Umgezeichnete Bilder (ADR 0015) liefert nicht dieses Skript, sondern `umzeichnen.py liefern`.
 
 Aufruf: python3 -I werkzeuge/raeume/app_liefern.py [--nur=praefix,…]
 """
@@ -25,7 +29,7 @@ from PIL import Image
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from aufbereiten import standflaeche  # noqa: E402
-from bausteine import EXPORT, WURZEL  # noqa: E402
+from bausteine import EXPORT, WURZEL, herkunft_schreiben, rohpfad  # noqa: E402
 from ebenen import sprite_schatten  # noqa: E402
 from raeume import LICHT  # noqa: E402
 
@@ -133,6 +137,29 @@ def _sichern(bild: Image.Image, ziel: Path, **kw) -> None:
     bild.save(ziel, **kw)
 
 
+_HERKUNFT_FELDER = ("seed", "breite", "hoehe", "transparent", "referenzen", "stil", "modell", "prompt", "urteil")
+
+
+def _rohherkunft(stem: str) -> dict:
+    """Herkunft eines Rohbilds aus dem JSON daneben (für „a+b“ je Teil)."""
+    daten: dict = {"stem": stem}
+    try:
+        js = rohpfad(stem).with_suffix(".json")
+    except FileNotFoundError:
+        return {**daten, "hinweis": "Rohbild nicht gefunden"}
+    if js.exists():
+        meta = json.loads(js.read_text())
+        daten.update({k: meta[k] for k in _HERKUNFT_FELDER if k in meta})
+    return daten
+
+
+def herkunft(app_key: str, ziel: str, manifest_export: dict, **zusatz) -> None:
+    quelle = manifest_export[ziel].get("quelle", "")
+    herkunft_schreiben(APP / f"{app_key}.webp", {
+        "art": "erzeugt", "schluessel": app_key, "werkzeug": "werkzeuge/raeume/app_liefern.py", "export_ziel": ziel,
+        "quellen": [_rohherkunft(s) for s in quelle.split("+") if s], **zusatz})
+
+
 def flicken(bild: Image.Image, app_key: str) -> Image.Image:
     from PIL import ImageFilter  # noqa: PLC0415
     for ziel, (x0, y0, x1, y1), (r0, s0, r1, s1), weich in FLICKEN.get(app_key, []):
@@ -183,6 +210,9 @@ def insitu(versaetze: dict) -> dict:
         key = f"labor/insitu/labor-{hg}-{name}"
         obj = Image.open(EXPORT / e["bild"]["datei"]).convert("RGBA")
         _sichern(obj, APP / f"{key}.webp", quality=88, alpha_quality=95, method=6)
+        herkunft_schreiben(APP / f"{key}.webp", {"art": "in situ", "schluessel": key, "kennung": kennung,
+                                                 "werkzeug": "werkzeuge/raeume/insitu.py",
+                                                 **{k: v for k, v in e.items() if k not in ("bild", "schatten")}})
         sch = Image.open(EXPORT / e["schatten"]["datei"]).convert("RGB")
         _sichern(sch, APP / f"{key}-schatten.webp", quality=85, method=6)
         versaetze[key] = [e["schatten"]["x"] - e["bild"]["x"], e["schatten"]["y"] - e["bild"]["y"]]
@@ -205,10 +235,15 @@ def main() -> None:
             fehlend.append(ziel)
             continue
         hintergrund(app_key, EXPORT / manifest_export[ziel]["datei"], skala)
+        herkunft(app_key, ziel, manifest_export, skalierung=skala,
+                 flicken=[{"export_ziel": z, "rechteck": list(r), "quellen": [_rohherkunft(s) for s in
+                           manifest_export.get(z, {}).get("quelle", "").split("+") if s]}
+                          for z, _, r, _ in FLICKEN.get(app_key, [])])
     for app_key, ziel in AUSBLICK.items():
         if ziel in manifest_export and (not nur or any(app_key.startswith(p) for p in nur)):
             bild = Image.open(EXPORT / manifest_export[ziel]["datei"]).convert("RGB").crop(AUSBLICK_AUSSCHNITT)
             _sichern(bild.resize((292, 532), Image.LANCZOS), APP / f"{app_key}.webp", quality=82, method=6)
+            herkunft(app_key, ziel, manifest_export, abgeleitet=f"Ausschnitt {list(AUSBLICK_AUSSCHNITT)} der Übersicht")
     for app_key, (ziel, licht) in SPRITES.items():
         if nur and not any(app_key.startswith(p) for p in nur):
             continue
@@ -216,6 +251,7 @@ def main() -> None:
             fehlend.append(ziel)
             continue
         sprite(app_key, EXPORT / manifest_export[ziel]["datei"], manifest_export[ziel], licht, versaetze)
+        herkunft(app_key, ziel, manifest_export)
     anker = insitu(versaetze) if not nur or any("labor".startswith(p) or p.startswith("labor") for p in nur) else {}
     # Nest in zwei Ebenen (Ei liegt dazwischen): eigenes Skript-Teil
     if not nur or any(p.startswith("requisiten") for p in nur):
@@ -259,6 +295,7 @@ def nest_teilen(manifest_export: dict, versaetze: dict) -> None:
     vorne[..., 3] = (vorne[..., 3] * vorn).astype(np.uint8)
     for key, teil in (("requisiten/nest-hinten", hinten), ("requisiten/nest-vorn", vorne)):
         _sichern(Image.fromarray(teil), APP / f"{key}.webp", quality=86, alpha_quality=90, method=6)
+        herkunft(key, "bruthaus/nest", manifest_export, abgeleitet="Nest-Sprite geteilt (nest_teilen)")
     s_bild, lage = sprite_schatten(EXPORT / meta["datei"], meta, LICHT["bruthaus"], h * 0.6)
     _sichern(s_bild, APP / "requisiten/nest-hinten-schatten.webp", quality=85, method=6)
     versaetze["requisiten/nest-hinten"] = [round(lage["x"] * w), round(lage["y"] * h)]

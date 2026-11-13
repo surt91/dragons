@@ -1,17 +1,21 @@
 """Rohbilder der Raum-Pipeline mit Qwen-Image 2.1 (lokal über ComfyUI) erzeugen.
 
-Jeder Eintrag aus katalog.BILDER erzeugt je Seed `roh/<name>-s<seed>.png` mit `roh/<name>-s<seed>.json` daneben
-(Prompt, Seed, Größe, aufgelöste Referenzen, Modell, Dauer). Bei Bearbeitungen kommt der **Nieten-Filter** dazu:
+Jeder Eintrag aus katalog.BILDER erzeugt je Seed `roh/papier/<name>-s<seed>.png` mit `….json` daneben (Prompt, Seed,
+Größe, aufgelöste Referenzen, Stil, Modell, Dauer). roh/papier/ ist nicht versioniert; der Stem eines solchen Bilds
+lautet „papier/<name>-s<seed>“ (so in auswahl.json und als Referenz). Die alten Rohbilder in roh/ bleiben als
+Referenzen lesbar. Bei Bearbeitungen kommt der **Nieten-Filter** dazu:
 Anteil deutlich geänderter Pixel und mittlere Differenz zur Referenz (auf Hellgrau geflacht, 256 px; bei Sprites
 nur innerhalb der Silhouetten) sowie bei Sprites die Alpha-Überdeckung (IoU). Das Urteil
-(`ok`, `niete`, `neu gemalt?`, `form verändert?`) steht im JSON und im Kontaktbogen; Nieten wählt man nicht aus.
+(`ok`, `niete`, `neu gemalt?`, `form verändert?`, `dunkel?`) steht im JSON und im Kontaktbogen; Nieten wählt man
+nicht aus. `dunkel?`: Hintergrund mit mindestens 20 % dunklen Pixeln – im neuen Stil (helles Papier) ein Zeichen, dass
+das Modell die Vorlage zurückgegeben hat (Niete „Original mit Flecken“, siehe umzeichnen.py).
 
 Referenzen „@ziel“ werden über auswahl.json aufgelöst – Einträge, deren Basis noch nicht ausgewählt ist, werden
 übersprungen. So lässt sich die gestufte Kette (Stufe 1 → 2 → 3, Sommer → Winter) in mehreren Läufen abarbeiten.
 
 Aufruf (aus dem Projektwurzelverzeichnis):
-    python3 -I werkzeuge/raeume/erzeugen.py [name|praefix* ...] [--seeds=1,2] [--liste] [--neu-bewerten]
-Ohne Namen: alle Einträge. Vorhandene Dateien (auch als WebP oder in roh/verworfen/) werden übersprungen.
+    python3 -I werkzeuge/raeume/erzeugen.py [name|praefix* ...] [--seeds=1,2] [--liste] [--prompts] [--neu-bewerten]
+Ohne Namen: alle Einträge. Vorhandene Dateien in roh/papier/ werden übersprungen.
 """
 
 from __future__ import annotations
@@ -29,7 +33,7 @@ from PIL import Image
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "comfyui"))
 import qwen  # noqa: E402
-from bausteine import ROH, VERWORFEN, Bild, auswahl_laden, referenz_aufloesen, rohpfad  # noqa: E402
+from bausteine import GEWAEHLT, PAPIER, Bild, auswahl_laden, papier_stem, referenz_aufloesen, rohpfad  # noqa: E402
 from katalog import BILDER  # noqa: E402
 
 GRAU = (235, 235, 235)
@@ -87,6 +91,25 @@ def nieten_pruefung(ergebnis: Path, referenz: Path, bild: Bild) -> dict:
     return info
 
 
+DUNKEL_GRENZE = 0.20     # Anteil dunkler Pixel (V < 80), ab dem ein Hintergrund im neuen Stil verdächtig ist
+
+
+def dunkel_anteil(pfad: Path) -> float:
+    """Anteil dunkler Pixel (HSV-Hellwert < 80) – Kennzahl „Original mit Flecken“ (Probe raeume-umzeichnen)."""
+    hsv = np.asarray(Image.open(pfad).convert("RGB").convert("HSV"))
+    return round(float((hsv[..., 2] < 80).mean()), 3)
+
+
+def stil_pruefung(ergebnis: Path, bild: Bild, info: dict) -> None:
+    """Hintergründe: Anteil dunkler Pixel ergänzen und ab DUNKEL_GRENZE „dunkel?“ ins Urteil schreiben."""
+    if bild.transparent:
+        return
+    info["dunkel_anteil"] = dunkel_anteil(ergebnis)
+    if info["dunkel_anteil"] >= DUNKEL_GRENZE:
+        alt = info.get("urteil", "ok")
+        info["urteil"] = "dunkel?" if alt == "ok" else f"{alt}, dunkel?"
+
+
 def auswaehlen(argumente: list[str]) -> list[str]:
     if not argumente:
         return list(BILDER)
@@ -104,12 +127,16 @@ def auswaehlen(argumente: list[str]) -> list[str]:
 def main() -> None:
     argumente = [a for a in sys.argv[1:] if not a.startswith("--")]
     seeds_arg = next((a.split("=", 1)[1] for a in sys.argv if a.startswith("--seeds=")), None)
+    if "--prompts" in sys.argv:          # vollständige Prompts der gewählten Einträge, ohne zu erzeugen
+        for name in auswaehlen(argumente):
+            print(f"--- {name}\n{BILDER[name].voll()}\n")
+        return
     if "--liste" in sys.argv:
         for name, b in BILDER.items():
             art = "Bearbeitung von " + ", ".join(b.referenzen) if b.bearbeitung else "neu"
             print(f"{name:28s} → {b.ziel:32s} {b.breite}×{b.hoehe} Seeds {b.seeds}  ({art})")
         return
-    ROH.mkdir(parents=True, exist_ok=True)
+    PAPIER.mkdir(parents=True, exist_ok=True)
     auswahl = auswahl_laden()
     if "--neu-bewerten" in sys.argv:
         neu_bewerten(auswaehlen(argumente), auswahl)
@@ -125,8 +152,8 @@ def main() -> None:
         refs = [flach(p, f"{name}-{i}") for i, p in enumerate(ref_pfade)]
         seeds = [int(s) for s in seeds_arg.split(",")] if seeds_arg else b.seeds
         for seed in seeds:
-            ziel = ROH / f"{name}-s{seed}.png"
-            if ziel.exists() or ziel.with_suffix(".webp").exists() or (VERWORFEN / ziel.name).exists():
+            ziel = PAPIER / f"{name}-s{seed}.png"
+            if ziel.exists():
                 continue
             try:
                 dauer = qwen.erzeugen(b.voll(), ziel, breite=b.breite, hoehe=b.hoehe, seed=seed, turbo=True,
@@ -134,11 +161,12 @@ def main() -> None:
             except Exception as fehler:  # noqa: BLE001 – weiter mit dem nächsten Bild
                 print(f"{ziel.name}: FEHLER {fehler}", flush=True)
                 continue
-            meta = {"bild": name, "ziel": b.ziel, "seed": seed, "breite": b.breite, "hoehe": b.hoehe,
-                    "transparent": b.transparent, "referenzen": stems, "modell": qwen.MODELL_TURBO,
-                    "prompt": b.voll(), "dauer": round(dauer, 1)}
+            meta = {"bild": name, "stem": papier_stem(name, seed), "ziel": b.ziel, "seed": seed, "breite": b.breite,
+                    "hoehe": b.hoehe, "transparent": b.transparent, "referenzen": stems, "stil": GEWAEHLT,
+                    "modell": qwen.MODELL_TURBO, "prompt": b.voll(), "dauer": round(dauer, 1)}
             if ref_pfade:
                 meta.update(nieten_pruefung(ziel, ref_pfade[0], b))
+            stil_pruefung(ziel, b, meta)
             ziel.with_suffix(".json").write_text(json.dumps(meta, indent=2, ensure_ascii=False))
             print(f"{ziel.name}: {dauer:.0f} s  {meta.get('urteil', '')} {meta.get('differenz', '')}", flush=True)
 
@@ -149,12 +177,13 @@ def neu_bewerten(namen: list[str], auswahl: dict[str, str]) -> None:
         b = BILDER[name]
         if not b.bearbeitung:
             continue
-        for js in sorted(ROH.glob(f"{name}-s*.json")):
+        for js in sorted(PAPIER.glob(f"{name}-s*.json")):
             meta = json.loads(js.read_text())
             if meta.get("bild") != name:
                 continue
             bildpfad = js.with_suffix(".png") if js.with_suffix(".png").exists() else js.with_suffix(".webp")
             meta.update(nieten_pruefung(bildpfad, rohpfad(meta["referenzen"][0]), b))
+            stil_pruefung(bildpfad, b, meta)
             js.write_text(json.dumps(meta, indent=2, ensure_ascii=False))
             print(f"{js.stem}: {meta['urteil']} ({meta['differenz']})")
 

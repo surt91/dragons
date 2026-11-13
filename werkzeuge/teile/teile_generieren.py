@@ -3,9 +3,16 @@
 Alle Teile in Graustufen (eingefärbt wird im Spiel per Farbverlauf aus den Genen), strenge Seitenansicht,
 Licht von oben links. Sprites und Streifen mit transparentem Hintergrund, Flächentexturen deckend.
 
-Aufruf (aus dem Projektwurzelverzeichnis, SSH-Tunnel zu ComfyUI muss stehen):
-    python3 -I werkzeuge/teile/teile_generieren.py [teilname ...]
-Vorhandene Dateien werden übersprungen. Ergebnis: werkzeuge/teile/roh/<teil>-s<seed>.png (+ .json)
+Stil: der Satz `teile` des gewählten Stils aus werkzeuge/stile/stile.py (ADR 0015), er enthält auch die Regeln
+Graustufen, Licht von oben links und strenge Seitenansicht. Die Teile des gewählten Stils entstehen allerdings durch
+Umzeichnen der vorhandenen (prototypen/spikes/papierdrache/teile_umzeichnen.py); dieses Skript braucht es nur für
+ganz neue Teile.
+
+Aufruf (aus dem Projektwurzelverzeichnis; ComfyUI siehe werkzeuge/comfyui/README.md):
+    python3 -I werkzeuge/teile/teile_generieren.py [teilname ...] [--liste]
+Vorhandene Dateien werden übersprungen. Ergebnis: werkzeuge/teile/roh/papier/<teil>-s<seed>.png (+ .json), nicht
+versioniert; in auswahl.json als „papier/<teil>-s<seed>.png“ eintragen. Die alten Rohteile in roh/ bleiben lesbar.
+`--liste` zeigt die vollständigen Prompts, ohne zu erzeugen.
 """
 
 from __future__ import annotations
@@ -16,13 +23,13 @@ from pathlib import Path
 
 HIER = Path(__file__).resolve().parent
 sys.path.insert(0, str(HIER.parent / "comfyui"))
+sys.path.insert(0, str(HIER.parent / "stile"))
 import qwen  # noqa: E402
+from stile import GEWAEHLT, STILE  # noqa: E402
 
-ROH = HIER / "roh"
+ROH = HIER / "roh" / "papier"      # nicht versioniert (.gitignore)
 
-STIL = ("Game art asset, hand-painted 2D in a warm storybook illustration style with soft painterly shading and "
-        "crisp detail, lit from the top-left, rendered entirely in neutral grayscale (shades of grey only, no "
-        "color at all). Strict side view.")
+STIL = STILE[GEWAEHLT].teile
 
 KOPF_REGEL = ("The head is shown in strict profile facing right and sits on a short section of neck that is cut "
               "off cleanly by a horizontal line at the bottom edge. No horns, no antlers, no spikes on top of the "
@@ -139,14 +146,22 @@ TEILE: dict[str, tuple[str, int, int, bool, list[int]]] = {
 }
 
 
+def voller_prompt(name: str) -> str:
+    prompt, _, _, transp, _ = TEILE[name]
+    voll = f"{STIL} {prompt}"
+    return qwen.transparent(voll) if transp else voll
+
+
 def main() -> None:
+    auswahl = [a for a in sys.argv[1:] if not a.startswith("--")] or list(TEILE)
+    if "--liste" in sys.argv:
+        for name in auswahl:
+            print(f"--- {name}\n{voller_prompt(name)}\n")
+        return
     ROH.mkdir(parents=True, exist_ok=True)
-    auswahl = sys.argv[1:] or list(TEILE)
     for name in auswahl:
-        prompt, b, h, transp, seeds = TEILE[name]
-        voll = f"{STIL} {prompt}"
-        if transp:
-            voll = qwen.transparent(voll)
+        _, b, h, transp, seeds = TEILE[name]
+        voll = voller_prompt(name)
         for seed in seeds:
             ziel = ROH / f"{name}-s{seed}.png"
             if ziel.exists():
@@ -158,7 +173,7 @@ def main() -> None:
                 print(f"{ziel.name}: FEHLER {fehler}", flush=True)
                 continue
             ziel.with_suffix(".json").write_text(json.dumps(
-                {"teil": name, "seed": seed, "breite": b, "hoehe": h, "transparent": transp,
+                {"teil": name, "seed": seed, "breite": b, "hoehe": h, "transparent": transp, "stil": GEWAEHLT,
                  "modell": qwen.MODELL_TURBO, "prompt": voll}, indent=2, ensure_ascii=False))
             print(f"{ziel.name}: {dauer:.0f} s", flush=True)
 

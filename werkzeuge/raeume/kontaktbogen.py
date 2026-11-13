@@ -5,7 +5,8 @@ Differenz zur Referenz; die aktuelle Auswahl (auswahl.json) ist grün umrandet. 
 Karomuster. Bei Bearbeitungen steht die Referenz in der ersten Spalte (grau beschriftet).
 
 Aufruf: python3 -I werkzeuge/raeume/kontaktbogen.py [ziel.jpg] [--nur=praefix,…] [--zelle=240] [--verworfen]
-Ohne Ziel: werkzeuge/raeume/roh/kontaktbogen.jpg (nicht versioniert).
+Ohne Ziel: werkzeuge/raeume/roh/kontaktbogen.jpg (nicht versioniert). Zeigt die alten Rohbilder (roh/) und die neuen
+(roh/papier/, Beschriftung „P“) einer Zeile nebeneinander.
 """
 
 from __future__ import annotations
@@ -17,7 +18,7 @@ from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from bausteine import ROH, VERWORFEN, auswahl_laden, rohpfad  # noqa: E402
+from bausteine import PAPIER, PAPIER_PRAEFIX, ROH, VERWORFEN, auswahl_laden, rohpfad  # noqa: E402
 from katalog import BILDER  # noqa: E402
 
 
@@ -59,7 +60,7 @@ def main() -> None:
         if nur and not any(name.startswith(p) or b.ziel.startswith(p) for p in nur):
             continue
         varianten = []
-        orte = [ROH] + ([VERWORFEN] if mit_verworfenen else [])
+        orte = [ROH, PAPIER] + ([VERWORFEN] if mit_verworfenen else [])
         for ort in orte:
             for p in sorted(ort.glob(f"{name}-s*.*")):
                 if p.suffix not in (".png", ".webp") or p.stem.rsplit("-s", 1)[0] != name:
@@ -67,6 +68,7 @@ def main() -> None:
                 js = p.with_suffix(".json")
                 meta = json.loads(js.read_text()) if js.exists() else {}
                 meta["_verworfen"] = ort == VERWORFEN
+                meta["_stem"] = (PAPIER_PRAEFIX if ort == PAPIER else "") + p.stem
                 varianten.append((p, meta))
         if not varianten:
             continue
@@ -101,7 +103,7 @@ def main() -> None:
             x = links + spalte * (groesse + 8)
             blatt.paste(zelle(pfad, groesse), (x, y))
             urteil = meta.get("urteil", "")
-            text = pfad.stem.rsplit("-", 1)[-1]
+            text = ("P " if meta["_stem"].startswith(PAPIER_PRAEFIX) else "") + pfad.stem.rsplit("-", 1)[-1]
             if "differenz" in meta:
                 text += f" Δ{meta['differenz']:.0f}"
             if "alpha_iou" in meta:
@@ -113,7 +115,7 @@ def main() -> None:
             schlecht = "niete" in urteil or meta.get("_verworfen")
             z.rectangle([x, y, x + groesse - 1, y + groesse // 12], fill=(250, 248, 244))
             z.text((x + 4, y + 1), text, fill=(170, 30, 20) if schlecht else (60, 50, 40), font=f_klein)
-            if pfad.stem in auswahl:
+            if meta["_stem"] in auswahl:
                 z.rectangle([x - 3, y - 3, x + groesse + 2, y + groesse + 2], outline=(40, 150, 40), width=4)
             spalte += 1
     ziel = Path(argumente[0]) if argumente else ROH / "kontaktbogen.jpg"

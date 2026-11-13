@@ -7,12 +7,23 @@ Flammenstärke, Inhalt) sind immer Bearbeitungen der gewählten Basis („@ziel�
 Was der Spike schon hat, wird nicht neu erzeugt, sondern in auswahl.json als „spike:<stem>“ übernommen
 (Hof Sommer/Herbst/Winter, Stall 1–3 samt Winter, Labor 1–2 samt Winter, Kontor 1, Bruthaus, Tröge, Geräte,
 Tierärztin, Rahmen). Die Ziele mit Art und Kantenlänge stehen in ZIELE.
+
+Stil (ADR 0015): Neu-Prompts bekommen ihren Stil-Satz in bausteine.Bild.voll() nach der Kamera; Bearbeitungen enden mit
+dem Verweis des Stils (bausteine.VERWEIS). Einträge, die den Stil selbst nennen (Skizzen, Ausschnitte, Platzhalter),
+nehmen die Sätze aus bausteine.SATZ – kein Eintrag trägt mehr einen festen Stil-Satz. Die Einträge sind die Rezepte der
+alten Bilder; die Referenzen „@ziel“ und Rohbild-Stems zeigen auf Bilder im alten Malstil. Für den neuen Stil gilt:
+vorhandene Bilder mit umzeichnen.py übertragen; neu aufzubauende Räume und neue Varianten als neue Einträge, deren
+Referenzen schon im Stil sind (Skizze, umgezeichnetes Bild, „papier/…“-Stem).
 """
 
 from __future__ import annotations
 
 from bausteine import (AUSBAU_GEBAEUDE, AUSBAU_INNEN, BREIT, FIGUR, INHALT, JAHRESZEIT_HOF, PANORAMA, PORTRAET,
-                       RUECKBAU_GEBAEUDE, VARIANTE, WINTER_GEBAEUDE, Bild)
+                       RUECKBAU_GEBAEUDE, SATZ, VARIANTE, VERWEIS, WINTER_GEBAEUDE, Bild)
+
+# Stil-Sätze für Einträge, die den Stil selbst im Text tragen (Bearbeitungen nach Skizze oder Ausschnitt)
+_STIL_INNEN = SATZ["szene"]      # Innenräume: Papierbühne
+_STIL_AUSSEN = SATZ["aussen"]    # Übersicht, Straße, Außenräume: nur das Druckbild
 
 # ---------------------------------------------------------------- Ziele: Art und Größe im Export
 # Art: "hintergrund" (1600 × 900) | "panorama" (Höhe 900) | "sprite" (auf Umriss zugeschnitten) | "textur"
@@ -137,9 +148,9 @@ _add("sonnenwiese-1", Bild(
     "animals, no buildings.", kamera="hof-objekt", transparent=True, seeds=[1, 2, 3]))
 _add("sonnenwiese-2", Bild(
     "hof/sonnenwiese-2", "Upgrade this meadow to a larger, nicer version: the same fenced sunny meadow from the same "
-    "viewpoint, with the same lighting and painting style, but bigger, with an open wooden shelter with a shingle "
-    "roof at the back corner, two flat sun-warmed rocks, a little pond and flower beds along the fence. Lots of "
-    "free open grass inside. No animals.", transparent=True, referenzen=["@hof/sonnenwiese-1"], seeds=[1, 2, 3],
+    "viewpoint, but bigger, with an open wooden shelter with a shingle roof at the back corner, two flat sun-warmed "
+    "rocks, a little pond and flower beds along the fence. Lots of free open grass inside. No animals. " + VERWEIS,
+    transparent=True, referenzen=["@hof/sonnenwiese-1"], seeds=[1, 2, 3],
    ))
 _add("tor", Bild(
     "hof/tor", "A rustic wooden estate gate: two sturdy timber posts with a crossbeam and a small shingled roof on "
@@ -189,13 +200,12 @@ _add("stall-3-acht", Bild(
 
 # Fassung 1 lieferte sechs statt acht Bögen – v2 über eine Blockout-Skizze mit acht Boxen (skizzen.py)
 _add("stall-3-acht-skizze", Bild(
-    "stall/stall-3-acht", "Turn this rough blockout sketch into a detailed painting with exactly the same layout and "
+    "stall/stall-3-acht", "Turn this rough blockout sketch into a detailed drawing with exactly the same layout and "
     "proportions: a wide panoramic view of the interior of a grand stone dragon stable hall with eight open-fronted "
     "stalls side by side under round stone arches, pale dressed stone pillars between them with blue banners, low "
     "polished oak half-doors with brass fittings at the sides of each opening, clean golden straw on the floor of "
     "each stall, a brass lantern hanging in each arch, and a wide flagstone aisle in front. The stalls are "
-    "completely empty: no animals, no troughs. Hand-painted 2D game art in a warm storybook illustration style "
-    "with soft painterly shading and warm light.", breite=3328, hoehe=928, referenzen=["skizze-stall-acht"],
+    "completely empty: no animals, no troughs. " + _STIL_INNEN, breite=3328, hoehe=928, referenzen=["skizze-stall-acht"],
     seeds=[1, 2, 3], diff_max=999))
 _BOX_LEER = ("The box is completely empty: no animals, no trough, no buckets, no tools, nothing on the shelf.")
 _add("box-1", Bild(
@@ -215,22 +225,20 @@ _add("box-1-v2", Bild(
     seeds=[1, 2, 3]))
 # v3: Komposition über ein Referenzbild erzwingen – (a) Ausschnitt der mittleren Box aus dem Stall der jeweiligen
 # Stufe, schärfer und ausführlicher nachgemalt (gleiche Box wie im Stall); (b) Blockout-Skizze einer breiten Box
-_BOX_NAH = ("This image is a blurry enlarged crop of a painting that shows one stall of a dragon stable. Repaint it "
-            "as a sharp, richly detailed close-up painting with exactly the same composition, viewpoint, materials "
-            "and warm lighting: the single open-fronted stable box in the middle fills most of the picture, with "
-            "clean golden straw on its floor. The box is completely empty: no animals, no trough, no buckets. "
-            "Hand-painted 2D game art in a warm storybook illustration style.")
+_BOX_NAH = ("This image is a blurry enlarged crop of a picture that shows one stall of a dragon stable. Redraw it "
+            "as a sharp, richly detailed close-up with exactly the same composition, viewpoint and materials: the "
+            "single open-fronted stable box in the middle fills most of the picture, with clean golden straw on its "
+            "floor. The box is completely empty: no animals, no trough, no buckets. " + _STIL_INNEN)
 for _s, _box in ((1, "stall/stall-1:440,262,1144,658"), (2, "stall/stall-2:456,262,1160,658"),
                  (3, "stall/stall-3:1000,400,1606,741")):
     _add(f"box-{_s}-nah", Bild(f"box/box-{_s}", _BOX_NAH, **BREIT, referenzen=[f"ausschnitt:{_box}"], geaendert_min=0,
                                seeds=[1, 2, 3], diff_max=40))
 _add("box-1-skizze", Bild(
-    "box/box-1", "Turn this rough blockout sketch into a detailed painting with exactly the same layout and "
+    "box/box-1", "Turn this rough blockout sketch into a detailed drawing with exactly the same layout and "
     "proportions: the interior of one wide wooden dragon stable box seen from the aisle through its open front, a "
     "back wall of rough horizontal planks with a small window letting in warm light and a wooden hay rack, plank "
     "side walls, heavy wooden posts at the left and right edges and a beam across the top, a short empty shelf on "
-    "the left wall, clean golden straw covering the floor. " + _BOX_LEER + " Hand-painted 2D game art in a warm "
-    "storybook illustration style with soft painterly shading, lit by warm light from the window.",
+    "the left wall, clean golden straw covering the floor. " + _BOX_LEER + " " + _STIL_INNEN,
     **BREIT, referenzen=["skizze-box"], seeds=[1, 2, 3], diff_max=999))
 _add("box-2", Bild(
     "box/box-2", AUSBAU_INNEN.format(
@@ -441,15 +449,14 @@ _ZIELE_APP = {"bruthaus/app-bruthaus-1": "hintergrund", "bruthaus/app-bruthaus-2
               "bruthaus/app-bruthaus-3": "hintergrund"}
 for _z, _a in _ZIELE_APP.items():
     ZIELE[_z] = (_a, 0)
-_APP_BRUT = ("Turn this rough placeholder sketch into a detailed painting with exactly the same layout, proportions and "
+_APP_BRUT = ("Turn this rough placeholder sketch into a detailed drawing with exactly the same layout, proportions and "
              "camera: the interior of {wie}. Keep every piece of furniture where the sketch puts it: a low empty wall "
              "shelf on the left wall, a wide shallow stone fire basin standing on the floor in front of the middle of "
              "the back wall with only a bed of dark glowing embers in it and no flames, a plain empty stretch of wall "
              "above and to the right of the basin, a sturdy wooden crate filled with clean straw at the front left, "
              "and a small wooden lectern at the front right with a closed leather-bound book lying on it. The floor is "
              "covered with clean golden straw and is completely empty: no nests, no eggs, no animals. Remove all text "
-             "labels, the label box in the top left corner and all dashed outlines. Hand-painted 2D game art in a warm "
-             "storybook illustration style with soft painterly shading and warm firelight.")
+             "labels, the label box in the top left corner and all dashed outlines. " + _STIL_INNEN)
 for _s, _wie in ((1, "a small, rustic wooden hatchery shed with walls of vertical rough timber planks and dark wooden "
                      "posts"),
                  (2, "a well-built hatchery with red brick walls, sturdy wooden posts and a beamed ceiling"),
@@ -501,32 +508,32 @@ ZIELE.update({f"kontor/ausblick-{j}": ("hintergrund-klein", 0) for j in ("fruehl
 _add("ausblick-sommer", Bild("kontor/ausblick-sommer", "The view through a window onto a gentle green valley with a "
                              "meadow, a few trees and rolling hills under a blue summer sky with small clouds. Only the "
                              "landscape, no window frame, filling the whole image.", breite=768, hoehe=1024,
-                             seeds=[1, 2]))
+                             seeds=[1, 2], satz="aussen"))
 for _j, _wie in (("fruehling", "early spring: fresh light-green grass and blossoming white and pink fruit trees"),
                  ("herbst", "autumn: golden and red foliage, yellowed grass, a hazy sky"),
                  ("winter", "deep winter: everything covered in snow, bare trees, a pale winter sky")):
     _add(f"ausblick-{_j}", Bild(f"kontor/ausblick-{_j}", f"Turn this landscape into {_wie}. Keep exactly the same "
-                                "composition, hills and trees. Same painting style.", breite=768, hoehe=1024,
+                                "composition, hills and trees. " + VERWEIS, breite=768, hoehe=1024,
                                 referenzen=["@kontor/ausblick-sommer"], seeds=[1, 2]))
 # v2: „view through a window“ malte einen Fensterrahmen mit – nur die Landschaft. Auch v2 taugt nicht (das Modell
 # setzte eine Figur hinein); verwendet wird stattdessen ein Ausschnitt der Übersicht je Jahreszeit (app_liefern.py),
 # der ist von selbst deckungsgleich und passt zum Gestüt.
-_add("ausblick-sommer-v2", Bild("kontor/ausblick-sommer", "A painted landscape filling the whole image edge to edge: a "
+_add("ausblick-sommer-v2", Bild("kontor/ausblick-sommer", "A landscape filling the whole image edge to edge: a "
                                 "gentle green valley with a meadow, a few round trees and rolling hills under a blue "
                                 "summer sky with small white clouds. No window, no frame, no border, no buildings.",
-                                breite=768, hoehe=1024, seeds=[1, 2]))
+                                breite=768, hoehe=1024, seeds=[1, 2], satz="aussen"))
 
 # ================================================================ Nachbesserung nach dem Feedback (2026-11-07)
 # Drachen sind die Hauptdarsteller: Ställe mit Boxen, in die der größte Drache passt (layout.py, Blockout-Skizzen
 # skizze-stall-breit-<stufe>), der Händlerhof als Nahraum beim Drachenhändler, gemalte Wert-Requisiten (Aushänge,
 # Schiefertafel, Flammen, Abreißkalender).
-_STIL_SKIZZE = ("Hand-painted 2D game art in a warm storybook illustration style with soft painterly shading and crisp "
-                "detail, warm light from the left, rich but gentle colours, like a painted scene from a 1990s fantasy "
-                "management game.")
-_SKIZZE = "Turn this rough blockout sketch into a detailed painting with exactly the same layout and proportions: "
-_SKIZZE_STIL = ("Image 1 is a rough blockout sketch of the layout, image 2 shows the stable whose style, materials, "
-                "colours and details must be kept. Paint the stable of image 2 with exactly the layout and proportions "
-                "of the sketch in image 1: ")
+# Stil-Satz am Schluss der Skizzen-Bearbeitungen: Innenräume (Ställe) _STIL_INNEN, Außenräume (Händlerhof) _STIL_AUSSEN.
+# „Vorbild“-Einträge nehmen als Bild 2 einen vorhandenen Raum für Materialien und Farben; im neuen Stil muss dieses
+# Bild selbst schon umgezeichnet sein, sonst kehrt der alte Malstil zurück.
+_SKIZZE = "Turn this rough blockout sketch into a detailed drawing with exactly the same layout and proportions: "
+_SKIZZE_STIL = ("Image 1 is a rough blockout sketch of the layout, image 2 shows the stable whose materials, colours "
+                "and details must be kept. Draw the stable of image 2 with exactly the layout and proportions of the "
+                "sketch in image 1: ")
 _STALL_LEER = "The stalls are completely empty: no animals, no troughs, no buckets, no people."
 _STALL_BREIT = {
     1: ("a wide panoramic view of the interior of a simple wooden dragon stable. Along the back wall three very wide "
@@ -554,16 +561,16 @@ for _s, _text in _STALL_BREIT.items():
     ZIELE[_ziel] = ("panorama", 0)
     _t = _text.format(n="eight")
     _groesse = {1: 3024, 2: 4656, 3: 7104}[_s]
-    _add(f"stall-breit-{_s}", Bild(_ziel, _SKIZZE + _t + " " + _STALL_LEER + " " + _STIL_SKIZZE, breite=_groesse,
+    _add(f"stall-breit-{_s}", Bild(_ziel, _SKIZZE + _t + " " + _STALL_LEER + " " + _STIL_INNEN, breite=_groesse,
                                    hoehe=928, referenzen=[f"skizze-stall-breit-{_s}"], seeds=[1, 2], diff_max=999))
-    _add(f"stall-breit-{_s}-vorbild", Bild(_ziel, _SKIZZE_STIL + _t + " " + _STALL_LEER + " " + _STIL_SKIZZE,
+    _add(f"stall-breit-{_s}-vorbild", Bild(_ziel, _SKIZZE_STIL + _t + " " + _STALL_LEER + " " + _STIL_INNEN,
                                            breite=_groesse, hoehe=928,
                                            referenzen=[f"skizze-stall-breit-{_s}", _STALL_VORBILD[_s]], seeds=[1, 2],
                                            diff_max=999))
 # Steinstall in zwei Hälften (je vier Boxen mit beiden Stirnwänden), zusammengesetzt am mittleren Pfeiler
 ZIELE["stall/stall-breit-3-haelfte"] = ("panorama", 0)
 _add("stall-breit-3-haelfte", Bild("stall/stall-breit-3-haelfte", _SKIZZE + _STALL_BREIT[3].format(n="four") + " " +
-                                   _STALL_LEER + " " + _STIL_SKIZZE, breite=3840, hoehe=928,
+                                   _STALL_LEER + " " + _STIL_INNEN, breite=3840, hoehe=928,
                                    referenzen=["skizze-stall-breit-3-haelfte"], seeds=[1, 2, 3], diff_max=999))
 
 ZIELE["haendlerhof/haendlerhof"] = ("panorama", 0)
@@ -573,12 +580,12 @@ _HOF_TEXT = ("the sales paddock of a dragon dealer at the edge of a small mediev
              "a wide sandy paddock with trampled straw; behind the fence a green meadow, leafy trees and a few "
              "half-timbered houses; a hay bale and a wooden water trough stand at the fence on the right. The sandy "
              "ground in front is wide, open and completely empty: no animals, no people. ")
-_add("haendlerhof", Bild("haendlerhof/haendlerhof", _SKIZZE + _HOF_TEXT + _STIL_SKIZZE, breite=2560, hoehe=928,
+_add("haendlerhof", Bild("haendlerhof/haendlerhof", _SKIZZE + _HOF_TEXT + _STIL_AUSSEN, breite=2560, hoehe=928,
                          referenzen=["skizze-haendlerhof"], seeds=[1, 2, 3], diff_max=999))
 _add("haendlerhof-vorbild", Bild(
     "haendlerhof/haendlerhof", "Image 1 is a rough blockout sketch of the layout, image 2 shows the market square of "
-    "the same town with the red barn of the dragon dealer on the left; keep its painting style, light and the look of "
-    "the barn. Paint with exactly the layout and proportions of the sketch in image 1: " + _HOF_TEXT + _STIL_SKIZZE,
+    "the same town with the red barn of the dragon dealer on the left; keep the look of the barn. Draw with exactly the "
+    "layout and proportions of the sketch in image 1: " + _HOF_TEXT + _STIL_AUSSEN,
     breite=2560, hoehe=928, referenzen=["skizze-haendlerhof", "markt-ohne-schrift-s1"], seeds=[1, 2], diff_max=999))
 
 # Aushänge am Anschlagbrett (Text setzt die App in einer passenden Schrift auf die leere Fläche)
@@ -638,7 +645,7 @@ _add("stall-breit-3-offen", Bild(
     "completely open, without any doors or gates. Pale dressed stone pillars with a stone plinth stand between the "
     "stalls, each with a blue banner with a golden emblem, a brass lantern hangs at the top of each arch, dark stone "
     "back walls inside the stalls and clean golden straw on their floors, and a wide flagstone aisle in front. " +
-    _STALL_LEER + " " + _STIL_SKIZZE, breite=3840, hoehe=928, referenzen=["skizze-stall-breit-3-offen"],
+    _STALL_LEER + " " + _STIL_INNEN, breite=3840, hoehe=928, referenzen=["skizze-stall-breit-3-offen"],
     seeds=[1, 2, 3, 4], diff_max=999))
 
 # Anschlagbrett der Stadt leer malen (die App hängt gemalte Aushänge darauf): Bearbeitung eines Ausschnitts des Markts,
@@ -647,7 +654,7 @@ ZIELE["stadt/brett-leer"] = ("ausschnitt", 0)
 _add("stadt-brett-leer", Bild(
     "stadt/brett-leer", "Remove all the papers, notes and the small map from the wooden notice board, so that its "
     "panel is completely empty: plain weathered wooden planks. Keep everything else exactly the same: the frame, the "
-    "posts, the background, the light and the painting style.", breite=1664, hoehe=928,
+    "posts and the background. " + VERWEIS, breite=1664, hoehe=928,
     referenzen=["ausschnitt:stadt/markt:1480,450,1880,675"], seeds=[1, 2, 3], geaendert_min=0.003, diff_max=40))
 
 # Boxansicht im Bruthaus (Schlüpfling im Nest) und auf der Sonnenwiese (Ruheständler): Bearbeitung der Stall-Box, damit
@@ -659,22 +666,22 @@ _add("box-nest", Bild(
     "and layout, the same small window, the same short shelf on the left wall and the same hay rack. The plank walls "
     "become warm red brick walls with dark timber posts, the floor is covered with thick soft golden straw and a few "
     "loose feathers, and a warm orange glow falls in from the left as from a fire just outside the picture. Completely "
-    "empty: no nest, no eggs, no animals, no people. Same painting style.", **BREIT, referenzen=["@box/box-1"],
+    "empty: no nest, no eggs, no animals, no people. " + VERWEIS, **BREIT, referenzen=["@box/box-1"],
     seeds=[1, 2, 3]))
 _add("box-wiese", Bild(
     "box/box-wiese", "Turn this stable box into an open wooden field shelter on a sunny meadow where old dragons rest: "
     "exactly the same composition, viewpoint and layout, the same plank back wall with the small window, the same short "
     "shelf on the left wall and the same hay rack, but the shelter is open to the front and the sides show the bright "
     "summer meadow outside, the floor is green grass with clover, daisies and a few wildflowers, a flat sun-warmed rock "
-    "lies at the back right, and bright warm sunlight falls in. Completely empty: no animals, no people. Same painting "
-    "style.", **BREIT, referenzen=["@box/box-1"], seeds=[1, 2, 3]))
+    "lies at the back right, and bright warm sunlight falls in. Completely empty: no animals, no people. " + VERWEIS,
+    **BREIT, referenzen=["@box/box-1"], seeds=[1, 2, 3]))
 # v2: Fassung 1 malte ein offenes Feuer auf das Stroh in der Ecke – nur warmes Licht, kein Feuer im Bild
 _add("box-nest-v2", Bild(
     "box/box-nest", "Turn this stable box into a cosy nook of a dragon hatchery: exactly the same composition, viewpoint "
     "and layout, the same small window, the same short shelf on the left wall and the same hay rack. The plank walls "
     "become warm red brick walls with dark timber posts, the floor is covered with thick soft golden straw and a few "
     "loose feathers, and the whole room is bathed in a warm orange evening light. No fire, no flames, no lamps. "
-    "Completely empty: no nest, no eggs, no animals, no people. Same painting style.", **BREIT,
+    "Completely empty: no nest, no eggs, no animals, no people. " + VERWEIS, **BREIT,
     referenzen=["@box/box-1"], seeds=[1, 2, 3]))
 
 # ================================================================ Stall von vorn und Drachenmaß (2026-11-08)
@@ -713,10 +720,10 @@ _FRONT_GROESSE = {1: 1648, 2: 2576, 3: 3920}
 for _s, _text in _STALL_FRONT.items():
     _ziel = f"stall/stall-front-{_s}"
     ZIELE[_ziel] = ("panorama", 0)
-    _add(f"stall-front-{_s}", Bild(_ziel, _SKIZZE + _text + " " + _FRONT_LEER + " " + _STIL_SKIZZE,
+    _add(f"stall-front-{_s}", Bild(_ziel, _SKIZZE + _text + " " + _FRONT_LEER + " " + _STIL_INNEN,
                                    breite=_FRONT_GROESSE[_s], hoehe=928, referenzen=[f"skizze-stall-front-{_s}"],
                                    seeds=[1, 2], diff_max=999))
-    _add(f"stall-front-{_s}-vorbild", Bild(_ziel, _SKIZZE_STIL + _text + " " + _FRONT_LEER + " " + _STIL_SKIZZE,
+    _add(f"stall-front-{_s}-vorbild", Bild(_ziel, _SKIZZE_STIL + _text + " " + _FRONT_LEER + " " + _STIL_INNEN,
                                            breite=_FRONT_GROESSE[_s], hoehe=928,
                                            referenzen=[f"skizze-stall-front-{_s}", _FRONT_VORBILD[_s]], seeds=[1, 2],
                                            diff_max=999))
@@ -771,13 +778,13 @@ _HOF_DRACHENMASS = ("the sales paddock of a dragon dealer at the edge of a small
 ZIELE["haendlerhof/haendlerhof-drachenmass"] = ("panorama", 0)
 _add("haendlerhof-drachenmass", Bild(
     "haendlerhof/haendlerhof-drachenmass", "Image 1 is a rough blockout sketch of the layout, image 2 shows the same "
-    "paddock of the dragon dealer; keep its painting style, light, colours and the look of the barn, the fence and the "
-    "trees. Paint with exactly the layout and proportions of the sketch in image 1: " + _HOF_DRACHENMASS + _STIL_SKIZZE,
+    "paddock of the dragon dealer; keep the colours and the look of the barn, the fence and the trees. Draw with "
+    "exactly the layout and proportions of the sketch in image 1: " + _HOF_DRACHENMASS + _STIL_AUSSEN,
     breite=2688, hoehe=928, referenzen=["skizze-haendlerhof-drachenmass", "@haendlerhof/haendlerhof"], seeds=[1, 2, 3],
     diff_max=999))
 # v2 nur nach der Skizze: Mit dem bisherigen Händlerhof als Stilvorbild malte das Modell wieder die kleine Scheune
 _add("haendlerhof-drachenmass-skizze", Bild(
     "haendlerhof/haendlerhof-drachenmass", _SKIZZE + _HOF_DRACHENMASS + "The barn is enormous: its gateway is about "
     "twice as tall as a man and as wide as a small house, the barn wall rises up to the top edge of the picture. "
-    + _STIL_SKIZZE, breite=2688, hoehe=928, referenzen=["skizze-haendlerhof-drachenmass"], seeds=[1, 2, 3],
+    + _STIL_AUSSEN, breite=2688, hoehe=928, referenzen=["skizze-haendlerhof-drachenmass"], seeds=[1, 2, 3],
     diff_max=999))

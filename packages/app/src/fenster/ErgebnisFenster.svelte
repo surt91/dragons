@@ -34,11 +34,13 @@
   });
   const ergebnisse = $derived(s.wettbewerb.ergebnisse.filter((e) => e.festtag === festtagId).sort((a, b) => (a.fuehrung === 'selbst' ? -1 : 0) - (b.fuehrung === 'selbst' ? -1 : 0)));
   const sieg = $derived(ergebnisse.some((e) => e.platz === 1));
+  /** Wie der Betreff der Siegerurkunde im Kern: „Siegerurkunde für <Rufname>“. */
+  const sieger = $derived(ergebnisse.filter((e) => e.platz === 1).map((e) => (s.drachen[e.drachenId] ? kurzname(s.drachen[e.drachenId]!) : e.drachenId)).join(' und '));
   const anteil = (k: KorridorAnzeige, x: number) => Math.max(0, Math.min(1, (x - k.min) / Math.max(0.1, k.max - k.min)));
   const PLATZ = ['Gold', 'Silber', 'Bronze'];
 </script>
 
-<Fenster art="brief" breite="breit" titel={sieg ? `Urkunde: ${name}` : `Ergebnisse: ${name}`} onschliessen={schliessen}>
+<Fenster breite="breit" titel={sieg ? `Siegerurkunde für ${sieger}` : `Ergebnisse: ${name}`} untertitel={sieg ? name : undefined} onschliessen={schliessen}>
   {#if ergebnisse.length === 0}
     <p>Noch keine Ergebnisse an diesem Festtag.</p>
   {/if}
@@ -109,12 +111,14 @@
     display: grid;
     gap: 0.35rem;
     padding: 0.6rem 0.8rem;
-    border-radius: 6px;
-    border: 1px solid rgb(110 80 40 / 0.25);
-    background: rgb(255 250 238 / 0.35);
+    border-radius: 0;
+    border: 0;
+    background: rgb(255 251 238 / 0.85);
+    box-shadow: 0 0 0 1px rgb(110 80 40 / 0.4), 0 1px 2px rgb(40 25 10 / 0.25);
   }
+  /* selbst geführter Start: rote Doppellinie wie die gewählte Karte */
   .start.selbst {
-    border: 2px solid var(--gold);
+    box-shadow: 0 0 0 3px var(--rote-tinte), 0 0 0 4.5px #fffdf6, 0 0 0 5.5px var(--rote-tinte);
   }
   .start p {
     margin: 0;
@@ -140,12 +144,12 @@
     font-family: var(--schrift-text);
     font-weight: 700;
     font-size: 0.85rem;
-    color: #2a1604;
-    box-shadow: 0 0 0 2px rgb(60 40 10 / 0.5);
+    color: var(--tinte);
   }
-  .m1 { background: radial-gradient(circle at 35% 30%, #fff3b0, #d4a32a 60%, #8a6210); }
-  .m2 { background: radial-gradient(circle at 35% 30%, #ffffff, #b8bcc4 60%, #6e727a); }
-  .m3 { background: radial-gradient(circle at 35% 30%, #f6c79a, #b8733a 60%, #6e3e18); }
+  /* Medaillen: flache Lasur mit Tintenrand */
+  .m1 { background: radial-gradient(circle at 40% 35%, #f6e2a0, #e2bc58); box-shadow: inset 0 0 0 1.2px #6e5010; }
+  .m2 { background: radial-gradient(circle at 40% 35%, #f4f2ec, #c9c8c2); box-shadow: inset 0 0 0 1.2px #5e6064; }
+  .m3 { background: radial-gradient(circle at 40% 35%, #f2d2b2, #d29a6a); box-shadow: inset 0 0 0 1.2px #6e4420; }
   .meister {
     font-weight: 700;
     color: var(--glut-tief);
@@ -154,9 +158,9 @@
     position: relative;
     height: 0.9rem;
     margin: 0.3rem 0 0.5rem;
-    border-radius: 999px;
-    border: 1px solid rgb(90 62 30 / 0.45);
-    background: linear-gradient(90deg, #e9d3a8, #f3e6c8 50%, #e9d3a8);
+    border-radius: 0;
+    border: 1px solid rgb(42 31 22 / 0.55);
+    background: repeating-linear-gradient(58deg, rgb(52 30 12 / 0.35) 0 1px, transparent 1px 5px), rgb(255 252 240 / 0.7);
   }
   .marke {
     position: absolute;
@@ -164,12 +168,12 @@
     width: 1.1rem;
     height: 1.1rem;
     transform: translate(-50%, -50%) rotate(45deg);
-    background: var(--glut);
+    background: var(--rote-tinte);
     border: 2px solid var(--papier-hell);
-    border-radius: 3px;
+    border-radius: 1px;
   }
   summary {
-    cursor: pointer;
+    cursor: var(--zeiger-benutzen);
   }
   tr.eigen {
     background: var(--moos-hauch);

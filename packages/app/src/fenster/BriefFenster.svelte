@@ -5,13 +5,20 @@
   gezeichneten Schlüpfling (`schlupfbriefInfo`), den Halter und was bekannt ist, und bieten das Eintragen ins
   Zuchtbuch an (bei vollem Buch mit dem Eintrag, der weicht). Briefe über ein Tier (Erfolg beim Halter, Abschied,
   Verband) zeigen es ebenfalls. Bindungsmomente zeigt ein eigenes Fenster.
+
+  Papier nach dem Ton des Briefs (`briefTon`, design/oberflaeche/texte-und-hilfen.md): Amtliche Briefe des Verbands
+  stehen auf förmlichem Briefpapier mit gedrucktem Kopf (Siegel, Absender in Kapitälchen, Datum), Alltagspost auf
+  schlichtem Pergament ohne Kopf, Urkunden und Ehrungen auf dem Urkundenblatt. Hinweise der Oberfläche im Duzton
+  („Was du über … weißt“) liegen bei amtlichen Briefen als eigener Zettel neben dem Blatt, nicht im Brief.
 -->
 <script lang="ts">
   import {
-    type Brief, type LocusId, type SchlupfbriefInfo, markiereGelesen, schlupfbriefInfo, sichtbareInfo, stallDrachen, ungelesenePost,
+    type Brief, type LocusId, type SchlupfbriefInfo, briefTon, markiereGelesen, schlupfbriefInfo, sichtbareInfo, stallDrachen, ungelesenePost,
   } from '@drachen/kern';
   import { untrack } from 'svelte';
   import Urkunde from '../lib/komponenten/Urkunde.svelte';
+  import Siegel from '../lib/komponenten/Siegel.svelte';
+  import { kapKlasse } from '../lib/komponenten/kapitaelchen.ts';
   import Fenster from './Fenster.svelte';
   import Piktogramm from '../lib/komponenten/Piktogramm.svelte';
   import Info from '../lib/komponenten/Info.svelte';
@@ -66,12 +73,20 @@
   const tierBild = $derived(!schlupf && drache && brief && ['halterbrief', 'abschied', 'verband', 'urkunde'].includes(brief.art) ? drache : undefined);
   /** Urkunden und Ehrungen stehen als Urkundenblatt mit Rahmen, Überschrift und Siegel im Brief. */
   const urkunde = $derived(brief?.art === 'urkunde' || brief?.art === 'ehrung');
+  /** Amtliche Post außer Urkunden: förmliches Briefpapier mit Kopf. */
+  const amtlich = $derived(!!brief && briefTon(brief) === 'amtlich' && !urkunde);
   /** Lebt als Halter-Tier: im Zuchtbuch nachschlagen. */
   const inDerLinie = $derived(drache && drache.status !== 'verkauft' && drache.status !== 'fremd' ? drache : undefined);
 </script>
 
 {#if brief}
-  <Fenster art="brief" titel={brief.betreff} onschliessen={schliessen}>
+  <Fenster art="pergament" klasse={amtlich ? 'amtlich' : urkunde ? 'urkundenblatt' : 'alltag'} titel={brief.betreff} untertitel={amtlich ? datumText(brief.woche) : undefined} onschliessen={schliessen}>
+    {#snippet briefkopf()}
+      {#if amtlich}
+        <Siegel groesse="3.2rem" baender={false} />
+        <span class="absender-kopf {kapKlasse(brief.absender)}">{brief.absender}</span>
+      {/if}
+    {/snippet}
     {#if urkunde}
       <Urkunde titel={brief.art === 'ehrung' ? 'Ehrung' : 'Urkunde'} aussteller="{brief.absender} · {datumText(brief.woche)}" farbe={brief.art === 'ehrung' ? 'gold' : 'rot'}>
         {#if tierBild}
@@ -86,7 +101,7 @@
         {/each}
       </Urkunde>
     {:else}
-    <p class="kopf klein">{brief.absender} · {datumText(brief.woche)}</p>
+    {#if !amtlich}<p class="kopf klein">{brief.absender} · {datumText(brief.woche)}</p>{/if}
     {#if schlupf?.drache}
       <figure class="briefbild">
         <DrachenBild aussehen={schlupf.drache.aussehenBeimSchlupf} alt="{schlupf.drache.rufname} kurz nach dem Schlupf" groesse="klein" />
@@ -122,7 +137,7 @@
     {/if}
     {#if schlupf?.drache && bekannt}
       {@const d = schlupf.drache}
-      <section class="bekannt">
+      <section class="bekannt" class:beilage={amtlich}>
         <h3><Piktogramm name="buch" /> Was du über {d.rufname} weißt</h3>
         <dl class="steckbrief klein">
           {#if schlupf.halter}<dt>Halter<Info von="halter" /></dt><dd><strong>{schlupf.halter.name}</strong> in {schlupf.halter.ort} – {schlupf.halter.profil}</dd>{/if}
@@ -140,7 +155,7 @@
       </section>
     {/if}
     {#if (brief.art === 'zeitraum' || brief.art === 'wochenbrief') && unbenannt.length > 0}
-      <p class="namen"><Piktogramm name="ei" /> {unbenannt.length === 1 ? 'Ein Jungtier wartet' : `${unbenannt.length} Jungtiere warten`} auf einen Namen.</p>
+      <p class="namen" class:beilage={amtlich}><Piktogramm name="ei" /> {unbenannt.length === 1 ? 'Ein Jungtier wartet' : `${unbenannt.length} Jungtiere warten`} auf einen Namen.</p>
     {/if}
     {#snippet fuss()}
       {#if inDerLinie && (schlupf?.drache || tierBild)}
@@ -237,13 +252,23 @@
     font-size: var(--groesse-klein);
     text-align: center;
   }
+  /* Hinweise der Oberfläche (Duzton) als eigener Zettel neben dem Brief, nicht im Brieftext */
   .bekannt {
     clear: both;
-    margin-top: 0.8rem;
-    padding: 0.6rem 0.8rem;
-    border-radius: 6px;
-    background: rgb(236 220 185 / 0.45);
+    margin-top: 1rem;
+    padding: 0.6rem 0.9rem;
+    background: #fff9e6 var(--koernung);
+    border-left: 3px double var(--rand-rot);
+    box-shadow: 0 1px 2px rgb(40 25 10 / 0.35), 0 4px 10px rgb(40 25 10 / 0.18);
     font-family: var(--schrift-text);
+    transform: rotate(0.3deg);
+  }
+  .namen.beilage {
+    margin-top: 1rem;
+    padding: 0.5rem 0.9rem;
+    background: #fff9e6 var(--koernung);
+    border-left: 3px double var(--rand-rot);
+    box-shadow: 0 1px 2px rgb(40 25 10 / 0.35);
   }
   .bekannt h3 {
     display: flex;

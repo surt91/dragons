@@ -1,0 +1,239 @@
+/**
+ * Prüfung der Oberfläche im Stil „Zuchtbuch“ (Arbeitspaket 6) im echten Browser: öffnet jedes Fenster der App in
+ * einem Vorführstand, nimmt es normal und mit großer Schrift auf und prüft dabei
+ *
+ * - D, Lineatur: Keine Linie (waagrechter Rand bis 3 px, z. B. Zeilenlinien von Listen, Tabellen, Kopf und Fuß) läuft
+ *   durch Schrift. Gemessen wird jede Linie gegen die Zeilenkästen aller Texte, die nicht im Element der Linie selbst
+ *   stehen; dazu darf es keine wiederholte Lineatur als Hintergrundbild geben.
+ * - E, Mauszeiger: Jedes sichtbare Element der Fensterschicht und der Leiste hat einen Zeiger im Stil (`cursor` mit
+ *   `url(…)`), auch gesperrte Knöpfe und Textfelder. Kein Systemzeiger.
+ * - Kontrast: schreibt Lage, Farbe und Deckkraft jeder sichtbaren Textzeile und ein Bild des Grundes ohne Schrift;
+ *   `werkzeuge/kontrast.py` rechnet daraus den Kontrast nach WCAG.
+ *
+ * Aufruf (im Wurzelverzeichnis):
+ *   npx vite build packages/app --outDir /tmp/dg-ap6-dist   (oder ein anderer Ordner, siehe AUSGABE)
+ *   node packages/app/werkzeuge/oberflaeche.mjs [--nur <name,…>] [--ohne-gross] [--ohne-kontrast]
+ *   python3 -I packages/app/werkzeuge/kontrast.py
+ * Bilder: packages/app/screenshots/papiertheater/oberflaeche/<name>.jpg und <name>-gross.jpg; Prüfbericht
+ * pruefung.json daneben. Umgebung: AUSGABE (gebaute App, Standard /tmp/dg-ap6-dist), PORT (Standard 4241).
+ */
+import { spawn } from 'node:child_process';
+import { mkdirSync, writeFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { starteBrowser } from './cdp.mjs';
+
+const app = join(dirname(fileURLToPath(import.meta.url)), '..');
+const ziel = join(app, 'screenshots', 'papiertheater', 'oberflaeche');
+const roh = '/tmp/dg-ap6-pruefung';
+mkdirSync(ziel, { recursive: true });
+mkdirSync(roh, { recursive: true });
+const ausgabe = process.env.AUSGABE ?? '/tmp/dg-ap6-dist';
+const port = Number(process.env.PORT ?? 4241);
+const argumente = process.argv.slice(2);
+const nur = argumente.includes('--nur') ? argumente[argumente.indexOf('--nur') + 1].split(',') : null;
+const mitGross = !argumente.includes('--ohne-gross');
+const mitKontrast = !argumente.includes('--ohne-kontrast');
+
+/** Name → Adresse (Vorführstand und Fenster wie in werkzeuge/aufnehmen.sh). */
+const FENSTER = [
+  ['01-einstieg', '?demo=start#/hof?fenster=einstieg'],
+  ['02-steckbrief', '?demo=ausgebaut#/box/D3?fenster=steckbrief:D3'],
+  ['03-steckbrief-lebensbuch', '?demo=ausgebaut#/box/D3?fenster=steckbrief:D3:lebensbuch'],
+  ['04-steckbrief-gene', '?demo=ausgebaut#/box/D3?fenster=steckbrief:D3:gene'],
+  ['05-steckbrief-abstammung', '?demo=ausgebaut#/box/D3?fenster=steckbrief:D3:abstammung'],
+  ['06-zuwendung', '?demo=ausgebaut#/box/D3?fenster=zuwendung:D3'],
+  ['07-name', '?demo=ausgebaut#/box/D3?fenster=name:D3'],
+  ['08-futterplan', '?demo=ausgebaut#/stall?fenster=futterplan:D3'],
+  ['09-futterplaene', '?demo=ausgebaut#/stall?fenster=plaene'],
+  ['10-plan-der-jahreszeit', '?demo=start#/hof?fenster=jahreszeit'],
+  ['11-halt', '?demo=schlupf#/bruthaus?fenster=halt'],
+  ['12-rueckfrage-weiter', '?demo=start#/hof?fenster=weiterFragen'],
+  ['13-ausflug', '?demo=ausgebaut#/box/D3?fenster=ausflug:D3'],
+  ['14-technik', '?demo=ausgebaut#/box/D3?fenster=technik:D3'],
+  ['15-bindungsmoment', '?demo=ausgebaut#/kontor?fenster=bindungsmoment:erster'],
+  ['16-kinderstube', '?demo=kinderstube#/bruthaus?fenster=kinderstube'],
+  ['17-standardtafel', '?demo=ausgebaut#/kontor?fenster=standardtafel:funkendrache:D3'],
+  ['18-jahreswertung', '?demo=ausgebaut#/kontor?fenster=jahreswertung'],
+  ['19-freie-box', '?demo=ausgebaut#/stall?fenster=freieBox'],
+  ['20-ei', '?demo=zucht#/bruthaus?fenster=ei:gelege'],
+  ['21-eierkiste', '?demo=zucht#/bruthaus?fenster=eierkiste'],
+  ['22-temperatur', '?demo=ausgebaut#/bruthaus?fenster=temperatur'],
+  ['23-paarungsbuch', '?demo=zucht#/bruthaus?fenster=paarung'],
+  ['24-geraet', '?demo=zucht#/labor?fenster=geraet:musterlinse'],
+  ['25-labortafel', '?demo=zucht#/labor?fenster=geraete'],
+  ['26-zuchtbuch', '?demo=zucht#/kontor?fenster=zuchtbuch:D3'],
+  ['27-zuchtbuch-plaetze', '?demo=zucht#/kontor?fenster=zuchtbuch:eingetragen'],
+  ['28-deckkatalog', '?demo=zucht#/stadt?fenster=deckkatalog'],
+  ['29-farbschlaege', '?demo=zucht#/stadt?fenster=farbschlag'],
+  ['30-verbandshaus', '?demo=zucht#/stadt?fenster=verbandshaus'],
+  ['31-spielstaende', '?demo=zucht#/hof?fenster=spielstaende'],
+  ['32-person', '?demo=ausgebaut#/stall?fenster=person:stallbursche'],
+  ['33-gesindeboerse', '?demo=ausgebaut#/stadt?fenster=gesinde'],
+  ['34-drachenhaendlerin', '?demo=ausgebaut#/haendlerhof?fenster=haendler'],
+  ['35-feinmechaniker', '?demo=zucht#/stadt?fenster=geraetehaendler'],
+  ['36-anschlagbrett', '?demo=ausgebaut#/stadt?fenster=anschlagbrett'],
+  ['37-minispiel', '?demo=ausgebaut&test=gut&halt=4#/stadt?fenster=minispiel:erster'],
+  ['38-ergebnis', '?demo=ausgebaut#/kontor?fenster=ergebnis:letzter'],
+  ['39-post', '?demo=ausgebaut#/kontor?fenster=post'],
+  ['40-brief-bericht', '?demo=schlupf#/kontor?fenster=brief:zeitraum'],
+  ['41-brief-schlupfbrief', '?demo=zucht#/kontor?fenster=brief:schlupfbrief'],
+  ['42-brief-urkunde', '?demo=ausgebaut#/kontor?fenster=brief:urkunde'],
+  ['43b-brief-amtlich', '?demo=ausgebaut#/kontor?fenster=brief:verband'],
+  ['43c-brief-alltag-einladung', '?demo=ausgebaut#/kontor?fenster=brief:einladung'],
+  ['44-kalender', '?demo=ausgebaut#/kontor?fenster=kalender'],
+  ['45-pokalschrank', '?demo=ausgebaut&trophaeen=viele#/kontor?fenster=pokale'],
+  ['46-truhe', '?demo=ausgebaut#/kontor?fenster=finanzen'],
+  ['47-notizbuch', '?demo=zucht#/kontor?fenster=notizbuch'],
+  ['48-ahnengalerie', '?demo=zucht#/kontor?fenster=notizbuch:ahnen'],
+  ['49-sonnenwiese', '?demo=ausgebaut#/hof?fenster=sonnenwiese'],
+  ['50-menue', '?demo=ausgebaut#/hof?fenster=menue'],
+  ['51-handbuch', '?demo=ausgebaut#/kontor?fenster=handbuch:rueckdeckung'],
+  ['52-ausbau', '?demo=ausgebaut#/hof?fenster=ausbau:stall'],
+  ['53-bauplaene', '?demo=ausgebaut#/kontor?fenster=bauplaene'],
+  ['60-uebersicht', '?demo=ausgebaut#/hof'],
+  ['61-uebersicht-hotspots', '?demo=ausgebaut#/hof?hotspots'],
+  ['62-stall', '?demo=ausgebaut#/stall'],
+  ['63-box', '?demo=ausgebaut#/box/D3'],
+  // kleiner Bildschirm: Was weicht in der Leiste (1280 × 720)?
+  ['64-uebersicht-1280', '?demo=ausgebaut#/hof', [1280, 720]],
+  ['65-post-1280', '?demo=ausgebaut#/kontor?fenster=post', [1280, 720]],
+];
+
+const server = spawn('npx', ['vite', 'preview', '--host', '127.0.0.1', '--port', String(port), '--strictPort', '--outDir', ausgabe], { cwd: app, stdio: 'ignore', detached: true });
+const warte = (ms) => new Promise((ok) => setTimeout(ok, ms));
+for (let i = 0; i < 150; i++) {
+  try {
+    await fetch(`http://127.0.0.1:${port}/`);
+    break;
+  } catch {
+    await warte(100);
+  }
+}
+const b = await starteBrowser({ breite: 1600, hoehe: 900, port: 9341 });
+
+/** Im Fenster der Seite: Linien gegen Schrift, Zeiger, Textzeilen. */
+const PRUEFEN = `(() => {
+  const bereich = [document.querySelector('.fensterschicht'), document.querySelector('.leiste')].filter(Boolean);
+  const sichtbar = (el) => { const r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0 && el.checkVisibility({ visibilityProperty: true, contentVisibilityAuto: true }); };
+  const pfad = (el) => { const t = []; for (let a = el; a && t.length < 4 && a !== document.body; a = a.parentElement) t.unshift(a.tagName.toLowerCase() + (a.classList.length ? '.' + [...a.classList].slice(0, 2).join('.') : '')); return t.join(' > '); };
+  // Textzeilen
+  const texte = [];
+  for (const wurzel of bereich) {
+    const w = document.createTreeWalker(wurzel, NodeFilter.SHOW_TEXT);
+    let n;
+    while ((n = w.nextNode())) {
+      if (!n.data.trim()) continue;
+      const el = n.parentElement;
+      if (!el || el.closest('.unsichtbar, script, style, svg') || !sichtbar(el)) continue;
+      let clip = { l: 0, t: 0, r: innerWidth, b: innerHeight };
+      for (let a = el; a && a !== document.body; a = a.parentElement) {
+        const s = getComputedStyle(a);
+        if (s.overflowX !== 'visible' || s.overflowY !== 'visible') { const c = a.getBoundingClientRect(); clip = { l: Math.max(clip.l, c.left), t: Math.max(clip.t, c.top), r: Math.min(clip.r, c.right), b: Math.min(clip.b, c.bottom) }; }
+      }
+      let alpha = 1;
+      for (let a = el; a && a !== document.documentElement; a = a.parentElement) { const s = getComputedStyle(a); alpha *= +s.opacity; const m = /opacity\\(([\\d.]+)\\)/.exec(s.filter); if (m) alpha *= +m[1]; }
+      const cs = getComputedStyle(el);
+      const r = document.createRange(); r.selectNodeContents(n);
+      for (const q of r.getClientRects()) {
+        const l = Math.max(q.left, clip.l), o = Math.max(q.top, clip.t), re = Math.min(q.right, clip.r), u = Math.min(q.bottom, clip.b);
+        if (re - l < 3 || u - o < 0.8 * q.height || q.height < 6) continue;
+        const hit = document.elementFromPoint((l + re) / 2, (o + u) / 2);
+        const oben = !!hit && (hit === el || el.contains(hit) || hit.contains(el));
+        texte.push({ text: n.data.trim().slice(0, 50), x: l, y: o, b: re - l, h: u - o, farbe: cs.color, alpha, groesse: parseFloat(cs.fontSize), gewicht: +cs.fontWeight, gesperrt: !!el.closest(':disabled, [aria-disabled="true"]'), oben, el: pfad(el), _el: el });
+      }
+    }
+  }
+  // Linien: waagrechte Ränder bis 3 px mit sichtbarer Farbe, ohne Rahmenbild
+  const linien = [];
+  const lineatur = [];
+  for (const wurzel of bereich) for (const el of [wurzel, ...wurzel.querySelectorAll('*')]) {
+    if (!sichtbar(el)) continue;
+    const s = getComputedStyle(el);
+    // waagrechte Lineatur als Hintergrund: wiederholter Verlauf von oben nach unten (Schraffuren laufen schräg)
+    for (const m of s.backgroundImage.matchAll(/repeating-linear-gradient\\(([^,]+),/g)) {
+      if (/^(rgb|#|to bottom|to top|180deg|0deg|transparent)/.test(m[1].trim())) lineatur.push(pfad(el));
+    }
+    if (s.borderImageSource !== 'none') continue;
+    if (parseFloat(s.borderTopLeftRadius) > 4) continue;
+    const r = el.getBoundingClientRect();
+    // sichtbarer Ausschnitt (scrollende Vorfahren): verdeckte Linien zählen nicht
+    let clip = { l: 0, t: 0, r: innerWidth, b: innerHeight };
+    for (let a = el.parentElement; a && a !== document.body; a = a.parentElement) {
+      const sa = getComputedStyle(a);
+      if (sa.overflowX !== 'visible' || sa.overflowY !== 'visible') { const c = a.getBoundingClientRect(); clip = { l: Math.max(clip.l, c.left), t: Math.max(clip.t, c.top), r: Math.min(clip.r, c.right), b: Math.min(clip.b, c.bottom) }; }
+    }
+    for (const seite of ['Top', 'Bottom']) {
+      const breite = parseFloat(s['border' + seite + 'Width']);
+      const farbe = s['border' + seite + 'Color'];
+      if (!(breite > 0 && breite <= 3.5) || s['border' + seite + 'Style'] === 'none' || /, 0\\)$|transparent/.test(farbe)) continue;
+      const y0 = seite === 'Top' ? r.top : r.bottom - breite;
+      if (y0 + breite <= clip.t || y0 >= clip.b) continue;
+      linien.push({ el, x0: Math.max(r.left, clip.l), x1: Math.min(r.right, clip.r), y0, y1: y0 + breite, pfad: pfad(el) });
+    }
+  }
+  const verstoesse = [];
+  for (const t of texte) {
+    if (!t.oben) continue;
+    for (const li of linien) {
+      if (li.el.contains(t._el)) continue;
+      const waag = Math.min(li.x1, t.x + t.b) - Math.max(li.x0, t.x);
+      const senk = Math.min(li.y1, t.y + t.h - 2) - Math.max(li.y0, t.y + 2);
+      if (waag > 2 && senk > 0) verstoesse.push({ text: t.text, textPfad: t.el, linie: li.pfad, y: Math.round(li.y0) });
+    }
+  }
+  // Mauszeiger
+  const zeiger = [];
+  for (const wurzel of bereich) for (const el of [wurzel, ...wurzel.querySelectorAll('*')]) {
+    if (!sichtbar(el) || el.closest('svg') && el.tagName !== 'svg') continue;
+    const c = getComputedStyle(el).cursor;
+    if (!c.includes('url(')) zeiger.push({ el: pfad(el), cursor: c });
+  }
+  const fenster = [...document.querySelectorAll('.fenster')].map((f) => { const k = f.querySelector('.fenster-koerper'); const r = f.getBoundingClientRect(); return { klasse: f.className, breite: Math.round(r.width), hoehe: Math.round(r.height), koerper: k ? { sichtbar: k.clientHeight, inhalt: k.scrollHeight } : null }; });
+  return { texte: texte.filter((t) => t.oben).map(({ _el, oben, ...t }) => t), linien: linien.length, lineatur, verstoesse, zeiger, fenster, titel: document.querySelector('[data-fenstertitel]')?.textContent?.trim() ?? null };
+})()`;
+
+const OHNE_TEXT = `(() => { const s = document.createElement('style'); s.id = 'ohne-text'; s.textContent = '*,*::before,*::after{color:transparent!important;-webkit-text-fill-color:transparent!important;text-shadow:none!important;text-decoration-color:transparent!important;caret-color:transparent!important}'; document.head.append(s); })()`;
+const MIT_TEXT = `document.getElementById('ohne-text')?.remove()`;
+
+const bericht = {};
+let n = 0;
+for (const [name, adresse, groesse = [1600, 900]] of FENSTER) {
+  if (nur && !nur.some((x) => name.includes(x))) continue;
+  await b.sende('Emulation.setDeviceMetricsOverride', { width: groesse[0], height: groesse[1], deviceScaleFactor: 1, mobile: false });
+  const [suche, hash] = adresse.split('#');
+  await b.gehe(`http://127.0.0.1:${port}/${suche}&lauf=${++n}#${hash}`, 3500);
+  await b.auswerten(`document.fonts.ready.then(() => true)`);
+  // warten, bis die Drachenbilder gezeichnet sind (SwiftShader ist langsam)
+  for (let i = 0; i < 40 && (await b.auswerten(`!!document.querySelector('.drachenbild .platzhalter, .fensterschicht .platzhalter')`)); i++) await warte(250);
+  await warte(400);
+  const eintrag = {};
+  for (const gross of mitGross ? [false, true] : [false]) {
+    await b.auswerten(`document.documentElement.dataset.schrift = '${gross ? 'gross' : 'normal'}'`);
+    await warte(gross ? 700 : 150);
+    const datei = `${name}${gross ? '-gross' : ''}`;
+    await b.foto(join(ziel, `${datei}.jpg`));
+    const p = await b.auswerten(PRUEFEN);
+    if (mitKontrast) {
+      await b.auswerten(OHNE_TEXT);
+      await warte(120);
+      await b.foto(join(roh, `${datei}-grund.png`));
+      await b.auswerten(MIT_TEXT);
+    }
+    eintrag[gross ? 'gross' : 'normal'] = { ...p, adresse };
+    console.log(`${datei.padEnd(34)} ${p.titel ?? '(kein Fenster)'} · Linien ${p.linien}, durch Schrift ${p.verstoesse.length}, Lineatur-Bilder ${p.lineatur.length}, Systemzeiger ${p.zeiger.length}`);
+    for (const v of p.verstoesse.slice(0, 3)) console.log(`   D: „${v.text}“ (${v.textPfad}) ← ${v.linie} @${v.y}`);
+    for (const z of p.zeiger.slice(0, 3)) console.log(`   E: ${z.el}: ${z.cursor}`);
+  }
+  bericht[name] = eintrag;
+}
+const konsole = b.konsole.filter((k) => !/Download the Svelte|GPU stall|WebGL/.test(k));
+writeFileSync(join(roh, 'pruefung.json'), JSON.stringify(bericht));
+writeFileSync(join(ziel, 'pruefung.json'), JSON.stringify(Object.fromEntries(Object.entries(bericht).map(([k, v]) => [k, Object.fromEntries(Object.entries(v).map(([g, p]) => [g, { titel: p.titel, adresse: p.adresse, linien: p.linien, durchSchrift: p.verstoesse, lineaturBilder: p.lineatur, systemzeiger: p.zeiger, fenster: p.fenster }]))])), null, 1));
+if (konsole.length) console.log('Konsole:', konsole.slice(0, 10));
+await b.schliessen();
+try {
+  process.kill(-server.pid);
+} catch {
+  server.kill();
+}

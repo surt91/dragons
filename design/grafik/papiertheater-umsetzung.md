@@ -19,7 +19,7 @@ Bei Zweifeln: den Auftraggeber fragen. Was offen ist, steht in [Abschnitt 7](#7-
 | Drachen | Gliederfiguren aus Papier. Teile einmal je Drache zeichnen, Bewegung in 2D an den Gelenken. Einfärbung `papier`: Gen-Farbe als Lasur über der Zeichnung. |
 | Blasse Farbschläge | Bleiben zart (Funkendrache, Himmelsdrache). Keine kräftigere Lasur. |
 | Teile der Drachen | Der zarte Satz mit dünner Linie (`federaquarell`). Das Ei kommt aus dem Satz `federzeichnung` (Kontur und Schraffur). |
-| Maßstab | Jeder Gegenstand passt zum Menschen im selben Bild (Mensch 1,75 m, Tür 2 m, Strohballen kniehoch bis hüfthoch); Tore, Gatter und Wege passen für den größten Drachen, der hindurch muss. Räume mit Maßstabsfehlern werden neu aufgebaut, nicht umgezeichnet. |
+| Maßstab | Liste der neu aufzubauenden Räume freigegeben (Arbeitspaket 4). Bruthaus in Drachenmaß (Mensch ≈ 260 px). Jeder Gegenstand passt zum Menschen im selben Bild (Mensch 1,75 m, Tür 2 m, Strohballen kniehoch bis hüfthoch); Tore, Gatter und Wege passen für den größten Drachen, der hindurch muss. Räume mit Maßstabsfehlern werden neu aufgebaut, nicht umgezeichnet. |
 | Gegenstände | Jedes Requisit wird für seinen Platz gezeichnet: in Perspektive, Licht und Größe des Raums. |
 | Fliegen | Muss funktionieren. Gelöst als zweite Figur desselben Drachen aus der Flugpose. |
 | Arten | Himmelsdrache schlank in drei Bögen, Lindwurm lang in zwei Bögen (Formen stehen im Kern). |
@@ -110,17 +110,17 @@ Siehe [Abschnitt 5.2](#52-räume-und-sprites). Rund 130 Bilder in `packages/app/
 
 1. **Zuerst die Maßstabs-Durchsicht** ([Spieltest-Befund 7](../reviews/2026-11-13-spieltest-befunde.md#maßstab-der-räume)). Deckungsgleiches Umzeichnen behält Maßstabsfehler. Deshalb vor dem Umzeichnen jeden Raum in jeder Ausbaustufe am Menschen im Bild messen (Mensch 1,75 m, Tür 2 m, Strohballen kniehoch bis hüfthoch; Tore, Gatter, Boxtüren und Wege gegen den größten Drachen, der hindurch muss; Weltmaßstab und Drachenmaß stehen in `packages/app/src/raeume/README.md` und `werkzeuge/raeume/layout.py`). Ergebnis ist eine Liste: je Raum und Stufe „umzeichnen“ oder „neu aufbauen“, mit Messwert und Begründung. **Die Liste geht an den Auftraggeber und an die Sitzung der Spieltest-Befunde, bevor ein Raum erzeugt wird.**
 
-   **Durchsicht vom 2026-11-13** ([Messwerte, Verfahren und Belege](../../prototypen/stilproben/massstab/README.md), Werkzeug `werkzeuge/raeume/massstab.py`). Gemessen wird gegen einen Menschen *in der Tiefe des Gegenstands*; Dinge an der Rückwand sind perspektivisch kleiner als die Menschen vorn.
+   **Durchsicht vom 2026-11-13, vom Auftraggeber am selben Tag freigegeben** ([Messwerte, Verfahren und Belege](../../prototypen/stilproben/massstab/README.md), Werkzeug `werkzeuge/raeume/massstab.py`). Gemessen wird gegen einen Menschen *in der Tiefe des Gegenstands*; Dinge an der Rückwand sind perspektivisch kleiner als die Menschen vorn.
 
    | Urteil | Räume | Was zu tun ist |
    |---|---|---|
    | neu aufbauen | **Händlerhof** | Koppel, Gatter, Tränke und Heu sind in Menschenmaß (Zaun 1,2–1,8 m), die Drachen stehen davor und überragen sie doppelt; Scheunentor ≈ 3,2 m. Neu: Koppel mit Gatter in Drachenmaß (Öffnung ≈ 4,5 m), Scheunentor ≥ 4,5 m; Anker und Flächen neu. |
-   | neu aufbauen | **Bruthaus 1–3** | ohnehin neu (Panorama mit Kinderstube). Vorher den Maßstab festlegen: Pult und Feuerstelle passen weder zum Drachen- noch zum Menschenmaß. Empfehlung: Drachenmaß wie Stall und Box, Mensch ≈ 260 px. |
+   | neu aufbauen | **Bruthaus 1–3** | ohnehin neu (Panorama mit Kinderstube). Pult und Feuerstelle passen heute weder zum Drachen- noch zum Menschenmaß. **Entschieden:** Drachenmaß wie Stall und Box (1 E ≈ 1 cm, Weltmaßstab 1,5), ein Mensch ist ≈ 260 px hoch. |
    | Teilneubau | **Stadt**, Abschnitt Drachenhändler (x 0–735) | Scheunenöffnung 1,7–2,9 m, Gehegezaun ≈ 1 m – zu klein für Drachen. Diesen Abschnitt in Drachenmaß neu, den Rest umzeichnen; Flächen `drachenhaendler` und `gehege` neu. |
    | umzeichnen mit Korrektur | **Stall 1–3** | Die Wand ist wie geplant gemalt (Halbtür 1,6 m, Tür 4,3 m), aber für Menschen an der Wand; die Menschen stehen jedoch im Gang davor und wirken daneben zu klein. Korrektur: Personen-Anker an den Fuß der Stirnwand (y ≈ 742, Höhe 244 px). In Stall 1 die Strohballen auf eine Lage kürzen (heute je ≈ 1 m, gestapelt ≈ 2,3 m). |
    | umzeichnen mit Korrektur | **Labor 3** | Die Figuren sind mit 243/254 px zu klein (Kopf auf Tischhöhe); richtig sind ≈ 340/350 px. Ein Datenfehler in `LABOR_3`, das Bild stimmt. |
    | umzeichnen | **Labor 1–2, Kontor 1–3, Boxansicht (Box, Nest, Wiese), Übersicht** | ohne Befund. In der Box sind die Gegenstände an der Rückwand groß (Porträt ≈ 3,5 m, Pergament ≈ 2 m): Größen beim Zeichnen für ihren Platz festlegen (Arbeitspaket 5). |
-   | Sprite neu (Arbeitspaket 5) | **Stallgebäude der Übersicht, Stufe 1–3** | Die Stalltore (≈ 50–80 px) sind kleiner als die Drachen, die die Übersicht 2,2-fach vergrößert zeigt (Glutdrache ≈ 105 px). Tor ≥ 110 px – oder den Faktor `HOF_FIGUREN` senken (Rückfrage). |
+   | Sprite neu (Arbeitspaket 5) | **Stallgebäude der Übersicht, Stufe 1–3** | Die Stalltore (≈ 50–80 px) sind kleiner als die Drachen, die die Übersicht 2,2-fach vergrößert zeigt (Glutdrache ≈ 105 px). **Entschieden:** Tore vergrößern (≥ 110 px auf der Übersicht); `HOF_FIGUREN` bleibt. |
 
 2. **Räume ohne Maßstabsfehler umzeichnen** (Abschnitt 5.2); ihre Raumdaten bleiben.
 3. **Räume mit Maßstabsfehlern neu aufbauen:** Blockout-Skizze im richtigen Maßstab (`werkzeuge/raeume/skizzen.py`, `layout.py`), neu erzeugen im Stil, Anker, Masken, Flächen und Türmessung neu setzen (`anker.py`, `raeume.py`), `pruefen.py`. Der einheitliche Drachenmaßstab ([raumansichten.md](../oberflaeche/raumansichten.md)) bleibt.
@@ -335,10 +335,9 @@ Regeln für die Umsetzung:
 
 Rückfragen an den Auftraggeber, in der Reihenfolge, in der sie die Arbeit aufhalten:
 
-1. **Liste der neu aufzubauenden Räume** (Arbeitspaket 4, Schritt 1): liegt seit dem 2026-11-13 vor; Freigabe durch den Auftraggeber steht aus. Dazu die Wahl des Maßstabs fürs Bruthaus.
-2. **Mauszeiger und Abdunkeln** (vor Arbeitspaket 6): Vorschlag in Abschnitt 5.3.
-3. **Proben je Fensterart** (in Arbeitspaket 6): Blatt, Pergament, Dialog mit Porträt, Tabelle und Übersicht bauen und zeigen, bevor die ganze Oberfläche umgestellt wird.
-4. **Alte Fassung** (in Arbeitspaket 7): `einfaerbung: 'gemalt'` und die alten Teile entfernen oder als Darstellungsoption behalten.
+1. **Mauszeiger und Abdunkeln** (vor Arbeitspaket 6): Vorschlag in Abschnitt 5.3.
+2. **Proben je Fensterart** (in Arbeitspaket 6): Blatt, Pergament, Dialog mit Porträt, Tabelle und Übersicht bauen und zeigen, bevor die ganze Oberfläche umgestellt wird.
+3. **Alte Fassung** (in Arbeitspaket 7): `einfaerbung: 'gemalt'` und die alten Teile entfernen oder als Darstellungsoption behalten.
 
 Offen, ohne dass es eine Entscheidung braucht (steht auch in der [Beobachtungsliste](../beobachtungsliste.md)):
 

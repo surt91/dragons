@@ -534,7 +534,9 @@ def _stadt_haendler() -> tuple[tuple[int, int], list, tuple[int, int], Image.Ima
     f: list = []
     boden = ST["boden"]
     x0, y0, x1, y1 = ST["scheune"]
-    f.append((SAND, [(0, boden), (720, boden), (720, 870), (0, 870)]))       # Gehegeboden
+    zx0, zx1, zy = ST["zaun_vorn"]
+    (ax, ay), (bx, by) = ST["zaun_seite"]
+    f.append((SAND, [(0, boden), (bx + 15, boden), (bx + 15, by), (ax, zy + 8), (0, zy + 8)]))   # Gehegeboden
     f.append((SCHEUNE, [(x0, y0), (x1, y0), (x1, y1), (x0, y1)]))
     for x in range(x0, x1, 40):
         f.append((SCHEUNE_FUGE, [(x, y0 - 40), (x + 4, y0 - 40), (x + 4, y1), (x, y1)]))
@@ -549,18 +551,16 @@ def _stadt_haendler() -> tuple[tuple[int, int], list, tuple[int, int], Image.Ima
         f.append((INNEN_FUGE, [(x, ty0), (x + 4, ty0), (x + 4, ty1 - 70), (x, ty1 - 70)]))
     f.append((INNEN_FUGE, [(tx0, ty0 + 120), (tx1, ty0 + 120), (tx1, ty0 + 138), (tx0, ty0 + 138)]))
     f.append((STROH, [(tx0, ty1 - 70), (tx1, ty1 - 70), (tx1, ty1), (tx0, ty1)]))
-    # Gehegezaun ≈ 2,3 m aus Pfosten und drei Riegeln (durchsichtig)
-    zx0, zx1, zy = ST["zaun_vorn"]
-    (ax, ay), (bx, by) = ST["zaun_seite"]
+    # Gehegezaun ≈ 2 m aus Pfosten und drei Riegeln (durchsichtig)
     def pfosten(x: float, y: float) -> None:
-        h = stadt_px_je_meter(y) * 2.3
+        h = stadt_px_je_meter(y) * 2.0
         f.append((HOLZ_DUNKEL, [(x - 13, y - h), (x + 13, y - h), (x + 13, y), (x - 13, y)]))
     for x in range(zx0 + 20, zx1 + 1, 115):
         pfosten(x, zy)
     for k in range(1, 4):
         pfosten(ax + (bx - ax) * k / 3, ay + (by - ay) * k / 3)
     for anteil in (0.33, 0.66, 0.98):
-        hv, hb = stadt_px_je_meter(zy) * 2.3 * anteil, stadt_px_je_meter(by) * 2.3 * anteil
+        hv, hb = stadt_px_je_meter(zy) * 2.0 * anteil, stadt_px_je_meter(by) * 2.0 * anteil
         f.append((HOLZ, [(zx0, zy - hv), (ax, zy - hv), (ax, zy - hv + 16), (zx0, zy - hv + 16)]))
         f.append((HOLZ, [(ax, ay - hv), (bx, by - hb), (bx, by - hb + 13), (ax, ay - hv + 16)]))
     return _erzeugungsgroesse(B), f, (B, H), grund

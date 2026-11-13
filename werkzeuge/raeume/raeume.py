@@ -682,9 +682,9 @@ RAEUME["stadt"] = {
             {"id": "zaun-seite-unten", "z": 840, "punkte": [[505, 760], [688, 650], [690, 680], [505, 790]]},
         ],
         "hotspots": [
-            {"id": "drachenhaendler", "punkte": rechteck(160, 150, 735, 625), "text": "Drachenhändler – Drachen "
+            {"id": "drachenhaendler", "punkte": rechteck(10, 0, 720, 600), "text": "Drachenhändler – Drachen "
              "kaufen und verkaufen", "aktion": "markt-drachen"},
-            {"id": "gehege", "punkte": [[0, 625], [690, 600], [690, 640], [510, 840], [0, 840]],
+            {"id": "gehege", "punkte": [[0, 600], [705, 600], [705, 640], [495, 838], [0, 840]],
              "text": "Gehege – angebotene Drachen ansehen", "aktion": "markt-drachen"},
             {"id": "geraetehaendler", "punkte": rechteck(735, 170, 1125, 640), "text": "Feinmechaniker – Geräte",
              "aktion": "markt-geraete"},

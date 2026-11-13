@@ -882,3 +882,19 @@ for _s, _w in _BRUT_TON.items():
     _add(f"bruthaus-ton-{_s}", Bild(
         f"bruthaus/bruthaus-panorama-{_s}", _SKIZZE + _BRUT_PANORAMA.format(**_w) + " " + _STIL_INNEN_TON,
         breite=2992, hoehe=928, referenzen=[f"skizze-bruthaus-panorama-{_s}"], seeds=[3, 4, 5, 6, 7, 8], diff_max=999))
+
+# Stadt, Abschnitt Drachenhändler in Drachenmaß (Teilneubau 2026-11-13; layout.STADT_HAENDLER): Die Skizze liegt über
+# dem linken Teil (x 0–993) der umgezeichneten Stadt, damit der umgezeichnete Rest Stilvorbild ist; das Ergebnis wird
+# ab x ≈ 700 weich in die umgezeichnete Stadt geblendet (Werkzeug: /tmp-freies Zusammensetzen in stadt_haendler.py).
+ZIELE["stadt/haendler-abschnitt"] = ("ausschnitt", 0)
+_STADT_HAENDLER = (
+    "the left end of the market square of a small medieval town on a sunny summer day, seen frontally. On the left "
+    "the gable end of a huge weathered dragon barn of faded, pale red-brown vertical planks with a dark shingle roof, "
+    "its gable rising beyond the top of the picture, with an enormous open gateway framed by heavy timber; through "
+    "the gateway the empty inside of the barn is visible in soft, light shade with straw on the floor, drawn in brown "
+    "ink hatching with light washes, not black. In front of the barn a very tall, sturdy paddock fence of thick wooden "
+    "posts and three heavy rails encloses a sandy paddock. On the right keep the half-timbered workshop with its shop "
+    "window, the trees and the cobblestone square exactly as they are. No animals, no people, no signs, no lettering. ")
+_add("stadt-haendler", Bild(
+    "stadt/haendler-abschnitt", _SKIZZE + _STADT_HAENDLER + _STIL_AUSSEN, breite=1024, hoehe=928,
+    referenzen=["skizze-stadt-haendler"], seeds=[3, 4, 5, 6, 7, 8], diff_max=999))

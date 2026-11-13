@@ -285,7 +285,7 @@ STADT_HAENDLER = {
     "boden": 612,                        # Fuß der Scheune
     "scheune": (30, 140, 700, 612),      # Giebelwand, Traufe bei y 140, Giebel über den Bildrand
     "tor": (175, 195, 545, 612),         # offenes Tor, Inneres im Halbschatten: 370 × 417 px ≈ 4,1 × 4,6 m
-    "zaun_vorn": (0, 480, 848),          # Gehegezaun vorn von x 0 bis 480 bei y 848, ≈ 2,3 m
+    "zaun_vorn": (0, 480, 848),          # Gehegezaun vorn von x 0 bis 480 bei y 848, ≈ 2 m
     "zaun_seite": ((480, 848), (705, 640)),
 }
 

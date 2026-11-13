@@ -1,0 +1,102 @@
+{
+  "art": "insitu",
+  "auftrag": "bruthaus-thermometer-voll",
+  "seed": 5,
+  "prompt": "Change only the wall thermometer in this picture: the thin glass tube is now completely filled with red liquid from the bulb up to the very top of the tube. Keep its shape, size and position and everything else in the picture exactly unchanged; no shadows are added. Same hand-coloured pen drawing: warm brown ink line work with fine hatching, transparent watercolour washes and cream paper left open for the lights; no opaque paint, no smooth digital shading, no white borders or white outlines around anything.",
+  "referenzen": [
+    "insitu:bruthaus-thermometer-leer:s3 (gerichtetes Fenster)"
+  ],
+  "hintergrund": "bruthaus/bruthaus-2",
+  "hintergrund_blob": "0aece3455cced713fb9a0d9f308a00ffb57f3b72",
+  "rahmen": [
+    1136,
+    305,
+    1184,
+    505
+  ],
+  "fenster": [
+    893,
+    255,
+    3.0
+  ],
+  "stil": "papier-federaquarell",
+  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+  "werkzeug": "werkzeuge/raeume/insitu.py",
+  "dauer": 16.8,
+  "freistellen": {
+    "prompt": "Keep the wall thermometer exactly as it is, with all its parts and colours. Paint everything else in the picture – the background, the walls, the floor and everything around it – in one flat, uniform pure green colour (#00FF00) without any texture, lines or shading. Nothing else changes.",
+    "seed": 3,
+    "ausschnitt": [
+      0,
+      0,
+      1600,
+      900
+    ]
+  },
+  "registrierung": {
+    "massstab": 1.0,
+    "dx": 4,
+    "dy": 0,
+    "korrelation": 0.8702
+  },
+  "urteil": "ok",
+  "bbox_buehne": [
+    1147.3,
+    301.7,
+    1178.3,
+    498.3
+  ],
+  "zoom": 3.0,
+  "guete": 6.02,
+  "stem": "bruthaus-thermometer-voll:s5",
+  "messung": {
+    "rechteck": [
+      634,
+      0,
+      1028,
+      900
+    ],
+    "drift_ring": 6.02,
+    "drift_global": 7.55,
+    "registrierung": {
+      "massstab": 1.0,
+      "dx": 0,
+      "dy": 0,
+      "korrelation": 0.6533
+    },
+    "flaeche_geraet": 9367,
+    "soll_flaeche": 47520,
+    "flaeche_objekt": 59212,
+    "flaeche_umfeld": 52854,
+    "randberuehrung": 0.0,
+    "hintergrund_anteil": 0.001,
+    "unten": 728,
+    "oben": 156,
+    "mitte_x": 796,
+    "hoehe": 791,
+    "breite": 158,
+    "fuss_abstand": 44,
+    "mitte_abstand": -5,
+    "ok": true,
+    "schatten_bbox": [
+      851,
+      173,
+      861,
+      724
+    ],
+    "glanz_bbox": [
+      692,
+      0,
+      868,
+      804
+    ],
+    "freistellen": {
+      "iou_differenzmaske": 0.858,
+      "versatz": [
+        4,
+        0
+      ]
+    }
+  },
+  "geliefert": "2026-11-13 23:05"
+}

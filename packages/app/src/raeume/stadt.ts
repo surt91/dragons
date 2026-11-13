@@ -20,8 +20,9 @@ const GERAET_BILD: Readonly<Record<GeraetId, string>> = {
 
 /** Gemalte Aushänge je Disziplin und ihre leere Schreibfläche (Bildanteile u0, v0, u1, v1). */
 export const AUSHANG = {
-  schau: { bild: 'stadt/aushang-schau', flaeche: [0.16, 0.34, 0.84, 0.76] },
-  rennen: { bild: 'stadt/aushang-rennen', flaeche: [0.14, 0.3, 0.86, 0.74] },
+  // in situ am Anschlagbrett gezeichnet (Arbeitspaket 5): Bild oben, Siegel unten, dazwischen leer
+  schau: { bild: 'stadt/aushang-schau', flaeche: [0.12, 0.38, 0.88, 0.76] },
+  rennen: { bild: 'stadt/aushang-rennen', flaeche: [0.11, 0.38, 0.89, 0.79] },
 } as const satisfies Record<string, { bild: string; flaeche: Beschriftung['flaeche'] }>;
 
 /** Leicht schräg angepinnt: Drehung je Platz in Grad. */

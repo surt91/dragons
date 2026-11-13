@@ -66,7 +66,7 @@ function ausstattung(e: Einrichtung): Variante['anker'] {
     feuer: { x: Math.round((b0 + b2) / 2), y: b1 + 32, b: 210, h: 240 },
     // rechts vom Feuerbecken an der Wand; ≈ 2 m hoch an der Rückwand (lesbar; in Arbeitspaket 5 neu zu zeichnen)
     thermometer: { x: e.thermometer, y: 505, b: 46, h: 200 },
-    schierlampe: { x: e.bord.x, y: e.bord.y, h: 120 },
+    schierlampe: { x: e.bord.x, y: e.bord.y, h: 80 },
   };
 }
 
@@ -86,8 +86,8 @@ export const BRUTHAUS_1: Variante = {
   flaechen: flaechen(STUFE_1),
   anker: {
     ...ausstattung(STUFE_1),
-    'nest-1': { x: 760, y: 800, b: 170, h: 156 },
-    'nest-2': { x: 1110, y: 800, b: 170, h: 156 },
+    'nest-1': { x: 760, y: 800, b: 200, h: 95 },
+    'nest-2': { x: 1110, y: 800, b: 200, h: 95 },
     kinderstube: { x: 2290, y: 300, b: 230, h: 120 },
     'kinderstube-1': { x: 2120, y: 790, tiefe: 0.92 },
   },
@@ -106,10 +106,10 @@ export const BRUTHAUS_2: Variante = {
   flaechen: flaechen(STUFE_2),
   anker: {
     ...ausstattung(STUFE_2),
-    'nest-1': { x: 720, y: 790, b: 170, h: 156 },
-    'nest-2': { x: 1060, y: 790, b: 170, h: 156 },
-    'nest-3': { x: 890, y: 878, b: 170, h: 156 },
-    'nest-4': { x: 1230, y: 878, b: 170, h: 156 },
+    'nest-1': { x: 720, y: 790, b: 200, h: 95 },
+    'nest-2': { x: 1060, y: 790, b: 200, h: 95 },
+    'nest-3': { x: 890, y: 878, b: 200, h: 95 },
+    'nest-4': { x: 1230, y: 878, b: 200, h: 95 },
     kinderstube: { x: 2290, y: 300, b: 230, h: 120 },
     'kinderstube-1': { x: 2120, y: 790, tiefe: 0.92 },
   },
@@ -128,12 +128,13 @@ export const BRUTHAUS_3: Variante = {
   flaechen: flaechen(STUFE_3),
   anker: {
     ...ausstattung(STUFE_3),
-    'nest-1': { x: 670, y: 790, b: 170, h: 156 },
-    'nest-2': { x: 930, y: 790, b: 170, h: 156 },
-    'nest-3': { x: 1190, y: 790, b: 170, h: 156 },
-    'nest-4': { x: 800, y: 878, b: 170, h: 156 },
-    'nest-5': { x: 1060, y: 878, b: 170, h: 156 },
-    'nest-6': { x: 1320, y: 878, b: 170, h: 156 },
+    // weiter auseinander als bisher (Spieltest: gedrängt): hintere Reihe vor dem Feuerbecken, vordere versetzt
+    'nest-1': { x: 640, y: 790, b: 200, h: 95 },
+    'nest-2': { x: 930, y: 790, b: 200, h: 95 },
+    'nest-3': { x: 1220, y: 790, b: 200, h: 95 },
+    'nest-4': { x: 785, y: 880, b: 200, h: 95 },
+    'nest-5': { x: 1075, y: 880, b: 200, h: 95 },
+    'nest-6': { x: 1365, y: 880, b: 200, h: 95 },
     kinderstube: { x: 2290, y: 300, b: 230, h: 120 },
     'kinderstube-1': { x: 2120, y: 790, tiefe: 0.92 },
     'kinderstube-2': { x: 2460, y: 870, tiefe: 1 },

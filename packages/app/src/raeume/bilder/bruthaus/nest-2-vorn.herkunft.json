@@ -1,0 +1,113 @@
+{
+  "art": "insitu",
+  "auftrag": "bruthaus-nest-2",
+  "seed": 5,
+  "prompt": "Image 1 shows a hatching house with pale brick walls between oak posts and a floor covered with pale straw with a red rectangular frame drawn on it. Draw an empty dragon nest exactly inside the red frame, filling it: a large, low, round dragon nest seen from slightly above, lying on the straw floor: a thick woven ring of twigs, straw and dry grass with a deep, soft hollow in the middle lined with fine straw. The hollow is empty: no egg, nothing inside. Draw it from the same viewpoint as the room, in the same light, at the size of the frame and with the same line width as the room around it. It casts no shadow, and no shadow is painted anywhere. Then remove the red frame completely and keep everything else in image 1 exactly unchanged. Same hand-coloured pen drawing: warm brown ink line work with fine hatching, transparent watercolour washes and cream paper left open for the lights; no opaque paint, no smooth digital shading, no white borders or white outlines around anything.",
+  "referenzen": [
+    "app:bruthaus/bruthaus-2 (Ausschnitt ab 320,450, 2-fach, roter Zielrahmen (645, 652, 795, 790))"
+  ],
+  "hintergrund": "bruthaus/bruthaus-2",
+  "hintergrund_blob": "0aece3455cced713fb9a0d9f308a00ffb57f3b72",
+  "rahmen": [
+    645,
+    652,
+    795,
+    790
+  ],
+  "fenster": [
+    320,
+    450,
+    2.0
+  ],
+  "stil": "papier-federaquarell",
+  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+  "werkzeug": "werkzeuge/raeume/insitu.py",
+  "dauer": 6.2,
+  "freistellen": {
+    "prompt": "Keep the nest exactly as it is, with all its parts and colours. Paint everything else in the picture – the background, the walls, the floor and everything around it – in one flat, uniform pure green colour (#00FF00) without any texture, lines or shading. Nothing else changes.",
+    "seed": 3,
+    "ausschnitt": [
+      383,
+      307,
+      1217,
+      777
+    ]
+  },
+  "registrierung": {
+    "massstab": 1.0,
+    "dx": 0,
+    "dy": 0,
+    "korrelation": 0.7925
+  },
+  "urteil": "ok",
+  "bbox_buehne": [
+    618.5,
+    655.0,
+    876.5,
+    774.5
+  ],
+  "zoom": 2.0,
+  "guete": 7.81,
+  "teil": {
+    "art": "vorn",
+    "von": "bruthaus-nest-2:s5",
+    "mulde": [
+      0.5,
+      0.4,
+      0.33,
+      0.27
+    ]
+  },
+  "stem": "bruthaus-nest-2:s5-vorn",
+  "messung": {
+    "rechteck": [
+      485,
+      301,
+      1230,
+      780
+    ],
+    "drift_ring": 7.73,
+    "drift_global": 21.69,
+    "registrierung": {
+      "massstab": 1.0,
+      "dx": 0,
+      "dy": 0,
+      "korrelation": 0.8796
+    },
+    "flaeche_geraet": 122416,
+    "soll_flaeche": 45540,
+    "flaeche_objekt": 90546,
+    "flaeche_umfeld": 138537,
+    "randberuehrung": 0.0,
+    "hintergrund_anteil": 0.0,
+    "unten": 647,
+    "oben": 410,
+    "mitte_x": 812,
+    "hoehe": 239,
+    "breite": 420,
+    "fuss_abstand": -34,
+    "mitte_abstand": 12,
+    "ok": true,
+    "schatten_bbox": [
+      542,
+      399,
+      1210,
+      704
+    ],
+    "glanz_bbox": [
+      581,
+      398,
+      1020,
+      656
+    ],
+    "freistellen": {
+      "iou_differenzmaske": 0.748,
+      "versatz": [
+        -8,
+        0
+      ]
+    },
+    "massstab_ist": 0.98
+  },
+  "geliefert": "2026-11-13 23:06"
+}

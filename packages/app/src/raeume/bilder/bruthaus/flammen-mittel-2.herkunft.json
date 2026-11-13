@@ -1,0 +1,116 @@
+{
+  "art": "insitu",
+  "auftrag": "bruthaus-flammen-mittel",
+  "seed": 4,
+  "prompt": "Image 1 shows a simple wooden hatching shed with rough vertical plank walls and a floor covered with pale straw with a red rectangular frame drawn on it. Draw a lively fire exactly inside the red frame, filling it: a lively fire burning on the glowing coals in the round stone fire basin: a bunch of flickering orange and yellow flames of medium height. The flames rise from the coals and stand freely in the air; no smoke, no sparks flying far. Draw it from the same viewpoint as the room, in the same light, at the size of the frame and with the same line width as the room around it. It casts no shadow, and no shadow is painted anywhere. Then remove the red frame completely and keep everything else in image 1 exactly unchanged. Same hand-coloured pen drawing: warm brown ink line work with fine hatching, transparent watercolour washes and cream paper left open for the lights; no opaque paint, no smooth digital shading, no white borders or white outlines around anything.",
+  "referenzen": [
+    "app:bruthaus/bruthaus-1 (Ausschnitt ab 407,227, 2-fach, roter Zielrahmen (712, 367, 902, 537))"
+  ],
+  "hintergrund": "bruthaus/bruthaus-1",
+  "hintergrund_blob": "8f83121edc3f357f4ddde624e32ed94a884c6502",
+  "rahmen": [
+    712,
+    367,
+    902,
+    537
+  ],
+  "fenster": [
+    407,
+    227,
+    2.0
+  ],
+  "stil": "papier-federaquarell",
+  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+  "werkzeug": "werkzeuge/raeume/insitu.py",
+  "dauer": 18.2,
+  "freistellen": {
+    "prompt": "Keep the flames exactly as it is, with all its parts and colours. Paint everything else in the picture – the background, the walls, the floor and everything around it – in one flat, uniform pure green colour (#00FF00) without any texture, lines or shading. Nothing else changes.",
+    "seed": 3,
+    "ausschnitt": [
+      286,
+      161,
+      1314,
+      739
+    ]
+  },
+  "registrierung": {
+    "massstab": 0.99,
+    "dx": 2,
+    "dy": 2,
+    "korrelation": 0.6149
+  },
+  "urteil": "ok",
+  "bbox_buehne": [
+    685.0,
+    378.5,
+    937.5,
+    584.0
+  ],
+  "zoom": 2.0,
+  "guete": 13.1,
+  "gemeinsamer_rahmen": {
+    "stems": [
+      "s3",
+      "s4",
+      "s5"
+    ]
+  },
+  "nur_flammen": {
+    "farbton": "<65° oder >345°",
+    "saettigung": 0.32,
+    "helligkeit": 0.55,
+    "saum_px": 3
+  },
+  "stem": "bruthaus-flammen-mittel:s4-f",
+  "messung": {
+    "rechteck": [
+      409,
+      158,
+      1334,
+      722
+    ],
+    "drift_ring": 12.78,
+    "drift_global": 19.12,
+    "registrierung": {
+      "massstab": 1.01,
+      "dx": 0,
+      "dy": -2,
+      "korrelation": 0.5775
+    },
+    "flaeche_geraet": 59916,
+    "soll_flaeche": 71060,
+    "flaeche_objekt": 66369,
+    "flaeche_umfeld": 105003,
+    "randberuehrung": 0.0,
+    "hintergrund_anteil": 0.002,
+    "unten": 713,
+    "oben": 306,
+    "mitte_x": 810,
+    "hoehe": 345,
+    "breite": 367,
+    "fuss_abstand": 28,
+    "mitte_abstand": 10,
+    "ok": true,
+    "schatten_bbox": [
+      565,
+      245,
+      1051,
+      693
+    ],
+    "glanz_bbox": [
+      616,
+      294,
+      1001,
+      658
+    ],
+    "freistellen": {
+      "iou_differenzmaske": 0.478,
+      "versatz": [
+        2,
+        -8
+      ]
+    },
+    "massstab_ist": 0.92
+  },
+  "geliefert": "2026-11-13 23:06"
+}

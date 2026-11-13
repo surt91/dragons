@@ -1,0 +1,103 @@
+{
+  "art": "insitu",
+  "auftrag": "bruthaus-schierlampe",
+  "seed": 3,
+  "prompt": "Image 1 shows a simple wooden hatching shed with rough vertical plank walls and a floor covered with pale straw with a red rectangular frame drawn on it. Draw an egg candling lamp exactly inside the red frame, filling it: an egg candling lamp standing on the wooden wall shelf: a small brass oil lamp with a glass chimney inside a short brass cylinder with a round opening on top, on a small wooden base; its warm light glows softly. It carries no letters, numbers, symbols or writing of any kind. Draw it from the same viewpoint as the room, in the same light, at the size of the frame and with the same line width as the room around it. It casts no shadow, and no shadow is painted anywhere. Then remove the red frame completely and keep everything else in image 1 exactly unchanged. Same hand-coloured pen drawing: warm brown ink line work with fine hatching, transparent watercolour washes and cream paper left open for the lights; no opaque paint, no smooth digital shading, no white borders or white outlines around anything.",
+  "referenzen": [
+    "app:bruthaus/bruthaus-1 (Ausschnitt ab 130,264, 4-fach, roter Zielrahmen (302, 336, 358, 416))"
+  ],
+  "hintergrund": "bruthaus/bruthaus-1",
+  "hintergrund_blob": "8f83121edc3f357f4ddde624e32ed94a884c6502",
+  "rahmen": [
+    302,
+    336,
+    358,
+    416
+  ],
+  "fenster": [
+    130,
+    264,
+    4.0
+  ],
+  "stil": "papier-federaquarell",
+  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+  "werkzeug": "werkzeuge/raeume/insitu.py",
+  "dauer": 16.3,
+  "freistellen": {
+    "prompt": "Keep the candling lamp exactly as it is, with all its parts and colours. Paint everything else in the picture – the background, the walls, the floor and everything around it – in one flat, uniform pure green colour (#00FF00) without any texture, lines or shading. Nothing else changes.",
+    "seed": 3,
+    "ausschnitt": [
+      316,
+      176,
+      1284,
+      720
+    ]
+  },
+  "registrierung": {
+    "massstab": 0.99,
+    "dx": 4,
+    "dy": 0,
+    "korrelation": 0.7669
+  },
+  "urteil": "ok",
+  "bbox_buehne": [
+    310.0,
+    340.5,
+    349.8,
+    417.5
+  ],
+  "zoom": 4.0,
+  "guete": 6.78,
+  "stem": "bruthaus-schierlampe:s3",
+  "messung": {
+    "rechteck": [
+      557,
+      172,
+      1131,
+      708
+    ],
+    "drift_ring": 6.54,
+    "drift_global": 14.32,
+    "registrierung": {
+      "massstab": 1.0,
+      "dx": 0,
+      "dy": 0,
+      "korrelation": 0.6859
+    },
+    "flaeche_geraet": 23885,
+    "soll_flaeche": 39424,
+    "flaeche_objekt": 24686,
+    "flaeche_umfeld": 31433,
+    "randberuehrung": 0.0,
+    "hintergrund_anteil": 0.015,
+    "unten": 612,
+    "oben": 306,
+    "mitte_x": 800,
+    "hoehe": 308,
+    "breite": 148,
+    "fuss_abstand": 5,
+    "mitte_abstand": 0,
+    "ok": true,
+    "schatten_bbox": [
+      700,
+      300,
+      934,
+      638
+    ],
+    "glanz_bbox": [
+      718,
+      296,
+      885,
+      623
+    ],
+    "freistellen": {
+      "iou_differenzmaske": 0.78,
+      "versatz": [
+        -2,
+        -4
+      ]
+    },
+    "massstab_ist": 0.94
+  },
+  "geliefert": "2026-11-13 23:05"
+}

@@ -31,8 +31,16 @@ export function feuerStufe(temperatur: number): FeuerStufe {
   return a < 1 / 3 ? 'schwach' : a < 2 / 3 ? 'mittel' : 'stark';
 }
 
-/** Höhe der Flammen je Stärke (Anteil der Ankerhöhe `feuer.h`). */
-const FEUER_HOEHE: Readonly<Record<FeuerStufe, number>> = { schwach: 0.42, mittel: 0.7, stark: 1 };
+/**
+ * Lage der gezeichneten Flammen je Stärke relativ zum Anker `feuer` (Mitte des Feuerbeckens, Glut): in situ über dem
+ * Becken gezeichnet (Arbeitspaket 5, werkzeuge/raeume/insitu_bruthaus.py); dx/dy = Fußpunkt des gemeinsamen Rahmens der
+ * Einzelbilder, h = dessen Höhe (Bühnenpixel).
+ */
+export const FEUER_LAGE: Readonly<Record<FeuerStufe, { readonly dx: number; readonly dy: number; readonly h: number }>> = {
+  schwach: { dx: 7, dy: 24, h: 87 },
+  mittel: { dx: 3, dy: 51, h: 210 },
+  stark: { dx: -4, dy: 72, h: 327 },
+};
 
 /** Einzelbilder einer Feuerstärke: `bruthaus/flammen-<stufe>`, `-2`, `-3` … (soweit gemalt). */
 export function feuerBilder(stufe: FeuerStufe): string[] {
@@ -43,9 +51,9 @@ export function feuerBilder(stufe: FeuerStufe): string[] {
 
 /**
  * Säule des gemalten Thermometers in Bildanteilen (senkrecht): Röhrenkappe (voll) und Röhrenfuß (leer), gemessen an
- * `bruthaus/thermometer-voll` gegen `-leer` (werkzeuge/raeume/aufbereiten.py).
+ * `bruthaus/thermometer-voll` gegen `-leer` (in situ an der Wand gezeichnet, Arbeitspaket 5).
  */
-export const THERMOMETER_SAEULE = { v0: 0.208, v1: 0.773 } as const;
+export const THERMOMETER_SAEULE = { v0: 0.154, v1: 0.852 } as const;
 
 const wochen = (n: number): string => (n <= 0 ? 'am Wochenende' : `in ${anzahl(n, 'Woche', 'Wochen')}`);
 
@@ -66,12 +74,17 @@ export function aufbauenBruthaus(k: RaumKontext, v: Variante): Szene {
   const schilder: Schild[] = [];
 
   const nestAnker = ankerReihe(v, 'nest');
+  // Nester für ihren Platz gezeichnet (in situ je Stufe, Arbeitspaket 5); Rückfall auf das gemeinsame Nest-Sprite
+  const nestBild = (teil: 'hinten' | 'vorn'): string => {
+    const eigen = `bruthaus/nest-${v.id.slice(-1)}-${teil}`;
+    return gibtBild(eigen) ? eigen : `requisiten/nest-${teil}`;
+  };
   u.nester.forEach((belegt, i) => {
     const a = nestAnker[i];
     if (!a) return;
     const b = a.b ?? 200, h = a.h ?? 70;
-    objekte.push(requisite({ id: `nest-${i + 1}-hinten`, anker: `nest-${i + 1}`, x: a.x, y: a.y, z: a.y - 40, schatten: false }, { typ: 'nest', teil: 'hinten' }, b, h, 'requisiten/nest-hinten'));
-    objekte.push(requisite({ id: `nest-${i + 1}-vorn`, anker: `nest-${i + 1}`, x: a.x, y: a.y, z: a.y + 2, schatten: false }, { typ: 'nest', teil: 'vorn' }, b, h, 'requisiten/nest-vorn'));
+    objekte.push(requisite({ id: `nest-${i + 1}-hinten`, anker: `nest-${i + 1}`, x: a.x, y: a.y, z: a.y - 40, schatten: false }, { typ: 'nest', teil: 'hinten' }, b, h, nestBild('hinten')));
+    objekte.push(requisite({ id: `nest-${i + 1}-vorn`, anker: `nest-${i + 1}`, x: a.x, y: a.y, z: a.y + 2, schatten: false }, { typ: 'nest', teil: 'vorn' }, b, h, nestBild('vorn')));
     const mulde = a.y - h * 0.32;
     // Schlüpflinge liegen oben auf der Einstreu, damit der vordere Nestrand sie nicht verdeckt
     const einstreu = a.y - h * 0.46;
@@ -136,7 +149,8 @@ export function aufbauenBruthaus(k: RaumKontext, v: Variante): Szene {
   const [flammen, ...flackern] = feuerBilder(stufe);
   if (gibtBild(flammen!)) {
     objekte.push({
-      art: 'bild', id: 'feuer', anker: 'feuer', bild: flammen!, x: feuer.x, y: feuer.y, h: Math.round((feuer.h ?? 240) * FEUER_HOEHE[stufe]),
+      art: 'bild', id: 'feuer', anker: 'feuer', bild: flammen!, x: feuer.x + FEUER_LAGE[stufe].dx, y: feuer.y + FEUER_LAGE[stufe].dy,
+      h: FEUER_LAGE[stufe].h,
       ...(flackern.length ? { flackern } : {}), schatten: false, hotspot: feuerHotspot,
     });
   } else {
@@ -162,7 +176,8 @@ export function aufbauenBruthaus(k: RaumKontext, v: Variante): Szene {
   const sl = anker(v, 'schierlampe');
   if (s.geraete.includes('schierlampe')) {
     objekte.push({
-      art: 'bild', id: 'schierlampe', anker: 'schierlampe', bild: 'labor/schierlampe', x: sl.x, y: sl.y, h: sl.h ?? 175,
+      art: 'bild', id: 'schierlampe', anker: 'schierlampe', bild: gibtBild('bruthaus/schierlampe') ? 'bruthaus/schierlampe' : 'labor/schierlampe',
+      x: sl.x, y: sl.y, h: sl.h ?? 175,
       schatten: { breite: 1.05, hoehe: 0.16, deckung: 0.55, schlag: { stauchung: 0.16, scher: 62, weich: 2.5, deckung: 0.55 } },
       hotspot: { text: 'Schierlampe – Eier ansehen', aktion: fenster({ art: 'geraet', geraet: 'schierlampe' }), zeiger: 'benutzen' },
     });

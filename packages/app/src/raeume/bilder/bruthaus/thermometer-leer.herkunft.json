@@ -1,0 +1,103 @@
+{
+  "art": "insitu",
+  "auftrag": "bruthaus-thermometer-leer",
+  "seed": 3,
+  "prompt": "Image 1 shows a hatching house with pale brick walls between oak posts and a floor covered with pale straw with a red rectangular frame drawn on it. Draw a tall wall thermometer exactly inside the red frame, filling it: a tall, slim wall thermometer hanging on the wall: a narrow dark oak board with a rounded top and a brass frame, on it a long thin glass tube with a round red bulb at the bottom. The tube above the bulb is empty and clear, a fine ladder of short tick marks beside it. It carries no letters, numbers, symbols or writing of any kind. Draw it from the same viewpoint as the room, in the same light, at the size of the frame and with the same line width as the room around it. It casts no shadow, and no shadow is painted anywhere. Then remove the red frame completely and keep everything else in image 1 exactly unchanged. Same hand-coloured pen drawing: warm brown ink line work with fine hatching, transparent watercolour washes and cream paper left open for the lights; no opaque paint, no smooth digital shading, no white borders or white outlines around anything.",
+  "referenzen": [
+    "app:bruthaus/bruthaus-2 (Ausschnitt ab 893,255, 3-fach, roter Zielrahmen (1136, 305, 1184, 505))"
+  ],
+  "hintergrund": "bruthaus/bruthaus-2",
+  "hintergrund_blob": "0aece3455cced713fb9a0d9f308a00ffb57f3b72",
+  "rahmen": [
+    1136,
+    305,
+    1184,
+    505
+  ],
+  "fenster": [
+    893,
+    255,
+    3.0
+  ],
+  "stil": "papier-federaquarell",
+  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+  "werkzeug": "werkzeuge/raeume/insitu.py",
+  "dauer": 16.1,
+  "freistellen": {
+    "prompt": "Keep the thermometer exactly as it is, with all its parts and colours. Paint everything else in the picture – the background, the walls, the floor and everything around it – in one flat, uniform pure green colour (#00FF00) without any texture, lines or shading. Nothing else changes.",
+    "seed": 3,
+    "ausschnitt": [
+      0,
+      0,
+      1600,
+      900
+    ]
+  },
+  "registrierung": {
+    "massstab": 1.01,
+    "dx": 6,
+    "dy": 0,
+    "korrelation": 0.9102
+  },
+  "urteil": "ok",
+  "bbox_buehne": [
+    1147.3,
+    301.7,
+    1178.3,
+    498.0
+  ],
+  "zoom": 3.0,
+  "guete": 5.98,
+  "stem": "bruthaus-thermometer-leer:s3",
+  "messung": {
+    "rechteck": [
+      634,
+      0,
+      1028,
+      900
+    ],
+    "drift_ring": 5.9,
+    "drift_global": 12.29,
+    "registrierung": {
+      "massstab": 1.0,
+      "dx": 0,
+      "dy": 0,
+      "korrelation": 0.717
+    },
+    "flaeche_geraet": 62496,
+    "soll_flaeche": 47520,
+    "flaeche_objekt": 62018,
+    "flaeche_umfeld": 67776,
+    "randberuehrung": 0.0,
+    "hintergrund_anteil": 0.0,
+    "unten": 727,
+    "oben": 140,
+    "mitte_x": 812,
+    "hoehe": 580,
+    "breite": 118,
+    "fuss_abstand": -27,
+    "mitte_abstand": 11,
+    "ok": true,
+    "schatten_bbox": [
+      745,
+      138,
+      883,
+      758
+    ],
+    "glanz_bbox": [
+      746,
+      134,
+      883,
+      733
+    ],
+    "freistellen": {
+      "iou_differenzmaske": 0.788,
+      "versatz": [
+        2,
+        -8
+      ]
+    },
+    "massstab_ist": 1.02
+  },
+  "geliefert": "2026-11-13 23:05"
+}

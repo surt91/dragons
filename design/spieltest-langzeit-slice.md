@@ -19,7 +19,7 @@ Danach `http://localhost:5180` öffnen.
 |---|---|
 | Jahr 3, Frühling | die ersten eigenen Nachkommen sind erwachsen, das Zuchtbuch beginnt, die Regionalliga ist offen |
 | Jahr 8, Frühling | sechs Drachen im Stall, zwei auf der Sonnenwiese, sechs Einträge im Zuchtbuch, Ruf 45 |
-| Vor dem Abschied (Jahr 14) | ein alter Drache nimmt in den nächsten Wochen Abschied; Ahnengalerie und volles Zuchtbuch |
+| Vor dem Abschied (Jahr 31) | ein alter Drache nimmt in den nächsten Wochen Abschied; Ahnengalerie und volles Zuchtbuch |
 
 ## Was neu ist und wo es steht
 

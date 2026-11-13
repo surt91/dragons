@@ -45,12 +45,28 @@ export function leereMusterCache(): void {
   cache.clear();
 }
 
-export function turing(typ: MusterTyp, seed: number, optionen: TuringOptionen = {}): MusterFeld {
+function schluesselVon(typ: MusterTyp, seed: number, optionen: TuringOptionen): { schluessel: string; b: number; h: number; iter: number } {
   const b = Math.max(4, Math.floor(optionen.breite ?? 128));
   const h = Math.max(4, Math.floor(optionen.hoehe ?? 96));
   const iter = Math.max(0, Math.floor(optionen.iterationen ?? 4200));
+  return { schluessel: `${typ}:${seed}:${b}x${h}:${iter}`, b, h, iter };
+}
+
+/**
+ * Legt ein anderswo (z. B. in einem Worker mit `turing`) berechnetes Feld in den Cache, damit der Renderer es nicht
+ * im Hauptthread rechnen muss. Das Feld muss zu Typ, Seed und Optionen passen.
+ */
+export function musterEintragen(typ: MusterTyp, seed: number, feld: MusterFeld, optionen: TuringOptionen = {}): void {
+  const { schluessel, b, h } = schluesselVon(typ, seed, optionen);
+  if (feld.breite !== b || feld.hoehe !== h || feld.daten.length !== b * h) return;
+  cache.delete(schluessel);
+  cache.set(schluessel, feld);
+  while (cache.size > CACHE_GROESSE) cache.delete(cache.keys().next().value!);
+}
+
+export function turing(typ: MusterTyp, seed: number, optionen: TuringOptionen = {}): MusterFeld {
+  const { schluessel, b, h, iter } = schluesselVon(typ, seed, optionen);
   const mitCache = optionen.cache ?? true;
-  const schluessel = `${typ}:${seed}:${b}x${h}:${iter}`;
   if (mitCache) {
     const treffer = cache.get(schluessel);
     if (treffer) {

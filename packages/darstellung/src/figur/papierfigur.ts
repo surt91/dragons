@@ -115,7 +115,22 @@ function formZeichnen(ctx: CanvasRenderingContext2D, f: Form, px: (p: Punkt) => 
 
 /** Zeichnet alle Teile einer Gliederfigur einmal mit dem Renderer und schneidet sie aus. */
 export function papierfigur(renderer: DrachenRenderer, aussehen: Aussehen | Gliederfigur, optionen: PapierfigurOptionen = {}): Papierfigur {
+  const schritte = papierfigurSchritte(renderer, aussehen, optionen);
+  let s = schritte.next();
+  while (!s.done) s = schritte.next();
+  return s.value;
+}
+
+/**
+ * Wie `papierfigur`, aber in kleinen Schritten: Der Generator hält nach dem Zerlegen und nach jedem Teil an (ein
+ * Schritt dauert wenige Millisekunden). Wer zwischen den Schritten dem Browser Zeit gibt, baut viele Drachen auf, ohne
+ * dass die Oberfläche hängt. Zwischen zwei Schritten darf der Renderer anderes zeichnen.
+ */
+export function* papierfigurSchritte(
+  renderer: DrachenRenderer, aussehen: Aussehen | Gliederfigur, optionen: PapierfigurOptionen = {},
+): Generator<void, Papierfigur, void> {
   const g = 'teile' in aussehen ? aussehen : gliederfigur(aussehen, optionen);
+  yield;
   const s = Math.max(0.05, optionen.aufloesung ?? 2.5);
   const r = g.rahmen;
   const breite = Math.ceil((r.maxX - r.minX) * s), hoehe = Math.ceil((r.maxY - r.minY) * s);
@@ -148,7 +163,7 @@ export function papierfigur(renderer: DrachenRenderer, aussehen: Aussehen | Glie
     return ebenen.get(schluessel) ?? null;
   };
 
-  const bilder: Teilbild[] = g.teile.map((teil) => {
+  const teilbild = (teil: Gliederfigur['teile'][number]): Teilbild => {
     const eb = ebene(teil.ebene);
     if (!eb) return { bild: leeresBild(), x: 0, y: 0 };
     // Ausschnitt: die Ebene, bei geschnittenen Teilen eingeschränkt auf die Grenzen der Schnittformen
@@ -181,7 +196,12 @@ export function papierfigur(renderer: DrachenRenderer, aussehen: Aussehen | Glie
     bild.height = d.y1 - d.y0;
     bild.getContext('2d')!.drawImage(maske, d.x0, d.y0, bild.width, bild.height, 0, 0, bild.width, bild.height);
     return { bild, x: f.x0 + d.x0, y: f.y0 + d.y0 };
-  });
+  };
+  const bilder: Teilbild[] = [];
+  for (const teil of g.teile) {
+    bilder.push(teilbild(teil));
+    yield;
+  }
 
   // Kopf mit geschlossenen Augen: gleiches Raster, gleicher Zuschnitt wie das Kopfteil
   const kt = bilder[g.kopf]!;

@@ -45,6 +45,8 @@ const FENSTER = [
   ['02-steckbrief', '?demo=ausgebaut#/box/D3?fenster=steckbrief:D3'],
   ['03-steckbrief-lebensbuch', '?demo=ausgebaut#/box/D3?fenster=steckbrief:D3:lebensbuch'],
   ['04-steckbrief-gene', '?demo=ausgebaut#/box/D3?fenster=steckbrief:D3:gene'],
+  // Daumenregister mit Tastaturfokus: Zettel mit dem Namen und Statuszeile
+  ['04b-steckbrief-register-fokus', '?demo=ausgebaut#/box/D3?fenster=steckbrief:D3:gene', [1600, 900], { fokus: '.fenster.buch .reiter button:nth-child(4)' }],
   ['05-steckbrief-abstammung', '?demo=ausgebaut#/box/D3?fenster=steckbrief:D3:abstammung'],
   ['06-zuwendung', '?demo=ausgebaut#/box/D3?fenster=zuwendung:D3'],
   ['07-name', '?demo=ausgebaut#/box/D3?fenster=name:D3'],
@@ -455,7 +457,14 @@ for (const [name, adresse, groesse = [1600, 900], optionen = {}] of FENSTER) {
   const eintrag = {};
   for (const gross of mitGross && optionen.gross !== false ? [false, true] : [false]) {
     await b.auswerten(`document.documentElement.dataset.schrift = '${gross ? 'gross' : 'normal'}'`);
-    await warte(gross ? 700 : 150);
+    // Große Schrift: Bücher wie das Zuchtbuch bauen ihre Seiten neu auf; 700 ms reichten für das Foto nicht (leere
+    // Seiten im Bild, obwohl die Prüfung den Text schon fand). Warten auf Schriften und zwei gezeichnete Bilder.
+    await warte(gross ? 1500 : 150);
+    await b.auswerten(`document.fonts.ready.then(() => new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(() => ok(true)))))`);
+    if (optionen.fokus) {
+      await b.auswerten(`document.querySelector(${JSON.stringify(optionen.fokus)})?.focus()`);
+      await warte(200);
+    }
     const datei = `${name}${gross ? '-gross' : ''}`;
     await b.foto(join(ziel, `${datei}.jpg`));
     const p = await b.auswerten(PRUEFEN);

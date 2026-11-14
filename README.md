@@ -13,10 +13,20 @@ Spielbarer Langzeit-Slice (siehe [Roadmap](design/roadmap.md)): Simulationskern,
 ```sh
 npm install
 npm run -w packages/app dev   # danach http://localhost:5180 öffnen
-npm test                      # Tests von Kern und App
+npm test                      # Tests aller Pakete
 ```
 
 Anleitung und Fragen für den Spieltest: [design/spieltest-langzeit-slice.md](design/spieltest-langzeit-slice.md).
+
+## Bilder
+
+| | |
+|---|---|
+| ![Übersicht des Gestüts im Herbst](design/bilder/uebersicht.jpg) | ![Stall mit fressenden Drachen](design/bilder/stall.jpg) |
+| ![Kinderstube im Bruthaus](design/bilder/kinderstube.jpg) | ![Kontor mit Bautisch und Trophäen](design/bilder/kontor.jpg) |
+| ![Steckbrief eines Drachen](design/bilder/steckbrief.jpg) | ![Paarungsbuch](design/bilder/paarungsbuch.jpg) |
+
+Bildschirmfotos aller Räume und Fenster entstehen lokal mit `packages/app/werkzeuge/aufnehmen.sh` und liegen nicht im Repository.
 
 ## Dokumentation
 

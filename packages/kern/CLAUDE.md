@@ -1,0 +1,14 @@
+# Kern – Regeln
+
+Der Kern ist deterministisch: gleicher Stand und gleiche Eingaben ergeben denselben neuen Stand.
+
+1. **Aktionen sind reine Funktionen** `aktion(stand, …) → neuer Stand`. Kein DOM, kein `Date`, kein `Math.random`.
+2. **Prüfen und Tun gehören zusammen.** Jede Aktion hat ein `pruefeX(…) → Grund | null`; die Aktion ruft es auf und wirft `Spielfehler`. Keine zweite Kopie der Prüfung.
+3. **Fallunterscheidungen über eine Aufzählung** stehen als `Record<Aufzählung, …>` in `src/spiel/daten/` oder als `switch` mit `never`-Prüfung. Nie `x === 'a' ? … : …`, das neue Werte still in den anderen Zweig schickt. Tabellen über Aufzählungen sind vollständig, nicht `Partial`.
+4. **Zahlen und Kataloge liegen in `src/spiel/daten/`.** Abhängigkeiten zeigen nur nach unten: Daten → Grundlagen → Fachmodule → Wochenlauf. Keine Zyklen.
+5. **Spielstand:** Jede Änderung an der gespeicherten Form erhöht die Version. Eine Migration arbeitet auf rohem JSON mit eigenen, eingefrorenen Konstanten und ruft keinen heutigen Code auf. Zu jeder Version liegt ein eingefrorener Stand als Testdatei. Felder, die mit einer Aufzählung wachsen, werden beim Laden aufgefüllt.
+6. **Was sich ableiten lässt, wird nicht gespeichert.** Jede neue Liste im Stand bekommt eine Regel zum Kappen oder Archivieren.
+7. **Zufall:** Ein neues System im Wochenlauf bekommt einen eigenen, benannten Zufallsstrom und teilt keinen bestehenden.
+8. **Keine Logik auf Texten oder zerlegten IDs.** Die Bedeutung steht in einem Feld, der Text wird daraus abgeleitet.
+9. **Tests prüfen Regeln:** Invarianten und Spannen über mehrere Seeds, nicht das genaue Ergebnis eines Seeds.
+10. **Nach außen gilt nur der Index.** App und Werkzeuge importieren nichts aus tieferen Dateien. Die README beschreibt Abläufe und Invarianten; Änderungsgeschichte gehört in git und die ADRs.

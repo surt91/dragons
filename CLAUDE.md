@@ -1,0 +1,31 @@
+# Drachengestüt – Anleitung für die Arbeit am Code
+
+Kurz und dauerhaft gültig. Zahlen, Stände und Listen stehen nicht hier, sondern im Code und in `design/`.
+
+## Aufbau
+
+- `packages/kern`: Spielregeln als reine Funktionen, ohne DOM. Kennt die anderen Pakete nicht.
+- `packages/darstellung`: zeichnet Drachen und Eier. Kennt den Kern, nicht die App.
+- `packages/app`: Oberfläche. Nutzt Kern und Darstellung nur über den Paketeingang (`@drachen/…`).
+- `werkzeuge/`: erzeugt alle Bilder, die das Spiel ausliefert. `prototypen/` ist Archiv und Beleg.
+- `design/`: Konzept, Entscheidungen (ADRs), Roadmap, Beobachtungsliste.
+
+Jedes Paket hat eine eigene `CLAUDE.md` mit seinen Regeln. Lies sie, bevor du dort etwas änderst.
+
+## Regeln für alles
+
+1. **Eine Wahrheit je Sache.** Zahlen und Kataloge stehen an genau einer Stelle im Code. Doku verweist darauf und wiederholt sie nicht.
+2. **Vollständigkeit erzwingt der Compiler.** Wer eine Aufzählung erweitert (Art, Disziplin, Raum, Fenster …), soll an jeder betroffenen Stelle einen Typfehler bekommen. Kein stiller Rückfall auf einen Standardwert.
+3. **Neues kommt als Daten, wo es geht.** Erst prüfen, ob ein Eintrag in einer Tabelle reicht, bevor eine neue Fallunterscheidung entsteht.
+4. **Umbauen nur mit Anlass.** Refactoring geschieht dort, wo das nächste Feature hinmuss, und nur so weit, wie es dieses Feature leichter macht.
+5. **Fertig heißt geprüft.** `npm test` und `npm run typecheck` laufen durch. Sichtbares wird am Bildschirmfoto angesehen, nicht nur erzeugt.
+6. **Offenes gehört in `design/beobachtungsliste.md`**, Entscheidungen in ein ADR. Nicht nur in den Bericht.
+7. **Ins Repo kommt nur, was Spiel oder Pipeline brauchen.** Keine Belegfotos, Zwischenstände oder Rohbilder. Vor dem Einchecken großer Dateien die Größe prüfen.
+
+## Arbeitsweise
+
+- Sprache: Deutsch, auch Bezeichner, Kommentare und Commits; echte Umlaute in Texten.
+- Commits: klein, thematisch getrennt, nur eigene Pfade ausdrücklich nennen. Nie `git add -A`: Es können andere Sitzungen im selben Arbeitsbaum arbeiten. Pushen nur auf Bitte.
+- Spieltexte folgen `design/oberflaeche/texte-und-hilfen.md`.
+- Bilder entstehen nur über den lokalen Bildserver. Keine externe Bild-API ohne Rückfrage.
+- Für ein Urteil über Struktur und Wartbarkeit einer Änderung gibt es den Agenten `wartbarkeit`.

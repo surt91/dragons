@@ -227,6 +227,8 @@ Alle Befunde mit Einordnung, Abnahmekriterien und Konzepten: [Spieltest-Befunde]
 
 | Punkt | Quelle | Status | Idee |
 |---|---|---|---|
+| Code-Review 2026-11-14: sechs kleine Punkte für jetzt (Git-Historie durch Bilder 578 MB, verschluckte Programmfehler im Store, nicht eingefrorene Migrationen, doppelte Zahlen in der Doku, fehlende `requirements.txt`, Voreinstellung `gemalt` im Renderer) | [Code-Review](reviews/2026-11-14-code-review.md#was-jetzt-getan-werden-sollte) | offen, Entscheidung des Auftraggebers | Punkte J1–J6 |
+| Code-Review 2026-11-14: Umbauten, die erst mit ihrem Feature fällig werden (Disziplin als Tabelle vor Zielschießen, Riesenfunktionen der Darstellung vor Lindwurm und Kiefergelenk, Fenster-Registrierung, Browser-Prüfung in der Pipeline vor dem Tutorial u. a.) | [Code-Review](reviews/2026-11-14-code-review.md#was-vor-einem-bestimmten-feature-getan-werden-sollte) | beobachten | Punkte F1–F14; beim Planen des jeweiligen Features nachlesen |
 | Ein JS-Chunk ist größer als 500 kB | App-Bericht | beobachten | Minispiele und Fenster nachladen |
 | Minispiele im Holzfenster: bei kleinen Browserfenstern muss man scrollen | App-Bericht | offen | eigenes Bühnenlayout für Minispiele |
 | Der Editor-Modus schreibt nichts selbst; die Ausgabe wird von Hand in die Raumdaten kopiert | App-Bericht | beobachten | Schreiben über einen Vite-Endpunkt im Entwicklungsbetrieb |

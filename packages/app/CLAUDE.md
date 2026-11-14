@@ -1,0 +1,12 @@
+# App – Regeln
+
+1. **Regeln rechnet der Kern.** Sperrgründe, Sichtbarkeit und Preise kommen aus Kern-Abfragen (`pruefe…`, `sichtbareInfo`). Komponenten rechnen nichts nach.
+2. **Der Spielstand ändert sich nur über eine Kern-Aktion**, die der Store ausführt. Nie direkt.
+3. **Fehler bleiben sichtbar.** Ein `Spielfehler` wird dem Spieler gemeldet; jeder andere Fehler landet zusätzlich in der Konsole.
+4. **Räume sind Daten plus eine reine Funktion** vom Stand zur Szene. Was nur einen Raum betrifft, steht in seiner Definition, nicht in `App.svelte` oder der Bühne.
+5. **Jede Fenster- und Raumart ist an einer Stelle registriert**, die der Compiler auf Vollständigkeit prüft.
+6. **Erklärungen stehen nur im Katalog**, Zahlen und Plurale laufen über die Text-Hilfen. Keine Erklärtexte im Fenster.
+7. **Farben, Abstände und Schriften kommen aus den Stilvariablen.** Neue Farbwerte nur als Variable. Wiederkehrendes Markup wird ein Baustein.
+8. **Prüfwerkzeuge greifen über `data-…`-Haken oder Rollen zu**, nicht über Stilklassen.
+9. **Was nur der Entwicklung dient** (Editor, Vorführstände, Entwicklerseite), wird nachgeladen und bleibt aus dem Store heraus.
+10. **Platzhalter sind als solche erkennbar** und stehen in der Beobachtungsliste. Sie werden gelöscht, sobald das Bild da ist.

@@ -18,11 +18,11 @@ Ein neues Spiel beginnt mit einer **Gründungsurkunde**. Das ist ein Pergament i
 
 ## Schwierigkeitsgrade
 
-Die Schwierigkeit ändert den **Rahmen, nicht die Regeln**: Genetik, Leistungskorridor und Informationsebenen sind auf allen Stufen gleich. Alle Zahlen sind Startwerte.
+Die Schwierigkeit ändert den **Rahmen, nicht die Regeln**: Genetik, Leistungskorridor und Informationsebenen sind auf allen Stufen gleich. Die Tabelle ist das Konzept für Phase 5; alle Zahlen darin sind Startwerte. Was heute gilt, steht im Code: Das Spiel kennt bisher nur einen Grad, sein Startgold ist `START.geld` in [`packages/kern/src/spiel/daten/wirtschaft.ts`](../../packages/kern/src/spiel/daten/wirtschaft.ts). „Ausgewogen“ entspricht diesem Wert, die anderen Grade setzen ihn höher oder niedriger.
 
 | | Gemütlich | Ausgewogen | Anspruchsvoll | Meisterzüchter |
 |---|---|---|---|---|
-| Startgold | 2 000 | 1 500 | 1 000 | 700 |
+| Startgold | deutlich mehr | `START.geld` (heutiger Start) | weniger | deutlich weniger |
 | Gründungspunkte (für Wahl oder Schmiede) | 120 | 90 | 60 | 40 |
 | Stärke der Gegnerfelder | −10 % | normal | +8 % | +15 % |
 | Preise für Futter, Geräte, Personal | −15 % | normal | +10 % | +20 % |

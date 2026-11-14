@@ -71,6 +71,20 @@ export function fehlerText(e: unknown): string {
   return 'Unerwarteter Fehler.';
 }
 
+/** Ein Spielfehler ist eine erwartete Absage des Kerns; alles andere ist ein Programmfehler. */
+export function istSpielfehler(e: unknown): boolean {
+  return e instanceof Spielfehler || (e instanceof Error && e.name === 'Spielfehler');
+}
+
+/**
+ * Text für die Meldung an den Spieler. Programmfehler stehen zusätzlich in der Konsole, damit sie beim Entwickeln
+ * und in den Browser-Prüfungen auffallen und nicht hinter „Unerwarteter Fehler“ verschwinden.
+ */
+export function fehlerMelden(e: unknown): string {
+  if (!istSpielfehler(e)) console.error(e);
+  return fehlerText(e);
+}
+
 /** Zufälliger Seed für ein neues Spiel. */
 export function zufallsSeed(): number {
   const feld = new Uint32Array(1);

@@ -10,6 +10,7 @@ import { type Aktion, type FensterAuftrag, type KorridorAnzeige, type RaumId } f
 import { haltZiel, rueckfragen } from './halte.ts';
 import { navigation } from './navigation.svelte.ts';
 import { spiel } from './spiel.svelte.ts';
+import { istSpielfehler } from './speicher.ts';
 import { bewegungReduziert } from './einstellungen.svelte.ts';
 
 class Oberflaeche {
@@ -140,8 +141,9 @@ class Oberflaeche {
       try {
         const v = startvorbereitung(spiel.stand, startId);
         if (v.gemessen) korridore[startId] = { basiswert: v.basiswert, min: v.korridor.min, max: v.korridor.max };
-      } catch {
-        // nicht mehr offen
+      } catch (e) {
+        // Spielfehler: der Start ist nicht mehr offen. Alles andere ist ein Programmfehler und soll auffallen.
+        if (!istSpielfehler(e)) console.error(e);
       }
     };
     if (selbst) {

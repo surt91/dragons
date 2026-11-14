@@ -13,7 +13,7 @@ import {
   serialisiere, weiter as kernWeiter,
 } from '@drachen/kern';
 import {
-  type Speicher, dateiname, fehlerText, ladeSpielstand, speichereSpielstand, spielstandAusDatei, zufallsSeed,
+  type Speicher, dateiname, fehlerMelden, fehlerText, ladeSpielstand, speichereSpielstand, spielstandAusDatei, zufallsSeed,
 } from './speicher.ts';
 import { DEMOS, istDemo, mitVielenTrophaeen, type DemoName } from './demo.ts';
 
@@ -118,7 +118,7 @@ class Spiel {
       if (erfolg) this.melde(erfolg, 'erfolg');
       return true;
     } catch (e) {
-      this.melde(fehlerText(e), 'fehler');
+      this.melde(fehlerMelden(e), 'fehler');
       return false;
     }
   }
@@ -131,7 +131,7 @@ class Spiel {
       if (erfolg) this.melde(erfolg(ergebnis), 'erfolg');
       return ergebnis;
     } catch (e) {
-      this.melde(fehlerText(e), 'fehler');
+      this.melde(fehlerMelden(e), 'fehler');
       return null;
     }
   }

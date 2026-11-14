@@ -1308,32 +1308,32 @@
   "hof/stall-1": {
     "datei": "hof/stall-1.webp",
     "art": "sprite",
-    "breite": 420,
-    "hoehe": 389,
+    "breite": 430,
+    "hoehe": 374,
     "fuss": [
-      0.4774,
-      0.9974
+      0.536,
+      1.0
     ],
     "stand": [
-      0.2857,
-      0.6381
+      0.3047,
+      0.7302
     ],
     "schwerpunkt": [
-      0.5142,
-      0.4967
+      0.5219,
+      0.5327
     ],
-    "quelle": "werkzeuge/raeume: spike:stall-1-s2",
+    "quelle": "werkzeuge/raeume/insitu.py: hof-stall-1 s3",
+    "schatten": "hof/stall-1-schatten",
     "schattenVersatz": [
-      51,
-      231
-    ],
-    "schatten": "hof/stall-1-schatten"
+      -5,
+      -3
+    ]
   },
   "hof/stall-1-schatten": {
     "datei": "hof/stall-1-schatten.webp",
     "art": "schatten",
-    "breite": 482,
-    "hoehe": 174
+    "breite": 443,
+    "hoehe": 389
   },
   "hof/stall-1-winter": {
     "datei": "hof/stall-1-winter.webp",
@@ -1368,32 +1368,32 @@
   "hof/stall-2": {
     "datei": "hof/stall-2.webp",
     "art": "sprite",
-    "breite": 430,
-    "hoehe": 460,
+    "breite": 460,
+    "hoehe": 400,
     "fuss": [
-      0.4776,
-      0.9935
+      0.6174,
+      1.0
     ],
     "stand": [
-      0.2465,
-      0.8349
+      0.2978,
+      0.7522
     ],
     "schwerpunkt": [
-      0.5345,
-      0.5739
+      0.5284,
+      0.5371
     ],
-    "quelle": "werkzeuge/raeume: spike:stall-2-ref-s1",
+    "quelle": "werkzeuge/raeume/insitu.py: hof-stall-2 s5",
+    "schatten": "hof/stall-2-schatten",
     "schattenVersatz": [
-      38,
-      273
-    ],
-    "schatten": "hof/stall-2-schatten"
+      -4,
+      -2
+    ]
   },
   "hof/stall-2-schatten": {
     "datei": "hof/stall-2-schatten.webp",
     "art": "schatten",
-    "breite": 503,
-    "hoehe": 208
+    "breite": 472,
+    "hoehe": 415
   },
   "hof/stall-2-winter": {
     "datei": "hof/stall-2-winter.webp",
@@ -1428,32 +1428,32 @@
   "hof/stall-3": {
     "datei": "hof/stall-3.webp",
     "art": "sprite",
-    "breite": 540,
-    "hoehe": 501,
+    "breite": 469,
+    "hoehe": 471,
     "fuss": [
-      0.5156,
-      0.996
+      0.468,
+      1.0
     ],
     "stand": [
-      0.2889,
-      0.8093
+      0.3582,
+      0.678
     ],
     "schwerpunkt": [
-      0.533,
-      0.5818
+      0.5131,
+      0.5478
     ],
-    "quelle": "werkzeuge/raeume: spike:stall-3-ref2-s3",
+    "quelle": "werkzeuge/raeume/insitu.py: hof-stall-3 s4",
+    "schatten": "hof/stall-3-schatten",
     "schattenVersatz": [
-      48,
-      299
-    ],
-    "schatten": "hof/stall-3-schatten"
+      -5,
+      -2
+    ]
   },
   "hof/stall-3-schatten": {
     "datei": "hof/stall-3-schatten.webp",
     "art": "schatten",
-    "breite": 594,
-    "hoehe": 223
+    "breite": 483,
+    "hoehe": 484
   },
   "hof/stall-3-winter": {
     "datei": "hof/stall-3-winter.webp",

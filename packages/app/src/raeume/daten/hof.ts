@@ -22,9 +22,10 @@ export const HOF: Variante = {
   weltmassstab: 0.15,
   licht: { art: 'tag', x: 0.1, y: 0 },
   anker: {
-    'stall-1': { x: 1029, y: 613, b: 250 },
-    'stall-2': { x: 1029, y: 613, b: 290 },
-    'stall-3': { x: 1029, y: 613, b: 345 },
+    // Ställe in situ auf der Übersicht gezeichnet (insitu.py hof-stall-<stufe>), Tor für Drachen; Lage am Bild
+    'stall-1': { x: 1047, y: 582, b: 287 },
+    'stall-2': { x: 1082, y: 584, b: 307 },
+    'stall-3': { x: 1025, y: 606, b: 313 },
     'labor-1': { x: 472, y: 345, b: 215 },
     'labor-2': { x: 472, y: 345, b: 265 },
     'labor-3': { x: 472, y: 345, b: 300 },

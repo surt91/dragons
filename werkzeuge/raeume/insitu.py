@@ -568,10 +568,13 @@ _HOF = ("a hand-coloured map-like view of a green meadow seen from high above at
         "fir forests and single trees")
 _TOR = ("The gable end facing us is almost entirely one huge open double barn gate for dragons: the opening starts on "
         "the ground and reaches up into the gable to just below the roof ridge, much taller than the side walls, and "
-        "it is nearly as wide as the whole gable end; the two gate leaves stand wide open, and inside it is dark.")
+        "it is nearly as wide as the whole gable end; the two gate leaves stand wide open, and inside it is dark. "
+        "The gate opening is about two thirds as tall as the whole building including its roof.")
 # 2026-11-13: Mit dem ersten Satz („reaches more than half of the wall height up into the roof“) war das Tor auf der
 # Übersicht 78–97 px hoch (Ziel ≥ 110 px, Glutdrache dort ≈ 105 px).
 # Mit dem neuen Satz im alten Rahmen (300 × 220) ≈ 80 px; deshalb sind die Rahmen jetzt gut ein Drittel größer.
+# Im größeren Rahmen 85–110 px (geliefert: Stufe 1 ≈ 90, Stufe 2 ≈ 95, Stufe 3 ≈ 110); der Zusatz „two thirds“
+# änderte das Verhältnis nicht (80–95 px) und schnitt oft den Boden im Tor mit aus.
 _TROG = ("a sturdy open feeding trough of thick oak boards bound with dark iron bands that hangs on the outside of "
          "the half door from two short iron hooks over the top edge of the door. Its top rim stands a little above "
          "the top edge of the door; its plain front board faces us, and above it a thin strip of the inside and "

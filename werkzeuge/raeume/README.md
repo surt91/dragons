@@ -44,6 +44,7 @@ Gestufte Ketten (Stufe 1 → 2 → 3, Sommer → Winter) entstehen in mehreren L
 | `figuren_freistellen.py` | Figuren und Porträts im Papierstil: Rohbild der Umzeichnung per Grün-Bearbeitung freistellen, zuschneiden, liefern |
 | `stadt_haendler.py` | Teilneubau der Stadt: Abschnitt Drachenhändler in Drachenmaß in die umgezeichnete Stadt einblenden |
 | `massstab.py` | Maßstab eines Raumbilds prüfen: Messbogen mit Bezugsmenschen und Horizont (Maßstabs-Durchsicht) |
+| `bodenkontakt.py` | Bodenkontakt der Gebäude auf der Übersicht: Gras bzw. Schnee am Sockel, Kontaktschatten, Erde vor der Tür; je Gebäude, Stufe und Jahreszeit (Abschnitt „Bodenkontakt der Gebäude“) |
 | `raeume.py` | **Raumbeschreibungen als Daten** (Anker je Hintergrundvariante, Masken, Hotspots, Licht, Weltmaßstab) → `export/<raum>.json` |
 | `anker.py` | Raster zum Ablesen; Anker per lokaler Korrelation auf eine Bearbeitung übertragen; Anker eines Raums anzeigen; Türöffnungen eines Stalls von vorn messen (`tueren`) |
 | `probebild.py`, `probeszenen.py` | Probebilder aus dem Export (dieselbe Darstellung wie die Bühne); Szenen und Worst-Case-Belegungen; Boxtür-Pose als Kopf-Ausschnitt des Drachen-Exports (`boxtuer_bauen`) |
@@ -90,6 +91,23 @@ python3 -I werkzeuge/raeume/umzeichnen.py liefern labor/labor-1=a-s4 hof/stall-2
 3. `python3 -I werkzeuge/raeume/erzeugen.py <name> [--seeds=…]` → `roh/papier/<name>-s<seed>.png` + JSON; `--prompts` zeigt den vollständigen Prompt vorher.
 4. Sichten (`kontaktbogen.py --nur=<name>`), wählen (`waehlen.py <ziel>=papier/<name>-s<seed>`), `aufbereiten.py --nur=<ziel>`, Anker/Flächen/Türmessung neu (`anker.py`, `raeume.py`, App-Daten), `pruefen.py`, `app_liefern.py --nur=<schlüssel>` (schreibt die Herkunft mit).
 5. Varianten eines neuen oder umgezeichneten Bilds als Bearbeitung mit Referenz im Stil: `"umzeichnen:<schlüssel>:<stem>"` (Ergebnis von `umzeichnen.py`), `"app:<schlüssel>"` (gelieferte Fassung) oder `"papier/<stem>"`. Referenzen auf alte Rohbilder (`@ziel` der alten Auswahl, `spike:…`) ziehen den alten Malstil zurück.
+
+### Bodenkontakt der Gebäude (Übersicht, 2026-11-14)
+
+Freigestellte Gebäude lagen „oben auf der Wiese drauf“: harte Unterkante, mitgebrachter Bodenfleck. `bodenkontakt.py` zeichnet den Übergang je Gebäude, Ausbaustufe und Jahreszeit neu (48 Bilder, Schlüssel `hof/<gebäude>-<stufe>` für den Sommer, `-fruehling`, `-herbst`, `-winter`):
+
+1. **Fenster:** Hintergrund der Jahreszeit (`hof/hof-<zeit>`, mit Seitenreserve) um das Gebäude, darauf das gelieferte Sprite (im Winter die Winterfassung) an seinem Anker (`LAGE`), vergrößert auf die Arbeitsgröße 1664 × 928.
+2. **Bearbeitung** (Qwen, Seeds ab 3, `PROMPT` mit Gras bzw. Schnee je Jahreszeit aus `BODEN`): Gras oder Schnee wächst an den Sockel, leichter Kontaktschatten in Federschraffur, getretene Erde vor der Tür; ein mitgebrachter Bodenfleck geht in der Wiese auf. Gebäude und Umgebung bleiben.
+3. **Richten** auf das Fenster (`richten.py`), Farbdrift nur als Versatz je Kanal aus der weiteren Umgebung (höchstens ±15).
+4. **Differenzmatte** gegen den leeren Hintergrund: Alpha aus dem Farbabstand (weich, nur nahe am Gebäude); der obere Teil des Gebäudes bleibt immer deckend (verschneite Dächer heben sich vom Schnee nicht ab), unten entscheidet die Matte. Nur der mit dem Gebäude zusammenhängende Teil zählt; Gras, Schatten und Erde kommen als halbdurchsichtiger Saum mit.
+5. **Liefern:** auf den Umriss zuschneiden, WebP mit Herkunft; die Schatten-Ebene entfällt (der Kontaktschatten ist gezeichnet). `liefern` gibt die Anker je Jahreszeit für `packages/app/src/raeume/daten/hof.ts` aus (`<gebäude>-<stufe>[-<zeit>]`, Fußpunkt laut Manifest, Breite des Bilds).
+
+Befehle: `vorlagen` (gelieferte Sprites einmal sichern), `erzeugen [<gebäude-stufe> …|alle] [--zeit=…] [--seeds=3,4]`, `bogen` (Vergleich vorher und je Seed in `probebilder/boden-<gebäude-stufe>.jpg`), `liefern <gebäude-stufe>=<seed>[,<zeit>:<seed>…]`. Alles Erzeugte liegt in `roh/papier/boden/` (nicht versioniert).
+
+**Prüfregel:**
+- Je Seed schreibt `erzeugen` zwei Messwerte ins JSON: `deckung_gebaeude` ist der Anteil des alten Gebäudeumrisses, der deckend bleibt (nahe 1, sonst hat die Matte Teile des Gebäudes verloren). `ausserhalb_gebaeude` ist der Saum außerhalb des Umrisses im Verhältnis zur Gebäudefläche (klein; viel heißt, das Modell hat Umgebung verändert).
+- Ausgewählt wird am Bogen nach dem Abnahmekriterium „Gegenstände“ 3: Gras oder Schnee am Sockel, leichter Kontaktschatten, Erde vor der Tür; keine harte Unterkante, kein Bodenfleck.
+- Kriterium „Gegenstände“ 4 prüft `packages/app/test/raeume.test.ts` in jeder Stufe und Jahreszeit: Kein Gebäude ragt über den Bühnenrand (24 px Abstand) oder unter den Raumtitel. Dazu bleibt der Streifen des Titels (`titelBreite`, `titelMitte` in `daten/hof.ts`) bis vier Zeilen frei; ein langer Gestütsname bricht dort um.
 
 ### Neu aufgebaut (Arbeitspaket 4, 2026-11-13)
 

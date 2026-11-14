@@ -182,8 +182,9 @@ Ein Bild oder ein Stand ist abgenommen, wenn alle Punkte seiner Gruppe zutreffen
 3. Keine gemalten Schatten von Figuren oder Drachen und keine Figuren im Hintergrund, wo die Bühne welche setzt.
 4. Wenn umgezeichnet wurde: deckungsgleich mit dem Vorgänger, nach dem Richten im Median höchstens 2 Pixel daneben, mindestens 70 % der Ausschnitte höchstens 3 Pixel. Anker, Masken und Klickflächen passen ohne Nacharbeit.
 5. Kein Text, keine Schriftzeichen, keine Signatur im Bild.
-6. Der Raum passt zur umgezeichneten Box: gleiche Helligkeit, gleiche Linienstärke, gleiche Farbigkeit.
+6. Der Raum passt zur umgezeichneten Box: gleiche Helligkeit, gleiche Linienstärke. Die Farbigkeit richtet sich nach Kriterium 8 (die Box selbst ist blasser, Entscheidung offen, siehe [Beobachtungsliste](../beobachtungsliste.md)).
 7. Varianten eines Raums (Ausbaustufe, Jahreszeit) unterscheiden sich nur im Gewollten.
+8. Farbigkeit (Auftraggeber 2026-11-14: „Das Labor scheint viel weniger Farbe zu haben … Wir sollten das konsistent machen.“): Die Innenräume liegen in einer gemeinsamen Spanne der mittleren Sättigung, gemessen mit `python3 -I werkzeuge/raeume/pruefen.py --farbigkeit` (Spanne und Ausnahmen dort). Holz ist warm koloriert, nicht grau; Bücher, Teppich, Messing und Glas tragen Farbe. Weiterhin Lasur, keine deckenden Flächen.
 
 **Maßstab** (aus dem Spieltest)
 
@@ -340,6 +341,7 @@ Fensterarten (Vorschlag für die Zuordnung; Abweichungen im Einzelfall sind erla
 - **Kein abgeschnittenes Zeilenende:** In Buch- und Blattfenstern endet der sichtbare Bereich nie mitten in einer Zeile oder einem Bild, ohne dass erkennbar ist, dass es weitergeht (unterer Innenabstand, Scroll-Hinweis im Stil oder Blättern); automatisch geprüft.
 - **Buchfalz:** neues Abnahmekriterium „Oberfläche“ 7 (Abschnitt 4).
 - **Kontor:** Die Farbigkeit bleibt („Es ist nichts gegen Farbe einzuwenden.“).
+- **Nachtrag (2026-11-14, nach den Abschlussfotos, umgesetzt 2026-11-15):** Das Kontor ist nach rechts ein Panorama mit Bauwinkel, der Bautisch steht dort groß an der Wand (`0557bfe`, Verfahren `umzeichnen.py anbauen` im [README der Raum-Pipeline](../../werkzeuge/raeume/README.md)); das Labor ist so farbig wie Kontor und Stall (`2f8b368`), neues Kriterium „Räume“ 8.
 - **Nachtrag (2026-11-14, nach den ersten Abschlussfotos, in Arbeit):** Daumenregister kürzer, mit Symbolen statt Text; der Graskranz der Gebäude auf der Übersicht gepflegter. Die Abschlussfotos entstehen danach.
 - **Briefpapier nach dem Ton des Briefs** (Auftraggeber: „Ja, passendes Briefpapier gefällt mir.“): Der Kern gibt Briefen ein optionales Feld `ton` (`amtlich`: Sie, Verband, Bescheide; `alltag`: du, Einladungen, Halter, Stallbursche, Geschäftspost; ohne Feld gilt `alltag`). Amtliche Briefe stehen auf förmlichem Briefpapier mit Briefkopf des Absenders (Wappen oder Siegel, gesetzte Kopfzeile), Alltagspost auf schlichtem Papier ohne Kopf; Urkunden und Ehrungen bleiben das Urkundenblatt. Die Regel zur Lineatur gilt auch hier.
 
@@ -354,7 +356,8 @@ Regeln für die Umsetzung:
 
 - **Seed 1 ist beim Umzeichnen eine Niete** (Original mit Flecken), bei Außenbildern auch Seed 2. Seeds ab 3 nehmen, immer mehrere erzeugen. Diese Nieten sind deckungsgleich und fallen nur am Anteil dunkler Pixel auf.
 - **Der Stil-Satz der Papierbühne taugt nur für Innenräume.** Bei Außenbildern, Übersicht und Sprites zeichnet das Modell die Bühne wörtlich (Papierbogen mit Rand, weißer Schnittrand, gemalter Schatten). Dort nur das Druckbild mit benannten Farben verwenden.
-- **Benannte Farben ziehen im Innenraum Inhalte:** Im Labor erschienen Bäume in den Fenstern. „pale washes“ allein gibt dagegen fast farblose Zeichnungen.
+- **Benannte Farben ziehen im Innenraum Inhalte:** Im Labor erschienen Bäume in den Fenstern, „the rug in deep red“ legte rote Läufer unter die Tische. „pale washes“ allein gibt dagegen fast farblose Zeichnungen (so wurden Labor und Box mit Fassung `a` grau). Farben der Dinge benennen, nicht die der Fenster (Fassung `farbig`), und `pruefen.py --farbigkeit` laufen lassen.
+- **`--hell` entsättigt die Vorlage** zur Hälfte; das Modell übernimmt die halbe Farbe. Für Innenräume `--licht` (nur Papierweiß).
 - **Wörter ziehen Inhalte.** „two arches“ gab dem Lindwurm vier Beine, „about the size of a pony“ machte aus dem Drachen ein Pferd, „view through a window“ malt einen Fensterrahmen. Form beschreiben, nicht vergleichen („undulating in two humps like a sea serpent“ gelang).
 - **Weiße Schnittkanten** verschwinden nur, wenn der Satz sie ausdrücklich ausschließt („without any white border, white outline or sticker edge“). In der Übersicht zeichnet das Modell sie trotzdem um Gebäude.
 - **Das Modell behält die weiche Schattierung** der Vorlage. Für Teile muss sie herausgerechnet werden (`teile_umzeichnen.py`, `--flach`), sonst bleibt die Lasur flau.

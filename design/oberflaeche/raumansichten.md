@@ -41,7 +41,7 @@ Entschieden vom Auftraggeber am 2026-11-11 nach der [Konzept-Überarbeitung](../
 
 - **Bühne:**
   - logische Fläche 1600 × 900 (16:9), die als Ganzes in das Fenster skaliert wird
-  - kein Bühnenrahmen (ADR 0015). Entschieden am 2026-11-14: Das Raumbild ist immer in voller Höhe zu sehen, nichts wird beschnitten; breite Formate zeigen mehr vom Raum zur Seite (Panoramen mehr Breite, andere Räume nach Möglichkeit seitlich erweiterte Bilder); Restflächen bekommen eine gezeichnete Füllung im Stil statt einer Farbfläche
+  - kein Bühnenrahmen (ADR 0015). Seit 2026-11-14 (`595639d`, `a9ab933`): Das Raumbild ist immer in voller Höhe zu sehen, nichts wird beschnitten. Breite Formate zeigen mehr vom Raum zur Seite: Panoramen mehr Breite, Räume ohne Panorama ihre Seitenreserve (seitlich erweiterte Bilder, Raumdaten `seitenreserve`), mittig und ohne Schiebepfeile. Restflächen füllt ein gezeichnetes Rankenornament (`--buehnenfuellung`)
   - alle Positionen sind Bühnenkoordinaten
 - **Leiste unten:**
   - Zurück und Schnellnavigation zu den Gebäuden
@@ -50,7 +50,7 @@ Entschieden vom Auftraggeber am 2026-11-11 nach der [Konzept-Überarbeitung](../
   - Postsymbol mit Zahl der ungelesenen Briefe
   - Knopf „Weiter“ (dieselbe Funktion wie der Wandkalender): Die Zeit läuft bis zum nächsten Halt ([ADR 0013](../entscheidungen/0013-zeit-im-fluss-saisonkalender-und-halte.md)). Daneben bleibt der Einzelschritt um eine Woche.
 - **Fenster** öffnen sich über der Bühne. Der Raum bleibt abgedunkelt sichtbar. Fensterarten im Stil „Zuchtbuch“ ([Umsetzung, 5.3](../grafik/papiertheater-umsetzung.md#53-oberfläche)):
-  - Buch für breite, zweispaltige Inhalte (Steckbrief, Zuchtbuch, Handbuch)
+  - Buch für breite, zweispaltige Inhalte (Steckbrief, Zuchtbuch, Handbuch), mit Daumenregister am Seitenrand und sichtbarem Falz; jede Seite scrollt für sich
   - Blatt (liniertes Papier oder Karteikarte) für Listen, Formulare und schmale Fenster
   - Pergament für Urkunden, Briefe und Einladungen; Briefpapier nach dem Ton des Briefs
   - Zettel für Tooltips und Erklärungen

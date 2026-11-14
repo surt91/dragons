@@ -1,6 +1,6 @@
 # Papiertheater: Umsetzung des neuen Stils
 
-- Status: Arbeitspakete 1–6 umgesetzt, Arbeitspaket 7 (Abschluss) läuft (Stand 2026-11-14, [Stand der Pakete](#stand-der-pakete))
+- Status: Arbeitspakete 1–6 abgenommen; im Abschluss offen: zwei Auflagen vom 2026-11-14, die Abschlussfotos und die Rückfrage „alte Fassung“ ([Stand der Pakete](#stand-der-pakete), [Abschnitt 7](#7-offen-und-rückfragen)); Bildschirmfotos aller Räume und Fenster: [Übersicht](../../packages/app/screenshots/index.html) (entsteht mit dem Abschlusslauf)
 - Zusätzliche Abnahmekriterien aus dem Spieltest des Auftraggebers: [Spieltest-Befunde, „Wartet auf den neuen Stil“](../reviews/2026-11-13-spieltest-befunde.md#wartet-auf-den-neuen-stil); sie sind unten eingearbeitet
 - Entscheidung: [ADR 0015](../entscheidungen/0015-optik-papiertheater-in-kolorierter-federzeichnung.md)
 - Zweck: Einstieg für den Agenten, der den Stil im Spiel umsetzt. Dieses Dokument gilt; die [Stil-Kandidaten](stil-kandidaten.md) erzählen nur, wie es dazu kam.
@@ -79,8 +79,8 @@ Stand 2026-11-14. Einzelheiten und offene Punkte stehen in der [Beobachtungslist
 | 3 Papierfiguren in der App | erledigt | `cd28393`, `09ada46`, `25923c1`, `4c90a32`, Nacharbeit `902c717` bis `edffbdd` |
 | 4 Räume | erledigt: Stall, Labor, Kontor, Boxansicht und Übersicht umgezeichnet, Händlerhof, Bruthaus-Panorama und Drachenhändler der Stadt neu aufgebaut | `63aa3bf`, `33a1243`, `3dff974`, `4708b61`, `a7a5610`, `76660cb`, `0c5471d`, `1c08698` |
 | 5 Sprites, Figuren, Porträts | erledigt: Requisiten in situ, Figuren und Porträts, Gebäude der Übersicht samt Winter, Briefkasten | `c900995`, `4b4b61b`, `424963d`, `8172d7f`, `d64d2e5`, `df785cb` u. a. |
-| 6 Oberfläche | umgebaut; Nachträge vom 2026-11-14 (Bühne ohne Beschnitt, gezeichnete Füllung, Griffmulden, Buchfalz) in Arbeit | `3b3cb48`, `7212f08`, `15de70a`, `35d11a0` |
-| 7 Abschluss | Bestand geprüft, unbenutzte alte Bilder entfernt, Aufnahme-Werkzeug umgebaut; offen: Rückfrage „alte Fassung“, Abschlussfotos | `fc0452e`, `8bdd079` |
+| 6 Oberfläche | erledigt, mit den Nachträgen vom 2026-11-14: Bühne ohne Beschnitt mit Seitenreserve und Füllung „Ornament“, Daumenregister, Buchfalz, Buchseiten mit eigenem Scrollbereich, Fenster enden an ganzen Zeilen | `3b3cb48`, `7212f08`, `15de70a`, `595639d`, `a9ab933`, `e1320f6`, `d6fcacf` |
+| 7 Abschluss | Bestand geprüft, unbenutzte alte Bilder entfernt; Aufnahme-Werkzeug für alle Räume, Fenster und die Demo mit Übersichtsseite; Raumtitel bei langem Gestütsnamen; Demo in Papier-Einfärbung. Offen: Auflagen Daumenregister mit Symbolen und gepflegter Graskranz (andere Agenten), danach der volle Lauf der Abschlussfotos; Rückfrage „alte Fassung“ | `fc0452e`, `8bdd079`, `31a143a`, `6ed824f`, `a3bafa4` |
 
 ### Arbeitspaket 1: Stil-Satz in die Pipelines einhängen
 
@@ -168,7 +168,7 @@ Siehe [Abschnitt 5.3](#53-oberfläche). Umfang: alle Fenster, Leiste, Knöpfe, R
 
 - Kein Bild im alten Stil mehr in der App: Bestand in `packages/app/src/raeume/bilder/manifest.json` gegen die Liste der neu gelieferten Bilder prüfen.
 - Option `einfaerbung: 'gemalt'` und die alten Teile entfernen oder als bewusste Darstellungsoption dokumentieren (Rückfrage an den Auftraggeber).
-- Bildschirmfotos der App und der Demo erneuern (`packages/app/screenshots/`, `packages/darstellung/demo/screenshots/`). Werkzeug: `packages/app/werkzeuge/aufnehmen.sh` (Arbeitskopie aus `git archive HEAD`, Aufnahme in Echtzeit mit Grafikkarte, alle Räume in allen Stufen und Jahreszeiten, mit `--fenster` auch alle Fenster).
+- Bildschirmfotos der App und der Demo erneuern (`packages/app/screenshots/`, `packages/darstellung/demo/screenshots/`). Werkzeug: `packages/app/werkzeuge/aufnehmen.sh --fenster --demo` (Arbeitskopie aus `git archive HEAD`, Aufnahme in Echtzeit mit Grafikkarte; alle Räume in allen Stufen und Jahreszeiten nach `screenshots/raeume/`, alle Fenster normal und groß mit Prüfung nach `screenshots/fenster/`, die Demo; Übersicht `screenshots/index.html`, Vergleiche der Abnahme in `screenshots/abnahme/`).
 - Dokumente nachziehen: ADR 0015 (Status der Umsetzung), [Roadmap](../roadmap.md), [raumansichten.md](../oberflaeche/raumansichten.md), [Beobachtungsliste](../beobachtungsliste.md), READMEs der Werkzeuge.
 
 ## 4. Abnahmekriterien
@@ -340,6 +340,7 @@ Fensterarten (Vorschlag für die Zuordnung; Abweichungen im Einzelfall sind erla
 - **Kein abgeschnittenes Zeilenende:** In Buch- und Blattfenstern endet der sichtbare Bereich nie mitten in einer Zeile oder einem Bild, ohne dass erkennbar ist, dass es weitergeht (unterer Innenabstand, Scroll-Hinweis im Stil oder Blättern); automatisch geprüft.
 - **Buchfalz:** neues Abnahmekriterium „Oberfläche“ 7 (Abschnitt 4).
 - **Kontor:** Die Farbigkeit bleibt („Es ist nichts gegen Farbe einzuwenden.“).
+- **Nachtrag (2026-11-14, nach den ersten Abschlussfotos, in Arbeit):** Daumenregister kürzer, mit Symbolen statt Text; der Graskranz der Gebäude auf der Übersicht gepflegter. Die Abschlussfotos entstehen danach.
 - **Briefpapier nach dem Ton des Briefs** (Auftraggeber: „Ja, passendes Briefpapier gefällt mir.“): Der Kern gibt Briefen ein optionales Feld `ton` (`amtlich`: Sie, Verband, Bescheide; `alltag`: du, Einladungen, Halter, Stallbursche, Geschäftspost; ohne Feld gilt `alltag`). Amtliche Briefe stehen auf förmlichem Briefpapier mit Briefkopf des Absenders (Wappen oder Siegel, gesetzte Kopfzeile), Alltagspost auf schlichtem Papier ohne Kopf; Urkunden und Ehrungen bleiben das Urkundenblatt. Die Regel zur Lineatur gilt auch hier.
 
 Regeln für die Umsetzung:
@@ -378,8 +379,9 @@ Wo die Werte stehen, falls sie sich doch ändern:
 |---|---|---|
 | Musterstufe | `packages/darstellung/src/webgl/renderer.ts:128`, `MUSTER_PAPIER = 0.6` | Stärke der zweiten Lasur auf den Turing-Mustern (0 = ohne, 1 = kräftig) |
 | Ei-Kontur | `prototypen/spikes/papierdrache/ei_kontur.py:53`, Vorgabe von `--anteil` (0,3) | Anteil der Dunkelheit, auf den die Tintenkontur des Eis gesenkt wird; ändern heißt neu rechnen: `python3 -I prototypen/spikes/papierdrache/ei_kontur.py --anteil=0.2 --liefern` |
-| Beschnitt der Bühne | `packages/app/src/lib/komponenten/buehnenpassung.ts:14`, `maxBeschnitt = 0.1` | höchster Beschnitt; wird mit der neuen Passung (kein Beschnitt, seitlich mehr Raum) ersetzt |
-| Griffregister | `packages/app/src/stil/spiel.css:936` ff. (`.fenster.buch .fenster-inhalt:has(> .reiter:first-child)`) | Reiter am rechten Seitenrand im Buch; wird zu Griffmulden umgebaut |
+| Passung der Bühne | `packages/app/src/lib/komponenten/buehnenpassung.ts` (`buehnePassen`), Raumdaten `seitenreserve` | kein Beschnitt mehr (umgesetzt); breite Formate zeigen die Seitenreserve |
+| Füllung neben der Bühne | `packages/app/src/stil/spiel.css`, `--buehnenfuellung` | Rankenornament (gewählt, `src/stil/papier/fuellung-ornament.webp`) |
+| Raumtitel der Übersicht | `packages/app/src/raeume/daten/hof.ts`, `titelBreite: 290`, `titelMitte: 788` | längere Gestütsnamen brechen um, statt Gebäude zu überdecken |
 
 Offen, ohne dass es eine Entscheidung braucht (steht auch in der [Beobachtungsliste](../beobachtungsliste.md)):
 

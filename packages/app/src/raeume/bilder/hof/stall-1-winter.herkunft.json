@@ -1,0 +1,102 @@
+{
+  "art": "insitu",
+  "auftrag": "hof-stall-1-winter",
+  "seed": 4,
+  "prompt": "Change only the stable building in this picture: it is now winter: thick snow lies on its roof and on the ledges, icicles hang from the eaves; the ground stays as it is. Keep its shape, size and position and everything else in the picture exactly unchanged; no shadows are added. Same hand-coloured pen drawing: warm brown ink line work with fine hatching, transparent watercolour washes and cream paper left open for the lights; no opaque paint, no smooth digital shading, no white borders or white outlines around anything.",
+  "referenzen": [
+    "insitu:hof-stall-1:s3 (gerichtetes Fenster)"
+  ],
+  "hintergrund": "hof/hof-sommer",
+  "hintergrund_blob": "30acae4b141f312967e717901c6fd8f3cd0c57e2",
+  "rahmen": [
+    840,
+    333,
+    1220,
+    613
+  ],
+  "fenster": [
+    497,
+    173,
+    1.5
+  ],
+  "stil": "papier-federaquarell",
+  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+  "werkzeug": "werkzeuge/raeume/insitu.py",
+  "dauer": 6.2,
+  "freistellen": {
+    "prompt": "Keep the snowy stable building exactly as it is, with all its parts and colours. Paint everything else in the picture – the background, the walls, the floor and everything around it – in one flat, uniform pure green colour (#00FF00) without any texture, lines or shading. Nothing else changes.",
+    "seed": 3,
+    "ausschnitt": [
+      165,
+      93,
+      1434,
+      807
+    ]
+  },
+  "registrierung": {
+    "massstab": 1.0,
+    "dx": 0,
+    "dy": 0,
+    "korrelation": 0.8668
+  },
+  "urteil": "ok",
+  "bbox_buehne": [
+    891.0,
+    333.0,
+    1180.3,
+    584.3
+  ],
+  "zoom": 1.5,
+  "guete": 10.56,
+  "stem": "hof-stall-1-winter:s4",
+  "messung": {
+    "rechteck": [
+      228,
+      94,
+      1581,
+      786
+    ],
+    "drift_ring": 10.56,
+    "drift_global": 22.85,
+    "registrierung": {
+      "massstab": 1.0,
+      "dx": 0,
+      "dy": 0,
+      "korrelation": 0.8441
+    },
+    "flaeche_geraet": 104750,
+    "soll_flaeche": 131670,
+    "flaeche_objekt": 166887,
+    "flaeche_umfeld": 144195,
+    "randberuehrung": 0.0,
+    "hintergrund_anteil": 0.029,
+    "unten": 615,
+    "oben": 243,
+    "mitte_x": 775,
+    "hoehe": 536,
+    "breite": 690,
+    "fuss_abstand": 12,
+    "mitte_abstand": -25,
+    "ok": true,
+    "schatten_bbox": [
+      538,
+      234,
+      1026,
+      683
+    ],
+    "glanz_bbox": [
+      392,
+      127,
+      1101,
+      682
+    ],
+    "freistellen": {
+      "iou_differenzmaske": 0.577,
+      "versatz": [
+        4,
+        -4
+      ]
+    }
+  },
+  "geliefert": "2026-11-14 14:42"
+}

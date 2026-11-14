@@ -74,13 +74,13 @@ Stand 2026-11-14. Einzelheiten und offene Punkte stehen in der [Beobachtungslist
 
 | Paket | Stand | Belege |
 |---|---|---|
-| 1 Stil-Satz in den Pipelines | erledigt | `9446fd8`, `60ece06`, `a029b10` |
-| 2 Teile und Ei | erledigt; Auflagen (kräftigere Muster, hellere Ei-Kontur, Kopf mit geschlossenem Auge) umgesetzt, Musterstufe 0,6 und Ei-Kontur 30 % am 2026-11-14 abgenommen | `1bd3e36`, `b665814`, `c64ea34`, `337b3c6` |
-| 3 Papierfiguren in der App | erledigt | `cd28393`, `09ada46`, `25923c1`, `4c90a32`, Nacharbeit `902c717` bis `edffbdd` |
-| 4 Räume | erledigt: Stall, Labor, Kontor, Boxansicht und Übersicht umgezeichnet, Händlerhof, Bruthaus-Panorama und Drachenhändler der Stadt neu aufgebaut | `63aa3bf`, `33a1243`, `3dff974`, `4708b61`, `a7a5610`, `76660cb`, `0c5471d`, `1c08698` |
-| 5 Sprites, Figuren, Porträts | erledigt: Requisiten in situ, Figuren und Porträts, Gebäude der Übersicht samt Winter, Briefkasten | `c900995`, `4b4b61b`, `424963d`, `8172d7f`, `d64d2e5`, `df785cb` u. a. |
-| 6 Oberfläche | erledigt, mit den Nachträgen vom 2026-11-14: Bühne ohne Beschnitt mit Seitenreserve und Füllung „Ornament“, Daumenregister, Buchfalz, Buchseiten mit eigenem Scrollbereich, Fenster enden an ganzen Zeilen | `3b3cb48`, `7212f08`, `15de70a`, `595639d`, `a9ab933`, `e1320f6`, `d6fcacf` |
-| 7 Abschluss | erledigt bis auf die Rückfrage „alte Fassung“: Bestand geprüft, unbenutzte alte Bilder entfernt, Raumtitel bei langem Gestütsnamen, Demo in Papier-Einfärbung, Auflagen Daumenregister mit Symbolen und gepflegter Rasen umgesetzt, Abschlussfotos aller Räume, Fenster und der Demo auf `6481209` (lokal, nicht im Repository) | `fc0452e`, `31a143a`, `6ed824f`, `a3bafa4`, `a6e8ebb`, `5b6e07d`, `3ac5185` |
+| 1 Stil-Satz in den Pipelines | erledigt | `c1849a9`, `2e43b3f`, `ebcb8d3` |
+| 2 Teile und Ei | erledigt; Auflagen (kräftigere Muster, hellere Ei-Kontur, Kopf mit geschlossenem Auge) umgesetzt, Musterstufe 0,6 und Ei-Kontur 30 % am 2026-11-14 abgenommen | `81852a9`, `4244484`, `46f9fc2`, `22be3f1` |
+| 3 Papierfiguren in der App | erledigt | `6dd795e`, `98edc9a`, `48e1384`, `76e90d8`, Nacharbeit `dfa4775` bis `bf7e9d2` |
+| 4 Räume | erledigt: Stall, Labor, Kontor, Boxansicht und Übersicht umgezeichnet, Händlerhof, Bruthaus-Panorama und Drachenhändler der Stadt neu aufgebaut | `27dceb7`, `cd770fe`, `4ec31de`, `861c3f5`, `c3d9fa6`, `ec9428c`, `8c15988`, `c96226d` |
+| 5 Sprites, Figuren, Porträts | erledigt: Requisiten in situ, Figuren und Porträts, Gebäude der Übersicht samt Winter, Briefkasten | `b3bd192`, `96b1b50`, `bf01e9f`, `1430e49`, `d7e2fa7`, `016f1de` u. a. |
+| 6 Oberfläche | erledigt, mit den Nachträgen vom 2026-11-14: Bühne ohne Beschnitt mit Seitenreserve und Füllung „Ornament“, Daumenregister, Buchfalz, Buchseiten mit eigenem Scrollbereich, Fenster enden an ganzen Zeilen | `cfb1097`, `43188c2`, `c8ca996`, `87755d9`, `98207b1`, `050cc42`, `6bb6d9b` |
+| 7 Abschluss | erledigt bis auf die Rückfrage „alte Fassung“: Bestand geprüft, unbenutzte alte Bilder entfernt, Raumtitel bei langem Gestütsnamen, Demo in Papier-Einfärbung, Auflagen Daumenregister mit Symbolen und gepflegter Rasen umgesetzt, Abschlussfotos aller Räume, Fenster und der Demo auf `6481209` (lokal, nicht im Repository) | `113cea6`, `f4ea90f`, `6f304b4`, `68080eb`, `a1af395`, `2043177`, `ae225c6` |
 
 ### Arbeitspaket 1: Stil-Satz in die Pipelines einhängen
 

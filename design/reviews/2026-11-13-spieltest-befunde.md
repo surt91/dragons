@@ -12,12 +12,12 @@ Der Auftraggeber hat den Langzeit-Slice gespielt, noch mit den alten Grafiken. D
 
 | Nr. | Befund | Einordnung | Stand |
 |---|---|---|---|
-| 1 | Urkunden sehen nicht nach Urkunde aus | Oberfläche | behoben (`e44b11d`); Feinschliff im neuen Stil |
-| 2 | Papiertextur im Zuchtbuch kachelt mit sichtbarer Naht | Darstellungsfehler | behoben (`e44b11d`) |
-| 3 | Dasselbe in der Tabelle des Messstands | Darstellungsfehler | behoben (`e44b11d`) |
-| 4 | Meldung „übertrainiert“, obwohl nur gepflegt und gespielt wird | Fehler im Kern | behoben (`42a3277`) |
-| 5 | Jahreswertung unübersichtlich und schmucklos | Oberfläche | behoben (`e44b11d`); Feinschliff im neuen Stil |
-| 6 | Drachen mit Seelenband sind auf der Übersicht zu klein | Darstellung | behoben (`e44b11d`) |
+| 1 | Urkunden sehen nicht nach Urkunde aus | Oberfläche | behoben (`9de3701`); Feinschliff im neuen Stil |
+| 2 | Papiertextur im Zuchtbuch kachelt mit sichtbarer Naht | Darstellungsfehler | behoben (`9de3701`) |
+| 3 | Dasselbe in der Tabelle des Messstands | Darstellungsfehler | behoben (`9de3701`) |
+| 4 | Meldung „übertrainiert“, obwohl nur gepflegt und gespielt wird | Fehler im Kern | behoben (`c71b91a`) |
+| 5 | Jahreswertung unübersichtlich und schmucklos | Oberfläche | behoben (`9de3701`); Feinschliff im neuen Stil |
+| 6 | Drachen mit Seelenband sind auf der Übersicht zu klein | Darstellung | behoben (`9de3701`) |
 | 7 | Maßstab: Strohballen im Stall riesig, Gatter der Händlerin zu klein | Raumbilder | wartet auf den neuen Stil, [Maßstab](#maßstab-der-räume) |
 | 8 | Futterpose im Stall: Schnauze hinter Tür und Trog | Drachen-Renderer | wartet auf den neuen Stil, [Drachen](#drachen-an-der-boxtür-und-im-schlaf) |
 | 9 | Schlafende Drachen: geschlossene Augen halb durchsichtig und verrutscht | Drachen-Renderer | wartet auf den neuen Stil, [Drachen](#drachen-an-der-boxtür-und-im-schlaf) |
@@ -94,7 +94,7 @@ Befund 15. Heute steht neben jedem Gebäude ein Schild mit Hammer; ein Klick öf
 
 **Umgesetzt (2026-11-13):** Die Bauschilder sind weg. Im Kontor steht der Bautisch; ein aufgerollter Plan mit Band zeigt, dass ein Ausbau bezahlbar ist. Er öffnet das Fenster „Baupläne“ mit allen Gebäuden. Bautisch und Plan sind gezeichnete Platzhalter und warten auf den neuen Stil. Offen: Gerüst nach dem Ausbau, Baumeisterin.
 
-**Nachtrag (2026-11-13, Auftraggeber):** „Bei der Übersicht sind die vorgezeichneten Bauplätze nicht nötig, da nun über den bautisch gebaut wird.“ Die abgesteckten Bauplätze sind entfernt (`629a345`), ebenso der Abschnitt „Freie Bauplätze“ im Fenster Baupläne. Die umgezeichnete Übersicht zeigt keine leeren Bauplätze.
+**Nachtrag (2026-11-13, Auftraggeber):** „Bei der Übersicht sind die vorgezeichneten Bauplätze nicht nötig, da nun über den bautisch gebaut wird.“ Die abgesteckten Bauplätze sind entfernt (`3ccfa91`), ebenso der Abschnitt „Freie Bauplätze“ im Fenster Baupläne. Die umgezeichnete Übersicht zeigt keine leeren Bauplätze.
 
 ### Trophäen und Hort
 

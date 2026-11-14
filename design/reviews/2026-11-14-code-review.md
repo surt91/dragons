@@ -1,6 +1,6 @@
 # Code-Review 2026-11-14: Wartbarkeit und Ausbau
 
-Status: Befunde aufgenommen · Umbauplan zur Entscheidung · Verwandte Dokumente: [Roadmap](../roadmap.md), [Beobachtungsliste](../beobachtungsliste.md), `CLAUDE.md` im Wurzelverzeichnis und in jedem Paket
+Status: Befunde aufgenommen · J1–J6 am 2026-11-14 umgesetzt · F1–F14 stehen in der Roadmap bei ihrem Feature · Verwandte Dokumente: [Roadmap](../roadmap.md), [Beobachtungsliste](../beobachtungsliste.md), `CLAUDE.md` im Wurzelverzeichnis und in jedem Paket
 
 Frage des Auftraggebers: Ist der Code gut strukturiert und gut auszubauen, wenn das Spiel wächst? Umbauten nur, wo sie nötig sind und Vorteile bringen.
 
@@ -19,7 +19,7 @@ Es gibt wenige, klar umrissene Schwachstellen. Drei davon würden beim Wachsen s
 
 ## Was jetzt getan werden sollte
 
-Klein und unabhängig von jedem Feature.
+Klein und unabhängig von jedem Feature. **Alle sechs Punkte sind am 2026-11-14 umgesetzt.** Zu J1: Die Historie ist von 578 auf 267 MB geschrumpft; entfernt sind nur Bildschirmfotos und Aufnahmen. Zu J6: Die Voreinstellung ist `papier`; ob die gemalte Fassung entfernt wird, entscheidet der Auftraggeber.
 
 | Nr. | Befund | Maßnahme | Aufwand |
 |---|---|---|---|

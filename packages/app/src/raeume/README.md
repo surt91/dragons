@@ -230,7 +230,7 @@ Stand 2026-11-07. Format jeweils wie oben; Anker nach der Platzhalter-Skizze bzw
 | `portraets/<personal-id>`, `portraets/haendlerin`, `portraets/vermittlerin`, `portraets/feinmechaniker` | Kopf und Schultern, ≈ 5 : 6 | Dialogfenster (links) |
 | `requisiten/nest-hinten`, `requisiten/nest-vorn` | Nest in zwei Ebenen (Ei liegt dazwischen) | Anker `nest-i` |
 | `strohlager`, `buerste`, `ball`, `sattel`, `pergament`, `lebensbuch`, `bilderrahmen` | Sprites | jeweilige Anker (Stall `not-i`, Boxansicht) |
-| Bautisch (zwei Zustände: mit und ohne aufgerollten Plan), Trophäen (Form je Disziplin und Einzelstück, Material je Liga, Plakette mit Anzahl) | in situ gezeichnet: `kontor/bautisch`, `kontor/bautisch-plan`, `kontor/trophaee-*`, `kontor/plakette`; die SVG-Requisiten in `Requisite.svelte` bleiben nur als Rückfall | Kontor `bautisch`, `pokal-1…8`. Bauplätze auf der Übersicht entfallen; die alten Sprites `requisiten/bauschild`, `hof/bauplatz` und `requisiten/pokal-gold` sind entfernt (`fc0452e`) |
+| Bautisch (zwei Zustände: mit und ohne aufgerollten Plan), Trophäen (Form je Disziplin und Einzelstück, Material je Liga, Plakette mit Anzahl) | in situ gezeichnet: `kontor/bautisch`, `kontor/bautisch-plan`, `kontor/trophaee-*`, `kontor/plakette`; die SVG-Requisiten in `Requisite.svelte` bleiben nur als Rückfall | Kontor `bautisch`, `pokal-1…8`. Bauplätze auf der Übersicht entfallen; die alten Sprites `requisiten/bauschild`, `hof/bauplatz` und `requisiten/pokal-gold` sind entfernt (`113cea6`) |
 | Feuer im Bruthaus | Flammen je Stärke + Einzelbilder (`bruthaus/flammen-<stärke>[-2,-3]`) | Anker `feuer` (Fuß der Flammen in der gemalten Feuerstelle) – geliefert |
 
 Alle Requisiten und Figuren bitte als **Ebenenpaar** (Objekt + `-schatten`, siehe oben).
@@ -250,7 +250,7 @@ Panorama (2607 px, 0,33); Boxansicht im Stall; Turmlabor; Blutprobenkasten, Tale
 Kandidaten, Stallbursche, Händlerin Rieke, Vermittlerin, Feinmechaniker; Requisiten Nest hinten/vorn, Bauschild, Strohlager,
 Bürste, Ball, Sattel, Pergament, Lebensbuch, Bilderrahmen, Pokal (Gold), Rosetten (Silber, Bronze). Alle Sprites als
 Ebenenpaar; im Labor zusätzlich in situ gemalte Geräte (`labor/insitu/<variante>-<gerät>`, Anker `<gerät>-insitu`,
-Rückfall auf das Sprite, wo der Ausschnitt nicht sauber war; seit `fc0452e` entfernt, die Geräte sind im Papierstil selbst in situ gezeichnet). Offen: `box/box-nest`, `box/box-wiese`, Feuer als
+Rückfall auf das Sprite, wo der Ausschnitt nicht sauber war; seit `113cea6` entfernt, die Geräte sind im Papierstil selbst in situ gezeichnet). Offen: `box/box-nest`, `box/box-wiese`, Feuer als
 Sprite-Blatt, Bewerberinnen-Porträt `portraets/vermittlerin` ohne Figur.
 
 **Stall von vorn und Drachenmaß (2026-11-08, Pipeline `werkzeuge/raeume/`):** Ställe 1–3 neu als Boxfronten mit

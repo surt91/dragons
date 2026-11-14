@@ -41,7 +41,7 @@ Entschieden vom Auftraggeber am 2026-11-11 nach der [Konzept-Überarbeitung](../
 
 - **Bühne:**
   - logische Fläche 1600 × 900 (16:9), die als Ganzes in das Fenster skaliert wird
-  - kein Bühnenrahmen (ADR 0015). Seit 2026-11-14 (`595639d`, `a9ab933`): Das Raumbild ist immer in voller Höhe zu sehen, nichts wird beschnitten. Breite Formate zeigen mehr vom Raum zur Seite: Panoramen mehr Breite, Räume ohne Panorama ihre Seitenreserve (seitlich erweiterte Bilder, Raumdaten `seitenreserve`), mittig und ohne Schiebepfeile. Restflächen füllt ein gezeichnetes Rankenornament (`--buehnenfuellung`)
+  - kein Bühnenrahmen (ADR 0015). Seit 2026-11-14 (`87755d9`, `98207b1`): Das Raumbild ist immer in voller Höhe zu sehen, nichts wird beschnitten. Breite Formate zeigen mehr vom Raum zur Seite: Panoramen mehr Breite, Räume ohne Panorama ihre Seitenreserve (seitlich erweiterte Bilder, Raumdaten `seitenreserve`), mittig und ohne Schiebepfeile. Restflächen füllt ein gezeichnetes Rankenornament (`--buehnenfuellung`)
   - alle Positionen sind Bühnenkoordinaten
 - **Leiste unten:**
   - Zurück und Schnellnavigation zu den Gebäuden

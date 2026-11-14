@@ -108,8 +108,8 @@ const FENSTER = [
     .flatMap(([name, raum, zusatz = '', demo = 'demo=ausgebaut']) => [[1280, 720], [1600, 900], [1920, 1080], [1280, 1024]]
       .map(([b, h]) => [`7-${name}-${b}x${h}`, `?${demo}${zusatz}#/${raum}`, [b, h]])),
   // Füllung neben der Bühne: drei Vorschläge (Auflage 5c), je Kontor (ohne Panorama) und Stall (Panorama), drei Formate
-  ...['vorsatz', 'ornament', 'einband'].flatMap((f) => ['kontor', 'box/D3', 'stall'].flatMap((raum) => [[1280, 1024], [1600, 900], [1920, 1080]]
-    .map(([b, h]) => [`8-fuellung-${f}-${raum.replace('/D3', '')}-${b}x${h}`, `?demo=ausgebaut&fuellung=${f}#/${raum}`, [b, h], { gross: false }]))),
+  ...['kontor', 'box/D3', 'stall'].flatMap((raum) => [[1280, 1024], [1600, 900], [1920, 1080]]
+    .map(([b, h]) => [`8-fuellung-ornament-${raum.replace('/D3', '')}-${b}x${h}`, `?demo=ausgebaut#/${raum}`, [b, h], { gross: false }])),
   // sehr breit: Räume ohne Panorama mittig, ohne Schiebepfeile, Seitenreserve und Füllung
   ...['kontor', 'labor', 'hof', 'box/D3'].map((raum) => [`7-${raum.replace('/D3', '')}-2560x1080`, `?demo=ausgebaut#/${raum}`, [2560, 1080]]),
   // Panoramen ans rechte Ende geblickt
@@ -228,6 +228,77 @@ const PRUEFEN = `(() => {
       }
     }
   }
+  // Folgezeilen eines Eintrags beginnen nicht links der ersten Textzeile (hängender Einzug bei Datum-/Wert-Spalten):
+  // Hat die erste Zeile eine Spaltenlücke (> 1,2 em), stehen alle weiteren Zeilen bündig mit dem Text danach.
+  const einzug = [];
+  // Nur echter Fließtext: Blockbehälter, deren Text über reine Inline-Elemente erreichbar ist. Flex- und Grid-Zeilen
+  // (Name links, Wert rechts, Beschreibung darunter) sind getrennte Zellen und gehören nicht dazu.
+  const FLUSS = new Set(['block', 'list-item', 'table-cell', 'flow-root']);
+  const inline = (e) => { const d = getComputedStyle(e).display; return d.startsWith('inline') || d === 'contents'; };
+  for (const el of document.querySelectorAll('.fensterschicht *')) {
+    if (!FLUSS.has(getComputedStyle(el).display) || !el.checkVisibility({ visibilityProperty: true })) continue;
+    const fs = parseFloat(getComputedStyle(el).fontSize);
+    const rects = [];
+    const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+    let n;
+    while ((n = w.nextNode())) {
+      if (!n.data.trim() || n.parentElement?.closest('.unsichtbar')) continue;
+      let weg = n.parentElement, fliesst = true;
+      while (weg && weg !== el) { if (!inline(weg)) { fliesst = false; break; } weg = weg.parentElement; }
+      if (!fliesst) continue;
+      const r = document.createRange(); r.selectNodeContents(n);
+      for (const q of r.getClientRects()) if (q.width > 1) rects.push(q);
+    }
+    // ein gewollter Zeilenumbruch (<br>, Name oben, Beschreibung darunter) ist kein Umbruch des Fließtexts
+    if ([...el.querySelectorAll('br')].some((br) => { let a = br.parentElement; while (a && a !== el && inline(a)) a = a.parentElement; return a === el; })) continue;
+    // Bildchen und Knöpfe im Fluss (Piktogramme, Info-Zeichen) füllen ihre Lücke
+    for (const e of el.querySelectorAll('svg, img, canvas, button, input, select')) {
+      let a = e.parentElement; while (a && a !== el && inline(a)) a = a.parentElement;
+      if (a === el) { const q = e.getBoundingClientRect(); if (q.width > 1) rects.push(q); }
+    }
+    if (rects.length < 3) continue;
+    // Zeilen nach der senkrechten Mitte bilden (Bildchen sitzen höher oder tiefer als die Schrift)
+    const mitte = (q) => (q.top + q.bottom) / 2;
+    rects.sort((a, b) => mitte(a) - mitte(b) || a.left - b.left);
+    const zeilen = [];
+    for (const q of rects) {
+      const z = zeilen.at(-1);
+      if (z && Math.abs(mitte(q) - z.mitte) < fs * 0.6) z.teile.push(q);
+      else zeilen.push({ mitte: mitte(q), teile: [q] });
+    }
+    if (zeilen.length < 2) continue;
+    const erste = zeilen[0].teile.sort((a, b) => a.left - b.left);
+    let rand = null;
+    for (let i = 1; i < erste.length; i++) if (erste[i].left - erste[i - 1].right > fs * 1.2) rand = erste[i].left;
+    if (rand === null) continue;
+    for (const z of zeilen.slice(1)) {
+      const links = Math.min(...z.teile.map((q) => q.left));
+      if (links < rand - 3) { einzug.push({ el: pfad(el) + ' „' + el.textContent.trim().slice(0, 40) + '“', einzug: Math.round(rand), zeile: Math.round(links) }); break; }
+    }
+  }
+  // Keine halb angeschnittene Zeile am unteren Rand eines Fensterkörpers: Der sichtbare Bereich (Innenkante des
+  // Körpers) endet nie mitten in einer Textzeile; läuft der Inhalt weiter, muss „weiter unten“ zu sehen sein
+  const angeschnitten = [];
+  for (const k of document.querySelectorAll('.fensterschicht .fenster-koerper')) {
+    const kr = k.getBoundingClientRect();
+    const kanteBei = () => kr.top + k.clientTop + k.clientHeight;
+    if (k.scrollHeight > k.clientHeight + 2 && k.scrollTop + k.clientHeight < k.scrollHeight - 2 && !k.closest('.fenster')?.querySelector('.mehr-hinweis.sichtbar')) {
+      angeschnitten.push({ el: pfad(k) + ' (läuft weiter ohne Hinweis)', kante: Math.round(kanteBei()), zeile: null });
+    }
+    const w = document.createTreeWalker(k, NodeFilter.SHOW_TEXT);
+    let n;
+    while ((n = w.nextNode())) {
+      if (!n.data.trim() || !n.parentElement?.checkVisibility({ visibilityProperty: true }) || n.parentElement.closest('.unsichtbar')) continue;
+      const r = document.createRange(); r.selectNodeContents(n);
+      const z = [...r.getClientRects()].find((q) => { const unten = kanteBei(); return q.width > 1 && q.top < unten - 2 && q.bottom > unten + 2; });
+      if (z) { angeschnitten.push({ el: pfad(n.parentElement) + ' „' + n.data.trim().slice(0, 40) + '“', kante: Math.round(kanteBei()), zeile: Math.round(z.top) }); break; }
+    }
+    // Bilder ebenso (sehr hohe ausgenommen, die dürfen nur zur Hälfte zu sehen sein)
+    for (const b of k.querySelectorAll('img, canvas, .drachenbild')) {
+      const q = b.getBoundingClientRect(); const unten = kanteBei();
+      if (q.height > 1 && q.height <= k.clientHeight / 2 && b.checkVisibility() && q.top < unten - 2 && q.bottom > unten + 2) { angeschnitten.push({ el: pfad(b) + ' (Bild)', kante: Math.round(unten), zeile: Math.round(q.top) }); break; }
+    }
+  }
   // Schiebepfeile nur in Panoramen (Kern breiter als 1600); Räume ohne Panorama stehen mittig
   const welt = document.querySelector('.raumbuehne .welt');
   const weltBreite = welt ? parseFloat(welt.style.width) : 0;
@@ -315,7 +386,7 @@ const PRUEFEN = `(() => {
     }
   }
   const fenster = [...document.querySelectorAll('.fenster')].map((f) => { const k = f.querySelector('.fenster-koerper'); const r = f.getBoundingClientRect(); return { klasse: f.className, breite: Math.round(r.width), hoehe: Math.round(r.height), koerper: k ? { sichtbar: k.clientHeight, inhalt: k.scrollHeight } : null }; });
-  return { texte: texte.filter((t) => t.oben).map(({ _el, oben, ...t }) => t), linien: linien.length, lineatur, verstoesse, zeiger, verdeckt, ueberdeckt, falz, abgeschnitten, pfeilFehler, fenster, titel: document.querySelector('[data-fenstertitel]')?.textContent?.trim() ?? null };
+  return { texte: texte.filter((t) => t.oben).map(({ _el, oben, ...t }) => t), linien: linien.length, lineatur, verstoesse, zeiger, verdeckt, ueberdeckt, falz, abgeschnitten, pfeilFehler, einzug, angeschnitten, fenster, titel: document.querySelector('[data-fenstertitel]')?.textContent?.trim() ?? null };
 })()`;
 
 const OHNE_TEXT = `(() => { const s = document.createElement('style'); s.id = 'ohne-text'; s.textContent = '*,*::before,*::after{color:transparent!important;-webkit-text-fill-color:transparent!important;text-shadow:none!important;text-decoration-color:transparent!important;caret-color:transparent!important}'; document.head.append(s); })()`;
@@ -362,7 +433,9 @@ for (const [name, adresse, groesse = [1600, 900], optionen = {}] of FENSTER) {
       await b.auswerten(MIT_TEXT);
     }
     eintrag[gross ? 'gross' : 'normal'] = { ...p, adresse };
-    console.log(`${datei.padEnd(34)} ${p.titel ?? '(kein Fenster)'} · Linien ${p.linien}, durch Schrift ${p.verstoesse.length}, Lineatur-Bilder ${p.lineatur.length}, Systemzeiger ${p.zeiger.length}, verdeckt ${p.verdeckt.length}, überdeckt ${p.ueberdeckt.length}, über den Falz ${p.falz.length}, abgeschnitten ${p.abgeschnitten.length}, Pfeile ohne Panorama ${p.pfeilFehler.length}`);
+    console.log(`${datei.padEnd(34)} ${p.titel ?? '(kein Fenster)'} · Linien ${p.linien}, durch Schrift ${p.verstoesse.length}, Lineatur-Bilder ${p.lineatur.length}, Systemzeiger ${p.zeiger.length}, verdeckt ${p.verdeckt.length}, überdeckt ${p.ueberdeckt.length}, über den Falz ${p.falz.length}, abgeschnitten ${p.abgeschnitten.length}, Pfeile ohne Panorama ${p.pfeilFehler.length}, Einzug ${p.einzug.length}, angeschnittene Zeilen ${p.angeschnitten.length}`);
+    for (const v of p.angeschnitten.slice(0, 3)) console.log(`   A: ${v.el} Kante ${v.kante}, Zeile ab ${v.zeile}`);
+    for (const v of p.einzug.slice(0, 3)) console.log(`   Z: ${v.el} Text ab ${v.einzug}, Folgezeile ab ${v.zeile}`);
     for (const v of p.abgeschnitten.slice(0, 3)) console.log(`   A: ${v.el} ${JSON.stringify(v.r)} +${v.extra} Körper ${JSON.stringify(v.koerper)}`);
     for (const v of p.falz.slice(0, 4)) console.log(`   F: ${v.el} ${JSON.stringify(v.r)} Falz ${v.mitte}`);
     for (const v of p.ueberdeckt.slice(0, 3)) console.log(`   Ü: ${v.a} ↔ ${v.b}`);
@@ -374,7 +447,7 @@ for (const [name, adresse, groesse = [1600, 900], optionen = {}] of FENSTER) {
 }
 const konsole = b.konsole.filter((k) => !/Download the Svelte|GPU stall|WebGL/.test(k));
 writeFileSync(join(roh, 'pruefung.json'), JSON.stringify(bericht));
-writeFileSync(join(ziel, 'pruefung.json'), JSON.stringify(Object.fromEntries(Object.entries(bericht).map(([k, v]) => [k, Object.fromEntries(Object.entries(v).map(([g, p]) => [g, { titel: p.titel, adresse: p.adresse, linien: p.linien, durchSchrift: p.verstoesse, lineaturBilder: p.lineatur, systemzeiger: p.zeiger, verdeckt: p.verdeckt, ueberdeckt: p.ueberdeckt, falz: p.falz, abgeschnitten: p.abgeschnitten, pfeilFehler: p.pfeilFehler, fenster: p.fenster }]))])), null, 1));
+writeFileSync(join(ziel, 'pruefung.json'), JSON.stringify(Object.fromEntries(Object.entries(bericht).map(([k, v]) => [k, Object.fromEntries(Object.entries(v).map(([g, p]) => [g, { titel: p.titel, adresse: p.adresse, linien: p.linien, durchSchrift: p.verstoesse, lineaturBilder: p.lineatur, systemzeiger: p.zeiger, verdeckt: p.verdeckt, ueberdeckt: p.ueberdeckt, falz: p.falz, abgeschnitten: p.abgeschnitten, pfeilFehler: p.pfeilFehler, einzug: p.einzug, angeschnitten: p.angeschnitten, fenster: p.fenster }]))])), null, 1));
 if (konsole.length) console.log('Konsole:', konsole.slice(0, 10));
 await b.schliessen();
 try {

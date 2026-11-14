@@ -23,7 +23,7 @@
 <style>
   .urkunde {
     position: relative;
-    margin: 0.3rem auto 1.6rem;
+    margin: 0.3rem auto 1.1rem;
     padding: 1.3rem 2.4rem 2.4rem;
     max-width: 38rem;
     text-align: center;
@@ -74,7 +74,7 @@
   .siegelplatz {
     position: absolute;
     right: 1.2rem;
-    bottom: -1.5rem;
+    bottom: -0.7rem;
     transform: rotate(6deg);
   }
 </style>

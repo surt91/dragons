@@ -11,9 +11,12 @@
   interface Props {
     mutterId: string | undefined;
     vaterId: string | undefined;
+    /** Bildgröße eines Kindes; im Paarungsbuch kleiner, damit beide Seiten ohne Blättern passen */
+    breite?: number;
+    hoehe?: number;
   }
 
-  let { mutterId, vaterId }: Props = $props();
+  let { mutterId, vaterId, breite = 210, hoehe = 136 }: Props = $props();
   const abakus = $derived(hatGeraet(spiel.stand, 'erbfolgeAbakus'));
   const vorschau = $derived.by((): NachwuchsVorschau | null => {
     if (!abakus || !mutterId || !vaterId) return null;
@@ -32,8 +35,8 @@
 {:else if vorschau}
   <div class="kinder">
     {#each vorschau.kinder as k, i (i)}
-      <figure class="kind">
-        <VorschauBild aussehen={k.aussehen} unbekannt={vorschau.unbekannt} alt="Mögliches Kind {i + 1}, {geschlechtText(k.geschlecht)}" breite={210} hoehe={136} />
+      <figure class="kind" style:width="{breite}px">
+        <VorschauBild aussehen={k.aussehen} unbekannt={vorschau.unbekannt} alt="Mögliches Kind {i + 1}, {geschlechtText(k.geschlecht)}" {breite} {hoehe} />
         <figcaption class="klein"><strong>{geschlechtZeichen(k.geschlecht)} {geschlechtText(k.geschlecht)}</strong>{#if text(k.auspraegungen)}<details><summary>Gene</summary><span class="leise">{text(k.auspraegungen)}</span></details>{/if}</figcaption>
       </figure>
     {/each}
@@ -62,7 +65,6 @@
   }
   .kind {
     margin: 0;
-    width: 210px;
     display: grid;
     gap: 0.2rem;
     text-align: center;

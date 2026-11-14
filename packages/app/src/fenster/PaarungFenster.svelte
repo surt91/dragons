@@ -70,38 +70,42 @@
   {#if weibchen.length === 0 || partner.length === 0}
     <p>{weibchen.length === 0 ? 'Kein Weibchen im Stall.' : 'Kein Partner für eine Verpaarung.'}<Info von="verpaarung" /></p>
   {:else}
-    <div class="paar">
-      <div class="elter">
-        <label class="feld"><span>Mutter</span>
-          <select value={mutterId} onchange={(e) => (mutterWahl = e.currentTarget.value)}>
-            {#each weibchen as d (d.id)}<option value={d.id}>{kurzname(d)} – {phaseName(lebensphase(d, s.woche))}{istZuchtreif(d, s.woche) ? '' : ', nicht zuchtreif'}</option>{/each}
-          </select>
-        </label>
-        {#if mutterId}<DrachenBild aussehen={drachenAussehen(s, mutterId)} alt="Mutter" breite={300} hoehe={170} grund="keiner" />{/if}
-      </div>
-      <div class="mal" aria-hidden="true">×</div>
-      <div class="elter">
-        <label class="feld"><span>Vater</span>
-          <select value={vaterId} onchange={(e) => (vaterWahl = e.currentTarget.value)}>
-            {#each gruppen as [art, liste] (art)}
-              <optgroup label={PARTNER_GRUPPE[art]}>
-                {#each liste as p (p.id)}<option value={p.id}>{p.name} – {p.zusatz}</option>{/each}
-              </optgroup>
-            {/each}
-          </select>
-        </label>
-        {#if vater}<DrachenBild aussehen={vater.aussehen} alt="Vater: {vater.name}" breite={300} hoehe={170} grund="keiner" />{/if}
-        {#if vater}<span class="klein leise">{PARTNER_GRUPPE[vater.art]}{#if PARTNER_INFO[vater.art]}<Info von={PARTNER_INFO[vater.art]!} />{/if}</span>{/if}
-      </div>
+    <!-- linke Seite: Mutter, Aussichten, mögliche Kinder; rechte Seite: Vater und Prognose. Zwei feste Seiten statt
+         Spaltenfluss, damit nichts mitten in einem Bild oder einer Zeile umbricht -->
+    <div class="seiten">
+      <section class="seite" aria-label="Mutter und Aussichten">
+        <div class="elter">
+          <label class="feld"><span>Mutter</span>
+            <select value={mutterId} onchange={(e) => (mutterWahl = e.currentTarget.value)}>
+              {#each weibchen as d (d.id)}<option value={d.id}>{kurzname(d)} – {phaseName(lebensphase(d, s.woche))}{istZuchtreif(d, s.woche) ? '' : ', nicht zuchtreif'}</option>{/each}
+            </select>
+          </label>
+          <div class="bildplatz">{#if mutterId}<DrachenBild aussehen={drachenAussehen(s, mutterId)} alt="Mutter" breite={260} hoehe={104} grund="keiner" />{/if}</div>
+        </div>
+        {#if vorschau}
+          <PaarVorschau {vorschau} />
+          <p class="klein"><Piktogramm name="ei" /> Frei: {vorschau.freieNester} {vorschau.freieNester === 1 ? 'Nest' : 'Nester'}, {boxenFrei} {boxenFrei === 1 ? 'Box' : 'Boxen'} · danach Legepause<Info von="legepause" /></p>
+        {/if}
+        <h3><Piktogramm name="drache" /> Mögliche Kinder<Info von="erbfolgeAbakus" /></h3>
+        <NachwuchsTeil {mutterId} {vaterId} breite={170} hoehe={96} />
+      </section>
+      <section class="seite" aria-label="Vater und Prognose">
+        <div class="elter">
+          <label class="feld"><span>Vater{#if vater}<span class="gruppe klein leise">{PARTNER_GRUPPE[vater.art]}{#if PARTNER_INFO[vater.art]}<Info von={PARTNER_INFO[vater.art]!} />{/if}</span>{/if}</span>
+            <select value={vaterId} onchange={(e) => (vaterWahl = e.currentTarget.value)}>
+              {#each gruppen as [art, liste] (art)}
+                <optgroup label={PARTNER_GRUPPE[art]}>
+                  {#each liste as p (p.id)}<option value={p.id}>{p.name} – {p.zusatz}</option>{/each}
+                </optgroup>
+              {/each}
+            </select>
+          </label>
+          <div class="bildplatz">{#if vater}<DrachenBild aussehen={vater.aussehen} alt="Vater: {vater.name}" breite={260} hoehe={104} grund="keiner" />{/if}</div>
+        </div>
+        <h3><Piktogramm name="kolben" /> Prognose</h3>
+        <PrognoseTeil {mutterId} {vaterId} />
+      </section>
     </div>
-    {#if vorschau}
-      <PaarVorschau {vorschau} />
-      <p class="klein"><Piktogramm name="ei" /> Frei: {vorschau.freieNester} {vorschau.freieNester === 1 ? 'Nest' : 'Nester'}, {boxenFrei} {boxenFrei === 1 ? 'Box' : 'Boxen'} · danach Legepause<Info von="legepause" /></p>
-    {/if}
-    <h3><Piktogramm name="drache" /> Mögliche Kinder<Info von="erbfolgeAbakus" /></h3>
-    <NachwuchsTeil {mutterId} {vaterId} />
-    <h3><Piktogramm name="kolben" /> Prognose</h3>
-    <PrognoseTeil {mutterId} {vaterId} />
   {/if}
   {#snippet fuss()}
     <Aktionsknopf art="gross" grund={!vorschau ? 'Kein Paar gewählt.' : vorschau.grund} onclick={verpaaren}><Piktogramm name="herz" /> Verpaaren</Aktionsknopf>
@@ -111,21 +115,13 @@
 </Fenster>
 
 <style>
-  /* Mutter auf der linken, Vater auf der rechten Seite des Buchs; der Falz trennt sie (das „ד entfällt, es stünde
-     sonst auf der Naht) */
-  .paar {
-    column-span: all;
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) calc(2 * var(--steg, 0.5rem)) minmax(0, 1fr);
-    gap: 0;
-    align-items: center;
-  }
-  .mal {
-    visibility: hidden;
+  /* Mutter auf der linken, Vater auf der rechten Seite des Buchs; der Falz trennt sie */
+  .seite {
+    min-width: 0;
   }
   .elter {
     display: grid;
-    gap: 0.5rem;
+    gap: 0.35rem;
     justify-items: center;
   }
   .elter .feld {
@@ -134,14 +130,24 @@
   .elter select {
     width: 100%;
   }
-  .mal {
-    font-family: var(--schrift-titel);
-    font-size: 3rem;
-    color: var(--glut);
+  /* beide Bilder gleich hoch, damit die Seiten auf einer Linie weiterlaufen */
+  .bildplatz {
+    height: 104px;
+  }
+  .gruppe {
+    margin-left: 0.6em;
+    font-style: normal;
   }
   h3 {
     display: flex;
     gap: 0.4rem;
     align-items: center;
+  }
+  .seite > h3:first-of-type {
+    margin-top: 0.6rem;
+  }
+  /* Prognose in kleiner Schrift, hängend eingezogen hinter dem Punkt */
+  .seite :global(.loci) {
+    font-size: var(--groesse-klein);
   }
 </style>

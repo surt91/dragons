@@ -26,11 +26,11 @@
   .vorschau {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr));
-    gap: 0.5rem;
-    margin: 0.6rem 0;
+    gap: 0.4rem;
+    margin: 0.5rem 0;
   }
   .vorschau div {
-    padding: 0.35rem 0.6rem;
+    padding: 0.25rem 0.6rem 0.3rem;
     border-radius: var(--rund-klein);
     background: rgb(236 220 185 / 0.5);
   }

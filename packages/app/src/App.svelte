@@ -65,12 +65,6 @@
   const reserve = $derived(szene ? Math.max(0, (szene.variante as { readonly seitenreserve?: number }).seitenreserve ?? 0) : 0);
   const passung = $derived(buehnePassen(flaecheB, flaecheH, (szene?.breite ?? 1600) + 2 * reserve));
 
-  // Füllung der Bühnenfläche wählbar (Vorschläge für den Auftraggeber): ?fuellung=vorsatz|ornament|einband
-  $effect(() => {
-    const f = abfrage['fuellung'];
-    if (f) document.documentElement.dataset.fuellung = f;
-  });
-
   // Beim Start: Fenster aus der Adresse, sonst der Einstieg beim ersten Spiel
   let gestartet = false;
   $effect(() => {

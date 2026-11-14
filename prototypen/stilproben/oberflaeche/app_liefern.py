@@ -44,7 +44,6 @@ TEXTUREN = {
     "stempel": ("b-stempel", 440),
     "siegel-rot": ("b-siegel", 480),
     "siegel-gold": ("b-siegel-gold", 480),
-    "fuellung-einband": ("f-einband", 1664),
 }
 # Füllung „Ornament“: Rand des Rohbilds abschneiden und gespiegelt zu einer nahtlosen Kachel legen
 KACHELN = {"fuellung-ornament": ("f-ornament", 0.04, 1024)}

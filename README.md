@@ -1,5 +1,7 @@
 # Drachengestüt *(Arbeitstitel)*
 
+[![CI](https://github.com/surt91/dragons/actions/workflows/ci.yml/badge.svg)](https://github.com/surt91/dragons/actions/workflows/ci.yml)
+
 Ein Zucht- und Wettbewerbsspiel: Drachen verpaaren, Eier ausbrüten, Jungdrachen füttern und trainieren und mit ihnen in der Arena, auf Schauen, bei Rennen und beim Zielschießen antreten. Im Zentrum steht ein tiefes, aber erlernbares Vererbungssystem mit Arten, Hybriden und Mutationen.
 
 Weitere Titelideen: *Hortmeister*, *Schuppen & Stammbaum*

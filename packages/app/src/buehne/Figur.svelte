@@ -223,11 +223,9 @@
     position: absolute;
     max-width: none;
   }
-  /* Farbangleichung und Hervorhebung (Taste H) wie beim Standbild (img.bild in stil/spiel.css) */
-  :global(.raumbuehne) .objekt.figur.drache:not(.aktiv) canvas.bewegt {
-    filter: saturate(0.9) sepia(0.12) contrast(0.95) brightness(0.97);
-  }
+  /* Keine Farbangleichung: Papierfiguren haben dasselbe Druckbild wie die Räume (stil/spiel.css). Hervorhebung mit
+     Taste H wie beim Standbild: heller Papiersaum mit blauem Tintenschein */
   :global(.raumbuehne.alle-zeigen) .objekt.figur.drache:not(.aktiv) canvas.bewegt {
-    filter: drop-shadow(0 0 1px #bde) drop-shadow(0 0 3px #6af) drop-shadow(0 0 6px rgb(90 160 255 / 0.7));
+    filter: drop-shadow(0 0 1px #fff6dc) drop-shadow(0 0 2px #fff6dc) drop-shadow(0 0 6px rgb(29 79 145 / 0.8));
   }
 </style>

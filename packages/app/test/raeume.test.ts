@@ -18,7 +18,8 @@ import { ankerReihe } from '../src/raeume/hilfen.ts';
 import { boxtuerZustand, jungtierTuerHoehe } from '../src/raeume/stall.ts';
 import { tuerHoehe } from '@drachen/darstellung';
 import { postHoehe, trophaeenRequisit } from '../src/raeume/kontor.ts';
-import { KONTOR_VARIANTEN } from '../src/raeume/daten/kontor.ts';
+import { KONTOR_BREITE, KONTOR_VARIANTEN } from '../src/raeume/daten/kontor.ts';
+import { weltBreite } from '../src/lib/komponenten/buehnenpassung.ts';
 import { feuerStufe } from '../src/raeume/bruthaus.ts';
 import { drachenMassstab, referenzDarstellung } from '../src/raeume/drachenmassstab.ts';
 import { BRUT, aussehenVon, reineArt } from '@drachen/kern';
@@ -42,7 +43,7 @@ describe('Raumdaten', () => {
     for (const v of alleVarianten()) {
       const lagen = kachelLagen(v.hintergrund.standard);
       const rechts = Math.max(...lagen.map((l) => l.x + l.breite));
-      expect(Math.abs(rechts - v.breite - 2 * (v.seitenreserve ?? 0)), v.id).toBeLessThan(2);
+      expect(Math.abs(rechts - weltBreite(v.breite, v.seitenreserve)), v.id).toBeLessThan(2);
       expect(lagen[0]!.x).toBe(0);
     }
   });
@@ -503,6 +504,33 @@ describe('Szenen aus dem Spielstand', () => {
     expect(voll.bild).toBe('kontor/bautisch-plan');
     expect(voll.hotspot?.text).toMatch(/bezahlbar/);
     expect(fensterAusText('bauplaene')).toEqual({ art: 'bauplaene' });
+    // beide Zustände liegen auf einer Leinwand: gleiche Größe und gleicher Fuß, der Tisch springt nicht
+    expect([bild('kontor/bautisch-plan').breite, bild('kontor/bautisch-plan').hoehe]).toEqual([bild('kontor/bautisch').breite, bild('kontor/bautisch').hoehe]);
+    expect(bild('kontor/bautisch-plan').fuss).toEqual(bild('kontor/bautisch').fuss);
+  });
+
+  it('Kontor: Panorama mit dem Bautisch im Bauwinkel rechts; ein bezahlbarer Ausbau fällt auch außerhalb des Ausschnitts auf', () => {
+    for (const v of KONTOR_VARIANTEN) {
+      expect(v.breite, v.id).toBe(KONTOR_BREITE);
+      expect(v.seitenreserve, v.id).toEqual({ links: 344, rechts: 0 });
+      // der Bautisch steht im neuen Teil, ganz außerhalb des alten Raums (vorn rechts vor dem Schrank ist nichts mehr)
+      const a = v.anker['bautisch']!;
+      const e = bild('kontor/bautisch');
+      const b = (a.h! * e.breite) / e.hoehe;
+      const u = e.fuss?.[0] ?? 0.5;
+      expect(a.x - u * b, v.id).toBeGreaterThan(1600);
+      expect(a.x + (1 - u) * b, v.id).toBeLessThan(v.breite);
+      // Menschenmaß: Zeichentisch ≈ 0,95 m mit schrägem Brett, an der Vorderkante des Schreibtischs ≈ 400 px/m
+      expect(a.h!, v.id).toBeGreaterThan(300);
+      // Beim Betreten steht der alte Raum im Ausschnitt
+      expect(v.blickStart, v.id).toBe(800);
+    }
+    const arm = szeneFuer('kontor', { ...start, gestuet: { ...start.gestuet, geld: 0 } });
+    expect(arm.hinweise).toBeUndefined();
+    const voll = szeneFuer('kontor', reich(start));
+    const bt = voll.objekte.find((o) => o.id === 'bautisch')!;
+    expect(voll.hinweise).toEqual([{ x: bt.x, text: 'Ausbau bezahlbar' }]);
+    expect(voll.gruss).toMatch(/bezahlbar/);
   });
 
   it('Kontor: das Regal zeigt nur die ausgestellten Trophäen, höchstens acht, Form nach Disziplin, Material nach Liga', () => {

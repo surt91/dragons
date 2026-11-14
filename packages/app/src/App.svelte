@@ -23,7 +23,7 @@
   import Minispiele from './seiten/Minispiele.svelte';
   import { NAVIGATION, szeneFuer } from './raeume/index.ts';
   import type { Variante } from './raeume/typen.ts';
-  import { buehnePassen } from './lib/komponenten/buehnenpassung.ts';
+  import { buehnePassen, weltBreite } from './lib/komponenten/buehnenpassung.ts';
   import { type RaumId, fensterAusText } from './lib/fenster.ts';
   import { navigation, START_RAUM } from './lib/navigation.svelte.ts';
   import { oberflaeche } from './lib/oberflaeche.svelte.ts';
@@ -62,8 +62,7 @@
   // (Panorama, Seitenreserve des Raumbilds); der Rest der Fläche trägt die gezeichnete Füllung (--buehnenfuellung).
   let flaecheB = $state(0);
   let flaecheH = $state(0);
-  const reserve = $derived(szene ? Math.max(0, (szene.variante as { readonly seitenreserve?: number }).seitenreserve ?? 0) : 0);
-  const passung = $derived(buehnePassen(flaecheB, flaecheH, (szene?.breite ?? 1600) + 2 * reserve));
+  const passung = $derived(buehnePassen(flaecheB, flaecheH, weltBreite(szene?.breite ?? 1600, szene?.variante.seitenreserve)));
 
   // Beim Start: Fenster aus der Adresse, sonst der Einstieg beim ersten Spiel
   let gestartet = false;
@@ -153,7 +152,7 @@
           onaktion={(a) => oberflaeche.fuehreAus(a)}
           editor={oberflaeche.editor}
           oneditor={(v) => (editorVarianten = { ...editorVarianten, [v.id]: v })}
-          startBlick={Number(abfrage['blick'] ?? 0) || 0}
+          startBlick={abfrage['blick'] !== undefined ? Number(abfrage['blick']) || 0 : undefined}
           sicht={passung.sicht}
         />
       </div>

@@ -131,5 +131,13 @@ describe('Bühne ohne Rahmen und ohne Beschnitt', () => {
     // Blick: Welt mit Reserve läuft von −reserve bis breite + reserve; kleiner als die Sicht → mittig
     expect(blickGrenzen(1600, 200, 1700)).toEqual({ min: -200, max: 100 });
     expect(begrenzeBlick(-500, 1600, 0, 1600)).toBeCloseTo(0, 9);
+    // Panorama mit Reserve nur links (Kontor): scrollt links in die Reserve, rechts bis zum Bildende
+    expect(blickGrenzen(2500, { links: 344, rechts: 0 }, 1600)).toEqual({ min: -344, max: 900 });
+    // 21:9: die ganze Welt (2844) ist breiter als die Sicht, es bleibt ein Rest zum Scrollen
+    const w = buehnePassen(2560, 1016, 2844);
+    expect(w.sicht).toBeLessThan(2844);
+    expect(blickGrenzen(2500, { links: 344, rechts: 0 }, w.sicht).max).toBeGreaterThan(-344);
+    // passt die Welt ganz hinein, steht sie mittig – auch bei ungleicher Reserve
+    expect(blickGrenzen(1600, { links: 300, rechts: 0 }, 2000)).toEqual({ min: -350, max: -350 });
   });
 });

@@ -1,102 +1,110 @@
 {
   "art": "insitu",
   "auftrag": "kontor-bautisch-plan",
-  "seed": 3,
+  "seed": 5,
   "prompt": "Change only the drafting table in this picture: a rolled-up building plan tied with a red ribbon now lies across the front of the tilted board. Keep its shape, size and position and everything else in the picture exactly unchanged; no shadows are added. Same hand-coloured pen drawing: warm brown ink line work with fine hatching, transparent watercolour washes and cream paper left open for the lights; no opaque paint, no smooth digital shading, no white borders or white outlines around anything.",
   "referenzen": [
     "insitu:kontor-bautisch:s3 (gerichtetes Fenster)"
   ],
-  "hintergrund": "kontor/kontor-1",
-  "hintergrund_blob": "98810fef8e711038b1fd1d9a25d89e109e7aed42",
+  "hintergrund": "kontor/kontor-2",
+  "hintergrund_blob": "57847947da4de35dc4eb2daf3e5f3d4cc2507a33",
   "rahmen": [
-    1282,
-    600,
-    1518,
-    866
+    1934,
+    420,
+    2414,
+    800
   ],
   "fenster": [
-    533,
+    1641,
     300,
     1.5
   ],
   "stil": "papier-federaquarell",
   "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
   "werkzeug": "werkzeuge/raeume/insitu.py",
-  "dauer": 14.3,
+  "dauer": 6.1,
   "freistellen": {
     "prompt": "Keep the drafting table exactly as it is, with all its parts and colours. Paint everything else in the picture – the background, the walls, the floor and everything around it – in one flat, uniform pure green colour (#00FF00) without any texture, lines or shading. Nothing else changes.",
     "seed": 3,
     "ausschnitt": [
-      394,
-      222,
+      0,
+      0,
       1600,
       900
     ]
   },
   "registrierung": {
-    "massstab": 1.01,
-    "dx": 2,
+    "massstab": 1.0,
+    "dx": 0,
     "dy": 0,
-    "korrelation": 0.9844
+    "korrelation": 0.9015
   },
-  "urteil": "ok",
+  "urteil": "ok (gemeinsame Leinwand)",
   "bbox_buehne": [
-    1287.7,
-    616.7,
-    1527.0,
-    856.7
+    1945.7,
+    434.0,
+    2432.4,
+    798.0
   ],
   "zoom": 1.5,
-  "guete": 6.24,
-  "stem": "kontor-bautisch-plan:s3",
+  "guete": 21.67,
+  "teil": {
+    "art": "hintere Ebene (mit vorderer Ebene darüber)",
+    "vorn": "kontor-bautisch:s3 ab Zeile 300",
+    "gemeinsam_mit": [
+      "kontor-bautisch:s3",
+      "kontor-bautisch-plan:s5"
+    ]
+  },
+  "stem": "kontor-bautisch-plan:s5-gemeinsam",
   "messung": {
     "rechteck": [
-      934,
-      310,
+      86,
+      0,
       1600,
       900
     ],
-    "drift_ring": 6.24,
-    "drift_global": 11.47,
+    "drift_ring": 21.67,
+    "drift_global": 15.41,
     "registrierung": {
       "massstab": 1.0,
       "dx": 0,
       "dy": 0,
-      "korrelation": 0.9827
+      "korrelation": 0.7352
     },
-    "flaeche_geraet": 9100,
-    "soll_flaeche": 77685,
-    "flaeche_objekt": 36951,
-    "flaeche_umfeld": 28106,
+    "flaeche_geraet": 574749,
+    "soll_flaeche": 225720,
+    "flaeche_objekt": 563227,
+    "flaeche_umfeld": 909726,
     "randberuehrung": 0.0,
-    "hintergrund_anteil": 0.024,
-    "unten": 677,
-    "oben": 480,
-    "mitte_x": 1312,
-    "hoehe": 184,
-    "breite": 271,
-    "fuss_abstand": -185,
-    "mitte_abstand": 12,
+    "hintergrund_anteil": 0.025,
+    "unten": 745,
+    "oben": 214,
+    "mitte_x": 820,
+    "hoehe": 743,
+    "breite": 1007,
+    "fuss_abstand": -4,
+    "mitte_abstand": 20,
     "ok": true,
     "schatten_bbox": [
-      1172,
-      507,
-      1469,
-      673
+      86,
+      0,
+      1600,
+      900
     ],
     "glanz_bbox": [
-      1168,
-      471,
-      1458,
-      674
+      288,
+      0,
+      1314,
+      756
     ],
     "freistellen": {
-      "iou_differenzmaske": 0.509,
+      "iou_differenzmaske": 0.353,
       "versatz": [
-        4,
+        8,
         8
       ]
     }
   },
-  "geliefert": "2026-11-13 23:17"
+  "geliefert": "2026-11-15 00:20"
 }

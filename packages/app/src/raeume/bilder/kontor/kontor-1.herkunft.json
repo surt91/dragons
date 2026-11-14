@@ -98,5 +98,35 @@
     "urteil": "ansehen"
   },
   "stem_erweitert": "grau-s4",
-  "geliefert_erweitert": "2026-11-14 15:05"
+  "geliefert_erweitert": "2026-11-14 15:05",
+  "angebaut": {
+    "art": "angebaut",
+    "seed": 6,
+    "basis": "packages/app/src/raeume/bilder/kontor/kontor-1.webp",
+    "basis_blob": "4438ef6f7bef31b161cd9928b36ccddc629d8e7b",
+    "schnitt": 1600,
+    "breite": 2500,
+    "reserve_links": 344,
+    "naht_px": 40,
+    "referenz": "app:kontor/kontor-2 (linke Reserve und Kern bis 1600), rechts grau bis 2844 × 900",
+    "arbeitsgroesse": [
+      2928,
+      928
+    ],
+    "stil": "papier-federaquarell",
+    "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+    "werkzeug": "werkzeuge/raeume/umzeichnen.py",
+    "prompt": "This picture shows a study in a farmhouse with plastered walls above wooden panelling and a wooden floor on the left, with a plain grey empty area on the right. Extend the picture into the grey area so that the room continues naturally and seamlessly to the right: the back wall with its panelling, the beams and the floorboards continue straight and level, in exactly the same perspective, the same light and the same drawing technique; the grey area disappears completely. Keep the left part exactly as it is. The new part on the right is a quiet drawing corner of the same study: on the plastered wall above the panelling several large sheets of building plans and floor plans of farm buildings are pinned up with drawing pins, drawn in fine lines without any writing, and above them hangs a brass wall lamp with a glass shade. In front of this wall the wooden floor stays empty and free. Further to the right follows a long stretch of plain wall with the same panelling and nothing on it, and at the far right edge of the picture the back wall meets the right side wall in a corner, mirroring the left end of the room. No people, no animals, no text. Same hand-coloured pen drawing: warm brown ink line work with fine hatching, transparent watercolour washes and cream paper left open for the lights; no opaque paint, no smooth digital shading, no white borders or white outlines around anything.",
+    "dauer": 10.2,
+    "schluessel": "kontor/kontor-1",
+    "neuer_teil_von": "kontor/kontor-2:s6",
+    "messung": {
+      "naht": {
+        "rechts": 12.3
+      }
+    },
+    "urteil": "ansehen"
+  },
+  "stem_angebaut": "von-s6",
+  "geliefert_angebaut": "2026-11-15 00:12"
 }

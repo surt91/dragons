@@ -52,6 +52,10 @@ function aufnahmen(staende) {
   for (const n of [1, 2, 3]) liste.push([`labor-${n}`, `?demo=zucht&stufen=labor:${n}#/labor`]);
   // Kontor 1–3 mit vollem Trophäenschrank, je Jahreszeit (Ausblick im Fenster)
   for (const n of [1, 2, 3]) for (const [j, w] of jz) liste.push([`kontor-${n}-${j}`, `?demo=ausgebaut&trophaeen=viele&woche=${w}&stufen=kontor:${n}#/kontor`]);
+  // Kontor als Panorama: links (Reserve) und rechts (Bauwinkel), mit Plan auf dem Bautisch (Ausbau bezahlbar) und ohne
+  for (const n of [1, 2, 3]) for (const [plan, gold] of [['plan', ''], ['ohne-plan', '&gold=0']]) for (const b of ['links', 'rechts']) {
+    liste.push([`kontor-${n}-${plan}-${b}`, `?demo=ausgebaut&trophaeen=viele${gold}&stufen=kontor:${n}#/kontor?blick=${BLICKE[b]}`]);
+  }
   // Bruthaus 1–3: Brutbereich und Kinderstube (Panorama), zwei Jungtiere in Stufe 3, Schlüpfling im Nest
   for (const n of [1, 2, 3]) for (const b of ['links', 'rechts']) liste.push([`bruthaus-${n}-${b === 'links' ? 'brut' : 'kinderstube'}`, `?demo=kinderstube&stufen=bruthaus:${n}#/bruthaus?blick=${BLICKE[b]}`]);
   liste.push(['bruthaus-3-zwei-jungtiere', '?demo=jungtiere#/bruthaus?blick=1']);

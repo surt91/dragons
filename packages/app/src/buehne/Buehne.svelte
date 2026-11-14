@@ -25,7 +25,7 @@
   } from '../raeume/geometrie.ts';
   import type { Flaeche, Hotspot, Objekt, Schild, Szene, Variante, Zeiger } from '../raeume/typen.ts';
   import { BUEHNE } from '../raeume/typen.ts';
-  import { begrenzeBlick as begrenzen, blickFuer as blickFuerSicht, blickGrenzen, randRichtung as randRichtungSicht, wandert } from '../lib/komponenten/buehnenpassung.ts';
+  import { begrenzeBlick as begrenzen, blickFuer as blickFuerSicht, blickGrenzen, randRichtung as randRichtungSicht, reserveSeiten, wandert } from '../lib/komponenten/buehnenpassung.ts';
   import type { Aktion } from '../lib/fenster.ts';
   import { oberflaeche } from '../lib/oberflaeche.svelte.ts';
   import { bewegungReduziert } from '../lib/einstellungen.svelte.ts';
@@ -44,10 +44,11 @@
     sicht?: number;
   }
 
-  let { szene, skala, onaktion, editor = false, oneditor, startBlick = 0, sicht = BUEHNE.breite }: Props = $props();
+  let { szene, skala, onaktion, editor = false, oneditor, startBlick, sicht = BUEHNE.breite }: Props = $props();
 
-  /** Seitenreserve des Raumbilds (Bühnenpixel je Seite über den Kern hinaus; Raumdaten `seitenreserve`, optional). */
-  const reserve = $derived(Math.max(0, (szene.variante as { readonly seitenreserve?: number }).seitenreserve ?? 0));
+  /** Seitenreserve des Raumbilds (Bühnenpixel links und rechts über den Kern hinaus; Raumdaten `seitenreserve`, optional). */
+  const reserve = $derived(szene.variante.seitenreserve ?? 0);
+  const reserveLinks = $derived(reserveSeiten(reserve).links);
   // Nur Panoramen (Kern breiter als 1600) wandern; die Seitenreserve ist Zierde: Räume ohne Panorama stehen mittig,
   // ohne Schiebepfeile und ohne Scrollen, und zeigen von der Reserve so viel, wie das Format hergibt.
   const kernPanorama = $derived(szene.breite > BUEHNE.breite);
@@ -70,13 +71,27 @@
   const dichte = $derived(Math.min(2.5, Math.max(1, Math.round(skala * Math.max(1, globalThis.devicePixelRatio || 1) * 2) / 2)));
   const ort = $derived(`${szene.raum}|${szene.variante.id}|${szene.titel}`);
 
+  /**
+   * Blick beim Betreten: Räume ohne Panorama mittig; im Panorama `?blick=` (0 … 1, nur der erste Raum), sonst die
+   * Mitte laut Raumdaten (`blickStart`), sonst beim ersten Raum der linke Rand und danach die Mitte.
+   */
+  function anfangsBlick(erst: boolean): number {
+    if (szene.breite <= BUEHNE.breite) return (szene.breite - sicht) / 2;
+    const g = blickGrenzen(szene.breite, reserve, sicht);
+    if (erst && startBlick !== undefined) return g.min + startBlick * (g.max - g.min);
+    if (szene.variante.blickStart !== undefined) return szene.variante.blickStart - sicht / 2;
+    return erst ? g.min : (szene.breite - sicht) / 2;
+  }
+  /** Schiebepfeile mit Marke: Ein Hinweis der Szene liegt auf dieser Seite außerhalb des Ausschnitts. */
+  const hinweisLinks = $derived((szene.hinweise ?? []).filter((h) => h.x < blick + 60));
+  const hinweisRechts = $derived((szene.hinweise ?? []).filter((h) => h.x > blick + sicht - 60));
+
   // Raumwechsel: Blick zurücksetzen, kurz aus dem Schwarz einblenden
   let ersterRaum = true;
   $effect(() => {
     void ort;
     untrack(() => {
-      const g = blickGrenzen(szene.breite, reserve, sicht);
-      blick = begrenzeBlick(ersterRaum && szene.breite > BUEHNE.breite ? g.min + startBlick * (g.max - g.min) : (szene.breite - sicht) / 2, szene.breite);
+      blick = begrenzeBlick(anfangsBlick(ersterRaum), szene.breite);
       aktiv = null;
       richtung = 0;
       if (!ersterRaum && !bewegungReduziert()) {
@@ -317,7 +332,7 @@
   onclick={klicken}
 >
   <div class="welt" style:width="{szene.breite}px" style:--welt-breite="{szene.breite}px" style:transform="translateX({-blick}px)">
-    <div class="ebene hintergrund" aria-hidden="true" style:left="{-reserve}px"><Hintergrund bild={szene.hintergrund} /></div>
+    <div class="ebene hintergrund" aria-hidden="true" style:left="{-reserveLinks}px"><Hintergrund bild={szene.hintergrund} /></div>
 
     <div class="ebene szene" aria-hidden="true">
       {#each szene.objekte as o (o.id)}
@@ -404,7 +419,7 @@
       {/each}
       {#each szene.masken as m, i (i)}
         <div class="maske" style:width="{szene.breite}px" style:z-index={maskenEbene(m)} style:clip-path={polygonCss(m)}>
-          <div class="maske-bild" style:left="{-reserve}px"><Hintergrund bild={szene.hintergrund} /></div>
+          <div class="maske-bild" style:left="{-reserveLinks}px"><Hintergrund bild={szene.hintergrund} /></div>
         </div>
       {/each}
     </div>
@@ -483,8 +498,10 @@
   <div class="licht {licht.art}" style:--lx="{(licht.x ?? 0.15) * 100}%" style:--ly="{(licht.y ?? 0) * 100}%" aria-hidden="true"></div>
 
   {#if panorama}
-    <div class="pfeil links" class:aktiv={richtung < 0} class:ende={blick <= minBlick(szene.breite)} aria-hidden="true"></div>
-    <div class="pfeil rechts" class:aktiv={richtung > 0} class:ende={blick >= maxBlick(szene.breite)} aria-hidden="true"></div>
+    <div class="pfeil links" class:aktiv={richtung < 0} class:ende={blick <= minBlick(szene.breite)} class:hinweis={hinweisLinks.length > 0}
+      data-hinweis={hinweisLinks.map((h) => h.text).join(' · ') || undefined} aria-hidden="true"></div>
+    <div class="pfeil rechts" class:aktiv={richtung > 0} class:ende={blick >= maxBlick(szene.breite)} class:hinweis={hinweisRechts.length > 0}
+      data-hinweis={hinweisRechts.map((h) => h.text).join(' · ') || undefined} aria-hidden="true"></div>
   {/if}
 
   <div

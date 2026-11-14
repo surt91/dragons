@@ -112,10 +112,12 @@ const FENSTER = [
   // Füllung neben der Bühne: drei Vorschläge (Auflage 5c), je Kontor (ohne Panorama) und Stall (Panorama), drei Formate
   ...['kontor', 'box/D3', 'stall'].flatMap((raum) => [[1280, 1024], [1600, 900], [1920, 1080]]
     .map(([b, h]) => [`8-fuellung-ornament-${raum.replace('/D3', '')}-${b}x${h}`, `?demo=ausgebaut#/${raum}`, [b, h], { gross: false }])),
-  // sehr breit: Räume ohne Panorama mittig, ohne Schiebepfeile, Seitenreserve und Füllung
+  // sehr breit: Räume ohne Panorama mittig, ohne Schiebepfeile, Seitenreserve und Füllung (das Kontor ist seit 2026-11-15 ein Panorama)
   ...['kontor', 'labor', 'hof', 'box/D3'].map((raum) => [`7-${raum.replace('/D3', '')}-2560x1080`, `?demo=ausgebaut#/${raum}`, [2560, 1080]]),
   // Panoramen ans rechte Ende geblickt
-  ...['stall', 'stadt', 'haendlerhof', 'bruthaus'].map((raum) => [`7-${raum}-rechts-1600x900`, `?demo=ausgebaut#/${raum}?blick=1`, [1600, 900]]),
+  ...['stall', 'stadt', 'haendlerhof', 'bruthaus', 'kontor'].map((raum) => [`7-${raum}-rechts-1600x900`, `?demo=ausgebaut#/${raum}?blick=1`, [1600, 900]]),
+  // Kontor-Panorama (Bauwinkel rechts) in den Prüfformaten
+  ...[[1280, 1024], [1920, 1080], [2560, 1080]].map(([b, h]) => [`7-kontor-rechts-${b}x${h}`, '?demo=ausgebaut#/kontor?blick=1', [b, h]]),
   ['7-haendlerin-1920x1080', '?demo=ausgebaut#/haendlerhof?fenster=haendler', [1920, 1080]],
 ];
 

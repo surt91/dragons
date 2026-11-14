@@ -4,13 +4,22 @@
  *
  * Anker: `post` (Poststapel auf dem Schreibtisch), `zuchtbuch` (Buch rechts auf dem Schreibtisch), `kalender` (Kalenderblatt über dem gemalten Wandkalender), `ausblick`
  * (Ausblick je Jahreszeit über der ganzen Fensterscheibe), `pokal-1` … `pokal-8` (die ausgestellten Trophäen in den
- * drei Fächern des offenen Pokalschranks: 3, 3 und 2 Plätze), `bautisch` (Zeichentisch rechts vorn vor dem Schrank).
+ * drei Fächern des offenen Pokalschranks: 3, 3 und 2 Plätze), `bautisch` (Zeichentisch im Bauwinkel rechts).
  * Masken: Fenstersprossen und Vorhänge liegen über dem Ausblick.
  * Flächen: `schreibtisch`, `kalender`, `pokalschrank`, `truhe`, `regal`, `wandkarte`, `standardtafel` (die grüne Tafel
  * rechts vom Kalender), `ausgang`.
  * Weltmaßstab 0,78: Wandtäfelung 0,9 m = 225 px an der Rückwand.
+ *
+ * Panorama (Rückmeldung des Auftraggebers 2026-11-14): Der alte Raum (x 0 … 1600, Anker unverändert) ist nach rechts
+ * um den Bauwinkel verlängert (Wand mit angepinnten Plänen und Lampe, davor der Zeichentisch in Menschenmaß; die Wand
+ * knickt bei x ≈ 2075 zur Seitenwand ab, dort ist Platz für eine spätere Tür). Links bleibt die gezeichnete
+ * Seitenreserve, rechts geht sie im Panorama auf (werkzeuge/raeume/umzeichnen.py `anbauen`). Beim Betreten steht der
+ * Ausschnitt auf dem alten Raum (`blickStart`).
  */
 import type { Anker, Polygon, Variante } from '../typen.ts';
+
+/** Breite des Panoramas (alter Raum 1600 plus Bauwinkel). */
+export const KONTOR_BREITE = 2500;
 
 const rechteck = (x0: number, y0: number, x1: number, y1: number): Polygon => [[x0, y0], [x1, y0], [x1, y1], [x0, y1]];
 
@@ -44,8 +53,9 @@ function kontor(stufe: number, l: Lage): Variante {
   return {
     id: `kontor-${stufe}`,
     hintergrund: { standard: `kontor/kontor-${stufe}` },
-    breite: 1600,
-    seitenreserve: 344,
+    breite: KONTOR_BREITE,
+    seitenreserve: { links: 344, rechts: 0 },
+    blickStart: 800,
     weltmassstab: 0.78,
     licht: { art: 'warm', x: 0.43, y: 0.2 },
     masken: l.vor_der_scheibe,
@@ -61,8 +71,9 @@ function kontor(stufe: number, l: Lage): Variante {
       handbuch: { x: l.handbuch[0], y: l.handbuch[1], h: 76 },
       ausblick: { x: Math.round((fx0 + fx1) / 2), y: fy1, b: fx1 - fx0, h: fy1 - fy0 },
       ...pokale(l.schrank),
-      // Zeichentisch für die Baupläne rechts vorn (in situ gezeichnet, kontor-bautisch)
-      bautisch: { x: 1343, y: 857, b: 240, h: 240 },
+      // Zeichentisch im Bauwinkel (in situ gezeichnet, kontor-bautisch; beide Zustände auf einer Leinwand, Höhe des
+      // Bilds 546 px bei 1,5-facher Vergrößerung)
+      bautisch: { x: 1841, y: 792, h: 364 },
     },
     flaechen: {
       regal: rechteck(...l.regal),
@@ -72,7 +83,7 @@ function kontor(stufe: number, l: Lage): Variante {
       pokalschrank: rechteck(1310 + l.schrank, 100, 1562 + l.schrank, 720),
       schreibtisch: [[380, 465], [1220, 465], [1222, 540], [1205, 812], [395, 812], [380, 540]],
       truhe: rechteck(...l.truhe),
-      ausgang: rechteck(0, 872, 1600, 900),
+      ausgang: rechteck(0, 872, KONTOR_BREITE, 900),
     },
   };
 }

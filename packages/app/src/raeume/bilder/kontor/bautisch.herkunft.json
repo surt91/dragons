@@ -2,102 +2,110 @@
   "art": "insitu",
   "auftrag": "kontor-bautisch",
   "seed": 3,
-  "prompt": "Image 1 shows a study in a farmhouse: plastered walls above wooden panelling, a wall map, a window, a big wooden writing desk in the middle, an open wooden cupboard with shelves on the right and a wooden floor with a red rectangular frame drawn on it. Draw a drafting table exactly inside the red frame, filling it: a wooden architect's drafting table on four legs with a tilted board; on the board lie sheets of building plans, a pair of compasses and a ruler; the table stands on the floor in front of the cupboard. It carries no letters, numbers, symbols or writing of any kind. Draw it from the same viewpoint as the room, in the same light, at the size of the frame and with the same line width as the room around it. It casts no shadow, and no shadow is painted anywhere. Then remove the red frame completely and keep everything else in image 1 exactly unchanged. Same hand-coloured pen drawing: warm brown ink line work with fine hatching, transparent watercolour washes and cream paper left open for the lights; no opaque paint, no smooth digital shading, no white borders or white outlines around anything.",
+  "prompt": "Image 1 shows a study in a farmhouse: plastered walls above wooden panelling, an open wooden cupboard, a brass wall lamp and building plans pinned to the wall, and a wooden floor with a red rectangular frame drawn on it. Draw a large drafting table exactly inside the red frame, filling it: a large, sturdy wooden architect's drafting table of oak standing on the floor in front of the wall with the pinned-up plans: four strong legs joined by a foot rail, a small drawer, and on top a wide drawing board tilted towards us; on the board lie a big sheet with the pencil drawing of a building plan, a pair of brass compasses, a set square and a long wooden ruler. It is as tall as a man's hip, as wide as the red frame. It carries no letters, numbers, symbols or writing of any kind. Draw it from the same viewpoint as the room, in the same light, at the size of the frame and with the same line width as the room around it. It casts no shadow, and no shadow is painted anywhere. Then remove the red frame completely and keep everything else in image 1 exactly unchanged. Same hand-coloured pen drawing: warm brown ink line work with fine hatching, transparent watercolour washes and cream paper left open for the lights; no opaque paint, no smooth digital shading, no white borders or white outlines around anything.",
   "referenzen": [
-    "app:kontor/kontor-1 (Ausschnitt ab 533,300, 1.5-fach, roter Zielrahmen (1282, 600, 1518, 866))"
+    "app:kontor/kontor-2 (Ausschnitt ab 1641,300, 1.5-fach, roter Zielrahmen (1934, 420, 2414, 800))"
   ],
-  "hintergrund": "kontor/kontor-1",
-  "hintergrund_blob": "98810fef8e711038b1fd1d9a25d89e109e7aed42",
+  "hintergrund": "kontor/kontor-2",
+  "hintergrund_blob": "57847947da4de35dc4eb2daf3e5f3d4cc2507a33",
   "rahmen": [
-    1282,
-    600,
-    1518,
-    866
+    1934,
+    420,
+    2414,
+    800
   ],
   "fenster": [
-    533,
+    1641,
     300,
     1.5
   ],
   "stil": "papier-federaquarell",
   "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
   "werkzeug": "werkzeuge/raeume/insitu.py",
-  "dauer": 18.2,
+  "dauer": 10.2,
   "freistellen": {
     "prompt": "Keep the drafting table exactly as it is, with all its parts and colours. Paint everything else in the picture – the background, the walls, the floor and everything around it – in one flat, uniform pure green colour (#00FF00) without any texture, lines or shading. Nothing else changes.",
     "seed": 3,
     "ausschnitt": [
-      394,
-      222,
+      0,
+      0,
       1600,
       900
     ]
   },
   "registrierung": {
     "massstab": 1.01,
-    "dx": 2,
-    "dy": 0,
-    "korrelation": 0.8998
+    "dx": 4,
+    "dy": 2,
+    "korrelation": 0.8763
   },
-  "urteil": "ok",
+  "urteil": "ok (gemeinsame Leinwand)",
   "bbox_buehne": [
-    1287.7,
-    616.7,
-    1527.0,
-    856.7
+    1945.7,
+    434.0,
+    2432.4,
+    798.0
   ],
   "zoom": 1.5,
-  "guete": 11.96,
-  "stem": "kontor-bautisch:s3",
+  "guete": 23.56,
+  "teil": {
+    "art": "hintere Ebene (mit vorderer Ebene darüber)",
+    "vorn": "kontor-bautisch:s3 ab Zeile 300",
+    "gemeinsam_mit": [
+      "kontor-bautisch:s3",
+      "kontor-bautisch-plan:s5"
+    ]
+  },
+  "stem": "kontor-bautisch:s3-gemeinsam",
   "messung": {
     "rechteck": [
-      934,
-      310,
+      86,
+      0,
       1600,
       900
     ],
-    "drift_ring": 11.72,
-    "drift_global": 24.54,
+    "drift_ring": 23.4,
+    "drift_global": 28.6,
     "registrierung": {
       "massstab": 1.0,
       "dx": 0,
       "dy": 0,
-      "korrelation": 0.9013
+      "korrelation": 0.7329
     },
-    "flaeche_geraet": 103069,
-    "soll_flaeche": 77685,
-    "flaeche_objekt": 122798,
-    "flaeche_umfeld": 177498,
+    "flaeche_geraet": 474539,
+    "soll_flaeche": 225720,
+    "flaeche_objekt": 610420,
+    "flaeche_umfeld": 774174,
     "randberuehrung": 0.0,
-    "hintergrund_anteil": 0.005,
-    "unten": 833,
-    "oben": 475,
-    "mitte_x": 1316,
-    "hoehe": 488,
-    "breite": 494,
-    "fuss_abstand": -48,
-    "mitte_abstand": 16,
+    "hintergrund_anteil": 0.049,
+    "unten": 737,
+    "oben": 202,
+    "mitte_x": 828,
+    "hoehe": 678,
+    "breite": 1007,
+    "fuss_abstand": -69,
+    "mitte_abstand": 28,
     "ok": true,
     "schatten_bbox": [
-      1032,
-      310,
+      86,
+      0,
       1600,
-      900
+      841
     ],
     "glanz_bbox": [
-      1044,
-      310,
-      1557,
-      811
+      288,
+      0,
+      1314,
+      691
     ],
     "freistellen": {
-      "iou_differenzmaske": 0.535,
+      "iou_differenzmaske": 0.385,
       "versatz": [
-        -2,
-        8
+        -8,
+        -8
       ]
     },
-    "massstab_ist": 0.94
+    "massstab_ist": 0.96
   },
-  "geliefert": "2026-11-13 23:17"
+  "geliefert": "2026-11-15 00:19"
 }

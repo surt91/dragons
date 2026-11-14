@@ -10,6 +10,7 @@
 import type { Aussehen, EiAussehen, Jahreszeit, Pose, Spielstand } from '@drachen/kern';
 import type { Aktion, RaumId } from '../lib/fenster.ts';
 import type { DrachenRaum } from './drachenmassstab.ts';
+import type { Seitenreserve } from '../lib/komponenten/buehnenpassung.ts';
 
 export type Punkt = readonly [number, number];
 export type Polygon = readonly Punkt[];
@@ -91,10 +92,16 @@ export interface Variante {
   /** Breite der Welt in Bühnenpixeln (1600; Panoramen breiter). */
   readonly breite: number;
   /**
-   * Bühnenpixel je Seite, die das Hintergrundbild über die Welt hinausreicht (Bild `breite + 2 · seitenreserve` breit).
-   * Breite Formate zeigen davon so viel, wie hineinpasst; Anker, Masken und Flächen bleiben im Kern (x = 0 … breite).
+   * Bühnenpixel je Seite, die das Hintergrundbild über die Welt hinausreicht (Bild `breite + links + rechts` breit;
+   * eine Zahl gilt für beide Seiten). Breite Formate zeigen davon so viel, wie hineinpasst, Panoramen scrollen auch
+   * hinein; Anker, Masken und Flächen bleiben im Kern (x = 0 … breite).
    */
-  readonly seitenreserve?: number;
+  readonly seitenreserve?: Seitenreserve;
+  /**
+   * Panoramen: Mitte des Ausschnitts beim Betreten (Welt-x); ohne Angabe steht der Ausschnitt mittig. Das Kontor
+   * beginnt im alten Raum, der Bauwinkel liegt rechts.
+   */
+  readonly blickStart?: number;
   /**
    * Größte Breite des Raumtitels in Bühnenpixeln (samt Etikett). Längere Titel brechen um, statt in die Seiten zu
    * wachsen – auf der Übersicht stehen links und rechts des Titels Gebäude (langer Gestütsname).
@@ -361,6 +368,11 @@ export interface Szene {
   readonly licht?: Licht;
   readonly winter: boolean;
   readonly platzhalter?: string;
+  /**
+   * Was im Panorama auffallen soll, auch wenn es gerade nicht im Bild ist (Welt-x, Text): Der Schiebepfeil zu dieser
+   * Seite trägt dann eine Marke (Kontor: Ausbau bezahlbar, Plan auf dem Bautisch).
+   */
+  readonly hinweise?: readonly { readonly x: number; readonly text: string }[];
 }
 
 export interface RaumKontext {

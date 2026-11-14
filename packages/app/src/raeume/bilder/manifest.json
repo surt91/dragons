@@ -1840,62 +1840,62 @@
   "kontor/bautisch": {
     "datei": "kontor/bautisch.webp",
     "art": "sprite",
-    "breite": 359,
-    "hoehe": 360,
+    "breite": 730,
+    "hoehe": 546,
     "fuss": [
-      0.2326,
-      1.0
+      0.4924,
+      0.9835
     ],
     "stand": [
-      0.1616,
-      0.9499
+      0.011,
+      0.9288
     ],
     "schwerpunkt": [
-      0.4737,
-      0.3546
+      0.4764,
+      0.3789
     ],
-    "quelle": "werkzeuge/raeume/insitu.py: kontor-bautisch s3",
+    "quelle": "werkzeuge/raeume/insitu.py: kontor-bautisch s3-gemeinsam",
+    "schatten": "kontor/bautisch-schatten",
     "schattenVersatz": [
       -6,
       -4
-    ],
-    "schatten": "kontor/bautisch-schatten"
+    ]
   },
   "kontor/bautisch-plan": {
     "datei": "kontor/bautisch-plan.webp",
     "art": "sprite",
-    "breite": 359,
-    "hoehe": 360,
+    "breite": 730,
+    "hoehe": 546,
     "fuss": [
-      0.2326,
-      1.0
+      0.4924,
+      0.9835
     ],
     "stand": [
-      0.1616,
-      0.9499
+      0.011,
+      0.9288
     ],
     "schwerpunkt": [
-      0.4767,
-      0.3568
+      0.4783,
+      0.3804
     ],
-    "quelle": "werkzeuge/raeume/insitu.py: kontor-bautisch-plan s3",
+    "quelle": "werkzeuge/raeume/insitu.py: kontor-bautisch-plan s5-gemeinsam",
+    "schatten": "kontor/bautisch-plan-schatten",
     "schattenVersatz": [
       -6,
       -4
-    ],
-    "schatten": "kontor/bautisch-plan-schatten"
+    ]
   },
   "kontor/bautisch-plan-schatten": {
     "datei": "kontor/bautisch-plan-schatten.webp",
     "art": "schatten",
-    "breite": 374,
-    "hoehe": 382
+    "breite": 745,
+    "hoehe": 553
   },
   "kontor/bautisch-schatten": {
     "datei": "kontor/bautisch-schatten.webp",
     "art": "schatten",
-    "breite": 374,
-    "hoehe": 382
+    "breite": 740,
+    "hoehe": 553
   },
   "kontor/handbuch": {
     "datei": "kontor/handbuch.webp",
@@ -1930,21 +1930,21 @@
   "kontor/kontor-1": {
     "datei": "kontor/kontor-1.webp",
     "art": "hintergrund",
-    "breite": 2288,
+    "breite": 2844,
     "hoehe": 900,
     "quelle": "werkzeuge/raeume/umzeichnen.py: kontor/kontor-1 filz-s4"
   },
   "kontor/kontor-2": {
     "datei": "kontor/kontor-2.webp",
     "art": "hintergrund",
-    "breite": 2288,
+    "breite": 2844,
     "hoehe": 900,
     "quelle": "werkzeuge/raeume/umzeichnen.py: kontor/kontor-2 filz-s4"
   },
   "kontor/kontor-3": {
     "datei": "kontor/kontor-3.webp",
     "art": "hintergrund",
-    "breite": 2288,
+    "breite": 2844,
     "hoehe": 900,
     "quelle": "werkzeuge/raeume/umzeichnen.py: kontor/kontor-3 filz-s4"
   },

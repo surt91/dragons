@@ -195,6 +195,8 @@ Ein Bild oder ein Stand ist abgenommen, wenn alle Punkte seiner Gruppe zutreffen
 
 1. Im Bildschirmfoto des Raums fällt kein Gegenstand durch Perspektive, Lichtrichtung, Linienstärke oder Größe heraus.
 2. Liegende Dinge (Buch, Briefe) liegen auf der Fläche, nicht davor.
+3. Gebäude und stehende Dinge haben Bodenkontakt: Gras oder Schnee am Sockel, leichter Kontaktschatten, getretene Erde vor Türen; keine harte Unterkante, kein mitgebrachter Bodenfleck (Auftraggeber 2026-11-14).
+4. Kein Gebäude und kein Gegenstand ist am Bühnenrand angeschnitten oder vom Raumtitel überdeckt.
 
 **Drachen**
 

@@ -80,7 +80,7 @@ Stand 2026-11-14. Einzelheiten und offene Punkte stehen in der [Beobachtungslist
 | 4 Räume | erledigt: Stall, Labor, Kontor, Boxansicht und Übersicht umgezeichnet, Händlerhof, Bruthaus-Panorama und Drachenhändler der Stadt neu aufgebaut | `63aa3bf`, `33a1243`, `3dff974`, `4708b61`, `a7a5610`, `76660cb`, `0c5471d`, `1c08698` |
 | 5 Sprites, Figuren, Porträts | erledigt: Requisiten in situ, Figuren und Porträts, Gebäude der Übersicht samt Winter, Briefkasten | `c900995`, `4b4b61b`, `424963d`, `8172d7f`, `d64d2e5`, `df785cb` u. a. |
 | 6 Oberfläche | erledigt, mit den Nachträgen vom 2026-11-14: Bühne ohne Beschnitt mit Seitenreserve und Füllung „Ornament“, Daumenregister, Buchfalz, Buchseiten mit eigenem Scrollbereich, Fenster enden an ganzen Zeilen | `3b3cb48`, `7212f08`, `15de70a`, `595639d`, `a9ab933`, `e1320f6`, `d6fcacf` |
-| 7 Abschluss | Bestand geprüft, unbenutzte alte Bilder entfernt; Aufnahme-Werkzeug für alle Räume, Fenster und die Demo mit Übersichtsseite; Raumtitel bei langem Gestütsnamen; Demo in Papier-Einfärbung. Offen: Auflagen Daumenregister mit Symbolen und gepflegter Graskranz (andere Agenten), danach der volle Lauf der Abschlussfotos; Rückfrage „alte Fassung“ | `fc0452e`, `8bdd079`, `31a143a`, `6ed824f`, `a3bafa4` |
+| 7 Abschluss | erledigt bis auf die Rückfrage „alte Fassung“: Bestand geprüft, unbenutzte alte Bilder entfernt, Raumtitel bei langem Gestütsnamen, Demo in Papier-Einfärbung, Auflagen Daumenregister mit Symbolen und gepflegter Rasen umgesetzt, Abschlussfotos aller Räume, Fenster und der Demo auf `6481209` (lokal, nicht im Repository) | `fc0452e`, `31a143a`, `6ed824f`, `a3bafa4`, `a6e8ebb`, `5b6e07d`, `3ac5185` |
 
 ### Arbeitspaket 1: Stil-Satz in die Pipelines einhängen
 

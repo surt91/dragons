@@ -11,15 +11,15 @@
  * Version 5 verdichtet die Datei: Genome stehen kompakt als Textzeile nach dem Genschema der Hülle (`speicherform.ts`),
  * Ranglisten von Ergebnissen, die älter als ein Spieljahr sind, sind gekürzt (`Platzierung.platz`), und Einladungen zu
  * lange vergangenen Festtagen fallen weg. Stände der Version 4 (ausführliche Genome) werden migriert (`vonVersion4`).
+ *
+ * **Migrationen sind eingefroren.** Ein Migrationsschritt arbeitet auf rohem JSON mit eigenen Konstanten (Präfix `V3_`,
+ * `V4_`) und ruft keinen heutigen Fachcode auf; ändert sich das Spiel, bleibt jeder alte Schritt, wie er war. Zu jeder
+ * Version liegt ein eingefrorener Stand unter `test/spiel/staende/`, der geladen und weitergespielt wird.
  */
 import { pruefeGenom } from '../genetik/genom.ts';
-import { SCHWERPUNKTE_JE_JAHRESZEIT } from './daten/drachenleben.ts';
-import { saisonSchluessel } from './drachenleben.ts';
-import { raeumeEinladungenAuf } from './post.ts';
 import { genschema, leseGenschema, mitAusfuehrlichenGenomen, mitKompaktenGenomen } from './speicherform.ts';
 import { SPIELSTAND_VERSION, type Spielstand, Spielfehler } from './typen.ts';
-import { archiviereWettbewerb } from './wettbewerb.ts';
-import { leererZeitraum, starteZeit } from './zeit.ts';
+import { starteZeit } from './zeit.ts';
 
 const FORMAT = 'drachengestuet-spielstand';
 
@@ -27,6 +27,41 @@ const FORMAT = 'drachengestuet-spielstand';
 export type Migration = (roh: Record<string, unknown>) => Record<string, unknown>;
 
 type Roh = Record<string, unknown>;
+
+// ---------------------------------------------------------------- Eingefroren, nicht ändern
+// Werte und Regeln, wie sie zur Zeit der Version 4 galten. Sie spiegeln nicht den heutigen Code und werden nicht
+// mit ihm angepasst: Eine Änderung hier änderte nachträglich, wie alte Spielstände geladen werden.
+
+/** Kalender der Version 4: 24 Wochen je Jahr, vier Jahreszeiten zu je sechs Wochen (Woche 0 = Jahr 1, Woche 1). */
+const V4_WOCHEN_JE_JAHR = 24;
+const V4_JAHRESZEITEN = ['fruehling', 'sommer', 'herbst', 'winter'] as const;
+/** Schwerpunkte der Zuwendung je Jahreszeit (Version 4). */
+const V4_SCHWERPUNKTE_JE_JAHRESZEIT = 5;
+/** Archiv der Version 5: Ranglisten von Ergebnissen ab diesem Alter auf Podest und eigene Drachen gekürzt. */
+const V4_ARCHIV_NACH_WOCHEN = 24;
+const V4_ARCHIV_PODEST = 3;
+/** Einladungen ab diesem Alter gehören zu vergangenen Festtagen (Version 5). */
+const V4_EINLADUNG_AUFBEWAHREN_WOCHEN = 24;
+
+/** Saison einer Woche, wie `saisonSchluessel` sie zur Zeit der Version 4 bildete („1-fruehling“). */
+function v4Saison(woche: number): string {
+  const imJahr = ((woche % V4_WOCHEN_JE_JAHR) + V4_WOCHEN_JE_JAHR) % V4_WOCHEN_JE_JAHR;
+  return `${Math.floor(woche / V4_WOCHEN_JE_JAHR) + 1}-${V4_JAHRESZEITEN[Math.floor(imJahr / 6)]}`;
+}
+
+/** Leerer Zeitraum der Version 4 (Form von `Zeitraum` zu dieser Zeit). */
+function v4LeererZeitraum(woche: number, kontostand: number): Roh {
+  return {
+    von: woche, wochen: 0, ereignisse: [],
+    finanzen: { futter: 0, unterhalt: 0, personal: 0, notunterbringung: 0, verbandsgebuehr: 0, ausgaben: 0, kontostand },
+  };
+}
+
+/** Gekürzte Rangliste (Version 5): Podest und eigene Drachen mit ihrem Platz; unverändert, wenn nichts wegfiele. */
+function v4ArchivierteRangliste(rangliste: readonly Roh[]): readonly Roh[] {
+  const bleibt = rangliste.map((x, i): Roh => ({ ...x, platz: x.platz ?? i + 1 })).filter((x, i) => i < V4_ARCHIV_PODEST || x.eigen);
+  return bleibt.length < rangliste.length ? bleibt : rangliste;
+}
 
 /** Drache der Version 2 → 3: leere Futter-Prägung (ältere Jungtiere behalten ihr geerbtes Lieblingsfutter). */
 function drachenMitFutterpraegung(d: Roh): Roh {
@@ -109,17 +144,17 @@ function mitZuwendungUndZeit(roh: Roh): Roh {
   const quelle = (tw.geplant && tw.geplant.length > 0 ? tw.geplant : tw.vorwoche) ?? [];
   const schwerpunkte: (Roh | null)[] = quelle
     .filter((t) => t.taetigkeit === 'trainieren' || t.taetigkeit === 'pflegen' || t.taetigkeit === 'spielen')
-    .slice(0, SCHWERPUNKTE_JE_JAHRESZEIT)
+    .slice(0, V4_SCHWERPUNKTE_JE_JAHRESZEIT)
     .map((t) => (t.taetigkeit === 'trainieren' ? { taetigkeit: t.taetigkeit, ziel: t.ziel, disziplin: t.disziplin } : { taetigkeit: t.taetigkeit, ziel: t.ziel }));
-  while (schwerpunkte.length < SCHWERPUNKTE_JE_JAHRESZEIT) schwerpunkte.push(null);
+  while (schwerpunkte.length < V4_SCHWERPUNKTE_JE_JAHRESZEIT) schwerpunkte.push(null);
   const woche = Number(roh.woche ?? 0);
   const geld = Number(((roh.gestuet ?? {}) as Roh).geld ?? 0);
   return {
     ...rest,
     zuwendung: roh.zuwendung ?? {
-      schwerpunkte, bestaetigt: null, frei: [], tage: { saison: saisonSchluessel(woche), genutzt: [] }, ausflug: null, szenen: [], stimmung: {},
+      schwerpunkte, bestaetigt: null, frei: [], tage: { saison: v4Saison(woche), genutzt: [] }, ausflug: null, szenen: [], stimmung: {},
     },
-    zeit: roh.zeit ?? { gesehen: {}, halte: [], zeitraum: leererZeitraum(woche, geld) },
+    zeit: roh.zeit ?? { gesehen: {}, halte: [], zeitraum: v4LeererZeitraum(woche, geld) },
   };
 }
 
@@ -163,15 +198,30 @@ function mitArtklassenIds(roh: Roh): Roh {
 }
 
 /**
- * Version 4 → 5: Die kompakte Speicherform der Genome betrifft nur die Datei (die Hülle liest beide Formen). Die
- * Migration archiviert, was der Wochenablauf von nun an archiviert: alte Ranglisten und alte Einladungen. Stände aus
- * früheren Blöcken ohne Wettbewerb oder Post bleiben, wie sie sind.
+ * Version 4 → 5: Die kompakte Speicherform der Genome betrifft nur die Datei (die Hülle liest beide Formen).
+ * - Stände aus früheren Blöcken der Version 4 (unveröffentlicht) bekommen, was ihnen fehlt: die Artklassen-IDs
+ *   (`mitArtklassenIds`), den Zucht-Bereich (`leereZucht`) und Zuwendung und Zeit (`mitZuwendungUndZeit`).
+ * - Die Migration archiviert, was der Wochenablauf von nun an archiviert: alte Ranglisten (Podest und eigene Drachen
+ *   bleiben, mit Platz) und alte Einladungen. Stände aus früheren Blöcken ohne Wettbewerb oder Post bleiben, wie sie sind.
  */
 function vonVersion4(roh: Roh): Roh {
-  let stand = { ...roh, version: 5 } as unknown as Spielstand;
-  if (Array.isArray(stand.wettbewerb?.ergebnisse)) stand = archiviereWettbewerb(stand);
-  if (Array.isArray(stand.post)) stand = raeumeEinladungenAuf(stand);
-  return stand as unknown as Roh;
+  const ergaenzt = mitZuwendungUndZeit(mitArtklassenIds(roh.zucht ? roh : { ...roh, zucht: leereZucht() }));
+  const woche = ergaenzt.woche as number;
+  let stand: Roh = { ...ergaenzt, version: 5 };
+  const wettbewerb = stand.wettbewerb as Roh | undefined;
+  if (Array.isArray(wettbewerb?.ergebnisse)) {
+    const ergebnisse = (wettbewerb.ergebnisse as Roh[]).map((e) => {
+      if (woche - (e.woche as number) < V4_ARCHIV_NACH_WOCHEN || !Array.isArray(e.rangliste)) return e;
+      const rangliste = v4ArchivierteRangliste(e.rangliste as Roh[]);
+      return rangliste === e.rangliste ? e : { ...e, rangliste };
+    });
+    stand = { ...stand, wettbewerb: { ...wettbewerb, ergebnisse } };
+  }
+  if (Array.isArray(stand.post)) {
+    const alt = (b: Roh) => b.art === 'einladung' && woche - (b.woche as number) >= V4_EINLADUNG_AUFBEWAHREN_WOCHEN;
+    stand = { ...stand, post: (stand.post as Roh[]).filter((b) => !alt(b)) };
+  }
+  return stand;
 }
 
 /** Migrationen je Ausgangsversion (`von` → `von + 1`). */
@@ -237,10 +287,9 @@ export function deserialisiere(text: string, migrationen: Readonly<Record<number
     ? pruefeOhneSchema(huelle.stand as Roh)
     : mitAusfuehrlichenGenomen(huelle.stand, leseGenschema(huelle.genschema)) as Roh;
   const ohneZeit = !ausfuehrlich.zeit;
-  const roh = migriere(ausfuehrlich, migrationen);
-  // Stände aus früheren Blöcken (Version 4, unveröffentlicht) haben noch keinen Zucht-Bereich bzw. keine Zuwendung und Zeit.
-  const mitZucht = mitArtklassenIds(roh.zucht ? roh : { ...roh, zucht: leereZucht() });
-  let stand = mitZuwendungUndZeit(mitZucht) as unknown as Spielstand;
+  let stand = migriere(ausfuehrlich, migrationen) as unknown as Spielstand;
+  // Stände ohne Zeit (Version 3 und frühe Version 4) haben noch keine gemerkten Halte. Das holt der heutige Code nach;
+  // er arbeitet auf dem fertig migrierten Stand in heutiger Form, ist also keine Migration.
   if (ohneZeit) stand = starteZeit(stand);
   for (const d of Object.values(stand.drachen ?? {})) {
     if (!d.genom || typeof d.genom !== 'object' || !Array.isArray(d.genom.autosomen) || !Array.isArray(d.genom.gonosomen)) {

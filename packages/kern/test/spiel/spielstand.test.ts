@@ -7,6 +7,14 @@ import {
 } from '../../src/index.ts';
 import { tiefFrieren, wochen } from './hilfen.ts';
 
+/** Heutiger Stand als rohe Datei, aber mit Versionsnummer 4 (die Genome dürfen kompakt bleiben, die Hülle liest beide). */
+function alsVersion4(s: Parameters<typeof serialisiere>[0]) {
+  const alt = JSON.parse(serialisiere(s));
+  alt.version = 4;
+  alt.stand.version = 4;
+  return alt;
+}
+
 describe('Neues Spiel', () => {
   it('Start-Gestüt (ADR 0007): Funkendrachen-Paar mit Lehrgen, ihr Ei im Nest, Gebäude der Stufe 1, Stallbursche', () => {
     const s = neuesSpiel(1);
@@ -105,7 +113,7 @@ describe('Neues Spiel', () => {
 describe('Speichern und Laden', () => {
   it('alte Artklassen-IDs (eine Schau je Liga, Art wechselte) bekommen beim Laden die ID der damaligen Artklasse', () => {
     const s = neuesSpiel(15);
-    const alt = JSON.parse(serialisiere(s));
+    const alt = alsVersion4(s);
     const e = (veranstaltungId: string) => ({ startId: `S-${veranstaltungId}`, veranstaltungId, festtag: veranstaltungId.slice(0, 5), platz: 2 });
     alt.stand.wettbewerb.ergebnisse = [e('J1-W2-dorf-schau'), e('J1-W8-dorf-schau'), e('J2-W2-regional-schau'), e('J1-W5-dorf-schau'), e('J1-W2-dorf-rennen')];
     alt.stand.wettbewerb.begegnungen = { 'dorf|schau|Haus Ammerland': { veranstaltungId: 'J1-W20-dorf-schau' } };
@@ -118,7 +126,7 @@ describe('Speichern und Laden', () => {
 
   it('Stände der Version 4 ohne Zucht-Bereich (Block Wettbewerbe) bekommen ihn beim Laden', () => {
     const s = wochen(neuesSpiel(14), 3);
-    const alt = JSON.parse(serialisiere(s));
+    const alt = alsVersion4(s);
     delete alt.stand.zucht;
     const geladen = deserialisiere(JSON.stringify(alt));
     expect(geladen).toEqual(s);
@@ -127,7 +135,7 @@ describe('Speichern und Laden', () => {
 
   it('Stände der Version 4 ohne Zuwendung und Zeit (Blöcke Wettbewerbe, Zucht): Tagewerke werden zu Schwerpunkten', () => {
     const s = wochen(neuesSpiel(16), 3);
-    const alt = JSON.parse(serialisiere(s));
+    const alt = alsVersion4(s);
     delete alt.stand.zuwendung;
     delete alt.stand.zeit;
     alt.stand.tagewerke = {

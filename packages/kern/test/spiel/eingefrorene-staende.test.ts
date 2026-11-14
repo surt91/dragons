@@ -1,0 +1,98 @@
+/**
+ * Eingefrorene Spielstände (`staende/`, Herkunft in `staende/README.md`): je ladbarer Version eine echte Datei dieser
+ * Version. Sie werden nie neu erzeugt; so fällt auf, wenn eine Änderung am heutigen Code alte Stände unlesbar macht.
+ */
+import { describe, expect, it } from 'vitest';
+import {
+  AELTESTE_LADBARE_VERSION, SPIELSTAND_VERSION, type Spielstand, deserialisiere, haltInfo, pokale, pruefeWeiter, serialisiere, weiter,
+} from '../../src/index.ts';
+
+// Der Kern kennt keine Node-Typen; die zwei Dateifunktionen reichen hier.
+declare const process: {
+  getBuiltinModule(id: 'node:fs'): { readFileSync(pfad: string, kodierung: 'utf8'): string; readdirSync(pfad: string): string[] };
+  getBuiltinModule(id: 'node:url'): { fileURLToPath(url: string): string };
+};
+declare global {
+  interface ImportMeta { readonly url: string }
+}
+const fs = process.getBuiltinModule('node:fs');
+const ORDNER = process.getBuiltinModule('node:url').fileURLToPath(import.meta.url).replace(/[^/\\]+$/, 'staende/');
+
+function datei(version: number): string {
+  return `version-${version}.json`;
+}
+
+function lies(version: number): string {
+  return fs.readFileSync(ORDNER + datei(version), 'utf8');
+}
+
+/** Pfade aller Zahlen im Stand, die keine endlichen Zahlen sind (NaN, Unendlich). */
+function ungueltigeZahlen(x: unknown, pfad = 'stand', fehler: string[] = []): string[] {
+  if (typeof x === 'number') {
+    if (!Number.isFinite(x)) fehler.push(`${pfad} = ${x}`);
+  } else if (Array.isArray(x)) {
+    x.forEach((y, i) => ungueltigeZahlen(y, `${pfad}[${i}]`, fehler));
+  } else if (x && typeof x === 'object') {
+    for (const [k, y] of Object.entries(x)) ungueltigeZahlen(y, `${pfad}.${k}`, fehler);
+  }
+  return fehler;
+}
+
+/** Plausibel wie im Werkzeug `spielstaende.ts`: „Weiter“ ist möglich, der Halt lässt sich lesen, nur endliche Zahlen. */
+function pruefePlausibel(s: Spielstand): void {
+  expect(pruefeWeiter(s)).toBeNull();
+  expect(() => haltInfo(s)).not.toThrow();
+  expect(ungueltigeZahlen(s)).toEqual([]);
+}
+
+const VERSIONEN = Array.from({ length: SPIELSTAND_VERSION - AELTESTE_LADBARE_VERSION + 1 }, (_, i) => AELTESTE_LADBARE_VERSION + i);
+
+describe('Eingefrorene Spielstände', () => {
+  it('zu jeder ladbaren Version liegt ein eingefrorener Stand (beim Erhöhen der Version die neue Datei einfrieren)', () => {
+    const vorhanden = fs.readdirSync(ORDNER);
+    expect(VERSIONEN.filter((v) => !vorhanden.includes(datei(v))).map(datei)).toEqual([]);
+  });
+
+  it.each(VERSIONEN)('Version %i: Datei hat die Form dieser Version', (version) => {
+    const huelle = JSON.parse(lies(version));
+    expect(huelle.version).toBe(version);
+    expect(huelle.stand.version).toBe(version);
+  });
+
+  it.each(VERSIONEN)('Version %i: lädt, ist plausibel, übersteht Speichern und spielt einige Wochen weiter', (version) => {
+    let s = deserialisiere(lies(version));
+    expect(s.version).toBe(SPIELSTAND_VERSION);
+    pruefePlausibel(s);
+    expect(deserialisiere(serialisiere(s))).toEqual(s);
+    const start = s.woche;
+    while (s.woche < start + 8) {
+      s = weiter(s, { maxWochen: 4 }).stand;
+      pruefePlausibel(s);
+    }
+  });
+
+  it('Version 3: offener Start des alten Kalenders wird erstattet, Ergebnisse werden zu Pokalen', () => {
+    const roh = JSON.parse(lies(3)).stand;
+    const s = deserialisiere(lies(3));
+    expect(roh.wettbewerb.offeneStarts).toHaveLength(1);
+    expect(s.wettbewerb.offeneStarts).toEqual([]);
+    expect(s.gestuet.geld).toBeGreaterThan(roh.gestuet.geld);
+    expect(s.wettbewerb.ergebnisse).toHaveLength(roh.wettbewerb.ergebnisse.length);
+    for (const e of s.wettbewerb.ergebnisse) expect(e).toMatchObject({ liga: 'dorf', meisterschaft: false, festtag: expect.stringMatching(/^J\d+-W\d+$/) });
+    expect(pokale(s).length).toBe(s.wettbewerb.ergebnisse.filter((e) => e.platz <= 3).length);
+    // Tagewerke werden zu Schwerpunkten.
+    expect('tagewerke' in s).toBe(false);
+    expect(s.zuwendung.schwerpunkte.filter((x) => x !== null).length).toBeGreaterThan(0);
+  });
+
+  it('Version 4: alte Ranglisten werden archiviert, alte Einladungen fallen weg', () => {
+    const roh = JSON.parse(lies(4)).stand;
+    const s = deserialisiere(lies(4));
+    const alt = (w: number) => roh.woche - w >= 24;
+    expect(roh.post.some((b: { art: string; woche: number }) => b.art === 'einladung' && alt(b.woche))).toBe(true);
+    expect(s.post.some((b) => b.art === 'einladung' && alt(b.woche))).toBe(false);
+    const archiviert = s.wettbewerb.ergebnisse.filter((e) => alt(e.woche));
+    expect(archiviert.length).toBeGreaterThan(0);
+    for (const e of archiviert) expect(e.rangliste.every((x, i) => i < 3 || x.eigen)).toBe(true);
+  });
+});

@@ -2,8 +2,9 @@
  * Drachenbilder: ein geteilter WebGL-Renderer für die ganze App, eine Warteschlange und ein Ergebnis-Cache.
  *
  * - Es gibt genau einen WebGL2-Kontext (`standardRenderer()` der Darstellung); Browser erlauben nur wenige.
- * - Aufträge werden nacheinander abgearbeitet, mit kurzer Pause dazwischen, damit die Oberfläche
- *   flüssig bleibt, auch wenn eine Seite viele Drachen zeigt.
+ * - Aufträge werden nacheinander in Zeitscheiben abgearbeitet (zeitplan.ts), damit die Oberfläche flüssig bleibt, auch
+ *   wenn eine Seite viele Drachen zeigt. Bilder in Fenstern und Minispielen haben Vorrang vor den Figuren im Raum
+ *   dahinter, beim Renderer wie beim Muster-Worker: Sonst warten die Bildchen eines Fensters, bis der Raum fertig ist.
  * - Das Rendern ist deterministisch (gleiches Aussehen → gleiches Bild). Deshalb lässt sich das
  *   Ergebnis über einen Schlüssel aus Aussehen und Größe zwischenspeichern.
  * - Drachen in Räumen und Minispielen sind Papierfiguren (ADR 0015): Die Teile werden je Drache, Haltung und Auflösung
@@ -18,6 +19,7 @@ import {
 } from '@drachen/darstellung';
 import type { Alphamaske } from '../raeume/geometrie.ts';
 import type { BoxtuerVariante } from '../raeume/typen.ts';
+import { type Vorrang, Vorrangschlange, Zeitplaner, einSchritt } from './zeitplan.ts';
 
 export interface BildOptionen {
   /** Breite in CSS-Pixeln. */
@@ -74,90 +76,90 @@ function aufgeloest(o: BildOptionen): Required<BildOptionen> {
 
 // ------------------------------------------------------------------ Muster im Worker
 
+interface MusterAuftrag {
+  typ: Aussehen['muster']['typ'];
+  seed: number;
+  fertig: () => void;
+}
+
 let werk: Worker | null | undefined;
-let werkNr = 0;
-const werkWartet = new Map<number, () => void>();
-const musterAuftraege = new Map<number, { typ: Aussehen['muster']['typ']; seed: number }>();
-const musterFertig = new Map<string, Promise<void>>();
+/** Muster, die auf den Worker warten (nach Vorrang); der Worker bekommt immer nur eines, damit der Vorrang greift. */
+const musterSchlange = new Vorrangschlange<MusterAuftrag>();
+let musterInArbeit: MusterAuftrag | null = null;
+const musterFertig = new Map<string, { versprechen: Promise<void>; auftrag: MusterAuftrag }>();
+
+function musterWerkStarten(): Worker | null {
+  if (werk !== undefined) return werk;
+  try {
+    werk = new Worker(new URL('./musterwerk.ts', import.meta.url), { type: 'module' });
+    werk.onmessage = (e: MessageEvent<{ daten: Float32Array; breite: number; hoehe: number }>) => {
+      const a = musterInArbeit;
+      musterInArbeit = null;
+      if (a) {
+        musterEintragen(a.typ, a.seed, e.data);
+        a.fertig();
+      }
+      musterWeiter();
+    };
+    werk.onerror = () => {
+      // Worker nicht verfügbar: alle Wartenden freigeben, der Renderer rechnet selbst
+      werk = null;
+      musterInArbeit?.fertig();
+      musterInArbeit = null;
+      for (let a = musterSchlange.naechster(); a; a = musterSchlange.naechster()) a.fertig();
+    };
+  } catch {
+    werk = null;
+  }
+  return werk;
+}
+
+function musterWeiter(): void {
+  if (musterInArbeit || !werk) return;
+  const a = musterSchlange.naechster();
+  if (!a) return;
+  musterInArbeit = a;
+  werk.postMessage({ typ: a.typ, seed: a.seed });
+}
 
 /**
  * Rechnet das Turing-Muster eines Drachen vorab im Worker (musterwerk.ts) und legt es in den Muster-Cache der
  * Darstellung; der folgende Renderauftrag findet es dort. Ohne Worker (oder bei einem Fehler) rechnet der Renderer wie
- * bisher selbst.
+ * bisher selbst. Ein Muster mit Vorrang überholt wartende Muster der Raumfiguren; wartet dasselbe Muster schon hinten,
+ * rückt es nach vorn.
  */
-function musterVorab(a: Aussehen): Promise<void> {
+function musterVorab(a: Aussehen, vorrang: Vorrang): Promise<void> {
   const { typ, seed } = a.muster;
   const schluessel = `${typ}:${seed}`;
   const vorhanden = musterFertig.get(schluessel);
-  if (vorhanden) return vorhanden;
-  if (werk === undefined) {
-    try {
-      werk = new Worker(new URL('./musterwerk.ts', import.meta.url), { type: 'module' });
-      werk.onmessage = (e: MessageEvent<{ nr: number; daten: Float32Array; breite: number; hoehe: number }>) => {
-        const { nr, daten, breite, hoehe } = e.data;
-        const auftrag = musterAuftraege.get(nr);
-        musterAuftraege.delete(nr);
-        if (auftrag) musterEintragen(auftrag.typ, auftrag.seed, { daten, breite, hoehe });
-        werkWartet.get(nr)?.();
-        werkWartet.delete(nr);
-      };
-      werk.onerror = () => {
-        // Worker nicht verfügbar: alle Wartenden freigeben, der Renderer rechnet selbst
-        werkWartet.forEach((fertig) => fertig());
-        werkWartet.clear();
-        werk = null;
-      };
-    } catch {
-      werk = null;
-    }
+  if (vorhanden) {
+    if (vorrang === 'vorn') musterSchlange.hochstufen(vorhanden.auftrag);
+    return vorhanden.versprechen;
   }
-  const w = werk;
-  if (!w) return Promise.resolve();
-  const nr = ++werkNr;
-  musterAuftraege.set(nr, { typ, seed });
-  const versprechen = new Promise<void>((fertig) => {
-    werkWartet.set(nr, fertig);
-    w.postMessage({ nr, typ, seed });
-  });
-  musterFertig.set(schluessel, versprechen);
+  if (!musterWerkStarten()) return Promise.resolve();
+  let fertig = (): void => {};
+  const versprechen = new Promise<void>((ok) => (fertig = ok));
+  const auftrag: MusterAuftrag = { typ, seed, fertig };
+  musterSchlange.einreihen(auftrag, vorrang);
+  musterFertig.set(schluessel, { versprechen, auftrag });
   // der Muster-Cache der Darstellung hält 48 Felder; danach wird neu gerechnet
   if (musterFertig.size > 40) musterFertig.delete(musterFertig.keys().next().value!);
+  musterWeiter();
   return versprechen;
 }
 // ------------------------------------------------------------------ Warteschlange
 
-let kette: Promise<unknown> = Promise.resolve();
+/** Alle Aufträge an den gemeinsamen Renderer; Zeitscheiben von höchstens 12 ms. */
+const planer = new Zeitplaner<DrachenRenderer>({ kontext: standardRenderer, scheibeMs: 12 });
 
-/** Führt Render-Aufträge nacheinander aus; zwischen zwei Aufträgen bekommt der Browser Luft. */
-function einreihen<T>(auftrag: (r: DrachenRenderer) => T | Promise<T>): Promise<T> {
-  const ergebnis = kette.then(async () => {
-    const r = await standardRenderer();
-    return auftrag(r);
-  });
-  kette = ergebnis.catch(() => undefined).then(() => new Promise<void>((ok) => setTimeout(ok, 0)));
-  return ergebnis;
+/** Ein Renderaufruf in einem Schritt. */
+function einreihen<T>(vorrang: Vorrang, auftrag: (r: DrachenRenderer) => T): Promise<T> {
+  return planer.einreihen(vorrang, (r) => einSchritt(() => auftrag(r)));
 }
 
-/** Längste Zeit am Stück (ms), die ein schrittweiser Auftrag den Hauptthread belegt. */
-const SCHEIBE_MS = 12;
-
-/** Führt einen Generator in Zeitscheiben aus; dazwischen bekommt der Browser Luft. */
-async function schrittweise<T>(schritte: Generator<void, T, void>): Promise<T> {
-  let seit = performance.now();
-  let s = schritte.next();
-  while (!s.done) {
-    if (performance.now() - seit > SCHEIBE_MS) {
-      await new Promise<void>((ok) => setTimeout(ok, 0));
-      seit = performance.now();
-    }
-    s = schritte.next();
-  }
-  return s.value;
-}
-
-/** Wie `einreihen`, für einen Drachen: Sein Muster wird vorher im Worker gerechnet (der Auftrag bleibt kurz). */
-function einreihenMitMuster<T>(aussehen: Aussehen, auftrag: (r: DrachenRenderer) => T | Promise<T>): Promise<T> {
-  return musterVorab(aussehen).then(() => einreihen(auftrag));
+/** Für einen Drachen: Sein Muster wird vorher im Worker gerechnet (der Auftrag bleibt kurz). */
+function einreihenMitMuster<T>(vorrang: Vorrang, aussehen: Aussehen, auftrag: (r: DrachenRenderer) => T): Promise<T> {
+  return musterVorab(aussehen, vorrang).then(() => einreihen(vorrang, auftrag));
 }
 
 function zeichne(r: DrachenRenderer, aussehen: Aussehen, o: Required<BildOptionen>): HTMLCanvasElement {
@@ -245,7 +247,7 @@ function alsBlobUrl(canvas: HTMLCanvasElement): Promise<string> {
 export function drachenBildUrl(aussehen: Aussehen, optionen: BildOptionen): Promise<string> {
   const o = aufgeloest(optionen);
   const kopie = datenKopie(aussehen);
-  return bilder.holen(schluessel(kopie, o), async () => alsBlobUrl(await einreihenMitMuster(kopie, (r) => zeichne(r, kopie, o))));
+  return bilder.holen(schluessel(kopie, o), async () => alsBlobUrl(await einreihenMitMuster('vorn', kopie, (r) => zeichne(r, kopie, o))));
 }
 
 /** Bereits fertiges Bild ohne Warten (verhindert Flackern beim erneuten Anzeigen). */
@@ -260,7 +262,7 @@ export function drachenBildSofort(aussehen: Aussehen, optionen: BildOptionen): s
 export function drachenSprite(aussehen: Aussehen, optionen: BildOptionen): Promise<HTMLCanvasElement> {
   const o = aufgeloest({ bodenschatten: false, rand: 4, ...optionen });
   const kopie = datenKopie(aussehen);
-  return sprites.holen(schluessel(kopie, o), () => einreihenMitMuster(kopie, (r) => zeichne(r, kopie, o)));
+  return sprites.holen(schluessel(kopie, o), () => einreihenMitMuster('vorn', kopie, (r) => zeichne(r, kopie, o)));
 }
 
 // ------------------------------------------------------------------ Papierfiguren
@@ -271,10 +273,11 @@ const figuren = new Cache<Papierfigur>(48);
  * Papierfigur eines Drachen: Teile in einer Haltung (Stand- oder Flugfigur) einmal gezeichnet, mit `aufloesung` Pixeln je
  * Welt-Einheit (Maßstab · Pixeldichte). Wird geteilt und darf nicht verändert werden.
  */
-function figurHolen(kopie: Aussehen, haltung: Figurhaltung, aufloesung: number): Promise<Papierfigur> {
+function figurHolen(kopie: Aussehen, haltung: Figurhaltung, aufloesung: number, vorrang: Vorrang): Promise<Papierfigur> {
   const a = Math.max(0.05, Math.round(aufloesung * 100) / 100);
   return figuren.holen(`${haltung}|${a}|${EINFAERBUNG}|${stabilerSchluessel(kopie)}`, () =>
-    einreihenMitMuster(kopie, (r) => schrittweise(papierfigurSchritte(r, kopie, { haltung, aufloesung: a, einfaerbung: EINFAERBUNG }))));
+    musterVorab(kopie, vorrang).then(() =>
+      planer.einreihen(vorrang, (r) => papierfigurSchritte(r, kopie, { haltung, aufloesung: a, einfaerbung: EINFAERBUNG }))));
 }
 
 /** Abbildung Welt → Pixel eines Bildes mit Weltausschnitt `welt` und `massstab` Pixeln je Welt-Einheit. */
@@ -328,7 +331,7 @@ export function drachenSpielFigur(aussehen: Aussehen, o: SpielFigurOptionen): Pr
     const rand = 8;
     const bb = zeichenplan(kopie, { pose: haltung }).bbox;
     const grob = Math.min((o.passend.breite - 2 * rand) / Math.max(1, bb.maxX - bb.minX), (o.passend.hoehe - 2 * rand) / Math.max(1, bb.maxY - bb.minY));
-    const figur = await figurHolen(kopie, haltung, grob * dichte);
+    const figur = await figurHolen(kopie, haltung, grob * dichte, 'vorn');
     const f = figur.glieder;
     const standbild = loese(f, stellung(f, o.stand.bewegung, o.stand.t));
     const g = o.bewegungen.map((b) => bewegungsGrenzen(figur, b, [standbild])).reduce((a, b) => ({
@@ -515,10 +518,11 @@ export function drachenRaumBild(aussehen: Aussehen, o: RaumBildOptionen): Promis
   const pf = raumFigur(o);
   return raumBilder.holen(raumSchluessel('drache', kopie, o), async () => {
     if (pf) {
-      const figur = await figurHolen(kopie, pf.haltung, o.massstab * o.dichte);
+      const figur = await figurHolen(kopie, pf.haltung, o.massstab * o.dichte, 'hinten');
       return alsRaumBitmap(figurBild(figur, loese(figur.glieder, standStellung(figur.glieder, pf)), { massstab: o.massstab, dichte: o.dichte }));
     }
-    return alsRaumBitmap(await einreihenMitMuster(kopie, (r) => (o.portraet
+    // Porträts stehen in Fenstern (Kopf im Steckbrief, in Listen) und vorn im Raum: Vorrang; die Boxtür gehört zum Raum
+    return alsRaumBitmap(await einreihenMitMuster(o.portraet ? 'vorn' : 'hinten', kopie, (r) => (o.portraet
       ? r.bild(kopie, { ausschnitt: 'portraet', passend: o.portraet, fest: true, dichte: o.dichte, rand: 0, einfaerbung: EINFAERBUNG })
       : boxtuerBild(r, kopie, o))), o.boxtuer);
   });
@@ -550,7 +554,7 @@ export function drachenBewegung(aussehen: Aussehen, o: RaumBildOptionen): Promis
   if (!pf) return Promise.resolve(null);
   const kopie = datenKopie(aussehen);
   return raumBewegungen.holen(raumSchluessel('bewegung', kopie, o), async () => {
-    const [figur, stand] = await Promise.all([figurHolen(kopie, pf.haltung, o.massstab * o.dichte), drachenRaumBild(kopie, o)]);
+    const [figur, stand] = await Promise.all([figurHolen(kopie, pf.haltung, o.massstab * o.dichte, 'hinten'), drachenRaumBild(kopie, o)]);
     const f = figur.glieder, m = o.massstab, d = Math.max(0.25, Math.min(4, o.dichte));
     const rand = 8 / m;
     const g = bewegungsGrenzen(figur, pf.bewegung, [loese(f, standStellung(f, pf))]);
@@ -578,10 +582,11 @@ export function drachenRaumBildSofort(aussehen: Aussehen, o: RaumBildOptionen): 
   return raumBilder.sofort(raumSchluessel('drache', aussehen, o));
 }
 
-/** Ei als Bitmap für einen Raum. */
-export function eiRaumBild(ei: EiAussehen, o: Omit<RaumBildOptionen, 'pose' | 'portraet'>): Promise<RaumBitmap> {
+/** Ei als Bitmap für einen Raum (`vorrang`: 'vorn' für Eier in Fenstern). */
+export function eiRaumBild(ei: EiAussehen, o: Omit<RaumBildOptionen, 'pose' | 'portraet'>, vorrang: Vorrang = 'hinten'): Promise<RaumBitmap> {
   const kopie = datenKopie(ei);
-  return raumBilder.holen(raumSchluessel('ei', kopie, o), async () => alsRaumBitmap(await einreihen((r) => r.eiBild(kopie, { massstab: o.massstab, dichte: o.dichte, rand: 2, einfaerbung: EINFAERBUNG }))));
+  return raumBilder.holen(raumSchluessel('ei', kopie, o), async () =>
+    alsRaumBitmap(await einreihen(vorrang, (r) => r.eiBild(kopie, { massstab: o.massstab, dichte: o.dichte, rand: 2, einfaerbung: EINFAERBUNG }))));
 }
 
 export function eiRaumBildSofort(ei: EiAussehen, o: Omit<RaumBildOptionen, 'pose' | 'portraet'>): RaumBitmap | undefined {
@@ -590,7 +595,7 @@ export function eiRaumBildSofort(ei: EiAussehen, o: Omit<RaumBildOptionen, 'pose
 
 /** Ei-Bild als URL für Fenster (fest eingepasst). */
 export function eiBildUrl(ei: EiAussehen, hoehe: number): Promise<string> {
-  return eiRaumBild(ei, { massstab: hoehe / Math.max(20, ei.groesse * 1.25), dichte: Math.min(2, Math.max(1, globalThis.devicePixelRatio || 1)) }).then((b) => b.url);
+  return eiRaumBild(ei, { massstab: hoehe / Math.max(20, ei.groesse * 1.25), dichte: Math.min(2, Math.max(1, globalThis.devicePixelRatio || 1)) }, 'vorn').then((b) => b.url);
 }
 
 /** Startet das Laden des Renderers (Teile-Bilder, Shader) vorab. */

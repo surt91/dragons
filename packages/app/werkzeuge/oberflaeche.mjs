@@ -16,7 +16,8 @@
  *   python3 -I packages/app/werkzeuge/kontrast.py
  * Bilder: packages/app/screenshots/papiertheater/oberflaeche/<name>.jpg und <name>-gross.jpg (für das Repository
  * danach als WebP abgelegt); Prüfbericht
- * pruefung.json daneben. Umgebung: AUSGABE (gebaute App, Standard /tmp/dg-ap6-dist), PORT (Standard 4241), FENSTER_ZIEL
+ * pruefung.json daneben. Umgebung: AUSGABE (gebaute App, Standard /tmp/dg-ap6-dist), PORT (Vorschau, Standard 4241),
+ * CDP_PORT (Browser, Standard 9341; cdp.mjs bricht ab, wenn er belegt ist), FENSTER_ZIEL
  * (anderer Ordner für Bilder und Prüfbericht), GRAFIK (gpu oder swiftshader, Standard swiftshader: rund 50 Minuten;
  * werkzeuge/aufnehmen.sh --fenster nimmt gpu).
  */
@@ -126,7 +127,7 @@ for (let i = 0; i < 150; i++) {
     await warte(100);
   }
 }
-const b = await starteBrowser({ breite: 1600, hoehe: 900, port: 9341 });
+const b = await starteBrowser({ breite: 1600, hoehe: 900, port: Number(process.env.CDP_PORT ?? 9341) });
 
 /** Im Fenster der Seite: Linien gegen Schrift, Zeiger, Textzeilen. */
 const PRUEFEN = `(() => {
@@ -299,6 +300,13 @@ const PRUEFEN = `(() => {
       }
       const rand = ['Left', 'Right'].some((x) => parseFloat(s['border' + x + 'Width']) > 0 && s['border' + x + 'Style'] !== 'none');
       if (!extra && !rand) continue;
+      // absolut gesetzt mit Bezug außerhalb des Körpers (z. B. das Daumenregister): wird nicht vom Körper beschnitten
+      let frei = false;
+      for (let a = el; a && a !== k; a = a.parentElement) {
+        const pos = getComputedStyle(a).position;
+        if ((pos === 'absolute' || pos === 'fixed') && !(a.offsetParent && k.contains(a.offsetParent))) { frei = true; break; }
+      }
+      if (frei) continue;
       const r = el.getBoundingClientRect();
       if (!r.width || r.right < links || r.left > rechts) continue;
       if (r.left - extra < links - 0.5 || r.right + extra > rechts + 0.5) {

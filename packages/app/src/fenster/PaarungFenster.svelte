@@ -111,11 +111,17 @@
 </Fenster>
 
 <style>
+  /* Mutter auf der linken, Vater auf der rechten Seite des Buchs; der Falz trennt sie (das „ד entfällt, es stünde
+     sonst auf der Naht) */
   .paar {
+    column-span: all;
     display: grid;
-    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-    gap: 1rem;
+    grid-template-columns: minmax(0, 1fr) calc(2 * var(--steg, 0.5rem)) minmax(0, 1fr);
+    gap: 0;
     align-items: center;
+  }
+  .mal {
+    visibility: hidden;
   }
   .elter {
     display: grid;

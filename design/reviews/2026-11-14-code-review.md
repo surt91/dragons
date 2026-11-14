@@ -19,7 +19,7 @@ Es gibt wenige, klar umrissene Schwachstellen. Drei davon würden beim Wachsen s
 
 ## Was jetzt getan werden sollte
 
-Klein und unabhängig von jedem Feature. **Alle sechs Punkte sind am 2026-11-14 umgesetzt.** Zu J1: Die Historie ist von 578 auf 267 MB geschrumpft; entfernt sind nur Bildschirmfotos und Aufnahmen. Zu J6: Die Voreinstellung ist `papier`; ob die gemalte Fassung entfernt wird, entscheidet der Auftraggeber.
+Klein und unabhängig von jedem Feature. **Alle sechs Punkte sind am 2026-11-14 umgesetzt.** Zu J1: Die Historie ist von 578 auf 267 MB geschrumpft; entfernt sind nur Bildschirmfotos und Aufnahmen. Zu J6: Die Voreinstellung ist `papier`; am 2026-11-15 hat der Auftraggeber entschieden, die gemalte Fassung zu entfernen. Sie ist samt Sprite-Blatt und Komfort-Exporten entfernt (`b9835ec`, `fa4b354`).
 
 | Nr. | Befund | Maßnahme | Aufwand |
 |---|---|---|---|

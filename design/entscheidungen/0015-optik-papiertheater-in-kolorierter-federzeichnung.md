@@ -3,7 +3,7 @@
 - Status: angenommen (vom Auftraggeber am 2026-11-11 gewählt)
 - Datum: 2026-11-11
 - Ergänzt: [ADR 0005](0005-grafik-bemalte-teile.md) (bemalte Teile bleiben, ihr Druckbild und die Einfärbung ändern sich), [ADR 0008](0008-begehbares-gestuet-raumansichten.md) (Raumansichten bleiben, sie werden zur Papierbühne)
-- Umsetzung: [Papiertheater: Umsetzung des neuen Stils](../grafik/papiertheater-umsetzung.md) (Arbeitspakete, Abnahmekriterien). Stand 2026-11-14: Arbeitspakete 1–6 umgesetzt (Teile, Papierfiguren in der App, Räume, Sprites und Figuren, Oberfläche „Zuchtbuch“); offen sind die Winterfassungen der Stallgebäude, die neue Passung der Bühne ohne Beschnitt und der Abschluss (Arbeitspaket 7)
+- Umsetzung: [Papiertheater: Umsetzung des neuen Stils](../grafik/papiertheater-umsetzung.md) (Arbeitspakete, Abnahmekriterien). Stand 2026-11-14: Arbeitspakete 1–6 umgesetzt (Teile, Papierfiguren in der App, Räume, Sprites und Figuren, Oberfläche „Zuchtbuch“); offen sind die neue Passung der Bühne ohne Beschnitt und der Abschluss (Arbeitspaket 7)
 - Belege: [Stil-Kandidaten](../grafik/stil-kandidaten.md), [Galerie der Probebilder](../../prototypen/stilproben/index.html), [Spike „Papierdrache“](../../prototypen/spikes/papierdrache/README.md)
 
 ## Kontext

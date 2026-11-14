@@ -262,8 +262,8 @@ Bilder (die Drachen sind dort größer, die Gegenstände geben den Maßstab).
 Gemalt vorhanden (aus dem Spike): Übersicht Sommer/Herbst/Winter, Gebäude Stall 1–3, Labor 1–2, Bruthaus 1, Kontor 1 (jeweils mit Winter), Bauplatz; Stall 1–3 (innen), Tröge mit fünf Futtersorten; Labor 1–2, Messstand, Pigmentprisma, Erbfolge-Abakus, Schierlampe, Tierärztin, Farbkundler (Sprites nach Verfahren B, ohne Hintergrundpixel; Schatten gezeichnet); Rahmen-Texturen (Holz, Pergament, Ecke). Die Laborgeräte werden gerade neu erzeugt (Perspektive, Schatten) – die Ebenenpaare einfach unter denselben Schlüsseln ablegen (`labor/messstand.webp` + `labor/messstand-schatten.webp`) und das Manifest neu schreiben.
 
 **Papiertheater (ADR 0015, Stand 2026-11-14):** Alle Bilder des Manifests sind im neuen Stil umgezeichnet oder neu
-aufgebaut (Herkunft je Bild in `<schlüssel>.herkunft.json`, Stil `papier-federaquarell`), bis auf die Winterfassungen der
-Stallgebäude `hof/stall-<stufe>-winter` (in Arbeit), den Rückfall `labor/farbkundler` und die Texturen `ui/holz`,
+aufgebaut (Herkunft je Bild in `<schlüssel>.herkunft.json`, Stil `papier-federaquarell`), bis auf den Rückfall
+`labor/farbkundler` und die Texturen `ui/holz`,
 `ui/pergament`, `ui/ecke` (setzt `main.ts` noch als CSS-Variablen, keine Regel nutzt sie).
 
 ## Prüfen

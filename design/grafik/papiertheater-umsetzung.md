@@ -78,7 +78,7 @@ Stand 2026-11-14. Einzelheiten und offene Punkte stehen in der [Beobachtungslist
 | 2 Teile und Ei | erledigt; Auflagen (kräftigere Muster, hellere Ei-Kontur, Kopf mit geschlossenem Auge) umgesetzt, Musterstufe 0,6 und Ei-Kontur 30 % am 2026-11-14 abgenommen | `1bd3e36`, `b665814`, `c64ea34`, `337b3c6` |
 | 3 Papierfiguren in der App | erledigt | `cd28393`, `09ada46`, `25923c1`, `4c90a32`, Nacharbeit `902c717` bis `edffbdd` |
 | 4 Räume | erledigt: Stall, Labor, Kontor, Boxansicht und Übersicht umgezeichnet, Händlerhof, Bruthaus-Panorama und Drachenhändler der Stadt neu aufgebaut | `63aa3bf`, `33a1243`, `3dff974`, `4708b61`, `a7a5610`, `76660cb`, `0c5471d`, `1c08698` |
-| 5 Sprites, Figuren, Porträts | fast fertig: Requisiten in situ, Figuren und Porträts, Gebäude der Übersicht, Briefkasten; die Winterfassungen der Stallgebäude sind in Arbeit | `c900995`, `4b4b61b`, `424963d`, `8172d7f`, `d64d2e5` u. a. |
+| 5 Sprites, Figuren, Porträts | erledigt: Requisiten in situ, Figuren und Porträts, Gebäude der Übersicht samt Winter, Briefkasten | `c900995`, `4b4b61b`, `424963d`, `8172d7f`, `d64d2e5`, `df785cb` u. a. |
 | 6 Oberfläche | umgebaut; Nachträge vom 2026-11-14 (Bühne ohne Beschnitt, gezeichnete Füllung, Griffmulden, Buchfalz) in Arbeit | `3b3cb48`, `7212f08`, `15de70a`, `35d11a0` |
 | 7 Abschluss | Bestand geprüft, unbenutzte alte Bilder entfernt, Aufnahme-Werkzeug umgebaut; offen: Rückfrage „alte Fassung“, Abschlussfotos | `fc0452e`, `8bdd079` |
 

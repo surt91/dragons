@@ -54,7 +54,7 @@ Nicht versioniert: `roh/papier/` (alles, was seit ADR 0015 entsteht: Rohbilder, 
 
 ## Neuer Stil: umzeichnen, neu aufbauen, liefern
 
-**Stand 2026-11-14:** Alle Bilder der App sind im neuen Stil geliefert, bis auf die Winterfassungen der Stallgebäude (in Arbeit); Bestand in [`packages/app/src/raeume/README.md`](../../packages/app/src/raeume/README.md). Ab hier entstehen Bilder nur noch nach den Abschnitten unten; die alten Rezepte (`@ziel`, `spike:`) ziehen den alten Malstil zurück. `app_liefern.py` kennt in `SPRITES` noch die entfernten Schlüssel `hof/bauplatz`, `requisiten/bauschild`, `requisiten/pokal-gold` und `stadt/aushang-zettel`; ein Lauf mit passendem `--nur` legte sie wieder an.
+**Stand 2026-11-14:** Alle Bilder der App sind im neuen Stil geliefert; Bestand in [`packages/app/src/raeume/README.md`](../../packages/app/src/raeume/README.md). Ab hier entstehen Bilder nur noch nach den Abschnitten unten; die alten Rezepte (`@ziel`, `spike:`) ziehen den alten Malstil zurück. `app_liefern.py` kennt in `SPRITES` noch die entfernten Schlüssel `hof/bauplatz`, `requisiten/bauschild`, `requisiten/pokal-gold` und `stadt/aushang-zettel`; ein Lauf mit passendem `--nur` legte sie wieder an.
 
 Seit 2026-11-13 (Arbeitspaket 1 der [Umsetzung](../../design/grafik/papiertheater-umsetzung.md)). Verfahren und Grenzen: [Abschnitt 5.2](../../design/grafik/papiertheater-umsetzung.md#52-räume-und-sprites) und [Probe „Räume umzeichnen“](../../prototypen/stilproben/raeume-umzeichnen/README.md). Alle Rohbilder landen in `roh/papier/` (nicht versioniert); geliefert wird mit Herkunft (`<schlüssel>.herkunft.json` neben dem Bild in der App).
 

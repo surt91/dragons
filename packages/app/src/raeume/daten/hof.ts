@@ -43,7 +43,7 @@ export const HOF: Variante = {
     liebling: { x: 935, y: 700 },
     // Briefkasten am Weg vor dem Kontor (Fußpunkt des Pfostens, Breite des Bilds; in situ gezeichnet,
     // werkzeuge/raeume/insitu.py hof-briefkasten)
-    briefkasten: { x: 732, y: 600, b: 36 },
+    briefkasten: { x: 731, y: 614, h: 63 },
   },
   masken: [],
   flaechen: {

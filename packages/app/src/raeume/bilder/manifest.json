@@ -677,6 +677,96 @@
     "breite": 226,
     "hoehe": 109
   },
+  "hof/briefkasten": {
+    "datei": "hof/briefkasten.webp",
+    "art": "sprite",
+    "breite": 108,
+    "hoehe": 253,
+    "fuss": [
+      0.4398,
+      1.0
+    ],
+    "stand": [
+      0.2963,
+      0.5833
+    ],
+    "schwerpunkt": [
+      0.4694,
+      0.3792
+    ],
+    "quelle": "werkzeuge/raeume/insitu.py: hof-briefkasten s3",
+    "schatten": "hof/briefkasten-schatten",
+    "schattenVersatz": [
+      -13,
+      -10
+    ]
+  },
+  "hof/briefkasten-fahne": {
+    "datei": "hof/briefkasten-fahne.webp",
+    "art": "sprite",
+    "breite": 117,
+    "hoehe": 256,
+    "fuss": [
+      0.4744,
+      1.0
+    ],
+    "stand": [
+      0.3419,
+      0.6068
+    ],
+    "schwerpunkt": [
+      0.4723,
+      0.376
+    ],
+    "quelle": "werkzeuge/raeume/insitu.py: hof-briefkasten-fahne s4",
+    "schatten": "hof/briefkasten-fahne-schatten",
+    "schattenVersatz": [
+      -15,
+      -7
+    ]
+  },
+  "hof/briefkasten-fahne-schatten": {
+    "datei": "hof/briefkasten-fahne-schatten.webp",
+    "art": "schatten",
+    "breite": 155,
+    "hoehe": 290
+  },
+  "hof/briefkasten-schatten": {
+    "datei": "hof/briefkasten-schatten.webp",
+    "art": "schatten",
+    "breite": 144,
+    "hoehe": 289
+  },
+  "hof/briefkasten-winter": {
+    "datei": "hof/briefkasten-winter.webp",
+    "art": "sprite",
+    "breite": 110,
+    "hoehe": 261,
+    "fuss": [
+      0.4409,
+      1.0
+    ],
+    "stand": [
+      0.2909,
+      0.5909
+    ],
+    "schwerpunkt": [
+      0.4766,
+      0.3822
+    ],
+    "quelle": "werkzeuge/raeume/insitu.py: hof-briefkasten-winter s3",
+    "schatten": "hof/briefkasten-winter-schatten",
+    "schattenVersatz": [
+      -13,
+      -10
+    ]
+  },
+  "hof/briefkasten-winter-schatten": {
+    "datei": "hof/briefkasten-winter-schatten.webp",
+    "art": "schatten",
+    "breite": 148,
+    "hoehe": 298
+  },
   "hof/bruthaus-1": {
     "datei": "hof/bruthaus-1.webp",
     "art": "sprite",

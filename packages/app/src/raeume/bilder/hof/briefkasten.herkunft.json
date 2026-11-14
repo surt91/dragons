@@ -1,0 +1,103 @@
+{
+  "art": "insitu",
+  "auftrag": "hof-briefkasten",
+  "seed": 3,
+  "prompt": "Image 1 shows a hand-coloured map-like view of a green meadow seen from high above at an angle, with a winding dirt path, fir forests and single trees with a red rectangular frame drawn on it. Draw a letterbox on a post beside the path exactly inside the red frame, filling it: a wooden letterbox with a rounded lid on a single wooden post standing in the grass at the edge of the path, a small red metal flag on its side folded down. It carries no letters, numbers, symbols or writing of any kind. Draw it from the same viewpoint as the room, in the same light, at the size of the frame and with the same line width as the room around it. It casts no shadow, and no shadow is painted anywhere. Then remove the red frame completely and keep everything else in image 1 exactly unchanged. Same hand-coloured pen drawing: warm brown ink line work with fine hatching, transparent watercolour washes and cream paper left open for the lights; no opaque paint, no smooth digital shading, no white borders or white outlines around anything.",
+  "referenzen": [
+    "app:hof/hof-sommer (Ausschnitt ab 532,462, 4-fach, roter Zielrahmen (714, 548, 750, 600))"
+  ],
+  "hintergrund": "hof/hof-sommer",
+  "hintergrund_blob": "30acae4b141f312967e717901c6fd8f3cd0c57e2",
+  "rahmen": [
+    714,
+    548,
+    750,
+    600
+  ],
+  "fenster": [
+    532,
+    462,
+    4.0
+  ],
+  "stil": "papier-federaquarell",
+  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+  "werkzeug": "werkzeuge/raeume/insitu.py",
+  "dauer": 16.5,
+  "freistellen": {
+    "prompt": "Keep the letterbox on its post exactly as it is, with all its parts and colours. Paint everything else in the picture – the background, the walls, the floor and everything around it – in one flat, uniform pure green colour (#00FF00) without any texture, lines or shading. Nothing else changes.",
+    "seed": 3,
+    "ausschnitt": [
+      486,
+      271,
+      1114,
+      625
+    ]
+  },
+  "registrierung": {
+    "massstab": 1.0,
+    "dx": 0,
+    "dy": 0,
+    "korrelation": 0.7118
+  },
+  "urteil": "ok",
+  "bbox_buehne": [
+    719.2,
+    551.0,
+    746.2,
+    614.2
+  ],
+  "zoom": 4.0,
+  "guete": 10.56,
+  "stem": "hof-briefkasten:s3",
+  "messung": {
+    "rechteck": [
+      633,
+      262,
+      1027,
+      652
+    ],
+    "drift_ring": 10.32,
+    "drift_global": 14.23,
+    "registrierung": {
+      "massstab": 1.0,
+      "dx": 0,
+      "dy": 0,
+      "korrelation": 0.6833
+    },
+    "flaeche_geraet": 9345,
+    "soll_flaeche": 16473,
+    "flaeche_objekt": 15440,
+    "flaeche_umfeld": 33806,
+    "randberuehrung": 0.0,
+    "hintergrund_anteil": 0.016,
+    "unten": 608,
+    "oben": 356,
+    "mitte_x": 810,
+    "hoehe": 206,
+    "breite": 154,
+    "fuss_abstand": 11,
+    "mitte_abstand": 10,
+    "ok": true,
+    "schatten_bbox": [
+      734,
+      343,
+      944,
+      652
+    ],
+    "glanz_bbox": [
+      737,
+      348,
+      910,
+      573
+    ],
+    "freistellen": {
+      "iou_differenzmaske": 0.616,
+      "versatz": [
+        0,
+        0
+      ]
+    },
+    "massstab_ist": 0.94
+  },
+  "geliefert": "2026-11-14 14:28"
+}

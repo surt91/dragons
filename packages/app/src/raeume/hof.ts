@@ -98,7 +98,7 @@ export function aufbauenHof(k: RaumKontext, v: Variante): Szene {
   const bkBild = post > 0 ? 'hof/briefkasten-fahne' : 'hof/briefkasten';
   if (gibtBild(bkBild)) {
     objekte.push({
-      art: 'bild', id: 'briefkasten', anker: 'briefkasten', bild: bkBild, x: bk.x, y: bk.y, ...(bk.b !== undefined ? { b: bk.b } : {}),
+      art: 'bild', id: 'briefkasten', anker: 'briefkasten', bild: bkBild, x: bk.x, y: bk.y, ...(bk.h !== undefined ? { h: bk.h } : {}),
       ...(winter && gibtBild(`${bkBild}-winter`) ? { bild: `${bkBild}-winter` } : {}), hotspot: postHotspot,
     });
   } else if (post > 0) {

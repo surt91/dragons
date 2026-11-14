@@ -1,0 +1,14 @@
+{
+  "zweck": "Mauszeiger „Warten“: Sanduhr",
+  "seed": 2,
+  "arbeitsgroesse": [
+    1024,
+    1024
+  ],
+  "groesse": [
+    96,
+    203
+  ],
+  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+  "prompt": "This is an RGBA format image with transparency. A small hourglass standing upright: two clear glass bulbs with pale sand, a little sand in the upper bulb and a heap in the lower one, held by a simple turned wooden frame at top and bottom. Drawn as a hand-coloured pen drawing like a naturalist's study: firm, lively line work in warm brown ink with fine parallel hatching in the shadows, washed over with transparent watercolour in natural colours so that the ink lines show through everywhere, on cream paper; no opaque paint, no smooth digital shading, not a photo. Completely flat, seen exactly from the front, evenly lit. A single isolated object, centred with a clear margin all around, nothing else in the picture. The image has an alpha channel and a transparent background."
+}

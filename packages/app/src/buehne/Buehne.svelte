@@ -498,9 +498,9 @@
   <div class="licht {licht.art}" style:--lx="{(licht.x ?? 0.15) * 100}%" style:--ly="{(licht.y ?? 0) * 100}%" aria-hidden="true"></div>
 
   {#if panorama}
-    <div class="pfeil links" class:aktiv={richtung < 0} class:ende={blick <= minBlick(szene.breite)} class:hinweis={hinweisLinks.length > 0}
+    <div class="pfeil links" class:aktiv={richtung < 0} class:ende={blick <= minBlick(szene.breite)} class:markiert={hinweisLinks.length > 0}
       data-hinweis={hinweisLinks.map((h) => h.text).join(' · ') || undefined} aria-hidden="true"></div>
-    <div class="pfeil rechts" class:aktiv={richtung > 0} class:ende={blick >= maxBlick(szene.breite)} class:hinweis={hinweisRechts.length > 0}
+    <div class="pfeil rechts" class:aktiv={richtung > 0} class:ende={blick >= maxBlick(szene.breite)} class:markiert={hinweisRechts.length > 0}
       data-hinweis={hinweisRechts.map((h) => h.text).join(' · ') || undefined} aria-hidden="true"></div>
   {/if}
 

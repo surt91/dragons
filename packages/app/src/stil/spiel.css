@@ -438,10 +438,10 @@ img.schatten-ebene {
   opacity: 0;
 }
 /* Marke am Pfeil: Dorthin liegt etwas, das auffallen soll (Szene `hinweise`, z. B. Ausbau bezahlbar im Kontor) */
-.pfeil.hinweis {
+.pfeil.markiert {
   opacity: 1;
 }
-.pfeil.hinweis::before {
+.pfeil.markiert::before {
   content: '';
   position: absolute;
   top: calc(50% + 32px);
@@ -451,10 +451,10 @@ img.schatten-ebene {
   filter: drop-shadow(0 1px 1.5px rgb(30 20 10 / 0.45));
   animation: pfeil-hinweis 2.4s ease-in-out infinite;
 }
-.pfeil.links.hinweis::before {
+.pfeil.links.markiert::before {
   left: 10px;
 }
-.pfeil.rechts.hinweis::before {
+.pfeil.rechts.markiert::before {
   right: 10px;
 }
 @keyframes pfeil-hinweis {
@@ -462,11 +462,11 @@ img.schatten-ebene {
     transform: scale(1.12);
   }
 }
-:root[data-bewegung='wenig'] .pfeil.hinweis::before {
+:root[data-bewegung='wenig'] .pfeil.markiert::before {
   animation: none;
 }
 @media (prefers-reduced-motion: reduce) {
-  .pfeil.hinweis::before {
+  .pfeil.markiert::before {
     animation: none;
   }
 }

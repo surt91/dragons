@@ -2,6 +2,10 @@
 
 Lokale Bildgenerierung mit **Qwen-Image 2.1** über ComfyUI auf dem GPU-Rechner (RTX 5070 Ti) im Heimnetz ([ADR 0005](../../design/entscheidungen/0005-grafik-bemalte-teile.md)).
 
+## Voraussetzungen
+
+Python-Pakete der Bild-Werkzeuge: `python -m pip install -r werkzeuge/requirements.txt` (numpy, Pillow, scipy).
+
 ## Verbindung
 
 ComfyUI läuft auf `192.168.23.185:8188` und ist im Heimnetz direkt erreichbar. Die Adresse steht als `COMFY_URL=http://192.168.23.185:8188` in der nicht versionierten `.env` im Projektwurzelverzeichnis.

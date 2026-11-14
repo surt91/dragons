@@ -1,0 +1,6 @@
+# Python-Pakete der Bild-Werkzeuge (werkzeuge/, packages/app/werkzeuge/*.py, prototypen/).
+# Untergrenzen sind die Fassungen, mit denen die Bilder des Spiels entstanden sind.
+#   python -m pip install -r werkzeuge/requirements.txt
+numpy>=2.5
+pillow>=13.0
+scipy>=1.18

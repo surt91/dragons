@@ -1,6 +1,6 @@
 # Raumansichten: das begehbare Gestüt
 
-Status: Entwurf · Grundsatzentscheidung: [ADR 0008](../entscheidungen/0008-begehbares-gestuet-raumansichten.md) · Technik: [ADR 0009](../entscheidungen/0009-technik-nach-neuausrichtung.md) · Grafik: [ADR 0005](../entscheidungen/0005-grafik-bemalte-teile.md) · Spike: `prototypen/spikes/raumansicht/`
+Status: Entwurf · Grundsatzentscheidung: [ADR 0008](../entscheidungen/0008-begehbares-gestuet-raumansichten.md) · Technik: [ADR 0009](../entscheidungen/0009-technik-nach-neuausrichtung.md) · Grafik: [ADR 0005](../entscheidungen/0005-grafik-bemalte-teile.md), Optik seit 2026-11-13: [ADR 0015](../entscheidungen/0015-optik-papiertheater-in-kolorierter-federzeichnung.md) (Papiertheater in kolorierter Federzeichnung, [Umsetzung](../grafik/papiertheater-umsetzung.md)) · Spike: `prototypen/spikes/raumansicht/`
 
 ## Leitbild
 
@@ -41,7 +41,7 @@ Entschieden vom Auftraggeber am 2026-11-11 nach der [Konzept-Überarbeitung](../
 
 - **Bühne:**
   - logische Fläche 1600 × 900 (16:9), die als Ganzes in das Fenster skaliert wird
-  - am Rand ein ornamentaler Rahmen bzw. Letterbox
+  - kein Bühnenrahmen (ADR 0015). Entschieden am 2026-11-14: Das Raumbild ist immer in voller Höhe zu sehen, nichts wird beschnitten; breite Formate zeigen mehr vom Raum zur Seite (Panoramen mehr Breite, andere Räume nach Möglichkeit seitlich erweiterte Bilder); Restflächen bekommen eine gezeichnete Füllung im Stil statt einer Farbfläche
   - alle Positionen sind Bühnenkoordinaten
 - **Leiste unten:**
   - Zurück und Schnellnavigation zu den Gebäuden
@@ -49,11 +49,11 @@ Entschieden vom Auftraggeber am 2026-11-11 nach der [Konzept-Überarbeitung](../
   - Gold, Datum und Jahreszeit
   - Postsymbol mit Zahl der ungelesenen Briefe
   - Knopf „Weiter“ (dieselbe Funktion wie der Wandkalender): Die Zeit läuft bis zum nächsten Halt ([ADR 0013](../entscheidungen/0013-zeit-im-fluss-saisonkalender-und-halte.md)). Daneben bleibt der Einzelschritt um eine Woche.
-- **Fenster** öffnen sich über der Bühne. Der Raum bleibt abgedunkelt sichtbar. Je nach Inhalt gibt es verschiedene Rahmen:
-  - Pergament für Dokumente
-  - Holz für Werkzeuge
-  - Buch für Zuchtbuch und Codex
-  - Brief für Ereignisse
+- **Fenster** öffnen sich über der Bühne. Der Raum bleibt abgedunkelt sichtbar. Fensterarten im Stil „Zuchtbuch“ ([Umsetzung, 5.3](../grafik/papiertheater-umsetzung.md#53-oberfläche)):
+  - Buch für breite, zweispaltige Inhalte (Steckbrief, Zuchtbuch, Handbuch)
+  - Blatt (liniertes Papier oder Karteikarte) für Listen, Formulare und schmale Fenster
+  - Pergament für Urkunden, Briefe und Einladungen; Briefpapier nach dem Ton des Briefs
+  - Zettel für Tooltips und Erklärungen
 - **Dialoge** mit Figuren zeigen links ein Porträt (Händler, Rivale, Richterin, Personal) und rechts den Text mit Antwortmöglichkeiten.
 - **Mauszeiger** je nach Ziel: Hand (benutzen), Lupe (ansehen), Pfeil bzw. Tür (Raum wechseln), Sanduhr (Zeit läuft).
 
@@ -79,12 +79,13 @@ Ein gemaltes Bild des Anwesens in erhöhter Dreiviertel-Vogelperspektive.
 
 | Element | Dynamik |
 |---|---|
-| Gebäude: Stall, Bruthaus, Labor, Kontor, Trainingsplatz, Ahnengalerie, Personalhaus | je in Ausbaustufe 1–3; nicht gebaute als **Bauplatz** mit Schild („Hier könnte ein Labor stehen – 800 Gold“) |
+| Gebäude: Stall, Bruthaus, Labor, Kontor, Trainingsplatz, Ahnengalerie, Personalhaus | je in Ausbaustufe 1–3; nicht gebaute Gebäude erscheinen nicht, es gibt keine Bauplätze. Gebaut wird am Bautisch im Kontor (Entscheidung 2026-11-13) |
 | Banner und Wappen | ab Stufe 3 Banner mit dem **Gestütswappen**; Farben und Symbol wählt der Spieler zu Beginn, umgesetzt wie bei den Drachen als eingefärbte Graustufen-Sprites |
 | Sonnenwiese | Ruheständler liegen dort in der Sonne |
 | Lieblingsdrache | Ein Drache mit Seelenband streift über das Gelände |
 | Jahreszeit und Wetter | vier Varianten des Hintergrunds (Blüte, Sommer, Laub, Schnee); Regen und Schnee als Partikel |
-| Besucher | Postbote bei neuer Post, Händlerkarren am Markttag, Rivale zu Besuch |
+| Post | **Briefkasten** am Weg vor dem Kontor, Fahne oben bei ungelesener Post, unten ohne ([Spieltest-Befunde](../reviews/2026-11-13-spieltest-befunde.md#briefkasten-statt-briefsymbol)) |
+| Besucher | Postbote, Händlerkarren am Markttag, Rivale zu Besuch (noch nicht umgesetzt) |
 | Personal | Figuren bei der Arbeit (Pfleger mit Schubkarre, Wissenschaftlerin am Laborfenster) |
 
 ## Raumkatalog
@@ -93,7 +94,7 @@ Ein gemaltes Bild des Anwesens in erhöhter Dreiviertel-Vogelperspektive.
 |---|---|---|---|
 | **Stall** | Holzstall 3 Boxen → Fachwerkstall 5 → Steinstall 8 | **Boxen von vorn mit Halbtür, der Drache streckt Hals und Kopf (im Profil) über die Tür** (Entscheidung 2026-11-08): wach mit Blick nach links oder rechts, dösend mit auf der Tür abgelegtem Kopf und geschlossenen Augen, fressend mit dem Kopf in der Raufe an der Tür; Jungdrachen schauen gerade so über die Tür. Etwa 4 Boxen je Bildschirm, der Steinstall ist ein kurzes Panorama. An der Tür: Namensschild, Rosetten der Titel, Raufe bzw. Trog mit dem Futter laut Plan; Pfleger im Gang. Den ganzen Drachen zeigt die Boxansicht. | Drache bzw. Tür → Boxansicht; Raufe → Futterplan; Schiefertafel → Wochenprogramm; leere Box → Drachen einstellen |
 | **Boxansicht** | – | der Drache groß, sein Hort, seine Stimmung; Bürste, Spielzeug, Leckerbissen, Sattel als Gegenstände | Gegenstände → Zuwendung (Schwerpunkte der Jahreszeit, besondere Tage); Namensschild → umbenennen; Pergament → Steckbrief und Lebensbuch |
-| **Bruthaus** | 2 → 4 → 6 Nester; Kinderstube mit 1 Platz, ab Stufe 3 mit 2 | Nester mit **Eiern in ihrer Schalenfarbe** (aus den Genen); Feuerbecken bzw. Ofen, dessen Flammen der eingestellten Temperatur folgen; Thermometer; Schierlampe, falls gekauft; Schlüpflinge im Nest; **Kinderstube** mit dem Jungtier, das dort bis zum Erwachsenwerden aufwächst | Ei → Ei-Fenster (Befund der Schierlampe und der Geräte am Ei, ausbrüten oder an einen Halter abgeben); Kinderstube → Jungtier, beim Erwachsenwerden die Entscheidung (behalten, vermitteln, verkaufen); Thermometer → Temperatur; Paarungsbuch → Verpaarung planen (eigene Tiere, Rückdeckung, Deckkatalog) |
+| **Bruthaus** | 2 → 4 → 6 Nester; Kinderstube mit 1 Platz, ab Stufe 3 mit 2 | **Panorama in Drachenmaß:** links der Brutbereich, rechts hinter einem Zaun die eingerichtete Kinderstube; man scrollt hinüber, einen klickbaren Durchgang gibt es bewusst nicht (Entscheidung 2026-11-14). Nester mit **Eiern in ihrer Schalenfarbe** (aus den Genen); Feuerbecken bzw. Ofen, dessen Flammen der eingestellten Temperatur folgen; Thermometer; Schierlampe, falls gekauft; Schlüpflinge im Nest; **Kinderstube** mit dem Jungtier, das dort bis zum Erwachsenwerden aufwächst | Ei → Ei-Fenster (Befund der Schierlampe und der Geräte am Ei, ausbrüten oder an einen Halter abgeben); Kinderstube → Jungtier, beim Erwachsenwerden die Entscheidung (behalten, vermitteln, verkaufen); Thermometer → Temperatur; Paarungsbuch → Verpaarung planen (eigene Tiere, Rückdeckung, Deckkatalog) |
 | **Labor** | Kammer (6 Stellplätze) → Werkstatt (10) → Turmlabor (14) | **genau die gekauften Geräte** an ihren Stellplätzen; freie Plätze mit Staubumriss; **angestellte Wissenschaftler** an ihren Arbeitsplätzen; Belegung der Stellplätze im Raumtitel | Gerät → seine Ansicht (z. B. Pigmentprisma → Farbgene, Erbfolge-Abakus → Prognose); Wissenschaftler → Gespräch, Erklärung; Archivregal → Stammbaum |
 | **Kontor** (Wohnhaus) | Stube → Arbeitszimmer → Bibliothek | Schreibtisch mit Poststapel (Höhe = ungelesene Briefe); **Trophäenregal mit acht ausgewählten Stücken** (gleiche Trophäen als Stapel, Auswahl im Trophäenfenster; [Spieltest-Befunde](../reviews/2026-11-13-spieltest-befunde.md#trophäen-und-hort)); **Bautisch** mit den Bauplänen aller Gebäude (statt Bauschildern auf der Übersicht); Rosettenwand; Wandkarte; Bücherregal, das mit dem Codex wächst; **Zuchtbuch**; **Standardtafel**; Fenster mit Jahreszeit | Kalender → „Weiter“, Festtage, Plan der Jahreszeit; Post → Briefe, Schlupfbriefe; Zuchtbuch → Zuchtbuch; Standardtafel → Idealstandard; Truhe → Finanzen; Wandkarte → Reisekarte; Regal → Codex, Zuchtnotizbuch |
 | **Trainingsplatz** | je Disziplin eine Anlage, je 2 Stufen | **gebaute Anlagen** (Präsentationsring, Flugparcours-Masten, Schießstand, Kampfring); Coaches; Drachen beim Training laut Wochenprogramm | Anlage → Training dieser Disziplin; Coach → Gespräch, Starts betreuen |
@@ -160,10 +161,9 @@ Mit [ADR 0011](../entscheidungen/0011-zucht-mit-ertrag.md)–[0014](../entscheid
   - **Lindwurm:** schlängelt sich in S-Bögen am Boden, der Vorderkörper ist erhoben. Schlafend liegt er eingerollt. Seit 2026-11-11 länger und im Stand in zwei Bögen (Wahl des Auftraggebers), mit größerem Kopf, großen Rückenplatten, kräftigen Vorderbeinen und höher aufgerichteter Brust. Die Bogenhöhe ist an die Bogenbreite gebunden, damit sich der dicke Leib im Laufen nicht faltet.
   - **Schwanzende** (2026-11-11): Ohne Schwanzspitze läuft der Schwanz in eine runde Spitze aus. Das gemalte Schwanzstück vor einer Spitze reicht nur so weit zurück, wie der Schwanz gerade verläuft.
   - **Vierbeiner:** wie bisher, mit Schwanz in sanfter S-Form und optional eingerollter Spitze.
-- Die Drachen zeichnet der Renderer für bemalte Teile. Für Räume braucht er zusätzlich:
-  - **Posen:** stehend (bisher), liegend, schlafend (eingerollt), fressend (Kopf gesenkt)
+- **Drachen sind Papierfiguren** (ADR 0015, seit 2026-11-13): Gliederfiguren aus den Teilen im Papierstil (`packages/darstellung/src/figur/`), je Drache einmal gezeichnet und an den Gelenken bewegt. Die Bühne setzt ein Standbild in fester Stellung (Rahmen, Alphamaske, Schatten) und zeichnet darüber die laufende Bewegung der Pose Bild für Bild (Atmen, Fressen, Schlafen, Gehen, Fliegen); bei reduzierter Bewegung bleibt das Standbild. Das frühere Atmen per CSS entfällt. Fürs Fliegen gibt es eine zweite Figur aus der Flugpose.
+  - **Posen:** stehend, liegend, schlafend, fressend, laufend, fliegend; im Stall die Boxtür-Pose (vorerst ein gerendertes Standbild)
   - **Maßstab nach Tiefe:** Drachen weiter hinten im Raum erscheinen kleiner
-- **Leichte Animation:** Zuerst atmen und wiegen per CSS auf der Bitmap, später Blinzeln, Schwanzschlag und Kopfdrehung über das Skelett.
 - **Eier:** eine eigene kleine Darstellung mit Grundform, Schalenfarbe und Muster aus den Genen. So lassen sich „Eier lesen“ ([Aufzucht](../systeme/aufzucht.md#brut)) und Schierlampe auch zeigen.
 - **Porträts** für die Ahnengalerie und die Boxansicht: Kopf und Hals vergrößert, im Rahmen.
 
@@ -175,7 +175,7 @@ Mit [ADR 0011](../entscheidungen/0011-zucht-mit-ertrag.md)–[0014](../entscheid
 | Statuszeile, die beim Überfahren benennt, was ein Klick tut | lange Laufwege → Schnellnavigation in der Leiste, Tastenkürzel |
 | Figuren mit Porträts, Briefe und Zeitungsmeldungen | unlesbare Schrift → moderne Schrift in Fenstern, skalierbar |
 | Raumklang und Klickgeräusche je Raum | Hotspots nur für die Maus → per Tab erreichbar, Hotspot-Liste für Screenreader |
-| ornamentaler Rahmen, Knöpfe mit Relief, Wachssiegel | Bewegungsüberladung → Einstellung „Bewegung reduzieren“ |
+| Etiketten als Knöpfe, Stempel, Wachssiegel (Stil „Zuchtbuch“) | Bewegungsüberladung → Einstellung „Bewegung reduzieren“ |
 
 Optionaler Spaß: ein **Retro-Filter** (reduzierte Palette, leichtes Dithering), standardmäßig aus ([Ideen-Pool](../ideen-pool.md)).
 

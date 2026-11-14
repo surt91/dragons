@@ -1,6 +1,6 @@
 # Papiertheater: Umsetzung des neuen Stils
 
-- Status: bereit zur Umsetzung (Stand 2026-11-13)
+- Status: Arbeitspakete 1–6 umgesetzt, Arbeitspaket 7 (Abschluss) läuft (Stand 2026-11-14, [Stand der Pakete](#stand-der-pakete))
 - Zusätzliche Abnahmekriterien aus dem Spieltest des Auftraggebers: [Spieltest-Befunde, „Wartet auf den neuen Stil“](../reviews/2026-11-13-spieltest-befunde.md#wartet-auf-den-neuen-stil); sie sind unten eingearbeitet
 - Entscheidung: [ADR 0015](../entscheidungen/0015-optik-papiertheater-in-kolorierter-federzeichnung.md)
 - Zweck: Einstieg für den Agenten, der den Stil im Spiel umsetzt. Dieses Dokument gilt; die [Stil-Kandidaten](stil-kandidaten.md) erzählen nur, wie es dazu kam.
@@ -46,6 +46,8 @@ Vorbilder zum Ansehen:
 | Umgezeichnete Räume | `prototypen/spikes/papierdrache/grund/` (Box), `prototypen/stilproben/raeume-umzeichnen/` (Labor, Übersicht, Stadt, Händlerhof, zwei Sprites, mit Werkzeug und Messwerten) | Proben; die App zeigt die alten Bilder |
 | Proben der Oberfläche | `prototypen/stilproben/oberflaeche/` | Proben; die App hat die alte Oberfläche |
 
+Die Tabelle zeigt den Ausgangspunkt vom 2026-11-13. Was seither umgesetzt ist, steht im [Stand der Pakete](#stand-der-pakete).
+
 ### Die Gliederfigur in Kürze
 
 ```ts
@@ -65,6 +67,20 @@ const bild = figurBild(figur, l, { massstab, dichte }); // Standbild mit Bodenpu
 ## 3. Arbeitspakete
 
 Reihenfolge wie nummeriert. Jedes Paket endet mit seiner Abnahme; die allgemeinen Kriterien stehen in [Abschnitt 4](#4-abnahmekriterien). Nach jedem Paket: `npx vitest run`, `npm run typecheck`, Beobachtungsliste nachziehen, in thematisch getrennten Commits auf `main` committen, nicht pushen.
+
+### Stand der Pakete
+
+Stand 2026-11-14. Einzelheiten und offene Punkte stehen in der [Beobachtungsliste](../beobachtungsliste.md).
+
+| Paket | Stand | Belege |
+|---|---|---|
+| 1 Stil-Satz in den Pipelines | erledigt | `9446fd8`, `60ece06`, `a029b10` |
+| 2 Teile und Ei | erledigt; Auflagen (kräftigere Muster, hellere Ei-Kontur, Kopf mit geschlossenem Auge) umgesetzt, Musterstufe 0,6 und Ei-Kontur 30 % am 2026-11-14 abgenommen | `1bd3e36`, `b665814`, `c64ea34`, `337b3c6` |
+| 3 Papierfiguren in der App | erledigt | `cd28393`, `09ada46`, `25923c1`, `4c90a32`, Nacharbeit `902c717` bis `edffbdd` |
+| 4 Räume | erledigt: Stall, Labor, Kontor, Boxansicht und Übersicht umgezeichnet, Händlerhof, Bruthaus-Panorama und Drachenhändler der Stadt neu aufgebaut | `63aa3bf`, `33a1243`, `3dff974`, `4708b61`, `a7a5610`, `76660cb`, `0c5471d`, `1c08698` |
+| 5 Sprites, Figuren, Porträts | fast fertig: Requisiten in situ, Figuren und Porträts, Gebäude der Übersicht, Briefkasten; die Winterfassungen der Stallgebäude sind in Arbeit | `c900995`, `4b4b61b`, `424963d`, `8172d7f`, `d64d2e5` u. a. |
+| 6 Oberfläche | umgebaut; Nachträge vom 2026-11-14 (Bühne ohne Beschnitt, gezeichnete Füllung, Griffmulden, Buchfalz) in Arbeit | `3b3cb48`, `7212f08`, `15de70a`, `35d11a0` |
+| 7 Abschluss | Bestand geprüft, unbenutzte alte Bilder entfernt, Aufnahme-Werkzeug umgebaut; offen: Rückfrage „alte Fassung“, Abschlussfotos | `fc0452e`, `8bdd079` |
 
 ### Arbeitspaket 1: Stil-Satz in die Pipelines einhängen
 
@@ -152,7 +168,7 @@ Siehe [Abschnitt 5.3](#53-oberfläche). Umfang: alle Fenster, Leiste, Knöpfe, R
 
 - Kein Bild im alten Stil mehr in der App: Bestand in `packages/app/src/raeume/bilder/manifest.json` gegen die Liste der neu gelieferten Bilder prüfen.
 - Option `einfaerbung: 'gemalt'` und die alten Teile entfernen oder als bewusste Darstellungsoption dokumentieren (Rückfrage an den Auftraggeber).
-- Bildschirmfotos der App und der Demo erneuern (`packages/app/screenshots/`, `packages/darstellung/demo/screenshots/`).
+- Bildschirmfotos der App und der Demo erneuern (`packages/app/screenshots/`, `packages/darstellung/demo/screenshots/`). Werkzeug: `packages/app/werkzeuge/aufnehmen.sh` (Arbeitskopie aus `git archive HEAD`, Aufnahme in Echtzeit mit Grafikkarte, alle Räume in allen Stufen und Jahreszeiten, mit `--fenster` auch alle Fenster).
 - Dokumente nachziehen: ADR 0015 (Status der Umsetzung), [Roadmap](../roadmap.md), [raumansichten.md](../oberflaeche/raumansichten.md), [Beobachtungsliste](../beobachtungsliste.md), READMEs der Werkzeuge.
 
 ## 4. Abnahmekriterien
@@ -209,6 +225,8 @@ Ein Bild oder ein Stand ist abgenommen, wenn alle Punkte seiner Gruppe zutreffen
 4. Text ist echter Text (HTML), nie Teil eines generierten Bildes.
 5. Keine Linie einer Lineatur läuft durch Schrift, in keinem Fenster und keiner Schriftgröße (im Bildschirmfoto jedes Fensters prüfen).
 6. Jeder Zustand des Mauszeigers ist im Stil; nirgends erscheint ein Systemzeiger (gesperrte Knöpfe, Textfelder, Warten, Ziehen).
+7. Buchfalz (Auftraggeber, 2026-11-14): In jedem Buch-Fenster steht jede Spalte vollständig auf ihrer Seite, mit Bundsteg; nichts läuft über den Falz, und der Falz ist als Naht sichtbar. Geprüft wird automatisch in `packages/app/werkzeuge/oberflaeche.mjs`.
+8. Das Raumbild ist immer in voller Höhe zu sehen (kein Beschnitt der Bühne, 2026-11-14).
 
 **Technik**
 
@@ -312,6 +330,13 @@ Fensterarten (Vorschlag für die Zuordnung; Abweichungen im Einzelfall sind erla
 - **Abdunkeln:** Der Raum hinter einem offenen Fenster wird leicht abgedunkelt (warmes Dunkelbraun, 32 % Deckung; die Leiste bleibt hell).
 - **Lineatur:** Linien einer Lineatur laufen nie durch Schrift. Die Lineatur richtet sich am Zeilenraster aus, wird hinter Text ausgespart oder entfällt (Befund an der Händlerin und den Bauplänen).
 - Karteikarte ohne Randlinie für schmale Fenster, grünes Etikett für bestätigende Aktionen, goldenes Wachssiegel für Ehrungen.
+
+**Entschieden am 2026-11-14** (nach den Bildschirmfotos von Arbeitspaket 6):
+
+- **Bühne:** Kein Beschnitt mehr; das Raumbild ist immer in voller Höhe zu sehen. Breite Formate zeigen mehr vom Raum zur Seite: Panoramen zeigen mehr Breite, Räume ohne Panorama bekommen nach Möglichkeit seitlich erweiterte Bilder. Die einfarbige Füllung entfällt überall und wird durch eine gezeichnete Füllung im Stil ersetzt (2–3 Vorschläge zur Wahl an den Auftraggeber). Kein Bühnenrahmen bleibt entschieden.
+- **Griffregister im Buch als echte Griffmulden** (Daumenregister): halbrunde Ausschnitte im Seitenrand mit Beschriftung, die gewählte Mulde hervorgehoben, mit Maus und Tastatur bedienbar, Kontrast mindestens 4,5 : 1. Die Karteireiter oben im Blatt (Jahreswertung) bleiben.
+- **Buchfalz:** neues Abnahmekriterium „Oberfläche“ 7 (Abschnitt 4).
+- **Kontor:** Die Farbigkeit bleibt („Es ist nichts gegen Farbe einzuwenden.“).
 - **Briefpapier nach dem Ton des Briefs** (Auftraggeber: „Ja, passendes Briefpapier gefällt mir.“): Der Kern gibt Briefen ein optionales Feld `ton` (`amtlich`: Sie, Verband, Bescheide; `alltag`: du, Einladungen, Halter, Stallbursche, Geschäftspost; ohne Feld gilt `alltag`). Amtliche Briefe stehen auf förmlichem Briefpapier mit Briefkopf des Absenders (Wappen oder Siegel, gesetzte Kopfzeile), Alltagspost auf schlichtem Papier ohne Kopf; Urkunden und Ehrungen bleiben das Urkundenblatt. Die Regel zur Lineatur gilt auch hier.
 
 Regeln für die Umsetzung:
@@ -341,7 +366,17 @@ Regeln für die Umsetzung:
 Rückfragen an den Auftraggeber, in der Reihenfolge, in der sie die Arbeit aufhalten:
 
 1. ~~Mauszeiger und Abdunkeln~~ und ~~Proben je Fensterart~~: entschieden am 2026-11-13 (Abschnitt 5.3).
-2. **Alte Fassung** (in Arbeitspaket 7): `einfaerbung: 'gemalt'` und die alten Teile entfernen oder als Darstellungsoption behalten.
+2. **Alte Fassung** (in Arbeitspaket 7): `einfaerbung: 'gemalt'` und die alten Teile entfernen oder als Darstellungsoption behalten. Was dazu gehört, was Entfernen spart und was Behalten kostet, steht in der [Beobachtungsliste](../beobachtungsliste.md) (Drachen-Darstellung).
+3. ~~Musterstufe, Ei-Kontur, Durchgang zur Kinderstube, Farbigkeit des Kontors, Beschnitt der Bühne, Griffregister~~: entschieden am 2026-11-14. Musterstufe 0,6 und Ei-Kontur 30 % bleiben; die Kinderstube erreicht man durch Scrollen, ohne klickbaren Durchgang; das Kontor bleibt farbig; Bühne und Griffmulden siehe Abschnitt 5.3.
+
+Wo die Werte stehen, falls sie sich doch ändern:
+
+| Punkt | Ort | Bedeutung |
+|---|---|---|
+| Musterstufe | `packages/darstellung/src/webgl/renderer.ts:128`, `MUSTER_PAPIER = 0.6` | Stärke der zweiten Lasur auf den Turing-Mustern (0 = ohne, 1 = kräftig) |
+| Ei-Kontur | `prototypen/spikes/papierdrache/ei_kontur.py:53`, Vorgabe von `--anteil` (0,3) | Anteil der Dunkelheit, auf den die Tintenkontur des Eis gesenkt wird; ändern heißt neu rechnen: `python3 -I prototypen/spikes/papierdrache/ei_kontur.py --anteil=0.2 --liefern` |
+| Beschnitt der Bühne | `packages/app/src/lib/komponenten/buehnenpassung.ts:14`, `maxBeschnitt = 0.1` | höchster Beschnitt; wird mit der neuen Passung (kein Beschnitt, seitlich mehr Raum) ersetzt |
+| Griffregister | `packages/app/src/stil/spiel.css:936` ff. (`.fenster.buch .fenster-inhalt:has(> .reiter:first-child)`) | Reiter am rechten Seitenrand im Buch; wird zu Griffmulden umgebaut |
 
 Offen, ohne dass es eine Entscheidung braucht (steht auch in der [Beobachtungsliste](../beobachtungsliste.md)):
 
@@ -349,8 +384,7 @@ Offen, ohne dass es eine Entscheidung braucht (steht auch in der [Beobachtungsli
 - Die Boxtür-Pose bleibt vorerst ein gerendertes Standbild.
 - Beim Fressen knickt der kurze Hals des Schlüpflings stark; im Liegen überkreuzen sich Beine; der schlängelnde Lindwurm taucht leicht in den Boden.
 - Die Maßstabs-Durchsicht stützt sich auf einen gemessenen Horizont nur im Stall 3; in Kontor, Händlerhof, Stadt und Bruthaus stehen Spannen. Beim Neuaufbau mit `werkzeuge/raeume/massstab.py` nachmessen.
-- Die Raumprobe deckt ein Motiv je Bildart ab; Stall von vorn, Bruthaus, Kontor, Jahreszeiten, Figuren und Porträts sind ungeprüft.
-- Von der Oberfläche ist nur der Steckbrief geprobt.
+- Wunsch des Auftraggebers vom 2026-11-14: ein Kiefergelenk an den Drachenköpfen, damit Drachen beim Fressen und Feuerspucken den Mund öffnen. Eigenes Paket nach Arbeitspaket 7; vorgeschlagen ist ein Spike an einer Kopfform.
 
 ## 8. Wo was steht
 

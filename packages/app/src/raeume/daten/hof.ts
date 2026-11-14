@@ -20,6 +20,10 @@ export const HOF: Variante = {
   breite: 1600,
   // Bild 344 px je Seite breiter (seitlich erweitert): breite Formate zeigen mehr vom Gestüt
   seitenreserve: 344,
+  // Titel „Gestüt …“ mittig zwischen Labor und Bruthaus (frei x 636–941 bis y 200; „Gestüt Aschenhorst“ ist 282 px
+  // breit). Längere Namen brechen um (30 Zeichen: höchstens vier Zeilen, bis y ≈ 152).
+  titelBreite: 290,
+  titelMitte: 788,
   // Drachen auf der Wiese: ein Funkendrache (≈ 395 Welteinheiten) ist etwa ein Viertel so lang wie der Holzstall.
   weltmassstab: 0.15,
   licht: { art: 'tag', x: 0.1, y: 0 },

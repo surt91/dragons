@@ -96,6 +96,13 @@ export interface Variante {
    */
   readonly seitenreserve?: number;
   /**
+   * Größte Breite des Raumtitels in Bühnenpixeln (samt Etikett). Längere Titel brechen um, statt in die Seiten zu
+   * wachsen – auf der Übersicht stehen links und rechts des Titels Gebäude (langer Gestütsname).
+   */
+  readonly titelBreite?: number;
+  /** Mitte des Raumtitels oben (x in Bühnenpixeln der Welt); ohne Angabe die Mitte des sichtbaren Ausschnitts. */
+  readonly titelMitte?: number;
+  /**
    * Bühnenpixel je Welteinheit des Drachen-Renderers an der Bodenlinie der Anker. Danach richtet sich die Erzeugung
    * der Bilder (Bezug siehe README); Drachen und Eier werden genau in diesem Maßstab gerendert.
    */

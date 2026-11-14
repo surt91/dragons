@@ -10,6 +10,7 @@ import { BUEHNE } from '../src/raeume/typen.ts';
 import { STALL_MASSE, STALL_VARIANTEN } from '../src/raeume/daten/stall.ts';
 import { BRUTHAUS_VARIANTEN } from '../src/raeume/daten/bruthaus.ts';
 import { LABOR_VARIANTEN } from '../src/raeume/daten/labor.ts';
+import { HOF } from '../src/raeume/daten/hof.ts';
 import { LABOR_GERAETE } from '../src/raeume/labor.ts';
 import { ueberlappungen } from '../src/raeume/ebenen.ts';
 import { type Rechteck, objektRahmen, polygonRahmen } from '../src/raeume/geometrie.ts';
@@ -207,10 +208,11 @@ describe('Szenen aus dem Spielstand', () => {
   });
 
   it('Übersicht: kein Gebäude ragt über den Bühnenrand oder unter den Raumtitel, in jeder Stufe und Jahreszeit', () => {
-    // Raumtitel oben mittig (Etikett „Gestüt …“, ≈ 300 × 70 Bühnenpixel); Abnahme 2026-11-14: Labor und Bruthaus waren
-    // oben angeschnitten. Geprüft wird das Rechteck des Bilds (Fußpunkt laut Manifest, Breite bzw. Höhe am Anker).
+    // Raumtitel oben (Etikett „Gestüt Aschenhorst“, 282 × 57 Bühnenpixel, Mitte `HOF.titelMitte`); Abnahme 2026-11-14:
+    // Labor und Bruthaus waren oben angeschnitten. Geprüft wird das Rechteck des Bilds (Fußpunkt laut Manifest, Breite
+    // bzw. Höhe am Anker).
     const RAND = 24;
-    const TITEL = { x0: 680, x1: 920, unten: 75 };
+    const TITEL = { x0: HOF.titelMitte! - 141, x1: HOF.titelMitte! + 141, unten: 75 };
     let s = reich(start);
     for (let stufe = 1; stufe <= 3; stufe++) {
       if (stufe > 1) for (const g of ['stall', 'labor', 'bruthaus', 'kontor'] as const) s = baueAus(s, g);
@@ -225,6 +227,33 @@ describe('Szenen aus dem Spielstand', () => {
           expect(y0, id).toBeGreaterThanOrEqual(RAND);
           expect(y0 + h, id).toBeLessThanOrEqual(BUEHNE.hoehe - RAND);
           if (x0 < TITEL.x1 && x0 + b > TITEL.x0) expect(y0, `${id} unter dem Raumtitel`).toBeGreaterThanOrEqual(TITEL.unten);
+        }
+      }
+    }
+  });
+
+  it('Übersicht: der Raumtitel bleibt auch bei langem Gestütsnamen frei von den Gebäuden', () => {
+    // Der Name darf 30 Zeichen haben (MenueFenster); „Gestüt …“ wäre dann in einer Zeile ≈ 560 Bühnenpixel breit und
+    // läge über Labor und Bruthaus (gemessen 2026-11-14). Der Titel bricht deshalb ab `titelBreite` um (Buehne.svelte).
+    // Geprüft: Der Streifen um `titelMitte` in dieser Breite ist frei, bis vier Zeilen Titel (26 px Schrift,
+    // Zeilenhöhe 1,1, Etikett 2 × 14 px) und 6 px Abstand.
+    const breite = HOF.titelBreite!;
+    expect(breite).toBeGreaterThanOrEqual(240);
+    const mitte = HOF.titelMitte ?? 800;
+    const streifen = { x0: mitte - breite / 2 - 6, x1: mitte + breite / 2 + 6, unten: 10 + 4 * 26 * 1.1 + 28 + 6 };
+    let s = reich(start);
+    for (let stufe = 1; stufe <= 3; stufe++) {
+      if (stufe > 1) for (const g of ['stall', 'labor', 'bruthaus', 'kontor'] as const) s = baueAus(s, g);
+      for (let w = 0; w < 24; w += 6) {
+        const sz = szeneFuer('hof', { ...s, woche: s.woche + w });
+        expect(sz.variante.titelBreite).toBe(breite);
+        for (const o of objekteArt(sz, 'bild').filter((b) => b.id.startsWith('gebaeude-'))) {
+          const e = bild(o.bild);
+          const { b, h } = spriteGroesse(o.bild, o.b !== undefined ? { b: o.b } : { h: o.h! });
+          const [u, v] = e.fuss ?? [0.5, 1];
+          const x0 = o.x - u * b, y0 = o.y - v * h;
+          const frei = x0 + b <= streifen.x0 || x0 >= streifen.x1 || y0 >= streifen.unten;
+          expect(frei, `Stufe ${stufe}, Woche ${s.woche + w}: ${o.bild} (x ${Math.round(x0)}–${Math.round(x0 + b)}, oben ${Math.round(y0)})`).toBe(true);
         }
       }
     }

@@ -119,8 +119,10 @@
     }
     const rand = 12;
     const unten = BUEHNE.hoehe - rand - h;
+    // Mitte oben: wo die Raumdaten sie wollen (Welt-x, `titelMitte`), sonst die Mitte des Ausschnitts
+    const mitte = szene.variante.titelMitte !== undefined && !panorama ? szene.variante.titelMitte - blick : sicht / 2;
     const kandidaten = [
-      [(sicht - w) / 2, oben + 10], [seite + rand, oben + 10], [sicht - seite - rand - w, oben + 10],
+      [mitte - w / 2, oben + 10], [seite + rand, oben + 10], [sicht - seite - rand - w, oben + 10],
       [seite + rand, unten], [sicht - seite - rand - w, unten], [(sicht - w) / 2, unten],
     ] as const;
     const frei = ([x, y]: readonly [number, number]) => hindernisse.every((r) => x + w + 6 <= r.x0 || x - 6 >= r.x1 || y + h + 6 <= r.y0 || y - 6 >= r.y1);
@@ -491,6 +493,11 @@
     class:gelegt={titelLage !== null}
     style:left={titelLage ? `${titelLage.x}px` : undefined}
     style:top={titelLage ? `${titelLage.y}px` : undefined}
+    style:max-width={szene.variante.titelBreite ? `${szene.variante.titelBreite}px` : undefined}
+    style:white-space={szene.variante.titelBreite ? 'normal' : undefined}
+    style:text-align={szene.variante.titelBreite ? 'center' : undefined}
+    style:overflow-wrap={szene.variante.titelBreite ? 'anywhere' : undefined}
+    style:hyphens={szene.variante.titelBreite ? 'auto' : undefined}
     aria-hidden="true"
   >{szene.titel}</div>
   {#if szene.platzhalter}

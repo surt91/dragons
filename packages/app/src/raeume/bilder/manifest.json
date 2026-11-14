@@ -2531,21 +2531,21 @@
     "art": "hintergrund",
     "breite": 2288,
     "hoehe": 900,
-    "quelle": "werkzeuge/raeume/umzeichnen.py: labor/labor-1 ah-s8"
+    "quelle": "werkzeuge/raeume/umzeichnen.py: labor/labor-1 farbigp-s8"
   },
   "labor/labor-2": {
     "datei": "labor/labor-2.webp",
     "art": "hintergrund",
     "breite": 2288,
     "hoehe": 900,
-    "quelle": "werkzeuge/raeume/umzeichnen.py: labor/labor-2 a-s10t"
+    "quelle": "werkzeuge/raeume/umzeichnen.py: labor/labor-2 farbig-s5f"
   },
   "labor/labor-3": {
     "datei": "labor/labor-3.webp",
     "art": "hintergrund",
     "breite": 2288,
     "hoehe": 900,
-    "quelle": "werkzeuge/raeume/umzeichnen.py: labor/labor-3 a-s4t"
+    "quelle": "werkzeuge/raeume/umzeichnen.py: labor/labor-3 farbig-s4f"
   },
   "labor/messstand": {
     "datei": "labor/messstand.webp",

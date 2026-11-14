@@ -1,0 +1,42 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+# Ältere Läufe desselben Zweigs bzw. derselben Pull-Request werden abgebrochen.
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  pruefen:
+    name: Typprüfung, Tests, Build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+
+      # Node 24 (LTS): vitest 5 verlangt ^22.12 || ^24 || >=26, vite 8 ^20.19 || >=22.12,
+      # und das Projekt führt TypeScript-Dateien direkt mit Node aus (Type-Stripping).
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Abhängigkeiten installieren
+        run: npm ci
+
+      - name: Typprüfung
+        run: npm run typecheck
+
+      # Zwei Tests sind rechenintensiv; auf langsamen Runnern reicht sonst die 5-Sekunden-Grenze nicht.
+      - name: Tests
+        run: npx vitest run --testTimeout 60000
+
+      - name: Build der App
+        run: npm run -w packages/app build

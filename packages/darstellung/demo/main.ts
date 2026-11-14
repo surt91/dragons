@@ -5,11 +5,13 @@
  * - `?nur=galerie` / `?nur=gelege&art=glutdrache` / `?nur=baukasten&art=…`
  * - `?nur=art&art=funkendrache` – eine Art groß
  * - `&massstab=1` – Galerie im einheitlichen Maßstab
+ * - `&einfaerbung=gemalt` – bisherige Einfärbung statt Papier (einfaerbung.ts)
  * Wenn alles gezeichnet ist, steht `data-fertig="1"` am <body>.
  */
 import { type Aussehen, type ArtId, REFERENZ_AUSSEHEN } from '@drachen/kern';
 import { DrachenRenderer, zeichenplan } from '../src/index.ts';
 import { gelege, kopie, variiere } from './variation.ts';
+import { mitEinfaerbung } from './einfaerbung.ts';
 
 const ARTEN: { id: ArtId; name: string; text: string }[] = [
   { id: 'glutdrache', name: 'Glutdrache', text: 'vierbeinig, geflügelt, Feuer' },
@@ -299,7 +301,7 @@ function pruefung(r: DrachenRenderer): void {
 // ------------------------------------------------------------------ Start
 
 async function start(): Promise<void> {
-  const r = await DrachenRenderer.erzeugen();
+  const r = mitEinfaerbung(await DrachenRenderer.erzeugen());
   if (nur) {
     document.body.classList.add('einzeln');
     const bereich = { galerie: 'galerie-bereich', gelege: 'gelege-bereich', baukasten: 'baukasten-bereich', art: 'galerie-bereich', proben: 'proben-bereich' }[nur];

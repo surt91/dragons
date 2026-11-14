@@ -10,6 +10,7 @@
  * - `?nur=raum` – Probe: Drachen und Eier per Bodenpunkt und Maßstab in einem gemalten Raum
  * - `?nur=boxtuer` – Boxtür-Pose (Stallübersicht): alle Arten, Individuen und Jungtiere in den Varianten wach, dösen, fressen
  * - `?nur=vergleich` – Konzeptbilder neben der neuen Darstellung je Bauplan (Haltungsprofile)
+ * - `&einfaerbung=gemalt` – bisherige Einfärbung statt Papier (einfaerbung.ts)
  * - `&phase=0.3` – Phase der bewegten Posen in der Posentafel; `&arten=glutdrache,wyvern` bzw. `&posen=liegend,schlafend` – nur diese; `&massstab=1`
  * Wenn alles gezeichnet ist, steht `data-fertig="1"` am <body>.
  */
@@ -20,6 +21,7 @@ import {
 import {
   type Animation, BOXTUER_VARIANTEN, type BoxtuerVariante, DrachenRenderer, POSEN, type RaumBild, animationsBild, tuerHoehe,
 } from '../src/index.ts';
+import { mitEinfaerbung } from './einfaerbung.ts';
 
 const ARTEN: { id: ArtId; name: string }[] = [
   { id: 'glutdrache', name: 'Glutdrache' },
@@ -383,7 +385,7 @@ function vergleichTafel(r: DrachenRenderer): void {
 // ------------------------------------------------------------------ Start
 
 async function start(): Promise<void> {
-  const r = await DrachenRenderer.erzeugen();
+  const r = mitEinfaerbung(await DrachenRenderer.erzeugen());
   if (nur) document.body.classList.add('einzeln');
   const auswahl = param.get('arten')?.split(',') ?? null;
   const referenz = ARTEN.filter((a) => !auswahl || auswahl.includes(a.id)).map((a) => ({ name: a.name, aussehen: REFERENZ_AUSSEHEN[a.id] }));

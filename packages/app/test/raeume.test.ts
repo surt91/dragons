@@ -3,7 +3,7 @@ import {
   type GeraetId, type Spielstand, baueAus, beendeWoche, kalender, kapazitaet, kaufeGeraet, kinderstubenPlaetze, neuesSpiel, stallDrachen,
   stellePersonalEin, stelleTrophaeenAus, ausgestellteTrophaeen, TROPHAEEN, markiereAlleGelesen, ungelesenePost,
 } from '@drachen/kern';
-import { BILDER, erstesBild, gibtBild, hintergrundBilder, kachelLagen } from '../src/raeume/bilder.ts';
+import { BILDER, bild, erstesBild, gibtBild, hintergrundBilder, kachelLagen, spriteGroesse } from '../src/raeume/bilder.ts';
 import { RAEUME, szeneFuer } from '../src/raeume/index.ts';
 import type { Objekt, Szene, Variante } from '../src/raeume/typen.ts';
 import { BUEHNE } from '../src/raeume/typen.ts';
@@ -171,7 +171,8 @@ describe('Szenen aus dem Spielstand', () => {
   it('Übersicht: vier Gebäude in Stufe 1, keine Bauschilder, keine Bauplätze, Tor zur Stadt', () => {
     const sz = szeneFuer('hof', start);
     const gebaeude = objekteArt(sz, 'bild').filter((o) => o.id.startsWith('gebaeude-'));
-    expect(gebaeude.map((g) => g.bild).sort()).toEqual(['hof/bruthaus-1', 'hof/kontor-1', 'hof/labor-1', 'hof/stall-1']);
+    // je Jahreszeit ein eigenes Bild (Bodenkontakt), der Start ist im Frühling
+    expect(gebaeude.map((g) => g.bild.replace(/-(fruehling|herbst|winter)$/, '')).sort()).toEqual(['hof/bruthaus-1', 'hof/kontor-1', 'hof/labor-1', 'hof/stall-1']);
     expect(ids(sz).filter((i) => i.startsWith('ausbau-'))).toHaveLength(0);
     expect(ids(sz).filter((i) => i.startsWith('bauplatz-'))).toHaveLength(0);
     expect(sz.flaechen.find((f) => f.id === 'tor')?.hotspot.aktion).toEqual({ art: 'raum', raum: 'stadt' });
@@ -205,6 +206,30 @@ describe('Szenen aus dem Spielstand', () => {
     expect(stall.bild).toBe('hof/stall-1-winter');
   });
 
+  it('Übersicht: kein Gebäude ragt über den Bühnenrand oder unter den Raumtitel, in jeder Stufe und Jahreszeit', () => {
+    // Raumtitel oben mittig (Etikett „Gestüt …“, ≈ 300 × 70 Bühnenpixel); Abnahme 2026-11-14: Labor und Bruthaus waren
+    // oben angeschnitten. Geprüft wird das Rechteck des Bilds (Fußpunkt laut Manifest, Breite bzw. Höhe am Anker).
+    const RAND = 24;
+    const TITEL = { x0: 680, x1: 920, unten: 75 };
+    let s = reich(start);
+    for (let stufe = 1; stufe <= 3; stufe++) {
+      if (stufe > 1) for (const g of ['stall', 'labor', 'bruthaus', 'kontor'] as const) s = baueAus(s, g);
+      for (let w = 0; w < 24; w += 6) {
+        const sz = szeneFuer('hof', { ...s, woche: s.woche + w });
+        for (const o of objekteArt(sz, 'bild').filter((b) => b.id.startsWith('gebaeude-'))) {
+          const e = bild(o.bild);
+          const { b, h } = spriteGroesse(o.bild, o.b !== undefined ? { b: o.b } : { h: o.h! });
+          const [u, v] = e.fuss ?? [0.5, 1];
+          const x0 = o.x - u * b, y0 = o.y - v * h;
+          const id = `Stufe ${stufe}, Woche ${s.woche + w}: ${o.bild}`;
+          expect(y0, id).toBeGreaterThanOrEqual(RAND);
+          expect(y0 + h, id).toBeLessThanOrEqual(BUEHNE.hoehe - RAND);
+          if (x0 < TITEL.x1 && x0 + b > TITEL.x0) expect(y0, `${id} unter dem Raumtitel`).toBeGreaterThanOrEqual(TITEL.unten);
+        }
+      }
+    }
+  });
+
   it('Ruheständler liegen auf der Sonnenwiese, ein Drache mit Seelenband streift über das Gelände', () => {
     const [a, b] = stallDrachen(start);
     const s: Spielstand = {
@@ -221,7 +246,7 @@ describe('Szenen aus dem Spielstand', () => {
     // alle Gebäudestufen sind inzwischen gemalt: Stufe 2 zeigt ihr eigenes Bild …
     const s = baueAus(reich(start), 'bruthaus');
     const b = objekteArt(szeneFuer('hof', s), 'bild').find((o) => o.id === 'gebaeude-bruthaus')!;
-    expect(b.bild).toBe('hof/bruthaus-2');
+    expect(b.bild.replace(/-(fruehling|herbst|winter)$/, '')).toBe('hof/bruthaus-2');
     expect(b.platzhalter).toBeFalsy();
     // … und der Ersatz greift weiterhin, wenn ein Bild fehlt
     expect(erstesBild('hof/bruthaus-9', 'hof/bruthaus-1')).toEqual({ bild: 'hof/bruthaus-1', ersatz: true });

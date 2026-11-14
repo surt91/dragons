@@ -27,7 +27,8 @@ export const HOF_GEBAEUDE: readonly { id: Exclude<GebaeudeId, 'sonnenwiese'>; ra
 
 export function aufbauenHof(k: RaumKontext, v: Variante): Szene {
   const s = k.stand;
-  const winter = jahreszeitVon(s) === 'winter';
+  const jahreszeit = jahreszeitVon(s);
+  const winter = jahreszeit === 'winter';
   const objekte: Objekt[] = [];
   const flaechen: Flaeche[] = [];
   const schilder: Schild[] = [];
@@ -38,15 +39,21 @@ export function aufbauenHof(k: RaumKontext, v: Variante): Szene {
     // höchste vorhandene Stufe als Ersatz, bis das Bild gemalt ist
     const kandidaten = Array.from({ length: stufe }, (_, i) => `hof/${g.id}-${stufe - i}`);
     const { bild, ersatz } = erstesBild(...kandidaten);
-    const winterBild = `${bild}-winter`;
-    const a = anker(v, `${g.id}-${stufe}`);
+    // Bild je Jahreszeit (mit gezeichnetem Bodenkontakt: Gras bzw. Schnee am Sockel, Kontaktschatten, Erde vor der
+    // Tür), sonst das Sommerbild; Anker je Jahreszeit, sonst der der Stufe
+    const zeitBild = jahreszeit === 'sommer' ? bild : `${bild}-${jahreszeit}`;
+    const mitZeit = gibtBild(zeitBild);
+    const ankerId = v.anker[`${g.id}-${stufe}-${jahreszeit}`] && (mitZeit || jahreszeit === 'sommer') ? `${g.id}-${stufe}-${jahreszeit}` : `${g.id}-${stufe}`;
+    const a = anker(v, ankerId);
+    const bodenkontakt = gibtBild(`${bild}`) && !gibtBild(`${bild}-schatten`);
     const belegung = info.einheit ? `, ${info.belegt} von ${info.kapazitaet} ${info.einheit} belegt` : '';
     objekte.push({
-      art: 'bild', id: `gebaeude-${g.id}`, anker: `${g.id}-${stufe}`, x: a.x, y: a.y, ...(a.b !== undefined ? { b: a.b } : {}),
-      bild: winter && gibtBild(winterBild) ? winterBild : bild,
-      ...(winter && !gibtBild(winterBild) ? { winterFilter: true } : {}),
+      art: 'bild', id: `gebaeude-${g.id}`, anker: ankerId, x: a.x, y: a.y, ...(a.b !== undefined ? { b: a.b } : {}),
+      bild: mitZeit ? zeitBild : bild,
+      ...(winter && !mitZeit ? { winterFilter: true } : {}),
       ...(ersatz ? { platzhalter: true } : {}),
-      schatten: { breite: 0.95, hoehe: 0.42, dx: 0.12, dy: -0.16, deckung: 0.42 },
+      // Der Kontaktschatten ist bei den Bildern mit Bodenkontakt gezeichnet
+      schatten: bodenkontakt ? false : { breite: 0.95, hoehe: 0.42, dx: 0.12, dy: -0.16, deckung: 0.42 },
       hotspot: { text: `${info.stufenName}${belegung} – betreten`, aktion: zumRaum(g.raum), zeiger: 'gehen' },
     });
   }

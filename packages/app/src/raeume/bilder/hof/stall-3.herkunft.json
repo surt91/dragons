@@ -1,103 +1,43 @@
 {
-  "art": "insitu",
-  "auftrag": "hof-stall-3",
+  "art": "bodenkontakt",
+  "schluessel": "hof/stall-3",
   "seed": 4,
-  "prompt": "Image 1 shows a hand-coloured map-like view of a green meadow seen from high above at an angle, with a winding dirt path, fir forests and single trees with a red rectangular frame drawn on it. Draw a stone dragon stable exactly inside the red frame, filling it: a long, grand stable of pale dressed stone with buttresses, a slate roof with two small turrets and blue pennants, standing on the meadow, seen from above at the same angle as the landscape. The gable end facing us is almost entirely one huge open double barn gate for dragons: the opening starts on the ground and reaches up into the gable to just below the roof ridge, much taller than the side walls, and it is nearly as wide as the whole gable end; the two gate leaves stand wide open, and inside it is dark. Draw it from the same viewpoint as the room, in the same light, at the size of the frame and with the same line width as the room around it. It casts no shadow, and no shadow is painted anywhere. Then remove the red frame completely and keep everything else in image 1 exactly unchanged. Same hand-coloured pen drawing: warm brown ink line work with fine hatching, transparent watercolour washes and cream paper left open for the lights; no opaque paint, no smooth digital shading, no white borders or white outlines around anything.",
-  "referenzen": [
-    "app:hof/hof-sommer (Ausschnitt ab 497,153, 1.5-fach, roter Zielrahmen (815, 293, 1245, 613))"
+  "prompt": "This picture shows a dragon stable standing on the summer meadow in a hand-coloured map-like landscape seen from above. Make it stand naturally in the landscape: grass grows up against its walls and hides the hard lower edge of the building, a light contact shadow in fine brown ink hatching lies on the ground right beside it, and a small patch of trodden earth lies in front of its door. Any separate flat ground plate or tile under the building disappears completely into the summer meadow, which continues right up to the walls. Keep the building itself, its shape, size, colours and place exactly unchanged, and keep everything else in the picture exactly unchanged. No people, no animals, no text. Same hand-coloured pen drawing: warm brown ink line work with fine hatching, transparent watercolour washes and cream paper left open for the lights; no opaque paint, no smooth digital shading, no white borders or white outlines around anything.",
+  "fenster_hintergrund": [
+    849,
+    206,
+    1910,
+    803
   ],
   "hintergrund": "hof/hof-sommer",
-  "hintergrund_blob": "30acae4b141f312967e717901c6fd8f3cd0c57e2",
-  "rahmen": [
-    815,
-    293,
-    1245,
-    613
-  ],
-  "fenster": [
-    497,
-    153,
-    1.5
+  "vorlage": {
+    "quelle": "packages/app/src/raeume/bilder/hof/stall-3.webp",
+    "blob": "1113e3242e3d0722eab6fdbe6b11b9aa4049f95f",
+    "fuss": [
+      0.468,
+      1.0
+    ]
+  },
+  "lage": [
+    1025,
+    646,
+    313
   ],
   "stil": "papier-federaquarell",
   "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
-  "werkzeug": "werkzeuge/raeume/insitu.py",
-  "dauer": 6.2,
-  "freistellen": {
-    "prompt": "Keep the stable building exactly as it is, with all its parts and colours. Paint everything else in the picture – the background, the walls, the floor and everything around it – in one flat, uniform pure green colour (#00FF00) without any texture, lines or shading. Nothing else changes.",
-    "seed": 3,
-    "ausschnitt": [
-      74,
-      42,
-      1525,
-      858
-    ]
-  },
-  "registrierung": {
-    "massstab": 1.0,
-    "dx": 0,
-    "dy": 0,
-    "korrelation": 0.8629
-  },
-  "urteil": "ok",
-  "bbox_buehne": [
-    879.0,
-    291.7,
-    1191.7,
-    605.7
-  ],
-  "zoom": 1.5,
-  "guete": 9.93,
-  "stem": "hof-stall-3:s4",
+  "werkzeug": "werkzeuge/raeume/bodenkontakt.py",
   "messung": {
-    "rechteck": [
-      157,
-      46,
-      1600,
-      834
-    ],
-    "drift_ring": 9.93,
-    "drift_global": 24.62,
-    "registrierung": {
-      "massstab": 1.0,
-      "dx": 0,
-      "dy": 0,
-      "korrelation": 0.7984
+    "rest": {
+      "wiedergefunden": 0.972,
+      "versatz_median_px": 0.0,
+      "versatz_p90_px": 0.0,
+      "anteil_bis_3px": 0.963
     },
-    "flaeche_geraet": 145645,
-    "soll_flaeche": 170280,
-    "flaeche_objekt": 156440,
-    "flaeche_umfeld": 171447,
-    "randberuehrung": 0.0,
-    "hintergrund_anteil": 0.0,
-    "unten": 678,
-    "oben": 209,
-    "mitte_x": 836,
-    "hoehe": 484,
-    "breite": 566,
-    "fuss_abstand": 2,
-    "mitte_abstand": 36,
-    "ok": true,
-    "schatten_bbox": [
-      563,
-      203,
-      1150,
-      714
-    ],
-    "glanz_bbox": [
-      561,
-      199,
-      1146,
-      702
-    ],
-    "freistellen": {
-      "iou_differenzmaske": 0.752,
-      "versatz": [
-        0,
-        -4
-      ]
-    },
-    "massstab_ist": 1.0
+    "massstab": 0.9974,
+    "deckung_gebaeude": 0.997,
+    "ausserhalb_gebaeude": 0.202
   },
-  "geliefert": "2026-11-14 14:36"
+  "dauer": 0,
+  "geliefert": "2026-11-14 17:20",
+  "stem": "s4"
 }

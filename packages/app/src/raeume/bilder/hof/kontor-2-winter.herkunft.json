@@ -1,51 +1,43 @@
 {
-  "art": "umgezeichnet",
+  "art": "bodenkontakt",
   "schluessel": "hof/kontor-2-winter",
-  "fassung": "objekt",
   "seed": 4,
-  "vorlage": "packages/app/src/raeume/bilder/hof/kontor-2-winter.webp",
-  "vorlage_blob": "d2e3367d9b3eebec0d8fee500384b039ada78e1f",
-  "vorlage_aufgehellt": false,
-  "vorlage_groesse": [
-    412,
-    420
+  "prompt": "This picture shows a farmhouse standing on the snow-covered meadow in a hand-coloured map-like landscape seen from above. Make it stand naturally in the landscape: snow grows up against its walls and hides the hard lower edge of the building, a light contact shadow in fine brown ink hatching lies on the ground right beside it, and a small patch of trodden snow lies in front of its door. Any separate flat ground plate or tile under the building disappears completely into the snow-covered meadow, which continues right up to the walls. Keep the building itself, its shape, size, colours and place exactly unchanged, and keep everything else in the picture exactly unchanged. No people, no animals, no text. Same hand-coloured pen drawing: warm brown ink line work with fine hatching, transparent watercolour washes and cream paper left open for the lights; no opaque paint, no smooth digital shading, no white borders or white outlines around anything.",
+  "fenster_hintergrund": [
+    457,
+    244,
+    1319,
+    728
   ],
-  "arbeitsgroesse": [
-    1024,
-    1024
-  ],
-  "unterlage": [
-    150,
-    150,
-    150
+  "hintergrund": "hof/hof-winter",
+  "vorlage": {
+    "quelle": "packages/app/src/raeume/bilder/hof/kontor-2-winter.webp",
+    "blob": "f566d20eb8ce6ba2307e21962e20ad7937b3f1b9",
+    "fuss": [
+      0.5995,
+      0.9976
+    ]
+  },
+  "lage": [
+    569,
+    600,
+    250
   ],
   "stil": "papier-federaquarell",
   "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
-  "werkzeug": "werkzeuge/raeume/umzeichnen.py",
-  "prompt": "Redraw this picture in a completely different technique. A flat paper cut-out for a 19th-century paper toy theatre, drawn as a hand-coloured pen drawing like a naturalist's study: firm, lively line work in warm brown ink with fine parallel hatching in the shadows, washed over with transparent watercolour in natural colours so that the ink lines show through everywhere, on cream paper that is left open for the lights; rooms and scenery are tinted in pale, restrained washes, no opaque paint and no smooth digital shading. It is cut cleanly along its drawn outline, without any white border, white outline or sticker edge. Completely flat, no three-dimensional modelling. Keep exactly the same object, outline, silhouette, viewpoint, details and proportions as in the picture, at exactly the same place and size, on the same plain background; only the technique changes.",
-  "dauer": 16.8,
-  "urteil": "ansehen (heller Saum? (Unterlage im Randband 64%); Silhouette nicht messbar (helle Ränder, Schnee?), Kanten 0.81 ≥ 0.8 – ansehen)",
-  "stem": "objekt-s4",
+  "werkzeug": "werkzeuge/raeume/bodenkontakt.py",
   "messung": {
-    "kanten": {
-      "wiederkehr_3px": 0.807,
-      "zufall_3px": 0.195
+    "rest": {
+      "wiedergefunden": 0.991,
+      "versatz_median_px": 0.0,
+      "versatz_p90_px": 1.0,
+      "anteil_bis_3px": 0.935
     },
-    "stil": {
-      "helligkeit": 189.8,
-      "saettigung": 59.6,
-      "dunkel_anteil": 0.05
-    },
-    "silhouette": {
-      "unterlage_rgb": [
-        253,
-        249,
-        235
-      ],
-      "iou": 0.658,
-      "figur_ausserhalb": 0.0,
-      "unterlage_im_randband": 0.6436
-    }
+    "massstab": 1.0017,
+    "deckung_gebaeude": 0.881,
+    "ausserhalb_gebaeude": 0.061
   },
-  "geliefert": "2026-11-13 22:50"
+  "dauer": 0,
+  "geliefert": "2026-11-14 17:20",
+  "stem": "s4"
 }

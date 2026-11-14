@@ -1,0 +1,43 @@
+{
+  "art": "bodenkontakt",
+  "schluessel": "hof/kontor-2-fruehling",
+  "seed": 4,
+  "prompt": "This picture shows a farmhouse standing on the spring meadow in a hand-coloured map-like landscape seen from above. Make it stand naturally in the landscape: fresh grass grows up against its walls and hides the hard lower edge of the building, a light contact shadow in fine brown ink hatching lies on the ground right beside it, and a small patch of trodden earth lies in front of its door. Any separate flat ground plate or tile under the building disappears completely into the spring meadow, which continues right up to the walls. Keep the building itself, its shape, size, colours and place exactly unchanged, and keep everything else in the picture exactly unchanged. No people, no animals, no text. Same hand-coloured pen drawing: warm brown ink line work with fine hatching, transparent watercolour washes and cream paper left open for the lights; no opaque paint, no smooth digital shading, no white borders or white outlines around anything.",
+  "fenster_hintergrund": [
+    457,
+    244,
+    1319,
+    728
+  ],
+  "hintergrund": "hof/hof-fruehling",
+  "vorlage": {
+    "quelle": "packages/app/src/raeume/bilder/hof/kontor-2.webp",
+    "blob": "a3a63444884b9483c0baf911d847f49b7a1b4ac6",
+    "fuss": [
+      0.6019,
+      0.9976
+    ]
+  },
+  "lage": [
+    569,
+    600,
+    250
+  ],
+  "stil": "papier-federaquarell",
+  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+  "werkzeug": "werkzeuge/raeume/bodenkontakt.py",
+  "messung": {
+    "rest": {
+      "wiedergefunden": 0.944,
+      "versatz_median_px": 0.0,
+      "versatz_p90_px": 0.0,
+      "anteil_bis_3px": 0.944
+    },
+    "massstab": 1.0,
+    "deckung_gebaeude": 0.999,
+    "ausserhalb_gebaeude": 0.167
+  },
+  "dauer": 0,
+  "geliefert": "2026-11-14 17:20",
+  "stem": "s4"
+}

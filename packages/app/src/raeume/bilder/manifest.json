@@ -770,182 +770,248 @@
   "hof/bruthaus-1": {
     "datei": "hof/bruthaus-1.webp",
     "art": "sprite",
-    "breite": 343,
-    "hoehe": 394,
+    "breite": 221,
+    "hoehe": 240,
     "fuss": [
-      0.5204,
-      0.9975
+      0.4625,
+      0.975
     ],
     "stand": [
-      0.0845,
-      0.9213
+      0.086,
+      0.8914
     ],
     "schwerpunkt": [
-      0.4941,
-      0.605
+      0.4895,
+      0.6076
     ],
     "quelle": "werkzeuge/raeume/umzeichnen.py: hof/bruthaus-1 objekt-s4",
     "schattenVersatz": [
       -4,
       -3
-    ],
-    "schatten": "hof/bruthaus-1-schatten"
+    ]
   },
-  "hof/bruthaus-1-schatten": {
-    "datei": "hof/bruthaus-1-schatten.webp",
-    "art": "schatten",
-    "breite": 358,
-    "hoehe": 414
+  "hof/bruthaus-1-fruehling": {
+    "datei": "hof/bruthaus-1-fruehling.webp",
+    "art": "sprite",
+    "breite": 222,
+    "hoehe": 239,
+    "fuss": [
+      0.4488,
+      0.9874
+    ],
+    "stand": [
+      0.1036,
+      0.8784
+    ],
+    "schwerpunkt": [
+      0.4909,
+      0.6065
+    ]
+  },
+  "hof/bruthaus-1-herbst": {
+    "datei": "hof/bruthaus-1-herbst.webp",
+    "art": "sprite",
+    "breite": 223,
+    "hoehe": 238,
+    "fuss": [
+      0.5252,
+      0.9832
+    ],
+    "stand": [
+      0.1031,
+      0.8834
+    ],
+    "schwerpunkt": [
+      0.4949,
+      0.6043
+    ]
   },
   "hof/bruthaus-1-winter": {
     "datei": "hof/bruthaus-1-winter.webp",
     "art": "sprite",
-    "breite": 342,
-    "hoehe": 392,
+    "breite": 206,
+    "hoehe": 228,
     "fuss": [
-      0.5234,
-      0.9974
+      0.6523,
+      0.9781
     ],
     "stand": [
-      0.0789,
-      0.924
+      0.0777,
+      0.9126
     ],
     "schwerpunkt": [
-      0.4935,
-      0.6059
+      0.4878,
+      0.5764
     ],
     "quelle": "werkzeuge/raeume/umzeichnen.py: hof/bruthaus-1-winter objekt-s4",
     "schattenVersatz": [
       -5,
       -4
-    ],
-    "schatten": "hof/bruthaus-1-winter-schatten"
-  },
-  "hof/bruthaus-1-winter-schatten": {
-    "datei": "hof/bruthaus-1-winter-schatten.webp",
-    "art": "schatten",
-    "breite": 358,
-    "hoehe": 413
+    ]
   },
   "hof/bruthaus-2": {
     "datei": "hof/bruthaus-2.webp",
     "art": "sprite",
-    "breite": 328,
-    "hoehe": 420,
+    "breite": 268,
+    "hoehe": 319,
     "fuss": [
-      0.5091,
-      0.9976
+      0.4664,
+      0.9937
     ],
     "stand": [
-      0.1463,
-      0.8659
+      0.2164,
+      0.8284
     ],
     "schwerpunkt": [
-      0.4993,
-      0.5802
+      0.499,
+      0.5828
     ],
     "quelle": "werkzeuge/raeume/umzeichnen.py: hof/bruthaus-2 objekt-s4",
     "schattenVersatz": [
       -5,
       -2
-    ],
-    "schatten": "hof/bruthaus-2-schatten"
+    ]
   },
-  "hof/bruthaus-2-schatten": {
-    "datei": "hof/bruthaus-2-schatten.webp",
-    "art": "schatten",
-    "breite": 342,
-    "hoehe": 436
+  "hof/bruthaus-2-fruehling": {
+    "datei": "hof/bruthaus-2-fruehling.webp",
+    "art": "sprite",
+    "breite": 268,
+    "hoehe": 318,
+    "fuss": [
+      0.4664,
+      0.9937
+    ],
+    "stand": [
+      0.2201,
+      0.8284
+    ],
+    "schwerpunkt": [
+      0.5006,
+      0.5812
+    ]
+  },
+  "hof/bruthaus-2-herbst": {
+    "datei": "hof/bruthaus-2-herbst.webp",
+    "art": "sprite",
+    "breite": 268,
+    "hoehe": 318,
+    "fuss": [
+      0.4739,
+      0.9937
+    ],
+    "stand": [
+      0.1978,
+      0.8284
+    ],
+    "schwerpunkt": [
+      0.498,
+      0.5825
+    ]
   },
   "hof/bruthaus-2-winter": {
     "datei": "hof/bruthaus-2-winter.webp",
     "art": "sprite",
-    "breite": 328,
-    "hoehe": 420,
+    "breite": 252,
+    "hoehe": 295,
     "fuss": [
-      0.5091,
-      0.9976
+      0.667,
+      0.9797
     ],
     "stand": [
-      0.1494,
-      0.8659
+      0.1944,
+      0.9087
     ],
     "schwerpunkt": [
-      0.4987,
-      0.5792
+      0.493,
+      0.5785
     ],
     "quelle": "werkzeuge/raeume/umzeichnen.py: hof/bruthaus-2-winter objekt-s4",
     "schattenVersatz": [
       -5,
       -2
-    ],
-    "schatten": "hof/bruthaus-2-winter-schatten"
-  },
-  "hof/bruthaus-2-winter-schatten": {
-    "datei": "hof/bruthaus-2-winter-schatten.webp",
-    "art": "schatten",
-    "breite": 342,
-    "hoehe": 436
+    ]
   },
   "hof/bruthaus-3": {
     "datei": "hof/bruthaus-3.webp",
     "art": "sprite",
-    "breite": 416,
-    "hoehe": 460,
+    "breite": 313,
+    "hoehe": 336,
     "fuss": [
-      0.499,
-      0.9978
+      0.4365,
+      0.997
     ],
     "stand": [
-      0.1394,
-      0.899
+      0.2045,
+      0.8371
     ],
     "schwerpunkt": [
-      0.4901,
-      0.5912
+      0.4833,
+      0.5857
     ],
     "quelle": "werkzeuge/raeume/umzeichnen.py: hof/bruthaus-3 objekt-s7",
     "schattenVersatz": [
       -5,
       -3
-    ],
-    "schatten": "hof/bruthaus-3-schatten"
+    ]
   },
-  "hof/bruthaus-3-schatten": {
-    "datei": "hof/bruthaus-3-schatten.webp",
-    "art": "schatten",
-    "breite": 431,
-    "hoehe": 482
+  "hof/bruthaus-3-fruehling": {
+    "datei": "hof/bruthaus-3-fruehling.webp",
+    "art": "sprite",
+    "breite": 313,
+    "hoehe": 329,
+    "fuss": [
+      0.4018,
+      0.9939
+    ],
+    "stand": [
+      0.2045,
+      0.8498
+    ],
+    "schwerpunkt": [
+      0.4842,
+      0.5785
+    ]
+  },
+  "hof/bruthaus-3-herbst": {
+    "datei": "hof/bruthaus-3-herbst.webp",
+    "art": "sprite",
+    "breite": 325,
+    "hoehe": 335,
+    "fuss": [
+      0.4745,
+      0.997
+    ],
+    "stand": [
+      0.1631,
+      0.8585
+    ],
+    "schwerpunkt": [
+      0.4957,
+      0.5933
+    ]
   },
   "hof/bruthaus-3-winter": {
     "datei": "hof/bruthaus-3-winter.webp",
     "art": "sprite",
-    "breite": 417,
-    "hoehe": 460,
+    "breite": 303,
+    "hoehe": 306,
     "fuss": [
-      0.4978,
-      0.9978
+      0.3688,
+      0.9804
     ],
     "stand": [
-      0.1391,
-      0.9017
+      0.1782,
+      0.9274
     ],
     "schwerpunkt": [
-      0.4896,
-      0.5915
+      0.4837,
+      0.5802
     ],
     "quelle": "werkzeuge/raeume/umzeichnen.py: hof/bruthaus-3-winter objekt-s7",
     "schattenVersatz": [
       -5,
       -3
-    ],
-    "schatten": "hof/bruthaus-3-winter-schatten"
-  },
-  "hof/bruthaus-3-winter-schatten": {
-    "datei": "hof/bruthaus-3-winter-schatten.webp",
-    "art": "schatten",
-    "breite": 431,
-    "hoehe": 482
+    ]
   },
   "hof/hof-fruehling": {
     "datei": "hof/hof-fruehling.webp",
@@ -978,542 +1044,740 @@
   "hof/kontor-1": {
     "datei": "hof/kontor-1.webp",
     "art": "sprite",
-    "breite": 330,
-    "hoehe": 400,
+    "breite": 265,
+    "hoehe": 294,
     "fuss": [
-      0.5894,
-      0.9925
+      0.5374,
+      0.983
     ],
     "stand": [
-      0.2697,
-      0.797
+      0.2302,
+      0.8189
     ],
     "schwerpunkt": [
-      0.5129,
-      0.5468
+      0.5099,
+      0.563
     ],
     "quelle": "werkzeuge/raeume/umzeichnen.py: hof/kontor-1 objekt-s6",
     "schattenVersatz": [
       -2,
       -2
-    ],
-    "schatten": "hof/kontor-1-schatten"
+    ]
   },
-  "hof/kontor-1-schatten": {
-    "datei": "hof/kontor-1-schatten.webp",
-    "art": "schatten",
-    "breite": 340,
-    "hoehe": 410
+  "hof/kontor-1-fruehling": {
+    "datei": "hof/kontor-1-fruehling.webp",
+    "art": "sprite",
+    "breite": 266,
+    "hoehe": 294,
+    "fuss": [
+      0.5489,
+      0.983
+    ],
+    "stand": [
+      0.2519,
+      0.8083
+    ],
+    "schwerpunkt": [
+      0.5134,
+      0.5553
+    ]
+  },
+  "hof/kontor-1-herbst": {
+    "datei": "hof/kontor-1-herbst.webp",
+    "art": "sprite",
+    "breite": 268,
+    "hoehe": 300,
+    "fuss": [
+      0.5616,
+      0.9933
+    ],
+    "stand": [
+      0.2799,
+      0.7724
+    ],
+    "schwerpunkt": [
+      0.5121,
+      0.5568
+    ]
   },
   "hof/kontor-1-winter": {
     "datei": "hof/kontor-1-winter.webp",
     "art": "sprite",
-    "breite": 333,
-    "hoehe": 400,
+    "breite": 242,
+    "hoehe": 260,
     "fuss": [
-      0.5931,
-      0.9975
+      0.7133,
+      0.9846
     ],
     "stand": [
-      0.2733,
-      0.8048
+      0.3471,
+      0.9008
     ],
     "schwerpunkt": [
-      0.5165,
-      0.5484
+      0.4975,
+      0.5468
     ],
     "quelle": "werkzeuge/raeume/umzeichnen.py: hof/kontor-1-winter objekt-s6",
     "schattenVersatz": [
       -1,
       -3
-    ],
-    "schatten": "hof/kontor-1-winter-schatten"
-  },
-  "hof/kontor-1-winter-schatten": {
-    "datei": "hof/kontor-1-winter-schatten.webp",
-    "art": "schatten",
-    "breite": 343,
-    "hoehe": 414
+    ]
   },
   "hof/kontor-2": {
     "datei": "hof/kontor-2.webp",
     "art": "sprite",
-    "breite": 412,
-    "hoehe": 420,
+    "breite": 291,
+    "hoehe": 276,
     "fuss": [
-      0.6019,
-      0.9976
+      0.5689,
+      0.9783
     ],
     "stand": [
-      0.3228,
-      0.801
+      0.2612,
+      0.8247
     ],
     "schwerpunkt": [
-      0.5154,
-      0.5538
+      0.5114,
+      0.5645
     ],
     "quelle": "werkzeuge/raeume/umzeichnen.py: hof/kontor-2 objekt-s4",
     "schattenVersatz": [
       -4,
       -3
-    ],
-    "schatten": "hof/kontor-2-schatten"
+    ]
   },
-  "hof/kontor-2-schatten": {
-    "datei": "hof/kontor-2-schatten.webp",
-    "art": "schatten",
-    "breite": 425,
-    "hoehe": 435
+  "hof/kontor-2-fruehling": {
+    "datei": "hof/kontor-2-fruehling.webp",
+    "art": "sprite",
+    "breite": 288,
+    "hoehe": 277,
+    "fuss": [
+      0.5572,
+      0.9819
+    ],
+    "stand": [
+      0.2569,
+      0.8194
+    ],
+    "schwerpunkt": [
+      0.5064,
+      0.5649
+    ]
+  },
+  "hof/kontor-2-herbst": {
+    "datei": "hof/kontor-2-herbst.webp",
+    "art": "sprite",
+    "breite": 292,
+    "hoehe": 282,
+    "fuss": [
+      0.5757,
+      0.9894
+    ],
+    "stand": [
+      0.3185,
+      0.7842
+    ],
+    "schwerpunkt": [
+      0.5131,
+      0.5581
+    ]
   },
   "hof/kontor-2-winter": {
     "datei": "hof/kontor-2-winter.webp",
     "art": "sprite",
-    "breite": 412,
-    "hoehe": 420,
+    "breite": 277,
+    "hoehe": 253,
     "fuss": [
-      0.5995,
-      0.9976
+      0.7274,
+      0.9802
     ],
     "stand": [
-      0.318,
-      0.801
+      0.3791,
+      0.8989
     ],
     "schwerpunkt": [
-      0.5145,
-      0.554
+      0.5199,
+      0.557
     ],
     "quelle": "werkzeuge/raeume/umzeichnen.py: hof/kontor-2-winter objekt-s4",
     "schattenVersatz": [
       -5,
       -4
-    ],
-    "schatten": "hof/kontor-2-winter-schatten"
-  },
-  "hof/kontor-2-winter-schatten": {
-    "datei": "hof/kontor-2-winter-schatten.webp",
-    "art": "schatten",
-    "breite": 426,
-    "hoehe": 436
+    ]
   },
   "hof/kontor-3": {
     "datei": "hof/kontor-3.webp",
     "art": "sprite",
-    "breite": 451,
-    "hoehe": 460,
+    "breite": 320,
+    "hoehe": 311,
     "fuss": [
-      0.602,
-      0.9978
+      0.5467,
+      0.9807
     ],
     "stand": [
-      0.3459,
-      0.8027
+      0.2438,
+      0.8156
     ],
     "schwerpunkt": [
-      0.5044,
-      0.5475
+      0.4881,
+      0.5504
     ],
     "quelle": "werkzeuge/raeume/umzeichnen.py: hof/kontor-3 objekt-s5",
     "schattenVersatz": [
       -5,
       -3
-    ],
-    "schatten": "hof/kontor-3-schatten"
+    ]
   },
-  "hof/kontor-3-schatten": {
-    "datei": "hof/kontor-3-schatten.webp",
-    "art": "schatten",
-    "breite": 465,
-    "hoehe": 475
+  "hof/kontor-3-fruehling": {
+    "datei": "hof/kontor-3-fruehling.webp",
+    "art": "sprite",
+    "breite": 330,
+    "hoehe": 316,
+    "fuss": [
+      0.5686,
+      0.9905
+    ],
+    "stand": [
+      0.2727,
+      0.8182
+    ],
+    "schwerpunkt": [
+      0.5013,
+      0.5634
+    ]
+  },
+  "hof/kontor-3-herbst": {
+    "datei": "hof/kontor-3-herbst.webp",
+    "art": "sprite",
+    "breite": 333,
+    "hoehe": 319,
+    "fuss": [
+      0.5717,
+      0.9906
+    ],
+    "stand": [
+      0.3243,
+      0.8048
+    ],
+    "schwerpunkt": [
+      0.5049,
+      0.5567
+    ]
   },
   "hof/kontor-3-winter": {
     "datei": "hof/kontor-3-winter.webp",
     "art": "sprite",
-    "breite": 452,
-    "hoehe": 460,
+    "breite": 311,
+    "hoehe": 280,
     "fuss": [
-      0.6007,
-      1.0
+      0.7395,
+      0.9857
     ],
     "stand": [
-      0.3473,
-      0.8031
+      0.2605,
+      0.9035
     ],
     "schwerpunkt": [
-      0.5041,
-      0.5472
+      0.4952,
+      0.5527
     ],
     "quelle": "werkzeuge/raeume/umzeichnen.py: hof/kontor-3-winter objekt-s5",
     "schattenVersatz": [
       -5,
       -3
-    ],
-    "schatten": "hof/kontor-3-winter-schatten"
-  },
-  "hof/kontor-3-winter-schatten": {
-    "datei": "hof/kontor-3-winter-schatten.webp",
-    "art": "schatten",
-    "breite": 466,
-    "hoehe": 476
+    ]
   },
   "hof/labor-1": {
     "datei": "hof/labor-1.webp",
     "art": "sprite",
-    "breite": 299,
-    "hoehe": 380,
+    "breite": 256,
+    "hoehe": 301,
     "fuss": [
-      0.5452,
-      0.9921
+      0.5318,
+      0.9801
     ],
     "stand": [
-      0.2609,
-      0.7993
+      0.2422,
+      0.8008
     ],
     "schwerpunkt": [
-      0.5172,
-      0.5692
+      0.5139,
+      0.5783
     ],
     "quelle": "werkzeuge/raeume/umzeichnen.py: hof/labor-1 objekt-s3",
     "schattenVersatz": [
       -2,
       -2
-    ],
-    "schatten": "hof/labor-1-schatten"
+    ]
   },
-  "hof/labor-1-schatten": {
-    "datei": "hof/labor-1-schatten.webp",
-    "art": "schatten",
-    "breite": 308,
-    "hoehe": 389
+  "hof/labor-1-fruehling": {
+    "datei": "hof/labor-1-fruehling.webp",
+    "art": "sprite",
+    "breite": 257,
+    "hoehe": 299,
+    "fuss": [
+      0.5267,
+      0.9866
+    ],
+    "stand": [
+      0.2529,
+      0.7938
+    ],
+    "schwerpunkt": [
+      0.5158,
+      0.5836
+    ]
+  },
+  "hof/labor-1-herbst": {
+    "datei": "hof/labor-1-herbst.webp",
+    "art": "sprite",
+    "breite": 256,
+    "hoehe": 302,
+    "fuss": [
+      0.5323,
+      0.9768
+    ],
+    "stand": [
+      0.2383,
+      0.8008
+    ],
+    "schwerpunkt": [
+      0.5129,
+      0.5754
+    ]
   },
   "hof/labor-1-winter": {
     "datei": "hof/labor-1-winter.webp",
     "art": "sprite",
-    "breite": 300,
-    "hoehe": 380,
+    "breite": 234,
+    "hoehe": 264,
     "fuss": [
-      0.5483,
-      0.9974
+      0.7021,
+      0.9886
     ],
     "stand": [
-      0.26,
-      0.7967
+      0.1624,
+      0.8889
     ],
     "schwerpunkt": [
-      0.5162,
-      0.5716
+      0.4977,
+      0.5803
     ],
     "quelle": "werkzeuge/raeume/umzeichnen.py: hof/labor-1-winter objekt-s3",
     "schattenVersatz": [
       -2,
       -2
-    ],
-    "schatten": "hof/labor-1-winter-schatten"
-  },
-  "hof/labor-1-winter-schatten": {
-    "datei": "hof/labor-1-winter-schatten.webp",
-    "art": "schatten",
-    "breite": 309,
-    "hoehe": 392
+    ]
   },
   "hof/labor-2": {
     "datei": "hof/labor-2.webp",
     "art": "sprite",
-    "breite": 336,
-    "hoehe": 440,
+    "breite": 317,
+    "hoehe": 370,
     "fuss": [
-      0.5529,
-      0.9977
+      0.556,
+      0.9811
     ],
     "stand": [
-      0.253,
-      0.8065
+      0.2019,
+      0.8233
     ],
     "schwerpunkt": [
-      0.4804,
-      0.5278
+      0.4828,
+      0.5372
     ],
     "quelle": "werkzeuge/raeume/umzeichnen.py: hof/labor-2 objekt-s3",
     "schattenVersatz": [
       -3,
       4
-    ],
-    "schatten": "hof/labor-2-schatten"
+    ]
   },
-  "hof/labor-2-schatten": {
-    "datei": "hof/labor-2-schatten.webp",
-    "art": "schatten",
-    "breite": 345,
-    "hoehe": 447
+  "hof/labor-2-fruehling": {
+    "datei": "hof/labor-2-fruehling.webp",
+    "art": "sprite",
+    "breite": 311,
+    "hoehe": 365,
+    "fuss": [
+      0.5115,
+      0.9808
+    ],
+    "stand": [
+      0.1736,
+      0.8296
+    ],
+    "schwerpunkt": [
+      0.4737,
+      0.5418
+    ]
+  },
+  "hof/labor-2-herbst": {
+    "datei": "hof/labor-2-herbst.webp",
+    "art": "sprite",
+    "breite": 312,
+    "hoehe": 371,
+    "fuss": [
+      0.5173,
+      0.9757
+    ],
+    "stand": [
+      0.1859,
+      0.8237
+    ],
+    "schwerpunkt": [
+      0.4794,
+      0.5358
+    ]
   },
   "hof/labor-2-winter": {
     "datei": "hof/labor-2-winter.webp",
     "art": "sprite",
-    "breite": 337,
-    "hoehe": 440,
+    "breite": 299,
+    "hoehe": 351,
     "fuss": [
-      0.5519,
-      0.9977
+      0.6923,
+      0.9829
     ],
     "stand": [
-      0.2582,
-      0.8071
+      0.1572,
+      0.8763
     ],
     "schwerpunkt": [
-      0.4823,
-      0.5245
+      0.4699,
+      0.5262
     ],
     "quelle": "werkzeuge/raeume/umzeichnen.py: hof/labor-2-winter objekt-s3",
     "schattenVersatz": [
       -2,
       2
-    ],
-    "schatten": "hof/labor-2-winter-schatten"
-  },
-  "hof/labor-2-winter-schatten": {
-    "datei": "hof/labor-2-winter-schatten.webp",
-    "art": "schatten",
-    "breite": 346,
-    "hoehe": 449
+    ]
   },
   "hof/labor-3": {
     "datei": "hof/labor-3.webp",
     "art": "sprite",
-    "breite": 463,
-    "hoehe": 500,
+    "breite": 344,
+    "hoehe": 347,
     "fuss": [
-      0.5389,
-      0.998
+      0.5891,
+      0.9827
     ],
     "stand": [
-      0.3153,
-      0.7797
+      0.2471,
+      0.7994
     ],
     "schwerpunkt": [
-      0.5016,
-      0.5331
+      0.4956,
+      0.5347
     ],
     "quelle": "werkzeuge/raeume/umzeichnen.py: hof/labor-3 objekt-s6",
     "schattenVersatz": [
       -4,
       3
-    ],
-    "schatten": "hof/labor-3-schatten"
+    ]
   },
-  "hof/labor-3-schatten": {
-    "datei": "hof/labor-3-schatten.webp",
-    "art": "schatten",
-    "breite": 475,
-    "hoehe": 510
+  "hof/labor-3-fruehling": {
+    "datei": "hof/labor-3-fruehling.webp",
+    "art": "sprite",
+    "breite": 337,
+    "hoehe": 343,
+    "fuss": [
+      0.5831,
+      0.9854
+    ],
+    "stand": [
+      0.2344,
+      0.7953
+    ],
+    "schwerpunkt": [
+      0.4876,
+      0.5317
+    ]
+  },
+  "hof/labor-3-herbst": {
+    "datei": "hof/labor-3-herbst.webp",
+    "art": "sprite",
+    "breite": 346,
+    "hoehe": 348,
+    "fuss": [
+      0.5814,
+      0.9828
+    ],
+    "stand": [
+      0.2543,
+      0.7948
+    ],
+    "schwerpunkt": [
+      0.5004,
+      0.5355
+    ]
   },
   "hof/labor-3-winter": {
     "datei": "hof/labor-3-winter.webp",
     "art": "sprite",
-    "breite": 466,
-    "hoehe": 500,
+    "breite": 331,
+    "hoehe": 327,
     "fuss": [
-      0.5386,
-      0.998
+      0.6552,
+      0.9786
     ],
     "stand": [
-      0.3197,
-      0.7768
+      0.2719,
+      0.8369
     ],
     "schwerpunkt": [
-      0.5007,
-      0.5328
+      0.4913,
+      0.5246
     ],
     "quelle": "werkzeuge/raeume/umzeichnen.py: hof/labor-3-winter objekt-s6",
     "schattenVersatz": [
       -4,
       -2
-    ],
-    "schatten": "hof/labor-3-winter-schatten"
-  },
-  "hof/labor-3-winter-schatten": {
-    "datei": "hof/labor-3-winter-schatten.webp",
-    "art": "schatten",
-    "breite": 478,
-    "hoehe": 515
+    ]
   },
   "hof/stall-1": {
     "datei": "hof/stall-1.webp",
     "art": "sprite",
-    "breite": 430,
-    "hoehe": 374,
+    "breite": 317,
+    "hoehe": 280,
     "fuss": [
-      0.536,
-      1.0
+      0.5221,
+      0.9964
     ],
     "stand": [
-      0.3047,
-      0.7302
+      0.1009,
+      0.735
     ],
     "schwerpunkt": [
-      0.5219,
-      0.5327
+      0.5106,
+      0.547
     ],
     "quelle": "werkzeuge/raeume/insitu.py: hof-stall-1 s3",
     "schattenVersatz": [
       -5,
       -3
-    ],
-    "schatten": "hof/stall-1-schatten"
+    ]
   },
-  "hof/stall-1-schatten": {
-    "datei": "hof/stall-1-schatten.webp",
-    "art": "schatten",
-    "breite": 443,
-    "hoehe": 389
+  "hof/stall-1-fruehling": {
+    "datei": "hof/stall-1-fruehling.webp",
+    "art": "sprite",
+    "breite": 316,
+    "hoehe": 280,
+    "fuss": [
+      0.5206,
+      0.9964
+    ],
+    "stand": [
+      0.0981,
+      0.7342
+    ],
+    "schwerpunkt": [
+      0.5094,
+      0.5464
+    ]
+  },
+  "hof/stall-1-herbst": {
+    "datei": "hof/stall-1-herbst.webp",
+    "art": "sprite",
+    "breite": 317,
+    "hoehe": 281,
+    "fuss": [
+      0.5237,
+      0.9964
+    ],
+    "stand": [
+      0.1041,
+      0.7287
+    ],
+    "schwerpunkt": [
+      0.5117,
+      0.5454
+    ]
   },
   "hof/stall-1-winter": {
     "datei": "hof/stall-1-winter.webp",
     "art": "sprite",
-    "breite": 434,
-    "hoehe": 377,
+    "breite": 307,
+    "hoehe": 261,
     "fuss": [
-      0.538,
-      0.9973
+      0.614,
+      0.9923
     ],
     "stand": [
-      0.0829,
-      0.7281
+      0.329,
+      0.7655
     ],
     "schwerpunkt": [
-      0.5228,
-      0.5286
+      0.5087,
+      0.5379
     ],
     "quelle": "werkzeuge/raeume/insitu.py: hof-stall-1-winter s4",
     "schattenVersatz": [
       -5,
       -3
-    ],
-    "schatten": "hof/stall-1-winter-schatten"
-  },
-  "hof/stall-1-winter-schatten": {
-    "datei": "hof/stall-1-winter-schatten.webp",
-    "art": "schatten",
-    "breite": 448,
-    "hoehe": 396
+    ]
   },
   "hof/stall-2": {
     "datei": "hof/stall-2.webp",
     "art": "sprite",
-    "breite": 460,
-    "hoehe": 400,
+    "breite": 340,
+    "hoehe": 298,
     "fuss": [
-      0.6174,
+      0.5891,
       1.0
     ],
     "stand": [
-      0.2978,
-      0.7522
+      0.2853,
+      0.7382
     ],
     "schwerpunkt": [
-      0.5284,
-      0.5371
+      0.5234,
+      0.5466
     ],
     "quelle": "werkzeuge/raeume/insitu.py: hof-stall-2 s5",
     "schattenVersatz": [
       -4,
       -2
-    ],
-    "schatten": "hof/stall-2-schatten"
+    ]
   },
-  "hof/stall-2-schatten": {
-    "datei": "hof/stall-2-schatten.webp",
-    "art": "schatten",
-    "breite": 472,
-    "hoehe": 415
+  "hof/stall-2-fruehling": {
+    "datei": "hof/stall-2-fruehling.webp",
+    "art": "sprite",
+    "breite": 340,
+    "hoehe": 297,
+    "fuss": [
+      0.575,
+      0.9865
+    ],
+    "stand": [
+      0.2441,
+      0.7529
+    ],
+    "schwerpunkt": [
+      0.5235,
+      0.5444
+    ]
+  },
+  "hof/stall-2-herbst": {
+    "datei": "hof/stall-2-herbst.webp",
+    "art": "sprite",
+    "breite": 340,
+    "hoehe": 297,
+    "fuss": [
+      0.5891,
+      1.0
+    ],
+    "stand": [
+      0.2853,
+      0.7382
+    ],
+    "schwerpunkt": [
+      0.5241,
+      0.5453
+    ]
   },
   "hof/stall-2-winter": {
     "datei": "hof/stall-2-winter.webp",
     "art": "sprite",
-    "breite": 464,
-    "hoehe": 401,
+    "breite": 323,
+    "hoehe": 288,
     "fuss": [
-      0.6164,
-      1.0
+      0.6094,
+      0.9861
     ],
     "stand": [
-      0.306,
-      0.75
+      0.1641,
+      0.7585
     ],
     "schwerpunkt": [
-      0.5272,
-      0.5308
+      0.5137,
+      0.5316
     ],
     "quelle": "werkzeuge/raeume/insitu.py: hof-stall-2-winter s3",
     "schattenVersatz": [
       -5,
       -2
-    ],
-    "schatten": "hof/stall-2-winter-schatten"
-  },
-  "hof/stall-2-winter-schatten": {
-    "datei": "hof/stall-2-winter-schatten.webp",
-    "art": "schatten",
-    "breite": 478,
-    "hoehe": 416
+    ]
   },
   "hof/stall-3": {
     "datei": "hof/stall-3.webp",
     "art": "sprite",
-    "breite": 469,
-    "hoehe": 471,
+    "breite": 364,
+    "hoehe": 344,
     "fuss": [
-      0.468,
-      1.0
+      0.4757,
+      0.9942
     ],
     "stand": [
-      0.3582,
-      0.678
+      0.0769,
+      0.6841
     ],
     "schwerpunkt": [
-      0.5131,
-      0.5478
+      0.5117,
+      0.5653
     ],
     "quelle": "werkzeuge/raeume/insitu.py: hof-stall-3 s4",
     "schattenVersatz": [
       -5,
       -2
-    ],
-    "schatten": "hof/stall-3-schatten"
+    ]
   },
-  "hof/stall-3-schatten": {
-    "datei": "hof/stall-3-schatten.webp",
-    "art": "schatten",
-    "breite": 483,
-    "hoehe": 484
+  "hof/stall-3-fruehling": {
+    "datei": "hof/stall-3-fruehling.webp",
+    "art": "sprite",
+    "breite": 364,
+    "hoehe": 344,
+    "fuss": [
+      0.4849,
+      0.9971
+    ],
+    "stand": [
+      0.0549,
+      0.6813
+    ],
+    "schwerpunkt": [
+      0.5102,
+      0.5658
+    ]
+  },
+  "hof/stall-3-herbst": {
+    "datei": "hof/stall-3-herbst.webp",
+    "art": "sprite",
+    "breite": 364,
+    "hoehe": 346,
+    "fuss": [
+      0.4821,
+      0.9884
+    ],
+    "stand": [
+      0.0659,
+      0.6813
+    ],
+    "schwerpunkt": [
+      0.5115,
+      0.5598
+    ]
   },
   "hof/stall-3-winter": {
     "datei": "hof/stall-3-winter.webp",
     "art": "sprite",
-    "breite": 471,
-    "hoehe": 471,
+    "breite": 344,
+    "hoehe": 336,
     "fuss": [
-      0.4682,
-      1.0
+      0.4767,
+      0.9881
     ],
     "stand": [
-      0.3567,
-      0.6815
+      0.061,
+      0.6919
     ],
     "schwerpunkt": [
-      0.5131,
-      0.547
+      0.4928,
+      0.5624
     ],
     "quelle": "werkzeuge/raeume/insitu.py: hof-stall-3-winter s3",
     "schattenVersatz": [
       -6,
       -2
-    ],
-    "schatten": "hof/stall-3-winter-schatten"
-  },
-  "hof/stall-3-winter-schatten": {
-    "datei": "hof/stall-3-winter-schatten.webp",
-    "art": "schatten",
-    "breite": 486,
-    "hoehe": 484
+    ]
   },
   "kontor/abreisskalender": {
     "datei": "kontor/abreisskalender.webp",

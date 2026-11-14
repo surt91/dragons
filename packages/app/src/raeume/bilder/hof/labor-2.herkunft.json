@@ -1,51 +1,43 @@
 {
-  "art": "umgezeichnet",
+  "art": "bodenkontakt",
   "schluessel": "hof/labor-2",
-  "fassung": "objekt",
   "seed": 3,
-  "vorlage": "packages/app/src/raeume/bilder/hof/labor-2.webp",
-  "vorlage_blob": "38ef1cefa5bc94981826d4af49e92c32162cc19b",
-  "vorlage_aufgehellt": false,
-  "vorlage_groesse": [
-    336,
-    440
+  "prompt": "This picture shows a laboratory house standing on the summer meadow in a hand-coloured map-like landscape seen from above. Make it stand naturally in the landscape: grass grows up against its walls and hides the hard lower edge of the building, a light contact shadow in fine brown ink hatching lies on the ground right beside it, and a small patch of trodden earth lies in front of its door. Any separate flat ground plate or tile under the building disappears completely into the summer meadow, which continues right up to the walls. Keep the building itself, its shape, size, colours and place exactly unchanged, and keep everything else in the picture exactly unchanged. No people, no animals, no text. Same hand-coloured pen drawing: warm brown ink line work with fine hatching, transparent watercolour washes and cream paper left open for the lights; no opaque paint, no smooth digital shading, no white borders or white outlines around anything.",
+  "fenster_hintergrund": [
+    215,
+    0,
+    1388,
+    659
   ],
-  "arbeitsgroesse": [
-    1024,
-    1024
-  ],
-  "unterlage": [
-    150,
-    150,
-    150
+  "hintergrund": "hof/hof-sommer",
+  "vorlage": {
+    "quelle": "packages/app/src/raeume/bilder/hof/labor-2.webp",
+    "blob": "ec369929de9aae26f9ad42b825752959e48a0f2f",
+    "fuss": [
+      0.5529,
+      0.9977
+    ]
+  },
+  "lage": [
+    472,
+    385,
+    265
   ],
   "stil": "papier-federaquarell",
   "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
-  "werkzeug": "werkzeuge/raeume/umzeichnen.py",
-  "prompt": "Redraw this picture in a completely different technique. A flat paper cut-out for a 19th-century paper toy theatre, drawn as a hand-coloured pen drawing like a naturalist's study: firm, lively line work in warm brown ink with fine parallel hatching in the shadows, washed over with transparent watercolour in natural colours so that the ink lines show through everywhere, on cream paper that is left open for the lights; rooms and scenery are tinted in pale, restrained washes, no opaque paint and no smooth digital shading. It is cut cleanly along its drawn outline, without any white border, white outline or sticker edge. Completely flat, no three-dimensional modelling. Keep exactly the same object, outline, silhouette, viewpoint, details and proportions as in the picture, at exactly the same place and size, on the same plain background; only the technique changes.",
-  "dauer": 14.4,
-  "urteil": "ansehen (heller Saum? (Unterlage im Randband 7%))",
-  "stem": "objekt-s3",
+  "werkzeug": "werkzeuge/raeume/bodenkontakt.py",
   "messung": {
-    "kanten": {
-      "wiederkehr_3px": 0.864,
-      "zufall_3px": 0.202
+    "rest": {
+      "wiedergefunden": 0.981,
+      "versatz_median_px": 0.0,
+      "versatz_p90_px": 0.0,
+      "anteil_bis_3px": 0.963
     },
-    "stil": {
-      "helligkeit": 164.1,
-      "saettigung": 75.7,
-      "dunkel_anteil": 0.088
-    },
-    "silhouette": {
-      "unterlage_rgb": [
-        253,
-        251,
-        234
-      ],
-      "iou": 0.976,
-      "figur_ausserhalb": 0.0019,
-      "unterlage_im_randband": 0.0733
-    }
+    "massstab": 0.9999,
+    "deckung_gebaeude": 0.997,
+    "ausserhalb_gebaeude": 0.168
   },
-  "geliefert": "2026-11-13 22:50"
+  "dauer": 0,
+  "geliefert": "2026-11-14 17:20",
+  "stem": "s3"
 }

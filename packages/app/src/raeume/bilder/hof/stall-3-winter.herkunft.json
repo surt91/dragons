@@ -1,102 +1,43 @@
 {
-  "art": "insitu",
-  "auftrag": "hof-stall-3-winter",
-  "seed": 3,
-  "prompt": "Change only the stable building in this picture: it is now winter: thick snow lies on its roof and on the ledges, icicles hang from the eaves; the ground stays as it is. Keep its shape, size and position and everything else in the picture exactly unchanged; no shadows are added. Same hand-coloured pen drawing: warm brown ink line work with fine hatching, transparent watercolour washes and cream paper left open for the lights; no opaque paint, no smooth digital shading, no white borders or white outlines around anything.",
-  "referenzen": [
-    "insitu:hof-stall-3:s4 (gerichtetes Fenster)"
+  "art": "bodenkontakt",
+  "schluessel": "hof/stall-3-winter",
+  "seed": 4,
+  "prompt": "This picture shows a dragon stable standing on the snow-covered meadow in a hand-coloured map-like landscape seen from above. Make it stand naturally in the landscape: snow grows up against its walls and hides the hard lower edge of the building, a light contact shadow in fine brown ink hatching lies on the ground right beside it, and a small patch of trodden snow lies in front of its door. Any separate flat ground plate or tile under the building disappears completely into the snow-covered meadow, which continues right up to the walls. Keep the building itself, its shape, size, colours and place exactly unchanged, and keep everything else in the picture exactly unchanged. No people, no animals, no text. Same hand-coloured pen drawing: warm brown ink line work with fine hatching, transparent watercolour washes and cream paper left open for the lights; no opaque paint, no smooth digital shading, no white borders or white outlines around anything.",
+  "fenster_hintergrund": [
+    850,
+    208,
+    1907,
+    802
   ],
-  "hintergrund": "hof/hof-sommer",
-  "hintergrund_blob": "30acae4b141f312967e717901c6fd8f3cd0c57e2",
-  "rahmen": [
-    815,
-    293,
-    1245,
-    613
-  ],
-  "fenster": [
-    497,
-    153,
-    1.5
+  "hintergrund": "hof/hof-winter",
+  "vorlage": {
+    "quelle": "packages/app/src/raeume/bilder/hof/stall-3-winter.webp",
+    "blob": "8989916b91e8080d661c02481a05011f9ea21133",
+    "fuss": [
+      0.4682,
+      1.0
+    ]
+  },
+  "lage": [
+    1025,
+    646,
+    313
   ],
   "stil": "papier-federaquarell",
   "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
-  "werkzeug": "werkzeuge/raeume/insitu.py",
-  "dauer": 10.2,
-  "freistellen": {
-    "prompt": "Keep the snowy stable building exactly as it is, with all its parts and colours. Paint everything else in the picture – the background, the walls, the floor and everything around it – in one flat, uniform pure green colour (#00FF00) without any texture, lines or shading. Nothing else changes.",
-    "seed": 3,
-    "ausschnitt": [
-      74,
-      42,
-      1525,
-      858
-    ]
-  },
-  "registrierung": {
-    "massstab": 1.0,
-    "dx": 0,
-    "dy": 0,
-    "korrelation": 0.89
-  },
-  "urteil": "ok",
-  "bbox_buehne": [
-    879.0,
-    291.7,
-    1193.0,
-    605.7
-  ],
-  "zoom": 1.5,
-  "guete": 10.43,
-  "stem": "hof-stall-3-winter:s3",
+  "werkzeug": "werkzeuge/raeume/bodenkontakt.py",
   "messung": {
-    "rechteck": [
-      157,
-      46,
-      1600,
-      834
-    ],
-    "drift_ring": 10.43,
-    "drift_global": 20.24,
-    "registrierung": {
-      "massstab": 1.0,
-      "dx": 0,
-      "dy": 0,
-      "korrelation": 0.829
+    "rest": {
+      "wiedergefunden": 1.0,
+      "versatz_median_px": 0.0,
+      "versatz_p90_px": 1.0,
+      "anteil_bis_3px": 1.0
     },
-    "flaeche_geraet": 62796,
-    "soll_flaeche": 170280,
-    "flaeche_objekt": 161235,
-    "flaeche_umfeld": 121935,
-    "randberuehrung": 0.0,
-    "hintergrund_anteil": 0.078,
-    "unten": 678,
-    "oben": 232,
-    "mitte_x": 792,
-    "hoehe": 515,
-    "breite": 706,
-    "fuss_abstand": -8,
-    "mitte_abstand": -8,
-    "ok": true,
-    "schatten_bbox": [
-      590,
-      233,
-      1048,
-      687
-    ],
-    "glanz_bbox": [
-      387,
-      158,
-      1111,
-      692
-    ],
-    "freistellen": {
-      "iou_differenzmaske": 0.686,
-      "versatz": [
-        8,
-        -4
-      ]
-    }
+    "massstab": 0.9981,
+    "deckung_gebaeude": 0.997,
+    "ausserhalb_gebaeude": 0.152
   },
-  "geliefert": "2026-11-14 14:42"
+  "dauer": 0,
+  "geliefert": "2026-11-14 17:20",
+  "stem": "s4"
 }

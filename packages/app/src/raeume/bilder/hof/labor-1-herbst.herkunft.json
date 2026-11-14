@@ -1,0 +1,43 @@
+{
+  "art": "bodenkontakt",
+  "schluessel": "hof/labor-1-herbst",
+  "seed": 4,
+  "prompt": "This picture shows a laboratory house standing on the autumn meadow in a hand-coloured map-like landscape seen from above. Make it stand naturally in the landscape: dry autumn grass grows up against its walls and hides the hard lower edge of the building, a light contact shadow in fine brown ink hatching lies on the ground right beside it, and a small patch of trodden earth lies in front of its door. Any separate flat ground plate or tile under the building disappears completely into the autumn meadow, which continues right up to the walls. Keep the building itself, its shape, size, colours and place exactly unchanged, and keep everything else in the picture exactly unchanged. No people, no animals, no text. Same hand-coloured pen drawing: warm brown ink line work with fine hatching, transparent watercolour washes and cream paper left open for the lights; no opaque paint, no smooth digital shading, no white borders or white outlines around anything.",
+  "fenster_hintergrund": [
+    345,
+    5,
+    1268,
+    524
+  ],
+  "hintergrund": "hof/hof-herbst",
+  "vorlage": {
+    "quelle": "packages/app/src/raeume/bilder/hof/labor-1.webp",
+    "blob": "434cc51a7fe2474e985b51c8c2f6a0eb16abb891",
+    "fuss": [
+      0.5452,
+      0.9921
+    ]
+  },
+  "lage": [
+    472,
+    385,
+    215
+  ],
+  "stil": "papier-federaquarell",
+  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+  "werkzeug": "werkzeuge/raeume/bodenkontakt.py",
+  "messung": {
+    "rest": {
+      "wiedergefunden": 0.954,
+      "versatz_median_px": 0.0,
+      "versatz_p90_px": 0.0,
+      "anteil_bis_3px": 0.954
+    },
+    "massstab": 0.9969,
+    "deckung_gebaeude": 0.999,
+    "ausserhalb_gebaeude": 0.237
+  },
+  "dauer": 0,
+  "geliefert": "2026-11-14 17:20",
+  "stem": "s4"
+}

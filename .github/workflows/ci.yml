@@ -19,11 +19,11 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
 
       # Node 24 (LTS): vitest 5 verlangt ^22.12 || ^24 || >=26, vite 8 ^20.19 || >=22.12,
       # und das Projekt führt TypeScript-Dateien direkt mit Node aus (Type-Stripping).
-      - uses: actions/setup-node@v6
+      - uses: actions/setup-node@v7
         with:
           node-version: 24
           cache: npm

@@ -217,6 +217,7 @@ Alle Befunde mit Einordnung, Abnahmekriterien und Konzepten: [Spieltest-Befunde]
 | Eine Animations-Bildfolge kostet neun Zeichenpläne und Renderdurchgänge je Drache | Darstellungs-Bericht | beobachten | bei vielen Drachen im Raum messen |
 | Die langen Arten sind länger geworden: Himmelsdrache Referenzlänge 597 statt 521 (Nahraum 897 px, knapp unter der Obergrenze von 900 px; Boxansicht 1282 px statt 1141), Lindwurm 511 statt 440 (Nahraum 786 px); die gestreckte Leibform des Himmelsdrachen stößt an die Kappung | Überarbeitung 2026-11-11 | beobachten | Boxansicht und Händlerhof im Spiel ansehen; Bildschirmfotos der App zeigen beide Arten noch in alter Form |
 | Schau-Minispiel wertet die Schwanzlänge (`minispiele/schau/logik.ts`): Der längere Schwanz des Himmelsdrachen (245 statt 220) hebt diesen Teilwert leicht | Überarbeitung 2026-11-11 | beobachten | beim nächsten Balancing der Schau mitprüfen |
+| Kiefergelenk (Eintrag „Kiefergelenk“ oben, Auftraggeber 2026-11-14): Spike an `kopf-kraeftig` zeigt den Kiefer als zusätzliches Glied am Kopf, in Ruhe deckungsgleich, Maulinneres per Inpainting; Rückfall „Maul offen“ als ganzes Bild geprüft | [Spike Kiefergelenk](../prototypen/spikes/kiefergelenk/README.md) | Entscheidung offen | Empfehlung Gelenk, Aufwand etwa 6–8 Tage; Probleme und Schätzung im README des Spikes |
 
 ## Technik und Pflege
 

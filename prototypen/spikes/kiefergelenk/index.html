@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Spike: Kiefergelenk</title>
+  <style>
+    :root { color-scheme: dark; }
+    body { margin: 0 auto; padding: 20px 28px 60px; max-width: 1160px; background: #1d1b19; color: #e9e3d8;
+           font: 15px/1.5 system-ui, sans-serif; }
+    body.nackt { padding: 0; max-width: none; }
+    body.nackt header, body.nackt .schalter, body.nackt #status, body.nackt footer { display: none; }
+    h1 { font-size: 24px; margin: 0 0 6px; }
+    p { margin: 4px 0 12px; max-width: 100ch; color: #cfc4b0; }
+    canvas { display: block; border-radius: 4px; }
+    .schalter { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px 18px; margin: 14px 0 6px; }
+    .schalter label { display: flex; flex-direction: column; gap: 3px; font-size: 13px; color: #b9ae9c; }
+    select, input[type=range] { font: inherit; }
+    #status { font-size: 13px; color: #b9ae9c; margin-top: 8px; }
+    footer { font-size: 13px; color: #b9ae9c; margin-top: 18px; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Spike: Kiefergelenk</h1>
+    <p>Der Glutdrache als Papierfigur des Pakets, der Kopf entlang der Maullinie in Oberkopf, Unterkiefer und Kehle
+      geteilt. Der Unterkiefer dreht sich als zusätzliches Glied um das Kiefergelenk, dahinter liegt das Maulinnere.</p>
+  </header>
+  <canvas id="buehne"></canvas>
+  <div id="status"></div>
+  <div class="schalter">
+    <label>Ablauf <select id="ablauf"></select></label>
+    <label>Kiefer 0–25° <input id="winkel" type="range" min="0" max="25" step="0.5"></label>
+    <label>Maulinneres <select id="innen"></select></label>
+    <label>Ansicht <select id="ansicht"></select></label>
+  </div>
+  <footer>Starten: <code>npx vite prototypen/spikes/kiefergelenk</code> im Projektwurzelverzeichnis. Vergleichsbogen:
+    <code>?bogen=vergleich</code>, beide Maulinneren: <code>?bogen=wege</code>. Der Spike liest
+    <code>packages/darstellung</code> und <code>packages/kern</code> nur.</footer>
+  <script type="module" src="./main.ts"></script>
+</body>
+</html>

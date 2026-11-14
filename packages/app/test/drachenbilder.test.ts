@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { EINFAERBUNG, halsAmUnterrand, tiefsterPunkt } from '../src/lib/drachenbilder.ts';
+import { halsAmUnterrand, tiefsterPunkt } from '../src/lib/drachenbilder.ts';
 import type { Alphamaske } from '../src/raeume/geometrie.ts';
 
 /** Maske aus Zeilen: '#' deckt, '.' ist frei. */
@@ -11,10 +11,6 @@ function maske(zeilen: string[]): Alphamaske {
 }
 
 describe('Drachenbilder', () => {
-  it('Drachen, Porträts, Eier und Boxtür sind auf Papier eingefärbt', () => {
-    expect(EINFAERBUNG).toBe('papier');
-  });
-
   it('tiefster Punkt: Mitte der deckenden Punkte in der untersten Zeile, in Bildpixeln', () => {
     // Kopf hängt rechts tiefer als der Hals (Fressen an der Boxtür): die Schnauze ist die tiefste Stelle
     const m = maske([

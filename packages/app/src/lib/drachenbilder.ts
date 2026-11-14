@@ -13,7 +13,7 @@
  */
 import type { Aussehen, EiAussehen, Pose } from '@drachen/kern';
 import {
-  type Bewegung, type DrachenRenderer, type Einfaerbung, type Figurhaltung, type Papierfigur, type RaumBild, type Rechteck,
+  type Bewegung, type DrachenRenderer, type Figurhaltung, type Papierfigur, type RaumBild, type Rechteck,
   SCHATTEN_LEICHT, bewegungsGrenzen, figurBild, gangWeite, loese, musterEintragen, papierfigurSchritte, posenFigur, skaliert, standStellung,
   standardRenderer, stellung, zeichenplan, zeichneFigur,
 } from '@drachen/darstellung';
@@ -33,12 +33,6 @@ export interface BildOptionen {
   /** Pixeldichte; Standard: Gerätedichte, höchstens 2. */
   dichte?: number;
 }
-
-/**
- * Einfärbung aller Drachen, Porträts, Eier und der Boxtür in der App: 'papier' – die Gen-Farbe liegt als Lasur über den
- * Teilen in kolorierter Federzeichnung (ADR 0015).
- */
-export const EINFAERBUNG: Einfaerbung = 'papier';
 
 export type Groesse = 'mini' | 'klein' | 'mittel' | 'gross' | 'buehne';
 
@@ -168,7 +162,6 @@ function zeichne(r: DrachenRenderer, aussehen: Aussehen, o: Required<BildOptione
     hoehe: o.hoehe * o.dichte,
     rand: o.rand * o.dichte,
     bodenschatten: o.bodenschatten,
-    einfaerbung: EINFAERBUNG,
   });
 }
 
@@ -275,9 +268,9 @@ const figuren = new Cache<Papierfigur>(48);
  */
 function figurHolen(kopie: Aussehen, haltung: Figurhaltung, aufloesung: number, vorrang: Vorrang): Promise<Papierfigur> {
   const a = Math.max(0.05, Math.round(aufloesung * 100) / 100);
-  return figuren.holen(`${haltung}|${a}|${EINFAERBUNG}|${stabilerSchluessel(kopie)}`, () =>
+  return figuren.holen(`${haltung}|${a}|${stabilerSchluessel(kopie)}`, () =>
     musterVorab(kopie, vorrang).then(() =>
-      planer.einreihen(vorrang, (r) => papierfigurSchritte(r, kopie, { haltung, aufloesung: a, einfaerbung: EINFAERBUNG }))));
+      planer.einreihen(vorrang, (r) => papierfigurSchritte(r, kopie, { haltung, aufloesung: a }))));
 }
 
 /** Abbildung Welt → Pixel eines Bildes mit Weltausschnitt `welt` und `massstab` Pixeln je Welt-Einheit. */
@@ -488,11 +481,11 @@ async function alsRaumBitmap(bild: RaumBild, boxtuer?: BoxtuerVariante): Promise
  */
 function boxtuerBild(r: DrachenRenderer, aussehen: Aussehen, o: RaumBildOptionen): RaumBild {
   const echt = r.bild(aussehen, {
-    pose: 'boxtuer', variante: o.boxtuer, massstab: o.massstab, dichte: o.dichte, rand: 2, einfaerbung: EINFAERBUNG,
+    pose: 'boxtuer', variante: o.boxtuer, massstab: o.massstab, dichte: o.dichte, rand: 2,
     ...(o.tuerHoehe !== undefined ? { tuerHoehe: o.tuerHoehe } : {}),
   });
   if (echt.tuerkante) return echt;
-  return r.bild(aussehen, { ausschnitt: 'portraet', pose: 'stehend', massstab: o.massstab, dichte: o.dichte, rand: 0, einfaerbung: EINFAERBUNG });
+  return r.bild(aussehen, { ausschnitt: 'portraet', pose: 'stehend', massstab: o.massstab, dichte: o.dichte, rand: 0 });
 }
 
 const raumBilder = new Cache<RaumBitmap>(160, (b) => URL.revokeObjectURL(b.url));
@@ -523,7 +516,7 @@ export function drachenRaumBild(aussehen: Aussehen, o: RaumBildOptionen): Promis
     }
     // Porträts stehen in Fenstern (Kopf im Steckbrief, in Listen) und vorn im Raum: Vorrang; die Boxtür gehört zum Raum
     return alsRaumBitmap(await einreihenMitMuster(o.portraet ? 'vorn' : 'hinten', kopie, (r) => (o.portraet
-      ? r.bild(kopie, { ausschnitt: 'portraet', passend: o.portraet, fest: true, dichte: o.dichte, rand: 0, einfaerbung: EINFAERBUNG })
+      ? r.bild(kopie, { ausschnitt: 'portraet', passend: o.portraet, fest: true, dichte: o.dichte, rand: 0 })
       : boxtuerBild(r, kopie, o))), o.boxtuer);
   });
 }
@@ -586,7 +579,7 @@ export function drachenRaumBildSofort(aussehen: Aussehen, o: RaumBildOptionen): 
 export function eiRaumBild(ei: EiAussehen, o: Omit<RaumBildOptionen, 'pose' | 'portraet'>, vorrang: Vorrang = 'hinten'): Promise<RaumBitmap> {
   const kopie = datenKopie(ei);
   return raumBilder.holen(raumSchluessel('ei', kopie, o), async () =>
-    alsRaumBitmap(await einreihen(vorrang, (r) => r.eiBild(kopie, { massstab: o.massstab, dichte: o.dichte, rand: 2, einfaerbung: EINFAERBUNG }))));
+    alsRaumBitmap(await einreihen(vorrang, (r) => r.eiBild(kopie, { massstab: o.massstab, dichte: o.dichte, rand: 2 }))));
 }
 
 export function eiRaumBildSofort(ei: EiAussehen, o: Omit<RaumBildOptionen, 'pose' | 'portraet'>): RaumBitmap | undefined {

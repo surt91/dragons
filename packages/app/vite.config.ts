@@ -4,7 +4,7 @@
  *
  * `base: './'`: relative Pfade, damit der Build ohne Server-Konfiguration auch in
  * einem Unterverzeichnis läuft. Die Navigation arbeitet deshalb mit Hash-Routen (`#/gestuet`).
- * Die gemalten Teile der Darstellung (`new URL(…, import.meta.url)`) übernimmt Vite als Assets.
+ * Die Teile der Darstellung (`assets/teile/`, `new URL(…, import.meta.url)`) übernimmt Vite als Assets.
  */
 import { fileURLToPath } from 'node:url';
 import { svelte } from '@sveltejs/vite-plugin-svelte';

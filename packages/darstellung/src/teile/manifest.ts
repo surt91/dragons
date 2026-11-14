@@ -5,11 +5,10 @@
  * 19 Drachen-Teile als kolorierbare Federzeichnung (`federaquarell`), das Ei aus dem Satz `federzeichnung`, beide
  * aus `prototypen/spikes/papierdrache/teile/` umgezeichnet. Sie sind deckungsgleich mit den gemalten Teilen
  * (gleiche Maße, Alpha bitgleich), deshalb gelten Maße und Metadaten aus `daten.generiert.ts` unverändert. Die
- * Herkunft (Vorlage, Prompt, Seed, Modell) steht je Teil in `assets/teile/<rolle>.json`. Gedacht für
- * `einfaerbung: 'papier'`; mit `'gemalt'` läuft der Renderer weiter, schattiert dann aber die Zeichnung.
+ * Herkunft (Vorlage, Prompt, Seed, Modell) steht je Teil in `assets/teile/<rolle>.json`.
  *
- * Die gemalten Teile von `werkzeuge/teile/teile_aufbereiten.py` liegen bis Arbeitspaket 7 unbenutzt in
- * `assets/teile-gemalt/` (Vorlage für `teile_umzeichnen.py`; laden über `DrachenRenderer.erzeugen(quellen)`).
+ * Die gemalten Teile von `werkzeuge/teile/teile_aufbereiten.py` in `assets/teile-gemalt/` sind nur noch die Vorlage
+ * für `teile_umzeichnen.py`; das Paket lädt sie nicht (eigene Teile: `DrachenRenderer.erzeugen(quellen)`).
  * Geladen wird über Vite-Asset-URLs. Koordinaten in den Metadaten sind normierte Bildkoordinaten (u nach rechts,
  * v nach unten).
  */

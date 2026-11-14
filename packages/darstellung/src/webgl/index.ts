@@ -7,5 +7,5 @@ export {
   bildRahmen, bildInhalt, bildDaten, weltZuBild, schattenGrenzen,
   type BildAusschnitt, type BildOptionen, type BildRahmen, type RaumBild,
 } from './bild.ts';
-export type { Einfaerbung, Material, Modus, SchuppenParameter } from './material.ts';
+export type { Material, Modus, SchuppenParameter } from './material.ts';
 export { seil, gitter, faecher, feld, linie, verbinde, netzGrenzen, leeresNetz, type Netz } from './netz.ts';

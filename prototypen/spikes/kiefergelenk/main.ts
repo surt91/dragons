@@ -56,7 +56,6 @@ const r = g.rahmen;
 /** Befehle im Fenster des Kopfteils zeichnen (gleiches Raster wie die Figur). */
 const fenster = (renderer: DrachenRenderer, bef: Befehl[]): HTMLCanvasElement => renderer.zeichnePlan({ ...g.plan, befehle: bef }, {
   breite: W, hoehe: H, massstab: PX, mitte: [r.minX + (tb.x + W / 2) / PX, r.maxY - (tb.y + H / 2) / PX], bodenschatten: false, rand: 0,
-  einfaerbung: 'papier',
 });
 const ohneAuge: Befehl = { ...kopfBefehl, material: { ...kopfBefehl.material, auge: undefined } };
 const stueck = {

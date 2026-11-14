@@ -9,7 +9,6 @@
 import type { Aussehen } from '@drachen/kern';
 import type { Rechteck } from '../geometrie/typen.ts';
 import type { Punkt } from '../geometrie/vektor.ts';
-import type { Einfaerbung } from '../webgl/material.ts';
 import type { RaumBild } from '../webgl/bild.ts';
 import type { Befehl } from '../webgl/plan.ts';
 import { type DrachenRenderer, standardRenderer } from '../webgl/renderer.ts';
@@ -39,8 +38,6 @@ export interface Papierfigur {
 export interface PapierfigurOptionen extends GliederOptionen {
   /** Pixel je Welt-Einheit in den Teilbildern (Standard 2,5). Für Räume: Maßstab · Pixeldichte. */
   aufloesung?: number;
-  /** Einfärbung der Teile (Standard 'papier'). */
-  einfaerbung?: Einfaerbung;
 }
 
 interface Fenster {
@@ -149,7 +146,6 @@ export function* papierfigurSchritte(
     const b = f.x1 - f.x0, h = f.y1 - f.y0;
     return renderer.zeichnePlan({ ...g.plan, befehle }, {
       breite: b, hoehe: h, massstab: s, mitte: [r.minX + (f.x0 + b / 2) / s, r.maxY - (f.y0 + h / 2) / s], bodenschatten: false, rand: 0,
-      einfaerbung: optionen.einfaerbung,
     });
   };
   const ebenen = new Map<string, { bild: HTMLCanvasElement; f: Fenster } | null>();

@@ -15,14 +15,6 @@ import type { Ausschnitt, TeilName, UV } from '../teile/manifest.ts';
  */
 export type Modus = 'normal' | 'schuppen' | 'glied' | 'feld';
 
-/**
- * Einfärbung der Teile beim Zeichnen (Option des Renderers, nicht des Materials – derselbe Zeichenplan lässt sich in
- * beiden Fassungen zeichnen):
- * - 'gemalt': Farbverlauf über der Graustufen-Malerei, weich schattiert (bisheriger Stil).
- * - 'papier': Aquarell-Lasur über der Federzeichnung, flach und mit harten Kanten (Papiertheater, ADR 0015).
- */
-export type Einfaerbung = 'gemalt' | 'papier';
-
 export interface SchuppenParameter {
   /** Erste verwendete Bildzeile (oberer Rand). */
   vStart: number;

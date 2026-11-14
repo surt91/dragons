@@ -123,8 +123,8 @@ def demo() -> list[str]:
     bilder = sorted(DEMO.glob("*.png"))
     if not bilder:
         return []
-    return ['<h2 id="demo">Demo der Darstellung</h2><p>Papier-Einfärbung wie im Spiel (<code>packages/darstellung/demo/</code>, '
-            "mit <code>?einfaerbung=gemalt</code> die alte Fassung).</p><div class=\"gitter breit\">"] + [
+    return ['<h2 id="demo">Demo der Darstellung</h2><p>Wie im Spiel (<code>packages/darstellung/demo/</code>).</p>'
+            '<div class="gitter breit">'] + [
         bild(f"demo/{p.name}", p.stem) for p in bilder] + ["</div>"]
 
 

@@ -9,7 +9,6 @@ import type { Pose } from '@drachen/kern';
 import type { BoxtuerVariante } from '../geometrie/haltung.ts';
 import type { Rechteck } from '../geometrie/typen.ts';
 import type { Punkt } from '../geometrie/vektor.ts';
-import type { Einfaerbung } from './material.ts';
 import { netzGrenzen } from './netz.ts';
 import type { Zeichenplan } from './plan.ts';
 
@@ -45,8 +44,6 @@ export interface BildOptionen {
   rand?: number;
   /** Bodenschatten mitzeichnen (Standard nein – Räume legen eigene Kontaktschatten an). */
   bodenschatten?: boolean;
-  /** Einfärbung (Standard 'papier'). */
-  einfaerbung?: Einfaerbung;
 }
 
 /** Ergebnis des Layouts: gezeigter Weltausschnitt und Bildgröße. */

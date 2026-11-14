@@ -1,8 +1,7 @@
 /**
  * Bildschirmfotos der Demo der Darstellung (packages/darstellung/demo/) nach packages/app/screenshots/demo/ (nur lokal,
  * Fotos werden nicht versioniert),
- * mit der Grafikkarte über CDP. Die Demo zeichnet in der Einfärbung `papier` (wie das Spiel); `EINFAERBUNG=gemalt`
- * nimmt die bisherige Fassung auf (Dateien dann mit `-gemalt`).
+ * mit der Grafikkarte über CDP. Die Demo zeichnet wie das Spiel (Papiertheater, ADR 0015).
  *
  *   node packages/app/werkzeuge/demo-aufnehmen.mjs [--nur <name,…>]
  *
@@ -20,7 +19,6 @@ const hier = dirname(fileURLToPath(import.meta.url));
 const wurzel = resolve(process.env.WURZEL ?? join(hier, '..', '..', '..'));
 const ziel = process.env.ZIEL ?? join(hier, '..', 'screenshots', 'demo');
 const port = Number(process.env.PORT ?? 4281);
-const einfaerbung = process.env.EINFAERBUNG === 'gemalt' ? 'gemalt' : 'papier';
 const argumente = process.argv.slice(2);
 const nur = argumente.includes('--nur') ? argumente[argumente.indexOf('--nur') + 1].split(',') : null;
 
@@ -61,7 +59,7 @@ try {
     if (nur && !nur.includes(name)) continue;
     const start = Date.now();
     await b.sende('Emulation.setDeviceMetricsOverride', { width: breite, height: 900, deviceScaleFactor: 1, mobile: false });
-    await b.gehe(`http://127.0.0.1:${port}/demo/${seite}&einfaerbung=${einfaerbung}`, 800);
+    await b.gehe(`http://127.0.0.1:${port}/demo/${seite}`, 800);
     let fertig = false;
     for (let i = 0; i < 240 && !fertig; i++) {
       fertig = await b.auswerten(`document.body.dataset.fertig === '1'`);
@@ -71,7 +69,7 @@ try {
     const hoehe = await b.auswerten(`Math.ceil(document.documentElement.scrollHeight)`);
     await b.sende('Emulation.setDeviceMetricsOverride', { width: breite, height: hoehe, deviceScaleFactor: 1, mobile: false });
     await warte(400);
-    const datei = join(ziel, `${name}${einfaerbung === 'gemalt' ? '-gemalt' : ''}.png`);
+    const datei = join(ziel, `${name}.png`);
     await b.foto(datei);
     const dauer = (Date.now() - start) / 1000;
     bericht.push({ name, seite, breite, hoehe, fertig, dauer });
@@ -87,4 +85,4 @@ try {
     server.kill();
   }
 }
-writeFileSync(join('/tmp', `demo-aufnahmen-${einfaerbung}.json`), JSON.stringify(bericht, null, 1));
+writeFileSync(join('/tmp', 'demo-aufnahmen.json'), JSON.stringify(bericht, null, 1));

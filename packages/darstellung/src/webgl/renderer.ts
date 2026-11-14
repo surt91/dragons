@@ -49,7 +49,7 @@ export interface RenderOptionen {
   variante?: BoxtuerVariante;
   /** Nur 'boxtuer': Höhe der Türkante über dem Boden (Welt-Einheiten). */
   tuerHoehe?: number;
-  /** Einfärbung (Standard 'gemalt'). */
+  /** Einfärbung (Standard 'papier', der Stil des Spiels). */
   einfaerbung?: Einfaerbung;
 }
 
@@ -264,7 +264,7 @@ export class DrachenRenderer {
    */
   private rendern(
     plan: Zeichenplan, welt: { minX: number; minY: number; maxX: number; maxY: number }, pxB: number, pxH: number, bodenschatten: boolean,
-    einfaerbung: Einfaerbung = 'gemalt',
+    einfaerbung: Einfaerbung = 'papier',
   ): void {
     const gl = this.gl;
     const breite = Math.max(1, Math.round(pxB)), hoehe = Math.max(1, Math.round(pxH));

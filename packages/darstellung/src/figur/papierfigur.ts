@@ -39,7 +39,7 @@ export interface Papierfigur {
 export interface PapierfigurOptionen extends GliederOptionen {
   /** Pixel je Welt-Einheit in den Teilbildern (Standard 2,5). Für Räume: Maßstab · Pixeldichte. */
   aufloesung?: number;
-  /** Einfärbung der Teile (Standard 'gemalt'). */
+  /** Einfärbung der Teile (Standard 'papier'). */
   einfaerbung?: Einfaerbung;
 }
 

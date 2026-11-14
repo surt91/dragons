@@ -45,7 +45,7 @@ export interface BildOptionen {
   rand?: number;
   /** Bodenschatten mitzeichnen (Standard nein – Räume legen eigene Kontaktschatten an). */
   bodenschatten?: boolean;
-  /** Einfärbung (Standard 'gemalt'). */
+  /** Einfärbung (Standard 'papier'). */
   einfaerbung?: Einfaerbung;
 }
 

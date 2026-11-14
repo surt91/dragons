@@ -218,7 +218,7 @@
         </dl>
         {#if info.lebensbuch.length}
           <ol class="lebensbuch klein">
-            {#each [...info.lebensbuch].reverse().slice(0, 4) as e, i (i)}<li><span class="wann">{datumText(e.woche).split(' · ')[0]}</span> {e.text}</li>{/each}
+            {#each [...info.lebensbuch].reverse().slice(0, 4) as e, i (i)}<li><span class="wann">{datumText(e.woche).split(' · ')[0]}</span> <span class="was">{e.text}</span></li>{/each}
           </ol>
         {/if}
         <div class="reihe">
@@ -457,6 +457,7 @@
     text-decoration: underline;
     cursor: var(--zeiger-benutzen);
   }
+  /* Datum | Text als zwei Spalten, Folgezeilen bündig mit dem Text */
   .lebensbuch {
     list-style: none;
     padding: 0;
@@ -464,8 +465,13 @@
     display: grid;
     gap: 0.2rem;
   }
+  .lebensbuch li {
+    display: grid;
+    grid-template-columns: 7rem minmax(0, 1fr);
+    column-gap: 0.5rem;
+    align-items: baseline;
+  }
   .wann {
     color: var(--tinte-leise);
-    margin-right: 0.3rem;
   }
 </style>

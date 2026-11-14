@@ -168,7 +168,7 @@
         <p class="leise">Noch keine Einträge.</p>
       {:else}
         <ol class="lebensbuch">
-          {#each [...info.lebensbuch].reverse() as e, i (i)}<li><span class="wann">{datumText(e.woche).split(' · ')[0]}</span> {e.text}</li>{/each}
+          {#each [...info.lebensbuch].reverse() as e, i (i)}<li><span class="wann">{datumText(e.woche).split(' · ')[0]}</span> <span class="was">{e.text}</span></li>{/each}
         </ol>
       {/if}
       {#if info.ergebnisse.length > 0}
@@ -232,20 +232,24 @@
     padding-top: 0.8rem;
     border-top: 1px solid rgb(110 80 40 / 0.3);
   }
+  /* Lebensbuch: zwei echte Spalten je Eintrag (Datum | Text), Folgezeilen bündig mit dem Text; im Buch läuft die
+     Liste von der linken auf die rechte Seite */
   .lebensbuch {
     list-style: none;
     padding: 0;
     margin: 0;
-    display: grid;
-    gap: 0.4rem;
-    columns: 2;
+    break-inside: auto;
   }
   .lebensbuch li {
+    display: grid;
+    grid-template-columns: 7.4rem minmax(0, 1fr);
+    column-gap: 0.6rem;
+    align-items: baseline;
+    padding: 0.2rem 0 0.26rem;
+    border-bottom: 1px solid var(--linie);
     break-inside: avoid;
   }
   .wann {
-    display: inline-block;
-    min-width: 9rem;
     color: var(--tinte-leise);
     font-size: var(--groesse-klein);
   }

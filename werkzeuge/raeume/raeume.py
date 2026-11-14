@@ -21,7 +21,7 @@ from bausteine import EXPORT  # noqa: E402
 from layout import BRUTHAUS_GEMESSEN, HAENDLERHOF_KOPPEL, MENSCH, STALL_FRONT_GEMESSEN, STALL_FRONT_MASSE, stall_front_anker  # noqa: E402
 
 WELT = {
-    "einheit": "Welteinheit (E) des Drachen-Renderers (rendereBild: massstab = Pixel je E)",
+    "einheit": "Welteinheit (E) des Drachen-Renderers (DrachenRenderer.bild: massstab = Pixel je E)",
     "e_je_meter": 200,
     "bezug": "erwachsener Glutdrache ≈ 600 E lang (Rumpf, Hals, Schwanz), Mensch ≈ 340 E, Tischhöhe ≈ 180 E",
 }

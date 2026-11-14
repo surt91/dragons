@@ -111,7 +111,7 @@ export function schattenGrenzen(plan: Zeichenplan): Rechteck | null {
   return r;
 }
 
-export function vereinige(a: Rechteck, b: Rechteck | null): Rechteck {
+function vereinige(a: Rechteck, b: Rechteck | null): Rechteck {
   if (!b) return a;
   return { minX: Math.min(a.minX, b.minX), minY: Math.min(a.minY, b.minY), maxX: Math.max(a.maxX, b.maxX), maxY: Math.max(a.maxY, b.maxY) };
 }

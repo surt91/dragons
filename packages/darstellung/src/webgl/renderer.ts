@@ -6,8 +6,7 @@
  *
  * Ein Renderer besitzt genau einen WebGL2-Kontext und kann beliebig viele Bilder nacheinander erzeugen:
  * - `zeichne` / `zeichneEi`: in ein Canvas fester Größe einpassen (wie bisher),
- * - `bild` / `eiBild`: Bitmap für Räume mit engem Zuschnitt, Maßstab und Bodenpunkt (siehe bild.ts),
- * - `animation`: Bildfolge einer bewegten Pose als Sprite-Blatt mit gemeinsamer Kamera (nichts springt).
+ * - `bild` / `eiBild`: Bitmap für Räume mit engem Zuschnitt, Maßstab und Bodenpunkt (siehe bild.ts).
  */
 import type { Aussehen, EiAussehen, Pose } from '@drachen/kern';
 import { eiMuster } from '../ei/muster.ts';
@@ -17,7 +16,7 @@ import { KOPF_NAMEN, KOPF_ZU, TEILE, TEIL_NAMEN, type KopfName, type TeilName, i
 import type { Rampe } from '../farbe.ts';
 import type { BoxtuerVariante } from '../geometrie/haltung.ts';
 import type { Punkt } from '../geometrie/vektor.ts';
-import { type BildOptionen, type BildRahmen, type RaumBild, bildDaten, bildInhalt, bildRahmen, vereinige, zuschneiden } from './bild.ts';
+import { type BildOptionen, type RaumBild, bildDaten, bildInhalt, bildRahmen, zuschneiden } from './bild.ts';
 import { FRAGMENT_SHADER, VERTEX_SHADER } from './shader.ts';
 import type { Material } from './material.ts';
 import { type Befehl, type Zeichenplan, zeichenplan } from './plan.ts';
@@ -49,46 +48,6 @@ export interface RenderOptionen {
   variante?: BoxtuerVariante;
   /** Nur 'boxtuer': Höhe der Türkante über dem Boden (Welt-Einheiten). */
   tuerHoehe?: number;
-}
-
-export interface AnimationsOptionen extends Omit<BildOptionen, 'phase' | 'ausschnitt' | 'fest'> {
-  /** Einzelbilder je Zyklus (Standard 8). */
-  bilder?: number;
-  /** Zusätzliches Gleitbild am Ende (Standard: bei 'fliegend' mit Flügeln). */
-  gleitbild?: boolean;
-}
-
-/**
- * Bildfolge einer bewegten Pose als Sprite-Blatt: alle Bilder nebeneinander, gleich groß und mit derselben
- * Kamera gerendert – Anker, Bodenpunkt und Maßstab gelten für jedes Bild.
- */
-export interface Animation extends Omit<RaumBild, 'canvas'> {
-  /** Sprite-Blatt (Gerätepixel): `anzahl` Bilder nebeneinander. */
-  blatt: HTMLCanvasElement;
-  pose: Pose;
-  /** Bilder im Zyklus (Phase i / bilder). */
-  bilder: number;
-  /** Alle Bilder im Blatt (Zyklus plus ggf. Gleitbild). */
-  anzahl: number;
-  /** Index des Gleitbilds oder null. */
-  gleitbild: number | null;
-  /** Phase je Bild (Gleitbild: null). */
-  phasen: (number | null)[];
-  /** Größe eines Bildes in Gerätepixeln. */
-  bildPixel: { breite: number; hoehe: number };
-}
-
-/** Gerätepixel-Rechteck von Bild `i` im Sprite-Blatt (für `drawImage`). */
-export function animationsBild(anim: Pick<Animation, 'bildPixel' | 'anzahl'>, i: number): readonly [x: number, y: number, w: number, h: number] {
-  const k = Math.max(0, Math.min(anim.anzahl - 1, Math.floor(i)));
-  return [k * anim.bildPixel.breite, 0, anim.bildPixel.breite, anim.bildPixel.hoehe];
-}
-
-/** Kanvas als PNG-Blob (z. B. für `URL.createObjectURL`). */
-export function bildAlsBlob(canvas: HTMLCanvasElement): Promise<Blob> {
-  return new Promise((ok, fehler) => {
-    canvas.toBlob((blob) => (blob ? ok(blob) : fehler(new Error('Bild konnte nicht erzeugt werden'))), 'image/png');
-  });
 }
 
 /** Eigene URLs für die Teile (z. B. außerhalb von Vite). */
@@ -386,68 +345,6 @@ export class DrachenRenderer {
     return this.planBild(eiPlan(ei), optionen);
   }
 
-  /**
-   * Bildfolge einer bewegten Pose ('fliegend', 'laufend') als Sprite-Blatt. Alle Bilder teilen Kamera und
-   * Zuschnitt, deshalb bleiben Anker und Bodenpunkt fest – nichts springt beim Abspielen.
-   */
-  animation(aussehen: Aussehen, optionen: AnimationsOptionen = {}): Animation {
-    const pose = optionen.pose ?? 'fliegend';
-    const n = Math.max(1, Math.min(64, Math.round(optionen.bilder ?? 8)));
-    const phasen: (number | null)[] = [];
-    const plaene: Zeichenplan[] = [];
-    for (let i = 0; i < n; i++) {
-      phasen.push(i / n);
-      plaene.push(zeichenplan(aussehen, { pose, phase: i / n }));
-    }
-    const mitGleitbild = optionen.gleitbild ?? (pose === 'fliegend' && aussehen.fluegel > 0.05);
-    if (mitGleitbild) {
-      phasen.push(null);
-      plaene.push(zeichenplan(aussehen, { pose, gleiten: true }));
-    }
-    const inhalt = plaene.map((p) => bildInhalt(p, optionen)).reduce((x, y) => vereinige(x, y));
-    let rahmen: BildRahmen = bildRahmen(inhalt, optionen);
-    const d = rahmen.dichte;
-    const pxB = Math.max(1, Math.round(rahmen.breite * d)), pxH = Math.max(1, Math.round(rahmen.hoehe * d));
-    // erst alle Bilder voll rendern, dann gemeinsam zuschneiden
-    const roh = document.createElement('canvas');
-    roh.width = pxB * plaene.length;
-    roh.height = pxH;
-    const rohCtx = roh.getContext('2d');
-    if (!rohCtx) throw new Error('2D-Kontext nicht verfügbar');
-    let bereich: [number, number, number, number] | null = null;
-    for (let i = 0; i < plaene.length; i++) {
-      this.rendern(plaene[i]!, rahmen.welt, pxB, pxH, optionen.bodenschatten ?? false);
-      const b = this.deckenderBereich();
-      if (b) bereich = bereich ? [Math.min(bereich[0], b[0]), Math.min(bereich[1], b[1]), Math.max(bereich[2], b[2]), Math.max(bereich[3], b[3])] : b;
-      rohCtx.drawImage(this.canvas, i * pxB, 0);
-    }
-    let quelle: [number, number, number, number] = [0, 0, pxB, pxH];
-    if (bereich) {
-      const [bx0, by0, bx1, by1] = bereich;
-      const rand = Math.round(Math.max(0, optionen.rand ?? 2) * d);
-      const x0 = Math.max(0, bx0 - rand), y0 = Math.max(0, by0 - rand);
-      const x1 = Math.min(pxB, bx1 + rand), y1 = Math.min(pxH, by1 + rand);
-      quelle = [x0, y0, x1 - x0, y1 - y0];
-      rahmen = zuschneiden(rahmen, x0 / d, y0 / d, x1 / d, y1 / d);
-    }
-    const blatt = document.createElement('canvas');
-    blatt.width = quelle[2] * plaene.length;
-    blatt.height = quelle[3];
-    const ctx = blatt.getContext('2d');
-    if (!ctx) throw new Error('2D-Kontext nicht verfügbar');
-    plaene.forEach((_, i) => ctx.drawImage(roh, i * pxB + quelle[0], quelle[1], quelle[2], quelle[3], i * quelle[2], 0, quelle[2], quelle[3]));
-    return {
-      ...bildDaten(plaene[0]!, rahmen),
-      blatt,
-      pose,
-      bilder: n,
-      anzahl: plaene.length,
-      gleitbild: mitGleitbild ? n : null,
-      phasen,
-      bildPixel: { breite: quelle[2], hoehe: quelle[3] },
-    };
-  }
-
   private befehl(b: Befehl, musterTex: WebGLTexture, zelle: number): void {
     const gl = this.gl, u = this.uni, m: Material = b.material, n = b.netz;
     const puffer: WebGLBuffer[] = [];
@@ -543,35 +440,4 @@ export function standardRenderer(): Promise<DrachenRenderer> {
     throw f;
   });
   return standard;
-}
-
-/**
- * Rendert einen Drachen. Zweites Argument: Ziel-Canvas oder Optionen.
- * Liefert das (2D-)Canvas mit dem fertigen Bild.
- */
-export async function rendere(aussehen: Aussehen, ziel?: HTMLCanvasElement | RenderOptionen): Promise<HTMLCanvasElement> {
-  const optionen: RenderOptionen = ziel instanceof HTMLCanvasElement ? { ziel } : (ziel ?? {});
-  const r = await standardRenderer();
-  return r.zeichne(aussehen, optionen);
-}
-
-/** Rendert ein Ei (eingepasst in ein Canvas), mit dem gemeinsamen Renderer. */
-export async function rendereEi(ei: EiAussehen, ziel?: HTMLCanvasElement | RenderOptionen): Promise<HTMLCanvasElement> {
-  const optionen: RenderOptionen = ziel instanceof HTMLCanvasElement ? { ziel } : (ziel ?? {});
-  return (await standardRenderer()).zeichneEi(ei, optionen);
-}
-
-/** Drache als Bitmap für Räume (gemeinsamer Renderer), siehe `DrachenRenderer.bild`. */
-export async function rendereBild(aussehen: Aussehen, optionen: BildOptionen = {}): Promise<RaumBild> {
-  return (await standardRenderer()).bild(aussehen, optionen);
-}
-
-/** Ei als Bitmap für Räume (gemeinsamer Renderer). */
-export async function rendereEiBild(ei: EiAussehen, optionen: BildOptionen = {}): Promise<RaumBild> {
-  return (await standardRenderer()).eiBild(ei, optionen);
-}
-
-/** Bildfolge einer bewegten Pose als Sprite-Blatt (gemeinsamer Renderer), siehe `DrachenRenderer.animation`. */
-export async function rendereAnimation(aussehen: Aussehen, optionen: AnimationsOptionen = {}): Promise<Animation> {
-  return (await standardRenderer()).animation(aussehen, optionen);
 }

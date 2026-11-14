@@ -8,7 +8,7 @@ entspricht dem Spike (spiel.js/stil.css) und ist die Referenz für die App:
 - Farbangleichung der Sprites, Prioritätsmasken (Hintergrund über Objekten, deren Fuß hinter der Maske liegt),
   Licht-Overlay und Vignette.
 Drachen kommen aus dem Renderer-Export des Spikes (assets/drachen, Maßstab 1,6 px/E), Eier sind Platzhalter
-(Ellipse in Schalenfarbe; im Spiel kommen sie aus rendereEiBild).
+(Ellipse in Schalenfarbe; im Spiel kommen sie aus DrachenRenderer.eiBild).
 
 Aufruf: python3 -I werkzeuge/raeume/probebild.py [szene …] [--debug]   → werkzeuge/raeume/probebilder/<szene>.jpg
 """

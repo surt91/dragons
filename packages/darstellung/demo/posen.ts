@@ -18,7 +18,8 @@ import {
   erzeugeNachkomme, erzeugeZufall,
 } from '@drachen/kern';
 import {
-  type Animation, BOXTUER_VARIANTEN, type BoxtuerVariante, DrachenRenderer, POSEN, type RaumBild, animationsBild, tuerHoehe,
+  BOXTUER_VARIANTEN, type BoxtuerVariante, DrachenRenderer, POSEN, type RaumBild, type Rechteck, bildDaten, bildInhalt, bildRahmen,
+  tuerHoehe, zeichenplan,
 } from '../src/index.ts';
 
 const ARTEN: { id: ArtId; name: string }[] = [
@@ -205,14 +206,27 @@ function animationsTafel(r: DrachenRenderer): void {
       : 'Ein Doppelschritt in 8 Bildern (Trab bzw. Wechselschritt); der Lindwurm schlängelt mit kurzer Beinarbeit.';
     const t = tafel(`Bildfolge „${POSE_NAME[pose]}“`, `${text} Alle Bilder teilen Kamera und Zuschnitt; Linie und Kreuz markieren den festen Anker.`);
     for (const art of arten) {
-      const anim: Animation = r.animation(REFERENZ_AUSSEHEN[art], { pose, bilder: 8, massstab: Number(param.get('massstab') ?? 0.42), dichte: DICHTE });
+      const a = REFERENZ_AUSSEHEN[art];
+      // 8 Phasen, bei Flügeln dazu das Gleitbild; alle mit derselben Kamera (Vereinigung der Grenzen)
+      const phasen: (number | null)[] = [0, 1, 2, 3, 4, 5, 6, 7].map((i) => i / 8);
+      if (pose === 'fliegend' && a.fluegel > 0.05) phasen.push(null);
+      const plaene = phasen.map((p) => zeichenplan(a, p === null ? { pose, gleiten: true } : { pose, phase: p }));
+      const inhalt = plaene.map((p) => bildInhalt(p)).reduce((x: Rechteck, y) => ({
+        minX: Math.min(x.minX, y.minX), minY: Math.min(x.minY, y.minY), maxX: Math.max(x.maxX, y.maxX), maxY: Math.max(x.maxY, y.maxY),
+      }));
+      const rahmen = bildRahmen(inhalt, { massstab: Number(param.get('massstab') ?? 0.42), dichte: DICHTE });
+      const d = rahmen.dichte, w = rahmen.welt;
       const spalten = Number(param.get('spalten') ?? 0);
-      const g = gitter(t, spalten > 0 ? `repeat(${spalten}, minmax(0, 1fr))` : `120px repeat(${anim.anzahl}, minmax(0, 1fr))`);
-      if (!spalten) g.append(Object.assign(document.createElement('div'), { className: 'zeilenkopf', textContent: ARTEN.find((a) => a.id === art)?.name ?? art }));
-      for (let i = 0; i < anim.anzahl; i++) {
-        const c = anzeige({ canvas: anim.blatt, breite: anim.breite, hoehe: anim.hoehe, dichte: anim.dichte, boden: anim.anker }, animationsBild(anim, i));
-        zelle(g, c, anim.phasen[i] === null ? 'Gleiten' : `Phase ${anim.phasen[i]!.toFixed(3)}`);
-      }
+      const g = gitter(t, spalten > 0 ? `repeat(${spalten}, minmax(0, 1fr))` : `120px repeat(${plaene.length}, minmax(0, 1fr))`);
+      if (!spalten) g.append(Object.assign(document.createElement('div'), { className: 'zeilenkopf', textContent: ARTEN.find((x) => x.id === art)?.name ?? art }));
+      plaene.forEach((plan, i) => {
+        const canvas = r.zeichnePlan(plan, {
+          breite: rahmen.breite * d, hoehe: rahmen.hoehe * d, massstab: rahmen.massstab * d,
+          mitte: [(w.minX + w.maxX) / 2, (w.minY + w.maxY) / 2], bodenschatten: false, rand: 0,
+        });
+        const c = anzeige({ canvas, breite: rahmen.breite, hoehe: rahmen.hoehe, dichte: d, boden: bildDaten(plan, rahmen).anker });
+        zelle(g, c, phasen[i] === null ? 'Gleiten' : `Phase ${phasen[i]!.toFixed(3)}`);
+      });
     }
   }
 }

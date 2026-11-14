@@ -1,6 +1,5 @@
 export {
-  DrachenRenderer, MUSTER_PAPIER, rendere, rendereEi, rendereBild, rendereEiBild, rendereAnimation, standardRenderer, animationsBild, bildAlsBlob,
-  type RenderOptionen, type TeileQuellen, type AnimationsOptionen, type Animation,
+  DrachenRenderer, MUSTER_PAPIER, standardRenderer, type RenderOptionen, type TeileQuellen,
 } from './renderer.ts';
 export { zeichenplan, KOPF_TEIL, type Befehl, type Zeichenplan, type PlanOptionen, type MusterQuelle } from './plan.ts';
 export {

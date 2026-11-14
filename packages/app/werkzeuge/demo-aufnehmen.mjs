@@ -1,5 +1,6 @@
 /**
- * Bildschirmfotos der Demo der Darstellung (packages/darstellung/demo/) nach packages/darstellung/demo/screenshots/,
+ * Bildschirmfotos der Demo der Darstellung (packages/darstellung/demo/) nach packages/app/screenshots/demo/ (nur lokal,
+ * Fotos werden nicht versioniert),
  * mit der Grafikkarte über CDP. Die Demo zeichnet in der Einfärbung `papier` (wie das Spiel); `EINFAERBUNG=gemalt`
  * nimmt die bisherige Fassung auf (Dateien dann mit `-gemalt`).
  *
@@ -17,7 +18,7 @@ import { starteBrowser } from './cdp.mjs';
 
 const hier = dirname(fileURLToPath(import.meta.url));
 const wurzel = resolve(process.env.WURZEL ?? join(hier, '..', '..', '..'));
-const ziel = process.env.ZIEL ?? join(hier, '..', '..', 'darstellung', 'demo', 'screenshots');
+const ziel = process.env.ZIEL ?? join(hier, '..', 'screenshots', 'demo');
 const port = Number(process.env.PORT ?? 4281);
 const einfaerbung = process.env.EINFAERBUNG === 'gemalt' ? 'gemalt' : 'papier';
 const argumente = process.argv.slice(2);

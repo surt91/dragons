@@ -23,7 +23,7 @@ from PIL import Image
 
 APP = Path(__file__).resolve().parents[1]
 FOTOS = APP / "screenshots"
-DEMO = APP.parent / "darstellung" / "demo" / "screenshots"
+DEMO = APP / "screenshots" / "demo"
 QUALITAET = 80
 
 JAHRESZEITEN = [("fruehling", "Frühling"), ("sommer", "Sommer"), ("herbst", "Herbst"), ("winter", "Winter")]
@@ -125,7 +125,7 @@ def demo() -> list[str]:
         return []
     return ['<h2 id="demo">Demo der Darstellung</h2><p>Papier-Einfärbung wie im Spiel (<code>packages/darstellung/demo/</code>, '
             "mit <code>?einfaerbung=gemalt</code> die alte Fassung).</p><div class=\"gitter breit\">"] + [
-        bild(f"../../darstellung/demo/screenshots/{p.name}", p.stem) for p in bilder] + ["</div>"]
+        bild(f"demo/{p.name}", p.stem) for p in bilder] + ["</div>"]
 
 
 def abnahme() -> list[str]:

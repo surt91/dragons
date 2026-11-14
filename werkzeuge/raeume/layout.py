@@ -297,13 +297,13 @@ def stadt_px_je_meter(y: float, st: dict = STADT_HAENDLER) -> float:
 # gemessen an den gewählten Bildern (Bühnenpixel, 2902 × 900) – dieselben Werte stehen in daten/bruthaus.ts
 BRUTHAUS_GEMESSEN = {
     1: {"bild": "bruthaus/bruthaus-panorama-1", "bord": (330, 416), "kiste": (122, 690, 538, 870),
-        "becken": (665, 505, 950, 632), "pult": (1455, 645, 1665, 872), "thermometer": 1080,
+        "becken": (665, 505, 950, 632), "pult": (1305, 650, 1515, 870), "thermometer": 1080,
         "nester": [(760, 800), (1110, 800)], "kinderstube": [(2120, 790, 0.92)]},
     2: {"bild": "bruthaus/bruthaus-panorama-2", "bord": (315, 415), "kiste": (122, 705, 505, 870),
-        "becken": (668, 505, 955, 628), "pult": (1458, 655, 1660, 872), "thermometer": 1160,
+        "becken": (668, 505, 955, 628), "pult": (1305, 655, 1505, 870), "thermometer": 1160,
         "nester": [(720, 790), (1060, 790), (890, 878), (1230, 878)], "kinderstube": [(2120, 790, 0.92)]},
     3: {"bild": "bruthaus/bruthaus-panorama-3", "bord": (324, 416), "kiste": (120, 678, 512, 842),
-        "becken": (680, 508, 965, 632), "pult": (1468, 655, 1665, 862), "thermometer": 1148,
+        "becken": (680, 508, 965, 632), "pult": (1305, 665, 1500, 860), "thermometer": 1148,
         "nester": [(640, 790), (930, 790), (1220, 790), (785, 880), (1075, 880), (1365, 880)],
         "kinderstube": [(2120, 790, 0.92), (2460, 870, 1.0)]},
 }

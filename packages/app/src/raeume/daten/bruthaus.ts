@@ -74,7 +74,7 @@ function ausstattung(e: Einrichtung): Variante['anker'] {
 const KINDERSTUBE_FLAECHE = [[1860, 60], [BRUTHAUS_BREITE, 60], [BRUTHAUS_BREITE, 878], [1700, 878], [1700, 760], [1860, 470]] as const;
 
 const STUFE_1: Einrichtung = {
-  bord: { x: 330, y: 416 }, kiste: [122, 690, 538, 870], becken: [665, 505, 950, 632], pult: [1455, 645, 1665, 872],
+  bord: { x: 330, y: 416 }, kiste: [122, 690, 538, 870], becken: [665, 505, 950, 632], pult: [1305, 650, 1515, 870],
   thermometer: 1080, kinderstube: KINDERSTUBE_FLAECHE,
 };
 
@@ -94,7 +94,7 @@ export const BRUTHAUS_1: Variante = {
 };
 
 const STUFE_2: Einrichtung = {
-  bord: { x: 315, y: 415 }, kiste: [122, 705, 505, 870], becken: [668, 505, 955, 628], pult: [1458, 655, 1660, 872],
+  bord: { x: 315, y: 415 }, kiste: [122, 705, 505, 870], becken: [668, 505, 955, 628], pult: [1305, 655, 1505, 870],
   thermometer: 1160, kinderstube: KINDERSTUBE_FLAECHE,
 };
 
@@ -116,7 +116,7 @@ export const BRUTHAUS_2: Variante = {
 };
 
 const STUFE_3: Einrichtung = {
-  bord: { x: 324, y: 416 }, kiste: [120, 678, 512, 842], becken: [680, 508, 965, 632], pult: [1468, 655, 1665, 862],
+  bord: { x: 324, y: 416 }, kiste: [120, 678, 512, 842], becken: [680, 508, 965, 632], pult: [1305, 665, 1500, 860],
   thermometer: 1148, kinderstube: KINDERSTUBE_FLAECHE,
 };
 

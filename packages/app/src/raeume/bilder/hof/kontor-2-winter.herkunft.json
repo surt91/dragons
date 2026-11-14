@@ -2,7 +2,7 @@
   "art": "bodenkontakt",
   "schluessel": "hof/kontor-2-winter",
   "seed": 4,
-  "prompt": "This picture shows a farmhouse standing on the snow-covered meadow in a hand-coloured map-like landscape seen from above. Make it stand naturally in the landscape: snow grows up against its walls and hides the hard lower edge of the building, a light contact shadow in fine brown ink hatching lies on the ground right beside it, and a small patch of trodden snow lies in front of its door. Any separate flat ground plate or tile under the building disappears completely into the snow-covered meadow, which continues right up to the walls. Keep the building itself, its shape, size, colours and place exactly unchanged, and keep everything else in the picture exactly unchanged. No people, no animals, no text. Same hand-coloured pen drawing: warm brown ink line work with fine hatching, transparent watercolour washes and cream paper left open for the lights; no opaque paint, no smooth digital shading, no white borders or white outlines around anything.",
+  "prompt": "This picture shows a farmhouse standing on the snow-covered meadow in a hand-coloured map-like landscape seen from above. Make it stand naturally and tidily in the landscape: smooth, even snow in the same colour as the surrounding meadow reaches right up to its walls, and only a very thin fringe of short blades just breaks the hard lower edge of the walls; a light contact shadow in fine brown ink hatching lies on the ground right beside it, and a small patch of trodden snow lies in front of its door. No tall grass, no tufts, no weeds, no bushes, no dark or brown ring around the building. Any separate flat ground plate or tile under the building disappears completely into the snow-covered meadow. Keep the building itself, its shape, size, colours and place exactly unchanged, and keep everything else in the picture exactly unchanged. No people, no animals, no text. Same hand-coloured pen drawing: warm brown ink line work with fine hatching, transparent watercolour washes and cream paper left open for the lights; no opaque paint, no smooth digital shading, no white borders or white outlines around anything.",
   "fenster_hintergrund": [
     457,
     244,
@@ -28,16 +28,16 @@
   "werkzeug": "werkzeuge/raeume/bodenkontakt.py",
   "messung": {
     "rest": {
-      "wiedergefunden": 0.991,
+      "wiedergefunden": 1.0,
       "versatz_median_px": 0.0,
       "versatz_p90_px": 1.0,
-      "anteil_bis_3px": 0.935
+      "anteil_bis_3px": 1.0
     },
-    "massstab": 1.0017,
-    "deckung_gebaeude": 0.881,
-    "ausserhalb_gebaeude": 0.061
+    "massstab": 1.0021,
+    "deckung_gebaeude": 0.905,
+    "ausserhalb_gebaeude": 0.049
   },
-  "dauer": 0,
-  "geliefert": "2026-11-14 17:20",
+  "dauer": 6.4,
+  "geliefert": "2026-11-14 22:08",
   "stem": "s4"
 }

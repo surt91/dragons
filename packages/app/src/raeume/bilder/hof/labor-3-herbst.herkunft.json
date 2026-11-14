@@ -2,7 +2,7 @@
   "art": "bodenkontakt",
   "schluessel": "hof/labor-3-herbst",
   "seed": 3,
-  "prompt": "This picture shows a laboratory house standing on the autumn meadow in a hand-coloured map-like landscape seen from above. Make it stand naturally in the landscape: dry autumn grass grows up against its walls and hides the hard lower edge of the building, a light contact shadow in fine brown ink hatching lies on the ground right beside it, and a small patch of trodden earth lies in front of its door. Any separate flat ground plate or tile under the building disappears completely into the autumn meadow, which continues right up to the walls. Keep the building itself, its shape, size, colours and place exactly unchanged, and keep everything else in the picture exactly unchanged. No people, no animals, no text. Same hand-coloured pen drawing: warm brown ink line work with fine hatching, transparent watercolour washes and cream paper left open for the lights; no opaque paint, no smooth digital shading, no white borders or white outlines around anything.",
+  "prompt": "This picture shows a laboratory house standing on the autumn meadow in a hand-coloured map-like landscape seen from above. Make it stand naturally and tidily in the landscape: short, neatly mown pale yellow-green lawn in the same colour as the surrounding meadow reaches right up to its walls, and only a very thin fringe of short blades just breaks the hard lower edge of the walls; a light contact shadow in fine brown ink hatching lies on the ground right beside it, and a small patch of trodden earth lies in front of its door. No tall grass, no tufts, no weeds, no bushes, no dark or brown ring around the building. Any separate flat ground plate or tile under the building disappears completely into the autumn meadow. Keep the building itself, its shape, size, colours and place exactly unchanged, and keep everything else in the picture exactly unchanged. No people, no animals, no text. Same hand-coloured pen drawing: warm brown ink line work with fine hatching, transparent watercolour washes and cream paper left open for the lights; no opaque paint, no smooth digital shading, no white borders or white outlines around anything.",
   "fenster_hintergrund": [
     257,
     0,
@@ -28,16 +28,16 @@
   "werkzeug": "werkzeuge/raeume/bodenkontakt.py",
   "messung": {
     "rest": {
-      "wiedergefunden": 0.963,
+      "wiedergefunden": 0.981,
       "versatz_median_px": 0.0,
       "versatz_p90_px": 0.0,
-      "anteil_bis_3px": 0.963
+      "anteil_bis_3px": 0.981
     },
-    "massstab": 0.9971,
-    "deckung_gebaeude": 0.997,
-    "ausserhalb_gebaeude": 0.158
+    "massstab": 0.9969,
+    "deckung_gebaeude": 0.982,
+    "ausserhalb_gebaeude": 0.072
   },
   "dauer": 0,
-  "geliefert": "2026-11-14 17:20",
+  "geliefert": "2026-11-14 22:08",
   "stem": "s3"
 }

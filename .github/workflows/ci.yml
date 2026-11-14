@@ -5,10 +5,11 @@ on:
     branches: [main]
   pull_request:
 
-# Ältere Läufe desselben Zweigs bzw. derselben Pull-Request werden abgebrochen.
+# Ältere Läufe derselben Pull-Request werden abgebrochen. Läufe auf main laufen zu Ende,
+# damit eine begonnene Veröffentlichung nicht mitten im Schritt abbricht.
 concurrency:
   group: ci-${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions:
   contents: read
@@ -40,3 +41,34 @@ jobs:
 
       - name: Build der App
         run: npm run -w packages/app build
+
+      # Nur nach einem Push auf main und nur in einem öffentlichen Repo: den Build für GitHub Pages bereitlegen.
+      # (GitHub Pages gibt es für private Repos nur in bezahlten Tarifen; solange das Repo privat ist, entfällt der Schritt.)
+      - name: Build für GitHub Pages bereitlegen
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && !github.event.repository.private
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: packages/app/dist
+
+  # Veröffentlicht den geprüften Build auf GitHub Pages. Voraussetzung in den Repo-Einstellungen:
+  # Settings → Pages → Source: „GitHub Actions“.
+  veroeffentlichen:
+    name: GitHub Pages
+    needs: pruefen
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && !github.event.repository.private
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
+    # Immer nur eine Veröffentlichung zugleich.
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    steps:
+      - name: Auf GitHub Pages veröffentlichen
+        id: pages
+        uses: actions/deploy-pages@v5

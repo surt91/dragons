@@ -14,7 +14,13 @@
 4. Nachweis zum Spike-Fehler (Messstand-Ausschnitt übermalt das Ei der Schierlampe): beide Spike-Erzeugungen mit
    dem alten und dem neuen Ausschneiden → probebilder/nachweis-labor-messstand-schierlampe.jpg.
 
+5. Farbigkeit der Innenräume (`--farbigkeit`, Abnahmekriterium „Räume“ 8): mittlere Sättigung (HSV) jedes
+   Hintergrunds von Stall, Labor, Kontor, Bruthaus und Boxansicht, auf 160 × 90 verkleinert; sie liegt in der
+   gemeinsamen Spanne FARBIGKEIT. Ausnahmen mit Begründung in FARBIGKEIT_AUSNAHMEN. Endet mit Fehler, wenn ein Raum
+   ohne Ausnahme herausfällt.
+
 Aufruf: python3 -I werkzeuge/raeume/pruefen.py [szene …] [--nachweis]
+        python3 -I werkzeuge/raeume/pruefen.py --farbigkeit
 """
 
 from __future__ import annotations
@@ -32,6 +38,16 @@ from probebild import Export, schrift, zusammensetzen  # noqa: E402
 from probeszenen import VOLL  # noqa: E402
 
 GRENZE_HINTERGRUND = 0.03
+# Gemeinsame Spanne der Farbigkeit (2026-11-15, nach der Rückmeldung „Das Labor scheint viel weniger Farbe zu haben“):
+# gemessen an den Hintergründen von Kontor 1–3 (0,35–0,36) und Stall 1–3 (0,32–0,38), die der Auftraggeber als farbig
+# freigegeben hat; das blasse Labor lag vorher bei 0,23–0,26.
+FARBIGKEIT = (0.30, 0.42)
+FARBIGKEIT_RAEUME = ("stall/stall-", "labor/labor-", "kontor/kontor-", "bruthaus/bruthaus-", "box/box-")
+FARBIGKEIT_AUSNAHMEN: dict[str, str] = {
+    # Befund 2026-11-15: graue Bretter wie im alten Labor (Fassung a), nicht gewollt blass; Neuzeichnen mit Fassung
+    # „farbig“ ist dem Auftraggeber empfohlen, Entscheidung offen (design/beobachtungsliste.md)
+    "box/box-": "Entscheidung des Auftraggebers offen",
+}
 GRENZE_VERDECKUNG = 0.35
 
 
@@ -171,7 +187,32 @@ def nachweis(ex: Export) -> None:
     print(ziel)
 
 
+def saettigung(pfad: Path) -> float:
+    """Mittlere Sättigung (HSV, 0–1) des auf 160 × 90 verkleinerten Bilds – dieselbe Kennzahl wie an den Abschlussfotos."""
+    klein = Image.open(pfad).convert("RGB").resize((160, 90), Image.LANCZOS)
+    return float((np.asarray(klein.convert("HSV"), np.float32)[..., 1] / 255).mean())
+
+
+def farbigkeit() -> bool:
+    bilder = Path(__file__).resolve().parents[2] / "packages" / "app" / "src" / "raeume" / "bilder"
+    manifest = json.loads((bilder / "manifest.json").read_text())
+    ok = True
+    for k, e in sorted(manifest.items()):
+        if e.get("art") != "hintergrund" or e.get("platzhalter") or not k.startswith(FARBIGKEIT_RAEUME):
+            continue
+        s = saettigung(bilder / e["datei"])
+        drin = FARBIGKEIT[0] <= s <= FARBIGKEIT[1]
+        ausnahme = next((g for pr, g in FARBIGKEIT_AUSNAHMEN.items() if k.startswith(pr)), None)
+        urteil = "ok" if drin else (f"außerhalb, Ausnahme: {ausnahme}" if ausnahme else "AUSSERHALB")
+        ok &= drin or ausnahme is not None
+        print(f"{k:28s} Sättigung {s:.3f}  {urteil}")
+    print(f"Spanne {FARBIGKEIT[0]:.2f}–{FARBIGKEIT[1]:.2f}: {'alle Räume darin' if ok else 'Räume außerhalb'}")
+    return ok
+
+
 def main() -> None:
+    if "--farbigkeit" in sys.argv:
+        sys.exit(0 if farbigkeit() else 1)
     namen = [a for a in sys.argv[1:] if not a.startswith("--")] or list(VOLL)
     ex = Export()
     PROBEBILDER.mkdir(parents=True, exist_ok=True)

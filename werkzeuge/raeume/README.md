@@ -20,6 +20,7 @@ python3 -I werkzeuge/raeume/insitu.py erzeugen|ausschneiden   # Verfahren A für
 python3 -I werkzeuge/raeume/raeume.py                         # export/<raum>.json (+ Schatten-Ebenen)
 python3 -I werkzeuge/raeume/probebild.py [szene …]            # probebilder/<szene>.jpg
 python3 -I werkzeuge/raeume/pruefen.py [--nachweis]           # Pflicht: Worst Case + Überlappungsbericht
+python3 -I werkzeuge/raeume/pruefen.py --farbigkeit           # Pflicht nach jedem Raumbild: Sättigung in der gemeinsamen Spanne
 python3 -I werkzeuge/raeume/app_liefern.py --nur=praefix,…    # in die App: packages/app/src/raeume/bilder/ (nur mit --nur!)
 ```
 
@@ -77,12 +78,33 @@ python3 -I werkzeuge/raeume/umzeichnen.py liefern labor/labor-1=a-s4 hof/stall-2
 - **Urteil** (`richten.py`): `niete: …` bei Anteil dunkler Pixel ≥ 20 % (Original mit Flecken), Maßstab des Ausgleichs mehr als 3 % von 1 (verkleinert, verzogen), Rest nach dem Richten Median > 2 px oder < 70 % der Ausschnitte ≤ 3 px (Abnahmekriterium), Sprite-IoU < 0,96. Sonst `ansehen`, dazu Hinweise: Farbdrift > 25 (Jahreszeit, Farben), heller Saum bei Sprites. Nieten nicht nachbessern, anderen Seed nehmen. Ansehen bleibt Pflicht: Papierrand, Kulissenschatten, fremde Inhalte, Text, gemalte Figurenschatten.
 - **`liefern`** schreibt `<schlüssel>.webp` (Hintergrund q80, Sprite q86/Alpha q90) und `<schlüssel>.herkunft.json`, trägt `quelle` ins Manifest und ruft `packages/app/werkzeuge/raumbilder.py`. Raumdaten, Masken und Schatten-Ebenen (`-schatten.webp`) bleiben. Nieten liefert es nur mit `--trotzdem`; `--app=/tmp/ordner` liefert probeweise woanders hin (ohne Manifest). Danach `pruefen.py` und die Tests.
 - **Stall von vorn** (`stall/stall-*`, Fassung `dunkel`): Mit Fassung `a` wurden die dunklen Türöffnungen in 12 von 12 Seeds zu hellen, leeren Boxen – dahinter sähe man den Körper des Drachen nicht verschwinden. Fassung `dunkel` ist `a` mit dem Satz `DUNKLE_OEFFNUNGEN` (dicht schraffiert, gleichmäßig dunkel, nichts darin). Ausbeute 2026-11-13: Stall 1 7 von 12, Stall 2 7 von 12, Stall 3 2 von 8 (Seeds ab 3; Nieten fast nur „nicht deckungsgleich“). Weil die Öffnungen 20–25 % des Bildes sind, gilt der Anteil dunkler Pixel ≥ 20 % dort nur als Niete, wenn auch außerhalb der dunklen Flächen der Vorlage ≥ 4 % dunkel sind (`dunkel_ausserhalb`; Seed 1 = Original mit Flecken: 10 %, fleckig nachgeschärftes Labor 3: 5 %, gelieferte Ställe ≤ 2,5 %).
-- **Weitere Fassungen je Raum** (`FASSUNG_JE_PRAEFIX`): `filz` für `kontor/kontor-*` (die grüne Filztafel wurde mit `a` in 24 von 24 Seeds deckend), `ziegel` für `box/box-nest` (die roten Ziegelwände wurden mit `a` in 6 von 6 Seeds weiß). Muster: erst einen Satz Seeds mit `a` ansehen; was gewollt farbig oder dunkel bleiben muss und verloren geht, bekommt einen Satz vor „Keep exactly …“.
+- **Weitere Fassungen je Raum** (`FASSUNG_JE_PRAEFIX`): `filz` für `kontor/kontor-*` (die grüne Filztafel wurde mit `a` in 24 von 24 Seeds deckend), `ziegel` für `box/box-nest` (die roten Ziegelwände wurden mit `a` in 6 von 6 Seeds weiß), `farbig` für `labor/labor-*` (siehe unten). Muster: erst einen Satz Seeds mit `a` ansehen; was gewollt farbig oder dunkel bleiben muss und verloren geht, bekommt einen Satz vor „Keep exactly …“.
+- **Farbigkeit (2026-11-15):** Mit Fassung `a` wird ein heller Innenraum blass – der Satz „pale, restrained washes“ bleicht Holz zu Grau (Labor 0,23–0,26 mittlere Sättigung gegen 0,35 im Kontor; Kennzahl wie `pruefen.py --farbigkeit`). Fassung `farbig` benennt die Farben der Dinge (Holz honig- und kastanienbraun, Buchrücken, Messing, Glas), nicht die der Fenster und keinen Teppich („the rug in deep red“ legte in Labor 1 rote Läufer unter die Tische). Ergebnis Labor 1/2/3: 0,37/0,36/0,33. Danach immer `pruefen.py --farbigkeit`.
+- **Aufhellen:** `--hell` entsättigt die Vorlage zur Hälfte und mischt sie mit Papierweiß – das Modell übernimmt die halbe Farbe (so wurde Labor 1 grau). `--licht` mischt nur mit Papierweiß (Stem `<fassung>p-s<seed>`); für Innenräume `--licht` nehmen. Ausbeute Labor 1 mit `farbig --licht`: 2 von 8 deckungsgleich (Seeds 8, 10).
+- **Pseudo-Schrift flicken:** `umzeichnen.py flicken <schlüssel> <stem> x0,y0,x1,y1 …` ersetzt in den Rechtecken Striche durch das umgebende Papier (Kriterium „Räume“ 5, Skelett-Tafel im Labor) und schreibt `<stem>f` mit der Nachbearbeitung in der Herkunft; geliefert wird `<stem>f`.
 - **Übersicht liefern** schneidet den Fensterausblick des Kontors derselben Jahreszeit neu zu (`kontor/ausblick-<jahreszeit>`, Ausschnitt wie `app_liefern.AUSBLICK_AUSSCHNITT`), mit Herkunft.
 - **Ausbeute der Serie 2026-11-13** (Seeds ab 3, ohne Nieten): Labor 1 1 von 24 (nur mit `--hell`; ohne Aufhellung 0 von 18 deckungsgleich, 52–64 % ≤ 3 px), Labor 2 7 von 8, Labor 3 6 von 8, Kontor (`filz`) 14 von 18, Box 4 von 6, Nest (`ziegel`) 8 von 10, Wiese 2 von 6, Übersicht (`c`, Jahreszeitfarben) 23 von 24. Gleiche Seeds geben über die Jahreszeiten bzw. Stufen eines Raums ähnliche Linien – für Varianten denselben Seed bevorzugen.
 - **Flicken vor dem Umzeichnen** (Maßstabskorrektur, z. B. Stall 1 mit einer Lage Strohballen): die geflickte Vorlage als `vorlage.webp` (verlustfrei) ablegen, die unveränderte daneben, und in `vorlage.json` das Feld `geflickt` beschreiben; es wandert als `vorlage_geflickt` in die Herkunft jedes Ergebnisses. Gerichtet und gemessen wird dann gegen die geflickte Vorlage.
 - **Varianten** (Jahreszeiten, Ausbaustufen): jede einzeln aus ihrer eigenen Vorlage umzeichnen; sie wird auf sich selbst gerichtet.
 - **Nach dem Liefern** ist das App-Bild ersetzt; weitere Seeds nutzen die gesicherte Vorlage. Fehlt sie, bricht `erzeugen` ab und nennt den Git-Befehl, mit dem die alte Fassung zurückkommt.
+
+### Anbauen: ein Raum wird zum Panorama (Kontor, 2026-11-15)
+
+Rückmeldung des Auftraggebers: Der Bautisch war im Kontor zu klein. Das Kontor ist deshalb nach rechts zum Panorama verlängert, mit einem Bauwinkel (Wand mit angepinnten Plänen und Lampe, davor der Zeichentisch in Menschenmaß).
+
+```bash
+python3 -I werkzeuge/raeume/umzeichnen.py anbauen kontor/kontor-2 --seeds=3,4,5,6        # Modell malt den neuen Teil
+python3 -I werkzeuge/raeume/umzeichnen.py anbauen-bogen kontor/kontor-2                   # probebilder/anbauen-…jpg
+python3 -I werkzeuge/raeume/umzeichnen.py anbauen kontor/kontor-1 kontor/kontor-3 --von=kontor/kontor-2:s6   # gleicher neuer Teil
+python3 -I werkzeuge/raeume/umzeichnen.py liefern-anbau kontor/kontor-2=s6 kontor/kontor-1=von-s6 kontor/kontor-3=von-s6
+```
+
+- **Daten:** `ANBAU` in `umzeichnen.py` je Schlüssel-Präfix: `schnitt` (Kern-x, bis zu der das gelieferte Bild bleibt), `breite` (neue Kernbreite), Raum und Inhalt des neuen Teils. Grundlage ist das gelieferte, erweiterte Bild (`anbauen/<schlüssel>/basis.webp`, beim ersten Lauf gesichert).
+- **Verfahren:** linke Reserve und Kern bis `schnitt` auf eine Leinwand `RESERVE + breite`, rechts grau; das Modell malt weiter; das Ergebnis wird auf die Grundlage gerichtet und die Grundlage exakt eingesetzt (weiche Naht 40 px links von `schnitt`). Die rechte Seitenreserve geht verloren (dort knickte die Wand zur Seitenwand ab); die App kennt dafür `seitenreserve: { links: 344, rechts: 0 }`.
+- **Varianten:** Ausbaustufen bekommen mit `--von` denselben neuen Teil (kein Modelllauf); so steht ein Requisit im neuen Teil in allen Stufen gleich. Naht Kontor 1 und 3 gegen den Teil von Stufe 2: 12 bzw. 11 Grauwerte im Nahtstreifen, am Bild nicht zu sehen.
+- **Ausbeute 2026-11-15:** 4 von 4 deckungsgleich (Rest 0 px). Das Modell setzt die Ecke zur rechten Seitenwand früher als verlangt (bei x ≈ 2075 statt am Bildrand); die freie Seitenwand dahinter bleibt Platz für die spätere Tür zum Trophäenzimmer.
+- **Requisit im neuen Teil:** `insitu.py app-erzeugen kontor-bautisch` (Rahmen in Bildpixeln = Kern-x + 344), Zustand mit Plan als Bearbeitung; beide Zustände mit `app-gemeinsam kontor-bautisch-plan:s5 --vorn=kontor-bautisch:s3 --ab=300` auf eine Leinwand (gleiche Größe und gleicher Fuß, unter der Zeile 300 gilt die Basis – die Bearbeitung hatte ein Bein 9 px tiefer gezeichnet).
+- **Falle:** Die übrigen In-situ-Aufträge des Kontors (`kontor-post-*`, `kontor-zuchtbuch`, `kontor-trophaee-*`) nennen ihre Rahmen noch in Koordinaten des alten 1600-px-Bilds; seit der Seitenreserve (und jetzt dem Panorama) läge ihr Fenster daneben. Vor einem neuen Lauf auf Bildpixel umrechnen (+ 344).
 
 ### Neu aufbauen (Räume mit Maßstabsfehlern) und neue Bilder
 
@@ -151,7 +173,7 @@ Pixel je Welteinheit (E) des Drachen-Renderers, gemessen an gemalten Bezugsgrö�
 | Stall 1–3 (von vorn) | 1,36 (Drachenmaß; Drachen: Raumklasse `nah`) | Menschen ≈ 244 px (1,8 m), Türöffnung ≈ 4,3 m, Halbtür ≈ 1,6 m; 1598, 2498, 3802 px |
 | Händlerhof | 1,36 (Drachenmaß; Drachen: `nah`) | Rieke ≈ 244 px; an der Koppel ≈ 119 px/m: Scheunentor ≈ 4,8 m, Gatteröffnung ≈ 4,7 m, Zaun ≈ 2,5 m, Heu ≈ 2,5 m, Tränke ≈ 1 m (`layout.HAENDLERHOF_KOPPEL`, neu aufgebaut 2026-11-13); Panorama 2607 px |
 | Labor 1/2, 3 | 0,78, 0,60 | Tischhöhe (Hinterkante bis Boden) 220 bzw. 168 px; Figuren nach der Tischvorderkante 380–400 px |
-| Kontor | 0,78 | Wandtäfelung 0,9 m = 225 px |
+| Kontor | 0,78 | Wandtäfelung 0,9 m = 225 px; Panorama 2500 px (Bauwinkel rechts), Zeichentisch ≈ 364 px hoch an der Vorderkante |
 | Bruthaus | 1,5 (Drachenmaß; Schlüpflinge und Jungtiere: `brut`) | Panorama 2902 px mit Kinderstube (`layout.BRUTHAUS_PANORAMA`, neu aufgebaut 2026-11-13): Mensch vorn 260 px, Rückwand ≈ 98 px/m; Pult ≈ 1,3 m, Feuerbecken ≈ 1 m, Tor der Kinderstube ≈ 4,0 × 4,6 m |
 | Boxansicht | 1,3 (Drachen: `box`) | breite Box; Funkendrache ≈ 800 px |
 | Stadt | 0,33 | Panorama; Bank 1,8 m = 170 px, Menschen ≈ 165 px |

@@ -562,6 +562,8 @@ _LABOR = ("a bright laboratory room with plastered walls, two arched windows, lo
           "the back wall and a wooden plank floor")
 _KONTOR = ("a study in a farmhouse: plastered walls above wooden panelling, a wall map, a window, a big wooden "
            "writing desk in the middle, an open wooden cupboard with shelves on the right and a wooden floor")
+_KONTOR_BAUWINKEL = ("a study in a farmhouse: plastered walls above wooden panelling, an open wooden cupboard, a "
+                     "brass wall lamp and building plans pinned to the wall, and a wooden floor")
 _BOX = ("the inside of a big wooden stable box for a dragon: plank walls, a small window and a hay rack on the back "
         "wall, a shelf on the left wall and deep straw on the floor")
 _HOF = ("a hand-coloured map-like view of a green meadow seen from high above at an angle, with a winding dirt path, "
@@ -661,7 +663,7 @@ AUFTRAEGE: dict[str, dict] = {
          "short column and beside it an upright wooden measuring rod with a sliding brass arm.", "measuring stand"),
     )},
     # ---- Kontor (Stube, kontor-1): Liegendes liegt auf der Tischplatte (Vorderkante y ≈ 506), Trophäen im offenen
-    # Pokalschrank (Platz pokal-1: x 1383, Boden y 222), Bautisch rechts vorn (Anker x 1400, y 866)
+    # Pokalschrank (Platz pokal-1: x 1383, Boden y 222); Bautisch im Bauwinkel (siehe dort)
     "kontor-post-wenig": {"hg": "kontor/kontor-1", "rahmen": (540, 474, 660, 504), "zoom": 2, "raum": _KONTOR,
                           "was": "two letters lying on the desk", "kurz": "letters",
                           "desc": ("two sealed paper letters lying flat on the desk top, one slightly askew on the "
@@ -676,11 +678,17 @@ AUFTRAEGE: dict[str, dict] = {
                          "was": "a closed stud book lying on the desk", "kurz": "book",
                          "desc": ("a thick closed ledger bound in dark red leather with brass corners and a ribbon "
                                   "bookmark, lying flat on the desk top, its cover facing up." + KEIN_TEXT)},
-    "kontor-bautisch": {"hg": "kontor/kontor-1", "rahmen": (1282, 600, 1518, 866), "zoom": 1.5, "raum": _KONTOR,
-                        "was": "a drafting table", "kurz": "drafting table",
-                        "desc": ("a wooden architect's drafting table on four legs with a tilted board; on the board "
-                                 "lie sheets of building plans, a pair of compasses and a ruler; the table stands on "
-                                 "the floor in front of the cupboard." + KEIN_TEXT)},
+    # Bautisch im Bauwinkel des Kontor-Panoramas (2026-11-15, vorher klein vorn rechts vor dem Pokalschrank): Das
+    # Bild hat links 344 px Seitenreserve, Rahmen in Bildpixeln = Kern-x + 344. Menschenmaß: an der Vorderkante des
+    # Schreibtischs ≈ 400 px/m, der Zeichentisch (≈ 0,95 m, Brett schräg darüber) ist dort ≈ 380 px hoch.
+    "kontor-bautisch": {"hg": "kontor/kontor-2", "rahmen": (1934, 420, 2414, 800), "zoom": 1.5, "raum": _KONTOR_BAUWINKEL,
+                        "was": "a large drafting table", "kurz": "drafting table",
+                        "desc": ("a large, sturdy wooden architect's drafting table of oak standing on the floor in "
+                                 "front of the wall with the pinned-up plans: four strong legs joined by a foot rail, "
+                                 "a small drawer, and on top a wide drawing board tilted towards us; on the board lie "
+                                 "a big sheet with the pencil drawing of a building plan, a pair of brass compasses, "
+                                 "a set square and a long wooden ruler. It is as tall as a man's hip, as wide as the "
+                                 "red frame." + KEIN_TEXT)},
     "kontor-bautisch-plan": {"basis": "kontor-bautisch", "was": "drafting table", "kurz": "drafting table",
                              "wie": "a rolled-up building plan tied with a red ribbon now lies across the front of "
                                     "the tilted board."},

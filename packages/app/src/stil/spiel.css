@@ -964,8 +964,12 @@ button.schild {
   box-shadow: inset 0 0 0 1px rgb(60 40 20 / 0.5), inset 0 0 26px rgb(150 110 50 / 0.22);
 }
 .fenster.buch:has(.fenster-inhalt > .reiter:first-child) {
-  --register: 8.4rem;
+  --register: 3.7rem;
 }
+/* das Buch ist mindestens so hoch wie sein Register (kurze Seiten wie eine leere Ahnengalerie) */
+.fenster.buch:has(.fenster-inhalt > .reiter:first-child > button:nth-child(2)) { min-height: 12rem; }
+.fenster.buch:has(.fenster-inhalt > .reiter:first-child > button:nth-child(3)) { min-height: 15.2rem; }
+.fenster.buch:has(.fenster-inhalt > .reiter:first-child > button:nth-child(4)) { min-height: 18.4rem; }
 .fenster.buch:not(:has(.fenster-inhalt > .reiter:first-child)) {
   padding-right: var(--rand-aussen);
 }
@@ -1094,11 +1098,12 @@ button.schild {
   scrollbar-color: rgb(110 76 40 / 0.9) rgb(110 76 40 / 0.14);
 }
 
-/* Daumenregister wie im Lexikon: Jeder Abschnitt ist eine Griffmulde, ein halbrunder Ausschnitt aus dem Seitenrand.
-   In der Mulde liegt das Papier der Seiten darunter frei (etwas dunkler, mit Schatten an der Schnittkante), darauf
-   die Beschriftung. Die Mulden sind gestaffelt, spätere Abschnitte liegen tiefer im Block. Der gewählte Abschnitt
-   liegt aufgeschlagen obenauf: dort ist der Rand unversehrt, die Beschriftung steht in roter Tinte auf der Seite.
-   Auftraggeber: „Die gewählte hat dann einfach keinen Halbkreis, sondern unversehrtes Papier.“ */
+/* Daumenregister wie im Lexikon: Jeder Abschnitt ist eine kurze Griffmulde, ein halbrunder Ausschnitt aus dem
+   Seitenrand (Auftraggeber: „kürzer machen und ein Symbol statt Text“). In der Mulde liegt das Papier der Seiten
+   darunter frei (dunkler, mit Schatten an der Schnittkante), darauf das Symbol des Abschnitts. Die Mulden sind
+   gestaffelt, spätere greifen tiefer in den Block. Der gewählte Abschnitt liegt aufgeschlagen obenauf: unversehrter
+   Rand, das Symbol in roter Tinte. Der Name steht als aria-label, als Zettel beim Zeigen oder Fokussieren und in der
+   Statuszeile (Register.svelte); sichtbar als Überschrift im Kopf des Fensters. */
 .fenster.buch .fenster-inhalt > .reiter:first-child {
   position: absolute;
   right: 0;
@@ -1106,44 +1111,52 @@ button.schild {
   width: var(--register);
   display: flex;
   flex-direction: column;
-  align-items: stretch;
-  gap: 0.4rem;
+  align-items: flex-end;
+  gap: 0.5rem;
   margin: 0;
   padding: 0;
   border: 0;
   break-inside: auto;
 }
 .fenster.buch .fenster-inhalt > .reiter:first-child button {
-  --rand: 1.25rem;
+  --tiefe: 2.35rem;
   position: relative;
   display: flex;
   align-items: center;
-  min-height: 2.6rem;
-  margin: 0 0 0 var(--rand);
-  padding: 0.2rem 0.4rem 0.2rem 0.95rem;
+  justify-content: flex-start;
+  width: var(--tiefe);
+  min-height: 0;
+  height: 2.7rem;
+  margin: 0;
+  padding: 0 0 0 0.55rem;
   border: 1px solid rgb(110 78 40 / 0.6);
   border-right: 0;
-  border-radius: 1.3rem 0 0 1.3rem;
+  border-radius: 1.35rem 0 0 1.35rem;
   background: #e4d2ab var(--koernung);
   /* Schatten der Schnittkante: die obere Seite wirft ihn in die Mulde, unten fängt sich Licht an der Kante */
-  box-shadow: inset 8px 5px 7px -5px rgb(60 38 15 / 0.6), inset 0 -2px 2px -1px rgb(255 248 230 / 0.55);
+  box-shadow: inset 7px 4px 6px -4px rgb(60 38 15 / 0.6), inset 0 -2px 2px -1px rgb(255 248 230 / 0.55);
   color: var(--tinte);
-  font: 400 0.95rem/1.15 var(--schrift-titel);
-  text-align: left;
   transform: none;
   filter: none;
 }
 /* gestaffelte Tiefe: jede weitere Mulde greift tiefer in den Seitenblock */
-.fenster.buch .fenster-inhalt > .reiter:first-child button:nth-child(2) { --rand: 0.95rem; }
-.fenster.buch .fenster-inhalt > .reiter:first-child button:nth-child(3) { --rand: 0.65rem; }
-.fenster.buch .fenster-inhalt > .reiter:first-child button:nth-child(4) { --rand: 0.35rem; }
-.fenster.buch .fenster-inhalt > .reiter:first-child button:nth-child(n + 5) { --rand: 0.1rem; }
+.fenster.buch .fenster-inhalt > .reiter:first-child button:nth-child(2) { --tiefe: 2.6rem; }
+.fenster.buch .fenster-inhalt > .reiter:first-child button:nth-child(3) { --tiefe: 2.85rem; }
+.fenster.buch .fenster-inhalt > .reiter:first-child button:nth-child(n + 4) { --tiefe: 3.1rem; }
+.fenster.buch .fenster-inhalt > .reiter:first-child .register-name {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
 .fenster.buch .fenster-inhalt > .reiter:first-child button:hover {
   color: var(--rote-tinte);
   background-color: #eedfbd;
 }
 .fenster.buch .fenster-inhalt > .reiter:first-child button:active {
-  box-shadow: inset 9px 6px 9px -4px rgb(60 38 15 / 0.7);
+  box-shadow: inset 8px 5px 8px -4px rgb(60 38 15 / 0.7);
 }
 /* der aufgeschlagene Abschnitt: keine Mulde, unversehrtes Papier der obersten Seite */
 .fenster.buch .fenster-inhalt > .reiter:first-child button[aria-selected='true'] {
@@ -1151,11 +1164,31 @@ button.schild {
   background: none;
   box-shadow: none;
   color: var(--rote-tinte);
-  font-style: italic;
 }
 .fenster.buch .fenster-inhalt > .reiter:first-child button:focus-visible {
   outline: 3px solid var(--fokus);
   outline-offset: -3px;
+}
+/* Zettel mit dem Namen beim Zeigen und Fokussieren, links neben der Mulde */
+.fenster.buch .fenster-inhalt > .reiter:first-child button::after {
+  content: attr(data-name);
+  position: absolute;
+  right: calc(100% + 0.35rem);
+  top: 50%;
+  z-index: 3;
+  padding: 0.15rem 0.55rem 0.2rem;
+  border: 1px solid rgb(110 78 40 / 0.45);
+  background: #fbf3dc var(--koernung);
+  box-shadow: 1px 2px 4px rgb(40 25 10 / 0.3);
+  color: var(--tinte);
+  font: 400 var(--groesse-klein) / 1.2 var(--schrift-text);
+  white-space: nowrap;
+  transform: translateY(-50%) rotate(-1deg);
+  pointer-events: none;
+  visibility: hidden;
+}
+.fenster.buch .fenster-inhalt > .reiter:first-child button:is(:hover, :focus-visible)::after {
+  visibility: visible;
 }
 
 /* ---- kleine Bausteine in Fenstern */

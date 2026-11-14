@@ -7,6 +7,7 @@
   import Fenster from './Fenster.svelte';
   import Info from '../lib/komponenten/Info.svelte';
   import Piktogramm from '../lib/komponenten/Piktogramm.svelte';
+  import Register from '../lib/komponenten/Register.svelte';
   import { spiel } from '../lib/spiel.svelte.ts';
   import { oberflaeche } from '../lib/oberflaeche.svelte.ts';
   import { datumText, formatAnteil, genotypText, locusName } from '../lib/texte.ts';
@@ -18,6 +19,10 @@
 
   let { reiter: start = 'notizbuch', schliessen }: Props = $props();
   let reiter = $state<'notizbuch' | 'ahnen'>('notizbuch');
+  const REITER = [
+    { id: 'notizbuch', name: 'Zuchtnotizbuch', symbol: 'notizbuch' },
+    { id: 'ahnen', name: 'Ahnengalerie', symbol: 'ahnen' },
+  ] as const;
   $effect.pre(() => {
     reiter = start;
   });
@@ -34,10 +39,7 @@
 </script>
 
 <Fenster art="buch" breite="breit" titel={reiter === 'ahnen' ? 'Ahnengalerie' : 'Zuchtnotizbuch'} onschliessen={schliessen}>
-  <div class="reiter" role="tablist" aria-label="Bücher im Regal">
-    <button type="button" role="tab" aria-selected={reiter === 'notizbuch'} onclick={() => (reiter = 'notizbuch')}>Zuchtnotizbuch</button>
-    <button type="button" role="tab" aria-selected={reiter === 'ahnen'} onclick={() => (reiter = 'ahnen')}>Ahnengalerie</button>
-  </div>
+  <Register name="Bücher im Regal" eintraege={REITER} gewaehlt={reiter} onwaehle={(id) => (reiter = id)} />
   {#if reiter === 'notizbuch'}
     <h3 class="erste">Erschlossene Gene<Info von="zuchtnotizbuch" /></h3>
     {#if albino}<p class="klein"><Piktogramm name="haken" /> Das Lehrgen ist gelöst: Die Albino-Träger sind erkannt.</p>{/if}

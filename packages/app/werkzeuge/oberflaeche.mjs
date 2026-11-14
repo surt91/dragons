@@ -291,7 +291,8 @@ const PRUEFEN = `(() => {
     const w = document.createTreeWalker(k, NodeFilter.SHOW_TEXT);
     let n;
     while ((n = w.nextNode())) {
-      if (!n.data.trim() || !n.parentElement?.checkVisibility({ visibilityProperty: true }) || n.parentElement.closest('.unsichtbar')) continue;
+      // unsichtbare Namen (nur für Bildschirmleser) und das Daumenregister neben dem Körper zählen nicht
+      if (!n.data.trim() || !n.parentElement?.checkVisibility({ visibilityProperty: true }) || n.parentElement.closest('.unsichtbar, .fenster.buch .fenster-inhalt > .reiter:first-child')) continue;
       const r = document.createRange(); r.selectNodeContents(n);
       const z = [...r.getClientRects()].find((q) => { const unten = kanteBei(); const luft = Math.max(2, q.height / 8 + 1); return q.width > 1 && q.top < unten - luft && q.bottom > unten + luft; });
       if (z) { angeschnitten.push({ el: pfad(n.parentElement) + ' „' + n.data.trim().slice(0, 40) + '“', kante: Math.round(kanteBei()), zeile: Math.round(z.top) }); break; }
@@ -462,8 +463,10 @@ for (const [name, adresse, groesse = [1600, 900], optionen = {}] of FENSTER) {
     await warte(gross ? 1500 : 150);
     await b.auswerten(`document.fonts.ready.then(() => new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(() => ok(true)))))`);
     if (optionen.fokus) {
-      await b.auswerten(`document.querySelector(${JSON.stringify(optionen.fokus)})?.focus()`);
-      await warte(200);
+      // zeigen (Maus darüber) und fokussieren: Zettel mit dem Namen und Statuszeile
+      const r = await b.auswerten(`(() => { const e = document.querySelector(${JSON.stringify(optionen.fokus)}); e?.focus({ focusVisible: true }); const q = e?.getBoundingClientRect(); return q ? [q.left + q.width / 2, q.top + q.height / 2] : null; })()`);
+      if (r) await b.sende('Input.dispatchMouseEvent', { type: 'mouseMoved', x: r[0], y: r[1] });
+      await warte(300);
     }
     const datei = `${name}${gross ? '-gross' : ''}`;
     await b.foto(join(ziel, `${datei}.jpg`));

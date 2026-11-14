@@ -12,6 +12,7 @@
   import Fenster from './Fenster.svelte';
   import WertZeile from '../lib/komponenten/WertZeile.svelte';
   import Piktogramm from '../lib/komponenten/Piktogramm.svelte';
+  import Register from '../lib/komponenten/Register.svelte';
   import Aktionsknopf from '../lib/komponenten/Aktionsknopf.svelte';
   import Info from '../lib/komponenten/Info.svelte';
   import { spiel } from '../lib/spiel.svelte.ts';
@@ -47,8 +48,11 @@
   const WESEN = ['gelassenheit', 'mut', 'aggression', 'ehrgeiz', 'intelligenz'] as const;
   const ZUCHT = ['fruchtbarkeit', 'gelegegroesse', 'lebensdauer', 'brutpflege'] as const;
   const ATTR = [...LEISTUNGSATTRIBUTE, 'glanz', 'symmetrie'] as const;
-  const REITER: { id: SteckbriefReiter; name: string }[] = [
-    { id: 'steckbrief', name: 'Steckbrief' }, { id: 'lebensbuch', name: 'Lebensbuch' }, { id: 'gene', name: 'Gene' }, { id: 'abstammung', name: 'Abstammung' },
+  const REITER: { id: SteckbriefReiter; name: string; symbol: string }[] = [
+    { id: 'steckbrief', name: 'Steckbrief', symbol: 'steckbrief' },
+    { id: 'lebensbuch', name: 'Lebensbuch', symbol: 'buch' },
+    { id: 'gene', name: 'Gene', symbol: 'gene' },
+    { id: 'abstammung', name: 'Abstammung', symbol: 'stammbaum' },
   ];
   /** Woher die Werte stammen – ein Zustand in einem Satz. */
   const WERTQUELLE: Record<string, string> = { messung: 'Genau gemessen.', schaetzung: 'Geschätzt vom Talentspäher.', stufen: 'Grobe Stufen, ohne Messstand.' };
@@ -71,12 +75,8 @@
 </script>
 
 {#if info}
-  <Fenster art="buch" breite="breit" titel={info.name} untertitel="{info.art} · {geschlechtZeichen(info.geschlecht)} {geschlechtText(info.geschlecht)} · {phaseName(info.lebensphase)}, {alterText(info.alterWochen)}" onschliessen={schliessen}>
-    <div class="reiter" role="tablist" aria-label="Seiten des Steckbriefs">
-      {#each REITER as r (r.id)}
-        <button type="button" role="tab" aria-selected={reiter === r.id} onclick={() => (reiter = r.id)}>{r.name}</button>
-      {/each}
-    </div>
+  <Fenster art="buch" breite="breit" titel={info.name} untertitel="{REITER.find((r) => r.id === reiter)?.name} · {info.art} · {geschlechtZeichen(info.geschlecht)} {geschlechtText(info.geschlecht)} · {phaseName(info.lebensphase)}, {alterText(info.alterWochen)}" onschliessen={schliessen}>
+    <Register name="Seiten des Steckbriefs" eintraege={REITER} gewaehlt={reiter} onwaehle={(id) => (reiter = id)} />
 
     {#if reiter === 'steckbrief'}
       <div class="zwei-spalten">

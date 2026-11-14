@@ -8,51 +8,124 @@
 const GANZE = 'img, canvas, svg, select, input, textarea, button, .drachenbild, .abzeichen, .knopf';
 
 /**
- * Rückt die Kante über eine Einheit hinauf, wird erneut geprüft, bis keine Einheit sie mehr kreuzt (über die ganze
- * Breite, im Buch also über beide Seiten). `links`/`rechts` grenzen den Bereich auf Bildschirm-x ein.
+ * Sucht die tiefste Kante bei oder über `start`, die keine Einheit (Textzeile, Bild, Feld) schneidet – über die ganze
+ * Breite, im Buch also über beide Seiten zugleich. Gesucht wird unter den Oberkanten der Einheiten, nicht schrittweise,
+ * damit versetzte Zeilen zweier Spalten die Kante nicht Zeile um Zeile nach oben treiben.
  */
 export function schnittkante(koerper: HTMLElement, start: number, links = -Infinity, rechts = Infinity): number {
   // sehr hohe Einheiten (größer als die halbe Sicht) dürfen angeschnitten bleiben, sonst bliebe kaum etwas stehen
   const zuHoch = koerper.clientHeight / 2;
-  let kante = start;
+  const einheiten: { oben: number; unten: number }[] = [];
+  const nimm = (r: DOMRect, text = false): void => {
+    if (r.width < 1 || r.height < 1 || r.height > zuHoch || r.top >= start) return;
+    const mitte = (r.left + r.right) / 2;
+    if (mitte < links || mitte >= rechts) return;
+    // Schriftrechtecke tragen oben und unten Luft (Zeilenabstand der Schrift): ein Achtel darf die Kante streifen
+    const luft = text ? Math.max(0, r.height / 8 - 2) : 0;
+    einheiten.push({ oben: r.top + luft, unten: r.bottom - luft });
+  };
+  const besuche = (el: Element): void => {
+    const r = el.getBoundingClientRect();
+    const leer = r.width === 0 && r.height === 0;
+    // Teilbäume ganz unterhalb der Grenze überspringen (display: contents hat kein eigenes Rechteck)
+    if (!leer && (r.top >= start || r.right <= links || r.left >= rechts)) return;
+    if (el.matches(GANZE)) {
+      nimm(r);
+      return;
+    }
+    for (const kind of el.childNodes) {
+      if (kind.nodeType === Node.TEXT_NODE) {
+        if (!kind.textContent?.trim()) continue;
+        const bereich = document.createRange();
+        bereich.selectNodeContents(kind);
+        for (const z of bereich.getClientRects()) nimm(z, true);
+      } else if (kind instanceof Element) besuche(kind);
+    }
+  };
+  // der Körper selbst endet an der Grenze; geprüft wird sein Inhalt
+  for (const kind of koerper.children) besuche(kind);
 
-  for (let runde = 0; runde < 12; runde++) {
-    const grenze = kante;
-    const pruefe = (r: DOMRect): void => {
-      if (r.width < 1 || r.height < 1 || r.height > zuHoch) return;
-      const mitte = (r.left + r.right) / 2;
-      if (mitte < links || mitte >= rechts) return;
-      if (r.top < grenze - 1 && r.bottom > grenze + 1) kante = Math.min(kante, r.top);
-    };
-    const besuche = (el: Element): void => {
-      const r = el.getBoundingClientRect();
-      const leer = r.width === 0 && r.height === 0;
-      // Teilbäume, die die Grenze nicht berühren, überspringen (display: contents hat kein eigenes Rechteck)
-      if (!leer && (r.bottom <= grenze || r.top >= grenze || r.right <= links || r.left >= rechts)) return;
-      if (el.matches(GANZE)) {
-        pruefe(r);
-        return;
-      }
-      for (const kind of el.childNodes) {
-        if (kind.nodeType === Node.TEXT_NODE) {
-          if (!kind.textContent?.trim()) continue;
-          const bereich = document.createRange();
-          bereich.selectNodeContents(kind);
-          for (const z of bereich.getClientRects()) pruefe(z);
-        } else if (kind instanceof Element) besuche(kind);
-      }
-    };
-    // der Körper selbst endet an der Grenze; geprüft wird sein Inhalt
-    for (const kind of koerper.children) besuche(kind);
-    // eine Überschrift bleibt nicht allein über der Kante stehen: beginnt das Folgende erst darunter, geht sie mit
+  const frei = (y: number): boolean => !einheiten.some((e) => e.oben < y - 1 && e.unten > y + 1);
+  const kandidaten = [start, ...einheiten.map((e) => e.oben)].filter((y) => y <= start).sort((a, b) => b - a);
+  const tiefsteFreie = (bis: number): number => kandidaten.find((y) => y <= bis && frei(y)) ?? bis;
+  let kante = tiefsteFreie(start);
+  // eine Überschrift bleibt nicht allein über der Kante stehen: beginnt das Folgende erst darunter, geht sie mit
+  for (let runde = 0; runde < 4; runde++) {
+    let neu = kante;
     for (const h of koerper.querySelectorAll('h2, h3, h4')) {
       const r = h.getBoundingClientRect();
       const mitte = (r.left + r.right) / 2;
       if (r.height < 1 || mitte < links || mitte >= rechts || r.bottom > kante || r.top >= kante) continue;
       const folgt = h.nextElementSibling?.getBoundingClientRect();
-      if (!folgt || folgt.top >= kante - 1) kante = Math.min(kante, r.top);
+      if (!folgt || folgt.top >= kante - 1) neu = Math.min(neu, r.top);
     }
-    if (kante >= grenze) break;
+    if (neu >= kante) break;
+    kante = tiefsteFreie(neu);
   }
   return kante;
+}
+
+/** Zustand eines beobachteten Scrollbereichs (Fensterkörper oder einzeln scrollende Buchseite) */
+export interface Schnittzustand {
+  /** der Inhalt ist höher als der Bereich: Hinweis „weiter unten“ steht darunter */
+  readonly ueberlauf: boolean;
+  /** so viele Pixel endet der Bereich früher, damit keine Zeile halb zu sehen ist (als margin-bottom setzen) */
+  readonly rest: number;
+  readonly mehrOben: boolean;
+  readonly mehrUnten: boolean;
+}
+
+/** Höhe des Hinweises „weiter unten ▾“ (in spiel.css: .mehr-hinweis, 1.5rem) */
+function hinweisHoehe(): number {
+  return 1.5 * parseFloat(getComputedStyle(document.documentElement).fontSize);
+}
+
+/**
+ * Beobachtet einen Scrollbereich: Läuft sein Inhalt unten weiter, soll er über der ersten Zeile enden, die sonst halb
+ * angeschnitten wäre (`rest`), und darunter der Hinweis stehen. Beim Scrollen bleibt die Höhe stehen, damit nichts
+ * springt; neu gemessen wird bei Größenänderungen, neuen Inhalten, nachgeladenen Bildern und Schriften.
+ */
+export function schnittBeobachten(k: HTMLElement, melde: (z: Schnittzustand) => void): () => void {
+  let z: Schnittzustand = { ueberlauf: false, rest: 0, mehrOben: false, mehrUnten: false };
+  let geplant = 0;
+  let neuSchneiden = false;
+  const messen = (schneiden = true): void => {
+    neuSchneiden ||= schneiden;
+    if (geplant) return;
+    geplant = requestAnimationFrame(() => {
+      geplant = 0;
+      let { ueberlauf, rest } = z;
+      if (neuSchneiden) {
+        neuSchneiden = false;
+        // Höhe, die der Bereich ohne Schnitt und ohne Hinweis hätte
+        const voll = k.clientHeight + rest + (ueberlauf ? hinweisHoehe() : 0);
+        ueberlauf = k.scrollHeight > voll + 2;
+        rest = 0;
+        if (ueberlauf) {
+          const grenze = k.getBoundingClientRect().top + k.clientTop + voll - hinweisHoehe();
+          rest = Math.max(0, Math.round(grenze - schnittkante(k, grenze)));
+        }
+      }
+      z = { ueberlauf, rest, mehrOben: k.scrollTop > 2, mehrUnten: k.scrollTop + k.clientHeight < k.scrollHeight - 2 };
+      melde(z);
+    });
+  };
+  messen();
+  const beob = new ResizeObserver(() => messen());
+  beob.observe(k);
+  for (const kind of k.children) beob.observe(kind);
+  const mut = new MutationObserver(() => messen());
+  mut.observe(k, { childList: true, subtree: true });
+  const geladen = (): void => messen();
+  const gescrollt = (): void => messen(false);
+  k.addEventListener('load', geladen, true);
+  k.addEventListener('scroll', gescrollt, { passive: true });
+  void document.fonts?.ready.then(geladen);
+  return () => {
+    cancelAnimationFrame(geplant);
+    beob.disconnect();
+    mut.disconnect();
+    k.removeEventListener('load', geladen, true);
+    k.removeEventListener('scroll', gescrollt);
+  };
 }

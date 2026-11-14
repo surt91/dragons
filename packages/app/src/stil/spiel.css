@@ -1025,9 +1025,13 @@ button.schild {
 .fenster.buch .fenster-inhalt > * {
   break-inside: avoid;
 }
-/* lange Listen dürfen von der linken auf die rechte Seite laufen */
-.fenster.buch .fenster-inhalt > :is(ol, ul, .liste-schlicht) {
+/* lange Listen und Tabellen dürfen von der linken auf die rechte Seite laufen */
+.fenster.buch .fenster-inhalt > :is(ol, ul, .liste-schlicht, table) {
   break-inside: auto;
+}
+/* eine Tabellenzeile bricht nicht mitten durch */
+.fenster.buch .fenster-inhalt > table tr {
+  break-inside: avoid;
 }
 .fenster.buch .fenster-inhalt > :is(h3, h4) {
   break-after: avoid;
@@ -1046,6 +1050,48 @@ button.schild {
 .fenster.buch .fenster-fuss {
   padding-left: calc(50% + var(--steg));
   border-top: 0;
+}
+
+/* Seitenweise scrollendes Buch (Paarungsbuch): Der Körper scrollt nicht, jede Seite hat ihre eigene Höhe und scrollt
+   für sich (Buchseite.svelte), damit eine kurze Seite nicht von der langen gegenüber abhängt */
+.fenster.buch.seitenweise .fenster-koerper {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.fenster.buch.seitenweise .fenster-inhalt {
+  column-count: auto;
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.fenster.buch.seitenweise .fenster-inhalt > .seiten {
+  flex: 1 1 auto;
+  min-height: 0;
+  grid-template-rows: minmax(0, 1fr);
+}
+.buchseite {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+.buchseite-fluss {
+  flex: 0 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+  scrollbar-width: thin;
+  scrollbar-color: rgb(110 76 40 / 0.65) rgb(110 76 40 / 0.08);
+  /* Platz für Fokusringe an der Kante; der negative Außenabstand hält den Text bündig */
+  margin-inline: -0.35rem;
+  padding: 0 0.35rem 0.2rem;
+}
+.buchseite-fluss.mehr-unten,
+.buchseite-fluss.mehr-oben {
+  scrollbar-color: rgb(110 76 40 / 0.9) rgb(110 76 40 / 0.14);
 }
 
 /* Daumenregister wie im Lexikon: Jeder Abschnitt ist eine Griffmulde, ein halbrunder Ausschnitt aus dem Seitenrand.

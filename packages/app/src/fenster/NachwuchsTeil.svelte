@@ -56,6 +56,17 @@
     gap: 0.6rem;
     justify-content: center;
   }
+  /* Geschlecht und „Gene“ auf einer Zeile; aufgeklappt stehen die Gene darunter */
+  figcaption {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: baseline;
+    column-gap: 0.6rem;
+  }
+  details[open] {
+    flex-basis: 100%;
+  }
   details {
     text-align: left;
   }

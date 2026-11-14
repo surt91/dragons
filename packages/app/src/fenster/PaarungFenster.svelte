@@ -12,6 +12,7 @@
   import Fenster from './Fenster.svelte';
   import PaarVorschau from './PaarVorschau.svelte';
   import PrognoseTeil from './PrognoseTeil.svelte';
+  import Buchseite from '../lib/komponenten/Buchseite.svelte';
   import NachwuchsTeil from './NachwuchsTeil.svelte';
   import DrachenBild from '../lib/komponenten/DrachenBild.svelte';
   import Aktionsknopf from '../lib/komponenten/Aktionsknopf.svelte';
@@ -66,30 +67,30 @@
   }
 </script>
 
-<Fenster art="buch" breite="breit" titel="Paarungsbuch" onschliessen={schliessen}>
+<Fenster art="buch" breite="breit" klasse="seitenweise" titel="Paarungsbuch" onschliessen={schliessen}>
   {#if weibchen.length === 0 || partner.length === 0}
     <p>{weibchen.length === 0 ? 'Kein Weibchen im Stall.' : 'Kein Partner für eine Verpaarung.'}<Info von="verpaarung" /></p>
   {:else}
-    <!-- linke Seite: Mutter, Aussichten, mögliche Kinder; rechte Seite: Vater und Prognose. Zwei feste Seiten statt
+    <!-- linke Seite: Mutter und mögliche Kinder (ohne Scrollen zu sehen); rechte Seite: Vater, Aussichten und die
+         lange Prognose, die als einzige weiterläuft. Zwei feste Seiten statt
          Spaltenfluss, damit nichts mitten in einem Bild oder einer Zeile umbricht -->
     <div class="seiten">
-      <section class="seite" aria-label="Mutter und Aussichten">
+      <Buchseite name="Mutter und mögliche Kinder">
         <div class="elter">
           <label class="feld"><span>Mutter</span>
             <select value={mutterId} onchange={(e) => (mutterWahl = e.currentTarget.value)}>
               {#each weibchen as d (d.id)}<option value={d.id}>{kurzname(d)} – {phaseName(lebensphase(d, s.woche))}{istZuchtreif(d, s.woche) ? '' : ', nicht zuchtreif'}</option>{/each}
             </select>
           </label>
-          <div class="bildplatz">{#if mutterId}<DrachenBild aussehen={drachenAussehen(s, mutterId)} alt="Mutter" breite={260} hoehe={104} grund="keiner" />{/if}</div>
+          <div class="bildplatz">{#if mutterId}<DrachenBild aussehen={drachenAussehen(s, mutterId)} alt="Mutter" breite={240} hoehe={90} grund="keiner" />{/if}</div>
         </div>
         {#if vorschau}
-          <PaarVorschau {vorschau} />
           <p class="klein"><Piktogramm name="ei" /> Frei: {vorschau.freieNester} {vorschau.freieNester === 1 ? 'Nest' : 'Nester'}, {boxenFrei} {boxenFrei === 1 ? 'Box' : 'Boxen'} · danach Legepause<Info von="legepause" /></p>
         {/if}
         <h3><Piktogramm name="drache" /> Mögliche Kinder<Info von="erbfolgeAbakus" /></h3>
         <NachwuchsTeil {mutterId} {vaterId} breite={170} hoehe={96} />
-      </section>
-      <section class="seite" aria-label="Vater und Prognose">
+      </Buchseite>
+      <Buchseite name="Vater, Aussichten und Prognose">
         <div class="elter">
           <label class="feld"><span>Vater{#if vater}<span class="gruppe klein leise">{PARTNER_GRUPPE[vater.art]}{#if PARTNER_INFO[vater.art]}<Info von={PARTNER_INFO[vater.art]!} />{/if}</span>{/if}</span>
             <select value={vaterId} onchange={(e) => (vaterWahl = e.currentTarget.value)}>
@@ -100,11 +101,12 @@
               {/each}
             </select>
           </label>
-          <div class="bildplatz">{#if vater}<DrachenBild aussehen={vater.aussehen} alt="Vater: {vater.name}" breite={260} hoehe={104} grund="keiner" />{/if}</div>
+          <div class="bildplatz">{#if vater}<DrachenBild aussehen={vater.aussehen} alt="Vater: {vater.name}" breite={240} hoehe={90} grund="keiner" />{/if}</div>
         </div>
+        {#if vorschau}<PaarVorschau {vorschau} />{/if}
         <h3><Piktogramm name="kolben" /> Prognose</h3>
         <PrognoseTeil {mutterId} {vaterId} />
-      </section>
+      </Buchseite>
     </div>
   {/if}
   {#snippet fuss()}
@@ -116,9 +118,6 @@
 
 <style>
   /* Mutter auf der linken, Vater auf der rechten Seite des Buchs; der Falz trennt sie */
-  .seite {
-    min-width: 0;
-  }
   .elter {
     display: grid;
     gap: 0.35rem;
@@ -132,7 +131,7 @@
   }
   /* beide Bilder gleich hoch, damit die Seiten auf einer Linie weiterlaufen */
   .bildplatz {
-    height: 104px;
+    height: 90px;
   }
   .gruppe {
     margin-left: 0.6em;
@@ -143,11 +142,28 @@
     gap: 0.4rem;
     align-items: center;
   }
-  .seite > h3:first-of-type {
+  .seiten h3:first-of-type {
     margin-top: 0.6rem;
   }
+  /* Aussichten als knappe Zeilen (Bezeichnung links, Wert rechts) */
+  .seiten :global(dl.vorschau) {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.15rem;
+    margin: 0.4rem 0;
+  }
+  .seiten :global(dl.vorschau > div) {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    column-gap: 0.8rem;
+    padding: 0.06rem 0.55rem;
+  }
+  .seiten :global(.kinder ~ p) {
+    margin: 0.15rem 0 0;
+  }
   /* Prognose in kleiner Schrift, hängend eingezogen hinter dem Punkt */
-  .seite :global(.loci) {
+  .seiten :global(.loci) {
     font-size: var(--groesse-klein);
   }
 </style>

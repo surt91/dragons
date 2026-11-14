@@ -16,7 +16,9 @@
  *   python3 -I packages/app/werkzeuge/kontrast.py
  * Bilder: packages/app/screenshots/papiertheater/oberflaeche/<name>.jpg und <name>-gross.jpg (für das Repository
  * danach als WebP abgelegt); Prüfbericht
- * pruefung.json daneben. Umgebung: AUSGABE (gebaute App, Standard /tmp/dg-ap6-dist), PORT (Standard 4241).
+ * pruefung.json daneben. Umgebung: AUSGABE (gebaute App, Standard /tmp/dg-ap6-dist), PORT (Standard 4241), FENSTER_ZIEL
+ * (anderer Ordner für Bilder und Prüfbericht), GRAFIK (gpu oder swiftshader, Standard swiftshader: rund 50 Minuten;
+ * werkzeuge/aufnehmen.sh --fenster nimmt gpu).
  */
 import { spawn } from 'node:child_process';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -25,7 +27,7 @@ import { fileURLToPath } from 'node:url';
 import { starteBrowser } from './cdp.mjs';
 
 const app = join(dirname(fileURLToPath(import.meta.url)), '..');
-const ziel = join(app, 'screenshots', 'papiertheater', 'oberflaeche');
+const ziel = process.env.FENSTER_ZIEL ?? join(app, 'screenshots', 'papiertheater', 'oberflaeche');
 const roh = '/tmp/dg-ap6-pruefung';
 mkdirSync(ziel, { recursive: true });
 mkdirSync(roh, { recursive: true });

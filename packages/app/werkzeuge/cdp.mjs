@@ -1,7 +1,12 @@
 /**
  * Kleine Chrome-DevTools-Protokoll-Hilfe ohne Abhängigkeiten (Node ≥ 22: globales WebSocket):
- * startet headless Chromium mit SwiftShader, öffnet eine Seite und bietet auswerten, klicken, Maus bewegen,
- * Tasten und Bildschirmfotos. Für Durchspiel-Tests und Fehlersuche (werkzeuge/durchspielen.mjs).
+ * startet headless Chromium, öffnet eine Seite und bietet auswerten, klicken, Maus bewegen,
+ * Tasten und Bildschirmfotos. Für Durchspiel-Tests, Aufnahmen und Fehlersuche (werkzeuge/durchspielen.mjs, aufnehmen.mjs).
+ *
+ * Grafik (`grafik`, Standard aus der Umgebung `GRAFIK`, sonst 'swiftshader'):
+ * - 'swiftshader': WebGL in Software, läuft überall, aber langsam; die Papierfiguren der Räume zeichnet die App damit
+ *   nicht zuverlässig (zu langsam, Bewegung schaltet ab).
+ * - 'gpu': Grafikkarte über Vulkan (ANGLE). Für Aufnahmen der Räume.
  */
 import { spawn } from 'node:child_process';
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
@@ -10,10 +15,16 @@ import { join } from 'node:path';
 
 const warte = (ms) => new Promise((ok) => setTimeout(ok, ms));
 
-export async function starteBrowser({ breite = 1600, hoehe = 900, port = 9333 } = {}) {
+const GRAFIK = {
+  swiftshader: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'],
+  gpu: ['--enable-gpu', '--use-angle=vulkan', '--enable-features=Vulkan', '--ignore-gpu-blocklist'],
+};
+
+export async function starteBrowser({ breite = 1600, hoehe = 900, port = 9333, grafik = process.env.GRAFIK ?? 'swiftshader' } = {}) {
+  if (!GRAFIK[grafik]) throw new Error(`Grafik „${grafik}“ unbekannt (swiftshader oder gpu)`);
   const profil = mkdtempSync(join(tmpdir(), 'drachen-cdp-'));
   const prozess = spawn('chromium', [
-    '--headless=new', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--hide-scrollbars', '--no-sandbox',
+    '--headless=new', ...GRAFIK[grafik], '--hide-scrollbars', '--no-sandbox',
     `--user-data-dir=${profil}`, `--window-size=${breite},${hoehe}`, `--remote-debugging-port=${port}`, 'about:blank',
   ], { stdio: ['ignore', 'ignore', 'pipe'] });
   let ziele = null;

@@ -131,16 +131,6 @@ body.spiel-aktiv {
   height: auto;
 }
 
-/* Farbangleichung: Nur noch für Sprites im alten, gemalten Stil (Gebäude, Requisiten, bis Arbeitspaket 5 sie neu
-   zeichnet). Figuren und Drachen sind Papierfiguren im selben Druckbild wie die Räume; Sepia und Entsättigung nähmen
-   den Gen-Farben und den zarten Farbschlägen die Lasur (Abnahmekriterium „Drachen“ 8). */
-.raumbuehne .objekt img.bild {
-  filter: saturate(0.92) sepia(0.08) contrast(0.97);
-}
-.raumbuehne .objekt.figur img.bild,
-.raumbuehne .objekt.figur canvas {
-  filter: none;
-}
 .objekt.bild-objekt img.fuellung {
   position: absolute;
   left: 0;

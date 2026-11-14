@@ -108,17 +108,28 @@ describe('Texturen und Schriften', () => {
   });
 });
 
-describe('Bühne ohne Rahmen', () => {
-  it('füllt die Fläche bis zum Rand, solange der Beschnitt klein bleibt', async () => {
-    const { buehnePassen } = await import('../src/lib/komponenten/buehnenpassung.ts');
-    // 1600 × 900 Fenster, Leiste 64 px: Bühne füllt die Breite, oben 64 Bühnenpixel beschnitten, unten nichts
-    const p = buehnePassen(1600, 836, 1600, 900);
-    expect(p.skala).toBeCloseTo(1, 6);
-    expect(p.links).toBeCloseTo(0, 6);
-    expect(p.oben).toBeCloseTo(-64, 6);
-    // stark abweichendes Seitenverhältnis: ganze Bühne sichtbar
-    const q = buehnePassen(1600, 600, 1600, 900);
-    expect(q.skala).toBeCloseTo(600 / 900, 6);
-    expect(q.oben).toBeCloseTo(0, 6);
+describe('Bühne ohne Rahmen und ohne Beschnitt', () => {
+  it('zeigt immer die volle Höhe; breite Formate zeigen mehr vom Raum, der Rest ist Füllung', async () => {
+    const { buehnePassen, begrenzeBlick, blickGrenzen } = await import('../src/lib/komponenten/buehnenpassung.ts');
+    // 1600 × 900 mit Leiste (836 hoch), Raum ohne Panorama: volle Höhe, seitlich Füllung
+    const p = buehnePassen(1600, 836, 1600);
+    expect(p.skala).toBeCloseTo(836 / 900, 6);
+    expect(p.oben).toBeCloseTo(0, 6);
+    expect(p.sicht).toBe(1600);
+    expect(p.links).toBeGreaterThan(0);
+    // derselbe Bildschirm, Raum mit 200 Bühnenpixeln Seitenreserve: zeigt mehr davon statt Füllung
+    const q = buehnePassen(1600, 836, 1600 + 400);
+    expect(q.sicht).toBeCloseTo(1600 / (836 / 900), 6);
+    expect(q.links).toBeCloseTo(0, 6);
+    // Panorama in 1920 × 1016: mehr Breite
+    const r = buehnePassen(1920, 1016, 3000);
+    expect(r.sicht).toBeCloseTo(1920 / (1016 / 900), 6);
+    // schmales Format (1280 × 960): ganze Breite des Kerns, Füllung oben und unten, nie beschnitten
+    const s = buehnePassen(1280, 960, 1600);
+    expect(s.sicht).toBe(1600);
+    expect(s.oben).toBeGreaterThan(0);
+    // Blick: Welt mit Reserve läuft von −reserve bis breite + reserve; kleiner als die Sicht → mittig
+    expect(blickGrenzen(1600, 200, 1700)).toEqual({ min: -200, max: 100 });
+    expect(begrenzeBlick(-500, 1600, 0, 1600)).toBeCloseTo(0, 9);
   });
 });

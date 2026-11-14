@@ -1,5 +1,6 @@
 <!--
-  App: das begehbare Gestüt. Bühne ohne Rahmen (das Raumbild reicht bis zum Rand; als Ganzes skaliert, Letterbox),
+  App: das begehbare Gestüt. Bühne ohne Rahmen und ohne Beschnitt (volle Höhe, breite Formate zeigen mehr vom Raum;
+  freie Fläche mit gezeichneter Füllung),
   Fenster über der leicht abgedunkelten Bühne, Leiste unten. Räume sind Hash-Routen (`#/stall`, `#/box/D3`); Fenster liegen als Stapel im
   Oberflächenzustand. Tastatur: 1–6 Räume, H Hotspots, M Menü, P Post, W „Weiter“ (Umschalt + W: nur eine Woche),
   J Plan der Jahreszeit, A Anlässe des Halts, Z Zuchtbuch, B Handbuch, Esc schließt (zuerst einen offenen Erklärzettel)
@@ -57,12 +58,18 @@
     return lebensphase(d, spiel.stand.woche) === 'schluepfling' || d.kinderstube ? 'bruthaus' : 'stall';
   });
 
-  // Bühne (1600 × 900, ohne Rahmen) füllt die Fläche über der Leiste, bei kleinem Beschnitt bis zum Rand
+  // Bühne ohne Rahmen und ohne Beschnitt: immer volle Höhe, breite Formate zeigen mehr vom Raum zur Seite
+  // (Panorama, Seitenreserve des Raumbilds); der Rest der Fläche trägt die gezeichnete Füllung (--buehnenfuellung).
   let flaecheB = $state(0);
   let flaecheH = $state(0);
-  const passung = $derived(buehnePassen(flaecheB, flaecheH, 1600, 900));
-  /** Beschnittener Rand in Bühnenpixeln: Bedienelemente auf der Bühne (Titel, Schilder, Pfeile) rücken davor. */
-  const sicht = $derived({ oben: Math.max(0, -passung.oben) / passung.skala, unten: 0, seite: Math.max(0, -passung.links) / passung.skala });
+  const reserve = $derived(szene ? Math.max(0, (szene.variante as { readonly seitenreserve?: number }).seitenreserve ?? 0) : 0);
+  const passung = $derived(buehnePassen(flaecheB, flaecheH, (szene?.breite ?? 1600) + 2 * reserve));
+
+  // Füllung der Bühnenfläche wählbar (Vorschläge für den Auftraggeber): ?fuellung=vorsatz|ornament|einband
+  $effect(() => {
+    const f = abfrage['fuellung'];
+    if (f) document.documentElement.dataset.fuellung = f;
+  });
 
   // Beim Start: Fenster aus der Adresse, sonst der Einstieg beim ersten Spiel
   let gestartet = false;
@@ -143,10 +150,8 @@
       <h1 class="unsichtbar">Drachengestüt {spiel.stand.gestuet.name}: {szene.titel}</h1>
       <div
         class="rahmen"
+        style:width="{passung.sicht}px"
         style:transform="translate({passung.links}px, {passung.oben}px) scale({passung.skala})"
-        style:--sicht-oben="{sicht.oben}px"
-        style:--sicht-unten="{sicht.unten}px"
-        style:--sicht-seite="{sicht.seite}px"
       >
         <Buehne
           {szene}
@@ -155,6 +160,7 @@
           editor={oberflaeche.editor}
           oneditor={(v) => (editorVarianten = { ...editorVarianten, [v.id]: v })}
           startBlick={Number(abfrage['blick'] ?? 0) || 0}
+          sicht={passung.sicht}
         />
       </div>
       <FensterSchicht />

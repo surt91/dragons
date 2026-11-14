@@ -1,0 +1,14 @@
+{
+  "zweck": "Füllung neben der Bühne: Vorsatzpapier mit gezeichnetem Rankenornament",
+  "seed": 2,
+  "arbeitsgroesse": [
+    1024,
+    1024
+  ],
+  "groesse": [
+    1024,
+    1024
+  ],
+  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+  "prompt": "A traditional 19th-century book endpaper, filling the whole image from edge to edge: a dense repeating all-over pattern of curling vine scrolls, small leaves, berries and tiny winged dragons, drawn with fine brown ink lines and hatching on warm cream paper, with a light wash of muted olive green and faded brick red. Flat, seen exactly from above, evenly lit, no objects, no edges, no border. Completely blank: no text, no letters, no numbers, no writing, no signature, no stamp."
+}

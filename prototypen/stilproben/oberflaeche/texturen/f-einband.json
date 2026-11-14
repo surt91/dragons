@@ -1,0 +1,14 @@
+{
+  "zweck": "Füllung neben der Bühne: Buchdeckel aus Leinen mit Blindprägung",
+  "seed": 2,
+  "arbeitsgroesse": [
+    1664,
+    928
+  ],
+  "groesse": [
+    1664,
+    928
+  ],
+  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+  "prompt": "The front cover of an old ledger bound in dull oxblood-red bookcloth, filling the whole image from edge to edge, seen exactly from above: fine woven cloth texture, a blind-tooled (embossed, no gold) double ruled frame running close along all four edges, and an ornamental fleuron of scrolls and leaves pressed into each corner; the large middle area is plain cloth. Flat, evenly lit, no shadow. Completely blank: no text, no letters, no numbers, no writing, no signature, no stamp."
+}

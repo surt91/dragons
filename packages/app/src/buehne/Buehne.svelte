@@ -20,11 +20,12 @@
   import { bildMaske } from './masken.ts';
   import { bildUrl } from '../raeume/bildquellen.ts';
   import {
-    type Alphamaske, type Lage, type Rechteck, begrenzeBlick, beschriftungGroesse, blickFuer, maxBlick, objektRahmen, objektZ,
-    polygonRahmen, randRichtung, sucheTreffer,
+    type Alphamaske, type Lage, type Rechteck, beschriftungGroesse, objektRahmen, objektZ,
+    polygonRahmen, sucheTreffer,
   } from '../raeume/geometrie.ts';
   import type { Flaeche, Hotspot, Objekt, Schild, Szene, Variante, Zeiger } from '../raeume/typen.ts';
   import { BUEHNE } from '../raeume/typen.ts';
+  import { begrenzeBlick as begrenzen, blickFuer as blickFuerSicht, blickGrenzen, randRichtung as randRichtungSicht, wandert } from '../lib/komponenten/buehnenpassung.ts';
   import type { Aktion } from '../lib/fenster.ts';
   import { oberflaeche } from '../lib/oberflaeche.svelte.ts';
   import { bewegungReduziert } from '../lib/einstellungen.svelte.ts';
@@ -39,9 +40,20 @@
     oneditor?: (v: Variante) => void;
     /** Anfangsblick im Panorama (0 … 1), z. B. für Aufnahmen. */
     startBlick?: number;
+    /** Sichtbare Breite in Bühnenpixeln (≥ 1600; breite Formate zeigen mehr vom Raum, buehnenpassung.ts). */
+    sicht?: number;
   }
 
-  let { szene, skala, onaktion, editor = false, oneditor, startBlick = 0 }: Props = $props();
+  let { szene, skala, onaktion, editor = false, oneditor, startBlick = 0, sicht = BUEHNE.breite }: Props = $props();
+
+  /** Seitenreserve des Raumbilds (Bühnenpixel je Seite über den Kern hinaus; Raumdaten `seitenreserve`, optional). */
+  const reserve = $derived(Math.max(0, (szene.variante as { readonly seitenreserve?: number }).seitenreserve ?? 0));
+  const begrenzeBlick = (b: number, breite: number): number => begrenzen(b, breite, reserve, sicht);
+  const maxBlick = (breite: number): number => blickGrenzen(breite, reserve, sicht).max;
+  const minBlick = (breite: number): number => blickGrenzen(breite, reserve, sicht).min;
+  const randRichtung = (x: number, breite: number): -1 | 0 | 1 => randRichtungSicht(x, breite, reserve, sicht);
+  const blickFuer = (b: number, x0: number, x1: number, breite: number): number => blickFuerSicht(b, x0, x1, breite, reserve, sicht);
+  const panorama = $derived(wandert(szene.breite, reserve, sicht));
 
   let buehne = $state<HTMLElement | null>(null);
   let blick = $state(0);
@@ -60,7 +72,8 @@
   $effect(() => {
     void ort;
     untrack(() => {
-      blick = begrenzeBlick(ersterRaum ? startBlick * maxBlick(szene.breite) : 0, szene.breite);
+      const g = blickGrenzen(szene.breite, reserve, sicht);
+      blick = begrenzeBlick(ersterRaum && szene.breite > BUEHNE.breite ? g.min + startBlick * (g.max - g.min) : (szene.breite - sicht) / 2, szene.breite);
       aktiv = null;
       richtung = 0;
       if (!ersterRaum && !bewegungReduziert()) {
@@ -71,6 +84,8 @@
     });
   });
   $effect(() => {
+    void sicht;
+    void reserve;
     blick = begrenzeBlick(untrack(() => blick), szene.breite);
   });
 
@@ -83,7 +98,7 @@
     if (!buehne || !titelEl) return;
     const b = buehne.getBoundingClientRect();
     if (!b.width) return;
-    const s = b.width / BUEHNE.breite;
+    const s = b.width / sicht;
     const stil = getComputedStyle(buehne);
     const oben = parseFloat(stil.getPropertyValue('--sicht-oben')) || 0;
     const seite = parseFloat(stil.getPropertyValue('--sicht-seite')) || 0;
@@ -92,7 +107,7 @@
     const h = t.height / s;
     const imBild = (r: DOMRect) => ({ x0: (r.left - b.left) / s, y0: (r.top - b.top) / s, x1: (r.right - b.left) / s, y1: (r.bottom - b.top) / s });
     const hindernisse = [...buehne.querySelectorAll<HTMLElement>(HINDERNISSE)].map((e) => imBild(e.getBoundingClientRect()))
-      .filter((r) => r.x1 > 0 && r.x0 < BUEHNE.breite && r.x1 - r.x0 > 0);
+      .filter((r) => r.x1 > 0 && r.x0 < sicht && r.x1 - r.x0 > 0);
     // Pfeilspitzen der Panoramen (mittig am Rand)
     for (const p of buehne.querySelectorAll<HTMLElement>('.pfeil:not(.ende)')) {
       const r = imBild(p.getBoundingClientRect());
@@ -102,8 +117,8 @@
     const rand = 12;
     const unten = BUEHNE.hoehe - rand - h;
     const kandidaten = [
-      [(BUEHNE.breite - w) / 2, oben + 10], [seite + rand, oben + 10], [BUEHNE.breite - seite - rand - w, oben + 10],
-      [seite + rand, unten], [BUEHNE.breite - seite - rand - w, unten], [(BUEHNE.breite - w) / 2, unten],
+      [(sicht - w) / 2, oben + 10], [seite + rand, oben + 10], [sicht - seite - rand - w, oben + 10],
+      [seite + rand, unten], [sicht - seite - rand - w, unten], [(sicht - w) / 2, unten],
     ] as const;
     const frei = ([x, y]: readonly [number, number]) => hindernisse.every((r) => x + w + 6 <= r.x0 || x - 6 >= r.x1 || y + h + 6 <= r.y0 || y - 6 >= r.y1);
     const wahl = kandidaten.find(frei) ?? kandidaten[0];
@@ -192,7 +207,7 @@
   function weltPunkt(e: PointerEvent | MouseEvent): [number, number] | null {
     if (!buehne) return null;
     const r = buehne.getBoundingClientRect();
-    return [((e.clientX - r.left) / r.width) * BUEHNE.breite, ((e.clientY - r.top) / r.height) * BUEHNE.hoehe];
+    return [((e.clientX - r.left) / r.width) * sicht, ((e.clientY - r.top) / r.height) * BUEHNE.hoehe];
   }
 
   function bewegen(e: PointerEvent): void {
@@ -246,7 +261,7 @@
     const el = buehne;
     if (!el) return;
     const rad = (e: WheelEvent): void => {
-      if (szene.breite <= BUEHNE.breite || oberflaeche.oben) return;
+      if (!panorama || oberflaeche.oben) return;
       e.preventDefault();
       blick = begrenzeBlick(blick + (Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY), szene.breite);
     };
@@ -257,7 +272,7 @@
   function taste(e: KeyboardEvent): void {
     if (oberflaeche.oben || e.altKey || e.ctrlKey || e.metaKey) return;
     if ((e.target as HTMLElement).closest?.('input, textarea, select')) return;
-    if (szene.breite > BUEHNE.breite && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) {
+    if (panorama && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) {
       e.preventDefault();
       blick = begrenzeBlick(blick + (e.key === 'ArrowLeft' ? -320 : 320), szene.breite);
     }
@@ -286,7 +301,8 @@
   class="raumbuehne"
   class:alle-zeigen={oberflaeche.hotspotsZeigen}
   class:winter={szene.winter}
-  class:panorama={szene.breite > BUEHNE.breite}
+  class:panorama
+  style:width="{sicht}px"
   class:editor
   data-zeiger={zeiger}
   role="region"
@@ -296,7 +312,7 @@
   onclick={klicken}
 >
   <div class="welt" style:width="{szene.breite}px" style:--welt-breite="{szene.breite}px" style:transform="translateX({-blick}px)">
-    <div class="ebene hintergrund" aria-hidden="true"><Hintergrund bild={szene.hintergrund} /></div>
+    <div class="ebene hintergrund" aria-hidden="true" style:left="{-reserve}px"><Hintergrund bild={szene.hintergrund} /></div>
 
     <div class="ebene szene" aria-hidden="true">
       {#each szene.objekte as o (o.id)}
@@ -383,7 +399,7 @@
       {/each}
       {#each szene.masken as m, i (i)}
         <div class="maske" style:width="{szene.breite}px" style:z-index={maskenEbene(m)} style:clip-path={polygonCss(m)}>
-          <Hintergrund bild={szene.hintergrund} />
+          <div class="maske-bild" style:left="{-reserve}px"><Hintergrund bild={szene.hintergrund} /></div>
         </div>
       {/each}
     </div>
@@ -461,8 +477,8 @@
 
   <div class="licht {licht.art}" style:--lx="{(licht.x ?? 0.15) * 100}%" style:--ly="{(licht.y ?? 0) * 100}%" aria-hidden="true"></div>
 
-  {#if szene.breite > BUEHNE.breite}
-    <div class="pfeil links" class:aktiv={richtung < 0} class:ende={blick <= 0} aria-hidden="true"></div>
+  {#if panorama}
+    <div class="pfeil links" class:aktiv={richtung < 0} class:ende={blick <= minBlick(szene.breite)} aria-hidden="true"></div>
     <div class="pfeil rechts" class:aktiv={richtung > 0} class:ende={blick >= maxBlick(szene.breite)} aria-hidden="true"></div>
   {/if}
 

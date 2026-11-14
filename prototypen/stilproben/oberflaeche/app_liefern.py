@@ -44,7 +44,10 @@ TEXTUREN = {
     "stempel": ("b-stempel", 440),
     "siegel-rot": ("b-siegel", 480),
     "siegel-gold": ("b-siegel-gold", 480),
+    "fuellung-einband": ("f-einband", 1664),
 }
+# Füllung „Ornament“: Rand des Rohbilds abschneiden und gespiegelt zu einer nahtlosen Kachel legen
+KACHELN = {"fuellung-ornament": ("f-ornament", 0.04, 1024)}
 
 
 def zuschnitt(kennung: str) -> Image.Image | None:
@@ -73,6 +76,29 @@ def zuschnitt(kennung: str) -> Image.Image | None:
 
 def herkunft(ziel: Path, **angaben) -> None:
     ziel.with_suffix(".json").write_text(json.dumps(angaben, ensure_ascii=False, indent=2) + "\n")
+
+
+def liefere_kacheln() -> None:
+    for name, (kennung, rand, breite) in KACHELN.items():
+        bild = zuschnitt(kennung)
+        if bild is None:
+            continue
+        w, h = bild.size
+        bild = bild.crop((round(w * rand), round(h * rand), round(w * (1 - rand)), round(h * (1 - rand))))
+        w, h = bild.size
+        kachel = Image.new("RGB", (2 * w, 2 * h))
+        kachel.paste(bild, (0, 0))
+        kachel.paste(bild.transpose(Image.FLIP_LEFT_RIGHT), (w, 0))
+        kachel.paste(bild.transpose(Image.FLIP_TOP_BOTTOM), (0, h))
+        kachel.paste(bild.transpose(Image.ROTATE_180), (w, h))
+        kachel = kachel.resize((breite, round(breite * kachel.height / kachel.width)), Image.LANCZOS)
+        ziel = PAPIER / f"{name}.webp"
+        kachel.save(ziel, quality=86, method=6)
+        s = te.STUECKE[kennung]
+        herkunft(ziel, zweck=s.zweck, stueck=kennung, seed=s.seed, arbeitsgroesse=[s.breite, s.hoehe], groesse=list(kachel.size),
+                 modell=te.qwen.MODELL_TURBO, prompt=te.prompt(s), verfahren=f"Rand {rand:.0%} ab, 2 × 2 gespiegelt zur nahtlosen Kachel",
+                 werkzeug="prototypen/stilproben/oberflaeche/texturen_erzeugen.py, app_liefern.py")
+        print(ziel.relative_to(WURZEL), kachel.size)
 
 
 def liefere_texturen() -> None:
@@ -272,6 +298,7 @@ def bogen() -> None:
 
 def main() -> None:
     liefere_texturen()
+    liefere_kacheln()
     print(liefere_zeiger())
     if "--bogen" in sys.argv:
         bogen()

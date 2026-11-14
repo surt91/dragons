@@ -86,7 +86,7 @@
             <tbody>
               {#each rangliste.zeilen as z, i (i)}
                 {#if z.lueckeDavor}<tr class="luecke" aria-hidden="true"><td colspan="4">…</td></tr>{/if}
-                <tr class:eigen={z.eintrag.eigen}><td>{z.platz}.</td><th scope="row">{z.eintrag.name}{z.eintrag.eigen ? ' (du)' : ''}</th><td>{z.eintrag.gestuet}</td><td class="ziffern">{formatEins(z.eintrag.ergebnis)}</td></tr>
+                <tr class:eigen={z.eintrag.eigen}><td>{z.platz}.</td><th scope="row">{z.eintrag.name}{#if z.eintrag.eigen}<span class="unsichtbar"> (dein Drache)</span>{/if}</th><td>{z.eintrag.gestuet}</td><td class="ziffern">{formatEins(z.eintrag.ergebnis)}</td></tr>
               {/each}
               {#if rangliste.lueckeDanach}<tr class="luecke" aria-hidden="true"><td colspan="4">…</td></tr>{/if}
             </tbody>
@@ -174,10 +174,6 @@
   }
   summary {
     cursor: var(--zeiger-benutzen);
-  }
-  tr.eigen {
-    background: var(--moos-hauch);
-    font-weight: 700;
   }
   tr.luecke td {
     text-align: center;

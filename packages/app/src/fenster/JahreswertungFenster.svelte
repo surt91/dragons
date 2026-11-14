@@ -89,7 +89,7 @@
           {#each tabelle.rangliste as r (r.gestuet)}
             <tr class:eigen={r.eigen}>
               <td class="rang"><span class="medaille {r.punkte > 0 ? (MEDAILLE[r.rang - 1] ?? 'ohne') : 'ohne'}">{r.rang}.</span></td>
-              <th scope="row">{r.gestuet}{r.eigen ? ' (du)' : ''}</th>
+              <th scope="row">{r.gestuet}{#if r.eigen}<span class="unsichtbar"> (dein Gestüt)</span>{/if}</th>
               <td class="ziffern punkte spalte">{r.punkte}</td>
               <td class="balkenzelle" aria-hidden="true"><span class="balken" style:width="{(r.punkte / hoechste) * 100}%"></span></td>
               {#each r.plaetze as n, i (i)}<td class="ziffern platz" class:spalte={i === 0} class:null={n === 0}>{n === 0 ? '–' : n}</td>{/each}
@@ -173,12 +173,6 @@
   .rangliste .tabelle {
     width: 100%;
   }
-  tr.eigen {
-    background: var(--moos-hauch);
-  }
-  tr.eigen :is(th, td) {
-    font-weight: 700;
-  }
   .tabelle td,
   .tabelle th {
     padding-block: 0.18rem 0.22rem;
@@ -229,9 +223,6 @@
     min-width: 1px;
     border: 1px solid rgb(42 31 22 / 0.6);
     background: repeating-linear-gradient(-58deg, rgb(52 30 12 / 0.85) 0 1.1px, transparent 1.1px 3.1px), rgb(170 92 40 / 0.34);
-  }
-  tr.eigen .balken {
-    background: repeating-linear-gradient(-58deg, rgb(30 45 12 / 0.85) 0 1.1px, transparent 1.1px 3.1px), rgb(90 130 50 / 0.4);
   }
   .platz {
     text-align: center;

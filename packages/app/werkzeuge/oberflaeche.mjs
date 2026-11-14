@@ -106,6 +106,9 @@ const FENSTER = [
     ['bruthaus-kinderstube', 'bruthaus', '', 'demo=kinderstube'], ['box', 'box/D3']]
     .flatMap(([name, raum, zusatz = '', demo = 'demo=ausgebaut']) => [[1280, 720], [1600, 900], [1920, 1080], [1280, 1024]]
       .map(([b, h]) => [`7-${name}-${b}x${h}`, `?${demo}${zusatz}#/${raum}`, [b, h]])),
+  // Füllung neben der Bühne: drei Vorschläge (Auflage 5c), je Kontor (ohne Panorama) und Stall (Panorama), drei Formate
+  ...['vorsatz', 'ornament', 'einband'].flatMap((f) => ['kontor', 'stall'].flatMap((raum) => [[1280, 1024], [1600, 900], [1920, 1080]]
+    .map(([b, h]) => [`8-fuellung-${f}-${raum}-${b}x${h}`, `?demo=ausgebaut&fuellung=${f}#/${raum}`, [b, h], { gross: false }]))),
   // Panoramen ans rechte Ende geblickt
   ...['stall', 'stadt', 'haendlerhof', 'bruthaus'].map((raum) => [`7-${raum}-rechts-1600x900`, `?demo=ausgebaut#/${raum}?blick=1`, [1600, 900]]),
   ['7-haendlerin-1920x1080', '?demo=ausgebaut#/haendlerhof?fenster=haendler', [1920, 1080]],
@@ -240,8 +243,64 @@ const PRUEFEN = `(() => {
       if (w > 2 && h > 2) ueberdeckt.push({ a: pfad(a.el) + ' „' + (a.el.textContent ?? '').trim().slice(0, 30) + '“', b: pfad(c.el) + ' „' + (c.el.textContent ?? '').trim().slice(0, 30) + '“' });
     }
   }
+  // Buch: kein Inhaltskasten schneidet die Mittellinie (Falz) zwischen den beiden Seiten
+  const falz = [];
+  for (const buch of document.querySelectorAll('.fenster.buch')) {
+    const inhalt = buch.querySelector('.fenster-inhalt');
+    if (!inhalt) continue;
+    const ri = inhalt.getBoundingClientRect();
+    const mitte = (ri.left + ri.right) / 2;
+    const struktur = '.fenster, .fenster-koerper, .fenster-inhalt, .fenster-kopf, .fenster-fuss, .seiten, .zwei-spalten';
+    const kaesten = [];
+    for (const el of buch.querySelectorAll('*')) {
+      if (el.matches(struktur) || !el.checkVisibility({ visibilityProperty: true, contentVisibilityAuto: true })) continue;
+      const s = getComputedStyle(el);
+      const sichtbar = /^(img|svg|canvas|input|button|select|textarea|hr|table|video)$/i.test(el.tagName)
+        || (!/rgba\\(0, 0, 0, 0\\)|transparent/.test(s.backgroundColor)) || s.backgroundImage !== 'none'
+        || ['Top', 'Right', 'Bottom', 'Left'].some((k) => parseFloat(s['border' + k + 'Width']) > 0 && s['border' + k + 'Style'] !== 'none' && !/, 0\\)$|transparent/.test(s['border' + k + 'Color']))
+        || s.boxShadow !== 'none';
+      if (sichtbar) for (const r of el.getClientRects()) kaesten.push({ el, r });
+    }
+    const w = document.createTreeWalker(buch, NodeFilter.SHOW_TEXT);
+    let n;
+    while ((n = w.nextNode())) {
+      if (!n.data.trim() || !n.parentElement?.checkVisibility({ visibilityProperty: true })) continue;
+      if (n.parentElement.closest('.unsichtbar')) continue;
+      const r = document.createRange(); r.selectNodeContents(n);
+      for (const q of r.getClientRects()) kaesten.push({ el: n.parentElement, r: q, text: n.data.trim().slice(0, 30) });
+    }
+    for (const { el, r, text } of kaesten) {
+      if (r.width < 1 || r.height < 1) continue;
+      if (r.left < mitte - 0.5 && r.right > mitte + 0.5) falz.push({ el: pfad(el) + (text ? ' „' + text + '“' : ''), r: [r.left, r.top, r.right, r.bottom].map(Math.round), mitte: Math.round(mitte) });
+    }
+  }
+  // Rahmen, Schatten und Fokusringe werden vom Fensterkörper (Scrollbereich) nicht seitlich abgeschnitten
+  const abgeschnitten = [];
+  for (const k of document.querySelectorAll('.fenster-koerper')) {
+    const kr = k.getBoundingClientRect();
+    const links = kr.left + k.clientLeft, rechts = links + k.clientWidth;
+    for (const el of k.querySelectorAll('*')) {
+      if (!el.checkVisibility({ visibilityProperty: true, contentVisibilityAuto: true })) continue;
+      const s = getComputedStyle(el);
+      let extra = 0;
+      // Fokusring (3 px, Abstand bis 3 px) an allem, was den Fokus bekommen kann
+      if (el.matches('button, a[href], input, select, textarea, summary, [tabindex]:not([tabindex="-1"])')) extra = Math.max(extra, 6);
+      for (const sch of s.boxShadow === 'none' ? [] : s.boxShadow.split(/,(?![^(]*\\))/)) {
+        if (/inset/.test(sch)) continue;
+        const z = (sch.replace(/rgba?\\([^)]*\\)/, '').match(/-?[\\d.]+px/g) ?? []).map(parseFloat);
+        extra = Math.max(extra, Math.abs(z[0] ?? 0) + (z[2] ?? 0) / 2 + (z[3] ?? 0));
+      }
+      const rand = ['Left', 'Right'].some((x) => parseFloat(s['border' + x + 'Width']) > 0 && s['border' + x + 'Style'] !== 'none');
+      if (!extra && !rand) continue;
+      const r = el.getBoundingClientRect();
+      if (!r.width || r.right < links || r.left > rechts) continue;
+      if (r.left - extra < links - 0.5 || r.right + extra > rechts + 0.5) {
+        abgeschnitten.push({ el: pfad(el), r: [r.left, r.top, r.right, r.bottom].map(Math.round), extra: Math.round(extra), koerper: [Math.round(links), Math.round(rechts)] });
+      }
+    }
+  }
   const fenster = [...document.querySelectorAll('.fenster')].map((f) => { const k = f.querySelector('.fenster-koerper'); const r = f.getBoundingClientRect(); return { klasse: f.className, breite: Math.round(r.width), hoehe: Math.round(r.height), koerper: k ? { sichtbar: k.clientHeight, inhalt: k.scrollHeight } : null }; });
-  return { texte: texte.filter((t) => t.oben).map(({ _el, oben, ...t }) => t), linien: linien.length, lineatur, verstoesse, zeiger, verdeckt, ueberdeckt, fenster, titel: document.querySelector('[data-fenstertitel]')?.textContent?.trim() ?? null };
+  return { texte: texte.filter((t) => t.oben).map(({ _el, oben, ...t }) => t), linien: linien.length, lineatur, verstoesse, zeiger, verdeckt, ueberdeckt, falz, abgeschnitten, fenster, titel: document.querySelector('[data-fenstertitel]')?.textContent?.trim() ?? null };
 })()`;
 
 const OHNE_TEXT = `(() => { const s = document.createElement('style'); s.id = 'ohne-text'; s.textContent = '*,*::before,*::after{color:transparent!important;-webkit-text-fill-color:transparent!important;text-shadow:none!important;text-decoration-color:transparent!important;caret-color:transparent!important}'; document.head.append(s); })()`;
@@ -257,7 +316,7 @@ if (nur) {
   }
 }
 let n = 0;
-for (const [name, adresse, groesse = [1600, 900]] of FENSTER) {
+for (const [name, adresse, groesse = [1600, 900], optionen = {}] of FENSTER) {
   if (nur && !nur.some((x) => name.includes(x))) continue;
   await b.sende('Emulation.setDeviceMetricsOverride', { width: groesse[0], height: groesse[1], deviceScaleFactor: 1, mobile: false });
   const [suche, hash] = adresse.split('#');
@@ -275,7 +334,7 @@ for (const [name, adresse, groesse = [1600, 900]] of FENSTER) {
   if (offeneBilder || malDauer > 20) console.log(`   Befund: ${offeneBilder} Drachenbilder ungezeichnet nach ${malDauer.toFixed(0)} s`);
   await warte(400);
   const eintrag = {};
-  for (const gross of mitGross ? [false, true] : [false]) {
+  for (const gross of mitGross && optionen.gross !== false ? [false, true] : [false]) {
     await b.auswerten(`document.documentElement.dataset.schrift = '${gross ? 'gross' : 'normal'}'`);
     await warte(gross ? 700 : 150);
     const datei = `${name}${gross ? '-gross' : ''}`;
@@ -288,7 +347,9 @@ for (const [name, adresse, groesse = [1600, 900]] of FENSTER) {
       await b.auswerten(MIT_TEXT);
     }
     eintrag[gross ? 'gross' : 'normal'] = { ...p, adresse };
-    console.log(`${datei.padEnd(34)} ${p.titel ?? '(kein Fenster)'} · Linien ${p.linien}, durch Schrift ${p.verstoesse.length}, Lineatur-Bilder ${p.lineatur.length}, Systemzeiger ${p.zeiger.length}, verdeckt ${p.verdeckt.length}, überdeckt ${p.ueberdeckt.length}`);
+    console.log(`${datei.padEnd(34)} ${p.titel ?? '(kein Fenster)'} · Linien ${p.linien}, durch Schrift ${p.verstoesse.length}, Lineatur-Bilder ${p.lineatur.length}, Systemzeiger ${p.zeiger.length}, verdeckt ${p.verdeckt.length}, überdeckt ${p.ueberdeckt.length}, über den Falz ${p.falz.length}, abgeschnitten ${p.abgeschnitten.length}`);
+    for (const v of p.abgeschnitten.slice(0, 3)) console.log(`   A: ${v.el} ${JSON.stringify(v.r)} +${v.extra} Körper ${JSON.stringify(v.koerper)}`);
+    for (const v of p.falz.slice(0, 4)) console.log(`   F: ${v.el} ${JSON.stringify(v.r)} Falz ${v.mitte}`);
     for (const v of p.ueberdeckt.slice(0, 3)) console.log(`   Ü: ${v.a} ↔ ${v.b}`);
     for (const v of p.verdeckt.slice(0, 3)) console.log(`   S: ${v.el} ${JSON.stringify(v.r)}`);
     for (const v of p.verstoesse.slice(0, 3)) console.log(`   D: „${v.text}“ (${v.textPfad}) ← ${v.linie} @${v.y}`);
@@ -298,7 +359,7 @@ for (const [name, adresse, groesse = [1600, 900]] of FENSTER) {
 }
 const konsole = b.konsole.filter((k) => !/Download the Svelte|GPU stall|WebGL/.test(k));
 writeFileSync(join(roh, 'pruefung.json'), JSON.stringify(bericht));
-writeFileSync(join(ziel, 'pruefung.json'), JSON.stringify(Object.fromEntries(Object.entries(bericht).map(([k, v]) => [k, Object.fromEntries(Object.entries(v).map(([g, p]) => [g, { titel: p.titel, adresse: p.adresse, linien: p.linien, durchSchrift: p.verstoesse, lineaturBilder: p.lineatur, systemzeiger: p.zeiger, verdeckt: p.verdeckt, ueberdeckt: p.ueberdeckt, fenster: p.fenster }]))])), null, 1));
+writeFileSync(join(ziel, 'pruefung.json'), JSON.stringify(Object.fromEntries(Object.entries(bericht).map(([k, v]) => [k, Object.fromEntries(Object.entries(v).map(([g, p]) => [g, { titel: p.titel, adresse: p.adresse, linien: p.linien, durchSchrift: p.verstoesse, lineaturBilder: p.lineatur, systemzeiger: p.zeiger, verdeckt: p.verdeckt, ueberdeckt: p.ueberdeckt, falz: p.falz, abgeschnitten: p.abgeschnitten, fenster: p.fenster }]))])), null, 1));
 if (konsole.length) console.log('Konsole:', konsole.slice(0, 10));
 await b.schliessen();
 try {

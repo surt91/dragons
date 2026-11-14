@@ -174,6 +174,21 @@ STUECKE: dict[str, Stueck] = {s.kennung: s for s in (
            f"{STIL} No letters, no writing, no numbers. {EINZELN}",
            zielbreite=240),
 
+    # ---------------------------------------------------------------- Füllung neben der Bühne (Arbeitspaket 6, Auflage 5c)
+    Stueck("f-ornament", "Füllung neben der Bühne: Vorsatzpapier mit gezeichnetem Rankenornament",
+           "A traditional 19th-century book endpaper, filling the whole image from edge to edge: a dense repeating "
+           "all-over pattern of curling vine scrolls, small leaves, berries and tiny winged dragons, drawn with fine "
+           "brown ink lines and hatching on warm cream paper, with a light wash of muted olive green and faded "
+           f"brick red. Flat, seen exactly from above, evenly lit, no objects, no edges, no border. {OHNE_TEXT}",
+           transparent=False, zielbreite=1024, seed=4),
+    Stueck("f-einband", "Füllung neben der Bühne: Buchdeckel aus Leinen mit Blindprägung",
+           "The front cover of an old ledger bound in dull oxblood-red bookcloth, filling the whole image from edge "
+           "to edge, seen exactly from above: fine woven cloth texture, a blind-tooled (embossed, no gold) double "
+           "ruled frame running close along all four edges, and an ornamental fleuron of scrolls and leaves pressed "
+           "into each corner; the large middle area is plain cloth. Flat, evenly lit, no shadow. "
+           f"{OHNE_TEXT}",
+           1664, 928, transparent=False, zielbreite=1664),
+
     # ---------------------------------------------------------------- Mauszeiger der App (Arbeitspaket 6)
     Stueck("zeiger-sanduhr", "Mauszeiger „Warten“: Sanduhr",
            f"A small hourglass standing upright: two clear glass bulbs with pale sand, a little sand in the upper "

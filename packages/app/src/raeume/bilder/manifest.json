@@ -3588,26 +3588,5 @@
     "art": "schatten",
     "breite": 345,
     "hoehe": 267
-  },
-  "ui/ecke": {
-    "datei": "ui/ecke.webp",
-    "art": "ui",
-    "breite": 200,
-    "hoehe": 200,
-    "quelle": "Spike raumansicht: ecke-s1"
-  },
-  "ui/holz": {
-    "datei": "ui/holz.webp",
-    "art": "ui",
-    "breite": 512,
-    "hoehe": 512,
-    "quelle": "Spike raumansicht: holz-v2-s1"
-  },
-  "ui/pergament": {
-    "datei": "ui/pergament.webp",
-    "art": "ui",
-    "breite": 600,
-    "hoehe": 600,
-    "quelle": "Spike raumansicht: pergament-v2-s1"
   }
 }

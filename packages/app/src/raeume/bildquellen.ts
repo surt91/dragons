@@ -14,5 +14,3 @@ export function bildUrl(id: BildId): string {
   return url;
 }
 
-/** URL einer Rahmen- oder Fenstertextur (ui/…). */
-export const uiUrl = (name: 'holz' | 'pergament' | 'ecke'): string => bildUrl(`ui/${name}`);

@@ -9,8 +9,10 @@
  * (≈ 4,5 × 4,8 m), Gatteröffnung unter dem Torbalken 474 × 562 px (≈ 4,0 × 4,7 m), Zaun ≈ 2,5 m, Heuhaufen ≈ 2,5 m,
  * Tränke ≈ 1 m hoch und 3 m lang. Der aufrechte Wyvern (521 px vorn) passt unter Torbalken und Scheunentor.
  *
- * Anker: `platz-1` … `platz-4` (angebotene Drachen; 1 und 3 vorn, 2 und 4 hinten vor Zaun, Tränke und Gatter mit
- * Tiefe 0,9), `haendlerin` (Figur vor der Scheune). Flächen: `scheune` (Drachenscheune der Händlerin), `ausgang`
+ * Anker: `platz-1` … `platz-4` (angebotene Drachen; 1 und 3 vorn, 2 hinten vor Tränke und Gatter, 4 hinten vor der
+ * Scheune hinter Rieke, beide mit Tiefe 0,9; 2 und 4 schauen nach links), `haendlerin` (Figur vor der Scheune). Die
+ * Plätze liegen so weit auseinander, dass auch vier große Drachen (Himmelsdrache, Lindwurm, aufrechter Wyvern,
+ * Glutdrache) einzeln zu sehen und anzuklicken sind. Flächen: `scheune` (Drachenscheune der Händlerin), `ausgang`
  * (zurück auf den Markt).
  */
 import { MENSCH_IN_DRACHENRAEUMEN } from '../drachenmassstab.ts';
@@ -25,10 +27,10 @@ export const HAENDLERHOF: Variante = {
   drachen: 'nah',
   licht: { art: 'tag', x: 0.05, y: 0 },
   anker: {
-    'platz-1': { x: 1290, y: 818 },
-    'platz-2': { x: 1720, y: 700, tiefe: 0.9 },
-    'platz-3': { x: 2120, y: 836 },
-    'platz-4': { x: 2250, y: 704, tiefe: 0.9 },
+    'platz-1': { x: 1340, y: 842 },
+    'platz-2': { x: 1760, y: 700, tiefe: 0.9 },
+    'platz-3': { x: 2150, y: 846 },
+    'platz-4': { x: 560, y: 700, tiefe: 0.9 },
     haendlerin: { x: 800, y: 868, h: MENSCH_IN_DRACHENRAEUMEN },
   },
   masken: [],

@@ -4,7 +4,7 @@
  * und besondere Tage: Bürste – Pflegen und Schauvorbereitung, Ball – Spielen und Ausflug, Sattel – Training und Technik),
  * Trog mit dem Futterplan. Schlüpflinge und Jungtiere der Kinderstube sieht man im Nest.
  */
-import { lebensphase, pokale, sichtbareInfo } from '@drachen/kern';
+import { type Drache, lebensphase, pokale, sichtbareInfo } from '@drachen/kern';
 import { fenster, zumRaum, type RaumId } from '../lib/fenster.ts';
 import { BOX_NEST, BOX_STALL, BOX_VARIANTEN, BOX_WIESE } from './daten/box.ts';
 import {
@@ -25,6 +25,15 @@ function ortVon(k: RaumKontext): { variante: Variante; zurueck: RaumId } {
   if (d.status === 'ruhestand') return { variante: BOX_WIESE, zurueck: 'hof' };
   if (lebensphase(d, k.stand.woche) === 'schluepfling' || d.kinderstube) return { variante: BOX_NEST, zurueck: 'bruthaus' };
   return { variante: BOX_STALL, zurueck: 'stall' };
+}
+
+/**
+ * Lange Drachen (überwiegend Himmelsdrache) reichen liegend und schlafend über die ganze Box. Nach rechts schauend lag
+ * ihr Kopf mit dem Geweih über dem Sattel in der hinteren rechten Ecke; gespiegelt liegt der Kopf links über dem Trog
+ * (der Trog steht vorn und bleibt frei) und nur das dünne Schwanzende reicht nach rechts.
+ */
+export function liegtLang(d: Pick<Drache, 'artanteile'>, pose: string): boolean {
+  return (pose === 'schlafend' || pose === 'liegend') && (d.artanteile.himmelsdrache ?? 0) >= 0.5;
 }
 
 export function aufbauenBox(k: RaumKontext, v: Variante): Szene {
@@ -55,7 +64,8 @@ export function aufbauenBox(k: RaumKontext, v: Variante): Szene {
   }
   objekte.push({
     art: 'drache', id: `drache-${d.id}`, anker: 'drache', drachenId: d.id, aussehen: drachenAussehen(s, d.id), pose, x: da.x, y: da.y,
-    massstab: massstabFuer(v, d, da), ausrichten: 'mitte', ...(grenzen ? { grenzen } : {}), schatten: { breite: 0.62, hoehe: 0.1, deckung: 0.55 },
+    massstab: massstabFuer(v, d, da), ausrichten: 'mitte', ...(grenzen ? { grenzen } : {}),
+    ...(liegtLang(d, pose) ? { spiegeln: true } : {}), schatten: { breite: 0.62, hoehe: 0.1, deckung: 0.55 },
     hotspot: { text: `${name}, ${stimmungName(d)} – Zuwendung`, aktion: fenster({ art: 'zuwendung', zielId: d.id }), zeiger: 'benutzen' },
   });
 

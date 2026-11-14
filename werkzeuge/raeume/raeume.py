@@ -466,8 +466,8 @@ RAEUME["haendlerhof"] = {
                      {"id": "ausgang", "punkte": rechteck(0, 872, 2607, 900), "text": "Zurück auf den Markt",
                       "aktion": "stadt"}]}},
     "requisiten": {},
-    "hinweise": ["Angebotene Drachen: 1 und 3 vorn, 2 und 4 hinten vor Zaun, Tränke und Gatter (Tiefe 0,9), jeder "
-                 "zweite gespiegelt."],
+    "hinweise": ["Angebotene Drachen: 1 und 3 vorn, 2 hinten vor Tränke und Gatter, 4 hinten vor der Scheune (Tiefe "
+                 "0,9), jeder zweite gespiegelt."],
 }
 
 # ================================================================ Boxansicht

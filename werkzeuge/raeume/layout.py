@@ -203,8 +203,9 @@ HAENDLERHOF_KOPPEL = {
     "fluegel": (1730, 353, 1970, 640),  # linker Gatterflügel, offen an den Zaun geklappt
     "heu": (1010, 355, 1260, 655),      # Heuhaufen ≈ 2,5 m hoch, vor dem Zaun
     "traenke": (1320, 535, 1680, 655),  # steinerne Tränke ≈ 3 m lang, 1 m hoch
-    # Anker (gleich in daten/haendlerhof.ts): vorn wie bisher, hinten vor Zaun, Tränke und Gatter (Fuß 640–655)
-    "plaetze": [(1290, 818, 1.0), (1720, 700, 0.9), (2120, 836, 1.0), (2250, 704, 0.9)],
+    # Anker (gleich in daten/haendlerhof.ts): zwei vorn, einer hinten vor Tränke und Gatter, der vierte hinten vor der
+    # Scheune (hinter Rieke) – so steht auch bei vier großen Drachen keiner verdeckt hinter einem anderen (2026-11-14)
+    "plaetze": [(1340, 842, 1.0), (1760, 700, 0.9), (2150, 846, 1.0), (560, 700, 0.9)],
     "haendlerin": (800, 868, 244),
     # gemessen am gewählten Bild haendlerhof-koppel-innen-s9 (2607 × 900, Bühnenpixel)
     "gemessen": {"scheune": (58, 0, 1005, 640), "tor": (265, 58, 800, 635), "gatter": (2018, 78, 2492, 640),

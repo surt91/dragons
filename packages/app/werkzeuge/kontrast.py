@@ -7,12 +7,13 @@ Der Grund kommt aus einem zweiten Bildschirmfoto mit unsichtbarer Schrift; Stric
 
 Aufruf (im Wurzelverzeichnis, nach `node packages/app/werkzeuge/oberflaeche.mjs`):
     python3 -I packages/app/werkzeuge/kontrast.py
-Schreibt `packages/app/screenshots/papiertheater/oberflaeche/kontrast.json` und eine Übersicht auf die Konsole.
+Schreibt `packages/app/screenshots/fenster/kontrast.json` (Ordner mit FENSTER_ZIEL änderbar) und eine Übersicht auf die Konsole.
 """
 
 from __future__ import annotations
 
 import json
+import os
 import re
 from pathlib import Path
 
@@ -20,7 +21,7 @@ import numpy as np
 from PIL import Image
 
 ROH = Path("/tmp/dg-ap6-pruefung")
-ZIEL = Path(__file__).resolve().parents[1] / "screenshots" / "papiertheater" / "oberflaeche"
+ZIEL = Path(os.environ.get("FENSTER_ZIEL") or Path(__file__).resolve().parents[1] / "screenshots" / "fenster")
 
 
 def leuchtdichte(rgb: np.ndarray) -> np.ndarray:

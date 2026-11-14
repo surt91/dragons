@@ -14,8 +14,8 @@
  *   npx vite build packages/app --outDir /tmp/dg-ap6-dist   (oder ein anderer Ordner, siehe AUSGABE)
  *   node packages/app/werkzeuge/oberflaeche.mjs [--nur <name,…>] [--ohne-gross] [--ohne-kontrast]
  *   python3 -I packages/app/werkzeuge/kontrast.py
- * Bilder: packages/app/screenshots/papiertheater/oberflaeche/<name>.jpg und <name>-gross.jpg (für das Repository
- * danach als WebP abgelegt); Prüfbericht
+ * Bilder: packages/app/screenshots/fenster/<name>.jpg und <name>-gross.jpg (fotos_ablegen.py legt sie als WebP ab und
+ * schreibt die Übersicht screenshots/index.html); Prüfbericht
  * pruefung.json daneben. Umgebung: AUSGABE (gebaute App, Standard /tmp/dg-ap6-dist), PORT (Vorschau, Standard 4241),
  * CDP_PORT (Browser, Standard 9341; cdp.mjs bricht ab, wenn er belegt ist), FENSTER_ZIEL
  * (anderer Ordner für Bilder und Prüfbericht), GRAFIK (gpu oder swiftshader, Standard swiftshader: rund 50 Minuten;
@@ -28,7 +28,7 @@ import { fileURLToPath } from 'node:url';
 import { starteBrowser } from './cdp.mjs';
 
 const app = join(dirname(fileURLToPath(import.meta.url)), '..');
-const ziel = process.env.FENSTER_ZIEL ?? join(app, 'screenshots', 'papiertheater', 'oberflaeche');
+const ziel = process.env.FENSTER_ZIEL ?? join(app, 'screenshots', 'fenster');
 const roh = '/tmp/dg-ap6-pruefung';
 mkdirSync(ziel, { recursive: true });
 mkdirSync(roh, { recursive: true });

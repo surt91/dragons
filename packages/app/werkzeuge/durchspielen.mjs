@@ -19,10 +19,11 @@
  *
  * Aufruf (im Wurzelverzeichnis, nach `npm run -w packages/app build`):
  *   node packages/app/werkzeuge/durchspielen.mjs [--fotos | --foto <name>] [--nur-zucht]
- * Mit `--fotos` landen die Aufnahmen der neuen Fenster in packages/app/screenshots/30-…, 70-… und 88-… (und
+ * Mit `--fotos` landen die Aufnahmen der neuen Fenster in packages/app/screenshots/durchspiel/30-…, 70-… und 88-… (und
  * durchspiel-*.jpg); `--foto <name>` nimmt nur die eine Aufnahme dieses Namens auf.
  */
 import { spawn } from 'node:child_process';
+import { mkdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { starteBrowser } from './cdp.mjs';
@@ -123,12 +124,13 @@ async function hotspot(text) {
   return ok;
 }
 const gemacht = new Set();
-/** Aufnahme unter `screenshots/<name>.jpg` (nur mit --fotos; jede nur einmal). */
+/** Aufnahme unter `screenshots/durchspiel/<name>.jpg` (nur mit --fotos; jede nur einmal). */
 async function foto(name) {
   if ((!fotos && name !== einzelFoto) || gemacht.has(name)) return;
   gemacht.add(name);
   await warte(500);
-  await b.foto(join(app, 'screenshots', `${name}.jpg`));
+  mkdirSync(join(app, 'screenshots', 'durchspiel'), { recursive: true });
+  await b.foto(join(app, 'screenshots', 'durchspiel', `${name}.jpg`));
 }
 const datum = () => b.auswerten(`document.querySelector('.leiste .zweizeilig small')?.textContent.trim() ?? ''`);
 const jahr = async () => Number(/Jahr (\d+)/.exec(await datum())?.[1] ?? 0);

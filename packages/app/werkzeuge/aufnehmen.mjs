@@ -5,7 +5,7 @@
  *   node packages/app/werkzeuge/aufnehmen.mjs [--nur <teil,…>] [--liste]
  *
  * Umgebung: AUSGABE (gebaute App, Pflicht), STAENDE (JSON aus staende.mts, Pflicht für Aufnahmen mit eigenem Stand),
- * ZIEL (Ordner der Fotos, Standard packages/app/screenshots/aufnahmen), PORT (Vorschau-Server, Standard 4261),
+ * ZIEL (Ordner der Fotos, Standard packages/app/screenshots/raeume; fotos_ablegen.py macht daraus WebP), PORT (Vorschau-Server, Standard 4261),
  * CDP_PORT (Standard 9461), GRAFIK (gpu oder swiftshader, Standard gpu), WARTEN_MAX (Sekunden, Standard 90).
  *
  * Jede Aufnahme wartet, bis die Seite fertig gezeichnet ist: Schriften und Bilder geladen, keine Drachenbilder mehr
@@ -20,7 +20,7 @@ import { fileURLToPath } from 'node:url';
 import { starteBrowser } from './cdp.mjs';
 
 const app = join(dirname(fileURLToPath(import.meta.url)), '..');
-const ziel = process.env.ZIEL ?? join(app, 'screenshots', 'aufnahmen');
+const ziel = process.env.ZIEL ?? join(app, 'screenshots', 'raeume');
 const ausgabe = process.env.AUSGABE;
 const port = Number(process.env.PORT ?? 4261);
 const wartenMax = Number(process.env.WARTEN_MAX ?? 90);
@@ -56,6 +56,7 @@ function aufnahmen(staende) {
   for (const n of [1, 2, 3]) for (const b of ['links', 'rechts']) liste.push([`bruthaus-${n}-${b === 'links' ? 'brut' : 'kinderstube'}`, `?demo=kinderstube&stufen=bruthaus:${n}#/bruthaus?blick=${BLICKE[b]}`]);
   liste.push(['bruthaus-3-zwei-jungtiere', '?demo=jungtiere#/bruthaus?blick=1']);
   liste.push(['bruthaus-schluepfling', '?demo=schlupf#/bruthaus']);
+  liste.push(['bruthaus-2-ei', '?demo=ausgebaut#/bruthaus']);
   // Händlerhof: Angebot des Vorführstands und eines mit Lindwurm, Himmelsdrache, Wyvern und Mischling
   for (const b of ['links', 'rechts']) liste.push([`haendlerhof-${b}`, `?demo=ausgebaut#/haendlerhof?blick=${BLICKE[b]}`]);
   for (const b of ['links', 'rechts']) liste.push([`haendlerhof-arten-${b}`, `#/haendlerhof?blick=${BLICKE[b]}`, 'markt']);
@@ -81,6 +82,9 @@ const ZUSTAND = `(() => ({
   bewegt: document.querySelectorAll('.raumbuehne canvas.bewegt').length,
   ruhe: performance.now() - window.__langeAufgabe,
   titel: document.title,
+  // Befunde: gezeichnete Platzhalter statt Bildern, Platzhalter-Schild, Boxtür ohne echte Pose, Bilder ohne Inhalt
+  platzhalter: document.querySelectorAll('.raumbuehne .objekt.requisit.platzhalter, .platzhalter-schild, [data-boxtuer="platzhalter"]').length,
+  kaputt: [...document.images].filter((i) => i.complete && !i.naturalWidth).length,
 }))()`;
 
 const staende = process.env.STAENDE ? JSON.parse(readFileSync(process.env.STAENDE, 'utf8')) : {};
@@ -147,8 +151,9 @@ try {
     await warte(300);
     const datei = join(ziel, `${name}.jpg`);
     await b.foto(datei);
-    bericht.push({ name, adresse, stand: standName ?? null, dauer: Math.round(dauer * 10) / 10, fertig, figuren: z?.figuren, bewegt: z?.bewegt, titel: z?.titel });
-    console.log(`${name.padEnd(36)} ${dauer.toFixed(1).padStart(5)} s  Figuren ${z?.figuren ?? '?'} (bewegt ${z?.bewegt ?? '?'})${fertig ? '' : '  Befund: nicht fertig gezeichnet'}  ${z?.titel ?? ''}`);
+    bericht.push({ name, adresse, stand: standName ?? null, dauer: Math.round(dauer * 10) / 10, fertig, figuren: z?.figuren, bewegt: z?.bewegt, platzhalter: z?.platzhalter, kaputt: z?.kaputt, titel: z?.titel });
+    const befund = [fertig ? '' : 'nicht fertig gezeichnet', z?.platzhalter ? `${z.platzhalter} Platzhalter` : '', z?.kaputt ? `${z.kaputt} Bilder ohne Inhalt` : ''].filter(Boolean);
+    console.log(`${name.padEnd(36)} ${dauer.toFixed(1).padStart(5)} s  Figuren ${z?.figuren ?? '?'} (bewegt ${z?.bewegt ?? '?'})${befund.length ? `  Befund: ${befund.join(', ')}` : ''}  ${z?.titel ?? ''}`);
   }
 } finally {
   const konsole = b.konsole.filter((k) => !/Download the Svelte|GPU stall|WebGL|debug:/.test(k));

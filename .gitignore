@@ -21,3 +21,10 @@ prototypen/spikes/papierdrache/teile/studienblatt/
 prototypen/spikes/papierdrache/teile/feldskizze/
 werkzeuge/raeume/roh/papier/
 werkzeuge/teile/roh/papier/
+
+# Bildschirmfotos, Aufnahmen und Abnahmebilder entstehen lokal und werden nicht versioniert (CLAUDE.md, Regel 7).
+# Eine kleine Auswahl für das README liegt in design/bilder/.
+packages/app/screenshots/
+packages/darstellung/demo/screenshots/
+prototypen/spikes/papierdrache/aufnahmen/
+.vitest/

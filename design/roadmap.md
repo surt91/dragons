@@ -94,17 +94,26 @@ Beschlossen nach der [Konzept-Überarbeitung](reviews/2026-11-11-konzept-ueberar
 
 ## Phase 5 – Kern-1.0
 
+**Umbauten nach Anlass:** Das [Code-Review vom 2026-11-14](reviews/2026-11-14-code-review.md) hält den Code für tragfähig und nennt wenige Umbauten. Jeder wird zusammen mit dem Feature umgesetzt, das ihn braucht, nicht vorher; die Stellen sind unten vermerkt. Vor dem Abschluss eines größeren Features prüft der Agent `wartbarkeit` die Änderung.
+
 Der verbindliche Mindestumfang eines vollständigen Spiels. Alles andere kommt erst danach. Was der Langzeit-Slice vorzieht (Schlupfbriefe, Zuchtbuch, Rückdeckung, fremde Deckdienste, Kinderstube, dritte Liga, erste Ausflüge und Techniken als Text, Farbschlag), steht hier nicht mehr.
 
 - 4 Arten: Glutdrache, Wyvern, Funkendrache, Lindwurm (mit verdeckten Flügelanlagen); Idealstandard auch für den Lindwurm
+  - Vorarbeit im Code ([Code-Review](reviews/2026-11-14-code-review.md#was-vor-einem-bestimmten-feature-getan-werden-sollte), F4–F6): eine Liste der spielbaren Arten mit vollständigen Tabellen statt stillem Rückfall auf den Funkendrachen; die beiden großen Funktionen der Darstellung entlang ihrer Abschnitte teilen; die Skripte für die Drachenteile aus dem Spike nach `werkzeuge/teile/` holen
 - 4 Disziplinen: Schau, Rennen, Zielschießen und als letzte Disziplin der Kampf (rundenbasierte Kommandos); Trainingsplatz mit Anlagen; weitere Techniken; Jugend- und Veteranenklassen
+  - Vorarbeit im Code ([Code-Review](reviews/2026-11-14-code-review.md#was-vor-einem-bestimmten-feature-getan-werden-sollte), F1–F3, F12): vor dem Zielschießen die Disziplin als Tabelle statt „Schau, sonst Rennen“, `wettbewerb.ts` dabei teilen, Erfahrung je Disziplin beim Laden auffüllen; vor dem Kampf den Zwischenstand eines Starts entwerfen; vor dem dritten Minispiel Editor, Entwicklerseite und Minispiele nachladen
+  - Vor Jugend- und Veteranenklassen (F7): Schauklasse als strukturiertes Feld, Titel strukturiert speichern
 - Drachenleben: vollständiger Katalog der Eigenheiten, Hort, Ausflüge mit Bildern (sobald die Text-Szenen im Spieltest tragen), Gesundheit, Ruhestand, Abschied und Ahnengalerie
 - Rivalen mit Gesichtern (4–6 Züchter mit Aushängeschild-Drachen; ihre Linien „driften“ über Tabellenwerte)
+  - Vorarbeit im Code ([Code-Review](reviews/2026-11-14-code-review.md#was-vor-einem-bestimmten-feature-getan-werden-sollte), F14): Archivform für Tiere außerhalb des Gestüts, Größe des Spielstands je Jahr in der Langzeit-Probe mitmessen
 - Vermittlung mit Interessenten über die Halter des Langzeit-Slice hinaus; Expeditionen als Händler für Wildfänge
 - Markt in der Stadt, Aufträge (inkl. Gebrauchskreuzungen); Deckdienste über den Deckkatalog des Langzeit-Slice hinaus: eigene Champions decken gegen Gebühr, Champions der Rivalen mit Limits und Beziehungswert
 - alle Gebäude in drei sichtbaren Ausbaustufen, Jahreszeiten in der Übersicht
+  - Vor neuen Räumen und vielen neuen Fenstern ([Code-Review](reviews/2026-11-14-code-review.md#was-vor-einem-bestimmten-feature-getan-werden-sollte), F8–F10): Fenster an einer Stelle registrieren, Navigation eines Raums in seine Definition, Aufträge der Requisiten-Pipeline als Daten
 - vollständiges Labor (Geräte und Wissenschaftler), Schlag und Rasse als weitere Stufen der Anerkennung mit eigenen Schauklassen, Mutationen, Codex
+  - Vor Schlag und Rasse ([Code-Review](reviews/2026-11-14-code-review.md#was-vor-einem-bestimmten-feature-getan-werden-sollte), F7): entscheiden, wie der Festkalender Klassen anbietet, die vom Spieler abhängen
 - Spielstart mit Gründungsurkunde, Schwierigkeitsgraden, Startdrachen-Wahl und Gründerwerkstatt mit Punktesystem ([Spielstart](systeme/spielstart.md))
+  - Vor den Schwierigkeitsgraden ([Code-Review](reviews/2026-11-14-code-review.md#was-vor-einem-bestimmten-feature-getan-werden-sollte), F13): wenige Stellschrauben über einen Zugriff lesen, der den Stand kennt
 - optionaler Künstler mit eigenem ComfyUI-Server, Grundumfang: Porträts, veredelte Ansichten, Umdekorieren ([Künstler](systeme/kuenstler.md))
 
 ## Phase 6 – Feinschliff und Veröffentlichung
@@ -114,6 +123,7 @@ Der verbindliche Mindestumfang eines vollständigen Spiels. Alles andere kommt e
   - mit dem neuen Stil: Maßstab der Räume, Futterpose und Schlaflider der Drachen, Gegenstände passend zum Raum gezeichnet
   - nach Entscheidung des Auftraggebers: Bautisch statt Hammerschilder, Trophäen mit eigenen Formen, Stapeln und Auswahl, Kinderstube als eigener Bereich, Briefkasten statt Briefsymbol
 - **Optionales Tutorial:** ein Lehrjahr, das durch alle wichtigen Funktionen führt, beim Spielstart wählbar und jederzeit abschaltbar ([Texte und Hilfen](oberflaeche/texte-und-hilfen.md#tutorial-geplant-für-10))
+  - Vorarbeit im Code ([Code-Review](reviews/2026-11-14-code-review.md#was-vor-einem-bestimmten-feature-getan-werden-sollte), F11): Durchspieltest als eigener Job in der Pipeline, `data-…`-Haken für Testziele; das Tutorial nutzt dieselben Haken
 - **Eigener Grafikstil für 1.0:** Der jetzige Stil wirkt generisch und vermittelt den „KI-generiert“-Eindruck. Vor 1.0 einen unverwechselbaren Stil finden, Kandidaten:
   - „voll in den 90ern“ (passend zu den Fenstern im 90er-Stil)
   - Pergament-Skizzen wie aus alten Büchern, kunstvoll gezeichnet – Renaissance-Stil (Bestiarien, Studienblätter) oder mittelalterlich (Buchmalerei)

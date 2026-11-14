@@ -3,14 +3,13 @@
  * groß und in Raumgröße, dazu der gerenderte Kopf der Boxtür beim Dösen. Für Nahaufnahmen des Schlaflids.
  *
  * URL-Parameter: groesse=<Pixel je Welt-Einheit groß> (Standard 6), raum=<… in Raumgröße> (Standard 1.4),
- * einfaerbung=papier|gemalt. Wenn gezeichnet ist, steht data-fertig="1" am <body>.
+ * Wenn gezeichnet ist, steht data-fertig="1" am <body>.
  */
 import { type Aussehen, type ArtId, REFERENZ_AUSSEHEN, berechneAussehen, erzeugeGruender, erzeugeNachkomme, erzeugeZufall } from '@drachen/kern';
-import { type Einfaerbung, DrachenRenderer, papierfigur } from '../../../packages/darstellung/src/index.ts';
+import { DrachenRenderer, papierfigur } from '../../../packages/darstellung/src/index.ts';
 
 const param = new URLSearchParams(location.search);
 const GROSS = Number(param.get('groesse') ?? 6), RAUM = Number(param.get('raum') ?? 1.4);
-const einfaerbung = (param.get('einfaerbung') ?? 'papier') as Einfaerbung;
 
 const gruender = (art: ArtId, seed: number, g: 'weiblich' | 'maennlich') => erzeugeGruender(art, erzeugeZufall(seed), { id: `augen-${art}-${seed}`, geschlecht: g });
 const glutfunke = (): Aussehen => {
@@ -51,13 +50,13 @@ const inhalt = document.getElementById('inhalt')!;
 for (const [name, a] of DRACHEN) {
   const zeile = document.createElement('div');
   zeile.className = 'zeile';
-  const gross = papierfigur(r, a, { aufloesung: GROSS, einfaerbung });
-  const klein = papierfigur(r, a, { aufloesung: RAUM, einfaerbung });
+  const gross = papierfigur(r, a, { aufloesung: GROSS });
+  const klein = papierfigur(r, a, { aufloesung: RAUM });
   const kg = gross.bilder[gross.glieder.kopf]!.bild, kk = klein.bilder[klein.glieder.kopf]!.bild;
   // in Raumgröße zum Ansehen dreifach vergrößert (Pixel bleiben sichtbar)
   zeile.append(bild(kg, `${name}: offen, groß`), bild(gross.kopfZu, 'geschlossen, groß'));
   zeile.append(bild(kk, 'offen, Raumgröße (×3)', 3), bild(klein.kopfZu, 'geschlossen, Raumgröße (×3)', 3));
-  const tuer = r.bild(a, { pose: 'boxtuer', variante: 'doesen', massstab: RAUM * 2, dichte: 1, rand: 2, einfaerbung });
+  const tuer = r.bild(a, { pose: 'boxtuer', variante: 'doesen', massstab: RAUM * 2, dichte: 1, rand: 2 });
   zeile.append(bild(tuer.canvas, 'Boxtür dösend (Renderer, ×1,5)', 1.5));
   inhalt.append(zeile);
 }

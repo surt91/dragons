@@ -18,7 +18,7 @@
  *   packages/darstellung/assets/teile-gemalt, mit Ei. teile/federaquarell, teile/federzeichnung = Satz des Spikes,
  *   ohne Ei; teile/studienblatt und teile/feldskizze nur, wenn sie mit teile_umzeichnen.py erzeugt wurden – sie
  *   liegen nicht im Repo)   zoom=1
- *   einfaerbung=papier|gemalt (Papier: Lasur über der Zeichnung, Voreinstellung; gemalt: bisheriger Farbverlauf)
+ *   (einfaerbung=gemalt gibt es seit 2026-11-15 nicht mehr: der Renderer kennt nur noch die Papier-Lasur)
  *   musterstufe=0…1 (Papier: Stärke der zweiten Lasur auf den Turing-Mustern, 0 = wie bis Auflage B, Standard MUSTER_PAPIER)
  *   ei=1 (das Ei der Art neben den Drachen, im selben Maßstab, z. B. mit reife=0 und zoom=0.35 für „Schlüpfling neben
  *   Ei“)   eimuster=glatt|gesprenkelt|gestreift|marmoriert (Muster dieses Eis erzwingen)
@@ -35,7 +35,7 @@ import {
   erzeugeGruender, erzeugeNachkomme, erzeugeZufall,
 } from '@drachen/kern';
 import {
-  type Bewegung, type Einfaerbung, type Morphs, type Papierfigur, type RaumBild, type TeileQuellen,
+  type Bewegung, type Morphs, type Papierfigur, type RaumBild, type TeileQuellen,
   BEWEGUNGEN, DrachenRenderer, SCHATTEN_DEUTLICH, SCHATTEN_LEICHT, TEIL_NAMEN, figurBild, haltungVon, loese, papierfigur, skaliert, stellung, zeichneFigur,
 } from '../../../packages/darstellung/src/index.ts';
 import { type Entwurf, ENTWUERFE, aussehenMit, mitEntwurf } from './entwuerfe.ts';
@@ -134,7 +134,6 @@ const zustand = {
   boden: zahl('boden', 0.82),
   // Voreinstellung ist die gewählte Optik: die Teile des Pakets (Federzeichnung 5c), Farbe als Lasur darüber
   teile: param.get('teile') ?? '',
-  einfaerbung: (param.get('einfaerbung') ?? 'papier') as Einfaerbung,
   zoom: zahl('zoom', 1),
 };
 const FEST = param.has('t') ? Number(param.get('t')) : null;
@@ -175,13 +174,13 @@ interface Gezeichnet {
 
 /** Ei für die Bühne: wie die Teile mit PX Pixeln je Welt-Einheit gezeichnet, auf der Bühne skaliert. */
 function eiBild(r: DrachenRenderer, ei: EiAussehen, massstab = PX): RaumBild {
-  return r.eiBild(ei, { massstab, dichte: devicePixelRatio, einfaerbung: zustand.einfaerbung });
+  return r.eiBild(ei, { massstab, dichte: devicePixelRatio });
 }
 const figuren = new Map<string, Gezeichnet>();
 async function figur(): Promise<Gezeichnet> {
   // Fliegen und Gleiten brauchen die Flugfigur, alles andere die Standfigur
   const haltung = haltungVon(zustand.szene);
-  const schluessel = `${zustand.art}|${zustand.teile}|${zustand.einfaerbung}|${haltung}`;
+  const schluessel = `${zustand.art}|${zustand.teile}|${haltung}`;
   let g = figuren.get(schluessel);
   if (!g) {
     const d = DRACHEN.find((x) => x.id === zustand.art) ?? DRACHEN[0]!;
@@ -190,7 +189,7 @@ async function figur(): Promise<Gezeichnet> {
     const a = param.has('reife') ? jungtier(erwachsen, Math.max(0, Math.min(1, zahl('reife', 1)))) : erwachsen;
     const r = await renderer(zustand.teile);
     const beginn = performance.now();
-    const f = mitEntwurf(a, probe ?? d.entwurf, () => papierfigur(r, a, { aufloesung: PX, haltung, halsstumpf: an('halsstumpf', false), einfaerbung: zustand.einfaerbung }));
+    const f = mitEntwurf(a, probe ?? d.entwurf, () => papierfigur(r, a, { aufloesung: PX, haltung, halsstumpf: an('halsstumpf', false) }));
     let ei: RaumBild | null = null;
     if (an('ei', false)) {
       const e = d.ei();
@@ -420,7 +419,7 @@ async function eiertafel(art: string): Promise<void> {
       ctx.drawImage(bild.canvas, x - bild.boden[0], boden - bild.boden[1], bild.breite, bild.hoehe);
     });
   });
-  status.textContent = `Eiertafel, ${massstab} Pixel je Welt-Einheit, Teile: ${zustand.teile || 'Paket'}, Einfärbung: ${zustand.einfaerbung}`;
+  status.textContent = `Eiertafel, ${massstab} Pixel je Welt-Einheit, Teile: ${zustand.teile || 'Paket'}`;
 }
 
 function schalter(): void {
@@ -449,12 +448,9 @@ function schalter(): void {
   ], zustand.grund, (w) => (zustand.grund = w));
   wahl('teile', [
     { id: '', name: 'Paket: Federzeichnung (5c, federaquarell; Ei aus federzeichnung)' },
-    { id: 'gemalt', name: 'bisherige gemalte Teile (bis Arbeitspaket 7 aufgehoben)' },
+    { id: 'gemalt', name: 'bisherige gemalte Teile (Vorlage der Werkzeuge)' },
     { id: 'teile/federzeichnung', name: 'Satz federzeichnung (kräftige Linie, für Drachen verworfen)' },
   ], zustand.teile, (w) => (zustand.teile = w));
-  wahl('einfaerbung', [
-    { id: 'papier', name: 'Papier: Lasur über der Zeichnung' }, { id: 'gemalt', name: 'gemalt: Farbverlauf, weich schattiert (bisher)' },
-  ], zustand.einfaerbung, (w) => (zustand.einfaerbung = w as Einfaerbung));
   haken('klammern', zustand.klammern, (w) => (zustand.klammern = w));
   haken('atmen', zustand.morphs.atmen, (w) => (zustand.morphs.atmen = w));
   haken('stauchen', zustand.morphs.stauchen, (w) => (zustand.morphs.stauchen = w));

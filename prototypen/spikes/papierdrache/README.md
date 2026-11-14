@@ -71,7 +71,7 @@ Nach dem einmaligen Zeichnen der Teile braucht eine Bewegung keinen Renderdurchg
 
 ## Grenzen
 
-- Die Papier-Einfärbung ist eine Option des Renderers (Voreinstellung ist weiter `gemalt`); das Spiel zeichnet seit Arbeitspaket 3 alles mit `papier`. Ob `gemalt` und die alten Teile bleiben, ist eine Rückfrage an den Auftraggeber (Arbeitspaket 7).
+- Die Papier-Einfärbung war zunächst eine Option des Renderers; das Spiel zeichnet seit Arbeitspaket 3 alles mit `papier`. Am 2026-11-15 hat der Auftraggeber entschieden: Die Einfärbung `gemalt` ist aus dem Renderer entfernt, die Vergleiche mit `einfaerbung=gemalt` in `aufnehmen.py` lassen sich nicht mehr nachstellen. Die alten Teile bleiben als Vorlage der Werkzeuge in `packages/darstellung/assets/teile-gemalt/` (`?teile=gemalt` zeigt sie, jetzt mit Papier-Lasur).
 - Die Linien der Teile sind bleistiftgrau. Die Lasur lässt die Tinte deshalb früh einsetzen, damit auch feine Schuppenlinien braun werden. Echte Schraffur fehlt weiter; sie kommt erst mit Teilen, die mit kräftiger Tintenlinie umgezeichnet sind.
 - Eier und Schlüpflinge in der Papier-Einfärbung: geprüft in `aufnahmen/teile-ap2/` (Befunde dort in `index.html`).
 - Die Kopfteile enthalten Hörner, Kamm und Barthaare. Ein beweglicher Kiefer fehlt, weil der Kopf ein gemaltes Bild ist. Der Auftraggeber wünscht sich ein Kiefergelenk für Fressen und Feuerspucken (2026-11-14); geplant als eigenes Paket nach Arbeitspaket 7, zuerst ein Spike an einer Kopfform.

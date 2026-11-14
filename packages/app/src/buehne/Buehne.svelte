@@ -48,12 +48,15 @@
 
   /** Seitenreserve des Raumbilds (Bühnenpixel je Seite über den Kern hinaus; Raumdaten `seitenreserve`, optional). */
   const reserve = $derived(Math.max(0, (szene.variante as { readonly seitenreserve?: number }).seitenreserve ?? 0));
-  const begrenzeBlick = (b: number, breite: number): number => begrenzen(b, breite, reserve, sicht);
+  // Nur Panoramen (Kern breiter als 1600) wandern; die Seitenreserve ist Zierde: Räume ohne Panorama stehen mittig,
+  // ohne Schiebepfeile und ohne Scrollen, und zeigen von der Reserve so viel, wie das Format hergibt.
+  const kernPanorama = $derived(szene.breite > BUEHNE.breite);
+  const begrenzeBlick = (b: number, breite: number): number => (breite > BUEHNE.breite ? begrenzen(b, breite, reserve, sicht) : (breite - sicht) / 2);
   const maxBlick = (breite: number): number => blickGrenzen(breite, reserve, sicht).max;
   const minBlick = (breite: number): number => blickGrenzen(breite, reserve, sicht).min;
-  const randRichtung = (x: number, breite: number): -1 | 0 | 1 => randRichtungSicht(x, breite, reserve, sicht);
-  const blickFuer = (b: number, x0: number, x1: number, breite: number): number => blickFuerSicht(b, x0, x1, breite, reserve, sicht);
-  const panorama = $derived(wandert(szene.breite, reserve, sicht));
+  const randRichtung = (x: number, breite: number): -1 | 0 | 1 => (breite > BUEHNE.breite ? randRichtungSicht(x, breite, reserve, sicht) : 0);
+  const blickFuer = (b: number, x0: number, x1: number, breite: number): number => (breite > BUEHNE.breite ? blickFuerSicht(b, x0, x1, breite, reserve, sicht) : (breite - sicht) / 2);
+  const panorama = $derived(kernPanorama && wandert(szene.breite, reserve, sicht));
 
   let buehne = $state<HTMLElement | null>(null);
   let blick = $state(0);

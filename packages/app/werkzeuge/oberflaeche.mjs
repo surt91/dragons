@@ -107,8 +107,10 @@ const FENSTER = [
     .flatMap(([name, raum, zusatz = '', demo = 'demo=ausgebaut']) => [[1280, 720], [1600, 900], [1920, 1080], [1280, 1024]]
       .map(([b, h]) => [`7-${name}-${b}x${h}`, `?${demo}${zusatz}#/${raum}`, [b, h]])),
   // Füllung neben der Bühne: drei Vorschläge (Auflage 5c), je Kontor (ohne Panorama) und Stall (Panorama), drei Formate
-  ...['vorsatz', 'ornament', 'einband'].flatMap((f) => ['kontor', 'stall'].flatMap((raum) => [[1280, 1024], [1600, 900], [1920, 1080]]
-    .map(([b, h]) => [`8-fuellung-${f}-${raum}-${b}x${h}`, `?demo=ausgebaut&fuellung=${f}#/${raum}`, [b, h], { gross: false }]))),
+  ...['vorsatz', 'ornament', 'einband'].flatMap((f) => ['kontor', 'box/D3', 'stall'].flatMap((raum) => [[1280, 1024], [1600, 900], [1920, 1080]]
+    .map(([b, h]) => [`8-fuellung-${f}-${raum.replace('/D3', '')}-${b}x${h}`, `?demo=ausgebaut&fuellung=${f}#/${raum}`, [b, h], { gross: false }]))),
+  // sehr breit: Räume ohne Panorama mittig, ohne Schiebepfeile, Seitenreserve und Füllung
+  ...['kontor', 'labor', 'hof', 'box/D3'].map((raum) => [`7-${raum.replace('/D3', '')}-2560x1080`, `?demo=ausgebaut#/${raum}`, [2560, 1080]]),
   // Panoramen ans rechte Ende geblickt
   ...['stall', 'stadt', 'haendlerhof', 'bruthaus'].map((raum) => [`7-${raum}-rechts-1600x900`, `?demo=ausgebaut#/${raum}?blick=1`, [1600, 900]]),
   ['7-haendlerin-1920x1080', '?demo=ausgebaut#/haendlerhof?fenster=haendler', [1920, 1080]],
@@ -225,6 +227,11 @@ const PRUEFEN = `(() => {
       }
     }
   }
+  // Schiebepfeile nur in Panoramen (Kern breiter als 1600); Räume ohne Panorama stehen mittig
+  const welt = document.querySelector('.raumbuehne .welt');
+  const weltBreite = welt ? parseFloat(welt.style.width) : 0;
+  const pfeile = [...document.querySelectorAll('.raumbuehne .pfeil')].length;
+  const pfeilFehler = weltBreite && weltBreite <= 1600 && pfeile ? [{ el: 'Schiebepfeile ohne Panorama', breite: weltBreite }] : [];
   // Bedienelemente der Bühne überdecken sich nicht (Raumtitel, Namensschilder, Rosetten, Beschriftungen, Pfeilspitzen)
   const ueberdeckt = [];
   if (flaeche) {
@@ -300,7 +307,7 @@ const PRUEFEN = `(() => {
     }
   }
   const fenster = [...document.querySelectorAll('.fenster')].map((f) => { const k = f.querySelector('.fenster-koerper'); const r = f.getBoundingClientRect(); return { klasse: f.className, breite: Math.round(r.width), hoehe: Math.round(r.height), koerper: k ? { sichtbar: k.clientHeight, inhalt: k.scrollHeight } : null }; });
-  return { texte: texte.filter((t) => t.oben).map(({ _el, oben, ...t }) => t), linien: linien.length, lineatur, verstoesse, zeiger, verdeckt, ueberdeckt, falz, abgeschnitten, fenster, titel: document.querySelector('[data-fenstertitel]')?.textContent?.trim() ?? null };
+  return { texte: texte.filter((t) => t.oben).map(({ _el, oben, ...t }) => t), linien: linien.length, lineatur, verstoesse, zeiger, verdeckt, ueberdeckt, falz, abgeschnitten, pfeilFehler, fenster, titel: document.querySelector('[data-fenstertitel]')?.textContent?.trim() ?? null };
 })()`;
 
 const OHNE_TEXT = `(() => { const s = document.createElement('style'); s.id = 'ohne-text'; s.textContent = '*,*::before,*::after{color:transparent!important;-webkit-text-fill-color:transparent!important;text-shadow:none!important;text-decoration-color:transparent!important;caret-color:transparent!important}'; document.head.append(s); })()`;
@@ -347,7 +354,7 @@ for (const [name, adresse, groesse = [1600, 900], optionen = {}] of FENSTER) {
       await b.auswerten(MIT_TEXT);
     }
     eintrag[gross ? 'gross' : 'normal'] = { ...p, adresse };
-    console.log(`${datei.padEnd(34)} ${p.titel ?? '(kein Fenster)'} · Linien ${p.linien}, durch Schrift ${p.verstoesse.length}, Lineatur-Bilder ${p.lineatur.length}, Systemzeiger ${p.zeiger.length}, verdeckt ${p.verdeckt.length}, überdeckt ${p.ueberdeckt.length}, über den Falz ${p.falz.length}, abgeschnitten ${p.abgeschnitten.length}`);
+    console.log(`${datei.padEnd(34)} ${p.titel ?? '(kein Fenster)'} · Linien ${p.linien}, durch Schrift ${p.verstoesse.length}, Lineatur-Bilder ${p.lineatur.length}, Systemzeiger ${p.zeiger.length}, verdeckt ${p.verdeckt.length}, überdeckt ${p.ueberdeckt.length}, über den Falz ${p.falz.length}, abgeschnitten ${p.abgeschnitten.length}, Pfeile ohne Panorama ${p.pfeilFehler.length}`);
     for (const v of p.abgeschnitten.slice(0, 3)) console.log(`   A: ${v.el} ${JSON.stringify(v.r)} +${v.extra} Körper ${JSON.stringify(v.koerper)}`);
     for (const v of p.falz.slice(0, 4)) console.log(`   F: ${v.el} ${JSON.stringify(v.r)} Falz ${v.mitte}`);
     for (const v of p.ueberdeckt.slice(0, 3)) console.log(`   Ü: ${v.a} ↔ ${v.b}`);
@@ -359,7 +366,7 @@ for (const [name, adresse, groesse = [1600, 900], optionen = {}] of FENSTER) {
 }
 const konsole = b.konsole.filter((k) => !/Download the Svelte|GPU stall|WebGL/.test(k));
 writeFileSync(join(roh, 'pruefung.json'), JSON.stringify(bericht));
-writeFileSync(join(ziel, 'pruefung.json'), JSON.stringify(Object.fromEntries(Object.entries(bericht).map(([k, v]) => [k, Object.fromEntries(Object.entries(v).map(([g, p]) => [g, { titel: p.titel, adresse: p.adresse, linien: p.linien, durchSchrift: p.verstoesse, lineaturBilder: p.lineatur, systemzeiger: p.zeiger, verdeckt: p.verdeckt, ueberdeckt: p.ueberdeckt, falz: p.falz, abgeschnitten: p.abgeschnitten, fenster: p.fenster }]))])), null, 1));
+writeFileSync(join(ziel, 'pruefung.json'), JSON.stringify(Object.fromEntries(Object.entries(bericht).map(([k, v]) => [k, Object.fromEntries(Object.entries(v).map(([g, p]) => [g, { titel: p.titel, adresse: p.adresse, linien: p.linien, durchSchrift: p.verstoesse, lineaturBilder: p.lineatur, systemzeiger: p.zeiger, verdeckt: p.verdeckt, ueberdeckt: p.ueberdeckt, falz: p.falz, abgeschnitten: p.abgeschnitten, pfeilFehler: p.pfeilFehler, fenster: p.fenster }]))])), null, 1));
 if (konsole.length) console.log('Konsole:', konsole.slice(0, 10));
 await b.schliessen();
 try {

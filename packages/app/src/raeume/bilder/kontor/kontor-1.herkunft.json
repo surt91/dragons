@@ -65,5 +65,38 @@
       }
     }
   },
-  "geliefert": "2026-11-13 22:12"
+  "geliefert": "2026-11-13 22:12",
+  "erweitert": {
+    "prompt": "This picture shows a study in a farmhouse with plastered walls above wooden panelling in the middle, with plain grey empty areas on the left and on the right. Extend the picture into these areas so that the scene continues naturally and seamlessly to the left and to the right, in the same perspective, the same light and the same drawing technique as the middle; the grey areas disappear completely. Keep the middle part exactly as it is. No people, no animals, no text, no new buildings. Same hand-coloured pen drawing: warm brown ink line work with fine hatching, transparent watercolour washes and cream paper left open for the lights; no opaque paint, no smooth digital shading, no white borders or white outlines around anything.",
+    "seed": 4,
+    "reserve": 344,
+    "art": "erweitert",
+    "schluessel": "kontor/kontor-1",
+    "probe": true,
+    "messung": {
+      "ausgleich": {
+        "massstab_x": 0.9994,
+        "massstab_y": 0.9922
+      },
+      "kern_rest": {
+        "wiedergefunden": 1.0,
+        "versatz_median_px": 0.0,
+        "versatz_p90_px": 1.0,
+        "anteil_bis_3px": 0.989
+      },
+      "naht": {
+        "links": 5.5,
+        "rechts": 4.1,
+        "kern_mitte": 4.9
+      },
+      "stil": {
+        "helligkeit": 184.5,
+        "saettigung": 93.0,
+        "dunkel_anteil": 0.056
+      }
+    },
+    "urteil": "ansehen"
+  },
+  "stem_erweitert": "grau-s4",
+  "geliefert_erweitert": "2026-11-14 15:05"
 }

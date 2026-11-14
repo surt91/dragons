@@ -45,6 +45,7 @@ function kontor(stufe: number, l: Lage): Variante {
     id: `kontor-${stufe}`,
     hintergrund: { standard: `kontor/kontor-${stufe}` },
     breite: 1600,
+    seitenreserve: 344,
     weltmassstab: 0.78,
     licht: { art: 'warm', x: 0.43, y: 0.2 },
     masken: l.vor_der_scheibe,

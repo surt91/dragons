@@ -91,6 +91,11 @@ export interface Variante {
   /** Breite der Welt in Bühnenpixeln (1600; Panoramen breiter). */
   readonly breite: number;
   /**
+   * Bühnenpixel je Seite, die das Hintergrundbild über die Welt hinausreicht (Bild `breite + 2 · seitenreserve` breit).
+   * Breite Formate zeigen davon so viel, wie hineinpasst; Anker, Masken und Flächen bleiben im Kern (x = 0 … breite).
+   */
+  readonly seitenreserve?: number;
+  /**
    * Bühnenpixel je Welteinheit des Drachen-Renderers an der Bodenlinie der Anker. Danach richtet sich die Erzeugung
    * der Bilder (Bezug siehe README); Drachen und Eier werden genau in diesem Maßstab gerendert.
    */

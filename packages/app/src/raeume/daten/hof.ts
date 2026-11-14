@@ -18,6 +18,8 @@ export const HOF: Variante = {
     ...(gibtBild('hof/hof-fruehling') ? { fruehling: 'hof/hof-fruehling' } : {}),
   },
   breite: 1600,
+  // Bild 344 px je Seite breiter (seitlich erweitert): breite Formate zeigen mehr vom Gestüt
+  seitenreserve: 344,
   // Drachen auf der Wiese: ein Funkendrache (≈ 395 Welteinheiten) ist etwa ein Viertel so lang wie der Holzstall.
   weltmassstab: 0.15,
   licht: { art: 'tag', x: 0.1, y: 0 },

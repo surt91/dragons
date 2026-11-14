@@ -67,5 +67,49 @@
       }
     }
   },
-  "geliefert": "2026-11-13 22:02"
+  "geliefert": "2026-11-13 22:02",
+  "erweitert": {
+    "art": "erweitert",
+    "schluessel": "hof/hof-herbst",
+    "seed": 4,
+    "reserve": 344,
+    "naht_px": 32,
+    "kern": "packages/app/src/raeume/bilder/hof/hof-herbst.webp",
+    "kern_blob": "47a2170a50e5ce66a80fdf9197c73b47836b42e6",
+    "referenz": "app:hof/hof-herbst mittig auf 2288 × 900, Ränder spiegel",
+    "arbeitsgroesse": [
+      2352,
+      928
+    ],
+    "stil": "papier-federaquarell",
+    "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+    "werkzeug": "werkzeuge/raeume/umzeichnen.py",
+    "prompt": "This picture shows a hand-coloured map-like view of a meadow seen from high above, with a winding dirt path, fir forests and single trees in the middle, with blurred grey areas on the left and on the right. Extend the picture into these areas so that the scene continues naturally and seamlessly to the left and to the right, in the same perspective, the same light and the same drawing technique as the middle, all the way to the edges of the picture; the grey areas disappear completely. Keep the middle part exactly as it is. No buildings, no fences, no building plots. No people, no animals, no text. Same hand-coloured pen drawing: warm brown ink line work with fine hatching, transparent watercolour washes and cream paper left open for the lights; no opaque paint, no smooth digital shading, no white borders or white outlines around anything.",
+    "dauer": 12.3,
+    "messung": {
+      "ausgleich": {
+        "massstab_x": 0.9843,
+        "massstab_y": 0.978
+      },
+      "kern_rest": {
+        "wiedergefunden": 1.0,
+        "versatz_median_px": 0.0,
+        "versatz_p90_px": 0.0,
+        "anteil_bis_3px": 1.0
+      },
+      "naht": {
+        "links": 9.5,
+        "rechts": 7.4,
+        "kern_mitte": 3.5
+      },
+      "stil": {
+        "helligkeit": 189.5,
+        "saettigung": 81.4,
+        "dunkel_anteil": 0.055
+      }
+    },
+    "urteil": "ansehen"
+  },
+  "stem_erweitert": "spiegel-s4",
+  "geliefert_erweitert": "2026-11-14 15:05"
 }

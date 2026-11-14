@@ -72,5 +72,49 @@
       }
     }
   },
-  "geliefert": "2026-11-13 22:25"
+  "geliefert": "2026-11-13 22:25",
+  "erweitert": {
+    "art": "erweitert",
+    "schluessel": "labor/labor-2",
+    "seed": 4,
+    "reserve": 344,
+    "naht_px": 32,
+    "kern": "packages/app/src/raeume/bilder/labor/labor-2.webp",
+    "kern_blob": "19905d8f2988cd98d72d3f86d19d83ddb84d4b79",
+    "referenz": "app:labor/labor-2 mittig auf 2288 × 900, Ränder grau",
+    "arbeitsgroesse": [
+      2352,
+      928
+    ],
+    "stil": "papier-federaquarell",
+    "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+    "werkzeug": "werkzeuge/raeume/umzeichnen.py",
+    "prompt": "This picture shows a laboratory hall with plastered walls, tall windows and a wooden floor in the middle, with plain grey empty areas on the left and on the right. Extend the picture into these areas so that the scene continues naturally and seamlessly to the left and to the right, in the same perspective, the same light and the same drawing technique as the middle, all the way to the edges of the picture; the grey areas disappear completely. Keep the middle part exactly as it is. Continue the walls and the floor. No people, no animals, no text. Same hand-coloured pen drawing: warm brown ink line work with fine hatching, transparent watercolour washes and cream paper left open for the lights; no opaque paint, no smooth digital shading, no white borders or white outlines around anything.",
+    "dauer": 8.2,
+    "messung": {
+      "ausgleich": {
+        "massstab_x": 1.0034,
+        "massstab_y": 0.998
+      },
+      "kern_rest": {
+        "wiedergefunden": 1.0,
+        "versatz_median_px": 0.0,
+        "versatz_p90_px": 0.1,
+        "anteil_bis_3px": 1.0
+      },
+      "naht": {
+        "links": 5.1,
+        "rechts": 3.8,
+        "kern_mitte": 4.8
+      },
+      "stil": {
+        "helligkeit": 181.4,
+        "saettigung": 62.2,
+        "dunkel_anteil": 0.067
+      }
+    },
+    "urteil": "ansehen"
+  },
+  "stem_erweitert": "grau-s4",
+  "geliefert_erweitert": "2026-11-14 15:05"
 }

@@ -41,7 +41,7 @@ describe('Raumdaten', () => {
     for (const v of alleVarianten()) {
       const lagen = kachelLagen(v.hintergrund.standard);
       const rechts = Math.max(...lagen.map((l) => l.x + l.breite));
-      expect(Math.abs(rechts - v.breite), v.id).toBeLessThan(2);
+      expect(Math.abs(rechts - v.breite - 2 * (v.seitenreserve ?? 0)), v.id).toBeLessThan(2);
       expect(lagen[0]!.x).toBe(0);
     }
   });

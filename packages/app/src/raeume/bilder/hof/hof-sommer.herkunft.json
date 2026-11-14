@@ -67,5 +67,38 @@
       }
     }
   },
-  "geliefert": "2026-11-13 22:02"
+  "geliefert": "2026-11-13 22:02",
+  "erweitert": {
+    "prompt": "This picture shows a hand-coloured map-like view of a meadow with a winding path, fir forests and single trees in the middle, with blurred grey areas on the left and on the right. Extend the picture into these areas so that the scene continues naturally and seamlessly to the left and to the right, in the same perspective, the same light and the same drawing technique as the middle; the grey areas disappear completely. Keep the middle part exactly as it is. No people, no animals, no text, no new buildings. Same hand-coloured pen drawing: warm brown ink line work with fine hatching, transparent watercolour washes and cream paper left open for the lights; no opaque paint, no smooth digital shading, no white borders or white outlines around anything.",
+    "seed": 4,
+    "reserve": 344,
+    "art": "erweitert",
+    "schluessel": "hof/hof-sommer",
+    "probe": true,
+    "messung": {
+      "ausgleich": {
+        "massstab_x": 0.9881,
+        "massstab_y": 0.9765
+      },
+      "kern_rest": {
+        "wiedergefunden": 1.0,
+        "versatz_median_px": 0.0,
+        "versatz_p90_px": 0.0,
+        "anteil_bis_3px": 1.0
+      },
+      "naht": {
+        "links": 8.9,
+        "rechts": 9.4,
+        "kern_mitte": 3.7
+      },
+      "stil": {
+        "helligkeit": 188.0,
+        "saettigung": 66.2,
+        "dunkel_anteil": 0.064
+      }
+    },
+    "urteil": "ansehen"
+  },
+  "stem_erweitert": "spiegel-s4",
+  "geliefert_erweitert": "2026-11-14 15:05"
 }

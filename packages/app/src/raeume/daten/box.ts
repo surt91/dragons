@@ -95,15 +95,16 @@ export const BOX_WIESE: Variante = {
   hintergrund: gibtBild('box/box-wiese')
     ? { standard: 'box/box-wiese' }
     : {
-      standard: [{ bild: 'hof/hof-sommer', ausschnitt: [1040, 610, 1440, 835], filter: 'blur(2.2px) brightness(.9)' }],
-      herbst: [{ bild: 'hof/hof-herbst', ausschnitt: [1040, 610, 1440, 835], filter: 'blur(2.2px) brightness(.9)' }],
-      winter: [{ bild: 'hof/hof-winter', ausschnitt: [1040, 610, 1440, 835], filter: 'blur(2.2px) brightness(.9)' }],
+      standard: [{ bild: 'hof/hof-sommer', ausschnitt: [1384, 610, 1784, 835], filter: 'blur(2.2px) brightness(.9)' }],
+      herbst: [{ bild: 'hof/hof-herbst', ausschnitt: [1384, 610, 1784, 835], filter: 'blur(2.2px) brightness(.9)' }],
+      winter: [{ bild: 'hof/hof-winter', ausschnitt: [1384, 610, 1784, 835], filter: 'blur(2.2px) brightness(.9)' }],
     },
   breite: 1600,
   weltmassstab: 1.3,
   drachen: 'box',
   licht: { art: 'tag', x: 0.2, y: 0 },
   platzhalter: ph('box/box-wiese', 'Sonnenwiese: vergrößerte Übersicht als Platzhalter'),
+  ...(gibtBild('box/box-wiese') ? { seitenreserve: 344 } : {}),
   anker: gibtBild('box/box-wiese')
     ? { ...GEGENSTAENDE_WIESE, drache: { x: 815, y: 760, b: 1130 } }
     : { ...GEGENSTAENDE, drache: { x: 600, y: 800 } },

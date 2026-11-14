@@ -72,5 +72,49 @@
       }
     }
   },
-  "geliefert": "2026-11-13 22:25"
+  "geliefert": "2026-11-13 22:25",
+  "erweitert": {
+    "art": "erweitert",
+    "schluessel": "labor/labor-3",
+    "seed": 3,
+    "reserve": 344,
+    "naht_px": 32,
+    "kern": "packages/app/src/raeume/bilder/labor/labor-3.webp",
+    "kern_blob": "1773d19880e6adaf8a00eb32454413eccba198c3",
+    "referenz": "app:labor/labor-3 mittig auf 2288 × 900, Ränder spiegel",
+    "arbeitsgroesse": [
+      2352,
+      928
+    ],
+    "stil": "papier-federaquarell",
+    "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+    "werkzeug": "werkzeuge/raeume/umzeichnen.py",
+    "prompt": "This picture shows a laboratory hall with plastered walls, tall windows and a wooden floor in the middle, with blurred grey areas on the left and on the right. Extend the picture into these areas so that the scene continues naturally and seamlessly to the left and to the right, in the same perspective, the same light and the same drawing technique as the middle, all the way to the edges of the picture; the grey areas disappear completely. Keep the middle part exactly as it is. Continue the walls and the floor. No people, no animals, no text. Same hand-coloured pen drawing: warm brown ink line work with fine hatching, transparent watercolour washes and cream paper left open for the lights; no opaque paint, no smooth digital shading, no white borders or white outlines around anything.",
+    "dauer": 12.2,
+    "messung": {
+      "ausgleich": {
+        "massstab_x": 0.9925,
+        "massstab_y": 0.9885
+      },
+      "kern_rest": {
+        "wiedergefunden": 1.0,
+        "versatz_median_px": 0.0,
+        "versatz_p90_px": 1.0,
+        "anteil_bis_3px": 0.989
+      },
+      "naht": {
+        "links": 5.0,
+        "rechts": 3.0,
+        "kern_mitte": 3.9
+      },
+      "stil": {
+        "helligkeit": 197.9,
+        "saettigung": 68.1,
+        "dunkel_anteil": 0.039
+      }
+    },
+    "urteil": "ansehen"
+  },
+  "stem_erweitert": "spiegel-s3",
+  "geliefert_erweitert": "2026-11-14 15:06"
 }

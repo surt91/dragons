@@ -24,6 +24,7 @@ export const LABOR_1: Variante = {
   id: 'labor-1',
   hintergrund: { standard: 'labor/labor-1' },
   breite: 1600,
+  seitenreserve: 344,
   weltmassstab: 0.78,
   licht: { art: 'warm', x: 0.2, y: 0 },
   anker: {
@@ -49,6 +50,7 @@ export const LABOR_2: Variante = {
   id: 'labor-2',
   hintergrund: { standard: 'labor/labor-2' },
   breite: 1600,
+  seitenreserve: 344,
   weltmassstab: 0.78,
   licht: { art: 'warm', x: 0.5, y: 0 },
   anker: {
@@ -82,6 +84,7 @@ export const LABOR_3: Variante = gibtBild('labor/labor-3')
     id: 'labor-3',
     hintergrund: { standard: 'labor/labor-3' },
     breite: 1600,
+    seitenreserve: 344,
     weltmassstab: 0.6,
     licht: { art: 'warm', x: 0.5, y: 0.1 },
     anker: {

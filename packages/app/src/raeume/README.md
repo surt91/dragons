@@ -225,12 +225,12 @@ Stand 2026-11-07. Format jeweils wie oben; Anker nach der Platzhalter-Skizze bzw
 | `hof/hof-fruehling` Übersicht in Blüte | 1600 × 900, 0,15 | deckungsgleich mit `hof-sommer`; wird automatisch verwendet |
 | `hof/labor-3`, `hof/bruthaus-2`, `hof/bruthaus-3`, `hof/kontor-2`, `hof/kontor-3` (+ `-winter`) | Sprites wie Stufe 1 | Anker `<gebaeude>-<stufe>` in `daten/hof.ts` (Breite je Stufe) |
 | `labor/blutprobenkasten` | Sprite, Höhe ≈ 120 px | Anker `blutprobenkasten` (Tisch) |
-| `labor/talentspaeher` | Figur, Höhe ≈ 495 px | Anker `talentspaeher` (heute steht der Farbkundler stellvertretend) |
+| `labor/talentspaeher` | Figur, Höhe ≈ 495 px | Anker `talentspaeher` (geliefert; `labor/farbkundler` im alten Stil bleibt nur als Rückfall) |
 | `figuren/stallbursche`, `figuren/flugjockey-wendel`, `figuren/flugjockey-ilka`, `figuren/handlerin-ammerland`, `figuren/haendlerin`, Bewerber `figuren/<kandidat-id>` | Figuren mit Alpha | Stall `person-1…2`, Stadt `haendler`, `bewerber-1…5` |
 | `portraets/<personal-id>`, `portraets/haendlerin`, `portraets/vermittlerin`, `portraets/feinmechaniker` | Kopf und Schultern, ≈ 5 : 6 | Dialogfenster (links) |
 | `requisiten/nest-hinten`, `requisiten/nest-vorn` | Nest in zwei Ebenen (Ei liegt dazwischen) | Anker `nest-i` |
 | `strohlager`, `buerste`, `ball`, `sattel`, `pergament`, `lebensbuch`, `bilderrahmen` | Sprites | jeweilige Anker (Stall `not-i`, Boxansicht) |
-| Bautisch (zwei Zustände: mit und ohne aufgerollten Plan), abgesteckter Bauplatz (Pflöcke und Schnur), Trophäen (Form je Disziplin und Einzelstück, Material je Liga, Plakette mit Anzahl) | heute gezeichnet (`Requisite.svelte`: `bautisch`, `bauplatz`, `trophaee`) | Kontor `bautisch`, `pokal-1…8`; Übersicht `frei-1`, `frei-2`. Die Sprites `requisiten/bauschild`, `hof/bauplatz`, `requisiten/pokal-gold`, `rosette-silber`, `rosette-bronze` nutzt die Bühne nicht mehr (die Rosetten an der Stalltür sind HTML) |
+| Bautisch (zwei Zustände: mit und ohne aufgerollten Plan), Trophäen (Form je Disziplin und Einzelstück, Material je Liga, Plakette mit Anzahl) | in situ gezeichnet: `kontor/bautisch`, `kontor/bautisch-plan`, `kontor/trophaee-*`, `kontor/plakette`; die SVG-Requisiten in `Requisite.svelte` bleiben nur als Rückfall | Kontor `bautisch`, `pokal-1…8`. Bauplätze auf der Übersicht entfallen; die alten Sprites `requisiten/bauschild`, `hof/bauplatz` und `requisiten/pokal-gold` sind entfernt (`fc0452e`) |
 | Feuer im Bruthaus | Flammen je Stärke + Einzelbilder (`bruthaus/flammen-<stärke>[-2,-3]`) | Anker `feuer` (Fuß der Flammen in der gemalten Feuerstelle) – geliefert |
 
 Alle Requisiten und Figuren bitte als **Ebenenpaar** (Objekt + `-schatten`, siehe oben).
@@ -250,7 +250,7 @@ Panorama (2607 px, 0,33); Boxansicht im Stall; Turmlabor; Blutprobenkasten, Tale
 Kandidaten, Stallbursche, Händlerin Rieke, Vermittlerin, Feinmechaniker; Requisiten Nest hinten/vorn, Bauschild, Strohlager,
 Bürste, Ball, Sattel, Pergament, Lebensbuch, Bilderrahmen, Pokal (Gold), Rosetten (Silber, Bronze). Alle Sprites als
 Ebenenpaar; im Labor zusätzlich in situ gemalte Geräte (`labor/insitu/<variante>-<gerät>`, Anker `<gerät>-insitu`,
-Rückfall auf das Sprite, wo der Ausschnitt nicht sauber war). Offen: `box/box-nest`, `box/box-wiese`, Feuer als
+Rückfall auf das Sprite, wo der Ausschnitt nicht sauber war; seit `fc0452e` entfernt, die Geräte sind im Papierstil selbst in situ gezeichnet). Offen: `box/box-nest`, `box/box-wiese`, Feuer als
 Sprite-Blatt, Bewerberinnen-Porträt `portraets/vermittlerin` ohne Figur.
 
 **Stall von vorn und Drachenmaß (2026-11-08, Pipeline `werkzeuge/raeume/`):** Ställe 1–3 neu als Boxfronten mit
@@ -261,8 +261,13 @@ Bilder (die Drachen sind dort größer, die Gegenstände geben den Maßstab).
 
 Gemalt vorhanden (aus dem Spike): Übersicht Sommer/Herbst/Winter, Gebäude Stall 1–3, Labor 1–2, Bruthaus 1, Kontor 1 (jeweils mit Winter), Bauplatz; Stall 1–3 (innen), Tröge mit fünf Futtersorten; Labor 1–2, Messstand, Pigmentprisma, Erbfolge-Abakus, Schierlampe, Tierärztin, Farbkundler (Sprites nach Verfahren B, ohne Hintergrundpixel; Schatten gezeichnet); Rahmen-Texturen (Holz, Pergament, Ecke). Die Laborgeräte werden gerade neu erzeugt (Perspektive, Schatten) – die Ebenenpaare einfach unter denselben Schlüsseln ablegen (`labor/messstand.webp` + `labor/messstand-schatten.webp`) und das Manifest neu schreiben.
 
+**Papiertheater (ADR 0015, Stand 2026-11-14):** Alle Bilder des Manifests sind im neuen Stil umgezeichnet oder neu
+aufgebaut (Herkunft je Bild in `<schlüssel>.herkunft.json`, Stil `papier-federaquarell`), bis auf die Winterfassungen der
+Stallgebäude `hof/stall-<stufe>-winter` (in Arbeit), den Rückfall `labor/farbkundler` und die Texturen `ui/holz`,
+`ui/pergament`, `ui/ecke` (setzt `main.ts` noch als CSS-Variablen, keine Regel nutzt sie).
+
 ## Prüfen
 
 - `npx vitest run` – u. a. `test/raeume.test.ts` (Bilder vorhanden, Anker auf der Bühne, Boxen und Nester je Stufe, Szenen aus dem Spielstand), `test/buehne.test.ts` (Treffertest, Skalierung, Panorama, Posen, Schatten-Ebenen, Standlinien, Überlappungen)
-- `packages/app/werkzeuge/aufnehmen.sh` – Bildschirmfotos aller Räume und Fenster nach `packages/app/screenshots/` (Vorschau-Server auf Port 4193, mit `PORT=…` änderbar); die Fenster der Zucht ab `50-…`
+- `packages/app/werkzeuge/aufnehmen.sh [--nur <teil,…>] [--liste] [--fenster]` – Bildschirmfotos aller Räume in allen Ausbaustufen und Jahreszeiten nach `packages/app/screenshots/aufnahmen/` (Stall mit fressenden und dösenden Drachen aller Arten, Box, Nest, Wiese, Bruthaus mit Kinderstube, Händlerhof mit allen Arten); mit `--fenster` auch alle Fenster über `oberflaeche.mjs`. Arbeitskopie aus `git archive HEAD`, Aufnahme in Echtzeit mit der Grafikkarte über CDP, Spielstände zur Laufzeit aus `werkzeuge/staende.mts`; Einzelheiten im Kopf des Skripts
 - `node packages/app/werkzeuge/durchspielen.mjs [--fotos] [--nur-zucht]` – Durchspiel-Test im Browser: ein ganzes erstes Spieljahr über die Oberfläche (Plan der Jahreszeit, „Weiter“ über alle Halte, Festtage mit selbst geführtem und vom Personal geführtem Start, besondere Tage, Namensgebung, Tastatur), danach der Zucht-Durchlauf (Deckrüde, Eier vergleichen und entscheiden, Nachwuchs-Vorschau, Schlupfbrief ins Zuchtbuch, Kinderstube vermitteln, vorbereiteten Spielstand laden und „Weiter“); mit `--fotos` Aufnahmen ab `screenshots/30-…` und `70-…`

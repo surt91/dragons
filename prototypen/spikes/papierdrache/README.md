@@ -17,7 +17,7 @@ npx vite prototypen/spikes/papierdrache
 
 Voreingestellt ist die gewählte Fassung: die Teile des Pakets (seit Arbeitspaket 2 die Federzeichnung 5c), Papier-Einfärbung, keine Schnittkante, leichter Schatten. `?teile=gemalt` zeigt die bisherigen gemalten Teile, `?ei=1` das Ei der Art neben dem Drachen, `?eier=gross|raum|klein` eine Eiertafel (alle Parameter im Kopf von `main.ts`).
 
-**Stand 2026-11-13: Die Gliederfigur ist in die Darstellung übernommen** (`packages/darstellung/src/figur/`, mit Tests in `packages/darstellung/test/figur.test.ts`). Der Spike ist seitdem nur noch ihre Bühne zum Ausprobieren: Er hält Schalter, Hintergründe, Entwürfe, den umgezeichneten Teilesatz und die Aufnahmen. Im Spiel selbst wird die Figur noch nicht benutzt.
+**Stand 2026-11-13: Die Gliederfigur ist in die Darstellung übernommen** (`packages/darstellung/src/figur/`, mit Tests in `packages/darstellung/test/figur.test.ts`). Der Spike ist seitdem nur noch ihre Bühne zum Ausprobieren: Er hält Schalter, Hintergründe, Entwürfe, den umgezeichneten Teilesatz und die Aufnahmen. Seit Arbeitspaket 3 zeichnet die App alle Drachen in Räumen und Minispielen als Papierfiguren.
 
 ## Verfahren
 
@@ -71,13 +71,12 @@ Nach dem einmaligen Zeichnen der Teile braucht eine Bewegung keinen Renderdurchg
 
 ## Grenzen
 
-- Die Papier-Einfärbung ist eine Option des Renderers; das Spiel zeichnet weiter „gemalt“, bis Teile und Räume umgezeichnet sind.
+- Die Papier-Einfärbung ist eine Option des Renderers (Voreinstellung ist weiter `gemalt`); das Spiel zeichnet seit Arbeitspaket 3 alles mit `papier`. Ob `gemalt` und die alten Teile bleiben, ist eine Rückfrage an den Auftraggeber (Arbeitspaket 7).
 - Die Linien der Teile sind bleistiftgrau. Die Lasur lässt die Tinte deshalb früh einsetzen, damit auch feine Schuppenlinien braun werden. Echte Schraffur fehlt weiter; sie kommt erst mit Teilen, die mit kräftiger Tintenlinie umgezeichnet sind.
 - Eier und Schlüpflinge in der Papier-Einfärbung: geprüft in `aufnahmen/teile-ap2/` (Befunde dort in `index.html`).
-- Die Kopfteile enthalten Hörner, Kamm und Barthaare. Ein beweglicher Kiefer fehlt, weil der Kopf ein gemaltes Bild ist.
+- Die Kopfteile enthalten Hörner, Kamm und Barthaare. Ein beweglicher Kiefer fehlt, weil der Kopf ein gemaltes Bild ist. Der Auftraggeber wünscht sich ein Kiefergelenk für Fressen und Feuerspucken (2026-11-14); geplant als eigenes Paket nach Arbeitspaket 7, zuerst ein Spike an einer Kopfform.
 - Der Lindwurm liegt schon im Stand in Bögen am Boden, „Hinlegen“ ändert bei ihm wenig.
 - Zwischen Stand- und Flugfigur gibt es keinen Übergang (Abheben und Landen fehlen); die Bühne wechselt die Figur.
 - Im Liegen überkreuzen sich eingeklappte Beine; das Fußziel weicht nur waagrecht aus.
 - Beim Schlängeln taucht der Leib des Lindwurms an der tiefsten Stelle leicht in den Boden.
-- Die Figur ist nicht in der App eingebaut: Räume zeigen weiter gerenderte Einzelbilder und Bildfolgen. Der Weg dorthin steht in der [Umsetzung](../../../design/grafik/papiertheater-umsetzung.md), Arbeitspaket 3; `?standbild=1` zeigt das Bild, das Räume bekämen.
-- Die Boxtür-Pose ist nicht geprüft.
+- Die Boxtür-Pose bleibt in der App ein gerendertes Standbild, keine Figur. `?standbild=1` zeigt das Standbild, das die Räume unter die laufende Bewegung legen.

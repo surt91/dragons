@@ -58,6 +58,8 @@ Seit 2026-11-13 (Arbeitspaket 1 der [Umsetzung](../../design/grafik/papiertheate
 - `werkzeuge/raeume/katalog.py`: Skizzen- und Ausschnitt-Einträge nehmen `szene` bzw. `aussen`, Bearbeitungen `verweis`; kein Eintrag trägt mehr einen festen Stil-Satz.
 - `werkzeuge/teile/teile_generieren.py`: `teile`.
 - Vorhandene Bilder: `werkzeuge/raeume/umzeichnen.py` (Fassungen `a`, `c`, `objekt` mit den Vorlagen aus `proben.py`), Ergebnis auf die Größe der Vorlage strecken (nicht zuschneiden) und richten.
+- Neuaufbau von Innenräumen nach Skizze (Bruthaus-Panorama): das Druckbild ohne Bühne mit gedämpft benannten Innenraumfarben (`_STIL_INNEN_DRUCK` in `werkzeuge/raeume/katalog.py`, abgeleitet von `aussen`); mit `szene` malte das Modell ein Papiermodell mit Rand.
+- Stand 2026-11-14: Alle Bilder der App sind mit diesen Sätzen umgezeichnet, neu aufgebaut oder in situ gezeichnet; die Herkunft (`stil`, Prompt, Seed, Modell) steht je Bild in `packages/app/src/raeume/bilder/<schlüssel>.herkunft.json`.
 
 Für `papier-federaquarell` gilt: `szene` (Papierbühne) nur für Innenräume; bei Außenbildern zeichnet das Modell die Bühne wörtlich (Papierbogen mit Rand, verkleinerte Bühne, Kulissenschatten), dort `aussen` (nur das Druckbild, Farben benannt; [Probe](../../prototypen/stilproben/raeume-umzeichnen/README.md)). Der `verweis` ist eigens formuliert: Der abgeleitete („Renaissance … parchment“, „separated only by soft shadows“) zog zum Studienblatt und verlangte gemalte Schatten, die laut ADR 0015 die Bühne zeichnet.
 

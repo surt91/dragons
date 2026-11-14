@@ -39,7 +39,11 @@ Gestufte Ketten (Stufe 1 → 2 → 3, Sommer → Winter) entstehen in mehreren L
 | `kontaktbogen.py`, `waehlen.py`, `auswahl.json` | Sichtung und Auswahl als Daten (Ziel → Rohbild bzw. `spike:<stem>`); `insitu/<raum>/<hg>/<anker>`: Hand-Auswahl oder `-` = Rückfall auf das Sprite |
 | `aufbereiten.py` | Zuschnitt (Bühne 1600 × 900, Panorama Höhe 900), Alpha-Bereinigung, Fußpunkt/Standfläche/Schwerpunkt, WebP; Panoramen aus zwei Rohbildern mit Naht (`NAEHTE`, Auswahl „a+b“); Nachbearbeitung je Ziel (`NACHBEARBEITUNG`: Flammen freistellen, Thermometer leer/voll); `--aufraeumen` |
 | `ebenen.py` | **Ebenenpaar** Objekt + Schatten: Schatten-Ebene eines Sprites aus Alphakanal und Lichtrichtung (Schlag- und Kontaktschatten als Abdunklungsfaktor); Lichtart `wand` für Hängendes (versetzter weicher Schatten auf der Wand) |
-| `insitu.py` | Verfahren A: Zielrahmen, Registrierung (Phasenkorrelation), Differenzmaske, Trennung in Objekt- und Schatten-Ebene, Nieten-Filter mit Maßstabsprüfung, Rückfall auf das Sprite |
+| `insitu.py` | Verfahren A: Zielrahmen, Registrierung (Phasenkorrelation), Differenzmaske, Trennung in Objekt- und Schatten-Ebene, Nieten-Filter mit Maßstabsprüfung, Rückfall auf das Sprite. Seit Arbeitspaket 5 vor allem **In situ auf den Bildern der App** (`app-liste`, `app-erzeugen`, `app-ausschneiden`, `app-liefern`, `app-teilen`, `app-gemeinsam`): Requisit in den leeren Raum des Papierstils zeichnen, mit einer Schlüsselfarbe je Auftrag freistellen, leichter Papierschatten; Aufträge in `AUFTRAEGE` (Stall, Labor, Kontor, Box) |
+| `insitu_bruthaus.py` | In-situ-Aufträge für Bruthaus und Stadt (eigene Tabelle, gleiche Befehle wie `insitu.py`) |
+| `figuren_freistellen.py` | Figuren und Porträts im Papierstil: Rohbild der Umzeichnung per Grün-Bearbeitung freistellen, zuschneiden, liefern |
+| `stadt_haendler.py` | Teilneubau der Stadt: Abschnitt Drachenhändler in Drachenmaß in die umgezeichnete Stadt einblenden |
+| `massstab.py` | Maßstab eines Raumbilds prüfen: Messbogen mit Bezugsmenschen und Horizont (Maßstabs-Durchsicht) |
 | `raeume.py` | **Raumbeschreibungen als Daten** (Anker je Hintergrundvariante, Masken, Hotspots, Licht, Weltmaßstab) → `export/<raum>.json` |
 | `anker.py` | Raster zum Ablesen; Anker per lokaler Korrelation auf eine Bearbeitung übertragen; Anker eines Raums anzeigen; Türöffnungen eines Stalls von vorn messen (`tueren`) |
 | `probebild.py`, `probeszenen.py` | Probebilder aus dem Export (dieselbe Darstellung wie die Bühne); Szenen und Worst-Case-Belegungen; Boxtür-Pose als Kopf-Ausschnitt des Drachen-Exports (`boxtuer_bauen`) |
@@ -49,6 +53,8 @@ Gestufte Ketten (Stufe 1 → 2 → 3, Sommer → Winter) entstehen in mehreren L
 Nicht versioniert: `roh/papier/` (alles, was seit ADR 0015 entsteht: Rohbilder, Skizzen, Umzeichnungen), `roh/verworfen/`, `roh/insitu/*.png`, Diagnose- und Kontaktbögen, `logs/`, `export/`, `probebilder/`. Die ausgewählten Rohbilder des alten Malstils liegen als WebP in `roh/` (Referenzen für die alten Rezepte, nur lesen); alles lässt sich über Prompt und Seed neu erzeugen. Die Herkunft eines gelieferten Bildes steht als `<schlüssel>.herkunft.json` neben ihm in `packages/app/src/raeume/bilder/`.
 
 ## Neuer Stil: umzeichnen, neu aufbauen, liefern
+
+**Stand 2026-11-14:** Alle Bilder der App sind im neuen Stil geliefert, bis auf die Winterfassungen der Stallgebäude (in Arbeit); Bestand in [`packages/app/src/raeume/README.md`](../../packages/app/src/raeume/README.md). Ab hier entstehen Bilder nur noch nach den Abschnitten unten; die alten Rezepte (`@ziel`, `spike:`) ziehen den alten Malstil zurück. `app_liefern.py` kennt in `SPRITES` noch die entfernten Schlüssel `hof/bauplatz`, `requisiten/bauschild`, `requisiten/pokal-gold` und `stadt/aushang-zettel`; ein Lauf mit passendem `--nur` legte sie wieder an.
 
 Seit 2026-11-13 (Arbeitspaket 1 der [Umsetzung](../../design/grafik/papiertheater-umsetzung.md)). Verfahren und Grenzen: [Abschnitt 5.2](../../design/grafik/papiertheater-umsetzung.md#52-räume-und-sprites) und [Probe „Räume umzeichnen“](../../prototypen/stilproben/raeume-umzeichnen/README.md). Alle Rohbilder landen in `roh/papier/` (nicht versioniert); geliefert wird mit Herkunft (`<schlüssel>.herkunft.json` neben dem Bild in der App).
 

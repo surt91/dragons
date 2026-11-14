@@ -1,6 +1,6 @@
 # Papiertheater: Umsetzung des neuen Stils
 
-- Status: Arbeitspakete 1–6 abgenommen; im Abschluss offen: zwei Auflagen vom 2026-11-14, die Abschlussfotos und die Rückfrage „alte Fassung“ ([Stand der Pakete](#stand-der-pakete), [Abschnitt 7](#7-offen-und-rückfragen)); Bildschirmfotos aller Räume und Fenster: [Übersicht](../../packages/app/screenshots/index.html) (entsteht mit dem Abschlusslauf)
+- Status: Arbeitspakete 1–6 abgenommen; im Abschluss offen: zwei Auflagen vom 2026-11-14, die Abschlussfotos und die Rückfrage „alte Fassung“ ([Stand der Pakete](#stand-der-pakete), [Abschnitt 7](#7-offen-und-rückfragen)); Bildschirmfotos aller Räume und Fenster: [Übersicht](../../packages/app/screenshots/index.html) (lokal, entsteht mit `aufnehmen.sh`; Fotos werden nicht versioniert)
 - Zusätzliche Abnahmekriterien aus dem Spieltest des Auftraggebers: [Spieltest-Befunde, „Wartet auf den neuen Stil“](../reviews/2026-11-13-spieltest-befunde.md#wartet-auf-den-neuen-stil); sie sind unten eingearbeitet
 - Entscheidung: [ADR 0015](../entscheidungen/0015-optik-papiertheater-in-kolorierter-federzeichnung.md)
 - Zweck: Einstieg für den Agenten, der den Stil im Spiel umsetzt. Dieses Dokument gilt; die [Stil-Kandidaten](stil-kandidaten.md) erzählen nur, wie es dazu kam.
@@ -168,7 +168,7 @@ Siehe [Abschnitt 5.3](#53-oberfläche). Umfang: alle Fenster, Leiste, Knöpfe, R
 
 - Kein Bild im alten Stil mehr in der App: Bestand in `packages/app/src/raeume/bilder/manifest.json` gegen die Liste der neu gelieferten Bilder prüfen.
 - Option `einfaerbung: 'gemalt'` und die alten Teile entfernen oder als bewusste Darstellungsoption dokumentieren (Rückfrage an den Auftraggeber).
-- Bildschirmfotos der App und der Demo erneuern (`packages/app/screenshots/`, `packages/darstellung/demo/screenshots/`). Werkzeug: `packages/app/werkzeuge/aufnehmen.sh --fenster --demo` (Arbeitskopie aus `git archive HEAD`, Aufnahme in Echtzeit mit Grafikkarte; alle Räume in allen Stufen und Jahreszeiten nach `screenshots/raeume/`, alle Fenster normal und groß mit Prüfung nach `screenshots/fenster/`, die Demo; Übersicht `screenshots/index.html`, Vergleiche der Abnahme in `screenshots/abnahme/`).
+- Bildschirmfotos der App und der Demo erneuern. **Fotos liegen nur lokal, nicht im Repository** (Entscheidung des Auftraggebers nach dem Code-Review vom 2026-11-14, J1; Regel 7 in `CLAUDE.md`). Erzeugt werden sie mit `packages/app/werkzeuge/aufnehmen.sh --fenster --demo` (Arbeitskopie aus `git archive HEAD`, Aufnahme in Echtzeit mit Grafikkarte): alle Räume in allen Stufen und Jahreszeiten nach `packages/app/screenshots/raeume/`, alle Fenster normal und groß mit Prüfung nach `screenshots/fenster/`, die Demo nach `screenshots/demo/`, die Übersicht `screenshots/index.html`.
 - Dokumente nachziehen: ADR 0015 (Status der Umsetzung), [Roadmap](../roadmap.md), [raumansichten.md](../oberflaeche/raumansichten.md), [Beobachtungsliste](../beobachtungsliste.md), READMEs der Werkzeuge.
 
 ## 4. Abnahmekriterien

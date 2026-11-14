@@ -3,7 +3,7 @@
 - Status: angenommen (vom Auftraggeber am 2026-11-11 gewählt)
 - Datum: 2026-11-11
 - Ergänzt: [ADR 0005](0005-grafik-bemalte-teile.md) (bemalte Teile bleiben, ihr Druckbild und die Einfärbung ändern sich), [ADR 0008](0008-begehbares-gestuet-raumansichten.md) (Raumansichten bleiben, sie werden zur Papierbühne)
-- Umsetzung: [Papiertheater: Umsetzung des neuen Stils](../grafik/papiertheater-umsetzung.md) (Arbeitspakete, Abnahmekriterien). Stand 2026-11-14: Alle Bilder der App sind im Stil, die Arbeitspakete 1–6 abgenommen. Offen sind zwei Auflagen vom 2026-11-14 (Daumenregister mit Symbolen, gepflegter Graskranz der Übersicht), danach die Abschlussfotos ([Übersicht](../../packages/app/screenshots/index.html), entsteht mit dem Abschlusslauf) und die Rückfrage „alte Fassung“ (`einfaerbung: 'gemalt'`, alte Teile, Sepia-Angleichung)
+- Umsetzung: [Papiertheater: Umsetzung des neuen Stils](../grafik/papiertheater-umsetzung.md) (Arbeitspakete, Abnahmekriterien). Stand 2026-11-14: Alle Bilder der App sind im Stil, die Arbeitspakete 1–6 abgenommen. Offen sind zwei Auflagen vom 2026-11-14 (Daumenregister mit Symbolen, gepflegter Graskranz der Übersicht), danach die Abschlussfotos (lokal mit `packages/app/werkzeuge/aufnehmen.sh --fenster --demo`, Übersicht `packages/app/screenshots/index.html`; Fotos liegen nicht im Repository) und die Rückfrage „alte Fassung“ (`einfaerbung: 'gemalt'`, alte Teile, Sepia-Angleichung)
 - Belege: [Stil-Kandidaten](../grafik/stil-kandidaten.md), [Galerie der Probebilder](../../prototypen/stilproben/index.html), [Spike „Papierdrache“](../../prototypen/spikes/papierdrache/README.md)
 
 ## Kontext

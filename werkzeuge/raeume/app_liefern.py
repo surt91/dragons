@@ -13,8 +13,12 @@ Ziel: packages/app/src/raeume/bilder/<schlüssel>.webp – Format siehe packages
   Modell aus dem JSON des Rohbilds; die Rohbilder selbst liegen nicht im Repo). Schatten-Ebenen sind abgeleitet und
   bekommen keine eigene Herkunft.
 - Umgezeichnete Bilder (ADR 0015) liefert nicht dieses Skript, sondern `umzeichnen.py liefern`.
+- Schutz der neuen Bilder: Ein Schlüssel, dessen `<schlüssel>.herkunft.json` ein anderes Werkzeug nennt (umzeichnen.py,
+  insitu.py, figuren_freistellen.py …), wird übersprungen; überschreiben nur mit `--ueberschreiben`. Das alte
+  In-situ-Verfahren A des Labors (`labor/insitu/…`) läuft nur noch mit `--alte-insitu`; die Geräte entstehen heute mit
+  `insitu.py app-liefern`.
 
-Aufruf: python3 -I werkzeuge/raeume/app_liefern.py [--nur=praefix,…]
+Aufruf: python3 -I werkzeuge/raeume/app_liefern.py [--nur=praefix,…] [--ueberschreiben] [--alte-insitu]
 """
 
 from __future__ import annotations
@@ -76,8 +80,6 @@ _HOF = [f"hof/{g}-{s}{w}" for g, n in (("stall", 3), ("labor", 3), ("bruthaus", 
         for s in range(1, n + 1) for w in ("", "-winter")]
 SPRITES: dict[str, tuple[str, str | None]] = {
     **{k: (k, "hof") for k in _HOF},
-    "hof/bauplatz": ("hof/bauplatz", "hof"),
-    "requisiten/bauschild": ("hof/bauplatz", "hof"),
     "labor/messstand": ("labor/messstand", "labor"),
     "labor/pigmentprisma": ("labor/pigmentprisma", "labor"),
     "labor/abakus": ("labor/erbfolgeAbakus", "labor"),
@@ -104,7 +106,6 @@ SPRITES: dict[str, tuple[str, str | None]] = {
     "portraets/haendlerin": ("figuren/haendlerin-portraet", None),
     "portraets/vermittlerin": ("figuren/vermittlerin-portraet", None),
     "portraets/feinmechaniker": ("figuren/geraetehaendler-portraet", None),
-    "requisiten/pokal-gold": ("kontor/pokal-gold", "kontor"),
     "requisiten/rosette-silber": ("kontor/rosette-silber", "kontor"),
     "requisiten/rosette-bronze": ("kontor/rosette-bronze", "kontor"),
     "requisiten/buerste": ("box/buerste", "box"),
@@ -117,7 +118,6 @@ SPRITES: dict[str, tuple[str, str | None]] = {
     # Gemalte Wert-Requisiten (statt gezeichneter): Aushänge, Schiefertafel, Abreißkalender, Thermometer, Flammen, Post
     "stadt/aushang-schau": ("stadt/aushang-schau", "wand"),
     "stadt/aushang-rennen": ("stadt/aushang-rennen", "wand"),
-    "stadt/aushang-zettel": ("stadt/aushang-zettel", "wand"),
     "stall/schiefertafel": ("stall/schiefertafel", "wand"),
     "kontor/abreisskalender": ("kontor/abreisskalender", "wand"),
     "bruthaus/thermometer-leer": ("bruthaus/thermometer-leer", "wand"),
@@ -196,6 +196,20 @@ def sprite(app_key: str, quelle: Path, meta: dict, licht: str | None, versaetze:
     versaetze[app_key] = [round(lage["x"] * bild.width), round(lage["y"] * bild.height)]
 
 
+def geschuetzt(app_key: str) -> bool:
+    """Ein Bild, das ein anderes Werkzeug geliefert hat (Herkunft), nicht stillschweigend mit dem alten Export überschreiben."""
+    if "--ueberschreiben" in sys.argv:
+        return False
+    pfad = APP / f"{app_key}.herkunft.json"
+    if not pfad.exists():
+        return False
+    werkzeug = json.loads(pfad.read_text()).get("werkzeug", "")
+    if werkzeug and not werkzeug.endswith("app_liefern.py"):
+        print(f"übersprungen (geliefert von {werkzeug}): {app_key}")
+        return True
+    return False
+
+
 def insitu(versaetze: dict) -> dict:
     """Ausschnitte (Verfahren A) als Ebenenpaar; liefert die Anker (Fußpunkt, Höhe) je Variante und Gerät."""
     daten = json.loads((EXPORT / "insitu.json").read_text()) if (EXPORT / "insitu.json").exists() else {}
@@ -235,13 +249,15 @@ def main() -> None:
         if ziel not in manifest_export:
             fehlend.append(ziel)
             continue
+        if geschuetzt(app_key):
+            continue
         hintergrund(app_key, EXPORT / manifest_export[ziel]["datei"], skala)
         herkunft(app_key, ziel, manifest_export, skalierung=skala,
                  flicken=[{"export_ziel": z, "rechteck": list(r), "quellen": [_rohherkunft(s) for s in
                            manifest_export.get(z, {}).get("quelle", "").split("+") if s]}
                           for z, _, r, _ in FLICKEN.get(app_key, [])])
     for app_key, ziel in AUSBLICK.items():
-        if ziel in manifest_export and (not nur or any(app_key.startswith(p) for p in nur)):
+        if ziel in manifest_export and (not nur or any(app_key.startswith(p) for p in nur)) and not geschuetzt(app_key):
             bild = Image.open(EXPORT / manifest_export[ziel]["datei"]).convert("RGB").crop(AUSBLICK_AUSSCHNITT)
             _sichern(bild.resize((292, 532), Image.LANCZOS), APP / f"{app_key}.webp", quality=82, method=6)
             herkunft(app_key, ziel, manifest_export, abgeleitet=f"Ausschnitt {list(AUSBLICK_AUSSCHNITT)} der Übersicht")
@@ -251,11 +267,15 @@ def main() -> None:
         if ziel not in manifest_export:
             fehlend.append(ziel)
             continue
+        if geschuetzt(app_key):
+            continue
         sprite(app_key, EXPORT / manifest_export[ziel]["datei"], manifest_export[ziel], licht, versaetze)
         herkunft(app_key, ziel, manifest_export)
-    anker = insitu(versaetze) if not nur or any("labor".startswith(p) or p.startswith("labor") for p in nur) else {}
+    alte_insitu = "--alte-insitu" in sys.argv
+    anker = insitu(versaetze) if alte_insitu and (not nur or any("labor".startswith(p) or p.startswith("labor") for p in nur)) else {}
     # Nest in zwei Ebenen (Ei liegt dazwischen): eigenes Skript-Teil
-    if not nur or any(p.startswith("requisiten") for p in nur):
+    if (not nur or any(p.startswith("requisiten") for p in nur)) and not any(
+            geschuetzt(k) for k in ("requisiten/nest-hinten", "requisiten/nest-vorn")):
         nest_teilen(manifest_export, versaetze)
     skript = WURZEL / "packages" / "app" / "werkzeuge" / "raumbilder.py"
     subprocess.run([sys.executable, "-I", str(skript)], check=True)

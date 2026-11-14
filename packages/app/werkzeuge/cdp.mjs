@@ -22,6 +22,10 @@ const GRAFIK = {
 
 export async function starteBrowser({ breite = 1600, hoehe = 900, port = 9333, grafik = process.env.GRAFIK ?? 'swiftshader' } = {}) {
   if (!GRAFIK[grafik]) throw new Error(`Grafik „${grafik}“ unbekannt (swiftshader oder gpu)`);
+  // Ist der Port belegt (z. B. ein liegengebliebener Browser eines früheren Laufs), kann der neue Browser ihn nicht
+  // öffnen, und die Verbindung ginge still an den alten – mit dessen Grafik (SwiftShader) und dessen Seiten.
+  const belegt = await fetch(`http://127.0.0.1:${port}/json/version`).then(() => true, () => false);
+  if (belegt) throw new Error(`CDP-Port ${port} ist schon belegt (anderer Browser?); anderen Port wählen oder den alten Browser beenden`);
   const profil = mkdtempSync(join(tmpdir(), 'drachen-cdp-'));
   const prozess = spawn('chromium', [
     '--headless=new', ...GRAFIK[grafik], '--hide-scrollbars', '--no-sandbox',

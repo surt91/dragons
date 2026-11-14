@@ -55,11 +55,11 @@ from PIL import Image, ImageDraw
 HIER = Path(__file__).resolve().parent
 sys.path.insert(0, str(HIER))
 sys.path.insert(0, str(HIER.parent / "comfyui"))
-from bausteine import (GEWAEHLT, PAPIER, PROBEBILDER, SATZ, STIL_GEWAEHLT, WURZEL, blob_sha1,  # noqa: E402
+from bausteine import (GEWAEHLT, VERWEIS, PAPIER, PROBEBILDER, SATZ, STIL_GEWAEHLT, WURZEL, blob_sha1,  # noqa: E402
                        herkunft_schreiben)
 from proben import UMZEICHNEN, UMZEICHNEN_GENAU, UMZEICHNEN_OBJEKT  # noqa: E402  (werkzeuge/stile, über bausteine)
-from richten import (GRUND, ankerbild, ankermasse, grau, kanten, richten, schrift, sprite_blatt,  # noqa: E402
-                     sprite_freistellen)
+from richten import (GRUND, _feld, ankerbild, ankermasse, ausgleich, grau, kanten, restfeld, richten,  # noqa: E402
+                     schrift, sprite_blatt, sprite_freistellen)
 
 APP_BILDER = WURZEL / "packages" / "app" / "src" / "raeume" / "bilder"
 MANIFEST = APP_BILDER / "manifest.json"
@@ -383,7 +383,9 @@ def liefern(paare: list[str], trotzdem: bool, app: Path | None) -> None:
         print(f"{k} ← {stem} ({meta.get('urteil', '')})")
         if k.startswith("hof/hof-") and bild.mode != "RGBA":
             ausblick = ziel_ordner / f"kontor/ausblick-{k.removeprefix('hof/hof-')}.webp"
-            bild.convert("RGB").crop(AUSBLICK_AUSSCHNITT).resize((292, 532), Image.LANCZOS).save(ausblick, quality=82,
+            r = (bild.width - 1600) // 2          # Seitenreserve: Ausschnitt im Kern
+            x0, y0, x1, y1 = AUSBLICK_AUSSCHNITT
+            bild.convert("RGB").crop((x0 + r, y0, x1 + r, y1)).resize((292, 532), Image.LANCZOS).save(ausblick, quality=82,
                                                                                                     method=6)
             herkunft_schreiben(ausblick, {"art": "abgeleitet", "aus": k, "stem": stem,
                                           "ausschnitt": list(AUSBLICK_AUSSCHNITT), "werkzeug": WERKZEUG,
@@ -399,6 +401,215 @@ def liefern(paare: list[str], trotzdem: bool, app: Path | None) -> None:
         if k in daten:
             daten[k]["quelle"] = f"{WERKZEUG}: {stem}" if stem.startswith("Ausschnitt") else f"{WERKZEUG}: {k} {stem}"
     MANIFEST.write_text(json.dumps(daten, indent=2, ensure_ascii=False) + "\n")
+    subprocess.run([sys.executable, "-I", str(skript)], check=True)
+
+
+# ================================================================ Erweitern (Seitenreserve)
+#
+# Die Bühne zeigt in breiten Formaten mehr vom Raum zur Seite (Raumdaten `seitenreserve`). Dafür werden die
+# gelieferten Hintergründe links und rechts um RESERVE Bühnenpixel erweitert: das gelieferte Bild mittig auf einer
+# breiten Leinwand (Ränder grau bzw. weichgezeichnet gespiegelt), das Modell malt die Ränder weiter; dann wird der
+# Kern des Ergebnisses auf das gelieferte Bild gerichtet und das gelieferte Bild exakt wieder eingesetzt (weiche Naht
+# NAHT px innerhalb der Kante). Anker, Masken und Flächen bleiben unverändert (x = 0 bleibt die linke Kante des Kerns).
+# Varianten (Jahreszeiten) entstehen aus der erweiterten Basis (`--von`): deren Ränder um den Kern der Variante,
+# Bearbeitung „die Ränder in dieselbe Jahreszeit wie die Mitte“ – so stimmen die Ränder der Varianten überein.
+#
+#   python3 -I werkzeuge/raeume/umzeichnen.py erweitern <schlüssel> … [--seeds=3,4] [--art=spiegel|grau]
+#   python3 -I werkzeuge/raeume/umzeichnen.py erweitern hof/hof-winter --von=hof/hof-sommer:spiegel-s4 [--seeds=3,4]
+#   python3 -I werkzeuge/raeume/umzeichnen.py erweitern-bogen <schlüssel> …
+#   python3 -I werkzeuge/raeume/umzeichnen.py liefern-breit <schlüssel>=<stem> …
+#
+# Reserve: 1920 × 1080 mit Leiste braucht ≈ 60 px je Seite, 21:9 (2560 × 1080) ≈ 340 px; RESERVE deckt beides.
+RESERVE = 344
+NAHT = 32
+ERW_ORDNER = PAPIER / "erweitern"
+RAUM_TEXT = {
+    "hof/": ("a hand-coloured map-like view of a meadow seen from high above, with a winding dirt path, fir forests "
+             "and single trees", "No buildings, no fences, no building plots."),
+    "kontor/": ("a study in a farmhouse with plastered walls above wooden panelling and a wooden floor",
+                "Continue the walls, the panelling and the floor; no new doors."),
+    "labor/": ("a laboratory hall with plastered walls, tall windows and a wooden floor",
+               "Continue the walls and the floor."),
+    "box/box-stall": ("the inside of a big wooden stable box with plank walls and straw on the floor",
+                      "Continue the plank walls, the posts and the straw."),
+    "box/box-nest": ("a nest niche with brick walls, wooden posts and straw on the floor",
+                     "Continue the brick walls, the posts and the straw."),
+    "box/box-wiese": ("an open wooden shelter standing on a sunny meadow", "Continue the meadow and the sky."),
+}
+ERWEITERN = ("This picture shows {raum} in the middle, with {raender} on the left and on the right. Extend the picture "
+             "into these areas so that the scene continues naturally and seamlessly to the left and to the right, in "
+             "the same perspective, the same light and the same drawing technique as the middle, all the way to the "
+             "edges of the picture; the grey areas disappear completely. Keep the middle part exactly as it is. "
+             "{zusatz} No people, no animals, no text. ")
+ERWEITERN_ZEIT = ("This picture shows {raum}. The middle part shows it in {zeit}; the parts on the left and on the "
+                  "right still show another season. Change only the left and right parts to the same {zeit} as the "
+                  "middle, with the same colours, snow, leaves and blossoms as the middle; keep every tree, path and "
+                  "shape exactly where it is and keep the middle part exactly as it is. ")
+
+
+def raum_text(k: str) -> tuple[str, str]:
+    return next(v for pr, v in RAUM_TEXT.items() if k.startswith(pr))
+
+
+def erw_ordner(k: str) -> Path:
+    return ERW_ORDNER / k
+
+
+def kern_bild(k: str) -> Image.Image:
+    """Gelieferter Hintergrund (Kern), beim ersten Mal gesichert – nach dem Liefern ist das App-Bild breiter."""
+    o = erw_ordner(k)
+    o.mkdir(parents=True, exist_ok=True)
+    ziel = o / "kern.webp"
+    if not ziel.exists():
+        app = APP_BILDER / f"{k}.webp"
+        bild = Image.open(app)
+        if bild.width != 1600:
+            raise SystemExit(f"{k}: App-Bild ist {bild.width} breit, Kern fehlt in {ziel}")
+        shutil.copyfile(app, ziel)
+        ziel.with_suffix(".json").write_text(json.dumps({"schluessel": k, "quelle": str(app.relative_to(WURZEL)),
+                                                         "blob": blob_sha1(app)}, ensure_ascii=False, indent=2) + "\n")
+    return Image.open(ziel).convert("RGB")
+
+
+def _arbeit_breit(w: int) -> tuple[int, int]:
+    return round(w * 928 / 900 / 16) * 16, 928
+
+
+def erweitern_auswerten(k: str, stem: str) -> dict:
+    """Rohbild auf die breite Leinwand strecken, Kern richten, gelieferten Kern einsetzen, Naht messen."""
+    o = erw_ordner(k)
+    kern = kern_bild(k)
+    W = kern.width + 2 * RESERVE
+    roh = Image.open(o / f"{stem}.png").convert("RGB").resize((W, kern.height), Image.LANCZOS)
+    ko = grau(kern)
+    teil = grau(roh.crop((RESERVE, 0, RESERVE + kern.width, kern.height)))
+    fit = ausgleich(*_feld(ko, teil))
+    meta = json.loads((o / f"{stem}.json").read_text())
+    if not fit:
+        meta["urteil"] = "niete: Kern nicht wiedergefunden"
+        (o / f"{stem}.json").write_text(json.dumps(meta, ensure_ascii=False, indent=2) + "\n")
+        return meta
+    m = fit[0]
+    rand = 80
+    gross = Image.fromarray(np.pad(np.asarray(roh), ((rand, rand), (rand, rand), (0, 0)), mode="reflect"))
+    R = RESERVE
+    koeff = (m[0, 0], m[0, 1], m[0, 2] + R - m[0, 0] * R + rand, m[1, 0], m[1, 1], m[1, 2] - m[1, 0] * R + rand)
+    ger = gross.transform((W, kern.height), Image.AFFINE, koeff, resample=Image.BICUBIC)
+    a = np.asarray(ger, np.float32)
+    kk = np.asarray(kern, np.float32)
+    rest = restfeld(ko, grau(Image.fromarray(a[:, R:R + kern.width].astype(np.uint8))))
+    # Naht: Unterschied zwischen gerichtetem Modellbild und Kern im Streifen innen an der Kante (weichgezeichnet)
+    from scipy import ndimage  # noqa: PLC0415
+    glatt = lambda x: ndimage.gaussian_filter(x, (2, 2, 0))  # noqa: E731
+    d = np.abs(glatt(a[:, R:R + kern.width]) - glatt(kk)).mean(axis=2)
+    naht = {"links": round(float(d[:, :NAHT].mean()), 1), "rechts": round(float(d[:, -NAHT:].mean()), 1),
+            "kern_mitte": round(float(d[:, 400:-400].mean()), 1)}
+    # Kern exakt einsetzen, weich über NAHT px innen an der Kante
+    w = np.ones(kern.width, np.float32)
+    rampe = np.linspace(0, 1, NAHT + 2)[1:-1]
+    w[:NAHT], w[-NAHT:] = rampe, rampe[::-1]
+    a[:, R:R + kern.width] = a[:, R:R + kern.width] * (1 - w[None, :, None]) + kk * w[None, :, None]
+    Image.fromarray(np.clip(a, 0, 255).astype(np.uint8)).save(o / f"{stem}.webp", quality=92, method=6)
+    massstab = max(abs(m[0, 0] - 1), abs(m[1, 1] - 1))
+    nieten = []
+    if massstab > 0.03:
+        nieten.append(f"verzogen (Maßstab {m[0, 0]:.3f} × {m[1, 1]:.3f})")
+    if not rest or rest["versatz_median_px"] > 2 or rest["anteil_bis_3px"] < 0.7:
+        nieten.append(f"Kern nicht deckungsgleich ({rest})")
+    meta["messung"] = {"ausgleich": {"massstab_x": round(float(m[0, 0]), 4), "massstab_y": round(float(m[1, 1]), 4)},
+                       "kern_rest": rest, "naht": naht, "stil": stilmasse_breit(Image.fromarray(a.astype(np.uint8)))}
+    meta["urteil"] = ("niete: " + "; ".join(nieten)) if nieten else "ansehen"
+    (o / f"{stem}.json").write_text(json.dumps(meta, ensure_ascii=False, indent=2) + "\n")
+    return meta
+
+
+def stilmasse_breit(bild: Image.Image) -> dict:
+    from richten import stilmasse  # noqa: PLC0415
+    return stilmasse(bild)
+
+
+def erweitern(schluessel_liste: list[str], seeds: tuple[int, ...], art: str, von: str | None, neu: bool) -> None:
+    import qwen  # noqa: PLC0415
+    for k in schluessel_liste:
+        o = erw_ordner(k)
+        kern = kern_bild(k)
+        W = kern.width + 2 * RESERVE
+        arbeit = _arbeit_breit(W)
+        raum, zusatz = raum_text(k)
+        if von:
+            bk, _, bstem = von.partition(":")
+            basis = Image.open(erw_ordner(bk) / f"{bstem}.webp").convert("RGB")
+            leinwand = basis.copy()
+            leinwand.paste(kern, (RESERVE, 0))
+            zeit = {"fruehling": "spring with blossoming trees", "sommer": "summer", "herbst": "autumn with "
+                    "yellow and red leaves", "winter": "winter with snow"}[jahreszeit(k)]
+            prompt = ERWEITERN_ZEIT.format(raum=raum, zeit=zeit) + VERWEIS
+            praefix, referenz = f"von-{bstem}", f"erweitern:{bk}:{bstem} mit dem Kern von {k}"
+        else:
+            if art == "spiegel":
+                from PIL import ImageFilter  # noqa: PLC0415
+                gespiegelt = np.pad(np.asarray(kern), ((0, 0), (RESERVE, RESERVE), (0, 0)), mode="reflect")
+                leinwand = Image.fromarray(gespiegelt).filter(ImageFilter.GaussianBlur(14))
+                leinwand = Image.blend(leinwand, Image.new("RGB", leinwand.size, GRUND), 0.35)
+            else:
+                leinwand = Image.new("RGB", (W, kern.height), GRUND)
+            leinwand.paste(kern, (RESERVE, 0))
+            raender = "blurred grey areas" if art == "spiegel" else "plain grey empty areas"
+            prompt = ERWEITERN.format(raum=raum, raender=raender, zusatz=zusatz) + VERWEIS
+            praefix, referenz = art, f"app:{k} mittig auf {W} × {kern.height}, Ränder {art}"
+        ref = o / f"ref-{praefix}.png"
+        leinwand.resize(arbeit, Image.LANCZOS).save(ref)
+        kjs = json.loads((o / "kern.json").read_text())
+        for seed in seeds:
+            stem = f"{praefix}-s{seed}"
+            if (o / f"{stem}.png").exists() and not neu:
+                continue
+            dauer = _erzeugen(prompt, o / f"{stem}.png", arbeit, seed, ref)
+            (o / f"{stem}.json").write_text(json.dumps({
+                "art": "erweitert", "schluessel": k, "seed": seed, "reserve": RESERVE, "naht_px": NAHT,
+                "kern": kjs["quelle"], "kern_blob": kjs["blob"], "referenz": referenz, "arbeitsgroesse": list(arbeit),
+                "stil": GEWAEHLT, "modell": qwen.MODELL_TURBO, "werkzeug": WERKZEUG, "prompt": prompt,
+                "dauer": round(dauer, 1)}, ensure_ascii=False, indent=2) + "\n")
+            meta = erweitern_auswerten(k, stem)
+            m = meta.get("messung", {})
+            print(f"{k} {stem}: {dauer:.0f} s · Kern {m.get('kern_rest')} · Naht {m.get('naht')} · {meta['urteil']}",
+                  flush=True)
+
+
+def erweitern_bogen(schluessel_liste: list[str]) -> None:
+    for k in schluessel_liste:
+        teile = []
+        for js in sorted(erw_ordner(k).glob("*-s[0-9]*.json")):
+            meta = json.loads(js.read_text())
+            if not js.with_suffix(".webp").exists():
+                continue
+            bild = Image.open(js.with_suffix(".webp")).convert("RGB")
+            d = ImageDraw.Draw(bild)
+            for x in (RESERVE, bild.width - RESERVE):
+                d.line([(x, 0), (x, 12)], fill=(220, 0, 0), width=3)
+                d.line([(x, bild.height - 12), (x, bild.height)], fill=(220, 0, 0), width=3)
+            n = meta.get("messung", {}).get("naht", {})
+            teile.append(_zeile(bild, f"{js.stem}: {meta.get('urteil', '')} · Naht {n.get('links')}/{n.get('rechts')} "
+                                      f"(Kern {n.get('kern_mitte')})", 1400))
+        aus = PROBEBILDER / f"erweitern-{k.replace('/', '-')}.jpg"
+        _stapeln(teile, 1).save(aus, quality=84)
+        print(aus)
+
+
+def liefern_breit(paare: list[str]) -> None:
+    for paar in paare:
+        k, _, stem = paar.partition("=")
+        meta = json.loads((erw_ordner(k) / f"{stem}.json").read_text())
+        if meta.get("urteil", "").startswith("niete"):
+            raise SystemExit(f"{k}={stem}: {meta['urteil']}")
+        ziel = APP_BILDER / f"{k}.webp"
+        Image.open(erw_ordner(k) / f"{stem}.webp").convert("RGB").save(ziel, quality=80, method=6)
+        alt = ziel.with_name(ziel.stem + ".herkunft.json")
+        vorher = json.loads(alt.read_text()) if alt.exists() else {}
+        herkunft_schreiben(ziel, {**vorher, "erweitert": {f: w for f, w in meta.items()}, "stem_erweitert": stem,
+                                  "geliefert_erweitert": time.strftime("%Y-%m-%d %H:%M")})
+        print(f"{k} ← erweitert {stem} ({meta.get('urteil')})")
+    skript = WURZEL / "packages" / "app" / "werkzeuge" / "raumbilder.py"
     subprocess.run([sys.executable, "-I", str(skript)], check=True)
 
 
@@ -441,6 +652,18 @@ def main() -> None:
         anker(rest[0], rest[1])
     elif befehl == "liefern":
         liefern(rest, "--trotzdem" in sys.argv, Path(opt("app")) if opt("app") else None)
+    elif befehl == "erweitern":
+        seeds = tuple(int(x) for x in (opt("seeds") or "3,4").split(","))
+        erweitern(rest, seeds, opt("art") or "spiegel", opt("von"), "--neu" in sys.argv)
+    elif befehl == "erweitern-messen":
+        for k in rest:
+            for roh in sorted(erw_ordner(k).glob("*-s[0-9]*.png")):
+                meta = erweitern_auswerten(k, roh.stem)
+                print(k, roh.stem, meta.get("messung", {}).get("naht"), meta["urteil"])
+    elif befehl == "erweitern-bogen":
+        erweitern_bogen(rest)
+    elif befehl == "liefern-breit":
+        liefern_breit(rest)
     else:
         raise SystemExit(__doc__)
 

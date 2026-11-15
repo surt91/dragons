@@ -180,8 +180,7 @@
 
   /** Rahmen eines Objekts: berechnet (Bild, Requisit) oder gemeldet (Figur); vor dem Rendern geschätzt. */
   function rahmenVon(o: Objekt): Rechteck {
-    const r = objektRahmen(o);
-    if (r) return r;
+    if (o.art === 'bild' || o.art === 'requisit') return objektRahmen(o)!;
     return lagen[o.id]?.rahmen ?? figurRahmenGeschaetzt(o);
   }
 

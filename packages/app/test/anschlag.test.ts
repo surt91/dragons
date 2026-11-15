@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  type Spielstand, anschlagbrett, bestaetigeZuwendung, festtageImJahr, neuesSpiel, pruefeStart, weiter,
+  SPIEL_ARTEN, type Spielstand, anschlagbrett, bestaetigeZuwendung, festtageImJahr, neuesSpiel, pruefeStart, weiter,
 } from '@drachen/kern';
 import { klassenText, plakatGrund, plakatVeranstaltung, plakate } from '../src/lib/anschlag.ts';
 import { briefAbsaetze } from '../src/fenster/hilfen.ts';
@@ -11,13 +11,14 @@ function mitMischling(s: Spielstand, id: string): Spielstand {
 }
 
 describe('Anschlagbrett: Plakate je Liga', () => {
-  it('an Artklassen-Festtagen fasst ein Plakat die Artklassen zusammen; der Drache bestimmt seine Klasse', () => {
+  it('an Artklassen-Festtagen fasst ein Plakat die Artklassen zusammen (eine je spielbarer Art); der Drache bestimmt seine Klasse', () => {
     const s = weiter(bestaetigeZuwendung(neuesSpiel(21))).stand;
     const brett = anschlagbrett(s);
     expect(brett.heute).toBe(true);
     expect(brett.festtag.klasse).toBe('art');
     const dorf = plakate(brett, 'dorf');
-    expect(dorf.map((p) => [p.disziplin, p.artklassen, p.eintraege.length])).toEqual([['schau', true, 3], ['rennen', false, 1]]);
+    expect(dorf.map((p) => [p.disziplin, p.artklassen, p.eintraege.length])).toEqual([['schau', true, SPIEL_ARTEN.length], ['rennen', false, 1]]);
+    expect(dorf[0]!.eintraege.map((e) => e.veranstaltung.klasse)).toEqual([...SPIEL_ARTEN]);
     expect(plakate(brett)).toHaveLength(6);
     expect(klassenText(dorf[0]!)).toMatch(/^Artklassen: /);
     const gruender = Object.values(s.drachen).filter((d) => d.herkunft === 'start');

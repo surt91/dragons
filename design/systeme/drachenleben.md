@@ -96,7 +96,7 @@ Dazu kommen **drei besondere Tage** je Jahreszeit, die der Spieler einzeln einse
 
 ## Laufbahn und Erfahrung
 
-- **Erfahrung je Disziplin** (0–100) wächst mit Starts und, etwas langsamer, mit Training. Sie erhöht den Basiswert B um bis zu +8 % ([Wettbewerbe](wettbewerbe.md#grundprinzip-der-leistungskorridor)). Die Gene bleiben bestimmend, aber ein erfahrener Drache schlägt einen gleich begabten Neuling.
+- **Erfahrung je Disziplin** (0–100) wächst mit Starts und, etwas langsamer, mit Training. Sie erhöht den Basiswert B um bis zu +8 % ([Wettbewerbe](wettbewerbe.md#grundprinzip-zucht-entscheidet-können-verfeinert)). Die Gene bleiben bestimmend, aber ein erfahrener Drache schlägt einen gleich begabten Neuling.
 - **Techniken:** Kampfmanöver, Flugfiguren, Schaugesten und Schusstechniken.
   - Ein Drache beherrscht dauerhaft bis zu 4 aktive Techniken.
   - Er lernt sie vom Coach, von einem Mentor (alter Drache im Gestüt) oder durch Üben an besonderen Tagen.

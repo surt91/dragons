@@ -1,6 +1,6 @@
 # Code-Review 2026-11-14: Wartbarkeit und Ausbau
 
-Status: Befunde aufgenommen · J1–J6 am 2026-11-14 umgesetzt · F1–F14 stehen in der Roadmap bei ihrem Feature · Verwandte Dokumente: [Roadmap](../roadmap.md), [Beobachtungsliste](../beobachtungsliste.md), `CLAUDE.md` im Wurzelverzeichnis und in jedem Paket
+Status: Befunde aufgenommen · J1–J6 am 2026-11-14 umgesetzt · F1 und F2 am 2026-11-15 mit dem Zielschießen umgesetzt · F3–F14 stehen in der Roadmap bei ihrem Feature · Verwandte Dokumente: [Roadmap](../roadmap.md), [Beobachtungsliste](../beobachtungsliste.md), `CLAUDE.md` im Wurzelverzeichnis und in jedem Paket
 
 Frage des Auftraggebers: Ist der Code gut strukturiert und gut auszubauen, wenn das Spiel wächst? Umbauten nur, wo sie nötig sind und Vorteile bringen.
 
@@ -36,8 +36,8 @@ Nicht vorher. Jeder Punkt wird mit dem Feature zusammen umgesetzt, das ihn brauc
 
 | Nr. | Vor | Befund | Maßnahme | Aufwand |
 |---|---|---|---|---|
-| F1 | Zielschießen | **Disziplin ist als Zweierfall verdrahtet.** Rund 19 Stellen im Kern und 20 in der App prüfen „Schau, sonst Rennen“. Eine dritte Disziplin liefe ohne Compilerfehler durch und würde als Schau oder Rennen gewertet. | Eine Tabelle je Disziplin (Basiswert, NPC-Grundwert, Grenzen, Namen). Dabei `wettbewerb.ts` teilen in Wertung, Ablauf und Anzeige. | mittel |
-| F2 | Zielschießen | **Felder, die mit einer Aufzählung wachsen.** Die Erfahrung je Disziplin fehlt in alten Ständen für eine neue Disziplin und ergibt dann ungültige Werte. | Beim Laden auffüllen. | klein |
+| F1 | Zielschießen (umgesetzt 2026-11-15, `c2f99b1`) | **Disziplin ist als Zweierfall verdrahtet.** Rund 19 Stellen im Kern und 20 in der App prüfen „Schau, sonst Rennen“. Eine dritte Disziplin liefe ohne Compilerfehler durch und würde als Schau oder Rennen gewertet. | Eine Tabelle je Disziplin (Basiswert, NPC-Grundwert, Grenzen, Namen). Dabei `wettbewerb.ts` teilen in Wertung, Ablauf und Anzeige. | mittel |
+| F2 | Zielschießen (umgesetzt 2026-11-15, `c2f99b1`; offen: Gebäude) | **Felder, die mit einer Aufzählung wachsen.** Die Erfahrung je Disziplin fehlt in alten Ständen für eine neue Disziplin und ergibt dann ungültige Werte. | Beim Laden auffüllen. | klein |
 | F3 | Kampf | Ein Start kennt nur einen Wert für die Leistung. Rundenbasierte Kommandos brauchen einen Zwischenstand. | Muster des Ausflugs übernehmen (laufender Zustand, der „Weiter“ blockiert). Entwurfsfrage, kein Umbau. Dazu prüfen, ob die Eingabe der Minispiele einen Gegner abbilden kann. | mittel |
 | F4 | Lindwurm | **Stiller Rückfall auf den Funkendrachen**, wenn einer Art NPC-Werte oder ein Idealstandard fehlen. Zwei Listen für „spielbare Arten“. | Eine Liste, vollständige Tabellen darüber. | klein |
 | F5 | Lindwurm, Kiefergelenk (Kiefergelenk 2026-11-15: Kopf nach `webgl/kiefer.ts`, Grenzen als `planGrenzen` aus `planAus`; `bauen` unberührt) | **Zwei Riesenfunktionen in der Darstellung** (`bauen` rund 855 Zeilen, `planAus` rund 570). 19 verstreute Fallunterscheidungen nach Art. | Entlang der vorhandenen Abschnitte in Funktionen teilen. Kein neues Konzept. | mittel |

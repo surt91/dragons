@@ -157,9 +157,14 @@ Entschieden in [ADR 0011](../entscheidungen/0011-zucht-mit-ertrag.md). Der Rasse
 
 ### Zielschießen
 
-- Basiswert aus Präzision, Odem-Reichweite, Odem-Kraft und Gelassenheit.
-- **Minispiel**: Zielen mit wackelndem Fadenkreuz (je höher die Präzision, desto ruhiger), Wind einrechnen, Odem aufladen und im richtigen Moment loslassen.
-- Korridor: mittel (Startwert ±12 %).
+Entschieden in [ADR 0018](../entscheidungen/0018-zielschiessen.md); im Kern umgesetzt, die App folgt. Stellwerte: `ZIELBAHNEN`, `ZIELSCHIESSEN` und `NPC_FELD` in `packages/kern/src/spiel/daten/wettbewerb.ts`.
+
+- Basiswert aus Präzision, Odem-Reichweite, Odem-Kraft und Gelassenheit, dazu etwas Wendigkeit und Ausdauer.
+- **Zielbahnen** wechseln von Festtag zu Festtag wie die Strecken des Rennens: **Scheiben** (klein und nah, Präzision und eine ruhige Hand), **Weitziele** (Odem-Reichweite), **Tonkrüge** (nur ein kräftiger Odem lässt sie zerspringen). Jede Bahn hat eine Technik.
+- **Keine Klassen:** Alle Arten schießen gegeneinander, auch der Lindwurm. Funkendrachen zielen am genauesten, Glutdrachen speien am kräftigsten, Wyvern schwenken am schnellsten, Lindwürmer sind am gelassensten. Keine Art ist auf allen Bahnen vorn; der Abstand zwischen den Arten ist deutlich kleiner als im Flugrennen.
+- **Coach:** der Schießmeister.
+- **Minispiel**: Zielen mit wackelndem Fadenkreuz (je höher Präzision und Gelassenheit, desto ruhiger), Wind einrechnen, Odem aufladen und im richtigen Moment loslassen. Die Werte des Drachen bestimmen Zittern, Aufladezeit, Haltezeit, Reichweite, Schwenk und Abdrift; Ziele und Wind sind je Veranstaltung für alle gleich (Kern-Abfrage `zielschiessAufgabe`).
+- Korridor: mittel (zwischen Schau und Rennen).
 
 ### Kampf (Arena)
 

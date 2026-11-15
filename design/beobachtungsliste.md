@@ -135,6 +135,24 @@ Alle Befunde mit Einordnung, Abnahmekriterien und Konzepten: [Spieltest-Befunde]
 | Art und Mischung von Eiern stehen an drei Stellen von Hand (Ei, Eierkiste, Zuchtbuch ohne Artanteile), mit uneinheitlichem Trenner | Wartbarkeitsprüfung (App) 2026-11-15 | beobachten | `ArtAngabe` nimmt auch `{art, mischung}` an; besser `artanteile` an `EiInfo` |
 | Technikfenster liest die Rennklasse einer Technik aus `TECHNIKEN` am `TechnikInfo` vorbei | Wartbarkeitsprüfung (App) 2026-11-15 | erledigt: `TechnikInfo.rennklasse`, das Technikfenster liest nur noch das Feld | – |
 
+### Aus dem Zielschießen im Kern (ADR 0018, 2026-11-15)
+
+| Punkt | Quelle | Status | Idee |
+|---|---|---|---|
+| **Annahme zur Bestätigung:** Keine Klassen im Zielschießen; der Lindwurm ist dort Außenseiter (Präzision und Reichweite schwach, Gelassenheit stark), Funkendrachen sind auf den Scheiben vorn | ADR 0018 | beobachten | Gewichte je Zielbahn in `ZIELBAHNEN`; falls der Lindwurm zu chancenlos ist, die Gelassenheit stärker gewichten |
+| Zielschießen in der Langzeit-Probe: Geld und Ruf kaum verschoben, die Dorf-Siegquote der Jahre 1–2 2–4 Punkte höher (zwei Profile bei 45 %, Ziel 30–40 %). Der simulierte Spieler startet selten im Zielschießen, das Lindwurm-Gestüt in 24 Läufen einmal | Langzeit-Probe 2026-11-15 ([balancing.md](balancing.md#zielschießen-im-kern-2026-11-15)) | beobachten | im Spieltest mit Minispiel prüfen, ob das Zielschießen gewählt wird; Stellschraube `NPC_FELD[liga].zielschiessen` |
+| **Annahme zur Bestätigung:** Keine Eigenheit wirkt eigens im Zielschießen (wie Angeber und Draufgänger) | ADR 0018 | offen | mit dem vollständigen Katalog der Eigenheiten eine passende ergänzen (`DISZIPLIN.zielschiessen.eigenheit`) |
+| **Annahme zur Bestätigung:** Familie Moosgrund hat jetzt die Vorliebe Zielschießen (vorher keine) | ADR 0018 | beobachten | – |
+| Kein Versionssprung für die dritte Disziplin: Die Erfahrung im Zielschießen füllt das Laden auf (`ergaenzeAufzaehlungen`). Ein älteres Spiel kann einen neuen Stand nicht lesen (seine Prüfung der Veranstaltungs-IDs kennt `-zielschiessen` nicht) | ADR 0018, Code-Review F2 | beobachten | bei der nächsten echten Formänderung ohnehin Version 6 |
+| `stand.gebaeude` ist ein `Record<GebaeudeId, …>` und wächst mit den Gebäuden; das Laden füllt es nicht auf | Code-Review F2 | offen | mit dem nächsten Gebäude in `ergaenzeAufzaehlungen` aufnehmen (Anfangsstufe festlegen) |
+| Der Marktwert rechnet den Erfahrungsbonus jetzt als Mittel über drei Disziplinen; ein reiner Spezialist bringt etwas weniger als vorher | Zielschießen im Kern | beobachten | – |
+| Ausflüge geben Erfahrung nur in Schau und Rennen | Zielschießen im Kern | offen | eine Ausflugsszene mit Erfahrung im Zielschießen (z. B. Krähen verscheuchen) |
+| Ranglisten von vor dem Feld `gast` kennen keine Gastgestüte mehr (kein Info-Zeichen) | Feld `gast` | beobachten | – |
+| Kern-Regel 5 ist unscharf: „jede Änderung der gespeicherten Form erhöht die Version“ gegen „Felder, die mit einer Aufzählung wachsen, werden beim Laden aufgefüllt“. Neue Aufzählungswerte (`…-zielschiessen`) und optionale Felder mit festgelegter Bedeutung beim Fehlen (`Platzierung.gast`) kamen ohne Versionssprung | Wartbarkeitsprüfung 2026-11-15 | offen | Wortlaut vom Auftraggeber entscheiden lassen, Vorschlag: „Neue Aufzählungswerte und optionale Felder, deren Fehlen eine festgelegte Bedeutung hat, brauchen keinen Versionssprung; alles andere schon.“ |
+| Der Startplan „Schießtraining“ steht nur in neuen Spielen; ältere Stände haben ihn nicht (der Spieler kann ihn selbst anlegen) | Wartbarkeitsprüfung 2026-11-15 | beobachten | Startpläne je Disziplin beim Laden ergänzen, falls es im Spieltest fehlt |
+| Strecke und Zielbahn rotieren mit derselben Formel; bei je drei Werten läuft der Sprint immer mit den Scheiben | Wartbarkeitsprüfung 2026-11-15 | beobachten | Versatz in der Formel, wenn die feste Paarung auffällt |
+| **App fehlt:** drittes Plakat am Anschlagbrett (`plakate` kennt nur Schau und Rennen), Minispiel (das Minispielfenster startet bei einem Zielschießen das Rennen, `rennart` wirft), Zielschieß-Techniken im Technikfenster, Pokal- und Aushangbild (fallen auf die Schau zurück), Piktogramm in Jahreswertung, Erfahrung im Steckbrief, Coach-Texte in `fenster/hilfen.ts`, Info-Begriffe | Zielschießen im Kern | offen | App-Paket Zielschießen |
+
 ## Räume und Optik
 
 | Punkt | Quelle | Status | Idee |
@@ -255,7 +273,7 @@ Alle Befunde mit Einordnung, Abnahmekriterien und Konzepten: [Spieltest-Befunde]
 |---|---|---|---|
 | Dokumente verlinken Bildschirmfotos unter `packages/app/screenshots/` und Aufnahmen des Papierdrachen-Spikes; diese liegen seit dem 2026-11-14 nur lokal. Auf GitHub zeigen die Links ins Leere | Bereinigung der Historie | beobachten | bei Gelegenheit auf `design/bilder/` oder auf das Aufnahme-Werkzeug verweisen; `werkzeuge/stile/galerie.py` braucht zwei lokale Bildschirmfotos |
 | Eingefrorene Teststände der Versionen 2 und 3 sind mit dem damaligen Kern erzeugt, nicht aus echten Spielständen der Historie | Code-Review J3 | beobachten | genügt, solange kein echter alter Stand anders aussieht |
-| Code-Review 2026-11-14: Umbauten, die erst mit ihrem Feature fällig werden (Disziplin als Tabelle vor Zielschießen, Riesenfunktionen der Darstellung vor Lindwurm und Kiefergelenk, Fenster-Registrierung, Browser-Prüfung in der Pipeline vor dem Tutorial u. a.) | [Code-Review](reviews/2026-11-14-code-review.md#was-vor-einem-bestimmten-feature-getan-werden-sollte) | beobachten | Punkte F1–F14; beim Planen des jeweiligen Features nachlesen |
+| Code-Review 2026-11-14: Umbauten, die erst mit ihrem Feature fällig werden (Riesenfunktionen der Darstellung vor Lindwurm und Kiefergelenk, Fenster-Registrierung, Browser-Prüfung in der Pipeline vor dem Tutorial u. a.) | [Code-Review](reviews/2026-11-14-code-review.md#was-vor-einem-bestimmten-feature-getan-werden-sollte) | beobachten | Punkte F3–F14; beim Planen des jeweiligen Features nachlesen. F1 und F2 (Disziplin als Tabelle, Auffüllen beim Laden) sind mit dem Zielschießen umgesetzt (`c2f99b1`) |
 | Ein JS-Chunk ist größer als 500 kB | App-Bericht | beobachten | Minispiele und Fenster nachladen |
 | Minispiele im Holzfenster: bei kleinen Browserfenstern muss man scrollen | App-Bericht | offen | eigenes Bühnenlayout für Minispiele |
 | Der Editor-Modus schreibt nichts selbst; die Ausgabe wird von Hand in die Raumdaten kopiert | App-Bericht | beobachten | Schreiben über einen Vite-Endpunkt im Entwicklungsbetrieb |

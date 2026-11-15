@@ -257,3 +257,27 @@ Zwischendurch standen in der Artklasse Lindwurm und im Bodenrennen die Rivalen. 
 - Die Leiter trägt beim Lindwurm wie beim Funkendrachen: Regional-Podest im dritten Jahr, das erste Königlich-Podest im achten bis elften. Zuchtfortschritt und Geld liegen im selben Bereich.
 - Im Dorf gewinnt das Lindwurm-Gestüt öfter (43–58 % statt 30–40 %). Das liegt an den Gründern: Für die Probe sind es zufällige Wildtiere, nicht das Lehrpaar mit fehlenden Ideal-Allelen. Im Bodenrennen der Dorfliga steht ein gepflegter Lindwurm fast immer auf dem Podest, so wie der Funkendrache im Flugrennen (92–97 %).
 - In das Königliche Bodenrennen kommt der Spieler kaum: Er züchtet auf den Standard, nicht auf Kraft und Ausdauer. Das gilt für den Funkendrachen im Flugrennen genauso.
+
+## Zielschießen im Kern (2026-11-15)
+
+[ADR 0018](entscheidungen/0018-zielschiessen.md). Gemessen mit `langzeit-probe.ts --alle --seeds 24 --jahre 15` auf dem Rechenserver: vor dem Zielschießen (`6f30a58`) und danach; dazu das Lindwurm-Gestüt (`--art lindwurm --haltung zucht`). Die Vorarbeit F1/F2 allein ändert nichts: Mit 4 Seeds und 8 Jahren waren die Rohdaten vor und nach dem Umbau byte-gleich (drei Profile).
+
+**Erster Versuch:** Die NPC-Felder des Zielschießens so stark wie im Rennen. Die Funkendrachen der Gründer zielen genau, und mit einer dritten Disziplin findet der Spieler an jedem Festtag eine Veranstaltung, die ihm liegt. Die Dorf-Siegquote der Jahre 1–2 stieg von 33–41 % auf 50–55 %, das erste Regional-Podest kam ein Jahr früher, Preisgeld und Ehrung je Jahr lagen 7–16 % höher, das Geld der bindungsorientierten Profile im Jahr 15 um die Hälfte höher. Das Zielschießen wurde für sie die zweite Geldquelle neben der Schau.
+
+**Danach:** Die Felder des Zielschießens liegen über denen des Rennens (`NPC_FELD[liga].zielschiessen`). Ergebnis (Median, 6 Profile: zucht 0,3 / 0,55 / 0,85, bindung 0,3 / 0,55 / 0,85):
+
+| Kennzahl | vorher | nachher |
+|---|---|---|
+| Dorf-Siegquote Jahre 1–2 | 34 / 38 / 40 / 33 / 39 / 41 % | 39 / 43 / 45 / 35 / 42 / 45 % |
+| erstes Regional-Podest (Jahr) | 3 / 3 / 3 / 3 / 3 / 3 | 3 / 3 / 2 / 3 / 3 / 2,5 |
+| Ruf im Jahr 5 | 37 / 43 / 49 / 29 / 39 / 37 | 39 / 47 / 56 / 31 / 40 / 40 |
+| Preisgeld und Ehrung je Jahr, Jahre 3–15 | 5969 / 6650 / 6860 / 4367 / 4881 / 5040 | 5943 / 6854 / 7067 / 4284 / 5153 / 5336 |
+| Anteil des Zielschießens am Preisgeld aus Starts | – | 1–3 % |
+
+Das Zielschießen verschiebt Geld und Ruf damit kaum: höchstens 6 % mehr Preisgeld, die Dorf-Siegquote 2–4 Punkte höher (zwei Profile knapp über dem Ziel von 40 %). Der simulierte Spieler startet dort selten, weil die Schau seinem Funkendrachen-Gestüt mehr bringt.
+
+**Lindwurm-Gestüt:** Preisgeld, Ruf und Geld wie vorher (6477 → 6433 Gold je Jahr). Es startet in 24 Läufen über 15 Jahre ein einziges Mal im Zielschießen: Bodenrennen und Artklasse liegen ihm viel besser. Teilnehmen kann der Lindwurm, attraktiv ist es für ihn nicht (Annahme in ADR 0018).
+
+**Arten im Vergleich** (Basiswert eines typischen, gut gehaltenen Tiers je Zielbahn, aus `NPC_ARTWERTE`): Funkendrachen sind auf den Scheiben vorn, Glutdrachen bei den Tonkrügen, auf den Weitzielen liegen beide gleichauf. Der Abstand zwischen bester und schwächster Art beträgt je Bahn etwa 40 %, im Flugrennen mehr als das Doppelte. Ein Test hält fest, dass keine Art auf allen Bahnen vorn ist.
+
+Grenzen: Der simulierte Spieler spielt das Minispiel als Zufallszahl; ob das Zielschießen für Menschen attraktiver ist, zeigt erst der Spieltest mit dem Minispiel.

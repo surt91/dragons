@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2800" height="900" viewBox="0 0 2800 900">
+<title>Platzhalter: Trainingsplatz (leer, Anlagen werden eingesetzt)</title>
+<defs>
+<filter id="koernung" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".8" numOctaves="2" seed="3"/><feColorMatrix values="0 0 0 0 .25 0 0 0 0 .16 0 0 0 0 .06 0 0 0 .22 0"/><feComposite in2="SourceGraphic" operator="in"/></filter>
+<radialGradient id="vignette" cx=".5" cy=".45" r=".75"><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#1a0c02" stop-opacity=".55"/></radialGradient>
+<linearGradient id="licht" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff2cc" stop-opacity=".22"/><stop offset=".6" stop-color="#fff2cc" stop-opacity="0"/></linearGradient>
+<pattern id="planken" width="64" height="40" patternUnits="userSpaceOnUse"><rect width="64" height="40" fill="#7a5532"/><path d="M0 0v40M32 0v40" stroke="#5a3a1e" stroke-width="3"/><path d="M8 12h14M40 28h12" stroke="#8d6640" stroke-width="2"/></pattern>
+<pattern id="ziegel" width="80" height="40" patternUnits="userSpaceOnUse"><rect width="80" height="40" fill="#9a5a3c"/><path d="M0 20h80M0 40h80M40 0v20M0 20v20M80 20v20" stroke="#d8c2a0" stroke-width="3"/></pattern>
+<pattern id="stein" width="120" height="70" patternUnits="userSpaceOnUse"><rect width="120" height="70" fill="#8a8172"/><path d="M0 35h120M0 70h120M60 0v35M20 35v35M100 35v35" stroke="#5d564b" stroke-width="3"/><path d="M10 12h30M70 50h24" stroke="#a39a89" stroke-width="2"/></pattern>
+<pattern id="dielen" width="200" height="60" patternUnits="userSpaceOnUse"><rect width="200" height="60" fill="#8b6238"/><path d="M0 0h200M0 30h200M70 0v30M160 30v30" stroke="#6a4624" stroke-width="2.5"/></pattern>
+<pattern id="pflaster" width="70" height="44" patternUnits="userSpaceOnUse"><rect width="70" height="44" fill="#a89a82"/><ellipse cx="17" cy="11" rx="15" ry="9" fill="#bcae94"/><ellipse cx="52" cy="11" rx="15" ry="9" fill="#b3a58b"/><ellipse cx="35" cy="33" rx="15" ry="9" fill="#b9ab91"/><ellipse cx="0" cy="33" rx="15" ry="9" fill="#b0a288"/><ellipse cx="70" cy="33" rx="15" ry="9" fill="#b0a288"/></pattern>
+<pattern id="stroh" width="60" height="30" patternUnits="userSpaceOnUse"><rect width="60" height="30" fill="#c9a24e"/><path d="M2 20l18-8M24 26l20-10M40 10l16 6M8 6l12 4" stroke="#e5c36e" stroke-width="2"/><path d="M14 28l16-12M44 24l12-14" stroke="#a8822e" stroke-width="1.5"/></pattern>
+</defs>
+<rect width="2800" height="900" fill="#b9d4e0"/>
+<path d="M0 330c300-70 600-40 900-10s700 30 1100-20 600-10 800 20V460H0Z" fill="#94ae7a"/>
+<rect y="400" width="2800" height="500" fill="#a9c27e"/>
+<path d="M0 400h2800" stroke="#7d9660" stroke-width="6"/>
+<rect x="20" y="372" width="10" height="56" fill="#6b4a2b"/>
+<rect x="140" y="372" width="10" height="56" fill="#6b4a2b"/>
+<rect x="260" y="372" width="10" height="56" fill="#6b4a2b"/>
+<rect x="380" y="372" width="10" height="56" fill="#6b4a2b"/>
+<rect x="500" y="372" width="10" height="56" fill="#6b4a2b"/>
+<rect x="620" y="372" width="10" height="56" fill="#6b4a2b"/>
+<rect x="740" y="372" width="10" height="56" fill="#6b4a2b"/>
+<rect x="860" y="372" width="10" height="56" fill="#6b4a2b"/>
+<rect x="980" y="372" width="10" height="56" fill="#6b4a2b"/>
+<rect x="1100" y="372" width="10" height="56" fill="#6b4a2b"/>
+<rect x="1220" y="372" width="10" height="56" fill="#6b4a2b"/>
+<rect x="1340" y="372" width="10" height="56" fill="#6b4a2b"/>
+<rect x="1460" y="372" width="10" height="56" fill="#6b4a2b"/>
+<rect x="1580" y="372" width="10" height="56" fill="#6b4a2b"/>
+<rect x="1700" y="372" width="10" height="56" fill="#6b4a2b"/>
+<rect x="1820" y="372" width="10" height="56" fill="#6b4a2b"/>
+<rect x="1940" y="372" width="10" height="56" fill="#6b4a2b"/>
+<rect x="2060" y="372" width="10" height="56" fill="#6b4a2b"/>
+<rect x="2180" y="372" width="10" height="56" fill="#6b4a2b"/>
+<rect x="2300" y="372" width="10" height="56" fill="#6b4a2b"/>
+<rect x="2420" y="372" width="10" height="56" fill="#6b4a2b"/>
+<rect x="2540" y="372" width="10" height="56" fill="#6b4a2b"/>
+<rect x="2660" y="372" width="10" height="56" fill="#6b4a2b"/>
+<rect x="2780" y="372" width="10" height="56" fill="#6b4a2b"/>
+<path d="M0 388h2800M0 410h2800" stroke="#7a5532" stroke-width="6"/>
+<path d="M0 860c600-30 1600-30 2800 -10V900H0Z" fill="#cbb98e" stroke="#8a7650" stroke-width="3" stroke-dasharray="10 8"/><text x="200" y="880" text-anchor="middle" dominant-baseline="middle" font-family="Georgia, serif" font-size="20" fill="#fff4d0" stroke="#2a1606" stroke-width="4" paint-order="stroke" font-style="italic">Weg zur Übersicht</text>
+<ellipse cx="470" cy="730" rx="280.0" ry="62.22222222222222" fill="#000" fill-opacity=".14" stroke="#fff1c8" stroke-opacity=".35" stroke-width="2" stroke-dasharray="6 6"/><text x="470" y="812.2222222222222" text-anchor="middle" font-family="Georgia, serif" font-size="15" fill="#fff1c8" fill-opacity=".7">Stellplatz 1: Präsentationsring</text>
+<ellipse cx="1110" cy="730" rx="280.0" ry="62.22222222222222" fill="#000" fill-opacity=".14" stroke="#fff1c8" stroke-opacity=".35" stroke-width="2" stroke-dasharray="6 6"/><text x="1110" y="812.2222222222222" text-anchor="middle" font-family="Georgia, serif" font-size="15" fill="#fff1c8" fill-opacity=".7">Stellplatz 2: Flugparcours</text>
+<ellipse cx="1750" cy="730" rx="280.0" ry="62.22222222222222" fill="#000" fill-opacity=".14" stroke="#fff1c8" stroke-opacity=".35" stroke-width="2" stroke-dasharray="6 6"/><text x="1750" y="812.2222222222222" text-anchor="middle" font-family="Georgia, serif" font-size="15" fill="#fff1c8" fill-opacity=".7">Stellplatz 3: Schießstand</text>
+<ellipse cx="2390" cy="730" rx="280.0" ry="62.22222222222222" fill="#000" fill-opacity=".14" stroke="#fff1c8" stroke-opacity=".35" stroke-width="2" stroke-dasharray="6 6"/><text x="2390" y="812.2222222222222" text-anchor="middle" font-family="Georgia, serif" font-size="15" fill="#fff1c8" fill-opacity=".7">Stellplatz 4: frei für den Kampfring</text>
+<rect width="2800" height="900" filter="url(#koernung)"/>
+<rect width="2800" height="900" fill="url(#licht)"/>
+<rect width="2800" height="900" fill="url(#vignette)"/>
+<g font-family="Georgia, serif"><rect x="60" y="54" width="654" height="62" rx="6" fill="#2a1a0c" fill-opacity=".72" stroke="#e8c060" stroke-width="2" stroke-dasharray="10 6"/><text x="78" y="80" font-size="17" fill="#e8c060" letter-spacing="2">PLATZHALTER-SKIZZE</text><text x="78" y="104" font-size="21" fill="#fff1c8">Trainingsplatz (leer, Anlagen werden eingesetzt)</text></g>
+</svg>

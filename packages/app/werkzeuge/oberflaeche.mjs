@@ -558,9 +558,12 @@ for (const [name, adresse, groesse = [1600, 900], optionen = {}] of FENSTER) {
       await b.ruhe();
     }
     if (optionen.zeige) {
-      // eine Stelle weiter unten im Fenster in den Blick rollen (z. B. eine Zeile mit Info-Zeichen)
-      const da = await b.auswerten(`(() => { const e = document.querySelector(${JSON.stringify(optionen.zeige)}); e?.scrollIntoView({ block: 'center' }); return !!e; })()`);
-      if (!da) throw new Error(`${name}: ${optionen.zeige} nicht gefunden (Vorführstand geändert?)`);
+      // eine Stelle weiter unten im Fenster in den Blick rollen (z. B. eine Zeile mit Info-Zeichen) – mit dem Mausrad wie
+      // ein Spieler, damit der Bildlauf einrastet wie im Spiel (schnittkante.ts)
+      const weg = await b.auswerten(`(() => { const e = document.querySelector(${JSON.stringify(optionen.zeige)}); const k = e?.closest('[data-schnitt]'); if (!e || !k) return null; const r = e.getBoundingClientRect(), q = k.getBoundingClientRect(); return [(q.left + q.right) / 2, (q.top + q.bottom) / 2, (r.top + r.bottom) / 2 - (q.top + q.bottom) / 2]; })()`);
+      if (!weg) throw new Error(`${name}: ${optionen.zeige} nicht gefunden (Vorführstand geändert?)`);
+      await b.sende('Input.dispatchMouseEvent', { type: 'mouseWheel', x: weg[0], y: weg[1], deltaX: 0, deltaY: weg[2] });
+      await warte(600);
       await b.ruhe();
     }
     if (optionen.fokus) {

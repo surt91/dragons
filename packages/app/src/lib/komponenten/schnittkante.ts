@@ -5,8 +5,8 @@
  *
  * Zwei Verfahren (`schnittBeobachten`):
  * - Eine Spalte (Blatt, Pergament, Buchseite): Der Körper endet über dieser Kante (Außenabstand unten). Beim Scrollen
- *   bleibt die Höhe stehen, damit der Fuß nicht springt; stattdessen rastet der Bildlauf an dessen Ende so ein, dass
- *   unten wieder eine ganze Zeile steht.
+ *   bleibt die Höhe stehen, damit der Fuß nicht springt; stattdessen rastet ein Bildlauf des Spielers an dessen Ende so
+ *   ein, dass unten wieder eine ganze Zeile steht.
  * - Buch (zwei Seiten, ein Scrollbereich): Jede Seite schneidet für sich, eine Abdeckung aus Seitenpapier verdeckt
  *   den Rest unter ihrer Kante, auch beim Scrollen. Eine gemeinsame Kante beider Seiten lag bei dichtem, versetztem
  *   Satz (große Schrift) oft weit oben: Das Zuchtbuch zeigte dann fast leere Seiten.
@@ -158,12 +158,21 @@ function sichtUnten(k: HTMLElement): number {
   return k.getBoundingClientRect().top + k.clientTop + k.clientHeight;
 }
 
+/**
+ * Höchstens so viel der Sicht darf der Schnitt wegnehmen. Liegt bei dichtem Satz in mehreren Spalten (Anschlagbrett mit
+ * großer Schrift) keine freie Kante darüber, bleibt lieber unten eine Zeile angeschnitten, als dass die Sicht leer wirkt.
+ */
+const SCHNITT_HOECHSTENS = 0.5;
+
 /** Abdeckung je Buchseite: Abstand der Schnittkante der Seite von der Unterkante der Sicht */
 function abdeckungMessen(k: HTMLElement): readonly [number, number] {
   const r = k.getBoundingClientRect();
   const mitte = r.left + k.clientLeft + k.clientWidth / 2;
   const grenze = sichtUnten(k);
-  const hoehe = (kante: number): number => Math.max(0, Math.min(k.clientHeight, Math.round(grenze - kante)));
+  const hoehe = (kante: number): number => {
+    const h = Math.max(0, Math.round(grenze - kante));
+    return h > SCHNITT_HOECHSTENS * k.clientHeight ? 0 : h;
+  };
   return [hoehe(schnittkante(k, grenze, -Infinity, mitte)), hoehe(schnittkante(k, grenze, mitte, Infinity))];
 }
 
@@ -178,7 +187,9 @@ function einrasten(k: HTMLElement, abwaerts: boolean): void {
   const zeile = 2 * parseFloat(getComputedStyle(k).lineHeight || '24') || 48;
   const platz = k.scrollHeight - k.clientHeight - k.scrollTop;
   const weiter = schnittkante(k, grenze + Math.min(zeile, platz)) - grenze;
-  k.scrollBy({ top: abwaerts && weiter >= 1 ? weiter : -zurueck, behavior: 'instant' });
+  // höchstens zwei Zeilen: liegt keine freie Kante so nah, bleibt der Bildlauf, wo der Spieler ihn hingestellt hat
+  if (abwaerts && weiter >= 1) k.scrollBy({ top: weiter, behavior: 'instant' });
+  else if (zurueck <= zeile) k.scrollBy({ top: -zurueck, behavior: 'instant' });
 }
 
 /**
@@ -206,6 +217,7 @@ export function schnittBeobachten(k: HTMLElement, melde: (z: Schnittzustand) => 
         if (ueberlauf && art === 'spalte') {
           const grenze = k.getBoundingClientRect().top + k.clientTop + voll - hinweisHoehe();
           rest = Math.max(0, Math.round(grenze - schnittkante(k, grenze)));
+          if (rest > SCHNITT_HOECHSTENS * (voll - hinweisHoehe())) rest = 0;
         }
       }
       const mehrUnten = k.scrollTop + k.clientHeight < k.scrollHeight - 2;
@@ -222,12 +234,22 @@ export function schnittBeobachten(k: HTMLElement, melde: (z: Schnittzustand) => 
   mut.observe(k, { childList: true, subtree: true });
   const geladen = (): void => messen();
   const gescrollt = (): void => messen(false);
+  // Eingerastet wird nur nach einem Bildlauf des Spielers (Rad, Wischen, Tasten, Leiste ziehen). Ein Bildlauf aus dem
+  // Programm (scrollIntoView, Fokus) bleibt, wo er ist: Er zeigt ein bestimmtes Element, und ein Klick dorthin
+  // (Durchspieltest) ginge sonst daneben.
+  let vomSpieler = false;
+  const eingabe = (): void => {
+    vomSpieler = true;
+  };
   const angehalten = (): void => {
     const abwaerts = k.scrollTop >= zuletzt;
     zuletzt = k.scrollTop;
-    if (art === 'spalte' && z.ueberlauf && k.scrollTop + k.clientHeight < k.scrollHeight - 2) einrasten(k, abwaerts);
+    if (vomSpieler && art === 'spalte' && z.ueberlauf && k.scrollTop + k.clientHeight < k.scrollHeight - 2) einrasten(k, abwaerts);
+    vomSpieler = false;
     zuletzt = k.scrollTop;
   };
+  const EINGABEN = ['wheel', 'touchmove', 'keydown', 'pointerdown'] as const;
+  for (const e of EINGABEN) k.addEventListener(e, eingabe, { passive: true });
   k.addEventListener('load', geladen, true);
   k.addEventListener('scroll', gescrollt, { passive: true });
   k.addEventListener('scrollend', angehalten);
@@ -239,5 +261,6 @@ export function schnittBeobachten(k: HTMLElement, melde: (z: Schnittzustand) => 
     k.removeEventListener('load', geladen, true);
     k.removeEventListener('scroll', gescrollt);
     k.removeEventListener('scrollend', angehalten);
+    for (const e of EINGABEN) k.removeEventListener(e, eingabe);
   };
 }

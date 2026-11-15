@@ -3,23 +3,25 @@
   am Boden über den Felspfad mit Gang statt Flügelschlag (Kulisse und Benennung in rennen/kulisse.ts).
 
   Schnittstelle (gemeinsam für alle Minispiele, siehe typen.ts):
-    Eingabe  { aussehen, werte, seed, assistenz? }  (+ optional rivaleAussehen)
-    Ausgabe  onergebnis({ p ∈ [0, 1], assistenz, teilwerte, dauer })
+    Eingabe  { aussehen, werte, seed, assistenz?, feld? } + Aufgabe des Kerns (Strecke, Fahrwerte)
+    Ausgabe  onergebnis({ ausfuehrung: { zeit }, ergebnis: Rennzeit, assistenz, teilwerte, dauer })
 
-  Geschwindigkeit, Wendigkeit und Ausdauer bestimmen das Flugverhalten; p vergleicht die
-  eigene Zeit mit Referenzläufen DESSELBEN Drachen (ADR 0002).
+  Die Rennzeit ist die Wertung (ADR 0021): Alle Starter fliegen dieselbe Strecke, der Drache bestimmt Tempo, Ausdauer
+  und Wendigkeit. Die anderen Starter sind schon geflogen; ihre Zeiten stehen als Marken auf der Streckenleiste.
 -->
 <script lang="ts">
   import { type Aussehen, REFERENZ_AUSSEHEN, type Rennklasse } from '@drachen/kern';
+  import type { Fahrwerte, Strecke } from './rennen/logik.ts';
   import Minispielrahmen from './Minispielrahmen.svelte';
   import RennSpiel from './rennen/RennSpiel.svelte';
   import DrachenBild from '../lib/komponenten/DrachenBild.svelte';
+  import Info from '../lib/komponenten/Info.svelte';
   import { GANGDAUER, type Stellung, flugZyklus, mische } from '@drachen/darstellung';
   import { type SpielFigur, drachenSpielFigur, drachenSprite } from '../lib/drachenbilder.ts';
-  import { formatP, formatProzent, formatSekunden, stufe } from '../lib/format.ts';
-  import { type MinispielProps, P_SAUBER, wert } from './typen.ts';
+  import { formatProzent, formatSekunden, stufe } from '../lib/format.ts';
+  import { type MinispielProps, wert } from './typen.ts';
   import { attributName } from '../lib/texte.ts';
-  import { RENNEN, RENN_EIGENSCHAFTEN, erzeugeStrecke, fahrwerteAus, referenzzeiten } from './rennen/logik.ts';
+  import { RENNEN, RENN_EIGENSCHAFTEN } from './rennen/logik.ts';
   import { FLUG_UHR_START, flugUhrStellen, flugZeit } from './rennen/flug.ts';
   import type { Sprite } from './rennen/zeichnen.ts';
   import { RENN_KULISSE } from './rennen/kulisse.ts';
@@ -29,16 +31,19 @@
     rivaleAussehen?: Aussehen;
     /** Flug- oder Bodenrennen (aus der Veranstaltung). */
     rennklasse: Rennklasse;
+    /** Aufgabe des Kerns: die Strecke der Veranstaltung und die Fahrwerte des Drachen. */
+    strecke: Strecke;
+    fahrwerte: Fahrwerte;
+    /** Name des Drachen (Rangliste). */
+    drache?: string;
   }
 
   let {
     aussehen, werte, seed, assistenz = false, onergebnis, testmodus, haltBei, wiederholbar = false, rivaleAussehen, rennklasse,
+    strecke, fahrwerte, feld = [], drache,
   }: Props = $props();
 
   const kulisse = $derived(RENN_KULISSE[rennklasse]);
-  const fahrwerte = $derived(fahrwerteAus(werte, rennklasse));
-  const strecke = $derived(erzeugeStrecke(seed, fahrwerte));
-  const referenz = $derived(assistenz ? null : referenzzeiten(strecke, fahrwerte));
   /** Schrittmacher: im Flugrennen ein Flieger einer anderen Art, am Boden ein Lindwurm. */
   const SCHRITTMACHER: Readonly<Record<Rennklasse, (a: Aussehen) => Aussehen>> = {
     flug: (a) => (a.bauplan === 'himmel' ? REFERENZ_AUSSEHEN.wyvern : REFERENZ_AUSSEHEN.himmelsdrache),
@@ -142,7 +147,7 @@
   const eigenschaften = $derived(RENN_EIGENSCHAFTEN[rennklasse].map((id) => ({ name: attributName(id), wert: wert(werte, id) })));
 </script>
 
-<Minispielrahmen titel={kulisse.titel} info={kulisse.info} startText="Rennen starten" {assistenz} automatisch={testmodus !== undefined} bereit={geladen} {wiederholbar} {onergebnis}>
+<Minispielrahmen titel={kulisse.titel} disziplin="rennen" {feld} {drache} info={kulisse.info} startText="Rennen starten" {assistenz} automatisch={testmodus !== undefined} bereit={geladen} {wiederholbar} {onergebnis}>
   {#snippet vorschau()}
     <DrachenBild {aussehen} alt="Dein Drache am Start" groesse="mittel" />
   {/snippet}
@@ -156,21 +161,15 @@
       Dein Drache:
       {#each eigenschaften as e, i (e.name)}{i > 0 ? ' · ' : ''}{e.name} {stufe(e.wert).name}{/each}
     </p>
+    <p class="klein" data-reisezeit>Im Reiseflug braucht er {formatSekunden(strecke.laenge / fahrwerte.reise)}<Info von="rennzeit" />.</p>
   {/snippet}
   {#snippet spiel(beenden)}
-    {#if referenz}
-      <RennSpiel {strecke} {fahrwerte} {referenz} {sprite} {rivale} {seed} {rennklasse} {testmodus} {haltBei} onfertig={beenden} />
-    {/if}
+    <RennSpiel {strecke} {fahrwerte} {feld} {sprite} {rivale} {seed} {rennklasse} {testmodus} {haltBei} onfertig={beenden} />
   {/snippet}
   {#snippet details(e)}
     <dl class="steckbrief">
-      <dt>Zeit</dt>
-      <dd>
-        {formatSekunden(e.teilwerte['zeit'] ?? 0)}
-        {#if (e.teilwerte['strafzeit'] ?? 0) > 0}(inkl. {formatSekunden(e.teilwerte['strafzeit'] ?? 0)} Strafzeit){/if}
-      </dd>
-      <dt>Bezug</dt>
-      <dd>sauber ohne Taktik {formatSekunden(e.teilwerte['sauber'] ?? 0)} (p = {formatP(P_SAUBER)}) · Referenz {formatSekunden(e.teilwerte['ideal'] ?? 0)} (p = 1)</dd>
+      <dt>Strafzeit</dt>
+      <dd>{formatSekunden(e.teilwerte['strafzeit'] ?? 0)}</dd>
       <dt>Tore</dt>
       <dd>{formatProzent(e.teilwerte['tore'] ?? 0)}</dd>
       <dt>Taktik</dt>

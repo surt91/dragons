@@ -23,7 +23,14 @@ import {
   SCHAU, TAGESFORM_JE_ERSCHOEPFUNG, TEILNEHMER,
 } from './daten/wettbewerb.ts';
 import { bindungsstufe, bindungsstufeDef, erfahrungsFaktor, saisonSchluessel, stimmungDef } from './drachenleben.ts';
-import { type Veranstaltung } from './festtage.ts';
+import { type Veranstaltung, rennart, zielbahnVon } from './festtage.ts';
+import { FUEHRUNG } from './daten/minispiele.ts';
+import type { Leistungsbezug } from './minispiele/fuehrung.ts';
+import { type Bezugszeiten, type Fahrwerte, type Strecke, fahrwerte } from './minispiele/rennlauf.ts';
+import type { Bezugspunkte } from './minispiele/schiessstand.ts';
+import { rundeErgebnis } from './wettbewerb-einheit.ts';
+import { aufgabenSeed, alsLeistung, ergebnisBeiP, rennbezug, rennstrecke, schiessaufgabe, schiessbezug } from './wettbewerb-leistung.ts';
+import type { Zielschiessaufgabe } from './zielschiessen.ts';
 import {
   altersfaktor, aussehenVon, auspraegung, festerZufall, glanzAuspraegung, phaenotypVon, symmetrieAuspraegung, zufallsname,
 } from './grundlagen.ts';
@@ -149,12 +156,6 @@ function zielBasiswert(d: Drache, v: Veranstaltung, woche: number, phaenotyp: Ph
   };
 }
 
-/** Zielbahn eines Zielschießens (wirft bei anderen Disziplinen). */
-export function zielbahnVon(v: Pick<Veranstaltung, 'id' | 'zielbahn'>): Zielbahn {
-  if (!v.zielbahn) throw new Spielfehler('keinZielschiessen', `${v.id} ist kein Zielschießen.`);
-  return v.zielbahn;
-}
-
 /** Gewichte der Attribute in einem Zielschießen (nach der Zielbahn) – für Anschlagbrett und Minispiel. */
 export function zielGewichte(v: Pick<Veranstaltung, 'id' | 'zielbahn'>): Zielgewichte {
   return ZIELBAHNEN[zielbahnVon(v)].gewichte;
@@ -165,12 +166,6 @@ export function zielwert(werte: Zielwerte, bahn: Zielbahn): number {
   let b = 0;
   for (const [attribut, w] of Object.entries(ZIELBAHNEN[bahn].gewichte)) b += w * werte[attribut as keyof Zielwerte];
   return b;
-}
-
-/** Strecke und Rennklasse eines Rennens (wirft bei einer Schau). */
-export function rennart(v: Pick<Veranstaltung, 'id' | 'strecke' | 'rennklasse'>): { readonly strecke: Streckenprofil; readonly rennklasse: Rennklasse } {
-  if (!v.strecke || !v.rennklasse) throw new Spielfehler('keinRennen', `${v.id} ist kein Rennen.`);
-  return { strecke: v.strecke, rennklasse: v.rennklasse };
 }
 
 /** Gewichte der Rennattribute in einem Rennen (Strecke und Rennklasse) – für Anschlagbrett und Minispiel. */
@@ -188,12 +183,16 @@ export function rennwert(werte: Rennwerte, strecke: Streckenprofil, rennklasse: 
 }
 
 /**
- * Leistungskorridor. Die Bindungsstufe verschiebt die Obergrenze (Scheu −2, Verbunden +2, Seelenband +4
+ * Leistungskorridor der Schau. Die Bindungsstufe verschiebt die Obergrenze (Scheu −2, Verbunden +2, Seelenband +4
  * Prozentpunkte), `zusatzO` kommt aus Eigenheiten. Die Untergrenze bleibt immer B · (1 − u).
  */
-export function korridor(disziplin: Disziplin, b: number, bindung: number, zusatzO = 0): Korridor {
-  const { u, o } = KORRIDOR[disziplin];
-  return { min: runde(b * (1 - u)), max: runde(b * (1 + Math.max(0, o + bindungsstufeDef(bindung).korridorO + zusatzO))) };
+export function korridor(b: number, bindung: number, zusatzO = 0): Korridor {
+  return korridorMitO(b, bindungsstufeDef(bindung).korridorO + zusatzO);
+}
+
+function korridorMitO(b: number, verschiebung: number): Korridor {
+  const { u, o } = KORRIDOR.schau;
+  return { min: runde(b * (1 - u)), max: runde(b * (1 + Math.max(0, o + verschiebung))) };
 }
 
 /**
@@ -240,10 +239,17 @@ export function korridorEinfluesse(stand: Spielstand, d: Drache, v: Veranstaltun
   return einfluesse;
 }
 
-/** Korridor eines eigenen Drachen für eine Veranstaltung (Bindung und Eigenheiten eingerechnet). */
+/** Korridor eines eigenen Drachen für eine Schau (Bindung und Eigenheiten eingerechnet). */
 export function korridorFuer(stand: Spielstand, d: Drache, v: Veranstaltung, b: number): Korridor {
-  const zusatz = korridorEinfluesse(stand, d, v).filter((e) => e.quelle === 'eigenheit').reduce((s, e) => s + e.o, 0);
-  return korridor(v.disziplin, b, d.bindung, zusatz);
+  return korridorMitO(b, verschiebung(korridorEinfluesse(stand, d, v)));
+}
+
+/**
+ * Summe der Verschiebungen aus Bindung und Eigenheiten (0,02 = +2 %): In der Schau verschieben sie die
+ * Korridor-Obergrenze, in Rennen und Zielschießen Grundtempo bzw. Werte des Drachen (ADR 0021).
+ */
+function verschiebung(einfluesse: readonly KorridorEinfluss[]): number {
+  return einfluesse.reduce((s, e) => s + e.o, 0);
 }
 
 /** Lage im Korridor bei einer Leistung p (ohne Rauschen). */
@@ -257,7 +263,15 @@ function begrenzt(k: Korridor, x: number): number {
 }
 
 export function ergebnisImKorridor(k: Korridor, p: number, b: number, zufall: Zufall): number {
-  return begrenzt(k, imKorridor(k, p) + zufall.gauss() * ERGEBNIS_RAUSCHEN * b);
+  return schauErgebnis(k, b, zufall.gauss(), p);
+}
+
+/**
+ * Ergebnis der Schau bei einer Leistung p mit einem festen Rauschen (Normalverteilung, `Startvorbereitung.rauschen`):
+ * So rechnet die App vor der Auswertung die Richterpunkte jeder Runde, und sie summieren sich genau zum Ergebnis.
+ */
+export function schauErgebnis(k: Korridor, b: number, rauschen: number, p: number): number {
+  return begrenzt(k, imKorridor(k, p) + rauschen * ERGEBNIS_RAUSCHEN * b);
 }
 
 // ---------------------------------------------------------------- p des Personals
@@ -355,12 +369,30 @@ function gemischt<T>(liste: readonly T[], zufall: Zufall): T[] {
 
 /**
  * Gegnerfeld einer Veranstaltung: fest je Spiel (Seed) und Veranstaltung. Sieben der acht Rivalen-Gestüte
- * schicken je einen Drachen. Die Schau-Stärke ist ein Anteil am Idealwert der Art (`NPC_FELD[liga].schau`), die
- * Renn-Stärke ein Faktor auf die Rennwerte der Art. Wie eigene Drachen haben NPCs Erfahrung (bis +8 %) und
- * gelegentlich eine Bindungsstufe, die die Korridor-Obergrenze verschiebt. `erwartet` ist ihr Ergebnis ohne
- * Tagesform; `ergebnis` enthält die verborgene Tagesform (± 3 %) und bleibt im Korridor.
+ * schicken je einen Drachen. NPCs haben wie eigene Drachen Erfahrung (bis +8 %) und gelegentlich eine Bindungsstufe.
+ * - Schau: Die Stärke ist ein Anteil am Idealwert der Art (`NPC_FELD[liga].schau`); das Ergebnis liegt im Korridor.
+ * - Rennen und Zielschießen (ADR 0021): Die Werte der Art mal dem Niveau ergeben den Drachen; sein Ergebnis folgt aus
+ *   den Bezugsläufen auf der Aufgabe der Veranstaltung und der Führungsgüte des NPC (`ergebnisBeiP`).
+ * `erwartet` ist das Ergebnis ohne die verborgene Tagesform; `ergebnis` enthält sie (± 3 %).
+ * Das Feld wird je Spiel und Veranstaltung zwischengespeichert (die Bezugsläufe sind Simulationen).
  */
 export function gegnerfeld(seed: number, v: Veranstaltung): Gegner[] {
+  return FELDER(`${seed}|${v.id}`, () => rechneGegnerfeld(seed, v));
+}
+
+const FELDER = (() => {
+  const m = new Map<string, Gegner[]>();
+  return (schluessel: string, rechne: () => Gegner[]): Gegner[] => {
+    const da = m.get(schluessel);
+    if (da) return da;
+    const neu = rechne();
+    if (m.size >= 400) m.delete(m.keys().next().value!);
+    m.set(schluessel, neu);
+    return neu;
+  };
+})();
+
+function rechneGegnerfeld(seed: number, v: Veranstaltung): Gegner[] {
   const zufall = festerZufall(seed, `gegner:${v.id}`);
   const feld = NPC_FELD[v.liga];
   const [skillMin, skillMax] = feld.skill;
@@ -375,18 +407,134 @@ export function gegnerfeld(seed: number, v: Veranstaltung): Gegner[] {
       * (1 + rivale.staerke) * (offen ? 1 + NPC_OFFENE_KLASSE : 1);
     const erfahrung = Math.round(erfahrungMin + (erfahrungMax - erfahrungMin) * zufall.zahl());
     const b = runde(Math.max(5, npcGrundwert(art, v) * niveau * erfahrungsFaktor(erfahrung)));
-    // Für den Korridor zählt nur die Bindungsstufe; ihre Untergrenze steht für die Stufe.
+    // Für den Korridor bzw. das Tempo zählt nur die Bindungsstufe; ihre Untergrenze steht für die Stufe.
     const bindung = gewichtet(zufall, feld.bindung);
-    const k = korridor(v.disziplin, b, BINDUNGSSTUFEN.find((x) => x.stufe === bindung)!.ab);
+    const bindungO = BINDUNGSSTUFEN.find((x) => x.stufe === bindung)!.korridorO;
     const p = coachP(skillMin + (skillMax - skillMin) * zufall.zahl(), zufall);
     const tagesform = Math.max(-NPC_TAGESFORM.max, Math.min(NPC_TAGESFORM.max, NPC_TAGESFORM.streuung * zufall.gauss()));
     const name = zufallsname(zufall);
-    const erwartet = runde(imKorridor(k, p));
+    const rauschen = zufall.gauss();
+    const npc = { art, niveau, erfahrung, b, bindungO, p, tagesform, rauschen, name };
     return {
-      name, gestuet: rivale.name, gast, art, basiswert: b, erfahrung, bindungsstufe: bindung, korridor: k, erwartet,
-      ergebnis: begrenzt(k, imKorridor(k, p) + tagesform * b + zufall.gauss() * ERGEBNIS_RAUSCHEN * b),
+      name, gestuet: rivale.name, gast, art, basiswert: b, erfahrung, bindungsstufe: bindung, p, ...npcErgebnis(seed, v, npc),
     };
   });
+}
+
+interface Npc {
+  readonly art: SpielArt;
+  readonly niveau: number;
+  readonly erfahrung: number;
+  readonly b: number;
+  readonly bindungO: number;
+  readonly p: number;
+  readonly tagesform: number;
+  readonly rauschen: number;
+  readonly name: string;
+}
+
+/** Ergebnis eines NPC je Disziplin: ohne (`erwartet`) und mit Tagesform (`ergebnis`). */
+function npcErgebnis(seed: number, v: Veranstaltung, n: Npc): { readonly erwartet: number; readonly ergebnis: number; readonly korridor: Korridor | null } {
+  switch (v.disziplin) {
+    case 'schau': {
+      const k = korridorMitO(n.b, n.bindungO);
+      return {
+        korridor: k, erwartet: runde(imKorridor(k, n.p)),
+        ergebnis: begrenzt(k, imKorridor(k, n.p) + n.tagesform * n.b + n.rauschen * ERGEBNIS_RAUSCHEN * n.b),
+      };
+    }
+    case 'rennen': {
+      const bezug = alsLeistung('rennen', rennbezug(seed, v, npcFahrwerte(v, n)));
+      const p = Math.min(FUEHRUNG.gegnerHoechstens, n.p);
+      const erwartet = ergebnisBeiP('rennen', bezug, p);
+      // Tagesform: so viel schneller bzw. langsamer
+      return { korridor: null, erwartet, ergebnis: rundeErgebnis('rennen', erwartet / (1 + n.tagesform)) };
+    }
+    case 'zielschiessen': {
+      const aufgabe = schiessaufgabe(seed, v, npcZielwerte(n));
+      const roh = schiessbezug(aufgabe, aufgabenSeed(seed, `schuetze:${v.id}:${n.name}`));
+      const bezug = alsLeistung('zielschiessen', roh);
+      const p = Math.min(FUEHRUNG.gegnerHoechstens, n.p);
+      const erwartet = ergebnisBeiP('zielschiessen', bezug, p);
+      // Tagesform: ein paar Punkte mehr oder weniger, nie über den besten Schützen dieses Drachen
+      return { korridor: null, erwartet, ergebnis: rundeErgebnis('zielschiessen', Math.min(roh.ideal, erwartet * (1 + n.tagesform))) };
+    }
+    default: return v.disziplin satisfies never;
+  }
+}
+
+/** Fahrwerte eines NPC: Werte der Art mal Niveau, Tempo aus seinem Basiswert und seiner Bindung. */
+function npcFahrwerte(v: Veranstaltung, n: Npc): Fahrwerte {
+  const a = NPC_ARTWERTE[n.art];
+  const w = (x: number) => Math.min(100, x * n.niveau);
+  const werte = { wendigkeit: w(a.wendigkeit), ausdauer: w(a.ausdauer), panzerung: w(a.panzerung), staerke: w(a.staerke) };
+  return fahrwerte(werte, n.b * (1 + n.bindungO), rennart(v).rennklasse);
+}
+
+/** Zielwerte eines NPC: Werte der Art mal Niveau, Erfahrung und Bindung (höchstens 100). */
+function npcZielwerte(n: Npc): Zielwerte {
+  const a = NPC_ARTWERTE[n.art];
+  const f = n.niveau * erfahrungsFaktor(n.erfahrung) * (1 + n.bindungO);
+  const w = (x: number) => Math.min(100, Math.round(x * f * 10) / 10);
+  return {
+    praezision: w(a.praezision), odemReichweite: w(a.odemReichweite), odemKraft: w(a.odemKraft), wendigkeit: w(a.wendigkeit),
+    ausdauer: w(a.ausdauer), gelassenheit: w(a.gelassenheit),
+  };
+}
+
+// ---------------------------------------------------------------- Startbedingungen eigener Drachen
+
+/** Was das Minispiel eines Starts braucht (ADR 0021): je Disziplin die Aufgabe und der Bezug des Drachen. */
+export type Minispielaufgabe =
+  | { readonly disziplin: 'schau' }
+  | { readonly disziplin: 'rennen'; readonly strecke: Strecke; readonly fahrwerte: Fahrwerte; readonly bezug: Bezugszeiten }
+  | {
+    readonly disziplin: 'zielschiessen'; readonly aufgabe: Zielschiessaufgabe; readonly bezug: Bezugspunkte;
+    /** Seed des Schießstands (Wackeln der Hand); das Minispiel muss ihn nehmen, damit der Bezug zu ihm passt. */
+    readonly seed: number;
+  };
+
+/**
+ * Bedingungen eines eigenen Drachen in einer Veranstaltung: Basiswert, Korridor (nur Schau) und die Aufgabe des
+ * Minispiels mit dem Bezug. `einfluesse` sind Bindung und Eigenheiten dieses Starts (`korridorEinfluesse` ohne den
+ * Start selbst). Gleich für Minispiel, Auswertung und Startaussicht.
+ */
+export function startbedingungen(
+  seed: number, d: Drache, v: Veranstaltung, woche: number, einfluesse: readonly KorridorEinfluss[], startSchluessel: string,
+): { readonly basis: Basiswert; readonly korridor: Korridor | null; readonly aufgabe: Minispielaufgabe } {
+  const ph = phaenotypVon(d);
+  const basis = basiswert(d, v, woche, ph);
+  const o = verschiebung(einfluesse);
+  switch (v.disziplin) {
+    case 'schau': return { basis, korridor: korridorMitO(basis.basiswert, o), aufgabe: { disziplin: 'schau' } };
+    case 'rennen': {
+      const fw = fahrwerte(basis.werte, basis.basiswert * (1 + o), rennart(v).rennklasse);
+      return { basis, korridor: null, aufgabe: { disziplin: 'rennen', strecke: rennstrecke(seed, v), fahrwerte: fw, bezug: rennbezug(seed, v, fw) } };
+    }
+    case 'zielschiessen': {
+      const f = basis.tagesform * basis.erfahrung * basis.technik * (1 + o);
+      const w = (x: number) => Math.max(0, Math.min(100, Math.round(x * f * 10) / 10));
+      const z = zielwerteVon(d, woche, ph);
+      const werte: Zielwerte = {
+        praezision: w(z.praezision), odemReichweite: w(z.odemReichweite), odemKraft: w(z.odemKraft), wendigkeit: w(z.wendigkeit),
+        ausdauer: w(z.ausdauer), gelassenheit: w(z.gelassenheit),
+      };
+      const aufgabe = schiessaufgabe(seed, v, werte);
+      const standSeed = aufgabenSeed(seed, `schuetze:${startSchluessel}`);
+      return { basis, korridor: null, aufgabe: { disziplin: 'zielschiessen', aufgabe, bezug: schiessbezug(aufgabe, standSeed), seed: standSeed } };
+    }
+    default: return v.disziplin satisfies never;
+  }
+}
+
+/** Bezug einer Aufgabe als Leistung (größer = besser); `null` in der Schau. */
+export function leistungsbezug(a: Minispielaufgabe): Leistungsbezug | null {
+  switch (a.disziplin) {
+    case 'schau': return null;
+    case 'rennen': return alsLeistung('rennen', a.bezug);
+    case 'zielschiessen': return alsLeistung('zielschiessen', a.bezug);
+    default: return a satisfies never;
+  }
 }
 
 export function runde(x: number): number {

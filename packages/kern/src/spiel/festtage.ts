@@ -230,3 +230,15 @@ export function veranstaltung(id: string): Veranstaltung {
   if (!v) throw new Spielfehler('unbekannteVeranstaltung', `Veranstaltung ${id} gibt es nicht.`);
   return v;
 }
+
+/** Zielbahn eines Zielschießens (wirft bei anderen Disziplinen). */
+export function zielbahnVon(v: Pick<Veranstaltung, 'id' | 'zielbahn'>): Zielbahn {
+  if (!v.zielbahn) throw new Spielfehler('keinZielschiessen', `${v.id} ist kein Zielschießen.`);
+  return v.zielbahn;
+}
+
+/** Strecke und Rennklasse eines Rennens (wirft bei einer Schau). */
+export function rennart(v: Pick<Veranstaltung, 'id' | 'strecke' | 'rennklasse'>): { readonly strecke: Streckenprofil; readonly rennklasse: Rennklasse } {
+  if (!v.strecke || !v.rennklasse) throw new Spielfehler('keinRennen', `${v.id} ist kein Rennen.`);
+  return { strecke: v.strecke, rennklasse: v.rennklasse };
+}

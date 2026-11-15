@@ -4,9 +4,9 @@
  */
 import { describe, expect, it } from 'vitest';
 import {
-  DISZIPLINEN, KORRIDOR, LIGA_REIHENFOLGE, NPC_ARTWERTE, NPC_FELD, RIVALEN_GESTUETE, SPIEL_ARTEN, TECHNIK, TECHNIKEN, ZIELBAHN_REIHENFOLGE,
+  DISZIPLINEN, WERTUNG, alsLeistung, pAusErgebnis, schiessstand, zielscheiben, LIGA_REIHENFOLGE, NPC_ARTWERTE, NPC_FELD, RIVALEN_GESTUETE, SPIEL_ARTEN, TECHNIK, TECHNIKEN, ZIELBAHN_REIHENFOLGE,
   ZIELBAHNEN, ZIELSCHIESSEN, type Spielstand, type Veranstaltung, type Zielwerte, basiswert, bereiteStartVor, besterCoach,
-  festtageImJahr, gegnerfeld, kalender, korridorFuer, pruefeStart, sichtbareInfo, stellePersonalEin, technikInfo,
+  festtageImJahr, gegnerfeld, kalender, pruefeStart, sichtbareInfo, stellePersonalEin, technikInfo,
   veranstaltungFuer, werteStartAus, zielwerteVon, zielGewichte, zielfuehrung, zielschiessAufgabe, zielwert, zielwind,
 } from '../../src/index.ts';
 import { aendereDrache, fuegeTierHinzu, leeresGestuet, reich } from './hilfen.ts';
@@ -56,7 +56,7 @@ describe('Zielschießen: Kalender und Klassen (ADR 0018)', () => {
 });
 
 describe('Zielschießen: Wertung', () => {
-  it('Basiswert aus den Zielwerten nach den Gewichten der Bahn; Korridor mittel (± 12 %)', () => {
+  it('Basiswert aus den Zielwerten nach den Gewichten der Bahn (zur Auskunft; gewertet wird direkt, ADR 0021)', () => {
     const { s, ids } = stall(3);
     for (const f of jahr.slice(0, 3)) {
       const v = ziel('dorf', f);
@@ -65,14 +65,11 @@ describe('Zielschießen: Wertung', () => {
         const b = basiswert(d, v, f.woche);
         expect(Object.keys(b.werte).sort()).toEqual(['ausdauer', 'gelassenheit', 'odemKraft', 'odemReichweite', 'praezision', 'wendigkeit']);
         expect(b.basiswert).toBeCloseTo(zielwert(b.werte as Zielwerte, f.zielbahn) * b.tagesform * b.erfahrung * b.technik, 0);
-        const k = korridorFuer(s, d, v, b.basiswert);
-        expect(k.min).toBeCloseTo(b.basiswert * (1 - KORRIDOR.zielschiessen.u), 1);
       }
       const g = zielGewichte(v);
       expect(Object.values(g).reduce((a, x) => a + x, 0)).toBeCloseTo(1, 6);
     }
-    expect(KORRIDOR.zielschiessen.u).toBeGreaterThan(KORRIDOR.schau.u);
-    expect(KORRIDOR.zielschiessen.u).toBeLessThan(KORRIDOR.rennen.u);
+    expect(WERTUNG.zielschiessen).toMatchObject({ art: 'direkt', einheit: 'punkte', richtung: 1, stellen: 0 });
   });
 
   it('keine Art ist krass bevorzugt: jede Bahn hat einen anderen Besten, der Abstand bleibt weit unter dem im Flugrennen', () => {
@@ -84,7 +81,9 @@ describe('Zielschießen: Wertung', () => {
     }
   });
 
-  it('Gegnerfeld: Rivalen (keine Gäste), Arten nach Liga, nie Lindwürmer; jedes Ergebnis im Korridor', () => {
+  it('Gegnerfeld: Rivalen (keine Gäste), Arten nach Liga, nie Lindwürmer; ganze Punkte, die Höchstzahl fast nie', () => {
+    let alle = 0;
+    let volle = 0;
     for (let seed = 1; seed <= 6; seed++) {
       for (const f of jahr) {
         for (const liga of LIGA_REIHENFOLGE) {
@@ -95,8 +94,12 @@ describe('Zielschießen: Wertung', () => {
             expect(RIVALEN_GESTUETE).toContain(g.gestuet);
             expect(g.gast).toBe(false);
             expect(g.art).not.toBe('lindwurm');
-            expect(g.ergebnis).toBeGreaterThanOrEqual(g.korridor.min);
-            expect(g.ergebnis).toBeLessThanOrEqual(g.korridor.max);
+            expect(g.korridor).toBeNull();
+            expect(Number.isInteger(g.ergebnis)).toBe(true);
+            expect(g.ergebnis).toBeGreaterThanOrEqual(0);
+            expect(g.ergebnis).toBeLessThanOrEqual(schiessstand.hoechstpunkte({ ziele: zielscheiben(seed, v) }));
+            alle++;
+            if (g.ergebnis === schiessstand.hoechstpunkte({ ziele: zielscheiben(seed, v) })) volle++;
           }
         }
       }
@@ -109,6 +112,33 @@ describe('Zielschießen: Wertung', () => {
     expect(mittel('regional')).toBeGreaterThan(mittel('dorf'));
     expect(mittel('koeniglich')).toBeGreaterThan(mittel('regional'));
     expect(NPC_FELD.dorf.zielArten.lindwurm).toBe(0);
+    // Auch Spitzengegner lassen Punkte liegen: Die Höchstpunktzahl bleibt dem Spieler vorbehalten.
+    expect(volle / alle).toBeLessThan(0.02);
+  });
+
+  it('die Punkte aus dem Minispiel sind die Wertung; der Kern prüft sie und misst die Führung am Bezug des Drachen', () => {
+    const { s, ids } = stall(5);
+    const v = ziel('dorf');
+    const n = bereiteStartVor(s, v.id, ids[2]!);
+    const a = n.vorbereitung.aufgabe;
+    if (a.disziplin !== 'zielschiessen') throw new Error('kein Zielschießen');
+    const hoechst = schiessstand.hoechstpunkte(a.aufgabe);
+    expect(a.bezug.ideal).toBeLessThanOrEqual(hoechst);
+    expect(a.bezug.sauber).toBeLessThan(a.bezug.ideal);
+    const id = n.vorbereitung.start.id;
+    const r = werteStartAus(n.stand, id, { punkte: 17 });
+    expect(r.ergebnis).toMatchObject({ ergebnis: 17, direkt: true, quelleP: 'spieler' });
+    expect(r.ergebnis.p).toBeCloseTo(pAusErgebnis('zielschiessen', alsLeistung('zielschiessen', a.bezug), 17), 9);
+    // Mehr ist besser: Die Rangliste fällt, der Platz zählt die besseren.
+    const e = r.ergebnis;
+    for (let k = 1; k < e.rangliste.length; k++) expect(e.rangliste[k]!.ergebnis).toBeLessThanOrEqual(e.rangliste[k - 1]!.ergebnis);
+    expect(e.platz).toBe(1 + e.rangliste.filter((x) => x.ergebnis > 17).length);
+    // Personal: zwischen den Bezugsschützen, in ganzen Punkten.
+    expect(werteStartAus(n.stand, id, 1).ergebnis.ergebnis).toBe(a.bezug.ideal);
+    expect(werteStartAus(n.stand, id, 0).ergebnis.ergebnis).toBe(0);
+    expect(() => werteStartAus(n.stand, id, { punkte: 2.5 })).toThrow(/ganze Zahl/);
+    expect(() => werteStartAus(n.stand, id, { punkte: hoechst + 1 })).toThrow(/Mehr Punkte/);
+    expect(() => werteStartAus(n.stand, id, { zeit: 30 })).toThrow(/Punkte/);
   });
 
   it('Auswertung: Erfahrung im Zielschießen, Urkunde und Titel tragen den Namen der Disziplin', () => {
@@ -204,8 +234,9 @@ describe('Zielschießen: Abfrage fürs Minispiel', () => {
         expect(b.wind).toEqual(a.wind);
         expect(a.bahn).toBe(f.zielbahn);
         expect(a.ziele).toHaveLength(ZIELBAHNEN[f.zielbahn].ziele);
-        // Die Führung folgt den Werten der Startvorbereitung.
-        expect(a.fuehrung).toEqual(zielfuehrung(zielwerteVon(s0.drachen[ids[0]!]!, f.woche)));
+        // Die Aufgabe ist die der Startvorbereitung.
+        const vb = n1.vorbereitung.aufgabe;
+        expect(vb.disziplin === 'zielschiessen' ? vb.aufgabe : null).toEqual(a);
         const [min, max] = ZIELSCHIESSEN.wind[kalender(f.woche).jahreszeit];
         expect(a.wind.staerke).toBeGreaterThanOrEqual(min);
         expect(a.wind.staerke).toBeLessThanOrEqual(max);

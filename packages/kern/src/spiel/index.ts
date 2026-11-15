@@ -11,8 +11,25 @@ export {
   RENNEN, LIGEN, LIGA_REIHENFOLGE, FESTTAGE, ARTKLASSEN, MEISTERSCHAFT, TROPHAEEN, JAHRESWERTUNG, NPC_ARTWERTE, NPC_FELD,
   NPC_OFFENE_KLASSE, NPC_SCHAU_HALTUNG, NPC_TAGESFORM, AUSSICHT_STUFEN, RIVALEN, RIVALEN_GESTUETE, RIVALE_SCHWERPUNKT, GAST_GESTUETE,
   RENNKLASSEN, RENNKLASSE_REIHENFOLGE, NPC_NIVEAU_GRENZEN, DISZIPLIN, DISZIPLIN_NAMEN, ARTIKEL, ZIELBAHNEN, ZIELBAHN_REIHENFOLGE,
-  ZIELSCHIESSEN, type Zielwerte, type Zielgewichte, type ZielbahnDef, type DisziplinDef, type Genus, type NpcStaerke, type NpcArtwerte, type NpcFeldDef, type Rennwerte, type Renngewichte, type RennklasseDef, type LigaDef, type FesttagDef, type RivaleDef,
+  ZIELSCHIESSEN, WERTUNG, FUEHRUNG_WORTE, DRACHE_IM_FELD, type Einheit, type WertungDef, type Zielwerte, type Zielgewichte, type ZielbahnDef, type DisziplinDef, type Genus, type NpcStaerke, type NpcArtwerte, type NpcFeldDef, type Rennwerte, type Renngewichte, type RennklasseDef, type LigaDef, type FesttagDef, type RivaleDef,
 } from './daten/wettbewerb.ts';
+export {
+  RENNLAUF, RENNSTRECKEN, RENN_WELT_HOEHE, SCHIESSSTAND, SCHIESSSTAND_BREITE, SCHIESSSTAND_HOEHE, SCHUSS_PUNKTE, BAHN_REGEL, KRUG_LADUNG,
+  KRUG_BAUCH, FUEHRUNG, type ZielForm, type BahnRegel, type RennstreckeDef,
+} from './daten/minispiele.ts';
+/** Minispiele, deren Ergebnis die Wertung ist (ADR 0021): die Logik von Rennen und Zielschießen ohne DOM. */
+export * as rennlauf from './minispiele/rennlauf.ts';
+export * as schiessstand from './minispiele/schiessstand.ts';
+export {
+  P_SAUBER, SPIELSTAERKEN, auf01, pAusLeistung, leistungBeiP, wert, type Spielstaerke, type Leistungsbezug, type Leistungswerte,
+} from './minispiele/fuehrung.ts';
+export {
+  rundeErgebnis, besserAls, ordnung, platzUnter, ergebnisText, ergebnisZahl, wertungsName, abstandText, inHeutigerEinheit, ordnungFuer,
+  gespeichertesErgebnisText,
+} from './wettbewerb-einheit.ts';
+export {
+  rennstrecke, schiessaufgabe, rennbezug, schiessbezug, alsLeistung, ergebnisBeiP, pAusErgebnis, pruefeRennzeit, pruefePunkte,
+} from './wettbewerb-leistung.ts';
 export {
   STANDARD_MERKMALE, STANDARD_REIHENFOLGE, IDEALSTANDARD, DURCHSCHNITTSSTANDARD, STANDARD_ERFUELLT, STANDARD_NAH,
   type StandardMerkmal, type StandardMerkmalDef, type IdealstandardDef,
@@ -115,7 +132,7 @@ export {
 } from './aufzucht.ts';
 export {
   veranstaltungenInWoche, kalenderVorschau, veranstaltung, festtag, festtagInWoche, festtageImJahr, naechsterFesttag,
-  festtagVorschau, artklasse, type Veranstaltung, type Festtag,
+  festtagVorschau, artklasse, rennart, zielbahnVon, type Veranstaltung, type Festtag,
 } from './festtage.ts';
 export {
   rassestandard, standardtreue, standardvergleich, vergleicheAussehen, idealPhaenotyp, idealstandardVon, standardArtVon,
@@ -124,20 +141,21 @@ export {
 } from './standard.ts';
 export {
   basiswert, schauwert, schauIdealwert, korridor, korridorFuer, korridorEinfluesse, gegnerfeld, coachP, erwartungP, rennwert,
-  rennart, rennGewichte, zielwert, zielwerteVon, zielGewichte, zielbahnVon, type Basiswert, type KorridorEinfluss,
+  rennGewichte, zielwert, zielwerteVon, zielGewichte, startbedingungen, leistungsbezug, imKorridor, schauErgebnis, type Basiswert, type KorridorEinfluss,
+  type Minispielaufgabe,
 } from './wettbewerb-wertung.ts';
 export {
-  zielschiessAufgabe, zielfuehrung, zielwind, zielscheiben, type Zielschiessaufgabe, type Zielfuehrung, type Zielwind, type Zielscheibe,
+  zielfuehrung, zielwind, zielscheiben, type Zielschiessaufgabe, type Zielfuehrung, type Zielwind, type Zielscheibe,
 } from './zielschiessen.ts';
 export {
   besterCoach, pruefeStart, bereiteStartVor, startvorbereitung, werteStartAus, gestundeteGebuehr, nennungen, pruefeSelbstFuehren,
   pruefeFuehrung, setzeFuehrung, startzahlenSichtbar, festtagNennbar, offenerSelbstStart, festtagErledigt, ligaRuf, rufDeckelText,
   RUF_JE_FESTTAG_TEXT, veranstaltungFuer, klassenGrund, zuchtRuf, zuchtRufDeckel, zuchtRufText, letzteBegegnung, begegnungsSchluessel,
-  begegnungsText, meistertitel, CHAMPION_SIEGE, archivierteRangliste, archiviereErgebnisse, archiviereWettbewerb,
+  begegnungsText, meistertitel, zielschiessAufgabe, feldVor, type Ausfuehrung, CHAMPION_SIEGE, archivierteRangliste, archiviereErgebnisse, archiviereWettbewerb,
   type Startvorbereitung, type GegnerAnzeige, type Nennung, type Nennungen, type NennungsOptionen, type PersonalFuehrung,
 } from './wettbewerb.ts';
 export {
-  startaussicht, anschlagbrett, pokale, ranglistenZeilen, EINSCHAETZUNG_NAMEN, type RanglistenZeile, type Pokal, type Startaussicht,
+  startaussicht, anschlagbrett, pokale, ranglistenZeilen, ergebnisWorte, type ErgebnisWorte, EINSCHAETZUNG_NAMEN, type RanglistenZeile, type Pokal, type Startaussicht,
   type Aussichtsstufe, type Einschaetzung, type AussichtZahlen, type Anschlagbrett, type AnschlagEintrag,
 } from './wettbewerb-anzeige.ts';
 export {

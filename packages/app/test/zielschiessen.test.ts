@@ -1,9 +1,17 @@
 import { describe, expect, it } from 'vitest';
-import { ZIELBAHN_REIHENFOLGE, type Zielbahn, type Zielschiessaufgabe, type Zielwerte, zielfuehrung, zielscheiben, zielwind } from '@drachen/kern';
 import {
-  BAHN_REGEL, KEINE_EINGABE, type Stand, erzeugeSchuetze, erzeugeStand, punkte, referenz, schiesse, schritt, simuliere, startZustand, werteAus,
-  zeitFuer, zielP,
+  SCHUSS_PUNKTE, ZIELBAHN_REIHENFOLGE, type Zielbahn, type Zielschiessaufgabe, type Zielwerte, alsLeistung, pAusErgebnis, zielfuehrung, zielscheiben,
+  zielwind,
+} from '@drachen/kern';
+import {
+  BAHN_REGEL, type Bezugspunkte, KEINE_EINGABE, type Stand, type Zustand, bezugspunkte, erzeugeSchuetze, erzeugeStand, hoechstpunkte, punkte,
+  schiesse, schritt, simuliere, startZustand, zeitFuer,
 } from '../src/minispiele/zielschiessen/logik.ts';
+
+/** Führungsgüte der Punkte am Bezug des Drachen (wie im Kern). */
+const zielP = (pkt: number, ref: Pick<Bezugspunkte, 'ideal' | 'sauber'>): number => pAusErgebnis('zielschiessen', alsLeistung('zielschiessen', { null: 0, ...ref }), pkt);
+const referenz = bezugspunkte;
+const werteAus = (_s: Stand, z: Zustand, ref: Bezugspunkte) => ({ p: zielP(punkte(z), ref) });
 import { fuehrungText, windText } from '../src/minispiele/zielschiessen/texte.ts';
 
 const gleich = (w: number): Zielwerte => ({ praezision: w, gelassenheit: w, odemKraft: w, odemReichweite: w, wendigkeit: w, ausdauer: w });
@@ -85,7 +93,23 @@ describe('Zielschießen: Ablauf', () => {
   });
 });
 
-describe('Zielschießen: Wertung relativ zum eigenen Drachen (ADR 0002)', () => {
+describe('Zielschießen: Punkte und Führungsgüte (ADR 0021)', () => {
+  it('jeder Schuss zählt ganze Punkte: der Ring, beim Krug zersprungen oder mit Sprung; die Summe ist die Wertung', () => {
+    for (const bahn of ZIELBAHN_REIHENFOLGE) {
+      for (let seed = 1; seed <= 4; seed++) {
+        const s = erzeugeStand(aufgabe(bahn, seed, gleich(60)), seed);
+        const z = simuliere(s, erzeugeSchuetze('gut', s, seed));
+        for (const x of z.schuesse) {
+          expect(Number.isInteger(x.wert)).toBe(true);
+          expect(x.wert).toBeGreaterThanOrEqual(0);
+          expect(x.wert).toBeLessThanOrEqual(SCHUSS_PUNKTE.ringe);
+        }
+        expect(punkte(z)).toBe(z.schuesse.reduce((a, x) => a + x.wert, 0));
+        expect(punkte(z)).toBeLessThanOrEqual(hoechstpunkte(s.aufgabe));
+      }
+    }
+  });
+
   it('p ist monoton in den Punkten, sauber → 0,30, ideal → 1', () => {
     const ref = { ideal: 4, sauber: 2 };
     expect(zielP(0, ref)).toBe(0);

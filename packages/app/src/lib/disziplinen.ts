@@ -19,12 +19,14 @@ export interface DisziplinAnzeige {
   readonly klassenInfo: InfoSchluessel | null;
   /** Erklärung der Techniken dieser Disziplin im Technikfenster (die Rennklassen haben ihre eigene, `RENN_KULISSE`). */
   readonly technikInfo: InfoSchluessel | null;
+  /** Erklärung der Wertung: Rennzeit, Punkte, Richterpunkte (ADR 0021). */
+  readonly wertungInfo: InfoSchluessel;
 }
 
 export const DISZIPLIN_ANZEIGE = {
-  schau: { piktogramm: 'pokal', info: 'schau', klassenInfo: null, technikInfo: null },
-  rennen: { piktogramm: 'wind', info: 'rennen', klassenInfo: 'rennklasse', technikInfo: null },
-  zielschiessen: { piktogramm: 'zielscheibe', info: 'zielschiessen', klassenInfo: null, technikInfo: 'schiesstechnik' },
+  schau: { piktogramm: 'pokal', info: 'schau', klassenInfo: null, technikInfo: null, wertungInfo: 'richterpunkte' },
+  rennen: { piktogramm: 'wind', info: 'rennen', klassenInfo: 'rennklasse', technikInfo: null, wertungInfo: 'rennzeit' },
+  zielschiessen: { piktogramm: 'zielscheibe', info: 'zielschiessen', klassenInfo: null, technikInfo: 'schiesstechnik', wertungInfo: 'schiesspunkte' },
 } as const satisfies Readonly<Record<Disziplin, DisziplinAnzeige>>;
 
 /** „in der Schau“, „im Rennen“, „im Zielschießen“. */

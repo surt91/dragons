@@ -1,6 +1,7 @@
 <!--
   Entwicklerseite: alle Minispiele mit den eigenen Drachen oder den Referenzarten ausprobieren,
-  Ergebnis p ansehen. Wertet keine Starts aus (dafür: Wettbewerbe). Wird erst bei Bedarf geladen.
+  Ergebnis ansehen (Rennzeit, Punkte, Richterpunkte). Wertet keine Starts aus (dafür: Wettbewerbe), deshalb ohne Gegnerfeld.
+  Wird erst bei Bedarf geladen.
 
   URL-Parameter (hinter dem Hash, z. B. #/minispiele?spiel=rennen&drache=ref:wyvern&seed=7):
   - spiel=schau|rennen|bodenrennen|scheiben|weite|kruege, drache=<Drachen-Id> oder ref:<ArtId>, seed=<Zahl>
@@ -12,7 +13,7 @@
 <script lang="ts">
   import {
     type ArtId, type Aussehen, type AttributId, ARTEN, type Rennklasse, REFERENZ_AUSSEHEN, type Zielbahn, type Zielschiessaufgabe,
-    auspraegung, aussehenVon, phaenotypVon, stallDrachen, zielfuehrung, zielscheiben, zielwind,
+    auspraegung, aussehenVon, ergebnisText, phaenotypVon, rennlauf, rennwert, stallDrachen, zielfuehrung, zielscheiben, zielwind,
   } from '@drachen/kern';
   import Seitenkopf from '../lib/komponenten/Seitenkopf.svelte';
   import Piktogramm from '../lib/komponenten/Piktogramm.svelte';
@@ -23,7 +24,7 @@
   import { spiel as spielstand } from '../lib/spiel.svelte.ts';
   import { attributName } from '../lib/texte.ts';
   import { formatP } from '../lib/format.ts';
-  import { type MinispielErgebnis, type Testmodus, istTestmodus, urteil } from '../minispiele/typen.ts';
+  import { type MinispielErgebnis, type Testmodus, istTestmodus } from '../minispiele/typen.ts';
 
   interface Props {
     abfrage: Record<string, string>;
@@ -48,6 +49,13 @@
   const istSpiel = (x: string | undefined): x is Spiel => x !== undefined && x in SPIELE;
 
   const unbekannt = (art: never): string => `Kein Minispiel für ${JSON.stringify(art)}.`;
+
+  /** Strecke (Sprint) und Fahrwerte ohne Start: Rennwert aus den Reglern wie im Kern. */
+  function probeRennen(klasse: Rennklasse, s: number, w: Partial<Record<AttributId, number>>) {
+    const x = (id: AttributId) => w[id] ?? 50;
+    const rw = rennwert({ geschwindigkeit: x('geschwindigkeit'), wendigkeit: x('wendigkeit'), ausdauer: x('ausdauer'), masse: 30, staerke: x('staerke'), panzerung: x('panzerung') }, 'sprint', klasse);
+    return { strecke: rennlauf.erzeugeStrecke(s, 'sprint'), fahrwerte: rennlauf.fahrwerte(w, rw, klasse) };
+  }
 
   /** Aufgabe des Zielschießens ohne Start: Ziele und Wind aus dem Seed, Führung aus den Reglern. */
   function probeAufgabe(bahn: Zielbahn, s: number, w: Partial<Record<AttributId, number>>): Zielschiessaufgabe {
@@ -131,6 +139,7 @@
 
   interface Eintrag {
     nr: number;
+    id: Spiel;
     spiel: string;
     drache: string;
     ergebnis: MinispielErgebnis;
@@ -140,7 +149,7 @@
 
   function ergebnis(e: MinispielErgebnis): void {
     nr++;
-    protokoll = [{ nr, spiel: SPIELE[spiel].name, drache: drache.name, ergebnis: e }, ...protokoll].slice(0, 12);
+    protokoll = [{ nr, id: spiel, spiel: SPIELE[spiel].name, drache: drache.name, ergebnis: e }, ...protokoll].slice(0, 12);
   }
 
   const schluessel = $derived(`${spiel}|${drachenId}|${seed}|${assistenz}|${neuladen}|${JSON.stringify(werte)}`);
@@ -200,9 +209,9 @@
         <ol>
           {#each protokoll as e (e.nr)}
             <li>
-              <strong class="ziffern">p = {formatP(e.ergebnis.p)}</strong>
+              <strong class="ziffern">{e.ergebnis.ergebnis === null ? 'Assistenz' : ergebnisText(SPIELE[e.id].art.disziplin, e.ergebnis.ergebnis)}</strong>
               <span class="leise klein">
-                {e.ergebnis.assistenz ? 'Assistenz' : urteil(e.ergebnis.p)} · {e.spiel} · {e.drache}
+                {typeof e.ergebnis.ausfuehrung === 'number' ? `p = ${formatP(e.ergebnis.ausfuehrung)} · ` : ''}{e.spiel} · {e.drache}
               </span>
             </li>
           {/each}
@@ -217,7 +226,8 @@
       {#if art.disziplin === 'schau'}
         <Ringvorfuehrung aussehen={drache.aussehen} {werte} {seed} {assistenz} {testmodus} {haltBei} wiederholbar onergebnis={ergebnis} />
       {:else if art.disziplin === 'rennen'}
-        <Rennen aussehen={drache.aussehen} {werte} {seed} rennklasse={art.rennklasse} {assistenz} {testmodus} {haltBei} wiederholbar onergebnis={ergebnis} />
+        {@const r = probeRennen(art.rennklasse, seed, werte)}
+        <Rennen aussehen={drache.aussehen} {werte} {seed} rennklasse={art.rennklasse} strecke={r.strecke} fahrwerte={r.fahrwerte} {assistenz} {testmodus} {haltBei} wiederholbar onergebnis={ergebnis} />
       {:else if art.disziplin === 'zielschiessen'}
         <Zielschiessen aussehen={drache.aussehen} {werte} {seed} aufgabe={probeAufgabe(art.bahn, seed, werte)} {assistenz} {testmodus} {haltBei} wiederholbar onergebnis={ergebnis} />
       {:else}

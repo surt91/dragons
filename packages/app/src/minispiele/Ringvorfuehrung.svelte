@@ -3,12 +3,17 @@
 
   Schnittstelle (gemeinsam für alle Minispiele, siehe typen.ts):
     Eingabe  { aussehen, werte, seed, assistenz? }  (+ optional richter, staerken)
-    Ausgabe  onergebnis({ p ∈ [0, 1], assistenz, teilwerte, dauer })
+    Ausgabe  onergebnis({ ausfuehrung: p ∈ [0, 1], ergebnis: Richterpunkte, assistenz, teilwerte, dauer })
 
-  Das Spiel misst nur die Ausführung relativ zum eigenen Drachen (ADR 0002).
+  Das Spiel misst die Ausführung relativ zum eigenen Drachen (ADR 0002); die Schau wertet im Korridor. Die Erscheinung
+  steht vor der ersten Runde fest, nach jeder Runde hält der Richter die Punkte der Runde hoch; zusammen ergeben sie
+  genau das Ergebnis in der Rangliste (ADR 0021, `schauErgebnis` des Kerns).
 -->
 <script lang="ts">
+  import { type Korridor, ergebnisText, korridor, schauErgebnis } from '@drachen/kern';
   import Minispielrahmen from './Minispielrahmen.svelte';
+  import Tafel from './Tafel.svelte';
+  import Info from '../lib/komponenten/Info.svelte';
   import SchauSpiel from './schau/SchauSpiel.svelte';
   import DrachenBild from '../lib/komponenten/DrachenBild.svelte';
   import { GANGDAUER, mische } from '@drachen/darstellung';
@@ -23,9 +28,21 @@
     richter?: Richter;
     /** Stärken des Drachen (0–1); ohne Angabe vorläufig aus dem Aussehen geschätzt. */
     staerken?: Staerken;
+    /** Korridor, Basiswert und Rauschen des Starts (Startvorbereitung); ohne Angabe (Entwicklerseite) ein Beispiel. */
+    wertung?: { readonly korridor: Korridor; readonly basiswert: number; readonly rauschen: number };
+    /** Name des Drachen (Rangliste). */
+    drache?: string;
   }
 
-  let { aussehen, werte, seed, assistenz = false, onergebnis, testmodus, haltBei, wiederholbar = false, richter, staerken }: Props = $props();
+  let {
+    aussehen, werte, seed, assistenz = false, onergebnis, testmodus, haltBei, wiederholbar = false, richter, staerken, wertung, feld = [], drache,
+  }: Props = $props();
+
+  /** Beispiel für die Entwicklerseite: ein Drache mit Basiswert 70. */
+  const BEISPIEL = { korridor: korridor(70, 50), basiswert: 70, rauschen: 0 };
+  const w = $derived(wertung ?? BEISPIEL);
+  /** Richterpunkte bei einer Leistung p – genau so rechnet der Kern das Ergebnis. */
+  const punkteBei = $derived((p: number) => schauErgebnis(w.korridor, w.basiswert, w.rauschen, p));
 
   const programm = $derived(erzeugeProgramm({ aussehen, werte, seed, richter, staerken }));
   const unruheText = $derived(
@@ -80,6 +97,9 @@
 
 <Minispielrahmen
   titel="Ringvorführung"
+  disziplin="schau"
+  {feld}
+  {drache}
   info="ringvorfuehrung"
   startText="Vorführung beginnen"
   {assistenz}
@@ -99,9 +119,13 @@
       <li>Richter: {programm.richter.name}</li>
       <li>Dauer: etwa {Math.round(programm.ende)} Sekunden</li>
     </ul>
+    <div data-erscheinung>
+      <Tafel titel="Erscheinung" wert={ergebnisText('schau', punkteBei(0))} zeile="steht fest" />
+      <Info von="richterpunkte" />
+    </div>
   {/snippet}
   {#snippet spiel(beenden)}
-    <SchauSpiel {programm} {sprite} {seed} {testmodus} {haltBei} onfertig={beenden} />
+    <SchauSpiel {programm} {sprite} {seed} {punkteBei} {testmodus} {haltBei} onfertig={beenden} />
   {/snippet}
   {#snippet details(e)}
     <dl class="steckbrief">

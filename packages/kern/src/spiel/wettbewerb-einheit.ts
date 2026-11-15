@@ -1,0 +1,100 @@
+/**
+ * Ergebnisse in der Einheit ihrer Disziplin (ADR 0021, `WERTUNG`): runden, vergleichen und als Text zeigen. Eine
+ * Stelle für alle Ranglisten, Briefe und Fenster: Was gleich aussieht, ist auch gleich (gerundet wird im Kern auf
+ * genau die Stellen der Anzeige), und was besser aussieht, steht weiter vorn.
+ */
+import { WERTUNG, type Einheit } from './daten/wettbewerb.ts';
+import type { Disziplin } from './typen.ts';
+
+/** Rundet ein Ergebnis auf die Stellen seiner Disziplin. */
+export function rundeErgebnis(disziplin: Disziplin, x: number): number {
+  const f = 10 ** WERTUNG[disziplin].stellen;
+  return Math.round(x * f) / f;
+}
+
+/** Ob `a` echt besser ist als `b` (Rennen: kürzer, sonst: mehr). */
+export function besserAls(disziplin: Disziplin, a: number, b: number): boolean {
+  return WERTUNG[disziplin].richtung * (a - b) > 0;
+}
+
+/** Sortierung „Bester zuerst“ für Ranglisten. */
+export function ordnung(disziplin: Disziplin): (a: { readonly ergebnis: number }, b: { readonly ergebnis: number }) => number {
+  const r = WERTUNG[disziplin].richtung;
+  return (a, b) => r * (b.ergebnis - a.ergebnis);
+}
+
+/** Platz eines Ergebnisses unter anderen: 1 + Zahl der echt besseren (Gleichstand teilt sich den Platz). */
+export function platzUnter(disziplin: Disziplin, ergebnis: number, andere: readonly number[]): number {
+  return 1 + andere.filter((x) => besserAls(disziplin, x, ergebnis)).length;
+}
+
+function zahl(x: number, stellen: number): string {
+  return x.toFixed(stellen).replace('.', ',');
+}
+
+/** Rennzeit als Text: „48,20 s“, ab einer Minute „1:23,45“. */
+function zeitText(sekunden: number): string {
+  if (sekunden < 60) return `${zahl(sekunden, 2)} s`;
+  const min = Math.floor(sekunden / 60);
+  const rest = sekunden - 60 * min;
+  return `${min}:${rest < 10 ? '0' : ''}${zahl(rest, 2)}`;
+}
+
+const TEXT: Readonly<Record<Einheit, (x: number, stellen: number) => string>> = {
+  zeit: (x) => zeitText(x),
+  punkte: (x, stellen) => `${zahl(x, stellen)} ${x === 1 ? 'Punkt' : 'Punkte'}`,
+  richterpunkte: (x, stellen) => `${zahl(x, stellen)} Punkte`,
+};
+
+/** Ergebnis als Text in der Einheit der Disziplin: „1:23,45“, „37 Punkte“, „78,4 Punkte“. */
+export function ergebnisText(disziplin: Disziplin, x: number): string {
+  const w = WERTUNG[disziplin];
+  return TEXT[w.einheit](rundeErgebnis(disziplin, x), w.stellen);
+}
+
+/** Ergebnis als Zahl ohne Einheit (für Tabellen mit Spaltenkopf): „83,45“, „37“, „78,4“. */
+export function ergebnisZahl(disziplin: Disziplin, x: number): string {
+  return zahl(rundeErgebnis(disziplin, x), WERTUNG[disziplin].stellen);
+}
+
+/** Name der Wertung für Spaltenköpfe: „Zeit“, „Punkte“. */
+export function wertungsName(disziplin: Disziplin): string {
+  return WERTUNGS_NAMEN[WERTUNG[disziplin].einheit];
+}
+
+const WERTUNGS_NAMEN: Readonly<Record<Einheit, string>> = { zeit: 'Zeit', punkte: 'Punkte', richterpunkte: 'Punkte' };
+
+/**
+ * Abstand zu einem besseren Ergebnis als Text: „+2,31 s“ im Rennen, „−4“ bei Punkten; `null`, wenn `x` nicht
+ * schlechter ist.
+ */
+export function abstandText(disziplin: Disziplin, x: number, besser: number): string | null {
+  if (!besserAls(disziplin, besser, x)) return null;
+  const w = WERTUNG[disziplin];
+  return ABSTAND[w.einheit](zahl(Math.abs(rundeErgebnis(disziplin, x - besser)), w.stellen));
+}
+
+const ABSTAND: Readonly<Record<Einheit, (betrag: string) => string>> = {
+  zeit: (d) => `+${d} s`,
+  punkte: (d) => `−${d}`,
+  richterpunkte: (d) => `−${d}`,
+};
+
+/**
+ * Ob ein gespeichertes Ergebnis in der heutigen Einheit steht. Rennen und Zielschießen werten erst seit ADR 0021 direkt;
+ * ältere Ergebnisse (ohne `direkt`) tragen dort eine abstrakte Leistungszahl (größer war besser). Die Schau ist
+ * unverändert in Punkten.
+ */
+export function inHeutigerEinheit(e: { readonly disziplin: Disziplin; readonly direkt?: boolean }): boolean {
+  return WERTUNG[e.disziplin].art === 'korridor' || e.direkt === true;
+}
+
+/** Sortierung „Bester zuerst“ für ein gespeichertes Ergebnis (alte Leistungszahlen: größer ist besser). */
+export function ordnungFuer(e: { readonly disziplin: Disziplin; readonly direkt?: boolean }): (a: { readonly ergebnis: number }, b: { readonly ergebnis: number }) => number {
+  return inHeutigerEinheit(e) ? ordnung(e.disziplin) : (a, b) => b.ergebnis - a.ergebnis;
+}
+
+/** Text eines gespeicherten Ergebnisses: in der Einheit der Disziplin, alte Leistungszahlen als „Wertung 39,7“. */
+export function gespeichertesErgebnisText(e: { readonly disziplin: Disziplin; readonly direkt?: boolean }, x: number): string {
+  return inHeutigerEinheit(e) ? ergebnisText(e.disziplin, x) : `Wertung ${zahl(x, 1)}`;
+}

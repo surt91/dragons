@@ -9,7 +9,7 @@ import {
   pruefeSelbstFuehren, pruefeStart, rassestandard, rennwert, schauIdealwert, setzeAssistenzmodus, setzeFuehrung,
   setzeGenotyp, stallDrachen, standardtreue, standardvergleich, startaussicht, startvorbereitung, veranstaltung,
   veranstaltungenInWoche, vergleicheAussehen, werteStartAus, artklasse, veranstaltungFuer, phaenotypVon, type Leistungsattribut,
-  type Disziplin, DISZIPLINEN,
+  type Disziplin, DISZIPLINEN, P_SAUBER, alsLeistung, ergebnisBeiP, rennlauf, rennstrecke,
 } from '../../src/index.ts';
 import { erzeugeWildDrache } from '../../src/spiel/erzeugung.ts';
 import { aendereDrache, fuegeTierHinzu, leeresGestuet, tiefFrieren } from './hilfen.ts';
@@ -36,6 +36,20 @@ function rennstall(seed = 1) {
     ids.push(r.id);
   }
   return { s, ids, v: rennen(woche) };
+}
+
+/** Gestüt mit Funkendrachen in der Woche einer Schau (Artklasse Funkendrache bzw. offene Klasse). */
+function schaustall(seed = 1) {
+  const woche = wocheMit('schau');
+  let s: Spielstand = { ...leeresGestuet(seed), woche };
+  const ids: string[] = [];
+  for (let i = 0; i < 3; i++) {
+    const r = fuegeTierHinzu(s, { art: 'funkendrache', geschlecht: 'maennlich' });
+    s = r.stand;
+    ids.push(r.id);
+  }
+  const v = veranstaltungenInWoche(woche).find((x) => x.disziplin === 'schau' && x.liga === 'dorf' && (x.klasse === 'funkendrache' || x.klasse === 'offen'))!;
+  return { s, ids, v };
 }
 
 /** Mit Messstand: Die Startaussicht zeigt die eigenen Zahlen. */
@@ -292,17 +306,15 @@ describe('Idealstandard (ADR 0011)', () => {
 });
 
 describe('Basiswert und Korridor', () => {
-  it('Korridor: Schau ±8 %, Rennen ±15 %; Bindungsstufe verschiebt nur die Obergrenze', () => {
-    expect(korridor('schau', 100, 20)).toEqual({ min: 92, max: 108 });
-    expect(korridor('rennen', 100, 49)).toEqual({ min: 85, max: 115 });
+  it('Korridor der Schau ±12 % (ADR 0021); Bindungsstufe verschiebt nur die Obergrenze', () => {
+    expect(korridor(100, 20)).toEqual({ min: 88, max: 112 });
     // Scheu −2, Verbunden +2, Seelenband +4 Prozentpunkte
-    expect(korridor('schau', 100, 19)).toEqual({ min: 92, max: 106 });
-    expect(korridor('schau', 100, 50)).toEqual({ min: 92, max: 110 });
-    expect(korridor('rennen', 100, 79)).toEqual({ min: 85, max: 117 });
-    expect(korridor('rennen', 100, 80)).toEqual({ min: 85, max: 119 });
-    expect(korridor('rennen', 100, 100)).toEqual({ min: 85, max: 119 });
+    expect(korridor(100, 19)).toEqual({ min: 88, max: 110 });
+    expect(korridor(100, 50)).toEqual({ min: 88, max: 114 });
+    expect(korridor(100, 80)).toEqual({ min: 88, max: 116 });
     // Eigenheiten verschieben ebenfalls nur o.
-    expect(korridor('schau', 100, 20, 0.02)).toEqual({ min: 92, max: 110 });
+    expect(korridor(100, 20, 0.02)).toEqual({ min: 88, max: 114 });
+    expect(KORRIDOR.schau).toEqual({ u: 0.12, o: 0.12 });
   });
 
   it('Erfahrung hebt den Basiswert um bis zu 8 %, Stimmung wirkt klein auf die Tagesform', () => {
@@ -354,8 +366,16 @@ describe('Starts und Nennungen je Festtag', () => {
     // Vor dem Start sieht man von den Gegnern nur Name, Gestüt und Art (und frühere Begegnungen).
     expect(Object.keys(vb.gegner[0]!).sort()).toEqual(['art', 'bekannt', 'bekanntText', 'gestuet', 'name']);
     expect(vb.werte).toHaveProperty('geschwindigkeit');
-    expect(vb.korridor.min).toBeLessThan(vb.basiswert);
-    expect(vb.korridor.max).toBeGreaterThan(vb.basiswert);
+    // Rennen werten direkt (ADR 0021): kein Korridor, dafür Strecke, Fahrwerte und Bezugszeiten fürs Minispiel.
+    expect(vb.korridor).toBeNull();
+    expect(vb.aufgabe.disziplin).toBe('rennen');
+    if (vb.aufgabe.disziplin === 'rennen') {
+      expect(vb.aufgabe.bezug.ideal).toBeLessThan(vb.aufgabe.bezug.sauber);
+      expect(vb.aufgabe.bezug.null).toBeGreaterThan(vb.aufgabe.bezug.sauber);
+    }
+    // Das Feld steht schon fest: die Gegner mit ihrer Zeit, Beste zuerst.
+    expect(vb.feld).toHaveLength(7);
+    for (let k = 1; k < vb.feld.length; k++) expect(vb.feld[k]!.ergebnis).toBeGreaterThanOrEqual(vb.feld[k - 1]!.ergebnis);
     expect(vb.fuehrung).toBe('selbst');
     expect(vb.start).toMatchObject({ fuehrung: 'selbst', festtag: v.festtag });
     expect(vb.personal).toMatchObject({ name: 'Stallbursche Jost', skill: 0, erwartungP: 0.4 });
@@ -395,47 +415,57 @@ describe('Starts und Nennungen je Festtag', () => {
     expect(pruefeStart(s, artklasse.id, ids[0]!)).toMatch(/Artklasse/);
   });
 
-  it('p = 0 landet am unteren, p = 1 am oberen Korridorrand; Preisgeld und Ruf nach Platz', () => {
+  it('Rennen: Die Zeit aus dem Minispiel ist die Wertung; Personal und Werkzeuge liegen zwischen den Bezugsläufen', () => {
     const { s, ids, v } = rennstall(2);
     const a = bereiteStartVor(s, v.id, ids[0]!);
-    const unten = werteStartAus(a.stand, a.vorbereitung.start.id, 0).ergebnis;
-    const oben = werteStartAus(a.stand, a.vorbereitung.start.id, 1).ergebnis;
-    const rauschen = 0.03 * a.vorbereitung.basiswert;
-    expect(Math.abs(unten.ergebnis - a.vorbereitung.korridor.min)).toBeLessThan(rauschen);
-    expect(Math.abs(oben.ergebnis - a.vorbereitung.korridor.max)).toBeLessThan(rauschen);
-    expect(oben.platz).toBeLessThanOrEqual(unten.platz);
-    const r = werteStartAus(a.stand, a.vorbereitung.start.id, 0.7);
+    const id = a.vorbereitung.start.id;
+    if (a.vorbereitung.aufgabe.disziplin !== 'rennen') throw new Error('kein Rennen');
+    const bezug = a.vorbereitung.aufgabe.bezug;
+    expect(werteStartAus(a.stand, id, 0).ergebnis.ergebnis).toBeCloseTo(bezug.null, 1);
+    expect(werteStartAus(a.stand, id, P_SAUBER).ergebnis.ergebnis).toBeCloseTo(bezug.sauber, 1);
+    expect(werteStartAus(a.stand, id, 1).ergebnis.ergebnis).toBeCloseTo(bezug.ideal, 1);
+    // Selbst geführt: genau die Zeit des Minispiels, auf Hundertstel; p misst sie am Bezug.
+    const zeit = (bezug.sauber + bezug.ideal) / 2 + 0.004;
+    const r = werteStartAus(a.stand, id, { zeit });
     const e = r.ergebnis;
+    expect(e.ergebnis).toBe(Math.round(zeit * 100) / 100);
+    expect(e.direkt).toBe(true);
+    expect(e.p).toBeGreaterThan(P_SAUBER);
+    expect(e.p).toBeLessThan(1);
     expect(e.rangliste).toHaveLength(8);
-    expect(e.rangliste.filter((x) => x.ergebnis > e.ergebnis)).toHaveLength(e.platz - 1);
+    // Kürzer ist besser: Die Rangliste steigt an, der Platz zählt die schnelleren.
+    for (let k = 1; k < 8; k++) expect(e.rangliste[k]!.ergebnis).toBeGreaterThanOrEqual(e.rangliste[k - 1]!.ergebnis);
+    expect(e.platz).toBe(1 + e.rangliste.filter((x) => x.ergebnis < e.ergebnis).length);
     expect(e).toMatchObject({ liga: 'dorf', disziplin: 'rennen', veranstaltung: v.name, festtag: v.festtag, fuehrung: 'selbst', meisterschaft: false });
     expect(e.preisgeld).toBe(v.preisgeld[e.platz - 1] ?? 0);
     expect(r.stand.gestuet.geld).toBe(a.stand.gestuet.geld + e.preisgeld);
     expect(r.stand.wettbewerb.offeneStarts).toHaveLength(0);
     expect(r.stand.wettbewerb.ergebnisse).toEqual([e]);
-    expect(() => werteStartAus(r.stand, a.vorbereitung.start.id, 0.5)).toThrow();
+    expect(() => werteStartAus(r.stand, id, 0.5)).toThrow();
+    // Der Kern traut dem Minispiel nicht blind.
+    expect(() => werteStartAus(a.stand, id, { zeit: Number.NaN })).toThrow(/Rennzeit/);
+    expect(() => werteStartAus(a.stand, id, { zeit: bezug.ideal * 0.5 })).toThrow(/zu schnell/);
+    expect(() => werteStartAus(a.stand, id, { punkte: 10 })).toThrow(/Zeit/);
   });
 
-  it('Garantie: ein klar überlegener Drache gewinnt auch mit p = 0, ein klar unterlegener verliert auch mit p = 1', () => {
-    const { s, ids, v } = rennstall(3);
-    let stark = s.drachen[ids[0]!]!;
-    for (const l of ['SPD', 'AGI', 'END', 'NERV', 'MUSK', 'LUNG']) {
-      stark = { ...stark, genom: setzeGenotyp(stark.genom, l, l.length === 3 ? ['h5', 'h5'] : ['m++', 'm++']) };
+  it('Zucht zählt im Rennen: Mit mittlerer Führung schlägt ein Drache mit 35 % mehr Rennwert jeden gleich gebauten schwächeren mit bester Führung', () => {
+    // Bei gleicher Wendigkeit und Ausdauer reichen 35 % mehr Rennwert; hat der schwächere die viel bessere Ausdauer und
+    // Wendigkeit (10 gegen 90), braucht es 45 %. Der Rennwert enthält sie schon zum Teil (ADR 0021).
+    for (const [v, strecke] of [1, 4, 7].map((w) => rennen(wocheMit('rennen', w))).map((x) => [x, rennstrecke(1, x)] as const)) {
+      fc.assert(fc.property(
+        fc.double({ min: 15, max: 80, noNaN: true }), fc.double({ min: 0, max: 0.5, noNaN: true }),
+        fc.record({ wendigkeit: fc.integer({ min: 10, max: 90 }), ausdauer: fc.integer({ min: 10, max: 90 }) }),
+        fc.record({ wendigkeit: fc.integer({ min: 10, max: 90 }), ausdauer: fc.integer({ min: 10, max: 90 }) }),
+        fc.boolean(),
+        (schwach, mehr, ws, wk, gleicheWerte) => {
+          const bezug = (werte: typeof ws, b: number) => alsLeistung('rennen', rennlauf.bezugszeiten(strecke, rennlauf.fahrwerte(werte, b, 'flug')));
+          const faktor = gleicheWerte ? 1.35 + mehr : 1.45 + mehr;
+          const starkeWerte = gleicheWerte ? ws : wk;
+          expect(ergebnisBeiP('rennen', bezug(starkeWerte, schwach * faktor), 0.5)).toBeLessThan(ergebnisBeiP('rennen', bezug(ws, schwach), 1));
+        },
+      ), { numRuns: 30 });
+      expect(v.disziplin).toBe('rennen');
     }
-    stark = { ...stark, entwicklung: voll(stark, 1) };
-    const schwach = { ...s.drachen[ids[1]!]!, entwicklung: voll(stark, 0.1) };
-    const t: Spielstand = { ...s, drachen: { ...s.drachen, [stark.id]: stark, [schwach.id]: schwach } };
-    const gegner = gegnerfeld(t.zufall.seed, v);
-    // Die Bedingung der Garantie: Untergrenze über der Obergrenze aller Gegner (Tagesform eingeschlossen).
-    const a = bereiteStartVor(t, v.id, stark.id);
-    expect(a.vorbereitung.korridor.min).toBeGreaterThan(Math.max(...gegner.map((g) => g.korridor.max)));
-    const sieg = werteStartAus(a.stand, a.vorbereitung.start.id, 0);
-    expect(sieg.ergebnis.platz).toBe(1);
-    expect(sieg.stand.drachen[stark.id]!.titel).toHaveLength(1);
-    expect(sieg.stand.gestuet.ruf).toBeGreaterThan(t.gestuet.ruf);
-    const b = bereiteStartVor(t, v.id, schwach.id);
-    expect(b.vorbereitung.korridor.max).toBeLessThan(Math.min(...gegner.map((g) => g.korridor.min)));
-    expect(werteStartAus(b.stand, b.vorbereitung.start.id, 1).ergebnis.platz).toBe(8);
   });
 
   it('Garantie mit Bindung und Erfahrung: Seelenband und volle Erfahrung retten keinen klar unterlegenen Drachen', () => {
@@ -448,17 +478,16 @@ describe('Starts und Nennungen je Festtag', () => {
     // Beide selbst geführt (je in einem eigenen Spielstand, denn je Festtag führt man nur einen selbst).
     const a = bereiteStartVor(t, v.id, stark.id);
     const b = bereiteStartVor(t, v.id, schwach.id);
-    expect(a.vorbereitung.korridor.min).toBeGreaterThan(b.vorbereitung.korridor.max * 1.03);
     expect(b.vorbereitung.einfluesse).toContainEqual(expect.objectContaining({ quelle: 'bindung', o: 0.04 }));
     expect(a.vorbereitung.einfluesse).toContainEqual(expect.objectContaining({ quelle: 'bindung', o: -0.02 }));
-    const schwachOben = werteStartAus(b.stand, b.vorbereitung.start.id, 1).ergebnis;
-    const starkUnten = werteStartAus(a.stand, a.vorbereitung.start.id, 0).ergebnis;
-    expect(starkUnten.ergebnis).toBeGreaterThan(schwachOben.ergebnis);
-    expect(starkUnten.platz).toBeLessThan(schwachOben.platz);
+    const schwachBest = werteStartAus(b.stand, b.vorbereitung.start.id, 1).ergebnis;
+    const starkMittel = werteStartAus(a.stand, a.vorbereitung.start.id, 0.5).ergebnis;
+    expect(starkMittel.ergebnis).toBeLessThan(schwachBest.ergebnis);
+    expect(starkMittel.platz).toBeLessThan(schwachBest.platz);
   });
 
-  it('Eigenschaft: das Ergebnis liegt immer im Korridor, Bindung und Eigenheiten berühren nie die Untergrenze', () => {
-    const { s, ids, v } = rennstall(8);
+  it('Schau: Das Ergebnis liegt immer im Korridor, Bindung und Eigenheiten berühren nie die Untergrenze', () => {
+    const { s, ids, v } = schaustall(8);
     fc.assert(fc.property(
       fc.integer({ min: 0, max: 100 }), fc.integer({ min: 0, max: 100 }), fc.double({ min: 0, max: 1, noNaN: true }),
       fc.subarray(['angeber', 'draufgaenger', 'lampenfieber', 'eigensinnig'] as const),
@@ -467,29 +496,37 @@ describe('Starts und Nennungen je Festtag', () => {
         const t = aendereDrache(s, d.id, d);
         const r = bereiteStartVor(t, v.id, d.id);
         const { basiswert: b, korridor: k } = r.vorbereitung;
-        expect(k.min).toBeCloseTo(b * (1 - KORRIDOR.rennen.u), 1);
+        if (!k) throw new Error('Die Schau hat einen Korridor.');
+        expect(k.min).toBeCloseTo(b * (1 - KORRIDOR.schau.u), 1);
         expect(k.max).toBeGreaterThanOrEqual(k.min);
-        expect(k.max).toBeLessThanOrEqual(b * (1 + KORRIDOR.rennen.o + 0.04 + 0.03) + 0.1);
+        expect(k.max).toBeLessThanOrEqual(b * (1 + KORRIDOR.schau.o + 0.04 + 0.05) + 0.1);
         // Auch das Rauschen bleibt im Korridor.
-        const e = werteStartAus(r.stand, r.vorbereitung.start.id, p).ergebnis.ergebnis;
-        expect(e).toBeGreaterThanOrEqual(k.min);
-        expect(e).toBeLessThanOrEqual(k.max);
+        const e = werteStartAus(r.stand, r.vorbereitung.start.id, p).ergebnis;
+        expect(e.ergebnis).toBeGreaterThanOrEqual(k.min);
+        expect(e.ergebnis).toBeLessThanOrEqual(k.max);
+        expect(e.korridor).toEqual(k);
+        expect(e.direkt).toBeUndefined();
       },
     ), { numRuns: 60 });
+    // Zeit und Punkte gibt es in der Schau nicht.
+    const r = bereiteStartVor(s, v.id, ids[0]!);
+    expect(() => werteStartAus(r.stand, r.vorbereitung.start.id, { zeit: 30 })).toThrow(/Vorführung/);
   });
 
   it('Eigenheiten im Wettbewerb: Draufgänger im Rennen, Lampenfieber nur bei den ersten zwei Starts der Saison', () => {
     const { s, ids, v } = rennstall(9);
     const id = ids[0]!;
     const mit = (eigen: Drache['eigenheiten']) => aendereDrache(s, id, { bindung: 30, eigenheiten: eigen });
-    const ohne = bereiteStartVor(mit([]), v.id, id).vorbereitung.korridor.max;
+    // Im Rennen verschieben Eigenheiten das Grundtempo (ADR 0021).
+    const tempo = (x: ReturnType<typeof bereiteStartVor>['vorbereitung']) => (x.aufgabe.disziplin === 'rennen' ? x.aufgabe.fahrwerte.reise : Number.NaN);
+    const ohne = tempo(bereiteStartVor(mit([]), v.id, id).vorbereitung);
     const drauf = bereiteStartVor(mit([{ id: 'draufgaenger', aufgedeckt: null }]), v.id, id).vorbereitung;
-    expect(drauf.korridor.max).toBeGreaterThan(ohne);
+    expect(tempo(drauf)).toBeGreaterThan(ohne);
     expect(drauf.einfluesse).toContainEqual(expect.objectContaining({ text: 'unbekannte Eigenheit', o: 0.02 }));
     const bekannt = bereiteStartVor(mit([{ id: 'draufgaenger', aufgedeckt: { woche: 0, quelle: 'spielen' } }]), v.id, id).vorbereitung;
     expect(bekannt.einfluesse).toContainEqual(expect.objectContaining({ text: 'Draufgänger' }));
     // Angeber wirkt nur in der Schau.
-    expect(bereiteStartVor(mit([{ id: 'angeber', aufgedeckt: null }]), v.id, id).vorbereitung.korridor.max).toBe(ohne);
+    expect(tempo(bereiteStartVor(mit([{ id: 'angeber', aufgedeckt: null }]), v.id, id).vorbereitung)).toBe(ohne);
     // Lampenfieber: zwei frühere Starts in dieser Saison → keine Wirkung mehr.
     const lampe = mit([{ id: 'lampenfieber', aufgedeckt: null }]);
     expect(korridorEinfluesse(lampe, lampe.drachen[id]!, v)).toContainEqual(expect.objectContaining({ o: -0.03 }));
@@ -639,26 +676,35 @@ describe('NPC-Felder (Rivalen-Gestüte, aus dem Standard abgeleitet)', () => {
         expect(g.erfahrung).toBeGreaterThanOrEqual(eMin);
         expect(g.erfahrung).toBeLessThanOrEqual(eMax);
         expect(['vertraut', 'verbunden', 'seelenband']).toContain(g.bindungsstufe);
-        // Bindung verschiebt nur die Obergrenze: Die Garantie gilt auch gegen NPCs.
-        expect(g.korridor.min).toBeCloseTo(g.basiswert * (1 - KORRIDOR[v.disziplin].u), 0);
-        expect(g.korridor.max).toBeGreaterThanOrEqual(g.basiswert * (1 + KORRIDOR[v.disziplin].o) - 0.1);
-        expect(g.ergebnis).toBeGreaterThanOrEqual(g.korridor.min);
-        expect(g.ergebnis).toBeLessThanOrEqual(g.korridor.max);
-        expect(g.erwartet).toBeGreaterThanOrEqual(g.korridor.min);
-        expect(g.erwartet).toBeLessThanOrEqual(g.korridor.max);
+        expect(g.p).toBeGreaterThanOrEqual(0);
+        expect(g.p).toBeLessThanOrEqual(1);
+        if (v.disziplin !== 'schau') {
+          expect(g.korridor).toBeNull();
+          continue;
+        }
+        // Schau: Bindung verschiebt nur die Obergrenze, die Garantie gilt auch gegen NPCs.
+        const k = g.korridor!;
+        expect(k.min).toBeCloseTo(g.basiswert * (1 - KORRIDOR.schau.u), 0);
+        expect(k.max).toBeGreaterThanOrEqual(g.basiswert * (1 + KORRIDOR.schau.o) - 0.1);
+        expect(g.ergebnis).toBeGreaterThanOrEqual(k.min);
+        expect(g.ergebnis).toBeLessThanOrEqual(k.max);
+        expect(g.erwartet).toBeGreaterThanOrEqual(k.min);
+        expect(g.erwartet).toBeLessThanOrEqual(k.max);
       }
     }
   });
 
-  it('verborgene Tagesform: etwa ± 3 %, nur innerhalb des Korridors – die Reihenfolge klar getrennter Korridore bleibt', () => {
+  it('verborgene Tagesform: etwa ± 3 %; in der Schau nur innerhalb des Korridors', () => {
     const abweichungen: number[] = [];
     let paare = 0;
     for (const v of zweiJahre) {
       const feld = gegnerfeld(8, v);
-      for (const g of feld) abweichungen.push((g.ergebnis - g.erwartet) / g.basiswert);
+      // Relative Abweichung vom erwarteten Ergebnis (die Punkte des Schießens sind gerundet).
+      if (v.disziplin !== 'zielschiessen') for (const g of feld) abweichungen.push(Math.abs(g.ergebnis - g.erwartet) / Math.abs(v.disziplin === 'schau' ? g.basiswert : g.erwartet));
+      if (v.disziplin !== 'schau') continue;
       for (const a of feld) {
         for (const b of feld) {
-          if (a.korridor.min > b.korridor.max) {
+          if (a.korridor!.min > b.korridor!.max) {
             paare++;
             expect(a.ergebnis).toBeGreaterThan(b.ergebnis);
           }
@@ -667,9 +713,9 @@ describe('NPC-Felder (Rivalen-Gestüte, aus dem Standard abgeleitet)', () => {
     }
     expect(paare).toBeGreaterThan(50);
     const grenze = NPC_TAGESFORM.max + 0.02;
-    expect(Math.max(...abweichungen.map(Math.abs))).toBeLessThanOrEqual(grenze);
+    expect(Math.max(...abweichungen)).toBeLessThanOrEqual(grenze);
     // Sie wirkt tatsächlich: Bei vielen Gegnern weicht das Ergebnis spürbar von der Erwartung ab.
-    expect(abweichungen.filter((x) => Math.abs(x) > 0.01).length / abweichungen.length).toBeGreaterThan(0.3);
+    expect(abweichungen.filter((x) => x > 0.01).length / abweichungen.length).toBeGreaterThan(0.3);
   });
 
   it('Rennen: Wyvern sind die schnellsten NPCs, höhere Ligen locken Rennspezialisten an', () => {
@@ -853,7 +899,8 @@ describe('Startaussicht vor der Nennung (ADR 0001, 0014)', () => {
     const npc = rangliste.find((x) => !x.eigen)!;
     const b = letzteBegegnung(r.stand, npc.gestuet, 'dorf', 'rennen')!;
     expect(b).toMatchObject({
-      gestuet: npc.gestuet, drache: npc.name, art: npc.art, ergebnis: npc.ergebnis, platz: rangliste.indexOf(npc) + 1,
+      gestuet: npc.gestuet, drache: npc.name, art: npc.art, ergebnis: npc.ergebnis, direkt: true,
+      platz: 1 + rangliste.filter((x) => x.ergebnis < npc.ergebnis).length,
       teilnehmer: 8, unserPlatz: r.ergebnis.platz, veranstaltungId: v.id, woche: v.woche,
     });
     expect(Object.keys(r.stand.wettbewerb.begegnungen)).toHaveLength(7);
@@ -866,7 +913,7 @@ describe('Startaussicht vor der Nennung (ADR 0001, 0014)', () => {
     expect(bekannt.length).toBeGreaterThanOrEqual(6);
     for (const g of bekannt) {
       expect(g.bekannt!.gestuet).toBe(g.gestuet);
-      expect(g.bekanntText).toMatch(/^Frühling, Jahr 1: .* auf Platz \d von 8 mit \d+,\d, wir auf Platz \d$/);
+      expect(g.bekanntText).toMatch(/^Frühling, Jahr 1: .* auf Platz \d von 8 mit (\d+:)?\d+,\d\d( s)?, wir auf Platz \d$/);
     }
     // Andere Liga: noch keine Begegnung.
     const regional = rennen(naechstes.woche, 'regional');

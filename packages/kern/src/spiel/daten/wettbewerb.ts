@@ -50,17 +50,59 @@ export const DISZIPLIN_NAMEN = {
   schau: 'Schau', rennen: 'Rennen', zielschiessen: 'Zielschießen',
 } as const satisfies Readonly<Record<Disziplin, string>>;
 
+/** Einheit einer Wertung: Rennzeit in Sekunden, Punkte des Schießens, Punkte der Richter. */
+export type Einheit = 'zeit' | 'punkte' | 'richterpunkte';
+
+export interface WertungDef {
+  /**
+   * `direkt`: Das Ergebnis des Minispiels ist die Wertung; Gegner und Personal bekommen ihr Ergebnis aus simulierten
+   * Bezugsläufen (ADR 0021). `korridor`: Das Ergebnis liegt im Leistungskorridor um den Basiswert (ADR 0002).
+   */
+  readonly art: 'direkt' | 'korridor';
+  readonly einheit: Einheit;
+  /** Besser ist das größere (1) oder das kleinere Ergebnis (−1). */
+  readonly richtung: 1 | -1;
+  /** Nachkommastellen: Auf sie rundet der Kern jedes Ergebnis, so zeigt sie die Anzeige. */
+  readonly stellen: number;
+}
+
 /**
- * Leistungskorridor [B · (1 − u), B · (1 + o)]; Bindungsstufe und Eigenheiten verschieben o
- * (siehe BINDUNGSSTUFEN und EIGENHEIT_WIRKUNG in daten/drachenleben.ts).
+ * Wertung je Disziplin (ADR 0021): Rennen nach Zeit, Zielschießen nach Punkten, beide direkt aus dem Minispiel; die
+ * Schau nach Richterpunkten im Leistungskorridor. Eine neue Disziplin (der Kampf) muss hier ihre Wertung nennen.
+ */
+export const WERTUNG = {
+  schau: { art: 'korridor', einheit: 'richterpunkte', richtung: 1, stellen: 1 },
+  rennen: { art: 'direkt', einheit: 'zeit', richtung: -1, stellen: 2 },
+  zielschiessen: { art: 'direkt', einheit: 'punkte', richtung: 1, stellen: 0 },
+} as const satisfies Readonly<Record<Disziplin, WertungDef>>;
+
+/**
+ * Leistungskorridor [B · (1 − u), B · (1 + o)] der Schau; Bindungsstufe und Eigenheiten verschieben o
+ * (siehe BINDUNGSSTUFEN und EIGENHEIT_WIRKUNG in daten/drachenleben.ts). Rennen und Zielschießen werten direkt
+ * (`WERTUNG`); dort verschieben Bindung und Eigenheiten das Grundtempo bzw. die Werte des Drachen um denselben Anteil.
+ * Die Schau ist seit ADR 0021 breiter (vorher ± 8 %), damit eine gute Vorführung sichtbar mehr bringt.
  */
 export const KORRIDOR = {
-  schau: { u: 0.08, o: 0.08 },
-  rennen: { u: 0.15, o: 0.15 },
-  zielschiessen: { u: 0.12, o: 0.12 },
-} as const satisfies Readonly<Record<Disziplin, { readonly u: number; readonly o: number }>>;
-/** Kleines Rauschen auf das Ergebnis (Streuung relativ zu B). */
+  schau: { u: 0.12, o: 0.12 },
+} as const;
+/** Kleines Rauschen auf das Ergebnis der Schau (Streuung relativ zu B). */
 export const ERGEBNIS_RAUSCHEN = 0.005;
+
+/**
+ * Worte zum Ergebnis (ADR 0021): wie gut ein Start geführt war (Führungsgüte p, ab der Schwelle) und wie der Drache
+ * im Feld stand (Platz bei mittlerer Führung, als Anteil des Feldes).
+ */
+export const FUEHRUNG_WORTE: readonly { readonly ab: number; readonly wort: string }[] = [
+  { ab: 0.8, wort: 'hervorragend' },
+  { ab: 0.55, wort: 'gut' },
+  { ab: 0.3, wort: 'ordentlich' },
+  { ab: 0, wort: 'schwach' },
+];
+export const DRACHE_IM_FELD: readonly { readonly bisAnteil: number; readonly wort: string }[] = [
+  { bisAnteil: 0.25, wort: 'stark' },
+  { bisAnteil: 0.65, wort: 'ebenbürtig' },
+  { bisAnteil: 1, wort: 'unterlegen' },
+];
 export const TEILNEHMER = 8;
 /** Feste p bei aktiviertem Assistenzmodus. */
 export const ASSISTENZ_P = 0.5;

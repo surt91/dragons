@@ -2,11 +2,15 @@
  * Anzeige der Wettbewerbe: Startaussicht vor der Nennung (ADR 0001, 0014), Anschlagbrett, Pokale und Ranglisten.
  * Abfragen, die den Spielstand nicht ändern.
  */
-import { ASSISTENZ_P, AUSSICHT_STUFEN } from './daten/wettbewerb.ts';
+import { ASSISTENZ_P, AUSSICHT_STUFEN, DRACHE_IM_FELD, FUEHRUNG_WORTE } from './daten/wettbewerb.ts';
 import { type Festtag, type Veranstaltung, festtagInWoche, veranstaltung } from './festtage.ts';
 import { eigenerDrache } from './grundlagen.ts';
 import { type Disziplin, type Korridor, type Liga, type Platzierung, type Spielstand, type StartErgebnis } from './typen.ts';
-import { type KorridorEinfluss, basiswert, gegnerfeld, imKorridor, korridorEinfluesse, korridorFuer } from './wettbewerb-wertung.ts';
+import {
+  type KorridorEinfluss, gegnerfeld, imKorridor, korridorEinfluesse, leistungsbezug, runde, startbedingungen,
+} from './wettbewerb-wertung.ts';
+import { inHeutigerEinheit, ordnung, ordnungFuer, platzUnter } from './wettbewerb-einheit.ts';
+import { ergebnisBeiP } from './wettbewerb-leistung.ts';
 import {
   type GegnerAnzeige, type Nennung, type Nennungen, gegnerAnzeigen, gestundeteGebuehr, nennungen, personalFuer, pruefeSelbstFuehren,
   pruefeStart, rufDeckelText, startzahlenSichtbar, zugangsGrund,
@@ -14,11 +18,13 @@ import {
 
 // ---------------------------------------------------------------- Startaussicht
 
-/** Platz und Preisgeld bei einer bestimmten Spielerleistung. */
+/** Ergebnis, Platz und Preisgeld bei einer bestimmten Führungsgüte. */
 export interface Aussichtsstufe {
   readonly p: number;
   /** „schwach“, „durchschnittlich“, „geübt“ bzw. der Name aus dem Personal. */
   readonly name: string;
+  /** Erwartetes Ergebnis in der Einheit der Disziplin. */
+  readonly ergebnis: number;
   readonly platz: number;
   readonly preisgeld: number;
 }
@@ -37,7 +43,8 @@ export const EINSCHAETZUNG_NAMEN: Readonly<Record<Einschaetzung, string>> = {
 /** Die eigenen Zahlen – nur mit Messstand (ADR 0001). */
 export interface AussichtZahlen {
   readonly basiswert: number;
-  readonly korridor: Korridor;
+  /** Korridor der Schau; `null` in direkt gewerteten Disziplinen. */
+  readonly korridor: Korridor | null;
   /** Platz bei p = 1 bzw. p = 0 (ohne Rauschen und ohne die Tagesform der Gegner). */
   readonly bestenfalls: number;
   readonly schlechtestenfalls: number;
@@ -69,6 +76,11 @@ export interface Startaussicht {
   /** Nur für den selbst geführten Start. */
   readonly assistenzmodus: boolean;
   readonly einschaetzung: Einschaetzung;
+  /**
+   * Was zu schlagen ist, in der Einheit der Disziplin: das beste erwartete Ergebnis im Feld und das, was fürs Podest
+   * reicht (das drittbeste; `null` bei weniger als drei anderen). Erwartet heißt: ohne die verborgene Tagesform.
+   */
+  readonly zuSchlagen: { readonly sieg: number; readonly podest: number | null } | null;
   /** Ein Satz für die Anzeige, z. B. „Podestkandidat.“ bzw. mit Messstand „Podestkandidat: je nach Spiel Platz 1 bis 5 von 9.“ */
   readonly text: string;
 }
@@ -83,18 +95,21 @@ export interface Startaussicht {
 export function startaussicht(stand: Spielstand, veranstaltungId: string, drachenId: string): Startaussicht {
   const v = veranstaltung(veranstaltungId);
   const d = eigenerDrache(stand, drachenId);
-  const b = basiswert(d, v, stand.woche).basiswert;
-  const k = korridorFuer(stand, d, v, b);
+  const bed = startbedingungen(stand.zufall.seed, d, v, stand.woche, korridorEinfluesse(stand, d, v), `aussicht:${drachenId}`);
+  const bezug = leistungsbezug(bed.aufgabe);
+  const k = bed.korridor;
   const gegner = gegnerfeld(stand.zufall.seed, v);
   const andere = [
     ...gegner.map((g) => g.erwartet),
-    ...stand.wettbewerb.ergebnisse.filter((e) => e.veranstaltungId === v.id).map((e) => e.ergebnis),
+    ...stand.wettbewerb.ergebnisse.filter((e) => e.veranstaltungId === v.id && inHeutigerEinheit(e)).map((e) => e.ergebnis),
   ];
-  const platzBei = (p: number) => 1 + andere.filter((x) => x > imKorridor(k, p)).length;
+  const ergebnisBei = (p: number): number => (bezug ? ergebnisBeiP(v.disziplin, bezug, p) : runde(imKorridor(k!, p)));
+  const platzBei = (p: number) => platzUnter(v.disziplin, ergebnisBei(p), andere);
   const stufe = (p: number, name: string): Aussichtsstufe => {
     const platz = platzBei(p);
-    return { p, name, platz, preisgeld: v.preisgeld[platz - 1] ?? 0 };
+    return { p, name, ergebnis: ergebnisBei(p), platz, preisgeld: v.preisgeld[platz - 1] ?? 0 };
   };
+  const bestenZuerst = andere.map((ergebnis) => ({ ergebnis })).sort(ordnung(v.disziplin)).map((x) => x.ergebnis);
   const stufen = AUSSICHT_STUFEN.map((x) => stufe(x.p, x.name));
   const personal = personalFuer(stand, v.disziplin);
   const teilnehmer = andere.length + 1;
@@ -119,12 +134,13 @@ export function startaussicht(stand: Spielstand, veranstaltungId: string, drache
   return {
     veranstaltung: v, drachenId, grund: pruefeStart(stand, veranstaltungId, drachenId), gemessen,
     zahlen: gemessen ? {
-      basiswert: b, korridor: k, bestenfalls, schlechtestenfalls: platzBei(0), stufen,
+      basiswert: bed.basis.basiswert, korridor: k, bestenfalls, schlechtestenfalls: platzBei(0), stufen,
       personal: personal ? stufe(personal.erwartungP, personal.name) : null,
     } : null,
     einfluesse: korridorEinfluesse(stand, d, v), gegner: gegnerAnzeigen(stand, v, gegner), teilnehmer,
     startgebuehr: v.startgebuehr, gestundet: gestundeteGebuehr(stand, v), selbstMoeglich: pruefeSelbstFuehren(stand, v.festtag) === null,
     assistenzmodus: stand.einstellungen.assistenzmodus, einschaetzung, text,
+    zuSchlagen: bestenZuerst.length > 0 ? { sieg: bestenZuerst[0]!, podest: bestenZuerst[2] ?? null } : null,
   };
 }
 
@@ -211,18 +227,44 @@ export interface RanglistenZeile {
 }
 
 /**
- * Rangliste eines Ergebnisses zum Anzeigen: je Eintrag der Platz; bei archivierten Ranglisten Lücken davor bzw.
+ * Rangliste eines Ergebnisses zum Anzeigen: je Eintrag der Platz (Gleichstand teilt sich den Platz); bei archivierten Ranglisten Lücken davor bzw.
  * dahinter (`lueckeDanach`, wenn die letzten Plätze fehlen). `gekuerzt`, wenn nicht alle Teilnehmer dabei sind.
  */
-export function ranglistenZeilen(e: Pick<StartErgebnis, 'rangliste' | 'teilnehmer'>): {
+export function ranglistenZeilen(e: Pick<StartErgebnis, 'rangliste' | 'teilnehmer' | 'disziplin' | 'direkt'>): {
   readonly zeilen: readonly RanglistenZeile[]; readonly gekuerzt: boolean; readonly lueckeDanach: boolean;
 } {
+  // Gleichstand teilt sich den Platz: Was gleich aussieht, steht gleich (`ordnungFuer`).
+  const vor = ordnungFuer(e);
+  const gekuerzt = e.rangliste.length < e.teilnehmer;
   let vorher = 0;
-  const zeilen = e.rangliste.map((eintrag, i) => {
-    const platz = eintrag.platz ?? i + 1;
-    const zeile = { platz, eintrag, lueckeDavor: platz > vorher + 1 };
+  const zeilen = e.rangliste.map((eintrag) => {
+    const platz = eintrag.platz ?? 1 + e.rangliste.filter((x) => vor(x, eintrag) < 0).length;
+    const zeile = { platz, eintrag, lueckeDavor: gekuerzt && platz > vorher + 1 };
     vorher = platz;
     return zeile;
   });
-  return { zeilen, gekuerzt: e.rangliste.length < e.teilnehmer, lueckeDanach: vorher < e.teilnehmer };
+  return { zeilen, gekuerzt, lueckeDanach: gekuerzt && vorher < e.teilnehmer };
+}
+
+// ---------------------------------------------------------------- Worte zum Ergebnis
+
+/** Was den Ausschlag gab, in Worten (ADR 0021): der Drache im Feld und die Führung. */
+export interface ErgebnisWorte {
+  /** „stark“, „ebenbürtig“, „unterlegen“; `null` bei Ergebnissen von vor ADR 0021. */
+  readonly drache: string | null;
+  /** „hervorragend“, „gut“, „ordentlich“, „schwach“; `null` im Assistenzmodus. */
+  readonly fuehrung: string | null;
+  /** Ein Satz, z. B. „Drache stark im Feld, Führung gut.“ */
+  readonly text: string;
+}
+
+export function ergebnisWorte(e: Pick<StartErgebnis, 'p' | 'quelleP' | 'platzMittel' | 'teilnehmer'>): ErgebnisWorte {
+  const drache = e.platzMittel === undefined ? null
+    : DRACHE_IM_FELD.find((x) => e.platzMittel! / Math.max(1, e.teilnehmer) <= x.bisAnteil)?.wort ?? null;
+  const fuehrung = e.quelleP === 'assistenz' ? null : FUEHRUNG_WORTE.find((x) => e.p >= x.ab)?.wort ?? null;
+  const teile = [
+    ...(drache ? [`Drache ${drache} im Feld`] : []),
+    fuehrung ? `Führung ${fuehrung}` : 'Assistenzmodus',
+  ];
+  return { drache, fuehrung, text: `${teile.join(', ')}.` };
 }

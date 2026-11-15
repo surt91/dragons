@@ -566,7 +566,7 @@ function schussbrett(ctx: CanvasRenderingContext2D, b: ZielBild): void {
     if (schuss.art === 'treffer') {
       papier(ctx, p, schuss.grund === null ? '#b0283c' : '#d08a4a', 1);
       ctx.fillStyle = '#fff8e8';
-      const zeichen = brettZeichen(s.aufgabe.bahn, schuss);
+      const zeichen = brettZeichen(schuss);
       ctx.fillText(zeichen, x, y + 1);
     } else {
       papier(ctx, p, '#8a847a', 1);

@@ -4,13 +4,12 @@
  * Spielregeln stehen im Kern, der Spielstand in spiel.svelte.ts.
  */
 import {
-  type Brief, type Halt, laufenderAusflug, pruefeWeiter, startvorbereitung, ungelesenePost, verpaareDrachen, werteStartAus,
+  type Ausfuehrung, type Brief, type Halt, laufenderAusflug, pruefeWeiter, ungelesenePost, verpaareDrachen, werteStartAus,
 } from '@drachen/kern';
-import { type Aktion, type FensterAuftrag, type KorridorAnzeige, type RaumId } from './fenster.ts';
+import { type Aktion, type FensterAuftrag, type RaumId } from './fenster.ts';
 import { haltZiel, rueckfragen } from './halte.ts';
 import { navigation } from './navigation.svelte.ts';
 import { spiel } from './spiel.svelte.ts';
-import { istSpielfehler } from './speicher.ts';
 import { bewegungReduziert } from './einstellungen.svelte.ts';
 
 class Oberflaeche {
@@ -130,32 +129,20 @@ class Oberflaeche {
   }
 
   /**
-   * Starts eines Festtags austragen: zuerst der selbst geführte (Ergebnis `p` aus dem Minispiel, falls übergeben),
-   * dann alle übrigen offenen Starts mit dem Personal. Danach das Ergebnisfenster für alle Starts und darüber die
-   * Bindungsmomente, die dabei entstanden sind.
+   * Starts eines Festtags austragen: zuerst der selbst geführte (Rennzeit, Punkte bzw. in der Schau p aus dem
+   * Minispiel, falls übergeben), dann alle übrigen offenen Starts mit dem Personal. Danach das Ergebnisfenster für alle
+   * Starts und darüber die Bindungsmomente, die dabei entstanden sind.
    */
-  trageAus(festtagId: string, selbst?: { startId: string; p: number }): void {
-    const korridore: Record<string, KorridorAnzeige> = {};
+  trageAus(festtagId: string, selbst?: { startId: string; ausfuehrung: Ausfuehrung }): void {
     const momente: string[] = [];
-    const merke = (startId: string): void => {
-      try {
-        const v = startvorbereitung(spiel.stand, startId);
-        if (v.gemessen) korridore[startId] = { basiswert: v.basiswert, min: v.korridor.min, max: v.korridor.max };
-      } catch (e) {
-        // Spielfehler: der Start ist nicht mehr offen. Alles andere ist ein Programmfehler und soll auffallen.
-        if (!istSpielfehler(e)) console.error(e);
-      }
-    };
     if (selbst) {
-      merke(selbst.startId);
-      const r = spiel.tueMit((st) => werteStartAus(st, selbst.startId, selbst.p));
+      const r = spiel.tueMit((st) => werteStartAus(st, selbst.startId, selbst.ausfuehrung));
       if (r) momente.push(...r.bindungsmomente.map((b) => b.id));
     }
     for (const start of spiel.stand.wettbewerb.offeneStarts.filter((x) => x.festtag === festtagId && x.fuehrung === 'personal')) {
-      merke(start.id);
       spiel.tueMit((st) => werteStartAus(st, start.id, 'coach'));
     }
-    this.ersetzeOderOeffne({ art: 'ergebnis', festtagId, korridore });
+    this.ersetzeOderOeffne({ art: 'ergebnis', festtagId });
     for (const id of momente) this.oeffne({ art: 'bindungsmoment', briefId: id });
   }
 

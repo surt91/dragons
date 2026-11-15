@@ -119,7 +119,7 @@
       {:else if f.art === 'geraetehaendler'}<GeraetehaendlerFenster {schliessen} />
       {:else if f.art === 'anschlagbrett'}<AnschlagbrettFenster {schliessen} />
       {:else if f.art === 'minispiel'}<MinispielFenster startId={f.startId} {schliessen} />
-      {:else if f.art === 'ergebnis'}<ErgebnisFenster festtagId={f.festtagId} korridore={f.korridore} {schliessen} />
+      {:else if f.art === 'ergebnis'}<ErgebnisFenster festtagId={f.festtagId} {schliessen} />
       {:else if f.art === 'post'}<PostFenster {schliessen} />
       {:else if f.art === 'brief' && istMoment(f.briefId)}<BindungsmomentFenster briefId={f.briefId} {schliessen} />
       {:else if f.art === 'brief'}<BriefFenster briefId={f.briefId} {schliessen} />

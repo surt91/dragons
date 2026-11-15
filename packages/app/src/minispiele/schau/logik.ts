@@ -10,6 +10,8 @@
  * `p` misst die Ausführung relativ zum eigenen Drachen: Jeder Moment wird zwischen der
  * schlechtesten und der besten Wahl DIESES Drachen normiert, der Rhythmus hängt nicht vom
  * Aussehen ab. Ein schlichter Drache kann also p = 1 erreichen – den Basiswert ändert das nicht.
+ * Die Schau wertet im Leistungskorridor (ADR 0002, 0021): Die Erscheinung steht vor der ersten Runde fest, nach jeder
+ * Runde zeigt der Richter, wie viele Punkte sie gebracht hat (`pNachRunde`).
  */
 import { type Aussehen, type Zufall, erzeugeZufall } from '@drachen/kern';
 import { type Leistungswerte, type Testmodus, auf01, wert } from '../typen.ts';
@@ -329,6 +331,33 @@ export function werteSchauAus(programm: Programm, druecke: readonly number[], wa
   const rhythmus = werteRhythmusAus(programm.schlaege, druecke);
   const praesentation = praesentationsQualitaet(programm, wahlen);
   return { p: schauP(rhythmus.qualitaet, praesentation), rhythmus, praesentation };
+}
+
+// ------------------------------------------------------------------ Runden und Richterpunkte (ADR 0021)
+
+/** Zahl der Runden: je ein Laufabschnitt mit seiner Präsentation. */
+export function rundenZahl(programm: Programm): number {
+  return programm.momente.length;
+}
+
+/** Ende der Runde r (nach der Präsentation und der Reaktion des Richters). */
+export function rundenEnde(programm: Programm, r: number): number {
+  const m = programm.momente[r];
+  return m ? m.beginn + m.dauer + SCHAU.momentPause : programm.ende;
+}
+
+/**
+ * p nach Runde r (0-basiert): Was bis zum Ende der Runde getanzt und gezeigt wurde, zählt; spätere Schritte und
+ * Präsentationen zählen noch nichts. Nach der letzten Runde ist es genau das p von `werteSchauAus`. Die Richterpunkte
+ * einer Runde sind der Zuwachs des Ergebnisses von Runde zu Runde (`schauErgebnis` des Kerns), so summieren sie sich
+ * mit der Erscheinung genau zum Ergebnis in der Rangliste.
+ */
+export function pNachRunde(programm: Programm, druecke: readonly number[], wahlen: readonly (SchauMerkmal | null)[], r: number): number {
+  if (r >= rundenZahl(programm) - 1) return werteSchauAus(programm, druecke, wahlen).p;
+  const ende = rundenEnde(programm, r);
+  const rhythmus = werteRhythmusAus(programm.schlaege, druecke.filter((d) => d <= ende));
+  const praesentation = praesentationsQualitaet(programm, wahlen.map((w, i) => (i <= r ? w : null)));
+  return schauP(rhythmus.qualitaet, praesentation);
 }
 
 // ------------------------------------------------------------------ Simulierter Spieler

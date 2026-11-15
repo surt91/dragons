@@ -5,14 +5,14 @@
 -->
 <script lang="ts">
   import { onMount, untrack } from 'svelte';
-  import { DISZIPLIN_NAMEN } from '@drachen/kern';
+  import { DISZIPLIN_NAMEN, type Platzierung, ergebnisText, platzUnter } from '@drachen/kern';
   import Piktogramm from '../../lib/komponenten/Piktogramm.svelte';
   import { bewegungReduziert } from '../../lib/einstellungen.svelte.ts';
   import { Spielschleife, canvasAnpassen } from '../spielschleife.ts';
   import type { MinispielErgebnis, Testmodus } from '../typen.ts';
   import {
-    BREITE, HOEHE, type Eingabe, type Referenz, type Schuetze, type Stand, ZIELSCHIESSEN_SPIEL, type Zustand, erzeugeSchuetze, restzeit,
-    schritt, startZustand, werteAus, zeitFuer,
+    BREITE, HOEHE, type Eingabe, type Schuetze, type Stand, ZIELSCHIESSEN_SPIEL, type Zustand, erzeugeSchuetze, punkte, restzeit,
+    schritt, startZustand, zeitFuer,
   } from './logik.ts';
   import { ZIEL_KULISSE } from './kulisse.ts';
   import { type Meldung, type Schuetzenfigur, zeichneZielschiessen } from './zeichnen.ts';
@@ -20,7 +20,8 @@
 
   interface Props {
     stand: Stand;
-    referenz: Referenz;
+    /** Die anderen Starter mit ihren Punkten (für „auf Platz …“). */
+    feld: readonly Platzierung[];
     figur: Schuetzenfigur | null;
     seed: number;
     testmodus?: Testmodus;
@@ -28,7 +29,7 @@
     onfertig: (ergebnis: MinispielErgebnis) => void;
   }
 
-  let { stand, referenz, figur, seed, testmodus, haltBei, onfertig }: Props = $props();
+  let { stand, feld, figur, seed, testmodus, haltBei, onfertig }: Props = $props();
   const k = $derived(ZIEL_KULISSE[stand.aufgabe.bahn]);
 
   const COUNTDOWN = 1.5;
@@ -37,7 +38,7 @@
   let wurzel = $state<HTMLDivElement | null>(null);
   let pausiert = $state(false);
   let ansage = $state('');
-  let anzeige = $state({ rest: 1, phase: 'schwenk' as Zustand['phase'] });
+  let anzeige = $state({ rest: 1, phase: 'schwenk' as Zustand['phase'], punkte: 0 });
 
   let z: Zustand = untrack(() => startZustand(stand));
   const schuetze: Schuetze | null = untrack(() => (testmodus ? erzeugeSchuetze(testmodus, stand, seed) : null));
@@ -87,12 +88,14 @@
     }
     if (z.phase === 'fertig' && fertigSeit === null) {
       fertigSeit = spielzeit;
-      banner = { meldung: MELDUNG.geschafft, bis: Infinity };
+      banner = { meldung: { titel: `Geschafft! ${ergebnisText('zielschiessen', punkte(z))}`, grund: null }, bis: Infinity };
       ansage = 'Alle Schüsse abgegeben.';
     }
     anzeige = {
       rest: z.phase === 'fertig' ? 0 : restzeit(stand, z) / zeitFuer(stand, Math.min(z.ziel, stand.lagen.length - 1)),
       phase: z.phase,
+      // Gezählt wird beim Einschlag, wie auf dem Schussbrett.
+      punkte: punkte({ schuesse: z.phase === 'flug' ? z.schuesse.slice(0, -1) : z.schuesse }),
     };
     if (banner && spielzeit > banner.bis) banner = null;
     if (canvas) {
@@ -106,8 +109,14 @@
     if (fertigSeit !== null && spielzeit - fertigSeit > 1 && !gemeldet) {
       gemeldet = true;
       schleife.stoppen();
-      const a = werteAus(stand, z, referenz);
-      onfertig({ p: a.p, assistenz: false, dauer: z.t, teilwerte: a.teilwerte });
+      const summe = punkte(z);
+      onfertig({
+        ausfuehrung: { punkte: summe }, ergebnis: summe, assistenz: false, dauer: z.t,
+        teilwerte: {
+          treffer: z.schuesse.filter((x) => x.art === 'treffer').length, ziele: stand.aufgabe.ziele.length,
+          zersprungen: z.schuesse.filter((x) => x.zersprungen).length, verpufft: z.verpufft,
+        },
+      });
     }
   }
 
@@ -195,6 +204,8 @@
     <Piktogramm name="uhr" titel="Zeit für dieses Ziel" />
     <span class="sand" class:knapp={anzeige.rest < 0.25}><span style:width={breite(anzeige.rest)}></span></span>
     <span class="abzeichen"><Piktogramm name="wind" /> {windText(stand.aufgabe.wind)}</span>
+    <span class="abzeichen glut" data-punkte={anzeige.punkte}><Piktogramm name="stern" /> {ergebnisText('zielschiessen', anzeige.punkte)}</span>
+    {#if feld.length > 0}<span class="abzeichen see" data-stand-im-feld>jetzt Platz {platzUnter('zielschiessen', anzeige.punkte, feld.map((g) => g.ergebnis))}</span>{/if}
     <button class="knopf leise klein" type="button" onclick={pauseUmschalten} aria-pressed={pausiert}>
       <Piktogramm name={pausiert ? 'start' : 'pause'} />
       {pausiert ? 'Weiter' : 'Pause'}

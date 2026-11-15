@@ -64,6 +64,8 @@ export function schussText(st: Stand, s: Schuss): { titel: string; grund: string
     default:
       return s.art satisfies never;
   }
+  // Was der Schuss zählt, steht im Banner wie auf dem Schussbrett (ADR 0021).
+  if (s.wert > 0) titel = `${titel} +${s.wert}`;
   if (s.grund === null) return { titel, grund: null };
   const grund = s.grund;
   switch (grund) {
@@ -84,17 +86,9 @@ export function schussText(st: Stand, s: Schuss): { titel: string; grund: string
   }
 }
 
-/** Zeichen eines getroffenen Ziels auf dem Schussbrett: Ring bei Scheiben, Haken (zersprungen) oder ½ (Sprung) beim Krug. */
-export function brettZeichen(bahn: Zielbahn, s: Pick<Schuss, 'abstand' | 'zersprungen'>): string {
-  const wertung = wertungVon(bahn);
-  switch (wertung) {
-    case 'ringe':
-      return String(ring(s.abstand));
-    case 'krug':
-      return s.zersprungen ? '✓' : '½';
-    default:
-      return wertung satisfies never;
-  }
+/** Zeichen eines Schusses auf dem Schussbrett: seine Punkte (Ring, zersprungener Krug, Krug mit Sprung). */
+export function brettZeichen(s: Pick<Schuss, 'wert'>): string {
+  return String(s.wert);
 }
 
 /** Meldungen außerhalb eines Schusses. */

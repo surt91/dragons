@@ -17,22 +17,29 @@
     type SchauMerkmal,
     type Treffer,
     momentQualitaet,
+    pNachRunde,
+    rundenEnde,
+    rundenZahl,
     simuliereEingaben,
     werteRhythmusAus,
     werteSchauAus,
   } from './logik.ts';
+  import { ergebnisText } from '@drachen/kern';
+  import Tafel from '../Tafel.svelte';
   import { BREITE, HOEHE, type Sprite, richterSatz, zeichneSchau } from './zeichnen.ts';
 
   interface Props {
     programm: Programm;
     sprite: Sprite | null;
     seed: number;
+    /** Richterpunkte bei einer Leistung p (`schauErgebnis` des Kerns). */
+    punkteBei: (p: number) => number;
     testmodus?: Testmodus;
     haltBei?: number;
     onfertig: (ergebnis: MinispielErgebnis) => void;
   }
 
-  let { programm, sprite, seed, testmodus, haltBei, onfertig }: Props = $props();
+  let { programm, sprite, seed, punkteBei, testmodus, haltBei, onfertig }: Props = $props();
 
   let canvas = $state<HTMLCanvasElement | null>(null);
   let wurzel = $state<HTMLDivElement | null>(null);
@@ -45,6 +52,15 @@
   let trefferAnzahl = $state(0);
   let fehltritte = $state(0);
   let ansage = $state('');
+  /**
+   * Stand der Richterpunkte nach jeder fertigen Runde (ADR 0021): Die Erscheinung ist das Ergebnis bei p = 0, jede Runde
+   * bringt den Zuwachs bis dahin. So ergibt die Summe genau das Ergebnis in der Rangliste.
+   */
+  const erscheinung = untrack(() => punkteBei(0));
+  let stande = $state<number[]>([]);
+  const gesamt = $derived(stande.at(-1) ?? erscheinung);
+  const letzteRunde = $derived(stande.length > 0 ? stande.at(-1)! - (stande.at(-2) ?? erscheinung) : null);
+  const zehntel = (x: number): string => `${x < -0.05 ? '−' : '+'}${Math.abs(x).toFixed(1).replace('.', ',')}`;
 
   // Nicht reaktiv: Daten für die Bildschleife
   const druecke: number[] = [];
@@ -219,12 +235,19 @@
       }
     }
 
+    // Runde vorbei: Der Richter hält die Punkte hoch.
+    while (stande.length < rundenZahl(programm) && t >= rundenEnde(programm, stande.length)) {
+      const r = stande.length;
+      stande = [...stande, punkteBei(pNachRunde(programm, druecke, wahlen.map((x) => x ?? null), r))];
+      ansage = `${programm.richter.name}: Runde ${r + 1} bringt ${zehntel(stande[r]! - (stande[r - 1] ?? erscheinung))} Punkte.`;
+    }
     if (t >= programm.ende && !fertig) {
       fertig = true;
       schleife.stoppen();
       const a = werteSchauAus(programm, druecke, wahlen.map((w) => w ?? null));
       onfertig({
-        p: a.p,
+        ausfuehrung: a.p,
+        ergebnis: punkteBei(a.p),
         assistenz: false,
         dauer: programm.ende,
         teilwerte: {
@@ -313,6 +336,14 @@
         <button class="knopf" type="button" onclick={pauseUmschalten}><Piktogramm name="start" /> Weiter</button>
       </div>
     {/if}
+    <div class="richtertafeln" data-richterpunkte={gesamt}>
+      {#if letzteRunde !== null}
+        {#key stande.length}
+          <Tafel titel="Runde {stande.length}" wert={zehntel(letzteRunde)} ton="rot" stab hoch haken="runde" />
+        {/key}
+      {/if}
+      <Tafel titel={stande.length === 0 ? 'Erscheinung' : 'Gesamt'} wert={ergebnisText('schau', gesamt)} haken="gesamt" />
+    </div>
   </div>
 
   <div class="steuerung">
@@ -414,6 +445,16 @@
     /* Bühne so begrenzen, dass Anzeigen und Steuerung mit auf den Bildschirm passen */
     width: min(100%, max(30rem, calc((100svh - 28rem) * 16 / 9)));
     justify-self: center;
+  }
+  /* Der Richter hält seine Tafel über den Ring (oben rechts in der Bühne) */
+  .richtertafeln {
+    position: absolute;
+    top: var(--a2);
+    right: var(--a2);
+    display: flex;
+    gap: var(--a2);
+    align-items: flex-start;
+    pointer-events: none;
   }
   canvas {
     width: 100%;

@@ -19,8 +19,9 @@ import { BINDUNG, ERFAHRUNG, ZUWENDUNG } from './daten/drachenleben.ts';
 import { RUF } from './daten/wirtschaft.ts';
 import {
   ARTIKEL, ASSISTENZ_P, DISZIPLIN, DISZIPLIN_NAMEN, ERGEBNIS_ARCHIV, LIGA_REIHENFOLGE, LIGEN, NENNUNGSLIMIT, RENNKLASSEN,
-  SELBST_GEFUEHRT_JE_FESTTAG,
+  SELBST_GEFUEHRT_JE_FESTTAG, WERTUNG,
 } from './daten/wettbewerb.ts';
+import { type Zufall } from '../zufall.ts';
 import { bindungsZuwachs, bindungsstufe, deckeZufaelligAuf, erfahrungsZuwachs, mitBindung, mitLebensbuch } from './drachenleben.ts';
 import { type Festtag, type Veranstaltung, artklasse, festtag, ligaImDativ, mitFesttag, veranstaltung } from './festtage.ts';
 import {
@@ -34,8 +35,12 @@ import {
   type Personal, type Platzierung, type Spielstand, Spielfehler, type Start, type StartErgebnis, type Stimmung,
 } from './typen.ts';
 import {
-  type KorridorEinfluss, basiswert, coachP, ergebnisImKorridor, erwartungP, gegnerfeld, korridorEinfluesse, korridorFuer,
+  type KorridorEinfluss, type Minispielaufgabe, coachP, ergebnisImKorridor, erwartungP, gegnerfeld, imKorridor, korridorEinfluesse,
+  runde, startbedingungen,
 } from './wettbewerb-wertung.ts';
+import { ergebnisText, gespeichertesErgebnisText, inHeutigerEinheit, ordnung, platzUnter, rundeErgebnis } from './wettbewerb-einheit.ts';
+import { alsLeistung, ergebnisBeiP, pAusErgebnis, pruefePunkte, pruefeRennzeit } from './wettbewerb-leistung.ts';
+import type { Zielschiessaufgabe } from './zielschiessen.ts';
 
 // ---------------------------------------------------------------- Personal
 
@@ -77,14 +82,10 @@ export function letzteBegegnung(stand: Spielstand, gestuet: string, liga: Liga, 
   return stand.wettbewerb.begegnungen[begegnungsSchluessel(gestuet, liga, disziplin)] ?? null;
 }
 
-function zahlText(x: number): string {
-  return x.toFixed(1).replace('.', ',');
-}
-
 /** Kurztext einer Begegnung für das Anschlagbrett. */
 export function begegnungsText(b: Begegnung): string {
   const k = kalender(b.woche);
-  return `${JAHRESZEIT_NAMEN[k.jahreszeit]}, Jahr ${k.jahr}: ${b.drache} auf Platz ${b.platz} von ${b.teilnehmer} mit ${zahlText(b.ergebnis)}, wir auf Platz ${b.unserPlatz}`;
+  return `${JAHRESZEIT_NAMEN[k.jahreszeit]}, Jahr ${k.jahr}: ${b.drache} auf Platz ${b.platz} von ${b.teilnehmer} mit ${gespeichertesErgebnisText(b, b.ergebnis)}, wir auf Platz ${b.unserPlatz}`;
 }
 
 export function gegnerAnzeigen(stand: Spielstand, v: Veranstaltung, gegner: readonly Gegner[]): GegnerAnzeige[] {
@@ -176,8 +177,18 @@ export interface Startvorbereitung {
   /** Für das Minispiel relevante Werte (z. B. Geschwindigkeit, Wendigkeit, Gelassenheit). */
   readonly werte: Readonly<Record<string, number>>;
   readonly basiswert: number;
-  readonly korridor: Korridor;
-  /** Was die Korridor-Obergrenze verschiebt (Bindung, Eigenheiten). */
+  /** Korridor der Schau; `null` in direkt gewerteten Disziplinen (ADR 0021). */
+  readonly korridor: Korridor | null;
+  /** Was das Minispiel braucht: Strecke und Fahrwerte, Aufgabe des Schießens, jeweils mit dem Bezug des Drachen. */
+  readonly aufgabe: Minispielaufgabe;
+  /** Die anderen Starter mit ihrem Ergebnis: Sie sind schon angetreten, der eigene Start ist der letzte. */
+  readonly feld: readonly Platzierung[];
+  /**
+   * Rauschen der Schau für diesen Start (`schauErgebnis`): Es ist das, das `werteStartAus` mit dem jetzigen Spielstand
+   * zieht. Ändert sich der Spielstand bis zur Auswertung nicht, stimmen die Richterpunkte des Minispiels genau.
+   */
+  readonly rauschen: number;
+  /** Was die Korridor-Obergrenze bzw. Tempo und Werte verschiebt (Bindung, Eigenheiten). */
   readonly einfluesse: readonly KorridorEinfluss[];
   /** Die Gegner, wie man sie sieht (keine Zahlen außer aus früheren Begegnungen). */
   readonly gegner: readonly GegnerAnzeige[];
@@ -278,14 +289,13 @@ export function bereiteStartVor(
   if (fuehrung === 'selbst' && selbstGrund) throw new Spielfehler('selbstGefuehrtVergeben', selbstGrund);
   const d = eigenerDrache(stand, drachenId);
   const ph = phaenotypVon(d);
-  const b = basiswert(d, v, stand.woche, ph);
   const einfluesse = korridorEinfluesse(stand, d, v);
-  const k = korridorFuer(stand, d, v, b.basiswert);
   const neu = neueId(stand, 'S');
+  const bed = startbedingungen(stand.zufall.seed, d, v, stand.woche, einfluesse, neu.id);
   const gestundet = gestundeteGebuehr(stand, v);
   const start: Start = {
-    id: neu.id, veranstaltungId: v.id, drachenId, woche: stand.woche, basiswert: b.basiswert, korridor: k, fuehrung, festtag: v.festtag,
-    ...(gestundet > 0 ? { gestundet } : {}),
+    id: neu.id, veranstaltungId: v.id, drachenId, woche: stand.woche, basiswert: bed.basis.basiswert, fuehrung, festtag: v.festtag,
+    ...(bed.korridor ? { korridor: bed.korridor } : {}), ...(gestundet > 0 ? { gestundet } : {}),
   };
   const naechster: Spielstand = {
     ...neu.stand,
@@ -295,9 +305,10 @@ export function bereiteStartVor(
   return {
     stand: naechster,
     vorbereitung: {
-      start, veranstaltung: v, drache: vorbereitungsDrache(d, stand.woche, v.disziplin, ph), werte: b.werte,
-      basiswert: b.basiswert, korridor: k, einfluesse, gegner: gegnerAnzeigen(stand, v, gegnerfeld(stand.zufall.seed, v)),
-      fuehrung, personal: personalFuer(stand, v.disziplin),
+      start, veranstaltung: v, drache: vorbereitungsDrache(d, stand.woche, v.disziplin, ph), werte: bed.basis.werte,
+      basiswert: bed.basis.basiswert, korridor: bed.korridor, aufgabe: bed.aufgabe, feld: feldVor(naechster, v), einfluesse,
+      rauschen: zufallsstrom(naechster).zufall.gauss(),
+      gegner: gegnerAnzeigen(stand, v, gegnerfeld(stand.zufall.seed, v)), fuehrung, personal: personalFuer(stand, v.disziplin),
       assistenzmodus: fuehrung === 'selbst' && stand.einstellungen.assistenzmodus, gemessen: startzahlenSichtbar(stand),
     },
   };
@@ -329,19 +340,52 @@ export function setzeFuehrung(stand: Spielstand, startId: string, fuehrung: Fueh
 export function startvorbereitung(stand: Spielstand, startId: string): Startvorbereitung {
   const start = stand.wettbewerb.offeneStarts.find((s) => s.id === startId);
   if (!start) throw new Spielfehler('unbekannterStart', `Start ${startId} ist nicht offen.`);
-  const v = veranstaltung(start.veranstaltungId);
-  const d = eigenerDrache(stand, start.drachenId);
-  const ph = phaenotypVon(d);
-  const andere: Spielstand = {
-    ...stand,
-    wettbewerb: { ...stand.wettbewerb, offeneStarts: stand.wettbewerb.offeneStarts.filter((x) => x.id !== startId) },
-  };
+  const b = bedingungenDesStarts(stand, start);
+  const { v, d } = b;
   return {
-    start, veranstaltung: v, drache: vorbereitungsDrache(d, start.woche, v.disziplin, ph), werte: basiswert(d, v, start.woche, ph).werte,
-    basiswert: start.basiswert, korridor: start.korridor, einfluesse: korridorEinfluesse(andere, d, v),
+    start, veranstaltung: v, drache: vorbereitungsDrache(d, start.woche, v.disziplin, phaenotypVon(d)), werte: b.basis.werte,
+    basiswert: start.basiswert, korridor: start.korridor ?? b.korridor, aufgabe: b.aufgabe, feld: feldVor(stand, v), einfluesse: b.einfluesse,
+    rauschen: zufallsstrom(stand).zufall.gauss(),
     gegner: gegnerAnzeigen(stand, v, gegnerfeld(stand.zufall.seed, v)), fuehrung: start.fuehrung, personal: personalFuer(stand, v.disziplin),
     assistenzmodus: start.fuehrung === 'selbst' && stand.einstellungen.assistenzmodus, gemessen: startzahlenSichtbar(stand),
   };
+}
+
+/** Aufgabe des Zielschießens für einen offenen Start (wirft bei anderen Disziplinen). */
+export function zielschiessAufgabe(stand: Spielstand, startId: string): Zielschiessaufgabe {
+  const a = startvorbereitung(stand, startId).aufgabe;
+  if (a.disziplin !== 'zielschiessen') throw new Spielfehler('keinZielschiessen', `Start ${startId} ist kein Zielschießen.`);
+  return a.aufgabe;
+}
+
+/**
+ * Bedingungen eines offenen Starts: Bindung und Eigenheiten zählen ohne den Start selbst (so wie bei der Nennung), die
+ * Werte des Drachen in der Woche des Starts.
+ */
+function bedingungenDesStarts(stand: Spielstand, start: Start) {
+  const v = veranstaltung(start.veranstaltungId);
+  const d = eigenerDrache(stand, start.drachenId);
+  const ohne: Spielstand = {
+    ...stand,
+    wettbewerb: { ...stand.wettbewerb, offeneStarts: stand.wettbewerb.offeneStarts.filter((x) => x.id !== start.id) },
+  };
+  const einfluesse = korridorEinfluesse(ohne, d, v);
+  return { v, d, einfluesse, ...startbedingungen(stand.zufall.seed, d, v, start.woche, einfluesse, start.id) };
+}
+
+/**
+ * Das Feld vor dem eigenen Start: die Gegner mit ihrem Ergebnis und schon gewertete eigene Starts (in der heutigen
+ * Einheit), Bester zuerst. So sieht der Spieler im Minispiel, was er schlagen muss.
+ */
+export function feldVor(stand: Spielstand, v: Veranstaltung): Platzierung[] {
+  const art = (x: Drache) => hauptart(x.artanteile) ?? undefined;
+  return [
+    ...gegnerfeld(stand.zufall.seed, v).map((g) => ({ name: g.name, gestuet: g.gestuet, ergebnis: g.ergebnis, eigen: false, art: g.art, ...(g.gast ? { gast: true } : {}) })),
+    ...stand.wettbewerb.ergebnisse.filter((e) => e.veranstaltungId === v.id && inHeutigerEinheit(e)).map((e) => {
+      const x = stand.drachen[e.drachenId];
+      return { name: x?.name ?? e.drachenId, gestuet: stand.gestuet.name, ergebnis: e.ergebnis, eigen: true, drachenId: e.drachenId, ...(x && art(x) ? { art: art(x) } : {}) };
+    }),
+  ].sort(ordnung(v.disziplin));
 }
 
 // ---------------------------------------------------------------- Ruf aus den Ligen
@@ -427,17 +471,25 @@ export function meistertitel(liga: Liga, disziplin: Disziplin): string {
 }
 
 /**
- * Wertet einen vorbereiteten Start aus. `p` (0–1) kommt aus dem Minispiel und ist nur beim selbst geführten
- * Start erlaubt; mit `'coach'` führt das Personal (der beste Coach der Disziplin, sonst der Stallbursche).
- * Im Assistenzmodus gilt beim selbst geführten Start p = 0,5. Nur der selbst geführte Start stärkt die Bindung.
+ * Wie ein Start ausgetragen wurde: die Führungsgüte p (0–1; Schau aus dem Minispiel, sonst simulierte Spieler und
+ * Werkzeuge), `'coach'` (das Personal führt) oder das Ergebnis des Minispiels in der Einheit der Disziplin (ADR 0021):
+ * die Rennzeit in Sekunden bzw. die Punkte des Schießens.
+ */
+export type Ausfuehrung = number | 'coach' | { readonly zeit: number } | { readonly punkte: number };
+
+/**
+ * Wertet einen vorbereiteten Start aus. Selbst geführt liefert das Minispiel die Rennzeit, die Punkte bzw. in der
+ * Schau p; mit `'coach'` führt das Personal (der beste Coach der Disziplin, sonst der Stallbursche). Im Assistenzmodus
+ * gilt beim selbst geführten Start p = 0,5. Gegner, Personal und Assistenzmodus bekommen ihr Ergebnis in Rennen und
+ * Zielschießen aus den Bezugsläufen ihres Drachen (`ergebnisBeiP`). Nur der selbst geführte Start stärkt die Bindung.
  */
 export function werteStartAus(
-  stand: Spielstand, startId: string, p: number | 'coach',
+  stand: Spielstand, startId: string, ausfuehrung: Ausfuehrung,
 ): { stand: Spielstand; ergebnis: StartErgebnis; bindungsmomente: Brief[] } {
   const start = stand.wettbewerb.offeneStarts.find((s) => s.id === startId);
   if (!start) throw new Spielfehler('unbekannterStart', `Start ${startId} ist nicht offen.`);
   const v = veranstaltung(start.veranstaltungId);
-  if (p !== 'coach' && start.fuehrung !== 'selbst') {
+  if (ausfuehrung !== 'coach' && start.fuehrung !== 'selbst') {
     const name = stand.drachen[start.drachenId]?.rufname ?? start.drachenId;
     throw new Spielfehler('personalFuehrt', `${name} wird vom Personal geführt.`);
   }
@@ -445,9 +497,9 @@ export function werteStartAus(
   let s = strom.stand;
   const zufall = strom.zufall;
 
-  let pWert: number;
+  let pWert: number | null = null;
   let quelleP: StartErgebnis['quelleP'];
-  if (p === 'coach') {
+  if (ausfuehrung === 'coach') {
     const coach = besterCoach(s, v.disziplin);
     if (!coach) throw new Spielfehler('keinCoach', 'Für diese Disziplin ist niemand angestellt.');
     pWert = coachP(coach.stufe, zufall);
@@ -455,26 +507,27 @@ export function werteStartAus(
   } else if (s.einstellungen.assistenzmodus) {
     pWert = ASSISTENZ_P;
     quelleP = 'assistenz';
+  } else if (typeof ausfuehrung === 'number') {
+    if (!(ausfuehrung >= 0 && ausfuehrung <= 1)) throw new Spielfehler('ungueltigesP', 'p muss zwischen 0 und 1 liegen.');
+    pWert = ausfuehrung;
+    quelleP = 'spieler';
   } else {
-    if (!(p >= 0 && p <= 1)) throw new Spielfehler('ungueltigesP', 'p muss zwischen 0 und 1 liegen.');
-    pWert = p;
     quelleP = 'spieler';
   }
   const fuehrung: Fuehrung = quelleP === 'coach' ? 'personal' : 'selbst';
 
   const d = s.drachen[start.drachenId]!;
-  const wert = ergebnisImKorridor(start.korridor, pWert, start.basiswert, zufall);
-  const eigeneFrueher = s.wettbewerb.ergebnisse.filter((e) => e.veranstaltungId === v.id);
+  const bed = bedingungenDesStarts(s, start);
+  const aus = startErgebnis(v, start, bed, pWert, pWert === null ? ausfuehrung : null, zufall);
+  const wert = aus.ergebnis;
   const art = (x: Drache) => hauptart(x.artanteile) ?? undefined;
+  const andere = feldVor(s, v);
   const feld: Platzierung[] = [
-    ...gegnerfeld(s.zufall.seed, v).map((g) => ({ name: g.name, gestuet: g.gestuet, ergebnis: g.ergebnis, eigen: false, art: g.art, ...(g.gast ? { gast: true } : {}) })),
-    ...eigeneFrueher.map((e) => {
-      const x = s.drachen[e.drachenId];
-      return { name: x?.name ?? e.drachenId, gestuet: s.gestuet.name, ergebnis: e.ergebnis, eigen: true, drachenId: e.drachenId, ...(x && art(x) ? { art: art(x) } : {}) };
-    }),
+    ...andere,
     { name: d.name, gestuet: s.gestuet.name, ergebnis: wert, eigen: true, drachenId: d.id, ...(art(d) ? { art: art(d) } : {}) },
-  ].sort((a, b) => b.ergebnis - a.ergebnis);
-  const platz = 1 + feld.filter((x) => x.ergebnis > wert).length;
+  ].sort(ordnung(v.disziplin));
+  const platz = platzUnter(v.disziplin, wert, andere.map((x) => x.ergebnis));
+  const platzMittel = platzUnter(v.disziplin, aus.mittel, andere.map((x) => x.ergebnis));
   const preisgeld = v.preisgeld[platz - 1] ?? 0;
   const einbehalten = start.gestundet ?? 0;
   // Ruf: unter dem Deckel der Liga, und je Festtag nur für den besten eigenen Platz (was dort schon vergeben ist, zählt).
@@ -489,7 +542,9 @@ export function werteStartAus(
   const erfahrung = erfahrungsZuwachs(vorher, ERFAHRUNG.jeStart + platzBonus);
   const ergebnis: StartErgebnis = {
     startId, veranstaltungId: v.id, veranstaltung: v.name, liga: v.liga, disziplin: v.disziplin, festtag: v.festtag,
-    meisterschaft: v.meisterschaft, fuehrung, drachenId: d.id, woche: start.woche, p: pWert, quelleP, ergebnis: wert,
+    meisterschaft: v.meisterschaft, fuehrung, drachenId: d.id, woche: start.woche, p: aus.p, quelleP, ergebnis: wert,
+    ...(WERTUNG[v.disziplin].art === 'direkt' ? { direkt: true as const } : {}),
+    ...(bed.korridor ? { basiswert: start.basiswert, korridor: start.korridor ?? bed.korridor } : {}), platzMittel,
     platz, teilnehmer: feld.length, rangliste: feld, preisgeld, rufAenderung, erfahrung,
     ...(einbehalten > 0 ? { einbehalten } : {}), ...(ligaZuwachs.gedeckelt ? { rufGedeckelt: true } : {}),
     ...(rufSchonVergeben ? { rufAmFesttagVergeben: true } : {}),
@@ -497,7 +552,7 @@ export function werteStartAus(
   const jahr = kalender(v.woche).jahr;
   let x: Drache = { ...d, erfahrung: { ...d.erfahrung, [v.disziplin]: Math.min(ERFAHRUNG.max, vorher + erfahrung) } };
   const bisher = s.wettbewerb.ergebnisse.filter((e) => e.drachenId === d.id);
-  if (bisher.length === 0) x = mitLebensbuch(x, { woche: s.woche, art: 'ersterStart', text: `Erster Start: ${v.name}, Platz ${platz} von ${feld.length}.`, bezug: v.id });
+  if (bisher.length === 0) x = mitLebensbuch(x, { woche: s.woche, art: 'ersterStart', text: `Erster Start: ${v.name}, Platz ${platz} von ${feld.length} mit ${ergebnisText(v.disziplin, wert)}.`, bezug: v.id });
   const meister = v.meisterschaft && platz === 1 ? `${meistertitel(v.liga, v.disziplin)}, Jahr ${jahr}` : null;
   if (platz === 1) {
     x = mitLebensbuch({ ...x, titel: [...x.titel, `Sieger ${v.name}, Jahr ${jahr}`] }, { woche: s.woche, art: 'sieg', text: `Sieg: ${v.name}.`, bezug: v.id });
@@ -542,7 +597,7 @@ export function werteStartAus(
       art: 'urkunde', absender: `${ABSENDER.festkomitee} ${v.name}`, betreff: `Siegerurkunde für ${d.rufname}`,
       drachenId: d.id, veranstaltungId: v.id,
       text: `Hiermit wird beurkundet: ${d.name} gewinnt ${ARTIKEL[DISZIPLIN[v.disziplin].genus].nominativ} ${LIGEN[v.liga][v.disziplin]} `
-        + `${mitFesttag('bei', fest)}, Jahr ${jahr}.`
+        + `${mitFesttag('bei', fest)}, Jahr ${jahr}, mit ${ergebnisText(v.disziplin, wert)}.`
         + (feld.length > 2 ? ` ${feld.length - 1} Drachen hatten das Nachsehen.` : feld.length === 2 ? ' Ein Drache hatte das Nachsehen.' : '')
         + (meister ? ` ${d.rufname} trägt fortan den Titel „${meister}“.` : '')
         + '\n\nDas Festkomitee gratuliert Ihnen herzlich.',
@@ -557,14 +612,16 @@ function merkeBegegnungen(
   vorher: Readonly<Record<string, Begegnung>>, v: Veranstaltung, feld: readonly Platzierung[], woche: number,
 ): Record<string, Begegnung> {
   const neu: Record<string, Begegnung> = { ...vorher };
-  const unserPlatz = 1 + feld.findIndex((x) => x.eigen);
-  feld.forEach((x, i) => {
-    if (x.eigen || !x.art) return;
+  const platzVon = (x: Platzierung) => platzUnter(v.disziplin, x.ergebnis, feld.filter((y) => y !== x).map((y) => y.ergebnis));
+  const unserPlatz = Math.min(...feld.filter((x) => x.eigen).map(platzVon));
+  const direkt = WERTUNG[v.disziplin].art === 'direkt' ? { direkt: true as const } : {};
+  for (const x of feld) {
+    if (x.eigen || !x.art) continue;
     neu[begegnungsSchluessel(x.gestuet, v.liga, v.disziplin)] = {
       gestuet: x.gestuet, liga: v.liga, disziplin: v.disziplin, woche, veranstaltungId: v.id, veranstaltung: v.name,
-      drache: x.name, art: x.art, platz: i + 1, teilnehmer: feld.length, ergebnis: x.ergebnis, unserPlatz,
+      drache: x.name, art: x.art, platz: platzVon(x), teilnehmer: feld.length, ergebnis: x.ergebnis, ...direkt, unserPlatz,
     };
-  });
+  }
   return neu;
 }
 
@@ -615,4 +672,45 @@ export function archiviereErgebnisse(ergebnisse: readonly StartErgebnis[], woche
 export function archiviereWettbewerb(stand: Spielstand): Spielstand {
   const ergebnisse = archiviereErgebnisse(stand.wettbewerb.ergebnisse, stand.woche);
   return ergebnisse === stand.wettbewerb.ergebnisse ? stand : { ...stand, wettbewerb: { ...stand.wettbewerb, ergebnisse } };
+}
+
+// ---------------------------------------------------------------- Ergebnis eines Starts
+
+/**
+ * Ergebnis eines Starts in der Einheit der Disziplin, seine Führungsgüte p und das Ergebnis bei mittlerer Führung
+ * (für die Worte zum Drachen im Feld). `p` ist bekannt (Personal, Assistenzmodus, Schau, simulierte Spieler) oder
+ * `ausfuehrung` bringt das Ergebnis des Minispiels (Rennzeit, Punkte), das der Kern prüft.
+ */
+function startErgebnis(
+  v: Veranstaltung, start: Start, bed: ReturnType<typeof bedingungenDesStarts>, p: number | null, ausfuehrung: Ausfuehrung | null,
+  zufall: Zufall,
+): { readonly ergebnis: number; readonly p: number; readonly mittel: number } {
+  const a = bed.aufgabe;
+  switch (a.disziplin) {
+    case 'schau': {
+      if (p === null) throw new Spielfehler('falscheWertung', 'Die Schau wertet die Vorführung, keine Zeit und keine Punkte.');
+      const k = start.korridor ?? bed.korridor!;
+      return { ergebnis: ergebnisImKorridor(k, p, start.basiswert, zufall), p, mittel: runde(imKorridor(k, ASSISTENZ_P)) };
+    }
+    case 'rennen': {
+      const bezug = alsLeistung('rennen', a.bezug);
+      const mittel = ergebnisBeiP('rennen', bezug, ASSISTENZ_P);
+      if (p !== null) return { ergebnis: ergebnisBeiP('rennen', bezug, p), p, mittel };
+      if (!ausfuehrung || typeof ausfuehrung !== 'object' || !('zeit' in ausfuehrung)) throw new Spielfehler('falscheWertung', 'Im Rennen zählt die Zeit.');
+      const grund = pruefeRennzeit(ausfuehrung.zeit, a.bezug);
+      if (grund) throw new Spielfehler('ungueltigeWertung', grund);
+      const zeit = rundeErgebnis('rennen', ausfuehrung.zeit);
+      return { ergebnis: zeit, p: pAusErgebnis('rennen', bezug, zeit), mittel };
+    }
+    case 'zielschiessen': {
+      const bezug = alsLeistung('zielschiessen', a.bezug);
+      const mittel = ergebnisBeiP('zielschiessen', bezug, ASSISTENZ_P);
+      if (p !== null) return { ergebnis: ergebnisBeiP('zielschiessen', bezug, p), p, mittel };
+      if (!ausfuehrung || typeof ausfuehrung !== 'object' || !('punkte' in ausfuehrung)) throw new Spielfehler('falscheWertung', 'Im Zielschießen zählen die Punkte.');
+      const grund = pruefePunkte(ausfuehrung.punkte, a.aufgabe);
+      if (grund) throw new Spielfehler('ungueltigeWertung', grund);
+      return { ergebnis: ausfuehrung.punkte, p: pAusErgebnis('zielschiessen', bezug, ausfuehrung.punkte), mittel };
+    }
+    default: return a satisfies never;
+  }
 }

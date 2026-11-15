@@ -355,12 +355,15 @@ export interface Gegner {
   readonly basiswert: number;
   /** Erfahrung in der Disziplin (0–100). */
   readonly erfahrung: number;
-  /** Bindung zum eigenen Züchter (verschiebt die Korridor-Obergrenze wie bei eigenen Drachen). */
+  /** Bindung zum eigenen Züchter (verschiebt Korridor-Obergrenze bzw. Tempo und Werte wie bei eigenen Drachen). */
   readonly bindungsstufe: Bindungsstufe;
-  readonly korridor: Korridor;
+  /** Führungsgüte (aus dem Skill seines Coaches). */
+  readonly p: number;
+  /** Korridor in der Schau; `null` in direkt gewerteten Disziplinen (ADR 0021). */
+  readonly korridor: Korridor | null;
   /** Erwartetes Ergebnis ohne Tagesform und Rauschen – damit rechnet die Einschätzung. */
   readonly erwartet: number;
-  /** Ergebnis in der Wertung: mit verborgener Tagesform (± 3 %) und Rauschen, immer innerhalb des Korridors. */
+  /** Ergebnis in der Wertung (Einheit der Disziplin): mit verborgener Tagesform (± 3 %), in der Schau im Korridor. */
   readonly ergebnis: number;
 }
 
@@ -378,6 +381,8 @@ export interface Begegnung {
   readonly platz: number;
   readonly teilnehmer: number;
   readonly ergebnis: number;
+  /** Ergebnis in der Einheit der Disziplin (ADR 0021); fehlt bei älteren Rennen und Schießen (alte Leistungszahl). */
+  readonly direkt?: true;
   /** Platz des besten eigenen Drachen bei dieser Veranstaltung. */
   readonly unserPlatz: number;
 }
@@ -410,8 +415,10 @@ export interface Start {
   readonly veranstaltungId: string;
   readonly drachenId: string;
   readonly woche: number;
+  /** Basiswert bei der Nennung (Schau-Basiswert, Rennwert bzw. Zielwert). */
   readonly basiswert: number;
-  readonly korridor: Korridor;
+  /** Korridor der Schau; fehlt in direkt gewerteten Disziplinen (ADR 0021). */
+  readonly korridor?: Korridor;
   /** Angeschriebene Startgebühr (Dorfliga bei leerer Truhe): wird vom Preisgeld einbehalten. */
   readonly gestundet?: number;
   /** Selbst geführt (höchstens einer je Festtag) oder vom Personal. */
@@ -453,9 +460,24 @@ export interface StartErgebnis {
   readonly fuehrung: Fuehrung;
   readonly drachenId: string;
   readonly woche: number;
+  /**
+   * Führungsgüte 0–1: in der Schau die Leistung aus dem Minispiel, in Rennen und Zielschießen gemessen am Bezug des
+   * Drachen (ADR 0021); beim Personal aus dem Skill.
+   */
   readonly p: number;
   readonly quelleP: 'spieler' | 'assistenz' | 'coach';
+  /** In der Einheit der Disziplin (`WERTUNG`); ohne `direkt` bei Rennen und Schießen die alte Leistungszahl. */
   readonly ergebnis: number;
+  /**
+   * Gewertet in der Einheit der Disziplin (ADR 0021). Fehlt bei älteren Ergebnissen: Dort steht bei Rennen und
+   * Zielschießen eine abstrakte Leistungszahl (größer war besser); die Schau ist unverändert.
+   */
+  readonly direkt?: true;
+  /** Basiswert und Korridor des Starts (nur Schau, für die Aufschlüsselung); fehlen bei älteren Ergebnissen. */
+  readonly basiswert?: number;
+  readonly korridor?: Korridor;
+  /** Platz bei mittlerer Führung (p = 0,5) im selben Feld: wie stark der Drache im Feld stand; fehlt bei älteren Ergebnissen. */
+  readonly platzMittel?: number;
   readonly platz: number;
   readonly teilnehmer: number;
   /**

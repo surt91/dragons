@@ -8,7 +8,7 @@ import type { Rennklasse } from '@drachen/kern';
 import type { FlugAnimation } from './flug.ts';
 import { type FelsBild, felsLandschaft, felsPfosten, sonnensteine } from './felspfad.ts';
 import { RENN_KULISSE } from './kulisse.ts';
-import { RENNEN, type RennZustand, type Strecke, WELT_HOEHE, imWindschatten, linienHoehe } from './logik.ts';
+import { RENNEN, type RennZustand, type Strecke, WELT_HOEHE, linienHoehe } from './logik.ts';
 
 export const BREITE = 960;
 export const HOEHE = 540;
@@ -329,9 +329,9 @@ function windschattenSpur(ctx: CanvasRenderingContext2D, b: RennBild, kameraX: n
   const z = b.zustand;
   const rx = (z.rivaleX - kameraX) * S;
   const ry = linienHoehe(b.strecke, z.rivaleX) * S;
-  const drin = imWindschatten(b.strecke, z);
-  const von = rx - RENNEN.windschattenDx[1] * S;
-  const bis = rx - RENNEN.windschattenDx[0] * S;
+  const drin = z.windschatten;
+  const von = rx - RENNEN.windschattenAbstand[1] * b.reise * S;
+  const bis = rx - RENNEN.windschattenAbstand[0] * b.reise * S;
   if (bis < -10 || von > BREITE + 10) return;
   ctx.strokeStyle = drin ? 'rgba(255, 255, 255, 0.9)' : 'rgba(255, 255, 255, 0.5)';
   ctx.lineWidth = drin ? 3 : 2;

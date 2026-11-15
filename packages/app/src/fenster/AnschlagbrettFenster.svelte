@@ -13,7 +13,7 @@
   import {
     ARTEN, type Disziplin, EINSCHAETZUNG_NAMEN, type Fuehrung, LIGA_REIHENFOLGE, LIGEN, type Liga, NENNUNGSLIMIT, type Startaussicht,
     type Veranstaltung, anschlagbrett, artBezeichnung, bereiteStartVor, besterCoach, eigeneDrachen, festtagVorschau, kalender,
-    offenerSelbstStart, pruefeFuehrung, rennGewichte, setzeFuehrung, startaussicht, zielGewichte,
+    ergebnisText, offenerSelbstStart, pruefeFuehrung, rennGewichte, setzeFuehrung, startaussicht, zielGewichte,
   } from '@drachen/kern';
   import type { InfoSchluessel } from '../lib/katalog.ts';
   import { DISZIPLIN_ANZEIGE, festtagText } from '../lib/disziplinen.ts';
@@ -171,12 +171,16 @@
                     <span class="abzeichen {EINSCHAETZUNG_ART[a.einschaetzung]}"><Piktogramm name={EINSCHAETZUNG_SYMBOL[a.einschaetzung]} /> {EINSCHAETZUNG_NAMEN[a.einschaetzung]}</span>{#if pi === 0}<Info von="einschaetzung" />{/if}
                     <span>{a.text.includes(':') ? a.text.slice(a.text.indexOf(':') + 1).trim() : ''}</span>
                   </p>
+                  {#if a.zuSchlagen}
+                    {@const dz = a.veranstaltung.disziplin}
+                    <p class="klein ziffern" data-zu-schlagen>Zu schlagen: <strong>{ergebnisText(dz, a.zuSchlagen.sieg)}</strong>{a.zuSchlagen.podest !== null ? ` · Podest ab ${ergebnisText(dz, a.zuSchlagen.podest)}` : ''}<Info von={DISZIPLIN_ANZEIGE[dz].wertungInfo} /></p>
+                  {/if}
                   {#if a.gestundet > 0}<p class="klein">Leere Truhe: Die Startgebühr wird angeschrieben.</p>{/if}
                   <!-- Zahlen, Einflüsse und Gegner aufklappbar: drei Plakate stehen nebeneinander und bleiben kurz -->
                   <details class="gegner klein" data-aussicht>
-                    <summary>{a.zahlen ? `Basiswert ${formatEins(a.zahlen.basiswert)}, ` : ''}Gegner: {a.gegner.length} Gestüte</summary>
+                    <summary>Gegner: {a.gegner.length} Gestüte</summary>
                     {#if a.zahlen}
-                      <p class="ziffern">Korridor {formatEins(a.zahlen.korridor.min)}–{formatEins(a.zahlen.korridor.max)}<Info von="korridor" />{a.zahlen.personal ? ` · mit ${a.zahlen.personal.name}: Platz ${a.zahlen.personal.platz}` : ''}</p>
+                      <p class="ziffern" data-erwartet>Dein Drache: {a.zahlen.stufen.map((x) => `${x.name} ${ergebnisText(a.veranstaltung.disziplin, x.ergebnis)}`).join(' · ')}{a.zahlen.personal ? ` · mit ${a.zahlen.personal.name}: Platz ${a.zahlen.personal.platz}` : ''}</p>
                     {/if}
                     {#if a.einfluesse.length > 0}<p>{a.einfluesse.map((x) => (x.text === 'unbekannte Eigenheit' ? 'eine noch unbekannte Eigenheit wirkt mit' : x.text)).join(' · ')}</p>{/if}
                     <ul>

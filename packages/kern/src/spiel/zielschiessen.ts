@@ -14,10 +14,9 @@
  * Stellwerte: `ZIELSCHIESSEN` in `daten/wettbewerb.ts`.
  */
 import { ZIELBAHNEN, ZIELSCHIESSEN, type Zielwerte } from './daten/wettbewerb.ts';
-import { type Veranstaltung, veranstaltung } from './festtage.ts';
-import { eigenerDrache, festerZufall, kalender } from './grundlagen.ts';
-import { type Spielstand, Spielfehler, type Zielbahn } from './typen.ts';
-import { zielbahnVon, zielwerteVon } from './wettbewerb-wertung.ts';
+import { type Veranstaltung, zielbahnVon } from './festtage.ts';
+import { festerZufall, kalender } from './grundlagen.ts';
+import type { Zielbahn } from './typen.ts';
 
 /** Wind am Schießstand: fest je Spiel und Veranstaltung. */
 export interface Zielwind {
@@ -105,18 +104,4 @@ export function zielscheiben(seed: number, v: Pick<Veranstaltung, 'id' | 'zielba
   return Array.from({ length: bahn.ziele }, () => ({
     entfernung: r(eMin + (eMax - eMin) * zufall.zahl()), seite: r(2 * zufall.zahl() - 1), groesse: bahn.zielgroesse,
   }));
-}
-
-/**
- * Aufgabe des Minispiels für einen offenen Start im Zielschießen (Abfrage, ändert nichts). Ziele und Wind sind für
- * alle Starter einer Veranstaltung gleich; die Führung hängt vom Drachen ab (seine Werte in der Woche des Starts).
- * Wirft, wenn der Start nicht offen ist oder kein Zielschießen ist.
- */
-export function zielschiessAufgabe(stand: Spielstand, startId: string): Zielschiessaufgabe {
-  const start = stand.wettbewerb.offeneStarts.find((s) => s.id === startId);
-  if (!start) throw new Spielfehler('unbekannterStart', `Start ${startId} ist nicht offen.`);
-  const v = veranstaltung(start.veranstaltungId);
-  const werte = zielwerteVon(eigenerDrache(stand, start.drachenId), start.woche);
-  const seed = stand.zufall.seed;
-  return { bahn: zielbahnVon(v), ziele: zielscheiben(seed, v), wind: zielwind(seed, v), fuehrung: zielfuehrung(werte) };
 }

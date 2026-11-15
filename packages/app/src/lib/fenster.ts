@@ -60,8 +60,8 @@ export type FensterAuftrag =
   | { art: 'geraetehaendler' }
   | { art: 'anschlagbrett' }
   | { art: 'minispiel'; startId: string }
-  /** Ergebnisse aller Starts eines Festtags; `korridore` (nur mit Messstand) erklärt den selbst geführten Start. */
-  | { art: 'ergebnis'; festtagId: string; korridore?: Readonly<Record<string, KorridorAnzeige>> }
+  /** Ergebnisse aller Starts eines Festtags. */
+  | { art: 'ergebnis'; festtagId: string }
   | { art: 'post' }
   | { art: 'brief'; briefId: string }
   | { art: 'kalender' }
@@ -76,12 +76,6 @@ export type FensterAuftrag =
 
 export type FensterArt = FensterAuftrag['art'];
 
-/** Basiswert und Korridor eines Starts zum Zeitpunkt der Nennung (für die Erklärung im Ergebnis). */
-export interface KorridorAnzeige {
-  readonly basiswert: number;
-  readonly min: number;
-  readonly max: number;
-}
 
 /** Was ein Klick auf einen Hotspot tut. */
 export type Aktion =

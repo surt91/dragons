@@ -1,31 +1,31 @@
 <!--
-  Ergebnisse eines Festtags als Urkunde: alle eigenen Starts (selbst geführt bzw. vom Personal), je Platz, Preisgeld,
-  Ruf (mit dem Hinweis, wenn der Ruf-Deckel der Liga ihn schluckt), Erfahrung und – bei einem Sieg in der Meisterschaft – der Meistertitel; für den selbst geführten Start mit
-  Messstand die Erklärung über den Leistungskorridor (ADR 0002). Die Ranglisten lassen sich aufklappen (ältere als ein Spieljahr
-  nur im Auszug: Podest und eigene Drachen, `ranglistenZeilen`).
+  Ergebnisse eines Festtags als Urkunde: alle eigenen Starts (selbst geführt bzw. vom Personal), je Platz, Ergebnis in
+  der Einheit der Disziplin (Rennzeit, Punkte, ADR 0021), ein Satz, was den Ausschlag gab, Preisgeld, Ruf (mit dem
+  Hinweis, wenn der Ruf-Deckel der Liga ihn schluckt), Erfahrung und – bei einem Sieg in der Meisterschaft – der
+  Meistertitel. Die Rangliste nennt die Werte aller Starter; beim selbst geführten Start ist sie offen. Kennzahlen
+  (Führungsgüte, mit Messstand Basiswert und Korridor der Schau) stehen in der Aufschlüsselung. Ältere Ranglisten als ein
+  Spieljahr nur im Auszug: Podest und eigene Drachen (`ranglistenZeilen`).
 -->
 <script lang="ts">
-  import { festtag, meistertitel, ranglistenZeilen } from '@drachen/kern';
+  import { ergebnisWorte, festtag, gespeichertesErgebnisText, meistertitel, ranglistenZeilen, startzahlenSichtbar } from '@drachen/kern';
   import Fenster from './Fenster.svelte';
   import Info from '../lib/komponenten/Info.svelte';
   import Piktogramm from '../lib/komponenten/Piktogramm.svelte';
   import DrachenBild from '../lib/komponenten/DrachenBild.svelte';
+  import Wertungsliste from '../lib/komponenten/Wertungsliste.svelte';
   import { spiel } from '../lib/spiel.svelte.ts';
   import { oberflaeche } from '../lib/oberflaeche.svelte.ts';
-  import type { KorridorAnzeige } from '../lib/fenster.ts';
   import { drachenAussehen, kurzname } from '../raeume/hilfen.ts';
   import { formatEins, formatGold } from '../lib/texte.ts';
   import { formatP } from '../lib/format.ts';
 
-  /** Gastgestüte (ADR 0017) laufen mit, zählen aber nicht in der Jahreswertung: Info-Zeichen am Gestüt. */
-
   interface Props {
     festtagId: string;
-    korridore?: Readonly<Record<string, KorridorAnzeige>>;
     schliessen: () => void;
   }
 
-  let { festtagId, korridore = {}, schliessen }: Props = $props();
+  let { festtagId, schliessen }: Props = $props();
+  const gemessen = $derived(startzahlenSichtbar(spiel.stand));
   const s = $derived(spiel.stand);
   const name = $derived.by(() => {
     try {
@@ -38,7 +38,7 @@
   const sieg = $derived(ergebnisse.some((e) => e.platz === 1));
   /** Wie der Betreff der Siegerurkunde im Kern: „Siegerurkunde für <Rufname>“. */
   const sieger = $derived(ergebnisse.filter((e) => e.platz === 1).map((e) => (s.drachen[e.drachenId] ? kurzname(s.drachen[e.drachenId]!) : e.drachenId)).join(' und '));
-  const anteil = (k: KorridorAnzeige, x: number) => Math.max(0, Math.min(1, (x - k.min) / Math.max(0.1, k.max - k.min)));
+  const anteil = (k: { min: number; max: number }, x: number) => Math.max(0, Math.min(1, (x - k.min) / Math.max(0.1, k.max - k.min)));
   const PLATZ = ['Gold', 'Silber', 'Bronze'];
 </script>
 
@@ -49,7 +49,7 @@
   <div class="liste-schlicht starts">
     {#each ergebnisse as e, i (e.startId)}
       {@const d = s.drachen[e.drachenId]}
-      {@const k = korridore[e.startId]}
+      {@const k = gemessen ? e.korridor : undefined}
       {@const rangliste = ranglistenZeilen(e)}
       <article class="start" class:selbst={e.fuehrung === 'selbst'}>
         <div class="kopf">
@@ -59,10 +59,12 @@
             <p class="platz">
               {#if e.platz <= 3}<span class="medaille m{e.platz}" aria-hidden="true">{e.platz}</span>{/if}
               <strong>Platz {e.platz} von {e.teilnehmer}</strong>{e.platz <= 3 ? ` (${PLATZ[e.platz - 1]})` : ''}
+              <strong class="ergebnis ziffern" data-ergebnis={e.startId}>{gespeichertesErgebnisText(e, e.ergebnis)}</strong>
               <span class="klein leise">
-                · {#if e.fuehrung === 'selbst'}selbst geführt<Info von="selbstFuehren" /> · {#if e.quelleP === 'assistenz'}Assistenzmodus{:else}Leistung {formatP(e.p)}<Info von="leistung" />{/if}{:else}vom Personal geführt{/if}
+                · {#if e.fuehrung === 'selbst'}selbst geführt<Info von="selbstFuehren" />{#if e.quelleP === 'assistenz'} · Assistenzmodus<Info von="assistenzmodus" />{/if}{:else}vom Personal geführt{/if}
               </span>
             </p>
+            <p class="worte" data-worte={e.startId}>{ergebnisWorte(e).text}{#if i === 0}<Info von="ausschlag" />{/if}</p>
             {#if e.meisterschaft && e.platz === 1}
               <p class="meister"><span aria-hidden="true">★</span> {meistertitel(e.liga, e.disziplin)} – Titel für ein Jahr!<Info von="meisterschaft" /></p>
             {/if}
@@ -77,24 +79,21 @@
         </p>
         {#if e.rufGedeckelt}<p class="klein leise">{e.rufAenderung > 0 ? 'Mehr Ruf bringt diese Liga nicht' : 'Diese Liga bringt dir keinen Ruf mehr'}<Info von="rufGrenze" />.</p>
         {:else if e.rufAmFesttagVergeben}<p class="klein leise">Ruf gab es heute schon für einen besseren Platz<Info von="rufFesttag" />.</p>{/if}
-        {#if k}
-          <p class="klein">Basiswert {formatEins(k.basiswert)} · Korridor {formatEins(k.min)}–{formatEins(k.max)}<Info von="korridor" /> · Ergebnis <strong>{formatEins(e.ergebnis)}</strong></p>
-          <div class="korridor" aria-hidden="true"><span class="marke" style:left="{anteil(k, e.ergebnis) * 100}%"></span></div>
-        {/if}
-        <details class="klein">
+        <details class="klein" open={e.fuehrung === 'selbst' && !rangliste.gekuerzt}>
           <summary>Rangliste{rangliste.gekuerzt ? ' (Auszug)' : ''}</summary>
-          <table class="tabelle">
-            <thead><tr><th scope="col">Platz</th><th scope="col">Drache</th><th scope="col">Gestüt</th><th scope="col">Ergebnis</th></tr></thead>
-            <tbody>
-              {#each rangliste.zeilen as z, i (i)}
-                {#if z.lueckeDavor}<tr class="luecke" aria-hidden="true"><td colspan="4">…</td></tr>{/if}
-                <tr class:eigen={z.eintrag.eigen}><td>{z.platz}.</td><th scope="row">{z.eintrag.name}{#if z.eintrag.eigen}<span class="unsichtbar"> (dein Drache)</span>{/if}</th><td>{z.eintrag.gestuet}{#if z.eintrag.gast && i === rangliste.zeilen.findIndex((x) => x.eintrag.gast)}<Info von="gastgestuet" />{/if}</td><td class="ziffern">{formatEins(z.eintrag.ergebnis)}</td></tr>
-              {/each}
-              {#if rangliste.lueckeDanach}<tr class="luecke" aria-hidden="true"><td colspan="4">…</td></tr>{/if}
-            </tbody>
-          </table>
+          <Wertungsliste wertung={e} zeilen={rangliste.zeilen} lueckeDanach={rangliste.lueckeDanach} />
           {#if rangliste.gekuerzt}<p class="leise">Auszug: Podest und deine Drachen von {e.teilnehmer} Teilnehmern.</p>{/if}
         </details>
+        {#if e.quelleP !== 'assistenz'}
+          <details class="klein">
+            <summary>Aufschlüsselung</summary>
+            <p>Führungsgüte {formatP(e.p)}<Info von="fuehrungsguete" />{#if e.platzMittel !== undefined} · bei mittlerer Führung Platz {e.platzMittel}{/if}</p>
+            {#if k && e.basiswert !== undefined}
+              <p>Basiswert {formatEins(e.basiswert)} · Korridor {formatEins(k.min)}–{formatEins(k.max)}<Info von="korridor" /></p>
+              <div class="korridor" aria-hidden="true"><span class="marke" style:left="{anteil(k, e.ergebnis) * 100}%"></span></div>
+            {/if}
+          </details>
+        {/if}
       </article>
     {/each}
   </div>
@@ -177,9 +176,9 @@
   summary {
     cursor: var(--zeiger-benutzen);
   }
-  tr.luecke td {
-    text-align: center;
-    opacity: 0.6;
-    padding-block: 0;
+  .ergebnis {
+    font-family: var(--schrift-titel);
+    font-size: var(--groesse-gross);
+    color: var(--glut-tief);
   }
 </style>

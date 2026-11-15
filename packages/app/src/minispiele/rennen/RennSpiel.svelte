@@ -13,7 +13,6 @@
     type Fahrwerte,
     type Pilot,
     RENNEN,
-    type Referenzzeiten,
     type RennEingabe,
     type RennZustand,
     type Strecke,
@@ -21,10 +20,11 @@
     linienHoehe,
     schritt,
     startZustand,
+    rennzeit as rennzeitVon,
+    rivaleTempo,
     verpassteTore,
-    werteRennenAus,
   } from './logik.ts';
-  import type { Rennklasse } from '@drachen/kern';
+  import { type Platzierung, type Rennklasse, ergebnisText, platzUnter } from '@drachen/kern';
   import { BREITE, HOEHE, type Sprite, WELT_MASSSTAB, zeichneRennen } from './zeichnen.ts';
   import { RENN_KULISSE } from './kulisse.ts';
   import { FLUG_START, type FlugAnimation, flugSchritt, schlagTakt } from './flug.ts';
@@ -32,7 +32,8 @@
   interface Props {
     strecke: Strecke;
     fahrwerte: Fahrwerte;
-    referenz: Referenzzeiten;
+    /** Die anderen Starter mit ihrer Rennzeit: Marken auf der Streckenleiste. */
+    feld: readonly Platzierung[];
     sprite: Sprite | null;
     rivale: Sprite | null;
     seed: number;
@@ -43,7 +44,7 @@
     onfertig: (ergebnis: MinispielErgebnis) => void;
   }
 
-  let { strecke, fahrwerte, referenz, sprite, rivale, seed, rennklasse, testmodus, haltBei, onfertig }: Props = $props();
+  let { strecke, fahrwerte, feld, sprite, rivale, seed, rennklasse, testmodus, haltBei, onfertig }: Props = $props();
   const k = $derived(RENN_KULISSE[rennklasse]);
 
   const COUNTDOWN = 3;
@@ -55,7 +56,7 @@
 
   // Anzeige (reaktiv, aus dem Simulationszustand abgeleitet)
   let anzeige = $state({
-    zeit: 0, energie: 1, tempo: 1, fortschritt: 0, tore: 0, verpasst: 0,
+    zeit: 0, uhr: 0, energie: 1, tempo: 1, fortschritt: 0, tore: 0, verpasst: 0,
     sprint: false, windschatten: false, thermik: false, erschoepft: false,
   });
 
@@ -104,12 +105,14 @@
       ? schlagTakt({ vy: z.vy, sprintet: z.sprintet, erschoepft: z.erschoepft, thermik: z.thermik, windschatten: z.windschatten }, fahrwerte)
       : { frequenz: 1.6, gleiten: false };
     flugEigen = flugSchritt(flugEigen, eigenTakt, dt, sprite?.figur?.gleitet === true);
-    const rivaleVy = ((linienHoehe(strecke, z.rivaleX + 5) - linienHoehe(strecke, z.rivaleX - 5)) / 10) * strecke.rivale.tempo;
+    const rivaleVy = ((linienHoehe(strecke, z.rivaleX + 5) - linienHoehe(strecke, z.rivaleX - 5)) / 10) * rivaleTempo(fahrwerte);
     const rivaleTakt = schlagTakt({ vy: rivaleVy, sprintet: false, erschoepft: false, thermik: false, windschatten: false }, fahrwerte);
     flugRivale = flugSchritt(flugRivale, rivaleTakt, dt, rivale?.figur?.gleitet === true);
 
     anzeige = {
       zeit: Math.max(0, z.t),
+      // Die Uhr zeigt die Rennzeit: gelaufene Zeit plus Strafzeit; im Ziel genau die Zeit der Rangliste.
+      uhr: z.fertig ? rennzeitVon(z) : Math.max(0, z.t) + RENNEN.torStrafe * verpassteTore(z),
       energie: z.energie / fahrwerte.energieMax,
       tempo: z.tempo / fahrwerte.reise,
       fortschritt: Math.min(1, z.x / strecke.laenge),
@@ -132,7 +135,7 @@
           sprite,
           rivale,
           bewegung: !bewegungReduziert(),
-          banner: z.fertig ? 'Ziel!' : null,
+          banner: z.fertig ? `Ziel! ${ergebnisText('rennen', rennzeitVon(z))}` : null,
           flug: { eigen: flugEigen, rivale: flugRivale },
           rennklasse,
         });
@@ -142,12 +145,17 @@
     if (fertigSeit !== null && spielzeit - fertigSeit > 1.2 && !gemeldet) {
       gemeldet = true;
       schleife.stoppen();
-      const a = werteRennenAus(z, referenz, strecke);
+      const zeit = rennzeitVon(z);
+      const durch = z.tore.filter((t) => t === 'durch').length;
       onfertig({
-        p: a.p,
+        ausfuehrung: { zeit },
+        ergebnis: zeit,
         assistenz: false,
-        dauer: a.teilwerte['zeit'] ?? z.t,
-        teilwerte: { ...a.teilwerte, ideal: referenz.ideal, sauber: referenz.sauber, toreGesamt: strecke.tore.length },
+        dauer: z.zielzeit ?? z.t,
+        teilwerte: {
+          tore: strecke.tore.length ? durch / strecke.tore.length : 1, strafzeit: RENNEN.torStrafe * verpassteTore(z),
+          sprint: z.zeitSprint, windschatten: z.zeitWindschatten, thermik: z.zeitThermik,
+        },
       });
     }
   }
@@ -205,6 +213,17 @@
     };
   });
 
+  /**
+   * Marken der Gegner: Wo wäre jeder bei der jetzigen Zeit, wenn er gleichmäßig flöge? Wer seine Marke vor sich hat, ist
+   * schneller unterwegs. Die Hochrechnung „auf Kurs für Platz …“ nimmt das bisherige Tempo bis ins Ziel.
+   */
+  const marken = $derived(feld.map((g, i) => ({ name: g.name, platz: i + 1, anteil: Math.min(1, anzeige.zeit / Math.max(0.1, g.ergebnis)) })));
+  const kurs = $derived(
+    anzeige.fortschritt > 0.1 && anzeige.fortschritt < 1 && feld.length > 0
+      ? platzUnter('rennen', anzeige.zeit / anzeige.fortschritt + RENNEN.torStrafe * anzeige.verpasst, feld.map((g) => g.ergebnis))
+      : null,
+  );
+
   /** Anzeige „93 %“ */
   const prozent = (x: number): string => `${Math.round(x * 100)} %`;
   /** CSS-Breite „93%“ */
@@ -245,7 +264,8 @@
       <span class="ziffern wert">{prozent(anzeige.energie)}</span>
     </div>
     <div class="werte ziffern">
-      <span class="abzeichen"><Piktogramm name="uhr" /> {formatSekunden(anzeige.zeit)}</span>
+      <span class="abzeichen uhr" data-uhr><Piktogramm name="uhr" /> {ergebnisText('rennen', anzeige.uhr)}</span>
+      {#if kurs !== null}<span class="abzeichen see" data-kurs>auf Kurs für Platz {kurs}</span>{/if}
       <span class="abzeichen moos"><Piktogramm name="haken" /> {anzeige.tore} / {strecke.tore.length} {k.tore}</span>
       {#if anzeige.verpasst > 0}
         <span class="abzeichen glut"><Piktogramm name="kreuz" /> {anzeige.verpasst} verpasst (+{formatSekunden(anzeige.verpasst * RENNEN.torStrafe)})</span>
@@ -265,6 +285,9 @@
     <span class="zustand warnung" class:an={anzeige.erschoepft}><Piktogramm name="kreuz" /> Erschöpft</span>
     <span class="fortschritt" title="Strecke">
       <span style:width={breite(anzeige.fortschritt)}></span>
+      {#each marken as m (m.name)}
+        <span class="marke" class:vorn={m.anteil > anzeige.fortschritt} style:left={breite(m.anteil)} title="{m.platz}. {m.name}" data-marke={m.platz}>{m.platz}</span>
+      {/each}
     </span>
   </div>
 
@@ -405,16 +428,38 @@
     color: var(--fehler);
   }
   .fortschritt {
-    flex: 1 1 8rem;
-    height: 0.5rem;
+    position: relative;
+    flex: 1 1 12rem;
+    height: 0.6rem;
+    margin-top: 0.6rem;
     border-radius: 999px;
     background: rgb(90 62 30 / 0.15);
-    overflow: hidden;
   }
-  .fortschritt span {
+  .fortschritt > span:first-child {
     display: block;
     height: 100%;
+    border-radius: 999px;
     background: var(--moos);
+  }
+  /* Marke eines Gegners: kleiner Papierwimpel mit seinem Platz in der Rangliste */
+  .fortschritt .marke {
+    position: absolute;
+    bottom: 0.25rem;
+    transform: translateX(-50%);
+    min-width: 1.05rem;
+    padding: 0 0.15rem;
+    font-family: var(--schrift-ziffern);
+    font-size: 0.7rem;
+    line-height: 1.05rem;
+    text-align: center;
+    color: var(--tinte);
+    background: var(--papier-hell);
+    border: 1px solid var(--holz-tief);
+    clip-path: polygon(0 0, 100% 0, 100% 75%, 50% 100%, 0 75%);
+    transition: left 0.1s linear;
+  }
+  .fortschritt .marke.vorn {
+    background: var(--etikett-rot, var(--glut-hauch));
   }
   .buehne {
     position: relative;

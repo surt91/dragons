@@ -1,14 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import fc from 'fast-check';
-import { ASSISTENZ_P, assistenzErgebnis, auf01, istTestmodus, urteil, wert } from '../src/minispiele/typen.ts';
+import { ASSISTENZ_P, assistenzErgebnis, auf01, istTestmodus, wert } from '../src/minispiele/typen.ts';
 import { stabilerSchluessel } from '../src/lib/drachenbilder.ts';
 import { stufe } from '../src/lib/format.ts';
 import { link, linkMitAbfrage, zerlegeHash } from '../src/lib/routen.ts';
 
 describe('gemeinsame Minispiel-Schnittstelle', () => {
-  it('Assistenzmodus liefert sofort p = 0,5', () => {
+  it('Assistenzmodus liefert sofort p = 0,5; das Ergebnis rechnet der Kern', () => {
     const e = assistenzErgebnis();
-    expect(e.p).toBe(0.5);
+    expect(e.ausfuehrung).toBe(0.5);
+    expect(e.ergebnis).toBeNull();
     expect(ASSISTENZ_P).toBe(0.5);
     expect(e.assistenz).toBe(true);
     expect(e.dauer).toBe(0);
@@ -31,10 +32,7 @@ describe('gemeinsame Minispiel-Schnittstelle', () => {
     expect(wert({ ausdauer: -3 }, 'ausdauer')).toBe(0);
   });
 
-  it('Urteil und Testmodus-Erkennung', () => {
-    expect(urteil(0.95)).toBe('Meisterhaft');
-    expect(urteil(0.5)).toBe('Ordentlich');
-    expect(urteil(0.05)).toBe('Verpatzt');
+  it('Testmodus-Erkennung', () => {
     expect(istTestmodus('gut')).toBe(true);
     expect(istTestmodus('perfekt')).toBe(false);
   });

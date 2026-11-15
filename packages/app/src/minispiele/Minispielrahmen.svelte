@@ -3,21 +3,31 @@
 
   bereit → (Start) → läuft → fertig
 
-  - Assistenzmodus: kein Spiel, sofort p = 0,5 (ADR 0002, Ergänzung).
+  - Assistenzmodus: kein Spiel, sofort p = 0,5 (ADR 0002, Ergänzung); das Ergebnis rechnet der Kern.
   - Das Ergebnis wird genau einmal über `onergebnis` gemeldet.
-  - Die Ergebnisanzeige zeigt p als Lage im Leistungskorridor.
+  - Der Abschluss zeigt das Ergebnis in der Einheit der Disziplin und den Platz unter den anderen Startern, die schon
+    angetreten sind (ADR 0021); die Kennzahlen stehen in der Aufschlüsselung.
 -->
 <script lang="ts">
   import type { Snippet } from 'svelte';
   import { tick, untrack } from 'svelte';
+  import { type Disziplin, type Platzierung, ergebnisText, ordnung, platzUnter, ranglistenZeilen } from '@drachen/kern';
   import Info from '../lib/komponenten/Info.svelte';
   import Piktogramm from '../lib/komponenten/Piktogramm.svelte';
+  import Wertungsliste from '../lib/komponenten/Wertungsliste.svelte';
+  import Tafel from './Tafel.svelte';
   import type { InfoSchluessel } from '../lib/katalog.ts';
-  import { formatP, formatSekunden } from '../lib/format.ts';
-  import { type MinispielErgebnis, assistenzErgebnis, urteil } from './typen.ts';
+  import { formatSekunden } from '../lib/format.ts';
+  import { type MinispielErgebnis, assistenzErgebnis } from './typen.ts';
 
   interface Props {
     titel: string;
+    /** Disziplin: Einheit des Ergebnisses. */
+    disziplin: Disziplin;
+    /** Die anderen Starter mit ihrem Ergebnis (leer auf der Entwicklerseite). */
+    feld?: readonly Platzierung[];
+    /** Name des eigenen Drachen in der Rangliste. */
+    drache?: string;
     /** Katalogeintrag, der das Spiel erklärt (Info-Zeichen hinter dem Titel). */
     info?: InfoSchluessel;
     /** Beschriftung des Startknopfs. */
@@ -41,6 +51,9 @@
 
   let {
     titel,
+    disziplin,
+    feld = [],
+    drache = 'Dein Drache',
     info,
     startText = 'Los geht’s',
     assistenz = false,
@@ -90,7 +103,13 @@
     if (automatisch && bereit && !assistenz && untrack(() => phase === 'bereit' && durchgang === 0)) untrack(starten);
   });
 
-  const markerLinks = $derived(ergebnis ? `${(ergebnis.p * 100).toFixed(1)}%` : '50%');
+  /** Rangliste mit dem eigenen Ergebnis unter den anderen. */
+  const rangliste = $derived.by(() => {
+    const wert = ergebnis?.ergebnis;
+    if (wert === null || wert === undefined || feld.length === 0) return null;
+    const alle = [...feld, { name: drache, gestuet: 'dein Gestüt', ergebnis: wert, eigen: true }].sort(ordnung(disziplin));
+    return { platz: platzUnter(disziplin, wert, feld.map((x) => x.ergebnis)), zeilen: ranglistenZeilen({ rangliste: alle, teilnehmer: alle.length, disziplin, direkt: true }).zeilen };
+  });
 </script>
 
 <section class="minispiel" aria-label={titel}>
@@ -100,6 +119,12 @@
       <div class="text">
         <h2 class="zier">{titel}{#if info}<Info von={info} />{/if}</h2>
         {@render anleitung()}
+        {#if feld.length > 0}
+          <div class="zu-schlagen" data-zu-schlagen>
+            <Tafel titel="Bestmarke" wert={ergebnisText(disziplin, feld[0]!.ergebnis)} zeile={feld[0]!.name} ton="gruen" haken="bestmarke" />
+            {#if feld[2]}<Tafel titel="Fürs Podest" wert={ergebnisText(disziplin, feld[2].ergebnis)} zeile="schlage {feld[2].name}" haken="podest" />{/if}
+          </div>
+        {/if}
         <div class="reihe">
           <button class="knopf gross" type="button" onclick={starten} disabled={!bereit} aria-describedby="hinweis-start">
             <Piktogramm name="start" />
@@ -114,28 +139,22 @@
       {@render spiel(beenden)}
     {/key}
   {:else if ergebnis}
-    <div class="blatt pergament ergebnis">
-      <h2 class="zier" tabindex="-1" bind:this={ergebnisTitel}>
-        {ergebnis.assistenz ? 'Assistenzmodus' : urteil(ergebnis.p)}
-      </h2>
-      <p class="p-wert">
-        <span class="leise">Leistung<Info von={ergebnis.assistenz ? 'assistenzmodus' : 'leistung'} /></span>
-        <strong class="ziffern">{formatP(ergebnis.p)}</strong>
-      </p>
-
-      <figure class="korridor">
-        <figcaption class="leise klein">Lage im Korridor<Info von="korridor" /></figcaption>
-        <div class="korridorleiste" aria-hidden="true">
-          <span class="marker" style:left={markerLinks}></span>
-        </div>
-        <div class="enden klein leise" aria-hidden="true">
-          <span>unteres Ende</span><span>Basiswert</span><span>oberes Ende</span>
-        </div>
-      </figure>
-
-      {#if !ergebnis.assistenz}
-        {#if details}{@render details(ergebnis)}{/if}
-        <p class="leise klein">Spielzeit: {formatSekunden(ergebnis.dauer)}</p>
+    <div class="blatt pergament ergebnis" data-abschluss>
+      {#if ergebnis.assistenz || ergebnis.ergebnis === null}
+        <h2 class="zier" tabindex="-1" bind:this={ergebnisTitel}>Assistenzmodus<Info von="assistenzmodus" /></h2>
+      {:else}
+        <h2 class="zier" tabindex="-1" bind:this={ergebnisTitel}><span class="ziffern" data-endwert>{ergebnisText(disziplin, ergebnis.ergebnis)}</span></h2>
+        {#if rangliste}
+          <p class="platz"><strong>Platz {rangliste.platz} von {feld.length + 1}</strong></p>
+          <Wertungsliste wertung={{ disziplin, direkt: true }} zeilen={rangliste.zeilen} />
+        {/if}
+        {#if details}
+          <details class="klein">
+            <summary>Aufschlüsselung</summary>
+            {@render details(ergebnis)}
+            <p class="leise">Spielzeit: {formatSekunden(ergebnis.dauer)}</p>
+          </details>
+        {/if}
       {/if}
 
       {#if wiederholbar}
@@ -184,53 +203,12 @@
     width: 100%;
     margin: 0;
   }
-  .p-wert {
+  .platz {
+    margin: 0;
+  }
+  .zu-schlagen {
     display: flex;
-    align-items: baseline;
+    flex-wrap: wrap;
     gap: var(--a3);
-    margin: 0;
-  }
-  .p-wert strong {
-    font-family: var(--schrift-titel);
-    font-size: 2.4rem;
-    color: var(--glut-tief);
-  }
-  .korridor {
-    margin: 0;
-    width: min(100%, 34rem);
-    display: grid;
-    gap: var(--a2);
-  }
-  .korridorleiste {
-    position: relative;
-    height: 1.1rem;
-    border-radius: 999px;
-    border: 1px solid rgb(90 62 30 / 0.45);
-    background: linear-gradient(90deg, #e9d3a8, #f3e6c8 50%, #e9d3a8);
-  }
-  .korridorleiste::before {
-    /* Basiswert in der Mitte */
-    content: '';
-    position: absolute;
-    left: 50%;
-    top: -4px;
-    bottom: -4px;
-    width: 2px;
-    background: rgb(90 62 30 / 0.5);
-  }
-  .marker {
-    position: absolute;
-    top: 50%;
-    width: 1.5rem;
-    height: 1.5rem;
-    transform: translate(-50%, -50%) rotate(45deg);
-    background: var(--glut);
-    border: 2px solid var(--papier-hell);
-    box-shadow: 0 1px 3px rgb(74 48 20 / 0.4);
-    border-radius: 3px;
-  }
-  .enden {
-    display: flex;
-    justify-content: space-between;
   }
 </style>

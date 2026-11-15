@@ -6,17 +6,20 @@
   import { MARKT, angebotsInfo, belegteBoxen, kapazitaet, kaufeDrache, pruefeKauf, stallDrachen, verkaufeDrache, verkaufspreis } from '@drachen/kern';
   import Fenster from './Fenster.svelte';
   import Portraet from './Portraet.svelte';
+  import ArtAngabe from '../lib/komponenten/ArtAngabe.svelte';
   import DrachenBild from '../lib/komponenten/DrachenBild.svelte';
   import Aktionsknopf from '../lib/komponenten/Aktionsknopf.svelte';
   import Piktogramm from '../lib/komponenten/Piktogramm.svelte';
   import Info from '../lib/komponenten/Info.svelte';
   import { spiel } from '../lib/spiel.svelte.ts';
+  import { seltenZuerst } from '../lib/zucht.ts';
   import { drachenAussehen, kurzname } from '../raeume/hilfen.ts';
   import { alterText, formatGold, geschlechtText, geschlechtZeichen, phaseName, zertifikatText } from '../lib/texte.ts';
 
   let { schliessen }: { schliessen: () => void } = $props();
   const s = $derived(spiel.stand);
-  const angebote = $derived(s.markt.angebot.map((a) => angebotsInfo(s, a.id)));
+  /** Angebote (seltene Arten zuerst, wie im Gehege) mit den Artanteilen des Tiers für Info und Abzeichen der seltenen Art. */
+  const angebote = $derived(seltenZuerst(s.markt.angebot, (a) => a.drache.artanteile).map((a) => ({ ...angebotsInfo(s, a.id), artanteile: a.drache.artanteile })));
   const eigene = $derived(stallDrachen(s));
   const auffrischenIn = $derived(Math.max(1, MARKT.auffrischenAlleWochen - (s.woche - s.markt.aufgefrischt)));
   let reiter = $state<'kaufen' | 'verkaufen'>('kaufen');
@@ -38,7 +41,7 @@
         <li class="angebot">
           <DrachenBild aussehen={a.aussehen} alt="" groesse="mini" grund="keiner" />
           <span>
-            <strong>{a.art}</strong> · {geschlechtZeichen(a.geschlecht)} {geschlechtText(a.geschlecht)} · {phaseName(a.lebensphase)}, {alterText(a.alterWochen)}<br />
+            <ArtAngabe artanteile={a.artanteile} fett /> · {geschlechtZeichen(a.geschlecht)} {geschlechtText(a.geschlecht)} · {phaseName(a.lebensphase)}, {alterText(a.alterWochen)}<br />
             <span class="klein">{a.quelle === 'wildfang' ? 'Wildfang' : 'vom Züchter'}{a.zertifikate.length ? ` · ${a.zertifikate.map(zertifikatText).join(', ')}` : ' · keine Zertifikate'}</span>
           </span>
           <span class="preis"><strong>{formatGold(a.preis)}</strong>

@@ -10,12 +10,15 @@
  * führt im Zettel zum Handbuch.
  */
 
-export type Thema = 'zeit' | 'drachen' | 'festtage' | 'zucht' | 'brut' | 'labor' | 'gestuet' | 'bedienung';
+import type { LocusId, SpielArt } from '@drachen/kern';
+
+export type Thema = 'zeit' | 'drachen' | 'arten' | 'festtage' | 'zucht' | 'brut' | 'labor' | 'gestuet' | 'bedienung';
 
 /** Kapitel des Handbuchs in ihrer Reihenfolge. */
 export const THEMEN: readonly { readonly id: Thema; readonly titel: string }[] = [
   { id: 'zeit', titel: 'Zeit und Plan' },
   { id: 'drachen', titel: 'Deine Drachen' },
+  { id: 'arten', titel: 'Die Arten' },
   { id: 'festtage', titel: 'Festtage' },
   { id: 'zucht', titel: 'Zucht und Linie' },
   { id: 'brut', titel: 'Eier und Brut' },
@@ -74,6 +77,14 @@ export const KATALOG = {
   erschoepfung: e('drachen', 'Erschöpfung', 'Zu viel Training erschöpft einen Drachen. Dann wirkt Training schwächer und die Stimmung sinkt.'),
   notunterbringung: e('drachen', 'Notunterbringung', 'Drachen ohne Box schlafen im Gang. Das kostet Gold je Tier und Woche und drückt die Stimmung.', ['ausbau']),
 
+  // ------------------------------------------------------------ Die Arten
+  glutdrache: e('arten', 'Glutdrache', 'Ein schwerer Drache mit vier Beinen, zwei Flügeln und Feuer im Blut. Er ist kräftig, aber eher träge.'),
+  wyvern: e('arten', 'Wyvern', 'Ein leichter Drache auf zwei Beinen, die Flügel dienen ihm als Arme. Er ist wendig und schnell in der Luft.'),
+  funkendrache: e('arten', 'Funkendrache', 'Ein kleiner, schillernder Drache mit vier Beinen und zwei Flügeln. Er glänzt in der Schau.'),
+  lindwurm: e('arten', 'Lindwurm', 'Ein langer Drache ohne Flügel, mit kurzen Beinen. Er ist kräftig und gut gepanzert, kann aber nicht fliegen. Ein Gelege hat meist nur ein Ei.', ['selteneArt', 'verdeckteAnlage', 'kriechwyvern']),
+  selteneArt: e('arten', 'Seltene Art', 'Kaum ein Gestüt züchtet sie. Erst wenn dein Ruf wächst, bringt die Händlerin auch ein Tier dieser Art mit, und der Deckkatalog führt einen Rüden.', ['lindwurm', 'ruf']),
+  kriechwyvern: e('arten', 'Kriechwyvern', 'Der Mischling aus Wyvern und Lindwurm läuft auf zwei Beinen und hat Stummelflügel. Fliegen kann er nicht, und fast immer bleibt er ohne Nachwuchs.', ['stummelfluegel', 'mischling']),
+
   // ------------------------------------------------------------ Festtage
   festtag: e('festtage', 'Festtag', 'Achtmal im Jahr gibt es Schau und Rennen. Du nennst bis zu drei Drachen, jeden für einen Start.', ['selbstFuehren', 'liga']),
   nennen: e('festtage', 'Nennen', 'Du meldest einen Drachen für einen Start an. Die Startgebühr zahlst du dabei.'),
@@ -104,11 +115,13 @@ export const KATALOG = {
   erbgang: e('zucht', 'Erbgang', 'Dominant zeigt sich schon mit einer Anlage, rezessiv nur mit zweien. Intermediär liegt das Tier zwischen den Anlagen seiner Eltern.', ['reinerbig', 'traeger']),
   grundton: e('zucht', 'Grundton', 'Die Grundfarbe eines Drachen. Mischerbige Tiere liegen zwischen den Farben ihrer Eltern.'),
   reinerbig: e('zucht', 'Reinerbig', 'Beide Anlagen eines Gens sind gleich. Ein reinerbiges Tier gibt das Merkmal sicher weiter.'),
+  verdeckteAnlage: e('zucht', 'Verdeckte Anlage', 'Ein Gen, das ein anderes Gen verdeckt. Ein Lindwurm ohne Flügel trägt trotzdem Gene für Flügelform und Spannweite und gibt sie weiter. Der Skelettspiegel liest sie.', ['skelettspiegel', 'lindwurm']),
+  stummelfluegel: e('zucht', 'Stummelflügel', 'Mit einer Anlage für Flügel und einer für flügellos wachsen nur kurze Flügel. Damit fliegt kein Drache.', ['kriechwyvern', 'erbgang']),
   traeger: e('zucht', 'Träger', 'Ein Drache, der eine Anlage verdeckt weitergibt, ohne sie selbst zu zeigen.'),
   gene: e('zucht', 'Gene', 'Die Anlagen eines Drachen. Was du über sie weißt, kommt aus Geräten, Zertifikaten oder dem Nachwuchs.', ['labor']),
   erbkrankheit: e('zucht', 'Erbkrankheit', 'Eine Krankheit, die verdeckt vererbt wird. Zwei Träger können kranken Nachwuchs haben.', ['blutprobenkasten']),
   zertifikat: e('zucht', 'Zertifikat', 'Eine Bescheinigung des Verbands über ein Gen, zum Beispiel frei von einer Erbkrankheit. Zertifikate gelten als sicheres Wissen.'),
-  mischling: e('zucht', 'Mischling', 'Ein Drache mit Eltern verschiedener Arten. Er hat keinen Standard und startet in der offenen Klasse.'),
+  mischling: e('zucht', 'Mischling', 'Ein Drache mit Eltern verschiedener Arten. Er hat keinen Standard und startet in der offenen Klasse.', ['kreuzbarkeit', 'kriechwyvern']),
   inzucht: e('zucht', 'Inzucht', 'Entsteht, wenn verwandte Drachen Nachwuchs haben. Viel Inzucht schwächt die Jungen.', ['deckruede']),
   linie: e('zucht', 'Linie', 'Alle Tiere aus deiner Zucht, auch die bei Haltern. Gründer und Zukäufe stehen am Anfang.', ['zuchtbuch']),
   generation: e('zucht', 'Generation', 'Gründer und Zukäufe sind Generation 0. Ihre Kinder bilden Generation 1, deren Kinder Generation 2.'),
@@ -120,7 +133,7 @@ export const KATALOG = {
   verpaarung: e('zucht', 'Verpaarung', 'Ein zuchtreifes Paar legt ein Gelege. Das Weibchen braucht danach eine Legepause.', ['legepause', 'gelege']),
   legepause: e('zucht', 'Legepause', 'Nach einem Gelege ruht ein Weibchen zwölf Wochen. Ohne Gelege gibt es keine Legepause.'),
   zuchtnotizbuch: e('zucht', 'Zuchtnotizbuch', 'Hier erschließt du Gene aus dem Nachwuchs. Ein Albino-Junges verrät zum Beispiel, dass beide Eltern das Albino-Gen tragen.', ['gene']),
-  kreuzbarkeit: e('zucht', 'Verwandtschaft der Arten', 'Je näher zwei Arten verwandt sind, desto größer ist die Chance auf ein Gelege. Sehr ferne Arten lassen sich noch nicht kreuzen.', ['mischling']),
+  kreuzbarkeit: e('zucht', 'Verwandtschaft der Arten', 'Je näher zwei Arten verwandt sind, desto größer ist die Chance auf ein Gelege. Sehr ferne Arten lassen sich noch nicht kreuzen.', ['mischling', 'kriechwyvern']),
   deckgebuehr: e('zucht', 'Deckgebühr', 'Du zahlst nur, wenn ein Gelege entsteht; sonst zählt auch die Rückdeckung nicht. Ein Deckrüde bleibt bis zum Ende der Jahreszeit im Katalog.', ['deckruede', 'rueckdeckung']),
   zuchtbuchVoll: e('zucht', 'Zuchtbuch voll', 'Sind alle zwölf Plätze belegt, muss ein Eintrag weichen. Nach einem Abschied wird ein Platz frei.', ['zuchtbuch']),
   kinderstube: e('zucht', 'Kinderstube', 'Hier wächst ein Jungtier auf, ohne eine Box zu brauchen. Ist es erwachsen, entscheidest du: behalten, vermitteln oder verkaufen. Nach zwei Wochen ohne Entscheidung zieht es in den Stall.'),
@@ -171,6 +184,19 @@ export const KATALOG = {
 } as const satisfies Record<string, Eintrag>;
 
 export type InfoSchluessel = keyof typeof KATALOG;
+
+/** Erklärung je spielbarer Art (Handbuch „Die Arten“); eine neue Art meldet hier einen Typfehler. */
+export const ART_INFO: Readonly<Record<SpielArt, InfoSchluessel>> = {
+  glutdrache: 'glutdrache',
+  wyvern: 'wyvern',
+  funkendrache: 'funkendrache',
+  lindwurm: 'lindwurm',
+};
+
+/** Erklärung der Zwischenform eines Gens (`LocusDef.mischerbigName`), wo es eine gibt. */
+export const ZWISCHENFORM_INFO: Readonly<Partial<Record<LocusId, InfoSchluessel>>> = {
+  WING: 'stummelfluegel',
+};
 
 export const istInfoSchluessel = (s: string): s is InfoSchluessel => Object.hasOwn(KATALOG, s);
 

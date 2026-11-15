@@ -9,7 +9,7 @@
 <script lang="ts">
   import {
     BRUTPFLEGE_TAG, ERBKRANKHEITEN, type EiInfo, GERAETE, type GeraetId, LEISTUNGSATTRIBUTE, besondereTage, bruteAus, eiInfo,
-    eiPreis, gibEiAb, pflegeBrut, pruefeAusbrueten, pruefeBrutpflege, pruefeEiAbgabe,
+    eiPreis, gibEiAb, type LocusId, pflegeBrut, pruefeAusbrueten, pruefeBrutpflege, pruefeEiAbgabe,
   } from '@drachen/kern';
   import { untrack } from 'svelte';
   import Fenster from './Fenster.svelte';
@@ -21,7 +21,7 @@
   import { spiel } from '../lib/spiel.svelte.ts';
   import { oberflaeche } from '../lib/oberflaeche.svelte.ts';
   import { gelegeVon, schaleText } from '../lib/zucht.ts';
-  import { attributName, datumText, formatAnteil, formatGold } from '../lib/texte.ts';
+  import { attributName, datumText, formatAnteil, formatGold, genZusatz } from '../lib/texte.ts';
 
   interface Props {
     eiId: string;
@@ -138,6 +138,7 @@
         titel: GERAETE[g].name, info: g, zeichen: g === 'pigmentprisma' ? 'farbe' : g === 'musterlinse' ? 'muster' : 'haltung', fehlt: fehlt(g), filtern: true,
         zeilen: loci.map(([locus, name]) => ({
           name,
+          ...zeilenInfo(locus),
           werte: eier.map((e) => {
             const b = e.gene.find((x) => x.locus === locus);
             return b ? (b.auspraegung ? `${b.auspraegung} (${b.alleleNamen.join(' / ')})` : b.alleleNamen.join(' / ')) : '?';
@@ -163,6 +164,16 @@
     return liste;
   });
 
+  /** Erklärung zu einer Gen-Zeile: verdeckte Gene (Lindwurm) bzw. die Zwischenform eines Gens (Stummelflügel). */
+  function zeilenInfo(locus: LocusId): { info?: InfoSchluessel } {
+    const zusaetze = anfang.map((e) => {
+      const ei = s.eier[e.id];
+      const b = e.gene.find((x) => x.locus === locus);
+      return ei && b ? genZusatz(locus, b.allele, ei.genom) : null;
+    });
+    const info = zusaetze.find((z) => z?.info)?.info;
+    return info ? { info } : {};
+  }
   const gleich = (z: Zeile): boolean => z.werte.every((w) => w === z.werte[0]);
   const sichtbar = (a: Abschnitt): readonly Zeile[] => (nurUnterschiede && mehrere && a.filtern ? a.zeilen.filter((z) => !gleich(z)) : a.zeilen);
 

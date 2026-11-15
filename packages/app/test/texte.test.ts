@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { fuenfStufen, neuesSpiel } from '@drachen/kern';
-import { alterText, datumText, deckungText, groessenFaktor, wertMitte, wertText, zertifikatText } from '../src/lib/texte.ts';
+import { erzeugeGruender, erzeugeZufall, fuenfStufen, genotyp, neuesSpiel } from '@drachen/kern';
+import {
+  ART_GENITIV, alterText, datumText, deckungText, genZusatz, groessenFaktor, wertMitte, wertText, zertifikatText,
+} from '../src/lib/texte.ts';
 
 describe('Anzeigetexte', () => {
   it('Werte: fünf Stufen, Spanne, exakt', () => {
@@ -26,5 +28,24 @@ describe('Anzeigetexte', () => {
     const d = Object.values(s.drachen)[0]!;
     expect(groessenFaktor(d, s.woche)).toBeCloseTo(d.endgroesse, 6);
     expect(groessenFaktor({ ...d, geschluepft: s.woche }, s.woche)).toBeCloseTo(0.35 * d.endgroesse, 6);
+  });
+});
+
+describe('Gene: verdeckte Anlagen und Zwischenformen (Lindwurm, ADR 0017)', () => {
+  it('beim Lindwurm heißen Flügelform und Spannweite „verdeckt: …“, die Flügelanlage ohne Zusatz; Stummelflügel bei W/w', () => {
+    const lw = erzeugeGruender('lindwurm', erzeugeZufall(3), { id: 'lw' });
+    const form = genZusatz('WSHAPE', genotyp(lw.genom, 'WSHAPE'), lw.genom);
+    expect(form?.text).toMatch(/^verdeckt: .*flügel/);
+    expect(form?.info).toBe('verdeckteAnlage');
+    expect(genZusatz('WING', ['w', 'w'], lw.genom)).toBeNull();
+    expect(genZusatz('WING', ['W', 'w'], undefined)).toEqual({ text: 'Stummelflügel', info: 'stummelfluegel' });
+    const funke = erzeugeGruender('funkendrache', erzeugeZufall(3), { id: 'f' });
+    expect(genZusatz('WSHAPE', genotyp(funke.genom, 'WSHAPE'), funke.genom)).toBeNull();
+    expect(genZusatz('WING', ['W', 'W'], funke.genom)).toBeNull();
+  });
+
+  it('Genitiv der Arten', () => {
+    expect(ART_GENITIV.lindwurm).toBe('Lindwurms');
+    expect(ART_GENITIV.funkendrache).toBe('Funkendrachen');
   });
 });

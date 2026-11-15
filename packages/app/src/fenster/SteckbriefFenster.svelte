@@ -19,7 +19,7 @@
   import { oberflaeche } from '../lib/oberflaeche.svelte.ts';
   import type { SteckbriefReiter } from '../lib/fenster.ts';
   import {
-    alterText, attributName, datumText, formatAnteil, formatGold, genotypText, geschlechtText, geschlechtZeichen, krankheitName,
+    alterText, attributName, datumText, formatAnteil, formatGold, genZusatz, genotypText, geschlechtText, geschlechtZeichen, krankheitName,
     locusName, phaseName, quelleText, traegerText, zertifikatText,
   } from '../lib/texte.ts';
 
@@ -188,7 +188,8 @@
               <thead><tr><th scope="col">Gen</th><th scope="col">Genotyp</th><th scope="col">Quelle</th><th scope="col">Sicherheit</th></tr></thead>
               <tbody>
                 {#each genotypen as [locus, g] (locus)}
-                  <tr><th scope="row">{locusName(locus)}</th><td>{genotypText(locus, g)}</td><td title={g.grund}>{quelleText(g.quelle)}</td><td>{g.sicherheit >= 1 ? 'sicher' : formatAnteil(g.sicherheit)}</td></tr>
+                  {@const zusatz = genZusatz(locus, g.allele, s.drachen[drachenId]?.genom)}
+                  <tr><th scope="row">{locusName(locus)}</th><td>{genotypText(locus, g)}{#if zusatz}<br /><span class="klein" data-gen-zusatz>{zusatz.text}{#if zusatz.info}<Info von={zusatz.info} />{/if}</span>{/if}</td><td title={g.grund}>{quelleText(g.quelle)}</td><td>{g.sicherheit >= 1 ? 'sicher' : formatAnteil(g.sicherheit)}</td></tr>
                 {/each}
               </tbody>
             </table>

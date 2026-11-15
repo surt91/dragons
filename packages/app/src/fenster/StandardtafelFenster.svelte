@@ -8,9 +8,10 @@
 <script lang="ts">
   import {
     ARTEN, SPIEL_ARTEN, type SpielArt, anerkannteFarbschlaege, artBezeichnung, eigeneDrachen, farbschlagFortschritt,
-    rassestandard, standardArtVon, standardvergleich,
+    rassestandard, reineArt, standardArtVon, standardvergleich,
   } from '@drachen/kern';
   import Fenster from './Fenster.svelte';
+  import ArtAngabe from '../lib/komponenten/ArtAngabe.svelte';
   import DrachenBild from '../lib/komponenten/DrachenBild.svelte';
   import Info from '../lib/komponenten/Info.svelte';
   import Piktogramm from '../lib/komponenten/Piktogramm.svelte';
@@ -69,7 +70,7 @@
   <div class="bilder">
     <figure>
       <DrachenBild aussehen={std.ideal} alt="Der Idealdrache: {std.name} nach dem Standard" groesse="mittel" />
-      <figcaption>Der Idealdrache<Info von="standard" /></figcaption>
+      <figcaption>Der Idealdrache<Info von="standard" /> · <ArtAngabe artanteile={reineArt(art)} artInfo /></figcaption>
     </figure>
     {#if vergleich && s.drachen[gewaehlt]}
       <figure>

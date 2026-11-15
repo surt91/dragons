@@ -12,6 +12,7 @@
   import Fenster from './Fenster.svelte';
   import PaarVorschau from './PaarVorschau.svelte';
   import Aktionsknopf from '../lib/komponenten/Aktionsknopf.svelte';
+  import ArtAngabe from '../lib/komponenten/ArtAngabe.svelte';
   import DrachenBild from '../lib/komponenten/DrachenBild.svelte';
   import DrachenKopf from '../lib/komponenten/DrachenKopf.svelte';
   import Info from '../lib/komponenten/Info.svelte';
@@ -19,7 +20,7 @@
   import { spiel } from '../lib/spiel.svelte.ts';
   import { oberflaeche } from '../lib/oberflaeche.svelte.ts';
   import { drachenAussehen, kurzname } from '../raeume/hilfen.ts';
-  import { rueckdeckungenUebrig } from '../lib/zucht.ts';
+  import { rueckdeckungenUebrig, seltenZuerst } from '../lib/zucht.ts';
   import { alterText, datumText, formatAnteil, formatGold, zertifikatText } from '../lib/texte.ts';
 
   interface Props {
@@ -30,7 +31,7 @@
   let { mutter: mutterStart, schliessen }: Props = $props();
   const s = $derived(spiel.stand);
   const weibchen = $derived(stallDrachen(s).filter((d) => d.geschlecht === 'weiblich' && lebensphase(d, s.woche) !== 'schluepfling' && !d.kinderstube));
-  const katalog = $derived(deckkatalog(s));
+  const katalog = $derived(seltenZuerst(deckkatalog(s), (d) => d.artanteile));
   const rueck = $derived(zuchtbuch(s).filter((e) => e.rueckdecker));
   let mutterWahl = $state<string | undefined>(undefined);
   let ruede = $state<string | undefined>(undefined);
@@ -137,7 +138,7 @@
             <DrachenBild aussehen={d.aussehen} alt="{d.rufname}, {d.art}" breite={230} hoehe={148} grund="keiner" />
             <div class="text">
               <strong>{d.name}</strong>
-              <span class="klein">{d.art} · {alterText(d.alterWochen)}</span>
+              <span class="klein"><ArtAngabe artanteile={d.artanteile} /> · {alterText(d.alterWochen)}</span>
               {#if standard(d.aussehen, d.artId)}<span class="klein leise">{standard(d.aussehen, d.artId)}{#if i === 0}<Info von="standardtreue" />{/if}</span>{/if}
               <ul class="liste-schlicht klein zert">
                 {#each d.zertifikate as z, j (j)}<li><Piktogramm name="haken" /> {zertifikatText(z)}{#if i === 0 && j === 0}<Info von="zertifikat" />{/if}</li>{/each}

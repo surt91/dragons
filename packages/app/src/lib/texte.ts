@@ -5,8 +5,10 @@
 import {
   ATTRIBUTE, AUFZUCHT, type AttributId, type BekannterGenotyp, type Drache, ERBKRANKHEITEN, FUTTER, GERAETE,
   JAHRESZEIT_NAMEN, type Jahreszeit, LEBENSPHASEN, type Lebensphase, type LocusId, type Naehrstoff,
-  type SpielArt, type TraegerAnzeige, type WertAnzeige, type Zertifikat, allelDef, kalender, locusDef,
+  type Genom, type SpielArt, type TraegerAnzeige, type WertAnzeige, type Zertifikat, allelDef, kalender, locusDef, phaenotypLabel,
+  verdecktIm,
 } from '@drachen/kern';
+import { type InfoSchluessel, ZWISCHENFORM_INFO } from './katalog.ts';
 
 const ganz = new Intl.NumberFormat('de-DE', { maximumFractionDigits: 0 });
 const eins = new Intl.NumberFormat('de-DE', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
@@ -106,6 +108,18 @@ export function allelName(locus: LocusId, allel: string): string {
 /** „Albino (a) / normal (A)“ – Allel-Kürzel mit Namen. */
 export function genotypText(locus: LocusId, g: BekannterGenotyp): string {
   return g.allele.map((a) => `${allelName(locus, a)} (${a})`).join(' / ');
+}
+
+/**
+ * Ausprägung neben dem Genotyp, wo sie mehr sagt als die Allele: verdeckte Gene („verdeckt: Segelflügel“ beim
+ * Lindwurm, `verdecktIm`) und mischerbige Gene mit Zwischenform („Stummelflügel“). Text aus `phaenotypLabel`; sonst `null`.
+ */
+export function genZusatz(locus: LocusId, allele: readonly string[], genom: Genom | undefined): { text: string; info: InfoSchluessel | null } | null {
+  const verdeckt = genom !== undefined && verdecktIm(genom, locus);
+  const zwischenform = locusDef(locus).mischerbigName !== undefined && new Set(allele).size > 1;
+  if (!verdeckt && !zwischenform) return null;
+  const text = phaenotypLabel(locus, allele, verdeckt);
+  return text ? { text, info: verdeckt ? 'verdeckteAnlage' : (ZWISCHENFORM_INFO[locus] ?? null) } : null;
 }
 
 export function quelleText(q: BekannterGenotyp['quelle']): string {

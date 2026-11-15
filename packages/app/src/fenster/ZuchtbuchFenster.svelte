@@ -209,7 +209,7 @@
         <h3>Was du weißt</h3>
         <dl class="steckbrief klein">
           {#if info.zertifikate.length}<dt>Zertifikate<Info von="zertifikat" /></dt><dd>{info.zertifikate.map(zertifikatText).join(' · ')}</dd>{/if}
-          <dt>Gene<Info von="gene" /></dt><dd><GeneListe {gene} klappbar={gene.length > 8} /></dd>
+          <dt>Gene<Info von="gene" /></dt><dd><GeneListe {gene} genom={wahl ? s.drachen[wahl]?.genom : undefined} klappbar={gene.length > 8} /></dd>
           {#if info.potenzial}<dt>Potenzial<Info von="potenzial" /></dt><dd>{Object.entries(info.potenzial).map(([a, w]) => `${attributName(a)} ${Math.round(w)}`).join(' · ')}</dd>{/if}
           {#if info.quellen.traeger !== 'keine'}<dt>Erbkrankheiten<Info von="erbkrankheit" /></dt><dd>{Object.entries(info.traeger).map(([k, t]) => `${krankheitName(k)}: ${traegerText(t)}`).join(' · ')}</dd>{/if}
           {#if info.eigenheiten.bekannt.length}<dt>Eigenheiten<Info von="eigenheit" /></dt><dd>{info.eigenheiten.bekannt.map((e) => e.name).join(', ')}</dd>{/if}
@@ -236,7 +236,7 @@
         </div>
         <dl class="steckbrief klein">
           <dt>Zertifikate</dt><dd>{info.zertifikate.length ? info.zertifikate.map(zertifikatText).join(' · ') : 'keine'}</dd>
-          <dt>Gene</dt><dd><GeneListe {gene} klappbar={gene.length > 8} /></dd>
+          <dt>Gene</dt><dd><GeneListe {gene} genom={wahl ? s.drachen[wahl]?.genom : undefined} klappbar={gene.length > 8} /></dd>
         </dl>
         <button class="knopf leise klein" type="button" onclick={() => (wahl = null)}>Zur Übersicht</button>
       {:else}

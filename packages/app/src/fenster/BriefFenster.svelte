@@ -146,7 +146,7 @@
           <dt>Gene</dt>
           <dd>
             {#if gene.length === 0}<span class="leise">noch keines bekannt</span>
-            {:else}<GeneListe {gene} klappbar />{/if}
+            {:else}<GeneListe {gene} genom={s.drachen[schlupf.drache.id]?.genom} klappbar />{/if}
           </dd>
           {#if bekannt.potenzial}<dt>Potenzial<Info von="potenzial" /></dt><dd>{Object.entries(bekannt.potenzial).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([a, w]) => `${attributName(a)} ${Math.round(w)}`).join(', ')}</dd>{/if}
           <dt>Zuchtbuch<Info von="zuchtbuch" /></dt><dd>{d.eingetragen ? 'eingetragen' : d.lebt ? 'nicht eingetragen' : 'lebt nicht mehr'}</dd>

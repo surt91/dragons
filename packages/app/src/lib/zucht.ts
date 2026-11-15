@@ -6,11 +6,27 @@
  * Spielstands dienen hier nur für das, was der Spieler ohnehin sieht (Aussehen, Geschlecht, Wohnort, Stammbaum).
  */
 import {
-  type Aussehen, type EiAussehen, type EiInfo, type LinienEintrag, type LinienOrt, type PartnerArt, type Spielstand, RUECKDECKUNG,
-  aussehenVon, bruthausInfo, deckkatalog, erwarteteInzucht, istZuchtreif, lebensphase, mitPartner, rueckdeckungenImJahr, stallDrachen,
-  zuchtbuch,
+  type Artanteile, type Aussehen, type EiAussehen, type EiInfo, type LinienEintrag, type LinienOrt, type PartnerArt, type Spielstand, RUECKDECKUNG,
+  SPIEL_ART, aussehenVon, bruthausInfo, deckkatalog, erwarteteInzucht, istZuchtreif, lebensphase, mitPartner, rueckdeckungenImJahr, stallDrachen,
+  standardArtVon, zuchtbuch,
 } from '@drachen/kern';
 import { kurzname } from '../raeume/hilfen.ts';
+
+// ---------------------------------------------------------------- Arten
+
+/** Gehört das Tier zu einer seltenen Art (`SPIEL_ART[art].verbreitung`, z. B. Lindwurm)? Mischlinge nie. */
+export function istSelten(artanteile: Artanteile): boolean {
+  const art = standardArtVon(artanteile);
+  return art !== null && SPIEL_ART[art].verbreitung.art === 'selten';
+}
+
+/**
+ * Tiere seltener Arten zuerst, sonst in der Reihenfolge des Kerns – für das Angebot der Händlerin (Gehege und Fenster)
+ * und den Deckkatalog, damit das neue Tier nicht unten in der Liste verschwindet.
+ */
+export function seltenZuerst<T>(liste: readonly T[], artanteile: (t: T) => Artanteile): T[] {
+  return [...liste.filter((t) => istSelten(artanteile(t))), ...liste.filter((t) => !istSelten(artanteile(t)))];
+}
 
 // ---------------------------------------------------------------- Gelege
 

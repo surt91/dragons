@@ -48,11 +48,11 @@ python3 -I werkzeuge/teile/maulinneres.py <kopf> [--zahnlos] --liefern         #
 Die PNG unter `assets/teile/` sind die Quelle: Alle Werkzeuge lesen und schreiben sie, die Herkunft steht in der `.json` daneben. Ausgeliefert wird nur `<teil>.webp`, verlustfrei und bitgleich (rund ein Fünftel kleiner); das Manifest der Darstellung lädt nur sie. Nach jeder Änderung an einem Teil:
 
 ```bash
-python3 -I werkzeuge/teile/teile_webp.py            # fehlende oder abweichende WebP erzeugen, alle prüfen
-python3 -I werkzeuge/teile/teile_webp.py --pruefen  # nur prüfen (Rückgabe 1 bei Abweichung)
+python3 -I werkzeuge/teile/teile_webp.py            # fehlende oder veraltete WebP erzeugen
+python3 -I werkzeuge/teile/teile_webp.py --pruefen  # alle Pixel für Pixel prüfen (Rückgabe 1 bei Abweichung)
 ```
 
-Das Skript dekodiert jede WebP und vergleicht sie Pixel für Pixel (RGBA) mit der PNG; ein Test der Darstellung prüft, dass zu jeder PNG eine WebP liegt.
+Das Skript dekodiert jede neue WebP vor dem Schreiben und vergleicht sie Pixel für Pixel (RGBA) mit der PNG. In `webp-quellen.generiert.json` hält es je WebP den SHA-256 ihrer PNG; ein Test der Darstellung (`test/teil-dateien.test.ts`) schlägt fehl, sobald eine PNG geändert und ihre WebP nicht neu erzeugt ist.
 
 ### Bekannte Fallen
 

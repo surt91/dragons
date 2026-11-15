@@ -261,6 +261,11 @@ export interface Standardvergleich {
   /** Erfüllte Zuchtziele und ihre Zahl (für „5 von 7“). */
   readonly erfuellt: number;
   readonly zuchtziele: number;
+  /**
+   * Der Drache hat keine Art mit eigenem Standard (Mischling): `art` ist der Standard, dem er am nächsten kommt – wie
+   * in der offenen Klasse. Die App nennt ihn dann.
+   */
+  readonly naechsterStandard: boolean;
 }
 
 /**
@@ -271,15 +276,16 @@ export interface Standardvergleich {
 export function standardvergleich(stand: Spielstand, drachenId: string, art?: ArtId): Standardvergleich {
   const d = eigenerDrache(stand, drachenId);
   const aussehen = aussehenVon(d, stand.woche);
-  const zielArt = art ?? hauptart(d.artanteile) ?? [...SPIEL_ARTEN].sort((x, y) => standardtreue(aussehen, y) - standardtreue(aussehen, x))[0]!;
-  return { drachenId, ...vergleicheAussehen(aussehen, zielArt) };
+  const eigene = art ?? hauptart(d.artanteile);
+  const zielArt = eigene ?? [...SPIEL_ARTEN].sort((x, y) => standardtreue(aussehen, y) - standardtreue(aussehen, x))[0]!;
+  return { drachenId, ...vergleicheAussehen(aussehen, zielArt), naechsterStandard: eigene === null };
 }
 
 /**
  * Vergleich eines Aussehens mit dem Standard einer Art – Grundlage von `standardvergleich`, auch für Tiere, die
  * nicht (mehr) im Gestüt stehen (Händlerangebot, Zuchtbuch). Nur das Aussehen zählt.
  */
-export function vergleicheAussehen(aussehen: Aussehen, art: ArtId): Omit<Standardvergleich, 'drachenId'> {
+export function vergleicheAussehen(aussehen: Aussehen, art: ArtId): Omit<Standardvergleich, 'drachenId' | 'naechsterStandard'> {
   const sd = standarddaten(art);
   const ideal = sd.rassestandard.ideal;
   const merkmale = sd.rassestandard.merkmale.map((e): MerkmalVergleich => {

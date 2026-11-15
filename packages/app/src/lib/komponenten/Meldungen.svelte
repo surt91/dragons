@@ -1,13 +1,71 @@
 <!--
   Meldungen: Rückmeldungen zu Aktionen (Erfolg, Hinweis, Fehler). Fehler werden als „alert“
-  vorgelesen und bleiben, bis sie geschlossen werden.
+  vorgelesen und bleiben, bis sie geschlossen werden. Die Zettel stehen in der Ecke, in der sie nichts Bedienbares
+  verdecken (meldungsplatz.ts); Klicks gehen trotzdem durch sie hindurch, nur das Kreuz fängt sie.
 -->
 <script lang="ts">
   import Piktogramm from './Piktogramm.svelte';
   import { spiel } from '../spiel.svelte.ts';
+  import { type Ecke, type Kasten, ERSTE_ECKE, waehleEcke } from './meldungsplatz.ts';
+
+  /** Was angeklickt werden kann: Bedienelemente und die Hotspots der Bühne (Objekte und Flächen `data-bedienbar`, Schilder `data-hotspot`) */
+  const BEDIENBAR = 'button, a[href], input, select, textarea, summary, [role="button"], [role="tab"], [data-bedienbar], [data-hotspot]';
+
+  let stapel = $state<HTMLElement | null>(null);
+  let ecke = $state<Ecke>(ERSTE_ECKE);
+
+  const kasten = (r: DOMRect): Kasten => ({ links: r.left, oben: r.top, rechts: r.right, unten: r.bottom });
+
+  /**
+   * Ob ein Bedienelement im Fenster zu sehen ist (Mitte oder eine Ecke obenauf): Was aus dem Scrollbereich gerollt ist
+   * oder unter der Abdeckung einer Buchseite liegt, verdeckt der Zettel nicht.
+   */
+  function obenauf(b: Element, r: DOMRect): boolean {
+    const punkte: [number, number][] = [[(r.left + r.right) / 2, (r.top + r.bottom) / 2], [r.left + 2, r.top + 2], [r.right - 2, r.top + 2], [r.left + 2, r.bottom - 2], [r.right - 2, r.bottom - 2]];
+    return punkte.some(([x, y]) => {
+      const t = document.elementFromPoint(x, y);
+      return t !== null && (t === b || b.contains(t));
+    });
+  }
+
+  /** Ecke neu wählen: Ist ein Fenster offen, zählt nur, was darin und in der Leiste bedienbar ist (der Raum ruht). */
+  function platzieren(): void {
+    const el = stapel;
+    if (!el) return;
+    const fenster = [...document.querySelectorAll('[data-fensterschicht] [role="dialog"]')];
+    const wurzeln: ParentNode[] = fenster.length ? [...fenster, ...document.querySelectorAll('[data-leiste]')] : [document];
+    const bedienbar: Kasten[] = [];
+    for (const w of wurzeln) {
+      for (const b of w.querySelectorAll(BEDIENBAR)) {
+        if (el.contains(b) || !b.checkVisibility({ visibilityProperty: true })) continue;
+        for (const r of b.getClientRects()) if (r.width > 0 && r.height > 0 && (!fenster.length || obenauf(b, r))) bedienbar.push(kasten(r));
+      }
+    }
+    const r = el.getBoundingClientRect();
+    // Abstände aus dem Stil (--meldung-rand, --meldung-unten), damit Rechnung und Lage dieselben sind
+    const stil = getComputedStyle(el);
+    const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
+    const laenge = (name: string): number => {
+      const v = stil.getPropertyValue(name).trim();
+      return v.endsWith('rem') ? parseFloat(v) * rem : parseFloat(v);
+    };
+    const lage = { breite: innerWidth, hoehe: innerHeight, rand: laenge('--meldung-rand'), randUnten: laenge('--meldung-unten'), w: r.width, h: r.height };
+    ecke = waehleEcke(lage, bedienbar, fenster.map((f) => kasten(f.getBoundingClientRect())), ecke);
+  }
+
+  // Solange Zettel stehen, regelmäßig nachsehen: Fenster gehen auf und zu, Räume wechseln, die Sicht ändert sich
+  $effect(() => {
+    if (!spiel.meldungen.length) {
+      ecke = ERSTE_ECKE;
+      return;
+    }
+    const takt = setInterval(platzieren, 400);
+    requestAnimationFrame(platzieren);
+    return () => clearInterval(takt);
+  });
 </script>
 
-<div class="meldungen" aria-live="polite">
+<div class="meldungen" class:oben={ecke.startsWith('oben')} class:links={ecke.endsWith('links')} aria-live="polite" data-meldungen={ecke} bind:this={stapel}>
   {#each spiel.meldungen as m (m.id)}
     <div class="meldung {m.art}" role={m.art === 'fehler' ? 'alert' : 'status'}>
       <Piktogramm name={m.art === 'fehler' ? 'warnung' : m.art === 'erfolg' ? 'haken' : 'info'} />
@@ -24,17 +82,28 @@
 
 <style>
   .meldungen {
+    /* Abstand zum Rand und, unten, über der Leiste („Weiter“ bleibt frei); Platzwahl liest dieselben Werte */
+    --meldung-rand: var(--a4);
+    --meldung-unten: 5.5rem;
     position: fixed;
-    right: var(--a4);
-    /* über der Leiste, damit „Weiter“ frei bleibt */
-    bottom: 5.5rem;
+    right: var(--meldung-rand);
+    bottom: var(--meldung-unten);
     z-index: 20;
     display: grid;
     gap: var(--a2);
     width: min(26rem, calc(100vw - 2rem));
-    /* Die Zettel liegen oft über dem Fuß eines Fensters („Plan bestätigen“, „Starts austragen“): Klicks gehen durch
-       sie hindurch, nur das Kreuz zum Schließen fängt sie. */
+    /* Klicks gehen durch die Zettel hindurch, nur das Kreuz zum Schließen fängt sie (falls doch einmal keine Ecke
+       frei ist) */
     pointer-events: none;
+  }
+  /* andere Ecken (meldungsplatz.ts), wenn unten rechts etwas Bedienbares liegt */
+  .meldungen.oben {
+    top: var(--meldung-rand);
+    bottom: auto;
+  }
+  .meldungen.links {
+    left: var(--meldung-rand);
+    right: auto;
   }
   /* Meldung: Notizzettel am Rand, links eine Tintenlinie in der Farbe der Art (Farbe trägt nie allein: Zeichen und
      bei Fehlern der fette Satz „Das geht gerade nicht.“) */

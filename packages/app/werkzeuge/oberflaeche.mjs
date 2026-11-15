@@ -23,7 +23,8 @@
  * CDP_PORT (Browser, Standard 9341; cdp.mjs bricht ab, wenn er belegt ist), FENSTER_ZIEL
  * (anderer Ordner für Bilder und Prüfbericht), PRUEF_ROH (Zwischendateien für kontrast.py, Standard /tmp/dg-ap6-pruefung),
  * GRAFIK (siehe cdp.mjs; mit SwiftShader dauert der Lauf rund 50 Minuten).
- * Rückgabe 1, wenn eine Prüfung etwas findet (Befunde je Art am Ende) oder die Konsole Fehler meldet.
+ * Rückgabe 1, wenn eine Prüfung etwas findet (Befunde je Art am Ende) oder die Konsole Fehler meldet; gewollte
+ * Abweichungen stehen in ERWARTET (zählen nicht, ein veralteter Eintrag gibt einen Hinweis).
  */
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -49,7 +50,7 @@ const FENSTER = [
   ['03-steckbrief-lebensbuch', '?demo=ausgebaut#/box/D3?fenster=steckbrief:D3:lebensbuch'],
   ['04-steckbrief-gene', '?demo=ausgebaut#/box/D3?fenster=steckbrief:D3:gene'],
   // Daumenregister mit Tastaturfokus: Zettel mit dem Namen und Statuszeile
-  ['04b-steckbrief-register-fokus', '?demo=ausgebaut#/box/D3?fenster=steckbrief:D3:gene', [1600, 900], { fokus: '.fenster.buch .reiter button:nth-child(4)' }],
+  ['04b-steckbrief-register-fokus', '?demo=ausgebaut#/box/D3?fenster=steckbrief:D3:gene', [1600, 900], { fokus: '[data-daumenregister] [role="tab"]:nth-child(4)' }],
   ['05-steckbrief-abstammung', '?demo=ausgebaut#/box/D3?fenster=steckbrief:D3:abstammung'],
   ['06-zuwendung', '?demo=ausgebaut#/box/D3?fenster=zuwendung:D3'],
   ['07-name', '?demo=ausgebaut#/box/D3?fenster=name:D3'],
@@ -155,14 +156,30 @@ const FENSTER = [
   ['7-haendlerin-1920x1080', '?demo=ausgebaut#/haendlerhof?fenster=haendler', [1920, 1080]],
 ];
 
+/**
+ * Erwartete Befunde: gewollte Abweichungen, die die Prüfung meldet, die aber nicht rot machen sollen – damit Rot
+ * „etwas Neues“ heißt. Je Eintrag: Aufnahme (Dateiname ohne Endung, große Schrift mit „-gross“), Art (Schlüssel aus
+ * ARTEN), wo (Element am Ende des Pfads: Tag, z. B. 'canvas'), Grund und Datum der Entscheidung. Tritt ein erwarteter
+ * Befund nicht mehr auf, meldet die Prüfung einen Hinweis: dann den Eintrag löschen.
+ */
+const ERWARTET = [
+  ...['56b-zielschiessen-3s', '56b-zielschiessen-8s', '56b-zielschiessen-14s'].map((aufnahme) => ({
+    aufnahme, art: 'zeiger', wo: 'canvas', datum: '2026-11-15',
+    grund: 'Über der Leinwand des Zielschießens ist das Fadenkreuz der Zeiger (--zeiger-verborgen); vom Auftraggeber im Spieltest bestätigt',
+  })),
+];
+
 const server = await starteVite({ port, cwd: app, argumente: ['preview', '--outDir', ausgabe] });
 const warte = (ms) => new Promise((ok) => setTimeout(ok, ms));
 const b = await starteBrowser({ breite: 1600, hoehe: 900, port: Number(process.env.CDP_PORT ?? 9341) });
 
 /** Im Fenster der Seite: Linien gegen Schrift, Zeiger, Textzeilen. */
 const PRUEFEN = `(() => {
-  const bereich = [document.querySelector('.fensterschicht'), document.querySelector('.leiste')].filter(Boolean);
+  const bereich = [document.querySelector('[data-fensterschicht]'), document.querySelector('[data-leiste]')].filter(Boolean);
   const sichtbar = (el) => { const r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0 && el.checkVisibility({ visibilityProperty: true, contentVisibilityAuto: true }); };
+  // absolut gesetzt mit Bezug außerhalb des Scrollbereichs k (z. B. das Daumenregister am Seitenrand): wird von ihm
+  // weder beschnitten noch gescrollt
+  const ausserhalb = (el, k) => { for (let a = el; a && a !== k; a = a.parentElement) { const pos = getComputedStyle(a).position; if ((pos === 'absolute' || pos === 'fixed') && !(a.offsetParent && k.contains(a.offsetParent))) return true; } return false; };
   const pfad = (el) => { const t = []; for (let a = el; a && t.length < 4 && a !== document.body; a = a.parentElement) t.unshift(a.tagName.toLowerCase() + (a.classList.length ? '.' + [...a.classList].slice(0, 2).join('.') : '')); return t.join(' > '); };
   // Textzeilen
   const texte = [];
@@ -265,7 +282,7 @@ const PRUEFEN = `(() => {
   // (Name links, Wert rechts, Beschreibung darunter) sind getrennte Zellen und gehören nicht dazu.
   const FLUSS = new Set(['block', 'list-item', 'table-cell', 'flow-root']);
   const inline = (e) => { const d = getComputedStyle(e).display; return d.startsWith('inline') || d === 'contents'; };
-  for (const el of document.querySelectorAll('.fensterschicht *')) {
+  for (const el of document.querySelectorAll('[data-fensterschicht] *')) {
     if (!FLUSS.has(getComputedStyle(el).display) || !el.checkVisibility({ visibilityProperty: true })) continue;
     const fs = parseFloat(getComputedStyle(el).fontSize);
     const rects = [];
@@ -306,61 +323,74 @@ const PRUEFEN = `(() => {
       if (links < rand - 3) { einzug.push({ el: pfad(el) + ' „' + el.textContent.trim().slice(0, 40) + '“', einzug: Math.round(rand), zeile: Math.round(links) }); break; }
     }
   }
-  // Keine halb angeschnittene Zeile am unteren Rand eines Fensterkörpers: Der sichtbare Bereich (Innenkante des
-  // Körpers) endet nie mitten in einer Textzeile; läuft der Inhalt weiter, muss „weiter unten“ zu sehen sein
-  const angeschnitten = [];
-  for (const k of document.querySelectorAll('.fensterschicht :is(.fenster-koerper, .buchseite-fluss)')) {
-    if (getComputedStyle(k).overflowY === 'hidden') continue;
+  // Scrollbereiche der Fenster (Fensterkörper, einzeln scrollende Buchseite: Haken data-schnitt, schnittkante.ts) und
+  // ihre Sicht: Im Buch endet sie je Seite an der Oberkante der Abdeckung, sonst an der Innenkante des Bereichs
+  const bereiche = [...document.querySelectorAll('[data-fensterschicht] [data-schnitt]')].filter((k) => getComputedStyle(k).overflowY !== 'hidden').map((k) => {
     const kr = k.getBoundingClientRect();
-    const kanteBei = () => kr.top + k.clientTop + k.clientHeight;
-    if (k.scrollHeight > k.clientHeight + 2 && k.scrollTop + k.clientHeight < k.scrollHeight - 2 && !k.parentElement?.querySelector(':scope > .mehr-hinweis.sichtbar')) {
-      angeschnitten.push({ el: pfad(k) + ' (läuft weiter ohne Hinweis)', kante: Math.round(kanteBei()), zeile: null });
+    const oben = kr.top + k.clientTop, unten = oben + k.clientHeight, mitte = kr.left + k.clientLeft + k.clientWidth / 2;
+    const buch = k.dataset.schnitt === 'buch';
+    const deckel = (seite) => { const d = k.querySelector('[data-schnittabdeckung] > [data-seite="' + seite + '"]')?.getBoundingClientRect(); return d && d.height >= 1 ? d.top : unten; };
+    const kante = { links: deckel('links'), rechts: deckel('rechts') };
+    const seiteVon = (q) => (!buch || (q.left + q.right) / 2 < mitte ? 'links' : 'rechts');
+    // Höhe, die der Bereich ohne Schnitt hätte (der Außenabstand unten kürzt eine Spalte bis zur Schnittkante)
+    const raum = k.clientHeight + (parseFloat(k.style.marginBottom) || 0);
+    return { k, kr, oben, unten, buch, kante, seiteVon, kanteVon: (q) => (buch ? kante[seiteVon(q)] : unten), raum, weiter: k.scrollTop + k.clientHeight < k.scrollHeight - 2 };
+  });
+  // Keine halb angeschnittene Zeile am unteren Rand der Sicht: Textzeilen und kleine Einheiten (bis drei Zeilen hoch:
+  // Porträts, Abzeichen, Knöpfe) enden nie an der Kante. Höhere Bilder und Karten dürfen angeschnitten sein, wenn
+  // „weiter unten“ darauf hinweist – so wie schnittkante.ts im Notfall schneidet (sonst bliebe bei hohen Karten zweier
+  // Seiten kaum etwas stehen). Läuft der Inhalt weiter, muss der Hinweis zu sehen sein.
+  const angeschnitten = [];
+  for (const { k, kanteVon, weiter } of bereiche) {
+    if (k.scrollHeight > k.clientHeight + 2 && weiter && !k.parentElement?.querySelector(':scope > [data-mehr-hinweis="sichtbar"]')) {
+      angeschnitten.push({ el: pfad(k) + ' (läuft weiter ohne Hinweis)', kante: Math.round(kanteVon({ left: 0, right: 0 })), zeile: null });
     }
     const w = document.createTreeWalker(k, NodeFilter.SHOW_TEXT);
     let n;
     while ((n = w.nextNode())) {
       // unsichtbare Namen (nur für Bildschirmleser) und das Daumenregister neben dem Körper zählen nicht
-      if (!n.data.trim() || !n.parentElement?.checkVisibility({ visibilityProperty: true }) || n.parentElement.closest('.unsichtbar, .fenster.buch .fenster-inhalt > .reiter:first-child')) continue;
+      if (!n.data.trim() || !n.parentElement?.checkVisibility({ visibilityProperty: true }) || n.parentElement.closest('.unsichtbar') || ausserhalb(n.parentElement, k)) continue;
       const r = document.createRange(); r.selectNodeContents(n);
-      const z = [...r.getClientRects()].find((q) => { const unten = kanteBei(); const luft = Math.max(2, q.height / 8 + 1); return q.width > 1 && q.top < unten - luft && q.bottom > unten + luft; });
-      if (z) { angeschnitten.push({ el: pfad(n.parentElement) + ' „' + n.data.trim().slice(0, 40) + '“', kante: Math.round(kanteBei()), zeile: Math.round(z.top) }); break; }
+      const z = [...r.getClientRects()].find((q) => { const unten = kanteVon(q); const luft = Math.max(2, q.height / 8 + 1); return q.width > 1 && q.top < unten - luft && q.bottom > unten + luft; });
+      if (z) { angeschnitten.push({ el: pfad(n.parentElement) + ' „' + n.data.trim().slice(0, 40) + '“', kante: Math.round(kanteVon(z)), zeile: Math.round(z.top) }); break; }
     }
-    // Bilder ebenso (sehr hohe ausgenommen, die dürfen nur zur Hälfte zu sehen sein)
-    for (const b of k.querySelectorAll('img, canvas, .drachenbild')) {
-      const q = b.getBoundingClientRect(); const unten = kanteBei();
-      if (q.height > 1 && q.height <= k.clientHeight / 2 && b.checkVisibility() && q.top < unten - 2 && q.bottom > unten + 2) { angeschnitten.push({ el: pfad(b) + ' (Bild)', kante: Math.round(unten), zeile: Math.round(q.top) }); break; }
+    const klein = 3 * parseFloat(getComputedStyle(k).fontSize);
+    for (const b of k.querySelectorAll('img, canvas, svg, .drachenbild, button, select, input')) {
+      const q = b.getBoundingClientRect(); const unten = kanteVon(q);
+      if (q.height > 1 && q.height <= klein && b.checkVisibility() && !ausserhalb(b, k) && q.top < unten - 2 && q.bottom > unten + 2) { angeschnitten.push({ el: pfad(b) + ' (Bild oder Knopf)', kante: Math.round(unten), zeile: Math.round(q.top) }); break; }
     }
   }
-  // Buchseite mehr als zur Hälfte leer, während die andere Seite weiterläuft (jede Seite für sich: sichtbare Zeilen und
-  // Bilder links/rechts vom Falz, und ob unterhalb ihres Scrollbereichs noch etwas folgt)
+  // Sicht mehr als zur Hälfte leer, obwohl Inhalt folgt (Zuchtbuch mit großer Schrift zeigte fast leere Seiten): je
+  // Seite des Buchs bzw. für die Spalte, gemessen gegen die Höhe, die der Bereich ohne Schnitt hätte. Im Buch zählt
+  // auch, wenn die eine Seite kurz bleibt, während der Inhalt in Spalten drüben weiterläuft.
   const halbleer = [];
-  for (const k of document.querySelectorAll('.fensterschicht .fenster.buch > .fenster-koerper')) {
-    const kr = k.getBoundingClientRect();
-    const oben = kr.top + k.clientTop, hoehe = k.clientHeight, falz = kr.left + kr.width / 2;
+  for (const { k, kr, oben, unten, buch, kante, seiteVon, raum, weiter } of bereiche) {
     const seite = { links: { unten: oben, weiter: false }, rechts: { unten: oben, weiter: false } };
-    const clipVon = (el) => { for (let a = el; a; a = a.parentElement) { if (a === k || /auto|scroll|hidden/.test(getComputedStyle(a).overflowY)) { const r = a.getBoundingClientRect(); return { oben: r.top + a.clientTop, unten: r.top + a.clientTop + a.clientHeight }; } } return { oben, unten: oben + hoehe }; };
+    const clipVon = (el) => { for (let a = el; a; a = a.parentElement) { if (a === k || /auto|scroll|hidden/.test(getComputedStyle(a).overflowY)) { const r = a.getBoundingClientRect(); return { oben: r.top + a.clientTop, unten: r.top + a.clientTop + a.clientHeight }; } } return { oben, unten }; };
     const zaehle = (q, el) => {
       const x = (q.left + q.right) / 2;
       if (q.width < 1 || q.height < 1 || x < kr.left || x > kr.right) return;
-      const s = seite[x < falz ? 'links' : 'rechts'], c = clipVon(el);
-      if (q.top >= c.unten - 2) s.weiter = true;
-      else if (q.bottom > c.oben) s.unten = Math.max(s.unten, Math.min(q.bottom, c.unten));
+      const name = seiteVon(q), s = seite[name], c = clipVon(el);
+      const sicht = Math.min(c.unten, buch ? kante[name] : unten);
+      if (q.top >= sicht - 2) s.weiter = true;
+      else if (q.bottom > c.oben) s.unten = Math.max(s.unten, Math.min(q.bottom, sicht));
     };
     const w = document.createTreeWalker(k, NodeFilter.SHOW_TEXT);
     let n;
     while ((n = w.nextNode())) {
-      if (!n.data.trim() || !n.parentElement?.checkVisibility({ visibilityProperty: true }) || n.parentElement.closest('.unsichtbar, .reiter:first-child')) continue;
+      if (!n.data.trim() || !n.parentElement?.checkVisibility({ visibilityProperty: true }) || n.parentElement.closest('.unsichtbar') || ausserhalb(n.parentElement, k)) continue;
       const r = document.createRange(); r.selectNodeContents(n);
       for (const q of r.getClientRects()) zaehle(q, n.parentElement);
     }
     for (const b of k.querySelectorAll('img, canvas, .drachenbild, select, input')) if (b.checkVisibility()) zaehle(b.getBoundingClientRect(), b);
     // Fließt der Inhalt in Spalten von links nach rechts, hätte die kurze Seite Platz für das, was drüben weiterläuft;
     // stehen eigene Seiten nebeneinander (.seiten, .zwei-spalten), zählt nur, ob die kurze Seite selbst weiterliefe
-    const inhalt = k.querySelector(':scope > .fenster-inhalt');
-    const fluss = inhalt && getComputedStyle(inhalt).columnCount !== 'auto' && !inhalt.querySelector(':scope > :is(.seiten, .zwei-spalten)');
-    for (const [hier, dort] of [['links', 'rechts'], ['rechts', 'links']]) {
-      const gefuellt = (seite[hier].unten - oben) / hoehe;
-      if (gefuellt < 0.5 && (seite[hier].weiter || (fluss && seite[dort].weiter))) halbleer.push({ el: pfad(k.closest('.fenster')) + ': Seite ' + hier + ' nur zu ' + Math.round(gefuellt * 100) + ' % gefüllt, ' + (seite[hier].weiter ? 'ihr Inhalt läuft weiter' : dort + ' geht es weiter') });
+    const inhalt = k.querySelector(':scope > [data-fensterinhalt]');
+    const fluss = buch && inhalt && getComputedStyle(inhalt).columnCount !== 'auto' && !inhalt.querySelector(':scope > :is(.seiten, .zwei-spalten)');
+    for (const [hier, dort] of buch ? [['links', 'rechts'], ['rechts', 'links']] : [['links', null]]) {
+      const gefuellt = (seite[hier].unten - oben) / raum;
+      const folgt = seite[hier].weiter || (fluss && seite[dort].weiter);
+      if (gefuellt < 0.5 && weiter && folgt) halbleer.push({ el: pfad(k.closest('[data-fensterart]') ?? k) + ': ' + (buch ? 'Seite ' + hier : 'Sicht') + ' nur zu ' + Math.round(gefuellt * 100) + ' % gefüllt, ' + (seite[hier].weiter ? 'der Inhalt läuft weiter' : dort + ' geht es weiter') });
     }
   }
   // Schiebepfeile nur in Panoramen (Kern breiter als 1600); Räume ohne Panorama stehen mittig
@@ -388,12 +418,12 @@ const PRUEFEN = `(() => {
   }
   // Buch: kein Inhaltskasten schneidet die Mittellinie (Falz) zwischen den beiden Seiten
   const falz = [];
-  for (const buch of document.querySelectorAll('.fenster.buch')) {
-    const inhalt = buch.querySelector('.fenster-inhalt');
+  for (const buch of document.querySelectorAll('[data-fensterart="buch"]')) {
+    const inhalt = buch.querySelector('[data-fensterinhalt]');
     if (!inhalt) continue;
     const ri = inhalt.getBoundingClientRect();
     const mitte = (ri.left + ri.right) / 2;
-    const struktur = '.fenster, .fenster-koerper, .fenster-inhalt, .fenster-kopf, .fenster-fuss, .seiten, .zwei-spalten';
+    const struktur = '[data-fensterart], [data-schnitt], [data-fensterinhalt], [data-schnittabdeckung], [data-schnittabdeckung] > *, .fenster-kopf, .fenster-fuss, .seiten, .zwei-spalten';
     const kaesten = [];
     for (const el of buch.querySelectorAll('*')) {
       if (el.matches(struktur) || !el.checkVisibility({ visibilityProperty: true, contentVisibilityAuto: true })) continue;
@@ -419,7 +449,7 @@ const PRUEFEN = `(() => {
   }
   // Rahmen, Schatten und Fokusringe werden vom Fensterkörper (Scrollbereich) nicht seitlich abgeschnitten
   const abgeschnitten = [];
-  for (const k of document.querySelectorAll('.fenster-koerper')) {
+  for (const k of document.querySelectorAll('[data-fensterart] > [data-schnitt]')) {
     const kr = k.getBoundingClientRect();
     const links = kr.left + k.clientLeft, rechts = links + k.clientWidth;
     for (const el of k.querySelectorAll('*')) {
@@ -435,13 +465,7 @@ const PRUEFEN = `(() => {
       }
       const rand = ['Left', 'Right'].some((x) => parseFloat(s['border' + x + 'Width']) > 0 && s['border' + x + 'Style'] !== 'none');
       if (!extra && !rand) continue;
-      // absolut gesetzt mit Bezug außerhalb des Körpers (z. B. das Daumenregister): wird nicht vom Körper beschnitten
-      let frei = false;
-      for (let a = el; a && a !== k; a = a.parentElement) {
-        const pos = getComputedStyle(a).position;
-        if ((pos === 'absolute' || pos === 'fixed') && !(a.offsetParent && k.contains(a.offsetParent))) { frei = true; break; }
-      }
-      if (frei) continue;
+      if (ausserhalb(el, k)) continue;
       const r = el.getBoundingClientRect();
       if (!r.width || r.right < links || r.left > rechts) continue;
       if (r.left - extra < links - 0.5 || r.right + extra > rechts + 0.5) {
@@ -449,7 +473,7 @@ const PRUEFEN = `(() => {
       }
     }
   }
-  const fenster = [...document.querySelectorAll('.fenster')].map((f) => { const k = f.querySelector('.fenster-koerper'); const r = f.getBoundingClientRect(); return { klasse: f.className, breite: Math.round(r.width), hoehe: Math.round(r.height), koerper: k ? { sichtbar: k.clientHeight, inhalt: k.scrollHeight } : null }; });
+  const fenster = [...document.querySelectorAll('[data-fensterart]')].map((f) => { const k = f.querySelector(':scope > [data-schnitt]'); const r = f.getBoundingClientRect(); return { klasse: f.className, breite: Math.round(r.width), hoehe: Math.round(r.height), koerper: k ? { sichtbar: k.clientHeight, inhalt: k.scrollHeight } : null }; });
   return { texte: texte.filter((t) => t.oben).map(({ _el, oben, ...t }) => t), linien: linien.length, lineatur, verstoesse, zeiger, verdeckt, ueberdeckt, falz, abgeschnitten, pfeilFehler, einzug, angeschnitten, halbleer, fenster, titel: document.querySelector('[data-fenstertitel]')?.textContent?.trim() ?? null };
 })()`;
 
@@ -534,9 +558,12 @@ for (const [name, adresse, groesse = [1600, 900], optionen = {}] of FENSTER) {
       await b.ruhe();
     }
     if (optionen.zeige) {
-      // eine Stelle weiter unten im Fenster in den Blick rollen (z. B. eine Zeile mit Info-Zeichen)
-      const da = await b.auswerten(`(() => { const e = document.querySelector(${JSON.stringify(optionen.zeige)}); e?.scrollIntoView({ block: 'center' }); return !!e; })()`);
-      if (!da) throw new Error(`${name}: ${optionen.zeige} nicht gefunden (Vorführstand geändert?)`);
+      // eine Stelle weiter unten im Fenster in den Blick rollen (z. B. eine Zeile mit Info-Zeichen) – mit dem Mausrad wie
+      // ein Spieler, damit der Bildlauf einrastet wie im Spiel (schnittkante.ts)
+      const weg = await b.auswerten(`(() => { const e = document.querySelector(${JSON.stringify(optionen.zeige)}); const k = e?.closest('[data-schnitt]'); if (!e || !k) return null; const r = e.getBoundingClientRect(), q = k.getBoundingClientRect(); return [(q.left + q.right) / 2, (q.top + q.bottom) / 2, (r.top + r.bottom) / 2 - (q.top + q.bottom) / 2]; })()`);
+      if (!weg) throw new Error(`${name}: ${optionen.zeige} nicht gefunden (Vorführstand geändert?)`);
+      await b.sende('Input.dispatchMouseEvent', { type: 'mouseWheel', x: weg[0], y: weg[1], deltaX: 0, deltaY: weg[2] });
+      await warte(600);
       await b.ruhe();
     }
     if (optionen.fokus) {
@@ -555,7 +582,7 @@ for (const [name, adresse, groesse = [1600, 900], optionen = {}] of FENSTER) {
       await b.auswerten(MIT_TEXT);
     }
     eintrag[gross ? 'gross' : 'normal'] = { ...p, adresse };
-    console.log(`${datei.padEnd(34)} ${p.titel ?? '(kein Fenster)'} · Linien ${p.linien}, durch Schrift ${p.verstoesse.length}, Lineatur-Bilder ${p.lineatur.length}, Systemzeiger ${p.zeiger.length}, verdeckt ${p.verdeckt.length}, überdeckt ${p.ueberdeckt.length}, über den Falz ${p.falz.length}, abgeschnitten ${p.abgeschnitten.length}, Pfeile ohne Panorama ${p.pfeilFehler.length}, Einzug ${p.einzug.length}, angeschnittene Zeilen ${p.angeschnitten.length}, halb leere Buchseite ${p.halbleer.length}`);
+    console.log(`${datei.padEnd(34)} ${p.titel ?? '(kein Fenster)'} · Linien ${p.linien}, durch Schrift ${p.verstoesse.length}, Lineatur-Bilder ${p.lineatur.length}, Systemzeiger ${p.zeiger.length}, verdeckt ${p.verdeckt.length}, überdeckt ${p.ueberdeckt.length}, über den Falz ${p.falz.length}, abgeschnitten ${p.abgeschnitten.length}, Pfeile ohne Panorama ${p.pfeilFehler.length}, Einzug ${p.einzug.length}, angeschnittene Zeilen ${p.angeschnitten.length}, halb leere Sicht ${p.halbleer.length}`);
     for (const v of p.halbleer) console.log(`   H: ${v.el}`);
     for (const v of p.angeschnitten.slice(0, 3)) console.log(`   A: ${v.el} Kante ${v.kante}, Zeile ab ${v.zeile}`);
     for (const v of p.einzug.slice(0, 3)) console.log(`   Z: ${v.el} Text ab ${v.einzug}, Folgezeile ab ${v.zeile}`);
@@ -570,20 +597,38 @@ for (const [name, adresse, groesse = [1600, 900], optionen = {}] of FENSTER) {
 }
 const konsole = b.konsole.filter((k) => !/Download the Svelte|GPU stall|WebGL/.test(k));
 // Befunde je Art über alle Fenster (normal und groß)
-const ARTEN = { verstoesse: 'Linien durch Schrift', lineatur: 'Lineatur-Bilder', zeiger: 'Systemzeiger', verdeckt: 'verdeckt', ueberdeckt: 'überdeckt', falz: 'über den Falz', abgeschnitten: 'abgeschnitten', pfeilFehler: 'Pfeile ohne Panorama', einzug: 'Einzug', angeschnitten: 'angeschnittene Zeilen', halbleer: 'halb leere Buchseite' };
+const ARTEN = { verstoesse: 'Linien durch Schrift', lineatur: 'Lineatur-Bilder', zeiger: 'Systemzeiger', verdeckt: 'verdeckt', ueberdeckt: 'überdeckt', falz: 'über den Falz', abgeschnitten: 'abgeschnitten', pfeilFehler: 'Pfeile ohne Panorama', einzug: 'Einzug', angeschnitten: 'angeschnittene Zeilen', halbleer: 'halb leere Sicht' };
 const befunde = [];
+const erwartet = [];
+const getroffen = new Set();
+/** Element am Ende des Pfads eines Befunds (Tag), für den Abgleich mit ERWARTET */
+const endTag = (v) => (v.el ?? v.textPfad ?? '').split(' > ').at(-1)?.split(/[.:\s]/)[0];
 for (const [name, eintrag] of Object.entries(bericht)) {
   for (const [g, p] of Object.entries(eintrag)) {
-    for (const [art, text] of Object.entries(ARTEN)) if (p[art]?.length) befunde.push(`${name}${g === 'gross' ? '-gross' : ''}: ${p[art].length} × ${text}`);
+    const aufnahme = `${name}${g === 'gross' ? '-gross' : ''}`;
+    for (const [art, text] of Object.entries(ARTEN)) {
+      const neu = [];
+      for (const v of p[art] ?? []) {
+        const e = ERWARTET.find((x) => x.aufnahme === aufnahme && x.art === art && (!x.wo || endTag(v) === x.wo));
+        if (e) getroffen.add(e);
+        else neu.push(v);
+      }
+      if ((p[art]?.length ?? 0) > neu.length) erwartet.push(`${aufnahme}: ${p[art].length - neu.length} × ${text}`);
+      if (neu.length) befunde.push(`${aufnahme}: ${neu.length} × ${text}`);
+    }
   }
 }
+const aufgenommen = new Set(Object.entries(bericht).flatMap(([name, e]) => Object.keys(e).map((g) => `${name}${g === 'gross' ? '-gross' : ''}`)));
+const veraltet = ERWARTET.filter((e) => aufgenommen.has(e.aufnahme) && !getroffen.has(e));
 const konsoleFehler = konsole.filter((k) => /error|Ausnahme/i.test(k));
 writeFileSync(join(roh, 'pruefung.json'), JSON.stringify(bericht));
 writeFileSync(join(ziel, 'pruefung.json'), JSON.stringify(Object.fromEntries(Object.entries(bericht).map(([k, v]) => [k, Object.fromEntries(Object.entries(v).map(([g, p]) => [g, { titel: p.titel, adresse: p.adresse, linien: p.linien, durchSchrift: p.verstoesse, lineaturBilder: p.lineatur, systemzeiger: p.zeiger, verdeckt: p.verdeckt, ueberdeckt: p.ueberdeckt, falz: p.falz, abgeschnitten: p.abgeschnitten, pfeilFehler: p.pfeilFehler, einzug: p.einzug, angeschnitten: p.angeschnitten, halbleer: p.halbleer, fenster: p.fenster }]))])), null, 1));
 if (konsole.length) console.log('Konsole:', konsole.slice(0, 10));
 await b.schliessen();
 server.beenden();
+for (const z of erwartet) console.log(`Erwartet: ${z}`);
+for (const e of veraltet) console.log(`Hinweis: erwarteter Befund tritt nicht mehr auf: ${e.aufnahme} (${ARTEN[e.art]}, ${e.datum}) – Eintrag in ERWARTET löschen`);
 for (const z of befunde) console.log(`Befund: ${z}`);
 for (const z of konsoleFehler.slice(0, 10)) console.log(`Befund: Konsole: ${z.slice(0, 200)}`);
-console.log(`Oberflächenprüfung: ${Object.keys(bericht).length} Fenster, ${befunde.length + konsoleFehler.length} Befunde (Grafik ${b.grafik}, WebGL: ${b.renderer ?? 'keins'})`);
+console.log(`Oberflächenprüfung: ${Object.keys(bericht).length} Fenster, ${befunde.length + konsoleFehler.length} Befunde, ${erwartet.length} erwartet, ${veraltet.length} Hinweise (Grafik ${b.grafik}, WebGL: ${b.renderer ?? 'keins'})`);
 process.exitCode = befunde.length + konsoleFehler.length ? 1 : 0;

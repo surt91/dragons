@@ -104,14 +104,14 @@
     {:else}
     {#if !amtlich}<p class="kopf klein">{brief.absender} · {datumText(brief.woche)}</p>{/if}
     {#if schlupf?.drache}
-      <figure class="briefbild">
+      <figure class="briefbild" data-briefbild>
         <DrachenBild aussehen={schlupf.drache.aussehenBeimSchlupf} alt="{schlupf.drache.rufname} kurz nach dem Schlupf" groesse="klein" />
         <figcaption><strong>{schlupf.drache.rufname}</strong>, {geschlechtZeichen(schlupf.drache.geschlecht)} {geschlechtText(schlupf.drache.geschlecht)}<br /><span class="leise">beim Schlupf · {schlupf.drache.kennzeichen}</span></figcaption>
       </figure>
     {:else if schlupf}
       <p class="klein"><Piktogramm name="ei" /> Das Ei war taub.</p>
     {:else if tierBild}
-      <figure class="briefbild">
+      <figure class="briefbild" data-briefbild>
         <DrachenBild aussehen={drachenAussehen(s, tierBild.id)} alt={tierBild.rufname} groesse="klein" />
         <figcaption><strong>{tierBild.rufname}</strong> <span class="leise">· {tierBild.kennzeichen}</span></figcaption>
       </figure>

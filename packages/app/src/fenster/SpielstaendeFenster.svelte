@@ -70,7 +70,7 @@
     <p class="klein">Jeder Stand beginnt an einem Halt.</p>
     <ul class="liste-schlicht staende">
       {#each index.staende as e (e.datei)}
-        <li class="stand">
+        <li class="stand" data-spielstand={e.datei}>
           <span>
             <strong>{e.titel}</strong>{#if e.jahr !== null && !(e.titel.includes(`Jahr ${e.jahr}`) && (!e.jahreszeit || e.titel.includes(e.jahreszeit)))}<span class="leise klein"> · Jahr {e.jahr}{e.jahreszeit ? `, ${e.jahreszeit}` : ''}{e.woche !== null ? `, Woche ${e.woche}` : ''}</span>{/if}
             {#if e.beschreibung}<br /><span class="klein">{e.beschreibung}</span>{/if}

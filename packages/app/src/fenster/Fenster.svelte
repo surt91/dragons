@@ -5,16 +5,20 @@
   - pergament: Briefe, Einladungen, Urkunden (BriefFenster setzt amtliche Briefe auf Briefpapier mit Kopf)
   - buch: aufgeschlagenes Buch mit Leineneinband (Steckbrief, Zuchtbuch, Handbuch, Notizbuch, Kataloge)
   Mit `portraet` wird es ein Dialog: links das Porträt der Figur, rechts Text und Antworten. Titel stehen in
-  Kapitälchen, außer sie enthalten „ß“. Scrollt der Inhalt, zeigt der Körper das an: kräftigere Bildlaufleiste und ein
-  Verblassen an der Kante, hinter der es weitergeht (keine halb angeschnittene Zeile ohne Hinweis).
+  Kapitälchen, außer sie enthalten „ß“. Scrollt der Inhalt, zeigt der Körper das an: kräftigere Bildlaufleiste und
+  „weiter unten ▾“; die Sicht endet über einer ganzen Zeile, im Buch je Seite (schnittkante.ts).
 -->
 <script lang="ts">
   import type { Snippet } from 'svelte';
   import { kapKlasse } from '../lib/komponenten/kapitaelchen.ts';
-  import { type Schnittzustand, schnittBeobachten } from '../lib/komponenten/schnittkante.ts';
+  import { type Schnittart, type Schnittzustand, schnittBeobachten } from '../lib/komponenten/schnittkante.ts';
+
+  type Fensterart = 'blatt' | 'pergament' | 'buch';
+  /** Wie der Körper je Fensterart schneidet: Das Buch hat zwei Seiten (schnittkante.ts) */
+  const SCHNITT = { blatt: 'spalte', pergament: 'spalte', buch: 'buch' } as const satisfies Record<Fensterart, Schnittart>;
 
   interface Props {
-    art?: 'blatt' | 'pergament' | 'buch';
+    art?: Fensterart;
     /** Zusätzliche Klassen am Fenster (z. B. Briefpapier `amtlich`). */
     klasse?: string;
     titel: string;
@@ -31,28 +35,35 @@
   let { art = 'blatt', klasse = '', titel, untertitel, breite = 'mittel', portraet, briefkopf, fuss, children, onschliessen }: Props = $props();
   const id = `fenster-${Math.random().toString(36).slice(2, 9)}`;
 
-  // Scrollzustand des Körpers: Läuft der Inhalt unten weiter, endet der Körper über einer ganzen Zeile, darunter steht
-  // „weiter unten ▾“ (schnittkante.ts)
+  // Scrollzustand des Körpers: Läuft der Inhalt unten weiter, endet die Sicht über einer ganzen Zeile (im Buch je
+  // Seite unter einer Abdeckung), darunter steht „weiter unten ▾“ (schnittkante.ts)
+  const schnitt = $derived(SCHNITT[art]);
   let koerper = $state<HTMLElement | null>(null);
-  let zustand = $state<Schnittzustand>({ ueberlauf: false, rest: 0, mehrOben: false, mehrUnten: false });
+  let zustand = $state<Schnittzustand>({ ueberlauf: false, rest: 0, abdeckung: [0, 0], mehrOben: false, mehrUnten: false });
   $effect(() => {
     const k = koerper;
     if (!k) return;
-    return schnittBeobachten(k, (z) => (zustand = z));
+    return schnittBeobachten(k, (z) => (zustand = z), schnitt);
   });
 </script>
 
-<div class="fenster {art} {breite} {klasse}" role="dialog" aria-modal="true" aria-labelledby="{id}-titel">
+<div class="fenster {art} {breite} {klasse}" data-fensterart={art} role="dialog" aria-modal="true" aria-labelledby="{id}-titel">
   <header class="fenster-kopf">
     {#if briefkopf}<div class="briefkopf">{@render briefkopf()}</div>{/if}
     <h2 id="{id}-titel" class={kapKlasse(titel)} tabindex="-1" data-fenstertitel>{titel}</h2>
     {#if untertitel}<p class="untertitel">{untertitel}</p>{/if}
     <button type="button" class="schliessen" aria-label="Schließen (Esc)" title="Schließen (Esc)" onclick={onschliessen}><span aria-hidden="true">×</span></button>
   </header>
-  <div class="fenster-koerper" class:mit-portraet={portraet !== undefined} class:mehr-oben={zustand.mehrOben} class:mehr-unten={zustand.mehrUnten} style:margin-bottom={zustand.rest ? `${zustand.rest}px` : undefined} bind:this={koerper}>
+  <div class="fenster-koerper" class:mit-portraet={portraet !== undefined} class:mehr-oben={zustand.mehrOben} class:mehr-unten={zustand.mehrUnten} style:margin-bottom={zustand.rest ? `${zustand.rest}px` : undefined} data-schnitt={schnitt} bind:this={koerper}>
     {#if portraet}<aside class="portraet-spalte">{@render portraet()}</aside>{/if}
-    <div class="fenster-inhalt">{@render children()}</div>
+    <div class="fenster-inhalt" data-fensterinhalt>{@render children()}</div>
+    {#if schnitt === 'buch'}
+      <div class="schnitt-abdeckung" aria-hidden="true" data-schnittabdeckung>
+        <span style:height="{zustand.abdeckung[0]}px" data-seite="links"></span>
+        <span style:height="{zustand.abdeckung[1]}px" data-seite="rechts"></span>
+      </div>
+    {/if}
   </div>
-  {#if zustand.ueberlauf}<div class="mehr-hinweis" class:sichtbar={zustand.mehrUnten} aria-hidden="true">weiter unten ▾</div>{/if}
+  {#if zustand.ueberlauf}<div class="mehr-hinweis" class:sichtbar={zustand.mehrUnten} data-mehr-hinweis={zustand.mehrUnten ? 'sichtbar' : 'verborgen'} aria-hidden="true">weiter unten ▾</div>{/if}
   {#if fuss}<footer class="fenster-fuss">{@render fuss()}</footer>{/if}
 </div>

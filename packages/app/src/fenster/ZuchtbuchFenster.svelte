@@ -94,7 +94,7 @@
   {@const v = verwandt(e)}
   {@const o = ortText(e)}
   {@const iz = inzuchtStufe(e.inzucht)}
-  <button type="button" class="karte" class:gewaehlt={e.id === wahl} class:verwandt={v.wort !== null} class:fort={!e.lebt} aria-pressed={e.id === wahl} onclick={() => waehle(e.id)}>
+  <button type="button" class="karte" data-karte={e.id} data-verwandt={v.wort !== null ? '' : undefined} class:gewaehlt={e.id === wahl} class:verwandt={v.wort !== null} class:fort={!e.lebt} aria-pressed={e.id === wahl} onclick={() => waehle(e.id)}>
     <DrachenKopf aussehen={e.aussehen} groesse={54} gedaempft={!e.lebt} />
     <span class="karte-text">
       <strong>{e.rufname}</strong>
@@ -128,7 +128,7 @@
         <h3 class="erste">Eingetragen<Info von="zuchtbuch" /> <span class="leise klein">{eingetragene.length} von {ZUCHTBUCH.plaetze} · {eingetragene.length * ZUCHTBUCH.gebuehrJeJahr} Gold im Jahr</span><Info von="jahresbeitrag" /></h3>
         <ol class="plaetze">
           {#each plaetze as e, i (i)}
-            <li>
+            <li data-zuchtbuchplatz={e ? 'belegt' : 'frei'}>
               {#if e}
                 {@render karte(e)}
               {:else}

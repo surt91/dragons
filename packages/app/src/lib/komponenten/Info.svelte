@@ -165,6 +165,7 @@
         bind:this={zettel}
         id="{kennung}-zettel"
         class="erklaerzettel"
+        data-erklaerzettel
         class:ueber={lage?.ueber}
         style:left="{lage?.links ?? 0}px"
         style:top="{lage?.oben ?? 0}px"
@@ -173,7 +174,7 @@
       >
         <strong class="titel {kapKlasse(e.titel)}">{e.titel}</strong>
         <span class="text">{e.text}</span>
-        {#if mitHandbuch}<button type="button" class="mehr" onclick={zumHandbuch}>Im Handbuch</button>{/if}
+        {#if mitHandbuch}<button type="button" class="mehr" data-zum-handbuch onclick={zumHandbuch}>Im Handbuch</button>{/if}
       </span>
     {/if}
   </span>

@@ -66,7 +66,7 @@
 
   <ol class="plaetze" aria-label="Die fünf Schwerpunkte">
     {#each plan.plaetze as p (p.platz)}
-      <li class:frei={!p.schwerpunkt} class:wirkt-nicht={p.grund !== null}>
+      <li class:frei={!p.schwerpunkt} class:wirkt-nicht={p.grund !== null} data-schwerpunktplatz={p.schwerpunkt ? 'belegt' : 'frei'}>
         <span class="nummer" aria-hidden="true">{p.platz + 1}</span>
         <span class="text">{p.schwerpunkt ? p.text : 'frei'}{#if p.grund}<span class="unsichtbar"> – wirkt gerade nicht: {p.grund}</span>{/if}</span>
         {#if p.grund}<span class="warnung" title={p.grund} aria-hidden="true"><Piktogramm name="warnung" /></span>{/if}
@@ -88,7 +88,7 @@
     </thead>
     <tbody>
       {#each drachen as { d, moeglich } (d.id)}
-        <tr>
+        <tr data-plan-drache={d.id}>
           <th scope="row">
             {kurzname(d)}
             <span class="klein leise meta">{d.status === 'ruhestand' ? 'Ruhestand' : phaseName(lebensphase(d, s.woche))}{d.kinderstube ? ' · Kinderstube' : ''} · {bindungsstufeDef(d.bindung).name}</span>
@@ -106,6 +106,7 @@
                     type="button"
                     disabled={plusGrund(m) !== null}
                     title={plusGrund(m) ?? `${m.name} für ${kurzname(d)} einplanen`}
+                    data-plan-mehr={m.schwerpunkt.disziplin ?? m.schwerpunkt.taetigkeit}
                     aria-label="{m.name} für {kurzname(d)}: einen mehr{plusGrund(m) ? ` (geht nicht: ${plusGrund(m)})` : ''}"
                     onclick={() => plus(m, kurzname(d))}
                   >+</button>

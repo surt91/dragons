@@ -55,7 +55,7 @@
             {#if a.art === 'absatz'}<p class="szenentext">{a.text}</p>{:else}<ul>{#each a.punkte as p, k (k)}<li>{p}</li>{/each}</ul>{/if}
           {/each}
           <h3>Was tust du?</h3>
-          <div class="wahl">
+          <div class="wahl" data-ausflug-wahl>
             {#each szene.wahl as w (w.index)}
               <Aktionsknopf grund={pruefeAusflugswahl(s, w.index)} onclick={() => waehle(w.index)}>
                 <span class="wahl-text"><strong>{w.index === 0 ? 'A' : 'B'}</strong> {w.text}</span>

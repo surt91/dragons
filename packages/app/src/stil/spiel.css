@@ -967,6 +967,7 @@ button.schild {
 .fenster.buch::after {
   content: '';
   position: absolute;
+  z-index: 4;
   top: 0;
   bottom: 0;
   left: calc(var(--rand-aussen) + (100% - var(--rand-aussen) - max(var(--register), var(--rand-aussen))) / 2 - 14px);
@@ -1009,6 +1010,25 @@ button.schild {
   margin-inline: -0.65rem;
   padding: 0.7rem 0.65rem 0.6rem;
   scrollbar-gutter: stable both-edges;
+}
+/* Abdeckung je Seite (schnittkante.ts): Seitenpapier über dem Rest unter der Schnittkante der Seite, unten an der Sicht
+   angeheftet und über den Bildern im Inhalt (Drachenbilder bis z-index 2); fängt auch die Zeiger ab, damit nichts
+   Verdecktes angeklickt wird. Der Falz (::after, gleiche Ebene, später im Baum) liegt darüber. */
+.schnitt-abdeckung {
+  position: sticky;
+  z-index: 4;
+  bottom: -0.6rem;
+  height: 0;
+  margin-inline: -0.65rem;
+}
+.schnitt-abdeckung > span {
+  position: absolute;
+  bottom: 0;
+  width: 50%;
+  background: var(--papier-hell) var(--koernung);
+}
+.schnitt-abdeckung > span + span {
+  right: 0;
 }
 /* Inhalt in zwei Spalten, jede auf ihrer Seite */
 .fenster.buch .fenster-inhalt {

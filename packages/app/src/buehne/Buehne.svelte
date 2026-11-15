@@ -82,9 +82,6 @@
     if (szene.variante.blickStart !== undefined) return szene.variante.blickStart - sicht / 2;
     return erst ? g.min : (szene.breite - sicht) / 2;
   }
-  /** Schiebepfeile mit Marke: Ein Hinweis der Szene liegt auf dieser Seite außerhalb des Ausschnitts. */
-  const hinweisLinks = $derived((szene.hinweise ?? []).filter((h) => h.x < blick + 60));
-  const hinweisRechts = $derived((szene.hinweise ?? []).filter((h) => h.x > blick + sicht - 60));
 
   // Raumwechsel: Blick zurücksetzen, kurz aus dem Schwarz einblenden
   let ersterRaum = true;
@@ -498,10 +495,8 @@
   <div class="licht {licht.art}" style:--lx="{(licht.x ?? 0.15) * 100}%" style:--ly="{(licht.y ?? 0) * 100}%" aria-hidden="true"></div>
 
   {#if panorama}
-    <div class="pfeil links" class:aktiv={richtung < 0} class:ende={blick <= minBlick(szene.breite)} class:markiert={hinweisLinks.length > 0}
-      data-hinweis={hinweisLinks.map((h) => h.text).join(' · ') || undefined} aria-hidden="true"></div>
-    <div class="pfeil rechts" class:aktiv={richtung > 0} class:ende={blick >= maxBlick(szene.breite)} class:markiert={hinweisRechts.length > 0}
-      data-hinweis={hinweisRechts.map((h) => h.text).join(' · ') || undefined} aria-hidden="true"></div>
+    <div class="pfeil links" class:aktiv={richtung < 0} class:ende={blick <= minBlick(szene.breite)} aria-hidden="true"></div>
+    <div class="pfeil rechts" class:aktiv={richtung > 0} class:ende={blick >= maxBlick(szene.breite)} aria-hidden="true"></div>
   {/if}
 
   <div

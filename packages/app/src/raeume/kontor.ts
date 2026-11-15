@@ -203,15 +203,11 @@ export function aufbauenKontor(k: RaumKontext, v: Variante): Szene {
   flaechen.push({ id: 'ausgang', punkte: flaeche(v, 'ausgang'), hotspot: { text: 'Hinaus zur Übersicht', aktion: zumRaum('hof'), zeiger: 'gehen' } });
 
   const info = gebaeudeInfo(s, 'kontor');
-  // Der Bautisch steht im Bauwinkel rechts, beim Betreten oft außerhalb des Ausschnitts: Ein bezahlbarer Ausbau steht
-  // deshalb auch in der Statuszeile und markiert den Schiebepfeil dorthin
-  const gruss = bereit > 0
-    ? 'Ausbau bezahlbar – der Plan liegt auf dem Bautisch.'
-    : 'Klicke auf Post, Zuchtbuch, Kalender oder Bautisch.';
+  // Ein bezahlbarer Ausbau zeigt sich nur still am aufgerollten Plan auf dem Bautisch (Auftraggeber 2026-11-15: kein
+  // eigener Indikator)
   return {
-    ...grundSzene('kontor', v, s, `Kontor · ${info.stufenName}`, gruss),
+    ...grundSzene('kontor', v, s, `Kontor · ${info.stufenName}`, 'Klicke auf Post, Zuchtbuch, Kalender oder Bautisch.'),
     objekte, flaechen, schilder,
-    ...(bereit > 0 ? { hinweise: [{ x: bt.x, text: 'Ausbau bezahlbar' }] } : {}),
   };
 }
 

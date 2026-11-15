@@ -368,11 +368,6 @@ export interface Szene {
   readonly licht?: Licht;
   readonly winter: boolean;
   readonly platzhalter?: string;
-  /**
-   * Was im Panorama auffallen soll, auch wenn es gerade nicht im Bild ist (Welt-x, Text): Der Schiebepfeil zu dieser
-   * Seite trägt dann eine Marke (Kontor: Ausbau bezahlbar, Plan auf dem Bautisch).
-   */
-  readonly hinweise?: readonly { readonly x: number; readonly text: string }[];
 }
 
 export interface RaumKontext {

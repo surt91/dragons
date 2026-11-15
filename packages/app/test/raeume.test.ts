@@ -509,7 +509,7 @@ describe('Szenen aus dem Spielstand', () => {
     expect(bild('kontor/bautisch-plan').fuss).toEqual(bild('kontor/bautisch').fuss);
   });
 
-  it('Kontor: Panorama mit dem Bautisch im Bauwinkel rechts; ein bezahlbarer Ausbau fällt auch außerhalb des Ausschnitts auf', () => {
+  it('Kontor: Panorama mit dem Bautisch im Bauwinkel rechts; ein bezahlbarer Ausbau zeigt sich nur am Plan', () => {
     for (const v of KONTOR_VARIANTEN) {
       expect(v.breite, v.id).toBe(KONTOR_BREITE);
       expect(v.seitenreserve, v.id).toEqual({ links: 344, rechts: 0 });
@@ -525,12 +525,10 @@ describe('Szenen aus dem Spielstand', () => {
       // Beim Betreten steht der alte Raum im Ausschnitt
       expect(v.blickStart, v.id).toBe(800);
     }
+    // kein eigener Indikator (Auftraggeber 2026-11-15): Statuszeile wie ohne Ausbau
     const arm = szeneFuer('kontor', { ...start, gestuet: { ...start.gestuet, geld: 0 } });
-    expect(arm.hinweise).toBeUndefined();
     const voll = szeneFuer('kontor', reich(start));
-    const bt = voll.objekte.find((o) => o.id === 'bautisch')!;
-    expect(voll.hinweise).toEqual([{ x: bt.x, text: 'Ausbau bezahlbar' }]);
-    expect(voll.gruss).toMatch(/bezahlbar/);
+    expect(voll.gruss).toBe(arm.gruss);
   });
 
   it('Kontor: das Regal zeigt nur die ausgestellten Trophäen, höchstens acht, Form nach Disziplin, Material nach Liga', () => {

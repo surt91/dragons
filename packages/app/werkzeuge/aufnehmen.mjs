@@ -52,7 +52,7 @@ function aufnahmen(staende) {
   for (const n of [1, 2, 3]) liste.push([`labor-${n}`, `?demo=zucht&stufen=labor:${n}#/labor`]);
   // Kontor 1–3 mit vollem Trophäenschrank, je Jahreszeit (Ausblick im Fenster)
   for (const n of [1, 2, 3]) for (const [j, w] of jz) liste.push([`kontor-${n}-${j}`, `?demo=ausgebaut&trophaeen=viele&woche=${w}&stufen=kontor:${n}#/kontor`]);
-  // Kontor als Panorama: links (Reserve) und rechts (Bauwinkel), mit Plan auf dem Bautisch (Ausbau bezahlbar) und ohne
+  // Kontor als Panorama: links (Reserve) und rechts (Bauwinkel), mit aufgerolltem Plan auf dem Bautisch und ohne
   for (const n of [1, 2, 3]) for (const [plan, gold] of [['plan', ''], ['ohne-plan', '&gold=0']]) for (const b of ['links', 'rechts']) {
     liste.push([`kontor-${n}-${plan}-${b}`, `?demo=ausgebaut&trophaeen=viele${gold}&stufen=kontor:${n}#/kontor?blick=${BLICKE[b]}`]);
   }

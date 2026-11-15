@@ -2,7 +2,8 @@
  * Demo „Kiefergelenk“ (Abnahme). URL-Parameter:
  * - `?nur=plan` – Renderer (Zeichenplan mit `kieferWinkel`): Kopf ganz, in Stücken geschlossen, 12°, 25°; alle Referenzarten
  * - `?nur=ruhe` – Gliederfigur: Abweichung des geteilten Kopfes in Ruhe vom ganzen Kopfbild (Messwert in `data-abweichung`)
- * - `?nur=winkel` – Gliederfigur, Kopf nah: zu, 10°, größter Winkel, Auge zu; dazu Raumgröße (1,75 px je Einheit)
+ * - `?nur=winkel` – Gliederfigur, Kopf nah: zu, 10°, größter Winkel, Auge zu; dazu Raumgröße (1,75 px je Einheit);
+ *   `&nah=2&arten=wyvern,lindwurm` – nur 10° und größter Winkel, doppelt so groß
  * - `?nur=ablaeufe&art=glutdrache` – Bildfolgen Fressen, Gähnen, Feuerspucken (`&bilder=8`)
  * - `?nur=faelle` – Mischlinge, Jungtiere, extreme Gene: Feuerspucken und Gähnen
  * - `?nur=diff&art=wyvern` – ganzes Kopfbild, geteilt zusammengesetzt, Abweichung × 8
@@ -215,15 +216,23 @@ function ruhe(r: DrachenRenderer): void {
 }
 
 function winkelBogen(r: DrachenRenderer): void {
-  const b = bogen(5);
-  for (const art of ARTEN) {
+  const nah = Number(param.get('nah') ?? 1);
+  const b = bogen(nah > 1 ? 2 : 5);
+  const arten = param.has('arten') ? (param.get('arten')!.split(',') as ArtId[]) : ARTEN;
+  for (const art of arten) {
     const a = REFERENZ_AUSSEHEN[art], f = figurVon(r, a), max = kieferMaximum(f.glieder);
-    const m = 300 / a.kopfLaenge;
+    const m = (300 * nah) / a.kopfLaenge;
     const p = (w: number, zu = false): Stellung => ({ ...ruheStellung(f.glieder), kiefer: w, augenZu: zu ? 1 : 0 });
-    feld(b, `${art}: zu`, figurBild(f, p(0), 340, 260, m));
-    feld(b, `${art}: 10°`, figurBild(f, p(grad(10)), 340, 260, m));
-    feld(b, `${art}: ${Math.round((max * 180) / Math.PI)}°`, figurBild(f, p(max), 340, 260, m));
-    feld(b, `${art}: Gähnen (Auge zu)`, figurBild(f, p(max * 0.8, true), 340, 260, m));
+    const B = 340 * nah, H = 260 * nah;
+    if (nah > 1) {
+      feld(b, `${art}: 10°`, figurBild(f, p(grad(10)), B, H, m));
+      feld(b, `${art}: ${Math.round((max * 180) / Math.PI)}°`, figurBild(f, p(max), B, H, m));
+      continue;
+    }
+    feld(b, `${art}: zu`, figurBild(f, p(0), B, H, m));
+    feld(b, `${art}: 10°`, figurBild(f, p(grad(10)), B, H, m));
+    feld(b, `${art}: ${Math.round((max * 180) / Math.PI)}°`, figurBild(f, p(max), B, H, m));
+    feld(b, `${art}: Gähnen (Auge zu)`, figurBild(f, p(max * 0.8, true), B, H, m));
     const raum = figurBild(f, { ...stellung(f.glieder, 'feuerspucken', 2.6), dx: 0 }, 340, 260, 1.75, [kopfMitte(f)[0] + a.kopfLaenge * 0.8, kopfMitte(f)[1] * 0.6]);
     feld(b, `${art}: Raumgröße 1,75 px/E, Feuer`, raum);
   }

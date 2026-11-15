@@ -55,7 +55,9 @@ describe('Kiefergelenk – Zeichenplan', () => {
     const namen = (p: typeof ganz): string[] => p.befehle.filter((b) => b.name.startsWith('kopf')).map((b) => b.name);
     expect(namen(ganz)).toEqual(['kopf']);
     expect(namen(zu)).toEqual(['kopf-kehle', 'kopf-kiefer', 'kopf']);
-    expect(namen(offen)).toEqual(['kopf-maul-oben', 'kopf-maul-unten', 'kopf-kehle', 'kopf-kiefer', 'kopf']);
+    // Falte an der Wange nur, wo kein gemalter Wangenpanzer die Naht deckt
+    const falte = KIEFER[KOPF_TEIL[a.kopfTyp]].falte ? ['kopf-falte'] : [];
+    expect(namen(offen)).toEqual(['kopf-maul-oben', 'kopf-maul-unten', 'kopf-kehle', 'kopf-kiefer', 'kopf', ...falte]);
     expect(zeichenplan(structuredClone(a), { kieferWinkel: grad(18) })).toEqual(offen);
     expect(ersteUnendliche(offen.befehle.map((b) => [b.netz, b.material]))).toBeNull();
     // geschlossen liegen Kiefer und Oberkopf auf dem Netz des ganzen Kopfes

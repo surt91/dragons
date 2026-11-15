@@ -8,10 +8,10 @@
  * Drehung; im Plan wird es dafür auf ein eigenes Netz genau über dem Keil gelegt, die Papierfigur schneidet es in 2D zu.
  */
 import type { Rampe } from '../farbe.ts';
-import { type Punkt, minus } from '../geometrie/vektor.ts';
+import { type Punkt, abstand, minus } from '../geometrie/vektor.ts';
 import { KIEFER, type KieferMeta, type KopfName, type KopfStueck, type UV } from '../teile/manifest.ts';
 import type { Material } from './material.ts';
-import { type Netz, leeresNetz } from './netz.ts';
+import { type Netz, leeresNetz, linie, seil } from './netz.ts';
 
 /** Schleimhaut-Lasur des Maulinneren: dunkler Rachen, rosa Zunge und Gaumen, blasse Lichter. */
 export const SCHLEIMHAUT: Rampe = [[0.22, 0.07, 0.06], [0.74, 0.38, 0.35], [0.95, 0.8, 0.74]];
@@ -34,6 +34,9 @@ export interface KieferLage {
   maullinie: Punkt[];
   /** Konvexe Hülle des Unterkiefers. */
   kiefer: Punkt[];
+  /** Hinterkante des Unterkiefers (Mundwinkel abwärts) und ob dort beim Öffnen eine Falte gezeichnet wird. */
+  hinterkante: Punkt[];
+  falte: boolean;
   /** Größter Öffnungswinkel (rad). */
   max: number;
 }
@@ -50,7 +53,7 @@ export function kieferLage(k: KopfBild): KieferLage {
   const m: KieferMeta = KIEFER[k.teil];
   return {
     kopf: k.teil, drehpunkt: k.abbilden(m.drehpunkt), maullinie: m.maullinie.map(k.abbilden), kiefer: m.kiefer.map(k.abbilden),
-    max: kieferMax(k.teil),
+    hinterkante: m.hinterkante.map(k.abbilden), falte: m.falte, max: kieferMax(k.teil),
   };
 }
 
@@ -133,4 +136,34 @@ export function kopfStuecke(k: KopfBild, lage: KieferLage, netz: Netz, material:
     return AM_KIEFER.has(s) ? kiefer : netz;
   };
   return ruhe.map((b) => ({ ...b, netz: netzVon(b.stueck) }));
+}
+
+/** Tusche der Falte an der Wange. */
+export const FALTE_TUSCHE: Rampe = [[0.24, 0.15, 0.08], [0.24, 0.15, 0.08], [0.3, 0.2, 0.12]];
+/** Bei diesem Winkel (rad) ist die Falte voll zu sehen; darunter blendet sie ein. */
+const FALTE_VOLL = (10 * Math.PI) / 180;
+
+/** Deckkraft der Falte an der Hinterkante beim Kieferwinkel `w` (0 ohne Falte). */
+export function falteDeckung(lage: Pick<KieferLage, 'falte'>, w: number): number {
+  return lage.falte ? 0.55 * Math.min(1, Math.max(0, w) / FALTE_VOLL) : 0;
+}
+
+/** Breite der Falte (Welt) aus der Länge des Mauls. */
+export function falteBreite(maullinie: readonly Punkt[]): number {
+  return 0.022 * abstand(maullinie[0] ?? [0, 0], maullinie.at(-1) ?? [0, 0]);
+}
+
+/**
+ * Falte an der Wange: Beim Öffnen gleitet der Unterkiefer unter den Oberkopf, dessen Schnittkante quer durch die
+ * Schuppen sichtbar bleibt. Ein an beiden Enden spitz zulaufender Tuschestrich entlang der Hinterkante macht daraus
+ * eine Hautfalte. Null, wenn die Kopfform keine braucht oder das Maul zu ist.
+ */
+export function falteBefehl(lage: KieferLage, w: number): { name: string; netz: Netz; material: Material } | null {
+  const deckung = falteDeckung(lage, w);
+  if (deckung <= 0 || lage.hinterkante.length < 2) return null;
+  const b = falteBreite(lage.maullinie);
+  const n = lage.hinterkante.length;
+  const r = lage.hinterkante.map((_, i) => b * 0.5 * Math.sin(Math.PI * (0.08 + 0.84 * (i / (n - 1)))) ** 0.7);
+  const l = linie(lage.hinterkante);
+  return { name: 'kopf-falte', netz: seil(l.mitte, l.norm, r, r, { quer: 2 }), material: { textur: null, haut: FALTE_TUSCHE, deckung, kante: 0.6 } };
 }

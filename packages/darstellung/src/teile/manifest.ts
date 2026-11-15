@@ -226,6 +226,8 @@ export interface KieferMeta {
   kiefer: readonly UV[];
   /** Größter Öffnungswinkel in Grad (für ihn ist das Maulinnere gezeichnet). */
   winkel: number;
+  /** Beim Öffnen eine Falte an der Hinterkante zeichnen (kein gemalter Wangenpanzer deckt dort die Naht). */
+  falte: boolean;
 }
 
 export const KIEFER: Readonly<Record<KopfName, KieferMeta>> = KIEFER_DATEN satisfies Record<KopfName, KieferMeta>;

@@ -10,6 +10,7 @@ import type { Aussehen } from '@drachen/kern';
 import type { Rechteck } from '../geometrie/typen.ts';
 import type { Punkt } from '../geometrie/vektor.ts';
 import type { RaumBild } from '../webgl/bild.ts';
+import { falteBreite, falteDeckung } from '../webgl/kiefer.ts';
 import type { Befehl } from '../webgl/plan.ts';
 import { type DrachenRenderer, standardRenderer } from '../webgl/renderer.ts';
 import { flammenUmrisse, zeichneFlamme } from './flamme.ts';
@@ -43,6 +44,9 @@ export interface KieferBilder {
   schichten: Record<KopfSchicht, HTMLCanvasElement>;
   drehpunkt: [number, number];
   maullinie: [number, number][];
+  /** Hinterkante des Unterkiefers (für die Falte an der Wange) und Breite der Falte in Pixeln. */
+  hinterkante: [number, number][];
+  falteBreite: number;
 }
 
 export interface PapierfigurOptionen extends GliederOptionen {
@@ -230,7 +234,11 @@ export function* papierfigurSchritte(
       yield;
     }
     const lokal = (p: Punkt): [number, number] => { const q = px(p); return [q[0] - kt.x, q[1] - kt.y]; };
-    kiefer = { schichten, drehpunkt: lokal(g.kiefer.lage.drehpunkt), maullinie: g.kiefer.lage.maullinie.map(lokal) };
+    const l = g.kiefer.lage;
+    kiefer = {
+      schichten, drehpunkt: lokal(l.drehpunkt), maullinie: l.maullinie.map(lokal), hinterkante: l.hinterkante.map(lokal),
+      falteBreite: falteBreite(l.maullinie) * s,
+    };
   }
 
   return { glieder: g, aufloesung: s, bilder, kopfZu, rasterZuWelt: [1 / s, 0, 0, -1 / s, r.minX, r.maxY], kiefer };
@@ -354,6 +362,23 @@ export function zeichneFigur(ctx: CanvasRenderingContext2D, figur: Papierfigur, 
   zeichneFlamme(ctx, g, loesung, V, schatten);
 }
 
+/** Falte an der Wange (wie `falteBefehl` im Zeichenplan): spitz zulaufender Tuschestrich entlang der Hinterkante. */
+function falteZeichnen(ctx: CanvasRenderingContext2D, k: KieferBilder, deckung: number): void {
+  const p = k.hinterkante, n = p.length;
+  if (deckung <= 0 || n < 2) return;
+  ctx.save();
+  ctx.strokeStyle = `rgba(61, 38, 20, ${deckung})`;
+  ctx.lineCap = 'round';
+  for (let i = 1; i < n; i++) {
+    ctx.lineWidth = k.falteBreite * Math.sin(Math.PI * (0.08 + 0.84 * ((i - 0.5) / (n - 1)))) ** 0.7;
+    ctx.beginPath();
+    ctx.moveTo(p[i - 1]![0], p[i - 1]![1]);
+    ctx.lineTo(p[i]![0], p[i]![1]);
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
 /** Unter diesem Winkel (rad) bleibt das ganze Kopfbild stehen: in Ruhe ist der Kopf genau das ungeteilte Original. */
 const KIEFER_ZU = 0.002;
 /** Zwischenbilder des geöffneten Kopfes je Figur (eine Leinwand je Figur, jedes Bild neu belegt). */
@@ -428,6 +453,7 @@ function kopfMitKiefer(figur: Papierfigur, winkel: number, augenZu: boolean): { 
   ctx.drawImage(k.schichten.unterkiefer, 0, 0);
   ctx.restore();
   ctx.drawImage(augenZu ? k.schichten['oberkopf-zu'] : k.schichten.oberkopf, 0, 0);
+  falteZeichnen(ctx, k, falteDeckung(figur.glieder.kiefer!.lage, winkel));
   ctx.drawImage(k.schichten.vorn, 0, 0);
   return { bild: l.kopf, versatz: rand };
 }

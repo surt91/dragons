@@ -20,7 +20,7 @@ import type { Bein, Bodenkontakt, Fluegel, Geometrie, Horn, Rechteck } from '../
 import { type Punkt, drehe, laenge, lerp, mal, minus, normiert, plus, senkrecht, skalar, winkelVon } from '../geometrie/vektor.ts';
 import { type KopfMeta, type KopfName, TEILE, type TeilName, type UV } from '../teile/manifest.ts';
 import { flankenHoehe, type Material, schuppenFuer } from './material.ts';
-import { type KieferLage, type KopfBild, dreheUmPunkt, kieferLage, kieferMax, kopfStuecke } from './kiefer.ts';
+import { type KieferLage, type KopfBild, dreheUmPunkt, falteBefehl, kieferLage, kieferMax, kopfStuecke } from './kiefer.ts';
 import { faecher, feld, gitter, linie, type Netz, netzGrenzen, seil } from './netz.ts';
 
 export interface Befehl {
@@ -817,7 +817,8 @@ function grenzenVon(pts: readonly Punkt[], yMin = -Infinity, rand = 0): Rechteck
 /** Zeichenbefehle des gemalten Kopfes: ein Stück oder – mit Kieferwinkel – Oberkopf, Kiefer, Kehle und Maulinneres. */
 function kopfBefehle(a: Aussehen, kopf: KopfAbbildung, material: Material, kieferWinkel: number | undefined): { name: string; netz: Netz; material: Material }[] {
   if (kieferWinkel === undefined) return [{ name: 'kopf', netz: kopf.netz, material }];
-  return kopfStuecke(kopf, kopf.kiefer, kopf.netz, material, a.zaehne, kieferWinkel);
+  const falte = falteBefehl(kopf.kiefer, kieferWinkel);
+  return [...kopfStuecke(kopf, kopf.kiefer, kopf.netz, material, a.zaehne, kieferWinkel), ...(falte ? [falte] : [])];
 }
 
 interface KopfAbbildung extends KopfBild {

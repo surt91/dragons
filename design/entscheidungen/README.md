@@ -5,7 +5,7 @@ Verbindliche Designentscheidungen im Format *Architecture Decision Record*: kurz
 | Nr. | Titel | Status | Datum |
 |---|---|---|---|
 | [0001](0001-genetik-sichtbar-durch-geraete-und-wissenschaftler.md) | Genetik wird durch Geräte und Wissenschaftler sichtbar (ergänzt: ein Gerät pro Detail bleibt, automatische Untersuchung) | angenommen | 2026-11-06 |
-| [0002](0002-minispiele-leistungskorridor-und-coaches.md) | Minispiele im Leistungskorridor, Coaches als Alternative (ergänzt: Stallbursche, Nennungslimit, Assistenzmodus) | angenommen | 2026-11-06 |
+| [0002](0002-minispiele-leistungskorridor-und-coaches.md) | Minispiele im Leistungskorridor, Coaches als Alternative (ergänzt: Stallbursche, Nennungslimit, Assistenzmodus) | angenommen; für Rennen und Zielschießen ersetzt durch 0021 | 2026-11-06 |
 | [0003](0003-zeitmodell.md) | Zeitmodell: 24-Wochen-Jahr, ganzjährige Verpaarung (ergänzt: Zuchtreife, Legepause, Lebensdauer) | angenommen | 2026-11-06 |
 | [0004](0004-technik-web-typescript.md) | Technik: Web mit TypeScript (npm-Workspace, Vite, Vitest) | angenommen | 2026-11-06 |
 | [0005](0005-grafik-bemalte-teile.md) | Grafik: bemalte Teile mit prozeduraler Verformung | angenommen | 2026-11-06 |
@@ -24,6 +24,7 @@ Verbindliche Designentscheidungen im Format *Architecture Decision Record*: kurz
 | [0018](0018-zielschiessen.md) | Zielschießen als dritte Disziplin: Zielbahnen, keine Klassen, Schießmeister, Minispiel-Abfrage im Kern | vorgeschlagen | 2026-11-15 |
 | [0019](0019-kiefergelenk.md) | Kiefergelenk der Drachenköpfe: Teilung als Maske, Maulinneres per Inpainting, Unterkiefer als Glied der Gliederfigur | angenommen | 2026-11-15 |
 | [0020](0020-vorladen-in-zwei-stufen.md) | Vorladen in zwei Stufen mit Ladebildschirm: aus den Katalogen abgeleitet, alle Teile vor dem Start, Scherenschnitt-Drache | vorgeschlagen | 2026-11-15 |
+| [0021](0021-anschauliche-wertung.md) | Anschauliche Wertung: Rennzeit und Schießpunkte direkt aus dem Minispiel, Richterpunkte in der Schau (ersetzt 0002 für Rennen und Zielschießen) | angenommen (Einzelheiten vorgeschlagen) | 2026-11-15 |
 
 Die Entscheidungen 0011–0014 stammen aus der [Konzept-Überarbeitung vom 2026-11-11](../reviews/2026-11-11-konzept-ueberarbeitung.md). Der Auftraggeber hat sie am selben Tag angenommen; jede enthält einen Abschnitt mit den Startwerten für die Umsetzung.
 

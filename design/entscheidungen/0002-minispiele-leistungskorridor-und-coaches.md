@@ -1,6 +1,6 @@
 # 0002 – Minispiele im Leistungskorridor, Coaches als Alternative
 
-- Status: angenommen
+- Status: angenommen; für Rennen und Zielschießen ersetzt durch [ADR 0021](0021-anschauliche-wertung.md) (dort gilt das Ergebnis des Minispiels direkt), für die Schau weiter gültig
 - Datum: 2026-11-06
 
 ## Kontext
@@ -38,3 +38,7 @@ Ergänzt durch [ADR 0014](0014-ein-selbst-gefuehrter-start-je-veranstaltung.md):
 - **Statt „jeder Start ein Minispiel“:** Je Veranstaltung (Festtag) führt der Züchter höchstens einen Drachen selbst, mit Minispiel oder Assistenzmodus; nur dieser Start stärkt die Bindung. Alle weiteren Starts führt das Personal.
 - **Personal lohnt sich ab dem zweiten Starter:** Stallbursche mit Erwartungswert 0,40 statt 0,30, Coaches mit 0,40 + 0,05 je Skill-Punkt (Startwerte).
 - **Unverändert:** Leistungskorridor, Garantie, Zielwerte für `p`, Nennungslimit von drei Starts je Veranstaltung und der Assistenzmodus mit `p = 0,5`.
+
+## Ergänzung 2026-11-15: ersetzt für Rennen und Zielschießen
+
+[ADR 0021](0021-anschauliche-wertung.md): Im Rennen ist die Zeit des Minispiels die Wertung, im Zielschießen sind es die Punkte. Gegner, Personal und Assistenzmodus bekommen ihr Ergebnis aus simulierten Bezugsläufen ihres Drachen; der Coach-Skill bestimmt weiter ihre Führungsgüte p. Die Schau behält den Korridor, jetzt ± 12 %.

@@ -11,6 +11,8 @@ Ergebnis je Kopf in packages/darstellung/assets/teile/:
 - `<kopf>-teilung.png`: drei binäre Masken als Farbkanäle (R Oberkopf, G Unterkiefer, B Kehle), gleiche Maße wie der
   Kopf. Der Renderer schneidet damit die Stücke aus dem Kopfbild (und aus dem Kopf mit geschlossenem Auge) –
   so bleibt die Malerei eine Datei und die Stücke sind in Ruhe genau das Original.
+- `<kopf>-kiefer.png` (nur bei `striche`): der Unterkiefer, in dem die Striche wegretuschiert sind (Haut um `ersatz`
+  versetzt kopiert); der Renderer schneidet den Unterkiefer dann aus diesem Bild.
 - `<kopf>-teilung.json`: Herkunft, Prüfung in Ruhe, Kieferdaten und die Kennung des Keils (`keil`), für den das
   Maulinnere gelten muss; weicht sie von der in `<kopf>-maul-*.json` ab, meldet das Skript es.
 Drehpunkt, Maullinie, Hinterkante und Umriss des Unterkiefers (normierte Bildkoordinaten) sowie der größte
@@ -162,21 +164,29 @@ class Teilung:
         # Kehle: unter der Kieferunterkante, vor der Senkrechten unter dem Hinterende des Kiefers
         kehle_ecken = self.kiefer + [(ende[0] + 20, unten), (w + 2, unten), (w + 2, h + 2), (self.kiefer[0][0], h + 2)]
         m_kehle = maske(self.groesse, kehle_ecken) & ~m_kiefer
-        # Striche, die über den Kiefer hängen (Barthaare): gehören zum Oberkopf und bleiben beim Öffnen stehen. Wo sie
-        # über dem deckenden Kiefer liegen, behält ihn auch der Kiefer (sonst bliebe dort ein Loch); am Umriss und
-        # darunter gehören sie nur zum Oberkopf (doppelt gezeichnet würden halbdurchsichtige Striche dunkler).
+        # Striche, die über den Kiefer hängen (Barthaare): gehören ganz zum Oberkopf und bleiben beim Öffnen stehen.
+        # Der Unterkiefer bekommt ein eigenes Bild, in dem sie wegretuschiert sind (Haut aus `ersatz` Pixeln daneben):
+        # Sonst zeigte er beim Öffnen eine zweite Kopie des Strichs.
         m_strich = np.zeros_like(m_kiefer)
+        self.flicken: list[tuple[np.ndarray, tuple[int, int]]] = []
         for s in d.get("striche", []):
-            m_strich |= wachsen(self._weg(s), s.get("breite", 3))
-        m_strich &= self.alpha > 0
+            m = wachsen(self._weg(s), s.get("breite", 3)) & (self.alpha > 0)
+            m_strich |= m
+            self.flicken.append((m & m_kiefer, tuple(s["ersatz"])))
+        # unter dem Strich: die Teile, aus denen er beim Öffnen herausgenommen ist (Vorlage des Maulinneren ohne ihn)
+        self.m_strich_unten = m_strich & (m_kiefer | m_kehle)
+        # Am halbdurchsichtigen Rand des Kiefers gehören die Striche nur zum Oberkopf: Zwei halbdurchsichtige Schichten
+        # übereinander ergäben in Ruhe nicht das Original
         self.m_kiefer, self.m_kehle = m_kiefer & ~(m_strich & (self.alpha < VOLL)), m_kehle & ~m_strich
         self.m_ober = ~(self.m_kiefer | self.m_kehle) | m_strich
+        self.kiefer_grau, self.kiefer_alpha = self._kiefer_retusche()
 
         # Hintere Stücke reichen unter die vorderen (nur unter fast deckenden Pixeln: in Ruhe ändert das kaum etwas)
         voll = self.alpha >= VOLL
         unter_gelenk = np.arange(h)[:, None] > self.drehpunkt[1]
         rand = np.where(unter_gelenk, wachsen(self.m_kiefer, UEBERLAPP), wachsen(self.m_kiefer, UEBERLAPP_MAUL))
-        self.kanal_kiefer = self.m_kiefer | (rand & self.m_ober & voll)
+        # (nicht unter Striche: Sonst nähme der Kiefer deckende Stücke des Barthaars unter seinem Rand mit)
+        self.kanal_kiefer = self.m_kiefer | (rand & self.m_ober & voll & ~m_strich)
         # Die Kehle reicht nur dort unter den Kiefer, wo sie selbst deckt: Liegt unter dem Kiefer nur Grund, bliebe der
         # Überlapp beim Öffnen als Streifen in der Luft stehen
         self.kanal_kehle = self.m_kehle | (wachsen(self.m_kehle & voll, UEBERLAPP) & ~self.m_kehle & voll)
@@ -184,21 +194,51 @@ class Teilung:
 
     def _weg(self, s: dict) -> np.ndarray:
         m = Image.new("L", self.groesse, 0)
-        ImageDraw.Draw(m).line(linie(self.grau, self.alpha / 255, s["wegpunkte"]), fill=255, width=1)
+        weg = gerade(s["wegpunkte"]) if s.get("gerade") else linie(self.grau, self.alpha / 255, s["wegpunkte"])
+        ImageDraw.Draw(m).line(weg, fill=255, width=1)
         return np.asarray(m) > 0
+
+    def _kiefer_retusche(self) -> tuple[np.ndarray, np.ndarray]:
+        """Grau und Alpha des Unterkiefers; unter den Strichen Haut, um `ersatz` (dx, dy) Pixel versetzt kopiert."""
+        grau, alpha = self.grau.copy(), self.alpha.copy()
+        h, w = grau.shape
+        for m, (dx, dy) in self.flicken:
+            ys, xs = np.nonzero(m)
+            # in Versatzrichtung von hinten nach vorn: Liegt die Quelle selbst unter dem Strich (wo er flach verläuft),
+            # ist sie dann schon gefüllt
+            reihe = np.argsort(-(xs * dx + ys * dy), kind="stable")
+            ys, xs = ys[reihe], xs[reihe]
+            qy, qx = np.clip(ys + dy, 0, h - 1), np.clip(xs + dx, 0, w - 1)
+            schritt = max(1, abs(dx) + abs(dy))
+            schluessel = -(xs * dx + ys * dy) // schritt
+            for k in np.unique(schluessel):
+                i = schluessel == k
+                grau[ys[i], xs[i]], alpha[ys[i], xs[i]] = grau[qy[i], qx[i]], alpha[qy[i], qx[i]]
+        return grau, alpha
+
+    def kiefer_bild(self) -> Image.Image | None:
+        """Eigenes Bild des Unterkiefers ohne die Striche (nur, wenn Striche über ihm liegen); Grund nur knapp um ihn."""
+        if not self.flicken:
+            return None
+        nah = wachsen(self.kanal_kiefer, 4)
+        return Image.merge("LA", [Image.fromarray(np.where(nah, self.kiefer_grau, 0).astype(np.uint8)),
+                                  Image.fromarray(np.where(nah, self.kiefer_alpha, 0).astype(np.uint8))])
 
     def teilung_bild(self) -> Image.Image:
         k = np.stack([self.kanal_ober, self.kanal_kiefer, self.kanal_kehle], -1).astype(np.uint8) * 255
         return Image.fromarray(k, "RGB")
 
     def stueck(self, kanal: np.ndarray, zu: bool = False) -> np.ndarray:
-        """Stück (Grau, Alpha 0 … 1) wie der Renderer es aus Kopf und Maske schneidet."""
-        grau, alpha = kopf_laden(self.name, zu) if zu else (self.grau, self.alpha)
+        """Stück (Grau, Alpha 0 … 1) wie der Renderer es aus Kopf (Unterkiefer: aus seinem eigenen Bild) und Maske schneidet."""
+        if kanal is self.kanal_kiefer:
+            grau, alpha = self.kiefer_grau, self.kiefer_alpha
+        else:
+            grau, alpha = kopf_laden(self.name, zu) if zu else (self.grau, self.alpha)
         return np.stack([grau / 255, np.where(kanal, alpha, 0) / 255], -1)
 
     def pruefen(self, zu: bool = False) -> dict:
         """Stücke in Zeichenfolge (Kehle, Unterkiefer, Oberkopf) übereinander gegen das Original (8-Bit-Stufen)."""
-        zusammen = ueber(self.stueck(self.kanal_ober, zu), ueber(self.stueck(self.kanal_kiefer, zu), self.stueck(self.kanal_kehle, zu)))
+        zusammen = ueber(self.stueck(self.kanal_ober, zu), ueber(self.stueck(self.kanal_kiefer), self.stueck(self.kanal_kehle, zu)))
         grau, alpha = kopf_laden(self.name, zu) if zu else (self.grau, self.alpha)
         dg = np.abs(zusammen[..., 0] * zusammen[..., 1] - grau / 255 * alpha / 255) * 255
         da = np.abs(zusammen[..., 1] - alpha / 255) * 255
@@ -248,7 +288,8 @@ def ts_ausgabe(daten: dict) -> str:
     zeilen = [f"  {json.dumps(k)}: {fmt(v)}," for k, v in daten.items()]
     return ("// Erzeugt von werkzeuge/teile/kiefer_teilen.py aus werkzeuge/teile/kiefer.json – nicht von Hand bearbeiten.\n"
             "// Kiefergelenk je Kopfform (normierte Bildkoordinaten des Kopfes, v nach unten), größter Öffnungswinkel in Grad,\n"
-            "// Falte an der Hinterkante beim Öffnen (wo kein gemalter Wangenpanzer die Naht deckt).\n\n"
+            "// Falte an der Hinterkante beim Öffnen (wo kein gemalter Wangenpanzer die Naht deckt), eigenes Bild des\n"
+            "// Unterkiefers (`<kopf>-kiefer.png`, ohne Barthaar).\n\n"
             "export const KIEFER_DATEN = {\n" + "\n".join(zeilen) + "\n} as const;\n")
 
 
@@ -287,7 +328,17 @@ def main() -> None:
         kiefer = {
             "drehpunkt": t.uv(t.drehpunkt), "maullinie": t.duenn(t.maul), "hinterkante": t.duenn(t.hinten, 4),
             "kiefer": t.kiefer_kontur(), "winkel": d["maul"]["winkel"], "falte": d.get("falte", True),
+            "eigenesBild": bool(t.flicken),
         }
+        bild = t.kiefer_bild()
+        if bild:
+            bild.save(TEILE / f"{name}-kiefer.png", optimize=True)
+            (TEILE / f"{name}-kiefer.json").write_text(json_text({
+                "teil": f"{name}-kiefer", "vorlage": f"packages/darstellung/assets/teile/{name}.png",
+                "werkzeug": "werkzeuge/teile/kiefer_teilen.py", "auftrag": "werkzeuge/teile/kiefer.json",
+                "zweck": "Unterkiefer ohne die Striche über ihm (Barthaar), Haut aus `ersatz` daneben kopiert; nur um den Kiefer",
+                "striche": [{"ersatz": s["ersatz"]} for s in d["striche"]],
+            }))
         meta = {
             "teil": f"{name}-teilung", "vorlage": f"packages/darstellung/assets/teile/{name}.png",
             "werkzeug": "werkzeuge/teile/kiefer_teilen.py", "auftrag": "werkzeuge/teile/kiefer.json",

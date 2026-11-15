@@ -21,6 +21,7 @@ mit Herkunft daneben (.json). Rohbilder und Kandidatenbögen liegen in werkzeuge
 
 from __future__ import annotations
 
+import hashlib
 import json
 import math
 import sys
@@ -92,7 +93,9 @@ def offen(t: Teilung, winkel: float, rand_unten: int) -> Image.Image:
     bild = Image.new("RGBA", (w, h + rand_unten), (0, 0, 0, 0))
     bild.alpha_composite(als_bild(t.stueck(t.kanal_kehle), h + rand_unten))
     bild.alpha_composite(als_bild(t.stueck(t.kanal_kiefer), h + rand_unten).rotate(-winkel, resample=Image.BICUBIC, center=t.drehpunkt))
-    bild.alpha_composite(als_bild(t.stueck(t.kanal_ober), h + rand_unten))
+    # ohne die Striche unter der Maullinie (Barthaar): sonst zeichnet das Bildmodell sie ins Maul, und der Renderer
+    # legt sie ohnehin darüber
+    bild.alpha_composite(als_bild(t.stueck(t.kanal_ober & ~t.m_strich_unten), h + rand_unten))
     return bild
 
 
@@ -103,19 +106,19 @@ def format_fuer(breite: int, hoehe: int, lang: int = 1344) -> tuple[int, int, in
     return -(-b // 16) * 16, -(-h // 16) * 16, b, h
 
 
-def vorlage(name: str, bild: Image.Image, spalt: list) -> tuple[Path, tuple, Path]:
+def vorlage(name: str, bild: Image.Image, spalt: list, fuellung: int = SPALT, rand: int = 3 * ERWEITERN) -> tuple[Path, tuple, Path]:
     ab, ah, b, h = format_fuer(*bild.size)
     flach = Image.new("RGB", bild.size, (GRAU,) * 3)
     flach.paste(bild, (0, 0), bild)
     hinten = maske(bild.size, spalt)
-    flach.paste((SPALT,) * 3, (0, 0), Image.composite(hinten, Image.new("L", bild.size, 0), Image.eval(bild.getchannel("A"), lambda a: 255 - a)))
+    flach.paste((fuellung,) * 3, (0, 0), Image.composite(hinten, Image.new("L", bild.size, 0), Image.eval(bild.getchannel("A"), lambda a: 255 - a)))
     x0, y0 = (ab - b) // 2, (ah - h) // 2
     arbeit = Image.new("RGB", (ab, ah), (GRAU,) * 3)
     arbeit.paste(flach.resize((b, h), Image.LANCZOS), (x0, y0))
     datei = Path(tempfile.gettempdir()) / f"maulinneres-{name}-vorlage.png"
     arbeit.save(datei)
     mk = Image.new("L", (ab, ah), 0)
-    mk.paste(maske(bild.size, spalt, 3 * ERWEITERN).resize((b, h), Image.LANCZOS), (x0, y0))
+    mk.paste(maske(bild.size, spalt, rand).resize((b, h), Image.LANCZOS), (x0, y0))
     maske_datei = Path(tempfile.gettempdir()) / f"maulinneres-{name}-maske.png"
     mk.convert("RGB").save(maske_datei)
     return datei, (ab, ah, b, h, x0, y0), maske_datei
@@ -164,15 +167,26 @@ class Auftrag:
         self.winkel = float(self.maul_d["winkel"])
         self.zahnlos = "--zahnlos" in sys.argv
         self.endung = "-zahnlos" if self.zahnlos else ""
-        self.prompt = PROMPT_ZAHNLOS if self.zahnlos else PROMPT
+        # je Kopf: Zusatz zum Prompt und hellere Füllung des Spalts (lesbareres Maulinneres), siehe kiefer.json
+        self.zusatz = self.maul_d.get("prompt_zusatz", "")
+        self.fuellung = int(self.maul_d.get("spalt", SPALT))
+        # Rand der Inpainting-Maske über den Spalt hinaus: Bei einem breiten Rand malt das Modell Zunge und Zähne auch
+        # auf die Lippen, wo der Kiefer sie später verdeckt
+        self.rand_maske = int(self.maul_d.get("rand", 3 * ERWEITERN))
+        self.prompt = (PROMPT_ZAHNLOS if self.zahnlos else PROMPT) + (f" {self.zusatz}" if self.zusatz else "")
         self.t = Teilung(name, self.d)
         self.rand = 200
         self.bild = offen(self.t, self.winkel, self.rand)
         self.spalt = keil(self.t.maul, self.t.drehpunkt, 0, self.winkel)
-        self.referenz, self.fmt, self.maske_datei = vorlage(name, self.bild, self.spalt)
+        self.referenz, self.fmt, self.maske_datei = vorlage(name, self.bild, self.spalt, self.fuellung, self.rand_maske)
 
     def roh(self, seed: int) -> Path:
-        return ROH / f"{self.name}-maul{self.endung}-s{seed}.png"
+        # Rohbilder mit Zusatz, anderer Füllung oder anderem Rand tragen deren Kennung samt Keil im Namen (sonst gälte
+        # ein altes Rohbild); ohne solche Angaben bleibt der alte Name, dann nach geändertem Keil mit --frisch erzeugen
+        art = f"{self.zusatz}|{self.fuellung}|{self.rand_maske}"
+        keil_ = json.loads((TEILE / f"{self.name}-teilung.json").read_text())["keil"]
+        kennung = f"-{hashlib.sha256(f'{art}|{keil_}'.encode()).hexdigest()[:6]}" if art != f"|{SPALT}|{3 * ERWEITERN}" else ""
+        return ROH / f"{self.name}-maul{self.endung}-s{seed}{kennung}.png"
 
     def kandidaten(self, seeds: list[int]) -> None:
         bilder = [("Vorlage", zurueck(self.referenz, self.fmt, self.bild.size))]
@@ -200,7 +214,9 @@ class Auftrag:
         g = np.asarray(grau, np.float64)
         im_keil = np.asarray(maske(self.bild.size, self.spalt)) > 0
         # Luft: flaches Grau, das mit dem Hintergrund des ganzen Bildes zusammenhängt, wird durchsichtig
-        flach = np.abs(ndimage.median_filter(g, 5) - GRAU) < 9
+        # (glatt: ohne Schraffur – helle Lichter auf der Zunge liegen oft nahe am Grundgrau)
+        streuung = np.sqrt(np.maximum(ndimage.uniform_filter(g * g, 7) - ndimage.uniform_filter(g, 7) ** 2, 0))
+        flach = (np.abs(ndimage.median_filter(g, 5) - GRAU) < 9) & (streuung < 6)
         teile_, _ = ndimage.label(flach)
         luft = ndimage.binary_opening(teile_ == teile_[-1, -1], iterations=2)
         luft_weich = np.asarray(Image.fromarray((luft * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(1.0)), np.float64) / 255
@@ -213,9 +229,9 @@ class Auftrag:
             "kopf": self.name, "winkel": self.winkel, "werkzeug": "werkzeuge/teile/maulinneres.py", "auftrag": "werkzeuge/teile/kiefer.json",
             "aufruf": f"python3 -I werkzeuge/teile/maulinneres.py {self.name}{' --zahnlos' if self.zahnlos else ''} --seeds {seed} && … --liefern",
             "modell": qwen.MODELL_TURBO, "seed": seed, "prompt": self.prompt, "arbeitsgroesse": list(self.fmt[:2]),
-            "vorlage": f"Kopf aus <kopf>-teilung.png mit {self.winkel:g}° geöffnetem Kiefer, Spalt mit Grau {SPALT} gefüllt, Grund {GRAU}; "
+            "vorlage": f"Kopf aus <kopf>-teilung.png mit {self.winkel:g}° geöffnetem Kiefer, Spalt mit Grau {self.fuellung} gefüllt, Grund {GRAU}; "
                        "Inpainting nur im Spalt (SetLatentNoiseMask)",
-            "erweitert": ERWEITERN,
+            "erweitert": ERWEITERN, "rand_maske": self.rand_maske,
             # Kennung des Keils (wie in <kopf>-teilung.json); kiefer_teilen.py meldet veraltete Bilder
             "keil": json.loads((TEILE / f"{self.name}-teilung.json").read_text())["keil"],
         }

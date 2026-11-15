@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import {
-  type Halt, type LinienEintrag, ZUCHTBUCH, bruthausInfo, deckkatalog, eiInfo, freieZuchtbuchPlaetze, haltInfo, kinderstubeInfo,
-  neuesSpiel, pruefeVerpaarung, schlupfbriefInfo, stallDrachen, verpaarungsvorschau, zuchtbuch,
+  type Artanteile, type Halt, type LinienEintrag, ZUCHTBUCH, bruthausInfo, deckkatalog, eigeneDrachen, eiInfo, festtagInWoche,
+  freieZuchtbuchPlaetze, genotyp, haltInfo, kinderstubeInfo, neuesSpiel, pruefeVerpaarung, schlupfbriefInfo, stallDrachen, standardArtVon,
+  verpaarungsvorschau, zuchtbuch,
 } from '@drachen/kern';
 import { DEMOS, istDemo } from '../src/lib/demo.ts';
 import { fensterAusText } from '../src/lib/fenster.ts';
@@ -151,6 +152,23 @@ describe('Räume der Zucht', () => {
     });
     const schild = sz.schilder.find((x) => x.id === 'kinderstube');
     expect(schild?.hotspot?.text).toMatch(/2 von 2 Plätzen/);
+  });
+
+  it('„lindwurm“: Lindwurm im Stall und beim Händler, Kriechwyvern in der Kinderstube, Lindwurm-Ei, Artklassen-Festtag', () => {
+    expect(istDemo('lindwurm')).toBe(true);
+    const s = DEMOS.lindwurm().stand;
+    const art = (a: Artanteile) => standardArtVon(a);
+    expect(stallDrachen(s).some((d) => art(d.artanteile) === 'lindwurm')).toBe(true);
+    expect(s.markt.angebot.some((a) => art(a.drache.artanteile) === 'lindwurm')).toBe(true);
+    const kriech = eigeneDrachen(s).filter((d) => d.artanteile.wyvern && d.artanteile.lindwurm);
+    expect(kriech.length).toBeGreaterThan(0);
+    expect(kriech.every((d) => genotyp(d.genom, 'WING').slice().sort().join('') === 'Ww')).toBe(true);
+    expect(Object.values(s.eier).some((e) => art(e.artanteile) === 'lindwurm')).toBe(true);
+    expect(festtagInWoche(s.woche)?.klasse).toBe('art');
+    // Händlerhof: Der Lindwurm steht vorn auf dem ersten Platz
+    const hof = szeneFuer('haendlerhof', s);
+    const vorn = hof.objekte.find((o) => o.anker === 'platz-1');
+    expect(art(s.markt.angebot.find((a) => vorn?.id === `angebot-${a.id}`)!.drache.artanteile)).toBe('lindwurm');
   });
 
   it('Kontor: das Zuchtbuch liegt auf dem Schreibtisch; Stadt: das Verbandshaus öffnet das Gespräch', () => {

@@ -15,18 +15,20 @@
  *   ein frischer, ungelesener Schlupfbrief und ein neues Gelege mit mehreren Eiern in der Eierkiste (Vergleich am Ei)
  * - `jungtiere`: der Stand `zucht`, dessen neues Gelege im Brutgewölbe ausgebrütet wurde – beide Jungtiere wachsen
  *   zugleich in der Kinderstube auf (zwei Plätze ab Bruthaus-Stufe 3)
+ * - `lindwurm`: der Stand `zucht` vier Wochen weiter (ADR 0017): eine Lindwurm-Stute vom Händler im Stall, ein neuer
+ *   Lindwurm im Händlerangebot, Kriechwyvern aus Wyvern × Lindwurm-Deckrüde (Schlüpfling in der Kinderstube, Geschwister
+ *   bei Haltern), ein Lindwurm-Ei in der Eierkiste; es ist ein Festtag mit Artklassen
  */
 import {
-  GERAETE, type GeraetId, type PartnerArt, type Spielstand, type StartErgebnis, type Zeitraumbericht, baueAus, behalteJungtier, benenneDrache,
+  GERAETE, type GeraetId, type PartnerArt, type SpielArt, type Spielstand, type StartErgebnis, type Zeitraumbericht, baueAus, behalteJungtier, benenneDrache,
   bereiteStartVor, bestaetigeZuwendung, bruteAus, bruthausInfo, deckkatalog, eigeneDrachen, festtagInWoche, freieBoxen,
   freieZuchtbuchPlaetze, gibEiAb, kaufeDrache, kaufeGeraet, istZuchtreif, kinderstubeInfo, lebensphase, markiereGelesen, naechsteWoche,
   neuesSpiel, pflegeBrut, pruefeAusbrueten, pruefeEintragung, pruefeKauf, pruefeStart, pruefeVerpaarung, setzeSchwerpunkt, stallDrachen,
-  stellePersonalEin, trageInZuchtbuchEin, verpaareDrachen, vermittleDrache, werteStartAus, zuchtbuch, zuwendungsplan,
+  standardArtVon, stellePersonalEin, trageInZuchtbuchEin, verpaareDrachen, vermittleDrache, werteStartAus, zuchtbuch, zuwendungsplan,
 } from '@drachen/kern';
 
-export type DemoName = 'start' | 'schlupf' | 'kinderstube' | 'erwachsen' | 'ausgebaut' | 'zucht' | 'jungtiere';
-
-const DEMO_NAMEN: readonly DemoName[] = ['start', 'schlupf', 'kinderstube', 'erwachsen', 'ausgebaut', 'zucht', 'jungtiere'];
+const DEMO_NAMEN = ['start', 'schlupf', 'kinderstube', 'erwachsen', 'ausgebaut', 'zucht', 'jungtiere', 'lindwurm'] as const;
+export type DemoName = (typeof DEMO_NAMEN)[number];
 
 export const DEMO_SEED = 4711;
 /** Seed des Vorführstands `zucht` (Gründerin mit Gelegen aus zwei Eiern). */
@@ -192,7 +194,12 @@ function partner(s: Spielstand, mutter: string, arten: readonly PartnerArt[]): s
  */
 function gelege(s0: Spielstand, mutter: string, arten: readonly PartnerArt[], mindestens = 1): { stand: Spielstand; eier: string[] } {
   const v = partner(s0, mutter, arten);
-  if (!v) return { stand: s0, eier: [] };
+  return v ? gelegeMit(s0, mutter, v, mindestens) : { stand: s0, eier: [] };
+}
+
+/** Wie `gelege`, mit festem Vater. */
+function gelegeMit(s0: Spielstand, mutter: string, v: string, mindestens = 1): { stand: Spielstand; eier: string[] } {
+  if (pruefeVerpaarung(s0, mutter, v) !== null) return { stand: s0, eier: [] };
   for (let versuch = 0; versuch < 30; versuch++) {
     const t: Spielstand = { ...s0, zufall: { ...s0.zufall, zaehler: s0.zufall.zaehler + versuch } };
     try {
@@ -333,7 +340,44 @@ function jungtiere(): Demo {
   return ergebnis;
 }
 
-export const DEMOS: Readonly<Record<DemoName, () => Demo>> = { start, schlupf, kinderstube, erwachsen, ausgebaut, zucht, jungtiere };
+/** Tiere einer Art (Hauptart) im Händlerangebot bzw. im Deckkatalog. */
+const angebotDerArt = (s: Spielstand, art: SpielArt) => s.markt.angebot.filter((a) => standardArtVon(a.drache.artanteile) === art);
+const ruedenDerArt = (s: Spielstand, art: SpielArt) => deckkatalog(s).filter((d) => d.artId === art);
+
+/**
+ * Der Lindwurm im Spiel (ADR 0017), aus dem Stand `zucht` (Ruf 25, ein Lindwurm im Angebot, ein Lindwurm-Rüde im
+ * Deckkatalog): Kauf der Lindwurm-Stute, Wyvern-Stute × Lindwurm-Rüde (Kriechwyvern, ein Ei ins Nest, die übrigen an
+ * Halter), Wochen bis zum nächsten Artklassen-Festtag mit frischem Händlerangebot, dann ein Lindwurm-Gelege mit dem
+ * Lindwurm-Rüden der neuen Jahreszeit (das Ei bleibt in der Eierkiste).
+ */
+function lindwurm(): Demo {
+  let { stand: s, bericht } = zucht();
+  s = reich(s, 6000);
+  const kauf = angebotDerArt(s, 'lindwurm').find((a) => a.drache.geschlecht === 'weiblich' && pruefeKauf(s, a.id) === null)
+    ?? angebotDerArt(s, 'lindwurm').find((a) => pruefeKauf(s, a.id) === null);
+  if (kauf) s = versuche(s, (x) => kaufeDrache(x, kauf.id));
+  const lw = kauf?.drache.id;
+  // Kriechwyvern: eine eigene Wyvern-Stute mit dem Lindwurm-Rüden des Katalogs
+  const wyvernStute = stuten(s).find((id) => standardArtVon(s.drachen[id]!.artanteile) === 'wyvern');
+  const rued = ruedenDerArt(s, 'lindwurm')[0];
+  if (wyvernStute && rued) s = gelegeMit(s, wyvernStute, rued.id, 2).stand;
+  s = versorgeEier(s);
+  // Bis zum nächsten Festtag mit Artklassen: Der Kriechwyvern schlüpft, die Händlerin frischt ihr Angebot auf.
+  for (let i = 0; i < 12; i++) {
+    const r = woche(reich(s, 3000));
+    s = benenne(versorgeEier(r.stand));
+    bericht = r.bericht;
+    if (festtagInWoche(s.woche)?.klasse === 'art') break;
+  }
+  s = schlupfbriefeEintragen(s, s.woche);
+  // Ein Lindwurm-Ei: die gekaufte Stute mit dem Lindwurm-Rüden der neuen Jahreszeit; es bleibt in der Eierkiste.
+  const neuerRued = ruedenDerArt(s, 'lindwurm')[0];
+  if (lw && neuerRued) s = gelegeMit(s, lw, neuerRued.id).stand;
+  for (const b of s.post.slice(0, -3)) if (!b.gelesen) s = markiereGelesen(s, b.id);
+  return { stand: s, bericht };
+}
+
+export const DEMOS: Readonly<Record<DemoName, () => Demo>> = { start, schlupf, kinderstube, erwachsen, ausgebaut, zucht, jungtiere, lindwurm };
 
 /**
  * Nur für Aufnahmen (`?trophaeen=viele`): ein Trophäenschrank voller Stücke aller Ligen und Disziplinen, dazu eine

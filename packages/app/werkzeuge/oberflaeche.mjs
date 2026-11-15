@@ -10,6 +10,8 @@
  * - Kontrast: schreibt Lage, Farbe und Deckkraft jeder sichtbaren Textzeile und ein Bild des Grundes ohne Schrift;
  *   `werkzeuge/kontrast.py` rechnet daraus den Kontrast nach WCAG.
  *
+ * Optionen je Eintrag: `fokus` (Element zeigen und fokussieren), `zeige` (Element in den Blick rollen), `gross: false`.
+ *
  * Aufruf (im Wurzelverzeichnis):
  *   npx vite build packages/app --outDir /tmp/dg-ap6-dist   (oder ein anderer Ordner, siehe AUSGABE)
  *   node packages/app/werkzeuge/oberflaeche.mjs [--nur <name,…>] [--ohne-gross] [--ohne-kontrast]
@@ -97,6 +99,21 @@ const FENSTER = [
   ['51-handbuch', '?demo=ausgebaut#/kontor?fenster=handbuch:rueckdeckung'],
   ['52-ausbau', '?demo=ausgebaut#/hof?fenster=ausbau:stall'],
   ['53-bauplaene', '?demo=ausgebaut#/kontor?fenster=bauplaene'],
+  // Lindwurm (ADR 0017, Vorführstand `lindwurm`): Händlerin, Deckkatalog, Standardtafel, Artklassen, verdeckte Flügel, Kriechwyvern
+  ['54-lindwurm-haendlerin', '?demo=lindwurm#/haendlerhof?fenster=haendler'],
+  ['54b-lindwurm-deckkatalog', '?demo=lindwurm#/stadt?fenster=deckkatalog:D114'],
+  ['54c-lindwurm-standardtafel', '?demo=lindwurm#/kontor?fenster=standardtafel:lindwurm:D114'],
+  ['54d-lindwurm-anschlagbrett', '?demo=lindwurm#/stadt?fenster=anschlagbrett'],
+  ['54e-lindwurm-ei', '?demo=lindwurm#/bruthaus?fenster=ei:gelege', [1600, 900], { zeige: '[data-info="verdeckteAnlage"]' }],
+  ['54f-lindwurm-steckbrief-gene', '?demo=lindwurm#/box/D114?fenster=steckbrief:D114:gene', [1600, 900], { zeige: '[data-info="verdeckteAnlage"]' }],
+  ['54g-kriechwyvern-steckbrief-gene', '?demo=lindwurm#/bruthaus?fenster=steckbrief:D122:gene', [1600, 900], { zeige: '[data-info="stummelfluegel"]' }],
+  ['54h-kriechwyvern-zuchtbuch', '?demo=lindwurm#/kontor?fenster=zuchtbuch:D123', [1600, 900], { zeige: '[data-info="stummelfluegel"]' }],
+  ['54i-kriechwyvern-paarungsbuch', '?demo=lindwurm#/bruthaus?fenster=paarung:D6:K3F6'],
+  ['54j-lindwurm-handbuch', '?demo=lindwurm#/kontor?fenster=handbuch:lindwurm'],
+  ['54k-lindwurm-haendlerhof', '?demo=lindwurm#/haendlerhof'],
+  ['54l-lindwurm-box', '?demo=lindwurm#/box/D114'],
+  ['54m-lindwurm-haendlerhof-rechts', '?demo=lindwurm#/haendlerhof?blick=1'],
+  ['54n-lindwurm-haendlerhof-hotspots', '?demo=lindwurm#/haendlerhof?hotspots'],
   ['60-uebersicht', '?demo=ausgebaut#/hof'],
   ['61-uebersicht-hotspots', '?demo=ausgebaut#/hof?hotspots'],
   ['62-stall', '?demo=ausgebaut#/stall'],
@@ -464,6 +481,11 @@ for (const [name, adresse, groesse = [1600, 900], optionen = {}] of FENSTER) {
     // Seiten im Bild, obwohl die Prüfung den Text schon fand). Warten auf Schriften und zwei gezeichnete Bilder.
     await warte(gross ? 1500 : 150);
     await b.auswerten(`document.fonts.ready.then(() => new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(() => ok(true)))))`);
+    if (optionen.zeige) {
+      // eine Stelle weiter unten im Fenster in den Blick rollen (z. B. eine Zeile mit Info-Zeichen)
+      await b.auswerten(`document.querySelector(${JSON.stringify(optionen.zeige)})?.scrollIntoView({ block: 'center' })`);
+      await warte(300);
+    }
     if (optionen.fokus) {
       // zeigen (Maus darüber) und fokussieren: Zettel mit dem Namen und Statuszeile
       const r = await b.auswerten(`(() => { const e = document.querySelector(${JSON.stringify(optionen.fokus)}); e?.focus({ focusVisible: true }); const q = e?.getBoundingClientRect(); return q ? [q.left + q.width / 2, q.top + q.height / 2] : null; })()`);

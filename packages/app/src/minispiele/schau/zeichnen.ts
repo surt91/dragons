@@ -52,7 +52,18 @@ export interface SchauBild {
   /** Gewähltes Merkmal im aktuellen Moment und Zeitpunkt der Wahl. */
   wahl: { merkmal: SchauMerkmal; zeit: number; qualitaet: number } | null;
   bewegung: boolean;
+  /** Gemalte Figur des Richters (`figuren/richter` bzw. `figuren/richterin`); bis sie geladen ist, nur das Pult. */
+  richterBild: RichterBild | null;
 }
+
+export interface RichterBild {
+  bild: CanvasImageSource;
+  breite: number;
+  hoehe: number;
+}
+
+/** Richterfigur hinter dem Pult: ganze Figur in dieser Höhe, Hutkrone bei `oben`; das Pult verdeckt Hüfte und Beine. */
+const RICHTER_FIGUR = { hoehe: 270, oben: 26 };
 
 // ------------------------------------------------------------------ Hilfen
 
@@ -148,62 +159,28 @@ function zeichneZelt(ctx: CanvasRenderingContext2D, zeit: number, bewegung: bool
   ctx.fillRect(0, 206, BREITE, HOEHE - 206);
 }
 
-function zeichneRichter(ctx: CanvasRenderingContext2D, programm: Programm, zeit: number, wahl: SchauBild['wahl'], bewegung: boolean): void {
+function zeichneRichter(ctx: CanvasRenderingContext2D, b: SchauBild): void {
+  const { programm, zeit, wahl, bewegung, richterBild } = b;
   const x = 480;
   const boden = 198;
   const seit = wahl ? zeit - wahl.zeit : Infinity;
-  // Nicken bei guter Wahl, Kopfschütteln bei schlechter
+  // Nicken bei guter Wahl, Kopfschütteln bei schlechter (die ganze Figur wippt bzw. neigt sich um die Hüfte am Pult)
   const nicken = wahl && wahl.qualitaet >= 0.5 && bewegung && seit < 1.2 ? Math.sin(seit * 14) * 3 * (1 - seit / 1.2) : 0;
   const schuetteln = wahl && wahl.qualitaet < 0.5 && bewegung && seit < 1.2 ? Math.sin(seit * 16) * 4 * (1 - seit / 1.2) : 0;
 
   // Figur (hinter dem Pult)
-  ctx.save();
-  ctx.translate(x, boden - 34);
-  ctx.scale(0.88, 0.88);
-  // Rock
-  ctx.fillStyle = '#3f5a2a';
-  abgerundet(ctx, -34, -78, 68, 84, 22);
-  ctx.fill();
-  ctx.fillStyle = '#2f4419';
-  ctx.fillRect(-3, -72, 6, 70);
-  // Kragen
-  ctx.fillStyle = '#fbf6ea';
-  ctx.beginPath();
-  ctx.moveTo(-16, -78);
-  ctx.lineTo(0, -62);
-  ctx.lineTo(16, -78);
-  ctx.closePath();
-  ctx.fill();
-  // Kopf
-  ctx.translate(schuetteln, nicken);
-  ctx.fillStyle = '#e6c4a0';
-  ctx.beginPath();
-  ctx.arc(0, -98, 21, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.fillStyle = '#2a1f16';
-  ctx.beginPath();
-  ctx.arc(-7, -100, 2.2, 0, Math.PI * 2);
-  ctx.arc(7, -100, 2.2, 0, Math.PI * 2);
-  ctx.fill();
-  // Brille
-  ctx.strokeStyle = '#7a5714';
-  ctx.lineWidth = 1.5;
-  ctx.beginPath();
-  ctx.arc(-7, -100, 5.5, 0, Math.PI * 2);
-  ctx.moveTo(12.5, -100);
-  ctx.arc(7, -100, 5.5, 0, Math.PI * 2);
-  ctx.moveTo(-1.5, -100);
-  ctx.lineTo(1.5, -100);
-  ctx.stroke();
-  // Zylinder mit Glutband
-  ctx.fillStyle = '#2a1f16';
-  abgerundet(ctx, -26, -122, 52, 7, 3);
-  ctx.fill();
-  abgerundet(ctx, -16, -152, 32, 32, 3);
-  ctx.fill();
-  ctx.fillStyle = '#a8401c';
-  ctx.fillRect(-16, -128, 32, 5);
-  ctx.restore();
+  if (richterBild) {
+    const h = RICHTER_FIGUR.hoehe;
+    const w = (h * richterBild.breite) / richterBild.hoehe;
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(x - 150, 0, 300, boden - 20);
+    ctx.clip();
+    ctx.translate(x, boden - 50);
+    ctx.rotate(schuetteln * 0.012);
+    ctx.drawImage(richterBild.bild, -w / 2, RICHTER_FIGUR.oben - (boden - 50) + nicken * 0.6, w, h);
+    ctx.restore();
+  }
 
   // Pult mit Namensschild
   ctx.fillStyle = '#6b4a2b';
@@ -521,7 +498,7 @@ export function zeichneSchau(ctx: CanvasRenderingContext2D, massstab: number, b:
   ctx.setTransform(massstab, 0, 0, massstab, 0, 0);
   ctx.clearRect(0, 0, BREITE, HOEHE);
   zeichneZelt(ctx, b.zeit, b.bewegung);
-  zeichneRichter(ctx, b.programm, b.zeit, b.wahl, b.bewegung);
+  zeichneRichter(ctx, b);
   zeichneRing(ctx);
   zeichneDrache(ctx, b);
   zeichneLeiste(ctx, b);

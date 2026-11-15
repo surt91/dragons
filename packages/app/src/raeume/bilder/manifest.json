@@ -520,6 +520,44 @@
     "breite": 228,
     "hoehe": 719
   },
+  "figuren/richter": {
+    "datei": "figuren/richter.webp",
+    "art": "sprite",
+    "breite": 243,
+    "hoehe": 700,
+    "fuss": [
+      0.2798,
+      0.9986
+    ],
+    "stand": [
+      0.2346,
+      0.8066
+    ],
+    "schwerpunkt": [
+      0.5053,
+      0.4779
+    ],
+    "quelle": "werkzeuge/raeume/figuren_freistellen.py: figuren/richter neu-richter-s4"
+  },
+  "figuren/richterin": {
+    "datei": "figuren/richterin.webp",
+    "art": "sprite",
+    "breite": 204,
+    "hoehe": 700,
+    "fuss": [
+      0.5074,
+      1.0
+    ],
+    "stand": [
+      0.2157,
+      0.799
+    ],
+    "schwerpunkt": [
+      0.5134,
+      0.4761
+    ],
+    "quelle": "werkzeuge/raeume/figuren_freistellen.py: figuren/richterin neu-richterin-s3"
+  },
   "figuren/stallbursche": {
     "datei": "figuren/stallbursche.webp",
     "art": "sprite",

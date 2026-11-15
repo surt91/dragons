@@ -34,8 +34,12 @@ export const MERKMAL_INFO: Readonly<Record<SchauMerkmal, { name: string; symbol:
 /** Stärke je Merkmal, 0–1. */
 export type Staerken = Readonly<Record<SchauMerkmal, number>>;
 
+/** Gemalte Figur hinter dem Richterpult (Manifest-Schlüssel `figuren/<figur>`). */
+export type RichterFigur = 'richter' | 'richterin';
+
 export interface Richter {
   name: string;
+  figur: RichterFigur;
   /** Vorliebe je Merkmal, 0–1. */
   vorlieben: Readonly<Record<SchauMerkmal, number>>;
   /** Kennt der Spieler die Vorlieben? Dann zeigt das Spiel sie als Hinweis. */
@@ -105,13 +109,13 @@ export const SCHAU = {
   blickBonus: 0.6,
 } as const;
 
-const RICHTER_NAMEN = [
-  'Richterin Ammerland',
-  'Richter Quendel',
-  'Richterin von Hagedorn',
-  'Richter Brakenfels',
-  'Richterin Silberfeld',
-  'Richter Moosbach',
+const RICHTER: readonly Pick<Richter, 'name' | 'figur'>[] = [
+  { name: 'Richterin Ammerland', figur: 'richterin' },
+  { name: 'Richter Quendel', figur: 'richter' },
+  { name: 'Richterin von Hagedorn', figur: 'richterin' },
+  { name: 'Richter Brakenfels', figur: 'richter' },
+  { name: 'Richterin Silberfeld', figur: 'richterin' },
+  { name: 'Richter Moosbach', figur: 'richter' },
 ];
 
 // ------------------------------------------------------------------ Drache → Stärken
@@ -155,7 +159,7 @@ export function erzeugeRichter(zufall: Zufall, bekannt = true): Richter {
     else if (i === reihenfolge.length - 1) vorlieben[m] = 0.15 * zufall.zahl();
     else vorlieben[m] = 0.35 + 0.25 * zufall.zahl();
   });
-  return { name: zufall.auswahl(RICHTER_NAMEN), vorlieben, bekannt };
+  return { ...zufall.auswahl(RICHTER), vorlieben, bekannt };
 }
 
 function mischen<T>(zufall: Zufall, liste: readonly T[]): T[] {

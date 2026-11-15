@@ -20,10 +20,22 @@ import {
   werteRhythmusAus,
   werteSchauAus,
 } from '../src/minispiele/schau/logik.ts';
+import { gibtBild } from '../src/raeume/bilder.ts';
 
 const ARTEN = Object.keys(REFERENZ_AUSSEHEN) as ArtId[];
 const programm = (art: ArtId = 'glutdrache', gelassenheit = 50, seed = 1) =>
   erzeugeProgramm({ aussehen: REFERENZ_AUSSEHEN[art], werte: { gelassenheit }, seed });
+
+describe('Ringvorführung: Richter', () => {
+  it('jeder Richter hat eine gemalte Figur hinter dem Pult; Richterinnen die Richterin', () => {
+    const richter = new Map(Array.from({ length: 60 }, (_, seed) => programm('glutdrache', 50, seed).richter).map((r) => [r.name, r.figur]));
+    expect(richter.size).toBeGreaterThan(3);
+    for (const [name, figur] of richter) {
+      expect(gibtBild(`figuren/${figur}`), name).toBe(true);
+      expect(figur, name).toBe(name.startsWith('Richterin') ? 'richterin' : 'richter');
+    }
+  });
+});
 
 function streuung(xs: number[]): number {
   const m = xs.reduce((a, b) => a + b, 0) / xs.length;
@@ -123,6 +135,7 @@ describe('Ringvorführung: Rhythmus', () => {
 describe('Ringvorführung: Präsentation relativ zum eigenen Drachen', () => {
   const richter: Richter = {
     name: 'Testrichterin',
+    figur: 'richterin',
     bekannt: true,
     vorlieben: { hoerner: 1, fluegel: 0.5, muster: 0.9, farbe: 0, schwanz: 0.4, haltung: 0.4 },
   };

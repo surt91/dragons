@@ -93,7 +93,7 @@
       zeilen: [
         { name: 'Zustand', info: 'eierkiste', werte: spalten.map((x) => zustand(x.info, x.da)) },
         { name: 'Schale', info: 'schale', werte: eier.map((e) => schaleText(e.aussehen)) },
-        { name: 'Art', werte: eier.map((e) => e.art) },
+        { name: 'Art', ...(eier.some((e) => e.mischung) ? { info: 'hybrid' as const } : {}), werte: eier.map((e) => (e.mischung ? `${e.art} · ${e.mischung}` : e.art)) },
         ...(eier.some((e) => e.brutpflege > 0) ? [{ name: 'Brutpflege', info: 'brutpflege' as const, werte: eier.map((e) => {
           const n = Math.round(e.brutpflege / BRUTPFLEGE_TAG.einheiten);
           return e.brutpflege > 0 ? `${n} ${n === 1 ? 'Tag' : 'Tage'}` : '–';
@@ -115,8 +115,8 @@
       // Mischlinge (und Arten ohne Idealstandard) haben keinen Rassestandard, also auch keine Zuchtziele.
       liste.push({
         titel: 'Zuchtziele', info: 'zuchtziel', zeichen: 'stern', filtern: false, zeilen: [], fehltZeichen: 'kreuz',
-        fehlt: erstes.standardArt === null && erstes.art.startsWith('Mischling')
-          ? 'Ein Mischling hat keine Zuchtziele.'
+        fehlt: erstes.mischung !== null
+          ? `Ein ${erstes.art} hat keine Zuchtziele.`
           : `Für ${erstes.art} gibt es noch keinen Standard.`,
       });
     }
@@ -166,12 +166,7 @@
 
   /** Erklärung zu einer Gen-Zeile: verdeckte Gene (Lindwurm) bzw. die Zwischenform eines Gens (Stummelflügel). */
   function zeilenInfo(locus: LocusId): { info?: InfoSchluessel } {
-    const zusaetze = anfang.map((e) => {
-      const ei = s.eier[e.id];
-      const b = e.gene.find((x) => x.locus === locus);
-      return ei && b ? genZusatz(locus, b.allele, ei.genom) : null;
-    });
-    const info = zusaetze.find((z) => z?.info)?.info;
+    const info = spalten.map((x) => x.info.gene.find((g) => g.locus === locus)).map((g) => (g ? genZusatz(locus, g)?.info : null)).find((i) => i);
     return info ? { info } : {};
   }
   const gleich = (z: Zeile): boolean => z.werte.every((w) => w === z.werte[0]);

@@ -1,14 +1,18 @@
 <!--
   Verpaarungsvorschau eines Paares (Paarungsbuch, Deckkatalog): Verwandtschaft der Arten, Chance auf ein Gelege,
-  Eier je Gelege, Inzucht der Jungen (in Zahl und Wort), Partner und Deckgebühr – aus `verpaarungsvorschau`.
+  Eier je Gelege, Inzucht der Jungen (in Zahl und Wort), Partner und Deckgebühr – aus `verpaarungsvorschau`; dazu die
+  Art des Nachwuchses (Hybridname und Mischung, `ArtAngabe`), wenn er zu einer anderen Art gehört als die Mutter.
 -->
 <script lang="ts">
-  import type { Verpaarungsvorschau } from '@drachen/kern';
+  import { type Artanteile, type Verpaarungsvorschau, hauptart } from '@drachen/kern';
+  import ArtAngabe from '../lib/komponenten/ArtAngabe.svelte';
   import { formatAnteil, formatGold } from '../lib/texte.ts';
   import { inzuchtStufe } from '../lib/zucht.ts';
   import Info from '../lib/komponenten/Info.svelte';
 
-  let { vorschau }: { vorschau: Verpaarungsvorschau } = $props();
+  let { vorschau, nachwuchs = null, mutter = null }: { vorschau: Verpaarungsvorschau; nachwuchs?: Artanteile | null; mutter?: Artanteile | null } = $props();
+  /** Nachwuchs einer anderen Art als die Mutter (Mischling, Hybrid): Art nennen. */
+  const andereArt = $derived(nachwuchs !== null && (hauptart(nachwuchs) === null || mutter === null || hauptart(nachwuchs) !== hauptart(mutter)));
   const KREUZUNG: Record<string, string> = { gleich: 'gleiche Art', nah: 'nah verwandt', mittel: 'mittel verwandt', fern: 'fern verwandt', ritual: 'nur mit Ritual' };
   const PARTNER = { eigen: 'eigenes Männchen', rueckdeckung: 'Rückdeckung', deckrued: 'Deckrüde' } as const;
   const iz = $derived(inzuchtStufe(vorschau.inzucht));
@@ -19,6 +23,7 @@
   <div><dt>Chance auf ein Gelege</dt><dd>{formatAnteil(vorschau.gelegeChance)}</dd></div>
   <div><dt>Eier je Gelege</dt><dd>{vorschau.eier.min === vorschau.eier.max ? vorschau.eier.min : `${vorschau.eier.min}–${vorschau.eier.max}`}</dd></div>
   <div class:warnung={iz.stufe === 'hoch' || iz.stufe === 'sehrHoch'}><dt>Inzucht der Jungen<Info von="inzucht" /></dt><dd>{formatAnteil(vorschau.inzucht)}, {iz.text}</dd></div>
+  {#if andereArt && nachwuchs}<div data-nachwuchs-art><dt>Nachwuchs</dt><dd><ArtAngabe artanteile={nachwuchs} /></dd></div>{/if}
   <div><dt>Partner</dt><dd>{vorschau.partner ? PARTNER[vorschau.partner] : '–'}{vorschau.gebuehr > 0 ? ` · ${formatGold(vorschau.gebuehr)} bei Gelege` : ''}</dd></div>
 </dl>
 

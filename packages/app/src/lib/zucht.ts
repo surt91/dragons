@@ -7,7 +7,7 @@
  */
 import {
   type Artanteile, type Aussehen, type EiAussehen, type EiInfo, type LinienEintrag, type LinienOrt, type PartnerArt, type Spielstand, RUECKDECKUNG,
-  SPIEL_ART, aussehenVon, bruthausInfo, deckkatalog, erwarteteInzucht, istZuchtreif, lebensphase, mitPartner, rueckdeckungenImJahr, stallDrachen,
+  SPIEL_ART, artanteileNachwuchs, aussehenVon, bruthausInfo, deckkatalog, erwarteteInzucht, istZuchtreif, lebensphase, mitPartner, rueckdeckungenImJahr, stallDrachen,
   standardArtVon, zuchtbuch,
 } from '@drachen/kern';
 import { kurzname } from '../raeume/hilfen.ts';
@@ -26,6 +26,13 @@ export function istSelten(artanteile: Artanteile): boolean {
  */
 export function seltenZuerst<T>(liste: readonly T[], artanteile: (t: T) => Artanteile): T[] {
   return [...liste.filter((t) => istSelten(artanteile(t))), ...liste.filter((t) => !istSelten(artanteile(t)))];
+}
+
+/** Artanteile des Nachwuchses eines Paares (auch mit Deckrüden), für den Hybridnamen in der Vorschau. */
+export function nachwuchsAnteile(stand: Spielstand, mutterId: string, vaterId: string): Artanteile | null {
+  const s = mitPartner(stand, vaterId);
+  const m = s.drachen[mutterId], v = s.drachen[vaterId];
+  return m && v ? artanteileNachwuchs(m.artanteile, v.artanteile) : null;
 }
 
 // ---------------------------------------------------------------- Gelege

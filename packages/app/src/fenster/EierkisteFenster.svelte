@@ -27,7 +27,7 @@
       {#each eier as e, i (e.id)}
         <div class="ei" role="listitem">
           <EiBild ei={e.aussehen} hoehe={70} />
-          <span><strong>{e.mutter.rufname} × {e.vater.rufname}</strong><br /><span class="klein leise">{e.art} · geht {wann(e.verfaelltWoche)} an einen Halter{#if i === 0}<Info von="eierkiste" />{/if}</span></span>
+          <span><strong>{e.mutter.rufname} × {e.vater.rufname}</strong><br /><span class="klein leise">{e.art}{e.mischung ? `, ${e.mischung}` : ''} · geht {wann(e.verfaelltWoche)} an einen Halter{#if i === 0}<Info von="eierkiste" />{/if}</span></span>
           <span class="reihe aktionen">
             <Aktionsknopf art="klein" grund={pruefeAusbrueten(s, e.id)} onclick={() => spiel.tue((st) => bruteAus(st, e.id), 'Das Ei liegt jetzt im Nest.')}>Ins Nest</Aktionsknopf>
             <Aktionsknopf art="leise klein" grund={pruefeEiAbgabe(s, e.id)} onclick={() => spiel.tueMit((st) => gibEiAb(st, e.id), (r) => `Das Ei ging an ${r.halter.name}, Erlös ${formatGold(r.erloes)}.`)}>An einen Halter</Aktionsknopf>

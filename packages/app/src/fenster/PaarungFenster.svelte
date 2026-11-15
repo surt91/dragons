@@ -22,7 +22,7 @@
   import { spiel } from '../lib/spiel.svelte.ts';
   import { oberflaeche } from '../lib/oberflaeche.svelte.ts';
   import { drachenAussehen, kurzname } from '../raeume/hilfen.ts';
-  import { PARTNER_GRUPPE, partnerListe } from '../lib/zucht.ts';
+  import { PARTNER_GRUPPE, nachwuchsAnteile, partnerListe } from '../lib/zucht.ts';
   import { phaseName } from '../lib/texte.ts';
 
   interface Props {
@@ -103,7 +103,7 @@
           </label>
           <div class="bildplatz">{#if vater}<DrachenBild aussehen={vater.aussehen} alt="Vater: {vater.name}" breite={240} hoehe={90} grund="keiner" />{/if}</div>
         </div>
-        {#if vorschau}<PaarVorschau {vorschau} />{/if}
+        {#if vorschau && mutterId && vaterId}<PaarVorschau {vorschau} nachwuchs={nachwuchsAnteile(s, mutterId, vaterId)} mutter={s.drachen[mutterId]?.artanteile ?? null} />{/if}
         <h3><Piktogramm name="kolben" /> Prognose</h3>
         <PrognoseTeil {mutterId} {vaterId} />
       </Buchseite>

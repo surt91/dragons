@@ -15,6 +15,7 @@
   import Register from '../lib/komponenten/Register.svelte';
   import Aktionsknopf from '../lib/komponenten/Aktionsknopf.svelte';
   import Info from '../lib/komponenten/Info.svelte';
+  import ArtAngabe from '../lib/komponenten/ArtAngabe.svelte';
   import { spiel } from '../lib/spiel.svelte.ts';
   import { oberflaeche } from '../lib/oberflaeche.svelte.ts';
   import type { SteckbriefReiter } from '../lib/fenster.ts';
@@ -79,6 +80,7 @@
     <Register name="Seiten des Steckbriefs" eintraege={REITER} gewaehlt={reiter} onwaehle={(id) => (reiter = id)} />
 
     {#if reiter === 'steckbrief'}
+      <p class="klein art"><ArtAngabe artanteile={info.artanteile} artInfo /></p>
       <div class="zwei-spalten">
         <section>
           <h3>Bindung<Info von="bindung" /></h3>
@@ -188,7 +190,7 @@
               <thead><tr><th scope="col">Gen</th><th scope="col">Genotyp</th><th scope="col">Quelle</th><th scope="col">Sicherheit</th></tr></thead>
               <tbody>
                 {#each genotypen as [locus, g] (locus)}
-                  {@const zusatz = genZusatz(locus, g.allele, s.drachen[drachenId]?.genom)}
+                  {@const zusatz = genZusatz(locus, g)}
                   <tr><th scope="row">{locusName(locus)}</th><td>{genotypText(locus, g)}{#if zusatz}<br /><span class="klein" data-gen-zusatz>{zusatz.text}{#if zusatz.info}<Info von={zusatz.info} />{/if}</span>{/if}</td><td title={g.grund}>{quelleText(g.quelle)}</td><td>{g.sicherheit >= 1 ? 'sicher' : formatAnteil(g.sicherheit)}</td></tr>
                 {/each}
               </tbody>

@@ -25,6 +25,7 @@
   import DrachenBild from '../lib/komponenten/DrachenBild.svelte';
   import EintragTeil from './EintragTeil.svelte';
   import GeneListe from '../lib/komponenten/GeneListe.svelte';
+  import ArtAngabe from '../lib/komponenten/ArtAngabe.svelte';
   import { spiel } from '../lib/spiel.svelte.ts';
   import { oberflaeche } from '../lib/oberflaeche.svelte.ts';
   import { drachenAussehen, kurzname } from '../raeume/hilfen.ts';
@@ -141,12 +142,12 @@
         <h3><Piktogramm name="buch" /> Was du über {d.rufname} weißt</h3>
         <dl class="steckbrief klein">
           {#if schlupf.halter}<dt>Halter<Info von="halter" /></dt><dd><strong>{schlupf.halter.name}</strong> in {schlupf.halter.ort} – {schlupf.halter.profil}</dd>{/if}
-          <dt>Art</dt><dd>{bekannt.art}, {geschlechtText(d.geschlecht)}</dd>
+          <dt>Art</dt><dd><ArtAngabe artanteile={bekannt.artanteile} />, {geschlechtText(d.geschlecht)}</dd>
           {#if schlupf.besonderheit}<dt>Besonderheit</dt><dd><Piktogramm name="stern" /> {schlupf.besonderheit.name}: {schlupf.besonderheit.text}</dd>{/if}
           <dt>Gene</dt>
           <dd>
             {#if gene.length === 0}<span class="leise">noch keines bekannt</span>
-            {:else}<GeneListe {gene} genom={s.drachen[schlupf.drache.id]?.genom} klappbar />{/if}
+            {:else}<GeneListe {gene} klappbar />{/if}
           </dd>
           {#if bekannt.potenzial}<dt>Potenzial<Info von="potenzial" /></dt><dd>{Object.entries(bekannt.potenzial).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([a, w]) => `${attributName(a)} ${Math.round(w)}`).join(', ')}</dd>{/if}
           <dt>Zuchtbuch<Info von="zuchtbuch" /></dt><dd>{d.eingetragen ? 'eingetragen' : d.lebt ? 'nicht eingetragen' : 'lebt nicht mehr'}</dd>

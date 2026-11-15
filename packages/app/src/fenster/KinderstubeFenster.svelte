@@ -11,6 +11,7 @@
     VERMITTLUNG, ZUCHTBUCH, zuchtRuf, zuchtRufText, behalteJungtier, freieBoxen, kalender, kinderstubeInfo, pruefeBehalten, sichtbareInfo,
     standardvergleich, vermittleDrache, verkaufeDrache,
   } from '@drachen/kern';
+  import ArtAngabe from '../lib/komponenten/ArtAngabe.svelte';
   import Fenster from './Fenster.svelte';
   import Aktionsknopf from '../lib/komponenten/Aktionsknopf.svelte';
   import DrachenBild from '../lib/komponenten/DrachenBild.svelte';
@@ -82,7 +83,7 @@
           <DrachenBild aussehen={drachenAussehen(s, d.id)} alt={kurzname(d)} groesse="klein" skala={groessenFaktor(d, s.woche) / Math.max(0.01, d.endgroesse)} />
           <div>
             <h3 class="name">{kurzname(d)}</h3>
-            <p class="klein">{sicht.art} · {geschlechtZeichen(sicht.geschlecht)} {geschlechtText(sicht.geschlecht)} · {phaseName(tier.lebensphase)}, {tier.alterWochen} Wochen</p>
+            <p class="klein"><ArtAngabe artanteile={sicht.artanteile} /> · {geschlechtZeichen(sicht.geschlecht)} {geschlechtText(sicht.geschlecht)} · {phaseName(tier.lebensphase)}, {tier.alterWochen} Wochen</p>
             {#if tier.entscheidungFaellig}
               <p class="frist"><Piktogramm name="uhr" /> <strong>Erwachsen: Entscheide bis Woche {kalender(tier.entscheidungBis - 1).wocheImJahr}.</strong><Info von="kinderstube" /></p>
               <p class="klein">Sonst zieht {kurzname(d)} {tier.boxFrei ? 'in den Stall' : 'ohne freie Box in die Notunterbringung'}.</p>

@@ -20,7 +20,7 @@
   import { spiel } from '../lib/spiel.svelte.ts';
   import { oberflaeche } from '../lib/oberflaeche.svelte.ts';
   import { drachenAussehen, kurzname } from '../raeume/hilfen.ts';
-  import { rueckdeckungenUebrig, seltenZuerst } from '../lib/zucht.ts';
+  import { nachwuchsAnteile, rueckdeckungenUebrig, seltenZuerst } from '../lib/zucht.ts';
   import { alterText, datumText, formatAnteil, formatGold, zertifikatText } from '../lib/texte.ts';
 
   interface Props {
@@ -93,7 +93,7 @@
         {#if mutterId && mutterInfo}
           <div class="stute">
             <DrachenKopf aussehen={drachenAussehen(s, mutterId)} groesse={64} />
-            <p class="klein">{mutterInfo.art} · {alterText(mutterInfo.alterWochen)}{mutterInfo.zuchtreif ? '' : ', noch nicht zuchtreif'}{#if mutterInfo.legepauseBis !== null && mutterInfo.legepauseBis > s.woche} · Legepause<Info von="legepause" /> bis {datumText(mutterInfo.legepauseBis).split(' · ')[0]}{/if}</p>
+            <p class="klein"><ArtAngabe artanteile={mutterInfo.artanteile} /> · {alterText(mutterInfo.alterWochen)}{mutterInfo.zuchtreif ? '' : ', noch nicht zuchtreif'}{#if mutterInfo.legepauseBis !== null && mutterInfo.legepauseBis > s.woche} · Legepause<Info von="legepause" /> bis {datumText(mutterInfo.legepauseBis).split(' · ')[0]}{/if}</p>
           </div>
         {/if}
       {/if}
@@ -101,7 +101,7 @@
       <div class="paar">
         <h3><Piktogramm name="stern" /> Gewählt: {gewaehltName || '–'}</h3>
         {#if vorschau}
-          <PaarVorschau {vorschau} />
+          <PaarVorschau {vorschau} nachwuchs={mutterId && ruede ? nachwuchsAnteile(s, mutterId, ruede) : null} mutter={mutterId ? (s.drachen[mutterId]?.artanteile ?? null) : null} />
         {:else}
           <p class="klein leise">Wähle rechts einen Rüden.</p>
         {/if}

@@ -19,6 +19,7 @@
   import Info from '../lib/komponenten/Info.svelte';
   import Piktogramm from '../lib/komponenten/Piktogramm.svelte';
   import GeneListe from '../lib/komponenten/GeneListe.svelte';
+  import ArtAngabe from '../lib/komponenten/ArtAngabe.svelte';
   import { spiel } from '../lib/spiel.svelte.ts';
   import { oberflaeche } from '../lib/oberflaeche.svelte.ts';
   import type { ZuchtbuchReiter } from '../lib/fenster.ts';
@@ -154,7 +155,7 @@
           <DrachenBild aussehen={sel.aussehen} alt={sel.rufname} groesse="klein" />
           <div>
             <h3 class="name">{sel.name}</h3>
-            <p class="klein">{sel.art} · {geschlechtZeichen(sel.geschlecht)} {geschlechtText(sel.geschlecht)} · {generationText(sel.generation)} · {sel.kennzeichen}</p>
+            <p class="klein">{#if info}<ArtAngabe artanteile={info.artanteile} />{:else}{sel.art}{sel.mischung ? ` · ${sel.mischung}` : ''}{/if} · {geschlechtZeichen(sel.geschlecht)} {geschlechtText(sel.geschlecht)} · {generationText(sel.generation)} · {sel.kennzeichen}</p>
             <p class="klein"><Piktogramm name={o.zeichen} /> <strong>{o.text}</strong>{#if sel.halter} seit {datumText(sel.halter.seit).split(' · ')[0]}{/if}</p>
             <p class="klein">{sel.lebt ? `Alter: ${alterText(sel.alterWochen)}${sel.zuchtreif ? ', zuchtreif' : ''}` : `verabschiedet ${sel.verabschiedet !== null ? datumText(sel.verabschiedet).split(' · ')[0] : ''} mit ${alterText(sel.alterWochen)}`}</p>
           </div>
@@ -209,7 +210,7 @@
         <h3>Was du weißt</h3>
         <dl class="steckbrief klein">
           {#if info.zertifikate.length}<dt>Zertifikate<Info von="zertifikat" /></dt><dd>{info.zertifikate.map(zertifikatText).join(' · ')}</dd>{/if}
-          <dt>Gene<Info von="gene" /></dt><dd><GeneListe {gene} genom={wahl ? s.drachen[wahl]?.genom : undefined} klappbar={gene.length > 8} /></dd>
+          <dt>Gene<Info von="gene" /></dt><dd><GeneListe {gene} klappbar={gene.length > 8} /></dd>
           {#if info.potenzial}<dt>Potenzial<Info von="potenzial" /></dt><dd>{Object.entries(info.potenzial).map(([a, w]) => `${attributName(a)} ${Math.round(w)}`).join(' · ')}</dd>{/if}
           {#if info.quellen.traeger !== 'keine'}<dt>Erbkrankheiten<Info von="erbkrankheit" /></dt><dd>{Object.entries(info.traeger).map(([k, t]) => `${krankheitName(k)}: ${traegerText(t)}`).join(' · ')}</dd>{/if}
           {#if info.eigenheiten.bekannt.length}<dt>Eigenheiten<Info von="eigenheit" /></dt><dd>{info.eigenheiten.bekannt.map((e) => e.name).join(', ')}</dd>{/if}
@@ -231,12 +232,12 @@
           <DrachenBild aussehen={drachenAussehen(s, wahl)} alt={info.rufname} groesse="klein" />
           <div>
             <h3 class="name">{info.name}</h3>
-            <p class="klein">{info.art} · {geschlechtText(info.geschlecht)} · nicht aus deiner Linie</p>
+            <p class="klein"><ArtAngabe artanteile={info.artanteile} /> · {geschlechtText(info.geschlecht)} · nicht aus deiner Linie</p>
           </div>
         </div>
         <dl class="steckbrief klein">
           <dt>Zertifikate</dt><dd>{info.zertifikate.length ? info.zertifikate.map(zertifikatText).join(' · ') : 'keine'}</dd>
-          <dt>Gene</dt><dd><GeneListe {gene} genom={wahl ? s.drachen[wahl]?.genom : undefined} klappbar={gene.length > 8} /></dd>
+          <dt>Gene</dt><dd><GeneListe {gene} klappbar={gene.length > 8} /></dd>
         </dl>
         <button class="knopf leise klein" type="button" onclick={() => (wahl = null)}>Zur Übersicht</button>
       {:else}

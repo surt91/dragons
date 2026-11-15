@@ -5,8 +5,7 @@
 import {
   ATTRIBUTE, AUFZUCHT, type AttributId, type BekannterGenotyp, type Drache, ERBKRANKHEITEN, FUTTER, GERAETE,
   JAHRESZEIT_NAMEN, type Jahreszeit, LEBENSPHASEN, type Lebensphase, type LocusId, type Naehrstoff,
-  type Genom, type SpielArt, type TraegerAnzeige, type WertAnzeige, type Zertifikat, allelDef, kalender, locusDef, phaenotypLabel,
-  verdecktIm,
+  type SpielArt, type TraegerAnzeige, type WertAnzeige, type Zertifikat, allelDef, kalender, locusDef, phaenotypLabel,
 } from '@drachen/kern';
 import { type InfoSchluessel, ZWISCHENFORM_INFO } from './katalog.ts';
 
@@ -112,14 +111,15 @@ export function genotypText(locus: LocusId, g: BekannterGenotyp): string {
 
 /**
  * Ausprägung neben dem Genotyp, wo sie mehr sagt als die Allele: verdeckte Gene („verdeckt: Segelflügel“ beim
- * Lindwurm, `verdecktIm`) und mischerbige Gene mit Zwischenform („Stummelflügel“). Text aus `phaenotypLabel`; sonst `null`.
+ * Lindwurm) und mischerbige Gene mit Zwischenform („Stummelflügel“). Den Text liefert der Kern (`auspraegung` am
+ * bekannten Genotyp bzw. am Befund im Ei); verdeckt ist ein Gen, wenn seine Ausprägung von der offenen abweicht.
  */
-export function genZusatz(locus: LocusId, allele: readonly string[], genom: Genom | undefined): { text: string; info: InfoSchluessel | null } | null {
-  const verdeckt = genom !== undefined && verdecktIm(genom, locus);
-  const zwischenform = locusDef(locus).mischerbigName !== undefined && new Set(allele).size > 1;
+export function genZusatz(locus: LocusId, g: { readonly allele: readonly string[]; readonly auspraegung: string | null }): { text: string; info: InfoSchluessel | null } | null {
+  if (g.auspraegung === null) return null;
+  const verdeckt = g.auspraegung !== phaenotypLabel(locus, g.allele);
+  const zwischenform = locusDef(locus).mischerbigName !== undefined && new Set(g.allele).size > 1;
   if (!verdeckt && !zwischenform) return null;
-  const text = phaenotypLabel(locus, allele, verdeckt);
-  return text ? { text, info: verdeckt ? 'verdeckteAnlage' : (ZWISCHENFORM_INFO[locus] ?? null) } : null;
+  return { text: g.auspraegung, info: verdeckt ? 'verdeckteAnlage' : (ZWISCHENFORM_INFO[locus] ?? null) };
 }
 
 export function quelleText(q: BekannterGenotyp['quelle']): string {

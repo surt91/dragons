@@ -53,7 +53,8 @@ export default defineConfig({
             browserName: 'chromium',
             // Kanal `chromium`: das volle Chromium im neuen Headless-Modus (die Headless-Shell kennt die Grafikkarte nicht)
             channel: 'chromium',
-            launchOptions: { args: CHROMIUM_SCHALTER[grafik()] },
+            // BROWSER_PROTOKOLL=1: ausführliches Protokoll des Browsers (mit DEBUG=pw:browser in die Ausgabe), zur Fehlersuche
+            launchOptions: { args: [...CHROMIUM_SCHALTER[grafik()], ...(process.env['BROWSER_PROTOKOLL'] === '1' ? ['--enable-logging=stderr', '--v=1'] : [])] },
           },
         },
   ],

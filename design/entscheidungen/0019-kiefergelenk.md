@@ -24,5 +24,6 @@ Die Köpfe sind gemalte Bilder, das Maul ist darin geschlossen. Der Auftraggeber
 - In Ruhe ändert sich am Bild nichts. Beim ersten Bildtakt des Öffnens ändern sich wenige Saumpixel (Messwert in der Demo `kiefer.html?nur=ruhe`).
 - Eine neue Kopfform braucht Wegpunkte, einen Lauf beider Werkzeuge und eine Sichtprüfung; der Compiler meldet fehlende Kieferdaten.
 - Neue Stücke kommen als Eintrag in die Stücktabelle (`STUECKE`, `webgl/kiefer.ts`).
-- Köpfe ohne gemalten Wangenpanzer zeigen beim Öffnen die Schnittkante an der Wange; eine prozedurale Falte deckt sie. Das Barthaar des Himmelsdrachen zeigt der Kiefer beim Öffnen zum Teil mit ([Beobachtungsliste](../beobachtungsliste.md#drachen-darstellung)).
+- Köpfe ohne gemalten Wangenpanzer zeigen beim Öffnen die Schnittkante an der Wange; wo sie nicht hinter Stacheln oder Schuppen liegt, deckt sie eine prozedurale Falte ([Beobachtungsliste](../beobachtungsliste.md#drachen-darstellung)).
+- Striche, die über den Kiefer hängen (Barthaar des Himmelsdrachen), bleiben ganz am Oberkopf; der Kiefer kommt dann aus einem eigenen, retuschierten Bild (`<kopf>-kiefer.png`), nicht aus dem Kopfbild.
 - Mehr als der gezeichnete Winkel ist nicht möglich: Die Kehle müsste sich dehnen.

@@ -51,7 +51,7 @@ Stand 2026-11-07, Zahlen in `packages/kern/src/spiel/daten/wettbewerb.ts`, Probe
 | Regional | zwischen Dorf und Königlich, aber so hoch, dass trainierte Gründer dort nicht sofort aufs Podest kommen |
 | Königlich | etwa 25 % über der Dorfliga |
 
-Wie stark die Rennfelder der Königlichen Liga sind, legen die Entscheidungen nicht fest; das ist offen.
+Wie stark die Rennfelder der Königlichen Liga sind, legen die Entscheidungen nicht fest; Startwerte stehen im Code (`NPC_FELD.koeniglich.rennen`) und warten auf den Spieltest.
 
 ### Startaussicht vor der Nennung
 
@@ -179,7 +179,7 @@ Entschieden in [ADR 0018](../entscheidungen/0018-zielschiessen.md); in Kern und 
   - *Ladung:* Ein Ring um das Kreuz füllt sich beim Halten; voll glüht er rot, und eine Lunte zeigt, wie lange die Ladung noch hält, bevor sie verpufft. Eine halbe Ladung trägt weniger weit; das Kreuz sinkt dann. Bei Krügen markiert ein Strich, ab wann ein Krug zerspringen kann.
   - *Wind und Reichweite:* Ein Wimpel am Mast und ziehende Wolken zeigen den Wind, die Anzeige nennt ihn in Worten. Er versetzt den Odem mit der Entfernung stärker und schwankt in Böen. Hinter der Reichweite fällt der Odem ab. Beides sieht der Spieler am Kreuz und an der Flugbahn, nicht an einer eigenen Linie.
   - *Einschlag und Rückmeldung:* Der Feuerball fliegt auf genau der Bahn der Vorschau zum Einschlag. Ein Treffer flammt im Ziel auf und brennt einen Fleck hinein, ein Fehlschuss qualmt grau und hinterlässt einen Rußfleck daneben. Getroffen ist, was im gezeichneten Umriss liegt (beim Krug sein Umriss, nicht ein Kreis). Ein Banner nennt den Ausgang (Ring, „Mitte!“, „Zersprungen!“, „Nur ein Sprung“, „Daneben“) und bei einem Fehler in einem Satz den Grund: vom Wind verweht, zu früh losgelassen, zu kurz, verwackelt, daneben gezielt, beim Krug nicht mittig. Ein Schussbrett unten rechts zeigt je Ziel, wie der Schuss saß.
-  - *Zielbahnen:* **Scheiben** stehen klein und nah auf Böcken und werden nach fünf gleich breiten Ringen gewertet. **Weitziele** hängen fern an hohen Masten; Wind und Abfall zählen am meisten. **Tonkrüge** sind groß, die Zeit je Krug ist knapp, und ein Krug zerspringt nur voll geladen und mitten in den Bauch getroffen, sonst bekommt er nur einen Sprung. Den Unterschied sagt vor dem Start ein Satz.
+  - *Zielbahnen:* **Scheiben** stehen klein und nah auf Böcken und werden nach gleich breiten Ringen gewertet (`SCHUSS_PUNKTE.ringe`). **Weitziele** hängen fern an hohen Masten; Wind und Abfall zählen am meisten. **Tonkrüge** sind groß, die Zeit je Krug ist knapp, und ein Krug zerspringt nur voll geladen und mitten in den Bauch getroffen, sonst bekommt er nur einen Sprung. Den Unterschied sagt vor dem Start ein Satz.
   - *Darstellung:* Papiertheater wie das Rennen, prozedural gezeichnet: Prospekt mit Hügeln, die Bahn in die Tiefe, Ziele als Papierteile, vorn die Brüstung, oben eine Wimpelkette. Der eigene Drache steht als Papierfigur am Stand, atmet beim Laden ein und speit beim Schuss Feuer (Bewegung `feuerspucken` der Darstellung). Über der Bühne stehen nur die Zeit je Ziel und der Wind.
   - *Wertung (ADR 0021): die Punkte.* Zehn Ringe zählen 10 bis 1, ein zersprungener Krug die volle Zahl, einer mit Sprung einen Teil (`SCHUSS_PUNKTE`). Die Summe der Schüsse ist die Wertung. Gegner und Personal bekommen Punkte zwischen zwei Bezugsschützen mit ihrem Drachen: einem bestmöglichen (rechnet Wind und Abfall ganz ein, lässt im ruhigsten Moment los) und einem sauberen ohne Gespür (zielt mit der Hand auf die Mitte und lässt bei voller Ladung los). Gegner bleiben unter der Höchstpunktzahl (`FUEHRUNG.gegnerHoechstens`). Das Zielschießen ist die Disziplin, in der das Können am meisten ausgleicht. Die Logik steht im Kern (`minispiele/schiessstand.ts`).
 
@@ -231,18 +231,11 @@ Entschieden in [ADR 0013](../entscheidungen/0013-zeit-im-fluss-saisonkalender-un
 ### Jahreswertung der Gestüte
 
 - Je Liga und Disziplin sammeln das eigene Gestüt und die acht Rivalen-Gestüte Punkte: 5 / 3 / 2 / 1 für Platz 1–4. Gibt es an einem Festtag mehrere Klassen (Artklassen, Flug- und Bodenrennen), zählt je Gestüt der beste Platz.
-- In Woche 24 ehrt der Verband die besten Gestüte mit Brief, Ruf und Preisgeld. Die Höhe von Ruf und Preisgeld ist noch offen.
+- In Woche 24 ehrt der Verband die besten Gestüte mit Brief, Ruf und Preisgeld. Die Höhe von Ruf und Preisgeld steht als Startwert im Code (`JAHRESWERTUNG.ehrung` in `packages/kern/src/spiel/daten/wettbewerb.ts`).
 
 ### Preisgeld, Startgebühren, Titel
 
-- **Preisgeld wächst mit der Liga** ([ADR 0011](../entscheidungen/0011-zucht-mit-ertrag.md)), damit Zuchtfortschritt die Wirtschaft trägt. Startwerte für Platz 1–3:
-
-  | Liga | Platz 1 | Platz 2 | Platz 3 |
-  |---|---|---|---|
-  | Dorf | 190 | 110 | 70 |
-  | Regional | 320 | 190 | 110 |
-  | Königlich | 520 | 310 | 180 |
-  | Meisterschaft | mal 1,5 | mal 1,5 | mal 1,5 |
+- **Preisgeld wächst mit der Liga** ([ADR 0011](../entscheidungen/0011-zucht-mit-ertrag.md)), damit Zuchtfortschritt die Wirtschaft trägt. Die Startwerte für Platz 1–3 stehen im Code (`LIGEN.<liga>.preisgeld` in `packages/kern/src/spiel/daten/wettbewerb.ts`); die Meisterschaft zahlt das Anderthalbfache (`MEISTERSCHAFT.preisgeldFaktor`).
 
 - **Startgebühren**: In der Dorfliga wird die Startgebühr bei leerer Truhe angeschrieben und vom Preisgeld einbehalten; ohne Preisgeld bleibt sie als Schuld ([weiche Insolvenz](wirtschaft-und-progression.md#kapazität-und-geldsenken)).
 - **Titel** werden im Stammbaum vermerkt („Ch. Glutherz vom Aschenhorst“) und steigern den Wert der Nachkommen. Sichtbar werden sie als Pokal im Kontor und als Rosette an der Boxtür ([Raumansichten](../oberflaeche/raumansichten.md)).

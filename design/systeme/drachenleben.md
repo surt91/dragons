@@ -103,8 +103,8 @@ Dazu kommen **drei besondere Tage** je Jahreszeit, die der Spieler einzeln einse
   - Manche Techniken setzen Gene voraus (Stachel, Odem-Typ).
   - **Im Langzeit-Slice** (Startwerte, [ADR 0013](../entscheidungen/0013-zeit-im-fluss-saisonkalender-und-halte.md)): je Disziplin drei Techniken; ein Tag „Technik üben“ bringt ein Drittel des Wegs; eine Technik hebt den Basiswert in ihrem Anwendungsfall um 2 %.
 - **Leistungskurve über das Alter:**
-  - Die körperlichen Ausprägungen steigen bis etwa zum 3. Lebensjahr und bleiben bis etwa zum 7. auf dem Plateau.
-  - Danach bauen sie langsam ab (etwa 1–2 % pro Jahr), ab „Alt“ deutlich.
+  - Die körperlichen Ausprägungen steigen bis etwa zum 3. Lebensjahr und bleiben dann lange auf dem Plateau (`LEBEN.plateauBisJahre`).
+  - Danach bauen sie langsam ab (`LEBEN.abbauJeJahr`), ab „Alt“ deutlich (`LEBEN.abbauAltJeJahr`).
   - **Auch die Schau altert** ([ADR 0011](../entscheidungen/0011-zucht-mit-ertrag.md)): Glanz und Kondition lassen nach, der Altersfaktor wirkt auch auf den Schau-Basiswert. Erst damit gibt es einen Grund für den Generationswechsel.
   - Die Erfahrung gleicht das lange aus.
 - **Veteranenklassen** für Drachen ab 16 Jahren; dazu Jugendklassen für Halbstarke.
@@ -168,8 +168,8 @@ Entschieden in [ADR 0012](../entscheidungen/0012-jedes-ei-erzaehlt.md). Damit wi
 
 | Abschnitt | Alter (Startwerte) | Schwerpunkt |
 |---|---|---|
-| Blüte | 1–7 Jahre | Höhepunkt der Leistung, Zucht ab einem Jahr |
-| Veteran | ab etwa 8 Jahren | körperlich langsam schwächer, Erfahrung hoch, Veteranenklassen |
+| Blüte | ab einem Jahr bis zum Ende des Leistungsplateaus (`LEBEN.plateauBisJahre`) | Höhepunkt der Leistung, Zucht ab einem Jahr |
+| Veteran | ab `LEBEN.veteranAbJahre` | körperlich langsam schwächer, Erfahrung hoch, Veteranenklassen |
 | Alt | ab 20–32 Jahren (Gen `LIFE`) | Ruhestand auf der Sonnenwiese (keine Box nötig), Mentor für Techniken |
 | Abschied | etwa 28–44 Jahre (verdoppelt am 2026-11-13, siehe [Balancing](../balancing.md#lange-drachenleben-2026-11-13)) | würdevolles Lebensende |
 

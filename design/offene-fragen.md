@@ -9,7 +9,7 @@
 - **Lücken aus ADR 0011–0014**, die die Entscheidungen nicht festlegen:
   - Kriterien für den Schlag als zweite Stufe der Anerkennung ([Arten und Hybride](systeme/arten-und-hybride.md#von-der-kreuzung-zur-rasse))
   - wie der Standard einer eigenen Rasse, den der Verband aus den eingereichten Tieren ableitet, zum Idealgedanken aus ADR 0011 passt
-  - Stärke der Rennfelder in der Königlichen Liga ([Wettbewerbe](systeme/wettbewerbe.md#npc-felder))
+  - Stärke der Rennfelder in der Königlichen Liga ([Wettbewerbe](systeme/wettbewerbe.md#npc-felder)); Startwerte stehen inzwischen im Code (`NPC_FELD.koeniglich.rennen`), bestätigt sind sie nicht
   - ~~Ruf und Preisgeld der Jahreswertung~~ → Startwerte im Code (`JAHRESWERTUNG.ehrung` in `packages/kern/src/spiel/daten/wettbewerb.ts`); offen bleibt, wie die acht Rivalen-Gestüte zu den 4–6 Rivalen mit Gesichtern stehen ([Wirtschaft](systeme/wirtschaft-und-progression.md#rivalen))
   - ob die Gründerwerkstatt alle Ideal-Allele erlauben darf ([Spielstart](systeme/spielstart.md#punktesystem))
 

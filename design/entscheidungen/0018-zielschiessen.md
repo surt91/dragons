@@ -1,6 +1,6 @@
 # 0018 – Zielschießen als dritte Disziplin
 
-- Status: vorgeschlagen (im Kern umgesetzt; die markierten Annahmen prüft der Auftraggeber)
+- Status: angenommen (Inhalt vom Auftraggeber am 2026-11-15 als plausibel angenommen; im Kern umgesetzt), für die Wertung ergänzt durch [ADR 0021](0021-anschauliche-wertung.md)
 - Datum: 2026-11-15
 - Ergänzt: [ADR 0002](0002-minispiele-leistungskorridor-und-coaches.md) (Leistungskorridor, Coaches), [ADR 0013](0013-zeit-im-fluss-saisonkalender-und-halte.md) (Festtage, Jahreswertung), [ADR 0017](0017-lindwurm-als-vierte-art.md) (Arten und Klassen)
 - Betrifft: [Wettbewerbe](../systeme/wettbewerbe.md#zielschießen), [Attribute](../systeme/attribute.md#bedeutung-für-wettbewerbe), [Roadmap](../roadmap.md) Phase 5 „4 Disziplinen“

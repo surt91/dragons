@@ -13,17 +13,17 @@ Verbindliche Designentscheidungen im Format *Architecture Decision Record*: kurz
 | [0007](0007-wenige-drachen-tiefe-bindung.md) | Wenige Drachen, tiefe Bindung (ergänzt 0003) | angenommen | 2026-11-07 |
 | [0008](0008-begehbares-gestuet-raumansichten.md) | Präsentation: begehbares Gestüt in Raumansichten (90er-Stil) | angenommen | 2026-11-07 |
 | [0009](0009-technik-nach-neuausrichtung.md) | Technik nach der Neuausrichtung: Stack bleibt, Räume als Bühne im DOM | angenommen | 2026-11-07 |
-| [0010](0010-kuenstler-bilder-zur-laufzeit.md) | Optionaler Künstler: Bilder zur Laufzeit über einen eigenen ComfyUI-Server | angenommen | 2026-11-07 |
+| [0010](0010-kuenstler-bilder-zur-laufzeit.md) | Optionaler Künstler: Bilder zur Laufzeit über einen eigenen ComfyUI-Server (ergänzt 0005) | angenommen | 2026-11-07 |
 | [0011](0011-zucht-mit-ertrag.md) | Zucht mit Ertrag: Idealstandard, Liga-Leiter, Anerkennung in Stufen | angenommen | 2026-11-11 |
 | [0012](0012-jedes-ei-erzaehlt.md) | Jedes Ei erzählt: Schlupfbriefe, Auswahl am Ei, Rückdeckung, Kinderstube (ergänzt 0007 und 0001) | angenommen | 2026-11-11 |
 | [0013](0013-zeit-im-fluss-saisonkalender-und-halte.md) | Zeit im Fluss: Saisonkalender, Halte statt Wochenritual (ergänzt 0003 und 0007) | angenommen | 2026-11-11 |
 | [0014](0014-ein-selbst-gefuehrter-start-je-veranstaltung.md) | Ein selbst geführter Start je Veranstaltung (ergänzt 0002 und 0001) | angenommen | 2026-11-11 |
 | [0015](0015-optik-papiertheater-in-kolorierter-federzeichnung.md) | Optik: Papiertheater in kolorierter Federzeichnung, Drachen als Gliederfiguren (ergänzt 0005 und 0008) | angenommen | 2026-11-11 |
 | [0016](0016-kurze-texte-erklaerungen-bei-bedarf.md) | Kurze Texte, Erklärungen bei Bedarf über ein Info-Zeichen, Handbuch, Tutorial für 1.0 (ergänzt 0008) | angenommen | 2026-11-11 |
-| [0017](0017-lindwurm-als-vierte-art.md) | Der Lindwurm als vierte Art: eine Liste der Arten, Idealstandard, seltene Art ab Ruf 25, verdeckte Flügel; Rennen offen | vorgeschlagen | 2026-11-15 |
-| [0018](0018-zielschiessen.md) | Zielschießen als dritte Disziplin: Zielbahnen, keine Klassen, Schießmeister, Minispiel-Abfrage im Kern | vorgeschlagen | 2026-11-15 |
-| [0019](0019-kiefergelenk.md) | Kiefergelenk der Drachenköpfe: Teilung als Maske, Maulinneres per Inpainting, Unterkiefer als Glied der Gliederfigur | angenommen | 2026-11-15 |
-| [0020](0020-vorladen-in-zwei-stufen.md) | Vorladen in zwei Stufen mit Ladebildschirm: aus den Katalogen abgeleitet, alle Teile vor dem Start, Scherenschnitt-Drache | vorgeschlagen | 2026-11-15 |
+| [0017](0017-lindwurm-als-vierte-art.md) | Der Lindwurm als vierte Art: eine Liste der Arten, Idealstandard, seltene Art ab Ruf 25, verdeckte Flügel; Rennen als Bodenrennen in eigener Klasse (ergänzt 0011 und 0012) | angenommen | 2026-11-15 |
+| [0018](0018-zielschiessen.md) | Zielschießen als dritte Disziplin: Zielbahnen, keine Klassen, Schießmeister, Minispiel-Abfrage im Kern (ergänzt 0002, 0013 und 0017; Wertung ergänzt durch 0021) | angenommen | 2026-11-15 |
+| [0019](0019-kiefergelenk.md) | Kiefergelenk der Drachenköpfe: Teilung als Maske, Maulinneres per Inpainting, Unterkiefer als Glied der Gliederfigur (ergänzt 0015) | angenommen | 2026-11-15 |
+| [0020](0020-vorladen-in-zwei-stufen.md) | Vorladen in zwei Stufen mit Ladebildschirm: aus den Katalogen abgeleitet, alle Teile vor dem Start, Scherenschnitt-Drache | angenommen | 2026-11-15 |
 | [0021](0021-anschauliche-wertung.md) | Anschauliche Wertung: Rennzeit und Schießpunkte direkt aus dem Minispiel, Richterpunkte in der Schau (ersetzt 0002 für Rennen und Zielschießen) | angenommen (Einzelheiten vorgeschlagen) | 2026-11-15 |
 
 Die Entscheidungen 0011–0014 stammen aus der [Konzept-Überarbeitung vom 2026-11-11](../reviews/2026-11-11-konzept-ueberarbeitung.md). Der Auftraggeber hat sie am selben Tag angenommen; jede enthält einen Abschnitt mit den Startwerten für die Umsetzung.

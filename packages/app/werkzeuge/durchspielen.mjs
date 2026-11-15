@@ -107,16 +107,31 @@ async function punkt(selektor, text = null) {
     return [x, y, verdeckt];
   })()`);
 }
+/**
+ * Punkt wie `punkt`, aber erst, wenn die Bilder im Fenster gemalt sind und die Lage über ein Bild hinweg steht: Spät
+ * fertige Drachenbilder schieben sonst den Knopf weg, und der Klick ginge daneben (SwiftShader malt langsam).
+ */
+async function ruhigerPunkt(selektor, text = null) {
+  await bilderFertig(20000);
+  let p = await punkt(selektor, text);
+  for (let i = 0; p && i < 10; i++) {
+    await b.ruhe();
+    const q = await punkt(selektor, text);
+    if (q && q[0] === p[0] && q[1] === p[1]) return q;
+    p = q;
+  }
+  return p;
+}
 /** Knopf mit Text (zuerst im Fenster, dann überall) per echtem Klick. */
 async function klickeKnopf(text, selektor = '[data-fensterschicht] button') {
-  const p = (await punkt(selektor, text)) ?? (selektor === '[data-fensterschicht] button' ? await punkt('button', text) : null);
+  const p = (await ruhigerPunkt(selektor, text)) ?? (selektor === '[data-fensterschicht] button' ? await ruhigerPunkt('button', text) : null);
   if (!p) return false;
   if (p[2]) console.log(`     (Klick auf „${text}“ verdeckt von ${p[2]})`);
   await b.klick(p[0], p[1]);
   return true;
 }
 async function klickeSelektor(selektor) {
-  const p = await punkt(selektor);
+  const p = await ruhigerPunkt(selektor);
   if (!p) return false;
   await b.klick(p[0], p[1]);
   return true;

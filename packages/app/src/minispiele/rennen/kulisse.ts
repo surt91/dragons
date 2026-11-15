@@ -1,0 +1,40 @@
+/**
+ * Kulisse und Benennung des Rennens je Rennklasse (ADR 0017) – rein, ohne DOM. Die Spielmechanik ist dieselbe
+ * (`logik.ts`); nur was der Spieler sieht und liest, wechselt: Flugrennen am Himmel, Bodenrennen über den Felspfad.
+ * Eine neue Rennklasse meldet hier einen Typfehler.
+ */
+import type { Rennklasse } from '@drachen/kern';
+import type { InfoSchluessel } from '../../lib/katalog.ts';
+
+export interface RennKulisse {
+  /** Titel des Minispiels. */
+  readonly titel: string;
+  /** Erklärung im Katalog (Info-Zeichen am Titel). */
+  readonly info: InfoSchluessel;
+  /** Knöpfe für oben und unten (Steigen/Sinken bzw. hangauf/hangab). */
+  readonly hoch: string;
+  readonly runter: string;
+  readonly sprint: string;
+  readonly windschatten: string;
+  readonly thermik: string;
+  /** Ein Tor, z. B. „Tor 3“ bzw. „Felstor 3“, und die Mehrzahl. */
+  readonly tor: string;
+  readonly tore: string;
+  /** Beschreibung des Bildes für Bildschirmleser. */
+  readonly bild: string;
+  /** Mit welcher Figur der Drache läuft: Flugfigur (Schlag und Gleiten) oder Standfigur im Gang. */
+  readonly figur: 'flug' | 'gang';
+}
+
+export const RENN_KULISSE: Readonly<Record<Rennklasse, RennKulisse>> = {
+  flug: {
+    titel: 'Flugrennen', info: 'flugrennen', hoch: 'Steigen', runter: 'Sinken', sprint: 'Sprint', windschatten: 'Windschatten',
+    thermik: 'Thermik', tor: 'Tor', tore: 'Tore', figur: 'flug',
+    bild: 'Rennstrecke in Seitenansicht mit Toren aus Wimpelstangen, Thermiksäulen und dem Schrittmacher.',
+  },
+  boden: {
+    titel: 'Bodenrennen', info: 'felspfad', hoch: 'Hangauf', runter: 'Hangab', sprint: 'Schnellstoß', windschatten: 'Spur',
+    thermik: 'Sonnenstein', tor: 'Felstor', tore: 'Felstore', figur: 'gang',
+    bild: 'Felspfad am Geröllhang in Seitenansicht mit Felstoren, warmen Sonnensteinen und dem Schrittmacher.',
+  },
+};

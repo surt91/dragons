@@ -1,5 +1,6 @@
 <!--
-  Rennen – Minispiel der Renn-Disziplin (Flugrennen).
+  Rennen – Minispiel der Renn-Disziplin, als Flugrennen oder Bodenrennen (`rennklasse`, ADR 0017): gleiche Mechanik,
+  am Boden über den Felspfad mit Gang statt Flügelschlag (Kulisse und Benennung in rennen/kulisse.ts).
 
   Schnittstelle (gemeinsam für alle Minispiele, siehe typen.ts):
     Eingabe  { aussehen, werte, seed, assistenz? }  (+ optional rivaleAussehen)
@@ -9,31 +10,41 @@
   eigene Zeit mit Referenzläufen DESSELBEN Drachen (ADR 0002).
 -->
 <script lang="ts">
-  import { type Aussehen, REFERENZ_AUSSEHEN } from '@drachen/kern';
+  import { type AttributId, type Aussehen, REFERENZ_AUSSEHEN, type Rennklasse } from '@drachen/kern';
   import Minispielrahmen from './Minispielrahmen.svelte';
   import RennSpiel from './rennen/RennSpiel.svelte';
   import DrachenBild from '../lib/komponenten/DrachenBild.svelte';
-  import { type Stellung, flugZyklus, mische } from '@drachen/darstellung';
+  import { GANGDAUER, type Stellung, flugZyklus, mische } from '@drachen/darstellung';
   import { type SpielFigur, drachenSpielFigur, drachenSprite } from '../lib/drachenbilder.ts';
   import { formatProzent, formatSekunden, stufe } from '../lib/format.ts';
   import { type MinispielProps, wert } from './typen.ts';
+  import { attributName } from '../lib/texte.ts';
   import { RENNEN, erzeugeStrecke, fahrwerteAus, referenzzeiten } from './rennen/logik.ts';
   import { FLUG_UHR_START, flugUhrStellen, flugZeit } from './rennen/flug.ts';
   import type { Sprite } from './rennen/zeichnen.ts';
+  import { RENN_KULISSE } from './rennen/kulisse.ts';
 
   interface Props extends MinispielProps {
     /** Aussehen des Schrittmachers; Standard: ein Referenzdrache einer anderen Art. */
     rivaleAussehen?: Aussehen;
+    /** Flug- oder Bodenrennen (aus der Veranstaltung). */
+    rennklasse?: Rennklasse;
   }
 
-  let { aussehen, werte, seed, assistenz = false, onergebnis, testmodus, haltBei, wiederholbar = false, rivaleAussehen }: Props = $props();
+  let {
+    aussehen, werte, seed, assistenz = false, onergebnis, testmodus, haltBei, wiederholbar = false, rivaleAussehen, rennklasse = 'flug',
+  }: Props = $props();
 
-  const fahrwerte = $derived(fahrwerteAus(werte));
+  const kulisse = $derived(RENN_KULISSE[rennklasse]);
+  const fahrwerte = $derived(fahrwerteAus(werte, rennklasse));
   const strecke = $derived(erzeugeStrecke(seed, fahrwerte));
   const referenz = $derived(assistenz ? null : referenzzeiten(strecke, fahrwerte));
-  const gegner = $derived(
-    rivaleAussehen ?? (aussehen.bauplan === 'himmel' ? REFERENZ_AUSSEHEN.wyvern : REFERENZ_AUSSEHEN.himmelsdrache),
-  );
+  /** Schrittmacher: im Flugrennen ein Flieger einer anderen Art, am Boden ein Lindwurm. */
+  const SCHRITTMACHER: Readonly<Record<Rennklasse, (a: Aussehen) => Aussehen>> = {
+    flug: (a) => (a.bauplan === 'himmel' ? REFERENZ_AUSSEHEN.wyvern : REFERENZ_AUSSEHEN.himmelsdrache),
+    boden: () => REFERENZ_AUSSEHEN.lindwurm,
+  };
+  const gegner = $derived(rivaleAussehen ?? SCHRITTMACHER[rennklasse](aussehen));
 
   const SPRITE = { breite: 200, hoehe: 128, dichte: 2 };
   /** Flugfigur, über Flügelschlag und Gleiten auf 200 Einheiten Breite eingepasst. */
@@ -78,13 +89,36 @@
     };
   }
 
-  /** Drache als Flugfigur; misslingt sie, ein ruhendes Bild wie bisher. */
+  /**
+   * Papierfigur im Gang (Bodenrennen): Die Phase des Rennens treibt die Schritte (eine Phase = ein Gangzyklus, beim
+   * Lindwurm eine Welle des Leibs); gleiten gibt es am Boden nicht.
+   */
+  function alsGangSprite(sf: SpielFigur): Sprite {
+    let uhr = FLUG_UHR_START;
+    return {
+      bild: sf.bild.canvas,
+      breite: sf.bild.breite,
+      hoehe: sf.bild.hoehe,
+      figur: {
+        anker: [sf.bild.anker[0] / sf.bild.breite, sf.bild.anker[1] / sf.bild.hoehe],
+        gleitet: false,
+        zeichne(ctx, flug) {
+          uhr = flugUhrStellen(uhr, flug.phase);
+          sf.zeichne(ctx, sf.stellung('gehen', flugZeit(uhr, GANGDAUER)));
+        },
+      },
+    };
+  }
+
+  /** Drache als Flug- bzw. Gangfigur; misslingt sie, ein ruhendes Bild wie bisher. */
   function laden(a: Aussehen): Promise<Sprite> {
+    const ruhend = () => drachenSprite(a, SPRITE).then((bild) => ({ bild, breite: SPRITE.breite, hoehe: SPRITE.hoehe }));
+    if (kulisse.figur === 'gang') {
+      return drachenSpielFigur(a, { ...FLUG, bewegungen: ['gehen'], stand: { bewegung: 'gehen', t: 0 } }).then(alsGangSprite, ruhend);
+    }
     // Standbild: im Gleiten (mit Flügeln), sonst am Beginn der Welle
     const stand = { bewegung: a.fluegel > 0.05 ? 'gleiten' : 'fliegen', t: 0 } as const;
-    return drachenSpielFigur(a, { ...FLUG, bewegungen: ['fliegen', 'gleiten'], stand }).then(alsSprite, () =>
-      drachenSprite(a, SPRITE).then((bild) => ({ bild, breite: SPRITE.breite, hoehe: SPRITE.hoehe })),
-    );
+    return drachenSpielFigur(a, { ...FLUG, bewegungen: ['fliegen', 'gleiten'], stand }).then(alsSprite, ruhend);
   }
 
   $effect(() => {
@@ -102,22 +136,23 @@
     };
   });
 
-  const eigenschaften = $derived([
-    { name: 'Geschwindigkeit', wert: wert(werte, 'geschwindigkeit') },
-    { name: 'Wendigkeit', wert: wert(werte, 'wendigkeit') },
-    { name: 'Ausdauer', wert: wert(werte, 'ausdauer') },
-  ]);
+  /** Was der Spieler über seinen Drachen liest – je Rennklasse die Werte, die das Fahrverhalten tragen. */
+  const EIGENSCHAFTEN: Readonly<Record<Rennklasse, readonly AttributId[]>> = {
+    flug: ['geschwindigkeit', 'wendigkeit', 'ausdauer'],
+    boden: ['geschwindigkeit', 'staerke', 'wendigkeit', 'ausdauer', 'panzerung'],
+  };
+  const eigenschaften = $derived(EIGENSCHAFTEN[rennklasse].map((id) => ({ name: attributName(id), wert: wert(werte, id) })));
 </script>
 
-<Minispielrahmen titel="Flugrennen" info="flugrennen" startText="Rennen starten" {assistenz} automatisch={testmodus !== undefined} bereit={geladen} {wiederholbar} {onergebnis}>
+<Minispielrahmen titel={kulisse.titel} info={kulisse.info} startText="Rennen starten" {assistenz} automatisch={testmodus !== undefined} bereit={geladen} {wiederholbar} {onergebnis}>
   {#snippet vorschau()}
     <DrachenBild {aussehen} alt="Dein Drache am Start" groesse="mittel" />
   {/snippet}
   {#snippet anleitung()}
     <ul>
-      <li><kbd>↑</kbd> <kbd>↓</kbd> oder ziehen: steuern</li>
-      <li><kbd>Leertaste</kbd> halten: sprinten</li>
-      <li>Tore: {strecke.tore.length}, verpasst je {formatSekunden(RENNEN.torStrafe)} Strafe</li>
+      <li><kbd>↑</kbd> <kbd>↓</kbd> oder ziehen: {kulisse.hoch.toLowerCase()} und {kulisse.runter.toLowerCase()}</li>
+      <li><kbd>Leertaste</kbd> halten: {kulisse.sprint}</li>
+      <li>{kulisse.tore}: {strecke.tore.length}, verpasst je {formatSekunden(RENNEN.torStrafe)} Strafe</li>
     </ul>
     <p class="klein leise">
       Dein Drache:
@@ -126,7 +161,7 @@
   {/snippet}
   {#snippet spiel(beenden)}
     {#if referenz}
-      <RennSpiel {strecke} {fahrwerte} {referenz} {sprite} {rivale} {seed} {testmodus} {haltBei} onfertig={beenden} />
+      <RennSpiel {strecke} {fahrwerte} {referenz} {sprite} {rivale} {seed} {rennklasse} {testmodus} {haltBei} onfertig={beenden} />
     {/if}
   {/snippet}
   {#snippet details(e)}
@@ -142,7 +177,7 @@
       <dd>{formatProzent(e.teilwerte['tore'] ?? 0)}</dd>
       <dt>Taktik</dt>
       <dd>
-        Sprint {formatSekunden(e.teilwerte['sprint'] ?? 0)} · Windschatten {formatSekunden(e.teilwerte['windschatten'] ?? 0)} · Thermik
+        {kulisse.sprint} {formatSekunden(e.teilwerte['sprint'] ?? 0)} · {kulisse.windschatten} {formatSekunden(e.teilwerte['windschatten'] ?? 0)} · {kulisse.thermik}
         {formatSekunden(e.teilwerte['thermik'] ?? 0)}
       </dd>
     </dl>

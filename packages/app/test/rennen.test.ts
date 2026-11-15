@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import fc from 'fast-check';
+import { RENNKLASSEN, RENNKLASSE_REIHENFOLGE } from '@drachen/kern';
 import type { Leistungswerte } from '../src/minispiele/typen.ts';
+import { RENN_KULISSE } from '../src/minispiele/rennen/kulisse.ts';
+import { KATALOG } from '../src/lib/katalog.ts';
 import {
   KEINE_EINGABE,
   type PilotArt,
@@ -175,5 +178,36 @@ describe('Rennen: Wertung relativ zum eigenen Drachen', () => {
     expect(mittel).toBeGreaterThan(0.4);
     expect(mittel).toBeLessThan(0.8);
     expect(schwach).toBeLessThanOrEqual(0.31);
+  });
+});
+
+describe('Bodenrennen (ADR 0017): gleiche Mechanik, andere Werte und Kulisse', () => {
+  it('am Boden tragen Stärke das Tempo und Panzerung die Ausdauer; Sonnensteine heben nicht', () => {
+    const schwach = fahrwerteAus({ staerke: 10, panzerung: 10 }, 'boden');
+    const stark = fahrwerteAus({ staerke: 90, panzerung: 90 }, 'boden');
+    expect(stark.reise).toBeGreaterThan(schwach.reise);
+    expect(stark.energieMax).toBeGreaterThan(schwach.energieMax);
+    expect(fahrwerteAus({ staerke: 10 }, 'flug')).toEqual(fahrwerteAus({ staerke: 90 }, 'flug'));
+    expect(stark.auftrieb).toBe(0);
+    expect(fahrwerteAus({}, 'flug').auftrieb).toBe(RENNEN.thermikAuftrieb);
+  });
+
+  it('auch am Boden: sauber ohne Taktik p ≈ 0,30, der Idealpilot p = 1, gut schlägt schwach', () => {
+    for (const seed of [1, 2, 3]) {
+      const fw = fahrwerteAus({ staerke: 70, ausdauer: 60, panzerung: 80, geschwindigkeit: 30, wendigkeit: 20 }, 'boden');
+      const s = erzeugeStrecke(seed, fw);
+      const ref = referenzzeiten(s, fw);
+      const p = (art: PilotArt) => werteRennenAus(simuliere(s, fw, erzeugePilot(art, s, fw, seed)), ref, s).p;
+      expect(p('sauber')).toBeCloseTo(RENNEN.pSauber, 1);
+      expect(p('ideal')).toBe(1);
+      expect(p('gut')).toBeGreaterThan(p('schwach'));
+    }
+  });
+
+  it('jede Rennklasse hat ihre Kulisse mit eigener Erklärung im Katalog', () => {
+    for (const k of RENNKLASSE_REIHENFOLGE) {
+      expect(RENN_KULISSE[k].titel).toBe(RENNKLASSEN[k].name);
+      expect(KATALOG[RENN_KULISSE[k].info]).toBeDefined();
+    }
   });
 });

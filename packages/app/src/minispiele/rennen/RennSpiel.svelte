@@ -24,7 +24,9 @@
     verpassteTore,
     werteRennenAus,
   } from './logik.ts';
+  import type { Rennklasse } from '@drachen/kern';
   import { BREITE, HOEHE, type Sprite, WELT_MASSSTAB, zeichneRennen } from './zeichnen.ts';
+  import { RENN_KULISSE } from './kulisse.ts';
   import { FLUG_START, type FlugAnimation, flugSchritt, schlagTakt } from './flug.ts';
 
   interface Props {
@@ -34,12 +36,15 @@
     sprite: Sprite | null;
     rivale: Sprite | null;
     seed: number;
+    /** Flug- oder Bodenrennen: Kulisse und Benennung. */
+    rennklasse: Rennklasse;
     testmodus?: Testmodus;
     haltBei?: number;
     onfertig: (ergebnis: MinispielErgebnis) => void;
   }
 
-  let { strecke, fahrwerte, referenz, sprite, rivale, seed, testmodus, haltBei, onfertig }: Props = $props();
+  let { strecke, fahrwerte, referenz, sprite, rivale, seed, rennklasse, testmodus, haltBei, onfertig }: Props = $props();
+  const k = $derived(RENN_KULISSE[rennklasse]);
 
   const COUNTDOWN = 3;
 
@@ -83,7 +88,7 @@
       schritte++;
       if (z.tore.length > vorherTore) {
         const ergebnis = z.tore.at(-1);
-        ansage = ergebnis === 'durch' ? `Tor ${z.tore.length} geschafft.` : `Tor ${z.tore.length} verpasst – Strafzeit.`;
+        ansage = ergebnis === 'durch' ? `${k.tor} ${z.tore.length} geschafft.` : `${k.tor} ${z.tore.length} verpasst – Strafzeit.`;
       }
     }
     if (z.fertig && fertigSeit === null) {
@@ -129,6 +134,7 @@
           bewegung: !bewegungReduziert(),
           banner: z.fertig ? 'Ziel!' : null,
           flug: { eigen: flugEigen, rivale: flugRivale },
+          rennklasse,
         });
       }
     }
@@ -240,7 +246,7 @@
     </div>
     <div class="werte ziffern">
       <span class="abzeichen"><Piktogramm name="uhr" /> {formatSekunden(anzeige.zeit)}</span>
-      <span class="abzeichen moos"><Piktogramm name="haken" /> {anzeige.tore} / {strecke.tore.length} Tore</span>
+      <span class="abzeichen moos"><Piktogramm name="haken" /> {anzeige.tore} / {strecke.tore.length} {k.tore}</span>
       {#if anzeige.verpasst > 0}
         <span class="abzeichen glut"><Piktogramm name="kreuz" /> {anzeige.verpasst} verpasst (+{formatSekunden(anzeige.verpasst * RENNEN.torStrafe)})</span>
       {/if}
@@ -253,9 +259,9 @@
   </div>
 
   <div class="zustaende" aria-hidden="true">
-    <span class="zustand" class:an={anzeige.sprint}><Piktogramm name="blitz" /> Sprint</span>
-    <span class="zustand" class:an={anzeige.windschatten}><Piktogramm name="wind" /> Windschatten</span>
-    <span class="zustand" class:an={anzeige.thermik}><Piktogramm name="thermik" /> Thermik</span>
+    <span class="zustand" class:an={anzeige.sprint}><Piktogramm name="blitz" /> {k.sprint}</span>
+    <span class="zustand" class:an={anzeige.windschatten}><Piktogramm name="wind" /> {k.windschatten}</span>
+    <span class="zustand" class:an={anzeige.thermik}><Piktogramm name="thermik" /> {k.thermik}</span>
     <span class="zustand warnung" class:an={anzeige.erschoepft}><Piktogramm name="kreuz" /> Erschöpft</span>
     <span class="fortschritt" title="Strecke">
       <span style:width={breite(anzeige.fortschritt)}></span>
@@ -263,7 +269,7 @@
   </div>
 
   <div class="buehne">
-    <p class="unsichtbar">Bild: Rennstrecke in Seitenansicht mit Toren aus Wimpelstangen, Thermiksäulen und dem Schrittmacher.</p>
+    <p class="unsichtbar">Bild: {k.bild}</p>
     <!-- Zeigerziel für Maus und Touch; Tastatur steuert über die Spielfläche -->
     <canvas
       bind:this={canvas}
@@ -289,16 +295,16 @@
 
   <div class="steuerung">
     <button type="button" class="knopf leise" tabindex="-1" {...halten((an) => (tasten.hoch = an))}>
-      <Piktogramm name="pfeilHoch" /> Steigen
+      <Piktogramm name="pfeilHoch" /> {k.hoch}
     </button>
     <button type="button" class="knopf leise" tabindex="-1" {...halten((an) => (tasten.runter = an))}>
-      <Piktogramm name="pfeilRunter" /> Sinken
+      <Piktogramm name="pfeilRunter" /> {k.runter}
     </button>
     <button type="button" class="knopf gross sprint" tabindex="-1" {...halten((an) => (knopfSprint = an))}>
-      <Piktogramm name="blitz" /> Sprint halten
+      <Piktogramm name="blitz" /> {k.sprint} halten
     </button>
     <p class="klein leise tipp">
-      <kbd>↑</kbd> <kbd>↓</kbd> steuern · <kbd>Leertaste</kbd> sprinten · oder im Bild ziehen
+      <kbd>↑</kbd> <kbd>↓</kbd> steuern · <kbd>Leertaste</kbd> {k.sprint} · oder im Bild ziehen
     </p>
   </div>
 

@@ -1,9 +1,13 @@
 /**
  * Zeichnet das Rennen (Canvas 2D, logische Größe 960 × 540) als gemalte Seitenansicht:
  * Morgenhimmel, Bergketten mit Parallaxe, Tore aus Wimpelstangen, Thermiksäulen,
- * Schrittmacher mit Windschatten und der eigene Drache.
+ * Schrittmacher mit Windschatten und der eigene Drache. Das Bodenrennen zeichnet statt Himmel, Thermik und Wimpeln den
+ * Felspfad (`felspfad.ts`); was wo steht, sagt `ZEICHNER` je Rennklasse.
  */
+import type { Rennklasse } from '@drachen/kern';
 import type { FlugAnimation } from './flug.ts';
+import { type FelsBild, felsLandschaft, felsPfosten, sonnensteine } from './felspfad.ts';
+import { RENN_KULISSE } from './kulisse.ts';
 import { RENNEN, type RennZustand, type Strecke, WELT_HOEHE, imWindschatten, linienHoehe } from './logik.ts';
 
 export const BREITE = 960;
@@ -46,6 +50,8 @@ export interface RennBild {
   banner: string | null;
   /** Flügelschlag des eigenen Drachen und des Schrittmachers (nur bei Papierfiguren). */
   flug?: { eigen: FlugAnimation; rivale: FlugAnimation };
+  /** Flug- oder Bodenrennen: Kulisse und Beschriftung. */
+  rennklasse: Rennklasse;
 }
 
 const glatt = (u: number): number => {
@@ -165,9 +171,61 @@ function thermiken(ctx: CanvasRenderingContext2D, b: RennBild, kameraX: number):
     ctx.font = '700 14px "Atkinson Hyperlegible Next Variable", sans-serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'bottom';
-    ctx.fillText('Thermik', (x0 + x1) / 2, oben - 4);
+    ctx.fillText(RENN_KULISSE.flug.thermik, (x0 + x1) / 2, oben - 4);
   }
 }
+
+/** Wimpelstange eines Tors im Flugrennen (`richtung` −1 nach oben, 1 nach unten). */
+function wimpel(ctx: CanvasRenderingContext2D, b: RennBild, x: number, y0: number, richtung: -1 | 1, naechstes: boolean, i: number): void {
+  const y1 = y0 + richtung * 64;
+  ctx.strokeStyle = '#6b4a2b';
+  ctx.lineWidth = 6;
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.moveTo(x, y0);
+  ctx.lineTo(x, y1);
+  ctx.stroke();
+  ctx.fillStyle = '#c99a3a';
+  ctx.beginPath();
+  ctx.arc(x, y0, 6, 0, Math.PI * 2);
+  ctx.fill();
+  const wehen = b.bewegung ? Math.sin(b.zeit * 6 + i) * 3 : 0;
+  ctx.fillStyle = naechstes ? '#a8401c' : '#b98a5e';
+  ctx.beginPath();
+  const fy = y1 + (richtung === -1 ? 0 : -22);
+  ctx.moveTo(x + 3, fy);
+  ctx.lineTo(x + 30 + wehen, fy + 11);
+  ctx.lineTo(x + 3, fy + 22);
+  ctx.closePath();
+  ctx.fill();
+  ctx.lineCap = 'butt';
+}
+
+/** Was je Rennklasse gezeichnet wird: Hintergrund, Rastplätze (Thermik bzw. Sonnensteine), Torpfosten. */
+interface Zeichner {
+  hintergrund(ctx: CanvasRenderingContext2D, b: RennBild, kameraX: number): void;
+  rast(ctx: CanvasRenderingContext2D, b: RennBild, kameraX: number): void;
+  pfosten(ctx: CanvasRenderingContext2D, b: RennBild, x: number, y: number, richtung: -1 | 1, naechstes: boolean, i: number): void;
+}
+
+const fels = (b: RennBild): FelsBild => ({ breite: BREITE, hoehe: HOEHE, s: S, zeit: b.zeit, bewegung: b.bewegung });
+
+const ZEICHNER: Readonly<Record<Rennklasse, Zeichner>> = {
+  flug: {
+    hintergrund: (ctx, b, kameraX) => {
+      landschaft(ctx, kameraX * S, b.zeit);
+      thermiken(ctx, b, kameraX);
+      boden(ctx, kameraX * S);
+    },
+    rast: () => {},
+    pfosten: wimpel,
+  },
+  boden: {
+    hintergrund: (ctx, b, kameraX) => felsLandschaft(ctx, fels(b), kameraX * S),
+    rast: (ctx, b, kameraX) => sonnensteine(ctx, fels(b), b.strecke, kameraX, RENN_KULISSE.boden.thermik),
+    pfosten: (ctx, _b, x, y, richtung, naechstes, i) => felsPfosten(ctx, x, y, richtung, naechstes, i),
+  },
+};
 
 function tore(ctx: CanvasRenderingContext2D, b: RennBild, kameraX: number): void {
   const z = b.zustand;
@@ -193,30 +251,9 @@ function tore(ctx: CanvasRenderingContext2D, b: RennBild, kameraX: number): void
       ctx.fillRect(x - 16, oben, 32, unten - oben);
     }
 
-    // Wimpelstangen
-    for (const [y0, y1, richtung] of [[oben, oben - 64, -1], [unten, unten + 64, 1]] as const) {
-      ctx.strokeStyle = '#6b4a2b';
-      ctx.lineWidth = 6;
-      ctx.lineCap = 'round';
-      ctx.beginPath();
-      ctx.moveTo(x, y0);
-      ctx.lineTo(x, y1);
-      ctx.stroke();
-      ctx.fillStyle = '#c99a3a';
-      ctx.beginPath();
-      ctx.arc(x, y0, 6, 0, Math.PI * 2);
-      ctx.fill();
-      const wehen = b.bewegung ? Math.sin(b.zeit * 6 + i) * 3 : 0;
-      ctx.fillStyle = naechstes ? '#a8401c' : '#b98a5e';
-      ctx.beginPath();
-      const fy = y1 + (richtung === -1 ? 0 : -22);
-      ctx.moveTo(x + 3, fy);
-      ctx.lineTo(x + 30 + wehen, fy + 11);
-      ctx.lineTo(x + 3, fy + 22);
-      ctx.closePath();
-      ctx.fill();
-    }
-    ctx.lineCap = 'butt';
+    // Pfosten (Wimpelstangen bzw. Felsbrocken)
+    ZEICHNER[b.rennklasse].pfosten(ctx, b, x, oben, -1, naechstes, i);
+    ZEICHNER[b.rennklasse].pfosten(ctx, b, x, unten, 1, naechstes, i);
 
     // Nummer bzw. Ergebnis als Zeichen
     const beschriftungY = oben - 76;
@@ -231,7 +268,7 @@ function tore(ctx: CanvasRenderingContext2D, b: RennBild, kameraX: number): void
       ctx.fillText(`✗ ${i + 1}`, x, beschriftungY);
     } else {
       ctx.fillStyle = naechstes ? '#7d2c10' : '#5b4936';
-      ctx.fillText(`Tor ${i + 1}`, x, beschriftungY);
+      ctx.fillText(`${RENN_KULISSE[b.rennklasse].tor} ${i + 1}`, x, beschriftungY);
     }
   });
 }
@@ -343,9 +380,8 @@ export function zeichneRennen(ctx: CanvasRenderingContext2D, massstab: number, b
   ctx.setTransform(massstab, 0, 0, massstab, 0, 0);
   const z = b.zustand;
   const kameraX = z.x - DRACHE_X / S;
-  landschaft(ctx, kameraX * S, b.zeit);
-  thermiken(ctx, b, kameraX);
-  boden(ctx, kameraX * S);
+  ZEICHNER[b.rennklasse].hintergrund(ctx, b, kameraX);
+  ZEICHNER[b.rennklasse].rast(ctx, b, kameraX);
   ziel(ctx, b, kameraX);
   tore(ctx, b, kameraX);
   windschattenSpur(ctx, b, kameraX);

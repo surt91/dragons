@@ -8,10 +8,14 @@
  * (Sprint dort halb so teuer). Leert sich die Energie beim Sprint, ist der Drache kurz
  * erschöpft (langsam, kein Windschatten). Verpasste Tore kosten Strafzeit.
  *
- * Die Attribute bestimmen das Fahrverhalten:
- * - Geschwindigkeit → Reise- und Sprinttempo
+ * Die Attribute bestimmen das Fahrverhalten (`ANTRIEB` je Rennklasse):
+ * - Geschwindigkeit → Reise- und Sprinttempo (am Boden zur Hälfte Stärke: Kraft schiebt den Leib)
  * - Wendigkeit → Steigrate und Ansprechverhalten
- * - Ausdauer → Energievorrat und Erholung
+ * - Ausdauer → Energievorrat und Erholung (am Boden zu einem Teil Panzerung: sie schont im Geröll)
+ *
+ * Das Bodenrennen (ADR 0017) spielt sich gleich: Statt durch die Luft kriecht der Drache einen Geröllhang entlang
+ * (oben = hangauf), statt Thermik wärmen Sonnensteine (ohne Auftrieb), statt Windschatten hilft die Spur des
+ * Schrittmachers. Nur Kulisse und Benennung wechseln (`kulisse.ts`).
  *
  * Relativ zum eigenen Drachen: Streckenlänge und Torabstände skalieren mit dem Reisetempo,
  * die Wertung vergleicht mit zwei Referenzläufen DESSELBEN Drachen auf derselben Strecke:
@@ -19,7 +23,7 @@
  * - „ideal“ (Referenzpilot mit guter Taktik) → p = 1
  * Ein langsamer Drache kann so p = 1 erreichen; schneller als sein Korridor wird er nicht.
  */
-import { type Zufall, erzeugeZufall } from '@drachen/kern';
+import { type Rennklasse, type Zufall, erzeugeZufall } from '@drachen/kern';
 import { type Leistungswerte, type Testmodus, auf01, wert } from '../typen.ts';
 
 // ------------------------------------------------------------------ Stellschrauben
@@ -75,12 +79,23 @@ export interface Fahrwerte {
   erholung: number;
   /** Verbrauch in Energie/s beim Sprint. */
   sprintKosten: number;
+  /** Auftrieb in der Thermik (px/s nach oben); am Boden 0. */
+  auftrieb: number;
 }
 
-export function fahrwerteAus(werte: Leistungswerte): Fahrwerte {
-  const g = wert(werte, 'geschwindigkeit');
+/** Was je Rennklasse Tempo und Ausdauer trägt (Werte 0–100) und ob die Thermik hebt. */
+const ANTRIEB: Readonly<Record<Rennklasse, (werte: Leistungswerte) => { tempo: number; ausdauer: number; auftrieb: number }>> = {
+  flug: (w) => ({ tempo: wert(w, 'geschwindigkeit'), ausdauer: wert(w, 'ausdauer'), auftrieb: RENNEN.thermikAuftrieb }),
+  boden: (w) => ({
+    tempo: 0.5 * wert(w, 'geschwindigkeit') + 0.5 * wert(w, 'staerke'),
+    ausdauer: 0.7 * wert(w, 'ausdauer') + 0.3 * wert(w, 'panzerung'),
+    auftrieb: 0,
+  }),
+};
+
+export function fahrwerteAus(werte: Leistungswerte, rennklasse: Rennklasse = 'flug'): Fahrwerte {
+  const { tempo: g, ausdauer: a, auftrieb } = ANTRIEB[rennklasse](werte);
   const w = wert(werte, 'wendigkeit');
-  const a = wert(werte, 'ausdauer');
   const reise = 240 + 1.6 * g;
   return {
     reise,
@@ -90,6 +105,7 @@ export function fahrwerteAus(werte: Leistungswerte): Fahrwerte {
     energieMax: 55 + 0.85 * a,
     erholung: 2 + 0.06 * a,
     sprintKosten: 32,
+    auftrieb,
   };
 }
 
@@ -255,7 +271,7 @@ export function schritt(z: RennZustand, e: RennEingabe, s: Strecke, fw: Fahrwert
   const maxDv = fw.beschl * dt;
   let vy = z.vy + begrenze(sollVy - z.vy, -maxDv, maxDv);
   const thermik = thermikAn(s, z.x, z.y) !== null;
-  let y = z.y + (vy - (thermik ? RENNEN.thermikAuftrieb : 0)) * dt;
+  let y = z.y + (vy - (thermik ? fw.auftrieb : 0)) * dt;
   if (y < RENNEN.decke || y > RENNEN.boden) {
     y = begrenze(y, RENNEN.decke, RENNEN.boden);
     vy = 0;

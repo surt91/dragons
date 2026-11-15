@@ -3,14 +3,14 @@
   Ergebnis p ansehen. Wertet keine Starts aus (dafür: Wettbewerbe).
 
   URL-Parameter (hinter dem Hash, z. B. #/minispiele?spiel=rennen&drache=ref:wyvern&seed=7):
-  - spiel=schau|rennen, drache=<Drachen-Id> oder ref:<ArtId>, seed=<Zahl>
+  - spiel=schau|rennen|bodenrennen, drache=<Drachen-Id> oder ref:<ArtId>, seed=<Zahl>
   - assistenz=1 – Assistenzmodus (sofort p = 0,5)
   - test=gut|mittel|schwach – simulierte Eingaben, startet sofort
   - halt=<Sekunden> – im Testmodus bei dieser Spielzeit anhalten (Bildschirmfotos)
 -->
 <script lang="ts">
   import {
-    type ArtId, type Aussehen, type AttributId, ARTEN, REFERENZ_AUSSEHEN, auspraegung, aussehenVon, phaenotypVon,
+    type ArtId, type Aussehen, type AttributId, ARTEN, type Rennklasse, REFERENZ_AUSSEHEN, auspraegung, aussehenVon, phaenotypVon,
     stallDrachen,
   } from '@drachen/kern';
   import Seitenkopf from '../lib/komponenten/Seitenkopf.svelte';
@@ -28,15 +28,18 @@
 
   let { abfrage }: Props = $props();
 
-  type Spiel = 'schau' | 'rennen';
+  type Spiel = 'schau' | 'rennen' | 'bodenrennen';
   const SPIELE: { id: Spiel; name: string }[] = [
     { id: 'schau', name: 'Ringvorführung (Schau)' },
     { id: 'rennen', name: 'Flugrennen' },
+    { id: 'bodenrennen', name: 'Bodenrennen' },
   ];
   const REGLER: Record<Spiel, AttributId[]> = {
     schau: ['gelassenheit', 'mut'],
     rennen: ['geschwindigkeit', 'wendigkeit', 'ausdauer'],
+    bodenrennen: ['geschwindigkeit', 'staerke', 'wendigkeit', 'ausdauer', 'panzerung'],
   };
+  const RENNKLASSE_VON: Record<Exclude<Spiel, 'schau'>, Rennklasse> = { rennen: 'flug', bodenrennen: 'boden' };
 
   interface Auswahl {
     id: string;
@@ -56,7 +59,7 @@
         name: d.name,
         aussehen: aussehenVon(d, st.woche, ph),
         werte: {
-          geschwindigkeit: a.geschwindigkeit, wendigkeit: a.wendigkeit, ausdauer: a.ausdauer,
+          geschwindigkeit: a.geschwindigkeit, wendigkeit: a.wendigkeit, ausdauer: a.ausdauer, staerke: a.staerke, panzerung: a.panzerung,
           gelassenheit: ph.potenzial.gelassenheit, mut: ph.potenzial.mut,
         },
       };
@@ -65,7 +68,7 @@
       id: `ref:${art}`,
       name: `${ARTEN[art].name} (Referenz)`,
       aussehen: REFERENZ_AUSSEHEN[art],
-      werte: { geschwindigkeit: 50, wendigkeit: 50, ausdauer: 50, gelassenheit: 50, mut: 50 },
+      werte: { geschwindigkeit: 50, wendigkeit: 50, ausdauer: 50, staerke: 50, panzerung: 50, gelassenheit: 50, mut: 50 },
     }));
     return [...eigene, ...referenz];
   });
@@ -75,7 +78,7 @@
   const start = (() => {
     const a = abfrage;
     return {
-      spiel: (a['spiel'] === 'rennen' ? 'rennen' : 'schau') as Spiel,
+      spiel: SPIELE.find((x) => x.id === a['spiel'])?.id ?? 'schau',
       drache: finde(a['drache']).id,
       seed: Number.isFinite(Number(a['seed'])) && a['seed'] ? Number(a['seed']) : 1,
       assistenz: a['assistenz'] === '1' ? true : a['assistenz'] === '0' ? false : undefined,
@@ -188,7 +191,7 @@
       {#if spiel === 'schau'}
         <Ringvorfuehrung aussehen={drache.aussehen} {werte} {seed} {assistenz} {testmodus} {haltBei} wiederholbar onergebnis={ergebnis} />
       {:else}
-        <Rennen aussehen={drache.aussehen} {werte} {seed} {assistenz} {testmodus} {haltBei} wiederholbar onergebnis={ergebnis} />
+        <Rennen aussehen={drache.aussehen} {werte} {seed} rennklasse={RENNKLASSE_VON[spiel]} {assistenz} {testmodus} {haltBei} wiederholbar onergebnis={ergebnis} />
       {/if}
     {/key}
   </div>

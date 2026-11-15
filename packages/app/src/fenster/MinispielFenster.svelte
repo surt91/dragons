@@ -1,11 +1,11 @@
 <!--
-  Minispiel als eigene Szene (Ringvorführung bzw. Flugrennen) für den selbst geführten Start eines Festtags. Das
+  Minispiel als eigene Szene (Ringvorführung bzw. Flug- oder Bodenrennen) für den selbst geführten Start eines Festtags. Das
   Ergebnis p geht an den Kern (`werteStartAus`); danach führt das Personal die übrigen Starts, und das Ergebnisfenster
   zeigt alle Starts des Festtags. Adresszeile: `test=gut|mittel|schwach`, `halt=<s>` (Aufnahmen).
 -->
 <script lang="ts">
   import { untrack } from 'svelte';
-  import { ATTRIBUTE, type AttributId, type Startvorbereitung, startvorbereitung } from '@drachen/kern';
+  import { ATTRIBUTE, type AttributId, type Startvorbereitung, rennart, startvorbereitung } from '@drachen/kern';
   import Fenster from './Fenster.svelte';
   import Ringvorfuehrung from '../minispiele/Ringvorfuehrung.svelte';
   import Rennen from '../minispiele/Rennen.svelte';
@@ -53,7 +53,7 @@
     {#if fest.veranstaltung.disziplin === 'schau'}
       <Ringvorfuehrung aussehen={fest.drache.aussehen} werte={werte(fest)} seed={seedFuer(startId)} assistenz={fest.assistenzmodus} {testmodus} {haltBei} onergebnis={fertig} />
     {:else}
-      <Rennen aussehen={fest.drache.aussehen} werte={werte(fest)} seed={seedFuer(startId)} assistenz={fest.assistenzmodus} {testmodus} {haltBei} onergebnis={fertig} />
+      <Rennen aussehen={fest.drache.aussehen} werte={werte(fest)} seed={seedFuer(startId)} rennklasse={rennart(fest.veranstaltung).rennklasse} assistenz={fest.assistenzmodus} {testmodus} {haltBei} onergebnis={fertig} />
     {/if}
     {#snippet fuss()}<button class="knopf leise" type="button" onclick={schliessen}>Später antreten</button>{/snippet}
   </Fenster>

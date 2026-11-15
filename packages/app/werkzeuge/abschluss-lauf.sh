@@ -72,13 +72,17 @@ schritt() {
 }
 
 # Durchspieltest und Oberflächenprüfung: ein Playwright-Lauf, die Tests verteilen sich auf die Worker
+# Höchstens acht Worker: Mit 16 (der Hälfte der Kerne des Rechenservers) blieben einzelne Seiten ohne gezeichnete
+# Drachenbilder stehen – die Browser teilen sich den Grafikspeicher mit dem Bildserver, der sein Modell geladen hält.
+kerne="$(nproc 2> /dev/null || echo 2)"
+worker_parallel=$(( kerne / 2 < 1 ? 1 : (kerne / 2 > 8 ? 8 : kerne / 2) ))
 lauf_playwright() {
   local dateien=("$@")
   cd "$app" || return 2
   # Browser nur, wenn er fehlt (ohne Headless-Shell: geprüft wird im neuen Headless-Modus des vollen Browsers)
   npx playwright install --no-shell "$browser" || return 2
   AUSGABE="$ergebnis/dist" PORT=$((basis + 1)) ERGEBNIS="$ergebnis" BROWSER="$browser" AUFNAHMEN="$aufnahmen" \
-    WORKERS="${WORKERS:-$([[ $parallel == 1 ]] && echo '50%' || echo 1)}" npx playwright test "${dateien[@]}"
+    WORKERS="${WORKERS:-$([[ $parallel == 1 ]] && echo "$worker_parallel" || echo 1)}" npx playwright test "${dateien[@]}"
 }
 lauf_raeume() {
   node "$werkzeuge/staende.mts" "$kopie" > "$ergebnis/staende.json" &&

@@ -3,13 +3,16 @@
  * Zeile (oder dem ersten Bild, Feld), die die gewünschte Unterkante `grenze` kreuzen würde. Ergebnis als
  * Bildschirm-y.
  *
- * Zwei Verfahren (`schnittBeobachten`):
+ * Drei Verfahren (`schnittBeobachten`):
  * - Eine Spalte (Blatt, Pergament, Buchseite): Der Körper endet über dieser Kante (Außenabstand unten). Beim Scrollen
  *   bleibt die Höhe stehen, damit der Fuß nicht springt; stattdessen rastet ein Bildlauf des Spielers an dessen Ende so
  *   ein, dass unten wieder eine ganze Zeile steht.
- * - Buch (zwei Seiten, ein Scrollbereich): Jede Seite schneidet für sich, eine Abdeckung aus Seitenpapier verdeckt
- *   den Rest unter ihrer Kante, auch beim Scrollen. Eine gemeinsame Kante beider Seiten lag bei dichtem, versetztem
- *   Satz (große Schrift) oft weit oben: Das Zuchtbuch zeigte dann fast leere Seiten.
+ * - Buch (zwei Seiten, ein Scrollbereich): Jede Seite schneidet für sich, eine Abdeckung aus Papier verdeckt den Rest
+ *   unter ihrer Kante, auch beim Scrollen. Eine gemeinsame Kante beider Seiten lag bei dichtem, versetztem Satz (große
+ *   Schrift) oft weit oben: Das Zuchtbuch zeigte dann fast leere Seiten.
+ * - Spalten (mehrere Spalten nebeneinander, ein Scrollbereich, etwa die Plakate am Anschlagbrett): wie das Buch, nur
+ *   stehen die Spalten dort, wo der Inhalt sie mit `data-schnittspalte` markiert. Vier Spalten mit dichtem Satz hatten
+ *   bei großer Schrift keine gemeinsame freie Kante mehr.
  */
 
 /** Einheiten, die nur ganz oder gar nicht zu sehen sein sollen, außer Text (der zählt zeilenweise) */
@@ -133,20 +136,33 @@ function suche(koerper: HTMLElement, einheiten: readonly Einheit[], start: numbe
   return kante;
 }
 
+/** Abdeckung einer Spalte (Buch, Spalten): Lage und Höhe in Pixeln, waagrecht ab der linken Kante der Abdeckung */
+export interface Deckel {
+  readonly links: number;
+  readonly breite: number;
+  readonly hoehe: number;
+}
+
 /** Zustand eines beobachteten Scrollbereichs (Fensterkörper oder einzeln scrollende Buchseite) */
 export interface Schnittzustand {
   /** der Inhalt ist höher als der Bereich: Hinweis „weiter unten“ steht darunter */
   readonly ueberlauf: boolean;
   /** eine Spalte: so viele Pixel endet der Bereich früher, damit keine Zeile halb zu sehen ist (als margin-bottom setzen) */
   readonly rest: number;
-  /** Buch: so hoch verdeckt die Abdeckung unten auf der linken und der rechten Seite den Rest unter der Kante */
-  readonly abdeckung: readonly [links: number, rechts: number];
+  /** Buch und Spalten: je Spalte verdeckt eine Abdeckung unten den Rest unter ihrer Kante (leer, solange nichts folgt) */
+  readonly abdeckung: readonly Deckel[];
   readonly mehrOben: boolean;
   readonly mehrUnten: boolean;
 }
 
-/** Wie ein Scrollbereich schneidet: eine Spalte über die ganze Breite oder ein Buch mit zwei Seiten (s. oben) */
-export type Schnittart = 'spalte' | 'buch';
+/** Wie ein Scrollbereich schneidet: eine Spalte über die ganze Breite, ein Buch mit zwei Seiten oder markierte Spalten (s. oben) */
+export type Schnittart = 'spalte' | 'buch' | 'spalten';
+
+/** Ob das Verfahren den Bereich über der Kante enden lässt (eine Spalte) oder je Spalte abdeckt */
+export const ABDECKEN = { spalte: false, buch: true, spalten: true } as const satisfies Record<Schnittart, boolean>;
+
+/** Anfangszustand, bevor gemessen ist */
+export const SCHNITT_LEER: Schnittzustand = { ueberlauf: false, rest: 0, abdeckung: [], mehrOben: false, mehrUnten: false };
 
 /** Höhe des Hinweises „weiter unten ▾“ (in spiel.css: .mehr-hinweis, 1.5rem) */
 function hinweisHoehe(): number {
@@ -164,16 +180,40 @@ function sichtUnten(k: HTMLElement): number {
  */
 const SCHNITT_HOECHSTENS = 0.5;
 
-/** Abdeckung je Buchseite: Abstand der Schnittkante der Seite von der Unterkante der Sicht */
-function abdeckungMessen(k: HTMLElement): readonly [number, number] {
-  const r = k.getBoundingClientRect();
-  const mitte = r.left + k.clientLeft + k.clientWidth / 2;
+/**
+ * Waagrechte Grenzen der Spalten (Bildschirm-x, von links nach rechts, erste und letzte an den Kanten der Abdeckung):
+ * im Buch die Mitte, sonst die Mitte zwischen benachbarten markierten Spalten. Spalten, die sich waagrecht überdecken
+ * (umgebrochenes Raster, schmales Fenster), werden eine – dort gibt es keine eigenen Kanten nebeneinander.
+ */
+function spaltenGrenzen(k: HTMLElement, art: Schnittart, links: number, rechts: number): number[] {
+  switch (art) {
+    case 'spalte': return [links, rechts];
+    case 'buch': return [links, (links + rechts) / 2, rechts];
+    case 'spalten': break;
+    default: return art satisfies never;
+  }
+  const spalten: { l: number; r: number }[] = [];
+  const rechtecke = [...k.querySelectorAll('[data-schnittspalte]')].map((el) => el.getBoundingClientRect()).filter((r) => r.width >= 1);
+  for (const r of rechtecke.sort((a, b) => a.left - b.left)) {
+    const letzte = spalten.at(-1);
+    if (letzte && r.left < letzte.r) letzte.r = Math.max(letzte.r, r.right);
+    else spalten.push({ l: r.left, r: r.right });
+  }
+  return [links, ...spalten.slice(1).map((sp, i) => (spalten[i]!.r + sp.l) / 2), rechts];
+}
+
+/** Abdeckung je Spalte: Abstand der Schnittkante der Spalte von der Unterkante der Sicht */
+function abdeckungMessen(k: HTMLElement, art: Schnittart): Deckel[] {
+  const deckel = k.querySelector(':scope > [data-schnittabdeckung]');
+  if (!deckel) return [];
+  const d = deckel.getBoundingClientRect();
   const grenze = sichtUnten(k);
-  const hoehe = (kante: number): number => {
-    const h = Math.max(0, Math.round(grenze - kante));
-    return h > SCHNITT_HOECHSTENS * k.clientHeight ? 0 : h;
-  };
-  return [hoehe(schnittkante(k, grenze, -Infinity, mitte)), hoehe(schnittkante(k, grenze, mitte, Infinity))];
+  const grenzen = spaltenGrenzen(k, art, d.left, d.right);
+  return grenzen.slice(1).map((r, i) => {
+    const l = grenzen[i]!;
+    const h = Math.max(0, Math.round(grenze - schnittkante(k, grenze, i === 0 ? -Infinity : l, i === grenzen.length - 2 ? Infinity : r)));
+    return { links: Math.round(l - d.left), breite: Math.round(r - l), hoehe: h > SCHNITT_HOECHSTENS * k.clientHeight ? 0 : h };
+  });
 }
 
 /**
@@ -198,7 +238,7 @@ function einrasten(k: HTMLElement, abwaerts: boolean): void {
  * Größenänderungen, neuen Inhalten, nachgeladenen Bildern und Schriften, im Buch auch beim Scrollen.
  */
 export function schnittBeobachten(k: HTMLElement, melde: (z: Schnittzustand) => void, art: Schnittart = 'spalte'): () => void {
-  let z: Schnittzustand = { ueberlauf: false, rest: 0, abdeckung: [0, 0], mehrOben: false, mehrUnten: false };
+  let z = SCHNITT_LEER;
   let geplant = 0;
   let neuSchneiden = false;
   let zuletzt = k.scrollTop;
@@ -214,14 +254,14 @@ export function schnittBeobachten(k: HTMLElement, melde: (z: Schnittzustand) => 
         const voll = k.clientHeight + rest + (ueberlauf ? hinweisHoehe() : 0);
         ueberlauf = k.scrollHeight > voll + 2;
         rest = 0;
-        if (ueberlauf && art === 'spalte') {
+        if (ueberlauf && !ABDECKEN[art]) {
           const grenze = k.getBoundingClientRect().top + k.clientTop + voll - hinweisHoehe();
           rest = Math.max(0, Math.round(grenze - schnittkante(k, grenze)));
           if (rest > SCHNITT_HOECHSTENS * (voll - hinweisHoehe())) rest = 0;
         }
       }
       const mehrUnten = k.scrollTop + k.clientHeight < k.scrollHeight - 2;
-      const abdeckung = art === 'buch' && mehrUnten ? abdeckungMessen(k) : ([0, 0] as const);
+      const abdeckung = ABDECKEN[art] && mehrUnten ? abdeckungMessen(k, art) : [];
       z = { ueberlauf, rest, abdeckung, mehrOben: k.scrollTop > 2, mehrUnten };
       melde(z);
     });
@@ -244,7 +284,7 @@ export function schnittBeobachten(k: HTMLElement, melde: (z: Schnittzustand) => 
   const angehalten = (): void => {
     const abwaerts = k.scrollTop >= zuletzt;
     zuletzt = k.scrollTop;
-    if (vomSpieler && art === 'spalte' && z.ueberlauf && k.scrollTop + k.clientHeight < k.scrollHeight - 2) einrasten(k, abwaerts);
+    if (vomSpieler && !ABDECKEN[art] && z.ueberlauf && k.scrollTop + k.clientHeight < k.scrollHeight - 2) einrasten(k, abwaerts);
     vomSpieler = false;
     zuletzt = k.scrollTop;
   };

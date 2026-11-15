@@ -51,7 +51,7 @@
       {@const d = s.drachen[e.drachenId]}
       {@const k = gemessen ? e.korridor : undefined}
       {@const rangliste = ranglistenZeilen(e)}
-      <article class="start" class:selbst={e.fuehrung === 'selbst'}>
+      <article class="start" class:selbst={e.fuehrung === 'selbst'} data-startergebnis={e.startId}>
         <div class="kopf">
           {#if d}<DrachenBild aussehen={drachenAussehen(s, d.id)} alt="" groesse="mini" grund="keiner" />{/if}
           <div>

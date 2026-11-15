@@ -324,17 +324,18 @@ const PRUEFEN = `(() => {
     }
   }
   // Scrollbereiche der Fenster (Fensterkörper, einzeln scrollende Buchseite: Haken data-schnitt, schnittkante.ts) und
-  // ihre Sicht: Im Buch endet sie je Seite an der Oberkante der Abdeckung, sonst an der Innenkante des Bereichs
+  // ihre Sicht: Im Buch und bei Spalten endet sie je Spalte an der Oberkante ihrer Abdeckung, sonst an der Innenkante
+  // des Bereichs
   const bereiche = [...document.querySelectorAll('[data-fensterschicht] [data-schnitt]')].filter((k) => getComputedStyle(k).overflowY !== 'hidden').map((k) => {
     const kr = k.getBoundingClientRect();
     const oben = kr.top + k.clientTop, unten = oben + k.clientHeight, mitte = kr.left + k.clientLeft + k.clientWidth / 2;
     const buch = k.dataset.schnitt === 'buch';
-    const deckel = (seite) => { const d = k.querySelector('[data-schnittabdeckung] > [data-seite="' + seite + '"]')?.getBoundingClientRect(); return d && d.height >= 1 ? d.top : unten; };
-    const kante = { links: deckel('links'), rechts: deckel('rechts') };
+    const deckel = [...k.querySelectorAll(':scope > [data-schnittabdeckung] > *')].map((d) => d.getBoundingClientRect()).filter((d) => d.height >= 1);
+    const kanteVon = (q) => { const x = (q.left + q.right) / 2; return deckel.find((d) => x >= d.left && x < d.right)?.top ?? unten; };
     const seiteVon = (q) => (!buch || (q.left + q.right) / 2 < mitte ? 'links' : 'rechts');
     // Höhe, die der Bereich ohne Schnitt hätte (der Außenabstand unten kürzt eine Spalte bis zur Schnittkante)
     const raum = k.clientHeight + (parseFloat(k.style.marginBottom) || 0);
-    return { k, kr, oben, unten, buch, kante, seiteVon, kanteVon: (q) => (buch ? kante[seiteVon(q)] : unten), raum, weiter: k.scrollTop + k.clientHeight < k.scrollHeight - 2 };
+    return { k, kr, oben, unten, buch, seiteVon, kanteVon, raum, weiter: k.scrollTop + k.clientHeight < k.scrollHeight - 2 };
   });
   // Keine halb angeschnittene Zeile am unteren Rand der Sicht: Textzeilen und kleine Einheiten (bis drei Zeilen hoch:
   // Porträts, Abzeichen, Knöpfe) enden nie an der Kante. Höhere Bilder und Karten dürfen angeschnitten sein, wenn
@@ -364,14 +365,14 @@ const PRUEFEN = `(() => {
   // Seite des Buchs bzw. für die Spalte, gemessen gegen die Höhe, die der Bereich ohne Schnitt hätte. Im Buch zählt
   // auch, wenn die eine Seite kurz bleibt, während der Inhalt in Spalten drüben weiterläuft.
   const halbleer = [];
-  for (const { k, kr, oben, unten, buch, kante, seiteVon, raum, weiter } of bereiche) {
+  for (const { k, kr, oben, buch, seiteVon, kanteVon, raum, weiter } of bereiche) {
     const seite = { links: { unten: oben, weiter: false }, rechts: { unten: oben, weiter: false } };
     const clipVon = (el) => { for (let a = el; a; a = a.parentElement) { if (a === k || /auto|scroll|hidden/.test(getComputedStyle(a).overflowY)) { const r = a.getBoundingClientRect(); return { oben: r.top + a.clientTop, unten: r.top + a.clientTop + a.clientHeight }; } } return { oben, unten }; };
     const zaehle = (q, el) => {
       const x = (q.left + q.right) / 2;
       if (q.width < 1 || q.height < 1 || x < kr.left || x > kr.right) return;
       const name = seiteVon(q), s = seite[name], c = clipVon(el);
-      const sicht = Math.min(c.unten, buch ? kante[name] : unten);
+      const sicht = Math.min(c.unten, kanteVon(q));
       if (q.top >= sicht - 2) s.weiter = true;
       else if (q.bottom > c.oben) s.unten = Math.max(s.unten, Math.min(q.bottom, sicht));
     };

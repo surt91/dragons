@@ -8,6 +8,8 @@
   die nächsten beiden Festtage und Knöpfe zu Jahreswertung und letzten Ergebnissen – im Normalfall ohne Scrollen. Damit
   drei Plakate nebeneinander passen, stehen Zahlen, Einflüsse und Gegner der Aussicht aufklappbar.
   In der Dorfliga wird das Nenngeld bei leerer Truhe angeschrieben.
+  Plakate und rechte Spalte schneiden je für sich (`data-schnittspalte`, schnittkante.ts): Bei großer Schrift hatten die
+  vier Spalten keine gemeinsame freie Kante mehr.
 -->
 <script lang="ts">
   import {
@@ -105,7 +107,7 @@
   const dracheVon = (id: string) => s.drachen[id];
 </script>
 
-<Fenster breite="voll" titel="Anschlagbrett" untertitel="{f.name}{f.meisterschaft ? ' (Meisterschaft)' : ''} · {brett.heute ? 'diese Woche' : `in ${wochenBis} ${wochenBis === 1 ? 'Woche' : 'Wochen'} (Woche ${f.wocheImJahr})`}" onschliessen={schliessen}>
+<Fenster breite="voll" schnitt="spalten" titel="Anschlagbrett" untertitel="{f.name}{f.meisterschaft ? ' (Meisterschaft)' : ''} · {brett.heute ? 'diese Woche' : `in ${wochenBis} ${wochenBis === 1 ? 'Woche' : 'Wochen'} (Woche ${f.wocheImJahr})`}" onschliessen={schliessen}>
   <div class="brett">
     <div class="haupt">
       <div class="regel">
@@ -140,7 +142,7 @@
           {@const anzeige = DISZIPLIN_ANZEIGE[p.disziplin]}
           {@const kopf = plakatTitel(p, v ?? p.eintraege[0]!.veranstaltung)}
           {@const zaehlt = zaehltText(v ?? p.eintraege[0]!.veranstaltung)}
-          <article class="plakat" data-plakat={p.schluessel} data-disziplin={p.disziplin}>
+          <article class="plakat" data-plakat={p.schluessel} data-disziplin={p.disziplin} data-schnittspalte>
             <h4>
               <Piktogramm name={anzeige.piktogramm} />
               <span>{kopf.titel}<Info von={anzeige.info} />{#if kopf.klasse} – {kopf.klasse.text}<Info von={kopf.klasse.info} />{/if}</span>
@@ -210,9 +212,9 @@
       </div>
     </div>
 
-    <aside class="seite">
+    <aside class="seite" data-schnittspalte>
       {#if brett.heute}
-        <section class="nennungen" aria-label="Deine Nennungen">
+        <section class="nennungen" aria-label="Deine Nennungen" data-nennungen>
           <h3>Deine Nennungen <span class="klein leise">({n.starts.length} von {NENNUNGSLIMIT})</span></h3>
           {#if n.starts.length === 0}<p class="leise klein">Noch niemand genannt.</p>{/if}
           <ul class="liste-schlicht">
@@ -220,7 +222,7 @@
               {@const d = dracheVon(x.drachenId)}
               {@const v = f.veranstaltungen.find((y) => y.id === x.veranstaltungId)}
               {@const e = s.wettbewerb.ergebnisse.find((y) => y.startId === x.startId)}
-              <li class="start">
+              <li class="start" data-nennung={x.startId}>
                 {#if d}<DrachenBild aussehen={drachenAussehen(s, d.id)} alt="" breite={64} hoehe={42} grund="keiner" />{/if}
                 <div>
                   <strong>{d ? kurzname(d) : x.drachenId}</strong><br /><span class="klein">{v ? kurz(v.name) : x.veranstaltungId}</span>

@@ -65,6 +65,7 @@ export const KATALOG = {
   eigenheit: e('drachen', 'Eigenheit', 'Ein Zug im Wesen deines Drachen. Eigenheiten zeigen sich, wenn ein Jungtier halbstark wird.'),
   vorlieben: e('drachen', 'Vorlieben', 'Lieblingsfutter hebt die Stimmung, die Abneigung drückt sie. Du entdeckst beides mit der Zeit.'),
   technik: e('drachen', 'Technik', 'Etwas, das ein Drache gelernt hat. Sie hilft in einem bestimmten Wettbewerb. Üben kann er ab halbstark, höchstens vier Techniken.', ['technikUeben']),
+  bodentechnik: e('drachen', 'Bodentechniken', 'Schnellstoß, Gleichschritt und Geröllgang helfen im Bodenrennen. Lernen kann sie nur ein Drache, der am Boden startet.', ['bodenrennen', 'technik']),
   erfahrung: e('drachen', 'Erfahrung', 'Jeder Start macht einen Drachen erfahrener, gute Plätze noch mehr. Erfahrung hebt seine Leistung ein wenig.'),
   werte: e('drachen', 'Werte', 'Was ein Drache heute kann. Ohne Messstand siehst du nur grobe Stufen.', ['potenzial', 'messstand']),
   potenzial: e('drachen', 'Potenzial', 'Die Obergrenze, die ein Drache durch seine Anlagen erreichen kann.', ['knochenleuchte']),
@@ -83,6 +84,7 @@ export const KATALOG = {
   funkendrache: e('arten', 'Funkendrache', 'Ein kleiner, schillernder Drache mit vier Beinen und zwei Flügeln. Er glänzt in der Schau.'),
   lindwurm: e('arten', 'Lindwurm', 'Ein langer Drache ohne Flügel, mit kurzen Beinen. Er ist kräftig und gut gepanzert, kann aber nicht fliegen. Ein Gelege hat meist nur ein Ei.', ['selteneArt', 'verdeckteAnlage', 'kriechwyvern']),
   selteneArt: e('arten', 'Seltene Art', 'Kaum ein Gestüt züchtet sie. Erst wenn dein Ruf wächst, bringt die Händlerin auch ein Tier dieser Art mit, und der Deckkatalog führt einen Rüden.', ['lindwurm', 'ruf']),
+  hybrid: e('arten', 'Hybrid', 'Ein Mischling aus einer bekannten Kreuzung hat einen eigenen Namen, zum Beispiel Kriechwyvern. Daneben steht, aus welchen Arten er gemischt ist.', ['mischling', 'kriechwyvern']),
   kriechwyvern: e('arten', 'Kriechwyvern', 'Der Mischling aus Wyvern und Lindwurm läuft auf zwei Beinen und hat Stummelflügel. Fliegen kann er nicht, und fast immer bleibt er ohne Nachwuchs.', ['stummelfluegel', 'mischling']),
 
   // ------------------------------------------------------------ Festtage
@@ -90,7 +92,10 @@ export const KATALOG = {
   nennen: e('festtage', 'Nennen', 'Du meldest einen Drachen für einen Start an. Die Startgebühr zahlst du dabei.'),
   selbstFuehren: e('festtage', 'Selbst führen', 'Einen Start je Festtag führst du selbst im Minispiel. Nur er stärkt die Bindung. Die anderen führt dein Personal.', ['assistenzmodus']),
   schau: e('festtage', 'Schau', 'Richter bewerten, wie nah ein Drache dem Standard kommt. Dazu zählen Glanz und Symmetrie.', ['standard', 'artklasse']),
-  rennen: e('festtage', 'Rennen', 'Ein Flug über eine Strecke. Je nach Strecke zählen Tempo, Wendigkeit oder Ausdauer.'),
+  rennen: e('festtage', 'Rennen', 'Ein Wettlauf über eine Strecke, in der Luft oder am Boden. Je nach Strecke zählen andere Werte.', ['rennklasse']),
+  rennklasse: e('festtage', 'Rennklasse', 'Wer fliegt, startet im Flugrennen, alle anderen im Bodenrennen. Das entscheidet das Aussehen des Drachen, nicht seine Art.', ['bodenrennen']),
+  bodenrennen: e('festtage', 'Bodenrennen', 'Das Rennen für Drachen, die nicht fliegen, auf derselben Strecke wie das Flugrennen. Am Boden zählen Kraft, Ausdauer und Panzer.', ['rennklasse', 'gastgestuet', 'bodentechnik']),
+  gastgestuet: e('festtage', 'Gastgestüt', 'Gestüte aus dem Felsengrund laufen mit ihren Lindwürmern in der Artklasse Lindwurm und im Bodenrennen. In der Jahreswertung stehen sie nicht.', ['jahreswertung', 'lindwurm']),
   artklasse: e('festtage', 'Artklasse', 'Schau unter Drachen derselben Art. Mischlinge starten in der offenen Klasse.', ['offeneKlasse']),
   offeneKlasse: e('festtage', 'Offene Klasse', 'Schau für alle Arten, auch für Mischlinge.'),
   einschaetzung: e('festtage', 'Einschätzung', 'Sagt, was dein Drache erwarten kann: Favorit, Podestkandidat, Außenseiter oder chancenlos. Zahlen dazu zeigt der Messstand.'),
@@ -101,11 +106,12 @@ export const KATALOG = {
   rufGrenze: e('festtage', 'Ruf-Grenze', 'Die Dorfliga bringt Ruf bis 25, die Regionalliga bis 60. Die Regionalliga öffnet ab Ruf 25, die Königliche Liga ab 60.', ['liga']),
   startgebuehr: e('festtage', 'Startgebühr', 'Jeder Start kostet eine Gebühr. In der Dorfliga darfst du auch ohne Geld starten: Die Gebühr wird angeschrieben und geht vom Preisgeld ab.'),
   meisterschaft: e('festtage', 'Meisterschaft', 'Der Festtag in Woche 11 mit höherem Preisgeld. Der Sieger trägt ein Jahr lang den Meistertitel seiner Liga.'),
-  jahreswertung: e('festtage', 'Jahreswertung', 'Die Plätze 1 bis 4 bringen den Gestüten Punkte. Am Jahresende ehrt der Verband die drei Besten jeder Wertung mit Preisgeld und Ruf.'),
+  jahreswertung: e('festtage', 'Jahreswertung', 'Die Plätze 1 bis 4 bringen den Gestüten Punkte. Am Jahresende ehrt der Verband die drei Besten jeder Wertung mit Preisgeld und Ruf.', ['gastgestuet']),
   leistung: e('festtage', 'Deine Leistung', 'Wie gut du im Minispiel warst, von 0 bis 1. Sie verschiebt das Ergebnis innerhalb des Korridors.', ['korridor']),
   assistenzmodus: e('festtage', 'Assistenzmodus', 'Du spielst kein Minispiel. Dein selbst geführter Start zählt wie eine mittlere Leistung, und die Bindung wächst trotzdem.'),
   ringvorfuehrung: e('festtage', 'Ringvorführung', 'Drücke im Takt, wenn ein Pfotenabdruck die Marke erreicht; ein unruhiger Drache läuft ungleichmäßiger. Viermal wählst du, was du zeigst. Gut ist, was dein Drache kann und worauf der Richter achtet.'),
   flugrennen: e('festtage', 'Flugrennen', 'Fliege durch alle Tore; ein verpasstes Tor kostet Strafzeit. Sprinten kostet Ausdauer, Thermik füllt sie auf. Im Windschatten des Schrittmachers sprintest du günstiger.'),
+  felspfad: e('festtage', 'Felspfad', 'Krieche durch alle Felstore; ein verfehltes kostet Strafzeit. Der Schnellstoß kostet Ausdauer, Sonnensteine füllen sie auf. In der Spur des Schrittmachers stößt du günstiger vor.'),
 
   // ------------------------------------------------------------ Zucht und Linie
   standard: e('zucht', 'Standard', 'Das Ideal einer Art. Je näher dein Drache ihm kommt, desto besser steht er in der Schau. Es zählt nur, was man sieht.', ['standardtreue', 'zuchtziel']),

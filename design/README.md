@@ -6,7 +6,7 @@ Einstiegspunkt für alle Konzept- und Designdokumente.
 
 | Bereich | Dokument | Inhalt | Status |
 |---|---|---|---|
-| Vision | [00-vision.md](00-vision.md) | Pitch, Design-Säulen, Core Loop (Jahreszeit und Halte, Zucht mit Ziel), Tonalität | Entwurf (ADR 0011–0014) |
+| Vision | [00-vision.md](00-vision.md) | Pitch, Design-Säulen, Core Loop (Jahreszeit und Halte, Zucht mit Ziel), Tonalität | Entwurf (ADR 0011–0014, 0021) |
 | Systeme | [genetik.md](systeme/genetik.md) | Vererbung, Gen-Typen, Inzucht, Mutationen (Ereignis je Ei), Gen-Katalog | Entwurf |
 | | [arten-und-hybride.md](systeme/arten-und-hybride.md) | Grundarten, Verwandtschaft, Hybridisierung, Anerkennung in Stufen (Farbschlag, Schlag, Rasse) | Entwurf (ADR 0011) |
 | | [attribute.md](systeme/attribute.md) | Eigenschaften, Potenzial vs. Ausprägung, Bezug zu Wettbewerben | Entwurf |
@@ -27,8 +27,8 @@ Einstiegspunkt für alle Konzept- und Designdokumente.
 | | [raumansichten.md](oberflaeche/raumansichten.md) | Begehbares Gestüt: Übersicht, Raumkatalog, neue Fenster, Platzhalterbilder, 90er-Rahmen, Asset-Bedarf | Entwurf (ADR 0008) |
 | Technik | [technik-optionen.md](technik/technik-optionen.md) | Engines/Frameworks im Vergleich, Architekturgrundsätze | entschieden (ADR 0004, bestätigt durch ADR 0009) |
 | Planung | [roadmap.md](roadmap.md) | Phasen bis 1.0, mit dem Langzeit-Slice vor Phase 5 | Entwurf |
-| | [spieltest-langzeit-slice.md](spieltest-langzeit-slice.md) | Anleitung und Fragen für den Spieltest des Langzeit-Slice | bereit |
-| | [offene-fragen.md](offene-fragen.md) | Ungeklärte Punkte | laufend |
+| | [spieltest-langzeit-slice.md](spieltest-langzeit-slice.md) | Anleitung und Fragen für den Spieltest des Langzeit-Slice | erste Runde gespielt, Rest offen |
+| | [offene-fragen.md](offene-fragen.md) | Ungeklärte Punkte und kürzlich Entschiedenes mit Verweis | laufend |
 | | [ideen-pool.md](ideen-pool.md) | Lose Ideen ohne festen Platz | laufend |
 | | [beobachtungsliste.md](beobachtungsliste.md) | Alles, was beobachtet oder verbessert werden muss, mit Status | laufend |
 | | [balancing.md](balancing.md) | Befunde aus Spieldurchläufen | laufend |

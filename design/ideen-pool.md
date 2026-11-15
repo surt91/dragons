@@ -13,13 +13,13 @@ Lose Ideen, die noch keinen festen Platz im Design haben. Was übernommen wird, 
 ## Wettbewerbe
 
 - Kunstflug/Dressur mit selbst zusammengestellter Choreografie
-- Lastenflug, Tauchen, Schatzsuche
+- Lastenflug, Tauchen, Schatzsuche (die Schatzsuche kommt als mehrteiliger Ausflug, nicht als Wettbewerb: [Abenteuer](systeme/abenteuer.md))
 - Staffeln und Teamwettbewerbe
 - Saisonale Sonderturniere (z. B. zur Wintersonnenwende nur Frostdrachen)
 
 ## Welt
 
-- Regionen mit eigenen Wildpopulationen und Expeditionen
+- Regionen mit eigenen Wildpopulationen und Expeditionen (Expeditionen sind geplant: [Wildfänge](systeme/arten-und-hybride.md#wildfänge), [Abenteuer](systeme/abenteuer.md))
 - ~~**Feste und Märkte im Jahreskreis**~~ → übernommen als Saisonkalender mit Festtagen ([ADR 0013](entscheidungen/0013-zeit-im-fluss-saisonkalender-und-halte.md), [Kalender](systeme/wirtschaft-und-progression.md#zeit-und-kalender)).
 - **Ein Zuchtverband mit Rassebüchern, der Standards pflegt und anpasst** → teilweise übernommen: Der Verband führt Idealstandard und Standardtafel, das Zuchtbuch, den Deckkatalog und die Anerkennung in Stufen ([ADR 0011](entscheidungen/0011-zucht-mit-ertrag.md), [ADR 0012](entscheidungen/0012-jedes-ei-erzaehlt.md)). Offen bleibt, dass er Standards anpasst.
 - Legenden über ausgestorbene Ur-Drachen als Hinweise auf Atavismen
@@ -42,10 +42,10 @@ Lose Ideen, die noch keinen festen Platz im Design haben. Was übernommen wird, 
 
 - **Retro-Filter**: optionale Darstellung mit reduzierter Palette und leichtem Dithering, als Augenzwinkern an die 90er.
 - **Ausrüstung am Drachen**: Geschirr, Sattel, Schauschmuck als Sprites am Skelett; eingefärbt wie die Teile.
-- **Gestütswappen**: zu Beginn Farben und Symbol wählen; erscheint auf Bannern, Briefsiegeln und Rosetten.
+- **Gestütswappen**: zu Beginn Farben und Symbol wählen; erscheint auf Bannern, Briefsiegeln und Rosetten. → aufgenommen in die Gründungsurkunde ([Spielstart](systeme/spielstart.md#gründungsurkunde)); siehe auch das eigene Siegel unten.
 - **Zeitung**: Der „Drachenkurier“ berichtet wöchentlich über Turniere, Moden und Rivalen – auch über Drachen aus eigener Zucht. Nachrichten über die eigene Nachzucht kommen inzwischen als Schlupfbriefe und Briefe der Halter ([ADR 0012](entscheidungen/0012-jedes-ei-erzaehlt.md)); die Zeitung selbst bleibt eine Idee.
 - **Besuch**: Rivalen, die Gräfin oder Kinder aus dem Dorf besuchen das Gestüt und wollen einen bestimmten Drachen sehen.
-- **Fotoalbum**: Schnappschüsse besonderer Momente (erster Sieg, Schlupf) für das Lebensbuch.
+- **Fotoalbum**: Schnappschüsse besonderer Momente (erster Sieg, Schlupf) für das Lebensbuch. → teilweise geplant: Momente und die erste Schleife hängen an der [Erinnerungswand](systeme/trophaeenzimmer.md#trophäenzimmer-als-ort).
 - **Wunschbilder mit Bezug zum Spiel**: Die Malerin schlägt von sich aus Motive vor, wenn etwas Besonderes passiert („Darf ich Glimmers ersten Sieg malen?“).
 - **Galerie-Abend**: Ab der Ausbaustufe Galerie lädt man Rivalen und Gäste zur Ausstellung ein; rein kosmetisches Ereignis mit Briefen und Kommentaren.
 - **Umlackierte Requisiten**: Beim Umdekorieren auch Geräte, Tröge und Boxen im neuen Stil neu malen.
@@ -54,13 +54,13 @@ Lose Ideen, die noch keinen festen Platz im Design haben. Was übernommen wird, 
 
 - **Fotomodus**: Der Spieler stellt einen Drachen selbst in Pose und macht ein Bild davon. Anknüpfungspunkte: Die Darstellung kennt schon Posen und Haltungsprofile je Bauplan; die Bilder könnten ins Fotoalbum und ins Lebensbuch wandern oder der Malerin als Vorlage dienen ([Künstler](systeme/kuenstler.md)).
   - **Als Minispiel** (Idee des Auftraggebers): Der Drache muss eine vorgegebene Pose einnehmen. Einschätzung dazu:
-    - Am besten passt es als Präsentationsteil der Schau. Dort wählt der Spieler heute nur aus drei Gesten („Kopf heben“, „Flügel spreizen“, „Schwanz fächern“ …); stattdessen könnte er sie selbst stellen. Die Trefferquote liefert das `p` des Leistungskorridors ([ADR 0002](entscheidungen/0002-minispiele-leistungskorridor-und-coaches.md)).
+    - Am besten passt es als Präsentationsteil der Schau. Dort wählt der Spieler heute nur aus drei Gesten („Kopf heben“, „Flügel spreizen“, „Schwanz fächern“ …); stattdessen könnte er sie selbst stellen. Die Trefferquote liefert das `p` des Leistungskorridors ([ADR 0002](entscheidungen/0002-minispiele-leistungskorridor-und-coaches.md); für die Schau gilt er nach [ADR 0021](entscheidungen/0021-anschauliche-wertung.md) weiter).
     - Der Drache prägt die Schwierigkeit: Gelassenheit hält die Pose ruhig, Bindung lässt ihn Kommandos genauer umsetzen, eine gelernte Schaugeste nimmt er von selbst ein.
     - Derselbe Pose-Baukasten trägt den freien Fotomodus und das Üben einer Technik am besonderen Tag.
     - Risiko: Posieren mit vielen Gelenken wird fummelig. Zuerst ein kleiner Spike mit vier bis fünf Griffen (Kopf, Hals, Flügel, Schwanz, Rumpf), bevor es eine eigene Disziplin „Dressur“ wird.
 
 ## Vom Auftraggeber (2026-11-13)
 
-- **Das Trophäenzimmer** (Name entschieden am 2026-11-13; „Hort“ bleibt der Hort des Drachen in seiner Box): ein eigener Raum hinter dem Kontor. Dort stehen Trophäen, Urkunden und Fundstücke von Ausflügen; später kommt Beute aus einem Jagd- oder Schatzsuche-Feature dazu. Der Spieler richtet ihn selbst ein. Einschätzung: passt zum geplanten Hort der Drachen in Phase 5 und gibt dem späten Geld ein Ziel. Vorstufe bis 1.0 ist das Regal mit eigener Auswahl ([Spieltest-Befunde](reviews/2026-11-13-spieltest-befunde.md#trophäen-und-hort)).
+- ~~**Das Trophäenzimmer**~~ → übernommen in [Trophäenzimmer](systeme/trophaeenzimmer.md) (eigener Raum hinter einer Tür im Kontor, entschieden 2026-11-15). Ursprüngliche Notiz: (Name entschieden am 2026-11-13; „Hort“ bleibt der Hort des Drachen in seiner Box): ein eigener Raum hinter dem Kontor. Dort stehen Trophäen, Urkunden und Fundstücke von Ausflügen; später kommt Beute aus einem Jagd- oder Schatzsuche-Feature dazu. Der Spieler richtet ihn selbst ein. Einschätzung: passt zum geplanten Hort der Drachen in Phase 5 und gibt dem späten Geld ein Ziel. Vorstufe bis 1.0 ist das Regal mit eigener Auswahl ([Spieltest-Befunde](reviews/2026-11-13-spieltest-befunde.md#trophäen-und-hort)).
 - **Eigenes Siegel des Gestüts** (2026-11-14): Beim Spielstart wählt der Spieler ein Symbol. Es siegelt alles, was das Gestüt selbst ausstellt: Abgabepapiere für vermittelte Drachen, Einträge im eigenen Zuchtbuch, Briefe an Halter, die Anmeldung eines Farbschlags. Es ist nicht das Siegel des Verbands oder des Festkomitees; die behalten ihre eigenen. Anknüpfungspunkte: Das Wachssiegel gibt es schon als Baustein (`Siegel.svelte`), das Briefpapier folgt dem Ton des Briefs. Weitere Orte für das Symbol: Wappenbanner im Stall, Brandzeichen im Kennzeichen, Stempel im Zuchtbuch, Tor auf der Übersicht. Offen: feste Auswahl von Symbolen oder ein kleiner Baukasten (Form, Motiv, Farbe des Wachses).
-- **Jagd oder Schatzsuche** als weitere Tätigkeit mit dem Drachen, die den Hort füllt. Noch ohne Konzept; Anknüpfung an die Ausflüge.
+- **Jagd oder Schatzsuche** als weitere Tätigkeit mit dem Drachen, die den Hort füllt. → Schatzsuche übernommen in [Abenteuer](systeme/abenteuer.md); die Jagd ist zurückgestellt.

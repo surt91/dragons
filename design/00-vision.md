@@ -13,7 +13,7 @@ Das Spiel ist eine moderne, eigenständige Interpretation des Genres „Tierzuch
 3. **Genetik als Puzzle** – Die Vererbung ist tief, folgt aber erlernbaren Regeln. Jedes Ei zählt und erzählt: Die Geräte zeigen schon im Ei, was es trägt, und auch die Eier, die bei Haltern schlüpfen, kommen als Brief mit Bild zurück. So wird jede Verpaarung zu einer überlegten Entscheidung, deren Ergebnis man sieht ([ADR 0012](entscheidungen/0012-jedes-ei-erzaehlt.md)). Der Spieler wird selbst zum Genetiker und schaltet nach und nach Werkzeuge frei, die ihm Gene und Wahrscheinlichkeiten zeigen ([Forschung und Wissen](systeme/forschung-und-wissen.md)).
 4. **Anlage × Aufzucht × Laufbahn** – Gene setzen das Potenzial. Futter, Training und Pflege bestimmen, wie viel davon ausgeprägt wird. Erfahrung und erlernte Techniken machen einen alten Drachen wertvoll, auch wenn sein Nachwuchs die besseren Gene hat.
 5. **Entdeckung** – Eigenheiten und Vorlieben der eigenen Drachen, Hybride, seltene Mutationen, uralte Merkmale und am Ende eine eigene, anerkannte Rasse.
-6. **Zucht entscheidet, Können verfeinert** – Der Rassestandard beschreibt ein Ideal, von dem Wildtiere weit entfernt sind. Erst gezielte Zucht bringt eine Linie die Liga-Leiter hinauf ([ADR 0011](entscheidungen/0011-zucht-mit-ertrag.md)). Minispiele machen Wettbewerbe erlebbar, das Ergebnis wird aber im Kern durch den Drachen bestimmt ([ADR 0002](entscheidungen/0002-minispiele-leistungskorridor-und-coaches.md)). Je Festtag führt der Züchter höchstens einen Drachen selbst ([ADR 0014](entscheidungen/0014-ein-selbst-gefuehrter-start-je-veranstaltung.md)).
+6. **Zucht entscheidet, Können verfeinert** – Der Rassestandard beschreibt ein Ideal, von dem Wildtiere weit entfernt sind. Erst gezielte Zucht bringt eine Linie die Liga-Leiter hinauf ([ADR 0011](entscheidungen/0011-zucht-mit-ertrag.md)). Minispiele machen Wettbewerbe erlebbar, das Ergebnis wird aber im Kern durch den Drachen bestimmt ([ADR 0002](entscheidungen/0002-minispiele-leistungskorridor-und-coaches.md); für Rennen und Zielschießen ersetzt durch [ADR 0021](entscheidungen/0021-anschauliche-wertung.md): dort zählt das Ergebnis des Minispiels direkt). Je Festtag führt der Züchter höchstens einen Drachen selbst ([ADR 0014](entscheidungen/0014-ein-selbst-gefuehrter-start-je-veranstaltung.md)).
 
 ## Core Loop
 
@@ -54,7 +54,7 @@ Die Woche ist die Recheneinheit, aber nicht mehr die Zugeinheit ([ADR 0013](ents
 ```
   Ei ──► Schlupf & Namensgebung ──► Aufzucht (Bindung entsteht) ──► Laufbahn (Wettbewerbe,
   Ausflüge, Titel, Erfahrung) ──► gelegentlich Zucht ──► Veteran ──► Ruhestand und Mentor
-  ──► Abschied, Porträt in der Ahnengalerie, Vermächtnis für die Linie
+  ──► Abschied, Porträt in der Ahnengalerie (Erinnerungswand), Vermächtnis für die Linie
 ```
 
 ### Meta-Loop

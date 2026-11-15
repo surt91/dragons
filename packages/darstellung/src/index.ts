@@ -8,6 +8,8 @@
  * - `zeichenplan(aussehen)`: alle Netze und Materialien (ohne GL, testbar).
  * - `DrachenRenderer` (gemeinsam: `standardRenderer()`): `zeichne`/`zeichneEi` in ein Canvas, deterministisch. Teile lädt
  *   er nach Bedarf: vor dem Zeichnen `laden(teilDateienFuer(aussehen))` bzw. `teilDateienFuerEi`; `erzeugen()` lädt alle.
+ *   Verliert er seinen WebGL-Kontext, baut er sich bei der Rückkehr neu auf; Aufträge scheitern solange mit
+ *   `GrafikFehler` ('unterbrochen': nach `bereit()` erneut versuchen; 'fehlt': kein WebGL, `grafikNeuVersuchen()`).
  * - Posen (`pose`: stehend, liegend, schlafend, fressend, fliegend, laufend) und Animationsphase (`phase`)
  *   für `bauen`, `zeichenplan` und alle Render-Funktionen. Wie jeder Bauplan sie hält, steht in den Haltungsprofilen
  *   (`HALTUNGSPROFILE`, geometrie/profil.ts): Vierbeiner, Wyvern auf Vogelbeinen, Lindwurm in Bögen, Himmelsdrache gewellt.

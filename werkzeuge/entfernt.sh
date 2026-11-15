@@ -32,7 +32,8 @@ fi
 
 ziel="/tmp/drachen/$name"
 ssh -o BatchMode=yes "$host" "mkdir -p '$ziel'"
-rsync -a --delete \
+# Was Git ignoriert (Rohbilder, Aufnahmen, Protokolle), bleibt hier: /tmp liegt dort im Arbeitsspeicher.
+rsync -a --delete --filter=':- .gitignore' \
   --exclude '.git/' --exclude 'node_modules/' --exclude '.env' --exclude '.vitest/' \
   --exclude 'dist/' --exclude 'screenshots/' --exclude 'aufnahmen/' --exclude 'prototypen/' \
   --exclude '.npm-stand' \

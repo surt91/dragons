@@ -24,10 +24,12 @@
  },
  "kopf-funke": {
   "maullinie": [[305, 260], [340, 264], [380, 276], [420, 280], [460, 284], [500, 295], [540, 300], [556, 298]],
-  "kieferlinie": [[290, 328], [330, 336], [345, 341]],
-  "hinterkante": [[305, 260], [296, 280], [292, 300], [290, 328]],
+  "kieferlinie": [[232, 307], [260, 318], [290, 328], [330, 336], [345, 341]],
+  "hinterkante": [[305, 260], [290, 268], [272, 278], [255, 290], [240, 300], [232, 307]],
+  "hinterkante_gerade": true,
   "drehpunkt": [298, 272],
-  "maul": {"winkel": 25, "seed": 3, "seed_zahnlos": 4}
+  "falte": false,
+  "maul": {"winkel": 25, "seed": 4, "seed_zahnlos": 4, "prompt_zusatz": "Keep the inside of the mouth light and easy to read: a broad, pale, softly shaded tongue fills the lower half of the mouth, the roof of the mouth is light with a few soft ridges, and only a small area deep in the throat is dark.", "spalt": 110, "rand": 6}
  },
  "kopf-wurm": {
   "maullinie": [[378, 192], [420, 184], [500, 180], [560, 192], [620, 205], [680, 215], [740, 222], [800, 232], [860, 235], [886, 240]],
@@ -39,18 +41,21 @@
   "maul": {"winkel": 25, "seed": 5, "seed_zahnlos": 5}
  },
  "kopf-himmel": {
-  "maullinie": [[522, 203], [560, 215], [620, 228], [700, 240], [760, 245], [775, 247], [790, 249], [820, 250], [860, 255]],
+  "_maullinie": "auf dem Lippenstrich, auch unter dem Barthaar (das gehört ganz zum Oberkopf)",
+  "maullinie": [[522, 203], [560, 215], [620, 228], [700, 237], [760, 240], [775, 242], [790, 244], [820, 250], [860, 255]],
   "kieferlinie": [[500, 272], [600, 273], [700, 270], [780, 271], [840, 273], [878, 267]],
   "kieferlinie_gerade": true,
   "hinterkante": [[522, 203], [515, 225], [508, 248], [500, 272]],
-  "_striche": "Barthaar von der Oberlippe: bleibt am Oberkopf",
+  "_striche": "Barthaar von der Oberlippe, gerade Wegpunkte auf seiner Mitte (der dunkelste Weg liefe an einer Kante, die Maske nähme dann Kieferhaut mit): bleibt ganz am Oberkopf; im eigenen Bild des Unterkiefers ersetzt durch die Haut `ersatz` Pixel daneben (waagrecht von links, wo das Barthaar schon tiefer liegt; die Schraffur des Kiefers läuft längs)",
   "striche": [
    {
-    "wegpunkte": [[785, 232], [760, 248], [730, 275], [700, 300], [660, 330], [600, 345], [520, 352], [470, 365], [432, 400]],
-    "breite": 4
+    "wegpunkte": [[797, 234], [780, 240], [765, 250], [750, 262], [740, 272], [725, 288], [705, 307], [690, 320], [660, 330], [600, 345], [520, 352], [470, 365], [432, 400]],
+    "gerade": true,
+    "breite": 5,
+    "ersatz": [-28, 0]
    }
   ],
   "drehpunkt": [515, 214],
-  "maul": {"winkel": 25, "seed": 3, "seed_zahnlos": 4}
+  "maul": {"winkel": 25, "seed": 4, "seed_zahnlos": 8, "prompt_zusatz": "Keep the inside of the mouth light and easy to read: a broad, pale, softly shaded tongue fills the lower half of the mouth, the roof of the mouth is light with a few soft ridges, and only a small area deep in the throat is dark.", "spalt": 110, "rand": 6}
  }
 }

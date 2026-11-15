@@ -79,10 +79,7 @@ Bisher ist „Trophäenzimmer“ nur der Name der Ansicht, in der man die Troph�
   - Ein Klick öffnet die Karte groß; von einem Ziel aus führt sie auf dessen Seite im Abenteuerbuch. Die Karte ist das Bild, das Buch der Text zur selben Sache.
   - Sie kann dieselbe Karte sein, auf der man im Minispiel „Karte lesen“ gräbt.
 
-Offen ist, wie man hineinkommt:
-
-- **Eigener Raum hinter einer Tür** (Empfehlung): Im Kontor ist an der bisher freien rechten Wand eine Tür; ein Klick führt in das Trophäenzimmer mit eigenem Raumbild. Das Betreten macht den Raum besonders, das Bild kann ganz auf Wände, Schrank und Vitrine hin gemalt werden, und das Kontor wird nicht noch breiter.
-- **Eigenes Zimmer im Panorama:** Eine Wand mit Durchgang teilt das Kontor-Panorama; man schiebt hinüber. Kein Raumwechsel, aber ein sehr breites Bild mit einer Wand quer durch die Perspektive, und das Zimmer ist nur ein Anhang des Kontors.
+**Zugang (entschieden 2026-11-15): ein eigener Raum hinter einer Tür.** Im Kontor ist an der bisher freien rechten Wand eine Tür; ein Klick führt in das Trophäenzimmer mit eigenem Raumbild. Das Betreten macht den Raum besonders, und das Bild kann ganz auf Wände, Schrank und Vitrine hin gemalt werden. Verworfen: ein Zimmer im Kontor-Panorama mit einer Wand quer durch das Bild.
 
 ## Vitrine
 
@@ -115,7 +112,7 @@ Bewusst noch nicht gebaut: Kataloge der Gerüchte und Gegenstände, Wege, sie zu
 - **Jagd:** zurückgestellt.
 - **Hort oder Trophäenzimmer:** Legt die Szene fest, wohin ein Fundstück kommt, oder wählt der Spieler?
 - **Karte:** wie viele Zustände je Ziel; ob das vorhandene Kartenbild im Kontor groß genug ist oder neu gezeichnet wird.
-- **Trophäenzimmer:** eigener Raum hinter einer Tür oder Zimmer im Kontor-Panorama; welche Wandstücke es gibt und wofür; Zahl der Rahmen der Erinnerungswand und was davon zu 1.0 gehört.
+- **Trophäenzimmer:** welche Wandstücke es gibt und wofür; Zahl der Rahmen der Erinnerungswand und was davon zu 1.0 gehört.
 - **Vitrine:** Größe des Rasters je Ausbaustufe; wo die Vitrine im Kontor-Panorama steht (die rechte Wand ist bisher frei).
 - **Werkbank:** Umfang für die Probe-Schatzsuche (ein oder zwei Rezepte), ob ein Rezept scheitern kann.
 - **Vertrautheit je Ziel:** ob, und wie stark sie Szenen und Funde verschiebt.

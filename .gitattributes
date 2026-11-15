@@ -1,0 +1,2 @@
+# Tabellen, an die viele Sitzungen Zeilen anhängen: beide Seiten behalten statt Konflikt.
+design/beobachtungsliste.md merge=union

@@ -15,40 +15,43 @@ const GANZE = 'img, canvas, svg, select, input, textarea, button, .drachenbild, 
 export function schnittkante(koerper: HTMLElement, start: number, links = -Infinity, rechts = Infinity): number {
   // sehr hohe Einheiten (größer als die halbe Sicht) dürfen angeschnitten bleiben, sonst bliebe kaum etwas stehen
   const zuHoch = koerper.clientHeight / 2;
-  const einheiten: { oben: number; unten: number }[] = [];
-  const nimm = (r: DOMRect, text = false): void => {
+  // `innen`: Textzeile und kleine Einheit in einer ganzen Einheit (Karte als Knopf) – zählt nur, wenn die ganze Einheit
+  // angeschnitten werden darf (zweiter Durchgang unten)
+  const einheiten: { oben: number; unten: number; innen: boolean }[] = [];
+  const nimm = (r: DOMRect, text = false, innen = false): void => {
     if (r.width < 1 || r.height < 1 || r.height > zuHoch || r.top >= start) return;
     const mitte = (r.left + r.right) / 2;
     if (mitte < links || mitte >= rechts) return;
     // Schriftrechtecke tragen oben und unten Luft (Zeilenabstand der Schrift): ein Achtel darf die Kante streifen
     const luft = text ? Math.max(0, r.height / 8 - 2) : 0;
-    einheiten.push({ oben: r.top + luft, unten: r.bottom - luft });
+    einheiten.push({ oben: r.top + luft, unten: r.bottom - luft, innen });
   };
-  const besuche = (el: Element): void => {
+  const besuche = (el: Element, innen = false): void => {
     const r = el.getBoundingClientRect();
     const leer = r.width === 0 && r.height === 0;
     // Teilbäume ganz unterhalb der Grenze überspringen (display: contents hat kein eigenes Rechteck)
     if (!leer && (r.top >= start || r.right <= links || r.left >= rechts)) return;
     if (el.matches(GANZE)) {
-      nimm(r);
-      return;
+      nimm(r, false, innen);
+      if (innen) return;
+      innen = true;
     }
     for (const kind of el.childNodes) {
       if (kind.nodeType === Node.TEXT_NODE) {
         if (!kind.textContent?.trim()) continue;
         const bereich = document.createRange();
         bereich.selectNodeContents(kind);
-        for (const z of bereich.getClientRects()) nimm(z, true);
-      } else if (kind instanceof Element) besuche(kind);
+        for (const z of bereich.getClientRects()) nimm(z, true, innen);
+      } else if (kind instanceof Element) besuche(kind, innen);
     }
   };
   // der Körper selbst endet an der Grenze; geprüft wird sein Inhalt
   for (const kind of koerper.children) besuche(kind);
 
-  const kante = suche(koerper, einheiten, start, links, rechts);
+  const kante = suche(koerper, einheiten.filter((e) => !e.innen), start, links, rechts);
   // Hohe Einheiten zweier Seiten (Karten, Bilder) können sich so überlappen, dass erst weit oben eine gemeinsame freie
   // Kante liegt; dann bliebe ein großer Teil der Sicht leer. Ab einem Viertel der Sicht dürfen sie angeschnitten
-  // bleiben – nur Textzeilen und kleine Einheiten (Knöpfe, Abzeichen) werden dann noch umgangen.
+  // bleiben – nur Textzeilen und kleine Einheiten (Knöpfe, Abzeichen), auch die in Karten, werden dann noch umgangen.
   if (start - kante <= koerper.clientHeight / 4) return kante;
   const klein = 3 * parseFloat(getComputedStyle(koerper).fontSize || '16');
   return suche(koerper, einheiten.filter((e) => e.unten - e.oben <= klein), start, links, rechts);

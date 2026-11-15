@@ -91,6 +91,6 @@ Die Taste H hebt wie bisher alle anklickbaren Stellen hervor.
 - Neue Dinge im Raum sind Platzhalter: die drei neuen Laborgeräte, das Zuchtbuch auf dem Schreibtisch, die Schreiberin im Verbandshaus, die Kinderstube. Bilder folgen nach der Stilentscheidung.
 - Einige Fenster sind lang und brauchen Scrollen (Anschlagbrett, Ei-Vergleich mit vielen Geräten).
 - Ab etwa dem zwölften Jahr sammelt sich Gold ohne Verwendung; die Geldsenken des Spätspiels kommen in Phase 5.
-- Weitere bekannte Punkte stehen in der [Beobachtungsliste](beobachtungsliste.md#aus-der-umsetzung-des-langzeit-slice-ab-2026-11-11).
+- Weitere bekannte Punkte stehen in der [Beobachtungen zu Spielgefühl und Balancing](beobachtungen/spielgefuehl-und-balancing.md).
 
-Deine Befunde kommen wie bisher in die Beobachtungsliste.
+Deine Befunde kommen in die [Beobachtungen](beobachtungen/README.md), in die Datei des Themas.

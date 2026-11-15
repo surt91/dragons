@@ -30,7 +30,7 @@ Einstiegspunkt für alle Konzept- und Designdokumente.
 | | [spieltest-langzeit-slice.md](spieltest-langzeit-slice.md) | Anleitung und Fragen für den Spieltest des Langzeit-Slice | erste Runde gespielt, Rest offen |
 | | [offene-fragen.md](offene-fragen.md) | Ungeklärte Punkte und kürzlich Entschiedenes mit Verweis | laufend |
 | | [ideen-pool.md](ideen-pool.md) | Lose Ideen ohne festen Platz | laufend |
-| | [beobachtungsliste.md](beobachtungsliste.md) | Alles, was beobachtet oder verbessert werden muss, mit Status | laufend |
+| | [beobachtungen/](beobachtungen/README.md) | Alles, was beobachtet oder verbessert werden muss: eine Datei je Thema mit Status, Erledigtes im Archiv | laufend |
 | | [balancing.md](balancing.md) | Befunde aus Spieldurchläufen | laufend |
 | | [titelideen.md](titelideen.md) | Titelvorschläge mit Kollisionsprüfung | zur Entscheidung |
 | Entscheidungen | [entscheidungen/](entscheidungen/README.md) | Verbindliche Designentscheidungen (ADRs) | laufend |

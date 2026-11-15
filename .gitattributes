@@ -1,4 +1,7 @@
 # Tabellen, an die viele Sitzungen Zeilen anhängen: beide Seiten behalten statt Konflikt.
-design/beobachtungsliste.md merge=union
+design/beobachtungen/*.md merge=union
+design/beobachtungen/archiv/*.md merge=union
+# Die README trägt Regeln, keine Tabelle: normaler Merge.
+design/beobachtungen/README.md merge=text
 # Erzeugte Teile (werkzeuge/teile/teile_webp.py), Quelle ist die PNG daneben.
 packages/darstellung/assets/teile/*.webp binary linguist-generated=true

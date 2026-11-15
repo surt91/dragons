@@ -20,7 +20,7 @@ const GERAET_BILD: Readonly<Record<GeraetId, string>> = {
 
 /**
  * Gemalte Aushänge je Disziplin und ihre leere Schreibfläche (Bildanteile u0, v0, u1, v1); `null`: noch kein gemalter
- * Aushang, es hängt ein gezeichnetes Plakat als Platzhalter (Beobachtungsliste). `farbe`: Kopfleiste des Platzhalters.
+ * Aushang, es hängt ein gezeichnetes Plakat als Platzhalter (design/beobachtungen/raeume-und-bilder.md). `farbe`: Kopfleiste des Platzhalters.
  */
 export const AUSHANG = {
   // in situ am Anschlagbrett gezeichnet (Arbeitspaket 5): Bild oben, Siegel unten, dazwischen leer

@@ -1,6 +1,6 @@
 # Spieltest 2026-11-13: Befunde und Folgen
 
-Status: Befunde aufgenommen · behebbare Fehler behoben · Konzepte am 2026-11-13 entschieden · Verwandte Dokumente: [Beobachtungsliste](../beobachtungsliste.md), [Papiertheater: Umsetzung](../grafik/papiertheater-umsetzung.md), [Raumansichten](../oberflaeche/raumansichten.md), [Roadmap](../roadmap.md)
+Status: Befunde aufgenommen · behebbare Fehler behoben · Konzepte am 2026-11-13 entschieden · Verwandte Dokumente: [Beobachtungen](../beobachtungen/README.md), [Papiertheater: Umsetzung](../grafik/papiertheater-umsetzung.md), [Raumansichten](../oberflaeche/raumansichten.md), [Roadmap](../roadmap.md)
 
 Der Auftraggeber hat den Langzeit-Slice gespielt, noch mit den alten Grafiken. Dieses Dokument hält jeden Befund fest, damit bis 1.0 keiner verloren geht.
 
@@ -72,7 +72,7 @@ Befunde 10 bis 12. Zuordnung: Arbeitspaket 5 (Sprites).
 - **Betroffen:** die Gegenstände in der Stallbox, die Schierlampe in der Brutkammer, Zuchtbuch und Briefe im Kontor. Sie haben eine andere Perspektive als der Raum und wirken eingeklebt.
 - **Regel:** Ein Gegenstand wird für seinen Platz gezeichnet: in der Perspektive, im Licht und in der Größe des Raums, in dem er steht. Das Verfahren „in situ gemalt“ aus den [Raumansichten](../oberflaeche/raumansichten.md) (Gerät direkt in den leeren Raum zeichnen, dann freistellen) gilt für alle Requisiten.
 - **Abnahmekriterium:** Im Bildschirmfoto des Raums fällt kein Gegenstand durch Perspektive, Lichtrichtung, Linienstärke oder Größe heraus. Liegende Dinge (Buch, Briefe) liegen auf der Fläche, nicht davor.
-- Die Platzhalter aus der Beobachtungsliste (neue Laborgeräte, Zuchtbuch, Handbuch, Schreiber des Verbands) entstehen im selben Zug.
+- Die Platzhalter aus den [Beobachtungen](../beobachtungen/raeume-und-bilder.md#platzhalter-und-fehlende-bilder) (neue Laborgeräte, Zuchtbuch, Handbuch, Schreiber des Verbands) entstehen im selben Zug.
 
 ## Konzepte
 
@@ -142,7 +142,7 @@ Befund 16. Heute schwebt ein Briefumschlag mit Zahl über dem Kontor, aber nur b
 2. **Trophäen:** Formen nach Disziplin und Liga, Stapel und eigene Auswahl bis 1.0. Angenommen. Der Trophäenraum bleibt für Phase 5 im Ideen-Pool.
 3. **Kinderstube:** Bruthaus als Panorama mit eingerichteter Kinderstube. Angenommen; das Bild entsteht mit dem neuen Stil.
 4. **Briefkasten** mit Fahne am Weg vor dem Kontor. Angenommen; das Requisit entsteht mit dem neuen Stil.
-5. **Lebensdauer:** Ein Spieljahr dauert beim Auftraggeber etwa zehn Minuten. Ein Drache begleitet den Spieler heute also zweieinhalb bis gut drei Stunden. Die Lebensdauer wird nicht gekürzt; der Auftraggeber findet ein sehr langes Drachenleben passend, weil man eine Bindung aufbaut. Ob und wie sie verlängert wird, steht in der [Beobachtungsliste](../beobachtungsliste.md).
+5. **Lebensdauer:** Ein Spieljahr dauert beim Auftraggeber etwa zehn Minuten. Ein Drache begleitet den Spieler heute also zweieinhalb bis gut drei Stunden. Die Lebensdauer wird nicht gekürzt; der Auftraggeber findet ein sehr langes Drachenleben passend, weil man eine Bindung aufbaut. Ob und wie sie verlängert wird, steht in den [Beobachtungen](../beobachtungen/drachenleben-und-abenteuer.md).
 
 ### Zwei Horte
 

@@ -66,11 +66,11 @@ const bild = figurBild(figur, l, { massstab, dichte }); // Standbild mit Bodenpu
 
 ## 3. Arbeitspakete
 
-Reihenfolge wie nummeriert. Jedes Paket endet mit seiner Abnahme; die allgemeinen Kriterien stehen in [Abschnitt 4](#4-abnahmekriterien). Nach jedem Paket: `npx vitest run`, `npm run typecheck`, Beobachtungsliste nachziehen, in thematisch getrennten Commits auf `main` committen, nicht pushen.
+Reihenfolge wie nummeriert. Jedes Paket endet mit seiner Abnahme; die allgemeinen Kriterien stehen in [Abschnitt 4](#4-abnahmekriterien). Nach jedem Paket: `npx vitest run`, `npm run typecheck`, Beobachtungen nachziehen, in thematisch getrennten Commits auf `main` committen, nicht pushen.
 
 ### Stand der Pakete
 
-Stand 2026-11-14. Einzelheiten und offene Punkte stehen in der [Beobachtungsliste](../beobachtungsliste.md).
+Stand 2026-11-14. Einzelheiten und offene Punkte stehen in den [Beobachtungen](../beobachtungen/README.md).
 
 | Paket | Stand | Belege |
 |---|---|---|
@@ -153,7 +153,7 @@ Siehe [Abschnitt 5.2](#52-räume-und-sprites). Rund 130 Bilder in `packages/app/
 Gebäude, Requisiten, Personen und ihre Porträts, samt Varianten (Ausbau, Winter, Inhalt). Verfahren in [Abschnitt 5.2](#52-räume-und-sprites). Schatten-Ebenen der Sprites danach neu rechnen (`werkzeuge/raeume/ebenen.py` über `raeume.py`).
 
 - **Requisiten für ihren Platz zeichnen** ([Spieltest-Befunde 10 bis 12](../reviews/2026-11-13-spieltest-befunde.md#gegenstände-im-raum)): Die Gegenstände in der Stallbox, die Schierlampe in der Brutkammer sowie Zuchtbuch und Briefe im Kontor wirken heute eingeklebt und haben eine andere Perspektive als der Raum. Ein deckungsgleich umgezeichnetes Sprite behielte das. Für alle Requisiten gilt deshalb das Verfahren „in situ“ (`werkzeuge/raeume/insitu.py`): den Gegenstand direkt in den leeren Raum zeichnen, dann freistellen. Umzeichnen auf Unterlage (Abschnitt 5.2) bleibt für Gebäude der Übersicht und für Dinge, die schon stimmig im Raum stehen.
-- **Platzhalter ersetzen:** neue Laborgeräte, Zuchtbuch, Handbuch, Schreiber des Verbands (Beobachtungsliste) entstehen im selben Zug.
+- **Platzhalter ersetzen:** neue Laborgeräte, Zuchtbuch, Handbuch, Schreiber des Verbands ([Beobachtungen](../beobachtungen/raeume-und-bilder.md#platzhalter-und-fehlende-bilder)) entstehen im selben Zug.
 - **Trophäen** bekommen eigene Formen je Disziplin und Liga ([Konzept](../reviews/2026-11-13-spieltest-befunde.md#trophäen-und-hort)).
 
 - Abnahme: Kriterien „Räume“ sinngemäß, dazu „Maßstab“ und „Gegenstände“; kein Sprite mit weißem Rand oder gemaltem Schatten; Personen stehen wie die Drachen als Papierteile mit leichtem Schatten im Raum.
@@ -169,7 +169,7 @@ Siehe [Abschnitt 5.3](#53-oberfläche). Umfang: alle Fenster, Leiste, Knöpfe, R
 - Kein Bild im alten Stil mehr in der App: Bestand in `packages/app/src/raeume/bilder/manifest.json` gegen die Liste der neu gelieferten Bilder prüfen.
 - Option `einfaerbung: 'gemalt'` und die alten Teile entfernen oder als bewusste Darstellungsoption dokumentieren (Rückfrage an den Auftraggeber). **Entschieden und umgesetzt am 2026-11-15:** `gemalt` und die Sepia-Angleichung sind entfernt, die alten Teile bleiben als Vorlage der Werkzeuge (`packages/darstellung/assets/teile-gemalt/README.md`).
 - Bildschirmfotos der App und der Demo erneuern. **Fotos liegen nur lokal, nicht im Repository** (Entscheidung des Auftraggebers nach dem Code-Review vom 2026-11-14, J1; Regel 7 in `CLAUDE.md`). Erzeugt werden sie mit `packages/app/werkzeuge/aufnehmen.sh --fenster --demo` (Arbeitskopie aus `git archive HEAD`, Aufnahme in Echtzeit mit Grafikkarte): alle Räume in allen Stufen und Jahreszeiten nach `packages/app/screenshots/raeume/`, alle Fenster normal und groß mit Prüfung nach `screenshots/fenster/`, die Demo nach `screenshots/demo/`, die Übersicht `screenshots/index.html`.
-- Dokumente nachziehen: ADR 0015 (Status der Umsetzung), [Roadmap](../roadmap.md), [raumansichten.md](../oberflaeche/raumansichten.md), [Beobachtungsliste](../beobachtungsliste.md), READMEs der Werkzeuge.
+- Dokumente nachziehen: ADR 0015 (Status der Umsetzung), [Roadmap](../roadmap.md), [raumansichten.md](../oberflaeche/raumansichten.md), [Beobachtungen](../beobachtungen/README.md), READMEs der Werkzeuge.
 
 ## 4. Abnahmekriterien
 
@@ -236,7 +236,7 @@ Ein Bild oder ein Stand ist abgenommen, wenn alle Punkte seiner Gruppe zutreffen
 1. `npx vitest run` und `npm run typecheck` laufen durch.
 2. Jedes gelieferte Bild hat seine Herkunft neben sich (Prompt, Seed, Vorlage, Modell als JSON).
 3. Rohbilder des Modells liegen nicht im Repo.
-4. Offene Punkte stehen in der [Beobachtungsliste](../beobachtungsliste.md), nicht nur im Bericht.
+4. Offene Punkte stehen in den [Beobachtungen](../beobachtungen/README.md), nicht nur im Bericht.
 
 **Eine Niete ist:** das Original mit Flecken (Seed 1), ein Bild mit weißen Rändern, ein neu komponierter Raum, wo umgezeichnet werden sollte, zusätzliche Gliedmaßen oder Gegenstände, Text im Bild. Nieten aussortieren und mit anderem Seed neu erzeugen; nicht nachbessern.
 
@@ -386,7 +386,7 @@ Wo die Werte stehen, falls sie sich doch ändern:
 | Füllung neben der Bühne | `packages/app/src/stil/spiel.css`, `--buehnenfuellung` | Rankenornament (gewählt, `src/stil/papier/fuellung-ornament.webp`) |
 | Raumtitel der Übersicht | `packages/app/src/raeume/daten/hof.ts`, `titelBreite: 290`, `titelMitte: 788` | längere Gestütsnamen brechen um, statt Gebäude zu überdecken |
 
-Offen, ohne dass es eine Entscheidung braucht (steht auch in der [Beobachtungsliste](../beobachtungsliste.md)):
+Offen, ohne dass es eine Entscheidung braucht (steht auch in den [Beobachtungen](../beobachtungen/README.md)):
 
 - Zwischen Stand- und Flugfigur gibt es keinen Übergang (Abheben, Landen); die Bühne wechselt die Figur.
 - Die Boxtür-Pose bleibt vorerst ein gerendertes Standbild.
@@ -405,4 +405,4 @@ Offen, ohne dass es eine Entscheidung braucht (steht auch in der [Beobachtungsli
 | Raum-Pipeline | [werkzeuge/raeume/README.md](../../werkzeuge/raeume/README.md) |
 | Räume in der App (Manifest, Anker, Masken, Prüfen) | [packages/app/src/raeume/README.md](../../packages/app/src/raeume/README.md) |
 | Gliederfigur, Bühne, Aufnahmen | [Spike Papierdrache](../../prototypen/spikes/papierdrache/README.md) |
-| Offene Punkte | [Beobachtungsliste](../beobachtungsliste.md) |
+| Offene Punkte | [Beobachtungen](../beobachtungen/README.md) |

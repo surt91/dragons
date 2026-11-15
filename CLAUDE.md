@@ -19,7 +19,7 @@ Jedes Paket hat eine eigene `CLAUDE.md` mit seinen Regeln. Lies sie, bevor du do
 3. **Neues kommt als Daten, wo es geht.** Erst prüfen, ob ein Eintrag in einer Tabelle reicht, bevor eine neue Fallunterscheidung entsteht.
 4. **Umbauen nur mit Anlass.** Refactoring geschieht dort, wo das nächste Feature hinmuss, und nur so weit, wie es dieses Feature leichter macht.
 5. **Fertig heißt geprüft.** `npm test` und `npm run typecheck` laufen durch. Sichtbares wird am Bildschirmfoto angesehen, nicht nur erzeugt.
-6. **Offenes gehört in `design/beobachtungsliste.md`**, Entscheidungen in ein ADR. Nicht nur in den Bericht.
+6. **Offenes gehört in `design/beobachtungen/` (Datei des Themas)**, Entscheidungen in ein ADR. Nicht nur in den Bericht.
 7. **Ins Repo kommt nur, was Spiel oder Pipeline brauchen.** Keine Belegfotos, Zwischenstände oder Rohbilder. Vor dem Einchecken großer Dateien die Größe prüfen.
 
 ## Arbeitsweise

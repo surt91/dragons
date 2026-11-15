@@ -38,7 +38,7 @@ export interface DisziplinDef {
 export const DISZIPLIN = {
   schau: { genus: 'f', coach: 'Schau-Handler', eigenheit: { id: 'angeber', o: 0.02 }, schauvorbereitung: true },
   rennen: { genus: 'n', coach: 'Flugjockey', eigenheit: { id: 'draufgaenger', o: 0.02 }, schauvorbereitung: false },
-  // Eine eigene Eigenheit fürs Zielschießen kommt mit dem vollständigen Katalog der Eigenheiten (Beobachtungsliste).
+  // Eine eigene Eigenheit fürs Zielschießen kommt mit dem vollständigen Katalog der Eigenheiten (design/beobachtungen/wettbewerbe.md).
   zielschiessen: { genus: 'n', coach: 'Schießmeister', eigenheit: null, schauvorbereitung: false },
 } as const satisfies Readonly<Record<Disziplin, DisziplinDef>>;
 

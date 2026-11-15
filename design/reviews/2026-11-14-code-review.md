@@ -1,6 +1,6 @@
 # Code-Review 2026-11-14: Wartbarkeit und Ausbau
 
-Status: Befunde aufgenommen · J1–J6 am 2026-11-14 umgesetzt · F1 und F2 am 2026-11-15 mit dem Zielschießen umgesetzt (Kern und App), F12 ebenso · F11 am 2026-11-15 zum großen Teil umgesetzt (Haken für die Abläufe, Job in der Pipeline noch ungeprüft) · F3–F10, F13, F14 stehen in der Roadmap bei ihrem Feature · Verwandte Dokumente: [Roadmap](../roadmap.md), [Beobachtungsliste](../beobachtungsliste.md), `CLAUDE.md` im Wurzelverzeichnis und in jedem Paket
+Status: Befunde aufgenommen · J1–J6 am 2026-11-14 umgesetzt · F1 und F2 am 2026-11-15 mit dem Zielschießen umgesetzt (Kern und App), F12 ebenso · F11 am 2026-11-15 zum großen Teil umgesetzt (Haken für die Abläufe, Job in der Pipeline noch ungeprüft) · F3–F10, F13, F14 stehen in der Roadmap bei ihrem Feature · Verwandte Dokumente: [Roadmap](../roadmap.md), [Beobachtungen](../beobachtungen/technik-und-pflege.md), `CLAUDE.md` im Wurzelverzeichnis und in jedem Paket
 
 Frage des Auftraggebers: Ist der Code gut strukturiert und gut auszubauen, wenn das Spiel wächst? Umbauten nur, wo sie nötig sind und Vorteile bringen.
 

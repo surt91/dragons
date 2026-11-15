@@ -21,6 +21,8 @@ import { postHoehe, trophaeenRequisit } from '../src/raeume/kontor.ts';
 import { KONTOR_BREITE, KONTOR_VARIANTEN } from '../src/raeume/daten/kontor.ts';
 import { weltBreite } from '../src/lib/komponenten/buehnenpassung.ts';
 import { feuerStufe } from '../src/raeume/bruthaus.ts';
+import { imGehege } from '../src/raeume/haendlerhof.ts';
+import { HAENDLERHOF } from '../src/raeume/daten/haendlerhof.ts';
 import { drachenMassstab, referenzDarstellung } from '../src/raeume/drachenmassstab.ts';
 import { BRUT, aussehenVon, reineArt } from '@drachen/kern';
 import { fensterAusText } from '../src/lib/fenster.ts';
@@ -581,6 +583,19 @@ describe('Szenen aus dem Spielstand', () => {
     expect(sz.flaechen.find((f) => f.id === 'ausgang')?.hotspot.aktion).toEqual({ art: 'raum', raum: 'stadt' });
     const leer = szeneFuer('haendlerhof', { ...start, markt: { ...start.markt, angebot: [] } });
     expect(objekteArt(leer, 'drache')).toHaveLength(0);
+  });
+
+  it('Händlerhof: ein Lindwurm (seltene Art) steht vorn auf dem ersten Platz; überzählige Tiere warten in der Scheune', () => {
+    const vorlage = start.markt.angebot[0]!;
+    const tier = (i: number, art: 'funkendrache' | 'lindwurm') => ({ ...vorlage, id: `A${i}`, drache: { ...vorlage.drache, id: `A${i}`, artanteile: reineArt(art) } });
+    const angebot = [tier(1, 'funkendrache'), tier(2, 'funkendrache'), tier(3, 'funkendrache'), tier(4, 'funkendrache'), tier(5, 'lindwurm')];
+    expect(imGehege(angebot, 4).map((a) => a.id)).toEqual(['A5', 'A1', 'A2', 'A3']);
+    expect(imGehege(angebot.slice(0, 3), 4).map((a) => a.id)).toEqual(['A1', 'A2', 'A3']);
+    const sz = szeneFuer('haendlerhof', { ...start, markt: { ...start.markt, angebot } });
+    const drachen = objekteArt(sz, 'drache');
+    expect(drachen).toHaveLength(ankerReihe(HAENDLERHOF, 'platz').length);
+    expect(drachen.find((d) => d.anker === 'platz-1')?.id).toBe('angebot-A5');
+    expect(sz.gruss).toMatch(/5 Drachen im Angebot, einer wartet in der Scheune/);
   });
 
   it('Bruthaus: gemaltes Feuer in drei Stärken mit Einzelbildern, Thermometer mit gemalter Säule', () => {

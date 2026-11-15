@@ -2,8 +2,12 @@
  * Händlerhof: Die Drachenhändlerin zeigt ihr Angebot im Gehege – 2 bis 4 Drachen groß im Bild (Raumklasse `nah`,
  * drachenmassstab.ts), die Händlerin als Figur vor ihrer Drachenscheune; Drachen sind größer als Menschen. Jeder Drache und die Händlerin öffnen das
  * Händler-Fenster; der Ausgang führt zurück auf den Markt.
+ *
+ * Tiere seltener Arten (Lindwurm, `SPIEL_ART[art].verbreitung`) stehen vorn auf dem ersten Platz. Bringt die Händlerin
+ * mehr Tiere, als Plätze im Gehege sind, warten die übrigen in der Scheune; das Fenster zeigt alle.
  */
-import { MARKT, aussehenVon } from '@drachen/kern';
+import { type Angebot, MARKT, aussehenVon } from '@drachen/kern';
+import { seltenZuerst } from '../lib/zucht.ts';
 import { MENSCH_IN_DRACHENRAEUMEN } from './drachenmassstab.ts';
 import { fenster, zumRaum } from '../lib/fenster.ts';
 import { HAENDLERHOF } from './daten/haendlerhof.ts';
@@ -18,7 +22,8 @@ export function aufbauenHaendlerhof(k: RaumKontext, v: Variante): Szene {
   const haendler = fenster({ art: 'haendler' });
 
   const plaetze = ankerReihe(v, 'platz');
-  s.markt.angebot.slice(0, plaetze.length).forEach((a, i) => {
+  const gehege = imGehege(s.markt.angebot, plaetze.length);
+  gehege.forEach((a, i) => {
     const p = plaetze[i]!;
     const d = a.drache;
     objekte.push({
@@ -41,10 +46,16 @@ export function aufbauenHaendlerhof(k: RaumKontext, v: Variante): Szene {
   flaechen.push({ id: 'ausgang', punkte: flaeche(v, 'ausgang'), hotspot: { text: 'Zurück auf den Markt', aktion: zumRaum('stadt'), zeiger: 'gehen' } });
 
   const neu = Math.max(1, MARKT.auffrischenAlleWochen - (s.woche - s.markt.aufgefrischt));
-  const gruss = s.markt.angebot.length
-    ? `${anzahl(s.markt.angebot.length, 'Drache', 'Drachen')} im Angebot – klicke auf einen Drachen.`
-    : `Das Gehege ist leer, neue Drachen in ${anzahl(neu, 'Woche', 'Wochen')}.`;
+  const inScheune = s.markt.angebot.length - gehege.length;
+  const gruss = !s.markt.angebot.length ? `Das Gehege ist leer, neue Drachen in ${anzahl(neu, 'Woche', 'Wochen')}.`
+    : inScheune > 0 ? `${anzahl(s.markt.angebot.length, 'Drache', 'Drachen')} im Angebot, ${inScheune === 1 ? 'einer wartet' : `${inScheune} warten`} in der Scheune – frag Rieke.`
+      : `${anzahl(s.markt.angebot.length, 'Drache', 'Drachen')} im Angebot – klicke auf einen Drachen.`;
   return { ...grundSzene('haendlerhof', v, s, 'Händlerhof · Drachenhändlerin Rieke', gruss), objekte, flaechen, schilder };
+}
+
+/** Angebote im Gehege: Tiere seltener Arten zuerst (vorn auf dem ersten Platz), sonst in der Reihenfolge des Angebots. */
+export function imGehege(angebot: readonly Angebot[], plaetze: number): Angebot[] {
+  return seltenZuerst(angebot, (a) => a.drache.artanteile).slice(0, plaetze);
 }
 
 export const HAENDLERHOF_RAUM: RaumDef = {

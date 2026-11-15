@@ -157,13 +157,20 @@ Entschieden in [ADR 0011](../entscheidungen/0011-zucht-mit-ertrag.md). Der Rasse
 
 ### Zielschießen
 
-Entschieden in [ADR 0018](../entscheidungen/0018-zielschiessen.md); im Kern umgesetzt, die App folgt. Stellwerte: `ZIELBAHNEN`, `ZIELSCHIESSEN` und `NPC_FELD` in `packages/kern/src/spiel/daten/wettbewerb.ts`.
+Entschieden in [ADR 0018](../entscheidungen/0018-zielschiessen.md); in Kern und App umgesetzt. Stellwerte: `ZIELBAHNEN`, `ZIELSCHIESSEN` und `NPC_FELD` in `packages/kern/src/spiel/daten/wettbewerb.ts`.
 
 - Basiswert aus Präzision, Odem-Reichweite, Odem-Kraft und Gelassenheit, dazu etwas Wendigkeit und Ausdauer.
 - **Zielbahnen** wechseln von Festtag zu Festtag wie die Strecken des Rennens: **Scheiben** (klein und nah, Präzision und eine ruhige Hand), **Weitziele** (Odem-Reichweite), **Tonkrüge** (nur ein kräftiger Odem lässt sie zerspringen). Jede Bahn hat eine Technik.
 - **Keine Klassen:** Alle Arten schießen gegeneinander, auch der Lindwurm. Funkendrachen zielen am genauesten, Glutdrachen speien am kräftigsten, Wyvern schwenken am schnellsten, Lindwürmer sind am gelassensten. Keine Art ist auf allen Bahnen vorn; der Abstand zwischen den Arten ist deutlich kleiner als im Flugrennen.
 - **Coach:** der Schießmeister.
-- **Minispiel**: Zielen mit wackelndem Fadenkreuz (je höher Präzision und Gelassenheit, desto ruhiger), Wind einrechnen, Odem aufladen und im richtigen Moment loslassen. Die Werte des Drachen bestimmen Zittern, Aufladezeit, Haltezeit, Reichweite, Schwenk und Abdrift; Ziele und Wind sind je Veranstaltung für alle gleich (Kern-Abfrage `zielschiessAufgabe`).
+- **Minispiel**: Zielen mit wackelndem Fadenkreuz (je höher Präzision und Gelassenheit, desto ruhiger), Wind einrechnen, Odem aufladen und im richtigen Moment loslassen. Die Werte des Drachen bestimmen Zittern, Aufladezeit, Haltezeit, Reichweite, Schwenk und Abdrift; Ziele und Wind sind je Veranstaltung für alle gleich (Kern-Abfrage `zielschiessAufgabe`). Umsetzung in der App (`packages/app/src/minispiele/zielschiessen/`, Stellwerte in `logik.ts`):
+  - *Ablauf:* ruhig und konzentriert, wenige Schüsse, jeder zählt. Je Ziel genau ein Schuss: Der Drache schwenkt zum Ziel (Wendigkeit), dann zielt der Spieler mit der Maus oder den Pfeiltasten, hält zum Laden und lässt los. Je Ziel bleibt eine feste Zeit; wer sie verstreichen lässt, verschenkt den Schuss.
+  - *Fadenkreuz:* Es wackelt um den Zielpunkt; Ausschlag und Tempo kommen aus der Führung. Wer im ruhigen Moment loslässt, trifft die Mitte. Bei voller Ladung wird die Hand mit der Zeit unruhiger, nach der Haltezeit verpufft die Ladung, und der Spieler muss neu laden.
+  - *Wind:* Ein Wimpel am Mast und ziehende Wolken zeigen Richtung und Stärke, die Anzeige nennt ihn in Worten. Er versetzt den Odem zur Seite, mit der Entfernung stärker und in Böen schwankend; der Spieler hält vor.
+  - *Reichweite:* Eine gestrichelte Linie im Gras zeigt, bis wohin der voll geladene Odem trägt. Dahinter fällt er ab, und der Spieler zielt höher; eine halbe Ladung trägt weniger weit.
+  - *Zielbahnen:* **Scheiben** stehen klein und nah auf Böcken und werden nach Ringen gewertet. **Weitziele** hängen fern an hohen Masten; Wind und Abfall zählen am meisten. **Tonkrüge** sind groß, die Zeit je Krug ist knapp, und ein Krug zerspringt nur voll geladen und mitten in den Bauch getroffen, sonst bekommt er nur einen Sprung.
+  - *Darstellung:* Papiertheater wie das Rennen, prozedural gezeichnet: Prospekt mit Hügeln, die Bahn in die Tiefe, Ziele als Papierteile, vorn die Brüstung, oben eine Wimpelkette. Der eigene Drache steht als Papierfigur am Stand, atmet beim Laden ein und speit beim Schuss Feuer (Bewegung `feuerspucken` der Darstellung); ein Feuerball fliegt im Bogen zum Ziel.
+  - *Wertung (ADR 0002):* p vergleicht die Punkte mit zwei Referenzschützen auf derselben Aufgabe mit demselben Drachen: einem bestmöglichen (rechnet Wind und Abfall ganz ein, lässt im ruhigsten Moment los; oberes Ende des Korridors) und einem sauberen ohne Gespür für den Moment (hält halb vor, lässt bei voller Ladung los; im unteren Drittel), wie die Referenzläufe des Rennens.
 - Korridor: mittel (zwischen Schau und Rennen).
 
 ### Kampf (Arena)

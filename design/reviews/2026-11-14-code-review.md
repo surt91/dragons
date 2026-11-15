@@ -1,6 +1,6 @@
 # Code-Review 2026-11-14: Wartbarkeit und Ausbau
 
-Status: Befunde aufgenommen · J1–J6 am 2026-11-14 umgesetzt · F1 und F2 am 2026-11-15 mit dem Zielschießen umgesetzt · F3–F14 stehen in der Roadmap bei ihrem Feature · Verwandte Dokumente: [Roadmap](../roadmap.md), [Beobachtungsliste](../beobachtungsliste.md), `CLAUDE.md` im Wurzelverzeichnis und in jedem Paket
+Status: Befunde aufgenommen · J1–J6 am 2026-11-14 umgesetzt · F1 und F2 am 2026-11-15 mit dem Zielschießen umgesetzt (Kern und App), F12 ebenso · F3–F11, F13, F14 stehen in der Roadmap bei ihrem Feature · Verwandte Dokumente: [Roadmap](../roadmap.md), [Beobachtungsliste](../beobachtungsliste.md), `CLAUDE.md` im Wurzelverzeichnis und in jedem Paket
 
 Frage des Auftraggebers: Ist der Code gut strukturiert und gut auszubauen, wenn das Spiel wächst? Umbauten nur, wo sie nötig sind und Vorteile bringen.
 
@@ -36,7 +36,7 @@ Nicht vorher. Jeder Punkt wird mit dem Feature zusammen umgesetzt, das ihn brauc
 
 | Nr. | Vor | Befund | Maßnahme | Aufwand |
 |---|---|---|---|---|
-| F1 | Zielschießen (umgesetzt 2026-11-15, `c2f99b1`) | **Disziplin ist als Zweierfall verdrahtet.** Rund 19 Stellen im Kern und 20 in der App prüfen „Schau, sonst Rennen“. Eine dritte Disziplin liefe ohne Compilerfehler durch und würde als Schau oder Rennen gewertet. | Eine Tabelle je Disziplin (Basiswert, NPC-Grundwert, Grenzen, Namen). Dabei `wettbewerb.ts` teilen in Wertung, Ablauf und Anzeige. | mittel |
+| F1 | Zielschießen (umgesetzt 2026-11-15: Kern `c2f99b1`, App `3839e4e`) | **Disziplin ist als Zweierfall verdrahtet.** Rund 19 Stellen im Kern und 20 in der App prüfen „Schau, sonst Rennen“. Eine dritte Disziplin liefe ohne Compilerfehler durch und würde als Schau oder Rennen gewertet. | Eine Tabelle je Disziplin (Basiswert, NPC-Grundwert, Grenzen, Namen). Dabei `wettbewerb.ts` teilen in Wertung, Ablauf und Anzeige. | mittel |
 | F2 | Zielschießen (umgesetzt 2026-11-15, `c2f99b1`; offen: Gebäude) | **Felder, die mit einer Aufzählung wachsen.** Die Erfahrung je Disziplin fehlt in alten Ständen für eine neue Disziplin und ergibt dann ungültige Werte. | Beim Laden auffüllen. | klein |
 | F3 | Kampf | Ein Start kennt nur einen Wert für die Leistung. Rundenbasierte Kommandos brauchen einen Zwischenstand. | Muster des Ausflugs übernehmen (laufender Zustand, der „Weiter“ blockiert). Entwurfsfrage, kein Umbau. Dazu prüfen, ob die Eingabe der Minispiele einen Gegner abbilden kann. | mittel |
 | F4 | Lindwurm | **Stiller Rückfall auf den Funkendrachen**, wenn einer Art NPC-Werte oder ein Idealstandard fehlen. Zwei Listen für „spielbare Arten“. | Eine Liste, vollständige Tabellen darüber. | klein |
@@ -47,7 +47,7 @@ Nicht vorher. Jeder Punkt wird mit dem Feature zusammen umgesetzt, das ihn brauc
 | F9 | neue Räume | Navigation einzelner Räume steht in `App.svelte`. | In die Raumdefinition verlegen. | klein |
 | F10 | neue Räume, neue Requisiten | `werkzeuge/raeume/insitu.py` mischt Archiv und aktive Pipeline auf 1 300 Zeilen. | Aufträge als Daten in eine eigene Datei, altes Verfahren abtrennen. | mittel |
 | F11 | Tutorial | **Browser-Prüfungen laufen nicht in der Pipeline.** Der Durchspieltest hängt an Stilklassen. | Eigener Job mit dem Durchspieltest; `data-…`-Haken für Testziele. Das Tutorial braucht dieselben Haken. | mittel |
-| F12 | drittes Minispiel | Ein Bundle-Teil von 1,19 MB, in dem auch Editor und Entwicklerseite stecken. | Editor, Entwicklerseite und Minispiele nachladen. | klein |
+| F12 | drittes Minispiel (umgesetzt 2026-11-15: Minispiele, Entwicklerseite und Editor nachgeladen; Vorführstände noch im Hauptteil) | Ein Bundle-Teil von 1,19 MB, in dem auch Editor und Entwicklerseite stecken. | Editor, Entwicklerseite und Minispiele nachladen. | klein |
 | F13 | Schwierigkeitsgrade | Balancing-Konstanten werden überall direkt gelesen. | Wenige Stellschrauben über einen Zugriff lesen, der den Stand kennt. | mittel |
 | F14 | Rivalen-Linien, Gesundheit | **Der Spielstand wächst** um rund 60 kB je Spieljahr; Tiere bei Haltern sind als volle Drachen gespeichert. | Archivform für Tiere außerhalb des Gestüts; Größe je Jahr in der Langzeit-Probe mitmessen. | mittel |
 

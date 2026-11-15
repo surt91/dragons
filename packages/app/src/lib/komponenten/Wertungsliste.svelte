@@ -29,7 +29,7 @@
   </thead>
   <tbody>
     {#each zeilen as z, i (i)}
-      {#if z.lueckeDavor}<tr class="luecke" aria-hidden="true"><td colspan="5">…</td></tr>{/if}
+      {#if z.lueckeDavor}<tr class="luecke" aria-hidden="true" data-luecke><td colspan="5">…</td></tr>{/if}
       <tr class:eigen={z.eintrag.eigen}>
         <td>{z.platz}.</td>
         <th scope="row">{z.eintrag.name}{#if z.eintrag.eigen}<span class="unsichtbar"> (dein Drache)</span>{/if}</th>
@@ -38,7 +38,7 @@
         {#if heutig}<td class="ziffern leise">{abstandText(wertung.disziplin, z.eintrag.ergebnis, bester) ?? ''}</td>{/if}
       </tr>
     {/each}
-    {#if lueckeDanach}<tr class="luecke" aria-hidden="true"><td colspan="5">…</td></tr>{/if}
+    {#if lueckeDanach}<tr class="luecke" aria-hidden="true" data-luecke><td colspan="5">…</td></tr>{/if}
   </tbody>
 </table>
 

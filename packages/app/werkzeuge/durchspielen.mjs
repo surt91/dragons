@@ -296,17 +296,17 @@ async function festtag(mitMinispiel) {
   pruefe((await fensterTitel()) === 'Anschlagbrett', 'Halt „Festtag“ führt zum Anschlagbrett');
   pruefe((await hash()).startsWith('#/stadt'), '… in der Stadt');
   await foto('31-anschlagbrett-festtag');
-  const vorher = await b.auswerten(`document.querySelectorAll('[data-fensterschicht] .nennungen .start').length`);
+  const vorher = await b.auswerten(`document.querySelectorAll('[data-fensterschicht] [data-nennung]').length`);
   let neu = 0;
-  if (await klickeKnopf('Selbst führen', '[data-fensterschicht] .plakat button')) {
+  if (await klickeKnopf('Selbst führen', '[data-fensterschicht] [data-plakat] button')) {
     zaehler.selbst++;
     neu++;
   }
-  if (await klickeKnopf('führt', '[data-fensterschicht] .plakat button')) {
+  if (await klickeKnopf('führt', '[data-fensterschicht] [data-plakat] button')) {
     zaehler.personal++;
     neu++;
   }
-  const nachher = await b.auswerten(`document.querySelectorAll('[data-fensterschicht] .nennungen .start').length`);
+  const nachher = await b.auswerten(`document.querySelectorAll('[data-fensterschicht] [data-nennung]').length`);
   pruefe(neu > 0 && nachher === vorher + neu, `${neu} ${neu === 1 ? 'Drache' : 'Drachen'} genannt (zusammen ${nachher})`);
   pruefe((await fensterText()).includes('selbst geführt') && (await fensterText()).includes('führt'), 'ein Start selbst geführt, einer vom Personal');
   await foto('32-anschlagbrett-genannt');
@@ -325,7 +325,7 @@ async function festtag(mitMinispiel) {
   pruefe(ergebnisTitel(titel), `Ergebnisfenster für alle Starts: „${titel}“`);
   if (!ergebnisTitel(titel)) console.log(`     (Zustand ${JSON.stringify(await zustand())}, Meldungen: ${(await meldungsText()).slice(-300)})`);
   if ((await fensterTitel()) && !ergebnisTitel(await fensterTitel())) await bindungsmoment();
-  const starts = await b.auswerten(`document.querySelectorAll('[data-fensterschicht] .starts .start').length`);
+  const starts = await b.auswerten(`document.querySelectorAll('[data-fensterschicht] [data-startergebnis]').length`);
   pruefe(starts >= 2, `Ergebnis zeigt ${starts} Starts`);
   pruefe((await fensterText()).includes('selbst geführt') && (await fensterText()).includes('vom Personal geführt'), 'Ergebnis: selbst geführt und vom Personal');
   await foto(mitMinispiel ? '33-ergebnis-festtag' : '33b-ergebnis-festtag');
@@ -586,8 +586,8 @@ async function archivierteRangliste() {
   pruefe(await klickeSelektor('[data-fensterschicht] details summary'), 'Rangliste aufklappen');
   await b.auswerten(`document.querySelectorAll('[data-fensterschicht] details').forEach((d) => { d.open = true; })`);
   await b.ruhe();
-  const plaetze = await b.auswerten(`[...document.querySelectorAll('[data-fensterschicht] details')].map((d) => [...d.querySelectorAll('tbody tr:not(.luecke) td:first-child')].map((t) => t.textContent.trim()))`);
-  const luecken = await b.auswerten(`document.querySelectorAll('[data-fensterschicht] details tbody tr.luecke').length`);
+  const plaetze = await b.auswerten(`[...document.querySelectorAll('[data-fensterschicht] details')].map((d) => [...d.querySelectorAll('tbody tr:not([data-luecke]) td:first-child')].map((t) => t.textContent.trim()))`);
+  const luecken = await b.auswerten(`document.querySelectorAll('[data-fensterschicht] details tbody tr[data-luecke]').length`);
   pruefe(plaetze.some((p) => p.includes(`${alt.rangliste.at(-1).platz}.`)) && luecken > 0, `Plätze aus der vollständigen Liste mit Lücken: ${JSON.stringify(plaetze)}`);
   await foto('88-ergebnis-rangliste-archiviert');
   await schliesseAlles();

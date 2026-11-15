@@ -212,7 +212,7 @@
 
     <aside class="seite">
       {#if brett.heute}
-        <section class="nennungen" aria-label="Deine Nennungen">
+        <section class="nennungen" aria-label="Deine Nennungen" data-nennungen>
           <h3>Deine Nennungen <span class="klein leise">({n.starts.length} von {NENNUNGSLIMIT})</span></h3>
           {#if n.starts.length === 0}<p class="leise klein">Noch niemand genannt.</p>{/if}
           <ul class="liste-schlicht">
@@ -220,7 +220,7 @@
               {@const d = dracheVon(x.drachenId)}
               {@const v = f.veranstaltungen.find((y) => y.id === x.veranstaltungId)}
               {@const e = s.wettbewerb.ergebnisse.find((y) => y.startId === x.startId)}
-              <li class="start">
+              <li class="start" data-nennung={x.startId}>
                 {#if d}<DrachenBild aussehen={drachenAussehen(s, d.id)} alt="" breite={64} hoehe={42} grund="keiner" />{/if}
                 <div>
                   <strong>{d ? kurzname(d) : x.drachenId}</strong><br /><span class="klein">{v ? kurz(v.name) : x.veranstaltungId}</span>

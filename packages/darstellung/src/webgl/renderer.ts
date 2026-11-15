@@ -12,14 +12,12 @@ import type { Aussehen, EiAussehen, Pose } from '@drachen/kern';
 import { eiMuster } from '../ei/muster.ts';
 import { eiPlan } from '../ei/plan.ts';
 import { musterBytes, turing } from '../muster/turing.ts';
-import {
-  KIEFER_BILDER, KOPF_NAMEN, KOPF_ZU, TEILE, TEIL_NAMEN, type KieferBilder, type KopfName, type TeilName, istKopf,
-} from '../teile/manifest.ts';
+import { TEILE, TEIL_GRUPPEN, TEIL_NAMEN, type Wiederholung } from '../teile/manifest.ts';
 import type { Rampe } from '../farbe.ts';
 import type { BoxtuerVariante } from '../geometrie/haltung.ts';
 import type { Punkt } from '../geometrie/vektor.ts';
 import { type BildOptionen, type RaumBild, bildDaten, bildInhalt, bildRahmen, zuschneiden } from './bild.ts';
-import { STUECKE } from './kiefer.ts';
+import { type TeileQuellen, befehlsDateien, texturWahl } from './bedarf.ts';
 import { FRAGMENT_SHADER, VERTEX_SHADER } from './shader.ts';
 import type { Material } from './material.ts';
 import { type Befehl, type PlanOptionen, type Zeichenplan, zeichenplan } from './plan.ts';
@@ -55,8 +53,7 @@ export interface RenderOptionen {
   kieferWinkel?: number;
 }
 
-/** Eigene URLs für die Teile (z. B. außerhalb von Vite). */
-export type TeileQuellen = Partial<Record<TeilName, string>>;
+export type { TeileQuellen } from './bedarf.ts';
 
 interface Textur {
   tex: WebGLTexture;
@@ -73,11 +70,12 @@ const UNIFORMS = [
 ] as const;
 type UniformName = (typeof UNIFORMS)[number];
 
-function bildLaden(url: string): Promise<HTMLImageElement> {
+function bildLaden(url: string, leise: boolean): Promise<HTMLImageElement> {
   return new Promise((ok, fehler) => {
     const b = new Image();
     b.crossOrigin = 'anonymous';
     b.decoding = 'async';
+    if (leise) b.fetchPriority = 'low';
     b.onload = () => ok(b);
     b.onerror = () => fehler(new Error(`Teil konnte nicht geladen werden: ${url}`));
     b.src = url;
@@ -100,7 +98,15 @@ export class DrachenRenderer {
   private readonly programm: WebGLProgram;
   private readonly attr: Record<(typeof ATTRIBUTE)[number], number>;
   private readonly uni: Record<UniformName, WebGLUniformLocation | null>;
-  private readonly teile: Map<TeilName, Textur>;
+  /** Geladene Texturen der Teile, nach URL (Teile, Köpfe mit geschlossenem Auge, Kiefergelenk). */
+  private readonly texturen = new Map<string, Textur>();
+  /** Dateien, die gerade laden (jede nur einmal, auch bei gleichzeitigen Anfragen). */
+  private readonly ladend = new Map<string, Promise<void>>();
+  /** Kachelung je URL; was hier fehlt, wird nicht gekachelt. */
+  private readonly wiederholung: ReadonlyMap<string, Wiederholung>;
+  private readonly eigene: TeileQuellen;
+  private readonly aniso: EXT_texture_filter_anisotropic | null;
+  private frei = false;
   private readonly weiss: WebGLTexture;
   private readonly musterTexturen = new Map<string, WebGLTexture>();
   private readonly vao: WebGLVertexArrayObject;
@@ -111,17 +117,11 @@ export class DrachenRenderer {
    */
   musterPapier = MUSTER_PAPIER;
 
-  /** Köpfe mit geschlossenem Auge (nur für Köpfe aus dem Paket; mit eigenen Quellen bleibt das Lid des Shaders). */
-  private readonly kopfZu = new Map<KopfName, Textur>();
-  /** Kiefergelenk: Teilungsmaske und Maulinneres je Kopf (Schlüssel `<kopf>/<bild>`; nur für Köpfe aus dem Paket). */
-  private readonly kiefer = new Map<string, Textur>();
-
-  private constructor(
-    canvas: HTMLCanvasElement, gl: WebGL2RenderingContext, teile: Map<TeilName, HTMLImageElement>, kopfZu: Map<KopfName, HTMLImageElement> = new Map(),
-    kiefer: Map<string, HTMLImageElement> = new Map(),
-  ) {
+  private constructor(canvas: HTMLCanvasElement, gl: WebGL2RenderingContext, eigene: TeileQuellen) {
     this.canvas = canvas;
     this.gl = gl;
+    this.eigene = eigene;
+    this.wiederholung = new Map(TEIL_NAMEN.map((n) => [eigene[n] ?? TEILE[n].url, TEILE[n].wiederholung]));
     const shader = (typ: number, quelle: string): WebGLShader => {
       const s = gl.createShader(typ);
       if (!s) throw new Error('Shader konnte nicht angelegt werden');
@@ -146,41 +146,65 @@ export class DrachenRenderer {
 
     gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
     gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE);
-    const aniso = gl.getExtension('EXT_texture_filter_anisotropic');
-    this.teile = new Map();
-    for (const [name, bild] of teile) {
-      const wdh = TEILE[name].wiederholung;
-      const tex = this.textur(wdh === 'keine' ? gl.CLAMP_TO_EDGE : gl.REPEAT, wdh === 'uv' ? gl.REPEAT : gl.CLAMP_TO_EDGE);
-      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, bild);
-      gl.generateMipmap(gl.TEXTURE_2D);
-      if (aniso) gl.texParameterf(gl.TEXTURE_2D, aniso.TEXTURE_MAX_ANISOTROPY_EXT, Math.min(8, gl.getParameter(aniso.MAX_TEXTURE_MAX_ANISOTROPY_EXT) as number));
-      this.teile.set(name, { tex, breite: bild.width, hoehe: bild.height });
-    }
-    const randlos = (bild: HTMLImageElement): Textur => {
-      const tex = this.textur(gl.CLAMP_TO_EDGE, gl.CLAMP_TO_EDGE);
-      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, bild);
-      gl.generateMipmap(gl.TEXTURE_2D);
-      if (aniso) gl.texParameterf(gl.TEXTURE_2D, aniso.TEXTURE_MAX_ANISOTROPY_EXT, Math.min(8, gl.getParameter(aniso.MAX_TEXTURE_MAX_ANISOTROPY_EXT) as number));
-      return { tex, breite: bild.width, hoehe: bild.height };
-    };
-    for (const [name, bild] of kopfZu) this.kopfZu.set(name, randlos(bild));
-    for (const [name, bild] of kiefer) this.kiefer.set(name, randlos(bild));
+    this.aniso = gl.getExtension('EXT_texture_filter_anisotropic');
     this.weiss = this.textur(gl.CLAMP_TO_EDGE, gl.CLAMP_TO_EDGE);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([255, 255, 255, 255]));
   }
 
-  /** Legt Kontext und Shader an und lädt alle Teile. */
-  static async erzeugen(quellen: TeileQuellen = {}): Promise<DrachenRenderer> {
+  /**
+   * Legt Kontext und Shader an und lädt `vorab` (Standard: alle Teile; `[]`: keine, dann lädt `laden` nach Bedarf).
+   * Eigene Quellen ersetzen Teile des Pakets; ein eigener Kopf kommt ohne geschlossenes Auge und Kiefergelenk.
+   */
+  static async erzeugen(quellen: TeileQuellen = {}, vorab: readonly string[] | 'alle' = 'alle'): Promise<DrachenRenderer> {
     const canvas = document.createElement('canvas');
     const gl = canvas.getContext('webgl2', { premultipliedAlpha: true, preserveDrawingBuffer: true, antialias: true, alpha: true });
     if (!gl) throw new Error('WebGL2 ist nicht verfügbar');
-    const bilder = await Promise.all(TEIL_NAMEN.map(async (n) => [n, await bildLaden(quellen[n] ?? TEILE[n].url)] as const));
-    // geschlossene Augen nur zu den Köpfen des Pakets (deckungsgleich mit ihnen)
-    const paket = KOPF_NAMEN.filter((n) => !quellen[n]);
-    const zu = await Promise.all(paket.map(async (n) => [n, await bildLaden(KOPF_ZU[n])] as const));
-    const kiefer = await Promise.all(paket.flatMap((n) => (Object.entries(KIEFER_BILDER[n]) as [keyof KieferBilder, string | undefined][])
-      .flatMap(([b, url]) => (url ? [(async () => [`${n}/${b}`, await bildLaden(url)] as const)()] : []))));
-    return new DrachenRenderer(canvas, gl, new Map(bilder), new Map(zu), new Map(kiefer));
+    const r = new DrachenRenderer(canvas, gl, quellen);
+    await r.laden(vorab === 'alle' ? r.alleDateien() : vorab);
+    return r;
+  }
+
+  /** Alle Dateien, die dieser Renderer zeichnen kann (eigene Quellen statt der Ladegruppe des Pakets). */
+  private alleDateien(): string[] {
+    return [...new Set(TEIL_NAMEN.flatMap((n) => this.eigene[n] ?? TEIL_GRUPPEN[n]))];
+  }
+
+  /**
+   * Lädt Dateien der Teile (`teilDateienFuer`, `teilDateienFuerEi`) als Texturen, jede nur einmal; schon geladene
+   * kosten nichts. Erst danach zeichnet der Renderer Bilder, die sie brauchen. `leise`: mit niedriger Priorität laden
+   * (Vorladen im Hintergrund). Scheitert eine Datei, lässt sie sich später erneut anfordern.
+   */
+  laden(dateien: Iterable<string>, optionen: { leise?: boolean } = {}): Promise<void> {
+    const offen: Promise<void>[] = [];
+    for (const url of new Set(dateien)) {
+      if (this.texturen.has(url)) continue;
+      let laeuft = this.ladend.get(url);
+      if (!laeuft) {
+        laeuft = bildLaden(url, optionen.leise ?? false)
+          .then((bild) => this.hochladen(url, bild))
+          .finally(() => this.ladend.delete(url));
+        this.ladend.set(url, laeuft);
+      }
+      offen.push(laeuft);
+    }
+    return Promise.all(offen).then(() => undefined);
+  }
+
+  /** Sind alle diese Dateien als Textur da? */
+  hat(dateien: Iterable<string>): boolean {
+    for (const url of dateien) if (!this.texturen.has(url)) return false;
+    return true;
+  }
+
+  private hochladen(url: string, bild: HTMLImageElement): void {
+    if (this.frei) return;
+    const gl = this.gl, wdh = this.wiederholung.get(url) ?? 'keine';
+    const tex = this.textur(wdh === 'keine' ? gl.CLAMP_TO_EDGE : gl.REPEAT, wdh === 'uv' ? gl.REPEAT : gl.CLAMP_TO_EDGE);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, bild);
+    gl.generateMipmap(gl.TEXTURE_2D);
+    const aniso = this.aniso;
+    if (aniso) gl.texParameterf(gl.TEXTURE_2D, aniso.TEXTURE_MAX_ANISOTROPY_EXT, Math.min(8, gl.getParameter(aniso.MAX_TEXTURE_MAX_ANISOTROPY_EXT) as number));
+    this.texturen.set(url, { tex, breite: bild.width, hoehe: bild.height });
   }
 
   private textur(wrapS: number, wrapT: number): WebGLTexture {
@@ -224,7 +248,7 @@ export class DrachenRenderer {
     return tex;
   }
 
-  /** Zeichnet einen Drachen (synchron; die Teile sind bereits geladen). */
+  /** Zeichnet einen Drachen (synchron; seine Teile müssen geladen sein, sonst ein Fehler statt eines halben Bildes). */
   zeichne(aussehen: Aussehen, optionen: RenderOptionen = {}): HTMLCanvasElement {
     return this.zeichnePlan(zeichenplan(aussehen, planOptionen(optionen)), optionen);
   }
@@ -240,6 +264,8 @@ export class DrachenRenderer {
   private rendern(
     plan: Zeichenplan, welt: { minX: number; minY: number; maxX: number; maxY: number }, pxB: number, pxH: number, bodenschatten: boolean,
   ): void {
+    const fehlt = [...befehlsDateien(plan.befehle, this.eigene)].filter((url) => !this.texturen.has(url));
+    if (fehlt.length > 0) throw new Error(`Teile nicht geladen (vorher DrachenRenderer.laden): ${fehlt.join(', ')}`);
     const gl = this.gl;
     const breite = Math.max(1, Math.round(pxB)), hoehe = Math.max(1, Math.round(pxH));
     if (this.canvas.width !== breite || this.canvas.height !== hoehe) {
@@ -363,32 +389,11 @@ export class DrachenRenderer {
     return this.planBild(eiPlan(ei), optionen);
   }
 
-  /**
-   * Textur eines Befehls und Kanal der Teilungsmaske. Stücke des Kopfes (Kiefergelenk) gibt es nur für Köpfe aus dem
-   * Paket; bei eigenen Kopfbildern bleibt der Oberkopf das ganze Bild und die übrigen Stücke fallen weg (null).
-   */
-  private texturFuer(m: Material): { teil: Textur | undefined; zu: boolean; maske: Textur | undefined; kanal: readonly [number, number, number] } | null {
-    const kopf = istKopf(m.textur) ? m.textur : null;
-    const quelle = kopf && m.stueck ? STUECKE[m.stueck].quelle : undefined;
-    if (kopf && quelle && 'bild' in quelle) {
-      const teil = this.kiefer.get(`${kopf}/${quelle.bild}${m.zahnlos ? '-zahnlos' : ''}`);
-      return teil ? { teil, zu: false, maske: undefined, kanal: [0, 0, 0] } : null;
-    }
-    // Retuschiertes Bild des Stücks (Unterkiefer ohne Barthaar), wo der Kopf eines hat; es enthält kein Auge
-    const retusche = kopf && quelle && 'retusche' in quelle && quelle.retusche ? this.kiefer.get(`${kopf}/${quelle.retusche}`) : undefined;
-    // Schlaf: eigener Kopf mit geschlossenem Auge statt des Lids als Auflage
-    const zu = !retusche && kopf && m.auge?.zu ? this.kopfZu.get(kopf) : undefined;
-    const teil = retusche ?? zu ?? (m.textur ? this.teile.get(m.textur) : undefined);
-    const kanal = quelle && 'kanal' in quelle ? quelle.kanal : undefined;
-    const maske = kopf && kanal ? this.kiefer.get(`${kopf}/teilung`) : undefined;
-    if (kanal && !maske) return m.stueck === 'oberkopf' ? { teil, zu: !!zu, maske: undefined, kanal: [0, 0, 0] } : null;
-    return { teil, zu: !!zu, maske, kanal: maske && kanal ? kanal : [0, 0, 0] };
-  }
-
   private befehl(b: Befehl, musterTex: WebGLTexture, zelle: number): void {
     const gl = this.gl, u = this.uni, m: Material = b.material, n = b.netz;
-    const quelle = this.texturFuer(m);
-    if (!quelle) return;
+    const wahl = texturWahl(m, this.eigene);
+    if (!wahl) return;
+    const teil = wahl.teil ? this.texturen.get(wahl.teil) : undefined, maske = wahl.maske ? this.texturen.get(wahl.maske) : undefined;
     const puffer: WebGLBuffer[] = [];
     const attribut = (name: (typeof ATTRIBUTE)[number], daten: number[], groesse: number): void => {
       const ort = this.attr[name];
@@ -411,7 +416,6 @@ export class DrachenRenderer {
     gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib);
     gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint32Array(n.idx), gl.STREAM_DRAW);
 
-    const { teil, zu } = quelle;
     gl.activeTexture(gl.TEXTURE0);
     gl.bindTexture(gl.TEXTURE_2D, teil?.tex ?? this.weiss);
     gl.uniform1i(u.uTex, 0);
@@ -420,9 +424,9 @@ export class DrachenRenderer {
     gl.bindTexture(gl.TEXTURE_2D, musterTex);
     gl.uniform1i(u.uMuster, 1);
     gl.activeTexture(gl.TEXTURE2);
-    gl.bindTexture(gl.TEXTURE_2D, quelle.maske?.tex ?? this.weiss);
+    gl.bindTexture(gl.TEXTURE_2D, maske?.tex ?? this.weiss);
     gl.uniform1i(u.uTeilung, 2);
-    gl.uniform3fv(u.uTeilungKanal, quelle.kanal);
+    gl.uniform3fv(u.uTeilungKanal, wahl.kanal);
 
     gl.uniform1i(u.uModus, { normal: 0, schuppen: 1, feld: 2, glied: 3 }[m.modus ?? 'normal']);
     gl.uniform3fv(u.uHaut, rampeArray(m.haut));
@@ -445,7 +449,7 @@ export class DrachenRenderer {
     gl.uniform1f(u.uKante, m.kante ?? 0);
     gl.uniform1f(u.uRundung, m.rundung ?? 0);
     gl.uniform1f(u.uSchillern, m.schillern ?? 0);
-    gl.uniform4fv(u.uAuge, m.auge && !zu ? [...m.auge.mitte, ...m.auge.radius] : [0, 0, 0, 0]);
+    gl.uniform4fv(u.uAuge, m.auge && !wahl.zu ? [...m.auge.mitte, ...m.auge.radius] : [0, 0, 0, 0]);
     gl.uniform1f(u.uAugeZu, m.auge?.zu ? 1 : 0);
     gl.uniform1f(u.uFeld, m.feld ?? 0);
     gl.uniform4fv(u.uZahnBand, m.zahnMaske ?? [0, 0, 0, 0]);
@@ -466,7 +470,9 @@ export class DrachenRenderer {
   /** Gibt GL-Ressourcen frei. */
   freigeben(): void {
     const gl = this.gl;
-    for (const t of [...this.teile.values(), ...this.kopfZu.values(), ...this.kiefer.values()]) gl.deleteTexture(t.tex);
+    this.frei = true;
+    for (const t of this.texturen.values()) gl.deleteTexture(t.tex);
+    this.texturen.clear();
     for (const t of this.musterTexturen.values()) gl.deleteTexture(t);
     gl.deleteTexture(this.weiss);
     gl.deleteProgram(this.programm);
@@ -477,9 +483,12 @@ export class DrachenRenderer {
 
 let standard: Promise<DrachenRenderer> | null = null;
 
-/** Gemeinsamer Renderer (lazy), damit nicht jedes Bild einen eigenen WebGL-Kontext braucht. */
+/**
+ * Gemeinsamer Renderer (lazy), damit nicht jedes Bild einen eigenen WebGL-Kontext braucht. Er lädt keine Teile vorab:
+ * Wer mit ihm zeichnet, lädt vorher mit `laden`, was das Bild braucht (`teilDateienFuer`).
+ */
 export function standardRenderer(): Promise<DrachenRenderer> {
-  standard ??= DrachenRenderer.erzeugen().catch((f: unknown) => {
+  standard ??= DrachenRenderer.erzeugen({}, []).catch((f: unknown) => {
     standard = null;
     throw f;
   });

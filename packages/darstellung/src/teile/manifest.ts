@@ -255,14 +255,21 @@ export const KIEFER_BILDER: Readonly<Record<KopfName, KieferBilder>> = Object.fr
 })) as Record<KopfName, KieferBilder>;
 
 /**
- * Alle Dateien, die `DrachenRenderer.erzeugen()` ohne eigene Quellen lädt: Teile, Köpfe mit geschlossenem Auge und
- * Kiefergelenk. Der Renderer braucht sie alle, bevor er den ersten Drachen zeichnet; die App lädt sie damit vor.
+ * Ladegruppe je Teil: die Dateien, die der Renderer für ein Teil laden muss. Ein Kopf bringt sein Bild mit
+ * geschlossenem Auge und alle Bilder seines Kiefergelenks mit (welche davon ein Bild braucht, hängt von Pose, Maul und
+ * Zähnen ab); jedes andere Teil ist eine Datei. Laden nach Bedarf (`teilDateienFuer`) fasst Gruppen zusammen.
  */
-export const TEIL_DATEIEN: readonly string[] = [...new Set([
-  ...TEIL_NAMEN.map((n) => TEILE[n].url),
-  ...KOPF_NAMEN.map((n) => KOPF_ZU[n]),
-  ...KOPF_NAMEN.flatMap((n) => Object.values(KIEFER_BILDER[n]).filter((u): u is string => u !== undefined)),
-])];
+const gruppe = (n: TeilName): readonly string[] => (istKopf(n)
+  ? [TEILE[n].url, KOPF_ZU[n], ...Object.values(KIEFER_BILDER[n]).filter((u): u is string => u !== undefined)]
+  : [TEILE[n].url]);
+export const TEIL_GRUPPEN: Readonly<Record<TeilName, readonly string[]>> =
+  Object.fromEntries(TEIL_NAMEN.map((n) => [n, gruppe(n)])) as Record<TeilName, readonly string[]>;
+
+/**
+ * Alle Dateien der Teile (Teile, Köpfe mit geschlossenem Auge und Kiefergelenk), die Vereinigung der Ladegruppen. Der
+ * Renderer lädt sie nach Bedarf (`DrachenRenderer.laden`); die App verteilt sie auf die Stufen des Vorladens.
+ */
+export const TEIL_DATEIEN: readonly string[] = [...new Set(TEIL_NAMEN.flatMap((n) => TEIL_GRUPPEN[n]))];
 
 export function seitenverhaeltnis(name: TeilName): number {
   const t = TEILE[name];

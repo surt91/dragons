@@ -24,7 +24,7 @@
   });
 </script>
 
-<span class="eibild" style:height="{hoehe}px">
+<span class="eibild" style:height="{hoehe}px" data-bild={url ? 'fertig' : 'laedt'}>
   {#if url}<img src={url} {alt} style:max-height="{hoehe}px" />{:else}<span class="platz" aria-hidden="true"></span>{/if}
 </span>
 

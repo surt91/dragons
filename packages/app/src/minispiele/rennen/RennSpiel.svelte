@@ -52,6 +52,8 @@
   let canvas = $state<HTMLCanvasElement | null>(null);
   let wurzel = $state<HTMLDivElement | null>(null);
   let pausiert = $state(false);
+  /** Beim Halt (`haltBei`) stehen geblieben: Haken `data-angehalten` für Aufnahmen und Prüfungen. */
+  let angehalten = $state(false);
   let ansage = $state('');
 
   // Anzeige (reaktiv, aus dem Simulationszustand abgeleitet)
@@ -193,7 +195,7 @@
   }
 
   onMount(() => {
-    schleife = new Spielschleife(bild, haltBei !== undefined ? haltBei + COUNTDOWN : undefined);
+    schleife = new Spielschleife(bild, haltBei !== undefined ? haltBei + COUNTDOWN : undefined, () => (angehalten = true));
     schleife.starten();
     wurzel?.focus({ preventScroll: true });
     const sichtbarkeit = (): void => {
@@ -250,6 +252,8 @@
   role="application"
   aria-roledescription="Minispiel"
   aria-label="Rennen. Pfeiltasten hoch und runter steuern, Leertaste sprintet, Escape pausiert."
+  data-minispiel="rennen"
+  data-angehalten={angehalten ? 'ja' : undefined}
   onkeydown={(e) => taste(e, true)}
   onkeyup={(e) => taste(e, false)}
   onfocusout={(e) => {

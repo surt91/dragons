@@ -323,7 +323,9 @@
   style:width="{sicht}px"
   class:editor
   data-zeiger={zeiger}
+  data-buehne
   data-bereit={zieleBereit ? 'ja' : 'nein'}
+  data-hotspots-zeigen={oberflaeche.hotspotsZeigen ? 'ja' : 'nein'}
   role="region"
   aria-label="Raumansicht: {szene.titel}"
   onpointermove={bewegen}

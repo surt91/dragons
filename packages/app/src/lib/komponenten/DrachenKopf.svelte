@@ -39,7 +39,7 @@
   });
 </script>
 
-<span class="kopf" class:gedaempft style:--g="{groesse}px" role={alt ? 'img' : undefined} aria-label={alt || undefined} aria-hidden={alt ? undefined : 'true'}>
+<span class="kopf" data-bild={url ? 'fertig' : 'laedt'} class:gedaempft style:--g="{groesse}px" role={alt ? 'img' : undefined} aria-label={alt || undefined} aria-hidden={alt ? undefined : 'true'}>
   {#if url}<img src={url} alt="" draggable="false" />{:else}<span class="platz"></span>{/if}
 </span>
 

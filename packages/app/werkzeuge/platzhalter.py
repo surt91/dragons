@@ -231,7 +231,7 @@ def stadt() -> str:
 # Lage muss zu src/raeume/daten/trainingsplatz.ts passen: Panorama-Breite, Fußlinie und Mitten der vier Stellplätze.
 TP_BREITE = 2800
 TP_FUSS = 760
-TP_MITTEN = (470, 1110, 1750, 2390)
+TP_MITTEN = (470, 1110, 1750, 2390)  # test/trainingsplatz.test.ts gleicht sie mit den Ankern ab
 TP_STELLPLATZ = ("Präsentationsring", "Flugparcours", "Schießstand", "frei für den Kampfring")
 # Größe der eingesetzten Anlagen (Bildteile) in Bühnenpixeln
 ANLAGE_B, ANLAGE_H = 560, 400

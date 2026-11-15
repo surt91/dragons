@@ -1,6 +1,7 @@
 /**
  * Trainingsplatz in der App (ADR 0022): Raum, Übersicht, Stall, Schnellnavigation, Übungsziele und der Vorführstand.
  */
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import {
   ANLAGEN, DISZIPLINEN, MEISTERTECHNIK, TECHNIK, TECHNIKEN, type Spielstand, baueAus, gebaeudeStufe, lehrauftraege, neuesSpiel,
@@ -58,6 +59,16 @@ describe('Raum Trainingsplatz', () => {
       expect(a.x - (a.b ?? 0) / 2, `stellplatz-${n}`).toBeGreaterThanOrEqual(0);
       expect(a.x + (a.b ?? 0) / 2, `stellplatz-${n}`).toBeLessThanOrEqual(TRAININGSPLATZ.breite);
       expect(TRAININGSPLATZ.anker[`coach-${n}-1`], `coach-${n}-1`).toBeDefined();
+    }
+  });
+
+  it('die Platzhalter-Skizze hat ihre Stellplätze dort, wo die Anker stehen (Werte aus werkzeuge/platzhalter.py)', () => {
+    const svg = readFileSync(new URL('../src/raeume/bilder/platzhalter/trainingsplatz/trainingsplatz.svg', import.meta.url), 'utf-8');
+    expect(svg).toContain(`width="${TRAININGSPLATZ.breite}"`);
+    for (let n = 1; n <= STELLPLAETZE; n++) {
+      const a = TRAININGSPLATZ.anker[`stellplatz-${n}`]!;
+      // Bodenmarke 30 px hinter der Vorderkante, so breit wie der Stellplatz
+      expect(svg, `stellplatz-${n}`).toMatch(new RegExp(`<ellipse cx="${a.x}" cy="${a.y - 30}" rx="${(a.b ?? 0) / 2}(\\.0)?"`));
     }
   });
 

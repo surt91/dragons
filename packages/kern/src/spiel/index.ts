@@ -127,7 +127,7 @@ export {
   rennart, rennGewichte, zielwert, zielwerteVon, zielGewichte, zielbahnVon, type Basiswert, type KorridorEinfluss,
 } from './wettbewerb-wertung.ts';
 export {
-  zielschiessAufgabe, zielfuehrung, zielwind, type Zielschiessaufgabe, type Zielfuehrung, type Zielwind, type Zielscheibe,
+  zielschiessAufgabe, zielfuehrung, zielwind, zielscheiben, type Zielschiessaufgabe, type Zielfuehrung, type Zielwind, type Zielscheibe,
 } from './zielschiessen.ts';
 export {
   besterCoach, pruefeStart, bereiteStartVor, startvorbereitung, werteStartAus, gestundeteGebuehr, nennungen, pruefeSelbstFuehren,

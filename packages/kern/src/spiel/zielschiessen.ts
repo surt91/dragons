@@ -93,8 +93,11 @@ export function zielwind(seed: number, v: Pick<Veranstaltung, 'id' | 'woche'>): 
   return { staerke: r(min + (max - min) * zufall.zahl()), richtung: zufall.chance(0.5) ? 1 : -1, boeen: r(bMin + (bMax - bMin) * zufall.zahl()) };
 }
 
-/** Ziele einer Veranstaltung: Zahl, Entfernung und Größe nach der Zielbahn, Lage fest je Spiel und Veranstaltung. */
-function zielscheiben(seed: number, v: Pick<Veranstaltung, 'id' | 'zielbahn'>): Zielscheibe[] {
+/**
+ * Ziele einer Veranstaltung: Zahl, Entfernung und Größe nach der Zielbahn, Lage fest je Spiel und Veranstaltung. Die
+ * App braucht es außerhalb eines Starts nur für die Entwicklerseite der Minispiele.
+ */
+export function zielscheiben(seed: number, v: Pick<Veranstaltung, 'id' | 'zielbahn'>): Zielscheibe[] {
   const bahn = ZIELBAHNEN[zielbahnVon(v)];
   const zufall = festerZufall(seed, `ziele:${v.id}`);
   const [eMin, eMax] = bahn.entfernung;

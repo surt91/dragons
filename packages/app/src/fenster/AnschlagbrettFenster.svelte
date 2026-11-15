@@ -116,7 +116,7 @@
           {@const zugang = p.eintraege[0]!.zugang}
           {@const a = zugang ? null : aussicht(v?.id, dId)}
           {@const grund = plakatGrund(s, brett, p, dId)}
-          <article class="plakat">
+          <article class="plakat" data-plakat={p.schluessel}>
             <h4>
               <Piktogramm name={p.disziplin === 'schau' ? 'pokal' : 'wind'} />
               {#if p.disziplin === 'schau'}<span>{LIGEN[p.liga].schau}<Info von="schau" /> – {#if p.artklassen}Artklassen<Info von="artklasse" />{:else}offene Klasse<Info von="offeneKlasse" />{/if}</span>

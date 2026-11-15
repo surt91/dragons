@@ -64,6 +64,12 @@ function aufnahmen(staende) {
   // Händlerhof: Angebot des Vorführstands und eines mit Lindwurm, Himmelsdrache, Wyvern und Mischling
   for (const b of ['links', 'rechts']) liste.push([`haendlerhof-${b}`, `?demo=ausgebaut#/haendlerhof?blick=${BLICKE[b]}`]);
   for (const b of ['links', 'rechts']) liste.push([`haendlerhof-arten-${b}`, `#/haendlerhof?blick=${BLICKE[b]}`, 'markt']);
+  // Lindwurm (Vorführstand `lindwurm`): Händlerhof mit Lindwurm vorn, Lindwurm-Stute an der Boxtür und in der Box,
+  // Kriechwyvern in der Kinderstube
+  for (const b of ['links', 'rechts']) liste.push([`haendlerhof-lindwurm-${b}`, `?demo=lindwurm#/haendlerhof?blick=${BLICKE[b]}`]);
+  liste.push(['stall-lindwurm-rechts', '?demo=lindwurm#/stall?blick=1']);
+  liste.push(['box-lindwurm-stehend', '?demo=lindwurm#/box/D114']);
+  liste.push(['bruthaus-kriechwyvern', '?demo=lindwurm#/bruthaus?blick=1']);
   // Stadt
   for (const b of ['links', 'mitte', 'rechts']) liste.push([`stadt-${b}`, `?demo=ausgebaut#/stadt?blick=${BLICKE[b]}`]);
   // Fenster, die kein Vorführstand zeigt (die übrigen nimmt werkzeuge/oberflaeche.mjs auf)

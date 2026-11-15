@@ -217,7 +217,8 @@
    * Marken der Gegner: Wo wäre jeder bei der jetzigen Zeit, wenn er gleichmäßig flöge? Wer seine Marke vor sich hat, ist
    * schneller unterwegs. Die Hochrechnung „auf Kurs für Platz …“ nimmt das bisherige Tempo bis ins Ziel.
    */
-  const marken = $derived(feld.map((g, i) => ({ name: g.name, platz: i + 1, anteil: Math.min(1, anzeige.zeit / Math.max(0.1, g.ergebnis)) })));
+  // Nur das Podest bekommt eine Marke, sonst drängen sich die Wimpel; die Hochrechnung nennt den Platz im ganzen Feld.
+  const marken = $derived(feld.slice(0, 3).map((g, i) => ({ name: g.name, platz: i + 1, anteil: Math.min(1, anzeige.zeit / Math.max(0.1, g.ergebnis)) })));
   const kurs = $derived(
     anzeige.fortschritt > 0.1 && anzeige.fortschritt < 1 && feld.length > 0
       ? platzUnter('rennen', anzeige.zeit / anzeige.fortschritt + RENNEN.torStrafe * anzeige.verpasst, feld.map((g) => g.ergebnis))
@@ -459,7 +460,7 @@
     transition: left 0.1s linear;
   }
   .fortschritt .marke.vorn {
-    background: var(--etikett-rot, var(--glut-hauch));
+    background: var(--glut-hauch);
   }
   .buehne {
     position: relative;

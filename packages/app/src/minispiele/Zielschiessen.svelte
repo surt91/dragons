@@ -28,11 +28,9 @@
   interface Props extends MinispielProps {
     /** Aufgabe des Kerns für diesen Start (`zielschiessAufgabe`). */
     aufgabe: Zielschiessaufgabe;
-    /** Name des Drachen (Rangliste). */
-    drache?: string;
   }
 
-  let { aussehen, seed, assistenz = false, onergebnis, testmodus, haltBei, wiederholbar = false, aufgabe, feld = [], drache }: Props = $props();
+  let { aussehen, seed, assistenz = false, onergebnis, testmodus, haltBei, wiederholbar = false, aufgabe, feld = [], drache, gestuet }: Props = $props();
 
   const kulisse = $derived(ZIEL_KULISSE[aufgabe.bahn]);
   const stand = $derived(erzeugeStand(aufgabe, seed));
@@ -92,7 +90,7 @@
   });
 </script>
 
-<Minispielrahmen titel={kulisse.titel} disziplin="zielschiessen" {feld} {drache} info="schiessstand" startText="Schießen beginnen" {assistenz} automatisch={testmodus !== undefined} bereit={geladen} {wiederholbar} {onergebnis}>
+<Minispielrahmen titel={kulisse.titel} disziplin="zielschiessen" {feld} {drache} {gestuet} info="schiessstand" startText="Schießen beginnen" {assistenz} automatisch={testmodus !== undefined} bereit={geladen} {wiederholbar} {onergebnis}>
   {#snippet vorschau()}
     <DrachenBild {aussehen} alt="Dein Drache am Schießstand" groesse="mittel" />
   {/snippet}

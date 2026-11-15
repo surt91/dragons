@@ -34,13 +34,11 @@
     /** Aufgabe des Kerns: die Strecke der Veranstaltung und die Fahrwerte des Drachen. */
     strecke: Strecke;
     fahrwerte: Fahrwerte;
-    /** Name des Drachen (Rangliste). */
-    drache?: string;
   }
 
   let {
     aussehen, werte, seed, assistenz = false, onergebnis, testmodus, haltBei, wiederholbar = false, rivaleAussehen, rennklasse,
-    strecke, fahrwerte, feld = [], drache,
+    strecke, fahrwerte, feld = [], drache, gestuet,
   }: Props = $props();
 
   const kulisse = $derived(RENN_KULISSE[rennklasse]);
@@ -147,7 +145,7 @@
   const eigenschaften = $derived(RENN_EIGENSCHAFTEN[rennklasse].map((id) => ({ name: attributName(id), wert: wert(werte, id) })));
 </script>
 
-<Minispielrahmen titel={kulisse.titel} disziplin="rennen" {feld} {drache} info={kulisse.info} startText="Rennen starten" {assistenz} automatisch={testmodus !== undefined} bereit={geladen} {wiederholbar} {onergebnis}>
+<Minispielrahmen titel={kulisse.titel} disziplin="rennen" {feld} {drache} {gestuet} info={kulisse.info} startText="Rennen starten" {assistenz} automatisch={testmodus !== undefined} bereit={geladen} {wiederholbar} {onergebnis}>
   {#snippet vorschau()}
     <DrachenBild {aussehen} alt="Dein Drache am Start" groesse="mittel" />
   {/snippet}

@@ -26,8 +26,9 @@
     disziplin: Disziplin;
     /** Die anderen Starter mit ihrem Ergebnis (leer auf der Entwicklerseite). */
     feld?: readonly Platzierung[];
-    /** Name des eigenen Drachen in der Rangliste. */
+    /** Name des eigenen Drachen und Gestüts in der Rangliste. */
     drache?: string;
+    gestuet?: string;
     /** Katalogeintrag, der das Spiel erklärt (Info-Zeichen hinter dem Titel). */
     info?: InfoSchluessel;
     /** Beschriftung des Startknopfs. */
@@ -54,6 +55,7 @@
     disziplin,
     feld = [],
     drache = 'Dein Drache',
+    gestuet = 'dein Gestüt',
     info,
     startText = 'Los geht’s',
     assistenz = false,
@@ -107,7 +109,7 @@
   const rangliste = $derived.by(() => {
     const wert = ergebnis?.ergebnis;
     if (wert === null || wert === undefined || feld.length === 0) return null;
-    const alle = [...feld, { name: drache, gestuet: 'dein Gestüt', ergebnis: wert, eigen: true }].sort(ordnung(disziplin));
+    const alle = [...feld, { name: drache, gestuet, ergebnis: wert, eigen: true }].sort(ordnung(disziplin));
     return { platz: platzUnter(disziplin, wert, feld.map((x) => x.ergebnis)), zeilen: ranglistenZeilen({ rangliste: alle, teilnehmer: alle.length, disziplin, direkt: true }).zeilen };
   });
 </script>

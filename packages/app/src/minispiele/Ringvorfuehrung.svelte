@@ -30,12 +30,10 @@
     staerken?: Staerken;
     /** Korridor, Basiswert und Rauschen des Starts (Startvorbereitung); ohne Angabe (Entwicklerseite) ein Beispiel. */
     wertung?: { readonly korridor: Korridor; readonly basiswert: number; readonly rauschen: number };
-    /** Name des Drachen (Rangliste). */
-    drache?: string;
   }
 
   let {
-    aussehen, werte, seed, assistenz = false, onergebnis, testmodus, haltBei, wiederholbar = false, richter, staerken, wertung, feld = [], drache,
+    aussehen, werte, seed, assistenz = false, onergebnis, testmodus, haltBei, wiederholbar = false, richter, staerken, wertung, feld = [], drache, gestuet,
   }: Props = $props();
 
   /** Beispiel für die Entwicklerseite: ein Drache mit Basiswert 70. */

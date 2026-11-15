@@ -53,7 +53,11 @@
     clip-path: polygon(1.5% 0, 99% 2%, 100% 97%, 2% 100%, 0 3%);
   }
   .tafel-papp[data-ton='rot'] .karton {
-    background: var(--etikett-rot, var(--glut-hauch));
+    border-color: var(--rote-tinte);
+    background: var(--glut-hauch);
+  }
+  .tafel-papp[data-ton='rot'] .wert {
+    color: var(--rote-tinte);
   }
   .tafel-papp[data-ton='gruen'] .karton {
     background: var(--moos-hauch);

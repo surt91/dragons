@@ -87,11 +87,11 @@
       {#if !g}
         <p>Dieser Start ist nicht mehr offen.</p>
       {:else if g.disziplin === 'schau'}
-        <g.Spiel aussehen={fest.drache.aussehen} werte={werte(fest)} seed={seedFuer(startId)} feld={fest.feld} drache={fest.drache.name} wertung={fest.korridor ? { korridor: fest.korridor, basiswert: fest.basiswert, rauschen: fest.rauschen } : undefined} assistenz={fest.assistenzmodus} {testmodus} {haltBei} onergebnis={fertig} />
+        <g.Spiel aussehen={fest.drache.aussehen} werte={werte(fest)} seed={seedFuer(startId)} feld={fest.feld} drache={fest.drache.name} gestuet={spiel.stand.gestuet.name} wertung={fest.korridor ? { korridor: fest.korridor, basiswert: fest.basiswert, rauschen: fest.rauschen } : undefined} assistenz={fest.assistenzmodus} {testmodus} {haltBei} onergebnis={fertig} />
       {:else if g.disziplin === 'rennen'}
-        <g.Spiel aussehen={fest.drache.aussehen} werte={werte(fest)} seed={seedFuer(startId)} feld={fest.feld} drache={fest.drache.name} rennklasse={g.rennklasse} strecke={g.aufgabe.strecke} fahrwerte={g.aufgabe.fahrwerte} assistenz={fest.assistenzmodus} {testmodus} {haltBei} onergebnis={fertig} />
+        <g.Spiel aussehen={fest.drache.aussehen} werte={werte(fest)} seed={seedFuer(startId)} feld={fest.feld} drache={fest.drache.name} gestuet={spiel.stand.gestuet.name} rennklasse={g.rennklasse} strecke={g.aufgabe.strecke} fahrwerte={g.aufgabe.fahrwerte} assistenz={fest.assistenzmodus} {testmodus} {haltBei} onergebnis={fertig} />
       {:else if g.disziplin === 'zielschiessen'}
-        <g.Spiel aussehen={fest.drache.aussehen} werte={werte(fest)} seed={g.aufgabe.seed} feld={fest.feld} drache={fest.drache.name} aufgabe={g.aufgabe.aufgabe} assistenz={fest.assistenzmodus} {testmodus} {haltBei} onergebnis={fertig} />
+        <g.Spiel aussehen={fest.drache.aussehen} werte={werte(fest)} seed={g.aufgabe.seed} feld={fest.feld} drache={fest.drache.name} gestuet={spiel.stand.gestuet.name} aufgabe={g.aufgabe.aufgabe} assistenz={fest.assistenzmodus} {testmodus} {haltBei} onergebnis={fertig} />
       {:else}
         <p>{unbekannt(g)}</p>
       {/if}

@@ -22,6 +22,9 @@ export interface MinispielEingabe {
   assistenz?: boolean;
   /** Die anderen Starter mit ihrem Ergebnis (aus der Startvorbereitung); leer auf der Entwicklerseite. */
   feld?: readonly Platzierung[];
+  /** Name des Drachen und des Gestüts für die eigene Zeile der Rangliste. */
+  drache?: string;
+  gestuet?: string;
 }
 
 export interface MinispielErgebnis {

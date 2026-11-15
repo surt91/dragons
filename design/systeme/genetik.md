@@ -125,8 +125,8 @@ Der Genetik-Kern ist umgesetzt (Roadmap Phase 2). Wo das Konzept offen war, gilt
 - **Bauplan:** ergibt sich aus Gliedmaßen und Leibform. **Größe:** aus dem Masse-Hauptgen.
 - **Erbkrankheiten:** Glutlosigkeit, Schuppenfäule und Kümmerwuchs sind defekte Allele an bestehenden Genen, keine eigenen Loci.
 - **Zucht-Gene:** je ein vierstufiger Locus statt polygen.
-- **Mutationsrate:** 5·10⁻⁵ je Locus und Keimzelle, meist ein kleiner Schritt innerhalb einer Allel-Familie. Mischerbige Hybrid-Element-Träger fixieren das Hybrid-Allel mit 1 % je Keimzelle.
-  - Geplant im Langzeit-Slice (der Kern wird parallel umgebaut): zusätzlich eine bemerkenswerte Mutation als eigenes Ereignis mit 5 % je Ei, die Rate je Locus bleibt; Hybrid-Fixierung 0,1 je Keimzelle ([Mutationen und Atavismen](#mutationen-und-atavismen)).
+- **Mutationsrate:** 5·10⁻⁵ je Locus und Keimzelle, meist ein kleiner Schritt innerhalb einer Allel-Familie. Mischerbige Hybrid-Element-Träger fixieren das Hybrid-Allel mit 1 % je Keimzelle (Grundparameter in `packages/kern/src/daten/parameter.ts`; das Spiel setzt einen höheren Wert, siehe nächste Zeile).
+  - Seit dem Langzeit-Slice umgesetzt (`SELTENE_EREIGNISSE` in `packages/kern/src/spiel/daten/zucht.ts`): zusätzlich eine bemerkenswerte Mutation als eigenes Ereignis je Ei, die Rate je Locus bleibt; höhere Hybrid-Fixierung je Keimzelle ([Mutationen und Atavismen](#mutationen-und-atavismen)).
 - **Temperatur-Umkehr:** steigt linear zwischen 32 und 36 °C.
 - **Heterosis:** abhängig vom Anteil mischerbiger Loci (Wildtiere ≈ 0,45, F1 zweier Arten ≈ 0,7).
 - **Kopplung im Wildbestand:** Glutdrachen tragen Feuerdrüse und Jähzorn meist auf demselben Strang. Flügelanlage und Flügelform liegen 48 cM auseinander, damit verdeckte Flügel eines Lindwurms bei Kreuzungen wieder auftauchen können.

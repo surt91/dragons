@@ -1,6 +1,6 @@
 # 0020 – Vorladen in zwei Stufen mit Ladebildschirm
 
-- Status: vorgeschlagen
+- Status: angenommen (Inhalt vom Auftraggeber am 2026-11-15 als plausibel angenommen)
 - Datum: 2026-11-15
 - Betrifft: `packages/app` (`src/lib/vorladen/`, `index.html`, `stil/ladebildschirm.css`, `vite.config.ts`), `packages/darstellung` (`TEIL_DATEIEN`), Prüfwerkzeuge (`werkzeuge/cdp.mjs`)
 

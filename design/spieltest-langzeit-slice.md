@@ -1,6 +1,6 @@
 # Spieltest zum Langzeit-Slice
 
-Status: bereit zum Spielen · Grundlage: [Konzept-Überarbeitung](reviews/2026-11-11-konzept-ueberarbeitung.md), [ADR 0011](entscheidungen/0011-zucht-mit-ertrag.md)–[0014](entscheidungen/0014-ein-selbst-gefuehrter-start-je-veranstaltung.md) · Messwerte der Simulation: [balancing.md](balancing.md)
+Status: erste Runde gespielt am 2026-11-13 ([Befunde](reviews/2026-11-13-spieltest-befunde.md)); offen sind laut [Roadmap](roadmap.md#langzeit-slice-umgesetzt-spieltest-offen) noch die Fragen zu Texten und Ruf. Die Anleitung beschreibt den Stand vom 2026-11-11; Räume und Bilder haben sich seitdem geändert (neuer Stil, [ADR 0015](entscheidungen/0015-optik-papiertheater-in-kolorierter-federzeichnung.md)) · Grundlage: [Konzept-Überarbeitung](reviews/2026-11-11-konzept-ueberarbeitung.md), [ADR 0011](entscheidungen/0011-zucht-mit-ertrag.md)–[0014](entscheidungen/0014-ein-selbst-gefuehrter-start-je-veranstaltung.md) · Messwerte der Simulation: [balancing.md](balancing.md)
 
 Die Simulation sagt, dass Zucht jetzt Durchsatz und Ertrag hat und die Zeit fließt. Ob es sich gut anfühlt, kann nur dieser Spieltest zeigen.
 
@@ -84,7 +84,7 @@ Die Taste H hebt wie bisher alle anklickbaren Stellen hervor.
 ### Allgemein
 - Wo wusstest du nicht, was du als Nächstes tun sollst?
 - Was hast du weggeklickt, ohne es zu lesen?
-- **Lebensdauer:** Wie viele echte Spielstunden soll ein Drache dich begleiten? Mit deiner gestoppten Zeit je Spieljahr lässt sich das einstellen ([offene Fragen](offene-fragen.md)).
+- **Lebensdauer:** Wie viele echte Spielstunden soll ein Drache dich begleiten? Mit deiner gestoppten Zeit je Spieljahr lässt sich das einstellen. (Entschieden am 2026-11-13: lange Drachenleben, siehe [Balancing](balancing.md#lange-drachenleben-2026-11-13).)
 
 ## Bekannt und kein Befund
 

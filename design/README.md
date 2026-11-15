@@ -6,13 +6,14 @@ Einstiegspunkt für alle Konzept- und Designdokumente.
 
 | Bereich | Dokument | Inhalt | Status |
 |---|---|---|---|
-| Vision | [00-vision.md](00-vision.md) | Pitch, Design-Säulen, Core Loop (Jahreszeit und Halte, Zucht mit Ziel), Tonalität | Entwurf (ADR 0011–0014) |
+| Vision | [00-vision.md](00-vision.md) | Pitch, Design-Säulen, Core Loop (Jahreszeit und Halte, Zucht mit Ziel), Tonalität | Entwurf (ADR 0011–0014, 0021) |
 | Systeme | [genetik.md](systeme/genetik.md) | Vererbung, Gen-Typen, Inzucht, Mutationen (Ereignis je Ei), Gen-Katalog | Entwurf |
 | | [arten-und-hybride.md](systeme/arten-und-hybride.md) | Grundarten, Verwandtschaft, Hybridisierung, Anerkennung in Stufen (Farbschlag, Schlag, Rasse) | Entwurf (ADR 0011) |
 | | [attribute.md](systeme/attribute.md) | Eigenschaften, Potenzial vs. Ausprägung, Bezug zu Wettbewerben | Entwurf |
 | | [aufzucht.md](systeme/aufzucht.md) | Brut, Auswahl am Ei, Kinderstube, Lebensphasen, Futter, Training, Pflege | Entwurf (ADR 0012) |
 | | [drachenleben.md](systeme/drachenleben.md) | Persönlichkeit, Bindung, Zuwendung je Jahreszeit, Laufbahn, Hort, Ausflüge, Halter und Zuchtbuch, Abschied | Entwurf (ADR 0007, 0012, 0013) |
-| | [abenteuer.md](systeme/abenteuer.md) | Abenteuer, Schatzsuchen und Abenteuerbuch: eine Form aus Ausflügen, Gerüchte, Gegenstände als Schlüssel, Proben, „Karte lesen“ | Entwurf |
+| | [abenteuer.md](systeme/abenteuer.md) | Abenteuer, Schatzsuchen und Abenteuerbuch: eine Form aus Ausflügen, Gerüchte, Gegenstände als Schlüssel, Proben, „Karte lesen“, Expeditionen, Karte im Kontor, Werkbank | Entwurf |
+| | [trophaeenzimmer.md](systeme/trophaeenzimmer.md) | Trophäenzimmer als eigener Raum hinter dem Kontor: Pokalschrank, Vitrine, Truhe und Schubladenschrank mit Ehrenplatz, Wandstücke, Erinnerungswand mit Gedenktafeln | Entwurf |
 | | [spielstart.md](systeme/spielstart.md) | Gründungsurkunde, Schwierigkeitsgrade, Gründerpaar mit Lehrgen, Startdrachen, Gründerwerkstatt mit Punktesystem | Entwurf |
 | | [kuenstler.md](systeme/kuenstler.md) | Optionaler Künstler: Porträts, veredelte Ansichten, Umdekorieren per eigenem ComfyUI-Server | Entwurf (ADR 0010) |
 | | [wettbewerbe.md](systeme/wettbewerbe.md) | Disziplinen, Leistungskorridor, Idealstandard, Liga-Leiter, Festtage, selbst geführter Start, Coaches | Entwurf (ADR 0002, 0011, 0013, 0014) |
@@ -26,8 +27,8 @@ Einstiegspunkt für alle Konzept- und Designdokumente.
 | | [raumansichten.md](oberflaeche/raumansichten.md) | Begehbares Gestüt: Übersicht, Raumkatalog, neue Fenster, Platzhalterbilder, 90er-Rahmen, Asset-Bedarf | Entwurf (ADR 0008) |
 | Technik | [technik-optionen.md](technik/technik-optionen.md) | Engines/Frameworks im Vergleich, Architekturgrundsätze | entschieden (ADR 0004, bestätigt durch ADR 0009) |
 | Planung | [roadmap.md](roadmap.md) | Phasen bis 1.0, mit dem Langzeit-Slice vor Phase 5 | Entwurf |
-| | [spieltest-langzeit-slice.md](spieltest-langzeit-slice.md) | Anleitung und Fragen für den Spieltest des Langzeit-Slice | bereit |
-| | [offene-fragen.md](offene-fragen.md) | Ungeklärte Punkte | laufend |
+| | [spieltest-langzeit-slice.md](spieltest-langzeit-slice.md) | Anleitung und Fragen für den Spieltest des Langzeit-Slice | erste Runde gespielt, Rest offen |
+| | [offene-fragen.md](offene-fragen.md) | Ungeklärte Punkte und kürzlich Entschiedenes mit Verweis | laufend |
 | | [ideen-pool.md](ideen-pool.md) | Lose Ideen ohne festen Platz | laufend |
 | | [beobachtungsliste.md](beobachtungsliste.md) | Alles, was beobachtet oder verbessert werden muss, mit Status | laufend |
 | | [balancing.md](balancing.md) | Befunde aus Spieldurchläufen | laufend |
@@ -42,5 +43,5 @@ Einstiegspunkt für alle Konzept- und Designdokumente.
 
 - **Status**: *Idee* (lose Sammlung) → *Entwurf* (ausgearbeitet, noch verhandelbar) → *zur Entscheidung* (Optionen liegen vor) → *entschieden* (verbindlich, mit ADR).
 - Verbindliche Entscheidungen werden als ADR in [`entscheidungen/`](entscheidungen/README.md) festgehalten und aus den Systemdokumenten verlinkt.
-- Alle Zahlen sind Startwerte für das Balancing, keine endgültigen Werte.
+- Alle Zahlen sind Startwerte für das Balancing, keine endgültigen Werte. Stellwerte, die der Code schon hat, stehen nur dort; die Dokumente nennen die Konstante (Regel 1 der Wurzel-`CLAUDE.md`).
 - Dateinamen ohne Umlaute, Inhalte in korrektem Deutsch.

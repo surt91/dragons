@@ -17,9 +17,10 @@ werkzeuge/server-status.sh
 
 Es meldet SSH (Rechnen) und Bildserver getrennt, dazu die Last; Rückgabe 0 heißt beides erreichbar.
 
-Antwortet er nicht:
+Antwortet er nicht, kommt es auf den Zweck an (Vorgabe des Auftraggebers, 2026-11-15):
 
-- **Den Auftraggeber bitten, ihn einzuschalten**, und sagen, wofür er gebraucht wird. Nicht still auf einen Ersatz ausweichen.
+- **Prüfungen und Rechnen fallen auf lokal zurück.** `werkzeuge/abschluss.sh` läuft dann von selbst lokal und sagt das am Anfang und im Bericht. Langzeit-Proben laufen lokal mit weniger Seeds; das im Ergebnis vermerken.
+- **Bilderzeugung hat keinen lokalen Ersatz.** Den Auftraggeber bitten, ihn einzuschalten, und sagen, wofür er gebraucht wird.
 - **Nie eine externe Bild-API als Ersatz nehmen.** Bilder entstehen nur über diesen Server.
 - In der Zwischenzeit weiterarbeiten, was ohne ihn geht. Als Unteragent: das Fehlen im Bericht nennen statt zu warten.
 - Läuft der Rechner, aber nur der Bildserver antwortet nicht, ebenfalls fragen. Dienste dort nicht selbst starten, beenden oder umkonfigurieren.
@@ -34,9 +35,10 @@ Antwortet er nicht:
 
 ## Browser-Prüfungen
 
-`werkzeuge/abschluss.sh` fährt die Abschlussprüfung (Durchspieltest, Oberflächenprüfung mit Kontrast, Aufnahmen) am letzten Commit auf dem Server mit Grafikkarte und holt Bilder und Bericht zurück. Einzelne Schritte mit `--nur`, ohne Server nur mit `--lokal`. Verfahren und Fallen: `werkzeuge/README.md`.
+`werkzeuge/abschluss.sh` fährt die Abschlussprüfung (Build, Durchspieltest, Oberflächenprüfung mit Kontrast) am letzten Commit auf dem Server mit Grafikkarte und holt Bilder und Bericht zurück. Einzelne Schritte mit `--nur`. Ist der Server aus, läuft es lokal weiter; `--lokal` erzwingt den lokalen Lauf, `--nur-server` den Server. Verfahren und Fallen: `werkzeuge/README.md`.
 
 - Einmal am Ende einer Arbeit, im Hintergrund (App-Regel 11); während der Arbeit nur gezielte Aufnahmen.
+- Bilder nur zum Ansehen (alle Räume, Demo, Vergleichsbögen) entstehen nur auf Anforderung des Auftraggebers; was eine Prüfung braucht, darf entstehen. Aufnahmen der Räume und der Demo also nur mit `--mit-aufnahmen` oder `--nur raeume,demo`, wenn er sie anfordert.
 - Die Schritte laufen gleichzeitig und teilen sich die Grafikkarte mit dem Bildserver: Entstehen gerade Bilder, `--nacheinander`.
 
 ## Bilder

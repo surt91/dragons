@@ -266,7 +266,7 @@ async function festtag(mitMinispiel) {
   await warte(300);
   pruefe(await klickeKnopf('Starts austragen'), 'Starts austragen');
   await warte(500);
-  const ergebnisTitel = (t) => !!t && (t.startsWith('Urkunde') || t.startsWith('Ergebnisse'));
+  const ergebnisTitel = (t) => !!t && (t.startsWith('Siegerurkunde') || t.startsWith('Urkunde') || t.startsWith('Ergebnisse'));
   // Ein Bindungsmoment (der selbst geführte Start stärkt die Bindung) kann über dem Ergebnis liegen.
   const moment = (t) => !!t && / und du: (Verbunden|Seelenband)$/.test(t);
   let titel = await warteAufFenster((t) => ergebnisTitel(t) || moment(t), mitMinispiel ? 45000 : 12000);
@@ -399,7 +399,8 @@ async function zuchtDurchlauf() {
   const rueden = await b.auswerten(`document.querySelectorAll('.fensterschicht article.ruede').length`);
   pruefe(rueden >= 3, `Deckkatalog zeigt ${rueden} Deckrüden mit Bild`);
   pruefe(await b.auswerten(`[...document.querySelectorAll('.fensterschicht article.ruede img')].length`) >= 3, 'Deckrüden sind gezeichnet');
-  pruefe(await klickeKnopf('Wählen', '.fensterschicht article.ruede button'), 'einen Deckrüden wählen');
+  // ein Rüde einer verbreiteten Art: seltene (Lindwurm) stehen vorn, kreuzen sich mit der Stute aber nur fern
+  pruefe(await klickeKnopf('Wählen', '.fensterschicht article.ruede:not(:has([data-selten])) button'), 'einen Deckrüden wählen');
   pruefe((await fensterText()).includes('Chance auf ein Gelege'), 'Verpaarungsvorschau erscheint');
   await foto('70-deckkatalog-gewaehlt');
   pruefe(await klickeKnopf('Verpaaren', '.fensterschicht .paar button'), 'mit dem Deckrüden verpaaren');
@@ -468,7 +469,8 @@ async function zuchtDurchlauf() {
 
   // Kinderstube: Jungtier im Bruthaus anklicken, vermitteln
   console.log('     Kinderstube (Vorführstand „erwachsen“)');
-  await b.gehe(`http://127.0.0.1:${port}/?demo=erwachsen#/bruthaus`, 5000);
+  // die Kinderstube liegt rechts im Panorama des Bruthauses
+  await b.gehe(`http://127.0.0.1:${port}/?demo=erwachsen#/bruthaus?blick=1`, 5000);
   for (let i = 0; i < 16 && (await b.auswerten(`document.querySelectorAll('.objekt.figur.drache').length`)) < 1; i++) await warte(500);
   const jung = await b.auswerten(`document.querySelector('.objekt.figur.drache')?.dataset.id`);
   const p = jung ? await treffer(jung, 'Kinderstube') : null;
@@ -698,7 +700,7 @@ async function jahrDurchlauf() {
   pruefe(await klickeKnopf('Jahreswertung'), 'Jahreswertung vom Anschlagbrett');
   await warte(400);
   pruefe((await fensterTitel()) === 'Jahreswertung der Gestüte', 'Jahreswertung offen');
-  pruefe((await fensterText()).includes('(du)'), 'das eigene Gestüt ist markiert');
+  pruefe((await fensterText()).includes('dein Gestüt'), 'das eigene Gestüt ist markiert');
   await foto('47-jahreswertung');
   await schliesseAlles();
 

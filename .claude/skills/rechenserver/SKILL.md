@@ -41,7 +41,7 @@ Antwortet er nicht, kommt es auf den Zweck an (Vorgabe des Auftraggebers, 2026-1
 
 - Einmal am Ende einer Arbeit, im Hintergrund (App-Regel 11); während der Arbeit nur gezielte Aufnahmen.
 - Bilder nur zum Ansehen (alle Räume, Demo, Vergleichsbögen) entstehen nur auf Anforderung des Auftraggebers; was eine Prüfung braucht, darf entstehen. Aufnahmen der Räume und der Demo also nur mit `--mit-aufnahmen` oder `--nur raeume,demo`, wenn er sie anfordert.
-- Die Schritte laufen gleichzeitig und teilen sich die Grafikkarte mit dem Bildserver: Entstehen gerade Bilder, `--nacheinander`.
+- Die Schritte laufen gleichzeitig und teilen sich die Grafikkarte mit dem Bildserver. Bilderzeugung und Prüfläufe dürfen nebeneinander laufen (Auftraggeber, 2026-11-16: Das Bildmodell belegt seinen Speicher ohnehin dauernd, das Tempo leidet kaum); die Zahl der Worker richtet sich nach dem freien Grafikspeicher.
 
 ## Bilder
 

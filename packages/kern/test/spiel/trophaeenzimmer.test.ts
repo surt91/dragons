@@ -5,7 +5,7 @@ import {
   TROPHAEEN_GROESSE, ausstellbareStuecke, beendeWoche, deserialisiere, erinnerungen, freieLagen, gibBriefFrei, gueltigeBelegung,
   haengeAuf, legeInsLager, lebensendeAlter, moeglicheLagen, nimmAb, nimmFundstueckAuf, pruefeAbnehmen, pruefeAufhaengen,
   pruefeAufstellen, pruefeBriefFreigabe, pruefeGemaelde, pruefeInsLager, pruefeLage, pruefeWidmung, raeumePokalschrankAutomatisch,
-  serialisiere, setzeGemaelde, stelleAuf, stelleTrophaeenAus, trophaeen, trophaeenzimmer, wandstuecke, widmeGedenktafel,
+  karte, serialisiere, setzeGemaelde, stelleAuf, stelleTrophaeenAus, trophaeen, trophaeenzimmer, wandstuecke, widmeGedenktafel,
 } from '../../src/index.ts';
 import { verabschiede } from '../../src/spiel/drachenleben.ts';
 import { schreibeBrief } from '../../src/spiel/post.ts';
@@ -384,5 +384,15 @@ describe('Bestehende Spielstände', () => {
     const geladen = deserialisiere(serialisiere(s));
     expect(trophaeenzimmer(geladen)).toEqual(trophaeenzimmer(s));
     expect(ort(geladen, erstes.stueck)).toBeNull();
+  });
+});
+
+describe('Karte im Kontor', () => {
+  it('füllt sich mit dem Erlebten: unbekannt, besucht, abgeschlossen', () => {
+    const s = leeresGestuet();
+    expect(new Set(Object.values(karte(s)))).toEqual(new Set(['unbekannt']));
+    const erlebt = { anzahl: 1, ersteWoche: 3, ersterDrache: 'T1', gewaehlt: [0] };
+    const t: Spielstand = { ...s, ausfluege: { ...s.ausfluege, erlebt: { 'bergsee-kristall': erlebt, 'wald-pilze': { ...erlebt, abgeschlossen: 3 } } } };
+    expect(karte(t)).toMatchObject({ bergsee: 'besucht', wald: 'abgeschlossen', kueste: 'unbekannt' });
   });
 });

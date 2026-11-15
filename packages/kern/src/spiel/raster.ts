@@ -67,8 +67,3 @@ export function gueltigeBelegung(
   }
   return { drin, draussen };
 }
-
-/** Zahl der Felder eines Rasters. */
-export function felder(mass: Rastermass): number {
-  return mass.spalten * mass.zeilen;
-}

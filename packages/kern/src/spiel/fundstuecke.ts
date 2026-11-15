@@ -39,3 +39,8 @@ export function nimmFundstueckAuf(stand: Spielstand, id: FundstueckId, drachenId
     zeile: `Für die Vitrine: ${name} (liegt in der Truhe)`,
   };
 }
+
+/** Briefe, die der Schubladenschrank aufbewahrt: Sie fallen nicht aus dem Poststapel (`schreibeBrief`). */
+export function aufbewahrteBriefe(stand: Spielstand): ReadonlySet<string> {
+  return new Set(zimmerVon(stand).briefe);
+}

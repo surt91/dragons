@@ -102,14 +102,14 @@ export type StueckArt = 'trophaee' | 'fundstueck';
 
 /**
  * Was wohin darf (entschieden 2026-11-15): Pokalschrank nur Trophäen, Vitrine nur besondere Fundstücke, auf dem
- * Ehrenplatz des Schubladenschranks eine Trophäe oder ein Fundstück. `raster`: ob Stücke dort im Raster stehen.
+ * Ehrenplatz des Schubladenschranks eine Trophäe oder ein Fundstück.
  */
 export const AUSSTELLORT = {
-  pokalschrank: { name: 'Pokalschrank', raster: true, nimmt: { trophaee: true, fundstueck: false } },
-  vitrine: { name: 'Vitrine', raster: true, nimmt: { trophaee: false, fundstueck: true } },
-  ehrenplatz: { name: 'Ehrenplatz', raster: false, nimmt: { trophaee: true, fundstueck: true } },
+  pokalschrank: { name: 'Pokalschrank', nimmt: { trophaee: true, fundstueck: false } },
+  vitrine: { name: 'Vitrine', nimmt: { trophaee: false, fundstueck: true } },
+  ehrenplatz: { name: 'Ehrenplatz', nimmt: { trophaee: true, fundstueck: true } },
 } as const satisfies Readonly<Record<Ausstellort, {
-  readonly name: string; readonly raster: boolean; readonly nimmt: Readonly<Record<StueckArt, boolean>>;
+  readonly name: string; readonly nimmt: Readonly<Record<StueckArt, boolean>>;
 }>>;
 
 /**

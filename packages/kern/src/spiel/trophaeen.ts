@@ -13,7 +13,7 @@ import { DISZIPLIN_NAMEN, JAHRESWERTUNG, LIGEN, TROPHAEEN } from './daten/wettbe
 import { GROSS_IN_LIGA, type Groesse, TROPHAEEN_FORM, TROPHAEEN_GROESSE, type TrophaeenArt } from './daten/trophaeenzimmer.ts';
 import { wertungsTitel } from './jahreswertung.ts';
 import { type Disziplin, type Liga, type Spielstand, Spielfehler } from './typen.ts';
-import { CHAMPION_SIEGE, meistertitel } from './wettbewerb.ts';
+import { istChampion, istMeistersieg, meistertitel } from './wettbewerb.ts';
 import { pokale } from './wettbewerb-anzeige.ts';
 
 export type { TrophaeenArt };
@@ -62,7 +62,7 @@ export function trophaeen(stand: Spielstand): Trophaee[] {
   const stuecke: Trophaee[] = [];
   const stapel = new Map<string, { t: Trophaee; drachen: { name: string; woche: number }[] }>();
   for (const p of pokale(stand)) {
-    if (p.meisterschaft && p.platz === 1) {
+    if (istMeistersieg(p)) {
       stuecke.push({
         schluessel: `meister:${p.veranstaltungId}`, art: 'meisterpokal', name: `${meistertitel(p.liga, p.disziplin)}, Jahr ${kalender(p.woche).jahr}`,
         liga: p.liga, disziplin: p.disziplin, platz: 1, stufe: 'gold', anzahl: 1, einzelstueck: true, woche: p.woche, drachen: [p.drache],
@@ -113,7 +113,7 @@ export function trophaeen(stand: Spielstand): Trophaee[] {
 }
 
 /**
- * Championtitel aus den Ergebnissen: Ein Drache trägt ihn in einer Disziplin ab dem `CHAMPION_SIEGE`-ten Sieg dort
+ * Championtitel aus den Ergebnissen: Ein Drache trägt ihn in einer Disziplin ab dem Sieg, mit dem `istChampion` gilt
  * (`woche` = Woche dieses Siegs). Abgeleitet, nicht aus dem Titeltext.
  */
 export function championtitel(stand: Spielstand): { readonly drachenId: string; readonly disziplin: Disziplin; readonly woche: number }[] {
@@ -124,7 +124,7 @@ export function championtitel(stand: Spielstand): { readonly drachenId: string; 
     const k = `${e.drachenId}:${e.disziplin}`;
     const n = (siege.get(k) ?? 0) + 1;
     siege.set(k, n);
-    if (n === CHAMPION_SIEGE) titel.push({ drachenId: e.drachenId, disziplin: e.disziplin, woche: e.woche });
+    if (istChampion(n) && !istChampion(n - 1)) titel.push({ drachenId: e.drachenId, disziplin: e.disziplin, woche: e.woche });
   }
   return titel;
 }

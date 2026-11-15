@@ -89,7 +89,7 @@ export {
   type Trainingsplatz, type AnlagenInfo, type Uebungsziel, type Uebungslauf, type Uebungsergebnis, type LehrauftragInfo,
 } from './trainingsplatz.ts';
 export {
-  ausflugsziele, pruefeAusflug, beginneAusflug, laufenderAusflug, pruefeAusflugswahl, waehleImAusflug,
+  ausflugsziele, pruefeAusflug, beginneAusflug, laufenderAusflug, pruefeAusflugswahl, waehleImAusflug, karte, type KartenZustand,
   type AusflugszielInfo, type AusflugSzene, type AusflugErgebnis,
 } from './ausflug.ts';
 export {
@@ -158,7 +158,7 @@ export {
   besterCoach, pruefeStart, bereiteStartVor, startvorbereitung, werteStartAus, gestundeteGebuehr, nennungen, pruefeSelbstFuehren,
   pruefeFuehrung, setzeFuehrung, startzahlenSichtbar, festtagNennbar, offenerSelbstStart, festtagErledigt, ligaRuf, rufDeckelText,
   RUF_JE_FESTTAG_TEXT, veranstaltungFuer, klassenGrund, zuchtRuf, zuchtRufDeckel, zuchtRufText, letzteBegegnung, begegnungsSchluessel,
-  begegnungsText, meistertitel, zielschiessAufgabe, feldVor, type Ausfuehrung, CHAMPION_SIEGE, archivierteRangliste, archiviereErgebnisse, archiviereWettbewerb,
+  begegnungsText, meistertitel, zielschiessAufgabe, feldVor, type Ausfuehrung, CHAMPION_SIEGE, istChampion, istMeistersieg, archivierteRangliste, archiviereErgebnisse, archiviereWettbewerb,
   type Startvorbereitung, type GegnerAnzeige, type Nennung, type Nennungen, type NennungsOptionen, type PersonalFuehrung,
 } from './wettbewerb.ts';
 export {
@@ -170,7 +170,7 @@ export {
   championtitel, trophaeenGroesse,
 } from './trophaeen.ts';
 export {
-  trophaeenzimmer, zimmerMasse, ausstellbareStuecke, erinnerungen, wandstuecke, moeglicheLagen, hatEhrentitel, aufbewahrteBriefe,
+  trophaeenzimmer, zimmerMasse, ausstellbareStuecke, erinnerungen, wandstuecke, moeglicheLagen, hatEhrentitel,
   stueckSchluessel, erinnerungsSchluessel,
   pruefeAufstellen, stelleAuf, pruefeInsLager, legeInsLager, raeumePokalschrankAutomatisch,
   pruefeAufhaengen, haengeAuf, pruefeAbnehmen, nimmAb, pruefeWidmung, widmeGedenktafel, pruefeBriefFreigabe, gibBriefFrei,
@@ -178,7 +178,7 @@ export {
   type TrophaeenzimmerInfo, type RasterInfo, type AusstellstueckInfo, type Besitzstueck, type FundstueckInfo, type StueckOrt,
   type Ausstellplatz, type ErinnerungInfo, type SchleifenAnlass, type WandstueckInfo,
 } from './trophaeenzimmer.ts';
-export { besitztFundstueck, nimmFundstueckAuf, LEERES_TROPHAEENZIMMER } from './fundstuecke.ts';
+export { besitztFundstueck, nimmFundstueckAuf, aufbewahrteBriefe, LEERES_TROPHAEENZIMMER } from './fundstuecke.ts';
 export { pruefeLage, freieLagen, gueltigeBelegung, type Belegung, type RasterGrund } from './raster.ts';
 export {
   TROPHAEEN_ARTEN, TROPHAEEN_FORM, GROSS_IN_LIGA, TROPHAEEN_GROESSE, SELTENHEITEN, SELTENHEIT, BESONDERE_FUNDSTUECKE, AUSSTELLORTE,

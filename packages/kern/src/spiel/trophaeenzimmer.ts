@@ -24,6 +24,7 @@ import { mitZimmer, zimmerVon } from './fundstuecke.ts';
 import { absoluteWoche, fuelleText, gebaeudeStufe } from './grundlagen.ts';
 import { type Belegung, type RasterGrund, freieLagen, gueltigeBelegung, pruefeLage } from './raster.ts';
 import { type Trophaee, championtitel, trophaeen, trophaeenGroesse } from './trophaeen.ts';
+import { istMeistersieg } from './wettbewerb.ts';
 import {
   type Aufstellung, type Ausstellstueck, type Disziplin, type Drache, type Ereignis, type Erinnerung, type Rasterlage,
   type Spielstand, Spielfehler, type StartErgebnis, type TrophaeenzimmerStand,
@@ -52,7 +53,12 @@ export function stueckSchluessel(s: Ausstellstueck): string {
 export function erinnerungsSchluessel(e: Erinnerung): string {
   switch (e.art) {
     case 'bildnis': return `bildnis:${e.drachenId}`;
-    case 'moment': return e.herkunft === 'bindung' ? `moment:bindung:${e.drachenId}:${e.stufe}` : `moment:ausflug:${e.drachenId}:${e.woche}:${e.szene}`;
+    case 'moment':
+      switch (e.herkunft) {
+        case 'bindung': return `moment:bindung:${e.drachenId}:${e.stufe}`;
+        case 'ausflug': return `moment:ausflug:${e.drachenId}:${e.woche}:${e.szene}`;
+        default: return unbekannt(e);
+      }
     case 'schleife': return `schleife:${e.startId}`;
     case 'zuchterfolg': return `zuchterfolg:${e.farbschlagId}`;
     case 'brief': return `brief:${e.briefId}`;
@@ -211,10 +217,22 @@ export interface ErinnerungInfo {
   readonly platz: number | null;
 }
 
+/** Drachen mit Meister- oder Championtitel (aus den Ergebnissen abgeleitet). */
+function ehrentitelTraeger(stand: Spielstand): ReadonlySet<string> {
+  return new Set([
+    ...stand.wettbewerb.ergebnisse.filter(istMeistersieg).map((e) => e.drachenId),
+    ...championtitel(stand).map((c) => c.drachenId),
+  ]);
+}
+
 /** Hat der Drache einen Meister- oder Championtitel (aus den Ergebnissen abgeleitet)? */
 export function hatEhrentitel(stand: Spielstand, drachenId: string): boolean {
-  return stand.wettbewerb.ergebnisse.some((e) => e.drachenId === drachenId && e.meisterschaft && e.platz === 1)
-    || championtitel(stand).some((c) => c.drachenId === drachenId);
+  return ehrentitelTraeger(stand).has(drachenId);
+}
+
+/** Ein eigener Drache, der Abschied genommen hat (er steht in der Ahnengalerie). */
+function istVerstorbenerEigener(stand: Spielstand, drachenId: string): boolean {
+  return stand.drachen[drachenId]?.status === 'verabschiedet' && stand.ahnengalerie.some((a) => a.drachenId === drachenId);
 }
 
 /** Ob ein Drache im Gestüt gelebt hat und nicht verstorben ist (Bildnis eines lebenden Drachen). */
@@ -262,10 +280,11 @@ function jahresbildJahre(stand: Spielstand): number[] {
 }
 
 /** Gedenktafeln: eigene verstorbene Drachen mit Meister- oder Championtitel, gewidmete und als Bildnis aufgehängte. */
-function hatGedenktafel(stand: Spielstand, drachenId: string, z: TrophaeenzimmerStand): boolean {
-  const d = stand.drachen[drachenId];
-  if (!d || d.status !== 'verabschiedet' || !stand.ahnengalerie.some((a) => a.drachenId === drachenId)) return false;
-  return hatEhrentitel(stand, drachenId) || z.gedenktafeln.includes(drachenId)
+function hatGedenktafel(
+  stand: Spielstand, drachenId: string, z: TrophaeenzimmerStand, ehrentitel: ReadonlySet<string> = ehrentitelTraeger(stand),
+): boolean {
+  if (!istVerstorbenerEigener(stand, drachenId)) return false;
+  return ehrentitel.has(drachenId) || z.gedenktafeln.includes(drachenId)
     || z.rahmen.some((r) => r.erinnerung.art === 'bildnis' && r.erinnerung.drachenId === drachenId);
 }
 
@@ -282,12 +301,13 @@ function vorhandeneErinnerungen(stand: Spielstand): Omit<ErinnerungInfo, 'platz'
     });
   };
   const drachen = Object.values(stand.drachen);
+  const ehrentitel = ehrentitelTraeger(stand);
   for (const art of ERINNERUNGSARTEN) {
     switch (art) {
       case 'bildnis':
         for (const d of drachen) {
           if (lebtOderLebteHier(d)) dazu({ art: 'bildnis', drachenId: d.id }, { titel: d.name, woche: null, drachenId: d.id });
-          else if (hatGedenktafel(stand, d.id, z)) {
+          else if (hatGedenktafel(stand, d.id, z, ehrentitel)) {
             const a = stand.ahnengalerie.find((x) => x.drachenId === d.id)!;
             dazu({ art: 'bildnis', drachenId: d.id }, { titel: d.name, woche: a.verabschiedet, drachenId: d.id, gedenktafel: true });
           }
@@ -377,7 +397,7 @@ export interface WandstueckInfo {
 function erfuellt(stand: Spielstand, b: WandstueckBedingung): number | null {
   switch (b.art) {
     case 'ersterMeistertitel': {
-      const wochen = stand.wettbewerb.ergebnisse.filter((e) => e.meisterschaft && e.platz === 1).map((e) => e.woche);
+      const wochen = stand.wettbewerb.ergebnisse.filter(istMeistersieg).map((e) => e.woche);
       return wochen.length > 0 ? Math.min(...wochen) : null;
     }
     default: return unbekannt(b.art);
@@ -599,8 +619,7 @@ export function nimmAb(stand: Spielstand, platz: number): Spielstand {
 
 /** Prüft, ob der Spieler einem verstorbenen Drachen eine Gedenktafel widmen kann. */
 export function pruefeWidmung(stand: Spielstand, drachenId: string): string | null {
-  const d = stand.drachen[drachenId];
-  if (!d || d.status !== 'verabschiedet' || !stand.ahnengalerie.some((a) => a.drachenId === drachenId)) return GRUND.keinAbschied;
+  if (!istVerstorbenerEigener(stand, drachenId)) return GRUND.keinAbschied;
   return hatGedenktafel(stand, drachenId, zimmerVon(stand)) ? GRUND.tafelDa : null;
 }
 
@@ -626,11 +645,6 @@ export function gibBriefFrei(stand: Spielstand, briefId: string): Spielstand {
   return mitZimmer(stand, { ...z, briefe: z.briefe.filter((b) => b !== briefId) });
 }
 
-/** Briefe, die der Schubladenschrank aufbewahrt: Sie fallen nicht aus dem Poststapel. */
-export function aufbewahrteBriefe(stand: Spielstand): ReadonlySet<string> {
-  return new Set(zimmerVon(stand).briefe);
-}
-
 /** Prüft, ob für eine Erinnerung ein Gemälde der Malerin vermerkt werden kann (Bildnis oder Moment, vorhanden). */
 export function pruefeGemaelde(stand: Spielstand, erinnerung: Erinnerung): string | null {
   if (!ERINNERUNGSART[erinnerung.art].malbar) return GRUND.nichtMalbar;
@@ -647,7 +661,9 @@ export function setzeGemaelde(stand: Spielstand, erinnerung: Erinnerung, gemalt:
   if (grund) throw new Spielfehler('trophaeenzimmer', grund);
   const z = zimmerVon(stand);
   const k = erinnerungsSchluessel(erinnerung);
-  const ohne = z.gemalt.filter((g) => erinnerungsSchluessel(g) !== k);
+  // nur Gemälde vorhandener Erinnerungen behalten (Kern-Regel 6): die Liste ist nie länger als die Erinnerungen
+  const vorhanden = new Set(erinnerungen(stand).map((x) => x.schluessel));
+  const ohne = z.gemalt.filter((g) => erinnerungsSchluessel(g) !== k && vorhanden.has(erinnerungsSchluessel(g)));
   return mitZimmer(stand, { ...z, gemalt: gemalt ? [...ohne, erinnerung] : ohne });
 }
 

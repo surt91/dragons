@@ -298,3 +298,20 @@ export function waehleImAusflug(stand: Spielstand, wahl: number): { stand: Spiel
     },
   };
 }
+
+/** Zustand eines Ausflugsziels auf der Karte im Kontor (design/systeme/abenteuer.md, „Karte im Kontor“). */
+export type KartenZustand = 'unbekannt' | 'besucht' | 'abgeschlossen';
+
+/**
+ * Die Karte im Kontor füllt sich mit dem Erlebten: je Ausflugsziel unbekannt (noch nie dort), besucht (eine Szene
+ * erlebt) oder abgeschlossen (eine Szene dort abgeschlossen, z. B. ein gehobener Schatz). Abgeleitet aus
+ * `stand.ausfluege.erlebt`, nichts gespeichert. Verborgene Ziele gibt es noch nicht.
+ */
+export function karte(stand: Spielstand): Readonly<Record<AusflugszielId, KartenZustand>> {
+  const zustand = (ziel: AusflugszielId): KartenZustand => {
+    const erlebt = AUSFLUG_SZENEN.filter((sz) => sz.ziel === ziel).map((sz) => stand.ausfluege.erlebt[sz.id]).filter((e) => e !== undefined);
+    if (erlebt.some((e) => e.abgeschlossen !== undefined)) return 'abgeschlossen';
+    return erlebt.length > 0 ? 'besucht' : 'unbekannt';
+  };
+  return Object.fromEntries((Object.keys(AUSFLUGSZIELE) as AusflugszielId[]).map((z) => [z, zustand(z)])) as Record<AusflugszielId, KartenZustand>;
+}

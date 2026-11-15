@@ -48,7 +48,7 @@ Funde für den Hort, Kartenstücke, selten ein Wildei, Bindungsmomente, eine Eig
 
 ## Werkbank
 
-Eine Werkbank mit Esse im Labor. Sie ist kein Rohstoff-Handwerk, sondern eine weitere Stelle, an der eine Geschichte einen Schritt weitergeht.
+Eine Werkbank mit Esse im Labor, mit eigenem Bild (entschieden 2026-11-15). Reicht der Platz im Raumbild nicht, wird das Labor ein Panorama zum seitlichen Schieben wie Kontor und Bruthaus; die Werkbank steht dann im neuen Teil. Sie ist kein Rohstoff-Handwerk, sondern eine weitere Stelle, an der eine Geschichte einen Schritt weitergeht.
 
 - **Jedes Rezept ist ein Einzelstück** und von Hand geschrieben, wie eine Szene: ein bestimmter Ausgangsgegenstand, ein bestimmtes Ergebnis, ein kurzer Text. Es gibt keine allgemeinen Rohstoffe, keine Mengen und nichts, was man auf Vorrat herstellt.
 - **Was ein Rezept braucht, passt zu dem, was getan wird:** manchmal nur Zeit (höchstens bis zur nächsten Woche), manchmal einen zweiten Gegenstand, manchmal einen Drachen, dessen Feuer die Esse heizt. Welcher Drache das kann, folgt aus seinem Odem – so zählt die Zucht auch hier.
@@ -76,5 +76,5 @@ Bewusst noch nicht gebaut: Kataloge der Gerüchte und Gegenstände, Wege, sie zu
 - **Verletzungen:** kommen sie mit dem Kampf, und wie wirken sie dann auf Abenteuer?
 - **Jagd:** zurückgestellt.
 - **Hort oder Trophäenzimmer:** Legt die Szene fest, wohin ein Fundstück kommt, oder wählt der Spieler? Teilen sich Fundstücke die Regalplätze mit den Trophäen oder bekommen sie eine eigene Vitrine?
-- **Werkbank:** Umfang für die Probe-Schatzsuche (ein oder zwei Rezepte), ob sie ein eigenes Bild im Labor bekommt, ob ein Rezept scheitern kann.
+- **Werkbank:** Umfang für die Probe-Schatzsuche (ein oder zwei Rezepte), ob ein Rezept scheitern kann.
 - **Vertrautheit je Ziel:** ob, und wie stark sie Szenen und Funde verschiebt.

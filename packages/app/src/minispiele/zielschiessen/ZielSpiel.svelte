@@ -155,7 +155,7 @@
   {ansage}
   bind:leinwand={canvas}
   mauszeiger="var(--zeiger-verborgen)"
-  reserve="26rem"
+  format={{ breite: SCHIESSSTAND_BREITE, hoehe: SCHIESSSTAND_HOEHE }}
   zeiger={{
     onpointermove: (e) => (zeiger = weltPunkt(e)),
     onpointerdown: (e) => {

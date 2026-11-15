@@ -14,6 +14,7 @@
   import type { Disziplin } from '@drachen/kern';
   import Piktogramm from '../lib/komponenten/Piktogramm.svelte';
   import type { Spielschleife } from './spielschleife.svelte.ts';
+  import { ausstieg } from './ausstieg.svelte.ts';
 
   interface Props {
     /** Weitere Haken des Spiels (z. B. `data-phase`). */
@@ -36,13 +37,13 @@
     grund?: string;
     /** Abstand zwischen den Zeilen der Spielfläche. */
     abstand?: string;
-    /** Höhe, die neben der Bühne für Anzeigen und Steuerung frei bleibt. */
-    reserve?: string;
+    /** Logische Größe der Leinwand (Einheiten der Spielwelt); die Bühne zeigt sie in diesem Format, so groß es geht. */
+    format: { readonly breite: number; readonly hoehe: number };
     /** Tasten außer der Pause; `gedrueckt` ist bei keyup falsch. */
     ontaste?: (e: KeyboardEvent, gedrueckt: boolean) => void;
     /** Gehaltene Tasten und Knöpfe lösen, wenn der Fokus das Spiel oder das Fenster verlässt. */
     onloesen?: () => void;
-    /** Anzeigen über der Bühne; `pause` ist der Pause-Knopf. */
+    /** Anzeigen über der Bühne; `pause` sind der Pause-Knopf und, im Minispielfenster, „Später antreten“. */
     oben: Snippet<[pause: Snippet]>;
     /** Auf der Bühne über der Leinwand (z. B. Tafeln des Richters). */
     ueberlagerung?: Snippet;
@@ -52,10 +53,12 @@
 
   let {
     schleife, minispiel, beschreibung, bild, ansage, leinwand = $bindable(null), zeiger = {}, mauszeiger, grund = 'var(--leinwand-grund)',
-    abstand = 'var(--a2)', reserve = '28rem', ontaste, onloesen, oben, ueberlagerung, unten, ...rest
+    abstand = 'var(--a2)', format, ontaste, onloesen, oben, ueberlagerung, unten, ...rest
   }: Props = $props();
 
   let wurzel = $state<HTMLDivElement | null>(null);
+  /** „Später antreten“ des Minispielfensters; steht neben der Pause, solange das Spiel läuft. */
+  const aus = ausstieg();
 
   // Fokus auf die Spielfläche: zu Beginn und nach jeder Pause
   $effect(() => {
@@ -73,6 +76,7 @@
 
   onMount(() => {
     schleife.starten();
+    if (aus) aus.laeuft = true;
     const sichtbarkeit = (): void => {
       if (document.hidden) schleife.pausieren();
     };
@@ -81,6 +85,7 @@
     window.addEventListener('blur', loesen);
     return () => {
       schleife.stoppen();
+      if (aus) aus.laeuft = false;
       document.removeEventListener('visibilitychange', sichtbarkeit);
       window.removeEventListener('blur', loesen);
     };
@@ -88,10 +93,13 @@
 </script>
 
 {#snippet pause()}
-  <button class="knopf leise klein" type="button" onclick={() => schleife.umschalten()} aria-pressed={schleife.pausiert}>
-    <Piktogramm name={schleife.pausiert ? 'start' : 'pause'} />
-    {schleife.pausiert ? 'Weiter' : 'Pause'}
-  </button>
+  <span class="spielbuehne-knoepfe">
+    <button class="knopf leise klein" type="button" onclick={() => schleife.umschalten()} aria-pressed={schleife.pausiert}>
+      <Piktogramm name={schleife.pausiert ? 'start' : 'pause'} />
+      {schleife.pausiert ? 'Weiter' : 'Pause'}
+    </button>
+    {#if aus}<button class="knopf leise klein" type="button" onclick={aus.aktion}>{aus.text}</button>{/if}
+  </span>
 {/snippet}
 
 <!-- Spielfläche: nimmt Tastatureingaben entgegen (role=application). -->
@@ -100,7 +108,8 @@
   {...rest}
   class="spielbuehne"
   style:--spiel-abstand={abstand}
-  style:--spiel-reserve={reserve}
+  style:--leinwand-breite={format.breite}
+  style:--leinwand-hoehe={format.hoehe}
   style:--leinwand-farbe={grund}
   style:--zeiger-leinwand={mauszeiger}
   bind:this={wurzel}
@@ -119,16 +128,18 @@
   {@render oben(pause)}
 
   <div class="spielbuehne-flaeche">
-    <p class="unsichtbar">Bild: {bild}</p>
-    <!-- Zeigerziel für Maus und Touch; Tastatur steuert über die Spielfläche -->
-    <canvas bind:this={leinwand} aria-hidden="true" {...zeiger}></canvas>
-    {#if schleife.pausiert}
-      <div class="spielbuehne-pause">
-        <p><strong>Pausiert</strong></p>
-        <button class="knopf" type="button" onclick={() => schleife.umschalten()}><Piktogramm name="start" /> Weiter</button>
-      </div>
-    {/if}
-    {@render ueberlagerung?.()}
+    <div class="spielbuehne-bild">
+      <p class="unsichtbar">Bild: {bild}</p>
+      <!-- Zeigerziel für Maus und Touch; Tastatur steuert über die Spielfläche -->
+      <canvas bind:this={leinwand} aria-hidden="true" {...zeiger}></canvas>
+      {#if schleife.pausiert}
+        <div class="spielbuehne-pause">
+          <p><strong>Pausiert</strong></p>
+          <button class="knopf" type="button" onclick={() => schleife.umschalten()}><Piktogramm name="start" /> Weiter</button>
+        </div>
+      {/if}
+      {@render ueberlagerung?.()}
+    </div>
   </div>
 
   {@render unten()}
@@ -137,28 +148,52 @@
 </div>
 
 <style>
+  /* Die Spielfläche füllt den Platz, den sie bekommt (im Minispielfenster die ganze Höhe, Minispielrahmen.svelte);
+     Anzeigen und Steuerung nehmen, was sie brauchen, die Bühne den Rest. */
   .spielbuehne {
-    display: grid;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
     gap: var(--spiel-abstand);
+    min-height: 0;
+    container-type: inline-size;
     padding: var(--a3);
     border-radius: var(--rund-gross);
     background: var(--pergament);
     border: var(--rand);
     box-shadow: var(--schatten);
   }
+  .spielbuehne-knoepfe {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--a2);
+    justify-content: flex-end;
+  }
   .spielbuehne:focus-visible {
     outline: 3px solid var(--fokus);
     outline-offset: 3px;
   }
+  /* Bühne: der Platz zwischen Anzeigen und Steuerung, höchstens so hoch, wie das Bild bei voller Breite wäre. Ohne feste
+     Höhe des Elternteils (Entwicklerseite) ein Bildschirm abzüglich der Anzeigen. */
   .spielbuehne-flaeche {
+    --volle-breite: calc(100cqw * var(--leinwand-hoehe) / var(--leinwand-breite));
+    flex: 1 1 calc(100svh - 28rem);
+    max-height: var(--volle-breite);
+    min-height: min(15rem, var(--volle-breite));
+    container-type: size;
+    display: grid;
+    place-items: center;
+  }
+  /* Das Bild so groß, wie die Bühne es im Format der Spielwelt erlaubt; die Spiele rechnen in ihren eigenen Einheiten
+     und zeichnen mit dem Maßstab der Leinwand (canvasAnpassen). */
+  .spielbuehne-bild {
     position: relative;
-    /* Bühne so begrenzen, dass Anzeigen und Steuerung mit auf den Bildschirm passen */
-    width: min(100%, max(30rem, calc((100svh - var(--spiel-reserve)) * 16 / 9)));
-    justify-self: center;
+    width: min(100cqw, 100cqh * var(--leinwand-breite) / var(--leinwand-hoehe));
   }
   canvas {
+    display: block;
     width: 100%;
-    aspect-ratio: 960 / 540;
+    aspect-ratio: var(--leinwand-breite) / var(--leinwand-hoehe);
     border-radius: var(--rund);
     border: 2px solid var(--leinwand-rand);
     background: var(--leinwand-farbe);

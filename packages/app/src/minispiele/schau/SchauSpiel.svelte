@@ -259,6 +259,7 @@
   {ansage}
   bind:leinwand={canvas}
   mauszeiger="var(--zeiger-benutzen)"
+  format={{ breite: BREITE, hoehe: HOEHE }}
   grund="var(--leinwand-ring)"
   abstand="var(--a3)"
   zeiger={{

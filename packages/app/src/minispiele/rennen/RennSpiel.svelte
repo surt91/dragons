@@ -199,6 +199,7 @@
   {ansage}
   bind:leinwand={canvas}
   mauszeiger="var(--zeiger-hoehe)"
+  format={{ breite: BREITE, hoehe: HOEHE }}
   zeiger={{
     onpointerdown: (e) => {
       e.preventDefault();

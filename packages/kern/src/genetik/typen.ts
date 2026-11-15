@@ -106,6 +106,8 @@ export interface LocusDef {
   /** Parameterschlüssel, die Winkel in Grad sind und auf dem Farbkreis gemittelt werden. */
   readonly winkel?: readonly string[];
   readonly epistasie?: Epistasie;
+  /** Intermediärer Mendel-Locus: Name der Zwischenform bei Mischerbigen (z. B. „Stummelflügel“). */
+  readonly mischerbigName?: string;
   /** Die Attributwirkung der Allele wird mit einem Parameter eines anderen Locus skaliert (z. B. Flügelform × Flügelanlage). */
   readonly skaliertMit?: { readonly locus: LocusId; readonly wert: string };
   /** Ohne Gerät nicht sichtbar (Last-Loci). */

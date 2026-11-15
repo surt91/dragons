@@ -23,7 +23,7 @@
 import { spawn } from 'node:child_process';
 import { writeFileSync } from 'node:fs';
 import {
-  type Drache, type Liga, FARBSCHLAG, KOSTEN, VERMITTLUNG, ZUCHTBUCH, type Spielstand, type Veranstaltung, IDEALSTANDARD, LIGA_REIHENFOLGE, bindungsstufe, eigeneDrachen,
+  type Drache, type Liga, FARBSCHLAG, KOSTEN, VERMITTLUNG, ZUCHTBUCH, type Spielstand, type Veranstaltung, istSpielArt, LIGA_REIHENFOLGE, bindungsstufe, eigeneDrachen,
   festtagInWoche, gegnerfeld, generation, hauptart, kalender, lebensphase, phaenotypVon, schauwert, stallDrachen, standardtreue,
   startaussicht, pruefeStart, aussehenVon, basiswert,
 } from '../src/index.ts';
@@ -129,7 +129,7 @@ function schauPotenzial(d: Drache): { pot: number; treue: number } {
   if (c) return c;
   const ph = phaenotypVon(d);
   const art = hauptart(d.artanteile) ?? 'funkendrache';
-  const treue = standardtreue(ph.aussehen, IDEALSTANDARD[art] ? art : 'offen');
+  const treue = standardtreue(ph.aussehen, istSpielArt(art) ? art : 'offen');
   const p = ph.potenzial;
   const pot = schauwert({ standardtreue: treue, glanz: p.glanz, symmetrie: p.symmetrie, seltenheit: p.seltenheit, gelassenheit: p.gelassenheit }, 1);
   const r = { pot: Math.round(pot * 10) / 10, treue };

@@ -13,7 +13,7 @@ import { werteLociAus, ausgepraegteIds } from '../genetik/ausdruck.ts';
 import { elementAuspraegung } from '../genetik/element.ts';
 import { genotyp } from '../genetik/genom.ts';
 import { GEN_KATALOG, locusDef } from '../genetik/katalog.ts';
-import type { AllelId, LocusId } from '../genetik/typen.ts';
+import type { AllelId, Genom, LocusId } from '../genetik/typen.ts';
 import { type Kreuzbarkeit, type Artanteile, kreuzbarkeit } from '../kreuzbarkeit.ts';
 import { BRUT } from './daten/aufzucht.ts';
 import { BINDUNGSSTUFEN, EIGENHEITEN } from './daten/drachenleben.ts';
@@ -523,7 +523,21 @@ function locusPrognose(locus: LocusId, gm: BekannterGenotyp, gv: BekannterGenoty
  * Ausprägung eines Genotyps in Worten: Mendel-Loci nach Dominanz, Element-Loci mit Hybrid, Parameter-Loci
  * („Bernstein“ bzw. „zwischen Bernstein und Zitrin“); additive Loci `null`.
  */
-export function phaenotypLabel(locus: LocusId, allele: readonly AllelId[]): string | null {
+export function phaenotypLabel(locus: LocusId, allele: readonly AllelId[], verdeckt = false): string | null {
+  const text = auspraegungText(locus, allele);
+  return verdeckt && text ? `verdeckt: ${text}` : text;
+}
+
+/**
+ * Ist ein Locus in diesem Genom durch Epistasie verdeckt? Beim Lindwurm (Flügelanlage `w/w`) sind es Spannweite und
+ * Flügelform: Das Tier zeigt sie nicht, gibt sie aber weiter. Der Skelettspiegel liest sie trotzdem.
+ */
+export function verdecktIm(genom: Genom, locus: LocusId): boolean {
+  const e = locusDef(locus).epistasie;
+  return e !== undefined && genotyp(genom, e.locus).every((a) => a === e.allel);
+}
+
+function auspraegungText(locus: LocusId, allele: readonly AllelId[]): string | null {
   const def = locusDef(locus);
   if (def.art === 'element') {
     const e = elementAuspraegung(allele);
@@ -534,6 +548,7 @@ export function phaenotypLabel(locus: LocusId, allele: readonly AllelId[]): stri
     return namen.length === 1 ? namen[0]! : `zwischen ${namen.sort().join(' und ')}`;
   }
   if (def.art !== 'mendel') return null;
+  if (def.mischerbigName && new Set(allele).size > 1) return def.mischerbigName;
   const defs = allele.map((id) => def.allele.find((a) => a.id === id)!);
   const hoechste = Math.max(...defs.map((a) => a.dominanz ?? 0));
   return [...new Set(defs.filter((a) => (a.dominanz ?? 0) === hoechste).map((a) => a.name))].sort().join(' + ');

@@ -2,7 +2,7 @@ import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import {
   ARTKLASSEN, type ArtId, type Drache, FESTTAGE, IDEALSTANDARD, KORRIDOR, LIGEN, MEISTERSCHAFT, NPC_ARTWERTE, NPC_FELD, NPC_TAGESFORM,
-  REFERENZ_AUSSEHEN, RIVALEN_GESTUETE, SLICE_ARTEN, type Spielstand, type Veranstaltung, WOCHEN_JE_JAHR, anschlagbrett,
+  REFERENZ_AUSSEHEN, RIVALEN_GESTUETE, SPIEL_ARTEN, type Spielstand, type Veranstaltung, WOCHEN_JE_JAHR, anschlagbrett,
   auspraegung, ausdruecken, basiswert, beendeWoche, bereiteStartVor, coachP, erzeugeGruender, erzeugeZufall, festtag,
   festtagInWoche, festtagVorschau, festtageImJahr, gegnerfeld, genotyp, gestundeteGebuehr, kalender, kalenderVorschau,
   korridor, korridorEinfluesse, letzteBegegnung, naechsterFesttag, nennungen, neuesSpiel, pokale, pruefeFuehrung,
@@ -94,7 +94,7 @@ describe('Saisonkalender: acht Festtage, drei Ligen', () => {
     for (const f of [1, 2, 3].flatMap((j) => festtageImJahr(j))) {
       expect(f.artklassen).toEqual(f.klasse === 'art' ? ARTKLASSEN : []);
       for (const liga of ['dorf', 'regional', 'koeniglich'] as const) {
-        for (const art of SLICE_ARTEN) {
+        for (const art of SPIEL_ARTEN) {
           const v = artklasse(f, liga, art);
           if (f.klasse === 'offen') expect(v).toBeNull();
           else expect(v).toMatchObject({ klasse: art, liga, disziplin: 'schau', id: `${f.id}-${liga}-schau-${art}` });
@@ -109,7 +109,7 @@ describe('Saisonkalender: acht Festtage, drei Ligen', () => {
   it('jeder reinrassige Drache hat an jedem Festtag eine Schau (Klasse seiner Art, Feld seiner Art); Mischlinge nur in der offenen Klasse', () => {
     let s: Spielstand = leeresGestuet(5);
     const ids: Record<string, string> = {};
-    for (const art of SLICE_ARTEN) {
+    for (const art of SPIEL_ARTEN) {
       const r = fuegeTierHinzu(s, { art, geschlecht: 'weiblich' });
       s = r.stand;
       ids[art] = r.id;
@@ -118,13 +118,13 @@ describe('Saisonkalender: acht Festtage, drei Ligen', () => {
     s = aendereDrache(misch.stand, misch.id, { artanteile: { funkendrache: 0.5, glutdrache: 0.5 } });
     for (const f of [1, 2].flatMap((j) => festtageImJahr(j))) {
       const t = { ...s, woche: f.woche };
-      for (const art of SLICE_ARTEN) {
+      for (const art of SPIEL_ARTEN) {
         const v = veranstaltungFuer(t, f.id, 'dorf', 'schau', ids[art]!)!;
         expect(v.klasse).toBe(f.klasse === 'art' ? art : 'offen');
         expect(pruefeStart(t, v.id, ids[art]!)).toBeNull();
         if (f.klasse === 'art') {
           expect(gegnerfeld(t.zufall.seed, v).every((g) => g.art === art)).toBe(true);
-          const fremd = SLICE_ARTEN.find((a) => a !== art)!;
+          const fremd = SPIEL_ARTEN.find((a) => a !== art)!;
           expect(pruefeStart(t, artklasse(f, 'dorf', fremd)!.id, ids[art]!)).toMatch(/startet in der Artklasse/);
         }
       }
@@ -164,14 +164,14 @@ describe('Saisonkalender: acht Festtage, drei Ligen', () => {
     expect(naechsterFesttag(2).wocheImJahr).toBe(5);
     expect(naechsterFesttag(23)).toMatchObject({ jahr: 2, wocheImJahr: 2 });
     expect(festtagVorschau({ ...s, woche: 22 }, 3).map((f) => f.id)).toEqual(['J1-W23', 'J2-W2', 'J2-W5']);
-    // Woche 1–6: Frühlingsfest (Artklassen, 12) und Blütenfest (offene Klasse, 6).
-    expect(kalenderVorschau(s, 6)).toHaveLength(18);
+    // Woche 1–6: Frühlingsfest (je Liga ein Rennen und je spielbarer Art eine Schau) und Blütenfest (offene Klasse, 6).
+    expect(kalenderVorschau(s, 6)).toHaveLength(3 * (1 + SPIEL_ARTEN.length) + 6);
     const brett = anschlagbrett(s);
     expect(brett.heute).toBe(false);
     expect(brett.festtag.id).toBe('J1-W2');
-    expect(brett.eintraege).toHaveLength(12);
-    // Ruf 10: Nur die Dorfliga ist offen (drei Artklassen und das Rennen).
-    expect(brett.eintraege.filter((e) => e.zugang === null).map((e) => e.veranstaltung.liga)).toEqual(['dorf', 'dorf', 'dorf', 'dorf']);
+    expect(brett.eintraege).toHaveLength(3 * (1 + SPIEL_ARTEN.length));
+    // Ruf 10: Nur die Dorfliga ist offen (je Art eine Artklasse und das Rennen).
+    expect(brett.eintraege.filter((e) => e.zugang === null).map((e) => e.veranstaltung.liga)).toEqual(Array(1 + SPIEL_ARTEN.length).fill('dorf'));
     expect(brett.eintraege.every((e) => e.rufHinweis === null)).toBe(true);
     expect(anschlagbrett({ ...s, gestuet: { ...s.gestuet, ruf: 30 } }).eintraege.find((e) => e.veranstaltung.liga === 'dorf')!.rufHinweis)
       .toMatch(/Dorfliga .*keinen Ruf mehr/);
@@ -189,7 +189,7 @@ describe('Idealstandard (ADR 0011)', () => {
   };
 
   it('Wildtiere erreichen etwa 50 / 56 / 64 % Standardtreue (5 % / Median / 95 %), je Art', () => {
-    for (const art of SLICE_ARTEN) {
+    for (const art of SPIEL_ARTEN) {
       // Große Stichprobe mit festem Seed: die Quantile liegen auf ± 3 Punkte am Ziel.
       const treue = wildtiere(art, 1500, 4711).map((a) => standardtreue(a, art));
       expect(Math.abs(quantil(treue, 0.05) - 50), `${art} 5 %`).toBeLessThanOrEqual(3);
@@ -201,7 +201,7 @@ describe('Idealstandard (ADR 0011)', () => {
   });
 
   it('eine durchgezüchtete Linie erreicht fast 100 %; das typische Aussehen der Art ist kein Ideal', () => {
-    for (const art of SLICE_ARTEN) {
+    for (const art of SPIEL_ARTEN) {
       const st = rassestandard(art);
       expect(standardtreue(st.ideal, art)).toBe(100);
       expect(standardtreue(st.ideal, 'offen')).toBe(100);
@@ -216,15 +216,17 @@ describe('Idealstandard (ADR 0011)', () => {
     }
   });
 
-  it('sieben Zuchtziele je Art, zwei bis drei davon rezessiv, die übrigen bei Mischerbigen sichtbar; die Arten bleiben erkennbar', () => {
-    for (const art of SLICE_ARTEN) {
+  it('sieben Zuchtziele je Art, eins bis drei davon rezessiv, die übrigen bei Mischerbigen sichtbar; die Arten bleiben erkennbar', () => {
+    for (const art of SPIEL_ARTEN) {
       const st = rassestandard(art);
       expect(st.idealstandard).toBe(true);
       expect(st.name).toMatch(/^Standard /);
       const ziele = st.merkmale.filter((m) => m.zuchtziel);
       expect(ziele).toHaveLength(7);
+      // Beim Lindwurm ist nur der glatte Rücken rezessiv: Sein Wildtyp steht an Schwanz und Muster in der
+      // Dominanzreihe ganz unten (ADR 0017).
       const rezessiv = ziele.filter((m) => m.erbgang === 'rezessiv').length;
-      expect(rezessiv).toBeGreaterThanOrEqual(2);
+      expect(rezessiv).toBeGreaterThanOrEqual(1);
       expect(rezessiv).toBeLessThanOrEqual(3);
       for (const m of st.merkmale) {
         expect(m.name.length).toBeGreaterThan(2);
@@ -235,13 +237,13 @@ describe('Idealstandard (ADR 0011)', () => {
       expect(st.ideal.hornTyp).toBe(REFERENZ_AUSSEHEN[art].hornTyp);
       expect(st.ideal.kopfTyp).toBe(REFERENZ_AUSSEHEN[art].kopfTyp);
       // Das Ideal einer Art erfüllt den Standard einer anderen nur schlecht.
-      for (const andere of SLICE_ARTEN.filter((x) => x !== art)) expect(standardtreue(st.ideal, andere)).toBeLessThan(55);
+      for (const andere of SPIEL_ARTEN.filter((x) => x !== art)) expect(standardtreue(st.ideal, andere)).toBeLessThan(55);
     }
     expect(rassestandard('funkendrache').merkmale.find((m) => m.merkmal === 'farbton')).toMatchObject({ name: 'Grundton', ideal: 'Bernstein', erbgang: 'intermediaer' });
   });
 
   it('Ideal-Allele sind im Wildbestand nur mäßig häufig: Ein Gründerpaar trägt praktisch nie alle', () => {
-    for (const art of SLICE_ARTEN) {
+    for (const art of SPIEL_ARTEN) {
       const z = erzeugeZufall(21);
       let alle = 0;
       for (let i = 0; i < 300; i++) {
@@ -279,7 +281,7 @@ describe('Idealstandard (ADR 0011)', () => {
     const albino = standardvergleich(aendereDrache(s, d.id, { genom: setzeGenotyp(d.genom, 'ALB', ['a', 'a']) }), d.id);
     expect(albino.merkmale.find((m) => m.merkmal === 'farbton')).toMatchObject({ wert: 'weiß (ohne Farbe)', treffer: 0 });
     // Auch ohne eigenen Drachen (Zuchtbuch, Händler): der Idealdrache erfüllt alle Zuchtziele.
-    for (const art of SLICE_ARTEN) expect(vergleicheAussehen(rassestandard(art).ideal, art)).toMatchObject({ art, standardtreue: 100, erfuellt: 7, zuchtziele: 7 });
+    for (const art of SPIEL_ARTEN) expect(vergleicheAussehen(rassestandard(art).ideal, art)).toMatchObject({ art, standardtreue: 100, erfuellt: 7, zuchtziele: 7 });
   });
 });
 
@@ -383,8 +385,7 @@ describe('Starts und Nennungen je Festtag', () => {
     expect(pruefeStart({ ...s, gestuet: { ...s.gestuet, ruf: 59 } }, koeniglich.id, ids[0]!)).toMatch(/Ruf 60/);
     expect(pruefeStart({ ...s, gestuet: { ...s.gestuet, ruf: 60 } }, koeniglich.id, ids[0]!)).toBeNull();
     // Woche 1 (Frühlingsfest): Artklasse Funkendrache – Wyvern nur in der offenen Klasse.
-    const artklasse = veranstaltungenInWoche(s.woche).find((x) => x.disziplin === 'schau' && x.liga === 'dorf')!;
-    expect(artklasse.klasse).toBe('funkendrache');
+    const artklasse = veranstaltungenInWoche(s.woche).find((x) => x.disziplin === 'schau' && x.liga === 'dorf' && x.klasse === 'funkendrache')!;
     expect(pruefeStart(s, artklasse.id, ids[0]!)).toMatch(/Artklasse/);
   });
 
@@ -624,7 +625,7 @@ describe('NPC-Felder (Rivalen-Gestüte, aus dem Standard abgeleitet)', () => {
       const [eMin, eMax] = NPC_FELD[v.liga].erfahrung;
       for (const g of feld) {
         if (v.disziplin === 'schau' && v.klasse !== 'offen') expect(g.art).toBe(v.klasse);
-        else expect(SLICE_ARTEN).toContain(g.art);
+        else expect(SPIEL_ARTEN).toContain(g.art);
         expect(g.erfahrung).toBeGreaterThanOrEqual(eMin);
         expect(g.erfahrung).toBeLessThanOrEqual(eMax);
         expect(['vertraut', 'verbunden', 'seelenband']).toContain(g.bindungsstufe);
@@ -707,7 +708,7 @@ describe('NPC-Felder (Rivalen-Gestüte, aus dem Standard abgeleitet)', () => {
 
   it('die Rennwerte passen zum Genetik-Katalog (gut gehaltene, erzeugte Tiere)', () => {
     const z = erzeugeZufall(77);
-    for (const art of SLICE_ARTEN) {
+    for (const art of SPIEL_ARTEN) {
       const tiere = Array.from({ length: 80 }, (_, i) => erzeugeWildDrache(art, z, { id: `K${i}`, name: 'K', woche: 100, alter: 40, herkunft: 'markt', bindung: 30, trainiert: 0.25 }));
       const mittel = (f: (d: Drache) => number) => tiere.reduce((x, d) => x + f(d), 0) / tiere.length;
       const tabelle = NPC_ARTWERTE[art]!;
@@ -753,8 +754,7 @@ describe('NPC-Felder (Rivalen-Gestüte, aus dem Standard abgeleitet)', () => {
     let alle = 0;
     for (let seed = 1; seed <= 30; seed++) {
       const t = gemessen({ ...neuesSpiel(seed), woche: 1 });
-      const v = veranstaltungenInWoche(1).find((x) => x.disziplin === 'schau' && x.liga === 'dorf')!;
-      expect(v.klasse).toBe('funkendrache');
+      const v = veranstaltungenInWoche(1).find((x) => x.disziplin === 'schau' && x.liga === 'dorf' && x.klasse === 'funkendrache')!;
       for (const d of stallDrachen(t)) {
         const a = startaussicht(t, v.id, d.id).zahlen!;
         alle++;

@@ -17,6 +17,9 @@ export {
   type StandardMerkmal, type StandardMerkmalDef, type IdealstandardDef,
 } from './daten/standard.ts';
 export {
+  SPIEL_ARTEN, SPIEL_ART, VERBREITETE_ARTEN, SELTENE_ARTEN, istSpielArt, type SpielArt, type SpielArtDef, type Verbreitung,
+} from './daten/arten.ts';
+export {
   BINDUNG, BINDUNGSSTUFEN, STIMMUNG, STIMMUNGEN, SCHWERPUNKTE_JE_JAHRESZEIT, TAETIGKEITEN, ZUWENDUNG, COACH_TRAINING_JE_SKILL,
   EIGENHEITEN, EIGENHEIT_WIRKUNG, BESCHAEFTIGUNGEN, ERFAHRUNG, LEBEN, VORLIEBEN_ERBGANG, VORLIEBEN_PRAEGUNG,
   type BindungsstufeDef, type StimmungDef, type TaetigkeitDef, type EigenheitDef,
@@ -76,7 +79,7 @@ export {
 } from './verpaarung.ts';
 export {
   deckkatalog, deckgebuehr, deckruedenDerSaison, deckruedAusKatalog, istDeckrued, mitPartner, partnerArt, partnerGebuehr,
-  pruefePartner, rueckdeckungenImJahr, deckruedGenutzt, saisonVon, type DeckruedInfo, type PartnerArt,
+  pruefePartner, rueckdeckungenImJahr, deckruedGenutzt, deckruedZugaenglich, saisonVon, type DeckruedInfo, type PartnerArt,
 } from './deckdienst.ts';
 export {
   gibEiAb, eierBeiHaltern, halterDef, waehleHalter, nachzuchtBeiHaltern, vermittleDrache, pruefeVermittlung,
@@ -114,7 +117,8 @@ export {
   festtagVorschau, artklasse, type Veranstaltung, type Festtag,
 } from './festtage.ts';
 export {
-  rassestandard, standardtreue, standardvergleich, vergleicheAussehen, idealPhaenotyp, SLICE_ARTEN, ERBGANG_NAMEN, type Rassestandard,
+  rassestandard, standardtreue, standardvergleich, vergleicheAussehen, idealPhaenotyp, idealstandardVon, standardArtVon, SLICE_ARTEN,
+  ERBGANG_NAMEN, type Rassestandard,
   type StandardEintrag, type Standardvergleich, type MerkmalVergleich, type Erbgang,
 } from './standard.ts';
 export {
@@ -144,7 +148,7 @@ export {
 } from './gestuet.ts';
 export {
   sichtbareInfo, zuchtnotizbuch, bekannteGenotypen, prognose, fuenfStufen, NOTIZBUCH_LOCI, PROGNOSE_LOCI, hatGeraet,
-  wissenschaftlerStufe, bekannteGeraete, genGeraete, phaenotypLabel,
+  wissenschaftlerStufe, bekannteGeraete, genGeraete, phaenotypLabel, verdecktIm,
   type SichtbareInfo, type WertAnzeige, type TraegerAnzeige, type BekannterGenotyp, type Prognose, type LocusPrognose,
   type Verweis, type BindungsAnzeige, type EigenheitAnzeige,
 } from './wissen.ts';

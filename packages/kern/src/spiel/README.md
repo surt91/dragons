@@ -13,6 +13,14 @@ Reine, deterministische Logik ohne DOM. Alles wird über `@drachen/kern` exporti
 - **Der Spieler sieht nicht alles:** Für Anzeigen immer `sichtbareInfo` (Drachen), `eiInfo`/`bruthausInfo` (Eier), `zuchtbuch` (Linie), `deckkatalog` (Deckrüden), `schlupfbriefInfo`, `farbschlagFortschritt` und `nachwuchsVorschau` verwenden, nicht die Rohdaten in `stand.drachen`, `stand.eier` bzw. `stand.zucht`. Eigenheiten, Vorlieben, Gene und Geschlecht im Ei sind verborgen, bis sie aufgedeckt sind.
 - IDs: Drachen und Eier `D17` (ein Ei behält beim Schlupf seine ID, auch beim Halter), Deckrüden des Katalogs `K1F2` (Jahr, Jahreszeit F/S/H/W, Nummer), Starts `S…`, Pläne `P…`, Briefe `B<woche>-<n>`, Festtage `J1-W2` (Jahr, Woche im Jahr), Veranstaltungen `J1-W2-dorf-schau` (Festtag, Liga, Disziplin; Artklassen mit `-<art>`), Farbschläge `F1`.
 
+## Spielbare Arten (ADR 0017)
+
+Genau eine Liste: `SPIEL_ARTEN` (`daten/arten.ts`, Typ `SpielArt`), dazu `SPIEL_ART[art].verbreitung`. Jede Tabelle je Art im Spiel ist ein vollständiges `Record<SpielArt, …>` (`IDEALSTANDARD`, `NPC_ARTWERTE`, `NPC_FELD[liga].rennArten`, Artklassen); fehlt ein Eintrag, meldet es der Compiler. Der Genetik-Katalog (`ARTEN`, `ArtId`) kennt weitere Arten; `istSpielArt(art)` ist die Grenze, `idealstandardVon(art)` und `standardArtVon(artanteile)` liefern `null` außerhalb des Spiels. `SLICE_ARTEN` ist nur noch ein alter Name für die App.
+
+- **Verbreitete Arten** (`VERBREITETE_ARTEN`, Reihenfolge = Reihenfolge der Zufallsauswahl, nicht umstellen): gemischtes Händlerangebot, Deckkatalog, Lieblingsarten der Rivalen, offene Klasse der NPCs.
+- **Seltene Arten** (`SELTENE_ARTEN`, mit `abRuf`): Ab diesem Ruf bringt der Händler bei jeder Auffrischung **zusätzlich** ein Tier der Art (eigener fester Zufallsstrom je Woche, vor dem Tier der namhaften Zucht), und der Deckkatalog führt je Jahreszeit **zusätzlich** einen Rüden der Art aus ihrer Heimat (`deckruedZugaenglich`). Das übrige Angebot bleibt dasselbe.
+- Jede spielbare Art hat ihre Artklasse (`ARTKLASSEN` = `SPIEL_ARTEN`).
+
 ## Spielstart, Zeit, Speichern
 
 | Funktion | Zweck |
@@ -243,7 +251,7 @@ Mit der Schierlampe zeigt **jedes vorhandene Gerät, das Gene oder Anlagen liest
 | Feld | Inhalt |
 |---|---|
 | `geraete` | Geräte, die gerade ins Ei schauen (ohne Schierlampe leer) |
-| `gene: EiGenbefund[]` | je Locus von Pigmentprisma (`PIGMENT_LOCI`), Musterlinse (`MUSTER_LOCI`) und Skelettspiegel (`SKELETT_LOCI`): `{ locus, name, allele, alleleNamen, auspraegung, geraet }` – `auspraegung` in Worten („zwischen Bernstein und Zitrin“, „Flecken“) |
+| `gene: EiGenbefund[]` | je Locus von Pigmentprisma (`PIGMENT_LOCI`), Musterlinse (`MUSTER_LOCI`) und Skelettspiegel (`SKELETT_LOCI`): `{ locus, name, allele, alleleNamen, auspraegung, geraet }` – `auspraegung` in Worten („zwischen Bernstein und Zitrin“, „Flecken“, „Stummelflügel“); durch Epistasie verdeckte Gene als „verdeckt: Segelflügel“ (`verdecktIm(genom, locus)`, z. B. die Flügelform eines Lindwurms) |
 | `potenzial` | Potenzial der Leistungsattribute (0–100), nur mit **Knochenleuchte** |
 | `erbkrankheiten` | `'frei' \| 'traeger' \| 'krank'` je Erbkrankheit, nur mit Blutprobenkasten |
 | `zuchtziele: EiZuchtziel[]` | Zuchtziele des Standards der Art (aus den Eltern): `{ merkmal, name, locus, ideal, idealName, kopien }`, `kopien` 0–2 oder `null` (unbekannt) – zum Vergleichen zweier Eier; leer bei Mischlingen |
@@ -290,7 +298,7 @@ Eine begrenzte Zahl eingetragener Halter-Tiere aus eigener Zucht (`stand.zucht.z
 Das Gelege liegt immer zu Hause; die Deckgebühr ist nur bei einem Gelege fällig (`stand.zucht.deckakte`).
 
 - **Rückdeckung** (`RUECKDECKUNG`: Zahl je Spieljahr für das ganze Gestüt, Gebühr): eingetragene, zuchtreife Männchen bei Haltern decken ein eigenes Weibchen (`rueckdeckungenImJahr`).
-- **Deckkatalog des Verbands** (`DECKKATALOG`): je Jahreszeit einige Rüden aus den Arten des Slice, fest aus dem Weltsamen (ohne den Zufallszustand zu verbrauchen), aus den Rivalen-Gestüten, mit Ideal-Allelen ihrer Art. Deckgebühr nach Güte. **Ein Gelege je Rüde und Jahreszeit** (`deckruedGenutzt`). Nach dem ersten Gelege steht der Rüde als fremdes Tier (`status: 'fremd'`, `deckkatalog`) in Spielstand und Stammbaum.
+- **Deckkatalog des Verbands** (`DECKKATALOG`): je Jahreszeit einige Rüden aus den verbreiteten Arten, fest aus dem Weltsamen (ohne den Zufallszustand zu verbrauchen), aus den Rivalen-Gestüten, mit Ideal-Allelen ihrer Art; dazu je seltener Art ein Rüde, den `deckkatalog` und `pruefePartner` erst ab ihrem Ruf zeigen bzw. zulassen. Deckgebühr nach Güte. **Ein Gelege je Rüde und Jahreszeit** (`deckruedGenutzt`). Nach dem ersten Gelege steht der Rüde als fremdes Tier (`status: 'fremd'`, `deckkatalog`) in Spielstand und Stammbaum.
 
 | Funktion | Zweck |
 |---|---|
@@ -366,7 +374,7 @@ Intermediäre Zuchtziele sind bei Mischerbigen halb sichtbar, rezessive nur rein
 | `rassestandard(art)` | **Standardtafel**: `{ art, name, ideal: Aussehen, idealstandard, merkmale: StandardEintrag[] }`. `ideal` ist das Aussehen des Idealdrachen (typischer Vertreter, Ideal-Allele reinerbig) zum Zeichnen; je Merkmal `{ merkmal, name, gewicht, zuchtziel, ideal (Text, z. B. „Bernstein“), erbgang: 'dominant' \| 'intermediaer' \| 'rezessiv' \| null }` (`ERBGANG_NAMEN`) |
 | `standardvergleich(stand, drachenId, art?)` | eigener Drache im Vergleich, je Merkmal `{ …StandardEintrag, wert (Text), treffer 0–1, stufe: 'erfuellt' \| 'nah' \| 'abweichend' }`, dazu `standardtreue`, `erfuellt` / `zuchtziele`. **Nur das Aussehen zählt** – ein verdeckter Träger sieht aus wie ein Nicht-Träger. Ohne `art`: Hauptart, bei Mischlingen der best passende Standard |
 | `vergleicheAussehen(aussehen, art)` | derselbe Vergleich für ein beliebiges Aussehen (Händlerangebot, Zuchtbuch) |
-| `standardtreue(aussehen, klasse)` | 0–100; offene Klasse: bester Standard der Slice-Arten (`SLICE_ARTEN`) |
+| `standardtreue(aussehen, klasse)` | 0–100; offene Klasse: bester Standard der spielbaren Arten (`SPIEL_ARTEN`) |
 | `idealPhaenotyp(art)`, `schauIdealwert(art)` | Phänotyp des Idealdrachen; sein Schau-Basiswert (Grundlage der NPC-Felder) |
 
 ## Wettbewerbe (ADR 0002, 0011, 0013, 0014)
@@ -526,7 +534,7 @@ Stellwerte: `MARKT`, `RUF`, `GERAETE`, `PERSONAL_KANDIDATEN`, `COACH`, `KOSTEN` 
 | **Deckkatalog** (Verbandshaus) | `deckkatalog(stand)` (Aussehen, Zertifikate, Gebühr, genutzt), `verpaarungsvorschau(stand, w, rüde)`, `prognose` / `nachwuchsVorschau` (mit Abakus), Knopf `verpaareDrachen` / `pruefeVerpaarung`; Rückdecker aus `zuchtbuch(stand)` (`rueckdecker`), `rueckdeckungenImJahr` |
 | **Farbschlag** (Standardtafel, Verbandshaus) | `farbschlagFortschritt(stand)`, `anerkannteFarbschlaege(stand, art)`, Knopf `meldeFarbschlagAn` / `pruefeFarbschlag` (Name vom Spieler) |
 | **Anschlagbrett** | `anschlagbrett(stand)` (Festtag, Veranstaltungen je Liga, Zugang nach Ruf, eigene Nennungen), je Drache und Veranstaltung `startaussicht` (Einschätzung, Gegner mit letzter Begegnung, mit Messstand die Zahlen), `nennungen` / `pruefeSelbstFuehren` für „Wen führe ich selbst?“, Vorschau `festtagVorschau(stand)` |
-| **Standardtafel** (Verbandshaus, Kontor) | `rassestandard(art)` (Idealdrache als `Aussehen` zum Zeichnen, Merkmale mit Anzeigenamen und Erbgang), `standardvergleich(stand, drachenId)` (eigener Drache je Merkmal), `SLICE_ARTEN` |
+| **Standardtafel** (Verbandshaus, Kontor) | `rassestandard(art)` (Idealdrache als `Aussehen` zum Zeichnen, Merkmale mit Anzeigenamen und Erbgang), `standardvergleich(stand, drachenId)` (eigener Drache je Merkmal), `SPIEL_ARTEN` |
 | Ahnengalerie | `ahnengalerie(stand)`, `sichtbareInfo(stand, drachenId)` |
 | **Halt** (nach „Weiter“) | `haltInfo(stand)` (Art, Text, `ort`, IDs, `erledigt`), `WeiterErgebnis.bericht` (Zeitraum), Brief `bericht.briefId`; offene Entscheidungen `offeneEntscheidungen(stand)` |
 | **Jahreszeit-Plan** | `zuwendungsplan(stand)` (Plätze, Hinweise, je Drache, besondere Tage), Knöpfe `setzeSchwerpunkt` / `pruefeSchwerpunkt`, `setzeZuwendung` / `pruefeZuwendung`, `bestaetigeZuwendung`; Auswahl je Drache `moeglicheZuwendung` |

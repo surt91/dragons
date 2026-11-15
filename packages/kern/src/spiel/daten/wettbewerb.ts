@@ -2,7 +2,7 @@
  * Wettbewerbe: Schau und Rennen mit Leistungskorridor (wettbewerbe.md, ADR 0002), drei Ligen (ADR 0011),
  * Festtage und Jahreswertung (ADR 0013), ein selbst geführter Start je Festtag (ADR 0014).
  */
-import type { ArtId } from '../../daten/referenz-aussehen.ts';
+import { SPIEL_ARTEN, type SpielArt } from './arten.ts';
 import type { Bindungsstufe, Disziplin, Leistungsattribut, Liga, Streckenprofil } from '../typen.ts';
 
 /**
@@ -63,10 +63,11 @@ export interface NpcArtwerte {
  * passt. Wyvern sind die schnellsten. Die Schau-Stärke steht nicht hier: Sie folgt aus dem Idealstandard
  * (`NPC_FELD[liga].schau`).
  */
-export const NPC_ARTWERTE: Readonly<Partial<Record<ArtId, NpcArtwerte>>> = {
+export const NPC_ARTWERTE: Readonly<Record<SpielArt, NpcArtwerte>> = {
   glutdrache: { rennen: { geschwindigkeit: 22, wendigkeit: 19, ausdauer: 36, masse: 50 } },
   wyvern: { rennen: { geschwindigkeit: 52, wendigkeit: 55, ausdauer: 46, masse: 23 } },
   funkendrache: { rennen: { geschwindigkeit: 36, wendigkeit: 49, ausdauer: 35, masse: 19 } },
+  lindwurm: { rennen: { geschwindigkeit: 34, wendigkeit: 17, ausdauer: 30, masse: 51 } },
 };
 
 /**
@@ -89,8 +90,11 @@ export interface NpcFeldDef {
   readonly skill: readonly [number, number];
   /** Anteile der Bindungsstufen – Bindungsboni gibt es auch bei NPCs, aber nur gelegentlich. */
   readonly bindung: Readonly<Partial<Record<Bindungsstufe, number>>>;
-  /** Arten im Rennen (Gewichte): Dorfrennen sind gemischt, höhere Ligen locken Rennspezialisten an. */
-  readonly rennArten: Readonly<Partial<Record<ArtId, number>>>;
+  /**
+   * Arten im Rennen (Gewichte): Dorfrennen sind gemischt, höhere Ligen locken Rennspezialisten an. Lindwürmer
+   * fliegen nicht; in ein Flugrennen schickt sie kein Rivale.
+   */
+  readonly rennArten: Readonly<Record<SpielArt, number>>;
 }
 
 /**
@@ -107,7 +111,7 @@ export const NPC_FELD: Readonly<Record<Liga, NpcFeldDef>> = {
     erfahrung: [0, 40],
     skill: [0, 4],
     bindung: { vertraut: 0.75, verbunden: 0.2, seelenband: 0.05 },
-    rennArten: { glutdrache: 1, wyvern: 1, funkendrache: 1 },
+    rennArten: { glutdrache: 1, wyvern: 1, funkendrache: 1, lindwurm: 0 },
   },
   regional: {
     schau: { mittel: 0.75, streuung: 0.03 },
@@ -115,7 +119,7 @@ export const NPC_FELD: Readonly<Record<Liga, NpcFeldDef>> = {
     erfahrung: [30, 80],
     skill: [2, 7],
     bindung: { vertraut: 0.45, verbunden: 0.4, seelenband: 0.15 },
-    rennArten: { glutdrache: 0.5, wyvern: 3, funkendrache: 1 },
+    rennArten: { glutdrache: 0.5, wyvern: 3, funkendrache: 1, lindwurm: 0 },
   },
   koeniglich: {
     schau: { mittel: 0.86, streuung: 0.025 },
@@ -123,7 +127,7 @@ export const NPC_FELD: Readonly<Record<Liga, NpcFeldDef>> = {
     erfahrung: [50, 100],
     skill: [4, 9],
     bindung: { vertraut: 0.3, verbunden: 0.45, seelenband: 0.25 },
-    rennArten: { glutdrache: 0.3, wyvern: 4, funkendrache: 1 },
+    rennArten: { glutdrache: 0.3, wyvern: 4, funkendrache: 1, lindwurm: 0 },
   },
 };
 /** Offene Schauklasse: Aufschlag auf das Niveau der NPCs (Schau-Spezialisten). */
@@ -222,10 +226,10 @@ export const FESTTAGE: readonly FesttagDef[] = [
 ];
 
 /**
- * Artklassen an einem Artklassen-Festtag: je Art eine Schau mit einem Feld dieser Art. So hat jeder reinrassige Drache
- * an jedem Festtag eine Schau (Mischlinge starten in der offenen Klasse).
+ * Artklassen an einem Artklassen-Festtag: je spielbarer Art eine Schau mit einem Feld dieser Art. So hat jeder
+ * reinrassige Drache an jedem Festtag eine Schau (Mischlinge starten in der offenen Klasse).
  */
-export const ARTKLASSEN: readonly ArtId[] = ['funkendrache', 'glutdrache', 'wyvern'];
+export const ARTKLASSEN: readonly SpielArt[] = SPIEL_ARTEN;
 
 /** Meisterschaft: höheres Preisgeld, der Sieger trägt den Meistertitel seiner Liga und Disziplin. */
 export const MEISTERSCHAFT = { preisgeldFaktor: 1.5 } as const;
@@ -269,7 +273,7 @@ export const JAHRESWERTUNG = {
 export interface RivaleDef {
   readonly name: string;
   /** Lieblingsart: In der offenen Klasse und im Rennen schickt das Gestüt sie mit `RIVALE_SCHWERPUNKT`. */
-  readonly schwerpunkt: ArtId;
+  readonly schwerpunkt: SpielArt;
   /** Zuschlag auf die Stärke seiner Tiere (0,02 = +2 %): Manche Gestüte sind beständig stärker. */
   readonly staerke: number;
 }

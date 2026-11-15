@@ -97,9 +97,9 @@ describe('Neues Spiel', () => {
     expect(() => pflegeBrut(s, 'D3')).not.toThrow();
     const spaeter = tiefFrieren(wochen(neuesSpiel(3), 12));
     expect(() => verpaareDrachen(spaeter, 'D1', 'D2')).not.toThrow();
-    const schau = veranstaltungenInWoche(1);
+    const schau = veranstaltungenInWoche(1).find((x) => x.disziplin === 'schau' && x.klasse === 'funkendrache');
     const s1 = tiefFrieren(beendeWoche(s).stand);
-    if (schau[0]) expect(() => bereiteStartVor(s1, schau[0]!.id, 'D1')).not.toThrow();
+    if (schau) expect(() => bereiteStartVor(s1, schau.id, 'D1')).not.toThrow();
   });
 
   it('führt den Zustand des Zufallsgenerators mit', () => {

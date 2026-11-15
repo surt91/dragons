@@ -43,7 +43,8 @@ import { ABSENDER, schreibeBrief } from './post.ts';
 import { technikWirkung, vorbereitungsFaktor } from './besondere-tage.ts';
 import { schreibeBindungsmomente } from './bindungsmomente.ts';
 import { TECHNIK } from './daten/zuwendung.ts';
-import { SLICE_ARTEN, idealPhaenotyp, standardtreue } from './standard.ts';
+import { idealPhaenotyp, standardtreue } from './standard.ts';
+import { type SpielArt, VERBREITETE_ARTEN } from './daten/arten.ts';
 import {
   type Begegnung, type Bindungsstufe, type Brief, type Disziplin, type Drache, type EigenheitId, type Fuehrung, type Gegner, type Korridor,
   type Liga, type Personal, type Platzierung, type Spielstand, Spielfehler, type Start, type StartErgebnis, type Stimmung,
@@ -261,19 +262,19 @@ function gewichtet<T extends string>(zufall: Zufall, gewichte: Readonly<Partial<
 
 /**
  * Art eines NPC: in einer Artklasse die Art der Klasse; sonst schickt das Gestüt oft seine Lieblingsart,
- * in der offenen Klasse sonst eine beliebige Slice-Art, im Rennen nach Liga.
+ * in der offenen Klasse sonst eine der verbreiteten Arten, im Rennen nach Liga.
  */
-function npcArt(v: Veranstaltung, rivale: RivaleDef, zufall: Zufall): ArtId {
+function npcArt(v: Veranstaltung, rivale: RivaleDef, zufall: Zufall): SpielArt {
   if (v.disziplin === 'schau' && v.klasse && v.klasse !== 'offen') return v.klasse;
   if (zufall.chance(RIVALE_SCHWERPUNKT)) return rivale.schwerpunkt;
-  if (v.disziplin === 'schau') return zufall.auswahl(SLICE_ARTEN);
+  if (v.disziplin === 'schau') return zufall.auswahl(VERBREITETE_ARTEN);
   return gewichtet(zufall, NPC_FELD[v.liga].rennArten);
 }
 
 /** Grundwert eines NPC ohne Erfahrung: Schau aus dem Idealwert der Art, Rennen aus den Rennwerten der Art. */
-function npcGrundwert(art: ArtId, v: Veranstaltung): number {
+function npcGrundwert(art: SpielArt, v: Veranstaltung): number {
   if (v.disziplin === 'schau') return schauIdealwert(art);
-  return rennwert((NPC_ARTWERTE[art] ?? NPC_ARTWERTE.funkendrache!).rennen, v.strecke ?? 'sprint');
+  return rennwert(NPC_ARTWERTE[art].rennen, v.strecke ?? 'sprint');
 }
 
 /** Mischt eine Liste mit festem Zufall (Fisher-Yates). */

@@ -19,7 +19,7 @@
  */
 import {
   type ArtId, type Aussehen, type Drache, type Ei, type Festtag, type GeraetId, type Halt, type Liga, type Schwerpunkt,
-  type Spielstand, type Startaussicht, GERAETE, IDEALSTANDARD, LIGEN, PERSONAL_KANDIDATEN, STANDARD_MERKMALE, TECHNIKEN,
+  type Spielstand, type Startaussicht, GERAETE, idealstandardVon, LIGEN, PERSONAL_KANDIDATEN, STANDARD_MERKMALE, TECHNIKEN,
   alterInWochen, angebotsInfo, artBezeichnung, ausbauPreis, ausflugsziele, aussehenVon, baueAus, behalteJungtier,
   beginneAusflug, bekannteGenotypen, benenneDrache, bereiteSchauVor, bereiteStartVor, besondereTage, bestaetigeZuwendung,
   bruteAus, deckkatalog, eiAussehen, eiInfo, eigeneDrachen, entlassePersonal, erzeugeZufall, farbschlagFortschritt,
@@ -101,7 +101,7 @@ const RUFNAMEN = [
 
 /** Sichtbare Treffer je Standardmerkmal (mit Locus des Zuchtziels) für ein Aussehen. */
 function trefferJeMerkmal(aussehen: Aussehen, art: ArtId): { gewicht: number; treffer: number; locus: string | null }[] {
-  const ideal = IDEALSTANDARD[art]?.ideal ?? {};
+  const ideal = idealstandardVon(art)?.ideal ?? {};
   return vergleicheAussehen(aussehen, art).merkmale.map((m) => {
     const locus = STANDARD_MERKMALE[m.merkmal].locus ?? null;
     return { gewicht: m.gewicht, treffer: m.treffer, locus: m.zuchtziel && locus !== null && ideal[locus] !== undefined ? locus : null };
@@ -110,7 +110,7 @@ function trefferJeMerkmal(aussehen: Aussehen, art: ArtId): { gewicht: number; tr
 
 /** Bekannte Kopien des Ideal-Allels je Zuchtziel-Locus (Geräte, Befund, Zertifikate, Notizbuch); `null` = unbekannt. */
 function bekannteIdealKopien(s: Spielstand, id: string, art: ArtId, notizbuch: Notizbuch): Record<string, number | null> {
-  const ideal = IDEALSTANDARD[art]?.ideal ?? {};
+  const ideal = idealstandardVon(art)?.ideal ?? {};
   const gene = s.drachen[id] ? bekannteGenotypen(s, id, notizbuch) : {};
   const ergebnis: Record<string, number | null> = {};
   for (const [locus, allel] of Object.entries(ideal)) {
@@ -122,7 +122,7 @@ function bekannteIdealKopien(s: Spielstand, id: string, art: ArtId, notizbuch: N
 
 /** Zertifikate eines Deckrüden als bekannte Kopien des Ideal-Allels (reinerbig = 2, anderes Allel = 0). */
 function zertifikatKopien(zertifikate: Drache['zertifikate'], art: ArtId): Record<string, number | null> {
-  const ideal = IDEALSTANDARD[art]?.ideal ?? {};
+  const ideal = idealstandardVon(art)?.ideal ?? {};
   const ergebnis: Record<string, number | null> = {};
   for (const z of zertifikate) if (z.typ === 'reinerbig' && ideal[z.locus] !== undefined) ergebnis[z.locus] = z.allel === ideal[z.locus] ? 2 : 0;
   return ergebnis;
@@ -418,7 +418,7 @@ export function erzeugeSpieler(profil: Spielerprofil, seed: number): Spieler {
   function eiWert(s: Spielstand, e: Ei, ziel: Farbziel | null): number {
     const info = eiInfo(s, e.id);
     const art = hauptart(e.artanteile) ?? 'funkendrache';
-    const gewichte = IDEALSTANDARD[art]?.gewichte ?? {};
+    const gewichte = idealstandardVon(art)?.gewichte ?? {};
     let wert = 0;
     for (const z of info.zuchtziele) {
       if (z.kopien === null) continue;

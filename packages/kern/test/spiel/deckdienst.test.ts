@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  ARTEN, DECKKATALOG, RUECKDECKUNG, SLICE_ARTEN, type Spielstand, deckkatalog, deckruedenDerSaison, erwarteteInzucht, genotyp,
+  ARTEN, DECKKATALOG, RUECKDECKUNG, SPIEL_ARTEN, type Spielstand, deckkatalog, deckruedenDerSaison, erwarteteInzucht, genotyp,
   hauptart, kaufeGeraet, moeglicheZertifikate, nachwuchsVorschau, prognose, pruefeVerpaarung, trageInZuchtbuchEin,
   verpaareDrachen, verpaarungsvorschau,
 } from '../../src/index.ts';
@@ -51,7 +51,7 @@ describe('Deckkatalog des Verbands (ab dem ersten Jahr)', () => {
         // Innerhalb der Jahreszeit gleich, unabhängig vom Zufallszustand.
         expect(deckkatalog({ ...s, woche: woche + 5, zufall: { ...s.zufall, zaehler: 99 } }).map((r) => r.id)).toEqual(katalog.map((r) => r.id));
         for (const r of deckruedenDerSaison(seed, woche)) {
-          expect(SLICE_ARTEN).toContain(hauptart(r.artanteile));
+          expect(SPIEL_ARTEN).toContain(hauptart(r.artanteile));
           expect(r.geschlecht).toBe('maennlich');
           expect(r.status).toBe('fremd');
           expect(r.zertifikate.length).toBeGreaterThanOrEqual(1);

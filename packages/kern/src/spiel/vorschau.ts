@@ -17,7 +17,7 @@ import { artanteileNachwuchs } from '../kreuzbarkeit.ts';
 import { NACHWUCHS_VORSCHAU, type VorschauBereich } from './daten/zucht.ts';
 import { mitPartner } from './deckdienst.ts';
 import { drache, festerZufall, hauptart } from './grundlagen.ts';
-import { SLICE_ARTEN } from './standard.ts';
+import { SPIEL_ARTEN } from './daten/arten.ts';
 import { type Spielstand, Spielfehler } from './typen.ts';
 import { PROGNOSE_LOCI, bekannteGenotypen, hatGeraet, phaenotypLabel, zuchtnotizbuch } from './wissen.ts';
 
@@ -55,7 +55,7 @@ export function nachwuchsVorschau(stand0: Spielstand, mutterId: string, vaterId:
   const unbekannt = (Object.entries(NACHWUCHS_VORSCHAU.bereiche) as [VorschauBereich, readonly LocusId[]][])
     .filter(([, loci]) => loci.some((l) => !bekannteLoci.includes(l)))
     .map(([b]) => b);
-  const grundlage = hauptart(artanteileNachwuchs(m.artanteile, v.artanteile)) ?? hauptart(m.artanteile) ?? SLICE_ARTEN[0]!;
+  const grundlage = hauptart(artanteileNachwuchs(m.artanteile, v.artanteile)) ?? hauptart(m.artanteile) ?? SPIEL_ARTEN[0];
   const mutterZW = m.genom.gonosomen[0] === 'W';
 
   const kinder: VorschauKind[] = [];

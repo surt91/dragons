@@ -19,15 +19,30 @@ import { GEN_KATALOG } from '../genetik/katalog.ts';
 import { type Phaenotyp, ausdruecken } from '../genetik/phaenotyp.ts';
 import type { AllelDef, LocusDef } from '../genetik/typen.ts';
 import { REFERENZ_AUSSEHEN } from '../daten/referenz-aussehen.ts';
+import { SPIEL_ARTEN, type SpielArt, istSpielArt } from './daten/arten.ts';
 import {
-  DURCHSCHNITTSSTANDARD, IDEALSTANDARD, STANDARD_ERFUELLT, STANDARD_MERKMALE, STANDARD_NAH, STANDARD_REIHENFOLGE,
-  type StandardMerkmal,
+  DURCHSCHNITTSSTANDARD, IDEALSTANDARD, type IdealstandardDef, STANDARD_ERFUELLT, STANDARD_MERKMALE, STANDARD_NAH,
+  STANDARD_REIHENFOLGE, type StandardMerkmal,
 } from './daten/standard.ts';
 import { aussehenVon, eigenerDrache, hauptart } from './grundlagen.ts';
 import type { SchauKlasse, Spielstand } from './typen.ts';
 
-/** Arten des Vertical Slice (Schau-Klassen, Händlerangebot, NPC-Felder). */
-export const SLICE_ARTEN: readonly ArtId[] = ['glutdrache', 'wyvern', 'funkendrache'];
+/**
+ * @deprecated Alter Name für `SPIEL_ARTEN` (daten/arten.ts), nur noch für die App, bis sie umgestellt ist. Als
+ * `ArtId[]` getypt, damit `SLICE_ARTEN.includes(art)` mit einer beliebigen `ArtId` weiter übersetzt.
+ */
+export const SLICE_ARTEN: readonly ArtId[] = SPIEL_ARTEN;
+
+/** Idealstandard einer Art oder `null`, wenn die Art nicht im Spiel ist (dann gilt der Durchschnitt der Art). */
+export function idealstandardVon(art: ArtId): IdealstandardDef | null {
+  return istSpielArt(art) ? IDEALSTANDARD[art] : null;
+}
+
+/** Hauptart eines Tiers, wenn sie im Spiel ist und einen Idealstandard hat (sonst `null`, z. B. bei Mischlingen). */
+export function standardArtVon(anteile: Parameters<typeof hauptart>[0]): SpielArt | null {
+  const art = hauptart(anteile);
+  return istSpielArt(art) ? art : null;
+}
 
 /** Sättigung, unter der ein Drache als farblos gilt (Albino): Er trifft keinen Grundton des Standards. */
 const FARBLOS_SAETTIGUNG = 0.15;
@@ -84,7 +99,7 @@ function merkmaleDesLocus(locus: string): StandardMerkmal[] {
 function standarddaten(art: ArtId): Standarddaten {
   const vorhanden = CACHE.get(art);
   if (vorhanden) return vorhanden;
-  const def = IDEALSTANDARD[art];
+  const def = idealstandardVon(art);
   const referenz = erzeugeReferenztier(art, { id: `ideal:${art}` });
   let genom = referenz.genom;
   for (const [locus, allel] of Object.entries(def?.ideal ?? {})) genom = setzeGenotyp(genom, locus, [allel, allel], `ideal:${art}`);
@@ -103,7 +118,7 @@ function standarddaten(art: ArtId): Standarddaten {
   });
   const daten: Standarddaten = {
     phaenotyp, gewichte, toleranzen: def?.toleranzen ?? {}, zuchtziele,
-    rassestandard: { art, name: `Standard ${ARTEN[art].name}`, ideal, idealstandard: def !== undefined, merkmale },
+    rassestandard: { art, name: `Standard ${ARTEN[art].name}`, ideal, idealstandard: def !== null, merkmale },
   };
   CACHE.set(art, daten);
   return daten;
@@ -180,7 +195,7 @@ function treffer(m: StandardMerkmal, a: Aussehen, ideal: Aussehen, toleranz: num
 /** Allele eines Locus, die bei der Art vorkommen (für die Benennung stetiger Werte). */
 function artAllele(art: ArtId, locus: LocusDef): AllelDef[] {
   const f = artFrequenzen(art, locus);
-  const ideal = IDEALSTANDARD[art]?.ideal[locus.id];
+  const ideal = idealstandardVon(art)?.ideal[locus.id];
   return locus.allele.filter((x) => (f[x.id] ?? 0) > 0 || x.id === ideal);
 }
 
@@ -219,10 +234,10 @@ function wertText(m: StandardMerkmal, a: Aussehen, ideal: Aussehen, art: ArtId, 
 
 /**
  * Standardtreue 0–100: gewichtete Übereinstimmung des Aussehens mit dem Idealstandard der Art. In der
- * offenen Klasse zählt der best passende Standard der Slice-Arten.
+ * offenen Klasse zählt der best passende Standard der spielbaren Arten.
  */
-export function standardtreue(aussehen: Aussehen, klasse: SchauKlasse): number {
-  if (klasse === 'offen') return Math.max(...SLICE_ARTEN.map((art) => standardtreue(aussehen, art)));
+export function standardtreue(aussehen: Aussehen, klasse: SchauKlasse | ArtId): number {
+  if (klasse === 'offen') return Math.max(...SPIEL_ARTEN.map((art) => standardtreue(aussehen, art)));
   const d = standarddaten(klasse);
   let summe = 0;
   let gewichte = 0;
@@ -262,7 +277,7 @@ export interface Standardvergleich {
 export function standardvergleich(stand: Spielstand, drachenId: string, art?: ArtId): Standardvergleich {
   const d = eigenerDrache(stand, drachenId);
   const aussehen = aussehenVon(d, stand.woche);
-  const zielArt = art ?? hauptart(d.artanteile) ?? [...SLICE_ARTEN].sort((x, y) => standardtreue(aussehen, y) - standardtreue(aussehen, x))[0]!;
+  const zielArt = art ?? hauptart(d.artanteile) ?? [...SPIEL_ARTEN].sort((x, y) => standardtreue(aussehen, y) - standardtreue(aussehen, x))[0]!;
   return { drachenId, ...vergleicheAussehen(aussehen, zielArt) };
 }
 

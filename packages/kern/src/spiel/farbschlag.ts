@@ -21,11 +21,11 @@ import { artFrequenzen, erzeugeReferenztier } from '../genetik/gruender.ts';
 import { GEN_KATALOG } from '../genetik/katalog.ts';
 import { ausdruecken } from '../genetik/phaenotyp.ts';
 import type { AllelId, LocusId } from '../genetik/typen.ts';
-import { IDEALSTANDARD } from './daten/standard.ts';
 import { FARBSCHLAG } from './daten/zucht.ts';
 import { hauptart, idNummer, istEigen } from './grundlagen.ts';
 import { ABSENDER, AMTLICHER_GRUSS, briefschluss, schreibeBrief } from './post.ts';
-import { SLICE_ARTEN } from './standard.ts';
+import { idealstandardVon } from './standard.ts';
+import { SPIEL_ARTEN } from './daten/arten.ts';
 import { type AnerkannterFarbschlag, type Drache, type Spielstand, Spielfehler } from './typen.ts';
 import type { Verweis } from './wissen.ts';
 import { bekannteGenotypen, zuchtnotizbuch } from './wissen.ts';
@@ -59,7 +59,7 @@ export function farbschlagKandidaten(art: ArtId): readonly FarbschlagKandidat[] 
     if (!def || def.art !== 'mendel') continue;
     const f = artFrequenzen(art, def);
     const wild = Object.entries(f).sort((a, b) => b[1] - a[1])[0]![0];
-    const ideal = IDEALSTANDARD[art]?.ideal[locus];
+    const ideal = idealstandardVon(art)?.ideal[locus];
     const aussehen = (allel: AllelId) => JSON.stringify(ausdruecken(setzeGenotyp(referenz.genom, locus, [allel, allel])).aussehen);
     const sichtbar = new Set([aussehen(wild), ...(ideal ? [aussehen(ideal)] : [])]);
     for (const a of def.allele) {
@@ -242,7 +242,7 @@ export function farbschlagFortschritt(stand: Spielstand): FarbschlagFortschritt[
   const notizbuch = zuchtnotizbuch(stand);
   const verweis = (d: Drache): Verweis => ({ id: d.id, name: d.name });
   const ergebnis: FarbschlagFortschritt[] = [];
-  for (const art of SLICE_ARTEN) {
+  for (const art of SPIEL_ARTEN) {
     const tiere = zaehlendeTiere(stand, art);
     if (tiere.length === 0) continue;
     const gene = new Map(tiere.map((d) => [d.id, bekannteGenotypen(stand, d.id, notizbuch)]));

@@ -263,6 +263,7 @@ export const LOCI: readonly LocusDef[] = [
       { id: 'w', name: 'flügellos', werte: { fluegel: 0 } },
     ],
     standard: { W: 1 },
+    mischerbigName: 'Stummelflügel',
     beschreibung: 'Intermediär: W/W Flügel, W/w Stummelflügel, w/w flügellos (verdeckt die Flügelform-Gene).',
   },
   {

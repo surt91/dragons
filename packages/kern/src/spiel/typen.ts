@@ -4,6 +4,7 @@
  */
 import type { Stammbaum } from '../abstammung.ts';
 import type { ArtId } from '../daten/referenz-aussehen.ts';
+import type { SpielArt } from './daten/arten.ts';
 import type { ErbkrankheitId } from '../daten/erbkrankheiten.ts';
 import type { AllelId, Genom, Geschlecht, LocusId } from '../genetik/typen.ts';
 import type { Artanteile } from '../kreuzbarkeit.ts';
@@ -41,7 +42,7 @@ export type WissenschaftlerFach = 'talentspaeher' | 'tieraerztin';
 export type Liga = 'dorf' | 'regional' | 'koeniglich';
 export type Streckenprofil = 'sprint' | 'langstrecke' | 'bergpass';
 /** Schau-Klasse: Rassestandard einer Art oder offene Klasse (bester passender Standard). */
-export type SchauKlasse = ArtId | 'offen';
+export type SchauKlasse = SpielArt | 'offen';
 /** Gebäude mit Ausbaustufen (wirtschaft-und-progression.md). Weitere (Trainingsplatz, Ahnengalerie, Personalhaus) folgen in Phase 5. */
 export type GebaeudeId = 'stall' | 'bruthaus' | 'labor' | 'kontor' | 'sonnenwiese';
 

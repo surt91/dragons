@@ -64,7 +64,7 @@ describe('Schauvorbereitung', () => {
   it('hebt den Schau-Basiswert nur am nächsten Festtag; höchstens zwei Tage; nicht mehr nach der Nennung', () => {
     const { s, a } = gestuet(4);
     const fest = festtagInWoche(1)!;
-    const schau = fest.veranstaltungen.find((v) => v.disziplin === 'schau' && v.liga === 'dorf')!;
+    const schau = fest.veranstaltungen.find((v) => v.disziplin === 'schau' && v.liga === 'dorf' && v.klasse === 'funkendrache')!;
     const andere = festtagInWoche(4)!.veranstaltungen.find((v) => v.disziplin === 'schau' && v.liga === 'dorf')!;
     const r1 = bereiteSchauVor(s, a);
     const r2 = bereiteSchauVor(r1.stand, a);

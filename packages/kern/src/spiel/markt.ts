@@ -12,10 +12,11 @@ import { MARKT, RUF } from './daten/wirtschaft.ts';
 import { mitLebensbuch } from './drachenleben.ts';
 import { erzeugeWildDrache } from './erzeugung.ts';
 import {
-  artBezeichnung, auspraegung, aussehenVon, eigenerDrache, freieBoxen, hauptart, idNummer, kalender, lebensphase,
+  artBezeichnung, auspraegung, aussehenVon, eigenerDrache, festerZufall, freieBoxen, hauptart, idNummer, kalender, lebensphase,
   gibZuwendungFrei, mitDrache, phaenotypVon, zufallsname, zufallsstrom,
 } from './grundlagen.ts';
-import { SLICE_ARTEN, standardtreue } from './standard.ts';
+import { SELTENE_ARTEN, type SpielArt, VERBREITETE_ARTEN } from './daten/arten.ts';
+import { standardtreue } from './standard.ts';
 import { erloesFaktor } from './zucht.ts';
 import { zuchtRuf } from './wettbewerb.ts';
 import {
@@ -35,7 +36,7 @@ export function qualitaet(d: Drache, woche: number, ph: Phaenotyp = phaenotypVon
 /** Marktwert ohne Sättigung und Händleraufschlag. */
 export function marktwert(d: Drache, woche: number, ph: Phaenotyp = phaenotypVon(d)): number {
   const art = hauptart(d.artanteile) ?? 'mischling';
-  const grund = MARKT.grundwert[art] ?? MARKT.grundwert.mischling!;
+  const grund = MARKT.grundwert[art];
   const phase: Lebensphase = lebensphase(d, woche, ph);
   const titel = 1 + Math.min(MARKT.maxTitelBonus, MARKT.jeTitel * d.titel.length);
   const krank = ph.erkrankungen.length > 0 ? MARKT.krankFaktor : 1;
@@ -69,45 +70,57 @@ export function moeglicheZertifikate(d: Drache): Zertifikat[] {
 }
 
 /**
- * Erzeugt ein neues Händlerangebot (Wildfänge und Züchtertiere mit Zertifikaten). Ab Ruf
- * `RUF.namhafteZuchtAb` bietet zusätzlich eine namhafte Zucht ein gut ausgebildetes Tier mit zwei Zertifikaten an.
+ * Erzeugt ein neues Händlerangebot (Wildfänge und Züchtertiere mit Zertifikaten) aus den verbreiteten Arten. Ab dem
+ * Ruf einer seltenen Art (`SPIEL_ART[art].verbreitung`) bringt der Händler zusätzlich ein Tier dieser Art mit, aus
+ * einem eigenen Zufallsstrom. Ab Ruf `RUF.namhafteZuchtAb` bietet zuletzt eine namhafte Zucht ein gut ausgebildetes
+ * Tier mit zwei Zertifikaten an.
  */
 export function frischesAngebot(stand: Spielstand, zufall: Zufall): Spielstand {
   const { jahreszeit } = kalender(stand.woche);
   const namhaft = stand.gestuet.ruf >= RUF.namhafteZuchtAb;
-  const anzahl = (MARKT.angebotGroesse[jahreszeit] ?? 3) + (namhaft ? 1 : 0);
+  const anzahl = MARKT.angebotGroesse[jahreszeit];
   let s = stand;
   const angebot: Angebot[] = [];
-  for (let i = 0; i < anzahl; i++) {
-    const id = `D${s.naechsteNummer}`;
-    s = { ...s, naechsteNummer: s.naechsteNummer + 1 };
-    const art = zufall.auswahl(SLICE_ARTEN);
-    const namhaftesTier = namhaft && i === anzahl - 1;
-    const wildfang = !namhaftesTier && zufall.chance(0.4);
-    const alter = namhaftesTier ? 20 + zufall.ganzzahl(0, 20)
-      : wildfang ? 14 + zufall.ganzzahl(0, 60) : zufall.chance(0.5) ? 7 + zufall.ganzzahl(0, 4) : 14 + zufall.ganzzahl(0, 30);
-    const [erfahrungMin, erfahrungMax] = RUF.namhaftErfahrung;
-    let d = erzeugeWildDrache(art, zufall, {
-      id, name: zufallsname(zufall), woche: s.woche, alter, herkunft: 'markt',
-      kennzeichen: `${wildfang ? 'WF' : 'ZB'}-${idNummer(id)}`,
-      bindung: wildfang ? 10 : 30,
-      trainiert: namhaftesTier ? RUF.namhaftTrainiert : wildfang ? 0.05 : 0.15,
-      erfahrung: namhaftesTier ? zufall.ganzzahl(erfahrungMin, erfahrungMax) : wildfang ? 0 : zufall.ganzzahl(0, 15),
-    });
-    let zertifikate: Zertifikat[] = [];
-    if (!wildfang) {
-      const moeglich = moeglicheZertifikate(d);
-      const n = Math.min(moeglich.length, namhaftesTier ? RUF.namhaftZertifikate : zufall.ganzzahl(1, 2));
-      for (let k = 0; k < n; k++) {
-        const z = zufall.auswahl(moeglich.filter((x) => !zertifikate.includes(x)));
-        zertifikate = [...zertifikate, z];
-      }
-      d = { ...d, zertifikate };
-    }
-    const preis = Math.round(marktwert(d, s.woche) * MARKT.aufschlag * (wildfang ? MARKT.wildfangRabatt : 1) * (1 + MARKT.jeZertifikat * zertifikate.length));
-    angebot.push({ id, drache: d, preis, quelle: wildfang ? 'wildfang' : 'zuechter' });
+  const neu = (art: SpielArt, z: Zufall, namhaftesTier: boolean) => {
+    const r = erzeugeAngebot(s, art, z, namhaftesTier);
+    s = r.stand;
+    angebot.push(r.angebot);
+  };
+  for (let i = 0; i < anzahl; i++) neu(zufall.auswahl(VERBREITETE_ARTEN), zufall, false);
+  for (const { art, abRuf } of SELTENE_ARTEN) {
+    if (stand.gestuet.ruf >= abRuf) neu(art, festerZufall(stand.zufall.seed, `seltene-art:${art}:${stand.woche}`), false);
   }
+  if (namhaft) neu(zufall.auswahl(VERBREITETE_ARTEN), zufall, true);
   return { ...s, markt: { ...s.markt, angebot, aufgefrischt: s.woche } };
+}
+
+/** Ein Angebot des Händlers: Wildfang oder Züchtertier (mit Zertifikaten) bzw. das Tier der namhaften Zucht. */
+function erzeugeAngebot(stand: Spielstand, art: SpielArt, zufall: Zufall, namhaftesTier: boolean): { stand: Spielstand; angebot: Angebot } {
+  const id = `D${stand.naechsteNummer}`;
+  const s: Spielstand = { ...stand, naechsteNummer: stand.naechsteNummer + 1 };
+  const wildfang = !namhaftesTier && zufall.chance(0.4);
+  const alter = namhaftesTier ? 20 + zufall.ganzzahl(0, 20)
+    : wildfang ? 14 + zufall.ganzzahl(0, 60) : zufall.chance(0.5) ? 7 + zufall.ganzzahl(0, 4) : 14 + zufall.ganzzahl(0, 30);
+  const [erfahrungMin, erfahrungMax] = RUF.namhaftErfahrung;
+  let d = erzeugeWildDrache(art, zufall, {
+    id, name: zufallsname(zufall), woche: s.woche, alter, herkunft: 'markt',
+    kennzeichen: `${wildfang ? 'WF' : 'ZB'}-${idNummer(id)}`,
+    bindung: wildfang ? 10 : 30,
+    trainiert: namhaftesTier ? RUF.namhaftTrainiert : wildfang ? 0.05 : 0.15,
+    erfahrung: namhaftesTier ? zufall.ganzzahl(erfahrungMin, erfahrungMax) : wildfang ? 0 : zufall.ganzzahl(0, 15),
+  });
+  let zertifikate: Zertifikat[] = [];
+  if (!wildfang) {
+    const moeglich = moeglicheZertifikate(d);
+    const n = Math.min(moeglich.length, namhaftesTier ? RUF.namhaftZertifikate : zufall.ganzzahl(1, 2));
+    for (let k = 0; k < n; k++) {
+      const z = zufall.auswahl(moeglich.filter((x) => !zertifikate.includes(x)));
+      zertifikate = [...zertifikate, z];
+    }
+    d = { ...d, zertifikate };
+  }
+  const preis = Math.round(marktwert(d, s.woche) * MARKT.aufschlag * (wildfang ? MARKT.wildfangRabatt : 1) * (1 + MARKT.jeZertifikat * zertifikate.length));
+  return { stand: s, angebot: { id, drache: d, preis, quelle: wildfang ? 'wildfang' : 'zuechter' } };
 }
 
 /** Was man vor dem Kauf sieht: Aussehen, grobe Art, Geschlecht, Alter, Zertifikate, Preis. */

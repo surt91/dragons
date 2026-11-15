@@ -22,12 +22,13 @@ import { umkehrWahrscheinlichkeit } from '../genetik/vererbung.ts';
 import { BRUT } from './daten/aufzucht.ts';
 import { EI_FORM, EI_MUSTER, EI_SCHALE, EI_ZEICHNUNG } from './daten/eier.ts';
 import { IDEALSTANDARD, STANDARD_MERKMALE, type StandardMerkmal } from './daten/standard.ts';
+import { standardArtVon } from './standard.ts';
 import { GERAET_LOCI } from './daten/wirtschaft.ts';
 import { artBezeichnung, freieNester, geraeteAmEi, hauptart, idNummer, kapazitaet } from './grundlagen.ts';
 import {
   type EiBesonderheit, type Ei, type GeraetId, LEISTUNGSATTRIBUTE, type Leistungsattribut, type Spielstand, Spielfehler,
 } from './typen.ts';
-import { phaenotypLabel } from './wissen.ts';
+import { phaenotypLabel, verdecktIm } from './wissen.ts';
 import { schlupfchance } from './zucht.ts';
 
 const r3 = (x: number) => Math.round(x * 1000) / 1000;
@@ -211,7 +212,7 @@ export function eiInfo(stand: Spielstand, eiId: string): EiInfo {
       const allele = genotyp(e.genom, locus);
       gene.push({
         locus, name: def.name, allele, alleleNamen: allele.map((a) => def.allele.find((x) => x.id === a)?.name ?? a),
-        auspraegung: phaenotypLabel(locus, allele), geraet: g,
+        auspraegung: phaenotypLabel(locus, allele, verdecktIm(e.genom, locus)), geraet: g,
       });
     }
   }
@@ -223,8 +224,8 @@ export function eiInfo(stand: Spielstand, eiId: string): EiInfo {
       erbkrankheiten[k.id] = ph.erkrankungen.some((x) => x.id === k.id) ? 'krank' : ph.traeger.includes(k.id) ? 'traeger' : 'frei';
     }
   }
-  const art = hauptart(e.artanteile);
-  const zuchtziele: EiZuchtziel[] = Object.entries(art ? IDEALSTANDARD[art]?.ideal ?? {} : {}).map(([locus, ideal]) => {
+  const art = standardArtVon(e.artanteile);
+  const zuchtziele: EiZuchtziel[] = Object.entries(art ? IDEALSTANDARD[art].ideal : {}).map(([locus, ideal]) => {
     const merkmal = (Object.keys(STANDARD_MERKMALE) as StandardMerkmal[]).find((m) => STANDARD_MERKMALE[m].locus === locus)!;
     const befund = gene.find((x) => x.locus === locus);
     const def = GEN_KATALOG.nachId[locus]!;
@@ -238,7 +239,7 @@ export function eiInfo(stand: Spielstand, eiId: string): EiInfo {
     mutter: verweis(e.mutter),
     vater: verweis(e.vater),
     art: artBezeichnung(e.artanteile),
-    standardArt: art && IDEALSTANDARD[art] ? art : null,
+    standardArt: art,
     gelegt: e.gelegt,
     zustand: e.zustand,
     verfaelltWoche: e.zustand === 'gelagert' ? e.gelegt + BRUT.lagerWochen : null,

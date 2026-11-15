@@ -65,6 +65,10 @@ Bisher ist „Trophäenzimmer“ nur der Name der Ansicht, in der man die Troph�
 - **Vier Arten von Plätzen:** der Pokalschrank (Trophäen aus Wettbewerben, zieht aus dem Kontor um), die Vitrine (Fundstücke im Raster, frei angeordnet), die Truhe (was gerade nicht ausgestellt ist) und **Plätze an den Wänden** für Einzelstücke.
 - **Wandstücke** sind Einzelstücke mit festem Platz, jedes an seiner Stelle ins Raumbild gemalt (wie die Trophäen im Pokalschrank): Schild und Schwert, ein Drachenhorn, eine Urkunde für einen Wettkampfsieg oder einen Zuchterfolg, ein Dankschreiben des Königs für einen Auftrag. Sie kommen aus allen Teilen des Spiels, nicht nur aus Abenteuern – Meistertitel, Kampf, Zucht (erster eigener Farbschlag, hohe Standardtreue), Aufträge, Schatzsuchen.
 - **Der Raum wächst** mit den Ausbaustufen des Kontors (mehr Regalplätze, größere Vitrine).
+- **Die Karte an der Wand** (Idee des Auftraggebers, 2026-11-15): eine gemalte Landkarte der Gegend, die sich mit dem Fortschritt füllt. Am Anfang zeigt sie das Gestüt, die Stadt und Umrisse; jedes Ausflugsziel wird ausgemalt, wenn man dort war, und bekommt Einzelheiten, wenn dort ein Abenteuer oder eine Schatzsuche abgeschlossen ist (die Ruine mit Fahne, die Insel mit dem Kreuz des gehobenen Schatzes). Weiße Flecken sind auf alten Karten selbstverständlich; verborgene Orte erscheinen erst, wenn man sie kennt, die Karte verrät also nicht mehr als das Abenteuerbuch.
+  - Technisch eine Grundkarte mit einer festen Zahl gemalter Schichten je Ziel und Zustand (unbekannt, besucht, abgeschlossen), abgeleitet aus `stand.ausfluege.erlebt`. Kein eigener Speicherstand.
+  - Ein Klick öffnet die Karte groß; von einem Ziel aus führt sie auf dessen Seite im Abenteuerbuch. Die Karte ist das Bild, das Buch der Text zur selben Sache.
+  - Sie kann dieselbe Karte sein, auf der man im Minispiel „Karte lesen“ gräbt.
 
 Offen ist, wie man hineinkommt:
 
@@ -101,6 +105,7 @@ Bewusst noch nicht gebaut: Kataloge der Gerüchte und Gegenstände, Wege, sie zu
 - **Verletzungen:** kommen sie mit dem Kampf, und wie wirken sie dann auf Abenteuer?
 - **Jagd:** zurückgestellt.
 - **Hort oder Trophäenzimmer:** Legt die Szene fest, wohin ein Fundstück kommt, oder wählt der Spieler?
+- **Karte:** hängt sie im Trophäenzimmer, im Kontor (dort hängt schon ein Kartenbild an der Wand) oder an beiden Orten; wie viele Zustände je Ziel.
 - **Trophäenzimmer:** eigener Raum hinter einer Tür oder Zimmer im Kontor-Panorama; welche Wandstücke es gibt und wofür; ob ein Drachenhorn an einen verstorbenen Drachen erinnert.
 - **Vitrine:** Größe des Rasters je Ausbaustufe; wo die Vitrine im Kontor-Panorama steht (die rechte Wand ist bisher frei).
 - **Werkbank:** Umfang für die Probe-Schatzsuche (ein oder zwei Rezepte), ob ein Rezept scheitern kann.

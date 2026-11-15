@@ -226,7 +226,10 @@ export function hauptart(anteile: Artanteile): ArtId | null {
 /** Benannter Hybrid eines Mischlings (z. B. Kriechwyvern), sonst `null` – auch für reine Arten. */
 export function hybridVon(anteile: Artanteile): HybridDef | null {
   if (hauptart(anteile)) return null;
-  return HYBRIDE.find((h) => (anteile[h.arten[0]] ?? 0) + (anteile[h.arten[1]] ?? 0) >= HYBRID_MINDESTANTEIL - 1e-9) ?? null;
+  // Passen zwei Hybride (Dreifachmischung), zählt der mit dem größeren gemeinsamen Anteil, bei Gleichstand der erste.
+  const anteil = (h: HybridDef) => (anteile[h.arten[0]] ?? 0) + (anteile[h.arten[1]] ?? 0);
+  const passend = HYBRIDE.filter((h) => anteil(h) >= HYBRID_MINDESTANTEIL - 1e-9);
+  return passend.reduce<HybridDef | null>((beste, h) => (beste === null || anteil(h) > anteil(beste) ? h : beste), null);
 }
 
 /**

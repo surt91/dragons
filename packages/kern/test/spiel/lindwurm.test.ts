@@ -256,6 +256,9 @@ describe('Namen der Hybride (arten-und-hybride.md)', () => {
     expect(artMischung({ wyvern: 0.75, lindwurm: 0.25 })).toBeNull();
     expect(artBezeichnung({ wyvern: 0.375, lindwurm: 0.375, funkendrache: 0.25 })).toBe('Kriechwyvern');
     expect(artBezeichnung({ wyvern: 0.4, lindwurm: 0.3, funkendrache: 0.3 })).toBe('Mischling');
+    // Passen zwei Hybride, zählt der größere gemeinsame Anteil.
+    expect(artBezeichnung({ glutdrache: 0.5, lindwurm: 0.3, wyvern: 0.2 })).toBe('Magmawurm');
+    expect(artBezeichnung({ glutdrache: 0.5, wyvern: 0.3, lindwurm: 0.2 })).toBe('Glutwyvern');
     for (const h of HYBRIDE) expect(artBezeichnung({ [h.arten[0]]: 0.5, [h.arten[1]]: 0.5 })).toBe(h.name);
     for (const a of SPIEL_ARTEN) expect(artMischung({ [a]: 1 })).toBeNull();
     expect(artMischung({ funkendrache: 0.25, glutdrache: 0.5, wyvern: 0.25 })).toMatch(/^Glutdrache × /);

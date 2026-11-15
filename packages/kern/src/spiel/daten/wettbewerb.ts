@@ -23,8 +23,9 @@ export const ASSISTENZ_P = 0.5;
 export type Renngewichte = Readonly<Partial<Record<keyof Rennwerte, number>>>;
 
 /**
- * Streckenprofile mit den Gewichten des Flugrennens; Masse bremst über der Schwelle der Rennklasse. Die Gewichte des
- * Bodenrennens stehen in `RENNKLASSEN.boden`.
+ * Streckenprofile mit den Gewichten des Flugrennens; Masse bremst über der Schwelle der Rennklasse. Die Gewichte je
+ * Rennklasse stehen in `RENNKLASSEN` (das Flugrennen verweist auf diese hier); für die Anzeige eines Rennens
+ * `rennGewichte(v)` nehmen, nicht `STRECKENPROFILE[s].gewichte`.
  */
 export const STRECKENPROFILE: Readonly<Record<Streckenprofil, { readonly name: string; readonly gewichte: Renngewichte }>> = {
   sprint: { name: 'Sprint', gewichte: { geschwindigkeit: 0.65, wendigkeit: 0.2, ausdauer: 0.15 } },
@@ -33,8 +34,6 @@ export const STRECKENPROFILE: Readonly<Record<Streckenprofil, { readonly name: s
 };
 export const RENNEN = {
   masseMalus: 0.15,
-  /** Nicht flugfähige Drachen (Stummelflügel, flügellos) in einem Flugrennen (dort starten sie nicht mehr). */
-  flugunfaehigFaktor: 0.75,
   /** Ab dieser Flügelgröße (`Aussehen.fluegel`) fliegt ein Drache; Himmelsdrachen fliegen ohne Flügel. */
   flugMindestFluegel: 0.6,
 } as const;
@@ -44,7 +43,10 @@ export interface RennklasseDef {
   readonly name: string;
   /** Zusatz am Namen der Veranstaltung, z. B. „Dorfrennen am Boden (Sprint)“; leer beim Flugrennen. */
   readonly namenszusatz: string;
-  /** Zusatz an der ID der Veranstaltung (eindeutig; die Bedeutung steht in `Veranstaltung.rennklasse`). */
+  /**
+   * Zusatz an der ID der Veranstaltung (eindeutig; die Bedeutung steht in `Veranstaltung.rennklasse`). Die ID wird in
+   * Ergebnissen, Starts und Begegnungen gespeichert: nicht ändern; das Flugrennen hat keinen Zusatz wegen alter Stände.
+   */
   readonly idZusatz: string;
   /** Wer startet: flugfähige oder flugunfähige Drachen – aus dem Aussehen, nicht aus der Art. */
   readonly flugfaehig: boolean;

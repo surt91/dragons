@@ -225,7 +225,7 @@ export const MARKT = {
    */
   qualitaetSockel: 0.68,
   /** Grundwert je Art; Mischlinge (keine Art ≥ 75 %) erhalten `mischling`. */
-  grundwert: { glutdrache: 320, wyvern: 300, funkendrache: 260, lindwurm: 300, himmelsdrache: 360, mischling: 220 } as Readonly<Record<ArtId | 'mischling', number>>,
+  grundwert: { glutdrache: 320, wyvern: 300, funkendrache: 260, lindwurm: 300, himmelsdrache: 360, mischling: 220 } satisfies Readonly<Record<ArtId | 'mischling', number>>,
   phase: { schluepfling: 0.35, jungdrache: 0.55, halbstarker: 0.8, adult: 1, alt: 0.5 } as Readonly<Record<Lebensphase, number>>,
   /** Händleraufschlag beim Ankauf. */
   aufschlag: 1.3,
@@ -243,7 +243,7 @@ export const MARKT = {
   qualitaetGut: 0.62,
   /** Angebot: alle n Wochen neu, Größe je Jahreszeit. */
   auffrischenAlleWochen: 3,
-  angebotGroesse: { fruehling: 4, sommer: 3, herbst: 4, winter: 3 } as Readonly<Record<Jahreszeit, number>>,
+  angebotGroesse: { fruehling: 4, sommer: 3, herbst: 4, winter: 3 } satisfies Readonly<Record<Jahreszeit, number>>,
   /** Ei-Abgabe an den Verband: Anteil am Grundwert der Art, + je Titel der Eltern (höchstens `eiTitelMax`). */
   eiFaktor: 0.15,
   eiJeTitel: 0.1,

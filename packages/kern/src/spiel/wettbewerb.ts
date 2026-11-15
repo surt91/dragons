@@ -37,7 +37,7 @@ import {
 import { type Festtag, type Veranstaltung, artklasse, festtag, festtagInWoche, ligaImDativ, mitFesttag, veranstaltung } from './festtage.ts';
 import {
   JAHRESZEIT_NAMEN, altersfaktor, aussehenVon, auspraegung, eigenerDrache, festerZufall, glanzAuspraegung, hauptart, kalender,
-  kannFliegen, lebensphase, rennklasseVon, mitDrache, neueId, phaenotypVon, symmetrieAuspraegung, zufallsname, zufallsstrom,
+  lebensphase, rennklasseVon, mitDrache, neueId, phaenotypVon, symmetrieAuspraegung, zufallsname, zufallsstrom,
 } from './grundlagen.ts';
 import { ABSENDER, schreibeBrief } from './post.ts';
 import { technikWirkung, vorbereitungsFaktor } from './besondere-tage.ts';
@@ -120,9 +120,7 @@ function rennBasiswert(d: Drache, v: Veranstaltung, woche: number, phaenotyp: Ph
     panzerung: a.panzerung,
   };
   const { strecke, rennklasse } = rennart(v);
-  let b = rennwert(werte, strecke, rennklasse);
-  // Wer nicht fliegt, verliert im Flugrennen (dort starten Flugunfähige nicht mehr, ADR 0017).
-  if (RENNKLASSEN[rennklasse].flugfaehig && !kannFliegen(phaenotyp.aussehen)) b *= RENNEN.flugunfaehigFaktor;
+  const b = rennwert(werte, strecke, rennklasse);
   return {
     basiswert: runde(Math.max(1, b * f.tagesform * f.erfahrung * f.technik)), werte, alter: altersfaktor(d, woche, phaenotyp), ...f,
   };

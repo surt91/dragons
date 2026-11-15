@@ -1,7 +1,8 @@
 /**
  * Kleine Chrome-DevTools-Protokoll-Hilfe ohne Abhängigkeiten (Node ≥ 22: globales WebSocket):
  * startet headless Chromium, öffnet eine Seite und bietet auswerten, klicken, Maus bewegen,
- * Tasten und Bildschirmfotos. Für Durchspiel-Tests, Aufnahmen und Fehlersuche (werkzeuge/durchspielen.mjs, aufnehmen.mjs).
+ * Tasten und Bildschirmfotos. Nur noch für die Aufnahmen zum Ansehen (aufnehmen.mjs, demo-aufnehmen.mjs); die Prüfungen
+ * laufen mit Playwright (packages/app/pruefung/).
  *
  * Grafik (`grafik`, Standard aus der Umgebung `GRAFIK`, sonst 'auto'):
  * - 'auto': Grafikkarte, wenn der Browser damit WebGL bekommt; sonst Rückfall auf SwiftShader mit deutlicher Meldung.

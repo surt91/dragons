@@ -72,7 +72,7 @@ function aufnahmen(staende) {
   liste.push(['bruthaus-kriechwyvern', '?demo=lindwurm#/bruthaus?blick=1']);
   // Stadt
   for (const b of ['links', 'mitte', 'rechts']) liste.push([`stadt-${b}`, `?demo=ausgebaut#/stadt?blick=${BLICKE[b]}`]);
-  // Fenster, die kein Vorführstand zeigt (die übrigen nimmt werkzeuge/oberflaeche.mjs auf)
+  // Fenster, die kein Vorführstand zeigt (die übrigen nimmt die Oberflächenprüfung auf, pruefung/oberflaeche.pw.ts)
   liste.push(['fenster-brief-ehrung', '#/kontor?fenster=brief:ehrung', 'ehrung']);
   return liste;
 }

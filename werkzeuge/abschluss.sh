@@ -1,24 +1,28 @@
 #!/usr/bin/env bash
-# Abschlussprüfung im Browser: Build, Durchspieltest, Oberflächenprüfung mit Kontrast – am letzten Commit, auf dem
-# Rechenserver mit Grafikkarte. Aufnahmen zum Ansehen (alle Räume, Demo, Fotos des Durchspieltests) nur auf Wunsch.
+# Abschlussprüfung im Browser: Build, Durchspieltest, Oberflächenprüfung mit Kontrast (Playwright, packages/app/pruefung/)
+# – am letzten Commit, auf dem Rechenserver mit Grafikkarte. Aufnahmen zum Ansehen (alle Räume, Demo, Fotos des
+# Durchspieltests) nur auf Wunsch.
 #
-#   werkzeuge/abschluss.sh [--mit-aufnahmen] [--nur durchspiel,oberflaeche,raeume,demo] [--nacheinander]
+#   werkzeuge/abschluss.sh [--mit-aufnahmen] [--nur durchspiel,oberflaeche,raeume,demo] [--nacheinander] [--firefox]
 #                          [--lokal | --nur-server] [--stand <commit>]
 #
 # - Standard sind allein die Prüfungen. Bilder nur zum Ansehen entstehen nur auf Anforderung des Auftraggebers
 #   (entschieden 2026-11-15): --mit-aufnahmen nimmt Räume und Demo dazu und lässt den Durchspieltest Fotos machen;
 #   --nur raeume,demo fährt nur die Aufnahmen. Die Fotos der Oberflächenprüfung bleiben, die Prüfung braucht sie.
+# - Standard ist Chromium. --firefox prüft Durchspieltest und Oberfläche mit Firefox (Kontrolle am Ende einer
+#   Roadmap-Phase, nur auf ausdrücklichen Aufruf). WebKit wird nie geprüft.
 # - Nimmt den Commit (Standard HEAD), nicht den Arbeitsbaum: Halbfertiges anderer Sitzungen läuft nicht mit.
 # - Bringt ihn per `git archive` nach /tmp/drachen/abschluss-<platz> auf dem Server (node_modules bleiben dort liegen, `npm ci`
 #   nur bei geändertem package-lock), baut und prüft dort mit GRAFIK=gpu (packages/app/werkzeuge/abschluss-lauf.sh).
+#   Die Browser von Playwright liegen dort unter /tmp/drachen/ms-playwright (fehlende lädt der Lauf selbst).
 # - Holt Bilder und Prüfberichte nach packages/app/screenshots/{durchspiel,fenster,raeume,demo}/ (nicht im Repo) und
 #   legt sie mit fotos_ablegen.py als WebP samt Übersicht screenshots/index.html ab.
 # - Bericht (grün/rot je Prüfung, Fehlschläge, Dauer, WebGL-Renderer) auf der Standardausgabe und in
 #   packages/app/screenshots/abschluss/bericht.txt. Rückgabe 0 nur, wenn alles grün ist.
 #
-# --nur: nur diese Schritte. Die Schritte laufen gleichzeitig (eigene Ports; auf dem Server gemessen so stabil wie
-# nacheinander und gut doppelt so schnell); --nacheinander, wenn der Bildserver gerade erzeugt. --lokal: auf diesem Rechner statt auf
-# dem Server (Kopie unter /tmp/dg-abschluss, Grafik nach cdp.mjs: Grafikkarte, sonst SwiftShader mit Meldung).
+# --nur: nur diese Schritte. Die Tests laufen parallel auf mehreren Workern, die Schritte gleichzeitig (eigene Ports);
+# --nacheinander (ein Worker, Schritte nacheinander), wenn der Bildserver gerade erzeugt. --lokal: auf diesem Rechner statt
+# auf dem Server (Kopie unter /tmp/dg-abschluss, Grafik nach pruefung/umgebung.ts: Grafikkarte, sonst SwiftShader mit Meldung).
 # Ist der Server nicht erreichbar, läuft derselbe Lauf von selbst lokal (Vorgabe des Auftraggebers, 2026-11-15) – mit
 # der Zeile „Rechenserver nicht erreichbar – Lauf lokal“ am Anfang und im Bericht. --nur-server erzwingt den Server
 # (Abbruch mit Rückgabe 3, wenn er aus ist). Die Rückgabe hängt nur an den Prüfungen, nicht am Ort.
@@ -31,17 +35,19 @@ lokal=0
 nur_server=0
 ort=""
 parallel=(--parallel)
+browser=()
 stand=HEAD
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --nur) IFS=',' read -r -a schritte <<< "$2"; shift 2 ;;
     --mit-aufnahmen) aufnahmen=(--aufnahmen); shift ;;
     --parallel) parallel=(--parallel); shift ;;
-    --nacheinander) parallel=(); shift ;;
+    --nacheinander) parallel=(--nacheinander); shift ;;
+    --firefox) browser=(--firefox); shift ;;
     --lokal) lokal=1; shift ;;
     --nur-server) nur_server=1; shift ;;
     --stand) stand="$2"; shift 2 ;;
-    -h | --help) sed -n '2,28p' "$0"; exit 0 ;;
+    -h | --help) sed -n '2,31p' "$0"; exit 0 ;;
     *) echo "Unbekannter Schalter: $1 (--help)" >&2; exit 2 ;;
   esac
 done
@@ -61,7 +67,7 @@ fi
 
 rev="$(git -C "$wurzel" rev-parse --verify "$stand^{commit}")"
 kennung="$(git -C "$wurzel" log -1 --format='%h (%cs) %s' "$rev")"
-echo "Abschlussprüfung von $kennung: ${schritte[*]}${parallel[0]:+ (gleichzeitig)}"
+echo "Abschlussprüfung von $kennung: ${schritte[*]}$([[ ${parallel[0]} == --parallel ]] && echo ' (gleichzeitig)')${browser[0]:+ mit Firefox}"
 echo "Aufnahmen: $aufnahmen_grund"
 [[ -z "$(git -C "$wurzel" status --porcelain --untracked-files=no)" ]] || echo "Hinweis: Der Arbeitsbaum hat Änderungen; geprüft wird nur der Commit."
 
@@ -135,7 +141,7 @@ if [[ $lokal == 1 ]]; then
   done
   echo "$kennung${ort:+ · $ort}" > "$kopie/.abschluss-stand"
   rc=0
-  bash "$kopie/packages/app/werkzeuge/abschluss-lauf.sh" "$ergebnis" "${parallel[@]}" "${aufnahmen[@]}" "${schritte[@]}" || rc=$?
+  bash "$kopie/packages/app/werkzeuge/abschluss-lauf.sh" "$ergebnis" "${parallel[@]}" "${aufnahmen[@]}" "${browser[@]}" "${schritte[@]}" || rc=$?
 else
   ssh_() { ssh -o BatchMode=yes "$host" "$@"; }
   # Auf dem Server zwei Plätze (PLAETZE_SERVER): eigener Ordner und eigener Portbereich je Lauf. Die Sperre ist ein
@@ -176,8 +182,10 @@ SPERRE
   # Im Hintergrund mit Warten, damit ein Abbruch dieses Skripts (TERM, INT, HUP) die Verbindung beendet: Erst dann
   # kommt dort SIGHUP an, und der Lauf räumt auf. Ohne das liefe er auf dem Server weiter.
   rc=0
-  ssh -q -o BatchMode=yes -tt "$host" "cd '$ziel' && XDG_CACHE_HOME='$ziel/.cache' XDG_CONFIG_HOME='$ziel/.config' GRAFIK=gpu PORT_BASIS=$port_basis \
-    nice -n 10 bash packages/app/werkzeuge/abschluss-lauf.sh '$ergebnis' ${parallel[*]} ${aufnahmen[*]} ${schritte[*]}" > >(sed -u 's/\r$//') &
+  # Die Browser von Playwright liegen für beide Plätze gemeinsam unter /tmp/drachen/ms-playwright (nicht im Nutzer-Cache).
+  ssh -q -o BatchMode=yes -tt "$host" "cd '$ziel' && XDG_CACHE_HOME='$ziel/.cache' XDG_CONFIG_HOME='$ziel/.config' \
+    PLAYWRIGHT_BROWSERS_PATH=/tmp/drachen/ms-playwright GRAFIK=gpu PORT_BASIS=$port_basis \
+    nice -n 10 bash packages/app/werkzeuge/abschluss-lauf.sh '$ergebnis' ${parallel[*]} ${aufnahmen[*]} ${browser[*]} ${schritte[*]}" > >(sed -u 's/\r$//') &
   ssh_pid=$!
   trap 'kill "$ssh_pid" 2> /dev/null; exit 130' INT TERM HUP
   wait "$ssh_pid" || rc=$?
@@ -186,12 +194,12 @@ SPERRE
   # Bilder und Berichte zurückholen (Profile, Build und Zwischendateien bleiben dort)
   ergebnis_lokal="/tmp/dg-abschluss-ergebnis-$$"
   rm -rf "$ergebnis_lokal" && mkdir -p "$ergebnis_lokal"
-  rsync -a --exclude 'dist/' --exclude 'profile/' --exclude 'fenster-roh/' "$host:$ergebnis/" "$ergebnis_lokal/"
+  rsync -a --exclude 'dist/' --exclude 'profile/' --exclude 'tmp/' "$host:$ergebnis/" "$ergebnis_lokal/"
   ergebnis="$ergebnis_lokal"
 fi
 
 # Ablegen wie bisher: screenshots/<art>/, JPEG → WebP und Übersicht
-for art in durchspiel fenster raeume demo; do
+for art in durchspiel fenster raeume demo playwright; do
   [[ -d "$ergebnis/$art" ]] || continue
   mkdir -p "$screenshots/$art"
   cp -r "$ergebnis/$art/." "$screenshots/$art/"
@@ -206,5 +214,6 @@ fi
 echo
 # (der Bericht stand schon in der Ausgabe des Laufs)
 echo "Gesamt $(( $(date +%s) - beginn )) s · Bericht: packages/app/screenshots/abschluss/bericht.txt · Übersicht: packages/app/screenshots/index.html"
+[[ -d "$screenshots/playwright/bericht" ]] && echo "Playwright-Bericht (Spuren der Fehlschläge): npx playwright show-report packages/app/screenshots/playwright/bericht"
 [[ "${ergebnis_lokal:-}" == /tmp/dg-abschluss-ergebnis-* ]] && rm -rf "$ergebnis_lokal"
 exit $rc

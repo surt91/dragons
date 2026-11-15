@@ -5,7 +5,7 @@
 #   packages/app/werkzeuge/aufnehmen.sh --nur stall-3,box   → nur Aufnahmen, deren Name einen der Teile enthält
 #   packages/app/werkzeuge/aufnehmen.sh --liste             → Liste der Aufnahmen (Name, Stand, Adresse)
 #   packages/app/werkzeuge/aufnehmen.sh --fenster [--nur …] → dazu alle Fenster nach screenshots/fenster/
-#                                                             (werkzeuge/oberflaeche.mjs mit Prüfung, kontrast.py)
+#                                                             (Oberflächenprüfung, pruefung/oberflaeche.pw.ts)
 #   packages/app/werkzeuge/aufnehmen.sh --nur-fenster [--nur …] → nur die Fenster
 #   packages/app/werkzeuge/aufnehmen.sh --demo              → dazu die Demo der Darstellung (demo-aufnehmen.mjs)
 #   Der volle Abschlusslauf: aufnehmen.sh --fenster --demo
@@ -18,11 +18,12 @@
 #    Quellen der Arbeitskopie.
 # 4. Aufnahmen in Echtzeit mit der Grafikkarte über CDP (aufnehmen.mjs); jede wartet, bis alle Drachen gezeichnet sind
 #    (höchstens 90 s). Mit SwiftShader und virtueller Zeit zeichnet die App die Papierfiguren nicht zuverlässig.
-# 5. fotos_ablegen.py: JPEG → WebP, Übersicht packages/app/screenshots/index.html (nur ohne ZIEL/FENSTER_ZIEL).
+# 5. fotos_ablegen.py: JPEG → WebP, Übersicht packages/app/screenshots/index.html (nur ohne ZIEL/ERGEBNIS).
 #
-# Umgebung: ZIEL (anderer Ordner der Raumfotos), FENSTER_ZIEL (anderer Ordner der Fenster), PORT (Vorschau-Server,
-# Standard 4261), CDP_PORT (Browser, Standard 9461; vorher prüfen, dass er frei ist), GRAFIK (gpu oder swiftshader),
-# WARTEN_MAX (90). --ohne-gross und --ohne-kontrast gehen an oberflaeche.mjs durch.
+# Umgebung: ZIEL (anderer Ordner der Raumfotos), ERGEBNIS (anderer Ordner für fenster/ und den Prüfbericht, Standard
+# packages/app/screenshots), PORT (Vorschau-Server, Standard 4261), CDP_PORT (Browser, Standard 9461; vorher prüfen, dass
+# er frei ist), GRAFIK (gpu oder swiftshader), WARTEN_MAX (90). Die Fenster nimmt die Oberflächenprüfung (Playwright) auf;
+# --nur wählt dort die Tests, deren Name einen der Teile enthält.
 set -euo pipefail
 wurzel="$(cd "$(dirname "$0")/../../.." && pwd)"
 werkzeuge="$wurzel/packages/app/werkzeuge"
@@ -75,12 +76,17 @@ if [[ "$raeume" == "1" ]]; then
   AUSGABE="$dist" STAENDE="$arbeit/staende.json" node "$werkzeuge/aufnehmen.mjs" ${weiter[@]+"${weiter[@]}"}
 fi
 if [[ "$fenster" == "1" ]]; then
-  AUSGABE="$dist" GRAFIK="${GRAFIK:-gpu}" PORT="${PORT:-4261}" CDP_PORT="${CDP_PORT:-9461}" node "$werkzeuge/oberflaeche.mjs" ${weiter[@]+"${weiter[@]}"}
-  [[ " ${weiter[*]-} " == *" --ohne-kontrast "* ]] || python3 -I "$werkzeuge/kontrast.py"
+  # --nur a,b → nur die Tests, deren Name a oder b enthält (Namen bestehen aus Buchstaben, Ziffern und Bindestrichen)
+  auswahl=()
+  for ((i = 0; i < ${#weiter[@]}; i++)); do
+    [[ "${weiter[$i]}" == --nur ]] && auswahl=(-g "${weiter[$((i + 1))]//,/|}")
+  done
+  (cd "$kopie/packages/app" && AUSGABE="$dist" GRAFIK="${GRAFIK:-gpu}" PORT="${PORT:-4261}" ERGEBNIS="${ERGEBNIS:-$wurzel/packages/app/screenshots}" \
+    npx playwright test oberflaeche ${auswahl[@]+"${auswahl[@]}"}) || true
 fi
 if [[ "$demo" == "1" ]]; then
   WURZEL="$kopie" GRAFIK="${GRAFIK:-gpu}" node "$werkzeuge/demo-aufnehmen.mjs"
 fi
-if [[ -z "${ZIEL:-}" && -z "${FENSTER_ZIEL:-}" ]]; then
+if [[ -z "${ZIEL:-}" && -z "${ERGEBNIS:-}" ]]; then
   AUFNAHME_STAND="$(git -C "$wurzel" log -1 --format='%h %cs')${ARBEITSBAUM:+ + Arbeitsbaum}" python3 -I "$werkzeuge/fotos_ablegen.py"
 fi

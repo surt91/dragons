@@ -32,6 +32,9 @@
     display: grid;
     gap: var(--a2);
     width: min(26rem, calc(100vw - 2rem));
+    /* Die Zettel liegen oft über dem Fuß eines Fensters („Plan bestätigen“, „Starts austragen“): Klicks gehen durch
+       sie hindurch, nur das Kreuz zum Schließen fängt sie. */
+    pointer-events: none;
   }
   /* Meldung: Notizzettel am Rand, links eine Tintenlinie in der Farbe der Art (Farbe trägt nie allein: Zeichen und
      bei Fehlern der fette Satz „Das geht gerade nicht.“) */
@@ -69,6 +72,7 @@
     color: var(--moos);
   }
   .schliessen {
+    pointer-events: auto;
     display: grid;
     place-items: center;
     width: 2rem;

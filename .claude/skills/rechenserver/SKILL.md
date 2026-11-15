@@ -28,9 +28,16 @@ Antwortet er nicht:
 
 `werkzeuge/entfernt.sh -- <befehl>` kopiert den Arbeitsstand auf den Server und führt den Befehl dort aus. Verfahren und Fallen: `werkzeuge/README.md`.
 
-- Lohnt sich für die Langzeit-Probe des Kerns und andere Läufe über Minuten. Die Testsuite und die Typprüfung laufen lokal schneller, Browser-Prüfungen nur lokal.
+- Lohnt sich für die Langzeit-Probe des Kerns und andere Läufe über Minuten. Die Testsuite und die Typprüfung laufen lokal schneller.
 - Kopiert wird der Arbeitsbaum, nicht ein Commit. Für einen Vergleich mit einem älteren Stand einen `git worktree` anlegen und mit eigenem `--name` starten.
 - Nicht alle Kerne belegen: Der Server erzeugt nebenher Bilder, und es laufen dort fremde Aufgaben. Parallelität begrenzen.
+
+## Browser-Prüfungen
+
+`werkzeuge/abschluss.sh` fährt die Abschlussprüfung (Durchspieltest, Oberflächenprüfung mit Kontrast, Aufnahmen) am letzten Commit auf dem Server mit Grafikkarte und holt Bilder und Bericht zurück. Einzelne Schritte mit `--nur`, ohne Server nur mit `--lokal`. Verfahren und Fallen: `werkzeuge/README.md`.
+
+- Einmal am Ende einer Arbeit, im Hintergrund (App-Regel 11); während der Arbeit nur gezielte Aufnahmen.
+- Die Grafikkarte teilt sich der Lauf mit dem Bildserver: `--parallel` nur, wenn gerade keine Bilder entstehen.
 
 ## Bilder
 

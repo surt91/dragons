@@ -24,4 +24,27 @@ Fallen:
 - **Der Server erzeugt auch die Bilder.** Die Proben brauchen nur Prozessorkerne; trotzdem nicht alle Kerne belegen (`--parallel`), solange Bilder entstehen.
 - **`/tmp` liegt dort im Arbeitsspeicher** und ist nach einem Neustart leer. Der erste Lauf danach dauert wegen `npm ci` etwa zwei Minuten.
 - **Ergebnisdateien** (`--json <datei>`) bleiben auf dem Server; mit `scp` holen oder die Ausgabe lokal umleiten.
-- Browser-Prüfungen (Aufnahmen, Durchspieltest) laufen dort nicht.
+- Browser-Prüfungen laufen nicht über `entfernt.sh` (der Abgleich löscht den Build), sondern über `abschluss.sh`.
+
+## Abschlussprüfung im Browser (`abschluss.sh`)
+
+Die Browser-Prüfungen der App am Ende einer Arbeit, in einem Befehl:
+
+```bash
+werkzeuge/abschluss.sh                          # alles: Durchspieltest, Oberflächenprüfung mit Kontrast, Räume, Demo
+werkzeuge/abschluss.sh --nur durchspiel         # nur einzelne Schritte (durchspiel, oberflaeche, raeume, demo)
+werkzeuge/abschluss.sh --parallel               # Schritte gleichzeitig
+werkzeuge/abschluss.sh --lokal                  # auf diesem Rechner statt auf dem Server
+```
+
+- Geprüft wird der **letzte Commit** (`git archive`, mit `--stand <commit>` ein anderer), nicht der Arbeitsbaum. Er kommt nach `/tmp/drachen/abschluss` auf dem Server; `node_modules` bleiben dort liegen, `npm ci` läuft nur bei geändertem `package-lock.json`.
+- Dort baut `packages/app/werkzeuge/abschluss-lauf.sh` die App und fährt die Prüfungen mit `GRAFIK=gpu`. Ohne nutzbare Grafikkarte bricht der Lauf ab, statt langsam mit Software-Rendering zu prüfen.
+- Bilder und Prüfberichte kommen nach `packages/app/screenshots/{durchspiel,fenster,raeume,demo}/` und in die Übersicht `screenshots/index.html`; der Bericht (grün/rot je Prüfung, Fehlschläge, Dauer, WebGL-Renderer) steht auf der Standardausgabe und in `screenshots/abschluss/bericht.txt`, die Protokolle daneben. Rückgabe 0 nur, wenn alles grün ist.
+- Ist der Server nicht erreichbar, bricht das Skript mit Hinweis ab; lokal läuft es nur mit `--lokal`.
+
+Fallen:
+
+- **Ports:** Die Prüfungen nutzen auf dem Server einen eigenen Bereich (`PORT_BASIS`, siehe `abschluss-lauf.sh`). Ist ein Port belegt, bricht die Prüfung ab, statt still gegen einen alten Server zu prüfen.
+- **Aufräumen:** Browser, Vite-Server und Profile enden mit dem Lauf, auch bei Strg+C (die Verbindung läuft mit Terminal, der Abbruch kommt dort als Signal an). Nach einem harten Abbruch der Verbindung mit `ps` nach `drachen-cdp-` und `vite` sehen.
+- **Parallel:** Die Prüfungen teilen sich die Grafikkarte mit dem Bildserver. Vorher `server-status.sh` ansehen; erzeugt der Bildserver gerade, lieber nacheinander.
+- **Die Oberflächenprüfung ist rot**, sobald sie einen Befund hat (angeschnittene Zeile, Linie durch Schrift …), auch einen bekannten. Bekannte Befunde stehen in `design/beobachtungsliste.md`.

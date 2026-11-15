@@ -63,7 +63,7 @@ Eine Vitrine im Trophäenzimmer für besondere Fundstücke, getrennt von den Reg
 
 - **Seltenheit bestimmt die Größe** (Idee des Auftraggebers): vier Stufen, die in einem Raster verschieden viel Platz brauchen – von einem Feld für das Ungewöhnliche bis zu einem großen Stück für das Sagenhafte (etwa 1×1, 1×2, 2×2, 2×3). So sieht man der Vitrine an, was ein Gestüt erlebt hat.
 - **Die Stufe gehört zum Fundstück** und steht in seinen Daten, nicht in der Vitrine.
-- **Wie die Trophäen:** Der Platz ist begrenzt, der Spieler wählt, was ausgestellt wird; nichts geht verloren, was nicht ausgestellt ist.
+- **Truhe zum Tauschen** (entschieden 2026-11-15): Der Platz ist begrenzt. Was nicht in die Vitrine passt, liegt in einer Truhe und lässt sich jederzeit gegen ein ausgestelltes Stück tauschen. Nichts geht verloren. Im Kontor steht bereits eine Truhe.
 - **Die Stufen heißen** ungewöhnlich, selten, kostbar, sagenhaft (entschieden 2026-11-15).
 - **Freies Anordnen** (entschieden 2026-11-15): Der Spieler stellt die Stücke selbst ins Raster. Das ist das erste Ziehen und Ablegen im Spiel; es braucht auch einen Weg über die Tastatur (Stück wählen, Feld wählen).
 - **Vitrine und Pokalschrank wachsen mit dem Ausbau** (entschieden 2026-11-15). Beide stehen im Kontor – der Pokalschrank heute schon –, also hängt ihre Größe an den Ausbaustufen des Kontors (`GEBAEUDE.kontor`), nicht an einem eigenen Gebäude. Die Regalplätze der Trophäen (`TROPHAEEN.regalPlaetze`) werden dafür ein Wert je Stufe.
@@ -87,6 +87,6 @@ Bewusst noch nicht gebaut: Kataloge der Gerüchte und Gegenstände, Wege, sie zu
 - **Verletzungen:** kommen sie mit dem Kampf, und wie wirken sie dann auf Abenteuer?
 - **Jagd:** zurückgestellt.
 - **Hort oder Trophäenzimmer:** Legt die Szene fest, wohin ein Fundstück kommt, oder wählt der Spieler?
-- **Vitrine:** Größe des Rasters je Ausbaustufe; was mit Stücken geschieht, die nicht mehr hineinpassen; wo die Vitrine im Kontor-Panorama steht (die rechte Wand ist bisher frei).
+- **Vitrine:** Größe des Rasters je Ausbaustufe; wo die Vitrine im Kontor-Panorama steht (die rechte Wand ist bisher frei).
 - **Werkbank:** Umfang für die Probe-Schatzsuche (ein oder zwei Rezepte), ob ein Rezept scheitern kann.
 - **Vertrautheit je Ziel:** ob, und wie stark sie Szenen und Funde verschiebt.

@@ -10,7 +10,7 @@
  *
  * Flügellose Drachen (Körperwelle, kein Gleitbild) „gleiten“ mit langsamer Welle statt anzuhalten.
  */
-import type { Fahrwerte } from './logik.ts';
+import type { rennlauf } from '@drachen/kern';
 
 export interface FlugAnimation {
   /** Phase im Schlagzyklus, 0 … 1. */
@@ -48,7 +48,7 @@ export interface FlugLage {
 }
 
 /** Schlagfrequenz (Hz) und ob der Drache gleiten möchte. */
-export function schlagTakt(lage: FlugLage, fw: Pick<Fahrwerte, 'steig'>): { frequenz: number; gleiten: boolean } {
+export function schlagTakt(lage: FlugLage, fw: Pick<rennlauf.Fahrwerte, 'steig'>): { frequenz: number; gleiten: boolean } {
   if (lage.erschoepft) return { frequenz: FLUG.erschoepft, gleiten: false };
   const steigen = Math.max(0, Math.min(1, -lage.vy / Math.max(1, fw.steig)));
   let frequenz: number = lage.sprintet ? FLUG.sprint : lage.windschatten ? FLUG.windschatten : FLUG.reise;

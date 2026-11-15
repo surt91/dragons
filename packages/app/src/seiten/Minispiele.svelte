@@ -11,14 +11,10 @@
   - halt=<Sekunden> – im Testmodus bei dieser Spielzeit anhalten (Bildschirmfotos)
 -->
 <script lang="ts">
-  import {
-    type ArtId, type Aussehen, type AttributId, ARTEN, type Rennklasse, REFERENZ_AUSSEHEN, type Zielbahn, type Zielschiessaufgabe,
-    auspraegung, aussehenVon, ergebnisText, phaenotypVon, rennlauf, rennwert, stallDrachen, zielfuehrung, zielscheiben, zielwind,
-  } from '@drachen/kern';
+  import { ARTEN, type ArtId, type AttributId, auspraegung, type Aussehen, aussehenVon, ergebnisText, phaenotypVon, REFERENZ_AUSSEHEN, type Rennklasse, rennlauf, rennwert, stallDrachen, type Zielbahn, zielfuehrung, zielscheiben, type Zielschiessaufgabe, zielwind } from '@drachen/kern';
   import Seitenkopf from '../lib/komponenten/Seitenkopf.svelte';
   import Piktogramm from '../lib/komponenten/Piktogramm.svelte';
   import Ringvorfuehrung from '../minispiele/Ringvorfuehrung.svelte';
-  import { RENN_EIGENSCHAFTEN } from '../minispiele/rennen/logik.ts';
   import Rennen from '../minispiele/Rennen.svelte';
   import Zielschiessen from '../minispiele/Zielschiessen.svelte';
   import { spiel as spielstand } from '../lib/spiel.svelte.ts';
@@ -38,8 +34,8 @@
   const ZIEL_REGLER: readonly AttributId[] = ['praezision', 'gelassenheit', 'odemKraft', 'odemReichweite', 'wendigkeit', 'ausdauer'];
   const SPIELE = {
     schau: { name: 'Ringvorführung (Schau)', art: { disziplin: 'schau' }, regler: ['gelassenheit', 'mut'] },
-    rennen: { name: 'Flugrennen', art: { disziplin: 'rennen', rennklasse: 'flug' }, regler: RENN_EIGENSCHAFTEN.flug },
-    bodenrennen: { name: 'Bodenrennen', art: { disziplin: 'rennen', rennklasse: 'boden' }, regler: RENN_EIGENSCHAFTEN.boden },
+    rennen: { name: 'Flugrennen', art: { disziplin: 'rennen', rennklasse: 'flug' }, regler: rennlauf.RENN_EIGENSCHAFTEN.flug },
+    bodenrennen: { name: 'Bodenrennen', art: { disziplin: 'rennen', rennklasse: 'boden' }, regler: rennlauf.RENN_EIGENSCHAFTEN.boden },
     scheiben: { name: 'Zielschießen: Scheiben', art: { disziplin: 'zielschiessen', bahn: 'scheiben' }, regler: ZIEL_REGLER },
     weite: { name: 'Zielschießen: Weitziele', art: { disziplin: 'zielschiessen', bahn: 'weite' }, regler: ZIEL_REGLER },
     kruege: { name: 'Zielschießen: Tonkrüge', art: { disziplin: 'zielschiessen', bahn: 'kruege' }, regler: ZIEL_REGLER },

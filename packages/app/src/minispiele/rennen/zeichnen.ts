@@ -4,16 +4,15 @@
  * Schrittmacher mit Windschatten und der eigene Drache. Das Bodenrennen zeichnet statt Himmel, Thermik und Wimpeln den
  * Felspfad (`felspfad.ts`); was wo steht, sagt `ZEICHNER` je Rennklasse.
  */
-import type { Rennklasse } from '@drachen/kern';
+import { RENN_WELT_HOEHE, type Rennklasse, rennlauf, RENNLAUF } from '@drachen/kern';
 import type { FlugAnimation } from './flug.ts';
 import { type FelsBild, felsLandschaft, felsPfosten, sonnensteine } from './felspfad.ts';
 import { RENN_KULISSE } from './kulisse.ts';
-import { RENNEN, type RennZustand, type Strecke, WELT_HOEHE, linienHoehe } from './logik.ts';
 
 export const BREITE = 960;
 export const HOEHE = 540;
 /** Logische Pixel je Welteinheit. */
-const S = HOEHE / WELT_HOEHE;
+const S = HOEHE / RENN_WELT_HOEHE;
 /** Bildschirmposition des eigenen Drachen (logische Pixel). */
 const DRACHE_X = 270;
 
@@ -40,8 +39,8 @@ export interface Sprite {
 export interface RennBild {
   /** Rennzeit in s (negativ: Countdown). */
   zeit: number;
-  zustand: RennZustand;
-  strecke: Strecke;
+  zustand: rennlauf.RennZustand;
+  strecke: rennlauf.Strecke;
   reise: number;
   sprite: Sprite | null;
   rivale: Sprite | null;
@@ -121,7 +120,7 @@ function landschaft(ctx: CanvasRenderingContext2D, kameraX: number, zeit: number
 }
 
 function boden(ctx: CanvasRenderingContext2D, kameraX: number): void {
-  const y = RENNEN.boden * S + 22;
+  const y = RENNLAUF.boden * S + 22;
   ctx.fillStyle = '#6f8a4c';
   ctx.fillRect(0, y, BREITE, HOEHE - y);
   ctx.fillStyle = '#5b7540';
@@ -277,7 +276,7 @@ function ziel(ctx: CanvasRenderingContext2D, b: RennBild, kameraX: number): void
   const x = (b.strecke.laenge - kameraX) * S;
   if (x < -30 || x > BREITE + 30) return;
   const feld = 14;
-  for (let y = 0; y < RENNEN.boden * S + 22; y += feld) {
+  for (let y = 0; y < RENNLAUF.boden * S + 22; y += feld) {
     for (let k = 0; k < 2; k++) {
       ctx.fillStyle = (Math.floor(y / feld) + k) % 2 === 0 ? '#2a1f16' : '#fbf6ea';
       ctx.fillRect(x + k * feld - feld, y, feld, feld);
@@ -328,10 +327,10 @@ function drache(
 function windschattenSpur(ctx: CanvasRenderingContext2D, b: RennBild, kameraX: number): void {
   const z = b.zustand;
   const rx = (z.rivaleX - kameraX) * S;
-  const ry = linienHoehe(b.strecke, z.rivaleX) * S;
+  const ry = rennlauf.linienHoehe(b.strecke, z.rivaleX) * S;
   const drin = z.windschatten;
-  const von = rx - RENNEN.windschattenAbstand[1] * b.reise * S;
-  const bis = rx - RENNEN.windschattenAbstand[0] * b.reise * S;
+  const von = rx - RENNLAUF.windschattenAbstand[1] * b.reise * S;
+  const bis = rx - RENNLAUF.windschattenAbstand[0] * b.reise * S;
   if (bis < -10 || von > BREITE + 10) return;
   ctx.strokeStyle = drin ? 'rgba(255, 255, 255, 0.9)' : 'rgba(255, 255, 255, 0.5)';
   ctx.lineWidth = drin ? 3 : 2;
@@ -389,7 +388,7 @@ export function zeichneRennen(ctx: CanvasRenderingContext2D, massstab: number, b
   // Schrittmacher
   if (b.rivale) {
     const rx = (z.rivaleX - kameraX) * S;
-    const ry = linienHoehe(b.strecke, z.rivaleX) * S;
+    const ry = rennlauf.linienHoehe(b.strecke, z.rivaleX) * S;
     if (rx > -150 && rx < BREITE + 150) {
       drache(ctx, b.rivale, rx, ry, 0, 0.9, b.bewegung ? Math.sin(b.zeit * 9) : 0, b.flug?.rivale, b.bewegung, b.zeit);
       ctx.fillStyle = '#4a321c';

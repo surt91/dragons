@@ -1,17 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import {
-  SCHUSS_PUNKTE, ZIELBAHN_REIHENFOLGE, type Zielbahn, type Zielschiessaufgabe, type Zielwerte, alsLeistung, pAusErgebnis, zielfuehrung, zielscheiben,
-  zielwind,
-} from '@drachen/kern';
-import {
-  BAHN_REGEL, type Bezugspunkte, KEINE_EINGABE, type Stand, type Zustand, bezugspunkte, erzeugeSchuetze, erzeugeStand, hoechstpunkte, punkte,
-  schiesse, schritt, simuliere, startZustand, zeitFuer,
-} from '../src/minispiele/zielschiessen/logik.ts';
+import { alsLeistung, BAHN_REGEL, pAusErgebnis, schiessstand, SCHUSS_PUNKTE, type Zielbahn, ZIELBAHN_REIHENFOLGE, zielfuehrung, zielscheiben, type Zielschiessaufgabe, type Zielwerte, zielwind } from '@drachen/kern';
 
 /** Führungsgüte der Punkte am Bezug des Drachen (wie im Kern). */
-const zielP = (pkt: number, ref: Pick<Bezugspunkte, 'ideal' | 'sauber'>): number => pAusErgebnis('zielschiessen', alsLeistung('zielschiessen', { null: 0, ...ref }), pkt);
-const referenz = bezugspunkte;
-const werteAus = (_s: Stand, z: Zustand, ref: Bezugspunkte) => ({ p: zielP(punkte(z), ref) });
+const zielP = (pkt: number, ref: Pick<schiessstand.Bezugspunkte, 'ideal' | 'sauber'>): number => pAusErgebnis('zielschiessen', alsLeistung('zielschiessen', { null: 0, ...ref }), pkt);
+const referenz = schiessstand.bezugspunkte;
+const werteAus = (_s: schiessstand.Stand, z: schiessstand.Zustand, ref: schiessstand.Bezugspunkte) => ({ p: zielP(schiessstand.punkte(z), ref) });
 import { fuehrungText, windText } from '../src/minispiele/zielschiessen/texte.ts';
 
 const gleich = (w: number): Zielwerte => ({ praezision: w, gelassenheit: w, odemKraft: w, odemReichweite: w, wendigkeit: w, ausdauer: w });
@@ -27,9 +20,9 @@ const mittel = (xs: number[]): number => xs.reduce((a, b) => a + b, 0) / xs.leng
 function messen(bahn: Zielbahn, w: number, seeds = 24): Record<'gut' | 'mittel' | 'schwach' | 'ideal' | 'sauber', number> {
   const p: Record<string, number[]> = { gut: [], mittel: [], schwach: [], ideal: [], sauber: [] };
   for (let seed = 1; seed <= seeds; seed++) {
-    const s = erzeugeStand(aufgabe(bahn, seed, gleich(w)), seed);
+    const s = schiessstand.erzeugeStand(aufgabe(bahn, seed, gleich(w)), seed);
     const ref = referenz(s);
-    for (const art of ['gut', 'mittel', 'schwach', 'ideal', 'sauber'] as const) p[art]!.push(werteAus(s, simuliere(s, erzeugeSchuetze(art, s, seed * 7)), ref).p);
+    for (const art of ['gut', 'mittel', 'schwach', 'ideal', 'sauber'] as const) p[art]!.push(werteAus(s, schiessstand.simuliere(s, schiessstand.erzeugeSchuetze(art, s, seed * 7)), ref).p);
   }
   return Object.fromEntries(Object.entries(p).map(([k, v]) => [k, mittel(v)])) as Record<'gut' | 'mittel' | 'schwach' | 'ideal' | 'sauber', number>;
 }
@@ -37,9 +30,9 @@ function messen(bahn: Zielbahn, w: number, seeds = 24): Record<'gut' | 'mittel' 
 describe('Zielschießen: Ablauf', () => {
   it('ist deterministisch und gibt je Ziel genau einen Schuss ab', () => {
     for (const bahn of ZIELBAHN_REIHENFOLGE) {
-      const s = erzeugeStand(aufgabe(bahn, 3, gleich(50)), 3);
-      const a = simuliere(s, erzeugeSchuetze('mittel', s, 5));
-      const b = simuliere(s, erzeugeSchuetze('mittel', s, 5));
+      const s = schiessstand.erzeugeStand(aufgabe(bahn, 3, gleich(50)), 3);
+      const a = schiessstand.simuliere(s, schiessstand.erzeugeSchuetze('mittel', s, 5));
+      const b = schiessstand.simuliere(s, schiessstand.erzeugeSchuetze('mittel', s, 5));
       expect(a).toEqual(b);
       expect(a.phase).toBe('fertig');
       expect(a.schuesse.map((x) => x.ziel)).toEqual(s.aufgabe.ziele.map((_, i) => i));
@@ -47,46 +40,46 @@ describe('Zielschießen: Ablauf', () => {
   });
 
   it('ohne Eingabe läuft die Zeit je Ziel ab: kein Punkt, p = 0', () => {
-    const s = erzeugeStand(aufgabe('kruege', 2, gleich(50)), 2);
-    let z = startZustand(s);
-    while (z.phase !== 'fertig' && z.t < 200) z = schritt(s, z, KEINE_EINGABE);
+    const s = schiessstand.erzeugeStand(aufgabe('kruege', 2, gleich(50)), 2);
+    let z = schiessstand.startZustand(s);
+    while (z.phase !== 'fertig' && z.t < 200) z = schiessstand.schritt(s, z, schiessstand.KEINE_EINGABE);
     expect(z.schuesse.every((x) => x.art === 'zeit')).toBe(true);
-    expect(z.t).toBeCloseTo(s.aufgabe.ziele.reduce((summe, _, i) => summe + zeitFuer(s, i), 0), 0);
-    expect(zeitFuer(s, 0)).toBeGreaterThan(BAHN_REGEL.kruege.zeitJeZiel);
+    expect(z.t).toBeCloseTo(s.aufgabe.ziele.reduce((summe, _, i) => summe + schiessstand.zeitFuer(s, i), 0), 0);
+    expect(schiessstand.zeitFuer(s, 0)).toBeGreaterThan(BAHN_REGEL.kruege.zeitJeZiel);
     expect(werteAus(s, z, referenz(s)).p).toBe(0);
   });
 
   it('zu lange gehalten verpufft die Ladung; erst nach dem Loslassen lädt der Drache neu', () => {
-    const s = erzeugeStand(aufgabe('scheiben', 4, gleich(20)), 4);
-    let z = startZustand(s);
-    const halten = { ...KEINE_EINGABE, laden: true };
-    while (z.phase === 'schwenk') z = schritt(s, z, halten);
+    const s = schiessstand.erzeugeStand(aufgabe('scheiben', 4, gleich(20)), 4);
+    let z = schiessstand.startZustand(s);
+    const halten = { ...schiessstand.KEINE_EINGABE, laden: true };
+    while (z.phase === 'schwenk') z = schiessstand.schritt(s, z, halten);
     expect(z.phase).toBe('zielen');
     expect(z.gesperrt).toBe(false);
     let t = 0;
-    while (z.verpufft === 0 && t++ < 1000) z = schritt(s, z, halten);
+    while (z.verpufft === 0 && t++ < 1000) z = schiessstand.schritt(s, z, halten);
     expect(z.verpufft).toBe(1);
     expect(z.phase).toBe('zielen');
-    z = schritt(s, z, halten);
+    z = schiessstand.schritt(s, z, halten);
     expect(z.phase).toBe('zielen');
-    z = schritt(s, schritt(s, z, KEINE_EINGABE), halten);
+    z = schiessstand.schritt(s, schiessstand.schritt(s, z, schiessstand.KEINE_EINGABE), halten);
     expect(z.phase).toBe('laden');
   });
 
   it('Wind und Abfall versetzen den Einschlag; wer vorhält, trifft besser', () => {
     // Herbst, schwacher Drache: viel Wind, kurze Reichweite
-    const s = erzeugeStand(aufgabe('weite', 9, gleich(10), 13), 9);
-    const z = { ...startZustand(s), phase: 'laden' as const, ladung: 1, x: s.lagen[0]!.x, y: s.lagen[0]!.y };
-    const schuss = schiesse(s, z);
+    const s = schiessstand.erzeugeStand(aufgabe('weite', 9, gleich(10), 13), 9);
+    const z = { ...schiessstand.startZustand(s), phase: 'laden' as const, ladung: 1, x: s.lagen[0]!.x, y: s.lagen[0]!.y };
+    const schuss = schiessstand.schiesse(s, z);
     expect(schuss.y).toBeGreaterThan(z.y);
-    expect(punkte(simuliere(s, erzeugeSchuetze('ideal', s)))).toBeGreaterThan(punkte(simuliere(s, erzeugeSchuetze('schwach', s))));
+    expect(schiessstand.punkte(schiessstand.simuliere(s, schiessstand.erzeugeSchuetze('ideal', s)))).toBeGreaterThan(schiessstand.punkte(schiessstand.simuliere(s, schiessstand.erzeugeSchuetze('schwach', s))));
   });
 
   it('Krüge zerspringen nur voll geladen', () => {
-    const s = erzeugeStand(aufgabe('kruege', 1, gleich(100), 7), 1);
+    const s = schiessstand.erzeugeStand(aufgabe('kruege', 1, gleich(100), 7), 1);
     const l = s.lagen[0]!;
-    const halb = schiesse(s, { ...startZustand(s), phase: 'laden', ladung: 0.5, x: l.x, y: l.y, t: 1 });
-    const voll = schiesse(s, { ...startZustand(s), phase: 'laden', ladung: 1, x: l.x, y: l.y, t: 1 });
+    const halb = schiessstand.schiesse(s, { ...schiessstand.startZustand(s), phase: 'laden', ladung: 0.5, x: l.x, y: l.y, t: 1 });
+    const voll = schiessstand.schiesse(s, { ...schiessstand.startZustand(s), phase: 'laden', ladung: 1, x: l.x, y: l.y, t: 1 });
     expect(halb.zersprungen).toBe(false);
     expect(voll.zersprungen || voll.abstand > 0.5).toBe(true);
     if (voll.zersprungen) expect(voll.wert).toBeGreaterThan(halb.wert);
@@ -97,15 +90,15 @@ describe('Zielschießen: Punkte und Führungsgüte (ADR 0021)', () => {
   it('jeder Schuss zählt ganze Punkte: der Ring, beim Krug zersprungen oder mit Sprung; die Summe ist die Wertung', () => {
     for (const bahn of ZIELBAHN_REIHENFOLGE) {
       for (let seed = 1; seed <= 4; seed++) {
-        const s = erzeugeStand(aufgabe(bahn, seed, gleich(60)), seed);
-        const z = simuliere(s, erzeugeSchuetze('gut', s, seed));
+        const s = schiessstand.erzeugeStand(aufgabe(bahn, seed, gleich(60)), seed);
+        const z = schiessstand.simuliere(s, schiessstand.erzeugeSchuetze('gut', s, seed));
         for (const x of z.schuesse) {
           expect(Number.isInteger(x.wert)).toBe(true);
           expect(x.wert).toBeGreaterThanOrEqual(0);
           expect(x.wert).toBeLessThanOrEqual(SCHUSS_PUNKTE.ringe);
         }
-        expect(punkte(z)).toBe(z.schuesse.reduce((a, x) => a + x.wert, 0));
-        expect(punkte(z)).toBeLessThanOrEqual(hoechstpunkte(s.aufgabe));
+        expect(schiessstand.punkte(z)).toBe(z.schuesse.reduce((a, x) => a + x.wert, 0));
+        expect(schiessstand.punkte(z)).toBeLessThanOrEqual(schiessstand.hoechstpunkte(s.aufgabe));
       }
     }
   });
@@ -137,10 +130,10 @@ describe('Zielschießen: Punkte und Führungsgüte (ADR 0021)', () => {
   });
 
   it('ein unruhiger Drache ist schwerer zu führen, sein bestes p bleibt erreichbar', () => {
-    const ruhig: Stand = erzeugeStand(aufgabe('scheiben', 6, gleich(90)), 6);
-    const unruhig: Stand = erzeugeStand(aufgabe('scheiben', 6, gleich(10)), 6);
+    const ruhig: schiessstand.Stand = schiessstand.erzeugeStand(aufgabe('scheiben', 6, gleich(90)), 6);
+    const unruhig: schiessstand.Stand = schiessstand.erzeugeStand(aufgabe('scheiben', 6, gleich(10)), 6);
     expect(ruhig.aufgabe.fuehrung.zittern).toBeLessThan(unruhig.aufgabe.fuehrung.zittern);
-    expect(werteAus(unruhig, simuliere(unruhig, erzeugeSchuetze('ideal', unruhig)), referenz(unruhig)).p).toBeGreaterThan(0.9);
+    expect(werteAus(unruhig, schiessstand.simuliere(unruhig, schiessstand.erzeugeSchuetze('ideal', unruhig)), referenz(unruhig)).p).toBeGreaterThan(0.9);
   });
 });
 

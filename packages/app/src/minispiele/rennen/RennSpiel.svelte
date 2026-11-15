@@ -1,5 +1,5 @@
 <!--
-  Laufendes Rennen: feste Simulationsschritte (logik.ts), Zeichnen per Canvas 2D,
+  Laufendes Rennen: feste Simulationsschritte (`rennlauf` im Kern), Zeichnen per Canvas 2D,
   Eingaben über Tastatur, Maus/Touch (Höhe ziehen) und Knöpfe.
 -->
 <script lang="ts">
@@ -9,29 +9,14 @@
   import { formatSekunden } from '../../lib/format.ts';
   import { Spielschleife, canvasAnpassen } from '../spielschleife.ts';
   import type { MinispielErgebnis, Testmodus } from '../typen.ts';
-  import {
-    type Fahrwerte,
-    type Pilot,
-    RENNEN,
-    type RennEingabe,
-    type RennZustand,
-    type Strecke,
-    erzeugePilot,
-    linienHoehe,
-    schritt,
-    startZustand,
-    rennzeit as rennzeitVon,
-    rivaleTempo,
-    verpassteTore,
-  } from './logik.ts';
-  import { type Platzierung, type Rennklasse, ergebnisText, platzUnter } from '@drachen/kern';
+  import { ergebnisText, type Platzierung, platzUnter, type Rennklasse, rennlauf, RENNLAUF } from '@drachen/kern';
   import { BREITE, HOEHE, type Sprite, WELT_MASSSTAB, zeichneRennen } from './zeichnen.ts';
   import { RENN_KULISSE } from './kulisse.ts';
   import { FLUG_START, type FlugAnimation, flugSchritt, schlagTakt } from './flug.ts';
 
   interface Props {
-    strecke: Strecke;
-    fahrwerte: Fahrwerte;
+    strecke: rennlauf.Strecke;
+    fahrwerte: rennlauf.Fahrwerte;
     /** Die anderen Starter mit ihrer Rennzeit: Marken auf der Streckenleiste. */
     feld: readonly Platzierung[];
     sprite: Sprite | null;
@@ -63,8 +48,8 @@
   });
 
   // Simulation (nicht reaktiv)
-  let z: RennZustand = untrack(() => startZustand(strecke, fahrwerte));
-  const pilot: Pilot | null = untrack(() => (testmodus ? erzeugePilot(testmodus, strecke, fahrwerte, seed) : null));
+  let z: rennlauf.RennZustand = untrack(() => rennlauf.startZustand(strecke, fahrwerte));
+  const pilot: rennlauf.Pilot | null = untrack(() => (testmodus ? rennlauf.erzeugePilot(testmodus, strecke, fahrwerte, seed) : null));
   const tasten = { hoch: false, runter: false, sprint: false };
   let knopfSprint = false;
   let zeigerY: number | null = null;
@@ -76,7 +61,7 @@
   let gemeldet = false;
   let schleife: Spielschleife;
 
-  function eingabe(): RennEingabe {
+  function eingabe(): rennlauf.RennEingabe {
     if (pilot) return pilot(z);
     return { hoch: tasten.hoch, runter: tasten.runter, sprint: tasten.sprint || knopfSprint, zielY: zeigerY };
   }
@@ -85,9 +70,9 @@
     const rennzeit = spielzeit - COUNTDOWN;
     // Feste Schritte bis zur aktuellen Zeit; die Obergrenze (10 s) schützt nur vor Endlosschleifen
     let schritte = 0;
-    while (!z.fertig && z.t + RENNEN.dt <= rennzeit && schritte < 600) {
+    while (!z.fertig && z.t + RENNLAUF.dt <= rennzeit && schritte < 600) {
       const vorherTore = z.tore.length;
-      z = schritt(z, eingabe(), strecke, fahrwerte);
+      z = rennlauf.schritt(z, eingabe(), strecke, fahrwerte);
       schritte++;
       if (z.tore.length > vorherTore) {
         const ergebnis = z.tore.at(-1);
@@ -107,19 +92,19 @@
       ? schlagTakt({ vy: z.vy, sprintet: z.sprintet, erschoepft: z.erschoepft, thermik: z.thermik, windschatten: z.windschatten }, fahrwerte)
       : { frequenz: 1.6, gleiten: false };
     flugEigen = flugSchritt(flugEigen, eigenTakt, dt, sprite?.figur?.gleitet === true);
-    const rivaleVy = ((linienHoehe(strecke, z.rivaleX + 5) - linienHoehe(strecke, z.rivaleX - 5)) / 10) * rivaleTempo(fahrwerte);
+    const rivaleVy = ((rennlauf.linienHoehe(strecke, z.rivaleX + 5) - rennlauf.linienHoehe(strecke, z.rivaleX - 5)) / 10) * rennlauf.rivaleTempo(fahrwerte);
     const rivaleTakt = schlagTakt({ vy: rivaleVy, sprintet: false, erschoepft: false, thermik: false, windschatten: false }, fahrwerte);
     flugRivale = flugSchritt(flugRivale, rivaleTakt, dt, rivale?.figur?.gleitet === true);
 
     anzeige = {
       zeit: Math.max(0, z.t),
       // Die Uhr zeigt die Rennzeit: gelaufene Zeit plus Strafzeit; im Ziel genau die Zeit der Rangliste.
-      uhr: z.fertig ? rennzeitVon(z) : Math.max(0, z.t) + RENNEN.torStrafe * verpassteTore(z),
+      uhr: z.fertig ? rennlauf.rennzeit(z) : Math.max(0, z.t) + RENNLAUF.torStrafe * rennlauf.verpassteTore(z),
       energie: z.energie / fahrwerte.energieMax,
       tempo: z.tempo / fahrwerte.reise,
       fortschritt: Math.min(1, z.x / strecke.laenge),
-      tore: z.tore.length - verpassteTore(z),
-      verpasst: verpassteTore(z),
+      tore: z.tore.length - rennlauf.verpassteTore(z),
+      verpasst: rennlauf.verpassteTore(z),
       sprint: z.sprintet,
       windschatten: z.windschatten,
       thermik: z.thermik,
@@ -137,7 +122,7 @@
           sprite,
           rivale,
           bewegung: !bewegungReduziert(),
-          banner: z.fertig ? `Ziel! ${ergebnisText('rennen', rennzeitVon(z))}` : null,
+          banner: z.fertig ? `Ziel! ${ergebnisText('rennen', rennlauf.rennzeit(z))}` : null,
           flug: { eigen: flugEigen, rivale: flugRivale },
           rennklasse,
         });
@@ -147,7 +132,7 @@
     if (fertigSeit !== null && spielzeit - fertigSeit > 1.2 && !gemeldet) {
       gemeldet = true;
       schleife.stoppen();
-      const zeit = rennzeitVon(z);
+      const zeit = rennlauf.rennzeit(z);
       const durch = z.tore.filter((t) => t === 'durch').length;
       onfertig({
         ausfuehrung: { zeit },
@@ -155,7 +140,7 @@
         assistenz: false,
         dauer: z.zielzeit ?? z.t,
         teilwerte: {
-          tore: strecke.tore.length ? durch / strecke.tore.length : 1, strafzeit: RENNEN.torStrafe * verpassteTore(z),
+          tore: strecke.tore.length ? durch / strecke.tore.length : 1, strafzeit: RENNLAUF.torStrafe * rennlauf.verpassteTore(z),
           sprint: z.zeitSprint, windschatten: z.zeitWindschatten, thermik: z.zeitThermik,
         },
       });
@@ -223,7 +208,7 @@
   const marken = $derived(feld.slice(0, 3).map((g, i) => ({ name: g.name, platz: i + 1, anteil: Math.min(1, anzeige.zeit / Math.max(0.1, g.ergebnis)) })));
   const kurs = $derived(
     anzeige.fortschritt > 0.1 && anzeige.fortschritt < 1 && feld.length > 0
-      ? platzUnter('rennen', anzeige.zeit / anzeige.fortschritt + RENNEN.torStrafe * anzeige.verpasst, feld.map((g) => g.ergebnis))
+      ? platzUnter('rennen', anzeige.zeit / anzeige.fortschritt + RENNLAUF.torStrafe * anzeige.verpasst, feld.map((g) => g.ergebnis))
       : null,
   );
 
@@ -273,7 +258,7 @@
       {#if kurs !== null}<span class="abzeichen see" data-kurs>auf Kurs für Platz {kurs}</span>{/if}
       <span class="abzeichen moos"><Piktogramm name="haken" /> {anzeige.tore} / {strecke.tore.length} {k.tore}</span>
       {#if anzeige.verpasst > 0}
-        <span class="abzeichen glut"><Piktogramm name="kreuz" /> {anzeige.verpasst} verpasst (+{formatSekunden(anzeige.verpasst * RENNEN.torStrafe)})</span>
+        <span class="abzeichen glut"><Piktogramm name="kreuz" /> {anzeige.verpasst} verpasst (+{formatSekunden(anzeige.verpasst * RENNLAUF.torStrafe)})</span>
       {/if}
       <span class="abzeichen">Tempo {prozent(anzeige.tempo)}</span>
     </div>

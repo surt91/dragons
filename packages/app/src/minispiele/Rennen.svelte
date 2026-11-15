@@ -10,8 +10,7 @@
   und Wendigkeit. Die anderen Starter sind schon geflogen; ihre Zeiten stehen als Marken auf der Streckenleiste.
 -->
 <script lang="ts">
-  import { type Aussehen, REFERENZ_AUSSEHEN, type Rennklasse } from '@drachen/kern';
-  import type { Fahrwerte, Strecke } from './rennen/logik.ts';
+  import { type Aussehen, REFERENZ_AUSSEHEN, type Rennklasse, rennlauf, RENNLAUF } from '@drachen/kern';
   import Minispielrahmen from './Minispielrahmen.svelte';
   import RennSpiel from './rennen/RennSpiel.svelte';
   import DrachenBild from '../lib/komponenten/DrachenBild.svelte';
@@ -21,7 +20,6 @@
   import { formatProzent, formatSekunden, stufe } from '../lib/format.ts';
   import { type MinispielProps, wert } from './typen.ts';
   import { attributName } from '../lib/texte.ts';
-  import { RENNEN, RENN_EIGENSCHAFTEN } from './rennen/logik.ts';
   import { FLUG_UHR_START, flugUhrStellen, flugZeit } from './rennen/flug.ts';
   import type { Sprite } from './rennen/zeichnen.ts';
   import { RENN_KULISSE } from './rennen/kulisse.ts';
@@ -32,8 +30,8 @@
     /** Flug- oder Bodenrennen (aus der Veranstaltung). */
     rennklasse: Rennklasse;
     /** Aufgabe des Kerns: die Strecke der Veranstaltung und die Fahrwerte des Drachen. */
-    strecke: Strecke;
-    fahrwerte: Fahrwerte;
+    strecke: rennlauf.Strecke;
+    fahrwerte: rennlauf.Fahrwerte;
   }
 
   let {
@@ -142,7 +140,7 @@
   });
 
   /** Was der Spieler über seinen Drachen liest – je Rennklasse die Werte, die das Fahrverhalten tragen. */
-  const eigenschaften = $derived(RENN_EIGENSCHAFTEN[rennklasse].map((id) => ({ name: attributName(id), wert: wert(werte, id) })));
+  const eigenschaften = $derived(rennlauf.RENN_EIGENSCHAFTEN[rennklasse].map((id) => ({ name: attributName(id), wert: wert(werte, id) })));
 </script>
 
 <Minispielrahmen titel={kulisse.titel} disziplin="rennen" {feld} {drache} {gestuet} info={kulisse.info} startText="Rennen starten" {assistenz} automatisch={testmodus !== undefined} bereit={geladen} {wiederholbar} {onergebnis}>
@@ -153,7 +151,7 @@
     <ul>
       <li><kbd>↑</kbd> <kbd>↓</kbd> oder ziehen: {kulisse.hoch.toLowerCase()} und {kulisse.runter.toLowerCase()}</li>
       <li><kbd>Leertaste</kbd> halten: {kulisse.sprint}</li>
-      <li>{kulisse.tore}: {strecke.tore.length}, verpasst je {formatSekunden(RENNEN.torStrafe)} Strafe</li>
+      <li>{kulisse.tore}: {strecke.tore.length}, verpasst je {formatSekunden(RENNLAUF.torStrafe)} Strafe</li>
     </ul>
     <p class="klein leise">
       Dein Drache:

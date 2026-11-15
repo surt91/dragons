@@ -1,25 +1,21 @@
 <!--
-  Laufendes Zielschießen: feste Simulationsschritte (logik.ts), Zeichnen per Canvas 2D (zeichnen.ts), Eingaben über
+  Laufendes Zielschießen: feste Simulationsschritte (`schiessstand` im Kern), Zeichnen per Canvas 2D (zeichnen.ts), Eingaben über
   Tastatur (Pfeile zielen, Umschalt fein, Leertaste halten zum Laden), Maus/Touch (zeigen zielt, gedrückt halten lädt)
   und einen Knopf zum Laden. Escape pausiert.
 -->
 <script lang="ts">
   import { onMount, untrack } from 'svelte';
-  import { DISZIPLIN_NAMEN, type Platzierung, ergebnisText, platzUnter } from '@drachen/kern';
+  import { DISZIPLIN_NAMEN, ergebnisText, type Platzierung, platzUnter, schiessstand, SCHIESSSTAND, SCHIESSSTAND_BREITE, SCHIESSSTAND_HOEHE } from '@drachen/kern';
   import Piktogramm from '../../lib/komponenten/Piktogramm.svelte';
   import { bewegungReduziert } from '../../lib/einstellungen.svelte.ts';
   import { Spielschleife, canvasAnpassen } from '../spielschleife.ts';
   import type { MinispielErgebnis, Testmodus } from '../typen.ts';
-  import {
-    BREITE, HOEHE, type Eingabe, type Schuetze, type Stand, ZIELSCHIESSEN_SPIEL, type Zustand, erzeugeSchuetze, punkte, restzeit,
-    schritt, startZustand, zeitFuer,
-  } from './logik.ts';
   import { ZIEL_KULISSE } from './kulisse.ts';
   import { type Meldung, type Schuetzenfigur, zeichneZielschiessen } from './zeichnen.ts';
   import { MELDUNG, schussText, windText } from './texte.ts';
 
   interface Props {
-    stand: Stand;
+    stand: schiessstand.Stand;
     /** Die anderen Starter mit ihren Punkten (für „auf Platz …“). */
     feld: readonly Platzierung[];
     figur: Schuetzenfigur | null;
@@ -40,10 +36,10 @@
   /** Beim Halt (`haltBei`) stehen geblieben: Haken `data-angehalten` für Aufnahmen und Prüfungen. */
   let angehalten = $state(false);
   let ansage = $state('');
-  let anzeige = $state({ rest: 1, phase: 'schwenk' as Zustand['phase'], punkte: 0 });
+  let anzeige = $state({ rest: 1, phase: 'schwenk' as schiessstand.Zustand['phase'], punkte: 0 });
 
-  let z: Zustand = untrack(() => startZustand(stand));
-  const schuetze: Schuetze | null = untrack(() => (testmodus ? erzeugeSchuetze(testmodus, stand, seed) : null));
+  let z: schiessstand.Zustand = untrack(() => schiessstand.startZustand(stand));
+  const schuetze: schiessstand.Schuetze | null = untrack(() => (testmodus ? schiessstand.erzeugeSchuetze(testmodus, stand, seed) : null));
   const tasten = { links: false, rechts: false, hoch: false, runter: false, fein: false, laden: false };
   let knopfLaden = false;
   let zeigerLaden = false;
@@ -53,7 +49,7 @@
   let gemeldet = false;
   let schleife: Spielschleife;
 
-  function eingabe(): Eingabe {
+  function eingabe(): schiessstand.Eingabe {
     if (schuetze) return schuetze(z);
     return {
       zeigerX: zeiger?.[0] ?? null, zeigerY: zeiger?.[1] ?? null,
@@ -63,7 +59,7 @@
   }
 
   /** Ansage und Banner nach einem Ereignis (neuer Schuss, Verpuffen). */
-  function melden(vorher: Zustand, spielzeit: number): void {
+  function melden(vorher: schiessstand.Zustand, spielzeit: number): void {
     if (z.verpufft > vorher.verpufft) {
       banner = { meldung: MELDUNG.verpufft, bis: spielzeit + 1.6 };
       ansage = 'Die Ladung ist verpufft. Loslassen und neu laden.';
@@ -73,7 +69,7 @@
     const ausgang = z.phase === 'treffer' && vorher.phase === 'flug' ? z.schuesse.at(-1)! : neu?.art === 'zeit' ? neu : null;
     if (ausgang) {
       const m = schussText(stand, ausgang);
-      banner = { meldung: m, bis: spielzeit + ZIELSCHIESSEN_SPIEL.trefferZeit };
+      banner = { meldung: m, bis: spielzeit + SCHIESSSTAND.trefferZeit };
       ansage = `${k.ziel} ${ausgang.ziel + 1}: ${m.titel.replace(/[.!]$/, '')}.${m.grund ? ` ${m.grund}` : ''}`;
     }
     if (z.phase === 'zielen' && vorher.phase === 'schwenk') ansage = `${k.ziel} ${z.ziel + 1} von ${stand.aufgabe.ziele.length}.`;
@@ -82,28 +78,28 @@
   function bild(spielzeit: number): void {
     const zeit = spielzeit - COUNTDOWN;
     let schritte = 0;
-    while (z.phase !== 'fertig' && z.t + ZIELSCHIESSEN_SPIEL.dt <= zeit && schritte < 600) {
+    while (z.phase !== 'fertig' && z.t + SCHIESSSTAND.dt <= zeit && schritte < 600) {
       const vorher = z;
-      z = schritt(stand, z, eingabe());
+      z = schiessstand.schritt(stand, z, eingabe());
       melden(vorher, spielzeit);
       schritte++;
     }
     if (z.phase === 'fertig' && fertigSeit === null) {
       fertigSeit = spielzeit;
-      banner = { meldung: { titel: `Geschafft! ${ergebnisText('zielschiessen', punkte(z))}`, grund: null }, bis: Infinity };
+      banner = { meldung: { titel: `Geschafft! ${ergebnisText('zielschiessen', schiessstand.punkte(z))}`, grund: null }, bis: Infinity };
       ansage = 'Alle Schüsse abgegeben.';
     }
     anzeige = {
-      rest: z.phase === 'fertig' ? 0 : restzeit(stand, z) / zeitFuer(stand, Math.min(z.ziel, stand.lagen.length - 1)),
+      rest: z.phase === 'fertig' ? 0 : schiessstand.restzeit(stand, z) / schiessstand.zeitFuer(stand, Math.min(z.ziel, stand.lagen.length - 1)),
       phase: z.phase,
       // Gezählt wird beim Einschlag, wie auf dem Schussbrett.
-      punkte: punkte({ schuesse: z.phase === 'flug' ? z.schuesse.slice(0, -1) : z.schuesse }),
+      punkte: schiessstand.punkte({ schuesse: z.phase === 'flug' ? z.schuesse.slice(0, -1) : z.schuesse }),
     };
     if (banner && spielzeit > banner.bis) banner = null;
     if (canvas) {
       const ctx = canvas.getContext('2d');
       if (ctx) {
-        zeichneZielschiessen(ctx, canvasAnpassen(canvas, BREITE), {
+        zeichneZielschiessen(ctx, canvasAnpassen(canvas, SCHIESSSTAND_BREITE), {
           stand, zustand: z, zeit, figur, bewegung: !bewegungReduziert(), meldung: zeit < 0 ? MELDUNG.bereit : (banner?.meldung ?? null),
         });
       }
@@ -111,7 +107,7 @@
     if (fertigSeit !== null && spielzeit - fertigSeit > 1 && !gemeldet) {
       gemeldet = true;
       schleife.stoppen();
-      const summe = punkte(z);
+      const summe = schiessstand.punkte(z);
       onfertig({
         ausfuehrung: { punkte: summe }, ergebnis: summe, assistenz: false, dauer: z.t,
         teilwerte: {
@@ -158,7 +154,7 @@
     const c = e.currentTarget as HTMLElement;
     const r = c.getBoundingClientRect();
     const x = e.clientX - r.left - c.clientLeft, y = e.clientY - r.top - c.clientTop;
-    return [(x / c.clientWidth) * BREITE, (y / c.clientHeight) * HOEHE];
+    return [(x / c.clientWidth) * SCHIESSSTAND_BREITE, (y / c.clientHeight) * SCHIESSSTAND_HOEHE];
   }
 
   function loesen(): void {

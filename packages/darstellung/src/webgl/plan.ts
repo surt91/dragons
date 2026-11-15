@@ -605,28 +605,7 @@ function planAus(a: Aussehen, geo: Geometrie, kieferWinkel?: number): Zeichenpla
   // --- 6. naher Flügel
   if (geo.fluegel) fluegelZeichnen(geo.fluegel.nah, 1, 'fluegel-nah');
 
-  // --- Grenzen: sichtbare Teile; der gemalte Kopf zählt mit seinem Umriss (nicht mit dem transparenten Bildrand),
-  //     multiplikative Kontaktschatten sind außerhalb des Körpers unsichtbar; an der Boxtür nur, was über der Kante liegt
-  const bbox: Rechteck = { minX: Infinity, minY: Infinity, maxX: -Infinity, maxY: -Infinity };
-  const kopfRand = Math.max(a.kopfLaenge, a.kopfHoehe) * 0.03;
-  for (const b of befehle) {
-    if (b.schatten || b.material.mischung === 'multiplizieren') continue;
-    // Stücke des Kopfes: nur der Unterkiefer reicht über den Umriss des Kopfes hinaus
-    if (b.name.startsWith('kopf-') && b.name !== 'kopf-kiefer') continue;
-    const g = b.name === 'kopf' && kopf.kontur.length > 2
-      ? grenzenVon(kopf.kontur, tuer ? 0 : -Infinity, kopfRand)
-      : b.name === 'kopf-kiefer'
-        ? grenzenVon(kopf.kiefer.kiefer.map((p) => dreheUmPunkt(p, kopf.kiefer.drehpunkt, -(kieferWinkel ?? 0))), tuer ? 0 : -Infinity, kopfRand)
-        : tuer ? grenzenVon(punkteVon(b.netz), 0) : netzGrenzen(b.netz);
-    if (!g || ![g.minX, g.minY, g.maxX, g.maxY].every(Number.isFinite)) continue;
-    bbox.minX = Math.min(bbox.minX, g.minX);
-    bbox.minY = Math.min(bbox.minY, g.minY);
-    bbox.maxX = Math.max(bbox.maxX, g.maxX);
-    bbox.maxY = Math.max(bbox.maxY, g.maxY);
-  }
-  if (!Number.isFinite(bbox.minX)) Object.assign(bbox, geo.bbox);
-  if (tuer) bbox.minY = 0;
-  else if (!geo.schwebt) bbox.minY = Math.min(bbox.minY, 0);
+  const bbox = planGrenzen(a, geo, befehle, kopf, kieferWinkel);
 
   // --- Porträt: Kopf (gemalter Umriss, Hörner, Stacheln, Barthaare) und oberer Hals
   const portraet: Rechteck = { minX: Infinity, minY: Infinity, maxX: -Infinity, maxY: -Infinity };
@@ -782,6 +761,37 @@ function planAus(a: Aussehen, geo: Geometrie, kieferWinkel?: number): Zeichenpla
 }
 
 // ---------------------------------------------------------------- Grenzen
+
+/**
+ * Grenzen des Plans: sichtbare Teile; der gemalte Kopf zählt mit seinem Umriss (nicht mit dem transparenten Bildrand),
+ * sein Unterkiefer mit dem gedrehten Umriss, die übrigen Stücke liegen im Kopf. Multiplikative Kontaktschatten sind
+ * außerhalb des Körpers unsichtbar; an der Boxtür zählt nur, was über der Kante liegt.
+ */
+function planGrenzen(a: Aussehen, geo: Geometrie, befehle: readonly Befehl[], kopf: KopfAbbildung, kieferWinkel: number | undefined): Rechteck {
+  const tuer = geo.pose === 'boxtuer';
+  const bbox: Rechteck = { minX: Infinity, minY: Infinity, maxX: -Infinity, maxY: -Infinity };
+  const kopfRand = Math.max(a.kopfLaenge, a.kopfHoehe) * 0.03;
+  const unten = tuer ? 0 : -Infinity;
+  const kiefer = (): Punkt[] => kopf.kiefer.kiefer.map((p) => dreheUmPunkt(p, kopf.kiefer.drehpunkt, -Math.min(kopf.kiefer.max, Math.max(0, kieferWinkel ?? 0))));
+  for (const b of befehle) {
+    if (b.schatten || b.material.mischung === 'multiplizieren') continue;
+    if (b.name.startsWith('kopf-') && b.name !== 'kopf-kiefer') continue;
+    const g = b.name === 'kopf' && kopf.kontur.length > 2
+      ? grenzenVon(kopf.kontur, unten, kopfRand)
+      : b.name === 'kopf-kiefer'
+        ? grenzenVon(kiefer(), unten, kopfRand)
+        : tuer ? grenzenVon(punkteVon(b.netz), 0) : netzGrenzen(b.netz);
+    if (!g || ![g.minX, g.minY, g.maxX, g.maxY].every(Number.isFinite)) continue;
+    bbox.minX = Math.min(bbox.minX, g.minX);
+    bbox.minY = Math.min(bbox.minY, g.minY);
+    bbox.maxX = Math.max(bbox.maxX, g.maxX);
+    bbox.maxY = Math.max(bbox.maxY, g.maxY);
+  }
+  if (!Number.isFinite(bbox.minX)) Object.assign(bbox, geo.bbox);
+  if (tuer) bbox.minY = 0;
+  else if (!geo.schwebt) bbox.minY = Math.min(bbox.minY, 0);
+  return bbox;
+}
 
 /** Eckpunkte eines Netzes. */
 function punkteVon(n: Netz): Punkt[] {

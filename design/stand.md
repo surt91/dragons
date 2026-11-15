@@ -6,13 +6,9 @@ Stand: 2026-11-15, abends. `main` ist bis zur anschaulichen Wertung (ADR 0021) g
 
 ## Läuft gerade
 
-Ein Zweig in eigenem Worktree (`.claude/worktrees/`), je von einem Agenten. Sie mergen und pushen nicht selbst.
+Nichts. Alle Zweige sind nach `main` zusammengeführt.
 
-| Zweig | Inhalt | Danach |
-|---|---|---|
-| `oberflaeche-befunde` | angeschnittene Zeilen, Zuchtbuch mit großer Schrift, Meldungen über Knöpfen, Liste erwarteter Befunde der Oberflächenprüfung, `data-…`-Haken, Standardvergleich bei Mischlingen | Oberflächenprüfung soll grün sein |
-
-`laden-nach-bedarf` und `strukturpflege` sind zusammengeführt (Tests grün), aber noch nicht gepusht. Zusammenführen: Zweig für Zweig nach `main` mergen (die Dateien in `design/beobachtungen/` haben einen union-Merge), dann Tests, Typprüfung und `werkzeuge/abschluss.sh`, dann pushen (Regel in der [`CLAUDE.md`](../CLAUDE.md)). Fertige Worktrees und Zweige danach entfernen.
+Arbeitsweise für Zweige: je Agent ein eigener Worktree (`.claude/worktrees/`) mit eigenem Zweig; sie mergen und pushen nicht selbst. Zusammenführen: Zweig für Zweig nach `main` mergen (die Dateien in `design/beobachtungen/` haben einen union-Merge), dann Tests, Typprüfung und `werkzeuge/abschluss.sh`, dann pushen (Regel in der [`CLAUDE.md`](../CLAUDE.md)). Fertige Worktrees und Zweige danach entfernen.
 
 ## Als Nächstes, in dieser Reihenfolge
 
@@ -26,7 +22,7 @@ Ein Zweig in eigenem Worktree (`.claude/worktrees/`), je von einem Agenten. Sie 
 ## Liegt beim Auftraggeber
 
 - **Spieltest der neuen Wertung**, vor allem Zielschießen (Abstimmung), dazu Rennen, Schau, Kiefergelenk (Gähnen), Ladebildschirm. Danach Stellwerte nachziehen (`daten/minispiele.ts`, ADR 0021).
-- **CI ansehen:** Der Job `durchspielen` lief nach dem Push vom 2026-11-15 zum ersten Mal und war ungetestet. Von hier aus nicht einsehbar (kein `gh`).
+- **CI:** Der Job `durchspielen` brauchte auf den Runnern rund 30 Minuten und läuft seit dem 2026-11-15 nur noch von Hand; eine Prüfung schlug dort fehl (welche, ist offen – die `FEHL`-Zeile aus dem Log fehlt). Von hier aus nicht einsehbar (kein `gh`).
 - Freiwillig: Repo öffentlich stellen und Pages-Quelle „GitHub Actions“; Dependabot.
 
 ## Arbeitsweise, die nicht in den Regeln steht

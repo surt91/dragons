@@ -8,7 +8,7 @@ Kurz und dauerhaft gültig. Zahlen, Stände und Listen stehen nicht hier, sonder
 - `packages/darstellung`: zeichnet Drachen und Eier. Kennt den Kern, nicht die App.
 - `packages/app`: Oberfläche. Nutzt Kern und Darstellung nur über den Paketeingang (`@drachen/…`).
 - `werkzeuge/`: erzeugt alle Bilder, die das Spiel ausliefert. `prototypen/` ist Archiv und Beleg.
-- `design/`: Konzept, Entscheidungen (ADRs), Roadmap, Beobachtungsliste. Wo die Arbeit gerade steht und was als Nächstes kommt: `design/stand.md` – beim Einstieg zuerst lesen, nach jedem Abschnitt aktualisieren.
+- `design/`: Konzept, Entscheidungen (ADRs), Roadmap, Beobachtungen. Wo die Arbeit gerade steht und was als Nächstes kommt: `design/stand.md` – beim Einstieg zuerst lesen, nach jedem Abschnitt aktualisieren.
 
 Jedes Paket hat eine eigene `CLAUDE.md` mit seinen Regeln. Lies sie, bevor du dort etwas änderst.
 

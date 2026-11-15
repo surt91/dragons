@@ -15,6 +15,13 @@ import { join } from 'node:path';
 
 const warte = (ms) => new Promise((ok) => setTimeout(ok, ms));
 
+/** Ob die Seite steht (`true`): Spiel-App nach Stufe 1 des Vorladens, andere Seiten nach dem Laden; sonst der Haken (`fehler`, `laeuft`) oder `false`. */
+const BEREIT = `(() => {
+  const v = document.documentElement.dataset.vorladen;
+  if (v) return v === 'bereit' || v === 'fertig' || v;
+  return document.readyState === 'complete' && !document.getElementById('ladebildschirm');
+})()`;
+
 const GRAFIK = {
   swiftshader: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'],
   gpu: ['--enable-gpu', '--use-angle=vulkan', '--enable-features=Vulkan', '--ignore-gpu-blocklist'],
@@ -74,8 +81,22 @@ export async function starteBrowser({ breite = 1600, hoehe = 900, port = 9333, g
   const b = {
     konsole,
     sende,
-    async gehe(url, warteMs = 2500) {
+    /**
+     * Öffnet eine Seite und wartet `warteMs`; bei der Spiel-App erst, wenn sie vorgeladen und eingehängt ist (Haken
+     * `data-vorladen` an <html>, src/lib/vorladen/laden.ts). Seiten ohne Ladebildschirm warten nur auf das Laden.
+     */
+    async gehe(url, warteMs = 2500, vorladenMaxMs = 60000) {
       await sende('Page.navigate', { url });
+      const ende = Date.now() + vorladenMaxMs;
+      let stand = null;
+      for (;;) {
+        await warte(100);
+        const r = await sende('Runtime.evaluate', { expression: BEREIT, returnByValue: true }).catch(() => null);
+        stand = r?.result?.value ?? null;
+        if (stand === true) break;
+        if (stand === 'fehler') throw new Error(`${url}: Vorladen gescheitert (Ladebildschirm meldet einen Fehler)`);
+        if (Date.now() > ende) throw new Error(`${url}: nach ${vorladenMaxMs} ms nicht vorgeladen (data-vorladen: ${stand})`);
+      }
       await warte(warteMs);
     },
     async auswerten(ausdruck) {

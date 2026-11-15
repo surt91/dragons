@@ -21,5 +21,5 @@
   <div class="buchseite-fluss" class:mehr-oben={zustand.mehrOben} class:mehr-unten={zustand.mehrUnten} style:margin-bottom={zustand.rest ? `${zustand.rest}px` : undefined} data-schnitt="spalte" bind:this={fluss}>
     {@render children()}
   </div>
-  {#if zustand.ueberlauf}<div class="mehr-hinweis" class:sichtbar={zustand.mehrUnten} aria-hidden="true">weiter unten ▾</div>{/if}
+  {#if zustand.ueberlauf}<div class="mehr-hinweis" class:sichtbar={zustand.mehrUnten} data-mehr-hinweis={zustand.mehrUnten ? 'sichtbar' : 'verborgen'} aria-hidden="true">weiter unten ▾</div>{/if}
 </section>

@@ -233,15 +233,15 @@ async function ausflug() {
   pruefe((await fensterTitel())?.startsWith('Ausflug mit'), `Reisekarte: „${await fensterTitel()}“`);
   await foto('35-ausflug-reisekarte');
   pruefe(await klickeKnopf('Aufbrechen'), 'Ausflug: aufbrechen');
-  await b.warteAuf(`document.querySelectorAll('[data-fensterschicht] .wahl button').length === 2`, 3000);
-  pruefe((await b.auswerten(`document.querySelectorAll('[data-fensterschicht] .wahl button').length`)) === 2, 'Szene mit zwei Wahlmöglichkeiten');
+  await b.warteAuf(`document.querySelectorAll('[data-fensterschicht] [data-ausflug-wahl] button').length === 2`, 3000);
+  pruefe((await b.auswerten(`document.querySelectorAll('[data-fensterschicht] [data-ausflug-wahl] button').length`)) === 2, 'Szene mit zwei Wahlmöglichkeiten');
   await foto('36-ausflug-szene');
   // Weiter ist gesperrt, solange die Wahl aussteht – die Statuszeile sagt warum
   await b.auswerten(`document.querySelector('[data-weiter="bis-halt"]').getAttribute('aria-disabled')`).then((x) => pruefe(x === 'true', '„Weiter“ ist während der Szene gesperrt'));
-  pruefe(await klickeSelektor('[data-fensterschicht] .wahl button'), 'Ausflug: Wahl A');
+  pruefe(await klickeSelektor('[data-fensterschicht] [data-ausflug-wahl] button'), 'Ausflug: Wahl A');
   const titel = await warteAufFenster((t) => !!t && !t.startsWith('Ausflug'), 3000);
   pruefe(!!titel && !(titel.startsWith('Ausflug')), `Ergebnis des Ausflugs: „${titel}“`);
-  pruefe((await b.auswerten(`document.querySelectorAll('[data-fensterschicht] .wirkungen li').length`)) > 0, 'Ergebnis nennt Wirkungen');
+  pruefe((await b.auswerten(`document.querySelectorAll('[data-fensterschicht] [data-wirkungen] li').length`)) > 0, 'Ergebnis nennt Wirkungen');
   await foto('37-ausflug-ergebnis');
   zaehler.ausflug++;
   await schliesseAlles();
@@ -279,12 +279,12 @@ async function assistenzAn() {
   await b.taste('Escape');
   await b.taste('m');
   await klickeKnopf('Einstellungen');
-  const an = await b.auswerten(`[...document.querySelectorAll('[data-fensterschicht] label.schalter')].find((l) => l.textContent.includes('Assistenzmodus'))?.querySelector('input').checked`);
+  const an = await b.auswerten(`document.querySelector('[data-fensterschicht] [data-einstellung="assistenzmodus"] input')?.checked`);
   if (!an) {
-    const p = await b.auswerten(`(() => { const r = [...document.querySelectorAll('[data-fensterschicht] label.schalter')].find((l) => l.textContent.includes('Assistenzmodus')).getBoundingClientRect(); return [r.left + 20, r.top + r.height / 2]; })()`);
+    const p = await b.auswerten(`(() => { const r = document.querySelector('[data-fensterschicht] [data-einstellung="assistenzmodus"]').getBoundingClientRect(); return [r.left + 20, r.top + r.height / 2]; })()`);
     await b.klick(p[0], p[1]);
   }
-  pruefe(await b.auswerten(`[...document.querySelectorAll('[data-fensterschicht] label.schalter')].find((l) => l.textContent.includes('Assistenzmodus'))?.querySelector('input').checked`), 'Assistenzmodus über das Menü an');
+  pruefe(await b.auswerten(`document.querySelector('[data-fensterschicht] [data-einstellung="assistenzmodus"] input')?.checked`), 'Assistenzmodus über das Menü an');
   await b.taste('Escape');
 }
 
@@ -356,7 +356,7 @@ async function behandleHalt(nr) {
     if (titel === 'Plan der Jahreszeit') {
       await foto('30-plan-der-jahreszeit');
       // neuen Jungtieren einen Schwerpunkt geben, wenn ein Platz frei ist
-      await klickeSelektor('[data-fensterschicht] .verteilung tbody tr:last-child td:nth-child(5) button[aria-label*="einen mehr"]');
+      await klickeSelektor('[data-fensterschicht] tr[data-plan-drache]:last-child [data-plan-mehr="pflegen"]');
       if (await klickeKnopf('Plan bestätigen')) zaehler.plan++;
       else await b.taste('Escape');
       continue;
@@ -443,20 +443,20 @@ async function zuchtDurchlauf() {
   pruefe(await klickeKnopf('Deckkatalog'), 'Verbandshaus → Deckkatalog');
   pruefe((await fensterTitel()) === 'Deckkatalog des Verbands', `Deckkatalog offen: „${await fensterTitel()}“`);
   await bilderFertig();
-  const rueden = await b.auswerten(`document.querySelectorAll('[data-fensterschicht] article.ruede').length`);
+  const rueden = await b.auswerten(`document.querySelectorAll('[data-fensterschicht] [data-deckruede]').length`);
   pruefe(rueden >= 3, `Deckkatalog zeigt ${rueden} Deckrüden mit Bild`);
-  pruefe(await b.auswerten(`[...document.querySelectorAll('[data-fensterschicht] article.ruede img')].length`) >= 3, 'Deckrüden sind gezeichnet');
+  pruefe(await b.auswerten(`[...document.querySelectorAll('[data-fensterschicht] [data-deckruede] img')].length`) >= 3, 'Deckrüden sind gezeichnet');
   // ein Rüde einer verbreiteten Art: seltene (Lindwurm) stehen vorn, kreuzen sich mit der Stute aber nur fern
-  pruefe(await klickeKnopf('Wählen', '[data-fensterschicht] article.ruede:not(:has([data-selten])) button'), 'einen Deckrüden wählen');
+  pruefe(await klickeKnopf('Wählen', '[data-fensterschicht] [data-deckruede]:not(:has([data-selten])) button'), 'einen Deckrüden wählen');
   pruefe((await fensterText()).includes('Chance auf ein Gelege'), 'Verpaarungsvorschau erscheint');
   await foto('70-deckkatalog-gewaehlt');
-  pruefe(await klickeKnopf('Verpaaren', '[data-fensterschicht] .paar button'), 'mit dem Deckrüden verpaaren');
+  pruefe(await klickeKnopf('Verpaaren', '[data-fensterschicht] [data-paarwahl] button'), 'mit dem Deckrüden verpaaren');
   const eiTitel = await warteAufFenster((t) => !!t && (t.startsWith('Gelege von') || t.startsWith('Ei von')), 3000);
   pruefe(!!eiTitel && (eiTitel.startsWith('Gelege von') || eiTitel.startsWith('Ei von')), `nach dem Gelege: Vergleich der Eier („${eiTitel}“) – ${await meldungsText()}`);
   await bilderFertig();
-  const spalten = await b.auswerten(`document.querySelectorAll('[data-fensterschicht] .vergleich thead th:not(.leer)').length`);
+  const spalten = await b.auswerten(`document.querySelectorAll('[data-fensterschicht] [data-ei-spalte]').length`);
   pruefe(spalten >= 2, `${spalten} Eier nebeneinander`);
-  pruefe(await b.auswerten(`[...document.querySelectorAll('[data-fensterschicht] .vergleich thead img')].length`) === spalten, 'jedes Ei ist gezeichnet');
+  pruefe(await b.auswerten(`[...document.querySelectorAll('[data-fensterschicht] [data-ei-spalte] img')].length`) === spalten, 'jedes Ei ist gezeichnet');
   pruefe((await fensterText()).includes('Zuchtziele') || (await fensterText()).includes('Pigmentprisma'), 'Befunde der Geräte je Bereich');
   await foto('71-ei-vergleich-deckrued');
   pruefe(await klickeKnopf('Selbst ausbrüten'), 'Ei 1 selbst ausbrüten');
@@ -474,7 +474,7 @@ async function zuchtDurchlauf() {
   const gruppen = await b.auswerten(`[...document.querySelectorAll('[data-fensterschicht] optgroup')].map((g) => g.label)`);
   pruefe(gruppen.length === 3, `Vater aus ${gruppen.join(', ')}`);
   await bilderFertig(20000);
-  const kinder = await b.auswerten(`document.querySelectorAll('[data-fensterschicht] .kinder figure img').length`);
+  const kinder = await b.auswerten(`document.querySelectorAll('[data-fensterschicht] [data-moegliches-kind] img').length`);
   pruefe(kinder >= 2, `Nachwuchs-Vorschau: ${kinder} mögliche Kinder gezeichnet`);
   await foto('73-paarungsbuch-nachwuchs');
   await schliesseAlles();
@@ -483,7 +483,7 @@ async function zuchtDurchlauf() {
   await b.taste('p');
   pruefe(await klickeKnopf('ist geschlüpft'), 'Post: den Schlupfbrief öffnen');
   await bilderFertig();
-  pruefe(await b.auswerten(`!!document.querySelector('[data-fensterschicht] .briefbild img')`), 'Schlupfbrief zeigt den gezeichneten Schlüpfling');
+  pruefe(await b.auswerten(`!!document.querySelector('[data-fensterschicht] [data-briefbild] img')`), 'Schlupfbrief zeigt den gezeichneten Schlüpfling');
   pruefe((await fensterText()).includes('Was du über'), 'Schlupfbrief nennt, was bekannt ist');
   pruefe(await klickeKnopf('Ins Zuchtbuch'), 'Schlupfbrief: ins Zuchtbuch eintragen');
   pruefe((await warteAufMeldung('Zuchtbuch', 3000)).includes('Zuchtbuch'), `eingetragen: ${await meldungsText()}`);
@@ -494,10 +494,10 @@ async function zuchtDurchlauf() {
   pruefe((await fensterText()).includes('Im Zuchtbuch eingetragen'), 'das neue Tier ist eingetragen');
   // ein Tier mit Eltern wählen: Verwandte nennen ihre Beziehung
   pruefe(await klickeKnopf('Stammbaum der Linie'), 'Zuchtbuch: Stammbaum');
-  pruefe(await klickeKnopf('Funkel', '[data-fensterschicht] .karte'), 'Zuchtbuch: Funkel wählen');
-  pruefe(await b.auswerten(`document.querySelectorAll('[data-fensterschicht] .karte.verwandt').length`) >= 2, 'Verwandte sind markiert (Wort an der Karte)');
-  pruefe(await klickeKnopf('Zuchtbuch (', '[data-fensterschicht] .reiter button'), 'Zuchtbuch: die zwölf Plätze');
-  pruefe(await b.auswerten(`document.querySelectorAll('[data-fensterschicht] .plaetze li').length`) === 12, 'zwölf Plätze');
+  pruefe(await klickeKnopf('Funkel', '[data-fensterschicht] [data-karte]'), 'Zuchtbuch: Funkel wählen');
+  pruefe(await b.auswerten(`document.querySelectorAll('[data-fensterschicht] [data-karte][data-verwandt]').length`) >= 2, 'Verwandte sind markiert (Wort an der Karte)');
+  pruefe(await klickeKnopf('Zuchtbuch (', '[data-fensterschicht] [role="tab"]'), 'Zuchtbuch: die zwölf Plätze');
+  pruefe(await b.auswerten(`document.querySelectorAll('[data-fensterschicht] [data-zuchtbuchplatz]').length`) === 12, 'zwölf Plätze');
   await schliesseAlles();
   // Farbschläge über das Verbandshaus
   await raum('6', '#/stadt');
@@ -538,8 +538,8 @@ async function zuchtDurchlauf() {
   await klickeKnopf('Spielstand');
   pruefe(await klickeKnopf('Spielstände'), 'Menü → Vorbereitete Spielstände');
   // die Liste wird nachgeladen (spielstaende/index.json)
-  await b.warteAuf(`document.querySelectorAll('[data-fensterschicht] .stand').length > 0 || /keine/i.test(document.querySelector('[data-fensterschicht]')?.textContent ?? '')`, 5000);
-  const staende = await b.auswerten(`document.querySelectorAll('[data-fensterschicht] .stand').length`);
+  await b.warteAuf(`document.querySelectorAll('[data-fensterschicht] [data-spielstand]').length > 0 || /keine/i.test(document.querySelector('[data-fensterschicht]')?.textContent ?? '')`, 5000);
+  const staende = await b.auswerten(`document.querySelectorAll('[data-fensterschicht] [data-spielstand]').length`);
   if (staende === 0) {
     console.log(`     (keine vorbereiteten Spielstände: ${(await fensterText()).slice(0, 120)})`);
     pruefe((await fensterText()).includes('keine') || (await fensterText()).includes('Keine'), 'ohne Verzeichnis: Hinweis statt Fehler');
@@ -591,7 +591,7 @@ async function archivierteRangliste() {
 }
 
 /** Offene Erklärzettel (sichtbar). */
-const zettel = () => b.auswerten(`[...document.querySelectorAll('.erklaerzettel')].filter((z) => getComputedStyle(z).visibility === 'visible').map((z) => z.textContent.trim())`);
+const zettel = () => b.auswerten(`[...document.querySelectorAll('[data-erklaerzettel]')].filter((z) => getComputedStyle(z).visibility === 'visible').map((z) => z.textContent.trim())`);
 
 /**
  * Info-Zeichen und Handbuch (ADR 0016) im Einstieg: Zeigen mit der Maus öffnet nach kurzer Verzögerung, Weggehen
@@ -608,14 +608,14 @@ async function infoZeichen() {
   await b.ruhe();
   pruefe((await zettel()).length === 0, 'Info: beim Zeigen nicht sofort offen');
   // die Verzögerung beim Zeigen ist gewollt (App); gewartet wird, bis der Zettel sichtbar ist
-  await b.warteAuf(`[...document.querySelectorAll('.erklaerzettel')].some((z) => getComputedStyle(z).visibility === 'visible')`, 3000);
+  await b.warteAuf(`[...document.querySelectorAll('[data-erklaerzettel]')].some((z) => getComputedStyle(z).visibility === 'visible')`, 3000);
   const z = await zettel();
   pruefe(z.length === 1 && z[0].startsWith('Schwerpunkt'), `Info: Zeigen öffnet den Zettel nach kurzer Verzögerung („${(z[0] ?? '').slice(0, 40)}“)`);
-  const lage = await b.auswerten(`(() => { const z = document.querySelector('.erklaerzettel').getBoundingClientRect(); const i = document.querySelector('[data-fensterschicht] [data-info="schwerpunkt"]').getBoundingClientRect(); const bu = document.querySelector('.buehnenflaeche').getBoundingClientRect();
+  const lage = await b.auswerten(`(() => { const z = document.querySelector('[data-erklaerzettel]').getBoundingClientRect(); const i = document.querySelector('[data-fensterschicht] [data-info="schwerpunkt"]').getBoundingClientRect(); const bu = document.querySelector('.buehnenflaeche').getBoundingClientRect();
     const drin = z.left >= bu.left && z.right <= bu.right && z.top >= bu.top && z.bottom <= bu.bottom; const deckt = !(z.right < i.left || z.left > i.right || z.bottom < i.top || z.top > i.bottom); return { drin, deckt }; })()`);
   pruefe(lage.drin && !lage.deckt, `Info: Zettel bleibt in der Bühne und verdeckt das Zeichen nicht (${JSON.stringify(lage)})`);
   await b.maus(sp[0] - 200, sp[1] + 200);
-  await b.warteAuf(`![...document.querySelectorAll('.erklaerzettel')].some((z) => getComputedStyle(z).visibility === 'visible')`, 3000);
+  await b.warteAuf(`![...document.querySelectorAll('[data-erklaerzettel]')].some((z) => getComputedStyle(z).visibility === 'visible')`, 3000);
   pruefe((await zettel()).length === 0, 'Info: Weggehen mit der Maus schließt den Zettel');
   // Klick, immer nur ein Zettel, Escape schließt nur den Zettel
   await b.klick(sp[0], sp[1]);
@@ -640,9 +640,9 @@ async function infoZeichen() {
   pruefe((await zettel()).length === 0 && (await b.auswerten(`document.activeElement?.dataset.info ?? ''`)) === 'weiter', 'Info: Escape schließt, der Fokus bleibt am Zeichen');
   // Handbuch über den Zettel und über Taste B
   await b.klick(sp[0], sp[1]);
-  pruefe(await klickeSelektor('.erklaerzettel .mehr'), 'Info: Verweis „Im Handbuch“');
+  pruefe(await klickeSelektor('[data-erklaerzettel] [data-zum-handbuch]'), 'Info: Verweis „Im Handbuch“');
   pruefe((await fensterTitel()) === 'Handbuch', 'Handbuch aufgeschlagen');
-  pruefe((await b.auswerten(`document.querySelector('[data-fensterschicht] .eintrag.markiert dt')?.textContent ?? ''`)) === 'Schwerpunkt', 'Handbuch: Eintrag „Schwerpunkt“ markiert');
+  pruefe((await b.auswerten(`document.querySelector('[data-fensterschicht] [data-eintrag][data-markiert] dt')?.textContent ?? ''`)) === 'Schwerpunkt', 'Handbuch: Eintrag „Schwerpunkt“ markiert');
   await foto('durchspiel-2-handbuch');
   await b.taste('Escape');
   pruefe((await fensterTitel())?.startsWith('Willkommen'), 'Esc schließt das Handbuch, der Einstieg bleibt');
@@ -657,10 +657,10 @@ async function jahrDurchlauf() {
   await infoZeichen();
   pruefe(await klickeKnopf('Plan festlegen'), 'Einstieg schließen');
   pruefe((await fensterTitel()) === 'Plan der Jahreszeit', 'danach der Plan des Frühlings');
-  pruefe((await b.auswerten(`document.querySelectorAll('[data-fensterschicht] .plaetze li').length`)) === 5, 'fünf Schwerpunkte');
+  pruefe((await b.auswerten(`document.querySelectorAll('[data-fensterschicht] [data-schwerpunktplatz]').length`)) === 5, 'fünf Schwerpunkte');
   // einen Schwerpunkt umstellen: im freien Platz Training Rennen für den ersten Drachen
-  pruefe(await klickeSelektor('[data-fensterschicht] .verteilung tbody tr:first-child td:nth-child(2) button[aria-label*="einen mehr"]'), 'Plan: Training Rennen einplanen');
-  pruefe((await b.auswerten(`document.querySelectorAll('[data-fensterschicht] .plaetze li.frei').length`)) === 0, 'Plan: alle fünf Schwerpunkte vergeben');
+  pruefe(await klickeSelektor('[data-fensterschicht] tr[data-plan-drache]:first-child [data-plan-mehr="rennen"]'), 'Plan: Training Rennen einplanen');
+  pruefe((await b.auswerten(`document.querySelectorAll('[data-fensterschicht] [data-schwerpunktplatz="frei"]').length`)) === 0, 'Plan: alle fünf Schwerpunkte vergeben');
   await foto('30-plan-der-jahreszeit');
   pruefe(await klickeKnopf('Plan bestätigen'), 'Plan bestätigen');
   zaehler.plan++;
@@ -759,7 +759,7 @@ async function jahrDurchlauf() {
   await b.taste('Escape');
   await b.taste('b');
   pruefe((await fensterTitel()) === 'Handbuch', 'Taste B öffnet das Handbuch');
-  pruefe((await b.auswerten(`document.querySelectorAll('[data-fensterschicht] .inhalt .thema').length`)) >= 6, 'Handbuch: Themen im Inhalt');
+  pruefe((await b.auswerten(`document.querySelectorAll('[data-fensterschicht] [data-thema]').length`)) >= 6, 'Handbuch: Themen im Inhalt');
   await b.taste('Escape');
   await b.taste('Escape');
   await b.warteAuf(`location.hash === '#/hof'`, 5000);

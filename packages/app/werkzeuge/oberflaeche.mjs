@@ -50,7 +50,7 @@ const FENSTER = [
   ['03-steckbrief-lebensbuch', '?demo=ausgebaut#/box/D3?fenster=steckbrief:D3:lebensbuch'],
   ['04-steckbrief-gene', '?demo=ausgebaut#/box/D3?fenster=steckbrief:D3:gene'],
   // Daumenregister mit Tastaturfokus: Zettel mit dem Namen und Statuszeile
-  ['04b-steckbrief-register-fokus', '?demo=ausgebaut#/box/D3?fenster=steckbrief:D3:gene', [1600, 900], { fokus: '.fenster.buch .reiter button:nth-child(4)' }],
+  ['04b-steckbrief-register-fokus', '?demo=ausgebaut#/box/D3?fenster=steckbrief:D3:gene', [1600, 900], { fokus: '[data-daumenregister] [role="tab"]:nth-child(4)' }],
   ['05-steckbrief-abstammung', '?demo=ausgebaut#/box/D3?fenster=steckbrief:D3:abstammung'],
   ['06-zuwendung', '?demo=ausgebaut#/box/D3?fenster=zuwendung:D3'],
   ['07-name', '?demo=ausgebaut#/box/D3?fenster=name:D3'],
@@ -175,7 +175,7 @@ const b = await starteBrowser({ breite: 1600, hoehe: 900, port: Number(process.e
 
 /** Im Fenster der Seite: Linien gegen Schrift, Zeiger, Textzeilen. */
 const PRUEFEN = `(() => {
-  const bereich = [document.querySelector('.fensterschicht'), document.querySelector('.leiste')].filter(Boolean);
+  const bereich = [document.querySelector('[data-fensterschicht]'), document.querySelector('footer[aria-label="Leiste"]')].filter(Boolean);
   const sichtbar = (el) => { const r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0 && el.checkVisibility({ visibilityProperty: true, contentVisibilityAuto: true }); };
   // absolut gesetzt mit Bezug außerhalb des Scrollbereichs k (z. B. das Daumenregister am Seitenrand): wird von ihm
   // weder beschnitten noch gescrollt
@@ -282,7 +282,7 @@ const PRUEFEN = `(() => {
   // (Name links, Wert rechts, Beschreibung darunter) sind getrennte Zellen und gehören nicht dazu.
   const FLUSS = new Set(['block', 'list-item', 'table-cell', 'flow-root']);
   const inline = (e) => { const d = getComputedStyle(e).display; return d.startsWith('inline') || d === 'contents'; };
-  for (const el of document.querySelectorAll('.fensterschicht *')) {
+  for (const el of document.querySelectorAll('[data-fensterschicht] *')) {
     if (!FLUSS.has(getComputedStyle(el).display) || !el.checkVisibility({ visibilityProperty: true })) continue;
     const fs = parseFloat(getComputedStyle(el).fontSize);
     const rects = [];
@@ -342,7 +342,7 @@ const PRUEFEN = `(() => {
   // Seiten kaum etwas stehen). Läuft der Inhalt weiter, muss der Hinweis zu sehen sein.
   const angeschnitten = [];
   for (const { k, kanteVon, weiter } of bereiche) {
-    if (k.scrollHeight > k.clientHeight + 2 && weiter && !k.parentElement?.querySelector(':scope > .mehr-hinweis.sichtbar')) {
+    if (k.scrollHeight > k.clientHeight + 2 && weiter && !k.parentElement?.querySelector(':scope > [data-mehr-hinweis="sichtbar"]')) {
       angeschnitten.push({ el: pfad(k) + ' (läuft weiter ohne Hinweis)', kante: Math.round(kanteVon({ left: 0, right: 0 })), zeile: null });
     }
     const w = document.createTreeWalker(k, NodeFilter.SHOW_TEXT);
@@ -385,12 +385,12 @@ const PRUEFEN = `(() => {
     for (const b of k.querySelectorAll('img, canvas, .drachenbild, select, input')) if (b.checkVisibility()) zaehle(b.getBoundingClientRect(), b);
     // Fließt der Inhalt in Spalten von links nach rechts, hätte die kurze Seite Platz für das, was drüben weiterläuft;
     // stehen eigene Seiten nebeneinander (.seiten, .zwei-spalten), zählt nur, ob die kurze Seite selbst weiterliefe
-    const inhalt = k.querySelector(':scope > .fenster-inhalt');
+    const inhalt = k.querySelector(':scope > [data-fensterinhalt]');
     const fluss = buch && inhalt && getComputedStyle(inhalt).columnCount !== 'auto' && !inhalt.querySelector(':scope > :is(.seiten, .zwei-spalten)');
     for (const [hier, dort] of buch ? [['links', 'rechts'], ['rechts', 'links']] : [['links', null]]) {
       const gefuellt = (seite[hier].unten - oben) / raum;
       const folgt = seite[hier].weiter || (fluss && seite[dort].weiter);
-      if (gefuellt < 0.5 && weiter && folgt) halbleer.push({ el: pfad(k.closest('.fenster') ?? k) + ': ' + (buch ? 'Seite ' + hier : 'Sicht') + ' nur zu ' + Math.round(gefuellt * 100) + ' % gefüllt, ' + (seite[hier].weiter ? 'der Inhalt läuft weiter' : dort + ' geht es weiter') });
+      if (gefuellt < 0.5 && weiter && folgt) halbleer.push({ el: pfad(k.closest('[data-fensterart]') ?? k) + ': ' + (buch ? 'Seite ' + hier : 'Sicht') + ' nur zu ' + Math.round(gefuellt * 100) + ' % gefüllt, ' + (seite[hier].weiter ? 'der Inhalt läuft weiter' : dort + ' geht es weiter') });
     }
   }
   // Schiebepfeile nur in Panoramen (Kern breiter als 1600); Räume ohne Panorama stehen mittig
@@ -418,12 +418,12 @@ const PRUEFEN = `(() => {
   }
   // Buch: kein Inhaltskasten schneidet die Mittellinie (Falz) zwischen den beiden Seiten
   const falz = [];
-  for (const buch of document.querySelectorAll('.fenster.buch')) {
-    const inhalt = buch.querySelector('.fenster-inhalt');
+  for (const buch of document.querySelectorAll('[data-fensterart="buch"]')) {
+    const inhalt = buch.querySelector('[data-fensterinhalt]');
     if (!inhalt) continue;
     const ri = inhalt.getBoundingClientRect();
     const mitte = (ri.left + ri.right) / 2;
-    const struktur = '.fenster, .fenster-koerper, .fenster-inhalt, .fenster-kopf, .fenster-fuss, .seiten, .zwei-spalten';
+    const struktur = '[data-fensterart], [data-schnitt], [data-fensterinhalt], [data-schnittabdeckung], [data-schnittabdeckung] > *, .fenster-kopf, .fenster-fuss, .seiten, .zwei-spalten';
     const kaesten = [];
     for (const el of buch.querySelectorAll('*')) {
       if (el.matches(struktur) || !el.checkVisibility({ visibilityProperty: true, contentVisibilityAuto: true })) continue;
@@ -449,7 +449,7 @@ const PRUEFEN = `(() => {
   }
   // Rahmen, Schatten und Fokusringe werden vom Fensterkörper (Scrollbereich) nicht seitlich abgeschnitten
   const abgeschnitten = [];
-  for (const k of document.querySelectorAll('.fenster-koerper')) {
+  for (const k of document.querySelectorAll('[data-fensterart] > [data-schnitt]')) {
     const kr = k.getBoundingClientRect();
     const links = kr.left + k.clientLeft, rechts = links + k.clientWidth;
     for (const el of k.querySelectorAll('*')) {
@@ -473,7 +473,7 @@ const PRUEFEN = `(() => {
       }
     }
   }
-  const fenster = [...document.querySelectorAll('.fenster')].map((f) => { const k = f.querySelector('.fenster-koerper'); const r = f.getBoundingClientRect(); return { klasse: f.className, breite: Math.round(r.width), hoehe: Math.round(r.height), koerper: k ? { sichtbar: k.clientHeight, inhalt: k.scrollHeight } : null }; });
+  const fenster = [...document.querySelectorAll('[data-fensterart]')].map((f) => { const k = f.querySelector(':scope > [data-schnitt]'); const r = f.getBoundingClientRect(); return { klasse: f.className, breite: Math.round(r.width), hoehe: Math.round(r.height), koerper: k ? { sichtbar: k.clientHeight, inhalt: k.scrollHeight } : null }; });
   return { texte: texte.filter((t) => t.oben).map(({ _el, oben, ...t }) => t), linien: linien.length, lineatur, verstoesse, zeiger, verdeckt, ueberdeckt, falz, abgeschnitten, pfeilFehler, einzug, angeschnitten, halbleer, fenster, titel: document.querySelector('[data-fenstertitel]')?.textContent?.trim() ?? null };
 })()`;
 

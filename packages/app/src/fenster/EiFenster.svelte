@@ -193,7 +193,7 @@
           <tr>
             <th scope="col" class="leer"><span class="unsichtbar">Merkmal</span></th>
             {#each spalten as x, i (x.id)}
-              <th scope="col" class:gewaehlt={x.id === eiId} class:weg={!x.da}>
+              <th scope="col" class:gewaehlt={x.id === eiId} class:weg={!x.da} data-ei-spalte={x.id}>
                 <EiBild ei={x.info.aussehen} hoehe={mehrere ? 104 : 140} alt="Ei {i + 1}: {schaleText(x.info.aussehen)}" />
                 <span class="ei-name">Ei {i + 1}{x.id === eiId && mehrere ? ' · angeklickt' : ''}</span>
               </th>

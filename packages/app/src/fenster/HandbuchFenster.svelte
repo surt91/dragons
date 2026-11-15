@@ -43,7 +43,7 @@
       <ol class="liste-schlicht">
         {#each kapitel as k (k.thema)}
           <li>
-            <button type="button" class="thema" aria-current={k.thema === thema ? 'true' : undefined} onclick={() => waehle(k.thema)}>
+            <button type="button" class="thema" data-thema={k.thema} aria-current={k.thema === thema ? 'true' : undefined} onclick={() => waehle(k.thema)}>
               {k.titel}<span class="leise">{` · ${k.eintraege.length}`}</span>
             </button>
           </li>
@@ -54,7 +54,7 @@
       <h3 id="handbuch-kapitel">{aktuell.titel}</h3>
       <dl>
         {#each aktuell.eintraege as { schluessel, eintrag: x } (schluessel)}
-          <div class="eintrag" class:markiert={markiert === schluessel} data-eintrag={schluessel}>
+          <div class="eintrag" class:markiert={markiert === schluessel} data-eintrag={schluessel} data-markiert={markiert === schluessel ? '' : undefined}>
             <dt>{x.titel}</dt>
             <dd>
               {x.text}

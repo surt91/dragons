@@ -42,7 +42,7 @@
   });
 </script>
 
-<div class="fenster {art} {breite} {klasse}" role="dialog" aria-modal="true" aria-labelledby="{id}-titel">
+<div class="fenster {art} {breite} {klasse}" data-fensterart={art} role="dialog" aria-modal="true" aria-labelledby="{id}-titel">
   <header class="fenster-kopf">
     {#if briefkopf}<div class="briefkopf">{@render briefkopf()}</div>{/if}
     <h2 id="{id}-titel" class={kapKlasse(titel)} tabindex="-1" data-fenstertitel>{titel}</h2>
@@ -51,7 +51,7 @@
   </header>
   <div class="fenster-koerper" class:mit-portraet={portraet !== undefined} class:mehr-oben={zustand.mehrOben} class:mehr-unten={zustand.mehrUnten} style:margin-bottom={zustand.rest ? `${zustand.rest}px` : undefined} data-schnitt={art === 'buch' ? 'buch' : 'spalte'} bind:this={koerper}>
     {#if portraet}<aside class="portraet-spalte">{@render portraet()}</aside>{/if}
-    <div class="fenster-inhalt">{@render children()}</div>
+    <div class="fenster-inhalt" data-fensterinhalt>{@render children()}</div>
     {#if art === 'buch'}
       <div class="schnitt-abdeckung" aria-hidden="true" data-schnittabdeckung>
         <span style:height="{zustand.abdeckung[0]}px" data-seite="links"></span>
@@ -59,6 +59,6 @@
       </div>
     {/if}
   </div>
-  {#if zustand.ueberlauf}<div class="mehr-hinweis" class:sichtbar={zustand.mehrUnten} aria-hidden="true">weiter unten ▾</div>{/if}
+  {#if zustand.ueberlauf}<div class="mehr-hinweis" class:sichtbar={zustand.mehrUnten} data-mehr-hinweis={zustand.mehrUnten ? 'sichtbar' : 'verborgen'} aria-hidden="true">weiter unten ▾</div>{/if}
   {#if fuss}<footer class="fenster-fuss">{@render fuss()}</footer>{/if}
 </div>

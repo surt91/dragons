@@ -35,7 +35,7 @@
 {:else if vorschau}
   <div class="kinder">
     {#each vorschau.kinder as k, i (i)}
-      <figure class="kind" style:width="{breite}px">
+      <figure class="kind" data-moegliches-kind style:width="{breite}px">
         <VorschauBild aussehen={k.aussehen} unbekannt={vorschau.unbekannt} alt="Mögliches Kind {i + 1}, {geschlechtText(k.geschlecht)}" {breite} {hoehe} />
         <figcaption class="klein"><strong>{geschlechtZeichen(k.geschlecht)} {geschlechtText(k.geschlecht)}</strong>{#if text(k.auspraegungen)}<details><summary>Gene</summary><span class="leise">{text(k.auspraegungen)}</span></details>{/if}</figcaption>
       </figure>

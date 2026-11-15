@@ -107,7 +107,7 @@
   {:else if reiter === 'einstellungen'}
     <div class="stapel">
       <span class="einstellung">
-        <label class="schalter">
+        <label class="schalter" data-einstellung="assistenzmodus">
           <input type="checkbox" checked={s.einstellungen.assistenzmodus} onchange={(e) => { const an = e.currentTarget.checked; spiel.tue((st) => setzeAssistenzmodus(st, an), an ? 'Assistenzmodus an.' : 'Assistenzmodus aus.'); }} />
           <strong>Assistenzmodus</strong>
         </label><Info von="assistenzmodus" />

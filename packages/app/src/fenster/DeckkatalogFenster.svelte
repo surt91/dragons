@@ -98,7 +98,7 @@
         {/if}
       {/if}
 
-      <div class="paar">
+      <div class="paar" data-paarwahl>
         <h3><Piktogramm name="stern" /> Gewählt: {gewaehltName || '–'}</h3>
         {#if vorschau}
           <PaarVorschau {vorschau} nachwuchs={mutterId && ruede ? nachwuchsAnteile(s, mutterId, ruede) : null} mutter={mutterId ? (s.drachen[mutterId]?.artanteile ?? null) : null} />
@@ -134,7 +134,7 @@
       {/if}
       <div class="rueden">
         {#each katalog as d, i (d.id)}
-          <article class="ruede" class:gewaehlt={ruede === d.id} class:genutzt={d.genutzt}>
+          <article class="ruede" data-deckruede class:gewaehlt={ruede === d.id} class:genutzt={d.genutzt}>
             <DrachenBild aussehen={d.aussehen} alt="{d.rufname}, {d.art}" breite={230} hoehe={148} grund="keiner" />
             <div class="text">
               <strong>{d.name}</strong>

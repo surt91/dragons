@@ -46,7 +46,7 @@
   </div>
   {#if e.wirkungen.length > 0}
     <h3>Was der Tag gebracht hat</h3>
-    <ul class="liste-schlicht wirkungen">
+    <ul class="liste-schlicht wirkungen" data-wirkungen>
       {#each e.wirkungen as w, i (i)}<li><Piktogramm name="haken" /> <span>{w}</span></li>{/each}
     </ul>
   {/if}

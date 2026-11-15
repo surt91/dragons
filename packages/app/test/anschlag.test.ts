@@ -1,9 +1,16 @@
 import { describe, expect, it } from 'vitest';
 import {
-  SPIEL_ARTEN, type Spielstand, anschlagbrett, bestaetigeZuwendung, festtageImJahr, neuesSpiel, pruefeStart, weiter,
+  RENNKLASSE_REIHENFOLGE, SPIEL_ARTEN, type Spielstand, anschlagbrett, bestaetigeZuwendung, erzeugeGruender, erzeugeZufall, festtageImJahr,
+  neuesSpiel, pruefeStart, rennGewichte, weiter,
 } from '@drachen/kern';
-import { klassenText, plakatGrund, plakatVeranstaltung, plakate } from '../src/lib/anschlag.ts';
+import { klassenName, klassenText, plakatGrund, plakatVeranstaltung, plakate, startText } from '../src/lib/anschlag.ts';
 import { briefAbsaetze } from '../src/fenster/hilfen.ts';
+
+/** Ein Gründer wird zum Lindwurm (Erbgut eines Wild-Lindwurms): Er fliegt nicht und läuft im Bodenrennen. */
+function alsLindwurm(s: Spielstand, id: string): Spielstand {
+  const lw = erzeugeGruender('lindwurm', erzeugeZufall(7), { id, geschlecht: s.drachen[id]!.geschlecht });
+  return { ...s, drachen: { ...s.drachen, [id]: { ...s.drachen[id]!, genom: lw.genom, musterSeed: lw.musterSeed, artanteile: { lindwurm: 1 } } } };
+}
 
 /** Mischling im Stall: einer der Gründer mit halben Artanteilen (nur für die Anzeige). */
 function mitMischling(s: Spielstand, id: string): Spielstand {
@@ -17,7 +24,7 @@ describe('Anschlagbrett: Plakate je Liga', () => {
     expect(brett.heute).toBe(true);
     expect(brett.festtag.klasse).toBe('art');
     const dorf = plakate(brett, 'dorf');
-    expect(dorf.map((p) => [p.disziplin, p.artklassen, p.eintraege.length])).toEqual([['schau', true, SPIEL_ARTEN.length], ['rennen', false, 1]]);
+    expect(dorf.map((p) => [p.disziplin, p.klassen, p.eintraege.length])).toEqual([['schau', true, SPIEL_ARTEN.length], ['rennen', true, RENNKLASSE_REIHENFOLGE.length]]);
     expect(dorf[0]!.eintraege.map((e) => e.veranstaltung.klasse)).toEqual([...SPIEL_ARTEN]);
     expect(plakate(brett)).toHaveLength(6);
     expect(klassenText(dorf[0]!)).toMatch(/^Artklassen: /);
@@ -42,11 +49,32 @@ describe('Anschlagbrett: Plakate je Liga', () => {
     const s: Spielstand = { ...s0, woche: f.woche };
     const brett = anschlagbrett(s);
     const dorf = plakate(brett, 'dorf');
-    expect(dorf.map((p) => [p.disziplin, p.artklassen, p.eintraege.length])).toEqual([['schau', false, 1], ['rennen', false, 1]]);
+    expect(dorf.map((p) => [p.disziplin, p.klassen, p.eintraege.length])).toEqual([['schau', false, 1], ['rennen', true, RENNKLASSE_REIHENFOLGE.length]]);
     expect(klassenText(dorf[0]!)).toMatch(/offene Klasse/);
     const id = Object.keys(s.drachen)[0]!;
     const m = mitMischling(s, id);
     expect(plakatGrund(m, anschlagbrett(m), dorf[0]!, id)).toBeNull();
+  });
+});
+
+describe('Anschlagbrett: Flug- und Bodenrennen auf einem Plakat (ADR 0017)', () => {
+  it('ein Lindwurm wird im Bodenrennen genannt, ein Funkendrache im Flugrennen; das Plakat nennt beide Rennklassen', () => {
+    const s0 = weiter(bestaetigeZuwendung(neuesSpiel(21))).stand;
+    const [funke, lindwurm] = Object.values(s0.drachen).filter((d) => d.herkunft === 'start').map((d) => d.id);
+    const s = alsLindwurm(s0, lindwurm!);
+    const brett = anschlagbrett(s);
+    const rennen = plakate(brett, 'dorf').find((p) => p.disziplin === 'rennen')!;
+    expect(rennen.eintraege.map((e) => e.veranstaltung.rennklasse)).toEqual([...RENNKLASSE_REIHENFOLGE]);
+    expect(klassenText(rennen)).toBe('Flugrennen und Bodenrennen');
+    const vf = plakatVeranstaltung(s, brett, rennen, funke)!;
+    const vl = plakatVeranstaltung(s, brett, rennen, lindwurm)!;
+    expect([vf.rennklasse, vl.rennklasse]).toEqual(['flug', 'boden']);
+    expect(startText(vl)).toBe('Startet im Bodenrennen.');
+    expect(klassenName(vf)).toBe('Flugrennen');
+    expect(plakatGrund(s, brett, rennen, lindwurm)).toBeNull();
+    expect(pruefeStart(s, vf.id, lindwurm!)).toMatch(/Bodenrennen/);
+    // Am Boden zählen andere Werte als in der Luft
+    expect(rennGewichte(vl)).not.toEqual(rennGewichte(vf));
   });
 });
 

@@ -1,21 +1,22 @@
 /**
- * Anschlagbrett aus Sicht der Oberfläche (rein, testbar): Je Liga zwei Plakate – die Schau und das Rennen. An
- * Artklassen-Festtagen hat jede Art ihre eigene Schau; das Plakat „Schau“ fasst sie zusammen, und der gewählte Drache
- * bestimmt die Klasse (die seiner Art, `veranstaltungFuer`). Mischlinge starten nur in der offenen Klasse.
+ * Anschlagbrett aus Sicht der Oberfläche (rein, testbar): Je Liga zwei Plakate – die Schau und das Rennen. Ein Plakat
+ * fasst alle Klassen seiner Disziplin zusammen: an Artklassen-Festtagen je Art eine Schau, beim Rennen das Flug- und
+ * das Bodenrennen (ADR 0017). Der gewählte Drache bestimmt die Klasse (`veranstaltungFuer`), warum er nicht starten
+ * kann, sagen `klassenGrund` bzw. `pruefeStart` des Kerns.
  */
 import {
-  ARTEN, type AnschlagEintrag, type Anschlagbrett, type Disziplin, LIGA_REIHENFOLGE, type Liga, type Nennung, type SchauKlasse, type Spielstand,
-  type Veranstaltung, pruefeStart, veranstaltungFuer,
+  ARTEN, type AnschlagEintrag, type Anschlagbrett, type Disziplin, LIGA_REIHENFOLGE, type Liga, type Nennung, RENNKLASSEN,
+  type Spielstand, type Veranstaltung, pruefeStart, veranstaltungFuer,
 } from '@drachen/kern';
 
-/** Ein Plakat am Anschlagbrett: eine Liga und Disziplin, an Artklassen-Festtagen mit allen Artklassen. */
+/** Ein Plakat am Anschlagbrett: eine Liga und Disziplin mit allen Klassen des Festtags. */
 export interface Plakat {
   readonly schluessel: string;
   readonly liga: Liga;
   readonly disziplin: Disziplin;
-  /** Schau mit je einer Artklasse je Art (statt der offenen Klasse). */
-  readonly artklassen: boolean;
-  /** Die Veranstaltungen des Plakats (eine, bzw. je Artklasse eine). */
+  /** Mehr als eine Klasse (Artklassen der Schau, Flug- und Bodenrennen): Der Drache bestimmt, wo er startet. */
+  readonly klassen: boolean;
+  /** Die Veranstaltungen des Plakats (eine je Klasse). */
   readonly eintraege: readonly AnschlagEintrag[];
   /** Eigene Nennungen bei diesen Veranstaltungen. */
   readonly genannt: readonly Nennung[];
@@ -30,16 +31,16 @@ export function plakate(brett: Anschlagbrett, liga?: Liga): Plakat[] {
       if (eintraege.length === 0) continue;
       ergebnis.push({
         schluessel: `${l}-${disziplin}`, liga: l, disziplin, eintraege, genannt: eintraege.flatMap((e) => e.genannt),
-        artklassen: disziplin === 'schau' && brett.festtag.klasse === 'art',
+        klassen: eintraege.length > 1,
       });
     }
   }
   return ergebnis;
 }
 
-/** Veranstaltung, in der der Drache auf diesem Plakat starten würde (Artklasse seiner Art), oder `null` (Mischling). */
+/** Veranstaltung, in der der Drache auf diesem Plakat starten würde (seine Klasse), oder `null` (keine Klasse passt). */
 export function plakatVeranstaltung(stand: Spielstand, brett: Anschlagbrett, p: Plakat, drachenId: string | undefined): Veranstaltung | null {
-  if (!p.artklassen) return p.eintraege[0]!.veranstaltung;
+  if (!p.klassen) return p.eintraege[0]!.veranstaltung;
   return drachenId ? veranstaltungFuer(stand, brett.festtag.id, p.liga, p.disziplin, drachenId) : null;
 }
 
@@ -50,14 +51,35 @@ export function plakatGrund(stand: Spielstand, brett: Anschlagbrett, p: Plakat, 
   return pruefeStart(stand, v.id, drachenId);
 }
 
-/** Klassen des Plakats in Worten, z. B. „Artklassen: Glutdrache, Wyvern, Funkendrache, Lindwurm“ bzw. „offene Klasse – alle Arten“. */
-export function klassenText(p: Plakat): string {
-  if (p.disziplin !== 'schau') return '';
-  if (!p.artklassen) return 'offene Klasse – alle Arten, auch Mischlinge';
-  return `Artklassen: ${p.eintraege.map((e) => klassenName(e.veranstaltung.klasse)).join(', ')}`;
+/** Name der Klasse einer Veranstaltung: Art der Artklasse, „offene Klasse“, „Flugrennen“ bzw. „Bodenrennen“. */
+export function klassenName(v: Pick<Veranstaltung, 'disziplin' | 'klasse' | 'rennklasse'> | undefined): string {
+  if (!v) return '';
+  switch (v.disziplin) {
+    case 'schau': return v.klasse === undefined || v.klasse === 'offen' ? 'offene Klasse' : ARTEN[v.klasse].name;
+    case 'rennen': return v.rennklasse ? RENNKLASSEN[v.rennklasse].name : '';
+    default: return keineDisziplin(v.disziplin);
+  }
 }
 
-/** Name einer Schauklasse: die Art der Artklasse bzw. „offene Klasse“. */
-export function klassenName(k: SchauKlasse | undefined): string {
-  return k === undefined || k === 'offen' ? 'offene Klasse' : ARTEN[k].name;
+/** Wo der Drache startet, in einem Satz: „Startet in der Artklasse Lindwurm.“ bzw. „Startet im Bodenrennen.“ */
+export function startText(v: Pick<Veranstaltung, 'disziplin' | 'klasse' | 'rennklasse'>): string {
+  switch (v.disziplin) {
+    case 'schau': return `Startet in der ${v.klasse && v.klasse !== 'offen' ? 'Artklasse ' : ''}${klassenName(v)}.`;
+    case 'rennen': return `Startet im ${klassenName(v)}.`;
+    default: return keineDisziplin(v.disziplin);
+  }
+}
+
+/** Klassen des Plakats in Worten: „Artklassen: Glutdrache, …“, „offene Klasse – …“ bzw. „Flugrennen und Bodenrennen“. */
+export function klassenText(p: Plakat): string {
+  const namen = p.eintraege.map((e) => klassenName(e.veranstaltung));
+  switch (p.disziplin) {
+    case 'schau': return p.klassen ? `Artklassen: ${namen.join(', ')}` : 'offene Klasse – alle Arten, auch Mischlinge';
+    case 'rennen': return namen.length > 1 ? `${namen.slice(0, -1).join(', ')} und ${namen.at(-1)}` : (namen[0] ?? '');
+    default: return keineDisziplin(p.disziplin);
+  }
+}
+
+function keineDisziplin(d: never): never {
+  throw new Error(`Unbekannte Disziplin ${String(d)}`);
 }

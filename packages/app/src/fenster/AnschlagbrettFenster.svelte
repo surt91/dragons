@@ -10,9 +10,9 @@
 -->
 <script lang="ts">
   import {
-    ARTEN, EINSCHAETZUNG_NAMEN, type Fuehrung, LIGA_REIHENFOLGE, LIGEN, type Liga, NENNUNGSLIMIT, STRECKENPROFILE,
-    type Startaussicht, anschlagbrett, artBezeichnung, bereiteStartVor, besterCoach, eigeneDrachen, festtagVorschau, kalender,
-    offenerSelbstStart, pruefeFuehrung, setzeFuehrung, startaussicht,
+    ARTEN, EINSCHAETZUNG_NAMEN, type Fuehrung, LIGA_REIHENFOLGE, LIGEN, type Liga, NENNUNGSLIMIT, type Startaussicht,
+    type Veranstaltung, anschlagbrett, artBezeichnung, bereiteStartVor, besterCoach, eigeneDrachen, festtagVorschau, kalender,
+    offenerSelbstStart, pruefeFuehrung, rennGewichte, setzeFuehrung, startaussicht,
   } from '@drachen/kern';
   import Fenster from './Fenster.svelte';
   import Aktionsknopf from '../lib/komponenten/Aktionsknopf.svelte';
@@ -21,7 +21,7 @@
   import DrachenBild from '../lib/komponenten/DrachenBild.svelte';
   import { spiel } from '../lib/spiel.svelte.ts';
   import { oberflaeche } from '../lib/oberflaeche.svelte.ts';
-  import { type Plakat, klassenName, klassenText, plakatGrund, plakatVeranstaltung, plakate } from '../lib/anschlag.ts';
+  import { type Plakat, klassenName, klassenText, plakatGrund, plakatVeranstaltung, plakate, startText } from '../lib/anschlag.ts';
   import { drachenAussehen, kurzname } from '../raeume/hilfen.ts';
   import { attributName, formatEins, formatGold } from '../lib/texte.ts';
 
@@ -76,10 +76,9 @@
   const EINSCHAETZUNG_ART = { favorit: 'moos', podium: 'see', aussenseiter: 'glut', chancenlos: '' } as const;
   const EINSCHAETZUNG_SYMBOL = { favorit: 'pokal', podium: 'stern', aussenseiter: 'wind', chancenlos: 'kreuz' } as const;
 
-  const rennText = (p: Plakat): string => {
-    const r = STRECKENPROFILE[p.eintraege[0]!.veranstaltung.strecke ?? 'sprint'];
-    return `zählt ${Object.entries(r.gewichte).sort((a, b) => (b[1] ?? 0) - (a[1] ?? 0)).map(([k]) => attributName(k)).join(', ')}`;
-  };
+  /** Was im Rennen zählt – je Strecke und Rennklasse aus dem Kern (`rennGewichte`). */
+  const rennText = (v: Veranstaltung): string =>
+    `zählt ${Object.entries(rennGewichte(v)).sort((a, b) => (b[1] ?? 0) - (a[1] ?? 0)).map(([k]) => attributName(k)).join(', ')}`;
   const ligaZu = (l: Liga): boolean => s.gestuet.ruf < LIGEN[l].rufMindestens;
   const dracheVon = (id: string) => s.drachen[id];
 </script>
@@ -119,13 +118,13 @@
           <article class="plakat" data-plakat={p.schluessel}>
             <h4>
               <Piktogramm name={p.disziplin === 'schau' ? 'pokal' : 'wind'} />
-              {#if p.disziplin === 'schau'}<span>{LIGEN[p.liga].schau}<Info von="schau" /> – {#if p.artklassen}Artklassen<Info von="artklasse" />{:else}offene Klasse<Info von="offeneKlasse" />{/if}</span>
-              {:else}<span>{kurz(p.eintraege[0]!.veranstaltung.name)}<Info von="rennen" /></span>{/if}
+              {#if p.disziplin === 'schau'}<span>{LIGEN[p.liga].schau}<Info von="schau" /> – {#if p.klassen}Artklassen<Info von="artklasse" />{:else}offene Klasse<Info von="offeneKlasse" />{/if}</span>
+              {:else}<span>{kurz((v ?? p.eintraege[0]!.veranstaltung).name)}<Info von="rennen" /></span>{/if}
             </h4>
-            <p class="klein leise">{p.disziplin === 'rennen' ? `${rennText(p)} · ` : ''}Preisgeld {p.eintraege[0]!.veranstaltung.preisgeld.join(' / ')} Gold</p>
-            {#if p.artklassen}<p class="klein leise" data-artklassen>{klassenText(p)}</p>{/if}
+            <p class="klein leise">{p.disziplin === 'rennen' ? `${rennText(v ?? p.eintraege[0]!.veranstaltung)} · ` : ''}Preisgeld {p.eintraege[0]!.veranstaltung.preisgeld.join(' / ')} Gold</p>
+            {#if p.klassen}<p class="klein leise" data-klassen>{klassenText(p)}{#if p.disziplin === 'rennen'}<Info von="rennklasse" />{/if}</p>{/if}
             {#each p.genannt as g (g.startId)}
-              <p class="klein"><Piktogramm name="haken" /> genannt: <strong>{dracheVon(g.drachenId) ? kurzname(dracheVon(g.drachenId)!) : g.drachenId}</strong>{p.artklassen ? ` – Artklasse ${klassenName(f.veranstaltungen.find((x) => x.id === g.veranstaltungId)?.klasse)}` : ''}</p>
+              <p class="klein"><Piktogramm name="haken" /> genannt: <strong>{dracheVon(g.drachenId) ? kurzname(dracheVon(g.drachenId)!) : g.drachenId}</strong>{p.klassen ? ` – ${klassenName(f.veranstaltungen.find((x) => x.id === g.veranstaltungId))}` : ''}</p>
             {/each}
             {#if zugang}
               <p class="klein"><Piktogramm name="warnung" /> {zugang}</p>
@@ -136,11 +135,11 @@
             {:else if drachen.length > 0}
               <label class="feld"><span class="klein">Drache</span>
                 <select value={dId} onchange={(e) => (wahl[p.schluessel] = e.currentTarget.value)}>
-                  {#each drachen as d (d.id)}<option value={d.id}>{kurzname(d)} ({artBezeichnung(d.artanteile)}){plakatGrund(s, brett, p, d.id) ? ' – geht nicht' : ''}</option>{/each}
+                  {#each drachen as d (d.id)}<option value={d.id}>{kurzname(d)}, {artBezeichnung(d.artanteile)}{plakatGrund(s, brett, p, d.id) ? ' – geht nicht' : ''}</option>{/each}
                 </select>
               </label>
-              {#if p.artklassen && v && dId}
-                <p class="klein klasse"><Piktogramm name="stern" /> Startet in der <strong>Artklasse {klassenName(v.klasse)}</strong>.</p>
+              {#if p.klassen && v && dId}
+                <p class="klein klasse" data-startet><Piktogramm name="stern" /> {startText(v)}</p>
               {/if}
               {#if a}
                 <div class="aussicht">

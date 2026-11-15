@@ -59,7 +59,7 @@
 {#if d}
   <Fenster breite="breit" titel="Technik üben: {kurzname(d)}" untertitel="{tage.uebrig} besondere {tage.uebrig === 1 ? 'Tag' : 'Tage'} übrig" onschliessen={schliessen}>
     <p class="klein">{aktiv} von {TECHNIK.maxAktiv} Techniken begonnen oder gelernt<Info von="technikUeben" />.</p>
-    <div class="zwei-spalten">
+    <div class="zwei-spalten gruppen">
       {#each gruppen as g (g.schluessel)}
         <section data-techniken={g.schluessel}>
           <h3><Piktogramm name={g.zeichen} /> {g.titel}{#if g.info}<Info von={g.info} />{/if}</h3>
@@ -101,6 +101,11 @@
 {/if}
 
 <style>
+  /* je Rennklasse und Disziplin eine Spalte: vier Gruppen nebeneinander */
+  .gruppen {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+    gap: 0.8rem;
+  }
   .technik {
     display: grid;
     gap: 0.3rem;

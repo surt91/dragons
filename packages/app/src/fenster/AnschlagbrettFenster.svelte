@@ -5,7 +5,8 @@
   Je Drache die Startaussicht (ohne Messstand nur in Worten und mit den Gegnern samt letzter Begegnung, mit Messstand mit
   Zahlen), die Nennung von bis zu drei Drachen und die Wahl, welchen Start der Züchter selbst führt (die anderen führt das
   Personal). Rechts die Nennungen mit „Starts austragen“ (Minispiel des selbst geführten Starts, danach die Ergebnisse),
-  die nächsten Festtage, die Jahreswertung und die letzten Ergebnisse – im Normalfall ohne Scrollen.
+  die nächsten beiden Festtage und Knöpfe zu Jahreswertung und letzten Ergebnissen – im Normalfall ohne Scrollen. Damit
+  drei Plakate nebeneinander passen, stehen Zahlen, Einflüsse und Gegner der Aussicht aufklappbar.
   In der Dorfliga wird das Nenngeld bei leerer Truhe angeschrieben.
 -->
 <script lang="ts">
@@ -33,8 +34,9 @@
   const f = $derived(brett.festtag);
   const n = $derived(brett.nennungen);
   const drachen = $derived(eigeneDrachen(s).filter((d) => d.status === 'stall'));
-  const vorschau = $derived(festtagVorschau(s, 4).filter((x) => x.id !== f.id).slice(0, 3));
-  const ergebnisse = $derived([...s.wettbewerb.ergebnisse].reverse().slice(0, 4));
+  const vorschau = $derived(festtagVorschau(s, 3).filter((x) => x.id !== f.id).slice(0, 2));
+  /** Letzter Festtag mit Ergebnissen (die Liste steht im Ergebnisfenster; hier bliebe kein Platz neben drei Plakaten). */
+  const letzte = $derived(s.wettbewerb.ergebnisse.findLast((e) => e.festtag !== f.id) ?? s.wettbewerb.ergebnisse.at(-1));
   const offen = $derived(s.wettbewerb.offeneStarts.filter((x) => x.festtag === f.id));
   const selbstOffen = $derived(offenerSelbstStart(s, f.id));
   const wochenBis = $derived(f.woche - s.woche);
@@ -78,8 +80,9 @@
   const EINSCHAETZUNG_ART = { favorit: 'moos', podium: 'see', aussenseiter: 'glut', chancenlos: '' } as const;
   const EINSCHAETZUNG_SYMBOL = { favorit: 'pokal', podium: 'stern', aussenseiter: 'wind', chancenlos: 'kreuz' } as const;
 
+  /** Die drei Werte, die am meisten zählen (die Plakate stehen zu dritt nebeneinander und bleiben kurz). */
   const gewichtText = (g: Readonly<Partial<Record<string, number>>>): string =>
-    `zählt ${Object.entries(g).sort((a, b) => (b[1] ?? 0) - (a[1] ?? 0)).map(([k]) => attributName(k)).join(', ')}`;
+    `zählt ${Object.entries(g).sort((a, b) => (b[1] ?? 0) - (a[1] ?? 0)).slice(0, 3).map(([k]) => attributName(k)).join(', ')}`;
   /** Was zählt – im Rennen je Strecke und Rennklasse, im Zielschießen je Zielbahn (Gewichte aus dem Kern); die Schau sagt es der Standard. */
   function zaehltText(v: Veranstaltung): string | null {
     switch (v.disziplin) {
@@ -168,13 +171,14 @@
                     <span class="abzeichen {EINSCHAETZUNG_ART[a.einschaetzung]}"><Piktogramm name={EINSCHAETZUNG_SYMBOL[a.einschaetzung]} /> {EINSCHAETZUNG_NAMEN[a.einschaetzung]}</span>{#if pi === 0}<Info von="einschaetzung" />{/if}
                     <span>{a.text.includes(':') ? a.text.slice(a.text.indexOf(':') + 1).trim() : ''}</span>
                   </p>
-                  {#if a.zahlen}
-                    <p class="klein ziffern">Basiswert {formatEins(a.zahlen.basiswert)} · Korridor {formatEins(a.zahlen.korridor.min)}–{formatEins(a.zahlen.korridor.max)}{#if pi === 0}<Info von="korridor" />{/if}{a.zahlen.personal ? ` · mit ${a.zahlen.personal.name}: Platz ${a.zahlen.personal.platz}` : ''}</p>
-                  {/if}
-                  {#if a.einfluesse.length > 0}<p class="klein">{a.einfluesse.map((x) => (x.text === 'unbekannte Eigenheit' ? 'eine noch unbekannte Eigenheit wirkt mit' : x.text)).join(' · ')}</p>{/if}
                   {#if a.gestundet > 0}<p class="klein">Leere Truhe: Die Startgebühr wird angeschrieben.</p>{/if}
-                  <details class="gegner klein">
-                    <summary>Gegner: {a.gegner.length} Gestüte</summary>
+                  <!-- Zahlen, Einflüsse und Gegner aufklappbar: drei Plakate stehen nebeneinander und bleiben kurz -->
+                  <details class="gegner klein" data-aussicht>
+                    <summary>{a.zahlen ? `Basiswert ${formatEins(a.zahlen.basiswert)}, ` : ''}Gegner: {a.gegner.length} Gestüte</summary>
+                    {#if a.zahlen}
+                      <p class="ziffern">Korridor {formatEins(a.zahlen.korridor.min)}–{formatEins(a.zahlen.korridor.max)}<Info von="korridor" />{a.zahlen.personal ? ` · mit ${a.zahlen.personal.name}: Platz ${a.zahlen.personal.platz}` : ''}</p>
+                    {/if}
+                    {#if a.einfluesse.length > 0}<p>{a.einfluesse.map((x) => (x.text === 'unbekannte Eigenheit' ? 'eine noch unbekannte Eigenheit wirkt mit' : x.text)).join(' · ')}</p>{/if}
                     <ul>
                       {#each a.gegner as g, i (i)}
                         <li><strong>{g.name}</strong> <span class="leise">{ARTEN[g.art].name} · {g.gestuet}</span>{#if g.bekanntText}<br /><span class="bekannt">Zuletzt: {g.bekanntText}</span>{/if}</li>
@@ -187,11 +191,11 @@
               {/if}
               {#if v && dId}
                 <div class="reihe nennen">
-                  <span class="klein"><strong>Nennen</strong><Info von="nennen" />:</span>
                   {#if a?.selbstMoeglich}
                     <Aktionsknopf art="klein" {grund} onclick={() => nennen(v.id, dId, 'selbst')}><span aria-hidden="true">★</span> Selbst führen</Aktionsknopf>
                   {/if}
                   <Aktionsknopf art={a?.selbstMoeglich ? 'leise klein' : 'klein'} {grund} onclick={() => nennen(v.id, dId, 'personal')}><Piktogramm name="person" /> {personalName(v)} führt</Aktionsknopf>
+                  <Info von="nennen" />
                 </div>
               {/if}
             {:else}
@@ -250,22 +254,13 @@
         <h3><Piktogramm name="kalender" /> Nächste Festtage</h3>
         <ul class="liste-schlicht klein">
           {#each vorschau as x (x.id)}
-            <li><strong>Woche {x.wocheImJahr}{kalender(x.woche).jahr !== kalender(s.woche).jahr ? `, Jahr ${x.jahr}` : ''}:</strong> {x.name} <span class="leise">· {festtagText(x)}</span>{#if x.meisterschaft && !x.name.includes('Meisterschaft')} <span class="abzeichen glut"><span aria-hidden="true">★</span> Meisterschaft</span>{/if}</li>
+            <li><strong>Woche {x.wocheImJahr}{kalender(x.woche).jahr !== kalender(s.woche).jahr ? `, Jahr ${x.jahr}` : ''}:</strong> {x.name}{#if x.meisterschaft && !x.name.includes('Meisterschaft')} <span class="abzeichen glut"><span aria-hidden="true">★</span> Meisterschaft</span>{/if}<br /><span class="leise">{festtagText(x)}</span></li>
           {/each}
         </ul>
-        <p><button class="knopf leise klein" type="button" onclick={() => oberflaeche.oeffne({ art: 'jahreswertung' })}><Piktogramm name="pokal" /> Jahreswertung</button></p>
-      </section>
-      <section>
-        <h3>Letzte Ergebnisse</h3>
-        <ul class="liste-schlicht klein">
-          {#each ergebnisse as e (e.startId)}
-            <li>
-              <button class="link" type="button" onclick={() => oberflaeche.oeffne({ art: 'ergebnis', festtagId: e.festtag })}><strong>Platz {e.platz}</strong></button>
-              · {s.drachen[e.drachenId]?.rufname ?? '?'} · {e.veranstaltung}{e.meisterschaft ? ' ★' : ''}
-              <span class="leise">({e.fuehrung === 'selbst' ? 'selbst geführt' : 'Personal'})</span>
-            </li>
-          {:else}<li class="leise">Noch keine Starts.</li>{/each}
-        </ul>
+        <p class="reihe">
+          <button class="knopf leise klein" type="button" onclick={() => oberflaeche.oeffne({ art: 'jahreswertung' })}><Piktogramm name="pokal" /> Jahreswertung</button>
+          {#if letzte}<button class="knopf leise klein" type="button" onclick={() => oberflaeche.oeffne({ art: 'ergebnis', festtagId: letzte.festtag })}><Piktogramm name="stern" /> Letzte Ergebnisse</button>{/if}
+        </p>
       </section>
     </aside>
   </div>
@@ -352,15 +347,15 @@
   }
   .karten {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(19rem, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
     gap: 0.7rem;
   }
   .plakat {
     display: grid;
     min-width: 0;
-    gap: 0.35rem;
+    gap: 0.3rem;
     align-content: start;
-    padding: 0.7rem 0.9rem;
+    padding: 0.6rem 0.8rem;
     border-radius: 2px;
     background: rgb(255 250 238 / 0.55);
     border: 1px solid rgb(110 80 40 / 0.35);

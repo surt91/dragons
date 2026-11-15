@@ -6,14 +6,13 @@
  *   node packages/app/werkzeuge/demo-aufnehmen.mjs [--nur <name,…>]
  *
  * Umgebung: WURZEL (Repository bzw. Arbeitskopie, deren Demo gezeigt wird; Standard dieses Repository), ZIEL,
- * PORT (Vite-Server der Demo, Standard 4281), CDP_PORT (Standard 9491), GRAFIK (gpu oder swiftshader, Standard gpu).
+ * PORT (Vite-Server der Demo, Standard 4281), CDP_PORT (Standard 9491), GRAFIK (siehe cdp.mjs).
  * Jede Seite meldet `data-fertig="1"` am <body>, wenn alles gezeichnet ist; aufgenommen wird die ganze Seite.
  */
-import { spawn } from 'node:child_process';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { starteBrowser } from './cdp.mjs';
+import { starteBrowser, starteVite } from './cdp.mjs';
 
 const hier = dirname(fileURLToPath(import.meta.url));
 const wurzel = resolve(process.env.WURZEL ?? join(hier, '..', '..', '..'));
@@ -43,16 +42,10 @@ const SEITEN = [
 
 mkdirSync(ziel, { recursive: true });
 const warte = (ms) => new Promise((ok) => setTimeout(ok, ms));
-const server = spawn('npx', ['vite', 'packages/darstellung', '--host', '127.0.0.1', '--port', String(port), '--strictPort'], { cwd: wurzel, stdio: 'ignore', detached: true });
-for (let i = 0; i < 200; i++) {
-  try {
-    await fetch(`http://127.0.0.1:${port}/demo/index.html`);
-    break;
-  } catch {
-    await warte(100);
-  }
-}
-const b = await starteBrowser({ breite: 1400, hoehe: 900, port: Number(process.env.CDP_PORT ?? 9491), grafik: process.env.GRAFIK ?? 'gpu' });
+const server = await starteVite({ port, cwd: wurzel, argumente: ['packages/darstellung'], pfad: '/demo/index.html' });
+const b = await starteBrowser({ breite: 1400, hoehe: 900, port: Number(process.env.CDP_PORT ?? 9491) });
+console.log(`Grafik: ${b.grafik} (WebGL: ${b.renderer ?? 'keins'})`);
+let konsoleFehler = [];
 const bericht = [];
 try {
   for (const [name, seite, breite] of SEITEN) {
@@ -76,13 +69,11 @@ try {
     console.log(`${name.padEnd(20)} ${breite} × ${hoehe}  ${dauer.toFixed(1)} s${fertig ? '' : '  Befund: nicht fertig'}`);
   }
 } finally {
-  const konsole = b.konsole.filter((k) => /error|Ausnahme/i.test(k));
-  if (konsole.length) console.log('Konsole:', konsole.slice(0, 10).join('\n'));
+  konsoleFehler = b.konsole.filter((k) => /error|Ausnahme/i.test(k));
+  if (konsoleFehler.length) console.log('Konsole:', konsoleFehler.slice(0, 10).join('\n'));
   await b.schliessen();
-  try {
-    process.kill(-server.pid);
-  } catch {
-    server.kill();
-  }
+  server.beenden();
 }
-writeFileSync(join('/tmp', 'demo-aufnahmen.json'), JSON.stringify(bericht, null, 1));
+writeFileSync(join(ziel, 'demo-aufnahmen.json'), JSON.stringify(bericht, null, 1));
+// Rückgabe 1, wenn eine Seite nicht fertig gezeichnet wurde oder die Konsole Fehler meldet
+process.exitCode = bericht.some((x) => !x.fertig) || konsoleFehler.length ? 1 : 0;

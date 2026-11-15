@@ -7,7 +7,8 @@ Der Grund kommt aus einem zweiten Bildschirmfoto mit unsichtbarer Schrift; Stric
 
 Aufruf (im Wurzelverzeichnis, nach `node packages/app/werkzeuge/oberflaeche.mjs`):
     python3 -I packages/app/werkzeuge/kontrast.py
-Schreibt `packages/app/screenshots/fenster/kontrast.json` (Ordner mit FENSTER_ZIEL änderbar) und eine Übersicht auf die Konsole.
+Schreibt `packages/app/screenshots/fenster/kontrast.json` (Ordner mit FENSTER_ZIEL änderbar, Zwischendateien mit PRUEF_ROH)
+und eine Übersicht auf die Konsole. Rückgabe 1, wenn eine nicht gesperrte Textzeile unter 4,5 : 1 liegt.
 """
 
 from __future__ import annotations
@@ -20,7 +21,7 @@ from pathlib import Path
 import numpy as np
 from PIL import Image
 
-ROH = Path("/tmp/dg-ap6-pruefung")
+ROH = Path(os.environ.get("PRUEF_ROH") or "/tmp/dg-ap6-pruefung")
 ZIEL = Path(os.environ.get("FENSTER_ZIEL") or Path(__file__).resolve().parents[1] / "screenshots" / "fenster")
 
 
@@ -48,7 +49,7 @@ def flaeche(pfad: str) -> str:
     return "Fenster"
 
 
-def main() -> None:
+def main() -> int:
     bericht = json.loads((ROH / "pruefung.json").read_text())
     alle = []
     for name, varianten in bericht.items():
@@ -99,6 +100,7 @@ def main() -> None:
     if gesperrt:
         print(f"gesperrte Bedienelemente (WCAG-Ausnahme): {min(gesperrt):.2f} bis {max(gesperrt):.2f}")
     uebersicht(bericht, alle)
+    return 1 if unter else 0
 
 
 def uebersicht(bericht: dict, alle: list[dict]) -> None:
@@ -122,4 +124,4 @@ def uebersicht(bericht: dict, alle: list[dict]) -> None:
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())

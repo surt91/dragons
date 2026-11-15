@@ -21,18 +21,18 @@
  * schreibt die Übersicht screenshots/index.html); Prüfbericht
  * pruefung.json daneben. Umgebung: AUSGABE (gebaute App, Standard /tmp/dg-ap6-dist), PORT (Vorschau, Standard 4241),
  * CDP_PORT (Browser, Standard 9341; cdp.mjs bricht ab, wenn er belegt ist), FENSTER_ZIEL
- * (anderer Ordner für Bilder und Prüfbericht), GRAFIK (gpu oder swiftshader, Standard swiftshader: rund 50 Minuten;
- * werkzeuge/aufnehmen.sh --fenster nimmt gpu).
+ * (anderer Ordner für Bilder und Prüfbericht), PRUEF_ROH (Zwischendateien für kontrast.py, Standard /tmp/dg-ap6-pruefung),
+ * GRAFIK (siehe cdp.mjs; mit SwiftShader dauert der Lauf rund 50 Minuten).
+ * Rückgabe 1, wenn eine Prüfung etwas findet (Befunde je Art am Ende) oder die Konsole Fehler meldet.
  */
-import { spawn } from 'node:child_process';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { starteBrowser } from './cdp.mjs';
+import { starteBrowser, starteVite } from './cdp.mjs';
 
 const app = join(dirname(fileURLToPath(import.meta.url)), '..');
 const ziel = process.env.FENSTER_ZIEL ?? join(app, 'screenshots', 'fenster');
-const roh = '/tmp/dg-ap6-pruefung';
+const roh = process.env.PRUEF_ROH ?? '/tmp/dg-ap6-pruefung';
 mkdirSync(ziel, { recursive: true });
 mkdirSync(roh, { recursive: true });
 const ausgabe = process.env.AUSGABE ?? '/tmp/dg-ap6-dist';
@@ -155,16 +155,8 @@ const FENSTER = [
   ['7-haendlerin-1920x1080', '?demo=ausgebaut#/haendlerhof?fenster=haendler', [1920, 1080]],
 ];
 
-const server = spawn('npx', ['vite', 'preview', '--host', '127.0.0.1', '--port', String(port), '--strictPort', '--outDir', ausgabe], { cwd: app, stdio: 'ignore', detached: true });
+const server = await starteVite({ port, cwd: app, argumente: ['preview', '--outDir', ausgabe] });
 const warte = (ms) => new Promise((ok) => setTimeout(ok, ms));
-for (let i = 0; i < 150; i++) {
-  try {
-    await fetch(`http://127.0.0.1:${port}/`);
-    break;
-  } catch {
-    await warte(100);
-  }
-}
 const b = await starteBrowser({ breite: 1600, hoehe: 900, port: Number(process.env.CDP_PORT ?? 9341) });
 
 /** Im Fenster der Seite: Linien gegen Schrift, Zeiger, Textzeilen. */
@@ -548,12 +540,21 @@ for (const [name, adresse, groesse = [1600, 900], optionen = {}] of FENSTER) {
   bericht[name] = eintrag;
 }
 const konsole = b.konsole.filter((k) => !/Download the Svelte|GPU stall|WebGL/.test(k));
+// Befunde je Art über alle Fenster (normal und groß)
+const ARTEN = { verstoesse: 'Linien durch Schrift', lineatur: 'Lineatur-Bilder', zeiger: 'Systemzeiger', verdeckt: 'verdeckt', ueberdeckt: 'überdeckt', falz: 'über den Falz', abgeschnitten: 'abgeschnitten', pfeilFehler: 'Pfeile ohne Panorama', einzug: 'Einzug', angeschnitten: 'angeschnittene Zeilen', halbleer: 'halb leere Buchseite' };
+const befunde = [];
+for (const [name, eintrag] of Object.entries(bericht)) {
+  for (const [g, p] of Object.entries(eintrag)) {
+    for (const [art, text] of Object.entries(ARTEN)) if (p[art]?.length) befunde.push(`${name}${g === 'gross' ? '-gross' : ''}: ${p[art].length} × ${text}`);
+  }
+}
+const konsoleFehler = konsole.filter((k) => /error|Ausnahme/i.test(k));
 writeFileSync(join(roh, 'pruefung.json'), JSON.stringify(bericht));
 writeFileSync(join(ziel, 'pruefung.json'), JSON.stringify(Object.fromEntries(Object.entries(bericht).map(([k, v]) => [k, Object.fromEntries(Object.entries(v).map(([g, p]) => [g, { titel: p.titel, adresse: p.adresse, linien: p.linien, durchSchrift: p.verstoesse, lineaturBilder: p.lineatur, systemzeiger: p.zeiger, verdeckt: p.verdeckt, ueberdeckt: p.ueberdeckt, falz: p.falz, abgeschnitten: p.abgeschnitten, pfeilFehler: p.pfeilFehler, einzug: p.einzug, angeschnitten: p.angeschnitten, halbleer: p.halbleer, fenster: p.fenster }]))])), null, 1));
 if (konsole.length) console.log('Konsole:', konsole.slice(0, 10));
 await b.schliessen();
-try {
-  process.kill(-server.pid);
-} catch {
-  server.kill();
-}
+server.beenden();
+for (const z of befunde) console.log(`Befund: ${z}`);
+for (const z of konsoleFehler.slice(0, 10)) console.log(`Befund: Konsole: ${z.slice(0, 200)}`);
+console.log(`Oberflächenprüfung: ${Object.keys(bericht).length} Fenster, ${befunde.length + konsoleFehler.length} Befunde (Grafik ${b.grafik}, WebGL: ${b.renderer ?? 'keins'})`);
+process.exitCode = befunde.length + konsoleFehler.length ? 1 : 0;

@@ -6,18 +6,18 @@
  *
  * Umgebung: AUSGABE (gebaute App, Pflicht), STAENDE (JSON aus staende.mts, Pflicht für Aufnahmen mit eigenem Stand),
  * ZIEL (Ordner der Fotos, Standard packages/app/screenshots/raeume; fotos_ablegen.py macht daraus WebP), PORT (Vorschau-Server, Standard 4261),
- * CDP_PORT (Standard 9461), GRAFIK (gpu oder swiftshader, Standard gpu), WARTEN_MAX (Sekunden, Standard 90).
+ * CDP_PORT (Standard 9461), GRAFIK (siehe cdp.mjs), WARTEN_MAX (Sekunden, Standard 90). Rückgabe 1, wenn eine
+ * Aufnahme nicht fertig gezeichnet wurde oder Bilder ohne Inhalt zeigt.
  *
  * Jede Aufnahme wartet, bis die Seite fertig gezeichnet ist: Schriften und Bilder geladen, keine Drachenbilder mehr
  * „wird gemalt …“, die Zahl der Papierfiguren (Standbild und Bewegung) ändert sich seit 4 s nicht mehr und der
  * Hauptthread hatte seit 2 s keine lange Aufgabe (Zeichnen der Figuren). Höchstens WARTEN_MAX Sekunden; wer länger
  * braucht, wird als Befund gemeldet und trotzdem aufgenommen.
  */
-import { spawn } from 'node:child_process';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { starteBrowser } from './cdp.mjs';
+import { starteBrowser, starteVite } from './cdp.mjs';
 
 const app = join(dirname(fileURLToPath(import.meta.url)), '..');
 const ziel = process.env.ZIEL ?? join(app, 'screenshots', 'raeume');
@@ -107,24 +107,10 @@ if (!ausgabe) throw new Error('AUSGABE fehlt (Ordner der gebauten App, siehe wer
 mkdirSync(ziel, { recursive: true });
 
 const warte = (ms) => new Promise((ok) => setTimeout(ok, ms));
-const server = spawn('npx', ['vite', 'preview', '--host', '127.0.0.1', '--port', String(port), '--strictPort', '--outDir', ausgabe], { cwd: app, stdio: 'ignore', detached: true });
-const beenden = () => {
-  try {
-    process.kill(-server.pid);
-  } catch {
-    server.kill();
-  }
-};
-for (let i = 0; i < 150; i++) {
-  try {
-    await fetch(`http://127.0.0.1:${port}/`);
-    break;
-  } catch {
-    await warte(100);
-  }
-}
+const { beenden } = await starteVite({ port, cwd: app, argumente: ['preview', '--outDir', ausgabe] });
 
-const b = await starteBrowser({ breite: 1600, hoehe: 900, port: Number(process.env.CDP_PORT ?? 9461), grafik: process.env.GRAFIK ?? 'gpu' });
+const b = await starteBrowser({ breite: 1600, hoehe: 900, port: Number(process.env.CDP_PORT ?? 9461) });
+console.log(`Grafik: ${b.grafik} (WebGL: ${b.renderer ?? 'keins'})`);
 const bericht = [];
 const beginn = Date.now();
 try {
@@ -173,3 +159,5 @@ try {
 }
 writeFileSync(join(ziel, 'aufnahmen.json'), JSON.stringify(bericht, null, 1));
 console.log(`${bericht.length} Aufnahmen in ${((Date.now() - beginn) / 1000).toFixed(0)} s → ${ziel}`);
+// Rückgabe 1 bei Aufnahmen, die nicht fertig gezeichnet wurden oder kaputte Bilder zeigen (Platzhalter sind gewollt)
+process.exitCode = bericht.some((x) => !x.fertig || x.kaputt) ? 1 : 0;

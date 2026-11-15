@@ -17,6 +17,7 @@
   import Info from '../lib/komponenten/Info.svelte';
   import ArtAngabe from '../lib/komponenten/ArtAngabe.svelte';
   import { spiel } from '../lib/spiel.svelte.ts';
+  import { erfahrungText } from '../lib/disziplinen.ts';
   import { oberflaeche } from '../lib/oberflaeche.svelte.ts';
   import type { SteckbriefReiter } from '../lib/fenster.ts';
   import {
@@ -87,7 +88,7 @@
           <WertZeile name="Stufe: {info.bindung.name}" wert={{ art: 'exakt', wert: info.bindung.wert }} />
           <p class="klein">{info.bindung.naechsteStufeAb !== null ? `Nächste Stufe ab ${info.bindung.naechsteStufeAb}.` : 'Seelenband, die höchste Stufe.'}</p>
           <p class="klein">Stimmung<Info von="stimmung" />: <strong>{info.stimmung.name}</strong></p>
-          <p class="klein">Erfahrung<Info von="erfahrung" />: Schau {info.erfahrung.schau}, Rennen {info.erfahrung.rennen}</p>
+          <p class="klein">Erfahrung<Info von="erfahrung" />: {erfahrungText(info.erfahrung)}</p>
           <p class="klein">Schwerpunkte<Info von="schwerpunkt" />: <strong>{info.schwerpunkte.length ? info.schwerpunkte.join(', ') : 'keiner'}</strong>{info.reitbar ? ' · lässt sich reiten' : ''}{info.begleiter ? ' · begleitet dich auf dem Hof' : ''}</p>
           {#if info.techniken.length > 0}
             <p class="klein">Techniken<Info von="technik" />: {info.techniken.map((t) => (t.gelernt ? t.name : `${t.name} ${t.fortschritt}/${TECHNIK.tage}`)).join(', ')}</p>

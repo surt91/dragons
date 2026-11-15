@@ -1,11 +1,11 @@
 /**
- * Anschlagbrett aus Sicht der Oberfläche (rein, testbar): Je Liga zwei Plakate – die Schau und das Rennen. Ein Plakat
- * fasst alle Klassen seiner Disziplin zusammen: an Artklassen-Festtagen je Art eine Schau, beim Rennen das Flug- und
- * das Bodenrennen (ADR 0017). Der gewählte Drache bestimmt die Klasse (`veranstaltungFuer`), warum er nicht starten
+ * Anschlagbrett aus Sicht der Oberfläche (rein, testbar): Je Liga ein Plakat je Disziplin (`DISZIPLINEN`: Schau, Rennen,
+ * Zielschießen). Ein Plakat fasst alle Klassen seiner Disziplin zusammen: an Artklassen-Festtagen je Art eine Schau, beim
+ * Rennen das Flug- und das Bodenrennen (ADR 0017); das Zielschießen hat keine Klassen (ADR 0018). Der gewählte Drache bestimmt die Klasse (`veranstaltungFuer`), warum er nicht starten
  * kann, sagen `klassenGrund` bzw. `pruefeStart` des Kerns.
  */
 import {
-  ARTEN, type AnschlagEintrag, type Anschlagbrett, type Disziplin, LIGA_REIHENFOLGE, type Liga, type Nennung, RENNKLASSEN,
+  ARTEN, type AnschlagEintrag, type Anschlagbrett, DISZIPLINEN, type Disziplin, LIGA_REIHENFOLGE, type Liga, type Nennung, RENNKLASSEN,
   type Spielstand, type Veranstaltung, pruefeStart, veranstaltungFuer,
 } from '@drachen/kern';
 
@@ -22,11 +22,11 @@ export interface Plakat {
   readonly genannt: readonly Nennung[];
 }
 
-/** Plakate einer Liga in der Reihenfolge Schau, Rennen (alle Ligen, wenn `liga` fehlt). */
+/** Plakate einer Liga in der Reihenfolge der Disziplinen (alle Ligen, wenn `liga` fehlt). */
 export function plakate(brett: Anschlagbrett, liga?: Liga): Plakat[] {
   const ergebnis: Plakat[] = [];
   for (const l of liga ? [liga] : LIGA_REIHENFOLGE) {
-    for (const disziplin of ['schau', 'rennen'] as const) {
+    for (const disziplin of DISZIPLINEN) {
       const eintraege = brett.eintraege.filter((e) => e.veranstaltung.liga === l && e.veranstaltung.disziplin === disziplin);
       if (eintraege.length === 0) continue;
       ergebnis.push({

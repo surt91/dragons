@@ -12,6 +12,7 @@
   import { oberflaeche } from '../lib/oberflaeche.svelte.ts';
   import { haltKurz, offeneHalte } from '../lib/halte.ts';
   import { jahreszeitName } from '../lib/texte.ts';
+  import { festtagText } from '../lib/disziplinen.ts';
 
   let { schliessen }: { schliessen: () => void } = $props();
   const s = $derived(spiel.stand);
@@ -41,7 +42,7 @@
       <li>
         <strong>{wann(f.woche)}</strong> (Woche {f.wocheImJahr}{f.jahr !== datum.jahr ? `, Jahr ${f.jahr}` : ''}): {f.name}
         {#if f.meisterschaft && !f.name.includes('Meisterschaft')}<span class="abzeichen glut"><span aria-hidden="true">★</span> Meisterschaft</span>{/if}
-        <span class="klein leise">· {f.klasse === 'offen' ? 'offene Klasse' : 'Artklassen'}, Rennen {f.strecke === 'sprint' ? 'Sprint' : f.strecke === 'langstrecke' ? 'Langstrecke' : 'Bergpass'}</span>
+        <span class="klein leise">· {festtagText(f)}</span>
       </li>
     {/each}
   </ul>

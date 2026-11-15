@@ -6,11 +6,12 @@
   1 bis 4 in eigenen Spalten. Das eigene Gestüt ist hervorgehoben. Dazu die bisherigen Ehrungen.
 -->
 <script lang="ts">
-  import { DISZIPLIN_NAMEN, JAHRESWERTUNG, LIGEN, jahreswertung, kalender, wertungsTitel, type Wertungstabelle } from '@drachen/kern';
+  import { DISZIPLINEN, DISZIPLIN_NAMEN, JAHRESWERTUNG, LIGEN, jahreswertung, kalender, wertungsTitel, type Wertungstabelle } from '@drachen/kern';
   import Fenster from './Fenster.svelte';
   import Info from '../lib/komponenten/Info.svelte';
   import Piktogramm from '../lib/komponenten/Piktogramm.svelte';
   import { spiel } from '../lib/spiel.svelte.ts';
+  import { DISZIPLIN_ANZEIGE } from '../lib/disziplinen.ts';
 
   let { schliessen }: { schliessen: () => void } = $props();
   const s = $derived(spiel.stand);
@@ -60,11 +61,11 @@
   {/if}
   <div class="karten" role="tablist" aria-label="Wertung" style:--spalten={ligen.length}>
     {#each ligen as liga (liga)}<span class="liga">{LIGEN[liga].bezeichnung}</span>{/each}
-    {#each ['schau', 'rennen'] as const as disziplin (disziplin)}
+    {#each DISZIPLINEN as disziplin (disziplin)}
       {#each wertung.tabellen.filter((t) => t.disziplin === disziplin) as t (schluessel(t))}
         {@const ich = eigene(t)}
         <button type="button" role="tab" class="karte" class:gewaehlt={tabelle === t} class:leer={!dabei(t)} aria-selected={tabelle === t} aria-label={wertungsTitel(t.liga, t.disziplin)} onclick={() => (tabelleWahl = schluessel(t))}>
-          <span class="karte-titel"><Piktogramm name={disziplin === 'schau' ? 'pokal' : 'wind'} /> {DISZIPLIN_NAMEN[disziplin]}</span>
+          <span class="karte-titel"><Piktogramm name={DISZIPLIN_ANZEIGE[disziplin].piktogramm} /> {DISZIPLIN_NAMEN[disziplin]}</span>
           {#if ich && dabei(t)}
             <span class="karte-rang"><span class="medaille {MEDAILLE[ich.rang - 1] ?? 'ohne'}">{ich.rang}.</span> <span class="ziffern">{ich.punkte}</span> Punkte</span>
           {:else}
@@ -76,7 +77,7 @@
   </div>
   {#if tabelle}
     <section class="rangliste">
-      <h3><Piktogramm name={tabelle.disziplin === 'schau' ? 'pokal' : 'wind'} /> {wertungsTitel(tabelle.liga, tabelle.disziplin)}<Info von="jahreswertung" /> <span class="klein leise abstand">{abstand(tabelle)}</span></h3>
+      <h3><Piktogramm name={DISZIPLIN_ANZEIGE[tabelle.disziplin].piktogramm} /> {wertungsTitel(tabelle.liga, tabelle.disziplin)}<Info von="jahreswertung" /> <span class="klein leise abstand">{abstand(tabelle)}</span></h3>
       <table class="tabelle">
         <caption class="unsichtbar">{wertungsTitel(tabelle.liga, tabelle.disziplin)}</caption>
         <thead>

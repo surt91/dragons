@@ -42,6 +42,7 @@
     stern: '<path d="m12 3.5 2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9L12 3.5Z"/>',
     blitz: '<path d="M13 3 5 13.5h6L10 21l8-10.5h-6L13 3Z"/>',
     wind: '<path d="M3 9h11a3 3 0 1 0-3-3M3 13h15a3 3 0 1 1-3 3M3 17h7"/>',
+    zielscheibe: '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/><path d="M12 1.5v4M12 18.5v4M1.5 12h4M18.5 12h4"/>',
     thermik: '<path d="M8 20c-2-3 2-5 0-8s2-5 0-8M16 20c-2-3 2-5 0-8s2-5 0-8"/><path d="m10 6 2-2.5L14 6"/>',
     uhr: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3.2 2"/>',
     haken: '<path d="m5 12.5 4.5 4.5L19 7"/>',

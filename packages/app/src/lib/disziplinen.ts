@@ -1,0 +1,66 @@
+/**
+ * Disziplinen aus Sicht der Oberfläche (rein): was die App je Disziplin zeigt und der Kern nicht liefert. Namen,
+ * Artikel und Berufsbezeichnung des Coaches kommen aus dem Kern (`DISZIPLIN_NAMEN`, `ARTIKEL`, `DISZIPLIN`); hier stehen
+ * nur Piktogramm und Katalogeintrag. Eine neue Disziplin meldet hier und an jeder Fallunterscheidung einen Typfehler.
+ * Was nur einen Raum betrifft (Aushang in der Stadt, gemalte Pokale im Kontor), steht im Raum.
+ */
+import {
+  ARTIKEL, DISZIPLIN, DISZIPLINEN, DISZIPLIN_NAMEN, type Disziplin, type Festtag, STRECKENPROFILE, TRAINING, ZIELBAHNEN,
+} from '@drachen/kern';
+import type { InfoSchluessel } from './katalog.ts';
+import { attributName } from './texte.ts';
+
+export interface DisziplinAnzeige {
+  /** Piktogramm vor dem Namen (Anschlagbrett, Jahreswertung, Technikfenster, Kalender). */
+  readonly piktogramm: 'pokal' | 'wind' | 'zielscheibe';
+  /** Katalogeintrag, der die Disziplin erklärt. */
+  readonly info: InfoSchluessel;
+  /** Erklärung der Klassen auf dem Plakat, wo sie nicht schon im Titel steht (Rennklassen). */
+  readonly klassenInfo: InfoSchluessel | null;
+  /** Erklärung der Techniken dieser Disziplin im Technikfenster (die Rennklassen haben ihre eigene, `RENN_KULISSE`). */
+  readonly technikInfo: InfoSchluessel | null;
+}
+
+export const DISZIPLIN_ANZEIGE = {
+  schau: { piktogramm: 'pokal', info: 'schau', klassenInfo: null, technikInfo: null },
+  rennen: { piktogramm: 'wind', info: 'rennen', klassenInfo: 'rennklasse', technikInfo: null },
+  zielschiessen: { piktogramm: 'zielscheibe', info: 'zielschiessen', klassenInfo: null, technikInfo: 'schiesstechnik' },
+} as const satisfies Readonly<Record<Disziplin, DisziplinAnzeige>>;
+
+/** „in der Schau“, „im Rennen“, „im Zielschießen“. */
+export function imDisziplin(d: Disziplin): string {
+  return `${ARTIKEL[DISZIPLIN[d].genus].imDativ} ${DISZIPLIN_NAMEN[d]}`;
+}
+
+/** Aufzählung von Disziplinnamen: „Schau, Rennen und Zielschießen“. */
+export function disziplinListe(ds: readonly Disziplin[]): string {
+  const namen = ds.map((d) => DISZIPLIN_NAMEN[d]);
+  return namen.length > 1 ? `${namen.slice(0, -1).join(', ')} und ${namen.at(-1)}` : (namen[0] ?? '');
+}
+
+/** Was ein Training stärkt, aus `TRAINING`: „Präzision, Odem-Kraft, Odem-Reichweite“ bzw. „Präsentation, Konstitution“. */
+export function trainingText(d: Disziplin): string {
+  const t = TRAINING[d];
+  const attribute = Object.entries(t.attribute).sort((a, b) => (b[1] ?? 0) - (a[1] ?? 0)).map(([k]) => attributName(k));
+  return [...(t.praesentation > 0 ? [attributName('praesentation')] : []), ...attribute].join(', ');
+}
+
+/** Was an einem Festtag in einer Disziplin läuft: „Artklassen“, „Rennen Sprint“, „Schießen auf Tonkrüge“. */
+export function festtagArt(f: Pick<Festtag, 'klasse' | 'strecke' | 'zielbahn'>, d: Disziplin): string {
+  switch (d) {
+    case 'schau': return f.klasse === 'offen' ? 'offene Klasse' : 'Artklassen';
+    case 'rennen': return `Rennen ${STRECKENPROFILE[f.strecke].name}`;
+    case 'zielschiessen': return `Schießen auf ${ZIELBAHNEN[f.zielbahn].name}`;
+    default: return d satisfies never;
+  }
+}
+
+/** Alle Disziplinen eines Festtags in einer Zeile: „Artklassen, Rennen Sprint, Schießen auf Tonkrüge“. */
+export function festtagText(f: Pick<Festtag, 'klasse' | 'strecke' | 'zielbahn'>): string {
+  return DISZIPLINEN.map((d) => festtagArt(f, d)).join(', ');
+}
+
+/** Erfahrung je Disziplin: „Schau 12, Rennen 30, Zielschießen 0“. */
+export function erfahrungText(erfahrung: Readonly<Record<Disziplin, number>>): string {
+  return DISZIPLINEN.map((d) => `${DISZIPLIN_NAMEN[d]} ${erfahrung[d]}`).join(', ');
+}

@@ -1,12 +1,12 @@
 <!--
   Plan der Jahreszeit (Wandkalender, Schiefertafel, Leiste, Taste J; öffnet sich beim Halt zu Beginn jeder Jahreszeit):
-  die fünf Schwerpunkte der Zuwendung – je Drache und Tätigkeit (Training Rennen bzw. Schau, Pflegen, Spielen) mit
+  die fünf Schwerpunkte der Zuwendung – je Drache und Tätigkeit (Training je Disziplin, Pflegen, Spielen) mit
   + und − verteilt –, Hinweise auf frei gewordene Schwerpunkte, die besonderen Tage der Jahreszeit und die Bestätigung.
   Die Schwerpunkte wirken jede Woche, bis man sie umstellt. Futter- und Trainingspläne bleiben eigene Fenster.
 -->
 <script lang="ts">
   import {
-    type MoeglicherSchwerpunkt, type Schwerpunkt, bestaetigeZuwendung, bindungsstufeDef, eigeneDrachen, kalender, lebensphase,
+    type MoeglicherSchwerpunkt, type Schwerpunkt, type SchwerpunktArt, bestaetigeZuwendung, bindungsstufeDef, eigeneDrachen, kalender, lebensphase,
     moeglicheZuwendung, schwerpunktText, setzeSchwerpunkt, zuwendungsplan,
   } from '@drachen/kern';
   import Fenster from './Fenster.svelte';
@@ -27,9 +27,13 @@
   const eierImNest = $derived(Object.values(s.eier).filter((e) => e.zustand === 'nest'));
   const freierPlatz = $derived(plan.plaetze.find((p) => !p.schwerpunkt)?.platz);
   const restWochen = $derived(tage.letzteWoche - s.woche + 1);
-  const SPALTEN: readonly { name: string; info?: InfoSchluessel }[] = [
-    { name: 'Training Rennen', info: 'trainieren' }, { name: 'Training Schau' }, { name: 'Pflegen', info: 'pflegen' }, { name: 'Spielen', info: 'spielen' },
-  ];
+  /** Erklärung je Tätigkeit, an der ersten Spalte dieser Tätigkeit (Training je Disziplin hat eine gemeinsame). */
+  const TAETIGKEIT_INFO: Readonly<Record<SchwerpunktArt, InfoSchluessel>> = { trainieren: 'trainieren', pflegen: 'pflegen', spielen: 'spielen' };
+  /** Spalten in der Reihenfolge des Kerns (`moeglicheZuwendung`: Training je Disziplin, Pflegen, Spielen). */
+  const SPALTEN = $derived((drachen[0]?.moeglich ?? []).map((m, i, alle): { name: string; info?: InfoSchluessel } => {
+    const erste = alle.findIndex((x) => x.schwerpunkt.taetigkeit === m.schwerpunkt.taetigkeit) === i;
+    return erste ? { name: m.name, info: TAETIGKEIT_INFO[m.schwerpunkt.taetigkeit] } : { name: m.name };
+  }));
 
   const gleich = (a: Schwerpunkt, b: Schwerpunkt) => a.ziel === b.ziel && a.taetigkeit === b.taetigkeit && (a.disziplin ?? null) === (b.disziplin ?? null);
 

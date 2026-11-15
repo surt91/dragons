@@ -46,7 +46,7 @@ export const KATALOG = {
   planDerJahreszeit: e('zeit', 'Plan der Jahreszeit', 'Hier verteilst du deine fünf Schwerpunkte. Der Plan gilt, bis du ihn änderst.', ['schwerpunkt', 'besondererTag']),
   schwerpunkt: e('zeit', 'Schwerpunkt', 'Zuwendung, die jede Woche wirkt: trainieren, pflegen oder spielen. Du hast fünf und kannst sie jederzeit umstellen. Mehrere für denselben Drachen wirken etwas schwächer.', ['zuwendung']),
   zuwendung: e('zeit', 'Zuwendung', 'Was du selbst mit einem Drachen tust. Sie stärkt die Bindung und hebt die Stimmung.', ['schwerpunkt', 'besondererTag', 'bindung']),
-  trainieren: e('zeit', 'Trainieren', 'Du trainierst selbst für Schau oder Rennen. Das stärkt die Werte der Disziplin und die Bindung.'),
+  trainieren: e('zeit', 'Trainieren', 'Du trainierst selbst für Schau, Rennen oder Zielschießen. Das stärkt die Werte der Disziplin und die Bindung.'),
   pflegen: e('zeit', 'Pflegen', 'Schuppen polieren und Krallen pflegen. Das bringt Glanz, gute Stimmung und Bindung.'),
   spielen: e('zeit', 'Spielen', 'Gemeinsame Zeit mit deinem Drachen. Das bringt viel Bindung und oft eine neue Entdeckung.'),
   besondererTag: e('zeit', 'Besonderer Tag', 'Ein einzelner Tag für etwas Besonderes, zum Beispiel einen Ausflug. Du setzt ihn in der Box eines Drachen oder am Ei ein. Du hast drei je Jahreszeit; ungenutzte verfallen.', ['ausflug', 'technikUeben', 'schauvorbereitung', 'brutpflege']),
@@ -65,6 +65,7 @@ export const KATALOG = {
   eigenheit: e('drachen', 'Eigenheit', 'Ein Zug im Wesen deines Drachen. Eigenheiten zeigen sich, wenn ein Jungtier halbstark wird.'),
   vorlieben: e('drachen', 'Vorlieben', 'Lieblingsfutter hebt die Stimmung, die Abneigung drückt sie. Du entdeckst beides mit der Zeit.'),
   technik: e('drachen', 'Technik', 'Etwas, das ein Drache gelernt hat. Sie hilft in einem bestimmten Wettbewerb. Üben kann er ab halbstark, höchstens vier Techniken.', ['technikUeben']),
+  schiesstechnik: e('drachen', 'Schießtechniken', 'Atemruhe, Hoher Bogen und Volle Ladung helfen im Zielschießen, jede auf ihrer Zielbahn.', ['zielbahn', 'technik']),
   bodentechnik: e('drachen', 'Bodentechniken', 'Schnellstoß, Gleichschritt und Geröllgang helfen im Bodenrennen. Lernen kann sie nur ein Drache, der am Boden startet.', ['bodenrennen', 'technik']),
   erfahrung: e('drachen', 'Erfahrung', 'Jeder Start macht einen Drachen erfahrener, gute Plätze noch mehr. Erfahrung hebt seine Leistung ein wenig.'),
   werte: e('drachen', 'Werte', 'Was ein Drache heute kann. Ohne Messstand siehst du nur grobe Stufen.', ['potenzial', 'messstand']),
@@ -88,7 +89,7 @@ export const KATALOG = {
   kriechwyvern: e('arten', 'Kriechwyvern', 'Der Mischling aus Wyvern und Lindwurm läuft auf zwei Beinen und hat Stummelflügel. Fliegen kann er nicht, und fast immer bleibt er ohne Nachwuchs.', ['stummelfluegel', 'mischling']),
 
   // ------------------------------------------------------------ Festtage
-  festtag: e('festtage', 'Festtag', 'Achtmal im Jahr gibt es Schau und Rennen. Du nennst bis zu drei Drachen, jeden für einen Start.', ['selbstFuehren', 'liga']),
+  festtag: e('festtage', 'Festtag', 'Achtmal im Jahr gibt es Schau, Rennen und Zielschießen. Du nennst bis zu drei Drachen, jeden für einen Start.', ['selbstFuehren', 'liga']),
   nennen: e('festtage', 'Nennen', 'Du meldest einen Drachen für einen Start an. Die Startgebühr zahlst du dabei.'),
   selbstFuehren: e('festtage', 'Selbst führen', 'Einen Start je Festtag führst du selbst im Minispiel. Nur er stärkt die Bindung. Die anderen führt dein Personal.', ['assistenzmodus']),
   schau: e('festtage', 'Schau', 'Richter bewerten, wie nah ein Drache dem Standard kommt. Dazu zählen Glanz und Symmetrie.', ['standard', 'artklasse']),
@@ -96,6 +97,8 @@ export const KATALOG = {
   rennklasse: e('festtage', 'Rennklasse', 'Wer fliegt, startet im Flugrennen, alle anderen im Bodenrennen. Das entscheidet das Aussehen des Drachen, nicht seine Art.', ['bodenrennen']),
   bodenrennen: e('festtage', 'Bodenrennen', 'Das Rennen für Drachen, die nicht fliegen, auf derselben Strecke wie das Flugrennen. Am Boden zählen Kraft, Ausdauer und Panzer.', ['rennklasse', 'gastgestuet', 'bodentechnik']),
   gastgestuet: e('festtage', 'Gastgestüt', 'Gestüte aus dem Felsengrund laufen mit ihren Lindwürmern in der Artklasse Lindwurm und im Bodenrennen. In der Jahreswertung stehen sie nicht.', ['jahreswertung', 'lindwurm']),
+  zielschiessen: e('festtage', 'Zielschießen', 'Dein Drache trifft mit seinem Odem Ziele auf einer Bahn. Es zählen Präzision, ein kräftiger, weit tragender Odem und eine ruhige Hand. Alle Arten schießen gegeneinander.', ['zielbahn', 'schiessmeister']),
+  zielbahn: e('festtage', 'Zielbahn', 'An jedem Festtag eine andere: Scheiben verlangen Genauigkeit, Weitziele einen weit tragenden Odem, Tonkrüge zerspringen nur unter einem kräftigen.', ['zielschiessen', 'schiesstechnik']),
   artklasse: e('festtage', 'Artklasse', 'Schau unter Drachen derselben Art. Mischlinge starten in der offenen Klasse.', ['offeneKlasse']),
   offeneKlasse: e('festtage', 'Offene Klasse', 'Schau für alle Arten, auch für Mischlinge.'),
   einschaetzung: e('festtage', 'Einschätzung', 'Sagt, was dein Drache erwarten kann: Favorit, Podestkandidat, Außenseiter oder chancenlos. Zahlen dazu zeigt der Messstand.'),
@@ -111,6 +114,7 @@ export const KATALOG = {
   assistenzmodus: e('festtage', 'Assistenzmodus', 'Du spielst kein Minispiel. Dein selbst geführter Start zählt wie eine mittlere Leistung, und die Bindung wächst trotzdem.'),
   ringvorfuehrung: e('festtage', 'Ringvorführung', 'Drücke im Takt, wenn ein Pfotenabdruck die Marke erreicht; ein unruhiger Drache läuft ungleichmäßiger. Viermal wählst du, was du zeigst. Gut ist, was dein Drache kann und worauf der Richter achtet.'),
   flugrennen: e('festtage', 'Flugrennen', 'Fliege durch alle Tore; ein verpasstes Tor kostet Strafzeit. Sprinten kostet Ausdauer, Thermik füllt sie auf. Im Windschatten des Schrittmachers sprintest du günstiger.'),
+  schiessstand: e('festtage', 'Schießstand', 'Ziele mit dem wackelnden Fadenkreuz, halte zum Aufladen und lass im ruhigen Moment los. Rechne den Wind ein. Hinter der Reichweite fällt der Odem ab, und zu lang gehalten verpufft er.', ['zielbahn']),
   felspfad: e('festtage', 'Felspfad', 'Krieche durch alle Felstore; ein verfehltes kostet Strafzeit. Der Schnellstoß kostet Ausdauer, Sonnensteine füllen sie auf. In der Spur des Schrittmachers stößt du günstiger vor.'),
 
   // ------------------------------------------------------------ Zucht und Linie
@@ -179,6 +183,7 @@ export const KATALOG = {
   ausbau: e('gestuet', 'Ausbau', 'Größere Gebäude haben mehr Platz: mehr Boxen, Nester oder Stellplätze. Jede Stufe kostet Gold.'),
   jahresbeitrag: e('gestuet', 'Jahresbeitrag', 'Zu Jahresbeginn zahlst du dem Verband 15 Gold je Zuchttier und je Tier im Zuchtbuch. Ruheständler zahlen nichts.'),
   goenner: e('gestuet', 'Gönner', 'Ist die Truhe leer und du hast Schulden, springt ein Gönner ein. Er übernimmt die Schulden, aber dein Ruf sinkt.'),
+  schiessmeister: e('gestuet', 'Schießmeister', 'Der Coach für das Zielschießen. Er führt deine Starts am Schießstand und trainiert nach Plan.', ['coach', 'zielschiessen']),
   coach: e('gestuet', 'Coach', 'Führt Starts für dich und trainiert nach Plan. Je höher sein Können, desto besser schneidet dein Drache ab.'),
   verkaufen: e('gestuet', 'Verkaufen', 'Die Händlerin zahlt den vollen Preis. Das Tier verlässt deine Linie.'),
 

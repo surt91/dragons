@@ -8,7 +8,7 @@
  * Abreißkalender, auf dessen leeres Blatt die Woche gedruckt wird.
  */
 import {
-  GEBAEUDE, type GebaeudeId, type Spielstand, type Trophaee, ZUCHTBUCH, ausgestellteTrophaeen, freieZuchtbuchPlaetze, gebaeudeInfo, gebaeudeStufe,
+  type Disziplin, GEBAEUDE, type GebaeudeId, type Spielstand, type Trophaee, ZUCHTBUCH, ausgestellteTrophaeen, freieZuchtbuchPlaetze, gebaeudeInfo, gebaeudeStufe,
   kalender, naechsterFesttag, pruefeAusbau, trophaeen, ungelesenePost,
 } from '@drachen/kern';
 import { fenster, zumRaum } from '../lib/fenster.ts';
@@ -31,13 +31,19 @@ export function trophaeenRequisit(t: Trophaee): Requisit {
 }
 
 /**
+ * Gibt es gemalte Pokale der Disziplin (`kontor/trophaee-<disziplin>-<material>`)? Sonst steht der gezeichnete Pokal
+ * als Platzhalter im Schrank (Beobachtungsliste).
+ */
+const POKAL_GEMALT = { schau: true, rennen: true, zielschiessen: false } as const satisfies Readonly<Record<Disziplin, boolean>>;
+
+/**
  * Gemaltes Bild einer Trophäe (in situ im Pokalschrank gezeichnet, werkzeuge/raeume/insitu.py `kontor-trophaee-*`):
  * Pokale je Disziplin und Material, Rosetten in Silber und Bronze, Wanderpokal, Ehrenteller, gerahmte Urkunde.
  */
-export function trophaeenBild(t: Trophaee): string {
+export function trophaeenBild(t: Trophaee): string | null {
   const r = trophaeenRequisit(t);
-  if (r.typ !== 'trophaee') return '';
-  if (r.art === 'pokal') return `kontor/trophaee-${r.disziplin === 'rennen' ? 'rennen' : 'schau'}-${r.material}`;
+  if (r.typ !== 'trophaee') return null;
+  if (r.art === 'pokal') return t.disziplin && POKAL_GEMALT[t.disziplin] ? `kontor/trophaee-${t.disziplin}-${r.material}` : null;
   if (r.art === 'rosette') return `kontor/trophaee-rosette-${r.stufe === 'bronze' ? 'bronze' : 'silber'}`;
   return `kontor/trophaee-${r.art}`;
 }
@@ -154,7 +160,7 @@ export function aufbauenKontor(k: RaumKontext, v: Variante): Szene {
     const a = plaetze[i]!;
     const hotspot = { ...trophaeenHotspot, text: t.anzahl > 1 ? `${t.name}: ${t.anzahl}-mal gewonnen` : t.name };
     const gemalt = trophaeenBild(t);
-    if (gibtBild(gemalt)) {
+    if (gemalt && gibtBild(gemalt)) {
       objekte.push({ art: 'bild', id: `pokal-${i}`, anker: `pokal-${i + 1}`, bild: gemalt, x: a.x, y: a.y, h: bild(gemalt).hoehe / TROPHAEEN_ZOOM, hotspot });
       // Stapel: kleine Messingplakette mit der Anzahl vor dem Fuß
       if (t.anzahl > 1 && gibtBild('kontor/plakette')) {

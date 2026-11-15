@@ -1,10 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import {
-  RENNKLASSE_REIHENFOLGE, SPIEL_ARTEN, type Spielstand, anschlagbrett, bestaetigeZuwendung, erzeugeGruender, erzeugeZufall, festtageImJahr,
+  DISZIPLINEN, RENNKLASSE_REIHENFOLGE, SPIEL_ARTEN, type Spielstand, anschlagbrett, bestaetigeZuwendung, erzeugeGruender, erzeugeZufall, festtageImJahr,
   neuesSpiel, pruefeStart, rennGewichte, weiter,
 } from '@drachen/kern';
 import { klassenName, klassenText, plakatGrund, plakatVeranstaltung, plakate, startText } from '../src/lib/anschlag.ts';
-import { briefAbsaetze } from '../src/fenster/hilfen.ts';
+import { briefAbsaetze, rolleText, wirkungText } from '../src/fenster/hilfen.ts';
+import { disziplinListe, erfahrungText, festtagText, imDisziplin, trainingText } from '../src/lib/disziplinen.ts';
 
 /** Ein Gründer wird zum Lindwurm (Erbgut eines Wild-Lindwurms): Er fliegt nicht und läuft im Bodenrennen. */
 function alsLindwurm(s: Spielstand, id: string): Spielstand {
@@ -24,9 +25,9 @@ describe('Anschlagbrett: Plakate je Liga', () => {
     expect(brett.heute).toBe(true);
     expect(brett.festtag.klasse).toBe('art');
     const dorf = plakate(brett, 'dorf');
-    expect(dorf.map((p) => [p.disziplin, p.klassen, p.eintraege.length])).toEqual([['schau', true, SPIEL_ARTEN.length], ['rennen', true, RENNKLASSE_REIHENFOLGE.length]]);
+    expect(dorf.map((p) => [p.disziplin, p.klassen, p.eintraege.length])).toEqual([['schau', true, SPIEL_ARTEN.length], ['rennen', true, RENNKLASSE_REIHENFOLGE.length], ['zielschiessen', false, 1]]);
     expect(dorf[0]!.eintraege.map((e) => e.veranstaltung.klasse)).toEqual([...SPIEL_ARTEN]);
-    expect(plakate(brett)).toHaveLength(6);
+    expect(plakate(brett)).toHaveLength(9);
     expect(klassenText(dorf[0]!)).toMatch(/^Artklassen: /);
     const gruender = Object.values(s.drachen).filter((d) => d.herkunft === 'start');
     for (const d of gruender) {
@@ -49,7 +50,7 @@ describe('Anschlagbrett: Plakate je Liga', () => {
     const s: Spielstand = { ...s0, woche: f.woche };
     const brett = anschlagbrett(s);
     const dorf = plakate(brett, 'dorf');
-    expect(dorf.map((p) => [p.disziplin, p.klassen, p.eintraege.length])).toEqual([['schau', false, 1], ['rennen', true, RENNKLASSE_REIHENFOLGE.length]]);
+    expect(dorf.map((p) => [p.disziplin, p.klassen, p.eintraege.length])).toEqual([['schau', false, 1], ['rennen', true, RENNKLASSE_REIHENFOLGE.length], ['zielschiessen', false, 1]]);
     expect(klassenText(dorf[0]!)).toMatch(/offene Klasse/);
     const id = Object.keys(s.drachen)[0]!;
     const m = mitMischling(s, id);
@@ -83,5 +84,24 @@ describe('Briefe: Absätze und Zeilen', () => {
     const a = briefAbsaetze('Liebe Züchterin,\n\nes ist geschlüpft!\n\nHerzliche Grüße aus Heiligenbronn\nPfarrer Anselm');
     expect(a).toHaveLength(3);
     expect(a[2]).toEqual({ art: 'absatz', text: 'Herzliche Grüße aus Heiligenbronn\nPfarrer Anselm', zeilen: ['Herzliche Grüße aus Heiligenbronn', 'Pfarrer Anselm'] });
+  });
+});
+
+describe('Disziplinen: Texte je Disziplin (ADR 0018)', () => {
+  it('Zielschießen auf dem Plakat: keine Klassen, Start im Zielschießen; Festtag und Erfahrung nennen alle Disziplinen', () => {
+    const s = weiter(bestaetigeZuwendung(neuesSpiel(21))).stand;
+    const brett = anschlagbrett(s);
+    const ziel = plakate(brett, 'dorf').find((p) => p.disziplin === 'zielschiessen')!;
+    expect(ziel.eintraege[0]!.veranstaltung.zielbahn).toBe(brett.festtag.zielbahn);
+    expect(klassenText(ziel)).toBe('');
+    expect(startText(ziel.eintraege[0]!.veranstaltung)).toBe('Startet im Zielschießen.');
+    expect(festtagText(brett.festtag)).toMatch(/^(Artklassen|offene Klasse), Rennen \S+, Schießen auf \S+$/);
+    expect(erfahrungText({ schau: 1, rennen: 2, zielschiessen: 3 })).toBe('Schau 1, Rennen 2, Zielschießen 3');
+    expect(imDisziplin('schau')).toBe('in der Schau');
+    expect(imDisziplin('zielschiessen')).toBe('im Zielschießen');
+    expect(disziplinListe(DISZIPLINEN)).toBe('Schau, Rennen und Zielschießen');
+    expect(trainingText('zielschiessen')).toMatch(/Präzision/);
+    expect(rolleText({ rolle: 'coach', disziplin: 'zielschiessen', stufe: 3 })).toBe('Coach im Zielschießen');
+    expect(wirkungText({ rolle: 'coach', disziplin: 'alle', stufe: 1 })).toMatch(/Schau, Rennen und Zielschießen/);
   });
 });

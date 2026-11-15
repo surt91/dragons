@@ -5,6 +5,7 @@
   (src/raeume/README.md); die Raumlogik greift nur auf diese Zeichnungen zurück, wenn das Bild im Manifest fehlt.
 -->
 <script lang="ts">
+  import type { Disziplin } from '@drachen/kern';
   import type { Requisit } from '../raeume/typen.ts';
 
   interface Props {
@@ -35,6 +36,8 @@
     winter: { himmel: '#d4dee6', fern: '#e8eef2', nah: '#f6f8fa', akzent: '#9aaab8' },
   } as const;
 
+  /** Form des Pokals je Disziplin: Schau Kelch mit Schleife, Rennen geflügelte Figur, Zielschießen Scheibe mit Flamme. */
+  const POKAL_FORM = { schau: 'kelch', rennen: 'figur', zielschiessen: 'scheibe' } as const satisfies Readonly<Record<Disziplin, string>>;
   const anteil = (wert: number, min: number, max: number): number => Math.max(0, Math.min(1, (wert - min) / (max - min)));
 </script>
 
@@ -188,7 +191,8 @@
       <rect x={b * 0.14} y={h * 0.86} width={b * 0.72} height={h * 0.14} rx="2" fill={r.material === 'zinn' ? '#7a5532' : '#3a2410'} stroke="#2a1606" stroke-width="1.5" />
       {#if r.material !== 'zinn'}<rect x={b * 0.14} y={h * 0.86} width={b * 0.72} height={h * 0.025} fill={mat[1]} />{/if}
     {/if}
-    {#if r.art === 'pokal' && r.disziplin === 'rennen'}
+    {@const form = r.art === 'pokal' && r.disziplin ? POKAL_FORM[r.disziplin] : null}
+    {#if form === 'figur'}
       <!-- Rennen: geflügelte Figur auf einer Säule -->
       <path d="M{b * 0.36} {h * 0.86} L {b * 0.4} {h * 0.56} H {b * 0.6} L {b * 0.64} {h * 0.86} Z" fill={fuell} stroke={m[2]} stroke-width="1.2" />
       <rect x={b * 0.32} y={h * 0.52} width={b * 0.36} height={h * 0.05} rx="1.5" fill={m[1]} stroke={m[2]} />
@@ -197,7 +201,15 @@
       <path d="M{b * 0.5} {h * 0.2} C {b * 0.4} {h * 0.24} {b * 0.38} {h * 0.4} {b * 0.42} {h * 0.52} H {b * 0.58} C {b * 0.62} {h * 0.4} {b * 0.6} {h * 0.24} {b * 0.5} {h * 0.2} Z" fill={fuell} stroke={m[2]} stroke-width="1.2" />
       <circle cx={b / 2} cy={h * 0.16} r={b * 0.07} fill={fuell} stroke={m[2]} stroke-width="1.2" />
       {#if r.material === 'messing'}<path d="M{b * 0.44} {h * 0.62} h{b * 0.12} v{h * 0.06} l{-b * 0.06} {h * 0.05} l{-b * 0.06} {-h * 0.05} z" fill="#8a2c2c" stroke={m[2]} />{/if}
-    {:else if r.art === 'pokal'}
+    {:else if form === 'scheibe'}
+      <!-- Zielschießen: Zielscheibe auf einer Säule, darüber eine Flamme -->
+      <path d="M{b * 0.4} {h * 0.86} L {b * 0.43} {h * 0.6} H {b * 0.57} L {b * 0.6} {h * 0.86} Z" fill={fuell} stroke={m[2]} stroke-width="1.2" />
+      <rect x={b * 0.34} y={h * 0.57} width={b * 0.32} height={h * 0.04} rx="1.5" fill={m[1]} stroke={m[2]} />
+      <circle cx={b / 2} cy={h * 0.37} r={b * 0.4} fill={fuell} stroke={m[2]} stroke-width="1.5" />
+      <circle cx={b / 2} cy={h * 0.37} r={b * 0.27} fill="none" stroke={m[2]} stroke-width="1.2" />
+      <circle cx={b / 2} cy={h * 0.37} r={b * 0.13} fill="#b0283c" stroke="#5a0c16" stroke-width="1" />
+      <path d="M{b * 0.5} {h * 0.02} C {b * 0.62} {h * 0.07} {b * 0.62} {h * 0.12} {b * 0.56} {h * 0.15} C {b * 0.58} {h * 0.11} {b * 0.54} {h * 0.09} {b * 0.52} {h * 0.08} C {b * 0.53} {h * 0.12} {b * 0.48} {h * 0.13} {b * 0.44} {h * 0.15} C {b * 0.38} {h * 0.11} {b * 0.42} {h * 0.06} {b * 0.5} {h * 0.02} Z" fill="#e0782a" stroke="#7a2c10" stroke-width="1" />
+    {:else if form === 'kelch'}
       <!-- Schau: Kelch mit Schleife -->
       <path d="M{b * 0.16} {h * 0.12} H {b * 0.84} C {b * 0.84} {h * 0.36} {b * 0.66} {h * 0.48} {b * 0.55} {h * 0.5} V {h * 0.72} H {b * 0.7} V {h * 0.8} H {b * 0.3} V {h * 0.72} H {b * 0.45} V {h * 0.5} C {b * 0.34} {h * 0.48} {b * 0.16} {h * 0.36} {b * 0.16} {h * 0.12} Z" fill={fuell} stroke={m[2]} stroke-width="1.5" />
       <path d="M{b * 0.17} {h * 0.16} c{-b * 0.17} 0 {-b * 0.15} {h * 0.18} {b * 0.06} {h * 0.22} M{b * 0.83} {h * 0.16} c{b * 0.17} 0 {b * 0.15} {h * 0.18} {-b * 0.06} {h * 0.22}" fill="none" stroke={m[1]} stroke-width="3" />
@@ -235,7 +247,7 @@
       <circle cx={b / 2} cy={h * 0.34} r={b * 0.17} fill={ms[0]} />
     {/if}
     {#if r.krone}
-      {@const ky = r.art === 'rosette' ? h * 0.34 - b * 0.44 : r.art === 'pokal' && r.disziplin === 'rennen' ? h * 0.02 : r.art === 'meisterpokal' ? h * -0.02 : h * 0.06}
+      {@const ky = r.art === 'rosette' ? h * 0.34 - b * 0.44 : form === 'figur' ? h * 0.02 : form === 'scheibe' ? h * -0.04 : r.art === 'meisterpokal' ? h * -0.02 : h * 0.06}
       <path d="M{b * 0.36} {ky + h * 0.07} L {b * 0.34} {ky} L {b * 0.42} {ky + h * 0.035} L {b * 0.5} {ky - h * 0.01} L {b * 0.58} {ky + h * 0.035} L {b * 0.66} {ky} L {b * 0.64} {ky + h * 0.07} Z" fill="#f0c840" stroke="#7a5410" stroke-width="1" />
     {/if}
     {#if r.anzahl > 1}

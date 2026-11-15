@@ -1,5 +1,6 @@
 /** Kleine Hilfen für Fenster-Inhalte (rein). */
-import { FACHGEBIETE, GERAETE, type Personal, type PersonalKandidat } from '@drachen/kern';
+import { DISZIPLINEN, FACHGEBIETE, GERAETE, type Personal, type PersonalKandidat } from '@drachen/kern';
+import { disziplinListe, imDisziplin } from '../lib/disziplinen.ts';
 import { gibtBild } from '../raeume/bilder.ts';
 import { WISSENSCHAFTLER_BILD } from '../raeume/labor.ts';
 
@@ -13,14 +14,14 @@ export function personBild(p: Pick<Personal, 'id' | 'fach'>): string | undefined
 }
 
 export function rolleText(p: PersonArt): string {
-  if (p.rolle === 'coach') return p.disziplin === 'alle' ? 'Stallbursche und Coach für alles' : p.disziplin === 'rennen' ? 'Coach für Rennen' : 'Coach für die Schau';
+  if (p.rolle === 'coach') return !p.disziplin || p.disziplin === 'alle' ? 'Stallbursche und Coach für alles' : `Coach ${imDisziplin(p.disziplin)}`;
   return p.fach ? FACHGEBIETE[p.fach].name : 'Wissenschaft';
 }
 
 /** Was eine Person tut, in einem kurzen Satz (die Regel dahinter erklärt der Katalog: `coach`, `wissenschaftler`). */
 export function wirkungText(p: PersonArt): string {
   if (p.rolle === 'coach') {
-    const fuer = p.disziplin === 'alle' ? 'in Schau und Rennen' : p.disziplin === 'rennen' ? 'im Rennen' : 'in der Schau';
+    const fuer = !p.disziplin || p.disziplin === 'alle' ? `in ${disziplinListe(DISZIPLINEN)}` : imDisziplin(p.disziplin);
     return `Führt deine Starts ${fuer} und trainiert nach Plan.`;
   }
   const fach = p.fach ? FACHGEBIETE[p.fach] : undefined;

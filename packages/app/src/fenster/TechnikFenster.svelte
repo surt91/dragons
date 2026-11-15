@@ -5,7 +5,7 @@
 -->
 <script lang="ts">
   import {
-    DISZIPLIN_NAMEN, RENNKLASSEN, RENNKLASSE_REIHENFOLGE, TECHNIK, type TechnikInfo, besondereTage, pruefeVergessen, technikInfo,
+    DISZIPLINEN, DISZIPLIN_NAMEN, RENNKLASSEN, RENNKLASSE_REIHENFOLGE, TECHNIK, type TechnikInfo, besondereTage, pruefeVergessen, technikInfo,
     uebeTechnik, vergesseTechnik,
   } from '@drachen/kern';
   import Fenster from './Fenster.svelte';
@@ -14,6 +14,7 @@
   import Piktogramm from '../lib/komponenten/Piktogramm.svelte';
   import { spiel } from '../lib/spiel.svelte.ts';
   import { RENN_KULISSE } from '../minispiele/rennen/kulisse.ts';
+  import { DISZIPLIN_ANZEIGE } from '../lib/disziplinen.ts';
   import { oberflaeche } from '../lib/oberflaeche.svelte.ts';
   import { kurzname } from '../raeume/hilfen.ts';
 
@@ -29,17 +30,17 @@
   const tage = $derived(besondereTage(s));
   const aktiv = $derived(liste.filter((t) => t.aktiv).length);
   /**
-   * Gruppen: je Rennklasse die Renntechniken (Flug, Boden), dann die Schau; Techniken ohne Rennklasse unter ihrer
-   * Disziplin, damit keine verloren geht. Gesperrte zeigen den Grund des Kerns (`pruefeTechnik`).
+   * Gruppen: je Rennklasse die Renntechniken (Flug, Boden), dann je Disziplin die übrigen (Schau, Zielschießen;
+   * Renntechniken ohne Rennklasse unter dem Rennen), damit keine verloren geht. Gesperrte zeigen den Grund des Kerns (`pruefeTechnik`).
    */
   const gruppen = $derived.by(() => {
     const jeKlasse = RENNKLASSE_REIHENFOLGE.map((k) => ({
-      schluessel: k as string, titel: RENNKLASSEN[k].name, zeichen: 'wind' as const, info: RENN_KULISSE[k].technikInfo,
+      schluessel: k as string, titel: RENNKLASSEN[k].name, zeichen: DISZIPLIN_ANZEIGE.rennen.piktogramm, info: RENN_KULISSE[k].technikInfo,
       techniken: liste.filter((t) => t.disziplin === 'rennen' && t.rennklasse === k),
     }));
-    const jeDisziplin = (['rennen', 'schau'] as const).map((dz) => ({
-      schluessel: dz as string, titel: DISZIPLIN_NAMEN[dz], zeichen: dz === 'rennen' ? ('wind' as const) : ('pokal' as const), info: null,
-      techniken: liste.filter((t) => t.disziplin === dz && (dz !== 'rennen' || t.rennklasse === null)),
+    const jeDisziplin = DISZIPLINEN.map((dz) => ({
+      schluessel: dz as string, titel: DISZIPLIN_NAMEN[dz], zeichen: DISZIPLIN_ANZEIGE[dz].piktogramm, info: DISZIPLIN_ANZEIGE[dz].technikInfo,
+      techniken: liste.filter((t) => t.disziplin === dz && t.rennklasse === null),
     }));
     return [...jeKlasse, ...jeDisziplin].filter((g) => g.techniken.length > 0);
   });

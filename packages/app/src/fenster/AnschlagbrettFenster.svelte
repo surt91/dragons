@@ -1,6 +1,6 @@
 <!--
   Anschlagbrett (Stadt, Halt „Festtag“): der Festtag dieser Woche bzw. der nächste mit den Ligen (Zugang nach Ruf, Hinweis
-  auf den Ruf-Deckel) und je Liga zwei Plakaten: der Schau und dem Rennen. An Artklassen-Festtagen hat jede Art ihre
+  auf den Ruf-Deckel) und je Liga einem Plakat je Disziplin (Schau, Rennen, Zielschießen). An Artklassen-Festtagen hat jede Art ihre
   eigene Schau – der gewählte Drache startet in der Klasse seiner Art, Mischlinge nur in der offenen Klasse (`anschlag.ts`).
   Je Drache die Startaussicht (ohne Messstand nur in Worten und mit den Gegnern samt letzter Begegnung, mit Messstand mit
   Zahlen), die Nennung von bis zu drei Drachen und die Wahl, welchen Start der Züchter selbst führt (die anderen führt das
@@ -12,8 +12,10 @@
   import {
     ARTEN, type Disziplin, EINSCHAETZUNG_NAMEN, type Fuehrung, LIGA_REIHENFOLGE, LIGEN, type Liga, NENNUNGSLIMIT, type Startaussicht,
     type Veranstaltung, anschlagbrett, artBezeichnung, bereiteStartVor, besterCoach, eigeneDrachen, festtagVorschau, kalender,
-    offenerSelbstStart, pruefeFuehrung, rennGewichte, setzeFuehrung, startaussicht,
+    offenerSelbstStart, pruefeFuehrung, rennGewichte, setzeFuehrung, startaussicht, zielGewichte,
   } from '@drachen/kern';
+  import type { InfoSchluessel } from '../lib/katalog.ts';
+  import { DISZIPLIN_ANZEIGE, festtagText } from '../lib/disziplinen.ts';
   import Fenster from './Fenster.svelte';
   import Aktionsknopf from '../lib/komponenten/Aktionsknopf.svelte';
   import Info from '../lib/komponenten/Info.svelte';
@@ -76,9 +78,26 @@
   const EINSCHAETZUNG_ART = { favorit: 'moos', podium: 'see', aussenseiter: 'glut', chancenlos: '' } as const;
   const EINSCHAETZUNG_SYMBOL = { favorit: 'pokal', podium: 'stern', aussenseiter: 'wind', chancenlos: 'kreuz' } as const;
 
-  /** Was im Rennen zählt – je Strecke und Rennklasse aus dem Kern (`rennGewichte`). */
-  const rennText = (v: Veranstaltung): string =>
-    `zählt ${Object.entries(rennGewichte(v)).sort((a, b) => (b[1] ?? 0) - (a[1] ?? 0)).map(([k]) => attributName(k)).join(', ')}`;
+  const gewichtText = (g: Readonly<Partial<Record<string, number>>>): string =>
+    `zählt ${Object.entries(g).sort((a, b) => (b[1] ?? 0) - (a[1] ?? 0)).map(([k]) => attributName(k)).join(', ')}`;
+  /** Was zählt – im Rennen je Strecke und Rennklasse, im Zielschießen je Zielbahn (Gewichte aus dem Kern); die Schau sagt es der Standard. */
+  function zaehltText(v: Veranstaltung): string | null {
+    switch (v.disziplin) {
+      case 'schau': return null;
+      case 'rennen': return gewichtText(rennGewichte(v));
+      case 'zielschiessen': return gewichtText(zielGewichte(v));
+      default: return v.disziplin satisfies never;
+    }
+  }
+  /** Überschrift eines Plakats: die Schau mit ihrer Klasse (Artklassen oder offene Klasse), sonst der Name der Veranstaltung. */
+  function plakatTitel(p: Plakat, v: Veranstaltung): { titel: string; klasse: { text: string; info: InfoSchluessel } | null } {
+    switch (p.disziplin) {
+      case 'schau': return { titel: LIGEN[p.liga].schau, klasse: p.klassen ? { text: 'Artklassen', info: 'artklasse' } : { text: 'offene Klasse', info: 'offeneKlasse' } };
+      case 'rennen':
+      case 'zielschiessen': return { titel: kurz(v.name), klasse: null };
+      default: return p.disziplin satisfies never;
+    }
+  }
   const ligaZu = (l: Liga): boolean => s.gestuet.ruf < LIGEN[l].rufMindestens;
   const dracheVon = (id: string) => s.drachen[id];
 </script>
@@ -115,14 +134,16 @@
           {@const zugang = p.eintraege[0]!.zugang}
           {@const a = zugang ? null : aussicht(v?.id, dId)}
           {@const grund = plakatGrund(s, brett, p, dId)}
-          <article class="plakat" data-plakat={p.schluessel}>
+          {@const anzeige = DISZIPLIN_ANZEIGE[p.disziplin]}
+          {@const kopf = plakatTitel(p, v ?? p.eintraege[0]!.veranstaltung)}
+          {@const zaehlt = zaehltText(v ?? p.eintraege[0]!.veranstaltung)}
+          <article class="plakat" data-plakat={p.schluessel} data-disziplin={p.disziplin}>
             <h4>
-              <Piktogramm name={p.disziplin === 'schau' ? 'pokal' : 'wind'} />
-              {#if p.disziplin === 'schau'}<span>{LIGEN[p.liga].schau}<Info von="schau" /> – {#if p.klassen}Artklassen<Info von="artklasse" />{:else}offene Klasse<Info von="offeneKlasse" />{/if}</span>
-              {:else}<span>{kurz((v ?? p.eintraege[0]!.veranstaltung).name)}<Info von="rennen" /></span>{/if}
+              <Piktogramm name={anzeige.piktogramm} />
+              <span>{kopf.titel}<Info von={anzeige.info} />{#if kopf.klasse} – {kopf.klasse.text}<Info von={kopf.klasse.info} />{/if}</span>
             </h4>
-            <p class="klein leise">{p.disziplin === 'rennen' ? `${rennText(v ?? p.eintraege[0]!.veranstaltung)} · ` : ''}Preisgeld {p.eintraege[0]!.veranstaltung.preisgeld.join(' / ')} Gold</p>
-            {#if p.klassen}<p class="klein leise" data-klassen>{klassenText(p)}{#if p.disziplin === 'rennen'}<Info von="rennklasse" />{/if}</p>{/if}
+            <p class="klein leise">{zaehlt ? `${zaehlt} · ` : ''}Preisgeld {p.eintraege[0]!.veranstaltung.preisgeld.join(' / ')} Gold</p>
+            {#if p.klassen}<p class="klein leise" data-klassen>{klassenText(p)}{#if anzeige.klassenInfo}<Info von={anzeige.klassenInfo} />{/if}</p>{/if}
             {#each p.genannt as g (g.startId)}
               <p class="klein"><Piktogramm name="haken" /> genannt: <strong>{dracheVon(g.drachenId) ? kurzname(dracheVon(g.drachenId)!) : g.drachenId}</strong>{p.klassen ? ` – ${klassenName(f.veranstaltungen.find((x) => x.id === g.veranstaltungId))}` : ''}</p>
             {/each}
@@ -229,7 +250,7 @@
         <h3><Piktogramm name="kalender" /> Nächste Festtage</h3>
         <ul class="liste-schlicht klein">
           {#each vorschau as x (x.id)}
-            <li><strong>Woche {x.wocheImJahr}{kalender(x.woche).jahr !== kalender(s.woche).jahr ? `, Jahr ${x.jahr}` : ''}:</strong> {x.name} <span class="leise">· {x.klasse === 'art' ? 'Artklassen' : 'offene Klasse'}</span>{#if x.meisterschaft && !x.name.includes('Meisterschaft')} <span class="abzeichen glut"><span aria-hidden="true">★</span> Meisterschaft</span>{/if}</li>
+            <li><strong>Woche {x.wocheImJahr}{kalender(x.woche).jahr !== kalender(s.woche).jahr ? `, Jahr ${x.jahr}` : ''}:</strong> {x.name} <span class="leise">· {festtagText(x)}</span>{#if x.meisterschaft && !x.name.includes('Meisterschaft')} <span class="abzeichen glut"><span aria-hidden="true">★</span> Meisterschaft</span>{/if}</li>
           {/each}
         </ul>
         <p><button class="knopf leise klein" type="button" onclick={() => oberflaeche.oeffne({ art: 'jahreswertung' })}><Piktogramm name="pokal" /> Jahreswertung</button></p>

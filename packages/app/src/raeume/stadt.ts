@@ -4,7 +4,7 @@
  * wartenden Bewerbern, das Anschlagbrett mit gemalten Aushängen der Festtage, das Verbandshaus (Deckkatalog,
  * Farbschläge, Standardtafel, Register des Zuchtbuchs).
  */
-import { type GeraetId, type Veranstaltung, GERAETE, LIGEN, festtagVorschau, personalKandidaten } from '@drachen/kern';
+import { DISZIPLIN_NAMEN, type Disziplin, type GeraetId, type Veranstaltung, GERAETE, LIGEN, festtagVorschau, personalKandidaten } from '@drachen/kern';
 import { fenster, zumRaum } from '../lib/fenster.ts';
 import { gibtBild } from './bilder.ts';
 import { STADT } from './daten/stadt.ts';
@@ -18,12 +18,16 @@ const GERAET_BILD: Readonly<Record<GeraetId, string>> = {
   schierlampe: 'labor/schierlampe',
 } as Record<GeraetId, string>;
 
-/** Gemalte Aushänge je Disziplin und ihre leere Schreibfläche (Bildanteile u0, v0, u1, v1). */
+/**
+ * Gemalte Aushänge je Disziplin und ihre leere Schreibfläche (Bildanteile u0, v0, u1, v1); `null`: noch kein gemalter
+ * Aushang, es hängt ein gezeichnetes Plakat als Platzhalter (Beobachtungsliste). `farbe`: Kopfleiste des Platzhalters.
+ */
 export const AUSHANG = {
   // in situ am Anschlagbrett gezeichnet (Arbeitspaket 5): Bild oben, Siegel unten, dazwischen leer
-  schau: { bild: 'stadt/aushang-schau', flaeche: [0.12, 0.38, 0.88, 0.76] },
-  rennen: { bild: 'stadt/aushang-rennen', flaeche: [0.11, 0.38, 0.89, 0.79] },
-} as const satisfies Record<string, { bild: string; flaeche: Beschriftung['flaeche'] }>;
+  schau: { gemalt: { bild: 'stadt/aushang-schau', flaeche: [0.12, 0.38, 0.88, 0.76] }, farbe: '#7a2c4a' },
+  rennen: { gemalt: { bild: 'stadt/aushang-rennen', flaeche: [0.11, 0.38, 0.89, 0.79] }, farbe: '#2c4a7a' },
+  zielschiessen: { gemalt: null, farbe: '#4a5a24' },
+} as const satisfies Readonly<Record<Disziplin, { gemalt: { bild: string; flaeche: Beschriftung['flaeche'] } | null; farbe: string }>>;
 
 /** Leicht schräg angepinnt: Drehung je Platz in Grad. */
 const DREHUNG = [-2.5, 1.8, -1.2, 2.6] as const;
@@ -32,7 +36,7 @@ const DREHUNG = [-2.5, 1.8, -1.2, 2.6] as const;
 function aushangText(t: Veranstaltung, wann: string, flaeche: Beschriftung['flaeche'], drehung: number): Beschriftung {
   return {
     flaeche, schrift: 'druck', drehung,
-    zeilen: [{ text: t.disziplin === 'schau' ? 'Schau' : 'Rennen', gross: true }, { text: `${LIGEN[t.liga].name}-Liga` }, { text: wann }],
+    zeilen: [{ text: DISZIPLIN_NAMEN[t.disziplin], gross: true }, { text: `${LIGEN[t.liga].name}-Liga` }, { text: wann }],
   };
 }
 
@@ -94,8 +98,9 @@ export function aufbauenStadt(k: RaumKontext, v: Variante): Szene {
     if (!t) return;
     const wann = t.woche === s.woche ? 'diese Woche' : `in ${anzahl(t.woche - s.woche, 'Woche', 'Wochen')}`;
     const hotspot = { text: `Aushang: ${t.name}, ${wann} – Anschlagbrett`, aktion: brett, zeiger: 'ansehen' as const };
-    const bild = AUSHANG[t.disziplin === 'schau' ? 'schau' : 'rennen'];
-    if (gibtBild(bild.bild)) {
+    const aushang = AUSHANG[t.disziplin];
+    const bild = aushang.gemalt;
+    if (bild && gibtBild(bild.bild)) {
       objekte.push({
         art: 'bild', id: `plakat-${t.id}`, anker: `plakat-${i + 1}`, bild: bild.bild, x: a.x, y: a.y, h: a.h ?? 96,
         beschriftung: aushangText(t, wann, bild.flaeche, DREHUNG[i % DREHUNG.length]!), schatten: { breite: 0.7, hoehe: 0.06, deckung: 0.25 }, hotspot,
@@ -103,7 +108,7 @@ export function aufbauenStadt(k: RaumKontext, v: Variante): Szene {
     } else {
       objekte.push({
         art: 'requisit', id: `plakat-${t.id}`, anker: `plakat-${i + 1}`, x: a.x, y: a.y, b: a.b ?? 104, h: a.h ?? 96, schatten: false, platzhalter: true,
-        requisit: { typ: 'plakat', titel: t.name, zeile: wann, farbe: t.disziplin === 'schau' ? '#7a2c4a' : '#2c4a7a' }, hotspot,
+        requisit: { typ: 'plakat', titel: t.name, zeile: wann, farbe: aushang.farbe }, hotspot,
       });
     }
   });

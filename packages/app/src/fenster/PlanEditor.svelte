@@ -4,11 +4,12 @@
 -->
 <script lang="ts">
   import {
-    type Disziplin, type FutterId, type Lebensphase, type Plan, type PlanEingabe, TRAINING, aenderePlan, kalender, legePlanAn, versorgung,
+    DISZIPLINEN, type Disziplin, type FutterId, type Lebensphase, type Plan, type PlanEingabe, TRAINING, aenderePlan, kalender, legePlanAn, versorgung,
   } from '@drachen/kern';
   import Versorgung from '../lib/komponenten/Versorgung.svelte';
   import Piktogramm from '../lib/komponenten/Piktogramm.svelte';
   import { spiel } from '../lib/spiel.svelte.ts';
+  import { trainingText } from '../lib/disziplinen.ts';
   import { FUTTER_LISTE, formatEins, jahreszeitName, phaseName } from '../lib/texte.ts';
 
   interface Props {
@@ -72,8 +73,7 @@
       <span>Training</span>
       <select bind:value={entwurf.training}>
         <option value="keins">kein Training (Erholung)</option>
-        <option value="rennen">{TRAINING.rennen.name} – Geschwindigkeit, Wendigkeit, Ausdauer</option>
-        <option value="schau">{TRAINING.schau.name} – Präsentation für die Schau</option>
+        {#each DISZIPLINEN as d (d)}<option value={d}>{TRAINING[d].name} – {trainingText(d)}</option>{/each}
       </select>
     </label>
     <div class="reihe">

@@ -57,6 +57,20 @@ Eine Werkbank mit Esse im Labor, mit eigenem Bild (entschieden 2026-11-15). Reic
 - **Im Abenteuerbuch** steht bei einem bekannten Eintrag, dass etwas an der Werkbank zu tun ist. Im Kern ist ein Rezept eine Voraussetzung wie die anderen: Gegenstand vorhanden → Gegenstand vorhanden.
 - **Auch für Expeditionen:** Ein Leiter bringt etwas Beschädigtes oder Rätselhaftes mit, das erst an der Werkbank seinen Zweck zeigt.
 
+## Trophäenzimmer als Ort
+
+Bisher ist „Trophäenzimmer“ nur der Name der Ansicht, in der man die Trophäen des Pokalschranks im Kontor auswählt. Mit Vitrine und Truhe wird daraus ein Ort (Wunsch des Auftraggebers, 2026-11-15: Es soll episch wirken).
+
+- **Am Anfang fast leer.** Alles, was dort steht oder hängt, hat man im Spiel bekommen. Leere Haken, Sockel und helle Stellen an der Wand zeigen, dass hier etwas hingehört, ohne zu verraten, was.
+- **Vier Arten von Plätzen:** der Pokalschrank (Trophäen aus Wettbewerben, zieht aus dem Kontor um), die Vitrine (Fundstücke im Raster, frei angeordnet), die Truhe (was gerade nicht ausgestellt ist) und **Plätze an den Wänden** für Einzelstücke.
+- **Wandstücke** sind Einzelstücke mit festem Platz, jedes an seiner Stelle ins Raumbild gemalt (wie die Trophäen im Pokalschrank): Schild und Schwert, ein Drachenhorn, eine Urkunde für einen Wettkampfsieg oder einen Zuchterfolg, ein Dankschreiben des Königs für einen Auftrag. Sie kommen aus allen Teilen des Spiels, nicht nur aus Abenteuern – Meistertitel, Kampf, Zucht (erster eigener Farbschlag, hohe Standardtreue), Aufträge, Schatzsuchen.
+- **Der Raum wächst** mit den Ausbaustufen des Kontors (mehr Regalplätze, größere Vitrine).
+
+Offen ist, wie man hineinkommt:
+
+- **Eigener Raum hinter einer Tür** (Empfehlung): Im Kontor ist an der bisher freien rechten Wand eine Tür; ein Klick führt in das Trophäenzimmer mit eigenem Raumbild. Das Betreten macht den Raum besonders, das Bild kann ganz auf Wände, Schrank und Vitrine hin gemalt werden, und das Kontor wird nicht noch breiter.
+- **Eigenes Zimmer im Panorama:** Eine Wand mit Durchgang teilt das Kontor-Panorama; man schiebt hinüber. Kein Raumwechsel, aber ein sehr breites Bild mit einer Wand quer durch die Perspektive, und das Zimmer ist nur ein Anhang des Kontors.
+
 ## Vitrine
 
 Eine Vitrine im Trophäenzimmer für besondere Fundstücke, getrennt von den Regalplätzen der Pokale: Ein Schatz verdrängt keinen Pokal.
@@ -87,6 +101,7 @@ Bewusst noch nicht gebaut: Kataloge der Gerüchte und Gegenstände, Wege, sie zu
 - **Verletzungen:** kommen sie mit dem Kampf, und wie wirken sie dann auf Abenteuer?
 - **Jagd:** zurückgestellt.
 - **Hort oder Trophäenzimmer:** Legt die Szene fest, wohin ein Fundstück kommt, oder wählt der Spieler?
+- **Trophäenzimmer:** eigener Raum hinter einer Tür oder Zimmer im Kontor-Panorama; welche Wandstücke es gibt und wofür; ob ein Drachenhorn an einen verstorbenen Drachen erinnert.
 - **Vitrine:** Größe des Rasters je Ausbaustufe; wo die Vitrine im Kontor-Panorama steht (die rechte Wand ist bisher frei).
 - **Werkbank:** Umfang für die Probe-Schatzsuche (ein oder zwei Rezepte), ob ein Rezept scheitern kann.
 - **Vertrautheit je Ziel:** ob, und wie stark sie Szenen und Funde verschiebt.

@@ -14,7 +14,7 @@ Arbeitsweise für Zweige: je Agent ein eigener Worktree (`.claude/worktrees/`) m
 
 1. **Umstieg der Browser-Prüfungen auf Playwright:** umgesetzt im Zweig `playwright` (Tests in `packages/app/pruefung/`, `abschluss.sh` fährt sie, CI-Job `browser` nur auf `main`); zusammenführen, danach den CI-Job beobachten. Offen aus dem Firefox-Lauf: zwei Befunde in [Technik und Pflege](beobachtungen/technik-und-pflege.md#prüfungen-und-ci).
 2. **Kleines zum Zielschießen:** gemalter Pokal und Aushang (Bildserver), dritter Aushang in der Stadt.
-3. **Trainingsplatz und weitere Techniken.**
+3. **Trainingsplatz und weitere Techniken** ([ADR 0022](entscheidungen/0022-trainingsplatz-und-meistertechniken.md)): Kern im Zweig `trainingsplatz-kern` fertig (Anlagen, Übungslauf, Lehrauftrag, vier Meistertechniken, Mentor); es fehlen App und Bilder (Arbeitsliste in [Technik und Pflege](beobachtungen/technik-und-pflege.md)). Nicht ohne den App-Teil pushen: Die Anlagen erscheinen sonst am Bautisch ohne Raum.
 4. **Kampf** als vierte Disziplin, direkt gewertet. Vorher die Hülle der Minispiele als gemeinsamer Baustein. Modus (Einzelkampf, Turnierbaum) und Verletzungen werden dann mit dem Auftraggeber entschieden ([Wettbewerbe](systeme/wettbewerbe.md)).
 5. **Abenteuer im vollen Umfang**, in drei Teilen: Trophäenzimmer; Abenteuerbuch, Schatzsuchen und Karte; Werkbank und Expeditionen ([Abenteuer](systeme/abenteuer.md)). Das Trophäenzimmer hängt nicht am Kampf und kann vorgezogen werden.
 6. Rivalen, Markt und Aufträge, Schlag und Rasse, Spielstart mit Schwierigkeitsgraden ([Roadmap](roadmap.md), Phase 5).

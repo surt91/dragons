@@ -7,11 +7,13 @@
  * Aufruf (Node 26 führt TypeScript direkt aus):
  *   node packages/kern/werkzeuge/langzeit-probe.ts [--seeds 12] [--jahre 15] [--haltung bindung|zucht] [--p 0.55]
  *     [--seed-start 1] [--alle] [--parallel 12] [--json datei.json] [--knapp] [--art lindwurm]
+ *     [--ohne-coach] [--ohne-trainingsplatz]
  *
  * - `--alle`: beide Haltungen mit p = 0,3 / 0,55 / 0,85 (sechs Profile), parallel in Kindprozessen, dazu eine
  *   Vergleichstabelle der Ziele.
  * - `--json`: Rohdaten (je Lauf und Jahr) in eine Datei.
  * - `--knapp`: nur Ziele und Vergleich, ohne die Jahrestabellen.
+ * - `--ohne-trainingsplatz`: Der Spieler baut keine Anlagen und gibt keine Lehraufträge (Vergleich vor und nach ADR 0022).
  * - `--art`: Gestüt dieser Art (Gründerpaar und Start-Ei der Art, siehe `Spielerprofil.zielart`), z. B. „Lindwurm-Gestüt“.
  * - intern: `--roh` druckt die Rohdaten eines Profils als JSON (für `--alle`).
  *
@@ -50,6 +52,9 @@ const P = zahl('p', 0.55);
 const HALTUNG = text('haltung', 'bindung') as Haltung;
 const ALLE = process.argv.includes('--alle');
 const OHNE_COACH = process.argv.includes('--ohne-coach');
+const OHNE_PLATZ = process.argv.includes('--ohne-trainingsplatz');
+/** Schalter, die jedes Profil bekommt (auch in den Kindprozessen von `--alle`). */
+const schalter = { ...(OHNE_COACH ? { ohneCoach: true } : {}), ...(OHNE_PLATZ ? { ohneTrainingsplatz: true } : {}) };
 const ART = text('art', '');
 const ZIELART: SpielArt | undefined = istSpielArt(ART) ? ART : undefined;
 const artProfil = ZIELART ? { zielart: ZIELART } : {};
@@ -124,7 +129,7 @@ interface Lauf {
     podest: number | null; sieg: number | null; regionalStart: number | null; regionalPodest: number | null; regionalSieg: number | null;
     koeniglichStart: number | null; koeniglichPodest: number | null; koeniglichSieg: number | null; ruf25: number | null; ruf60: number | null;
     ruf100: number | null; farbschlag: number | null; abschied: number | null; ruhestand: number | null; steinstall: number | null;
-    fachwerk: number | null; coach: number | null;
+    fachwerk: number | null; coach: number | null; anlage: number | null; meisteranlage: number | null; lehrauftrag: number | null;
   };
   /** Bindung: Wochen bis „Verbunden“ bzw. „Seelenband“ – Gründer ab Spielbeginn, zu Hause Geschlüpfte ab Schlupf. */
   bindung: { gruenderVerbunden: number[]; gruenderSeelenband: number[]; zuchtVerbunden: number[]; zuchtSeelenband: number[] };
@@ -169,7 +174,7 @@ function lauf(seed: number, profil: Spielerprofil): Lauf {
   const erstes: Lauf['erstes'] = {
     podest: null, sieg: null, regionalStart: null, regionalPodest: null, regionalSieg: null, koeniglichStart: null, koeniglichPodest: null,
     koeniglichSieg: null, ruf25: null, ruf60: null, ruf100: null, farbschlag: null, abschied: null, ruhestand: null, steinstall: null,
-    fachwerk: null, coach: null,
+    fachwerk: null, coach: null, anlage: null, meisteranlage: null, lehrauftrag: null,
   };
   const npc: Record<Liga, number[]> = { dorf: [], regional: [], koeniglich: [] };
   const horten = { jahre: 0, ohneZiel: 0 };
@@ -236,6 +241,9 @@ function lauf(seed: number, profil: Spielerprofil): Lauf {
       if (h.art === 'ausbau' && h.text === 'Fachwerkstall') erstes.fachwerk ??= h.woche;
       if (h.art === 'ausbau' && h.text === 'Steinstall') erstes.steinstall ??= h.woche;
       if (h.art === 'personal' && (h.gold ?? 0) < 0) erstes.coach ??= h.woche;
+      if (h.art === 'ausbau' && /^(praesentationsring|flugparcours|schiessstand) Stufe 1$/.test(h.text ?? '')) erstes.anlage ??= h.woche;
+      if (h.art === 'ausbau' && /^(praesentationsring|flugparcours|schiessstand) Stufe 2$/.test(h.text ?? '')) erstes.meisteranlage ??= h.woche;
+      if (h.art === 'personal' && h.text?.endsWith(' lehrt')) erstes.lehrauftrag ??= h.woche;
       if (h.art === 'farbschlag') erstes.farbschlag ??= h.woche;
     }
   };
@@ -591,6 +599,7 @@ function auswerten(laeufe: readonly Lauf[], titel: string): Zusammenfassung {
       return `${ligen.filter((y) => y === 'D').length}/${ligen.filter((y) => y === 'R').length}/${ligen.filter((y) => y === 'K').length}`;
     }).join(' · '),
     'Coach eingestellt (Jahr)': coachLauf.length ? ereignisJahr(laeufe, (l) => l.erstes.coach) : 'nie',
+    'Anlage Stufe 1 / Stufe 2 / erster Lehrauftrag (Jahr)': `${ereignisJahr(laeufe, (l) => l.erstes.anlage)} / ${ereignisJahr(laeufe, (l) => l.erstes.meisteranlage)} / ${ereignisJahr(laeufe, (l) => l.erstes.lehrauftrag)}`,
     'Fachwerk- / Steinstall (Jahr)': `${ereignisJahr(laeufe, (l) => l.erstes.fachwerk)} / ${ereignisJahr(laeufe, (l) => l.erstes.steinstall)}`,
     'Zu Hause aufgezogene: Verbunden / Seelenband nach (Wochen)': `${komma(median(laeufe.flatMap((l) => l.bindung.zuchtVerbunden)), 0)} / ${zuchtSb.length ? komma(median(zuchtSb), 0) : '–'}`,
     [`Bindung Ø Jahr 1 / 3 / 8 / ${JAHRE}`]: [1, 3, 8, JAHRE].map((x) => komma(jeJahr(laeufe, x, (y) => y.bindungMittel), 0)).join(' / '),
@@ -653,10 +662,10 @@ async function alleProfile(): Promise<void> {
   if (auswahl) {
     for (const x of auswahl.split(',')) {
       const [haltung, p] = x.split(':');
-      profile.push({ haltung: haltung === 'zucht' ? 'zucht' : 'bindung', p: Number(p ?? '0.55'), ...(OHNE_COACH ? { ohneCoach: true } : {}), ...artProfil });
+      profile.push({ haltung: haltung === 'zucht' ? 'zucht' : 'bindung', p: Number(p ?? '0.55'), ...schalter, ...artProfil });
     }
   } else {
-    for (const haltung of ['zucht', 'bindung'] as const) for (const p of [0.3, 0.55, 0.85]) profile.push({ haltung, p, ...(OHNE_COACH ? { ohneCoach: true } : {}), ...artProfil });
+    for (const haltung of ['zucht', 'bindung'] as const) for (const p of [0.3, 0.55, 0.85]) profile.push({ haltung, p, ...schalter, ...artProfil });
   }
   // Aufgaben: je Profil Gruppen von Seeds, damit alle Kerne arbeiten.
   const gruppen = Math.max(1, Math.floor(PARALLEL / profile.length));
@@ -666,7 +675,7 @@ async function alleProfile(): Promise<void> {
     for (let von = 0; von < SEEDS; von += groesse) aufgaben.push({ profil, von: SEED_START + von, anzahl: Math.min(groesse, SEEDS - von) });
   }
   const ergebnisse = await Promise.all(aufgaben.map((a) => kind([
-    ...(a.profil.ohneCoach ? ['--ohne-coach'] : []), ...(a.profil.zielart ? ['--art', a.profil.zielart] : []), '--haltung', a.profil.haltung, '--p', String(a.profil.p), '--seeds', String(a.anzahl), '--seed-start', String(a.von), '--jahre', String(JAHRE),
+    ...(a.profil.ohneCoach ? ['--ohne-coach'] : []), ...(a.profil.ohneTrainingsplatz ? ['--ohne-trainingsplatz'] : []), ...(a.profil.zielart ? ['--art', a.profil.zielart] : []), '--haltung', a.profil.haltung, '--p', String(a.profil.p), '--seeds', String(a.anzahl), '--seed-start', String(a.von), '--jahre', String(JAHRE),
   ])));
   const roh: Record<string, Lauf[]> = {};
   const zusammen: Zusammenfassung[] = [];
@@ -687,14 +696,14 @@ async function alleProfile(): Promise<void> {
 }
 
 if (ROH) {
-  console.log(JSON.stringify(laeufeFuer({ haltung: HALTUNG, p: P, ...(OHNE_COACH ? { ohneCoach: true } : {}), ...artProfil }, SEED_START, SEEDS)));
+  console.log(JSON.stringify(laeufeFuer({ haltung: HALTUNG, p: P, ...schalter, ...artProfil }, SEED_START, SEEDS)));
 } else if (ALLE) {
   alleProfile().catch((e: unknown) => {
     console.error(e);
     process.exitCode = 1;
   });
 } else {
-  const profil: Spielerprofil = { haltung: HALTUNG, p: P, ...(OHNE_COACH ? { ohneCoach: true } : {}), ...artProfil };
+  const profil: Spielerprofil = { haltung: HALTUNG, p: P, ...schalter, ...artProfil };
   const laeufe = laeufeFuer(profil, SEED_START, SEEDS);
   auswerten(laeufe, profilName(profil));
   if (JSON_AUS) writeFileSync(JSON_AUS, JSON.stringify(laeufe));

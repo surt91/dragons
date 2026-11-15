@@ -303,3 +303,33 @@ Rennen und Zielschießen werten seit [ADR 0021](entscheidungen/0021-anschauliche
 - Das Rennen verhält sich fast wie vorher. Die Schau hängt durch den breiteren Korridor etwas mehr am Spiel, in der Regionalliga bei schwachem Spiel spürbar (64 statt 75 %).
 - **Das Zielschießen hängt jetzt stark am Können**: Mit schwachem Spiel (p ≈ 0,3) kommt man selten aufs Podest, mit gutem (0,85) meist. So war es gewollt; die Feinabstimmung (Gegner, Punkte je Schuss) macht der Auftraggeber mit Spieltests ([Beobachtungen](beobachtungen/wettbewerbe.md)).
 - Grenze: Der simulierte Spieler spielt das Minispiel weiter als Zahl. Ein echter Spieler mit „mittlerem“ Können trifft die typische Zeit seines Drachen (Test in `packages/kern/test/spiel/wertung.test.ts`); im Zielschießen ist der Abstand zwischen Mensch und Simulation unbekannt.
+
+## Trainingsplatz und Meistertechniken (2026-11-15)
+
+[ADR 0022](entscheidungen/0022-trainingsplatz-und-meistertechniken.md): Anlagen beschleunigen das Plantraining, Meistertechniken ändern die Handhabung im Minispiel. Gegner haben keine Techniken; die Frage war, ob die Meistertechniken die Wertung kippen. Zwei Messungen, beide lokal.
+
+**1. Wirkung einer Meistertechnik im echten Gegnerfeld.** Für jeden Gegner aller Festtage der Jahre 1–3 (6 Seeds) wurde sein Ergebnis mit und ohne die Meistertechnik seiner Disziplin gerechnet, bei seiner eigenen Führungsgüte sowie bei p = 0,5 (Assistenz, mittleres Spiel) und p = 0,8 (gutes Spiel); die übrigen Starter blieben, wie sie waren. Gewinn in Prozent des Ergebnisses und in Plätzen je Start (Werte in `MEISTERTECHNIK`, Stand dieses Tages):
+
+| Klasse | Gewinn (Gegner-p) Dorf / Regional / Königlich | Plätze je Start Dorf · Regional · Königlich (Gegner-p / p = 0,5 / p = 0,8) | Anteil Starts mit besserem Platz bei p = 0,8 |
+|---|---|---|---|
+| Schau | 1,2 / 1,5 / 1,7 % | 0,14 / 0,17 / 0,19 · 0,42 / 0,37 / 0,46 · 0,56 / 0,35 / 0,64 | 17 / 36 / 47 % |
+| Flugrennen | 0,3 / 0,7 / 1,0 % | 0,03 / 0,02 / 0,05 · 0,12 / 0,07 / 0,14 · 0,21 / 0,06 / 0,30 | 5 / 12 / 25 % |
+| Bodenrennen | 0,7 / 1,1 / 1,3 % | 0,23 / 0,29 / 0,38 · 0,43 / 0,36 / 0,58 · 0,61 / 0,19 / 0,75 | 25 / 35 / 43 % |
+| Zielschießen | – / 1,6 / 1,3 % | 0,15 / 0,17 / 0,09 · 0,12 / 0,13 / 0,14 · 0,17 / 0,05 / 0,19 | 8 / 12 / 16 % |
+
+Zum Vergleich: Eine Übungstechnik hebt den Basiswert um `TECHNIK.bonus`, in der Schau das Ergebnis um genau so viel, im Rennen die Zeit um gut die Hälfte davon, aber nur auf einer Strecke, Bahn oder Klasse. Eine Meistertechnik bringt etwa so viel, dafür überall in ihrer Disziplin und mehr bei gutem Spiel. In den oberen Ligen wird damit etwa jeder zweite bis vierte Start einen Platz besser; kippen kann sie die Wertung nicht, ein klar schwächerer Drache bleibt hinten. Im Flug wirkt sie am wenigsten, weil der beste Lauf vom Tempo des Schrittmachers begrenzt ist. Die Gegner erreichen im Zielschießen so selten wie vorher die volle Punktzahl (Test in `zielschiessen.test.ts`).
+
+**2. Langzeit-Probe** `node packages/kern/werkzeuge/langzeit-probe.ts --alle --seeds 8 --jahre 12 --knapp`, lokal; „vorher“ am Stand `8df135a`, „nachher“ mit diesem Abschnitt. Der simulierte Spieler baut nachher die Anlage seiner Hauptdisziplin (Stufe 1 meist im Jahr 1–2, Stufe 2 erst im Jahr 7–11, sobald Geld und Coach da sind) und gibt dann Lehraufträge. Mit `--ohne-trainingsplatz` lässt er beides; dann gleicht die Probe „vorher“ Zahl für Zahl, der Abschnitt ändert ohne Trainingsplatz also nichts.
+
+| Kennzahl | vorher (zucht 0,3 / 0,55 / 0,85 · bindung 0,3 / 0,55 / 0,85) | nachher |
+|---|---|---|
+| Dorf-Siegquote Jahre 1–2 (Ziel 30–40 %) | 31 / 35 / 43 · 32 / 38 / 42 % | 30 / 37 / 43 · 31 / 37 / 42 % |
+| Siegquote Jahre 6–10 | 48 / 58 / 60 · 45 / 57 / 56 % | 48 / 57 / 56 · 46 / 53 / 58 % |
+| Siegquote Regional | 40 / 55 / 63 · 22 / 41 / 59 % | 45 / 56 / 59 · 21 / 42 / 67 % |
+| Siegquote Königlich | 37 / 64 / 69 · 0 / 10 / 0 % | 32 / 50 / 72 · 13 / 6 / 46 % |
+| Preisgeld und Ehrung je Jahr, Jahre 3–12 | 4749 / 5449 / 6354 · 3742 / 4361 / 4330 | 4915 / 5589 / 5695 · 3801 / 4521 / 4627 |
+| erstes Regional-Podest (Jahr, Median) | 3 / 3 / 3 · 3,5 / 3 / 3 | 3 / 3 / 3 · 4 / 2,5 / 3 |
+| erstes Königlich-Podest (Jahr, Median; Läufe von 8) | 8 (5) / 11 (6) / 8 (7) · 10,5 (2) / 9 (2) / 7,5 (2) | 10 (6) / 8 (4) / 9,5 (6) · 8 (1) / 8,5 (2) / 7 (5) |
+| Ruf 60 erreicht (Jahr, Median) | 7 / 7 / 6 · 10 / 9 / 9 | 7,5 / 7 / 7 · 8 / 8 / 7 |
+
+**Befund:** Mit acht Seeds liegen die Unterschiede im Rauschen der Läufe (die Königsliga-Quoten der bindungsorientierten Profile beruhen auf wenigen Starts). Kein Profil gewinnt oder verliert deutlich; das Preisgeld schwankt um ± 10 %, die Dorf-Siegquote bleibt im Ziel. Die Anlage kostet am Anfang Geld, das vorher in Geräte ging, und die Meistertechnik kommt spät. Der Trainingsplatz ist damit kein Muss. Ob er sich spürbar anfühlt, zeigt der Spieltest; Stellschrauben: `MEISTERTECHNIK`, `TRAININGSANLAGE`, `LEHRAUFTRAG` ([Beobachtungen](beobachtungen/spielgefuehl-und-balancing.md)).

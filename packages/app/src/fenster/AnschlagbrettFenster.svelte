@@ -337,6 +337,7 @@
   }
   .plakat {
     display: grid;
+    min-width: 0;
     gap: 0.35rem;
     align-content: start;
     padding: 0.7rem 0.9rem;
@@ -354,6 +355,12 @@
   .feld {
     display: grid;
     gap: 0.15rem;
+    min-width: 0;
+  }
+  /* lange Namen (Mischling (Wyvern × Lindwurm) – geht nicht) dürfen das Plakat nicht sprengen */
+  .feld select {
+    min-width: 0;
+    max-width: 100%;
   }
   .aussicht {
     display: grid;

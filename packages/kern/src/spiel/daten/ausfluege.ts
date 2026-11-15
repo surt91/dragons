@@ -7,6 +7,7 @@
  */
 import type { ArtId } from '../../daten/referenz-aussehen.ts';
 import type { Beschaeftigung, Disziplin, EigenheitId, GegenstandId, GeruechtId, Lebensphase } from '../typen.ts';
+import type { FundstueckId } from './trophaeenzimmer.ts';
 
 export type AusflugszielId = 'wald' | 'kueste' | 'bergsee' | 'ruinen' | 'wolkenkamm' | 'nebelinseln';
 
@@ -74,6 +75,11 @@ export interface AusflugErgebnisDef {
   readonly futter?: number;
   /** Fundstück fürs Lebensbuch („einen Bergkristall vom Geröllhang“). */
   readonly fundstueck?: string;
+  /**
+   * Besonderes Fundstück für die Vitrine (`BESONDERE_FUNDSTUECKE`): Es gehört dem Gestüt, nicht dem Drachen, und liegt danach
+   * in der Truhe des Trophäenzimmers. Jedes gibt es nur einmal. Heute trägt keine Szene eines.
+   */
+  readonly besonderesFundstueck?: FundstueckId;
   /** Etwas Erschöpfung (anstrengende Wahl). */
   readonly erschoepfung?: number;
   /** Die Wahl schließt die Szene ab (z. B. Schatz gefunden): Danach kommt sie nicht wieder. */

@@ -28,6 +28,8 @@ import {
   type Verborgenes, deckeZufaelligAuf, erfahrungsZuwachs, hatEigenheit, mitLebensbuch, verborgenes, wesenZuege,
 } from './drachenleben.ts';
 import { fuelleText, hauptart, istEigen, lebensphase, mitDrache, zufallsstrom } from './grundlagen.ts';
+import { BESONDERE_FUNDSTUECKE } from './daten/trophaeenzimmer.ts';
+import { nimmFundstueckAuf } from './fundstuecke.ts';
 import { STIMMUNGEN } from './daten/drachenleben.ts';
 import { type Ausflugsstand, type Drache, type Spielstand, Spielfehler } from './typen.ts';
 
@@ -271,10 +273,16 @@ export function waehleImAusflug(stand: Spielstand, wahl: number): { stand: Spiel
     wirkungen.push(`Fundstück fürs Lebensbuch: ${e.fundstueck}`);
   }
   d = mitLebensbuch(d, { woche: s.woche, art: 'ausflug', text: `Ausflug ${ziel.richtung}: ${fuelleText(def.titel, d)}.`, bezug: def.id });
+  let besonderes: ReturnType<typeof nimmFundstueckAuf> | null = null;
+  if (e.besonderesFundstueck) {
+    besonderes = nimmFundstueckAuf(s, e.besonderesFundstueck, d.id);
+    if (besonderes.neu) d = mitLebensbuch(d, { woche: s.woche, art: 'fundstueck', text: `Fand ${BESONDERE_FUNDSTUECKE[e.besonderesFundstueck].name}.`, bezug: def.id });
+    wirkungen.push(besonderes.zeile);
+  }
 
   const stimmung = 1 + (e.stimmung ?? 0);
   d = froher(d);
-  s = mitTagesStimmung(mitDrache(s, d), d.id, stimmung);
+  s = mitTagesStimmung(mitDrache(besonderes?.stand ?? s, d), d.id, stimmung);
   s = {
     ...s,
     gestuet: { ...s.gestuet, geld: Math.round((s.gestuet.geld + gold) * 10) / 10 },

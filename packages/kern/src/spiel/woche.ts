@@ -36,6 +36,7 @@ import { brutWoche } from './zucht.ts';
 import { abschiedBeiHaltern, halterWoche } from './halter.ts';
 import { kinderstubeImWochenwechsel } from './kinderstube.ts';
 import { lehrauftraegeImWochenwechsel } from './trainingsplatz.ts';
+import { gedenktafelBeimAbschied } from './trophaeenzimmer.ts';
 import { halterBriefe, zuchtbuchGebuehr } from './zuchtbuch.ts';
 import { DISZIPLINEN, type Drache, type Ereignis, type Finanzen, type FutterId, type Lebensphase, type Plan, type Spielstand, Spielfehler, type Wochenbericht } from './typen.ts';
 
@@ -295,8 +296,10 @@ export function beendeWoche(stand: Spielstand): { stand: Spielstand; bericht: Wo
   for (const d of eigeneDrachen(s).sort((a, b) => idNummer(a.id) - idNummer(b.id))) {
     if (alterInWochen(d, s.woche) >= lebensendeAlter(d)) {
       const r = verabschiede(s, d.id);
-      s = r.stand;
-      ereignisse.push(r.ereignis);
+      // Trophäenzimmer: Gedenktafel von selbst (Meister, Champion) bzw. aus dem aufgehängten Bildnis.
+      const tafel = gedenktafelBeimAbschied(r.stand, d.id);
+      s = tafel.stand;
+      ereignisse.push(r.ereignis, ...tafel.ereignisse);
     }
   }
   const abschiede = abschiedBeiHaltern(s);

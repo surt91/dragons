@@ -1,0 +1,388 @@
+import { describe, expect, it } from 'vitest';
+import {
+  type Ausstellstueck, BESONDERE_FUNDSTUECKE, type Brief, type Disziplin, ERINNERUNGSWAND, GEBAEUDE, type Liga, POST_MAX, SELTENHEIT,
+  SELTENHEITEN, type Spielstand, type StartErgebnis, TROPHAEEN, TROPHAEENZIMMER_GRUENDE as GRUND, TROPHAEENZIMMER_STUFEN,
+  TROPHAEEN_GROESSE, ausstellbareStuecke, beendeWoche, deserialisiere, erinnerungen, freieLagen, gibBriefFrei, gueltigeBelegung,
+  haengeAuf, legeInsLager, lebensendeAlter, moeglicheLagen, nimmAb, nimmFundstueckAuf, pruefeAbnehmen, pruefeAufhaengen,
+  pruefeAufstellen, pruefeBriefFreigabe, pruefeGemaelde, pruefeInsLager, pruefeLage, pruefeWidmung, raeumePokalschrankAutomatisch,
+  serialisiere, setzeGemaelde, stelleAuf, stelleTrophaeenAus, trophaeen, trophaeenzimmer, wandstuecke, widmeGedenktafel,
+} from '../../src/index.ts';
+import { verabschiede } from '../../src/spiel/drachenleben.ts';
+import { schreibeBrief } from '../../src/spiel/post.ts';
+import { gedenktafelBeimAbschied } from '../../src/spiel/trophaeenzimmer.ts';
+import { aendereDrache, fuegeTierHinzu, leeresGestuet, tiefFrieren } from './hilfen.ts';
+
+// Der Kern kennt keine Node-Typen (wie in eingefrorene-staende.test.ts).
+declare const process: {
+  getBuiltinModule(id: 'node:fs'): { readFileSync(pfad: string, kodierung: 'utf8'): string };
+  getBuiltinModule(id: 'node:url'): { fileURLToPath(url: string): string };
+};
+const STAENDE = process.getBuiltinModule('node:url').fileURLToPath(import.meta.url).replace(/[^/\\]+$/, 'staende/');
+
+let nummer = 0;
+function ergebnis(liga: Liga, disziplin: Disziplin, platz: number, woche: number, drachenId = 'T1', meisterschaft = false): StartErgebnis {
+  nummer++;
+  return {
+    startId: `S${nummer}`, veranstaltungId: `J1-W${woche}-${liga}-${disziplin}-${nummer}`, veranstaltung: `Fest ${nummer}`, liga, disziplin,
+    festtag: `J1-W${woche}`, meisterschaft, fuehrung: 'selbst', drachenId, woche, p: 0.5, quelleP: 'spieler', ergebnis: 50, platz,
+    teilnehmer: 8, rangliste: [], preisgeld: 0, rufAenderung: 0, erfahrung: 0,
+  };
+}
+
+function mitErgebnissen(s: Spielstand, ...ergebnisse: StartErgebnis[]): Spielstand {
+  return { ...s, wettbewerb: { ...s.wettbewerb, ergebnisse: [...s.wettbewerb.ergebnisse, ...ergebnisse] } };
+}
+
+/** Gestüt mit einem eigenen Drachen T1 (und T2). */
+function gestuet(): Spielstand {
+  let s: Spielstand = { ...leeresGestuet(), naechsteNummer: 1 };
+  s = fuegeTierHinzu(s, { geschlecht: 'weiblich', aenderung: { name: 'Funkel vom Hof', rufname: 'Funkel' } }).stand;
+  s = fuegeTierHinzu(s, { geschlecht: 'maennlich', aenderung: { name: 'Glut vom Hof', rufname: 'Glut' } }).stand;
+  if (!s.drachen['T1'] || !s.drachen['T2']) throw new Error('T1 und T2 erwartet');
+  return { ...s, woche: 30 };
+}
+
+const trophaee = (schluessel: string): Ausstellstueck => ({ art: 'trophaee', schluessel });
+const horn: Ausstellstueck = { art: 'fundstueck', id: 'wilddrachenhorn' };
+const ort = (s: Spielstand, stueck: Ausstellstueck) => ausstellbareStuecke(s).find((x) => x.stueck.art === stueck.art
+  && (x.stueck.art === 'trophaee' ? stueck.art === 'trophaee' && x.stueck.schluessel === stueck.schluessel : true))?.ort;
+
+describe('Raster', () => {
+  const mass = { spalten: 4, zeilen: 2 };
+  const belegt = [{ schluessel: 'a', lage: { spalte: 0, zeile: 0 }, groesse: { breite: 2, hoehe: 1 } }];
+
+  it('Grenzen, Überschneidung, oberstes Fach; das Stück selbst zählt nicht', () => {
+    expect(pruefeLage(mass, belegt, { breite: 1, hoehe: 1 }, { spalte: 2, zeile: 0 })).toBeNull();
+    expect(pruefeLage(mass, belegt, { breite: 1, hoehe: 1 }, { spalte: 1, zeile: 0 })).toBe('belegt');
+    expect(pruefeLage(mass, belegt, { breite: 2, hoehe: 1 }, { spalte: 3, zeile: 0 })).toBe('ausserhalb');
+    expect(pruefeLage(mass, belegt, { breite: 1, hoehe: 3 }, { spalte: 3, zeile: 0 })).toBe('ausserhalb');
+    expect(pruefeLage(mass, belegt, { breite: 1, hoehe: 1 }, { spalte: -1, zeile: 0 })).toBe('ausserhalb');
+    expect(pruefeLage(mass, belegt, { breite: 1, hoehe: 1 }, { spalte: 0.5, zeile: 0 })).toBe('ausserhalb');
+    expect(pruefeLage(mass, belegt, { breite: 2, hoehe: 1 }, { spalte: 0, zeile: 1 }, { nurOben: true })).toBe('nurOben');
+    expect(pruefeLage(mass, belegt, { breite: 2, hoehe: 1 }, { spalte: 1, zeile: 0 }, { ohne: 'a' })).toBeNull();
+  });
+
+  it('freie Lagen zeilenweise; eine gelesene Belegung verwirft, was nicht passt, und behält die Reihenfolge', () => {
+    expect(freieLagen(mass, belegt, { breite: 2, hoehe: 1 }, { nurOben: true })).toEqual([{ spalte: 2, zeile: 0 }]);
+    expect(freieLagen(mass, belegt, { breite: 2, hoehe: 2 })).toEqual([{ spalte: 2, zeile: 0 }]);
+    const r = gueltigeBelegung(mass, [
+      ...belegt,
+      { schluessel: 'b', lage: { spalte: 1, zeile: 0 }, groesse: { breite: 1, hoehe: 1 } },
+      { schluessel: 'c', lage: { spalte: 3, zeile: 1 }, groesse: { breite: 2, hoehe: 1 } },
+      { schluessel: 'a', lage: { spalte: 0, zeile: 1 }, groesse: { breite: 1, hoehe: 1 } },
+      { schluessel: 'd', lage: { spalte: 0, zeile: 1 }, groesse: { breite: 2, hoehe: 1 }, nurOben: true },
+      { schluessel: 'e', lage: { spalte: 2, zeile: 1 }, groesse: { breite: 1, hoehe: 1 } },
+    ]);
+    expect(r.drin.map((b) => b.schluessel)).toEqual(['a', 'e']);
+    expect(r.draussen.map((b) => b.schluessel)).toEqual(['b', 'c', 'a', 'd']);
+  });
+});
+
+describe('Daten des Trophäenzimmers', () => {
+  it('je Ausbaustufe des Kontors ein Eintrag; die Raster wachsen nur, nichts schrumpft', () => {
+    expect(TROPHAEENZIMMER_STUFEN).toHaveLength(GEBAEUDE.kontor.stufen.length);
+    for (let i = 1; i < TROPHAEENZIMMER_STUFEN.length; i++) {
+      const [a, b] = [TROPHAEENZIMMER_STUFEN[i - 1]!, TROPHAEENZIMMER_STUFEN[i]!];
+      expect(b.pokalschrank.spalten).toBeGreaterThanOrEqual(a.pokalschrank.spalten);
+      expect(b.pokalschrank.zeilen).toBeGreaterThanOrEqual(a.pokalschrank.zeilen);
+      expect(b.vitrine.spalten).toBeGreaterThanOrEqual(a.vitrine.spalten);
+      expect(b.vitrine.zeilen).toBeGreaterThanOrEqual(a.vitrine.zeilen);
+      expect(b.rahmen).toBeGreaterThanOrEqual(a.rahmen);
+    }
+  });
+
+  it('schon die erste Stufe nimmt jede Größe auf und hat so viele Pokalplätze wie das Regal im Kontor', () => {
+    const erste = TROPHAEENZIMMER_STUFEN[0]!;
+    for (const st of SELTENHEITEN) expect(freieLagen(erste.vitrine, [], SELTENHEIT[st].groesse).length, st).toBeGreaterThan(0);
+    expect(freieLagen(erste.pokalschrank, [], TROPHAEEN_GROESSE.gross, { nurOben: true }).length).toBeGreaterThan(0);
+    expect(erste.pokalschrank.spalten * erste.pokalschrank.zeilen).toBeGreaterThanOrEqual(TROPHAEEN.regalPlaetze);
+    expect(erste.rahmen).toBeGreaterThan(0);
+  });
+
+  it('Seltenheit bestimmt die Größe, aufsteigend', () => {
+    const flaeche = SELTENHEITEN.map((st) => SELTENHEIT[st].groesse.breite * SELTENHEIT[st].groesse.hoehe);
+    expect(flaeche).toEqual([...flaeche].sort((a, b) => a - b));
+    expect(new Set(flaeche).size).toBe(SELTENHEITEN.length);
+  });
+
+  it('der Schubladenschrank bewahrt weniger Briefe auf, als der Poststapel fasst', () => {
+    expect(ERINNERUNGSWAND.briefeHoechstens).toBeLessThanOrEqual(POST_MAX / 2);
+  });
+});
+
+describe('Pokalschrank', () => {
+  const vieleTrophaeen = () => mitErgebnissen(
+    gestuet(),
+    ergebnis('dorf', 'schau', 1, 1), ergebnis('dorf', 'rennen', 2, 2), ergebnis('regional', 'schau', 1, 3), ergebnis('regional', 'rennen', 3, 4),
+    ergebnis('koeniglich', 'schau', 1, 5, 'T2'), ergebnis('koeniglich', 'rennen', 2, 6, 'T2'), ergebnis('dorf', 'zielschiessen', 1, 7, 'T2', true),
+    ergebnis('dorf', 'zielschiessen', 3, 8), ergebnis('regional', 'zielschiessen', 2, 9), ergebnis('dorf', 'schau', 3, 10),
+  );
+
+  it('große Stücke: Meistertitel, Championtitel und alles aus der Königlichen Liga; sie stehen von selbst oben', () => {
+    const s = vieleTrophaeen();
+    const z = trophaeenzimmer(s);
+    expect(z.pokalschrank.automatisch).toBe(true);
+    const gross = ausstellbareStuecke(s).filter((x) => x.nurOben).map((x) => x.schluessel).sort();
+    expect(gross.some((k) => k.startsWith('trophaee:meister:'))).toBe(true);
+    expect(gross.filter((k) => k.includes(':koeniglich:'))).toHaveLength(2);
+    for (const x of z.pokalschrank.stuecke) {
+      if (x.nurOben) expect(x.ort).toMatchObject({ ort: 'pokalschrank', lage: { zeile: 0 } });
+    }
+    // Stufe 1: vier Plätze oben = zwei große Stücke; das dritte große liegt in der Truhe
+    expect(z.pokalschrank.stuecke.filter((x) => x.nurOben)).toHaveLength(2);
+    expect(z.truhe.some((x) => x.nurOben)).toBe(true);
+    // alles ist irgendwo, nichts doppelt
+    const alle = [...z.pokalschrank.stuecke, ...z.truhe].map((x) => x.schluessel);
+    expect(new Set(alle).size).toBe(ausstellbareStuecke(s).length);
+  });
+
+  it('Championtitel ab drei Siegen in einer Disziplin, als großes Einzelstück', () => {
+    const s = mitErgebnissen(gestuet(), ergebnis('dorf', 'rennen', 1, 1), ergebnis('dorf', 'rennen', 1, 4), ergebnis('dorf', 'rennen', 1, 9));
+    const c = trophaeen(s).find((t) => t.art === 'championpokal')!;
+    expect(c).toMatchObject({ schluessel: 'champion:T1:rennen', woche: 9, einzelstueck: true, liga: null });
+    expect(ausstellbareStuecke(s).find((x) => x.schluessel === 'trophaee:champion:T1:rennen')).toMatchObject({ nurOben: true, groesse: { breite: 2 } });
+  });
+
+  it('die Wahl aus dem Regal im Kontor steht auch im Pokalschrank', () => {
+    const s = stelleTrophaeenAus(vieleTrophaeen(), ['stapel:dorf:schau:3']);
+    expect(trophaeenzimmer(s).pokalschrank.stuecke.map((x) => x.schluessel)).toEqual(['trophaee:stapel:dorf:schau:3']);
+  });
+
+  it('selbst einräumen: Sperrgründe, Umstellen, und die automatische Belegung wird zur eigenen', () => {
+    const s = tiefFrieren(vieleTrophaeen());
+    const klein = trophaee('stapel:dorf:schau:3');
+    const gross = trophaee('stapel:koeniglich:schau:1');
+    expect(pruefeAufstellen(s, gross, { ort: 'pokalschrank', lage: { spalte: 0, zeile: 1 } })).toBe(GRUND.nurOben);
+    expect(pruefeAufstellen(s, gross, { ort: 'pokalschrank', lage: { spalte: 3, zeile: 0 } })).toBe(GRUND.ausserhalb);
+    expect(pruefeAufstellen(s, klein, { ort: 'vitrine', lage: { spalte: 0, zeile: 0 } })).toBe(GRUND.falscherOrt);
+    expect(pruefeAufstellen(s, trophaee('gibtsnicht'), { ort: 'ehrenplatz' })).toBe(GRUND.unbekannt);
+    // die belegte Stelle oben links
+    const obenLinks = trophaeenzimmer(s).pokalschrank.stuecke.find((x) => x.ort?.ort === 'pokalschrank' && x.ort.lage.spalte === 0 && x.ort.lage.zeile === 0)!;
+    expect(obenLinks).toBeDefined();
+    expect(pruefeAufstellen(s, klein, { ort: 'pokalschrank', lage: { spalte: 0, zeile: 0 } })).toBe(GRUND.belegt);
+    expect(() => stelleAuf(s, klein, { ort: 'pokalschrank', lage: { spalte: 0, zeile: 0 } })).toThrow(GRUND.belegt);
+
+    const vorher = trophaeenzimmer(s).pokalschrank.stuecke.map((x) => x.schluessel);
+    const t = stelleAuf(s, obenLinks.stueck, { ort: 'pokalschrank', lage: { spalte: 0, zeile: 0 } });
+    expect(trophaeenzimmer(t).pokalschrank.automatisch).toBe(false);
+    expect(trophaeenzimmer(t).pokalschrank.stuecke.map((x) => x.schluessel)).toEqual(expect.arrayContaining(vorher));
+    // ins Lager und wieder zurück, an eine andere Stelle
+    const u = legeInsLager(t, obenLinks.stueck);
+    expect(ort(u, obenLinks.stueck)).toBeNull();
+    expect(pruefeInsLager(u, obenLinks.stueck)).toBe(GRUND.nichtAusgestellt);
+    expect(moeglicheLagen(u, obenLinks.stueck, 'pokalschrank')).toContainEqual({ spalte: 0, zeile: 0 });
+    expect(moeglicheLagen(u, obenLinks.stueck, 'vitrine')).toEqual([]);
+    // eine neue Trophäe kommt nicht ungefragt in den eigenen Schrank, sondern in die Truhe
+    const neu = mitErgebnissen(u, ergebnis('regional', 'rennen', 1, 20));
+    expect(ort(neu, trophaee('stapel:regional:rennen:1'))).toBeNull();
+    // wieder automatisch
+    expect(trophaeenzimmer(raeumePokalschrankAutomatisch(u)).pokalschrank.automatisch).toBe(true);
+  });
+
+  it('die Urkunde eines Farbschlags ist flach: kein Pokal, sondern die Erinnerung „Zuchterfolg“', () => {
+    let s = gestuet();
+    s = { ...s, zucht: { ...s.zucht, farbschlaege: [{ id: 'F1', name: 'Mondweiß', art: 'glutdrache', locus: 'ALB', allel: 'a', auspraegung: 'Albino', woche: 20, tiere: [] }] } };
+    expect(ausstellbareStuecke(s)).toEqual([]);
+    expect(pruefeAufstellen(s, trophaee('farbschlag:F1'), { ort: 'pokalschrank', lage: { spalte: 0, zeile: 0 } })).toBe(GRUND.flach);
+    expect(erinnerungen(s).find((e) => e.art === 'zuchterfolg')).toMatchObject({ titel: 'Farbschlag „Mondweiß“', platz: null });
+  });
+});
+
+describe('Vitrine, Truhe und Ehrenplatz', () => {
+  it('ein besonderes Fundstück liegt erst in der Truhe, jedes gibt es nur einmal', () => {
+    const r = nimmFundstueckAuf(gestuet(), 'wilddrachenhorn', 'T1');
+    expect(r.neu).toBe(true);
+    expect(trophaeenzimmer(r.stand).truhe.map((x) => x.schluessel)).toEqual(['fundstueck:wilddrachenhorn']);
+    const info = trophaeenzimmer(r.stand).truhe[0]!;
+    expect(info).toMatchObject({ groesse: SELTENHEIT[BESONDERE_FUNDSTUECKE.wilddrachenhorn.seltenheit].groesse });
+    if (info.art === 'fundstueck') expect(info.fundstueck).toMatchObject({ drachenId: 'T1', drache: 'Funkel vom Hof', woche: 30 });
+    expect(nimmFundstueckAuf(r.stand, 'wilddrachenhorn', 'T2').neu).toBe(false);
+  });
+
+  it('in die Vitrine, nicht in den Pokalschrank; Ehrenplatz für genau ein Stück; ins Lager zurück', () => {
+    let s = mitErgebnissen(nimmFundstueckAuf(gestuet(), 'wilddrachenhorn', 'T1').stand, ergebnis('dorf', 'schau', 1, 1));
+    s = tiefFrieren(s);
+    expect(pruefeAufstellen(s, horn, { ort: 'pokalschrank', lage: { spalte: 0, zeile: 0 } })).toBe(GRUND.falscherOrt);
+    expect(pruefeAufstellen(s, horn, { ort: 'vitrine', lage: { spalte: 3, zeile: 0 } })).toBe(GRUND.ausserhalb);
+    const v = stelleAuf(s, horn, { ort: 'vitrine', lage: { spalte: 1, zeile: 0 } });
+    expect(trophaeenzimmer(v).vitrine.stuecke[0]?.ort).toEqual({ ort: 'vitrine', lage: { spalte: 1, zeile: 0 } });
+    // ein Fundstück auf dem Ehrenplatz lässt den Pokalschrank automatisch
+    const e = stelleAuf(v, horn, { ort: 'ehrenplatz' });
+    expect(trophaeenzimmer(e).ehrenplatz?.schluessel).toBe('fundstueck:wilddrachenhorn');
+    expect(trophaeenzimmer(e).vitrine.stuecke).toEqual([]);
+    expect(trophaeenzimmer(e).pokalschrank.automatisch).toBe(true);
+    const pokal = trophaee('stapel:dorf:schau:1');
+    expect(pruefeAufstellen(e, pokal, { ort: 'ehrenplatz' })).toBe(GRUND.ehrenplatzBelegt);
+    const l = legeInsLager(e, horn);
+    expect(trophaeenzimmer(l).ehrenplatz).toBeNull();
+    // eine Trophäe auf dem Ehrenplatz steht nicht zugleich im Schrank
+    const p = stelleAuf(l, pokal, { ort: 'ehrenplatz' });
+    expect(trophaeenzimmer(p).pokalschrank.stuecke).toEqual([]);
+    expect(trophaeenzimmer(p).ehrenplatz?.schluessel).toBe('trophaee:stapel:dorf:schau:1');
+  });
+
+  it('wächst das Kontor, bleibt alles stehen und es wird mehr Platz; passt eine Stelle nicht mehr, liegt das Stück in der Truhe', () => {
+    let s = nimmFundstueckAuf(gestuet(), 'wilddrachenhorn', 'T1').stand;
+    s = stelleAuf(s, horn, { ort: 'vitrine', lage: { spalte: 2, zeile: 0 } });
+    const vorher = moeglicheLagen(s, horn, 'vitrine').length;
+    const gross = { ...s, gebaeude: { ...s.gebaeude, kontor: 3 } };
+    expect(trophaeenzimmer(gross).vitrine.stuecke[0]?.ort).toEqual({ ort: 'vitrine', lage: { spalte: 2, zeile: 0 } });
+    expect(moeglicheLagen(gross, horn, 'vitrine').length).toBeGreaterThan(vorher);
+    expect(trophaeenzimmer(gross).rahmen.length).toBeGreaterThan(trophaeenzimmer(s).rahmen.length);
+    // Eine Stufe kann nicht sinken; gespeicherte Stellen außerhalb des Rasters zählen trotzdem nicht.
+    const weit = stelleAuf(gross, horn, { ort: 'vitrine', lage: { spalte: 4, zeile: 2 } });
+    const klein = { ...weit, gebaeude: { ...weit.gebaeude, kontor: 1 } };
+    expect(trophaeenzimmer(klein).truhe.map((x) => x.schluessel)).toEqual(['fundstueck:wilddrachenhorn']);
+    expect(trophaeenzimmer(deserialisiere(serialisiere(weit))).vitrine.stuecke).toHaveLength(1);
+  });
+});
+
+describe('Erinnerungswand und Schubladenschrank', () => {
+  function mitErinnerungen(): Spielstand {
+    let s = gestuet();
+    s = aendereDrache(s, 'T1', {
+      bindungsmomente: [{ stufe: 'verbunden', woche: 12, briefId: null }],
+      lebensbuch: [{ woche: 14, art: 'ausflug', text: 'Ausflug an den Bergsee: Am Geröllhang.', bezug: 'bergsee-kristall' }],
+    });
+    s = mitErgebnissen(s, ergebnis('dorf', 'schau', 2, 2), ergebnis('dorf', 'schau', 1, 5), ergebnis('dorf', 'rennen', 1, 7),
+      ergebnis('dorf', 'rennen', 1, 8, 'T2'), ergebnis('dorf', 'rennen', 1, 9));
+    s = schreibeBrief(s, { art: 'halterbrief', absender: 'Halterin', betreff: 'Danke!', text: 'Danke.' });
+    return { ...s, woche: 30 };
+  }
+
+  it('alle sechs Arten liegen im Schubladenschrank, bis der Spieler aufhängt; das Spiel hängt nichts von selbst auf', () => {
+    const s = mitErinnerungen();
+    const liste = erinnerungen(s);
+    expect(new Set(liste.map((e) => e.art))).toEqual(new Set(['bildnis', 'moment', 'schleife', 'brief', 'jahresbild']));
+    expect(liste.every((e) => e.platz === null)).toBe(true);
+    expect(trophaeenzimmer(s).rahmen.every((r) => r === null)).toBe(true);
+    expect(liste.filter((e) => e.art === 'bildnis').map((e) => e.titel)).toEqual(['Funkel vom Hof', 'Glut vom Hof']);
+    expect(liste.filter((e) => e.art === 'moment').map((e) => e.titel)).toEqual(['Funkel: Verbunden', 'Bergsee: Am Geröllhang']);
+    // erste Schleifen: des Gestüts (und von Funkel, in der Schau), im Rennen, von Glut
+    expect(liste.filter((e) => e.art === 'schleife').map((e) => e.anlaesse)).toEqual([['gestuet', 'drache', 'disziplin'], ['disziplin'], ['drache']]);
+    // Jahresbild nach der Ehrung des ersten Jahres
+    expect(liste.filter((e) => e.art === 'jahresbild').map((e) => e.erinnerung)).toEqual([{ art: 'jahresbild', jahr: 1 }]);
+  });
+
+  it('aufhängen, umhängen, abnehmen – mit Sperrgründen', () => {
+    const s = tiefFrieren(mitErinnerungen());
+    const bild = { art: 'bildnis', drachenId: 'T1' } as const;
+    const jahr = { art: 'jahresbild', jahr: 1 } as const;
+    expect(pruefeAufhaengen(s, bild, 99)).toBe(GRUND.rahmenFehlt);
+    expect(pruefeAufhaengen(s, { art: 'bildnis', drachenId: 'X' }, 0)).toBe(GRUND.erinnerungFehlt);
+    expect(pruefeAufhaengen(s, { art: 'jahresbild', jahr: 5 }, 0)).toBe(GRUND.erinnerungFehlt);
+    const a = haengeAuf(s, bild, 0);
+    expect(pruefeAufhaengen(a, jahr, 0)).toBe(GRUND.rahmenBelegt);
+    const b = haengeAuf(a, bild, 2);
+    expect(trophaeenzimmer(b).rahmen.map((r) => r?.schluessel ?? null)).toEqual([null, null, 'bildnis:T1', null]);
+    expect(pruefeAbnehmen(b, 0)).toBe(GRUND.rahmenLeer);
+    const c = nimmAb(b, 2);
+    expect(erinnerungen(c).find((e) => e.schluessel === 'bildnis:T1')?.platz).toBeNull();
+  });
+
+  it('Briefe: aufgehängt bleiben sie aufbewahrt und fallen nicht aus dem Poststapel; freigeben geht, wenn sie nicht hängen', () => {
+    let s = mitErinnerungen();
+    const brief = erinnerungen(s).find((e) => e.art === 'brief')!.erinnerung;
+    if (brief.art !== 'brief') throw new Error();
+    s = haengeAuf(s, brief, 1);
+    s = nimmAb(s, 1);
+    expect(pruefeBriefFreigabe(s, 'B999')).toBe(GRUND.briefNichtAufbewahrt);
+    for (let i = 0; i < POST_MAX + 5; i++) {
+      s = schreibeBrief({ ...s, woche: 31 + i }, { art: 'zeitraum', absender: 'Jost', betreff: 'Bericht', text: '– ruhig' });
+      s = { ...s, post: s.post.map((b) => ({ ...b, gelesen: true })) };
+    }
+    expect(s.post.some((b) => b.id === brief.briefId)).toBe(true);
+    expect(erinnerungen(s).some((e) => e.schluessel === `brief:${brief.briefId}`)).toBe(true);
+    expect(gibBriefFrei(s, brief.briefId).trophaeenzimmer?.briefe).toEqual([]);
+  });
+
+  it('der Schubladenschrank nimmt höchstens so viele Briefe auf wie vorgesehen', () => {
+    let s = gestuet();
+    for (let i = 0; i <= ERINNERUNGSWAND.briefeHoechstens; i++) {
+      s = schreibeBrief({ ...s, woche: 40 + i }, { art: 'halterbrief', absender: 'Halter', betreff: `Brief ${i}`, text: 'Danke.' });
+    }
+    const briefe = s.post.filter((b: Brief) => b.art === 'halterbrief');
+    for (const b of briefe.slice(0, ERINNERUNGSWAND.briefeHoechstens)) s = nimmAb(haengeAuf(s, { art: 'brief', briefId: b.id }, 0), 0);
+    expect(pruefeAufhaengen(s, { art: 'brief', briefId: briefe.at(-1)!.id }, 0)).toBe(GRUND.schubladeVoll);
+    // ein schon aufbewahrter Brief geht weiter
+    expect(pruefeAufhaengen(s, { art: 'brief', briefId: briefe[0]!.id }, 0)).toBeNull();
+  });
+
+  it('Gemälde der Malerin (vorbereitet): nur für Bildnis und Moment', () => {
+    const s = mitErinnerungen();
+    const g = setzeGemaelde(s, { art: 'bildnis', drachenId: 'T1' }, true);
+    expect(erinnerungen(g).find((e) => e.schluessel === 'bildnis:T1')?.gemalt).toBe(true);
+    expect(erinnerungen(setzeGemaelde(g, { art: 'bildnis', drachenId: 'T1' }, false)).find((e) => e.schluessel === 'bildnis:T1')?.gemalt).toBe(false);
+    expect(pruefeGemaelde(s, { art: 'jahresbild', jahr: 1 })).toBe(GRUND.nichtMalbar);
+  });
+});
+
+describe('Gedenktafeln', () => {
+  it('ein aufgehängtes Bildnis wird beim Abschied zur Gedenktafel und bleibt es nach dem Abnehmen', () => {
+    let s = haengeAuf(gestuet(), { art: 'bildnis', drachenId: 'T1' }, 0);
+    s = verabschiede(s, 'T1').stand;
+    const r = gedenktafelBeimAbschied(s, 'T1');
+    expect(r.ereignisse[0]?.text).toMatch(/Gedenktafel/);
+    const tafel = () => erinnerungen(t).find((e) => e.schluessel === 'bildnis:T1');
+    let t = r.stand;
+    expect(tafel()).toMatchObject({ gedenktafel: true, artName: 'Gedenktafel', platz: 0 });
+    t = nimmAb(t, 0);
+    expect(tafel()).toMatchObject({ gedenktafel: true, platz: null });
+  });
+
+  it('mit Meister- oder Championtitel entsteht sie von selbst, sonst widmet der Spieler sie', () => {
+    let s = mitErgebnissen(gestuet(), ergebnis('dorf', 'schau', 1, 2, 'T1', true));
+    s = verabschiede(verabschiede(s, 'T1').stand, 'T2').stand;
+    expect(gedenktafelBeimAbschied(s, 'T1').ereignisse[0]?.text).toBe('Für Funkel liegt eine Gedenktafel im Trophäenzimmer bereit.');
+    expect(gedenktafelBeimAbschied(s, 'T2').ereignisse).toEqual([]);
+    expect(erinnerungen(s).filter((e) => e.gedenktafel).map((e) => e.drachenId)).toEqual(['T1']);
+    expect(pruefeWidmung(s, 'T1')).toBe(GRUND.tafelDa);
+    expect(pruefeWidmung(gestuet(), 'T1')).toBe(GRUND.keinAbschied);
+    const w = widmeGedenktafel(s, 'T2');
+    expect(erinnerungen(w).filter((e) => e.gedenktafel).map((e) => e.drachenId)).toEqual(['T1', 'T2']);
+  });
+
+  it('im Wochenlauf: der Abschied eines Meisters meldet seine Gedenktafel', () => {
+    let s = mitErgebnissen(gestuet(), ergebnis('dorf', 'schau', 1, 2, 'T1', true));
+    const d = s.drachen['T1']!;
+    s = aendereDrache(s, 'T1', { geschluepft: s.woche - lebensendeAlter(d) });
+    const r = beendeWoche(s);
+    expect(r.stand.drachen['T1']!.status).toBe('verabschiedet');
+    expect(r.bericht.ereignisse.some((e) => e.text === 'Für Funkel liegt eine Gedenktafel im Trophäenzimmer bereit.')).toBe(true);
+  });
+});
+
+describe('Wandstücke', () => {
+  it('die Urkunde des ersten Meistertitels hängt ab dessen Woche', () => {
+    expect(wandstuecke(gestuet()).find((w) => w.id === 'meisterurkunde')?.seit).toBeNull();
+    const s = mitErgebnissen(gestuet(), ergebnis('dorf', 'schau', 1, 12, 'T1', true), ergebnis('dorf', 'rennen', 1, 7, 'T2', true));
+    expect(wandstuecke(s).find((w) => w.id === 'meisterurkunde')?.seit).toBe(7);
+  });
+});
+
+describe('Bestehende Spielstände', () => {
+  const v6 = () => deserialisiere(process.getBuiltinModule('node:fs').readFileSync(`${STAENDE}version-6.json`, 'utf8'));
+
+  it('ohne Trophäenzimmer im Stand: alles Errungene steht automatisch im Schrank oder liegt im Lager', () => {
+    const s = v6();
+    expect(s.trophaeenzimmer).toBeUndefined();
+    const z = trophaeenzimmer(s);
+    expect(z.pokalschrank.automatisch).toBe(true);
+    expect(z.pokalschrank.stuecke.length).toBeGreaterThan(0);
+    expect(z.pokalschrank.stuecke.length + z.truhe.length).toBe(trophaeen(s).length);
+    expect(z.vitrine.stuecke).toEqual([]);
+    const arten = new Set(z.schubladenschrank.map((e) => e.art));
+    for (const a of ['bildnis', 'moment', 'schleife', 'jahresbild'] as const) expect(arten.has(a), a).toBe(true);
+    expect(z.schubladenschrank.filter((e) => e.art === 'jahresbild')).toHaveLength(Math.floor((s.woche - 23) / 24) + 1);
+  });
+
+  it('eine eigene Einrichtung übersteht Speichern und Laden', () => {
+    let s = v6();
+    const erstes = trophaeenzimmer(s).pokalschrank.stuecke[0]!;
+    s = legeInsLager(s, erstes.stueck);
+    s = haengeAuf(s, erinnerungen(s).find((e) => e.art === 'moment')!.erinnerung, 0);
+    const geladen = deserialisiere(serialisiere(s));
+    expect(trophaeenzimmer(geladen)).toEqual(trophaeenzimmer(s));
+    expect(ort(geladen, erstes.stueck)).toBeNull();
+  });
+});

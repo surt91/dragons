@@ -167,7 +167,26 @@ export {
 } from './wettbewerb-anzeige.ts';
 export {
   trophaeen, ausgestellteTrophaeen, trophaeenGewaehlt, pruefeTrophaeenAuswahl, stelleTrophaeenAus, type Trophaee, type TrophaeenArt,
+  championtitel, trophaeenGroesse,
 } from './trophaeen.ts';
+export {
+  trophaeenzimmer, zimmerMasse, ausstellbareStuecke, erinnerungen, wandstuecke, moeglicheLagen, hatEhrentitel, aufbewahrteBriefe,
+  stueckSchluessel, erinnerungsSchluessel,
+  pruefeAufstellen, stelleAuf, pruefeInsLager, legeInsLager, raeumePokalschrankAutomatisch,
+  pruefeAufhaengen, haengeAuf, pruefeAbnehmen, nimmAb, pruefeWidmung, widmeGedenktafel, pruefeBriefFreigabe, gibBriefFrei,
+  pruefeGemaelde, setzeGemaelde, gedenktafelBeimAbschied,
+  type TrophaeenzimmerInfo, type RasterInfo, type AusstellstueckInfo, type Besitzstueck, type FundstueckInfo, type StueckOrt,
+  type Ausstellplatz, type ErinnerungInfo, type SchleifenAnlass, type WandstueckInfo,
+} from './trophaeenzimmer.ts';
+export { besitztFundstueck, nimmFundstueckAuf, LEERES_TROPHAEENZIMMER } from './fundstuecke.ts';
+export { pruefeLage, freieLagen, gueltigeBelegung, type Belegung, type RasterGrund } from './raster.ts';
+export {
+  TROPHAEEN_ARTEN, TROPHAEEN_FORM, GROSS_IN_LIGA, TROPHAEEN_GROESSE, SELTENHEITEN, SELTENHEIT, BESONDERE_FUNDSTUECKE, AUSSTELLORTE,
+  AUSSTELLORT, TROPHAEENZIMMER_STUFEN, ERINNERUNGSARTEN, ERINNERUNGSART, ERINNERUNGSWUERDIGER_BRIEF, ERINNERUNGSWAND, WANDSTUECKE,
+  TROPHAEENZIMMER_GRUENDE,
+  type Groesse, type Rastermass, type Seltenheit, type FundstueckHerkunft, type FundstueckDef, type FundstueckId, type Ausstellort,
+  type StueckArt, type ErinnerungsArt, type WandstueckBedingung, type WandstueckId,
+} from './daten/trophaeenzimmer.ts';
 export {
   jahreswertung, wertungsRangliste, wertungsTitel, ehreGestuete, type Jahreswertung, type Wertungstabelle, type GestuetPunkte,
 } from './jahreswertung.ts';

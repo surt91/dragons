@@ -5,6 +5,7 @@
 import type { Stammbaum } from '../abstammung.ts';
 import type { ArtId } from '../daten/referenz-aussehen.ts';
 import type { SpielArt } from './daten/arten.ts';
+import type { FundstueckId } from './daten/trophaeenzimmer.ts';
 import type { ErbkrankheitId } from '../daten/erbkrankheiten.ts';
 import type { AllelId, Genom, Geschlecht, LocusId } from '../genetik/typen.ts';
 import type { Artanteile } from '../kreuzbarkeit.ts';
@@ -687,6 +688,11 @@ export interface Spielstand {
   readonly zeit: Zeitstand;
   /** Was das Gestüt auf Ausflügen erlebt hat und mitbringt (design/systeme/abenteuer.md). */
   readonly ausfluege: Ausflugsstand;
+  /**
+   * Trophäenzimmer (ADR 0023). Fehlt das Feld (neues Spiel, ältere Stände), ist es leer: Pokalschrank automatisch,
+   * Vitrine und Rahmen leer, keine besonderen Fundstücke. Alles Errungene liegt dann im Lager.
+   */
+  readonly trophaeenzimmer?: TrophaeenzimmerStand;
   /** Briefe, neueste zuletzt. */
   readonly post: readonly Brief[];
   readonly ahnengalerie: readonly AhnenEintrag[];
@@ -754,6 +760,82 @@ export interface ErlebteSzene {
   readonly gewaehlt: readonly number[];
   /** Woche, in der eine Wahl die Szene abgeschlossen hat (z. B. Schatz gefunden); fehlt = nicht abgeschlossen. */
   readonly abgeschlossen?: number;
+}
+
+/** Stelle im Raster von Pokalschrank oder Vitrine: Spalte von links, Zeile von oben (Zeile 0 = oberstes Fach). */
+export interface Rasterlage {
+  readonly spalte: number;
+  readonly zeile: number;
+}
+
+/**
+ * Ein ausstellbares Stück (Gegenständliches), als Verweis auf Vorhandenes, nie als Kopie: eine Trophäe (Schlüssel aus
+ * `trophaeen`) oder ein besonderes Fundstück des Gestüts (`TrophaeenzimmerStand.fundstuecke`).
+ */
+export type Ausstellstueck =
+  | { readonly art: 'trophaee'; readonly schluessel: string }
+  | { readonly art: 'fundstueck'; readonly id: FundstueckId };
+
+/** Ein Stück an seiner Stelle im Raster (linke obere Ecke). */
+export interface Aufstellung<S> {
+  readonly stueck: S;
+  readonly lage: Rasterlage;
+}
+
+/**
+ * Eine Erinnerung für die Erinnerungswand (design/systeme/trophaeenzimmer.md), als Verweis auf Vorhandenes:
+ * - `bildnis`: ein eigener Drache; nach seinem Abschied ist es seine Gedenktafel (abgeleitet aus `Drache.status`).
+ * - `moment`: ein Bindungsmoment (`Drache.bindungsmomente`, je Stufe einmal) oder ein Ausflug (Lebensbuch `ausflug`,
+ *   Woche und Szene).
+ * - `schleife`: ein Sieg, der ein erster war – des Gestüts, eines Drachen oder in einer Disziplin (`StartErgebnis.startId`).
+ * - `zuchterfolg`: ein anerkannter Farbschlag (`AnerkannterFarbschlag.id`).
+ * - `brief`: ein Brief aus dem Poststapel (`Brief.id`), den der Schubladenschrank aufbewahrt.
+ * - `jahresbild`: das Gestüt am Tag der Ehrung eines Jahres.
+ */
+export type Erinnerung =
+  | { readonly art: 'bildnis'; readonly drachenId: string }
+  | { readonly art: 'moment'; readonly herkunft: 'bindung'; readonly drachenId: string; readonly stufe: 'verbunden' | 'seelenband' }
+  | { readonly art: 'moment'; readonly herkunft: 'ausflug'; readonly drachenId: string; readonly woche: number; readonly szene: string }
+  | { readonly art: 'schleife'; readonly startId: string }
+  | { readonly art: 'zuchterfolg'; readonly farbschlagId: string }
+  | { readonly art: 'brief'; readonly briefId: string }
+  | { readonly art: 'jahresbild'; readonly jahr: number };
+
+/** Ein besonderes Fundstück des Gestüts mit dem Vermerk, wann und von welchem Drachen es gefunden wurde. */
+export interface BesitzFundstueck {
+  readonly id: FundstueckId;
+  readonly woche: number;
+  readonly drachenId: string;
+}
+
+/**
+ * Das Trophäenzimmer (design/systeme/trophaeenzimmer.md, ADR 0023). Gespeichert ist nur, was der Spieler entschieden hat,
+ * und die besonderen Fundstücke. Was nicht ausgestellt ist, liegt im Lager (Truhe bzw. Schubladenschrank) – das wird
+ * abgeleitet, nicht gespeichert. Verweise auf Stücke, die es nicht (mehr) gibt oder die nicht (mehr) passen, zählen
+ * beim Lesen nicht: Das Stück liegt dann im Lager.
+ */
+export interface TrophaeenzimmerStand {
+  /** Besondere Fundstücke, je Katalogeintrag höchstens einmal (wächst nur mit `BESONDERE_FUNDSTUECKE`). */
+  readonly fundstuecke: readonly BesitzFundstueck[];
+  /** Trophäen im Pokalschrank (Schlüssel aus `trophaeen`); `null`: automatisch die wertvollsten, große oben. */
+  readonly pokalschrank: readonly Aufstellung<string>[] | null;
+  readonly vitrine: readonly Aufstellung<FundstueckId>[];
+  /** Das Stück auf dem Schubladenschrank. */
+  readonly ehrenplatz: Ausstellstueck | null;
+  /** Aufgehängte Erinnerungen je Rahmen (Platz 0 …); höchstens eine je Rahmen. */
+  readonly rahmen: readonly { readonly platz: number; readonly erinnerung: Erinnerung }[];
+  /**
+   * Verstorbene Drachen mit Gedenktafel, die nicht von selbst entsteht: vom Spieler gewidmet oder beim Abschied als
+   * Bildnis an der Wand. Höchstens einmal je Drache.
+   */
+  readonly gedenktafeln: readonly string[];
+  /** Aufbewahrte Briefe (aufgehängt oder in der Schublade), höchstens `ERINNERUNGSWAND.briefeHoechstens`. */
+  readonly briefe: readonly string[];
+  /**
+   * Erinnerungen, von denen die Malerin ein Gemälde gemalt hat, das gerade statt des gezeichneten Bildes hängt
+   * (Vorbereitung: Die Malerin gibt es im Kern noch nicht). Höchstens einmal je Erinnerung.
+   */
+  readonly gemalt: readonly Erinnerung[];
 }
 
 /** Warum „Weiter“ anhält (ADR 0013). */

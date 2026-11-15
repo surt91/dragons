@@ -1,0 +1,46 @@
+---
+name: rechenserver
+description: Den Rechenserver im Heimnetz nutzen – für rechenintensive Läufe (Langzeit-Proben, viele Seeds) und für die Bilderzeugung über den lokalen Bildserver. Lesen, bevor ein Bild erzeugt, eine Langzeit-Probe gestartet oder der Server per SSH angesprochen wird, und wenn der Server nicht antwortet.
+---
+
+# Rechenserver
+
+Ein Rechner im Heimnetz des Auftraggebers dient zwei Zwecken: Er erzeugt alle Bilder des Spiels, und er rechnet, was lokal zu lange dauert. Adressen stehen nur in der `.env` im Projektwurzelverzeichnis (`RECHEN_HOST` für SSH, `COMFY_URL` für den Bildserver), nie im Code, in Doku oder in Berichten.
+
+## Erst prüfen, ob er läuft
+
+Der Server ist **nicht immer eingeschaltet**. Vor der ersten Nutzung in einer Sitzung prüfen:
+
+```bash
+python3 -I werkzeuge/comfyui/comfy.py status          # Bildserver
+werkzeuge/entfernt.sh -- true                         # SSH und Rechnen
+```
+
+Antwortet er nicht:
+
+- **Den Auftraggeber bitten, ihn einzuschalten**, und sagen, wofür er gebraucht wird. Nicht still auf einen Ersatz ausweichen.
+- **Nie eine externe Bild-API als Ersatz nehmen.** Bilder entstehen nur über diesen Server.
+- In der Zwischenzeit weiterarbeiten, was ohne ihn geht. Als Unteragent: das Fehlen im Bericht nennen statt zu warten.
+- Läuft der Rechner, aber nur der Bildserver antwortet nicht, ebenfalls fragen. Dienste dort nicht selbst starten, beenden oder umkonfigurieren.
+
+## Rechnen
+
+`werkzeuge/entfernt.sh -- <befehl>` kopiert den Arbeitsstand auf den Server und führt den Befehl dort aus. Verfahren und Fallen: `werkzeuge/README.md`.
+
+- Lohnt sich für die Langzeit-Probe des Kerns und andere Läufe über Minuten. Die Testsuite und die Typprüfung laufen lokal schneller, Browser-Prüfungen nur lokal.
+- Kopiert wird der Arbeitsbaum, nicht ein Commit. Für einen Vergleich mit einem älteren Stand einen `git worktree` anlegen und mit eigenem `--name` starten.
+- Nicht alle Kerne belegen: Der Server erzeugt nebenher Bilder, und es laufen dort fremde Aufgaben. Parallelität begrenzen.
+
+## Bilder
+
+Der Bildserver ist ein ComfyUI. Client und Verfahren: `werkzeuge/comfyui/README.md`; je Bildart die README des Ordners (`werkzeuge/raeume/`, `werkzeuge/teile/`, `werkzeuge/stile/`).
+
+- Bilder entstehen über die Werkzeuge in `werkzeuge/`, als Auftrag in deren Tabellen, nicht über lose Aufrufe.
+- Rohbilder und Kandidaten bleiben außerhalb von Git; jedes gelieferte Bild bekommt seine Herkunft daneben.
+- Die Grafikkarte bearbeitet einen Auftrag nach dem anderen. Erzeugen mehrere Sitzungen gleichzeitig, dauert jede länger; Zeitgrenzen großzügig wählen.
+
+## Umgang mit dem Server
+
+- Dort nur unter `/tmp/drachen/` schreiben. Nichts installieren, nichts außerhalb davon ändern oder löschen, kein `sudo`.
+- Auf dem Server liegt nichts Dauerhaftes: `/tmp` ist nach einem Neustart leer. Ergebnisse, die bleiben sollen, zurückholen.
+- Geheimnisse und die `.env` werden nicht kopiert.

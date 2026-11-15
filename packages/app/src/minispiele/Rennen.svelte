@@ -10,7 +10,7 @@
   und Wendigkeit. Die anderen Starter sind schon geflogen; ihre Zeiten stehen als Marken auf der Streckenleiste.
 -->
 <script lang="ts">
-  import { type Aussehen, REFERENZ_AUSSEHEN, type Rennklasse, rennlauf, RENNLAUF } from '@drachen/kern';
+  import { type Aussehen, REFERENZ_AUSSEHEN, RENNLAUF, type Rennklasse, rennlauf } from '@drachen/kern';
   import Minispielrahmen from './Minispielrahmen.svelte';
   import RennSpiel from './rennen/RennSpiel.svelte';
   import DrachenBild from '../lib/komponenten/DrachenBild.svelte';

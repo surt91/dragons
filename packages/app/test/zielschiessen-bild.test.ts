@@ -3,7 +3,9 @@
  * ‚daneben‘, auch wenn es so aussieht, als ob ich treffe“).
  */
 import { describe, expect, it } from 'vitest';
-import { schiessstand, type Zielbahn, ZIELBAHN_REIHENFOLGE, zielfuehrung, zielscheiben, type Zielschiessaufgabe, type Zielwerte, zielwind } from '@drachen/kern';
+import {
+  ZIELBAHN_REIHENFOLGE, type Zielbahn, type Zielschiessaufgabe, type Zielwerte, schiessstand, zielfuehrung, zielscheiben, zielwind,
+} from '@drachen/kern';
 import { schussText } from '../src/minispiele/zielschiessen/texte.ts';
 
 const gleich = (w: number): Zielwerte => ({ praezision: w, gelassenheit: w, odemKraft: w, odemReichweite: w, wendigkeit: w, ausdauer: w });

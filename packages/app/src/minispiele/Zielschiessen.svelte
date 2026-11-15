@@ -11,7 +11,7 @@
   Die Punkte sind die Wertung (ADR 0021): Jeder Schuss zählt seinen Ring, die anderen Starter stehen mit ihren Punkten fest.
 -->
 <script lang="ts">
-  import { BAHN_REGEL, schiessstand, type Zielschiessaufgabe } from '@drachen/kern';
+  import { BAHN_REGEL, type Zielschiessaufgabe, schiessstand } from '@drachen/kern';
   import { mische } from '@drachen/darstellung';
   import Minispielrahmen from './Minispielrahmen.svelte';
   import ZielSpiel from './zielschiessen/ZielSpiel.svelte';

@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { alsLeistung, BAHN_REGEL, pAusErgebnis, schiessstand, SCHUSS_PUNKTE, type Zielbahn, ZIELBAHN_REIHENFOLGE, zielfuehrung, zielscheiben, type Zielschiessaufgabe, type Zielwerte, zielwind } from '@drachen/kern';
+import {
+  BAHN_REGEL, SCHUSS_PUNKTE, ZIELBAHN_REIHENFOLGE, type Zielbahn, type Zielschiessaufgabe, type Zielwerte, alsLeistung, pAusErgebnis, schiessstand,
+  zielfuehrung, zielscheiben, zielwind,
+} from '@drachen/kern';
 
 /** Führungsgüte der Punkte am Bezug des Drachen (wie im Kern). */
 const zielP = (pkt: number, ref: Pick<schiessstand.Bezugspunkte, 'ideal' | 'sauber'>): number => pAusErgebnis('zielschiessen', alsLeistung('zielschiessen', { null: 0, ...ref }), pkt);

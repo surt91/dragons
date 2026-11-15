@@ -7,7 +7,9 @@
  * Feuerball folgen derselben Bahn (`schiessstand.flugpunkt`), ein Treffer brennt einen Fleck ins Ziel, ein Fehlschuss rußt daneben.
  * Den Ausgang aller Schüsse zeigt das Schussbrett unten rechts. Was je Zielbahn anders aussieht, steht in `kulisse.ts`.
  */
-import { BAHN_REGEL, KRUG_BAUCH, SCHIESSSTAND, schiessstand, SCHIESSSTAND_BREITE, SCHIESSSTAND_HOEHE, type Zielbahn, type ZielForm } from '@drachen/kern';
+import {
+  BAHN_REGEL, KRUG_BAUCH, SCHIESSSTAND, SCHIESSSTAND_BREITE, SCHIESSSTAND_HOEHE, type ZielForm, type Zielbahn, schiessstand,
+} from '@drachen/kern';
 import { ZIEL_KULISSE } from './kulisse.ts';
 import { AUFTAKT, brettZeichen } from './texte.ts';
 

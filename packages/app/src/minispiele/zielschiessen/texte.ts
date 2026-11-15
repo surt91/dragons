@@ -1,5 +1,5 @@
 /** Texte des Zielschießens (rein): Wind und Führung des Drachen in Worten, Rückmeldung zu jedem Schuss. */
-import { schiessstand, type Zielbahn, type Zielfuehrung, ZIELSCHIESSEN, type Zielwind } from '@drachen/kern';
+import { ZIELSCHIESSEN, type Zielbahn, type Zielfuehrung, type Zielwind, schiessstand } from '@drachen/kern';
 
 /** Wind in Worten: „still“, „leicht von links“ … „stürmisch von rechts“. */
 export function windText(w: Zielwind): string {

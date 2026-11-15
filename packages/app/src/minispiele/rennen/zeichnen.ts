@@ -4,7 +4,7 @@
  * Schrittmacher mit Windschatten und der eigene Drache. Das Bodenrennen zeichnet statt Himmel, Thermik und Wimpeln den
  * Felspfad (`felspfad.ts`); was wo steht, sagt `ZEICHNER` je Rennklasse.
  */
-import { RENN_WELT_HOEHE, type Rennklasse, rennlauf, RENNLAUF } from '@drachen/kern';
+import { RENNLAUF, RENN_WELT_HOEHE, type Rennklasse, rennlauf } from '@drachen/kern';
 import type { FlugAnimation } from './flug.ts';
 import { type FelsBild, felsLandschaft, felsPfosten, sonnensteine } from './felspfad.ts';
 import { RENN_KULISSE } from './kulisse.ts';

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import fc from 'fast-check';
-import { alsLeistung, pAusErgebnis, type Rennklasse, RENNKLASSE_REIHENFOLGE, RENNKLASSEN, RENNLAUF, rennlauf, rennwert } from '@drachen/kern';
+import { RENNKLASSEN, RENNKLASSE_REIHENFOLGE, RENNLAUF, type Rennklasse, alsLeistung, pAusErgebnis, rennlauf, rennwert } from '@drachen/kern';
 import { type Leistungswerte, P_SAUBER, wert } from '../src/minispiele/typen.ts';
 import { RENN_KULISSE } from '../src/minispiele/rennen/kulisse.ts';
 import { KATALOG } from '../src/lib/katalog.ts';

@@ -184,6 +184,8 @@ Entschieden in [ADR 0018](../entscheidungen/0018-zielschiessen.md); in Kern und 
 - **Schnittstelle zu ADR 0002**: Auch der Kampf liefert ein `p`, definiert als Anteil guter Entscheidungen im Vergleich zu einer Referenz-KI. Beide Kämpfer haben einen eigenen Korridor; NPC-Gegner und Coaches spielen mit einem `p` aus ihrer Skill-Verteilung. Die Auflösung ist deterministisch: Der Korridor skaliert die Wirksamkeit der Aktionen. Gute Taktik kann knappe Duelle drehen, aber keine deutlich überlegenen Gegner besiegen.
 - Der Kampf ist die aufwendigste Disziplin. Er gehört zum Kern-1.0, kommt aber als letzte Disziplin in Phase 5, nach dem Langzeit-Slice ([Roadmap](../roadmap.md)).
 - Der Coach übernimmt die Taktik mit einer KI, deren Entscheidungsqualität vom Skill abhängt.
+- **Modus (Idee des Auftraggebers, 2026-11-15, bewusst nicht festgelegt):** an gewöhnlichen Festtagen ein Einzelkampf, an besonderen ein Turnierbaum. Es gewinnt, wer seinen Kampf gewinnt – im Turnier also, wer jede Runde gewinnt; die Wertung ist direkt wie bei Rennen und Zielschießen, ohne Korridor. Der Modus wird erst entschieden, wenn der Kampf gebaut wird; bessere Ideen von dann gehen vor.
+  - Dabei zu klären: Wie fügt sich ein Turnier in den Wochenablauf (mehrere Kämpfe an einem Festtag, laufender Zustand zwischen den Runden, siehe Code-Review F3)? Trägt ein Drache Erschöpfung oder Verletzungen in die nächste Runde? Wie viele Starter hat ein Baum, und was zählt in der Jahreswertung (Platz nach erreichter Runde)? Verletzungen gelten dann auch für [Abenteuer](abenteuer.md).
 
 ### Weitere Disziplinen (Ideen)
 

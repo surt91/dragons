@@ -84,7 +84,7 @@ Bisher ist „Trophäenzimmer“ nur der Name der Ansicht, in der man die Troph�
     - Was nicht hängt, wird aufbewahrt und lässt sich jederzeit tauschen (Ort: siehe „Zwei Möbel zum Aufbewahren“).
 - **Zwei Möbel zum Aufbewahren** (entschieden 2026-11-15), nach Art der Stücke getrennt:
   - Die **Truhe** nimmt Gegenständliches auf: Fundstücke, die nicht in der Vitrine stehen, und Pokale, die nicht im Schrank stehen.
-  - Der **Schubladenschrank** (flach, dunkles Holz, unter der Erinnerungswand) nimmt Flaches auf: Bildnisse, Momente, Jahresbilder, Gedenktafeln, Urkunden und Briefe, die nicht hängen. Auf seiner Platte ist ein weiterer Ausstellungsplatz für ein einzelnes Stück – ein Ehrenplatz.
+  - Der **Schubladenschrank** (flach, dunkles Holz, unter der Erinnerungswand) nimmt Flaches auf: Bildnisse, Momente, Jahresbilder, Gedenktafeln, Urkunden und Briefe, die nicht hängen. Auf seiner Platte ist ein weiterer Ausstellungsplatz für ein einzelnes Stück – ein Ehrenplatz, auf dem eine Trophäe oder ein Fundstück stehen darf.
 - **Der Raum wächst** mit den Ausbaustufen des Kontors (mehr Regalplätze, größere Vitrine).
 - **Die Karte an der Wand** (Idee des Auftraggebers; Ort entschieden 2026-11-15): Sie hängt im **Kontor**, an der Stelle des vorhandenen Kartenbildes, und ist von Spielbeginn an da. Im Trophäenzimmer hängt keine zweite. Eine gemalte Landkarte der Gegend, die sich mit dem Fortschritt füllt. Am Anfang zeigt sie das Gestüt, die Stadt und Umrisse; jedes Ausflugsziel wird ausgemalt, wenn man dort war, und bekommt Einzelheiten, wenn dort ein Abenteuer oder eine Schatzsuche abgeschlossen ist (die Ruine mit Fahne, die Insel mit dem Kreuz des gehobenen Schatzes). Weiße Flecken sind auf alten Karten selbstverständlich; verborgene Orte erscheinen erst, wenn man sie kennt, die Karte verrät also nicht mehr als das Abenteuerbuch.
   - Technisch eine Grundkarte mit einer festen Zahl gemalter Schichten je Ziel und Zustand (unbekannt, besucht, abgeschlossen), abgeleitet aus `stand.ausfluege.erlebt`. Kein eigener Speicherstand.
@@ -132,7 +132,7 @@ Bewusst noch nicht gebaut: Kataloge der Gerüchte und Gegenstände, Wege, sie zu
 - **Jagd:** zurückgestellt.
 - **Hort oder Trophäenzimmer:** Legt die Szene fest, wohin ein Fundstück kommt, oder wählt der Spieler?
 - **Karte:** wie viele Zustände je Ziel; ob das vorhandene Kartenbild im Kontor groß genug ist oder neu gezeichnet wird.
-- **Trophäenzimmer:** welche Wandstücke es gibt und wofür; was auf dem Ehrenplatz des Schubladenschranks stehen darf (nur Trophäen oder auch Fundstücke).
+- **Trophäenzimmer:** welche Wandstücke es gibt und wofür.
 - **Vitrine:** Größe des Rasters je Ausbaustufe; wo die Vitrine im Kontor-Panorama steht (die rechte Wand ist bisher frei).
 - **Werkbank:** Umfang für die Probe-Schatzsuche (ein oder zwei Rezepte), ob ein Rezept scheitern kann.
 - **Vertrautheit je Ziel:** ob, und wie stark sie Szenen und Funde verschiebt.

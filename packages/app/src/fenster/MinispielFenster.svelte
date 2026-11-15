@@ -15,6 +15,7 @@
   import type Rennen from '../minispiele/Rennen.svelte';
   import type Zielschiessen from '../minispiele/Zielschiessen.svelte';
   import { type Leistungswerte, type MinispielErgebnis, istTestmodus } from '../minispiele/typen.ts';
+  import { Ausstieg, ausstiegBereitstellen } from '../minispiele/ausstieg.svelte.ts';
   import { spiel } from '../lib/spiel.svelte.ts';
   import { oberflaeche } from '../lib/oberflaeche.svelte.ts';
   import { navigation } from '../lib/navigation.svelte.ts';
@@ -25,6 +26,8 @@
   }
 
   let { startId, schliessen }: Props = $props();
+  // Solange das Spiel läuft, steht „Später antreten“ neben der Pause (ausstieg.svelte.ts) und das Fenster hat keinen Fuß
+  const aus = ausstiegBereitstellen(new Ausstieg('Später antreten', () => schliessen()));
   // Die Vorbereitung beim Öffnen festhalten: nach dem Auswerten ist der Start nicht mehr offen
   const fest = untrack((): Startvorbereitung | null => {
     try {
@@ -79,8 +82,10 @@
   }
 </script>
 
+{#snippet fuss()}<button class="knopf leise" type="button" onclick={aus.aktion}>{aus.text}</button>{/snippet}
+
 {#if fest && fest.fuehrung === 'selbst'}
-  <Fenster breite="voll" titel={fest.veranstaltung.name} untertitel="Start von {fest.drache.name}" onschliessen={schliessen}>
+  <Fenster breite="voll" klasse="mit-minispiel" titel={fest.veranstaltung.name} untertitel="Start von {fest.drache.name}" fuss={aus.laeuft ? undefined : fuss} onschliessen={schliessen}>
     {#await geladen}
       <p class="leise">Wird vorbereitet …</p>
     {:then g}
@@ -98,7 +103,6 @@
     {:catch fehler}
       <p role="alert">Das Minispiel ließ sich nicht laden: {fehler instanceof Error ? fehler.message : String(fehler)}</p>
     {/await}
-    {#snippet fuss()}<button class="knopf leise" type="button" onclick={schliessen}>Später antreten</button>{/snippet}
   </Fenster>
 {:else if fest}
   <Fenster titel="Start" breite="schmal" onschliessen={schliessen}><p>{fest.personal?.name ?? 'Das Personal'} führt diesen Start.</p></Fenster>

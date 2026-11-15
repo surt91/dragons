@@ -3,10 +3,9 @@
  * ‚daneben‘, auch wenn es so aussieht, als ob ich treffe“).
  */
 import { describe, expect, it } from 'vitest';
-import { ZIELBAHN_REIHENFOLGE, type Zielbahn, type Zielschiessaufgabe, type Zielwerte, zielfuehrung, zielscheiben, zielwind } from '@drachen/kern';
 import {
-  KRUG_UMRISS, type Zustand, aufgestellt, bogenhoehe, einschlag, erzeugeSchuetze, erzeugeStand, flugpunkt, imZiel, schiesse, schritt, startZustand,
-} from '../src/minispiele/zielschiessen/logik.ts';
+  ZIELBAHN_REIHENFOLGE, type Zielbahn, type Zielschiessaufgabe, type Zielwerte, schiessstand, zielfuehrung, zielscheiben, zielwind,
+} from '@drachen/kern';
 import { schussText } from '../src/minispiele/zielschiessen/texte.ts';
 
 const gleich = (w: number): Zielwerte => ({ praezision: w, gelassenheit: w, odemKraft: w, odemReichweite: w, wendigkeit: w, ausdauer: w });
@@ -19,12 +18,12 @@ describe('Zielschießen: Bild und Wertung', () => {
   it('das Fadenkreuz zeigt beim Loslassen genau den Einschlag', () => {
     for (const bahn of ZIELBAHN_REIHENFOLGE) {
       for (let seed = 1; seed <= 10; seed++) {
-        const s = erzeugeStand(aufgabe(bahn, seed, gleich(30)), seed);
+        const s = schiessstand.erzeugeStand(aufgabe(bahn, seed, gleich(30)), seed);
         const l = s.lagen[0]!;
         for (const ladung of [0.4, 1]) {
-          const z = { ...startZustand(s), phase: 'laden' as const, ladung, x: l.x, y: l.y, t: 2 + seed * 0.3 };
-          const [kx, ky] = einschlag(s, z);
-          const schuss = schiesse(s, z);
+          const z = { ...schiessstand.startZustand(s), phase: 'laden' as const, ladung, x: l.x, y: l.y, t: 2 + seed * 0.3 };
+          const [kx, ky] = schiessstand.einschlag(s, z);
+          const schuss = schiessstand.schiesse(s, z);
           expect(schuss.x).toBeCloseTo(kx, 6);
           expect(schuss.y).toBeCloseTo(ky, 6);
         }
@@ -34,26 +33,26 @@ describe('Zielschießen: Bild und Wertung', () => {
 
   it('ein Krug zählt nur dort als getroffen, wo er gezeichnet ist (nicht neben dem Hals)', () => {
     const a = { ...aufgabe('kruege', 1, gleich(100)), wind: { staerke: 0, richtung: 1 as const, boeen: 0 } };
-    const s = erzeugeStand({ ...a, fuehrung: { ...a.fuehrung, zittern: 0, reichweite: 2 } }, 1);
+    const s = schiessstand.erzeugeStand({ ...a, fuehrung: { ...a.fuehrung, zittern: 0, reichweite: 2 } }, 1);
     const l = s.lagen[0]!;
-    const z = { ...startZustand(s), phase: 'laden' as const, ladung: 1, x: l.x + 0.6 * l.r, y: l.y - 0.7 * l.r, t: 1 };
-    expect(schiesse(s, z).art).toBe('daneben');
+    const z = { ...schiessstand.startZustand(s), phase: 'laden' as const, ladung: 1, x: l.x + 0.6 * l.r, y: l.y - 0.7 * l.r, t: 1 };
+    expect(schiessstand.schiesse(s, z).art).toBe('daneben');
   });
 
   it('Eigenschaft: der gewertete Punkt ist das Ende der gezeichneten Flugbahn, getroffen genau im gezeichneten Umriss', () => {
     const start = [200, 330] as const;
     for (const bahn of ZIELBAHN_REIHENFOLGE) {
       for (let seed = 1; seed <= 6; seed++) {
-        const s = erzeugeStand(aufgabe(bahn, seed, gleich(20 + seed * 10)), seed);
+        const s = schiessstand.erzeugeStand(aufgabe(bahn, seed, gleich(20 + seed * 10)), seed);
         const l = s.lagen[0]!;
         // Schüsse kreuz und quer über das Ziel und daneben
         for (let k = 0; k < 60; k++) {
-          const z: Zustand = { ...startZustand(s), phase: 'laden', ladung: (k % 5) / 4, x: l.x + (((k * 37) % 41) / 20 - 1) * 1.8 * l.r, y: l.y + (((k * 53) % 43) / 21 - 1) * 1.8 * l.r, t: k * 0.17 };
-          const schuss = schiesse(s, z);
-          const [ex, ey] = flugpunkt(start, [schuss.abX, schuss.abY], [schuss.x, schuss.y], bogenhoehe(s, 0), 1);
+          const z: schiessstand.Zustand = { ...schiessstand.startZustand(s), phase: 'laden', ladung: (k % 5) / 4, x: l.x + (((k * 37) % 41) / 20 - 1) * 1.8 * l.r, y: l.y + (((k * 53) % 43) / 21 - 1) * 1.8 * l.r, t: k * 0.17 };
+          const schuss = schiessstand.schiesse(s, z);
+          const [ex, ey] = schiessstand.flugpunkt(start, [schuss.abX, schuss.abY], [schuss.x, schuss.y], schiessstand.bogenhoehe(s, 0), 1);
           expect(ex).toBeCloseTo(schuss.x, 6);
           expect(ey).toBeCloseTo(schuss.y, 6);
-          expect(schuss.art === 'treffer').toBe(imZiel(bahn, (schuss.x - l.x) / l.r, (schuss.y - l.y) / l.r));
+          expect(schuss.art === 'treffer').toBe(schiessstand.imZiel(bahn, (schuss.x - l.x) / l.r, (schuss.y - l.y) / l.r));
           expect(schuss.wert > 0).toBe(schuss.art === 'treffer');
           // ein Fehlschuss nennt immer einen Grund, ein sauberer Treffer keinen
           if (schuss.art === 'daneben') expect(schuss.grund).not.toBeNull();
@@ -64,24 +63,24 @@ describe('Zielschießen: Bild und Wertung', () => {
   });
 
   it('der Krug-Umriss ist geschlossen und symmetrisch; die Mitte und der Bauch liegen im Krug', () => {
-    expect(KRUG_UMRISS.length).toBeGreaterThan(20);
-    for (const [x, y] of KRUG_UMRISS) expect(KRUG_UMRISS.some(([a, b]) => Math.abs(a + x) < 1e-9 && Math.abs(b - y) < 1e-9)).toBe(true);
-    expect(imZiel('kruege', 0, 0)).toBe(true);
-    for (let a = 0; a < 6.28; a += 0.3) expect(imZiel('kruege', 0.4 * Math.cos(a), 0.4 * Math.sin(a))).toBe(true);
-    expect(imZiel('kruege', 0.95, 0)).toBe(false);
+    expect(schiessstand.KRUG_UMRISS.length).toBeGreaterThan(20);
+    for (const [x, y] of schiessstand.KRUG_UMRISS) expect(schiessstand.KRUG_UMRISS.some(([a, b]) => Math.abs(a + x) < 1e-9 && Math.abs(b - y) < 1e-9)).toBe(true);
+    expect(schiessstand.imZiel('kruege', 0, 0)).toBe(true);
+    for (let a = 0; a < 6.28; a += 0.3) expect(schiessstand.imZiel('kruege', 0.4 * Math.cos(a), 0.4 * Math.sin(a))).toBe(true);
+    expect(schiessstand.imZiel('kruege', 0.95, 0)).toBe(false);
   });
 
   it('nie stehen zwei Ziele zugleich: Die Ziele überdecken sich nicht', () => {
     for (const bahn of ZIELBAHN_REIHENFOLGE) {
       for (let seed = 1; seed <= 5; seed++) {
-        const s = erzeugeStand(aufgabe(bahn, seed, gleich(50)), seed);
-        const schuetze = erzeugeSchuetze('mittel', s, seed);
-        let z = startZustand(s);
+        const s = schiessstand.erzeugeStand(aufgabe(bahn, seed, gleich(50)), seed);
+        const schuetze = schiessstand.erzeugeSchuetze('mittel', s, seed);
+        let z = schiessstand.startZustand(s);
         while (z.phase !== 'fertig') {
-          const stehen = aufgestellt(s, z).filter((x) => x.hoehe > 0);
+          const stehen = schiessstand.aufgestellt(s, z).filter((x) => x.hoehe > 0);
           expect(stehen.length).toBeLessThanOrEqual(1);
           if (z.phase === 'zielen' || z.phase === 'laden') expect(stehen).toEqual([{ ziel: z.ziel, hoehe: 1 }]);
-          z = schritt(s, z, schuetze(z));
+          z = schiessstand.schritt(s, z, schuetze(z));
         }
       }
     }
@@ -91,25 +90,25 @@ describe('Zielschießen: Bild und Wertung', () => {
     // Wind von links, sonst nichts: Hand auf die Mitte, der Odem treibt rechts vorbei
     const a = aufgabe('scheiben', 2, gleich(0));
     const ruhig = { ...a.fuehrung, zittern: 0, reichweite: 2, abdrift: 1 };
-    const sw = erzeugeStand({ ...a, wind: { staerke: 1, richtung: 1, boeen: 0 }, fuehrung: ruhig }, 2);
+    const sw = schiessstand.erzeugeStand({ ...a, wind: { staerke: 1, richtung: 1, boeen: 0 }, fuehrung: ruhig }, 2);
     const l = sw.lagen[0]!;
-    const wind = schiesse(sw, { ...startZustand(sw), phase: 'laden', ladung: 1, x: l.x, y: l.y, t: 1 });
+    const wind = schiessstand.schiesse(sw, { ...schiessstand.startZustand(sw), phase: 'laden', ladung: 1, x: l.x, y: l.y, t: 1 });
     expect(wind.art).toBe('daneben');
     expect(wind.grund).toBe('wind');
     expect(schussText(sw, wind).grund).toContain('weiter links');
     // Windstill, ferne Ziele, kurze Reichweite: halbe Ladung fällt zu kurz, volle trifft
     const w = aufgabe('weite', 3, gleich(0));
-    const sf = erzeugeStand({ ...w, wind: { staerke: 0, richtung: 1, boeen: 0 }, fuehrung: { ...w.fuehrung, zittern: 0, reichweite: 0.95 } }, 3);
+    const sf = schiessstand.erzeugeStand({ ...w, wind: { staerke: 0, richtung: 1, boeen: 0 }, fuehrung: { ...w.fuehrung, zittern: 0, reichweite: 0.95 } }, 3);
     const lf = sf.lagen.reduce((m, x, i) => (sf.aufgabe.ziele[i]!.entfernung > sf.aufgabe.ziele[m]!.entfernung ? i : m), 0);
-    const zf = { ...startZustand(sf), ziel: lf, phase: 'laden' as const, x: sf.lagen[lf]!.x, y: sf.lagen[lf]!.y, t: 1 };
-    const halb = schiesse(sf, { ...zf, ladung: 0 });
+    const zf = { ...schiessstand.startZustand(sf), ziel: lf, phase: 'laden' as const, x: sf.lagen[lf]!.x, y: sf.lagen[lf]!.y, t: 1 };
+    const halb = schiessstand.schiesse(sf, { ...zf, ladung: 0 });
     if (halb.art === 'daneben') expect(halb.grund).toBe('frueh');
-    expect(schiesse(sf, { ...zf, ladung: 1 }).art).toBe('treffer');
+    expect(schiessstand.schiesse(sf, { ...zf, ladung: 1 }).art).toBe('treffer');
     // Krug: voll geladen, aber am Rand → nur ein Sprung, nicht mittig
     const k = aufgabe('kruege', 1, gleich(100));
-    const sk = erzeugeStand({ ...k, wind: { staerke: 0, richtung: 1, boeen: 0 }, fuehrung: { ...k.fuehrung, zittern: 0, reichweite: 2 } }, 1);
+    const sk = schiessstand.erzeugeStand({ ...k, wind: { staerke: 0, richtung: 1, boeen: 0 }, fuehrung: { ...k.fuehrung, zittern: 0, reichweite: 2 } }, 1);
     const lk = sk.lagen[0]!;
-    const rand = schiesse(sk, { ...startZustand(sk), phase: 'laden', ladung: 1, x: lk.x, y: lk.y + 0.7 * lk.r, t: 1 });
+    const rand = schiessstand.schiesse(sk, { ...schiessstand.startZustand(sk), phase: 'laden', ladung: 1, x: lk.x, y: lk.y + 0.7 * lk.r, t: 1 });
     expect(rand.art).toBe('treffer');
     expect(rand.zersprungen).toBe(false);
     expect(rand.grund).toBe('rand');

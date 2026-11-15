@@ -11,7 +11,7 @@
   Die Punkte sind die Wertung (ADR 0021): Jeder Schuss zählt seinen Ring, die anderen Starter stehen mit ihren Punkten fest.
 -->
 <script lang="ts">
-  import type { Zielschiessaufgabe } from '@drachen/kern';
+  import { BAHN_REGEL, type Zielschiessaufgabe, schiessstand } from '@drachen/kern';
   import { mische } from '@drachen/darstellung';
   import Minispielrahmen from './Minispielrahmen.svelte';
   import ZielSpiel from './zielschiessen/ZielSpiel.svelte';
@@ -20,7 +20,6 @@
   import Info from '../lib/komponenten/Info.svelte';
   import type { MinispielProps } from './typen.ts';
   import { formatEins } from '../lib/texte.ts';
-  import { BAHN_REGEL, type Zustand, erzeugeStand, hoechstpunkte, zerspringtAb } from './zielschiessen/logik.ts';
   import { ZIEL_KULISSE } from './zielschiessen/kulisse.ts';
   import { FIGUR_RAHMEN, type Schuetzenfigur } from './zielschiessen/zeichnen.ts';
   import { fuehrungText, windText } from './zielschiessen/texte.ts';
@@ -33,7 +32,7 @@
   let { aussehen, seed, assistenz = false, onergebnis, testmodus, haltBei, wiederholbar = false, aufgabe, feld = [], drache, gestuet }: Props = $props();
 
   const kulisse = $derived(ZIEL_KULISSE[aufgabe.bahn]);
-  const stand = $derived(erzeugeStand(aufgabe, seed));
+  const stand = $derived(schiessstand.erzeugeStand(aufgabe, seed));
 
   /** Zeiten in der Bewegung `feuerspucken`: Einatmen bis 1,2 s, Flamme ab 1,4 s, voll bei etwa 1,8 s. */
   const EINATMEN = 1.2, SPUCKEN = 1.4, SPUCKEN_VOLL = 2.2, ZURUECK = 0.6;
@@ -42,7 +41,7 @@
 
   /** Stellung des Drachen in einer Phase des Spiels. */
   function alsFigur(sf: SpielFigur): Schuetzenfigur {
-    const spucken = (z: Zustand) => sf.stellung('feuerspucken', Math.min(SPUCKEN_VOLL, SPUCKEN + (z.t - z.phaseSeit) * 1.6));
+    const spucken = (z: schiessstand.Zustand) => sf.stellung('feuerspucken', Math.min(SPUCKEN_VOLL, SPUCKEN + (z.t - z.phaseSeit) * 1.6));
     return {
       breite: sf.bild.breite,
       hoehe: sf.bild.hoehe,
@@ -103,7 +102,7 @@
     <p class="klein leise" data-bahn={aufgabe.bahn}>
       {aufgabe.ziele.length} {kulisse.ziele}, je {formatEins(BAHN_REGEL[aufgabe.bahn].zeitJeZiel)} Sekunden · {windText(aufgabe.wind)}
     </p>
-    <p class="klein" data-hoechstpunkte>Höchstens {hoechstpunkte(aufgabe)} Punkte<Info von="schiesspunkte" />.</p>
+    <p class="klein" data-hoechstpunkte>Höchstens {schiessstand.hoechstpunkte(aufgabe)} Punkte<Info von="schiesspunkte" />.</p>
     <p class="klein leise">
       Dein Drache:
       {#each fuehrungText(aufgabe.fuehrung) as e, i (e.name)}{i > 0 ? ' · ' : ''}{e.name} {e.wert}{/each}
@@ -115,7 +114,7 @@
   {#snippet details(e)}
     <dl class="steckbrief">
       <dt>Treffer</dt>
-      <dd>{e.teilwerte['treffer'] ?? 0} von {e.teilwerte['ziele'] ?? 0}{#if zerspringtAb(aufgabe.bahn) !== null}{' · '}zersprungen {e.teilwerte['zersprungen'] ?? 0}{/if}</dd>
+      <dd>{e.teilwerte['treffer'] ?? 0} von {e.teilwerte['ziele'] ?? 0}{#if schiessstand.zerspringtAb(aufgabe.bahn) !== null}{' · '}zersprungen {e.teilwerte['zersprungen'] ?? 0}{/if}</dd>
       {#if (e.teilwerte['verpufft'] ?? 0) > 0}<dt>Verpufft</dt><dd>{e.teilwerte['verpufft']}</dd>{/if}
     </dl>
   {/snippet}

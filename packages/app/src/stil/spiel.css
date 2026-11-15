@@ -1067,6 +1067,13 @@ button.schild {
   border-top: 0;
 }
 
+/* Minispiel im Fenster (MinispielFenster.svelte): Der Inhalt ist mindestens so hoch wie der Körper, damit das laufende
+   Spiel die ganze Höhe füllen kann (Minispielrahmen.svelte, Spielbuehne.svelte) */
+.fenster.mit-minispiel .fenster-inhalt {
+  display: grid;
+  min-height: 100%;
+}
+
 /* Seitenweise scrollendes Buch (Paarungsbuch): Der Körper scrollt nicht, jede Seite hat ihre eigene Höhe und scrollt
    für sich (Buchseite.svelte), damit eine kurze Seite nicht von der langen gegenüber abhängt */
 .fenster.buch.seitenweise .fenster-koerper {

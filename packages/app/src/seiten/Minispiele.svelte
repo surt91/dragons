@@ -12,13 +12,12 @@
 -->
 <script lang="ts">
   import {
-    type ArtId, type Aussehen, type AttributId, ARTEN, type Rennklasse, REFERENZ_AUSSEHEN, type Zielbahn, type Zielschiessaufgabe,
+    type ArtId, type Aussehen, type AttributId, ARTEN, type Disziplin, type Rennklasse, REFERENZ_AUSSEHEN, type Zielbahn, type Zielschiessaufgabe,
     auspraegung, aussehenVon, ergebnisText, phaenotypVon, rennlauf, rennwert, stallDrachen, zielfuehrung, zielscheiben, zielwind,
   } from '@drachen/kern';
   import Seitenkopf from '../lib/komponenten/Seitenkopf.svelte';
   import Piktogramm from '../lib/komponenten/Piktogramm.svelte';
   import Ringvorfuehrung from '../minispiele/Ringvorfuehrung.svelte';
-  import { RENN_EIGENSCHAFTEN } from '../minispiele/rennen/logik.ts';
   import Rennen from '../minispiele/Rennen.svelte';
   import Zielschiessen from '../minispiele/Zielschiessen.svelte';
   import { spiel as spielstand } from '../lib/spiel.svelte.ts';
@@ -32,14 +31,18 @@
 
   let { abfrage }: Props = $props();
 
-  /** Welches Minispiel mit welcher Klasse bzw. Zielbahn. */
-  type Spielart = { readonly disziplin: 'schau' } | { readonly disziplin: 'rennen'; readonly rennklasse: Rennklasse }
-    | { readonly disziplin: 'zielschiessen'; readonly bahn: Zielbahn };
+  /**
+   * Welches Minispiel mit welcher Klasse bzw. Zielbahn: je Disziplin, was sie zusätzlich wählt. Die Tabelle ist über
+   * `Disziplin` vollständig, eine neue Disziplin meldet hier und in der Auswahl unten einen Typfehler.
+   */
+  type JeDisziplin<T extends Record<Disziplin, object>> = T;
+  type SpielartZusatz = JeDisziplin<{ schau: object; rennen: { readonly rennklasse: Rennklasse }; zielschiessen: { readonly bahn: Zielbahn } }>;
+  type Spielart = { [D in Disziplin]: { readonly disziplin: D } & SpielartZusatz[D] }[Disziplin];
   const ZIEL_REGLER: readonly AttributId[] = ['praezision', 'gelassenheit', 'odemKraft', 'odemReichweite', 'wendigkeit', 'ausdauer'];
   const SPIELE = {
     schau: { name: 'Ringvorführung (Schau)', art: { disziplin: 'schau' }, regler: ['gelassenheit', 'mut'] },
-    rennen: { name: 'Flugrennen', art: { disziplin: 'rennen', rennklasse: 'flug' }, regler: RENN_EIGENSCHAFTEN.flug },
-    bodenrennen: { name: 'Bodenrennen', art: { disziplin: 'rennen', rennklasse: 'boden' }, regler: RENN_EIGENSCHAFTEN.boden },
+    rennen: { name: 'Flugrennen', art: { disziplin: 'rennen', rennklasse: 'flug' }, regler: rennlauf.RENN_EIGENSCHAFTEN.flug },
+    bodenrennen: { name: 'Bodenrennen', art: { disziplin: 'rennen', rennklasse: 'boden' }, regler: rennlauf.RENN_EIGENSCHAFTEN.boden },
     scheiben: { name: 'Zielschießen: Scheiben', art: { disziplin: 'zielschiessen', bahn: 'scheiben' }, regler: ZIEL_REGLER },
     weite: { name: 'Zielschießen: Weitziele', art: { disziplin: 'zielschiessen', bahn: 'weite' }, regler: ZIEL_REGLER },
     kruege: { name: 'Zielschießen: Tonkrüge', art: { disziplin: 'zielschiessen', bahn: 'kruege' }, regler: ZIEL_REGLER },

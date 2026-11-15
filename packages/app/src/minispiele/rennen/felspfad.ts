@@ -3,7 +3,7 @@
  * des Flugrennens (Canvas 2D, prozedural, keine Bilder). Oben im Bild ist hangauf. Ferne Grate mit Parallaxe, der Hang
  * mit Felsbändern und Geröll, Felstore aus aufgeschichteten Brocken, Sonnensteine als warme Platten.
  */
-import { RENNEN, type Strecke } from './logik.ts';
+import { RENNLAUF, rennlauf } from '@drachen/kern';
 
 /** Ausschnitt, den die Kulisse braucht (logische Pixel 960 × 540, Welt → Bild mit `s`). */
 export interface FelsBild {
@@ -50,7 +50,7 @@ export function felsLandschaft(ctx: CanvasRenderingContext2D, b: FelsBild, kamer
   }
 
   // der Hang: oben die Kante knapp über der Rennbahn, nach unten dunkler
-  const oben = RENNEN.decke * b.s - 14;
+  const oben = RENNLAUF.decke * b.s - 14;
   const hang = ctx.createLinearGradient(0, oben, 0, hoehe);
   hang.addColorStop(0, '#cbb894');
   hang.addColorStop(0.5, '#b49c76');
@@ -111,7 +111,7 @@ function stein(ctx: CanvasRenderingContext2D, x: number, y: number, r: number, f
 }
 
 /** Sonnensteine (statt Thermik): warme, flache Platten; Sonnenzeichen statt nur Farbe. */
-export function sonnensteine(ctx: CanvasRenderingContext2D, b: FelsBild, strecke: Strecke, kameraX: number, name: string): void {
+export function sonnensteine(ctx: CanvasRenderingContext2D, b: FelsBild, strecke: rennlauf.Strecke, kameraX: number, name: string): void {
   const s = b.s;
   for (const t of strecke.thermiken) {
     const x0 = (t.x0 - kameraX) * s;

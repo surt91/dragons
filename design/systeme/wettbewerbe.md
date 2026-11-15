@@ -153,6 +153,7 @@ Entschieden in [ADR 0011](../entscheidungen/0011-zucht-mit-ertrag.md). Der Rasse
   - Die Felder bestehen aus Lindwürmern von Gastgestüten aus dem Felsengrund, denn kein Rivale züchtet Lindwürmer; das gilt auch für die Artklasse Lindwurm. Die Gäste stehen nicht in der Jahreswertung. Ihre Stärke folgt aus der Liga wie im Flugrennen.
   - Das Bodenrennen zählt wie das Rennen der Liga: Preisgeld, Pokale, Meistertitel, Ruf. In der Jahreswertung zählt je Festtag der bessere Platz aus beiden Rennklassen.
   - Je Rennklasse gibt es eigene Techniken.
+  - **Minispiel am Boden:** dieselbe Spielmechanik wie im Flugrennen, nur Kulisse und Benennung wechseln (`RENN_KULISSE` in `packages/app/src/minispiele/rennen/kulisse.ts`). Der Drache kriecht bzw. läuft einen Geröllhang entlang (oben ist hangauf), durch Felstore; Sonnensteine füllen die Ausdauer wie die Thermik, heben aber nicht; die Spur des Schrittmachers ersetzt den Windschatten, der Schnellstoß den Sprint. Am Boden tragen Stärke das Tempo und Panzerung die Ausdauer mit.
 
 ### Zielschießen
 

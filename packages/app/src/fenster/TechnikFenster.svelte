@@ -5,7 +5,7 @@
 -->
 <script lang="ts">
   import {
-    DISZIPLIN_NAMEN, RENNKLASSEN, RENNKLASSE_REIHENFOLGE, TECHNIK, TECHNIKEN, type TechnikInfo, besondereTage, pruefeVergessen, technikInfo,
+    DISZIPLIN_NAMEN, RENNKLASSEN, RENNKLASSE_REIHENFOLGE, TECHNIK, type TechnikInfo, besondereTage, pruefeVergessen, technikInfo,
     uebeTechnik, vergesseTechnik,
   } from '@drachen/kern';
   import Fenster from './Fenster.svelte';
@@ -33,14 +33,13 @@
    * Disziplin, damit keine verloren geht. Gesperrte zeigen den Grund des Kerns (`pruefeTechnik`).
    */
   const gruppen = $derived.by(() => {
-    const klasse = (t: TechnikInfo) => TECHNIKEN[t.id]?.anwendung.rennklasse;
     const jeKlasse = RENNKLASSE_REIHENFOLGE.map((k) => ({
       schluessel: k as string, titel: RENNKLASSEN[k].name, zeichen: 'wind' as const, info: RENN_KULISSE[k].technikInfo,
-      techniken: liste.filter((t) => t.disziplin === 'rennen' && klasse(t) === k),
+      techniken: liste.filter((t) => t.disziplin === 'rennen' && t.rennklasse === k),
     }));
     const jeDisziplin = (['rennen', 'schau'] as const).map((dz) => ({
       schluessel: dz as string, titel: DISZIPLIN_NAMEN[dz], zeichen: dz === 'rennen' ? ('wind' as const) : ('pokal' as const), info: null,
-      techniken: liste.filter((t) => t.disziplin === dz && (dz !== 'rennen' || klasse(t) === undefined)),
+      techniken: liste.filter((t) => t.disziplin === dz && (dz !== 'rennen' || t.rennklasse === null)),
     }));
     return [...jeKlasse, ...jeDisziplin].filter((g) => g.techniken.length > 0);
   });

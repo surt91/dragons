@@ -18,7 +18,7 @@ import { DISZIPLIN, DISZIPLIN_NAMEN, RENNKLASSEN } from './daten/wettbewerb.ts';
 import { EIGENHEITEN_AB_WOCHE } from './erzeugung.ts';
 import {
   type BesondererTagArt, type Brief, type Disziplin, type Drache, type GenutzterTag, type Jahreszeit, LEISTUNGSATTRIBUTE,
-  type Leistungsattribut, type Spielstand, Spielfehler,
+  type Leistungsattribut, type Rennklasse, type Spielstand, Spielfehler,
 } from './typen.ts';
 
 /** Zahl für Texte: eine Nachkommastelle mit Komma, ohne „,0“. */
@@ -249,6 +249,8 @@ export interface TechnikInfo {
   readonly id: string;
   readonly name: string;
   readonly disziplin: Disziplin;
+  /** Nur in dieser Rennklasse (Renntechniken), sonst `null`. */
+  readonly rennklasse: Rennklasse | null;
   readonly anwendungText: string;
   readonly beschreibung: string;
   /** Geübte Tage (0 bis `tage`). */
@@ -292,7 +294,8 @@ export function technikInfo(stand: Spielstand, drachenId: string): TechnikInfo[]
   return Object.values(TECHNIKEN).map((def) => {
     const fortschritt = Math.min(TECHNIK.tage, d?.techniken?.[def.id] ?? 0);
     return {
-      id: def.id, name: def.name, disziplin: def.anwendung.disziplin, anwendungText: def.anwendungText, beschreibung: def.beschreibung,
+      id: def.id, name: def.name, disziplin: def.anwendung.disziplin, rennklasse: def.anwendung.rennklasse ?? null,
+      anwendungText: def.anwendungText, beschreibung: def.beschreibung,
       fortschritt, tage: TECHNIK.tage, gelernt: fortschritt >= TECHNIK.tage, aktiv: fortschritt > 0, grund: pruefeTechnik(stand, drachenId, def.id),
     };
   });

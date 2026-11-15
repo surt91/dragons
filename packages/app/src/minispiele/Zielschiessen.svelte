@@ -117,7 +117,7 @@
   {#snippet details(e)}
     <dl class="steckbrief">
       <dt>Treffer</dt>
-      <dd>{e.teilwerte['treffer'] ?? 0} von {e.teilwerte['ziele'] ?? 0}{#if BAHN_REGEL[aufgabe.bahn].wertung === 'krug'} · zersprungen {e.teilwerte['zersprungen'] ?? 0}{/if}</dd>
+      <dd>{e.teilwerte['treffer'] ?? 0} von {e.teilwerte['ziele'] ?? 0}{#if BAHN_REGEL[aufgabe.bahn].wertung === 'krug'}{' · '}zersprungen {e.teilwerte['zersprungen'] ?? 0}{/if}</dd>
       <dt>Punkte</dt>
       <dd>{formatEins(e.teilwerte['punkte'] ?? 0)} · Bezug: sauber {formatEins(e.teilwerte['sauber'] ?? 0)} (p = {formatP(P_SAUBER)}), bestmöglich {formatEins(e.teilwerte['ideal'] ?? 0)} (p = 1)</dd>
       {#if (e.teilwerte['verpufft'] ?? 0) > 0}<dt>Verpufft</dt><dd>{e.teilwerte['verpufft']}</dd>{/if}

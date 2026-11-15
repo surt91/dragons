@@ -125,7 +125,7 @@
 
       <figure class="korridor">
         <figcaption class="leise klein">Lage im Korridor<Info von="korridor" /></figcaption>
-        <div class="leiste" aria-hidden="true">
+        <div class="korridorleiste" aria-hidden="true">
           <span class="marker" style:left={markerLinks}></span>
         </div>
         <div class="enden klein leise" aria-hidden="true">
@@ -201,14 +201,14 @@
     display: grid;
     gap: var(--a2);
   }
-  .leiste {
+  .korridorleiste {
     position: relative;
     height: 1.1rem;
     border-radius: 999px;
     border: 1px solid rgb(90 62 30 / 0.45);
     background: linear-gradient(90deg, #e9d3a8, #f3e6c8 50%, #e9d3a8);
   }
-  .leiste::before {
+  .korridorleiste::before {
     /* Basiswert in der Mitte */
     content: '';
     position: absolute;

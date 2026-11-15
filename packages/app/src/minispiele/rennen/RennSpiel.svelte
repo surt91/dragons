@@ -238,8 +238,8 @@
 >
   <div class="anzeigen">
     <div class="energie">
-      <span class="beschriftung"><Piktogramm name="blitz" /> Ausdauer</span>
-      <span class="leiste" class:niedrig={anzeige.energie < 0.2}>
+      <span class="anzeigename"><Piktogramm name="blitz" /> Ausdauer</span>
+      <span class="energiebalken" class:niedrig={anzeige.energie < 0.2}>
         <span class="fuellung" style:width={breite(anzeige.energie)}></span>
       </span>
       <span class="ziffern wert">{prozent(anzeige.energie)}</span>
@@ -339,12 +339,12 @@
     flex: 1 1 16rem;
     font-weight: 650;
   }
-  .beschriftung {
+  .anzeigename {
     display: inline-flex;
     gap: 0.3em;
     align-items: center;
   }
-  .leiste {
+  .energiebalken {
     position: relative;
     flex: 1;
     height: 1rem;
@@ -359,7 +359,7 @@
     background: linear-gradient(90deg, var(--gold), var(--glut));
     transition: width 0.1s linear;
   }
-  .leiste.niedrig {
+  .energiebalken.niedrig {
     border-color: var(--fehler);
     border-width: 2px;
   }

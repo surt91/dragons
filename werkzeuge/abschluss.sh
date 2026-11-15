@@ -91,7 +91,7 @@ else
   # Caches von Fontconfig und Mesa bleiben im Arbeitsordner (dort nur unter /tmp/drachen schreiben).
   rc=0
   ssh -q -o BatchMode=yes -tt "$host" "cd '$ziel' && XDG_CACHE_HOME='$ziel/.cache' XDG_CONFIG_HOME='$ziel/.config' GRAFIK=gpu \
-    nice -n 10 bash packages/app/werkzeuge/abschluss-lauf.sh '$ergebnis' ${parallel[*]} ${schritte[*]}" | tr -d '\r' || rc=$?
+    nice -n 10 bash packages/app/werkzeuge/abschluss-lauf.sh '$ergebnis' ${parallel[*]} ${schritte[*]}" | sed -u 's/\r$//' || rc=$?
 
   # Bilder und Berichte zurückholen (Profile, Build und Zwischendateien bleiben dort)
   ergebnis_lokal=/tmp/dg-abschluss/ergebnis

@@ -83,7 +83,7 @@ const FENSTER = [
   ['35-feinmechaniker', '?demo=zucht#/stadt?fenster=geraetehaendler'],
   ['36-anschlagbrett', '?demo=ausgebaut#/stadt?fenster=anschlagbrett'],
   // Testmodus und Halt stehen hinter dem Hash (die Fensterschicht liest nur dort); vorn wirkten sie nicht
-  ['37-minispiel', '?demo=ausgebaut#/stadt?fenster=minispiel:erster&test=gut&halt=4'],
+  ['37-minispiel', '?demo=ausgebaut#/stadt?fenster=minispiel:erster&test=gut&halt=4', [1600, 900], { warten: 7000 }],
   ['38-ergebnis', '?demo=ausgebaut#/kontor?fenster=ergebnis:letzter'],
   ['39-post', '?demo=ausgebaut#/kontor?fenster=post'],
   ['40-brief-bericht', '?demo=schlupf#/kontor?fenster=brief:zeitraum'],
@@ -465,12 +465,40 @@ if (nur) {
     bericht = {};
   }
 }
+/**
+ * Wartet, bis die Seite für ein Foto steht: Schriften und Bilder geladen, keine Drachenbilder mehr in Arbeit, alle
+ * Hotspots der Bühne bereit (`data-bereit`) und die Lage (Höhe der Seite und des Fensters, Zahl der Elemente) über
+ * zwei Prüfungen gleich – statt fester Pausen. Liefert, ob das innerhalb von `maxMs` gelang.
+ */
+async function bereitFuerFoto(maxMs = 20000) {
+  const ende = Date.now() + maxMs;
+  let vorher = null;
+  let gleich = 0;
+  while (Date.now() < ende) {
+    await b.ruhe();
+    const z = await b.auswerten(`(() => {
+      const f = document.querySelector('[data-fensterschicht]');
+      return {
+        fertig: document.fonts.status === 'loaded' && [...document.images].every((i) => i.complete)
+          && !document.querySelector('.drachenbild .platzhalter, [aria-busy=true]')
+          && (document.querySelector('[data-bereit]')?.dataset.bereit ?? 'ja') === 'ja',
+        zeichen: [document.documentElement.scrollHeight, f?.getBoundingClientRect().height ?? 0, f?.querySelectorAll('*').length ?? 0, f?.textContent.length ?? 0].join(':'),
+      };
+    })()`);
+    if (z.fertig && z.zeichen === vorher) {
+      if (++gleich >= 2) return true;
+    } else gleich = 0;
+    vorher = z.zeichen;
+  }
+  return false;
+}
+
 let n = 0;
 for (const [name, adresse, groesse = [1600, 900], optionen = {}] of FENSTER) {
   if (nur && !nur.some((x) => name.includes(x))) continue;
   await b.sende('Emulation.setDeviceMetricsOverride', { width: groesse[0], height: groesse[1], deviceScaleFactor: 1, mobile: false });
   const [suche, hash] = adresse.split('#');
-  await b.gehe(`http://127.0.0.1:${port}/${suche}&lauf=${++n}#${hash}`, 3500);
+  await b.gehe(`http://127.0.0.1:${port}/${suche}&lauf=${++n}#${hash}`, 0);
   await b.auswerten(`document.fonts.ready.then(() => true)`);
   // warten, bis alle Drachenbilder gezeichnet sind (SwiftShader ist langsam); auffällig lange ist ein Befund
   const malStart = Date.now();
@@ -482,46 +510,47 @@ for (const [name, adresse, groesse = [1600, 900], optionen = {}] of FENSTER) {
   }
   const malDauer = (Date.now() - malStart) / 1000;
   if (offeneBilder || malDauer > 20) console.log(`   Befund: ${offeneBilder} Drachenbilder ungezeichnet nach ${malDauer.toFixed(0)} s`);
-  await warte(400);
+  if (!(await bereitFuerFoto())) console.log(`   (${name}: Seite nach 20 s nicht ruhig)`);
   const eintrag = {};
   for (const gross of mitGross && optionen.gross !== false ? [false, true] : [false]) {
     await b.auswerten(`document.documentElement.dataset.schrift = '${gross ? 'gross' : 'normal'}'`);
-    // Große Schrift: Bücher wie das Zuchtbuch bauen ihre Seiten neu auf; 700 ms reichten für das Foto nicht (leere
-    // Seiten im Bild, obwohl die Prüfung den Text schon fand). Warten auf Schriften und zwei gezeichnete Bilder.
-    await warte(gross ? 1500 : 150);
-    await b.auswerten(`document.fonts.ready.then(() => new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(() => ok(true)))))`);
+    // Große Schrift: Bücher wie das Zuchtbuch bauen ihre Seiten neu auf (früher fehlten nach 700 ms Seiten im Bild);
+    // gewartet wird, bis Schriften, Bilder und die Lage stehen
+    await b.auswerten(`document.fonts.ready.then(() => true)`);
+    if (gross) await bereitFuerFoto();
+    else await b.ruhe();
     // Minispiele laufen in Echtzeit: bis zum Halt (`halt=<s>` nach dem Countdown) warten
     if (optionen.warten) await warte(optionen.warten);
     if (optionen.aufklappen) {
       // eingeklappte Abschnitte öffnen (z. B. die Rangliste eines Ergebnisses)
       await b.auswerten(`document.querySelectorAll(${JSON.stringify(optionen.aufklappen)}).forEach((d) => { d.open = true; })`);
-      await warte(300);
+      await b.ruhe();
     }
     if (optionen.waehle) {
       // eine Auswahl setzen, als hätte der Spieler sie getroffen (z. B. den Drachen am Plakat)
       const [sel, wert] = optionen.waehle;
       const ok = await b.auswerten(`(() => { const e = document.querySelector(${JSON.stringify(sel)}); if (!e || ![...e.options].some((o) => o.value === ${JSON.stringify(wert)})) return false; e.value = ${JSON.stringify(wert)}; e.dispatchEvent(new Event('change', { bubbles: true })); return true; })()`);
       if (!ok) throw new Error(`${name}: Auswahl ${sel} = ${wert} nicht gefunden (Vorführstand geändert?)`);
-      await warte(300);
+      await b.ruhe();
     }
     if (optionen.zeige) {
       // eine Stelle weiter unten im Fenster in den Blick rollen (z. B. eine Zeile mit Info-Zeichen)
       const da = await b.auswerten(`(() => { const e = document.querySelector(${JSON.stringify(optionen.zeige)}); e?.scrollIntoView({ block: 'center' }); return !!e; })()`);
       if (!da) throw new Error(`${name}: ${optionen.zeige} nicht gefunden (Vorführstand geändert?)`);
-      await warte(300);
+      await b.ruhe();
     }
     if (optionen.fokus) {
       // zeigen (Maus darüber) und fokussieren: Zettel mit dem Namen und Statuszeile
       const r = await b.auswerten(`(() => { const e = document.querySelector(${JSON.stringify(optionen.fokus)}); e?.focus({ focusVisible: true }); const q = e?.getBoundingClientRect(); return q ? [q.left + q.width / 2, q.top + q.height / 2] : null; })()`);
       if (r) await b.sende('Input.dispatchMouseEvent', { type: 'mouseMoved', x: r[0], y: r[1] });
-      await warte(300);
+      await b.ruhe();
     }
     const datei = `${name}${gross ? '-gross' : ''}`;
     await b.foto(join(ziel, `${datei}.jpg`));
     const p = await b.auswerten(PRUEFEN);
     if (mitKontrast) {
       await b.auswerten(OHNE_TEXT);
-      await warte(120);
+      await b.ruhe();
       await b.foto(join(roh, `${datei}-grund.png`));
       await b.auswerten(MIT_TEXT);
     }

@@ -169,6 +169,3 @@ export const TAG_TEXTE = {
   },
   technik: { titel: '{name} übt: {technik}' },
 } as const;
-
-/** Anzeigenamen der Disziplinen in Zuwendungstexten („Training Rennen“, „Erfahrung Schau“). */
-export const DISZIPLIN_NAMEN: Readonly<Record<Disziplin, string>> = { schau: 'Schau', rennen: 'Rennen' };

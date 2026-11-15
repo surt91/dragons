@@ -38,6 +38,7 @@ Ereignisarten (`EreignisArt`): `besondererTag` (nur im Zeitraum), `schlupf`, `ta
 
 - **Speicherform:** Die Hülle `{ format, version, genschema, stand }` trägt das Genschema (Locus-IDs je Autosom und Z); im Stand steht jedes Genom als eine Textzeile (`speicherform.ts`). Gelesen wird nach dem Schema der Datei, nicht nach dem heutigen Katalog. `deserialisiere(serialisiere(stand))` ergibt denselben Stand. Hilfen: `genschema()`, `kompaktesGenom(genom, schema)`, `leseKompaktesGenom(zeile, schema)`.
 - **Migrationen** (`speichern.ts`, `MIGRATIONEN[v]` bringt Version `v` auf `v + 1`) arbeiten auf rohem JSON mit eigenen, eingefrorenen Konstanten und rufen keinen heutigen Fachcode auf. Was ein Schritt tut, steht an der Funktion. Stände unter `AELTESTE_LADBARE_VERSION` werden mit `Spielfehler.code === 'veralteterSpielstand'` abgelehnt – die App bietet dann ein neues Spiel an.
+- **Aufzählungen wachsen ohne Migration:** Felder je Disziplin (`Drache.erfahrung`) füllt das Laden nach der Migration auf (`ergaenzeAufzaehlungen`, fehlende Disziplin = 0). Eine neue Disziplin braucht deshalb keinen Versionssprung; ein Test entfernt im eingefrorenen Stand eine Disziplin und prüft das Auffüllen.
 - **Eingefrorene Stände:** Zu jeder ladbaren Version liegt eine echte Datei unter `test/spiel/staende/` (Herkunft in der README dort). Sie wird geladen und weitergespielt; ein Test verlangt eine Datei für jede Version bis `SPIELSTAND_VERSION`.
 - Optionale Felder, die ohne Daten auskommen (z. B. `wettbewerb.ausgestellt`, `Brief.ton`, `Drache.ausRitual`), brauchen keine neue Version.
 
@@ -120,7 +121,7 @@ Jedes Gebäude (`stall`, `bruthaus`, `labor`, `kontor`, `sonnenwiese`) hat sicht
 - `art` (Art, benannter Hybrid wie „Kriechwyvern“ oder „Mischling“, `artBezeichnung`) und `mischung` („Wyvern × Lindwurm“, `artMischung`, `null` bei einer Art); ebenso in Händlerangebot, Deckkatalog, Ei und Zuchtbuch. Hybridnamen: `HYBRIDE`, `hybridVon`
 - `lebensabschnitt`, `alterJahre`, `zuchtreif`, `legepauseBis` (Weibchen: erste Woche, in der sie wieder legen kann)
 - `bindung: { wert, stufe, name, naechsteStufeAb }`, `stimmung: { stufe, name }` – für Pose und Symbole im Stall
-- `erfahrung: { schau, rennen }` (0–100)
+- `erfahrung`: je Disziplin 0–100 (`Record<Disziplin, number>`)
 - `eigenheiten: { bekannt: [{ id, name, beschreibung, wirkung }], unbekannt, festgelegt }` – nur Aufgedecktes; `festgelegt: false` vor dem Halbstarken
 - `vorlieben: { lieblingsfutter, abneigung, beschaeftigung, unbekannt }` – `null` = noch unbekannt
 - `lebensbuch: LebensbuchEintrag[]` (`{ woche, art, text, bezug? }`), `pokale` (Plätze 1–3 für die Boxtür)
@@ -380,7 +381,9 @@ Intermediäre Zuchtziele sind bei Mischerbigen halb sichtbar, rezessive nur rein
 
 ## Wettbewerbe (ADR 0002, 0011, 0013, 0014)
 
-Stellwerte: `daten/wettbewerb.ts`.
+Stellwerte: `daten/wettbewerb.ts`. Der Code ist dreigeteilt: `wettbewerb-wertung.ts` (Basiswert, Korridor, p des Personals, Gegnerfeld), `wettbewerb.ts` (Ablauf: Nennung, Führung, Auswertung, Ruf, Archiv) und `wettbewerb-anzeige.ts` (Startaussicht, Anschlagbrett, Pokale, Ranglisten).
+
+**Disziplinen** (`DISZIPLINEN`, Typ `Disziplin`): Was je Disziplin verschieden ist, steht in vollständigen Tabellen – `DISZIPLIN` (Genus für die Texte, Berufsbezeichnung des Coaches, Eigenheit mit Wirkung auf die Korridor-Obergrenze, ob die Schauvorbereitung wirkt), `DISZIPLIN_NAMEN`, `KORRIDOR`, `NPC_NIVEAU_GRENZEN`, die Namen der Veranstaltungen in `LIGEN`, das Niveau der NPCs in `NPC_FELD`, `TRAINING` – oder in einem `switch` mit `never`-Prüfung (Basiswert, Art und Grundwert der NPCs, Veranstaltungen eines Festtags). Eine neue Disziplin meldet sich so an jeder Stelle mit einem Typfehler.
 
 ### Saisonkalender: Festtage und Ligen
 

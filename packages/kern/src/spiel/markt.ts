@@ -12,7 +12,7 @@ import { MARKT, RUF } from './daten/wirtschaft.ts';
 import { mitLebensbuch } from './drachenleben.ts';
 import { erzeugeWildDrache } from './erzeugung.ts';
 import {
-  artBezeichnung, artMischung, auspraegung, aussehenVon, eigenerDrache, festerZufall, freieBoxen, hauptart, idNummer, kalender, lebensphase,
+  artBezeichnung, artMischung, auspraegung, aussehenVon, eigenerDrache, erfahrungsSumme, festerZufall, freieBoxen, hauptart, idNummer, kalender, lebensphase,
   gibZuwendungFrei, mitDrache, phaenotypVon, zufallsname, zufallsstrom,
 } from './grundlagen.ts';
 import { SELTENE_ARTEN, type SpielArt, VERBREITETE_ARTEN } from './daten/arten.ts';
@@ -20,7 +20,7 @@ import { standardtreue } from './standard.ts';
 import { erloesFaktor } from './zucht.ts';
 import { zuchtRuf } from './wettbewerb.ts';
 import {
-  type Angebot, type Drache, type Lebensphase, type Spielstand, Spielfehler, type Zertifikat,
+  type Angebot, DISZIPLINEN, type Drache, type Lebensphase, type Spielstand, Spielfehler, type Zertifikat,
 } from './typen.ts';
 
 /** Loci, für die Züchter „reinerbig“-Zertifikate ausstellen. */
@@ -40,7 +40,7 @@ export function marktwert(d: Drache, woche: number, ph: Phaenotyp = phaenotypVon
   const phase: Lebensphase = lebensphase(d, woche, ph);
   const titel = 1 + Math.min(MARKT.maxTitelBonus, MARKT.jeTitel * d.titel.length);
   const krank = ph.erkrankungen.length > 0 ? MARKT.krankFaktor : 1;
-  const erfahrung = 1 + (MARKT.erfahrungsBonus * (d.erfahrung.schau + d.erfahrung.rennen)) / 200;
+  const erfahrung = 1 + (MARKT.erfahrungsBonus * erfahrungsSumme(d)) / (100 * DISZIPLINEN.length);
   return grund * (MARKT.qualitaetSockel + qualitaet(d, woche, ph)) * MARKT.phase[phase] * (1 + ph.potenzial.seltenheit / 100) * titel * krank * erfahrung;
 }
 

@@ -10,8 +10,8 @@ export {
   KORRIDOR, ERGEBNIS_RAUSCHEN, ERGEBNIS_ARCHIV, NENNUNGSLIMIT, SELBST_GEFUEHRT_JE_FESTTAG, TEILNEHMER, ASSISTENZ_P, STRECKENPROFILE, SCHAU,
   RENNEN, LIGEN, LIGA_REIHENFOLGE, FESTTAGE, ARTKLASSEN, MEISTERSCHAFT, TROPHAEEN, JAHRESWERTUNG, NPC_ARTWERTE, NPC_FELD,
   NPC_OFFENE_KLASSE, NPC_SCHAU_HALTUNG, NPC_TAGESFORM, AUSSICHT_STUFEN, RIVALEN, RIVALEN_GESTUETE, RIVALE_SCHWERPUNKT, GAST_GESTUETE,
-  RENNKLASSEN, RENNKLASSE_REIHENFOLGE, NPC_NIVEAU_GRENZEN,
-  type NpcArtwerte, type NpcFeldDef, type Rennwerte, type Renngewichte, type RennklasseDef, type LigaDef, type FesttagDef, type RivaleDef,
+  RENNKLASSEN, RENNKLASSE_REIHENFOLGE, NPC_NIVEAU_GRENZEN, DISZIPLIN, DISZIPLIN_NAMEN,
+  type DisziplinDef, type Genus, type NpcStaerke, type NpcArtwerte, type NpcFeldDef, type Rennwerte, type Renngewichte, type RennklasseDef, type LigaDef, type FesttagDef, type RivaleDef,
 } from './daten/wettbewerb.ts';
 export {
   STANDARD_MERKMALE, STANDARD_REIHENFOLGE, IDEALSTANDARD, DURCHSCHNITTSSTANDARD, STANDARD_ERFUELLT, STANDARD_NAH,
@@ -27,7 +27,7 @@ export {
 } from './daten/drachenleben.ts';
 export { EI_SCHALE, EI_MUSTER, EI_FORM, EI_ZEICHNUNG } from './daten/eier.ts';
 export {
-  BESONDERE_TAGE, TECHNIKEN, TECHNIK, SCHAUVORBEREITUNG, BRUTPFLEGE_TAG, TAG_TEXTE, DISZIPLIN_NAMEN, type TechnikDef, type TechnikAnwendung,
+  BESONDERE_TAGE, TECHNIKEN, TECHNIK, SCHAUVORBEREITUNG, BRUTPFLEGE_TAG, TAG_TEXTE, type TechnikDef, type TechnikAnwendung,
 } from './daten/zuwendung.ts';
 export {
   AUSFLUGSZIELE, AUSFLUG_SZENEN, AUSFLUG, WESEN_ZUEGE, type AusflugszielId, type AusflugszielDef, type AusflugSzeneDef,
@@ -123,16 +123,20 @@ export {
   type StandardEintrag, type Standardvergleich, type MerkmalVergleich, type Erbgang,
 } from './standard.ts';
 export {
-  basiswert, schauwert, schauIdealwert, korridor, korridorFuer, korridorEinfluesse, gegnerfeld, besterCoach, coachP,
-  erwartungP, pruefeStart, bereiteStartVor, startvorbereitung, werteStartAus, pokale, rennwert, startaussicht,
-  gestundeteGebuehr, nennungen, pruefeSelbstFuehren, pruefeFuehrung, setzeFuehrung, startzahlenSichtbar, anschlagbrett,
-  festtagNennbar, offenerSelbstStart, festtagErledigt, ligaRuf, rufDeckelText, RUF_JE_FESTTAG_TEXT, veranstaltungFuer, klassenGrund, rennart, rennGewichte, zuchtRuf, zuchtRufDeckel, zuchtRufText,
-  letzteBegegnung, begegnungsSchluessel, begegnungsText, meistertitel, CHAMPION_SIEGE, EINSCHAETZUNG_NAMEN,
-  archivierteRangliste, archiviereErgebnisse, archiviereWettbewerb, ranglistenZeilen, type RanglistenZeile,
-  type Basiswert, type Startvorbereitung, type KorridorEinfluss, type Pokal, type Startaussicht, type Aussichtsstufe,
-  type Einschaetzung, type AussichtZahlen, type GegnerAnzeige, type Nennung, type Nennungen, type NennungsOptionen,
-  type PersonalFuehrung, type Anschlagbrett, type AnschlagEintrag,
+  basiswert, schauwert, schauIdealwert, korridor, korridorFuer, korridorEinfluesse, gegnerfeld, coachP, erwartungP, rennwert,
+  rennart, rennGewichte, type Basiswert, type KorridorEinfluss,
+} from './wettbewerb-wertung.ts';
+export {
+  besterCoach, pruefeStart, bereiteStartVor, startvorbereitung, werteStartAus, gestundeteGebuehr, nennungen, pruefeSelbstFuehren,
+  pruefeFuehrung, setzeFuehrung, startzahlenSichtbar, festtagNennbar, offenerSelbstStart, festtagErledigt, ligaRuf, rufDeckelText,
+  RUF_JE_FESTTAG_TEXT, veranstaltungFuer, klassenGrund, zuchtRuf, zuchtRufDeckel, zuchtRufText, letzteBegegnung, begegnungsSchluessel,
+  begegnungsText, meistertitel, CHAMPION_SIEGE, archivierteRangliste, archiviereErgebnisse, archiviereWettbewerb,
+  type Startvorbereitung, type GegnerAnzeige, type Nennung, type Nennungen, type NennungsOptionen, type PersonalFuehrung,
 } from './wettbewerb.ts';
+export {
+  startaussicht, anschlagbrett, pokale, ranglistenZeilen, EINSCHAETZUNG_NAMEN, type RanglistenZeile, type Pokal, type Startaussicht,
+  type Aussichtsstufe, type Einschaetzung, type AussichtZahlen, type Anschlagbrett, type AnschlagEintrag,
+} from './wettbewerb-anzeige.ts';
 export {
   trophaeen, ausgestellteTrophaeen, trophaeenGewaehlt, pruefeTrophaeenAuswahl, stelleTrophaeenAus, type Trophaee, type TrophaeenArt,
 } from './trophaeen.ts';

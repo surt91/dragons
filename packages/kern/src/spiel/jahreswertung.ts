@@ -8,12 +8,13 @@
  * Die Wertung wird aus dem Kalender berechnet: Die NPC-Ergebnisse sind fest je Spiel und Veranstaltung
  * (`gegnerfeld`), die eigenen stehen in `stand.wettbewerb.ergebnisse`. Gewertet sind Festtage vergangener Wochen.
  */
-import { JAHRESWERTUNG, LIGA_REIHENFOLGE, LIGEN, RIVALEN_GESTUETE } from './daten/wettbewerb.ts';
+import { ARTIKEL, DISZIPLIN, DISZIPLIN_NAMEN, JAHRESWERTUNG, LIGA_REIHENFOLGE, LIGEN, RIVALEN_GESTUETE } from './daten/wettbewerb.ts';
 import { type Veranstaltung, festtageImJahr, ligaImDativ } from './festtage.ts';
 import { kalender } from './grundlagen.ts';
 import { ABSENDER, AMTLICHER_GRUSS, briefschluss, schreibeBrief } from './post.ts';
-import type { Disziplin, Ehrung, Ereignis, Liga, Platzierung, Spielstand } from './typen.ts';
-import { gegnerfeld, ligaRuf, rufDeckelFolge } from './wettbewerb.ts';
+import { type Disziplin, DISZIPLINEN, type Ehrung, type Ereignis, type Liga, type Platzierung, type Spielstand } from './typen.ts';
+import { gegnerfeld } from './wettbewerb-wertung.ts';
+import { ligaRuf, rufDeckelFolge } from './wettbewerb.ts';
 
 export interface GestuetPunkte {
   readonly gestuet: string;
@@ -36,7 +37,7 @@ export interface Jahreswertung {
   /** Gewertete Festtage (vergangene Wochen) und noch ausstehende. */
   readonly gewertet: number;
   readonly ausstehend: number;
-  /** Je Liga (Dorf, Regional, Königlich) und Disziplin (Schau, Rennen) eine Tabelle. */
+  /** Je Liga (`LIGA_REIHENFOLGE`) und Disziplin (`DISZIPLINEN`) eine Tabelle. */
   readonly tabellen: readonly Wertungstabelle[];
 }
 
@@ -83,7 +84,7 @@ export function jahreswertung(stand: Spielstand, jahr: number = kalender(stand.w
   const gestuete = [stand.gestuet.name, ...RIVALEN_GESTUETE.filter((g) => g !== stand.gestuet.name)];
   const tabellen: Wertungstabelle[] = [];
   for (const liga of LIGA_REIHENFOLGE) {
-    for (const disziplin of ['schau', 'rennen'] as const) {
+    for (const disziplin of DISZIPLINEN) {
       const zeilen = gestuete.map((g) => {
         const k = konto(liga, disziplin, g);
         return { gestuet: g, eigen: g === stand.gestuet.name, punkte: k.punkte, plaetze: k.plaetze };
@@ -99,8 +100,6 @@ function vergleichePlaetze(a: readonly number[], b: readonly number[]): number {
   for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return (b[i] ?? 0) - (a[i] ?? 0);
   return 0;
 }
-
-const DISZIPLIN_NAMEN: Readonly<Record<Disziplin, string>> = { schau: 'Schau', rennen: 'Rennen' };
 
 /** Titel des besten Gestüts einer Wertung, z. B. „Gestüt des Jahres – Dorfliga Schau“. */
 export function wertungsTitel(liga: Liga, disziplin: Disziplin): string {
@@ -152,7 +151,7 @@ export function ehreGestuete(stand: Spielstand): { stand: Spielstand; ereignisse
       ? 'Der Verband ehrt die besten Gestüte des Jahres. Ihr Gestüt ist diesmal nicht unter den Geehrten. Für das neue Jahr wünschen wir Ihnen viel Erfolg.'
       : ehrungen.length > 1 ? `Der Verband beehrt sich, Ihnen mitzuteilen: Ihr Gestüt wird in ${ehrungen.length} Wertungen geehrt. ${gratulation}`
         : erste.rang === 1 ? `${beehrt} Ihr Gestüt trägt den Titel „${wertungsTitel(erste.liga, erste.disziplin)}“. ${gratulation}`
-          : `${beehrt} Ihr Gestüt belegt Platz ${erste.rang} ${erste.disziplin === 'schau' ? 'in der Schau' : 'im Rennen'} der ${ligaImDativ(erste.liga)}. ${gratulation}`;
+          : `${beehrt} Ihr Gestüt belegt Platz ${erste.rang} ${ARTIKEL[DISZIPLIN[erste.disziplin].genus].imDativ} ${DISZIPLIN_NAMEN[erste.disziplin]} der ${ligaImDativ(erste.liga)}. ${gratulation}`;
     s = schreibeBrief(s, {
       art: 'ehrung', absender: ABSENDER.verband, betreff: `Jahreswertung der Gestüte, Jahr ${jahr}`,
       text: `Das Zuchtjahr ${jahr} ist beendet. ${eigen}\n\n${briefschluss(AMTLICHER_GRUSS, ABSENDER.verband)}`,

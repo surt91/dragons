@@ -11,7 +11,8 @@ import type { Phaenotyp } from '../genetik/phaenotyp.ts';
 import type { Zufall } from '../zufall.ts';
 import { TRAINING } from './daten/aufzucht.ts';
 import { EIGENHEIT_WIRKUNG, ERFAHRUNG, SCHWERPUNKTE_JE_JAHRESZEIT, TAETIGKEITEN, ZUWENDUNG } from './daten/drachenleben.ts';
-import { DISZIPLIN_NAMEN, TECHNIKEN } from './daten/zuwendung.ts';
+import { DISZIPLIN_NAMEN } from './daten/wettbewerb.ts';
+import { TECHNIKEN } from './daten/zuwendung.ts';
 import { trainiereSelbst, trainingsFaktor } from './aufzucht.ts';
 import { ausflugsziele } from './ausflug.ts';
 import {

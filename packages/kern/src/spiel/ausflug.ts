@@ -14,7 +14,7 @@ import {
   AUSFLUG, AUSFLUGSZIELE, AUSFLUG_SZENEN, type AusflugSzeneDef, type AusflugszielDef, type AusflugszielId,
 } from './daten/ausfluege.ts';
 import { TAETIGKEITEN } from './daten/drachenleben.ts';
-import { DISZIPLIN_NAMEN } from './daten/zuwendung.ts';
+import { DISZIPLIN_NAMEN } from './daten/wettbewerb.ts';
 import { reitGrund } from './bindungsmomente.ts';
 import {
   type TagErgebnis, abschliessen, mitTagesStimmung, nutzeTag, pruefeBesondererTag, tagesBindung, zahlText,

@@ -5,7 +5,7 @@
  */
 import { TAETIGKEITEN, ZUWENDUNG } from './daten/drachenleben.ts';
 import {
-  BESONDERE_TAGE, BRUTPFLEGE_TAG, DISZIPLIN_NAMEN, SCHAUVORBEREITUNG, TAG_TEXTE, TECHNIK, TECHNIKEN, type TechnikDef,
+  BESONDERE_TAGE, BRUTPFLEGE_TAG, SCHAUVORBEREITUNG, TAG_TEXTE, TECHNIK, TECHNIKEN, type TechnikDef,
 } from './daten/zuwendung.ts';
 import { schreibeBindungsmomente } from './bindungsmomente.ts';
 import { bindungsZuwachs, erfahrungsZuwachs, hatEigenheit, mitBindung, mitLebensbuch, saisonSchluessel } from './drachenleben.ts';
@@ -14,7 +14,7 @@ import {
   JAHRESZEIT_NAMEN, WOCHEN_JE_JAHR, alterInWochen, fuelleText, istEigen, kalender, lebensphase, mitDrache, mitZeitraumEreignis,
   phaenotypVon, rennklasseVon,
 } from './grundlagen.ts';
-import { RENNKLASSEN } from './daten/wettbewerb.ts';
+import { DISZIPLIN, DISZIPLIN_NAMEN, RENNKLASSEN } from './daten/wettbewerb.ts';
 import { EIGENHEITEN_AB_WOCHE } from './erzeugung.ts';
 import {
   type BesondererTagArt, type Brief, type Disziplin, type Drache, type GenutzterTag, type Jahreszeit, LEISTUNGSATTRIBUTE,
@@ -216,7 +216,7 @@ export function bereiteSchauVor(stand: Spielstand, drachenId: string): { stand: 
 
 /** Faktor der Schauvorbereitung auf den Schau-Basiswert dieser Veranstaltung (1 ohne Vorbereitung). */
 export function vorbereitungsFaktor(d: Pick<Drache, 'schauvorbereitung'>, v: Pick<Veranstaltung, 'disziplin' | 'festtag'>): number {
-  if (v.disziplin !== 'schau' || d.schauvorbereitung?.festtag !== v.festtag) return 1;
+  if (!DISZIPLIN[v.disziplin].schauvorbereitung || d.schauvorbereitung?.festtag !== v.festtag) return 1;
   return 1 + SCHAUVORBEREITUNG.bonusJeTag * Math.min(SCHAUVORBEREITUNG.maxTage, d.schauvorbereitung.tage);
 }
 

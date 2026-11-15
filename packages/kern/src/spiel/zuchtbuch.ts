@@ -22,7 +22,7 @@ import {
 import { briefschluss, schreibeBrief } from './post.ts';
 import { zuchtRuf } from './wettbewerb.ts';
 import { standardtreue } from './standard.ts';
-import { type Drache, type EiBesonderheit, LEISTUNGSATTRIBUTE, type Ereignis, type Spielstand, Spielfehler } from './typen.ts';
+import { DISZIPLINEN, type Drache, type EiBesonderheit, LEISTUNGSATTRIBUTE, type Ereignis, type Spielstand, Spielfehler } from './typen.ts';
 import { type BekannterGenotyp, type Verweis, bekannteGenotypen, zuchtnotizbuch } from './wissen.ts';
 
 // ---------------------------------------------------------------- Generationen
@@ -139,7 +139,7 @@ export function halterBriefe(stand: Spielstand): { stand: Spielstand; ereignisse
     if (!z.chance(erfolgsChance(d))) continue;
     const halter = HALTER.find((h) => h.id === d.beiHalter?.id);
     const liga = anlagen(d) >= ZUCHTBUCH.regionalAb ? 'regional' : 'dorf';
-    const disziplin = halter?.vorliebe ?? (z.chance(0.5) ? 'schau' : 'rennen');
+    const disziplin = halter?.vorliebe ?? z.auswahl(DISZIPLINEN);
     const platz = z.chance(erfolgsChance(d) / 2) ? 1 : z.chance(0.5) ? 2 : 3;
     const erfolg = `Platz ${platz} ${imWettbewerb(liga, disziplin)}${fest ? ` ${mitFesttag('bei', fest.name)}` : ''}`;
     const ruf = zuchtRuf(s, ZUCHTBUCH.erfolgRuf).ruf;

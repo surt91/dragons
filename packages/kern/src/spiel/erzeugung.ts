@@ -9,7 +9,7 @@ import type { Zufall } from '../zufall.ts';
 import { AUFZUCHT, LEBENSPHASEN } from './daten/aufzucht.ts';
 import { BINDUNG, EIGENHEITEN_ZUWEISUNG, ZUWENDUNG } from './daten/drachenleben.ts';
 import { waehleEigenheiten, waehleVorlieben } from './drachenleben.ts';
-import { gleicheEntwicklung, reifeZiel } from './grundlagen.ts';
+import { gleicheEntwicklung, jeDisziplin, reifeZiel } from './grundlagen.ts';
 import {
   type Drache, type Ei, LEISTUNGSATTRIBUTE, type LebensbuchEintrag, type Leistungsattribut, type Zertifikat,
 } from './typen.ts';
@@ -87,7 +87,7 @@ export function erzeugeWildDrache(art: ArtId, zufall: Zufall, o: WildtierOptione
     erschoepfung: 0,
     uebergewicht: 0,
     praesentation: 0,
-    erfahrung: { schau: erfahrung, rennen: erfahrung },
+    erfahrung: jeDisziplin(() => erfahrung),
     eigenheiten,
     vorlieben,
     praegung,
@@ -140,7 +140,7 @@ export function schluepfling(
     erschoepfung: 0,
     uebergewicht: 0,
     praesentation: 0,
-    erfahrung: { schau: 0, rennen: 0 },
+    erfahrung: jeDisziplin(() => 0),
     eigenheiten: [],
     vorlieben: waehleVorlieben(ph, zufall, eltern),
     praegung: { zuwendung: ei.brutpflege, abwechslung: 0, futter: {} },

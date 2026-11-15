@@ -4,7 +4,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import {
-  AELTESTE_LADBARE_VERSION, SPIELSTAND_VERSION, type Spielstand, deserialisiere, haltInfo, pokale, pruefeWeiter, serialisiere, weiter,
+  AELTESTE_LADBARE_VERSION, DISZIPLINEN, SPIELSTAND_VERSION, type Spielstand, deserialisiere, haltInfo, pokale, pruefeWeiter, serialisiere, weiter,
 } from '../../src/index.ts';
 
 // Der Kern kennt keine Node-Typen; die zwei Dateifunktionen reichen hier.
@@ -69,6 +69,18 @@ describe('Eingefrorene Spielstände', () => {
       s = weiter(s, { maxWochen: 4 }).stand;
       pruefePlausibel(s);
     }
+  });
+
+  it.each(VERSIONEN)('Version %i: Erfahrung je Disziplin ist nach dem Laden vollständig, auch wenn eine Disziplin fehlt', (version) => {
+    const huelle = JSON.parse(lies(version));
+    // Wie ein Stand von vor einer neuen Disziplin: Der letzten Disziplin fehlt die Erfahrung.
+    const fehlt = DISZIPLINEN[DISZIPLINEN.length - 1]!;
+    for (const d of Object.values(huelle.stand.drachen) as { erfahrung: Record<string, number> }[]) delete d.erfahrung[fehlt];
+    const s = deserialisiere(JSON.stringify(huelle));
+    const alle = [...Object.values(s.drachen), ...s.markt.angebot.map((a) => a.drache)];
+    expect(alle.length).toBeGreaterThan(0);
+    for (const d of alle) for (const x of DISZIPLINEN) expect(Number.isFinite(d.erfahrung[x])).toBe(true);
+    expect(Object.values(s.drachen).every((d) => d.erfahrung[fehlt] === 0)).toBe(true);
   });
 
   it('Version 3: offener Start des alten Kalenders wird erstattet, Ergebnisse werden zu Pokalen', () => {

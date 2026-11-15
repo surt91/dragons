@@ -8,10 +8,11 @@
  *   Jahreswertung (Rang 1 ist „Gestüt des Jahres“) und jeder anerkannte Farbschlag.
  */
 import { absoluteWoche, kalender } from './grundlagen.ts';
-import { JAHRESWERTUNG, LIGEN, TROPHAEEN } from './daten/wettbewerb.ts';
+import { DISZIPLIN_NAMEN, JAHRESWERTUNG, LIGEN, TROPHAEEN } from './daten/wettbewerb.ts';
 import { wertungsTitel } from './jahreswertung.ts';
 import { type Disziplin, type Liga, type Spielstand, Spielfehler } from './typen.ts';
-import { meistertitel, pokale } from './wettbewerb.ts';
+import { meistertitel } from './wettbewerb.ts';
+import { pokale } from './wettbewerb-anzeige.ts';
 
 /** Form des Stücks: Pokal und Rosette (Stapel), Meisterpokal, Ehrenteller und gerahmte Urkunde (Einzelstücke). */
 export type TrophaeenArt = 'pokal' | 'rosette' | 'meisterpokal' | 'ehrenteller' | 'urkunde';
@@ -85,7 +86,7 @@ export function trophaeen(stand: Spielstand): Trophaee[] {
   }
   for (const e of stand.wettbewerb.ehrungen ?? []) {
     const rang = Math.min(3, Math.max(1, e.rang)) as 1 | 2 | 3;
-    const name = rang === 1 ? `${wertungsTitel(e.liga, e.disziplin)}, Jahr ${e.jahr}` : `Jahreswertung ${LIGEN[e.liga].bezeichnung} ${e.disziplin === 'schau' ? 'Schau' : 'Rennen'}, Platz ${rang}, Jahr ${e.jahr}`;
+    const name = rang === 1 ? `${wertungsTitel(e.liga, e.disziplin)}, Jahr ${e.jahr}` : `Jahreswertung ${LIGEN[e.liga].bezeichnung} ${DISZIPLIN_NAMEN[e.disziplin]}, Platz ${rang}, Jahr ${e.jahr}`;
     stuecke.push({
       schluessel: `ehrung:${e.jahr}:${e.liga}:${e.disziplin}`, art: 'ehrenteller', name, liga: e.liga, disziplin: e.disziplin, platz: rang,
       stufe: STUFE[rang], anzahl: 1, einzelstueck: true, woche: absoluteWoche(e.jahr, JAHRESWERTUNG.ehrungWoche), drachen: [],

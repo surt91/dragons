@@ -23,7 +23,7 @@ import { mitPartner } from './deckdienst.ts';
 import { bindungsstufeDef, stimmungDef } from './drachenleben.ts';
 import {
   WOCHEN_JE_JAHR, alterInWochen, artBezeichnung, artMischung, auspraegung, aussehenVon, drache, festerWert, glanzAuspraegung,
-  istEigen, istZuchtreif, lebensabschnitt, lebensphase, phaenotypVon, planVon, symmetrieAuspraegung, unterbringung,
+  istEigen, istZuchtreif, jeDisziplin, lebensabschnitt, lebensphase, phaenotypVon, planVon, symmetrieAuspraegung, unterbringung,
 } from './grundlagen.ts';
 import {
   type Beschaeftigung, type Bindungsstufe, type Disziplin, type Drache, type EiBesonderheit, type EigenheitId, type FutterId, type GeraetId,
@@ -31,7 +31,7 @@ import {
   type Lebensabschnitt, type LebensbuchEintrag, type Lebensphase, type Leistungsattribut, type Spielstand,
   Spielfehler, type StartErgebnis, type Stimmung, type WissenschaftlerFach, type Zertifikat,
 } from './typen.ts';
-import { type Pokal, pokale } from './wettbewerb.ts';
+import { type Pokal, pokale } from './wettbewerb-anzeige.ts';
 import { TECHNIK, TECHNIKEN } from './daten/zuwendung.ts';
 import { reitGrund } from './bindungsmomente.ts';
 import { schwerpunktText } from './zuwendung.ts';
@@ -407,7 +407,7 @@ export function sichtbareInfo(
     },
     bindung: { wert: Math.round(d.bindung), stufe: stufe.stufe, name: stufe.name, naechsteStufeAb: naechste?.ab ?? null },
     stimmung: { stufe: d.stimmung, name: stimmungDef(d.stimmung).name },
-    erfahrung: { schau: Math.round(d.erfahrung.schau), rennen: Math.round(d.erfahrung.rennen) },
+    erfahrung: jeDisziplin((x) => Math.round(d.erfahrung[x])),
     eigenheiten: {
       bekannt: d.eigenheiten.filter((e) => e.aufgedeckt).map((e) => {
         const def = EIGENHEITEN[e.id];

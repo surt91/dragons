@@ -27,7 +27,13 @@ import type { Artanteile } from '../kreuzbarkeit.ts';
  */
 export const SPIELSTAND_VERSION = 5;
 
-export type Disziplin = 'schau' | 'rennen';
+/**
+ * Disziplinen in ihrer Reihenfolge (Anschlagbrett, Jahreswertung). Eine neue Disziplin kommt hier hinzu; jede Tabelle
+ * und jede Fallunterscheidung über `Disziplin` meldet dann einen Typfehler. Felder je Disziplin im Spielstand füllt
+ * das Laden auf (`ergaenzeAufzaehlungen` in `speichern.ts`).
+ */
+export const DISZIPLINEN = ['schau', 'rennen'] as const;
+export type Disziplin = (typeof DISZIPLINEN)[number];
 export type Lebensphase = 'schluepfling' | 'jungdrache' | 'halbstarker' | 'adult' | 'alt';
 /** Lebensabschnitt (drachenleben.md): Jugend bis erwachsen, Blüte bis etwa 14 Jahre, Veteran ab 16, Alt nach `LIFE`. */
 export type Lebensabschnitt = 'jugend' | 'bluete' | 'veteran' | 'alt';
@@ -72,8 +78,6 @@ export const LEISTUNGSATTRIBUTE: readonly Leistungsattribut[] = [
   'staerke', 'masse', 'panzerung', 'ausdauer', 'geschwindigkeit', 'wendigkeit',
   'odemKraft', 'odemReichweite', 'praezision', 'konstitution',
 ];
-
-export const DISZIPLINEN: readonly Disziplin[] = ['schau', 'rennen'];
 
 /** Zertifikat eines Verkäufers – wahr, aber nur für einen Bereich. */
 export type Zertifikat =

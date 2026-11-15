@@ -3,16 +3,56 @@
  * Festtage und Jahreswertung (ADR 0013), ein selbst geführter Start je Festtag (ADR 0014).
  */
 import { SPIEL_ARTEN, type SpielArt } from './arten.ts';
-import type { Bindungsstufe, Disziplin, Leistungsattribut, Liga, Rennklasse, Streckenprofil } from '../typen.ts';
+import type { Bindungsstufe, Disziplin, EigenheitId, Leistungsattribut, Liga, Rennklasse, Streckenprofil } from '../typen.ts';
+
+/** Grammatisches Geschlecht des Disziplinnamens: „die Schau“, „das Rennen“. */
+export type Genus = 'f' | 'n';
+
+/** Artikel je Genus: „gewinnt die Dorfschau“, „Platz 2 im Dorfrennen“. */
+export const ARTIKEL = {
+  f: { nominativ: 'die', imDativ: 'in der' },
+  n: { nominativ: 'das', imDativ: 'im' },
+} as const satisfies Readonly<Record<Genus, { readonly nominativ: string; readonly imDativ: string }>>;
+
+export interface DisziplinDef {
+  /** Geschlecht des Namens und der Veranstaltungen (`LigaDef`): „die Dorfschau“, „im Dorfrennen“. */
+  readonly genus: Genus;
+  /** Berufsbezeichnung des Coaches dieser Disziplin (wettbewerbe.md, Coaches). */
+  readonly coach: string;
+  /**
+   * Eigenheit, die in dieser Disziplin die Korridor-Obergrenze verschiebt (`o`, 0,02 = +2 Prozentpunkte), oder `null`.
+   * Lampenfieber und Eigensinn wirken in jeder Disziplin (`EIGENHEIT_WIRKUNG`, `BINDUNG`).
+   */
+  readonly eigenheit: { readonly id: EigenheitId; readonly o: number } | null;
+  /** Wirkt die Schauvorbereitung (`SCHAUVORBEREITUNG`) auf den Basiswert? */
+  readonly schauvorbereitung: boolean;
+}
+
+/**
+ * Die Disziplinen (wettbewerbe.md): alles, was je Disziplin verschieden ist und keine eigene Tabelle hat. Eigene
+ * vollständige Tabellen je Disziplin sind `DISZIPLIN_NAMEN`, `KORRIDOR`, `NPC_NIVEAU_GRENZEN`, die Namen der Veranstaltungen in `LIGEN`,
+ * die Stärke der NPC-Felder in `NPC_FELD` und das Training (`TRAINING` in `daten/aufzucht.ts`); wie der Basiswert
+ * entsteht, entscheidet `basiswert` je Disziplin.
+ */
+export const DISZIPLIN = {
+  schau: { genus: 'f', coach: 'Schau-Handler', eigenheit: { id: 'angeber', o: 0.02 }, schauvorbereitung: true },
+  rennen: { genus: 'n', coach: 'Flugjockey', eigenheit: { id: 'draufgaenger', o: 0.02 }, schauvorbereitung: false },
+} as const satisfies Readonly<Record<Disziplin, DisziplinDef>>;
+
+/**
+ * Anzeigenamen der Disziplinen: in Zuwendungstexten („Training Rennen“, „Erfahrung Schau“) und Titeln („Champion
+ * Schau“, „Dorfmeister Rennen“, „Gestüt des Jahres – Dorfliga Schau“).
+ */
+export const DISZIPLIN_NAMEN = { schau: 'Schau', rennen: 'Rennen' } as const satisfies Readonly<Record<Disziplin, string>>;
 
 /**
  * Leistungskorridor [B · (1 − u), B · (1 + o)]; Bindungsstufe und Eigenheiten verschieben o
  * (siehe BINDUNGSSTUFEN und EIGENHEIT_WIRKUNG in daten/drachenleben.ts).
  */
-export const KORRIDOR: Readonly<Record<Disziplin, { readonly u: number; readonly o: number }>> = {
+export const KORRIDOR = {
   schau: { u: 0.08, o: 0.08 },
   rennen: { u: 0.15, o: 0.15 },
-};
+} as const satisfies Readonly<Record<Disziplin, { readonly u: number; readonly o: number }>>;
 /** Kleines Rauschen auf das Ergebnis (Streuung relativ zu B). */
 export const ERGEBNIS_RAUSCHEN = 0.005;
 export const TEILNEHMER = 8;
@@ -129,14 +169,19 @@ export const NPC_ARTWERTE: Readonly<Record<SpielArt, NpcArtwerte>> = {
  */
 export const NPC_SCHAU_HALTUNG = { glanz: 0.9, praesentation: 0.5 } as const;
 
-export interface NpcFeldDef {
-  /**
-   * Schau: Anteil am Idealwert der Art (Schau-Basiswert des Idealdrachen, siehe `schauIdealwert`), normalverteilt.
-   * So folgt die Stärke der Felder aus dem Standard: Dorf auf dem Niveau guter Wildtiere, Königlich fast am Ideal.
-   */
-  readonly schau: { readonly mittel: number; readonly streuung: number };
-  /** Rennen: Faktor auf die Rennwerte der Art (`NPC_ARTWERTE`), normalverteilt. */
-  readonly rennen: { readonly mittel: number; readonly streuung: number };
+/** Niveau der NPCs einer Liga in einer Disziplin, normalverteilt (begrenzt durch `NPC_NIVEAU_GRENZEN`). */
+export interface NpcStaerke {
+  readonly mittel: number;
+  readonly streuung: number;
+}
+
+/**
+ * Feld einer Liga: je Disziplin das Niveau (`NpcStaerke`), dazu Erfahrung, Coach-Skill, Bindung und Arten.
+ * - Schau: Anteil am Idealwert der Art (Schau-Basiswert des Idealdrachen, siehe `schauIdealwert`). So folgt die Stärke
+ *   der Felder aus dem Standard: Dorf auf dem Niveau guter Wildtiere, Königlich fast am Ideal.
+ * - Rennen: Faktor auf die Rennwerte der Art (`NPC_ARTWERTE`).
+ */
+export interface NpcFeldDef extends Readonly<Record<Disziplin, NpcStaerke>> {
   /** Erfahrung der NPC-Drachen in der Disziplin (gleichverteilt, 0–100). */
   readonly erfahrung: readonly [number, number];
   /** Coach-Skill, aus dem das p der NPCs kommt (gleichverteilt). */
@@ -184,10 +229,10 @@ export const NPC_FELD: Readonly<Record<Liga, NpcFeldDef>> = {
   },
 };
 /** Grenzen des Niveaus eines NPC (Anteil am Idealwert bzw. Faktor auf die Rennwerte) je Disziplin. */
-export const NPC_NIVEAU_GRENZEN: Readonly<Record<Disziplin, readonly [number, number]>> = {
+export const NPC_NIVEAU_GRENZEN = {
   schau: [0.5, 1.05],
   rennen: [0.7, 1.3],
-};
+} as const satisfies Readonly<Record<Disziplin, readonly [number, number]>>;
 /** Offene Schauklasse: Aufschlag auf das Niveau der NPCs (Schau-Spezialisten). */
 export const NPC_OFFENE_KLASSE = 0.02;
 
@@ -207,13 +252,11 @@ export const AUSSICHT_STUFEN: readonly { readonly p: number; readonly name: stri
   { p: 0.8, name: 'geübt' },
 ];
 
-export interface LigaDef {
+/** Eine Liga; je Disziplin der Name ihrer Veranstaltung („Dorfschau“, „Königliches Rennen“). */
+export interface LigaDef extends Readonly<Record<Disziplin, string>> {
   readonly name: string;
   /** Bezeichnung im Satz, z. B. „Dorfliga“, „Königliche Liga“. */
   readonly bezeichnung: string;
-  /** Namen der Veranstaltungen dieser Liga. */
-  readonly schau: string;
-  readonly rennen: string;
   /** Titel des Meisters, z. B. „Dorfmeister“ (dazu die Disziplin). */
   readonly meister: string;
   readonly rufMindestens: number;

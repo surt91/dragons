@@ -248,6 +248,6 @@ export const MARKT = {
   eiFaktor: 0.15,
   eiJeTitel: 0.1,
   eiTitelMax: 0.5,
-  /** Ausgebildete Drachen: + Anteil bei voller Erfahrung (Mittel beider Disziplinen). */
+  /** Ausgebildete Drachen: + Anteil bei voller Erfahrung (Mittel über alle Disziplinen). */
   erfahrungsBonus: 0.1,
 } as const;

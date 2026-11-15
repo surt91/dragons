@@ -12,13 +12,18 @@
  * Ranglisten von Ergebnissen, die älter als ein Spieljahr sind, sind gekürzt (`Platzierung.platz`), und Einladungen zu
  * lange vergangenen Festtagen fallen weg. Stände der Version 4 (ausführliche Genome) werden migriert (`vonVersion4`).
  *
+ * **Aufzählungen wachsen ohne Migration.** Felder je Disziplin (die Erfahrung eines Drachen) füllt das Laden nach der
+ * Migration mit dem heutigen Code auf (`ergaenzeAufzaehlungen`): Eine neue Disziplin braucht so keinen Versionssprung,
+ * und ältere Stände bekommen für sie den Anfangswert.
+ *
  * **Migrationen sind eingefroren.** Ein Migrationsschritt arbeitet auf rohem JSON mit eigenen Konstanten (Präfix `V3_`,
  * `V4_`) und ruft keinen heutigen Fachcode auf; ändert sich das Spiel, bleibt jeder alte Schritt, wie er war. Zu jeder
  * Version liegt ein eingefrorener Stand unter `test/spiel/staende/`, der geladen und weitergespielt wird.
  */
 import { pruefeGenom } from '../genetik/genom.ts';
 import { genschema, leseGenschema, mitAusfuehrlichenGenomen, mitKompaktenGenomen } from './speicherform.ts';
-import { SPIELSTAND_VERSION, type Spielstand, Spielfehler } from './typen.ts';
+import { jeDisziplin } from './grundlagen.ts';
+import { DISZIPLINEN, type Drache, SPIELSTAND_VERSION, type Spielstand, Spielfehler } from './typen.ts';
 import { starteZeit } from './zeit.ts';
 
 const FORMAT = 'drachengestuet-spielstand';
@@ -291,6 +296,7 @@ export function deserialisiere(text: string, migrationen: Readonly<Record<number
   // Stände ohne Zeit (Version 3 und frühe Version 4) haben noch keine gemerkten Halte. Das holt der heutige Code nach;
   // er arbeitet auf dem fertig migrierten Stand in heutiger Form, ist also keine Migration.
   if (ohneZeit) stand = starteZeit(stand);
+  stand = ergaenzeAufzaehlungen(stand);
   for (const d of Object.values(stand.drachen ?? {})) {
     if (!d.genom || typeof d.genom !== 'object' || !Array.isArray(d.genom.autosomen) || !Array.isArray(d.genom.gonosomen)) {
       throw new Spielfehler('ungueltigerSpielstand', `Genom von ${d.id} fehlt oder ist unlesbar.`);
@@ -299,6 +305,30 @@ export function deserialisiere(text: string, migrationen: Readonly<Record<number
     if (fehler.length > 0) throw new Spielfehler('ungueltigerSpielstand', `Genom von ${d.id} fehlerhaft: ${fehler[0]}`);
   }
   return stand;
+}
+
+/**
+ * Füllt Felder auf, die mit einer Aufzählung wachsen (Kern-Regel 5): die Erfahrung je Disziplin (`DISZIPLINEN`) aller
+ * Drachen im Stand und im Angebot der Händler; fehlt eine Disziplin, beginnt sie bei 0. Arbeitet auf dem fertig
+ * migrierten Stand in heutiger Form, ist also keine Migration. Liefert denselben Stand, wenn nichts fehlt.
+ */
+export function ergaenzeAufzaehlungen(stand: Spielstand): Spielstand {
+  const voll = (d: Drache): Drache => {
+    const erfahrung: Partial<Drache['erfahrung']> = d.erfahrung ?? {};
+    return DISZIPLINEN.every((x) => typeof erfahrung[x] === 'number') ? d : { ...d, erfahrung: jeDisziplin((x) => erfahrung[x] ?? 0) };
+  };
+  let geaendert = false;
+  const drachen = Object.fromEntries(Object.entries(stand.drachen).map(([id, d]) => {
+    const neu = voll(d);
+    geaendert ||= neu !== d;
+    return [id, neu];
+  }));
+  const angebot = stand.markt.angebot.map((a) => {
+    const neu = voll(a.drache);
+    geaendert ||= neu !== a.drache;
+    return neu === a.drache ? a : { ...a, drache: neu };
+  });
+  return geaendert ? { ...stand, drachen, markt: { ...stand.markt, angebot } } : stand;
 }
 
 /** Ohne Genschema darf kein Genom kompakt stehen. */

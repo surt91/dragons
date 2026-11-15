@@ -17,7 +17,7 @@ import { GEBAEUDE, GERAETE } from './daten/wirtschaft.ts';
 import { RENNEN, RENNKLASSE_REIHENFOLGE, RENNKLASSEN } from './daten/wettbewerb.ts';
 import { KINDERSTUBE } from './daten/zucht.ts';
 import {
-  type Drache, type Ereignis, type GebaeudeId, type GeraetId, type Jahreszeit, LEISTUNGSATTRIBUTE, type Lebensabschnitt, type Lebensphase,
+  type Disziplin, DISZIPLINEN, type Drache, type Ereignis, type GebaeudeId, type GeraetId, type Jahreszeit, LEISTUNGSATTRIBUTE, type Lebensabschnitt, type Lebensphase,
   type Leistungsattribut, type Plan, type Rennklasse, type Spielstand, Spielfehler,
 } from './typen.ts';
 
@@ -106,6 +106,17 @@ export function kannFliegen(a: Pick<Aussehen, 'bauplan' | 'fluegel'>): boolean {
 export function rennklasseVon(ph: Pick<Phaenotyp, 'aussehen'>): Rennklasse {
   const fliegt = kannFliegen(ph.aussehen);
   return RENNKLASSE_REIHENFOLGE.find((k) => RENNKLASSEN[k].flugfaehig === fliegt)!;
+}
+
+/** Ein Wert je Disziplin, z. B. die Erfahrung eines neuen Drachen (`jeDisziplin(() => 0)`). */
+export function jeDisziplin<T>(wert: (d: Disziplin) => T): Record<Disziplin, T> {
+  // Vollständig, weil `DISZIPLINEN` jede Disziplin genau einmal nennt.
+  return Object.fromEntries(DISZIPLINEN.map((d) => [d, wert(d)])) as Record<Disziplin, T>;
+}
+
+/** Summe der Erfahrung über alle Disziplinen (je 0–100). */
+export function erfahrungsSumme(d: Pick<Drache, 'erfahrung'>): number {
+  return DISZIPLINEN.reduce((s, x) => s + d.erfahrung[x], 0);
 }
 
 export function alterInWochen(drache: Pick<Drache, 'geschluepft'>, woche: number): number {

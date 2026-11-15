@@ -289,8 +289,6 @@ export const EIGENHEITEN_ZUWEISUNG = {
 } as const;
 
 export const EIGENHEIT_WIRKUNG = {
-  angeberO: 0.02,
-  draufgaengerO: 0.02,
   lampenfieberO: -0.03,
   /** Lampenfieber: so viele Starts je Jahreszeit sind betroffen. */
   lampenfieberStarts: 2,

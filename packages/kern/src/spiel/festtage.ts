@@ -15,11 +15,13 @@
 import { ARTEN } from '../daten/arten.ts';
 import type { ArtId } from '../daten/referenz-aussehen.ts';
 import {
-  ARTKLASSEN, FESTTAGE, type FesttagDef, LIGA_REIHENFOLGE, LIGEN, MEISTERSCHAFT, RENNKLASSE_REIHENFOLGE, RENNKLASSEN, STRECKENPROFILE,
+  ARTIKEL, ARTKLASSEN, DISZIPLIN, FESTTAGE, type FesttagDef, LIGA_REIHENFOLGE, LIGEN, MEISTERSCHAFT, RENNKLASSE_REIHENFOLGE, RENNKLASSEN,
+  STRECKENPROFILE,
 } from './daten/wettbewerb.ts';
 import { WOCHEN_JE_JAHR, absoluteWoche, kalender } from './grundlagen.ts';
 import {
-  type Disziplin, type Jahreszeit, type Liga, type Rennklasse, type SchauKlasse, type Spielstand, Spielfehler, type Streckenprofil,
+  type Disziplin, DISZIPLINEN, type Jahreszeit, type Liga, type Rennklasse, type SchauKlasse, type Spielstand, Spielfehler,
+  type Streckenprofil,
 } from './typen.ts';
 
 export interface Veranstaltung {
@@ -85,18 +87,28 @@ function baueFesttag(jahr: number, def: FesttagDef): Festtag {
       woche, liga, startgebuehr: l.startgebuehr, preisgeld: l.preisgeld.map((x) => Math.round(x * faktor)),
       rufMindestens: l.rufMindestens, festtag: id, meisterschaft,
     };
-    for (const klasse of klassen) {
-      veranstaltungen.push({
-        ...gemeinsam, id: klasse === 'offen' ? `${id}-${liga}-schau` : `${id}-${liga}-schau-${klasse}`, disziplin: 'schau', klasse,
-        name: `${def.name}: ${l.schau} (${klassenName(klasse)})`,
-      });
-    }
-    for (const rennklasse of RENNKLASSE_REIHENFOLGE) {
-      const k = RENNKLASSEN[rennklasse];
-      veranstaltungen.push({
-        ...gemeinsam, id: `${id}-${liga}-rennen${k.idZusatz}`, disziplin: 'rennen', rennklasse, strecke,
-        name: `${def.name}: ${l.rennen}${k.namenszusatz} (${STRECKENPROFILE[strecke].name})`,
-      });
+    // Die IDs werden in Ergebnissen, Starts und Begegnungen gespeichert: Ihr Aufbau ändert sich nur mit einer Migration.
+    for (const disziplin of DISZIPLINEN) {
+      switch (disziplin) {
+        case 'schau':
+          for (const klasse of klassen) {
+            veranstaltungen.push({
+              ...gemeinsam, id: klasse === 'offen' ? `${id}-${liga}-schau` : `${id}-${liga}-schau-${klasse}`, disziplin, klasse,
+              name: `${def.name}: ${l.schau} (${klassenName(klasse)})`,
+            });
+          }
+          break;
+        case 'rennen':
+          for (const rennklasse of RENNKLASSE_REIHENFOLGE) {
+            const k = RENNKLASSEN[rennklasse];
+            veranstaltungen.push({
+              ...gemeinsam, id: `${id}-${liga}-rennen${k.idZusatz}`, disziplin, rennklasse, strecke,
+              name: `${def.name}: ${l.rennen}${k.namenszusatz} (${STRECKENPROFILE[strecke].name})`,
+            });
+          }
+          break;
+        default: disziplin satisfies never;
+      }
     }
   }
   return {
@@ -136,7 +148,7 @@ function dativ(bezeichnung: string): string {
 
 /** Wettbewerb einer Liga im Dativ für Erzähltexte: „in der Dorfschau“, „im Königlichen Rennen“. */
 export function imWettbewerb(liga: Liga, disziplin: Disziplin): string {
-  return `${disziplin === 'schau' ? 'in der' : 'im'} ${dativ(LIGEN[liga][disziplin])}`;
+  return `${ARTIKEL[DISZIPLIN[disziplin].genus].imDativ} ${dativ(LIGEN[liga][disziplin])}`;
 }
 
 /** Liga im Dativ: „Dorfliga“, „Königlichen Liga“ (für „aus der …“, „in der …“). */
@@ -189,8 +201,9 @@ export function kalenderVorschau(stand: Spielstand, wochen = 6): Veranstaltung[]
   return Array.from({ length: wochen }, (_, i) => veranstaltungenInWoche(stand.woche + i)).flat();
 }
 
+/** Veranstaltung nach ID; der Festtag steht vorn in der ID, die Veranstaltung selbst wird gesucht, nicht zerlegt. */
 export function veranstaltung(id: string): Veranstaltung {
-  const m = /^(J\d+-W\d+)-(dorf|regional|koeniglich)-(schau|rennen)(-[a-z]+)?$/.exec(id);
+  const m = /^(J\d+-W\d+)-/.exec(id);
   let v: Veranstaltung | undefined;
   if (m) {
     try {

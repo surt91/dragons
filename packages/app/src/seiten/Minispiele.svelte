@@ -11,7 +11,10 @@
   - halt=<Sekunden> – im Testmodus bei dieser Spielzeit anhalten (Bildschirmfotos)
 -->
 <script lang="ts">
-  import { ARTEN, type ArtId, type AttributId, auspraegung, type Aussehen, aussehenVon, ergebnisText, phaenotypVon, REFERENZ_AUSSEHEN, type Rennklasse, rennlauf, rennwert, stallDrachen, type Zielbahn, zielfuehrung, zielscheiben, type Zielschiessaufgabe, zielwind } from '@drachen/kern';
+  import {
+    type ArtId, type Aussehen, type AttributId, ARTEN, type Disziplin, type Rennklasse, REFERENZ_AUSSEHEN, type Zielbahn, type Zielschiessaufgabe,
+    auspraegung, aussehenVon, ergebnisText, phaenotypVon, rennlauf, rennwert, stallDrachen, zielfuehrung, zielscheiben, zielwind,
+  } from '@drachen/kern';
   import Seitenkopf from '../lib/komponenten/Seitenkopf.svelte';
   import Piktogramm from '../lib/komponenten/Piktogramm.svelte';
   import Ringvorfuehrung from '../minispiele/Ringvorfuehrung.svelte';
@@ -28,9 +31,13 @@
 
   let { abfrage }: Props = $props();
 
-  /** Welches Minispiel mit welcher Klasse bzw. Zielbahn. */
-  type Spielart = { readonly disziplin: 'schau' } | { readonly disziplin: 'rennen'; readonly rennklasse: Rennklasse }
-    | { readonly disziplin: 'zielschiessen'; readonly bahn: Zielbahn };
+  /**
+   * Welches Minispiel mit welcher Klasse bzw. Zielbahn: je Disziplin, was sie zusätzlich wählt. Die Tabelle ist über
+   * `Disziplin` vollständig, eine neue Disziplin meldet hier und in der Auswahl unten einen Typfehler.
+   */
+  type JeDisziplin<T extends Record<Disziplin, object>> = T;
+  type SpielartZusatz = JeDisziplin<{ schau: object; rennen: { readonly rennklasse: Rennklasse }; zielschiessen: { readonly bahn: Zielbahn } }>;
+  type Spielart = { [D in Disziplin]: { readonly disziplin: D } & SpielartZusatz[D] }[Disziplin];
   const ZIEL_REGLER: readonly AttributId[] = ['praezision', 'gelassenheit', 'odemKraft', 'odemReichweite', 'wendigkeit', 'ausdauer'];
   const SPIELE = {
     schau: { name: 'Ringvorführung (Schau)', art: { disziplin: 'schau' }, regler: ['gelassenheit', 'mut'] },

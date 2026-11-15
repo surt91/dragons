@@ -223,10 +223,11 @@ export function vorbereitungsFaktor(d: Pick<Drache, 'schauvorbereitung'>, v: Pic
 // ---------------------------------------------------------------- Techniken
 
 /** Wirkt eine Technik bei dieser Veranstaltung? */
-export function technikWirkt(def: TechnikDef, v: Pick<Veranstaltung, 'disziplin' | 'strecke' | 'rennklasse' | 'klasse' | 'woche'>): boolean {
+export function technikWirkt(def: TechnikDef, v: Pick<Veranstaltung, 'disziplin' | 'strecke' | 'rennklasse' | 'zielbahn' | 'klasse' | 'woche'>): boolean {
   const a = def.anwendung;
   if (a.disziplin !== v.disziplin) return false;
   if (a.strecke && v.strecke !== a.strecke) return false;
+  if (a.zielbahn && v.zielbahn !== a.zielbahn) return false;
   if (a.rennklasse && v.rennklasse !== a.rennklasse) return false;
   if (a.klasse === 'offen' && v.klasse !== 'offen') return false;
   if (a.klasse === 'art' && (v.klasse === undefined || v.klasse === 'offen')) return false;
@@ -240,7 +241,9 @@ export function gelernteTechniken(d: Pick<Drache, 'techniken'>): TechnikDef[] {
 }
 
 /** Gelernte Techniken, die bei dieser Veranstaltung wirken; Faktor auf den Basiswert (+2 % je Technik). */
-export function technikWirkung(d: Pick<Drache, 'techniken'>, v: Pick<Veranstaltung, 'disziplin' | 'strecke' | 'klasse' | 'woche'>): { faktor: number; techniken: TechnikDef[] } {
+export function technikWirkung(
+  d: Pick<Drache, 'techniken'>, v: Pick<Veranstaltung, 'disziplin' | 'strecke' | 'rennklasse' | 'zielbahn' | 'klasse' | 'woche'>,
+): { faktor: number; techniken: TechnikDef[] } {
   const techniken = gelernteTechniken(d).filter((t) => technikWirkt(t, v));
   return { faktor: 1 + TECHNIK.bonus * techniken.length, techniken };
 }

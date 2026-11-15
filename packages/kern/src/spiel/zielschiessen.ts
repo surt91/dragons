@@ -1,0 +1,114 @@
+/**
+ * Minispiel des Zielschießens, Kern-Seite (wettbewerbe.md, ADR 0002, 0018): Was die App zum Zielen braucht, als reine
+ * Abfrage ohne DOM. Die App baut das Minispiel daraus und liefert wie bei Schau und Rennen nur p (0–1) an
+ * `werteStartAus`; den Basiswert rechnet der Kern.
+ *
+ * - Die **Werte des Drachen** bestimmen, wie schwer er zu führen ist: wie ruhig das Fadenkreuz steht (Präzision und
+ *   Gelassenheit), wie schnell der Odem lädt (Odem-Kraft), wie lange die Ladung hält (Ausdauer), wie weit er trägt
+ *   (Odem-Reichweite), wie schnell der Drache zum nächsten Ziel schwenkt (Wendigkeit) und wie stark ihn der Wind
+ *   versetzt (Odem-Kraft).
+ * - Die **Zielbahn** des Festtags legt Zahl, Entfernung und Größe der Ziele fest (`ZIELBAHNEN`).
+ * - Der **Wind** ist fest je Spiel und Veranstaltung und für alle Starter gleich (Stärke nach Jahreszeit, Richtung,
+ *   Böen). Er gehört zur Aufgabe, nicht zum Basiswert.
+ *
+ * Stellwerte: `ZIELSCHIESSEN` in `daten/wettbewerb.ts`.
+ */
+import { ZIELBAHNEN, ZIELSCHIESSEN, type Zielwerte } from './daten/wettbewerb.ts';
+import { type Veranstaltung } from './festtage.ts';
+import { festerZufall, kalender } from './grundlagen.ts';
+import type { Zielbahn } from './typen.ts';
+import { zielbahnVon } from './wettbewerb-wertung.ts';
+
+/** Wind am Schießstand: fest je Spiel und Veranstaltung. */
+export interface Zielwind {
+  /** Stärke 0 (still) bis 1 (Sturm). */
+  readonly staerke: number;
+  /** Richtung: −1 von rechts nach links, 1 von links nach rechts. */
+  readonly richtung: -1 | 1;
+  /** Anteil der Stärke, um den der Wind in Böen schwankt (0–1). */
+  readonly boeen: number;
+}
+
+/** Ein Ziel auf der Bahn, in Anteilen der Bahn (Entfernung 1 = weitestes Ziel, Größe 1 = größtes Ziel). */
+export interface Zielscheibe {
+  readonly entfernung: number;
+  /** Seitliche Lage −1 (links) bis 1 (rechts). */
+  readonly seite: number;
+  readonly groesse: number;
+}
+
+/** Wie der Drache sich führen lässt, aus seinen Werten (jeweils linear zwischen den Stellwerten für 0 und 100). */
+export interface Zielfuehrung {
+  /** Ausschlag des Fadenkreuzes als Anteil des Zielradius (kleiner = ruhiger). */
+  readonly zittern: number;
+  /** Schwingungen des Fadenkreuzes je Sekunde. */
+  readonly zitterTempo: number;
+  /** Sekunden bis zur vollen Ladung. */
+  readonly aufladezeit: number;
+  /** Sekunden, die die volle Ladung hält, bevor sie verpufft. */
+  readonly haltezeit: number;
+  /** Bis zu welcher Entfernung (Anteil der Bahn) der Odem ohne Abfall trägt; darüber fällt er ab. */
+  readonly reichweite: number;
+  /** Sekunden für den Schwenk zum nächsten Ziel. */
+  readonly schwenkzeit: number;
+  /** Wie stark der Wind den Odem versetzt (1 = voll, kleiner = weniger). */
+  readonly abdrift: number;
+}
+
+/** Alles, was das Minispiel braucht: Zielbahn, Ziele, Wind und die Führung des Drachen. */
+export interface Zielschiessaufgabe {
+  readonly bahn: Zielbahn;
+  readonly ziele: readonly Zielscheibe[];
+  readonly wind: Zielwind;
+  readonly fuehrung: Zielfuehrung;
+}
+
+/** Linear zwischen dem Stellwert bei 0 und bei 100. */
+function zwischen(spanne: { readonly bei0: number; readonly bei100: number }, wert: number): number {
+  const t = Math.min(100, Math.max(0, wert)) / 100;
+  return Math.round((spanne.bei0 + (spanne.bei100 - spanne.bei0) * t) * 1000) / 1000;
+}
+
+/** Führung des Drachen aus seinen Zielwerten (`Startvorbereitung.werte` eines Zielschießens). */
+export function zielfuehrung(werte: Zielwerte): Zielfuehrung {
+  const z = ZIELSCHIESSEN;
+  const ruhe = z.zittern.praezision * werte.praezision + (1 - z.zittern.praezision) * werte.gelassenheit;
+  return {
+    zittern: zwischen(z.zittern, ruhe),
+    zitterTempo: zwischen(z.zitterTempo, werte.gelassenheit),
+    aufladezeit: zwischen(z.aufladezeit, werte.odemKraft),
+    haltezeit: zwischen(z.haltezeit, werte.ausdauer),
+    reichweite: zwischen(z.reichweite, werte.odemReichweite),
+    schwenkzeit: zwischen(z.schwenkzeit, werte.wendigkeit),
+    abdrift: zwischen(z.abdrift, werte.odemKraft),
+  };
+}
+
+/** Wind am Schießstand einer Veranstaltung: fest je Spiel (Seed) und Veranstaltung, Stärke nach Jahreszeit. */
+export function zielwind(seed: number, v: Pick<Veranstaltung, 'id' | 'woche'>): Zielwind {
+  const zufall = festerZufall(seed, `zielwind:${v.id}`);
+  const [min, max] = ZIELSCHIESSEN.wind[kalender(v.woche).jahreszeit];
+  const [bMin, bMax] = ZIELSCHIESSEN.boeen;
+  const r = (x: number) => Math.round(x * 1000) / 1000;
+  return { staerke: r(min + (max - min) * zufall.zahl()), richtung: zufall.chance(0.5) ? 1 : -1, boeen: r(bMin + (bMax - bMin) * zufall.zahl()) };
+}
+
+/** Ziele einer Veranstaltung: Zahl, Entfernung und Größe nach der Zielbahn, Lage fest je Spiel und Veranstaltung. */
+function zielscheiben(seed: number, v: Pick<Veranstaltung, 'id' | 'zielbahn'>): Zielscheibe[] {
+  const bahn = ZIELBAHNEN[zielbahnVon(v)];
+  const zufall = festerZufall(seed, `ziele:${v.id}`);
+  const [eMin, eMax] = bahn.entfernung;
+  const r = (x: number) => Math.round(x * 1000) / 1000;
+  return Array.from({ length: bahn.ziele }, () => ({
+    entfernung: r(eMin + (eMax - eMin) * zufall.zahl()), seite: r(2 * zufall.zahl() - 1), groesse: bahn.zielgroesse,
+  }));
+}
+
+/**
+ * Aufgabe des Minispiels für einen Start im Zielschießen (Abfrage, ändert nichts): `seed` ist der Seed des Spiels
+ * (`stand.zufall.seed`), `werte` die Werte aus der Startvorbereitung. Ziele und Wind sind für alle Starter einer
+ * Veranstaltung gleich; die Führung hängt vom Drachen ab. Wirft bei einer Veranstaltung, die kein Zielschießen ist.
+ */
+export function zielschiessAufgabe(seed: number, v: Pick<Veranstaltung, 'id' | 'woche' | 'zielbahn'>, werte: Zielwerte): Zielschiessaufgabe {
+  return { bahn: zielbahnVon(v), ziele: zielscheiben(seed, v), wind: zielwind(seed, v), fuehrung: zielfuehrung(werte) };
+}

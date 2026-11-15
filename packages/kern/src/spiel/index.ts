@@ -10,8 +10,8 @@ export {
   KORRIDOR, ERGEBNIS_RAUSCHEN, ERGEBNIS_ARCHIV, NENNUNGSLIMIT, SELBST_GEFUEHRT_JE_FESTTAG, TEILNEHMER, ASSISTENZ_P, STRECKENPROFILE, SCHAU,
   RENNEN, LIGEN, LIGA_REIHENFOLGE, FESTTAGE, ARTKLASSEN, MEISTERSCHAFT, TROPHAEEN, JAHRESWERTUNG, NPC_ARTWERTE, NPC_FELD,
   NPC_OFFENE_KLASSE, NPC_SCHAU_HALTUNG, NPC_TAGESFORM, AUSSICHT_STUFEN, RIVALEN, RIVALEN_GESTUETE, RIVALE_SCHWERPUNKT, GAST_GESTUETE,
-  RENNKLASSEN, RENNKLASSE_REIHENFOLGE, NPC_NIVEAU_GRENZEN, DISZIPLIN, DISZIPLIN_NAMEN,
-  type DisziplinDef, type Genus, type NpcStaerke, type NpcArtwerte, type NpcFeldDef, type Rennwerte, type Renngewichte, type RennklasseDef, type LigaDef, type FesttagDef, type RivaleDef,
+  RENNKLASSEN, RENNKLASSE_REIHENFOLGE, NPC_NIVEAU_GRENZEN, DISZIPLIN, DISZIPLIN_NAMEN, ARTIKEL, ZIELBAHNEN, ZIELBAHN_REIHENFOLGE,
+  ZIELSCHIESSEN, type Zielwerte, type Zielgewichte, type ZielbahnDef, type DisziplinDef, type Genus, type NpcStaerke, type NpcArtwerte, type NpcFeldDef, type Rennwerte, type Renngewichte, type RennklasseDef, type LigaDef, type FesttagDef, type RivaleDef,
 } from './daten/wettbewerb.ts';
 export {
   STANDARD_MERKMALE, STANDARD_REIHENFOLGE, IDEALSTANDARD, DURCHSCHNITTSSTANDARD, STANDARD_ERFUELLT, STANDARD_NAH,
@@ -124,8 +124,11 @@ export {
 } from './standard.ts';
 export {
   basiswert, schauwert, schauIdealwert, korridor, korridorFuer, korridorEinfluesse, gegnerfeld, coachP, erwartungP, rennwert,
-  rennart, rennGewichte, type Basiswert, type KorridorEinfluss,
+  rennart, rennGewichte, zielwert, zielGewichte, zielbahnVon, type Basiswert, type KorridorEinfluss,
 } from './wettbewerb-wertung.ts';
+export {
+  zielschiessAufgabe, zielfuehrung, zielwind, type Zielschiessaufgabe, type Zielfuehrung, type Zielwind, type Zielscheibe,
+} from './zielschiessen.ts';
 export {
   besterCoach, pruefeStart, bereiteStartVor, startvorbereitung, werteStartAus, gestundeteGebuehr, nennungen, pruefeSelbstFuehren,
   pruefeFuehrung, setzeFuehrung, startzahlenSichtbar, festtagNennbar, offenerSelbstStart, festtagErledigt, ligaRuf, rufDeckelText,

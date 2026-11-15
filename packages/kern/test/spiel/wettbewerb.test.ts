@@ -8,7 +8,8 @@ import {
   korridor, korridorEinfluesse, letzteBegegnung, naechsterFesttag, nennungen, neuesSpiel, pokale, pruefeFuehrung,
   pruefeSelbstFuehren, pruefeStart, rassestandard, rennwert, schauIdealwert, setzeAssistenzmodus, setzeFuehrung,
   setzeGenotyp, stallDrachen, standardtreue, standardvergleich, startaussicht, startvorbereitung, veranstaltung,
-  veranstaltungenInWoche, vergleicheAussehen, werteStartAus, artklasse, veranstaltungFuer,
+  veranstaltungenInWoche, vergleicheAussehen, werteStartAus, artklasse, veranstaltungFuer, phaenotypVon, type Leistungsattribut,
+  type Disziplin, DISZIPLINEN,
 } from '../../src/index.ts';
 import { erzeugeWildDrache } from '../../src/spiel/erzeugung.ts';
 import { aendereDrache, fuegeTierHinzu, leeresGestuet, tiefFrieren } from './hilfen.ts';
@@ -58,17 +59,19 @@ const quantil = (xs: readonly number[], p: number) => [...xs].sort((a, b) => a -
 describe('Saisonkalender: acht Festtage, drei Ligen', () => {
   const jahr = festtageImJahr(1);
 
-  it('Festtage in den Wochen 2, 5, 8, 11, 14, 17, 20, 23; je Liga Schau und Rennen, alle Ligen ganzjährig', () => {
+  it('Festtage in den Wochen 2, 5, 8, 11, 14, 17, 20, 23; je Liga Schau, Rennen und Zielschießen, alle Ligen ganzjährig', () => {
     expect(jahr.map((f) => f.wocheImJahr)).toEqual([2, 5, 8, 11, 14, 17, 20, 23]);
     expect(jahr.map((f) => kalender(f.woche).jahreszeit)).toEqual(['fruehling', 'fruehling', 'sommer', 'sommer', 'herbst', 'herbst', 'winter', 'winter']);
     for (const f of jahr) {
-      // Je Liga ein Rennen je Rennklasse und die Schau: offene Klasse bzw. je Art eine Artklasse.
+      // Je Liga ein Rennen je Rennklasse, ein Zielschießen und die Schau: offene Klasse bzw. je Art eine Artklasse.
       const rennen = RENNKLASSE_REIHENFOLGE.length;
-      expect(f.veranstaltungen).toHaveLength(3 * ((f.klasse === 'offen' ? 1 : ARTKLASSEN.length) + rennen));
+      const schau = f.klasse === 'offen' ? 1 : ARTKLASSEN.length;
+      const anzahl = { schau, rennen, zielschiessen: 1 } satisfies Record<Disziplin, number>;
+      expect(f.veranstaltungen).toHaveLength(3 * (schau + rennen + 1));
       for (const liga of ['dorf', 'regional', 'koeniglich'] as const) {
-        for (const disziplin of ['schau', 'rennen'] as const) {
+        for (const disziplin of DISZIPLINEN) {
           const alle = f.veranstaltungen.filter((x) => x.liga === liga && x.disziplin === disziplin);
-          expect(alle).toHaveLength(disziplin === 'rennen' ? rennen : f.klasse === 'art' ? ARTKLASSEN.length : 1);
+          expect(alle).toHaveLength(anzahl[disziplin]);
           for (const v of alle) {
             expect(v.festtag).toBe(f.id);
             expect(v.rufMindestens).toBe(LIGEN[liga].rufMindestens);
@@ -165,15 +168,16 @@ describe('Saisonkalender: acht Festtage, drei Ligen', () => {
     expect(naechsterFesttag(2).wocheImJahr).toBe(5);
     expect(naechsterFesttag(23)).toMatchObject({ jahr: 2, wocheImJahr: 2 });
     expect(festtagVorschau({ ...s, woche: 22 }, 3).map((f) => f.id)).toEqual(['J1-W23', 'J2-W2', 'J2-W5']);
-    // Woche 1–6: Frühlingsfest (je Liga Flug- und Bodenrennen und je spielbarer Art eine Schau) und Blütenfest (offene Klasse).
-    const rennen = RENNKLASSE_REIHENFOLGE.length;
-    expect(kalenderVorschau(s, 6)).toHaveLength(3 * (rennen + SPIEL_ARTEN.length) + 3 * (rennen + 1));
+    // Woche 1–6: Frühlingsfest (je Liga Flug- und Bodenrennen, ein Zielschießen und je spielbarer Art eine Schau) und
+    // Blütenfest (offene Klasse).
+    const jeLiga = RENNKLASSE_REIHENFOLGE.length + 1;
+    expect(kalenderVorschau(s, 6)).toHaveLength(3 * (jeLiga + SPIEL_ARTEN.length) + 3 * (jeLiga + 1));
     const brett = anschlagbrett(s);
     expect(brett.heute).toBe(false);
     expect(brett.festtag.id).toBe('J1-W2');
-    expect(brett.eintraege).toHaveLength(3 * (rennen + SPIEL_ARTEN.length));
-    // Ruf 10: Nur die Dorfliga ist offen (je Art eine Artklasse und je Rennklasse ein Rennen).
-    expect(brett.eintraege.filter((e) => e.zugang === null).map((e) => e.veranstaltung.liga)).toEqual(Array(rennen + SPIEL_ARTEN.length).fill('dorf'));
+    expect(brett.eintraege).toHaveLength(3 * (jeLiga + SPIEL_ARTEN.length));
+    // Ruf 10: Nur die Dorfliga ist offen (je Art eine Artklasse, je Rennklasse ein Rennen, das Zielschießen).
+    expect(brett.eintraege.filter((e) => e.zugang === null).map((e) => e.veranstaltung.liga)).toEqual(Array(jeLiga + SPIEL_ARTEN.length).fill('dorf'));
     expect(brett.eintraege.every((e) => e.rufHinweis === null)).toBe(true);
     expect(anschlagbrett({ ...s, gestuet: { ...s.gestuet, ruf: 30 } }).eintraege.find((e) => e.veranstaltung.liga === 'dorf')!.rufHinweis)
       .toMatch(/Dorfliga .*keinen Ruf mehr/);
@@ -304,8 +308,8 @@ describe('Basiswert und Korridor', () => {
   it('Erfahrung hebt den Basiswert um bis zu 8 %, Stimmung wirkt klein auf die Tagesform', () => {
     const { s, ids, v } = rennstall();
     const d = s.drachen[ids[0]!]!;
-    const b0 = basiswert({ ...d, erfahrung: { schau: 0, rennen: 0 } }, v, s.woche);
-    const b100 = basiswert({ ...d, erfahrung: { schau: 0, rennen: 100 } }, v, s.woche);
+    const b0 = basiswert({ ...d, erfahrung: { schau: 0, rennen: 0, zielschiessen: 0 } }, v, s.woche);
+    const b100 = basiswert({ ...d, erfahrung: { schau: 0, rennen: 100, zielschiessen: 100 } }, v, s.woche);
     expect(b100.erfahrung).toBeCloseTo(1.08, 9);
     expect(b100.basiswert / b0.basiswert).toBeCloseTo(1.08, 2);
     const missmutig = basiswert({ ...d, stimmung: 'missmutig' }, v, s.woche).basiswert;
@@ -438,8 +442,8 @@ describe('Starts und Nennungen je Festtag', () => {
     const { s, ids, v } = rennstall(7);
     let stark = s.drachen[ids[0]!]!;
     for (const l of ['SPD', 'AGI', 'END']) stark = { ...stark, genom: setzeGenotyp(stark.genom, l, ['h5', 'h5']) };
-    stark = { ...stark, bindung: 5, erfahrung: { schau: 0, rennen: 0 }, stimmung: 'missmutig', entwicklung: voll(stark, 1) };
-    const schwach = { ...s.drachen[ids[1]!]!, bindung: 100, erfahrung: { schau: 100, rennen: 100 }, stimmung: 'uebermuetig' as const, entwicklung: voll(stark, 0.4) };
+    stark = { ...stark, bindung: 5, erfahrung: { schau: 0, rennen: 0, zielschiessen: 0 }, stimmung: 'missmutig', entwicklung: voll(stark, 1) };
+    const schwach = { ...s.drachen[ids[1]!]!, bindung: 100, erfahrung: { schau: 100, rennen: 100, zielschiessen: 100 }, stimmung: 'uebermuetig' as const, entwicklung: voll(stark, 0.4) };
     const t: Spielstand = { ...s, drachen: { ...s.drachen, [stark.id]: stark, [schwach.id]: schwach } };
     // Beide selbst geführt (je in einem eigenen Spielstand, denn je Festtag führt man nur einen selbst).
     const a = bereiteStartVor(t, v.id, stark.id);
@@ -459,7 +463,7 @@ describe('Starts und Nennungen je Festtag', () => {
       fc.integer({ min: 0, max: 100 }), fc.integer({ min: 0, max: 100 }), fc.double({ min: 0, max: 1, noNaN: true }),
       fc.subarray(['angeber', 'draufgaenger', 'lampenfieber', 'eigensinnig'] as const),
       (bindung, erfahrung, p, eigen) => {
-        const d = { ...s.drachen[ids[0]!]!, bindung, erfahrung: { schau: erfahrung, rennen: erfahrung }, eigenheiten: eigen.map((id) => ({ id, aufgedeckt: null })) };
+        const d = { ...s.drachen[ids[0]!]!, bindung, erfahrung: { schau: erfahrung, rennen: erfahrung, zielschiessen: erfahrung }, eigenheiten: eigen.map((id) => ({ id, aufgedeckt: null })) };
         const t = aendereDrache(s, d.id, d);
         const r = bereiteStartVor(t, v.id, d.id);
         const { basiswert: b, korridor: k } = r.vorbereitung;
@@ -712,16 +716,18 @@ describe('NPC-Felder (Rivalen-Gestüte, aus dem Standard abgeleitet)', () => {
     expect(vertraut.filter((g) => g.bindungsstufe === 'vertraut').length / vertraut.length).toBeGreaterThan(0.6);
   });
 
-  it('die Rennwerte passen zum Genetik-Katalog (gut gehaltene, erzeugte Tiere)', () => {
+  it('die Werte der Arten passen zum Genetik-Katalog (gut gehaltene, erzeugte Tiere)', () => {
     const z = erzeugeZufall(77);
     for (const art of SPIEL_ARTEN) {
       const tiere = Array.from({ length: 80 }, (_, i) => erzeugeWildDrache(art, z, { id: `K${i}`, name: 'K', woche: 100, alter: 40, herkunft: 'markt', bindung: 30, trainiert: 0.25 }));
       const mittel = (f: (d: Drache) => number) => tiere.reduce((x, d) => x + f(d), 0) / tiere.length;
       const tabelle = NPC_ARTWERTE[art]!;
-      for (const [attribut, wert] of Object.entries(tabelle.rennen)) {
-        expect(Math.abs(mittel((d) => auspraegung(d, 100)[attribut as keyof typeof tabelle.rennen]) - wert)).toBeLessThan(5);
+      for (const [attribut, wert] of Object.entries(tabelle)) {
+        // Die Gelassenheit ist Wesen: Potenzial statt Ausprägung.
+        const ist = (d: Drache) => (attribut === 'gelassenheit' ? phaenotypVon(d).potenzial.gelassenheit : auspraegung(d, 100)[attribut as Leistungsattribut]);
+        expect(Math.abs(mittel(ist) - wert)).toBeLessThan(5);
       }
-      for (const k of RENNKLASSE_REIHENFOLGE) expect(rennwert(tabelle.rennen, 'sprint', k)).toBeGreaterThan(0);
+      for (const k of RENNKLASSE_REIHENFOLGE) expect(rennwert(tabelle, 'sprint', k)).toBeGreaterThan(0);
       // Der Idealwert liegt deutlich über einem gepflegten Wildtier derselben Art.
       const schau = { ...probe('dorf', 0, art), woche: 100 };
       expect(schauIdealwert(art)).toBeGreaterThan(1.15 * mittel((d) => basiswert({ ...d, glanz: 0.9, praesentation: 0.5 }, schau, 100).basiswert));
@@ -738,7 +744,7 @@ describe('NPC-Felder (Rivalen-Gestüte, aus dem Standard abgeleitet)', () => {
         const v = veranstaltungFuer(s, festtagInWoche(1)!.id, 'dorf', 'schau', d.id)!;
         dorf.push(startaussicht(s, v.id, d.id).einschaetzung);
         // Ein Jahr Training: Glanz, Präsentation, Erfahrung, Bindung „Verbunden“.
-        const trainiert = aendereDrache(s, d.id, { glanz: 0.9, praesentation: 0.6, erfahrung: { schau: 40, rennen: 10 }, bindung: 55 });
+        const trainiert = aendereDrache(s, d.id, { glanz: 0.9, praesentation: 0.6, erfahrung: { schau: 40, rennen: 10, zielschiessen: 10 }, bindung: 55 });
         for (const f of festtageImJahr(2)) {
           for (const v of f.veranstaltungen.filter((x) => x.liga === 'regional' && x.disziplin === 'schau' && (x.klasse === 'offen' || x.klasse === 'funkendrache'))) {
             const a = startaussicht({ ...trainiert, woche: f.woche }, v.id, d.id);

@@ -35,7 +35,7 @@ export interface WildtierOptionen {
   /** Zusätzlicher Trainingsstand über der Reife (0–0,3). */
   readonly trainiert: number;
   readonly zertifikate?: readonly Zertifikat[];
-  /** Erfahrung in beiden Disziplinen (0–100). */
+  /** Erfahrung in jeder Disziplin (0–100). */
   readonly erfahrung?: number;
   readonly lebensbuch?: readonly LebensbuchEintrag[];
 }

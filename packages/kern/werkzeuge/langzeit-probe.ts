@@ -24,7 +24,7 @@
 import { spawn } from 'node:child_process';
 import { writeFileSync } from 'node:fs';
 import {
-  type Drache, type Liga, type SpielArt, FARBSCHLAG, KOSTEN, VERMITTLUNG, ZUCHTBUCH, type Spielstand, type Veranstaltung, istSpielArt, LIGA_REIHENFOLGE, bindungsstufe, eigeneDrachen,
+  type Disziplin, DISZIPLINEN, type Drache, type Liga, type SpielArt, FARBSCHLAG, KOSTEN, VERMITTLUNG, ZUCHTBUCH, type Spielstand, type Veranstaltung, istSpielArt, LIGA_REIHENFOLGE, bindungsstufe, eigeneDrachen,
   festtagInWoche, gegnerfeld, generation, hauptart, kalender, lebensphase, phaenotypVon, schauwert, stallDrachen, standardtreue,
   startaussicht, pruefeStart, aussehenVon, basiswert,
 } from '../src/index.ts';
@@ -71,9 +71,11 @@ interface Jahr {
   jahr: number;
   /** Klicks auf „Weiter“ (= Halte), nach Anlass; Halte ohne Handlung des Spielers. */
   weiter: number; halteNachArt: Record<string, number>; ohneHandlung: number; nurPlanOderTraining: number;
-  minispiele: number; starts: number; ligen: Record<Liga, LigaWerte>; schau: LigaWerte; rennen: LigaWerte;
+  minispiele: number; starts: number; ligen: Record<Liga, LigaWerte>; schau: LigaWerte; rennen: LigaWerte; zielschiessen: LigaWerte;
   /** Starts je Disziplin und Liga. */
-  disziplinLigen: Record<'schau' | 'rennen', Record<Liga, LigaWerte>>;
+  disziplinLigen: Record<Disziplin, Record<Liga, LigaWerte>>;
+  /** Preisgeld und Ruf aus Starts je Disziplin. */
+  disziplinPreisgeld: Record<Disziplin, number>; disziplinRuf: Record<Disziplin, number>;
   /** Festtage ohne eigenen Start; davon ohne sinnvolle Möglichkeit (alle chancenlos oder niemand startfähig). */
   festtageOhneStart: number; festtageOhneMoeglichkeit: number; festtage: number;
   ruf: number;
@@ -97,8 +99,9 @@ interface Jahr {
 
 const jahrLeer = (jahr: number): Jahr => ({
   jahr, weiter: 0, halteNachArt: {}, ohneHandlung: 0, nurPlanOderTraining: 0, minispiele: 0, starts: 0, ligen: ligaLeer(),
-  disziplinLigen: { schau: ligaLeer(), rennen: ligaLeer() },
-  schau: { starts: 0, siege: 0, podest: 0 }, rennen: { starts: 0, siege: 0, podest: 0 }, festtageOhneStart: 0, festtageOhneMoeglichkeit: 0,
+  disziplinLigen: { schau: ligaLeer(), rennen: ligaLeer(), zielschiessen: ligaLeer() },
+  disziplinPreisgeld: { schau: 0, rennen: 0, zielschiessen: 0 }, disziplinRuf: { schau: 0, rennen: 0, zielschiessen: 0 },
+  schau: { starts: 0, siege: 0, podest: 0 }, rennen: { starts: 0, siege: 0, podest: 0 }, zielschiessen: { starts: 0, siege: 0, podest: 0 }, festtageOhneStart: 0, festtageOhneMoeglichkeit: 0,
   festtage: 0, ruf: 0, rufQuellen: {}, geld: 0, geldMin: Infinity, preisgeld: 0, ehrung: 0, startgebuehren: 0, laufend: 0, personal: 0, futter: 0, verbandsgebuehr: 0,
   deckgebuehren: 0, eiErloes: 0, vermittlungErloes: 0, verkaufErloes: 0, investiert: 0, goenner: 0, notunterbringung: 0, eierGelegt: 0,
   gelege: 0, rueckdeckungen: 0, deckrueden: 0, gebruetet: 0, anHalter: 0, schlupfZuHause: 0, taubZuHause: 0, schlupfbriefe: 0,
@@ -188,6 +191,8 @@ function lauf(seed: number, profil: Spielerprofil): Lauf {
           if (st.platz <= 3) x.podest++;
         }
         j.preisgeld += st.preisgeld;
+        j.disziplinPreisgeld[st.disziplin] += st.preisgeld;
+        j.disziplinRuf[st.disziplin] += st.ruf;
         quelle('Starts', st.ruf);
         j.startgebuehren += st.gebuehr;
         if (st.platz <= 3) erstes.podest ??= h.woche;
@@ -602,6 +607,14 @@ function auswerten(laeufe: readonly Lauf[], titel: string): Zusammenfassung {
       const n = summe(laeufe, alleJahre, (x) => x.disziplinLigen.schau[l].starts);
       return `${prozent(summe(laeufe, alleJahre, (x) => x.disziplinLigen.schau[l].podest), n)} (${n})`;
     }).join(' / '),
+    'Podest Zielschießen Dorf / Regional / Königlich (Anteil, Starts)': LIGA_REIHENFOLGE.map((l) => {
+      const n = summe(laeufe, alleJahre, (x) => x.disziplinLigen.zielschiessen[l].starts);
+      return `${prozent(summe(laeufe, alleJahre, (x) => x.disziplinLigen.zielschiessen[l].podest), n)} (${n})`;
+    }).join(' / '),
+    'Preisgeld aus Starts je Lauf: Schau / Rennen / Zielschießen (Median)': DISZIPLINEN
+      .map((d) => komma(median(laeufe.map((l) => l.jahre.reduce((a, x) => a + x.disziplinPreisgeld[d], 0))), 0)).join(' / '),
+    'Ruf aus Starts je Lauf: Schau / Rennen / Zielschießen (Median)': DISZIPLINEN
+      .map((d) => komma(median(laeufe.map((l) => l.jahre.reduce((a, x) => a + x.disziplinRuf[d], 0))), 0)).join(' / '),
     'Siegquote Regional / Königlich (gesamt)': `${prozent(summe(laeufe, alleJahre, (x) => x.ligen.regional.siege), summe(laeufe, alleJahre, (x) => x.ligen.regional.starts))} / ${prozent(summe(laeufe, alleJahre, (x) => x.ligen.koeniglich.siege), summe(laeufe, alleJahre, (x) => x.ligen.koeniglich.starts))}`,
   };
   if (!KNAPP) {

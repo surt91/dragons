@@ -1,9 +1,11 @@
 /**
- * Wettbewerbe: Schau und Rennen mit Leistungskorridor (wettbewerbe.md, ADR 0002), drei Ligen (ADR 0011),
- * Festtage und Jahreswertung (ADR 0013), ein selbst geführter Start je Festtag (ADR 0014).
+ * Wettbewerbe: Schau, Rennen und Zielschießen mit Leistungskorridor (wettbewerbe.md, ADR 0002, 0018), drei Ligen
+ * (ADR 0011), Festtage und Jahreswertung (ADR 0013), ein selbst geführter Start je Festtag (ADR 0014).
  */
 import { SPIEL_ARTEN, type SpielArt } from './arten.ts';
-import type { Bindungsstufe, Disziplin, EigenheitId, Leistungsattribut, Liga, Rennklasse, Streckenprofil } from '../typen.ts';
+import type {
+  Bindungsstufe, Disziplin, EigenheitId, Jahreszeit, Leistungsattribut, Liga, Rennklasse, Streckenprofil, Zielbahn,
+} from '../typen.ts';
 
 /** Grammatisches Geschlecht des Disziplinnamens: „die Schau“, „das Rennen“. */
 export type Genus = 'f' | 'n';
@@ -37,13 +39,17 @@ export interface DisziplinDef {
 export const DISZIPLIN = {
   schau: { genus: 'f', coach: 'Schau-Handler', eigenheit: { id: 'angeber', o: 0.02 }, schauvorbereitung: true },
   rennen: { genus: 'n', coach: 'Flugjockey', eigenheit: { id: 'draufgaenger', o: 0.02 }, schauvorbereitung: false },
+  // Eine eigene Eigenheit fürs Zielschießen kommt mit dem vollständigen Katalog der Eigenheiten (Beobachtungsliste).
+  zielschiessen: { genus: 'n', coach: 'Schießmeister', eigenheit: null, schauvorbereitung: false },
 } as const satisfies Readonly<Record<Disziplin, DisziplinDef>>;
 
 /**
  * Anzeigenamen der Disziplinen: in Zuwendungstexten („Training Rennen“, „Erfahrung Schau“) und Titeln („Champion
  * Schau“, „Dorfmeister Rennen“, „Gestüt des Jahres – Dorfliga Schau“).
  */
-export const DISZIPLIN_NAMEN = { schau: 'Schau', rennen: 'Rennen' } as const satisfies Readonly<Record<Disziplin, string>>;
+export const DISZIPLIN_NAMEN = {
+  schau: 'Schau', rennen: 'Rennen', zielschiessen: 'Zielschießen',
+} as const satisfies Readonly<Record<Disziplin, string>>;
 
 /**
  * Leistungskorridor [B · (1 − u), B · (1 + o)]; Bindungsstufe und Eigenheiten verschieben o
@@ -52,6 +58,7 @@ export const DISZIPLIN_NAMEN = { schau: 'Schau', rennen: 'Rennen' } as const sat
 export const KORRIDOR = {
   schau: { u: 0.08, o: 0.08 },
   rennen: { u: 0.15, o: 0.15 },
+  zielschiessen: { u: 0.12, o: 0.12 },
 } as const satisfies Readonly<Record<Disziplin, { readonly u: number; readonly o: number }>>;
 /** Kleines Rauschen auf das Ergebnis (Streuung relativ zu B). */
 export const ERGEBNIS_RAUSCHEN = 0.005;
@@ -71,6 +78,76 @@ export const STRECKENPROFILE: Readonly<Record<Streckenprofil, { readonly name: s
   langstrecke: { name: 'Langstrecke' },
   bergpass: { name: 'Bergpass' },
 };
+/** Gewichte der Attribute des Zielschießens auf einer Zielbahn (Summe 1). */
+export type Zielgewichte = Readonly<Partial<Record<keyof Zielwerte, number>>>;
+
+export interface ZielbahnDef {
+  /** z. B. „Tonkrüge“ (im Namen der Veranstaltung: „Dorfschießen (Tonkrüge)“). */
+  readonly name: string;
+  /** Gewichte der Attribute (`zielwert`). */
+  readonly gewichte: Zielgewichte;
+  /** Fürs Minispiel: Zahl der Ziele, ihre Entfernung (Anteil der weitesten Bahn) und Größe (Anteil der größten). */
+  readonly ziele: number;
+  readonly entfernung: readonly [number, number];
+  readonly zielgroesse: number;
+}
+
+/**
+ * Zielbahnen des Zielschießens (ADR 0018). Die Bahn wechselt von Festtag zu Festtag wie die Strecke des Rennens.
+ * Basiswert aus Präzision, Odem-Reichweite, Odem-Kraft und Gelassenheit, dazu etwas Wendigkeit und Ausdauer
+ * (attribute.md, „Bedeutung für Wettbewerbe“); jede Bahn betont eines davon:
+ * - Scheiben: kleine, nahe Ziele – Präzision und eine ruhige Hand (Gelassenheit), Wendigkeit für den Wechsel.
+ * - Weitziele: ferne Ziele – Odem-Reichweite, Präzision.
+ * - Tonkrüge: große Krüge, die nur ein kräftiger Odem zerspringen lässt – Odem-Kraft.
+ * So ist keine Art überall vorn: Funkendrachen zielen genau und ruhig, Glutdrachen speien am kräftigsten, Wyvern
+ * wechseln am schnellsten, Lindwürmer bleiben am gelassensten.
+ */
+export const ZIELBAHNEN = {
+  scheiben: {
+    name: 'Scheiben', ziele: 5, entfernung: [0.3, 0.6], zielgroesse: 0.5,
+    gewichte: { praezision: 0.4, gelassenheit: 0.25, wendigkeit: 0.1, odemReichweite: 0.1, odemKraft: 0.1, ausdauer: 0.05 },
+  },
+  weite: {
+    name: 'Weitziele', ziele: 4, entfernung: [0.6, 1], zielgroesse: 0.7,
+    gewichte: { odemReichweite: 0.4, praezision: 0.25, gelassenheit: 0.15, odemKraft: 0.1, ausdauer: 0.1 },
+  },
+  kruege: {
+    name: 'Tonkrüge', ziele: 6, entfernung: [0.3, 0.8], zielgroesse: 1,
+    gewichte: { odemKraft: 0.4, praezision: 0.2, gelassenheit: 0.15, odemReichweite: 0.1, ausdauer: 0.1, wendigkeit: 0.05 },
+  },
+} as const satisfies Readonly<Record<Zielbahn, ZielbahnDef>>;
+/** Reihenfolge der Zielbahnen im Kalender. */
+export const ZIELBAHN_REIHENFOLGE: readonly Zielbahn[] = ['scheiben', 'weite', 'kruege'];
+
+/**
+ * Minispiel des Zielschießens (wettbewerbe.md, ADR 0018): Wie die Werte des Drachen das Zielen erschweren oder
+ * erleichtern. Je Größe die Spanne vom Wert 0 bis zum Wert 100 des zuständigen Attributs (linear dazwischen); die
+ * Abfrage ist `zielschiessAufgabe`. Das Minispiel misst p relativ zum eigenen Drachen (ADR 0002): Ein unruhiger
+ * Drache ist schwerer zu führen, sein p vergleicht die App aber mit dem, was mit genau diesem Drachen erreichbar ist.
+ */
+export const ZIELSCHIESSEN = {
+  /** Ausschlag des Fadenkreuzes (Anteil des Zielradius); Präzision zählt mit `praezision`, der Rest Gelassenheit. */
+  zittern: { bei0: 1.2, bei100: 0.15, praezision: 0.7 },
+  /** Schwingungen des Fadenkreuzes je Sekunde: gelassene Drachen schwanken langsamer. */
+  zitterTempo: { bei0: 1.4, bei100: 0.4 },
+  /** Sekunden bis zur vollen Ladung des Odems (Odem-Kraft). */
+  aufladezeit: { bei0: 2.4, bei100: 0.8 },
+  /** Sekunden, die die volle Ladung hält, bevor sie verpufft (Ausdauer). */
+  haltezeit: { bei0: 0.6, bei100: 2.5 },
+  /** Wie weit der Odem ohne Abfall trägt, als Anteil der weitesten Entfernung (Odem-Reichweite). */
+  reichweite: { bei0: 0.55, bei100: 1.1 },
+  /** Sekunden für den Schwenk zum nächsten Ziel (Wendigkeit). */
+  schwenkzeit: { bei0: 1.6, bei100: 0.4 },
+  /** Wie stark der Wind den Odem versetzt (1 = voll); ein kräftiger Odem hält dagegen (Odem-Kraft). */
+  abdrift: { bei0: 1, bei100: 0.4 },
+  /** Windstärke (0–1) am Festtag je Jahreszeit; fest je Spiel und Veranstaltung, für alle Starter gleich. */
+  wind: {
+    fruehling: [0.1, 0.5], sommer: [0, 0.3], herbst: [0.3, 0.8], winter: [0.2, 0.6],
+  } satisfies Readonly<Record<Jahreszeit, readonly [number, number]>>,
+  /** Böen: Anteil der Windstärke, um den der Wind während des Schießens schwankt. */
+  boeen: [0.1, 0.4],
+} as const;
+
 export const RENNEN = {
   masseMalus: 0.15,
   /** Ab dieser Flügelgröße (`Aussehen.fluegel`) fliegt ein Drache; Himmelsdrachen fliegen ohne Flügel. */
@@ -145,22 +222,38 @@ export const TAGESFORM_JE_ERSCHOEPFUNG = 0.1;
 /** Rennattribute, aus denen sich der Renn-Basiswert zusammensetzt. */
 export type Rennwerte = Readonly<Record<Extract<Leistungsattribut, 'geschwindigkeit' | 'wendigkeit' | 'ausdauer' | 'masse' | 'staerke' | 'panzerung'>, number>>;
 
-export interface NpcArtwerte {
-  /** Ausprägung der Rennattribute; daraus folgt der Renn-Basiswert je Streckenprofil. */
-  readonly rennen: Rennwerte;
-}
+/**
+ * Werte, aus denen sich der Basiswert des Zielschießens zusammensetzt: Leistungsattribute (Ausprägung) und die
+ * Gelassenheit (Wesen, genetisches Potenzial; sie altert nicht).
+ */
+export type Zielwerte = Readonly<Record<Extract<Leistungsattribut, 'praezision' | 'odemReichweite' | 'odemKraft' | 'wendigkeit' | 'ausdauer'> | 'gelassenheit', number>>;
+
+/** Werte der NPCs je Art: alles, woraus Renn- und Ziel-Basiswert entstehen. */
+export type NpcArtwerte = Rennwerte & Zielwerte;
 
 /**
- * Rennwerte der NPCs: typische Ausprägung eines gut gehaltenen, ausgewachsenen Vertreters je Art ohne Erfahrung
- * (etwas Training). Abgeleitet aus erzeugten Wildtieren; ein Test prüft, dass die Tabelle zum Genetik-Katalog
- * passt. Wyvern sind die schnellsten. Die Schau-Stärke steht nicht hier: Sie folgt aus dem Idealstandard
- * (`NPC_FELD[liga].schau`).
+ * Werte der NPCs: typische Ausprägung eines gut gehaltenen, ausgewachsenen Vertreters je Art ohne Erfahrung (etwas
+ * Training), die Gelassenheit als Potenzial. Abgeleitet aus erzeugten Wildtieren; ein Test prüft, dass die Tabelle
+ * zum Genetik-Katalog passt. Wyvern sind die schnellsten, Funkendrachen die genauesten, Glutdrachen speien am
+ * kräftigsten. Die Schau-Stärke steht nicht hier: Sie folgt aus dem Idealstandard (`NPC_FELD[liga].schau`).
  */
 export const NPC_ARTWERTE: Readonly<Record<SpielArt, NpcArtwerte>> = {
-  glutdrache: { rennen: { geschwindigkeit: 22, wendigkeit: 19, ausdauer: 36, masse: 50, staerke: 45, panzerung: 34 } },
-  wyvern: { rennen: { geschwindigkeit: 52, wendigkeit: 55, ausdauer: 46, masse: 23, staerke: 23, panzerung: 15 } },
-  funkendrache: { rennen: { geschwindigkeit: 36, wendigkeit: 49, ausdauer: 35, masse: 19, staerke: 22, panzerung: 22 } },
-  lindwurm: { rennen: { geschwindigkeit: 34, wendigkeit: 17, ausdauer: 30, masse: 51, staerke: 49, panzerung: 54 } },
+  glutdrache: {
+    geschwindigkeit: 22, wendigkeit: 19, ausdauer: 36, masse: 50, staerke: 45, panzerung: 34,
+    praezision: 33, odemReichweite: 39, odemKraft: 57, gelassenheit: 40,
+  },
+  wyvern: {
+    geschwindigkeit: 52, wendigkeit: 55, ausdauer: 46, masse: 23, staerke: 23, panzerung: 15,
+    praezision: 34, odemReichweite: 33, odemKraft: 21, gelassenheit: 40,
+  },
+  funkendrache: {
+    geschwindigkeit: 36, wendigkeit: 49, ausdauer: 35, masse: 19, staerke: 22, panzerung: 22,
+    praezision: 47, odemReichweite: 34, odemKraft: 22, gelassenheit: 60,
+  },
+  lindwurm: {
+    geschwindigkeit: 34, wendigkeit: 17, ausdauer: 30, masse: 51, staerke: 49, panzerung: 54,
+    praezision: 22, odemReichweite: 21, odemKraft: 32, gelassenheit: 58,
+  },
 };
 
 /**
@@ -179,7 +272,7 @@ export interface NpcStaerke {
  * Feld einer Liga: je Disziplin das Niveau (`NpcStaerke`), dazu Erfahrung, Coach-Skill, Bindung und Arten.
  * - Schau: Anteil am Idealwert der Art (Schau-Basiswert des Idealdrachen, siehe `schauIdealwert`). So folgt die Stärke
  *   der Felder aus dem Standard: Dorf auf dem Niveau guter Wildtiere, Königlich fast am Ideal.
- * - Rennen: Faktor auf die Rennwerte der Art (`NPC_ARTWERTE`).
+ * - Rennen und Zielschießen: Faktor auf die Werte der Art (`NPC_ARTWERTE`).
  */
 export interface NpcFeldDef extends Readonly<Record<Disziplin, NpcStaerke>> {
   /** Erfahrung der NPC-Drachen in der Disziplin (gleichverteilt, 0–100). */
@@ -193,6 +286,11 @@ export interface NpcFeldDef extends Readonly<Record<Disziplin, NpcStaerke>> {
    * laufen Lindwürmer; in ein Flugrennen schickt sie kein Rivale.
    */
   readonly rennArten: Readonly<Record<Rennklasse, Readonly<Record<SpielArt, number>>>>;
+  /**
+   * Arten im Zielschießen (Gewichte), dazu die Lieblingsart der Rivalen (`RIVALE_SCHWERPUNKT`): Höhere Ligen locken
+   * Glut- und Funkendrachen an. Lindwürmer schickt kein Rivale (seltene Art), ein eigener Lindwurm startet trotzdem.
+   */
+  readonly zielArten: Readonly<Record<SpielArt, number>>;
 }
 
 /**
@@ -206,32 +304,39 @@ export const NPC_FELD: Readonly<Record<Liga, NpcFeldDef>> = {
   dorf: {
     schau: { mittel: 0.57, streuung: 0.11 },
     rennen: { mittel: 0.8, streuung: 0.05 },
+    zielschiessen: { mittel: 0.8, streuung: 0.05 },
     erfahrung: [0, 40],
     skill: [0, 4],
     bindung: { vertraut: 0.75, verbunden: 0.2, seelenband: 0.05 },
     rennArten: { flug: { glutdrache: 1, wyvern: 1, funkendrache: 1, lindwurm: 0 }, boden: { glutdrache: 0, wyvern: 0, funkendrache: 0, lindwurm: 1 } },
+    zielArten: { glutdrache: 1, wyvern: 1, funkendrache: 1, lindwurm: 0 },
   },
   regional: {
     schau: { mittel: 0.75, streuung: 0.03 },
     rennen: { mittel: 1.05, streuung: 0.03 },
+    zielschiessen: { mittel: 1.05, streuung: 0.03 },
     erfahrung: [30, 80],
     skill: [2, 7],
     bindung: { vertraut: 0.45, verbunden: 0.4, seelenband: 0.15 },
     rennArten: { flug: { glutdrache: 0.5, wyvern: 3, funkendrache: 1, lindwurm: 0 }, boden: { glutdrache: 0, wyvern: 0, funkendrache: 0, lindwurm: 1 } },
+    zielArten: { glutdrache: 2, wyvern: 0.5, funkendrache: 2, lindwurm: 0 },
   },
   koeniglich: {
     schau: { mittel: 0.86, streuung: 0.025 },
     rennen: { mittel: 1.18, streuung: 0.03 },
+    zielschiessen: { mittel: 1.18, streuung: 0.03 },
     erfahrung: [50, 100],
     skill: [4, 9],
     bindung: { vertraut: 0.3, verbunden: 0.45, seelenband: 0.25 },
     rennArten: { flug: { glutdrache: 0.3, wyvern: 4, funkendrache: 1, lindwurm: 0 }, boden: { glutdrache: 0, wyvern: 0, funkendrache: 0, lindwurm: 1 } },
+    zielArten: { glutdrache: 3, wyvern: 0.3, funkendrache: 3, lindwurm: 0 },
   },
 };
-/** Grenzen des Niveaus eines NPC (Anteil am Idealwert bzw. Faktor auf die Rennwerte) je Disziplin. */
+/** Grenzen des Niveaus eines NPC (Anteil am Idealwert bzw. Faktor auf die Werte der Art) je Disziplin. */
 export const NPC_NIVEAU_GRENZEN = {
   schau: [0.5, 1.05],
   rennen: [0.7, 1.3],
+  zielschiessen: [0.7, 1.3],
 } as const satisfies Readonly<Record<Disziplin, readonly [number, number]>>;
 /** Offene Schauklasse: Aufschlag auf das Niveau der NPCs (Schau-Spezialisten). */
 export const NPC_OFFENE_KLASSE = 0.02;
@@ -285,15 +390,17 @@ export const LIGA_REIHENFOLGE: readonly Liga[] = ['dorf', 'regional', 'koeniglic
  */
 export const LIGEN: Readonly<Record<Liga, LigaDef>> = {
   dorf: {
-    name: 'Dorf', bezeichnung: 'Dorfliga', schau: 'Dorfschau', rennen: 'Dorfrennen', meister: 'Dorfmeister',
+    name: 'Dorf', bezeichnung: 'Dorfliga', schau: 'Dorfschau', rennen: 'Dorfrennen', zielschiessen: 'Dorfschießen', meister: 'Dorfmeister',
     rufMindestens: 0, rufBis: 25, startgebuehr: 15, preisgeld: [190, 110, 70], ruf: [1, 1, 0], nenngeldStunden: true,
   },
   regional: {
-    name: 'Regional', bezeichnung: 'Regionalliga', schau: 'Regionalschau', rennen: 'Regionalrennen', meister: 'Regionalmeister',
+    name: 'Regional', bezeichnung: 'Regionalliga', schau: 'Regionalschau', rennen: 'Regionalrennen', zielschiessen: 'Regionalschießen',
+    meister: 'Regionalmeister',
     rufMindestens: 25, rufBis: 60, startgebuehr: 40, preisgeld: [320, 190, 110], ruf: [1, 0, 0], nenngeldStunden: false,
   },
   koeniglich: {
-    name: 'Königlich', bezeichnung: 'Königliche Liga', schau: 'Königliche Schau', rennen: 'Königliches Rennen', meister: 'Königlicher Meister',
+    name: 'Königlich', bezeichnung: 'Königliche Liga', schau: 'Königliche Schau', rennen: 'Königliches Rennen',
+    zielschiessen: 'Königliches Schießen', meister: 'Königlicher Meister',
     rufMindestens: 60, rufBis: 100, startgebuehr: 70, preisgeld: [480, 290, 170], ruf: [1, 0, 0], nenngeldStunden: false,
   },
 };
@@ -311,9 +418,9 @@ export interface FesttagDef {
 }
 
 /**
- * Saisonkalender (ADR 0013): acht Festtage je Jahr, an jedem Festtag je Liga Schau und Rennen.
+ * Saisonkalender (ADR 0013): acht Festtage je Jahr, an jedem Festtag je Liga jede Disziplin (`DISZIPLINEN`).
  * Die Schau wechselt zwischen Artklassen (je Art eine Schau) und offener Klasse, das Rennen zwischen den
- * Streckenprofilen. Der Festtag in Woche 11 ist die Meisterschaft aller Ligen.
+ * Streckenprofilen, das Zielschießen zwischen den Zielbahnen. Der Festtag in Woche 11 ist die Meisterschaft aller Ligen.
  */
 export const FESTTAGE: readonly FesttagDef[] = [
   { wocheImJahr: 2, name: 'Frühlingsfest', schau: 'art' },

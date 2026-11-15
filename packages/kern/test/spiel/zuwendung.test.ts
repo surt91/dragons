@@ -77,7 +77,7 @@ describe('Schwerpunkte planen', () => {
   it('Boxansicht: Schwerpunkte und besondere Tage mit Grund; am Ei nur Brutpflege', () => {
     const { s, a, klein } = gestuet(2);
     const m = moeglicheZuwendung(s, a);
-    expect(m.schwerpunkte.map((x) => x.name)).toEqual(['Training Rennen', 'Training Schau', 'Pflegen', 'Spielen']);
+    expect(m.schwerpunkte.map((x) => x.name)).toEqual(['Training Rennen', 'Training Schau', 'Training Zielschießen', 'Pflegen', 'Spielen']);
     expect(m.schwerpunkte.every((x) => x.grund === null)).toBe(true);
     expect(m.besondereTage.map((x) => [x.art, x.grund === null])).toEqual([['ausflug', true], ['technik', true], ['schauvorbereitung', true], ['brutpflege', false]]);
     const k = moeglicheZuwendung(s, klein);

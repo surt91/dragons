@@ -32,7 +32,7 @@ export const SPIELSTAND_VERSION = 5;
  * und jede Fallunterscheidung über `Disziplin` meldet dann einen Typfehler. Felder je Disziplin im Spielstand füllt
  * das Laden auf (`ergaenzeAufzaehlungen` in `speichern.ts`).
  */
-export const DISZIPLINEN = ['schau', 'rennen'] as const;
+export const DISZIPLINEN = ['schau', 'rennen', 'zielschiessen'] as const;
 export type Disziplin = (typeof DISZIPLINEN)[number];
 export type Lebensphase = 'schluepfling' | 'jungdrache' | 'halbstarker' | 'adult' | 'alt';
 /** Lebensabschnitt (drachenleben.md): Jugend bis erwachsen, Blüte bis etwa 14 Jahre, Veteran ab 16, Alt nach `LIFE`. */
@@ -47,6 +47,8 @@ export type WissenschaftlerFach = 'talentspaeher' | 'tieraerztin';
 /** Ligen als Leiter (ADR 0011): Dorf, Regional, Königlich. */
 export type Liga = 'dorf' | 'regional' | 'koeniglich';
 export type Streckenprofil = 'sprint' | 'langstrecke' | 'bergpass';
+/** Zielbahn des Zielschießens (wettbewerbe.md): Scheiben (Präzision), Weitziele (Reichweite), Tonkrüge (Odem-Kraft). */
+export type Zielbahn = 'scheiben' | 'weite' | 'kruege';
 /** Rennklasse nach Bauplan (ADR 0017): Flugrennen für Drachen, die fliegen, Bodenrennen für die übrigen. */
 export type Rennklasse = 'flug' | 'boden';
 /** Schau-Klasse: Rassestandard einer Art oder offene Klasse (bester passender Standard). */
@@ -679,7 +681,7 @@ export type HaltOrt =
 
 export interface Halt {
   readonly art: HaltArt;
-  /** Lesbarer Satz, z. B. „Das Blütenfest ist da: Schau und Rennen in allen drei Ligen.“ */
+  /** Lesbarer Satz, z. B. „Festtag Blütenfest: Wen nennst du, wen führst du selbst?“ */
   readonly text: string;
   /** Anlass; derselbe Anlass hält nur einmal. */
   readonly schluessel: string;

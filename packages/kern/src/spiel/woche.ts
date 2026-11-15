@@ -26,7 +26,7 @@ import { type Zuwendung, eigenheitTrainingsFaktor, werteZuwendungAus } from './z
 import { schreibeBindungsmomente } from './bindungsmomente.ts';
 import { saisonSchluessel } from './drachenleben.ts';
 import { type Festtag, festtag, festtagInWoche, imWettbewerb, mitFesttag } from './festtage.ts';
-import { JAHRESWERTUNG, LIGA_REIHENFOLGE, LIGEN } from './daten/wettbewerb.ts';
+import { DISZIPLIN_NAMEN, JAHRESWERTUNG, LIGA_REIHENFOLGE, LIGEN, ZIELBAHNEN } from './daten/wettbewerb.ts';
 import { ARTEN } from '../daten/arten.ts';
 import type { BriefEntwurf } from './post.ts';
 import { ehreGestuete } from './jahreswertung.ts';
@@ -36,7 +36,7 @@ import { brutWoche } from './zucht.ts';
 import { abschiedBeiHaltern, halterWoche } from './halter.ts';
 import { kinderstubeImWochenwechsel } from './kinderstube.ts';
 import { halterBriefe, zuchtbuchGebuehr } from './zuchtbuch.ts';
-import { type Drache, type Ereignis, type Finanzen, type FutterId, type Lebensphase, type Plan, type Spielstand, Spielfehler, type Wochenbericht } from './typen.ts';
+import { DISZIPLINEN, type Drache, type Ereignis, type Finanzen, type FutterId, type Lebensphase, type Plan, type Spielstand, Spielfehler, type Wochenbericht } from './typen.ts';
 
 /** Satzende für den Phasenwechsel im Bericht: „Elster ist jetzt halbstark.“ */
 const PHASEN_SATZ: Readonly<Record<Lebensphase, string>> = {
@@ -103,6 +103,11 @@ const RENNEN_SATZ: Readonly<Record<Festtag['strecke'], string>> = {
   bergpass: 'Das Rennen führt über den Bergpass.',
 };
 
+/** „Schau, Rennen und Zielschießen“. */
+function aufzaehlung(teile: readonly string[]): string {
+  return teile.length <= 1 ? (teile[0] ?? '') : `${teile.slice(0, -1).join(', ')} und ${teile.at(-1)}`;
+}
+
 /**
  * Einladung zum Festtag (ADR 0016): kurze Erzählung; Startgebühr, Preisgeld, Zugang und Ruf-Grenze je Liga stehen in
  * den Folgen.
@@ -117,11 +122,12 @@ function einladung(fest: Festtag, ruf: number): BriefEntwurf {
   if (fest.klasse === 'art') folgen.push(`Artklassen: ${fest.artklassen.map((a) => ARTEN[a].name).join(', ')}`);
   const anfang = fest.meisterschaft
     ? 'Herzlich willkommen zur Meisterschaft! Wer gewinnt, trägt ein Jahr lang den Meistertitel seiner Liga.'
-    : `Herzlich willkommen ${mitFesttag('zu', fest.name)}! Diese Woche gibt es Schau und Rennen in allen drei Ligen.`;
+    : `Herzlich willkommen ${mitFesttag('zu', fest.name)}! Es gibt ${aufzaehlung(DISZIPLINEN.map((d) => DISZIPLIN_NAMEN[d]))} in allen drei Ligen.`;
   const schau = fest.klasse === 'art' ? 'Die Schau ist nach Arten getrennt.' : 'Bei der Schau treten alle Arten gemeinsam an.';
   return {
     art: 'einladung', absender: `${ABSENDER.festkomitee} ${fest.name}`, betreff: `Einladung: ${fest.name}`, festtagId: fest.id,
-    text: `${anfang} ${schau} ${RENNEN_SATZ[fest.strecke]} Wer nicht fliegt, läuft im Bodenrennen.\n\nWir freuen uns auf dich und deine Drachen.`,
+    text: `${anfang} ${schau} ${RENNEN_SATZ[fest.strecke]} Wer nicht fliegt, läuft im Bodenrennen. Geschossen wird auf ${ZIELBAHNEN[fest.zielbahn].name}.`
+      + '\n\nWir freuen uns auf dich und deine Drachen.',
     folgen,
   };
 }

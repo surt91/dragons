@@ -3,7 +3,7 @@
  * Die Schwerpunkte selbst stehen in `daten/drachenleben.ts` (`SCHWERPUNKTE_JE_JAHRESZEIT`, `TAETIGKEITEN`).
  * Startwerte fürs Balancing.
  */
-import type { Disziplin, Rennklasse, Jahreszeit, Streckenprofil } from '../typen.ts';
+import type { Disziplin, Rennklasse, Jahreszeit, Streckenprofil, Zielbahn } from '../typen.ts';
 
 /** Besondere Tage je Jahreszeit; nicht genutzte verfallen am Ende der Jahreszeit. */
 export const BESONDERE_TAGE = {
@@ -14,11 +14,13 @@ export const BESONDERE_TAGE = {
 
 /**
  * Anwendungsfall einer Technik: Disziplin und – je nach Technik – Streckenprofil und Rennklasse (Flug- oder
- * Bodenrennen), Art der Schauklasse (Artklasse oder offene Klasse) oder Jahreszeit des Festtags (Hallenschau im Winter).
+ * Bodenrennen), Art der Schauklasse (Artklasse oder offene Klasse), Zielbahn des Zielschießens oder Jahreszeit des
+ * Festtags (Hallenschau im Winter).
  */
 export interface TechnikAnwendung {
   readonly disziplin: Disziplin;
   readonly strecke?: Streckenprofil;
+  readonly zielbahn?: Zielbahn;
   /** Nur in dieser Rennklasse; lernen kann sie nur, wer dort startet. */
   readonly rennklasse?: Rennklasse;
   readonly klasse?: 'art' | 'offen';
@@ -36,7 +38,7 @@ export interface TechnikDef {
   readonly uebung: readonly [string, string, string];
 }
 
-/** Je Schau und Rennklasse drei Techniken (ADR 0013, Bodenrennen ADR 0017). */
+/** Je Schau, Rennklasse und Zielschießen drei Techniken (ADR 0013, Bodenrennen ADR 0017, Zielschießen ADR 0018). */
 export const TECHNIKEN: Readonly<Record<string, TechnikDef>> = {
   blitzstart: {
     id: 'blitzstart', name: 'Blitzstart', anwendung: { disziplin: 'rennen', strecke: 'sprint', rennklasse: 'flug' }, anwendungText: 'Flugrennen auf der Sprintstrecke',
@@ -117,6 +119,33 @@ export const TECHNIKEN: Readonly<Record<string, TechnikDef>> = {
       '{name} kriecht über den Steinhaufen hinter der Scheune. Ein paar Brocken rollen mit.',
       '{name} setzt die Füße schon mit Bedacht und hält sich gut am Hang.',
       '{name} gleitet über das Geröll, als wäre es eine Wiese. Der Geröllgang sitzt.',
+    ],
+  },
+  atemruhe: {
+    id: 'atemruhe', name: 'Atemruhe', anwendung: { disziplin: 'zielschiessen', zielbahn: 'scheiben' }, anwendungText: 'Zielschießen auf Scheiben',
+    beschreibung: 'Vor dem Schuss ausatmen und ganz still werden.',
+    uebung: [
+      '{name} zielt auf die Scheibe am Zaun. Kurz vor dem Schuss zuckt der Schwanz, und der Odem geht daneben.',
+      '{name} atmet aus, bevor {er} zielt. Die Scheibe bekommt schon einen Brandfleck am Rand.',
+      '{name} wird ganz still, atmet aus und trifft die Mitte. Die Atemruhe sitzt.',
+    ],
+  },
+  hoherBogen: {
+    id: 'hoherBogen', name: 'Hoher Bogen', anwendung: { disziplin: 'zielschiessen', zielbahn: 'weite' }, anwendungText: 'Zielschießen auf Weitziele',
+    beschreibung: 'Den Odem schräg nach oben schicken, damit er weiter trägt.',
+    uebung: [
+      '{name} schickt den Odem steil in die Luft. Die Krähen schimpfen, das Ziel bleibt heil.',
+      '{name} findet den richtigen Winkel immer öfter. Der Odem landet kurz vor dem Pfahl.',
+      '{name} schickt den Odem in einem weiten Bogen bis zum Pfahl am Feldrand. Der Hohe Bogen sitzt.',
+    ],
+  },
+  volleLadung: {
+    id: 'volleLadung', name: 'Volle Ladung', anwendung: { disziplin: 'zielschiessen', zielbahn: 'kruege' }, anwendungText: 'Zielschießen auf Tonkrüge',
+    beschreibung: 'Den Odem bis zum Letzten aufladen und auf einmal loslassen.',
+    uebung: [
+      '{name} lädt den Odem auf und hustet ihn zu früh heraus. Der Krug wackelt nur.',
+      '{name} hält die Ladung schon länger. Der Krug bekommt einen Sprung.',
+      '{name} lädt bis zum Letzten auf und lässt los. Der Krug zerspringt in hundert Scherben. Die volle Ladung sitzt.',
     ],
   },
 };

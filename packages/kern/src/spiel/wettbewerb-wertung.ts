@@ -19,6 +19,7 @@ import { COACH } from './daten/wirtschaft.ts';
 import {
   DISZIPLIN, type DisziplinDef, ERGEBNIS_RAUSCHEN, GAST_GESTUETE, KORRIDOR, NPC_ARTWERTE, NPC_FELD, NPC_NIVEAU_GRENZEN, NPC_OFFENE_KLASSE,
   NPC_SCHAU_HALTUNG, NPC_TAGESFORM, RENNEN, RENNKLASSEN, RIVALEN, RIVALE_SCHWERPUNKT, type RivaleDef, type Rennwerte, type Renngewichte,
+  ZIELBAHNEN, type Zielgewichte, type Zielwerte,
   SCHAU, TAGESFORM_JE_ERSCHOEPFUNG, TEILNEHMER,
 } from './daten/wettbewerb.ts';
 import { bindungsstufe, bindungsstufeDef, erfahrungsFaktor, saisonSchluessel, stimmungDef } from './drachenleben.ts';
@@ -32,7 +33,7 @@ import { idealPhaenotyp, standardtreue } from './standard.ts';
 import { SPIEL_ART, SPIEL_ARTEN, type SpielArt, VERBREITETE_ARTEN } from './daten/arten.ts';
 import {
   type Disziplin, type Drache, type EigenheitId, type Gegner, type Korridor, type Rennklasse, type Spielstand, Spielfehler,
-  type Streckenprofil,
+  type Streckenprofil, type Zielbahn,
 } from './typen.ts';
 
 // ---------------------------------------------------------------- Basiswert und Korridor
@@ -45,7 +46,7 @@ export interface Basiswert {
   readonly tagesform: number;
   /** Faktor aus der Erfahrung in der Disziplin (1 bis 1,08). */
   readonly erfahrung: number;
-  /** Altersfaktor (1 bis zum 14. Lebensjahr, dann sinkend) – wirkt in Schau und Rennen. */
+  /** Altersfaktor (1 bis zum 14. Lebensjahr, dann sinkend) – wirkt in jeder Disziplin. */
   readonly alter: number;
   /** Faktor aus gelernten Techniken, die hier wirken (+2 % je Technik, ADR 0013). */
   readonly technik: number;
@@ -86,6 +87,7 @@ export function basiswert(d: Drache, v: Veranstaltung, woche: number, phaenotyp:
   switch (v.disziplin) {
     case 'rennen': return rennBasiswert(d, v, woche, phaenotyp, faktoren);
     case 'schau': return schauBasiswert(d, v, woche, phaenotyp, faktoren);
+    case 'zielschiessen': return zielBasiswert(d, v, woche, phaenotyp, faktoren);
     default: return v.disziplin satisfies never;
   }
 }
@@ -125,6 +127,37 @@ function schauBasiswert(d: Drache, v: Veranstaltung, woche: number, phaenotyp: P
     basiswert: runde(Math.max(1, schauwert(werte, d.praesentation) * f.tagesform * f.erfahrung * alter * f.technik * f.vorbereitung)),
     werte, alter, ...f,
   };
+}
+
+function zielBasiswert(d: Drache, v: Veranstaltung, woche: number, phaenotyp: Phaenotyp, f: Faktoren): Basiswert {
+  // Der Altersfaktor steckt in der Ausprägung; die Gelassenheit ist Wesen (Potenzial) und altert nicht.
+  const a = auspraegung(d, woche, phaenotyp);
+  const werte: Zielwerte = {
+    praezision: a.praezision, odemReichweite: a.odemReichweite, odemKraft: a.odemKraft, wendigkeit: a.wendigkeit, ausdauer: a.ausdauer,
+    gelassenheit: phaenotyp.potenzial.gelassenheit,
+  };
+  const b = zielwert(werte, zielbahnVon(v));
+  return {
+    basiswert: runde(Math.max(1, b * f.tagesform * f.erfahrung * f.technik)), werte, alter: altersfaktor(d, woche, phaenotyp), ...f,
+  };
+}
+
+/** Zielbahn eines Zielschießens (wirft bei anderen Disziplinen). */
+export function zielbahnVon(v: Pick<Veranstaltung, 'id' | 'zielbahn'>): Zielbahn {
+  if (!v.zielbahn) throw new Spielfehler('keinZielschiessen', `${v.id} ist kein Zielschießen.`);
+  return v.zielbahn;
+}
+
+/** Gewichte der Attribute in einem Zielschießen (nach der Zielbahn) – für Anschlagbrett und Minispiel. */
+export function zielGewichte(v: Pick<Veranstaltung, 'id' | 'zielbahn'>): Zielgewichte {
+  return ZIELBAHNEN[zielbahnVon(v)].gewichte;
+}
+
+/** Basiswert des Zielschießens aus den Zielwerten: gewichtet nach der Zielbahn. */
+export function zielwert(werte: Zielwerte, bahn: Zielbahn): number {
+  let b = 0;
+  for (const [attribut, w] of Object.entries(ZIELBAHNEN[bahn].gewichte)) b += w * werte[attribut as keyof Zielwerte];
+  return b;
 }
 
 /** Strecke und Rennklasse eines Rennens (wirft bei einer Schau). */
@@ -249,8 +282,8 @@ function gewichtet<T extends string>(zufall: Zufall, gewichte: Readonly<Partial<
 
 /**
  * Art eines NPC: in einer Artklasse die Art der Klasse; sonst schickt das Gestüt oft seine Lieblingsart, in der offenen
- * Klasse sonst eine der verbreiteten Arten, im Rennen die Arten der Rennklasse nach Liga. Im Bodenrennen laufen nur die
- * Arten der Rennklasse (`RENNKLASSEN[k].lieblingsart`).
+ * Klasse sonst eine der verbreiteten Arten, im Rennen die Arten der Rennklasse nach Liga, im Zielschießen die Arten
+ * des Zielschießens nach Liga. Im Bodenrennen laufen nur die Arten der Rennklasse (`RENNKLASSEN[k].lieblingsart`).
  */
 function npcArt(v: Veranstaltung, rivale: RivaleDef, zufall: Zufall): SpielArt {
   switch (v.disziplin) {
@@ -262,18 +295,21 @@ function npcArt(v: Veranstaltung, rivale: RivaleDef, zufall: Zufall): SpielArt {
       if (RENNKLASSEN[rennklasse].lieblingsart && zufall.chance(RIVALE_SCHWERPUNKT)) return rivale.schwerpunkt;
       return gewichtet(zufall, NPC_FELD[v.liga].rennArten[rennklasse]);
     }
+    case 'zielschiessen':
+      return zufall.chance(RIVALE_SCHWERPUNKT) ? rivale.schwerpunkt : gewichtet(zufall, NPC_FELD[v.liga].zielArten);
     default: return v.disziplin satisfies never;
   }
 }
 
-/** Grundwert eines NPC ohne Erfahrung: Schau aus dem Idealwert der Art, Rennen aus den Rennwerten der Art. */
+/** Grundwert eines NPC ohne Erfahrung: Schau aus dem Idealwert der Art, Rennen und Zielschießen aus den Werten der Art. */
 function npcGrundwert(art: SpielArt, v: Veranstaltung): number {
   switch (v.disziplin) {
     case 'schau': return schauIdealwert(art);
     case 'rennen': {
       const { strecke, rennklasse } = rennart(v);
-      return rennwert(NPC_ARTWERTE[art].rennen, strecke, rennklasse);
+      return rennwert(NPC_ARTWERTE[art], strecke, rennklasse);
     }
+    case 'zielschiessen': return zielwert(NPC_ARTWERTE[art], zielbahnVon(v));
     default: return v.disziplin satisfies never;
   }
 }
@@ -286,6 +322,7 @@ function artenDerKlasse(v: Veranstaltung): readonly SpielArt[] {
       const { rennklasse } = rennart(v);
       return SPIEL_ARTEN.filter((a) => NPC_FELD[v.liga].rennArten[rennklasse][a] > 0);
     }
+    case 'zielschiessen': return SPIEL_ARTEN.filter((a) => NPC_FELD[v.liga].zielArten[a] > 0);
     default: return v.disziplin satisfies never;
   }
 }

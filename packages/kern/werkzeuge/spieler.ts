@@ -18,7 +18,7 @@
  * Minispiel: Der selbst geführte Start hat p ≈ `profil.p` ± 0,15 (normalverteilt, begrenzt auf 0–1).
  */
 import {
-  type ArtId, type Aussehen, type Drache, type Ei, type Festtag, type GeraetId, type Halt, type Liga, type Schwerpunkt,
+  type ArtId, type Aussehen, DISZIPLINEN, type Disziplin, type Drache, type Ei, type Festtag, type GeraetId, type Halt, type Liga, type Schwerpunkt,
   type Spielstand, type Startaussicht, GERAETE, idealstandardVon, LIGEN, PERSONAL_KANDIDATEN, STANDARD_MERKMALE, TECHNIKEN,
   alterInWochen, angebotsInfo, artBezeichnung, ausbauPreis, ausflugsziele, aussehenVon, baueAus, behalteJungtier,
   beginneAusflug, bekannteGenotypen, benenneDrache, bereiteSchauVor, bereiteStartVor, besondereTage, bestaetigeZuwendung,
@@ -55,7 +55,7 @@ export type HandlungsArt =
 
 export interface StartProtokoll {
   readonly liga: Liga;
-  readonly disziplin: 'schau' | 'rennen';
+  readonly disziplin: Disziplin;
   readonly platz: number;
   readonly teilnehmer: number;
   readonly selbst: boolean;
@@ -88,6 +88,8 @@ type Tue = (art: HandlungsArt, weiteres?: Omit<Handlung, 'art' | 'woche'>) => vo
 type Notizbuch = ReturnType<typeof zuchtnotizbuch>;
 
 const LIGA_RANG: Readonly<Record<Liga, number>> = { dorf: 0, regional: 1, koeniglich: 2 };
+/** Trainingsplan je Disziplin (`START_PLAENE`). */
+const TRAININGSPLAN: Readonly<Record<Disziplin, string>> = { schau: 'plan-schau', rennen: 'plan-rennen', zielschiessen: 'plan-zielschiessen' };
 const EINSCHAETZUNG_RANG: Readonly<Record<string, number>> = { favorit: 3, podium: 2, aussenseiter: 1, chancenlos: 0 };
 /** Ist das Ideal-Allel eines Zuchtziels rezessiv (nur reinerbig sichtbar)? Träger erkennt man nur im Labor oder Notizbuch. */
 function rezessiv(art: ArtId, locus: string): boolean {
@@ -176,11 +178,11 @@ export function erzeugeSpieler(profil: Spielerprofil, seed: number): Spieler {
   const zucht = profil.haltung === 'zucht';
   const zielart: SpielArt = profil.zielart ?? 'funkendrache';
   /** Disziplin je Drache (aus den Einschätzungen an den Festtagen). */
-  const disziplin = new Map<string, 'schau' | 'rennen'>();
+  const disziplin = new Map<string, Disziplin>();
   /** Schon gesehene Halter-Tiere (Schlupfbriefe, Vermittlungen). */
   const gesehen = new Set<string>();
   /** Starts des Personals je Disziplin (für die Einstellung eines Coaches). */
-  const personalStarts: { woche: number; disziplin: 'schau' | 'rennen' }[] = [];
+  const personalStarts: { woche: number; disziplin: Disziplin }[] = [];
   let letzterDrachenkauf = -999;
   let tagRunde = 0;
   let namenZaehler = (seed * 13) % RUFNAMEN.length;
@@ -212,7 +214,7 @@ export function erzeugeSpieler(profil: Spielerprofil, seed: number): Spieler {
     for (const d of stallDrachen(s)) {
       const phase = lebensphase(d, s.woche);
       if (phase !== 'adult' && phase !== 'halbstarker' && phase !== 'alt') continue;
-      const plan = d.erschoepfung >= 0.6 ? null : (disziplin.get(d.id) ?? 'schau') === 'schau' ? 'plan-schau' : 'plan-rennen';
+      const plan = d.erschoepfung >= 0.6 ? null : TRAININGSPLAN[disziplin.get(d.id) ?? 'schau'];
       if (d.planId !== plan) {
         s = weisePlanZu(s, plan, [d.id]);
         tue('training', { drachenId: d.id });
@@ -531,8 +533,15 @@ export function erzeugeSpieler(profil: Spielerprofil, seed: number): Spieler {
       .sort((a, b) => b.geschluepft - a.geschluepft);
     const erwachsene = imStall.filter((d) => ['adult', 'alt'].includes(lebensphase(d, s.woche)));
     const stamm = stammstarter(s);
-    const pflege = (d: Drache): Schwerpunkt => ((disziplin.get(d.id) ?? 'schau') === 'schau'
-      ? { taetigkeit: 'pflegen', ziel: d.id } : { taetigkeit: 'trainieren', ziel: d.id, disziplin: 'rennen' });
+    // Schautiere pflegen (Glanz), alle anderen trainieren in ihrer Disziplin.
+    const pflege = (d: Drache): Schwerpunkt => {
+      const dz = disziplin.get(d.id) ?? 'schau';
+      switch (dz) {
+        case 'schau': return { taetigkeit: 'pflegen', ziel: d.id };
+        case 'rennen': case 'zielschiessen': return { taetigkeit: 'trainieren', ziel: d.id, disziplin: dz };
+        default: return dz satisfies never;
+      }
+    };
     if (zucht) {
       const starter = erwachsene.filter((d) => stamm.has(d.id))
         .sort((a, b) => standardvergleich(s, b.id).standardtreue - standardvergleich(s, a.id).standardtreue);
@@ -571,22 +580,21 @@ export function erzeugeSpieler(profil: Spielerprofil, seed: number): Spieler {
   /** Beste Veranstaltung des Festtags für einen Drachen (nach Aussicht); merkt die bessere Disziplin. */
   function bestesZiel(s: Spielstand, f: Festtag, d: Drache): Startaussicht | null {
     const moeglich: Startaussicht[] = [];
-    let besteSchau = -1;
-    let besteRennen = -1;
+    const beste = new Map<Disziplin, number>();
     for (const v of f.veranstaltungen) {
       if (pruefeStart(s, v.id, d.id) !== null) continue;
       // Höhere Ligen kosten mehr: dort nur mit etwas Geld über der Startgebühr.
       if (v.liga !== 'dorf' && s.gestuet.geld < v.startgebuehr + 100) continue;
       const a = startaussicht(s, v.id, d.id);
       const rang = (EINSCHAETZUNG_RANG[a.einschaetzung] ?? 0) + 4 * LIGA_RANG[v.liga];
-      if (v.disziplin === 'schau') besteSchau = Math.max(besteSchau, rang);
-      else besteRennen = Math.max(besteRennen, rang);
+      beste.set(v.disziplin, Math.max(beste.get(v.disziplin) ?? -1, rang));
       if (a.einschaetzung === 'chancenlos') continue;
       // Außenseiter nur in der Dorfliga (billig, bringt Erfahrung).
       if (a.einschaetzung === 'aussenseiter' && v.liga !== 'dorf') continue;
       moeglich.push(a);
     }
-    if (besteSchau >= 0 && besteRennen >= 0) disziplin.set(d.id, besteRennen > besteSchau ? 'rennen' : 'schau');
+    // Die beste Disziplin (bei Gleichstand die frühere in `DISZIPLINEN`), sobald mindestens zwei zur Wahl stehen.
+    if (beste.size >= 2) disziplin.set(d.id, [...beste].reduce((a, b) => (b[1] > a[1] || (b[1] === a[1] && DISZIPLINEN.indexOf(b[0]) < DISZIPLINEN.indexOf(a[0])) ? b : a))[0]);
     return moeglich.sort((a, b) => aussichtsRang(b) - aussichtsRang(a))[0] ?? null;
   }
 
@@ -716,7 +724,7 @@ export function erzeugeSpieler(profil: Spielerprofil, seed: number): Spieler {
   function personal(s0: Spielstand, tue: Tue): Spielstand {
     let s = s0;
     // Coach der Stufe 3, wenn das Personal in den letzten zwölf Wochen mindestens vier Starts der Disziplin führte.
-    for (const [diszi, id] of [['schau', 'handlerin-ammerland'], ['rennen', 'flugjockey-wendel']] as const) {
+    for (const [diszi, id] of [['schau', 'handlerin-ammerland'], ['rennen', 'flugjockey-wendel'], ['zielschiessen', 'schiessmeister-konrad']] as const) {
       const zuletzt = personalStarts.filter((x) => x.disziplin === diszi && x.woche > s.woche - 12).length;
       const hat = s.personal.some((p) => p.rolle === 'coach' && p.disziplin === diszi);
       const k = PERSONAL_KANDIDATEN.find((x) => x.id === id)!;

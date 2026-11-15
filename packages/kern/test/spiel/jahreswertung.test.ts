@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  JAHRESWERTUNG, RIVALEN_GESTUETE, type Spielstand, type StartErgebnis, beendeWoche, bereiteStartVor, festtageImJahr,
+  DISZIPLINEN, JAHRESWERTUNG, RIVALEN_GESTUETE, type Spielstand, type StartErgebnis, beendeWoche, bereiteStartVor, festtageImJahr,
   jahreswertung, setzeGenotyp, werteStartAus, wertungsRangliste, wertungsTitel,
 } from '../../src/index.ts';
 import { fuegeTierHinzu, leeresGestuet } from './hilfen.ts';
@@ -20,16 +20,16 @@ describe('Jahreswertung der Gestüte (ADR 0013)', () => {
     const s: Spielstand = { ...leeresGestuet(4), woche: 24 };
     const w = jahreswertung(s, 1);
     expect(w).toMatchObject({ jahr: 1, gewertet: 8, ausstehend: 0 });
-    expect(w.tabellen).toHaveLength(6);
+    expect(w.tabellen).toHaveLength(3 * DISZIPLINEN.length);
     const summe = JAHRESWERTUNG.punkte.reduce((a, b) => a + b, 0);
     for (const t of w.tabellen) {
       expect(t.rangliste).toHaveLength(9);
       expect(t.rangliste.map((x) => x.gestuet).sort()).toEqual([s.gestuet.name, ...RIVALEN_GESTUETE].sort());
       // Je Festtag zählt je Gestüt nur sein bester Platz. Die Klassen nur seltener Arten (Artklasse Lindwurm,
-      // Bodenrennen) bestreiten Gastgestüte, die nicht mitzählen (ADR 0017): Rennen 8 Veranstaltungen, Schau aus den
-      // Artklassen der drei verbreiteten Arten.
+      // Bodenrennen) bestreiten Gastgestüte, die nicht mitzählen (ADR 0017): Rennen und Zielschießen 8 Veranstaltungen,
+      // Schau aus den Artklassen der drei verbreiteten Arten.
       const gesamt = t.rangliste.reduce((a, x) => a + x.punkte, 0);
-      if (t.disziplin === 'rennen') expect(gesamt).toBe(8 * summe);
+      if (t.disziplin !== 'schau') expect(gesamt).toBe(8 * summe);
       else {
         expect(gesamt).toBeGreaterThan(8 * summe);
         expect(gesamt).toBeLessThanOrEqual(4 * summe + 4 * 3 * summe);

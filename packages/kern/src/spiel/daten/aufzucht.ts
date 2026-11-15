@@ -77,6 +77,8 @@ export const NAEHRSTOFF_JE_ATTRIBUT: Readonly<Partial<Record<Leistungsattribut, 
 export const TRAINING: Readonly<Record<Disziplin, { readonly name: string; readonly attribute: Readonly<Partial<Record<Leistungsattribut, number>>>; readonly praesentation: number }>> = {
   rennen: { name: 'Flugparcours', attribute: { geschwindigkeit: 1, wendigkeit: 0.8, ausdauer: 0.8 }, praesentation: 0 },
   schau: { name: 'Präsentationsring', attribute: { konstitution: 0.3 }, praesentation: 1 },
+  // Odem-Kraft und -Reichweite wachsen nur mit Elementarstoff (`NAEHRSTOFF_JE_ATTRIBUT`); die Gelassenheit ist Anlage.
+  zielschiessen: { name: 'Schießstand', attribute: { praezision: 1, odemKraft: 0.8, odemReichweite: 0.8 }, praesentation: 0 },
 };
 
 export const LEBENSPHASEN: readonly { readonly phase: Lebensphase; readonly name: string; readonly abWoche: number }[] = [

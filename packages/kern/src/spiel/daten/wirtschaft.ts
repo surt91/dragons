@@ -201,6 +201,7 @@ export const PERSONAL_KANDIDATEN: readonly PersonalKandidat[] = [
   { id: 'flugjockey-wendel', name: 'Flugjockey Wendel', rolle: 'coach', disziplin: 'rennen', stufe: 3, gehalt: 15, handgeld: 100 },
   { id: 'flugjockey-ilka', name: 'Flugjockey Ilka', rolle: 'coach', disziplin: 'rennen', stufe: 6, gehalt: 30, handgeld: 300 },
   { id: 'handlerin-ammerland', name: 'Schau-Handlerin Ammerland', rolle: 'coach', disziplin: 'schau', stufe: 3, gehalt: 15, handgeld: 100 },
+  { id: 'schiessmeister-konrad', name: 'Schießmeister Konrad', rolle: 'coach', disziplin: 'zielschiessen', stufe: 3, gehalt: 15, handgeld: 100 },
   { id: 'talentspaeher-rudi', name: 'Talentspäher Rudi (Anfänger)', rolle: 'wissenschaftler', fach: 'talentspaeher', stufe: 1, gehalt: 12, handgeld: 50 },
   { id: 'talentspaeherin-marga', name: 'Talentspäherin Marga (Expertin)', rolle: 'wissenschaftler', fach: 'talentspaeher', stufe: 3, gehalt: 35, handgeld: 250 },
   { id: 'tieraerztin-hella', name: 'Tierärztin Hella (Gesellin)', rolle: 'wissenschaftler', fach: 'tieraerztin', stufe: 2, gehalt: 22, handgeld: 120 },

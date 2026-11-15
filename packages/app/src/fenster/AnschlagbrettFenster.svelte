@@ -10,7 +10,7 @@
 -->
 <script lang="ts">
   import {
-    ARTEN, EINSCHAETZUNG_NAMEN, type Fuehrung, LIGA_REIHENFOLGE, LIGEN, type Liga, NENNUNGSLIMIT, type Startaussicht,
+    ARTEN, type Disziplin, EINSCHAETZUNG_NAMEN, type Fuehrung, LIGA_REIHENFOLGE, LIGEN, type Liga, NENNUNGSLIMIT, type Startaussicht,
     type Veranstaltung, anschlagbrett, artBezeichnung, bereiteStartVor, besterCoach, eigeneDrachen, festtagVorschau, kalender,
     offenerSelbstStart, pruefeFuehrung, rennGewichte, setzeFuehrung, startaussicht,
   } from '@drachen/kern';
@@ -56,7 +56,7 @@
     }
   }
 
-  const personalName = (v: { disziplin: 'schau' | 'rennen' }): string => besterCoach(s, v.disziplin)?.name ?? 'das Personal';
+  const personalName = (v: { disziplin: Disziplin }): string => besterCoach(s, v.disziplin)?.name ?? 'das Personal';
   /** Name ohne den Festtag („Dorfschau (Funkendrache)“). */
   const kurz = (name: string): string => name.replace(`${f.name}: `, '');
 

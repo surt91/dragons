@@ -28,7 +28,7 @@ export const HALTER: readonly HalterDef[] = [
   { id: 'imker-bode', name: 'Imker Bode', ort: 'Lindenau', vorliebe: 'schau', profil: 'Hält Bienen und Drachen und führt beide gern auf dem Markt vor.' },
   { id: 'schmiedin-gerda', name: 'Schmiedin Gerda', ort: 'Eisenbach', vorliebe: 'rennen', profil: 'Braucht Drachen fürs Schmiedefeuer und fürs Herbstrennen.' },
   { id: 'pfarrer-anselm', name: 'Pfarrer Anselm', ort: 'Heiligenbronn', vorliebe: null, profil: 'Lässt die Drachen im Pfarrgarten weiden und liest ihnen abends vor.' },
-  { id: 'familie-moosgrund', name: 'Familie Moosgrund', ort: 'Moosgrund', vorliebe: null, profil: 'Fünf Kinder, ein großer Hof, und jeder Drache hat eine Patin.' },
+  { id: 'familie-moosgrund', name: 'Familie Moosgrund', ort: 'Moosgrund', vorliebe: 'zielschiessen', profil: 'Fünf Kinder, ein großer Hof, und hinter der Scheune stehen Tonkrüge zum Zielen.' },
   { id: 'kapitaenin-wiebke', name: 'Kapitänin Wiebke Strand', ort: 'Salzhafen', vorliebe: 'rennen', profil: 'Fuhr früher zur See, ihre Drachen fliegen jeden Morgen die Küste ab.' },
   { id: 'gaertner-ole', name: 'Hofgärtner Ole', ort: 'Schloss Rosenhag', vorliebe: 'schau', profil: 'Pflegt die Schlossdrachen so sorgfältig wie die Rosen.' },
   { id: 'lehrerin-mathilde', name: 'Dorflehrerin Mathilde', ort: 'Birkenried', vorliebe: 'schau', profil: 'Ihre Schulklasse hilft beim Striegeln und kommt zu jeder Schau mit.' },

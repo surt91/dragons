@@ -33,6 +33,8 @@ export const START_PLAENE: readonly Plan[] = [
   { id: 'plan-erhaltung', name: 'Erhaltung', futter: { hammel: 2, fisch: 1, erz: 1 }, training: null },
   { id: 'plan-rennen', name: 'Renntraining', futter: { hammel: 3, fisch: 1, erz: 1 }, training: 'rennen' },
   { id: 'plan-schau', name: 'Schautraining', futter: { hammel: 3, fisch: 1, erz: 1, beeren: 2 }, training: 'schau' },
+  // Kohle für den Odem: Odem-Kraft und -Reichweite wachsen nur mit Elementarstoff.
+  { id: 'plan-zielschiessen', name: 'Schießtraining', futter: { hammel: 3, fisch: 1, erz: 1, kohle: 1 }, training: 'zielschiessen' },
 ];
 
 const STANDARDPLAENE: Readonly<Record<Lebensphase, string>> = {

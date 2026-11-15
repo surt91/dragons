@@ -7,7 +7,7 @@
  *
  * Alle Koordinaten sind Bühnenpixel: 1600 × 900, Ursprung oben links; Panoramen sind breiter und scrollen.
  */
-import type { Aussehen, EiAussehen, Jahreszeit, Pose, Spielstand } from '@drachen/kern';
+import type { Aussehen, Disziplin, EiAussehen, Jahreszeit, Pose, Spielstand } from '@drachen/kern';
 import type { Aktion, RaumId } from '../lib/fenster.ts';
 import type { DrachenRaum } from './drachenmassstab.ts';
 import type { Seitenreserve } from '../lib/komponenten/buehnenpassung.ts';
@@ -312,7 +312,7 @@ export type Requisit =
    */
   | {
     readonly typ: 'trophaee'; readonly art: 'pokal' | 'rosette' | 'meisterpokal' | 'ehrenteller' | 'urkunde';
-    readonly disziplin: 'schau' | 'rennen' | null; readonly material: 'zinn' | 'messing' | 'gold';
+    readonly disziplin: Disziplin | null; readonly material: 'zinn' | 'messing' | 'gold';
     readonly stufe: 'gold' | 'silber' | 'bronze'; readonly krone: boolean; readonly anzahl: number;
   }
   | { readonly typ: 'brief'; readonly anzahl: number }

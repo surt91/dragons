@@ -1,5 +1,6 @@
 /**
- * Saisonkalender (ADR 0013): acht Festtage je Jahr, an jedem Festtag je Liga Schau und Rennen. An Artklassen-Festtagen
+ * Saisonkalender (ADR 0013): acht Festtage je Jahr, an jedem Festtag je Liga Schau, Rennen und Zielschießen (ADR 0018,
+ * eine Veranstaltung auf der Zielbahn des Festtags, `ZIELBAHNEN`). An Artklassen-Festtagen
  * hat jede Art (`ARTKLASSEN`) ihre eigene Schau: Jeder reinrassige Drache startet in der Klasse seiner Art, gegen ein
  * Feld dieser Art; Mischlinge starten nur in der offenen Klasse. Das Rennen gibt es je Rennklasse (`RENNKLASSEN`,
  * ADR 0017): Flugrennen für Drachen, die fliegen, Bodenrennen für die übrigen, auf derselben Strecke.
@@ -16,12 +17,12 @@ import { ARTEN } from '../daten/arten.ts';
 import type { ArtId } from '../daten/referenz-aussehen.ts';
 import {
   ARTIKEL, ARTKLASSEN, DISZIPLIN, FESTTAGE, type FesttagDef, LIGA_REIHENFOLGE, LIGEN, MEISTERSCHAFT, RENNKLASSE_REIHENFOLGE, RENNKLASSEN,
-  STRECKENPROFILE,
+  STRECKENPROFILE, ZIELBAHN_REIHENFOLGE, ZIELBAHNEN,
 } from './daten/wettbewerb.ts';
 import { WOCHEN_JE_JAHR, absoluteWoche, kalender } from './grundlagen.ts';
 import {
   type Disziplin, DISZIPLINEN, type Jahreszeit, type Liga, type Rennklasse, type SchauKlasse, type Spielstand, Spielfehler,
-  type Streckenprofil,
+  type Streckenprofil, type Zielbahn,
 } from './typen.ts';
 
 export interface Veranstaltung {
@@ -36,6 +37,8 @@ export interface Veranstaltung {
   /** Rennen: Flugrennen oder Bodenrennen (ADR 0017); beide auf derselben Strecke. */
   readonly rennklasse?: Rennklasse;
   readonly strecke?: Streckenprofil;
+  /** Zielschießen: die Zielbahn des Festtags (`ZIELBAHNEN`). */
+  readonly zielbahn?: Zielbahn;
   readonly startgebuehr: number;
   /** Preisgeld für Platz 1, 2, 3 … */
   readonly preisgeld: readonly number[];
@@ -60,7 +63,12 @@ export interface Festtag {
   /** Arten mit eigener Schau an diesem Festtag (leer bei der offenen Klasse). */
   readonly artklassen: readonly ArtId[];
   readonly strecke: Streckenprofil;
-  /** Je Liga (Dorf, Regional, Königlich) die Schau – offene Klasse oder je Artklasse eine – und je Rennklasse ein Rennen. */
+  /** Zielbahn des Zielschießens an diesem Festtag. */
+  readonly zielbahn: Zielbahn;
+  /**
+   * Je Liga (Dorf, Regional, Königlich) die Schau – offene Klasse oder je Artklasse eine –, je Rennklasse ein Rennen und
+   * ein Zielschießen.
+   */
   readonly veranstaltungen: readonly Veranstaltung[];
 }
 
@@ -79,6 +87,7 @@ function baueFesttag(jahr: number, def: FesttagDef): Festtag {
   const klassen: readonly SchauKlasse[] = def.schau === 'art' ? ARTKLASSEN : ['offen'];
   const profile = Object.keys(STRECKENPROFILE) as Streckenprofil[];
   const strecke = profile[(jahr - 1 + FESTTAGE.indexOf(def)) % profile.length]!;
+  const zielbahn = ZIELBAHN_REIHENFOLGE[(jahr - 1 + FESTTAGE.indexOf(def)) % ZIELBAHN_REIHENFOLGE.length]!;
   const faktor = meisterschaft ? MEISTERSCHAFT.preisgeldFaktor : 1;
   const veranstaltungen: Veranstaltung[] = [];
   for (const liga of LIGA_REIHENFOLGE) {
@@ -107,13 +116,19 @@ function baueFesttag(jahr: number, def: FesttagDef): Festtag {
             });
           }
           break;
+        case 'zielschiessen':
+          veranstaltungen.push({
+            ...gemeinsam, id: `${id}-${liga}-zielschiessen`, disziplin, zielbahn,
+            name: `${def.name}: ${l.zielschiessen} (${ZIELBAHNEN[zielbahn].name})`,
+          });
+          break;
         default: disziplin satisfies never;
       }
     }
   }
   return {
     id, woche, jahr, wocheImJahr: def.wocheImJahr, jahreszeit: kalender(woche).jahreszeit, name: def.name, meisterschaft,
-    klasse: def.schau, artklassen: def.schau === 'art' ? ARTKLASSEN : [], strecke, veranstaltungen,
+    klasse: def.schau, artklassen: def.schau === 'art' ? ARTKLASSEN : [], strecke, zielbahn, veranstaltungen,
   };
 }
 

@@ -190,12 +190,15 @@ function zeitraumBetreff(z: Zeitraum): string {
   return `Bericht von Woche ${a.wocheImJahr}, Jahr ${a.jahr}, bis Woche ${b.wocheImJahr}, Jahr ${b.jahr}`;
 }
 
-/** Reihenfolge im Bericht: Wichtiges zuerst (kleiner = weiter oben). */
-const BERICHT_RANG: Readonly<Partial<Record<EreignisArt, number>>> = {
+/**
+ * Reihenfolge im Bericht: Wichtiges zuerst (kleiner = weiter oben). Vollständig, damit jede neue Ereignisart einen
+ * bewusst gewählten Rang bekommt; `jahreszeit`, `tagewerk` und `kosten` kommen nicht in den Bericht.
+ */
+const BERICHT_RANG = {
   insolvenz: 0, warnung: 1, mangel: 1, abschied: 2, schlupf: 3, taubesEi: 3, eiVerfallen: 3, mutation: 3, bindung: 4,
-  wettbewerb: 5, phasenwechsel: 6, kinderstube: 6, schlupfbrief: 7, zuchtbuch: 7, eiAbgegeben: 8, neuesJahr: 9,
-  besondererTag: 10, entdeckung: 11, notizbuch: 12, markt: 13,
-};
+  wettbewerb: 5, lehrauftrag: 5, phasenwechsel: 6, kinderstube: 6, schlupfbrief: 7, zuchtbuch: 7, eiAbgegeben: 8, neuesJahr: 9,
+  besondererTag: 10, entdeckung: 11, notizbuch: 12, markt: 13, jahreszeit: 99, tagewerk: 99, kosten: 99,
+} as const satisfies Readonly<Record<EreignisArt, number>>;
 
 /** Höchstzahl der Zeilen im Bericht; der Rest wird als „noch N Neuigkeiten“ zusammengefasst. */
 const BERICHT_ZEILEN_MAX = 6;
@@ -215,7 +218,7 @@ function berichtZeilen(stand: Spielstand, ereignisse: readonly ZeitraumEreignis[
   };
   const relevant = ereignisse.filter((e) => e.art !== 'jahreszeit' && e.art !== 'tagewerk' && e.art !== 'kosten');
   const zeilen: { rang: number; text: string }[] = [];
-  const rang = (e: ZeitraumEreignis) => BERICHT_RANG[e.art] ?? 10;
+  const rang = (e: ZeitraumEreignis) => BERICHT_RANG[e.art];
   const dazu = (r: number, text: string) => {
     if (!zeilen.some((z) => z.text === text)) zeilen.push({ rang: r, text });
   };

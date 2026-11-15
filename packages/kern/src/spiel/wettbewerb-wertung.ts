@@ -24,12 +24,14 @@ import {
 } from './daten/wettbewerb.ts';
 import { bindungsstufe, bindungsstufeDef, erfahrungsFaktor, saisonSchluessel, stimmungDef } from './drachenleben.ts';
 import { type Veranstaltung, rennart, zielbahnVon } from './festtage.ts';
-import { FUEHRUNG } from './daten/minispiele.ts';
+import { FUEHRUNG, type Handhabung } from './daten/minispiele.ts';
 import type { Leistungsbezug } from './minispiele/fuehrung.ts';
 import { type Bezugszeiten, type Fahrwerte, type Strecke, fahrwerte } from './minispiele/rennlauf.ts';
 import type { Bezugspunkte } from './minispiele/schiessstand.ts';
 import { rundeErgebnis } from './wettbewerb-einheit.ts';
-import { aufgabenSeed, alsLeistung, ergebnisBeiP, rennbezug, rennstrecke, schiessaufgabe, schiessbezug } from './wettbewerb-leistung.ts';
+import {
+  aufgabenSeed, alsLeistung, ergebnisBeiP, pAusErgebnis, pruefePunkte, pruefeRennzeit, rennbezug, rennstrecke, schiessaufgabe, schiessbezug,
+} from './wettbewerb-leistung.ts';
 import type { Zielschiessaufgabe } from './zielschiessen.ts';
 import {
   altersfaktor, aussehenVon, auspraegung, festerZufall, glanzAuspraegung, phaenotypVon, symmetrieAuspraegung, zufallsname,
@@ -55,8 +57,13 @@ export interface Basiswert {
   readonly erfahrung: number;
   /** Altersfaktor (1 bis zum 14. Lebensjahr, dann sinkend) – wirkt in jeder Disziplin. */
   readonly alter: number;
-  /** Faktor aus gelernten Techniken, die hier wirken (+2 % je Technik, ADR 0013). */
+  /** Faktor aus gelernten Übungstechniken, die hier wirken (+2 % je Technik, ADR 0013). */
   readonly technik: number;
+  /**
+   * Handhabung im Minispiel aus gelernten Meistertechniken, die hier wirken (ADR 0022). Ihr `korridorO` läuft hier nur mit;
+   * in der Schau wirkt er über den Einfluss der Technik (`korridorEinfluesse`).
+   */
+  readonly handhabung: Handhabung;
   /** Faktor aus der Schauvorbereitung für diesen Festtag (+2 % je Tag). */
   readonly vorbereitung: number;
 }
@@ -90,7 +97,11 @@ export function schauIdealwert(art: ArtId): number {
 
 export function basiswert(d: Drache, v: Veranstaltung, woche: number, phaenotyp: Phaenotyp = phaenotypVon(d)): Basiswert {
   const tagesform = Math.round((1 - TAGESFORM_JE_ERSCHOEPFUNG * d.erschoepfung) * stimmungDef(d.stimmung).tagesform * 10000) / 10000;
-  const faktoren = { tagesform, erfahrung: erfahrungsFaktor(d.erfahrung[v.disziplin]), technik: technikWirkung(d, v).faktor, vorbereitung: vorbereitungsFaktor(d, v) };
+  const technik = technikWirkung(d, v);
+  const faktoren = {
+    tagesform, erfahrung: erfahrungsFaktor(d.erfahrung[v.disziplin]), technik: technik.faktor, handhabung: technik.handhabung,
+    vorbereitung: vorbereitungsFaktor(d, v),
+  };
   switch (v.disziplin) {
     case 'rennen': return rennBasiswert(d, v, woche, phaenotyp, faktoren);
     case 'schau': return schauBasiswert(d, v, woche, phaenotyp, faktoren);
@@ -99,7 +110,7 @@ export function basiswert(d: Drache, v: Veranstaltung, woche: number, phaenotyp:
   }
 }
 
-type Faktoren = Pick<Basiswert, 'tagesform' | 'erfahrung' | 'technik' | 'vorbereitung'>;
+type Faktoren = Pick<Basiswert, 'tagesform' | 'erfahrung' | 'technik' | 'handhabung' | 'vorbereitung'>;
 
 function rennBasiswert(d: Drache, v: Veranstaltung, woche: number, phaenotyp: Phaenotyp, f: Faktoren): Basiswert {
   // Der Altersfaktor steckt hier schon in der Ausprägung der Rennattribute.
@@ -197,7 +208,8 @@ function korridorMitO(b: number, verschiebung: number): Korridor {
 
 /**
  * Ein Einfluss auf den Start (für die Anzeige vor dem Start): Bindung und Eigenheiten verschieben die
- * Korridor-Obergrenze (`o`), Techniken und Schauvorbereitung heben den Basiswert (`basis`, `o` = 0).
+ * Korridor-Obergrenze (`o`), Übungstechniken und Schauvorbereitung heben den Basiswert (`basis`, `o` = 0).
+ * Meistertechniken ändern die Handhabung im Minispiel (`handhabung`); die der Schau verschiebt dazu die Obergrenze.
  */
 export interface KorridorEinfluss {
   readonly quelle: 'bindung' | 'eigenheit' | 'technik' | 'vorbereitung';
@@ -209,6 +221,8 @@ export interface KorridorEinfluss {
   readonly basis?: number;
   /** Beteiligte Eigenheit (auch wenn sie noch unbekannt ist – nicht anzeigen). */
   readonly eigenheit?: EigenheitId;
+  /** Meistertechnik: was sie im Minispiel ändert, in Worten (z. B. „Ein Schnellstoß kostet weniger Kraft.“). */
+  readonly handhabung?: string;
 }
 
 /** Starts eines Drachen in der Saison (Jahr und Jahreszeit) vor der Woche `woche` bzw. in ihr. */
@@ -231,7 +245,19 @@ export function korridorEinfluesse(stand: Spielstand, d: Drache, v: Veranstaltun
   if (fach) eigen(fach.id, fach.o);
   if (startsInSaison(stand, d.id, v.woche) < EIGENHEIT_WIRKUNG.lampenfieberStarts) eigen('lampenfieber', EIGENHEIT_WIRKUNG.lampenfieberO);
   if (bindungsstufe(d.bindung) === 'verbunden' || bindungsstufe(d.bindung) === 'seelenband') eigen('eigensinnig', BINDUNG.eigensinnigKorridorO);
-  for (const t of technikWirkung(d, v).techniken) einfluesse.push({ quelle: 'technik', text: `Technik „${t.name}“`, o: 0, basis: TECHNIK.bonus });
+  for (const t of technikWirkung(d, v).techniken) {
+    const w = t.wirkung;
+    switch (w.art) {
+      case 'basiswert':
+        einfluesse.push({ quelle: 'technik', text: `Technik „${t.name}“`, o: 0, basis: TECHNIK.bonus });
+        break;
+      case 'handhabung':
+        einfluesse.push({ quelle: 'technik', text: `Meistertechnik „${t.name}“`, o: w.handhabung.korridorO ?? 0, handhabung: w.text });
+        break;
+      default:
+        w satisfies never;
+    }
+  }
   const vorbereitung = vorbereitungsFaktor(d, v) - 1;
   if (vorbereitung > 0) {
     einfluesse.push({ quelle: 'vorbereitung', text: `Schauvorbereitung, ${d.schauvorbereitung!.tage} ${d.schauvorbereitung!.tage === 1 ? 'Tag' : 'Tage'}`, o: 0, basis: Math.round(vorbereitung * 1000) / 1000 });
@@ -509,7 +535,7 @@ export function startbedingungen(
   switch (v.disziplin) {
     case 'schau': return { basis, korridor: korridorMitO(basis.basiswert, o), aufgabe: { disziplin: 'schau' } };
     case 'rennen': {
-      const fw = fahrwerte(basis.werte, basis.basiswert * (1 + o), rennart(v).rennklasse);
+      const fw = fahrwerte(basis.werte, basis.basiswert * (1 + o), rennart(v).rennklasse, basis.handhabung);
       return { basis, korridor: null, aufgabe: { disziplin: 'rennen', strecke: rennstrecke(seed, v), fahrwerte: fw, bezug: rennbezug(seed, v, fw) } };
     }
     case 'zielschiessen': {
@@ -520,11 +546,37 @@ export function startbedingungen(
         praezision: w(z.praezision), odemReichweite: w(z.odemReichweite), odemKraft: w(z.odemKraft), wendigkeit: w(z.wendigkeit),
         ausdauer: w(z.ausdauer), gelassenheit: w(z.gelassenheit),
       };
-      const aufgabe = schiessaufgabe(seed, v, werte);
+      const aufgabe = schiessaufgabe(seed, v, werte, basis.handhabung);
       const standSeed = aufgabenSeed(seed, `schuetze:${schuetze}`);
       return { basis, korridor: null, aufgabe: { disziplin: 'zielschiessen', aufgabe, bezug: schiessbezug(aufgabe, standSeed), seed: standSeed } };
     }
     default: return v.disziplin satisfies never;
+  }
+}
+
+/**
+ * Ergebnis eines selbst gespielten Minispiels in Rennen und Zielschießen (ADR 0021): die Rennzeit `{ zeit }` bzw. die
+ * Punkte `{ punkte }`, geprüft und auf die Stellen der Wertung gerundet, dazu die Führungsgüte p am Bezug des Drachen.
+ * Gleich für Start (`werteStartAus`) und Übungslauf (`uebungsErgebnis`). Die Schau wertet p, nicht hier.
+ */
+export function direktesErgebnis(a: Minispielaufgabe, ausfuehrung: unknown): { readonly ergebnis: number; readonly p: number } {
+  const objekt = typeof ausfuehrung === 'object' && ausfuehrung !== null ? ausfuehrung : {};
+  switch (a.disziplin) {
+    case 'schau': throw new Spielfehler('falscheWertung', 'Die Schau wertet die Vorführung, keine Zeit und keine Punkte.');
+    case 'rennen': {
+      if (!('zeit' in objekt) || typeof objekt.zeit !== 'number') throw new Spielfehler('falscheWertung', 'Im Rennen zählt die Zeit.');
+      const grund = pruefeRennzeit(objekt.zeit, a.bezug);
+      if (grund) throw new Spielfehler('ungueltigeWertung', grund);
+      const zeit = rundeErgebnis('rennen', objekt.zeit);
+      return { ergebnis: zeit, p: pAusErgebnis('rennen', alsLeistung('rennen', a.bezug), zeit) };
+    }
+    case 'zielschiessen': {
+      if (!('punkte' in objekt) || typeof objekt.punkte !== 'number') throw new Spielfehler('falscheWertung', 'Im Zielschießen zählen die Punkte.');
+      const grund = pruefePunkte(objekt.punkte, a.aufgabe);
+      if (grund) throw new Spielfehler('ungueltigeWertung', grund);
+      return { ergebnis: objekt.punkte, p: pAusErgebnis('zielschiessen', alsLeistung('zielschiessen', a.bezug), objekt.punkte) };
+    }
+    default: return a satisfies never;
   }
 }
 

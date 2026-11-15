@@ -2,7 +2,7 @@
  * Wochenabschluss (ADR 0003, ADR 0007, ADR 0012, ADR 0013): offene Starts auflösen, Schwerpunkte der Zuwendung
  * auswerten, füttern, wachsen, trainieren, Bindung und Stimmung, Eigenheiten beim Halbstarken, Kinderstube,
  * Entdeckungen, Kosten, Brut (Schlupf), Halter (abgelaufene Eier, Schlupfbriefe), Abschied am Lebensende (auch bei
- * Haltern), Jahreswechsel (Verbands- und Zuchtbuchgebühr), Briefe der Halter, Markt, Bindungsmomente, Einladung,
+ * Haltern), Lehraufträge der Coaches, Jahreswechsel (Verbands- und Zuchtbuchgebühr), Briefe der Halter, Markt, Bindungsmomente, Einladung,
  * Archiv (alte Ranglisten gekürzt, alte Einladungen entfernt).
  *
  * `beendeWoche` ist der Rechenschritt einer Woche. Die App nutzt `weiter` bzw. `naechsteWoche` (`zeit.ts`): Sie
@@ -35,6 +35,7 @@ import { zuchtnotizbuch } from './wissen.ts';
 import { brutWoche } from './zucht.ts';
 import { abschiedBeiHaltern, halterWoche } from './halter.ts';
 import { kinderstubeImWochenwechsel } from './kinderstube.ts';
+import { lehrauftraegeImWochenwechsel } from './trainingsplatz.ts';
 import { halterBriefe, zuchtbuchGebuehr } from './zuchtbuch.ts';
 import { DISZIPLINEN, type Drache, type Ereignis, type Finanzen, type FutterId, type Lebensphase, type Plan, type Spielstand, Spielfehler, type Wochenbericht } from './typen.ts';
 
@@ -301,6 +302,11 @@ export function beendeWoche(stand: Spielstand): { stand: Spielstand; bericht: Wo
   const abschiede = abschiedBeiHaltern(s);
   s = abschiede.stand;
   ereignisse.push(...abschiede.ereignisse);
+
+  // Lehraufträge der Coaches (ADR 0022): beendet, wenn der Drache den Stall verlassen hat, sonst nach einer Jahreszeit gelernt.
+  const lehre = lehrauftraegeImWochenwechsel(s);
+  s = lehre.stand;
+  ereignisse.push(...lehre.ereignisse);
 
   let verbandsgebuehr = 0;
   if (neu.jahr !== datum.jahr) {

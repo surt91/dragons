@@ -342,6 +342,22 @@ export interface Personal {
   readonly stufe: number;
   /** Gehalt je Woche. */
   readonly gehalt: number;
+  /**
+   * Lehrauftrag eines Coaches (ADR 0022): Er lehrt einem Drachen nebenher eine Meistertechnik. Fehlt das Feld, lehrt er
+   * nichts (auch in älteren Spielständen).
+   */
+  readonly lehrauftrag?: Lehrauftrag;
+}
+
+/**
+ * Ein Coach lehrt einem Drachen eine Meistertechnik (`TECHNIKEN`, Lernweg `lehrauftrag`). Der Fortschritt folgt aus der
+ * Woche des Beginns; nach `LEHRAUFTRAG.wochen` Wochen beherrscht der Drache die Technik.
+ */
+export interface Lehrauftrag {
+  readonly drachenId: string;
+  readonly technikId: string;
+  /** Woche (absolut), in der der Lehrauftrag begann. */
+  readonly seit: number;
 }
 
 export interface Angebot {
@@ -802,7 +818,7 @@ export interface Zeitstand {
 export type EreignisArt =
   | 'schlupf' | 'taubesEi' | 'eiVerfallen' | 'phasenwechsel' | 'jahreszeit' | 'neuesJahr' | 'markt' | 'wettbewerb'
   | 'warnung' | 'mangel' | 'insolvenz' | 'notizbuch' | 'kosten' | 'tagewerk' | 'entdeckung' | 'bindung' | 'abschied'
-  | 'eiAbgegeben' | 'schlupfbrief' | 'kinderstube' | 'zuchtbuch' | 'mutation' | 'besondererTag';
+  | 'eiAbgegeben' | 'schlupfbrief' | 'kinderstube' | 'zuchtbuch' | 'mutation' | 'besondererTag' | 'lehrauftrag';
 
 export interface Ereignis {
   readonly art: EreignisArt;

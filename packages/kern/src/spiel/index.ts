@@ -15,7 +15,7 @@ export {
 } from './daten/wettbewerb.ts';
 export {
   RENNLAUF, RENNSTRECKEN, RENN_WELT_HOEHE, SCHIESSSTAND, SCHIESSSTAND_BREITE, SCHIESSSTAND_HOEHE, SCHUSS_PUNKTE, BAHN_REGEL, KRUG_LADUNG,
-  KRUG_BAUCH, FUEHRUNG, type ZielForm, type BahnRegel, type RennstreckeDef,
+  KRUG_BAUCH, FUEHRUNG, KEINE_HANDHABUNG, type Handhabung, type ZielForm, type BahnRegel, type RennstreckeDef,
 } from './daten/minispiele.ts';
 /** Minispiele, deren Ergebnis die Wertung ist (ADR 0021): die Logik von Rennen und Zielschießen ohne DOM. */
 export * as rennlauf from './minispiele/rennlauf.ts';
@@ -44,7 +44,8 @@ export {
 } from './daten/drachenleben.ts';
 export { EI_SCHALE, EI_MUSTER, EI_FORM, EI_ZEICHNUNG } from './daten/eier.ts';
 export {
-  BESONDERE_TAGE, TECHNIKEN, TECHNIK, SCHAUVORBEREITUNG, BRUTPFLEGE_TAG, TAG_TEXTE, type TechnikDef, type TechnikAnwendung,
+  BESONDERE_TAGE, TECHNIKEN, TECHNIK, MEISTERTECHNIK, LEHRAUFTRAG, SCHAUVORBEREITUNG, BRUTPFLEGE_TAG, TAG_TEXTE, type TechnikDef,
+  type TechnikAnwendung, type TechnikLernweg, type TechnikWirkungDef,
 } from './daten/zuwendung.ts';
 export {
   AUSFLUGSZIELE, AUSFLUG_SZENEN, AUSFLUG, WESEN_ZUEGE, type AusflugszielId, type AusflugszielDef, type AusflugSzeneDef,
@@ -79,8 +80,14 @@ export {
 export {
   besondereTage, pruefeBesondererTag, pruefeBrutpflege, pflegeBrut, pruefeSchauvorbereitung, bereiteSchauVor,
   pruefeTechnik, uebeTechnik, technikInfo, pruefeVergessen, vergesseTechnik, gelernteTechniken, technikWirkung,
-  technikWirkt, vorbereitungsFaktor, type BesondereTage, type TagErgebnis, type TechnikInfo,
+  technikWirkt, vorbereitungsFaktor, technikMentor, technikTage, lehrauftragFuer, belegteTechnikPlaetze,
+  type BesondereTage, type TagErgebnis, type TechnikInfo, type TechnikLernart,
 } from './besondere-tage.ts';
+export {
+  trainingsplatz, disziplinenDerAnlage, meistertechnikenDerAnlage,
+  pruefeLehrauftrag, beginneLehrauftrag, pruefeLehrauftragAbbruch, brecheLehrauftragAb, lehrauftraege,
+  type Trainingsplatz, type AnlagenInfo, type LehrauftragInfo,
+} from './trainingsplatz.ts';
 export {
   ausflugsziele, pruefeAusflug, beginneAusflug, laufenderAusflug, pruefeAusflugswahl, waehleImAusflug,
   type AusflugszielInfo, type AusflugSzene, type AusflugErgebnis,

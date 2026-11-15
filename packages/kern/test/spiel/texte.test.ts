@@ -169,7 +169,7 @@ describe('Textregeln (ADR 0016)', () => {
       ...HALTER.map((h) => h.profil),
       ...BEMERKENSWERTE_MUTATIONEN.map((m) => m.text),
       ...Object.values(AUSFLUGSZIELE).map((z) => z.beschreibung),
-      ...Object.values(TECHNIKEN).flatMap((t) => [t.beschreibung, t.anwendungText]),
+      ...Object.values(TECHNIKEN).flatMap((t) => [t.beschreibung, t.anwendungText, ...(t.wirkung.art === 'handhabung' ? [t.wirkung.text] : [])]),
       ...Object.values(BINDUNGSMOMENT_MOEGLICHKEIT),
     ];
     expect(texte.length).toBeGreaterThan(50);
@@ -190,7 +190,7 @@ describe('Textregeln (ADR 0016)', () => {
     }
     const tage = [
       TAG_TEXTE.brutpflegeEi.text, TAG_TEXTE.brutpflegeJungtier.text, ...TAG_TEXTE.schauvorbereitung.text,
-      ...Object.values(TECHNIKEN).flatMap((t) => t.uebung),
+      ...Object.values(TECHNIKEN).flatMap((t) => (t.lernweg.weg === 'uebung' ? t.lernweg.uebung : [t.lernweg.gelernt])),
     ];
     for (const t of tage) expect(woerter(t), t).toBeLessThanOrEqual(ERGEBNIS_WOERTER);
     for (const stufe of Object.values(BINDUNGSMOMENTE)) {

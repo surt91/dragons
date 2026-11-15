@@ -23,7 +23,7 @@
  */
 import { erzeugeZufall, type Zufall } from '../../zufall.ts';
 import type { AttributId } from '../../genetik/typen.ts';
-import { RENNLAUF, RENNSTRECKEN, RENN_WELT_HOEHE } from '../daten/minispiele.ts';
+import { type Handhabung, KEINE_HANDHABUNG, RENNLAUF, RENNSTRECKEN, RENN_WELT_HOEHE } from '../daten/minispiele.ts';
 import type { Rennklasse, Streckenprofil } from '../typen.ts';
 import { type Leistungswerte, type Spielstaerke, auf01, wert } from './fuehrung.ts';
 
@@ -44,6 +44,11 @@ export interface Fahrwerte {
   sprintKosten: number;
   /** Auftrieb in der Thermik (px/s nach oben); am Boden 0. */
   auftrieb: number;
+  /**
+   * Sog im Windschatten: Faktor auf das Tempo des Schrittmachers, mit dem der Windschatten den Drachen zieht (1 ohne
+   * Meistertechnik; darüber rückt er dicht an den Schrittmacher heran).
+   */
+  sog: number;
 }
 
 /** Was je Rennklasse die Ausdauer trägt (Werte 0–100) und ob die Thermik hebt. */
@@ -66,9 +71,10 @@ export function grundtempo(rennwert: number): number {
 
 /**
  * Fahrwerte eines Drachen: das Tempo aus dem Rennwert (`grundtempo`), Steigen aus der Wendigkeit, Energie aus der
- * Ausdauer (am Boden mit Panzerung).
+ * Ausdauer (am Boden mit Panzerung). Meistertechniken ändern die Handhabung (Sog im Windschatten, Sprintkosten,
+ * ADR 0022).
  */
-export function fahrwerte(werte: Leistungswerte, rennwert: number, rennklasse: Rennklasse): Fahrwerte {
+export function fahrwerte(werte: Leistungswerte, rennwert: number, rennklasse: Rennklasse, handhabung: Handhabung = KEINE_HANDHABUNG): Fahrwerte {
   const { ausdauer: a, auftrieb } = ANTRIEB[rennklasse](werte);
   const w = wert(werte, 'wendigkeit');
   const reise = grundtempo(rennwert);
@@ -79,8 +85,9 @@ export function fahrwerte(werte: Leistungswerte, rennwert: number, rennklasse: R
     beschl: 650 + 16 * w,
     energieMax: 55 + 0.85 * a,
     erholung: 2 + 0.06 * a,
-    sprintKosten: 32,
+    sprintKosten: 32 * handhabung.sprintKosten,
     auftrieb,
+    sog: handhabung.sog,
   };
 }
 
@@ -265,7 +272,7 @@ export function schritt(z: RennZustand, e: RennEingabe, s: Strecke, fw: Fahrwert
   // Sprint und Tempo; im Windschatten wird der Drache mitgezogen
   const sprintet = e.sprint && !erschoepft && z.energie > 0;
   let soll = erschoepft ? fw.reise * RENNLAUF.erschoepftFaktor : sprintet ? fw.sprint : fw.reise;
-  if (windschatten) soll = Math.max(soll, rivaleTempo(fw));
+  if (windschatten) soll = Math.max(soll, rivaleTempo(fw) * fw.sog);
   const tempo = z.tempo + (soll - z.tempo) * Math.min(1, dt * RENNLAUF.tempoAnpassung);
 
   // Energie

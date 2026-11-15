@@ -14,7 +14,7 @@
 import type { Aussehen, EiAussehen, Pose } from '@drachen/kern';
 import {
   type Bewegung, type DrachenRenderer, type Figurhaltung, type Papierfigur, type RaumBild, type Rechteck,
-  SCHATTEN_LEICHT, bewegungsGrenzen, figurBild, gangWeite, loese, musterEintragen, papierfigurSchritte, posenFigur, skaliert, standStellung,
+  SCHATTEN_LEICHT, auf, bewegungsGrenzen, figurBild, flammenUmrisse, gangWeite, loese, musterEintragen, papierfigurSchritte, posenFigur, skaliert, standStellung,
   standardRenderer, stellung, zeichenplan, zeichneFigur,
 } from '@drachen/darstellung';
 import type { Alphamaske } from '../raeume/geometrie.ts';
@@ -308,6 +308,11 @@ export interface SpielFigur {
    * Ecke des Rahmens ist und eine Einheit ein CSS-Pixel des Rahmens.
    */
   zeichne(ctx: CanvasRenderingContext2D, p: ReturnType<typeof stellung>): void;
+  /**
+   * Wo in einer Stellung die Flamme ansetzt und wohin sie zeigt (CSS-Pixel des Rahmens): Wurzel am Maul und Spitze der
+   * Flamme bei voller Stärke; `null` ohne Kiefer (Drachen ohne geteilten Kopf). Für den Odem im Zielschießen.
+   */
+  flamme(p: ReturnType<typeof stellung>): { mund: readonly [number, number]; spitze: readonly [number, number] } | null;
 }
 
 const spielFiguren = new Cache<SpielFigur>(8);
@@ -337,6 +342,14 @@ export function drachenSpielFigur(aussehen: Aussehen, o: SpielFigurOptionen): Pr
       figur, bild, gangWeite: gangWeite(f) * massstab,
       stellung: (b, t) => stellung(f, b, t),
       zeichne: (ctx, p) => zeichneFigur(ctx, figur, loese(f, p), { abbildung, schatten: skaliert(SCHATTEN_LEICHT, kontextSkala(ctx)) }),
+      flamme: (p) => {
+        const aussen = flammenUmrisse(f, loese(f, { ...p, feuer: 1 }))[0];
+        if (!aussen || aussen.length < 3) return null;
+        // die Zunge läuft von der Wurzel am Maul zur Spitze und zurück: Wurzel ist der erste Punkt, Spitze der fernste
+        const wurzel = aussen[0]!;
+        const spitze = aussen.reduce((a, q) => (Math.hypot(q[0] - wurzel[0], q[1] - wurzel[1]) > Math.hypot(a[0] - wurzel[0], a[1] - wurzel[1]) ? q : a));
+        return { mund: auf(abbildung, wurzel), spitze: auf(abbildung, spitze) };
+      },
     };
   });
 }

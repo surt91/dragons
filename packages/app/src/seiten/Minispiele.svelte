@@ -1,23 +1,25 @@
 <!--
-  Entwicklerseite: beide Minispiele mit den eigenen Drachen oder den Referenzarten ausprobieren,
-  Ergebnis p ansehen. Wertet keine Starts aus (dafür: Wettbewerbe).
+  Entwicklerseite: alle Minispiele mit den eigenen Drachen oder den Referenzarten ausprobieren,
+  Ergebnis p ansehen. Wertet keine Starts aus (dafür: Wettbewerbe). Wird erst bei Bedarf geladen.
 
   URL-Parameter (hinter dem Hash, z. B. #/minispiele?spiel=rennen&drache=ref:wyvern&seed=7):
-  - spiel=schau|rennen|bodenrennen, drache=<Drachen-Id> oder ref:<ArtId>, seed=<Zahl>
+  - spiel=schau|rennen|bodenrennen|scheiben|weite|kruege, drache=<Drachen-Id> oder ref:<ArtId>, seed=<Zahl>
+    (Zielschießen: Ziele und Wind aus dem Seed, der Wind nach der Jahreszeit des Spielstands)
   - assistenz=1 – Assistenzmodus (sofort p = 0,5)
   - test=gut|mittel|schwach – simulierte Eingaben, startet sofort
   - halt=<Sekunden> – im Testmodus bei dieser Spielzeit anhalten (Bildschirmfotos)
 -->
 <script lang="ts">
   import {
-    type ArtId, type Aussehen, type AttributId, ARTEN, type Rennklasse, REFERENZ_AUSSEHEN, auspraegung, aussehenVon, phaenotypVon,
-    stallDrachen,
+    type ArtId, type Aussehen, type AttributId, ARTEN, type Rennklasse, REFERENZ_AUSSEHEN, type Zielbahn, type Zielschiessaufgabe,
+    auspraegung, aussehenVon, phaenotypVon, stallDrachen, zielfuehrung, zielscheiben, zielwind,
   } from '@drachen/kern';
   import Seitenkopf from '../lib/komponenten/Seitenkopf.svelte';
   import Piktogramm from '../lib/komponenten/Piktogramm.svelte';
   import Ringvorfuehrung from '../minispiele/Ringvorfuehrung.svelte';
   import { RENN_EIGENSCHAFTEN } from '../minispiele/rennen/logik.ts';
   import Rennen from '../minispiele/Rennen.svelte';
+  import Zielschiessen from '../minispiele/Zielschiessen.svelte';
   import { spiel as spielstand } from '../lib/spiel.svelte.ts';
   import { attributName } from '../lib/texte.ts';
   import { formatP } from '../lib/format.ts';
@@ -29,18 +31,34 @@
 
   let { abfrage }: Props = $props();
 
-  type Spiel = 'schau' | 'rennen' | 'bodenrennen';
-  const SPIELE: { id: Spiel; name: string }[] = [
-    { id: 'schau', name: 'Ringvorführung (Schau)' },
-    { id: 'rennen', name: 'Flugrennen' },
-    { id: 'bodenrennen', name: 'Bodenrennen' },
-  ];
-  const RENNKLASSE_VON: Record<Exclude<Spiel, 'schau'>, Rennklasse> = { rennen: 'flug', bodenrennen: 'boden' };
-  const REGLER: Record<Spiel, AttributId[]> = {
-    schau: ['gelassenheit', 'mut'],
-    rennen: [...RENN_EIGENSCHAFTEN[RENNKLASSE_VON.rennen]],
-    bodenrennen: [...RENN_EIGENSCHAFTEN[RENNKLASSE_VON.bodenrennen]],
-  };
+  /** Welches Minispiel mit welcher Klasse bzw. Zielbahn. */
+  type Spielart = { readonly disziplin: 'schau' } | { readonly disziplin: 'rennen'; readonly rennklasse: Rennklasse }
+    | { readonly disziplin: 'zielschiessen'; readonly bahn: Zielbahn };
+  const ZIEL_REGLER: readonly AttributId[] = ['praezision', 'gelassenheit', 'odemKraft', 'odemReichweite', 'wendigkeit', 'ausdauer'];
+  const SPIELE = {
+    schau: { name: 'Ringvorführung (Schau)', art: { disziplin: 'schau' }, regler: ['gelassenheit', 'mut'] },
+    rennen: { name: 'Flugrennen', art: { disziplin: 'rennen', rennklasse: 'flug' }, regler: RENN_EIGENSCHAFTEN.flug },
+    bodenrennen: { name: 'Bodenrennen', art: { disziplin: 'rennen', rennklasse: 'boden' }, regler: RENN_EIGENSCHAFTEN.boden },
+    scheiben: { name: 'Zielschießen: Scheiben', art: { disziplin: 'zielschiessen', bahn: 'scheiben' }, regler: ZIEL_REGLER },
+    weite: { name: 'Zielschießen: Weitziele', art: { disziplin: 'zielschiessen', bahn: 'weite' }, regler: ZIEL_REGLER },
+    kruege: { name: 'Zielschießen: Tonkrüge', art: { disziplin: 'zielschiessen', bahn: 'kruege' }, regler: ZIEL_REGLER },
+  } as const satisfies Record<string, { name: string; art: Spielart; regler: readonly AttributId[] }>;
+  type Spiel = keyof typeof SPIELE;
+  const SPIEL_IDS = Object.keys(SPIELE) as Spiel[];
+  const istSpiel = (x: string | undefined): x is Spiel => x !== undefined && x in SPIELE;
+
+  /** Aufgabe des Zielschießens ohne Start: Ziele und Wind aus dem Seed, Führung aus den Reglern. */
+  function probeAufgabe(bahn: Zielbahn, s: number, w: Partial<Record<AttributId, number>>): Zielschiessaufgabe {
+    const v = { id: `probe-${bahn}-${s}`, zielbahn: bahn, woche: spielstand.stand.woche };
+    const x = (id: AttributId) => w[id] ?? 50;
+    return {
+      bahn, ziele: zielscheiben(s, v), wind: zielwind(s, v),
+      fuehrung: zielfuehrung({
+        praezision: x('praezision'), gelassenheit: x('gelassenheit'), odemKraft: x('odemKraft'), odemReichweite: x('odemReichweite'),
+        wendigkeit: x('wendigkeit'), ausdauer: x('ausdauer'),
+      }),
+    };
+  }
 
   interface Auswahl {
     id: string;
@@ -61,6 +79,7 @@
         aussehen: aussehenVon(d, st.woche, ph),
         werte: {
           geschwindigkeit: a.geschwindigkeit, wendigkeit: a.wendigkeit, ausdauer: a.ausdauer, staerke: a.staerke, panzerung: a.panzerung,
+          praezision: a.praezision, odemKraft: a.odemKraft, odemReichweite: a.odemReichweite,
           gelassenheit: ph.potenzial.gelassenheit, mut: ph.potenzial.mut,
         },
       };
@@ -69,7 +88,10 @@
       id: `ref:${art}`,
       name: `${ARTEN[art].name} (Referenz)`,
       aussehen: REFERENZ_AUSSEHEN[art],
-      werte: { geschwindigkeit: 50, wendigkeit: 50, ausdauer: 50, staerke: 50, panzerung: 50, gelassenheit: 50, mut: 50 },
+      werte: {
+        geschwindigkeit: 50, wendigkeit: 50, ausdauer: 50, staerke: 50, panzerung: 50, praezision: 50, odemKraft: 50, odemReichweite: 50,
+        gelassenheit: 50, mut: 50,
+      },
     }));
     return [...eigene, ...referenz];
   });
@@ -79,7 +101,7 @@
   const start = (() => {
     const a = abfrage;
     return {
-      spiel: SPIELE.find((x) => x.id === a['spiel'])?.id ?? 'schau',
+      spiel: istSpiel(a['spiel']) ? a['spiel'] : 'schau',
       drache: finde(a['drache']).id,
       seed: Number.isFinite(Number(a['seed'])) && a['seed'] ? Number(a['seed']) : 1,
       assistenz: a['assistenz'] === '1' ? true : a['assistenz'] === '0' ? false : undefined,
@@ -116,14 +138,14 @@
 
   function ergebnis(e: MinispielErgebnis): void {
     nr++;
-    protokoll = [{ nr, spiel: SPIELE.find((s) => s.id === spiel)!.name, drache: drache.name, ergebnis: e }, ...protokoll].slice(0, 12);
+    protokoll = [{ nr, spiel: SPIELE[spiel].name, drache: drache.name, ergebnis: e }, ...protokoll].slice(0, 12);
   }
 
   const schluessel = $derived(`${spiel}|${drachenId}|${seed}|${assistenz}|${neuladen}|${JSON.stringify(werte)}`);
 </script>
 
 <Seitenkopf titel="Minispiele ausprobieren" symbol="wuerfel">
-  <p>Entwicklerseite: beide Spiele mit deinen Drachen testen, ohne Start; p ist die Lage im Leistungskorridor.</p>
+  <p>Entwicklerseite: alle Spiele mit deinen Drachen testen, ohne Start; p ist die Lage im Leistungskorridor.</p>
 </Seitenkopf>
 
 <div class="aufbau">
@@ -132,8 +154,8 @@
       <fieldset>
         <legend>Spiel</legend>
         <div class="stapel eng">
-          {#each SPIELE as s (s.id)}
-            <label class="schalter"><input type="radio" name="spiel" value={s.id} bind:group={spiel} /> <span>{s.name}</span></label>
+          {#each SPIEL_IDS as id (id)}
+            <label class="schalter"><input type="radio" name="spiel" value={id} bind:group={spiel} /> <span>{SPIELE[id].name}</span></label>
           {/each}
         </div>
       </fieldset>
@@ -145,7 +167,7 @@
         </select>
       </label>
 
-      {#each REGLER[spiel] as id (id)}
+      {#each SPIELE[spiel].regler as id (id)}
         <label class="feld">
           <span class="regler-kopf">{attributName(id)} <output class="ziffern">{werte[id] ?? 50}</output></span>
           <input type="range" min="0" max="100" step="1" bind:value={() => werte[id] ?? 50, (v) => (werte[id] = v)} />
@@ -189,10 +211,13 @@
 
   <div class="spielflaeche">
     {#key schluessel}
-      {#if spiel === 'schau'}
+      {@const art: Spielart = SPIELE[spiel].art}
+      {#if art.disziplin === 'schau'}
         <Ringvorfuehrung aussehen={drache.aussehen} {werte} {seed} {assistenz} {testmodus} {haltBei} wiederholbar onergebnis={ergebnis} />
-      {:else}
-        <Rennen aussehen={drache.aussehen} {werte} {seed} rennklasse={RENNKLASSE_VON[spiel]} {assistenz} {testmodus} {haltBei} wiederholbar onergebnis={ergebnis} />
+      {:else if art.disziplin === 'rennen'}
+        <Rennen aussehen={drache.aussehen} {werte} {seed} rennklasse={art.rennklasse} {assistenz} {testmodus} {haltBei} wiederholbar onergebnis={ergebnis} />
+      {:else if art.disziplin === 'zielschiessen'}
+        <Zielschiessen aussehen={drache.aussehen} {werte} {seed} aufgabe={probeAufgabe(art.bahn, seed, werte)} {assistenz} {testmodus} {haltBei} wiederholbar onergebnis={ergebnis} />
       {/if}
     {/key}
   </div>

@@ -1,0 +1,22 @@
+{
+ "teil": "kopf-wurm-maul-oben",
+ "kopf": "kopf-wurm",
+ "winkel": 25.0,
+ "werkzeug": "werkzeuge/teile/maulinneres.py",
+ "auftrag": "werkzeuge/teile/kiefer.json",
+ "aufruf": "python3 -I werkzeuge/teile/maulinneres.py kopf-wurm --seeds 5 && … --liefern",
+ "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+ "seed": 5,
+ "prompt": "This is a pen-and-ink drawing of a dragon head in strict side view with its lower jaw hanging wide open. Draw the inside of the open mouth in exactly the same pen-and-ink technique with the same fine lines: the dark throat at the back, the ribbed roof of the mouth, a tongue lying along the lower jaw, a row of sharp teeth standing up along the edge of the lower jaw and a row of teeth hanging down from the upper jaw. Neutral grayscale only, no colour.",
+ "arbeitsgroesse": [
+  1344,
+  1024
+ ],
+ "vorlage": "Kopf aus <kopf>-teilung.png mit 25° geöffnetem Kiefer, Spalt mit Grau 40 gefüllt, Grund 205; Inpainting nur im Spalt (SetLatentNoiseMask)",
+ "erweitert": 6,
+ "keil_grad": [
+  0,
+  14.0
+ ],
+ "haengt_an": "oberkopf"
+}

@@ -1,0 +1,22 @@
+{
+ "teil": "kopf-himmel-maul-unten-zahnlos",
+ "kopf": "kopf-himmel",
+ "winkel": 25.0,
+ "werkzeug": "werkzeuge/teile/maulinneres.py",
+ "auftrag": "werkzeuge/teile/kiefer.json",
+ "aufruf": "python3 -I werkzeuge/teile/maulinneres.py kopf-himmel --zahnlos --seeds 4 && … --liefern",
+ "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+ "seed": 4,
+ "prompt": "This is a pen-and-ink drawing of a dragon head in strict side view with its lower jaw hanging wide open. This dragon has no teeth at all. Draw the inside of the open mouth in exactly the same pen-and-ink technique with the same fine lines: the dark throat at the back, the ribbed roof of the mouth, a tongue lying along the lower jaw and smooth toothless gums along the edges of both jaws, no teeth anywhere. Neutral grayscale only, no colour.",
+ "arbeitsgroesse": [
+  1344,
+  1072
+ ],
+ "vorlage": "Kopf aus <kopf>-teilung.png mit 25° geöffnetem Kiefer, Spalt mit Grau 40 gefüllt, Grund 205; Inpainting nur im Spalt (SetLatentNoiseMask)",
+ "erweitert": 6,
+ "keil_grad": [
+  11.0,
+  25.0
+ ],
+ "haengt_an": "unterkiefer"
+}

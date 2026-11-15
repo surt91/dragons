@@ -1,0 +1,30 @@
+{
+ "teil": "kopf-schlank-teilung",
+ "vorlage": "packages/darstellung/assets/teile/kopf-schlank.png",
+ "werkzeug": "werkzeuge/teile/kiefer_teilen.py",
+ "auftrag": "werkzeuge/teile/kiefer.json",
+ "kanaele": {
+  "R": "Oberkopf",
+  "G": "Unterkiefer",
+  "B": "Kehle"
+ },
+ "ueberlapp": 6,
+ "ueberlapp_maul": 2,
+ "pruefung_ruhe": {
+  "offen": {
+   "grau_max": 4.71,
+   "alpha_max": 4.902,
+   "pixel_abweichend": 1593
+  },
+  "zu": {
+   "grau_max": 4.71,
+   "alpha_max": 4.902,
+   "pixel_abweichend": 1593
+  }
+ },
+ "anteile": {
+  "oberkopf": 0.856,
+  "unterkiefer": 0.058,
+  "kehle": 0.086
+ }
+}

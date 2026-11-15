@@ -1,0 +1,30 @@
+{
+ "teil": "kopf-funke-teilung",
+ "vorlage": "packages/darstellung/assets/teile/kopf-funke.png",
+ "werkzeug": "werkzeuge/teile/kiefer_teilen.py",
+ "auftrag": "werkzeuge/teile/kiefer.json",
+ "kanaele": {
+  "R": "Oberkopf",
+  "G": "Unterkiefer",
+  "B": "Kehle"
+ },
+ "ueberlapp": 6,
+ "ueberlapp_maul": 2,
+ "pruefung_ruhe": {
+  "offen": {
+   "grau_max": 4.287,
+   "alpha_max": 4.902,
+   "pixel_abweichend": 2110
+  },
+  "zu": {
+   "grau_max": 4.287,
+   "alpha_max": 4.902,
+   "pixel_abweichend": 2110
+  }
+ },
+ "anteile": {
+  "oberkopf": 0.826,
+  "unterkiefer": 0.082,
+  "kehle": 0.092
+ }
+}

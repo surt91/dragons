@@ -172,7 +172,7 @@ export const AUSFLUG_SZENEN: readonly AusflugSzeneDef[] = [
     wahl: [
       {
         text: 'Fische fangen lassen',
-        ergebnis: { text: '{name} fischt geschickt in den Pfützen. Den Fang trägst du im Eimer heim, genug für ein paar Tage.', futter: 12, stimmung: 1 },
+        ergebnis: { text: '{name} zielt und schnappt in die Pfützen, bis kaum ein Fisch danebengeht. Den Fang trägst du im Eimer heim, genug für ein paar Tage.', futter: 12, stimmung: 1, erfahrung: { disziplin: 'zielschiessen', wert: 0.5 } },
       },
       {
         text: 'Muscheln suchen',
@@ -222,7 +222,7 @@ export const AUSFLUG_SZENEN: readonly AusflugSzeneDef[] = [
       },
       {
         text: 'Steine übers Wasser hüpfen lassen',
-        ergebnis: { text: 'Dein Stein hüpft fünfmal. {name} versucht es mit einem Felsbrocken. Es spritzt gewaltig, und ihr lacht beide.', stimmung: 1, bindung: 1.5 },
+        ergebnis: { text: 'Dein Stein hüpft fünfmal. {name} zielt mit einem Felsbrocken auf deinen letzten Ring im Wasser und trifft. Es spritzt gewaltig, und ihr lacht beide.', stimmung: 1, bindung: 1.5, erfahrung: { disziplin: 'zielschiessen', wert: 0.5 } },
       },
     ],
   }),
@@ -344,7 +344,7 @@ export const AUSFLUG_SZENEN: readonly AusflugSzeneDef[] = [
       },
       {
         text: 'Weiterfliegen',
-        ergebnis: { text: 'Ihr umkreist den Horst einmal und fliegt weiter. {name} ruft laut in die Berge, und das Echo antwortet.', stimmung: 2, bindung: 1.5 },
+        ergebnis: { text: 'Ihr umkreist den Horst einmal und fliegt weiter. Zum Abschied trifft {name} mit einem Feuerstoß genau die Spitze der Felsnadel daneben.', stimmung: 2, bindung: 1.5, erfahrung: { disziplin: 'zielschiessen', wert: 1 } },
       },
     ],
   }),

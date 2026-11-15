@@ -268,4 +268,9 @@ describe('Erlebte Szenen und Voraussetzungen (Vorbereitung Abenteuerbuch)', () =
       },
     });
   });
+
+  it('einige Szenen geben Erfahrung im Zielschießen', () => {
+    const ziel = AUSFLUG_SZENEN.flatMap((x) => x.wahl).filter((w) => w.ergebnis.erfahrung?.disziplin === 'zielschiessen');
+    expect(ziel.length).toBeGreaterThanOrEqual(2);
+  });
 });

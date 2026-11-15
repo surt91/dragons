@@ -92,7 +92,8 @@ describe('Gliederfigur – Aufbau', () => {
 
   it.each(NAMEN)('%s: die Zeichenreihenfolge nennt jedes Teil genau einmal', (name) => {
     const f = figur(name);
-    expect([...f.reihenfolge].sort((x, y) => x - y)).toEqual(f.teile.map((_, i) => i));
+    // der Unterkiefer wird mit dem Kopf gezeichnet
+    expect([...f.reihenfolge, f.kiefer!.teil].sort((x, y) => x - y)).toEqual(f.teile.map((_, i) => i));
   });
 
   it.each(NAMEN)('%s: Leibkette aus Schwanz, Rumpf und Hals; Beine und Flügel hängen am Rumpf', (name) => {
@@ -285,7 +286,8 @@ describe('Flugfigur', () => {
     const verteilt = Object.values(f.ebenen).flat();
     const sichtbar = f.plan.befehle.filter((b) => !b.schatten && !b.name.endsWith('-schatten'));
     expect(sichtbar.filter((b) => !verteilt.includes(b)).map((b) => b.name)).toEqual([]);
-    expect([...f.reihenfolge].sort((x, y) => x - y)).toEqual(f.teile.map((_, i) => i));
+    // der Unterkiefer wird mit dem Kopf gezeichnet
+    expect([...f.reihenfolge, f.kiefer!.teil].sort((x, y) => x - y)).toEqual(f.teile.map((_, i) => i));
     // der Lindwurm hebt auch in der Flugpose nicht ab: Er kriecht in Bögen am Boden
     expect(f.geo.boden.amBoden).toBe(f.aussehen.bauplan === 'wurm');
     const l = loese(f, ruheStellung(f));

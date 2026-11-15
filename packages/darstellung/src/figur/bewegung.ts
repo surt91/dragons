@@ -1,6 +1,7 @@
 /**
- * Bewegungen der Gliederfigur: Ruhe, Gehen, Flügelschlag, Fressen, Hinlegen und Schlafen (Standfigur) sowie Fliegen und
- * Gleiten (Flugfigur) als Stellungen über der Zeit.
+ * Bewegungen der Gliederfigur: Ruhe, Gehen, Flügelschlag, Fressen, Gähnen, Feuerspucken, Hinlegen und Schlafen
+ * (Standfigur) sowie Fliegen und Gleiten (Flugfigur) als Stellungen über der Zeit. Fressen, Gähnen und Feuerspucken öffnen
+ * das Maul am Kiefergelenk (Winkel als Anteil des größten Winkels der Kopfform).
  *
  * Für Räume bleiben „liegen“ (wach) und „schlummern“ in der hingelegten Stellung von „schlafen“; dort atmet der Drache
  * nur noch.
@@ -11,7 +12,7 @@
 import { GLEIT_HEBUNG, beinVersatz, fluegelSchlag, fussBahn } from '../geometrie/haltung.ts';
 import { type Figurhaltung, type Gliederfigur, istSchlange } from './gliederung.ts';
 import { auf } from './matrix.ts';
-import { type Stellung, loese, mische, ruheStellung } from './stellung.ts';
+import { type Stellung, kieferMaximum, loese, mische, ruheStellung } from './stellung.ts';
 
 const grad = (g: number): number => (g * Math.PI) / 180;
 const TAU = Math.PI * 2;
@@ -28,13 +29,21 @@ export interface Morphs {
 }
 export const ALLE_MORPHS: Morphs = { atmen: true, stauchen: true, blinzeln: true };
 
-export type Bewegung = 'ruhe' | 'gehen' | 'fluegel' | 'fressen' | 'schlafen' | 'liegen' | 'schlummern' | 'abfolge' | 'fliegen' | 'gleiten' | 'still';
+export type Bewegung =
+  | 'ruhe' | 'stehen' | 'gehen' | 'fluegel' | 'fressen' | 'gaehnen' | 'feuerspucken' | 'schlafen' | 'liegen' | 'schlummern' | 'abfolge' | 'fliegen'
+  | 'gleiten' | 'still';
+/** Abstand zweier Gähner beim Stehen (Sekunden); jeder Drache hat in der App seinen eigenen Zeitversatz. */
+export const GAEHN_ABSTAND = 40;
+
 /** Bewegungen mit Dauer einer Schleife (Sekunden) und der Figur, die sie brauchen (Stand- oder Flugfigur). */
 export const BEWEGUNGEN: { id: Bewegung; name: string; dauer: number; haltung: Figurhaltung }[] = [
   { id: 'ruhe', name: 'Ruhe', dauer: 5.6, haltung: 'stehend' },
+  { id: 'stehen', name: 'Stehen, gähnt gelegentlich', dauer: GAEHN_ABSTAND, haltung: 'stehend' },
   { id: 'gehen', name: 'Gehen', dauer: 2.2, haltung: 'stehend' },
   { id: 'fluegel', name: 'Flügelschlag am Boden', dauer: 2.4, haltung: 'stehend' },
   { id: 'fressen', name: 'Fressen', dauer: 7, haltung: 'stehend' },
+  { id: 'gaehnen', name: 'Gähnen', dauer: 6, haltung: 'stehend' },
+  { id: 'feuerspucken', name: 'Feuerspucken', dauer: 6, haltung: 'stehend' },
   { id: 'schlafen', name: 'Hinlegen und schlafen', dauer: 11, haltung: 'stehend' },
   { id: 'liegen', name: 'Liegen (wach)', dauer: 5.2, haltung: 'stehend' },
   { id: 'schlummern', name: 'Liegen und schlafen', dauer: 5.2, haltung: 'stehend' },
@@ -75,7 +84,12 @@ function halsSenkung(f: Gliederfigur, basis: Stellung, ziel: number, gegen: numb
     p.kopf = w * gegen;
     return p;
   };
-  const hoehe = (w: number): number => auf(loese(f, mit(w)).lage[f.kopf]!, f.schnauze)[1];
+  // tiefster Punkt von Schnauze und (mit dem Kiefer der Stellung geöffnetem) Unterkiefer
+  const hoehe = (w: number): number => {
+    const l = loese(f, mit(w));
+    const kinn = f.kiefer ? Math.min(...f.kiefer.lage.kiefer.map((q) => auf(l.lage[f.kiefer!.teil]!, q)[1])) : Infinity;
+    return Math.min(auf(l.lage[f.kopf]!, f.schnauze)[1], kinn);
+  };
   if (hoehe(0) <= ziel) return 0;
   let lo = 0, hi = grad(150);
   for (let i = 0; i < 22; i++) {
@@ -308,11 +322,21 @@ function senkungen(f: Gliederfigur): Senkungen {
         }
       }
     }
-    s = { fressen: halsSenkung(f, basis, 5 * st, 0.4), liegen, liegenWach, schwanz, fluegel, fuss, rollen };
+    // beim Fressen geht das Maul weit auf: Auch der offene Unterkiefer bleibt über dem Boden
+    const offen = mische(basis, basis, 0);
+    offen.kiefer = FRESSEN_MAUL * kieferMaximum(f);
+    offen.dy = -st * 2;
+    offen.dreh = FRESSEN_DREH;
+    s = { fressen: halsSenkung(f, offen, 5 * st, 0.4), liegen, liegenWach, schwanz, fluegel, fuss, rollen };
     SENKUNG.set(f, s);
   }
   return s;
 }
+
+/** Öffnung des Mauls beim Fressen (Anteil des größten Winkels): weit vor dem ersten Bissen, beim Kauen halb. */
+const FRESSEN_MAUL = 0.72, KAUEN_MAUL = 0.52;
+/** Beim Fressen neigt sich der Rumpf nach vorn (rad). */
+const FRESSEN_DREH = -grad(2.5);
 
 function fressen(f: Gliederfigur, t: number, m: Morphs): Stellung {
   const p = ruheStellung(f), st = f.geo.statur, u = t % 7;
@@ -321,7 +345,11 @@ function fressen(f: Gliederfigur, t: number, m: Morphs): Stellung {
   halsBeugen(f, p, w);
   const kauen = e > 0.95 ? grad(3.2) * Math.sin(TAU * u * 2.4) : 0;
   p.kopf = w * 0.4 + kauen;
-  p.dreh = -grad(2.5) * e;
+  // Maul: vor dem ersten Bissen weit auf, dann im Takt des Kauens
+  const vorBiss = weich((u - 0.6) / 0.7) * (1 - weich((u - 1.6) / 0.4));
+  const kau = e > 0.95 ? 0.5 - 0.5 * Math.cos(TAU * u * 2.4) : 0;
+  p.kiefer = kieferMaximum(f) * Math.max(FRESSEN_MAUL * vorBiss, KAUEN_MAUL * kau);
+  p.dreh = FRESSEN_DREH * e;
   p.dy = -st * 1.5 * e + st * 0.5 * Math.sin((TAU * t) / 3.6);
   p.atem = m.atmen ? 0.02 * Math.sin((TAU * t) / 3.6) : 0;
   p.hinten = p.hinten.map((_, j) => grad(Math.min(7, 2 + 0.9 * j)) * Math.sin((TAU * t) / 2.6 - j * 0.75));
@@ -329,6 +357,55 @@ function fressen(f: Gliederfigur, t: number, m: Morphs): Stellung {
   p.fluegelInnen = grad(2) * e;
   p.fluegelHand = grad(8) * e;
   p.augenZu = m.blinzeln && e < 0.5 ? blinzeln(t) : 0;
+  return p;
+}
+
+/**
+ * Gähnen (gelegentliche Ruhebewegung): Kopf heben, Maul langsam ganz auf, Augen zu, wieder zu. Dazwischen Ruhe.
+ */
+function gaehnen(f: Gliederfigur, t: number, m: Morphs): Stellung {
+  return gaehnenDazu(f, ruhe(f, t, m), t % 6, m);
+}
+
+/** Stehen im Raum: Ruhe, alle `GAEHN_ABSTAND` Sekunden einmal Gähnen. */
+function stehen(f: Gliederfigur, t: number, m: Morphs): Stellung {
+  const u = ((t % GAEHN_ABSTAND) + GAEHN_ABSTAND) % GAEHN_ABSTAND;
+  return gaehnenDazu(f, ruhe(f, t, m), u, m);
+}
+
+/** Gähnen über eine Stellung legen; `u` Sekunden seit Beginn des Gähnens (außerhalb von 0,5 … 4,5 s ohne Wirkung). */
+function gaehnenDazu(f: Gliederfigur, p: Stellung, u: number, m: Morphs): Stellung {
+  const auf = weich((u - 0.5) / 1.5) * (1 - weich((u - 3.2) / 1.1));
+  p.kopf += grad(9) * auf;
+  const ab = halsAb(f);
+  p.vorn = p.vorn.map((x, j) => x + (j >= ab ? grad(1.5) * auf : 0));
+  p.atem += m.atmen ? 0.03 * auf : 0;
+  p.kiefer = kieferMaximum(f) * auf;
+  if (auf > 0.55) p.augenZu = 1;
+  return p;
+}
+
+/** Bildtakt des Flackerns der Flamme (je Sekunde). */
+const FLACKERN = 12;
+
+/**
+ * Feuerspucken: Kopf zurück und einatmen (die Brust hebt sich), dann vor, Maul ganz auf und eine Flamme. Für die
+ * Disziplin Zielschießen; Stärke und Flackern der Flamme stehen in der Stellung (`feuer`, `flackern`).
+ */
+function feuerspucken(f: Gliederfigur, t: number, m: Morphs): Stellung {
+  const p = ruhe(f, t, m), u = t % 6;
+  const einatmen = weich(u / 1.2) * (1 - weich((u - 1.4) / 0.3));
+  const spucken = weich((u - 1.4) / 0.25) * (1 - weich((u - 4.2) / 0.5));
+  const ab = halsAb(f);
+  // einatmen: Kopf zurück und hoch; spucken: Hals vor, Schnauze nach vorn gerichtet (die Kopfform ist leicht gesenkt gemalt)
+  p.kopf += grad(12) * einatmen + grad(8) * spucken;
+  p.vorn = p.vorn.map((x, j) => x + (j >= ab ? grad(2) * einatmen - grad(1.2) * spucken : 0));
+  p.dreh += grad(1.5) * einatmen - grad(1) * spucken;
+  p.atem += m.atmen ? 0.06 * einatmen : 0;
+  p.kiefer = kieferMaximum(f) * Math.max(0.2 * einatmen, spucken);
+  p.feuer = spucken;
+  p.flackern = Math.floor(t * FLACKERN);
+  if (spucken > 0.3) p.augenZu = 0;
   return p;
 }
 
@@ -420,7 +497,7 @@ function fliegen(f: Gliederfigur, t: number, m: Morphs, gleitend = false): Stell
   return p;
 }
 
-const ABFOLGE: { bewegung: Exclude<Bewegung, 'abfolge' | 'still' | 'fliegen' | 'gleiten'>; dauer: number }[] = [
+const ABFOLGE: { bewegung: Exclude<Bewegung, 'abfolge' | 'still' | 'fliegen' | 'gleiten' | 'gaehnen' | 'feuerspucken' | 'stehen'>; dauer: number }[] = [
   { bewegung: 'ruhe', dauer: 5 }, { bewegung: 'gehen', dauer: 5.5 }, { bewegung: 'fressen', dauer: 7 }, { bewegung: 'fluegel', dauer: 3.6 },
   { bewegung: 'schlafen', dauer: 11 },
 ];
@@ -431,7 +508,7 @@ const liegen = (f: Gliederfigur, t: number, m: Morphs): Stellung => liegeStellun
 const schlummern = (f: Gliederfigur, t: number, m: Morphs): Stellung => liegeStellung(f, t, m, 1);
 
 const EINZELN = {
-  ruhe, gehen, fluegel: fluegelschlag, fressen, schlafen, liegen, schlummern, fliegen,
+  ruhe, stehen, gehen, fluegel: fluegelschlag, fressen, gaehnen, feuerspucken, schlafen, liegen, schlummern, fliegen,
   gleiten: (f: Gliederfigur, t: number, m: Morphs): Stellung => fliegen(f, t, m, true),
 };
 

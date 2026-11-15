@@ -6,8 +6,8 @@
  *
  * | Pose      | Figur | Bewegung im Raum | Standbild                                  |
  * |-----------|-------|------------------|--------------------------------------------|
- * | stehend   | Stand | ruhe             | ruhe                                       |
- * | fressend  | Stand | fressen          | fressen bei 3 s (Kopf am Boden)            |
+ * | stehend   | Stand | stehen (Ruhe, gähnt gelegentlich) | ruhe                      |
+ * | fressend  | Stand | fressen          | fressen beim Kauen, Kopf am Boden, Maul auf |
  * | liegend   | Stand | liegen           | schlafen bei 5 s mit offenen Augen         |
  * | schlafend | Stand | schlummern       | schlafen bei 5 s                           |
  * | laufend   | Stand | gehen            | gehen                                      |
@@ -17,7 +17,7 @@
  */
 import type { Pose } from '@drachen/kern';
 import type { Rechteck } from '../geometrie/typen.ts';
-import { ALLE_MORPHS, type Bewegung, type Morphs, stellung } from './bewegung.ts';
+import { ALLE_MORPHS, type Bewegung, GAEHN_ABSTAND, type Morphs, stellung } from './bewegung.ts';
 import type { Figurhaltung, Gliederfigur } from './gliederung.ts';
 import { figurGrenzen, type Papierfigur } from './papierfigur.ts';
 import { type Loesung, type Stellung, loese } from './stellung.ts';
@@ -32,8 +32,8 @@ export interface PosenFigur {
 }
 
 const POSEN: Readonly<Record<Exclude<Pose, 'boxtuer'>, PosenFigur>> = {
-  stehend: { haltung: 'stehend', bewegung: 'ruhe', standzeit: 0 },
-  fressend: { haltung: 'stehend', bewegung: 'fressen', standzeit: 3 },
+  stehend: { haltung: 'stehend', bewegung: 'stehen', standzeit: 0 },
+  fressend: { haltung: 'stehend', bewegung: 'fressen', standzeit: 3.125 },
   liegend: { haltung: 'stehend', bewegung: 'liegen', standzeit: 5 },
   schlafend: { haltung: 'stehend', bewegung: 'schlummern', standzeit: 5 },
   laufend: { haltung: 'stehend', bewegung: 'gehen', standzeit: 0 },
@@ -58,7 +58,9 @@ export function standStellung(f: Gliederfigur, p: PosenFigur): Stellung {
  * den ruhigen Bewegungen so lang, dass alle Schwingungen ihre Ausschläge erreichen.
  */
 export function abtastZeiten(bewegung: Bewegung, schritt = 1 / 15): number[] {
-  const dauer: Partial<Record<Bewegung, number>> = { ruhe: 16.8, fressen: 14, liegen: 17, schlummern: 17, gehen: 2.2, fluegel: 2.4, fliegen: 4.4, gleiten: 4.4 };
+  const dauer: Partial<Record<Bewegung, number>> = {
+    ruhe: 16.8, stehen: GAEHN_ABSTAND, fressen: 14, gaehnen: 6, feuerspucken: 6, liegen: 17, schlummern: 17, gehen: 2.2, fluegel: 2.4, fliegen: 4.4, gleiten: 4.4,
+  };
   const bis = dauer[bewegung] ?? 12;
   const zeiten: number[] = [];
   for (let t = 0; t < bis; t += schritt) zeiten.push(t);

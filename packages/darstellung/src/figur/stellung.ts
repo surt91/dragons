@@ -5,6 +5,9 @@
  * durch lineares Überblenden. Der Rumpf ist die Wurzel; Hals, Kopf und Schwanz hängen als Ketten daran
  * (Vorwärtskinematik), die Beine werden rückwärts gelöst (die Füße bleiben am Boden, Knie und Hüfte folgen).
  *
+ * Der Unterkiefer dreht am Kiefergelenk des Kopfes (`kiefer`, 0 = geschlossen, höchstens der Winkel, für den das
+ * Maulinnere gezeichnet ist). Beim Feuerspucken gehört eine Flamme zur Stellung (`feuer`, Stärke 0 … 1).
+ *
  * Morphs sind alles, was über das Drehen am Gelenk hinausgeht: Atmen (Rumpf dehnt sich quer), Flügel stauchen (Schlag
  * in die Tiefe), Blinzeln (zweites Kopfbild) und das leichte Wackeln von Hand bewegter Papierteile.
  *
@@ -42,13 +45,18 @@ export interface Stellung {
   augenZu: number;
   /** Drehung der Schwanzspitze (Quaste, Spaten …) um das Schwanzende (rad). */
   spitze: number;
+  /** Öffnung des Kiefers (rad, 0 = Maul zu). */
+  kiefer: number;
+  /** Flamme aus dem Maul: Stärke 0 … 1 und Bildtakt des Flackerns (ganze Zahl). */
+  feuer: number;
+  flackern: number;
 }
 
 export function ruheStellung(f: Gliederfigur): Stellung {
   return {
     dx: 0, dy: 0, dreh: 0, atem: 0, vorn: new Array<number>(f.leib.length - 1 - f.wurzel).fill(0),
     hinten: new Array<number>(f.wurzel).fill(0), kopf: 0, fluegelInnen: 0, fluegelHand: 0, stauch: 0, schlag: f.schlagRuhe ?? 0,
-    fuss: f.beine.map(() => ({ dx: 0, dy: 0, dreh: 0 })), augenZu: 0, spitze: 0,
+    fuss: f.beine.map(() => ({ dx: 0, dy: 0, dreh: 0 })), augenZu: 0, spitze: 0, kiefer: 0, feuer: 0, flackern: 0,
   };
 }
 
@@ -59,7 +67,8 @@ export function mische(a: Stellung, b: Stellung, t: number): Stellung {
     vorn: a.vorn.map((x, i) => m(x, b.vorn[i] ?? 0)), hinten: a.hinten.map((x, i) => m(x, b.hinten[i] ?? 0)), kopf: m(a.kopf, b.kopf),
     fluegelInnen: m(a.fluegelInnen, b.fluegelInnen), fluegelHand: m(a.fluegelHand, b.fluegelHand), stauch: m(a.stauch, b.stauch), schlag: m(a.schlag, b.schlag),
     fuss: a.fuss.map((x, i) => ({ dx: m(x.dx, b.fuss[i]?.dx ?? 0), dy: m(x.dy, b.fuss[i]?.dy ?? 0), dreh: m(x.dreh, b.fuss[i]?.dreh ?? 0) })),
-    augenZu: m(a.augenZu, b.augenZu), spitze: m(a.spitze, b.spitze),
+    augenZu: m(a.augenZu, b.augenZu), spitze: m(a.spitze, b.spitze), kiefer: m(a.kiefer, b.kiefer), feuer: m(a.feuer, b.feuer),
+    flackern: t < 0.5 ? a.flackern : b.flackern,
   };
 }
 
@@ -71,6 +80,16 @@ export interface Loesung {
   /** Je Teil: Abbildung zum Zeichnen (Lage mit Morph). */
   zeichnen: Mat[];
   augenZu: boolean;
+  /** Öffnung des Kiefers (rad), auf 0 … größten Winkel der Kopfform begrenzt; 0 ohne Kiefergelenk. */
+  kiefer: number;
+  /** Flamme: Stärke 0 … 1 und Bildtakt. */
+  feuer: number;
+  flackern: number;
+}
+
+/** Größter Öffnungswinkel des Kiefers einer Figur (rad); 0 ohne Kiefergelenk. */
+export function kieferMaximum(f: Gliederfigur): number {
+  return f.kiefer?.lage.max ?? 0;
 }
 
 /** Pseudozufall −1 … 1 aus zwei ganzen Zahlen. */
@@ -105,6 +124,9 @@ export function loese(f: Gliederfigur, p: Stellung, optionen: LoeseOptionen = {}
     lage[ti] = zeichnen[ti] = F;
   }
   lage[f.kopf] = zeichnen[f.kopf] = mal(F, dreheUm(f.teile[f.kopf]!.gelenk, p.kopf + zittern(f.kopf)));
+  // Unterkiefer am Kiefergelenk des Kopfes: öffnet nach unten (im Uhrzeigersinn bei Blick nach rechts)
+  const kiefer = Math.max(0, Math.min(kieferMaximum(f), Number.isFinite(p.kiefer) ? p.kiefer : 0));
+  if (f.kiefer) lage[f.kiefer.teil] = zeichnen[f.kiefer.teil] = mal(lage[f.kopf]!, dreheUm(f.kiefer.lage.drehpunkt, -kiefer));
   // Leibkette zum Schwanzende hin
   F = W;
   for (let k = f.wurzel - 1; k >= 0; k--) {
@@ -172,5 +194,5 @@ export function loese(f: Gliederfigur, p: Stellung, optionen: LoeseOptionen = {}
     lage[r.fuss] = zeichnen[r.fuss] = von(b.knoechel, T, ziel.dreh);
   });
 
-  return { lage, zeichnen, augenZu: p.augenZu >= 0.5 };
+  return { lage, zeichnen, augenZu: p.augenZu >= 0.5, kiefer, feuer: Math.max(0, Math.min(1, p.feuer)), flackern: p.flackern };
 }

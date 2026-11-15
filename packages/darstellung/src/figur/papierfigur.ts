@@ -12,7 +12,8 @@ import type { Punkt } from '../geometrie/vektor.ts';
 import type { RaumBild } from '../webgl/bild.ts';
 import type { Befehl } from '../webgl/plan.ts';
 import { type DrachenRenderer, standardRenderer } from '../webgl/renderer.ts';
-import { type Form, type GliederOptionen, type Gliederfigur, befehlsGrenzen, formGrenzen, gliederfigur } from './gliederung.ts';
+import { flammenUmrisse, zeichneFlamme } from './flamme.ts';
+import { type Form, type GliederOptionen, type Gliederfigur, type KopfSchicht, befehlsGrenzen, formGrenzen, gliederfigur } from './gliederung.ts';
 import { type Mat, auf, mal, schiebe } from './matrix.ts';
 import type { Loesung } from './stellung.ts';
 
@@ -33,6 +34,15 @@ export interface Papierfigur {
   kopfZu: HTMLCanvasElement;
   /** Abbildung vom Raster der Teilbilder in die Welt (y nach oben). */
   rasterZuWelt: Mat;
+  /** Kiefergelenk: Schichten des Kopfes im Fenster des Kopfteils; null ohne Kiefergelenk. */
+  kiefer: KieferBilder | null;
+}
+
+/** Schichten des Kopfes (gleicher Zuschnitt wie das Kopfteil) und das Gelenk in dessen Pixeln. */
+export interface KieferBilder {
+  schichten: Record<KopfSchicht, HTMLCanvasElement>;
+  drehpunkt: [number, number];
+  maullinie: [number, number][];
 }
 
 export interface PapierfigurOptionen extends GliederOptionen {
@@ -207,7 +217,23 @@ export function* papierfigurSchritte(
   const kf: Fenster = { x0: kt.x, y0: kt.y, x1: kt.x + kt.bild.width, y1: kt.y + kt.bild.height };
   kopfZu.getContext('2d')!.drawImage(zeichneEbene(g.kopfZu, kf), 0, 0);
 
-  return { glieder: g, aufloesung: s, bilder, kopfZu, rasterZuWelt: [1 / s, 0, 0, -1 / s, r.minX, r.maxY] };
+  // Kiefergelenk: jede Schicht des Kopfes im selben Fenster
+  let kiefer: KieferBilder | null = null;
+  if (g.kiefer) {
+    const schichten = {} as Record<KopfSchicht, HTMLCanvasElement>;
+    for (const [name, befehle] of Object.entries(g.kiefer.schichten) as [KopfSchicht, Befehl[]][]) {
+      const c = document.createElement('canvas');
+      c.width = kt.bild.width;
+      c.height = kt.bild.height;
+      if (befehle.length > 0) c.getContext('2d')!.drawImage(zeichneEbene(befehle, kf), 0, 0);
+      schichten[name] = c;
+      yield;
+    }
+    const lokal = (p: Punkt): [number, number] => { const q = px(p); return [q[0] - kt.x, q[1] - kt.y]; };
+    kiefer = { schichten, drehpunkt: lokal(g.kiefer.lage.drehpunkt), maullinie: g.kiefer.lage.maullinie.map(lokal) };
+  }
+
+  return { glieder: g, aufloesung: s, bilder, kopfZu, rasterZuWelt: [1 / s, 0, 0, -1 / s, r.minX, r.maxY], kiefer };
 }
 
 /** Papierfigur mit dem gemeinsamen Renderer. */
@@ -303,7 +329,8 @@ export function zeichneFigur(ctx: CanvasRenderingContext2D, figur: Papierfigur, 
     }
     const C = mal(V, mal(Z, L));
     const augenZu = i === g.kopf && loesung.augenZu;
-    const quelle = optionen.teilbild?.(i, augenZu) ?? { bild: augenZu ? figur.kopfZu : tb.bild, versatz: 0 };
+    const geoeffnet = i === g.kopf && loesung.kiefer > KIEFER_ZU ? kopfMitKiefer(figur, loesung.kiefer, augenZu) : null;
+    const quelle = optionen.teilbild?.(i, augenZu) ?? geoeffnet ?? { bild: augenZu ? figur.kopfZu : tb.bild, versatz: 0 };
     ctx.save();
     ctx.transform(C[0], C[1], C[2], C[3], C[4], C[5]);
     if (schatten) {
@@ -324,6 +351,85 @@ export function zeichneFigur(ctx: CanvasRenderingContext2D, figur: Papierfigur, 
     }
   }
   klammernZeichnen();
+  zeichneFlamme(ctx, g, loesung, V, schatten);
+}
+
+/** Unter diesem Winkel (rad) bleibt das ganze Kopfbild stehen: in Ruhe ist der Kopf genau das ungeteilte Original. */
+const KIEFER_ZU = 0.002;
+/** Zwischenbilder des geöffneten Kopfes je Figur (eine Leinwand je Figur, jedes Bild neu belegt). */
+const KOPF_LEINWAND = new WeakMap<Papierfigur, { kopf: HTMLCanvasElement; innen: HTMLCanvasElement; maske: HTMLCanvasElement; rand: number }>();
+
+function leinwand(b: number, h: number): HTMLCanvasElement {
+  const c = document.createElement('canvas');
+  c.width = b;
+  c.height = h;
+  return c;
+}
+
+/**
+ * Kopf mit um `winkel` (rad) geöffnetem Kiefer, aus den Schichten zusammengesetzt: hinten (Kamm, fernes Horn),
+ * Maulinneres – nur im Keil zwischen Maullinie und gedrehter Maullinie –, Kehle, um das Gelenk gedrehter Unterkiefer,
+ * Oberkopf und was davor liegt. Das Bild ragt um `versatz` Pixel über das Kopfteil hinaus (der Kiefer schwingt aus).
+ */
+function kopfMitKiefer(figur: Papierfigur, winkel: number, augenZu: boolean): { bild: HTMLCanvasElement; versatz: number } | null {
+  const k = figur.kiefer;
+  if (!k) return null;
+  const b = k.schichten.oberkopf.width, h = k.schichten.oberkopf.height;
+  let l = KOPF_LEINWAND.get(figur);
+  if (!l) {
+    const rand = Math.ceil(Math.max(b, h) * 0.45);
+    l = { kopf: leinwand(b + 2 * rand, h + 2 * rand), innen: leinwand(b + 2 * rand, h + 2 * rand), maske: leinwand(b + 2 * rand, h + 2 * rand), rand };
+    KOPF_LEINWAND.set(figur, l);
+  }
+  const { rand } = l;
+  const [dx, dy] = k.drehpunkt;
+  const umGelenk = (ctx: CanvasRenderingContext2D): void => {
+    ctx.translate(dx, dy);
+    ctx.rotate(winkel);
+    ctx.translate(-dx, -dy);
+  };
+  const neu = (c: HTMLCanvasElement): CanvasRenderingContext2D => {
+    const ctx = c.getContext('2d')!;
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.globalCompositeOperation = 'source-over';
+    ctx.clearRect(0, 0, c.width, c.height);
+    ctx.translate(rand, rand);
+    return ctx;
+  };
+  // Maulinneres: oben am Oberkopf, unten am Kiefer; beschnitten auf den Keil, um ein paar Pixel unter die Lippen erweitert.
+  // Die Maske entsteht in einem eigenen Bild: Jeder Zeichenbefehl mit 'destination-in' löschte alles außerhalb seiner Form.
+  const innen = neu(l.innen);
+  innen.drawImage(k.schichten['maul-oben'], 0, 0);
+  innen.save();
+  umGelenk(innen);
+  innen.drawImage(k.schichten['maul-unten'], 0, 0);
+  innen.restore();
+  const maske = neu(l.maske);
+  const c = Math.cos(winkel), s = Math.sin(winkel);
+  const gedreht = k.maullinie.map(([x, y]): [number, number] => [dx + (x - dx) * c - (y - dy) * s, dy + (x - dx) * s + (y - dy) * c]);
+  maske.beginPath();
+  [...k.maullinie, ...gedreht.reverse()].forEach(([x, y], i) => (i === 0 ? maske.moveTo(x, y) : maske.lineTo(x, y)));
+  maske.closePath();
+  maske.fillStyle = maske.strokeStyle = '#000';
+  maske.lineJoin = 'round';
+  maske.lineWidth = Math.max(1.5, b * 0.011);
+  maske.fill();
+  maske.stroke();
+  innen.setTransform(1, 0, 0, 1, 0, 0);
+  innen.globalCompositeOperation = 'destination-in';
+  innen.drawImage(l.maske, 0, 0);
+
+  const ctx = neu(l.kopf);
+  ctx.drawImage(k.schichten.hinten, 0, 0);
+  ctx.drawImage(l.innen, -rand, -rand);
+  ctx.drawImage(k.schichten.kehle, 0, 0);
+  ctx.save();
+  umGelenk(ctx);
+  ctx.drawImage(k.schichten.unterkiefer, 0, 0);
+  ctx.restore();
+  ctx.drawImage(augenZu ? k.schichten['oberkopf-zu'] : k.schichten.oberkopf, 0, 0);
+  ctx.drawImage(k.schichten.vorn, 0, 0);
+  return { bild: l.kopf, versatz: rand };
 }
 
 // ------------------------------------------------------------------ Standbild für Räume
@@ -339,6 +445,9 @@ export function figurGrenzen(figur: Papierfigur, loesungen: readonly Loesung[]):
         minX = Math.min(minX, p[0]); maxX = Math.max(maxX, p[0]); minY = Math.min(minY, p[1]); maxY = Math.max(maxY, p[1]);
       }
     });
+    for (const p of flammenUmrisse(figur.glieder, l).flat()) {
+      minX = Math.min(minX, p[0]); maxX = Math.max(maxX, p[0]); minY = Math.min(minY, p[1]); maxY = Math.max(maxY, p[1]);
+    }
   }
   return { minX, minY, maxX, maxY };
 }

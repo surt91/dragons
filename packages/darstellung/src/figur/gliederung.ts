@@ -18,6 +18,8 @@ import { fluegelSchlag } from '../geometrie/haltung.ts';
 import type { Roehre } from '../geometrie/kurven.ts';
 import type { Bein, Fluegel, Geometrie, Rechteck } from '../geometrie/typen.ts';
 import type { Punkt } from '../geometrie/vektor.ts';
+import type { KopfStueck } from '../teile/manifest.ts';
+import { type KieferLage, STUECK_BEFEHL, stueckeInRuhe } from '../webgl/kiefer.ts';
 import { netzGrenzen } from '../webgl/netz.ts';
 import { type Befehl, type Zeichenplan, zeichenplan } from '../webgl/plan.ts';
 
@@ -68,6 +70,21 @@ export interface FluegelGlieder {
   schliessen: number;
 }
 
+/** Teile des Kopfes beim Öffnen des Kiefers: was hinter dem gemalten Kopf liegt, seine Stücke, was davor liegt. */
+export type KopfSchicht = 'hinten' | KopfStueck | 'oberkopf-zu' | 'vorn';
+
+/**
+ * Kiefergelenk der Figur: Der Unterkiefer ist ein Glied am Kopf (`teil`, Drehpunkt `lage.drehpunkt`), das mit dem Kopf
+ * gezeichnet wird – in Ruhe als Teil des ganzen Kopfbildes, geöffnet aus den Schichten in `schichten` (papierfigur.ts).
+ */
+export interface KieferGlieder {
+  /** Index des Unterkiefers in `teile`; er steht nicht in der Zeichenreihenfolge. */
+  teil: number;
+  lage: KieferLage;
+  /** Befehle je Schicht (hinten → vorn); `oberkopf-zu` ersetzt `oberkopf` bei geschlossenen Augen. */
+  schichten: Record<KopfSchicht, Befehl[]>;
+}
+
 /** Grundhaltung, aus der die Figur geschnitten ist: am Boden (Stand) oder in der Luft (Flug). */
 export type Figurhaltung = 'stehend' | 'fliegend';
 
@@ -108,6 +125,8 @@ export interface Gliederfigur {
   /** Schwanzspitze (Quaste, Spaten …) als eigenes Teil am Schwanzende, −1 = keine. */
   spitze: number;
   kopf: number;
+  /** Kiefergelenk; null, wenn der Kopf keine Teilung hat. */
+  kiefer: KieferGlieder | null;
   beine: BeinGlieder[];
   fluegel: FluegelGlieder[];
   /** Vorderster Punkt der Schnauze (Welt, Ruhelage). */
@@ -303,6 +322,8 @@ export function gliederfigur(a: Aussehen, optionen: GliederOptionen = {}): Glied
   // ---------------------------------------------------------------- Kopf (mit Hörnern, Kamm, Barthaaren)
   const kopf = neu('kopf', 'kopf', false, ebene('kopf', befehle.filter((b) => istKopf(b.name))), null, geo.kopf.basis, Math.max(1.8 * st, geo.kopf.hoehe * 0.06));
   const kopfZu = planZu.befehle.filter((b) => sichtbar(b) && istKopf(b.name));
+  const kiefer = kieferBauen(a, plan, ebenen.kopf!, kopfZu, (schichten) =>
+    neu('kiefer', 'kopf', false, ebene('kiefer', schichten.unterkiefer), null, plan.kiefer!.drehpunkt, 0));
 
   // ---------------------------------------------------------------- Beine
   const beine: BeinGlieder[] = [];
@@ -379,6 +400,24 @@ export function gliederfigur(a: Aussehen, optionen: GliederOptionen = {}): Glied
 
   return {
     aussehen: a, haltung, schlagRuhe: haltung === 'fliegend' && geo.fluegel ? fluegelSchlag(0, a.fluegelHebung).hebung : null, geo, plan, ebenen, kopfZu, teile, reihenfolge, leib, wurzel, halsTeile: zahl.hals, schwanzTeile: zahl.schwanz,
-    anhang, spitze, kopf, beine, fluegel, schnauze, bauchTief, rahmen,
+    anhang, spitze, kopf, kiefer, beine, fluegel, schnauze, bauchTief, rahmen,
   };
+}
+
+/** Schichten des Kopfes für das Kiefergelenk; `glied` legt den Unterkiefer als Glied an und gibt seinen Index. */
+function kieferBauen(
+  a: Aussehen, plan: Zeichenplan, kopfEbene: Befehl[], kopfZu: Befehl[], glied: (schichten: Record<KopfSchicht, Befehl[]>) => number,
+): KieferGlieder | null {
+  const i = kopfEbene.findIndex((b) => b.name === STUECK_BEFEHL.oberkopf);
+  const ganz = kopfEbene[i], ganzZu = kopfZu.find((b) => b.name === STUECK_BEFEHL.oberkopf);
+  if (!plan.kiefer || !ganz || !ganzZu) return null;
+  const stuecke = stueckeInRuhe(ganz.netz, ganz.material, a.zaehne);
+  const von = (s: KopfStueck): Befehl[] => stuecke.filter((x) => x.stueck === s).map((x) => ({ name: x.name, netz: x.netz, material: x.material }));
+  const zu = stueckeInRuhe(ganzZu.netz, ganzZu.material, a.zaehne).find((x) => x.stueck === 'oberkopf')!;
+  const schichten: Record<KopfSchicht, Befehl[]> = {
+    hinten: kopfEbene.slice(0, i), 'maul-oben': von('maul-oben'), 'maul-unten': von('maul-unten'), kehle: von('kehle'),
+    unterkiefer: von('unterkiefer'), oberkopf: von('oberkopf'), 'oberkopf-zu': [{ name: zu.name, netz: zu.netz, material: zu.material }],
+    vorn: kopfEbene.slice(i + 1),
+  };
+  return { teil: glied(schichten), lage: plan.kiefer, schichten };
 }

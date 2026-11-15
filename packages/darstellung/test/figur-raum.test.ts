@@ -34,7 +34,7 @@ function attrappe(g: Gliederfigur): Papierfigur {
     const x = (t.gelenk[0] - r.minX) * s, y = (r.maxY - t.gelenk[1]) * s;
     return { bild: { width: 40, height: 30 } as HTMLCanvasElement, x: x - 20, y: y - 15 };
   });
-  return { glieder: g, aufloesung: s, bilder, kopfZu: bilder[g.kopf]!.bild, rasterZuWelt: [1 / s, 0, 0, -1 / s, r.minX, r.maxY] };
+  return { glieder: g, aufloesung: s, bilder, kopfZu: bilder[g.kopf]!.bild, rasterZuWelt: [1 / s, 0, 0, -1 / s, r.minX, r.maxY], kiefer: null };
 }
 
 describe('Papierfiguren in Räumen – Zuordnung', () => {
@@ -46,7 +46,7 @@ describe('Papierfiguren in Räumen – Zuordnung', () => {
     }
     expect(posenFigur('boxtuer')).toBeNull();
     expect(posenFigur('fliegend')!.haltung).toBe('fliegend');
-    expect(posenFigur('fressend')).toMatchObject({ bewegung: 'fressen', standzeit: 3 });
+    expect(posenFigur('fressend')).toMatchObject({ bewegung: 'fressen', standzeit: 3.125 });
   });
 
   it.each(FAELLE.map(([n]) => n))('%s: Standbilder wie in der Tabelle – liegend offen, schlafend mit geschlossenen Augen', (name) => {
@@ -61,7 +61,7 @@ describe('Papierfiguren in Räumen – Zuordnung', () => {
     expect(wach.fluegelInnen).toBeCloseTo(schlaf.fluegelInnen, 9);
     const schnauze = (p: typeof wach): number => auf(loese(f, p).lage[f.kopf]!, f.schnauze)[1];
     expect(schnauze(wach)).toBeGreaterThan(schnauze(schlaf) + f.geo.kopf.hoehe * 0.3);
-    expect(standStellung(f, posenFigur('fressend')!)).toEqual(stellung(f, 'fressen', 3, STANDBILD_MORPHS));
+    expect(standStellung(f, posenFigur('fressend')!)).toEqual(stellung(f, 'fressen', 3.125, STANDBILD_MORPHS));
     // Standbilder blinzeln nicht
     for (const pose of ['stehend', 'laufend'] as const) expect(standStellung(f, posenFigur(pose)!).augenZu, pose).toBe(0);
   });

@@ -29,7 +29,8 @@ async function probe(grafik: Grafik | null): Promise<string> {
 
 export default async function einrichtung(): Promise<void> {
   if (BROWSER === 'firefox') {
-    process.env['GRAFIK_GEWAEHLT'] = 'gpu';
+    // Firefox wählt die Grafik selbst und meldet den Renderer nur vergröbert („… or similar“)
+    process.env['GRAFIK_GEWAEHLT'] = 'Firefox wählt selbst';
     process.env['WEBGL_RENDERER'] = await probe(null);
   } else {
     const verlangt = grafikVerlangt();

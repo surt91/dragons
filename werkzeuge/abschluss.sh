@@ -43,19 +43,21 @@ done
 for s in "${schritte[@]}"; do
   [[ "$s" =~ ^(durchspiel|oberflaeche|raeume|demo)$ ]] || { echo "Unbekannter Schritt: $s" >&2; exit 2; }
 done
+
 # Aufnahmen zum Ansehen nur auf Wunsch: --mit-aufnahmen nimmt Räume und Demo dazu (falls nicht schon genannt)
 if [[ ${#aufnahmen[@]} -gt 0 ]]; then
   for s in raeume demo; do [[ " ${schritte[*]} " == *" $s "* ]] || schritte+=("$s"); done
-  echo "Aufnahmen: ja (--mit-aufnahmen): Räume, Demo und Fotos des Durchspieltests"
+  aufnahmen_grund="ja (--mit-aufnahmen): Räume, Demo und Fotos des Durchspieltests"
 elif [[ " ${schritte[*]} " == *" raeume "* || " ${schritte[*]} " == *" demo "* ]]; then
-  echo "Aufnahmen: nur die mit --nur genannten"
+  aufnahmen_grund="nur die mit --nur genannten"
 else
-  echo "Aufnahmen: nein (nur Prüfungen; Räume und Demo mit --mit-aufnahmen oder --nur raeume,demo)"
+  aufnahmen_grund="nein, nur Prüfungen (Räume und Demo auf Anforderung mit --mit-aufnahmen oder --nur raeume,demo)"
 fi
 
 rev="$(git -C "$wurzel" rev-parse --verify "$stand^{commit}")"
 kennung="$(git -C "$wurzel" log -1 --format='%h (%cs) %s' "$rev")"
 echo "Abschlussprüfung von $kennung: ${schritte[*]}${parallel[0]:+ (gleichzeitig)}"
+echo "Aufnahmen: $aufnahmen_grund"
 [[ -z "$(git -C "$wurzel" status --porcelain --untracked-files=no)" ]] || echo "Hinweis: Der Arbeitsbaum hat Änderungen; geprüft wird nur der Commit."
 
 screenshots="$wurzel/packages/app/screenshots"

@@ -156,7 +156,7 @@
           <div>
             <h3 class="name">{sel.name}</h3>
             <p class="klein">{#if info}<ArtAngabe artanteile={info.artanteile} />{:else}{sel.art}{sel.mischung ? ` · ${sel.mischung}` : ''}{/if} · {geschlechtZeichen(sel.geschlecht)} {geschlechtText(sel.geschlecht)} · {generationText(sel.generation)} · {sel.kennzeichen}</p>
-            <p class="klein"><Piktogramm name={o.zeichen} /> <strong>{o.text}</strong>{#if sel.halter} seit {datumText(sel.halter.seit).split(' · ')[0]}{/if}</p>
+            <p class="klein"><Piktogramm name={o.zeichen} /> <strong>{o.text}</strong>{#if sel.halter}{` seit ${datumText(sel.halter.seit).split(' · ')[0]}`}{/if}</p>
             <p class="klein">{sel.lebt ? `Alter: ${alterText(sel.alterWochen)}${sel.zuchtreif ? ', zuchtreif' : ''}` : `verabschiedet ${sel.verabschiedet !== null ? datumText(sel.verabschiedet).split(' · ')[0] : ''} mit ${alterText(sel.alterWochen)}`}</p>
           </div>
         </div>

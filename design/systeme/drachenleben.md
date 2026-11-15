@@ -175,7 +175,7 @@ Entschieden in [ADR 0012](../entscheidungen/0012-jedes-ei-erzaehlt.md). Damit wi
 
 - **Ruhestand:** Alte Drachen liegen auf der Sonnenwiese der Gestütsübersicht. Als Mentoren geben sie Techniken weiter und heben die Bindung der Jungdrachen.
 - **Abschied:** Am Ende eines langen Lebens fliegt der Drache ein letztes Mal zur Drachenruh, den Bergen der Legenden. Das ist eine ruhige Szene ohne Drama.
-- **Ahnengalerie:**
+- **Ahnengalerie** (Ort: die [Erinnerungswand im Trophäenzimmer](trophaeenzimmer.md#trophäenzimmer-als-ort)):
   - ein Porträt mit Rahmen nach Titeln (Holz, Silber, Gold) und Plakette
   - das Lebensbuch zum Nachlesen
 - **Vermächtnis:**

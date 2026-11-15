@@ -25,6 +25,7 @@ Verbindliche Designentscheidungen im Format *Architecture Decision Record*: kurz
 | [0019](0019-kiefergelenk.md) | Kiefergelenk der Drachenköpfe: Teilung als Maske, Maulinneres per Inpainting, Unterkiefer als Glied der Gliederfigur (ergänzt 0015) | angenommen | 2026-11-15 |
 | [0020](0020-vorladen-in-zwei-stufen.md) | Vorladen in zwei Stufen mit Ladebildschirm: aus den Katalogen abgeleitet, Scherenschnitt-Drache; Nachtrag: Teile nach Bedarf (Stufe 1 nur die des Stands) und als verlustfreies WebP | angenommen | 2026-11-15 |
 | [0021](0021-anschauliche-wertung.md) | Anschauliche Wertung: Rennzeit und Schießpunkte direkt aus dem Minispiel, Richterpunkte in der Schau (ersetzt 0002 für Rennen und Zielschießen) | angenommen (Einzelheiten vorgeschlagen) | 2026-11-15 |
+| [0022](0022-trainingsplatz-und-meistertechniken.md) | Trainingsplatz und Meistertechniken: Anlagen als Ort, Übungsläufe ohne Lohn, Meistertechniken vom Coach, Mentor (ergänzt 0013, 0014 und 0021) | angenommen (Einzelheiten vorläufig) | 2026-11-15 |
 
 Die Entscheidungen 0011–0014 stammen aus der [Konzept-Überarbeitung vom 2026-11-11](../reviews/2026-11-11-konzept-ueberarbeitung.md). Der Auftraggeber hat sie am selben Tag angenommen; jede enthält einen Abschnitt mit den Startwerten für die Umsetzung.
 

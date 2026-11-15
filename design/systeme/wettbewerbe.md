@@ -78,7 +78,7 @@ So zahlt niemand blind Startgebühren für aussichtslose Starts. Die Einschätzu
 ### Erfahrung und Bindung
 
 - **Erfahrung** in der Disziplin hebt den Basiswert um bis zu +8 %. Ein erfahrener Veteran schlägt einen gleich begabten Neuling, aber keinen deutlich besser veranlagten ([Laufbahn](drachenleben.md#laufbahn-und-erfahrung)).
-- **Techniken** heben den Basiswert in ihrem Anwendungsfall (Startwert im Langzeit-Slice: um 2 %, [ADR 0013](../entscheidungen/0013-zeit-im-fluss-saisonkalender-und-halte.md)).
+- **Techniken** der besonderen Tage heben den Basiswert in ihrem Anwendungsfall (`TECHNIK.bonus`, [ADR 0013](../entscheidungen/0013-zeit-im-fluss-saisonkalender-und-halte.md)). **Meistertechniken** ändern stattdessen einen sichtbaren Stellwert der Handhabung im Minispiel, auf jeder Strecke und Bahn ihrer Disziplin; Bezugsläufe, Personal und Assistenz rechnen mit denselben Werten ([ADR 0022](../entscheidungen/0022-trainingsplatz-und-meistertechniken.md)). Gegner haben keine Techniken.
 - **Bindung erweitert den Korridor nach oben:** Ein Drache, der seinem Züchter vertraut, setzt Kommandos besser um. Ab der Stufe „Verbunden“ steigt `o` um 2 Prozentpunkte, bei „Seelenband“ um 4. Scheue Drachen setzen Kommandos unzuverlässig um ([Bindung](drachenleben.md#bindung)). Im Wettbewerb wächst die Bindung nur durch den selbst geführten Start.
 - **Eigenheiten** verschieben einzelne Starts leicht (z. B. „Angeber“, „Lampenfieber“).
 
@@ -111,8 +111,8 @@ Entschieden in der [Ergänzung zu ADR 0002](../entscheidungen/0002-minispiele-le
   - Die Streuung sinkt mit steigendem Skill.
   - Ein sehr guter Spieler kann also mehr herausholen als ein Spitzencoach, aber der Spitzencoach ist verlässlich.
 - **Personal lohnt sich ab dem zweiten Starter:** Die Gehälter werden so eingestellt, dass sich ein Coach der Stufe 3 mit zwei regelmäßigen Startern trägt.
-- Coaches sammeln Erfahrung und steigen im Skill.
-- **Eigenheiten** (Beispiele): „Thermikflüsterer“ (Bonus auf Bergstrecken), „Liebling von Richterin Ammerland“ (Bonus bei einer bestimmten Richterin), „Hitzkopf“ (hohe Streuung).
+- **Lehrauftrag** ([ADR 0022](../entscheidungen/0022-trainingsplatz-und-meistertechniken.md)): Steht die Anlage der Disziplin in Stufe 2, lehrt der Coach einem Drachen nebenher die Meistertechnik, eine Jahreszeit lang und ohne besondere Tage. Er lehrt einen Drachen zur Zeit. Der Stallbursche lehrt nicht. Die Coaches stehen an ihrer Anlage auf dem Trainingsplatz.
+- Später, nicht in diesem Abschnitt ([ADR 0022](../entscheidungen/0022-trainingsplatz-und-meistertechniken.md)): Coaches sammeln Erfahrung und steigen im Skill; **Eigenheiten** (Beispiele): „Thermikflüsterer“ (Bonus auf Bergstrecken), „Liebling von Richterin Ammerland“ (Bonus bei einer bestimmten Richterin), „Hitzkopf“ (hohe Streuung).
 - Kosten: Gehalt pro Saison, Spitzencoaches zusätzlich Prämien bei Siegen.
 - Die automatische Auflösung wird als kurze Zusammenfassung oder optionale Wiederholung (Replay) gezeigt.
 
@@ -162,7 +162,7 @@ Entschieden in [ADR 0011](../entscheidungen/0011-zucht-mit-ertrag.md). Der Rasse
   - Am Boden zählen Kraft, Ausdauer und Panzer; es gibt keinen Flugabzug. Die Gewichte stehen in `RENNKLASSEN` (`packages/kern/src/spiel/daten/wettbewerb.ts`).
   - Die Felder bestehen aus Lindwürmern von Gastgestüten aus dem Felsengrund, denn kein Rivale züchtet Lindwürmer; das gilt auch für die Artklasse Lindwurm. Die Gäste stehen nicht in der Jahreswertung. Ihre Stärke folgt aus der Liga wie im Flugrennen.
   - Das Bodenrennen zählt wie das Rennen der Liga: Preisgeld, Pokale, Meistertitel, Ruf. In der Jahreswertung zählt je Festtag der bessere Platz aus beiden Rennklassen.
-  - Je Rennklasse gibt es eigene Techniken.
+  - Je Rennklasse gibt es eigene Techniken, auch eine eigene Meistertechnik. Beide Rennklassen trainieren am Flugparcours.
   - **Minispiel am Boden:** dieselbe Spielmechanik wie im Flugrennen, nur Kulisse und Benennung wechseln (`RENN_KULISSE` in `packages/app/src/minispiele/rennen/kulisse.ts`). Der Drache kriecht bzw. läuft einen Geröllhang entlang (oben ist hangauf), durch Felstore; Sonnensteine füllen die Ausdauer wie die Thermik, heben aber nicht; die Spur des Schrittmachers ersetzt den Windschatten, der Schnellstoß den Sprint. Am Boden tragen Stärke das Tempo und Panzerung die Ausdauer mit.
 
 ### Zielschießen
@@ -242,5 +242,5 @@ Entschieden in [ADR 0013](../entscheidungen/0013-zeit-im-fluss-saisonkalender-un
 
 ### Altersklassen und Rivalen
 
-- **Altersklassen**: Jugendwettbewerbe für Halbstarke, Veteranenklassen für Drachen ab 16 Jahren (Phase 5).
+- **Altersklassen**: Jugendwettbewerbe für Halbstarke, Veteranenklassen für Drachen ab 16 Jahren. **Zurückgestellt** ([ADR 0022](../entscheidungen/0022-trainingsplatz-und-meistertechniken.md)): vorher neu durchdenken, denn die Jugendphase dauert nur sechs Wochen, und Veteran ist ein Drache erst ab 16 Jahren.
 - **Rivalen mit Gesichtern** treten mit ihren Aushängeschild-Drachen immer wieder an ([Drachenleben](drachenleben.md#rivalen-mit-gesichtern)).

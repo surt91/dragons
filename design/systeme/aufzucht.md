@@ -42,9 +42,9 @@ Entschieden in [ADR 0012](../entscheidungen/0012-jedes-ei-erzaehlt.md). Startwer
 | Ei | 2 Wochen | Brutbedingungen, Brutpflege |
 | Schlüpfling | 2 Wochen | Ernährung legt den Grundstein für die Endgröße; Bindung wächst am schnellsten |
 | Jungdrache | 4 Wochen | kritisches Wachstumsfenster, erstes Training, Eigenheiten bilden sich |
-| Halbstarker | 6 Wochen | Hauptphase des Trainings, Jugendwettbewerbe |
+| Halbstarker | 6 Wochen | Hauptphase des Trainings; Jugendwettbewerbe zurückgestellt (ADR 0022) |
 | Adult: Blüte | bis zum Ende des Leistungsplateaus (`LEBEN.plateauBisJahre`) | Wettbewerbe, Ausflüge, Zucht ab einem Jahr |
-| Adult: Veteran | ab `LEBEN.veteranAbJahre` | körperlich langsam schwächer, Erfahrung hoch, Veteranenklassen |
+| Adult: Veteran | ab `LEBEN.veteranAbJahre` | körperlich langsam schwächer, Erfahrung hoch; Veteranenklassen zurückgestellt (ADR 0022) |
 | Alt | ab 20–32 Jahren (`LIFE`) | Ruhestand auf der Sonnenwiese, Mentor; Abschied mit etwa 28–44 Jahren |
 
 Recheneinheit ist die Spielwoche, ein Spieljahr hat 24 Wochen. Der Spieler beendet aber nicht jede Woche einzeln, sondern lässt die Zeit mit „Weiter“ bis zum nächsten Halt laufen ([ADR 0013](../entscheidungen/0013-zeit-im-fluss-saisonkalender-und-halte.md), [Kalender](wirtschaft-und-progression.md#zeit-und-kalender)). Ein Drache ist nach etwa 14 Wochen erwachsen (zwölf Wochen nach dem Schlupf) und nach einem Jahr zuchtreif. Die Jugend bleibt kurz und dicht, das Erwachsenenleben ist lang ([ADR 0007](../entscheidungen/0007-wenige-drachen-tiefe-bindung.md)).
@@ -88,12 +88,12 @@ Schafweide, Fischteich, Kräutergarten, Kristallmine – als Nebenökonomie im [
 
 ## Training
 
-- Trainingsanlagen pro Disziplin: Kampfring, Flugparcours, Schießstand, Präsentationsring, Schwimmbecken.
+- Trainingsanlagen pro Disziplin auf dem Trainingsplatz ([ADR 0022](../entscheidungen/0022-trainingsplatz-und-meistertechniken.md)): Präsentationsring, Flugparcours (Flug- und Bodenrennen), Schießstand; der Kampfring kommt mit dem Kampf, das Schwimmbecken mit einer Schwimm-Disziplin. Stufe 1 beschleunigt das Plantraining der Disziplin mäßig, Stufe 2 erlaubt Lehraufträge für die Meistertechnik. Das Potenzial setzen weiter die Gene. Ohne Anlage trainiert ein Drache wie bisher. An einer gebauten Anlage gibt es Übungsläufe des Minispiels, ohne Lohn.
 - Training hebt die Ausprägung **bis zum Potenzial**; je näher am Potenzial, desto langsamer.
 - Intelligenz bestimmt die Lernrate.
 - **Übertraining** → Erschöpfung, Verletzungsrisiko, Stimmung ↓.
   - Das Personal trainiert nach Plan und legt von selbst Ruhewochen ein, bevor ein Drache erschöpft wäre (Spieltest 2026-11-13). Überanstrengen kann ihn nur der Spieler selbst: durch eigenes Training, Technik-Tage und Ausflüge.
-- Techniken (Kampfmanöver, Flugfiguren, Posen) lernt ein Drache von seinem **Coach**, von **Mentoren** (ältere Drachen im Gestüt) oder an besonderen Tagen durch Üben, bis zu 4 aktive ([Laufbahn](drachenleben.md#laufbahn-und-erfahrung)).
+- Techniken (Kampfmanöver, Flugfiguren, Posen) lernt ein Drache an besonderen Tagen durch Üben (ein **Mentor**, ein Ruheständler, der sie beherrscht, verkürzt das) oder als Meistertechnik von seinem **Coach** (Lehrauftrag über eine Jahreszeit, [ADR 0022](../entscheidungen/0022-trainingsplatz-und-meistertechniken.md)); bis zu 4 aktive ([Laufbahn](drachenleben.md#laufbahn-und-erfahrung)).
 - **Selbst trainieren oder Coach:** Der Coach bringt mehr Fortschritt, das eigene Training (ein Schwerpunkt der Jahreszeit) bringt Bindung.
 
 ## Pläne und persönliche Zuwendung

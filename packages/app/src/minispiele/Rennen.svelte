@@ -49,6 +49,8 @@
   const SPRITE = { breite: 200, hoehe: 128, dichte: 2 };
   /** Flugfigur, über Flügelschlag und Gleiten auf 200 Einheiten Breite eingepasst. */
   const FLUG = { passend: { breite: 200, hoehe: 400 }, dichte: 2 };
+  /** Gangfigur am Boden: lange, flache Drachen (Lindwurm) brauchen einen breiten Rahmen. */
+  const GANG = { passend: { breite: 300, hoehe: 180 }, dichte: 2 };
   /** Übergang zwischen Schlag und Gleiten (Sekunden). */
   const BLENDE = 0.3;
   let sprite = $state<Sprite | null>(null);
@@ -114,7 +116,7 @@
   function laden(a: Aussehen): Promise<Sprite> {
     const ruhend = () => drachenSprite(a, SPRITE).then((bild) => ({ bild, breite: SPRITE.breite, hoehe: SPRITE.hoehe }));
     if (kulisse.figur === 'gang') {
-      return drachenSpielFigur(a, { ...FLUG, bewegungen: ['gehen'], stand: { bewegung: 'gehen', t: 0 } }).then(alsGangSprite, ruhend);
+      return drachenSpielFigur(a, { ...GANG, bewegungen: ['gehen'], stand: { bewegung: 'gehen', t: 0 } }).then(alsGangSprite, ruhend);
     }
     // Standbild: im Gleiten (mit Flügeln), sonst am Beginn der Welle
     const stand = { bewegung: a.fluegel > 0.05 ? 'gleiten' : 'fliegen', t: 0 } as const;

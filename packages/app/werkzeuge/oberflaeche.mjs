@@ -11,7 +11,7 @@
  *   `werkzeuge/kontrast.py` rechnet daraus den Kontrast nach WCAG.
  *
  * Optionen je Eintrag: `fokus` (Element zeigen und fokussieren), `zeige` (Element in den Blick rollen), `waehle`
- * ([Auswahlfeld, Wert] setzen), `aufklappen` (<details> öffnen), `gross: false`.
+ * ([Auswahlfeld, Wert] setzen), `aufklappen` (<details> öffnen), `warten` (ms, für Minispiele bis zum Halt), `gross: false`.
  *
  * Aufruf (im Wurzelverzeichnis):
  *   npx vite build packages/app --outDir /tmp/dg-ap6-dist   (oder ein anderer Ordner, siehe AUSGABE)
@@ -82,7 +82,8 @@ const FENSTER = [
   ['34-drachenhaendlerin', '?demo=ausgebaut#/haendlerhof?fenster=haendler'],
   ['35-feinmechaniker', '?demo=zucht#/stadt?fenster=geraetehaendler'],
   ['36-anschlagbrett', '?demo=ausgebaut#/stadt?fenster=anschlagbrett'],
-  ['37-minispiel', '?demo=ausgebaut&test=gut&halt=4#/stadt?fenster=minispiel:erster'],
+  // Testmodus und Halt stehen hinter dem Hash (die Fensterschicht liest nur dort); vorn wirkten sie nicht
+  ['37-minispiel', '?demo=ausgebaut#/stadt?fenster=minispiel:erster&test=gut&halt=4'],
   ['38-ergebnis', '?demo=ausgebaut#/kontor?fenster=ergebnis:letzter'],
   ['39-post', '?demo=ausgebaut#/kontor?fenster=post'],
   ['40-brief-bericht', '?demo=schlupf#/kontor?fenster=brief:zeitraum'],
@@ -119,7 +120,7 @@ const FENSTER = [
   ['54p-kriechwyvern-kinderstube', '?demo=lindwurm#/bruthaus?fenster=kinderstube:D122'],
   ['54q-kriechwyvern-bruthaus', '?demo=lindwurm#/bruthaus'],
   // Bodenrennen (ADR 0017): Minispiel am Boden in drei Phasen, Techniken, Ergebnis mit Gastgestüten, Kriechwyvern
-  ...[2, 9, 20].map((t) => [`55-bodenrennen-${t}s`, `?demo=lindwurm&test=gut&halt=${t}#/stadt?fenster=minispiel:erster`, [1600, 900], { gross: false }]),
+  ...[4, 12, 26].map((t) => [`55-bodenrennen-${t}s`, `?demo=lindwurm#/stadt?fenster=minispiel:erster&test=gut&halt=${t}`, [1600, 900], { gross: false, warten: (t + 3) * 1000 }]),
   ['55b-technik-lindwurm', '?demo=lindwurm#/box/D114?fenster=technik:D114'],
   ['55c-ergebnis-bodenrennen', '?demo=lindwurm#/kontor?fenster=ergebnis:letzter', [1600, 900], { aufklappen: 'details', zeige: '[data-info="gastgestuet"]' }],
   ['55d-kriechwyvern-steckbrief', '?demo=lindwurm#/bruthaus?fenster=steckbrief:D122'],
@@ -490,6 +491,8 @@ for (const [name, adresse, groesse = [1600, 900], optionen = {}] of FENSTER) {
     // Seiten im Bild, obwohl die Prüfung den Text schon fand). Warten auf Schriften und zwei gezeichnete Bilder.
     await warte(gross ? 1500 : 150);
     await b.auswerten(`document.fonts.ready.then(() => new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(() => ok(true)))))`);
+    // Minispiele laufen in Echtzeit: bis zum Halt (`halt=<s>` nach dem Countdown) warten
+    if (optionen.warten) await warte(optionen.warten);
     if (optionen.aufklappen) {
       // eingeklappte Abschnitte öffnen (z. B. die Rangliste eines Ergebnisses)
       await b.auswerten(`document.querySelectorAll(${JSON.stringify(optionen.aufklappen)}).forEach((d) => { d.open = true; })`);

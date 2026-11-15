@@ -1,9 +1,9 @@
 """Bildschirmfotos ablegen und die Übersicht schreiben: packages/app/screenshots/index.html.
 
 1. Wandelt die Aufnahmen (JPEG) in `screenshots/raeume/` (werkzeuge/aufnehmen.mjs) und `screenshots/fenster/`
-   (werkzeuge/oberflaeche.mjs) in WebP um und löscht die JPEGs.
+   (Oberflächenprüfung, pruefung/oberflaeche.pw.ts) in WebP um und löscht die JPEGs.
 2. Schreibt `screenshots/index.html`: alle Räume (Übersicht und Kontor als Tafel Stufe × Jahreszeit), alle Fenster normal
-   und mit großer Schrift samt Prüfergebnis (pruefung.json, kontrast.json), die Formate und Füllungen, die Demo der
+   und mit großer Schrift samt Prüfergebnis (`fenster/pruefung/<name>.json`), die Formate und Füllungen, die Demo der
    Darstellung und die Vergleichsbilder der Abnahme (`screenshots/abnahme/`).
 
 Aufruf (im Wurzelverzeichnis; werkzeuge/aufnehmen.sh ruft es am Ende auf):
@@ -82,12 +82,13 @@ def raeume() -> list[str]:
 
 def fenster() -> list[str]:
     ordner = FOTOS / "fenster"
-    pruefung = json.loads((ordner / "pruefung.json").read_text()) if (ordner / "pruefung.json").exists() else {}
+    # je Fenster ein Prüfbericht der Oberflächenprüfung (packages/app/pruefung/oberflaeche.pw.ts)
+    pruefung = {p.stem: json.loads(p.read_text()) for p in sorted((ordner / "pruefung").glob("*.json"))}
     kontrast: dict[str, float] = {}
-    if (ordner / "kontrast.json").exists():
-        for z in json.loads((ordner / "kontrast.json").read_text()):
-            if not z.get("gesperrt") and z.get("kontrast") is not None:
-                kontrast[z["fenster"]] = min(kontrast.get(z["fenster"], 99.0), z["kontrast"])
+    for name, p in pruefung.items():
+        werte = [g["kontrastMin"] for g in p.values() if isinstance(g, dict) and g.get("kontrastMin") is not None]
+        if werte:
+            kontrast[name] = min(werte)
     namen = sorted({p.stem.removesuffix("-gross") for p in ordner.glob("*.webp")})
     befunde = ("durchSchrift", "systemzeiger", "verdeckt", "ueberdeckt", "falz", "abgeschnitten", "pfeilFehler", "einzug", "angeschnitten", "halbleer")
 
@@ -105,9 +106,9 @@ def fenster() -> list[str]:
 
     haupt = [n for n in namen if not n.startswith(("7-", "8-", "6"))]
     formate = [n for n in namen if n.startswith(("7-", "8-", "6"))]
-    aus = ['<h2 id="fenster">Fenster</h2>', "<p>Jedes Fenster normal und mit großer Schrift; Prüfung aus <code>werkzeuge/oberflaeche.mjs</code> "
-           "(Lineatur durch Schrift, Systemzeiger, verdeckte und überdeckte Bedienelemente, Buchfalz, abgeschnittene Zeilen) und "
-           "<code>werkzeuge/kontrast.py</code> (kleinster Kontrast einer Textzeile nach WCAG).</p>"]
+    aus = ['<h2 id="fenster">Fenster</h2>', "<p>Jedes Fenster normal und mit großer Schrift; Prüfung aus <code>pruefung/oberflaeche.pw.ts</code> "
+           "(Lineatur durch Schrift, Systemzeiger, verdeckte und überdeckte Bedienelemente, Buchfalz, abgeschnittene Zeilen, "
+           "kleinster Kontrast einer Textzeile nach WCAG).</p>"]
     aus += [zeile(n) for n in haupt]
     raum_fenster = FOTOS / "raeume" / "fenster-brief-ehrung.webp"
     if raum_fenster.exists():

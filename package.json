@@ -8,9 +8,12 @@
   "scripts": {
     "test": "vitest run",
     "test:watch": "vitest",
-    "typecheck": "tsc -p packages/kern && tsc -p packages/darstellung && npm run -w packages/app check"
+    "typecheck": "tsc -p packages/kern && tsc -p packages/darstellung && npm run -w packages/app check && tsc -p packages/app/pruefung",
+    "pruefen:browser": "playwright test -c packages/app/playwright.config.ts",
+    "pruefen:firefox": "BROWSER=firefox playwright test -c packages/app/playwright.config.ts"
   },
   "devDependencies": {
+    "@playwright/test": "^1.65.1",
     "fast-check": "^4.10.2",
     "typescript": "^7.0.2",
     "vite": "^8.3.6",

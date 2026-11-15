@@ -33,7 +33,7 @@ Die Browser-Prüfungen der App am Ende einer Arbeit, in einem Befehl:
 ```bash
 werkzeuge/abschluss.sh                          # alles: Durchspieltest, Oberflächenprüfung mit Kontrast, Räume, Demo
 werkzeuge/abschluss.sh --nur durchspiel         # nur einzelne Schritte (durchspiel, oberflaeche, raeume, demo)
-werkzeuge/abschluss.sh --parallel               # Schritte gleichzeitig
+werkzeuge/abschluss.sh --nacheinander           # Schritte nacheinander statt gleichzeitig
 werkzeuge/abschluss.sh --lokal                  # auf diesem Rechner statt auf dem Server
 ```
 
@@ -46,5 +46,5 @@ Fallen:
 
 - **Ports:** Die Prüfungen nutzen auf dem Server einen eigenen Bereich (`PORT_BASIS`, siehe `abschluss-lauf.sh`). Ist ein Port belegt, bricht die Prüfung ab, statt still gegen einen alten Server zu prüfen.
 - **Aufräumen:** Browser, Vite-Server und Profile enden mit dem Lauf, auch bei Strg+C (die Verbindung läuft mit Terminal, der Abbruch kommt dort als Signal an). Nach einem harten Abbruch der Verbindung mit `ps` nach `drachen-cdp-` und `vite` sehen.
-- **Parallel:** Die Prüfungen teilen sich die Grafikkarte mit dem Bildserver. Vorher `server-status.sh` ansehen; erzeugt der Bildserver gerade, lieber nacheinander.
+- **Gleichzeitig:** Die Schritte laufen auf eigenen Ports gleichzeitig; gemessen dauerte keiner länger als allein. Sie teilen sich die Grafikkarte mit dem Bildserver: erzeugt er gerade (`server-status.sh`), mit `--nacheinander` prüfen.
 - **Die Oberflächenprüfung ist rot**, sobald sie einen Befund hat (angeschnittene Zeile, Linie durch Schrift …), auch einen bekannten. Bekannte Befunde stehen in `design/beobachtungsliste.md`.

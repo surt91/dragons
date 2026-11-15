@@ -2,7 +2,7 @@
 # Abschlussprüfung im Browser: Durchspieltest, Oberflächenprüfung mit Kontrast, Aufnahmen der Räume und der Demo –
 # am letzten Commit, auf dem Rechenserver mit Grafikkarte.
 #
-#   werkzeuge/abschluss.sh [--nur durchspiel,oberflaeche,raeume,demo] [--parallel] [--lokal] [--stand <commit>]
+#   werkzeuge/abschluss.sh [--nur durchspiel,oberflaeche,raeume,demo] [--nacheinander] [--lokal] [--stand <commit>]
 #
 # - Nimmt den Commit (Standard HEAD), nicht den Arbeitsbaum: Halbfertiges anderer Sitzungen läuft nicht mit.
 # - Bringt ihn per `git archive` nach /tmp/drachen/abschluss auf dem Server (node_modules bleiben dort liegen, `npm ci`
@@ -12,7 +12,8 @@
 # - Bericht (grün/rot je Prüfung, Fehlschläge, Dauer, WebGL-Renderer) auf der Standardausgabe und in
 #   packages/app/screenshots/abschluss/bericht.txt. Rückgabe 0 nur, wenn alles grün ist.
 #
-# --nur: nur diese Schritte. --parallel: Schritte gleichzeitig (eigene Ports). --lokal: auf diesem Rechner statt auf
+# --nur: nur diese Schritte. Die Schritte laufen gleichzeitig (eigene Ports; auf dem Server gemessen so stabil wie
+# nacheinander und gut doppelt so schnell); --nacheinander, wenn der Bildserver gerade erzeugt. --lokal: auf diesem Rechner statt auf
 # dem Server (Kopie unter /tmp/dg-abschluss, Grafik nach cdp.mjs: Grafikkarte, sonst SwiftShader mit Meldung).
 # Ist der Server nicht erreichbar, bricht das Skript mit Hinweis ab und läuft nicht still lokal.
 set -euo pipefail
@@ -20,12 +21,13 @@ set -euo pipefail
 wurzel="$(cd "$(dirname "$0")/.." && pwd)"
 schritte=(durchspiel oberflaeche raeume demo)
 lokal=0
-parallel=()
+parallel=(--parallel)
 stand=HEAD
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --nur) IFS=',' read -r -a schritte <<< "$2"; shift 2 ;;
     --parallel) parallel=(--parallel); shift ;;
+    --nacheinander) parallel=(); shift ;;
     --lokal) lokal=1; shift ;;
     --stand) stand="$2"; shift 2 ;;
     -h | --help) sed -n '2,19p' "$0"; exit 0 ;;
@@ -38,7 +40,7 @@ done
 
 rev="$(git -C "$wurzel" rev-parse --verify "$stand^{commit}")"
 kennung="$(git -C "$wurzel" log -1 --format='%h (%cs) %s' "$rev")"
-echo "Abschlussprüfung von $kennung: ${schritte[*]}${parallel:+ (parallel)}"
+echo "Abschlussprüfung von $kennung: ${schritte[*]}${parallel[0]:+ (gleichzeitig)}"
 [[ -z "$(git -C "$wurzel" status --porcelain --untracked-files=no)" ]] || echo "Hinweis: Der Arbeitsbaum hat Änderungen; geprüft wird nur der Commit."
 
 screenshots="$wurzel/packages/app/screenshots"

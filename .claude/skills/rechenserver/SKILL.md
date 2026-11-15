@@ -37,7 +37,7 @@ Antwortet er nicht:
 `werkzeuge/abschluss.sh` fährt die Abschlussprüfung (Durchspieltest, Oberflächenprüfung mit Kontrast, Aufnahmen) am letzten Commit auf dem Server mit Grafikkarte und holt Bilder und Bericht zurück. Einzelne Schritte mit `--nur`, ohne Server nur mit `--lokal`. Verfahren und Fallen: `werkzeuge/README.md`.
 
 - Einmal am Ende einer Arbeit, im Hintergrund (App-Regel 11); während der Arbeit nur gezielte Aufnahmen.
-- Die Grafikkarte teilt sich der Lauf mit dem Bildserver: `--parallel` nur, wenn gerade keine Bilder entstehen.
+- Die Schritte laufen gleichzeitig und teilen sich die Grafikkarte mit dem Bildserver: Entstehen gerade Bilder, `--nacheinander`.
 
 ## Bilder
 

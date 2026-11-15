@@ -6,9 +6,10 @@
  */
 import { type GebaeudeId, type GeraetId, type SpielArt, type TagErgebnis, type Taetigkeit, istSpielArt } from '@drachen/kern';
 
-export type RaumId = 'hof' | 'stall' | 'box' | 'bruthaus' | 'labor' | 'kontor' | 'stadt' | 'haendlerhof';
+/** Alle Räume. Ein neuer Raum beginnt hier; die Registrierung `RAEUME` (raeume/index.ts) verlangt dann seine Definition. */
+export const RAUM_IDS = ['hof', 'stall', 'box', 'bruthaus', 'labor', 'kontor', 'stadt', 'haendlerhof'] as const;
 
-export const RAUM_IDS: readonly RaumId[] = ['hof', 'stall', 'box', 'bruthaus', 'labor', 'kontor', 'stadt', 'haendlerhof'];
+export type RaumId = (typeof RAUM_IDS)[number];
 
 export function istRaum(id: string): id is RaumId {
   return (RAUM_IDS as readonly string[]).includes(id);

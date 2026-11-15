@@ -4,7 +4,7 @@ import {
   stellePersonalEin, stelleTrophaeenAus, ausgestellteTrophaeen, TROPHAEEN, markiereAlleGelesen, ungelesenePost,
 } from '@drachen/kern';
 import { BILDER, bild, erstesBild, gibtBild, hintergrundBilder, kachelLagen, spriteGroesse } from '../src/raeume/bilder.ts';
-import { RAEUME, szeneFuer } from '../src/raeume/index.ts';
+import { RAEUME, szeneFuer, zurueckAus } from '../src/raeume/index.ts';
 import type { Objekt, Szene, Variante } from '../src/raeume/typen.ts';
 import { BUEHNE } from '../src/raeume/typen.ts';
 import { STALL_MASSE, STALL_VARIANTEN } from '../src/raeume/daten/stall.ts';
@@ -25,7 +25,7 @@ import { imGehege } from '../src/raeume/haendlerhof.ts';
 import { HAENDLERHOF } from '../src/raeume/daten/haendlerhof.ts';
 import { drachenMassstab, referenzDarstellung } from '../src/raeume/drachenmassstab.ts';
 import { BRUT, aussehenVon, reineArt } from '@drachen/kern';
-import { fensterAusText } from '../src/lib/fenster.ts';
+import { RAUM_IDS, type RaumId, fensterAusText } from '../src/lib/fenster.ts';
 
 const reich = (s: Spielstand, geld = 99999): Spielstand => ({ ...s, gestuet: { ...s.gestuet, geld } });
 const alleVarianten = (): Variante[] => Object.values(RAEUME).flatMap((r) => [...r.varianten]);
@@ -645,5 +645,38 @@ describe('Fenster aus der Adresszeile', () => {
     expect(fensterAusText('ausbau:stall')).toEqual({ art: 'ausbau', gebaeude: 'stall' });
     expect(fensterAusText('ei')).toBeNull();
     expect(fensterAusText('quatsch')).toBeNull();
+  });
+});
+
+describe('Rücknavigation aus der Raumdefinition', () => {
+  const start = neuesSpiel(4711);
+
+  it('die Übersicht hat kein Zurück, Gebäude und Stadt führen zur Übersicht, der Händlerhof in die Stadt', () => {
+    expect(zurueckAus('hof', start)).toBeNull();
+    for (const r of ['stall', 'bruthaus', 'labor', 'kontor', 'stadt'] as const) expect(zurueckAus(r, start), r).toBe('hof');
+    expect(zurueckAus('haendlerhof', start)).toBe('stadt');
+  });
+
+  it('aus der Box geht es dorthin, wo der Drache wohnt: Stall, Bruthaus (Kinderstube) oder Übersicht (Ruhestand)', () => {
+    const [a] = stallDrachen(start);
+    expect(zurueckAus('box', start, a!.id)).toBe('stall');
+    expect(zurueckAus('box', start, 'unbekannt')).toBe('stall');
+    const ruhe: Spielstand = { ...start, drachen: { ...start.drachen, [a!.id]: { ...a!, status: 'ruhestand' } } };
+    expect(zurueckAus('box', ruhe, a!.id)).toBe('hof');
+    const nest: Spielstand = { ...start, drachen: { ...start.drachen, [a!.id]: { ...a!, kinderstube: true } } };
+    expect(zurueckAus('box', nest, a!.id)).toBe('bruthaus');
+  });
+
+  it('aus jedem Raum führt „Zurück“ ohne Kreis zur Übersicht', () => {
+    for (const raum of RAUM_IDS) {
+      const besucht = new Set<RaumId>();
+      let r: RaumId | null = raum;
+      while (r !== null && !besucht.has(r)) {
+        besucht.add(r);
+        r = zurueckAus(r, start);
+      }
+      expect(r, `${raum}: Zurück im Kreis`).toBeNull();
+      expect(besucht.has('hof'), raum).toBe(true);
+    }
   });
 });

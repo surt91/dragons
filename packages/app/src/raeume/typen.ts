@@ -378,6 +378,12 @@ export interface RaumKontext {
 
 export interface RaumDef {
   readonly id: RaumId;
+  /** Kurzname in der Leiste (Schnellnavigation, Knopf „Zurück“). Der Titel über der Bühne kommt aus `aufbauen`. */
+  readonly name: string;
+  /** Wohin „Zurück“ (und Esc) führt; `null` nur auf der Übersicht. Ein Raum hinter einer Tür nennt hier den Raum davor. */
+  zurueck(k: RaumKontext): RaumId | null;
+  /** Welcher Eintrag der Schnellnavigation hervorgehoben ist, solange man hier ist (`null`: keiner, etwa in der Box). */
+  readonly leistenEintrag: RaumId | null;
   /** Alle Varianten (für Editor und Tests). */
   readonly varianten: readonly Variante[];
   /** Variante zum Spielstand (Ausbaustufe, Ort). */

@@ -1,0 +1,139 @@
+/**
+ * Registrierung der Fenster: zu jeder Fensterart (`FensterAuftrag`, lib/fenster.ts) die Komponente und ihre Eigenschaften.
+ * Die Tabelle ist vollständig über alle Fensterarten; eine neue Art ohne Eintrag ist ein Typfehler (App-Regel 5).
+ * Die Fensterschicht (FensterSchicht.svelte) zeigt, was `anzeige` liefert.
+ */
+import type { Component } from 'svelte';
+import type { AuftragVon, FensterArt, FensterAuftrag } from '../lib/fenster.ts';
+import { spiel } from '../lib/spiel.svelte.ts';
+import AnschlagbrettFenster from './AnschlagbrettFenster.svelte';
+import AusbauFenster from './AusbauFenster.svelte';
+import AusflugFenster from './AusflugFenster.svelte';
+import BauplaeneFenster from './BauplaeneFenster.svelte';
+import BindungsmomentFenster from './BindungsmomentFenster.svelte';
+import BriefFenster from './BriefFenster.svelte';
+import DeckkatalogFenster from './DeckkatalogFenster.svelte';
+import EiFenster from './EiFenster.svelte';
+import EierkisteFenster from './EierkisteFenster.svelte';
+import EinstiegFenster from './EinstiegFenster.svelte';
+import ErgebnisFenster from './ErgebnisFenster.svelte';
+import FarbschlagFenster from './FarbschlagFenster.svelte';
+import FinanzenFenster from './FinanzenFenster.svelte';
+import FutterplanFenster from './FutterplanFenster.svelte';
+import GeraetFenster from './GeraetFenster.svelte';
+import GeraeteFenster from './GeraeteFenster.svelte';
+import GeraetehaendlerFenster from './GeraetehaendlerFenster.svelte';
+import GesindeFenster from './GesindeFenster.svelte';
+import HaendlerFenster from './HaendlerFenster.svelte';
+import HaltFenster from './HaltFenster.svelte';
+import HandbuchFenster from './HandbuchFenster.svelte';
+import HinweisFenster from './HinweisFenster.svelte';
+import JahreswertungFenster from './JahreswertungFenster.svelte';
+import JahreszeitFenster from './JahreszeitFenster.svelte';
+import KalenderFenster from './KalenderFenster.svelte';
+import KinderstubeFenster from './KinderstubeFenster.svelte';
+import MenueFenster from './MenueFenster.svelte';
+import MinispielFenster from './MinispielFenster.svelte';
+import NameFenster from './NameFenster.svelte';
+import NotizbuchFenster from './NotizbuchFenster.svelte';
+import PaarungFenster from './PaarungFenster.svelte';
+import PersonFenster from './PersonFenster.svelte';
+import PlaeneFenster from './PlaeneFenster.svelte';
+import PokaleFenster from './PokaleFenster.svelte';
+import PostFenster from './PostFenster.svelte';
+import SonnenwieseFenster from './SonnenwieseFenster.svelte';
+import SpielstaendeFenster from './SpielstaendeFenster.svelte';
+import StandardtafelFenster from './StandardtafelFenster.svelte';
+import SteckbriefFenster from './SteckbriefFenster.svelte';
+import TagFenster from './TagFenster.svelte';
+import TechnikFenster from './TechnikFenster.svelte';
+import TemperaturFenster from './TemperaturFenster.svelte';
+import VerbandshausFenster from './VerbandshausFenster.svelte';
+import WeiterFragenFenster from './WeiterFragenFenster.svelte';
+import ZuchtbuchFenster from './ZuchtbuchFenster.svelte';
+import ZuwendungFenster from './ZuwendungFenster.svelte';
+
+/** Eigenschaften irgendeiner Fensterkomponente (Svelte-Komponenten nehmen ein Objekt). */
+type Eigenschaften = object;
+
+/** Was die Fensterschicht zeigt: eine Komponente mit ihren Eigenschaften. */
+export interface Anzeige {
+  readonly komponente: Component<Eigenschaften>;
+  readonly eigenschaften: Eigenschaften;
+}
+
+/**
+ * Bindet Komponente und Eigenschaften aneinander. Hier prüft der Compiler, dass die Eigenschaften genau zur Komponente
+ * passen (`NoInfer`: der Typ kommt nur aus der Komponente, überzählige Angaben sind ein Fehler). Danach vergisst die
+ * Anzeige den genauen Typ, damit alle Fenster in eine Tabelle passen; die Umwandlung ist durch diese Prüfung gedeckt.
+ */
+function zeige<P extends Eigenschaften>(komponente: Component<P>, eigenschaften: NoInfer<P>): Anzeige {
+  return { komponente: komponente as Component<Eigenschaften>, eigenschaften };
+}
+
+type Eintrag<A extends FensterArt> = (f: AuftragVon<A>, schliessen: () => void) => Anzeige;
+
+/** Briefe mit Bindungsmoment erscheinen als eigene Szene. */
+const istMoment = (briefId: string): boolean => spiel.stand.post.find((b) => b.id === briefId)?.art === 'bindungsmoment';
+
+const FENSTER: { readonly [A in FensterArt]: Eintrag<A> } = {
+  ausbau: (f, schliessen) => zeige(AusbauFenster, { gebaeude: f.gebaeude, schliessen }),
+  bauplaene: (_, schliessen) => zeige(BauplaeneFenster, { schliessen }),
+  freieBox: (_, schliessen) => zeige(HinweisFenster, {
+    titel: 'Freie Box', text: 'Neue Drachen gibt es bei der Drachenhändlerin in der Stadt.', ziel: 'stadt', zielText: 'Zur Stadt', schliessen,
+  }),
+  steckbrief: (f, schliessen) => zeige(SteckbriefFenster, { drachenId: f.drachenId, reiter: f.reiter, schliessen }),
+  zuwendung: (f, schliessen) => zeige(ZuwendungFenster, { zielId: f.zielId, taetigkeit: f.taetigkeit, schliessen }),
+  name: (f, schliessen) => zeige(NameFenster, { drachenId: f.drachenId, schliessen }),
+  futterplan: (f, schliessen) => zeige(FutterplanFenster, { drachenId: f.drachenId, schliessen }),
+  plaene: (_, schliessen) => zeige(PlaeneFenster, { schliessen }),
+  jahreszeit: (_, schliessen) => zeige(JahreszeitFenster, { schliessen }),
+  halt: (_, schliessen) => zeige(HaltFenster, { schliessen }),
+  weiterFragen: (f, schliessen) => zeige(WeiterFragenFenster, { einzel: f.einzel, schliessen }),
+  ausflug: (f, schliessen) => zeige(AusflugFenster, { drachenId: f.drachenId, schliessen }),
+  technik: (f, schliessen) => zeige(TechnikFenster, { drachenId: f.drachenId, schliessen }),
+  tag: (f, schliessen) => zeige(TagFenster, { ergebnis: f.ergebnis, schliessen }),
+  bindungsmoment: (f, schliessen) => zeige(BindungsmomentFenster, { briefId: f.briefId, schliessen }),
+  kinderstube: (f, schliessen) => zeige(KinderstubeFenster, { drachenId: f.drachenId, schliessen }),
+  standardtafel: (f, schliessen) => zeige(StandardtafelFenster, { artId: f.artId, drachenId: f.drachenId, schliessen }),
+  jahreswertung: (_, schliessen) => zeige(JahreswertungFenster, { schliessen }),
+  ei: (f, schliessen) => zeige(EiFenster, { eiId: f.eiId, schliessen }),
+  eierkiste: (_, schliessen) => zeige(EierkisteFenster, { schliessen }),
+  temperatur: (_, schliessen) => zeige(TemperaturFenster, { schliessen }),
+  paarung: (f, schliessen) => zeige(PaarungFenster, { mutter: f.mutter, vater: f.vater, schliessen }),
+  geraet: (f, schliessen) => zeige(GeraetFenster, { geraet: f.geraet, schliessen }),
+  geraete: (_, schliessen) => zeige(GeraeteFenster, { schliessen }),
+  zuchtbuch: (f, schliessen) => zeige(ZuchtbuchFenster, { drachenId: f.drachenId, reiter: f.reiter, schliessen }),
+  deckkatalog: (f, schliessen) => zeige(DeckkatalogFenster, { mutter: f.mutter, schliessen }),
+  farbschlag: (f, schliessen) => zeige(FarbschlagFenster, { artId: f.artId, schliessen }),
+  verbandshaus: (_, schliessen) => zeige(VerbandshausFenster, { schliessen }),
+  spielstaende: (_, schliessen) => zeige(SpielstaendeFenster, { schliessen }),
+  person: (f, schliessen) => zeige(PersonFenster, { personalId: f.personalId, schliessen }),
+  gesinde: (_, schliessen) => zeige(GesindeFenster, { schliessen }),
+  haendler: (_, schliessen) => zeige(HaendlerFenster, { schliessen }),
+  geraetehaendler: (_, schliessen) => zeige(GeraetehaendlerFenster, { schliessen }),
+  anschlagbrett: (_, schliessen) => zeige(AnschlagbrettFenster, { schliessen }),
+  minispiel: (f, schliessen) => zeige(MinispielFenster, { startId: f.startId, schliessen }),
+  ergebnis: (f, schliessen) => zeige(ErgebnisFenster, { festtagId: f.festtagId, schliessen }),
+  post: (_, schliessen) => zeige(PostFenster, { schliessen }),
+  brief: (f, schliessen) => (istMoment(f.briefId)
+    ? zeige(BindungsmomentFenster, { briefId: f.briefId, schliessen })
+    : zeige(BriefFenster, { briefId: f.briefId, schliessen })),
+  kalender: (_, schliessen) => zeige(KalenderFenster, { schliessen }),
+  pokale: (_, schliessen) => zeige(PokaleFenster, { schliessen }),
+  finanzen: (_, schliessen) => zeige(FinanzenFenster, { schliessen }),
+  notizbuch: (f, schliessen) => zeige(NotizbuchFenster, { reiter: f.reiter, schliessen }),
+  sonnenwiese: (_, schliessen) => zeige(SonnenwieseFenster, { schliessen }),
+  menue: (_, schliessen) => zeige(MenueFenster, { schliessen }),
+  einstieg: (_, schliessen) => zeige(EinstiegFenster, { schliessen }),
+  handbuch: (f, schliessen) => zeige(HandbuchFenster, { eintrag: f.eintrag, schliessen }),
+};
+
+function eintragFuer<A extends FensterArt>(art: A, f: AuftragVon<A>, schliessen: () => void): Anzeige {
+  return FENSTER[art](f, schliessen);
+}
+
+/** Komponente und Eigenschaften zu einem Fenster-Auftrag. */
+export function anzeige(f: FensterAuftrag, schliessen: () => void): Anzeige {
+  return eintragFuer(f.art, f, schliessen);
+}

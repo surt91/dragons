@@ -2,7 +2,8 @@
  * Fenster-Aufträge: welches Fenster über der Bühne geöffnet wird und mit welchen Daten (rein, ohne Svelte).
  *
  * Räume beschreiben ihre Hotspots mit einer `Aktion`; eine Aktion öffnet entweder einen anderen Raum oder ein Fenster.
- * Die Fensterschicht (fenster/FensterSchicht.svelte) wählt zu jedem Auftrag den Inhalt.
+ * Ein neues Fenster: Auftrag hier in `FensterAuftrag`, dann verlangt der Compiler einen Eintrag in `KURZTEXT` (unten) und
+ * in der Registrierung der Komponenten (fenster/fensterarten.ts).
  */
 import { type GebaeudeId, type GeraetId, type SpielArt, type TagErgebnis, type Taetigkeit, istSpielArt } from '@drachen/kern';
 
@@ -77,6 +78,8 @@ export type FensterAuftrag =
 
 export type FensterArt = FensterAuftrag['art'];
 
+/** Der Auftrag einer Fensterart, etwa `AuftragVon<'ei'>` = `{ art: 'ei'; eiId: string }`. */
+export type AuftragVon<A extends FensterArt> = Extract<FensterAuftrag, { art: A }>;
 
 /** Was ein Klick auf einen Hotspot tut. */
 export type Aktion =
@@ -86,45 +89,81 @@ export type Aktion =
 export const zumRaum = (raum: RaumId, parameter?: string): Aktion => (parameter ? { art: 'raum', raum, parameter } : { art: 'raum', raum });
 export const fenster = (f: FensterAuftrag): Aktion => ({ art: 'fenster', fenster: f });
 
+/** Liest einen Kurztext nach dem Doppelpunkt (`wert`, `zusatz`); `null`, wenn eine nötige Angabe fehlt. */
+type KurztextLeser<A extends FensterArt> = (wert: string, zusatz: string | undefined) => AuftragVon<A> | null;
+
+/** Fenster ohne Angaben: der Kurztext ist nur die Art. */
+const nurArt = <A extends FensterArt>(art: A) => (): { art: A } => ({ art });
+
+/**
+ * Kurztext je Fensterart (Adresszeile `?fenster=…`, für Aufnahmen und Tests). Vollständig über alle Fensterarten: Eine
+ * neue Art ohne Eintrag ist ein Typfehler. Wer keinen Kurztext hat, sagt das ausdrücklich (`() => null`).
+ */
+const KURZTEXT: { readonly [A in FensterArt]: KurztextLeser<A> } = {
+  ausbau: (wert) => (wert ? { art: 'ausbau', gebaeude: wert as GebaeudeId } : null),
+  bauplaene: nurArt('bauplaene'),
+  steckbrief: (wert, zusatz) => (wert ? { art: 'steckbrief', drachenId: wert, ...(zusatz ? { reiter: zusatz as SteckbriefReiter } : {}) } : null),
+  zuwendung: (wert) => (wert ? { art: 'zuwendung', zielId: wert } : null),
+  name: (wert) => (wert ? { art: 'name', drachenId: wert } : null),
+  futterplan: (wert) => (wert ? { art: 'futterplan', drachenId: wert } : { art: 'futterplan' }),
+  plaene: nurArt('plaene'),
+  jahreszeit: nurArt('jahreszeit'),
+  halt: nurArt('halt'),
+  weiterFragen: (wert) => ({ art: 'weiterFragen', einzel: wert === 'einzel' }),
+  ausflug: (wert) => (wert ? { art: 'ausflug', drachenId: wert } : null),
+  technik: (wert) => (wert ? { art: 'technik', drachenId: wert } : null),
+  // der Tagesbericht trägt das Ergebnis eines Tages und lässt sich nicht aus der Adresse öffnen
+  tag: () => null,
+  bindungsmoment: (wert) => (wert ? { art: 'bindungsmoment', briefId: wert } : null),
+  kinderstube: (wert) => (wert ? { art: 'kinderstube', drachenId: wert } : { art: 'kinderstube' }),
+  standardtafel: (wert, zusatz) => ({ art: 'standardtafel', ...(istSpielArt(wert) ? { artId: wert } : {}), ...(zusatz ? { drachenId: zusatz } : {}) }),
+  jahreswertung: nurArt('jahreswertung'),
+  freieBox: nurArt('freieBox'),
+  ei: (wert) => (wert ? { art: 'ei', eiId: wert } : null),
+  eierkiste: nurArt('eierkiste'),
+  temperatur: nurArt('temperatur'),
+  paarung: (wert, zusatz) => ({ art: 'paarung', ...(wert ? { mutter: wert } : {}), ...(zusatz ? { vater: zusatz } : {}) }),
+  geraet: (wert) => (wert ? { art: 'geraet', geraet: wert as GeraetId } : null),
+  geraete: nurArt('geraete'),
+  zuchtbuch: (wert, zusatz) => {
+    const reiter = zusatz === 'eingetragen' || wert === 'eingetragen' ? 'eingetragen' : zusatz === 'stammbaum' ? 'stammbaum' : undefined;
+    const id = wert && wert !== 'eingetragen' ? wert : undefined;
+    return { art: 'zuchtbuch', ...(id ? { drachenId: id } : {}), ...(reiter ? { reiter } : {}) };
+  },
+  deckkatalog: (wert) => (wert ? { art: 'deckkatalog', mutter: wert } : { art: 'deckkatalog' }),
+  farbschlag: (wert) => (istSpielArt(wert) ? { art: 'farbschlag', artId: wert } : { art: 'farbschlag' }),
+  verbandshaus: nurArt('verbandshaus'),
+  spielstaende: nurArt('spielstaende'),
+  person: (wert) => (wert ? { art: 'person', personalId: wert } : null),
+  gesinde: nurArt('gesinde'),
+  haendler: nurArt('haendler'),
+  geraetehaendler: nurArt('geraetehaendler'),
+  anschlagbrett: nurArt('anschlagbrett'),
+  minispiel: (wert) => (wert ? { art: 'minispiel', startId: wert } : null),
+  ergebnis: (wert) => (wert ? { art: 'ergebnis', festtagId: wert } : null),
+  post: nurArt('post'),
+  brief: (wert) => (wert ? { art: 'brief', briefId: wert } : null),
+  kalender: nurArt('kalender'),
+  pokale: nurArt('pokale'),
+  finanzen: nurArt('finanzen'),
+  notizbuch: (wert) => ({ art: 'notizbuch', ...(wert === 'ahnen' ? { reiter: 'ahnen' as const } : {}) }),
+  sonnenwiese: nurArt('sonnenwiese'),
+  menue: nurArt('menue'),
+  einstieg: nurArt('einstieg'),
+  handbuch: (wert) => (wert ? { art: 'handbuch', eintrag: wert } : { art: 'handbuch' }),
+};
+
+function istFensterArt(art: string): art is FensterArt {
+  return Object.hasOwn(KURZTEXT, art);
+}
+
 /**
  * Fenster aus einem Kurztext wie `ei:D5`, `steckbrief:D3`, `zuchtbuch:D7:eingetragen`, `ausbau:stall`, `jahreszeit` oder `post` (Adresszeile, für Aufnahmen und
  * Tests). Unbekanntes liefert `null`.
  */
 export function fensterAusText(text: string): FensterAuftrag | null {
-  const [art = '', wert = '', zusatz] = text.split(':');
-  switch (art) {
-    case 'ausbau': return wert ? { art, gebaeude: wert as GebaeudeId } : null;
-    case 'steckbrief': return wert ? { art, drachenId: wert, ...(zusatz ? { reiter: zusatz as SteckbriefReiter } : {}) } : null;
-    case 'zuwendung': return wert ? { art, zielId: wert } : null;
-    case 'name': return wert ? { art, drachenId: wert } : null;
-    case 'futterplan': return wert ? { art, drachenId: wert } : { art };
-    case 'ei': return wert ? { art, eiId: wert } : null;
-    case 'geraet': return wert ? { art, geraet: wert as GeraetId } : null;
-    // „stammbaum“ (alte Adressen) öffnet das Zuchtbuch
-    case 'stammbaum': case 'zuchtbuch': {
-      const reiter = zusatz === 'eingetragen' || wert === 'eingetragen' ? 'eingetragen' : zusatz === 'stammbaum' ? 'stammbaum' : undefined;
-      const id = wert && wert !== 'eingetragen' ? wert : undefined;
-      return { art: 'zuchtbuch', ...(id ? { drachenId: id } : {}), ...(reiter ? { reiter } : {}) };
-    }
-    case 'deckkatalog': return wert ? { art, mutter: wert } : { art };
-    case 'farbschlag': return istSpielArt(wert) ? { art, artId: wert } : { art };
-    case 'kinderstube': return wert ? { art, drachenId: wert } : { art };
-    case 'person': return wert ? { art, personalId: wert } : null;
-    case 'minispiel': return wert ? { art, startId: wert } : null;
-    case 'brief': return wert ? { art, briefId: wert } : null;
-    case 'bindungsmoment': return wert ? { art, briefId: wert } : null;
-    case 'ausflug': return wert ? { art, drachenId: wert } : null;
-    case 'technik': return wert ? { art, drachenId: wert } : null;
-    case 'ergebnis': return wert ? { art, festtagId: wert } : null;
-    case 'weiterFragen': return { art, einzel: wert === 'einzel' };
-    case 'handbuch': return wert ? { art, eintrag: wert } : { art };
-    case 'standardtafel': return { art, ...(istSpielArt(wert) ? { artId: wert } : {}), ...(zusatz ? { drachenId: zusatz } : {}) };
-    case 'paarung': return { art, ...(wert ? { mutter: wert } : {}), ...(zusatz ? { vater: zusatz } : {}) };
-    case 'notizbuch': return { art, ...(wert === 'ahnen' ? { reiter: 'ahnen' as const } : {}) };
-    case 'bauplaene': case 'plaene': case 'jahreszeit': case 'halt': case 'jahreswertung': case 'verbandshaus': case 'spielstaende': case 'freieBox': case 'eierkiste': case 'temperatur': case 'geraete': case 'gesinde':
-    case 'haendler': case 'geraetehaendler': case 'anschlagbrett': case 'post': case 'kalender': case 'pokale':
-    case 'finanzen': case 'sonnenwiese': case 'menue': case 'einstieg':
-      return { art };
-    default: return null;
-  }
+  const [kurz = '', wert = '', zusatz] = text.split(':');
+  // „stammbaum“ (alte Adressen) öffnet das Zuchtbuch
+  const art = kurz === 'stammbaum' ? 'zuchtbuch' : kurz;
+  return istFensterArt(art) ? KURZTEXT[art](wert, zusatz) : null;
 }

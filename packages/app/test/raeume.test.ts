@@ -645,6 +645,12 @@ describe('Fenster aus der Adresszeile', () => {
     expect(fensterAusText('ausbau:stall')).toEqual({ art: 'ausbau', gebaeude: 'stall' });
     expect(fensterAusText('ei')).toBeNull();
     expect(fensterAusText('quatsch')).toBeNull();
+    // Tagesbericht hat keinen Kurztext; Namen aus dem Objekt-Prototyp sind keine Fensterart
+    expect(fensterAusText('tag')).toBeNull();
+    expect(fensterAusText('toString')).toBeNull();
+    expect(fensterAusText('weiterFragen:einzel')).toEqual({ art: 'weiterFragen', einzel: true });
+    expect(fensterAusText('notizbuch:ahnen')).toEqual({ art: 'notizbuch', reiter: 'ahnen' });
+    expect(fensterAusText('standardtafel:lindwurm:D114')).toEqual({ art: 'standardtafel', artId: 'lindwurm', drachenId: 'D114' });
   });
 });
 

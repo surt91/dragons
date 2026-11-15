@@ -4,7 +4,7 @@ import {
   stellePersonalEin, stelleTrophaeenAus, ausgestellteTrophaeen, TROPHAEEN, markiereAlleGelesen, ungelesenePost,
 } from '@drachen/kern';
 import { BILDER, bild, erstesBild, gibtBild, hintergrundBilder, kachelLagen, spriteGroesse } from '../src/raeume/bilder.ts';
-import { RAEUME, szeneFuer, zurueckAus } from '../src/raeume/index.ts';
+import { NAVIGATION, RAEUME, szeneFuer, zurueckAus } from '../src/raeume/index.ts';
 import type { Objekt, Szene, Variante } from '../src/raeume/typen.ts';
 import { BUEHNE } from '../src/raeume/typen.ts';
 import { STALL_MASSE, STALL_VARIANTEN } from '../src/raeume/daten/stall.ts';
@@ -671,6 +671,15 @@ describe('Rücknavigation aus der Raumdefinition', () => {
     expect(zurueckAus('box', ruhe, a!.id)).toBe('hof');
     const nest: Spielstand = { ...start, drachen: { ...start.drachen, [a!.id]: { ...a!, kinderstube: true } } };
     expect(zurueckAus('box', nest, a!.id)).toBe('bruthaus');
+  });
+
+  it('die Leiste hebt nur Räume der Schnellnavigation hervor, und jeder von ihnen sich selbst', () => {
+    const inLeiste = new Set<RaumId>(NAVIGATION.map((n) => n.raum));
+    for (const n of NAVIGATION) expect(RAEUME[n.raum].leistenEintrag, n.raum).toBe(n.raum);
+    for (const r of RAUM_IDS) {
+      const e = RAEUME[r].leistenEintrag;
+      if (e !== null) expect(inLeiste.has(e), `${r} → ${e}`).toBe(true);
+    }
   });
 
   it('aus jedem Raum führt „Zurück“ ohne Kreis zur Übersicht', () => {

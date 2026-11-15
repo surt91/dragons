@@ -1,0 +1,119 @@
+#!/usr/bin/env bash
+# Abschlussprüfung im Browser: Durchspieltest, Oberflächenprüfung mit Kontrast, Aufnahmen der Räume und der Demo –
+# am letzten Commit, auf dem Rechenserver mit Grafikkarte.
+#
+#   werkzeuge/abschluss.sh [--nur durchspiel,oberflaeche,raeume,demo] [--parallel] [--lokal] [--stand <commit>]
+#
+# - Nimmt den Commit (Standard HEAD), nicht den Arbeitsbaum: Halbfertiges anderer Sitzungen läuft nicht mit.
+# - Bringt ihn per `git archive` nach /tmp/drachen/abschluss auf dem Server (node_modules bleiben dort liegen, `npm ci`
+#   nur bei geändertem package-lock), baut und prüft dort mit GRAFIK=gpu (packages/app/werkzeuge/abschluss-lauf.sh).
+# - Holt Bilder und Prüfberichte nach packages/app/screenshots/{durchspiel,fenster,raeume,demo}/ (nicht im Repo) und
+#   legt sie mit fotos_ablegen.py als WebP samt Übersicht screenshots/index.html ab.
+# - Bericht (grün/rot je Prüfung, Fehlschläge, Dauer, WebGL-Renderer) auf der Standardausgabe und in
+#   packages/app/screenshots/abschluss/bericht.txt. Rückgabe 0 nur, wenn alles grün ist.
+#
+# --nur: nur diese Schritte. --parallel: Schritte gleichzeitig (eigene Ports). --lokal: auf diesem Rechner statt auf
+# dem Server (Kopie unter /tmp/dg-abschluss, Grafik nach cdp.mjs: Grafikkarte, sonst SwiftShader mit Meldung).
+# Ist der Server nicht erreichbar, bricht das Skript mit Hinweis ab und läuft nicht still lokal.
+set -euo pipefail
+
+wurzel="$(cd "$(dirname "$0")/.." && pwd)"
+schritte=(durchspiel oberflaeche raeume demo)
+lokal=0
+parallel=()
+stand=HEAD
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+    --nur) IFS=',' read -r -a schritte <<< "$2"; shift 2 ;;
+    --parallel) parallel=(--parallel); shift ;;
+    --lokal) lokal=1; shift ;;
+    --stand) stand="$2"; shift 2 ;;
+    -h | --help) sed -n '2,19p' "$0"; exit 0 ;;
+    *) echo "Unbekannter Schalter: $1 (--help)" >&2; exit 2 ;;
+  esac
+done
+for s in "${schritte[@]}"; do
+  [[ "$s" =~ ^(durchspiel|oberflaeche|raeume|demo)$ ]] || { echo "Unbekannter Schritt: $s" >&2; exit 2; }
+done
+
+rev="$(git -C "$wurzel" rev-parse --verify "$stand^{commit}")"
+kennung="$(git -C "$wurzel" log -1 --format='%h (%cs) %s' "$rev")"
+echo "Abschlussprüfung von $kennung: ${schritte[*]}${parallel:+ (parallel)}"
+[[ -z "$(git -C "$wurzel" status --porcelain --untracked-files=no)" ]] || echo "Hinweis: Der Arbeitsbaum hat Änderungen; geprüft wird nur der Commit."
+
+screenshots="$wurzel/packages/app/screenshots"
+mkdir -p "$screenshots/abschluss"
+beginn="$(date +%s)"
+
+if [[ $lokal == 1 ]]; then
+  basis=/tmp/dg-abschluss
+  kopie="$basis/kopie"
+  ergebnis="$basis/ergebnis"
+  rm -rf "$kopie" "$ergebnis" && mkdir -p "$kopie"
+  git -C "$wurzel" archive "$rev" | tar -x -C "$kopie"
+  # Abhängigkeiten aus dem Arbeitsbaum verlinken, die eigenen Pakete auf die Kopie (wie aufnehmen.sh)
+  mkdir -p "$kopie/node_modules/@drachen"
+  for e in "$wurzel"/node_modules/* "$wurzel"/node_modules/.[!.]*; do
+    n="$(basename "$e")"
+    [[ "$n" == "@drachen" ]] || ln -s "$e" "$kopie/node_modules/$n"
+  done
+  for p in "$wurzel"/packages/*/; do
+    p="$(basename "$p")"
+    ln -s "../../packages/$p" "$kopie/node_modules/@drachen/$p"
+    [[ -e "$wurzel/packages/$p/node_modules" ]] && ln -s "$wurzel/packages/$p/node_modules" "$kopie/packages/$p/node_modules"
+  done
+  echo "$kennung" > "$kopie/.abschluss-stand"
+  rc=0
+  bash "$kopie/packages/app/werkzeuge/abschluss-lauf.sh" "$ergebnis" "${parallel[@]}" "${schritte[@]}" || rc=$?
+else
+  if ! "$wurzel/werkzeuge/server-status.sh" > /tmp/dg-abschluss-status.txt 2>&1 && ! grep -q 'Rechnen (SSH):  erreichbar' /tmp/dg-abschluss-status.txt; then
+    cat /tmp/dg-abschluss-status.txt >&2
+    echo >&2
+    echo "Der Rechenserver ist nicht erreichbar. Bitte den Auftraggeber, ihn einzuschalten," >&2
+    echo "oder lokal prüfen: werkzeuge/abschluss.sh --lokal (ohne Grafikkarte deutlich langsamer)." >&2
+    exit 3
+  fi
+  host="${RECHEN_HOST:-}"
+  [[ -n "$host" || ! -f "$wurzel/.env" ]] || host="$(sed -n 's/^RECHEN_HOST=//p' "$wurzel/.env" | head -1 | tr -d "\"'")"
+  [[ -n "$host" ]] || { echo "RECHEN_HOST fehlt (Umgebung oder .env)." >&2; exit 2; }
+  ziel=/tmp/drachen/abschluss
+  ergebnis="$ziel/.ergebnis"
+  ssh_() { ssh -o BatchMode=yes "$host" "$@"; }
+
+  # Stand übertragen: alles außer node_modules (und dem Merker für npm ci) ersetzen
+  ssh_ "mkdir -p '$ziel' && cd '$ziel' \
+    && find . -mindepth 1 -maxdepth 1 ! -name node_modules ! -name .npm-stand ! -name packages -exec rm -rf {} + \
+    && { [ ! -d packages ] || find packages -mindepth 2 -maxdepth 2 ! -name node_modules -exec rm -rf {} +; }"
+  git -C "$wurzel" archive "$rev" | ssh_ "tar -x -C '$ziel' && printf '%s\n' $(printf '%q' "$kennung") > '$ziel/.abschluss-stand'"
+  ssh_ "cd '$ziel' && { cmp -s package-lock.json .npm-stand 2>/dev/null || { echo 'npm ci …'; npm ci --no-audit --no-fund > /dev/null && cp package-lock.json .npm-stand; }; }"
+
+  # Prüfen: mit Pseudo-Terminal, damit ein Abbruch hier (Strg+C) dort als SIGHUP ankommt und der Lauf aufräumt.
+  # Caches von Fontconfig und Mesa bleiben im Arbeitsordner (dort nur unter /tmp/drachen schreiben).
+  rc=0
+  ssh -o BatchMode=yes -tt "$host" "cd '$ziel' && XDG_CACHE_HOME='$ziel/.cache' XDG_CONFIG_HOME='$ziel/.config' GRAFIK=gpu \
+    nice -n 10 bash packages/app/werkzeuge/abschluss-lauf.sh '$ergebnis' ${parallel[*]} ${schritte[*]}" | tr -d '\r' || rc=$?
+
+  # Bilder und Berichte zurückholen (Profile, Build und Zwischendateien bleiben dort)
+  ergebnis_lokal=/tmp/dg-abschluss/ergebnis
+  rm -rf "$ergebnis_lokal" && mkdir -p "$ergebnis_lokal"
+  rsync -a --exclude 'dist/' --exclude 'profile/' --exclude 'fenster-roh/' "$host:$ergebnis/" "$ergebnis_lokal/"
+  ergebnis="$ergebnis_lokal"
+fi
+
+# Ablegen wie bisher: screenshots/<art>/, JPEG → WebP und Übersicht
+for art in durchspiel fenster raeume demo; do
+  [[ -d "$ergebnis/$art" ]] || continue
+  mkdir -p "$screenshots/$art"
+  cp -r "$ergebnis/$art/." "$screenshots/$art/"
+done
+mkdir -p "$screenshots/abschluss/protokolle"
+cp "$ergebnis"/protokolle/*.log "$screenshots/abschluss/protokolle/" 2>/dev/null || true
+cp "$ergebnis/bericht.txt" "$screenshots/abschluss/bericht.txt" 2>/dev/null || echo "Kein Bericht erzeugt (Lauf abgebrochen?)" > "$screenshots/abschluss/bericht.txt"
+if [[ -d "$ergebnis/fenster" || -d "$ergebnis/raeume" ]]; then
+  AUFNAHME_STAND="$kennung" python3 -I "$wurzel/packages/app/werkzeuge/fotos_ablegen.py" > /dev/null || echo "fotos_ablegen.py ist gescheitert" >&2
+fi
+
+echo
+[[ $lokal == 1 ]] || cat "$screenshots/abschluss/bericht.txt"
+echo "Gesamt $(( $(date +%s) - beginn )) s · Bericht: packages/app/screenshots/abschluss/bericht.txt · Übersicht: packages/app/screenshots/index.html"
+exit $rc

@@ -35,7 +35,9 @@ Antwortet er nicht, kommt es auf den Zweck an (Vorgabe des Auftraggebers, 2026-1
 
 ## Browser-Prüfungen
 
-`werkzeuge/abschluss.sh` fährt die Abschlussprüfung (Build, Durchspieltest, Oberflächenprüfung mit Kontrast) am letzten Commit auf dem Server mit Grafikkarte und holt Bilder und Bericht zurück. Einzelne Schritte mit `--nur`. Ist der Server aus, läuft es lokal weiter; `--lokal` erzwingt den lokalen Lauf, `--nur-server` den Server. Verfahren und Fallen: `werkzeuge/README.md`.
+`werkzeuge/abschluss.sh` fährt die Abschlussprüfung (Build, Durchspieltest, Oberflächenprüfung mit Kontrast; Playwright-Tests in `packages/app/pruefung/`, Chromium) am letzten Commit auf dem Server mit Grafikkarte und holt Bilder und Bericht zurück. Einzelne Schritte mit `--nur`, Firefox am Ende einer Roadmap-Phase mit `--firefox`. Ist der Server aus, läuft es lokal weiter; `--lokal` erzwingt den lokalen Lauf, `--nur-server` den Server. Verfahren und Fallen: `werkzeuge/README.md`.
+
+- Die Browser von Playwright liegen auf dem Server unter `/tmp/drachen/ms-playwright` (beide Plätze teilen sie); der Lauf lädt fehlende selbst. Nichts davon gehört in den Nutzer-Cache des Servers.
 
 - Einmal am Ende einer Arbeit, im Hintergrund (App-Regel 11); während der Arbeit nur gezielte Aufnahmen.
 - Bilder nur zum Ansehen (alle Räume, Demo, Vergleichsbögen) entstehen nur auf Anforderung des Auftraggebers; was eine Prüfung braucht, darf entstehen. Aufnahmen der Räume und der Demo also nur mit `--mit-aufnahmen` oder `--nur raeume,demo`, wenn er sie anfordert.

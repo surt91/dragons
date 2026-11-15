@@ -1,7 +1,7 @@
 /**
  * Regeln der Oberfläche im Stil „Zuchtbuch“ (Arbeitspaket 6, design/grafik/papiertheater-umsetzung.md 5.3), soweit sie
  * sich ohne Browser prüfen lassen. Die Prüfung am Bildschirm (Lineatur gegen Schrift, Zeiger je Element, Kontrast)
- * macht `werkzeuge/oberflaeche.mjs`.
+ * macht die Oberflächenprüfung mit Playwright (`pruefung/oberflaeche.pw.ts`).
  */
 import { describe, expect, it } from 'vitest';
 import { kapitaelchenErlaubt, kapKlasse } from '../src/lib/komponenten/kapitaelchen.ts';

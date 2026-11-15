@@ -12,7 +12,7 @@ Arbeitsweise für Zweige: je Agent ein eigener Worktree (`.claude/worktrees/`) m
 
 ## Als Nächstes, in dieser Reihenfolge
 
-1. **Umstieg der Browser-Prüfungen auf Playwright:** Durchspieltest und Oberflächenprüfung als einzelne, parallele Tests. Standard Chromium; Firefox als Kontrolle am Ende einer Roadmap-Phase; WebKit nie. Muss ohne Rechenserver lokal laufen; mit Server die Grafikkarte nutzen (prüfen: entfernter Browser über `run-server`). In der CI nur bei Pushes auf `main`, ersetzt den Job `durchspielen`.
+1. **Umstieg der Browser-Prüfungen auf Playwright:** umgesetzt im Zweig `playwright` (Tests in `packages/app/pruefung/`, `abschluss.sh` fährt sie, CI-Job `browser` nur auf `main`); zusammenführen, danach den CI-Job beobachten. Offen aus dem Firefox-Lauf: zwei Befunde in [Technik und Pflege](beobachtungen/technik-und-pflege.md#prüfungen-und-ci).
 2. **Kleines zum Zielschießen:** gemalter Pokal und Aushang (Bildserver), dritter Aushang in der Stadt.
 3. **Trainingsplatz und weitere Techniken.**
 4. **Kampf** als vierte Disziplin, direkt gewertet. Vorher die Hülle der Minispiele als gemeinsamer Baustein. Modus (Einzelkampf, Turnierbaum) und Verletzungen werden dann mit dem Auftraggeber entschieden ([Wettbewerbe](systeme/wettbewerbe.md)).
@@ -22,7 +22,7 @@ Arbeitsweise für Zweige: je Agent ein eigener Worktree (`.claude/worktrees/`) m
 ## Liegt beim Auftraggeber
 
 - **Spieltest der neuen Wertung**, vor allem Zielschießen (Abstimmung), dazu Rennen, Schau, Kiefergelenk (Gähnen), Ladebildschirm. Danach Stellwerte nachziehen (`daten/minispiele.ts`, ADR 0021).
-- **CI:** Der Job `durchspielen` brauchte auf den Runnern rund 30 Minuten und läuft seit dem 2026-11-15 nur noch von Hand; eine Prüfung schlug dort fehl (welche, ist offen – die `FEHL`-Zeile aus dem Log fehlt). Von hier aus nicht einsehbar (kein `gh`).
+- **CI:** Der Job `browser` (Playwright, ersetzt `durchspielen`) läuft nach dem Zusammenführen bei jedem Push auf `main`; Ergebnis und Dauer auf GitHub ansehen (von hier aus nicht einsehbar, kein `gh`).
 - Freiwillig: Repo öffentlich stellen und Pages-Quelle „GitHub Actions“; Dependabot.
 
 ## Arbeitsweise, die nicht in den Regeln steht

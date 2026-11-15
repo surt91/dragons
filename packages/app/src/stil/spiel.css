@@ -7,7 +7,7 @@
  *
  * Lineatur (Abnahmekriterium „Oberfläche“ 5): Keine Linie läuft durch Schrift. Es gibt keine durchgehende Lineatur
  * hinter dem Fensterinhalt; Linien sitzen als Zeilenlinien unter Zeilen von Listen, Tabellen und Steckbriefen
- * (unterer Rand der Zeile). Geprüft wird das in packages/app/werkzeuge/oberflaeche.mjs.
+ * (unterer Rand der Zeile). Geprüft wird das in der Oberflächenprüfung (packages/app/pruefung/oberflaeche/messen.ts).
  */
 
 :root {
@@ -941,7 +941,7 @@ button.schild {
 /* ---- Buch: Leineneinband, zwei Seiten mit Falz in der Mitte, Daumenregister im rechten Seitenrand
    Jede Spalte steht ganz auf ihrer Seite (Auftraggeber: „jede Spalte komplett auf ihrer Seite“): Kopf, Inhalt und Fuß
    teilen sich dieselbe Seitenfläche; der Inhalt läuft in zwei Spalten mit Bundsteg um den Falz (--steg je Seite).
-   Geprüft in werkzeuge/oberflaeche.mjs: Kein Inhaltskasten schneidet die Mittellinie. */
+   Geprüft in der Oberflächenprüfung (pruefung/oberflaeche/messen.ts): Kein Inhaltskasten schneidet die Mittellinie. */
 .fenster.buch {
   --steg: 1.7rem;
   --rand-aussen: 1.5rem;

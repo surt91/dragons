@@ -392,7 +392,7 @@ Offen, ohne dass es eine Entscheidung braucht (steht auch in der [Beobachtungsli
 - Die Boxtür-Pose bleibt vorerst ein gerendertes Standbild.
 - Beim Fressen knickt der kurze Hals des Schlüpflings stark; im Liegen überkreuzen sich Beine; der schlängelnde Lindwurm taucht leicht in den Boden.
 - Die Maßstabs-Durchsicht stützt sich auf einen gemessenen Horizont nur im Stall 3; in Kontor, Händlerhof, Stadt und Bruthaus stehen Spannen. Beim Neuaufbau mit `werkzeuge/raeume/massstab.py` nachmessen.
-- Wunsch des Auftraggebers vom 2026-11-14: ein Kiefergelenk an den Drachenköpfen, damit Drachen beim Fressen und Feuerspucken den Mund öffnen. Eigenes Paket nach Arbeitspaket 7; vorgeschlagen ist ein Spike an einer Kopfform.
+- Wunsch des Auftraggebers vom 2026-11-14: ein Kiefergelenk an den Drachenköpfen, damit Drachen beim Fressen und Feuerspucken den Mund öffnen. Nach dem [Spike](../../prototypen/spikes/kiefergelenk/README.md) am 2026-11-15 für alle Kopfformen umgesetzt ([Werkzeuge](../../werkzeuge/teile/README.md), [Roadmap](../roadmap.md)).
 
 ## 8. Wo was steht
 

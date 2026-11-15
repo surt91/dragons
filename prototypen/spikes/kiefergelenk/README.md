@@ -1,5 +1,7 @@
 # Spike: Kiefergelenk
 
+> **Umgesetzt am 2026-11-15** für alle fünf Kopfformen: Werkzeuge in [`werkzeuge/teile/`](../../../werkzeuge/teile/README.md), Renderer und Gliederfigur in `packages/darstellung` (Abnahme: Demo `demo/kiefer.html`). Dieser Ordner ist Archiv und Beleg; die Teile in `teile/` liefert das Spiel nicht aus.
+
 Frage des Auftraggebers (2026-11-14, [Beobachtungsliste](../../../design/beobachtungsliste.md)): „Sollten wir die Drachenköpfe noch so modifizeren, dass es ein Kiefergelenk gibt, damit Drachen beim Fressen und Feuerspucken den Mund öffnen können?“
 
 Der Spike zeigt es an **einer Kopfform** (`kopf-kraeftig`, Glutdrache) und liefert die Grundlage für die Entscheidung. Er ändert das Spiel nicht: `packages/darstellung` wird nur importiert.

@@ -18,6 +18,10 @@
  *   Gelenken (ohne DOM, testbar); `papierfigur(renderer, aussehen)` zeichnet die Teile einmal; `stellung(figur, bewegung, t)`
  *   und `loese(figur, stellung)` liefern die Lage jedes Teils; `zeichneFigur(ctx, figur, loesung, …)` setzt sie in 2D zusammen.
  *   Bewegung im Spiel läuft nur so (kein Sprite-Blatt).
+ * - Kiefergelenk: Der gemalte Kopf ist in Oberkopf, Unterkiefer, Kehle und Maulinneres geteilt (`KIEFER`, Teile aus
+ *   werkzeuge/teile/). Im Zeichenplan öffnet `kieferWinkel` das Maul (Boxtür „fressen“ von selbst); in der Gliederfigur
+ *   ist der Unterkiefer ein Glied (`Stellung.kiefer`). Bewegungen mit offenem Maul: fressen, gaehnen, feuerspucken
+ *   (mit Flamme, `Stellung.feuer`) und `stehen` (Ruhe, gähnt gelegentlich).
  */
 export * from './geometrie/index.ts';
 export * from './muster/index.ts';

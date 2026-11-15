@@ -37,7 +37,7 @@ export function trophaeenRequisit(t: Trophaee): Requisit {
 export function trophaeenBild(t: Trophaee): string | null {
   const r = trophaeenRequisit(t);
   if (r.typ !== 'trophaee') return null;
-  // ohne gemaltes Bild (Zielschießen bis jetzt) steht der gezeichnete Pokal im Schrank (Beobachtungsliste)
+  // ohne gemaltes Bild (Zielschießen bis jetzt) steht der gezeichnete Pokal im Schrank (design/beobachtungen/raeume-und-bilder.md)
   if (r.art === 'pokal') return t.disziplin ? `kontor/trophaee-${t.disziplin}-${r.material}` : null;
   if (r.art === 'rosette') return `kontor/trophaee-rosette-${r.stufe === 'bronze' ? 'bronze' : 'silber'}`;
   return `kontor/trophaee-${r.art}`;

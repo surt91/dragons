@@ -703,7 +703,7 @@ ANBAU = {
     # Kern 0…1600 bleibt (der Pokalschrank endet bei x ≈ 1566, die Wand knickt bei ≈ 1650 zur Seitenwand ab); neu ist
     # der Bauwinkel bis 2500. Maßkette (design/reviews/2026-11-13-spieltest-befunde.md, Maßstab): an der Rückwand
     # ≈ 250 px/m (Täfelung 0,9 m = 225 px), Mensch 1,75 m ≈ 440 px, Zeichentisch ≈ 0,95 m. Rechts vom Bauwinkel
-    # bleibt ein Stück leere Wand frei: Dort kann später die Tür zum Trophäenzimmer liegen (Beobachtungsliste).
+    # bleibt ein Stück leere Wand frei: Dort kann später die Tür zum Trophäenzimmer liegen (design/beobachtungen/raeume-und-bilder.md).
     "kontor/kontor-": {
         "schnitt": 1600, "breite": 2500,
         "raum": "a study in a farmhouse with plastered walls above wooden panelling and a wooden floor",

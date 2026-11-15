@@ -4,7 +4,7 @@ export { FUTTER, BEDARF, AUFNAHME, TRAINING, LEBENSPHASEN, AUFZUCHT, BRUT, type 
 export {
   START, KOSTEN, RUF, GEBAEUDE, KONTOR_VERKAUFSBONUS, GERAETE, PIGMENT_LOCI, MUSTER_LOCI, SKELETT_LOCI, GERAET_LOCI,
   FACHGEBIETE, SPANNE_JE_STUFE, STALLBURSCHE,
-  PERSONAL_KANDIDATEN, COACH, MARKT, type GebaeudeDef, type GebaeudeStufe, type GeraetDef, type PersonalKandidat,
+  PERSONAL_KANDIDATEN, COACH, MARKT, TRAININGSANLAGE, ANLAGE_DER_DISZIPLIN, type GebaeudeDef, type GebaeudeStufe, type GeraetDef, type PersonalKandidat,
 } from './daten/wirtschaft.ts';
 export {
   KORRIDOR, ERGEBNIS_RAUSCHEN, ERGEBNIS_ARCHIV, NENNUNGSLIMIT, SELBST_GEFUEHRT_JE_FESTTAG, TEILNEHMER, ASSISTENZ_P, STRECKENPROFILE, SCHAU,
@@ -61,7 +61,7 @@ export {
   kalender, absoluteWoche, WOCHEN_JE_JAHR, JAHRESZEIT_NAMEN, lebensphase, lebensabschnitt, istZuchtreif, alterInWochen,
   alterInJahren, altAbWochen, lebensendeAlter, altersfaktor, auspraegung, aussehenVon, artBezeichnung, artMischung, hybridVon, hauptart,
   istEigen, stallDrachen, ruhestaendler, eigeneDrachen, planVon, phaenotypVon, symmetrieAuspraegung, glanzAuspraegung,
-  zufallsstrom, gebaeudeStufe, kapazitaet, boxDrachen, belegteBoxen, freieBoxen, schluepflinge, belegteNester,
+  zufallsstrom, gebaeudeStufe, anlagenStufe, anlagenTrainingsFaktor, kapazitaet, boxDrachen, belegteBoxen, freieBoxen, schluepflinge, belegteNester,
   freieNester, freieWiesenplaetze, unterbringung, kinderstubenPlaetze, kinderstubenTiere, freieKinderstubenPlaetze,
   geraeteAmEi, lebtInDerLinie, kannFliegen, rennklasseVon, type Kalenderdatum, type Unterbringung, type NestBelegung,
 } from './grundlagen.ts';

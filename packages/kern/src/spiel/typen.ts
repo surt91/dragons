@@ -56,8 +56,18 @@ export type Zielbahn = 'scheiben' | 'weite' | 'kruege';
 export type Rennklasse = 'flug' | 'boden';
 /** Schau-Klasse: Rassestandard einer Art oder offene Klasse (bester passender Standard). */
 export type SchauKlasse = SpielArt | 'offen';
-/** Gebäude mit Ausbaustufen (wirtschaft-und-progression.md). Weitere (Trainingsplatz, Ahnengalerie, Personalhaus) folgen in Phase 5. */
-export type GebaeudeId = 'stall' | 'bruthaus' | 'labor' | 'kontor' | 'sonnenwiese';
+/**
+ * Anlagen des Trainingsplatzes (ADR 0022): je Disziplin eine, in zwei Stufen ab Stufe 0 (nicht gebaut). Welche Anlage zu
+ * welcher Disziplin gehört, steht in `ANLAGE_DER_DISZIPLIN` (`daten/wirtschaft.ts`); kommt eine Disziplin hinzu, verlangt
+ * der Compiler dort ihre Anlage.
+ */
+export const ANLAGEN = ['praesentationsring', 'flugparcours', 'schiessstand'] as const;
+export type AnlageId = (typeof ANLAGEN)[number];
+/**
+ * Gebäude mit Ausbaustufen (wirtschaft-und-progression.md), dazu die Anlagen des Trainingsplatzes. Weitere
+ * (Ahnengalerie, Personalhaus) folgen später.
+ */
+export type GebaeudeId = 'stall' | 'bruthaus' | 'labor' | 'kontor' | 'sonnenwiese' | AnlageId;
 
 /** Bindungsstufen (drachenleben.md): Scheu 0–19, Vertraut 20–49, Verbunden 50–79, Seelenband 80–100. */
 export type Bindungsstufe = 'scheu' | 'vertraut' | 'verbunden' | 'seelenband';
@@ -626,7 +636,7 @@ export interface Spielstand {
     readonly ruf: number;
     readonly goennerHilfen: number;
   };
-  /** Ausbaustufe je Gebäude (1 = Grundstufe; 0 wäre ein Bauplatz). */
+  /** Ausbaustufe je Gebäude (1 = Grundstufe; 0 = noch nicht gebaut, so beginnen die Anlagen des Trainingsplatzes). */
   readonly gebaeude: Readonly<Record<GebaeudeId, number>>;
   readonly drachen: Readonly<Record<string, Drache>>;
   readonly eier: Readonly<Record<string, Ei>>;

@@ -56,16 +56,25 @@ export interface GebaeudeInfo {
   readonly ausbauGrund: string | null;
 }
 
+/** Was in einem Gebäude belegt ist (zu seiner Kapazität); Gebäude ohne Kapazität belegen nichts. */
+const BELEGT: { readonly [g in GebaeudeId]: (stand: Spielstand) => number } = {
+  stall: belegteBoxen,
+  bruthaus: belegteNester,
+  labor: belegteStellplaetze,
+  kontor: () => 0,
+  sonnenwiese: (stand) => ruhestaendler(stand).length,
+  praesentationsring: () => 0,
+  flugparcours: () => 0,
+  schiessstand: () => 0,
+};
+
 /** Alles über ein Gebäude für Übersicht und Bauplatz-Schilder. */
 export function gebaeudeInfo(stand: Spielstand, g: GebaeudeId): GebaeudeInfo {
   const def = GEBAEUDE[g];
   const stufe = gebaeudeStufe(stand, g);
   const aktuell = def.stufen[stufe - 1];
   const naechste = def.stufen[stufe];
-  const belegt = g === 'stall' ? belegteBoxen(stand)
-    : g === 'bruthaus' ? belegteNester(stand)
-      : g === 'labor' ? belegteStellplaetze(stand)
-        : g === 'sonnenwiese' ? ruhestaendler(stand).length : 0;
+  const belegt = BELEGT[g](stand);
   return {
     id: g, name: def.name, stufe, hoechsteStufe: def.stufen.length,
     stufenName: aktuell?.name ?? 'Bauplatz', beschreibung: aktuell?.beschreibung ?? '', einheit: def.einheit,

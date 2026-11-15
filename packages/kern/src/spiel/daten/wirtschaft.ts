@@ -4,7 +4,7 @@
  */
 import type { ArtId } from '../../daten/referenz-aussehen.ts';
 import type { LocusId } from '../../genetik/typen.ts';
-import type { Disziplin, GebaeudeId, GeraetId, Jahreszeit, Lebensphase, WissenschaftlerFach } from '../typen.ts';
+import type { AnlageId, Disziplin, GebaeudeId, GeraetId, Jahreszeit, Lebensphase, WissenschaftlerFach } from '../typen.ts';
 
 export const START = {
   geld: 1200,
@@ -64,8 +64,38 @@ export interface GebaeudeDef {
   /** Bezeichnung der Kapazität (z. B. „Boxen“); leer, wenn das Gebäude keine hat. */
   readonly einheit: string;
   readonly stufen: readonly GebaeudeStufe[];
-  /** Stufe beim Spielstart. */
+  /** Stufe beim Spielstart (0: noch nicht gebaut, wie die Anlagen des Trainingsplatzes). */
   readonly start: number;
+}
+
+/**
+ * Trainingsplatz (ADR 0022): je Disziplin eine Anlage in zwei Stufen. Stufe 1 beschleunigt das Plantraining dieser
+ * Disziplin mäßig, Stufe 2 erlaubt dazu, dass ein Coach der Disziplin ihre Meistertechnik lehrt (`TECHNIKEN`, Lernweg
+ * `lehrauftrag`). Keine Anlage hebt eine Obergrenze: Das Potenzial setzen die Gene. Vorläufige Werte, an den übrigen
+ * Gebäuden orientiert; die Abstimmung wartet auf den Spieltest.
+ */
+export const TRAININGSANLAGE = {
+  /** Baupreis der Stufen 1 und 2 (je Anlage). */
+  preise: [600, 1500] as readonly [number, number],
+  /** Faktor auf das Plantraining der Disziplin je Stufe (0, 1, 2). */
+  trainingsFaktor: [1, 1.1, 1.1] as readonly [number, number, number],
+} as const;
+
+/**
+ * Welche Anlage zu einer Disziplin gehört. Vollständig über die Disziplinen: Kommt der Kampf dazu, verlangt der
+ * Compiler hier den Kampfring. Flug- und Bodenrennen sind eine Disziplin und teilen sich den Flugparcours.
+ */
+export const ANLAGE_DER_DISZIPLIN = {
+  schau: 'praesentationsring',
+  rennen: 'flugparcours',
+  zielschiessen: 'schiessstand',
+} as const satisfies Readonly<Record<Disziplin, AnlageId>>;
+
+function anlage(id: AnlageId, name: string, stufen: readonly [Omit<GebaeudeStufe, 'preis' | 'kapazitaet'>, Omit<GebaeudeStufe, 'preis' | 'kapazitaet'>]): GebaeudeDef {
+  return {
+    id, name, einheit: '', start: 0,
+    stufen: stufen.map((x, i) => ({ ...x, kapazitaet: 0, preis: TRAININGSANLAGE.preise[i]! })),
+  };
 }
 
 /**
@@ -75,6 +105,7 @@ export interface GebaeudeDef {
  * - Labor: Stellplätze (6/10/14) für Geräte
  * - Kontor: Verkaufserlöse (Drachen, Eier) +5 % je Stufe über 1; später Pokalschrank, Aufträge
  * - Sonnenwiese: Plätze für Ruheständler (2/4)
+ * - Anlagen des Trainingsplatzes (Präsentationsring, Flugparcours, Schießstand): siehe `TRAININGSANLAGE`
  */
 export const GEBAEUDE: Readonly<Record<GebaeudeId, GebaeudeDef>> = {
   stall: {
@@ -116,6 +147,18 @@ export const GEBAEUDE: Readonly<Record<GebaeudeId, GebaeudeDef>> = {
       { name: 'Große Sonnenwiese', kapazitaet: 4, preis: 500, beschreibung: 'Platz für vier Ruheständler und ein Unterstand.' },
     ],
   },
+  praesentationsring: anlage('praesentationsring', 'Präsentationsring', [
+    { name: 'Präsentationsring', beschreibung: 'Ein Sandring mit Holzbande, in dem das Schautraining schneller vorangeht.' },
+    { name: 'Schauring mit Tribüne', beschreibung: 'Mit Tribüne und Richterpult; hier lehrt ein Schau-Coach die Meistertechnik.' },
+  ]),
+  flugparcours: anlage('flugparcours', 'Flugparcours', [
+    { name: 'Flugparcours', beschreibung: 'Wimpelmasten als Tore und ein Geröllpfad, auf denen das Renntraining schneller vorangeht.' },
+    { name: 'Großer Flugparcours', beschreibung: 'Hohe Masten und ein langer Geröllhang; hier lehrt der Flugjockey die Meistertechniken.' },
+  ]),
+  schiessstand: anlage('schiessstand', 'Schießstand', [
+    { name: 'Schießstand', beschreibung: 'Strohscheiben und Tonkrüge, an denen das Schießtraining schneller vorangeht.' },
+    { name: 'Großer Schießstand', beschreibung: 'Eine lange Bahn mit Windfahnen; hier lehrt der Schießmeister die Meistertechnik.' },
+  ]),
 };
 
 /** Kontor: Aufschlag auf Verkaufserlöse je Ausbaustufe über 1. */

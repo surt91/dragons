@@ -17,7 +17,7 @@ import {
 } from './drachenleben.ts';
 import { EIGENHEITEN_AB_WOCHE } from './erzeugung.ts';
 import {
-  JAHRESZEIT_NAMEN, alterInWochen, eigeneDrachen, festerZufall, gebaeudeStufe, idNummer, istZuchtreif, kalender,
+  JAHRESZEIT_NAMEN, alterInWochen, anlagenTrainingsFaktor, eigeneDrachen, festerZufall, gebaeudeStufe, idNummer, istZuchtreif, kalender,
   lebensendeAlter, lebensphase, mitDrache, phaenotypVon, planVon, stallDrachen, unterbringung, zufallsstrom,
 } from './grundlagen.ts';
 import { marktWoche } from './markt.ts';
@@ -199,7 +199,8 @@ export function beendeWoche(stand: Spielstand): { stand: Spielstand; bericht: Wo
     const plan = planVon(s, d0, phase);
     const coach = plan.training ? besterCoach(s, plan.training) : null;
     const r = entwickleDrache(d0, plan, phase, s.woche, ph, {
-      trainingsFaktor: (1 + COACH_TRAINING_JE_SKILL * (coach?.stufe ?? 0)) * eigenheitTrainingsFaktor(d0) * (JUNG.has(phase) ? mentorFaktor : 1),
+      trainingsFaktor: (1 + COACH_TRAINING_JE_SKILL * (coach?.stufe ?? 0)) * eigenheitTrainingsFaktor(d0) * (JUNG.has(phase) ? mentorFaktor : 1)
+        * (plan.training ? anlagenTrainingsFaktor(s, plan.training) : 1),
       erschoepfungsFaktor: hatEigenheit(d0, 'faulpelz') ? EIGENHEIT_WIRKUNG.faulpelzErschoepfung : 1,
       ohneTraining: d0.status === 'ruhestand',
     });

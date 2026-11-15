@@ -84,7 +84,7 @@
           <h3><Piktogramm name={g.zeichen} /> {g.titel}{#if g.info}<Info von={g.info} />{/if}</h3>
           <div class="liste-schlicht">
             {#each g.techniken as t (t.id)}
-              <article class="technik" class:gelernt={t.gelernt} data-technik={t.id} data-lernart={t.lernart}>
+              <article class="technik" class:gelernt={t.gelernt} data-technik={t.id} data-lernart={t.lernart} data-gelernt={t.gelernt ? 'ja' : 'nein'}>
                 <div class="kopf">
                   <strong>{t.name}</strong>
                   {#if t.gelernt}<span class="abzeichen moos"><Piktogramm name="haken" /> gelernt</span>

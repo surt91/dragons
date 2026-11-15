@@ -55,7 +55,7 @@
   <Fenster titel="Lehrauftrag" untertitel={coach.name} onschliessen={schliessen}>
     {#snippet portraet()}<Portraet name={coach.name} rolle={rolleText(coach)} bild={personBild(coach)} />{/snippet}
     {#if auftrag}
-      <section data-lehrauftrag="laeuft">
+      <section data-lehrauftrag="laeuft" data-drache={auftrag.drachenId} data-technik={auftrag.technikId}>
         <h3>{auftrag.technik}<Info von="lehrauftrag" /></h3>
         <p>{coach.name} lehrt {auftrag.drache} {auftrag.technik}.</p>
         <div class="lehr-fortschritt" role="img" aria-label="{auftrag.wochen} von {auftrag.gesamt} Wochen gelehrt" data-fortschritt="{auftrag.wochen}/{auftrag.gesamt}">

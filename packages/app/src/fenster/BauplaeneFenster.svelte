@@ -61,7 +61,7 @@
           {#if g.naechsteStufe}<span class="preis">{formatGold(g.naechsteStufe.preis)}</span>{/if}
           <button class="knopf leise" type="button" onclick={() => oberflaeche.oeffne({ art: 'ausbau', gebaeude: g.id })}>Ansehen</button>
           {#if g.naechsteStufe}
-            <Aktionsknopf grund={g.ausbauGrund} onclick={() => bauen(g.id)}><Piktogramm name="plus" /> Ausbauen</Aktionsknopf>
+            <span data-ausbauen><Aktionsknopf grund={g.ausbauGrund} onclick={() => bauen(g.id)}><Piktogramm name="plus" /> Ausbauen</Aktionsknopf></span>
           {/if}
         </div>
       </section>

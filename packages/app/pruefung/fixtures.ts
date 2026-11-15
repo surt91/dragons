@@ -16,7 +16,7 @@ import { BROWSER, SOFTWARE } from './umgebung.ts';
 export { expect };
 
 /** Meldungen der Grafik, die auf erschöpfte Kontexte oder Speicher hinweisen. */
-const GRAFIKMELDUNG = /context lost|CONTEXT_LOST|too many active webgl|out of memory|GPU process|lost context|GPU stall/i;
+const GRAFIKMELDUNG = /context lost|CONTEXT_LOST|too many active webgl|out of memory|GPU process|lost context/i;
 
 /**
  * Zählt `webglcontextlost`/`webglcontextrestored` am Dokument (Capture-Phase). Ändert nichts an der Seite; Leinwände
@@ -75,8 +75,8 @@ export const test = basis.extend<{ konsole: string[]; konsoleIgnorieren: RegExp 
       // Meldungen der Grafik immer nennen, auch wenn sie als harmlos ignoriert werden
       const grafik = [...new Set(zeilen.filter((z) => GRAFIKMELDUNG.test(z)))];
       if (grafik.length) info.annotations.push({ type: 'Grafikmeldung', description: grafik.slice(0, 3).join(' | ') });
-      // Wo ein langsamer Test lief (Worker und wievielter Test darin)
-      if (Date.now() - beginn > 30_000) info.annotations.push({ type: 'Ablauf', description: `Worker ${info.parallelIndex}, ${nr}. Test darin` });
+      // Wo ein langsamer Fenstertest lief (Worker und wievielter Test darin); die Abläufe des Durchspiels sind von sich aus lang
+      if (info.file.includes('oberflaeche') && Date.now() - beginn > 30_000) info.annotations.push({ type: 'Ablauf', description: `Worker ${info.parallelIndex}, ${nr}. Test darin` });
 
       const fehler = zeilen.filter((z) => /error|Ausnahme/i.test(z) && !konsoleIgnorieren?.test(z));
       expect.soft(fehler, 'keine Fehler in der Browser-Konsole').toEqual([]);

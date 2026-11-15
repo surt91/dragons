@@ -73,7 +73,7 @@ Bisher ist „Trophäenzimmer“ nur der Name der Ansicht, in der man die Troph�
   - **Ein Brief:** das Dankschreiben eines Halters oder Gönners.
   - **Das Jahresbild:** das Gestüt am Tag der Ehrung im Winter, eines je Jahr.
 - **Der Raum wächst** mit den Ausbaustufen des Kontors (mehr Regalplätze, größere Vitrine).
-- **Die Karte an der Wand** (Idee des Auftraggebers, 2026-11-15): eine gemalte Landkarte der Gegend, die sich mit dem Fortschritt füllt. Am Anfang zeigt sie das Gestüt, die Stadt und Umrisse; jedes Ausflugsziel wird ausgemalt, wenn man dort war, und bekommt Einzelheiten, wenn dort ein Abenteuer oder eine Schatzsuche abgeschlossen ist (die Ruine mit Fahne, die Insel mit dem Kreuz des gehobenen Schatzes). Weiße Flecken sind auf alten Karten selbstverständlich; verborgene Orte erscheinen erst, wenn man sie kennt, die Karte verrät also nicht mehr als das Abenteuerbuch.
+- **Die Karte an der Wand** (Idee des Auftraggebers; Ort entschieden 2026-11-15): Sie hängt im **Kontor**, an der Stelle des vorhandenen Kartenbildes, und ist von Spielbeginn an da. Im Trophäenzimmer hängt keine zweite. Eine gemalte Landkarte der Gegend, die sich mit dem Fortschritt füllt. Am Anfang zeigt sie das Gestüt, die Stadt und Umrisse; jedes Ausflugsziel wird ausgemalt, wenn man dort war, und bekommt Einzelheiten, wenn dort ein Abenteuer oder eine Schatzsuche abgeschlossen ist (die Ruine mit Fahne, die Insel mit dem Kreuz des gehobenen Schatzes). Weiße Flecken sind auf alten Karten selbstverständlich; verborgene Orte erscheinen erst, wenn man sie kennt, die Karte verrät also nicht mehr als das Abenteuerbuch.
   - Technisch eine Grundkarte mit einer festen Zahl gemalter Schichten je Ziel und Zustand (unbekannt, besucht, abgeschlossen), abgeleitet aus `stand.ausfluege.erlebt`. Kein eigener Speicherstand.
   - Ein Klick öffnet die Karte groß; von einem Ziel aus führt sie auf dessen Seite im Abenteuerbuch. Die Karte ist das Bild, das Buch der Text zur selben Sache.
   - Sie kann dieselbe Karte sein, auf der man im Minispiel „Karte lesen“ gräbt.
@@ -113,7 +113,7 @@ Bewusst noch nicht gebaut: Kataloge der Gerüchte und Gegenstände, Wege, sie zu
 - **Verletzungen:** kommen sie mit dem Kampf, und wie wirken sie dann auf Abenteuer?
 - **Jagd:** zurückgestellt.
 - **Hort oder Trophäenzimmer:** Legt die Szene fest, wohin ein Fundstück kommt, oder wählt der Spieler?
-- **Karte:** hängt sie im Trophäenzimmer, im Kontor (dort hängt schon ein Kartenbild an der Wand) oder an beiden Orten; wie viele Zustände je Ziel.
+- **Karte:** wie viele Zustände je Ziel; ob das vorhandene Kartenbild im Kontor groß genug ist oder neu gezeichnet wird.
 - **Trophäenzimmer:** eigener Raum hinter einer Tür oder Zimmer im Kontor-Panorama; welche Wandstücke es gibt und wofür; Zahl der Rahmen der Erinnerungswand und was davon zu 1.0 gehört.
 - **Vitrine:** Größe des Rasters je Ausbaustufe; wo die Vitrine im Kontor-Panorama steht (die rechte Wand ist bisher frei).
 - **Werkbank:** Umfang für die Probe-Schatzsuche (ein oder zwei Rezepte), ob ein Rezept scheitern kann.

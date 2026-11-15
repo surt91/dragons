@@ -26,6 +26,15 @@ describe('Vorführstände', () => {
     expect(bericht).not.toBeNull();
   });
 
+  it('„zielschiessen“: Schießmeister angestellt, ein gewertetes Zielschießen, heute ein selbst geführter Start im Zielschießen', () => {
+    const { stand } = DEMOS.zielschiessen();
+    expect(stand.personal.some((p) => p.disziplin === 'zielschiessen')).toBe(true);
+    expect(stand.wettbewerb.ergebnisse.some((e) => e.disziplin === 'zielschiessen' && e.fuehrung === 'selbst')).toBe(true);
+    const offen = stand.wettbewerb.offeneStarts.find((x) => x.fuehrung === 'selbst');
+    expect(offen?.veranstaltungId).toMatch(/-zielschiessen$/);
+    expect(offen?.woche).toBe(stand.woche);
+  });
+
   it('„schlupf“ hat einen unbenannten Schlüpfling im Nest', () => {
     const { stand } = DEMOS.schlupf();
     expect(unterbringung(stand).nester.some((n) => n?.art === 'schluepfling')).toBe(true);

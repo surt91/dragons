@@ -534,7 +534,10 @@ test('Erstes Spieljahr', async ({ page }, info) => {
   pruefe(z.plan >= (KURZ ? 3 : 4), `Plan der Jahreszeit bestätigt (${z.plan}×)`);
 });
 
-test('Zucht: Deckrüde, Eier, Paarungsbuch, Schlupfbrief, Zuchtbuch', async ({ page }) => {
+test('Zucht: Deckrüde, Eier, Paarungsbuch, Schlupfbrief, Zuchtbuch', async ({ page }, info) => {
+  // Der zweitlängste Ablauf (Verpaarung, Wochen bis zum Schlupf, Briefe): Im ersten CI-Lauf mit Software-Rendering war
+  // er nach 600 s beim letzten Schritt, als die einfache Zeitgrenze griff
+  test.setTimeout(info.timeout * 3);
   const s = await neuerSpieler(page);
   const j = new Jahr(s);
   await s.gehe('/?demo=zucht#/stadt');

@@ -15,9 +15,8 @@ import type { ArtId } from '../daten/referenz-aussehen.ts';
 import { artFrequenzen } from '../genetik/gruender.ts';
 import { GEN_KATALOG } from '../genetik/katalog.ts';
 import type { AllelId, LocusId } from '../genetik/typen.ts';
-import { ARTEN } from '../daten/arten.ts';
 import { SELTENE_ARTEN, SPIEL_ART, type SpielArt, VERBREITETE_ARTEN, istSpielArt } from './daten/arten.ts';
-import { RIVALEN } from './daten/wettbewerb.ts';
+import { GAST_GESTUETE, RIVALEN } from './daten/wettbewerb.ts';
 import { IDEALSTANDARD } from './daten/standard.ts';
 import { DECKKATALOG, RUECKDECKUNG } from './daten/zucht.ts';
 import { erzeugeWildDrache } from './erzeugung.ts';
@@ -74,9 +73,9 @@ function erzeugeDeckrued(seed: number, jahr: number, jahreszeit: Jahreszeit, nr:
     genotypen[locus] = rein ? [allel, allel] : [allel, wildtyp(art, locus)];
     if (rein) reinerbig.push([locus, allel]);
   }
-  // Verbreitete Arten kommen aus den Rivalen-Gestüten, die sie bevorzugen; seltene aus ihrer Heimat.
-  const zuchten = RIVALEN.filter((r) => r.schwerpunkt === art);
-  const zucht = selten ? ARTEN[selten].habitat : z.auswahl(zuchten.length > 0 ? zuchten : RIVALEN).name;
+  // Verbreitete Arten kommen aus den Rivalen-Gestüten, die sie bevorzugen; seltene von den Gastgestüten ihrer Heimat.
+  const zuchten = (selten ? GAST_GESTUETE : RIVALEN).filter((r) => r.schwerpunkt === art);
+  const zucht = z.auswahl(zuchten.length > 0 ? zuchten : RIVALEN).name;
   const rufname = zufallsname(z);
   const beginn = saisonBeginn(jahr, jahreszeit);
   let d = erzeugeWildDrache(art, z, {

@@ -27,7 +27,7 @@ import { BINDUNG, BINDUNGSSTUFEN, EIGENHEIT_WIRKUNG, EIGENHEITEN, ERFAHRUNG, ZUW
 import { COACH, RUF } from './daten/wirtschaft.ts';
 import {
   ASSISTENZ_P, AUSSICHT_STUFEN, ERGEBNIS_ARCHIV, ERGEBNIS_RAUSCHEN, KORRIDOR, LIGA_REIHENFOLGE, LIGEN, NENNUNGSLIMIT, NPC_ARTWERTE, NPC_FELD,
-  NPC_OFFENE_KLASSE, NPC_SCHAU_HALTUNG, NPC_TAGESFORM, RENNEN, RIVALEN, RIVALE_SCHWERPUNKT, type RivaleDef, type Rennwerte,
+  GAST_GESTUETE, NPC_OFFENE_KLASSE, NPC_SCHAU_HALTUNG, NPC_TAGESFORM, RENNEN, RIVALEN, RIVALE_SCHWERPUNKT, type RivaleDef, type Rennwerte,
   NPC_NIVEAU_GRENZEN, RENNKLASSEN, type Renngewichte, SCHAU, SELBST_GEFUEHRT_JE_FESTTAG, TAGESFORM_JE_ERSCHOEPFUNG, TEILNEHMER,
 } from './daten/wettbewerb.ts';
 import {
@@ -44,7 +44,7 @@ import { technikWirkung, vorbereitungsFaktor } from './besondere-tage.ts';
 import { schreibeBindungsmomente } from './bindungsmomente.ts';
 import { TECHNIK } from './daten/zuwendung.ts';
 import { idealPhaenotyp, standardtreue } from './standard.ts';
-import { type SpielArt, VERBREITETE_ARTEN } from './daten/arten.ts';
+import { SPIEL_ART, SPIEL_ARTEN, type SpielArt, VERBREITETE_ARTEN } from './daten/arten.ts';
 import {
   type Begegnung, type Bindungsstufe, type Brief, type Disziplin, type Drache, type EigenheitId, type Fuehrung, type Gegner, type Korridor,
   type Liga, type Personal, type Platzierung, type Rennklasse, type Spielstand, Spielfehler, type Start, type StartErgebnis, type Stimmung,
@@ -312,6 +312,21 @@ function npcGrundwert(art: SpielArt, v: Veranstaltung): number {
   }
 }
 
+/** Arten, die in einer Veranstaltung antreten können (Artklasse: ihre Art; sonst alle mit Gewicht im NPC-Feld). */
+function artenDerKlasse(v: Veranstaltung): readonly SpielArt[] {
+  if (v.klasse && v.klasse !== 'offen') return [v.klasse];
+  if (v.rennklasse) return SPIEL_ARTEN.filter((a) => NPC_FELD[v.liga].rennArten[v.rennklasse!][a] > 0);
+  return VERBREITETE_ARTEN;
+}
+
+/**
+ * Wer das Feld stellt: die Rivalen-Gestüte, in Klassen nur seltener Arten (Artklasse Lindwurm, Bodenrennen) die
+ * Gastgestüte aus deren Heimat (`GAST_GESTUETE`, ADR 0017).
+ */
+function teilnehmendeGestuete(v: Veranstaltung): readonly RivaleDef[] {
+  return artenDerKlasse(v).every((a) => SPIEL_ART[a].verbreitung.art === 'selten') ? GAST_GESTUETE : RIVALEN;
+}
+
 /** Mischt eine Liste mit festem Zufall (Fisher-Yates). */
 function gemischt<T>(liste: readonly T[], zufall: Zufall): T[] {
   const x = [...liste];
@@ -337,7 +352,7 @@ export function gegnerfeld(seed: number, v: Veranstaltung): Gegner[] {
   const offen = v.klasse === 'offen';
   const staerke = feld[v.disziplin];
   const grenzen = NPC_NIVEAU_GRENZEN[v.disziplin];
-  return gemischt(RIVALEN, zufall).slice(0, TEILNEHMER - 1).map((rivale) => {
+  return gemischt(teilnehmendeGestuete(v), zufall).slice(0, TEILNEHMER - 1).map((rivale) => {
     const art = npcArt(v, rivale, zufall);
     const niveau = Math.min(grenzen[1]!, Math.max(grenzen[0]!, staerke.mittel + staerke.streuung * zufall.gauss()))
       * (1 + rivale.staerke) * (offen ? 1 + NPC_OFFENE_KLASSE : 1);

@@ -345,5 +345,22 @@ export const RIVALEN: readonly RivaleDef[] = [
   { name: 'Gestüt Glutgrund', schwerpunkt: 'glutdrache', staerke: 0.02 },
 ];
 export const RIVALEN_GESTUETE: readonly string[] = RIVALEN.map((r) => r.name);
+
+/**
+ * Gastgestüte (ADR 0017): Kaum ein Gestüt des Landes züchtet seltene Arten. Klassen, in denen nur seltene Arten
+ * antreten (die Artklasse Lindwurm, das Bodenrennen), bestreiten deshalb Gäste aus deren Heimat statt der Rivalen.
+ * Sie zählen nicht in der Jahreswertung; so bläht eine weitere Klasse die Punkte der Rivalen nicht auf. Aus ihnen
+ * kommen auch die Deckrüden seltener Arten.
+ */
+export const GAST_GESTUETE: readonly RivaleDef[] = [
+  { name: 'Hof Felsengrund', schwerpunkt: 'lindwurm', staerke: 0.02 },
+  { name: 'Steinhof Grauwacke', schwerpunkt: 'lindwurm', staerke: 0 },
+  { name: 'Zucht am Kalkbruch', schwerpunkt: 'lindwurm', staerke: 0.01 },
+  { name: 'Gestüt Schieferhang', schwerpunkt: 'lindwurm', staerke: -0.01 },
+  { name: 'Hof Basaltquell', schwerpunkt: 'lindwurm', staerke: 0.01 },
+  { name: 'Haus Granitfels', schwerpunkt: 'lindwurm', staerke: 0 },
+  { name: 'Gestüt Lehmkuhle', schwerpunkt: 'lindwurm', staerke: -0.02 },
+  { name: 'Hof Tiefengrund', schwerpunkt: 'lindwurm', staerke: 0.02 },
+];
 /** Anteil der Starts, in denen ein Rivale seine Lieblingsart schickt (offene Klasse, Rennen). */
 export const RIVALE_SCHWERPUNKT = 0.5;

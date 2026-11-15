@@ -1,7 +1,7 @@
 import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import {
-  ARTKLASSEN, RENNKLASSE_REIHENFOLGE, type ArtId, type Drache, FESTTAGE, IDEALSTANDARD, KORRIDOR, LIGEN, MEISTERSCHAFT, NPC_ARTWERTE, NPC_FELD, NPC_TAGESFORM,
+  ARTKLASSEN, GAST_GESTUETE, RENNKLASSE_REIHENFOLGE, type ArtId, type Drache, FESTTAGE, IDEALSTANDARD, KORRIDOR, LIGEN, MEISTERSCHAFT, NPC_ARTWERTE, NPC_FELD, NPC_TAGESFORM,
   REFERENZ_AUSSEHEN, RIVALEN_GESTUETE, SPIEL_ARTEN, type Spielstand, type Veranstaltung, WOCHEN_JE_JAHR, anschlagbrett,
   auspraegung, ausdruecken, basiswert, beendeWoche, bereiteStartVor, coachP, erzeugeGruender, erzeugeZufall, festtag,
   festtagInWoche, festtagVorschau, festtageImJahr, gegnerfeld, genotyp, gestundeteGebuehr, kalender, kalenderVorschau,
@@ -624,7 +624,9 @@ describe('NPC-Felder (Rivalen-Gestüte, aus dem Standard abgeleitet)', () => {
       const feld = gegnerfeld(5, v);
       expect(feld).toHaveLength(7);
       expect(new Set(feld.map((g) => g.gestuet)).size).toBe(7);
-      for (const g of feld) expect(RIVALEN_GESTUETE).toContain(g.gestuet);
+      // Klassen nur seltener Arten (Artklasse Lindwurm, Bodenrennen) bestreiten Gastgestüte (ADR 0017).
+      const selten = v.klasse === 'lindwurm' || v.rennklasse === 'boden';
+      for (const g of feld) expect(selten ? GAST_GESTUETE.map((x) => x.name) : RIVALEN_GESTUETE).toContain(g.gestuet);
       const [eMin, eMax] = NPC_FELD[v.liga].erfahrung;
       for (const g of feld) {
         if (v.disziplin === 'schau' && v.klasse !== 'offen') expect(g.art).toBe(v.klasse);

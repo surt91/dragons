@@ -69,7 +69,7 @@
     }
     if (z.phase === 'treffer' && vorher.phase === 'flug') {
       const s = z.schuesse.at(-1)!;
-      const text = s.zersprungen ? 'Zersprungen!' : s.art === 'treffer' ? (k.form === 'krug' ? 'Nur ein Sprung' : `Treffer – ${ring(s.abstand)}`) : 'Daneben';
+      const text = s.zersprungen ? 'Zersprungen!' : s.art === 'treffer' ? (BAHN_REGEL[stand.aufgabe.bahn].wertung === 'krug' ? 'Nur ein Sprung' : `Treffer – ${ring(s.abstand)}`) : 'Daneben';
       banner = { text, bis: spielzeit + ZIELSCHIESSEN_SPIEL.trefferZeit };
       ansage = `${k.ziel} ${s.ziel + 1}: ${text}.`;
     }

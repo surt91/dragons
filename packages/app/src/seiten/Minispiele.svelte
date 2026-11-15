@@ -47,6 +47,8 @@
   const SPIEL_IDS = Object.keys(SPIELE) as Spiel[];
   const istSpiel = (x: string | undefined): x is Spiel => x !== undefined && x in SPIELE;
 
+  const unbekannt = (art: never): string => `Kein Minispiel für ${JSON.stringify(art)}.`;
+
   /** Aufgabe des Zielschießens ohne Start: Ziele und Wind aus dem Seed, Führung aus den Reglern. */
   function probeAufgabe(bahn: Zielbahn, s: number, w: Partial<Record<AttributId, number>>): Zielschiessaufgabe {
     const v = { id: `probe-${bahn}-${s}`, zielbahn: bahn, woche: spielstand.stand.woche };
@@ -218,6 +220,8 @@
         <Rennen aussehen={drache.aussehen} {werte} {seed} rennklasse={art.rennklasse} {assistenz} {testmodus} {haltBei} wiederholbar onergebnis={ergebnis} />
       {:else if art.disziplin === 'zielschiessen'}
         <Zielschiessen aussehen={drache.aussehen} {werte} {seed} aufgabe={probeAufgabe(art.bahn, seed, werte)} {assistenz} {testmodus} {haltBei} wiederholbar onergebnis={ergebnis} />
+      {:else}
+        <p>{unbekannt(art)}</p>
       {/if}
     {/key}
   </div>

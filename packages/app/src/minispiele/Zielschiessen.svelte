@@ -17,11 +17,12 @@
   import ZielSpiel from './zielschiessen/ZielSpiel.svelte';
   import DrachenBild from '../lib/komponenten/DrachenBild.svelte';
   import { type SpielFigur, drachenSpielFigur } from '../lib/drachenbilder.ts';
-  import { type MinispielProps } from './typen.ts';
+  import { type MinispielProps, P_SAUBER } from './typen.ts';
+  import { formatP } from '../lib/format.ts';
   import { formatEins } from '../lib/texte.ts';
   import { BAHN_REGEL, type Zustand, erzeugeStand, referenz as berechneReferenz } from './zielschiessen/logik.ts';
   import { ZIEL_KULISSE } from './zielschiessen/kulisse.ts';
-  import type { Schuetzenfigur } from './zielschiessen/zeichnen.ts';
+  import { FIGUR_RAHMEN, type Schuetzenfigur } from './zielschiessen/zeichnen.ts';
   import { fuehrungText, windText } from './zielschiessen/texte.ts';
 
   interface Props extends MinispielProps {
@@ -35,8 +36,6 @@
   const stand = $derived(erzeugeStand(aufgabe, seed));
   const referenz = $derived(assistenz ? null : berechneReferenz(stand));
 
-  /** Rahmen der Figur über Ruhe und Feuerspucken (mit Flamme). */
-  const RAHMEN = { breite: 330, hoehe: 250 };
   /** Zeiten in der Bewegung `feuerspucken`: Einatmen bis 1,2 s, Flamme ab 1,4 s, voll bei etwa 1,8 s. */
   const EINATMEN = 1.2, SPUCKEN = 1.4, SPUCKEN_VOLL = 2.2, ZURUECK = 0.6;
   let figur = $state<Schuetzenfigur | null>(null);
@@ -79,7 +78,7 @@
     if (assistenz) return;
     let aktuell = true;
     geladen = false;
-    drachenSpielFigur(aussehen, { bewegungen: ['ruhe', 'feuerspucken'], stand: { bewegung: 'ruhe', t: 0 }, passend: RAHMEN, dichte: 2 })
+    drachenSpielFigur(aussehen, { bewegungen: ['ruhe', 'feuerspucken'], stand: { bewegung: 'ruhe', t: 0 }, passend: { breite: FIGUR_RAHMEN.breite, hoehe: FIGUR_RAHMEN.hoehe }, dichte: 2 })
       .then(alsFigur, () => null)
       .then((f) => {
         if (!aktuell) return;
@@ -118,9 +117,9 @@
   {#snippet details(e)}
     <dl class="steckbrief">
       <dt>Treffer</dt>
-      <dd>{e.teilwerte['treffer'] ?? 0} von {e.teilwerte['ziele'] ?? 0}{#if kulisse.form === 'krug'} · zersprungen {e.teilwerte['zersprungen'] ?? 0}{/if}</dd>
+      <dd>{e.teilwerte['treffer'] ?? 0} von {e.teilwerte['ziele'] ?? 0}{#if BAHN_REGEL[aufgabe.bahn].wertung === 'krug'} · zersprungen {e.teilwerte['zersprungen'] ?? 0}{/if}</dd>
       <dt>Punkte</dt>
-      <dd>{formatEins(e.teilwerte['punkte'] ?? 0)} · Bezug: sauber {formatEins(e.teilwerte['sauber'] ?? 0)} (p = 0,30), bestmöglich {formatEins(e.teilwerte['ideal'] ?? 0)} (p = 1)</dd>
+      <dd>{formatEins(e.teilwerte['punkte'] ?? 0)} · Bezug: sauber {formatEins(e.teilwerte['sauber'] ?? 0)} (p = {formatP(P_SAUBER)}), bestmöglich {formatEins(e.teilwerte['ideal'] ?? 0)} (p = 1)</dd>
       {#if (e.teilwerte['verpufft'] ?? 0) > 0}<dt>Verpufft</dt><dd>{e.teilwerte['verpufft']}</dd>{/if}
     </dl>
   {/snippet}

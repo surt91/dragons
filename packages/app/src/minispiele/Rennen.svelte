@@ -16,8 +16,8 @@
   import DrachenBild from '../lib/komponenten/DrachenBild.svelte';
   import { GANGDAUER, type Stellung, flugZyklus, mische } from '@drachen/darstellung';
   import { type SpielFigur, drachenSpielFigur, drachenSprite } from '../lib/drachenbilder.ts';
-  import { formatProzent, formatSekunden, stufe } from '../lib/format.ts';
-  import { type MinispielProps, wert } from './typen.ts';
+  import { formatP, formatProzent, formatSekunden, stufe } from '../lib/format.ts';
+  import { type MinispielProps, P_SAUBER, wert } from './typen.ts';
   import { attributName } from '../lib/texte.ts';
   import { RENNEN, RENN_EIGENSCHAFTEN, erzeugeStrecke, fahrwerteAus, referenzzeiten } from './rennen/logik.ts';
   import { FLUG_UHR_START, flugUhrStellen, flugZeit } from './rennen/flug.ts';
@@ -170,7 +170,7 @@
         {#if (e.teilwerte['strafzeit'] ?? 0) > 0}(inkl. {formatSekunden(e.teilwerte['strafzeit'] ?? 0)} Strafzeit){/if}
       </dd>
       <dt>Bezug</dt>
-      <dd>sauber ohne Taktik {formatSekunden(e.teilwerte['sauber'] ?? 0)} (p = 0,30) · Referenz {formatSekunden(e.teilwerte['ideal'] ?? 0)} (p = 1)</dd>
+      <dd>sauber ohne Taktik {formatSekunden(e.teilwerte['sauber'] ?? 0)} (p = {formatP(P_SAUBER)}) · Referenz {formatSekunden(e.teilwerte['ideal'] ?? 0)} (p = 1)</dd>
       <dt>Tore</dt>
       <dd>{formatProzent(e.teilwerte['tore'] ?? 0)}</dd>
       <dt>Taktik</dt>

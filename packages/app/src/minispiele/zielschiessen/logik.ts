@@ -18,7 +18,7 @@
  * p = 1 erreichen; besser als sein Korridor wird er nicht.
  */
 import { type Zielbahn, type Zielfuehrung, type Zielschiessaufgabe, type Zielscheibe, type Zielwind, erzeugeZufall } from '@drachen/kern';
-import { type Testmodus, auf01 } from '../typen.ts';
+import { type Testmodus, auf01, pAusLeistung } from '../typen.ts';
 
 // ------------------------------------------------------------------ Stellschrauben
 
@@ -51,8 +51,7 @@ export const ZIELSCHIESSEN_SPIEL = {
   flug: [0.35, 0.45] as const,
   /** So lange steht der Einschlag, bevor der Drache zum nächsten Ziel schwenkt (s). */
   trefferZeit: 1.1,
-  /** Wertung: p bei der Punktzahl des sauberen Referenzschützen; seine Punkte liegen in diesem Anteil der idealen. */
-  pSauber: 0.3,
+  /** Wertung: Die Punkte des sauberen Referenzschützen liegen in diesem Anteil der idealen. */
   sauberAnteil: [0.3, 0.75] as const,
 } as const;
 
@@ -494,10 +493,7 @@ export function referenz(s: Stand): Referenz {
 
 /** p aus den Punkten, stückweise linear und monoton: 0 → 0, sauber → 0,30, ideal (und mehr) → 1. */
 export function zielP(pkt: number, ref: Referenz): number {
-  if (!Number.isFinite(pkt) || pkt <= 0) return 0;
-  const ps = ZIELSCHIESSEN_SPIEL.pSauber;
-  if (pkt <= ref.sauber) return auf01(ps * (pkt / ref.sauber));
-  return auf01(ps + (1 - ps) * ((pkt - ref.sauber) / Math.max(1e-6, ref.ideal - ref.sauber)));
+  return pAusLeistung(pkt, { null: 0, sauber: ref.sauber, ideal: ref.ideal });
 }
 
 export interface Auswertung {

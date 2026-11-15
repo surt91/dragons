@@ -24,7 +24,7 @@
  * Ein langsamer Drache kann so p = 1 erreichen; schneller als sein Korridor wird er nicht.
  */
 import { type AttributId, type Rennklasse, type Zufall, erzeugeZufall } from '@drachen/kern';
-import { type Leistungswerte, type Testmodus, auf01, wert } from '../typen.ts';
+import { type Leistungswerte, type Testmodus, auf01, pAusLeistung, wert } from '../typen.ts';
 
 // ------------------------------------------------------------------ Stellschrauben
 
@@ -58,8 +58,6 @@ export const RENNEN = {
   /** Schrittmacher: Tempo relativ zum Reisetempo und Vorsprung in s Reiseflug. */
   rivaleFaktor: 1.12,
   rivaleVorsprung: 1.5,
-  /** Wertung: p bei „sauber ohne Taktik“. */
-  pSauber: 0.3,
   /** Wertung: p = 0 bei dieser Zeit relativ zu „sauber ohne Taktik“. */
   nullFaktor: 1.12,
 } as const;
@@ -427,11 +425,8 @@ export function referenzzeiten(s: Strecke, fw: Fahrwerte): Referenzzeiten {
  * null → 0, sauber → 0,30, ideal (und schneller) → 1.
  */
 export function rennP(zeit: number, ref: Referenzzeiten): number {
-  if (!Number.isFinite(zeit)) return 0;
-  if (zeit <= ref.sauber) {
-    return auf01(RENNEN.pSauber + (1 - RENNEN.pSauber) * ((ref.sauber - zeit) / (ref.sauber - ref.ideal)));
-  }
-  return auf01(RENNEN.pSauber * ((ref.null - zeit) / (ref.null - ref.sauber)));
+  // kürzere Zeit ist die bessere Leistung
+  return pAusLeistung(-zeit, { null: -ref.null, sauber: -ref.sauber, ideal: -ref.ideal });
 }
 
 export interface RennAuswertung {

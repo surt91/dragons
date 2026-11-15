@@ -59,6 +59,19 @@ export function assistenzErgebnis(): MinispielErgebnis {
   return { p: ASSISTENZ_P, assistenz: true, teilwerte: {}, dauer: 0 };
 }
 
+/** p eines sauberen Laufs ohne Taktik bzw. Gespür (Bezugspunkt der Wertung aller Minispiele, ADR 0002). */
+export const P_SAUBER = 0.3;
+
+/**
+ * p aus einer Leistung (größer = besser), stückweise linear und monoton zwischen drei Bezugspunkten desselben Drachen:
+ * `null` → 0, `sauber` → `P_SAUBER`, `ideal` (und besser) → 1.
+ */
+export function pAusLeistung(leistung: number, bezug: { readonly null: number; readonly sauber: number; readonly ideal: number }): number {
+  if (!Number.isFinite(leistung)) return 0;
+  if (leistung >= bezug.sauber) return auf01(P_SAUBER + (1 - P_SAUBER) * ((leistung - bezug.sauber) / Math.max(1e-9, bezug.ideal - bezug.sauber)));
+  return auf01(P_SAUBER * ((leistung - bezug.null) / Math.max(1e-9, bezug.sauber - bezug.null)));
+}
+
 /** Begrenzt auf [0, 1]; NaN wird zu 0. */
 export function auf01(x: number): number {
   if (!(x > 0)) return 0;

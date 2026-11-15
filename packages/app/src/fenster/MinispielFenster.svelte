@@ -33,9 +33,11 @@
       return null;
     }
   });
-  const abfrage = $derived(navigation.route.abfrage);
-  const testmodus = $derived(istTestmodus(abfrage['test']) ? abfrage['test'] : undefined);
-  const haltBei = $derived(abfrage['halt'] ? Number(abfrage['halt']) : undefined);
+  // Testmodus und Halt beim Öffnen festhalten: Das Minispiel kommt erst nach dem Nachladen, und bis dahin kann die
+  // Adresse schon wieder ohne sie sein
+  const abfrage = untrack(() => navigation.route.abfrage);
+  const testmodus = istTestmodus(abfrage['test']) ? abfrage['test'] : undefined;
+  const haltBei = abfrage['halt'] ? Number(abfrage['halt']) : undefined;
   const ATTRIBUT_IDS = new Set<string>(ATTRIBUTE.map((a) => a.id));
   const werte = (v: Startvorbereitung): Leistungswerte => Object.fromEntries(Object.entries(v.werte).filter(([k]) => ATTRIBUT_IDS.has(k))) as Partial<Record<AttributId, number>>;
 
@@ -51,7 +53,7 @@
     | { readonly disziplin: 'rennen'; readonly Spiel: typeof Rennen; readonly rennklasse: Rennklasse }
     | { readonly disziplin: 'zielschiessen'; readonly Spiel: typeof Zielschiessen; readonly aufgabe: Zielschiessaufgabe };
 
-  function laden(v: Startvorbereitung): Promise<Geladen> {
+  async function laden(v: Startvorbereitung): Promise<Geladen> {
     const d = v.veranstaltung.disziplin;
     switch (d) {
       case 'schau': return import('../minispiele/Ringvorfuehrung.svelte').then((m) => ({ disziplin: d, Spiel: m.default }));

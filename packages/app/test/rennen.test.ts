@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import fc from 'fast-check';
 import { RENNKLASSEN, RENNKLASSE_REIHENFOLGE } from '@drachen/kern';
-import type { Leistungswerte } from '../src/minispiele/typen.ts';
+import { type Leistungswerte, P_SAUBER } from '../src/minispiele/typen.ts';
 import { RENN_KULISSE } from '../src/minispiele/rennen/kulisse.ts';
 import { KATALOG } from '../src/lib/katalog.ts';
 import {
@@ -133,7 +133,7 @@ describe('Rennen: Wertung relativ zum eigenen Drachen', () => {
       expect(ideal.ref.ideal).toBeLessThan(ideal.ref.sauber - 2);
       const sauber = lauf(werte, 'sauber');
       expect(verpassteTore(sauber.z)).toBe(0);
-      expect(sauber.a.p).toBeCloseTo(RENNEN.pSauber, 6);
+      expect(sauber.a.p).toBeCloseTo(P_SAUBER, 6);
     }
   });
 
@@ -198,7 +198,7 @@ describe('Bodenrennen (ADR 0017): gleiche Mechanik, andere Werte und Kulisse', (
       const s = erzeugeStrecke(seed, fw);
       const ref = referenzzeiten(s, fw);
       const p = (art: PilotArt) => werteRennenAus(simuliere(s, fw, erzeugePilot(art, s, fw, seed)), ref, s).p;
-      expect(p('sauber')).toBeCloseTo(RENNEN.pSauber, 1);
+      expect(p('sauber')).toBeCloseTo(P_SAUBER, 1);
       expect(p('ideal')).toBe(1);
       expect(p('gut')).toBeGreaterThan(p('schwach'));
     }

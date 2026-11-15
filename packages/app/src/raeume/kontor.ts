@@ -8,7 +8,7 @@
  * Abreißkalender, auf dessen leeres Blatt die Woche gedruckt wird.
  */
 import {
-  type Disziplin, GEBAEUDE, type GebaeudeId, type Spielstand, type Trophaee, ZUCHTBUCH, ausgestellteTrophaeen, freieZuchtbuchPlaetze, gebaeudeInfo, gebaeudeStufe,
+  GEBAEUDE, type GebaeudeId, type Spielstand, type Trophaee, ZUCHTBUCH, ausgestellteTrophaeen, freieZuchtbuchPlaetze, gebaeudeInfo, gebaeudeStufe,
   kalender, naechsterFesttag, pruefeAusbau, trophaeen, ungelesenePost,
 } from '@drachen/kern';
 import { fenster, zumRaum } from '../lib/fenster.ts';
@@ -31,19 +31,14 @@ export function trophaeenRequisit(t: Trophaee): Requisit {
 }
 
 /**
- * Gibt es gemalte Pokale der Disziplin (`kontor/trophaee-<disziplin>-<material>`)? Sonst steht der gezeichnete Pokal
- * als Platzhalter im Schrank (Beobachtungsliste).
- */
-const POKAL_GEMALT = { schau: true, rennen: true, zielschiessen: false } as const satisfies Readonly<Record<Disziplin, boolean>>;
-
-/**
  * Gemaltes Bild einer Trophäe (in situ im Pokalschrank gezeichnet, werkzeuge/raeume/insitu.py `kontor-trophaee-*`):
  * Pokale je Disziplin und Material, Rosetten in Silber und Bronze, Wanderpokal, Ehrenteller, gerahmte Urkunde.
  */
 export function trophaeenBild(t: Trophaee): string | null {
   const r = trophaeenRequisit(t);
   if (r.typ !== 'trophaee') return null;
-  if (r.art === 'pokal') return t.disziplin && POKAL_GEMALT[t.disziplin] ? `kontor/trophaee-${t.disziplin}-${r.material}` : null;
+  // ohne gemaltes Bild (Zielschießen bis jetzt) steht der gezeichnete Pokal im Schrank (Beobachtungsliste)
+  if (r.art === 'pokal') return t.disziplin ? `kontor/trophaee-${t.disziplin}-${r.material}` : null;
   if (r.art === 'rosette') return `kontor/trophaee-rosette-${r.stufe === 'bronze' ? 'bronze' : 'silber'}`;
   return `kontor/trophaee-${r.art}`;
 }

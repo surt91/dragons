@@ -16,7 +16,7 @@ import { HALTER, ZUCHTBUCH } from './daten/zucht.ts';
 import { mitLebensbuch } from './drachenleben.ts';
 import { festtageImJahr, imWettbewerb, mitFesttag } from './festtage.ts';
 import {
-  WOCHEN_JE_JAHR, alterInWochen, artBezeichnung, aussehenVon, festerZufall, hauptart, idNummer, istZuchtreif, kalender,
+  WOCHEN_JE_JAHR, alterInWochen, artBezeichnung, artMischung, aussehenVon, festerZufall, hauptart, idNummer, istZuchtreif, kalender,
   lebensphase, lebtInDerLinie, mitDrache, phaenotypVon, unterbringung,
 } from './grundlagen.ts';
 import { briefschluss, schreibeBrief } from './post.ts';
@@ -168,6 +168,8 @@ export interface LinienEintrag {
   readonly kennzeichen: string;
   readonly geschlecht: Drache['geschlecht'];
   readonly art: string;
+  /** Mischung eines Mischlings oder Hybrids („Wyvern × Lindwurm“), `null` bei einer Art (`artMischung`). */
+  readonly mischung: string | null;
   /** Aussehen heute (bei Verabschiedeten: zuletzt). */
   readonly aussehen: Aussehen;
   readonly herkunft: Drache['herkunft'];
@@ -224,7 +226,7 @@ export function zuchtbuch(stand: Spielstand): LinienEintrag[] {
       const alter = alterInWochen(d, bezug);
       return {
         id: d.id, name: d.name, rufname: d.rufname, kennzeichen: d.kennzeichen, geschlecht: d.geschlecht,
-        art: artBezeichnung(d.artanteile), aussehen: aussehenVon(d, bezug), herkunft: d.herkunft,
+        art: artBezeichnung(d.artanteile), mischung: artMischung(d.artanteile), aussehen: aussehenVon(d, bezug), herkunft: d.herkunft,
         eltern: { mutter: verweis(d.mutter), vater: verweis(d.vater) },
         generation: generation(stand, d.id, gen), inzucht: rechner.inzucht(d.id), ort, lebt: lebtInDerLinie(d),
         halter: d.status === 'halter' && d.beiHalter ? { id: d.beiHalter.id, name: h?.name ?? d.beiHalter.id, ort: h?.ort ?? '', seit: d.beiHalter.seit } : null,

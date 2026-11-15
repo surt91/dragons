@@ -22,7 +22,7 @@ import { IDEALSTANDARD } from './daten/standard.ts';
 import { DECKKATALOG, RUECKDECKUNG } from './daten/zucht.ts';
 import { erzeugeWildDrache } from './erzeugung.ts';
 import {
-  WOCHEN_JE_JAHR, absoluteWoche, alterInWochen, artBezeichnung, aussehenVon, festerZufall, hauptart, istZuchtreif, kalender,
+  WOCHEN_JE_JAHR, absoluteWoche, alterInWochen, artBezeichnung, artMischung, aussehenVon, festerZufall, hauptart, istZuchtreif, kalender,
   zufallsname,
 } from './grundlagen.ts';
 import { moeglicheZertifikate, qualitaet } from './markt.ts';
@@ -80,7 +80,7 @@ function erzeugeDeckrued(seed: number, jahr: number, jahreszeit: Jahreszeit, nr:
   const rufname = zufallsname(z);
   const beginn = saisonBeginn(jahr, jahreszeit);
   let d = erzeugeWildDrache(art, z, {
-    id, name: `${rufname} (${zucht})`, rufname, kennzeichen: `VB-${jahr}${KUERZEL[jahreszeit]}${nr}`,
+    id, name: `${rufname}, ${zucht}`, rufname, kennzeichen: `VB-${jahr}${KUERZEL[jahreszeit]}${nr}`,
     woche: beginn, alter: z.ganzzahl(DECKKATALOG.alterMin, DECKKATALOG.alterMax), herkunft: 'markt',
     geschlecht: 'maennlich', genotypen, bindung: 30, trainiert: DECKKATALOG.trainiert, erfahrung: z.ganzzahl(10, 40),
   });
@@ -212,8 +212,10 @@ export interface DeckruedInfo {
   readonly id: string;
   readonly name: string;
   readonly rufname: string;
-  /** Grobe Art (wie beim Händler), z. B. „Glutdrache“. */
+  /** Art (wie beim Händler), z. B. „Glutdrache“, „Kriechwyvern“, „Mischling“. */
   readonly art: string;
+  /** Mischung eines Mischlings oder Hybrids („Wyvern × Lindwurm“), `null` bei einer Art (`artMischung`). */
+  readonly mischung: string | null;
   /** Art als Kennung (Hauptart, ab 75 %), `null` bei Mischlingen. */
   readonly artId: ArtId | null;
   /** Artanteile (sichtbar wie beim Händler: Art bzw. Mischlingsgrad). */
@@ -233,7 +235,7 @@ export function deckkatalog(stand: Spielstand): DeckruedInfo[] {
   const k = kalender(stand.woche);
   const bis = saisonBeginn(k.jahr, k.jahreszeit) + WOCHEN_JE_JAHR / 4;
   return deckruedenDerSaison(stand.zufall.seed, stand.woche).filter((d) => deckruedZugaenglich(stand, d)).map((d) => ({
-    id: d.id, name: d.name, rufname: d.rufname, art: artBezeichnung(d.artanteile), artId: hauptart(d.artanteile), artanteile: d.artanteile,
+    id: d.id, name: d.name, rufname: d.rufname, art: artBezeichnung(d.artanteile), mischung: artMischung(d.artanteile), artId: hauptart(d.artanteile), artanteile: d.artanteile,
     alterWochen: alterInWochen(d, stand.woche),
     aussehen: aussehenVon(d, stand.woche), zertifikate: d.zertifikate, gebuehr: deckgebuehr(d, stand.woche),
     genutzt: deckruedGenutzt(stand, d.id), bisWoche: bis,

@@ -47,7 +47,10 @@ describe('Auswahl am Ei (ADR 0012)', () => {
     expect(info.verfaelltWoche).toBe(info.gelegt + 2);
     const misch = { ...s, eier: { ...s.eier, [eier[0]!]: { ...s.eier[eier[0]!]!, artanteile: { funkendrache: 0.5, glutdrache: 0.5 } } } };
     const im = eiInfo(misch, eier[0]!);
-    expect(im.art).toMatch(/^Mischling/);
+    // Benannter Hybrid ohne Klammern; die Mischung steht getrennt.
+    expect(im.art).toBe('Funkenglut');
+    expect(im.mischung).toBe('Funkendrache × Glutdrache');
+    expect(info.mischung).toBeNull();
     expect(im.standardArt).toBeNull();
     expect(im.zuchtziele).toEqual([]);
   });

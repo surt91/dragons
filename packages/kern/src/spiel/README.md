@@ -15,7 +15,7 @@ Reine, deterministische Logik ohne DOM. Alles wird über `@drachen/kern` exporti
 
 ## Spielbare Arten (ADR 0017)
 
-Genau eine Liste: `SPIEL_ARTEN` (`daten/arten.ts`, Typ `SpielArt`), dazu `SPIEL_ART[art].verbreitung`. Jede Tabelle je Art im Spiel ist ein vollständiges `Record<SpielArt, …>` (`IDEALSTANDARD`, `NPC_ARTWERTE`, `NPC_FELD[liga].rennArten`, Artklassen); fehlt ein Eintrag, meldet es der Compiler. Der Genetik-Katalog (`ARTEN`, `ArtId`) kennt weitere Arten; `istSpielArt(art)` ist die Grenze, `idealstandardVon(art)` und `standardArtVon(artanteile)` liefern `null` außerhalb des Spiels. `SLICE_ARTEN` ist nur noch ein alter Name für die App.
+Genau eine Liste: `SPIEL_ARTEN` (`daten/arten.ts`, Typ `SpielArt`), dazu `SPIEL_ART[art].verbreitung`. Jede Tabelle je Art im Spiel ist ein vollständiges `Record<SpielArt, …>` (`IDEALSTANDARD`, `NPC_ARTWERTE`, `NPC_FELD[liga].rennArten`, Artklassen); fehlt ein Eintrag, meldet es der Compiler. Der Genetik-Katalog (`ARTEN`, `ArtId`) kennt weitere Arten; `istSpielArt(art)` ist die Grenze, `idealstandardVon(art)` und `standardArtVon(artanteile)` liefern `null` außerhalb des Spiels.
 
 - **Verbreitete Arten** (`VERBREITETE_ARTEN`, Reihenfolge = Reihenfolge der Zufallsauswahl, nicht umstellen): gemischtes Händlerangebot, Deckkatalog, Lieblingsarten der Rivalen, offene Klasse der NPCs.
 - **Seltene Arten** (`SELTENE_ARTEN`, mit `abRuf`): Ab diesem Ruf bringt der Händler bei jeder Auffrischung **zusätzlich** ein Tier der Art (eigener fester Zufallsstrom je Woche, vor dem Tier der namhaften Zucht), und der Deckkatalog führt je Jahreszeit **zusätzlich** einen Rüden der Art aus ihrer Heimat (`deckruedZugaenglich`). Das übrige Angebot bleibt dasselbe.

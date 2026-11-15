@@ -42,7 +42,7 @@ export {
 } from './daten/zucht.ts';
 export {
   kalender, absoluteWoche, WOCHEN_JE_JAHR, JAHRESZEIT_NAMEN, lebensphase, lebensabschnitt, istZuchtreif, alterInWochen,
-  alterInJahren, altAbWochen, lebensendeAlter, altersfaktor, auspraegung, aussehenVon, artBezeichnung, hauptart,
+  alterInJahren, altAbWochen, lebensendeAlter, altersfaktor, auspraegung, aussehenVon, artBezeichnung, artMischung, hybridVon, hauptart,
   istEigen, stallDrachen, ruhestaendler, eigeneDrachen, planVon, phaenotypVon, symmetrieAuspraegung, glanzAuspraegung,
   zufallsstrom, gebaeudeStufe, kapazitaet, boxDrachen, belegteBoxen, freieBoxen, schluepflinge, belegteNester,
   freieNester, freieWiesenplaetze, unterbringung, kinderstubenPlaetze, kinderstubenTiere, freieKinderstubenPlaetze,
@@ -118,7 +118,7 @@ export {
   festtagVorschau, artklasse, type Veranstaltung, type Festtag,
 } from './festtage.ts';
 export {
-  rassestandard, standardtreue, standardvergleich, vergleicheAussehen, idealPhaenotyp, idealstandardVon, standardArtVon, SLICE_ARTEN,
+  rassestandard, standardtreue, standardvergleich, vergleicheAussehen, idealPhaenotyp, idealstandardVon, standardArtVon,
   ERBGANG_NAMEN, type Rassestandard,
   type StandardEintrag, type Standardvergleich, type MerkmalVergleich, type Erbgang,
 } from './standard.ts';

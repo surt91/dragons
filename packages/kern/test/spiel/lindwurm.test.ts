@@ -3,7 +3,8 @@ import {
   ARTKLASSEN, NPC_FELD, RUF, SPIEL_ARTEN, SPIEL_ART, type Spielstand, VERBREITETE_ARTEN, ausdruecken, deckkatalog, deckruedenDerSaison,
   type Zufall, erzeugeZufall, festtageImJahr, gegnerfeld, gelegeChance, gelegeSpanne, genotyp, hauptart, istFlugfaehig, kreuzbarkeit, neuesSpiel,
   phaenotypLabel, pruefePartner, pruefeStart, pruefeVerpaarung, rassestandard, standardvergleich, verdecktIm,
-  RENNKLASSE_REIHENFOLGE, type Rennwerte, basiswert, pruefeTechnik, rennwert, veranstaltungFuer,
+  RENNKLASSE_REIHENFOLGE, type Rennwerte, basiswert, pruefeTechnik, rennwert, veranstaltungFuer, HYBRIDE, artBezeichnung, artMischung,
+  kaufeGeraet, nachwuchsVorschau, prognose, sichtbareInfo,
 } from '../../src/index.ts';
 import { frischesAngebot } from '../../src/spiel/markt.ts';
 import { legeEier } from '../../src/spiel/zucht.ts';
@@ -242,5 +243,44 @@ describe('Bodenrennen: Rennklasse nach Bauplan (ADR 0017)', () => {
     expect(pruefeTechnik(s, lw.id, 'thermikflug')).toMatch(/nur im Flugrennen/);
     expect(pruefeTechnik(s, lw.id, 'geroellgang')).toBeNull();
     expect(pruefeTechnik(s, fu.id, 'geroellgang')).toMatch(/nur im Bodenrennen/);
+  });
+});
+
+describe('Namen der Hybride (arten-und-hybride.md)', () => {
+  it('benannte Kreuzungen tragen ihren Namen, andere heißen „Mischling“; die Mischung steht getrennt und ohne Klammern', () => {
+    expect(artBezeichnung({ wyvern: 0.5, lindwurm: 0.5 })).toBe('Kriechwyvern');
+    expect(artMischung({ wyvern: 0.5, lindwurm: 0.5 })).toBe('Wyvern × Lindwurm');
+    expect(artBezeichnung({ glutdrache: 0.5, wyvern: 0.5 })).toBe('Glutwyvern');
+    expect(artBezeichnung({ funkendrache: 0.5, wyvern: 0.5 })).toBe('Mischling');
+    expect(artBezeichnung({ wyvern: 0.75, lindwurm: 0.25 })).toBe('Wyvern');
+    expect(artMischung({ wyvern: 0.75, lindwurm: 0.25 })).toBeNull();
+    expect(artBezeichnung({ wyvern: 0.375, lindwurm: 0.375, funkendrache: 0.25 })).toBe('Kriechwyvern');
+    expect(artBezeichnung({ wyvern: 0.4, lindwurm: 0.3, funkendrache: 0.3 })).toBe('Mischling');
+    for (const h of HYBRIDE) expect(artBezeichnung({ [h.arten[0]]: 0.5, [h.arten[1]]: 0.5 })).toBe(h.name);
+    for (const a of SPIEL_ARTEN) expect(artMischung({ [a]: 1 })).toBeNull();
+    expect(artMischung({ funkendrache: 0.25, glutdrache: 0.5, wyvern: 0.25 })).toMatch(/^Glutdrache × /);
+    for (const x of [artBezeichnung({ funkendrache: 0.5, wyvern: 0.5 }), artMischung({ funkendrache: 0.5, wyvern: 0.5 })!]) expect(x).not.toMatch(/[()]/);
+  });
+
+  it('Deckrüden heißen „Rufname, Zucht“ ohne Klammern', () => {
+    for (const d of deckruedenDerSaison(3, 30)) expect(d.name).toMatch(/^[^()]+, [^()]+$/);
+  });
+});
+
+describe('Verdeckte Anlagen in Steckbrief, Prognose und Vorschau', () => {
+  it('bekannte Gene tragen ihre Ausprägung samt „verdeckt“; Prognose und Vorschau nennen verdeckte Flügelformen', () => {
+    let s: Spielstand = { ...leeresGestuet(4), woche: 0 };
+    const m = fuegeTierHinzu(s, { art: 'lindwurm', geschlecht: 'weiblich', alter: 60, genotypen: { WSHAPE: ['segel', 'segel'] } });
+    s = m.stand;
+    const v = fuegeTierHinzu(s, { art: 'lindwurm', geschlecht: 'maennlich', alter: 60, genotypen: { WSHAPE: ['sichel', 'sichel'] } });
+    s = v.stand;
+    s = kaufeGeraet(kaufeGeraet({ ...s, gestuet: { ...s.gestuet, geld: 99999 }, gebaeude: { ...s.gebaeude, labor: 3 } }, 'skelettspiegel'), 'erbfolgeAbakus');
+    const gene = sichtbareInfo(s, m.id).genotyp;
+    expect(gene.WSHAPE!.auspraegung).toBe('verdeckt: Segelflügel');
+    expect(gene.WING!.auspraegung).toBe('flügellos');
+    const p = prognose(s, m.id, v.id).loci.find((l) => l.locus === 'WSHAPE')!;
+    expect(p.phaenotypen).toEqual([{ auspraegung: 'verdeckt: Segelflügel', anteil: 1 }]);
+    const vorschau = nachwuchsVorschau(s, m.id, v.id, 4);
+    for (const k of vorschau.kinder) expect(k.auspraegungen.WSHAPE).toBe('verdeckt: Segelflügel');
   });
 });

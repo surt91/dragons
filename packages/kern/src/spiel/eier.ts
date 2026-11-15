@@ -24,7 +24,7 @@ import { EI_FORM, EI_MUSTER, EI_SCHALE, EI_ZEICHNUNG } from './daten/eier.ts';
 import { IDEALSTANDARD, STANDARD_MERKMALE, type StandardMerkmal } from './daten/standard.ts';
 import { standardArtVon } from './standard.ts';
 import { GERAET_LOCI } from './daten/wirtschaft.ts';
-import { artBezeichnung, freieNester, geraeteAmEi, hauptart, idNummer, kapazitaet } from './grundlagen.ts';
+import { artBezeichnung, artMischung, freieNester, geraeteAmEi, hauptart, idNummer, kapazitaet } from './grundlagen.ts';
 import {
   type EiBesonderheit, type Ei, type GeraetId, LEISTUNGSATTRIBUTE, type Leistungsattribut, type Spielstand, Spielfehler,
 } from './typen.ts';
@@ -119,8 +119,10 @@ export interface EiInfo {
   /** Eltern: ID, voller Name („Funkel vom Aschenhorst“) und Rufname („Funkel“). */
   readonly mutter: { readonly id: string; readonly name: string; readonly rufname: string };
   readonly vater: { readonly id: string; readonly name: string; readonly rufname: string };
-  /** Grobe Art bzw. Mischlingsgrad (aus den Eltern). */
+  /** Art, Hybrid oder „Mischling“ (aus den Eltern). */
   readonly art: string;
+  /** Mischung eines Mischlings oder Hybrids („Wyvern × Lindwurm“), `null` bei einer Art (`artMischung`). */
+  readonly mischung: string | null;
   /**
    * Art, deren Standard die Zuchtziele zeigen (Hauptart des Eis); `null` bei Mischlingen und Arten ohne Idealstandard –
    * dann sind `zuchtziele` leer.
@@ -239,6 +241,7 @@ export function eiInfo(stand: Spielstand, eiId: string): EiInfo {
     mutter: verweis(e.mutter),
     vater: verweis(e.vater),
     art: artBezeichnung(e.artanteile),
+    mischung: artMischung(e.artanteile),
     standardArt: art,
     gelegt: e.gelegt,
     zustand: e.zustand,

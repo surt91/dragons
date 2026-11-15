@@ -27,12 +27,6 @@ import {
 import { aussehenVon, eigenerDrache, hauptart } from './grundlagen.ts';
 import type { SchauKlasse, Spielstand } from './typen.ts';
 
-/**
- * @deprecated Alter Name für `SPIEL_ARTEN` (daten/arten.ts), nur noch für die App, bis sie umgestellt ist. Als
- * `ArtId[]` getypt, damit `SLICE_ARTEN.includes(art)` mit einer beliebigen `ArtId` weiter übersetzt.
- */
-export const SLICE_ARTEN: readonly ArtId[] = SPIEL_ARTEN;
-
 /** Idealstandard einer Art oder `null`, wenn die Art nicht im Spiel ist (dann gilt der Durchschnitt der Art). */
 export function idealstandardVon(art: ArtId): IdealstandardDef | null {
   return istSpielArt(art) ? IDEALSTANDARD[art] : null;

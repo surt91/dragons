@@ -36,7 +36,8 @@ describe('Nachwuchs-Vorschau (Erbfolge-Abakus)', () => {
     expect(v.bekannteLoci).toContain('HUE');
     expect(v.unbekannt).not.toContain('farbe');
     const toene = new Set(v.kinder.map((k) => k.auspraegungen.HUE));
-    for (const t of toene) expect(['Bernstein', 'Zitrin', 'zwischen Bernstein und Zitrin']).toContain(t);
+    // Albino-Kinder (beide Eltern tragen a) zeigen den Grundton nicht: „verdeckt: …“.
+    for (const t of toene) expect(['Bernstein', 'Zitrin', 'zwischen Bernstein und Zitrin']).toContain(t!.replace(/^verdeckt: /, ''));
     expect(toene.size).toBeGreaterThan(1);
     // Unterscheiden sich die Eltern nur in unbekannten Genen, sind die Bilder gleich.
     const anders = { ...s, drachen: { ...s.drachen, [w]: { ...s.drachen[w]!, genom: setzeGenotyp(s.drachen[w]!.genom, 'PSCALE', ['riesig', 'riesig']) } } };

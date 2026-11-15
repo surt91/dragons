@@ -8,7 +8,7 @@
  */
 import type { Aussehen } from '../aussehen.ts';
 import type { ArtId } from '../daten/referenz-aussehen.ts';
-import { setzeGenotyp } from '../genetik/genom.ts';
+import { genotyp, setzeGenotyp } from '../genetik/genom.ts';
 import { erzeugeReferenztier } from '../genetik/gruender.ts';
 import { GEN_KATALOG } from '../genetik/katalog.ts';
 import { ausdruecken } from '../genetik/phaenotyp.ts';
@@ -19,7 +19,7 @@ import { mitPartner } from './deckdienst.ts';
 import { drache, festerZufall, hauptart } from './grundlagen.ts';
 import { SPIEL_ARTEN } from './daten/arten.ts';
 import { type Spielstand, Spielfehler } from './typen.ts';
-import { PROGNOSE_LOCI, bekannteGenotypen, hatGeraet, phaenotypLabel, zuchtnotizbuch } from './wissen.ts';
+import { PROGNOSE_LOCI, bekannteGenotypen, hatGeraet, phaenotypLabel, verdecktIm, zuchtnotizbuch } from './wissen.ts';
 
 export interface VorschauKind {
   readonly geschlecht: Geschlecht;
@@ -72,8 +72,9 @@ export function nachwuchsVorschau(stand0: Spielstand, mutterId: string, vaterId:
       const vomVater = ziehe(bv[locus]!.allele);
       const allele = zLocus && weiblich ? [vomVater] : [ziehe(bm[locus]!.allele), vomVater];
       genom = setzeGenotyp(genom, locus, allele, 'vorschau');
-      auspraegungen[locus] = phaenotypLabel(locus, allele);
     }
+    // Verdeckte Anlagen (Flügelform eines flügellosen Kindes) mit „verdeckt: …“.
+    for (const locus of bekannteLoci) auspraegungen[locus] = phaenotypLabel(locus, genotyp(genom, locus), verdecktIm(genom, locus));
     kinder.push({ geschlecht, aussehen: ausdruecken(genom, { musterSeed: Math.floor(z.zahl() * 2 ** 31) }).aussehen, auspraegungen });
   }
   return { kinder, unbekannt, bekannteLoci, grundlage };

@@ -8,6 +8,7 @@ import { ARTEN } from '../daten/arten.ts';
 import type { ArtId } from '../daten/referenz-aussehen.ts';
 import { type Phaenotyp, ausdruecken } from '../genetik/phaenotyp.ts';
 import type { Artanteile } from '../kreuzbarkeit.ts';
+import { GRUNDARTEN, type GrundartId, HYBRIDE, HYBRID_MINDESTANTEIL, type HybridDef } from '../daten/verwandtschaft.ts';
 import { type Zufall, erzeugeZufall } from '../zufall.ts';
 import { AUFZUCHT, LEBENSPHASEN } from './daten/aufzucht.ts';
 import { LEBEN } from './daten/drachenleben.ts';
@@ -222,15 +223,30 @@ export function hauptart(anteile: Artanteile): ArtId | null {
   return null;
 }
 
-/** Grobe Art bzw. Mischlingsgrad, wie ihn jeder sieht. */
+/** Benannter Hybrid eines Mischlings (z. B. Kriechwyvern), sonst `null` – auch für reine Arten. */
+export function hybridVon(anteile: Artanteile): HybridDef | null {
+  if (hauptart(anteile)) return null;
+  return HYBRIDE.find((h) => (anteile[h.arten[0]] ?? 0) + (anteile[h.arten[1]] ?? 0) >= HYBRID_MINDESTANTEIL - 1e-9) ?? null;
+}
+
+/**
+ * Art, wie sie jeder sieht: der Name der Art, eines benannten Hybrids („Kriechwyvern“) oder „Mischling“. Woraus ein
+ * Mischling besteht, sagt `artMischung`.
+ */
 export function artBezeichnung(anteile: Artanteile): string {
   const art = hauptart(anteile);
   if (art) return ARTEN[art].name;
-  const teile = Object.entries(anteile)
+  return hybridVon(anteile)?.name ?? 'Mischling';
+}
+
+/** Mischung eines Mischlings oder Hybrids, stärkster Anteil zuerst („Wyvern × Lindwurm“); `null` bei einer Art. */
+export function artMischung(anteile: Artanteile): string | null {
+  if (hauptart(anteile)) return null;
+  return (Object.entries(anteile) as [GrundartId, number | undefined][])
     .filter(([, x]) => (x ?? 0) > 0)
     .sort((a, b) => (b[1] ?? 0) - (a[1] ?? 0))
-    .map(([id]) => ARTEN[id as ArtId]?.name ?? id);
-  return `Mischling (${teile.join(' × ')})`;
+    .map(([id]) => GRUNDARTEN[id].name)
+    .join(' × ');
 }
 
 /** Lebt der Drache noch (im Gestüt oder bei einem Halter)? */

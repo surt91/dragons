@@ -14,6 +14,28 @@ export const GRUNDARTEN: Readonly<Record<GrundartId, { readonly name: string; re
   gezeitendrache: { name: 'Gezeitendrache', element: 'wasser' },
 };
 
+/** Benannte Hybride (arten-und-hybride.md, „Beispiel-Hybride“): Kreuzung zweier Grundarten. */
+export interface HybridDef {
+  readonly name: string;
+  readonly arten: readonly [GrundartId, GrundartId];
+}
+
+export const HYBRIDE: readonly HybridDef[] = [
+  { name: 'Glutwyvern', arten: ['glutdrache', 'wyvern'] },
+  { name: 'Funkenglut', arten: ['glutdrache', 'funkendrache'] },
+  { name: 'Kriechwyvern', arten: ['wyvern', 'lindwurm'] },
+  { name: 'Sturmdrache', arten: ['himmelsdrache', 'gezeitendrache'] },
+  { name: 'Magmawurm', arten: ['glutdrache', 'lindwurm'] },
+  { name: 'Dampfdrache', arten: ['glutdrache', 'frostdrache'] },
+  { name: 'Polarlichtdrache', arten: ['funkendrache', 'himmelsdrache'] },
+];
+
+/**
+ * Ein Mischling trägt den Namen seiner Kreuzung, wenn die beiden Arten des Hybrids zusammen mindestens diesen Anteil
+ * haben (F1 und F2 je zur Hälfte; ein Tier mit drei Vierteln einer Art gilt als diese Art).
+ */
+export const HYBRID_MINDESTANTEIL = 0.75;
+
 /** Verwandtschaftsbaum (arten-und-hybride.md): Knoten → Elternknoten. */
 export const VERWANDTSCHAFTSBAUM: Readonly<Record<string, string | null>> = {
   'ur-drache': null,

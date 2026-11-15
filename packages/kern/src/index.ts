@@ -12,7 +12,7 @@ export {
   VERERBUNGS_PARAMETER, EXPRESSIONS_PARAMETER, type VererbungsParameter, type ExpressionsParameter,
 } from './daten/parameter.ts';
 export {
-  GRUNDARTEN, VERWANDTSCHAFTSBAUM, KREUZUNGSSTUFEN, ELEMENT_GEGENSATZ_WIRKUNG, RITUAL, type GrundartId, type Kreuzungsstufe,
+  GRUNDARTEN, HYBRIDE, HYBRID_MINDESTANTEIL, type HybridDef, VERWANDTSCHAFTSBAUM, KREUZUNGSSTUFEN, ELEMENT_GEGENSATZ_WIRKUNG, RITUAL, type GrundartId, type Kreuzungsstufe,
 } from './daten/verwandtschaft.ts';
 
 // ---- Datenmodell

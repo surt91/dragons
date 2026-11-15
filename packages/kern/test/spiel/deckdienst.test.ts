@@ -64,7 +64,7 @@ describe('Deckkatalog des Verbands (ab dem ersten Jahr)', () => {
         }
         for (const r of katalog) {
           // Sichtbar sind nur Aussehen und Zertifikate (dazu Art, Alter, Gebühr) – kein Genom.
-          expect(Object.keys(r).sort()).toEqual(['alterWochen', 'art', 'artId', 'artanteile', 'aussehen', 'bisWoche', 'gebuehr', 'genutzt', 'id', 'name', 'rufname', 'zertifikate']);
+          expect(Object.keys(r).sort()).toEqual(['alterWochen', 'art', 'artId', 'artanteile', 'aussehen', 'bisWoche', 'gebuehr', 'genutzt', 'id', 'mischung', 'name', 'rufname', 'zertifikate']);
           expect(r.artId).not.toBeNull();
           expect(r.art).toBe(ARTEN[r.artId!].name);
           gebuehren.push(r.gebuehr);

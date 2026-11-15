@@ -22,7 +22,7 @@ import { HALTER } from './daten/zucht.ts';
 import { mitPartner } from './deckdienst.ts';
 import { bindungsstufeDef, stimmungDef } from './drachenleben.ts';
 import {
-  WOCHEN_JE_JAHR, alterInWochen, artBezeichnung, auspraegung, aussehenVon, drache, festerWert, glanzAuspraegung,
+  WOCHEN_JE_JAHR, alterInWochen, artBezeichnung, artMischung, auspraegung, aussehenVon, drache, festerWert, glanzAuspraegung,
   istEigen, istZuchtreif, lebensabschnitt, lebensphase, phaenotypVon, planVon, symmetrieAuspraegung, unterbringung,
 } from './grundlagen.ts';
 import {
@@ -45,6 +45,16 @@ export interface BekannterGenotyp {
   /** 1 = sicher; bei Testverpaarungen ohne Gegenbeweis 1 − 0,5ⁿ. */
   readonly sicherheit: number;
   readonly grund: string;
+  /**
+   * Ausprägung in Worten (`phaenotypLabel`), z. B. „Stummelflügel“; durch Epistasie verdeckte Gene mit „verdeckt: …“
+   * (die Flügelform eines Lindwurms). `null` bei additiven Loci.
+   */
+  readonly auspraegung: string | null;
+}
+
+/** Ein bekannter Genotyp mit seiner Ausprägung im Tier (`verdeckt`, wenn ein anderes Gen ihn verbirgt). */
+function mitAuspraegung(genom: Genom, locus: LocusId, g: Omit<BekannterGenotyp, 'auspraegung'>): BekannterGenotyp {
+  return { ...g, auspraegung: phaenotypLabel(locus, g.allele, verdecktIm(genom, locus)) };
 }
 
 // ---------------------------------------------------------------- Werkzeuge im Gestüt
@@ -86,12 +96,12 @@ function genauigkeit(stand: Spielstand, geraet: GeraetId, d?: Pick<Drache, 'befu
 function direktBekannt(stand: Spielstand, d: Drache): Record<LocusId, BekannterGenotyp> {
   const ergebnis: Record<LocusId, BekannterGenotyp> = {};
   for (const z of d.zertifikate) {
-    if (z.typ === 'reinerbig') ergebnis[z.locus] = { allele: [z.allel, z.allel], quelle: 'zertifikat', sicherheit: 1, grund: 'Zertifikat des Züchters' };
+    if (z.typ === 'reinerbig') ergebnis[z.locus] = mitAuspraegung(d.genom, z.locus, { allele: [z.allel, z.allel], quelle: 'zertifikat', sicherheit: 1, grund: 'Zertifikat des Züchters' });
   }
   const jetzt = istEigen(d) ? stand.geraete : [];
   for (const g of bekannteGeraete(stand, d)) {
     const grund = jetzt.includes(g) ? GERAETE[g].name : `${GERAETE[g].name}, früherer Befund`;
-    for (const locus of GERAET_LOCI[g] ?? []) ergebnis[locus] = { allele: genotyp(d.genom, locus), quelle: 'geraet', sicherheit: 1, grund };
+    for (const locus of GERAET_LOCI[g] ?? []) ergebnis[locus] = mitAuspraegung(d.genom, locus, { allele: genotyp(d.genom, locus), quelle: 'geraet', sicherheit: 1, grund });
   }
   return ergebnis;
 }
@@ -116,8 +126,8 @@ export function zuchtnotizbuch(stand: Spielstand): Readonly<Record<string, Reado
   }
   const direkt = new Map(tiere.map((t) => [t.id, direktBekannt(stand, t)]));
   const ergebnis: Record<string, Record<LocusId, BekannterGenotyp>> = {};
-  const setze = (id: string, locus: LocusId, g: BekannterGenotyp) => {
-    (ergebnis[id] ??= {})[locus] = g;
+  const setze = (id: string, locus: LocusId, g: Omit<BekannterGenotyp, 'auspraegung'>) => {
+    (ergebnis[id] ??= {})[locus] = mitAuspraegung(stand.drachen[id]!.genom, locus, g);
   };
 
   for (const locus of NOTIZBUCH_LOCI) {
@@ -245,8 +255,10 @@ export interface SichtbareInfo {
   readonly zuchtreif: boolean;
   /** Weibchen in der Legepause: erste Woche, in der sie wieder legen kann; sonst `null`. */
   readonly legepauseBis: number | null;
-  /** Grobe Art bzw. Mischlingsgrad. */
+  /** Art, Hybrid oder „Mischling“ (`artBezeichnung`). */
   readonly art: string;
+  /** Mischung eines Mischlings oder Hybrids („Wyvern × Lindwurm“), `null` bei einer Art (`artMischung`). */
+  readonly mischung: string | null;
   readonly artanteile: Artanteile;
   readonly eltern: { readonly mutter: Verweis | null; readonly vater: Verweis | null };
   /** [Mutter der Mutter, Vater der Mutter, Mutter des Vaters, Vater des Vaters] */
@@ -377,6 +389,7 @@ export function sichtbareInfo(
     zuchtreif: istZuchtreif(d, stand.woche),
     legepauseBis,
     art: artBezeichnung(d.artanteile),
+    mischung: artMischung(d.artanteile),
     artanteile: d.artanteile,
     eltern: { mutter: verweis(d.mutter), vater: verweis(d.vater) },
     grosseltern: [verweis(m?.mutter ?? null), verweis(m?.vater ?? null), verweis(v?.mutter ?? null), verweis(v?.vater ?? null)],
@@ -440,7 +453,10 @@ export interface LocusPrognose {
   readonly name: string;
   /** Genotypen der Nachkommen; bei Z-Loci mit ♀ für hemizygote Töchter. */
   readonly genotypen: readonly { readonly genotyp: string; readonly anteil: number }[];
-  /** Ausprägungen (nur Mendel- und Element-Loci). */
+  /**
+   * Ausprägungen (nur Mendel-, Element- und Parameter-Loci); verdeckte Anlagen mit „verdeckt: …“, wenn das verdeckende
+   * Gen bei beiden Eltern bekannt ist (Flügelform bei flügellosen Kindern).
+   */
   readonly phaenotypen: readonly { readonly auspraegung: string; readonly anteil: number }[];
   /** Mindestens ein Elterngenotyp ist nur „wahrscheinlich“ erschlossen. */
   readonly unsicher: boolean;
@@ -479,7 +495,7 @@ export function prognose(stand0: Spielstand, mutterId: string, vaterId: string):
       unbekannteLoci.push(locus);
       continue;
     }
-    loci.push(locusPrognose(locus, gm, gv, zmutterW));
+    loci.push(locusPrognose(locus, gm, gv, zmutterW, verdecktAnteil(locus, bm, bv, zmutterW)));
   }
   for (const l of GEN_KATALOG.loci) if (!PROGNOSE_LOCI.includes(l.id) && !l.verdeckt) unbekannteLoci.push(l.id);
   return {
@@ -490,24 +506,43 @@ export function prognose(stand0: Spielstand, mutterId: string, vaterId: string):
   };
 }
 
-function locusPrognose(locus: LocusId, gm: BekannterGenotyp, gv: BekannterGenotyp, mutterZW: boolean): LocusPrognose {
-  const def = locusDef(locus);
-  const zLocus = def.chromosom === 'Z';
+/** Genotypen der Nachkommen an einem Locus mit ihrem Anteil (bei Z-Loci einer ZW-Mutter Töchter hemizygot). */
+function nachkommenGenotypen(locus: LocusId, gm: BekannterGenotyp, gv: BekannterGenotyp, mutterZW: boolean): { allele: AllelId[]; hemizygot: boolean; anteil: number }[] {
+  const zLocus = locusDef(locus).chromosom === 'Z';
   // Keimzellen der Mutter: bei Z-Loci einer ZW-Mutter Z oder W.
   const eizellen: [AllelId | 'W', number][] = zLocus && mutterZW
     ? [[gm.allele[0]!, 0.5], ['W', 0.5]]
     : [[gm.allele[0]!, 0.5], [gm.allele[1] ?? gm.allele[0]!, 0.5]];
   const samen: [AllelId, number][] = [[gv.allele[0]!, 0.5], [gv.allele[1] ?? gv.allele[0]!, 0.5]];
+  return eizellen.flatMap(([e, pe]) => samen.map(([s, ps]) => (
+    e === 'W' ? { allele: [s], hemizygot: true, anteil: pe * ps } : { allele: [e, s].sort(), hemizygot: false, anteil: pe * ps })));
+}
+
+/**
+ * Anteil der Nachkommen, bei denen ein Gen durch Epistasie verdeckt ist (Flügelform bei flügellosen Kindern), wenn das
+ * verdeckende Gen bei beiden Eltern bekannt ist; sonst `null`. Die Kopplung beider Gene bleibt unberücksichtigt.
+ */
+function verdecktAnteil(
+  locus: LocusId, bm: Readonly<Record<LocusId, BekannterGenotyp>>, bv: Readonly<Record<LocusId, BekannterGenotyp>>, mutterZW: boolean,
+): number | null {
+  const e = locusDef(locus).epistasie;
+  if (!e || !bm[e.locus] || !bv[e.locus]) return null;
+  return nachkommenGenotypen(e.locus, bm[e.locus]!, bv[e.locus]!, mutterZW)
+    .filter((k) => k.allele.every((a) => a === e.allel)).reduce((summe, k) => summe + k.anteil, 0);
+}
+
+function locusPrognose(locus: LocusId, gm: BekannterGenotyp, gv: BekannterGenotyp, mutterZW: boolean, verdeckt: number | null): LocusPrognose {
+  const def = locusDef(locus);
   const genotypen = new Map<string, number>();
   const phaenotypen = new Map<string, number>();
-  for (const [e, pe] of eizellen) {
-    for (const [s, ps] of samen) {
-      const allele = e === 'W' ? [s] : [e, s].sort();
-      const schluessel = e === 'W' ? `${s} ♀` : allele.join('/');
-      genotypen.set(schluessel, (genotypen.get(schluessel) ?? 0) + pe * ps);
-      const auspraegung = phaenotypLabel(locus, allele);
-      if (auspraegung) phaenotypen.set(auspraegung, (phaenotypen.get(auspraegung) ?? 0) + pe * ps);
-    }
+  const zaehle = (text: string | null, anteil: number) => {
+    if (text && anteil > 0) phaenotypen.set(text, (phaenotypen.get(text) ?? 0) + anteil);
+  };
+  for (const k of nachkommenGenotypen(locus, gm, gv, mutterZW)) {
+    const schluessel = k.hemizygot ? `${k.allele[0]} ♀` : k.allele.join('/');
+    genotypen.set(schluessel, (genotypen.get(schluessel) ?? 0) + k.anteil);
+    zaehle(phaenotypLabel(locus, k.allele), k.anteil * (1 - (verdeckt ?? 0)));
+    zaehle(phaenotypLabel(locus, k.allele, true), k.anteil * (verdeckt ?? 0));
   }
   const liste = (m: Map<string, number>) => [...m.entries()].map(([k, anteil]) => ({ k, anteil })).sort((a, b) => b.anteil - a.anteil);
   return {

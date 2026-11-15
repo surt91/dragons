@@ -33,7 +33,7 @@ describe('Händlerangebot', () => {
     expect(info.aussehen.bauplan).toBeDefined();
     expect(info).not.toHaveProperty('genom');
     expect(info).not.toHaveProperty('drache');
-    expect(Object.keys(info).sort()).toEqual(['alterWochen', 'art', 'aussehen', 'geschlecht', 'id', 'lebensphase', 'name', 'preis', 'quelle', 'zertifikate']);
+    expect(Object.keys(info).sort()).toEqual(['alterWochen', 'art', 'aussehen', 'geschlecht', 'id', 'lebensphase', 'mischung', 'name', 'preis', 'quelle', 'zertifikate']);
   });
 
   it('wird alle drei Wochen aufgefrischt', () => {

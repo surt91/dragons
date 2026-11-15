@@ -12,7 +12,7 @@ import { MARKT, RUF } from './daten/wirtschaft.ts';
 import { mitLebensbuch } from './drachenleben.ts';
 import { erzeugeWildDrache } from './erzeugung.ts';
 import {
-  artBezeichnung, auspraegung, aussehenVon, eigenerDrache, festerZufall, freieBoxen, hauptart, idNummer, kalender, lebensphase,
+  artBezeichnung, artMischung, auspraegung, aussehenVon, eigenerDrache, festerZufall, freieBoxen, hauptart, idNummer, kalender, lebensphase,
   gibZuwendungFrei, mitDrache, phaenotypVon, zufallsname, zufallsstrom,
 } from './grundlagen.ts';
 import { SELTENE_ARTEN, type SpielArt, VERBREITETE_ARTEN } from './daten/arten.ts';
@@ -128,6 +128,8 @@ export interface Angebotsinfo {
   readonly id: string;
   readonly name: string;
   readonly art: string;
+  /** Mischung eines Mischlings oder Hybrids („Wyvern × Lindwurm“), `null` bei einer Art (`artMischung`). */
+  readonly mischung: string | null;
   readonly geschlecht: Drache['geschlecht'];
   readonly alterWochen: number;
   readonly lebensphase: Lebensphase;
@@ -142,7 +144,7 @@ export function angebotsInfo(stand: Spielstand, angebotId: string): Angebotsinfo
   if (!a) throw new Spielfehler('unbekanntesAngebot', `Angebot ${angebotId} gibt es nicht (mehr).`);
   const d = a.drache;
   return {
-    id: a.id, name: d.name, art: artBezeichnung(d.artanteile), geschlecht: d.geschlecht,
+    id: a.id, name: d.name, art: artBezeichnung(d.artanteile), mischung: artMischung(d.artanteile), geschlecht: d.geschlecht,
     alterWochen: stand.woche - d.geschluepft, lebensphase: lebensphase(d, stand.woche),
     aussehen: aussehenVon(d, stand.woche), zertifikate: d.zertifikate, preis: a.preis, quelle: a.quelle,
   };

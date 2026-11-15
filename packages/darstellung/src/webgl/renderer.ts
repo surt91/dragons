@@ -178,8 +178,8 @@ export class DrachenRenderer {
     // geschlossene Augen nur zu den Köpfen des Pakets (deckungsgleich mit ihnen)
     const paket = KOPF_NAMEN.filter((n) => !quellen[n]);
     const zu = await Promise.all(paket.map(async (n) => [n, await bildLaden(KOPF_ZU[n])] as const));
-    const kiefer = await Promise.all(paket.flatMap((n) => (Object.keys(KIEFER_BILDER[n]) as (keyof KieferBilder)[])
-      .map(async (b) => [`${n}/${b}`, await bildLaden(KIEFER_BILDER[n][b])] as const)));
+    const kiefer = await Promise.all(paket.flatMap((n) => (Object.entries(KIEFER_BILDER[n]) as [keyof KieferBilder, string | undefined][])
+      .flatMap(([b, url]) => (url ? [(async () => [`${n}/${b}`, await bildLaden(url)] as const)()] : []))));
     return new DrachenRenderer(canvas, gl, new Map(bilder), new Map(zu), new Map(kiefer));
   }
 
@@ -374,9 +374,11 @@ export class DrachenRenderer {
       const teil = this.kiefer.get(`${kopf}/${quelle.bild}${m.zahnlos ? '-zahnlos' : ''}`);
       return teil ? { teil, zu: false, maske: undefined, kanal: [0, 0, 0] } : null;
     }
+    // Retuschiertes Bild des Stücks (Unterkiefer ohne Barthaar), wo der Kopf eines hat; es enthält kein Auge
+    const retusche = kopf && quelle && 'retusche' in quelle && quelle.retusche ? this.kiefer.get(`${kopf}/${quelle.retusche}`) : undefined;
     // Schlaf: eigener Kopf mit geschlossenem Auge statt des Lids als Auflage
-    const zu = kopf && m.auge?.zu ? this.kopfZu.get(kopf) : undefined;
-    const teil = zu ?? (m.textur ? this.teile.get(m.textur) : undefined);
+    const zu = !retusche && kopf && m.auge?.zu ? this.kopfZu.get(kopf) : undefined;
+    const teil = retusche ?? zu ?? (m.textur ? this.teile.get(m.textur) : undefined);
     const kanal = quelle && 'kanal' in quelle ? quelle.kanal : undefined;
     const maske = kopf && kanal ? this.kiefer.get(`${kopf}/teilung`) : undefined;
     if (kanal && !maske) return m.stueck === 'oberkopf' ? { teil, zu: !!zu, maske: undefined, kanal: [0, 0, 0] } : null;

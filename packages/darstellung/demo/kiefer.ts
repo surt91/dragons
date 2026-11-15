@@ -3,7 +3,7 @@
  * - `?nur=plan` – Renderer (Zeichenplan mit `kieferWinkel`): Kopf ganz, in Stücken geschlossen, 12°, 25°; alle Referenzarten
  * - `?nur=ruhe` – Gliederfigur: Abweichung des geteilten Kopfes in Ruhe vom ganzen Kopfbild (Messwert in `data-abweichung`)
  * - `?nur=winkel` – Gliederfigur, Kopf nah: zu, 10°, größter Winkel, Auge zu; dazu Raumgröße (1,75 px je Einheit);
- *   `&nah=2&arten=wyvern,lindwurm` – nur 10° und größter Winkel, doppelt so groß
+ *   `&nah=2&arten=wyvern,lindwurm` – nur 10° und größter Winkel, doppelt so groß (`&tief=0.8`: Ausschnitt tiefer)
  * - `?nur=ablaeufe&art=glutdrache` – Bildfolgen Fressen, Gähnen, Feuerspucken (`&bilder=8`)
  * - `?nur=faelle` – Mischlinge, Jungtiere, extreme Gene: Feuerspucken und Gähnen
  * - `?nur=diff&art=wyvern` – ganzes Kopfbild, geteilt zusammengesetzt, Abweichung × 8
@@ -225,8 +225,11 @@ function winkelBogen(r: DrachenRenderer): void {
     const p = (w: number, zu = false): Stellung => ({ ...ruheStellung(f.glieder), kiefer: w, augenZu: zu ? 1 : 0 });
     const B = 340 * nah, H = 260 * nah;
     if (nah > 1) {
-      feld(b, `${art}: 10°`, figurBild(f, p(grad(10)), B, H, m));
-      feld(b, `${art}: ${Math.round((max * 180) / Math.PI)}°`, figurBild(f, p(max), B, H, m));
+      // `&tief=0.8`: Bildmitte tiefer (Anteil der Kopfbildhöhe), damit Kinn und Hinterkante ganz zu sehen sind
+      const tb = f.bilder[f.glieder.kopf]!, tief = Number(param.get('tief') ?? 0.6);
+      const mitte = auf(f.rasterZuWelt, [tb.x + tb.bild.width * 0.55, tb.y + tb.bild.height * tief]);
+      feld(b, `${art}: 10°`, figurBild(f, p(grad(10)), B, H, m, mitte));
+      feld(b, `${art}: ${Math.round((max * 180) / Math.PI)}°`, figurBild(f, p(max), B, H, m, mitte));
       continue;
     }
     feld(b, `${art}: zu`, figurBild(f, p(0), B, H, m));

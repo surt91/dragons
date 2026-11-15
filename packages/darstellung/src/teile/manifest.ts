@@ -224,6 +224,8 @@ export interface KieferMeta {
   winkel: number;
   /** Beim Öffnen eine Falte an der Hinterkante zeichnen (kein gemalter Wangenpanzer deckt dort die Naht). */
   falte: boolean;
+  /** Der Unterkiefer hat ein eigenes Bild `<kopf>-kiefer.png` (Barthaar über ihm wegretuschiert, es bleibt am Oberkopf). */
+  eigenesBild: boolean;
 }
 
 export const KIEFER: Readonly<Record<KopfName, KieferMeta>> = KIEFER_DATEN satisfies Record<KopfName, KieferMeta>;
@@ -236,6 +238,8 @@ export interface KieferBilder {
   /** Fassung ohne Zähne (Zahnfleisch) für Tiere ohne Zähne. */
   'maul-oben-zahnlos': string;
   'maul-unten-zahnlos': string;
+  /** Eigenes Bild des Unterkiefers, wo `KieferMeta.eigenesBild` es verlangt. */
+  kiefer?: string;
 }
 export const KIEFER_BILDER: Readonly<Record<KopfName, KieferBilder>> = Object.fromEntries(KOPF_NAMEN.map((n) => {
   const url = (zusatz: string): string => {
@@ -246,6 +250,7 @@ export const KIEFER_BILDER: Readonly<Record<KopfName, KieferBilder>> = Object.fr
   return [n, {
     teilung: url('teilung'), 'maul-oben': url('maul-oben'), 'maul-unten': url('maul-unten'),
     'maul-oben-zahnlos': url('maul-oben-zahnlos'), 'maul-unten-zahnlos': url('maul-unten-zahnlos'),
+    ...(KIEFER[n].eigenesBild ? { kiefer: url('kiefer') } : {}),
   }];
 })) as Record<KopfName, KieferBilder>;
 

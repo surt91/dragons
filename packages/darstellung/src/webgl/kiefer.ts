@@ -20,8 +20,11 @@ export const SCHLEIMHAUT: Rampe = [[0.22, 0.07, 0.06], [0.74, 0.38, 0.35], [0.95
 export interface StueckArt {
   /** Name des Zeichenbefehls; der Oberkopf heißt wie der ganze Kopf. */
   befehl: string;
-  /** Kanal der Teilungsmaske (geschnitten aus dem Kopfbild) oder ein eigenes Bild (Maulinneres). */
-  quelle: { kanal: readonly [number, number, number] } | { bild: 'maul-oben' | 'maul-unten' };
+  /**
+   * Kanal der Teilungsmaske (geschnitten aus dem Kopfbild; mit `retusche` aus diesem Bild, wo der Kopf es hat) oder ein
+   * eigenes Bild (Maulinneres).
+   */
+  quelle: { kanal: readonly [number, number, number]; retusche?: 'kiefer' } | { bild: 'maul-oben' | 'maul-unten' };
   /** Glied, mit dem das Stück dreht. */
   haengtAm: 'oberkopf' | 'unterkiefer';
   /** Ragt beim Öffnen über den Umriss des geschlossenen Kopfes hinaus (zählt für die Grenzen). */
@@ -35,7 +38,7 @@ export const STUECKE: Readonly<Record<KopfStueck, StueckArt>> = {
   'maul-oben': { befehl: 'kopf-maul-oben', quelle: { bild: 'maul-oben' }, haengtAm: 'oberkopf', ueberUmriss: false, nurOffen: true },
   'maul-unten': { befehl: 'kopf-maul-unten', quelle: { bild: 'maul-unten' }, haengtAm: 'unterkiefer', ueberUmriss: false, nurOffen: true },
   kehle: { befehl: 'kopf-kehle', quelle: { kanal: [0, 0, 1] }, haengtAm: 'oberkopf', ueberUmriss: false, nurOffen: false },
-  unterkiefer: { befehl: 'kopf-kiefer', quelle: { kanal: [0, 1, 0] }, haengtAm: 'unterkiefer', ueberUmriss: true, nurOffen: false },
+  unterkiefer: { befehl: 'kopf-kiefer', quelle: { kanal: [0, 1, 0], retusche: 'kiefer' }, haengtAm: 'unterkiefer', ueberUmriss: true, nurOffen: false },
   oberkopf: { befehl: 'kopf', quelle: { kanal: [1, 0, 0] }, haengtAm: 'oberkopf', ueberUmriss: false, nurOffen: false },
 };
 /** Zeichenfolge der Stücke (hinten → vorn). */

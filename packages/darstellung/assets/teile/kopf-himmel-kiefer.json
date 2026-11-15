@@ -1,0 +1,12 @@
+{
+ "teil": "kopf-himmel-kiefer",
+ "vorlage": "packages/darstellung/assets/teile/kopf-himmel.png",
+ "werkzeug": "werkzeuge/teile/kiefer_teilen.py",
+ "auftrag": "werkzeuge/teile/kiefer.json",
+ "zweck": "Unterkiefer ohne die Striche über ihm (Barthaar), Haut aus `ersatz` daneben kopiert; nur um den Kiefer",
+ "striche": [
+  {
+   "ersatz": [-28, 0]
+  }
+ ]
+}

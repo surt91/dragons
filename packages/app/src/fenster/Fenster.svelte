@@ -6,12 +6,13 @@
   - buch: aufgeschlagenes Buch mit Leineneinband (Steckbrief, Zuchtbuch, Handbuch, Notizbuch, Kataloge)
   Mit `portraet` wird es ein Dialog: links das Porträt der Figur, rechts Text und Antworten. Titel stehen in
   Kapitälchen, außer sie enthalten „ß“. Scrollt der Inhalt, zeigt der Körper das an: kräftigere Bildlaufleiste und
-  „weiter unten ▾“; die Sicht endet über einer ganzen Zeile, im Buch je Seite (schnittkante.ts).
+  „weiter unten ▾“; die Sicht endet über einer ganzen Zeile, im Buch je Seite, mit `schnitt="spalten"` je markierter
+  Spalte (`data-schnittspalte`, schnittkante.ts).
 -->
 <script lang="ts">
   import type { Snippet } from 'svelte';
   import { kapKlasse } from '../lib/komponenten/kapitaelchen.ts';
-  import { type Schnittart, type Schnittzustand, schnittBeobachten } from '../lib/komponenten/schnittkante.ts';
+  import { ABDECKEN, SCHNITT_LEER, type Schnittart, type Schnittzustand, schnittBeobachten } from '../lib/komponenten/schnittkante.ts';
 
   type Fensterart = 'blatt' | 'pergament' | 'buch';
   /** Wie der Körper je Fensterart schneidet: Das Buch hat zwei Seiten (schnittkante.ts) */
@@ -24,6 +25,8 @@
     titel: string;
     untertitel?: string;
     breite?: 'schmal' | 'mittel' | 'breit' | 'voll';
+    /** Anders schneiden als die Fensterart: `spalten`, wenn der Inhalt Spalten nebeneinander hat (`data-schnittspalte`) */
+    schnitt?: Schnittart;
     portraet?: Snippet;
     /** Gedruckter Briefkopf über dem Titel (amtliches Briefpapier). */
     briefkopf?: Snippet;
@@ -32,14 +35,14 @@
     onschliessen: () => void;
   }
 
-  let { art = 'blatt', klasse = '', titel, untertitel, breite = 'mittel', portraet, briefkopf, fuss, children, onschliessen }: Props = $props();
+  let { art = 'blatt', klasse = '', titel, untertitel, breite = 'mittel', schnitt: schnittWahl, portraet, briefkopf, fuss, children, onschliessen }: Props = $props();
   const id = `fenster-${Math.random().toString(36).slice(2, 9)}`;
 
   // Scrollzustand des Körpers: Läuft der Inhalt unten weiter, endet die Sicht über einer ganzen Zeile (im Buch je
-  // Seite unter einer Abdeckung), darunter steht „weiter unten ▾“ (schnittkante.ts)
-  const schnitt = $derived(SCHNITT[art]);
+  // Spalte unter einer Abdeckung), darunter steht „weiter unten ▾“ (schnittkante.ts)
+  const schnitt = $derived(schnittWahl ?? SCHNITT[art]);
   let koerper = $state<HTMLElement | null>(null);
-  let zustand = $state<Schnittzustand>({ ueberlauf: false, rest: 0, abdeckung: [0, 0], mehrOben: false, mehrUnten: false });
+  let zustand = $state<Schnittzustand>(SCHNITT_LEER);
   $effect(() => {
     const k = koerper;
     if (!k) return;
@@ -57,10 +60,11 @@
   <div class="fenster-koerper" class:mit-portraet={portraet !== undefined} class:mehr-oben={zustand.mehrOben} class:mehr-unten={zustand.mehrUnten} style:margin-bottom={zustand.rest ? `${zustand.rest}px` : undefined} data-schnitt={schnitt} bind:this={koerper}>
     {#if portraet}<aside class="portraet-spalte">{@render portraet()}</aside>{/if}
     <div class="fenster-inhalt" data-fensterinhalt>{@render children()}</div>
-    {#if schnitt === 'buch'}
+    {#if ABDECKEN[schnitt]}
       <div class="schnitt-abdeckung" aria-hidden="true" data-schnittabdeckung>
-        <span style:height="{zustand.abdeckung[0]}px" data-seite="links"></span>
-        <span style:height="{zustand.abdeckung[1]}px" data-seite="rechts"></span>
+        {#each zustand.abdeckung as d, i (i)}
+          <span style:left="{d.links}px" style:width="{d.breite}px" style:height="{d.hoehe}px"></span>
+        {/each}
       </div>
     {/if}
   </div>

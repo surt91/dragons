@@ -5,11 +5,11 @@
 -->
 <script lang="ts">
   import type { Snippet } from 'svelte';
-  import { type Schnittzustand, schnittBeobachten } from './schnittkante.ts';
+  import { SCHNITT_LEER, type Schnittzustand, schnittBeobachten } from './schnittkante.ts';
 
   let { name, children }: { name: string; children: Snippet } = $props();
   let fluss = $state<HTMLElement | null>(null);
-  let zustand = $state<Schnittzustand>({ ueberlauf: false, rest: 0, abdeckung: [0, 0], mehrOben: false, mehrUnten: false });
+  let zustand = $state<Schnittzustand>(SCHNITT_LEER);
   $effect(() => {
     const f = fluss;
     if (!f) return;

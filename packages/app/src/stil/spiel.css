@@ -1011,9 +1011,10 @@ button.schild {
   padding: 0.7rem 0.65rem 0.6rem;
   scrollbar-gutter: stable both-edges;
 }
-/* Abdeckung je Seite (schnittkante.ts): Seitenpapier über dem Rest unter der Schnittkante der Seite, unten an der Sicht
-   angeheftet und über den Bildern im Inhalt (Drachenbilder bis z-index 2); fängt auch die Zeiger ab, damit nichts
-   Verdecktes angeklickt wird. Der Falz (::after, gleiche Ebene, später im Baum) liegt darüber. */
+/* Abdeckung je Seite bzw. Spalte (schnittkante.ts, Lage und Höhe aus Fenster.svelte): Papier über dem Rest unter der
+   Schnittkante der Spalte, unten an der Sicht angeheftet und über den Bildern im Inhalt (Drachenbilder bis z-index 2);
+   fängt auch die Zeiger ab, damit nichts Verdecktes angeklickt wird. Im Buch liegt der Falz (::after, gleiche Ebene,
+   später im Baum) darüber. Steht unter dem Fensterkörper beider Arten (Innenabstand unten 0.6rem, seitlich 0.65rem). */
 .schnitt-abdeckung {
   position: sticky;
   z-index: 4;
@@ -1024,11 +1025,11 @@ button.schild {
 .schnitt-abdeckung > span {
   position: absolute;
   bottom: 0;
-  width: 50%;
   background: var(--papier-hell) var(--koernung);
 }
-.schnitt-abdeckung > span + span {
-  right: 0;
+/* Blatt: Grundton des Geschäftspapiers ohne Körnung (das Blatt selbst ist glatt) */
+.fenster.blatt .schnitt-abdeckung > span {
+  background: var(--papier);
 }
 /* Inhalt in zwei Spalten, jede auf ihrer Seite */
 .fenster.buch .fenster-inhalt {

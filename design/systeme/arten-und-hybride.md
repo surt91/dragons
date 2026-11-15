@@ -85,6 +85,8 @@ Das Ritual kommt mit dem Alchemisten nach 1.0; im Langzeit-Slice ist es gesperrt
 | Glutdrache × Frostdrache | Dampfdrache | nur per Ritual, instabil, extrem selten |
 | Funkendrache × Himmelsdrache | Polarlichtdrache | nur per Ritual; Schau-Juwel mit Schillern |
 
+Im Spiel tragen Mischlinge diesen Namen, wenn die beiden Arten des Hybrids zusammen den größten Teil ihrer Abstammung ausmachen (`HYBRIDE`, `HYBRID_MINDESTANTEIL` in `packages/kern/src/daten/verwandtschaft.ts`). Alle übrigen heißen „Mischling“; woraus sie bestehen, steht getrennt daneben („Funkendrache × Wyvern“).
+
 ## Von der Kreuzung zur Rasse
 
 1. **F1** – einheitlich, oft vital (Heterosis), aber genetisch gemischt.

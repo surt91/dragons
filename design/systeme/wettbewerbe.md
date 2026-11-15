@@ -137,7 +137,7 @@ Entschieden in [ADR 0011](../entscheidungen/0011-zucht-mit-ertrag.md). Der Rasse
 ### Rennen
 
 - Streckenprofile: Sprint, Langstrecke, Bergpass (viele Kurven), Thermikstrecke, Unwetter. Je Festtag wechselt das Profil.
-- Varianten: Flugrennen, Bodenrennen (Lindwürmer), Schwimmrennen (Gezeitendrachen).
+- Varianten: Flugrennen, Bodenrennen (Lindwürmer, seit ADR 0017 als eigene Rennklasse), Schwimmrennen (Gezeitendrachen, später).
 - Basiswert aus Geschwindigkeit, Wendigkeit, Ausdauer und Masse, gewichtet nach Streckenprofil.
 - **Minispiel**: Steuerung durch den Parcours, Energiemanagement (Sprinten kostet Ausdauer), Thermik und Windschatten nutzen. Die Attribute bestimmen Höchsttempo, Kurvenradius und Energievorrat.
 - **Animation**: Der eigene Drache und der Schrittmacher fliegen sichtbar. Beim Sprinten und Steigen schlagen sie kräftig mit den Flügeln, beim Reisetempo ruhiger, in der Thermik gleiten sie. Himmelsdrachen bewegen sich mit einer Körperwelle, Lindwürmer im Bodenrennen schlängelnd.
@@ -148,6 +148,11 @@ Entschieden in [ADR 0011](../entscheidungen/0011-zucht-mit-ertrag.md). Der Rasse
   - Dorfrennen haben gemischte Felder, in denen auch Funkendrachen aufs Podest kommen, besonders auf dem Bergpass. Regionalrennen gehören den Rennzüchtern.
   - Klassen nach Bauplan entstehen später als eigene Varianten (Flugrennen, Bodenrennen für Lindwürmer, Schwimmrennen für Gezeitendrachen), sobald es Arten gibt, die nicht fliegen. Im Vertical Slice fliegen alle drei Arten.
   - Neu prüfen, wenn Spieltests zeigen, dass Züchter mit langsamen Arten das Rennen ganz meiden.
+- **Bodenrennen (entschieden 2026-11-15, [ADR 0017](../entscheidungen/0017-lindwurm-als-vierte-art.md#nachtrag-2026-11-15-das-bodenrennen)):** Je Festtag und Liga gibt es ein Flugrennen und ein Bodenrennen auf derselben Strecke, nach dem Muster der Artklassen. Wer fliegt, startet im Flugrennen; wer nicht fliegt (Lindwurm, Kriechwyvern), im Bodenrennen. Das entscheidet das Aussehen, nicht die Art.
+  - Am Boden zählen Kraft, Ausdauer und Panzer; es gibt keinen Flugabzug. Die Gewichte stehen in `RENNKLASSEN` (`packages/kern/src/spiel/daten/wettbewerb.ts`).
+  - Die Felder bestehen aus Lindwürmern, ihre Stärke folgt aus der Liga wie im Flugrennen.
+  - Das Bodenrennen zählt wie das Rennen der Liga: Preisgeld, Pokale, Meistertitel, Ruf. In der Jahreswertung zählt je Festtag der bessere Platz aus beiden Rennklassen.
+  - Je Rennklasse gibt es eigene Techniken.
 
 ### Zielschießen
 
@@ -199,7 +204,7 @@ Entschieden in [ADR 0013](../entscheidungen/0013-zeit-im-fluss-saisonkalender-un
 
 ### Jahreswertung der Gestüte
 
-- Je Liga und Disziplin sammeln das eigene Gestüt und die acht Rivalen-Gestüte Punkte: 5 / 3 / 2 / 1 für Platz 1–4.
+- Je Liga und Disziplin sammeln das eigene Gestüt und die acht Rivalen-Gestüte Punkte: 5 / 3 / 2 / 1 für Platz 1–4. Gibt es an einem Festtag mehrere Klassen (Artklassen, Flug- und Bodenrennen), zählt je Gestüt der beste Platz.
 - In Woche 24 ehrt der Verband die besten Gestüte mit Brief, Ruf und Preisgeld. Die Höhe von Ruf und Preisgeld ist noch offen.
 
 ### Preisgeld, Startgebühren, Titel

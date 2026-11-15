@@ -1,6 +1,6 @@
 # 0017 – Der Lindwurm als vierte Art
 
-- Status: vorgeschlagen (Punkt 6 „Rennen“ wartet auf die Entscheidung des Auftraggebers; Annahmen sind markiert)
+- Status: angenommen (Rennen: Variante A vom Auftraggeber am 2026-11-15 gewählt; die markierten Annahmen hat er nicht beanstandet, sie bleiben zur Beobachtung)
 - Datum: 2026-11-15
 - Ergänzt: [ADR 0011](0011-zucht-mit-ertrag.md) (Idealstandard, Liga-Leiter), [ADR 0012](0012-jedes-ei-erzaehlt.md) (Händler, Deckkatalog, Geräte am Ei)
 - Betrifft: [Arten und Hybride](../systeme/arten-und-hybride.md), [Genetik](../systeme/genetik.md), [Wettbewerbe](../systeme/wettbewerbe.md), [Roadmap](../roadmap.md) Phase 5 „4 Arten“
@@ -37,7 +37,7 @@ Der Lindwurm kann nicht fliegen. Heute läuft er jedes Rennen mit dem Abzug für
    - Halter haben Vorlieben nach Disziplin, nicht nach Art. Dort ist nichts zu tun.
    - Habitate kommen laut [Wirtschaft](../systeme/wirtschaft-und-progression.md) nach 1.0. Der Felsengrund bleibt bis dahin offen.
 5. **Werte** kommen aus den vorhandenen Daten: Potenziale aus dem Gen-Cluster (kräftig, gepanzert, ausdauernd im Leben, wenig wendig), Gelege mit einem Ei (ADR 0007), lange Lebensdauer, Größe aus Leibform und Masse-Gen, Grundpreis, Eiform. Die NPC-Rennwerte sind an erzeugten Wildtieren gemessen. Einen Futterbedarf je Art gibt es für keine Art; das bleibt offen.
-6. **Rennen: offen.** Varianten und Empfehlung unten.
+6. **Rennen: Bodenrennen als eigene Rennklasse** (Variante A, Nachtrag unten).
 
 ### Rennen: Varianten zur Entscheidung
 
@@ -52,7 +52,20 @@ Das Konzept sagt zweierlei: Rennen bleiben offen für alle Arten (Entscheidung 2
 | Jahreswertung | bester Platz aus beiden Klassen, wie bei den Artklassen | unverändert | eine Wertung mehr oder bester Platz aus beiden |
 | Aufwand App | wenig: Klasse am Anschlagbrett wie bei der Schau | Minispiel braucht eine Bodenstrecke | Minispiel und Anschlagbrett |
 
-**Empfehlung: A.** Sie folgt dem Wortlaut des Konzepts („Klassen nach Bauplan“), nutzt den vorhandenen Weg der Artklassen und lässt die Kennzahlen der alten Arten unberührt. Der Lindwurm schützt sich damit nicht vor schnellen Arten, er fliegt nur nicht. Für die Rennwerte im Bodenrennen genügt zunächst dieselbe Formel ohne Flugabzug. Wer später eine echte Bodenstrecke will, kann B dazunehmen.
+**Empfehlung: A.** Gewählt am 2026-11-15. Sie folgt dem Wortlaut des Konzepts („Klassen nach Bauplan“), nutzt den vorhandenen Weg der Artklassen und lässt die Kennzahlen der alten Arten unberührt. Der Lindwurm schützt sich damit nicht vor schnellen Arten, er fliegt nur nicht. Für die Rennwerte im Bodenrennen genügt zunächst dieselbe Formel ohne Flugabzug. Wer später eine echte Bodenstrecke will, kann B dazunehmen.
+
+### Nachtrag 2026-11-15: das Bodenrennen
+
+Der Auftraggeber hat Variante A gewählt. Umsetzung im Kern:
+
+- **Rennklasse als Daten.** `RENNKLASSEN` (`spiel/daten/wettbewerb.ts`) beschreibt Flug- und Bodenrennen: wer startet, Gewichte je Strecke, Masse-Schwelle, ob Rivalen ihre Lieblingsart schicken. Jede Veranstaltung trägt ihre Klasse im Feld `rennklasse`; die ID bekommt nur einen eindeutigen Zusatz. Das Flugrennen behält seine bisherige ID.
+- **Wer wo startet, folgt aus dem Aussehen.** Ein Drache, der fliegt, startet im Flugrennen, alle anderen im Bodenrennen. So läuft ein Kriechwyvern am Boden, und ein Lindwurm-Nachkomme mit zurückgekehrten Flügeln fliegt.
+- **Am Boden zählen Kraft, Ausdauer und Panzer.** Kraft schiebt den Leib, Ausdauer trägt über die Langstrecke, der Panzer schützt im Geröll des Bergpasses. Schwere Leiber bremsen erst spät, einen Flugabzug gibt es nicht.
+- **Die Felder bestehen aus Lindwürmern.** Ihre Stärke folgt wie im Flugrennen aus den Rennwerten der Art und dem Niveau der Liga.
+- **Das Bodenrennen zählt wie das Rennen der Liga:** gleiches Preisgeld, gleiche Pokale und Meistertitel, gleiche Ruf-Regeln.
+- **Keine eigene Wertungstabelle.** In der Jahreswertung zählt je Festtag der beste Platz eines Gestüts aus beiden Rennklassen, wie bei den Artklassen der Schau. Eine eigene Tabelle hätte die Jahreswertung um drei Wertungen und drei Ehrungen je Jahr aufgebläht.
+- **Techniken je Rennklasse.** Blitzstart, Thermikflug und Steilkurve gelten im Flugrennen. Für das Bodenrennen gibt es Schnellstoß, Gleichschritt und Geröllgang. Wer nicht in der Rennklasse startet, lernt ihre Techniken nicht.
+- **Folge für die alten Arten:** Ihre Flugrennen und deren NPC-Felder bleiben gleich. In der Jahreswertung „Rennen“ sammeln die Rivalen aber zusätzlich im Bodenrennen Punkte.
 
 ## Erwogene Alternativen
 
@@ -63,9 +76,9 @@ Das Konzept sagt zweierlei: Rennen bleiben offen für alle Arten (Entscheidung 2
 ## Konsequenzen
 
 - Positiv: Eine neue Art ist eine Zeile in `SPIEL_ARTEN` und ein Eintrag in jeder Tabelle, die der Compiler verlangt.
-- Positiv: Bis Ruf 25 läuft jedes Spiel wie vorher. Danach unterscheiden sich die Spiele nur durch die zusätzlichen Angebote.
+- Positiv: Händler, Deckkatalog und Flugrennen der alten Arten bleiben für denselben Seed gleich. Die Spiele weichen trotzdem früh voneinander ab, weil Artklasse und Bodenrennen die Jahreswertung der Rivalen ändern und ab Ruf 25 die zusätzlichen Angebote die Nummern späterer Tiere verschieben.
 - Die Artklassen stehen in der Reihenfolge von `SPIEL_ARTEN` (Glutdrache zuerst, bisher Funkendrache). Das betrifft nur die Anzeige.
 - In der Jahreswertung zählt an Artklassen-Festtagen der beste Platz eines Rivalen aus vier statt drei Artklassen. Die Rivalen sammeln dort etwas mehr Punkte.
 - Die Langzeit-Probe zeigt danach keine gerichtete Verschiebung bei den alten Arten, nur Streuung zwischen den Läufen; beim Preisgeld der bindungsorientierten Profile 4–5 % weniger, im Rauschen von sechs Seeds ([balancing.md](../balancing.md#lindwurm-als-vierte-art-2026-11-15-zwischenstand)).
-- Die App zeigt den Lindwurm schon dort, wo sie über `SLICE_ARTEN` geht (Standardtafel, Farbschlag, Deckkatalog). Händlerhof, Anschlagbrett und Erklärungen brauchen den zweiten Schritt.
-- Ein Lindwurm-Gestüt hat ohne Entscheidung zu Punkt 6 im Rennen keine Chance.
+- Die App zeigt den Lindwurm seit ihrem eigenen Schritt (Standardtafel, Händler, Deckkatalog, Artklasse, verdeckte Flügel). Für das Bodenrennen braucht sie Plakat, Minispiel am Boden und Ergebnis.
+- Neu im Spiel ist der Name eines Hybrids: Tiere aus einer benannten Kreuzung heißen nicht mehr „Mischling“, sondern zum Beispiel „Kriechwyvern“ (`HYBRIDE`).

@@ -12,9 +12,10 @@ Ein Rechner im Heimnetz des Auftraggebers dient zwei Zwecken: Er erzeugt alle Bi
 Der Server ist **nicht immer eingeschaltet**. Vor der ersten Nutzung in einer Sitzung prüfen:
 
 ```bash
-python3 -I werkzeuge/comfyui/comfy.py status          # Bildserver
-werkzeuge/entfernt.sh -- true                         # SSH und Rechnen
+werkzeuge/server-status.sh
 ```
+
+Es meldet SSH (Rechnen) und Bildserver getrennt, dazu die Last; Rückgabe 0 heißt beides erreichbar.
 
 Antwortet er nicht:
 

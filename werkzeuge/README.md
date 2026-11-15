@@ -2,6 +2,10 @@
 
 Regeln: [`CLAUDE.md`](CLAUDE.md). Jeder Unterordner hat eine eigene README mit seinem Verfahren.
 
+## Ist der Server an? (`server-status.sh`)
+
+`werkzeuge/server-status.sh` prüft SSH und Bildserver in einem Aufruf und nennt die Last. Rückgabe 0: beides erreichbar. Der Server ist nicht immer eingeschaltet; antwortet er nicht, den Auftraggeber bitten, ihn einzuschalten.
+
 ## Rechnen auf dem Server (`entfernt.sh`)
 
 Für rechenintensive Läufe, vor allem die Langzeit-Probe des Kerns mit vielen Seeds. Die normale Testsuite läuft lokal schneller, als das Kopieren dauert.

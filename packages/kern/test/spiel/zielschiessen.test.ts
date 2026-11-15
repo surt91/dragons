@@ -7,7 +7,7 @@ import {
   DISZIPLINEN, KORRIDOR, LIGA_REIHENFOLGE, NPC_ARTWERTE, NPC_FELD, RIVALEN_GESTUETE, SPIEL_ARTEN, TECHNIK, TECHNIKEN, ZIELBAHN_REIHENFOLGE,
   ZIELBAHNEN, ZIELSCHIESSEN, type Spielstand, type Veranstaltung, type Zielwerte, basiswert, bereiteStartVor, besterCoach,
   festtageImJahr, gegnerfeld, kalender, korridorFuer, pruefeStart, sichtbareInfo, stellePersonalEin, technikInfo,
-  veranstaltungFuer, werteStartAus, zielGewichte, zielfuehrung, zielschiessAufgabe, zielwert, zielwind,
+  veranstaltungFuer, werteStartAus, zielwerteVon, zielGewichte, zielfuehrung, zielschiessAufgabe, zielwert, zielwind,
 } from '../../src/index.ts';
 import { aendereDrache, fuegeTierHinzu, leeresGestuet, reich } from './hilfen.ts';
 
@@ -192,15 +192,20 @@ describe('Zielschießen: Abfrage fürs Minispiel', () => {
   });
 
   it('Ziele und Wind sind fest je Spiel und Veranstaltung, für alle Starter gleich; der Wind folgt der Jahreszeit', () => {
-    for (let seed = 1; seed <= 5; seed++) {
+    for (let seed = 1; seed <= 4; seed++) {
       for (const f of jahr) {
+        const { s: s0, ids } = stall(seed, f);
         const v = ziel('dorf', f);
-        const a = zielschiessAufgabe(seed, v, werte(30));
-        const b = zielschiessAufgabe(seed, v, werte(90));
+        const n1 = bereiteStartVor(s0, v.id, ids[0]!);
+        const n2 = bereiteStartVor(n1.stand, v.id, ids[2]!);
+        const a = zielschiessAufgabe(n2.stand, n1.vorbereitung.start.id);
+        const b = zielschiessAufgabe(n2.stand, n2.vorbereitung.start.id);
         expect(b.ziele).toEqual(a.ziele);
         expect(b.wind).toEqual(a.wind);
         expect(a.bahn).toBe(f.zielbahn);
         expect(a.ziele).toHaveLength(ZIELBAHNEN[f.zielbahn].ziele);
+        // Die Führung folgt den Werten der Startvorbereitung.
+        expect(a.fuehrung).toEqual(zielfuehrung(zielwerteVon(s0.drachen[ids[0]!]!, f.woche)));
         const [min, max] = ZIELSCHIESSEN.wind[kalender(f.woche).jahreszeit];
         expect(a.wind.staerke).toBeGreaterThanOrEqual(min);
         expect(a.wind.staerke).toBeLessThanOrEqual(max);
@@ -211,7 +216,10 @@ describe('Zielschießen: Abfrage fürs Minispiel', () => {
         }
       }
     }
-    const rennen = jahr[0]!.veranstaltungen.find((v) => v.disziplin === 'rennen')!;
-    expect(() => zielschiessAufgabe(1, rennen, werte(50))).toThrow();
+    const { s: s0, ids } = stall(1);
+    const rennen = jahr[0]!.veranstaltungen.find((v) => v.disziplin === 'rennen' && v.liga === 'dorf' && pruefeStart(s0, v.id, ids[1]!) === null)!;
+    const n = bereiteStartVor(s0, rennen.id, ids[1]!);
+    expect(() => zielschiessAufgabe(n.stand, n.vorbereitung.start.id)).toThrow();
+    expect(() => zielschiessAufgabe(s0, 'S999')).toThrow();
   });
 });

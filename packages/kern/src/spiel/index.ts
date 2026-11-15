@@ -124,7 +124,7 @@ export {
 } from './standard.ts';
 export {
   basiswert, schauwert, schauIdealwert, korridor, korridorFuer, korridorEinfluesse, gegnerfeld, coachP, erwartungP, rennwert,
-  rennart, rennGewichte, zielwert, zielGewichte, zielbahnVon, type Basiswert, type KorridorEinfluss,
+  rennart, rennGewichte, zielwert, zielwerteVon, zielGewichte, zielbahnVon, type Basiswert, type KorridorEinfluss,
 } from './wettbewerb-wertung.ts';
 export {
   zielschiessAufgabe, zielfuehrung, zielwind, type Zielschiessaufgabe, type Zielfuehrung, type Zielwind, type Zielscheibe,

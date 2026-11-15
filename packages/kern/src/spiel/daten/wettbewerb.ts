@@ -31,10 +31,9 @@ export interface DisziplinDef {
 }
 
 /**
- * Die Disziplinen (wettbewerbe.md): alles, was je Disziplin verschieden ist und keine eigene Tabelle hat. Eigene
- * vollständige Tabellen je Disziplin sind `DISZIPLIN_NAMEN`, `KORRIDOR`, `NPC_NIVEAU_GRENZEN`, die Namen der Veranstaltungen in `LIGEN`,
- * die Stärke der NPC-Felder in `NPC_FELD` und das Training (`TRAINING` in `daten/aufzucht.ts`); wie der Basiswert
- * entsteht, entscheidet `basiswert` je Disziplin.
+ * Die Disziplinen (wettbewerbe.md): was je Disziplin verschieden ist und keine eigene Tabelle hat. Weitere Tabellen je
+ * Disziplin (Namen, Korridor, NPC-Felder, Training …) sind ebenfalls vollständige `Record`s; fehlt ein Eintrag, meldet
+ * es der Compiler. `coach` ist die Berufsbezeichnung für die Anzeige (die App liest sie noch nicht).
  */
 export const DISZIPLIN = {
   schau: { genus: 'f', coach: 'Schau-Handler', eigenheit: { id: 'angeber', o: 0.02 }, schauvorbereitung: true },
@@ -116,8 +115,8 @@ export const ZIELBAHNEN = {
     gewichte: { odemKraft: 0.4, praezision: 0.2, gelassenheit: 0.15, odemReichweite: 0.1, ausdauer: 0.1, wendigkeit: 0.05 },
   },
 } as const satisfies Readonly<Record<Zielbahn, ZielbahnDef>>;
-/** Reihenfolge der Zielbahnen im Kalender. */
-export const ZIELBAHN_REIHENFOLGE: readonly Zielbahn[] = ['scheiben', 'weite', 'kruege'];
+/** Reihenfolge der Zielbahnen im Kalender (die von `ZIELBAHNEN`, damit keine Bahn fehlt). */
+export const ZIELBAHN_REIHENFOLGE = Object.keys(ZIELBAHNEN) as readonly Zielbahn[];
 
 /**
  * Minispiel des Zielschießens (wettbewerbe.md, ADR 0018): Wie die Werte des Drachen das Zielen erschweren oder

@@ -30,7 +30,7 @@ import {
   pruefeTechnik, pruefeVerpaarung, pruefeVermittlung, ruhestaendler, schickeInRuhestand, stallDrachen, standardvergleich,
   startaussicht, stellePersonalEin, trageAusZuchtbuch, trageInZuchtbuchEin, uebeTechnik, vergleicheAussehen,
   verkaufeDrache, vermittleDrache, verpaareDrachen, verpaarungsvorschau, waehleImAusflug, weisePlanZu, weiter, werteStartAus,
-  zuchtbuch, zuchtnotizbuch, haltInfo, neuesSpiel, type WeiterErgebnis, type SpielArt, erzeugeGruender, rassestandard,
+  zuchtbuch, zuchtnotizbuch, haltInfo, neuesSpiel, START_PLAENE, type WeiterErgebnis, type SpielArt, erzeugeGruender, rassestandard,
 } from '../src/index.ts';
 
 export type Haltung = 'bindung' | 'zucht';
@@ -88,8 +88,8 @@ type Tue = (art: HandlungsArt, weiteres?: Omit<Handlung, 'art' | 'woche'>) => vo
 type Notizbuch = ReturnType<typeof zuchtnotizbuch>;
 
 const LIGA_RANG: Readonly<Record<Liga, number>> = { dorf: 0, regional: 1, koeniglich: 2 };
-/** Trainingsplan je Disziplin (`START_PLAENE`). */
-const TRAININGSPLAN: Readonly<Record<Disziplin, string>> = { schau: 'plan-schau', rennen: 'plan-rennen', zielschiessen: 'plan-zielschiessen' };
+/** Trainingsplan je Disziplin: der Startplan, der sie trainiert (`START_PLAENE`). */
+const trainingsplan = (d: Disziplin): string => START_PLAENE.find((p) => p.training === d)!.id;
 const EINSCHAETZUNG_RANG: Readonly<Record<string, number>> = { favorit: 3, podium: 2, aussenseiter: 1, chancenlos: 0 };
 /** Ist das Ideal-Allel eines Zuchtziels rezessiv (nur reinerbig sichtbar)? Träger erkennt man nur im Labor oder Notizbuch. */
 function rezessiv(art: ArtId, locus: string): boolean {
@@ -214,7 +214,7 @@ export function erzeugeSpieler(profil: Spielerprofil, seed: number): Spieler {
     for (const d of stallDrachen(s)) {
       const phase = lebensphase(d, s.woche);
       if (phase !== 'adult' && phase !== 'halbstarker' && phase !== 'alt') continue;
-      const plan = d.erschoepfung >= 0.6 ? null : TRAININGSPLAN[disziplin.get(d.id) ?? 'schau'];
+      const plan = d.erschoepfung >= 0.6 ? null : trainingsplan(disziplin.get(d.id) ?? 'schau');
       if (d.planId !== plan) {
         s = weisePlanZu(s, plan, [d.id]);
         tue('training', { drachenId: d.id });

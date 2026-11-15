@@ -129,13 +129,20 @@ function schauBasiswert(d: Drache, v: Veranstaltung, woche: number, phaenotyp: P
   };
 }
 
-function zielBasiswert(d: Drache, v: Veranstaltung, woche: number, phaenotyp: Phaenotyp, f: Faktoren): Basiswert {
-  // Der Altersfaktor steckt in der Ausprägung; die Gelassenheit ist Wesen (Potenzial) und altert nicht.
+/**
+ * Zielwerte eines Drachen in einer Woche: Ausprägungen (der Altersfaktor steckt darin) und die Gelassenheit als Wesen
+ * (Potenzial, sie altert nicht).
+ */
+export function zielwerteVon(d: Drache, woche: number, phaenotyp: Phaenotyp = phaenotypVon(d)): Zielwerte {
   const a = auspraegung(d, woche, phaenotyp);
-  const werte: Zielwerte = {
+  return {
     praezision: a.praezision, odemReichweite: a.odemReichweite, odemKraft: a.odemKraft, wendigkeit: a.wendigkeit, ausdauer: a.ausdauer,
     gelassenheit: phaenotyp.potenzial.gelassenheit,
   };
+}
+
+function zielBasiswert(d: Drache, v: Veranstaltung, woche: number, phaenotyp: Phaenotyp, f: Faktoren): Basiswert {
+  const werte = zielwerteVon(d, woche, phaenotyp);
   const b = zielwert(werte, zielbahnVon(v));
   return {
     basiswert: runde(Math.max(1, b * f.tagesform * f.erfahrung * f.technik)), werte, alter: altersfaktor(d, woche, phaenotyp), ...f,

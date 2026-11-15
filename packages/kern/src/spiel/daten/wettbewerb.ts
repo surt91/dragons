@@ -23,14 +23,13 @@ export const ASSISTENZ_P = 0.5;
 export type Renngewichte = Readonly<Partial<Record<keyof Rennwerte, number>>>;
 
 /**
- * Streckenprofile mit den Gewichten des Flugrennens; Masse bremst über der Schwelle der Rennklasse. Die Gewichte je
- * Rennklasse stehen in `RENNKLASSEN` (das Flugrennen verweist auf diese hier); für die Anzeige eines Rennens
- * `rennGewichte(v)` nehmen, nicht `STRECKENPROFILE[s].gewichte`.
+ * Streckenprofile (Name). Die Gewichte der Rennattribute hängen von Strecke und Rennklasse ab und stehen nur in
+ * `RENNKLASSEN`; für die Anzeige eines Rennens `rennGewichte(v)` nehmen.
  */
-export const STRECKENPROFILE: Readonly<Record<Streckenprofil, { readonly name: string; readonly gewichte: Renngewichte }>> = {
-  sprint: { name: 'Sprint', gewichte: { geschwindigkeit: 0.65, wendigkeit: 0.2, ausdauer: 0.15 } },
-  langstrecke: { name: 'Langstrecke', gewichte: { ausdauer: 0.5, geschwindigkeit: 0.35, wendigkeit: 0.15 } },
-  bergpass: { name: 'Bergpass', gewichte: { wendigkeit: 0.5, geschwindigkeit: 0.3, ausdauer: 0.2 } },
+export const STRECKENPROFILE: Readonly<Record<Streckenprofil, { readonly name: string }>> = {
+  sprint: { name: 'Sprint' },
+  langstrecke: { name: 'Langstrecke' },
+  bergpass: { name: 'Bergpass' },
 };
 export const RENNEN = {
   masseMalus: 0.15,
@@ -69,7 +68,11 @@ export interface RennklasseDef {
 export const RENNKLASSEN: Readonly<Record<Rennklasse, RennklasseDef>> = {
   flug: {
     name: 'Flugrennen', namenszusatz: '', idZusatz: '', flugfaehig: true, masseSchwelle: 40, lieblingsart: true,
-    gewichte: { sprint: STRECKENPROFILE.sprint.gewichte, langstrecke: STRECKENPROFILE.langstrecke.gewichte, bergpass: STRECKENPROFILE.bergpass.gewichte },
+    gewichte: {
+      sprint: { geschwindigkeit: 0.65, wendigkeit: 0.2, ausdauer: 0.15 },
+      langstrecke: { ausdauer: 0.5, geschwindigkeit: 0.35, wendigkeit: 0.15 },
+      bergpass: { wendigkeit: 0.5, geschwindigkeit: 0.3, ausdauer: 0.2 },
+    },
   },
   boden: {
     name: 'Bodenrennen', namenszusatz: ' am Boden', idZusatz: '-boden', flugfaehig: false, masseSchwelle: 60, lieblingsart: false,

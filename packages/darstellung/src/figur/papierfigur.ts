@@ -10,7 +10,7 @@ import type { Aussehen } from '@drachen/kern';
 import type { Rechteck } from '../geometrie/typen.ts';
 import type { Punkt } from '../geometrie/vektor.ts';
 import type { RaumBild } from '../webgl/bild.ts';
-import { falteBreite, falteDeckung } from '../webgl/kiefer.ts';
+import { falteBreite, falteDeckung, falteFarbe, falteProfil } from '../webgl/kiefer.ts';
 import type { Befehl } from '../webgl/plan.ts';
 import { type DrachenRenderer, standardRenderer } from '../webgl/renderer.ts';
 import { flammenUmrisse, zeichneFlamme } from './flamme.ts';
@@ -367,10 +367,10 @@ function falteZeichnen(ctx: CanvasRenderingContext2D, k: KieferBilder, deckung: 
   const p = k.hinterkante, n = p.length;
   if (deckung <= 0 || n < 2) return;
   ctx.save();
-  ctx.strokeStyle = `rgba(61, 38, 20, ${deckung})`;
+  ctx.strokeStyle = falteFarbe(deckung);
   ctx.lineCap = 'round';
   for (let i = 1; i < n; i++) {
-    ctx.lineWidth = k.falteBreite * Math.sin(Math.PI * (0.08 + 0.84 * ((i - 0.5) / (n - 1)))) ** 0.7;
+    ctx.lineWidth = k.falteBreite * falteProfil((i - 0.5) / (n - 1));
     ctx.beginPath();
     ctx.moveTo(p[i - 1]![0], p[i - 1]![1]);
     ctx.lineTo(p[i]![0], p[i]![1]);

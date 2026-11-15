@@ -34,6 +34,8 @@ export type Bewegung =
   | 'gleiten' | 'still';
 /** Abstand zweier Gähner beim Stehen (Sekunden); jeder Drache hat in der App seinen eigenen Zeitversatz. */
 export const GAEHN_ABSTAND = 40;
+/** Dauer einer Schleife von Gähnen und Feuerspucken (Sekunden). */
+export const GAEHNEN_DAUER = 6, FEUER_DAUER = 6;
 
 /** Bewegungen mit Dauer einer Schleife (Sekunden) und der Figur, die sie brauchen (Stand- oder Flugfigur). */
 export const BEWEGUNGEN: { id: Bewegung; name: string; dauer: number; haltung: Figurhaltung }[] = [
@@ -42,8 +44,8 @@ export const BEWEGUNGEN: { id: Bewegung; name: string; dauer: number; haltung: F
   { id: 'gehen', name: 'Gehen', dauer: 2.2, haltung: 'stehend' },
   { id: 'fluegel', name: 'Flügelschlag am Boden', dauer: 2.4, haltung: 'stehend' },
   { id: 'fressen', name: 'Fressen', dauer: 7, haltung: 'stehend' },
-  { id: 'gaehnen', name: 'Gähnen', dauer: 6, haltung: 'stehend' },
-  { id: 'feuerspucken', name: 'Feuerspucken', dauer: 6, haltung: 'stehend' },
+  { id: 'gaehnen', name: 'Gähnen', dauer: GAEHNEN_DAUER, haltung: 'stehend' },
+  { id: 'feuerspucken', name: 'Feuerspucken', dauer: FEUER_DAUER, haltung: 'stehend' },
   { id: 'schlafen', name: 'Hinlegen und schlafen', dauer: 11, haltung: 'stehend' },
   { id: 'liegen', name: 'Liegen (wach)', dauer: 5.2, haltung: 'stehend' },
   { id: 'schlummern', name: 'Liegen und schlafen', dauer: 5.2, haltung: 'stehend' },
@@ -364,7 +366,7 @@ function fressen(f: Gliederfigur, t: number, m: Morphs): Stellung {
  * Gähnen (gelegentliche Ruhebewegung): Kopf heben, Maul langsam ganz auf, Augen zu, wieder zu. Dazwischen Ruhe.
  */
 function gaehnen(f: Gliederfigur, t: number, m: Morphs): Stellung {
-  return gaehnenDazu(f, ruhe(f, t, m), t % 6, m);
+  return gaehnenDazu(f, ruhe(f, t, m), t % GAEHNEN_DAUER, m);
 }
 
 /** Stehen im Raum: Ruhe, alle `GAEHN_ABSTAND` Sekunden einmal Gähnen. */
@@ -393,7 +395,7 @@ const FLACKERN = 12;
  * Disziplin Zielschießen; Stärke und Flackern der Flamme stehen in der Stellung (`feuer`, `flackern`).
  */
 function feuerspucken(f: Gliederfigur, t: number, m: Morphs): Stellung {
-  const p = ruhe(f, t, m), u = t % 6;
+  const p = ruhe(f, t, m), u = t % FEUER_DAUER;
   const einatmen = weich(u / 1.2) * (1 - weich((u - 1.4) / 0.3));
   const spucken = weich((u - 1.4) / 0.25) * (1 - weich((u - 4.2) / 0.5));
   const ab = halsAb(f);

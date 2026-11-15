@@ -19,7 +19,7 @@ import type { Roehre } from '../geometrie/kurven.ts';
 import type { Bein, Fluegel, Geometrie, Rechteck } from '../geometrie/typen.ts';
 import type { Punkt } from '../geometrie/vektor.ts';
 import type { KopfStueck } from '../teile/manifest.ts';
-import { type KieferLage, STUECK_BEFEHL, stueckeInRuhe } from '../webgl/kiefer.ts';
+import { type KieferLage, STUECKE, stueckeInRuhe } from '../webgl/kiefer.ts';
 import { netzGrenzen } from '../webgl/netz.ts';
 import { type Befehl, type Zeichenplan, zeichenplan } from '../webgl/plan.ts';
 
@@ -408,8 +408,8 @@ export function gliederfigur(a: Aussehen, optionen: GliederOptionen = {}): Glied
 function kieferBauen(
   a: Aussehen, plan: Zeichenplan, kopfEbene: Befehl[], kopfZu: Befehl[], glied: (schichten: Record<KopfSchicht, Befehl[]>) => number,
 ): KieferGlieder | null {
-  const i = kopfEbene.findIndex((b) => b.name === STUECK_BEFEHL.oberkopf);
-  const ganz = kopfEbene[i], ganzZu = kopfZu.find((b) => b.name === STUECK_BEFEHL.oberkopf);
+  const i = kopfEbene.findIndex((b) => b.name === STUECKE.oberkopf.befehl);
+  const ganz = kopfEbene[i], ganzZu = kopfZu.find((b) => b.name === STUECKE.oberkopf.befehl);
   if (!plan.kiefer || !ganz || !ganzZu) return null;
   const stuecke = stueckeInRuhe(ganz.netz, ganz.material, a.zaehne);
   const von = (s: KopfStueck): Befehl[] => stuecke.filter((x) => x.stueck === s).map((x) => ({ name: x.name, netz: x.netz, material: x.material }));

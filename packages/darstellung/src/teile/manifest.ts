@@ -210,10 +210,6 @@ export const istKopf = (n: TeilName | null | undefined): n is KopfName => (KOPF_
  * `maul-oben` hängt am Oberkopf, `maul-unten` am Unterkiefer (in dessen Ruhelage), je mit Zähnen und zahnlos.
  */
 export type KopfStueck = 'oberkopf' | 'unterkiefer' | 'kehle' | 'maul-oben' | 'maul-unten';
-/** Stücke, die mit der Teilungsmaske aus dem Kopfbild geschnitten werden, und ihr Kanal in der Maske. */
-export const MASKEN_KANAL: Readonly<Partial<Record<KopfStueck, readonly [number, number, number]>>> = {
-  oberkopf: [1, 0, 0], unterkiefer: [0, 1, 0], kehle: [0, 0, 1],
-};
 
 export interface KieferMeta {
   /** Kiefergelenk (Drehpunkt des Unterkiefers). */

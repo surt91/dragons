@@ -13,12 +13,13 @@ import { eiMuster } from '../ei/muster.ts';
 import { eiPlan } from '../ei/plan.ts';
 import { musterBytes, turing } from '../muster/turing.ts';
 import {
-  KIEFER_BILDER, KOPF_NAMEN, KOPF_ZU, MASKEN_KANAL, TEILE, TEIL_NAMEN, type KieferBilder, type KopfName, type TeilName, istKopf,
+  KIEFER_BILDER, KOPF_NAMEN, KOPF_ZU, TEILE, TEIL_NAMEN, type KieferBilder, type KopfName, type TeilName, istKopf,
 } from '../teile/manifest.ts';
 import type { Rampe } from '../farbe.ts';
 import type { BoxtuerVariante } from '../geometrie/haltung.ts';
 import type { Punkt } from '../geometrie/vektor.ts';
 import { type BildOptionen, type RaumBild, bildDaten, bildInhalt, bildRahmen, zuschneiden } from './bild.ts';
+import { STUECKE } from './kiefer.ts';
 import { FRAGMENT_SHADER, VERTEX_SHADER } from './shader.ts';
 import type { Material } from './material.ts';
 import { type Befehl, type PlanOptionen, type Zeichenplan, zeichenplan } from './plan.ts';
@@ -368,17 +369,17 @@ export class DrachenRenderer {
    */
   private texturFuer(m: Material): { teil: Textur | undefined; zu: boolean; maske: Textur | undefined; kanal: readonly [number, number, number] } | null {
     const kopf = istKopf(m.textur) ? m.textur : null;
-    const stueck = kopf ? m.stueck : undefined;
-    if (kopf && (stueck === 'maul-oben' || stueck === 'maul-unten')) {
-      const teil = this.kiefer.get(`${kopf}/${stueck}${m.zahnlos ? '-zahnlos' : ''}`);
+    const quelle = kopf && m.stueck ? STUECKE[m.stueck].quelle : undefined;
+    if (kopf && quelle && 'bild' in quelle) {
+      const teil = this.kiefer.get(`${kopf}/${quelle.bild}${m.zahnlos ? '-zahnlos' : ''}`);
       return teil ? { teil, zu: false, maske: undefined, kanal: [0, 0, 0] } : null;
     }
     // Schlaf: eigener Kopf mit geschlossenem Auge statt des Lids als Auflage
     const zu = kopf && m.auge?.zu ? this.kopfZu.get(kopf) : undefined;
     const teil = zu ?? (m.textur ? this.teile.get(m.textur) : undefined);
-    const kanal = stueck ? MASKEN_KANAL[stueck] : undefined;
+    const kanal = quelle && 'kanal' in quelle ? quelle.kanal : undefined;
     const maske = kopf && kanal ? this.kiefer.get(`${kopf}/teilung`) : undefined;
-    if (kanal && !maske) return stueck === 'oberkopf' ? { teil, zu: !!zu, maske: undefined, kanal: [0, 0, 0] } : null;
+    if (kanal && !maske) return m.stueck === 'oberkopf' ? { teil, zu: !!zu, maske: undefined, kanal: [0, 0, 0] } : null;
     return { teil, zu: !!zu, maske, kanal: maske && kanal ? kanal : [0, 0, 0] };
   }
 

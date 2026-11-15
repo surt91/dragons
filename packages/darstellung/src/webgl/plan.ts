@@ -20,7 +20,9 @@ import type { Bein, Bodenkontakt, Fluegel, Geometrie, Horn, Rechteck } from '../
 import { type Punkt, drehe, laenge, lerp, mal, minus, normiert, plus, senkrecht, skalar, winkelVon } from '../geometrie/vektor.ts';
 import { type KopfMeta, type KopfName, TEILE, type TeilName, type UV } from '../teile/manifest.ts';
 import { flankenHoehe, type Material, schuppenFuer } from './material.ts';
-import { type KieferLage, type KopfBild, dreheUmPunkt, falteBefehl, kieferLage, kieferMax, kopfStuecke } from './kiefer.ts';
+import {
+  FALTE_BEFEHL, type KieferLage, type KopfBild, STUECKE, dreheUmPunkt, falteBefehl, kieferLage, kieferMax, kopfStuecke, stueckVonBefehl,
+} from './kiefer.ts';
 import { faecher, feld, gitter, linie, type Netz, netzGrenzen, seil } from './netz.ts';
 
 export interface Befehl {
@@ -203,7 +205,7 @@ const BOXTUER_KIEFER: Readonly<Record<BoxtuerVariante, number>> = { wach: 0, doe
 function boxtuerKiefer(a: Aussehen, o: PlanOptionen): number | undefined {
   if (o.pose !== 'boxtuer') return undefined;
   const anteil = BOXTUER_KIEFER[o.variante ?? 'wach'];
-  return anteil > 0 ? anteil * kieferMax(KOPF_TEIL[a.kopfTyp] ?? 'kopf-kraeftig') : undefined;
+  return anteil > 0 ? anteil * kieferMax(KOPF_TEIL[a.kopfTyp]) : undefined;
 }
 
 function planAus(a: Aussehen, geo: Geometrie, kieferWinkel?: number): Zeichenplan {
@@ -775,10 +777,12 @@ function planGrenzen(a: Aussehen, geo: Geometrie, befehle: readonly Befehl[], ko
   const kiefer = (): Punkt[] => kopf.kiefer.kiefer.map((p) => dreheUmPunkt(p, kopf.kiefer.drehpunkt, -Math.min(kopf.kiefer.max, Math.max(0, kieferWinkel ?? 0))));
   for (const b of befehle) {
     if (b.schatten || b.material.mischung === 'multiplizieren') continue;
-    if (b.name.startsWith('kopf-') && b.name !== 'kopf-kiefer') continue;
-    const g = b.name === 'kopf' && kopf.kontur.length > 2
+    // Stücke des Kopfes und die Falte liegen im Umriss des Kopfes; nur der Unterkiefer ragt beim Öffnen hinaus
+    const stueck = stueckVonBefehl(b.name);
+    if (b.name === FALTE_BEFEHL || (stueck && stueck !== 'oberkopf' && !STUECKE[stueck].ueberUmriss)) continue;
+    const g = stueck === 'oberkopf' && kopf.kontur.length > 2
       ? grenzenVon(kopf.kontur, unten, kopfRand)
-      : b.name === 'kopf-kiefer'
+      : stueck
         ? grenzenVon(kiefer(), unten, kopfRand)
         : tuer ? grenzenVon(punkteVon(b.netz), 0) : netzGrenzen(b.netz);
     if (!g || ![g.minX, g.minY, g.maxX, g.maxY].every(Number.isFinite)) continue;

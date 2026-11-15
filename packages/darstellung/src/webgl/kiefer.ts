@@ -16,13 +16,36 @@ import { type Netz, leeresNetz, linie, seil } from './netz.ts';
 /** Schleimhaut-Lasur des Maulinneren: dunkler Rachen, rosa Zunge und Gaumen, blasse Lichter. */
 export const SCHLEIMHAUT: Rampe = [[0.22, 0.07, 0.06], [0.74, 0.38, 0.35], [0.95, 0.8, 0.74]];
 
-/** Zeichenfolge der Stücke (hinten → vorn) und ihr Name als Zeichenbefehl. Der Oberkopf heißt wie der ganze Kopf. */
-export const STUECK_FOLGE: readonly KopfStueck[] = ['maul-oben', 'maul-unten', 'kehle', 'unterkiefer', 'oberkopf'];
-export const STUECK_BEFEHL: Readonly<Record<KopfStueck, string>> = {
-  'maul-oben': 'kopf-maul-oben', 'maul-unten': 'kopf-maul-unten', kehle: 'kopf-kehle', unterkiefer: 'kopf-kiefer', oberkopf: 'kopf',
+/** Was ein Stück des Kopfes ausmacht. */
+export interface StueckArt {
+  /** Name des Zeichenbefehls; der Oberkopf heißt wie der ganze Kopf. */
+  befehl: string;
+  /** Kanal der Teilungsmaske (geschnitten aus dem Kopfbild) oder ein eigenes Bild (Maulinneres). */
+  quelle: { kanal: readonly [number, number, number] } | { bild: 'maul-oben' | 'maul-unten' };
+  /** Glied, mit dem das Stück dreht. */
+  haengtAm: 'oberkopf' | 'unterkiefer';
+  /** Ragt beim Öffnen über den Umriss des geschlossenen Kopfes hinaus (zählt für die Grenzen). */
+  ueberUmriss: boolean;
+  /** Nur bei offenem Maul zu sehen. */
+  nurOffen: boolean;
+}
+
+/** Die Stücke des Kopfes; neue Stücke kommen als Eintrag hierher (und in die Zeichenfolge). */
+export const STUECKE: Readonly<Record<KopfStueck, StueckArt>> = {
+  'maul-oben': { befehl: 'kopf-maul-oben', quelle: { bild: 'maul-oben' }, haengtAm: 'oberkopf', ueberUmriss: false, nurOffen: true },
+  'maul-unten': { befehl: 'kopf-maul-unten', quelle: { bild: 'maul-unten' }, haengtAm: 'unterkiefer', ueberUmriss: false, nurOffen: true },
+  kehle: { befehl: 'kopf-kehle', quelle: { kanal: [0, 0, 1] }, haengtAm: 'oberkopf', ueberUmriss: false, nurOffen: false },
+  unterkiefer: { befehl: 'kopf-kiefer', quelle: { kanal: [0, 1, 0] }, haengtAm: 'unterkiefer', ueberUmriss: true, nurOffen: false },
+  oberkopf: { befehl: 'kopf', quelle: { kanal: [1, 0, 0] }, haengtAm: 'oberkopf', ueberUmriss: false, nurOffen: false },
 };
-/** Stücke, die mit dem Unterkiefer drehen. */
-export const AM_KIEFER: ReadonlySet<KopfStueck> = new Set(['maul-unten', 'unterkiefer']);
+/** Zeichenfolge der Stücke (hinten → vorn). */
+export const STUECK_FOLGE: readonly KopfStueck[] = ['maul-oben', 'maul-unten', 'kehle', 'unterkiefer', 'oberkopf'];
+/** Stück zum Namen eines Zeichenbefehls. */
+export const stueckVonBefehl = (name: string): KopfStueck | undefined => STUECK_FOLGE.find((s) => STUECKE[s].befehl === name);
+/** Name des Zeichenbefehls der Falte an der Wange (liegt im Kopf). */
+export const FALTE_BEFEHL = 'kopf-falte';
+/** Unter diesem Winkel (rad) gilt das Maul im Zeichenplan als geschlossen. */
+export const KIEFER_ZU_PLAN = 1e-4;
 
 /** Größter Öffnungswinkel des Kiefers einer Kopfform (rad), für ihn ist das Maulinnere gezeichnet. */
 export const kieferMax = (kopf: KopfName): number => (KIEFER[kopf].winkel * Math.PI) / 180;
@@ -106,7 +129,7 @@ function keilNetz(k: KopfBild, lage: KieferLage, w: number, zurueck: number): Ne
 
 /** Material eines Stücks aus dem Material des ganzen Kopfes. */
 function stueckMaterial(kopf: Material, stueck: KopfStueck, zaehne: boolean): Material {
-  if (stueck !== 'maul-oben' && stueck !== 'maul-unten') return { ...kopf, stueck };
+  if (!('bild' in STUECKE[stueck].quelle)) return { ...kopf, stueck };
   // Maulinneres: eigene Lasur, ohne Muster und Schillern; Tiere ohne Zähne bekommen die zahnlose Fassung
   return { textur: kopf.textur, stueck, haut: SCHLEIMHAUT, kontrast: 0.9, fadeEbene: kopf.fadeEbene, zahnlos: !zaehne };
 }
@@ -120,7 +143,7 @@ export interface StueckBefehl {
 
 /** Zeichenbefehle des Kopfes in Stücken, alle in Ruhe auf dem Netz des ganzen Kopfes (für die Gliederfigur). */
 export function stueckeInRuhe(netz: Netz, material: Material, zaehne: boolean): StueckBefehl[] {
-  return STUECK_FOLGE.map((s) => ({ name: STUECK_BEFEHL[s], stueck: s, netz, material: stueckMaterial(material, s, zaehne) }));
+  return STUECK_FOLGE.map((s) => ({ name: STUECKE[s].befehl, stueck: s, netz, material: stueckMaterial(material, s, zaehne) }));
 }
 
 /** Zeichenbefehle des Kopfes in Stücken, Kiefer um `winkel` (rad, 0 … größter Winkel) geöffnet. */
@@ -128,18 +151,22 @@ export function kopfStuecke(k: KopfBild, lage: KieferLage, netz: Netz, material:
   const w = Math.max(0, Math.min(lage.max, Number.isFinite(winkel) ? winkel : 0));
   const ruhe = stueckeInRuhe(netz, material, zaehne);
   // geschlossen: kein Maulinneres (es ragte sonst über dünne Schnauzen hinaus)
-  if (w <= 1e-4) return ruhe.filter((b) => !b.stueck.startsWith('maul'));
+  if (w <= KIEFER_ZU_PLAN) return ruhe.filter((b) => !STUECKE[b.stueck].nurOffen);
   const kiefer = gedreht(netz, lage.drehpunkt, -w);
   const netzVon = (s: KopfStueck): Netz => {
-    if (s === 'maul-oben') return keilNetz(k, lage, w, 0);
-    if (s === 'maul-unten') return keilNetz(k, lage, w, w);
-    return AM_KIEFER.has(s) ? kiefer : netz;
+    const art = STUECKE[s], amKiefer = art.haengtAm === 'unterkiefer';
+    if ('bild' in art.quelle) return keilNetz(k, lage, w, amKiefer ? w : 0);
+    return amKiefer ? kiefer : netz;
   };
   return ruhe.map((b) => ({ ...b, netz: netzVon(b.stueck) }));
 }
 
-/** Tusche der Falte an der Wange. */
+/** Tusche der Falte an der Wange (Zeichenplan) und dieselbe Farbe für die Papierfigur. */
 export const FALTE_TUSCHE: Rampe = [[0.24, 0.15, 0.08], [0.24, 0.15, 0.08], [0.3, 0.2, 0.12]];
+export const falteFarbe = (deckung: number): string =>
+  `rgba(${FALTE_TUSCHE[1].map((x) => Math.round(x * 255)).join(', ')}, ${deckung})`;
+/** Dicke der Falte entlang der Hinterkante (t = 0 … 1, Anteil der vollen Breite): an beiden Enden spitz. */
+export const falteProfil = (t: number): number => Math.sin(Math.PI * (0.08 + 0.84 * t)) ** 0.7;
 /** Bei diesem Winkel (rad) ist die Falte voll zu sehen; darunter blendet sie ein. */
 const FALTE_VOLL = (10 * Math.PI) / 180;
 
@@ -163,7 +190,7 @@ export function falteBefehl(lage: KieferLage, w: number): { name: string; netz: 
   if (deckung <= 0 || lage.hinterkante.length < 2) return null;
   const b = falteBreite(lage.maullinie);
   const n = lage.hinterkante.length;
-  const r = lage.hinterkante.map((_, i) => b * 0.5 * Math.sin(Math.PI * (0.08 + 0.84 * (i / (n - 1)))) ** 0.7);
+  const r = lage.hinterkante.map((_, i) => b * 0.5 * falteProfil(i / (n - 1)));
   const l = linie(lage.hinterkante);
-  return { name: 'kopf-falte', netz: seil(l.mitte, l.norm, r, r, { quer: 2 }), material: { textur: null, haut: FALTE_TUSCHE, deckung, kante: 0.6 } };
+  return { name: FALTE_BEFEHL, netz: seil(l.mitte, l.norm, r, r, { quer: 2 }), material: { textur: null, haut: FALTE_TUSCHE, deckung, kante: 0.6 } };
 }

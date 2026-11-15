@@ -1,7 +1,8 @@
 <!--
   Lehrauftrag eines Coaches (ADR 0022): Klick auf den Coach am Trainingsplatz. Ohne laufenden Auftrag wählt man
   Meistertechnik und Drache (Sperrgrund aus `pruefeLehrauftrag`); läuft einer, zeigt das Fenster den Fortschritt in
-  Wochen und bietet das Abbrechen mit Rückfrage an (`pruefeLehrauftragAbbruch`).
+  Wochen und bietet das Abbrechen mit Rückfrage an (`pruefeLehrauftragAbbruch`). „Gespräch“ führt zum Personalfenster
+  (Gehalt, Entlassen), das im Stall der Klick auf die Person öffnet.
 -->
 <script lang="ts">
   import {
@@ -89,10 +90,12 @@
           <button class="knopf leise" type="button" onclick={() => (abbrechenFragen = false)}>Nein</button>
         {:else}
           <Aktionsknopf art="leise" grund={pruefeLehrauftragAbbruch(s, coachId)} onclick={() => (abbrechenFragen = true)}>Abbrechen …</Aktionsknopf>
+          <button class="knopf leise" type="button" onclick={() => oberflaeche.oeffne({ art: 'person', personalId: coachId })}>Gespräch</button>
           <button class="knopf leise" type="button" onclick={() => oberflaeche.oeffne({ art: 'steckbrief', drachenId: auftrag.drachenId })}>Steckbrief</button>
           <button class="knopf" type="button" onclick={schliessen}>Fertig</button>
         {/if}
       {:else}
+        <button class="knopf leise" type="button" onclick={() => oberflaeche.oeffne({ art: 'person', personalId: coachId })}>Gespräch</button>
         {#if anlage}<Aktionsknopf {grund} onclick={beginnen}>Lehrauftrag geben</Aktionsknopf>{/if}
         <button class="knopf leise" type="button" onclick={schliessen}>Schließen</button>
       {/if}

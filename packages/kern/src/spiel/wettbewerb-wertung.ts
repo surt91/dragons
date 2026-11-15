@@ -294,8 +294,9 @@ function artenDerKlasse(v: Veranstaltung): readonly SpielArt[] {
  * Wer das Feld stellt: die Rivalen-Gestüte, in Klassen nur seltener Arten (Artklasse Lindwurm, Bodenrennen) die
  * Gastgestüte aus deren Heimat (`GAST_GESTUETE`, ADR 0017).
  */
-function teilnehmendeGestuete(v: Veranstaltung): readonly RivaleDef[] {
-  return artenDerKlasse(v).every((a) => SPIEL_ART[a].verbreitung.art === 'selten') ? GAST_GESTUETE : RIVALEN;
+function teilnehmendeGestuete(v: Veranstaltung): { readonly gestuete: readonly RivaleDef[]; readonly gast: boolean } {
+  const gast = artenDerKlasse(v).every((a) => SPIEL_ART[a].verbreitung.art === 'selten');
+  return { gestuete: gast ? GAST_GESTUETE : RIVALEN, gast };
 }
 
 /** Mischt eine Liste mit festem Zufall (Fisher-Yates). */
@@ -323,7 +324,8 @@ export function gegnerfeld(seed: number, v: Veranstaltung): Gegner[] {
   const offen = v.klasse === 'offen';
   const staerke = feld[v.disziplin];
   const grenzen = NPC_NIVEAU_GRENZEN[v.disziplin];
-  return gemischt(teilnehmendeGestuete(v), zufall).slice(0, TEILNEHMER - 1).map((rivale) => {
+  const { gestuete, gast } = teilnehmendeGestuete(v);
+  return gemischt(gestuete, zufall).slice(0, TEILNEHMER - 1).map((rivale) => {
     const art = npcArt(v, rivale, zufall);
     const niveau = Math.min(grenzen[1]!, Math.max(grenzen[0]!, staerke.mittel + staerke.streuung * zufall.gauss()))
       * (1 + rivale.staerke) * (offen ? 1 + NPC_OFFENE_KLASSE : 1);
@@ -337,7 +339,7 @@ export function gegnerfeld(seed: number, v: Veranstaltung): Gegner[] {
     const name = zufallsname(zufall);
     const erwartet = runde(imKorridor(k, p));
     return {
-      name, gestuet: rivale.name, art, basiswert: b, erfahrung, bindungsstufe: bindung, korridor: k, erwartet,
+      name, gestuet: rivale.name, gast, art, basiswert: b, erfahrung, bindungsstufe: bindung, korridor: k, erwartet,
       ergebnis: begrenzt(k, imKorridor(k, p) + tagesform * b + zufall.gauss() * ERGEBNIS_RAUSCHEN * b),
     };
   });

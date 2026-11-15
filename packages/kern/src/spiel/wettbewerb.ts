@@ -467,7 +467,7 @@ export function werteStartAus(
   const eigeneFrueher = s.wettbewerb.ergebnisse.filter((e) => e.veranstaltungId === v.id);
   const art = (x: Drache) => hauptart(x.artanteile) ?? undefined;
   const feld: Platzierung[] = [
-    ...gegnerfeld(s.zufall.seed, v).map((g) => ({ name: g.name, gestuet: g.gestuet, ergebnis: g.ergebnis, eigen: false, art: g.art })),
+    ...gegnerfeld(s.zufall.seed, v).map((g) => ({ name: g.name, gestuet: g.gestuet, ergebnis: g.ergebnis, eigen: false, art: g.art, ...(g.gast ? { gast: true } : {}) })),
     ...eigeneFrueher.map((e) => {
       const x = s.drachen[e.drachenId];
       return { name: x?.name ?? e.drachenId, gestuet: s.gestuet.name, ergebnis: e.ergebnis, eigen: true, drachenId: e.drachenId, ...(x && art(x) ? { art: art(x) } : {}) };

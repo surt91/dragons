@@ -627,6 +627,7 @@ describe('NPC-Felder (Rivalen-Gestüte, aus dem Standard abgeleitet)', () => {
       // Klassen nur seltener Arten (Artklasse Lindwurm, Bodenrennen) bestreiten Gastgestüte (ADR 0017).
       const selten = v.klasse === 'lindwurm' || v.rennklasse === 'boden';
       for (const g of feld) expect(selten ? GAST_GESTUETE.map((x) => x.name) : RIVALEN_GESTUETE).toContain(g.gestuet);
+      for (const g of feld) expect(g.gast).toBe(selten);
       const [eMin, eMax] = NPC_FELD[v.liga].erfahrung;
       for (const g of feld) {
         if (v.disziplin === 'schau' && v.klasse !== 'offen') expect(g.art).toBe(v.klasse);

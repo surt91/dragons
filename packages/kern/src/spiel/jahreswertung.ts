@@ -47,7 +47,7 @@ export interface Jahreswertung {
  */
 export function wertungsRangliste(stand: Spielstand, v: Veranstaltung): Platzierung[] {
   return [
-    ...gegnerfeld(stand.zufall.seed, v).map((g) => ({ name: g.name, gestuet: g.gestuet, ergebnis: g.ergebnis, eigen: false, art: g.art })),
+    ...gegnerfeld(stand.zufall.seed, v).map((g) => ({ name: g.name, gestuet: g.gestuet, ergebnis: g.ergebnis, eigen: false, art: g.art, ...(g.gast ? { gast: true } : {}) })),
     ...stand.wettbewerb.ergebnisse.filter((e) => e.veranstaltungId === v.id).map((e) => ({
       name: stand.drachen[e.drachenId]?.name ?? e.drachenId, gestuet: stand.gestuet.name, ergebnis: e.ergebnis, eigen: true, drachenId: e.drachenId,
     })),

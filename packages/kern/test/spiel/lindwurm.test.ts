@@ -5,6 +5,7 @@ import {
   phaenotypLabel, pruefePartner, pruefeStart, pruefeVerpaarung, rassestandard, standardvergleich, verdecktIm,
   RENNKLASSE_REIHENFOLGE, type Rennwerte, basiswert, pruefeTechnik, rennwert, veranstaltungFuer, HYBRIDE, artBezeichnung, artMischung,
   kaufeGeraet, nachwuchsVorschau, prognose, sichtbareInfo,
+  bereiteStartVor, werteStartAus,
 } from '../../src/index.ts';
 import { frischesAngebot } from '../../src/spiel/markt.ts';
 import { legeEier } from '../../src/spiel/zucht.ts';
@@ -136,6 +137,11 @@ describe('Lindwurm im Spiel: Standard, Artklasse, Händler, Deckkatalog (ADR 001
     expect(pruefeStart(t, funken.id, m)).toMatch(/Artklasse/);
     for (let seed = 1; seed <= 5; seed++) expect(gegnerfeld(seed, klasse).every((g) => g.art === 'lindwurm')).toBe(true);
     expect(standardvergleich(t, m).art).toBe('lindwurm');
+    // Die Rangliste nennt die Gastgestüte als Feld, nicht über ihren Namen.
+    const n = bereiteStartVor(t, klasse.id, m);
+    const r = werteStartAus(n.stand, n.vorbereitung.start.id, 0.5);
+    expect(r.ergebnis.rangliste.filter((x) => !x.eigen).every((x) => x.gast === true)).toBe(true);
+    expect(r.ergebnis.rangliste.filter((x) => x.eigen).every((x) => !x.gast)).toBe(true);
   });
 
   it('Händler: ab dem Ruf der Art zusätzlich ein Lindwurm; das übrige Angebot bleibt dasselbe', () => {

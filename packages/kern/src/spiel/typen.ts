@@ -343,6 +343,8 @@ export interface Angebot {
 export interface Gegner {
   readonly name: string;
   readonly gestuet: string;
+  /** Gastgestüt (`GAST_GESTUETE`, ADR 0017): bestreitet Klassen nur seltener Arten und steht nicht in der Jahreswertung. */
+  readonly gast: boolean;
   readonly art: ArtId;
   /** Basiswert einschließlich Erfahrung. */
   readonly basiswert: number;
@@ -418,6 +420,11 @@ export interface Platzierung {
   readonly gestuet: string;
   readonly ergebnis: number;
   readonly eigen: boolean;
+  /**
+   * Starter eines Gastgestüts (`GAST_GESTUETE`, ADR 0017); fehlt bei Rivalen, eigenen Drachen und in Ergebnissen von vor
+   * den Gastgestüten.
+   */
+  readonly gast?: boolean;
   /** Art des Drachen (fehlt bei Ergebnissen aus Version 3). */
   readonly art?: ArtId;
   /** Nur eigene Drachen. */

@@ -13,7 +13,7 @@ import {
   type Aussehen, type ArtId, REFERENZ_AUSSEHEN, berechneAussehen, erzeugeGruender, erzeugeNachkomme, erzeugeZufall,
 } from '@drachen/kern';
 import {
-  type Bewegung, DrachenRenderer, type Papierfigur, type PlanOptionen, type Punkt, SCHATTEN_LEICHT, type Stellung, auf, kieferMaximum, loese,
+  type Bewegung, DrachenRenderer, bewegungsGrenzen, type Papierfigur, type PlanOptionen, type Punkt, SCHATTEN_LEICHT, type Stellung, auf, kieferMaximum, loese,
   papierfigur, ruheStellung, skaliert, stellung, zeichenplan, zeichneFigur,
 } from '../src/index.ts';
 
@@ -242,12 +242,15 @@ const ABLAEUFE: Bewegung[] = ['fressen', 'gaehnen', 'feuerspucken'];
 function ablaeufe(r: DrachenRenderer, art: ArtId): void {
   const a = REFERENZ_AUSSEHEN[art], f = figurVon(r, a), n = Number(param.get('bilder') ?? 6);
   const b = bogen(n);
-  const m = Number(param.get('massstab') ?? 300 / (a.kopfLaenge + a.halsLaenge));
   for (const bew of ABLAEUFE) {
+    // vordere Hälfte der Figur in allen Bildern der Bewegung (samt Flamme)
+    const g = bewegungsGrenzen(f, bew);
+    const x0 = Math.max(g.minX, kopfMitte(f)[0] - (a.kopfLaenge + a.halsLaenge) * 1.3);
+    const m = Math.min(420 / (g.maxX - x0), 340 / (g.maxY - g.minY));
+    const mitte: Punkt = [(x0 + g.maxX) / 2, (g.minY + g.maxY) / 2];
     const dauer = bew === 'fressen' ? 7 : 6;
     for (let i = 0; i < n; i++) {
       const t = (dauer * i) / n;
-      const mitte: Punkt = [kopfMitte(f)[0] + a.kopfLaenge * 0.4, kopfMitte(f)[1] * 0.55];
       feld(b, `${bew} t=${t.toFixed(2)}`, figurBild(f, stellung(f.glieder, bew, t), 420, 340, m, mitte));
     }
   }

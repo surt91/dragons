@@ -19,6 +19,7 @@ export default defineConfig({
         start: pfad('index.html'),
         demo: pfad('demo/index.html'),
         posen: pfad('demo/posen.html'),
+        kiefer: pfad('demo/kiefer.html'),
       },
     },
   },

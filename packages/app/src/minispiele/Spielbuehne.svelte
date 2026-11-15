@@ -10,12 +10,14 @@
 -->
 <script lang="ts">
   import { onMount, type Snippet } from 'svelte';
-  import type { HTMLCanvasAttributes, HTMLAttributes } from 'svelte/elements';
+  import type { HTMLCanvasAttributes } from 'svelte/elements';
   import type { Disziplin } from '@drachen/kern';
   import Piktogramm from '../lib/komponenten/Piktogramm.svelte';
   import type { Spielschleife } from './spielschleife.svelte.ts';
 
-  interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'role' | 'tabindex' | 'class' | 'style'> {
+  interface Props {
+    /** Weitere Haken des Spiels (z. B. `data-phase`). */
+    [haken: `data-${string}`]: string | number | undefined;
     schleife: Spielschleife;
     /** Haken `data-minispiel`. */
     minispiel: Disziplin;
@@ -158,7 +160,7 @@
     width: 100%;
     aspect-ratio: 960 / 540;
     border-radius: var(--rund);
-    border: 2px solid rgb(90 62 30 / 0.45);
+    border: 2px solid var(--leinwand-rand);
     background: var(--leinwand-farbe);
     touch-action: none;
     cursor: var(--zeiger-leinwand);

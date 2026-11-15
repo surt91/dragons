@@ -62,6 +62,7 @@
   /* ---- Minispiele (Spielbuehne.svelte): Leinwand vor dem ersten Bild, Schleier über der Pause */
   --leinwand-grund: #ecdfc4; /* Himmel bzw. Prospekt von Rennen und Zielschießen */
   --leinwand-ring: #e8cf9f; /* Zelt der Ringvorführung */
+  --leinwand-rand: rgb(90 62 30 / 0.45);
   --pause-schleier: rgb(245 236 217 / 0.85);
 
   /* ---- Fokus: blauer Tintenring, 6,8 : 1 gegen das Blatt; auf Marmor hell gesäumt (spiel.css) */

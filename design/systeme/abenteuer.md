@@ -11,7 +11,7 @@ Ausflüge sind heute ein besonderer Tag mit einer kurzen Szene. Abenteuer und Sc
 - **Abenteuer und Schatzsuchen** kommen als mehrteilige Ausflüge, nach der Disziplin Kampf.
 - **Abenteuerbuch** als viertes Buch im Buchfenster: je Ausflugsziel eine Seite mit Einträgen in drei Zuständen – *erlebt*, *als Gerücht bekannt*, *abgeschlossen*. Unbekanntes ist unsichtbar.
 - **Gegenstände sind Schlüssel.** Laterne, Seil, Proviant, Sattel und Ähnliches schalten Szenen oder Wahlmöglichkeiten frei. Gegenstände, die Wettbewerbswerte erhöhen, wird es nicht geben.
-- **Besitz der Gegenstände (2026-11-15):** Werkzeuge (Laterne, Seil, Proviant, Kartenstücke, Sattel) gehören dem Gestüt; jeder Drache hat sie auf dem Ausflug dabei. Fundstücke und Andenken gehören dem Drachen und liegen in seinem Hort. Es gibt kein Inventar je Drache.
+- **Besitz der Gegenstände (2026-11-15):** Werkzeuge (Laterne, Seil, Proviant, Kartenstücke, Sattel) gehören dem Gestüt; jeder Drache hat sie auf dem Ausflug dabei. Fundstücke und Andenken gehören dem Drachen und liegen in seinem Hort. Besondere Fundstücke (der gehobene Schatz, ein seltenes Stück von einer Expedition) können stattdessen dem Gestüt gehören und im Trophäenzimmer ausgestellt werden, mit Vermerk, welcher Drache sie gefunden hat. Es gibt kein Inventar je Drache.
 - **Herkunft der Gegenstände (2026-11-15):** Alltägliches gibt es am Händlerhof zu kaufen. Besonderes (Kartenstück, alter Schlüssel, Edelstein) findet man nur: in Szenen, als Geschenk im Brief oder von einer Expedition. Gegenstände werden nicht verbraucht.
 - **Werkbank im Labor (2026-11-15, Idee des Auftraggebers):** Dort werden einzelne Gegenstände hergestellt, repariert oder verbessert – aus einem gefundenen Edelstein wird ein Ring, ein zerbrochener Schlüssel wird wieder ganz. Siehe [Werkbank](#werkbank).
 - **Scheitern ist nie endgültig.** Ein Abenteuer kann misslingen, man kann es aber wieder versuchen.
@@ -75,5 +75,6 @@ Bewusst noch nicht gebaut: Kataloge der Gerüchte und Gegenstände, Wege, sie zu
 
 - **Verletzungen:** kommen sie mit dem Kampf, und wie wirken sie dann auf Abenteuer?
 - **Jagd:** zurückgestellt.
+- **Hort oder Trophäenzimmer:** Legt die Szene fest, wohin ein Fundstück kommt, oder wählt der Spieler? Teilen sich Fundstücke die Regalplätze mit den Trophäen oder bekommen sie eine eigene Vitrine?
 - **Werkbank:** Umfang für die Probe-Schatzsuche (ein oder zwei Rezepte), ob sie ein eigenes Bild im Labor bekommt, ob ein Rezept scheitern kann.
 - **Vertrautheit je Ziel:** ob, und wie stark sie Szenen und Funde verschiebt.

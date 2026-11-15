@@ -1,9 +1,13 @@
 /**
- * Trainingsplatz (ADR 0022): je Disziplin eine Anlage in zwei Stufen und Lehraufträge der Coaches.
+ * Trainingsplatz (ADR 0022): je Disziplin eine Anlage in zwei Stufen, Übungsläufe an einer gebauten Anlage und
+ * Lehraufträge der Coaches.
  *
  * - **Anlagen** sind Gebäude (`GEBAEUDE`, Stufe 0 = nicht gebaut). Welche zu welcher Disziplin gehört, steht in
  *   `ANLAGE_DER_DISZIPLIN`. Stufe 1 beschleunigt das Plantraining der Disziplin (`anlagenTrainingsFaktor`, im
  *   Wochenlauf), Stufe 2 erlaubt Lehraufträge für ihre Meistertechnik.
+ * - **Übungslauf:** reine Abfrage. Sie liefert für einen Drachen und eine Strecke bzw. Bahn die Aufgabe des Minispiels
+ *   mit seinem Bezug, ohne Gegnerfeld, ohne Start und ohne Änderung am Stand – kein Lohn, kein verbrauchter Tag, keine
+ *   Erfahrung, keine Bindung (das hält ADR 0014 ein: Minispiele mit Folgen bleiben die seltenen Höhepunkte).
  * - **Lehrauftrag:** Ein Coach der Disziplin lehrt einem Drachen nebenher eine Meistertechnik, einen Drachen zur Zeit,
  *   `LEHRAUFTRAG.wochen` Wochen lang. Der Auftrag belegt beim Drachen einen der vier Technikplätze. Er endet ohne
  *   Technik, wenn der Coach entlassen wird (der Auftrag hängt am Coach) oder der Drache den Stall verlässt (Verkauf,
@@ -14,9 +18,16 @@ import { DISZIPLIN_NAMEN } from './daten/wettbewerb.ts';
 import { LEHRAUFTRAG, TECHNIK, TECHNIKEN, type TechnikDef } from './daten/zuwendung.ts';
 import { lehrauftragFuer, technikLernGrund, wirkungText } from './besondere-tage.ts';
 import { mitLebensbuch } from './drachenleben.ts';
-import { anlagenStufe, anlagenTrainingsFaktor, fuelleText, gebaeudeStufe, mitDrache } from './grundlagen.ts';
+import type { Veranstaltung } from './festtage.ts';
 import {
-  ANLAGEN, type AnlageId, DISZIPLINEN, type Disziplin, type Drache, type Ereignis, type Personal, type Spielstand, Spielfehler,
+  anlagenStufe, anlagenTrainingsFaktor, fuelleText, gebaeudeStufe, istEigen, lebensphase, mitDrache, phaenotypVon, rennklasseVon,
+} from './grundlagen.ts';
+import {
+  type KorridorEinfluss, type Minispielaufgabe, direktesErgebnis, korridorEinfluesse, schauErgebnis, startbedingungen,
+} from './wettbewerb-wertung.ts';
+import {
+  ANLAGEN, type AnlageId, DISZIPLINEN, type Disziplin, type Drache, type Ereignis, type Korridor, type Personal, type Rennklasse,
+  type Spielstand, Spielfehler, type Streckenprofil, type Zielbahn,
 } from './typen.ts';
 
 // ---------------------------------------------------------------- Anlagen
@@ -83,6 +94,103 @@ function meisterStufe(def: TechnikDef): number {
 /** Name der Anlage in einer Stufe, z. B. „Großer Flugparcours“. */
 function anlagenName(anlage: AnlageId, stufe: number): string {
   return GEBAEUDE[anlage].stufen[Math.max(1, stufe) - 1]?.name ?? GEBAEUDE[anlage].name;
+}
+
+// ---------------------------------------------------------------- Übungslauf
+
+/** Was geübt wird: Schau (offene Klasse), ein Rennen auf einer Strecke oder ein Zielschießen auf einer Bahn. */
+export type Uebungsziel =
+  | { readonly disziplin: 'schau' }
+  | { readonly disziplin: 'rennen'; readonly strecke: Streckenprofil }
+  | { readonly disziplin: 'zielschiessen'; readonly zielbahn: Zielbahn };
+
+export interface Uebungslauf {
+  readonly drachenId: string;
+  readonly ziel: Uebungsziel;
+  readonly anlage: AnlageId;
+  /** Rennklasse des Drachen (nur Rennen). */
+  readonly rennklasse: Rennklasse | null;
+  /** Für das Minispiel relevante Werte (wie `Startvorbereitung.werte`). */
+  readonly werte: Readonly<Record<string, number>>;
+  readonly basiswert: number;
+  /** Korridor der Schau (für die Richterpunkte), sonst `null`. */
+  readonly korridor: Korridor | null;
+  /** Aufgabe des Minispiels mit dem Bezug des Drachen – ohne Gegnerfeld. */
+  readonly aufgabe: Minispielaufgabe;
+  /** Bindung, Eigenheiten und Techniken, die hier wirken (wie vor einem Start). */
+  readonly einfluesse: readonly KorridorEinfluss[];
+}
+
+/** Prüft, ob ein Drache an der Anlage der Disziplin üben kann; Grund oder `null`. */
+export function pruefeUebungslauf(stand: Spielstand, drachenId: string, ziel: Uebungsziel): string | null {
+  const anlage = ANLAGE_DER_DISZIPLIN[ziel.disziplin];
+  if (gebaeudeStufe(stand, anlage) < 1) return `Zum Üben braucht es einen ${GEBAEUDE[anlage].name}.`;
+  const d = stand.drachen[drachenId];
+  if (!d || !istEigen(d)) return 'Der Drache gehört nicht zum Gestüt.';
+  if (d.status === 'ruhestand') return `${d.rufname} genießt den Ruhestand.`;
+  const phase = lebensphase(d, stand.woche);
+  if (phase !== 'halbstarker' && phase !== 'adult' && phase !== 'alt') return `${d.rufname} ist noch zu jung zum Üben.`;
+  return null;
+}
+
+/** Veranstaltung ohne Wettbewerb, auf der der Übungslauf rechnet (eigene Strecke bzw. Ziele je Lauf). */
+function uebungsVeranstaltung(stand: Spielstand, d: Drache, ziel: Uebungsziel, lauf: number): Veranstaltung {
+  const kennung = `uebung-${d.id}-${lauf}`;
+  const basis = {
+    woche: stand.woche, name: 'Übungslauf', liga: 'dorf' as const, startgebuehr: 0, preisgeld: [], rufMindestens: 0,
+    festtag: kennung, meisterschaft: false,
+  };
+  switch (ziel.disziplin) {
+    case 'schau': return { ...basis, id: `${kennung}-schau`, disziplin: 'schau', klasse: 'offen' };
+    case 'rennen': {
+      const rennklasse = rennklasseVon(phaenotypVon(d));
+      return { ...basis, id: `${kennung}-rennen-${ziel.strecke}`, disziplin: 'rennen', strecke: ziel.strecke, rennklasse };
+    }
+    case 'zielschiessen': return { ...basis, id: `${kennung}-zielschiessen-${ziel.zielbahn}`, disziplin: 'zielschiessen', zielbahn: ziel.zielbahn };
+    default: return ziel satisfies never;
+  }
+}
+
+/**
+ * Übungslauf (reine Abfrage): Aufgabe und Bezug des Minispiels für den Drachen auf der gewählten Strecke bzw. Bahn,
+ * mit seinen Werten, Techniken und seiner Tagesform von heute. `lauf` (0, 1, 2 …) wählt eine andere Strecke bzw. andere
+ * Ziele. Ändert den Stand nicht; wirft mit dem Grund aus `pruefeUebungslauf`.
+ */
+export function uebungslauf(stand: Spielstand, drachenId: string, ziel: Uebungsziel, lauf = 0): Uebungslauf {
+  const grund = pruefeUebungslauf(stand, drachenId, ziel);
+  if (grund) throw new Spielfehler('uebungslaufNichtMoeglich', grund);
+  const d = stand.drachen[drachenId]!;
+  const v = uebungsVeranstaltung(stand, d, ziel, lauf);
+  const einfluesse = korridorEinfluesse(stand, d, v);
+  const bed = startbedingungen(stand.zufall.seed, d, v, stand.woche, einfluesse, v.id);
+  return {
+    drachenId, ziel, anlage: ANLAGE_DER_DISZIPLIN[ziel.disziplin], rennklasse: v.rennklasse ?? null, werte: bed.basis.werte,
+    basiswert: bed.basis.basiswert, korridor: bed.korridor, aufgabe: bed.aufgabe, einfluesse,
+  };
+}
+
+/** Ergebnis eines Übungslaufs: in der Einheit der Disziplin, dazu die Führungsgüte p (für die Worte). */
+export interface Uebungsergebnis {
+  readonly ergebnis: number;
+  readonly p: number;
+}
+
+/**
+ * Wertet einen Übungslauf aus, ohne den Stand zu berühren: Schau aus p (Richterpunkte ohne Rauschen), Rennen aus der
+ * Zeit, Zielschießen aus den Punkten – jeweils am eigenen Bezug gemessen. Kein Platz, kein Gegnerfeld.
+ */
+export function uebungsErgebnis(lauf: Uebungslauf, ausfuehrung: number | { readonly zeit: number } | { readonly punkte: number }): Uebungsergebnis {
+  const a = lauf.aufgabe;
+  switch (a.disziplin) {
+    case 'schau': {
+      if (typeof ausfuehrung !== 'number' || !(ausfuehrung >= 0 && ausfuehrung <= 1)) throw new Spielfehler('falscheWertung', 'Die Schau wertet die Vorführung (p zwischen 0 und 1).');
+      return { ergebnis: schauErgebnis(lauf.korridor!, lauf.basiswert, 0, ausfuehrung), p: ausfuehrung };
+    }
+    case 'rennen':
+    case 'zielschiessen':
+      return direktesErgebnis(a, ausfuehrung);
+    default: return a satisfies never;
+  }
 }
 
 // ---------------------------------------------------------------- Lehrauftrag

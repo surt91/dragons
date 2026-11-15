@@ -1,15 +1,15 @@
 /**
- * Trainingsplatz und Meistertechniken (ADR 0022): Anlagen, Lehrauftrag, Wirkung im Minispiel, Mentor.
+ * Trainingsplatz und Meistertechniken (ADR 0022): Anlagen, Übungslauf, Lehrauftrag, Wirkung im Minispiel, Mentor.
  */
 import { describe, expect, it } from 'vitest';
 import {
   ANLAGEN, ANLAGE_DER_DISZIPLIN, DISZIPLINEN, GEBAEUDE, type GebaeudeId, LEHRAUFTRAG, MEISTERTECHNIK, type Spielstand, TECHNIK, TECHNIKEN,
   TRAININGSANLAGE, type Veranstaltung, baueAus, basiswert, beendeWoche, beginneLehrauftrag, brecheLehrauftragAb, entlassePersonal,
-  gebaeudeInfo, korridorEinfluesse, lehrauftraege, neuesSpiel, pruefeLehrauftrag, pruefeTechnik,
-  startbedingungen, stellePersonalEin, technikInfo, technikTage, trainingsplatz, uebeTechnik,
-  verkaufeDrache, weisePlanZu, START_PLAENE, SPIELSTAND_VERSION, deserialisiere, serialisiere,
+  gebaeudeInfo, korridorEinfluesse, lehrauftraege, neuesSpiel, pruefeLehrauftrag, pruefeTechnik, pruefeUebungslauf,
+  rennklasseVon, phaenotypVon, startbedingungen, stellePersonalEin, technikInfo, technikTage, trainingsplatz, uebeTechnik, uebungsErgebnis,
+  uebungslauf, verkaufeDrache, weisePlanZu, START_PLAENE, SPIELSTAND_VERSION, deserialisiere, serialisiere,
 } from '../../src/index.ts';
-import { aendereDrache, fuegeTierHinzu, leeresGestuet, reich, wochen } from './hilfen.ts';
+import { aendereDrache, fuegeTierHinzu, leeresGestuet, reich, tiefFrieren, wochen } from './hilfen.ts';
 
 const MEISTER = Object.values(TECHNIKEN).filter((t) => t.lernweg.weg === 'lehrauftrag');
 
@@ -86,6 +86,49 @@ describe('Anlagen des Trainingsplatzes', () => {
     expect(mit).toBeGreaterThan(ohne);
     expect(fremd).toBe(ohne);
     expect(wochen(baue(start, 'flugparcours', 2), 60).drachen[flieger]!.entwicklung.geschwindigkeit).toBeLessThanOrEqual(1);
+  });
+});
+
+describe('Übungslauf', () => {
+  it('nur an einer gebauten Anlage; liefert Aufgabe und Bezug ohne Gegnerfeld und ändert den Stand nicht', () => {
+    const { s: s0, flieger, laeufer } = gestuet(4);
+    expect(pruefeUebungslauf(s0, flieger, { disziplin: 'rennen', strecke: 'sprint' })).toMatch(/Flugparcours/);
+    expect(() => uebungslauf(s0, flieger, { disziplin: 'rennen', strecke: 'sprint' })).toThrow(/Flugparcours/);
+    const s = tiefFrieren(baue(baue(baue(s0, 'flugparcours', 1), 'schiessstand', 1), 'praesentationsring', 1));
+    const vorher = JSON.stringify(s);
+    const r = uebungslauf(s, flieger, { disziplin: 'rennen', strecke: 'bergpass' });
+    expect(r.aufgabe.disziplin).toBe('rennen');
+    expect(r).not.toHaveProperty('feld');
+    if (r.aufgabe.disziplin !== 'rennen') throw new Error('Rennen erwartet');
+    expect(r.aufgabe.strecke.profil).toBe('bergpass');
+    expect(r.rennklasse).toBe(rennklasseVon(phaenotypVon(s.drachen[flieger]!)));
+    expect(uebungslauf(s, laeufer, { disziplin: 'rennen', strecke: 'bergpass' }).rennklasse).toBe('boden');
+    // Ein anderer Lauf hat eine andere Strecke.
+    const r2 = uebungslauf(s, flieger, { disziplin: 'rennen', strecke: 'bergpass' }, 1);
+    if (r2.aufgabe.disziplin !== 'rennen') throw new Error('Rennen erwartet');
+    expect(r2.aufgabe.strecke.tore).not.toEqual(r.aufgabe.strecke.tore);
+    // Ergebnis am eigenen Bezug: die sauberen Bezugszeit ergibt p = 0,3.
+    expect(uebungsErgebnis(r, { zeit: r.aufgabe.bezug.sauber }).p).toBeCloseTo(0.3, 2);
+    expect(() => uebungsErgebnis(r, 0.5)).toThrow(/Zeit/);
+    const z = uebungslauf(s, flieger, { disziplin: 'zielschiessen', zielbahn: 'kruege' });
+    if (z.aufgabe.disziplin !== 'zielschiessen') throw new Error('Zielschießen erwartet');
+    expect(z.aufgabe.aufgabe.bahn).toBe('kruege');
+    expect(uebungsErgebnis(z, { punkte: 0 })).toEqual({ ergebnis: 0, p: 0 });
+    const sch = uebungslauf(s, flieger, { disziplin: 'schau' });
+    expect(sch.korridor).not.toBeNull();
+    expect(uebungsErgebnis(sch, 1).ergebnis).toBe(sch.korridor!.max);
+    // Nichts hat sich geändert: kein Tag, keine Erfahrung, keine Bindung, kein Zufall verbraucht.
+    expect(JSON.stringify(s)).toBe(vorher);
+  });
+
+  it('Sperrgründe: zu jung, Ruhestand, fremder Drache', () => {
+    let { s, flieger } = gestuet(5);
+    s = baue(s, 'praesentationsring', 1);
+    const jung = fuegeTierHinzu(s, { art: 'wyvern', geschlecht: 'weiblich', alter: 3, aenderung: { rufname: 'Klein' } });
+    expect(pruefeUebungslauf(jung.stand, jung.id, { disziplin: 'schau' })).toMatch(/zu jung/);
+    expect(pruefeUebungslauf(aendereDrache(s, flieger, { status: 'ruhestand' }), flieger, { disziplin: 'schau' })).toMatch(/Ruhestand/);
+    expect(pruefeUebungslauf(s, 'gibtsNicht', { disziplin: 'schau' })).toMatch(/gehört nicht/);
+    expect(pruefeUebungslauf(s, flieger, { disziplin: 'schau' })).toBeNull();
   });
 });
 

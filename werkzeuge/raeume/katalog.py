@@ -482,6 +482,35 @@ for _id, _text in {
     _add(f"{_id}-portraet", Bild(f"figuren/{_id}-portraet", PORTRAET, transparent=True,
                                  referenzen=[f"@figuren/{_id}"], seeds=[1, 2], geaendert_min=0))
 
+# Figuren ohne Vorlage im alten Stil (2026-11-16): neu im Papierstil gemalt (Stil-Satz `objekt` nach der Kamera), auf
+# Papiergrund statt RGBA – figuren_freistellen.py stellt sie mit Grün frei (Stem „papier/<name>-s<seed>“). Richter und
+# Richterin der Ringvorführung, Schießmeister Konrad (Coach Zielschießen), die Schreiberin des Verbands (nur Porträt).
+_OHNE_SCHRIFT = " Nothing in the picture carries letters, numbers or writing."
+for _id, _text in {
+    "richter": "A dignified dragon show judge, a man of about sixty with grey side-whiskers and round brass-rimmed "
+               "spectacles, a dark-green frock coat with a white cravat, a black top hat with a narrow red band, "
+               "holding a small wooden writing board against his chest.",
+    "richterin": "A dignified dragon show judge, a woman of about fifty-five with grey hair pinned up and round "
+                 "brass-rimmed spectacles, a dark-green fitted riding coat with a white lace jabot, a small black top "
+                 "hat with a narrow red band, holding a small wooden writing board against her chest.",
+    "schiessmeister-konrad": "A sturdy target-shooting master for fire-breathing dragons, a man in his fifties with a "
+                             "short grey beard and a weathered, calm face, a dark-green wool coat under a scorched "
+                             "leather apron, thick leather gauntlets, a brass spyglass on his belt, holding a small "
+                             "round wooden target board with painted rings under his arm.",
+    "schreiberin": "A precise, kindly clerk of the dragon breeders' association, a woman in her sixties with grey "
+                   "hair in a neat bun and half-moon spectacles on a chain, a dark slate-blue dress with a white "
+                   "collar and black sleeve protectors, holding a thick closed ledger and a quill pen.",
+}.items():
+    ZIELE[f"figuren/{_id}"] = ("sprite", 700)
+    _add(f"neu-{_id}", Bild(f"figuren/{_id}", _text + _OHNE_SCHRIFT, kamera="figur", **FIGUR, seeds=[3, 4, 5, 6]))
+# Porträt der Schreiberin (App: portraets/verband) als Bearbeitung der gewählten Figur
+# (auswahl.json: figuren/schreiberin)
+ZIELE["portraets/verband"] = ("sprite", 600)
+_add("neu-schreiberin-portraet", Bild("portraets/verband", PORTRAET.replace(" Only this person, isolated, nothing "
+                                      "else.", " Only this person, isolated on the same plain paper, nothing else."),
+                                      referenzen=["@figuren/schreiberin"], seeds=[3, 4, 5], geaendert_min=0,
+                                      diff_max=999))
+
 # Requisiten der App: Strohlager (Notunterbringung im Stallgang), Pergament, Lebensbuch, Bilderrahmen, Rosetten in
 # Silber und Bronze (Pokale der Plätze 2 und 3)
 for _id, (_text, _kamera, _kante) in {

@@ -42,7 +42,7 @@ Gestufte Ketten (Stufe 1 → 2 → 3, Sommer → Winter) entstehen in mehreren L
 | `ebenen.py` | **Ebenenpaar** Objekt + Schatten: Schatten-Ebene eines Sprites aus Alphakanal und Lichtrichtung (Schlag- und Kontaktschatten als Abdunklungsfaktor); Lichtart `wand` für Hängendes (versetzter weicher Schatten auf der Wand) |
 | `insitu.py` | Verfahren A: Zielrahmen, Registrierung (Phasenkorrelation), Differenzmaske, Trennung in Objekt- und Schatten-Ebene, Nieten-Filter mit Maßstabsprüfung, Rückfall auf das Sprite. Seit Arbeitspaket 5 vor allem **In situ auf den Bildern der App** (`app-liste`, `app-erzeugen`, `app-ausschneiden`, `app-liefern`, `app-teilen`, `app-gemeinsam`): Requisit in den leeren Raum des Papierstils zeichnen, mit einer Schlüsselfarbe je Auftrag freistellen, leichter Papierschatten; Aufträge in `AUFTRAEGE` (Stall, Labor, Kontor, Box) |
 | `insitu_bruthaus.py` | In-situ-Aufträge für Bruthaus und Stadt (eigene Tabelle, gleiche Befehle wie `insitu.py`) |
-| `figuren_freistellen.py` | Figuren und Porträts im Papierstil: Rohbild der Umzeichnung per Grün-Bearbeitung freistellen, zuschneiden, liefern |
+| `figuren_freistellen.py` | Figuren und Porträts im Papierstil: Rohbild der Umzeichnung oder neues Rohbild (`papier/<name>-s<seed>`) per Grün-Bearbeitung freistellen, zuschneiden, liefern |
 | `stadt_haendler.py` | Teilneubau der Stadt: Abschnitt Drachenhändler in Drachenmaß in die umgezeichnete Stadt einblenden |
 | `massstab.py` | Maßstab eines Raumbilds prüfen: Messbogen mit Bezugsmenschen und Horizont (Maßstabs-Durchsicht) |
 | `bodenkontakt.py` | Bodenkontakt der Gebäude auf der Übersicht: Gras bzw. Schnee am Sockel, Kontaktschatten, Erde vor der Tür; je Gebäude, Stufe und Jahreszeit (Abschnitt „Bodenkontakt der Gebäude“) |
@@ -104,7 +104,7 @@ python3 -I werkzeuge/raeume/umzeichnen.py liefern-anbau kontor/kontor-2=s6 konto
 - **Varianten:** Ausbaustufen bekommen mit `--von` denselben neuen Teil (kein Modelllauf); so steht ein Requisit im neuen Teil in allen Stufen gleich. Naht Kontor 1 und 3 gegen den Teil von Stufe 2: 12 bzw. 11 Grauwerte im Nahtstreifen, am Bild nicht zu sehen.
 - **Ausbeute 2026-11-15:** 4 von 4 deckungsgleich (Rest 0 px). Das Modell setzt die Ecke zur rechten Seitenwand früher als verlangt (bei x ≈ 2075 statt am Bildrand); die freie Seitenwand dahinter bleibt Platz für die spätere Tür zum Trophäenzimmer.
 - **Requisit im neuen Teil:** `insitu.py app-erzeugen kontor-bautisch` (Rahmen in Bildpixeln = Kern-x + 344), Zustand mit Plan als Bearbeitung; beide Zustände mit `app-gemeinsam kontor-bautisch-plan:s5 --vorn=kontor-bautisch:s3 --ab=300` auf eine Leinwand (gleiche Größe und gleicher Fuß, unter der Zeile 300 gilt die Basis – die Bearbeitung hatte ein Bein 9 px tiefer gezeichnet).
-- **Falle:** Die übrigen In-situ-Aufträge des Kontors (`kontor-post-*`, `kontor-zuchtbuch`, `kontor-trophaee-*`) nennen ihre Rahmen noch in Koordinaten des alten 1600-px-Bilds; seit der Seitenreserve (und jetzt dem Panorama) läge ihr Fenster daneben. Vor einem neuen Lauf auf Bildpixel umrechnen (+ 344).
+- **Falle:** Die übrigen In-situ-Aufträge des Kontors (`kontor-post-*`, `kontor-zuchtbuch`, `kontor-abreisskalender`, `kontor-handbuch`) nennen ihre Rahmen noch in Koordinaten des alten 1600-px-Bilds; seit der Seitenreserve (und jetzt dem Panorama) läge ihr Fenster daneben. Vor einem neuen Lauf auf Bildpixel umrechnen (+ 344). Die Trophäen (`_POKALPLATZ`) und die Plakette sind seit 2026-11-16 umgerechnet.
 
 ### Neu aufbauen (Räume mit Maßstabsfehlern) und neue Bilder
 
@@ -113,6 +113,26 @@ python3 -I werkzeuge/raeume/umzeichnen.py liefern-anbau kontor/kontor-2=s6 konto
 3. `python3 -I werkzeuge/raeume/erzeugen.py <name> [--seeds=…]` → `roh/papier/<name>-s<seed>.png` + JSON; `--prompts` zeigt den vollständigen Prompt vorher.
 4. Sichten (`kontaktbogen.py --nur=<name>`), wählen (`waehlen.py <ziel>=papier/<name>-s<seed>`), `aufbereiten.py --nur=<ziel>`, Anker/Flächen/Türmessung neu (`anker.py`, `raeume.py`, App-Daten), `pruefen.py`, `app_liefern.py --nur=<schlüssel>` (schreibt die Herkunft mit).
 5. Varianten eines neuen oder umgezeichneten Bilds als Bearbeitung mit Referenz im Stil: `"umzeichnen:<schlüssel>:<stem>"` (Ergebnis von `umzeichnen.py`), `"app:<schlüssel>"` (gelieferte Fassung) oder `"papier/<stem>"`. Referenzen auf alte Rohbilder (`@ziel` der alten Auswahl, `spike:…`) ziehen den alten Malstil zurück.
+
+### Neue Figuren und Porträts ohne Vorlage (2026-11-16)
+
+Figuren, für die es kein Bild im alten Stil zum Umzeichnen gibt (Richter und Richterin der Ringvorführung, Schießmeister Konrad, Schreiberin des Verbands):
+
+```bash
+python3 -I werkzeuge/raeume/erzeugen.py neu-richter neu-schiessmeister-konrad        # katalog.py: neu-<id>, Seeds 3–6
+python3 -I werkzeuge/raeume/figuren_freistellen.py freistellen figuren/richter=papier/neu-richter-s4 --bogen=/tmp/b.jpg
+python3 -I werkzeuge/raeume/figuren_freistellen.py liefern figuren/richter=neu-richter-s4
+# Porträt ohne Figur im Spiel: Figur wählen, Porträt als Bearbeitung (PORTRAET), dann freistellen und liefern
+python3 -I werkzeuge/raeume/waehlen.py figuren/schreiberin=papier/neu-schreiberin-s4
+python3 -I werkzeuge/raeume/erzeugen.py neu-schreiberin-portraet
+python3 -I werkzeuge/raeume/figuren_freistellen.py freistellen portraets/verband=papier/neu-schreiberin-portraet-s3
+```
+
+- Die Einträge `neu-<id>` sind Neu-Prompts mit Kamera `figur` (Stil-Satz `objekt`) auf Papiergrund, nicht RGBA: Freigestellt wird wie bei den umgezeichneten Figuren mit Grün.
+- **Falle (behoben):** Das Grün-Bild entstand quadratisch (1024 × 1024); zu einem hohen Rohbild (768 × 1152) gestreckt schnitt das Alpha die Arme ab. Es entsteht jetzt in der Größe des Rohbilds.
+- Ausbeute: Richter 4 von 4, Richterin 3 von 4 (eine mit unförmigen Kniehosen), Konrad 4 von 4, Schreiberin 4 von 4, Porträt 3 von 3. Die neuen Figuren sind etwas naturalistischer und kühler als die umgezeichneten (die tragen noch die runden Gesichter der alten Vorlagen).
+- Porträts als Bearbeitung laufen unten in Papier aus; im Porträtrahmen (`object-fit: cover`) sieht man davon nur einen weichen Rand.
+- Figuren, die nicht auf einer Bühne stehen (Richter in der Ringvorführung), brauchen keine Schatten-Ebene: `liefern … --ohne-schatten`.
 
 ### Bodenkontakt der Gebäude (Übersicht, 2026-11-14)
 

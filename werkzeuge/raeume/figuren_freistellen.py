@@ -8,9 +8,16 @@ Umzeichnung (roh/papier/umzeichnen/<schlüssel>/<stem>.png) mit derselben Grün-
 Umzeichnung liegt im Grün); die Schatten-Ebene rechnet ebenen.py (`papier-boden` für Figuren, keine für Porträts).
 
     python3 -I werkzeuge/raeume/figuren_freistellen.py freistellen <schlüssel>=<stem> …   # Grün, Alpha, Bogen
-    python3 -I werkzeuge/raeume/figuren_freistellen.py liefern <schlüssel>=<stem> …       # in die App (Sperre!)
+    python3 -I werkzeuge/raeume/figuren_freistellen.py liefern <schlüssel>=<stem> … [--ohne-schatten] # in die App (Sperre!)
 
 Ergebnis je Schlüssel in roh/papier/figuren/<schlüssel>/<stem>.webp (+ JSON); Bogen /tmp/figuren-<name>.jpg.
+
+Neue Figuren ohne Vorlage (katalog.py, Einträge `neu-…`, erzeugt mit erzeugen.py) nennen statt des Stems der Umzeichnung
+das Rohbild „papier/<name>-s<seed>“ (roh/papier/<name>-s<seed>.png); gespeichert und geliefert wird unter
+„<name>-s<seed>“:
+
+    python3 -I werkzeuge/raeume/figuren_freistellen.py freistellen figuren/richter=papier/neu-richter-s4
+    python3 -I werkzeuge/raeume/figuren_freistellen.py liefern figuren/richter=neu-richter-s4
 """
 
 from __future__ import annotations
@@ -41,18 +48,28 @@ def _was(schluessel: str) -> tuple[str, str]:
     return ("portrait of the person", "it is") if schluessel.startswith("portraets/") else ("standing person", "they are")
 
 
-def freistellen(schluessel: str, stem: str) -> Path:
+def _rohbild(schluessel: str, stem: str) -> tuple[Path, str]:
+    """Rohbild (PNG, JSON daneben) und Name der Ergebnisse: Umzeichnung oder neues Rohbild „papier/<name>“."""
+    if stem.startswith("papier/"):
+        return PAPIER / f"{stem.removeprefix('papier/')}.png", stem.removeprefix("papier/")
+    return UMGEZEICHNET / schluessel / f"{stem}.png", stem
+
+
+def freistellen(schluessel: str, rohstem: str) -> Path:
     import qwen  # noqa: PLC0415
-    quelle = UMGEZEICHNET / schluessel / f"{stem}.png"
+    quelle, stem = _rohbild(schluessel, rohstem)
     o = ORDNER / schluessel
     o.mkdir(parents=True, exist_ok=True)
     key = o / f"{stem}-key.png"
     was, wer = _was(schluessel)
     prompt = KEY.format(was=was, wer=wer)
+    # Das Grün-Bild im Seitenverhältnis des Rohbilds: Ein quadratisches Grün-Bild zu einem hohen Rohbild (neue Figuren,
+    # 768 × 1152) wurde beim Zurückskalieren gestaucht, das Alpha schnitt dann die Arme ab
+    breite, hoehe = Image.open(quelle).size
     if not key.exists():
         for versuch in range(4):
             try:
-                qwen.erzeugen(prompt, key, breite=1024, hoehe=1024, seed=3, turbo=True, referenzen=[quelle])
+                qwen.erzeugen(prompt, key, breite=breite, hoehe=hoehe, seed=3, turbo=True, referenzen=[quelle])
                 break
             except Exception as fehler:  # noqa: BLE001 – GPU geteilt: Zeitüberschreitungen wiederholen
                 print(f"  {schluessel} {stem}: Versuch {versuch + 1}: {fehler}", flush=True)
@@ -76,16 +93,18 @@ def freistellen(schluessel: str, stem: str) -> Path:
     bild = bild.crop(bb)
     ziel = o / f"{stem}.webp"
     bild.save(ziel, quality=92, alpha_quality=95, method=6)
-    meta_quelle = json.loads((UMGEZEICHNET / schluessel / f"{stem}.json").read_text())
+    meta_quelle = json.loads(quelle.with_suffix(".json").read_text())
     meta = {**{k_: v for k_, v in meta_quelle.items() if k_ not in ("messung", "urteil")},
-            "umgezeichnet": {"stem": stem, "urteil_silhouette": meta_quelle.get("urteil", "")},
+            **({"umgezeichnet": {"stem": stem, "urteil_silhouette": meta_quelle.get("urteil", "")}}
+               if quelle.is_relative_to(UMGEZEICHNET) else {"rohbild": rohstem}),
             "freistellen": {"prompt": prompt, "seed": 3, "werkzeug": WERKZEUG}, "urteil": "ok (freigestellt)"}
     (o / f"{stem}.json").write_text(json.dumps(meta, ensure_ascii=False, indent=2) + "\n")
     print(f"{schluessel} {stem}: {bild.size}", flush=True)
     return ziel
 
 
-def liefern(paare: list[str]) -> None:
+def liefern(paare: list[str], ohne_schatten: bool = False) -> None:
+    """`ohne_schatten`: keine Schatten-Ebene, auch für Figuren (Richter hinter dem Pult der Ringvorführung)."""
     import insitu  # noqa: PLC0415
     versaetze: dict[str, list[int]] = {}
     quellen: dict[str, str] = {}
@@ -101,7 +120,7 @@ def liefern(paare: list[str]) -> None:
         bild.save(ziel, quality=88, alpha_quality=92, method=6)
         herkunft_schreiben(ziel, {**meta, "stem": f"{k}:{stem}", "werkzeug": WERKZEUG,
                                   "geliefert": time.strftime("%Y-%m-%d %H:%M")})
-        if k.startswith("portraets/"):
+        if ohne_schatten or k.startswith("portraets/"):
             insitu.schatten_ebene(k, "-", 1)
         else:
             # Anzeigehöhe der Figuren ≈ 180–380 px bei 700 px Bildhöhe: Weichzeichnung für Bildpixel × 2
@@ -133,9 +152,10 @@ if __name__ == "__main__":
     if befehl == "freistellen":
         for p in paare:
             freistellen(*p.split("="))
+        paare = [p.replace("=papier/", "=") for p in paare]
         bogen(paare, Path(next((a.split("=", 1)[1] for a in sys.argv if a.startswith("--bogen=")),
                                "/tmp/figuren-bogen.jpg")))
     elif befehl == "liefern":
-        liefern(paare)
+        liefern(paare, "--ohne-schatten" in sys.argv)
     else:
         raise SystemExit(__doc__)

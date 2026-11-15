@@ -181,6 +181,20 @@ Alle Befunde mit Einordnung, Abnahmekriterien und Konzepten: [Spieltest-Befunde]
 | Szenen, die vor Version 6 erlebt wurden, haben keine bekannte Wahl (`ErlebteSzene.gewaehlt` leer) | Migration `vonVersion5` | beobachten | – |
 | `ErlebteSzene.ersterDrache` ist eine Drachen-ID; das Buch braucht später den Namen | Abenteuer, Kern | beobachten | bei der Archivform für Tiere außerhalb des Gestüts (Code-Review F14) Name und ID erhalten |
 
+### Aus der anschaulichen Wertung (ADR 0021, 2026-11-15)
+
+| Punkt | Quelle | Status | Idee |
+|---|---|---|---|
+| **Zur Bestätigung:** Einzelheiten von ADR 0021 (Grundtempo aus dem Rennwert mit Exponent, Punkte je Schuss 10 … 1, Krug 10 bzw. 3, Gegner höchstens Güte 0,92, Schau-Korridor ± 12 %) sind ein Vorschlag | ADR 0021 | offen | Spieltest des Auftraggebers; Stellwerte in `daten/minispiele.ts` und `daten/wettbewerb.ts` |
+| Rennen: Die Garantie ist schwächer als im alten Korridor. Mit mittlerer Führung schlägt ein gleich gebauter Drache erst mit 35 % mehr Rennwert sicher jeden schwächeren mit bester Führung; vorher reichten 15 % | ADR 0021, Eigenschaftstest | beobachten | Exponent des Grundtempos (`RENNLAUF.exponent`) anheben, wenn das Rennen zu sehr vom Können abhängt; Langzeit-Probe in [balancing.md](balancing.md) |
+| Zielschießen: Feinabstimmung nur mit simulierten Schützen; der Auftraggeber will sie mit Spieltests machen | ADR 0021 | offen | `FUEHRUNG.gegnerHoechstens`, `SCHIESSSTAND.sauberAnteil`, `SCHUSS_PUNKTE` |
+| Schau: Die Richterpunkte im Minispiel nutzen das Rauschen, das die Auswertung mit dem jetzigen Spielstand zieht (`Startvorbereitung.rauschen`). Ändert sich der Spielstand zwischen Öffnen des Minispiels und Auswertung, weicht das Ergebnis um Bruchteile eines Punktes ab | ADR 0021 | beobachten | heute ändert sich in der Zeit nichts; sonst das Rauschen beim Nennen ziehen und im Start speichern (Versionssprung) |
+| Rennen: Die Marken der Gegner auf der Streckenleiste nehmen ein gleichmäßiges Tempo an; „auf Kurs für Platz …“ ist eine Hochrechnung. Nur das Podest hat Marken | ADR 0021 | beobachten | im Spieltest prüfen, ob es verständlich ist |
+| Rennen: Ein sehr schneller Drache ist auf dem Sprint nach gut 10 s im Ziel, ein sehr langsamer braucht über 50 s (gleiche Strecke für alle) | ADR 0021 | beobachten | Exponent oder Streckenlängen (`RENNSTRECKEN`) anpassen |
+| `Start.basiswert` ist in Rennen und Zielschießen nur noch Auskunft, `Start.korridor` gibt es nur noch in der Schau | ADR 0021 | beobachten | bei der nächsten Änderung der Speicherform aufräumen |
+| Ergebnisse alter Spielstände in Rennen und Zielschießen (ohne `direkt`) zeigen „Wertung 39,7“; die Jahreswertung vergangener Jahre und ein beim Laden halb ausgetragener Festtag reihen sie nicht mehr ein | ADR 0021 | beobachten | – |
+| Lebensbuch: „Bestzeit“ und „Höchstnote“ je Disziplin wären ein schöner Nebeneffekt; heute nennt nur der erste Start das Ergebnis | Auftrag 2026-11-15 | offen | aus den Ergebnissen ableiten (nicht speichern), im Steckbrief zeigen |
+
 ## Räume und Optik
 
 | Punkt | Quelle | Status | Idee |

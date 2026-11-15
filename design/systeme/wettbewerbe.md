@@ -2,9 +2,17 @@
 
 Status: Entwurf · Überarbeitet nach dem [Konzept-Review](../reviews/2026-11-06-konzept-review.md) und der [Konzept-Überarbeitung](../reviews/2026-11-11-konzept-ueberarbeitung.md) · Grundsatzentscheidungen: [ADR 0002](../entscheidungen/0002-minispiele-leistungskorridor-und-coaches.md), [ADR 0011](../entscheidungen/0011-zucht-mit-ertrag.md) (Idealstandard, Liga-Leiter), [ADR 0013](../entscheidungen/0013-zeit-im-fluss-saisonkalender-und-halte.md) (Festtage), [ADR 0014](../entscheidungen/0014-ein-selbst-gefuehrter-start-je-veranstaltung.md) (ein selbst geführter Start) · Verwandte Dokumente: [Attribute](attribute.md)
 
-## Grundprinzip: der Leistungskorridor
+## Grundprinzip: Zucht entscheidet, Können verfeinert
 
-**Zucht entscheidet, Können verfeinert.**
+**Seit [ADR 0021](../entscheidungen/0021-anschauliche-wertung.md) gilt:** Jede Disziplin wertet in ihrer eigenen Einheit (`WERTUNG` in `packages/kern/src/spiel/daten/wettbewerb.ts`). Im Rennen ist die Zeit des Minispiels die Wertung, im Zielschießen sind es die Punkte. Der Drache wirkt im Minispiel selbst: Er fliegt schneller oder langsamer, er zielt ruhiger oder unruhiger. Gegner, Personal und Assistenzmodus bekommen ihr Ergebnis aus denselben Regeln, aus zwei simulierten Bezugsläufen ihres Drachen auf derselben Aufgabe (sauber ohne Taktik, bestmöglich). Ihre Führungsgüte p legt es dazwischen. Nur die **Schau** wertet weiter im Leistungskorridor, der hier beschrieben ist. Dort hält der Richter nach jeder Runde eine Tafel mit den Punkten hoch.
+
+| Disziplin | Wertung | Woher |
+|---|---|---|
+| Rennen (Flug, Boden) | Zeit, weniger ist besser | direkt aus dem Minispiel; alle fliegen dieselbe Strecke |
+| Zielschießen | Punkte, mehr ist besser | direkt aus dem Minispiel; alle schießen auf dieselben Ziele |
+| Schau | Richterpunkte | Leistungskorridor; Erscheinung plus Punkte je Runde |
+
+Der Rest dieses Abschnitts beschreibt den Korridor der Schau.
 
 Aus den Attributen des Drachen, seiner Erfahrung in der Disziplin, seiner Tagesform und in der Schau dem [Idealstandard](#idealstandard-und-standardtafel) seiner Art berechnet sich ein **Basiswert B**. Um diesen Basiswert liegt ein schmaler **Leistungskorridor**. Das Minispiel (oder der Coach) bestimmt nur, **wo im Korridor** das Ergebnis landet.
 
@@ -15,12 +23,12 @@ Leistung    p  ∈ [0, 1]                                  // aus Minispiel oder
 Ergebnis       = Korridor_min + p · (Korridor_max − Korridor_min) + kleines Rauschen
 ```
 
-- Startwerte: `u = o = 10 %`; Schau enger, Rennen weiter (siehe Disziplinen).
+- Breite: `KORRIDOR` in `daten/wettbewerb.ts`; seit ADR 0021 breiter, damit eine gute Vorführung sichtbar mehr bringt.
 - **Garantie (präzisiert)**: Unterscheiden sich zwei Drachen im Basiswert um mehr als die Korridorbreite, ist ihre Reihenfolge unabhängig von `p`. Ein hässlicher Drache schlägt also nie einen deutlich schöneren, und ein Spitzendrache landet auch bei `p = 0` nicht hinter klar schwächeren Gegnern.
 - In den höheren Ligen sind die Felder ausgeglichen. Dort entscheidet `p` öfter, und das ist gewollt: Unter gleich guten Drachen zählt das Können.
 - **Balancing-Richtwert**: In einem Feld von 8 Teilnehmern macht gutes Spiel typischerweise 1–3 Plätze aus.
 - **Kalibrierung der Minispiele**: Ein durchschnittlicher Spieler soll etwa `p ≈ 0,5` erreichen, ein geübter `p ≈ 0,8`. Die Coach-Formel ist darauf abgestimmt.
-- **Das Minispiel misst die Ausführungsqualität relativ zum eigenen Drachen**, nicht absolut. Mit einem langsamen Drachen kann man im Rennen-Minispiel trotzdem `p = 1` erreichen – schneller als sein Korridor erlaubt wird er dadurch aber nicht.
+- **In der Schau misst das Minispiel die Ausführungsqualität relativ zum eigenen Drachen**, nicht absolut. In Rennen und Zielschießen ist das Ergebnis des Minispiels seit ADR 0021 die Wertung; die Führungsgüte p misst der Kern dort nur noch für die Worte zum Ergebnis.
 
 ### NPC-Felder
 
@@ -52,7 +60,8 @@ Vor jeder Nennung zeigt das Anschlagbrett, worauf sich der Spieler einlässt. Wa
 | Stand | Startaussicht |
 |---|---|
 | ohne Messstand | die Einschätzung in Worten und die Liste der Gegner (Gestüt und Art) |
-| mit Messstand oder einem Talentspäher der Stufe 3 | zusätzlich Basiswert und Korridor des eigenen Drachen und sein Platz bei schwachem, durchschnittlichem und geübtem Spiel |
+| immer | was zu schlagen ist, in der Einheit der Disziplin: das beste erwartete Ergebnis im Feld und was fürs Podest reicht ([ADR 0021](../entscheidungen/0021-anschauliche-wertung.md)) |
+| mit Messstand oder einem Talentspäher der Stufe 3 | zusätzlich das erwartete Ergebnis des eigenen Drachen bei schwachem, durchschnittlichem und geübtem Spiel und sein Platz |
 | zu Gegnern | nur, was aus früheren Begegnungen bekannt ist: zu einem Gegner-Gestüt das letzte bekannte Ergebnis in dieser Liga und Disziplin („hat uns im Frühling geschlagen“) |
 
 Die Einschätzung fasst zusammen, wo der eigene Drache bei welchem Spiel landen würde. Das Spiel rechnet sie ohne die verborgene Tagesform der Gegner:
@@ -120,7 +129,8 @@ Entschieden in der [Ergänzung zu ADR 0002](../entscheidungen/0002-minispiele-le
 - **Minispiel „Ringvorführung“**:
   - *Ringlauf*: Rhythmus halten, damit der Drache gleichmäßig läuft. Unruhige Drachen (wenig Gelassenheit) machen das schwerer.
   - *Präsentation*: In Schlüsselmomenten wählt der Spieler, welche Stärke er dem Richter zeigt (Hörner, Flügel, Muster …). Wer die Vorlieben des Richters kennt, ist im Vorteil.
-- Korridor: eng (Startwert ±8 %).
+- Korridor: eng, seit ADR 0021 etwas breiter als zuvor (`KORRIDOR`).
+- **Richterpunkte (ADR 0021):** Vor der ersten Runde steht die Erscheinung fest, das Ergebnis bei der schwächsten Vorführung. Nach jeder Runde (Laufabschnitt mit Präsentation) hält der Richter eine Papptafel mit den Punkten dieser Runde hoch. Erscheinung und Runden ergeben genau das Ergebnis in der Rangliste (`schauErgebnis` im Kern, `pNachRunde` im Minispiel).
 
 ### Idealstandard und Standardtafel
 
@@ -141,7 +151,7 @@ Entschieden in [ADR 0011](../entscheidungen/0011-zucht-mit-ertrag.md). Der Rasse
 - Basiswert aus Geschwindigkeit, Wendigkeit, Ausdauer und Masse, gewichtet nach Streckenprofil.
 - **Minispiel**: Steuerung durch den Parcours, Energiemanagement (Sprinten kostet Ausdauer), Thermik und Windschatten nutzen. Die Attribute bestimmen Höchsttempo, Kurvenradius und Energievorrat.
 - **Animation**: Der eigene Drache und der Schrittmacher fliegen sichtbar. Beim Sprinten und Steigen schlagen sie kräftig mit den Flügeln, beim Reisetempo ruhiger, in der Thermik gleiten sie. Himmelsdrachen bewegen sich mit einer Körperwelle, Lindwürmer im Bodenrennen schlängelnd.
-- Korridor: weiter (Startwert ±15 %).
+- **Wertung (ADR 0021): die Rennzeit.** Alle Starter fliegen dieselbe Strecke (`rennstrecke`, Gestalt je Profil in `RENNSTRECKEN`). Das Reisetempo folgt aus dem Rennwert, dem bisherigen Basiswert mit Attributen nach Strecke, Tagesform, Erfahrung, Alter und Techniken. Ein langsamer Drache braucht sichtbar länger. Die Uhr des Minispiels ist die Rennzeit (Ankunft plus Strafzeit). Marken auf der Streckenleiste zeigen, wo die Gegner bei gleicher Zeit wären. Die Logik steht im Kern (`minispiele/rennlauf.ts`).
 - **Klassen (Entscheidung 2026-11-07): Rennen bleiben offen für alle Arten.** Es gibt keine Art- oder Bauplanklassen wie in der Schau.
   - Begründung: Im Rennen zählt Tempo. Einen schnellen Drachen zu züchten ist genau die Aufgabe, also soll eine langsame Art nicht durch eine eigene Klasse geschützt werden („Zucht entscheidet“).
   - Frust entsteht nicht durch langsame Arten, sondern durch blinde Nennungen. Dagegen hilft die [Startaussicht](#startaussicht-vor-der-nennung).
@@ -171,8 +181,7 @@ Entschieden in [ADR 0018](../entscheidungen/0018-zielschiessen.md); in Kern und 
   - *Einschlag und Rückmeldung:* Der Feuerball fliegt auf genau der Bahn der Vorschau zum Einschlag. Ein Treffer flammt im Ziel auf und brennt einen Fleck hinein, ein Fehlschuss qualmt grau und hinterlässt einen Rußfleck daneben. Getroffen ist, was im gezeichneten Umriss liegt (beim Krug sein Umriss, nicht ein Kreis). Ein Banner nennt den Ausgang (Ring, „Mitte!“, „Zersprungen!“, „Nur ein Sprung“, „Daneben“) und bei einem Fehler in einem Satz den Grund: vom Wind verweht, zu früh losgelassen, zu kurz, verwackelt, daneben gezielt, beim Krug nicht mittig. Ein Schussbrett unten rechts zeigt je Ziel, wie der Schuss saß.
   - *Zielbahnen:* **Scheiben** stehen klein und nah auf Böcken und werden nach fünf gleich breiten Ringen gewertet. **Weitziele** hängen fern an hohen Masten; Wind und Abfall zählen am meisten. **Tonkrüge** sind groß, die Zeit je Krug ist knapp, und ein Krug zerspringt nur voll geladen und mitten in den Bauch getroffen, sonst bekommt er nur einen Sprung. Den Unterschied sagt vor dem Start ein Satz.
   - *Darstellung:* Papiertheater wie das Rennen, prozedural gezeichnet: Prospekt mit Hügeln, die Bahn in die Tiefe, Ziele als Papierteile, vorn die Brüstung, oben eine Wimpelkette. Der eigene Drache steht als Papierfigur am Stand, atmet beim Laden ein und speit beim Schuss Feuer (Bewegung `feuerspucken` der Darstellung). Über der Bühne stehen nur die Zeit je Ziel und der Wind.
-  - *Wertung (ADR 0002):* p vergleicht die Punkte mit zwei Referenzschützen auf derselben Aufgabe mit demselben Drachen: einem bestmöglichen (rechnet Wind und Abfall ganz ein, lässt im ruhigsten Moment los; oberes Ende des Korridors) und einem sauberen ohne Gespür (zielt mit der Hand auf die Mitte, ohne dem Kreuz zu folgen, und lässt bei voller Ladung los; p = 0,30), wie die Referenzläufe des Rennens. Wer dem Kreuz folgt, aber den ruhigen Moment nicht abwartet, landet etwa in der Mitte des Korridors.
-- Korridor: mittel (zwischen Schau und Rennen).
+  - *Wertung (ADR 0021): die Punkte.* Zehn Ringe zählen 10 bis 1, ein zersprungener Krug die volle Zahl, einer mit Sprung einen Teil (`SCHUSS_PUNKTE`). Die Summe der Schüsse ist die Wertung. Gegner und Personal bekommen Punkte zwischen zwei Bezugsschützen mit ihrem Drachen: einem bestmöglichen (rechnet Wind und Abfall ganz ein, lässt im ruhigsten Moment los) und einem sauberen ohne Gespür (zielt mit der Hand auf die Mitte und lässt bei voller Ladung los). Gegner bleiben unter der Höchstpunktzahl (`FUEHRUNG.gegnerHoechstens`). Das Zielschießen ist die Disziplin, in der das Können am meisten ausgleicht. Die Logik steht im Kern (`minispiele/schiessstand.ts`).
 
 ### Kampf (Arena)
 
@@ -181,7 +190,8 @@ Entschieden in [ADR 0018](../entscheidungen/0018-zielschiessen.md); in Kern und 
 - Größe vs. Wendigkeit: Schwere Drachen treffen hart, wendige weichen aus.
 - **Techniken**: Gene (Stachel, Odem-Typ) sowie Training und Mentoren schalten **Kommandos frei**. Deren Grundwirkung gehört zum Basiswert B des Drachen, nicht zu `p`.
 - **Minispiel**: Rundenbasierte Kommandos (Angriff, Odem, Ausweichen, Abwehr, Technik).
-- **Schnittstelle zu ADR 0002**: Auch der Kampf liefert ein `p`, definiert als Anteil guter Entscheidungen im Vergleich zu einer Referenz-KI. Beide Kämpfer haben einen eigenen Korridor; NPC-Gegner und Coaches spielen mit einem `p` aus ihrer Skill-Verteilung. Die Auflösung ist deterministisch: Der Korridor skaliert die Wirksamkeit der Aktionen. Gute Taktik kann knappe Duelle drehen, aber keine deutlich überlegenen Gegner besiegen.
+- **Wertung:** Der Kampf soll von Anfang an direkt gewertet werden ([ADR 0021](../entscheidungen/0021-anschauliche-wertung.md)): Das Ergebnis kommt aus dem Duell, Gegner und Personal rechnen mit derselben Kampflogik. `WERTUNG` verlangt einen Eintrag.
+- **Frühere Schnittstelle zu ADR 0002** (überholt): Auch der Kampf liefert ein `p`, definiert als Anteil guter Entscheidungen im Vergleich zu einer Referenz-KI. Beide Kämpfer haben einen eigenen Korridor; NPC-Gegner und Coaches spielen mit einem `p` aus ihrer Skill-Verteilung. Die Auflösung ist deterministisch: Der Korridor skaliert die Wirksamkeit der Aktionen. Gute Taktik kann knappe Duelle drehen, aber keine deutlich überlegenen Gegner besiegen.
 - Der Kampf ist die aufwendigste Disziplin. Er gehört zum Kern-1.0, kommt aber als letzte Disziplin in Phase 5, nach dem Langzeit-Slice ([Roadmap](../roadmap.md)).
 - Der Coach übernimmt die Taktik mit einer KI, deren Entscheidungsqualität vom Skill abhängt.
 - **Modus (Idee des Auftraggebers, 2026-11-15, bewusst nicht festgelegt):** an gewöhnlichen Festtagen ein Einzelkampf, an besonderen ein Turnierbaum. Es gewinnt, wer seinen Kampf gewinnt – im Turnier also, wer jede Runde gewinnt; die Wertung ist direkt wie bei Rennen und Zielschießen, ohne Korridor. Der Modus wird erst entschieden, wenn der Kampf gebaut wird; bessere Ideen von dann gehen vor.

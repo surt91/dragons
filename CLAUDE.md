@@ -25,7 +25,7 @@ Jedes Paket hat eine eigene `CLAUDE.md` mit seinen Regeln. Lies sie, bevor du do
 ## Arbeitsweise
 
 - Sprache: Deutsch, auch Bezeichner, Kommentare und Commits; echte Umlaute in Texten.
-- Commits: klein, thematisch getrennt, nur eigene Pfade ausdrücklich nennen. Nie `git add -A`: Es können andere Sitzungen im selben Arbeitsbaum arbeiten. Pushen nur auf Bitte.
+- Commits: klein, thematisch getrennt, nur eigene Pfade ausdrücklich nennen. Nie `git add -A`: Es können andere Sitzungen im selben Arbeitsbaum arbeiten. Gepusht wird am Ende einer Roadmap-Phase, wenn die Abschlussprüfung samt Firefox-Lauf durch ist und gefundene Probleme behoben sind; dazwischen nur auf Bitte. Unteragenten pushen nie.
 - Spieltexte folgen `design/oberflaeche/texte-und-hilfen.md`.
 - Bilder entstehen nur über den lokalen Bildserver. Keine externe Bild-API ohne Rückfrage.
 - Für ein Urteil über Struktur und Wartbarkeit einer Änderung gibt es den Agenten `wartbarkeit`.

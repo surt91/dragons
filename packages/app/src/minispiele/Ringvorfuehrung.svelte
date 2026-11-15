@@ -21,7 +21,8 @@
   import { formatProzent } from '../lib/format.ts';
   import type { MinispielProps } from './typen.ts';
   import { type Richter, type Staerken, erzeugeProgramm } from './schau/logik.ts';
-  import type { Sprite } from './schau/zeichnen.ts';
+  import type { RichterBild, Sprite } from './schau/zeichnen.ts';
+  import { bildUrl } from '../raeume/bildquellen.ts';
 
   interface Props extends MinispielProps {
     /** Richter der Veranstaltung; ohne Angabe aus dem Seed erzeugt. */
@@ -74,6 +75,29 @@
       .then(alsSprite, () => drachenSprite(aussehen, { ...SPRITE_GROESSE, dichte: 2 }).then((bild) => ({ bild, ...SPRITE_GROESSE })));
   }
 
+  /** Gemalte Figur hinter dem Richterpult; lädt sie nicht, steht nur das Pult da (`richterFertig` gibt den Start frei). */
+  let richterBild = $state<RichterBild | null>(null);
+  let richterFertig = $state(false);
+  $effect(() => {
+    if (assistenz) return;
+    let aktuell = true;
+    richterBild = null;
+    richterFertig = false;
+    const img = new Image();
+    img.src = bildUrl(`figuren/${programm.richter.figur}`);
+    img.decode().then(
+      () => {
+        if (aktuell) richterBild = { bild: img, breite: img.naturalWidth, hoehe: img.naturalHeight };
+      },
+      (fehler: unknown) => console.error('Richterfigur nicht geladen', fehler),
+    ).finally(() => {
+      if (aktuell) richterFertig = true;
+    });
+    return () => {
+      aktuell = false;
+    };
+  });
+
   $effect(() => {
     if (assistenz) return;
     let aktuell = true;
@@ -102,7 +126,7 @@
   startText="Vorführung beginnen"
   {assistenz}
   automatisch={testmodus !== undefined}
-  bereit={sprite !== null || spriteFehler}
+  bereit={(sprite !== null || spriteFehler) && richterFertig}
   {wiederholbar}
   {onergebnis}
 >
@@ -123,7 +147,7 @@
     </div>
   {/snippet}
   {#snippet spiel(beenden)}
-    <SchauSpiel {programm} {sprite} {seed} {punkteBei} {testmodus} {haltBei} onfertig={beenden} />
+    <SchauSpiel {programm} {sprite} {richterBild} {seed} {punkteBei} {testmodus} {haltBei} onfertig={beenden} />
   {/snippet}
   {#snippet details(e)}
     <dl class="steckbrief">

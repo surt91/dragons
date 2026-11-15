@@ -520,6 +520,74 @@
     "breite": 228,
     "hoehe": 719
   },
+  "figuren/richter": {
+    "datei": "figuren/richter.webp",
+    "art": "sprite",
+    "breite": 243,
+    "hoehe": 700,
+    "fuss": [
+      0.2798,
+      0.9986
+    ],
+    "stand": [
+      0.2346,
+      0.8066
+    ],
+    "schwerpunkt": [
+      0.5053,
+      0.4779
+    ],
+    "quelle": "werkzeuge/raeume/figuren_freistellen.py: figuren/richter neu-richter-s4"
+  },
+  "figuren/richterin": {
+    "datei": "figuren/richterin.webp",
+    "art": "sprite",
+    "breite": 204,
+    "hoehe": 700,
+    "fuss": [
+      0.5074,
+      1.0
+    ],
+    "stand": [
+      0.2157,
+      0.799
+    ],
+    "schwerpunkt": [
+      0.5134,
+      0.4761
+    ],
+    "quelle": "werkzeuge/raeume/figuren_freistellen.py: figuren/richterin neu-richterin-s3"
+  },
+  "figuren/schiessmeister-konrad": {
+    "datei": "figuren/schiessmeister-konrad.webp",
+    "art": "sprite",
+    "breite": 293,
+    "hoehe": 700,
+    "fuss": [
+      0.7799,
+      1.0
+    ],
+    "stand": [
+      0.0819,
+      0.843
+    ],
+    "schwerpunkt": [
+      0.4902,
+      0.4884
+    ],
+    "quelle": "werkzeuge/raeume/figuren_freistellen.py: figuren/schiessmeister-konrad neu-schiessmeister-konrad-s3",
+    "schatten": "figuren/schiessmeister-konrad-schatten",
+    "schattenVersatz": [
+      -6,
+      -4
+    ]
+  },
+  "figuren/schiessmeister-konrad-schatten": {
+    "datei": "figuren/schiessmeister-konrad-schatten.webp",
+    "art": "schatten",
+    "breite": 311,
+    "hoehe": 719
+  },
   "figuren/stallbursche": {
     "datei": "figuren/stallbursche.webp",
     "art": "sprite",
@@ -2387,6 +2455,96 @@
     "breite": 197,
     "hoehe": 239
   },
+  "kontor/trophaee-zielschiessen-gold": {
+    "datei": "kontor/trophaee-zielschiessen-gold.webp",
+    "art": "sprite",
+    "breite": 134,
+    "hoehe": 258,
+    "fuss": [
+      0.4779,
+      1.0
+    ],
+    "stand": [
+      0.0075,
+      1.0
+    ],
+    "schwerpunkt": [
+      0.4963,
+      0.5362
+    ],
+    "quelle": "werkzeuge/raeume/insitu.py: kontor-trophaee-zielschiessen-gold s5",
+    "schatten": "kontor/trophaee-zielschiessen-gold-schatten",
+    "schattenVersatz": [
+      -10,
+      -4
+    ]
+  },
+  "kontor/trophaee-zielschiessen-gold-schatten": {
+    "datei": "kontor/trophaee-zielschiessen-gold-schatten.webp",
+    "art": "schatten",
+    "breite": 163,
+    "hoehe": 286
+  },
+  "kontor/trophaee-zielschiessen-messing": {
+    "datei": "kontor/trophaee-zielschiessen-messing.webp",
+    "art": "sprite",
+    "breite": 132,
+    "hoehe": 255,
+    "fuss": [
+      0.5119,
+      1.0
+    ],
+    "stand": [
+      0.0227,
+      0.9773
+    ],
+    "schwerpunkt": [
+      0.5014,
+      0.4682
+    ],
+    "quelle": "werkzeuge/raeume/insitu.py: kontor-trophaee-zielschiessen-messing s5",
+    "schatten": "kontor/trophaee-zielschiessen-messing-schatten",
+    "schattenVersatz": [
+      -11,
+      -6
+    ]
+  },
+  "kontor/trophaee-zielschiessen-messing-schatten": {
+    "datei": "kontor/trophaee-zielschiessen-messing-schatten.webp",
+    "art": "schatten",
+    "breite": 163,
+    "hoehe": 285
+  },
+  "kontor/trophaee-zielschiessen-zinn": {
+    "datei": "kontor/trophaee-zielschiessen-zinn.webp",
+    "art": "sprite",
+    "breite": 136,
+    "hoehe": 197,
+    "fuss": [
+      0.5478,
+      1.0
+    ],
+    "stand": [
+      0.0,
+      1.0
+    ],
+    "schwerpunkt": [
+      0.4903,
+      0.5084
+    ],
+    "quelle": "werkzeuge/raeume/insitu.py: kontor-trophaee-zielschiessen-zinn s3",
+    "schatten": "kontor/trophaee-zielschiessen-zinn-schatten",
+    "schattenVersatz": [
+      -11,
+      -7
+    ]
+  },
+  "kontor/trophaee-zielschiessen-zinn-schatten": {
+    "datei": "kontor/trophaee-zielschiessen-zinn-schatten.webp",
+    "art": "schatten",
+    "breite": 166,
+    "hoehe": 228
+  },
   "kontor/zuchtbuch": {
     "datei": "kontor/zuchtbuch.webp",
     "art": "sprite",
@@ -2928,6 +3086,25 @@
     ],
     "quelle": "werkzeuge/raeume/figuren_freistellen.py: portraets/tieraerztin-hella objekt-s4"
   },
+  "portraets/verband": {
+    "datei": "portraets/verband.webp",
+    "art": "sprite",
+    "breite": 484,
+    "hoehe": 600,
+    "fuss": [
+      0.5103,
+      0.995
+    ],
+    "stand": [
+      0.0041,
+      0.9793
+    ],
+    "schwerpunkt": [
+      0.4841,
+      0.58
+    ],
+    "quelle": "werkzeuge/raeume/figuren_freistellen.py: portraets/verband neu-schreiberin-portraet-s3"
+  },
   "portraets/vermittlerin": {
     "datei": "portraets/vermittlerin.webp",
     "art": "sprite",
@@ -3355,6 +3532,36 @@
     "art": "schatten",
     "breite": 284,
     "hoehe": 436
+  },
+  "stadt/aushang-zielschiessen": {
+    "datei": "stadt/aushang-zielschiessen.webp",
+    "art": "sprite",
+    "breite": 261,
+    "hoehe": 389,
+    "fuss": [
+      0.5038,
+      0.9974
+    ],
+    "stand": [
+      0.0115,
+      1.0
+    ],
+    "schwerpunkt": [
+      0.4982,
+      0.4983
+    ],
+    "quelle": "werkzeuge/raeume/insitu.py: stadt-aushang-zielschiessen s6",
+    "schatten": "stadt/aushang-zielschiessen-schatten",
+    "schattenVersatz": [
+      -14,
+      -11
+    ]
+  },
+  "stadt/aushang-zielschiessen-schatten": {
+    "datei": "stadt/aushang-zielschiessen-schatten.webp",
+    "art": "schatten",
+    "breite": 302,
+    "hoehe": 431
   },
   "stadt/stadt": {
     "datei": "stadt/stadt.webp",

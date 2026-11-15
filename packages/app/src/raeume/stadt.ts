@@ -4,7 +4,7 @@
  * wartenden Bewerbern, das Anschlagbrett mit gemalten Aushängen der Festtage, das Verbandshaus (Deckkatalog,
  * Farbschläge, Standardtafel, Register des Zuchtbuchs).
  */
-import { DISZIPLIN_NAMEN, type Disziplin, type GeraetId, type Veranstaltung, GERAETE, LIGEN, festtagVorschau, personalKandidaten } from '@drachen/kern';
+import { DISZIPLINEN, DISZIPLIN_NAMEN, type Disziplin, type GeraetId, type Veranstaltung, GERAETE, LIGEN, festtagVorschau, personalKandidaten } from '@drachen/kern';
 import { fenster, zumRaum } from '../lib/fenster.ts';
 import { gibtBild } from './bilder.ts';
 import { STADT } from './daten/stadt.ts';
@@ -19,15 +19,14 @@ const GERAET_BILD: Readonly<Record<GeraetId, string>> = {
 } as Record<GeraetId, string>;
 
 /**
- * Gemalte Aushänge je Disziplin und ihre leere Schreibfläche (Bildanteile u0, v0, u1, v1); `null`: noch kein gemalter
- * Aushang, es hängt ein gezeichnetes Plakat als Platzhalter (design/beobachtungen/raeume-und-bilder.md). `farbe`: Kopfleiste des Platzhalters.
+ * Gemalte Aushänge je Disziplin (in situ am Anschlagbrett gezeichnet, werkzeuge/raeume/insitu_bruthaus.py
+ * `stadt-aushang-*`) und ihre leere Schreibfläche (Bildanteile u0, v0, u1, v1): Bild oben, Siegel unten, dazwischen leer.
  */
 export const AUSHANG = {
-  // in situ am Anschlagbrett gezeichnet (Arbeitspaket 5): Bild oben, Siegel unten, dazwischen leer
-  schau: { gemalt: { bild: 'stadt/aushang-schau', flaeche: [0.12, 0.38, 0.88, 0.76] }, farbe: '#7a2c4a' },
-  rennen: { gemalt: { bild: 'stadt/aushang-rennen', flaeche: [0.11, 0.38, 0.89, 0.79] }, farbe: '#2c4a7a' },
-  zielschiessen: { gemalt: null, farbe: '#4a5a24' },
-} as const satisfies Readonly<Record<Disziplin, { gemalt: { bild: string; flaeche: Beschriftung['flaeche'] } | null; farbe: string }>>;
+  schau: { bild: 'stadt/aushang-schau', flaeche: [0.12, 0.38, 0.88, 0.76] },
+  rennen: { bild: 'stadt/aushang-rennen', flaeche: [0.11, 0.38, 0.89, 0.79] },
+  zielschiessen: { bild: 'stadt/aushang-zielschiessen', flaeche: [0.11, 0.39, 0.89, 0.78] },
+} as const satisfies Readonly<Record<Disziplin, { bild: string; flaeche: Beschriftung['flaeche'] }>>;
 
 /** Leicht schräg angepinnt: Drehung je Platz in Grad. */
 const DREHUNG = [-2.5, 1.8, -1.2, 2.6] as const;
@@ -84,7 +83,8 @@ export function aufbauenStadt(k: RaumKontext, v: Variante): Szene {
   });
   flaechen.push({ id: 'gesindeboerse', punkte: flaeche(v, 'gesindeboerse'), hotspot: { text: `Gesindebörse: ${anzahl(kandidaten.length, 'Bewerbung', 'Bewerbungen')} – ansehen`, aktion: gesinde, zeiger: 'sprechen' } });
 
-  // Gemalte Aushänge am Anschlagbrett: der nächste Festtag (Dorfschau, Dorfrennen) und der übernächste, leicht schräg
+  // Gemalte Aushänge am Anschlagbrett, leicht schräg: je Festtag einer je Disziplin (Dorfschau, Dorfrennen, Dorfschießen),
+  // erst der nächste Festtag; die Plätze des Bretts (Anker `plakat-*`, drei) füllt meist schon er, den Rest der übernächste
   const brett = fenster({ art: 'anschlagbrett' });
   const [naechster, danach] = festtagVorschau(s, 2);
   // Je Liga und Disziplin ein Aushang (an Artklassen-Festtagen steht die Schau für alle Artklassen).
@@ -92,25 +92,17 @@ export function aufbauenStadt(k: RaumKontext, v: Variante): Szene {
     .filter((x) => x.liga === 'dorf' || s.gestuet.ruf >= x.rufMindestens)
     .filter((x, i, alle) => alle.findIndex((y) => y.liga === x.liga && y.disziplin === x.disziplin) === i)
     .map((x) => (x.disziplin === 'schau' && f.klasse === 'art' ? { ...x, name: `${f.name}: ${LIGEN[x.liga].schau} (Artklassen)` } : x))
-    .slice(0, 2));
+    .slice(0, DISZIPLINEN.length));
   ankerReihe(v, 'plakat').forEach((a, i) => {
     const t = termine[i];
     if (!t) return;
     const wann = t.woche === s.woche ? 'diese Woche' : `in ${anzahl(t.woche - s.woche, 'Woche', 'Wochen')}`;
     const hotspot = { text: `Aushang: ${t.name}, ${wann} – Anschlagbrett`, aktion: brett, zeiger: 'ansehen' as const };
     const aushang = AUSHANG[t.disziplin];
-    const bild = aushang.gemalt;
-    if (bild && gibtBild(bild.bild)) {
-      objekte.push({
-        art: 'bild', id: `plakat-${t.id}`, anker: `plakat-${i + 1}`, bild: bild.bild, x: a.x, y: a.y, h: a.h ?? 96,
-        beschriftung: aushangText(t, wann, bild.flaeche, DREHUNG[i % DREHUNG.length]!), schatten: { breite: 0.7, hoehe: 0.06, deckung: 0.25 }, hotspot,
-      });
-    } else {
-      objekte.push({
-        art: 'requisit', id: `plakat-${t.id}`, anker: `plakat-${i + 1}`, x: a.x, y: a.y, b: a.b ?? 104, h: a.h ?? 96, schatten: false, platzhalter: true,
-        requisit: { typ: 'plakat', titel: t.name, zeile: wann, farbe: aushang.farbe }, hotspot,
-      });
-    }
+    objekte.push({
+      art: 'bild', id: `plakat-${t.id}`, anker: `plakat-${i + 1}`, bild: aushang.bild, x: a.x, y: a.y, h: a.h ?? 96,
+      beschriftung: aushangText(t, wann, aushang.flaeche, DREHUNG[i % DREHUNG.length]!), schatten: { breite: 0.7, hoehe: 0.06, deckung: 0.25 }, hotspot,
+    });
   });
   flaechen.push({
     id: 'anschlagbrett', punkte: flaeche(v, 'anschlagbrett'),

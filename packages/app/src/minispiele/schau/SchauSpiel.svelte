@@ -27,11 +27,13 @@
   } from './logik.ts';
   import { ergebnisText } from '@drachen/kern';
   import Tafel from '../Tafel.svelte';
-  import { BREITE, HOEHE, type Sprite, richterSatz, zeichneSchau } from './zeichnen.ts';
+  import { BREITE, HOEHE, type RichterBild, type Sprite, richterSatz, zeichneSchau } from './zeichnen.ts';
 
   interface Props {
     programm: Programm;
     sprite: Sprite | null;
+    /** Gemalte Figur des Richters; `null`, solange sie lädt (dann steht nur das Pult da). */
+    richterBild: RichterBild | null;
     seed: number;
     /** Richterpunkte bei einer Leistung p (`schauErgebnis` des Kerns). */
     punkteBei: (p: number) => number;
@@ -40,7 +42,7 @@
     onfertig: (ergebnis: MinispielErgebnis) => void;
   }
 
-  let { programm, sprite, seed, punkteBei, testmodus, haltBei, onfertig }: Props = $props();
+  let { programm, sprite, richterBild, seed, punkteBei, testmodus, haltBei, onfertig }: Props = $props();
 
   let canvas = $state<HTMLCanvasElement | null>(null);
 
@@ -211,6 +213,7 @@
           moment: momentIndex,
           wahl: wahlInfo,
           bewegung: !bewegungReduziert(),
+          richterBild,
         });
       }
     }

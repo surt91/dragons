@@ -566,7 +566,8 @@ describe('Szenen aus dem Spielstand', () => {
     expect(ids(sz).filter((i) => i.startsWith('schaufenster-')).length).toBe(4);
     expect(ids(sz).filter((i) => i.startsWith('bewerber-')).length).toBeGreaterThan(0);
     const aushaenge = objekteArt(sz, 'bild').filter((o) => o.id.startsWith('plakat-'));
-    expect(aushaenge.length).toBeGreaterThan(0);
+    // je Disziplin ein gemalter Aushang des nächsten Festtags (Dorfschau, Dorfrennen, Dorfschießen)
+    expect(aushaenge.map((a) => a.bild)).toEqual(['stadt/aushang-schau', 'stadt/aushang-rennen', 'stadt/aushang-zielschiessen']);
     for (const a of aushaenge) expect(a.beschriftung?.schrift).toBe('druck');
   });
 

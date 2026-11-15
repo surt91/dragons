@@ -1,0 +1,103 @@
+{
+  "art": "insitu",
+  "auftrag": "kontor-trophaee-zielschiessen-messing",
+  "seed": 5,
+  "prompt": "Image 1 shows a study in a farmhouse: plastered walls above wooden panelling, a wall map, a window, a big wooden writing desk in the middle, an open wooden cupboard with shelves on the right and a wooden floor with a red rectangular frame drawn on it. Draw a brass target-shooting trophy exactly inside the red frame, filling it: a brass round target disc with raised concentric rings, held upright on a slender column with a red and blue band around it, on a square dark wooden base, standing on the shelf; no crown. It carries no letters, numbers, symbols or writing of any kind. Draw it from the same viewpoint as the room, in the same light, at the size of the frame and with the same line width as the room around it. It casts no shadow, and no shadow is painted anywhere. Then remove the red frame completely and keep everything else in image 1 exactly unchanged. Same hand-coloured pen drawing: warm brown ink line work with fine hatching, transparent watercolour washes and cream paper left open for the lights; no opaque paint, no smooth digital shading, no white borders or white outlines around anything.",
+  "referenzen": [
+    "app:kontor/kontor-1 (Ausschnitt ab 1460,26, 3-fach, roter Zielrahmen (1698, 130, 1756, 222))"
+  ],
+  "hintergrund": "kontor/kontor-1",
+  "hintergrund_blob": "f765927cb54e84808dd2569b15236b61d583b2cd",
+  "rahmen": [
+    1698,
+    130,
+    1756,
+    222
+  ],
+  "fenster": [
+    1460,
+    26,
+    3.0
+  ],
+  "stil": "papier-federaquarell",
+  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+  "werkzeug": "werkzeuge/raeume/insitu.py",
+  "dauer": 12.8,
+  "freistellen": {
+    "prompt": "Keep the trophy exactly as it is, with all its parts and colours. Paint everything else in the picture – the background, the walls, the floor and everything around it – in one flat, uniform pure green colour (#00FF00) without any texture, lines or shading. Nothing else changes.",
+    "seed": 3,
+    "ausschnitt": [
+      384,
+      215,
+      1218,
+      685
+    ]
+  },
+  "registrierung": {
+    "massstab": 1.0,
+    "dx": 0,
+    "dy": 0,
+    "korrelation": 0.9048
+  },
+  "urteil": "ok",
+  "bbox_buehne": [
+    1708.3,
+    134.7,
+    1752.3,
+    219.7
+  ],
+  "zoom": 3.0,
+  "guete": 5.56,
+  "stem": "kontor-trophaee-zielschiessen-messing:s5",
+  "messung": {
+    "rechteck": [
+      606,
+      209,
+      1067,
+      688
+    ],
+    "drift_ring": 5.36,
+    "drift_global": 16.42,
+    "registrierung": {
+      "massstab": 1.0,
+      "dx": 0,
+      "dy": 0,
+      "korrelation": 0.8886
+    },
+    "flaeche_geraet": 16596,
+    "soll_flaeche": 26413,
+    "flaeche_objekt": 22184,
+    "flaeche_umfeld": 27908,
+    "randberuehrung": 0.0,
+    "hintergrund_anteil": 0.001,
+    "unten": 580,
+    "oben": 326,
+    "mitte_x": 807,
+    "hoehe": 260,
+    "breite": 168,
+    "fuss_abstand": -10,
+    "mitte_abstand": 6,
+    "ok": true,
+    "schatten_bbox": [
+      722,
+      302,
+      907,
+      601
+    ],
+    "glanz_bbox": [
+      711,
+      309,
+      898,
+      588
+    ],
+    "freistellen": {
+      "iou_differenzmaske": 0.672,
+      "versatz": [
+        2,
+        -4
+      ]
+    },
+    "massstab_ist": 0.95
+  },
+  "geliefert": "2026-11-16 00:30"
+}

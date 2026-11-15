@@ -40,7 +40,7 @@ Ereignisarten (`EreignisArt`): `besondererTag` (nur im Zeitraum), `schlupf`, `ta
 - **Migrationen** (`speichern.ts`, `MIGRATIONEN[v]` bringt Version `v` auf `v + 1`) arbeiten auf rohem JSON mit eigenen, eingefrorenen Konstanten und rufen keinen heutigen Fachcode auf. Was ein Schritt tut, steht an der Funktion. Stände unter `AELTESTE_LADBARE_VERSION` werden mit `Spielfehler.code === 'veralteterSpielstand'` abgelehnt – die App bietet dann ein neues Spiel an.
 - **Aufzählungen wachsen ohne Migration:** Felder je Disziplin (`Drache.erfahrung`) füllt das Laden nach der Migration auf (`ergaenzeAufzaehlungen`, fehlende Disziplin = 0). Eine neue Disziplin braucht deshalb keinen Versionssprung; ein Test entfernt im eingefrorenen Stand eine Disziplin und prüft das Auffüllen.
 - **Eingefrorene Stände:** Zu jeder ladbaren Version liegt eine echte Datei unter `test/spiel/staende/` (Herkunft in der README dort). Sie wird geladen und weitergespielt; ein Test verlangt eine Datei für jede Version bis `SPIELSTAND_VERSION`.
-- Optionale Felder, die ohne Daten auskommen (z. B. `wettbewerb.ausgestellt`, `Brief.ton`, `Drache.ausRitual`), brauchen keine neue Version.
+- Optionale Felder, die ohne Daten auskommen (z. B. `wettbewerb.ausgestellt`, `Brief.ton`, `Drache.ausRitual`, `trophaeenzimmer`), brauchen keine neue Version.
 
 ## Zeit im Fluss: „Weiter“ bis zum nächsten Halt (ADR 0013)
 
@@ -231,6 +231,8 @@ Einzeln eingesetzt, **sie verfallen am Ende der Jahreszeit** (kein Ansparen). Je
 | `beginneAusflug(stand, drachenId, zielId) → { stand, szene }` | verbraucht den Tag; `AusflugSzene` `{ drachenId, name, ziel, szeneId, titel, text, wahl: [{ index: 0 \| 1, text, moeglich }] }` | `pruefeAusflug` |
 | `laufenderAusflug(stand)` | die Szene erneut (z. B. nach dem Laden), sonst `null` | |
 | `waehleImAusflug(stand, wahl) → { stand, ergebnis }` | `AusflugErgebnis` = `TagErgebnis` + `{ wahl, entdeckung, fundstueck }`: Bindung, Stimmung, Eigenheit oder Vorliebe entdecken, etwas Erfahrung, Gold, Fundstück (Lebensbuch `fundstueck`), Lebensbuch `ausflug` | `pruefeAusflugswahl` |
+
+**Karte im Kontor:** `karte(stand)` → je Ausflugsziel `'unbekannt' | 'besucht' | 'abgeschlossen'`, abgeleitet aus `stand.ausfluege.erlebt`.
 
 Daten: `AUSFLUGSZIELE`, `AUSFLUG_SZENEN` (je zwei Wahlmöglichkeiten), `AUSFLUG`, `WESEN_ZUEGE`. Platzhalter `{name}`, `{er}`/`{Er}`, `{ihn}`, `{ihm}` nach dem Geschlecht. Szenen mit `passtZu` (Eigenheiten, Art, Wesenszug – `wesenZuege`, `staerksterWesenszug` –, Lieblingsbeschäftigung) kommen bei passenden Drachen öfter; zuletzt gesehene Szenen (`stand.zuwendung.szenen`) werden gemieden, solange es am Ziel andere gibt. Solange die Wahl aussteht, gehen „Weiter“ und weitere besondere Tage nicht.
 
@@ -507,9 +509,40 @@ Das Regal im Kontor zeigt höchstens `TROPHAEEN.regalPlaetze` Stücke. Gleiche P
 | `stelleTrophaeenAus(stand, schluessel[] \| null)` | Regal bestücken; `null` = wieder automatisch (Feld entfällt). `Spielfehler` `trophaeenAuswahl` | `pruefeTrophaeenAuswahl(stand, schluessel)`: nicht mehr als Regalplätze, keine Doppelten, nur vorhandene Schlüssel |
 
 - **Stapel** (`art` `'pokal'` bei Platz 1, sonst `'rosette'`): je Liga × Disziplin × Platz, Schlüssel `stapel:<liga>:<disziplin>:<platz>`, `anzahl` = wie oft gewonnen, `drachen` = Namen ohne Doppelte, neueste zuerst.
-- **Einzelstücke:** Sieg einer Meisterschaft (`'meisterpokal'`, `meister:<veranstaltungId>`; zählt nicht zusätzlich im Stapel), jede Ehrung der Jahreswertung (`'ehrenteller'`, `ehrung:<jahr>:<liga>:<disziplin>`, `platz` = Rang), jeder anerkannte Farbschlag (`'urkunde'`, `farbschlag:<id>`).
+- **Einzelstücke:** Sieg einer Meisterschaft (`'meisterpokal'`, `meister:<veranstaltungId>`; zählt nicht zusätzlich im Stapel), jeder Championtitel (`'championpokal'`, `champion:<drachenId>:<disziplin>`, ab dem `CHAMPION_SIEGE`-ten Sieg in der Disziplin, abgeleitet mit `championtitel`), jede Ehrung der Jahreswertung (`'ehrenteller'`, `ehrung:<jahr>:<liga>:<disziplin>`, `platz` = Rang), jeder anerkannte Farbschlag (`'urkunde'`, `farbschlag:<id>`).
 - **Wert:** Einzelstücke zuerst, dann Königlich vor Regional vor Dorf (Farbschlag ohne Liga zuletzt unter den Einzelstücken), Platz 1 vor 2 vor 3, dann das jüngere.
 - **Spielstand:** `stand.wettbewerb.ausgestellt?: string[]` – optional; fehlt es, gilt die automatische Wahl. Stücke einer Wahl, die es nicht mehr gibt, fallen beim Anzeigen still heraus.
+
+## Trophäenzimmer (ADR 0023)
+
+Raum hinter der Tür im Kontor ([Entwurf](../../../../design/systeme/trophaeenzimmer.md)). Größen, Kataloge und Sperrgründe: `daten/trophaeenzimmer.ts`. Grundsätze: **Verweise statt Kopien** (ein Stück zeigt auf Trophäe, Fundstück, Drache, Ergebnis, Farbschlag, Brief oder Jahr), **gespeichert ist nur, was der Spieler entscheidet** (`stand.trophaeenzimmer?: TrophaeenzimmerStand`, fehlt = leer, Pokalschrank automatisch), **das Lager wird abgeleitet** (Truhe: nicht ausgestellte Trophäen und Fundstücke; Schubladenschrank: nicht aufgehängte Erinnerungen). Gespeicherte Stellen, die nicht (mehr) passen oder auf Unbekanntes zeigen, zählen beim Lesen nicht; das Stück liegt dann im Lager.
+
+- **Möbel:** Pokalschrank (nur Trophäen) und Vitrine (nur besondere Fundstücke) sind Raster (`raster.ts`: `pruefeLage`, `freieLagen`, `gueltigeBelegung`); der Ehrenplatz auf dem Schubladenschrank nimmt ein Stück jeder Art (`AUSSTELLORT`). Größe je Kontor-Stufe: `TROPHAEENZIMMER_STUFEN` (wächst nur nach rechts und unten, `zimmerMasse`).
+- **Größen:** Trophäen einen Platz, große (Meister-, Championpokal, alles aus der Königlichen Liga: `TROPHAEEN_FORM`, `GROSS_IN_LIGA`) zwei Plätze breit und nur im obersten Fach (`trophaeenGroesse`). Fundstücke nach Seltenheit (`SELTENHEIT`). Flache Trophäen (die Urkunde eines Farbschlags) stehen nicht im Schrank; sie sind die Erinnerung „Zuchterfolg“.
+- **Pokalschrank automatisch** (`pokalschrank: null`): die wertvollsten Stücke, große zuerst oben; eine Wahl aus dem Regal im Kontor (`wettbewerb.ausgestellt`) gilt weiter. Die erste Handlung des Spielers an einer Trophäe macht daraus seine eigene Belegung; neue Trophäen liegen dann in der Truhe.
+- **Erinnerungswand:** gleich große Rahmen (`zimmerMasse(stand).rahmen`), sechs Arten (`ERINNERUNGSARTEN`, `Erinnerung`): Bildnis (eines benannten Drachen, der im Gestüt gelebt hat; nach dem Abschied seine **Gedenktafel**), Moment (Bindungsmoment, Ausflug im Lebensbuch), erste Schleife (erster Sieg des Gestüts, eines Drachen, je Disziplin), Zuchterfolg (Farbschlag), Brief (`ERINNERUNGSWUERDIGER_BRIEF`), Jahresbild (je Jahr nach der Ehrung). Nichts hängt von selbst.
+- **Gedenktafeln:** Meister und Champions haben sie von selbst (`hatEhrentitel`, aus den Ergebnissen); ein aufgehängtes Bildnis wird beim Abschied zur Tafel (Wochenlauf: `gedenktafelBeimAbschied`, Ereignis `abschied`); sonst widmet der Spieler sie.
+- **Briefe** sind die einzige vergängliche Quelle: Ein aufgehängter Brief wird aufbewahrt (`TrophaeenzimmerStand.briefe`, höchstens `ERINNERUNGSWAND.briefeHoechstens`) und fällt nicht mehr aus dem Poststapel (`schreibeBrief`).
+- **Besondere Fundstücke** (`BESONDERE_FUNDSTUECKE`, je Stück einmal, mit Finder und Woche) vergibt eine Ausflugswahl mit `besonderesFundstueck` (`nimmFundstueckAuf`, Lebensbuch `fundstueck`, Zeile im Ergebnis); sie liegen danach in der Truhe.
+- **Malerin** (vorbereitet): `gemalt` je Bildnis bzw. Moment.
+
+| Funktion | Zweck | Prüfung |
+|---|---|---|
+| `trophaeenzimmer(stand)` | **Raumansicht:** `{ stufe, pokalschrank: { mass, stuecke, automatisch }, vitrine, ehrenplatz, truhe, rahmen (je Platz `ErinnerungInfo` oder `null`), schubladenschrank, wandstuecke }` | |
+| `ausstellbareStuecke(stand)` | alle Trophäen (ohne flache) und Fundstücke mit `groesse`, `nurOben` und `ort` (`null` = Truhe) | |
+| `moeglicheLagen(stand, stueck, 'pokalschrank' \| 'vitrine')` | Stellen, an die das Stück passt (Ziehen und Ablegen, Tastatur) | |
+| `stelleAuf(stand, stueck, platz)` | aufstellen oder umstellen; `platz` = `{ ort: 'pokalschrank' \| 'vitrine', lage }` oder `{ ort: 'ehrenplatz' }` | `pruefeAufstellen` (Stück vorhanden, nicht flach, richtiges Möbel, zu groß, belegt, nur oben, Ehrenplatz belegt) |
+| `legeInsLager(stand, stueck)` | in die Truhe | `pruefeInsLager` |
+| `raeumePokalschrankAutomatisch(stand)` | wieder automatisch | |
+| `erinnerungen(stand)` | alle Erinnerungen (`ErinnerungInfo`: Art, Titel, Woche, Drache, `gedenktafel`, `anlaesse`, `gemalt`, `platz`) | |
+| `haengeAuf(stand, erinnerung, platz)`, `nimmAb(stand, platz)` | aufhängen bzw. umhängen; abnehmen in den Schubladenschrank | `pruefeAufhaengen` (Rahmen vorhanden, frei, Erinnerung vorhanden, Schublade für Briefe), `pruefeAbnehmen` |
+| `widmeGedenktafel(stand, drachenId)` | Tafel für einen verstorbenen Drachen ohne Titel | `pruefeWidmung` |
+| `gibBriefFrei(stand, briefId)` | aufbewahrten Brief zurück in die gewöhnliche Post | `pruefeBriefFreigabe` |
+| `setzeGemaelde(stand, erinnerung, gemalt)` | Gemälde statt gezeichnetem Bild | `pruefeGemaelde` |
+| `wandstuecke(stand)` | Wandstücke mit festem Platz (`WANDSTUECKE`), `seit` oder `null` | |
+| `stueckSchluessel`, `erinnerungsSchluessel` | stabile Schlüssel zum Vergleichen und für die Anzeige | |
+
+Sperrgründe: `TROPHAEENZIMMER_GRUENDE`; Aktionen werfen `Spielfehler` `trophaeenzimmer`.
 
 ## Post
 

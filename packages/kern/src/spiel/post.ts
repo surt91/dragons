@@ -4,6 +4,7 @@
  * Bindungsmomente und Abschiedsbriefe.
  */
 import { AMTLICHER_GRUSS, BRIEF_TON, EINLADUNG_AUFBEWAHREN_WOCHEN, POST_MAX, ZEITRAUM_BRIEFE_MAX } from './daten/post.ts';
+import { aufbewahrteBriefe } from './fundstuecke.ts';
 import { type Brief, type BriefTon, type Spielstand, Spielfehler } from './typen.ts';
 
 export { AMTLICHER_GRUSS, BRIEF_TON, EINLADUNG_AUFBEWAHREN_WOCHEN, POST_MAX, ZEITRAUM_BRIEFE_MAX };
@@ -41,9 +42,14 @@ export function schreibeBrief(stand: Spielstand, entwurf: BriefEntwurf): Spielst
     const k = i >= 0 ? i : post.findIndex(routine);
     post = post.filter((_, j) => j !== k);
   }
+  // Briefe, die der Schubladenschrank des Trophäenzimmers aufbewahrt, fallen nicht heraus (höchstens
+  // `ERINNERUNGSWAND.briefeHoechstens`, weniger als `POST_MAX`).
+  const aufbewahrt = aufbewahrteBriefe(stand);
   while (post.length > POST_MAX) {
-    const i = post.findIndex((b) => b.gelesen);
-    post = post.filter((_, k) => k !== (i >= 0 ? i : 0));
+    const i = post.findIndex((b) => b.gelesen && !aufbewahrt.has(b.id));
+    const j = i >= 0 ? i : post.findIndex((b) => !aufbewahrt.has(b.id));
+    if (j < 0) break;
+    post = post.filter((_, k) => k !== j);
   }
   return { ...stand, post };
 }

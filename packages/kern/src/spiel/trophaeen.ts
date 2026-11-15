@@ -4,29 +4,33 @@
  * `TROPHAEEN.regalPlaetze` Stücke; der Spieler wählt sie aus, sonst stehen dort die wertvollsten.
  *
  * - **Stapel:** Platz 1–3 eines Starts, je Liga × Disziplin × Platz ein Stück (Platz 1 Pokal, 2 und 3 Rosette).
- * - **Einzelstücke:** der Sieg einer Meisterschaft (Meistertitel, statt eines Pokals im Stapel), jede Ehrung der
- *   Jahreswertung (Rang 1 ist „Gestüt des Jahres“) und jeder anerkannte Farbschlag.
+ * - **Einzelstücke:** der Sieg einer Meisterschaft (Meistertitel, statt eines Pokals im Stapel), jeder Championtitel
+ *   eines Drachen (`CHAMPION_SIEGE` Siege in einer Disziplin), jede Ehrung der Jahreswertung (Rang 1 ist „Gestüt des
+ *   Jahres“) und jeder anerkannte Farbschlag.
  */
 import { absoluteWoche, kalender } from './grundlagen.ts';
 import { DISZIPLIN_NAMEN, JAHRESWERTUNG, LIGEN, TROPHAEEN } from './daten/wettbewerb.ts';
+import { GROSS_IN_LIGA, type Groesse, TROPHAEEN_FORM, TROPHAEEN_GROESSE, type TrophaeenArt } from './daten/trophaeenzimmer.ts';
 import { wertungsTitel } from './jahreswertung.ts';
 import { type Disziplin, type Liga, type Spielstand, Spielfehler } from './typen.ts';
-import { meistertitel } from './wettbewerb.ts';
+import { istChampion, istMeistersieg, meistertitel } from './wettbewerb.ts';
 import { pokale } from './wettbewerb-anzeige.ts';
 
-/** Form des Stücks: Pokal und Rosette (Stapel), Meisterpokal, Ehrenteller und gerahmte Urkunde (Einzelstücke). */
-export type TrophaeenArt = 'pokal' | 'rosette' | 'meisterpokal' | 'ehrenteller' | 'urkunde';
+export type { TrophaeenArt };
 
 export interface Trophaee {
-  /** Stabiler Schlüssel für die Auswahl, z. B. `stapel:dorf:schau:1`, `meister:<veranstaltungId>`, `ehrung:1:dorf:rennen`, `farbschlag:<id>`. */
+  /**
+   * Stabiler Schlüssel für die Auswahl, z. B. `stapel:dorf:schau:1`, `meister:<veranstaltungId>`, `champion:<drachenId>:schau`,
+   * `ehrung:1:dorf:rennen`, `farbschlag:<id>`. Gespeichert (Regal, Pokalschrank): Sein Aufbau ändert sich nur mit einer Migration.
+   */
   readonly schluessel: string;
   readonly art: TrophaeenArt;
   /** Kurzer Name, z. B. „Dorfschau, Platz 1“ oder „Gestüt des Jahres – Dorfliga Schau, Jahr 1“. */
   readonly name: string;
-  /** Liga und Disziplin (beim Farbschlag `null`). */
+  /** Liga und Disziplin (beim Farbschlag `null`, beim Championtitel ohne Liga). */
   readonly liga: Liga | null;
   readonly disziplin: Disziplin | null;
-  /** Platz bzw. Rang der Jahreswertung (beim Farbschlag `null`). */
+  /** Platz bzw. Rang der Jahreswertung (beim Farbschlag und Championtitel `null`). */
   readonly platz: 1 | 2 | 3 | null;
   /** Metall bzw. Rosette: Gold für Platz 1, Einzelstücke ohne Platz in Gold. */
   readonly stufe: 'gold' | 'silber' | 'bronze';
@@ -41,7 +45,7 @@ export interface Trophaee {
 
 const STUFE = { 1: 'gold', 2: 'silber', 3: 'bronze' } as const;
 const LIGA_WERT: Readonly<Record<Liga, number>> = { dorf: 1, regional: 2, koeniglich: 3 };
-const ART_FOLGE: Readonly<Record<TrophaeenArt, number>> = { meisterpokal: 0, ehrenteller: 1, urkunde: 2, pokal: 3, rosette: 4 };
+const ART_FOLGE: Readonly<Record<TrophaeenArt, number>> = { meisterpokal: 0, championpokal: 1, ehrenteller: 2, urkunde: 3, pokal: 4, rosette: 5 };
 
 /** Wertvollere zuerst: Einzelstücke, dann Königlich vor Regional vor Dorf, Platz 1 vor 2 vor 3, dann das jüngere. */
 function vergleiche(a: Trophaee, b: Trophaee): number {
@@ -58,7 +62,7 @@ export function trophaeen(stand: Spielstand): Trophaee[] {
   const stuecke: Trophaee[] = [];
   const stapel = new Map<string, { t: Trophaee; drachen: { name: string; woche: number }[] }>();
   for (const p of pokale(stand)) {
-    if (p.meisterschaft && p.platz === 1) {
+    if (istMeistersieg(p)) {
       stuecke.push({
         schluessel: `meister:${p.veranstaltungId}`, art: 'meisterpokal', name: `${meistertitel(p.liga, p.disziplin)}, Jahr ${kalender(p.woche).jahr}`,
         liga: p.liga, disziplin: p.disziplin, platz: 1, stufe: 'gold', anzahl: 1, einzelstueck: true, woche: p.woche, drachen: [p.drache],
@@ -84,6 +88,13 @@ export function trophaeen(stand: Spielstand): Trophaee[] {
     const namen = [...drachen].sort((a, b) => b.woche - a.woche).map((d) => d.name);
     stuecke.push({ ...t, drachen: [...new Set(namen)] });
   }
+  for (const c of championtitel(stand)) {
+    const drache = stand.drachen[c.drachenId]?.name ?? c.drachenId;
+    stuecke.push({
+      schluessel: `champion:${c.drachenId}:${c.disziplin}`, art: 'championpokal', name: `Champion ${DISZIPLIN_NAMEN[c.disziplin]}: ${drache}`,
+      liga: null, disziplin: c.disziplin, platz: null, stufe: 'gold', anzahl: 1, einzelstueck: true, woche: c.woche, drachen: [drache],
+    });
+  }
   for (const e of stand.wettbewerb.ehrungen ?? []) {
     const rang = Math.min(3, Math.max(1, e.rang)) as 1 | 2 | 3;
     const name = rang === 1 ? `${wertungsTitel(e.liga, e.disziplin)}, Jahr ${e.jahr}` : `Jahreswertung ${LIGEN[e.liga].bezeichnung} ${DISZIPLIN_NAMEN[e.disziplin]}, Platz ${rang}, Jahr ${e.jahr}`;
@@ -99,6 +110,32 @@ export function trophaeen(stand: Spielstand): Trophaee[] {
     });
   }
   return stuecke.sort(vergleiche);
+}
+
+/**
+ * Championtitel aus den Ergebnissen: Ein Drache trägt ihn in einer Disziplin ab dem Sieg, mit dem `istChampion` gilt
+ * (`woche` = Woche dieses Siegs). Abgeleitet, nicht aus dem Titeltext.
+ */
+export function championtitel(stand: Spielstand): { readonly drachenId: string; readonly disziplin: Disziplin; readonly woche: number }[] {
+  const siege = new Map<string, number>();
+  const titel: { drachenId: string; disziplin: Disziplin; woche: number }[] = [];
+  const ergebnisse = [...stand.wettbewerb.ergebnisse].filter((e) => e.platz === 1).sort((a, b) => a.woche - b.woche);
+  for (const e of ergebnisse) {
+    const k = `${e.drachenId}:${e.disziplin}`;
+    const n = (siege.get(k) ?? 0) + 1;
+    siege.set(k, n);
+    if (istChampion(n) && !istChampion(n - 1)) titel.push({ drachenId: e.drachenId, disziplin: e.disziplin, woche: e.woche });
+  }
+  return titel;
+}
+
+/**
+ * Platzbedarf einer Trophäe im Pokalschrank und ob sie nur ins oberste Fach passt: groß sind Meister- und
+ * Championtitel und alles aus der Königlichen Liga (`TROPHAEEN_FORM`, `GROSS_IN_LIGA`).
+ */
+export function trophaeenGroesse(t: Pick<Trophaee, 'art' | 'liga'>): { readonly groesse: Groesse; readonly nurOben: boolean } {
+  const gross = TROPHAEEN_FORM[t.art].gross || (t.liga !== null && GROSS_IN_LIGA[t.liga]);
+  return gross ? { groesse: TROPHAEEN_GROESSE.gross, nurOben: true } : { groesse: TROPHAEEN_GROESSE.klein, nurOben: false };
 }
 
 /** Ob der Spieler das Regal selbst bestückt hat (sonst stehen dort automatisch die wertvollsten Stücke). */

@@ -1,0 +1,203 @@
+/**
+ * Trophäenzimmer (design/systeme/trophaeenzimmer.md, ADR 0023): Größen, Kataloge und Texte. Was „vorläufig“ heißt, hat
+ * der Auftraggeber noch nicht abgenommen; die Werte stehen nur hier.
+ */
+import type { BriefArt, Liga } from '../typen.ts';
+
+// ---------------------------------------------------------------- Raster
+
+/** Breite und Höhe eines Stücks in Feldern bzw. Plätzen. */
+export interface Groesse {
+  readonly breite: number;
+  readonly hoehe: number;
+}
+
+/** Spalten und Zeilen eines Rasters (Pokalschrank: Plätze je Fach und Fächer, oberstes Fach = Zeile 0). */
+export interface Rastermass {
+  readonly spalten: number;
+  readonly zeilen: number;
+}
+
+// ---------------------------------------------------------------- Trophäen
+
+/** Form einer Trophäe: Pokal und Rosette (Stapel), Meister- und Championpokal, Ehrenteller, gerahmte Urkunde. */
+export const TROPHAEEN_ARTEN = ['pokal', 'rosette', 'meisterpokal', 'championpokal', 'ehrenteller', 'urkunde'] as const;
+export type TrophaeenArt = (typeof TROPHAEEN_ARTEN)[number];
+
+/**
+ * Was die Form für das Trophäenzimmer bedeutet:
+ * - `gross`: zwei Plätze breit und so hoch, dass das Stück nur ins oberste Fach passt (entschieden 2026-11-15 für
+ *   Meistertitel und Championtitel; dazu alles aus einer Liga mit `GROSS_IN_LIGA`).
+ * - `flach`: steht nicht im Pokalschrank und nicht in der Truhe. Die einzige flache Trophäe ist die Urkunde eines
+ *   anerkannten Farbschlags; im Trophäenzimmer ist sie die Erinnerung „Zuchterfolg“ (vorläufig, abzunehmen).
+ */
+export const TROPHAEEN_FORM = {
+  pokal: { gross: false, flach: false },
+  rosette: { gross: false, flach: false },
+  meisterpokal: { gross: true, flach: false },
+  championpokal: { gross: true, flach: false },
+  ehrenteller: { gross: false, flach: false },
+  urkunde: { gross: false, flach: true },
+} as const satisfies Readonly<Record<TrophaeenArt, { readonly gross: boolean; readonly flach: boolean }>>;
+
+/** Alles aus der Königlichen Liga ist ein großes Stück (entschieden 2026-11-15). */
+export const GROSS_IN_LIGA = { dorf: false, regional: false, koeniglich: true } as const satisfies Readonly<Record<Liga, boolean>>;
+
+/** Platzbedarf im Pokalschrank: ein Platz, große Stücke zwei Plätze breit (nur im obersten Fach). */
+export const TROPHAEEN_GROESSE = {
+  klein: { breite: 1, hoehe: 1 },
+  gross: { breite: 2, hoehe: 1 },
+} as const satisfies Readonly<Record<'klein' | 'gross', Groesse>>;
+
+// ---------------------------------------------------------------- Besondere Fundstücke
+
+/** Seltenheitsstufen besonderer Fundstücke (entschieden 2026-11-15). */
+export const SELTENHEITEN = ['ungewoehnlich', 'selten', 'kostbar', 'sagenhaft'] as const;
+export type Seltenheit = (typeof SELTENHEITEN)[number];
+
+/**
+ * Name und Platzbedarf in der Vitrine je Stufe. Der Entwurf nennt „etwa 1×1, 1×2, 2×2, 2×3“; gelesen als Höhe × Breite
+ * (Zeilen × Spalten), damit lange Stücke wie ein Horn liegen statt stehen (vorläufig, abzunehmen).
+ */
+export const SELTENHEIT = {
+  ungewoehnlich: { name: 'ungewöhnlich', groesse: { breite: 1, hoehe: 1 } },
+  selten: { name: 'selten', groesse: { breite: 2, hoehe: 1 } },
+  kostbar: { name: 'kostbar', groesse: { breite: 2, hoehe: 2 } },
+  sagenhaft: { name: 'sagenhaft', groesse: { breite: 3, hoehe: 2 } },
+} as const satisfies Readonly<Record<Seltenheit, { readonly name: string; readonly groesse: Groesse }>>;
+
+/** Woher ein besonderes Fundstück kommt (design/systeme/abenteuer.md, „Herkunft der Gegenstände“). */
+export type FundstueckHerkunft = 'abenteuer' | 'schatzsuche' | 'expedition' | 'brief';
+
+export interface FundstueckDef {
+  readonly name: string;
+  readonly seltenheit: Seltenheit;
+  readonly beschreibung: string;
+  readonly herkunft: FundstueckHerkunft;
+}
+
+/**
+ * Katalog der besonderen Fundstücke: Sie gehören dem Gestüt und stehen in der Vitrine (Fundstücke für den Hort gehören
+ * dem Drachen und stehen in `AUSFLUG_SZENEN`). Bisher bringt keine Szene eines; der Katalog wächst mit den Schatzsuchen
+ * und Expeditionen. Nur, was der Entwurf schon nennt (design/beobachtungen/drachenleben-und-abenteuer.md).
+ */
+export const BESONDERE_FUNDSTUECKE = {
+  wilddrachenhorn: {
+    name: 'Horn eines uralten Wilddrachen',
+    seltenheit: 'kostbar',
+    beschreibung: 'Lang, gewunden und schwer wie ein Ast. Wer es fand, erzählt die Geschichte gern.',
+    herkunft: 'abenteuer',
+  },
+} as const satisfies Readonly<Record<string, FundstueckDef>>;
+export type FundstueckId = keyof typeof BESONDERE_FUNDSTUECKE;
+
+// ---------------------------------------------------------------- Möbel
+
+/** Möbel, auf oder in denen ein Stück ausgestellt wird. */
+export const AUSSTELLORTE = ['pokalschrank', 'vitrine', 'ehrenplatz'] as const;
+export type Ausstellort = (typeof AUSSTELLORTE)[number];
+
+/** Arten ausstellbarer Stücke (Gegenständliches). */
+export type StueckArt = 'trophaee' | 'fundstueck';
+
+/**
+ * Was wohin darf (entschieden 2026-11-15): Pokalschrank nur Trophäen, Vitrine nur besondere Fundstücke, auf dem
+ * Ehrenplatz des Schubladenschranks eine Trophäe oder ein Fundstück.
+ */
+export const AUSSTELLORT = {
+  pokalschrank: { name: 'Pokalschrank', nimmt: { trophaee: true, fundstueck: false } },
+  vitrine: { name: 'Vitrine', nimmt: { trophaee: false, fundstueck: true } },
+  ehrenplatz: { name: 'Ehrenplatz', nimmt: { trophaee: true, fundstueck: true } },
+} as const satisfies Readonly<Record<Ausstellort, {
+  readonly name: string; readonly nimmt: Readonly<Record<StueckArt, boolean>>;
+}>>;
+
+/**
+ * Größe von Pokalschrank und Vitrine und Zahl der Rahmen an der Erinnerungswand je Ausbaustufe des Kontors (Index =
+ * Stufe − 1; so viele Einträge wie `GEBAEUDE.kontor.stufen`, ein Test prüft das). Jede Stufe ist in jeder Richtung
+ * mindestens so groß wie die vorige: Was steht, bleibt beim Ausbau stehen. Stufe 1 hat wie das Regal im Kontor acht
+ * Plätze im Pokalschrank. Alle Zahlen vorläufig, abzunehmen.
+ */
+export const TROPHAEENZIMMER_STUFEN: readonly {
+  readonly pokalschrank: Rastermass;
+  readonly vitrine: Rastermass;
+  readonly rahmen: number;
+}[] = [
+  { pokalschrank: { spalten: 4, zeilen: 2 }, vitrine: { spalten: 4, zeilen: 2 }, rahmen: 4 },
+  { pokalschrank: { spalten: 4, zeilen: 3 }, vitrine: { spalten: 5, zeilen: 3 }, rahmen: 6 },
+  { pokalschrank: { spalten: 5, zeilen: 4 }, vitrine: { spalten: 6, zeilen: 4 }, rahmen: 9 },
+];
+
+// ---------------------------------------------------------------- Erinnerungswand
+
+/** Die sechs Arten von Erinnerungen (entschieden 2026-11-15). Eine Gedenktafel ist das Bildnis eines verstorbenen Drachen. */
+export const ERINNERUNGSARTEN = ['bildnis', 'moment', 'schleife', 'zuchterfolg', 'brief', 'jahresbild'] as const;
+export type ErinnerungsArt = (typeof ERINNERUNGSARTEN)[number];
+
+/** Namen der Arten; `malbar`: Die Malerin kann ein Gemälde davon machen, das das gezeichnete Bild ersetzt. */
+export const ERINNERUNGSART = {
+  bildnis: { name: 'Bildnis', malbar: true },
+  moment: { name: 'Moment', malbar: true },
+  schleife: { name: 'Erste Schleife', malbar: false },
+  zuchterfolg: { name: 'Zuchterfolg', malbar: false },
+  brief: { name: 'Brief', malbar: false },
+  jahresbild: { name: 'Jahresbild', malbar: false },
+} as const satisfies Readonly<Record<ErinnerungsArt, { readonly name: string; readonly malbar: boolean }>>;
+
+/**
+ * Welche Briefe sich aufhängen lassen: Dankschreiben eines Halters oder Gönners (entschieden 2026-11-15). Heute schreibt
+ * nur der Halter über den Erfolg seines Drachen; einen Gönnerbrief gibt es noch nicht (vorläufig, abzunehmen).
+ */
+export const ERINNERUNGSWUERDIGER_BRIEF = {
+  halterbrief: true,
+  schlupfbrief: false, urkunde: false, ehrung: false, verband: false, einladung: false, abschied: false, zeitraum: false,
+  wochenbrief: false, mitteilung: false, bindungsmoment: false,
+} as const satisfies Readonly<Record<BriefArt, boolean>>;
+
+/**
+ * - `briefeHoechstens`: so viele Briefe bewahrt der Schubladenschrank auf (aufgehängte mitgezählt); sie fallen nicht
+ *   aus dem Poststapel. Höchstens die Hälfte von `POST_MAX` (Test). Vorläufig, abzunehmen.
+ */
+export const ERINNERUNGSWAND = { briefeHoechstens: 24 } as const;
+
+// ---------------------------------------------------------------- Wandstücke
+
+/** Woran ein Wandstück hängt; jede Bedingung wird aus vorhandenen Daten abgeleitet. */
+export type WandstueckBedingung = { readonly art: 'ersterMeistertitel' };
+
+/**
+ * Wandstücke: Einzelstücke mit festem Platz im Raumbild. Welche es gibt, ist im Entwurf offen; hier nur, was er schon
+ * nennt und das Spiel heute hergibt (vorläufig, abzunehmen). Der Rest steht in design/beobachtungen/drachenleben-und-abenteuer.md.
+ */
+export const WANDSTUECKE = {
+  meisterurkunde: {
+    name: 'Urkunde des ersten Meistertitels',
+    beschreibung: 'Gerahmt über dem Pokalschrank: der erste Meistertitel des Gestüts.',
+    bedingung: { art: 'ersterMeistertitel' },
+  },
+} as const satisfies Readonly<Record<string, { readonly name: string; readonly beschreibung: string; readonly bedingung: WandstueckBedingung }>>;
+export type WandstueckId = keyof typeof WANDSTUECKE;
+
+// ---------------------------------------------------------------- Texte
+
+/** Sperrgründe (kurz, ohne Regel-Erklärung, design/oberflaeche/texte-und-hilfen.md). */
+export const TROPHAEENZIMMER_GRUENDE = {
+  unbekannt: 'Dieses Stück gibt es nicht.',
+  flach: 'Urkunden hängen an der Wand, nicht im Schrank.',
+  falscherOrt: 'Trophäen stehen im Pokalschrank, Fundstücke in der Vitrine.',
+  ausserhalb: 'Dort ist kein Platz für ein so großes Stück.',
+  belegt: 'Dort steht schon etwas.',
+  nurOben: 'Große Trophäen passen nur ins oberste Fach.',
+  ehrenplatzBelegt: 'Auf dem Ehrenplatz steht schon etwas.',
+  nichtAusgestellt: 'Das Stück liegt schon im Lager.',
+  rahmenFehlt: 'Diesen Rahmen gibt es nicht.',
+  rahmenBelegt: 'In diesem Rahmen hängt schon etwas.',
+  rahmenLeer: 'In diesem Rahmen hängt nichts.',
+  erinnerungFehlt: 'Diese Erinnerung gibt es nicht.',
+  schubladeVoll: 'Im Schubladenschrank ist kein Platz für noch einen Brief.',
+  briefHaengt: 'Der Brief hängt an der Wand.',
+  briefNichtAufbewahrt: 'Dieser Brief liegt nicht im Schubladenschrank.',
+  keinAbschied: 'Eine Gedenktafel gibt es nur für verstorbene Drachen des Gestüts.',
+  tafelDa: 'Für diesen Drachen gibt es schon eine Gedenktafel.',
+  nichtMalbar: 'Davon malt die Malerin kein Bild.',
+} as const;

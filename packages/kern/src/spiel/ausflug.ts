@@ -28,6 +28,8 @@ import {
   type Verborgenes, deckeZufaelligAuf, erfahrungsZuwachs, hatEigenheit, mitLebensbuch, verborgenes, wesenZuege,
 } from './drachenleben.ts';
 import { fuelleText, hauptart, istEigen, lebensphase, mitDrache, zufallsstrom } from './grundlagen.ts';
+import { BESONDERE_FUNDSTUECKE } from './daten/trophaeenzimmer.ts';
+import { nimmFundstueckAuf } from './fundstuecke.ts';
 import { STIMMUNGEN } from './daten/drachenleben.ts';
 import { type Ausflugsstand, type Drache, type Spielstand, Spielfehler } from './typen.ts';
 
@@ -271,10 +273,16 @@ export function waehleImAusflug(stand: Spielstand, wahl: number): { stand: Spiel
     wirkungen.push(`Fundstück fürs Lebensbuch: ${e.fundstueck}`);
   }
   d = mitLebensbuch(d, { woche: s.woche, art: 'ausflug', text: `Ausflug ${ziel.richtung}: ${fuelleText(def.titel, d)}.`, bezug: def.id });
+  let besonderes: ReturnType<typeof nimmFundstueckAuf> | null = null;
+  if (e.besonderesFundstueck) {
+    besonderes = nimmFundstueckAuf(s, e.besonderesFundstueck, d.id);
+    if (besonderes.neu) d = mitLebensbuch(d, { woche: s.woche, art: 'fundstueck', text: `Fand ${BESONDERE_FUNDSTUECKE[e.besonderesFundstueck].name}.`, bezug: def.id });
+    wirkungen.push(besonderes.zeile);
+  }
 
   const stimmung = 1 + (e.stimmung ?? 0);
   d = froher(d);
-  s = mitTagesStimmung(mitDrache(s, d), d.id, stimmung);
+  s = mitTagesStimmung(mitDrache(besonderes?.stand ?? s, d), d.id, stimmung);
   s = {
     ...s,
     gestuet: { ...s.gestuet, geld: Math.round((s.gestuet.geld + gold) * 10) / 10 },
@@ -289,4 +297,21 @@ export function waehleImAusflug(stand: Spielstand, wahl: number): { stand: Spiel
       bindungsmomente: fertig.bindungsmomente, wahl: fuelleText(w.text, d), entdeckung, fundstueck: e.fundstueck ?? null,
     },
   };
+}
+
+/** Zustand eines Ausflugsziels auf der Karte im Kontor (design/systeme/abenteuer.md, „Karte im Kontor“). */
+export type KartenZustand = 'unbekannt' | 'besucht' | 'abgeschlossen';
+
+/**
+ * Die Karte im Kontor füllt sich mit dem Erlebten: je Ausflugsziel unbekannt (noch nie dort), besucht (eine Szene
+ * erlebt) oder abgeschlossen (eine Szene dort abgeschlossen, z. B. ein gehobener Schatz). Abgeleitet aus
+ * `stand.ausfluege.erlebt`, nichts gespeichert. Verborgene Ziele gibt es noch nicht.
+ */
+export function karte(stand: Spielstand): Readonly<Record<AusflugszielId, KartenZustand>> {
+  const zustand = (ziel: AusflugszielId): KartenZustand => {
+    const erlebt = AUSFLUG_SZENEN.filter((sz) => sz.ziel === ziel).map((sz) => stand.ausfluege.erlebt[sz.id]).filter((e) => e !== undefined);
+    if (erlebt.some((e) => e.abgeschlossen !== undefined)) return 'abgeschlossen';
+    return erlebt.length > 0 ? 'besucht' : 'unbekannt';
+  };
+  return Object.fromEntries((Object.keys(AUSFLUGSZIELE) as AusflugszielId[]).map((z) => [z, zustand(z)])) as Record<AusflugszielId, KartenZustand>;
 }

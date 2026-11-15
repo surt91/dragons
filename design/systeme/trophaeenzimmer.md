@@ -1,6 +1,6 @@
 # Trophäenzimmer
 
-Status: Entwurf · Ideen, noch nicht entschieden, außer wo „entschieden“ steht (Auftraggeber, 2026-11-15) · Getrennt aus [Abenteuer](abenteuer.md) am 2026-11-15 · Verwandt: [Abenteuer](abenteuer.md) (Fundstücke, Besitz der Gegenstände), [Hort](drachenleben.md#hort), [Künstler](kuenstler.md) (Malerin), [Ahnengalerie](drachenleben.md#alter-abschied-und-vermächtnis)
+Status: Entwurf · Ideen, noch nicht entschieden, außer wo „entschieden“ steht (Auftraggeber, 2026-11-15); Kern gebaut, Einzelheiten vorläufig ([ADR 0023](../entscheidungen/0023-trophaeenzimmer-im-kern.md)) · Getrennt aus [Abenteuer](abenteuer.md) am 2026-11-15 · Verwandt: [Abenteuer](abenteuer.md) (Fundstücke, Besitz der Gegenstände), [Hort](drachenleben.md#hort), [Künstler](kuenstler.md) (Malerin), [Ahnengalerie](drachenleben.md#alter-abschied-und-vermächtnis)
 
 Was ins Trophäenzimmer kommt und wem es gehört, steht unter [Besitz der Gegenstände](abenteuer.md#entschieden). Zeitplan und Umfang für 1.0 stehen in [Abenteuer](abenteuer.md#entschieden) und in der [Roadmap](../roadmap.md).
 
@@ -56,8 +56,26 @@ Eine Vitrine im Trophäenzimmer für besondere Fundstücke, getrennt von den Reg
 - **Freies Anordnen** (entschieden 2026-11-15): Der Spieler stellt die Stücke selbst ins Raster. Das ist das erste Ziehen und Ablegen im Spiel; es braucht auch einen Weg über die Tastatur (Stück wählen, Feld wählen).
 - **Vitrine und Pokalschrank wachsen mit dem Ausbau** (entschieden 2026-11-15). Beide stehen im Kontor – der Pokalschrank heute schon –, also hängt ihre Größe an den Ausbaustufen des Kontors (`GEBAEUDE.kontor`), nicht an einem eigenen Gebäude. Die Regalplätze der Trophäen (`TROPHAEEN.regalPlaetze`) werden dafür ein Wert je Stufe.
 
+## Im Kern festgelegt (vorläufig, abzunehmen)
+
+Der Kern ist gebaut ([ADR 0023](../entscheidungen/0023-trophaeenzimmer-im-kern.md); Funktionen in der [README des Kerns](../../packages/kern/src/spiel/README.md#trophäenzimmer-adr-0023)). Wo der Entwurf etwas offen ließ, gilt bis zur Abnahme:
+
+- **Größen je Kontor-Stufe** stehen in `TROPHAEENZIMMER_STUFEN`: Pokalschrank, Vitrine und Zahl der Rahmen wachsen mit jeder Stufe, nie zurück. Stufe 1 hat im Pokalschrank so viele Plätze wie das Regal im Kontor.
+- **Seltenheitsgrößen** als Höhe × Breite gelesen: ungewöhnlich 1×1, selten 1 hoch und 2 breit, kostbar 2×2, sagenhaft 2 hoch und 3 breit (`SELTENHEIT`).
+- **Championtitel** sind eine eigene Trophäe (Championpokal), groß wie der Meistertitel.
+- **Die Urkunde eines Farbschlags** ist flach: kein Stück für Pokalschrank oder Truhe, sondern die Erinnerung „Zuchterfolg“. Jeder anerkannte Farbschlag ist ein Zuchterfolg.
+- **Ehrenplatz:** eine Trophäe oder ein Fundstück jeder Größe. Ist er belegt, muss das Stück erst ins Lager.
+- **Neue Stücke** liegen im Lager. Solange der Spieler den Pokalschrank nicht selbst eingeräumt hat, steht dort automatisch das Wertvollste (auch eine Wahl aus dem bisherigen Regal); danach kommen neue Trophäen in die Truhe.
+- **Bildnisse** gibt es von jedem benannten Drachen, der im Gestüt gelebt hat und noch lebt, auch verkauft oder vermittelt. Ein aufgehängtes Bildnis bleibt beim Abschied als Gedenktafel; mit Meister- oder Championtitel liegt die Tafel von selbst bereit, sonst widmet der Spieler sie.
+- **Momente:** jeder Bindungsmoment und jeder Ausflug aus dem Lebensbuch. **Erste Schleifen:** der erste Sieg des Gestüts, jedes Drachen und je Disziplin. **Jahresbild:** eines je Jahr, dessen Ehrung vorbei ist.
+- **Briefe:** aufhängbar ist heute nur der Halterbrief. Ein aufgehängter Brief wird aufbewahrt und fällt nicht mehr aus dem Poststapel; der Schubladenschrank fasst eine feste Zahl Briefe.
+- „Das Spiel schlägt nichts vor“ heißt im Kern: Es gibt eine Liste aller vorhandenen Erinnerungen (`erinnerungen`), aber nichts wird von selbst aufgehängt.
+- **Malerin:** Nur der Zustand „gemalt“ ist vorbereitet (für Bildnis und Moment).
+- **Wandstücke:** bisher nur die Urkunde des ersten Meistertitels. **Besondere Fundstücke:** bisher nur das Horn eines uralten Wilddrachen (kostbar); eine Szene vergibt es, nicht der Spieler.
+
 ## Offene Fragen
 
-- **Trophäenzimmer:** welche Wandstücke es gibt und wofür.
-- **Vitrine:** Größe des Rasters je Ausbaustufe; wo die Vitrine im Kontor-Panorama steht (die rechte Wand ist bisher frei).
+- **Trophäenzimmer:** welche Wandstücke es gibt und wofür; das Drachenhorn steht oben als Wandstück und unter „Gedenktafeln“ als Fundstück ([Beobachtungen](../beobachtungen/drachenleben-und-abenteuer.md#trophäen)).
+- **Zuchterfolg:** wann die „Ahnentafel der Gründertiere“ verdient ist.
+- **Vitrine:** wo die Vitrine im Raumbild steht (Größen siehe oben, vorläufig).
 - **Hort oder Trophäenzimmer:** siehe [Abenteuer](abenteuer.md#offene-fragen).

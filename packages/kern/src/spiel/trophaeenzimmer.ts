@@ -1,0 +1,690 @@
+/**
+ * Das Trophäenzimmer (design/systeme/trophaeenzimmer.md, ADR 0023): Pokalschrank und Vitrine (Raster, frei
+ * eingeräumt), Ehrenplatz auf dem Schubladenschrank, Truhe und Schubladenschrank als Lager, Erinnerungswand mit gleich
+ * großen Rahmen, Wandstücke mit festem Platz.
+ *
+ * Grundsätze:
+ * - **Verweise statt Kopien:** Ein Stück zeigt auf Vorhandenes (Trophäe, Fundstück, Drache, Ergebnis, Farbschlag, Brief,
+ *   Jahr). Name, Bild und Erfolge kommen beim Lesen aus diesen Daten.
+ * - **Das Lager wird abgeleitet:** Was das Gestüt besitzt und nicht ausgestellt bzw. aufgehängt ist, liegt in der Truhe
+ *   (Gegenständliches) oder im Schubladenschrank (Flaches). Neue Trophäen und Fundstücke liegen so von selbst im Lager.
+ * - **Nichts geht verloren:** Passt eine gespeicherte Stelle nicht mehr (Größe, Raster, unbekanntes Stück), zählt sie beim
+ *   Lesen nicht, und das Stück liegt im Lager. Die Raster wachsen mit dem Kontor nur nach rechts und unten.
+ */
+import { BINDUNGSSTUFEN } from './daten/drachenleben.ts';
+import { AUSFLUGSZIELE, AUSFLUG_SZENEN } from './daten/ausfluege.ts';
+import {
+  AUSSTELLORT, type Ausstellort, BESONDERE_FUNDSTUECKE, ERINNERUNGSART, ERINNERUNGSARTEN, type ErinnerungsArt,
+  ERINNERUNGSWAND, ERINNERUNGSWUERDIGER_BRIEF, type FundstueckHerkunft, type FundstueckId, type Groesse, type Rastermass,
+  SELTENHEIT, type Seltenheit, TROPHAEENZIMMER_GRUENDE as GRUND, TROPHAEENZIMMER_STUFEN, TROPHAEEN_FORM, WANDSTUECKE,
+  type WandstueckBedingung, type WandstueckId,
+} from './daten/trophaeenzimmer.ts';
+import { DISZIPLIN_NAMEN, JAHRESWERTUNG } from './daten/wettbewerb.ts';
+import { mitZimmer, zimmerVon } from './fundstuecke.ts';
+import { absoluteWoche, fuelleText, gebaeudeStufe } from './grundlagen.ts';
+import { type Belegung, type RasterGrund, freieLagen, gueltigeBelegung, pruefeLage } from './raster.ts';
+import { type Trophaee, championtitel, trophaeen, trophaeenGroesse } from './trophaeen.ts';
+import { istMeistersieg } from './wettbewerb.ts';
+import {
+  type Aufstellung, type Ausstellstueck, type Disziplin, type Drache, type Ereignis, type Erinnerung, type Rasterlage,
+  type Spielstand, Spielfehler, type StartErgebnis, type TrophaeenzimmerStand,
+} from './typen.ts';
+
+// ---------------------------------------------------------------- Größe je Kontor-Stufe
+
+/** Pokalschrank, Vitrine und Rahmen bei der heutigen Ausbaustufe des Kontors (`TROPHAEENZIMMER_STUFEN`). */
+export function zimmerMasse(stand: Spielstand): (typeof TROPHAEENZIMMER_STUFEN)[number] {
+  const i = Math.min(TROPHAEENZIMMER_STUFEN.length, Math.max(1, gebaeudeStufe(stand, 'kontor'))) - 1;
+  return TROPHAEENZIMMER_STUFEN[i]!;
+}
+
+// ---------------------------------------------------------------- Schlüssel
+
+/** Stabiler Schlüssel eines Stücks, z. B. für die Anzeige und zum Vergleichen; enthält keine Bedeutung. */
+export function stueckSchluessel(s: Ausstellstueck): string {
+  switch (s.art) {
+    case 'trophaee': return `trophaee:${s.schluessel}`;
+    case 'fundstueck': return `fundstueck:${s.id}`;
+    default: return unbekannt(s);
+  }
+}
+
+/** Stabiler Schlüssel einer Erinnerung; zum Vergleichen und für die Anzeige. */
+export function erinnerungsSchluessel(e: Erinnerung): string {
+  switch (e.art) {
+    case 'bildnis': return `bildnis:${e.drachenId}`;
+    case 'moment':
+      switch (e.herkunft) {
+        case 'bindung': return `moment:bindung:${e.drachenId}:${e.stufe}`;
+        case 'ausflug': return `moment:ausflug:${e.drachenId}:${e.woche}:${e.szene}`;
+        default: return unbekannt(e);
+      }
+    case 'schleife': return `schleife:${e.startId}`;
+    case 'zuchterfolg': return `zuchterfolg:${e.farbschlagId}`;
+    case 'brief': return `brief:${e.briefId}`;
+    case 'jahresbild': return `jahresbild:${e.jahr}`;
+    default: return unbekannt(e);
+  }
+}
+
+function unbekannt(x: never): never {
+  throw new Error(`Unbekannte Art: ${JSON.stringify(x)}`);
+}
+
+// ---------------------------------------------------------------- Stücke
+
+export interface FundstueckInfo {
+  readonly id: FundstueckId;
+  readonly name: string;
+  readonly seltenheit: Seltenheit;
+  readonly seltenheitName: string;
+  readonly beschreibung: string;
+  readonly herkunft: FundstueckHerkunft;
+  /** Woche des Fundes und der Drache, der es gefunden hat (Name, ID). */
+  readonly woche: number;
+  readonly drachenId: string;
+  readonly drache: string;
+}
+
+/** Wo ein ausstellbares Stück gerade ist: an einem Ausstellort (im Raster mit Lage) oder `null` = im Lager (Truhe). */
+export type StueckOrt =
+  | { readonly ort: 'pokalschrank' | 'vitrine'; readonly lage: Rasterlage }
+  | { readonly ort: 'ehrenplatz' }
+  | null;
+
+/** Ein Stück im Besitz des Gestüts, ohne Ort. */
+export type Besitzstueck = {
+  readonly stueck: Ausstellstueck;
+  readonly schluessel: string;
+  readonly name: string;
+  /** Platzbedarf im Raster seines Möbels; `nurOben`: nur im obersten Fach (große Trophäen). */
+  readonly groesse: Groesse;
+  readonly nurOben: boolean;
+} & ({ readonly art: 'trophaee'; readonly trophaee: Trophaee } | { readonly art: 'fundstueck'; readonly fundstueck: FundstueckInfo });
+
+/** Ein ausstellbares Stück mit allem, was die Anzeige braucht, und seinem Ort. */
+export type AusstellstueckInfo = Besitzstueck & { readonly ort: StueckOrt };
+
+function fundstueckInfo(stand: Spielstand, f: TrophaeenzimmerStand['fundstuecke'][number]): FundstueckInfo {
+  const def = BESONDERE_FUNDSTUECKE[f.id];
+  return {
+    id: f.id, name: def.name, seltenheit: def.seltenheit, seltenheitName: SELTENHEIT[def.seltenheit].name, beschreibung: def.beschreibung,
+    herkunft: def.herkunft, woche: f.woche, drachenId: f.drachenId, drache: stand.drachen[f.drachenId]?.name ?? f.drachenId,
+  };
+}
+
+/** Alles Ausstellbare, das das Gestüt besitzt, ohne Ort: Trophäen (ohne flache) und besondere Fundstücke. */
+function besitz(stand: Spielstand): Besitzstueck[] {
+  const stuecke: Besitzstueck[] = [];
+  for (const t of trophaeen(stand)) {
+    if (TROPHAEEN_FORM[t.art].flach) continue;
+    const stueck: Ausstellstueck = { art: 'trophaee', schluessel: t.schluessel };
+    stuecke.push({ art: 'trophaee', stueck, schluessel: stueckSchluessel(stueck), name: t.name, ...trophaeenGroesse(t), trophaee: t });
+  }
+  const gesehen = new Set<string>();
+  for (const f of zimmerVon(stand).fundstuecke) {
+    if (!(f.id in BESONDERE_FUNDSTUECKE) || gesehen.has(f.id)) continue;
+    gesehen.add(f.id);
+    const info = fundstueckInfo(stand, f);
+    const stueck: Ausstellstueck = { art: 'fundstueck', id: f.id };
+    stuecke.push({
+      art: 'fundstueck', stueck, schluessel: stueckSchluessel(stueck), name: info.name, groesse: SELTENHEIT[info.seltenheit].groesse,
+      nurOben: false, fundstueck: info,
+    });
+  }
+  return stuecke;
+}
+
+/** Die automatische Belegung des Pokalschranks: große Stücke zuerst ins oberste Fach, dann die übrigen, wertvollste zuerst. */
+function automatischerPokalschrank(stand: Spielstand, kandidaten: readonly Besitzstueck[], mass: Rastermass): Belegung[] {
+  const wahl = stand.wettbewerb.ausgestellt;
+  // Wer das Regal im Kontor schon selbst bestückt hat, findet seine Wahl im Pokalschrank wieder.
+  const gewaehlt = Array.isArray(wahl) ? new Set(wahl) : null;
+  const trophaeen = kandidaten.filter((k) => k.art === 'trophaee' && (gewaehlt === null || gewaehlt.has(k.trophaee.schluessel)));
+  const belegt: Belegung[] = [];
+  for (const k of [...trophaeen.filter((t) => t.nurOben), ...trophaeen.filter((t) => !t.nurOben)]) {
+    const lage = freieLagen(mass, belegt, k.groesse, { nurOben: k.nurOben })[0];
+    if (lage) belegt.push({ schluessel: k.schluessel, lage, groesse: k.groesse });
+  }
+  return belegt;
+}
+
+/** Was wo steht: die gelesene, gültige Einrichtung. */
+interface Einrichtung {
+  readonly stuecke: readonly AusstellstueckInfo[];
+  readonly pokalschrank: readonly Belegung[];
+  readonly vitrine: readonly Belegung[];
+  readonly ehrenplatz: string | null;
+  readonly automatisch: boolean;
+}
+
+function einrichtung(stand: Spielstand): Einrichtung {
+  const z = zimmerVon(stand);
+  const masse = zimmerMasse(stand);
+  const alle = besitz(stand);
+  const nach = new Map(alle.map((s) => [s.schluessel, s]));
+  const ehrenplatz = z.ehrenplatz && nach.has(stueckSchluessel(z.ehrenplatz)) ? stueckSchluessel(z.ehrenplatz) : null;
+  const frei = alle.filter((s) => s.schluessel !== ehrenplatz);
+  const gelesen = (eintraege: readonly { schluessel: string; lage: Rasterlage }[], art: 'trophaee' | 'fundstueck', mass: Rastermass) =>
+    gueltigeBelegung(mass, eintraege.flatMap((e) => {
+      const s = nach.get(e.schluessel);
+      return s && s.art === art && s.schluessel !== ehrenplatz ? [{ schluessel: s.schluessel, lage: e.lage, groesse: s.groesse, nurOben: s.nurOben }] : [];
+    })).drin;
+  const pokalschrank = z.pokalschrank === null
+    ? automatischerPokalschrank(stand, frei, masse.pokalschrank)
+    : gelesen(z.pokalschrank.map((a) => ({ schluessel: stueckSchluessel({ art: 'trophaee', schluessel: a.stueck }), lage: a.lage })), 'trophaee', masse.pokalschrank);
+  const vitrine = gelesen(z.vitrine.map((a) => ({ schluessel: stueckSchluessel({ art: 'fundstueck', id: a.stueck }), lage: a.lage })), 'fundstueck', masse.vitrine);
+  const orte = new Map<string, StueckOrt>([
+    ...pokalschrank.map((b) => [b.schluessel, { ort: 'pokalschrank', lage: b.lage }] as const),
+    ...vitrine.map((b) => [b.schluessel, { ort: 'vitrine', lage: b.lage }] as const),
+    ...(ehrenplatz ? [[ehrenplatz, { ort: 'ehrenplatz' }] as const] : []),
+  ]);
+  return {
+    stuecke: alle.map((s) => ({ ...s, ort: orte.get(s.schluessel) ?? null })),
+    pokalschrank, vitrine, ehrenplatz, automatisch: z.pokalschrank === null,
+  };
+}
+
+/** Alle ausstellbaren Stücke des Gestüts mit ihrem Ort (`ort: null` = in der Truhe): Trophäen, wertvollste zuerst, dann Fundstücke. */
+export function ausstellbareStuecke(stand: Spielstand): AusstellstueckInfo[] {
+  return [...einrichtung(stand).stuecke];
+}
+
+// ---------------------------------------------------------------- Erinnerungen
+
+/** Wofür eine Schleife die erste war. */
+export type SchleifenAnlass = 'gestuet' | 'drache' | 'disziplin';
+
+export interface ErinnerungInfo {
+  readonly erinnerung: Erinnerung;
+  readonly schluessel: string;
+  readonly art: ErinnerungsArt;
+  /** Name der Art („Bildnis“, „Gedenktafel“, „Moment“ …). */
+  readonly artName: string;
+  /** Kurzer Titel fürs Schildchen. */
+  readonly titel: string;
+  /** Woche, aus der die Erinnerung stammt (Bildnis eines lebenden Drachen: `null`). */
+  readonly woche: number | null;
+  /** Der Drache, um den es geht (für Bild, Karte mit den größten Erfolgen und den Verweis ins Zuchtbuch). */
+  readonly drachenId: string | null;
+  /** Bildnis eines verstorbenen Drachen. */
+  readonly gedenktafel: boolean;
+  /** Schleife: wofür sie die erste war; sonst leer. */
+  readonly anlaesse: readonly SchleifenAnlass[];
+  /** Die Malerin hat ein Gemälde gemalt, das statt des gezeichneten Bildes hängt. */
+  readonly gemalt: boolean;
+  /** Rahmen, in dem sie hängt; `null` = im Schubladenschrank. */
+  readonly platz: number | null;
+}
+
+/** Drachen mit Meister- oder Championtitel (aus den Ergebnissen abgeleitet). */
+function ehrentitelTraeger(stand: Spielstand): ReadonlySet<string> {
+  return new Set([
+    ...stand.wettbewerb.ergebnisse.filter(istMeistersieg).map((e) => e.drachenId),
+    ...championtitel(stand).map((c) => c.drachenId),
+  ]);
+}
+
+/** Hat der Drache einen Meister- oder Championtitel (aus den Ergebnissen abgeleitet)? */
+export function hatEhrentitel(stand: Spielstand, drachenId: string): boolean {
+  return ehrentitelTraeger(stand).has(drachenId);
+}
+
+/** Ein eigener Drache, der Abschied genommen hat (er steht in der Ahnengalerie). */
+function istVerstorbenerEigener(stand: Spielstand, drachenId: string): boolean {
+  return stand.drachen[drachenId]?.status === 'verabschiedet' && stand.ahnengalerie.some((a) => a.drachenId === drachenId);
+}
+
+/** Ob ein Drache im Gestüt gelebt hat und nicht verstorben ist (Bildnis eines lebenden Drachen). */
+function lebtOderLebteHier(d: Drache): boolean {
+  switch (d.status) {
+    case 'stall': case 'ruhestand': case 'verkauft': return d.benannt;
+    case 'halter': return d.benannt && d.beiHalter?.weg === 'vermittelt';
+    case 'verabschiedet': case 'fremd': return false;
+    default: return unbekannt(d.status);
+  }
+}
+
+/** Siege, die ein erster waren, mit ihren Anlässen; älteste zuerst. */
+function ersteSchleifen(stand: Spielstand): { ergebnis: StartErgebnis; anlaesse: SchleifenAnlass[] }[] {
+  const siege = stand.wettbewerb.ergebnisse.filter((e) => e.platz === 1).map((e, i) => ({ e, i })).sort((a, b) => a.e.woche - b.e.woche || a.i - b.i);
+  const drachen = new Set<string>();
+  const disziplinen = new Set<Disziplin>();
+  const liste: { ergebnis: StartErgebnis; anlaesse: SchleifenAnlass[] }[] = [];
+  for (const [n, { e }] of siege.entries()) {
+    const anlaesse: SchleifenAnlass[] = [];
+    if (n === 0) anlaesse.push('gestuet');
+    if (!drachen.has(e.drachenId)) anlaesse.push('drache');
+    if (!disziplinen.has(e.disziplin)) anlaesse.push('disziplin');
+    drachen.add(e.drachenId);
+    disziplinen.add(e.disziplin);
+    if (anlaesse.length > 0) liste.push({ ergebnis: e, anlaesse });
+  }
+  return liste;
+}
+
+function schleifenTitel(stand: Spielstand, e: StartErgebnis, anlass: SchleifenAnlass): string {
+  switch (anlass) {
+    case 'gestuet': return `Erster Sieg des Gestüts: ${e.veranstaltung}`;
+    case 'drache': return `Erster Sieg von ${stand.drachen[e.drachenId]?.rufname ?? e.drachenId}: ${e.veranstaltung}`;
+    case 'disziplin': return `Erster Sieg ${DISZIPLIN_NAMEN[e.disziplin]}: ${e.veranstaltung}`;
+    default: return unbekannt(anlass);
+  }
+}
+
+/** Jahre, deren Ehrung vorbei ist: für jedes gibt es ein Jahresbild. */
+function jahresbildJahre(stand: Spielstand): number[] {
+  const jahre: number[] = [];
+  for (let j = 1; absoluteWoche(j, JAHRESWERTUNG.ehrungWoche) < stand.woche; j++) jahre.push(j);
+  return jahre;
+}
+
+/** Gedenktafeln: eigene verstorbene Drachen mit Meister- oder Championtitel, gewidmete und als Bildnis aufgehängte. */
+function hatGedenktafel(
+  stand: Spielstand, drachenId: string, z: TrophaeenzimmerStand, ehrentitel: ReadonlySet<string> = ehrentitelTraeger(stand),
+): boolean {
+  if (!istVerstorbenerEigener(stand, drachenId)) return false;
+  return ehrentitel.has(drachenId) || z.gedenktafeln.includes(drachenId)
+    || z.rahmen.some((r) => r.erinnerung.art === 'bildnis' && r.erinnerung.drachenId === drachenId);
+}
+
+/** Alle Erinnerungen, die es gibt, ohne Ort (die Reihenfolge der Arten nach `ERINNERUNGSARTEN`, darin älteste zuerst). */
+function vorhandeneErinnerungen(stand: Spielstand): Omit<ErinnerungInfo, 'platz' | 'gemalt'>[] {
+  const z = zimmerVon(stand);
+  const liste: Omit<ErinnerungInfo, 'platz' | 'gemalt'>[] = [];
+  const dazu = (erinnerung: Erinnerung, x: { titel: string; woche: number | null; drachenId: string | null; gedenktafel?: boolean; anlaesse?: SchleifenAnlass[] }) => {
+    const gedenktafel = x.gedenktafel ?? false;
+    liste.push({
+      erinnerung, schluessel: erinnerungsSchluessel(erinnerung), art: erinnerung.art,
+      artName: gedenktafel ? 'Gedenktafel' : ERINNERUNGSART[erinnerung.art].name, titel: x.titel, woche: x.woche, drachenId: x.drachenId,
+      gedenktafel, anlaesse: x.anlaesse ?? [],
+    });
+  };
+  const drachen = Object.values(stand.drachen);
+  const ehrentitel = ehrentitelTraeger(stand);
+  for (const art of ERINNERUNGSARTEN) {
+    switch (art) {
+      case 'bildnis':
+        for (const d of drachen) {
+          if (lebtOderLebteHier(d)) dazu({ art: 'bildnis', drachenId: d.id }, { titel: d.name, woche: null, drachenId: d.id });
+          else if (hatGedenktafel(stand, d.id, z, ehrentitel)) {
+            const a = stand.ahnengalerie.find((x) => x.drachenId === d.id)!;
+            dazu({ art: 'bildnis', drachenId: d.id }, { titel: d.name, woche: a.verabschiedet, drachenId: d.id, gedenktafel: true });
+          }
+        }
+        break;
+      case 'moment': {
+        const momente: { e: Erinnerung; titel: string; woche: number; drachenId: string }[] = [];
+        for (const d of drachen) {
+          for (const m of d.bindungsmomente ?? []) {
+            const stufe = BINDUNGSSTUFEN.find((b) => b.stufe === m.stufe)!.name;
+            momente.push({ e: { art: 'moment', herkunft: 'bindung', drachenId: d.id, stufe: m.stufe }, titel: `${d.rufname}: ${stufe}`, woche: m.woche, drachenId: d.id });
+          }
+          for (const l of d.lebensbuch) {
+            if (l.art !== 'ausflug' || l.bezug === undefined) continue;
+            const szene = AUSFLUG_SZENEN.find((x) => x.id === l.bezug);
+            if (!szene) continue;
+            momente.push({
+              e: { art: 'moment', herkunft: 'ausflug', drachenId: d.id, woche: l.woche, szene: szene.id },
+              titel: `${AUSFLUGSZIELE[szene.ziel].name}: ${fuelleText(szene.titel, d)}`, woche: l.woche, drachenId: d.id,
+            });
+          }
+        }
+        for (const m of momente.sort((a, b) => a.woche - b.woche)) dazu(m.e, { titel: m.titel, woche: m.woche, drachenId: m.drachenId });
+        break;
+      }
+      case 'schleife':
+        for (const { ergebnis: e, anlaesse } of ersteSchleifen(stand)) {
+          dazu({ art: 'schleife', startId: e.startId }, { titel: schleifenTitel(stand, e, anlaesse[0]!), woche: e.woche, drachenId: e.drachenId, anlaesse });
+        }
+        break;
+      case 'zuchterfolg':
+        for (const f of stand.zucht?.farbschlaege ?? []) {
+          dazu({ art: 'zuchterfolg', farbschlagId: f.id }, { titel: `Farbschlag „${f.name}“`, woche: f.woche, drachenId: null });
+        }
+        break;
+      case 'brief':
+        for (const b of stand.post) {
+          if (ERINNERUNGSWUERDIGER_BRIEF[b.art]) dazu({ art: 'brief', briefId: b.id }, { titel: b.betreff, woche: b.woche, drachenId: b.drachenId ?? null });
+        }
+        break;
+      case 'jahresbild':
+        for (const j of jahresbildJahre(stand)) {
+          dazu({ art: 'jahresbild', jahr: j }, { titel: `${stand.gestuet.name} im Jahr ${j}`, woche: absoluteWoche(j, JAHRESWERTUNG.ehrungWoche), drachenId: null });
+        }
+        break;
+      default: unbekannt(art);
+    }
+  }
+  return liste;
+}
+
+/** Die gelesenen Rahmen: gültige Plätze, je Rahmen und je Erinnerung höchstens einmal, nur Vorhandenes. */
+function geleseneRahmen(stand: Spielstand, vorhanden: ReadonlySet<string>): Map<string, number> {
+  const rahmen = new Map<string, number>();
+  const belegt = new Set<number>();
+  const zahl = zimmerMasse(stand).rahmen;
+  for (const r of zimmerVon(stand).rahmen) {
+    const k = erinnerungsSchluessel(r.erinnerung);
+    if (!Number.isInteger(r.platz) || r.platz < 0 || r.platz >= zahl || belegt.has(r.platz) || rahmen.has(k) || !vorhanden.has(k)) continue;
+    rahmen.set(k, r.platz);
+    belegt.add(r.platz);
+  }
+  return rahmen;
+}
+
+/**
+ * Alle Erinnerungen des Gestüts mit ihrem Ort (`platz`: Rahmen, `null`: Schubladenschrank). Das ist kein Vorschlag:
+ * Das Spiel hängt nichts von selbst auf (entschieden 2026-11-15).
+ */
+export function erinnerungen(stand: Spielstand): ErinnerungInfo[] {
+  const liste = vorhandeneErinnerungen(stand);
+  const rahmen = geleseneRahmen(stand, new Set(liste.map((e) => e.schluessel)));
+  const gemalt = new Set(zimmerVon(stand).gemalt.map(erinnerungsSchluessel));
+  return liste.map((e) => ({ ...e, gemalt: ERINNERUNGSART[e.art].malbar && gemalt.has(e.schluessel), platz: rahmen.get(e.schluessel) ?? null }));
+}
+
+// ---------------------------------------------------------------- Wandstücke
+
+export interface WandstueckInfo {
+  readonly id: WandstueckId;
+  readonly name: string;
+  readonly beschreibung: string;
+  /** Woche, seit der es hängt; `null` = noch nicht verdient (die Stelle an der Wand bleibt leer). */
+  readonly seit: number | null;
+}
+
+function erfuellt(stand: Spielstand, b: WandstueckBedingung): number | null {
+  switch (b.art) {
+    case 'ersterMeistertitel': {
+      const wochen = stand.wettbewerb.ergebnisse.filter(istMeistersieg).map((e) => e.woche);
+      return wochen.length > 0 ? Math.min(...wochen) : null;
+    }
+    default: return unbekannt(b.art);
+  }
+}
+
+/** Die Wandstücke mit festem Platz: verdient (`seit`) oder noch nicht. Gespeichert wird nichts, alles folgt aus dem Spiel. */
+export function wandstuecke(stand: Spielstand): WandstueckInfo[] {
+  return (Object.keys(WANDSTUECKE) as WandstueckId[]).map((id) => {
+    const w = WANDSTUECKE[id];
+    return { id, name: w.name, beschreibung: w.beschreibung, seit: erfuellt(stand, w.bedingung) };
+  });
+}
+
+// ---------------------------------------------------------------- Gesamtansicht
+
+export interface RasterInfo {
+  readonly mass: Rastermass;
+  readonly stuecke: readonly AusstellstueckInfo[];
+}
+
+export interface TrophaeenzimmerInfo {
+  /** Ausbaustufe des Kontors, nach der sich die Größen richten. */
+  readonly stufe: number;
+  readonly pokalschrank: RasterInfo & {
+    /** `true`: Der Spieler hat nicht selbst eingeräumt; es stehen die wertvollsten Stücke, große oben. */
+    readonly automatisch: boolean;
+  };
+  readonly vitrine: RasterInfo;
+  readonly ehrenplatz: AusstellstueckInfo | null;
+  /** Gegenständliches, das nicht ausgestellt ist: Trophäen, dann Fundstücke. */
+  readonly truhe: readonly AusstellstueckInfo[];
+  /** Je Rahmen (Platz 0 …) die Erinnerung oder `null`. */
+  readonly rahmen: readonly (ErinnerungInfo | null)[];
+  /** Flaches, das nicht hängt. */
+  readonly schubladenschrank: readonly ErinnerungInfo[];
+  readonly wandstuecke: readonly WandstueckInfo[];
+}
+
+/** Das ganze Trophäenzimmer für die Raumansicht. */
+export function trophaeenzimmer(stand: Spielstand): TrophaeenzimmerInfo {
+  const masse = zimmerMasse(stand);
+  const e = einrichtung(stand);
+  const am = (ort: Ausstellort) => e.stuecke.filter((s) => s.ort?.ort === ort);
+  const liste = erinnerungen(stand);
+  const rahmen: (ErinnerungInfo | null)[] = Array.from({ length: masse.rahmen }, () => null);
+  for (const x of liste) if (x.platz !== null) rahmen[x.platz] = x;
+  return {
+    stufe: gebaeudeStufe(stand, 'kontor'),
+    pokalschrank: { mass: masse.pokalschrank, stuecke: am('pokalschrank'), automatisch: e.automatisch },
+    vitrine: { mass: masse.vitrine, stuecke: am('vitrine') },
+    ehrenplatz: am('ehrenplatz')[0] ?? null,
+    truhe: e.stuecke.filter((s) => s.ort === null),
+    rahmen,
+    schubladenschrank: liste.filter((x) => x.platz === null),
+    wandstuecke: wandstuecke(stand),
+  };
+}
+
+// ---------------------------------------------------------------- Aufstellen, umstellen, ins Lager
+
+/** Wohin ein Stück gestellt wird. */
+export type Ausstellplatz =
+  | { readonly ort: 'pokalschrank' | 'vitrine'; readonly lage: Rasterlage }
+  | { readonly ort: 'ehrenplatz' };
+
+const RASTER_GRUND: Readonly<Record<RasterGrund, string>> = { ausserhalb: GRUND.ausserhalb, belegt: GRUND.belegt, nurOben: GRUND.nurOben };
+
+function findeStueck(stand: Spielstand, e: Einrichtung, stueck: Ausstellstueck): AusstellstueckInfo | string {
+  const s = e.stuecke.find((x) => x.schluessel === stueckSchluessel(stueck));
+  if (s) return s;
+  if (stueck.art === 'trophaee' && trophaeen(stand).some((t) => t.schluessel === stueck.schluessel)) return GRUND.flach;
+  return GRUND.unbekannt;
+}
+
+/**
+ * Prüft, ob ein Stück an diese Stelle passt: Stück vorhanden (keine Urkunde), richtiges Möbel, im Raster nicht zu groß,
+ * nicht belegt (das Stück selbst zählt nicht, so geht auch Umstellen), große Trophäen nur oben, Ehrenplatz frei.
+ */
+export function pruefeAufstellen(stand: Spielstand, stueck: Ausstellstueck, platz: Ausstellplatz): string | null {
+  const e = einrichtung(stand);
+  const s = findeStueck(stand, e, stueck);
+  if (typeof s === 'string') return s;
+  if (!AUSSTELLORT[platz.ort].nimmt[s.art]) return GRUND.falscherOrt;
+  switch (platz.ort) {
+    case 'ehrenplatz':
+      return e.ehrenplatz !== null && e.ehrenplatz !== s.schluessel ? GRUND.ehrenplatzBelegt : null;
+    case 'pokalschrank': case 'vitrine': {
+      const grund = pruefeLage(zimmerMasse(stand)[platz.ort], e[platz.ort], s.groesse, platz.lage, { nurOben: s.nurOben, ohne: s.schluessel });
+      return grund ? RASTER_GRUND[grund] : null;
+    }
+    default: return unbekannt(platz);
+  }
+}
+
+/** Speichert die gelesene Einrichtung zurück, ohne das Stück `ohne`; der Pokalschrank bleibt automatisch, wenn `automatisch`. */
+function speichere(stand: Spielstand, e: Einrichtung, ohne: string, automatisch: boolean): TrophaeenzimmerStand {
+  const z = zimmerVon(stand);
+  const nach = new Map(e.stuecke.map((s) => [s.schluessel, s]));
+  const zurueck = <S>(belegung: readonly Belegung[], wert: (s: AusstellstueckInfo) => S | null): Aufstellung<S>[] =>
+    belegung.flatMap((b) => {
+      const s = nach.get(b.schluessel);
+      const w = s && b.schluessel !== ohne ? wert(s) : null;
+      return w === null ? [] : [{ stueck: w, lage: b.lage }];
+    });
+  const ehrenplatz = e.ehrenplatz !== null && e.ehrenplatz !== ohne ? nach.get(e.ehrenplatz)!.stueck : null;
+  return {
+    ...z,
+    pokalschrank: automatisch ? null : zurueck(e.pokalschrank, (s) => (s.art === 'trophaee' ? s.trophaee.schluessel : null)),
+    vitrine: zurueck(e.vitrine, (s) => (s.art === 'fundstueck' ? s.fundstueck.id : null)),
+    ehrenplatz,
+  };
+}
+
+/**
+ * Stellt ein Stück auf (aus dem Lager) oder um (von einem anderen Platz, auch zwischen Möbeln und vom bzw. auf den
+ * Ehrenplatz). Räumt der Spieler zum ersten Mal eine Trophäe selbst ein, wird die automatische Belegung des
+ * Pokalschranks zu seiner eigenen. Wirft `Spielfehler` `trophaeenzimmer`.
+ */
+export function stelleAuf(stand: Spielstand, stueck: Ausstellstueck, platz: Ausstellplatz): Spielstand {
+  const grund = pruefeAufstellen(stand, stueck, platz);
+  if (grund) throw new Spielfehler('trophaeenzimmer', grund);
+  const e = einrichtung(stand);
+  const k = stueckSchluessel(stueck);
+  const automatisch = e.automatisch && stueck.art !== 'trophaee';
+  const z = speichere(stand, e, k, automatisch);
+  switch (platz.ort) {
+    case 'ehrenplatz': return mitZimmer(stand, { ...z, ehrenplatz: stueck });
+    case 'pokalschrank':
+      if (stueck.art !== 'trophaee') throw new Spielfehler('trophaeenzimmer', GRUND.falscherOrt);
+      return mitZimmer(stand, { ...z, pokalschrank: [...(z.pokalschrank ?? []), { stueck: stueck.schluessel, lage: platz.lage }] });
+    case 'vitrine':
+      if (stueck.art !== 'fundstueck') throw new Spielfehler('trophaeenzimmer', GRUND.falscherOrt);
+      return mitZimmer(stand, { ...z, vitrine: [...z.vitrine, { stueck: stueck.id, lage: platz.lage }] });
+    default: return unbekannt(platz);
+  }
+}
+
+/** Prüft, ob ein Stück ins Lager kann: Es muss vorhanden und ausgestellt sein. */
+export function pruefeInsLager(stand: Spielstand, stueck: Ausstellstueck): string | null {
+  const e = einrichtung(stand);
+  const s = findeStueck(stand, e, stueck);
+  if (typeof s === 'string') return s;
+  return s.ort === null ? GRUND.nichtAusgestellt : null;
+}
+
+/** Legt ein ausgestelltes Stück in die Truhe. Nimmt der Spieler eine Trophäe aus dem automatischen Pokalschrank, räumt er ihn ab da selbst ein. */
+export function legeInsLager(stand: Spielstand, stueck: Ausstellstueck): Spielstand {
+  const grund = pruefeInsLager(stand, stueck);
+  if (grund) throw new Spielfehler('trophaeenzimmer', grund);
+  const e = einrichtung(stand);
+  return mitZimmer(stand, speichere(stand, e, stueckSchluessel(stueck), e.automatisch && stueck.art !== 'trophaee'));
+}
+
+/** Wieder automatisch: Im Pokalschrank stehen die wertvollsten Stücke, große oben (die eigene Anordnung entfällt). */
+export function raeumePokalschrankAutomatisch(stand: Spielstand): Spielstand {
+  const z = zimmerVon(stand);
+  return z.pokalschrank === null ? stand : mitZimmer(stand, { ...z, pokalschrank: null });
+}
+
+/**
+ * Alle Stellen, an die das Stück an diesem Möbel passt (zeilenweise von oben links; das Stück selbst zählt nicht als
+ * belegt). Für das Ziehen und Ablegen und den Weg über die Tastatur. Leer, wenn das Stück dort nicht hingehört.
+ */
+export function moeglicheLagen(stand: Spielstand, stueck: Ausstellstueck, ort: 'pokalschrank' | 'vitrine'): Rasterlage[] {
+  const e = einrichtung(stand);
+  const s = findeStueck(stand, e, stueck);
+  if (typeof s === 'string' || !AUSSTELLORT[ort].nimmt[s.art]) return [];
+  return freieLagen(zimmerMasse(stand)[ort], e[ort], s.groesse, { nurOben: s.nurOben, ohne: s.schluessel });
+}
+
+// ---------------------------------------------------------------- Erinnerungswand
+
+/**
+ * Prüft das Aufhängen in einen Rahmen: Rahmen vorhanden und frei (dieselbe Erinnerung zählt nicht, so geht Umhängen),
+ * Erinnerung vorhanden, für einen neuen Brief Platz im Schubladenschrank.
+ */
+export function pruefeAufhaengen(stand: Spielstand, erinnerung: Erinnerung, platz: number): string | null {
+  if (!Number.isInteger(platz) || platz < 0 || platz >= zimmerMasse(stand).rahmen) return GRUND.rahmenFehlt;
+  const liste = erinnerungen(stand);
+  const k = erinnerungsSchluessel(erinnerung);
+  if (!liste.some((x) => x.schluessel === k)) return GRUND.erinnerungFehlt;
+  const da = liste.find((x) => x.platz === platz);
+  if (da && da.schluessel !== k) return GRUND.rahmenBelegt;
+  const z = zimmerVon(stand);
+  if (erinnerung.art === 'brief' && !z.briefe.includes(erinnerung.briefId) && z.briefe.length >= ERINNERUNGSWAND.briefeHoechstens) return GRUND.schubladeVoll;
+  return null;
+}
+
+/** Nur die gültigen Rahmen behalten (so verschwinden Verweise, die beim Lesen nicht zählen). */
+function bereinigteRahmen(stand: Spielstand): TrophaeenzimmerStand['rahmen'] {
+  const gueltig = new Map(erinnerungen(stand).filter((x) => x.platz !== null).map((x) => [x.schluessel, x.platz!]));
+  return zimmerVon(stand).rahmen.filter((r) => gueltig.get(erinnerungsSchluessel(r.erinnerung)) === r.platz);
+}
+
+/** Hängt eine Erinnerung in einen Rahmen (aus dem Schubladenschrank oder aus einem anderen Rahmen). Ein Brief wird dabei aufbewahrt. */
+export function haengeAuf(stand: Spielstand, erinnerung: Erinnerung, platz: number): Spielstand {
+  const grund = pruefeAufhaengen(stand, erinnerung, platz);
+  if (grund) throw new Spielfehler('trophaeenzimmer', grund);
+  const z = zimmerVon(stand);
+  const k = erinnerungsSchluessel(erinnerung);
+  const rahmen = [...bereinigteRahmen(stand).filter((r) => erinnerungsSchluessel(r.erinnerung) !== k), { platz, erinnerung }];
+  const briefe = erinnerung.art === 'brief' && !z.briefe.includes(erinnerung.briefId) ? [...z.briefe, erinnerung.briefId] : z.briefe;
+  return mitZimmer(stand, { ...z, rahmen, briefe });
+}
+
+/** Prüft das Abnehmen: Im Rahmen hängt etwas. */
+export function pruefeAbnehmen(stand: Spielstand, platz: number): string | null {
+  return erinnerungen(stand).some((x) => x.platz === platz) ? null : GRUND.rahmenLeer;
+}
+
+/** Nimmt die Erinnerung aus dem Rahmen; sie liegt danach im Schubladenschrank. */
+export function nimmAb(stand: Spielstand, platz: number): Spielstand {
+  const grund = pruefeAbnehmen(stand, platz);
+  if (grund) throw new Spielfehler('trophaeenzimmer', grund);
+  const z = zimmerVon(stand);
+  return mitZimmer(stand, { ...z, rahmen: bereinigteRahmen(stand).filter((r) => r.platz !== platz) });
+}
+
+/** Prüft, ob der Spieler einem verstorbenen Drachen eine Gedenktafel widmen kann. */
+export function pruefeWidmung(stand: Spielstand, drachenId: string): string | null {
+  if (!istVerstorbenerEigener(stand, drachenId)) return GRUND.keinAbschied;
+  return hatGedenktafel(stand, drachenId, zimmerVon(stand)) ? GRUND.tafelDa : null;
+}
+
+/** Widmet einem verstorbenen Drachen ohne Meister- oder Championtitel eine Gedenktafel; sie liegt im Schubladenschrank. */
+export function widmeGedenktafel(stand: Spielstand, drachenId: string): Spielstand {
+  const grund = pruefeWidmung(stand, drachenId);
+  if (grund) throw new Spielfehler('trophaeenzimmer', grund);
+  const z = zimmerVon(stand);
+  return mitZimmer(stand, { ...z, gedenktafeln: [...z.gedenktafeln, drachenId] });
+}
+
+/** Prüft, ob ein aufbewahrter Brief zurück in die Post kann: Er liegt im Schubladenschrank und hängt nicht. */
+export function pruefeBriefFreigabe(stand: Spielstand, briefId: string): string | null {
+  if (!zimmerVon(stand).briefe.includes(briefId)) return GRUND.briefNichtAufbewahrt;
+  return erinnerungen(stand).some((x) => x.erinnerung.art === 'brief' && x.erinnerung.briefId === briefId && x.platz !== null) ? GRUND.briefHaengt : null;
+}
+
+/** Gibt einen aufbewahrten Brief frei: Er liegt wieder nur im Poststapel und kann wie jeder Brief herausfallen. */
+export function gibBriefFrei(stand: Spielstand, briefId: string): Spielstand {
+  const grund = pruefeBriefFreigabe(stand, briefId);
+  if (grund) throw new Spielfehler('trophaeenzimmer', grund);
+  const z = zimmerVon(stand);
+  return mitZimmer(stand, { ...z, briefe: z.briefe.filter((b) => b !== briefId) });
+}
+
+/** Prüft, ob für eine Erinnerung ein Gemälde der Malerin vermerkt werden kann (Bildnis oder Moment, vorhanden). */
+export function pruefeGemaelde(stand: Spielstand, erinnerung: Erinnerung): string | null {
+  if (!ERINNERUNGSART[erinnerung.art].malbar) return GRUND.nichtMalbar;
+  const k = erinnerungsSchluessel(erinnerung);
+  return erinnerungen(stand).some((x) => x.schluessel === k) ? null : GRUND.erinnerungFehlt;
+}
+
+/**
+ * Vorbereitung für die Malerin (design/systeme/kuenstler.md): `gemalt = true` hängt ihr Gemälde statt des gezeichneten
+ * Bildes, `false` wieder das Original. Die Malerin selbst gibt es im Kern noch nicht.
+ */
+export function setzeGemaelde(stand: Spielstand, erinnerung: Erinnerung, gemalt: boolean): Spielstand {
+  const grund = pruefeGemaelde(stand, erinnerung);
+  if (grund) throw new Spielfehler('trophaeenzimmer', grund);
+  const z = zimmerVon(stand);
+  const k = erinnerungsSchluessel(erinnerung);
+  // nur Gemälde vorhandener Erinnerungen behalten (Kern-Regel 6): die Liste ist nie länger als die Erinnerungen
+  const vorhanden = new Set(erinnerungen(stand).map((x) => x.schluessel));
+  const ohne = z.gemalt.filter((g) => erinnerungsSchluessel(g) !== k && vorhanden.has(erinnerungsSchluessel(g)));
+  return mitZimmer(stand, { ...z, gemalt: gemalt ? [...ohne, erinnerung] : ohne });
+}
+
+// ---------------------------------------------------------------- Von selbst
+
+/**
+ * Beim Abschied eines eigenen Drachen (Wochenlauf, nach `verabschiede`): Mit Meister- oder Championtitel entsteht von
+ * selbst seine Gedenktafel (sie liegt im Schubladenschrank, aufgehängt wird sie vom Spieler). Hängt sein Bildnis, wird es
+ * zur Gedenktafel und bleibt es auch nach dem Abnehmen. Liefert die Zeilen für den Bericht.
+ */
+export function gedenktafelBeimAbschied(stand: Spielstand, drachenId: string): { stand: Spielstand; ereignisse: Ereignis[] } {
+  const d = stand.drachen[drachenId];
+  if (!d || d.status !== 'verabschiedet') return { stand, ereignisse: [] };
+  const z = zimmerVon(stand);
+  const haengt = erinnerungen(stand).some((x) => x.erinnerung.art === 'bildnis' && x.erinnerung.drachenId === drachenId && x.platz !== null);
+  if (haengt) {
+    const s = z.gedenktafeln.includes(drachenId) ? stand : mitZimmer(stand, { ...z, gedenktafeln: [...z.gedenktafeln, drachenId] });
+    return { stand: s, ereignisse: [{ art: 'abschied', text: `Das Bildnis von ${d.rufname} an der Erinnerungswand ist jetzt eine Gedenktafel.`, drachenId }] };
+  }
+  if (hatEhrentitel(stand, drachenId)) {
+    return { stand, ereignisse: [{ art: 'abschied', text: `Für ${d.rufname} liegt eine Gedenktafel im Trophäenzimmer bereit.`, drachenId }] };
+  }
+  return { stand, ereignisse: [] };
+}

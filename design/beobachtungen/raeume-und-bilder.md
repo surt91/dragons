@@ -6,6 +6,10 @@ Raumbilder im Spiel: Maßstab, Requisiten in situ, Jahreszeiten, Platzhalter. Wi
 
 | Punkt | Quelle | Status | Idee |
 |---|---|---|---|
+| Platzhalter: Die Schreiberin im Verbandshaus hat noch ein Platzhalter-Porträt | App-Bericht Teil 2 | offen | Laborgeräte (`8534799`) und Zuchtbuch (`bf01e9f`) sind gezeichnet |
+| **Platzhalter:** Der Pokal des Zielschießens ist im Pokalschrank gezeichnet (Zielscheibe auf einer Säule, `Requisite.svelte`), nicht gemalt wie die Pokale von Schau und Rennen | Zielschießen in der App | offen | über den lokalen Bildserver in situ malen (`kontor/trophaee-zielschiessen-zinn/messing/gold`); sobald die Bilder im Manifest liegen, zeigt der Schrank sie (`trophaeenBild`) |
+| **Platzhalter:** Kein gemalter Aushang fürs Zielschießen (`AUSHANG.zielschiessen.gemalt` ist `null`, es hinge ein gezeichnetes Plakat). Die Stadt zeigt je Festtag ohnehin nur zwei Aushänge (Schau und Rennen der Dorfliga), das Zielschießen kommt dort noch nicht vor | Zielschießen in der App | offen | Aushang malen; entscheiden, ob die Stadt drei Aushänge je Festtag zeigt (Anker `plakat-*` in den Raumdaten) |
+| **Platzhalter:** Der Championpokal (neue Trophäenart `championpokal`) erscheint im Regal des Kontors als Meisterpokal (`REQUISIT_FORM` in `raeume/kontor.ts`) | Trophäenzimmer, Kern | offen | eigene Form und gemaltes Bild (`kontor/trophaee-championpokal`), dann den Eintrag in `REQUISIT_FORM` umstellen |
 | Sonnenwiese und Tor liegen als Sprites vor, die App hat dafür keine Logik; Box je Stall-Stufe nur im Export | Pipeline-Bericht | offen | – |
 | Wo Winterbilder fehlen, gleicht nur ein CSS-Filter an | App-Bericht | offen | fehlende Winterfassungen erzeugen |
 | Schnee- und Regenpartikel, Postbote als Figur fehlen | App-Bericht | offen | Phase 6 |

@@ -465,6 +465,16 @@ export function zuchtRufText(stand: Spielstand): string {
 /** Siege in einer Disziplin, ab denen ein Drache den Titel „Champion“ trägt. */
 export const CHAMPION_SIEGE = 3;
 
+/** Trägt ein Drache mit so vielen Siegen in einer Disziplin den Championtitel? Die eine Stelle der Regel (Titel, Trophäe, Gedenktafel). */
+export function istChampion(siegeInDisziplin: number): boolean {
+  return siegeInDisziplin >= CHAMPION_SIEGE;
+}
+
+/** Ein Ergebnis, das einen Meistertitel bringt: Sieg in einer Meisterschaft. */
+export function istMeistersieg(e: { readonly meisterschaft: boolean; readonly platz: number }): boolean {
+  return e.meisterschaft && e.platz === 1;
+}
+
 /** Meistertitel einer Liga und Disziplin, z. B. „Dorfmeister Schau“. */
 export function meistertitel(liga: Liga, disziplin: Disziplin): string {
   return `${LIGEN[liga].meister} ${DISZIPLIN_NAMEN[disziplin]}`;
@@ -553,13 +563,13 @@ export function werteStartAus(
   let x: Drache = { ...d, erfahrung: { ...d.erfahrung, [v.disziplin]: Math.min(ERFAHRUNG.max, vorher + erfahrung) } };
   const bisher = s.wettbewerb.ergebnisse.filter((e) => e.drachenId === d.id);
   if (bisher.length === 0) x = mitLebensbuch(x, { woche: s.woche, art: 'ersterStart', text: `Erster Start: ${v.name}, Platz ${platz} von ${feld.length} mit ${ergebnisText(v.disziplin, wert)}.`, bezug: v.id });
-  const meister = v.meisterschaft && platz === 1 ? `${meistertitel(v.liga, v.disziplin)}, Jahr ${jahr}` : null;
+  const meister = istMeistersieg({ meisterschaft: v.meisterschaft, platz }) ? `${meistertitel(v.liga, v.disziplin)}, Jahr ${jahr}` : null;
   if (platz === 1) {
     x = mitLebensbuch({ ...x, titel: [...x.titel, `Sieger ${v.name}, Jahr ${jahr}`] }, { woche: s.woche, art: 'sieg', text: `Sieg: ${v.name}.`, bezug: v.id });
     if (meister) x = mitLebensbuch({ ...x, titel: [...x.titel, meister] }, { woche: s.woche, art: 'titel', text: `Titel: ${meister}.`, bezug: v.id });
     const siege = bisher.filter((e) => e.platz === 1 && e.disziplin === v.disziplin).length + 1;
     const champion = `Champion ${DISZIPLIN_NAMEN[v.disziplin]}`;
-    if (siege >= CHAMPION_SIEGE && !x.titel.includes(champion)) {
+    if (istChampion(siege) && !x.titel.includes(champion)) {
       x = mitLebensbuch({ ...x, titel: [...x.titel, champion] }, { woche: s.woche, art: 'titel', text: `Titel: ${champion} nach ${siege} Siegen.` });
     }
   }

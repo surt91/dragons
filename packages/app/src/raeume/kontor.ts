@@ -8,7 +8,7 @@
  * Abreißkalender, auf dessen leeres Blatt die Woche gedruckt wird.
  */
 import {
-  GEBAEUDE, type GebaeudeId, type Spielstand, type Trophaee, ZUCHTBUCH, ausgestellteTrophaeen, freieZuchtbuchPlaetze, gebaeudeInfo, gebaeudeStufe,
+  GEBAEUDE, type GebaeudeId, type Spielstand, type Trophaee, type TrophaeenArt, ZUCHTBUCH, ausgestellteTrophaeen, freieZuchtbuchPlaetze, gebaeudeInfo, gebaeudeStufe,
   kalender, naechsterFesttag, pruefeAusbau, trophaeen, ungelesenePost,
 } from '@drachen/kern';
 import { fenster, zumRaum } from '../lib/fenster.ts';
@@ -22,10 +22,18 @@ export function bezahlbareAusbauten(stand: Spielstand): GebaeudeId[] {
   return (Object.keys(GEBAEUDE) as GebaeudeId[]).filter((g) => pruefeAusbau(stand, g) === null);
 }
 
+/**
+ * Gezeichnete Form je Trophäenart. PLATZHALTER (Trophäenzimmer, Kern): Der Championpokal hat noch keine eigene Form und
+ * kein Bild und erscheint als Meisterpokal (design/beobachtungen/raeume-und-bilder.md).
+ */
+const REQUISIT_FORM = {
+  pokal: 'pokal', rosette: 'rosette', meisterpokal: 'meisterpokal', championpokal: 'meisterpokal', ehrenteller: 'ehrenteller', urkunde: 'urkunde',
+} as const satisfies Record<TrophaeenArt, string>;
+
 /** Gezeichnete Trophäe: Form aus Art und Disziplin, Material aus der Liga (Dorf Zinn, Regional Messing, Königlich Gold mit Krone). */
 export function trophaeenRequisit(t: Trophaee): Requisit {
   return {
-    typ: 'trophaee', art: t.art, disziplin: t.disziplin, stufe: t.stufe, anzahl: t.anzahl, krone: t.liga === 'koeniglich',
+    typ: 'trophaee', art: REQUISIT_FORM[t.art], disziplin: t.disziplin, stufe: t.stufe, anzahl: t.anzahl, krone: t.liga === 'koeniglich',
     material: t.liga === 'dorf' ? 'zinn' : t.liga === 'regional' ? 'messing' : 'gold',
   };
 }

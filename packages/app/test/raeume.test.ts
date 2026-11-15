@@ -534,9 +534,10 @@ describe('Szenen aus dem Spielstand', () => {
   });
 
   it('Kontor: das Regal zeigt nur die ausgestellten Trophäen, höchstens acht, Form nach Disziplin, Material nach Liga', () => {
+    // je Liga ein anderer Drache: zwei Siege je Disziplin machen noch keinen Champion (der hätte einen Championpokal)
     const ergebnis = (liga: 'dorf' | 'regional' | 'koeniglich', disziplin: 'schau' | 'rennen', platz: number, woche: number) => ({
       startId: `S${woche}${liga}${disziplin}${platz}`, veranstaltungId: `V${woche}${liga}${disziplin}${platz}`, veranstaltung: 'Fest', liga, disziplin,
-      festtag: `F${woche}`, meisterschaft: false, fuehrung: 'selbst' as const, drachenId: 'D1', woche, p: 0.5, quelleP: 'spieler' as const, ergebnis: 1,
+      festtag: `F${woche}`, meisterschaft: false, fuehrung: 'selbst' as const, drachenId: `D${liga.length}`, woche, p: 0.5, quelleP: 'spieler' as const, ergebnis: 1,
       platz, teilnehmer: 8, rangliste: [], preisgeld: 0, rufAenderung: 0, erfahrung: 0,
     });
     const ergebnisse = (['dorf', 'regional', 'koeniglich'] as const).flatMap((liga, i) => (['schau', 'rennen'] as const)

@@ -174,7 +174,9 @@ class Teilung:
         unter_gelenk = np.arange(h)[:, None] > self.drehpunkt[1]
         rand = np.where(unter_gelenk, wachsen(self.m_kiefer, UEBERLAPP), wachsen(self.m_kiefer, UEBERLAPP_MAUL))
         self.kanal_kiefer = self.m_kiefer | (rand & self.m_ober & voll)
-        self.kanal_kehle = self.m_kehle | (wachsen(self.m_kehle, UEBERLAPP) & ~self.m_kehle & voll)
+        # Die Kehle reicht nur dort unter den Kiefer, wo sie selbst deckt: Liegt unter dem Kiefer nur Grund, bliebe der
+        # Überlapp beim Öffnen als Streifen in der Luft stehen
+        self.kanal_kehle = self.m_kehle | (wachsen(self.m_kehle & voll, UEBERLAPP) & ~self.m_kehle & voll)
         self.kanal_ober = self.m_ober
 
     def _weg(self, s: dict) -> np.ndarray:
@@ -242,7 +244,8 @@ def ts_ausgabe(daten: dict) -> str:
 
     zeilen = [f"  {json.dumps(k)}: {fmt(v)}," for k, v in daten.items()]
     return ("// Erzeugt von werkzeuge/teile/kiefer_teilen.py aus werkzeuge/teile/kiefer.json – nicht von Hand bearbeiten.\n"
-            "// Kiefergelenk je Kopfform (normierte Bildkoordinaten des Kopfes, v nach unten), größter Öffnungswinkel in Grad.\n\n"
+            "// Kiefergelenk je Kopfform (normierte Bildkoordinaten des Kopfes, v nach unten), größter Öffnungswinkel in Grad,\n"
+            "// Falte an der Hinterkante beim Öffnen (wo kein gemalter Wangenpanzer die Naht deckt).\n\n"
             "export const KIEFER_DATEN = {\n" + "\n".join(zeilen) + "\n} as const;\n")
 
 
@@ -267,7 +270,7 @@ def main() -> None:
         (TEILE / f"{name}-teilung.json").write_text(json.dumps(meta, ensure_ascii=False, indent=1) + "\n")
         daten[name] = {
             "drehpunkt": t.uv(t.drehpunkt), "maullinie": t.duenn(t.maul), "hinterkante": t.duenn(t.hinten, 4),
-            "kiefer": t.kiefer_kontur(), "winkel": d["maul"]["winkel"],
+            "kiefer": t.kiefer_kontur(), "winkel": d["maul"]["winkel"], "falte": d.get("falte", True),
         }
         if zeigen:
             t.zeigen()

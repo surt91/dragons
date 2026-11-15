@@ -1,5 +1,5 @@
 {
- "_hinweis": "Aufträge für das Kiefergelenk je Kopfform (werkzeuge/teile/README.md). Wegpunkte in Bildpixeln des Kopfes (x nach rechts, y nach unten), von Hand am Bild abgelesen und mit `kiefer_teilen.py --zeigen` geprüft. `maul`: Maulinneres (maulinneres.py) mit Öffnungswinkel in Grad und gewähltem Seed je Fassung (mit Zähnen, zahnlos).",
+ "_hinweis": "Aufträge für das Kiefergelenk je Kopfform (werkzeuge/teile/README.md). Wegpunkte in Bildpixeln des Kopfes (x nach rechts, y nach unten), von Hand am Bild abgelesen und mit `kiefer_teilen.py --zeigen` geprüft. `falte` (Standard ja): beim Öffnen eine Falte an der Hinterkante zeichnen, wo kein Wangenpanzer die Naht deckt. `maul`: Maulinneres (maulinneres.py) mit Öffnungswinkel in Grad und gewähltem Seed je Fassung (mit Zähnen, zahnlos).",
  "kopf-kraeftig": {
   "_maullinie": "Mundwinkel → Maulspitze entlang des Strichs unter der Oberlippe; die zwei gemalten Fangzähne bleiben am Oberkopf (je drei Wegpunkte unter dem Zahn)",
   "maullinie": [[250, 272], [310, 257], [414, 284], [425, 302], [438, 292], [500, 300], [524, 306], [534, 316], [542, 311], [560, 323], [600, 343], [650, 347], [712, 346]],
@@ -8,6 +8,8 @@
   "_hinterkante": "vom Mundwinkel abwärts zur Kieferunterkante, dicht vor den Wangenstacheln (die decken beim Öffnen die Naht)",
   "hinterkante": [[250, 272], [260, 300], [266, 328], [271, 352], [273, 372], [268, 392]],
   "drehpunkt": [262, 285],
+  "_falte": "die gemalten Wangenstacheln decken die Naht an der Wange; keine Falte",
+  "falte": false,
   "maul": {"winkel": 25, "seed": 4, "seed_zahnlos": 5}
  },
  "kopf-schlank": {
@@ -28,7 +30,7 @@
   "maul": {"winkel": 25, "seed": 3, "seed_zahnlos": 4}
  },
  "kopf-wurm": {
-  "maullinie": [[378, 192], [420, 184], [500, 180], [560, 192], [620, 205], [680, 215], [740, 222], [800, 225], [860, 222], [880, 214]],
+  "maullinie": [[378, 192], [420, 184], [500, 180], [560, 192], [620, 205], [680, 215], [740, 222], [800, 232], [860, 235], [886, 240]],
   "kieferlinie": [[402, 340], [440, 333], [520, 319], [640, 313], [760, 303], [840, 291], [902, 267]],
   "kieferlinie_gerade": true,
   "_hinterkante": "Kiefer und Hals gehen ohne Linie ineinander über: Schnitt hinter dem Kieferwinkel bis zum Umriss",

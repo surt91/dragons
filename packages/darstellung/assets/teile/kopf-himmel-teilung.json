@@ -12,14 +12,14 @@
  "ueberlapp_maul": 2,
  "pruefung_ruhe": {
   "offen": {
-   "grau_max": 4.802,
-   "alpha_max": 4.998,
-   "pixel_abweichend": 2548
+   "grau_max": 4.71,
+   "alpha_max": 4.902,
+   "pixel_abweichend": 1576
   },
   "zu": {
-   "grau_max": 4.802,
-   "alpha_max": 4.998,
-   "pixel_abweichend": 2548
+   "grau_max": 4.71,
+   "alpha_max": 4.902,
+   "pixel_abweichend": 1576
   }
  },
  "anteile": {

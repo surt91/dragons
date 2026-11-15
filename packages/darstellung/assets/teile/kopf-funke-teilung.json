@@ -14,12 +14,12 @@
   "offen": {
    "grau_max": 4.287,
    "alpha_max": 4.902,
-   "pixel_abweichend": 2110
+   "pixel_abweichend": 2105
   },
   "zu": {
    "grau_max": 4.287,
    "alpha_max": 4.902,
-   "pixel_abweichend": 2110
+   "pixel_abweichend": 2105
   }
  },
  "anteile": {

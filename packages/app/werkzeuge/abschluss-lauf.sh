@@ -4,8 +4,8 @@
 #
 #   packages/app/werkzeuge/abschluss-lauf.sh <ergebnisordner> [--nacheinander] [--aufnahmen] [--firefox] <schritt …>
 #
-# Schritte: durchspiel, oberflaeche (Playwright, packages/app/pruefung/, in einem Lauf mit parallelen Workern), raeume,
-# demo (Aufnahmen zum Ansehen über cdp.mjs); ohne Angabe die Prüfungen durchspiel und oberflaeche. --aufnahmen lässt
+# Schritte: durchspiel, oberflaeche, grafik (Playwright, packages/app/pruefung/, in einem Lauf mit parallelen Workern),
+# raeume, demo (Aufnahmen zum Ansehen über cdp.mjs); ohne Angabe die Prüfungen durchspiel, oberflaeche und grafik. --aufnahmen lässt
 # den Durchspieltest Fotos machen (nur auf Wunsch). --firefox prüft mit Firefox statt Chromium (Kontrolle am Ende einer
 # Roadmap-Phase; nur die Playwright-Schritte). --nacheinander: ein Worker und die Schritte nacheinander (schont die
 # Grafikkarte, wenn der Bildserver erzeugt). Vorher immer ein Build der App nach <ergebnisordner>/dist.
@@ -35,11 +35,11 @@ for a in "$@"; do
     --parallel) parallel=1 ;;
     --aufnahmen) aufnahmen=1 ;;
     --firefox) browser=firefox ;;
-    durchspiel | oberflaeche | raeume | demo) schritte+=("$a") ;;
-    *) echo "Unbekannter Schritt: $a (durchspiel, oberflaeche, raeume, demo)" >&2; exit 2 ;;
+    durchspiel | oberflaeche | grafik | raeume | demo) schritte+=("$a") ;;
+    *) echo "Unbekannter Schritt: $a (durchspiel, oberflaeche, grafik, raeume, demo)" >&2; exit 2 ;;
   esac
 done
-[[ ${#schritte[@]} -gt 0 ]] || schritte=(durchspiel oberflaeche)
+[[ ${#schritte[@]} -gt 0 ]] || schritte=(durchspiel oberflaeche grafik)
 
 mkdir -p "$ergebnis/protokolle" "$ergebnis/status" "$ergebnis/tmp"
 rm -rf "$ergebnis"/status/* "$ergebnis/bericht.txt" "$ergebnis/fenster/pruefung" "$ergebnis/playwright" "$ergebnis/abschluss"
@@ -121,7 +121,7 @@ schritt build bash -c "cd '$app' && npx vite build --outDir '$ergebnis/dist' --e
 auftraege=()
 pw=()
 for s in "${schritte[@]}"; do
-  case "$s" in durchspiel | oberflaeche) pw+=("$s") ;; *) auftraege+=("$s") ;; esac
+  case "$s" in durchspiel | oberflaeche | grafik) pw+=("$s") ;; *) auftraege+=("$s") ;; esac
 done
 [[ ${#pw[@]} -gt 0 ]] && auftraege=("playwright ${pw[*]}" "${auftraege[@]}")
 

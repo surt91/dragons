@@ -3,7 +3,7 @@
 # – am letzten Commit, auf dem Rechenserver mit Grafikkarte. Aufnahmen zum Ansehen (alle Räume, Demo, Fotos des
 # Durchspieltests) nur auf Wunsch.
 #
-#   werkzeuge/abschluss.sh [--mit-aufnahmen] [--nur durchspiel,oberflaeche,raeume,demo] [--nacheinander] [--firefox]
+#   werkzeuge/abschluss.sh [--mit-aufnahmen] [--nur durchspiel,oberflaeche,grafik,raeume,demo] [--nacheinander] [--firefox]
 #                          [--lokal | --nur-server] [--stand <commit>]
 #
 # - Standard sind allein die Prüfungen. Bilder nur zum Ansehen entstehen nur auf Anforderung des Auftraggebers
@@ -29,7 +29,8 @@
 set -euo pipefail
 
 wurzel="$(cd "$(dirname "$0")/.." && pwd)"
-schritte=(durchspiel oberflaeche)
+# grafik: Verlust des WebGL-Kontexts und Spiel ohne WebGL (pruefung/grafik.pw.ts, kurz)
+schritte=(durchspiel oberflaeche grafik)
 aufnahmen=()
 lokal=0
 nur_server=0
@@ -52,7 +53,7 @@ while [[ $# -gt 0 ]]; do
   esac
 done
 for s in "${schritte[@]}"; do
-  [[ "$s" =~ ^(durchspiel|oberflaeche|raeume|demo)$ ]] || { echo "Unbekannter Schritt: $s" >&2; exit 2; }
+  [[ "$s" =~ ^(durchspiel|oberflaeche|grafik|raeume|demo)$ ]] || { echo "Unbekannter Schritt: $s" >&2; exit 2; }
 done
 
 # Aufnahmen zum Ansehen nur auf Wunsch: --mit-aufnahmen nimmt Räume und Demo dazu (falls nicht schon genannt)

@@ -9,6 +9,8 @@
  *   GPU-Prozess abgestürzt und Chromium zeichnet in Software weiter: Der Test wird rot („Grafikkarte verloren“). Verlust
  *   und Wiederherstellung von WebGL-Kontexten an Leinwänden im Dokument werden gezählt und im Bericht genannt, ebenso
  *   Meldungen der Grafik in der Konsole.
+ * - `ohneWebGL` (Option): Der Test startet den Browser absichtlich ohne WebGL (pruefung/grafik.pw.ts). Statt „Grafikkarte
+ *   verloren“ wird dann geprüft, dass WebGL wirklich fehlt; für alle anderen Tests bleibt die Prüfung, wie sie ist.
  */
 import { test as basis, expect } from '@playwright/test';
 import { BROWSER, SOFTWARE } from './umgebung.ts';
@@ -39,8 +41,12 @@ function renderer(): string {
 
 const mitGrafikkarte = (): boolean => BROWSER === 'chromium' && process.env['GRAFIK_GEWAEHLT'] === 'gpu';
 
-export const test = basis.extend<{ konsole: string[]; konsoleIgnorieren: RegExp | null }, { grafikGeprueft: string; testsImWorker: { n: number } }>({
+export const test = basis.extend<
+  { konsole: string[]; konsoleIgnorieren: RegExp | null },
+  { grafikGeprueft: string; testsImWorker: { n: number }; ohneWebGL: boolean }
+>({
   konsoleIgnorieren: [null, { option: true }],
+  ohneWebGL: [false, { option: true, scope: 'worker' }],
   grafikGeprueft: [
     async ({ browser }, use) => {
       const seite = await browser.newPage();
@@ -53,7 +59,7 @@ export const test = basis.extend<{ konsole: string[]; konsoleIgnorieren: RegExp 
   ],
   testsImWorker: [{ n: 0 }, { scope: 'worker' }],
   konsole: [
-    async ({ page, konsoleIgnorieren, testsImWorker, grafikGeprueft }, use, info) => {
+    async ({ page, konsoleIgnorieren, testsImWorker, grafikGeprueft, ohneWebGL }, use, info) => {
       const zeilen: string[] = [];
       page.on('console', (m) => zeilen.push(`${m.type()}: ${m.text()}`));
       page.on('pageerror', (e) => zeilen.push(`Ausnahme: ${e.message}`));
@@ -80,7 +86,9 @@ export const test = basis.extend<{ konsole: string[]; konsoleIgnorieren: RegExp 
 
       const fehler = zeilen.filter((z) => /error|Ausnahme/i.test(z) && !konsoleIgnorieren?.test(z));
       expect.soft(fehler, 'keine Fehler in der Browser-Konsole').toEqual([]);
-      if (mitGrafikkarte()) {
+      if (ohneWebGL) {
+        expect.soft(nachher, 'WebGL ist wie verlangt abgeschaltet').toBe('kein WebGL');
+      } else if (mitGrafikkarte()) {
         const verloren = SOFTWARE.test(nachher) || nachher.startsWith('nicht lesbar') || nachher === 'kein WebGL';
         expect.soft(verloren, `Grafikkarte verloren: Am Ende des Tests zeichnet der Browser mit „${nachher}“ statt „${grafikGeprueft}“`).toBe(false);
       }

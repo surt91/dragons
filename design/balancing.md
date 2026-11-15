@@ -281,3 +281,25 @@ Das Zielschießen verschiebt Geld und Ruf damit kaum: höchstens 6 % mehr Preisg
 **Arten im Vergleich** (Basiswert eines typischen, gut gehaltenen Tiers je Zielbahn, aus `NPC_ARTWERTE`): Funkendrachen sind auf den Scheiben vorn, Glutdrachen bei den Tonkrügen, auf den Weitzielen liegen beide gleichauf. Der Abstand zwischen bester und schwächster Art beträgt je Bahn etwa 40 %, im Flugrennen mehr als das Doppelte. Ein Test hält fest, dass keine Art auf allen Bahnen vorn ist.
 
 Grenzen: Der simulierte Spieler spielt das Minispiel als Zufallszahl; ob das Zielschießen für Menschen attraktiver ist, zeigt erst der Spieltest mit dem Minispiel.
+
+## Anschauliche Wertung (ADR 0021, 2026-11-15)
+
+Rennen und Zielschießen werten seit [ADR 0021](entscheidungen/0021-anschauliche-wertung.md) direkt aus dem Minispiel; die Schau behält den Korridor, jetzt breiter. Gemessen mit `node packages/kern/werkzeuge/langzeit-probe.ts --alle --seeds 12 --jahre 15 --knapp` auf dem Rechenserver, „vorher“ am Stand vor der Änderung (`8e4651c`), „nachher“ an `e5fe79a`. Der simulierte Spieler bleibt bei seinem p; in Rennen und Zielschießen legt es jetzt sein Ergebnis zwischen die Bezugsläufe seines Drachen (wie bei Gegnern und Personal). Die Profile: zucht- bzw. bindungsorientiert mit p ≈ 0,3 / 0,55 / 0,85.
+
+| Kennzahl | vorher (zucht 0,3 / 0,55 / 0,85 · bindung 0,3 / 0,55 / 0,85) | nachher |
+|---|---|---|
+| Dorf-Siegquote Jahre 1–2 (Ziel 30–40 %) | 36 / 42 / 47 · 33 / 40 / 45 % | 33 / 36 / 43 · 31 / 36 / 39 % |
+| Siegquote Jahre 11–15 | 53 / 61 / 59 · 51 / 55 / 59 % | 53 / 62 / 61 · 45 / 54 / 50 % |
+| Preisgeld und Ehrung je Jahr, Jahre 3–15 | 5494 / 6458 / 6916 · 4293 / 4816 / 5311 | 4852 / 5919 / 6119 · 3682 / 4214 / 4217 |
+| erstes Regional-Podest (Jahr, Median) | 3 / 3 / 2,5 · 3 / 2,5 / 2 | 3,5 / 3 / 3 · 4 / 3 / 3 |
+| erstes Königlich-Podest (Jahr, Median) | 10 / 11 / 9,5 · 8 / 7 / 7 | 12 / 10 / 10 · 11 / 12 / 9 |
+| Podest Rennen Dorf / Regional | 91–97 % / 66–93 % | 90–96 % / 56–93 % |
+| Podest Schau Dorf / Regional | 94–97 % / 75–95 % | 92–94 % / 64–96 % |
+| Podest Zielschießen Dorf / Regional | 85–97 % / 64–94 % | 22–80 % / 11–66 % |
+
+**Befund:**
+
+- Die Siegquote der Dorfliga bleibt im Ziel, im Mittel 3–5 Punkte niedriger; das Preisgeld liegt 10–20 % tiefer, die Königliche Liga kommt ein bis drei Jahre später.
+- Das Rennen verhält sich fast wie vorher. Die Schau hängt durch den breiteren Korridor etwas mehr am Spiel, in der Regionalliga bei schwachem Spiel spürbar (64 statt 75 %).
+- **Das Zielschießen hängt jetzt stark am Können**: Mit schwachem Spiel (p ≈ 0,3) kommt man selten aufs Podest, mit gutem (0,85) meist. So war es gewollt; die Feinabstimmung (Gegner, Punkte je Schuss) macht der Auftraggeber mit Spieltests ([Beobachtungsliste](beobachtungsliste.md)).
+- Grenze: Der simulierte Spieler spielt das Minispiel weiter als Zahl. Ein echter Spieler mit „mittlerem“ Können trifft die typische Zeit seines Drachen (Test in `packages/kern/test/spiel/wertung.test.ts`); im Zielschießen ist der Abstand zwischen Mensch und Simulation unbekannt.

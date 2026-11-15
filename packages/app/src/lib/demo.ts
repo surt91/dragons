@@ -22,16 +22,19 @@
  * - `zielschiessen`: der Stand `ausgebaut` bis zum übernächsten Festtag (ADR 0018): Schießmeister Konrad ist angestellt,
  *   am nächsten Festtag schoss ein Drache selbst geführt im Dorfschießen (Pokal, Jahreswertung, Ergebnis), heute ist er
  *   wieder im Zielschießen genannt und tritt selbst an
+ * - `trainingsplatz`: der Stand `ausgebaut` mit Trainingsplatz (ADR 0022): Präsentationsring Stufe 1, Großer
+ *   Flugparcours (Stufe 2), Schießstand nicht gebaut; Flugjockey Wendel hat einem Drachen eine Meistertechnik gelehrt
+ *   (gelernt) und lehrt gerade einem zweiten die nächste (laufender Lehrauftrag)
  */
 import {
   DISZIPLINEN, type Disziplin, GERAETE, type GeraetId, type PartnerArt, type SpielArt, type Spielstand, type StartErgebnis, type Zeitraumbericht, baueAus, behalteJungtier, benenneDrache,
   bereiteStartVor, bestaetigeZuwendung, bruteAus, bruthausInfo, deckkatalog, eigeneDrachen, festtagInWoche, freieBoxen,
   freieZuchtbuchPlaetze, gibEiAb, kaufeDrache, kaufeGeraet, istZuchtreif, kinderstubeInfo, lebensphase, markiereGelesen, naechsteWoche,
   neuesSpiel, pflegeBrut, pruefeAusbrueten, pruefeEintragung, pruefeKauf, pruefeStart, pruefeVerpaarung, setzeSchwerpunkt, stallDrachen,
-  standardArtVon, stellePersonalEin, veranstaltungFuer, trageInZuchtbuchEin, verpaareDrachen, vermittleDrache, werteStartAus, zuchtbuch, zuwendungsplan,
+  standardArtVon, stellePersonalEin, LEHRAUFTRAG, TECHNIKEN, beginneLehrauftrag, lehrauftraege, pruefeLehrauftrag, veranstaltungFuer, trageInZuchtbuchEin, verpaareDrachen, vermittleDrache, werteStartAus, zuchtbuch, zuwendungsplan,
 } from '@drachen/kern';
 
-const DEMO_NAMEN = ['start', 'schlupf', 'kinderstube', 'erwachsen', 'ausgebaut', 'zucht', 'jungtiere', 'lindwurm', 'zielschiessen'] as const;
+const DEMO_NAMEN = ['start', 'schlupf', 'kinderstube', 'erwachsen', 'ausgebaut', 'zucht', 'jungtiere', 'lindwurm', 'zielschiessen', 'trainingsplatz'] as const;
 export type DemoName = (typeof DEMO_NAMEN)[number];
 
 export const DEMO_SEED = 4711;
@@ -431,8 +434,45 @@ function selbstStart(s0: Spielstand, drachenId: string, disziplin: Disziplin, p?
   return s;
 }
 
+/** Erster Drache, dem der Coach eine Meistertechnik seiner Anlage lehren kann (außer `ausser`): Lehrauftrag beginnen. */
+function lehre(s: Spielstand, coachId: string, ausser?: string): { stand: Spielstand; drachenId: string | null } {
+  const meister = Object.values(TECHNIKEN).filter((t) => t.lernweg.weg === 'lehrauftrag').map((t) => t.id);
+  for (const d of stallDrachen(s)) {
+    if (d.id === ausser) continue;
+    const t = meister.find((id) => pruefeLehrauftrag(s, coachId, d.id, id) === null);
+    if (t) return { stand: beginneLehrauftrag(s, coachId, d.id, t), drachenId: d.id };
+  }
+  return { stand: s, drachenId: null };
+}
+
+function trainingsplatzDemo(): Demo {
+  let { stand: s, bericht } = ausgebaut();
+  for (const st of s.wettbewerb.offeneStarts) s = versuche(s, (x) => werteStartAus(x, st.id, 'coach').stand);
+  s = reich(s, 8000);
+  // Präsentationsring Stufe 1, Flugparcours bis Stufe 2 (dort lehrt der Flugjockey), Schießstand bleibt Wiese
+  for (const g of ['praesentationsring', 'flugparcours', 'flugparcours'] as const) s = versuche(s, (x) => baueAus(x, g));
+  const coach = 'flugjockey-wendel';
+  const erster = lehre(s, coach);
+  s = erster.stand;
+  for (let i = 0; i < LEHRAUFTRAG.wochen + 2 && lehrauftraege(s).length > 0; i++) {
+    const r = woche(reich(s, 3000));
+    s = benenne(r.stand);
+    bericht = r.bericht;
+  }
+  for (const st of s.wettbewerb.offeneStarts) s = versuche(s, (x) => werteStartAus(x, st.id, 'coach').stand);
+  // Ein zweiter Lehrauftrag läuft seit zwei Wochen
+  s = lehre(s, coach, erster.drachenId ?? undefined).stand;
+  for (let i = 0; i < 2; i++) {
+    const r = woche(reich(s, 3000));
+    s = benenne(r.stand);
+    bericht = r.bericht;
+  }
+  for (const b of s.post.slice(0, -3)) if (!b.gelesen) s = markiereGelesen(s, b.id);
+  return { stand: s, bericht };
+}
+
 export const DEMOS: Readonly<Record<DemoName, () => Demo>> = {
-  start, schlupf, kinderstube, erwachsen, ausgebaut, zucht, jungtiere, lindwurm, zielschiessen,
+  start, schlupf, kinderstube, erwachsen, ausgebaut, zucht, jungtiere, lindwurm, zielschiessen, trainingsplatz: trainingsplatzDemo,
 };
 
 /**

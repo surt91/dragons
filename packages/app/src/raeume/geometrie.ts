@@ -151,6 +151,15 @@ export function objektRahmen(o: Objekt): Rechteck | null {
   return { x0: o.x - u * b, y0: o.y - fv * h, x1: o.x - u * b + b, y1: o.y - fv * h + h };
 }
 
+/**
+ * Geschätzter Rahmen eines Drachen oder Eis, solange sein Bild fehlt (noch nicht gezeichnet oder ohne Grafik):
+ * Fußpunkt auf dem Anker, Größe eines mittleren Tiers bzw. Eis.
+ */
+export function figurRahmenGeschaetzt(o: Pick<Objekt, 'art' | 'x' | 'y'>): Rechteck {
+  const b = o.art === 'ei' ? 60 : 260;
+  return { x0: o.x - b / 2, y0: o.y - b * 0.6, x1: o.x + b / 2, y1: o.y };
+}
+
 /** Rahmen einer gerenderten Bitmap mit Bodenpunkt `boden` (CSS-Pixel der Bitmap) auf dem Anker (x, y). */
 export function drachenRahmen(x: number, y: number, breite: number, hoehe: number, boden: Punkt, spiegeln = false): Rechteck {
   const bx = spiegeln ? breite - boden[0] : boden[0];

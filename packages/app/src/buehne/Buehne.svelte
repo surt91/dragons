@@ -19,7 +19,7 @@
   import { bildMaske } from './masken.ts';
   import { bildUrl } from '../raeume/bildquellen.ts';
   import {
-    type Alphamaske, type Lage, type Rechteck, beschriftungGroesse, objektRahmen, objektZ,
+    type Alphamaske, type Lage, type Rechteck, beschriftungGroesse, figurRahmenGeschaetzt, objektRahmen, objektZ,
     polygonRahmen, sucheTreffer,
   } from '../raeume/geometrie.ts';
   import type { Flaeche, Hotspot, Objekt, Schild, Szene, Variante, Zeiger } from '../raeume/typen.ts';
@@ -182,10 +182,7 @@
   function rahmenVon(o: Objekt): Rechteck {
     const r = objektRahmen(o);
     if (r) return r;
-    const l = lagen[o.id];
-    if (l) return l.rahmen;
-    const b = o.art === 'ei' ? 60 : 260;
-    return { x0: o.x - b / 2, y0: o.y - b * 0.6, x1: o.x + b / 2, y1: o.y };
+    return lagen[o.id]?.rahmen ?? figurRahmenGeschaetzt(o);
   }
 
   const ziele = $derived(

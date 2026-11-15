@@ -16,6 +16,9 @@ import { ladeErsteStufe, nachDemStart, vorladeplan } from './lib/vorladen/laden.
 // Scheitert der Start, erscheint eine Meldung statt einer leeren Seite (lib/notfall.ts)
 const startUeberwachungBeenden = ueberwacheStart();
 
+// Nur Entwicklung und Prüfungen: Verlust des WebGL-Kontexts auslösen (nachgeladen, App-Regel 9)
+if (new URLSearchParams(location.search).has('grafikprobe')) void import('./lib/grafikprobe.ts');
+
 async function starte(): Promise<ReturnType<typeof mount> | undefined> {
   try {
     pfadZuHashUmleiten();

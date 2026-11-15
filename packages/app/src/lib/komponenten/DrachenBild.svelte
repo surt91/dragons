@@ -6,11 +6,13 @@
   - Größe über `groesse` (Voreinstellung) oder `breite`/`hoehe` in CSS-Pixeln. Das Bild skaliert
     in schmalen Spalten mit (max-width: 100 %) und behält sein Seitenverhältnis.
   - Während des Renderns erscheint ein ruhiger Platzhalter mit `aria-busy`. Haken für Prüfungen: `data-bild`
-    (`laedt`, `fertig`, `fehler`), ebenso an DrachenKopf und EiBild (`laedt`, `fertig`).
+    (`laedt`, `fertig`, `fehler`), ebenso an DrachenKopf und EiBild.
+  - Ohne Grafik (lib/grafik.ts) bleibt „Bild nicht verfügbar“ stehen; „Erneut versuchen“ im Grafikhinweis fragt neu an.
 -->
 <script lang="ts">
   import type { Aussehen } from '@drachen/kern';
   import { type Groesse, GROESSEN, drachenBildSofort, drachenBildUrl } from '../drachenbilder.ts';
+  import { grafik } from '../grafik.ts';
 
   interface Props {
     aussehen: Aussehen;
@@ -49,6 +51,7 @@
   let zustand = $state<Zustand>({ art: 'laedt' });
 
   $effect(() => {
+    void grafik.versuch;
     const optionen = { breite: masse.breite, hoehe: masse.hoehe, bodenschatten };
     // Liest das Aussehen vollständig (auch verschachtelt) – Änderungen lösen neues Rendern aus.
     const sofort = drachenBildSofort(aussehen, optionen);

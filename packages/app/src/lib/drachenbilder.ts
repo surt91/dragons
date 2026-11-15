@@ -12,6 +12,9 @@
  *   Porträt, Boxtür und Eier bleiben gerenderte Bilder.
  * - Der Renderer lädt die Teile nach Bedarf: Vor jedem Auftrag stehen die Teile seines Drachen bzw. Eis bereit
  *   (`teileBereit`). Meist hat das Vorladen sie schon geholt; sonst wartet das Bild kurz und erscheint dann ganz.
+ * - Verliert der Renderer seinen WebGL-Kontext, beginnt ein Auftrag nach der Rückkehr samt Laden der Teile von vorn
+ *   (`mitGrafik`, grafik.ts). Fertige Ergebnisse (Bild-URLs, 2D-Leinwände der Papierfiguren) überstehen den Verlust und
+ *   bleiben im Cache; ein Ergebnis, das ohne Kontext entstünde, liefert der Renderer gar nicht erst.
  */
 import type { Aussehen, EiAussehen, Pose } from '@drachen/kern';
 import {
@@ -21,7 +24,8 @@ import {
 } from '@drachen/darstellung';
 import type { Alphamaske } from '../raeume/geometrie.ts';
 import type { BoxtuerVariante } from '../raeume/typen.ts';
-import { type Vorrang, Vorrangschlange, Zeitplaner, einSchritt } from './zeitplan.ts';
+import { mitGrafik } from './grafik.ts';
+import { type Schritte, type Vorrang, Vorrangschlange, Zeitplaner, einSchritt } from './zeitplan.ts';
 
 export interface BildOptionen {
   /** Breite in CSS-Pixeln. */
@@ -177,14 +181,22 @@ function drachenVorbereitet(a: Aussehen, vorrang: Vorrang): Promise<void> {
 /** Alle Aufträge an den gemeinsamen Renderer; Zeitscheiben von höchstens 12 ms. */
 const planer = new Zeitplaner<DrachenRenderer>({ kontext: standardRenderer, scheibeMs: 12 });
 
-/** Ein Renderaufruf in einem Schritt. */
-function einreihen<T>(vorrang: Vorrang, auftrag: (r: DrachenRenderer) => T): Promise<T> {
-  return planer.einreihen(vorrang, (r) => einSchritt(() => auftrag(r)));
+/**
+ * Auftrag für einen Drachen: Sein Muster wird vorher im Worker gerechnet (der Auftrag bleibt kurz), seine Teile geladen.
+ * Geht der Kontext unterwegs verloren, beginnt alles nach seiner Rückkehr von vorn.
+ */
+function schritteFuerDrachen<T>(vorrang: Vorrang, aussehen: Aussehen, schritte: Schritte<DrachenRenderer, T>): Promise<T> {
+  return mitGrafik(() => drachenVorbereitet(aussehen, vorrang).then(() => planer.einreihen(vorrang, schritte)));
 }
 
-/** Für einen Drachen: Sein Muster wird vorher im Worker gerechnet (der Auftrag bleibt kurz), seine Teile geladen. */
+/** Ein Renderaufruf für einen Drachen, in einem Schritt. */
 function einreihenFuerDrachen<T>(vorrang: Vorrang, aussehen: Aussehen, auftrag: (r: DrachenRenderer) => T): Promise<T> {
-  return drachenVorbereitet(aussehen, vorrang).then(() => einreihen(vorrang, auftrag));
+  return schritteFuerDrachen(vorrang, aussehen, (r) => einSchritt(() => auftrag(r)));
+}
+
+/** Ein Renderaufruf für ein Ei, in einem Schritt; seine Teile vorher geladen, wie beim Drachen. */
+function einreihenFuerEi<T>(vorrang: Vorrang, ei: EiAussehen, auftrag: (r: DrachenRenderer) => T): Promise<T> {
+  return mitGrafik(() => eiVorbereitet(ei).then(() => planer.einreihen(vorrang, (r) => einSchritt(() => auftrag(r)))));
 }
 
 function zeichne(r: DrachenRenderer, aussehen: Aussehen, o: Required<BildOptionen>): HTMLCanvasElement {
@@ -300,8 +312,7 @@ const figuren = new Cache<Papierfigur>(48);
 function figurHolen(kopie: Aussehen, haltung: Figurhaltung, aufloesung: number, vorrang: Vorrang): Promise<Papierfigur> {
   const a = Math.max(0.05, Math.round(aufloesung * 100) / 100);
   return figuren.holen(`${haltung}|${a}|${stabilerSchluessel(kopie)}`, () =>
-    drachenVorbereitet(kopie, vorrang).then(() =>
-      planer.einreihen(vorrang, (r) => papierfigurSchritte(r, kopie, { haltung, aufloesung: a }))));
+    schritteFuerDrachen(vorrang, kopie, (r) => papierfigurSchritte(r, kopie, { haltung, aufloesung: a })));
 }
 
 /** Abbildung Welt → Pixel eines Bildes mit Weltausschnitt `welt` und `massstab` Pixeln je Welt-Einheit. */
@@ -622,10 +633,8 @@ export function drachenRaumBildSofort(aussehen: Aussehen, o: RaumBildOptionen): 
 /** Ei als Bitmap für einen Raum (`vorrang`: 'vorn' für Eier in Fenstern). */
 export function eiRaumBild(ei: EiAussehen, o: Omit<RaumBildOptionen, 'pose' | 'portraet'>, vorrang: Vorrang = 'hinten'): Promise<RaumBitmap> {
   const kopie = datenKopie(ei);
-  return raumBilder.holen(raumSchluessel('ei', kopie, o), async () => {
-    await eiVorbereitet(kopie);
-    return alsRaumBitmap(await einreihen(vorrang, (r) => r.eiBild(kopie, { massstab: o.massstab, dichte: o.dichte, rand: 2 })));
-  });
+  return raumBilder.holen(raumSchluessel('ei', kopie, o), async () =>
+    alsRaumBitmap(await einreihenFuerEi(vorrang, kopie, (r) => r.eiBild(kopie, { massstab: o.massstab, dichte: o.dichte, rand: 2 }))));
 }
 
 export function eiRaumBildSofort(ei: EiAussehen, o: Omit<RaumBildOptionen, 'pose' | 'portraet'>): RaumBitmap | undefined {

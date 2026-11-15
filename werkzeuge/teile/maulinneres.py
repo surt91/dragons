@@ -216,6 +216,8 @@ class Auftrag:
             "vorlage": f"Kopf aus <kopf>-teilung.png mit {self.winkel:g}° geöffnetem Kiefer, Spalt mit Grau {SPALT} gefüllt, Grund {GRAU}; "
                        "Inpainting nur im Spalt (SetLatentNoiseMask)",
             "erweitert": ERWEITERN,
+            # Kennung des Keils (wie in <kopf>-teilung.json); kiefer_teilen.py meldet veraltete Bilder
+            "keil": json.loads((TEILE / f"{self.name}-teilung.json").read_text())["keil"],
         }
         oben_bis, unten_ab = TEILUNG[0] * self.winkel, TEILUNG[1] * self.winkel
         for teil, (von, bis), zurueckdrehen in (("maul-oben", (0, oben_bis), 0.0), ("maul-unten", (unten_ab, self.winkel), self.winkel)):

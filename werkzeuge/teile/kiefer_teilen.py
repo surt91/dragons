@@ -11,7 +11,8 @@ Ergebnis je Kopf in packages/darstellung/assets/teile/:
 - `<kopf>-teilung.png`: drei binäre Masken als Farbkanäle (R Oberkopf, G Unterkiefer, B Kehle), gleiche Maße wie der
   Kopf. Der Renderer schneidet damit die Stücke aus dem Kopfbild (und aus dem Kopf mit geschlossenem Auge) –
   so bleibt die Malerei eine Datei und die Stücke sind in Ruhe genau das Original.
-- `<kopf>-teilung.json`: Herkunft, Wegpunkte, Prüfung in Ruhe.
+- `<kopf>-teilung.json`: Herkunft, Prüfung in Ruhe, Kieferdaten und die Kennung des Keils (`keil`), für den das
+  Maulinnere gelten muss; weicht sie von der in `<kopf>-maul-*.json` ab, meldet das Skript es.
 Drehpunkt, Maullinie, Hinterkante und Umriss des Unterkiefers (normierte Bildkoordinaten) sowie der größte
 Öffnungswinkel stehen danach für alle Köpfe in packages/darstellung/src/teile/kiefer.generiert.ts.
 `--zeigen` legt eine Überlagerung der Linien nach werkzeuge/teile/roh/kiefer/ (nicht im Repo).
@@ -19,8 +20,10 @@ Drehpunkt, Maullinie, Hinterkante und Umriss des Unterkiefers (normierte Bildkoo
 
 from __future__ import annotations
 
+import hashlib
 import heapq
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -249,49 +252,60 @@ def ts_ausgabe(daten: dict) -> str:
             "export const KIEFER_DATEN = {\n" + "\n".join(zeilen) + "\n} as const;\n")
 
 
+def json_text(daten: dict) -> str:
+    """JSON mit Einrückung, Punktlisten aber je in einer Zeile."""
+    text = json.dumps(daten, ensure_ascii=False, indent=1)
+    text = re.sub(r"\[\s*(-?[\d.]+),\s*(-?[\d.]+)\s*\]", r"[\1, \2]", text)
+    return re.sub(r"\[\s*((?:\[-?[\d.]+, -?[\d.]+\],?\s*)+)\]", lambda m: "[" + re.sub(r"\s+", " ", m.group(1)).strip() + "]", text) + "\n"
+
+
+def pruefsumme(kiefer: dict) -> str:
+    """Kennung von Maullinie, Drehpunkt und Winkel: Das Maulinnere gilt nur für genau diesen Keil."""
+    roh = json.dumps([kiefer["maullinie"], kiefer["drehpunkt"], kiefer["winkel"]])
+    return hashlib.sha256(roh.encode()).hexdigest()[:12]
+
+
+def maul_veraltet(name: str, kiefer: dict) -> list[str]:
+    """Bilder des Maulinneren, die für einen anderen Keil gezeichnet wurden (nach geänderten Wegpunkten)."""
+    alt = []
+    for datei in sorted(TEILE.glob(f"{name}-maul-*.json")):
+        if json.loads(datei.read_text()).get("keil") != pruefsumme(kiefer):
+            alt.append(datei.name)
+    return alt
+
+
 def main() -> None:
     alle = auftraege()
     namen = [a for a in sys.argv[1:] if not a.startswith("--")] or list(alle)
     zeigen = "--zeigen" in sys.argv
-    daten = json.loads(json.dumps(alle_daten_lesen()))
     for name in namen:
         d = alle[name]
         t = Teilung(name, d)
         t.teilung_bild().save(TEILE / f"{name}-teilung.png", optimize=True)
         pruefung = {"offen": t.pruefen(), "zu": t.pruefen(zu=True)}
         a = t.alpha > 0
+        kiefer = {
+            "drehpunkt": t.uv(t.drehpunkt), "maullinie": t.duenn(t.maul), "hinterkante": t.duenn(t.hinten, 4),
+            "kiefer": t.kiefer_kontur(), "winkel": d["maul"]["winkel"], "falte": d.get("falte", True),
+        }
         meta = {
             "teil": f"{name}-teilung", "vorlage": f"packages/darstellung/assets/teile/{name}.png",
             "werkzeug": "werkzeuge/teile/kiefer_teilen.py", "auftrag": "werkzeuge/teile/kiefer.json",
             "kanaele": {"R": "Oberkopf", "G": "Unterkiefer", "B": "Kehle"},
             "ueberlapp": UEBERLAPP, "ueberlapp_maul": UEBERLAPP_MAUL, "pruefung_ruhe": pruefung,
             "anteile": {k: round(float((m & a).sum() / a.sum()), 3) for k, m in (("oberkopf", t.m_ober), ("unterkiefer", t.m_kiefer), ("kehle", t.m_kehle))},
+            "keil": pruefsumme(kiefer), "kiefer": kiefer,
         }
-        (TEILE / f"{name}-teilung.json").write_text(json.dumps(meta, ensure_ascii=False, indent=1) + "\n")
-        daten[name] = {
-            "drehpunkt": t.uv(t.drehpunkt), "maullinie": t.duenn(t.maul), "hinterkante": t.duenn(t.hinten, 4),
-            "kiefer": t.kiefer_kontur(), "winkel": d["maul"]["winkel"], "falte": d.get("falte", True),
-        }
+        (TEILE / f"{name}-teilung.json").write_text(json_text(meta))
         if zeigen:
             t.zeigen()
         print(name, json.dumps(pruefung), meta["anteile"])
-    # Reihenfolge wie in den Aufträgen
-    TS_ZIEL.write_text(ts_ausgabe({k: daten[k] for k in alle if k in daten}))
+        if alt := maul_veraltet(name, kiefer):
+            print(f"  ACHTUNG: Maulinneres für einen anderen Keil gezeichnet, neu erzeugen (maulinneres.py): {', '.join(alt)}")
+    # Kieferdaten aller Köpfe aus ihren Teilungen, Reihenfolge wie in den Aufträgen
+    daten = {k: json.loads((TEILE / f"{k}-teilung.json").read_text())["kiefer"] for k in alle if (TEILE / f"{k}-teilung.json").exists()}
+    TS_ZIEL.write_text(ts_ausgabe(daten))
     print(f"→ {TS_ZIEL.relative_to(WURZEL)}")
-
-
-def alle_daten_lesen() -> dict:
-    """Bisherige Daten aus kiefer.generiert.ts (damit ein Aufruf für einen Kopf die anderen nicht verliert)."""
-    if not TS_ZIEL.exists():
-        return {}
-    text = TS_ZIEL.read_text()
-    rumpf = text[text.index("{"):text.rindex("}") + 1]
-    rumpf = "\n".join(z.rstrip(",") if z.startswith("  \"") else z for z in rumpf.splitlines())
-    eintraege = {}
-    for z in rumpf.splitlines()[1:-1]:
-        k, v = z.strip().split(": ", 1)
-        eintraege[json.loads(k)] = json.loads(v.replace(" }", "}").replace("{ ", "{"))
-    return eintraege
 
 
 if __name__ == "__main__":

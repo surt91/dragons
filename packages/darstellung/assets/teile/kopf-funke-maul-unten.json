@@ -14,6 +14,7 @@
  ],
  "vorlage": "Kopf aus <kopf>-teilung.png mit 25° geöffnetem Kiefer, Spalt mit Grau 40 gefüllt, Grund 205; Inpainting nur im Spalt (SetLatentNoiseMask)",
  "erweitert": 6,
+ "keil": "77e27062f799",
  "keil_grad": [
   11.0,
   25.0

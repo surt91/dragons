@@ -33,7 +33,6 @@
   const tage = $derived(besondereTage(s));
   const aktiv = $derived(d ? belegteTechnikPlaetze(s, d) : 0);
   const auftrag = $derived(lehrauftraege(s).find((a) => a.drachenId === drachenId));
-  /** Wie eine Technik gelernt wird: an besonderen Tagen geübt oder vom Coach gelehrt. */
   /** Abzeichen je Lernart (Übungstechniken tragen keins) und Reihenfolge: Meistertechniken oben in ihrer Gruppe. */
   const LERNART = {
     uebung: { abzeichen: null, rang: 1 },

@@ -1,7 +1,6 @@
 /**
  * Trainingsplatz in der App (ADR 0022): Raum, Übersicht, Stall, Schnellnavigation, Übungsziele und der Vorführstand.
  */
-import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import {
   ANLAGEN, DISZIPLINEN, MEISTERTECHNIK, TECHNIK, TECHNIKEN, type Spielstand, baueAus, gebaeudeStufe, lehrauftraege, neuesSpiel,
@@ -63,7 +62,7 @@ describe('Raum Trainingsplatz', () => {
   });
 
   it('die Platzhalter-Skizze hat ihre Stellplätze dort, wo die Anker stehen (Werte aus werkzeuge/platzhalter.py)', () => {
-    const svg = readFileSync(new URL('../src/raeume/bilder/platzhalter/trainingsplatz/trainingsplatz.svg', import.meta.url), 'utf-8');
+    const svg = Object.values(import.meta.glob<string>('../src/raeume/bilder/platzhalter/trainingsplatz/trainingsplatz.svg', { query: '?raw', import: 'default', eager: true }))[0]!;
     expect(svg).toContain(`width="${TRAININGSPLATZ.breite}"`);
     for (let n = 1; n <= STELLPLAETZE; n++) {
       const a = TRAININGSPLATZ.anker[`stellplatz-${n}`]!;

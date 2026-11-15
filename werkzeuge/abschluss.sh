@@ -173,9 +173,15 @@ SPERRE
 
   # Prüfen: mit Pseudo-Terminal, damit ein Abbruch hier (Strg+C) dort als SIGHUP ankommt und der Lauf aufräumt.
   # Caches von Fontconfig und Mesa bleiben im Arbeitsordner (dort nur unter /tmp/drachen schreiben).
+  # Im Hintergrund mit Warten, damit ein Abbruch dieses Skripts (TERM, INT, HUP) die Verbindung beendet: Erst dann
+  # kommt dort SIGHUP an, und der Lauf räumt auf. Ohne das liefe er auf dem Server weiter.
   rc=0
   ssh -q -o BatchMode=yes -tt "$host" "cd '$ziel' && XDG_CACHE_HOME='$ziel/.cache' XDG_CONFIG_HOME='$ziel/.config' GRAFIK=gpu PORT_BASIS=$port_basis \
-    nice -n 10 bash packages/app/werkzeuge/abschluss-lauf.sh '$ergebnis' ${parallel[*]} ${aufnahmen[*]} ${schritte[*]}" | sed -u 's/\r$//' || rc=$?
+    nice -n 10 bash packages/app/werkzeuge/abschluss-lauf.sh '$ergebnis' ${parallel[*]} ${aufnahmen[*]} ${schritte[*]}" > >(sed -u 's/\r$//') &
+  ssh_pid=$!
+  trap 'kill "$ssh_pid" 2> /dev/null; exit 130' INT TERM HUP
+  wait "$ssh_pid" || rc=$?
+  trap - INT TERM HUP
 
   # Bilder und Berichte zurückholen (Profile, Build und Zwischendateien bleiben dort)
   ergebnis_lokal="/tmp/dg-abschluss-ergebnis-$$"

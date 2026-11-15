@@ -4,7 +4,7 @@
  * bestimmt die Klasse (die seiner Art, `veranstaltungFuer`). Mischlinge starten nur in der offenen Klasse.
  */
 import {
-  ARTEN, type AnschlagEintrag, type Anschlagbrett, type Disziplin, LIGA_REIHENFOLGE, type Liga, type Nennung, type Spielstand,
+  ARTEN, type AnschlagEintrag, type Anschlagbrett, type Disziplin, LIGA_REIHENFOLGE, type Liga, type Nennung, type SchauKlasse, type Spielstand,
   type Veranstaltung, pruefeStart, veranstaltungFuer,
 } from '@drachen/kern';
 
@@ -50,9 +50,14 @@ export function plakatGrund(stand: Spielstand, brett: Anschlagbrett, p: Plakat, 
   return pruefeStart(stand, v.id, drachenId);
 }
 
-/** Klassen des Plakats in Worten, z. B. „Artklassen: Glutdrache, Wyvern, Funkendrache“ bzw. „offene Klasse – alle Arten“. */
+/** Klassen des Plakats in Worten, z. B. „Artklassen: Glutdrache, Wyvern, Funkendrache, Lindwurm“ bzw. „offene Klasse – alle Arten“. */
 export function klassenText(p: Plakat): string {
   if (p.disziplin !== 'schau') return '';
   if (!p.artklassen) return 'offene Klasse – alle Arten, auch Mischlinge';
-  return `Artklassen: ${p.eintraege.map((e) => ARTEN[e.veranstaltung.klasse as keyof typeof ARTEN]?.name ?? e.veranstaltung.klasse).join(', ')}`;
+  return `Artklassen: ${p.eintraege.map((e) => klassenName(e.veranstaltung.klasse)).join(', ')}`;
+}
+
+/** Name einer Schauklasse: die Art der Artklasse bzw. „offene Klasse“. */
+export function klassenName(k: SchauKlasse | undefined): string {
+  return k === undefined || k === 'offen' ? 'offene Klasse' : ARTEN[k].name;
 }

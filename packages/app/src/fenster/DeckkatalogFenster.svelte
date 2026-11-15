@@ -6,8 +6,8 @@
 -->
 <script lang="ts">
   import {
-    ARTEN, type ArtId, JAHRESZEIT_NAMEN, RUECKDECKUNG, SLICE_ARTEN, type Verpaarungsvorschau, deckkatalog, hauptart, istZuchtreif, kalender,
-    lebensphase, pruefeVerpaarung, sichtbareInfo, stallDrachen, vergleicheAussehen, verpaarungsvorschau, zuchtbuch,
+    ARTEN, type ArtId, JAHRESZEIT_NAMEN, RUECKDECKUNG, type SpielArt, type Verpaarungsvorschau, deckkatalog, istSpielArt, istZuchtreif, kalender,
+    lebensphase, pruefeVerpaarung, sichtbareInfo, stallDrachen, standardArtVon, vergleicheAussehen, verpaarungsvorschau, zuchtbuch,
   } from '@drachen/kern';
   import Fenster from './Fenster.svelte';
   import PaarVorschau from './PaarVorschau.svelte';
@@ -43,8 +43,7 @@
   const mutterInfo = $derived(mutterId ? sichtbareInfo(s, mutterId) : undefined);
   const standardArt = $derived.by(() => {
     const d = mutterId ? s.drachen[mutterId] : undefined;
-    const h = d ? hauptart(d.artanteile) : null;
-    return h && SLICE_ARTEN.includes(h) ? h : null;
+    return d ? standardArtVon(d.artanteile) : null;
   });
   const vorschau = $derived.by((): Verpaarungsvorschau | null => {
     if (!mutterId || !ruede) return null;
@@ -59,16 +58,13 @@
   const gewaehltName = $derived(katalog.find((x) => x.id === ruede)?.rufname ?? rueck.find((x) => x.id === ruede)?.rufname ?? '');
 
   /** Art eines Rückdeckers aus der eigenen Linie (Hauptart); Mischlinge haben keinen eigenen Standard. */
-  const artVon = (id: string): ArtId | null => {
-    const h = hauptart(s.drachen[id]?.artanteile ?? {});
-    return h && SLICE_ARTEN.includes(h) ? h : null;
-  };
+  const artVon = (id: string): SpielArt | null => standardArtVon(s.drachen[id]?.artanteile ?? {});
   /**
    * Standardtreue eines Rüden nach dem Standard seiner eigenen Art (`DeckruedInfo.artId`; nur das Aussehen zählt);
    * gehört er nicht zur Art der Stute, sagt der Text es dazu.
    */
   function standard(aussehen: Parameters<typeof vergleicheAussehen>[0], artId: ArtId | null): string | null {
-    const art = (artId && SLICE_ARTEN.includes(artId) ? artId : null) ?? standardArt;
+    const art = (istSpielArt(artId) ? artId : null) ?? standardArt;
     if (!art) return null;
     const v = vergleicheAussehen(aussehen, art);
     const fremd = standardArt && art !== standardArt ? ` · andere Art als ${mutterInfo?.rufname ?? 'das Weibchen'}` : '';

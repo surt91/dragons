@@ -5,7 +5,7 @@
 import {
   ATTRIBUTE, AUFZUCHT, type AttributId, type BekannterGenotyp, type Drache, ERBKRANKHEITEN, FUTTER, GERAETE,
   JAHRESZEIT_NAMEN, type Jahreszeit, LEBENSPHASEN, type Lebensphase, type LocusId, type Naehrstoff,
-  type TraegerAnzeige, type WertAnzeige, type Zertifikat, allelDef, kalender, locusDef,
+  type SpielArt, type TraegerAnzeige, type WertAnzeige, type Zertifikat, allelDef, kalender, locusDef,
 } from '@drachen/kern';
 
 const ganz = new Intl.NumberFormat('de-DE', { maximumFractionDigits: 0 });
@@ -19,6 +19,14 @@ export function datumText(woche: number): string {
   const k = kalender(woche);
   return `Jahr ${k.jahr}, Woche ${k.wocheImJahr} · ${JAHRESZEIT_NAMEN[k.jahreszeit]}`;
 }
+
+/** Artname im Genitiv („des Lindwurms“) – je spielbarer Art, damit eine neue Art hier einen Typfehler meldet. */
+export const ART_GENITIV: Readonly<Record<SpielArt, string>> = {
+  glutdrache: 'Glutdrachen',
+  wyvern: 'Wyvern',
+  funkendrache: 'Funkendrachen',
+  lindwurm: 'Lindwurms',
+};
 
 export const jahreszeitName = (j: Jahreszeit): string => JAHRESZEIT_NAMEN[j];
 

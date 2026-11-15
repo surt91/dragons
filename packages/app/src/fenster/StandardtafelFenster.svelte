@@ -7,8 +7,8 @@
 -->
 <script lang="ts">
   import {
-    ARTEN, type ArtId, SLICE_ARTEN, anerkannteFarbschlaege, eigeneDrachen, farbschlagFortschritt, hauptart,
-    rassestandard, standardvergleich,
+    ARTEN, SPIEL_ARTEN, type SpielArt, anerkannteFarbschlaege, artBezeichnung, eigeneDrachen, farbschlagFortschritt,
+    rassestandard, standardArtVon, standardvergleich,
   } from '@drachen/kern';
   import Fenster from './Fenster.svelte';
   import DrachenBild from '../lib/komponenten/DrachenBild.svelte';
@@ -20,7 +20,7 @@
   import { datumText, formatAnteil } from '../lib/texte.ts';
 
   interface Props {
-    artId?: ArtId;
+    artId?: SpielArt;
     drachenId?: string;
     schliessen: () => void;
   }
@@ -28,17 +28,17 @@
   let { artId, drachenId, schliessen }: Props = $props();
   const s = $derived(spiel.stand);
   const drachen = $derived(eigeneDrachen(s));
-  const start = (): ArtId => {
-    if (artId && SLICE_ARTEN.includes(artId)) return artId;
+  /** Erste Tafel: die verlangte Art, sonst die des Drachen, sonst die der Gründer. */
+  const start = (): SpielArt => {
+    if (artId) return artId;
     const d = drachenId ? s.drachen[drachenId] : drachen[0];
-    const h = d ? hauptart(d.artanteile) : null;
-    return h && SLICE_ARTEN.includes(h) ? h : 'funkendrache';
+    return (d ? standardArtVon(d.artanteile) : null) ?? 'funkendrache';
   };
-  let art = $state<ArtId>(start());
+  let art = $state<SpielArt>(start());
   const anfangsDrache = (): string => drachenId ?? '';
   let vergleichId = $state<string>(anfangsDrache());
   const std = $derived(rassestandard(art));
-  const passend = $derived(drachen.filter((d) => hauptart(d.artanteile) === art));
+  const passend = $derived(drachen.filter((d) => standardArtVon(d.artanteile) === art));
   const gewaehlt = $derived(vergleichId && s.drachen[vergleichId] ? vergleichId : (passend[0]?.id ?? ''));
   const vergleich = $derived.by(() => {
     if (!gewaehlt) return null;
@@ -61,7 +61,7 @@
 
 <Fenster breite="breit" titel="Standardtafel: {ARTEN[art].name}" untertitel={std.idealstandard ? 'Standard des Verbands' : 'vorläufiger Standard'} onschliessen={schliessen}>
   <div class="reiter" role="tablist" aria-label="Art">
-    {#each SLICE_ARTEN as a (a)}
+    {#each SPIEL_ARTEN as a (a)}
       <button type="button" role="tab" aria-selected={art === a} onclick={() => { art = a; vergleichId = ''; }}>{ARTEN[a].name}</button>
     {/each}
   </div>
@@ -82,7 +82,7 @@
   <label class="feld vergleich"><span>Vergleichen mit</span>
     <select value={gewaehlt} onchange={(e) => (vergleichId = e.currentTarget.value)}>
       <option value="">– keinem Drachen –</option>
-      {#each drachen as d (d.id)}<option value={d.id}>{kurzname(d)}, {ARTEN[hauptart(d.artanteile) ?? 'funkendrache']?.name ?? '?'}</option>{/each}
+      {#each drachen as d (d.id)}<option value={d.id}>{kurzname(d)}, {artBezeichnung(d.artanteile)}</option>{/each}
     </select>
   </label>
 

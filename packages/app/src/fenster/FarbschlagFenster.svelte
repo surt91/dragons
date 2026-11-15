@@ -7,7 +7,7 @@
 -->
 <script lang="ts">
   import {
-    ARTEN, type ArtId, FARBSCHLAG, type FarbschlagFortschritt, SLICE_ARTEN, anerkannteFarbschlaege, farbschlagFortschritt, meldeFarbschlagAn,
+    ARTEN, type ArtId, FARBSCHLAG, type FarbschlagFortschritt, SPIEL_ARTEN, type SpielArt, anerkannteFarbschlaege, farbschlagFortschritt, istSpielArt, meldeFarbschlagAn,
     pruefeFarbschlag,
   } from '@drachen/kern';
   import Urkunde from '../lib/komponenten/Urkunde.svelte';
@@ -17,10 +17,10 @@
   import Piktogramm from '../lib/komponenten/Piktogramm.svelte';
   import { spiel } from '../lib/spiel.svelte.ts';
   import { oberflaeche } from '../lib/oberflaeche.svelte.ts';
-  import { datumText, formatAnteil, formatGold } from '../lib/texte.ts';
+  import { ART_GENITIV, datumText, formatAnteil, formatGold } from '../lib/texte.ts';
 
   interface Props {
-    artId?: ArtId;
+    artId?: SpielArt;
     schliessen: () => void;
   }
 
@@ -28,9 +28,9 @@
   const s = $derived(spiel.stand);
   const fortschritt = $derived(farbschlagFortschritt(s));
   const alleAnerkannt = $derived(anerkannteFarbschlaege(s));
-  const arten = $derived(SLICE_ARTEN.filter((a) => fortschritt.some((f) => f.art === a) || alleAnerkannt.some((f) => f.art === a)));
-  const anfangsArt = (): ArtId | undefined => artId;
-  let artWahl = $state<ArtId | undefined>(anfangsArt());
+  const arten = $derived(SPIEL_ARTEN.filter((a) => fortschritt.some((f) => f.art === a) || alleAnerkannt.some((f) => f.art === a)));
+  const anfangsArt = (): SpielArt | undefined => artId;
+  let artWahl = $state<SpielArt | undefined>(anfangsArt());
   const art = $derived(artWahl && arten.includes(artWahl) ? artWahl : arten[0]);
   const hier = $derived(fortschritt.filter((f) => f.art === art));
   const inReichweite = $derived(hier.filter((f) => !f.anerkannt && (f.tiere.length > 0 || f.traeger > 0 || f.inzuchtZuHoch.length > 0)));
@@ -54,8 +54,8 @@
   const tierName = (id: string): string => s.drachen[id]?.rufname ?? id;
   /** Ausprägung mit großem Anfangsbuchstaben („Dunkel“ statt „dunkel“). */
   const gross = (x: string): string => x.charAt(0).toLocaleUpperCase('de') + x.slice(1);
-  /** „des Funkendrachen“, „des Wyvern“. */
-  const genitiv = (n: string): string => (n.endsWith('e') ? `${n}n` : n);
+  /** „des Funkendrachen“, „des Lindwurms“; Arten außerhalb des Spiels haben keine Farbschläge. */
+  const genitiv = (a: ArtId): string => (istSpielArt(a) ? ART_GENITIV[a] : ARTEN[a].name);
 </script>
 
 <Fenster breite="breit" titel="Farbschläge" untertitel="Lohn: Urkunde und Ruf +{FARBSCHLAG.ruf}" onschliessen={schliessen}>
@@ -82,7 +82,7 @@
         <Urkunde aussteller="Züchterverband · {datumText(f.woche)}">
           <p>Der Verband erkennt an den Farbschlag</p>
           <p class="gross">„{f.name}“</p>
-          <p>des {genitiv(ARTEN[f.art].name)} – {f.auspraegung} –,<br />gezüchtet vom Gestüt {s.gestuet.name}.</p>
+          <p>des {genitiv(f.art)} – {f.auspraegung} –,<br />gezüchtet vom Gestüt {s.gestuet.name}.</p>
           <p class="klein">Angemeldet mit {f.tiere.map(tierName).join(', ')}.</p>
         </Urkunde>
       {/each}

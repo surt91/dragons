@@ -21,7 +21,7 @@
   import DrachenBild from '../lib/komponenten/DrachenBild.svelte';
   import { spiel } from '../lib/spiel.svelte.ts';
   import { oberflaeche } from '../lib/oberflaeche.svelte.ts';
-  import { type Plakat, plakatGrund, plakatVeranstaltung, plakate } from '../lib/anschlag.ts';
+  import { type Plakat, klassenName, klassenText, plakatGrund, plakatVeranstaltung, plakate } from '../lib/anschlag.ts';
   import { drachenAussehen, kurzname } from '../raeume/hilfen.ts';
   import { attributName, formatEins, formatGold } from '../lib/texte.ts';
 
@@ -123,8 +123,9 @@
               {:else}<span>{kurz(p.eintraege[0]!.veranstaltung.name)}<Info von="rennen" /></span>{/if}
             </h4>
             <p class="klein leise">{p.disziplin === 'rennen' ? `${rennText(p)} · ` : ''}Preisgeld {p.eintraege[0]!.veranstaltung.preisgeld.join(' / ')} Gold</p>
+            {#if p.artklassen}<p class="klein leise" data-artklassen>{klassenText(p)}</p>{/if}
             {#each p.genannt as g (g.startId)}
-              <p class="klein"><Piktogramm name="haken" /> genannt: <strong>{dracheVon(g.drachenId) ? kurzname(dracheVon(g.drachenId)!) : g.drachenId}</strong>{p.artklassen ? ` – Artklasse ${ARTEN[f.veranstaltungen.find((x) => x.id === g.veranstaltungId)?.klasse as keyof typeof ARTEN]?.name ?? ''}` : ''}</p>
+              <p class="klein"><Piktogramm name="haken" /> genannt: <strong>{dracheVon(g.drachenId) ? kurzname(dracheVon(g.drachenId)!) : g.drachenId}</strong>{p.artklassen ? ` – Artklasse ${klassenName(f.veranstaltungen.find((x) => x.id === g.veranstaltungId)?.klasse)}` : ''}</p>
             {/each}
             {#if zugang}
               <p class="klein"><Piktogramm name="warnung" /> {zugang}</p>
@@ -139,7 +140,7 @@
                 </select>
               </label>
               {#if p.artklassen && v && dId}
-                <p class="klein klasse"><Piktogramm name="stern" /> Startet in der <strong>Artklasse {ARTEN[v.klasse as keyof typeof ARTEN]?.name}</strong>.</p>
+                <p class="klein klasse"><Piktogramm name="stern" /> Startet in der <strong>Artklasse {klassenName(v.klasse)}</strong>.</p>
               {/if}
               {#if a}
                 <div class="aussicht">

@@ -4,7 +4,7 @@
  * Räume beschreiben ihre Hotspots mit einer `Aktion`; eine Aktion öffnet entweder einen anderen Raum oder ein Fenster.
  * Die Fensterschicht (fenster/FensterSchicht.svelte) wählt zu jedem Auftrag den Inhalt.
  */
-import type { ArtId, GebaeudeId, GeraetId, TagErgebnis, Taetigkeit } from '@drachen/kern';
+import { type GebaeudeId, type GeraetId, type SpielArt, type TagErgebnis, type Taetigkeit, istSpielArt } from '@drachen/kern';
 
 export type RaumId = 'hof' | 'stall' | 'box' | 'bruthaus' | 'labor' | 'kontor' | 'stadt' | 'haendlerhof';
 
@@ -37,7 +37,7 @@ export type FensterAuftrag =
   | { art: 'tag'; ergebnis: TagErgebnis }
   | { art: 'bindungsmoment'; briefId: string }
   | { art: 'kinderstube'; drachenId?: string }
-  | { art: 'standardtafel'; artId?: ArtId; drachenId?: string }
+  | { art: 'standardtafel'; artId?: SpielArt; drachenId?: string }
   | { art: 'jahreswertung' }
   | { art: 'freieBox' }
   | { art: 'ei'; eiId: string }
@@ -50,7 +50,7 @@ export type FensterAuftrag =
   | { art: 'zuchtbuch'; drachenId?: string; reiter?: ZuchtbuchReiter }
   /** Deckkatalog des Verbands (Verbandshaus, Paarungsbuch), optional für ein Weibchen. */
   | { art: 'deckkatalog'; mutter?: string }
-  | { art: 'farbschlag'; artId?: ArtId }
+  | { art: 'farbschlag'; artId?: SpielArt }
   | { art: 'verbandshaus' }
   /** Vorbereitete Spielstände für den Spieltest (Menü). */
   | { art: 'spielstaende' }
@@ -112,7 +112,7 @@ export function fensterAusText(text: string): FensterAuftrag | null {
       return { art: 'zuchtbuch', ...(id ? { drachenId: id } : {}), ...(reiter ? { reiter } : {}) };
     }
     case 'deckkatalog': return wert ? { art, mutter: wert } : { art };
-    case 'farbschlag': return wert ? { art, artId: wert as ArtId } : { art };
+    case 'farbschlag': return istSpielArt(wert) ? { art, artId: wert } : { art };
     case 'kinderstube': return wert ? { art, drachenId: wert } : { art };
     case 'person': return wert ? { art, personalId: wert } : null;
     case 'minispiel': return wert ? { art, startId: wert } : null;
@@ -123,7 +123,7 @@ export function fensterAusText(text: string): FensterAuftrag | null {
     case 'ergebnis': return wert ? { art, festtagId: wert } : null;
     case 'weiterFragen': return { art, einzel: wert === 'einzel' };
     case 'handbuch': return wert ? { art, eintrag: wert } : { art };
-    case 'standardtafel': return { art, ...(wert ? { artId: wert as ArtId } : {}), ...(zusatz ? { drachenId: zusatz } : {}) };
+    case 'standardtafel': return { art, ...(istSpielArt(wert) ? { artId: wert } : {}), ...(zusatz ? { drachenId: zusatz } : {}) };
     case 'paarung': return { art, ...(wert ? { mutter: wert } : {}), ...(zusatz ? { vater: zusatz } : {}) };
     case 'notizbuch': return { art, ...(wert === 'ahnen' ? { reiter: 'ahnen' as const } : {}) };
     case 'bauplaene': case 'plaene': case 'jahreszeit': case 'halt': case 'jahreswertung': case 'verbandshaus': case 'spielstaende': case 'freieBox': case 'eierkiste': case 'temperatur': case 'geraete': case 'gesinde':

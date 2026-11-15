@@ -5,7 +5,7 @@
 3. **Fehler bleiben sichtbar.** Ein `Spielfehler` wird dem Spieler gemeldet; jeder andere Fehler landet zusätzlich in der Konsole.
 4. **Räume sind Daten plus eine reine Funktion** vom Stand zur Szene. Was nur einen Raum betrifft, steht in seiner Definition, nicht in `App.svelte` oder der Bühne.
 5. **Jede Fenster- und Raumart ist an einer Stelle registriert**, die der Compiler auf Vollständigkeit prüft.
-6. **Erklärungen stehen nur im Katalog**, Zahlen und Plurale laufen über die Text-Hilfen. Keine Erklärtexte im Fenster.
+6. **Erklärungen stehen nur im Katalog**, Zahlen und Plurale laufen über die Text-Hilfen. Keine Erklärtexte im Fenster. Ausnahme: Ein Minispiel sagt selbst, was die Hände tun (Tasten, Halten, Loslassen) und was gerade geschehen ist. Warum etwas zählt und wie es gewertet wird, steht im Katalog.
 7. **Farben, Abstände und Schriften kommen aus den Stilvariablen.** Neue Farbwerte nur als Variable. Wiederkehrendes Markup wird ein Baustein.
 8. **Prüfwerkzeuge greifen über `data-…`-Haken oder Rollen zu**, nicht über Stilklassen.
 9. **Was nur der Entwicklung dient** (Editor, Vorführstände, Entwicklerseite), wird nachgeladen und bleibt aus dem Store heraus.

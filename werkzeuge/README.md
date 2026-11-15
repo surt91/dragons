@@ -46,6 +46,7 @@ werkzeuge/abschluss.sh --lokal                  # auf diesem Rechner statt auf d
 
 Fallen:
 
+- **Ein Lauf zugleich:** Alle Sitzungen teilen sich `/tmp/drachen/abschluss` auf dem Server. Ein zweiter Lauf löscht den Ordner des ersten mitten in dessen Prüfung (so am 2026-11-15 geschehen). Darum bricht `abschluss.sh` ab, solange dort schon ein Lauf ist (Rückgabe 4). Dann warten und neu starten.
 - **Ports:** Die Prüfungen nutzen auf dem Server einen eigenen Bereich (`PORT_BASIS`, siehe `abschluss-lauf.sh`). Ist ein Port belegt, bricht die Prüfung ab, statt still gegen einen alten Server zu prüfen.
 - **Aufräumen:** Browser, Vite-Server und Profile enden mit dem Lauf, auch bei Strg+C (die Verbindung läuft mit Terminal, der Abbruch kommt dort als Signal an). Nach einem harten Abbruch der Verbindung mit `ps` nach `drachen-cdp-` und `vite` sehen.
 - **Gleichzeitig:** Die Schritte laufen auf eigenen Ports gleichzeitig; gemessen dauerte keiner länger als allein. Sie teilen sich die Grafikkarte mit dem Bildserver: erzeugt er gerade (`server-status.sh`), mit `--nacheinander` prüfen.

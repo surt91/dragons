@@ -99,6 +99,14 @@ else
   ergebnis="$ziel/.ergebnis"
   ssh_() { ssh -o BatchMode=yes "$host" "$@"; }
 
+  # Nur ein Lauf zugleich: Alle Sitzungen teilen sich den Ordner; ein zweiter Lauf würde den ersten löschen.
+  if laufend="$(ssh_ "pgrep -af 'abschluss-lauf.sh $ziel/' | grep -v pgrep")"; then
+    echo "Auf dem Server läuft schon eine Abschlussprüfung (andere Sitzung?):" >&2
+    echo "  $(ssh_ "cat '$ziel/.abschluss-stand' 2>/dev/null")" >&2
+    echo "Bitte warten, bis sie fertig ist, und dann neu starten." >&2
+    exit 4
+  fi
+
   # Stand übertragen: alles außer node_modules (und dem Merker für npm ci) ersetzen
   ssh_ "mkdir -p '$ziel' && cd '$ziel' \
     && find . -mindepth 1 -maxdepth 1 ! -name node_modules ! -name .npm-stand ! -name packages -exec rm -rf {} + \

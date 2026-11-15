@@ -29,8 +29,12 @@ describe('Jahreswertung der Gestüte (ADR 0013)', () => {
       // Bodenrennen) bestreiten Gastgestüte, die nicht mitzählen (ADR 0017): Rennen und Zielschießen 8 Veranstaltungen,
       // Schau aus den Artklassen der drei verbreiteten Arten.
       const gesamt = t.rangliste.reduce((a, x) => a + x.punkte, 0);
-      if (t.disziplin !== 'schau') expect(gesamt).toBe(8 * summe);
-      else {
+      // Gleichstand teilt sich den Platz und dessen Punkte (ADR 0021); bei ganzen Schießpunkten kommt das vor.
+      if (t.disziplin === 'rennen') expect(gesamt).toBe(8 * summe);
+      else if (t.disziplin === 'zielschiessen') {
+        expect(gesamt).toBeGreaterThanOrEqual(8 * summe);
+        expect(gesamt).toBeLessThanOrEqual(8 * (summe + 3));
+      } else {
         expect(gesamt).toBeGreaterThan(8 * summe);
         expect(gesamt).toBeLessThanOrEqual(4 * summe + 4 * 3 * summe);
       }

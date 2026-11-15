@@ -19,7 +19,7 @@ import { BINDUNG, ERFAHRUNG, ZUWENDUNG } from './daten/drachenleben.ts';
 import { RUF } from './daten/wirtschaft.ts';
 import {
   ARTIKEL, ASSISTENZ_P, DISZIPLIN, DISZIPLIN_NAMEN, ERGEBNIS_ARCHIV, LIGA_REIHENFOLGE, LIGEN, NENNUNGSLIMIT, RENNKLASSEN,
-  SELBST_GEFUEHRT_JE_FESTTAG, WERTUNG,
+  SELBST_GEFUEHRT_JE_FESTTAG,
 } from './daten/wettbewerb.ts';
 import { type Zufall } from '../zufall.ts';
 import { bindungsZuwachs, bindungsstufe, deckeZufaelligAuf, erfahrungsZuwachs, mitBindung, mitLebensbuch } from './drachenleben.ts';
@@ -38,7 +38,7 @@ import {
   type KorridorEinfluss, type Minispielaufgabe, coachP, ergebnisImKorridor, erwartungP, gegnerfeld, imKorridor, korridorEinfluesse,
   runde, startbedingungen,
 } from './wettbewerb-wertung.ts';
-import { ergebnisText, gespeichertesErgebnisText, inHeutigerEinheit, ordnung, platzUnter, rundeErgebnis } from './wettbewerb-einheit.ts';
+import { direktKennzeichen, ergebnisText, gespeichertesErgebnisText, inHeutigerEinheit, ordnung, ordnungFuer, platzUnter, rundeErgebnis } from './wettbewerb-einheit.ts';
 import { alsLeistung, ergebnisBeiP, pAusErgebnis, pruefePunkte, pruefeRennzeit } from './wettbewerb-leistung.ts';
 import type { Zielschiessaufgabe } from './zielschiessen.ts';
 
@@ -291,7 +291,7 @@ export function bereiteStartVor(
   const ph = phaenotypVon(d);
   const einfluesse = korridorEinfluesse(stand, d, v);
   const neu = neueId(stand, 'S');
-  const bed = startbedingungen(stand.zufall.seed, d, v, stand.woche, einfluesse, neu.id);
+  const bed = startbedingungen(stand.zufall.seed, d, v, stand.woche, einfluesse, `${v.id}:${drachenId}`);
   const gestundet = gestundeteGebuehr(stand, v);
   const start: Start = {
     id: neu.id, veranstaltungId: v.id, drachenId, woche: stand.woche, basiswert: bed.basis.basiswert, fuehrung, festtag: v.festtag,
@@ -370,7 +370,7 @@ function bedingungenDesStarts(stand: Spielstand, start: Start) {
     wettbewerb: { ...stand.wettbewerb, offeneStarts: stand.wettbewerb.offeneStarts.filter((x) => x.id !== start.id) },
   };
   const einfluesse = korridorEinfluesse(ohne, d, v);
-  return { v, d, einfluesse, ...startbedingungen(stand.zufall.seed, d, v, start.woche, einfluesse, start.id) };
+  return { v, d, einfluesse, ...startbedingungen(stand.zufall.seed, d, v, start.woche, einfluesse, `${v.id}:${start.drachenId}`) };
 }
 
 /**
@@ -543,7 +543,7 @@ export function werteStartAus(
   const ergebnis: StartErgebnis = {
     startId, veranstaltungId: v.id, veranstaltung: v.name, liga: v.liga, disziplin: v.disziplin, festtag: v.festtag,
     meisterschaft: v.meisterschaft, fuehrung, drachenId: d.id, woche: start.woche, p: aus.p, quelleP, ergebnis: wert,
-    ...(WERTUNG[v.disziplin].art === 'direkt' ? { direkt: true as const } : {}),
+    ...direktKennzeichen(v.disziplin),
     ...(bed.korridor ? { basiswert: start.basiswert, korridor: start.korridor ?? bed.korridor } : {}), platzMittel,
     platz, teilnehmer: feld.length, rangliste: feld, preisgeld, rufAenderung, erfahrung,
     ...(einbehalten > 0 ? { einbehalten } : {}), ...(ligaZuwachs.gedeckelt ? { rufGedeckelt: true } : {}),
@@ -614,7 +614,7 @@ function merkeBegegnungen(
   const neu: Record<string, Begegnung> = { ...vorher };
   const platzVon = (x: Platzierung) => platzUnter(v.disziplin, x.ergebnis, feld.filter((y) => y !== x).map((y) => y.ergebnis));
   const unserPlatz = Math.min(...feld.filter((x) => x.eigen).map(platzVon));
-  const direkt = WERTUNG[v.disziplin].art === 'direkt' ? { direkt: true as const } : {};
+  const direkt = direktKennzeichen(v.disziplin);
   for (const x of feld) {
     if (x.eigen || !x.art) continue;
     neu[begegnungsSchluessel(x.gestuet, v.liga, v.disziplin)] = {
@@ -646,9 +646,17 @@ export function veranstaltungFuer(stand: Spielstand, festtagId: string, liga: Li
 
 // ---------------------------------------------------------------- Archiv der Ergebnisse
 
-/** Gekürzte Rangliste: Podest und eigene Drachen mit ihrem Platz; unverändert, wenn nichts wegfiele. */
-export function archivierteRangliste(rangliste: readonly Platzierung[]): readonly Platzierung[] {
-  const bleibt = rangliste.map((x, i) => ({ ...x, platz: x.platz ?? i + 1 })).filter((x, i) => i < ERGEBNIS_ARCHIV.podest || x.eigen);
+/**
+ * Gekürzte Rangliste: Podest und eigene Drachen mit ihrem Platz; unverändert, wenn nichts wegfiele. `wertung` sagt,
+ * wie sortiert ist (Einheit der Disziplin); ohne Angabe gilt „größer ist besser“ (alte Leistungszahl).
+ */
+export function archivierteRangliste(
+  rangliste: readonly Platzierung[], wertung: { readonly disziplin: Disziplin; readonly direkt?: boolean } = { disziplin: 'schau' },
+): readonly Platzierung[] {
+  // Der Platz in der vollständigen Liste; Gleichstand teilt sich den Platz wie in `ranglistenZeilen`.
+  const vor = ordnungFuer(wertung);
+  const bleibt = rangliste.map((x) => ({ ...x, platz: x.platz ?? 1 + rangliste.filter((y) => vor(y, x) < 0).length }))
+    .filter((x, i) => i < ERGEBNIS_ARCHIV.podest || x.eigen);
   return bleibt.length < rangliste.length ? bleibt : rangliste;
 }
 
@@ -660,7 +668,7 @@ export function archiviereErgebnisse(ergebnisse: readonly StartErgebnis[], woche
   let geaendert = false;
   const neu = ergebnisse.map((e) => {
     if (woche - e.woche < ERGEBNIS_ARCHIV.nachWochen || !Array.isArray(e.rangliste)) return e;
-    const rangliste = archivierteRangliste(e.rangliste);
+    const rangliste = archivierteRangliste(e.rangliste, e);
     if (rangliste === e.rangliste) return e;
     geaendert = true;
     return { ...e, rangliste };

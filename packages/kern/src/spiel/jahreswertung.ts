@@ -14,7 +14,7 @@ import { kalender } from './grundlagen.ts';
 import { ABSENDER, AMTLICHER_GRUSS, briefschluss, schreibeBrief } from './post.ts';
 import { type Disziplin, DISZIPLINEN, type Ehrung, type Ereignis, type Liga, type Platzierung, type Spielstand } from './typen.ts';
 import { gegnerfeld } from './wettbewerb-wertung.ts';
-import { inHeutigerEinheit, ordnung } from './wettbewerb-einheit.ts';
+import { inHeutigerEinheit, ordnung, platzUnter } from './wettbewerb-einheit.ts';
 import { ligaRuf, rufDeckelFolge } from './wettbewerb.ts';
 
 export interface GestuetPunkte {
@@ -71,10 +71,14 @@ export function jahreswertung(stand: Spielstand, jahr: number = kalender(stand.w
     // Bester Platz je Gestüt, Liga und Disziplin an diesem Festtag (mehrere Artklassen zählen einmal).
     const beste = new Map<string, number>();
     for (const v of f.veranstaltungen) {
-      wertungsRangliste(stand, v).slice(0, JAHRESWERTUNG.punkte.length).forEach((x, i) => {
+      // Gleichstand teilt sich den Platz und bekommt dessen Punkte (wie Preisgeld und Ruf, `platzUnter`).
+      const liste = wertungsRangliste(stand, v);
+      for (const x of liste) {
+        const i = platzUnter(v.disziplin, x.ergebnis, liste.filter((y) => y !== x).map((y) => y.ergebnis)) - 1;
+        if (i >= JAHRESWERTUNG.punkte.length) continue;
         const k = `${v.liga}|${v.disziplin}|${x.gestuet}`;
         beste.set(k, Math.min(beste.get(k) ?? Infinity, i));
-      });
+      }
     }
     for (const [k, i] of beste) {
       const [liga, disziplin, gestuet] = k.split('|') as [Liga, Disziplin, string];

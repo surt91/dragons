@@ -497,10 +497,11 @@ export type Minispielaufgabe =
 /**
  * Bedingungen eines eigenen Drachen in einer Veranstaltung: Basiswert, Korridor (nur Schau) und die Aufgabe des
  * Minispiels mit dem Bezug. `einfluesse` sind Bindung und Eigenheiten dieses Starts (`korridorEinfluesse` ohne den
- * Start selbst). Gleich für Minispiel, Auswertung und Startaussicht.
+ * Start selbst). `schuetze` legt das Wackeln der Hand im Zielschießen fest (Veranstaltung und Drache, damit Startaussicht,
+ * Minispiel und Auswertung denselben Bezug haben). Gleich für Minispiel, Auswertung und Startaussicht.
  */
 export function startbedingungen(
-  seed: number, d: Drache, v: Veranstaltung, woche: number, einfluesse: readonly KorridorEinfluss[], startSchluessel: string,
+  seed: number, d: Drache, v: Veranstaltung, woche: number, einfluesse: readonly KorridorEinfluss[], schuetze: string,
 ): { readonly basis: Basiswert; readonly korridor: Korridor | null; readonly aufgabe: Minispielaufgabe } {
   const ph = phaenotypVon(d);
   const basis = basiswert(d, v, woche, ph);
@@ -520,7 +521,7 @@ export function startbedingungen(
         ausdauer: w(z.ausdauer), gelassenheit: w(z.gelassenheit),
       };
       const aufgabe = schiessaufgabe(seed, v, werte);
-      const standSeed = aufgabenSeed(seed, `schuetze:${startSchluessel}`);
+      const standSeed = aufgabenSeed(seed, `schuetze:${schuetze}`);
       return { basis, korridor: null, aufgabe: { disziplin: 'zielschiessen', aufgabe, bezug: schiessbezug(aufgabe, standSeed), seed: standSeed } };
     }
     default: return v.disziplin satisfies never;

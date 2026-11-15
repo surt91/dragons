@@ -95,7 +95,7 @@ export interface Startaussicht {
 export function startaussicht(stand: Spielstand, veranstaltungId: string, drachenId: string): Startaussicht {
   const v = veranstaltung(veranstaltungId);
   const d = eigenerDrache(stand, drachenId);
-  const bed = startbedingungen(stand.zufall.seed, d, v, stand.woche, korridorEinfluesse(stand, d, v), `aussicht:${drachenId}`);
+  const bed = startbedingungen(stand.zufall.seed, d, v, stand.woche, korridorEinfluesse(stand, d, v), `${v.id}:${drachenId}`);
   const bezug = leistungsbezug(bed.aufgabe);
   const k = bed.korridor;
   const gegner = gegnerfeld(stand.zufall.seed, v);

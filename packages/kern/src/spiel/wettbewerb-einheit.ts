@@ -86,7 +86,22 @@ const ABSTAND: Readonly<Record<Einheit, (betrag: string) => string>> = {
  * unverändert in Punkten.
  */
 export function inHeutigerEinheit(e: { readonly disziplin: Disziplin; readonly direkt?: boolean }): boolean {
-  return WERTUNG[e.disziplin].art === 'korridor' || e.direkt === true;
+  return !wertetDirekt(e.disziplin) || e.direkt === true;
+}
+
+/** Ob eine Disziplin direkt aus dem Minispiel wertet (dann tragen neue Ergebnisse `direkt: true`). */
+export function wertetDirekt(disziplin: Disziplin): boolean {
+  const art = WERTUNG[disziplin].art;
+  switch (art) {
+    case 'direkt': return true;
+    case 'korridor': return false;
+    default: return art satisfies never;
+  }
+}
+
+/** Kennzeichen eines neuen Ergebnisses bzw. einer Begegnung: `{ direkt: true }` in direkt gewerteten Disziplinen. */
+export function direktKennzeichen(disziplin: Disziplin): { readonly direkt?: true } {
+  return wertetDirekt(disziplin) ? { direkt: true } : {};
 }
 
 /** Sortierung „Bester zuerst“ für ein gespeichertes Ergebnis (alte Leistungszahlen: größer ist besser). */

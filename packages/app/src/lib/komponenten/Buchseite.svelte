@@ -9,7 +9,7 @@
 
   let { name, children }: { name: string; children: Snippet } = $props();
   let fluss = $state<HTMLElement | null>(null);
-  let zustand = $state<Schnittzustand>({ ueberlauf: false, rest: 0, mehrOben: false, mehrUnten: false });
+  let zustand = $state<Schnittzustand>({ ueberlauf: false, rest: 0, abdeckung: [0, 0], mehrOben: false, mehrUnten: false });
   $effect(() => {
     const f = fluss;
     if (!f) return;
@@ -18,7 +18,7 @@
 </script>
 
 <section class="buchseite" aria-label={name}>
-  <div class="buchseite-fluss" class:mehr-oben={zustand.mehrOben} class:mehr-unten={zustand.mehrUnten} style:margin-bottom={zustand.rest ? `${zustand.rest}px` : undefined} bind:this={fluss}>
+  <div class="buchseite-fluss" class:mehr-oben={zustand.mehrOben} class:mehr-unten={zustand.mehrUnten} style:margin-bottom={zustand.rest ? `${zustand.rest}px` : undefined} data-schnitt="spalte" bind:this={fluss}>
     {@render children()}
   </div>
   {#if zustand.ueberlauf}<div class="mehr-hinweis" class:sichtbar={zustand.mehrUnten} aria-hidden="true">weiter unten ▾</div>{/if}

@@ -9,7 +9,7 @@
 #   (entschieden 2026-11-15): --mit-aufnahmen nimmt Räume und Demo dazu und lässt den Durchspieltest Fotos machen;
 #   --nur raeume,demo fährt nur die Aufnahmen. Die Fotos der Oberflächenprüfung bleiben, die Prüfung braucht sie.
 # - Nimmt den Commit (Standard HEAD), nicht den Arbeitsbaum: Halbfertiges anderer Sitzungen läuft nicht mit.
-# - Bringt ihn per `git archive` nach /tmp/drachen/abschluss auf dem Server (node_modules bleiben dort liegen, `npm ci`
+# - Bringt ihn per `git archive` nach /tmp/drachen/abschluss-<platz> auf dem Server (node_modules bleiben dort liegen, `npm ci`
 #   nur bei geändertem package-lock), baut und prüft dort mit GRAFIK=gpu (packages/app/werkzeuge/abschluss-lauf.sh).
 # - Holt Bilder und Prüfberichte nach packages/app/screenshots/{durchspiel,fenster,raeume,demo}/ (nicht im Repo) und
 #   legt sie mit fotos_ablegen.py als WebP samt Übersicht screenshots/index.html ab.
@@ -66,6 +66,11 @@ echo "Aufnahmen: $aufnahmen_grund"
 [[ -z "$(git -C "$wurzel" status --porcelain --untracked-files=no)" ]] || echo "Hinweis: Der Arbeitsbaum hat Änderungen; geprüft wird nur der Commit."
 
 screenshots="$wurzel/packages/app/screenshots"
+statusdatei="$(mktemp /tmp/dg-abschluss-status.XXXXXX)"
+trap 'rm -f "$statusdatei"' EXIT
+# Mehrere Sitzungen dürfen gleichzeitig prüfen: Jeder Lauf bekommt einen eigenen Platz (Ordner und Portbereich).
+# Sind alle Plätze belegt, wartet der Lauf, statt abzubrechen. PLAETZE_SERVER/PLAETZE_LOKAL: Zahl der Plätze.
+warte_max="${ABSCHLUSS_WARTEN:-3600}"
 mkdir -p "$screenshots/abschluss"
 beginn="$(date +%s)"
 
@@ -75,31 +80,44 @@ if [[ $lokal == 0 ]]; then
   [[ -n "$host" || ! -f "$wurzel/.env" ]] || host="$(sed -n 's/^RECHEN_HOST=//p' "$wurzel/.env" | head -1 | tr -d "\"'")"
   erreichbar=0
   if [[ -n "$host" ]]; then
-    "$wurzel/werkzeuge/server-status.sh" > /tmp/dg-abschluss-status.txt 2>&1 || true
-    grep -q 'Rechnen (SSH):  erreichbar' /tmp/dg-abschluss-status.txt && erreichbar=1
+    "$wurzel/werkzeuge/server-status.sh" > "$statusdatei" 2>&1 || true
+    grep -q 'Rechnen (SSH):  erreichbar' "$statusdatei" && erreichbar=1
   else
-    echo "RECHEN_HOST fehlt (Umgebung oder .env)." > /tmp/dg-abschluss-status.txt
+    echo "RECHEN_HOST fehlt (Umgebung oder .env)." > "$statusdatei"
   fi
   if [[ $erreichbar == 0 ]]; then
     if [[ $nur_server == 1 ]]; then
-      cat /tmp/dg-abschluss-status.txt >&2
+      cat "$statusdatei" >&2
       echo "Der Rechenserver ist nicht erreichbar (--nur-server). Bitte den Auftraggeber, ihn einzuschalten." >&2
       exit 3
     fi
     lokal=1
     ort="Rechenserver nicht erreichbar – Lauf lokal"
     echo "$ort"
-    sed 's/^/  /' /tmp/dg-abschluss-status.txt
+    sed 's/^/  /' "$statusdatei"
   fi
 fi
 
 if [[ $lokal == 1 ]]; then
-  basis=/tmp/dg-abschluss
-  # Auch hier nur ein Lauf zugleich (gemeinsamer Ordner und Ports aller Sitzungen auf diesem Rechner)
-  if pgrep -af "abschluss-lauf.sh $basis/" | grep -qv pgrep; then
-    echo "Auf diesem Rechner läuft schon eine Abschlussprüfung (andere Sitzung?). Bitte warten und neu starten." >&2
-    exit 4
-  fi
+  # Lokal ein Platz (der Rechner des Auftraggebers), mehr mit PLAETZE_LOKAL
+  platz=0; gewartet=0
+  while [[ $platz == 0 ]]; do
+    for i in $(seq 1 "${PLAETZE_LOKAL:-1}"); do
+      if mkdir "/tmp/dg-abschluss-$i.sperre" 2>/dev/null; then platz=$i; break; fi
+      # Sperre eines abgebrochenen Laufs: Prozess gibt es nicht mehr
+      sp="/tmp/dg-abschluss-$i.sperre"
+      if [[ -f "$sp/pid" ]]; then kill -0 "$(cat "$sp/pid")" 2>/dev/null || rm -rf "$sp"
+      elif [[ -n "$(find "$sp" -maxdepth 0 -mmin +2 2>/dev/null)" ]]; then rm -rf "$sp"; fi
+    done
+    [[ $platz != 0 ]] && break
+    [[ $gewartet == 0 ]] && echo "Auf diesem Rechner läuft schon eine Abschlussprüfung – warte auf einen freien Platz …"
+    (( gewartet >= warte_max )) && { echo "Kein Platz frei nach $warte_max s." >&2; exit 4; }
+    sleep 20; gewartet=$((gewartet + 20))
+  done
+  echo $$ > "/tmp/dg-abschluss-$platz.sperre/pid"
+  trap 'rm -f "$statusdatei"; rm -rf "/tmp/dg-abschluss-'"$platz"'.sperre"' EXIT
+  basis="/tmp/dg-abschluss-$platz"
+  export PORT_BASIS=$((4900 + (platz - 1) * 200))
   kopie="$basis/kopie"
   ergebnis="$basis/ergebnis"
   rm -rf "$kopie" "$ergebnis" && mkdir -p "$kopie"
@@ -119,17 +137,32 @@ if [[ $lokal == 1 ]]; then
   rc=0
   bash "$kopie/packages/app/werkzeuge/abschluss-lauf.sh" "$ergebnis" "${parallel[@]}" "${aufnahmen[@]}" "${schritte[@]}" || rc=$?
 else
-  ziel=/tmp/drachen/abschluss
-  ergebnis="$ziel/.ergebnis"
   ssh_() { ssh -o BatchMode=yes "$host" "$@"; }
-
-  # Nur ein Lauf zugleich: Alle Sitzungen teilen sich den Ordner; ein zweiter Lauf würde den ersten löschen.
-  if laufend="$(ssh_ "pgrep -af 'abschluss-lauf.sh $ziel/' | grep -v pgrep")"; then
-    echo "Auf dem Server läuft schon eine Abschlussprüfung (andere Sitzung?):" >&2
-    echo "  $(ssh_ "cat '$ziel/.abschluss-stand' 2>/dev/null")" >&2
-    echo "Bitte warten, bis sie fertig ist, und dann neu starten." >&2
-    exit 4
-  fi
+  # Auf dem Server zwei Plätze (PLAETZE_SERVER): eigener Ordner und eigener Portbereich je Lauf. Die Sperre ist ein
+  # Ordner mit der Kennung des Laufs; liegt sie da, ohne dass dort ein Lauf arbeitet, stammt sie von einem Abbruch.
+  platz=0; gewartet=0
+  while [[ $platz == 0 ]]; do
+    for i in $(seq 1 "${PLAETZE_SERVER:-2}"); do
+      z="/tmp/drachen/abschluss-$i"
+      if ssh_ "bash -s -- '$z'" <<'SPERRE'
+z="$1"; mkdir -p /tmp/drachen
+# Verwaist: kein Lauf arbeitet dort, und die Sperre ist älter als zehn Minuten (Übertragen und npm ci brauchen Zeit).
+if [ -d "$z.sperre" ] && ! pgrep -f "abschluss-lauf[.]sh $z/" > /dev/null && [ -n "$(find "$z.sperre" -maxdepth 0 -mmin +10)" ]; then rm -rf "$z.sperre"; fi
+mkdir "$z.sperre" 2> /dev/null
+SPERRE
+      then platz=$i; break; fi
+    done
+    [[ $platz != 0 ]] && break
+    [[ $gewartet == 0 ]] && echo "Auf dem Server sind alle Plätze belegt – warte auf einen freien …"
+    (( gewartet >= warte_max )) && { echo "Kein Platz frei nach $warte_max s." >&2; exit 4; }
+    sleep 30; gewartet=$((gewartet + 30))
+  done
+  ziel="/tmp/drachen/abschluss-$platz"
+  port_basis=$((4900 + (platz - 1) * 200))
+  sperre_weg() { rm -f "$statusdatei"; ssh -o BatchMode=yes "$host" "rm -rf '$ziel.sperre'" 2> /dev/null || true; }
+  trap sperre_weg EXIT
+  ergebnis="$ziel/.ergebnis"
+  echo "Platz $platz auf dem Server ($ziel, Ports ab $port_basis)"
 
   # Stand übertragen: alles außer node_modules (und dem Merker für npm ci) ersetzen
   ssh_ "mkdir -p '$ziel' && cd '$ziel' \
@@ -141,11 +174,11 @@ else
   # Prüfen: mit Pseudo-Terminal, damit ein Abbruch hier (Strg+C) dort als SIGHUP ankommt und der Lauf aufräumt.
   # Caches von Fontconfig und Mesa bleiben im Arbeitsordner (dort nur unter /tmp/drachen schreiben).
   rc=0
-  ssh -q -o BatchMode=yes -tt "$host" "cd '$ziel' && XDG_CACHE_HOME='$ziel/.cache' XDG_CONFIG_HOME='$ziel/.config' GRAFIK=gpu \
+  ssh -q -o BatchMode=yes -tt "$host" "cd '$ziel' && XDG_CACHE_HOME='$ziel/.cache' XDG_CONFIG_HOME='$ziel/.config' GRAFIK=gpu PORT_BASIS=$port_basis \
     nice -n 10 bash packages/app/werkzeuge/abschluss-lauf.sh '$ergebnis' ${parallel[*]} ${aufnahmen[*]} ${schritte[*]}" | sed -u 's/\r$//' || rc=$?
 
   # Bilder und Berichte zurückholen (Profile, Build und Zwischendateien bleiben dort)
-  ergebnis_lokal=/tmp/dg-abschluss/ergebnis
+  ergebnis_lokal="/tmp/dg-abschluss-ergebnis-$$"
   rm -rf "$ergebnis_lokal" && mkdir -p "$ergebnis_lokal"
   rsync -a --exclude 'dist/' --exclude 'profile/' --exclude 'fenster-roh/' "$host:$ergebnis/" "$ergebnis_lokal/"
   ergebnis="$ergebnis_lokal"
@@ -167,4 +200,5 @@ fi
 echo
 # (der Bericht stand schon in der Ausgabe des Laufs)
 echo "Gesamt $(( $(date +%s) - beginn )) s · Bericht: packages/app/screenshots/abschluss/bericht.txt · Übersicht: packages/app/screenshots/index.html"
+[[ "${ergebnis_lokal:-}" == /tmp/dg-abschluss-ergebnis-* ]] && rm -rf "$ergebnis_lokal"
 exit $rc

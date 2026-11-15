@@ -11,7 +11,7 @@
  *   `werkzeuge/kontrast.py` rechnet daraus den Kontrast nach WCAG.
  *
  * Optionen je Eintrag: `fokus` (Element zeigen und fokussieren), `zeige` (Element in den Blick rollen), `waehle`
- * ([Auswahlfeld, Wert] setzen), `gross: false`.
+ * ([Auswahlfeld, Wert] setzen), `aufklappen` (<details> öffnen), `gross: false`.
  *
  * Aufruf (im Wurzelverzeichnis):
  *   npx vite build packages/app --outDir /tmp/dg-ap6-dist   (oder ein anderer Ordner, siehe AUSGABE)
@@ -118,6 +118,11 @@ const FENSTER = [
   ['54o-lindwurm-stall', '?demo=lindwurm#/stall'],
   ['54p-kriechwyvern-kinderstube', '?demo=lindwurm#/bruthaus?fenster=kinderstube:D122'],
   ['54q-kriechwyvern-bruthaus', '?demo=lindwurm#/bruthaus'],
+  // Bodenrennen (ADR 0017): Minispiel am Boden in drei Phasen, Techniken, Ergebnis mit Gastgestüten, Kriechwyvern
+  ...[2, 9, 20].map((t) => [`55-bodenrennen-${t}s`, `?demo=lindwurm&test=gut&halt=${t}#/stadt?fenster=minispiel:erster`, [1600, 900], { gross: false }]),
+  ['55b-technik-lindwurm', '?demo=lindwurm#/box/D114?fenster=technik:D114'],
+  ['55c-ergebnis-bodenrennen', '?demo=lindwurm#/kontor?fenster=ergebnis:letzter', [1600, 900], { aufklappen: 'details', zeige: '[data-info="gastgestuet"]' }],
+  ['55d-kriechwyvern-steckbrief', '?demo=lindwurm#/bruthaus?fenster=steckbrief:D122'],
   ['60-uebersicht', '?demo=ausgebaut#/hof'],
   ['61-uebersicht-hotspots', '?demo=ausgebaut#/hof?hotspots'],
   ['62-stall', '?demo=ausgebaut#/stall'],
@@ -485,6 +490,11 @@ for (const [name, adresse, groesse = [1600, 900], optionen = {}] of FENSTER) {
     // Seiten im Bild, obwohl die Prüfung den Text schon fand). Warten auf Schriften und zwei gezeichnete Bilder.
     await warte(gross ? 1500 : 150);
     await b.auswerten(`document.fonts.ready.then(() => new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(() => ok(true)))))`);
+    if (optionen.aufklappen) {
+      // eingeklappte Abschnitte öffnen (z. B. die Rangliste eines Ergebnisses)
+      await b.auswerten(`document.querySelectorAll(${JSON.stringify(optionen.aufklappen)}).forEach((d) => { d.open = true; })`);
+      await warte(300);
+    }
     if (optionen.waehle) {
       // eine Auswahl setzen, als hätte der Spieler sie getroffen (z. B. den Drachen am Plakat)
       const [sel, wert] = optionen.waehle;

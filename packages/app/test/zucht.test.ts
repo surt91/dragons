@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import {
-  type Artanteile, type Halt, type LinienEintrag, ZUCHTBUCH, bruthausInfo, deckkatalog, eigeneDrachen, eiInfo, festtagInWoche,
+  type Artanteile, GAST_GESTUETE, type Halt, type LinienEintrag, ZUCHTBUCH, bruthausInfo, deckkatalog, eigeneDrachen, eiInfo, festtagInWoche,
   freieZuchtbuchPlaetze, genotyp, haltInfo, kinderstubeInfo, neuesSpiel, pruefeVerpaarung, schlupfbriefInfo, stallDrachen, standardArtVon,
-  verpaarungsvorschau, zuchtbuch,
+  veranstaltung, verpaarungsvorschau, zuchtbuch,
 } from '@drachen/kern';
 import { DEMOS, istDemo } from '../src/lib/demo.ts';
 import { fensterAusText } from '../src/lib/fenster.ts';
@@ -165,6 +165,13 @@ describe('Räume der Zucht', () => {
     expect(kriech.every((d) => genotyp(d.genom, 'WING').slice().sort().join('') === 'Ww')).toBe(true);
     expect(Object.values(s.eier).some((e) => art(e.artanteile) === 'lindwurm')).toBe(true);
     expect(festtagInWoche(s.woche)?.klasse).toBe('art');
+    // Bodenrennen: am letzten Festtag gegen Gastgestüte gelaufen, heute selbst geführt genannt (Minispiel wartet)
+    const lw = stallDrachen(s).find((d) => art(d.artanteile) === 'lindwurm')!;
+    const gelaufen = s.wettbewerb.ergebnisse.filter((e) => e.drachenId === lw.id);
+    expect(gelaufen.some((e) => e.rangliste.some((r) => GAST_GESTUETE.some((g) => g.name === r.gestuet)))).toBe(true);
+    const offen = s.wettbewerb.offeneStarts.find((x) => x.drachenId === lw.id);
+    expect(offen?.fuehrung).toBe('selbst');
+    expect(veranstaltung(offen!.veranstaltungId).rennklasse).toBe('boden');
     // Händlerhof: Der Lindwurm steht vorn auf dem ersten Platz
     const hof = szeneFuer('haendlerhof', s);
     const vorn = hof.objekte.find((o) => o.anker === 'platz-1');

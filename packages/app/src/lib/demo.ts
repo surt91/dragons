@@ -17,14 +17,15 @@
  *   zugleich in der Kinderstube auf (zwei Plätze ab Bruthaus-Stufe 3)
  * - `lindwurm`: der Stand `zucht` vier Wochen weiter (ADR 0017): eine Lindwurm-Stute vom Händler im Stall, ein neuer
  *   Lindwurm im Händlerangebot, Kriechwyvern aus Wyvern × Lindwurm-Deckrüde (Schlüpfling in der Kinderstube, Geschwister
- *   bei Haltern), ein Lindwurm-Ei in der Eierkiste; es ist ein Festtag mit Artklassen
+ *   bei Haltern), ein Lindwurm-Ei in der Eierkiste; am letzten Festtag lief die Stute das Bodenrennen gegen
+ *   Gastgestüte, heute (Festtag mit Artklassen) ist sie wieder für das Bodenrennen genannt und tritt selbst an
  */
 import {
   GERAETE, type GeraetId, type PartnerArt, type SpielArt, type Spielstand, type StartErgebnis, type Zeitraumbericht, baueAus, behalteJungtier, benenneDrache,
   bereiteStartVor, bestaetigeZuwendung, bruteAus, bruthausInfo, deckkatalog, eigeneDrachen, festtagInWoche, freieBoxen,
   freieZuchtbuchPlaetze, gibEiAb, kaufeDrache, kaufeGeraet, istZuchtreif, kinderstubeInfo, lebensphase, markiereGelesen, naechsteWoche,
   neuesSpiel, pflegeBrut, pruefeAusbrueten, pruefeEintragung, pruefeKauf, pruefeStart, pruefeVerpaarung, setzeSchwerpunkt, stallDrachen,
-  standardArtVon, stellePersonalEin, trageInZuchtbuchEin, verpaareDrachen, vermittleDrache, werteStartAus, zuchtbuch, zuwendungsplan,
+  standardArtVon, stellePersonalEin, veranstaltungFuer, trageInZuchtbuchEin, verpaareDrachen, vermittleDrache, werteStartAus, zuchtbuch, zuwendungsplan,
 } from '@drachen/kern';
 
 const DEMO_NAMEN = ['start', 'schlupf', 'kinderstube', 'erwachsen', 'ausgebaut', 'zucht', 'jungtiere', 'lindwurm'] as const;
@@ -364,6 +365,8 @@ function lindwurm(): Demo {
   s = versorgeEier(s);
   // Bis zum nächsten Festtag mit Artklassen: Der Kriechwyvern schlüpft, die Händlerin frischt ihr Angebot auf.
   for (let i = 0; i < 12; i++) {
+    // Am Festtag der offenen Klasse läuft die Lindwurm-Stute das Bodenrennen (gegen Gastgestüte), selbst geführt
+    if (lw && festtagInWoche(s.woche)) s = bodenrennen(s, lw, 0.85);
     const r = woche(reich(s, 3000));
     s = benenne(versorgeEier(r.stand));
     bericht = r.bericht;
@@ -374,7 +377,23 @@ function lindwurm(): Demo {
   const neuerRued = ruedenDerArt(s, 'lindwurm')[0];
   if (lw && neuerRued) s = gelegeMit(s, lw, neuerRued.id).stand;
   for (const b of s.post.slice(0, -3)) if (!b.gelesen) s = markiereGelesen(s, b.id);
+  // Am Artklassen-Festtag ist die Lindwurm-Stute für das Bodenrennen genannt; der Start wartet aufs Minispiel.
+  if (lw) s = bodenrennen(s, lw);
   return { stand: s, bericht };
+}
+
+/**
+ * Nennt den Drachen am Festtag dieser Woche im Rennen seiner Rennklasse (Dorfliga), selbst geführt; mit `p` wird der
+ * Start gleich ausgewertet, sonst wartet er aufs Minispiel.
+ */
+function bodenrennen(s0: Spielstand, drachenId: string, p?: number): Spielstand {
+  const f = festtagInWoche(s0.woche);
+  const v = f ? veranstaltungFuer(s0, f.id, 'dorf', 'rennen', drachenId) : null;
+  if (!v) return s0;
+  let s = versuche(s0, (x) => bereiteStartVor(x, v.id, drachenId, { fuehrung: 'selbst' }).stand);
+  const start = s.wettbewerb.offeneStarts.find((x) => x.drachenId === drachenId && x.veranstaltungId === v.id);
+  if (start && p !== undefined) s = versuche(s, (x) => werteStartAus(x, start.id, p).stand);
+  return s;
 }
 
 export const DEMOS: Readonly<Record<DemoName, () => Demo>> = { start, schlupf, kinderstube, erwachsen, ausgebaut, zucht, jungtiere, lindwurm };

@@ -90,7 +90,7 @@ else
   # Prüfen: mit Pseudo-Terminal, damit ein Abbruch hier (Strg+C) dort als SIGHUP ankommt und der Lauf aufräumt.
   # Caches von Fontconfig und Mesa bleiben im Arbeitsordner (dort nur unter /tmp/drachen schreiben).
   rc=0
-  ssh -o BatchMode=yes -tt "$host" "cd '$ziel' && XDG_CACHE_HOME='$ziel/.cache' XDG_CONFIG_HOME='$ziel/.config' GRAFIK=gpu \
+  ssh -q -o BatchMode=yes -tt "$host" "cd '$ziel' && XDG_CACHE_HOME='$ziel/.cache' XDG_CONFIG_HOME='$ziel/.config' GRAFIK=gpu \
     nice -n 10 bash packages/app/werkzeuge/abschluss-lauf.sh '$ergebnis' ${parallel[*]} ${schritte[*]}" | tr -d '\r' || rc=$?
 
   # Bilder und Berichte zurückholen (Profile, Build und Zwischendateien bleiben dort)
@@ -114,6 +114,6 @@ if [[ -d "$ergebnis/fenster" || -d "$ergebnis/raeume" ]]; then
 fi
 
 echo
-[[ $lokal == 1 ]] || cat "$screenshots/abschluss/bericht.txt"
+# (der Bericht stand schon in der Ausgabe des Laufs)
 echo "Gesamt $(( $(date +%s) - beginn )) s · Bericht: packages/app/screenshots/abschluss/bericht.txt · Übersicht: packages/app/screenshots/index.html"
 exit $rc

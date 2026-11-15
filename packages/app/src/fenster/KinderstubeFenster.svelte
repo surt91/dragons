@@ -8,7 +8,7 @@
 -->
 <script lang="ts">
   import {
-    VERMITTLUNG, ZUCHTBUCH, zuchtRuf, zuchtRufText, behalteJungtier, freieBoxen, kalender, kinderstubeInfo, pruefeBehalten, sichtbareInfo,
+    ARTEN, VERMITTLUNG, ZUCHTBUCH, zuchtRuf, zuchtRufText, behalteJungtier, freieBoxen, kalender, kinderstubeInfo, pruefeBehalten, sichtbareInfo,
     standardvergleich, vermittleDrache, verkaufeDrache,
   } from '@drachen/kern';
   import ArtAngabe from '../lib/komponenten/ArtAngabe.svelte';
@@ -115,7 +115,12 @@
         </section>
       </div>
       <section class="standard">
-        <h3><Piktogramm name="stern" /> Im Vergleich zum Standard<Info von="standard" /></h3>
+        <!-- Mischlinge misst der Kern am nächsten Standard der spielbaren Arten: den nennen -->
+        {#if vergleich?.naechsterStandard}
+          <h3><Piktogramm name="stern" /> Nächster Standard: {ARTEN[vergleich.art].name}<Info von="mischling" /></h3>
+        {:else}
+          <h3><Piktogramm name="stern" /> Im Vergleich zum Standard<Info von="standard" /></h3>
+        {/if}
         {#if vergleich}
           <p class="klein"><strong>{formatAnteil(vergleich.standardtreue / 100)} Standardtreue</strong><Info von="standardtreue" />, {vergleich.erfuellt} von {vergleich.zuchtziele} Zuchtzielen erfüllt.</p>
           <ul class="liste-schlicht klein merkmale">

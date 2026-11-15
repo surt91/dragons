@@ -135,7 +135,7 @@ export const KATALOG = {
   gene: e('zucht', 'Gene', 'Die Anlagen eines Drachen. Was du über sie weißt, kommt aus Geräten, Zertifikaten oder dem Nachwuchs.', ['labor']),
   erbkrankheit: e('zucht', 'Erbkrankheit', 'Eine Krankheit, die verdeckt vererbt wird. Zwei Träger können kranken Nachwuchs haben.', ['blutprobenkasten']),
   zertifikat: e('zucht', 'Zertifikat', 'Eine Bescheinigung des Verbands über ein Gen, zum Beispiel frei von einer Erbkrankheit. Zertifikate gelten als sicheres Wissen.'),
-  mischling: e('zucht', 'Mischling', 'Ein Drache mit Eltern verschiedener Arten. Er hat keinen Standard und startet in der offenen Klasse.', ['kreuzbarkeit', 'kriechwyvern']),
+  mischling: e('zucht', 'Mischling', 'Ein Drache mit Eltern verschiedener Arten. Gemessen wird er am Standard, dem er am nächsten kommt. In der Schau startet er in der offenen Klasse.', ['standard', 'offeneKlasse', 'kreuzbarkeit', 'kriechwyvern']),
   inzucht: e('zucht', 'Inzucht', 'Entsteht, wenn verwandte Drachen Nachwuchs haben. Viel Inzucht schwächt die Jungen.', ['deckruede']),
   linie: e('zucht', 'Linie', 'Alle Tiere aus deiner Zucht, auch die bei Haltern. Gründer und Zukäufe stehen am Anfang.', ['zuchtbuch']),
   generation: e('zucht', 'Generation', 'Gründer und Zukäufe sind Generation 0. Ihre Kinder bilden Generation 1, deren Kinder Generation 2.'),

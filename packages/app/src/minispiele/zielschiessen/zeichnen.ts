@@ -598,12 +598,26 @@ function banner(ctx: CanvasRenderingContext2D, m: Meldung): void {
   }
 }
 
-/** Startpunkt des Odems (logische Pixel): am Maul der Figur, sonst rechts oben am Rahmen. */
-export function odemStart(figur: Schuetzenfigur | null): [number, number] {
+/**
+ * Wo die Figur im Rahmen steht (logische Pixel): links oben `x`, `y` und ein Maßstab für beide Richtungen. Die Figur wird
+ * eingepasst, nicht auf den Rahmen gezogen – sonst wirkt der Drache gestaucht (Befund des Auftraggebers 2026-11-16).
+ * Sie steht unten auf dem Stand, links bündig.
+ */
+export function figurLage(figur: Pick<Schuetzenfigur, 'breite' | 'hoehe'>): { x: number; y: number; skala: number } {
   const r = FIGUR_RAHMEN;
-  const oben = r.unten - r.hoehe;
-  if (figur?.mund) return [r.x + (figur.mund[0] / figur.breite) * r.breite, oben + (figur.mund[1] / figur.hoehe) * r.hoehe];
-  return [r.x + r.breite * 0.62, oben + r.hoehe * 0.3];
+  const skala = Math.min(r.breite / figur.breite, r.hoehe / figur.hoehe);
+  return { x: r.x, y: r.unten - figur.hoehe * skala, skala };
+}
+
+/** Startpunkt des Odems (logische Pixel): am Maul der Figur, sonst rechts oben an der Figur bzw. am Rahmen. */
+export function odemStart(figur: Schuetzenfigur | null): [number, number] {
+  if (!figur) {
+    const r = FIGUR_RAHMEN;
+    return [r.x + r.breite * 0.62, r.unten - r.hoehe * 0.7];
+  }
+  const l = figurLage(figur);
+  const [mx, my] = figur.mund ?? [figur.breite * 0.62, figur.hoehe * 0.3];
+  return [l.x + mx * l.skala, l.y + my * l.skala];
 }
 
 /** Wimpelkette quer über den oberen Rand: die Soffitte des Papiertheaters, die den Festtag ansagt. */
@@ -644,10 +658,10 @@ export function zeichneZielschiessen(ctx: CanvasRenderingContext2D, skala: numbe
   bruestung(ctx);
   schussbrett(ctx, b);
   if (b.figur) {
-    const r = FIGUR_RAHMEN;
+    const l = figurLage(b.figur);
     ctx.save();
-    ctx.translate(r.x, r.unten - r.hoehe);
-    ctx.scale(r.breite / b.figur.breite, r.hoehe / b.figur.hoehe);
+    ctx.translate(l.x, l.y);
+    ctx.scale(l.skala, l.skala);
     b.figur.zeichne(ctx, z, b.zeit);
     ctx.restore();
   }

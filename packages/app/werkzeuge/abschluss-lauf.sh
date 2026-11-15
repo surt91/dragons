@@ -2,9 +2,10 @@
 # Führt die Browser-Prüfungen der Abschlussprüfung in einer fertigen Kopie des Repos aus (mit node_modules) und schreibt
 # einen Bericht. Wird von werkzeuge/abschluss.sh aufgerufen – auf dem Rechenserver oder lokal; einzeln nur zur Fehlersuche.
 #
-#   packages/app/werkzeuge/abschluss-lauf.sh <ergebnisordner> [--parallel] <schritt …>
+#   packages/app/werkzeuge/abschluss-lauf.sh <ergebnisordner> [--parallel] [--aufnahmen] <schritt …>
 #
-# Schritte: durchspiel, oberflaeche (mit Kontrast), raeume, demo. Vorher immer ein Build der App nach
+# Schritte: durchspiel, oberflaeche (mit Kontrast), raeume, demo; ohne Angabe nur die Prüfungen durchspiel und
+# oberflaeche. --aufnahmen lässt den Durchspieltest Fotos machen (Bilder zum Ansehen, nur auf Wunsch). Vorher immer ein Build der App nach
 # <ergebnisordner>/dist und eine Probe der Grafik (WebGL-Renderer). Je Schritt ein Protokoll unter
 # <ergebnisordner>/protokolle/, Bilder und Prüfberichte in <ergebnisordner>/{durchspiel,fenster,raeume,demo}/,
 # der Bericht in <ergebnisordner>/bericht.txt. Rückgabe 0 nur, wenn alle Schritte grün sind.
@@ -19,15 +20,17 @@ werkzeuge="$kopie/packages/app/werkzeuge"
 ergebnis="${1:?Ergebnisordner fehlt}"
 shift
 parallel=0
+fotos=''
 schritte=()
 for a in "$@"; do
   case "$a" in
     --parallel) parallel=1 ;;
+    --aufnahmen) fotos=--fotos ;;
     durchspiel | oberflaeche | raeume | demo) schritte+=("$a") ;;
     *) echo "Unbekannter Schritt: $a (durchspiel, oberflaeche, raeume, demo)" >&2; exit 2 ;;
   esac
 done
-[[ ${#schritte[@]} -gt 0 ]] || schritte=(durchspiel oberflaeche raeume demo)
+[[ ${#schritte[@]} -gt 0 ]] || schritte=(durchspiel oberflaeche)
 
 mkdir -p "$ergebnis/protokolle" "$ergebnis/status"
 rm -f "$ergebnis"/status/* "$ergebnis/bericht.txt"
@@ -60,7 +63,7 @@ schritt() {
 
 lauf_durchspiel() {
   AUSGABE="$ergebnis/dist" PORT=$((basis + 1)) CDP_PORT=$((basis + 101)) FOTO_ZIEL="$ergebnis/durchspiel" \
-    node "$werkzeuge/durchspielen.mjs" --fotos
+    node "$werkzeuge/durchspielen.mjs" $fotos
 }
 lauf_oberflaeche() {
   AUSGABE="$ergebnis/dist" PORT=$((basis + 2)) CDP_PORT=$((basis + 102)) FENSTER_ZIEL="$ergebnis/fenster" \
@@ -108,11 +111,11 @@ if [[ "$(cut -d' ' -f1 "$ergebnis/status/build")" == "0" && "$renderer" != *Erro
     echo "▶ $s"
     if [[ $parallel == 1 ]]; then
       setsid bash -c "$(declare -f schritt jetzt lauf_durchspiel lauf_oberflaeche lauf_kontrast lauf_raeume lauf_demo lauf_oberflaeche_und_kontrast starte); \
-        ergebnis='$ergebnis' werkzeuge='$werkzeuge' kopie='$kopie' basis='$basis' starte $s" &
+        ergebnis='$ergebnis' werkzeuge='$werkzeuge' kopie='$kopie' basis='$basis' fotos='$fotos' starte $s" &
       gruppen+=("$!")
     else
       setsid bash -c "$(declare -f schritt jetzt lauf_durchspiel lauf_oberflaeche lauf_kontrast lauf_raeume lauf_demo lauf_oberflaeche_und_kontrast starte); \
-        ergebnis='$ergebnis' werkzeuge='$werkzeuge' kopie='$kopie' basis='$basis' starte $s" &
+        ergebnis='$ergebnis' werkzeuge='$werkzeuge' kopie='$kopie' basis='$basis' fotos='$fotos' starte $s" &
       gruppen+=("$!")
       wait "$!"
     fi

@@ -1,9 +1,13 @@
 #!/usr/bin/env bash
-# Abschlussprüfung im Browser: Durchspieltest, Oberflächenprüfung mit Kontrast, Aufnahmen der Räume und der Demo –
-# am letzten Commit, auf dem Rechenserver mit Grafikkarte.
+# Abschlussprüfung im Browser: Build, Durchspieltest, Oberflächenprüfung mit Kontrast – am letzten Commit, auf dem
+# Rechenserver mit Grafikkarte. Aufnahmen zum Ansehen (alle Räume, Demo, Fotos des Durchspieltests) nur auf Wunsch.
 #
-#   werkzeuge/abschluss.sh [--nur durchspiel,oberflaeche,raeume,demo] [--nacheinander] [--lokal] [--stand <commit>]
+#   werkzeuge/abschluss.sh [--mit-aufnahmen] [--nur durchspiel,oberflaeche,raeume,demo] [--nacheinander] [--lokal]
+#                          [--stand <commit>]
 #
+# - Standard sind allein die Prüfungen. Bilder nur zum Ansehen entstehen nur auf Anforderung des Auftraggebers
+#   (entschieden 2026-11-15): --mit-aufnahmen nimmt Räume und Demo dazu und lässt den Durchspieltest Fotos machen;
+#   --nur raeume,demo fährt nur die Aufnahmen. Die Fotos der Oberflächenprüfung bleiben, die Prüfung braucht sie.
 # - Nimmt den Commit (Standard HEAD), nicht den Arbeitsbaum: Halbfertiges anderer Sitzungen läuft nicht mit.
 # - Bringt ihn per `git archive` nach /tmp/drachen/abschluss auf dem Server (node_modules bleiben dort liegen, `npm ci`
 #   nur bei geändertem package-lock), baut und prüft dort mit GRAFIK=gpu (packages/app/werkzeuge/abschluss-lauf.sh).
@@ -19,24 +23,35 @@
 set -euo pipefail
 
 wurzel="$(cd "$(dirname "$0")/.." && pwd)"
-schritte=(durchspiel oberflaeche raeume demo)
+schritte=(durchspiel oberflaeche)
+aufnahmen=()
 lokal=0
 parallel=(--parallel)
 stand=HEAD
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --nur) IFS=',' read -r -a schritte <<< "$2"; shift 2 ;;
+    --mit-aufnahmen) aufnahmen=(--aufnahmen); shift ;;
     --parallel) parallel=(--parallel); shift ;;
     --nacheinander) parallel=(); shift ;;
     --lokal) lokal=1; shift ;;
     --stand) stand="$2"; shift 2 ;;
-    -h | --help) sed -n '2,19p' "$0"; exit 0 ;;
+    -h | --help) sed -n '2,25p' "$0"; exit 0 ;;
     *) echo "Unbekannter Schalter: $1 (--help)" >&2; exit 2 ;;
   esac
 done
 for s in "${schritte[@]}"; do
   [[ "$s" =~ ^(durchspiel|oberflaeche|raeume|demo)$ ]] || { echo "Unbekannter Schritt: $s" >&2; exit 2; }
 done
+# Aufnahmen zum Ansehen nur auf Wunsch: --mit-aufnahmen nimmt Räume und Demo dazu (falls nicht schon genannt)
+if [[ ${#aufnahmen[@]} -gt 0 ]]; then
+  for s in raeume demo; do [[ " ${schritte[*]} " == *" $s "* ]] || schritte+=("$s"); done
+  echo "Aufnahmen: ja (--mit-aufnahmen): Räume, Demo und Fotos des Durchspieltests"
+elif [[ " ${schritte[*]} " == *" raeume "* || " ${schritte[*]} " == *" demo "* ]]; then
+  echo "Aufnahmen: nur die mit --nur genannten"
+else
+  echo "Aufnahmen: nein (nur Prüfungen; Räume und Demo mit --mit-aufnahmen oder --nur raeume,demo)"
+fi
 
 rev="$(git -C "$wurzel" rev-parse --verify "$stand^{commit}")"
 kennung="$(git -C "$wurzel" log -1 --format='%h (%cs) %s' "$rev")"
@@ -66,7 +81,7 @@ if [[ $lokal == 1 ]]; then
   done
   echo "$kennung" > "$kopie/.abschluss-stand"
   rc=0
-  bash "$kopie/packages/app/werkzeuge/abschluss-lauf.sh" "$ergebnis" "${parallel[@]}" "${schritte[@]}" || rc=$?
+  bash "$kopie/packages/app/werkzeuge/abschluss-lauf.sh" "$ergebnis" "${parallel[@]}" "${aufnahmen[@]}" "${schritte[@]}" || rc=$?
 else
   if ! "$wurzel/werkzeuge/server-status.sh" > /tmp/dg-abschluss-status.txt 2>&1 && ! grep -q 'Rechnen (SSH):  erreichbar' /tmp/dg-abschluss-status.txt; then
     cat /tmp/dg-abschluss-status.txt >&2
@@ -93,7 +108,7 @@ else
   # Caches von Fontconfig und Mesa bleiben im Arbeitsordner (dort nur unter /tmp/drachen schreiben).
   rc=0
   ssh -q -o BatchMode=yes -tt "$host" "cd '$ziel' && XDG_CACHE_HOME='$ziel/.cache' XDG_CONFIG_HOME='$ziel/.config' GRAFIK=gpu \
-    nice -n 10 bash packages/app/werkzeuge/abschluss-lauf.sh '$ergebnis' ${parallel[*]} ${schritte[*]}" | sed -u 's/\r$//' || rc=$?
+    nice -n 10 bash packages/app/werkzeuge/abschluss-lauf.sh '$ergebnis' ${parallel[*]} ${aufnahmen[*]} ${schritte[*]}" | sed -u 's/\r$//' || rc=$?
 
   # Bilder und Berichte zurückholen (Profile, Build und Zwischendateien bleiben dort)
   ergebnis_lokal=/tmp/dg-abschluss/ergebnis

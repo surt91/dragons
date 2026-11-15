@@ -34,9 +34,10 @@ Antwortet er nicht:
 
 ## Browser-Prüfungen
 
-`werkzeuge/abschluss.sh` fährt die Abschlussprüfung (Durchspieltest, Oberflächenprüfung mit Kontrast, Aufnahmen) am letzten Commit auf dem Server mit Grafikkarte und holt Bilder und Bericht zurück. Einzelne Schritte mit `--nur`, ohne Server nur mit `--lokal`. Verfahren und Fallen: `werkzeuge/README.md`.
+`werkzeuge/abschluss.sh` fährt die Abschlussprüfung (Build, Durchspieltest, Oberflächenprüfung mit Kontrast) am letzten Commit auf dem Server mit Grafikkarte und holt Bilder und Bericht zurück. Einzelne Schritte mit `--nur`, ohne Server nur mit `--lokal`. Verfahren und Fallen: `werkzeuge/README.md`.
 
 - Einmal am Ende einer Arbeit, im Hintergrund (App-Regel 11); während der Arbeit nur gezielte Aufnahmen.
+- Bilder nur zum Ansehen (alle Räume, Demo, Vergleichsbögen) entstehen nur auf Anforderung des Auftraggebers; was eine Prüfung braucht, darf entstehen. Aufnahmen der Räume und der Demo also nur mit `--mit-aufnahmen` oder `--nur raeume,demo`, wenn er sie anfordert.
 - Die Schritte laufen gleichzeitig und teilen sich die Grafikkarte mit dem Bildserver: Entstehen gerade Bilder, `--nacheinander`.
 
 ## Bilder

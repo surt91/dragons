@@ -35,7 +35,7 @@ Ohne Server ist das Spiel vollständig: Dann gibt es kein Atelier, und alle Bild
 
 | Auftrag | Ergebnis | Verwendung | Technik |
 |---|---|---|---|
-| **Porträt** | Ölgemälde von Kopf und Hals bzw. Brustbild | Boxansicht, Steckbrief, Ahnengalerie, Kontor | Bearbeitung mit dem gerenderten Porträt-Ausschnitt als Referenz + Beschreibung aus den Genen (Farben mit Namen, Muster, Hörner) |
+| **Porträt** | Ölgemälde von Kopf und Hals bzw. Brustbild | Boxansicht, Steckbrief, Ahnengalerie (die [Erinnerungswand im Trophäenzimmer](abenteuer.md#trophäenzimmer-als-ort)), Kontor | Bearbeitung mit dem gerenderten Porträt-Ausschnitt als Referenz + Beschreibung aus den Genen (Farben mit Namen, Muster, Hörner) |
 | **Veredelte Ansichten** | gemalte Fassung der Raum-Sprites eines erwachsenen Drachen (stehend, liegend, schlafend, fressend) | ersetzt im Raum die gerenderten Bitmaps desselben Drachen | img2img auf den gerenderten Sprite mit geringer Rauschstärke; Silhouetten-Prüfung (IoU ≥ 0,9) wie im Spike „Übermalen“, sonst bleibt der gerenderte Sprite |
 | **Umdekorieren** | ein Raum oder ein Gebäude im neuen Stil nach eigener Beschreibung | ersetzt Hintergrund bzw. Gebäude-Sprite | siehe unten |
 

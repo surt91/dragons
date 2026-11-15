@@ -43,11 +43,7 @@ GRENZE_HINTERGRUND = 0.03
 # freigegeben hat; das blasse Labor lag vorher bei 0,23–0,26.
 FARBIGKEIT = (0.30, 0.42)
 FARBIGKEIT_RAEUME = ("stall/stall-", "labor/labor-", "kontor/kontor-", "bruthaus/bruthaus-", "box/box-")
-FARBIGKEIT_AUSNAHMEN: dict[str, str] = {
-    # Befund 2026-11-15: graue Bretter wie im alten Labor (Fassung a), nicht gewollt blass; Neuzeichnen mit Fassung
-    # „farbig“ ist dem Auftraggeber empfohlen, Entscheidung offen (design/beobachtungsliste.md)
-    "box/box-": "Entscheidung des Auftraggebers offen",
-}
+FARBIGKEIT_AUSNAHMEN: dict[str, str] = {}
 GRENZE_VERDECKUNG = 0.35
 
 

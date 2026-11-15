@@ -10,6 +10,8 @@ Fassungen (Prompt-Vorlagen aus werkzeuge/stile/proben.py, Stil-Sätze aus werkze
     filz    wie a, die grüne Filztafel bleibt eine durchscheinende Lasur             – Standard für kontor/kontor-*
     ziegel  wie a, die Ziegelwände bleiben rötlich                                    – Standard für box/box-nest
     farbig  wie a, Holz, Bücher, Messing und Glas mit benannten Lasurfarben           – Standard für labor/labor-*
+    farbig-box, farbig-nest, farbig-wiese  dasselbe für die Boxansicht (Bretter, Stroh;  – Standard für box/box-*
+            im Nest dazu die Ziegel, auf der Wiese Wiese und Himmel)
     c       Übersicht, Stadt, Außenräume: UMZEICHNEN_GENAU mit Stil.aussen          – Standard für hof/, stadt/,
             (nur das Druckbild, Farben benannt, ohne Bühne)                           haendlerhof/
     objekt  Sprites: UMZEICHNEN_OBJEKT mit Stil.objekt; das Sprite liegt vergrößert   – Standard für Bilder mit Alpha
@@ -93,9 +95,23 @@ FARBIG = ("The watercolour washes are clearly coloured like the rest of the hous
           "spines in muted red, green, blue and ochre, brass in warm golden ochre and glass bottles in amber and "
           "green; the plastered walls stay a light warm cream. Still transparent washes with the "
           "ink lines showing through, never grey and never opaque.")
+# Boxansicht (2026-11-15, Auftraggeber: „Ja, neu zeichnen.“): derselbe Mangel wie im Labor (graue Bretter, Sättigung
+# 0,25–0,28). Der Labor-Satz nennt Bücher und Glasflaschen und zöge sie in die Box; je Raum deshalb nur, was dort ist.
+# Das Stroh bleibt blass strohgelb (kräftig benanntes Gelb wird orange), die Bretter warm, aber hell genug, dass sich
+# blasse Drachen (Funkendrache, Himmelsdrache) davor abheben.
+_FARBIG_SCHLUSS = " Still transparent washes with the ink lines showing through, never grey and never opaque."
+FARBIG_BOX = ("The watercolour washes are clearly coloured like the rest of the house, as in a hand-coloured print: the "
+              "wooden plank walls, posts, beams, the shelf and the hay rack in light warm honey-brown wood tones; the "
+              "straw on the floor stays pale golden straw-yellow, never orange; iron fittings in dark grey; the light "
+              "in the small window stays pale." + _FARBIG_SCHLUSS)
+FARBIG_NEST = (ZIEGEL + " The wooden posts, beams, the shelf and the hay rack are washed in light warm honey-brown wood "
+               "tones; the straw on the floor stays pale golden straw-yellow, never orange." + _FARBIG_SCHLUSS)
+FARBIG_WIESE = ("The watercolour washes are clearly coloured like the rest of the house, as in a hand-coloured print: "
+                "the wooden shelter in light warm honey-brown wood tones, the meadow in fresh soft greens, the sky in a "
+                "pale clear blue; straw stays pale golden straw-yellow, never orange." + _FARBIG_SCHLUSS)
 # Fassung je Schlüssel-Präfix (Hintergründe; sonst a bzw. c)
-FASSUNG_JE_PRAEFIX = {"stall/stall-": "dunkel", "kontor/kontor-": "filz", "box/box-nest": "ziegel",
-                      "labor/labor-": "farbig"}
+FASSUNG_JE_PRAEFIX = {"stall/stall-": "dunkel", "kontor/kontor-": "filz", "box/box-nest": "farbig-nest",
+                      "box/box-stall": "farbig-box", "box/box-wiese": "farbig-wiese", "labor/labor-": "farbig"}
 FASSUNGEN = {
     "a": lambda zeit="": UMZEICHNEN.format(stil=SATZ["szene"]),
     "dunkel": lambda zeit="": UMZEICHNEN.replace(" Keep exactly", f" {DUNKLE_OEFFNUNGEN} Keep exactly").format(
@@ -103,6 +119,12 @@ FASSUNGEN = {
     "filz": lambda zeit="": UMZEICHNEN.replace(" Keep exactly", f" {FILZTAFEL} Keep exactly").format(stil=SATZ["szene"]),
     "ziegel": lambda zeit="": UMZEICHNEN.replace(" Keep exactly", f" {ZIEGEL} Keep exactly").format(stil=SATZ["szene"]),
     "farbig": lambda zeit="": UMZEICHNEN.replace(" Keep exactly", f" {FARBIG} Keep exactly").format(stil=SATZ["szene"]),
+    "farbig-box": lambda zeit="": UMZEICHNEN.replace(" Keep exactly", f" {FARBIG_BOX} Keep exactly").format(
+        stil=SATZ["szene"]),
+    "farbig-nest": lambda zeit="": UMZEICHNEN.replace(" Keep exactly", f" {FARBIG_NEST} Keep exactly").format(
+        stil=SATZ["szene"]),
+    "farbig-wiese": lambda zeit="": UMZEICHNEN.replace(" Keep exactly", f" {FARBIG_WIESE} Keep exactly").format(
+        stil=SATZ["szene"]),
     # c: Farben der Jahreszeit der Vorlage (mit den Sommerfarben wurde die Winter-Übersicht zur Sommerwiese)
     "c": lambda zeit="": UMZEICHNEN_GENAU.format(stil=STIL_GEWAEHLT.satz_aussen(zeit)),
     "objekt": lambda zeit="": UMZEICHNEN_OBJEKT.format(stil=SATZ["objekt"]),

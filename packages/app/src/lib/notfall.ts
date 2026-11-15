@@ -19,6 +19,8 @@ export function zeigeNotfall(fehler: unknown): void {
   console.error('Start der App gescheitert:', fehler);
   if (angezeigt) return;
   angezeigt = true;
+  // Der Ladebildschirm (lib/vorladen/) läge sonst darüber
+  document.getElementById('ladebildschirm')?.remove();
 
   const kasten = document.createElement('section');
   kasten.setAttribute('role', 'alert');

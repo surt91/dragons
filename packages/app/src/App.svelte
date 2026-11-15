@@ -24,12 +24,12 @@
   import type { Variante } from './raeume/typen.ts';
   import { buehnePassen, weltBreite } from './lib/komponenten/buehnenpassung.ts';
   import { type RaumId, fensterAusText } from './lib/fenster.ts';
-  import { navigation, START_RAUM } from './lib/navigation.svelte.ts';
+  import { navigation, raumDerRoute } from './lib/navigation.svelte.ts';
   import { oberflaeche } from './lib/oberflaeche.svelte.ts';
   import { spiel } from './lib/spiel.svelte.ts';
 
   const route = $derived(navigation.route);
-  const raum = $derived<RaumId | null>(route.ziel === 'minispiele' ? null : (route.ziel ?? START_RAUM));
+  const raum = $derived<RaumId | null>(raumDerRoute(route));
   const abfrage = $derived({ ...Object.fromEntries(new URLSearchParams(location.search)), ...route.abfrage });
 
   // Editor (nur Entwicklung): bearbeitete Varianten ersetzen die aus den Raumdaten

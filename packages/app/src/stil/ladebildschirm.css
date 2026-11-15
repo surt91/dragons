@@ -1,0 +1,195 @@
+/*
+ * Ladebildschirm (Markup in index.html, Ablauf in lib/vorladen/): ein Papierstreifen, über den ein Drache als
+ * Scherenschnitt von links nach rechts fliegt; seine Lage ist der echte Fortschritt (`--fortschritt`, 0 … 1).
+ * Er braucht keine Bilddatei: Papier aus Körnung und Flecken, Drache und Ziel als Inline-SVG.
+ *
+ * Kein Aufblitzen beim Laden aus dem Cache: Er erscheint erst nach einer kurzen Verzögerung (`erscheinen`); die
+ * Mindestdauer und das Ausblenden steuert lib/vorladen/ladebildschirm.ts und liest die Verzögerung hier ab.
+ * Das `opacity: 0` im Markup hält ihn unsichtbar, bis dieses Stilblatt da ist; die Animationen überstimmen es.
+ */
+
+.ladebildschirm {
+  position: fixed;
+  inset: 0;
+  z-index: 100000;
+  display: grid;
+  place-items: center;
+  padding: var(--a5);
+  background-color: var(--papier);
+  background-image: var(--koernung), var(--flecken);
+  animation: ladebildschirm-erscheinen 0.35s ease-out 0.4s both;
+}
+.ladebildschirm.ausblenden {
+  animation: ladebildschirm-ausblenden 0.35s ease-in both;
+  pointer-events: none;
+}
+@keyframes ladebildschirm-erscheinen {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes ladebildschirm-ausblenden {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+.ladebildschirm-inhalt {
+  width: min(36rem, 100%);
+  text-align: center;
+}
+
+.ladebildschirm-titel {
+  margin: 0 0 var(--a4);
+  font: 400 var(--groesse-h1) / 1.1 var(--schrift-titel);
+  color: var(--tinte);
+}
+
+/* Papierstreifen: Pergament mit leicht unregelmäßigen Rändern; der Drache fliegt darüber */
+.ladebildschirm-streifen {
+  --drache: 9rem;
+  position: relative;
+  height: 10rem;
+  margin: 0 auto;
+}
+.ladebildschirm-streifen::before {
+  content: '';
+  position: absolute;
+  inset: auto 0 0.6rem;
+  height: 1.6rem;
+  background-color: var(--pergament);
+  background-image: var(--koernung);
+  clip-path: polygon(0 12%, 6% 0, 21% 9%, 37% 2%, 55% 10%, 72% 1%, 88% 8%, 100% 3%, 99% 86%, 84% 100%, 63% 91%, 45% 99%, 27% 90%, 11% 98%, 1% 92%);
+  filter: drop-shadow(0 1px 1px rgb(40 25 10 / 0.3));
+}
+/* Flugspur: gestrichelt bis zum Ziel, durchgezogen bis unter den Schwanz des Drachen */
+.ladebildschirm-spur {
+  position: absolute;
+  inset: auto 2.6rem 1.35rem 0.8rem;
+  border-top: 2px dashed var(--tinte-hauch);
+}
+.ladebildschirm-streifen::after {
+  content: '';
+  position: absolute;
+  left: 0.8rem;
+  bottom: 1.35rem;
+  width: calc(var(--fortschritt, 0) * (100% - var(--drache) - 2rem) + 0.15 * var(--drache));
+  border-top: 2px solid var(--tinte-leise);
+  transition: width 0.5s ease-out;
+}
+.ladebildschirm-ziel {
+  position: absolute;
+  right: 0.3rem;
+  bottom: 0.9rem;
+  width: 2.2rem;
+  height: auto;
+  fill: var(--holz-tief);
+}
+
+.ladebildschirm-drache {
+  position: absolute;
+  left: calc(var(--fortschritt, 0) * (100% - var(--drache) - 2rem));
+  bottom: 2.6rem;
+  width: var(--drache);
+  height: auto;
+  overflow: visible;
+  fill: var(--tinte);
+  transition: left 0.5s ease-out;
+  animation: ladebildschirm-schweben 0.9s ease-in-out infinite alternate;
+}
+.ladebildschirm-drache .fern {
+  fill: var(--tinte-leise);
+}
+/* Ausgeschnittenes: Auge und Rippen der Flügelhaut zeigen das Papier dahinter */
+.ladebildschirm-drache .auge {
+  fill: var(--papier);
+}
+.ladebildschirm-drache .rippe {
+  fill: none;
+  stroke: var(--papier);
+  stroke-width: 1.2;
+  stroke-linecap: round;
+}
+.ladebildschirm-drache .fluegel {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: ladebildschirm-schlag 0.45s ease-in-out infinite alternate;
+}
+.ladebildschirm-drache .fern {
+  animation-delay: -0.08s;
+}
+@keyframes ladebildschirm-schlag {
+  from {
+    transform: scaleY(1);
+  }
+  to {
+    transform: scaleY(-0.45);
+  }
+}
+@keyframes ladebildschirm-schweben {
+  from {
+    translate: 0 0.15rem;
+  }
+  to {
+    translate: 0 -0.3rem;
+  }
+}
+
+/* Bei einem Fehler hält der Drache inne */
+.ladebildschirm.gestoert .ladebildschirm-drache,
+.ladebildschirm.gestoert .ladebildschirm-drache .fluegel {
+  animation-play-state: paused;
+}
+
+.ladebildschirm-text {
+  margin: var(--a3) 0 0;
+  color: var(--tinte-leise);
+  font-variant-numeric: tabular-nums;
+}
+
+.ladebildschirm-fehler {
+  margin-top: var(--a4);
+}
+.ladebildschirm-fehler[hidden] {
+  display: none;
+}
+.ladebildschirm-fehler p {
+  margin: 0 0 var(--a3);
+  color: var(--fehler);
+}
+/* Bewusst ohne Etikett-Textur: Sie fehlt womöglich gerade */
+.ladebildschirm-fehler button {
+  padding: var(--a2) var(--a4);
+  border: var(--rand-kraeftig);
+  border-radius: var(--rund);
+  background: var(--papier-hell);
+  color: var(--tinte);
+  font: inherit;
+  cursor: pointer;
+}
+.ladebildschirm-fehler button:focus-visible {
+  outline: none;
+  box-shadow: var(--fokus-ring);
+}
+
+/* Wenig Bewegung: kein Flügelschlag, kein Schweben – nur die Lage zeigt den Fortschritt */
+@media (prefers-reduced-motion: reduce) {
+  .ladebildschirm-drache,
+  .ladebildschirm-drache .fluegel,
+  .ladebildschirm-streifen::after {
+    animation: none;
+    transition: none;
+  }
+}
+:root[data-bewegung='wenig'] .ladebildschirm-drache,
+:root[data-bewegung='wenig'] .ladebildschirm-drache .fluegel,
+:root[data-bewegung='wenig'] .ladebildschirm-streifen::after {
+  animation: none;
+  transition: none;
+}

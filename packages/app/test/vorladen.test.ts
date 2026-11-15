@@ -1,0 +1,127 @@
+import { describe, expect, it } from 'vitest';
+import { TEIL_DATEIEN } from '@drachen/darstellung';
+import { type Spielstand, neuesSpiel } from '@drachen/kern';
+import { BILDER } from '../src/raeume/bilder.ts';
+import { bildUrl } from '../src/raeume/bildquellen.ts';
+import { DEMOS, type DemoName } from '../src/lib/demo.ts';
+import { RAUM_IDS, type RaumId } from '../src/lib/fenster.ts';
+import { type Posten, type PlanEingabe, RENDERER, deckt, fortschritt, ladeStufe, planeVorladen, schriftGebraucht } from '../src/lib/vorladen/plan.ts';
+import { OBERFLAECHE, vorladeEingabe } from '../src/lib/vorladen/quellen.ts';
+
+const plan = (stand: Spielstand, raum: RaumId | null, parameter?: string) =>
+  planeVorladen(vorladeEingabe(stand, raum, parameter, ['normal 400 16px "EB Garamond"'], () => undefined));
+
+const schluessel = (p: readonly Posten[]): string[] => p.map((x) => x.schluessel);
+const STAENDE: [string, Spielstand][] = [
+  ['neues Spiel', neuesSpiel(1)],
+  ...(['ausgebaut', 'zucht', 'erwachsen'] as DemoName[]).map((n): [string, Spielstand] => [n, DEMOS[n]().stand]),
+];
+
+describe('Vorladeplan aus den Katalogen', () => {
+  it('jedes Raumbild und jede Datei der Teile steht in genau einer Stufe – für jeden Stand und jeden Startraum', () => {
+    const alle = new Set([...Object.keys(BILDER).map(bildUrl), ...TEIL_DATEIEN].filter((u) => !u.startsWith('data:')));
+    for (const [name, stand] of STAENDE) {
+      for (const raum of [...RAUM_IDS, null]) {
+        const p = plan(stand, raum, Object.keys(stand.drachen)[0]);
+        const eins = schluessel(p.stufe1), zwei = schluessel(p.stufe2);
+        const gesamt = [...eins, ...zwei];
+        expect(new Set(gesamt).size, `${name}/${raum}: doppelt`).toBe(gesamt.length);
+        for (const u of alle) expect(gesamt.includes(u), `${name}/${raum}: ${u} fehlt`).toBe(true);
+      }
+    }
+  });
+
+  it('Stufe 1 hat Schriften, Oberfläche, die Bilder der ersten Szene, alle Teile und zuletzt den Renderer', () => {
+    const p = plan(neuesSpiel(1), 'hof');
+    const eins = schluessel(p.stufe1);
+    expect(p.stufe1[0]!.art).toBe('schrift');
+    expect(p.stufe1.at(-1)!.schluessel).toBe(RENDERER);
+    for (const t of TEIL_DATEIEN.filter((u) => !u.startsWith('data:'))) expect(eins).toContain(t);
+    const hof = p.stufe1.filter((x) => x.art === 'bild');
+    expect(hof.length).toBeGreaterThan(0);
+    expect(hof.every((x) => x.dekodieren)).toBe(true);
+    // Andere Räume nicht: Der Stall kommt im Hintergrund, als einer der ersten
+    const stall = schluessel(plan(neuesSpiel(1), 'stall').stufe1.filter((x) => x.art === 'bild'));
+    expect(stall.some((u) => eins.includes(u))).toBe(false);
+    expect(schluessel(p.stufe2).indexOf(stall[0]!)).toBeLessThan(p.stufe2.length / 3);
+  });
+
+  it('die Oberfläche nimmt jede Datei, die die Stilblätter aus papier/ und zeiger/ nennen', () => {
+    // Vitest liefert `?raw` für CSS leer, deshalb über das Dateisystem von Node (wie oberflaeche.test.ts)
+    const fs = (globalThis as unknown as { process: { getBuiltinModule(n: string): { readFileSync(p: URL, k: 'utf8'): string } } }).process.getBuiltinModule('node:fs');
+    const css = ['grundlagen.css', 'spiel.css', 'bausteine.css'].map((d) => fs.readFileSync(new URL(`../src/stil/${d}`, import.meta.url), 'utf8')).join('\n');
+    const genannt = [...css.matchAll(/url\('\.\/((?:papier|zeiger)\/[^']+)'\)/g)].map((m) => m[1]!);
+    expect(genannt.length).toBeGreaterThan(10);
+    for (const datei of genannt) expect(OBERFLAECHE.some((u) => u.includes(datei.split('/')[1]!.split('.')[0]!)), datei).toBe(true);
+  });
+});
+
+const eingabe = (teil: Partial<PlanEingabe>): PlanEingabe => ({
+  schriften: [], oberflaeche: [], ersteSzene: [], teile: [], danach: [], alleBilder: [], groesse: () => undefined, ...teil,
+});
+
+describe('Vorladeplan (rein)', () => {
+  it('ohne Doppelte und ohne Daten-URLs; Frühere Stufe gewinnt', () => {
+    const p = planeVorladen(eingabe({ ersteSzene: ['a', 'b', 'data:x'], teile: ['b', 't'], danach: [['a', 'c']], alleBilder: ['a', 'c', 'd'] }));
+    expect(schluessel(p.stufe1)).toEqual(['a', 'b', 't', RENDERER]);
+    expect(schluessel(p.stufe2)).toEqual(['c', 'd']);
+    expect(p.stufe2.map((x) => x.dekodieren)).toEqual([true, false]);
+  });
+
+  it('gewichtet nach Bytes; Unbekanntes wiegt den Median', () => {
+    const groesse = (s: string): number | undefined => ({ a: 100, b: 300, c: 200 })[s];
+    const p = planeVorladen(eingabe({ ersteSzene: ['a', 'b'], alleBilder: ['c', 'x'], groesse }));
+    expect(p.stufe1.map((x) => x.gewicht)).toEqual([100, 300, 200]);
+    expect(p.stufe2.map((x) => x.gewicht)).toEqual([200, 200]);
+  });
+
+  it('der Fortschritt steigt monoton bis 1, auch mit Vorab-Bytes', async () => {
+    const p = planeVorladen(eingabe({ ersteSzene: ['a', 'b', 'c', 'd'], groesse: (s) => s.charCodeAt(0) })).stufe1;
+    const werte: number[] = [];
+    const erledigt = new Set<string>();
+    werte.push(fortschritt(p, erledigt, 50));
+    await ladeStufe(p, async () => {}, { gleichzeitig: 3, erledigt, beiFortschritt: (e) => werte.push(fortschritt(p, e, 50)) });
+    expect(werte[0]).toBeGreaterThan(0);
+    for (let i = 1; i < werte.length; i++) expect(werte[i]).toBeGreaterThanOrEqual(werte[i - 1]!);
+    expect(werte.at(-1)).toBe(1);
+  });
+
+  it('Fehler brechen nichts ab; ein neuer Versuch lädt nur, was fehlte', async () => {
+    const p = planeVorladen(eingabe({ ersteSzene: ['a', 'b', 'c'] })).stufe1;
+    const erledigt = new Set<string>();
+    const geladen: string[] = [];
+    let kaputt = true;
+    const lader = async (x: Posten): Promise<void> => {
+      if (x.schluessel === 'b' && kaputt) throw new Error('weg');
+      geladen.push(x.schluessel);
+    };
+    const fehler = await ladeStufe(p, lader, { gleichzeitig: 2, erledigt });
+    expect(fehler.map((f) => f.posten.schluessel)).toEqual(['b']);
+    expect(fortschritt(p, erledigt)).toBeLessThan(1);
+    kaputt = false;
+    geladen.length = 0;
+    expect(await ladeStufe(p, lader, { gleichzeitig: 2, erledigt })).toEqual([]);
+    expect(geladen).toEqual(['b']);
+    expect(fortschritt(p, erledigt)).toBe(1);
+  });
+
+  it('lädt höchstens so viele Posten zugleich wie erlaubt', async () => {
+    const p = planeVorladen(eingabe({ alleBilder: Array.from({ length: 12 }, (_, i) => `b${i}`) })).stufe2;
+    let jetzt = 0, hoechstens = 0;
+    await ladeStufe(p, async () => {
+      hoechstens = Math.max(hoechstens, ++jetzt);
+      await new Promise((ok) => setTimeout(ok, 1));
+      jetzt--;
+    }, { gleichzeitig: 2, erledigt: new Set() });
+    expect(hoechstens).toBe(2);
+  });
+
+  it('Schriften: lateinische Teilmengen und Ziffern ja, andere Schriftsysteme nein', () => {
+    expect(schriftGebraucht('U+0-10FFFF')).toBe(true);
+    expect(schriftGebraucht('U+0000-00FF, U+0131, U+0152-0153')).toBe(true);
+    expect(schriftGebraucht('U+0030-0039')).toBe(true);
+    expect(schriftGebraucht('U+0100-02BA, U+1E00-1E9F')).toBe(false);
+    expect(schriftGebraucht('U+0102-0103, U+0110-0111, U+1EA0-1EF9')).toBe(false);
+    expect(deckt('U+00??', 0x41)).toBe(true);
+  });
+});

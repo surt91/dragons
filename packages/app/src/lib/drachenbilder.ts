@@ -604,7 +604,3 @@ export function eiBildUrl(ei: EiAussehen, hoehe: number): Promise<string> {
   return eiRaumBild(ei, { massstab: hoehe / Math.max(20, ei.groesse * 1.25), dichte: Math.min(2, Math.max(1, globalThis.devicePixelRatio || 1)) }, 'vorn').then((b) => b.url);
 }
 
-/** Startet das Laden des Renderers (Teile-Bilder, Shader) vorab. */
-export function rendererVorladen(): void {
-  void standardRenderer().catch(() => {});
-}

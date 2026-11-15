@@ -23,6 +23,11 @@ export interface Route {
 
 export const START_RAUM: RaumId = 'hof';
 
+/** Raum, den eine Route zeigt: ohne Pfad die Übersicht, die Entwicklerseite zeigt keinen. */
+export function raumDerRoute(route: Route): RaumId | null {
+  return route.ziel === 'minispiele' ? null : (route.ziel ?? START_RAUM);
+}
+
 export function istZiel(id: string): id is Ziel {
   return id === 'minispiele' || istRaum(id);
 }

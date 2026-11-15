@@ -11,8 +11,9 @@ import { KONTOR_RAUM } from './kontor.ts';
 import { LABOR_RAUM } from './labor.ts';
 import { STADT_RAUM } from './stadt.ts';
 import { STALL_RAUM } from './stall.ts';
-import { mitStandlinien } from './ebenen.ts';
-import type { RaumDef, Szene, Variante } from './typen.ts';
+import { hintergrundBilder } from './bilder.ts';
+import { bildSchatten, mitStandlinien } from './ebenen.ts';
+import type { BildId, RaumDef, Szene, Variante } from './typen.ts';
 
 export const RAEUME: Readonly<Record<RaumId, RaumDef>> = {
   hof: HOF_RAUM,
@@ -43,6 +44,18 @@ export function szeneFuer(raum: RaumId, stand: Spielstand, parameter?: string, v
   const szene = def.aufbauen(k, v);
   // Standlinien je Anker (`anker.z`) überschreiben die Zeichenreihenfolge
   return { ...szene, objekte: mitStandlinien(szene.objekte, v.anker) };
+}
+
+/** Alle Bilder, die die Bühne für eine Szene lädt: Hintergrund, Bild-Objekte mit Füllung, Flackern und Schatten-Ebene. */
+export function szeneBilder(szene: Szene): BildId[] {
+  const ids = hintergrundBilder(szene.hintergrund);
+  for (const o of szene.objekte) {
+    if (o.art !== 'bild') continue;
+    ids.push(o.bild, ...(o.flackern ?? []));
+    if (o.fuellung) ids.push(o.fuellung.bild);
+    for (const l of bildSchatten(o)) if (l.bild) ids.push(l.bild);
+  }
+  return [...new Set(ids)];
 }
 
 export type { Szene, Variante } from './typen.ts';

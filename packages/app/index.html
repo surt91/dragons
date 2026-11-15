@@ -9,6 +9,35 @@
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cellipse cx='16' cy='18' rx='10' ry='12' fill='%23b4441f'/%3E%3Cellipse cx='12.5' cy='13' rx='3' ry='4' fill='%23f6efe1' opacity='.6'/%3E%3C/svg%3E">
 </head>
 <body>
+  <!-- Ladebildschirm (lib/vorladen/, stil/ladebildschirm.css): steht im Dokument, damit er vor jedem Asset da ist.
+       Unsichtbar, bis das Stilblatt ihn nach kurzer Verzögerung einblendet; der Drache ist ein Scherenschnitt aus Inline-SVG. -->
+  <div id="ladebildschirm" class="ladebildschirm" style="opacity: 0">
+    <div class="ladebildschirm-inhalt">
+      <p class="ladebildschirm-titel">Drachengestüt</p>
+      <div class="ladebildschirm-streifen" role="progressbar" aria-labelledby="ladebildschirm-text" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-valuetext="0 Prozent">
+        <div class="ladebildschirm-spur"></div>
+        <svg class="ladebildschirm-ziel" viewBox="0 0 40 36" width="40" height="36" aria-hidden="true">
+          <path d="M2 35V17L12 8l10 9v18zM8 35v-9h8v9M22 35V21l9-8 7 7v15zM12 8V2h3v4" />
+        </svg>
+        <svg class="ladebildschirm-drache" viewBox="0 -34 200 134" width="144" height="96" aria-hidden="true">
+          <g class="fluegel fern">
+            <path d="M124 48 L140 44 L180 -6 L162 -27 Q158 -11 152 -5 Q149 9 142 14 Q140 30 128 46 Z" />
+          </g>
+          <path class="leib" d="M14 60 C28 52 44 62 62 56 C76 50 92 48 108 50 C118 50 126 44 132 36 C138 28 146 22 156 22 L152 13 L161 20 L165 12 L167 21 L178 25 L192 30 L190 34 L178 34 L186 38 L172 41 C162 41 153 41 147 47 C139 55 128 62 112 64 C96 67 80 66 66 63 C50 64 34 66 16 64 Z M18 62 L2 53 L7 62 L2 71 Z M70 62 L78 74 L91 77 L83 70 L81 63 Z M127 58 L133 68 L142 70 L136 63 Z" />
+          <circle class="auge" cx="169" cy="27" r="1.7" />
+          <g class="fluegel nah">
+            <path d="M104 52 L122 50 L144 -6 L94 -31 Q90 -8 76 -2 Q72 16 58 22 Q74 36 80 52 Z" />
+            <path class="rippe" d="M142 -4 L97 -28 M139 2 L78 -2 M134 14 L61 21 M128 28 L82 49" />
+          </g>
+        </svg>
+      </div>
+      <p id="ladebildschirm-text" class="ladebildschirm-text">Die Bühne wird aufgebaut.</p>
+      <div class="ladebildschirm-fehler" hidden>
+        <p role="alert">Ein Teil des Gestüts ließ sich nicht laden. Prüfe die Verbindung.</p>
+        <button type="button">Erneut versuchen</button>
+      </div>
+    </div>
+  </div>
   <div id="app"></div>
   <noscript>Das Drachengestüt braucht JavaScript.</noscript>
   <script type="module" src="./src/main.ts"></script>

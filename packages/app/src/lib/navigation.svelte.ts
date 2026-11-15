@@ -3,7 +3,7 @@
  */
 import { type Route, type Ziel, istZiel, link, zerlegeHash } from './routen.ts';
 
-export { START_RAUM, link, linkMitAbfrage, zerlegeHash, type Route, type Ziel } from './routen.ts';
+export { START_RAUM, link, raumDerRoute, linkMitAbfrage, zerlegeHash, type Route, type Ziel } from './routen.ts';
 
 /**
  * Leitet Pfad-Aufrufe wie `/minispiele` auf die Hash-Route um (Bequemlichkeit für Entwickler;

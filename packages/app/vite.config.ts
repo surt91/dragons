@@ -5,17 +5,40 @@
  * `base: './'`: relative Pfade, damit der Build ohne Server-Konfiguration auch in
  * einem Unterverzeichnis läuft. Die Navigation arbeitet deshalb mit Hash-Routen (`#/gestuet`).
  * Die Teile der Darstellung (`assets/teile/`, `new URL(…, import.meta.url)`) übernimmt Vite als Assets.
+ *
+ * `dateigroessen`: Bytes jeder ausgelieferten Datei als JSON in index.html – der Ladebalken (src/lib/vorladen/)
+ * gewichtet damit nach Bytes, ohne dass eine Liste von Hand gepflegt wird.
  */
 import { fileURLToPath } from 'node:url';
 import { svelte } from '@sveltejs/vite-plugin-svelte';
-import { defineConfig } from 'vite';
+import { type Plugin, defineConfig } from 'vite';
 
 const pfad = (p: string): string => fileURLToPath(new URL(p, import.meta.url));
+
+function dateigroessen(): Plugin {
+  return {
+    name: 'drachen-dateigroessen',
+    apply: 'build',
+    transformIndexHtml: {
+      order: 'post',
+      handler(html, ctx) {
+        if (!ctx.bundle) return html;
+        const groessen: Record<string, number> = {};
+        for (const d of Object.values(ctx.bundle)) {
+          if (d.fileName.endsWith('.map')) continue;
+          const inhalt = d.type === 'asset' ? d.source : d.code;
+          groessen[d.fileName.split('/').pop()!] = typeof inhalt === 'string' ? Buffer.byteLength(inhalt) : inhalt.byteLength;
+        }
+        return [{ tag: 'script', attrs: { type: 'application/json', id: 'dateigroessen' }, children: JSON.stringify(groessen), injectTo: 'head' }];
+      },
+    },
+  };
+}
 
 export default defineConfig({
   root: pfad('.'),
   base: './',
-  plugins: [svelte()],
+  plugins: [svelte(), dateigroessen()],
   build: {
     outDir: pfad('dist'),
     emptyOutDir: true,

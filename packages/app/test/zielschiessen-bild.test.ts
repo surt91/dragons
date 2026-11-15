@@ -7,6 +7,7 @@ import {
   ZIELBAHN_REIHENFOLGE, type Zielbahn, type Zielschiessaufgabe, type Zielwerte, schiessstand, zielfuehrung, zielscheiben, zielwind,
 } from '@drachen/kern';
 import { schussText } from '../src/minispiele/zielschiessen/texte.ts';
+import { FIGUR_RAHMEN, figurLage, odemStart } from '../src/minispiele/zielschiessen/zeichnen.ts';
 
 const gleich = (w: number): Zielwerte => ({ praezision: w, gelassenheit: w, odemKraft: w, odemReichweite: w, wendigkeit: w, ausdauer: w });
 function aufgabe(bahn: Zielbahn, seed: number, werte: Zielwerte): Zielschiessaufgabe {
@@ -112,5 +113,36 @@ describe('Zielschießen: Bild und Wertung', () => {
     expect(rand.art).toBe('treffer');
     expect(rand.zersprungen).toBe(false);
     expect(rand.grund).toBe('rand');
+  });
+});
+
+describe('Zielschießen: der Drache am Stand', () => {
+  // Befund des Auftraggebers 2026-11-16: „der drache beim zielschießen wirkt horizontal gestaucht“ – die Figur wurde mit
+  // getrennten Maßstäben auf den Rahmen gezogen. Formen der Figur: breit (Drache mit Schwanz), hoch, wie der Rahmen.
+  const FORMEN = [[330.5, 172], [200, 250], [330, 250], [600, 300], [120, 400], [90, 60]] as const;
+
+  it('die Figur behält ihr Seitenverhältnis, passt in den Rahmen und steht unten auf dem Stand', () => {
+    const r = FIGUR_RAHMEN;
+    for (const [breite, hoehe] of FORMEN) {
+      const l = figurLage({ breite, hoehe });
+      const b = breite * l.skala, h = hoehe * l.skala;
+      expect(b / h).toBeCloseTo(breite / hoehe, 9);
+      expect(l.x).toBeGreaterThanOrEqual(r.x);
+      expect(l.x + b).toBeLessThanOrEqual(r.x + r.breite + 1e-9);
+      expect(l.y).toBeGreaterThanOrEqual(r.unten - r.hoehe - 1e-9);
+      expect(l.y + h).toBeCloseTo(r.unten, 9);
+      // eingepasst: eine Seite füllt den Rahmen
+      expect(Math.max(b / r.breite, h / r.hoehe)).toBeCloseTo(1, 9);
+    }
+  });
+
+  it('der Odem setzt dort an, wo das Maul gezeichnet ist (gleiche Abbildung wie die Figur)', () => {
+    for (const [breite, hoehe] of FORMEN) {
+      const l = figurLage({ breite, hoehe });
+      const mund = [breite * 0.8, hoehe * 0.25] as const;
+      const [x, y] = odemStart({ breite, hoehe, mund, zeichne: () => {} });
+      expect(x).toBeCloseTo(l.x + mund[0] * l.skala, 9);
+      expect(y).toBeCloseTo(l.y + mund[1] * l.skala, 9);
+    }
   });
 });

@@ -1,0 +1,65 @@
+# Abenteuer, Schatzsuchen und das Abenteuerbuch
+
+Status: Entwurf · Ideen, noch nicht entschieden, außer wo „entschieden“ steht (Auftraggeber, 2026-11-15) · Baut auf den [Ausflügen](drachenleben.md#ausflüge) auf · Verwandt: [Wildfänge und Expeditionen](arten-und-hybride.md#wildfänge), [Wettbewerbe](wettbewerbe.md) (Minispiele, Coach), [Hort](drachenleben.md#hort)
+
+## Grundidee
+
+Ausflüge sind heute ein besonderer Tag mit einer kurzen Szene. Abenteuer und Schatzsuchen machen daraus etwas, das über mehrere Ausflüge trägt: Man hört ein Gerücht, kommt mit der richtigen Ausrüstung wieder, findet ein Kartenstück und am Ende den Schatz. Das Abenteuerbuch hält fest, was man erlebt hat und was noch zu entdecken ist. Die Zucht zählt auch hier: Wesen und Werte des Drachen entscheiden, was gelingt.
+
+## Entschieden
+
+- **Abenteuer und Schatzsuchen** kommen als mehrteilige Ausflüge, nach der Disziplin Kampf.
+- **Abenteuerbuch** als viertes Buch im Buchfenster: je Ausflugsziel eine Seite mit Einträgen in drei Zuständen – *erlebt*, *als Gerücht bekannt*, *abgeschlossen*. Unbekanntes ist unsichtbar.
+- **Gegenstände sind Schlüssel.** Laterne, Seil, Proviant, Sattel und Ähnliches schalten Szenen oder Wahlmöglichkeiten frei. Gegenstände, die Wettbewerbswerte erhöhen, wird es nicht geben.
+- **Scheitern ist nie endgültig.** Ein Abenteuer kann misslingen, man kann es aber wieder versuchen.
+- **Verletzungen** entscheiden sich mit dem Kampf: Führt der Kampf Verletzungen ein, nutzen Abenteuer dasselbe System.
+- **Die Jagd ist zurückgestellt.**
+- **Zeitplan:** Die Vorbereitung im Kern ist gemacht (siehe unten). Das Abenteuerbuch und **eine** Schatzsuche als Probe kommen nach dem Kampf in Phase 5. Alles Weitere kommt nach 1.0 ([Roadmap](../roadmap.md)).
+- **Minispiele:**
+  - **Expeditionen haben kein Minispiel**, weil der Spieler nicht dabei ist. Stattdessen plant er vor dem Aufbruch (Region, Dauer, Budget, Leiter), und unterwegs kommt ein „Brief von unterwegs“ mit einer Entscheidung über das Briefsystem.
+  - **Proben, sparsam:** Abenteuer und Schatzsuchen bekommen kurze Fassungen der vorhandenen Minispiele mit eigener Kulisse – eine Schlucht durchfliegen (Rennen), ein Hindernis wegbrennen (Zielschießen), später einen Wächter vertreiben (Kampf). Höchstens eine Probe je Abenteuer; die meisten Szenen bleiben Text. Jede Probe lässt sich abwählen: „Der Drache schafft es allein“, dann entscheiden seine Werte wie beim Coach.
+  - **„Karte lesen“** ist das einzige neue Minispiel: Am Ziel der Schatzsuche wählt der Spieler auf einer gezeichneten Karte den Grabungsort, ohne Zeitdruck. Mehr Kartenstücke und Hinweise machen die Stelle eindeutiger. Falsch gegraben heißt gescheitert, aber wiederholbar. Eine einfache Fassung kommt mit der Probe-Schatzsuche.
+
+## Eine Form statt drei Systeme
+
+Alles bleibt ein Ausflug: ein besonderer Tag, ein Drache, ein Ziel, eine Szene mit Wahl. Was neu ist, steckt in den Daten der Szenen (Voraussetzungen, Abschluss), nicht in eigenen Systemen.
+
+- **Schatzsuche:** eine Kette über mehrere Ausflüge – Gerücht → Kartenstück → Ort → Fund. Jede Stufe ist eine Szene, deren Voraussetzung die vorige ist. Der Fund kommt in den [Hort](drachenleben.md#hort) des Drachen oder ins Trophäenzimmer; im Buch steht die Schatzsuche dann als *abgeschlossen*.
+- **Abenteuer:** eine längere Szene mit drei bis fünf Entscheidungen. Wesen und Werte des Drachen bestimmen, was gelingt: Ein mutiger Drache wagt sich in die Höhle, ein kluger findet den zweiten Ausgang. So zählt die Zucht auch abseits der Wettbewerbe.
+- **Expedition** (schon im Konzept, [Wildfänge](arten-und-hybride.md#wildfänge)): Der Drache bleibt zu Hause, ein Expeditionsleiter zieht los und bringt Wildfänge mit. Gerüchte aus Expeditionen können Abenteuer freischalten.
+
+## Gerüchte
+
+Gerüchte machen ein Ziel neugierig, bevor man dort etwas erlebt hat. Sie kommen aus Briefen, vom Händlerhof, von Haltern, aus Expeditionen und aus anderen Szenen. Ein Gerücht steht im Buch als Eintrag, bis man ihm nachgegangen ist.
+
+## Belohnungen
+
+Funde für den Hort, Kartenstücke, selten ein Wildei, Bindungsmomente, eine Eigenheit oder ein Beiname für den Drachen („Kupferhorn, der Höhlenfinder“). Keine Leistungsboni: Was ein Drache im Wettbewerb kann, kommt aus Zucht, Training und Erfahrung.
+
+## Abenteuerbuch
+
+- **Seiten je Ziel statt eines gezeichneten Baums.** Ein Baum zeigt, wo Lücken sind, und verrät damit, wie viel es noch gibt.
+- Statt leerer Felder steht auf einer Seite „Hier gibt es noch mehr zu entdecken“, solange am Ziel noch etwas offen ist.
+- Bei bekannten Einträgen steht, welcher Gegenstand gebraucht wird („Ohne Laterne kommt ihr nicht in die Höhle“).
+- Jeder Eintrag nennt das erste Mal: wann und mit welchem Drachen.
+
+## Vertrautheit je Ziel (Idee, offen)
+
+Wer oft an einem Ziel war, bekommt dort seltenere Szenen und bessere Funde. Die Vertrautheit lässt sich aus den erlebten Szenen eines Ziels ableiten und braucht keinen eigenen Wert im Spielstand.
+
+## Was der Kern schon kann
+
+Vorbereitet, damit später keine Migration nur dafür nötig wird (Spielstand-Version 6, Code in `packages/kern/src/spiel/ausflug.ts` und `daten/ausfluege.ts`):
+
+- **Erlebte Szenen dauerhaft:** `stand.ausfluege.erlebt` (`Ausflugsstand`) hält je Szenen-ID eine `ErlebteSzene` mit `anzahl`, `ersteWoche`, `ersterDrache`, den schon getroffenen Wahlen (`gewaehlt`) und, falls eine Wahl sie abgeschlossen hat, `abgeschlossen` (Woche). Das reicht für die drei Zustände des Buchs, das erste Mal je Eintrag und die Vertrautheit. Der Eintrag wächst nur mit dem Szenenkatalog, nicht mit der Spielzeit. Ältere Stände bekommen ihn aus den Lebensbüchern (ohne die getroffene Wahl).
+- **Gerüchte und Gegenstände:** `stand.ausfluege.geruechte` und `stand.ausfluege.gegenstaende` (`GeruechtId`, `GegenstandId`), heute leer. Es gibt noch keinen Katalog; mit ihm werden die IDs zu Aufzählungen.
+- **Voraussetzungen als Daten:** `AusflugSzeneDef.voraussetzungen` und `AusflugWahlDef.voraussetzungen` (`AusflugVoraussetzung`: Szene erlebt, Szene abgeschlossen, Gerücht bekannt, Gegenstand vorhanden). Eine Wahl mit `ergebnis.schliesstAb` schließt die Szene ab; sie kommt danach nicht wieder. Die Szenenauswahl nimmt nur mögliche Szenen; eine Wahl ohne erfüllte Voraussetzungen steht in der Szene als `moeglich: false` und lässt sich nicht wählen. Die heutigen Szenen haben keine Voraussetzungen.
+
+Bewusst noch nicht gebaut: Kataloge der Gerüchte und Gegenstände, Wege, sie zu bekommen, eine Verneinung („Szene noch nicht erlebt“), Gegenstände je Drache (heute gehören sie dem Gestüt), Szenen mit mehr als zwei Wahlmöglichkeiten oder mehreren Entscheidungen hintereinander, Scheitern als eigenes Ergebnis und die Anzeige unmöglicher Wahlen in der App. Das kommt mit der Probe-Schatzsuche.
+
+## Offene Fragen
+
+- **Verletzungen:** kommen sie mit dem Kampf, und wie wirken sie dann auf Abenteuer?
+- **Jagd:** zurückgestellt.
+- **Gegenstände:** Wo werden sie gekauft oder gefunden (Händlerhof, Stadtmarkt, Szenen)? Gehören sie dem Gestüt oder einem Drachen (Sattel)?
+- **Vertrautheit je Ziel:** ob, und wie stark sie Szenen und Funde verschiebt.

@@ -12,6 +12,7 @@ Einstiegspunkt für alle Konzept- und Designdokumente.
 | | [attribute.md](systeme/attribute.md) | Eigenschaften, Potenzial vs. Ausprägung, Bezug zu Wettbewerben | Entwurf |
 | | [aufzucht.md](systeme/aufzucht.md) | Brut, Auswahl am Ei, Kinderstube, Lebensphasen, Futter, Training, Pflege | Entwurf (ADR 0012) |
 | | [drachenleben.md](systeme/drachenleben.md) | Persönlichkeit, Bindung, Zuwendung je Jahreszeit, Laufbahn, Hort, Ausflüge, Halter und Zuchtbuch, Abschied | Entwurf (ADR 0007, 0012, 0013) |
+| | [abenteuer.md](systeme/abenteuer.md) | Abenteuer, Schatzsuchen und Abenteuerbuch: eine Form aus Ausflügen, Gerüchte, Gegenstände als Schlüssel, Proben, „Karte lesen“ | Entwurf |
 | | [spielstart.md](systeme/spielstart.md) | Gründungsurkunde, Schwierigkeitsgrade, Gründerpaar mit Lehrgen, Startdrachen, Gründerwerkstatt mit Punktesystem | Entwurf |
 | | [kuenstler.md](systeme/kuenstler.md) | Optionaler Künstler: Porträts, veredelte Ansichten, Umdekorieren per eigenem ComfyUI-Server | Entwurf (ADR 0010) |
 | | [wettbewerbe.md](systeme/wettbewerbe.md) | Disziplinen, Leistungskorridor, Idealstandard, Liga-Leiter, Festtage, selbst geführter Start, Coaches | Entwurf (ADR 0002, 0011, 0013, 0014) |

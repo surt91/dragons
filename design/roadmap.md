@@ -107,6 +107,8 @@ Der verbindliche Mindestumfang eines vollständigen Spiels. Alles andere kommt e
   - Vorarbeit im Code ([Code-Review](reviews/2026-11-14-code-review.md#was-vor-einem-bestimmten-feature-getan-werden-sollte), F1–F3, F12): F1 und F2 erledigt (Disziplin als Tabelle, `wettbewerb.ts` geteilt, Erfahrung je Disziplin beim Laden aufgefüllt); vor dem Kampf den Zwischenstand eines Starts entwerfen; vor dem dritten Minispiel Editor, Entwicklerseite und Minispiele nachladen
   - Vor Jugend- und Veteranenklassen (F7): Schauklasse als strukturiertes Feld, Titel strukturiert speichern
 - Drachenleben: vollständiger Katalog der Eigenheiten, Hort, Ausflüge mit Bildern (sobald die Text-Szenen im Spieltest tragen), Gesundheit, Ruhestand, Abschied und Ahnengalerie
+- **Abenteuer** ([Entwurf](systeme/abenteuer.md)), nach dem Kampf: das Abenteuerbuch als viertes Buch im Buchfenster und **eine** Schatzsuche als Probe, mit einer einfachen Fassung von „Karte lesen“
+  - Stand 2026-11-15: Kern vorbereitet – erlebte Szenen dauerhaft (`stand.ausfluege`), Voraussetzungen und Abschluss an Szenen und Wahlen als Daten, Spielstand-Version 6; Ausflüge geben auch Erfahrung im Zielschießen
 - Rivalen mit Gesichtern (4–6 Züchter mit Aushängeschild-Drachen; ihre Linien „driften“ über Tabellenwerte)
   - Vorarbeit im Code ([Code-Review](reviews/2026-11-14-code-review.md#was-vor-einem-bestimmten-feature-getan-werden-sollte), F14): Archivform für Tiere außerhalb des Gestüts, Größe des Spielstands je Jahr in der Langzeit-Probe mitmessen
 - Vermittlung mit Interessenten über die Halter des Langzeit-Slice hinaus; Expeditionen als Händler für Wildfänge
@@ -140,6 +142,7 @@ Der verbindliche Mindestumfang eines vollständigen Spiels. Alles andere kommt e
 
 - weitere Arten (Frost-, Himmels-, Gezeitendrache), Rituale für Fernhybride
 - Futterproduktion, Habitate als eigene Ausbaustufe, Auktionen, Atavismen
-- Ausrüstung (Geschirr, Schauschmuck) sichtbar am Drachen
+- Ausrüstung (Geschirr, Schauschmuck) sichtbar am Drachen; Ausflugsgegenstände (Laterne, Seil, Sattel …) wirken nur als Schlüssel für Szenen und Wahlen, nie als Leistungsbonus ([Abenteuer](systeme/abenteuer.md))
+- Abenteuer und Schatzsuchen in der Breite, Proben in Abenteuern, Expeditionen mit Planung und „Brief von unterwegs“ ([Abenteuer](systeme/abenteuer.md))
 - weitere Aufträge an den Künstler (Siegerbild, Familienbild, Rassetafel, Postkarten, Drachenkurier …)
 - Szenario-Modus, New Game+ und weitere Ideen aus dem [Ideen-Pool](ideen-pool.md)

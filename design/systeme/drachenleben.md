@@ -130,6 +130,7 @@ Dazu kommen **drei besondere Tage** je Jahreszeit, die der Spieler einzeln einse
   - selten: Begegnung mit Wilddrachen oder ein Wildei
   - kleines Verletzungsrisiko
 - Ausflüge ergänzen die **Expeditionen** (Wildfänge über einen Expeditionsleiter bzw. Händler, [Arten und Hybride](arten-und-hybride.md#wildfänge)), ersetzen sie aber nicht.
+- Aus Ausflügen werden später **Abenteuer und Schatzsuchen** über mehrere Ausflüge, festgehalten im **Abenteuerbuch** ([Abenteuer](abenteuer.md)).
 
 ## Gesundheit
 

@@ -143,15 +143,24 @@ Alle Befunde mit Einordnung, Abnahmekriterien und Konzepten: [Spieltest-Befunde]
 | Zielschießen in der Langzeit-Probe: Geld und Ruf kaum verschoben, die Dorf-Siegquote der Jahre 1–2 2–4 Punkte höher (zwei Profile bei 45 %, Ziel 30–40 %). Der simulierte Spieler startet selten im Zielschießen, das Lindwurm-Gestüt in 24 Läufen einmal | Langzeit-Probe 2026-11-15 ([balancing.md](balancing.md#zielschießen-im-kern-2026-11-15)) | beobachten | im Spieltest mit Minispiel prüfen, ob das Zielschießen gewählt wird; Stellschraube `NPC_FELD[liga].zielschiessen` |
 | **Annahme zur Bestätigung:** Keine Eigenheit wirkt eigens im Zielschießen (wie Angeber und Draufgänger) | ADR 0018 | offen | mit dem vollständigen Katalog der Eigenheiten eine passende ergänzen (`DISZIPLIN.zielschiessen.eigenheit`) |
 | **Annahme zur Bestätigung:** Familie Moosgrund hat jetzt die Vorliebe Zielschießen (vorher keine) | ADR 0018 | beobachten | – |
-| Kein Versionssprung für die dritte Disziplin: Die Erfahrung im Zielschießen füllt das Laden auf (`ergaenzeAufzaehlungen`). Ein älteres Spiel kann einen neuen Stand nicht lesen (seine Prüfung der Veranstaltungs-IDs kennt `-zielschiessen` nicht) | ADR 0018, Code-Review F2 | beobachten | bei der nächsten echten Formänderung ohnehin Version 6 |
+| Kein Versionssprung für die dritte Disziplin: Die Erfahrung im Zielschießen füllt das Laden auf (`ergaenzeAufzaehlungen`). Ein älteres Spiel kann einen neuen Stand nicht lesen (seine Prüfung der Veranstaltungs-IDs kennt `-zielschiessen` nicht) | ADR 0018, Code-Review F2 | erledigt 2026-11-15 | Version 6 kam mit den erlebten Ausflugsszenen; ein älteres Spiel lehnt einen neuen Stand jetzt sauber ab („neuer als dieses Spiel“) |
 | `stand.gebaeude` ist ein `Record<GebaeudeId, …>` und wächst mit den Gebäuden; das Laden füllt es nicht auf | Code-Review F2 | offen | mit dem nächsten Gebäude in `ergaenzeAufzaehlungen` aufnehmen (Anfangsstufe festlegen) |
 | Der Marktwert rechnet den Erfahrungsbonus jetzt als Mittel über drei Disziplinen; ein reiner Spezialist bringt etwas weniger als vorher | Zielschießen im Kern | beobachten | – |
-| Ausflüge geben Erfahrung nur in Schau und Rennen | Zielschießen im Kern | offen | eine Ausflugsszene mit Erfahrung im Zielschießen (z. B. Krähen verscheuchen) |
+| Ausflüge geben Erfahrung nur in Schau und Rennen | Zielschießen im Kern | erledigt 2026-11-15 | drei Wahlen geben etwas Erfahrung im Zielschießen (Ebbe, Bergsee, Wolkenkamm-Horst) |
 | Ranglisten von vor dem Feld `gast` kennen keine Gastgestüte mehr (kein Info-Zeichen) | Feld `gast` | beobachten | – |
 | Kern-Regel 5 ist unscharf: „jede Änderung der gespeicherten Form erhöht die Version“ gegen „Felder, die mit einer Aufzählung wachsen, werden beim Laden aufgefüllt“. Neue Aufzählungswerte (`…-zielschiessen`) und optionale Felder mit festgelegter Bedeutung beim Fehlen (`Platzierung.gast`) kamen ohne Versionssprung | Wartbarkeitsprüfung 2026-11-15 | erledigt 2026-11-15 | Vom Auftraggeber so entschieden und in `packages/kern/CLAUDE.md` übernommen: „Neue Aufzählungswerte und optionale Felder, deren Fehlen eine festgelegte Bedeutung hat, brauchen keinen Versionssprung; alles andere schon.“ |
 | Der Startplan „Schießtraining“ steht nur in neuen Spielen; ältere Stände haben ihn nicht (der Spieler kann ihn selbst anlegen) | Wartbarkeitsprüfung 2026-11-15 | beobachten | Startpläne je Disziplin beim Laden ergänzen, falls es im Spieltest fehlt |
 | Strecke und Zielbahn rotieren mit derselben Formel; bei je drei Werten läuft der Sprint immer mit den Scheiben | Wartbarkeitsprüfung 2026-11-15 | beobachten | Versatz in der Formel, wenn die feste Paarung auffällt |
 | **App fehlt:** drittes Plakat am Anschlagbrett (`plakate` kennt nur Schau und Rennen), Minispiel (das Minispielfenster startet bei einem Zielschießen das Rennen, `rennart` wirft), Zielschieß-Techniken im Technikfenster, Pokal- und Aushangbild (fallen auf die Schau zurück), Piktogramm in Jahreswertung, Erfahrung im Steckbrief, Coach-Texte in `fenster/hilfen.ts`, Info-Begriffe | Zielschießen im Kern | offen | App-Paket Zielschießen |
+
+### Aus der Vorbereitung der Abenteuer im Kern (2026-11-15)
+
+| Punkt | Quelle | Status | Idee |
+|---|---|---|---|
+| Gerüchte und Gegenstände sind vorbereitet (`stand.ausfluege.geruechte`, `.gegenstaende`), aber ohne Katalog: `GeruechtId` und `GegenstandId` sind noch `string` | [Abenteuer](systeme/abenteuer.md#was-der-kern-schon-kann) | offen | mit der Probe-Schatzsuche zu Aufzählungen machen; ein Test prüft dann die IDs in Voraussetzungen |
+| Wahlen mit unerfüllten Voraussetzungen (`AusflugSzene.wahl[].moeglich`) zeigt die App noch nicht eigens an; heute hat keine Szene Voraussetzungen | Abenteuer, Kern | offen | mit der Probe-Schatzsuche entscheiden: ausgegraut mit Hinweis oder verborgen |
+| Szenen, die vor Version 6 erlebt wurden, haben keine bekannte Wahl (`ErlebteSzene.gewaehlt` leer) | Migration `vonVersion5` | beobachten | – |
+| `ErlebteSzene.ersterDrache` ist eine Drachen-ID; das Buch braucht später den Namen | Abenteuer, Kern | beobachten | bei der Archivform für Tiere außerhalb des Gestüts (Code-Review F14) Name und ID erhalten |
 
 ## Räume und Optik
 
@@ -286,6 +295,7 @@ Alle Befunde mit Einordnung, Abnahmekriterien und Konzepten: [Spieltest-Befunde]
 
 | Punkt | Quelle | Commit |
 |---|---|---|
+| Vorbereitung der Abenteuer im Kern: erlebte Ausflugsszenen dauerhaft, Voraussetzungen und Abschluss an Szenen, Spielstand-Version 6; Erfahrung im Zielschießen aus Ausflügen | Auftraggeber 2026-11-15 ([Abenteuer](systeme/abenteuer.md)) | `973a962`, `be7e932` |
 | Kiefergelenk nachgebessert: Funkendrache ohne harte Falte (Hinterkante schräg zu den Wangenstacheln), Himmelsdrache mit nur einem Barthaar (Kiefer aus eigenem, retuschiertem Bild) und ohne rote Sprenkel am Kinn; Maulinneres beider Köpfe mit lesbarer Zunge und Rachen | Abnahme Kiefergelenk 2026-11-15 | `6b8ac83`, `f697d78`, `9b8c748` |
 | Kiefergelenk für alle fünf Kopfformen: Kopf in Oberkopf, Unterkiefer und Kehle geteilt, Maulinneres per Inpainting (mit Zähnen und zahnlos), Kiefer als Glied der Gliederfigur; Fressen mit offenem Maul, Gähnen, Feuerspucken mit Flamme; Boxtür „fressen“ mit offenem Maul; Werkzeuge aus dem Spike nach `werkzeuge/teile/` (F6, Teil Kiefer) | Auftraggeber 2026-11-14, entschieden 2026-11-15 ([Spike](../prototypen/spikes/kiefergelenk/README.md)) | `52f760d`, `7b10f23`, `b27f0c4`, `bfd7a38`, `d49f03c`, `4e7692d`, `a14316d`, `f62cc53`, `10bb2f4` |
 | Testmodus und Halt eines Minispiels (`test=gut&halt=4`) wirkten nur hinter dem Hash; die Aufnahme `37-minispiel` zeigte deshalb seit jeher den Startbildschirm | Bodenrennen in der App | `9c76775` |

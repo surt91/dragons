@@ -1,6 +1,6 @@
 /**
  * Kulisse und Benennung des Zielschießens je Zielbahn (ADR 0018) – rein, ohne DOM. Die Mechanik ist dieselbe
- * (`logik.ts`, Zeit und Wertung je Bahn in `BAHN_REGEL`); hier steht, was der Spieler sieht und liest. Eine neue
+ * (`schiessstand` im Kern, Zeit und Wertung je Bahn in `BAHN_REGEL`); hier steht, was der Spieler sieht und liest. Eine neue
  * Zielbahn meldet hier einen Typfehler.
  */
 import type { Zielbahn } from '@drachen/kern';

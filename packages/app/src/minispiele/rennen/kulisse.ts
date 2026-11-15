@@ -1,6 +1,6 @@
 /**
  * Kulisse und Benennung des Rennens je Rennklasse (ADR 0017) – rein, ohne DOM. Die Spielmechanik ist dieselbe
- * (`logik.ts`); nur was der Spieler sieht und liest, wechselt: Flugrennen am Himmel, Bodenrennen über den Felspfad.
+ * (`rennlauf` im Kern); nur was der Spieler sieht und liest, wechselt: Flugrennen am Himmel, Bodenrennen über den Felspfad.
  * Eine neue Rennklasse meldet hier einen Typfehler.
  */
 import type { Rennklasse } from '@drachen/kern';

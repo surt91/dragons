@@ -1,6 +1,5 @@
 /** Texte des Zielschießens (rein): Wind und Führung des Drachen in Worten, Rückmeldung zu jedem Schuss. */
-import { ZIELSCHIESSEN, type Zielbahn, type Zielfuehrung, type Zielwind } from '@drachen/kern';
-import { RINGE, type Schuss, type Stand, ring, wertungVon } from './logik.ts';
+import { ZIELSCHIESSEN, type Zielbahn, type Zielfuehrung, type Zielwind, schiessstand } from '@drachen/kern';
 
 /** Wind in Worten: „still“, „leicht von links“ … „stürmisch von rechts“. */
 export function windText(w: Zielwind): string {
@@ -36,8 +35,8 @@ function lage(dx: number, dy: number): string {
 }
 
 /** Rückmeldung zu einem Schuss: kurzer Ausgang fürs Banner und ein Satz, warum (`null` bei einem sauberen Treffer). */
-export function schussText(st: Stand, s: Schuss): { titel: string; grund: string | null } {
-  const wertung = wertungVon(st.aufgabe.bahn);
+export function schussText(st: schiessstand.Stand, s: schiessstand.Schuss): { titel: string; grund: string | null } {
+  const wertung = schiessstand.wertungVon(st.aufgabe.bahn);
   const l = st.lagen[s.ziel]!;
   const dx = s.x - l.x, dy = s.y - l.y;
   let titel: string;
@@ -50,8 +49,8 @@ export function schussText(st: Stand, s: Schuss): { titel: string; grund: string
     case 'treffer':
       switch (wertung) {
         case 'ringe': {
-          const r = ring(s.abstand);
-          titel = r === RINGE ? 'Mitte!' : `Ring ${r}`;
+          const r = schiessstand.ring(s.abstand);
+          titel = r === schiessstand.RINGE ? 'Mitte!' : `Ring ${r}`;
           break;
         }
         case 'krug':
@@ -87,7 +86,7 @@ export function schussText(st: Stand, s: Schuss): { titel: string; grund: string
 }
 
 /** Zeichen eines Schusses auf dem Schussbrett: seine Punkte (Ring, zersprungener Krug, Krug mit Sprung). */
-export function brettZeichen(s: Pick<Schuss, 'wert'>): string {
+export function brettZeichen(s: Pick<schiessstand.Schuss, 'wert'>): string {
   return String(s.wert);
 }
 

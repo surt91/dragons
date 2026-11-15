@@ -16,6 +16,7 @@
   import Seitenkopf from '../lib/komponenten/Seitenkopf.svelte';
   import Piktogramm from '../lib/komponenten/Piktogramm.svelte';
   import Ringvorfuehrung from '../minispiele/Ringvorfuehrung.svelte';
+  import { RENN_EIGENSCHAFTEN } from '../minispiele/rennen/logik.ts';
   import Rennen from '../minispiele/Rennen.svelte';
   import { spiel as spielstand } from '../lib/spiel.svelte.ts';
   import { attributName } from '../lib/texte.ts';
@@ -34,12 +35,12 @@
     { id: 'rennen', name: 'Flugrennen' },
     { id: 'bodenrennen', name: 'Bodenrennen' },
   ];
+  const RENNKLASSE_VON: Record<Exclude<Spiel, 'schau'>, Rennklasse> = { rennen: 'flug', bodenrennen: 'boden' };
   const REGLER: Record<Spiel, AttributId[]> = {
     schau: ['gelassenheit', 'mut'],
-    rennen: ['geschwindigkeit', 'wendigkeit', 'ausdauer'],
-    bodenrennen: ['geschwindigkeit', 'staerke', 'wendigkeit', 'ausdauer', 'panzerung'],
+    rennen: [...RENN_EIGENSCHAFTEN[RENNKLASSE_VON.rennen]],
+    bodenrennen: [...RENN_EIGENSCHAFTEN[RENNKLASSE_VON.bodenrennen]],
   };
-  const RENNKLASSE_VON: Record<Exclude<Spiel, 'schau'>, Rennklasse> = { rennen: 'flug', bodenrennen: 'boden' };
 
   interface Auswahl {
     id: string;

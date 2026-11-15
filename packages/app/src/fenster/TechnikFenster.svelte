@@ -13,6 +13,7 @@
   import Info from '../lib/komponenten/Info.svelte';
   import Piktogramm from '../lib/komponenten/Piktogramm.svelte';
   import { spiel } from '../lib/spiel.svelte.ts';
+  import { RENN_KULISSE } from '../minispiele/rennen/kulisse.ts';
   import { oberflaeche } from '../lib/oberflaeche.svelte.ts';
   import { kurzname } from '../raeume/hilfen.ts';
 
@@ -27,14 +28,22 @@
   const liste = $derived(d ? technikInfo(s, drachenId) : []);
   const tage = $derived(besondereTage(s));
   const aktiv = $derived(liste.filter((t) => t.aktiv).length);
-  /** Gruppen: je Rennklasse die Renntechniken (Flug, Boden), dann die Schau. Gesperrte zeigen den Grund des Kerns. */
-  const gruppen = $derived([
-    ...RENNKLASSE_REIHENFOLGE.map((k) => ({
-      schluessel: k, titel: RENNKLASSEN[k].name, zeichen: 'wind' as const,
-      techniken: liste.filter((t) => t.disziplin === 'rennen' && TECHNIKEN[t.id]?.anwendung.rennklasse === k),
-    })),
-    { schluessel: 'schau', titel: DISZIPLIN_NAMEN.schau, zeichen: 'pokal' as const, techniken: liste.filter((t) => t.disziplin === 'schau') },
-  ]);
+  /**
+   * Gruppen: je Rennklasse die Renntechniken (Flug, Boden), dann die Schau; Techniken ohne Rennklasse unter ihrer
+   * Disziplin, damit keine verloren geht. Gesperrte zeigen den Grund des Kerns (`pruefeTechnik`).
+   */
+  const gruppen = $derived.by(() => {
+    const klasse = (t: TechnikInfo) => TECHNIKEN[t.id]?.anwendung.rennklasse;
+    const jeKlasse = RENNKLASSE_REIHENFOLGE.map((k) => ({
+      schluessel: k as string, titel: RENNKLASSEN[k].name, zeichen: 'wind' as const, info: RENN_KULISSE[k].technikInfo,
+      techniken: liste.filter((t) => t.disziplin === 'rennen' && klasse(t) === k),
+    }));
+    const jeDisziplin = (['rennen', 'schau'] as const).map((dz) => ({
+      schluessel: dz as string, titel: DISZIPLIN_NAMEN[dz], zeichen: dz === 'rennen' ? ('wind' as const) : ('pokal' as const), info: null,
+      techniken: liste.filter((t) => t.disziplin === dz && (dz !== 'rennen' || klasse(t) === undefined)),
+    }));
+    return [...jeKlasse, ...jeDisziplin].filter((g) => g.techniken.length > 0);
+  });
   let vergessenFragen = $state<string | null>(null);
 
   function ueben(t: TechnikInfo): void {
@@ -53,7 +62,7 @@
     <div class="zwei-spalten">
       {#each gruppen as g (g.schluessel)}
         <section data-techniken={g.schluessel}>
-          <h3><Piktogramm name={g.zeichen} /> {g.titel}{#if g.schluessel === 'boden'}<Info von="bodentechnik" />{/if}</h3>
+          <h3><Piktogramm name={g.zeichen} /> {g.titel}{#if g.info}<Info von={g.info} />{/if}</h3>
           <div class="liste-schlicht">
             {#each g.techniken as t (t.id)}
               <article class="technik" class:gelernt={t.gelernt}>

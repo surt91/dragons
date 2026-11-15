@@ -23,7 +23,7 @@
  * - „ideal“ (Referenzpilot mit guter Taktik) → p = 1
  * Ein langsamer Drache kann so p = 1 erreichen; schneller als sein Korridor wird er nicht.
  */
-import { type Rennklasse, type Zufall, erzeugeZufall } from '@drachen/kern';
+import { type AttributId, type Rennklasse, type Zufall, erzeugeZufall } from '@drachen/kern';
 import { type Leistungswerte, type Testmodus, auf01, wert } from '../typen.ts';
 
 // ------------------------------------------------------------------ Stellschrauben
@@ -93,7 +93,13 @@ const ANTRIEB: Readonly<Record<Rennklasse, (werte: Leistungswerte) => { tempo: n
   }),
 };
 
-export function fahrwerteAus(werte: Leistungswerte, rennklasse: Rennklasse = 'flug'): Fahrwerte {
+/** Die Werte, die je Rennklasse das Fahrverhalten tragen (Anleitung des Minispiels, Regler der Entwicklerseite). */
+export const RENN_EIGENSCHAFTEN: Readonly<Record<Rennklasse, readonly AttributId[]>> = {
+  flug: ['geschwindigkeit', 'wendigkeit', 'ausdauer'],
+  boden: ['geschwindigkeit', 'staerke', 'wendigkeit', 'ausdauer', 'panzerung'],
+};
+
+export function fahrwerteAus(werte: Leistungswerte, rennklasse: Rennklasse): Fahrwerte {
   const { tempo: g, ausdauer: a, auftrieb } = ANTRIEB[rennklasse](werte);
   const w = wert(werte, 'wendigkeit');
   const reise = 240 + 1.6 * g;

@@ -501,12 +501,14 @@ for (const [name, adresse, groesse = [1600, 900], optionen = {}] of FENSTER) {
     if (optionen.waehle) {
       // eine Auswahl setzen, als hätte der Spieler sie getroffen (z. B. den Drachen am Plakat)
       const [sel, wert] = optionen.waehle;
-      await b.auswerten(`(() => { const e = document.querySelector(${JSON.stringify(sel)}); if (e) { e.value = ${JSON.stringify(wert)}; e.dispatchEvent(new Event('change', { bubbles: true })); } })()`);
+      const ok = await b.auswerten(`(() => { const e = document.querySelector(${JSON.stringify(sel)}); if (!e || ![...e.options].some((o) => o.value === ${JSON.stringify(wert)})) return false; e.value = ${JSON.stringify(wert)}; e.dispatchEvent(new Event('change', { bubbles: true })); return true; })()`);
+      if (!ok) throw new Error(`${name}: Auswahl ${sel} = ${wert} nicht gefunden (Vorführstand geändert?)`);
       await warte(300);
     }
     if (optionen.zeige) {
       // eine Stelle weiter unten im Fenster in den Blick rollen (z. B. eine Zeile mit Info-Zeichen)
-      await b.auswerten(`document.querySelector(${JSON.stringify(optionen.zeige)})?.scrollIntoView({ block: 'center' })`);
+      const da = await b.auswerten(`(() => { const e = document.querySelector(${JSON.stringify(optionen.zeige)}); e?.scrollIntoView({ block: 'center' }); return !!e; })()`);
+      if (!da) throw new Error(`${name}: ${optionen.zeige} nicht gefunden (Vorführstand geändert?)`);
       await warte(300);
     }
     if (optionen.fokus) {

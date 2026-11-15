@@ -4,7 +4,8 @@
  * Knöpfe kurz und keine erklärenden Absätze in den Fenstern.
  */
 import { describe, expect, it } from 'vitest';
-import { KATALOG, THEMEN, handbuch, istInfoSchluessel } from '../src/lib/katalog.ts';
+import { GEN_KATALOG } from '@drachen/kern';
+import { KATALOG, THEMEN, ZWISCHENFORM_INFO, handbuch, istInfoSchluessel } from '../src/lib/katalog.ts';
 
 /** Alle Svelte-Dateien unter `src` mit ihrem Quelltext (Pfad relativ zu `src`). */
 const QUELLEN: Readonly<Record<string, string>> = Object.fromEntries(
@@ -159,5 +160,11 @@ describe('Texte der Oberfläche', () => {
       }
     }
     expect(verstoesse).toEqual([]);
+  });
+});
+
+describe('Katalog: Zwischenformen der Gene', () => {
+  it('jedes Gen mit eigenem Namen für Mischerbige (Stummelflügel) hat eine Erklärung', () => {
+    for (const l of GEN_KATALOG.loci.filter((x) => x.mischerbigName)) expect(ZWISCHENFORM_INFO[l.id], l.id).toBeDefined();
   });
 });

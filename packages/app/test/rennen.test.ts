@@ -33,7 +33,7 @@ const DRACHEN: Record<string, Leistungswerte> = {
 };
 
 function lauf(werte: Leistungswerte, art: PilotArt, seed = 1) {
-  const fw = fahrwerteAus(werte);
+  const fw = fahrwerteAus(werte, 'flug');
   const s = erzeugeStrecke(seed, fw);
   const ref = referenzzeiten(s, fw);
   const z = simuliere(s, fw, erzeugePilot(art, s, fw, seed));
@@ -42,8 +42,8 @@ function lauf(werte: Leistungswerte, art: PilotArt, seed = 1) {
 
 describe('Rennen: Fahrwerte und Strecke', () => {
   it('Attribute bestimmen das Fahrverhalten (monoton)', () => {
-    const a = fahrwerteAus({ geschwindigkeit: 20, wendigkeit: 20, ausdauer: 20 });
-    const b = fahrwerteAus({ geschwindigkeit: 80, wendigkeit: 80, ausdauer: 80 });
+    const a = fahrwerteAus({ geschwindigkeit: 20, wendigkeit: 20, ausdauer: 20 }, 'flug');
+    const b = fahrwerteAus({ geschwindigkeit: 80, wendigkeit: 80, ausdauer: 80 }, 'flug');
     expect(b.reise).toBeGreaterThan(a.reise);
     expect(b.sprint).toBeGreaterThan(a.sprint);
     expect(b.steig).toBeGreaterThan(a.steig);
@@ -53,7 +53,7 @@ describe('Rennen: Fahrwerte und Strecke', () => {
   });
 
   it('Strecke ist deterministisch und passt zum Drachen', () => {
-    const fw = fahrwerteAus({});
+    const fw = fahrwerteAus({}, 'flug');
     expect(erzeugeStrecke(3, fw)).toEqual(erzeugeStrecke(3, fw));
     expect(erzeugeStrecke(3, fw).tore).not.toEqual(erzeugeStrecke(4, fw).tore);
     for (const t of erzeugeStrecke(3, fw).tore) {
@@ -63,7 +63,7 @@ describe('Rennen: Fahrwerte und Strecke', () => {
   });
 
   it('Ideallinie verläuft durch alle Tormitten', () => {
-    const s = erzeugeStrecke(2, fahrwerteAus({}));
+    const s = erzeugeStrecke(2, fahrwerteAus({}, 'flug'));
     for (const t of s.tore) expect(linienHoehe(s, t.x)).toBeCloseTo(t.mitte, 6);
   });
 
@@ -79,7 +79,7 @@ describe('Rennen: Fahrwerte und Strecke', () => {
 });
 
 describe('Rennen: Flugphysik', () => {
-  const fw = fahrwerteAus({});
+  const fw = fahrwerteAus({}, 'flug');
   const s = erzeugeStrecke(1, fw);
 
   it('Sprint kostet Energie, leere Energie macht erschöpft', () => {

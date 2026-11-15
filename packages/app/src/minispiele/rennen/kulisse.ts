@@ -22,6 +22,8 @@ export interface RennKulisse {
   readonly tore: string;
   /** Beschreibung des Bildes für Bildschirmleser. */
   readonly bild: string;
+  /** Erklärung der Techniken dieser Rennklasse im Technikfenster, wo es eine eigene gibt. */
+  readonly technikInfo: InfoSchluessel | null;
   /** Mit welcher Figur der Drache läuft: Flugfigur (Schlag und Gleiten) oder Standfigur im Gang. */
   readonly figur: 'flug' | 'gang';
 }
@@ -29,12 +31,12 @@ export interface RennKulisse {
 export const RENN_KULISSE: Readonly<Record<Rennklasse, RennKulisse>> = {
   flug: {
     titel: 'Flugrennen', info: 'flugrennen', hoch: 'Steigen', runter: 'Sinken', sprint: 'Sprint', windschatten: 'Windschatten',
-    thermik: 'Thermik', tor: 'Tor', tore: 'Tore', figur: 'flug',
+    thermik: 'Thermik', tor: 'Tor', tore: 'Tore', figur: 'flug', technikInfo: null,
     bild: 'Rennstrecke in Seitenansicht mit Toren aus Wimpelstangen, Thermiksäulen und dem Schrittmacher.',
   },
   boden: {
     titel: 'Bodenrennen', info: 'felspfad', hoch: 'Hangauf', runter: 'Hangab', sprint: 'Schnellstoß', windschatten: 'Spur',
-    thermik: 'Sonnenstein', tor: 'Felstor', tore: 'Felstore', figur: 'gang',
+    thermik: 'Sonnenstein', tor: 'Felstor', tore: 'Felstore', figur: 'gang', technikInfo: 'bodentechnik',
     bild: 'Felspfad am Geröllhang in Seitenansicht mit Felstoren, warmen Sonnensteinen und dem Schrittmacher.',
   },
 };

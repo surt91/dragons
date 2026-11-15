@@ -10,7 +10,7 @@
   eigene Zeit mit Referenzläufen DESSELBEN Drachen (ADR 0002).
 -->
 <script lang="ts">
-  import { type AttributId, type Aussehen, REFERENZ_AUSSEHEN, type Rennklasse } from '@drachen/kern';
+  import { type Aussehen, REFERENZ_AUSSEHEN, type Rennklasse } from '@drachen/kern';
   import Minispielrahmen from './Minispielrahmen.svelte';
   import RennSpiel from './rennen/RennSpiel.svelte';
   import DrachenBild from '../lib/komponenten/DrachenBild.svelte';
@@ -19,7 +19,7 @@
   import { formatProzent, formatSekunden, stufe } from '../lib/format.ts';
   import { type MinispielProps, wert } from './typen.ts';
   import { attributName } from '../lib/texte.ts';
-  import { RENNEN, erzeugeStrecke, fahrwerteAus, referenzzeiten } from './rennen/logik.ts';
+  import { RENNEN, RENN_EIGENSCHAFTEN, erzeugeStrecke, fahrwerteAus, referenzzeiten } from './rennen/logik.ts';
   import { FLUG_UHR_START, flugUhrStellen, flugZeit } from './rennen/flug.ts';
   import type { Sprite } from './rennen/zeichnen.ts';
   import { RENN_KULISSE } from './rennen/kulisse.ts';
@@ -28,11 +28,11 @@
     /** Aussehen des Schrittmachers; Standard: ein Referenzdrache einer anderen Art. */
     rivaleAussehen?: Aussehen;
     /** Flug- oder Bodenrennen (aus der Veranstaltung). */
-    rennklasse?: Rennklasse;
+    rennklasse: Rennklasse;
   }
 
   let {
-    aussehen, werte, seed, assistenz = false, onergebnis, testmodus, haltBei, wiederholbar = false, rivaleAussehen, rennklasse = 'flug',
+    aussehen, werte, seed, assistenz = false, onergebnis, testmodus, haltBei, wiederholbar = false, rivaleAussehen, rennklasse,
   }: Props = $props();
 
   const kulisse = $derived(RENN_KULISSE[rennklasse]);
@@ -139,11 +139,7 @@
   });
 
   /** Was der Spieler über seinen Drachen liest – je Rennklasse die Werte, die das Fahrverhalten tragen. */
-  const EIGENSCHAFTEN: Readonly<Record<Rennklasse, readonly AttributId[]>> = {
-    flug: ['geschwindigkeit', 'wendigkeit', 'ausdauer'],
-    boden: ['geschwindigkeit', 'staerke', 'wendigkeit', 'ausdauer', 'panzerung'],
-  };
-  const eigenschaften = $derived(EIGENSCHAFTEN[rennklasse].map((id) => ({ name: attributName(id), wert: wert(werte, id) })));
+  const eigenschaften = $derived(RENN_EIGENSCHAFTEN[rennklasse].map((id) => ({ name: attributName(id), wert: wert(werte, id) })));
 </script>
 
 <Minispielrahmen titel={kulisse.titel} info={kulisse.info} startText="Rennen starten" {assistenz} automatisch={testmodus !== undefined} bereit={geladen} {wiederholbar} {onergebnis}>

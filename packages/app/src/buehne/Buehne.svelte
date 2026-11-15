@@ -342,6 +342,7 @@
             class="objekt bild-objekt"
             class:aktiv={istAktiv('objekt', o.id)}
             class:hotspot={o.hotspot !== undefined}
+            data-bedienbar={o.hotspot ? '' : undefined}
             class:winterfilter={o.winterFilter}
             class:platzhalter={o.platzhalter}
             class:flackert={o.flackern !== undefined && o.flackern.length > 0}
@@ -402,6 +403,7 @@
             class="objekt requisit"
             class:aktiv={istAktiv('objekt', o.id)}
             class:hotspot={o.hotspot !== undefined}
+            data-bedienbar={o.hotspot ? '' : undefined}
             class:platzhalter={o.platzhalter}
             data-id={o.id}
             style:left="{r.x0}px"
@@ -425,7 +427,7 @@
 
     <svg class="ebene flaechen" viewBox="0 0 {szene.breite} {BUEHNE.hoehe}" preserveAspectRatio="none" aria-hidden="true">
       {#each szene.flaechen as f (f.id)}
-        <polygon class="flaeche" class:aktiv={istAktiv('flaeche', f.id)} points={punkteText(f.punkte)} />
+        <polygon class="flaeche" class:aktiv={istAktiv('flaeche', f.id)} points={punkteText(f.punkte)} data-bedienbar />
       {/each}
     </svg>
 

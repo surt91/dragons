@@ -5,7 +5,7 @@
   nur im Auszug: Podest und eigene Drachen, `ranglistenZeilen`).
 -->
 <script lang="ts">
-  import { festtag, meistertitel, ranglistenZeilen } from '@drachen/kern';
+  import { GAST_GESTUETE, festtag, meistertitel, ranglistenZeilen } from '@drachen/kern';
   import Fenster from './Fenster.svelte';
   import Info from '../lib/komponenten/Info.svelte';
   import Piktogramm from '../lib/komponenten/Piktogramm.svelte';
@@ -16,6 +16,9 @@
   import { drachenAussehen, kurzname } from '../raeume/hilfen.ts';
   import { formatEins, formatGold } from '../lib/texte.ts';
   import { formatP } from '../lib/format.ts';
+
+  /** Gastgestüte (ADR 0017) laufen mit, zählen aber nicht in der Jahreswertung: Info-Zeichen am Gestüt. */
+  const GAESTE = new Set(GAST_GESTUETE.map((g) => g.name));
 
   interface Props {
     festtagId: string;
@@ -86,7 +89,7 @@
             <tbody>
               {#each rangliste.zeilen as z, i (i)}
                 {#if z.lueckeDavor}<tr class="luecke" aria-hidden="true"><td colspan="4">…</td></tr>{/if}
-                <tr class:eigen={z.eintrag.eigen}><td>{z.platz}.</td><th scope="row">{z.eintrag.name}{#if z.eintrag.eigen}<span class="unsichtbar"> (dein Drache)</span>{/if}</th><td>{z.eintrag.gestuet}</td><td class="ziffern">{formatEins(z.eintrag.ergebnis)}</td></tr>
+                <tr class:eigen={z.eintrag.eigen}><td>{z.platz}.</td><th scope="row">{z.eintrag.name}{#if z.eintrag.eigen}<span class="unsichtbar"> (dein Drache)</span>{/if}</th><td>{z.eintrag.gestuet}{#if GAESTE.has(z.eintrag.gestuet) && i === rangliste.zeilen.findIndex((x) => GAESTE.has(x.eintrag.gestuet))}<Info von="gastgestuet" />{/if}</td><td class="ziffern">{formatEins(z.eintrag.ergebnis)}</td></tr>
               {/each}
               {#if rangliste.lueckeDanach}<tr class="luecke" aria-hidden="true"><td colspan="4">…</td></tr>{/if}
             </tbody>

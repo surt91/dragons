@@ -13,7 +13,7 @@
 {#if grafik.zustand === 'fehlt'}
   <div class="grafikhinweis" role="status" data-grafikhinweis>
     <Piktogramm name="warnung" />
-    <p>Die Drachenbilder lassen sich gerade nicht malen<Info von="drachenbilder" />.</p>
+    <p>Die Drachenbilder lassen sich gerade nicht <span class="zusammen">malen<Info von="drachenbilder" />.</span></p>
     <button type="button" class="knopf" onclick={grafikErneutVersuchen}>Erneut versuchen</button>
   </div>
 {/if}
@@ -38,6 +38,10 @@
   }
   p {
     margin: 0;
+  }
+  /* das Info-Zeichen bricht nicht allein in eine neue Zeile */
+  .zusammen {
+    white-space: nowrap;
   }
   .knopf {
     flex: none;

@@ -1,2 +1,4 @@
 # Tabellen, an die viele Sitzungen Zeilen anhängen: beide Seiten behalten statt Konflikt.
 design/beobachtungsliste.md merge=union
+# Erzeugte Teile (werkzeuge/teile/teile_webp.py), Quelle ist die PNG daneben.
+packages/darstellung/assets/teile/*.webp binary linguist-generated=true

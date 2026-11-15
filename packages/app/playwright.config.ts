@@ -22,7 +22,8 @@ export default defineConfig({
   fullyParallel: true,
   forbidOnly: !!process.env['CI'],
   retries: 0,
-  workers: process.env['WORKERS'] ? Number(process.env['WORKERS']) : '50%',
+  // WORKERS: Zahl oder Anteil der Kerne („50%“)
+  workers: /^\d+$/.test(process.env['WORKERS'] ?? '') ? Number(process.env['WORKERS']) : (process.env['WORKERS'] || '50%'),
   timeout: 120_000 * langsam(),
   expect: { timeout: 10_000 * langsam() },
   globalSetup: './pruefung/einrichtung.ts',

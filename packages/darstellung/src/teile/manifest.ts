@@ -9,7 +9,7 @@
  *
  * Die gemalten Teile von `werkzeuge/teile/teile_aufbereiten.py` in `assets/teile-gemalt/` sind nur noch die Vorlage
  * für `teile_umzeichnen.py`; das Paket lädt sie nicht (eigene Teile: `DrachenRenderer.erzeugen(quellen)`).
- * Geladen wird über Vite-Asset-URLs. Koordinaten in den Metadaten sind normierte Bildkoordinaten (u nach rechts,
+ * Geladen wird über Vite-Asset-URLs, und zwar die bitgleiche WebP-Fassung `<rolle>.webp` jeder PNG. Koordinaten in den Metadaten sind normierte Bildkoordinaten (u nach rechts,
  * v nach unten).
  */
 import { TEIL_DATEN } from './daten.generiert.ts';
@@ -154,11 +154,21 @@ export interface TeileManifest {
   ei: Teil<EiMeta>;
 }
 
-const URLS = import.meta.glob<string>('../../assets/teile/*.png', { eager: true, query: '?url', import: 'default' });
+/**
+ * Ausgeliefert wird die verlustfreie, bitgleiche WebP-Fassung jedes Teils (`werkzeuge/teile/teile_webp.py`); die PNG
+ * daneben ist die Quelle der Werkzeuge und wird nicht geladen.
+ */
+const URLS = import.meta.glob<string>('../../assets/teile/*.webp', { eager: true, query: '?url', import: 'default' });
+
+/** URL der ausgelieferten Datei zu einem Dateinamen ohne Endung. */
+function datei(stamm: string): string {
+  const url = URLS[`../../assets/teile/${stamm}.webp`];
+  if (!url) throw new Error(`Teil fehlt: assets/teile/${stamm}.webp (werkzeuge/teile/teile_webp.py)`);
+  return url;
+}
 
 function teil<N extends TeilName, M>(name: N, wiederholung: Wiederholung, meta: M): Teil<M> {
-  const url = URLS[`../../assets/teile/${name}.png`];
-  if (!url) throw new Error(`Teil fehlt: assets/teile/${name}.png`);
+  const url = datei(name);
   const d = TEIL_DATEN[name];
   return { name, url, breite: d.breite, hoehe: d.hoehe, wiederholung, meta };
 }
@@ -196,11 +206,7 @@ export const TEIL_NAMEN: readonly TeilName[] = Object.keys(TEILE) as TeilName[];
  * gezeichnet (`prototypen/spikes/papierdrache/augen_zu.py`); ein Lid als Auflage deckte das gemalte Auge nicht sicher.
  */
 export const KOPF_NAMEN: readonly KopfName[] = ['kopf-kraeftig', 'kopf-schlank', 'kopf-funke', 'kopf-wurm', 'kopf-himmel'];
-export const KOPF_ZU: Readonly<Record<KopfName, string>> = Object.fromEntries(KOPF_NAMEN.map((n) => {
-  const url = URLS[`../../assets/teile/${n}-zu.png`];
-  if (!url) throw new Error(`Teil fehlt: assets/teile/${n}-zu.png`);
-  return [n, url];
-})) as Record<KopfName, string>;
+export const KOPF_ZU: Readonly<Record<KopfName, string>> = Object.fromEntries(KOPF_NAMEN.map((n) => [n, datei(`${n}-zu`)])) as Record<KopfName, string>;
 export const istKopf = (n: TeilName | null | undefined): n is KopfName => (KOPF_NAMEN as readonly string[]).includes(n ?? '');
 
 /**
@@ -242,11 +248,7 @@ export interface KieferBilder {
   kiefer?: string;
 }
 export const KIEFER_BILDER: Readonly<Record<KopfName, KieferBilder>> = Object.fromEntries(KOPF_NAMEN.map((n) => {
-  const url = (zusatz: string): string => {
-    const u = URLS[`../../assets/teile/${n}-${zusatz}.png`];
-    if (!u) throw new Error(`Teil fehlt: assets/teile/${n}-${zusatz}.png`);
-    return u;
-  };
+  const url = (zusatz: string): string => datei(`${n}-${zusatz}`);
   return [n, {
     teilung: url('teilung'), 'maul-oben': url('maul-oben'), 'maul-unten': url('maul-unten'),
     'maul-oben-zahnlos': url('maul-oben-zahnlos'), 'maul-unten-zahnlos': url('maul-unten-zahnlos'),
@@ -255,14 +257,21 @@ export const KIEFER_BILDER: Readonly<Record<KopfName, KieferBilder>> = Object.fr
 })) as Record<KopfName, KieferBilder>;
 
 /**
- * Alle Dateien, die `DrachenRenderer.erzeugen()` ohne eigene Quellen lädt: Teile, Köpfe mit geschlossenem Auge und
- * Kiefergelenk. Der Renderer braucht sie alle, bevor er den ersten Drachen zeichnet; die App lädt sie damit vor.
+ * Ladegruppe je Teil: die Dateien, die der Renderer für ein Teil laden muss. Ein Kopf bringt sein Bild mit
+ * geschlossenem Auge und alle Bilder seines Kiefergelenks mit (welche davon ein Bild braucht, hängt von Pose, Maul und
+ * Zähnen ab); jedes andere Teil ist eine Datei. Laden nach Bedarf (`teilDateienFuer`) fasst Gruppen zusammen.
  */
-export const TEIL_DATEIEN: readonly string[] = [...new Set([
-  ...TEIL_NAMEN.map((n) => TEILE[n].url),
-  ...KOPF_NAMEN.map((n) => KOPF_ZU[n]),
-  ...KOPF_NAMEN.flatMap((n) => Object.values(KIEFER_BILDER[n]).filter((u): u is string => u !== undefined)),
-])];
+const gruppe = (n: TeilName): readonly string[] => (istKopf(n)
+  ? [TEILE[n].url, KOPF_ZU[n], ...Object.values(KIEFER_BILDER[n]).filter((u): u is string => u !== undefined)]
+  : [TEILE[n].url]);
+export const TEIL_GRUPPEN: Readonly<Record<TeilName, readonly string[]>> =
+  Object.fromEntries(TEIL_NAMEN.map((n) => [n, gruppe(n)])) as Record<TeilName, readonly string[]>;
+
+/**
+ * Alle Dateien der Teile (Teile, Köpfe mit geschlossenem Auge und Kiefergelenk), die Vereinigung der Ladegruppen. Der
+ * Renderer lädt sie nach Bedarf (`DrachenRenderer.laden`); die App verteilt sie auf die Stufen des Vorladens.
+ */
+export const TEIL_DATEIEN: readonly string[] = [...new Set(TEIL_NAMEN.flatMap((n) => TEIL_GRUPPEN[n]))];
 
 export function seitenverhaeltnis(name: TeilName): number {
   const t = TEILE[name];

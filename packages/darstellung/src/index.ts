@@ -6,7 +6,8 @@
  * - `turing(typ, seed)`: Turing-Muster (Gray-Scott) als Float32Array, mit Cache.
  * - `TEILE`: Manifest der Teile (Vite-Asset-URLs + Metadaten).
  * - `zeichenplan(aussehen)`: alle Netze und Materialien (ohne GL, testbar).
- * - `DrachenRenderer` (gemeinsam: `standardRenderer()`): `zeichne`/`zeichneEi` in ein Canvas, deterministisch.
+ * - `DrachenRenderer` (gemeinsam: `standardRenderer()`): `zeichne`/`zeichneEi` in ein Canvas, deterministisch. Teile lädt
+ *   er nach Bedarf: vor dem Zeichnen `laden(teilDateienFuer(aussehen))` bzw. `teilDateienFuerEi`; `erzeugen()` lädt alle.
  * - Posen (`pose`: stehend, liegend, schlafend, fressend, fliegend, laufend) und Animationsphase (`phase`)
  *   für `bauen`, `zeichenplan` und alle Render-Funktionen. Wie jeder Bauplan sie hält, steht in den Haltungsprofilen
  *   (`HALTUNGSPROFILE`, geometrie/profil.ts): Vierbeiner, Wyvern auf Vogelbeinen, Lindwurm in Bögen, Himmelsdrache gewellt.

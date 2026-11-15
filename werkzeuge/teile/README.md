@@ -10,6 +10,7 @@ Die gemalten Teile, aus denen die Darstellung die Drachen baut (`packages/darste
 | `kiefer.json` | Aufträge des Kiefergelenks je Kopfform: Wegpunkte, Drehpunkt, Öffnungswinkel, gewählte Seeds |
 | `kiefer_teilen.py` | Kopf entlang der Maullinie teilen; Teilungsmaske und Kieferdaten (`src/teile/kiefer.generiert.ts`) |
 | `maulinneres.py` | Maulinneres per Inpainting am lokalen Bildserver, mit Zähnen und zahnlos |
+| `teile_webp.py` | Ausgelieferte Fassung: jedes PNG als verlustfreies, bitgleiches WebP daneben (erzeugt) |
 
 Die Teile im Papierstil und die Köpfe mit geschlossenem Auge entstehen noch mit Skripten des Spikes `prototypen/spikes/papierdrache/` (`teile_umzeichnen.py`, `augen_zu.py`, Code-Review F6); sie werden hierher geholt, wenn sie das nächste Mal gebraucht werden.
 
@@ -41,3 +42,20 @@ python3 -I werkzeuge/teile/maulinneres.py <kopf> [--zahnlos] --liefern         #
 - **Naht an glatter Wange**: Die Hinterkante nicht senkrecht durch glatte Haut legen, sondern vom Mundwinkel schräg nach hinten zu Stacheln oder Schuppen (Funkendrache); dann braucht es keine Falte.
 - **Fangzähne über der Maullinie** brauchen je drei Wegpunkte unter dem Zahn, sonst schneidet der Weg sie an.
 - Das Maulinnere zeigt vorn oft Hintergrund (Luft zwischen den Zahnreihen); flaches Grau, das mit dem Hintergrund zusammenhängt, wird durchsichtig.
+
+## Auslieferung als WebP
+
+Die PNG unter `assets/teile/` sind die Quelle: Alle Werkzeuge lesen und schreiben sie, die Herkunft steht in der `.json` daneben. Ausgeliefert wird nur `<teil>.webp`, verlustfrei und bitgleich (rund ein Fünftel kleiner); das Manifest der Darstellung lädt nur sie. Nach jeder Änderung an einem Teil:
+
+```bash
+python3 -I werkzeuge/teile/teile_webp.py            # fehlende oder veraltete WebP erzeugen
+python3 -I werkzeuge/teile/teile_webp.py --pruefen  # alle Pixel für Pixel prüfen (Rückgabe 1 bei Abweichung)
+```
+
+Das Skript dekodiert jede neue WebP vor dem Schreiben und vergleicht sie Pixel für Pixel (RGBA) mit der PNG. In `webp-quellen.generiert.json` hält es je WebP den SHA-256 ihrer PNG; ein Test der Darstellung (`test/teil-dateien.test.ts`) schlägt fehl, sobald eine PNG geändert und ihre WebP nicht neu erzeugt ist.
+
+### Bekannte Fallen
+
+- **`exact=True` ist Pflicht.** Ohne setzt libwebp die Farbe unter durchsichtigen Pixeln auf Schwarz. Der Renderer lädt die Texturen mit nicht vormultipliziertem Alpha und mischt beim Filtern (Mipmaps, lineare Filter, Schnitte der Teilungsmaske) diese Farbe an den Rändern mit hinein: dunkle Striche an den Schnittkanten.
+- **Nur verlustfrei.** Verlustbehaftetes WebP verschiebt Alpha und Grauwerte; die Teilungsmasken müssen binär bleiben.
+- Pillow liest die Graustufe-mit-Alpha-PNG als `LA` und schreibt das WebP als RGBA; verglichen wird deshalb nach RGBA.

@@ -3,9 +3,10 @@
  * weit er ist, und der Ablauf mit begrenzter Gleichzeitigkeit und Fehlerliste. Die URLs stellt quellen.ts aus den
  * Katalogen zusammen (Raumbilder, Szenen, Teile der Darstellung), das Laden im Browser übernimmt laden.ts.
  *
- * - Stufe 1, vor dem ersten Bild: Schriften, Oberflächen-Texturen, die Bilder der ersten Szene, alle Dateien der
- *   Drachenteile (der Renderer braucht sie alle, bevor er den ersten Drachen zeichnet) und zuletzt der Renderer selbst.
- * - Stufe 2, im Hintergrund: alle übrigen Raumbilder, die wahrscheinlichsten zuerst.
+ * - Stufe 1, vor dem ersten Bild: Schriften, Oberflächen-Texturen, die Bilder der ersten Szene, die Dateien der
+ *   Drachenteile, die der Spielstand und die erste Szene brauchen, und zuletzt der Renderer selbst.
+ * - Stufe 2, im Hintergrund: alle übrigen Raumbilder, die wahrscheinlichsten zuerst; nach den Räumen des jetzigen Stands
+ *   die übrigen Teile (ein neuer Drache einer anderen Art erscheint dann ohne Warten).
  *
  * Jede URL steht in genau einer Stufe; Daten-URLs (von Vite eingebettete kleine Dateien) brauchen kein Laden.
  */
@@ -31,8 +32,10 @@ export interface PlanEingabe {
   readonly oberflaeche: readonly string[];
   /** Bilder der Szene, die als erste erscheint. */
   readonly ersteSzene: readonly string[];
-  /** Alle Dateien der Drachenteile. */
+  /** Dateien der Drachenteile, die der Start braucht. */
   readonly teile: readonly string[];
+  /** Die übrigen Dateien der Drachenteile (Stufe 2, nach der ersten Gruppe von `danach`); was schon in Stufe 1 steht, entfällt. */
+  readonly weitereTeile: readonly string[];
   /** Raumbilder für Stufe 2 in Gruppen absteigender Wahrscheinlichkeit; die erste Gruppe wird dekodiert. */
   readonly danach: readonly (readonly string[])[];
   /** Alle Raumbilder; was in keiner Gruppe und nicht in Stufe 1 steht, kommt in dieser Reihenfolge ans Ende. */
@@ -65,7 +68,12 @@ export function planeVorladen(e: PlanEingabe): Vorladeplan {
   sammle(eins, e.teile, 'teil', false);
   sammle(eins, [RENDERER], 'renderer', false);
   const zwei: Roh[] = [];
-  for (const [i, gruppe] of e.danach.entries()) sammle(zwei, gruppe, 'bild', i === 0);
+  for (const [i, gruppe] of e.danach.entries()) {
+    sammle(zwei, gruppe, 'bild', i === 0);
+    if (i === 0) sammle(zwei, e.weitereTeile, 'teil', false);
+  }
+  // ohne Gruppen in `danach` (nur in Tests) stehen die Teile hier; sonst sind sie schon gesammelt
+  sammle(zwei, e.weitereTeile, 'teil', false);
   sammle(zwei, e.alleBilder, 'bild', false);
 
   // Unbekannte Größen (Schriften, Renderer, alles in der Entwicklung) wiegen so viel wie der Median der bekannten

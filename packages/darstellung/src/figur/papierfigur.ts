@@ -11,6 +11,7 @@ import type { Rechteck } from '../geometrie/typen.ts';
 import type { Punkt } from '../geometrie/vektor.ts';
 import type { RaumBild } from '../webgl/bild.ts';
 import { falteBreite, falteDeckung, falteFarbe, falteProfil } from '../webgl/kiefer.ts';
+import { teilDateienFuer } from '../webgl/bedarf.ts';
 import type { Befehl } from '../webgl/plan.ts';
 import { type DrachenRenderer, standardRenderer } from '../webgl/renderer.ts';
 import { flammenUmrisse, zeichneFlamme } from './flamme.ts';
@@ -244,9 +245,11 @@ export function* papierfigurSchritte(
   return { glieder: g, aufloesung: s, bilder, kopfZu, rasterZuWelt: [1 / s, 0, 0, -1 / s, r.minX, r.maxY], kiefer };
 }
 
-/** Papierfigur mit dem gemeinsamen Renderer. */
+/** Papierfigur mit dem gemeinsamen Renderer; lädt vorher die Teile des Drachen. */
 export async function renderePapierfigur(aussehen: Aussehen | Gliederfigur, optionen: PapierfigurOptionen = {}): Promise<Papierfigur> {
-  return papierfigur(await standardRenderer(), aussehen, optionen);
+  const r = await standardRenderer();
+  await r.laden(teilDateienFuer('teile' in aussehen ? aussehen.aussehen : aussehen));
+  return papierfigur(r, aussehen, optionen);
 }
 
 // ------------------------------------------------------------------ Zeichnen in 2D

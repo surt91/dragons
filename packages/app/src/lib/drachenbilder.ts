@@ -10,12 +10,14 @@
  * - Drachen in Räumen und Minispielen sind Papierfiguren (ADR 0015): Die Teile werden je Drache, Haltung und Auflösung
  *   einmal gezeichnet (`papierfigur`, zwischengespeichert); Standbilder und laufende Bewegung setzen sie in 2D zusammen.
  *   Porträt, Boxtür und Eier bleiben gerenderte Bilder.
+ * - Der Renderer lädt die Teile nach Bedarf: Vor jedem Auftrag stehen die Teile seines Drachen bzw. Eis bereit
+ *   (`teileBereit`). Meist hat das Vorladen sie schon geholt; sonst wartet das Bild kurz und erscheint dann ganz.
  */
 import type { Aussehen, EiAussehen, Pose } from '@drachen/kern';
 import {
   type Bewegung, type DrachenRenderer, type Figurhaltung, type Papierfigur, type RaumBild, type Rechteck,
   SCHATTEN_LEICHT, auf, bewegungsGrenzen, figurBild, flammenUmrisse, gangWeite, loese, musterEintragen, papierfigurSchritte, posenFigur, skaliert, standStellung,
-  standardRenderer, stellung, zeichenplan, zeichneFigur,
+  standardRenderer, stellung, teilDateienFuer, teilDateienFuerEi, zeichenplan, zeichneFigur,
 } from '@drachen/darstellung';
 import type { Alphamaske } from '../raeume/geometrie.ts';
 import type { BoxtuerVariante } from '../raeume/typen.ts';
@@ -141,6 +143,35 @@ function musterVorab(a: Aussehen, vorrang: Vorrang): Promise<void> {
   musterWeiter();
   return versprechen;
 }
+// ------------------------------------------------------------------ Teile nach Bedarf
+
+/** Dateien der Teile je Aussehen (ihr Zeichenplan kostet einige Millisekunden); so viele Aussehen bleiben gemerkt. */
+const TEILBEDARF_GRENZE = 200;
+const teilBedarf = new Map<string, readonly string[]>();
+
+/** Lädt die Teile, die ein Bild dieses Drachen braucht; schon geladene kosten nichts. */
+function teileBereit(a: Aussehen): Promise<void> {
+  const s = stabilerSchluessel(a);
+  let dateien = teilBedarf.get(s);
+  if (!dateien) {
+    dateien = teilDateienFuer(a);
+    teilBedarf.set(s, dateien);
+    if (teilBedarf.size > TEILBEDARF_GRENZE) teilBedarf.delete(teilBedarf.keys().next().value!);
+  }
+  const d = dateien;
+  return standardRenderer().then((r) => r.laden(d));
+}
+
+/** Vor dem Zeichnen eines Eis: seine Teile im Renderer. */
+function eiVorbereitet(ei: EiAussehen): Promise<void> {
+  return standardRenderer().then((r) => r.laden(teilDateienFuerEi(ei)));
+}
+
+/** Vor dem Zeichnen eines Drachen: Muster im Worker und Teile im Renderer. */
+function drachenVorbereitet(a: Aussehen, vorrang: Vorrang): Promise<void> {
+  return Promise.all([musterVorab(a, vorrang), teileBereit(a)]).then(() => undefined);
+}
+
 // ------------------------------------------------------------------ Warteschlange
 
 /** Alle Aufträge an den gemeinsamen Renderer; Zeitscheiben von höchstens 12 ms. */
@@ -151,9 +182,9 @@ function einreihen<T>(vorrang: Vorrang, auftrag: (r: DrachenRenderer) => T): Pro
   return planer.einreihen(vorrang, (r) => einSchritt(() => auftrag(r)));
 }
 
-/** Für einen Drachen: Sein Muster wird vorher im Worker gerechnet (der Auftrag bleibt kurz). */
-function einreihenMitMuster<T>(vorrang: Vorrang, aussehen: Aussehen, auftrag: (r: DrachenRenderer) => T): Promise<T> {
-  return musterVorab(aussehen, vorrang).then(() => einreihen(vorrang, auftrag));
+/** Für einen Drachen: Sein Muster wird vorher im Worker gerechnet (der Auftrag bleibt kurz), seine Teile geladen. */
+function einreihenFuerDrachen<T>(vorrang: Vorrang, aussehen: Aussehen, auftrag: (r: DrachenRenderer) => T): Promise<T> {
+  return drachenVorbereitet(aussehen, vorrang).then(() => einreihen(vorrang, auftrag));
 }
 
 function zeichne(r: DrachenRenderer, aussehen: Aussehen, o: Required<BildOptionen>): HTMLCanvasElement {
@@ -240,7 +271,7 @@ function alsBlobUrl(canvas: HTMLCanvasElement): Promise<string> {
 export function drachenBildUrl(aussehen: Aussehen, optionen: BildOptionen): Promise<string> {
   const o = aufgeloest(optionen);
   const kopie = datenKopie(aussehen);
-  return bilder.holen(schluessel(kopie, o), async () => alsBlobUrl(await einreihenMitMuster('vorn', kopie, (r) => zeichne(r, kopie, o))));
+  return bilder.holen(schluessel(kopie, o), async () => alsBlobUrl(await einreihenFuerDrachen('vorn', kopie, (r) => zeichne(r, kopie, o))));
 }
 
 /** Bereits fertiges Bild ohne Warten (verhindert Flackern beim erneuten Anzeigen). */
@@ -255,7 +286,7 @@ export function drachenBildSofort(aussehen: Aussehen, optionen: BildOptionen): s
 export function drachenSprite(aussehen: Aussehen, optionen: BildOptionen): Promise<HTMLCanvasElement> {
   const o = aufgeloest({ bodenschatten: false, rand: 4, ...optionen });
   const kopie = datenKopie(aussehen);
-  return sprites.holen(schluessel(kopie, o), () => einreihenMitMuster('vorn', kopie, (r) => zeichne(r, kopie, o)));
+  return sprites.holen(schluessel(kopie, o), () => einreihenFuerDrachen('vorn', kopie, (r) => zeichne(r, kopie, o)));
 }
 
 // ------------------------------------------------------------------ Papierfiguren
@@ -269,7 +300,7 @@ const figuren = new Cache<Papierfigur>(48);
 function figurHolen(kopie: Aussehen, haltung: Figurhaltung, aufloesung: number, vorrang: Vorrang): Promise<Papierfigur> {
   const a = Math.max(0.05, Math.round(aufloesung * 100) / 100);
   return figuren.holen(`${haltung}|${a}|${stabilerSchluessel(kopie)}`, () =>
-    musterVorab(kopie, vorrang).then(() =>
+    drachenVorbereitet(kopie, vorrang).then(() =>
       planer.einreihen(vorrang, (r) => papierfigurSchritte(r, kopie, { haltung, aufloesung: a }))));
 }
 
@@ -528,7 +559,7 @@ export function drachenRaumBild(aussehen: Aussehen, o: RaumBildOptionen): Promis
       return alsRaumBitmap(figurBild(figur, loese(figur.glieder, standStellung(figur.glieder, pf)), { massstab: o.massstab, dichte: o.dichte }));
     }
     // Porträts stehen in Fenstern (Kopf im Steckbrief, in Listen) und vorn im Raum: Vorrang; die Boxtür gehört zum Raum
-    return alsRaumBitmap(await einreihenMitMuster(o.portraet ? 'vorn' : 'hinten', kopie, (r) => (o.portraet
+    return alsRaumBitmap(await einreihenFuerDrachen(o.portraet ? 'vorn' : 'hinten', kopie, (r) => (o.portraet
       ? r.bild(kopie, { ausschnitt: 'portraet', passend: o.portraet, fest: true, dichte: o.dichte, rand: 0 })
       : boxtuerBild(r, kopie, o))), o.boxtuer);
   });
@@ -591,8 +622,10 @@ export function drachenRaumBildSofort(aussehen: Aussehen, o: RaumBildOptionen): 
 /** Ei als Bitmap für einen Raum (`vorrang`: 'vorn' für Eier in Fenstern). */
 export function eiRaumBild(ei: EiAussehen, o: Omit<RaumBildOptionen, 'pose' | 'portraet'>, vorrang: Vorrang = 'hinten'): Promise<RaumBitmap> {
   const kopie = datenKopie(ei);
-  return raumBilder.holen(raumSchluessel('ei', kopie, o), async () =>
-    alsRaumBitmap(await einreihen(vorrang, (r) => r.eiBild(kopie, { massstab: o.massstab, dichte: o.dichte, rand: 2 }))));
+  return raumBilder.holen(raumSchluessel('ei', kopie, o), async () => {
+    await eiVorbereitet(kopie);
+    return alsRaumBitmap(await einreihen(vorrang, (r) => r.eiBild(kopie, { massstab: o.massstab, dichte: o.dichte, rand: 2 })));
+  });
 }
 
 export function eiRaumBildSofort(ei: EiAussehen, o: Omit<RaumBildOptionen, 'pose' | 'portraet'>): RaumBitmap | undefined {

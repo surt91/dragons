@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { TEIL_DATEIEN } from '@drachen/darstellung';
-import { type Spielstand, neuesSpiel } from '@drachen/kern';
+import { KOPF_TEIL, TEILE, TEIL_DATEIEN, teilDateienFuer, teilDateienFuerEi } from '@drachen/darstellung';
+import { REFERENZ_AUSSEHEN, type Spielstand, aussehenVon, eiAussehen, neuesSpiel } from '@drachen/kern';
 import { BILDER } from '../src/raeume/bilder.ts';
 import { bildUrl } from '../src/raeume/bildquellen.ts';
 import { DEMOS, type DemoName } from '../src/lib/demo.ts';
@@ -14,7 +14,7 @@ const plan = (stand: Spielstand, raum: RaumId | null, parameter?: string) =>
 const schluessel = (p: readonly Posten[]): string[] => p.map((x) => x.schluessel);
 const STAENDE: [string, Spielstand][] = [
   ['neues Spiel', neuesSpiel(1)],
-  ...(['ausgebaut', 'zucht', 'erwachsen'] as DemoName[]).map((n): [string, Spielstand] => [n, DEMOS[n]().stand]),
+  ...(['ausgebaut', 'zucht', 'erwachsen', 'lindwurm'] as DemoName[]).map((n): [string, Spielstand] => [n, DEMOS[n]().stand]),
 ];
 
 describe('Vorladeplan aus den Katalogen', () => {
@@ -31,12 +31,14 @@ describe('Vorladeplan aus den Katalogen', () => {
     }
   });
 
-  it('Stufe 1 hat Schriften, Oberfläche, die Bilder der ersten Szene, alle Teile und zuletzt den Renderer', () => {
-    const p = plan(neuesSpiel(1), 'hof');
+  it('Stufe 1 hat Schriften, Oberfläche, die Bilder der ersten Szene, die Teile des Stands und zuletzt den Renderer', () => {
+    const stand = neuesSpiel(1);
+    const p = plan(stand, 'hof');
     const eins = schluessel(p.stufe1);
     expect(p.stufe1[0]!.art).toBe('schrift');
     expect(p.stufe1.at(-1)!.schluessel).toBe(RENDERER);
-    for (const t of TEIL_DATEIEN.filter((u) => !u.startsWith('data:'))) expect(eins).toContain(t);
+    for (const d of Object.values(stand.drachen)) for (const t of teilDateienFuer(aussehenVon(d, stand.woche))) expect(eins).toContain(t);
+    for (const e of Object.values(stand.eier)) for (const t of teilDateienFuerEi(eiAussehen(e))) expect(eins).toContain(t);
     const hof = p.stufe1.filter((x) => x.art === 'bild');
     expect(hof.length).toBeGreaterThan(0);
     expect(hof.every((x) => x.dekodieren)).toBe(true);
@@ -44,6 +46,32 @@ describe('Vorladeplan aus den Katalogen', () => {
     const stall = schluessel(plan(neuesSpiel(1), 'stall').stufe1.filter((x) => x.art === 'bild'));
     expect(stall.some((u) => eins.includes(u))).toBe(false);
     expect(schluessel(p.stufe2).indexOf(stall[0]!)).toBeLessThan(p.stufe2.length / 3);
+  });
+
+  it('Teile anderer Arten kommen in Stufe 2, nach den Räumen des jetzigen Stands und vor der nächsten Jahreszeit', () => {
+    const stand = neuesSpiel(1);
+    const p = plan(stand, 'hof');
+    const eigene = new Set(Object.values(stand.drachen).map((d) => aussehenVon(d, stand.woche).kopfTyp));
+    const fremd = Object.values(REFERENZ_AUSSEHEN).filter((a) => !eigene.has(a.kopfTyp));
+    expect(fremd.length).toBeGreaterThan(0);
+    const teileEins = schluessel(p.stufe1.filter((x) => x.art === 'teil'));
+    expect(teileEins.length).toBeLessThan(TEIL_DATEIEN.length);
+    const zwei = schluessel(p.stufe2);
+    // erstes Bild, das nur die Räume in der nächsten Jahreszeit brauchen (zweite Gruppe von `danach`)
+    const [jetzt, spaeter] = vorladeEingabe(stand, 'hof', undefined, [], () => undefined).danach;
+    const nurSpaeter = spaeter!.filter((u) => !jetzt!.includes(u));
+    const naechsteJahreszeit = Math.min(...nurSpaeter.map((u) => zwei.indexOf(u)).filter((i) => i >= 0));
+    expect(naechsteJahreszeit).toBeLessThan(Infinity);
+    for (const a of fremd) {
+      const kopf = TEILE[KOPF_TEIL[a.kopfTyp]].url;
+      expect(teileEins, a.kopfTyp).not.toContain(kopf);
+      expect(p.stufe2.find((x) => x.schluessel === kopf)?.art, a.kopfTyp).toBe('teil');
+      expect(zwei.indexOf(kopf), a.kopfTyp).toBeLessThan(naechsteJahreszeit);
+    }
+    // die Drachen des Händlers vor den übrigen Teilen
+    const haendler = stand.markt.angebot.flatMap((a) => teilDateienFuer(aussehenVon(a.drache, stand.woche))).filter((u) => !teileEins.includes(u));
+    const teileZwei = schluessel(p.stufe2.filter((x) => x.art === 'teil'));
+    expect(teileZwei.slice(0, new Set(haendler).size).sort()).toEqual([...new Set(haendler)].sort());
   });
 
   it('die Oberfläche nimmt jede Datei, die die Stilblätter aus papier/ und zeiger/ nennen', () => {
@@ -57,7 +85,7 @@ describe('Vorladeplan aus den Katalogen', () => {
 });
 
 const eingabe = (teil: Partial<PlanEingabe>): PlanEingabe => ({
-  schriften: [], oberflaeche: [], ersteSzene: [], teile: [], danach: [], alleBilder: [], groesse: () => undefined, ...teil,
+  schriften: [], oberflaeche: [], ersteSzene: [], teile: [], weitereTeile: [], danach: [], alleBilder: [], groesse: () => undefined, ...teil,
 });
 
 describe('Vorladeplan (rein)', () => {

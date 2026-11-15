@@ -3,15 +3,16 @@
  *
  * - Oberfläche: alle Papiertexturen und Mauszeiger aus `stil/` (dieselben Dateien, die die Stilblätter nennen).
  * - Erste Szene: die Bilder der Szene, die die Adresse zeigt (`szeneFuer` mit dem Spielstand).
- * - Teile: alle Dateien, die der Renderer der Darstellung lädt (`TEIL_DATEIEN`).
- * - Stufe 2: zuerst die Szenen aller übrigen Räume mit dem jetzigen Stand, dann dieselben Räume in der nächsten
- *   Jahreszeit, zuletzt der Rest des Manifests – kleine Bilder der Fenster vor großen Hintergründen anderer Stufen.
+ * - Teile: die Dateien, die die Drachen und Eier des Spielstands und der ersten Szene brauchen (`teilDateienFuer`).
+ * - Stufe 2: zuerst die Szenen aller übrigen Räume mit dem jetzigen Stand, dann die übrigen Teile (die Drachen des
+ *   Händlers zuerst, dann alle aus `TEIL_DATEIEN`), dann dieselben Räume in der nächsten Jahreszeit, zuletzt der Rest
+ *   des Manifests – kleine Bilder der Fenster vor großen Hintergründen anderer Stufen.
  */
-import { TEIL_DATEIEN } from '@drachen/darstellung';
-import { type Spielstand, kalender, stallDrachen } from '@drachen/kern';
+import { TEIL_DATEIEN, teilDateienFuer, teilDateienFuerEi } from '@drachen/darstellung';
+import { type Spielstand, aussehenVon, eiAussehen, kalender, stallDrachen } from '@drachen/kern';
 import { BILDER } from '../../raeume/bilder.ts';
 import { bildUrl } from '../../raeume/bildquellen.ts';
-import { NAVIGATION, RAEUME, szeneBilder, szeneFuer } from '../../raeume/index.ts';
+import { NAVIGATION, RAEUME, type Szene, szeneBilder, szeneFuer } from '../../raeume/index.ts';
 import type { RaumId } from '../fenster.ts';
 import type { PlanEingabe } from './plan.ts';
 
@@ -22,13 +23,30 @@ export const OBERFLAECHE: readonly string[] = [
   ...glob(import.meta.glob<string>(['../../stil/zeiger/*.png', '!**/*@2x.png'], { eager: true, query: '?url', import: 'default' })),
 ];
 
-/** Bild-URLs einer Szene; ein Raum, der zum Stand nicht passt (Box ohne Drachen), hat keine. */
-function szeneUrls(raum: RaumId, stand: Spielstand, parameter?: string): string[] {
+/** Szene eines Raums; ein Raum, der zum Stand nicht passt (Box ohne Drachen), hat keine. */
+function szeneOderNichts(raum: RaumId, stand: Spielstand, parameter?: string): Szene | null {
   try {
-    return szeneBilder(szeneFuer(raum, stand, parameter)).map(bildUrl);
+    return szeneFuer(raum, stand, parameter);
   } catch {
-    return [];
+    return null;
   }
+}
+
+/** Bild-URLs einer Szene. */
+function szeneUrls(raum: RaumId, stand: Spielstand, parameter?: string): string[] {
+  const szene = szeneOderNichts(raum, stand, parameter);
+  return szene ? szeneBilder(szene).map(bildUrl) : [];
+}
+
+/** Dateien der Teile, die die Drachen und Eier des Spielstands und die Figuren der Szene brauchen. */
+export function standTeile(stand: Spielstand, szene: Szene | null): string[] {
+  const objekte = szene?.objekte ?? [];
+  const drachen = [
+    ...Object.values(stand.drachen).map((d) => aussehenVon(d, stand.woche)),
+    ...objekte.flatMap((o) => (o.art === 'drache' ? [o.aussehen] : [])),
+  ];
+  const eier = [...Object.values(stand.eier).map(eiAussehen), ...objekte.flatMap((o) => (o.art === 'ei' ? [o.ei] : []))];
+  return [...new Set([...drachen.flatMap(teilDateienFuer), ...eier.flatMap(teilDateienFuerEi)])];
 }
 
 /** Erste Woche der nächsten Jahreszeit. */
@@ -53,11 +71,13 @@ export function vorladeEingabe(
   const raeume = raeumeMitParameter(stand);
   const spaeter: Spielstand = { ...stand, woche: naechsteJahreszeit(stand.woche) };
   const manifest = Object.entries(BILDER);
+  const szene = raum ? szeneOderNichts(raum, stand, parameter) : null;
   return {
     schriften,
     oberflaeche: OBERFLAECHE,
-    ersteSzene: raum ? szeneUrls(raum, stand, parameter) : [],
-    teile: TEIL_DATEIEN,
+    ersteSzene: szene ? szeneBilder(szene).map(bildUrl) : [],
+    teile: standTeile(stand, szene),
+    weitereTeile: [...stand.markt.angebot.flatMap((a) => teilDateienFuer(aussehenVon(a.drache, stand.woche))), ...TEIL_DATEIEN],
     danach: [
       raeume.flatMap(([r, p]) => szeneUrls(r, stand, p)),
       raeume.flatMap(([r, p]) => szeneUrls(r, spaeter, p)),

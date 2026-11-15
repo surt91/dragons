@@ -3,7 +3,9 @@
  * quellen.ts). Prüfwerkzeuge lesen den Stand am Haken `data-vorladen` von <html>:
  * `laeuft` → `fehler` (Stufe 1 gescheitert, Meldung steht) → `bereit` (App eingehängt) → `fertig` (Stufe 2 durch).
  *
- * - Bilder lädt ein `Image` mit derselben CORS-Art wie später die Bühne (Teile wie der Renderer mit `anonymous`),
+ * - Teile lädt der Renderer der Darstellung gleich als Textur (`laden`); zeichnet ein Drache, bevor Stufe 2 seine
+ *   Teile hatte, wartet er auf dieselbe Ladung statt eine zweite anzustoßen.
+ * - Bilder lädt ein `Image` mit derselben CORS-Art wie später die Bühne,
  *   damit der Speicher-Cache des Browsers greift und nichts doppelt kommt; Vites Dateinamen mit Hash und der HTTP-Cache
  *   tun das Übrige. Bilder der ersten Szene und der nächsten Räume werden dekodiert und gehalten.
  * - Schriften lädt `FontFace.load()` – auch die, die nur die Leinwand der Minispiele braucht.
@@ -90,7 +92,12 @@ const LADER: Readonly<Record<Ladeart, (p: Posten, leise: boolean) => Promise<voi
   renderer: async () => {
     await standardRenderer().catch((fehler: unknown) => console.error('Renderer der Drachen nicht verfügbar:', fehler));
   },
-  teil: (p, leise) => bildLaden(p.schluessel, { dekodieren: p.dekodieren, cors: true, leise }),
+  // Teile lädt der Renderer selbst als Textur (jede Datei nur einmal, auch wenn ein Drache sie zugleich braucht); ohne
+  // WebGL2 nur in den Cache des Browsers
+  teil: (p, leise) => standardRenderer().then(
+    (r) => r.laden([p.schluessel], { leise }),
+    () => bildLaden(p.schluessel, { dekodieren: false, cors: true, leise }),
+  ),
   oberflaeche: (p, leise) => bildLaden(p.schluessel, { dekodieren: p.dekodieren, cors: false, leise }),
   bild: (p, leise) => bildLaden(p.schluessel, { dekodieren: p.dekodieren, cors: false, leise }),
 };
@@ -113,7 +120,7 @@ export async function ladeErsteStufe(posten: readonly Posten[]): Promise<void> {
   const erledigt = new Set<string>();
   const zeigen = (): void => zeigeFortschritt(fortschritt(posten, erledigt, vorab));
   zeigen();
-  // Der Renderer erst, wenn alle Dateien da sind: Er braucht sie alle und soll nicht an einer fehlenden scheitern
+  // Der Posten des Renderers zuletzt: Er meldet, ob es Drachen gibt, und hält den Start bei fehlendem WebGL2 nicht auf
   const dateien = posten.filter((p) => p.art !== 'renderer');
   const ablauf = { gleichzeitig: GLEICHZEITIG_STUFE1, erledigt, beiFortschritt: zeigen };
   for (;;) {

@@ -92,9 +92,9 @@ describe('Zeichenplan', () => {
     expect(plan.befehle.some((b) => b.name === 'schwanzspitze')).toBe(false);
   });
 
-  it('alle Teile im Manifest haben eine PNG-URL und Maße', () => {
+  it('alle Teile im Manifest haben eine WebP-URL und Maße', () => {
     for (const n of TEIL_NAMEN) {
-      expect(TEILE[n].url).toMatch(/\.png$/);
+      expect(TEILE[n].url).toMatch(/\.webp$/);
       expect(TEILE[n].breite).toBeGreaterThan(0);
       expect(TEILE[n].hoehe).toBeGreaterThan(0);
     }

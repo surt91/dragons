@@ -1,6 +1,7 @@
 export {
   DrachenRenderer, MUSTER_PAPIER, standardRenderer, type RenderOptionen, type TeileQuellen,
 } from './renderer.ts';
+export { teilDateienFuer, teilDateienFuerEi } from './bedarf.ts';
 export { zeichenplan, KOPF_TEIL, type Befehl, type Zeichenplan, type PlanOptionen, type MusterQuelle } from './plan.ts';
 export {
   bildRahmen, bildInhalt, bildDaten, weltZuBild, schattenGrenzen,

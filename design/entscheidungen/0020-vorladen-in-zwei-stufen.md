@@ -13,7 +13,7 @@ Der Renderer der Darstellung lädt beim Erzeugen alle Dateien der Teile auf einm
 ## Entscheidung
 
 1. **Zwei Stufen, aus den Katalogen abgeleitet.** Stufe 1 hält den Start auf: Schriften (`document.fonts`), Oberflächen-Texturen und Zeiger (Dateien in `stil/`), die Bilder der Szene, die die Adresse zeigt (`szeneFuer` mit dem Spielstand), alle Dateien der Teile (`TEIL_DATEIEN`) und zuletzt der Renderer. Stufe 2 läuft nach dem Start im Hintergrund mit niedriger Priorität: zuerst die übrigen Räume mit dem jetzigen Stand, dann dieselben Räume in der nächsten Jahreszeit, dann der Rest des Raum-Manifests. Keine Liste wird von Hand gepflegt; ein Test sichert, dass jedes Raumbild und jede Datei der Teile in genau einer Stufe steht.
-2. **Alle Teile in Stufe 1.** Weil der Renderer sie alle braucht, gibt es keine Teilmenge, die „fast überall“ reicht. Die Grenze kostet auf einer mittleren Leitung einige Sekunden; der Hebel dagegen liegt bei den Teilen selbst (Beobachtungsliste).
+2. *Abgelöst durch den Nachtrag „Laden nach Bedarf und WebP“.* **Alle Teile in Stufe 1.** Weil der Renderer sie alle braucht, gibt es keine Teilmenge, die „fast überall“ reicht. Die Grenze kostet auf einer mittleren Leitung einige Sekunden; der Hebel dagegen liegt bei den Teilen selbst (Beobachtungsliste).
 3. **Laden über dieselben Wege wie später.** Bilder lädt ein `Image` mit derselben CORS-Art wie ihr späterer Nutzer, Bilder der ersten Szene und der nächsten Räume werden dekodiert. Vites Dateinamen mit Hash und der HTTP-Cache verhindern doppeltes Laden.
 4. **Ladebalken nach Bytes.** Der Build schreibt die Größe jeder ausgelieferten Datei in `index.html`; in der Entwicklung zählt jede Datei gleich.
 5. **Ladebildschirm im Dokument.** Er steht in `index.html` als Papierstreifen mit einem Scherenschnitt-Drachen aus Inline-SVG und braucht keine Bilddatei, damit er vor jedem Asset da ist. Er erscheint erst nach kurzer Verzögerung (kein Aufblitzen aus dem Cache), bleibt dann eine Mindestdauer und blendet weich aus. Bei wenig Bewegung zeigt nur die Lage den Fortschritt.
@@ -26,3 +26,28 @@ Der Renderer der Darstellung lädt beim Erzeugen alle Dateien der Teile auf einm
 - Der Start wartet auf die Teile, auch wenn die erste Szene keinen Drachen zeigt.
 - Ein neuer Raum, eine neue Jahreszeit oder ein neues Teil kommt ohne Eingriff ins Vorladen; ein neuer Weg, Bilder zu zeigen, der nicht über das Raum-Manifest läuft, muss in `quellen.ts` nachgetragen werden.
 - Die Papierfigur des Renderers ersetzt den Scherenschnitt nicht: Sie steht erst ganz am Ende bereit, ein Wechsel dort wäre ein Sprung.
+
+## Nachtrag 2026-11-15: Laden nach Bedarf und WebP
+
+Messung vorher (Build, frischer Profilordner, Chromium mit Netzdrosselung): Stufe 1 überträgt 11,1 MB, davon 7,6 MB Teile; bis zum Start vergehen bei 4 Mbit/s 23 s.
+
+1. **Der Renderer lädt Teile nach Bedarf.** `DrachenRenderer.erzeugen()` lädt weiter alle Teile (Demos, Werkzeuge), der gemeinsame Renderer (`standardRenderer()`) keine. Wer zeichnet, lädt vorher `laden(teilDateienFuer(aussehen))` bzw. `teilDateienFuerEi`; jede Datei kommt einmal, auch bei gleichzeitigen Anfragen. Fehlt beim Zeichnen eine Textur, wirft der Renderer, statt ein halbes Bild zu liefern.
+2. **Gruppen aus dem Teile-Verzeichnis.** Ein Kopf ist eine Ladegruppe mit geschlossenem Auge und allen Bildern seines Kiefergelenks, jedes andere Teil eine Datei (`TEIL_GRUPPEN`, abgeleitet aus dem Manifest). Welche Teile ein Drache braucht, steht in seinem Zeichenplan; die Texturwahl ist eine reine Funktion, die Renderer und Bedarf teilen. Ein Eigenschaftstest prüft über alle Arten, Gründer, Mischlinge, Posen, Boxtür, offenes Maul und Papierfigur, dass nichts fehlt.
+3. **Stufe 1 nimmt die Teile des Stands**: aller Drachen und Eier im Spielstand und aller Figuren der ersten Szene. Die übrigen Teile laden in Stufe 2 gleich nach den Räumen des jetzigen Stands, die Drachen des Händlers zuerst. Das Vorladen holt Teile über den Renderer; eine Datei, die ein Bild schon während Stufe 2 braucht, lädt so nicht doppelt.
+4. **Fehlende Teile: kurz warten, dann ganz.** Jedes Drachen- und Eibild der App (Raumfigur, Bewegung, Porträt, Boxtür, Bilder in Fenstern, Minispiele) wartet vor dem Zeichnen auf seine Teile. Bis dahin gilt, was ohnehin gilt, während der Renderer arbeitet: Fenster zeigen ihren Platzhalter („wird gemalt …“, leeres Medaillon), auf der Bühne erscheint der Drache, sobald er fertig ist. Kein halber Drache, kein Fehler.
+5. **Teile als verlustfreies WebP.** `werkzeuge/teile/teile_webp.py` legt neben jede PNG eine bitgleiche WebP (`exact=True`: der Grauwert unter durchsichtigen Pixeln bleibt); ausgeliefert wird nur sie. Die PNG bleibt Quelle, weil alle Werkzeuge sie lesen und schreiben. Ein Test vergleicht den Hash jeder PNG mit dem, aus dem ihre WebP entstand.
+
+Messung nachher (gleiches Verfahren; Rohwerte lokal unter `packages/app/screenshots/abnahme/2026-11-15-laden-nach-bedarf/`):
+
+| Stand | Leitung | Stufe 1 vorher / nachher | Start vorher / nachher | Stufe 2 fertig vorher / nachher |
+|---|---|---|---|---|
+| frischer Start (Funkendrachen) | ungedrosselt | 11,1 / 5,8 MB | 0,6 / 0,5 s | 1,0 / 1,1 s |
+| | 16 Mbit/s | | 6,1 / 3,3 s | 15,6 / 15,1 s |
+| | 4 Mbit/s | | 22,7 / 12,0 s | 50,0 / 47,2 s |
+| Vorführstand `lindwurm` (vier Kopfformen) | ungedrosselt | 11,1 / 8,6 MB | 2,3 / 2,4 s | 3,4 / 3,5 s |
+| | 16 Mbit/s | | 7,8 / 6,4 s | 17,2 / 16,3 s |
+| | 4 Mbit/s | | 24,6 / 19,3 s | 51,8 / 48,8 s |
+
+Die Teile in Stufe 1 schrumpfen beim frischen Start von 7,6 auf 2,3 MB; über beide Stufen spart WebP 1,4 MB. Keine Datei kam doppelt. Mit WebP zeichnet der Renderer pixelgleich (26 Bilder: alle Arten in vier Posen und mit offenem Maul, dazu ein Ei; die Ruhe-Messung von `demo/kiefer.html?nur=ruhe` liefert dieselben Werte). Ein Wechsel zum Händlerhof gleich nach dem Start (4 Mbit/s, Stufe 2 noch nicht begonnen) zeigt die vier Drachen fremder Arten nach knapp 5 s, vorher nach gut 4 s; die Zeit geht in beiden Fällen vor allem ans Zeichnen.
+
+Konsequenzen: Der Start hängt nur noch an den Teilen, die der Stand zeigt; ein Stand mit allen Arten gewinnt vor allem durch WebP. Kommt ein Drache einer neuen Art, bevor Stufe 2 seine Teile hatte, erscheint er einige Sekunden später (Beobachtungsliste). Die Teile liegen als PNG und als WebP im Repository.

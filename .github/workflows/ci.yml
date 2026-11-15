@@ -4,7 +4,7 @@ on:
   push:
     branches: [main]
   pull_request:
-  # Von Hand auslösbar (auch der Durchspieltest, siehe unten).
+  # Von Hand auslösbar (auch der Rauchtest im Browser, siehe unten).
   workflow_dispatch:
 
 # Ältere Läufe derselben Pull-Request werden abgebrochen. Läufe auf main laufen zu Ende,
@@ -52,19 +52,19 @@ jobs:
         with:
           path: packages/app/dist
 
-  # Browser-Tests mit Playwright (packages/app/pruefung/): nur der Durchspieltest, nur mit Chromium und nur nach einem
-  # Push auf main (oder von Hand). Eigener Job ohne `needs`-Verbindung zur Veröffentlichung: Er hält sie nicht auf, bis
-  # er hier einige Male stabil lief (design/beobachtungen/technik-und-pflege.md).
-  # Ohne Grafikkarte zeichnet SwiftShader. Das volle Spieljahr ist der längste Test und brauchte so (lokal auf vier
-  # Kernen gemessen) rund 15 Minuten, auf den langsameren Runnern wäre es wieder nahe der halben Stunde des alten Jobs.
-  # Darum läuft es hier gekürzt (KURZ=1, bis Herbstbeginn: ein Festtag mit Minispiel, Schlupf, alle besonderen Tage),
-  # die übrigen Tests des Durchspiels vollständig und parallel daneben (lokal zusammen rund 10 Minuten). Die
-  # Oberflächenprüfung und das volle Jahr laufen in der Abschlussprüfung (werkzeuge/abschluss.sh) mit Grafikkarte.
+  # Rauchtest im Browser (Playwright, Chromium): die Tests mit dem Tag `@rauch` aus packages/app/pruefung/durchspiel.pw.ts
+  # (neues Spiel, Festtag mit Minispiel bis zum Ergebnis, alter Spielstand weitergespielt), je Test ein Worker. Nur nach
+  # einem Push auf main (oder von Hand). Eigener Job ohne `needs`-Verbindung zur Veröffentlichung: Er hält sie nicht
+  # auf, bis er hier einige Male stabil lief (design/beobachtungen/technik-und-pflege.md).
+  # Ohne Grafikkarte zeichnet SwiftShader. Alle übrigen Browser-Tests (volles Spieljahr, Zucht, Oberflächenprüfung …)
+  # laufen vor jedem Push in der Abschlussprüfung (werkzeuge/abschluss.sh) mit Grafikkarte und werden hier nicht
+  # wiederholt. Installation und Build laufen hier selbst: Das Build-Artefakt von `pruefen` zu nehmen hieße, auf dessen
+  # Typprüfung und Tests zu warten, und `npm ci` bräuchte es für Playwright und den Vorschau-Server ohnehin.
   browser:
-    name: Durchspieltest (Playwright, Chromium)
+    name: Rauchtest (Playwright, Chromium)
     runs-on: ubuntu-latest
     if: (github.event_name == 'push' && github.ref == 'refs/heads/main') || github.event_name == 'workflow_dispatch'
-    timeout-minutes: 40
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
 
@@ -94,14 +94,13 @@ jobs:
       - name: Build der App
         run: npm run -w packages/app build
 
-      - name: Durchspieltest
+      - name: Rauchtest
         working-directory: packages/app
         env:
           GRAFIK: swiftshader
-          KURZ: '1'
           WORKERS: '3'
           AUSGABE: dist
-        run: npx playwright test durchspiel
+        run: npx playwright test --grep @rauch
 
       # Bei Fehlschlag: Bericht, Prüfbilder und Spuren (Trace) zum Herunterladen
       - name: Bericht und Spuren sichern

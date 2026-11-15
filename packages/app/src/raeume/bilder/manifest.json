@@ -3086,6 +3086,25 @@
     ],
     "quelle": "werkzeuge/raeume/figuren_freistellen.py: portraets/tieraerztin-hella objekt-s4"
   },
+  "portraets/verband": {
+    "datei": "portraets/verband.webp",
+    "art": "sprite",
+    "breite": 484,
+    "hoehe": 600,
+    "fuss": [
+      0.5103,
+      0.995
+    ],
+    "stand": [
+      0.0041,
+      0.9793
+    ],
+    "schwerpunkt": [
+      0.4841,
+      0.58
+    ],
+    "quelle": "werkzeuge/raeume/figuren_freistellen.py: portraets/verband neu-schreiberin-portraet-s3"
+  },
   "portraets/vermittlerin": {
     "datei": "portraets/vermittlerin.webp",
     "art": "sprite",

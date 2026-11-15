@@ -1,6 +1,6 @@
 <!--
   Verbandshaus (Stadt): Gespräch mit der Schreiberin des Züchterverbands – von hier aus Deckkatalog, Standardtafel,
-  Farbschläge (Anmeldung) und das Register des Zuchtbuchs. Porträt als Platzhalter, bis es gemalt ist.
+  Farbschläge (Anmeldung) und das Register des Zuchtbuchs. Gemaltes Porträt der Schreiberin (`portraets/verband`).
 -->
 <script lang="ts">
   import {

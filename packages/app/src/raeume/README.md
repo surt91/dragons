@@ -93,7 +93,7 @@ Bis neue Raumbilder entstehen, sitzen die neuen Fenster an vorhandenen gemalten 
 | Zuwendung, besondere Tage | Boxansicht: Bürste (Pflegen, Schauvorbereitung), Ball (Spielen, Ausflug), Sattel (Training, Technik üben); am Ei die Brutpflege |
 | Anschlagbrett, Startaussicht, Ergebnisse | Anschlagbrett in der Stadt (Aushänge: nächster und übernächster Festtag) |
 | Standardtafel | grüne Tafel im Kontor (Fläche `standardtafel`), Verbandshaus in der Stadt (Gespräch, siehe unten) |
-| Verbandshaus | Fläche `verbandshaus` in der Stadt → Gespräch mit der Schreiberin (Porträt-Platzhalter `portraets/verband`): Deckkatalog, Farbschläge, Standardtafel, Register des Zuchtbuchs |
+| Verbandshaus | Fläche `verbandshaus` in der Stadt → Gespräch mit der Schreiberin (gemaltes Porträt `portraets/verband`): Deckkatalog, Farbschläge, Standardtafel, Register des Zuchtbuchs |
 | Deckkatalog | Verbandshaus, Knopf im Paarungsbuch (Pult im Bruthaus), Menü |
 | Farbschläge | Verbandshaus, Knopf an der Standardtafel, Halt „Farbschlag anmeldbar“ |
 | Zuchtbuch | Buch auf dem Schreibtisch im Kontor (Anker `zuchtbuch`, gemaltes Buch `requisiten/lebensbuch`, bis ein eigenes Bild kommt), Archivregal im Labor (ersetzt das Stammbaum-Fenster), Taste Z, Schlupfbrief, Steckbrief |
@@ -228,8 +228,8 @@ Stand 2026-11-07. Format jeweils wie oben; Anker nach der Platzhalter-Skizze bzw
 | `hof/labor-3`, `hof/bruthaus-2`, `hof/bruthaus-3`, `hof/kontor-2`, `hof/kontor-3` (+ `-winter`) | Sprites wie Stufe 1 | Anker `<gebaeude>-<stufe>` in `daten/hof.ts` (Breite je Stufe) |
 | `labor/blutprobenkasten` | Sprite, Höhe ≈ 120 px | Anker `blutprobenkasten` (Tisch) |
 | `labor/talentspaeher` | Figur, Höhe ≈ 495 px | Anker `talentspaeher` (geliefert; `labor/farbkundler` im alten Stil bleibt nur als Rückfall) |
-| `figuren/stallbursche`, `figuren/flugjockey-wendel`, `figuren/flugjockey-ilka`, `figuren/handlerin-ammerland`, `figuren/haendlerin`, Bewerber `figuren/<kandidat-id>` | Figuren mit Alpha | Stall `person-1…2`, Stadt `haendler`, `bewerber-1…5` |
-| `portraets/<personal-id>`, `portraets/haendlerin`, `portraets/vermittlerin`, `portraets/feinmechaniker` | Kopf und Schultern, ≈ 5 : 6 | Dialogfenster (links) |
+| `figuren/stallbursche`, `figuren/flugjockey-wendel`, `figuren/flugjockey-ilka`, `figuren/handlerin-ammerland`, `figuren/haendlerin`, Bewerber `figuren/<kandidat-id>` | Figuren mit Alpha | Stall `person-1…2`, Stadt `haendler`, `bewerber-1…5`; `figuren/richter`, `figuren/richterin` (ohne Schatten-Ebene) zeichnet die Ringvorführung hinter dem Richterpult |
+| `portraets/<personal-id>`, `portraets/haendlerin`, `portraets/vermittlerin`, `portraets/feinmechaniker`, `portraets/verband` (Schreiberin) | Kopf und Schultern, ≈ 5 : 6 | Dialogfenster (links) |
 | `requisiten/nest-hinten`, `requisiten/nest-vorn` | Nest in zwei Ebenen (Ei liegt dazwischen) | Anker `nest-i` |
 | `strohlager`, `buerste`, `ball`, `sattel`, `pergament`, `lebensbuch`, `bilderrahmen` | Sprites | jeweilige Anker (Stall `not-i`, Boxansicht) |
 | Bautisch (zwei Zustände: mit und ohne aufgerollten Plan), Trophäen (Form je Disziplin und Einzelstück, Material je Liga, Plakette mit Anzahl) | in situ gezeichnet: `kontor/bautisch`, `kontor/bautisch-plan`, `kontor/trophaee-*`, `kontor/plakette`; die SVG-Requisiten in `Requisite.svelte` bleiben nur als Rückfall | Kontor `bautisch`, `pokal-1…8`. Bauplätze auf der Übersicht entfallen; die alten Sprites `requisiten/bauschild`, `hof/bauplatz` und `requisiten/pokal-gold` sind entfernt (`113cea6`) |

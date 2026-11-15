@@ -7,13 +7,13 @@ Stand: 2026-11-15, nachts. `main` ist gepusht: Browser-Prüfungen laufen über P
 ## Läuft gerade
 
 - Zweig `minispiel-huelle`: gemeinsame Hülle der Minispiele, danach größere Spielfläche (Wunsch des Auftraggebers; Vorher-Nachher-Bilder unter `packages/app/screenshots/minispiel-groesse/`).
-- Zweig `trainingsplatz-kern`: ADR zum Trainingsplatz, Anlagen, Meistertechniken, Lehrauftrag, Mentor, Übungslauf – nur Kern und Design.
+- Zweige `trainingsplatz-kern` (Kern und Design) und `trainingsplatz-app` (App-Teil, enthält den Kern-Zweig).
 
 Arbeitsweise für Zweige: je Agent ein eigener Worktree (`.claude/worktrees/`) mit eigenem Zweig; sie mergen und pushen nicht selbst. Zusammenführen: Zweig für Zweig nach `main` mergen (die Dateien in `design/beobachtungen/` haben einen union-Merge; danach auf doppelte Zeilen sehen), dann Tests, Typprüfung und `werkzeuge/abschluss.sh`, dann pushen (Regel in der [`CLAUDE.md`](../CLAUDE.md)). Fertige Worktrees und Zweige danach entfernen.
 
 ## Als Nächstes, in dieser Reihenfolge
 
-1. **Trainingsplatz und weitere Techniken** (Zuschnitt „Mittel“, vom Auftraggeber am 2026-11-15 entschieden; [ADR 0022](entscheidungen/0022-trainingsplatz-und-meistertechniken.md)): Kern im Zweig `trainingsplatz-kern` fertig (Anlagen, Übungslauf, Lehrauftrag, vier Meistertechniken, Mentor). Es fehlt der App-Teil (Raum als Panorama mit Platzhalter, Bautisch, Übersicht, Übungslauf- und Technikfenster, Coaches am Platz; Arbeitsliste in [Technik und Pflege](beobachtungen/technik-und-pflege.md)), dann die Bilder. Nicht ohne den App-Teil pushen: Die Anlagen erscheinen sonst am Bautisch ohne Raum. Vorläufige Wahlen des Kerns dem Auftraggeber zur Abnahme vorlegen.
+1. **Trainingsplatz und weitere Techniken** ([ADR 0022](entscheidungen/0022-trainingsplatz-und-meistertechniken.md)): Kern im Zweig `trainingsplatz-kern`, App-Teil im Zweig `trainingsplatz-app` (darauf aufgebaut, `main` mit Minispiel-Hülle hineingeführt): Raum als Panorama mit Platzhaltern, Übersicht, Bautisch, Lehrauftrag, Übungslauf, Technikfenster, Coaches am Platz; Vorführstand `?demo=trainingsplatz`. Beide zusammen nach `main` führen (nicht den Kern allein: die Anlagen erschienen sonst am Bautisch ohne Raum). Danach die Bilder malen (Liste in [Räume und Bilder](beobachtungen/raeume-und-bilder.md#platzhalter-und-fehlende-bilder)). Vorläufige Wahlen des Kerns und des App-Teils dem Auftraggeber zur Abnahme vorlegen.
 2. **Kleines zum Zielschießen:** gemalter Pokal und Aushang (Bildserver), dritter Aushang in der Stadt.
 3. **Erholung nach verlorenem Grafikkontext:** Die Darstellung behandelt `webglcontextlost` nicht, Bilder bleiben auf „wird gemalt …“ stehen ([Technik und Pflege](beobachtungen/technik-und-pflege.md)).
 4. **Kampf** als vierte Disziplin, direkt gewertet. Vorher die Hülle der Minispiele als gemeinsamer Baustein. Modus (Einzelkampf, Turnierbaum) und Verletzungen werden dann mit dem Auftraggeber entschieden ([Wettbewerbe](systeme/wettbewerbe.md)).

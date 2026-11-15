@@ -298,12 +298,14 @@ export interface NpcFeldDef extends Readonly<Record<Disziplin, NpcStaerke>> {
  * - Dorf: etwa auf dem Niveau guter Wildtiere – die Gründer sind dort von Anfang an Podestkandidaten.
  * - Regional: ein bis zwei Generationen gezielter Zucht voraus; trainierte Gründer kommen nicht sofort aufs Podest.
  * - Königlich: eine fast durchgezüchtete Linie, gut 25 % über der Dorfliga.
+ * Das Zielschießen liegt über dem Rennen: Die Gründer (Funkendrachen) zielen genau, und mit einer dritten Disziplin
+ * findet ein Gestüt leichter eine Veranstaltung, die ihm liegt (Langzeit-Probe, balancing.md).
  */
 export const NPC_FELD: Readonly<Record<Liga, NpcFeldDef>> = {
   dorf: {
     schau: { mittel: 0.57, streuung: 0.11 },
     rennen: { mittel: 0.8, streuung: 0.05 },
-    zielschiessen: { mittel: 0.8, streuung: 0.05 },
+    zielschiessen: { mittel: 0.95, streuung: 0.05 },
     erfahrung: [0, 40],
     skill: [0, 4],
     bindung: { vertraut: 0.75, verbunden: 0.2, seelenband: 0.05 },
@@ -313,7 +315,7 @@ export const NPC_FELD: Readonly<Record<Liga, NpcFeldDef>> = {
   regional: {
     schau: { mittel: 0.75, streuung: 0.03 },
     rennen: { mittel: 1.05, streuung: 0.03 },
-    zielschiessen: { mittel: 1.05, streuung: 0.03 },
+    zielschiessen: { mittel: 1.15, streuung: 0.03 },
     erfahrung: [30, 80],
     skill: [2, 7],
     bindung: { vertraut: 0.45, verbunden: 0.4, seelenband: 0.15 },
@@ -323,7 +325,7 @@ export const NPC_FELD: Readonly<Record<Liga, NpcFeldDef>> = {
   koeniglich: {
     schau: { mittel: 0.86, streuung: 0.025 },
     rennen: { mittel: 1.18, streuung: 0.03 },
-    zielschiessen: { mittel: 1.18, streuung: 0.03 },
+    zielschiessen: { mittel: 1.28, streuung: 0.03 },
     erfahrung: [50, 100],
     skill: [4, 9],
     bindung: { vertraut: 0.3, verbunden: 0.45, seelenband: 0.25 },

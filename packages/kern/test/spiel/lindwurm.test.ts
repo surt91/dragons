@@ -94,6 +94,11 @@ describe('Lindwurm: Erbgut und verdeckte Flügel (ADR 0017)', () => {
       expect(hauptart(k.artanteile)).toBeNull();
       expect(k.fruchtbarkeitsFaktor).toBeLessThanOrEqual(0.1);
     }
+    // Ohne eigenen Standard misst ihn der Vergleich am nächsten Standard der spielbaren Arten und sagt das
+    const k = kinder[0]!;
+    const v2 = standardvergleich({ ...s, drachen: { ...s.drachen, [k.id]: k } }, k.id);
+    expect(v2.naechsterStandard).toBe(true);
+    expect(SPIEL_ARTEN).toContain(v2.art);
   });
 
   it('verdeckte Flügel kehren zurück: Unter den Enkeln zweier Kriechwyvern fliegen manche wieder, auch mit der Flügelform des Lindwurms', () => {
@@ -140,7 +145,7 @@ describe('Lindwurm im Spiel: Standard, Artklasse, Händler, Deckkatalog (ADR 001
     const funken = fest.veranstaltungen.find((v) => v.liga === 'dorf' && v.klasse === 'funkendrache')!;
     expect(pruefeStart(t, funken.id, m)).toMatch(/Artklasse/);
     for (let seed = 1; seed <= 5; seed++) expect(gegnerfeld(seed, klasse).every((g) => g.art === 'lindwurm')).toBe(true);
-    expect(standardvergleich(t, m).art).toBe('lindwurm');
+    expect(standardvergleich(t, m)).toMatchObject({ art: 'lindwurm', naechsterStandard: false });
     // Die Rangliste nennt die Gastgestüte als Feld, nicht über ihren Namen.
     const n = bereiteStartVor(t, klasse.id, m);
     const r = werteStartAus(n.stand, n.vorbereitung.start.id, 0.5);

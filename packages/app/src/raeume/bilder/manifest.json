@@ -558,6 +558,36 @@
     ],
     "quelle": "werkzeuge/raeume/figuren_freistellen.py: figuren/richterin neu-richterin-s3"
   },
+  "figuren/schiessmeister-konrad": {
+    "datei": "figuren/schiessmeister-konrad.webp",
+    "art": "sprite",
+    "breite": 293,
+    "hoehe": 700,
+    "fuss": [
+      0.7799,
+      1.0
+    ],
+    "stand": [
+      0.0819,
+      0.843
+    ],
+    "schwerpunkt": [
+      0.4902,
+      0.4884
+    ],
+    "quelle": "werkzeuge/raeume/figuren_freistellen.py: figuren/schiessmeister-konrad neu-schiessmeister-konrad-s3",
+    "schatten": "figuren/schiessmeister-konrad-schatten",
+    "schattenVersatz": [
+      -6,
+      -4
+    ]
+  },
+  "figuren/schiessmeister-konrad-schatten": {
+    "datei": "figuren/schiessmeister-konrad-schatten.webp",
+    "art": "schatten",
+    "breite": 311,
+    "hoehe": 719
+  },
   "figuren/stallbursche": {
     "datei": "figuren/stallbursche.webp",
     "art": "sprite",

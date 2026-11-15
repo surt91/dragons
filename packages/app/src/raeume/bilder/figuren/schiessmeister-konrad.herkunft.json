@@ -1,0 +1,24 @@
+{
+  "bild": "neu-schiessmeister-konrad",
+  "stem": "figuren/schiessmeister-konrad:neu-schiessmeister-konrad-s3",
+  "ziel": "figuren/schiessmeister-konrad",
+  "seed": 3,
+  "breite": 768,
+  "hoehe": 1152,
+  "transparent": false,
+  "referenzen": [],
+  "stil": "papier-federaquarell",
+  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+  "prompt": "A flat paper cut-out for a 19th-century paper toy theatre, drawn as a hand-coloured pen drawing like a naturalist's study: firm, lively line work in warm brown ink with fine parallel hatching in the shadows, washed over with transparent watercolour in natural colours so that the ink lines show through everywhere, on cream paper that is left open for the lights; rooms and scenery are tinted in pale, restrained washes, no opaque paint and no smooth digital shading. It is cut cleanly along its drawn outline, without any white border, white outline or sticker edge. Completely flat, no three-dimensional modelling. Full body from head to feet, standing, facing the viewer, the camera elevated and looking down at about 20 degrees, like a tall person a few steps away, so the tops of the shoulders and the feet on the ground are seen from slightly above. Only this single person, isolated, nothing else, no floor, no shadow. Centered with margin. A sturdy target-shooting master for fire-breathing dragons, a man in his fifties with a short grey beard and a weathered, calm face, a dark-green wool coat under a scorched leather apron, thick leather gauntlets, a brass spyglass on his belt, holding a small round wooden target board with painted rings under his arm. Nothing in the picture carries letters, numbers or writing.",
+  "dauer": 14.2,
+  "dunkel_anteil": 0.096,
+  "rohbild": "papier/neu-schiessmeister-konrad-s3",
+  "freistellen": {
+    "prompt": "Keep the standing person exactly as they are, with all its parts, colours and lines. Paint everything else in the picture – the background, the paper, the ground and any shadow on the ground – in one flat, uniform pure green colour (#00FF00) without any texture, lines or shading. Nothing else changes.",
+    "seed": 3,
+    "werkzeug": "werkzeuge/raeume/figuren_freistellen.py"
+  },
+  "urteil": "ok (freigestellt)",
+  "werkzeug": "werkzeuge/raeume/figuren_freistellen.py",
+  "geliefert": "2026-11-16 00:35"
+}

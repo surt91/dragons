@@ -11,6 +11,7 @@
   import { bildUrl } from '../raeume/bildquellen.ts';
   import { spiel } from '../lib/spiel.svelte.ts';
   import { formatGold } from '../lib/texte.ts';
+  import { gebaeudeBild } from '../lib/trainingsplatz.ts';
 
   interface Props {
     gebaeude: GebaeudeId;
@@ -19,8 +20,8 @@
 
   let { gebaeude, schliessen }: Props = $props();
   const info = $derived(gebaeudeInfo(spiel.stand, gebaeude));
-  const bildJetzt = $derived(`hof/${gebaeude}-${info.stufe}`);
-  const bildNaechst = $derived(`hof/${gebaeude}-${info.stufe + 1}`);
+  const bildJetzt = $derived(gebaeudeBild(gebaeude, info.stufe));
+  const bildNaechst = $derived(gebaeudeBild(gebaeude, info.stufe + 1));
 
   function bauen(): void {
     const name = info.naechsteStufe?.name;

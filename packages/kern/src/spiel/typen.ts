@@ -24,8 +24,11 @@ import type { Artanteile } from '../kreuzbarkeit.ts';
  * Techniken, Schauvorbereitung und Bindungsmomente am Drachen.
  * Version 5: verdichtete Datei – Genome kompakt nach dem Genschema der Hülle (`speicherform.ts`), Ranglisten älter als
  * ein Spieljahr gekürzt (`Platzierung.platz`), alte Einladungen entfernt; Version-4-Stände werden migriert.
+ * Version 6: das Gestüt merkt sich dauerhaft, welche Ausflugsszenen es erlebt hat, und hält Platz für Gerüchte und
+ * Ausflugsgegenstände (`stand.ausfluege`, Grundlage des späteren Abenteuerbuchs); Version-5-Stände werden migriert,
+ * die erlebten Szenen aus den Lebensbüchern.
  */
-export const SPIELSTAND_VERSION = 5;
+export const SPIELSTAND_VERSION = 6;
 
 /**
  * Disziplinen in ihrer Reihenfolge (Anschlagbrett, Jahreswertung). Eine neue Disziplin kommt hier hinzu; jede Tabelle
@@ -634,6 +637,8 @@ export interface Spielstand {
   readonly zuwendung: Zuwendungsstand;
   /** Zeit im Fluss (ADR 0013): Halte, schon gesehene Anlässe, Zeitraum seit dem letzten Halt. */
   readonly zeit: Zeitstand;
+  /** Was das Gestüt auf Ausflügen erlebt hat und mitbringt (design/systeme/abenteuer.md). */
+  readonly ausfluege: Ausflugsstand;
   /** Briefe, neueste zuletzt. */
   readonly post: readonly Brief[];
   readonly ahnengalerie: readonly AhnenEintrag[];
@@ -668,6 +673,39 @@ export interface Zuwendungsstand {
   readonly szenen: readonly string[];
   /** Stimmungspunkte aus besonderen Tagen dieser Woche (je Drache), gehen in die Stimmung der Woche ein. */
   readonly stimmung: Readonly<Record<string, number>>;
+}
+
+/**
+ * Gerücht über ein Ausflugsziel (design/systeme/abenteuer.md). Noch ohne Katalog: Sobald es Gerüchte gibt, wird der
+ * Typ zur Aufzählung ihrer IDs, und Voraussetzungen und gespeicherte Stände werden daran geprüft.
+ */
+export type GeruechtId = string;
+/** Gegenstand für Ausflüge (Laterne, Seil …), wirkt nur als Schlüssel. Noch ohne Katalog, wie `GeruechtId`. */
+export type GegenstandId = string;
+
+/**
+ * Ausflüge über die Jahreszeit hinaus: Grundlage des Abenteuerbuchs und der Voraussetzungen von Szenen. Alle Listen
+ * wachsen nur mit ihrem Katalog (Szenen, Gerüchte, Gegenstände), nicht mit der Spielzeit.
+ */
+export interface Ausflugsstand {
+  /** Je Szene (`AusflugSzeneDef.id`), die das Gestüt schon erlebt hat; unerlebte Szenen fehlen. */
+  readonly erlebt: Readonly<Record<string, ErlebteSzene>>;
+  /** Bekannte Gerüchte, in der Reihenfolge, in der das Gestüt sie gehört hat, ohne Doppelte. */
+  readonly geruechte: readonly GeruechtId[];
+  /** Gegenstände für Ausflüge, die das Gestüt besitzt, ohne Doppelte. */
+  readonly gegenstaende: readonly GegenstandId[];
+}
+
+/** Eine erlebte Ausflugsszene (zählt, sobald die Wahl getroffen ist). */
+export interface ErlebteSzene {
+  readonly anzahl: number;
+  /** Woche des ersten Males und der Drache, der dabei war (ID). */
+  readonly ersteWoche: number;
+  readonly ersterDrache: string;
+  /** Schon getroffene Wahlen (Indizes, aufsteigend; leer bei Szenen, die vor Version 6 erlebt wurden). */
+  readonly gewaehlt: readonly number[];
+  /** Woche, in der eine Wahl die Szene abgeschlossen hat (z. B. Schatz gefunden); fehlt = nicht abgeschlossen. */
+  readonly abgeschlossen?: number;
 }
 
 /** Warum „Weiter“ anhält (ADR 0013). */

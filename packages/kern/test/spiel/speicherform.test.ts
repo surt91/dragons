@@ -22,7 +22,7 @@ describe('Kompakte Speicherform der Genome (Version 5)', () => {
     const s = gemischterStand();
     const text = serialisiere(s);
     const huelle = JSON.parse(text);
-    expect(huelle).toMatchObject({ format: FORMAT, version: 5, genschema: genschema() });
+    expect(huelle).toMatchObject({ format: FORMAT, version: 6, genschema: genschema() });
     for (const d of Object.values(huelle.stand.drachen) as { genom: unknown }[]) expect(typeof d.genom).toBe('string');
     for (const a of huelle.stand.markt.angebot as { drache: { genom: unknown } }[]) expect(typeof a.drache.genom).toBe('string');
     expect(deserialisiere(text)).toEqual(s);

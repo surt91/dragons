@@ -7,11 +7,16 @@
  * Solange die Wahl aussteht, liefert `laufenderAusflug(stand)` die Szene erneut (z. B. nach dem Laden).
  *
  * Die Szene wird gewichtet gewählt: Szenen, die zu Eigenheiten, Art, Wesen oder Lieblingsbeschäftigung passen, kommen
- * öfter; die zuletzt erlebten werden gemieden, solange es am Ziel andere gibt.
+ * öfter; die zuletzt erlebten werden gemieden, solange es am Ziel andere gibt. In Frage kommen nur Szenen, deren
+ * Voraussetzungen erfüllt sind, die nicht abgeschlossen sind und in denen mindestens eine Wahl möglich ist.
+ *
+ * Mit der Wahl merkt sich das Gestüt die Szene dauerhaft (`stand.ausfluege.erlebt`): wie oft, wann und mit wem zuerst,
+ * welche Wahlen schon getroffen wurden und ob eine Wahl sie abgeschlossen hat.
  */
 import type { Zufall } from '../zufall.ts';
 import {
-  AUSFLUG, AUSFLUGSZIELE, AUSFLUG_SZENEN, type AusflugSzeneDef, type AusflugszielDef, type AusflugszielId,
+  AUSFLUG, AUSFLUGSZIELE, AUSFLUG_SZENEN, type AusflugSzeneDef, type AusflugVoraussetzung, type AusflugszielDef,
+  type AusflugszielId,
 } from './daten/ausfluege.ts';
 import { TAETIGKEITEN } from './daten/drachenleben.ts';
 import { DISZIPLIN_NAMEN } from './daten/wettbewerb.ts';
@@ -24,7 +29,7 @@ import {
 } from './drachenleben.ts';
 import { fuelleText, hauptart, istEigen, lebensphase, mitDrache, zufallsstrom } from './grundlagen.ts';
 import { STIMMUNGEN } from './daten/drachenleben.ts';
-import { type Drache, type Spielstand, Spielfehler } from './typen.ts';
+import { type Ausflugsstand, type Drache, type Spielstand, Spielfehler } from './typen.ts';
 
 export interface AusflugszielInfo {
   readonly id: AusflugszielId;
@@ -77,9 +82,36 @@ function treffer(szene: AusflugSzeneDef, d: Drache): number {
     + (p.beschaeftigung?.includes(d.vorlieben.beschaeftigung) ? 1 : 0);
 }
 
+/** Ist eine Voraussetzung im Stand der Ausflüge erfüllt? */
+export function voraussetzungErfuellt(v: AusflugVoraussetzung, a: Ausflugsstand): boolean {
+  switch (v.art) {
+    case 'erlebt': return a.erlebt[v.szene] !== undefined;
+    case 'abgeschlossen': return a.erlebt[v.szene]?.abgeschlossen !== undefined;
+    case 'geruecht': return a.geruechte.includes(v.geruecht);
+    case 'gegenstand': return a.gegenstaende.includes(v.gegenstand);
+    default: {
+      const unbekannt: never = v;
+      throw new Error(`Unbekannte Voraussetzung ${JSON.stringify(unbekannt)}`);
+    }
+  }
+}
+
+function alleErfuellt(liste: readonly AusflugVoraussetzung[] | undefined, a: Ausflugsstand): boolean {
+  return (liste ?? []).every((v) => voraussetzungErfuellt(v, a));
+}
+
+/** Kann die Szene vorkommen? Voraussetzungen erfüllt, nicht abgeschlossen, mindestens eine Wahl möglich. */
+export function szeneMoeglich(def: AusflugSzeneDef, a: Ausflugsstand): boolean {
+  return a.erlebt[def.id]?.abgeschlossen === undefined && alleErfuellt(def.voraussetzungen, a)
+    && def.wahl.some((w) => alleErfuellt(w.voraussetzungen, a));
+}
+
 /** Wählt die Szene am Ziel: passende öfter, zuletzt erlebte nicht so bald wieder. */
-function waehleSzene(stand: Spielstand, d: Drache, ziel: AusflugszielId, zufall: Zufall): AusflugSzeneDef {
-  const alle = AUSFLUG_SZENEN.filter((x) => x.ziel === ziel);
+export function waehleSzene(
+  stand: Spielstand, d: Drache, ziel: AusflugszielId, zufall: Zufall, szenen: readonly AusflugSzeneDef[] = AUSFLUG_SZENEN,
+): AusflugSzeneDef {
+  const alle = szenen.filter((x) => x.ziel === ziel && szeneMoeglich(x, stand.ausfluege));
+  if (alle.length === 0) throw new Error(`Am Ausflugsziel ${ziel} ist keine Szene möglich.`);
   const verlauf = stand.zuwendung.szenen;
   const kuerzlich = new Set(verlauf.slice(-AUSFLUG.erinnerung));
   let pool = alle.filter((x) => !kuerzlich.has(x.id));
@@ -104,16 +136,16 @@ export interface AusflugSzene {
   readonly szeneId: string;
   readonly titel: string;
   readonly text: string;
-  /** Zwei Wahlmöglichkeiten; `waehleImAusflug(stand, index)`. */
-  readonly wahl: readonly { readonly index: 0 | 1; readonly text: string }[];
+  /** Zwei Wahlmöglichkeiten; `waehleImAusflug(stand, index)`. `moeglich`: Voraussetzungen der Wahl erfüllt. */
+  readonly wahl: readonly { readonly index: 0 | 1; readonly text: string; readonly moeglich: boolean }[];
 }
 
-function szeneAnzeige(d: Drache, def: AusflugSzeneDef): AusflugSzene {
+function szeneAnzeige(a: Ausflugsstand, d: Drache, def: AusflugSzeneDef): AusflugSzene {
   const ziel = AUSFLUGSZIELE[def.ziel];
   return {
     drachenId: d.id, name: d.rufname, ziel: { id: ziel.id, name: ziel.name, reiten: ziel.reiten }, szeneId: def.id,
     titel: fuelleText(def.titel, d), text: fuelleText(def.text, d),
-    wahl: def.wahl.map((w, i) => ({ index: i as 0 | 1, text: fuelleText(w.text, d) })),
+    wahl: def.wahl.map((w, i) => ({ index: i as 0 | 1, text: fuelleText(w.text, d), moeglich: alleErfuellt(w.voraussetzungen, a) })),
   };
 }
 
@@ -134,7 +166,7 @@ export function beginneAusflug(stand: Spielstand, drachenId: string, zielId: str
       szenen: [...s.zuwendung.szenen, def.id].slice(-2 * AUSFLUG.erinnerung),
     },
   };
-  return { stand: s, szene: szeneAnzeige(d, def) };
+  return { stand: s, szene: szeneAnzeige(s.ausfluege, d, def) };
 }
 
 /** Die Szene des begonnenen Ausflugs (Wahl steht noch aus) oder `null`. */
@@ -142,13 +174,15 @@ export function laufenderAusflug(stand: Spielstand): AusflugSzene | null {
   const a = stand.zuwendung.ausflug;
   const d = a ? stand.drachen[a.drachenId] : undefined;
   const def = a ? AUSFLUG_SZENEN.find((x) => x.id === a.szene) : undefined;
-  return d && def ? szeneAnzeige(d, def) : null;
+  return d && def ? szeneAnzeige(stand.ausfluege, d, def) : null;
 }
 
 /** Prüft eine Wahl im laufenden Ausflug; Grund oder `null`. */
 export function pruefeAusflugswahl(stand: Spielstand, wahl: number): string | null {
-  if (!laufenderAusflug(stand)) return 'Gerade ist kein Ausflug unterwegs.';
+  const szene = laufenderAusflug(stand);
+  if (!szene) return 'Gerade ist kein Ausflug unterwegs.';
   if (wahl !== 0 && wahl !== 1) return 'Bitte eine der beiden Möglichkeiten wählen.';
+  if (!szene.wahl[wahl]!.moeglich) return 'Dafür fehlt euch noch etwas.';
   return null;
 }
 
@@ -158,6 +192,28 @@ export interface AusflugErgebnis extends TagErgebnis {
   /** Neu entdeckte Eigenheit oder Vorliebe (Text) oder `null`. */
   readonly entdeckung: string | null;
   readonly fundstueck: string | null;
+}
+
+/**
+ * Vermerkt eine erlebte Szene mit der getroffenen Wahl: zählt, merkt das erste Mal (Woche, Drache), die Wahl und ob
+ * sie die Szene abschließt.
+ */
+export function vermerkeSzene(
+  a: Ausflugsstand, def: AusflugSzeneDef, wahl: 0 | 1, drachenId: string, woche: number,
+): Ausflugsstand {
+  const alt = a.erlebt[def.id];
+  const gewaehlt = alt?.gewaehlt.includes(wahl) ? alt.gewaehlt : [...(alt?.gewaehlt ?? []), wahl].sort((x, y) => x - y);
+  const abgeschlossen = alt?.abgeschlossen ?? (def.wahl[wahl].ergebnis.schliesstAb ? woche : undefined);
+  return {
+    ...a,
+    erlebt: {
+      ...a.erlebt,
+      [def.id]: {
+        anzahl: (alt?.anzahl ?? 0) + 1, ersteWoche: alt?.ersteWoche ?? woche, ersterDrache: alt?.ersterDrache ?? drachenId,
+        gewaehlt, ...(abgeschlossen === undefined ? {} : { abgeschlossen }),
+      },
+    },
+  };
 }
 
 /** Hebt die angezeigte Stimmung sofort um eine Stufe (die Woche rechnet sie am Ende mit den Stimmungspunkten neu). */
@@ -223,6 +279,7 @@ export function waehleImAusflug(stand: Spielstand, wahl: number): { stand: Spiel
     ...s,
     gestuet: { ...s.gestuet, geld: Math.round((s.gestuet.geld + gold) * 10) / 10 },
     zuwendung: { ...s.zuwendung, ausflug: null },
+    ausfluege: vermerkeSzene(s.ausfluege, def, wahl as 0 | 1, d.id, a.woche),
   };
   const fertig = abschliessen(s);
   return {

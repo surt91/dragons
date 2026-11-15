@@ -1,10 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import {
-  AUSFLUGSZIELE, AUSFLUG_SZENEN, BINDUNGSMOMENTE, type Drache, ausflugsziele, beendeWoche, beginneAusflug, bindungsmomentInfo,
+  AUSFLUGSZIELE, AUSFLUG_SZENEN, BINDUNGSMOMENTE, type Ausflugsstand, type Drache, MIGRATIONEN, ausflugsziele, beendeWoche, beginneAusflug, bindungsmomentInfo,
   hofbegleiter, laufenderAusflug, naechsteWoche, pruefeAusflug, pruefeAusflugswahl, pruefeWeiter, reitGrund, setzeZuwendung,
-  sichtbareInfo, waehleImAusflug,
+  migriere, sichtbareInfo, waehleImAusflug,
 } from '../../src/index.ts';
-import { fuelleText } from '../../src/spiel/grundlagen.ts';
+import { szeneMoeglich, vermerkeSzene, voraussetzungErfuellt, waehleSzene } from '../../src/spiel/ausflug.ts';
+import type { AusflugSzeneDef } from '../../src/spiel/daten/ausfluege.ts';
+import { fuelleText, zufallsstrom } from '../../src/spiel/grundlagen.ts';
 import { aendereDrache, fuegeTierHinzu, leeresGestuet } from './hilfen.ts';
 
 function gestuet(seed = 1, aenderung: Partial<Drache> = {}) {
@@ -156,5 +158,114 @@ describe('Bindungsmomente', () => {
     const jung = fuegeTierHinzu(s0, { geschlecht: 'maennlich', alter: 4, aenderung: { bindung: 49.9, rufname: 'Funke' } });
     const j = beendeWoche(setzeZuwendung(jung.stand, [{ taetigkeit: 'spielen', ziel: jung.id }])).stand;
     expect(j.post.find((b) => b.art === 'bindungsmoment' && b.drachenId === jung.id)!.folgen?.[0]).toMatch(/Reiten, sobald Funke erwachsen ist/);
+  });
+});
+
+describe('Erlebte Szenen und Voraussetzungen (Vorbereitung Abenteuerbuch)', () => {
+  const LEER: Ausflugsstand = { erlebt: {}, geruechte: [], gegenstaende: [] };
+
+  /** Eine Probeszene am Wald nach dem Muster der ersten Waldszene. */
+  function probe(id: string, aenderung: Partial<AusflugSzeneDef> = {}): AusflugSzeneDef {
+    return { ...AUSFLUG_SZENEN[0]!, id, ...aenderung };
+  }
+
+  it('die heutigen Szenen haben keine Voraussetzungen und schließen nichts ab; jedes Ziel hat immer eine Szene', () => {
+    for (const sz of AUSFLUG_SZENEN) {
+      expect(sz.voraussetzungen).toBeUndefined();
+      for (const w of sz.wahl) {
+        expect(w.voraussetzungen).toBeUndefined();
+        expect(w.ergebnis.schliesstAb).toBeUndefined();
+      }
+      expect(szeneMoeglich(sz, LEER)).toBe(true);
+    }
+    // Alle Szenen-IDs in Voraussetzungen gibt es (heute keine; die Prüfung gilt für spätere Daten).
+    const ids = new Set(AUSFLUG_SZENEN.map((x) => x.id));
+    const bezuege = AUSFLUG_SZENEN.flatMap((x) => [...(x.voraussetzungen ?? []), ...x.wahl.flatMap((w) => w.voraussetzungen ?? [])])
+      .flatMap((v) => ('szene' in v ? [v.szene] : []));
+    expect(bezuege.filter((id) => !ids.has(id))).toEqual([]);
+    for (const ziel of Object.keys(AUSFLUGSZIELE)) {
+      const offen = AUSFLUG_SZENEN.filter((x) => x.ziel === ziel && !x.voraussetzungen && !x.wahl.some((w) => w.ergebnis.schliesstAb));
+      expect(offen.length).toBeGreaterThanOrEqual(1);
+    }
+  });
+
+  it('Voraussetzungen: erlebt, abgeschlossen, Gerücht, Gegenstand', () => {
+    const erlebt = { anzahl: 1, ersteWoche: 3, ersterDrache: 'D1', gewaehlt: [0] };
+    const a: Ausflugsstand = {
+      erlebt: { 'wald-pilze': erlebt, 'ruinen-turm': { ...erlebt, abgeschlossen: 4 } }, geruechte: ['alte-karte'], gegenstaende: ['laterne'],
+    };
+    expect(voraussetzungErfuellt({ art: 'erlebt', szene: 'wald-pilze' }, a)).toBe(true);
+    expect(voraussetzungErfuellt({ art: 'erlebt', szene: 'kueste-ebbe' }, a)).toBe(false);
+    expect(voraussetzungErfuellt({ art: 'abgeschlossen', szene: 'ruinen-turm' }, a)).toBe(true);
+    expect(voraussetzungErfuellt({ art: 'abgeschlossen', szene: 'wald-pilze' }, a)).toBe(false);
+    expect(voraussetzungErfuellt({ art: 'geruecht', geruecht: 'alte-karte' }, a)).toBe(true);
+    expect(voraussetzungErfuellt({ art: 'geruecht', geruecht: 'seeschlange' }, LEER)).toBe(false);
+    expect(voraussetzungErfuellt({ art: 'gegenstand', gegenstand: 'laterne' }, a)).toBe(true);
+    expect(voraussetzungErfuellt({ art: 'gegenstand', gegenstand: 'seil' }, a)).toBe(false);
+  });
+
+  it('die Szenenauswahl beachtet Voraussetzungen, abgeschlossene Szenen und Wahlen ohne Möglichkeit', () => {
+    const geruecht = probe('probe-geruecht', { voraussetzungen: [{ art: 'geruecht', geruecht: 'alte-karte' }] });
+    const [w0, w1] = AUSFLUG_SZENEN[0]!.wahl;
+    const ohneWahl = probe('probe-laterne', {
+      wahl: [{ ...w0, voraussetzungen: [{ art: 'gegenstand', gegenstand: 'laterne' }] }, { ...w1, voraussetzungen: [{ art: 'gegenstand', gegenstand: 'laterne' }] }],
+    });
+    const schatz = probe('probe-schatz', { wahl: [{ ...w0, ergebnis: { ...w0.ergebnis, schliesstAb: true } }, w1] });
+    const szenen = [geruecht, ohneWahl, schatz];
+    const { s, a } = gestuet(3);
+    const gewaehlt = (stand: typeof s) => {
+      const ids = new Set<string>();
+      for (let seed = 1; seed <= 40; seed++) {
+        const strom = zufallsstrom({ ...stand, zufall: { seed, zaehler: 0 } });
+        ids.add(waehleSzene(strom.stand, stand.drachen[a]!, 'wald', strom.zufall, szenen).id);
+      }
+      return [...ids].sort();
+    };
+    expect(gewaehlt(s)).toEqual(['probe-schatz']);
+    const mitAllem = { ...s, ausfluege: { ...s.ausfluege, geruechte: ['alte-karte'], gegenstaende: ['laterne'] } };
+    expect(gewaehlt(mitAllem)).toEqual(['probe-geruecht', 'probe-laterne', 'probe-schatz']);
+    // Gefundener Schatz: Die Szene kommt nicht wieder.
+    const gefunden = { ...mitAllem, ausfluege: vermerkeSzene(mitAllem.ausfluege, schatz, 0, a, 7) };
+    expect(gefunden.ausfluege.erlebt['probe-schatz']).toMatchObject({ abgeschlossen: 7 });
+    expect(gewaehlt(gefunden)).toEqual(['probe-geruecht', 'probe-laterne']);
+    // Sonst bleibt keine Szene: Das ist ein Datenfehler und fällt sofort auf.
+    expect(() => waehleSzene(s, s.drachen[a]!, 'wald', zufallsstrom(s).zufall, [geruecht])).toThrow(/keine Szene/);
+  });
+
+  it('die Wahl vermerkt die Szene dauerhaft: Anzahl, erstes Mal mit Woche und Drache, getroffene Wahlen', () => {
+    const { s, a } = gestuet(4);
+    expect(s.ausfluege).toEqual(LEER);
+    const b1 = beginneAusflug(s, a, 'wald');
+    expect(b1.szene.wahl.every((w) => w.moeglich)).toBe(true);
+    // Erst die Wahl zählt.
+    expect(b1.stand.ausfluege.erlebt).toEqual({});
+    const s1 = waehleImAusflug(b1.stand, 1).stand;
+    const id = b1.szene.szeneId;
+    expect(s1.ausfluege.erlebt[id]).toEqual({ anzahl: 1, ersteWoche: s.woche, ersterDrache: a, gewaehlt: [1] });
+    // Dieselbe Szene später noch einmal mit der anderen Wahl.
+    const def = AUSFLUG_SZENEN.find((x) => x.id === id)!;
+    const zwei = vermerkeSzene(vermerkeSzene(s1.ausfluege, def, 0, 'D9', s.woche + 20), def, 0, 'D9', s.woche + 30);
+    expect(zwei.erlebt[id]).toEqual({ anzahl: 3, ersteWoche: s.woche, ersterDrache: a, gewaehlt: [0, 1] });
+    expect(zwei.erlebt[id]!.abgeschlossen).toBeUndefined();
+  });
+
+  it('Version 5 → 6: erlebte Szenen aus den Lebensbüchern, ohne bekannte Wahl; Gerüchte und Gegenstände leer', () => {
+    const roh = {
+      version: 5,
+      drachen: {
+        D1: { lebensbuch: [{ woche: 9, art: 'ausflug', text: '…', bezug: 'wald-pilze' }, { woche: 9, art: 'fundstueck', text: '…', bezug: 'wald-pilze' }] },
+        D2: { lebensbuch: [{ woche: 4, art: 'ausflug', text: '…', bezug: 'wald-pilze' }, { woche: 5, art: 'ausflug', text: '…', bezug: 'kueste-ebbe' }, { woche: 6, art: 'ausflug', text: 'ohne Bezug' }] },
+      },
+    };
+    expect(migriere(roh, MIGRATIONEN, 6)).toMatchObject({
+      version: 6,
+      ausfluege: {
+        erlebt: {
+          'wald-pilze': { anzahl: 2, ersteWoche: 4, ersterDrache: 'D2', gewaehlt: [] },
+          'kueste-ebbe': { anzahl: 1, ersteWoche: 5, ersterDrache: 'D2', gewaehlt: [] },
+        },
+        geruechte: [], gegenstaende: [],
+      },
+    });
   });
 });

@@ -6,7 +6,7 @@
  * `{ihm}` (ihm/ihr) nach dem Geschlecht des Drachen. Szenen mit `passtZu` kommen bei passenden Drachen öfter vor.
  */
 import type { ArtId } from '../../daten/referenz-aussehen.ts';
-import type { Beschaeftigung, Disziplin, EigenheitId, Lebensphase } from '../typen.ts';
+import type { Beschaeftigung, Disziplin, EigenheitId, GegenstandId, GeruechtId, Lebensphase } from '../typen.ts';
 
 export type AusflugszielId = 'wald' | 'kueste' | 'bergsee' | 'ruinen' | 'wolkenkamm' | 'nebelinseln';
 
@@ -76,11 +76,25 @@ export interface AusflugErgebnisDef {
   readonly fundstueck?: string;
   /** Etwas Erschöpfung (anstrengende Wahl). */
   readonly erschoepfung?: number;
+  /** Die Wahl schließt die Szene ab (z. B. Schatz gefunden): Danach kommt sie nicht wieder. */
+  readonly schliesstAb?: true;
 }
+
+/**
+ * Voraussetzung einer Szene oder Wahl (design/systeme/abenteuer.md), ausgewertet gegen `stand.ausfluege`.
+ * Szenen-IDs beziehen sich auf `AUSFLUG_SZENEN`.
+ */
+export type AusflugVoraussetzung =
+  | { readonly art: 'erlebt'; readonly szene: string }
+  | { readonly art: 'abgeschlossen'; readonly szene: string }
+  | { readonly art: 'geruecht'; readonly geruecht: GeruechtId }
+  | { readonly art: 'gegenstand'; readonly gegenstand: GegenstandId };
 
 export interface AusflugWahlDef {
   readonly text: string;
   readonly ergebnis: AusflugErgebnisDef;
+  /** Nur möglich, wenn alle erfüllt sind (fehlt = immer möglich). */
+  readonly voraussetzungen?: readonly AusflugVoraussetzung[];
 }
 
 export interface AusflugSzeneDef {
@@ -95,6 +109,8 @@ export interface AusflugSzeneDef {
     readonly wesen?: readonly WesenZug[];
     readonly beschaeftigung?: readonly Beschaeftigung[];
   };
+  /** Die Szene kommt nur vor, wenn alle erfüllt sind (fehlt = immer). */
+  readonly voraussetzungen?: readonly AusflugVoraussetzung[];
   readonly wahl: readonly [AusflugWahlDef, AusflugWahlDef];
 }
 

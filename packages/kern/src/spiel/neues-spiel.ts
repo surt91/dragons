@@ -74,6 +74,7 @@ export function neuesSpiel(seed: number, optionen: NeuesSpielOptionen = {}): Spi
       ausflug: null, szenen: [], stimmung: {},
     },
     zeit: { gesehen: {}, halte: [], zeitraum: leererZeitraum(0, START.geld) },
+    ausfluege: { erlebt: {}, geruechte: [], gegenstaende: [] },
     post: [],
     ahnengalerie: [],
     zucht: { halterEier: [], zuchtbuch: [], deckakte: [], farbschlaege: [] },

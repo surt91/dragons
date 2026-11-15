@@ -10,3 +10,4 @@ Regeln: Diese Dateien werden nie neu erzeugt oder umgeschrieben. Wer `SPIELSTAND
 | `version-3.json` | Wie `version-2.json`, mit dem Kern von Commit `8693a55` (letzter Stand mit Version 3), Seed 3. |
 | `version-4.json` | `packages/app/public/spielstaende/jahr-3-fruehling.json` aus Commit `e2185b4` (Langzeit-Probe, Seed 3, Jahr 3, Frühling), unverändert. |
 | `version-5.json` | `packages/app/public/spielstaende/jahr-3-fruehling.json` aus Commit `447439b` (Seed 3, Jahr 3, Frühling), unverändert. |
+| `version-6.json` | `version-5.json`s Quelle (`packages/app/public/spielstaende/jahr-3-fruehling.json`, Version 5) mit dem Kern der ersten Version 6 geladen (Migration `vonVersion5`: drei erlebte Szenen aus den Lebensbüchern), danach zwei Ausflüge mit Kupferhorn (Wald, Bergsee), `serialisiere`. |

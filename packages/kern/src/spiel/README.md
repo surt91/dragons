@@ -210,11 +210,13 @@ Einzeln eingesetzt, **sie verfallen am Ende der Jahreszeit** (kein Ansparen). Je
 | Funktion | Zweck | Prüfung |
 |---|---|---|
 | `ausflugsziele(stand, drachenId)` | **Reisekarte:** `[{ id, name, beschreibung, reiten, grund }]`; Ziele mit `reiten` nur im Flug (ab „Verbunden“, erwachsen, flugfähig) | `pruefeAusflug(stand, drachenId, zielId)` (ab Jungdrache) |
-| `beginneAusflug(stand, drachenId, zielId) → { stand, szene }` | verbraucht den Tag; `AusflugSzene` `{ drachenId, name, ziel, szeneId, titel, text, wahl: [{ index: 0 \| 1, text }] }` | `pruefeAusflug` |
+| `beginneAusflug(stand, drachenId, zielId) → { stand, szene }` | verbraucht den Tag; `AusflugSzene` `{ drachenId, name, ziel, szeneId, titel, text, wahl: [{ index: 0 \| 1, text, moeglich }] }` | `pruefeAusflug` |
 | `laufenderAusflug(stand)` | die Szene erneut (z. B. nach dem Laden), sonst `null` | |
 | `waehleImAusflug(stand, wahl) → { stand, ergebnis }` | `AusflugErgebnis` = `TagErgebnis` + `{ wahl, entdeckung, fundstueck }`: Bindung, Stimmung, Eigenheit oder Vorliebe entdecken, etwas Erfahrung, Gold, Fundstück (Lebensbuch `fundstueck`), Lebensbuch `ausflug` | `pruefeAusflugswahl` |
 
 Daten: `AUSFLUGSZIELE`, `AUSFLUG_SZENEN` (je zwei Wahlmöglichkeiten), `AUSFLUG`, `WESEN_ZUEGE`. Platzhalter `{name}`, `{er}`/`{Er}`, `{ihn}`, `{ihm}` nach dem Geschlecht. Szenen mit `passtZu` (Eigenheiten, Art, Wesenszug – `wesenZuege`, `staerksterWesenszug` –, Lieblingsbeschäftigung) kommen bei passenden Drachen öfter; zuletzt gesehene Szenen (`stand.zuwendung.szenen`) werden gemieden, solange es am Ziel andere gibt. Solange die Wahl aussteht, gehen „Weiter“ und weitere besondere Tage nicht.
+
+**Erlebte Szenen und Voraussetzungen** (Vorbereitung für das Abenteuerbuch, [abenteuer.md](../../../../design/systeme/abenteuer.md)): Mit der Wahl vermerkt das Gestüt die Szene dauerhaft in `stand.ausfluege.erlebt` (`ErlebteSzene` `{ anzahl, ersteWoche, ersterDrache, gewaehlt, abgeschlossen? }`). `stand.ausfluege.geruechte` und `.gegenstaende` (`GeruechtId`, `GegenstandId`) sind noch leer; es gibt noch keinen Katalog. Szenen und Wahlen können `voraussetzungen` (`AusflugVoraussetzung`: Szene erlebt, Szene abgeschlossen, Gerücht bekannt, Gegenstand vorhanden) tragen; eine Wahl mit `ergebnis.schliesstAb` schließt die Szene ab, danach kommt sie nicht wieder. Die Auswahl nimmt nur Szenen, die möglich sind (`szeneMoeglich`); eine Wahl ohne erfüllte Voraussetzungen ist `moeglich: false` und wird von `pruefeAusflugswahl` abgelehnt. Invariante: Jedes Ziel hat mindestens eine Szene ohne Voraussetzungen, die nichts abschließt. `stand.ausfluege` wächst nur mit den Katalogen, nicht mit der Spielzeit.
 
 ## Bindungsmomente (ADR 0013)
 

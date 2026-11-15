@@ -11,6 +11,8 @@
  * Version 5 verdichtet die Datei: Genome stehen kompakt als Textzeile nach dem Genschema der Hülle (`speicherform.ts`),
  * Ranglisten von Ergebnissen, die älter als ein Spieljahr sind, sind gekürzt (`Platzierung.platz`), und Einladungen zu
  * lange vergangenen Festtagen fallen weg. Stände der Version 4 (ausführliche Genome) werden migriert (`vonVersion4`).
+ * Version 6 merkt sich die erlebten Ausflugsszenen dauerhaft (`stand.ausfluege`); `vonVersion5` liest sie aus den
+ * Lebensbüchern der Drachen.
  *
  * **Aufzählungen wachsen ohne Migration.** Felder je Disziplin (die Erfahrung eines Drachen) füllt das Laden nach der
  * Migration mit dem heutigen Code auf (`ergaenzeAufzaehlungen`): Eine neue Disziplin braucht so keinen Versionssprung,
@@ -47,6 +49,8 @@ const V4_ARCHIV_NACH_WOCHEN = 24;
 const V4_ARCHIV_PODEST = 3;
 /** Einladungen ab diesem Alter gehören zu vergangenen Festtagen (Version 5). */
 const V4_EINLADUNG_AUFBEWAHREN_WOCHEN = 24;
+/** Lebensbuch-Eintrag eines Ausflugs in Version 5; `bezug` ist die Szenen-ID. */
+const V5_LEBENSBUCH_AUSFLUG = 'ausflug';
 
 /** Saison einer Woche, wie `saisonSchluessel` sie zur Zeit der Version 4 bildete („1-fruehling“). */
 function v4Saison(woche: number): string {
@@ -229,11 +233,33 @@ function vonVersion4(roh: Roh): Roh {
   return stand;
 }
 
+/**
+ * Version 5 → 6: Erlebte Ausflugsszenen stehen in Version 5 nur im Lebensbuch jedes Drachen (Eintrag `ausflug` mit der
+ * Szene als Bezug). Daraus entstehen Anzahl, erste Woche und erster Drache; welche Wahl getroffen wurde, ist unbekannt
+ * (leere Liste). Gerüchte und Gegenstände gab es noch nicht.
+ */
+function vonVersion5(roh: Roh): Roh {
+  const erlebt: Record<string, { anzahl: number; ersteWoche: number; ersterDrache: string; gewaehlt: number[] }> = {};
+  for (const [id, d] of Object.entries((roh.drachen ?? {}) as Record<string, Roh>)) {
+    for (const e of (Array.isArray(d.lebensbuch) ? d.lebensbuch : []) as Roh[]) {
+      if (e.art !== V5_LEBENSBUCH_AUSFLUG || typeof e.bezug !== 'string' || typeof e.woche !== 'number') continue;
+      const alt = erlebt[e.bezug];
+      if (!alt) erlebt[e.bezug] = { anzahl: 1, ersteWoche: e.woche, ersterDrache: id, gewaehlt: [] };
+      else {
+        alt.anzahl += 1;
+        if (e.woche < alt.ersteWoche) Object.assign(alt, { ersteWoche: e.woche, ersterDrache: id });
+      }
+    }
+  }
+  return { ...roh, version: 6, ausfluege: { erlebt, geruechte: [], gegenstaende: [] } };
+}
+
 /** Migrationen je Ausgangsversion (`von` → `von + 1`). */
 export const MIGRATIONEN: Readonly<Record<number, Migration>> = {
   2: vonVersion2,
   3: vonVersion3,
   4: vonVersion4,
+  5: vonVersion5,
 };
 
 /** Älteste Version, die sich noch laden lässt. */

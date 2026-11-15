@@ -28,7 +28,7 @@ import { artBezeichnung, artMischung, freieNester, geraeteAmEi, hauptart, idNumm
 import {
   type EiBesonderheit, type Ei, type GeraetId, LEISTUNGSATTRIBUTE, type Leistungsattribut, type Spielstand, Spielfehler,
 } from './typen.ts';
-import { phaenotypLabel, verdecktIm } from './wissen.ts';
+import { type AuspraegungArt, auspraegungImTier } from './wissen.ts';
 import { schlupfchance } from './zucht.ts';
 
 const r3 = (x: number) => Math.round(x * 1000) / 1000;
@@ -167,6 +167,8 @@ export interface EiGenbefund {
   readonly alleleNamen: readonly string[];
   /** Ausprägung in Worten (z. B. „zwischen Bernstein und Zitrin“, „Flecken“), `null` bei additiven Loci. */
   readonly auspraegung: string | null;
+  /** Wie sich das Gen zeigt (offen, verdeckt, Zwischenform), `null` bei additiven Loci. */
+  readonly auspraegungArt: AuspraegungArt | null;
   readonly geraet: GeraetId;
 }
 
@@ -214,7 +216,7 @@ export function eiInfo(stand: Spielstand, eiId: string): EiInfo {
       const allele = genotyp(e.genom, locus);
       gene.push({
         locus, name: def.name, allele, alleleNamen: allele.map((a) => def.allele.find((x) => x.id === a)?.name ?? a),
-        auspraegung: phaenotypLabel(locus, allele, verdecktIm(e.genom, locus)), geraet: g,
+        ...auspraegungImTier(e.genom, locus, allele), geraet: g,
       });
     }
   }

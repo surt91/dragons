@@ -153,7 +153,7 @@ export {
 } from './gestuet.ts';
 export {
   sichtbareInfo, zuchtnotizbuch, bekannteGenotypen, prognose, fuenfStufen, NOTIZBUCH_LOCI, PROGNOSE_LOCI, hatGeraet,
-  wissenschaftlerStufe, bekannteGeraete, genGeraete, phaenotypLabel, verdecktIm,
+  wissenschaftlerStufe, bekannteGeraete, genGeraete, phaenotypLabel, verdecktIm, auspraegungImTier, type AuspraegungArt,
   type SichtbareInfo, type WertAnzeige, type TraegerAnzeige, type BekannterGenotyp, type Prognose, type LocusPrognose,
   type Verweis, type BindungsAnzeige, type EigenheitAnzeige,
 } from './wissen.ts';

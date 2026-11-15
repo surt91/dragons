@@ -117,7 +117,7 @@ Jedes Gebäude (`stall`, `bruthaus`, `labor`, `kontor`, `sonnenwiese`) hat sicht
 - `ort`: `'box' | 'notunterbringung' | 'bruthaus' | 'kinderstube' | 'sonnenwiese' | 'halter' | null` (`null`: verkauft, verabschiedet, fremd)
 - `halter`: `{ id, name, ort, seit, eingetragen } | null` (Nachzucht bei Haltern), `besonderheit` (seltenes Ereignis aus dem Ei)
 - `potenzial`: genetisches Potenzial der Leistungsattribute – nur mit Knochenleuchte (bzw. früherem Befund), sonst `null`
-- `genotyp`: auch Mustergene (Musterlinse) und Bauplan-/Kopfgene (Skelettspiegel); bei Tieren außerhalb des Gestüts nur, was Geräte früher gezeigt haben (`Drache.befund`). Jeder `BekannterGenotyp` trägt `auspraegung` in Worten, verdeckte Gene als „verdeckt: Segelflügel“
+- `genotyp`: auch Mustergene (Musterlinse) und Bauplan-/Kopfgene (Skelettspiegel); bei Tieren außerhalb des Gestüts nur, was Geräte früher gezeigt haben (`Drache.befund`). Jeder `BekannterGenotyp` (ebenso `EiGenbefund`) trägt `auspraegung` in Worten, verdeckte Gene als „verdeckt: Segelflügel“, und `auspraegungArt` (`'offen' | 'verdeckt' | 'zwischenform'`, `auspraegungImTier`) für die Anzeige
 - `art` (Art, benannter Hybrid wie „Kriechwyvern“ oder „Mischling“, `artBezeichnung`) und `mischung` („Wyvern × Lindwurm“, `artMischung`, `null` bei einer Art); ebenso in Händlerangebot, Deckkatalog, Ei und Zuchtbuch. Hybridnamen: `HYBRIDE`, `hybridVon`
 - `lebensabschnitt`, `alterJahre`, `zuchtreif`, `legepauseBis` (Weibchen: erste Woche, in der sie wieder legen kann)
 - `bindung: { wert, stufe, name, naechsteStufeAb }`, `stimmung: { stufe, name }` – für Pose und Symbole im Stall

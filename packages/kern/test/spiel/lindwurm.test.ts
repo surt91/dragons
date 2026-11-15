@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   ARTKLASSEN, NPC_FELD, RUF, SPIEL_ARTEN, SPIEL_ART, type Spielstand, VERBREITETE_ARTEN, ausdruecken, deckkatalog, deckruedenDerSaison,
   type Zufall, erzeugeZufall, festtageImJahr, gegnerfeld, gelegeChance, gelegeSpanne, genotyp, hauptart, istFlugfaehig, kreuzbarkeit, neuesSpiel,
-  phaenotypLabel, pruefePartner, pruefeStart, pruefeVerpaarung, rassestandard, standardvergleich, verdecktIm,
+  auspraegungImTier, phaenotypLabel, pruefePartner, pruefeStart, pruefeVerpaarung, rassestandard, standardvergleich, verdecktIm,
   RENNKLASSE_REIHENFOLGE, type Rennwerte, basiswert, pruefeTechnik, rennwert, veranstaltungFuer, HYBRIDE, artBezeichnung, artMischung,
   kaufeGeraet, nachwuchsVorschau, prognose, sichtbareInfo,
   bereiteStartVor, werteStartAus,
@@ -48,6 +48,10 @@ describe('Lindwurm: Erbgut und verdeckte Flügel (ADR 0017)', () => {
     expect(phaenotypLabel('WSHAPE', genotyp(d.genom, 'WSHAPE'), true)).toMatch(/^verdeckt: .*flügel/);
     expect(phaenotypLabel('WING', ['W', 'w'])).toBe('Stummelflügel');
     expect(phaenotypLabel('WING', ['w', 'w'])).toBe('flügellos');
+    // Die Art der Ausprägung steht als Feld: verdeckt, Zwischenform, offen.
+    expect(auspraegungImTier(d.genom, 'WSHAPE', genotyp(d.genom, 'WSHAPE')).auspraegungArt).toBe('verdeckt');
+    expect(auspraegungImTier(d.genom, 'WING', ['W', 'w'])).toEqual({ auspraegung: 'Stummelflügel', auspraegungArt: 'zwischenform' });
+    expect(auspraegungImTier(d.genom, 'WING', ['w', 'w']).auspraegungArt).toBe('offen');
   });
 
   it('legt Gelege mit einem Ei (Art-Basis 1, das Gen CLUTCH verschiebt um höchstens eins)', () => {

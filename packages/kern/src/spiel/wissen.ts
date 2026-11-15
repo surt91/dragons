@@ -50,11 +50,29 @@ export interface BekannterGenotyp {
    * (die Flügelform eines Lindwurms). `null` bei additiven Loci.
    */
   readonly auspraegung: string | null;
+  /** Wie sich das Gen zeigt (`AuspraegungArt`); `null` bei additiven Loci wie `auspraegung`. */
+  readonly auspraegungArt: AuspraegungArt | null;
+}
+
+/**
+ * Wie sich ein Gen im Tier zeigt: `'verdeckt'`, wenn ein anderes Gen es verbirgt (Epistasie, `verdecktIm`);
+ * `'zwischenform'`, wenn ein mischerbiges Gen eine eigene Zwischenform hat (`mischerbigName`, z. B. Stummelflügel);
+ * sonst `'offen'`. Die App wählt danach den Zusatz am Genotyp, nicht nach dem Text.
+ */
+export type AuspraegungArt = 'offen' | 'verdeckt' | 'zwischenform';
+
+/** Ausprägung eines Gens im Tier: Text (`phaenotypLabel`) und Art (`AuspraegungArt`); beides `null` bei additiven Loci. */
+export function auspraegungImTier(genom: Genom, locus: LocusId, allele: readonly AllelId[]): Pick<BekannterGenotyp, 'auspraegung' | 'auspraegungArt'> {
+  const verdeckt = verdecktIm(genom, locus);
+  const auspraegung = phaenotypLabel(locus, allele, verdeckt);
+  if (auspraegung === null) return { auspraegung, auspraegungArt: null };
+  const zwischenform = locusDef(locus).mischerbigName !== undefined && new Set(allele).size > 1;
+  return { auspraegung, auspraegungArt: verdeckt ? 'verdeckt' : zwischenform ? 'zwischenform' : 'offen' };
 }
 
 /** Ein bekannter Genotyp mit seiner Ausprägung im Tier (`verdeckt`, wenn ein anderes Gen ihn verbirgt). */
-function mitAuspraegung(genom: Genom, locus: LocusId, g: Omit<BekannterGenotyp, 'auspraegung'>): BekannterGenotyp {
-  return { ...g, auspraegung: phaenotypLabel(locus, g.allele, verdecktIm(genom, locus)) };
+function mitAuspraegung(genom: Genom, locus: LocusId, g: Omit<BekannterGenotyp, 'auspraegung' | 'auspraegungArt'>): BekannterGenotyp {
+  return { ...g, ...auspraegungImTier(genom, locus, g.allele) };
 }
 
 // ---------------------------------------------------------------- Werkzeuge im Gestüt
@@ -126,7 +144,7 @@ export function zuchtnotizbuch(stand: Spielstand): Readonly<Record<string, Reado
   }
   const direkt = new Map(tiere.map((t) => [t.id, direktBekannt(stand, t)]));
   const ergebnis: Record<string, Record<LocusId, BekannterGenotyp>> = {};
-  const setze = (id: string, locus: LocusId, g: Omit<BekannterGenotyp, 'auspraegung'>) => {
+  const setze = (id: string, locus: LocusId, g: Omit<BekannterGenotyp, 'auspraegung' | 'auspraegungArt'>) => {
     (ergebnis[id] ??= {})[locus] = mitAuspraegung(stand.drachen[id]!.genom, locus, g);
   };
 

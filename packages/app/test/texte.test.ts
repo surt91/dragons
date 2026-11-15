@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { type Genom, erzeugeGruender, erzeugeZufall, fuenfStufen, genotyp, neuesSpiel, phaenotypLabel, verdecktIm } from '@drachen/kern';
+import { type Genom, auspraegungImTier, erzeugeGruender, erzeugeZufall, fuenfStufen, genotyp, neuesSpiel } from '@drachen/kern';
 import {
   ART_GENITIV, alterText, datumText, deckungText, genZusatz, groessenFaktor, wertMitte, wertText, zertifikatText,
 } from '../src/lib/texte.ts';
@@ -32,11 +32,8 @@ describe('Anzeigetexte', () => {
 });
 
 describe('Gene: verdeckte Anlagen und Zwischenformen (Lindwurm, ADR 0017)', () => {
-  /** Bekannter Genotyp, wie der Kern ihn liefert (Ausprägung samt „verdeckt“). */
-  const bekannt = (genom: Genom, locus: string) => {
-    const allele = genotyp(genom, locus);
-    return { allele, auspraegung: phaenotypLabel(locus, allele, verdecktIm(genom, locus)) };
-  };
+  /** Bekannter Genotyp, wie der Kern ihn liefert (Ausprägung samt Art: offen, verdeckt, Zwischenform). */
+  const bekannt = (genom: Genom, locus: string, allele = genotyp(genom, locus)) => ({ allele, ...auspraegungImTier(genom, locus, allele) });
 
   it('beim Lindwurm heißen Flügelform und Spannweite „verdeckt: …“, die Flügelanlage ohne Zusatz; Stummelflügel bei W/w', () => {
     const lw = erzeugeGruender('lindwurm', erzeugeZufall(3), { id: 'lw' });
@@ -44,8 +41,8 @@ describe('Gene: verdeckte Anlagen und Zwischenformen (Lindwurm, ADR 0017)', () =
     expect(form?.text).toMatch(/^verdeckt: .*flügel/);
     expect(form?.info).toBe('verdeckteAnlage');
     expect(genZusatz('WING', bekannt(lw.genom, 'WING'))).toBeNull();
-    expect(genZusatz('WING', { allele: ['W', 'w'], auspraegung: phaenotypLabel('WING', ['W', 'w']) })).toEqual({ text: 'Stummelflügel', info: 'stummelfluegel' });
     const funke = erzeugeGruender('funkendrache', erzeugeZufall(3), { id: 'f' });
+    expect(genZusatz('WING', bekannt(funke.genom, 'WING', ['W', 'w']))).toEqual({ text: 'Stummelflügel', info: 'stummelfluegel' });
     expect(genZusatz('WSHAPE', bekannt(funke.genom, 'WSHAPE'))).toBeNull();
     expect(genZusatz('WING', bekannt(funke.genom, 'WING'))).toBeNull();
   });

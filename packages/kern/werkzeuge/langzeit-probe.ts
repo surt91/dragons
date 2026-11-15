@@ -6,12 +6,13 @@
  *
  * Aufruf (Node 26 führt TypeScript direkt aus):
  *   node packages/kern/werkzeuge/langzeit-probe.ts [--seeds 12] [--jahre 15] [--haltung bindung|zucht] [--p 0.55]
- *     [--seed-start 1] [--alle] [--parallel 12] [--json datei.json] [--knapp]
+ *     [--seed-start 1] [--alle] [--parallel 12] [--json datei.json] [--knapp] [--art lindwurm]
  *
  * - `--alle`: beide Haltungen mit p = 0,3 / 0,55 / 0,85 (sechs Profile), parallel in Kindprozessen, dazu eine
  *   Vergleichstabelle der Ziele.
  * - `--json`: Rohdaten (je Lauf und Jahr) in eine Datei.
  * - `--knapp`: nur Ziele und Vergleich, ohne die Jahrestabellen.
+ * - `--art`: Gestüt dieser Art (Gründerpaar und Start-Ei der Art, siehe `Spielerprofil.zielart`), z. B. „Lindwurm-Gestüt“.
  * - intern: `--roh` druckt die Rohdaten eines Profils als JSON (für `--alle`).
  *
  * Angaben: Median über die Seeds, in Klammern die Spanne; Quoten über alle Seeds gepoolt.
@@ -23,7 +24,7 @@
 import { spawn } from 'node:child_process';
 import { writeFileSync } from 'node:fs';
 import {
-  type Drache, type Liga, FARBSCHLAG, KOSTEN, VERMITTLUNG, ZUCHTBUCH, type Spielstand, type Veranstaltung, istSpielArt, LIGA_REIHENFOLGE, bindungsstufe, eigeneDrachen,
+  type Drache, type Liga, type SpielArt, FARBSCHLAG, KOSTEN, VERMITTLUNG, ZUCHTBUCH, type Spielstand, type Veranstaltung, istSpielArt, LIGA_REIHENFOLGE, bindungsstufe, eigeneDrachen,
   festtagInWoche, gegnerfeld, generation, hauptart, kalender, lebensphase, phaenotypVon, schauwert, stallDrachen, standardtreue,
   startaussicht, pruefeStart, aussehenVon, basiswert,
 } from '../src/index.ts';
@@ -49,6 +50,9 @@ const P = zahl('p', 0.55);
 const HALTUNG = text('haltung', 'bindung') as Haltung;
 const ALLE = process.argv.includes('--alle');
 const OHNE_COACH = process.argv.includes('--ohne-coach');
+const ART = text('art', '');
+const ZIELART: SpielArt | undefined = istSpielArt(ART) ? ART : undefined;
+const artProfil = ZIELART ? { zielart: ZIELART } : {};
 const ROH = process.argv.includes('--roh');
 const KNAPP = process.argv.includes('--knapp');
 const JSON_AUS = text('json', '');
@@ -68,6 +72,8 @@ interface Jahr {
   /** Klicks auf „Weiter“ (= Halte), nach Anlass; Halte ohne Handlung des Spielers. */
   weiter: number; halteNachArt: Record<string, number>; ohneHandlung: number; nurPlanOderTraining: number;
   minispiele: number; starts: number; ligen: Record<Liga, LigaWerte>; schau: LigaWerte; rennen: LigaWerte;
+  /** Starts je Disziplin und Liga. */
+  disziplinLigen: Record<'schau' | 'rennen', Record<Liga, LigaWerte>>;
   /** Festtage ohne eigenen Start; davon ohne sinnvolle Möglichkeit (alle chancenlos oder niemand startfähig). */
   festtageOhneStart: number; festtageOhneMoeglichkeit: number; festtage: number;
   ruf: number;
@@ -91,6 +97,7 @@ interface Jahr {
 
 const jahrLeer = (jahr: number): Jahr => ({
   jahr, weiter: 0, halteNachArt: {}, ohneHandlung: 0, nurPlanOderTraining: 0, minispiele: 0, starts: 0, ligen: ligaLeer(),
+  disziplinLigen: { schau: ligaLeer(), rennen: ligaLeer() },
   schau: { starts: 0, siege: 0, podest: 0 }, rennen: { starts: 0, siege: 0, podest: 0 }, festtageOhneStart: 0, festtageOhneMoeglichkeit: 0,
   festtage: 0, ruf: 0, rufQuellen: {}, geld: 0, geldMin: Infinity, preisgeld: 0, ehrung: 0, startgebuehren: 0, laufend: 0, personal: 0, futter: 0, verbandsgebuehr: 0,
   deckgebuehren: 0, eiErloes: 0, vermittlungErloes: 0, verkaufErloes: 0, investiert: 0, goenner: 0, notunterbringung: 0, eierGelegt: 0,
@@ -175,7 +182,7 @@ function lauf(seed: number, profil: Spielerprofil): Lauf {
         if (st.selbst) j.minispiele++;
         const l = j.ligen[st.liga];
         const dz = j[st.disziplin];
-        for (const x of [l, dz]) {
+        for (const x of [l, dz, j.disziplinLigen[st.disziplin][st.liga]]) {
           x.starts++;
           if (st.platz === 1) x.siege++;
           if (st.platz <= 3) x.podest++;
@@ -237,7 +244,7 @@ function lauf(seed: number, profil: Spielerprofil): Lauf {
     if (!moeglich) j.festtageOhneMoeglichkeit++;
     if (!hs.some((h) => h.start)) j.festtageOhneStart++;
     for (const v of f.veranstaltungen) {
-      if (v.disziplin === 'schau' && (v.klasse === 'funkendrache' || v.klasse === 'offen')) npc[v.liga].push(npcDritter(s.zufall.seed, v));
+      if (v.disziplin === 'schau' && (v.klasse === (ZIELART ?? 'funkendrache') || v.klasse === 'offen')) npc[v.liga].push(npcDritter(s.zufall.seed, v));
     }
   };
 
@@ -321,7 +328,7 @@ function lauf(seed: number, profil: Spielerprofil): Lauf {
       .map((d) => generation(s, d.id, merk)));
     j.besteTreueStall = Math.max(0, ...stall.map((d) => standardtreue(aussehenVon(d, s.woche), hauptart(d.artanteile) ?? 'offen')));
     const probe: Veranstaltung = {
-      id: 'probe', woche: s.woche, name: 'Probe', disziplin: 'schau', liga: 'dorf', klasse: 'funkendrache', startgebuehr: 0, preisgeld: [],
+      id: 'probe', woche: s.woche, name: 'Probe', disziplin: 'schau', liga: 'dorf', klasse: ZIELART ?? 'funkendrache', startgebuehr: 0, preisgeld: [],
       rufMindestens: 0, festtag: 'probe', meisterschaft: false,
     };
     j.besteSchauB = Math.max(0, ...stall.filter((d) => ['adult', 'alt'].includes(lebensphase(d, s.woche))).map((d) => basiswert(d, probe, s.woche).basiswert));
@@ -587,6 +594,14 @@ function auswerten(laeufe: readonly Lauf[], titel: string): Zusammenfassung {
     'erster Ruhestand / erster Abschied (Jahr)': `${ereignisJahr(laeufe, (l) => l.erstes.ruhestand)} / ${ereignisJahr(laeufe, (l) => l.erstes.abschied)}`,
     'erster Podestplatz / erster Sieg (Woche)': `${ereignisWoche(laeufe, (l) => l.erstes.podest)} / ${ereignisWoche(laeufe, (l) => l.erstes.sieg)}`,
     'erster Regional- / Königlich-Start (Jahr)': `${ereignisJahr(laeufe, (l) => l.erstes.regionalStart)} / ${ereignisJahr(laeufe, (l) => l.erstes.koeniglichStart)}`,
+    'Podest Rennen Dorf / Regional / Königlich (Anteil, Starts)': LIGA_REIHENFOLGE.map((l) => {
+      const n = summe(laeufe, alleJahre, (x) => x.disziplinLigen.rennen[l].starts);
+      return `${prozent(summe(laeufe, alleJahre, (x) => x.disziplinLigen.rennen[l].podest), n)} (${n})`;
+    }).join(' / '),
+    'Podest Schau Dorf / Regional / Königlich (Anteil, Starts)': LIGA_REIHENFOLGE.map((l) => {
+      const n = summe(laeufe, alleJahre, (x) => x.disziplinLigen.schau[l].starts);
+      return `${prozent(summe(laeufe, alleJahre, (x) => x.disziplinLigen.schau[l].podest), n)} (${n})`;
+    }).join(' / '),
     'Siegquote Regional / Königlich (gesamt)': `${prozent(summe(laeufe, alleJahre, (x) => x.ligen.regional.siege), summe(laeufe, alleJahre, (x) => x.ligen.regional.starts))} / ${prozent(summe(laeufe, alleJahre, (x) => x.ligen.koeniglich.siege), summe(laeufe, alleJahre, (x) => x.ligen.koeniglich.starts))}`,
   };
   if (!KNAPP) {
@@ -602,7 +617,7 @@ function auswerten(laeufe: readonly Lauf[], titel: string): Zusammenfassung {
 
 // ---------------------------------------------------------------- Ablauf
 
-const profilName = (p: Spielerprofil) => `${p.haltung === 'zucht' ? 'zuchtorientiert' : 'bindungsorientiert'}, p ≈ ${komma(p.p, 2)}`;
+const profilName = (p: Spielerprofil) => `${p.zielart && p.zielart !== 'funkendrache' ? `${p.zielart}, ` : ''}${p.haltung === 'zucht' ? 'zuchtorientiert' : 'bindungsorientiert'}, p ≈ ${komma(p.p, 2)}`;
 
 function laeufeFuer(profil: Spielerprofil, von: number, anzahl: number): Lauf[] {
   return Array.from({ length: anzahl }, (_, i) => lauf(von + i, profil));
@@ -625,10 +640,10 @@ async function alleProfile(): Promise<void> {
   if (auswahl) {
     for (const x of auswahl.split(',')) {
       const [haltung, p] = x.split(':');
-      profile.push({ haltung: haltung === 'zucht' ? 'zucht' : 'bindung', p: Number(p ?? '0.55'), ...(OHNE_COACH ? { ohneCoach: true } : {}) });
+      profile.push({ haltung: haltung === 'zucht' ? 'zucht' : 'bindung', p: Number(p ?? '0.55'), ...(OHNE_COACH ? { ohneCoach: true } : {}), ...artProfil });
     }
   } else {
-    for (const haltung of ['zucht', 'bindung'] as const) for (const p of [0.3, 0.55, 0.85]) profile.push({ haltung, p, ...(OHNE_COACH ? { ohneCoach: true } : {}) });
+    for (const haltung of ['zucht', 'bindung'] as const) for (const p of [0.3, 0.55, 0.85]) profile.push({ haltung, p, ...(OHNE_COACH ? { ohneCoach: true } : {}), ...artProfil });
   }
   // Aufgaben: je Profil Gruppen von Seeds, damit alle Kerne arbeiten.
   const gruppen = Math.max(1, Math.floor(PARALLEL / profile.length));
@@ -638,7 +653,7 @@ async function alleProfile(): Promise<void> {
     for (let von = 0; von < SEEDS; von += groesse) aufgaben.push({ profil, von: SEED_START + von, anzahl: Math.min(groesse, SEEDS - von) });
   }
   const ergebnisse = await Promise.all(aufgaben.map((a) => kind([
-    ...(a.profil.ohneCoach ? ['--ohne-coach'] : []), '--haltung', a.profil.haltung, '--p', String(a.profil.p), '--seeds', String(a.anzahl), '--seed-start', String(a.von), '--jahre', String(JAHRE),
+    ...(a.profil.ohneCoach ? ['--ohne-coach'] : []), ...(a.profil.zielart ? ['--art', a.profil.zielart] : []), '--haltung', a.profil.haltung, '--p', String(a.profil.p), '--seeds', String(a.anzahl), '--seed-start', String(a.von), '--jahre', String(JAHRE),
   ])));
   const roh: Record<string, Lauf[]> = {};
   const zusammen: Zusammenfassung[] = [];
@@ -659,14 +674,14 @@ async function alleProfile(): Promise<void> {
 }
 
 if (ROH) {
-  console.log(JSON.stringify(laeufeFuer({ haltung: HALTUNG, p: P, ...(OHNE_COACH ? { ohneCoach: true } : {}) }, SEED_START, SEEDS)));
+  console.log(JSON.stringify(laeufeFuer({ haltung: HALTUNG, p: P, ...(OHNE_COACH ? { ohneCoach: true } : {}), ...artProfil }, SEED_START, SEEDS)));
 } else if (ALLE) {
   alleProfile().catch((e: unknown) => {
     console.error(e);
     process.exitCode = 1;
   });
 } else {
-  const profil: Spielerprofil = { haltung: HALTUNG, p: P, ...(OHNE_COACH ? { ohneCoach: true } : {}) };
+  const profil: Spielerprofil = { haltung: HALTUNG, p: P, ...(OHNE_COACH ? { ohneCoach: true } : {}), ...artProfil };
   const laeufe = laeufeFuer(profil, SEED_START, SEEDS);
   auswerten(laeufe, profilName(profil));
   if (JSON_AUS) writeFileSync(JSON_AUS, JSON.stringify(laeufe));

@@ -30,13 +30,18 @@ import {
   pruefeTechnik, pruefeVerpaarung, pruefeVermittlung, ruhestaendler, schickeInRuhestand, stallDrachen, standardvergleich,
   startaussicht, stellePersonalEin, trageAusZuchtbuch, trageInZuchtbuchEin, uebeTechnik, vergleicheAussehen,
   verkaufeDrache, vermittleDrache, verpaareDrachen, verpaarungsvorschau, waehleImAusflug, weisePlanZu, weiter, werteStartAus,
-  zuchtbuch, zuchtnotizbuch, haltInfo, neuesSpiel, type WeiterErgebnis,
+  zuchtbuch, zuchtnotizbuch, haltInfo, neuesSpiel, type WeiterErgebnis, type SpielArt, erzeugeGruender, rassestandard,
 } from '../src/index.ts';
 
 export type Haltung = 'bindung' | 'zucht';
 
 export interface Spielerprofil {
   readonly haltung: Haltung;
+  /**
+   * Art des Gestüts (Standard: Funkendrache, die Art der Gründer). Eine andere Art bekommt das Gestüt als Gründerpaar
+   * und Start-Ei (Probe „Lindwurm-Gestüt“); der Spieler züchtet und kauft dann diese Art.
+   */
+  readonly zielart?: SpielArt;
   /** Mittleres p im Minispiel des selbst geführten Starts. */
   readonly p: number;
   /** Ohne Coach (Vergleich: trägt sich ein Coach?). */
@@ -84,8 +89,10 @@ type Notizbuch = ReturnType<typeof zuchtnotizbuch>;
 
 const LIGA_RANG: Readonly<Record<Liga, number>> = { dorf: 0, regional: 1, koeniglich: 2 };
 const EINSCHAETZUNG_RANG: Readonly<Record<string, number>> = { favorit: 3, podium: 2, aussenseiter: 1, chancenlos: 0 };
-/** Rezessive Ideal-Loci des Slice (nur reinerbig sichtbar): Träger erkennt man nur im Labor oder Notizbuch. */
-const REZESSIV: ReadonlySet<string> = new Set(['DORS', 'TAIL', 'PAT']);
+/** Ist das Ideal-Allel eines Zuchtziels rezessiv (nur reinerbig sichtbar)? Träger erkennt man nur im Labor oder Notizbuch. */
+function rezessiv(art: ArtId, locus: string): boolean {
+  return rassestandard(art).merkmale.some((m) => m.erbgang === 'rezessiv' && STANDARD_MERKMALE[m.merkmal].locus === locus);
+}
 
 /** Rufnamen, wie sie ein Mensch vergibt (der Reihe nach, versetzt je Seed). */
 const RUFNAMEN = [
@@ -129,9 +136,9 @@ function zertifikatKopien(zertifikate: Drache['zertifikate'], art: ArtId): Recor
 }
 
 /** Wert eines Merkmals mit bekannten Trägern: Bei rezessiven Zuchtzielen zählt eine bekannte Kopie 0,4. */
-function merkmalWert(t: number, locus: string | null, kopien: Record<string, number | null>): number {
+function merkmalWert(art: ArtId, t: number, locus: string | null, kopien: Record<string, number | null>): number {
   const k = locus ? kopien[locus] : null;
-  return locus && REZESSIV.has(locus) && k !== null && k !== undefined ? Math.max(t, 0.4 * k) : t;
+  return locus && rezessiv(art, locus) && k !== null && k !== undefined ? Math.max(t, 0.4 * k) : t;
 }
 
 /** Zuchtwert aus dem Sichtbaren (0–100): Standardtreue, dazu bekannte Träger rezessiver Zuchtziele. */
@@ -140,7 +147,7 @@ function sichtbarerZuchtwert(aussehen: Aussehen, art: ArtId, kopien: Record<stri
   let gewichte = 0;
   for (const m of trefferJeMerkmal(aussehen, art)) {
     gewichte += m.gewicht;
-    summe += m.gewicht * merkmalWert(m.treffer, m.locus, kopien);
+    summe += m.gewicht * merkmalWert(art, m.treffer, m.locus, kopien);
   }
   return gewichte > 0 ? (100 * summe) / gewichte : 0;
 }
@@ -167,6 +174,7 @@ export interface Spieler {
 export function erzeugeSpieler(profil: Spielerprofil, seed: number): Spieler {
   const zufall = erzeugeZufall(seed * 7919 + (profil.haltung === 'zucht' ? 17 : 1) + Math.round(profil.p * 1000));
   const zucht = profil.haltung === 'zucht';
+  const zielart: SpielArt = profil.zielart ?? 'funkendrache';
   /** Disziplin je Drache (aus den Einschätzungen an den Festtagen). */
   const disziplin = new Map<string, 'schau' | 'rennen'>();
   /** Schon gesehene Halter-Tiere (Schlupfbriefe, Vermittlungen). */
@@ -254,7 +262,7 @@ export function erzeugeSpieler(profil: Spielerprofil, seed: number): Spieler {
   // -------------------------------------------------------------- Bewertung eigener Drachen (sichtbar)
 
   function guete(s: Spielstand, d: Drache, notizbuch: Notizbuch): number {
-    const art = hauptart(d.artanteile) ?? 'funkendrache';
+    const art = hauptart(d.artanteile) ?? zielart;
     return sichtbarerZuchtwert(aussehenVon(d, s.woche), art, bekannteIdealKopien(s, d.id, art, notizbuch));
   }
 
@@ -357,14 +365,14 @@ export function erzeugeSpieler(profil: Spielerprofil, seed: number): Spieler {
     const k = farbschlagFortschritt(s).find((x) => !x.anerkannt && (x.tiere.length > 0 || x.traeger > 0));
     if (k) return { art: k.art, locus: k.locus, allel: k.allel, auspraegung: k.auspraegung };
     if (s.zucht.farbschlaege.some((x) => x.locus === 'ALB')) return null;
-    return { art: 'funkendrache', locus: 'ALB', allel: 'a', auspraegung: 'Albino' };
+    return { art: zielart, locus: 'ALB', allel: 'a', auspraegung: 'Albino' };
   }
 
   function verpaarung(s0: Spielstand, tue: Tue, notizbuch: Notizbuch, ziel: Farbziel | null): Spielstand {
     let s = s0;
     const weibchen = stallDrachen(s).filter((d) => d.geschlecht === 'weiblich' && !d.kinderstube && istZuchtreif(d, s.woche));
     for (const w of weibchen) {
-      const art = hauptart(w.artanteile) ?? 'funkendrache';
+      const art = hauptart(w.artanteile) ?? zielart;
       const wAussehen = aussehenVon(w, s.woche);
       const wKopien = bekannteIdealKopien(s, w.id, art, notizbuch);
       const wTreffer = trefferJeMerkmal(wAussehen, art);
@@ -382,8 +390,8 @@ export function erzeugeSpieler(profil: Spielerprofil, seed: number): Spieler {
         for (let i = 0; i < wTreffer.length; i++) {
           const a = wTreffer[i]!;
           const b = pTreffer[i]!;
-          const ta = merkmalWert(a.treffer, a.locus, wKopien);
-          const tb = merkmalWert(b.treffer, a.locus, kopien);
+          const ta = merkmalWert(art, a.treffer, a.locus, wKopien);
+          const tb = merkmalWert(art, b.treffer, a.locus, kopien);
           gewichte += a.gewicht;
           // Im Mittel bekommt der Nachwuchs die Hälfte von jedem; was der Partner ergänzt, zählt etwas mehr.
           summe += a.gewicht * (0.5 * (ta + tb) + 0.15 * Math.max(0, tb - ta));
@@ -417,13 +425,13 @@ export function erzeugeSpieler(profil: Spielerprofil, seed: number): Spieler {
   /** Wert eines Eis aus dem, was Schierlampe und Geräte zeigen (ohne Geräte nur aus der Schale). */
   function eiWert(s: Spielstand, e: Ei, ziel: Farbziel | null): number {
     const info = eiInfo(s, e.id);
-    const art = hauptart(e.artanteile) ?? 'funkendrache';
+    const art = hauptart(e.artanteile) ?? zielart;
     const gewichte = idealstandardVon(art)?.gewichte ?? {};
     let wert = 0;
     for (const z of info.zuchtziele) {
       if (z.kopien === null) continue;
       const g = gewichte[z.merkmal] ?? 1;
-      wert += REZESSIV.has(z.locus) ? g * (z.kopien === 2 ? 10 : z.kopien === 1 ? 3 : 0) : g * 5 * z.kopien;
+      wert += rezessiv(art, z.locus) ? g * (z.kopien === 2 ? 10 : z.kopien === 1 ? 3 : 0) : g * 5 * z.kopien;
     }
     const schale = eiAussehen(e);
     // Ohne Geräte: Streifen auf der Schale und eine fast weiße Schale (Albino) erkennt man selbst.
@@ -466,7 +474,7 @@ export function erzeugeSpieler(profil: Spielerprofil, seed: number): Spieler {
     if (neu.length === 0) return s;
     const notiz = zuchtnotizbuch(s);
     const wertVon = (d: Drache): number => {
-      const art = hauptart(d.artanteile) ?? 'funkendrache';
+      const art = hauptart(d.artanteile) ?? zielart;
       const aussehen = aussehenVon(d, s.woche);
       let w = sichtbarerZuchtwert(aussehen, art, bekannteIdealKopien(s, d.id, art, notiz));
       const zk = zielKopien(s, d.id, aussehen, ziel, notiz);
@@ -790,9 +798,9 @@ export function erzeugeSpieler(profil: Spielerprofil, seed: number): Spieler {
     if ((!ohneWeibchen && (!zucht || s.woche - letzterDrachenkauf < 48)) || freieBoxen(s) <= 0) return s;
     const besteEigene = Math.max(0, ...weibchen.map((d) => standardvergleich(s, d.id).standardtreue));
     for (const a of s.markt.angebot) {
-      if (a.drache.geschlecht !== 'weiblich' || hauptart(a.drache.artanteile) !== 'funkendrache') continue;
+      if (a.drache.geschlecht !== 'weiblich' || hauptart(a.drache.artanteile) !== zielart) continue;
       if (alterInWochen(a.drache, s.woche) > 4 * 24) continue;
-      const st = vergleicheAussehen(angebotsInfo(s, a.id).aussehen, 'funkendrache').standardtreue;
+      const st = vergleicheAussehen(angebotsInfo(s, a.id).aussehen, zielart).standardtreue;
       if (!ohneWeibchen && st < besteEigene + 6) continue;
       if (s.gestuet.geld < a.preis + reserve(s) + 400 || pruefeKauf(s, a.id) !== null) continue;
       s = kaufeDrache(s, a.id);
@@ -851,9 +859,25 @@ export interface LaufOptionen {
   readonly schritt?: (x: Schritt) => boolean | void;
 }
 
+/**
+ * Nur für Proben: Gründer und Start-Ei werden zu Wildtieren einer anderen Art (Geschlecht, Alter, Bindung und
+ * Ausbildung bleiben). So lässt sich ein Gestüt dieser Art von Anfang an messen; im Spiel gibt es das noch nicht
+ * (Startdrachen-Wahl, Phase 5).
+ */
+function umsiedeln(s: Spielstand, art: SpielArt, seed: number): Spielstand {
+  const z = erzeugeZufall(seed * 104729 + 7);
+  const drachen = { ...s.drachen };
+  for (const d of Object.values(s.drachen).filter((x) => x.herkunft === 'start')) {
+    drachen[d.id] = { ...d, genom: erzeugeGruender(art, z, { id: d.id, geschlecht: d.geschlecht }).genom, artanteile: { [art]: 1 } };
+  }
+  const eier = Object.fromEntries(Object.entries(s.eier).map(([id, e]) => [id, { ...e, genom: erzeugeGruender(art, z, { id }).genom, artanteile: { [art]: 1 } }]));
+  return { ...s, drachen, eier };
+}
+
 /** Spielt einen Lauf mit dem simulierten Spieler: am Halt handeln, „Weiter“, bis die Jahre um sind. */
 export function spiele(seed: number, profil: Spielerprofil, optionen: LaufOptionen): Spielstand {
   let s = neuesSpiel(seed, optionen.gestuetName ? { gestuetName: optionen.gestuetName } : {});
+  if (profil.zielart && profil.zielart !== 'funkendrache') s = umsiedeln(s, profil.zielart, seed);
   const spieler = erzeugeSpieler(profil, seed);
   let halte: readonly Halt[] = haltInfo(s).halte;
   while (s.woche < optionen.jahre * 24) {

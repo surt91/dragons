@@ -19,6 +19,7 @@ Code-Struktur, Spielstand und Migration, Prüfungen (Abschlussprüfung, Playwrig
 | Vorladen: Stufe 2 holt alle übrigen Raumbilder, auch Ausbaustufen und Jahreszeiten, die lange nicht kommen – auf mobilen Daten viel | Vorladen 2026-11-15 | beobachten | bei `Save-Data` oder langsamer Leitung (`navigator.connection`) nur die erste Gruppe der Stufe 2 laden |
 | Ladebildschirm: Scherenschnitt-Drache und Papierstreifen im Spieltest ansehen, auch auf langsamer Leitung und mit wenig Bewegung | Vorladen 2026-11-15 | beobachten | Aufnahmen lokal unter `packages/app/screenshots/abnahme/2026-11-15-ladebildschirm/` |
 | Der Editor-Modus schreibt nichts selbst; die Ausgabe wird von Hand in die Raumdaten kopiert | App-Bericht | beobachten | Schreiben über einen Vite-Endpunkt im Entwicklungsbetrieb |
+| Die Spielschleife der Minispiele (`minispiele/spielschleife.svelte.ts`: Pause nach dem Halt, `beenden`/`beendet`, Vorlauf beim Halt) hat keinen eigenen Test; Fehler fallen erst in der Browser-Prüfung auf | Wartbarkeitsprüfung 2026-11-15 (Spielbühne) | beobachten | kleiner Test mit vorgetäuschtem `performance.now` und `requestAnimationFrame`, sobald jemand die Schleife wieder anfasst |
 
 ## Prüfungen und CI
 

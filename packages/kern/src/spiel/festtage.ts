@@ -1,7 +1,8 @@
 /**
  * Saisonkalender (ADR 0013): acht Festtage je Jahr, an jedem Festtag je Liga Schau und Rennen. An Artklassen-Festtagen
  * hat jede Art (`ARTKLASSEN`) ihre eigene Schau: Jeder reinrassige Drache startet in der Klasse seiner Art, gegen ein
- * Feld dieser Art; Mischlinge starten nur in der offenen Klasse.
+ * Feld dieser Art; Mischlinge starten nur in der offenen Klasse. Das Rennen gibt es je Rennklasse (`RENNKLASSEN`,
+ * ADR 0017): Flugrennen für Drachen, die fliegen, Bodenrennen für die übrigen, auf derselben Strecke.
  * Alles ist eine reine Funktion der Woche – der Kalender steht im Spielstand nicht.
  *
  * Für das Anschlagbrett und die Vorschau:
@@ -14,11 +15,11 @@
 import { ARTEN } from '../daten/arten.ts';
 import type { ArtId } from '../daten/referenz-aussehen.ts';
 import {
-  ARTKLASSEN, FESTTAGE, type FesttagDef, LIGA_REIHENFOLGE, LIGEN, MEISTERSCHAFT, STRECKENPROFILE,
+  ARTKLASSEN, FESTTAGE, type FesttagDef, LIGA_REIHENFOLGE, LIGEN, MEISTERSCHAFT, RENNKLASSE_REIHENFOLGE, RENNKLASSEN, STRECKENPROFILE,
 } from './daten/wettbewerb.ts';
 import { WOCHEN_JE_JAHR, absoluteWoche, kalender } from './grundlagen.ts';
 import {
-  type Disziplin, type Jahreszeit, type Liga, type SchauKlasse, type Spielstand, Spielfehler, type Streckenprofil,
+  type Disziplin, type Jahreszeit, type Liga, type Rennklasse, type SchauKlasse, type Spielstand, Spielfehler, type Streckenprofil,
 } from './typen.ts';
 
 export interface Veranstaltung {
@@ -30,6 +31,8 @@ export interface Veranstaltung {
   readonly liga: Liga;
   /** Schau: offene Klasse oder die Art der Artklasse. */
   readonly klasse?: SchauKlasse;
+  /** Rennen: Flugrennen oder Bodenrennen (ADR 0017); beide auf derselben Strecke. */
+  readonly rennklasse?: Rennklasse;
   readonly strecke?: Streckenprofil;
   readonly startgebuehr: number;
   /** Preisgeld für Platz 1, 2, 3 … */
@@ -55,7 +58,7 @@ export interface Festtag {
   /** Arten mit eigener Schau an diesem Festtag (leer bei der offenen Klasse). */
   readonly artklassen: readonly ArtId[];
   readonly strecke: Streckenprofil;
-  /** Je Liga (Dorf, Regional, Königlich) die Schau – offene Klasse oder je Artklasse eine – und ein Rennen. */
+  /** Je Liga (Dorf, Regional, Königlich) die Schau – offene Klasse oder je Artklasse eine – und je Rennklasse ein Rennen. */
   readonly veranstaltungen: readonly Veranstaltung[];
 }
 
@@ -88,7 +91,13 @@ function baueFesttag(jahr: number, def: FesttagDef): Festtag {
         name: `${def.name}: ${l.schau} (${klassenName(klasse)})`,
       });
     }
-    veranstaltungen.push({ ...gemeinsam, id: `${id}-${liga}-rennen`, disziplin: 'rennen', strecke, name: `${def.name}: ${l.rennen} (${STRECKENPROFILE[strecke].name})` });
+    for (const rennklasse of RENNKLASSE_REIHENFOLGE) {
+      const k = RENNKLASSEN[rennklasse];
+      veranstaltungen.push({
+        ...gemeinsam, id: `${id}-${liga}-rennen${k.idZusatz}`, disziplin: 'rennen', rennklasse, strecke,
+        name: `${def.name}: ${l.rennen}${k.namenszusatz} (${STRECKENPROFILE[strecke].name})`,
+      });
+    }
   }
   return {
     id, woche, jahr, wocheImJahr: def.wocheImJahr, jahreszeit: kalender(woche).jahreszeit, name: def.name, meisterschaft,

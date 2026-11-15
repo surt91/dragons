@@ -15,7 +15,7 @@ function gestuet(seed = 1) {
 
 function probe(woche: number, teil: Partial<Veranstaltung>): Veranstaltung {
   return {
-    id: 'probe', woche, name: 'Probe', disziplin: 'rennen', liga: 'dorf', klasse: 'offen', strecke: 'sprint', startgebuehr: 0, preisgeld: [],
+    id: 'probe', woche, name: 'Probe', disziplin: 'rennen', liga: 'dorf', klasse: 'offen', rennklasse: 'flug', strecke: 'sprint', startgebuehr: 0, preisgeld: [],
     rufMindestens: 0, festtag: 'probe', meisterschaft: false, ...teil,
   };
 }
@@ -91,7 +91,7 @@ describe('Schauvorbereitung', () => {
 describe('Techniken', () => {
   it('drei Tage bis zur Technik; +2 % Basiswert nur im Anwendungsfall; sichtbar in sichtbareInfo und der Startaussicht', () => {
     const { s, a } = gestuet(5);
-    expect(Object.values(TECHNIKEN).filter((t) => t.anwendung.disziplin === 'rennen')).toHaveLength(3);
+    for (const k of ['flug', 'boden'] as const) expect(Object.values(TECHNIKEN).filter((t) => t.anwendung.disziplin === 'rennen' && t.anwendung.rennklasse === k)).toHaveLength(3);
     expect(Object.values(TECHNIKEN).filter((t) => t.anwendung.disziplin === 'schau')).toHaveLength(3);
     let t = s;
     const texte: string[] = [];
@@ -107,7 +107,7 @@ describe('Techniken', () => {
     expect(pruefeTechnik(t, a, 'blitzstart')).toMatch(/alle besonderen Tage verbraucht/);
     expect(pruefeTechnik({ ...t, woche: 6 }, a, 'blitzstart')).toMatch(/beherrscht Blitzstart schon/);
     expect(t.drachen[a]!.lebensbuch.at(-1)).toMatchObject({ art: 'technik', text: 'Technik gelernt: Blitzstart.' });
-    expect(sichtbareInfo(t, a).techniken).toEqual([expect.objectContaining({ id: 'blitzstart', gelernt: true, anwendungText: 'Rennen auf der Sprintstrecke' })]);
+    expect(sichtbareInfo(t, a).techniken).toEqual([expect.objectContaining({ id: 'blitzstart', gelernt: true, anwendungText: 'Flugrennen auf der Sprintstrecke' })]);
     const d0 = { ...s.drachen[a]!, erschoepfung: 0, erfahrung: { schau: 0, rennen: 0 } };
     const d1 = { ...d0, techniken: t.drachen[a]!.techniken };
     const sprint = probe(1, { strecke: 'sprint' });

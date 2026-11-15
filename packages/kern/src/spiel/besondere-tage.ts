@@ -12,7 +12,9 @@ import { bindungsZuwachs, erfahrungsZuwachs, hatEigenheit, mitBindung, mitLebens
 import { type Veranstaltung, naechsterFesttag } from './festtage.ts';
 import {
   JAHRESZEIT_NAMEN, WOCHEN_JE_JAHR, alterInWochen, fuelleText, istEigen, kalender, lebensphase, mitDrache, mitZeitraumEreignis,
+  phaenotypVon, rennklasseVon,
 } from './grundlagen.ts';
+import { RENNKLASSEN } from './daten/wettbewerb.ts';
 import { EIGENHEITEN_AB_WOCHE } from './erzeugung.ts';
 import {
   type BesondererTagArt, type Brief, type Disziplin, type Drache, type GenutzterTag, type Jahreszeit, LEISTUNGSATTRIBUTE,
@@ -221,10 +223,11 @@ export function vorbereitungsFaktor(d: Pick<Drache, 'schauvorbereitung'>, v: Pic
 // ---------------------------------------------------------------- Techniken
 
 /** Wirkt eine Technik bei dieser Veranstaltung? */
-export function technikWirkt(def: TechnikDef, v: Pick<Veranstaltung, 'disziplin' | 'strecke' | 'klasse' | 'woche'>): boolean {
+export function technikWirkt(def: TechnikDef, v: Pick<Veranstaltung, 'disziplin' | 'strecke' | 'rennklasse' | 'klasse' | 'woche'>): boolean {
   const a = def.anwendung;
   if (a.disziplin !== v.disziplin) return false;
   if (a.strecke && v.strecke !== a.strecke) return false;
+  if (a.rennklasse && v.rennklasse !== a.rennklasse) return false;
   if (a.klasse === 'offen' && v.klasse !== 'offen') return false;
   if (a.klasse === 'art' && (v.klasse === undefined || v.klasse === 'offen')) return false;
   if (a.jahreszeit && kalender(v.woche).jahreszeit !== a.jahreszeit) return false;
@@ -273,6 +276,8 @@ export function pruefeTechnik(stand: Spielstand, drachenId: string, technikId: s
   if (d.status === 'ruhestand') return `${d.rufname} genießt den Ruhestand.`;
   const phase = lebensphase(d, stand.woche);
   if (phase !== 'halbstarker' && phase !== 'adult' && phase !== 'alt') return `${d.rufname} ist noch zu jung für Techniken.`;
+  const rennklasse = def.anwendung.rennklasse;
+  if (rennklasse && rennklasseVon(phaenotypVon(d)) !== rennklasse) return `${def.name} gibt es nur im ${RENNKLASSEN[rennklasse].name}.`;
   const fortschritt = d.techniken?.[technikId] ?? 0;
   if (fortschritt >= TECHNIK.tage) return `${d.rufname} beherrscht ${def.name} schon.`;
   if (fortschritt === 0 && aktiveTechniken(d) >= TECHNIK.maxAktiv) {

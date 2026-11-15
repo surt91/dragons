@@ -28,7 +28,7 @@ import { COACH, RUF } from './daten/wirtschaft.ts';
 import {
   ASSISTENZ_P, AUSSICHT_STUFEN, ERGEBNIS_ARCHIV, ERGEBNIS_RAUSCHEN, KORRIDOR, LIGA_REIHENFOLGE, LIGEN, NENNUNGSLIMIT, NPC_ARTWERTE, NPC_FELD,
   NPC_OFFENE_KLASSE, NPC_SCHAU_HALTUNG, NPC_TAGESFORM, RENNEN, RIVALEN, RIVALE_SCHWERPUNKT, type RivaleDef, type Rennwerte,
-  SCHAU, SELBST_GEFUEHRT_JE_FESTTAG, STRECKENPROFILE, TAGESFORM_JE_ERSCHOEPFUNG, TEILNEHMER,
+  NPC_NIVEAU_GRENZEN, RENNKLASSEN, type Renngewichte, SCHAU, SELBST_GEFUEHRT_JE_FESTTAG, TAGESFORM_JE_ERSCHOEPFUNG, TEILNEHMER,
 } from './daten/wettbewerb.ts';
 import {
   bindungsZuwachs, bindungsstufe, bindungsstufeDef, deckeZufaelligAuf, erfahrungsFaktor, erfahrungsZuwachs, mitBindung,
@@ -37,7 +37,7 @@ import {
 import { type Festtag, type Veranstaltung, artklasse, festtag, festtagInWoche, ligaImDativ, mitFesttag, veranstaltung } from './festtage.ts';
 import {
   JAHRESZEIT_NAMEN, altersfaktor, aussehenVon, auspraegung, eigenerDrache, festerZufall, glanzAuspraegung, hauptart, kalender,
-  lebensphase, mitDrache, neueId, phaenotypVon, symmetrieAuspraegung, zufallsname, zufallsstrom,
+  kannFliegen, lebensphase, rennklasseVon, mitDrache, neueId, phaenotypVon, symmetrieAuspraegung, zufallsname, zufallsstrom,
 } from './grundlagen.ts';
 import { ABSENDER, schreibeBrief } from './post.ts';
 import { technikWirkung, vorbereitungsFaktor } from './besondere-tage.ts';
@@ -47,7 +47,7 @@ import { idealPhaenotyp, standardtreue } from './standard.ts';
 import { type SpielArt, VERBREITETE_ARTEN } from './daten/arten.ts';
 import {
   type Begegnung, type Bindungsstufe, type Brief, type Disziplin, type Drache, type EigenheitId, type Fuehrung, type Gegner, type Korridor,
-  type Liga, type Personal, type Platzierung, type Spielstand, Spielfehler, type Start, type StartErgebnis, type Stimmung,
+  type Liga, type Personal, type Platzierung, type Rennklasse, type Spielstand, Spielfehler, type Start, type StartErgebnis, type Stimmung,
   type Streckenprofil,
 } from './typen.ts';
 
@@ -98,27 +98,37 @@ export function schauIdealwert(art: ArtId): number {
 
 export function basiswert(d: Drache, v: Veranstaltung, woche: number, phaenotyp: Phaenotyp = phaenotypVon(d)): Basiswert {
   const tagesform = Math.round((1 - TAGESFORM_JE_ERSCHOEPFUNG * d.erschoepfung) * stimmungDef(d.stimmung).tagesform * 10000) / 10000;
-  const erfahrung = erfahrungsFaktor(d.erfahrung[v.disziplin]);
-  const technik = technikWirkung(d, v).faktor;
-  const vorbereitung = vorbereitungsFaktor(d, v);
-  if (v.disziplin === 'rennen') {
-    // Der Altersfaktor steckt hier schon in der Ausprägung der Rennattribute.
-    const a = auspraegung(d, woche, phaenotyp);
-    const werte = {
-      geschwindigkeit: Math.max(0, a.geschwindigkeit - 10 * d.uebergewicht),
-      wendigkeit: a.wendigkeit,
-      ausdauer: a.ausdauer,
-      masse: Math.min(100, a.masse + 10 * d.uebergewicht),
-    };
-    let b = rennwert(werte, v.strecke ?? 'sprint');
-    const aussehen = phaenotyp.aussehen;
-    const flugfaehig = aussehen.bauplan === 'himmel' || aussehen.fluegel >= RENNEN.flugMindestFluegel;
-    if (!flugfaehig) b *= RENNEN.flugunfaehigFaktor;
-    return {
-      basiswert: runde(Math.max(1, b * tagesform * erfahrung * technik)), werte, tagesform, erfahrung, alter: altersfaktor(d, woche, phaenotyp),
-      technik, vorbereitung,
-    };
+  const faktoren = { tagesform, erfahrung: erfahrungsFaktor(d.erfahrung[v.disziplin]), technik: technikWirkung(d, v).faktor, vorbereitung: vorbereitungsFaktor(d, v) };
+  switch (v.disziplin) {
+    case 'rennen': return rennBasiswert(d, v, woche, phaenotyp, faktoren);
+    case 'schau': return schauBasiswert(d, v, woche, phaenotyp, faktoren);
+    default: return v.disziplin satisfies never;
   }
+}
+
+type Faktoren = Pick<Basiswert, 'tagesform' | 'erfahrung' | 'technik' | 'vorbereitung'>;
+
+function rennBasiswert(d: Drache, v: Veranstaltung, woche: number, phaenotyp: Phaenotyp, f: Faktoren): Basiswert {
+  // Der Altersfaktor steckt hier schon in der Ausprägung der Rennattribute.
+  const a = auspraegung(d, woche, phaenotyp);
+  const werte = {
+    geschwindigkeit: Math.max(0, a.geschwindigkeit - 10 * d.uebergewicht),
+    wendigkeit: a.wendigkeit,
+    ausdauer: a.ausdauer,
+    masse: Math.min(100, a.masse + 10 * d.uebergewicht),
+    staerke: a.staerke,
+    panzerung: a.panzerung,
+  };
+  const { strecke, rennklasse } = rennart(v);
+  let b = rennwert(werte, strecke, rennklasse);
+  // Wer nicht fliegt, verliert im Flugrennen (dort starten Flugunfähige nicht mehr, ADR 0017).
+  if (RENNKLASSEN[rennklasse].flugfaehig && !kannFliegen(phaenotyp.aussehen)) b *= RENNEN.flugunfaehigFaktor;
+  return {
+    basiswert: runde(Math.max(1, b * f.tagesform * f.erfahrung * f.technik)), werte, alter: altersfaktor(d, woche, phaenotyp), ...f,
+  };
+}
+
+function schauBasiswert(d: Drache, v: Veranstaltung, woche: number, phaenotyp: Phaenotyp, f: Faktoren): Basiswert {
   const werte = {
     standardtreue: standardtreue(aussehenVon(d, woche, phaenotyp), v.klasse ?? 'offen'),
     glanz: glanzAuspraegung(d, phaenotyp),
@@ -130,16 +140,29 @@ export function basiswert(d: Drache, v: Veranstaltung, woche: number, phaenotyp:
   // Die Schau altert (ADR 0011): Glanz und Kondition lassen nach wie die Rennleistung.
   const alter = altersfaktor(d, woche, phaenotyp);
   return {
-    basiswert: runde(Math.max(1, schauwert(werte, d.praesentation) * tagesform * erfahrung * alter * technik * vorbereitung)),
-    werte, tagesform, erfahrung, alter, technik, vorbereitung,
+    basiswert: runde(Math.max(1, schauwert(werte, d.praesentation) * f.tagesform * f.erfahrung * alter * f.technik * f.vorbereitung)),
+    werte, alter, ...f,
   };
 }
 
-/** Renn-Basiswert aus den Rennattributen: gewichtet nach Streckenprofil, Masse bremst über der Schwelle. */
-export function rennwert(werte: Rennwerte, strecke: Streckenprofil): number {
+/** Strecke und Rennklasse eines Rennens (wirft bei einer Schau). */
+export function rennart(v: Pick<Veranstaltung, 'id' | 'strecke' | 'rennklasse'>): { readonly strecke: Streckenprofil; readonly rennklasse: Rennklasse } {
+  if (!v.strecke || !v.rennklasse) throw new Spielfehler('keinRennen', `${v.id} ist kein Rennen.`);
+  return { strecke: v.strecke, rennklasse: v.rennklasse };
+}
+
+/** Gewichte der Rennattribute in einem Rennen (Strecke und Rennklasse) – für Anschlagbrett und Minispiel. */
+export function rennGewichte(v: Pick<Veranstaltung, 'id' | 'strecke' | 'rennklasse'>): Renngewichte {
+  const { strecke, rennklasse } = rennart(v);
+  return RENNKLASSEN[rennklasse].gewichte[strecke];
+}
+
+/** Renn-Basiswert aus den Rennattributen: gewichtet nach Strecke und Rennklasse, Masse bremst über der Schwelle. */
+export function rennwert(werte: Rennwerte, strecke: Streckenprofil, rennklasse: Rennklasse): number {
+  const k = RENNKLASSEN[rennklasse];
   let b = 0;
-  for (const [attribut, w] of Object.entries(STRECKENPROFILE[strecke].gewichte)) b += w * (werte[attribut as keyof Rennwerte] ?? 0);
-  return b - RENNEN.masseMalus * Math.max(0, werte.masse - RENNEN.masseSchwelle);
+  for (const [attribut, w] of Object.entries(k.gewichte[strecke])) b += w * werte[attribut as keyof Rennwerte];
+  return b - RENNEN.masseMalus * Math.max(0, werte.masse - k.masseSchwelle);
 }
 
 /**
@@ -261,20 +284,34 @@ function gewichtet<T extends string>(zufall: Zufall, gewichte: Readonly<Partial<
 }
 
 /**
- * Art eines NPC: in einer Artklasse die Art der Klasse; sonst schickt das Gestüt oft seine Lieblingsart,
- * in der offenen Klasse sonst eine der verbreiteten Arten, im Rennen nach Liga.
+ * Art eines NPC: in einer Artklasse die Art der Klasse; sonst schickt das Gestüt oft seine Lieblingsart, in der offenen
+ * Klasse sonst eine der verbreiteten Arten, im Rennen die Arten der Rennklasse nach Liga. Im Bodenrennen laufen nur die
+ * Arten der Rennklasse (`RENNKLASSEN[k].lieblingsart`).
  */
 function npcArt(v: Veranstaltung, rivale: RivaleDef, zufall: Zufall): SpielArt {
-  if (v.disziplin === 'schau' && v.klasse && v.klasse !== 'offen') return v.klasse;
-  if (zufall.chance(RIVALE_SCHWERPUNKT)) return rivale.schwerpunkt;
-  if (v.disziplin === 'schau') return zufall.auswahl(VERBREITETE_ARTEN);
-  return gewichtet(zufall, NPC_FELD[v.liga].rennArten);
+  switch (v.disziplin) {
+    case 'schau':
+      if (v.klasse && v.klasse !== 'offen') return v.klasse;
+      return zufall.chance(RIVALE_SCHWERPUNKT) ? rivale.schwerpunkt : zufall.auswahl(VERBREITETE_ARTEN);
+    case 'rennen': {
+      const { rennklasse } = rennart(v);
+      if (RENNKLASSEN[rennklasse].lieblingsart && zufall.chance(RIVALE_SCHWERPUNKT)) return rivale.schwerpunkt;
+      return gewichtet(zufall, NPC_FELD[v.liga].rennArten[rennklasse]);
+    }
+    default: return v.disziplin satisfies never;
+  }
 }
 
 /** Grundwert eines NPC ohne Erfahrung: Schau aus dem Idealwert der Art, Rennen aus den Rennwerten der Art. */
 function npcGrundwert(art: SpielArt, v: Veranstaltung): number {
-  if (v.disziplin === 'schau') return schauIdealwert(art);
-  return rennwert(NPC_ARTWERTE[art].rennen, v.strecke ?? 'sprint');
+  switch (v.disziplin) {
+    case 'schau': return schauIdealwert(art);
+    case 'rennen': {
+      const { strecke, rennklasse } = rennart(v);
+      return rennwert(NPC_ARTWERTE[art].rennen, strecke, rennklasse);
+    }
+    default: return v.disziplin satisfies never;
+  }
 }
 
 /** Mischt eine Liste mit festem Zufall (Fisher-Yates). */
@@ -299,9 +336,9 @@ export function gegnerfeld(seed: number, v: Veranstaltung): Gegner[] {
   const feld = NPC_FELD[v.liga];
   const [skillMin, skillMax] = feld.skill;
   const [erfahrungMin, erfahrungMax] = feld.erfahrung;
-  const offen = v.disziplin === 'schau' && (v.klasse ?? 'offen') === 'offen';
-  const staerke = v.disziplin === 'schau' ? feld.schau : feld.rennen;
-  const grenzen = v.disziplin === 'schau' ? [0.5, 1.05] : [0.7, 1.3];
+  const offen = v.klasse === 'offen';
+  const staerke = feld[v.disziplin];
+  const grenzen = NPC_NIVEAU_GRENZEN[v.disziplin];
   return gemischt(RIVALEN, zufall).slice(0, TEILNEHMER - 1).map((rivale) => {
     const art = npcArt(v, rivale, zufall);
     const niveau = Math.min(grenzen[1]!, Math.max(grenzen[0]!, staerke.mittel + staerke.streuung * zufall.gauss()))
@@ -480,7 +517,21 @@ export function pruefeStart(stand: Spielstand, veranstaltungId: string, drachenI
   const phase = lebensphase(d, stand.woche);
   if (phase !== 'halbstarker' && phase !== 'adult' && phase !== 'alt') return `${d.rufname} ist noch zu jung zum Starten.`;
   if (stand.gestuet.ruf < v.rufMindestens) return zugangsGrund(v);
-  if (v.disziplin === 'schau' && v.klasse && v.klasse !== 'offen') {
+  const klasse = klassenGrund(d, v);
+  if (klasse) return klasse;
+  const n = nennungen(stand, v.festtag);
+  if (n.starts.some((s) => s.drachenId === drachenId)) return `${d.rufname} ist heute schon genannt.`;
+  if (n.frei <= 0) return `Alle ${NENNUNGSLIMIT} Nennungen sind vergeben.`;
+  if (stand.gestuet.geld < v.startgebuehr && !LIGEN[v.liga].nenngeldStunden) return 'Nicht genug Geld für die Startgebühr.';
+  return null;
+}
+
+/**
+ * Passt der Drache in die Klasse der Veranstaltung? Artklasse der Schau: seine Art; Rennklasse (ADR 0017): ob er
+ * fliegt, aus seinem Aussehen. Liefert den Grund oder `null` (offene Klasse: immer `null`).
+ */
+export function klassenGrund(d: Drache, v: Veranstaltung, ph: Phaenotyp = phaenotypVon(d)): string | null {
+  if (v.klasse && v.klasse !== 'offen') {
     const art = hauptart(d.artanteile);
     if (!art) return 'Heute gibt es keine offene Klasse für Mischlinge.';
     if (art !== v.klasse) {
@@ -490,10 +541,10 @@ export function pruefeStart(stand: Spielstand, veranstaltungId: string, drachenI
         : `Diese Klasse ist nur für die Art ${ARTEN[v.klasse].name}.`;
     }
   }
-  const n = nennungen(stand, v.festtag);
-  if (n.starts.some((s) => s.drachenId === drachenId)) return `${d.rufname} ist heute schon genannt.`;
-  if (n.frei <= 0) return `Alle ${NENNUNGSLIMIT} Nennungen sind vergeben.`;
-  if (stand.gestuet.geld < v.startgebuehr && !LIGEN[v.liga].nenngeldStunden) return 'Nicht genug Geld für die Startgebühr.';
+  if (v.rennklasse) {
+    const eigene = rennklasseVon(ph);
+    if (eigene !== v.rennklasse) return `${d.rufname} startet im ${RENNKLASSEN[eigene].name}.`;
+  }
   return null;
 }
 
@@ -956,10 +1007,10 @@ export interface Anschlagbrett {
 }
 
 /**
- * Veranstaltung, in der ein Drache an einem Festtag in Liga und Disziplin starten würde: das Rennen, die Schau der
- * offenen Klasse bzw. an Artklassen-Festtagen die Schau der Artklasse seiner Art. `null` für Mischlinge an
- * Artklassen-Festtagen (sie starten nur in der offenen Klasse) und für unbekannte Drachen oder Festtage.
- * Ob der Start erlaubt ist, sagt `pruefeStart`.
+ * Veranstaltung, in der ein Drache an einem Festtag in Liga und Disziplin starten würde: das Rennen seiner Rennklasse
+ * (Flug- oder Bodenrennen), die Schau der offenen Klasse bzw. an Artklassen-Festtagen die Schau der Artklasse seiner
+ * Art. `null` für Mischlinge an Artklassen-Festtagen (sie starten nur in der offenen Klasse) und für unbekannte
+ * Drachen oder Festtage. Ob der Start erlaubt ist, sagt `pruefeStart`.
  */
 export function veranstaltungFuer(stand: Spielstand, festtagId: string, liga: Liga, disziplin: Disziplin, drachenId: string): Veranstaltung | null {
   let f: Festtag;
@@ -970,8 +1021,8 @@ export function veranstaltungFuer(stand: Spielstand, festtagId: string, liga: Li
   }
   const d = stand.drachen[drachenId];
   if (!d) return null;
-  if (disziplin === 'schau' && f.klasse === 'art') return artklasse(f, liga, hauptart(d.artanteile));
-  return f.veranstaltungen.find((v) => v.liga === liga && v.disziplin === disziplin) ?? null;
+  const ph = phaenotypVon(d);
+  return f.veranstaltungen.find((v) => v.liga === liga && v.disziplin === disziplin && klassenGrund(d, v, ph) === null) ?? null;
 }
 
 /**

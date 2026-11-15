@@ -3,6 +3,7 @@ import {
   ARTKLASSEN, NPC_FELD, RUF, SPIEL_ARTEN, SPIEL_ART, type Spielstand, VERBREITETE_ARTEN, ausdruecken, deckkatalog, deckruedenDerSaison,
   type Zufall, erzeugeZufall, festtageImJahr, gegnerfeld, gelegeChance, gelegeSpanne, genotyp, hauptart, istFlugfaehig, kreuzbarkeit, neuesSpiel,
   phaenotypLabel, pruefePartner, pruefeStart, pruefeVerpaarung, rassestandard, standardvergleich, verdecktIm,
+  RENNKLASSE_REIHENFOLGE, type Rennwerte, basiswert, pruefeTechnik, rennwert, veranstaltungFuer,
 } from '../../src/index.ts';
 import { frischesAngebot } from '../../src/spiel/markt.ts';
 import { legeEier } from '../../src/spiel/zucht.ts';
@@ -120,7 +121,7 @@ describe('Lindwurm im Spiel: Standard, Artklasse, Händler, Deckkatalog (ADR 001
     expect(SPIEL_ARTEN).toContain('lindwurm');
     expect(ARTKLASSEN).toContain('lindwurm');
     expect(VERBREITETE_ARTEN).not.toContain('lindwurm');
-    for (const liga of ['dorf', 'regional', 'koeniglich'] as const) expect(NPC_FELD[liga].rennArten.lindwurm).toBe(0);
+    for (const liga of ['dorf', 'regional', 'koeniglich'] as const) expect(NPC_FELD[liga].rennArten.flug.lindwurm).toBe(0);
     expect(rassestandard('lindwurm')).toMatchObject({ idealstandard: true, name: 'Standard Lindwurm' });
   });
 
@@ -166,5 +167,80 @@ describe('Lindwurm im Spiel: Standard, Artklasse, Händler, Deckkatalog (ADR 001
       expect(pruefePartner(oben, lw[0]!.id)).toBeNull();
       expect(deckkatalog(oben).at(-1)!.artId).toBe('lindwurm');
     }
+  });
+});
+
+describe('Bodenrennen: Rennklasse nach Bauplan (ADR 0017)', () => {
+  const fest = festtageImJahr(1)[0]!;
+
+  it('je Festtag und Liga ein Flug- und ein Bodenrennen auf derselben Strecke; das Flugrennen behält seine ID', () => {
+    for (const f of festtageImJahr(2)) {
+      for (const liga of ['dorf', 'regional', 'koeniglich'] as const) {
+        const rennen = f.veranstaltungen.filter((v) => v.liga === liga && v.disziplin === 'rennen');
+        expect(rennen.map((v) => v.rennklasse)).toEqual(RENNKLASSE_REIHENFOLGE);
+        expect(new Set(rennen.map((v) => v.strecke))).toEqual(new Set([f.strecke]));
+        expect(rennen.find((v) => v.rennklasse === 'flug')!.id).toBe(`${f.id}-${liga}-rennen`);
+        expect(rennen.find((v) => v.rennklasse === 'boden')!.name).toMatch(/am Boden/);
+      }
+    }
+  });
+
+  it('die Klasse folgt dem Aussehen: Lindwurm und Kriechwyvern laufen am Boden, Flieger fliegen', () => {
+    let s: Spielstand = { ...leeresGestuet(2), woche: fest.woche };
+    const lw = fuegeTierHinzu(s, { art: 'lindwurm', geschlecht: 'weiblich', alter: 60 });
+    s = lw.stand;
+    const fu = fuegeTierHinzu(s, { art: 'funkendrache', geschlecht: 'weiblich', alter: 60 });
+    s = fu.stand;
+    // Ein Lindwurm mit zurückgekehrten Flügeln (W/W) fliegt; ein Wyvern mit Stummelflügeln (W/w) nicht.
+    const gefluegelt = fuegeTierHinzu(s, { art: 'lindwurm', geschlecht: 'maennlich', alter: 60, genotypen: { WING: ['W', 'W'], WSPAN: ['weit', 'weit'] } });
+    s = gefluegelt.stand;
+    const stummel = fuegeTierHinzu(s, { art: 'wyvern', geschlecht: 'maennlich', alter: 60, genotypen: { WING: ['W', 'w'] } });
+    s = stummel.stand;
+    const fuer = (id: string) => veranstaltungFuer(s, fest.id, 'dorf', 'rennen', id)!.rennklasse;
+    expect(fuer(lw.id)).toBe('boden');
+    expect(fuer(fu.id)).toBe('flug');
+    expect(fuer(gefluegelt.id)).toBe('flug');
+    expect(fuer(stummel.id)).toBe('boden');
+    const flug = fest.veranstaltungen.find((v) => v.liga === 'dorf' && v.rennklasse === 'flug')!;
+    const boden = fest.veranstaltungen.find((v) => v.liga === 'dorf' && v.rennklasse === 'boden')!;
+    expect(pruefeStart(s, flug.id, lw.id)).toMatch(/startet im Bodenrennen/);
+    expect(pruefeStart(s, boden.id, fu.id)).toMatch(/startet im Flugrennen/);
+    expect(pruefeStart(s, boden.id, lw.id)).toBeNull();
+    // Kein Flugabzug am Boden: Der Basiswert folgt den Gewichten des Bodenrennens.
+    const d = s.drachen[lw.id]!;
+    const b = basiswert(d, boden, s.woche);
+    expect(b.basiswert).toBeCloseTo(rennwert(b.werte as Rennwerte, boden.strecke!, 'boden') * b.tagesform * b.erfahrung * b.technik, 0);
+    expect(basiswert(d, flug, s.woche).basiswert).toBeLessThan(b.basiswert);
+  });
+
+  it('Bodenrennen-Felder bestehen aus Lindwürmern, Flugrennen-Felder aus Fliegern; die Liga-Leiter gilt auch am Boden', () => {
+    const mittel: number[] = [];
+    for (const liga of ['dorf', 'regional', 'koeniglich'] as const) {
+      const b: number[] = [];
+      for (const f of festtageImJahr(1)) {
+        const boden = f.veranstaltungen.find((v) => v.liga === liga && v.rennklasse === 'boden')!;
+        const flug = f.veranstaltungen.find((v) => v.liga === liga && v.rennklasse === 'flug')!;
+        for (let seed = 1; seed <= 4; seed++) {
+          const feld = gegnerfeld(seed, boden);
+          expect(feld.every((g) => g.art === 'lindwurm')).toBe(true);
+          expect(gegnerfeld(seed, flug).some((g) => g.art === 'lindwurm')).toBe(false);
+          b.push(...feld.map((g) => g.basiswert));
+        }
+      }
+      mittel.push(b.reduce((x, y) => x + y, 0) / b.length);
+    }
+    expect(mittel[1]!).toBeGreaterThan(mittel[0]! * 1.1);
+    expect(mittel[2]!).toBeGreaterThan(mittel[1]! * 1.05);
+  });
+
+  it('Techniken: Flugtechniken nur für Flieger, Bodentechniken nur für Bodenläufer', () => {
+    let s: Spielstand = { ...leeresGestuet(2), woche: 3 };
+    const lw = fuegeTierHinzu(s, { art: 'lindwurm', geschlecht: 'weiblich', alter: 60 });
+    s = lw.stand;
+    const fu = fuegeTierHinzu(s, { art: 'funkendrache', geschlecht: 'weiblich', alter: 60 });
+    s = fu.stand;
+    expect(pruefeTechnik(s, lw.id, 'thermikflug')).toMatch(/nur im Flugrennen/);
+    expect(pruefeTechnik(s, lw.id, 'geroellgang')).toBeNull();
+    expect(pruefeTechnik(s, fu.id, 'geroellgang')).toMatch(/nur im Bodenrennen/);
   });
 });

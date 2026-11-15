@@ -3,7 +3,7 @@
  * Festtage und Jahreswertung (ADR 0013), ein selbst geführter Start je Festtag (ADR 0014).
  */
 import { SPIEL_ARTEN, type SpielArt } from './arten.ts';
-import type { Bindungsstufe, Disziplin, Leistungsattribut, Liga, Streckenprofil } from '../typen.ts';
+import type { Bindungsstufe, Disziplin, Leistungsattribut, Liga, Rennklasse, Streckenprofil } from '../typen.ts';
 
 /**
  * Leistungskorridor [B · (1 − u), B · (1 + o)]; Bindungsstufe und Eigenheiten verschieben o
@@ -19,19 +19,67 @@ export const TEILNEHMER = 8;
 /** Feste p bei aktiviertem Assistenzmodus. */
 export const ASSISTENZ_P = 0.5;
 
-/** Rennen: Gewichte je Streckenprofil; Masse bremst über der Schwelle. */
-export const STRECKENPROFILE: Readonly<Record<Streckenprofil, { readonly name: string; readonly gewichte: Readonly<Partial<Record<Leistungsattribut, number>>> }>> = {
+/** Gewichte der Rennattribute auf einer Strecke (Summe 1). */
+export type Renngewichte = Readonly<Partial<Record<keyof Rennwerte, number>>>;
+
+/**
+ * Streckenprofile mit den Gewichten des Flugrennens; Masse bremst über der Schwelle der Rennklasse. Die Gewichte des
+ * Bodenrennens stehen in `RENNKLASSEN.boden`.
+ */
+export const STRECKENPROFILE: Readonly<Record<Streckenprofil, { readonly name: string; readonly gewichte: Renngewichte }>> = {
   sprint: { name: 'Sprint', gewichte: { geschwindigkeit: 0.65, wendigkeit: 0.2, ausdauer: 0.15 } },
   langstrecke: { name: 'Langstrecke', gewichte: { ausdauer: 0.5, geschwindigkeit: 0.35, wendigkeit: 0.15 } },
   bergpass: { name: 'Bergpass', gewichte: { wendigkeit: 0.5, geschwindigkeit: 0.3, ausdauer: 0.2 } },
 };
 export const RENNEN = {
-  masseSchwelle: 40,
   masseMalus: 0.15,
-  /** Nicht flugfähige Drachen (Stummelflügel, flügellos) im Flugrennen. */
+  /** Nicht flugfähige Drachen (Stummelflügel, flügellos) in einem Flugrennen (dort starten sie nicht mehr). */
   flugunfaehigFaktor: 0.75,
+  /** Ab dieser Flügelgröße (`Aussehen.fluegel`) fliegt ein Drache; Himmelsdrachen fliegen ohne Flügel. */
   flugMindestFluegel: 0.6,
 } as const;
+
+export interface RennklasseDef {
+  /** z. B. „Flugrennen“, „Bodenrennen“. */
+  readonly name: string;
+  /** Zusatz am Namen der Veranstaltung, z. B. „Dorfrennen am Boden (Sprint)“; leer beim Flugrennen. */
+  readonly namenszusatz: string;
+  /** Zusatz an der ID der Veranstaltung (eindeutig; die Bedeutung steht in `Veranstaltung.rennklasse`). */
+  readonly idZusatz: string;
+  /** Wer startet: flugfähige oder flugunfähige Drachen – aus dem Aussehen, nicht aus der Art. */
+  readonly flugfaehig: boolean;
+  /** Gewichte je Streckenprofil. */
+  readonly gewichte: Readonly<Record<Streckenprofil, Renngewichte>>;
+  /** Masse bremst erst über dieser Schwelle. */
+  readonly masseSchwelle: number;
+  /** Schicken die Rivalen hier oft ihre Lieblingsart (`RIVALE_SCHWERPUNKT`)? Sonst nur die Arten aus `rennArten`. */
+  readonly lieblingsart: boolean;
+}
+
+/**
+ * Rennklassen nach Bauplan (ADR 0017): An jedem Festtag gibt es je Liga ein Flugrennen für Drachen, die fliegen, und
+ * ein Bodenrennen für die übrigen (Lindwurm, Kriechwyvern) – nach dem Muster der Artklassen der Schau. Beide laufen
+ * dieselbe Strecke.
+ * Am Boden zählen nach dem Konzept Kraft, Ausdauer und Panzer: Kraft schiebt den Leib über Stein und Gras, Ausdauer
+ * trägt über die Langstrecke, der Panzer schützt im Geröll des Bergpasses. Wendigkeit zählt weniger als in der Luft,
+ * und schwere Leiber bremsen erst spät, weil sie nicht abheben müssen.
+ */
+export const RENNKLASSEN: Readonly<Record<Rennklasse, RennklasseDef>> = {
+  flug: {
+    name: 'Flugrennen', namenszusatz: '', idZusatz: '', flugfaehig: true, masseSchwelle: 40, lieblingsart: true,
+    gewichte: { sprint: STRECKENPROFILE.sprint.gewichte, langstrecke: STRECKENPROFILE.langstrecke.gewichte, bergpass: STRECKENPROFILE.bergpass.gewichte },
+  },
+  boden: {
+    name: 'Bodenrennen', namenszusatz: ' am Boden', idZusatz: '-boden', flugfaehig: false, masseSchwelle: 60, lieblingsart: false,
+    gewichte: {
+      sprint: { geschwindigkeit: 0.45, staerke: 0.35, ausdauer: 0.2 },
+      langstrecke: { ausdauer: 0.5, staerke: 0.25, geschwindigkeit: 0.25 },
+      bergpass: { staerke: 0.35, panzerung: 0.3, ausdauer: 0.2, wendigkeit: 0.15 },
+    },
+  },
+};
+/** Reihenfolge der Rennklassen am Festtag. */
+export const RENNKLASSE_REIHENFOLGE: readonly Rennklasse[] = ['flug', 'boden'];
 
 /**
  * Schau: Anteile am Basiswert (Summe 1), Präsentation als Zustand obendrauf. Der Altersfaktor wirkt wie im
@@ -50,7 +98,7 @@ export const SCHAU = {
 export const TAGESFORM_JE_ERSCHOEPFUNG = 0.1;
 
 /** Rennattribute, aus denen sich der Renn-Basiswert zusammensetzt. */
-export type Rennwerte = Readonly<Record<'geschwindigkeit' | 'wendigkeit' | 'ausdauer' | 'masse', number>>;
+export type Rennwerte = Readonly<Record<Extract<Leistungsattribut, 'geschwindigkeit' | 'wendigkeit' | 'ausdauer' | 'masse' | 'staerke' | 'panzerung'>, number>>;
 
 export interface NpcArtwerte {
   /** Ausprägung der Rennattribute; daraus folgt der Renn-Basiswert je Streckenprofil. */
@@ -64,10 +112,10 @@ export interface NpcArtwerte {
  * (`NPC_FELD[liga].schau`).
  */
 export const NPC_ARTWERTE: Readonly<Record<SpielArt, NpcArtwerte>> = {
-  glutdrache: { rennen: { geschwindigkeit: 22, wendigkeit: 19, ausdauer: 36, masse: 50 } },
-  wyvern: { rennen: { geschwindigkeit: 52, wendigkeit: 55, ausdauer: 46, masse: 23 } },
-  funkendrache: { rennen: { geschwindigkeit: 36, wendigkeit: 49, ausdauer: 35, masse: 19 } },
-  lindwurm: { rennen: { geschwindigkeit: 34, wendigkeit: 17, ausdauer: 30, masse: 51 } },
+  glutdrache: { rennen: { geschwindigkeit: 22, wendigkeit: 19, ausdauer: 36, masse: 50, staerke: 45, panzerung: 34 } },
+  wyvern: { rennen: { geschwindigkeit: 52, wendigkeit: 55, ausdauer: 46, masse: 23, staerke: 23, panzerung: 15 } },
+  funkendrache: { rennen: { geschwindigkeit: 36, wendigkeit: 49, ausdauer: 35, masse: 19, staerke: 22, panzerung: 22 } },
+  lindwurm: { rennen: { geschwindigkeit: 34, wendigkeit: 17, ausdauer: 30, masse: 51, staerke: 49, panzerung: 54 } },
 };
 
 /**
@@ -91,10 +139,10 @@ export interface NpcFeldDef {
   /** Anteile der Bindungsstufen – Bindungsboni gibt es auch bei NPCs, aber nur gelegentlich. */
   readonly bindung: Readonly<Partial<Record<Bindungsstufe, number>>>;
   /**
-   * Arten im Rennen (Gewichte): Dorfrennen sind gemischt, höhere Ligen locken Rennspezialisten an. Lindwürmer
-   * fliegen nicht; in ein Flugrennen schickt sie kein Rivale.
+   * Arten je Rennklasse (Gewichte): Dorfrennen sind gemischt, höhere Ligen locken Rennspezialisten an. Im Bodenrennen
+   * laufen Lindwürmer; in ein Flugrennen schickt sie kein Rivale.
    */
-  readonly rennArten: Readonly<Record<SpielArt, number>>;
+  readonly rennArten: Readonly<Record<Rennklasse, Readonly<Record<SpielArt, number>>>>;
 }
 
 /**
@@ -111,7 +159,7 @@ export const NPC_FELD: Readonly<Record<Liga, NpcFeldDef>> = {
     erfahrung: [0, 40],
     skill: [0, 4],
     bindung: { vertraut: 0.75, verbunden: 0.2, seelenband: 0.05 },
-    rennArten: { glutdrache: 1, wyvern: 1, funkendrache: 1, lindwurm: 0 },
+    rennArten: { flug: { glutdrache: 1, wyvern: 1, funkendrache: 1, lindwurm: 0 }, boden: { glutdrache: 0, wyvern: 0, funkendrache: 0, lindwurm: 1 } },
   },
   regional: {
     schau: { mittel: 0.75, streuung: 0.03 },
@@ -119,7 +167,7 @@ export const NPC_FELD: Readonly<Record<Liga, NpcFeldDef>> = {
     erfahrung: [30, 80],
     skill: [2, 7],
     bindung: { vertraut: 0.45, verbunden: 0.4, seelenband: 0.15 },
-    rennArten: { glutdrache: 0.5, wyvern: 3, funkendrache: 1, lindwurm: 0 },
+    rennArten: { flug: { glutdrache: 0.5, wyvern: 3, funkendrache: 1, lindwurm: 0 }, boden: { glutdrache: 0, wyvern: 0, funkendrache: 0, lindwurm: 1 } },
   },
   koeniglich: {
     schau: { mittel: 0.86, streuung: 0.025 },
@@ -127,8 +175,13 @@ export const NPC_FELD: Readonly<Record<Liga, NpcFeldDef>> = {
     erfahrung: [50, 100],
     skill: [4, 9],
     bindung: { vertraut: 0.3, verbunden: 0.45, seelenband: 0.25 },
-    rennArten: { glutdrache: 0.3, wyvern: 4, funkendrache: 1, lindwurm: 0 },
+    rennArten: { flug: { glutdrache: 0.3, wyvern: 4, funkendrache: 1, lindwurm: 0 }, boden: { glutdrache: 0, wyvern: 0, funkendrache: 0, lindwurm: 1 } },
   },
+};
+/** Grenzen des Niveaus eines NPC (Anteil am Idealwert bzw. Faktor auf die Rennwerte) je Disziplin. */
+export const NPC_NIVEAU_GRENZEN: Readonly<Record<Disziplin, readonly [number, number]>> = {
+  schau: [0.5, 1.05],
+  rennen: [0.7, 1.3],
 };
 /** Offene Schauklasse: Aufschlag auf das Niveau der NPCs (Schau-Spezialisten). */
 export const NPC_OFFENE_KLASSE = 0.02;

@@ -10,7 +10,8 @@ export {
   KORRIDOR, ERGEBNIS_RAUSCHEN, ERGEBNIS_ARCHIV, NENNUNGSLIMIT, SELBST_GEFUEHRT_JE_FESTTAG, TEILNEHMER, ASSISTENZ_P, STRECKENPROFILE, SCHAU,
   RENNEN, LIGEN, LIGA_REIHENFOLGE, FESTTAGE, ARTKLASSEN, MEISTERSCHAFT, TROPHAEEN, JAHRESWERTUNG, NPC_ARTWERTE, NPC_FELD,
   NPC_OFFENE_KLASSE, NPC_SCHAU_HALTUNG, NPC_TAGESFORM, AUSSICHT_STUFEN, RIVALEN, RIVALEN_GESTUETE, RIVALE_SCHWERPUNKT,
-  type NpcArtwerte, type NpcFeldDef, type Rennwerte, type LigaDef, type FesttagDef, type RivaleDef,
+  RENNKLASSEN, RENNKLASSE_REIHENFOLGE, NPC_NIVEAU_GRENZEN,
+  type NpcArtwerte, type NpcFeldDef, type Rennwerte, type Renngewichte, type RennklasseDef, type LigaDef, type FesttagDef, type RivaleDef,
 } from './daten/wettbewerb.ts';
 export {
   STANDARD_MERKMALE, STANDARD_REIHENFOLGE, IDEALSTANDARD, DURCHSCHNITTSSTANDARD, STANDARD_ERFUELLT, STANDARD_NAH,
@@ -45,7 +46,7 @@ export {
   istEigen, stallDrachen, ruhestaendler, eigeneDrachen, planVon, phaenotypVon, symmetrieAuspraegung, glanzAuspraegung,
   zufallsstrom, gebaeudeStufe, kapazitaet, boxDrachen, belegteBoxen, freieBoxen, schluepflinge, belegteNester,
   freieNester, freieWiesenplaetze, unterbringung, kinderstubenPlaetze, kinderstubenTiere, freieKinderstubenPlaetze,
-  geraeteAmEi, lebtInDerLinie, type Kalenderdatum, type Unterbringung, type NestBelegung,
+  geraeteAmEi, lebtInDerLinie, kannFliegen, rennklasseVon, type Kalenderdatum, type Unterbringung, type NestBelegung,
 } from './grundlagen.ts';
 export { neuesSpiel, gestuetKuerzel, START_PLAENE, type NeuesSpielOptionen } from './neues-spiel.ts';
 export { beendeWoche, summeFinanzen } from './woche.ts';
@@ -125,7 +126,7 @@ export {
   basiswert, schauwert, schauIdealwert, korridor, korridorFuer, korridorEinfluesse, gegnerfeld, besterCoach, coachP,
   erwartungP, pruefeStart, bereiteStartVor, startvorbereitung, werteStartAus, pokale, rennwert, startaussicht,
   gestundeteGebuehr, nennungen, pruefeSelbstFuehren, pruefeFuehrung, setzeFuehrung, startzahlenSichtbar, anschlagbrett,
-  festtagNennbar, offenerSelbstStart, festtagErledigt, ligaRuf, rufDeckelText, RUF_JE_FESTTAG_TEXT, veranstaltungFuer, zuchtRuf, zuchtRufDeckel, zuchtRufText,
+  festtagNennbar, offenerSelbstStart, festtagErledigt, ligaRuf, rufDeckelText, RUF_JE_FESTTAG_TEXT, veranstaltungFuer, klassenGrund, rennart, rennGewichte, zuchtRuf, zuchtRufDeckel, zuchtRufText,
   letzteBegegnung, begegnungsSchluessel, begegnungsText, meistertitel, CHAMPION_SIEGE, EINSCHAETZUNG_NAMEN,
   archivierteRangliste, archiviereErgebnisse, archiviereWettbewerb, ranglistenZeilen, type RanglistenZeile,
   type Basiswert, type Startvorbereitung, type KorridorEinfluss, type Pokal, type Startaussicht, type Aussichtsstufe,

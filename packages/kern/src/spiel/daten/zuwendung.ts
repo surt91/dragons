@@ -3,7 +3,7 @@
  * Die Schwerpunkte selbst stehen in `daten/drachenleben.ts` (`SCHWERPUNKTE_JE_JAHRESZEIT`, `TAETIGKEITEN`).
  * Startwerte fürs Balancing.
  */
-import type { Disziplin, Jahreszeit, Streckenprofil } from '../typen.ts';
+import type { Disziplin, Rennklasse, Jahreszeit, Streckenprofil } from '../typen.ts';
 
 /** Besondere Tage je Jahreszeit; nicht genutzte verfallen am Ende der Jahreszeit. */
 export const BESONDERE_TAGE = {
@@ -13,12 +13,14 @@ export const BESONDERE_TAGE = {
 // ---------------------------------------------------------------- Techniken
 
 /**
- * Anwendungsfall einer Technik: Disziplin und – je nach Technik – Streckenprofil, Art der Schauklasse
- * (Artklasse oder offene Klasse) oder Jahreszeit des Festtags (Hallenschau im Winter).
+ * Anwendungsfall einer Technik: Disziplin und – je nach Technik – Streckenprofil und Rennklasse (Flug- oder
+ * Bodenrennen), Art der Schauklasse (Artklasse oder offene Klasse) oder Jahreszeit des Festtags (Hallenschau im Winter).
  */
 export interface TechnikAnwendung {
   readonly disziplin: Disziplin;
   readonly strecke?: Streckenprofil;
+  /** Nur in dieser Rennklasse; lernen kann sie nur, wer dort startet. */
+  readonly rennklasse?: Rennklasse;
   readonly klasse?: 'art' | 'offen';
   readonly jahreszeit?: Jahreszeit;
 }
@@ -34,10 +36,10 @@ export interface TechnikDef {
   readonly uebung: readonly [string, string, string];
 }
 
-/** Je Disziplin drei Techniken (ADR 0013). */
+/** Je Schau und Rennklasse drei Techniken (ADR 0013, Bodenrennen ADR 0017). */
 export const TECHNIKEN: Readonly<Record<string, TechnikDef>> = {
   blitzstart: {
-    id: 'blitzstart', name: 'Blitzstart', anwendung: { disziplin: 'rennen', strecke: 'sprint' }, anwendungText: 'Rennen auf der Sprintstrecke',
+    id: 'blitzstart', name: 'Blitzstart', anwendung: { disziplin: 'rennen', strecke: 'sprint', rennklasse: 'flug' }, anwendungText: 'Flugrennen auf der Sprintstrecke',
     beschreibung: 'Mit zwei kräftigen Flügelschlägen aus dem Stand auf volle Fahrt.',
     uebung: [
       '{name} übt den Absprung auf der Koppel. Noch etwas zu früh, aber mit viel Schwung.',
@@ -46,7 +48,7 @@ export const TECHNIKEN: Readonly<Record<string, TechnikDef>> = {
     ],
   },
   thermikflug: {
-    id: 'thermikflug', name: 'Thermikflug', anwendung: { disziplin: 'rennen', strecke: 'langstrecke' }, anwendungText: 'Rennen auf der Langstrecke',
+    id: 'thermikflug', name: 'Thermikflug', anwendung: { disziplin: 'rennen', strecke: 'langstrecke', rennklasse: 'flug' }, anwendungText: 'Flugrennen auf der Langstrecke',
     beschreibung: 'Warme Aufwinde finden und so Kraft sparen.',
     uebung: [
       '{name} kreist über dem Feld und sucht die warme Luft. Noch fällt {er} öfter durch, als {ihm} lieb ist.',
@@ -55,7 +57,7 @@ export const TECHNIKEN: Readonly<Record<string, TechnikDef>> = {
     ],
   },
   steilkurve: {
-    id: 'steilkurve', name: 'Steilkurve', anwendung: { disziplin: 'rennen', strecke: 'bergpass' }, anwendungText: 'Rennen über den Bergpass',
+    id: 'steilkurve', name: 'Steilkurve', anwendung: { disziplin: 'rennen', strecke: 'bergpass', rennklasse: 'flug' }, anwendungText: 'Flugrennen über den Bergpass',
     beschreibung: 'Eng um Felsnadeln, ohne Fahrt zu verlieren.',
     uebung: [
       '{name} umrundet die alte Eiche. Weit, aber sauber.',
@@ -88,6 +90,33 @@ export const TECHNIKEN: Readonly<Record<string, TechnikDef>> = {
       'In der Scheune hallt jedes Geräusch. {name} zuckt bei jedem Eimer zusammen.',
       '{name} schaut sich die Laternen schon neugierig an, statt sich zu ducken.',
       '{name} schreitet durch die volle Scheune, als gehöre sie {ihm}. Der Hallenauftritt sitzt.',
+    ],
+  },
+  schnellstoss: {
+    id: 'schnellstoss', name: 'Schnellstoß', anwendung: { disziplin: 'rennen', strecke: 'sprint', rennklasse: 'boden' }, anwendungText: 'Bodenrennen auf der Sprintstrecke',
+    beschreibung: 'Den Leib wie eine Feder spannen und auf das Zeichen vorschnellen.',
+    uebung: [
+      '{name} spannt sich auf der Koppel zusammen und schnellt los. Meist zu früh, aber mit Kraft.',
+      '{name} wartet schon auf dein Zeichen. Die Gänse machen {ihm} respektvoll Platz.',
+      '{name} schießt auf dein Zeichen über die Wiese wie ein losgelassenes Seil. Der Schnellstoß sitzt.',
+    ],
+  },
+  gleichschritt: {
+    id: 'gleichschritt', name: 'Gleichschritt', anwendung: { disziplin: 'rennen', strecke: 'langstrecke', rennklasse: 'boden' }, anwendungText: 'Bodenrennen auf der Langstrecke',
+    beschreibung: 'Im eigenen Takt bleiben und die Kraft über den ganzen Weg einteilen.',
+    uebung: [
+      '{name} läuft die Hofmauer entlang, mal schnell, mal langsam. Der Takt fehlt noch.',
+      '{name} findet einen ruhigen Takt und hält ihn eine ganze Runde.',
+      '{name} zieht Runde um Runde gleichmäßig dahin und atmet kaum schneller. Der Gleichschritt sitzt.',
+    ],
+  },
+  geroellgang: {
+    id: 'geroellgang', name: 'Geröllgang', anwendung: { disziplin: 'rennen', strecke: 'bergpass', rennklasse: 'boden' }, anwendungText: 'Bodenrennen über den Bergpass',
+    beschreibung: 'Sicher über loses Gestein, ohne abzurutschen.',
+    uebung: [
+      '{name} kriecht über den Steinhaufen hinter der Scheune. Ein paar Brocken rollen mit.',
+      '{name} setzt die Füße schon mit Bedacht und hält sich gut am Hang.',
+      '{name} gleitet über das Geröll, als wäre es eine Wiese. Der Geröllgang sitzt.',
     ],
   },
 };

@@ -13,10 +13,11 @@ import { AUFZUCHT, LEBENSPHASEN } from './daten/aufzucht.ts';
 import { LEBEN } from './daten/drachenleben.ts';
 import { NAMEN_HINTEN, NAMEN_VORNE } from './daten/namen.ts';
 import { GEBAEUDE, GERAETE } from './daten/wirtschaft.ts';
+import { RENNEN, RENNKLASSE_REIHENFOLGE, RENNKLASSEN } from './daten/wettbewerb.ts';
 import { KINDERSTUBE } from './daten/zucht.ts';
 import {
   type Drache, type Ereignis, type GebaeudeId, type GeraetId, type Jahreszeit, LEISTUNGSATTRIBUTE, type Lebensabschnitt, type Lebensphase,
-  type Leistungsattribut, type Plan, type Spielstand, Spielfehler,
+  type Leistungsattribut, type Plan, type Rennklasse, type Spielstand, Spielfehler,
 } from './typen.ts';
 
 // ---------------------------------------------------------------- Zufall
@@ -90,6 +91,20 @@ export function absoluteWoche(jahr: number, wocheImJahr: number): number {
 
 export function phaenotypVon(drache: Pick<Drache, 'genom' | 'musterSeed'>): Phaenotyp {
   return ausdruecken(drache.genom, { musterSeed: drache.musterSeed });
+}
+
+/** Fliegt ein Drache mit diesem (ausgewachsenen) Aussehen? Himmelsbauplan oder genug Flügel (`RENNEN`). */
+export function kannFliegen(a: Pick<Aussehen, 'bauplan' | 'fluegel'>): boolean {
+  return a.bauplan === 'himmel' || a.fluegel >= RENNEN.flugMindestFluegel;
+}
+
+/**
+ * Rennklasse eines Drachen (ADR 0017): Flugrennen, wenn er fliegt, sonst Bodenrennen – aus dem Aussehen, nicht aus der
+ * Art. Ein Lindwurm-Nachkomme mit zurückgekehrten Flügeln fliegt, ein Kriechwyvern nicht.
+ */
+export function rennklasseVon(ph: Pick<Phaenotyp, 'aussehen'>): Rennklasse {
+  const fliegt = kannFliegen(ph.aussehen);
+  return RENNKLASSE_REIHENFOLGE.find((k) => RENNKLASSEN[k].flugfaehig === fliegt)!;
 }
 
 export function alterInWochen(drache: Pick<Drache, 'geschluepft'>, woche: number): number {

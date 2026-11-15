@@ -110,7 +110,7 @@ const RENNEN_SATZ: Readonly<Record<Festtag['strecke'], string>> = {
 function einladung(fest: Festtag, ruf: number): BriefEntwurf {
   const folgen = LIGA_REIHENFOLGE.map((liga) => {
     const l = LIGEN[liga];
-    const v = fest.veranstaltungen.find((x) => x.liga === liga && x.disziplin === 'rennen')!;
+    const v = fest.veranstaltungen.find((x) => x.liga === liga)!;
     if (ruf < v.rufMindestens) return `${l.bezeichnung}: ab Ruf ${v.rufMindestens}`;
     return `${l.bezeichnung}: Startgebühr ${v.startgebuehr} Gold, Sieg ${v.preisgeld[0]} Gold${ruf >= l.rufBis ? ', kein Ruf mehr' : ''}`;
   });
@@ -121,7 +121,7 @@ function einladung(fest: Festtag, ruf: number): BriefEntwurf {
   const schau = fest.klasse === 'art' ? 'Die Schau ist nach Arten getrennt.' : 'Bei der Schau treten alle Arten gemeinsam an.';
   return {
     art: 'einladung', absender: `${ABSENDER.festkomitee} ${fest.name}`, betreff: `Einladung: ${fest.name}`, festtagId: fest.id,
-    text: `${anfang} ${schau} ${RENNEN_SATZ[fest.strecke]}\n\nWir freuen uns auf dich und deine Drachen.`,
+    text: `${anfang} ${schau} ${RENNEN_SATZ[fest.strecke]} Wer nicht fliegt, läuft im Bodenrennen.\n\nWir freuen uns auf dich und deine Drachen.`,
     folgen,
   };
 }

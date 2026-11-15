@@ -10,16 +10,14 @@
 import type { Aussehen } from '../aussehen.ts';
 import { AUSFLUG, AUSFLUGSZIELE } from './daten/ausfluege.ts';
 import { BINDUNGSMOMENTE, BINDUNGSMOMENT_ABSENDER, BINDUNGSMOMENT_MOEGLICHKEIT } from './daten/bindungsmomente.ts';
-import { RENNEN } from './daten/wettbewerb.ts';
 import { bindungsstufe, staerksterWesenszug } from './drachenleben.ts';
-import { aussehenVon, eigeneDrachen, fuelleText, idNummer, lebensphase, mitDrache, phaenotypVon } from './grundlagen.ts';
+import { aussehenVon, eigeneDrachen, fuelleText, idNummer, kannFliegen, lebensphase, mitDrache, phaenotypVon } from './grundlagen.ts';
 import { schreibeBrief } from './post.ts';
 import { type Brief, type Drache, type Spielstand, Spielfehler } from './typen.ts';
 
 /** Kann der Drache fliegen (Himmelsbauplan oder genug Flügel)? */
 export function istFlugfaehig(d: Pick<Drache, 'genom' | 'musterSeed'>): boolean {
-  const a = phaenotypVon(d).aussehen;
-  return a.bauplan === 'himmel' || a.fluegel >= RENNEN.flugMindestFluegel;
+  return kannFliegen(phaenotypVon(d).aussehen);
 }
 
 /**

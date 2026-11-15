@@ -41,6 +41,8 @@ export type WissenschaftlerFach = 'talentspaeher' | 'tieraerztin';
 /** Ligen als Leiter (ADR 0011): Dorf, Regional, Königlich. */
 export type Liga = 'dorf' | 'regional' | 'koeniglich';
 export type Streckenprofil = 'sprint' | 'langstrecke' | 'bergpass';
+/** Rennklasse nach Bauplan (ADR 0017): Flugrennen für Drachen, die fliegen, Bodenrennen für die übrigen. */
+export type Rennklasse = 'flug' | 'boden';
 /** Schau-Klasse: Rassestandard einer Art oder offene Klasse (bester passender Standard). */
 export type SchauKlasse = SpielArt | 'offen';
 /** Gebäude mit Ausbaustufen (wirtschaft-und-progression.md). Weitere (Trainingsplatz, Ahnengalerie, Personalhaus) folgen in Phase 5. */

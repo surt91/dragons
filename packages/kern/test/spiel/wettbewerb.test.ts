@@ -1,7 +1,7 @@
 import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import {
-  ARTKLASSEN, type ArtId, type Drache, FESTTAGE, IDEALSTANDARD, KORRIDOR, LIGEN, MEISTERSCHAFT, NPC_ARTWERTE, NPC_FELD, NPC_TAGESFORM,
+  ARTKLASSEN, RENNKLASSE_REIHENFOLGE, type ArtId, type Drache, FESTTAGE, IDEALSTANDARD, KORRIDOR, LIGEN, MEISTERSCHAFT, NPC_ARTWERTE, NPC_FELD, NPC_TAGESFORM,
   REFERENZ_AUSSEHEN, RIVALEN_GESTUETE, SPIEL_ARTEN, type Spielstand, type Veranstaltung, WOCHEN_JE_JAHR, anschlagbrett,
   auspraegung, ausdruecken, basiswert, beendeWoche, bereiteStartVor, coachP, erzeugeGruender, erzeugeZufall, festtag,
   festtagInWoche, festtagVorschau, festtageImJahr, gegnerfeld, genotyp, gestundeteGebuehr, kalender, kalenderVorschau,
@@ -62,12 +62,13 @@ describe('Saisonkalender: acht Festtage, drei Ligen', () => {
     expect(jahr.map((f) => f.wocheImJahr)).toEqual([2, 5, 8, 11, 14, 17, 20, 23]);
     expect(jahr.map((f) => kalender(f.woche).jahreszeit)).toEqual(['fruehling', 'fruehling', 'sommer', 'sommer', 'herbst', 'herbst', 'winter', 'winter']);
     for (const f of jahr) {
-      // Je Liga ein Rennen und die Schau: offene Klasse bzw. je Art eine Artklasse.
-      expect(f.veranstaltungen).toHaveLength(f.klasse === 'offen' ? 6 : 3 * (1 + ARTKLASSEN.length));
+      // Je Liga ein Rennen je Rennklasse und die Schau: offene Klasse bzw. je Art eine Artklasse.
+      const rennen = RENNKLASSE_REIHENFOLGE.length;
+      expect(f.veranstaltungen).toHaveLength(3 * ((f.klasse === 'offen' ? 1 : ARTKLASSEN.length) + rennen));
       for (const liga of ['dorf', 'regional', 'koeniglich'] as const) {
         for (const disziplin of ['schau', 'rennen'] as const) {
           const alle = f.veranstaltungen.filter((x) => x.liga === liga && x.disziplin === disziplin);
-          expect(alle).toHaveLength(disziplin === 'schau' && f.klasse === 'art' ? ARTKLASSEN.length : 1);
+          expect(alle).toHaveLength(disziplin === 'rennen' ? rennen : f.klasse === 'art' ? ARTKLASSEN.length : 1);
           for (const v of alle) {
             expect(v.festtag).toBe(f.id);
             expect(v.rufMindestens).toBe(LIGEN[liga].rufMindestens);
@@ -164,14 +165,15 @@ describe('Saisonkalender: acht Festtage, drei Ligen', () => {
     expect(naechsterFesttag(2).wocheImJahr).toBe(5);
     expect(naechsterFesttag(23)).toMatchObject({ jahr: 2, wocheImJahr: 2 });
     expect(festtagVorschau({ ...s, woche: 22 }, 3).map((f) => f.id)).toEqual(['J1-W23', 'J2-W2', 'J2-W5']);
-    // Woche 1–6: Frühlingsfest (je Liga ein Rennen und je spielbarer Art eine Schau) und Blütenfest (offene Klasse, 6).
-    expect(kalenderVorschau(s, 6)).toHaveLength(3 * (1 + SPIEL_ARTEN.length) + 6);
+    // Woche 1–6: Frühlingsfest (je Liga Flug- und Bodenrennen und je spielbarer Art eine Schau) und Blütenfest (offene Klasse).
+    const rennen = RENNKLASSE_REIHENFOLGE.length;
+    expect(kalenderVorschau(s, 6)).toHaveLength(3 * (rennen + SPIEL_ARTEN.length) + 3 * (rennen + 1));
     const brett = anschlagbrett(s);
     expect(brett.heute).toBe(false);
     expect(brett.festtag.id).toBe('J1-W2');
-    expect(brett.eintraege).toHaveLength(3 * (1 + SPIEL_ARTEN.length));
-    // Ruf 10: Nur die Dorfliga ist offen (je Art eine Artklasse und das Rennen).
-    expect(brett.eintraege.filter((e) => e.zugang === null).map((e) => e.veranstaltung.liga)).toEqual(Array(1 + SPIEL_ARTEN.length).fill('dorf'));
+    expect(brett.eintraege).toHaveLength(3 * (rennen + SPIEL_ARTEN.length));
+    // Ruf 10: Nur die Dorfliga ist offen (je Art eine Artklasse und je Rennklasse ein Rennen).
+    expect(brett.eintraege.filter((e) => e.zugang === null).map((e) => e.veranstaltung.liga)).toEqual(Array(rennen + SPIEL_ARTEN.length).fill('dorf'));
     expect(brett.eintraege.every((e) => e.rufHinweis === null)).toBe(true);
     expect(anschlagbrett({ ...s, gestuet: { ...s.gestuet, ruf: 30 } }).eintraege.find((e) => e.veranstaltung.liga === 'dorf')!.rufHinweis)
       .toMatch(/Dorfliga .*keinen Ruf mehr/);
@@ -613,6 +615,7 @@ describe('NPC-Felder (Rivalen-Gestüte, aus dem Standard abgeleitet)', () => {
   const zweiJahre = [1, 2].flatMap((j) => festtageImJahr(j)).flatMap((f) => f.veranstaltungen);
   const probe = (liga: Veranstaltung['liga'], i: number, klasse: Veranstaltung['klasse'] = 'funkendrache', disziplin: Veranstaltung['disziplin'] = 'schau'): Veranstaltung => ({
     id: `Probe-${liga}-${disziplin}-${i}`, woche: 0, name: 'Probe', disziplin, liga, klasse, strecke: 'sprint', startgebuehr: 0, preisgeld: [],
+    ...(disziplin === 'rennen' ? { rennklasse: 'flug' as const } : {}),
     rufMindestens: 0, festtag: 'Probe', meisterschaft: false,
   });
 
@@ -715,7 +718,7 @@ describe('NPC-Felder (Rivalen-Gestüte, aus dem Standard abgeleitet)', () => {
       for (const [attribut, wert] of Object.entries(tabelle.rennen)) {
         expect(Math.abs(mittel((d) => auspraegung(d, 100)[attribut as keyof typeof tabelle.rennen]) - wert)).toBeLessThan(5);
       }
-      expect(rennwert(tabelle.rennen, 'sprint')).toBeGreaterThan(0);
+      for (const k of RENNKLASSE_REIHENFOLGE) expect(rennwert(tabelle.rennen, 'sprint', k)).toBeGreaterThan(0);
       // Der Idealwert liegt deutlich über einem gepflegten Wildtier derselben Art.
       const schau = { ...probe('dorf', 0, art), woche: 100 };
       expect(schauIdealwert(art)).toBeGreaterThan(1.15 * mittel((d) => basiswert({ ...d, glanz: 0.9, praesentation: 0.5 }, schau, 100).basiswert));

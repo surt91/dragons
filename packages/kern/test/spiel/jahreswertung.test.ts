@@ -25,13 +25,12 @@ describe('Jahreswertung der Gestüte (ADR 0013)', () => {
     for (const t of w.tabellen) {
       expect(t.rangliste).toHaveLength(9);
       expect(t.rangliste.map((x) => x.gestuet).sort()).toEqual([s.gestuet.name, ...RIVALEN_GESTUETE].sort());
-      // Rennen: 8 Veranstaltungen. Schau: An Artklassen-Festtagen zählt je Gestüt nur sein bester Platz der drei Klassen.
+      // Je Festtag zählt je Gestüt nur sein bester Platz: Schau an Artklassen-Festtagen aus vier Artklassen, Rennen
+      // an jedem Festtag aus Flug- und Bodenrennen (ADR 0017).
       const gesamt = t.rangliste.reduce((a, x) => a + x.punkte, 0);
-      if (t.disziplin === 'rennen') expect(gesamt).toBe(8 * summe);
-      else {
-        expect(gesamt).toBeGreaterThan(8 * summe);
-        expect(gesamt).toBeLessThanOrEqual(4 * summe + 4 * 3 * summe);
-      }
+      expect(gesamt).toBeGreaterThan(8 * summe);
+      if (t.disziplin === 'rennen') expect(gesamt).toBeLessThanOrEqual(8 * 2 * summe);
+      else expect(gesamt).toBeLessThanOrEqual(4 * summe + 4 * 4 * summe);
       // Höchstens ein Platz je Festtag und Gestüt.
       for (const x of t.rangliste) expect(x.plaetze.reduce((a, b) => a + b, 0)).toBeLessThanOrEqual(8);
       expect(t.rangliste.map((x) => x.rang)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9]);

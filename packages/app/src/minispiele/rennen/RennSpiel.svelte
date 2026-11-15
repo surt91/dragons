@@ -385,7 +385,8 @@
     padding: 0.1rem 0.6rem;
     border-radius: 999px;
     border: 1px dashed rgb(90 62 30 / 0.35);
-    color: rgb(91 73 54 / 0.75);
+    /* aus, aber lesbar (WCAG 4,5 : 1): durchgestrichen und gestrichelt statt blass */
+    color: var(--tinte-leise);
     font-size: var(--groesse-klein);
     font-weight: 600;
     text-decoration: line-through;

@@ -11,5 +11,5 @@
 9. **Was nur der Entwicklung dient** (Editor, Vorführstände, Entwicklerseite), wird nachgeladen und bleibt aus dem Store heraus.
 10. **Platzhalter sind als solche erkennbar** und stehen in der Beobachtungsliste. Sie werden gelöscht, sobald das Bild da ist.
 11. **Browser-Prüfungen sind Abschlussprüfungen.** Während der Arbeit nur gezielte Aufnahmen (`--nur`, `--foto`). Der volle Lauf (Durchspieltest, Oberflächenprüfung, alle Aufnahmen) dauert Minuten und läuft einmal am Ende, im Hintergrund und nach Möglichkeit auf dem Rechenserver.
-12. **Fallunterscheidungen über eine Aufzählung enden mit einer `never`-Prüfung**, wie im Kern. Tabellen je Aufzählungswert sind mit `satisfies Record<…>` vollständig.
+12. **Fallunterscheidungen über eine Aufzählung enden mit einer `never`-Prüfung**, wie im Kern. Auch „ist es dieser Wert, sonst …“ über eine Aufzählung ist eine Fallunterscheidung. Tabellen je Aufzählungswert sind mit `satisfies Record<…>` vollständig.
 13. **Keine allgemeinen Klassennamen in Komponenten** (`.leiste`, `.beschriftung` …). Globale Klassen sind Bausteine und heißen so, dass sie keine Komponente versehentlich trifft.

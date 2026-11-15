@@ -581,6 +581,10 @@ _TROG = ("a sturdy open feeding trough of thick oak boards bound with dark iron 
          "the half door from two short iron hooks over the top edge of the door. Its top rim stands a little above "
          "the top edge of the door; its plain front board faces us, and above it a thin strip of the inside and "
          "the higher back rim are visible.")
+# Pokalschrank im Kontor: Platz pokal-1 (Kern-x 1383, Boden y 222) in Bildpixeln. Seit der Seitenreserve von 344 px
+# (2026-11-14) liegt der Kern im Bild um 344 nach rechts; die Pokale von Schau und Rennen entstanden noch auf dem
+# 1600-px-Bild mit dem Rahmen (1354, 130, 1412, 222).
+_POKALPLATZ = (1354 + 344, 130, 1412 + 344, 222)
 _FUTTER = {
     "hammel": "it is now filled with raw mutton legs and chunks of red meat, heaped a little above its front rim.",
     "fisch": "it is now filled with fresh silvery fish, heaped a little above its front rim.",
@@ -692,7 +696,7 @@ AUFTRAEGE: dict[str, dict] = {
     "kontor-bautisch-plan": {"basis": "kontor-bautisch", "was": "drafting table", "kurz": "drafting table",
                              "wie": "a rolled-up building plan tied with a red ribbon now lies across the front of "
                                     "the tilted board."},
-    **{f"kontor-trophaee-{k}": {"hg": "kontor/kontor-1", "rahmen": (1354, 130, 1412, 222), "zoom": 3,
+    **{f"kontor-trophaee-{k}": {"hg": "kontor/kontor-1", "rahmen": _POKALPLATZ, "zoom": 3,
                                 "raum": _KONTOR, "was": w, "kurz": ku, "desc": d + KEIN_TEXT}
        for k, w, ku, d in (
         ("schau-gold", "a gilded show trophy", "trophy",
@@ -714,7 +718,7 @@ AUFTRAEGE: dict[str, dict] = {
          "small wooden stand on the shelf."),
     )},
     # Messing (Regionalliga) und Zinn (Dorfliga) eigens gezeichnet: Als Bearbeitung des goldenen Pokals blieb die Krone
-    **{f"kontor-trophaee-{k}": {"hg": "kontor/kontor-1", "rahmen": (1354, 130, 1412, 222), "zoom": 3,
+    **{f"kontor-trophaee-{k}": {"hg": "kontor/kontor-1", "rahmen": _POKALPLATZ, "zoom": 3,
                                 "raum": _KONTOR, "was": w, "kurz": "trophy", "desc": d + KEIN_TEXT}
        for k, w, d in (
         ("schau-messing", "a brass show trophy",
@@ -729,6 +733,17 @@ AUFTRAEGE: dict[str, dict] = {
         ("rennen-zinn", "a small pewter racing trophy",
          "a small statuette of dull grey pewter showing a little winged dragon with spread wings on a short column, "
          "on a square light wooden base, standing on the shelf; no crown, no ribbon."),
+        # Zielschießen (2026-11-16): runde Zielscheibe auf einer Säule, wie der gezeichnete Platzhalter
+        ("zielschiessen-gold", "a gilded target-shooting trophy",
+         "a gilded round target disc with raised concentric rings and a small flame-shaped boss in its centre, held "
+         "upright in a gilded ring on a slender column, a small crown on top of the disc, on a square dark wooden "
+         "base, standing on the shelf."),
+        ("zielschiessen-messing", "a brass target-shooting trophy",
+         "a brass round target disc with raised concentric rings, held upright on a slender column with a red and "
+         "blue band around it, on a square dark wooden base, standing on the shelf; no crown."),
+        ("zielschiessen-zinn", "a small pewter target-shooting trophy",
+         "a small round target disc of dull grey pewter with raised concentric rings on a short column, on a square "
+         "light wooden base, standing on the shelf; no crown, no ribbon."),
     )},
     **{f"kontor-trophaee-{k}": {"basis": b_, "was": w, "kurz": "trophy", "wie": wie}
        for k, b_, w, wie in (
@@ -747,7 +762,8 @@ AUFTRAEGE: dict[str, dict] = {
                         "desc": ("a thick handbook bound in dark red leather with gilt bands on its spine, standing "
                                  "upright on the shelf beside the other books, its spine facing us." + KEIN_TEXT)},
     # Plakette mit der Anzahl gleicher Trophäen (die Zahl setzt die App)
-    "kontor-plakette": {"hg": "kontor/kontor-1", "rahmen": (1366, 200, 1400, 222), "zoom": 4, "raum": _KONTOR,
+    "kontor-plakette": {"hg": "kontor/kontor-1", "rahmen": (1366 + 344, 200, 1400 + 344, 222), "zoom": 4,
+                        "raum": _KONTOR,
                         "was": "a tiny blank brass plaque", "kurz": "plaque",
                         "desc": "a tiny blank oval brass plaque on a small wooden foot, standing on the shelf."
                                 + KEIN_TEXT},
@@ -828,7 +844,8 @@ AUFTRAEGE: dict[str, dict] = {
 }
 
 
-AUFTRAEGE["kontor-trophaee-schau-zinn"]["massstab_min"] = 0.6   # Dorfpokal bewusst klein
+for _n in ("kontor-trophaee-schau-zinn", "kontor-trophaee-zielschiessen-zinn"):
+    AUFTRAEGE[_n]["massstab_min"] = 0.6   # Dorfpokale bewusst klein
 
 
 def app_auftraege(muster: list[str]) -> list[str]:

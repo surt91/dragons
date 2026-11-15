@@ -22,7 +22,7 @@ Der erste Entwurf wollte den Korridor als einzige Wahrheit behalten und nur ansc
 | Zielschießen | Punkte, ganze Zahlen | mehr | direkt aus dem Minispiel |
 | Schau | Richterpunkte, eine Nachkommastelle | mehr | Leistungskorridor (ADR 0002) |
 
-Die Tabelle steht an einer Stelle (`WERTUNG` in `packages/kern/src/spiel/daten/wettbewerb.ts`, `satisfies Record<Disziplin, …>`). Der Kampf muss dort eine Wertung bekommen, sobald es ihn gibt; er soll von Anfang an direkt gewertet werden. Der Kern rundet jedes Ergebnis auf genau die Stellen der Anzeige. Was gleich aussieht, ist deshalb gleich, und Gleichstand teilt sich den Platz (`ranglistenZeilen`, `platzUnter`).
+Die Tabelle steht an einer Stelle (`WERTUNG` in `packages/kern/src/spiel/daten/wettbewerb.ts`, `satisfies Record<Disziplin, …>`). Der Kampf muss dort eine Wertung bekommen, sobald es ihn gibt; er soll von Anfang an direkt gewertet werden. Der Kern rundet jedes Ergebnis auf genau die Stellen der Anzeige. Was gleich aussieht, ist deshalb gleich, und Gleichstand teilt sich den Platz (`platzUnter`). Das gilt für Preisgeld, Ruf, Ranglisten, Archiv und Jahreswertung; ein geteilter Platz bringt dort jedem die Punkte dieses Platzes.
 
 ### 2. Rennen: Die Zeit ist die Wertung
 
@@ -61,7 +61,7 @@ Die Tabelle steht an einer Stelle (`WERTUNG` in `packages/kern/src/spiel/daten/w
 
 ### 7. Alte Spielstände
 
-Kein Versionssprung. Neue Ergebnisse und Begegnungen in Rennen und Zielschießen tragen `direkt: true`. Fehlt das Feld, ist `ergebnis` die alte Leistungszahl (größer war besser). Alte Ranglisten bleiben lesbar und zeigen „Wertung 39,7“ statt einer Einheit. Neue optionale Felder am Ergebnis (`basiswert`, `korridor` nur Schau, `platzMittel`) und `Start.korridor` (nur noch Schau) haben eine festgelegte Bedeutung, wenn sie fehlen (Regel 5 des Kerns). Ein Festtag, der beim Laden halb ausgetragen ist, reiht frühere eigene Starts alter Wertung nicht mehr ein. Dasselbe gilt für die Jahreswertung vergangener Jahre.
+Kein Versionssprung. Neue Ergebnisse und Begegnungen in Rennen und Zielschießen tragen `direkt: true`. Fehlt das Feld, ist `ergebnis` die alte Leistungszahl (größer war besser). Alte Ranglisten bleiben lesbar und zeigen „Wertung 39,7“ statt einer Einheit. Neue optionale Felder am Ergebnis (`basiswert`, `korridor` nur Schau, `platzMittel`) und `Start.korridor` (nur noch Schau) haben eine festgelegte Bedeutung, wenn sie fehlen (Regel 5 des Kerns). Ein Festtag, der beim Laden halb ausgetragen ist, reiht frühere eigene Starts alter Wertung nicht mehr ein. Dasselbe gilt für die Jahreswertung, auch die des laufenden Jahres: Wird ein alter Stand mitten im Jahr geladen, zählen dessen frühere Rennen und Schießen dort nicht mehr.
 
 ## Verworfen
 

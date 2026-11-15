@@ -159,7 +159,7 @@
       Dein Drache:
       {#each eigenschaften as e, i (e.name)}{i > 0 ? ' · ' : ''}{e.name} {stufe(e.wert).name}{/each}
     </p>
-    <p class="klein" data-reisezeit>Im Reiseflug braucht er {formatSekunden(strecke.laenge / fahrwerte.reise)}<Info von="rennzeit" />.</p>
+    <p class="klein" data-reisezeit>Im Reisetempo braucht er {formatSekunden(strecke.laenge / fahrwerte.reise)}<Info von="rennzeit" />.</p>
   {/snippet}
   {#snippet spiel(beenden)}
     <RennSpiel {strecke} {fahrwerte} {feld} {sprite} {rivale} {seed} {rennklasse} {testmodus} {haltBei} onfertig={beenden} />

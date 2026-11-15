@@ -130,11 +130,12 @@ describe('Zeichenplan – Zufallsdrachen (fast-check)', () => {
     }), { numRuns: 60, seed: 4711 });
   }, 60_000);
 
-  it('alle Posen und Boxtür-Varianten: endlich, nichts unter dem Boden bzw. der Türkante', () => {
+  it('alle Posen und Boxtür-Varianten, Maul offen oder zu: endlich, nichts unter der Türkante', () => {
     const pose = fc.constantFrom(...POSEN, 'boxtuer' as const);
     const variante = fc.constantFrom('wach' as const, 'doesen' as const, 'fressen' as const);
-    fc.assert(fc.property(aussehen, pose, variante, zahl(0, 1), (a, p, v, phase) => {
-      const plan = zeichenplan(a, { pose: p, variante: v, phase });
+    const kiefer = fc.option(zahl(-0.2, 1), { nil: undefined });
+    fc.assert(fc.property(aussehen, pose, variante, zahl(0, 1), kiefer, (a, p, v, phase, k) => {
+      const plan = zeichenplan(a, { pose: p, variante: v, phase, kieferWinkel: k });
       pruefePlan(plan);
       if (p === 'boxtuer') expect(plan.bbox.minY).toBe(0);
     }), { numRuns: 50, seed: 815 });

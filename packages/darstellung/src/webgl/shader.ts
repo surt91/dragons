@@ -39,6 +39,8 @@ in float vAl;
 
 uniform sampler2D uTex;
 uniform sampler2D uMuster;
+uniform sampler2D uTeilung;    // Teilungsmaske des Kopfes (Kiefergelenk)
+uniform vec3 uTeilungKanal;    // Kanal des Stücks in der Maske; (0, 0, 0): ganzes Bild
 uniform int uMitTextur;
 uniform int uModus;            // 0 normal, 1 Schuppen (Körperstreifen), 2 Flügelfeld, 3 Glied
 
@@ -183,6 +185,8 @@ void main() {
       }
     } else {
       t = texture(uTex, vUV);
+      // Stück des Kopfes (Oberkopf, Unterkiefer, Kehle): Alpha der Malerei mal Maske, vor der Schnittkante unten
+      if (uTeilungKanal != vec3(0.0)) t.a *= dot(texture(uTeilung, vUV).rgb, uTeilungKanal);
     }
   }
   // weiche Ränder der Teile (Mähne, Quaste, Kopf) werden zur Schnittkante

@@ -1,0 +1,136 @@
+/**
+ * Kiefergelenk im Zeichenplan: der gemalte Kopf als Stücke (Oberkopf, Unterkiefer, Kehle, Maulinneres) auf dem Netz des
+ * ganzen Kopfes. Der Unterkiefer dreht in der Welt um das Kiefergelenk, also nach der Gitterverformung des Kopfes
+ * (Schnauze, Kopfhöhe) – so bleibt er starr, wie ein Papierteil an einer Niete.
+ *
+ * Zeichenfolge: Maulinneres (oben, unten), Kehle, Unterkiefer, Oberkopf. In Ruhe ergeben die Stücke das ganze Bild
+ * (werkzeuge/teile/kiefer_teilen.py prüft das). Das Maulinnere liegt nur im Keil zwischen der Maullinie und ihrer
+ * Drehung; im Plan wird es dafür auf ein eigenes Netz genau über dem Keil gelegt, die Papierfigur schneidet es in 2D zu.
+ */
+import type { Rampe } from '../farbe.ts';
+import { type Punkt, minus } from '../geometrie/vektor.ts';
+import { KIEFER, type KieferMeta, type KopfName, type KopfStueck, type UV } from '../teile/manifest.ts';
+import type { Material } from './material.ts';
+import { type Netz, leeresNetz } from './netz.ts';
+
+/** Schleimhaut-Lasur des Maulinneren: dunkler Rachen, rosa Zunge und Gaumen, blasse Lichter. */
+export const SCHLEIMHAUT: Rampe = [[0.22, 0.07, 0.06], [0.74, 0.38, 0.35], [0.95, 0.8, 0.74]];
+
+/** Zeichenfolge der Stücke (hinten → vorn) und ihr Name als Zeichenbefehl. Der Oberkopf heißt wie der ganze Kopf. */
+export const STUECK_FOLGE: readonly KopfStueck[] = ['maul-oben', 'maul-unten', 'kehle', 'unterkiefer', 'oberkopf'];
+export const STUECK_BEFEHL: Readonly<Record<KopfStueck, string>> = {
+  'maul-oben': 'kopf-maul-oben', 'maul-unten': 'kopf-maul-unten', kehle: 'kopf-kehle', unterkiefer: 'kopf-kiefer', oberkopf: 'kopf',
+};
+/** Stücke, die mit dem Unterkiefer drehen. */
+export const AM_KIEFER: ReadonlySet<KopfStueck> = new Set(['maul-unten', 'unterkiefer']);
+
+/** Größter Öffnungswinkel des Kiefers einer Kopfform (rad), für ihn ist das Maulinnere gezeichnet. */
+export const kieferMax = (kopf: KopfName): number => (KIEFER[kopf].winkel * Math.PI) / 180;
+
+/** Kiefergelenk in der Welt (Ruhelage): Drehpunkt, Maullinie und Umriss des Unterkiefers. */
+export interface KieferLage {
+  kopf: KopfName;
+  drehpunkt: Punkt;
+  maullinie: Punkt[];
+  /** Konvexe Hülle des Unterkiefers. */
+  kiefer: Punkt[];
+  /** Größter Öffnungswinkel (rad). */
+  max: number;
+}
+
+/** Abbildung des gemalten Kopfes in die Welt und zurück. */
+export interface KopfBild {
+  teil: KopfName;
+  abbilden: (uv: UV) => Punkt;
+  /** Umkehrung von `abbilden`. */
+  bild: (p: Punkt) => UV;
+}
+
+export function kieferLage(k: KopfBild): KieferLage {
+  const m: KieferMeta = KIEFER[k.teil];
+  return {
+    kopf: k.teil, drehpunkt: k.abbilden(m.drehpunkt), maullinie: m.maullinie.map(k.abbilden), kiefer: m.kiefer.map(k.abbilden),
+    max: kieferMax(k.teil),
+  };
+}
+
+/** Drehung um p (rad, gegen den Uhrzeigersinn bei y nach oben). Der Kiefer öffnet sich mit negativem Winkel. */
+export function dreheUmPunkt(q: Punkt, p: Punkt, w: number): Punkt {
+  const c = Math.cos(w), s = Math.sin(w), d = minus(q, p);
+  return [p[0] + d[0] * c - d[1] * s, p[1] + d[0] * s + d[1] * c];
+}
+
+function gedreht(n: Netz, p: Punkt, w: number): Netz {
+  const pos = n.pos.slice();
+  for (let i = 0; i + 1 < pos.length; i += 2) {
+    const q = dreheUmPunkt([pos[i]!, pos[i + 1]!], p, w);
+    pos[i] = q[0];
+    pos[i + 1] = q[1];
+  }
+  return { ...n, pos };
+}
+
+/**
+ * Netz genau über dem Keil zwischen der Maullinie und ihrer Drehung um `w` (etwas darüber hinaus, unter die Lippen).
+ * Die Texturkoordinate gehört zur Ruhelage des Stücks: `zurueck` dreht in sie zurück (Unterkiefer: um +w).
+ */
+function keilNetz(k: KopfBild, lage: KieferLage, w: number, zurueck: number): Netz {
+  const n = leeresNetz();
+  const rand = 0.06; // rad über den Keil hinaus (unter Ober- und Unterlippe)
+  const winkel = [-rand, ...Array.from({ length: 7 }, (_, j) => (j / 6) * w), w + rand];
+  const linie = lage.maullinie;
+  for (const p of linie) {
+    for (const t of winkel) {
+      const q = dreheUmPunkt(p, lage.drehpunkt, -t);
+      const uv = k.bild(dreheUmPunkt(q, lage.drehpunkt, zurueck));
+      n.pos.push(q[0], q[1]);
+      n.uv.push(uv[0], uv[1]);
+      n.q.push(0);
+      n.s.push(uv[0]);
+      n.mu.push(q[0], q[1]);
+      n.al.push(1);
+    }
+  }
+  const m = winkel.length;
+  for (let i = 1; i < linie.length; i++) {
+    for (let j = 1; j < m; j++) {
+      const a = (i - 1) * m + j - 1, b = a + 1, c = i * m + j - 1, d = c + 1;
+      n.idx.push(a, c, b, b, c, d);
+    }
+  }
+  return n;
+}
+
+/** Material eines Stücks aus dem Material des ganzen Kopfes. */
+function stueckMaterial(kopf: Material, stueck: KopfStueck, zaehne: boolean): Material {
+  if (stueck !== 'maul-oben' && stueck !== 'maul-unten') return { ...kopf, stueck };
+  // Maulinneres: eigene Lasur, ohne Muster und Schillern; Tiere ohne Zähne bekommen die zahnlose Fassung
+  return { textur: kopf.textur, stueck, haut: SCHLEIMHAUT, kontrast: 0.9, fadeEbene: kopf.fadeEbene, zahnlos: !zaehne };
+}
+
+export interface StueckBefehl {
+  name: string;
+  stueck: KopfStueck;
+  netz: Netz;
+  material: Material;
+}
+
+/** Zeichenbefehle des Kopfes in Stücken, alle in Ruhe auf dem Netz des ganzen Kopfes (für die Gliederfigur). */
+export function stueckeInRuhe(netz: Netz, material: Material, zaehne: boolean): StueckBefehl[] {
+  return STUECK_FOLGE.map((s) => ({ name: STUECK_BEFEHL[s], stueck: s, netz, material: stueckMaterial(material, s, zaehne) }));
+}
+
+/** Zeichenbefehle des Kopfes in Stücken, Kiefer um `winkel` (rad, 0 … größter Winkel) geöffnet. */
+export function kopfStuecke(k: KopfBild, lage: KieferLage, netz: Netz, material: Material, zaehne: boolean, winkel: number): StueckBefehl[] {
+  const w = Math.max(0, Math.min(lage.max, Number.isFinite(winkel) ? winkel : 0));
+  const ruhe = stueckeInRuhe(netz, material, zaehne);
+  // geschlossen: kein Maulinneres (es ragte sonst über dünne Schnauzen hinaus)
+  if (w <= 1e-4) return ruhe.filter((b) => !b.stueck.startsWith('maul'));
+  const kiefer = gedreht(netz, lage.drehpunkt, -w);
+  const netzVon = (s: KopfStueck): Netz => {
+    if (s === 'maul-oben') return keilNetz(k, lage, w, 0);
+    if (s === 'maul-unten') return keilNetz(k, lage, w, w);
+    return AM_KIEFER.has(s) ? kiefer : netz;
+  };
+  return ruhe.map((b) => ({ ...b, netz: netzVon(b.stueck) }));
+}

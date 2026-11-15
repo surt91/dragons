@@ -9,17 +9,18 @@
  *
  * Reihenfolge (hinten → vorne): Bodenschatten, ferne Seite (Flügel, Horn, Beine),
  * Rückenkamm und Schwanzspitze, Körperstreifen, nahe Beine, Kammstacheln, Kopf, Wangenstacheln,
- * Barthaare, nahes Horn, naher Flügel.
+ * Barthaare, nahes Horn, naher Flügel. Der Kopf ist auf Wunsch in Stücke geteilt (Kiefergelenk, kiefer.ts).
  */
 import type { Aussehen, EiMuster, Hsl, KopfTyp, MusterTyp, Pose } from '@drachen/kern';
 import { flach, rampe, type Rampe } from '../farbe.ts';
 import { bauen, tuerSchnitt } from '../geometrie/bauen.ts';
-import type { BauOptionen } from '../geometrie/haltung.ts';
+import type { BauOptionen, BoxtuerVariante } from '../geometrie/haltung.ts';
 import { bogenlaengen, type Kontrollpunkt, punktBeiLaenge, roehre } from '../geometrie/kurven.ts';
 import type { Bein, Bodenkontakt, Fluegel, Geometrie, Horn, Rechteck } from '../geometrie/typen.ts';
 import { type Punkt, drehe, laenge, lerp, mal, minus, normiert, plus, senkrecht, skalar, winkelVon } from '../geometrie/vektor.ts';
 import { type KopfMeta, type KopfName, TEILE, type TeilName, type UV } from '../teile/manifest.ts';
 import { flankenHoehe, type Material, schuppenFuer } from './material.ts';
+import { type KieferLage, type KopfBild, dreheUmPunkt, kieferLage, kieferMax, kopfStuecke } from './kiefer.ts';
 import { faecher, feld, gitter, linie, type Netz, netzGrenzen, seil } from './netz.ts';
 
 export interface Befehl {
@@ -61,12 +62,19 @@ export interface Zeichenplan {
    * (Welt-x); sonst null.
    */
   tuer: { x: number; von: number; bis: number } | null;
+  /** Kiefergelenk des gemalten Kopfes in Ruhelage (Welt); bei Eiern null. */
+  kiefer: KieferLage | null;
 }
 
 /** Optionen des Zeichenplans: Haltung und Phase (siehe `bauen`) oder eine fertige Geometrie. */
 export interface PlanOptionen extends BauOptionen {
   /** Fertige Geometrie (überschreibt Pose und Phase). */
   geometrie?: Geometrie;
+  /**
+   * Kiefer um diesen Winkel (rad, 0 bis zum größten Winkel der Kopfform) geöffnet; der Kopf wird dann in Stücken
+   * gezeichnet. Ohne Angabe ist er ein Stück (geschlossen).
+   */
+  kieferWinkel?: number;
 }
 
 const klemme = (x: number, lo: number, hi: number): number => Math.max(lo, Math.min(hi, Number.isFinite(x) ? x : lo));
@@ -147,16 +155,17 @@ const istGeometrie = (x: PlanOptionen | Geometrie): x is Geometrie => 'koerper' 
  */
 export function zeichenplan(a: Aussehen, optionen: PlanOptionen | Geometrie = {}): Zeichenplan {
   const o: PlanOptionen = istGeometrie(optionen) ? { geometrie: optionen } : optionen;
-  if (o.geometrie) return planAus(a, o.geometrie);
+  const kiefer = o.kieferWinkel ?? boxtuerKiefer(a, o);
+  if (o.geometrie) return planAus(a, o.geometrie, kiefer);
   let geo = bauen(a, o);
-  let plan = planAus(a, geo);
+  let plan = planAus(a, geo, kiefer);
   let korrektur = o.kopfKorrektur ?? 0;
   for (let k = 0; k < 3 && geo.kopfZiel !== null && plan.kopfTief !== null; k++) {
     const abweichung = geo.kopfZiel - plan.kopfTief;
     if (Math.abs(abweichung) < 0.3 * geo.statur) break;
     korrektur += abweichung;
     geo = bauen(a, { ...o, kopfKorrektur: korrektur });
-    plan = planAus(a, geo);
+    plan = planAus(a, geo, kiefer);
   }
   // Boxtür (dösen, fressen): das Auge bleibt über der Türkante – ein großer, gedrungener Kopf tauchte sonst ganz ab
   // Jungtiere (Türhöhe der Erwachsenen vorgegeben) schauen gerade so über die Tür: Auge und Stirn bleiben sichtbar.
@@ -168,7 +177,7 @@ export function zeichenplan(a: Aussehen, optionen: PlanOptionen | Geometrie = {}
     for (let k = 0; k < 3 && geo.kopfZiel !== null && plan.auge && plan.auge[1] < frei; k++) {
       korrektur += frei - plan.auge[1];
       geo = bauen(a, { ...o, kopfKorrektur: korrektur });
-      plan = planAus(a, geo);
+      plan = planAus(a, geo, kiefer);
     }
     // Reicht der Hals dafür nicht (Jungtier hinter der Tür der Erwachsenen), steht der Drache höher: Die Türkante
     // sinkt, bis das Kinn wie gewollt auf der Tür liegt bzw. die Schnauze im Trog und das Auge darüber.
@@ -181,13 +190,23 @@ export function zeichenplan(a: Aussehen, optionen: PlanOptionen | Geometrie = {}
     for (let k = 0; k < 4 && fehlt() > 0; k++) {
       senkung += fehlt() + (k === 0 ? 0 : 0.5 * geo.statur);
       geo = bauen(a, { ...o, kopfKorrektur: k0, tuerSenkung: (o.tuerSenkung ?? 0) + senkung });
-      plan = planAus(a, geo);
+      plan = planAus(a, geo, kiefer);
     }
   }
   return plan;
 }
 
-function planAus(a: Aussehen, geo: Geometrie): Zeichenplan {
+/** Öffnung des Mauls an der Boxtür je Variante (Anteil des größten Winkels): Beim Fressen steht es offen. */
+const BOXTUER_KIEFER: Readonly<Record<BoxtuerVariante, number>> = { wach: 0, doesen: 0, fressen: 0.5 };
+
+/** Kieferwinkel der Boxtür-Pose (undefined: Kopf ganz, Maul zu). */
+function boxtuerKiefer(a: Aussehen, o: PlanOptionen): number | undefined {
+  if (o.pose !== 'boxtuer') return undefined;
+  const anteil = BOXTUER_KIEFER[o.variante ?? 'wach'];
+  return anteil > 0 ? anteil * kieferMax(KOPF_TEIL[a.kopfTyp] ?? 'kopf-kraeftig') : undefined;
+}
+
+function planAus(a: Aussehen, geo: Geometrie, kieferWinkel?: number): Zeichenplan {
   const st = geo.statur;
   const befehle: Befehl[] = [];
   // Boxtür: alles unter der Türkante (y = 0) wird scharf abgeschnitten
@@ -569,11 +588,12 @@ function planAus(a: Aussehen, geo: Geometrie): Zeichenplan {
       stachel(`kamm${j}`, basis, senkrecht(entlang), laenge(minus(s.spitze, s.basis)) * 1.05, stachelR);
     });
   }
-  neu('kopf', kopf.netz, {
+  const kopfMaterial: Material = {
     textur: kopf.teil, haut, bauch: bauchR, bauchAb: 0.7, ...muster, muster: musterStaerke * 0.5, schillern,
     auge: { mitte: kopf.meta.auge.mitte, radius: kopf.meta.auge.radius, rampe: rampe(a.auge, 0.55), zu: geo.augenZu },
     zahnMaske: !a.zaehne ? kopf.meta.zaehne : undefined,
-  });
+  };
+  for (const k of kopfBefehle(a, kopf, kopfMaterial, kieferWinkel)) neu(k.name, k.netz, k.material);
   geo.kopf.wangen.forEach((s, j) => {
     const basis = kopf.welt([kopf.meta.wange[0] - j * 0.06, kopf.meta.wange[1] + j * 0.05]);
     const richtungW = minus(s.spitze, s.basis);
@@ -591,9 +611,13 @@ function planAus(a: Aussehen, geo: Geometrie): Zeichenplan {
   const kopfRand = Math.max(a.kopfLaenge, a.kopfHoehe) * 0.03;
   for (const b of befehle) {
     if (b.schatten || b.material.mischung === 'multiplizieren') continue;
+    // Stücke des Kopfes: nur der Unterkiefer reicht über den Umriss des Kopfes hinaus
+    if (b.name.startsWith('kopf-') && b.name !== 'kopf-kiefer') continue;
     const g = b.name === 'kopf' && kopf.kontur.length > 2
       ? grenzenVon(kopf.kontur, tuer ? 0 : -Infinity, kopfRand)
-      : tuer ? grenzenVon(punkteVon(b.netz), 0) : netzGrenzen(b.netz);
+      : b.name === 'kopf-kiefer'
+        ? grenzenVon(kopf.kiefer.kiefer.map((p) => dreheUmPunkt(p, kopf.kiefer.drehpunkt, -(kieferWinkel ?? 0))), tuer ? 0 : -Infinity, kopfRand)
+        : tuer ? grenzenVon(punkteVon(b.netz), 0) : netzGrenzen(b.netz);
     if (!g || ![g.minX, g.minY, g.maxX, g.maxY].every(Number.isFinite)) continue;
     bbox.minX = Math.min(bbox.minX, g.minX);
     bbox.minY = Math.min(bbox.minY, g.minY);
@@ -651,6 +675,7 @@ function planAus(a: Aussehen, geo: Geometrie): Zeichenplan {
     portraet,
     kopfTief: kopf.kontur.length > 0 ? Math.min(...kopf.tief.map((p) => p[1])) : null,
     tuer: tuerKante,
+    kiefer: kopf.kiefer,
   };
 
   // ============================================================ Rücken, Spitze, Haare (Hoisting)
@@ -779,7 +804,13 @@ function grenzenVon(pts: readonly Punkt[], yMin = -Infinity, rand = 0): Rechteck
 
 // ---------------------------------------------------------------- Kopf
 
-interface KopfAbbildung {
+/** Zeichenbefehle des gemalten Kopfes: ein Stück oder – mit Kieferwinkel – Oberkopf, Kiefer, Kehle und Maulinneres. */
+function kopfBefehle(a: Aussehen, kopf: KopfAbbildung, material: Material, kieferWinkel: number | undefined): { name: string; netz: Netz; material: Material }[] {
+  if (kieferWinkel === undefined) return [{ name: 'kopf', netz: kopf.netz, material }];
+  return kopfStuecke(kopf, kopf.kiefer, kopf.netz, material, a.zaehne, kieferWinkel);
+}
+
+interface KopfAbbildung extends KopfBild {
   teil: KopfName;
   meta: KopfMeta;
   netz: Netz;
@@ -789,6 +820,7 @@ interface KopfAbbildung {
   kontur: Punkt[];
   /** Umrisspunkte des eigentlichen Kopfes ohne Halsstumpf (für die Bodenberührung). */
   tief: Punkt[];
+  kiefer: KieferLage;
 }
 
 /**
@@ -929,5 +961,22 @@ function kopfAbbildung(a: Aussehen, geo: Geometrie, km: KopfMasse, rO: readonly 
   const kiefer = Math.max(vK, meta.kehle[1]) + 0.02;
   const sichtbar = meta.kontur.filter((uv) => !vonHinten || uv[1] <= kiefer + 0.02);
   const kopfTeil = [...meta.kontur.filter((uv) => uv[1] <= kiefer), meta.kehle];
-  return { teil, meta, netz, welt, kontur: sichtbar.map(abbilden), tief: kopfTeil.map(abbilden) };
+  // Umkehrung: starrer Teil geschlossen, die Biegung des Halsstumpfs per Newton-Schritten nachgeführt
+  const bild = (p: Punkt): UV => {
+    const d = drehe(minus(p, J.p), -w);
+    const x = d[0] / k;
+    let uv: UV = [x < sa - hu ? x + hu : sa + (x - (sa - hu)) / sn, vAnker - d[1] / hoeheW];
+    for (let i = 0; i < 4; i++) {
+      const f = abbilden(uv), r = minus(p, f);
+      if (Math.hypot(r[0], r[1]) < 1e-6 * k) break;
+      const e = 1e-4;
+      const fu = minus(abbilden([uv[0] + e, uv[1]]), f), fv = minus(abbilden([uv[0], uv[1] + e]), f);
+      const det = fu[0] * fv[1] - fu[1] * fv[0];
+      if (Math.abs(det) < 1e-12) break;
+      uv = [uv[0] + (e * (r[0] * fv[1] - r[1] * fv[0])) / det, uv[1] + (e * (fu[0] * r[1] - fu[1] * r[0])) / det];
+    }
+    return uv;
+  };
+  const kb: KopfBild = { teil, abbilden, bild };
+  return { ...kb, meta, netz, welt, kontur: sichtbar.map(abbilden), tief: kopfTeil.map(abbilden), kiefer: kieferLage(kb) };
 }

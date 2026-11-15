@@ -21,8 +21,10 @@ export interface BildOptionen {
   phase?: number;
   /** Gleitflug ('fliegend'). */
   gleiten?: boolean;
-  /** Nur 'boxtuer': wach (Standard), dösen (Kopf auf der Tür, Augen zu) oder fressen (Kopf gesenkt in der Raufe). */
+  /** Nur 'boxtuer': wach (Standard), dösen (Kopf auf der Tür, Augen zu) oder fressen (Kopf gesenkt in der Raufe, Maul auf). */
   variante?: BoxtuerVariante;
+  /** Kiefer geöffnet (rad), siehe `PlanOptionen.kieferWinkel`. */
+  kieferWinkel?: number;
   /**
    * Nur 'boxtuer': Höhe der Türkante über dem Boden in Welt-Einheiten (Standard `tuerHoehe(aussehen)`). Für Jungtiere die
    * Türhöhe des erwachsenen Referenztiers übergeben – dann schaut der Kopf gerade so über die Tür.

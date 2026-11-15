@@ -13,6 +13,7 @@
  * v nach unten).
  */
 import { TEIL_DATEN } from './daten.generiert.ts';
+import { KIEFER_DATEN } from './kiefer.generiert.ts';
 
 export type TeilName = keyof typeof TEIL_DATEN;
 export type KopfName = 'kopf-kraeftig' | 'kopf-schlank' | 'kopf-funke' | 'kopf-wurm' | 'kopf-himmel';
@@ -201,6 +202,54 @@ export const KOPF_ZU: Readonly<Record<KopfName, string>> = Object.fromEntries(KO
   return [n, url];
 })) as Record<KopfName, string>;
 export const istKopf = (n: TeilName | null | undefined): n is KopfName => (KOPF_NAMEN as readonly string[]).includes(n ?? '');
+
+/**
+ * Kiefergelenk (werkzeuge/teile/kiefer_teilen.py, maulinneres.py): Jeder Kopf ist entlang der Maullinie in Oberkopf,
+ * Unterkiefer und Kehle geteilt. Die Stücke schneidet der Renderer mit der Maske `<kopf>-teilung.png` (Kanäle R, G, B)
+ * aus dem Kopfbild; in Ruhe ergeben sie zusammen das Original. Das Maulinnere liegt in zwei eigenen Bildern:
+ * `maul-oben` hängt am Oberkopf, `maul-unten` am Unterkiefer (in dessen Ruhelage), je mit Zähnen und zahnlos.
+ */
+export type KopfStueck = 'oberkopf' | 'unterkiefer' | 'kehle' | 'maul-oben' | 'maul-unten';
+/** Stücke, die mit der Teilungsmaske aus dem Kopfbild geschnitten werden, und ihr Kanal in der Maske. */
+export const MASKEN_KANAL: Readonly<Partial<Record<KopfStueck, readonly [number, number, number]>>> = {
+  oberkopf: [1, 0, 0], unterkiefer: [0, 1, 0], kehle: [0, 0, 1],
+};
+
+export interface KieferMeta {
+  /** Kiefergelenk (Drehpunkt des Unterkiefers). */
+  drehpunkt: UV;
+  /** Maullinie vom Mundwinkel zur Maulspitze (Schnitt zwischen Ober- und Unterkiefer). */
+  maullinie: readonly UV[];
+  /** Hinterkante des Unterkiefers vom Mundwinkel abwärts. */
+  hinterkante: readonly UV[];
+  /** Konvexe Hülle des Unterkiefers. */
+  kiefer: readonly UV[];
+  /** Größter Öffnungswinkel in Grad (für ihn ist das Maulinnere gezeichnet). */
+  winkel: number;
+}
+
+export const KIEFER: Readonly<Record<KopfName, KieferMeta>> = KIEFER_DATEN satisfies Record<KopfName, KieferMeta>;
+
+/** Bilder des Kiefergelenks je Kopf (Vite-Asset-URLs). */
+export interface KieferBilder {
+  teilung: string;
+  'maul-oben': string;
+  'maul-unten': string;
+  /** Fassung ohne Zähne (Zahnfleisch) für Tiere ohne Zähne. */
+  'maul-oben-zahnlos': string;
+  'maul-unten-zahnlos': string;
+}
+export const KIEFER_BILDER: Readonly<Record<KopfName, KieferBilder>> = Object.fromEntries(KOPF_NAMEN.map((n) => {
+  const url = (zusatz: string): string => {
+    const u = URLS[`../../assets/teile/${n}-${zusatz}.png`];
+    if (!u) throw new Error(`Teil fehlt: assets/teile/${n}-${zusatz}.png`);
+    return u;
+  };
+  return [n, {
+    teilung: url('teilung'), 'maul-oben': url('maul-oben'), 'maul-unten': url('maul-unten'),
+    'maul-oben-zahnlos': url('maul-oben-zahnlos'), 'maul-unten-zahnlos': url('maul-unten-zahnlos'),
+  }];
+})) as Record<KopfName, KieferBilder>;
 
 export function seitenverhaeltnis(name: TeilName): number {
   const t = TEILE[name];

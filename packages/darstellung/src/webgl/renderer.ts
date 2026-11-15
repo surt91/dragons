@@ -12,14 +12,16 @@ import type { Aussehen, EiAussehen, Pose } from '@drachen/kern';
 import { eiMuster } from '../ei/muster.ts';
 import { eiPlan } from '../ei/plan.ts';
 import { musterBytes, turing } from '../muster/turing.ts';
-import { KOPF_NAMEN, KOPF_ZU, TEILE, TEIL_NAMEN, type KopfName, type TeilName, istKopf } from '../teile/manifest.ts';
+import {
+  KIEFER_BILDER, KOPF_NAMEN, KOPF_ZU, MASKEN_KANAL, TEILE, TEIL_NAMEN, type KieferBilder, type KopfName, type TeilName, istKopf,
+} from '../teile/manifest.ts';
 import type { Rampe } from '../farbe.ts';
 import type { BoxtuerVariante } from '../geometrie/haltung.ts';
 import type { Punkt } from '../geometrie/vektor.ts';
 import { type BildOptionen, type RaumBild, bildDaten, bildInhalt, bildRahmen, zuschneiden } from './bild.ts';
 import { FRAGMENT_SHADER, VERTEX_SHADER } from './shader.ts';
 import type { Material } from './material.ts';
-import { type Befehl, type Zeichenplan, zeichenplan } from './plan.ts';
+import { type Befehl, type PlanOptionen, type Zeichenplan, zeichenplan } from './plan.ts';
 
 export interface RenderOptionen {
   /** Breite in Pixeln (Standard: Breite des Ziels bzw. 1200). */
@@ -48,6 +50,8 @@ export interface RenderOptionen {
   variante?: BoxtuerVariante;
   /** Nur 'boxtuer': Höhe der Türkante über dem Boden (Welt-Einheiten). */
   tuerHoehe?: number;
+  /** Kiefer geöffnet (rad), siehe `PlanOptionen.kieferWinkel`. */
+  kieferWinkel?: number;
 }
 
 /** Eigene URLs für die Teile (z. B. außerhalb von Vite). */
@@ -64,7 +68,7 @@ const UNIFORMS = [
   'uSkala', 'uVersatz', 'uTex', 'uMuster', 'uMitTextur', 'uModus', 'uHaut', 'uBauch', 'uMusterF', 'uAugeF',
   'uBauchAb', 'uMusterAn', 'uMusterSkala', 'uMusterKante', 'uHell', 'uDeckung', 'uKontrast',
   'uFadeS', 'uFadeE', 'uFadeQ', 'uFadeKreis', 'uFadeEbene', 'uKante', 'uRundung', 'uSchillern',
-  'uAuge', 'uAugeZu', 'uFeld', 'uSchuppenV', 'uSchuppenP', 'uZylinder', 'uZahnBand', 'uMusterPapier',
+  'uAuge', 'uAugeZu', 'uFeld', 'uSchuppenV', 'uSchuppenP', 'uZylinder', 'uZahnBand', 'uMusterPapier', 'uTeilung', 'uTeilungKanal',
 ] as const;
 type UniformName = (typeof UNIFORMS)[number];
 
@@ -78,6 +82,11 @@ function bildLaden(url: string): Promise<HTMLImageElement> {
     b.src = url;
   });
 }
+
+/** Optionen des Zeichenplans aus den Bild- bzw. Renderoptionen. */
+const planOptionen = (o: RenderOptionen | BildOptionen): PlanOptionen => ({
+  pose: o.pose, phase: o.phase, gleiten: o.gleiten, variante: o.variante, tuerHoehe: o.tuerHoehe, kieferWinkel: o.kieferWinkel,
+});
 
 const rampeArray = (r: Rampe): Float32Array => new Float32Array([...r[0], ...r[1], ...r[2]]);
 
@@ -103,9 +112,12 @@ export class DrachenRenderer {
 
   /** Köpfe mit geschlossenem Auge (nur für Köpfe aus dem Paket; mit eigenen Quellen bleibt das Lid des Shaders). */
   private readonly kopfZu = new Map<KopfName, Textur>();
+  /** Kiefergelenk: Teilungsmaske und Maulinneres je Kopf (Schlüssel `<kopf>/<bild>`; nur für Köpfe aus dem Paket). */
+  private readonly kiefer = new Map<string, Textur>();
 
   private constructor(
     canvas: HTMLCanvasElement, gl: WebGL2RenderingContext, teile: Map<TeilName, HTMLImageElement>, kopfZu: Map<KopfName, HTMLImageElement> = new Map(),
+    kiefer: Map<string, HTMLImageElement> = new Map(),
   ) {
     this.canvas = canvas;
     this.gl = gl;
@@ -143,13 +155,15 @@ export class DrachenRenderer {
       if (aniso) gl.texParameterf(gl.TEXTURE_2D, aniso.TEXTURE_MAX_ANISOTROPY_EXT, Math.min(8, gl.getParameter(aniso.MAX_TEXTURE_MAX_ANISOTROPY_EXT) as number));
       this.teile.set(name, { tex, breite: bild.width, hoehe: bild.height });
     }
-    for (const [name, bild] of kopfZu) {
+    const randlos = (bild: HTMLImageElement): Textur => {
       const tex = this.textur(gl.CLAMP_TO_EDGE, gl.CLAMP_TO_EDGE);
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, bild);
       gl.generateMipmap(gl.TEXTURE_2D);
       if (aniso) gl.texParameterf(gl.TEXTURE_2D, aniso.TEXTURE_MAX_ANISOTROPY_EXT, Math.min(8, gl.getParameter(aniso.MAX_TEXTURE_MAX_ANISOTROPY_EXT) as number));
-      this.kopfZu.set(name, { tex, breite: bild.width, hoehe: bild.height });
-    }
+      return { tex, breite: bild.width, hoehe: bild.height };
+    };
+    for (const [name, bild] of kopfZu) this.kopfZu.set(name, randlos(bild));
+    for (const [name, bild] of kiefer) this.kiefer.set(name, randlos(bild));
     this.weiss = this.textur(gl.CLAMP_TO_EDGE, gl.CLAMP_TO_EDGE);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([255, 255, 255, 255]));
   }
@@ -161,8 +175,11 @@ export class DrachenRenderer {
     if (!gl) throw new Error('WebGL2 ist nicht verfügbar');
     const bilder = await Promise.all(TEIL_NAMEN.map(async (n) => [n, await bildLaden(quellen[n] ?? TEILE[n].url)] as const));
     // geschlossene Augen nur zu den Köpfen des Pakets (deckungsgleich mit ihnen)
-    const zu = await Promise.all(KOPF_NAMEN.filter((n) => !quellen[n]).map(async (n) => [n, await bildLaden(KOPF_ZU[n])] as const));
-    return new DrachenRenderer(canvas, gl, new Map(bilder), new Map(zu));
+    const paket = KOPF_NAMEN.filter((n) => !quellen[n]);
+    const zu = await Promise.all(paket.map(async (n) => [n, await bildLaden(KOPF_ZU[n])] as const));
+    const kiefer = await Promise.all(paket.flatMap((n) => (Object.keys(KIEFER_BILDER[n]) as (keyof KieferBilder)[])
+      .map(async (b) => [`${n}/${b}`, await bildLaden(KIEFER_BILDER[n][b])] as const)));
+    return new DrachenRenderer(canvas, gl, new Map(bilder), new Map(zu), new Map(kiefer));
   }
 
   private textur(wrapS: number, wrapT: number): WebGLTexture {
@@ -208,7 +225,7 @@ export class DrachenRenderer {
 
   /** Zeichnet einen Drachen (synchron; die Teile sind bereits geladen). */
   zeichne(aussehen: Aussehen, optionen: RenderOptionen = {}): HTMLCanvasElement {
-    return this.zeichnePlan(zeichenplan(aussehen, { pose: optionen.pose, phase: optionen.phase, gleiten: optionen.gleiten, variante: optionen.variante, tuerHoehe: optionen.tuerHoehe }), optionen);
+    return this.zeichnePlan(zeichenplan(aussehen, planOptionen(optionen)), optionen);
   }
 
   /** Zeichnet ein Ei, eingepasst wie `zeichne`. */
@@ -337,7 +354,7 @@ export class DrachenRenderer {
 
   /** Drache als Bitmap für Räume (Pose, Ausschnitt, Maßstab bzw. Zielgröße), siehe `BildOptionen`. */
   bild(aussehen: Aussehen, optionen: BildOptionen = {}): RaumBild {
-    return this.planBild(zeichenplan(aussehen, { pose: optionen.pose, phase: optionen.phase, gleiten: optionen.gleiten, variante: optionen.variante, tuerHoehe: optionen.tuerHoehe }), optionen);
+    return this.planBild(zeichenplan(aussehen, planOptionen(optionen)), optionen);
   }
 
   /** Ei als Bitmap für Räume; Bodenpunkt = Fußpunkt des Eis. */
@@ -345,8 +362,30 @@ export class DrachenRenderer {
     return this.planBild(eiPlan(ei), optionen);
   }
 
+  /**
+   * Textur eines Befehls und Kanal der Teilungsmaske. Stücke des Kopfes (Kiefergelenk) gibt es nur für Köpfe aus dem
+   * Paket; bei eigenen Kopfbildern bleibt der Oberkopf das ganze Bild und die übrigen Stücke fallen weg (null).
+   */
+  private texturFuer(m: Material): { teil: Textur | undefined; zu: boolean; maske: Textur | undefined; kanal: readonly [number, number, number] } | null {
+    const kopf = istKopf(m.textur) ? m.textur : null;
+    const stueck = kopf ? m.stueck : undefined;
+    if (kopf && (stueck === 'maul-oben' || stueck === 'maul-unten')) {
+      const teil = this.kiefer.get(`${kopf}/${stueck}${m.zahnlos ? '-zahnlos' : ''}`);
+      return teil ? { teil, zu: false, maske: undefined, kanal: [0, 0, 0] } : null;
+    }
+    // Schlaf: eigener Kopf mit geschlossenem Auge statt des Lids als Auflage
+    const zu = kopf && m.auge?.zu ? this.kopfZu.get(kopf) : undefined;
+    const teil = zu ?? (m.textur ? this.teile.get(m.textur) : undefined);
+    const kanal = stueck ? MASKEN_KANAL[stueck] : undefined;
+    const maske = kopf && kanal ? this.kiefer.get(`${kopf}/teilung`) : undefined;
+    if (kanal && !maske) return stueck === 'oberkopf' ? { teil, zu: !!zu, maske: undefined, kanal: [0, 0, 0] } : null;
+    return { teil, zu: !!zu, maske, kanal: maske && kanal ? kanal : [0, 0, 0] };
+  }
+
   private befehl(b: Befehl, musterTex: WebGLTexture, zelle: number): void {
     const gl = this.gl, u = this.uni, m: Material = b.material, n = b.netz;
+    const quelle = this.texturFuer(m);
+    if (!quelle) return;
     const puffer: WebGLBuffer[] = [];
     const attribut = (name: (typeof ATTRIBUTE)[number], daten: number[], groesse: number): void => {
       const ort = this.attr[name];
@@ -369,9 +408,7 @@ export class DrachenRenderer {
     gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib);
     gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint32Array(n.idx), gl.STREAM_DRAW);
 
-    // Schlaf: eigener Kopf mit geschlossenem Auge statt des Lids als Auflage
-    const zu = m.auge?.zu && istKopf(m.textur) ? this.kopfZu.get(m.textur) : undefined;
-    const teil = zu ?? (m.textur ? this.teile.get(m.textur) : undefined);
+    const { teil, zu } = quelle;
     gl.activeTexture(gl.TEXTURE0);
     gl.bindTexture(gl.TEXTURE_2D, teil?.tex ?? this.weiss);
     gl.uniform1i(u.uTex, 0);
@@ -379,6 +416,10 @@ export class DrachenRenderer {
     gl.activeTexture(gl.TEXTURE1);
     gl.bindTexture(gl.TEXTURE_2D, musterTex);
     gl.uniform1i(u.uMuster, 1);
+    gl.activeTexture(gl.TEXTURE2);
+    gl.bindTexture(gl.TEXTURE_2D, quelle.maske?.tex ?? this.weiss);
+    gl.uniform1i(u.uTeilung, 2);
+    gl.uniform3fv(u.uTeilungKanal, quelle.kanal);
 
     gl.uniform1i(u.uModus, { normal: 0, schuppen: 1, feld: 2, glied: 3 }[m.modus ?? 'normal']);
     gl.uniform3fv(u.uHaut, rampeArray(m.haut));
@@ -422,7 +463,7 @@ export class DrachenRenderer {
   /** Gibt GL-Ressourcen frei. */
   freigeben(): void {
     const gl = this.gl;
-    for (const t of this.teile.values()) gl.deleteTexture(t.tex);
+    for (const t of [...this.teile.values(), ...this.kopfZu.values(), ...this.kiefer.values()]) gl.deleteTexture(t.tex);
     for (const t of this.musterTexturen.values()) gl.deleteTexture(t);
     gl.deleteTexture(this.weiss);
     gl.deleteProgram(this.programm);

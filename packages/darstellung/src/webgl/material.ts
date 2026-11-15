@@ -3,7 +3,7 @@
  * Wird vom Renderer 1:1 in Shader-Uniforms übersetzt.
  */
 import type { Rampe } from '../farbe.ts';
-import type { Ausschnitt, TeilName, UV } from '../teile/manifest.ts';
+import type { Ausschnitt, KopfStueck, TeilName, UV } from '../teile/manifest.ts';
 
 /**
  * - `normal`: Textur an `uv`.
@@ -79,6 +79,10 @@ export interface Material {
   /** Stärke der Feld-Schattierung im Modus `feld`. */
   feld?: number;
   mischung?: 'normal' | 'multiplizieren';
+  /** Nur Köpfe: ein Stück des Kopfes (Kiefergelenk) statt des ganzen Bildes. */
+  stueck?: KopfStueck;
+  /** Maulinneres ohne Zähne (Tiere ohne Zähne). */
+  zahnlos?: boolean;
 }
 
 /** Schuppen-Parameter für Körper bzw. Gliedmaßen aus den Teile-Metadaten. */

@@ -71,18 +71,31 @@ schritt() {
   return $rc
 }
 
-# Durchspieltest und Oberflächenprüfung: ein Playwright-Lauf, die Tests verteilen sich auf die Worker
-# Höchstens acht Worker: Mit 16 (der Hälfte der Kerne des Rechenservers) blieben einzelne Seiten ohne gezeichnete
-# Drachenbilder stehen – die Browser teilen sich den Grafikspeicher mit dem Bildserver, der sein Modell geladen hält.
-kerne="$(nproc 2> /dev/null || echo 2)"
-worker_parallel=$(( kerne / 2 < 1 ? 1 : (kerne / 2 > 8 ? 8 : kerne / 2) ))
+# Zahl der Worker: die Hälfte der Kerne, höchstens acht, und nicht mehr, als der freie Grafikspeicher trägt.
+# Jeder Worker-Browser belegt in der Spitze gut 400 MB Grafikspeicher (gemessen auf dem Rechenserver, 2026-11-15). Reicht
+# der Speicher nicht, scheitert dort eine Speicheranforderung (ANGLE/Vulkan: „A device memory allocation has failed“), der
+# GPU-Prozess stürzt ab und startet ohne Vulkan neu – der Browser hat dann kein WebGL mehr, Drachen und Bühne bleiben
+# ungezeichnet. Mit 16 Workern geschah das neben dem geladenen Modell des Bildservers in jedem Lauf dutzendfach.
+# Rechnung: (frei − 1 GB Reserve) / 450 MB. Ohne nvidia-smi (lokal, andere Grafikkarten) zählen nur die Kerne.
+worker_zahl() {
+  local kerne n frei
+  kerne="$(nproc 2> /dev/null || echo 2)"
+  n=$(( kerne / 2 > 8 ? 8 : kerne / 2 ))
+  if frei="$(nvidia-smi --query-gpu=memory.free --format=csv,noheader,nounits 2> /dev/null | head -1 | tr -dc 0-9)" && [[ -n "$frei" ]]; then
+    (( (frei - 1000) / 450 < n )) && n=$(( (frei - 1000) / 450 ))
+    echo "Grafikspeicher frei: $frei MB" >&2
+  fi
+  echo $(( n < 1 ? 1 : n ))
+}
 lauf_playwright() {
-  local dateien=("$@")
+  local dateien=("$@") worker
   cd "$app" || return 2
   # Browser nur, wenn er fehlt (ohne Headless-Shell: geprüft wird im neuen Headless-Modus des vollen Browsers)
   npx playwright install --no-shell "$browser" || return 2
+  if [[ -n "${WORKERS:-}" ]]; then worker="$WORKERS"; elif [[ $parallel == 1 ]]; then worker="$(worker_zahl)"; else worker=1; fi
+  echo "Worker: $worker"
   AUSGABE="$ergebnis/dist" PORT=$((basis + 1)) ERGEBNIS="$ergebnis" BROWSER="$browser" AUFNAHMEN="$aufnahmen" \
-    WORKERS="${WORKERS:-$([[ $parallel == 1 ]] && echo "$worker_parallel" || echo 1)}" npx playwright test "${dateien[@]}"
+    WORKERS="$worker" npx playwright test "${dateien[@]}"
 }
 lauf_raeume() {
   node "$werkzeuge/staende.mts" "$kopie" > "$ergebnis/staende.json" &&
@@ -115,7 +128,7 @@ done
 if [[ "$(cut -d' ' -f1 "$ergebnis/status/build")" == "0" ]]; then
   for a in "${auftraege[@]}"; do
     echo "▶ $a"
-    setsid bash -c "$(declare -f schritt jetzt lauf_playwright lauf_raeume lauf_demo starte); \
+    setsid bash -c "$(declare -f schritt jetzt worker_zahl lauf_playwright lauf_raeume lauf_demo starte); \
       ergebnis='$ergebnis' werkzeuge='$werkzeuge' kopie='$kopie' app='$app' basis='$basis' aufnahmen='$aufnahmen' \
       browser='$browser' parallel='$parallel' starte $a" &
     gruppen+=("$!")
@@ -129,6 +142,8 @@ ok=1
 {
   echo "Abschlussprüfung $(cat "$kopie/.abschluss-stand" 2>/dev/null || echo '(Stand unbekannt)')"
   echo "Ablauf: $([[ $parallel == 1 ]] && echo parallel || echo nacheinander), Browser $browser, zusammen $(( $(jetzt) - beginn )) s"
+  # gewählte Worker und freier Grafikspeicher zu Beginn (siehe worker_zahl)
+  grep -hE '^(Worker|Grafikspeicher frei):' "$ergebnis/protokolle/playwright.log" 2> /dev/null | paste -sd ' ' -
   echo
   for n in build playwright raeume demo; do
     [[ "$n" == build || -f "$ergebnis/status/$n" || " ${auftraege[*]} " == *" $n"* ]] || continue

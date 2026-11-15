@@ -250,6 +250,9 @@ export function aufbauenStall(k: RaumKontext, v: Variante): Szene {
 
 export const STALL_RAUM: RaumDef = {
   id: 'stall',
+  name: 'Stall',
+  zurueck: () => 'hof',
+  leistenEintrag: 'stall',
   varianten: STALL_VARIANTEN,
   variante: (k) => stallVariante(gebaeudeStufe(k.stand, 'stall')),
   aufbauen: aufbauenStall,

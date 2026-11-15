@@ -131,6 +131,9 @@ export function aufbauenStadt(k: RaumKontext, v: Variante): Szene {
 
 export const STADT_RAUM: RaumDef = {
   id: 'stadt',
+  name: 'Stadt',
+  zurueck: () => 'hof',
+  leistenEintrag: 'stadt',
   varianten: [STADT],
   variante: () => STADT,
   aufbauen: aufbauenStadt,

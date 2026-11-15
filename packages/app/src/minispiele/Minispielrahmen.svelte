@@ -114,7 +114,7 @@
   });
 </script>
 
-<section class="minispiel" aria-label={titel}>
+<section class="minispiel" class:laeuft={phase === 'laeuft'} aria-label={titel}>
   {#if phase === 'bereit'}
     <div class="blatt pergament einfuehrung">
       {#if vorschau}<div class="vorschau">{@render vorschau()}</div>{/if}
@@ -174,6 +174,11 @@
   .minispiel {
     display: grid;
     gap: var(--a4);
+    align-content: start;
+  }
+  /* Das laufende Spiel füllt die Höhe, die der Rahmen bekommt (im Minispielfenster die des Fensters, Spielbuehne.svelte) */
+  .minispiel.laeuft {
+    align-content: stretch;
   }
   .einfuehrung {
     display: grid;

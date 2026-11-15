@@ -48,28 +48,36 @@ const endTag = (v: Befund): string | undefined => (v.el ?? v.textPfad ?? '').spl
 /**
  * Wartet, bis die Seite für ein Foto steht: Schriften und Bilder geladen, keine Drachenbilder mehr in Arbeit, alle
  * Hotspots der Bühne bereit (`data-bereit`) und die Lage (Höhe der Seite und des Fensters, Zahl der Elemente) über
- * zwei Prüfungen gleich. Liefert, ob das innerhalb der Zeitgrenze gelang.
+ * zwei Prüfungen gleich. Liefert `null`, wenn das innerhalb der Zeitgrenze gelang, sonst was zuletzt fehlte.
  */
-async function bereitFuerFoto(s: Spieler, ms = 20000): Promise<boolean> {
+async function bereitFuerFoto(s: Spieler, ms = 20000): Promise<string | null> {
   let vorher: string | null = null;
   let gleich = 0;
-  return abfragen(async () => {
+  let fehlt = '';
+  const ok = await abfragen(async () => {
     await s.ruhe();
     const z = await s.page.evaluate(() => {
       const f = document.querySelector('[data-fensterschicht]');
+      const offen = {
+        schriften: document.fonts.status === 'loaded' ? 0 : 1,
+        bilder: [...document.images].filter((i) => !i.complete).length,
+        gemalt: document.querySelectorAll('[data-bild="laedt"]').length,
+        beschaeftigt: document.querySelectorAll('[aria-busy=true]').length,
+        buehne: ((document.querySelector('[data-bereit]') as HTMLElement | null)?.dataset['bereit'] ?? 'ja') === 'ja' ? 0 : 1,
+      };
       return {
-        fertig:
-          document.fonts.status === 'loaded' &&
-          [...document.images].every((i) => i.complete) &&
-          !document.querySelector('[data-bild="laedt"], [aria-busy=true]') &&
-          ((document.querySelector('[data-bereit]') as HTMLElement | null)?.dataset['bereit'] ?? 'ja') === 'ja',
+        offen,
         zeichen: [document.documentElement.scrollHeight, f?.getBoundingClientRect().height ?? 0, f?.querySelectorAll('*').length ?? 0, f?.textContent?.length ?? 0].join(':'),
       };
     });
-    gleich = z.fertig && z.zeichen === vorher ? gleich + 1 : 0;
+    const fertig = Object.values(z.offen).every((n) => n === 0);
+    fehlt = fertig ? (z.zeichen === vorher ? '' : `Lage wechselt (${vorher} → ${z.zeichen})`)
+      : Object.entries(z.offen).filter(([, n]) => n).map(([k, n]) => `${k} ${n}`).join(', ');
+    gleich = fertig && z.zeichen === vorher ? gleich + 1 : 0;
     vorher = z.zeichen;
     return gleich >= 2;
   }, s.ms(ms));
+  return ok ? null : fehlt;
 }
 
 /** Bildlauf eines scrollenden Bereichs steht (Einrasten nach dem Mausrad, schnittkante.ts): zwei gleiche Lagen nacheinander. */
@@ -151,7 +159,8 @@ for (const [name, adresse, groesse, optionen = {}] of FENSTER) {
     const gemalt = await s.warteAuf(`!document.querySelector('[data-bild="laedt"]')`, 90_000);
     const malDauer = (Date.now() - malStart) / 1000;
     if (!gemalt || malDauer > 20) test.info().annotations.push({ type: 'Zeichnen', description: `Drachenbilder ${gemalt ? 'gezeichnet' : 'NICHT gezeichnet'} nach ${malDauer.toFixed(0)} s` });
-    if (!(await bereitFuerFoto(s))) test.info().annotations.push({ type: 'Ruhe', description: 'Seite nach 20 s nicht ruhig' });
+    const unruhe = await bereitFuerFoto(s);
+    if (unruhe !== null) test.info().annotations.push({ type: 'Ruhe', description: `Seite nach 20 s nicht ruhig: ${unruhe}` });
 
     const eintrag: Record<string, unknown> = {};
     const befunde: string[] = [];
@@ -166,7 +175,10 @@ for (const [name, adresse, groesse, optionen = {}] of FENSTER) {
         await page.evaluate((g) => (document.documentElement.dataset['schrift'] = g ? 'gross' : 'normal'), gross);
         // Große Schrift: Bücher wie das Zuchtbuch bauen ihre Seiten neu auf; gewartet wird, bis Schriften, Bilder und Lage stehen
         await page.evaluate(() => document.fonts.ready.then(() => true));
-        if (gross) await bereitFuerFoto(s);
+        if (gross) {
+          const unruhe = await bereitFuerFoto(s);
+          if (unruhe !== null) test.info().annotations.push({ type: 'Ruhe', description: `große Schrift nach 20 s nicht ruhig: ${unruhe}` });
+        }
         else await s.ruhe();
         await lageHerstellen(s, page, name, optionen);
         await page.screenshot({ path: join(ZIEL, `${datei}.jpg`), type: 'jpeg', quality: 84 });

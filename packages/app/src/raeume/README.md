@@ -205,6 +205,7 @@ export const LABOR_2: Variante = {
 
 ## Szene und Bühne (für Entwickler)
 
+- **Ein neuer Raum:** Id in `RAUM_IDS` (`lib/fenster.ts`); dann verlangt der Compiler eine `RaumDef` in `RAEUME` (index.ts). Die Definition (`<raum>.ts`, Daten in `daten/<raum>.ts`) trägt alles, was nur diesen Raum betrifft: Varianten, `aufbauen` (samt Titel), Kurzname der Leiste, `zurueck` (ein Raum hinter einer Tür nennt den Raum davor) und `leistenEintrag`. Erreichbar wird er über einen Hotspot (`zumRaum`) in einem anderen Raum; in die Schnellnavigation (`NAVIGATION`) kommt er nur, wenn er eine eigene Taste bekommt.
 - `szeneFuer(raum, stand, parameter?, variante?)` (index.ts) → `Szene` mit `objekte` (`bild`, `drache`, `ei`, `requisit`), `flaechen`, `schilder` (HTML-Namensschilder mit Rosetten), `masken`, `licht`, `platzhalter`. Jeder Hotspot hat `text` (Statuszeile), `aktion` (Raum betreten oder Fenster öffnen, `lib/fenster.ts`) und `zeiger` (`benutzen`, `ansehen`, `gehen`, `sprechen`).
 - Posen (`posen.ts`): erschöpft → schläft, missmutig → liegt, alt → liegt meist, Schlüpfling → schläft oft, sonst steht er; gelegentlich frisst er am Trog – deterministisch je Drache und Woche. Im Stall wird daraus die Boxtür-Variante (`boxtuerZustand`, siehe oben).
 - Die Bühne (`src/buehne/`) zeichnet die Ebenen, macht den Treffertest (Alphamaske bzw. Polygon), setzt Statuszeile und Mauszeiger, legt für Tastatur und Bildschirmleser eine Liste unsichtbarer Knöpfe über die Hotspots und scrollt Panoramen (Rand, Pfeiltasten, Mausrad).

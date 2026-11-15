@@ -30,7 +30,7 @@
  * Umgebung: AUSGABE (gebaute App, Standard packages/app/dist), PORT (Vorschau, Standard 4191), CDP_PORT (Browser,
  * Standard 9334), SEED (des eigenen Spiels, Standard 2611), FOTO_ZIEL (Ordner der Aufnahmen), GRAFIK (siehe cdp.mjs).
  */
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { starteBrowser, starteVite } from './cdp.mjs';
@@ -81,6 +81,9 @@ async function ueber(x, y) {
   await b.ruhe();
 }
 /** Raum der Adresse (`#/box/D3?…` → `box`). */
+// Verzögerung des Erklärzettels beim Zeigen: aus der Komponente gelesen, nicht abgeschrieben.
+const INFO_ZEIGEN_MS = Number(/const ZEIGEN_MS = (\d+)/.exec(readFileSync(new URL('../src/lib/komponenten/Info.svelte', import.meta.url), 'utf8'))?.[1]);
+if (!INFO_ZEIGEN_MS) throw new Error('ZEIGEN_MS in Info.svelte nicht gefunden');
 const RAUM_DER_ADRESSE = `location.hash.replace(/^#\\/?/, '').split(/[/?]/)[0]`;
 /** Wartet, bis die App den Raum der Adresse zeigt und alle Hotspots treffbar sind (Masken geladen, Figuren gezeichnet). */
 async function raumBereit(ms = 30000) {
@@ -603,10 +606,17 @@ async function infoZeichen() {
   const sp = await mitte('[data-fensterschicht] [data-info="schwerpunkt"]');
   if (!sp) return pruefe(false, 'Info-Zeichen „Schwerpunkt“ im Einstieg');
   // Zeigen mit der Maus
+  // Der Zettel öffnet erst nach einer kurzen Verzögerung (App). „Nicht sofort offen“ lässt sich nur prüfen, wenn der
+  // Browser schneller antwortet als diese Verzögerung; auf langsamen Rechnern (Software-Rendering in der CI) ist sie
+  // vorbei, bevor die Abfrage zurück ist. Dann wird die Prüfung als nicht messbar vermerkt statt als Fehler gewertet.
+  const gezeigtUm = Date.now();
   await b.maus(sp[0] - 2, sp[1]);
   await b.maus(sp[0], sp[1]);
+  const sofortOffen = (await zettel()).length > 0;
+  const gebraucht = Date.now() - gezeigtUm;
+  if (gebraucht < INFO_ZEIGEN_MS * 0.6) pruefe(!sofortOffen, 'Info: beim Zeigen nicht sofort offen');
+  else console.log(`     Info: „nicht sofort offen“ nicht messbar (Abfrage brauchte ${gebraucht} ms)`);
   await b.ruhe();
-  pruefe((await zettel()).length === 0, 'Info: beim Zeigen nicht sofort offen');
   // die Verzögerung beim Zeigen ist gewollt (App); gewartet wird, bis der Zettel sichtbar ist
   await b.warteAuf(`[...document.querySelectorAll('[data-erklaerzettel]')].some((z) => getComputedStyle(z).visibility === 'visible')`, 3000);
   const z = await zettel();

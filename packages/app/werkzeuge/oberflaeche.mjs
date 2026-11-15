@@ -23,7 +23,8 @@
  * CDP_PORT (Browser, Standard 9341; cdp.mjs bricht ab, wenn er belegt ist), FENSTER_ZIEL
  * (anderer Ordner für Bilder und Prüfbericht), PRUEF_ROH (Zwischendateien für kontrast.py, Standard /tmp/dg-ap6-pruefung),
  * GRAFIK (siehe cdp.mjs; mit SwiftShader dauert der Lauf rund 50 Minuten).
- * Rückgabe 1, wenn eine Prüfung etwas findet (Befunde je Art am Ende) oder die Konsole Fehler meldet.
+ * Rückgabe 1, wenn eine Prüfung etwas findet (Befunde je Art am Ende) oder die Konsole Fehler meldet; gewollte
+ * Abweichungen stehen in ERWARTET (zählen nicht, ein veralteter Eintrag gibt einen Hinweis).
  */
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -153,6 +154,19 @@ const FENSTER = [
   // Kontor-Panorama (Bauwinkel rechts) in den Prüfformaten
   ...[[1280, 1024], [1920, 1080], [2560, 1080]].map(([b, h]) => [`7-kontor-rechts-${b}x${h}`, '?demo=ausgebaut#/kontor?blick=1', [b, h]]),
   ['7-haendlerin-1920x1080', '?demo=ausgebaut#/haendlerhof?fenster=haendler', [1920, 1080]],
+];
+
+/**
+ * Erwartete Befunde: gewollte Abweichungen, die die Prüfung meldet, die aber nicht rot machen sollen – damit Rot
+ * „etwas Neues“ heißt. Je Eintrag: Aufnahme (Dateiname ohne Endung, große Schrift mit „-gross“), Art (Schlüssel aus
+ * ARTEN), wo (Element am Ende des Pfads: Tag, z. B. 'canvas'), Grund und Datum der Entscheidung. Tritt ein erwarteter
+ * Befund nicht mehr auf, meldet die Prüfung einen Hinweis: dann den Eintrag löschen.
+ */
+const ERWARTET = [
+  ...['56b-zielschiessen-3s', '56b-zielschiessen-8s', '56b-zielschiessen-14s'].map((aufnahme) => ({
+    aufnahme, art: 'zeiger', wo: 'canvas', datum: '2026-11-15',
+    grund: 'Über der Leinwand des Zielschießens ist das Fadenkreuz der Zeiger (--zeiger-verborgen); vom Auftraggeber im Spieltest bestätigt',
+  })),
 ];
 
 const server = await starteVite({ port, cwd: app, argumente: ['preview', '--outDir', ausgabe] });
@@ -582,18 +596,36 @@ const konsole = b.konsole.filter((k) => !/Download the Svelte|GPU stall|WebGL/.t
 // Befunde je Art über alle Fenster (normal und groß)
 const ARTEN = { verstoesse: 'Linien durch Schrift', lineatur: 'Lineatur-Bilder', zeiger: 'Systemzeiger', verdeckt: 'verdeckt', ueberdeckt: 'überdeckt', falz: 'über den Falz', abgeschnitten: 'abgeschnitten', pfeilFehler: 'Pfeile ohne Panorama', einzug: 'Einzug', angeschnitten: 'angeschnittene Zeilen', halbleer: 'halb leere Sicht' };
 const befunde = [];
+const erwartet = [];
+const getroffen = new Set();
+/** Element am Ende des Pfads eines Befunds (Tag), für den Abgleich mit ERWARTET */
+const endTag = (v) => (v.el ?? v.textPfad ?? '').split(' > ').at(-1)?.split(/[.:\s]/)[0];
 for (const [name, eintrag] of Object.entries(bericht)) {
   for (const [g, p] of Object.entries(eintrag)) {
-    for (const [art, text] of Object.entries(ARTEN)) if (p[art]?.length) befunde.push(`${name}${g === 'gross' ? '-gross' : ''}: ${p[art].length} × ${text}`);
+    const aufnahme = `${name}${g === 'gross' ? '-gross' : ''}`;
+    for (const [art, text] of Object.entries(ARTEN)) {
+      const neu = [];
+      for (const v of p[art] ?? []) {
+        const e = ERWARTET.find((x) => x.aufnahme === aufnahme && x.art === art && (!x.wo || endTag(v) === x.wo));
+        if (e) getroffen.add(e);
+        else neu.push(v);
+      }
+      if ((p[art]?.length ?? 0) > neu.length) erwartet.push(`${aufnahme}: ${p[art].length - neu.length} × ${text}`);
+      if (neu.length) befunde.push(`${aufnahme}: ${neu.length} × ${text}`);
+    }
   }
 }
+const aufgenommen = new Set(Object.entries(bericht).flatMap(([name, e]) => Object.keys(e).map((g) => `${name}${g === 'gross' ? '-gross' : ''}`)));
+const veraltet = ERWARTET.filter((e) => aufgenommen.has(e.aufnahme) && !getroffen.has(e));
 const konsoleFehler = konsole.filter((k) => /error|Ausnahme/i.test(k));
 writeFileSync(join(roh, 'pruefung.json'), JSON.stringify(bericht));
 writeFileSync(join(ziel, 'pruefung.json'), JSON.stringify(Object.fromEntries(Object.entries(bericht).map(([k, v]) => [k, Object.fromEntries(Object.entries(v).map(([g, p]) => [g, { titel: p.titel, adresse: p.adresse, linien: p.linien, durchSchrift: p.verstoesse, lineaturBilder: p.lineatur, systemzeiger: p.zeiger, verdeckt: p.verdeckt, ueberdeckt: p.ueberdeckt, falz: p.falz, abgeschnitten: p.abgeschnitten, pfeilFehler: p.pfeilFehler, einzug: p.einzug, angeschnitten: p.angeschnitten, halbleer: p.halbleer, fenster: p.fenster }]))])), null, 1));
 if (konsole.length) console.log('Konsole:', konsole.slice(0, 10));
 await b.schliessen();
 server.beenden();
+for (const z of erwartet) console.log(`Erwartet: ${z}`);
+for (const e of veraltet) console.log(`Hinweis: erwarteter Befund tritt nicht mehr auf: ${e.aufnahme} (${ARTEN[e.art]}, ${e.datum}) – Eintrag in ERWARTET löschen`);
 for (const z of befunde) console.log(`Befund: ${z}`);
 for (const z of konsoleFehler.slice(0, 10)) console.log(`Befund: Konsole: ${z.slice(0, 200)}`);
-console.log(`Oberflächenprüfung: ${Object.keys(bericht).length} Fenster, ${befunde.length + konsoleFehler.length} Befunde (Grafik ${b.grafik}, WebGL: ${b.renderer ?? 'keins'})`);
+console.log(`Oberflächenprüfung: ${Object.keys(bericht).length} Fenster, ${befunde.length + konsoleFehler.length} Befunde, ${erwartet.length} erwartet, ${veraltet.length} Hinweise (Grafik ${b.grafik}, WebGL: ${b.renderer ?? 'keins'})`);
 process.exitCode = befunde.length + konsoleFehler.length ? 1 : 0;

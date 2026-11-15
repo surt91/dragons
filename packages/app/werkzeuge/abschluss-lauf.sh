@@ -162,6 +162,8 @@ ok=1
     zaehler="$(grep -E 'Zähler:' "$ergebnis/protokolle/$n.log" | tail -1 | sed 's/^ *//')"
     [[ -n "$zeile" ]] && echo "$zeile"
     [[ -n "$zaehler" ]] && echo "$zaehler"
+    # veraltete Einträge der erwarteten Befunde (oberflaeche.mjs, ERWARTET) auch bei Grün nennen
+    grep -E '^Hinweis:' "$ergebnis/protokolle/$n.log" | head -10 || true
   done
 } > "$ergebnis/bericht.txt"
 cat "$ergebnis/bericht.txt"

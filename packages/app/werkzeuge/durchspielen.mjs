@@ -270,7 +270,7 @@ async function festtag(mitMinispiel) {
   const ergebnisTitel = (t) => !!t && (t.startsWith('Siegerurkunde') || t.startsWith('Urkunde') || t.startsWith('Ergebnisse'));
   // Ein Bindungsmoment (der selbst geführte Start stärkt die Bindung) kann über dem Ergebnis liegen.
   const moment = (t) => !!t && / und du: (Verbunden|Seelenband)$/.test(t);
-  let titel = await warteAufFenster((t) => ergebnisTitel(t) || moment(t), mitMinispiel ? 45000 : 12000);
+  let titel = await warteAufFenster((t) => ergebnisTitel(t) || moment(t), mitMinispiel ? 90000 : 12000);
   if (mitMinispiel) zaehler.minispiel++;
   if (moment(titel)) {
     await bindungsmoment();

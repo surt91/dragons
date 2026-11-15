@@ -6,15 +6,14 @@ Stand: 2026-11-15, abends. `main` ist bis zur anschaulichen Wertung (ADR 0021) g
 
 ## Läuft gerade
 
-Drei Zweige in eigenen Worktrees (`.claude/worktrees/`), je von einem Agenten. Sie mergen und pushen nicht selbst.
+Zwei Zweige in eigenen Worktrees (`.claude/worktrees/`), je von einem Agenten. Sie mergen und pushen nicht selbst.
 
 | Zweig | Inhalt | Danach |
 |---|---|---|
-| `laden-nach-bedarf` | Renderer lädt nur die Drachenteile, die gebraucht werden; Teile als verlustfreies WebP (bitgleich, Grauwert unter durchsichtigen Pixeln bleibt) | Messwerte in ADR 0020 prüfen |
 | `oberflaeche-befunde` | angeschnittene Zeilen, Zuchtbuch mit großer Schrift, Meldungen über Knöpfen, Liste erwarteter Befunde der Oberflächenprüfung, `data-…`-Haken, Standardvergleich bei Mischlingen | Oberflächenprüfung soll grün sein |
 | `strukturpflege` | Trophäenzimmer und Werkbank aus `systeme/abenteuer.md` lösen, ADR-Status, lose Dateien in `design/`, Zahlen in der Doku, Abschlussprüfung ohne Aufnahmen und mit Rückfall auf lokal, Vorschlag für die Teilung der Beobachtungsliste | Teil 2, siehe unten |
 
-Zusammenführen: Zweig für Zweig nach `main` mergen (`design/beobachtungsliste.md` hat einen union-Merge), dann Tests, Typprüfung und `werkzeuge/abschluss.sh`, dann pushen (Regel in der [`CLAUDE.md`](../CLAUDE.md)). Fertige Worktrees und Zweige danach entfernen.
+`laden-nach-bedarf` ist zusammengeführt (Tests grün), aber noch nicht gepusht. Zusammenführen: Zweig für Zweig nach `main` mergen (`design/beobachtungsliste.md` hat einen union-Merge), dann Tests, Typprüfung und `werkzeuge/abschluss.sh`, dann pushen (Regel in der [`CLAUDE.md`](../CLAUDE.md)). Fertige Worktrees und Zweige danach entfernen.
 
 ## Als Nächstes, in dieser Reihenfolge
 

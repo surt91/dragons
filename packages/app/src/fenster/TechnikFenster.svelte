@@ -4,7 +4,10 @@
   begonnene oder gelernte Techniken je Drache; Vergessen kostet keinen Tag).
 -->
 <script lang="ts">
-  import { DISZIPLIN_NAMEN, TECHNIK, type TechnikInfo, besondereTage, pruefeVergessen, technikInfo, uebeTechnik, vergesseTechnik } from '@drachen/kern';
+  import {
+    DISZIPLIN_NAMEN, RENNKLASSEN, RENNKLASSE_REIHENFOLGE, TECHNIK, TECHNIKEN, type TechnikInfo, besondereTage, pruefeVergessen, technikInfo,
+    uebeTechnik, vergesseTechnik,
+  } from '@drachen/kern';
   import Fenster from './Fenster.svelte';
   import Aktionsknopf from '../lib/komponenten/Aktionsknopf.svelte';
   import Info from '../lib/komponenten/Info.svelte';
@@ -24,7 +27,14 @@
   const liste = $derived(d ? technikInfo(s, drachenId) : []);
   const tage = $derived(besondereTage(s));
   const aktiv = $derived(liste.filter((t) => t.aktiv).length);
-  const gruppen = $derived((['rennen', 'schau'] as const).map((dz) => ({ disziplin: dz, techniken: liste.filter((t) => t.disziplin === dz) })));
+  /** Gruppen: je Rennklasse die Renntechniken (Flug, Boden), dann die Schau. Gesperrte zeigen den Grund des Kerns. */
+  const gruppen = $derived([
+    ...RENNKLASSE_REIHENFOLGE.map((k) => ({
+      schluessel: k, titel: RENNKLASSEN[k].name, zeichen: 'wind' as const,
+      techniken: liste.filter((t) => t.disziplin === 'rennen' && TECHNIKEN[t.id]?.anwendung.rennklasse === k),
+    })),
+    { schluessel: 'schau', titel: DISZIPLIN_NAMEN.schau, zeichen: 'pokal' as const, techniken: liste.filter((t) => t.disziplin === 'schau') },
+  ]);
   let vergessenFragen = $state<string | null>(null);
 
   function ueben(t: TechnikInfo): void {
@@ -41,9 +51,9 @@
   <Fenster breite="breit" titel="Technik üben: {kurzname(d)}" untertitel="{tage.uebrig} besondere {tage.uebrig === 1 ? 'Tag' : 'Tage'} übrig" onschliessen={schliessen}>
     <p class="klein">{aktiv} von {TECHNIK.maxAktiv} Techniken begonnen oder gelernt<Info von="technikUeben" />.</p>
     <div class="zwei-spalten">
-      {#each gruppen as g (g.disziplin)}
-        <section>
-          <h3><Piktogramm name={g.disziplin === 'rennen' ? 'wind' : 'pokal'} /> {DISZIPLIN_NAMEN[g.disziplin]}</h3>
+      {#each gruppen as g (g.schluessel)}
+        <section data-techniken={g.schluessel}>
+          <h3><Piktogramm name={g.zeichen} /> {g.titel}{#if g.schluessel === 'boden'}<Info von="bodentechnik" />{/if}</h3>
           <div class="liste-schlicht">
             {#each g.techniken as t (t.id)}
               <article class="technik" class:gelernt={t.gelernt}>

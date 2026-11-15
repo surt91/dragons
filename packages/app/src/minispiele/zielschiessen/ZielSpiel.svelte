@@ -16,7 +16,7 @@
   } from './logik.ts';
   import { ZIEL_KULISSE } from './kulisse.ts';
   import { type Meldung, type Schuetzenfigur, zeichneZielschiessen } from './zeichnen.ts';
-  import { schussText, windText } from './texte.ts';
+  import { MELDUNG, schussText, windText } from './texte.ts';
 
   interface Props {
     stand: Stand;
@@ -62,7 +62,7 @@
   /** Ansage und Banner nach einem Ereignis (neuer Schuss, Verpuffen). */
   function melden(vorher: Zustand, spielzeit: number): void {
     if (z.verpufft > vorher.verpufft) {
-      banner = { meldung: { titel: 'Verpufft!', grund: 'Loslassen, neu laden – früher schießen.' }, bis: spielzeit + 1.6 };
+      banner = { meldung: MELDUNG.verpufft, bis: spielzeit + 1.6 };
       ansage = 'Die Ladung ist verpufft. Loslassen und neu laden.';
     }
     const neu = z.schuesse.length > vorher.schuesse.length ? z.schuesse.at(-1)! : null;
@@ -87,7 +87,7 @@
     }
     if (z.phase === 'fertig' && fertigSeit === null) {
       fertigSeit = spielzeit;
-      banner = { meldung: { titel: 'Geschafft!', grund: null }, bis: Infinity };
+      banner = { meldung: MELDUNG.geschafft, bis: Infinity };
       ansage = 'Alle Schüsse abgegeben.';
     }
     anzeige = {
@@ -99,7 +99,7 @@
       const ctx = canvas.getContext('2d');
       if (ctx) {
         zeichneZielschiessen(ctx, canvasAnpassen(canvas, BREITE), {
-          stand, zustand: z, zeit, figur, bewegung: !bewegungReduziert(), meldung: zeit < 0 ? { titel: 'Bereit …', grund: null } : (banner?.meldung ?? null),
+          stand, zustand: z, zeit, figur, bewegung: !bewegungReduziert(), meldung: zeit < 0 ? MELDUNG.bereit : (banner?.meldung ?? null),
         });
       }
     }

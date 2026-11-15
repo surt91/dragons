@@ -1,6 +1,6 @@
 /** Texte des Zielschießens (rein): Wind und Führung des Drachen in Worten, Rückmeldung zu jedem Schuss. */
-import { ZIELSCHIESSEN, type Zielfuehrung, type Zielwind } from '@drachen/kern';
-import { BAHN_REGEL, RINGE, type Schuss, type Stand, ring } from './logik.ts';
+import { ZIELSCHIESSEN, type Zielbahn, type Zielfuehrung, type Zielwind } from '@drachen/kern';
+import { RINGE, type Schuss, type Stand, ring, wertungVon } from './logik.ts';
 
 /** Wind in Worten: „still“, „leicht von links“ … „stürmisch von rechts“. */
 export function windText(w: Zielwind): string {
@@ -37,7 +37,7 @@ function lage(dx: number, dy: number): string {
 
 /** Rückmeldung zu einem Schuss: kurzer Ausgang fürs Banner und ein Satz, warum (`null` bei einem sauberen Treffer). */
 export function schussText(st: Stand, s: Schuss): { titel: string; grund: string | null } {
-  const wertung = BAHN_REGEL[st.aufgabe.bahn].wertung;
+  const wertung = wertungVon(st.aufgabe.bahn);
   const l = st.lagen[s.ziel]!;
   const dx = s.x - l.x, dy = s.y - l.y;
   let titel: string;
@@ -83,6 +83,26 @@ export function schussText(st: Stand, s: Schuss): { titel: string; grund: string
       return grund satisfies never;
   }
 }
+
+/** Zeichen eines getroffenen Ziels auf dem Schussbrett: Ring bei Scheiben, Haken (zersprungen) oder ½ (Sprung) beim Krug. */
+export function brettZeichen(bahn: Zielbahn, s: Pick<Schuss, 'abstand' | 'zersprungen'>): string {
+  const wertung = wertungVon(bahn);
+  switch (wertung) {
+    case 'ringe':
+      return String(ring(s.abstand));
+    case 'krug':
+      return s.zersprungen ? '✓' : '½';
+    default:
+      return wertung satisfies never;
+  }
+}
+
+/** Meldungen außerhalb eines Schusses. */
+export const MELDUNG = {
+  bereit: { titel: 'Bereit …', grund: null },
+  verpufft: { titel: 'Verpufft!', grund: 'Loslassen, neu laden – früher schießen.' },
+  geschafft: { titel: 'Geschafft!', grund: null },
+} as const;
 
 /** Hinweise beim ruhigen Auftakt (erstes Ziel): was der Spieler jetzt tun kann. */
 export const AUFTAKT = {

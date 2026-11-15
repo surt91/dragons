@@ -69,25 +69,51 @@ export const ZIELSCHIESSEN_SPIEL = {
   sauberAnteil: [0.3, 0.65] as const,
 } as const;
 
-/** Wie eine Zielbahn spielt (neben Zahl, Entfernung und Größe der Ziele aus dem Kern): Zeit je Ziel und Wertung. */
+/** Gestalt eines Ziels: Scheibe auf dem Bock, Scheibe am hohen Mast oder Tonkrug auf der Bank. */
+export type ZielForm = 'scheibe' | 'mast' | 'krug';
+
+/** Wertung: Ringe (Wert nach dem Abstand zur Mitte) oder Krug (zerspringt nur unter voller Ladung). */
+export type Wertung = 'ringe' | 'krug';
+
+/** Die Wertung folgt aus der Gestalt: Gezeichnet und gewertet wird dasselbe Ziel. */
+export const FORM_WERTUNG = { scheibe: 'ringe', mast: 'ringe', krug: 'krug' } as const satisfies Readonly<Record<ZielForm, Wertung>>;
+
+/** Wie eine Zielbahn spielt (neben Zahl, Entfernung und Größe der Ziele aus dem Kern): Gestalt und Zeit je Ziel. */
 export interface BahnRegel {
+  readonly form: ZielForm;
   /** Sekunden je Ziel, der Schwenk zählt mit. */
   readonly zeitJeZiel: number;
-  /** Ringe (Scheibe, Weitziel): Wert nach dem Abstand zur Mitte. Krug: zerspringt nur unter voller Ladung. */
-  readonly wertung: 'ringe' | 'krug';
   /** Höhe des Ständers über dem Boden (bei Maßstab 1). */
   readonly staender: number;
 }
 
 export const BAHN_REGEL: Readonly<Record<Zielbahn, BahnRegel>> = {
-  scheiben: { zeitJeZiel: 9, wertung: 'ringe', staender: 70 },
-  weite: { zeitJeZiel: 10, wertung: 'ringe', staender: 120 },
-  kruege: { zeitJeZiel: 6.5, wertung: 'krug', staender: 40 },
+  scheiben: { form: 'scheibe', zeitJeZiel: 9, staender: 70 },
+  weite: { form: 'mast', zeitJeZiel: 10, staender: 120 },
+  kruege: { form: 'krug', zeitJeZiel: 6.5, staender: 40 },
 };
+
+/** Wertung der Ziele einer Bahn (aus ihrer Gestalt). */
+export function wertungVon(bahn: Zielbahn): Wertung {
+  return FORM_WERTUNG[BAHN_REGEL[bahn].form];
+}
 
 /** Ab dieser Ladung und bis zu diesem Abstand von der Mitte (Zielradien) zerspringt ein Krug, sonst bekommt er einen Sprung. */
 export const KRUG_LADUNG = 0.9;
 export const KRUG_BAUCH = 0.4;
+
+/** Ab welcher Ladung ein Ziel der Bahn zerspringen kann (`null`: Es zerspringt nie). */
+export function zerspringtAb(bahn: Zielbahn): number | null {
+  const wertung = wertungVon(bahn);
+  switch (wertung) {
+    case 'ringe':
+      return null;
+    case 'krug':
+      return KRUG_LADUNG;
+    default:
+      return wertung satisfies never;
+  }
+}
 
 /** Ringe einer Scheibe (gleich breit; der innerste ist die Mitte). Zeichnung und Wertung nutzen dieselbe Zahl. */
 export const RINGE = 5;
@@ -134,7 +160,7 @@ function imLinienzug(zug: readonly (readonly [number, number])[], x: number, y: 
 
 /** Ob ein Punkt (in Zielradien um die Mitte) im gezeichneten Ziel der Bahn liegt. */
 export function imZiel(bahn: Zielbahn, dx: number, dy: number): boolean {
-  const wertung = BAHN_REGEL[bahn].wertung;
+  const wertung = wertungVon(bahn);
   switch (wertung) {
     case 'ringe':
       return Math.hypot(dx, dy) <= 1;
@@ -460,7 +486,7 @@ export function schiesse(s: Stand, z: Zustand): Schuss {
   let zersprungen = false;
   let grund: Fehlgrund | null = treffer ? null : fehlgrund(s, z, x, y);
   if (treffer) {
-    const wertung = BAHN_REGEL[s.aufgabe.bahn].wertung;
+    const wertung = wertungVon(s.aufgabe.bahn);
     switch (wertung) {
       case 'ringe':
         wert = 1 - 0.9 * abstand;
@@ -602,13 +628,11 @@ export function erzeugeSchuetze(art: SchuetzenArt, s: Stand, seed = 1): Schuetze
   return (z) => {
     if (z.phase !== 'zielen' && z.phase !== 'laden') return KEINE_EINGABE;
     const i = z.ziel;
-    const ziel = s.aufgabe.ziele[i]!;
     const l = s.lagen[i]!;
-    // Zielpunkt: Mitte, gegen Wind und Abfall vorgehalten (bei voller Ladung), dazu der eigene Fehler
-    const wind = windVersatz(s.aufgabe, l, ziel, boe(s.aufgabe.wind, s.boenPhase, z.t));
-    const fall = abfall(f, l, ziel, 1);
-    const zx = l.x - pr.vorhalt * wind + fehler[i]![0] * l.r;
-    const zy = l.y - pr.vorhalt * fall + fehler[i]![1] * l.r;
+    // Zielpunkt: Mitte, gegen den Versatz zum Einschlag vorgehalten (bei voller Ladung), dazu der eigene Fehler
+    const v = versatz(s, z, 1);
+    const zx = l.x - pr.vorhalt * v.wind + fehler[i]![0] * l.r;
+    const zy = l.y - pr.vorhalt * v.fall + fehler[i]![1] * l.r;
     const zielen = { zeigerX: zx, zeigerY: zy, dx: 0, dy: 0, fein: false };
     if (z.phase === 'zielen') {
       const bereit = z.t - z.zielSeit >= f.schwenkzeit + pr.bedenkzeit && !z.gesperrt;

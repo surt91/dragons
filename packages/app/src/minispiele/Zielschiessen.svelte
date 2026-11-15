@@ -20,7 +20,7 @@
   import { type MinispielProps, P_SAUBER } from './typen.ts';
   import { formatP } from '../lib/format.ts';
   import { formatEins } from '../lib/texte.ts';
-  import { BAHN_REGEL, type Zustand, erzeugeStand, referenz as berechneReferenz } from './zielschiessen/logik.ts';
+  import { BAHN_REGEL, type Zustand, erzeugeStand, zerspringtAb, referenz as berechneReferenz } from './zielschiessen/logik.ts';
   import { ZIEL_KULISSE } from './zielschiessen/kulisse.ts';
   import { FIGUR_RAHMEN, type Schuetzenfigur } from './zielschiessen/zeichnen.ts';
   import { fuehrungText, windText } from './zielschiessen/texte.ts';
@@ -97,9 +97,8 @@
   {/snippet}
   {#snippet anleitung()}
     <ul>
-      <li>Zielen mit Maus oder Pfeiltasten – das Kreuz zeigt den Einschlag.</li>
+      <li>Zielen mit Maus oder Pfeiltasten.</li>
       <li>Maustaste oder <kbd>Leertaste</kbd> halten lädt, loslassen schießt.</li>
-      <li>Am besten loslassen, wenn das Kreuz ruhig steht.</li>
     </ul>
     <p><strong>{kulisse.hinweis}</strong></p>
     <p class="klein leise" data-bahn={aufgabe.bahn}>
@@ -118,7 +117,7 @@
   {#snippet details(e)}
     <dl class="steckbrief">
       <dt>Treffer</dt>
-      <dd>{e.teilwerte['treffer'] ?? 0} von {e.teilwerte['ziele'] ?? 0}{#if BAHN_REGEL[aufgabe.bahn].wertung === 'krug'}{' · '}zersprungen {e.teilwerte['zersprungen'] ?? 0}{/if}</dd>
+      <dd>{e.teilwerte['treffer'] ?? 0} von {e.teilwerte['ziele'] ?? 0}{#if zerspringtAb(aufgabe.bahn) !== null}{' · '}zersprungen {e.teilwerte['zersprungen'] ?? 0}{/if}</dd>
       <dt>Punkte</dt>
       <dd>{formatEins(e.teilwerte['punkte'] ?? 0)} · Bezug: sauber {formatEins(e.teilwerte['sauber'] ?? 0)} (p = {formatP(P_SAUBER)}), bestmöglich {formatEins(e.teilwerte['ideal'] ?? 0)} (p = 1)</dd>
       {#if (e.teilwerte['verpufft'] ?? 0) > 0}<dt>Verpufft</dt><dd>{e.teilwerte['verpufft']}</dd>{/if}

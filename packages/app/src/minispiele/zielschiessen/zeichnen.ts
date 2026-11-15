@@ -8,12 +8,12 @@
  * Den Ausgang aller Schüsse zeigt das Schussbrett unten rechts. Was je Zielbahn anders aussieht, steht in `kulisse.ts`.
  */
 import type { Zielbahn } from '@drachen/kern';
-import { ZIEL_KULISSE, type ZielKulisse } from './kulisse.ts';
+import { ZIEL_KULISSE } from './kulisse.ts';
 import {
-  BAHN_REGEL, BREITE, HOEHE, KRUG_BAUCH, KRUG_LADUNG, KRUG_UMRISS, RINGE, type Schuss, type Stand, ZIELSCHIESSEN_SPIEL, type ZielLage, type Zustand,
-  aufgestellt, boe, bodenY, bogenhoehe, einschlag, flugpunkt, flugzeit, handpunkt, ring, tiefenMassstab,
+  BAHN_REGEL, BREITE, HOEHE, KRUG_BAUCH, KRUG_UMRISS, RINGE, type Schuss, type Stand, ZIELSCHIESSEN_SPIEL, type ZielForm, type ZielLage, type Zustand,
+  aufgestellt, boe, bodenY, bogenhoehe, einschlag, flugpunkt, flugzeit, handpunkt, tiefenMassstab, wertungVon, zerspringtAb,
 } from './logik.ts';
-import { AUFTAKT } from './texte.ts';
+import { AUFTAKT, brettZeichen } from './texte.ts';
 
 const TUSCHE = 'rgba(62, 40, 18, 0.9)';
 const SCHATTEN = { farbe: 'rgba(50, 32, 10, 0.28)', weich: 5, dx: 1.5, dy: 2.5 } as const;
@@ -160,7 +160,7 @@ function wimpel(ctx: CanvasRenderingContext2D, b: ZielBild, entfernung: number, 
 /** Umriss des Ziels als Pfad: nach derselben Wertung der Bahn wie `imZiel`. */
 function umriss(bahnId: Zielbahn, l: ZielLage): Path2D {
   const p = new Path2D();
-  const wertung = BAHN_REGEL[bahnId].wertung;
+  const wertung = wertungVon(bahnId);
   switch (wertung) {
     case 'ringe':
       p.arc(l.x, l.y, l.r, 0, Math.PI * 2);
@@ -176,7 +176,7 @@ function umriss(bahnId: Zielbahn, l: ZielLage): Path2D {
 }
 
 /** Ständer unter dem Ziel. */
-function staender(ctx: CanvasRenderingContext2D, form: ZielKulisse['form'], l: ZielLage): void {
+function staender(ctx: CanvasRenderingContext2D, form: ZielForm, l: ZielLage): void {
   const m = l.massstab;
   ctx.strokeStyle = '#5a3e22';
   ctx.lineCap = 'round';
@@ -245,7 +245,7 @@ function brandfleck(ctx: CanvasRenderingContext2D, x: number, y: number, r: numb
 /** Das Ziel, das dran ist (oder gerade weg- bzw. hochklappt), mit dem Einschlag seines Schusses. */
 function ziel(ctx: CanvasRenderingContext2D, bahnId: Zielbahn, l: ZielLage, hoehe: number, schuss: Schuss | undefined): void {
   if (hoehe <= 0.01) return;
-  const form = ZIEL_KULISSE[bahnId].form;
+  const form = BAHN_REGEL[bahnId].form;
   ctx.save();
   // hochklappen: von der Bodenlinie aus gestaucht
   ctx.translate(0, l.boden);
@@ -501,8 +501,9 @@ function kreuz(ctx: CanvasRenderingContext2D, b: ZielBild): void {
         ctx.stroke();
       }
     }
-    if (BAHN_REGEL[b.stand.aufgabe.bahn].wertung === 'krug') {
-      const a = oben + Math.PI * 2 * KRUG_LADUNG;
+    const ab = zerspringtAb(b.stand.aufgabe.bahn);
+    if (ab !== null) {
+      const a = oben + Math.PI * 2 * ab;
       ctx.strokeStyle = '#2a1c10';
       ctx.lineWidth = 2.5;
       ctx.beginPath();
@@ -565,7 +566,7 @@ function schussbrett(ctx: CanvasRenderingContext2D, b: ZielBild): void {
     if (schuss.art === 'treffer') {
       papier(ctx, p, schuss.grund === null ? '#b0283c' : '#d08a4a', 1);
       ctx.fillStyle = '#fff8e8';
-      const zeichen = BAHN_REGEL[s.aufgabe.bahn].wertung === 'krug' ? (schuss.zersprungen ? '✓' : '½') : String(ring(schuss.abstand));
+      const zeichen = brettZeichen(s.aufgabe.bahn, schuss);
       ctx.fillText(zeichen, x, y + 1);
     } else {
       papier(ctx, p, '#8a847a', 1);

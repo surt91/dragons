@@ -4,11 +4,14 @@
   und einen Knopf zum Laden. Escape pausiert.
 -->
 <script lang="ts">
-  import { onMount, untrack } from 'svelte';
-  import { DISZIPLIN_NAMEN, ergebnisText, type Platzierung, platzUnter, schiessstand, SCHIESSSTAND, SCHIESSSTAND_BREITE, SCHIESSSTAND_HOEHE } from '@drachen/kern';
+  import { untrack } from 'svelte';
+  import {
+    DISZIPLIN_NAMEN, type Platzierung, SCHIESSSTAND, SCHIESSSTAND_BREITE, SCHIESSSTAND_HOEHE, ergebnisText, platzUnter, schiessstand,
+  } from '@drachen/kern';
   import Piktogramm from '../../lib/komponenten/Piktogramm.svelte';
   import { bewegungReduziert } from '../../lib/einstellungen.svelte.ts';
-  import { Spielschleife, canvasAnpassen } from '../spielschleife.ts';
+  import Spielbuehne from '../Spielbuehne.svelte';
+  import { Spielschleife, canvasAnpassen } from '../spielschleife.svelte.ts';
   import type { MinispielErgebnis, Testmodus } from '../typen.ts';
   import { ZIEL_KULISSE } from './kulisse.ts';
   import { type Meldung, type Schuetzenfigur, zeichneZielschiessen } from './zeichnen.ts';
@@ -31,10 +34,6 @@
   const COUNTDOWN = 1.5;
 
   let canvas = $state<HTMLCanvasElement | null>(null);
-  let wurzel = $state<HTMLDivElement | null>(null);
-  let pausiert = $state(false);
-  /** Beim Halt (`haltBei`) stehen geblieben: Haken `data-angehalten` für Aufnahmen und Prüfungen. */
-  let angehalten = $state(false);
   let ansage = $state('');
   let anzeige = $state({ rest: 1, phase: 'schwenk' as schiessstand.Zustand['phase'], punkte: 0 });
 
@@ -46,8 +45,7 @@
   let zeiger: [number, number] | null = null;
   let banner: { meldung: Meldung; bis: number } | null = null;
   let fertigSeit: number | null = null;
-  let gemeldet = false;
-  let schleife: Spielschleife;
+  const schleife = new Spielschleife(bild, { vorlauf: COUNTDOWN, haltBei: untrack(() => haltBei) });
 
   function eingabe(): schiessstand.Eingabe {
     if (schuetze) return schuetze(z);
@@ -104,9 +102,8 @@
         });
       }
     }
-    if (fertigSeit !== null && spielzeit - fertigSeit > 1 && !gemeldet) {
-      gemeldet = true;
-      schleife.stoppen();
+    if (fertigSeit !== null && spielzeit - fertigSeit > 1 && !schleife.beendet) {
+      schleife.beenden();
       const summe = schiessstand.punkte(z);
       onfertig({
         ausfuehrung: { punkte: summe }, ergebnis: summe, assistenz: false, dauer: z.t,
@@ -118,25 +115,8 @@
     }
   }
 
-  function pauseUmschalten(): void {
-    if (gemeldet) return;
-    if (schleife.pausiert) {
-      schleife.fortsetzen();
-      pausiert = false;
-      wurzel?.focus({ preventScroll: true });
-    } else {
-      schleife.pausieren();
-      pausiert = true;
-    }
-  }
-
   function taste(e: KeyboardEvent, gedrueckt: boolean): void {
     const t = e.key;
-    if (gedrueckt && (t === 'Escape' || t === 'p' || t === 'P')) {
-      e.preventDefault();
-      if (!e.repeat) pauseUmschalten();
-      return;
-    }
     if (t === 'ArrowLeft' || t === 'a' || t === 'A') tasten.links = gedrueckt;
     else if (t === 'ArrowRight' || t === 'd' || t === 'D') tasten.rechts = gedrueckt;
     else if (t === 'ArrowUp' || t === 'w' || t === 'W') tasten.hoch = gedrueckt;
@@ -162,116 +142,71 @@
     knopfLaden = zeigerLaden = false;
   }
 
-  onMount(() => {
-    schleife = new Spielschleife(bild, haltBei !== undefined ? haltBei + COUNTDOWN : undefined, () => (angehalten = true));
-    schleife.starten();
-    wurzel?.focus({ preventScroll: true });
-    const sichtbarkeit = (): void => {
-      if (document.hidden && !schleife.pausiert) pauseUmschalten();
-    };
-    document.addEventListener('visibilitychange', sichtbarkeit);
-    window.addEventListener('blur', loesen);
-    return () => {
-      schleife.stoppen();
-      document.removeEventListener('visibilitychange', sichtbarkeit);
-      window.removeEventListener('blur', loesen);
-    };
-  });
-
   const breite = (x: number): string => `${(Math.max(0, Math.min(1, x)) * 100).toFixed(1)}%`;
 </script>
 
-<!-- Spielfläche: nimmt Tastatureingaben entgegen (role=application). -->
-<!-- svelte-ignore a11y_no_noninteractive_tabindex, a11y_no_noninteractive_element_interactions -->
-<div
-  class="zielschiessen"
-  bind:this={wurzel}
-  tabindex="0"
-  role="application"
-  aria-roledescription="Minispiel"
-  aria-label="{DISZIPLIN_NAMEN.zielschiessen}. Pfeiltasten zielen, Umschalt zielt fein, Leertaste halten lädt, loslassen schießt, Escape pausiert."
-  data-minispiel="zielschiessen"
-  data-phase={anzeige.phase}
-  data-angehalten={angehalten ? 'ja' : undefined}
-  onkeydown={(e) => taste(e, true)}
-  onkeyup={(e) => taste(e, false)}
-  onfocusout={(e) => {
-    if (!wurzel?.contains(e.relatedTarget as Node | null)) loesen();
+<!-- Über der Leinwand kein Mauszeiger: Das Fadenkreuz zeigt den Einschlag, ein zweiter Zeiger daneben verwirrt nur. -->
+
+<Spielbuehne
+  {schleife}
+  minispiel="zielschiessen"
+  beschreibung="{DISZIPLIN_NAMEN.zielschiessen}. Pfeiltasten zielen, Umschalt zielt fein, Leertaste halten lädt, loslassen schießt, Escape pausiert."
+  bild={k.bild}
+  {ansage}
+  bind:leinwand={canvas}
+  mauszeiger="var(--zeiger-verborgen)"
+  reserve="26rem"
+  zeiger={{
+    onpointermove: (e) => (zeiger = weltPunkt(e)),
+    onpointerdown: (e) => {
+      e.preventDefault();
+      e.currentTarget.setPointerCapture(e.pointerId);
+      zeiger = weltPunkt(e);
+      zeigerLaden = true;
+    },
+    onpointerup: () => (zeigerLaden = false),
+    onpointercancel: () => (zeigerLaden = false),
   }}
+  ontaste={taste}
+  onloesen={loesen}
+  data-phase={anzeige.phase}
 >
-  <div class="zeit">
-    <Piktogramm name="uhr" titel="Zeit für dieses Ziel" />
-    <span class="sand" class:knapp={anzeige.rest < 0.25}><span style:width={breite(anzeige.rest)}></span></span>
-    <span class="abzeichen"><Piktogramm name="wind" /> {windText(stand.aufgabe.wind)}</span>
-    <span class="abzeichen glut" data-punkte={anzeige.punkte}><Piktogramm name="stern" /> {ergebnisText('zielschiessen', anzeige.punkte)}</span>
-    {#if feld.length > 0}<span class="abzeichen see" data-stand-im-feld>jetzt Platz {platzUnter('zielschiessen', anzeige.punkte, feld.map((g) => g.ergebnis))}</span>{/if}
-    <button class="knopf leise klein" type="button" onclick={pauseUmschalten} aria-pressed={pausiert}>
-      <Piktogramm name={pausiert ? 'start' : 'pause'} />
-      {pausiert ? 'Weiter' : 'Pause'}
-    </button>
-  </div>
+  {#snippet oben(pause)}
+    <div class="zeit">
+      <Piktogramm name="uhr" titel="Zeit für dieses Ziel" />
+      <span class="sand" class:knapp={anzeige.rest < 0.25}><span style:width={breite(anzeige.rest)}></span></span>
+      <span class="abzeichen"><Piktogramm name="wind" /> {windText(stand.aufgabe.wind)}</span>
+      <span class="abzeichen glut" data-punkte={anzeige.punkte}><Piktogramm name="stern" /> {ergebnisText('zielschiessen', anzeige.punkte)}</span>
+      {#if feld.length > 0}<span class="abzeichen see" data-stand-im-feld>jetzt Platz {platzUnter('zielschiessen', anzeige.punkte, feld.map((g) => g.ergebnis))}</span>{/if}
+      {@render pause()}
+    </div>
+  {/snippet}
 
-  <div class="buehne">
-    <p class="unsichtbar">Bild: {k.bild}</p>
-    <canvas
-      bind:this={canvas}
-      aria-hidden="true"
-      onpointermove={(e) => (zeiger = weltPunkt(e))}
-      onpointerdown={(e) => {
-        e.preventDefault();
-        (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
-        zeiger = weltPunkt(e);
-        zeigerLaden = true;
-      }}
-      onpointerup={() => (zeigerLaden = false)}
-      onpointercancel={() => (zeigerLaden = false)}
-    ></canvas>
-    {#if pausiert}
-      <div class="pause">
-        <p><strong>Pausiert</strong></p>
-        <button class="knopf" type="button" onclick={pauseUmschalten}><Piktogramm name="start" /> Weiter</button>
-      </div>
-    {/if}
-  </div>
-
-  <div class="steuerung">
-    <button
-      type="button"
-      class="knopf gross laden"
-      tabindex="-1"
-      onpointerdown={(e) => {
-        e.preventDefault();
-        (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
-        knopfLaden = true;
-      }}
-      onpointerup={() => (knopfLaden = false)}
-      onpointercancel={() => (knopfLaden = false)}
-      onlostpointercapture={() => (knopfLaden = false)}
-    >
-      <Piktogramm name="blitz" /> Halten zum Laden
-    </button>
-    <p class="klein leise tipp">
-      Zielen mit der Maus oder <kbd>←</kbd> <kbd>→</kbd> <kbd>↑</kbd> <kbd>↓</kbd> (<kbd>Umschalt</kbd> fein) · <kbd>Leertaste</kbd> oder Maustaste halten lädt, loslassen schießt
-    </p>
-  </div>
-
-  <div class="unsichtbar" aria-live="polite">{ansage}</div>
-</div>
+  {#snippet unten()}
+    <div class="steuerung">
+      <button
+        type="button"
+        class="knopf gross laden"
+        tabindex="-1"
+        onpointerdown={(e) => {
+          e.preventDefault();
+          (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+          knopfLaden = true;
+        }}
+        onpointerup={() => (knopfLaden = false)}
+        onpointercancel={() => (knopfLaden = false)}
+        onlostpointercapture={() => (knopfLaden = false)}
+      >
+        <Piktogramm name="blitz" /> Halten zum Laden
+      </button>
+      <p class="klein leise tipp">
+        Zielen mit der Maus oder <kbd>←</kbd> <kbd>→</kbd> <kbd>↑</kbd> <kbd>↓</kbd> (<kbd>Umschalt</kbd> fein) · <kbd>Leertaste</kbd> oder Maustaste halten lädt, loslassen schießt
+      </p>
+    </div>
+  {/snippet}
+</Spielbuehne>
 
 <style>
-  .zielschiessen {
-    display: grid;
-    gap: var(--a2);
-    padding: var(--a3);
-    border-radius: var(--rund-gross);
-    background: var(--pergament);
-    border: var(--rand);
-    box-shadow: var(--schatten);
-  }
-  .zielschiessen:focus-visible {
-    outline: 3px solid var(--fokus);
-    outline-offset: 3px;
-  }
   .zeit {
     display: flex;
     align-items: center;
@@ -291,32 +226,6 @@
   }
   .sand.knapp span {
     background: var(--fehler);
-  }
-  .buehne {
-    position: relative;
-    width: min(100%, max(30rem, calc((100svh - 26rem) * 16 / 9)));
-    justify-self: center;
-  }
-  canvas {
-    width: 100%;
-    aspect-ratio: 960 / 540;
-    border-radius: var(--rund);
-    border: 2px solid rgb(90 62 30 / 0.45);
-    background: #ecdfc4;
-    touch-action: none;
-    /* Das Fadenkreuz zeigt den Einschlag; ein zweiter Zeiger daneben verwirrt nur. */
-    cursor: var(--zeiger-verborgen);
-  }
-  .pause {
-    position: absolute;
-    inset: 0;
-    display: grid;
-    place-content: center;
-    justify-items: center;
-    gap: var(--a3);
-    background: rgb(245 236 217 / 0.85);
-    border-radius: var(--rund);
-    font-size: var(--groesse-gross);
   }
   .steuerung {
     display: flex;

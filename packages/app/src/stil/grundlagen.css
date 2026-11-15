@@ -59,6 +59,11 @@
   --wasch: rgb(214 170 80 / 0.18); /* Schweben: ein Hauch Ocker-Lasur */
   --wasch-tief: rgb(190 140 60 / 0.3);
 
+  /* ---- Minispiele (Spielbuehne.svelte): Leinwand vor dem ersten Bild, Schleier über der Pause */
+  --leinwand-grund: #ecdfc4; /* Himmel bzw. Prospekt von Rennen und Zielschießen */
+  --leinwand-ring: #e8cf9f; /* Zelt der Ringvorführung */
+  --pause-schleier: rgb(245 236 217 / 0.85);
+
   /* ---- Fokus: blauer Tintenring, 6,8 : 1 gegen das Blatt; auf Marmor hell gesäumt (spiel.css) */
   --fokus: #1d4f91;
   --fokus-ring: 0 0 0 2px var(--papier-hell), 0 0 0 5px var(--fokus);

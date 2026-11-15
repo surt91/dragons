@@ -8,8 +8,8 @@
   import { spiel } from '../spiel.svelte.ts';
   import { type Ecke, type Kasten, ERSTE_ECKE, waehleEcke } from './meldungsplatz.ts';
 
-  /** Was angeklickt werden kann: Bedienelemente und die Hotspots der Bühne (`data-bedienbar`) */
-  const BEDIENBAR = 'button, a[href], input, select, textarea, summary, [role="button"], [role="tab"], [data-bedienbar]';
+  /** Was angeklickt werden kann: Bedienelemente und die Hotspots der Bühne (Objekte und Flächen `data-bedienbar`, Schilder `data-hotspot`) */
+  const BEDIENBAR = 'button, a[href], input, select, textarea, summary, [role="button"], [role="tab"], [data-bedienbar], [data-hotspot]';
 
   let stapel = $state<HTMLElement | null>(null);
   let ecke = $state<Ecke>(ERSTE_ECKE);
@@ -33,7 +33,7 @@
     const el = stapel;
     if (!el) return;
     const fenster = [...document.querySelectorAll('[data-fensterschicht] [role="dialog"]')];
-    const wurzeln: ParentNode[] = fenster.length ? [...fenster, ...document.querySelectorAll('footer[aria-label="Leiste"]')] : [document];
+    const wurzeln: ParentNode[] = fenster.length ? [...fenster, ...document.querySelectorAll('[data-leiste]')] : [document];
     const bedienbar: Kasten[] = [];
     for (const w of wurzeln) {
       for (const b of w.querySelectorAll(BEDIENBAR)) {
@@ -42,8 +42,14 @@
       }
     }
     const r = el.getBoundingClientRect();
+    // Abstände aus dem Stil (--meldung-rand, --meldung-unten), damit Rechnung und Lage dieselben sind
+    const stil = getComputedStyle(el);
     const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
-    const lage = { breite: innerWidth, hoehe: innerHeight, rand: rem, randUnten: 5.5 * rem, w: r.width, h: r.height };
+    const laenge = (name: string): number => {
+      const v = stil.getPropertyValue(name).trim();
+      return v.endsWith('rem') ? parseFloat(v) * rem : parseFloat(v);
+    };
+    const lage = { breite: innerWidth, hoehe: innerHeight, rand: laenge('--meldung-rand'), randUnten: laenge('--meldung-unten'), w: r.width, h: r.height };
     ecke = waehleEcke(lage, bedienbar, fenster.map((f) => kasten(f.getBoundingClientRect())), ecke);
   }
 
@@ -76,10 +82,12 @@
 
 <style>
   .meldungen {
+    /* Abstand zum Rand und, unten, über der Leiste („Weiter“ bleibt frei); Platzwahl liest dieselben Werte */
+    --meldung-rand: var(--a4);
+    --meldung-unten: 5.5rem;
     position: fixed;
-    right: var(--a4);
-    /* über der Leiste, damit „Weiter“ frei bleibt */
-    bottom: 5.5rem;
+    right: var(--meldung-rand);
+    bottom: var(--meldung-unten);
     z-index: 20;
     display: grid;
     gap: var(--a2);
@@ -90,11 +98,11 @@
   }
   /* andere Ecken (meldungsplatz.ts), wenn unten rechts etwas Bedienbares liegt */
   .meldungen.oben {
-    top: var(--a4);
+    top: var(--meldung-rand);
     bottom: auto;
   }
   .meldungen.links {
-    left: var(--a4);
+    left: var(--meldung-rand);
     right: auto;
   }
   /* Meldung: Notizzettel am Rand, links eine Tintenlinie in der Farbe der Art (Farbe trägt nie allein: Zeichen und

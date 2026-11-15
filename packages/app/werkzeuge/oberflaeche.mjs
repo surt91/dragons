@@ -175,7 +175,7 @@ const b = await starteBrowser({ breite: 1600, hoehe: 900, port: Number(process.e
 
 /** Im Fenster der Seite: Linien gegen Schrift, Zeiger, Textzeilen. */
 const PRUEFEN = `(() => {
-  const bereich = [document.querySelector('[data-fensterschicht]'), document.querySelector('footer[aria-label="Leiste"]')].filter(Boolean);
+  const bereich = [document.querySelector('[data-fensterschicht]'), document.querySelector('[data-leiste]')].filter(Boolean);
   const sichtbar = (el) => { const r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0 && el.checkVisibility({ visibilityProperty: true, contentVisibilityAuto: true }); };
   // absolut gesetzt mit Bezug außerhalb des Scrollbereichs k (z. B. das Daumenregister am Seitenrand): wird von ihm
   // weder beschnitten noch gescrollt

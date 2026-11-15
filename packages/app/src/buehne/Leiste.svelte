@@ -43,7 +43,7 @@
   const verstecke = () => (oberflaeche.status = null);
 </script>
 
-<footer class="leiste" aria-label="Leiste">
+<footer class="leiste" aria-label="Leiste" data-leiste>
   <div class="leiste-gruppe">
     <button
       type="button"

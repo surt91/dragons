@@ -11,10 +11,14 @@
 <script lang="ts">
   import type { Snippet } from 'svelte';
   import { kapKlasse } from '../lib/komponenten/kapitaelchen.ts';
-  import { type Schnittzustand, schnittBeobachten } from '../lib/komponenten/schnittkante.ts';
+  import { type Schnittart, type Schnittzustand, schnittBeobachten } from '../lib/komponenten/schnittkante.ts';
+
+  type Fensterart = 'blatt' | 'pergament' | 'buch';
+  /** Wie der Körper je Fensterart schneidet: Das Buch hat zwei Seiten (schnittkante.ts) */
+  const SCHNITT = { blatt: 'spalte', pergament: 'spalte', buch: 'buch' } as const satisfies Record<Fensterart, Schnittart>;
 
   interface Props {
-    art?: 'blatt' | 'pergament' | 'buch';
+    art?: Fensterart;
     /** Zusätzliche Klassen am Fenster (z. B. Briefpapier `amtlich`). */
     klasse?: string;
     titel: string;
@@ -33,12 +37,13 @@
 
   // Scrollzustand des Körpers: Läuft der Inhalt unten weiter, endet die Sicht über einer ganzen Zeile (im Buch je
   // Seite unter einer Abdeckung), darunter steht „weiter unten ▾“ (schnittkante.ts)
+  const schnitt = $derived(SCHNITT[art]);
   let koerper = $state<HTMLElement | null>(null);
   let zustand = $state<Schnittzustand>({ ueberlauf: false, rest: 0, abdeckung: [0, 0], mehrOben: false, mehrUnten: false });
   $effect(() => {
     const k = koerper;
     if (!k) return;
-    return schnittBeobachten(k, (z) => (zustand = z), art === 'buch' ? 'buch' : 'spalte');
+    return schnittBeobachten(k, (z) => (zustand = z), schnitt);
   });
 </script>
 
@@ -49,10 +54,10 @@
     {#if untertitel}<p class="untertitel">{untertitel}</p>{/if}
     <button type="button" class="schliessen" aria-label="Schließen (Esc)" title="Schließen (Esc)" onclick={onschliessen}><span aria-hidden="true">×</span></button>
   </header>
-  <div class="fenster-koerper" class:mit-portraet={portraet !== undefined} class:mehr-oben={zustand.mehrOben} class:mehr-unten={zustand.mehrUnten} style:margin-bottom={zustand.rest ? `${zustand.rest}px` : undefined} data-schnitt={art === 'buch' ? 'buch' : 'spalte'} bind:this={koerper}>
+  <div class="fenster-koerper" class:mit-portraet={portraet !== undefined} class:mehr-oben={zustand.mehrOben} class:mehr-unten={zustand.mehrUnten} style:margin-bottom={zustand.rest ? `${zustand.rest}px` : undefined} data-schnitt={schnitt} bind:this={koerper}>
     {#if portraet}<aside class="portraet-spalte">{@render portraet()}</aside>{/if}
     <div class="fenster-inhalt" data-fensterinhalt>{@render children()}</div>
-    {#if art === 'buch'}
+    {#if schnitt === 'buch'}
       <div class="schnitt-abdeckung" aria-hidden="true" data-schnittabdeckung>
         <span style:height="{zustand.abdeckung[0]}px" data-seite="links"></span>
         <span style:height="{zustand.abdeckung[1]}px" data-seite="rechts"></span>

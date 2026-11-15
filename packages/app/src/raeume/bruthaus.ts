@@ -232,6 +232,9 @@ export function aufbauenBruthaus(k: RaumKontext, v: Variante): Szene {
 
 export const BRUTHAUS_RAUM: RaumDef = {
   id: 'bruthaus',
+  name: 'Bruthaus',
+  zurueck: () => 'hof',
+  leistenEintrag: 'bruthaus',
   varianten: BRUTHAUS_VARIANTEN,
   variante: (k) => bruthausVariante(gebaeudeStufe(k.stand, 'bruthaus')),
   aufbauen: aufbauenBruthaus,

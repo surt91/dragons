@@ -214,6 +214,9 @@ export function aufbauenKontor(k: RaumKontext, v: Variante): Szene {
 
 export const KONTOR_RAUM: RaumDef = {
   id: 'kontor',
+  name: 'Kontor',
+  zurueck: () => 'hof',
+  leistenEintrag: 'kontor',
   varianten: KONTOR_VARIANTEN,
   variante: (k) => kontorVariante(gebaeudeStufe(k.stand, 'kontor')),
   aufbauen: aufbauenKontor,

@@ -126,6 +126,9 @@ export function aufbauenHof(k: RaumKontext, v: Variante): Szene {
 
 export const HOF_RAUM: RaumDef = {
   id: 'hof',
+  name: 'Übersicht',
+  zurueck: () => null,
+  leistenEintrag: 'hof',
   varianten: [HOF],
   variante: () => HOF,
   aufbauen: aufbauenHof,

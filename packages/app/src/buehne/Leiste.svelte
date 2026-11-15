@@ -7,7 +7,7 @@
 <script lang="ts">
   import { besondereTage, kalender } from '@drachen/kern';
   import Piktogramm from '../lib/komponenten/Piktogramm.svelte';
-  import { NAVIGATION } from '../raeume/index.ts';
+  import { NAVIGATION, RAEUME } from '../raeume/index.ts';
   import type { Szene } from '../raeume/typen.ts';
   import type { RaumId } from '../lib/fenster.ts';
   import { haltKurz, offeneHalte } from '../lib/halte.ts';
@@ -35,10 +35,7 @@
   const tageText = $derived(`Besondere Tage: noch ${tage.uebrig}, bis Woche ${kalender(tage.letzteWoche).wocheImJahr}`);
   const rauten = $derived(Array.from({ length: tage.gesamt }, (_, i) => i));
   const haltText = $derived(offen.length ? `Noch offen: ${offen.map((h) => haltKurz(s, h)).join(', ')}` : '');
-  const ZURUECK_NAME: Record<RaumId, string> = {
-    hof: 'Übersicht', stall: 'Stall', bruthaus: 'Bruthaus', labor: 'Labor', kontor: 'Kontor', stadt: 'Stadt', box: 'Box',
-    haendlerhof: 'Händlerhof',
-  };
+  const hervorgehoben = $derived(szene ? RAEUME[szene.raum].leistenEintrag : null);
   const zeige = (text: string) => () => (oberflaeche.status = text);
   const verstecke = () => (oberflaeche.status = null);
 </script>
@@ -49,10 +46,10 @@
       type="button"
       class="leistenknopf leise"
       disabled={zurueck === null}
-      title={zurueck ? `Zurück: ${ZURUECK_NAME[zurueck]} (Esc)` : 'Du bist auf der Übersicht'}
+      title={zurueck ? `Zurück: ${RAEUME[zurueck].name} (Esc)` : 'Du bist auf der Übersicht'}
       onclick={() => zurueck && oberflaeche.betrete(zurueck)}
     >
-      <span aria-hidden="true">◄</span><span class="nav-text">{zurueck ? ZURUECK_NAME[zurueck] : 'Zurück'}</span>
+      <span aria-hidden="true">◄</span><span class="nav-text">{zurueck ? RAEUME[zurueck].name : 'Zurück'}</span>
       <span class="unsichtbar">Zurück</span>
     </button>
   </div>
@@ -62,11 +59,11 @@
       <button
         type="button"
         class="leistenknopf"
-        aria-current={szene?.raum === n.raum || (szene?.raum === 'haendlerhof' && n.raum === 'stadt') ? 'page' : undefined}
-        title="{n.name} (Taste {n.taste})"
+        aria-current={hervorgehoben === n.raum ? 'page' : undefined}
+        title="{RAEUME[n.raum].name} (Taste {n.taste})"
         onclick={() => oberflaeche.betrete(n.raum)}
       >
-        <Piktogramm name={n.symbol} /><span class="nav-text">{n.name}</span><span class="unsichtbar">, Taste {n.taste}</span>
+        <Piktogramm name={n.symbol} /><span class="nav-text">{RAEUME[n.raum].name}</span><span class="unsichtbar">, Taste {n.taste}</span>
       </button>
     {/each}
   </nav>

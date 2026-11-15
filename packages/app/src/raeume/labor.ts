@@ -133,6 +133,9 @@ export function aufbauenLabor(k: RaumKontext, v: Variante): Szene {
 
 export const LABOR_RAUM: RaumDef = {
   id: 'labor',
+  name: 'Labor',
+  zurueck: () => 'hof',
+  leistenEintrag: 'labor',
   varianten: LABOR_VARIANTEN,
   variante: (k) => laborVariante(gebaeudeStufe(k.stand, 'labor')),
   aufbauen: aufbauenLabor,

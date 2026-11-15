@@ -14,13 +14,12 @@
   neuesten Schlupfbrief (ebenso `zeitraum`, `urkunde`, `ehrung`, `verband`, `einladung`), `ei:gelege` das Ei-Fenster des neuesten ungebrüteten Geleges.
 -->
 <script lang="ts">
-  import { lebensphase } from '@drachen/kern';
   import { untrack } from 'svelte';
   import Buehne from './buehne/Buehne.svelte';
   import Leiste from './buehne/Leiste.svelte';
   import FensterSchicht from './fenster/FensterSchicht.svelte';
   import Meldungen from './lib/komponenten/Meldungen.svelte';
-  import { NAVIGATION, szeneFuer } from './raeume/index.ts';
+  import { NAVIGATION, szeneFuer, zurueckAus } from './raeume/index.ts';
   import type { Variante } from './raeume/typen.ts';
   import { buehnePassen, weltBreite } from './lib/komponenten/buehnenpassung.ts';
   import { type RaumId, fensterAusText } from './lib/fenster.ts';
@@ -46,16 +45,8 @@
     return bearbeitet ? szeneFuer(raum, spiel.stand, route.parameter, bearbeitet) : basis;
   });
 
-  /** Wohin „Zurück“ führt: aus der Box in den Raum des Drachen, vom Händlerhof auf den Markt, sonst zur Übersicht. */
-  const zurueck = $derived.by((): RaumId | null => {
-    if (raum === 'hof' || raum === null) return null;
-    if (raum === 'haendlerhof') return 'stadt';
-    if (raum !== 'box') return 'hof';
-    const d = route.parameter ? spiel.stand.drachen[route.parameter] : undefined;
-    if (!d) return 'stall';
-    if (d.status === 'ruhestand') return 'hof';
-    return lebensphase(d, spiel.stand.woche) === 'schluepfling' || d.kinderstube ? 'bruthaus' : 'stall';
-  });
+  /** Wohin „Zurück“ führt, legt jeder Raum in seiner Definition fest. */
+  const zurueck = $derived(raum ? zurueckAus(raum, spiel.stand, route.parameter) : null);
 
   // Bühne ohne Rahmen und ohne Beschnitt: immer volle Höhe, breite Formate zeigen mehr vom Raum zur Seite
   // (Panorama, Seitenreserve des Raumbilds); der Rest der Fläche trägt die gezeichnete Füllung (--buehnenfuellung).

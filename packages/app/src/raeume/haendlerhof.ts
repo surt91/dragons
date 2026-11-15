@@ -60,6 +60,10 @@ export function imGehege(angebot: readonly Angebot[], plaetze: number): Angebot[
 
 export const HAENDLERHOF_RAUM: RaumDef = {
   id: 'haendlerhof',
+  name: 'Händlerhof',
+  // ein Hof am Markt: zurück in die Stadt, die bleibt in der Leiste hervorgehoben
+  zurueck: () => 'stadt',
+  leistenEintrag: 'stadt',
   varianten: [HAENDLERHOF],
   variante: () => HAENDLERHOF,
   aufbauen: aufbauenHaendlerhof,

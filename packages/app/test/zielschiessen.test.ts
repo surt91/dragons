@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { ZIELBAHN_REIHENFOLGE, type Zielbahn, type Zielschiessaufgabe, type Zielwerte, zielfuehrung, zielscheiben, zielwind } from '@drachen/kern';
 import {
   BAHN_REGEL, KEINE_EINGABE, type Stand, erzeugeSchuetze, erzeugeStand, punkte, referenz, schiesse, schritt, simuliere, startZustand, werteAus,
-  zielP,
+  zeitFuer, zielP,
 } from '../src/minispiele/zielschiessen/logik.ts';
 import { fuehrungText, windText } from '../src/minispiele/zielschiessen/texte.ts';
 
@@ -43,7 +43,8 @@ describe('Zielschießen: Ablauf', () => {
     let z = startZustand(s);
     while (z.phase !== 'fertig' && z.t < 200) z = schritt(s, z, KEINE_EINGABE);
     expect(z.schuesse.every((x) => x.art === 'zeit')).toBe(true);
-    expect(z.t).toBeCloseTo(s.aufgabe.ziele.length * BAHN_REGEL.kruege.zeitJeZiel, 0);
+    expect(z.t).toBeCloseTo(s.aufgabe.ziele.reduce((summe, _, i) => summe + zeitFuer(s, i), 0), 0);
+    expect(zeitFuer(s, 0)).toBeGreaterThan(BAHN_REGEL.kruege.zeitJeZiel);
     expect(werteAus(s, z, referenz(s)).p).toBe(0);
   });
 

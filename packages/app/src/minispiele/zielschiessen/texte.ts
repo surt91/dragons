@@ -1,5 +1,6 @@
-/** Texte des Zielschießens aus den Werten der Aufgabe (rein): Wind und Führung des Drachen in Worten. */
+/** Texte des Zielschießens (rein): Wind und Führung des Drachen in Worten, Rückmeldung zu jedem Schuss. */
 import { ZIELSCHIESSEN, type Zielfuehrung, type Zielwind } from '@drachen/kern';
+import { BAHN_REGEL, RINGE, type Schuss, type Stand, ring } from './logik.ts';
 
 /** Wind in Worten: „still“, „leicht von links“ … „stürmisch von rechts“. */
 export function windText(w: Zielwind): string {
@@ -24,3 +25,68 @@ export function fuehrungText(f: Zielfuehrung): { name: string; wert: string }[] 
     { name: 'Reichweite', wert: stufe(anteil(z.reichweite, f.reichweite), ['kurz', 'mittel', 'weit']) },
   ];
 }
+
+/** Wohin der Spieler gegen den Wind halten soll (Wind nach rechts → weiter links). */
+const gegenrichtung = (richtung: Zielwind['richtung']): string => (richtung > 0 ? 'weiter links' : 'weiter rechts');
+
+/** Wo der Einschlag neben dem Ziel lag. */
+function lage(dx: number, dy: number): string {
+  if (Math.abs(dx) >= Math.abs(dy)) return dx > 0 ? 'Zu weit rechts' : 'Zu weit links';
+  return dy > 0 ? 'Zu tief' : 'Zu hoch';
+}
+
+/** Rückmeldung zu einem Schuss: kurzer Ausgang fürs Banner und ein Satz, warum (`null` bei einem sauberen Treffer). */
+export function schussText(st: Stand, s: Schuss): { titel: string; grund: string | null } {
+  const wertung = BAHN_REGEL[st.aufgabe.bahn].wertung;
+  const l = st.lagen[s.ziel]!;
+  const dx = s.x - l.x, dy = s.y - l.y;
+  let titel: string;
+  switch (s.art) {
+    case 'zeit':
+      return { titel: 'Zeit um', grund: 'Schneller schießen.' };
+    case 'daneben':
+      titel = 'Daneben';
+      break;
+    case 'treffer':
+      switch (wertung) {
+        case 'ringe': {
+          const r = ring(s.abstand);
+          titel = r === RINGE ? 'Mitte!' : `Ring ${r}`;
+          break;
+        }
+        case 'krug':
+          titel = s.zersprungen ? 'Zersprungen!' : 'Nur ein Sprung';
+          break;
+        default:
+          titel = wertung satisfies never;
+      }
+      break;
+    default:
+      return s.art satisfies never;
+  }
+  if (s.grund === null) return { titel, grund: null };
+  const grund = s.grund;
+  switch (grund) {
+    case 'wind':
+      return { titel, grund: `Vom Wind verweht – ${gegenrichtung(st.aufgabe.wind.richtung)} halten.` };
+    case 'kurz':
+      return { titel, grund: 'Zu kurz – höher zielen.' };
+    case 'frueh':
+      return { titel, grund: 'Zu früh losgelassen – voll laden.' };
+    case 'wackeln':
+      return { titel, grund: 'Verwackelt – im ruhigen Moment loslassen.' };
+    case 'gezielt':
+      return { titel, grund: `${lage(dx, dy)} gezielt.` };
+    case 'rand':
+      return { titel, grund: 'Nicht mittig – in den Bauch zielen.' };
+    default:
+      return grund satisfies never;
+  }
+}
+
+/** Hinweise beim ruhigen Auftakt (erstes Ziel): was der Spieler jetzt tun kann. */
+export const AUFTAKT = {
+  zielen: 'Kreuz aufs Ziel – halten lädt',
+  laden: 'Loslassen schießt',
+  voll: 'Voll – jetzt loslassen!',
+} as const;

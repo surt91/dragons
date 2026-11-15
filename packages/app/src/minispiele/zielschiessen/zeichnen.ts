@@ -1,17 +1,23 @@
 /**
  * Zeichnet das Zielschießen (Canvas 2D, logische Größe 960 × 540) als Papiertheater: Prospekt mit Himmel und Hügeln,
- * die Bahn als flacher Bogen in die Tiefe, Ziele als ausgeschnittene Papierteile mit Tuschekante und leichtem
- * Schatten, vorn die Brüstung des Stands mit dem Drachen als Papierfigur. Dazu Fadenkreuz, Windwimpel, die Linie der
- * Reichweite, der fliegende Odem und Einschläge. Was je Zielbahn anders aussieht, steht in `kulisse.ts`.
+ * die Bahn als flacher Bogen in die Tiefe, vorn die Brüstung des Stands mit dem Drachen als Papierfigur. Es steht immer
+ * nur das Ziel, das dran ist; es klappt hoch wie ein Papierteil (`aufgestellt` in `logik.ts`).
+ *
+ * Was man sieht, ist, was gewertet wird: Das Fadenkreuz steht am Einschlag (`einschlag`), die Vorschau und der
+ * Feuerball folgen derselben Bahn (`flugpunkt`), ein Treffer brennt einen Fleck ins Ziel, ein Fehlschuss rußt daneben.
+ * Den Ausgang aller Schüsse zeigt das Schussbrett unten rechts. Was je Zielbahn anders aussieht, steht in `kulisse.ts`.
  */
 import type { Zielbahn } from '@drachen/kern';
-import { ZIEL_KULISSE } from './kulisse.ts';
+import { ZIEL_KULISSE, type ZielKulisse } from './kulisse.ts';
 import {
-  BREITE, HOEHE, type Schuss, type Stand, ZIELSCHIESSEN_SPIEL, type ZielLage, type Zustand, boe, bodenY, fadenkreuz, flugzeit, tiefenMassstab,
+  BAHN_REGEL, BREITE, HOEHE, KRUG_BAUCH, KRUG_LADUNG, KRUG_UMRISS, RINGE, type Schuss, type Stand, ZIELSCHIESSEN_SPIEL, type ZielLage, type Zustand,
+  aufgestellt, boe, bodenY, bogenhoehe, einschlag, flugpunkt, flugzeit, handpunkt, ring, tiefenMassstab,
 } from './logik.ts';
+import { AUFTAKT } from './texte.ts';
 
 const TUSCHE = 'rgba(62, 40, 18, 0.9)';
 const SCHATTEN = { farbe: 'rgba(50, 32, 10, 0.28)', weich: 5, dx: 1.5, dy: 2.5 } as const;
+const SCHRIFT = '"Atkinson Hyperlegible Next Variable", sans-serif';
 
 /** Der Drache als Papierfigur: zeichnet sich in seinen Rahmen; `flamme` sagt, wo der Odem ansetzt. */
 export interface Schuetzenfigur {
@@ -23,6 +29,12 @@ export interface Schuetzenfigur {
   readonly mund: readonly [number, number] | null;
 }
 
+/** Banner in der Bildmitte: Ausgang und, falls nötig, ein Satz, warum. */
+export interface Meldung {
+  readonly titel: string;
+  readonly grund: string | null;
+}
+
 export interface ZielBild {
   stand: Stand;
   zustand: Zustand;
@@ -30,8 +42,7 @@ export interface ZielBild {
   zeit: number;
   figur: Schuetzenfigur | null;
   bewegung: boolean;
-  /** Kurzer Text in der Bildmitte (z. B. „Zersprungen!“). */
-  banner: string | null;
+  meldung: Meldung | null;
 }
 
 /** Wo der Rahmen des Drachen steht (logische Pixel): vorn links auf dem Stand. */
@@ -118,41 +129,7 @@ function bahn(ctx: CanvasRenderingContext2D, b: ZielBild): void {
   ctx.setLineDash([]);
 }
 
-/** Linie der Reichweite im Gras: Bis hier trägt der Odem voll geladen. */
-function reichweite(ctx: CanvasRenderingContext2D, b: ZielBild): void {
-  const r = b.stand.aufgabe.fuehrung.reichweite;
-  if (r >= 1.1) return;
-  const z = ZIELSCHIESSEN_SPIEL;
-  const y = bodenY(r), m = tiefenMassstab(r);
-  ctx.strokeStyle = 'rgba(150, 46, 20, 0.75)';
-  ctx.lineWidth = 2;
-  ctx.setLineDash([8, 6]);
-  ctx.beginPath();
-  ctx.moveTo(z.fluchtX - 1.3 * z.seitenweite * m, y);
-  ctx.lineTo(z.fluchtX + 1.3 * z.seitenweite * m, y);
-  ctx.stroke();
-  ctx.setLineDash([]);
-}
-
-/** Beschriftung der Reichweite, vor den Zielen (damit kein Krug sie verdeckt). */
-function reichweiteSchild(ctx: CanvasRenderingContext2D, b: ZielBild): void {
-  const r = b.stand.aufgabe.fuehrung.reichweite;
-  if (r >= 1.1) return;
-  const z = ZIELSCHIESSEN_SPIEL;
-  const y = bodenY(r), m = tiefenMassstab(r);
-  const x = z.fluchtX + 1.3 * z.seitenweite * m;
-  ctx.font = '700 14px "Atkinson Hyperlegible Next Variable", sans-serif';
-  ctx.textAlign = 'left';
-  ctx.textBaseline = 'middle';
-  // heller Grund unter der Schrift (Kontrast auf dem Gras)
-  const w = ctx.measureText('Reichweite').width;
-  ctx.fillStyle = 'rgba(248, 240, 220, 0.9)';
-  ctx.fillRect(x + 4, y - 9, w + 8, 18);
-  ctx.fillStyle = '#7d2c10';
-  ctx.fillText('Reichweite', x + 8, y);
-}
-
-/** Windwimpel an einem Mast hinten links: Richtung und Länge nach Wind und Böe. */
+/** Windwimpel an einem Mast: Richtung und Länge nach Wind und Böe. */
 function wimpel(ctx: CanvasRenderingContext2D, b: ZielBild, entfernung: number, seite: number): void {
   const z = ZIELSCHIESSEN_SPIEL;
   const w = b.stand.aufgabe.wind;
@@ -180,11 +157,27 @@ function wimpel(ctx: CanvasRenderingContext2D, b: ZielBild, entfernung: number, 
   papier(ctx, p, '#c8441c', 1);
 }
 
-/** Ein Ziel mit seinem Ständer; `aktiv` hebt es hervor, getroffene tragen ihre Einschläge. */
-function ziel(ctx: CanvasRenderingContext2D, bahnId: Zielbahn, l: ZielLage, aktiv: boolean, schuss: Schuss | undefined, sicht: boolean): void {
-  const form = ZIEL_KULISSE[bahnId].form;
+/** Umriss des Ziels als Pfad: nach derselben Wertung der Bahn wie `imZiel`. */
+function umriss(bahnId: Zielbahn, l: ZielLage): Path2D {
+  const p = new Path2D();
+  const wertung = BAHN_REGEL[bahnId].wertung;
+  switch (wertung) {
+    case 'ringe':
+      p.arc(l.x, l.y, l.r, 0, Math.PI * 2);
+      break;
+    case 'krug':
+      KRUG_UMRISS.forEach(([x, y], i) => (i === 0 ? p.moveTo(l.x + x * l.r, l.y + y * l.r) : p.lineTo(l.x + x * l.r, l.y + y * l.r)));
+      p.closePath();
+      break;
+    default:
+      wertung satisfies never;
+  }
+  return p;
+}
+
+/** Ständer unter dem Ziel. */
+function staender(ctx: CanvasRenderingContext2D, form: ZielKulisse['form'], l: ZielLage): void {
   const m = l.massstab;
-  // Ständer
   ctx.strokeStyle = '#5a3e22';
   ctx.lineCap = 'round';
   switch (form) {
@@ -228,28 +221,55 @@ function ziel(ctx: CanvasRenderingContext2D, bahnId: Zielbahn, l: ZielLage, akti
       papier(ctx, p, '#8a6238', 1);
       break;
     }
+    default:
+      form satisfies never;
   }
-  // Ziel
+}
+
+/** Brandfleck: ein ausgefranster dunkler Fleck mit glühendem Rand. */
+function brandfleck(ctx: CanvasRenderingContext2D, x: number, y: number, r: number): void {
+  const p = new Path2D();
+  for (let i = 0; i < 12; i++) {
+    const a = (i / 12) * Math.PI * 2, rr = r * (i % 2 ? 0.7 : 1) * (1 + 0.15 * Math.sin(i * 2.7));
+    if (i === 0) p.moveTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr);
+    else p.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr);
+  }
+  p.closePath();
+  ctx.fillStyle = 'rgba(32, 18, 8, 0.88)';
+  ctx.fill(p);
+  ctx.strokeStyle = 'rgba(236, 120, 40, 0.9)';
+  ctx.lineWidth = Math.max(1, r * 0.22);
+  ctx.stroke(p);
+}
+
+/** Das Ziel, das dran ist (oder gerade weg- bzw. hochklappt), mit dem Einschlag seines Schusses. */
+function ziel(ctx: CanvasRenderingContext2D, bahnId: Zielbahn, l: ZielLage, hoehe: number, schuss: Schuss | undefined): void {
+  if (hoehe <= 0.01) return;
+  const form = ZIEL_KULISSE[bahnId].form;
+  ctx.save();
+  // hochklappen: von der Bodenlinie aus gestaucht
+  ctx.translate(0, l.boden);
+  ctx.scale(1, hoehe);
+  ctx.translate(0, -l.boden);
+  staender(ctx, form, l);
   const zersprungen = schuss?.zersprungen === true;
+  const pfad = umriss(bahnId, l);
   switch (form) {
     case 'scheibe':
     case 'mast': {
-      const ringe = [['#f4ecd8', 1], ['#2b2a28', 0.78], ['#f4ecd8', 0.6], ['#2b2a28', 0.42], ['#b0283c', 0.22]] as const;
-      ringe.forEach(([farbe, a], i) => {
+      papier(ctx, pfad, '#f4ecd8', 1.2);
+      // gleich breite Ringe wie in der Wertung (`ring`): außen hell, innen die rote Mitte
+      for (let k = 1; k < RINGE; k++) {
         const p = new Path2D();
-        p.arc(l.x, l.y, l.r * a, 0, Math.PI * 2);
-        if (i === 0) papier(ctx, p, farbe, 1.2);
-        else {
-          ctx.fillStyle = farbe;
-          ctx.fill(p);
-        }
-      });
+        p.arc(l.x, l.y, l.r * (1 - k / RINGE), 0, Math.PI * 2);
+        ctx.fillStyle = k === RINGE - 1 ? '#b0283c' : k % 2 ? '#2b2a28' : '#f4ecd8';
+        ctx.fill(p);
+      }
       break;
     }
     case 'krug': {
       if (zersprungen) {
-        // Scherben am Boden und ein Wölkchen
-        ctx.fillStyle = '#b06a3a';
+        // Scherben auf dem Brett
         for (let i = 0; i < 6; i++) {
           const a = (i / 6) * Math.PI * 2;
           const p = new Path2D();
@@ -272,36 +292,24 @@ function ziel(ctx: CanvasRenderingContext2D, bahnId: Zielbahn, l: ZielLage, akti
       ctx.strokeStyle = '#a8602e';
       ctx.lineWidth = Math.max(1, l.r * 0.1);
       ctx.stroke();
-      const p = new Path2D();
-      // bauchiger Krug: schmaler Hals mit Rand, breiter Bauch, schmaler Fuß
-      p.moveTo(l.x - l.r * 0.3, l.y - l.r * 0.9);
-      p.lineTo(l.x + l.r * 0.3, l.y - l.r * 0.9);
-      p.bezierCurveTo(l.x + l.r * 0.26, l.y - l.r * 0.65, l.x + l.r * 0.82, l.y - l.r * 0.45, l.x + l.r * 0.8, l.y + l.r * 0.15);
-      p.bezierCurveTo(l.x + l.r * 0.78, l.y + l.r * 0.6, l.x + l.r * 0.45, l.y + l.r * 0.82, l.x + l.r * 0.38, l.y + l.r * 0.9);
-      p.lineTo(l.x - l.r * 0.38, l.y + l.r * 0.9);
-      p.bezierCurveTo(l.x - l.r * 0.45, l.y + l.r * 0.82, l.x - l.r * 0.78, l.y + l.r * 0.6, l.x - l.r * 0.8, l.y + l.r * 0.15);
-      p.bezierCurveTo(l.x - l.r * 0.82, l.y - l.r * 0.45, l.x - l.r * 0.26, l.y - l.r * 0.65, l.x - l.r * 0.3, l.y - l.r * 0.9);
-      p.closePath();
-      papier(ctx, p, '#c47a44', 1.2);
-      // Rand des Halses
+      papier(ctx, pfad, '#c47a44', 1.2);
       const rand = new Path2D();
       rand.ellipse(l.x, l.y - l.r * 0.9, l.r * 0.36, l.r * 0.09, 0, 0, Math.PI * 2);
       papier(ctx, rand, '#a8602e', 1);
-      // Glanz auf dem Ton
       ctx.strokeStyle = 'rgba(255, 236, 200, 0.55)';
       ctx.lineWidth = Math.max(1, l.r * 0.08);
       ctx.beginPath();
       ctx.arc(l.x - l.r * 0.1, l.y + l.r * 0.1, l.r * 0.55, Math.PI * 1.05, Math.PI * 1.35);
       ctx.stroke();
-      // Bauch angedeutet (dorthin muss der Odem)
-      ctx.strokeStyle = 'rgba(90, 40, 16, 0.55)';
-      ctx.lineWidth = 1.2;
+      // Bauch: dorthin muss der Odem, damit der Krug zerspringt
+      ctx.strokeStyle = 'rgba(90, 40, 16, 0.6)';
+      ctx.lineWidth = 1.4;
       ctx.setLineDash([3, 3]);
       ctx.beginPath();
-      ctx.arc(l.x, l.y, l.r * 0.4, 0, Math.PI * 2);
+      ctx.arc(l.x, l.y, l.r * KRUG_BAUCH, 0, Math.PI * 2);
       ctx.stroke();
       ctx.setLineDash([]);
-      if (schuss && schuss.art === 'treffer') {
+      if (schuss?.art === 'treffer') {
         // Sprung im Ton
         ctx.strokeStyle = TUSCHE;
         ctx.lineWidth = 1.6;
@@ -315,33 +323,30 @@ function ziel(ctx: CanvasRenderingContext2D, bahnId: Zielbahn, l: ZielLage, akti
       }
       break;
     }
+    default:
+      form satisfies never;
   }
-  // Einschlag: Brandfleck
-  if (sicht && schuss && schuss.art === 'treffer' && !zersprungen) {
-    ctx.fillStyle = 'rgba(40, 24, 10, 0.75)';
-    ctx.beginPath();
-    ctx.arc(schuss.x, schuss.y, Math.max(2, l.r * 0.11), 0, Math.PI * 2);
-    ctx.fill();
-  }
-  if (aktiv) {
-    // Markierung des aktiven Ziels: ein kleiner Papierpfeil darüber
-    const y = l.y - l.r - (form === 'mast' ? 26 : 10) * m - 10;
-    const p = new Path2D();
-    p.moveTo(l.x, y);
-    p.lineTo(l.x - 8, y - 12);
-    p.lineTo(l.x + 8, y - 12);
-    p.closePath();
-    papier(ctx, p, '#e0a030', 1);
-  }
+  if (schuss?.art === 'treffer' && !zersprungen) brandfleck(ctx, schuss.x, schuss.y, Math.max(3.5, l.r * 0.13));
+  ctx.restore();
 }
 
-/** Fehlschuss: Rußfleck, wo der Odem verpuffte. */
-function fehlschuss(ctx: CanvasRenderingContext2D, s: Schuss): void {
-  if (s.art !== 'daneben') return;
-  ctx.fillStyle = 'rgba(60, 50, 40, 0.35)';
+/** Fehlschuss: grauer Rußfleck, wo der Odem neben dem Ziel verpuffte (nie orange, damit er nicht nach Treffer aussieht). */
+function russ(ctx: CanvasRenderingContext2D, s: Schuss, l: ZielLage): void {
+  const x = Math.max(6, Math.min(BREITE - 6, s.x)), y = Math.max(6, Math.min(HOEHE - 6, s.y));
+  const r = Math.max(5, l.r * 0.22);
+  ctx.fillStyle = 'rgba(70, 64, 58, 0.55)';
   ctx.beginPath();
-  ctx.ellipse(s.x, s.y, 7, 4, 0, 0, Math.PI * 2);
+  ctx.ellipse(x, y, r * 1.3, r, 0, 0, Math.PI * 2);
   ctx.fill();
+  ctx.strokeStyle = 'rgba(40, 32, 26, 0.9)';
+  ctx.lineWidth = 2;
+  const k = r * 0.55;
+  ctx.beginPath();
+  ctx.moveTo(x - k, y - k);
+  ctx.lineTo(x + k, y + k);
+  ctx.moveTo(x + k, y - k);
+  ctx.lineTo(x - k, y + k);
+  ctx.stroke();
 }
 
 /** Brüstung des Stands vorn (das vorderste Papierteil). */
@@ -362,26 +367,24 @@ function bruestung(ctx: CanvasRenderingContext2D): void {
   papier(ctx, pfosten, '#7d5a34', 1.2);
 }
 
-/** Der Odem im Flug: ein Feuerball auf einem flachen Bogen vom Maul zum Einschlag, mit der Tiefe kleiner. */
+/** Der Odem im Flug: ein Feuerball auf der Flugbahn (`flugpunkt`) vom Maul zum Einschlag, mit der Tiefe kleiner. */
 function odem(ctx: CanvasRenderingContext2D, b: ZielBild, start: readonly [number, number]): void {
   const z = b.zustand;
   if (z.phase !== 'flug') return;
   const s = z.schuesse.at(-1);
   if (!s) return;
   const u = Math.min(1, (z.t - z.phaseSeit) / flugzeit(b.stand, s.ziel));
-  const e = b.stand.aufgabe.ziele[s.ziel]!.entfernung;
-  const hoehe = 60 + 90 * e;
-  const x = start[0] + (s.x - start[0]) * u;
-  const y = start[1] + (s.y - start[1]) * u - hoehe * 4 * u * (1 - u);
+  const h = bogenhoehe(b.stand, s.ziel);
+  const punkt = (v: number) => flugpunkt(start, [s.abX, s.abY], [s.x, s.y], h, v);
   const r = (16 - 10 * u) * (0.6 + 0.4 * s.ladung);
   for (let i = 4; i >= 1; i--) {
-    const v = Math.max(0, u - i * 0.035);
-    const tx = start[0] + (s.x - start[0]) * v, ty = start[1] + (s.y - start[1]) * v - hoehe * 4 * v * (1 - v);
+    const [tx, ty] = punkt(Math.max(0, u - i * 0.035));
     ctx.fillStyle = `rgba(236, 138, 42, ${0.18 * (5 - i)})`;
     ctx.beginPath();
     ctx.arc(tx, ty, r * (1 - i * 0.15), 0, Math.PI * 2);
     ctx.fill();
   }
+  const [x, y] = punkt(u);
   const kugel = new Path2D();
   kugel.arc(x, y, r, 0, Math.PI * 2);
   papier(ctx, kugel, '#ec8a2a', 1);
@@ -391,40 +394,78 @@ function odem(ctx: CanvasRenderingContext2D, b: ZielBild, start: readonly [numbe
   ctx.fill();
 }
 
-/** Aufflammen am Einschlag kurz nach dem Treffer. */
-function aufflammen(ctx: CanvasRenderingContext2D, b: ZielBild): void {
+/**
+ * Vorschau beim Zielen: dünne Punktlinie der Flugbahn bis zum Fadenkreuz, bei der Ladung und dem Wind von jetzt. Beim
+ * ersten Ziel ganz, danach nur das letzte Stück: Sie erklärt, warum das Kreuz neben der Hand steht; zielen muss man
+ * mit dem Kreuz.
+ */
+function vorschau(ctx: CanvasRenderingContext2D, b: ZielBild, start: readonly [number, number]): void {
+  const z = b.zustand;
+  if (z.phase !== 'zielen' && z.phase !== 'laden') return;
+  const hand = handpunkt(b.stand, z), ende = einschlag(b.stand, z);
+  const h = bogenhoehe(b.stand, z.ziel);
+  ctx.fillStyle = 'rgba(255, 248, 230, 0.9)';
+  for (let k = z.ziel === 0 ? 3 : 21; k < 30; k++) {
+    const [x, y] = flugpunkt(start, hand, ende, h, k / 30);
+    ctx.beginPath();
+    ctx.arc(x, y, 1.6 + (k / 30) * 0.8, 0, Math.PI * 2);
+    ctx.fill();
+  }
+}
+
+/** Kurz nach dem Einschlag: Treffer flammen im Ziel auf (nicht darüber hinaus), Fehlschüsse qualmen grau. */
+function einschlagWolke(ctx: CanvasRenderingContext2D, b: ZielBild): void {
   const z = b.zustand;
   if (z.phase !== 'treffer') return;
   const s = z.schuesse.at(-1);
   if (!s || s.art === 'zeit') return;
-  const u = Math.min(1, (z.t - z.phaseSeit) / 0.6);
+  const u = Math.min(1, (z.t - z.phaseSeit) / 0.7);
   if (u >= 1) return;
-  const r = (10 + 30 * u) * (s.zersprungen ? 1.6 : 1) * tiefenMassstab(b.stand.aufgabe.ziele[s.ziel]!.entfernung) * 1.6;
-  ctx.fillStyle = `rgba(236, 120, 40, ${0.75 * (1 - u)})`;
-  ctx.beginPath();
-  for (let i = 0; i < 10; i++) {
-    const a = (i / 10) * Math.PI * 2, rr = i % 2 ? r * 0.55 : r;
-    ctx.lineTo(s.x + Math.cos(a) * rr, s.y + Math.sin(a) * rr);
+  const l = b.stand.lagen[s.ziel]!;
+  ctx.save();
+  if (s.art === 'treffer') {
+    if (!s.zersprungen) {
+      ctx.clip(umriss(b.stand.aufgabe.bahn, l));
+    }
+    const r = (0.25 + 0.7 * u) * l.r * (s.zersprungen ? 1.5 : 1);
+    ctx.fillStyle = `rgba(236, 120, 40, ${0.8 * (1 - u)})`;
+    ctx.beginPath();
+    for (let i = 0; i < 10; i++) {
+      const a = (i / 10) * Math.PI * 2, rr = i % 2 ? r * 0.55 : r;
+      ctx.lineTo(s.x + Math.cos(a) * rr, s.y + Math.sin(a) * rr);
+    }
+    ctx.closePath();
+    ctx.fill();
+  } else {
+    const r = (0.2 + 0.5 * u) * Math.max(14, l.r);
+    ctx.fillStyle = `rgba(110, 104, 96, ${0.6 * (1 - u)})`;
+    for (const [dx, dy] of [[0, 0], [0.6, -0.5], [-0.5, -0.7]] as const) {
+      ctx.beginPath();
+      ctx.arc(s.x + dx * r, s.y + dy * r - u * 14, r * 0.6, 0, Math.PI * 2);
+      ctx.fill();
+    }
   }
-  ctx.closePath();
-  ctx.fill();
+  ctx.restore();
 }
 
-/** Fadenkreuz mit Ladungsring; beim Schwenk blass, voll geladen glutrot. */
+/**
+ * Fadenkreuz am Einschlag, mit der Ladung als Ring: Er füllt sich beim Laden; voll glüht er rot, und eine dunkle
+ * Lunte zeigt, wie lange die Ladung noch hält. Bei Krügen markiert ein Strich, ab wann ein Krug zerspringen kann.
+ */
 function kreuz(ctx: CanvasRenderingContext2D, b: ZielBild): void {
   const z = b.zustand;
   if (z.phase === 'fertig' || z.phase === 'flug' || z.phase === 'treffer') return;
-  const [x, y] = fadenkreuz(b.stand, z);
+  const [x, y] = einschlag(b.stand, z);
   const voll = z.phase === 'laden' && z.vollSeit !== null;
   const farbe = z.phase === 'schwenk' ? 'rgba(40, 28, 16, 0.45)' : voll ? '#a8201c' : '#2a1c10';
   ctx.save();
   // heller Hof, damit das Kreuz auf jedem Grund lesbar bleibt
-  ctx.strokeStyle = 'rgba(255, 248, 230, 0.85)';
-  ctx.lineWidth = 5;
+  ctx.strokeStyle = 'rgba(255, 248, 230, 0.7)';
+  ctx.lineWidth = 4;
   ctx.beginPath();
-  ctx.arc(x, y, 15, 0, Math.PI * 2);
-  ctx.moveTo(x - 24, y); ctx.lineTo(x - 7, y); ctx.moveTo(x + 7, y); ctx.lineTo(x + 24, y);
-  ctx.moveTo(x, y - 24); ctx.lineTo(x, y - 7); ctx.moveTo(x, y + 7); ctx.lineTo(x, y + 24);
+  ctx.arc(x, y, 12, 0, Math.PI * 2);
+  ctx.moveTo(x - 22, y); ctx.lineTo(x - 6, y); ctx.moveTo(x + 6, y); ctx.lineTo(x + 22, y);
+  ctx.moveTo(x, y - 22); ctx.lineTo(x, y - 6); ctx.moveTo(x, y + 6); ctx.lineTo(x, y + 22);
   ctx.stroke();
   ctx.strokeStyle = farbe;
   ctx.lineWidth = 2;
@@ -433,26 +474,129 @@ function kreuz(ctx: CanvasRenderingContext2D, b: ZielBild): void {
   ctx.beginPath();
   ctx.arc(x, y, 1.8, 0, Math.PI * 2);
   ctx.fill();
-  if (z.phase === 'laden') {
-    ctx.strokeStyle = voll ? '#c8441c' : '#ec8a2a';
-    ctx.lineWidth = 4;
+  if (z.phase === 'zielen' || z.phase === 'laden') {
+    const R = 32, oben = -Math.PI / 2;
+    // Spur des Ladungsrings: dünn und durchscheinend, damit das Ziel darunter sichtbar bleibt
+    ctx.strokeStyle = 'rgba(255, 248, 230, 0.55)';
+    ctx.lineWidth = 7;
     ctx.beginPath();
-    ctx.arc(x, y, 20, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * z.ladung);
+    ctx.arc(x, y, R, 0, Math.PI * 2);
     ctx.stroke();
+    ctx.strokeStyle = 'rgba(62, 40, 18, 0.25)';
+    ctx.lineWidth = 4;
+    ctx.stroke();
+    if (z.phase === 'laden') {
+      ctx.strokeStyle = voll ? 'rgba(200, 36, 28, 0.9)' : 'rgba(236, 138, 42, 0.9)';
+      ctx.lineWidth = 5;
+      ctx.beginPath();
+      ctx.arc(x, y, R, oben, oben + Math.PI * 2 * z.ladung);
+      ctx.stroke();
+      if (voll) {
+        // Lunte: Rest der Haltezeit, schrumpft gegen den Uhrzeigersinn
+        const rest = Math.max(0, 1 - (z.t - z.vollSeit!) / Math.max(0.05, b.stand.aufgabe.fuehrung.haltezeit));
+        ctx.strokeStyle = '#2a1c10';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(x, y, R + 6, oben, oben + Math.PI * 2 * rest);
+        ctx.stroke();
+      }
+    }
+    if (BAHN_REGEL[b.stand.aufgabe.bahn].wertung === 'krug') {
+      const a = oben + Math.PI * 2 * KRUG_LADUNG;
+      ctx.strokeStyle = '#2a1c10';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(x + Math.cos(a) * (R - 5), y + Math.sin(a) * (R - 5));
+      ctx.lineTo(x + Math.cos(a) * (R + 5), y + Math.sin(a) * (R + 5));
+      ctx.stroke();
+    }
   }
   ctx.restore();
 }
 
-function banner(ctx: CanvasRenderingContext2D, text: string): void {
-  ctx.font = '700 30px "Fraunces Variable", serif';
+/** Hinweis beim ruhigen Auftakt (erstes Ziel), als Zettel neben dem Fadenkreuz. */
+function auftakt(ctx: CanvasRenderingContext2D, b: ZielBild): void {
+  const z = b.zustand;
+  if (z.ziel !== 0 || (z.phase !== 'zielen' && z.phase !== 'laden')) return;
+  const text = z.phase === 'zielen' ? AUFTAKT.zielen : z.vollSeit !== null ? AUFTAKT.voll : AUFTAKT.laden;
+  const [x, y] = einschlag(b.stand, z);
+  ctx.font = `700 16px ${SCHRIFT}`;
+  const w = ctx.measureText(text).width + 20;
+  // unter dem Kreuz (dort steht kein Ziel: das Kreuz liegt beim Zielen auf ihm), über dem Kreuz, wenn unten kein Platz ist
+  const px = Math.max(8, Math.min(BREITE - 8 - w, x - w / 2));
+  const py = y + 44 + 30 > HOEHE - 8 ? y - 44 - 30 : y + 44;
+  const p = new Path2D();
+  p.rect(px, py, w, 30);
+  papier(ctx, p, '#f8f0da', 1.2);
+  ctx.fillStyle = '#4a2410';
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(text, px + 10, py + 15);
+}
+
+/** Schussbrett unten rechts: je Ziel ein Plättchen – offen, dran, getroffen (mit Ring), Sprung, daneben. */
+function schussbrett(ctx: CanvasRenderingContext2D, b: ZielBild): void {
+  const s = b.stand, z = b.zustand;
+  const n = s.aufgabe.ziele.length;
+  const abstand = 34, r = 13;
+  const breite = n * abstand + 12;
+  const x0 = BREITE - breite - 10, y = HOEHE - 26;
+  const brett = new Path2D();
+  brett.rect(x0, y - 20, breite, 40);
+  papier(ctx, brett, '#9a7246', 1.2);
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  const w = ctx.measureText(text).width + 44;
+  ctx.font = `800 14px ${SCHRIFT}`;
+  for (let i = 0; i < n; i++) {
+    const x = x0 + 6 + abstand / 2 + i * abstand;
+    const schuss = z.schuesse.find((x) => x.ziel === i);
+    const imFlug = z.phase === 'flug' && schuss === z.schuesse.at(-1);
+    const p = new Path2D();
+    p.arc(x, y, r, 0, Math.PI * 2);
+    if (!schuss || imFlug) {
+      const dran = i === z.ziel && z.phase !== 'fertig';
+      ctx.fillStyle = dran ? '#f4ead0' : 'rgba(244, 234, 208, 0.45)';
+      ctx.fill(p);
+      ctx.strokeStyle = dran ? '#e0a030' : TUSCHE;
+      ctx.lineWidth = dran ? 3 : 1;
+      ctx.stroke(p);
+      continue;
+    }
+    if (schuss.art === 'treffer') {
+      papier(ctx, p, schuss.grund === null ? '#b0283c' : '#d08a4a', 1);
+      ctx.fillStyle = '#fff8e8';
+      const zeichen = BAHN_REGEL[s.aufgabe.bahn].wertung === 'krug' ? (schuss.zersprungen ? '✓' : '½') : String(ring(schuss.abstand));
+      ctx.fillText(zeichen, x, y + 1);
+    } else {
+      papier(ctx, p, '#8a847a', 1);
+      ctx.strokeStyle = '#fff8e8';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(x - 5, y - 5); ctx.lineTo(x + 5, y + 5); ctx.moveTo(x + 5, y - 5); ctx.lineTo(x - 5, y + 5);
+      ctx.stroke();
+    }
+  }
+}
+
+function banner(ctx: CanvasRenderingContext2D, m: Meldung): void {
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.font = '700 30px "Fraunces Variable", serif';
+  const wTitel = ctx.measureText(m.titel).width;
+  ctx.font = `600 18px ${SCHRIFT}`;
+  const wGrund = m.grund ? ctx.measureText(m.grund).width : 0;
+  const w = Math.max(wTitel, wGrund) + 44, h = m.grund ? 80 : 50;
+  const mitte = BREITE / 2 + 60;
   const p = new Path2D();
-  p.rect(BREITE / 2 + 60 - w / 2, 64, w, 50);
+  p.rect(mitte - w / 2, 60, w, h);
   papier(ctx, p, '#f4ead0', 1.4);
   ctx.fillStyle = '#4a2410';
-  ctx.fillText(text, BREITE / 2 + 60, 90);
+  ctx.font = '700 30px "Fraunces Variable", serif';
+  ctx.fillText(m.titel, mitte, 86);
+  if (m.grund) {
+    ctx.font = `600 18px ${SCHRIFT}`;
+    ctx.fillText(m.grund, mitte, 120);
+  }
 }
 
 /** Startpunkt des Odems (logische Pixel): am Maul der Figur, sonst rechts oben am Rahmen. */
@@ -487,21 +631,19 @@ export function zeichneZielschiessen(ctx: CanvasRenderingContext2D, skala: numbe
   ctx.setTransform(skala, 0, 0, skala, 0, 0);
   prospekt(ctx, b);
   bahn(ctx, b);
-  reichweite(ctx, b);
   wimpel(ctx, b, 0.95, -1.05);
   wimpel(ctx, b, 0.35, 1.15);
   const s = b.stand;
   const z = b.zustand;
-  // von hinten nach vorn
-  const reihenfolge = s.lagen.map((l, i) => ({ l, i })).sort((a, c) => a.l.boden - c.l.boden);
-  for (const { l, i } of reihenfolge) {
+  const start = odemStart(b.figur);
+  for (const { ziel: i, hoehe } of aufgestellt(s, z)) {
     const schuss = z.schuesse.find((x) => x.ziel === i);
-    const sicht = !(z.phase === 'flug' && schuss === z.schuesse.at(-1));
-    ziel(ctx, s.aufgabe.bahn, l, i === z.ziel && z.phase !== 'fertig', sicht ? schuss : undefined, sicht);
+    const imFlug = z.phase === 'flug' && schuss === z.schuesse.at(-1);
+    ziel(ctx, s.aufgabe.bahn, s.lagen[i]!, hoehe, imFlug ? undefined : schuss);
+    if (schuss && schuss.art === 'daneben' && !imFlug && hoehe >= 1) russ(ctx, schuss, s.lagen[i]!);
   }
-  for (const x of z.schuesse) if (!(z.phase === 'flug' && x === z.schuesse.at(-1))) fehlschuss(ctx, x);
-  reichweiteSchild(ctx, b);
   bruestung(ctx);
+  schussbrett(ctx, b);
   if (b.figur) {
     const r = FIGUR_RAHMEN;
     ctx.save();
@@ -510,9 +652,11 @@ export function zeichneZielschiessen(ctx: CanvasRenderingContext2D, skala: numbe
     b.figur.zeichne(ctx, z, b.zeit);
     ctx.restore();
   }
-  odem(ctx, b, odemStart(b.figur));
-  aufflammen(ctx, b);
+  vorschau(ctx, b, start);
+  odem(ctx, b, start);
+  einschlagWolke(ctx, b);
   wimpelkette(ctx);
   kreuz(ctx, b);
-  if (b.banner) banner(ctx, b.banner);
+  auftakt(ctx, b);
+  if (b.meldung) banner(ctx, b.meldung);
 }

@@ -11,13 +11,12 @@
   import { Spielschleife, canvasAnpassen } from '../spielschleife.ts';
   import type { MinispielErgebnis, Testmodus } from '../typen.ts';
   import {
-    BREITE, HOEHE, type Eingabe, type Referenz, type Schuetze, type Stand, ZIELSCHIESSEN_SPIEL, type Zustand, erzeugeSchuetze, punkte,
-    restzeit, schritt, startZustand, werteAus, BAHN_REGEL,
+    BREITE, HOEHE, type Eingabe, type Referenz, type Schuetze, type Stand, ZIELSCHIESSEN_SPIEL, type Zustand, erzeugeSchuetze, restzeit,
+    schritt, startZustand, werteAus, zeitFuer,
   } from './logik.ts';
   import { ZIEL_KULISSE } from './kulisse.ts';
-  import { type Schuetzenfigur, zeichneZielschiessen } from './zeichnen.ts';
-  import { windText } from './texte.ts';
-  import { formatEins } from '../../lib/texte.ts';
+  import { type Meldung, type Schuetzenfigur, zeichneZielschiessen } from './zeichnen.ts';
+  import { schussText, windText } from './texte.ts';
 
   interface Props {
     stand: Stand;
@@ -31,7 +30,6 @@
 
   let { stand, referenz, figur, seed, testmodus, haltBei, onfertig }: Props = $props();
   const k = $derived(ZIEL_KULISSE[stand.aufgabe.bahn]);
-  const zeitJeZiel = $derived(BAHN_REGEL[stand.aufgabe.bahn].zeitJeZiel);
 
   const COUNTDOWN = 1.5;
 
@@ -39,7 +37,7 @@
   let wurzel = $state<HTMLDivElement | null>(null);
   let pausiert = $state(false);
   let ansage = $state('');
-  let anzeige = $state({ ziel: 1, punkte: 0, treffer: 0, ladung: 0, voll: false, rest: 1, phase: 'schwenk' as Zustand['phase'] });
+  let anzeige = $state({ rest: 1, phase: 'schwenk' as Zustand['phase'] });
 
   let z: Zustand = untrack(() => startZustand(stand));
   const schuetze: Schuetze | null = untrack(() => (testmodus ? erzeugeSchuetze(testmodus, stand, seed) : null));
@@ -47,7 +45,7 @@
   let knopfLaden = false;
   let zeigerLaden = false;
   let zeiger: [number, number] | null = null;
-  let banner: { text: string; bis: number } | null = null;
+  let banner: { meldung: Meldung; bis: number } | null = null;
   let fertigSeit: number | null = null;
   let gemeldet = false;
   let schleife: Spielschleife;
@@ -64,24 +62,19 @@
   /** Ansage und Banner nach einem Ereignis (neuer Schuss, Verpuffen). */
   function melden(vorher: Zustand, spielzeit: number): void {
     if (z.verpufft > vorher.verpufft) {
-      banner = { text: 'Verpufft!', bis: spielzeit + 1.2 };
+      banner = { meldung: { titel: 'Verpufft!', grund: 'Loslassen, neu laden – früher schießen.' }, bis: spielzeit + 1.6 };
       ansage = 'Die Ladung ist verpufft. Loslassen und neu laden.';
     }
-    if (z.phase === 'treffer' && vorher.phase === 'flug') {
-      const s = z.schuesse.at(-1)!;
-      const text = s.zersprungen ? 'Zersprungen!' : s.art === 'treffer' ? (BAHN_REGEL[stand.aufgabe.bahn].wertung === 'krug' ? 'Nur ein Sprung' : `Treffer – ${ring(s.abstand)}`) : 'Daneben';
-      banner = { text, bis: spielzeit + ZIELSCHIESSEN_SPIEL.trefferZeit };
-      ansage = `${k.ziel} ${s.ziel + 1}: ${text}.`;
-    }
-    if (z.schuesse.length > vorher.schuesse.length && z.schuesse.at(-1)!.art === 'zeit') {
-      banner = { text: 'Zeit um', bis: spielzeit + 1.2 };
-      ansage = `${k.ziel} ${z.schuesse.at(-1)!.ziel + 1}: Die Zeit ist um.`;
+    const neu = z.schuesse.length > vorher.schuesse.length ? z.schuesse.at(-1)! : null;
+    // Ausgang erst beim Einschlag zeigen (der Feuerball fliegt noch), „Zeit um“ sofort
+    const ausgang = z.phase === 'treffer' && vorher.phase === 'flug' ? z.schuesse.at(-1)! : neu?.art === 'zeit' ? neu : null;
+    if (ausgang) {
+      const m = schussText(stand, ausgang);
+      banner = { meldung: m, bis: spielzeit + ZIELSCHIESSEN_SPIEL.trefferZeit };
+      ansage = `${k.ziel} ${ausgang.ziel + 1}: ${m.titel.replace(/[.!]$/, '')}.${m.grund ? ` ${m.grund}` : ''}`;
     }
     if (z.phase === 'zielen' && vorher.phase === 'schwenk') ansage = `${k.ziel} ${z.ziel + 1} von ${stand.aufgabe.ziele.length}.`;
   }
-
-  /** Ring der Scheibe aus dem Abstand zur Mitte: 10 innen bis 1 außen. */
-  const ring = (abstand: number): string => `Ring ${Math.max(1, Math.min(10, 10 - Math.floor(abstand * 10)))}`;
 
   function bild(spielzeit: number): void {
     const zeit = spielzeit - COUNTDOWN;
@@ -94,16 +87,11 @@
     }
     if (z.phase === 'fertig' && fertigSeit === null) {
       fertigSeit = spielzeit;
-      banner = { text: 'Geschafft!', bis: Infinity };
+      banner = { meldung: { titel: 'Geschafft!', grund: null }, bis: Infinity };
       ansage = 'Alle Schüsse abgegeben.';
     }
     anzeige = {
-      ziel: Math.min(stand.aufgabe.ziele.length, z.ziel + 1),
-      punkte: punkte(z),
-      treffer: z.schuesse.filter((x) => x.art === 'treffer').length,
-      ladung: z.ladung,
-      voll: z.vollSeit !== null,
-      rest: z.phase === 'fertig' ? 0 : restzeit(stand, z) / zeitJeZiel,
+      rest: z.phase === 'fertig' ? 0 : restzeit(stand, z) / zeitFuer(stand, Math.min(z.ziel, stand.lagen.length - 1)),
       phase: z.phase,
     };
     if (banner && spielzeit > banner.bis) banner = null;
@@ -111,7 +99,7 @@
       const ctx = canvas.getContext('2d');
       if (ctx) {
         zeichneZielschiessen(ctx, canvasAnpassen(canvas, BREITE), {
-          stand, zustand: z, zeit, figur, bewegung: !bewegungReduziert(), banner: zeit < 0 ? 'Bereit …' : (banner?.text ?? null),
+          stand, zustand: z, zeit, figur, bewegung: !bewegungReduziert(), meldung: zeit < 0 ? { titel: 'Bereit …', grund: null } : (banner?.meldung ?? null),
         });
       }
     }
@@ -154,10 +142,12 @@
     e.preventDefault();
   }
 
-  /** Zeigerposition → logische Pixel. */
+  /** Zeigerposition → logische Pixel (ohne den Rand der Leinwand, wie beim Zeichnen). */
   function weltPunkt(e: PointerEvent): [number, number] {
-    const r = (e.currentTarget as HTMLElement).getBoundingClientRect();
-    return [((e.clientX - r.left) / r.width) * BREITE, ((e.clientY - r.top) / r.height) * HOEHE];
+    const c = e.currentTarget as HTMLElement;
+    const r = c.getBoundingClientRect();
+    const x = e.clientX - r.left - c.clientLeft, y = e.clientY - r.top - c.clientTop;
+    return [(x / c.clientWidth) * BREITE, (y / c.clientHeight) * HOEHE];
   }
 
   function loesen(): void {
@@ -201,20 +191,10 @@
     if (!wurzel?.contains(e.relatedTarget as Node | null)) loesen();
   }}
 >
-  <div class="anzeigen">
-    <div class="ladung">
-      <span class="anzeigename"><Piktogramm name="blitz" /> Ladung</span>
-      <span class="ladebalken" class:voll={anzeige.voll}><span class="fuellung" style:width={breite(anzeige.ladung)}></span></span>
-    </div>
-    <div class="werte ziffern">
-      <span class="abzeichen"><Piktogramm name="zielscheibe" /> {k.ziel} {anzeige.ziel} von {stand.aufgabe.ziele.length}</span>
-      <span class="abzeichen moos"><Piktogramm name="haken" /> {anzeige.treffer} Treffer · {formatEins(anzeige.punkte)} Punkte</span>
-      <span class="abzeichen"><Piktogramm name="wind" /> {windText(stand.aufgabe.wind)}</span>
-    </div>
-  </div>
   <div class="zeit">
     <Piktogramm name="uhr" titel="Zeit für dieses Ziel" />
     <span class="sand" class:knapp={anzeige.rest < 0.25}><span style:width={breite(anzeige.rest)}></span></span>
+    <span class="abzeichen"><Piktogramm name="wind" /> {windText(stand.aufgabe.wind)}</span>
     <button class="knopf leise klein" type="button" onclick={pauseUmschalten} aria-pressed={pausiert}>
       <Piktogramm name={pausiert ? 'start' : 'pause'} />
       {pausiert ? 'Weiter' : 'Pause'}
@@ -282,47 +262,6 @@
     outline: 3px solid var(--fokus);
     outline-offset: 3px;
   }
-  .anzeigen {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--a3);
-    align-items: center;
-    justify-content: space-between;
-  }
-  .ladung {
-    display: flex;
-    align-items: center;
-    gap: var(--a2);
-    flex: 1 1 14rem;
-    font-weight: 650;
-  }
-  .anzeigename {
-    display: inline-flex;
-    gap: 0.3em;
-    align-items: center;
-  }
-  .ladebalken {
-    position: relative;
-    flex: 1;
-    height: 1rem;
-    border-radius: 999px;
-    border: 1px solid rgb(90 62 30 / 0.5);
-    background: rgb(255 255 255 / 0.6);
-    overflow: hidden;
-  }
-  .ladebalken.voll {
-    border: 2px solid var(--glut-tief);
-  }
-  .fuellung {
-    position: absolute;
-    inset: 0 auto 0 0;
-    background: linear-gradient(90deg, var(--gold), var(--glut));
-  }
-  .werte {
-    display: flex;
-    gap: var(--a2);
-    flex-wrap: wrap;
-  }
   .zeit {
     display: flex;
     align-items: center;
@@ -355,7 +294,8 @@
     border: 2px solid rgb(90 62 30 / 0.45);
     background: #ecdfc4;
     touch-action: none;
-    cursor: var(--zeiger-ziel);
+    /* Das Fadenkreuz zeigt den Einschlag; ein zweiter Zeiger daneben verwirrt nur. */
+    cursor: var(--zeiger-verborgen);
   }
   .pause {
     position: absolute;

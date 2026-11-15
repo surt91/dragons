@@ -114,7 +114,7 @@ export const KATALOG = {
   assistenzmodus: e('festtage', 'Assistenzmodus', 'Du spielst kein Minispiel. Dein selbst geführter Start zählt wie eine mittlere Leistung, und die Bindung wächst trotzdem.'),
   ringvorfuehrung: e('festtage', 'Ringvorführung', 'Drücke im Takt, wenn ein Pfotenabdruck die Marke erreicht; ein unruhiger Drache läuft ungleichmäßiger. Viermal wählst du, was du zeigst. Gut ist, was dein Drache kann und worauf der Richter achtet.'),
   flugrennen: e('festtage', 'Flugrennen', 'Fliege durch alle Tore; ein verpasstes Tor kostet Strafzeit. Sprinten kostet Ausdauer, Thermik füllt sie auf. Im Windschatten des Schrittmachers sprintest du günstiger.'),
-  schiessstand: e('festtage', 'Schießstand', 'Ziele mit dem wackelnden Fadenkreuz, halte zum Aufladen und lass im ruhigen Moment los. Rechne den Wind ein. Hinter der Reichweite fällt der Odem ab, und zu lang gehalten verpufft er.', ['zielbahn']),
+  schiessstand: e('festtage', 'Schießstand', 'Das Fadenkreuz zeigt, wo der Odem einschlägt; Wind und Entfernung sind schon eingerechnet. Halte zum Aufladen und lass los, wenn die Hand ruhig wird. Zu lang gehalten verpufft die Ladung.', ['zielbahn']),
   felspfad: e('festtage', 'Felspfad', 'Krieche durch alle Felstore; ein verfehltes kostet Strafzeit. Der Schnellstoß kostet Ausdauer, Sonnensteine füllen sie auf. In der Spur des Schrittmachers stößt du günstiger vor.'),
 
   // ------------------------------------------------------------ Zucht und Linie

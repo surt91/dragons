@@ -1,20 +1,25 @@
 /**
  * Zielschießen-Minispiel – reine Logik ohne DOM: Lage der Ziele, Fadenkreuz, Wind, Ladung, Schuss und Wertung.
  *
+ * Leitsatz: **Was man sieht, ist, was gewertet wird.** Das Fadenkreuz zeigt den Einschlag (`einschlag`), der Odem
+ * fliegt auf derselben Bahn dorthin (`flugpunkt`), und getroffen ist, was im gezeichneten Umriss liegt (`imZiel`).
+ *
  * Der Drache steht vorn links am Stand; die Ziele stehen in der Tiefe der Bahn (perspektivisch kleiner, je weiter).
- * Je Ziel ein Schuss: Der Drache schwenkt zum Ziel, der Spieler zielt, hält zum Aufladen und lässt los.
- * - Das **Fadenkreuz wackelt** um den Zielpunkt; Ausschlag und Tempo kommen aus der Führung des Drachen (Präzision,
+ * Es steht immer nur das Ziel, das dran ist (`aufgestellt`): Es klappt beim Schwenk hoch, das vorige vorher weg. So
+ * überdecken sich Ziele nie. Je Ziel ein Schuss: Der Drache schwenkt zum Ziel, der Spieler zielt, hält zum Aufladen
+ * und lässt los. Das erste Ziel ist ein ruhiger Auftakt mit mehr Zeit.
+ * - Die **Hand wackelt** um den Zielpunkt; Ausschlag und Tempo kommen aus der Führung des Drachen (Präzision,
  *   Gelassenheit). Wer im ruhigen Moment loslässt, trifft die Mitte.
  * - **Wind** versetzt den Odem zur Seite, mit der Entfernung stärker und in Böen schwankend; ein kräftiger Odem
- *   (Abdrift) hält dagegen. Der Spieler hält vor.
- * - Hinter der **Reichweite** fällt der Odem ab; der Spieler zielt höher. Eine halbe Ladung trägt weniger weit.
+ *   (Abdrift) hält dagegen. Das Fadenkreuz rechnet ihn ein: Der Spieler sieht, wohin er vorhalten muss.
+ * - Hinter der **Reichweite** fällt der Odem ab, eine halbe Ladung trägt weniger weit; auch das zeigt das Kreuz.
  * - Die **Ladung** füllt sich in der Aufladezeit, hält dann die Haltezeit (das Fadenkreuz wird dabei unruhiger) und
  *   verpufft danach. Tonkrüge zerspringen nur unter (fast) voller Ladung.
  * - Je Ziel bleibt eine feste Zeit (Zielbahn); der Schwenk zum Ziel zählt mit (Wendigkeit).
  *
  * Relativ zum eigenen Drachen (ADR 0002): Die Wertung vergleicht die Punkte mit zwei Referenzschützen auf derselben
  * Aufgabe und mit DEMSELBEN Drachen: „ideal“ (rechnet Wind und Abfall ein, lässt im ruhigsten Moment los) → p = 1,
- * „sauber“ (hält halb vor, lässt bei voller Ladung los) → p = 0,30, kein Punkt → p = 0. Ein unruhiger Drache kann so
+ * „sauber“ (zielt mit der Hand auf die Mitte, ohne dem Kreuz vorzuhalten, und lässt bei voller Ladung los) → p = 0,30, kein Punkt → p = 0. Ein unruhiger Drache kann so
  * p = 1 erreichen; besser als sein Korridor wird er nicht.
  */
 import { type Zielbahn, type Zielfuehrung, type Zielschiessaufgabe, type Zielscheibe, type Zielwind, erzeugeZufall } from '@drachen/kern';
@@ -42,6 +47,9 @@ export const ZIELSCHIESSEN_SPIEL = {
   abfall: 0.8,
   /** Eine leere Ladung trägt diesen Anteil der Reichweite, eine volle die ganze. */
   reichweiteLeer: 0.6,
+  /** Atem der Hand: Dauer eines Atemzugs in s bei Tempo 1 und der Rest des Ausschlags im ruhigsten Moment. */
+  atem: 2.6,
+  atemRest: 0.15,
   /** Ausschlag des Fadenkreuzes am Ende der Haltezeit relativ zum Anfang. */
   haltUnruhe: 1.6,
   /** Fadenkreuz beim Laden mit Tasten: Pixel je Sekunde (Umschalt: fein). */
@@ -50,9 +58,15 @@ export const ZIELSCHIESSEN_SPIEL = {
   /** Flugzeit des Odems in s: Grundzeit plus Anteil je Entfernung. */
   flug: [0.35, 0.45] as const,
   /** So lange steht der Einschlag, bevor der Drache zum nächsten Ziel schwenkt (s). */
-  trefferZeit: 1.1,
+  trefferZeit: 1.6,
+  /** Das erste Ziel ist ein ruhiger Auftakt: so viel mal mehr Zeit. */
+  auftakt: 2,
+  /** Anteil des Schwenks, in dem das vorige Ziel wegklappt; danach klappt das neue hoch. */
+  wegklappen: 0.4,
+  /** Höhe des Bogens, den der Odem fliegt (logische Pixel): Grundhöhe plus Anteil je Entfernung. */
+  bogen: [60, 90] as const,
   /** Wertung: Die Punkte des sauberen Referenzschützen liegen in diesem Anteil der idealen. */
-  sauberAnteil: [0.3, 0.75] as const,
+  sauberAnteil: [0.3, 0.65] as const,
 } as const;
 
 /** Wie eine Zielbahn spielt (neben Zahl, Entfernung und Größe der Ziele aus dem Kern): Zeit je Ziel und Wertung. */
@@ -74,6 +88,62 @@ export const BAHN_REGEL: Readonly<Record<Zielbahn, BahnRegel>> = {
 /** Ab dieser Ladung und bis zu diesem Abstand von der Mitte (Zielradien) zerspringt ein Krug, sonst bekommt er einen Sprung. */
 export const KRUG_LADUNG = 0.9;
 export const KRUG_BAUCH = 0.4;
+
+/** Ringe einer Scheibe (gleich breit; der innerste ist die Mitte). Zeichnung und Wertung nutzen dieselbe Zahl. */
+export const RINGE = 5;
+
+/** Ring aus dem Abstand zur Mitte (Zielradien): `RINGE` innen bis 1 außen. */
+export function ring(abstand: number): number {
+  return Math.max(1, Math.min(RINGE, RINGE - Math.floor(abstand * RINGE)));
+}
+
+/** Kubische Bézierkurve, abgetastet (ohne Startpunkt). */
+function bezier(p0: readonly [number, number], p1: readonly [number, number], p2: readonly [number, number], p3: readonly [number, number], n = 10): [number, number][] {
+  return Array.from({ length: n }, (_, k) => {
+    const t = (k + 1) / n, u = 1 - t;
+    return [
+      u * u * u * p0[0] + 3 * u * u * t * p1[0] + 3 * u * t * t * p2[0] + t * t * t * p3[0],
+      u * u * u * p0[1] + 3 * u * u * t * p1[1] + 3 * u * t * t * p2[1] + t * t * t * p3[1],
+    ];
+  });
+}
+
+/**
+ * Umriss des Tonkrugs in Zielradien um die Mitte (y nach unten): schmaler Hals, breiter Bauch, schmaler Fuß. Die
+ * Zeichnung zieht genau diesen Linienzug, die Wertung prüft gegen ihn.
+ */
+export const KRUG_UMRISS: readonly (readonly [number, number])[] = (() => {
+  const rechts = [
+    [0.3, -0.9] as const,
+    ...bezier([0.3, -0.9], [0.26, -0.65], [0.82, -0.45], [0.8, 0.15]),
+    ...bezier([0.8, 0.15], [0.78, 0.6], [0.45, 0.82], [0.38, 0.9]),
+  ];
+  const links = [...rechts].reverse().map(([x, y]) => [-x, y] as const);
+  return [...rechts, ...links];
+})();
+
+/** Liegt der Punkt (in Zielradien um die Mitte) im Linienzug? (gerade-ungerade-Regel) */
+function imLinienzug(zug: readonly (readonly [number, number])[], x: number, y: number): boolean {
+  let innen = false;
+  for (let i = 0, j = zug.length - 1; i < zug.length; j = i++) {
+    const [xi, yi] = zug[i]!, [xj, yj] = zug[j]!;
+    if (yi > y !== yj > y && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) innen = !innen;
+  }
+  return innen;
+}
+
+/** Ob ein Punkt (in Zielradien um die Mitte) im gezeichneten Ziel der Bahn liegt. */
+export function imZiel(bahn: Zielbahn, dx: number, dy: number): boolean {
+  const wertung = BAHN_REGEL[bahn].wertung;
+  switch (wertung) {
+    case 'ringe':
+      return Math.hypot(dx, dy) <= 1;
+    case 'krug':
+      return imLinienzug(KRUG_UMRISS, dx, dy);
+    default:
+      return wertung satisfies never;
+  }
+}
 
 // ------------------------------------------------------------------ Lage der Ziele
 
@@ -115,13 +185,24 @@ export interface Wackeln {
   readonly phasen: readonly [number, number, number, number];
 }
 
+/**
+ * Atem der Hand (0–1): Die Hand wird im Takt des Atems ruhig und wieder unruhig, damit der Spieler den ruhigen Moment
+ * kommen sieht. Ein Atemzug dauert `atem / √Tempo` Sekunden; im ruhigsten Moment bleibt `atemRest` des Ausschlags.
+ */
+export function atem(f: number, phase: number, t: number): number {
+  const z = ZIELSCHIESSEN_SPIEL;
+  const periode = z.atem / Math.sqrt(Math.max(0.05, f));
+  return z.atemRest + (1 - z.atemRest) * (0.5 - 0.5 * Math.cos((2 * Math.PI * t) / periode + phase));
+}
+
 /** Auslenkung des Fadenkreuzes (Einheitskreis, Betrag höchstens etwa 1) zur Zeit t bei Tempo f (1/s). */
 export function wackeln(w: Wackeln, f: number, t: number): [number, number] {
   const tau = 2 * Math.PI * f * t;
   const [a, b, c, d] = w.phasen;
+  const h = atem(f, a + d, t);
   return [
-    (0.75 * Math.sin(tau + a) + 0.3 * Math.sin(1.73 * tau + b)) / 1.05,
-    (0.7 * Math.sin(0.91 * tau + c) + 0.3 * Math.sin(2.31 * tau + d)) / 1.0,
+    (h * (0.75 * Math.sin(tau + a) + 0.3 * Math.sin(1.73 * tau + b))) / 1.05,
+    (h * (0.7 * Math.sin(0.91 * tau + c) + 0.3 * Math.sin(2.31 * tau + d))) / 1.0,
   ];
 }
 
@@ -176,11 +257,19 @@ export function erzeugeStand(aufgabe: Zielschiessaufgabe, seed: number): Stand {
 
 export type Phase = 'schwenk' | 'zielen' | 'laden' | 'flug' | 'treffer' | 'fertig';
 
+/**
+ * Warum ein Schuss nicht saß (für die Rückmeldung): vom Wind verweht, zu kurz (hinter der Reichweite), zu früh
+ * losgelassen (halbe Ladung), verwackelt, daneben gezielt; beim Krug mit Sprung: nicht mittig. `null` bei einem
+ * sauberen Treffer, einem zersprungenen Krug und wenn die Zeit um ist.
+ */
+export type Fehlgrund = 'wind' | 'kurz' | 'frueh' | 'wackeln' | 'gezielt' | 'rand';
+
 export interface Schuss {
   readonly ziel: number;
   /** Ausgang: getroffen, daneben, Zeit um. */
   readonly art: 'treffer' | 'daneben' | 'zeit';
-  /** Wo das Fadenkreuz beim Loslassen stand und wo der Odem einschlug (logische Pixel). */
+  readonly grund: Fehlgrund | null;
+  /** Wohin die Hand beim Loslassen zielte (mit Wackeln) und wo der Odem einschlug (logische Pixel). */
   readonly abX: number;
   readonly abY: number;
   readonly x: number;
@@ -255,8 +344,8 @@ export function unruhe(s: Stand, z: Zustand): number {
   return 1 + (ZIELSCHIESSEN_SPIEL.haltUnruhe - 1) * u;
 }
 
-/** Wo das Fadenkreuz gerade steht (mit Wackeln). */
-export function fadenkreuz(s: Stand, z: Zustand): [number, number] {
+/** Wohin die Hand gerade zielt: Zielpunkt des Spielers mit Wackeln. */
+export function handpunkt(s: Stand, z: Zustand): [number, number] {
   const i = Math.min(z.ziel, s.lagen.length - 1);
   const l = s.lagen[i]!;
   const f = s.aufgabe.fuehrung;
@@ -265,9 +354,55 @@ export function fadenkreuz(s: Stand, z: Zustand): [number, number] {
   return [z.x + wx * amp, z.y + wy * amp];
 }
 
+/** Versatz des Odems von der Hand bis zum Einschlag (Wind und Abfall bei der Ladung) in logischen Pixeln. */
+function versatz(s: Stand, z: Pick<Zustand, 'ziel' | 't' | 'ladung'>, ladung = z.ladung): { wind: number; fall: number } {
+  const i = Math.min(z.ziel, s.lagen.length - 1);
+  const ziel = s.aufgabe.ziele[i]!, l = s.lagen[i]!;
+  return {
+    wind: windVersatz(s.aufgabe, l, ziel, boe(s.aufgabe.wind, s.boenPhase, z.t)),
+    fall: abfall(s.aufgabe.fuehrung, l, ziel, ladung),
+  };
+}
+
+/**
+ * Wo der Odem einschlüge, ließe der Spieler jetzt los: Hand (mit Wackeln), Wind (mit der Böe von jetzt) und Abfall
+ * (bei der Ladung von jetzt). Das Fadenkreuz steht genau hier, und genau hier wertet `schiesse`.
+ */
+export function einschlag(s: Stand, z: Zustand): [number, number] {
+  const [hx, hy] = handpunkt(s, z);
+  const v = versatz(s, z);
+  return [hx + v.wind, hy + v.fall];
+}
+
+/**
+ * Punkt der Flugbahn bei u ∈ [0, 1] vom Maul (`start`) zum Einschlag: erst auf die Hand zu und im Bogen nach oben,
+ * dann versetzen Wind und Abfall den Odem immer stärker (quadratisch), bis er bei u = 1 im Einschlag liegt. Dieselbe
+ * Bahn zeigt die Vorschau beim Zielen und fliegt der Feuerball.
+ */
+export function flugpunkt(
+  start: readonly [number, number], hand: readonly [number, number], ziel: readonly [number, number], hoehe: number, u: number,
+): [number, number] {
+  const dx = ziel[0] - hand[0], dy = ziel[1] - hand[1];
+  return [
+    start[0] + (hand[0] - start[0]) * u + dx * u * u,
+    start[1] + (hand[1] - start[1]) * u + dy * u * u - hoehe * 4 * u * (1 - u),
+  ];
+}
+
+/** Höhe des Bogens zum Ziel i (logische Pixel). */
+export function bogenhoehe(s: Stand, i: number): number {
+  const [h0, h1] = ZIELSCHIESSEN_SPIEL.bogen;
+  return h0 + h1 * s.aufgabe.ziele[i]!.entfernung;
+}
+
+/** Zeit für Ziel i (s): das erste ist ein ruhiger Auftakt. */
+export function zeitFuer(s: Stand, i: number): number {
+  return BAHN_REGEL[s.aufgabe.bahn].zeitJeZiel * (i === 0 ? ZIELSCHIESSEN_SPIEL.auftakt : 1);
+}
+
 /** Verbleibende Zeit für das aktuelle Ziel (s). */
 export function restzeit(s: Stand, z: Zustand): number {
-  return Math.max(0, z.zielSeit + BAHN_REGEL[s.aufgabe.bahn].zeitJeZiel - z.t);
+  return Math.max(0, z.zielSeit + zeitFuer(s, z.ziel) - z.t);
 }
 
 /** Flugzeit des Odems zum Ziel i. */
@@ -275,31 +410,72 @@ export function flugzeit(s: Stand, i: number): number {
   return ZIELSCHIESSEN_SPIEL.flug[0] + ZIELSCHIESSEN_SPIEL.flug[1] * s.aufgabe.ziele[i]!.entfernung;
 }
 
-/** Der Schuss beim Loslassen: Einschlag aus Fadenkreuz, Wind und Abfall; Wert nach der Zielbahn. */
+/**
+ * Welche Ziele gerade stehen und wie weit sie aufgestellt sind (0 liegt flach, 1 steht): Beim Schwenk klappt das
+ * vorige Ziel weg, danach das neue hoch. Es steht nie mehr als ein Ziel ganz oder teilweise.
+ */
+export function aufgestellt(s: Stand, z: Zustand): { ziel: number; hoehe: number }[] {
+  if (z.phase === 'fertig') return z.ziel > 0 ? [{ ziel: Math.min(z.ziel, s.lagen.length) - 1, hoehe: 1 }] : [];
+  if (z.phase !== 'schwenk') return [{ ziel: z.ziel, hoehe: 1 }];
+  const u = auf01((z.t - z.phaseSeit) / Math.max(0.05, s.aufgabe.fuehrung.schwenkzeit));
+  const w = ZIELSCHIESSEN_SPIEL.wegklappen;
+  if (u < w) return z.ziel > 0 ? [{ ziel: z.ziel - 1, hoehe: 1 - u / w }] : [];
+  return [{ ziel: z.ziel, hoehe: (u - w) / (1 - w) }];
+}
+
+/**
+ * Warum ein Fehlschuss nicht saß: Der Anteil (Wind, halbe Ladung, Wackeln, Abfall), ohne den er getroffen hätte. Hätte
+ * volles Laden gereicht, ist das der Grund; sonst der größte Anteil, der gereicht hätte. Sonst war schon die Hand daneben.
+ */
+function fehlgrund(s: Stand, z: Zustand, x: number, y: number): Fehlgrund {
+  const l = s.lagen[z.ziel]!;
+  const [hx, hy] = handpunkt(s, z);
+  const v = versatz(s, z);
+  const voll = versatz(s, z, 1);
+  const kandidaten: { grund: Fehlgrund; dx: number; dy: number }[] = [
+    { grund: 'wind', dx: v.wind, dy: 0 },
+    { grund: 'frueh', dx: 0, dy: v.fall - voll.fall },
+    { grund: 'wackeln', dx: hx - z.x, dy: hy - z.y },
+    { grund: 'kurz', dx: 0, dy: v.fall },
+  ];
+  let bester: { grund: Fehlgrund; weite: number } | null = null;
+  for (const k of kandidaten) {
+    const weite = Math.hypot(k.dx, k.dy);
+    if (weite < 1e-6 || !imZiel(s.aufgabe.bahn, (x - k.dx - l.x) / l.r, (y - k.dy - l.y) / l.r)) continue;
+    if (k.grund === 'frueh') return 'frueh';
+    if (!bester || weite > bester.weite) bester = { grund: k.grund, weite };
+  }
+  return bester?.grund ?? 'gezielt';
+}
+
+/** Der Schuss beim Loslassen: Einschlag wie das Fadenkreuz; getroffen, wenn er im gezeichneten Ziel liegt. */
 export function schiesse(s: Stand, z: Zustand): Schuss {
   const i = z.ziel;
-  const ziel = s.aufgabe.ziele[i]!;
   const l = s.lagen[i]!;
-  const [abX, abY] = fadenkreuz(s, z);
-  const x = abX + windVersatz(s.aufgabe, l, ziel, boe(s.aufgabe.wind, s.boenPhase, z.t));
-  const y = abY + abfall(s.aufgabe.fuehrung, l, ziel, z.ladung);
+  const [abX, abY] = handpunkt(s, z);
+  const [x, y] = einschlag(s, z);
   const abstand = Math.hypot(x - l.x, y - l.y) / l.r;
-  const treffer = abstand <= 1;
+  const treffer = imZiel(s.aufgabe.bahn, (x - l.x) / l.r, (y - l.y) / l.r);
   let wert = 0;
   let zersprungen = false;
+  let grund: Fehlgrund | null = treffer ? null : fehlgrund(s, z, x, y);
   if (treffer) {
-    switch (BAHN_REGEL[s.aufgabe.bahn].wertung) {
+    const wertung = BAHN_REGEL[s.aufgabe.bahn].wertung;
+    switch (wertung) {
       case 'ringe':
         wert = 1 - 0.9 * abstand;
         break;
       case 'krug':
         // zerspringen lässt ihn nur ein kräftiger Odem in den Bauch; sonst bekommt er einen Sprung
         zersprungen = z.ladung >= KRUG_LADUNG && abstand <= KRUG_BAUCH;
-        wert = zersprungen ? 1 - 0.2 * abstand : 0.4 * (1 - abstand);
+        wert = zersprungen ? 1 - 0.2 * abstand : 0.4 * (1 - Math.min(1, abstand));
+        if (!zersprungen) grund = z.ladung < KRUG_LADUNG ? 'frueh' : 'rand';
         break;
+      default:
+        wertung satisfies never;
     }
   }
-  return { ziel: i, art: treffer ? 'treffer' : 'daneben', abX, abY, x, y, abstand, ladung: z.ladung, zersprungen, wert, t: z.t };
+  return { ziel: i, art: treffer ? 'treffer' : 'daneben', grund, abX, abY, x, y, abstand, ladung: z.ladung, zersprungen, wert, t: z.t };
 }
 
 const begrenze = (x: number, a: number, b: number): number => Math.max(a, Math.min(b, x));
@@ -340,7 +516,7 @@ export function schritt(s: Stand, z: Zustand, e: Eingabe, dt: number = ZIELSCHIE
       x = begrenze(x, 0, BREITE);
       y = begrenze(y, 0, HOEHE);
       if (restzeit(s, { ...z, t }) <= 0) {
-        const verfehlt: Schuss = { ziel: z.ziel, art: 'zeit', abX: x, abY: y, x, y, abstand: Infinity, ladung: 0, zersprungen: false, wert: 0, t };
+        const verfehlt: Schuss = { ziel: z.ziel, art: 'zeit', grund: null, abX: x, abY: y, x, y, abstand: Infinity, ladung: 0, zersprungen: false, wert: 0, t };
         return naechstes([...z.schuesse, verfehlt]);
       }
       const gesperrt = z.gesperrt && e.laden;
@@ -399,7 +575,7 @@ const PROFILE: Readonly<Record<SchuetzenArt, Profil>> = {
   ideal: { vorhalt: 1, fehler: 0.05, loslassen: 'bester', schwelle: 0, verzoegerung: 0, bedenkzeit: 0.3 },
   gut: { vorhalt: 0.9, fehler: 0.12, loslassen: 'ruhig', schwelle: 0.3, verzoegerung: 0.05, bedenkzeit: 0.9 },
   mittel: { vorhalt: 0.75, fehler: 0.2, loslassen: 'ruhig', schwelle: 0.45, verzoegerung: 0.1, bedenkzeit: 1.4 },
-  sauber: { vorhalt: 0.5, fehler: 0.1, loslassen: 'sofort', schwelle: 1, verzoegerung: 0.1, bedenkzeit: 0.8 },
+  sauber: { vorhalt: 0, fehler: 0.1, loslassen: 'sofort', schwelle: 1, verzoegerung: 0.1, bedenkzeit: 0.8 },
   schwach: { vorhalt: 0.25, fehler: 0.45, loslassen: 'sofort', schwelle: 1, verzoegerung: 0.3, bedenkzeit: 2 },
 };
 
@@ -412,7 +588,7 @@ function ausschlag(s: Stand, i: number, t: number): number {
 /**
  * Erzeugt einen simulierten Schützen.
  * - `ideal`: Referenz für p = 1 – rechnet Wind und Abfall ganz ein und sucht in der Haltezeit den ruhigsten Moment.
- * - `sauber`: Referenz für p = 0,30 – hält halb vor, lässt bei voller Ladung los.
+ * - `sauber`: Referenz für p = 0,30 – zielt mit der Hand auf die Mitte (hält nicht vor), lässt bei voller Ladung los.
  * - `gut` / `mittel` / `schwach`: Testmodus mit Zielfehler, weniger Vorhalt und schlechterem Moment.
  */
 export function erzeugeSchuetze(art: SchuetzenArt, s: Stand, seed = 1): Schuetze {

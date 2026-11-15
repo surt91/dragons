@@ -134,6 +134,8 @@
   --zeiger-greifen: url('./zeiger/greifen.png') 16 14, grabbing;
   --zeiger-hoehe: url('./zeiger/hoehe.png') 16 16, ns-resize;
   --zeiger-ziel: url('./zeiger/ziel.png') 16 16, crosshair;
+  /* Kein Zeiger: nur wo das Spiel selbst einen zeichnet (das Fadenkreuz des Zielschießens steht am Einschlag). */
+  --zeiger-verborgen: none;
 
   --bewegung: 1;
   color-scheme: light;

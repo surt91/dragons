@@ -97,10 +97,11 @@
   {/snippet}
   {#snippet anleitung()}
     <ul>
-      <li>Mit der Maus oder den Pfeiltasten zielen</li>
-      <li><kbd>Leertaste</kbd> oder Maustaste halten: Odem laden – loslassen schießt</li>
-      <li>{kulisse.hinweis}</li>
+      <li>Zielen mit Maus oder Pfeiltasten – das Kreuz zeigt den Einschlag.</li>
+      <li>Maustaste oder <kbd>Leertaste</kbd> halten lädt, loslassen schießt.</li>
+      <li>Am besten loslassen, wenn das Kreuz ruhig steht.</li>
     </ul>
+    <p><strong>{kulisse.hinweis}</strong></p>
     <p class="klein leise" data-bahn={aufgabe.bahn}>
       {aufgabe.ziele.length} {kulisse.ziele}, je {formatEins(BAHN_REGEL[aufgabe.bahn].zeitJeZiel)} Sekunden · {windText(aufgabe.wind)}
     </p>

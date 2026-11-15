@@ -51,13 +51,14 @@ Einzelne Tests während der Arbeit, im Paket `packages/app` (baut die App selbst
 ```bash
 npx playwright test oberflaeche -g 36-anschlagbrett   # ein Fenster der Oberflächenprüfung
 npx playwright test durchspiel -g Zucht               # ein Test des Durchspieltests
+npx playwright test --grep @rauch                     # der Rauchtest der CI (Tests mit dem Tag @rauch)
 AUFNAHMEN=1 npx playwright test durchspiel            # mit Fotos zum Ansehen (screenshots/durchspiel/)
 npx playwright show-report screenshots/playwright/bericht   # Bericht mit Spuren (Trace) der Fehlschläge
 ```
 
 Umgebung (`packages/app/pruefung/umgebung.ts`): `BROWSER` (`chromium` oder `firefox`), `GRAFIK` (`auto`, `gpu`,
 `swiftshader`), `PORT`, `WORKERS`, `ERGEBNIS` (Ordner für Bilder und Berichte, Standard `packages/app/screenshots`),
-`AUFNAHMEN=1`, `KURZ=1` (gekürztes Spieljahr, nur für die CI).
+`AUFNAHMEN=1`.
 
 - Bilder nur zum Ansehen (alle Räume, Demo, Vergleichsbögen) entstehen nur auf Anforderung des Auftraggebers; was eine Prüfung braucht, darf entstehen. (Auftraggeber, 2026-11-15.) Darum laufen standardmäßig nur die Prüfungen; die Aufnahmen der Räume (alle Räume in allen Ständen, etwa elf Minuten) und der Demo kommen nur mit `--mit-aufnahmen` oder `--nur raeume,demo`. Die Fotos der Oberflächenprüfung entstehen immer, die Prüfung braucht sie (Kontrast, Beleg der Befunde).
 - Geprüft wird der **letzte Commit** (`git archive`, mit `--stand <commit>` ein anderer), nicht der Arbeitsbaum. Er kommt nach `/tmp/drachen/abschluss-<n>` auf dem Server; `node_modules` bleiben dort liegen, `npm ci` läuft nur bei geändertem `package-lock.json`.
@@ -75,4 +76,4 @@ Fallen:
 - **Nie gegen die Uhr:** Die Tests warten auf `data-…`-Haken und Zustände (`data-vorladen`, `data-raum`, `data-bereit`, `data-bild`, `data-angehalten` …); wo eine Verzögerung der App selbst zu prüfen ist (Erklärzettel), steuert der Test die Uhr der Seite (Playwright `clock`). Zeitgrenzen sind nur Notbremsen und wachsen mit Software-Rendering.
 - **Die Oberflächenprüfung ist rot**, sobald sie einen neuen Befund hat (angeschnittene Zeile, Linie durch Schrift, Kontrast unter 4,5 : 1 …). Gewollte Abweichungen stehen mit Grund und Datum in `ERWARTET` in `packages/app/pruefung/oberflaeche/fenster.ts` und zählen nicht; tritt einer nicht mehr auf, steht ein „Hinweis:“ im Bericht – dann den Eintrag löschen. Offene Befunde stehen in `design/beobachtungen/` (meist `oberflaeche-und-texte.md`).
 - **Firefox** (`--firefox`) prüft dieselben Tests; Abweichungen, die echte Unterschiede im Spiel zeigen, kommen nach `design/beobachtungen/`. WebKit wird nie eingerichtet.
-- **CI:** Der Job `browser` in `.github/workflows/ci.yml` fährt die Tests mit Chromium und SwiftShader nur nach Pushes auf `main` (gekürztes Spieljahr, siehe dort).
+- **CI:** Der Job `browser` in `.github/workflows/ci.yml` fährt nach Pushes auf `main` nur den Rauchtest (Tests mit dem Tag `@rauch` im Durchspieltest) mit Chromium und SwiftShader. Alles Übrige prüft nur die Abschlussprüfung; was zum Rauchtest gehört, steht am Kopf von `packages/app/pruefung/durchspiel.pw.ts`.

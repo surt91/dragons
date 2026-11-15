@@ -24,7 +24,7 @@ Arbeitsweise für Zweige: je Agent ein eigener Worktree (`.claude/worktrees/`) m
 ## Liegt beim Auftraggeber
 
 - **Spieltest der neuen Wertung**, vor allem Zielschießen (Abstimmung), dazu Rennen, Schau, Kiefergelenk (Gähnen), Ladebildschirm. Danach Stellwerte nachziehen (`daten/minispiele.ts`, ADR 0021).
-- **CI:** Der neue Job `browser` (Playwright, gekürzter Durchspieltest, nur nach Pushes auf `main`) ist auf GitHub noch nie gelaufen; das Ergebnis des ersten Laufs ansehen. Von hier aus nicht einsehbar (kein `gh`).
+- **CI:** Der Job `browser` fährt jetzt nur den Rauchtest (`@rauch`, Ziel rund fünf Minuten; vorher der gekürzte Durchspieltest, rund 21 Minuten). Nach dem nächsten Push auf `main` Dauer und Ergebnis ansehen. Von hier aus nicht einsehbar (kein `gh`).
 - **Abnahme der größeren Minispiel-Fläche** (Bilder unter `packages/app/screenshots/minispiel-groesse/`; offen: Minispiel über die ganze Bühne ohne Fensterrahmen, siehe [Wettbewerbe](beobachtungen/wettbewerbe.md)) und der vorläufigen Wahlen zum Trainingsplatz (ADR 0022, im Zweig).
 - Freiwillig: Repo öffentlich stellen und Pages-Quelle „GitHub Actions“; Dependabot.
 

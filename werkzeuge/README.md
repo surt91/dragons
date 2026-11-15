@@ -31,27 +31,47 @@ Fallen:
 
 ## Abschlussprüfung im Browser (`abschluss.sh`)
 
-Die Browser-Prüfungen der App am Ende einer Arbeit, in einem Befehl:
+Die Browser-Prüfungen der App am Ende einer Arbeit, in einem Befehl. Die Prüfungen sind Playwright-Tests
+(`packages/app/pruefung/`, Konfiguration `packages/app/playwright.config.ts`): der Durchspieltest in mehreren unabhängigen
+Tests (das Spieljahr als ein Ablauf in Schritten), die Oberflächenprüfung als ein Test je Fenster oder Zustand. Sie laufen
+parallel auf mehreren Workern.
 
 ```bash
 werkzeuge/abschluss.sh                          # die Prüfungen: Build, Durchspieltest, Oberflächenprüfung mit Kontrast
 werkzeuge/abschluss.sh --mit-aufnahmen          # dazu Aufnahmen aller Räume, der Demo und Fotos des Durchspieltests
 werkzeuge/abschluss.sh --nur durchspiel         # nur einzelne Schritte (durchspiel, oberflaeche, raeume, demo)
-werkzeuge/abschluss.sh --nacheinander           # Schritte nacheinander statt gleichzeitig
+werkzeuge/abschluss.sh --nacheinander           # ein Worker, Schritte nacheinander (schont die Grafikkarte)
+werkzeuge/abschluss.sh --firefox                # mit Firefox statt Chromium (Kontrolle am Ende einer Roadmap-Phase)
 werkzeuge/abschluss.sh --lokal                  # auf diesem Rechner statt auf dem Server
 werkzeuge/abschluss.sh --nur-server             # nur auf dem Server; Abbruch (Rückgabe 3), wenn er aus ist
 ```
 
+Einzelne Tests während der Arbeit, im Paket `packages/app` (baut die App selbst, oder `AUSGABE=<gebaute App>`):
+
+```bash
+npx playwright test oberflaeche -g 36-anschlagbrett   # ein Fenster der Oberflächenprüfung
+npx playwright test durchspiel -g Zucht               # ein Test des Durchspieltests
+AUFNAHMEN=1 npx playwright test durchspiel            # mit Fotos zum Ansehen (screenshots/durchspiel/)
+npx playwright show-report screenshots/playwright/bericht   # Bericht mit Spuren (Trace) der Fehlschläge
+```
+
+Umgebung (`packages/app/pruefung/umgebung.ts`): `BROWSER` (`chromium` oder `firefox`), `GRAFIK` (`auto`, `gpu`,
+`swiftshader`), `PORT`, `WORKERS`, `ERGEBNIS` (Ordner für Bilder und Berichte, Standard `packages/app/screenshots`),
+`AUFNAHMEN=1`, `KURZ=1` (gekürztes Spieljahr, nur für die CI).
+
 - Bilder nur zum Ansehen (alle Räume, Demo, Vergleichsbögen) entstehen nur auf Anforderung des Auftraggebers; was eine Prüfung braucht, darf entstehen. (Auftraggeber, 2026-11-15.) Darum laufen standardmäßig nur die Prüfungen; die Aufnahmen der Räume (alle Räume in allen Ständen, etwa elf Minuten) und der Demo kommen nur mit `--mit-aufnahmen` oder `--nur raeume,demo`. Die Fotos der Oberflächenprüfung entstehen immer, die Prüfung braucht sie (Kontrast, Beleg der Befunde).
 - Geprüft wird der **letzte Commit** (`git archive`, mit `--stand <commit>` ein anderer), nicht der Arbeitsbaum. Er kommt nach `/tmp/drachen/abschluss-<n>` auf dem Server; `node_modules` bleiben dort liegen, `npm ci` läuft nur bei geändertem `package-lock.json`.
-- Dort baut `packages/app/werkzeuge/abschluss-lauf.sh` die App und fährt die Prüfungen mit `GRAFIK=gpu`. Ohne nutzbare Grafikkarte bricht der Lauf ab, statt langsam mit Software-Rendering zu prüfen.
-- Bilder und Prüfberichte kommen nach `packages/app/screenshots/{fenster,durchspiel,raeume,demo}/` (die letzten drei nur mit Aufnahmen) und in die Übersicht `screenshots/index.html`; der Bericht (grün/rot je Prüfung, Fehlschläge, Dauer, WebGL-Renderer) steht auf der Standardausgabe und in `screenshots/abschluss/bericht.txt`, die Protokolle daneben. Rückgabe 0 nur, wenn alles grün ist.
-- **Ist der Server nicht erreichbar, läuft derselbe Lauf von selbst lokal** (am selben Commit, Kopie unter `/tmp/dg-abschluss-<n>`, Grafik nach `cdp.mjs`: Grafikkarte, sonst SwiftShader mit Meldung). Am Anfang der Ausgabe und in der ersten Zeile des Berichts steht dann „Rechenserver nicht erreichbar – Lauf lokal“. Die Rückgabe hängt nur an den Prüfungen, nicht am Ort. `--nur-server` erzwingt den Server.
+- Dort baut `packages/app/werkzeuge/abschluss-lauf.sh` die App und fährt die Prüfungen mit `GRAFIK=gpu`: Chromium im neuen Headless-Modus (Kanal `chromium`, nicht die Headless-Shell) mit Vulkan über ANGLE. Die Einrichtung der Tests liest den WebGL-Renderer aus und schreibt ihn in den Bericht; meldet er Software, bricht der Lauf ab, statt langsam mit Software-Rendering zu prüfen. Die Browser von Playwright liegen dort unter `/tmp/drachen/ms-playwright` (fehlende lädt der Lauf; nach einem Neustart des Servers einmal einige Minuten).
+- Bilder und Prüfberichte kommen nach `packages/app/screenshots/{fenster,durchspiel,raeume,demo}/` (die letzten drei nur mit Aufnahmen) und in die Übersicht `screenshots/index.html`; der Bericht (grün/rot je Test, Befunde, Dauer, WebGL-Renderer) steht auf der Standardausgabe und in `screenshots/abschluss/bericht.txt`, die Protokolle daneben. Prüfbilder und Spuren der Fehlschläge liegen unter `screenshots/playwright/` (`npx playwright show-report`). Rückgabe 0 nur, wenn alles grün ist.
+- **Ist der Server nicht erreichbar, läuft derselbe Lauf von selbst lokal** (am selben Commit, Kopie unter `/tmp/dg-abschluss-<n>`, Grafik `auto`: Grafikkarte, sonst SwiftShader mit Meldung; Browser im Playwright-Cache des Nutzers). Am Anfang der Ausgabe und in der ersten Zeile des Berichts steht dann „Rechenserver nicht erreichbar – Lauf lokal“. Die Rückgabe hängt nur an den Prüfungen, nicht am Ort. `--nur-server` erzwingt den Server.
 
 Fallen:
 
 - **Mehrere Läufe zugleich:** Jeder Lauf bekommt einen eigenen Platz mit eigenem Ordner (`/tmp/drachen/abschluss-<n>`, lokal `/tmp/dg-abschluss-<n>`) und eigenem Portbereich. Auf dem Server gibt es zwei Plätze, lokal einen (`PLAETZE_SERVER`, `PLAETZE_LOKAL`). Sind alle belegt, wartet der Lauf auf einen freien Platz, statt abzubrechen (`ABSCHLUSS_WARTEN`, Sekunden; danach Rückgabe 4).
-- **Ports:** Die Prüfungen nutzen auf dem Server einen eigenen Bereich (`PORT_BASIS`, siehe `abschluss-lauf.sh`). Ist ein Port belegt, bricht die Prüfung ab, statt still gegen einen alten Server zu prüfen.
-- **Aufräumen:** Browser, Vite-Server und Profile enden mit dem Lauf, auch bei Strg+C (die Verbindung läuft mit Terminal, der Abbruch kommt dort als Signal an). Nach einem harten Abbruch der Verbindung mit `ps` nach `drachen-cdp-` und `vite` sehen.
-- **Gleichzeitig:** Die Schritte laufen auf eigenen Ports gleichzeitig; gemessen dauerte keiner länger als allein. Sie teilen sich die Grafikkarte mit dem Bildserver: erzeugt er gerade (`server-status.sh`), mit `--nacheinander` prüfen.
-- **Die Oberflächenprüfung ist rot**, sobald sie einen neuen Befund hat (angeschnittene Zeile, Linie durch Schrift …). Gewollte Abweichungen stehen mit Grund und Datum in `ERWARTET` in `packages/app/werkzeuge/oberflaeche.mjs` und zählen nicht; tritt einer nicht mehr auf, steht ein „Hinweis:“ im Bericht – dann den Eintrag löschen. Offene Befunde stehen in `design/beobachtungen/` (meist `oberflaeche-und-texte.md`).
+- **Ports:** Die Prüfungen nutzen einen eigenen Bereich (`PORT_BASIS`, siehe `abschluss-lauf.sh`). Ist ein Port belegt, bricht die Prüfung ab (Playwright: `reuseExistingServer: false`), statt still gegen einen alten Server zu prüfen.
+- **Aufräumen:** Browser, Vite-Server und Profile enden mit dem Lauf, auch bei Strg+C oder TERM (die Verbindung läuft mit Terminal, der Abbruch kommt dort als Signal an). Die Profile der Browser liegen im Temp-Ordner des Laufs (`<ergebnis>/tmp`); nach einem harten Abbruch der Verbindung mit `ps` nach `abschluss-` und `vite` sehen.
+- **Gleichzeitig:** Die Tests verteilen sich auf Worker (`WORKERS`, Standard die Hälfte der Kerne). Sie teilen sich die Grafikkarte mit dem Bildserver: erzeugt er gerade (`server-status.sh`), mit `--nacheinander` prüfen.
+- **Nie gegen die Uhr:** Die Tests warten auf `data-…`-Haken und Zustände (`data-vorladen`, `data-raum`, `data-bereit`, `data-bild`, `data-angehalten` …); wo eine Verzögerung der App selbst zu prüfen ist (Erklärzettel), steuert der Test die Uhr der Seite (Playwright `clock`). Zeitgrenzen sind nur Notbremsen und wachsen mit Software-Rendering.
+- **Die Oberflächenprüfung ist rot**, sobald sie einen neuen Befund hat (angeschnittene Zeile, Linie durch Schrift, Kontrast unter 4,5 : 1 …). Gewollte Abweichungen stehen mit Grund und Datum in `ERWARTET` in `packages/app/pruefung/oberflaeche/fenster.ts` und zählen nicht; tritt einer nicht mehr auf, steht ein „Hinweis:“ im Bericht – dann den Eintrag löschen. Offene Befunde stehen in `design/beobachtungen/` (meist `oberflaeche-und-texte.md`).
+- **Firefox** (`--firefox`) prüft dieselben Tests; Abweichungen, die echte Unterschiede im Spiel zeigen, kommen nach `design/beobachtungen/`. WebKit wird nie eingerichtet.
+- **CI:** Der Job `browser` in `.github/workflows/ci.yml` fährt die Tests mit Chromium und SwiftShader nur nach Pushes auf `main` (gekürztes Spieljahr, siehe dort).

@@ -10,14 +10,17 @@ export class Spielschleife {
   private aktiv = false;
   private readonly beiBild: (spielzeit: number) => void;
   private readonly haltBei: number | undefined;
+  private readonly beiHalt: (() => void) | undefined;
 
   /**
    * @param beiBild wird je Bild mit der aktuellen Spielzeit (s) aufgerufen
    * @param haltBei bei dieser Spielzeit (s) anhalten und das letzte Bild stehen lassen
+   * @param beiHalt wird einmal aufgerufen, wenn das letzte Bild beim Halt gezeichnet ist (Haken für Prüfungen)
    */
-  constructor(beiBild: (spielzeit: number) => void, haltBei?: number) {
+  constructor(beiBild: (spielzeit: number) => void, haltBei?: number, beiHalt?: () => void) {
     this.beiBild = beiBild;
     this.haltBei = haltBei;
+    this.beiHalt = beiHalt;
   }
 
   starten(): void {
@@ -59,6 +62,7 @@ export class Spielschleife {
     this.beiBild(t);
     if (this.haltBei !== undefined && t >= this.haltBei) {
       this.aktiv = false;
+      this.beiHalt?.();
       return;
     }
     if (this.aktiv) this.bild = requestAnimationFrame(this.schleife);

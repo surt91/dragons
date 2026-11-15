@@ -147,7 +147,7 @@
     data-woche={spiel.stand.woche}
     data-beschaeftigt={oberflaeche.beschaeftigt ? 'ja' : 'nein'}
   >
-    <main class="buehnenflaeche" bind:clientWidth={flaecheB} bind:clientHeight={flaecheH} aria-label="Gestüt {spiel.stand.gestuet.name}">
+    <main class="buehnenflaeche" data-buehnenflaeche bind:clientWidth={flaecheB} bind:clientHeight={flaecheH} aria-label="Gestüt {spiel.stand.gestuet.name}">
       <h1 class="unsichtbar">Drachengestüt {spiel.stand.gestuet.name}: {szene.titel}</h1>
       <div
         class="rahmen"

@@ -228,7 +228,7 @@ Ein Bild oder ein Stand ist abgenommen, wenn alle Punkte seiner Gruppe zutreffen
 4. Text ist echter Text (HTML), nie Teil eines generierten Bildes.
 5. Keine Linie einer Lineatur läuft durch Schrift, in keinem Fenster und keiner Schriftgröße (im Bildschirmfoto jedes Fensters prüfen).
 6. Jeder Zustand des Mauszeigers ist im Stil; nirgends erscheint ein Systemzeiger (gesperrte Knöpfe, Textfelder, Warten, Ziehen).
-7. Buchfalz (Auftraggeber, 2026-11-14): In jedem Buch-Fenster steht jede Spalte vollständig auf ihrer Seite, mit Bundsteg; nichts läuft über den Falz, und der Falz ist als Naht sichtbar. Geprüft wird automatisch in `packages/app/werkzeuge/oberflaeche.mjs`.
+7. Buchfalz (Auftraggeber, 2026-11-14): In jedem Buch-Fenster steht jede Spalte vollständig auf ihrer Seite, mit Bundsteg; nichts läuft über den Falz, und der Falz ist als Naht sichtbar. Geprüft wird automatisch in der Oberflächenprüfung (`packages/app/pruefung/oberflaeche.pw.ts`).
 8. Das Raumbild ist immer in voller Höhe zu sehen (kein Beschnitt der Bühne, 2026-11-14).
 
 **Technik**

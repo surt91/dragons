@@ -182,6 +182,7 @@
     class="objekt figur {o.art}"
     class:aktiv
     data-id={o.id}
+    data-figur={o.art}
     style:left="{rahmen.x0}px"
     style:top="{rahmen.y0}px"
     style:width="{bitmap.breite}px"

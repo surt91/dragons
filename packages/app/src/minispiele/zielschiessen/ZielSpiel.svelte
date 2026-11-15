@@ -37,6 +37,8 @@
   let canvas = $state<HTMLCanvasElement | null>(null);
   let wurzel = $state<HTMLDivElement | null>(null);
   let pausiert = $state(false);
+  /** Beim Halt (`haltBei`) stehen geblieben: Haken `data-angehalten` für Aufnahmen und Prüfungen. */
+  let angehalten = $state(false);
   let ansage = $state('');
   let anzeige = $state({ rest: 1, phase: 'schwenk' as Zustand['phase'], punkte: 0 });
 
@@ -165,7 +167,7 @@
   }
 
   onMount(() => {
-    schleife = new Spielschleife(bild, haltBei !== undefined ? haltBei + COUNTDOWN : undefined);
+    schleife = new Spielschleife(bild, haltBei !== undefined ? haltBei + COUNTDOWN : undefined, () => (angehalten = true));
     schleife.starten();
     wurzel?.focus({ preventScroll: true });
     const sichtbarkeit = (): void => {
@@ -194,6 +196,7 @@
   aria-label="{DISZIPLIN_NAMEN.zielschiessen}. Pfeiltasten zielen, Umschalt zielt fein, Leertaste halten lädt, loslassen schießt, Escape pausiert."
   data-minispiel="zielschiessen"
   data-phase={anzeige.phase}
+  data-angehalten={angehalten ? 'ja' : undefined}
   onkeydown={(e) => taste(e, true)}
   onkeyup={(e) => taste(e, false)}
   onfocusout={(e) => {

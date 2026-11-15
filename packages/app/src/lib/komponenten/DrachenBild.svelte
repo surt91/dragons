@@ -5,7 +5,8 @@
     (siehe lib/drachenbilder.ts). Gleiches Aussehen in gleicher Größe wird nur einmal gerendert.
   - Größe über `groesse` (Voreinstellung) oder `breite`/`hoehe` in CSS-Pixeln. Das Bild skaliert
     in schmalen Spalten mit (max-width: 100 %) und behält sein Seitenverhältnis.
-  - Während des Renderns erscheint ein ruhiger Platzhalter mit `aria-busy`.
+  - Während des Renderns erscheint ein ruhiger Platzhalter mit `aria-busy`. Haken für Prüfungen: `data-bild`
+    (`laedt`, `fertig`, `fehler`), ebenso an DrachenKopf und EiBild (`laedt`, `fertig`).
 -->
 <script lang="ts">
   import type { Aussehen } from '@drachen/kern';
@@ -77,6 +78,7 @@
   style:--breite="{masse.breite}px"
   style:aspect-ratio="{masse.breite} / {masse.hoehe}"
   aria-busy={zustand.art === 'laedt'}
+  data-bild={zustand.art}
 >
   {#if zustand.art === 'fertig'}
     <img

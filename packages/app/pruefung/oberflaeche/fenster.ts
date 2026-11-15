@@ -1,0 +1,141 @@
+/**
+ * Fenster und Zustände der Oberflächenprüfung (je Eintrag ein Test in `oberflaeche.pw.ts`) und die Liste der
+ * erwarteten Befunde.
+ *
+ * Optionen je Eintrag: `fokus` (Element zeigen und fokussieren), `zeige` (Element in den Blick rollen), `waehle`
+ * ([Auswahlfeld, Wert] setzen), `aufklappen` (<details> öffnen), `minispiel` (Minispiel mit `halt=<s>`: warten, bis es
+ * dort steht – Haken `data-angehalten`), `gross: false` (ohne Aufnahme mit großer Schrift).
+ */
+
+export type Optionen = { fokus?: string; zeige?: string; waehle?: [string, string]; aufklappen?: string; minispiel?: boolean; gross?: boolean };
+export type Eintrag = [name: string, adresse: string, groesse?: [number, number], optionen?: Optionen];
+export type Erwartet = { aufnahme: string; art: string; wo?: string; grund: string; datum: string };
+
+/** Name → Adresse (Vorführstand und Fenster), Format und Optionen; je Eintrag ein Test. */
+/** Prüfformate der Räume (Breite × Höhe). */
+const FORMATE: [number, number][] = [[1280, 720], [1600, 900], [1920, 1080], [1280, 1024]];
+
+export const FENSTER: Eintrag[] = [
+  ['01-einstieg', '?demo=start#/hof?fenster=einstieg'],
+  ['02-steckbrief', '?demo=ausgebaut#/box/D3?fenster=steckbrief:D3'],
+  ['03-steckbrief-lebensbuch', '?demo=ausgebaut#/box/D3?fenster=steckbrief:D3:lebensbuch'],
+  ['04-steckbrief-gene', '?demo=ausgebaut#/box/D3?fenster=steckbrief:D3:gene'],
+  // Daumenregister mit Tastaturfokus: Zettel mit dem Namen und Statuszeile
+  ['04b-steckbrief-register-fokus', '?demo=ausgebaut#/box/D3?fenster=steckbrief:D3:gene', [1600, 900], { fokus: '[data-daumenregister] [role="tab"]:nth-child(4)' }],
+  ['05-steckbrief-abstammung', '?demo=ausgebaut#/box/D3?fenster=steckbrief:D3:abstammung'],
+  ['06-zuwendung', '?demo=ausgebaut#/box/D3?fenster=zuwendung:D3'],
+  ['07-name', '?demo=ausgebaut#/box/D3?fenster=name:D3'],
+  ['08-futterplan', '?demo=ausgebaut#/stall?fenster=futterplan:D3'],
+  ['09-futterplaene', '?demo=ausgebaut#/stall?fenster=plaene'],
+  ['10-plan-der-jahreszeit', '?demo=start#/hof?fenster=jahreszeit'],
+  ['11-halt', '?demo=schlupf#/bruthaus?fenster=halt'],
+  ['12-rueckfrage-weiter', '?demo=start#/hof?fenster=weiterFragen'],
+  ['13-ausflug', '?demo=ausgebaut#/box/D3?fenster=ausflug:D3'],
+  ['14-technik', '?demo=ausgebaut#/box/D3?fenster=technik:D3'],
+  ['15-bindungsmoment', '?demo=ausgebaut#/kontor?fenster=bindungsmoment:erster'],
+  ['16-kinderstube', '?demo=kinderstube#/bruthaus?fenster=kinderstube'],
+  ['17-standardtafel', '?demo=ausgebaut#/kontor?fenster=standardtafel:funkendrache:D3'],
+  ['18-jahreswertung', '?demo=ausgebaut#/kontor?fenster=jahreswertung'],
+  ['19-freie-box', '?demo=ausgebaut#/stall?fenster=freieBox'],
+  ['20-ei', '?demo=zucht#/bruthaus?fenster=ei:gelege'],
+  ['21-eierkiste', '?demo=zucht#/bruthaus?fenster=eierkiste'],
+  ['22-temperatur', '?demo=ausgebaut#/bruthaus?fenster=temperatur'],
+  ['23-paarungsbuch', '?demo=zucht#/bruthaus?fenster=paarung'],
+  ['24-geraet', '?demo=zucht#/labor?fenster=geraet:musterlinse'],
+  ['25-labortafel', '?demo=zucht#/labor?fenster=geraete'],
+  ['26-zuchtbuch', '?demo=zucht#/kontor?fenster=zuchtbuch:D3'],
+  ['27-zuchtbuch-plaetze', '?demo=zucht#/kontor?fenster=zuchtbuch:eingetragen'],
+  ['28-deckkatalog', '?demo=zucht#/stadt?fenster=deckkatalog'],
+  ['29-farbschlaege', '?demo=zucht#/stadt?fenster=farbschlag'],
+  ['30-verbandshaus', '?demo=zucht#/stadt?fenster=verbandshaus'],
+  ['31-spielstaende', '?demo=zucht#/hof?fenster=spielstaende'],
+  ['32-person', '?demo=ausgebaut#/stall?fenster=person:stallbursche'],
+  ['33-gesindeboerse', '?demo=ausgebaut#/stadt?fenster=gesinde'],
+  ['34-drachenhaendlerin', '?demo=ausgebaut#/haendlerhof?fenster=haendler'],
+  ['35-feinmechaniker', '?demo=zucht#/stadt?fenster=geraetehaendler'],
+  ['36-anschlagbrett', '?demo=ausgebaut#/stadt?fenster=anschlagbrett'],
+  // Testmodus und Halt stehen hinter dem Hash (die Fensterschicht liest nur dort); vorn wirkten sie nicht
+  ['37-minispiel', '?demo=ausgebaut#/stadt?fenster=minispiel:erster&test=gut&halt=4', [1600, 900], { minispiel: true }],
+  ['38-ergebnis', '?demo=ausgebaut#/kontor?fenster=ergebnis:letzter'],
+  ['39-post', '?demo=ausgebaut#/kontor?fenster=post'],
+  ['40-brief-bericht', '?demo=schlupf#/kontor?fenster=brief:zeitraum'],
+  ['41-brief-schlupfbrief', '?demo=zucht#/kontor?fenster=brief:schlupfbrief'],
+  ['42-brief-urkunde', '?demo=ausgebaut#/kontor?fenster=brief:urkunde'],
+  ['43b-brief-amtlich', '?demo=ausgebaut#/kontor?fenster=brief:verband'],
+  ['43c-brief-alltag-einladung', '?demo=ausgebaut#/kontor?fenster=brief:einladung'],
+  ['44-kalender', '?demo=ausgebaut#/kontor?fenster=kalender'],
+  ['45-pokalschrank', '?demo=ausgebaut&trophaeen=viele#/kontor?fenster=pokale'],
+  ['46-truhe', '?demo=ausgebaut#/kontor?fenster=finanzen'],
+  ['47-notizbuch', '?demo=zucht#/kontor?fenster=notizbuch'],
+  ['48-ahnengalerie', '?demo=zucht#/kontor?fenster=notizbuch:ahnen'],
+  ['49-sonnenwiese', '?demo=ausgebaut#/hof?fenster=sonnenwiese'],
+  ['50-menue', '?demo=ausgebaut#/hof?fenster=menue'],
+  ['51-handbuch', '?demo=ausgebaut#/kontor?fenster=handbuch:rueckdeckung'],
+  ['52-ausbau', '?demo=ausgebaut#/hof?fenster=ausbau:stall'],
+  ['53-bauplaene', '?demo=ausgebaut#/kontor?fenster=bauplaene'],
+  // Lindwurm (ADR 0017, Vorführstand `lindwurm`): Händlerin, Deckkatalog, Standardtafel, Artklassen, verdeckte Flügel, Kriechwyvern
+  ['54-lindwurm-haendlerin', '?demo=lindwurm#/haendlerhof?fenster=haendler'],
+  ['54b-lindwurm-deckkatalog', '?demo=lindwurm#/stadt?fenster=deckkatalog:D114'],
+  ['54c-lindwurm-standardtafel', '?demo=lindwurm#/kontor?fenster=standardtafel:lindwurm:D114'],
+  ['54d-lindwurm-anschlagbrett', '?demo=lindwurm#/stadt?fenster=anschlagbrett', [1600, 900], { waehle: ['[data-plakat="dorf-schau"] select', 'D114'] }],
+  ['54e-lindwurm-ei', '?demo=lindwurm#/bruthaus?fenster=ei:gelege', [1600, 900], { zeige: '[data-info="verdeckteAnlage"]' }],
+  ['54f-lindwurm-steckbrief-gene', '?demo=lindwurm#/box/D114?fenster=steckbrief:D114:gene', [1600, 900], { zeige: '[data-info="verdeckteAnlage"]' }],
+  ['54g-kriechwyvern-steckbrief-gene', '?demo=lindwurm#/bruthaus?fenster=steckbrief:D122:gene', [1600, 900], { zeige: '[data-info="stummelfluegel"]' }],
+  ['54h-kriechwyvern-zuchtbuch', '?demo=lindwurm#/kontor?fenster=zuchtbuch:D123'],
+  ['54i-kriechwyvern-paarungsbuch', '?demo=lindwurm#/bruthaus?fenster=paarung:D6:K3F6'],
+  ['54j-lindwurm-handbuch', '?demo=lindwurm#/kontor?fenster=handbuch:lindwurm'],
+  ['54k-lindwurm-haendlerhof', '?demo=lindwurm#/haendlerhof'],
+  ['54l-lindwurm-box', '?demo=lindwurm#/box/D114'],
+  ['54m-lindwurm-haendlerhof-rechts', '?demo=lindwurm#/haendlerhof?blick=1'],
+  ['54n-lindwurm-haendlerhof-hotspots', '?demo=lindwurm#/haendlerhof?hotspots'],
+  ['54o-lindwurm-stall', '?demo=lindwurm#/stall'],
+  ['54p-kriechwyvern-kinderstube', '?demo=lindwurm#/bruthaus?fenster=kinderstube:D122'],
+  ['54q-kriechwyvern-bruthaus', '?demo=lindwurm#/bruthaus'],
+  // Bodenrennen (ADR 0017): Minispiel am Boden in drei Phasen, Techniken, Ergebnis mit Gastgestüten, Kriechwyvern
+  ...[4, 12, 26].map((t): Eintrag => [`55-bodenrennen-${t}s`, `?demo=lindwurm#/stadt?fenster=minispiel:erster&test=gut&halt=${t}`, [1600, 900], { gross: false, minispiel: true }]),
+  ['55b-technik-lindwurm', '?demo=lindwurm#/box/D114?fenster=technik:D114'],
+  ['55c-ergebnis-bodenrennen', '?demo=lindwurm#/kontor?fenster=ergebnis:letzter', [1600, 900], { aufklappen: 'details', zeige: '[data-info="gastgestuet"]' }],
+  ['55d-kriechwyvern-steckbrief', '?demo=lindwurm#/bruthaus?fenster=steckbrief:D122'],
+  // Zielschießen (ADR 0018, Vorführstand `zielschiessen`): drei Plakate, Minispiel in drei Phasen, Techniken, Ergebnis
+  ['56-zielschiessen-anschlagbrett', '?demo=zielschiessen#/stadt?fenster=anschlagbrett'],
+  ...[3, 8, 14].map((t): Eintrag => [`56b-zielschiessen-${t}s`, `?demo=zielschiessen#/stadt?fenster=minispiel:erster&test=gut&halt=${t}`, [1600, 900], { gross: false, minispiel: true }]),
+  ['56c-zielschiessen-technik', '?demo=zielschiessen#/box/D3?fenster=technik:D3'],
+  ['56d-zielschiessen-ergebnis', '?demo=zielschiessen#/kontor?fenster=ergebnis:letzter'],
+  ['56e-zielschiessen-jahreswertung', '?demo=zielschiessen#/kontor?fenster=jahreswertung'],
+  ['56f-zielschiessen-schiessmeister', '?demo=zielschiessen#/stall?fenster=person:schiessmeister-konrad'],
+  ['60-uebersicht', '?demo=ausgebaut#/hof'],
+  ['61-uebersicht-hotspots', '?demo=ausgebaut#/hof?hotspots'],
+  ['62-stall', '?demo=ausgebaut#/stall'],
+  ['63-box', '?demo=ausgebaut#/box/D3'],
+  // Formate: Bedienelemente auf der Bühne bleiben ganz sichtbar, nur das Raumbild wird beschnitten; die Leiste weicht
+  ['64-uebersicht-1280', '?demo=ausgebaut#/hof', [1280, 720]],
+  ['65-post-1280', '?demo=ausgebaut#/kontor?fenster=post', [1280, 720]],
+  ...([['stall', 'stall'], ['stall-1', 'stall', '&stufen=stall:1'], ['stall-2', 'stall', '&stufen=stall:2'], ['stall-3', 'stall', '&stufen=stall:3'],
+    ['stadt', 'stadt'], ['haendlerhof', 'haendlerhof'], ['kontor', 'kontor'], ['hof', 'hof'], ['labor', 'labor'], ['bruthaus', 'bruthaus'],
+    ['bruthaus-kinderstube', 'bruthaus', '', 'demo=kinderstube'], ['box', 'box/D3']] as [string, string, string?, string?][])
+    .flatMap(([name, raum, zusatz = '', demo = 'demo=ausgebaut']) => FORMATE
+      .map(([b, h]): Eintrag => [`7-${name}-${b}x${h}`, `?${demo}${zusatz}#/${raum}`, [b, h]])),
+  // Füllung neben der Bühne: drei Vorschläge (Auflage 5c), je Kontor (ohne Panorama) und Stall (Panorama), drei Formate
+  ...['kontor', 'box/D3', 'stall'].flatMap((raum) => FORMATE.filter(([b, h]) => !(b === 1280 && h === 720))
+    .map(([b, h]): Eintrag => [`8-fuellung-ornament-${raum.replace('/D3', '')}-${b}x${h}`, `?demo=ausgebaut#/${raum}`, [b, h], { gross: false }])),
+  // sehr breit: Räume ohne Panorama mittig, ohne Schiebepfeile, Seitenreserve und Füllung (das Kontor ist seit 2026-11-15 ein Panorama)
+  ...['kontor', 'labor', 'hof', 'box/D3'].map((raum): Eintrag => [`7-${raum.replace('/D3', '')}-2560x1080`, `?demo=ausgebaut#/${raum}`, [2560, 1080]]),
+  // Panoramen ans rechte Ende geblickt
+  ...['stall', 'stadt', 'haendlerhof', 'bruthaus', 'kontor'].map((raum): Eintrag => [`7-${raum}-rechts-1600x900`, `?demo=ausgebaut#/${raum}?blick=1`, [1600, 900]]),
+  // Kontor-Panorama (Bauwinkel rechts) in den Prüfformaten
+  ...([[1280, 1024], [1920, 1080], [2560, 1080]] as [number, number][]).map(([b, h]): Eintrag => [`7-kontor-rechts-${b}x${h}`, '?demo=ausgebaut#/kontor?blick=1', [b, h]]),
+  ['7-haendlerin-1920x1080', '?demo=ausgebaut#/haendlerhof?fenster=haendler', [1920, 1080]],
+];
+
+/**
+ * Erwartete Befunde: gewollte Abweichungen, die die Prüfung meldet, die aber nicht rot machen sollen – damit Rot
+ * „etwas Neues“ heißt. Je Eintrag: Aufnahme (Dateiname ohne Endung, große Schrift mit „-gross“), Art (Schlüssel aus
+ * ARTEN in oberflaeche.pw.ts), wo (Element am Ende des Pfads: Tag, z. B. 'canvas'), Grund und Datum der Entscheidung. Tritt ein erwarteter
+ * Befund nicht mehr auf, meldet die Prüfung einen Hinweis: dann den Eintrag löschen.
+ */
+export const ERWARTET: Erwartet[] = [
+  ...['56b-zielschiessen-3s', '56b-zielschiessen-8s', '56b-zielschiessen-14s'].map((aufnahme) => ({
+    aufnahme, art: 'zeiger', wo: 'canvas', datum: '2026-11-15',
+    grund: 'Über der Leinwand des Zielschießens ist das Fadenkreuz der Zeiger (--zeiger-verborgen); vom Auftraggeber im Spieltest bestätigt',
+  })),
+];

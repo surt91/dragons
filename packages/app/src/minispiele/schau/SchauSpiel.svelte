@@ -47,6 +47,8 @@
   // Spielstand (für die Anzeige reaktiv)
   let zeit = $state(0);
   let pausiert = $state(false);
+  /** Beim Halt (`haltBei`) stehen geblieben: Haken `data-angehalten` für Aufnahmen und Prüfungen. */
+  let angehalten = $state(false);
   let momentIndex = $state(-1);
   let wahlen = $state<(SchauMerkmal | null | undefined)[]>([]);
   let trefferAnzahl = $state(0);
@@ -263,7 +265,7 @@
 
   onMount(() => {
     taktgeber = new Taktgeber(einstellungen.ton && !testmodus);
-    schleife = new Spielschleife(bild, haltBei);
+    schleife = new Spielschleife(bild, haltBei, () => (angehalten = true));
     schleife.starten();
     wurzel?.focus({ preventScroll: true });
     const sichtbarkeit = (): void => {
@@ -292,6 +294,8 @@
   role="application"
   aria-roledescription="Minispiel"
   aria-label="Ringvorführung. Leertaste im Takt drücken, in Präsentationen 1 bis 3 wählen, Escape pausiert."
+  data-minispiel="schau"
+  data-angehalten={angehalten ? 'ja' : undefined}
   onkeydown={tasten}
 >
   <div class="kopfzeile">

@@ -4,7 +4,7 @@ on:
   push:
     branches: [main]
   pull_request:
-  # Von Hand auslösbar: nur dann läuft der Durchspieltest (siehe unten).
+  # Von Hand auslösbar (auch der Durchspieltest, siehe unten).
   workflow_dispatch:
 
 # Ältere Läufe derselben Pull-Request werden abgebrochen. Läufe auf main laufen zu Ende,
@@ -52,17 +52,19 @@ jobs:
         with:
           path: packages/app/dist
 
-  # Durchspieltest im Browser (packages/app/werkzeuge/durchspielen.mjs): ein Spieljahr und die Zucht über die Oberfläche.
-  # Eigener Job, damit er die Veröffentlichung nicht aufhält; ohne Grafikkarte mit SwiftShader (langsamer, aber der
-  # Ablauf hängt am Seed und wartet auf Zustände statt auf Zeiten). Chromium: das vorinstallierte Google Chrome.
-  durchspielen:
-    name: Durchspieltest (Browser)
+  # Browser-Tests mit Playwright (packages/app/pruefung/): nur der Durchspieltest, nur mit Chromium und nur nach einem
+  # Push auf main (oder von Hand). Eigener Job ohne `needs`-Verbindung zur Veröffentlichung: Er hält sie nicht auf, bis
+  # er hier einige Male stabil lief (design/beobachtungen/technik-und-pflege.md).
+  # Ohne Grafikkarte zeichnet SwiftShader. Das volle Spieljahr ist der längste Test und brauchte so (lokal auf vier
+  # Kernen gemessen) rund 15 Minuten, auf den langsameren Runnern wäre es wieder nahe der halben Stunde des alten Jobs.
+  # Darum läuft es hier gekürzt (KURZ=1, bis Herbstbeginn: ein Festtag mit Minispiel, Schlupf, alle besonderen Tage),
+  # die übrigen Tests des Durchspiels vollständig und parallel daneben (lokal zusammen rund 10 Minuten). Die
+  # Oberflächenprüfung und das volle Jahr laufen in der Abschlussprüfung (werkzeuge/abschluss.sh) mit Grafikkarte.
+  browser:
+    name: Durchspieltest (Playwright, Chromium)
     runs-on: ubuntu-latest
-    # Nur von Hand: Mit Software-Rendering braucht der Lauf auf den Runnern rund 30 Minuten (gemessen 2026-11-15:
-    # 1793 s, dann Abbruch durch die Zeitgrenze). Das ist für jeden Push zu teuer. Bis zum Umstieg auf Playwright
-    # (kürzere, parallele Tests) prüft die Abschlussprüfung `werkzeuge/abschluss.sh` vor jedem Push.
-    if: github.event_name == 'workflow_dispatch'
-    timeout-minutes: 45
+    if: (github.event_name == 'push' && github.ref == 'refs/heads/main') || github.event_name == 'workflow_dispatch'
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v7
 
@@ -74,13 +76,41 @@ jobs:
       - name: Abhängigkeiten installieren
         run: npm ci
 
+      # Browser-Cache: je Playwright-Version einmal laden (nur Chromium, ohne Headless-Shell)
+      - name: Playwright-Version
+        id: playwright
+        run: echo "version=$(node -p "require('@playwright/test/package.json').version")" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/cache@v4
+        id: browser-cache
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-chromium-${{ runner.os }}-${{ steps.playwright.outputs.version }}
+
+      - name: Chromium für Playwright
+        if: steps.browser-cache.outputs.cache-hit != 'true'
+        run: npx playwright install --no-shell chromium
+
       - name: Build der App
         run: npm run -w packages/app build
 
       - name: Durchspieltest
+        working-directory: packages/app
         env:
           GRAFIK: swiftshader
-        run: node packages/app/werkzeuge/durchspielen.mjs
+          KURZ: '1'
+          WORKERS: '3'
+          AUSGABE: dist
+        run: npx playwright test durchspiel
+
+      # Bei Fehlschlag: Bericht, Prüfbilder und Spuren (Trace) zum Herunterladen
+      - name: Bericht und Spuren sichern
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-bericht
+          path: packages/app/screenshots/playwright/
+          retention-days: 14
 
   # Veröffentlicht den geprüften Build auf GitHub Pages. Voraussetzung in den Repo-Einstellungen:
   # Settings → Pages → Source: „GitHub Actions“.

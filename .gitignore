@@ -31,3 +31,9 @@ prototypen/spikes/kiefergelenk/aufnahmen/
 .vitest/
 werkzeuge/teile/roh/kiefer/
 .claude/worktrees/
+# Ergebnisse der Browser-Prüfungen (Playwright): Prüfbilder, Spuren, Berichte. Standard ist packages/app/screenshots/
+# (ERGEBNIS); die Vorgaben von Playwright für den Fall, dass ein Aufruf sie nicht umlenkt.
+test-results/
+playwright-report/
+blob-report/
+playwright/.cache/

@@ -1,8 +1,8 @@
 {
   "art": "umgezeichnet",
   "schluessel": "box/box-nest",
-  "fassung": "ziegel",
-  "seed": 5,
+  "fassung": "farbig-nest",
+  "seed": 4,
   "vorlage": "packages/app/src/raeume/bilder/box/box-nest.webp",
   "vorlage_blob": "c33d29a9ed53296f068f3a93bc5c132001453b87",
   "vorlage_aufgehellt": false,
@@ -17,53 +17,53 @@
   "stil": "papier-federaquarell",
   "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
   "werkzeug": "werkzeuge/raeume/umzeichnen.py",
-  "prompt": "Redraw this picture in a completely different technique. A 19th-century paper toy theatre seen exactly from the front, in sharp focus and soft even light, filling the whole image from edge to edge: the whole world is built from flat sheets of paper, and every sheet is drawn as a hand-coloured pen drawing like a naturalist's study: firm, lively line work in warm brown ink with fine parallel hatching in the shadows, washed over with transparent watercolour in natural colours so that the ink lines show through everywhere, on cream paper that is left open for the lights; rooms and scenery are tinted in pale, restrained washes, no opaque paint and no smooth digital shading. The stage consists of one flat backdrop sheet at the back and a few flat cut-out pieces standing upright in front of it. The pieces are cut cleanly along their drawn outlines, without any white border, white outline or sticker edge around them; a soft, narrow drop shadow on the sheet behind them is the only thing that separates the layers. Nothing is modelled in three dimensions. No modern rendering, no white background around the stage. The brick walls keep their warm brick-red colour as a light, transparent red-brown watercolour wash over the ink drawing of the bricks, clearly reddish, not white. Keep exactly the same scene, composition, viewpoint, objects and proportions as in the picture; only the technique changes.",
-  "dauer": 14.2,
+  "prompt": "Redraw this picture in a completely different technique. A 19th-century paper toy theatre seen exactly from the front, in sharp focus and soft even light, filling the whole image from edge to edge: the whole world is built from flat sheets of paper, and every sheet is drawn as a hand-coloured pen drawing like a naturalist's study: firm, lively line work in warm brown ink with fine parallel hatching in the shadows, washed over with transparent watercolour in natural colours so that the ink lines show through everywhere, on cream paper that is left open for the lights; rooms and scenery are tinted in pale, restrained washes, no opaque paint and no smooth digital shading. The stage consists of one flat backdrop sheet at the back and a few flat cut-out pieces standing upright in front of it. The pieces are cut cleanly along their drawn outlines, without any white border, white outline or sticker edge around them; a soft, narrow drop shadow on the sheet behind them is the only thing that separates the layers. Nothing is modelled in three dimensions. No modern rendering, no white background around the stage. The brick walls keep their warm brick-red colour as a light, transparent red-brown watercolour wash over the ink drawing of the bricks, clearly reddish, not white. The wooden posts, beams, the shelf and the hay rack are washed in light warm honey-brown wood tones; the straw on the floor stays pale golden straw-yellow, never orange. Still transparent washes with the ink lines showing through, never grey and never opaque. Keep exactly the same scene, composition, viewpoint, objects and proportions as in the picture; only the technique changes.",
+  "dauer": 6.2,
   "urteil": "ansehen",
-  "stem": "ziegel-s5",
+  "stem": "farbig-nest-s4",
   "messung": {
     "stil": {
-      "helligkeit": 198.0,
-      "saettigung": 62.7,
-      "dunkel_anteil": 0.022,
-      "dunkel_ausserhalb": 0.006
+      "helligkeit": 200.1,
+      "saettigung": 89.5,
+      "dunkel_anteil": 0.018,
+      "dunkel_ausserhalb": 0.008
     },
     "kanten_roh": {
-      "wiederkehr_3px": 0.651,
-      "zufall_3px": 0.255
+      "wiederkehr_3px": 0.658,
+      "zufall_3px": 0.26
     },
     "farbdrift": {
-      "median": 17.3,
-      "p90": 52.3
+      "median": 14.0,
+      "p90": 43.3
     },
     "ausgleich": {
-      "massstab_x": 0.9985,
-      "massstab_y": 0.9956,
+      "massstab_x": 0.9961,
+      "massstab_y": 0.9998,
       "matrix": [
         [
-          0.99847,
-          -0.00025,
-          -1.78796
+          0.99613,
+          -0.00236,
+          4.26446
         ],
         [
-          6e-05,
-          0.99555,
-          3.64944
+          -3e-05,
+          0.99985,
+          1.37918
         ]
       ]
     },
     "gerichtet": {
       "kanten": {
-        "wiederkehr_3px": 0.686,
-        "zufall_3px": 0.254
+        "wiederkehr_3px": 0.695,
+        "zufall_3px": 0.262
       },
       "rest": {
         "wiedergefunden": 0.956,
         "versatz_median_px": 1.0,
-        "versatz_p90_px": 2.5,
-        "anteil_bis_3px": 0.867
+        "versatz_p90_px": 4.8,
+        "anteil_bis_3px": 0.822
       }
     }
   },
-  "geliefert": "2026-11-13 22:16"
+  "geliefert": "2026-11-15 09:14"
 }

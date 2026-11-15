@@ -4,21 +4,21 @@
     "art": "hintergrund",
     "breite": 1600,
     "hoehe": 900,
-    "quelle": "werkzeuge/raeume/umzeichnen.py: box/box-nest ziegel-s5"
+    "quelle": "werkzeuge/raeume/umzeichnen.py: box/box-nest farbig-nest-s4"
   },
   "box/box-stall": {
     "datei": "box/box-stall.webp",
     "art": "hintergrund",
     "breite": 1600,
     "hoehe": 900,
-    "quelle": "werkzeuge/raeume/umzeichnen.py: box/box-stall a-s5"
+    "quelle": "werkzeuge/raeume/umzeichnen.py: box/box-stall farbig-box-s4"
   },
   "box/box-wiese": {
     "datei": "box/box-wiese.webp",
     "art": "hintergrund",
     "breite": 2288,
     "hoehe": 900,
-    "quelle": "werkzeuge/raeume/umzeichnen.py: box/box-wiese a-s5"
+    "quelle": "werkzeuge/raeume/umzeichnen.py: box/box-wiese farbig-wiese-s5"
   },
   "bruthaus/bruthaus-1": {
     "datei": "bruthaus/bruthaus-1.webp",
@@ -1855,11 +1855,11 @@
       0.3789
     ],
     "quelle": "werkzeuge/raeume/insitu.py: kontor-bautisch s3-gemeinsam",
-    "schatten": "kontor/bautisch-schatten",
     "schattenVersatz": [
       -6,
       -4
-    ]
+    ],
+    "schatten": "kontor/bautisch-schatten"
   },
   "kontor/bautisch-plan": {
     "datei": "kontor/bautisch-plan.webp",
@@ -1879,11 +1879,11 @@
       0.3804
     ],
     "quelle": "werkzeuge/raeume/insitu.py: kontor-bautisch-plan s5-gemeinsam",
-    "schatten": "kontor/bautisch-plan-schatten",
     "schattenVersatz": [
       -6,
       -4
-    ]
+    ],
+    "schatten": "kontor/bautisch-plan-schatten"
   },
   "kontor/bautisch-plan-schatten": {
     "datei": "kontor/bautisch-plan-schatten.webp",

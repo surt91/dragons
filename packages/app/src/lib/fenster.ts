@@ -5,10 +5,13 @@
  * Ein neues Fenster: Auftrag hier in `FensterAuftrag`, dann verlangt der Compiler einen Eintrag in `KURZTEXT` (unten) und
  * in der Registrierung der Komponenten (fenster/fensterarten.ts).
  */
-import { type GebaeudeId, type GeraetId, type SpielArt, type TagErgebnis, type Taetigkeit, istSpielArt } from '@drachen/kern';
+import {
+  type AnlageId, type GebaeudeId, type GeraetId, type SpielArt, type TagErgebnis, type Taetigkeit, type Uebungsziel, istSpielArt,
+} from '@drachen/kern';
+import { istAnlage, uebungszielAusText } from './trainingsplatz.ts';
 
 /** Alle Räume. Ein neuer Raum beginnt hier; die Registrierung `RAEUME` (raeume/index.ts) verlangt dann seine Definition. */
-export const RAUM_IDS = ['hof', 'stall', 'box', 'bruthaus', 'labor', 'kontor', 'stadt', 'haendlerhof'] as const;
+export const RAUM_IDS = ['hof', 'stall', 'box', 'bruthaus', 'labor', 'kontor', 'stadt', 'haendlerhof', 'trainingsplatz'] as const;
 
 export type RaumId = (typeof RAUM_IDS)[number];
 
@@ -62,6 +65,12 @@ export type FensterAuftrag =
   | { art: 'geraetehaendler' }
   | { art: 'anschlagbrett' }
   | { art: 'minispiel'; startId: string }
+  /** Eine Anlage des Trainingsplatzes: Übungslauf wählen, Coaches und ihre Lehraufträge (ADR 0022). */
+  | { art: 'anlage'; anlage: AnlageId }
+  /** Lehrauftrag eines Coaches: Meistertechnik und Drache wählen bzw. den laufenden Auftrag ansehen oder abbrechen. */
+  | { art: 'lehrauftrag'; coachId: string }
+  /** Übungslauf an einer Anlage: das Minispiel ohne Gegnerfeld und ohne Folgen, wiederholbar. */
+  | { art: 'uebungslauf'; drachenId: string; ziel: Uebungsziel }
   /** Ergebnisse aller Starts eines Festtags. */
   | { art: 'ergebnis'; festtagId: string }
   | { art: 'post' }
@@ -140,6 +149,12 @@ const KURZTEXT: { readonly [A in FensterArt]: KurztextLeser<A> } = {
   geraetehaendler: nurArt('geraetehaendler'),
   anschlagbrett: nurArt('anschlagbrett'),
   minispiel: (wert) => (wert ? { art: 'minispiel', startId: wert } : null),
+  anlage: (wert) => (istAnlage(wert) ? { art: 'anlage', anlage: wert } : null),
+  lehrauftrag: (wert) => (wert ? { art: 'lehrauftrag', coachId: wert } : null),
+  uebungslauf: (wert, zusatz) => {
+    const ziel = uebungszielAusText(zusatz ?? '');
+    return wert && ziel ? { art: 'uebungslauf', drachenId: wert, ziel } : null;
+  },
   ergebnis: (wert) => (wert ? { art: 'ergebnis', festtagId: wert } : null),
   post: nurArt('post'),
   brief: (wert) => (wert ? { art: 'brief', briefId: wert } : null),

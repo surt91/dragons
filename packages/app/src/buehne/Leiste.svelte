@@ -7,7 +7,7 @@
 <script lang="ts">
   import { besondereTage, kalender } from '@drachen/kern';
   import Piktogramm from '../lib/komponenten/Piktogramm.svelte';
-  import { NAVIGATION, RAEUME } from '../raeume/index.ts';
+  import { RAEUME, sichtbareNavigation } from '../raeume/index.ts';
   import type { Szene } from '../raeume/typen.ts';
   import type { RaumId } from '../lib/fenster.ts';
   import { haltKurz, offeneHalte } from '../lib/halte.ts';
@@ -55,7 +55,7 @@
   </div>
 
   <nav class="leiste-gruppe" aria-label="Schnellnavigation">
-    {#each NAVIGATION as n (n.raum)}
+    {#each sichtbareNavigation(s) as n (n.raum)}
       <button
         type="button"
         class="leistenknopf"

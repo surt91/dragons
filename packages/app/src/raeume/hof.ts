@@ -1,11 +1,12 @@
 /**
- * Gestütsübersicht (Hub): Gebäude in ihrer Ausbaustufe (gebaut wird am Bautisch im Kontor), Sonnenwiese mit Ruheständlern, Drache mit Seelenband, Briefkasten vor dem Kontor, Tor zur Stadt.
+ * Gestütsübersicht (Hub): Gebäude in ihrer Ausbaustufe (gebaut wird am Bautisch im Kontor), Trainingsplatz ab der ersten
+ * Anlage, Sonnenwiese mit Ruheständlern, Drache mit Seelenband, Briefkasten vor dem Kontor, Tor zur Stadt.
  */
 import {
-  type GebaeudeId, bindungsstufe, gebaeudeInfo, lebensphase, ruhestaendler, stallDrachen, ungelesenePost,
+  type AnlageId, type GebaeudeId, bindungsstufe, gebaeudeInfo, lebensphase, ruhestaendler, stallDrachen, trainingsplatz, ungelesenePost,
 } from '@drachen/kern';
 import { fenster, zumRaum, type RaumId } from '../lib/fenster.ts';
-import { erstesBild, gibtBild } from './bilder.ts';
+import { erstesBild, gibtBild, istPlatzhalter } from './bilder.ts';
 import { HOF } from './daten/hof.ts';
 import { anker, anzahl, drachenAussehen, flaeche, grundSzene, jahreszeitVon, kurzname } from './hilfen.ts';
 import { waehlePose } from './posen.ts';
@@ -18,7 +19,8 @@ import type { Flaeche, Objekt, RaumDef, RaumKontext, Schild, Szene, Variante } f
  */
 const HOF_FIGUREN = 2.2;
 
-export const HOF_GEBAEUDE: readonly { id: Exclude<GebaeudeId, 'sonnenwiese'>; raum: RaumId }[] = [
+/** Gebäude mit eigenem Bild je Stufe; die Anlagen stehen gemeinsam als Trainingsplatz auf der Übersicht (unten). */
+export const HOF_GEBAEUDE: readonly { id: Exclude<GebaeudeId, 'sonnenwiese' | AnlageId>; raum: RaumId }[] = [
   { id: 'stall', raum: 'stall' },
   { id: 'bruthaus', raum: 'bruthaus' },
   { id: 'labor', raum: 'labor' },
@@ -55,6 +57,17 @@ export function aufbauenHof(k: RaumKontext, v: Variante): Szene {
       // Der Kontaktschatten ist bei den Bildern mit Bodenkontakt gezeichnet
       schatten: bodenkontakt ? false : { breite: 0.95, hoehe: 0.42, dx: 0.12, dy: -0.16, deckung: 0.42 },
       hotspot: { text: `${info.stufenName}${belegung} – betreten`, aktion: zumRaum(g.raum), zeiger: 'gehen' },
+    });
+  }
+
+  // Trainingsplatz (ADR 0022): erscheint mit der ersten gebauten Anlage; ein Bild für alle Stufen
+  if (trainingsplatz(s).sichtbar) {
+    const a = anker(v, 'trainingsplatz');
+    const bild = winter && gibtBild('hof/trainingsplatz-winter') ? 'hof/trainingsplatz-winter' : 'hof/trainingsplatz';
+    objekte.push({
+      art: 'bild', id: 'trainingsplatz', anker: 'trainingsplatz', bild, x: a.x, y: a.y, ...(a.b !== undefined ? { b: a.b } : {}),
+      ...(winter && bild === 'hof/trainingsplatz' ? { winterFilter: true } : {}), ...(istPlatzhalter(bild) ? { platzhalter: true } : {}),
+      schatten: false, hotspot: { text: 'Trainingsplatz – betreten', aktion: zumRaum('trainingsplatz'), zeiger: 'gehen' },
     });
   }
 

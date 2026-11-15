@@ -4,7 +4,8 @@
  *
  * Anker: `<gebaeude>-<stufe>` (Fußpunkt und Breite des Gebäudes je Ausbaustufe; Bauplätze aus dem Spike, per
  * Farbsegmentierung gefunden), `wiese-i`
- * (Ruheständler), `sonnenwiese` (Schild), `liebling` (Drache mit Seelenband), `briefkasten` (am Weg vor dem Kontor).
+ * (Ruheständler), `sonnenwiese` (Schild), `liebling` (Drache mit Seelenband), `briefkasten` (am Weg vor dem Kontor),
+ * `trainingsplatz` (ab der ersten Anlage, links vom Kontor).
  * Flächen: `tor` (Weg zur Stadt), `sonnenwiese`.
  */
 import { gibtBild } from '../bilder.ts';
@@ -89,6 +90,9 @@ export const HOF: Variante = {
     // Briefkasten am Weg vor dem Kontor (Fußpunkt des Pfostens, Breite des Bilds; in situ gezeichnet,
     // werkzeuge/raeume/insitu.py hof-briefkasten)
     briefkasten: { x: 731, y: 614, h: 63 },
+    // Trainingsplatz (ADR 0022) auf der freien Wiese links vom Kontor, unter dem Labor (Platzhalter; deckt nur einen
+    // Busch und einen Stein des Hintergrunds)
+    trainingsplatz: { x: 320, y: 565, b: 210 },
   },
   masken: [],
   flaechen: {

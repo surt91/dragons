@@ -1,7 +1,7 @@
 /**
  * Alle Räume des Slice und die Szene zu einem Spielstand. Format der Raumbeschreibung: README.md.
  */
-import type { Spielstand } from '@drachen/kern';
+import { type Spielstand, trainingsplatz } from '@drachen/kern';
 import type { RaumId } from '../lib/fenster.ts';
 import { BOX_RAUM } from './box.ts';
 import { BRUTHAUS_RAUM } from './bruthaus.ts';
@@ -11,6 +11,7 @@ import { KONTOR_RAUM } from './kontor.ts';
 import { LABOR_RAUM } from './labor.ts';
 import { STADT_RAUM } from './stadt.ts';
 import { STALL_RAUM } from './stall.ts';
+import { TRAININGSPLATZ_RAUM } from './trainingsplatz.ts';
 import { hintergrundBilder } from './bilder.ts';
 import { bildSchatten, mitStandlinien } from './ebenen.ts';
 import type { BildId, RaumDef, RaumKontext, Szene, Variante } from './typen.ts';
@@ -24,17 +25,34 @@ export const RAEUME: Readonly<Record<RaumId, RaumDef>> = {
   kontor: KONTOR_RAUM,
   stadt: STADT_RAUM,
   haendlerhof: HAENDLERHOF_RAUM,
+  trainingsplatz: TRAININGSPLATZ_RAUM,
 };
 
-/** Schnellnavigation (Leiste, Tasten 1–6): Reihenfolge, Piktogramm und Taste; der Name kommt aus der Raumdefinition. */
-export const NAVIGATION: readonly { raum: RaumId; symbol: string; taste: string }[] = [
+/**
+ * Schnellnavigation (Leiste, Tasten 1–7): Reihenfolge, Piktogramm und Taste; der Name kommt aus der Raumdefinition.
+ * `sichtbar`: Der Eintrag erscheint erst, wenn es den Raum im Spiel gibt (der Trainingsplatz mit der ersten Anlage).
+ */
+export interface NavigationsEintrag {
+  readonly raum: RaumId;
+  readonly symbol: string;
+  readonly taste: string;
+  readonly sichtbar?: (stand: Spielstand) => boolean;
+}
+
+export const NAVIGATION: readonly NavigationsEintrag[] = [
   { raum: 'hof', symbol: 'gestuet', taste: '1' },
   { raum: 'stall', symbol: 'stall', taste: '2' },
   { raum: 'bruthaus', symbol: 'ei', taste: '3' },
   { raum: 'labor', symbol: 'kolben', taste: '4' },
   { raum: 'kontor', symbol: 'buch', taste: '5' },
   { raum: 'stadt', symbol: 'waage', taste: '6' },
+  { raum: 'trainingsplatz', symbol: 'zielscheibe', taste: '7', sichtbar: (s) => trainingsplatz(s).sichtbar },
 ];
+
+/** Die Einträge der Schnellnavigation, die es in diesem Spielstand gibt. */
+export function sichtbareNavigation(stand: Spielstand): NavigationsEintrag[] {
+  return NAVIGATION.filter((n) => n.sichtbar?.(stand) ?? true);
+}
 
 const kontext = (stand: Spielstand, parameter?: string): RaumKontext => (parameter ? { stand, parameter } : { stand });
 

@@ -19,7 +19,7 @@
   import Leiste from './buehne/Leiste.svelte';
   import FensterSchicht from './fenster/FensterSchicht.svelte';
   import Meldungen from './lib/komponenten/Meldungen.svelte';
-  import { NAVIGATION, szeneFuer, zurueckAus } from './raeume/index.ts';
+  import { sichtbareNavigation, szeneFuer, zurueckAus } from './raeume/index.ts';
   import type { Variante } from './raeume/typen.ts';
   import { buehnePassen, weltBreite } from './lib/komponenten/buehnenpassung.ts';
   import { type RaumId, fensterAusText } from './lib/fenster.ts';
@@ -110,7 +110,7 @@
       e.preventDefault();
       return;
     }
-    const nav = NAVIGATION.find((n) => n.taste === e.key);
+    const nav = sichtbareNavigation(spiel.stand).find((n) => n.taste === e.key);
     if (nav) {
       oberflaeche.betrete(nav.raum);
       e.preventDefault();

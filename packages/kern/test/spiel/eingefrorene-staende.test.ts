@@ -4,7 +4,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import {
-  AELTESTE_LADBARE_VERSION, DISZIPLINEN, SPIELSTAND_VERSION, type Spielstand, deserialisiere, haltInfo, pokale, pruefeWeiter, serialisiere, weiter,
+  AELTESTE_LADBARE_VERSION, ANLAGEN, DISZIPLINEN, GEBAEUDE, SPIELSTAND_VERSION, lehrauftraege, trainingsplatz, type Spielstand, deserialisiere, haltInfo, pokale, pruefeWeiter, serialisiere, weiter,
 } from '../../src/index.ts';
 
 // Der Kern kennt keine Node-Typen; die zwei Dateifunktionen reichen hier.
@@ -81,6 +81,17 @@ describe('Eingefrorene Spielstände', () => {
     expect(alle.length).toBeGreaterThan(0);
     for (const d of alle) for (const x of DISZIPLINEN) expect(Number.isFinite(d.erfahrung[x])).toBe(true);
     expect(Object.values(s.drachen).every((d) => d.erfahrung[fehlt] === 0)).toBe(true);
+  });
+
+  it.each(VERSIONEN)('Version %i: Anlagen des Trainingsplatzes fehlen und sind nach dem Laden nicht gebaut; Coaches lehren nichts (ADR 0022)', (version) => {
+    const huelle = JSON.parse(lies(version));
+    for (const a of ANLAGEN) expect(huelle.stand.gebaeude[a]).toBeUndefined();
+    const s = deserialisiere(lies(version));
+    for (const g of Object.keys(GEBAEUDE) as (keyof typeof GEBAEUDE)[]) expect(Number.isInteger(s.gebaeude[g])).toBe(true);
+    for (const a of ANLAGEN) expect(s.gebaeude[a]).toBe(0);
+    expect(s.personal.every((p) => p.lehrauftrag === undefined)).toBe(true);
+    expect(lehrauftraege(s)).toEqual([]);
+    expect(trainingsplatz(s).sichtbar).toBe(false);
   });
 
   it('Version 3: offener Start des alten Kalenders wird erstattet, Ergebnisse werden zu Pokalen', () => {

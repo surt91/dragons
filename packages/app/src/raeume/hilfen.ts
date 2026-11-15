@@ -9,6 +9,9 @@ import { drachenMassstab } from './drachenmassstab.ts';
 import { rechteck } from './geometrie.ts';
 import type { Anker, HintergrundBild, Objekt, Polygon, Requisit, RequisitObjekt, Szene, Variante } from './typen.ts';
 
+/** Farben der Platzhalter-Figuren (bis Personal gemalt ist). */
+export const FIGUR_FARBEN = ['#5a6e3a', '#7a3a2a', '#3a4e6e', '#6e5a2a', '#5a3a6e'] as const;
+
 export function jahreszeitVon(stand: Spielstand): Jahreszeit {
   return kalender(stand.woche).jahreszeit;
 }

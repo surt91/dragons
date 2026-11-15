@@ -147,6 +147,29 @@ export const BAHN_REGEL = {
 export const KRUG_LADUNG = 0.9;
 export const KRUG_BAUCH = 0.4;
 
+// ---------------------------------------------------------------- Handhabung (Meistertechniken)
+
+/**
+ * Stellwerte der Handhabung im Minispiel, die eine Meistertechnik verändert (ADR 0022). Jeder Wert ist ein Faktor bzw.
+ * eine Verschiebung; `KEINE_HANDHABUNG` lässt alles, wie es ist. Dieselben Werte gelten im Spiel, in den Bezugsläufen,
+ * für Personal und Assistenzmodus.
+ */
+export interface Handhabung {
+  /** Rennen: Faktor auf das Tempo, mit dem der Windschatten zieht (darüber rückt der Drache an den Schrittmacher heran). */
+  readonly sog: number;
+  /** Rennen: Faktor auf die Energiekosten des Sprints. */
+  readonly sprintKosten: number;
+  /** Zielschießen: Faktor auf die Haltezeit der vollen Ladung (die Hand wird dabei auch langsamer unruhig). */
+  readonly haltezeit: number;
+  /**
+   * Schau: Verschiebung der Korridor-Obergrenze (0,03 = +3 Prozentpunkte), wie Bindung und Eigenheiten. Sie wirkt nur
+   * über den Einfluss der Technik (`korridorEinfluesse`, `o`), nicht über `Basiswert.handhabung` – sonst zählte sie doppelt.
+   */
+  readonly korridorO: number;
+}
+
+export const KEINE_HANDHABUNG: Handhabung = { sog: 1, sprintKosten: 1, haltezeit: 1, korridorO: 0 };
+
 // ---------------------------------------------------------------- Gegner und Personal
 
 /**

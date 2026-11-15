@@ -56,8 +56,18 @@ export type Zielbahn = 'scheiben' | 'weite' | 'kruege';
 export type Rennklasse = 'flug' | 'boden';
 /** Schau-Klasse: Rassestandard einer Art oder offene Klasse (bester passender Standard). */
 export type SchauKlasse = SpielArt | 'offen';
-/** Gebäude mit Ausbaustufen (wirtschaft-und-progression.md). Weitere (Trainingsplatz, Ahnengalerie, Personalhaus) folgen in Phase 5. */
-export type GebaeudeId = 'stall' | 'bruthaus' | 'labor' | 'kontor' | 'sonnenwiese';
+/**
+ * Anlagen des Trainingsplatzes (ADR 0022): je Disziplin eine, in zwei Stufen ab Stufe 0 (nicht gebaut). Welche Anlage zu
+ * welcher Disziplin gehört, steht in `ANLAGE_DER_DISZIPLIN` (`daten/wirtschaft.ts`); kommt eine Disziplin hinzu, verlangt
+ * der Compiler dort ihre Anlage.
+ */
+export const ANLAGEN = ['praesentationsring', 'flugparcours', 'schiessstand'] as const;
+export type AnlageId = (typeof ANLAGEN)[number];
+/**
+ * Gebäude mit Ausbaustufen (wirtschaft-und-progression.md), dazu die Anlagen des Trainingsplatzes. Weitere
+ * (Ahnengalerie, Personalhaus) folgen später.
+ */
+export type GebaeudeId = 'stall' | 'bruthaus' | 'labor' | 'kontor' | 'sonnenwiese' | AnlageId;
 
 /** Bindungsstufen (drachenleben.md): Scheu 0–19, Vertraut 20–49, Verbunden 50–79, Seelenband 80–100. */
 export type Bindungsstufe = 'scheu' | 'vertraut' | 'verbunden' | 'seelenband';
@@ -332,6 +342,22 @@ export interface Personal {
   readonly stufe: number;
   /** Gehalt je Woche. */
   readonly gehalt: number;
+  /**
+   * Lehrauftrag eines Coaches (ADR 0022): Er lehrt einem Drachen nebenher eine Meistertechnik. Fehlt das Feld, lehrt er
+   * nichts (auch in älteren Spielständen).
+   */
+  readonly lehrauftrag?: Lehrauftrag;
+}
+
+/**
+ * Ein Coach lehrt einem Drachen eine Meistertechnik (`TECHNIKEN`, Lernweg `lehrauftrag`). Der Fortschritt folgt aus der
+ * Woche des Beginns; nach `LEHRAUFTRAG.wochen` Wochen beherrscht der Drache die Technik.
+ */
+export interface Lehrauftrag {
+  readonly drachenId: string;
+  readonly technikId: string;
+  /** Woche (absolut), in der der Lehrauftrag begann. */
+  readonly seit: number;
 }
 
 export interface Angebot {
@@ -626,7 +652,7 @@ export interface Spielstand {
     readonly ruf: number;
     readonly goennerHilfen: number;
   };
-  /** Ausbaustufe je Gebäude (1 = Grundstufe; 0 wäre ein Bauplatz). */
+  /** Ausbaustufe je Gebäude (1 = Grundstufe; 0 = noch nicht gebaut, so beginnen die Anlagen des Trainingsplatzes). */
   readonly gebaeude: Readonly<Record<GebaeudeId, number>>;
   readonly drachen: Readonly<Record<string, Drache>>;
   readonly eier: Readonly<Record<string, Ei>>;
@@ -792,7 +818,7 @@ export interface Zeitstand {
 export type EreignisArt =
   | 'schlupf' | 'taubesEi' | 'eiVerfallen' | 'phasenwechsel' | 'jahreszeit' | 'neuesJahr' | 'markt' | 'wettbewerb'
   | 'warnung' | 'mangel' | 'insolvenz' | 'notizbuch' | 'kosten' | 'tagewerk' | 'entdeckung' | 'bindung' | 'abschied'
-  | 'eiAbgegeben' | 'schlupfbrief' | 'kinderstube' | 'zuchtbuch' | 'mutation' | 'besondererTag';
+  | 'eiAbgegeben' | 'schlupfbrief' | 'kinderstube' | 'zuchtbuch' | 'mutation' | 'besondererTag' | 'lehrauftrag';
 
 export interface Ereignis {
   readonly art: EreignisArt;

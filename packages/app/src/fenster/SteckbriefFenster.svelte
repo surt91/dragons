@@ -5,8 +5,8 @@
 -->
 <script lang="ts">
   import {
-    BESCHAEFTIGUNGEN, ERBKRANKHEITEN, FUTTER, LEISTUNGSATTRIBUTE, type LocusId, TECHNIK, pruefeRuhestand,
-    pruefeVermittlung, schickeInRuhestand, sichtbareInfo, veranstaltung, verkaufeDrache, verkaufspreis, vermittleDrache, vermittlungspreis,
+    BESCHAEFTIGUNGEN, ERBKRANKHEITEN, FUTTER, LEISTUNGSATTRIBUTE, type LocusId, pruefeRuhestand,
+    pruefeVermittlung, schickeInRuhestand, sichtbareInfo, technikInfo, veranstaltung, verkaufeDrache, verkaufspreis, vermittleDrache, vermittlungspreis,
     zuchtnotizbuch,
   } from '@drachen/kern';
   import Fenster from './Fenster.svelte';
@@ -39,6 +39,8 @@
 
   const s = $derived(spiel.stand);
   const info = $derived(s.drachen[drachenId] ? sichtbareInfo(s, drachenId, zuchtnotizbuch(s)) : undefined);
+  /** Begonnene und gelernte Techniken mit den Übungstagen des Kerns (mit Mentor weniger). */
+  const techniken = $derived(info ? technikInfo(s, drachenId).filter((t) => t.aktiv) : []);
   const imStall = $derived(info?.status === 'stall');
   const genannt = $derived(s.wettbewerb.offeneStarts.some((x) => x.drachenId === drachenId));
   const genotypen = $derived(info ? (Object.entries(info.genotyp) as [LocusId, (typeof info.genotyp)[string]][]) : []);
@@ -90,8 +92,8 @@
           <p class="klein">Stimmung<Info von="stimmung" />: <strong>{info.stimmung.name}</strong></p>
           <p class="klein">Erfahrung<Info von="erfahrung" />: {erfahrungText(info.erfahrung)}</p>
           <p class="klein">Schwerpunkte<Info von="schwerpunkt" />: <strong>{info.schwerpunkte.length ? info.schwerpunkte.join(', ') : 'keiner'}</strong>{info.reitbar ? ' · lässt sich reiten' : ''}{info.begleiter ? ' · begleitet dich auf dem Hof' : ''}</p>
-          {#if info.techniken.length > 0}
-            <p class="klein">Techniken<Info von="technik" />: {info.techniken.map((t) => (t.gelernt ? t.name : `${t.name} ${t.fortschritt}/${TECHNIK.tage}`)).join(', ')}</p>
+          {#if techniken.length > 0}
+            <p class="klein">Techniken<Info von="technik" />: {techniken.map((t) => (t.gelernt ? t.name : `${t.name} ${t.fortschritt}/${t.tage}`)).join(', ')}</p>
           {/if}
           <h3>Eigenheiten<Info von="eigenheit" /></h3>
           {#if !info.eigenheiten.festgelegt}

@@ -6,6 +6,7 @@
 import type { Component } from 'svelte';
 import type { AuftragVon, FensterArt, FensterAuftrag } from '../lib/fenster.ts';
 import { spiel } from '../lib/spiel.svelte.ts';
+import AnlageFenster from './AnlageFenster.svelte';
 import AnschlagbrettFenster from './AnschlagbrettFenster.svelte';
 import AusbauFenster from './AusbauFenster.svelte';
 import AusflugFenster from './AusflugFenster.svelte';
@@ -32,6 +33,7 @@ import JahreswertungFenster from './JahreswertungFenster.svelte';
 import JahreszeitFenster from './JahreszeitFenster.svelte';
 import KalenderFenster from './KalenderFenster.svelte';
 import KinderstubeFenster from './KinderstubeFenster.svelte';
+import LehrauftragFenster from './LehrauftragFenster.svelte';
 import MenueFenster from './MenueFenster.svelte';
 import MinispielFenster from './MinispielFenster.svelte';
 import NameFenster from './NameFenster.svelte';
@@ -48,6 +50,7 @@ import SteckbriefFenster from './SteckbriefFenster.svelte';
 import TagFenster from './TagFenster.svelte';
 import TechnikFenster from './TechnikFenster.svelte';
 import TemperaturFenster from './TemperaturFenster.svelte';
+import UebungslaufFenster from './UebungslaufFenster.svelte';
 import VerbandshausFenster from './VerbandshausFenster.svelte';
 import WeiterFragenFenster from './WeiterFragenFenster.svelte';
 import ZuchtbuchFenster from './ZuchtbuchFenster.svelte';
@@ -114,6 +117,9 @@ const FENSTER: { readonly [A in FensterArt]: Eintrag<A> } = {
   geraetehaendler: (_, schliessen) => zeige(GeraetehaendlerFenster, { schliessen }),
   anschlagbrett: (_, schliessen) => zeige(AnschlagbrettFenster, { schliessen }),
   minispiel: (f, schliessen) => zeige(MinispielFenster, { startId: f.startId, schliessen }),
+  anlage: (f, schliessen) => zeige(AnlageFenster, { anlage: f.anlage, schliessen }),
+  lehrauftrag: (f, schliessen) => zeige(LehrauftragFenster, { coachId: f.coachId, schliessen }),
+  uebungslauf: (f, schliessen) => zeige(UebungslaufFenster, { drachenId: f.drachenId, ziel: f.ziel, schliessen }),
   ergebnis: (f, schliessen) => zeige(ErgebnisFenster, { festtagId: f.festtagId, schliessen }),
   post: (_, schliessen) => zeige(PostFenster, { schliessen }),
   brief: (f, schliessen) => (istMoment(f.briefId)

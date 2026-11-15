@@ -25,14 +25,14 @@ Genau eine Liste: `SPIEL_ARTEN` (`daten/arten.ts`, Typ `SpielArt`), dazu `SPIEL_
 
 | Funktion | Zweck |
 |---|---|
-| `neuesSpiel(seed, { gestuetName? })` | Start-Gestüt nach `START` (`daten/wirtschaft.ts`): das Gründerpaar (`GRUENDERPAAR`, siehe „Gründerpaar“), ihr erstes Ei im Nest (schlüpft sicher), Startgeld, alle Gebäude in Stufe 1, Stallbursche, Willkommensbrief, Händlerangebot. Die Mutter hat Legepause. **Vorschlag für den ersten Plan der Zuwendung:** beide Gründer spielen und pflegen. Das Spiel steht am **Halt „Jahreszeit“** (`haltInfo`): Die App zeigt zuerst den Plan des Frühlings. |
+| `neuesSpiel(seed, { gestuetName? })` | Start-Gestüt nach `START` (`daten/wirtschaft.ts`): das Gründerpaar (`GRUENDERPAAR`, siehe „Gründerpaar“), ihr erstes Ei im Nest (schlüpft sicher), Startgeld, alle Gebäude in ihrer Startstufe (`GEBAEUDE[g].start`: Stufe 1, die Anlagen des Trainingsplatzes 0), Stallbursche, Willkommensbrief, Händlerangebot. Die Mutter hat Legepause. **Vorschlag für den ersten Plan der Zuwendung:** beide Gründer spielen und pflegen. Das Spiel steht am **Halt „Jahreszeit“** (`haltInfo`): Die App zeigt zuerst den Plan des Frühlings. |
 | `weiter(stand, { maxWochen? }) → WeiterErgebnis` | **„Weiter“** (ADR 0013): schließt Wochen nacheinander ab, bis ein Halt erreicht ist (siehe „Zeit im Fluss“). |
 | `naechsteWoche(stand) → WeiterErgebnis` | **„Nur eine Woche weiter“** (Einzelschritt); hält ebenso, wenn ein neuer Anlass entsteht. |
 | `beendeWoche(stand) → { stand, bericht }` | Der **Rechenschritt** einer Woche (für Tests und Werkzeuge; die App nimmt `weiter`/`naechsteWoche`). Reihenfolge: offene Starts (Personal) → in der letzten Woche des Jahres **Ehrung der Jahreswertung** → **Schwerpunkte der Zuwendung** (Stimmungspunkte besonderer Tage dieser Woche zählen mit) → Fütterung/Wachstum/Training → Bindung, Stimmung, Phasenwechsel (**Kinderstube**: Einzug, Erwachsenwerden, Bedenkzeit), Eigenheiten (beim Halbstarken), Entdeckungen → Kosten → neue Woche: Schlupf zu Hause → **Halter** → Abschied am Lebensende (eigene und bei Haltern; Schwerpunkte werden frei) → Jahreswechsel (Verbands- und Zuchtbuchgebühr) → **Briefe der Halter** → Markt → Abrechnung (Gönner) → Zuchtnotizbuch → **Bindungsmomente** (Briefe) → Einladung zum Festtag → neue Jahreszeit: neue besondere Tage, vergangene Schauvorbereitungen entfallen → Archiv (alte Ranglisten, alte Einladungen) → **Zeitraum** fortschreiben (`stand.zeit.zeitraum`). Wirft `ausflugLaeuft`, solange ein Ausflug auf die Wahl wartet. `bericht.ereignisse`, `bericht.finanzen` (`Finanzen`). |
 | `serialisiere(stand)` / `deserialisiere(text)` | Speichern/Laden mit Formatprüfung, Version und `MIGRATIONEN` (siehe „Spielstand und Migrationen“). |
 | `setzeAssistenzmodus(stand, an)` | Barrierefreiheit: Beim selbst geführten Start gilt `ASSISTENZ_P` (ersetzt das Minispiel, Bindungszuwachs bleibt). |
 
-Ereignisarten (`EreignisArt`): `besondererTag` (nur im Zeitraum), `schlupf`, `taubesEi` (zu Hause oder beim Halter), `eiAbgegeben` (gelagertes Ei geht von selbst an einen Halter), `schlupfbrief`, `kinderstube`, `zuchtbuch` (Erfolgsbrief eines Halters), `mutation` (Besonderheit beim Schlupf), `phasenwechsel` (auch „zuchtreif“), `jahreszeit`, `neuesJahr`, `markt`, `wettbewerb`, `warnung`, `mangel`, `insolvenz`, `notizbuch`, `kosten`, `tagewerk` (Zusammenfassung der Zuwendung der Woche), `entdeckung`, `bindung`, `abschied`. `eiVerfallen` kommt nicht mehr vor (bleibt im Typ für alte Berichte).
+Ereignisarten (`EreignisArt`): `besondererTag` (nur im Zeitraum), `schlupf`, `taubesEi` (zu Hause oder beim Halter), `eiAbgegeben` (gelagertes Ei geht von selbst an einen Halter), `schlupfbrief`, `kinderstube`, `zuchtbuch` (Erfolgsbrief eines Halters), `mutation` (Besonderheit beim Schlupf), `phasenwechsel` (auch „zuchtreif“), `jahreszeit`, `neuesJahr`, `markt`, `wettbewerb`, `warnung`, `mangel`, `insolvenz`, `notizbuch`, `kosten`, `tagewerk` (Zusammenfassung der Zuwendung der Woche), `entdeckung`, `bindung`, `abschied`, `lehrauftrag` (Meistertechnik gelernt oder Lehrauftrag beendet). `eiVerfallen` kommt nicht mehr vor (bleibt im Typ für alte Berichte).
 
 ### Spielstand und Migrationen
 
@@ -83,7 +83,7 @@ Die Woche bleibt die Recheneinheit, aber nicht die Zugeinheit. **Ablauf eines Sp
 
 ## Gebäude und Unterbringung
 
-Jedes Gebäude (`stall`, `bruthaus`, `labor`, `kontor`, `sonnenwiese`) hat sichtbare Ausbaustufen (`stand.gebaeude[g]`, 1 = Grundstufe). Namen, Kapazitäten, Preise und Beschreibungen je Stufe: `GEBAEUDE` (`daten/wirtschaft.ts`). Der Stall gibt Boxen (höhere Stufen heben die Stimmung), das Bruthaus Nester für Eier in Brut und Schlüpflinge und Plätze in der **Kinderstube** (`KINDERSTUBE`), das Labor Stellplätze für Geräte (`GERAETE[g].stellplaetze`), das Kontor einen Aufschlag auf Verkaufserlöse (`KONTOR_VERKAUFSBONUS`), die Sonnenwiese Plätze für Ruheständler.
+Jedes Gebäude (`stall`, `bruthaus`, `labor`, `kontor`, `sonnenwiese` und die Anlagen des Trainingsplatzes, siehe unten) hat sichtbare Ausbaustufen (`stand.gebaeude[g]`, 1 = Grundstufe, 0 = nicht gebaut). Fehlt ein Gebäude in einem geladenen Stand, ergänzt das Laden es mit Stufe 0 (`ergaenzeAufzaehlungen`). Namen, Kapazitäten, Preise und Beschreibungen je Stufe: `GEBAEUDE` (`daten/wirtschaft.ts`). Der Stall gibt Boxen (höhere Stufen heben die Stimmung), das Bruthaus Nester für Eier in Brut und Schlüpflinge und Plätze in der **Kinderstube** (`KINDERSTUBE`), das Labor Stellplätze für Geräte (`GERAETE[g].stellplaetze`), das Kontor einen Aufschlag auf Verkaufserlöse (`KONTOR_VERKAUFSBONUS`), die Sonnenwiese Plätze für Ruheständler.
 
 | Funktion | Zweck | Prüfung |
 |---|---|---|
@@ -93,6 +93,21 @@ Jedes Gebäude (`stall`, `bruthaus`, `labor`, `kontor`, `sonnenwiese`) hat sicht
 | `gebaeudeStufe(stand, g)`, `kapazitaet(stand, g)` | Kurzabfragen | |
 | `unterbringung(stand)` | **Wer wohnt wo** (für Raumansichten): `boxen` (je Box Drachen-ID oder `null`), `notunterbringung`, `nester` (je Nest `{ art: 'ei' \| 'schluepfling', id }` oder `null`), `gelagerteEier`, `kinderstube` (je Platz Drachen-ID oder `null`), `sonnenwiese` | |
 | `belegteBoxen`, `freieBoxen`, `boxDrachen`, `schluepflinge`, `belegteNester`, `freieNester`, `freieWiesenplaetze`, `kinderstubenPlaetze`, `kinderstubenTiere`, `freieKinderstubenPlaetze` | Hilfen (Kinderstuben-Tiere belegen keine Box) | |
+
+### Trainingsplatz (ADR 0022)
+
+Je Disziplin eine **Anlage** (`ANLAGEN`: Präsentationsring, Flugparcours, Schießstand) in zwei Stufen, beim Spielstart nicht gebaut; gebaut wird wie jedes Gebäude (`baueAus`, Preise in `TRAININGSANLAGE`). Welche Anlage zu welcher Disziplin gehört, steht vollständig in `ANLAGE_DER_DISZIPLIN`; Flug- und Bodenrennen teilen sich den Flugparcours. Stufe 1 beschleunigt das **Plantraining** der Disziplin (`anlagenTrainingsFaktor`, im Wochenlauf neben Coach, Eigenheiten und Mentoren), Stufe 2 erlaubt **Lehraufträge** für die Meistertechnik. Keine Anlage hebt eine Obergrenze. Training ohne Anlage geht wie zuvor.
+
+| Funktion | Zweck | Prüfung |
+|---|---|---|
+| `trainingsplatz(stand)` | `{ sichtbar, anlagen: AnlagenInfo[] }`: je Anlage Stufe, Disziplinen, Trainingsfaktor, Meistertechniken (Name, Wirkung) und die Coaches, die dort stehen; `sichtbar` erst mit der ersten gebauten Anlage | |
+| `uebungslauf(stand, drachenId, ziel, lauf?)` | **Übungslauf**, reine Abfrage: Aufgabe des Minispiels mit dem Bezug des Drachen (`Minispielaufgabe`), Werte, Basiswert, Korridor (Schau) und Einflüsse; `ziel` = `{ disziplin: 'schau' }`, `{ disziplin: 'rennen', strecke }` oder `{ disziplin: 'zielschiessen', zielbahn }`; `lauf` wählt eine andere Strecke bzw. andere Ziele. Kein Gegnerfeld, kein Start, ändert den Stand nicht | `pruefeUebungslauf` (Anlage gebaut, eigener Drache im Stall, ab halbstark) |
+| `uebungsErgebnis(lauf, ausfuehrung)` | eigenes Ergebnis in der Einheit der Disziplin und die Führungsgüte p, ohne Platz und ohne Lohn (Schau: p; Rennen: `{ zeit }`; Zielschießen: `{ punkte }`) | wie `werteStartAus` (`pruefeRennzeit`, `pruefePunkte`) |
+| `beginneLehrauftrag(stand, coachId, drachenId, technikId)` | Ein Coach der Disziplin lehrt dem Drachen nebenher eine Meistertechnik (`Personal.lehrauftrag`); nach `LEHRAUFTRAG.wochen` Wochen gelernt (Wochenlauf: Lebensbuch, Bericht, Ereignis `lehrauftrag`) | `pruefeLehrauftrag` (kein Stallbursche, Coach der Disziplin, Anlage in der nötigen Stufe, Coach lehrt niemanden sonst, Drache wie beim Üben: ab halbstark, Rennklasse, nicht schon gelernt, freier Technikplatz) |
+| `brecheLehrauftragAb(stand, coachId)` | Abbruch, der Fortschritt verfällt | `pruefeLehrauftragAbbruch` |
+| `lehrauftraege(stand)` | laufende Aufträge `{ coach, drache, technik, wochen, gesamt, fertigInWoche }` | |
+
+Ein Coach lehrt einen Drachen zur Zeit. Der Auftrag belegt beim Drachen einen der `TECHNIK.maxAktiv` Technikplätze (`belegteTechnikPlaetze`). Er endet ohne Technik, wenn der Coach entlassen wird (der Auftrag hängt am Coach) oder der Drache den Stall verlässt (Verkauf, Vermittlung, Ruhestand, Abschied); das meldet der Wochenlauf. Ein fehlendes `lehrauftrag` heißt „lehrt nichts“ (auch in älteren Ständen).
 
 **Überbelegung:** Schlüpflinge bleiben in ihrem Nest im Bruthaus und brauchen keine Box, Jungtiere in der Kinderstube auch nicht. Ab dem Jungdrachen braucht jeder übrige Drache im Stall eine Box; wer keine hat, kommt in die **Notunterbringung** (Kosten `KOSTEN.notunterbringung`, Warnung, Stimmungsabzug). Boxen werden nach Ankunft (ID) vergeben, damit sie stabil bleiben, solange niemand auszieht. Kauf vom Händler braucht eine freie Box. Ruheständler brauchen keine Box.
 
@@ -191,19 +206,22 @@ Je Jahreszeit gibt es `SCHWERPUNKTE_JE_JAHRESZEIT` **Schwerpunkte** und `BESONDE
 
 ### Besondere Tage
 
-Einzeln eingesetzt, **sie verfallen am Ende der Jahreszeit** (kein Ansparen). Jeder Tag liefert eine kurze Szene: `TagErgebnis` `{ art, zielId, titel, text, wirkungen: string[], bindungsmomente: Brief[] }` (Texte aus `TAG_TEXTE`, `TECHNIKEN[..].uebung`, `AUSFLUG_SZENEN`). Er zählt als Zuwendung der Woche (Stimmungspunkte `stand.zuwendung.stimmung`) und steht im Brief über den Zeitraum.
+Einzeln eingesetzt, **sie verfallen am Ende der Jahreszeit** (kein Ansparen). Jeder Tag liefert eine kurze Szene: `TagErgebnis` `{ art, zielId, titel, text, wirkungen: string[], bindungsmomente: Brief[] }` (Texte aus `TAG_TEXTE`, `TECHNIKEN[..].lernweg.uebung`, `AUSFLUG_SZENEN`). Er zählt als Zuwendung der Woche (Stimmungspunkte `stand.zuwendung.stimmung`) und steht im Brief über den Zeitraum.
 
 | Funktion | Zweck | Prüfung |
 |---|---|---|
 | `besondereTage(stand)` | `{ saison, jahreszeit, gesamt, uebrig, genutzt: GenutzterTag[], letzteWoche, ausflugLaeuft }` | `pruefeBesondererTag` (Tag übrig, kein Ausflug offen) |
 | `pflegeBrut(stand, zielId)` | **Brutpflege** für ein Ei im Nest (`BRUTPFLEGE_TAG`: Schlupfchance, Startbindung und Startwerte) oder ein Jungtier im Nest bzw. in der Kinderstube (Bindung, Wachstum, Prägung) | `pruefeBrutpflege` |
 | `bereiteSchauVor(stand, drachenId)` | **Schauvorbereitung** für den nächsten Festtag (diese Woche oder später): Schau-Basiswert dort höher (`SCHAUVORBEREITUNG`); `Drache.schauvorbereitung`; entfällt nach dem Festtag | `pruefeSchauvorbereitung` (ab halbstark, nicht im Ruhestand, noch nicht genannt) |
-| `uebeTechnik(stand, drachenId, technikId)` | **Technik üben:** ein Teil des Wegs (`TECHNIK.tage` Tage bis gelernt), Erfahrung, etwas Erschöpfung; gelernt → Lebensbuch | `pruefeTechnik` (ab halbstark, höchstens `TECHNIK.maxAktiv` begonnene oder gelernte) |
-| `technikInfo(stand, drachenId)` | **Fenster „Technik üben“:** alle Techniken mit `fortschritt`, `gelernt`, `aktiv`, `anwendungText`, `grund` | |
+| `uebeTechnik(stand, drachenId, technikId)` | **Technik üben:** ein Teil des Wegs (`TECHNIK.tage` Tage bis gelernt, mit Mentor `TECHNIK.tageMitMentor`), Erfahrung, etwas Erschöpfung; gelernt → Fortschritt `TECHNIK.tage` und Lebensbuch | `pruefeTechnik` (nur Übungstechniken; ab halbstark, höchstens `TECHNIK.maxAktiv` begonnene, gelernte oder gerade gelehrte) |
+| `technikInfo(stand, drachenId)` | **Fenster „Technik üben“:** alle Techniken mit `lernart` (`uebung` oder `lehrauftrag`), `wirkungText` (Meistertechniken), `fortschritt`, `tage`, `mentor`, `gelernt`, `aktiv`, `anwendungText`, `grund` | |
+| `technikMentor(stand, d, technikId)`, `technikTage(stand, d, technikId)` | **Mentor:** ein Ruheständler, der die Technik beherrscht und vor dem Drachen geschlüpft ist; mit ihm reichen `TECHNIK.tageMitMentor` Übungstage | |
 | `vergesseTechnik(stand, drachenId, technikId)` | Platz für eine neue Technik (kein besonderer Tag) | `pruefeVergessen` |
-| `technikWirkung(d, v)`, `technikWirkt(def, v)`, `gelernteTechniken(d)`, `vorbereitungsFaktor(d, v)` | Hilfen (Basiswert) | |
+| `technikWirkung(d, v)`, `technikWirkt(def, v)`, `gelernteTechniken(d)`, `vorbereitungsFaktor(d, v)` | Hilfen (Basiswert und Handhabung) | |
 
-**Techniken** (`TECHNIKEN`, für die Schau und je Rennklasse einige, jede mit einem Anwendungsfall: Strecke und Rennklasse, Schauklasse oder Jahreszeit; Techniken einer Rennklasse lernt nur, wer dort startet). Eine gelernte Technik hebt den **Basiswert in ihrem Anwendungsfall** um `TECHNIK.bonus`; sie steht in `Basiswert.technik` und in den Einflüssen von Startaussicht und Startvorbereitung (`quelle: 'technik'`, mit `basis`, `o: 0`), die Schauvorbereitung als `quelle: 'vorbereitung'`.
+**Techniken** (`TECHNIKEN`, jede mit einem Anwendungsfall: Strecke und Rennklasse, Schauklasse, Zielbahn oder Jahreszeit; Techniken einer Rennklasse lernt nur, wer dort startet). Zwei Arten, unterschieden durch `lernweg` und `wirkung` (ADR 0022):
+- **Übungstechniken** (`lernweg.weg: 'uebung'`, je Schau, Rennklasse und Zielschießen drei) lernt man an besonderen Tagen. Eine gelernte hebt den **Basiswert in ihrem Anwendungsfall** um `TECHNIK.bonus` (`wirkung.art: 'basiswert'`); sie steht in `Basiswert.technik` und in den Einflüssen von Startaussicht und Startvorbereitung (`quelle: 'technik'`, mit `basis`, `o: 0`), die Schauvorbereitung als `quelle: 'vorbereitung'`.
+- **Meistertechniken** (`lernweg.weg: 'lehrauftrag'`, je Schau, Rennklasse und Zielschießen eine, auf jeder Strecke und Bahn der Disziplin) lehrt ein Coach (siehe Trainingsplatz). Sie ändern einen sichtbaren Stellwert der **Handhabung** im Minispiel (`wirkung.art: 'handhabung'`, `Handhabung` in `daten/minispiele.ts`, Werte in `MEISTERTECHNIK`): Sog im Windschatten (`Fahrwerte.sog`), Energie je Sprint (`Fahrwerte.sprintKosten`), Haltezeit der Ladung (`Zielfuehrung.haltezeit`), in der Schau die Korridor-Obergrenze. Der Basiswert bleibt; `Basiswert.handhabung` trägt sie in `startbedingungen`, also in Minispiel, Bezugsläufe, Personal, Assistenzmodus, Startaussicht und Übungslauf gleichermaßen. In den Einflüssen stehen sie mit `handhabung` (Text) und in der Schau mit `o`. Gegner haben keine Techniken.
 
 ### Ausflug (zwei Schritte)
 
@@ -531,7 +549,7 @@ Stellwerte: `MARKT`, `RUF`, `GERAETE`, `PERSONAL_KANDIDATEN`, `COACH`, `KOSTEN` 
 | `rufFaktor(ruf)` | Ruf-Aufschlag auf Verkaufserlöse (Drachen und Eier, `RUF`) | |
 | `kaufeGeraet(stand, geraet)` | Geräte (`GERAETE` mit Preis, `ort`, `stellplaetze`) | `pruefeGeraetekauf` (Laborplatz, Geld) |
 | `belegteStellplaetze(stand)` | belegte Labor-Stellplätze | |
-| `personalKandidaten(stand)`, `stellePersonalEin`, `entlassePersonal` | Coaches (Rennen/Schau) und Wissenschaftler (Talentspäher, Tierärztin). Coaches führen die Starts, die der Züchter nicht selbst führt; ein guter Coach soll sich mit zwei regelmäßigen Startern tragen | |
+| `personalKandidaten(stand)`, `stellePersonalEin`, `entlassePersonal` | Coaches (je Disziplin) und Wissenschaftler (Talentspäher, Tierärztin). Coaches führen die Starts, die der Züchter nicht selbst führt; ein guter Coach soll sich mit zwei regelmäßigen Startern tragen. Entlassen beendet einen Lehrauftrag des Coaches | |
 | `prognose(stand, mutter, vater)` | nur mit Erbfolge-Abakus und nur für Loci, die bei beiden Eltern bekannt sind (`PROGNOSE_LOCI`; Parameter-Loci mit Ausprägung „zwischen …“; verdeckte Anlagen als „verdeckt: …“, wenn das verdeckende Gen beider Eltern bekannt ist, ohne Kopplung gerechnet); Vater auch Rückdecker oder Deckrüde | |
 | `nachwuchsVorschau(stand, mutter, vater)` | gezeichnete mögliche Kinder (siehe oben) | |
 
@@ -560,7 +578,8 @@ Stellwerte: `MARKT`, `RUF`, `GERAETE`, `PERSONAL_KANDIDATEN`, `COACH`, `KOSTEN` 
 | **Jahreszeit-Plan** | `zuwendungsplan(stand)` (Plätze, Hinweise, je Drache, besondere Tage), Knöpfe `setzeSchwerpunkt` / `pruefeSchwerpunkt`, `setzeZuwendung` / `pruefeZuwendung`, `bestaetigeZuwendung`; Auswahl je Drache `moeglicheZuwendung` |
 | **Besondere Tage** | `besondereTage(stand)` (übrig, genutzt, verfällt nach `letzteWoche`), `moeglicheZuwendung(stand, id).besondereTage`, Ergebnisfenster `TagErgebnis` |
 | **Ausflug** | Reisekarte `ausflugsziele`, Szene `beginneAusflug` / `laufenderAusflug`, Wahl `waehleImAusflug` / `pruefeAusflugswahl`; Daten `AUSFLUGSZIELE`, `AUSFLUG_SZENEN` |
-| **Techniken** | `technikInfo(stand, id)`, Knöpfe `uebeTechnik` / `pruefeTechnik`, `vergesseTechnik` / `pruefeVergessen`; in `sichtbareInfo(...).techniken` und den Einflüssen der Startaussicht |
+| **Techniken** | `technikInfo(stand, id)`, Knöpfe `uebeTechnik` / `pruefeTechnik`, `vergesseTechnik` / `pruefeVergessen`; in `sichtbareInfo(...).techniken` und den Einflüssen der Startaussicht; laufender Lehrauftrag: `lehrauftraege(stand)` |
+| **Trainingsplatz** | `trainingsplatz(stand)` (Anlagen, Coaches, `sichtbar`), Übungslauf: `uebungslauf` / `pruefeUebungslauf`, `uebungsErgebnis`; Lehrauftrag: `beginneLehrauftrag` / `pruefeLehrauftrag`, `brecheLehrauftragAb` / `pruefeLehrauftragAbbruch` |
 | **Schauvorbereitung, Brutpflege** | `bereiteSchauVor` / `pruefeSchauvorbereitung`, `pflegeBrut` / `pruefeBrutpflege` |
 | **Bindungsmoment** (Fenster) | Brief `art: 'bindungsmoment'`, `bindungsmomentInfo(stand, briefId)`; `sichtbareInfo(...).reitbar`, `.begleiter`, `hofbegleiter` |
 

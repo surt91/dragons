@@ -25,7 +25,8 @@
 import { pruefeGenom } from '../genetik/genom.ts';
 import { genschema, leseGenschema, mitAusfuehrlichenGenomen, mitKompaktenGenomen } from './speicherform.ts';
 import { jeDisziplin } from './grundlagen.ts';
-import { DISZIPLINEN, type Drache, SPIELSTAND_VERSION, type Spielstand, Spielfehler } from './typen.ts';
+import { GEBAEUDE } from './daten/wirtschaft.ts';
+import { DISZIPLINEN, type Drache, type GebaeudeId, SPIELSTAND_VERSION, type Spielstand, Spielfehler } from './typen.ts';
 import { starteZeit } from './zeit.ts';
 
 const FORMAT = 'drachengestuet-spielstand';
@@ -335,8 +336,10 @@ export function deserialisiere(text: string, migrationen: Readonly<Record<number
 
 /**
  * Füllt Felder auf, die mit einer Aufzählung wachsen (Kern-Regel 5): die Erfahrung je Disziplin (`DISZIPLINEN`) aller
- * Drachen im Stand und im Angebot der Händler; fehlt eine Disziplin, beginnt sie bei 0. Arbeitet auf dem fertig
- * migrierten Stand in heutiger Form, ist also keine Migration. Liefert denselben Stand, wenn nichts fehlt.
+ * Drachen im Stand und im Angebot der Händler; fehlt eine Disziplin, beginnt sie bei 0. Ebenso die Stufe je Gebäude
+ * (`GEBAEUDE`): Fehlt ein Gebäude (etwa die Anlagen des Trainingsplatzes in älteren Ständen), ist es nicht gebaut
+ * (Stufe 0). Arbeitet auf dem fertig migrierten Stand in heutiger Form, ist also keine Migration. Liefert denselben
+ * Stand, wenn nichts fehlt.
  */
 export function ergaenzeAufzaehlungen(stand: Spielstand): Spielstand {
   const voll = (d: Drache): Drache => {
@@ -354,7 +357,12 @@ export function ergaenzeAufzaehlungen(stand: Spielstand): Spielstand {
     geaendert ||= neu !== a.drache;
     return neu === a.drache ? a : { ...a, drache: neu };
   });
-  return geaendert ? { ...stand, drachen, markt: { ...stand.markt, angebot } } : stand;
+  const gebaeude: Partial<Record<GebaeudeId, number>> = stand.gebaeude ?? {};
+  const fehlend = (Object.keys(GEBAEUDE) as GebaeudeId[]).filter((g) => typeof gebaeude[g] !== 'number');
+  const mitGebaeuden = fehlend.length === 0 ? stand.gebaeude
+    : { ...stand.gebaeude, ...Object.fromEntries(fehlend.map((g) => [g, 0])) } as Record<GebaeudeId, number>;
+  if (!geaendert && mitGebaeuden === stand.gebaeude) return stand;
+  return { ...stand, drachen, markt: { ...stand.markt, angebot }, gebaeude: mitGebaeuden };
 }
 
 /** Ohne Genschema darf kein Genom kompakt stehen. */

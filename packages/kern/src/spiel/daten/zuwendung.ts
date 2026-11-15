@@ -4,6 +4,7 @@
  * Startwerte fürs Balancing.
  */
 import type { Disziplin, Rennklasse, Jahreszeit, Streckenprofil, Zielbahn } from '../typen.ts';
+import type { Handhabung } from './minispiele.ts';
 
 /** Besondere Tage je Jahreszeit; nicht genutzte verfallen am Ende der Jahreszeit. */
 export const BESONDERE_TAGE = {
@@ -27,6 +28,39 @@ export interface TechnikAnwendung {
   readonly jahreszeit?: Jahreszeit;
 }
 
+/**
+ * Wie eine Technik gelernt wird (ADR 0022):
+ * - `uebung`: an besonderen Tagen („Technik üben“), `TECHNIK.tage` Tage, mit einem Mentor weniger.
+ * - `lehrauftrag`: Meistertechnik; ein Coach der Disziplin lehrt sie nebenher (`LEHRAUFTRAG`), sobald die Anlage der
+ *   Disziplin mindestens `anlagenstufe` hat.
+ */
+export type TechnikLernweg =
+  | {
+    readonly weg: 'uebung';
+    /** Sätze für einen Übungstag (Platzhalter wie bei den Ausflügen, siehe `AUSFLUG_PLATZHALTER`); der Reihe nach je Fortschritt. */
+    readonly uebung: readonly [string, string, string];
+  }
+  | {
+    readonly weg: 'lehrauftrag';
+    readonly anlagenstufe: number;
+    /** Satz, wenn der Drache die Technik beherrscht (Platzhalter wie bei den Ausflügen, dazu `{coach}`). */
+    readonly gelernt: string;
+  };
+
+/**
+ * Was eine gelernte Technik in ihrem Anwendungsfall bewirkt:
+ * - `basiswert`: hebt den Basiswert um `TECHNIK.bonus` (die zwölf Techniken der besonderen Tage, ADR 0013).
+ * - `handhabung`: ändert einen sichtbaren Stellwert der Handhabung im Minispiel (Meistertechniken, ADR 0022).
+ */
+export type TechnikWirkungDef =
+  | { readonly art: 'basiswert' }
+  | {
+    readonly art: 'handhabung';
+    readonly handhabung: Partial<Handhabung>;
+    /** Was man im Minispiel merkt, kurz (z. B. „Ein Schnellstoß kostet weniger Kraft.“). */
+    readonly text: string;
+  };
+
 export interface TechnikDef {
   readonly id: string;
   readonly name: string;
@@ -34,128 +68,189 @@ export interface TechnikDef {
   /** Wo sie wirkt, in Worten (z. B. „Rennen auf der Sprintstrecke“). */
   readonly anwendungText: string;
   readonly beschreibung: string;
-  /** Sätze für einen Übungstag (Platzhalter wie bei den Ausflügen, siehe `AUSFLUG_PLATZHALTER`); der Reihe nach je Fortschritt. */
-  readonly uebung: readonly [string, string, string];
+  readonly lernweg: TechnikLernweg;
+  readonly wirkung: TechnikWirkungDef;
 }
 
-/** Je Schau, Rennklasse und Zielschießen drei Techniken (ADR 0013, Bodenrennen ADR 0017, Zielschießen ADR 0018). */
+/** Übungstechnik: an besonderen Tagen gelernt, +`TECHNIK.bonus` auf den Basiswert. */
+function geuebt(def: Omit<TechnikDef, 'lernweg' | 'wirkung'>, uebung: readonly [string, string, string]): TechnikDef {
+  return { ...def, lernweg: { weg: 'uebung', uebung }, wirkung: { art: 'basiswert' } };
+}
+
+/**
+ * Wirkung der Meistertechniken auf die Handhabung (ADR 0022). Vorläufig, abzunehmen im Spieltest: spürbar, aber kein
+ * Muss (Langzeit-Probe in `design/balancing.md`).
+ */
+export const MEISTERTECHNIK = {
+  /** Flugrennen: Der Windschatten zieht so viel schneller als der Schrittmacher; der Drache rückt dicht an ihn heran. */
+  sog: 1.08,
+  /** Bodenrennen: Ein Schnellstoß kostet nur diesen Anteil der Energie. */
+  sprintKosten: 0.8,
+  /** Zielschießen: Die volle Ladung hält so viel länger, die Hand wird dabei langsamer unruhig. */
+  haltezeit: 1.6,
+  /** Schau: Die Korridor-Obergrenze steigt um so viele Prozentpunkte (eine gute Vorführung bringt mehr). */
+  korridorO: 0.025,
+  /** Anlagenstufe, ab der ein Coach die Meistertechnik lehrt. */
+  anlagenstufe: 2,
+} as const;
+
+/**
+ * Lehrauftrag (ADR 0022): Ein Coach lehrt einem Drachen nebenher eine Meistertechnik, ohne besondere Tage. Er lehrt
+ * einen Drachen zur Zeit. Vorläufig, abzunehmen.
+ */
+export const LEHRAUFTRAG = {
+  /** Wochen bis zur gelernten Technik: eine Jahreszeit. */
+  wochen: 6,
+} as const;
+
+/**
+ * Je Schau, Rennklasse und Zielschießen drei Übungstechniken (ADR 0013, Bodenrennen ADR 0017, Zielschießen ADR 0018)
+ * und je eine Meistertechnik, die auf jeder Strecke bzw. Bahn der Disziplin gilt (ADR 0022).
+ */
 export const TECHNIKEN: Readonly<Record<string, TechnikDef>> = {
-  blitzstart: {
+  blitzstart: geuebt({
     id: 'blitzstart', name: 'Blitzstart', anwendung: { disziplin: 'rennen', strecke: 'sprint', rennklasse: 'flug' }, anwendungText: 'Flugrennen auf der Sprintstrecke',
     beschreibung: 'Mit zwei kräftigen Flügelschlägen aus dem Stand auf volle Fahrt.',
-    uebung: [
-      '{name} übt den Absprung auf der Koppel. Noch etwas zu früh, aber mit viel Schwung.',
-      '{name} trifft den Moment schon öfter. Die Hühner flattern jedes Mal empört davon.',
-      '{name} schnellt auf dein Zeichen in die Luft. Der Blitzstart sitzt!',
-    ],
-  },
-  thermikflug: {
+  }, [
+    '{name} übt den Absprung auf der Koppel. Noch etwas zu früh, aber mit viel Schwung.',
+    '{name} trifft den Moment schon öfter. Die Hühner flattern jedes Mal empört davon.',
+    '{name} schnellt auf dein Zeichen in die Luft. Der Blitzstart sitzt!',
+  ]),
+  thermikflug: geuebt({
     id: 'thermikflug', name: 'Thermikflug', anwendung: { disziplin: 'rennen', strecke: 'langstrecke', rennklasse: 'flug' }, anwendungText: 'Flugrennen auf der Langstrecke',
     beschreibung: 'Warme Aufwinde finden und so Kraft sparen.',
-    uebung: [
-      '{name} kreist über dem Feld und sucht die warme Luft. Noch fällt {er} öfter durch, als {ihm} lieb ist.',
-      '{name} findet den ersten Aufwind allein und steigt ohne einen Flügelschlag.',
-      '{name} gleitet von Aufwind zu Aufwind, als hätte {er} nie etwas anderes getan.',
-    ],
-  },
-  steilkurve: {
+  }, [
+    '{name} kreist über dem Feld und sucht die warme Luft. Noch fällt {er} öfter durch, als {ihm} lieb ist.',
+    '{name} findet den ersten Aufwind allein und steigt ohne einen Flügelschlag.',
+    '{name} gleitet von Aufwind zu Aufwind, als hätte {er} nie etwas anderes getan.',
+  ]),
+  steilkurve: geuebt({
     id: 'steilkurve', name: 'Steilkurve', anwendung: { disziplin: 'rennen', strecke: 'bergpass', rennklasse: 'flug' }, anwendungText: 'Flugrennen über den Bergpass',
     beschreibung: 'Eng um Felsnadeln, ohne Fahrt zu verlieren.',
-    uebung: [
-      '{name} umrundet die alte Eiche. Weit, aber sauber.',
-      '{name} legt sich schon tief in die Kurve. Ein paar Blätter bleiben auf der Strecke.',
-      '{name} zieht so eng um die Eiche, dass dir die Mütze davonfliegt. Die Steilkurve sitzt.',
-    ],
-  },
-  standhaltung: {
+  }, [
+    '{name} umrundet die alte Eiche. Weit, aber sauber.',
+    '{name} legt sich schon tief in die Kurve. Ein paar Blätter bleiben auf der Strecke.',
+    '{name} zieht so eng um die Eiche, dass dir die Mütze davonfliegt. Die Steilkurve sitzt.',
+  ]),
+  standhaltung: geuebt({
     id: 'standhaltung', name: 'Standhaltung', anwendung: { disziplin: 'schau', klasse: 'art' }, anwendungText: 'Schauen in der Artklasse',
     beschreibung: 'Ruhig und gerade stehen, wie es der Standard verlangt.',
-    uebung: [
-      '{name} soll still stehen. Nach zehn Atemzügen juckt es aber doch am Schwanz.',
-      '{name} steht schon eine ganze Weile ruhig, Kopf hoch, Flügel angelegt.',
-      '{name} steht wie aus Stein gehauen, bis du lobst. Die Standhaltung sitzt.',
-    ],
-  },
-  fluegelfaecher: {
+  }, [
+    '{name} soll still stehen. Nach zehn Atemzügen juckt es aber doch am Schwanz.',
+    '{name} steht schon eine ganze Weile ruhig, Kopf hoch, Flügel angelegt.',
+    '{name} steht wie aus Stein gehauen, bis du lobst. Die Standhaltung sitzt.',
+  ]),
+  fluegelfaecher: geuebt({
     id: 'fluegelfaecher', name: 'Flügelfächer', anwendung: { disziplin: 'schau', klasse: 'offen' }, anwendungText: 'Schauen in der offenen Klasse',
     beschreibung: 'Die Flügel langsam öffnen, damit die Richter die ganze Zeichnung sehen.',
-    uebung: [
-      '{name} reißt die Flügel auf wie ein erschrockener Hahn. Das wird noch.',
-      '{name} öffnet die Flügel schon ruhiger und hält sie einen Moment.',
-      '{name} fächert die Flügel langsam auf, Feder um Feder. Der Flügelfächer sitzt.',
-    ],
-  },
-  hallenauftritt: {
+  }, [
+    '{name} reißt die Flügel auf wie ein erschrockener Hahn. Das wird noch.',
+    '{name} öffnet die Flügel schon ruhiger und hält sie einen Moment.',
+    '{name} fächert die Flügel langsam auf, Feder um Feder. Der Flügelfächer sitzt.',
+  ]),
+  hallenauftritt: geuebt({
     id: 'hallenauftritt', name: 'Hallenauftritt', anwendung: { disziplin: 'schau', jahreszeit: 'winter' }, anwendungText: 'Hallenschauen im Winter',
     beschreibung: 'Gelassen bleiben bei Lampen, Echo und vielen Zuschauern.',
-    uebung: [
-      'In der Scheune hallt jedes Geräusch. {name} zuckt bei jedem Eimer zusammen.',
-      '{name} schaut sich die Laternen schon neugierig an, statt sich zu ducken.',
-      '{name} schreitet durch die volle Scheune, als gehöre sie {ihm}. Der Hallenauftritt sitzt.',
-    ],
-  },
-  schnellstoss: {
+  }, [
+    'In der Scheune hallt jedes Geräusch. {name} zuckt bei jedem Eimer zusammen.',
+    '{name} schaut sich die Laternen schon neugierig an, statt sich zu ducken.',
+    '{name} schreitet durch die volle Scheune, als gehöre sie {ihm}. Der Hallenauftritt sitzt.',
+  ]),
+  schnellstoss: geuebt({
     id: 'schnellstoss', name: 'Schnellstoß', anwendung: { disziplin: 'rennen', strecke: 'sprint', rennklasse: 'boden' }, anwendungText: 'Bodenrennen auf der Sprintstrecke',
     beschreibung: 'Den Leib wie eine Feder spannen und auf das Zeichen vorschnellen.',
-    uebung: [
-      '{name} spannt sich auf der Koppel zusammen und schnellt los. Meist zu früh, aber mit Kraft.',
-      '{name} wartet schon auf dein Zeichen. Die Gänse machen {ihm} respektvoll Platz.',
-      '{name} schießt auf dein Zeichen über die Wiese wie ein losgelassenes Seil. Der Schnellstoß sitzt.',
-    ],
-  },
-  gleichschritt: {
+  }, [
+    '{name} spannt sich auf der Koppel zusammen und schnellt los. Meist zu früh, aber mit Kraft.',
+    '{name} wartet schon auf dein Zeichen. Die Gänse machen {ihm} respektvoll Platz.',
+    '{name} schießt auf dein Zeichen über die Wiese wie ein losgelassenes Seil. Der Schnellstoß sitzt.',
+  ]),
+  gleichschritt: geuebt({
     id: 'gleichschritt', name: 'Gleichschritt', anwendung: { disziplin: 'rennen', strecke: 'langstrecke', rennklasse: 'boden' }, anwendungText: 'Bodenrennen auf der Langstrecke',
     beschreibung: 'Im eigenen Takt bleiben und die Kraft über den ganzen Weg einteilen.',
-    uebung: [
-      '{name} läuft die Hofmauer entlang, mal schnell, mal langsam. Der Takt fehlt noch.',
-      '{name} findet einen ruhigen Takt und hält ihn eine ganze Runde.',
-      '{name} zieht Runde um Runde gleichmäßig dahin und atmet kaum schneller. Der Gleichschritt sitzt.',
-    ],
-  },
-  geroellgang: {
+  }, [
+    '{name} läuft die Hofmauer entlang, mal schnell, mal langsam. Der Takt fehlt noch.',
+    '{name} findet einen ruhigen Takt und hält ihn eine ganze Runde.',
+    '{name} zieht Runde um Runde gleichmäßig dahin und atmet kaum schneller. Der Gleichschritt sitzt.',
+  ]),
+  geroellgang: geuebt({
     id: 'geroellgang', name: 'Geröllgang', anwendung: { disziplin: 'rennen', strecke: 'bergpass', rennklasse: 'boden' }, anwendungText: 'Bodenrennen über den Bergpass',
     beschreibung: 'Sicher über loses Gestein, ohne abzurutschen.',
-    uebung: [
-      '{name} kriecht über den Steinhaufen hinter der Scheune. Ein paar Brocken rollen mit.',
-      '{name} setzt die Füße schon mit Bedacht und hält sich gut am Hang.',
-      '{name} gleitet über das Geröll, als wäre es eine Wiese. Der Geröllgang sitzt.',
-    ],
-  },
-  atemruhe: {
+  }, [
+    '{name} kriecht über den Steinhaufen hinter der Scheune. Ein paar Brocken rollen mit.',
+    '{name} setzt die Füße schon mit Bedacht und hält sich gut am Hang.',
+    '{name} gleitet über das Geröll, als wäre es eine Wiese. Der Geröllgang sitzt.',
+  ]),
+  atemruhe: geuebt({
     id: 'atemruhe', name: 'Atemruhe', anwendung: { disziplin: 'zielschiessen', zielbahn: 'scheiben' }, anwendungText: 'Zielschießen auf Scheiben',
     beschreibung: 'Vor dem Schuss ausatmen und ganz still werden.',
-    uebung: [
-      '{name} zielt auf die Scheibe am Zaun. Kurz vor dem Schuss zuckt der Schwanz, und der Odem geht daneben.',
-      '{name} atmet aus, bevor {er} zielt. Die Scheibe bekommt schon einen Brandfleck am Rand.',
-      '{name} wird ganz still, atmet aus und trifft die Mitte. Die Atemruhe sitzt.',
-    ],
-  },
-  hoherBogen: {
+  }, [
+    '{name} zielt auf die Scheibe am Zaun. Kurz vor dem Schuss zuckt der Schwanz, und der Odem geht daneben.',
+    '{name} atmet aus, bevor {er} zielt. Die Scheibe bekommt schon einen Brandfleck am Rand.',
+    '{name} wird ganz still, atmet aus und trifft die Mitte. Die Atemruhe sitzt.',
+  ]),
+  hoherBogen: geuebt({
     id: 'hoherBogen', name: 'Hoher Bogen', anwendung: { disziplin: 'zielschiessen', zielbahn: 'weite' }, anwendungText: 'Zielschießen auf Weitziele',
     beschreibung: 'Den Odem schräg nach oben schicken, damit er weiter trägt.',
-    uebung: [
-      '{name} schickt den Odem steil in die Luft. Die Krähen schimpfen, das Ziel bleibt heil.',
-      '{name} findet den richtigen Winkel immer öfter. Der Odem landet kurz vor dem Pfahl.',
-      '{name} schickt den Odem in einem weiten Bogen bis zum Pfahl am Feldrand. Der Hohe Bogen sitzt.',
-    ],
-  },
-  volleLadung: {
+  }, [
+    '{name} schickt den Odem steil in die Luft. Die Krähen schimpfen, das Ziel bleibt heil.',
+    '{name} findet den richtigen Winkel immer öfter. Der Odem landet kurz vor dem Pfahl.',
+    '{name} schickt den Odem in einem weiten Bogen bis zum Pfahl am Feldrand. Der Hohe Bogen sitzt.',
+  ]),
+  volleLadung: geuebt({
     id: 'volleLadung', name: 'Volle Ladung', anwendung: { disziplin: 'zielschiessen', zielbahn: 'kruege' }, anwendungText: 'Zielschießen auf Tonkrüge',
     beschreibung: 'Den Odem bis zum Letzten aufladen und auf einmal loslassen.',
-    uebung: [
-      '{name} lädt den Odem auf und hustet ihn zu früh heraus. Der Krug wackelt nur.',
-      '{name} hält die Ladung schon länger. Der Krug bekommt einen Sprung.',
-      '{name} lädt bis zum Letzten auf und lässt los. Der Krug zerspringt in hundert Scherben. Die volle Ladung sitzt.',
-    ],
+  }, [
+    '{name} lädt den Odem auf und hustet ihn zu früh heraus. Der Krug wackelt nur.',
+    '{name} hält die Ladung schon länger. Der Krug bekommt einen Sprung.',
+    '{name} lädt bis zum Letzten auf und lässt los. Der Krug zerspringt in hundert Scherben. Die volle Ladung sitzt.',
+  ]),
+  // ---- Meistertechniken (ADR 0022): ein Coach lehrt sie an der Anlage der Stufe 2; sie wirken auf die Handhabung.
+  grosserAuftritt: {
+    id: 'grosserAuftritt', name: 'Großer Auftritt', anwendung: { disziplin: 'schau' }, anwendungText: 'jeder Schau',
+    beschreibung: 'Den Ring ganz für sich einnehmen, damit jede gelungene Geste beim Richter ankommt.',
+    lernweg: {
+      weg: 'lehrauftrag', anlagenstufe: MEISTERTECHNIK.anlagenstufe,
+      gelernt: '{name} schreitet in den Ring, als gehöre er {ihm}. {coach} nickt zufrieden: Der Große Auftritt sitzt.',
+    },
+    wirkung: { art: 'handhabung', handhabung: { korridorO: MEISTERTECHNIK.korridorO }, text: 'Eine gute Vorführung bringt mehr Richterpunkte.' },
+  },
+  sogflug: {
+    id: 'sogflug', name: 'Sogflug', anwendung: { disziplin: 'rennen', rennklasse: 'flug' }, anwendungText: 'jedem Flugrennen',
+    beschreibung: 'Sich vom Sog des Schrittmachers bis dicht an seinen Schwanz ziehen lassen.',
+    lernweg: {
+      weg: 'lehrauftrag', anlagenstufe: MEISTERTECHNIK.anlagenstufe,
+      gelernt: '{name} hängt sich hinter den Schrittmacher und lässt sich ziehen. {coach} lacht: Der Sogflug sitzt.',
+    },
+    wirkung: { art: 'handhabung', handhabung: { sog: MEISTERTECHNIK.sog }, text: 'Im Windschatten rückt er dicht an den Schrittmacher heran.' },
+  },
+  langerAtem: {
+    id: 'langerAtem', name: 'Langer Atem', anwendung: { disziplin: 'rennen', rennklasse: 'boden' }, anwendungText: 'jedem Bodenrennen',
+    beschreibung: 'Die Kraft so einteilen, dass sie für einen Schnellstoß mehr reicht.',
+    lernweg: {
+      weg: 'lehrauftrag', anlagenstufe: MEISTERTECHNIK.anlagenstufe,
+      gelernt: '{name} stößt am Hang dreimal vor und atmet kaum schneller. {coach} ist zufrieden: Der Lange Atem sitzt.',
+    },
+    wirkung: { art: 'handhabung', handhabung: { sprintKosten: MEISTERTECHNIK.sprintKosten }, text: 'Ein Schnellstoß kostet weniger Kraft.' },
+  },
+  langeGlut: {
+    id: 'langeGlut', name: 'Lange Glut', anwendung: { disziplin: 'zielschiessen' }, anwendungText: 'jedem Zielschießen',
+    beschreibung: 'Die volle Ladung im Schlund halten, ohne dass die Hand unruhig wird.',
+    lernweg: {
+      weg: 'lehrauftrag', anlagenstufe: MEISTERTECHNIK.anlagenstufe,
+      gelernt: '{name} hält die Glut, bis {coach} das Zeichen gibt, und trifft die Mitte. Die Lange Glut sitzt.',
+    },
+    wirkung: { art: 'handhabung', handhabung: { haltezeit: MEISTERTECHNIK.haltezeit }, text: 'Die volle Ladung hält länger, die Hand bleibt dabei ruhiger.' },
   },
 };
 
 export const TECHNIK = {
   /** Übungstage bis zur gelernten Technik (ein Tag bringt ein Drittel des Wegs). */
   tage: 3,
+  /** Übungstage, wenn ein älterer Ruheständler des Gestüts die Technik beherrscht und als Mentor hilft (ADR 0022). */
+  tageMitMentor: 2,
   /** Höchstens so viele Techniken (gelernt oder begonnen) je Drache. */
   maxAktiv: 4,
-  /** Eine gelernte Technik hebt den Basiswert in ihrem Anwendungsfall um 2 %. */
+  /** Eine gelernte Übungstechnik hebt den Basiswert in ihrem Anwendungsfall um 2 % (Meistertechniken: `MEISTERTECHNIK`). */
   bonus: 0.02,
   /** Erfahrung in der Disziplin je Übungstag (vor der Dämpfung zur Obergrenze). */
   erfahrung: 0.5,

@@ -5,8 +5,10 @@
  */
 import { TAETIGKEITEN, ZUWENDUNG } from './daten/drachenleben.ts';
 import {
-  BESONDERE_TAGE, BRUTPFLEGE_TAG, SCHAUVORBEREITUNG, TAG_TEXTE, TECHNIK, TECHNIKEN, type TechnikDef,
+  BESONDERE_TAGE, BRUTPFLEGE_TAG, SCHAUVORBEREITUNG, TAG_TEXTE, TECHNIK, TECHNIKEN, type TechnikDef, type TechnikLernweg,
 } from './daten/zuwendung.ts';
+import { type Handhabung, KEINE_HANDHABUNG } from './daten/minispiele.ts';
+import { ANLAGE_DER_DISZIPLIN, GEBAEUDE } from './daten/wirtschaft.ts';
 import { schreibeBindungsmomente } from './bindungsmomente.ts';
 import { bindungsZuwachs, erfahrungsZuwachs, hatEigenheit, mitBindung, mitLebensbuch, saisonSchluessel } from './drachenleben.ts';
 import { type Veranstaltung, naechsterFesttag } from './festtage.ts';
@@ -18,7 +20,7 @@ import { DISZIPLIN, DISZIPLIN_NAMEN, RENNKLASSEN } from './daten/wettbewerb.ts';
 import { EIGENHEITEN_AB_WOCHE } from './erzeugung.ts';
 import {
   type BesondererTagArt, type Brief, type Disziplin, type Drache, type GenutzterTag, type Jahreszeit, LEISTUNGSATTRIBUTE,
-  type Leistungsattribut, type Rennklasse, type Spielstand, Spielfehler,
+  type Lehrauftrag, type Leistungsattribut, type Personal, type Rennklasse, type Spielstand, Spielfehler,
 } from './typen.ts';
 
 /** Zahl für Texte: eine Nachkommastelle mit Komma, ohne „,0“. */
@@ -240,12 +242,66 @@ export function gelernteTechniken(d: Pick<Drache, 'techniken'>): TechnikDef[] {
   return Object.entries(d.techniken ?? {}).filter(([id, t]) => t >= TECHNIK.tage && TECHNIKEN[id]).map(([id]) => TECHNIKEN[id]!);
 }
 
-/** Gelernte Techniken, die bei dieser Veranstaltung wirken; Faktor auf den Basiswert (+2 % je Technik). */
+/** Legt Änderungen der Handhabung zusammen: Faktoren multiplizieren sich, Verschiebungen addieren sich. */
+function mitHandhabung(a: Handhabung, b: Partial<Handhabung>): Handhabung {
+  return {
+    sog: a.sog * (b.sog ?? 1),
+    sprintKosten: a.sprintKosten * (b.sprintKosten ?? 1),
+    haltezeit: a.haltezeit * (b.haltezeit ?? 1),
+    korridorO: a.korridorO + (b.korridorO ?? 0),
+  };
+}
+
+/**
+ * Gelernte Techniken, die bei dieser Veranstaltung wirken: Übungstechniken als Faktor auf den Basiswert (+2 % je
+ * Technik), Meistertechniken als Handhabung im Minispiel (ADR 0022).
+ */
 export function technikWirkung(
   d: Pick<Drache, 'techniken'>, v: Pick<Veranstaltung, 'disziplin' | 'strecke' | 'rennklasse' | 'zielbahn' | 'klasse' | 'woche'>,
-): { faktor: number; techniken: TechnikDef[] } {
+): { faktor: number; handhabung: Handhabung; techniken: TechnikDef[] } {
   const techniken = gelernteTechniken(d).filter((t) => technikWirkt(t, v));
-  return { faktor: 1 + TECHNIK.bonus * techniken.length, techniken };
+  let faktor = 1;
+  let handhabung = KEINE_HANDHABUNG;
+  for (const t of techniken) {
+    const w = t.wirkung;
+    switch (w.art) {
+      case 'basiswert':
+        faktor += TECHNIK.bonus;
+        break;
+      case 'handhabung':
+        handhabung = mitHandhabung(handhabung, w.handhabung);
+        break;
+      default:
+        w satisfies never;
+    }
+  }
+  return { faktor, handhabung, techniken };
+}
+
+/** Wie man die Technik lernt, für die Anzeige: an besonderen Tagen oder vom Coach (Lehrauftrag). */
+export type TechnikLernart = TechnikLernweg['weg'];
+
+/** Was eine Meistertechnik im Minispiel ändert, in Worten; `null` bei Techniken, die den Basiswert heben. */
+export function wirkungText(def: TechnikDef): string | null {
+  const w = def.wirkung;
+  switch (w.art) {
+    case 'basiswert': return null;
+    case 'handhabung': return w.text;
+    default: return w satisfies never;
+  }
+}
+
+/** Übungstage bis zur Technik und der Mentor, der sie verkürzt (nur Übungstechniken; Meistertechniken lehrt der Coach). */
+function uebungstage(stand: Spielstand, d: Pick<Drache, 'id' | 'geschluepft'>, def: TechnikDef): { tage: number; mentor: Drache | null } {
+  const l = def.lernweg;
+  switch (l.weg) {
+    case 'uebung': {
+      const mentor = technikMentor(stand, d, def.id);
+      return { tage: mentor ? TECHNIK.tageMitMentor : TECHNIK.tage, mentor };
+    }
+    case 'lehrauftrag': return { tage: TECHNIK.tage, mentor: null };
+    default: return l satisfies never;
+  }
 }
 
 export interface TechnikInfo {
@@ -256,13 +312,20 @@ export interface TechnikInfo {
   readonly rennklasse: Rennklasse | null;
   readonly anwendungText: string;
   readonly beschreibung: string;
-  /** Geübte Tage (0 bis `tage`). */
+  /** Übungstechnik (besondere Tage) oder Meistertechnik (Lehrauftrag eines Coaches, ADR 0022). */
+  readonly lernart: TechnikLernart;
+  /** Was eine Meistertechnik im Minispiel ändert (z. B. „Ein Schnellstoß kostet weniger Kraft.“); sonst `null`. */
+  readonly wirkungText: string | null;
+  /** Geübte Tage (0 bis `tage`); bei Meistertechniken 0 oder `tage`. */
   readonly fortschritt: number;
+  /** Übungstage bis zur Technik: `TECHNIK.tage`, mit einem Mentor `TECHNIK.tageMitMentor`. */
   readonly tage: number;
+  /** Ruheständler, der die Technik beherrscht und das Üben verkürzt (Rufname), sonst `null`. */
+  readonly mentor: string | null;
   readonly gelernt: boolean;
   /** Begonnen oder gelernt (zählt zu den höchstens vier aktiven Techniken). */
   readonly aktiv: boolean;
-  /** Warum gerade nicht geübt werden kann, oder `null`. */
+  /** Warum gerade nicht geübt werden kann, oder `null`. Meistertechniken übt man nicht: Sie lehrt ein Coach. */
   readonly grund: string | null;
 }
 
@@ -270,12 +333,40 @@ function aktiveTechniken(d: Pick<Drache, 'techniken'>): number {
   return Object.values(d.techniken ?? {}).filter((t) => t > 0).length;
 }
 
-/** Prüft einen Übungstag für eine Technik; Grund oder `null`. */
-export function pruefeTechnik(stand: Spielstand, drachenId: string, technikId: string): string | null {
-  const allgemein = pruefeBesondererTag(stand);
-  if (allgemein) return allgemein;
+/**
+ * Laufender Lehrauftrag für diesen Drachen (ADR 0022): der Coach und sein Auftrag. Ein Auftrag für einen Drachen, der
+ * nicht mehr im Stall steht, zählt nicht mehr; der Wochenlauf räumt ihn ab.
+ */
+export function lehrauftragFuer(stand: Spielstand, drachenId: string): { coach: Personal; auftrag: Lehrauftrag } | null {
+  if (stand.drachen[drachenId]?.status !== 'stall') return null;
+  for (const coach of stand.personal) {
+    if (coach.lehrauftrag?.drachenId === drachenId) return { coach, auftrag: coach.lehrauftrag };
+  }
+  return null;
+}
+
+/** Plätze der höchstens vier Techniken, die ein Drache belegt: begonnene, gelernte und eine, die ihm gerade gelehrt wird. */
+export function belegteTechnikPlaetze(stand: Spielstand, d: Pick<Drache, 'id' | 'techniken'>): number {
+  return aktiveTechniken(d) + (lehrauftragFuer(stand, d.id) ? 1 : 0);
+}
+
+/**
+ * Mentor für eine Übungstechnik (ADR 0022, drachenleben.md): ein Ruheständler des Gestüts, der sie beherrscht und vor
+ * dem übenden Drachen geschlüpft ist. Er verkürzt das Üben auf `TECHNIK.tageMitMentor` Tage.
+ */
+export function technikMentor(stand: Spielstand, d: Pick<Drache, 'id' | 'geschluepft'>, technikId: string): Drache | null {
+  return Object.values(stand.drachen).find((m) => m.status === 'ruhestand' && m.id !== d.id && m.geschluepft < d.geschluepft
+    && (m.techniken?.[technikId] ?? 0) >= TECHNIK.tage) ?? null;
+}
+
+/** Übungstage bis zur Technik für diesen Drachen: mit Mentor weniger. */
+export function technikTage(stand: Spielstand, d: Pick<Drache, 'id' | 'geschluepft'>, technikId: string): number {
   const def = TECHNIKEN[technikId];
-  if (!def) return 'Diese Technik gibt es nicht.';
+  return def ? uebungstage(stand, d, def).tage : TECHNIK.tage;
+}
+
+/** Gründe, aus denen ein Drache eine Technik gerade nicht lernen kann – gleich für Übung und Lehrauftrag. */
+export function technikLernGrund(stand: Spielstand, drachenId: string, def: TechnikDef): string | null {
   const d = eigenerImStall(stand, drachenId);
   if (typeof d === 'string') return d;
   if (d.status === 'ruhestand') return `${d.rufname} genießt den Ruhestand.`;
@@ -283,12 +374,35 @@ export function pruefeTechnik(stand: Spielstand, drachenId: string, technikId: s
   if (phase !== 'halbstarker' && phase !== 'adult' && phase !== 'alt') return `${d.rufname} ist noch zu jung für Techniken.`;
   const rennklasse = def.anwendung.rennklasse;
   if (rennklasse && rennklasseVon(phaenotypVon(d)) !== rennklasse) return `${def.name} gibt es nur im ${RENNKLASSEN[rennklasse].name}.`;
-  const fortschritt = d.techniken?.[technikId] ?? 0;
+  const fortschritt = d.techniken?.[def.id] ?? 0;
   if (fortschritt >= TECHNIK.tage) return `${d.rufname} beherrscht ${def.name} schon.`;
-  if (fortschritt === 0 && aktiveTechniken(d) >= TECHNIK.maxAktiv) {
+  const gelehrt = lehrauftragFuer(stand, drachenId);
+  if (gelehrt) {
+    const t = TECHNIKEN[gelehrt.auftrag.technikId];
+    return `${gelehrt.coach.name} lehrt ${d.rufname} gerade ${t?.name ?? 'eine Technik'}.`;
+  }
+  if (fortschritt === 0 && belegteTechnikPlaetze(stand, d) >= TECHNIK.maxAktiv) {
     return `Erst eine vergessen: ${d.rufname} hat schon ${TECHNIK.maxAktiv} Techniken.`;
   }
   return null;
+}
+
+/** Prüft einen Übungstag für eine Technik; Grund oder `null`. Meistertechniken lehrt nur ein Coach. */
+export function pruefeTechnik(stand: Spielstand, drachenId: string, technikId: string): string | null {
+  const def = TECHNIKEN[technikId];
+  if (!def) return 'Diese Technik gibt es nicht.';
+  const lernweg = def.lernweg;
+  switch (lernweg.weg) {
+    case 'uebung':
+      break;
+    case 'lehrauftrag':
+      return `${def.name} übt man nicht an besonderen Tagen, sie lehrt ein Coach am ${GEBAEUDE[ANLAGE_DER_DISZIPLIN[def.anwendung.disziplin]].name}.`;
+    default:
+      return lernweg satisfies never;
+  }
+  const allgemein = pruefeBesondererTag(stand);
+  if (allgemein) return allgemein;
+  return technikLernGrund(stand, drachenId, def);
 }
 
 /** Techniken eines Drachen mit Fortschritt – für die Boxansicht und das Fenster „Technik üben“. */
@@ -296,22 +410,34 @@ export function technikInfo(stand: Spielstand, drachenId: string): TechnikInfo[]
   const d = stand.drachen[drachenId];
   return Object.values(TECHNIKEN).map((def) => {
     const fortschritt = Math.min(TECHNIK.tage, d?.techniken?.[def.id] ?? 0);
+    const gelernt = fortschritt >= TECHNIK.tage;
+    const weg = d && !gelernt ? uebungstage(stand, d, def) : { tage: TECHNIK.tage, mentor: null };
     return {
       id: def.id, name: def.name, disziplin: def.anwendung.disziplin, rennklasse: def.anwendung.rennklasse ?? null,
-      anwendungText: def.anwendungText, beschreibung: def.beschreibung,
-      fortschritt, tage: TECHNIK.tage, gelernt: fortschritt >= TECHNIK.tage, aktiv: fortschritt > 0, grund: pruefeTechnik(stand, drachenId, def.id),
+      anwendungText: def.anwendungText, beschreibung: def.beschreibung, lernart: def.lernweg.weg, wirkungText: wirkungText(def),
+      fortschritt, tage: weg.tage, mentor: weg.mentor?.rufname ?? null,
+      gelernt, aktiv: fortschritt > 0, grund: pruefeTechnik(stand, drachenId, def.id),
     };
   });
 }
 
-/** Ein Tag Technik üben: ein Drittel des Wegs, etwas Erfahrung in der Disziplin, etwas Erschöpfung und Bindung. */
+/**
+ * Ein Tag Technik üben: ein Drittel des Wegs (mit Mentor die Hälfte), etwas Erfahrung in der Disziplin, etwas
+ * Erschöpfung und Bindung. Ist die Technik gelernt, steht ihr Fortschritt auf `TECHNIK.tage` – auch mit Mentor, damit sie
+ * gelernt bleibt, wenn der Mentor geht.
+ */
 export function uebeTechnik(stand: Spielstand, drachenId: string, technikId: string): { stand: Spielstand; ergebnis: TagErgebnis } {
   const grund = pruefeTechnik(stand, drachenId, technikId);
   if (grund) throw new Spielfehler('technikNichtMoeglich', grund);
   const def = TECHNIKEN[technikId]!;
+  if (def.lernweg.weg !== 'uebung') throw new Spielfehler('technikNichtMoeglich', `${def.name} lehrt nur ein Coach.`);
+  const uebung = def.lernweg.uebung;
   const disziplin = def.anwendung.disziplin;
   let d = stand.drachen[drachenId]!;
-  const fortschritt = (d.techniken?.[technikId] ?? 0) + 1;
+  const { tage, mentor } = uebungstage(stand, d, def);
+  const geuebt = (d.techniken?.[technikId] ?? 0) + 1;
+  const gelernt = geuebt >= tage;
+  const fortschritt = gelernt ? TECHNIK.tage : geuebt;
   const erfahrung = erfahrungsZuwachs(d.erfahrung[disziplin], TECHNIK.erfahrung);
   d = {
     ...d,
@@ -319,19 +445,21 @@ export function uebeTechnik(stand: Spielstand, drachenId: string, technikId: str
     erfahrung: { ...d.erfahrung, [disziplin]: Math.min(100, d.erfahrung[disziplin] + erfahrung) },
     erschoepfung: Math.min(1, Math.round((d.erschoepfung + TECHNIK.erschoepfung) * 10000) / 10000),
   };
-  const gelernt = fortschritt >= TECHNIK.tage;
   if (gelernt) d = mitLebensbuch(d, { woche: stand.woche, art: 'technik', text: `Technik gelernt: ${def.name}.`, bezug: def.id });
   const b = tagesBindung(d, stand.woche, TAETIGKEITEN.technik.bindung);
   let s = mitTagesStimmung(mitDrache(stand, b.drache), d.id, 0.5);
-  s = nutzeTag(s, 'technik', d.id, gelernt ? `${d.rufname} hat ${def.name} gelernt.` : `${d.rufname} übt ${def.name}, Tag ${fortschritt} von ${TECHNIK.tage}.`, d.id);
+  s = nutzeTag(s, 'technik', d.id, gelernt ? `${d.rufname} hat ${def.name} gelernt.` : `${d.rufname} übt ${def.name}, Tag ${geuebt} von ${tage}.`, d.id);
   const fertig = abschliessen(s);
+  // Mit Mentor ist der letzte Tag der dritte Satz, damit die Szene mit dem gelernten Kunststück endet.
+  const satz = gelernt ? uebung.length : Math.min(geuebt, uebung.length - 1);
   return {
     stand: fertig.stand,
     ergebnis: {
       art: 'technik', zielId: drachenId, titel: fuelleText(TAG_TEXTE.technik.titel, d, { technik: def.name }),
-      text: fuelleText(def.uebung[Math.min(fortschritt, def.uebung.length) - 1]!, d), bindungsmomente: fertig.bindungsmomente,
+      text: fuelleText(uebung[satz - 1]!, d), bindungsmomente: fertig.bindungsmomente,
       wirkungen: [
-        gelernt ? `${def.name} gelernt: +${Math.round(TECHNIK.bonus * 100)} % Basiswert bei ${def.anwendungText}` : `${def.name}: Tag ${fortschritt} von ${TECHNIK.tage}`,
+        gelernt ? `${def.name} gelernt: +${Math.round(TECHNIK.bonus * 100)} % Basiswert bei ${def.anwendungText}` : `${def.name}: Tag ${geuebt} von ${tage}`,
+        ...(mentor ? [`${mentor.rufname} hilft als Mentor`] : []),
         `Erfahrung ${DISZIPLIN_NAMEN[disziplin]} +${zahlText(erfahrung)}`, `Bindung +${zahlText(b.zuwachs)}`,
       ],
     },

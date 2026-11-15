@@ -24,6 +24,7 @@ Code-Struktur, Spielstand und Migration, Prüfungen (Abschlussprüfung, Playwrig
 | Adress-Kurzformen wie `minispiel:erster`, `brief:zeitraum`, `ei:gelege`, `ergebnis:letzter` löst `App.svelte` beim Start auf, nicht der Kurztext in `lib/fenster.ts` (sie brauchen den Spielstand); ein neues Fenster mit solcher Kurzform braucht dort einen weiteren Zweig | Umbau F8/F9 2026-11-15 | beobachten | bei der nächsten Kurzform die Auflösung neben den Kurztext legen (Leser mit Spielstand) |
 | Das Menü (`MenueFenster`, Liste `FUNKTIONEN`) nennt die Räume mit eigenem Text (`ort`), obwohl der Kurzname jetzt in der Raumdefinition steht (`RaumDef.name`) | Umbau F8/F9 2026-11-15 | beobachten | wenn ein neuer Raum Einträge im Menü bekommt, `ort` aus `RAEUME[raum].name` nehmen |
 | Die Spielschleife der Minispiele (`minispiele/spielschleife.svelte.ts`: Pause nach dem Halt, `beenden`/`beendet`, Vorlauf beim Halt) hat keinen eigenen Test; Fehler fallen erst in der Browser-Prüfung auf | Wartbarkeitsprüfung 2026-11-15 (Spielbühne) | beobachten | kleiner Test mit vorgetäuschtem `performance.now` und `requestAnimationFrame`, sobald jemand die Schleife wieder anfasst |
+| Globale Klasse `.pfeil` in `stil/spiel.css` (Schiebepfeile der Panoramen) trifft gleichnamige Klassen in Komponenten (App-Regel 13); im Ausbaufenster überlagerte sie den Pfeil, seit das Kontor ein Panorama ist | App-Teil Trainingsplatz 2026-11-16 | offen | in `buehnen-pfeil` o. ä. umbenennen; im Ausbaufenster schon behoben (`ausbau-pfeil`) |
 
 ## Prüfungen und CI
 

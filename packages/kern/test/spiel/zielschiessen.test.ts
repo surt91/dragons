@@ -181,7 +181,7 @@ describe('Zielschießen: Personal, Techniken, Training', () => {
   it('je Zielbahn eine Technik; sie wirkt nur auf ihrer Bahn', () => {
     const { s, ids } = stall(4);
     const id = ids[1]!;
-    const techniken = technikInfo(s, id).filter((t) => t.disziplin === 'zielschiessen');
+    const techniken = technikInfo(s, id).filter((t) => t.disziplin === 'zielschiessen' && t.lernart === 'uebung');
     expect(techniken).toHaveLength(ZIELBAHN_REIHENFOLGE.length);
     for (const t of techniken) {
       expect(t.rennklasse).toBeNull();

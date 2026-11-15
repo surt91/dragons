@@ -16,10 +16,14 @@
  *   den schwächsten; kauft die Geräte für die Auswahl am Ei früher und zahlt eher für einen guten Deckrüden.
  *
  * Minispiel: Der selbst geführte Start hat p ≈ `profil.p` ± 0,15 (normalverteilt, begrenzt auf 0–1).
+ *
+ * Trainingsplatz (ADR 0022): Der Spieler baut die Anlage der Disziplin, in der die meisten seiner Drachen starten, erst
+ * Stufe 1, mit einem Coach dieser Disziplin auch Stufe 2. Dann lässt er den Coach dem besten Starter ohne die
+ * Meistertechnik einen Lehrauftrag geben. Übungsläufe spielt er nicht (sie ändern nichts am Stand).
  */
 import {
   type ArtId, type Aussehen, DISZIPLINEN, type Disziplin, type Drache, type Ei, type Festtag, type GeraetId, type Halt, type Liga, type Schwerpunkt,
-  type Spielstand, type Startaussicht, GERAETE, idealstandardVon, LIGEN, PERSONAL_KANDIDATEN, STANDARD_MERKMALE, TECHNIKEN,
+  type GebaeudeId, type Spielstand, type Startaussicht, ANLAGE_DER_DISZIPLIN, GERAETE, beginneLehrauftrag, pruefeLehrauftrag, idealstandardVon, LIGEN, PERSONAL_KANDIDATEN, STANDARD_MERKMALE, TECHNIKEN,
   alterInWochen, angebotsInfo, artBezeichnung, ausbauPreis, ausflugsziele, aussehenVon, baueAus, behalteJungtier,
   beginneAusflug, bekannteGenotypen, benenneDrache, bereiteSchauVor, bereiteStartVor, besondereTage, bestaetigeZuwendung,
   bruteAus, deckkatalog, eiAussehen, eiInfo, eigeneDrachen, entlassePersonal, erzeugeZufall, farbschlagFortschritt,
@@ -46,6 +50,8 @@ export interface Spielerprofil {
   readonly p: number;
   /** Ohne Coach (Vergleich: trägt sich ein Coach?). */
   readonly ohneCoach?: boolean;
+  /** Ohne Trainingsplatz: keine Anlagen, keine Lehraufträge (Vergleich vor und nach ADR 0022). */
+  readonly ohneTrainingsplatz?: boolean;
 }
 
 /** Was der Spieler an einem Halt getan hat (für die Messung). */
@@ -733,6 +739,19 @@ export function erzeugeSpieler(profil: Spielerprofil, seed: number): Spieler {
         tue('personal', { gold: -k.handgeld, text: k.name });
       }
     }
+    // Lehrauftrag: ein Coach ohne Auftrag lehrt dem besten Starter seiner Disziplin die Meistertechnik.
+    if (!profil.ohneTrainingsplatz) {
+      const stamm = [...stammstarter(s)];
+      for (const coach of s.personal.filter((p) => p.rolle === 'coach' && p.disziplin !== 'alle' && !p.lehrauftrag)) {
+        const wahl = stamm.filter((id) => disziplin.get(id) === coach.disziplin)
+          .flatMap((id) => Object.values(TECHNIKEN).map((t) => ({ id, t: t.id })))
+          .find((x) => pruefeLehrauftrag(s, coach.id, x.id, x.t) === null);
+        if (wahl) {
+          s = beginneLehrauftrag(s, coach.id, wahl.id, wahl.t);
+          tue('personal', { text: `${coach.name} lehrt`, drachenId: wahl.id });
+        }
+      }
+    }
     // Wird das Geld knapp (weniger als drei Wochen der laufenden Kosten), geht der teuerste Coach.
     const z = s.zeit.zeitraum;
     const jeWoche = z.wochen > 0 ? z.finanzen.ausgaben / z.wochen : 12 * eigeneDrachen(s).length;
@@ -742,6 +761,12 @@ export function erzeugeSpieler(profil: Spielerprofil, seed: number): Spieler {
       tue('personal', { text: `entlässt ${teuer.name}` });
     }
     return s;
+  }
+
+  /** Disziplin, in der die meisten Stammstarter antreten (sonst die Schau). */
+  function hauptdisziplin(s: Spielstand): Disziplin {
+    const zahl = (x: Disziplin) => [...stammstarter(s)].filter((id) => disziplin.get(id) === x).length;
+    return [...DISZIPLINEN].sort((a, b) => zahl(b) - zahl(a))[0]!;
   }
 
   function belegt(s: Spielstand): number {
@@ -757,17 +782,24 @@ export function erzeugeSpieler(profil: Spielerprofil, seed: number): Spieler {
     const geraet = (g: GeraetId): Posten => ({
       was: GERAETE[g].name, preis: GERAETE[g].preis, noetig: !s.geraete.includes(g) && !laborVoll(g), aktion: () => kaufeGeraet(s, g), art: 'kauf',
     });
-    const bau = (g: 'stall' | 'bruthaus' | 'labor' | 'kontor' | 'sonnenwiese', noetig: boolean): Posten => ({
+    const bau = (g: GebaeudeId, noetig: boolean): Posten => ({
       was: `${g} Stufe ${gebaeudeStufe(s, g) + 1}`, preis: ausbauPreis(s, g), noetig: noetig && pruefeAusbau(s, g) === null, aktion: () => baueAus(s, g), art: 'ausbau',
     });
     const laborGeraete: GeraetId[] = ['messstand', 'pigmentprisma', 'knochenleuchte', 'musterlinse', 'skelettspiegel', 'erbfolgeAbakus', 'blutprobenkasten'];
     const laborNoetig = laborGeraete.some((g) => !s.geraete.includes(g) && laborVoll(g));
+    // Trainingsplatz: die Anlage der Hauptdisziplin, Stufe 2 erst mit einem Coach dieser Disziplin.
+    const haupt = hauptdisziplin(s);
+    const anlage = ANLAGE_DER_DISZIPLIN[haupt];
+    const mitPlatz = !profil.ohneTrainingsplatz;
+    const anlage1 = bau(anlage, mitPlatz && gebaeudeStufe(s, anlage) === 0);
+    const anlage2 = bau(anlage, mitPlatz && gebaeudeStufe(s, anlage) === 1 && s.personal.some((p) => p.rolle === 'coach' && p.disziplin === haupt));
     const liste: Posten[] = zucht ? [
       geraet('schierlampe'),
       bau('stall', stallVoll && gebaeudeStufe(s, 'stall') === 1),
-      geraet('skelettspiegel'), geraet('musterlinse'), geraet('messstand'), geraet('pigmentprisma'),
+      geraet('skelettspiegel'), geraet('musterlinse'), geraet('messstand'), anlage1, geraet('pigmentprisma'),
       bau('labor', laborNoetig),
       bau('bruthaus', true),
+      anlage2,
       geraet('knochenleuchte'), geraet('erbfolgeAbakus'),
       bau('stall', stallVoll && wartend),
       bau('kontor', true),
@@ -776,6 +808,7 @@ export function erzeugeSpieler(profil: Spielerprofil, seed: number): Spieler {
       geraet('schierlampe'),
       bau('stall', stallVoll && wartend),
       geraet('messstand'),
+      anlage1,
       bau('bruthaus', gebaeudeStufe(s, 'bruthaus') < 2),
       geraet('pigmentprisma'), geraet('skelettspiegel'),
       bau('labor', laborNoetig),
@@ -783,6 +816,7 @@ export function erzeugeSpieler(profil: Spielerprofil, seed: number): Spieler {
       bau('sonnenwiese', ruhestaendler(s).length >= 1),
       bau('stall', stallVoll),
       bau('bruthaus', true),
+      anlage2,
       geraet('knochenleuchte'), geraet('erbfolgeAbakus'), bau('kontor', true), geraet('blutprobenkasten'),
     ];
     // Höchstens ein Kauf je Halt, in der Reihenfolge der Liste: Was oben steht, wartet nicht auf Billigeres.

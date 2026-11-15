@@ -99,15 +99,16 @@ Dazu kommen **drei besondere Tage** je Jahreszeit, die der Spieler einzeln einse
 - **Erfahrung je Disziplin** (0–100) wächst mit Starts und, etwas langsamer, mit Training. Sie erhöht den Basiswert B um bis zu +8 % ([Wettbewerbe](wettbewerbe.md#grundprinzip-zucht-entscheidet-können-verfeinert)). Die Gene bleiben bestimmend, aber ein erfahrener Drache schlägt einen gleich begabten Neuling.
 - **Techniken:** Kampfmanöver, Flugfiguren, Schaugesten und Schusstechniken.
   - Ein Drache beherrscht dauerhaft bis zu 4 aktive Techniken.
-  - Er lernt sie vom Coach, von einem Mentor (alter Drache im Gestüt) oder durch Üben an besonderen Tagen.
+  - Er lernt sie durch Üben an besonderen Tagen oder als Meistertechnik vom Coach ([ADR 0022](../entscheidungen/0022-trainingsplatz-und-meistertechniken.md)). Ein **Mentor** (ein Ruheständler des Gestüts, der die Technik beherrscht) verkürzt das Üben für Jüngere (`TECHNIK.tageMitMentor`).
   - Manche Techniken setzen Gene voraus (Stachel, Odem-Typ).
-  - **Im Langzeit-Slice** (Startwerte, [ADR 0013](../entscheidungen/0013-zeit-im-fluss-saisonkalender-und-halte.md)): je Disziplin drei Techniken; ein Tag „Technik üben“ bringt ein Drittel des Wegs; eine Technik hebt den Basiswert in ihrem Anwendungsfall um 2 %.
+  - **Übungstechniken** ([ADR 0013](../entscheidungen/0013-zeit-im-fluss-saisonkalender-und-halte.md)): je Disziplin bzw. Rennklasse drei; ein Tag „Technik üben“ bringt einen Teil des Wegs (`TECHNIK`); eine Technik hebt den Basiswert in ihrem Anwendungsfall.
+  - **Meistertechniken** ([ADR 0022](../entscheidungen/0022-trainingsplatz-und-meistertechniken.md)): je Schau, Flugrennen, Bodenrennen und Zielschießen eine. Ein Coach lehrt sie an der ausgebauten Anlage über eine Jahreszeit. Sie ändern die Handhabung im Minispiel, auf jeder Strecke und Bahn der Disziplin.
 - **Leistungskurve über das Alter:**
   - Die körperlichen Ausprägungen steigen bis etwa zum 3. Lebensjahr und bleiben dann lange auf dem Plateau (`LEBEN.plateauBisJahre`).
   - Danach bauen sie langsam ab (`LEBEN.abbauJeJahr`), ab „Alt“ deutlich (`LEBEN.abbauAltJeJahr`).
   - **Auch die Schau altert** ([ADR 0011](../entscheidungen/0011-zucht-mit-ertrag.md)): Glanz und Kondition lassen nach, der Altersfaktor wirkt auch auf den Schau-Basiswert. Erst damit gibt es einen Grund für den Generationswechsel.
   - Die Erfahrung gleicht das lange aus.
-- **Veteranenklassen** für Drachen ab 16 Jahren; dazu Jugendklassen für Halbstarke.
+- **Veteranenklassen** für Drachen ab 16 Jahren; dazu Jugendklassen für Halbstarke. Zurückgestellt und vorher neu zu durchdenken ([ADR 0022](../entscheidungen/0022-trainingsplatz-und-meistertechniken.md)).
 - **Lebensbuch:** eine Chronik je Drache mit Schlupf, Namensgebung, ersten Siegen, Titeln, Ausflugsfunden, Verletzungen, Nachkommen und besonderen Ereignissen. Es wird automatisch geführt und bildet die Grundlage für die Ahnengalerie.
 
 ## Hort

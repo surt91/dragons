@@ -11,6 +11,7 @@
  * Die Bezugsläufe sind kurze Simulationen; sie werden je Aufgabe und Drache zwischengespeichert (reine Funktionen,
  * der Speicher ändert kein Ergebnis).
  */
+import { type Handhabung, KEINE_HANDHABUNG } from './daten/minispiele.ts';
 import { WERTUNG, type Zielwerte } from './daten/wettbewerb.ts';
 import { type Veranstaltung, rennart, zielbahnVon } from './festtage.ts';
 import { festerWert } from './grundlagen.ts';
@@ -54,9 +55,14 @@ export function rennstrecke(seed: number, v: Pick<Veranstaltung, 'id' | 'strecke
   return STRECKEN(`${seed}|${schluessel}`, () => erzeugeStrecke(aufgabenSeed(seed, schluessel), strecke));
 }
 
-/** Aufgabe des Zielschießens für einen Drachen: Ziele und Wind der Veranstaltung, die Führung aus seinen Werten. */
-export function schiessaufgabe(seed: number, v: Pick<Veranstaltung, 'id' | 'zielbahn' | 'woche'>, werte: Zielwerte): Zielschiessaufgabe {
-  return { bahn: zielbahnVon(v), ziele: zielscheiben(seed, v), wind: zielwind(seed, v), fuehrung: zielfuehrung(werte) };
+/**
+ * Aufgabe des Zielschießens für einen Drachen: Ziele und Wind der Veranstaltung, die Führung aus seinen Werten und der
+ * Handhabung seiner Meistertechnik.
+ */
+export function schiessaufgabe(
+  seed: number, v: Pick<Veranstaltung, 'id' | 'zielbahn' | 'woche'>, werte: Zielwerte, handhabung: Handhabung = KEINE_HANDHABUNG,
+): Zielschiessaufgabe {
+  return { bahn: zielbahnVon(v), ziele: zielscheiben(seed, v), wind: zielwind(seed, v), fuehrung: zielfuehrung(werte, handhabung) };
 }
 
 // ---------------------------------------------------------------- Bezugsläufe

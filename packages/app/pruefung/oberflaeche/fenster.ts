@@ -103,6 +103,18 @@ export const FENSTER: Eintrag[] = [
   ['56d-zielschiessen-ergebnis', '?demo=zielschiessen#/kontor?fenster=ergebnis:letzter'],
   ['56e-zielschiessen-jahreswertung', '?demo=zielschiessen#/kontor?fenster=jahreswertung'],
   ['56f-zielschiessen-schiessmeister', '?demo=zielschiessen#/stall?fenster=person:schiessmeister-konrad'],
+  // Trainingsplatz (ADR 0022, Vorführstand `trainingsplatz`): Anlagen, Lehrauftrag, Übungslauf, Meistertechniken, Bautisch
+  ['57-trainingsplatz-anlage', '?demo=trainingsplatz#/trainingsplatz?fenster=anlage:flugparcours'],
+  ['57b-trainingsplatz-anlage-ohne-coach', '?demo=trainingsplatz#/trainingsplatz?fenster=anlage:praesentationsring'],
+  ['57c-lehrauftrag-laeuft', '?demo=trainingsplatz#/trainingsplatz?fenster=lehrauftrag:flugjockey-wendel'],
+  ['57d-lehrauftrag-waehlen', '?demo=ausgebaut&stufen=flugparcours:2#/trainingsplatz?fenster=lehrauftrag:flugjockey-wendel'],
+  ['57e-technik-meistertechnik', '?demo=trainingsplatz#/box/D1?fenster=technik:D1'],
+  ['57f-bauplaene-trainingsplatz', '?demo=trainingsplatz#/kontor?fenster=bauplaene', [1600, 900], { zeige: '[data-bau-gruppe="trainingsplatz"]' }],
+  ['57g-ausbau-anlage', '?demo=trainingsplatz#/kontor?fenster=ausbau:praesentationsring'],
+  ['57h-uebungslauf', '?demo=trainingsplatz#/trainingsplatz?fenster=uebungslauf:D1:rennen-sprint'],
+  ['57i-uebungslauf-6s', '?demo=trainingsplatz#/trainingsplatz?fenster=uebungslauf:D1:rennen-sprint&test=gut&halt=6', [1600, 900], { gross: false, minispiel: true }],
+  ['57j-uebersicht-trainingsplatz', '?demo=trainingsplatz#/hof'],
+  ['57k-trainingsplatz-hotspots', '?demo=trainingsplatz#/trainingsplatz?hotspots'],
   ['60-uebersicht', '?demo=ausgebaut#/hof'],
   ['61-uebersicht-hotspots', '?demo=ausgebaut#/hof?hotspots'],
   ['62-stall', '?demo=ausgebaut#/stall'],
@@ -112,7 +124,9 @@ export const FENSTER: Eintrag[] = [
   ['65-post-1280', '?demo=ausgebaut#/kontor?fenster=post', [1280, 720]],
   ...([['stall', 'stall'], ['stall-1', 'stall', '&stufen=stall:1'], ['stall-2', 'stall', '&stufen=stall:2'], ['stall-3', 'stall', '&stufen=stall:3'],
     ['stadt', 'stadt'], ['haendlerhof', 'haendlerhof'], ['kontor', 'kontor'], ['hof', 'hof'], ['labor', 'labor'], ['bruthaus', 'bruthaus'],
-    ['bruthaus-kinderstube', 'bruthaus', '', 'demo=kinderstube'], ['box', 'box/D3']] as [string, string, string?, string?][])
+    ['bruthaus-kinderstube', 'bruthaus', '', 'demo=kinderstube'], ['box', 'box/D3'], ['trainingsplatz', 'trainingsplatz', '', 'demo=trainingsplatz'],
+    ['trainingsplatz-alle-1', 'trainingsplatz', '&stufen=praesentationsring:1,flugparcours:1,schiessstand:1', 'demo=trainingsplatz'],
+    ['trainingsplatz-alle-2', 'trainingsplatz', '&stufen=praesentationsring:2,flugparcours:2,schiessstand:2', 'demo=trainingsplatz']] as [string, string, string?, string?][])
     .flatMap(([name, raum, zusatz = '', demo = 'demo=ausgebaut']) => FORMATE
       .map(([b, h]): Eintrag => [`7-${name}-${b}x${h}`, `?${demo}${zusatz}#/${raum}`, [b, h]])),
   // Füllung neben der Bühne: drei Vorschläge (Auflage 5c), je Kontor (ohne Panorama) und Stall (Panorama), drei Formate
@@ -122,6 +136,7 @@ export const FENSTER: Eintrag[] = [
   ...['kontor', 'labor', 'hof', 'box/D3'].map((raum): Eintrag => [`7-${raum.replace('/D3', '')}-2560x1080`, `?demo=ausgebaut#/${raum}`, [2560, 1080]]),
   // Panoramen ans rechte Ende geblickt
   ...['stall', 'stadt', 'haendlerhof', 'bruthaus', 'kontor'].map((raum): Eintrag => [`7-${raum}-rechts-1600x900`, `?demo=ausgebaut#/${raum}?blick=1`, [1600, 900]]),
+  ['7-trainingsplatz-rechts-1600x900', '?demo=trainingsplatz&stufen=schiessstand:2#/trainingsplatz?blick=1', [1600, 900]],
   // Kontor-Panorama (Bauwinkel rechts) in den Prüfformaten
   ...([[1280, 1024], [1920, 1080], [2560, 1080]] as [number, number][]).map(([b, h]): Eintrag => [`7-kontor-rechts-${b}x${h}`, '?demo=ausgebaut#/kontor?blick=1', [b, h]]),
   ['7-haendlerin-1920x1080', '?demo=ausgebaut#/haendlerhof?fenster=haendler', [1920, 1080]],

@@ -1847,6 +1847,25 @@
       -2
     ]
   },
+  "hof/trainingsplatz": {
+    "datei": "platzhalter/hof/trainingsplatz.svg",
+    "art": "sprite",
+    "breite": 260,
+    "hoehe": 150,
+    "fuss": [
+      0.5,
+      1.0
+    ],
+    "stand": [
+      0.1,
+      0.9
+    ],
+    "schwerpunkt": [
+      0.5,
+      0.5
+    ],
+    "platzhalter": true
+  },
   "kontor/abreisskalender": {
     "datei": "kontor/abreisskalender.webp",
     "art": "sprite",
@@ -4059,5 +4078,126 @@
     "art": "schatten",
     "breite": 345,
     "hoehe": 267
+  },
+  "trainingsplatz/flugparcours-1": {
+    "datei": "platzhalter/trainingsplatz/flugparcours-1.svg",
+    "art": "sprite",
+    "breite": 560,
+    "hoehe": 400,
+    "fuss": [
+      0.5,
+      1.0
+    ],
+    "stand": [
+      0.1,
+      0.9
+    ],
+    "schwerpunkt": [
+      0.5,
+      0.5
+    ],
+    "platzhalter": true
+  },
+  "trainingsplatz/flugparcours-2": {
+    "datei": "platzhalter/trainingsplatz/flugparcours-2.svg",
+    "art": "sprite",
+    "breite": 560,
+    "hoehe": 400,
+    "fuss": [
+      0.5,
+      1.0
+    ],
+    "stand": [
+      0.1,
+      0.9
+    ],
+    "schwerpunkt": [
+      0.5,
+      0.5
+    ],
+    "platzhalter": true
+  },
+  "trainingsplatz/praesentationsring-1": {
+    "datei": "platzhalter/trainingsplatz/praesentationsring-1.svg",
+    "art": "sprite",
+    "breite": 560,
+    "hoehe": 400,
+    "fuss": [
+      0.5,
+      1.0
+    ],
+    "stand": [
+      0.1,
+      0.9
+    ],
+    "schwerpunkt": [
+      0.5,
+      0.5
+    ],
+    "platzhalter": true
+  },
+  "trainingsplatz/praesentationsring-2": {
+    "datei": "platzhalter/trainingsplatz/praesentationsring-2.svg",
+    "art": "sprite",
+    "breite": 560,
+    "hoehe": 400,
+    "fuss": [
+      0.5,
+      1.0
+    ],
+    "stand": [
+      0.1,
+      0.9
+    ],
+    "schwerpunkt": [
+      0.5,
+      0.5
+    ],
+    "platzhalter": true
+  },
+  "trainingsplatz/schiessstand-1": {
+    "datei": "platzhalter/trainingsplatz/schiessstand-1.svg",
+    "art": "sprite",
+    "breite": 560,
+    "hoehe": 400,
+    "fuss": [
+      0.5,
+      1.0
+    ],
+    "stand": [
+      0.1,
+      0.9
+    ],
+    "schwerpunkt": [
+      0.5,
+      0.5
+    ],
+    "platzhalter": true
+  },
+  "trainingsplatz/schiessstand-2": {
+    "datei": "platzhalter/trainingsplatz/schiessstand-2.svg",
+    "art": "sprite",
+    "breite": 560,
+    "hoehe": 400,
+    "fuss": [
+      0.5,
+      1.0
+    ],
+    "stand": [
+      0.1,
+      0.9
+    ],
+    "schwerpunkt": [
+      0.5,
+      0.5
+    ],
+    "platzhalter": true
+  },
+  "trainingsplatz/trainingsplatz": {
+    "datei": "platzhalter/trainingsplatz/trainingsplatz.svg",
+    "art": "hintergrund",
+    "breite": 2800,
+    "hoehe": 900,
+    "platzhalter": true
   }
 }

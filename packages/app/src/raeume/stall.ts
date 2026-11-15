@@ -3,7 +3,8 @@
  * jeder Drache schaut mit Hals und Kopf über seine Halbtür (Boxtür-Pose: wach mit Blick nach links oder rechts,
  * dösend, fressend am Trog). An der Tür hängen das gemalte Namensschild, die Rosetten der Titel und der Trog mit dem
  * Futter laut Plan; eine freie Box bleibt dunkel und leer. Notunterbringung im Gang mit Warnschild, gemalte
- * Schiefertafel mit dem Plan der Jahreszeit (Schwerpunkte, besondere Tage), Stallbursche und Coaches im Gang.
+ * Schiefertafel mit dem Plan der Jahreszeit (Schwerpunkte, besondere Tage), Stallbursche und Coaches im Gang (Coaches
+ * mit gebauter Anlage stehen auf dem Trainingsplatz).
  *
  * Die Drachen folgen dem zentralen Darstellungsmaßstab (drachenmassstab.ts, Raumklasse `nah`). Klick auf Drache oder
  * Tür öffnet die Boxansicht.
@@ -17,15 +18,13 @@ import { fenster, zumRaum } from '../lib/fenster.ts';
 import { gibtBild } from './bilder.ts';
 import { STALL_MASSE, STALL_VARIANTEN } from './daten/stall.ts';
 import {
-  anker, ankerReihe, anzahl, artVon, drachenAussehen, flaeche, futterName, grundSzene, kurzname, massstabFuer,
+  FIGUR_FARBEN, anker, ankerReihe, anzahl, artVon, drachenAussehen, flaeche, futterName, grundSzene, kurzname, massstabFuer,
   requisite, stimmungName, trogFutter,
 } from './hilfen.ts';
 import { stabilerWert } from './geometrie.ts';
 import { waehlePose } from './posen.ts';
+import { coachesAmPlatz } from './trainingsplatz.ts';
 import type { BoxtuerVariante, Flaeche, Objekt, RaumDef, RaumKontext, Schild, Szene, Variante } from './typen.ts';
-
-/** Farben der Platzhalter-Figuren (bis Personal gemalt ist). */
-export const FIGUR_FARBEN = ['#5a6e3a', '#7a3a2a', '#3a4e6e', '#6e5a2a', '#5a3a6e'] as const;
 
 /** Schreibfläche der gemalten Schiefertafel (Bildanteile u0, v0, u1, v1). */
 export const SCHIEFERTAFEL_FLAECHE = [0.17, 0.4, 0.83, 0.93] as const;
@@ -226,8 +225,10 @@ export function aufbauenStall(k: RaumKontext, v: Variante): Szene {
     });
   }
 
-  // Personal im Gang: Stallbursche und Coaches (Menschen sind in Drachenräumen klein, ≈ 230 px)
-  const coaches = s.personal.filter((p) => p.rolle === 'coach');
+  // Personal im Gang: Stallbursche und Coaches (Menschen sind in Drachenräumen klein, ≈ 230 px). Coaches, deren Anlage
+  // gebaut ist, stehen auf dem Trainingsplatz (ADR 0022).
+  const amPlatz = coachesAmPlatz(s);
+  const coaches = s.personal.filter((p) => p.rolle === 'coach' && !amPlatz.has(p.id));
   ankerReihe(v, 'person').forEach((a, i) => {
     const p = coaches[i];
     if (!p) return;

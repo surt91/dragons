@@ -6,7 +6,7 @@ Jeder Raum ist **Daten**: Hintergrund je Ausbaustufe und Jahreszeit, Weltmaßsta
 
 | Datei | Inhalt |
 |---|---|
-| `bilder/` | alle Raumbilder (WebP, PNG, SVG), Unterordner je Raum: `hof/`, `stall/`, `labor/`, `bruthaus/`, `kontor/`, `stadt/`, `haendlerhof/`, `box/`, `requisiten/`, `figuren/`, `portraets/`, `ui/`; `platzhalter/` mit den Skizzen |
+| `bilder/` | alle Raumbilder (WebP, PNG, SVG), Unterordner je Raum: `hof/`, `stall/`, `labor/`, `bruthaus/`, `kontor/`, `stadt/`, `haendlerhof/`, `trainingsplatz/`, `box/`, `requisiten/`, `figuren/`, `portraets/`, `ui/`; `platzhalter/` mit den Skizzen |
 | `bilder/manifest.json` | Manifest, **erzeugt** von `packages/app/werkzeuge/raumbilder.py` |
 | `daten/<raum>.ts` | Raumbeschreibung: die Varianten mit Ankern, Masken, Flächen – **hier arbeitet der Asset-Agent** |
 | `<raum>.ts` | `aufbauen`: Spielstand → Szene (Logik; welche Requisite an welchem Anker) |
@@ -233,6 +233,7 @@ Stand 2026-11-07. Format jeweils wie oben; Anker nach der Platzhalter-Skizze bzw
 | `requisiten/nest-hinten`, `requisiten/nest-vorn` | Nest in zwei Ebenen (Ei liegt dazwischen) | Anker `nest-i` |
 | `strohlager`, `buerste`, `ball`, `sattel`, `pergament`, `lebensbuch`, `bilderrahmen` | Sprites | jeweilige Anker (Stall `not-i`, Boxansicht) |
 | Bautisch (zwei Zustände: mit und ohne aufgerollten Plan), Trophäen (Form je Disziplin und Einzelstück, Material je Liga, Plakette mit Anzahl) | in situ gezeichnet: `kontor/bautisch`, `kontor/bautisch-plan`, `kontor/trophaee-*`, `kontor/plakette`; die SVG-Requisiten in `Requisite.svelte` bleiben nur als Rückfall | Kontor `bautisch`, `pokal-1…8`. Bauplätze auf der Übersicht entfallen; die alten Sprites `requisiten/bauschild`, `hof/bauplatz` und `requisiten/pokal-gold` sind entfernt (`113cea6`) |
+| Trainingsplatz (ADR 0022): Panorama, je Anlage zwei Stufen als Bildteile, Platz auf der Übersicht | Maße und Lage: [Räume und Bilder](../../../../design/beobachtungen/raeume-und-bilder.md#platzhalter-und-fehlende-bilder) | `daten/trainingsplatz.ts` (`stellplatz-1…4`, `coach-i-1…2`), Übersicht `trainingsplatz` |
 | Feuer im Bruthaus | Flammen je Stärke + Einzelbilder (`bruthaus/flammen-<stärke>[-2,-3]`) | Anker `feuer` (Fuß der Flammen in der gemalten Feuerstelle) – geliefert |
 
 Alle Requisiten und Figuren bitte als **Ebenenpaar** (Objekt + `-schatten`, siehe oben).

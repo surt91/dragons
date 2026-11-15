@@ -13,7 +13,7 @@ import { type Zufall, erzeugeZufall } from '../zufall.ts';
 import { AUFZUCHT, LEBENSPHASEN } from './daten/aufzucht.ts';
 import { LEBEN } from './daten/drachenleben.ts';
 import { NAMEN_HINTEN, NAMEN_VORNE } from './daten/namen.ts';
-import { GEBAEUDE, GERAETE } from './daten/wirtschaft.ts';
+import { ANLAGE_DER_DISZIPLIN, GEBAEUDE, GERAETE, TRAININGSANLAGE } from './daten/wirtschaft.ts';
 import { RENNEN, RENNKLASSE_REIHENFOLGE, RENNKLASSEN } from './daten/wettbewerb.ts';
 import { KINDERSTUBE } from './daten/zucht.ts';
 import {
@@ -314,6 +314,17 @@ export function idNummer(id: string): number {
 
 export function gebaeudeStufe(stand: Spielstand, g: GebaeudeId): number {
   return stand.gebaeude[g] ?? 0;
+}
+
+/** Stufe der Trainingsanlage einer Disziplin (0: nicht gebaut; ADR 0022). */
+export function anlagenStufe(stand: Spielstand, disziplin: Disziplin): number {
+  return gebaeudeStufe(stand, ANLAGE_DER_DISZIPLIN[disziplin]);
+}
+
+/** Faktor der Trainingsanlage auf das Plantraining einer Disziplin (1 ohne Anlage). */
+export function anlagenTrainingsFaktor(stand: Spielstand, disziplin: Disziplin): number {
+  const f = TRAININGSANLAGE.trainingsFaktor;
+  return f[Math.min(anlagenStufe(stand, disziplin), f.length - 1)]!;
 }
 
 /** Kapazität eines Gebäudes in seiner aktuellen Stufe (Boxen, Nester, Stellplätze, Plätze). */

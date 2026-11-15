@@ -745,3 +745,47 @@ test('Zielschießen am Anschlagbrett', { tag: '@rauch' }, async ({ page }) => {
   await s.setzeHash('#/stadt');
   await s.schliesseAlles();
 });
+
+test('Trainingsplatz: Anlage bauen, Lehrauftrag, Technik gelernt', async ({ page }) => {
+  const s = await neuerSpieler(page);
+  const j = new Jahr(s);
+  // Vorführstand „ausgebaut“: Flugjockey Wendel ist angestellt, der Trainingsplatz noch nicht gebaut
+  await s.gehe('/?demo=ausgebaut&gold=20000#/kontor?fenster=bauplaene');
+  pruefe((await s.warteAufFenster((t) => t === 'Baupläne', 5000)) === 'Baupläne', 'Baupläne am Bautisch');
+  pruefe((await s.zaehle('[data-fensterschicht] [data-bau-gruppe="trainingsplatz"] [data-bauplan]')) === 3, 'drei Anlagen in der Gruppe Trainingsplatz');
+  for (const stufe of [1, 2]) {
+    pruefe(await s.klickeSelektor('[data-fensterschicht] [data-bauplan="flugparcours"] [data-ausbauen] button'), `Flugparcours Stufe ${stufe} bauen`);
+    await s.warteAufMeldung('Fertig', 4000);
+  }
+  await s.schliesseAlles();
+
+  await s.setzeHash('#/trainingsplatz');
+  pruefe(await s.raumBereit(), 'Trainingsplatz betreten');
+  pruefe(await s.hotspot('Flugjockey Wendel'), 'Wendel steht am Flugparcours');
+  pruefe((await s.warteAufFenster((t) => t === 'Lehrauftrag', 4000)) === 'Lehrauftrag', 'Klick auf den Coach öffnet den Lehrauftrag');
+  pruefe(await s.klickeKnopf('Lehrauftrag geben'), 'Lehrauftrag geben');
+  pruefe(await s.warteAuf(`!!document.querySelector('[data-fensterschicht] [data-lehrauftrag="laeuft"]')`, 4000), 'der Lehrauftrag läuft');
+  const [drache, technik] = await s.auswerten<[string, string]>(`(() => { const x = document.querySelector('[data-lehrauftrag="laeuft"]'); return [x.dataset.drache, x.querySelector('h3').childNodes[0].textContent.trim()]; })()`);
+  await s.foto('90-trainingsplatz-lehrauftrag');
+
+  // eine Jahreszeit lang Woche für Woche weiter, bis der Lehrauftrag durch ist; der Steckbrief nennt erst die gelernte
+  // Meistertechnik (während des Lehrauftrags ist ihr Fortschritt 0)
+  const steckbriefNenntTechnik = async (): Promise<boolean> => {
+    await s.schliesseAlles();
+    await s.setzeHash(`#/box/${drache}`);
+    await s.raumBereit();
+    await s.hotspot('Steckbrief von');
+    await s.warteAufFenster((t) => t !== null, 3000);
+    const ja = /Techniken/.test(await s.fensterText()) && (await s.fensterText()).includes(technik);
+    return ja;
+  };
+  let gelernt = false;
+  for (let i = 0; i < 9 && !gelernt; i++) {
+    await j.weiter(true);
+    gelernt = await steckbriefNenntTechnik();
+  }
+  pruefe(gelernt, `${drache} beherrscht ${technik}`);
+  await s.foto('91-trainingsplatz-meistertechnik-gelernt');
+  await s.setzeHash(`#/box/${drache}`);
+  await s.schliesseAlles();
+});

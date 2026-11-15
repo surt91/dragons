@@ -91,8 +91,9 @@ describe('Schauvorbereitung', () => {
 describe('Techniken', () => {
   it('drei Tage bis zur Technik; +2 % Basiswert nur im Anwendungsfall; sichtbar in sichtbareInfo und der Startaussicht', () => {
     const { s, a } = gestuet(5);
-    for (const k of ['flug', 'boden'] as const) expect(Object.values(TECHNIKEN).filter((t) => t.anwendung.disziplin === 'rennen' && t.anwendung.rennklasse === k)).toHaveLength(3);
-    expect(Object.values(TECHNIKEN).filter((t) => t.anwendung.disziplin === 'schau')).toHaveLength(3);
+    const geuebt = Object.values(TECHNIKEN).filter((t) => t.lernweg.weg === 'uebung');
+    for (const k of ['flug', 'boden'] as const) expect(geuebt.filter((t) => t.anwendung.disziplin === 'rennen' && t.anwendung.rennklasse === k)).toHaveLength(3);
+    expect(geuebt.filter((t) => t.anwendung.disziplin === 'schau')).toHaveLength(3);
     let t = s;
     const texte: string[] = [];
     for (let i = 0; i < TECHNIK.tage; i++) {

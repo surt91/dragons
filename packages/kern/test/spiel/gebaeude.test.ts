@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  GEBAEUDE, ausbauPreis, baueAus, beendeWoche, belegteBoxen, gebaeudeInfo, kapazitaet, neuesSpiel, pruefeAusbau,
+  ANLAGEN, GEBAEUDE, ausbauPreis, baueAus, beendeWoche, belegteBoxen, gebaeudeInfo, kapazitaet, neuesSpiel, pruefeAusbau,
   unterbringung, verkaufspreis,
 } from '../../src/index.ts';
 import { fuegeTierHinzu, leeresGestuet, reich } from './hilfen.ts';
@@ -21,7 +21,8 @@ describe('Gebäude mit Ausbaustufen', () => {
     expect(stufen('labor')).toEqual([6, 10, 14]);
     expect(stufen('sonnenwiese')).toEqual([2, 4]);
     expect(stufen('kontor')).toEqual([0, 0, 0]);
-    expect(s.gebaeude).toEqual({ stall: 3, bruthaus: 3, labor: 3, kontor: 3, sonnenwiese: 2 });
+    for (const a of ANLAGEN) expect(stufen(a)).toEqual([0, 0, 0]);
+    expect(s.gebaeude).toEqual({ stall: 3, bruthaus: 3, labor: 3, kontor: 3, sonnenwiese: 2, praesentationsring: 2, flugparcours: 2, schiessstand: 2 });
     expect(pruefeAusbau(s, 'stall')).toMatch(/voll ausgebaut/);
     expect(() => baueAus(s, 'stall')).toThrow(/voll ausgebaut/);
   });

@@ -1,6 +1,7 @@
 <!--
   Baupläne (Bautisch im Kontor): alle Gebäude mit Stufe, Bild der nächsten Stufe,
   Kosten und Nutzen in einem Satz; gebaut wird hier. „Ansehen“ öffnet das Gebäude im Einzelnen (AusbauFenster).
+  Zwei Gruppen: die Gebäude des Gestüts und die Anlagen des Trainingsplatzes (ADR 0022, `BAU_GRUPPE`).
 -->
 <script lang="ts">
   import { GEBAEUDE, type GebaeudeId, baueAus, gebaeudeInfo } from '@drachen/kern';
@@ -12,14 +13,24 @@
   import { spiel } from '../lib/spiel.svelte.ts';
   import { oberflaeche } from '../lib/oberflaeche.svelte.ts';
   import { formatGold } from '../lib/texte.ts';
+  import Info from '../lib/komponenten/Info.svelte';
+  import type { InfoSchluessel } from '../lib/katalog.ts';
+  import { BAU_GRUPPE, type BauGruppe, gebaeudeBild } from '../lib/trainingsplatz.ts';
 
   let { schliessen }: { schliessen: () => void } = $props();
   const gebaeude = $derived((Object.keys(GEBAEUDE) as GebaeudeId[]).map((g) => gebaeudeInfo(spiel.stand, g)));
   const bereit = $derived(gebaeude.filter((g) => g.ausbauGrund === null).length);
 
+  /** Überschrift und Erklärung je Gruppe am Bautisch. */
+  const GRUPPEN = {
+    gestuet: { titel: 'Gestüt', info: 'ausbau' },
+    trainingsplatz: { titel: 'Trainingsplatz', info: 'anlage' },
+  } as const satisfies Readonly<Record<BauGruppe, { titel: string; info: InfoSchluessel }>>;
+  const gruppen = $derived((Object.keys(GRUPPEN) as BauGruppe[]).map((id) => ({ id, ...GRUPPEN[id], gebaeude: gebaeude.filter((g) => BAU_GRUPPE[g.id] === id) })));
+
   /** Bild der nächsten Stufe, sonst das der jetzigen (die Sonnenwiese hat kein eigenes Bild). */
   function bild(g: (typeof gebaeude)[number]): string | null {
-    const kandidaten = [`hof/${g.id}-${g.stufe + 1}`, `hof/${g.id}-${g.stufe}`];
+    const kandidaten = [gebaeudeBild(g.id, g.stufe + 1), gebaeudeBild(g.id, g.stufe)];
     return (g.naechsteStufe ? kandidaten : kandidaten.slice(1)).find((b) => gibtBild(b)) ?? null;
   }
 
@@ -30,10 +41,12 @@
 </script>
 
 <Fenster titel="Baupläne" untertitel={bereit > 0 ? `${bereit} bezahlbar` : 'Nichts bezahlbar'} breite="breit" onschliessen={schliessen}>
-  <div class="plaene">
-    {#each gebaeude as g (g.id)}
+  {#each gruppen as gruppe (gruppe.id)}
+  <h3 class="bau-gruppe">{gruppe.titel}<Info von={gruppe.info} /></h3>
+  <div class="plaene" data-bau-gruppe={gruppe.id}>
+    {#each gruppe.gebaeude as g (g.id)}
       {@const b = bild(g)}
-      <section class="plan" class:bereit={g.ausbauGrund === null}>
+      <section class="plan" class:bereit={g.ausbauGrund === null} data-bauplan={g.id}>
         <div class="bild">{#if b}<img src={bildUrl(b)} alt="" />{/if}</div>
         <div class="text">
           <h3>{g.name} <span class="klein leise">Stufe {g.stufe} von {g.hoechsteStufe}</span></h3>
@@ -48,18 +61,25 @@
           {#if g.naechsteStufe}<span class="preis">{formatGold(g.naechsteStufe.preis)}</span>{/if}
           <button class="knopf leise" type="button" onclick={() => oberflaeche.oeffne({ art: 'ausbau', gebaeude: g.id })}>Ansehen</button>
           {#if g.naechsteStufe}
-            <Aktionsknopf grund={g.ausbauGrund} onclick={() => bauen(g.id)}><Piktogramm name="plus" /> Ausbauen</Aktionsknopf>
+            <span data-ausbauen><Aktionsknopf grund={g.ausbauGrund} onclick={() => bauen(g.id)}><Piktogramm name="plus" /> Ausbauen</Aktionsknopf></span>
           {/if}
         </div>
       </section>
     {/each}
   </div>
+  {/each}
   {#snippet fuss()}
     <button class="knopf leise" type="button" onclick={schliessen}>Schließen</button>
   {/snippet}
 </Fenster>
 
 <style>
+  .bau-gruppe {
+    margin: var(--a2) 0 var(--a1);
+  }
+  .bau-gruppe:first-child {
+    margin-top: 0;
+  }
   .plaene {
     display: grid;
     gap: 0.45rem;

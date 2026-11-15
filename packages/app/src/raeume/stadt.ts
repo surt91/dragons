@@ -8,9 +8,8 @@ import { DISZIPLINEN, DISZIPLIN_NAMEN, type Disziplin, type GeraetId, type Veran
 import { fenster, zumRaum } from '../lib/fenster.ts';
 import { gibtBild } from './bilder.ts';
 import { STADT } from './daten/stadt.ts';
-import { anker, ankerReihe, anzahl, flaeche, grundSzene, requisite } from './hilfen.ts';
+import { FIGUR_FARBEN, anker, ankerReihe, anzahl, flaeche, grundSzene, requisite } from './hilfen.ts';
 import { LABOR_GERAETE } from './labor.ts';
-import { FIGUR_FARBEN } from './stall.ts';
 import type { Beschriftung, Flaeche, Objekt, RaumDef, RaumKontext, Schild, Szene, Variante } from './typen.ts';
 
 const GERAET_BILD: Readonly<Record<GeraetId, string>> = {

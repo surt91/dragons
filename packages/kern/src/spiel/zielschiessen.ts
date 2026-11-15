@@ -13,6 +13,7 @@
  *
  * Stellwerte: `ZIELSCHIESSEN` in `daten/wettbewerb.ts`.
  */
+import { type Handhabung, KEINE_HANDHABUNG } from './daten/minispiele.ts';
 import { ZIELBAHNEN, ZIELSCHIESSEN, type Zielwerte } from './daten/wettbewerb.ts';
 import { type Veranstaltung, zielbahnVon } from './festtage.ts';
 import { festerZufall, kalender } from './grundlagen.ts';
@@ -68,15 +69,18 @@ function zwischen(spanne: { readonly bei0: number; readonly bei100: number }, we
   return Math.round((spanne.bei0 + (spanne.bei100 - spanne.bei0) * t) * 1000) / 1000;
 }
 
-/** Führung des Drachen aus seinen Zielwerten (`Startvorbereitung.werte` eines Zielschießens). */
-export function zielfuehrung(werte: Zielwerte): Zielfuehrung {
+/**
+ * Führung des Drachen aus seinen Zielwerten (`Startvorbereitung.werte` eines Zielschießens); eine Meistertechnik
+ * verlängert die Haltezeit (ADR 0022).
+ */
+export function zielfuehrung(werte: Zielwerte, handhabung: Handhabung = KEINE_HANDHABUNG): Zielfuehrung {
   const z = ZIELSCHIESSEN;
   const ruhe = z.zittern.praezision * werte.praezision + (1 - z.zittern.praezision) * werte.gelassenheit;
   return {
     zittern: zwischen(z.zittern, ruhe),
     zitterTempo: zwischen(z.zitterTempo, werte.gelassenheit),
     aufladezeit: zwischen(z.aufladezeit, werte.odemKraft),
-    haltezeit: zwischen(z.haltezeit, werte.ausdauer),
+    haltezeit: Math.round(zwischen(z.haltezeit, werte.ausdauer) * handhabung.haltezeit * 1000) / 1000,
     reichweite: zwischen(z.reichweite, werte.odemReichweite),
     schwenkzeit: zwischen(z.schwenkzeit, werte.wendigkeit),
     abdrift: zwischen(z.abdrift, werte.odemKraft),

@@ -11,6 +11,7 @@
   import { bildUrl } from '../raeume/bildquellen.ts';
   import { spiel } from '../lib/spiel.svelte.ts';
   import { formatGold } from '../lib/texte.ts';
+  import { gebaeudeBild } from '../lib/trainingsplatz.ts';
 
   interface Props {
     gebaeude: GebaeudeId;
@@ -19,8 +20,8 @@
 
   let { gebaeude, schliessen }: Props = $props();
   const info = $derived(gebaeudeInfo(spiel.stand, gebaeude));
-  const bildJetzt = $derived(`hof/${gebaeude}-${info.stufe}`);
-  const bildNaechst = $derived(`hof/${gebaeude}-${info.stufe + 1}`);
+  const bildJetzt = $derived(gebaeudeBild(gebaeude, info.stufe));
+  const bildNaechst = $derived(gebaeudeBild(gebaeude, info.stufe + 1));
 
   function bauen(): void {
     const name = info.naechsteStufe?.name;
@@ -37,7 +38,7 @@
       {#if info.einheit}<p class="klein">{info.belegt} von {info.kapazitaet} {info.einheit} belegt</p>{/if}
     </div>
     {#if info.naechsteStufe}
-      <div class="pfeil" aria-hidden="true"><Piktogramm name="pfeilRechts" groesse="2rem" /></div>
+      <div class="ausbau-pfeil" aria-hidden="true"><Piktogramm name="pfeilRechts" groesse="2rem" /></div>
       <div class="stufe naechste">
         {#if gibtBild(bildNaechst)}<img src={bildUrl(bildNaechst)} alt="" />{:else}<div class="bild-folgt">Bild folgt</div>{/if}
         <h3>Ausbau<Info von="ausbau" />: {info.naechsteStufe.name}</h3>
@@ -59,12 +60,15 @@
 <style>
   .stufen {
     display: grid;
-    grid-template-columns: 1fr auto 1fr;
+    /* gleich breite Spalten, auch bei breiten Bildern (Anlagen des Trainingsplatzes) */
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
     gap: 1rem;
     align-items: start;
   }
   .stufe img {
     height: 9rem;
+    max-width: 100%;
+    object-fit: contain;
     margin: 0 auto 0.5rem;
     filter: drop-shadow(2px 4px 4px rgb(60 30 0 / 0.4));
   }
@@ -77,7 +81,7 @@
     color: var(--tinte-leise);
     font-style: italic;
   }
-  .pfeil {
+  .ausbau-pfeil {
     align-self: center;
     color: var(--glut);
   }

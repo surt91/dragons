@@ -4,7 +4,7 @@
   (Ereignisse je Woche, Ausgaben). Der Brief über den Zeitraum zählt damit als gelesen.
 -->
 <script lang="ts">
-  import { type HaltArt, haltInfo, kalender, markiereGelesen } from '@drachen/kern';
+  import { type EreignisArt, type HaltArt, haltInfo, kalender, markiereGelesen } from '@drachen/kern';
   import { untrack } from 'svelte';
   import Fenster from './Fenster.svelte';
   import Info from '../lib/komponenten/Info.svelte';
@@ -39,11 +39,12 @@
     phasenwechsel: 'drache', erwachsen: 'drache', zuchtreif: 'drache', kinderstube: 'drache', brief: 'buch', farbschlag: 'farbe',
     warnung: 'warnung', abschied: 'buch', bindungsmoment: 'herzVoll',
   };
-  const ERGEBNIS_SYMBOL: Record<string, string> = {
+  const ERGEBNIS_SYMBOL = {
+    eiVerfallen: 'ei', jahreszeit: 'kalender', lehrauftrag: 'stern', markt: 'waage',
     schlupf: 'ei', taubesEi: 'ei', eiAbgegeben: 'ei', schlupfbrief: 'buch', wettbewerb: 'pokal', warnung: 'warnung', mangel: 'warnung',
-    insolvenz: 'warnung', tagewerk: 'herz', besondererTag: 'stern', bindung: 'herzVoll', abschied: 'buch', markt: 'waage', kosten: 'muenze',
+    insolvenz: 'warnung', tagewerk: 'herz', besondererTag: 'stern', bindung: 'herzVoll', abschied: 'buch', kosten: 'muenze',
     entdeckung: 'auge', notizbuch: 'buch', phasenwechsel: 'drache', kinderstube: 'drache', zuchtbuch: 'buch', mutation: 'stern', neuesJahr: 'kalender',
-  };
+  } as const satisfies Readonly<Record<EreignisArt, string>>;
   const wochenText = (n: number) => (n === 1 ? 'einer Woche' : `${n} Wochen`);
   const untertitel = $derived(bericht ? `nach ${wochenText(Math.max(1, bericht.wochen))}` : `${jahreszeitName(datum.jahreszeit)}, Woche ${datum.wocheImJahr}`);
 </script>
@@ -82,7 +83,7 @@
       <ul class="liste-schlicht ereignisse">
         {#each ereignisse as e, i (i)}
           <li>
-            <Piktogramm name={ERGEBNIS_SYMBOL[e.art] ?? 'info'} />
+            <Piktogramm name={ERGEBNIS_SYMBOL[e.art]} />
             <span>{#if mehrereWochen}<strong class="woche">Woche {kalender(e.woche).wocheImJahr}:</strong> {/if}{e.text}</span>
           </li>
         {/each}

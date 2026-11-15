@@ -36,10 +36,10 @@ import {
 } from './typen.ts';
 import {
   type KorridorEinfluss, type Minispielaufgabe, coachP, ergebnisImKorridor, erwartungP, gegnerfeld, imKorridor, korridorEinfluesse,
-  runde, startbedingungen,
+  direktesErgebnis, runde, startbedingungen,
 } from './wettbewerb-wertung.ts';
-import { direktKennzeichen, ergebnisText, gespeichertesErgebnisText, inHeutigerEinheit, ordnung, ordnungFuer, platzUnter, rundeErgebnis } from './wettbewerb-einheit.ts';
-import { alsLeistung, ergebnisBeiP, pAusErgebnis, pruefePunkte, pruefeRennzeit } from './wettbewerb-leistung.ts';
+import { direktKennzeichen, ergebnisText, gespeichertesErgebnisText, inHeutigerEinheit, ordnung, ordnungFuer, platzUnter } from './wettbewerb-einheit.ts';
+import { alsLeistung, ergebnisBeiP } from './wettbewerb-leistung.ts';
 import type { Zielschiessaufgabe } from './zielschiessen.ts';
 
 // ---------------------------------------------------------------- Personal
@@ -704,20 +704,13 @@ function startErgebnis(
       const bezug = alsLeistung('rennen', a.bezug);
       const mittel = ergebnisBeiP('rennen', bezug, ASSISTENZ_P);
       if (p !== null) return { ergebnis: ergebnisBeiP('rennen', bezug, p), p, mittel };
-      if (!ausfuehrung || typeof ausfuehrung !== 'object' || !('zeit' in ausfuehrung)) throw new Spielfehler('falscheWertung', 'Im Rennen zählt die Zeit.');
-      const grund = pruefeRennzeit(ausfuehrung.zeit, a.bezug);
-      if (grund) throw new Spielfehler('ungueltigeWertung', grund);
-      const zeit = rundeErgebnis('rennen', ausfuehrung.zeit);
-      return { ergebnis: zeit, p: pAusErgebnis('rennen', bezug, zeit), mittel };
+      return { ...direktesErgebnis(a, ausfuehrung), mittel };
     }
     case 'zielschiessen': {
       const bezug = alsLeistung('zielschiessen', a.bezug);
       const mittel = ergebnisBeiP('zielschiessen', bezug, ASSISTENZ_P);
       if (p !== null) return { ergebnis: ergebnisBeiP('zielschiessen', bezug, p), p, mittel };
-      if (!ausfuehrung || typeof ausfuehrung !== 'object' || !('punkte' in ausfuehrung)) throw new Spielfehler('falscheWertung', 'Im Zielschießen zählen die Punkte.');
-      const grund = pruefePunkte(ausfuehrung.punkte, a.aufgabe);
-      if (grund) throw new Spielfehler('ungueltigeWertung', grund);
-      return { ergebnis: ausfuehrung.punkte, p: pAusErgebnis('zielschiessen', bezug, ausfuehrung.punkte), mittel };
+      return { ...direktesErgebnis(a, ausfuehrung), mittel };
     }
     default: return a satisfies never;
   }

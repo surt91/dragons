@@ -289,7 +289,7 @@ export interface EiObjekt extends ObjektBasis {
   readonly massstab: number;
 }
 
-/** Gezeichnete Requisite (SVG) – nur Platzhalter, solange das gemalte Bild fehlt (auch für Thermometer, Tafel, Plakat). */
+/** Gezeichnete Requisite (SVG) – nur Platzhalter, solange das gemalte Bild fehlt (auch für Thermometer und Tafel). */
 export type Requisit =
   | { readonly typ: 'nest'; readonly teil: 'hinten' | 'vorn' }
   | { readonly typ: 'thermometer'; readonly temperatur: number; readonly min: number; readonly max: number }
@@ -316,7 +316,6 @@ export type Requisit =
     readonly stufe: 'gold' | 'silber' | 'bronze'; readonly krone: boolean; readonly anzahl: number;
   }
   | { readonly typ: 'brief'; readonly anzahl: number }
-  | { readonly typ: 'plakat'; readonly titel: string; readonly zeile: string; readonly farbe: string }
   | { readonly typ: 'buerste' }
   | { readonly typ: 'ball' }
   | { readonly typ: 'sattel' }

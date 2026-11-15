@@ -3533,6 +3533,36 @@
     "breite": 284,
     "hoehe": 436
   },
+  "stadt/aushang-zielschiessen": {
+    "datei": "stadt/aushang-zielschiessen.webp",
+    "art": "sprite",
+    "breite": 261,
+    "hoehe": 389,
+    "fuss": [
+      0.5038,
+      0.9974
+    ],
+    "stand": [
+      0.0115,
+      1.0
+    ],
+    "schwerpunkt": [
+      0.4982,
+      0.4983
+    ],
+    "quelle": "werkzeuge/raeume/insitu.py: stadt-aushang-zielschiessen s6",
+    "schatten": "stadt/aushang-zielschiessen-schatten",
+    "schattenVersatz": [
+      -14,
+      -11
+    ]
+  },
+  "stadt/aushang-zielschiessen-schatten": {
+    "datei": "stadt/aushang-zielschiessen-schatten.webp",
+    "art": "schatten",
+    "breite": 302,
+    "hoehe": 431
+  },
   "stadt/stadt": {
     "datei": "stadt/stadt.webp",
     "art": "hintergrund",

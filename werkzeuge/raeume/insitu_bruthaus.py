@@ -88,6 +88,11 @@ AUFTRAEGE_BRUTHAUS.update({
     "stadt-aushang-rennen": {"hg": "stadt/stadt", "rahmen": (1651, 494, 1719, 598), "zoom": 4, "raum": _STADT,
                              "was": "a race poster", "kurz": "paper poster",
                              "desc": _AUSHANG.format(bild="a dragon flying over rolling hills")},
+    # Zielschießen (2026-11-16) am dritten Platz (Anker plakat-3: x 1756, Fuß y 606)
+    "stadt-aushang-zielschiessen": {"hg": "stadt/stadt", "rahmen": (1722, 502, 1790, 606), "zoom": 4, "raum": _STADT,
+                                    "was": "a target-shooting poster", "kurz": "paper poster",
+                                    "desc": _AUSHANG.format(bild="a dragon breathing a jet of fire at a round target "
+                                                                 "on a post")},
 })
 
 

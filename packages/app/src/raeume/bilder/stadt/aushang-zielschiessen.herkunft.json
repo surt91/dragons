@@ -1,0 +1,103 @@
+{
+  "art": "insitu",
+  "auftrag": "stadt-aushang-zielschiessen",
+  "seed": 6,
+  "prompt": "Image 1 shows a market square of a small medieval town: an empty wooden notice board on two posts standing on the cobblestones, half-timbered houses and trees behind it with a red rectangular frame drawn on it. Draw a target-shooting poster exactly inside the red frame, filling it: a sheet of slightly yellowed paper pinned flat to the wooden notice board with an iron nail at each top corner. At the top a small woodcut-like picture in brown ink: a dragon breathing a jet of fire at a round target on a post. Below it a large, completely blank area of paper, and at the bottom a small round red wax seal. It carries no letters, numbers, symbols or writing of any kind. Draw it from the same viewpoint as the room, in the same light, at the size of the frame and with the same line width as the room around it. It casts no shadow, and no shadow is painted anywhere. Then remove the red frame completely and keep everything else in image 1 exactly unchanged. Same hand-coloured pen drawing: warm brown ink line work with fine hatching, transparent watercolour washes and cream paper left open for the lights; no opaque paint, no smooth digital shading, no white borders or white outlines around anything.",
+  "referenzen": [
+    "app:stadt/stadt (Ausschnitt ab 1556,442, 4-fach, roter Zielrahmen (1722, 502, 1790, 606))"
+  ],
+  "hintergrund": "stadt/stadt",
+  "hintergrund_blob": "30f000689eb09ba31d3bf217a3ce4f9e5baf468b",
+  "rahmen": [
+    1722,
+    502,
+    1790,
+    606
+  ],
+  "fenster": [
+    1556,
+    442,
+    4.0
+  ],
+  "stil": "papier-federaquarell",
+  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+  "werkzeug": "werkzeuge/raeume/insitu.py",
+  "dauer": 6.1,
+  "freistellen": {
+    "prompt": "Keep the paper poster exactly as it is, with all its parts and colours. Paint everything else in the picture – the background, the walls, the floor and everything around it – in one flat, uniform pure green colour (#00FF00) without any texture, lines or shading. Nothing else changes.",
+    "seed": 3,
+    "ausschnitt": [
+      171,
+      94,
+      1429,
+      802
+    ]
+  },
+  "registrierung": {
+    "massstab": 1.0,
+    "dx": 0,
+    "dy": -2,
+    "korrelation": 0.8303
+  },
+  "urteil": "ok",
+  "bbox_buehne": [
+    1722.8,
+    505.0,
+    1788.0,
+    602.2
+  ],
+  "zoom": 4.0,
+  "guete": 13.94,
+  "stem": "stadt-aushang-zielschiessen:s6",
+  "messung": {
+    "rechteck": [
+      512,
+      95,
+      1194,
+      781
+    ],
+    "drift_ring": 13.82,
+    "drift_global": 24.58,
+    "registrierung": {
+      "massstab": 1.0,
+      "dx": 0,
+      "dy": 0,
+      "korrelation": 0.8047
+    },
+    "flaeche_geraet": 101008,
+    "soll_flaeche": 62233,
+    "flaeche_objekt": 123184,
+    "flaeche_umfeld": 145805,
+    "randberuehrung": 0.0,
+    "hintergrund_anteil": 0.003,
+    "unten": 639,
+    "oben": 252,
+    "mitte_x": 803,
+    "hoehe": 493,
+    "breite": 351,
+    "fuss_abstand": -13,
+    "mitte_abstand": 3,
+    "ok": true,
+    "schatten_bbox": [
+      512,
+      95,
+      972,
+      687
+    ],
+    "glanz_bbox": [
+      601,
+      141,
+      971,
+      653
+    ],
+    "freistellen": {
+      "iou_differenzmaske": 0.81,
+      "versatz": [
+        0,
+        -2
+      ]
+    },
+    "massstab_ist": 0.97
+  },
+  "geliefert": "2026-11-16 00:35"
+}

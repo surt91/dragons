@@ -260,13 +260,6 @@
     <circle cx={b / 2} cy={h * 0.6} r={h * 0.14} fill="#a8281c" />
     <circle cx={b - 6} cy={h * 0.16} r={h * 0.2} fill="#a8401c" stroke="#fff1c8" stroke-width="2" />
     <text x={b - 6} y={h * 0.16 + 5} text-anchor="middle" font-size={h * 0.26} font-weight="700" fill="#fff">{r.anzahl}</text>
-  {:else if r.typ === 'plakat'}
-    <rect x="3" y="3" width={b - 6} height={h - 6} fill="#f2e6c8" stroke="#6a4a26" stroke-width="1.5" transform="rotate(-1.5 {b / 2} {h / 2})" />
-    <rect x="3" y="3" width={b - 6} height={h * 0.26} fill={r.farbe} transform="rotate(-1.5 {b / 2} {h / 2})" />
-    <circle cx={b / 2} cy="7" r="3.5" fill="#6a6a70" />
-    <foreignObject x="8" y={h * 0.3} width={b - 16} height={h * 0.66}>
-      <div class="plakat-text"><b>{r.titel}</b><br />{r.zeile}</div>
-    </foreignObject>
   {:else if r.typ === 'buerste'}
     <rect x={b * 0.05} y={h * 0.25} width={b * 0.6} height={h * 0.4} rx={h * 0.15} fill="#8a5a2a" stroke="#3a2410" stroke-width="2" />
     <rect x={b * 0.6} y={h * 0.36} width={b * 0.36} height={h * 0.18} rx={h * 0.09} fill="#6b4a2b" stroke="#3a2410" stroke-width="2" />
@@ -305,13 +298,6 @@
   }
   .kreide {
     font-family: var(--schrift-text);
-  }
-  .plakat-text {
-    font: 600 11px/1.15 var(--schrift-text);
-    color: #2a1f16;
-    text-align: center;
-    overflow: hidden;
-    height: 100%;
   }
   .flammen {
     animation: flackern 1.3s ease-in-out infinite alternate;

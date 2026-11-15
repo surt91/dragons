@@ -254,6 +254,16 @@ export const KIEFER_BILDER: Readonly<Record<KopfName, KieferBilder>> = Object.fr
   }];
 })) as Record<KopfName, KieferBilder>;
 
+/**
+ * Alle Dateien, die `DrachenRenderer.erzeugen()` ohne eigene Quellen lädt: Teile, Köpfe mit geschlossenem Auge und
+ * Kiefergelenk. Der Renderer braucht sie alle, bevor er den ersten Drachen zeichnet; die App lädt sie damit vor.
+ */
+export const TEIL_DATEIEN: readonly string[] = [...new Set([
+  ...TEIL_NAMEN.map((n) => TEILE[n].url),
+  ...KOPF_NAMEN.map((n) => KOPF_ZU[n]),
+  ...KOPF_NAMEN.flatMap((n) => Object.values(KIEFER_BILDER[n]).filter((u): u is string => u !== undefined)),
+])];
+
 export function seitenverhaeltnis(name: TeilName): number {
   const t = TEILE[name];
   return t.breite / t.hoehe;

@@ -45,6 +45,17 @@ export function schnittkante(koerper: HTMLElement, start: number, links = -Infin
   // der Körper selbst endet an der Grenze; geprüft wird sein Inhalt
   for (const kind of koerper.children) besuche(kind);
 
+  const kante = suche(koerper, einheiten, start, links, rechts);
+  // Hohe Einheiten zweier Seiten (Karten, Bilder) können sich so überlappen, dass erst weit oben eine gemeinsame freie
+  // Kante liegt; dann bliebe ein großer Teil der Sicht leer. Ab einem Viertel der Sicht dürfen sie angeschnitten
+  // bleiben – nur Textzeilen und kleine Einheiten (Knöpfe, Abzeichen) werden dann noch umgangen.
+  if (start - kante <= koerper.clientHeight / 4) return kante;
+  const klein = 3 * parseFloat(getComputedStyle(koerper).fontSize || '16');
+  return suche(koerper, einheiten.filter((e) => e.unten - e.oben <= klein), start, links, rechts);
+}
+
+/** Tiefste freie Kante bei oder über `start` unter diesen Einheiten; eine Überschrift bleibt nicht allein darüber. */
+function suche(koerper: HTMLElement, einheiten: readonly { oben: number; unten: number }[], start: number, links: number, rechts: number): number {
   const frei = (y: number): boolean => !einheiten.some((e) => e.oben < y - 1 && e.unten > y + 1);
   const kandidaten = [start, ...einheiten.map((e) => e.oben)].filter((y) => y <= start).sort((a, b) => b - a);
   const tiefsteFreie = (bis: number): number => kandidaten.find((y) => y <= bis && frei(y)) ?? bis;

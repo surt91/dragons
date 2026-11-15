@@ -204,6 +204,8 @@
       return { id: o.id, ...(o.anker ? { anker: o.anker } : {}), rahmen, umfang };
     }),
   );
+  /** Alle Hotspots treffbar (Masken der Bilder geladen, Figuren gezeichnet und gemeldet): Haken `data-bereit` für Prüfwerkzeuge. */
+  const zieleBereit = $derived(ziele.every((z) => z.ziel.art === 'requisit' || (z.ziel.art === 'bild' ? bildUrl(z.ziel.bild) in bildMasken : z.ziel.id in lagen)));
   const flaechenZiele = $derived(szene.flaechen.map((f) => ({ ziel: f, punkte: f.punkte })));
 
   /** Liste für Tastatur und Bildschirmleser, von links nach rechts. */
@@ -321,6 +323,7 @@
   style:width="{sicht}px"
   class:editor
   data-zeiger={zeiger}
+  data-bereit={zieleBereit ? 'ja' : 'nein'}
   role="region"
   aria-label="Raumansicht: {szene.titel}"
   onpointermove={bewegen}

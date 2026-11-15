@@ -137,7 +137,16 @@
 <svelte:window onkeydown={taste} />
 
 {#if raum && szene}
-  <div class="spiel" class:beschaeftigt={oberflaeche.beschaeftigt}>
+  <!-- Haken für Prüfwerkzeuge (App-Regel 8): Raum, oberstes Fenster, Zahl offener Fenster, Woche, „die Zeit läuft“ -->
+  <div
+    class="spiel"
+    class:beschaeftigt={oberflaeche.beschaeftigt}
+    data-raum={raum}
+    data-fenster={oberflaeche.oben?.art ?? ''}
+    data-fenster-zahl={oberflaeche.fenster.length}
+    data-woche={spiel.stand.woche}
+    data-beschaeftigt={oberflaeche.beschaeftigt ? 'ja' : 'nein'}
+  >
     <main class="buehnenflaeche" bind:clientWidth={flaecheB} bind:clientHeight={flaecheH} aria-label="Gestüt {spiel.stand.gestuet.name}">
       <h1 class="unsichtbar">Drachengestüt {spiel.stand.gestuet.name}: {szene.titel}</h1>
       <div

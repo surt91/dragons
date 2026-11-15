@@ -82,7 +82,7 @@
 
 {#if f}
   <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions (Esc schließt über die App) -->
-  <div class="fensterschicht" bind:this={schicht} onclick={daneben}>
+  <div class="fensterschicht" data-fensterschicht bind:this={schicht} onclick={daneben}>
     {#key JSON.stringify(f)}
       {#if f.art === 'ausbau'}<AusbauFenster gebaeude={f.gebaeude} {schliessen} />
       {:else if f.art === 'bauplaene'}<BauplaeneFenster {schliessen} />

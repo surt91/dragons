@@ -40,6 +40,13 @@ function demoAusAdresse(): DemoName | null {
   return roh && istDemo(roh) ? roh : null;
 }
 
+/** `?seed=<n>`: fester Seed für ein neues Spiel ohne gespeicherten Stand (Durchspieltest: Ablauf hängt am Seed, nicht am Zufall). */
+function seedAusAdresse(): number | null {
+  const roh = new URLSearchParams(location.search).get('seed');
+  const seed = roh === null ? Number.NaN : Number(roh);
+  return Number.isInteger(seed) && seed >= 0 && seed < 2 ** 32 ? seed : null;
+}
+
 class Spiel {
   /** Aktueller Spielstand (wird bei jeder Aktion ersetzt). */
   stand = $state.raw<Spielstand>(null as unknown as Spielstand);
@@ -92,7 +99,7 @@ class Spiel {
       this.einstieg = this.leseEinstieg() === false;
       this.bericht = this.leseBericht();
     } else {
-      this.stand = kernNeuesSpiel(zufallsSeed());
+      this.stand = kernNeuesSpiel(seedAusAdresse() ?? zufallsSeed());
       this.einstieg = true;
       if (geladen.art === 'fehler') {
         // Beschädigten Stand nicht stillschweigend überschreiben: als Sicherung ablegen

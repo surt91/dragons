@@ -71,13 +71,14 @@
     {/each}
   </nav>
 
-  <div class="statuszeile" aria-hidden="true"><span>{status}</span></div>
+  <div class="statuszeile" data-statuszeile aria-hidden="true"><span>{status}</span></div>
 
   <div class="leiste-gruppe">
     {#if offen.length > 0}
       <button
         type="button"
         class="leistenknopf halt-hinweis"
+        data-halt-hinweis
         title="{haltText} – Taste A"
         onmouseenter={zeige(haltText)}
         onmouseleave={verstecke}
@@ -91,13 +92,14 @@
       </button>
     {/if}
     <span class="leiste-feld" title="Gold in der Truhe"><span class="muenze" aria-hidden="true"></span><span class="unsichtbar">Gold:</span> {gold(s.gestuet.geld)}</span>
-    <span class="leiste-feld zweizeilig" title="Datum und Jahreszeit">
+    <span class="leiste-feld zweizeilig" title="Datum und Jahreszeit" data-datum="{datum.jahr}:{datum.wocheImJahr}">
       <span><span aria-hidden="true">{SYMBOL[datum.jahreszeit]}</span> {jahreszeitName(datum.jahreszeit)}</span>
       <small>Woche {datum.wocheImJahr} · Jahr {datum.jahr}</small>
     </span>
     <button
       type="button"
       class="leiste-feld tage-knopf"
+      data-tage-uebrig={tage.uebrig}
       aria-label="{tageText}. Plan der Jahreszeit"
       title="{tageText} – Plan der Jahreszeit (Taste J)"
       onmouseenter={zeige(`${tageText} – Plan öffnen`)}
@@ -116,6 +118,7 @@
     <button
       type="button"
       class="leistenknopf woche"
+      data-weiter="bis-halt"
       disabled={oberflaeche.beschaeftigt}
       aria-disabled={weiterGrund !== null}
       aria-describedby={weiterGrund ? 'weiter-grund' : undefined}
@@ -129,6 +132,7 @@
     <button
       type="button"
       class="leistenknopf woche einzel"
+      data-weiter="eine-woche"
       disabled={oberflaeche.beschaeftigt}
       aria-disabled={weiterGrund !== null}
       title={weiterGrund ? `Geht gerade nicht: ${weiterGrund}` : 'Nur eine Woche weiter (Umschalt + W)'}

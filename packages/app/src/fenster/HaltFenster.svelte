@@ -55,7 +55,7 @@
       {#each info.halte as h (h.schluessel)}
         {@const ziel = haltZiel(s, h)}
         {@const offen = istOffen(h)}
-        <li class:offen class:erledigt={h.entscheidung && !offen}>
+        <li class:offen class:erledigt={h.entscheidung && !offen} data-anlass={offen ? 'offen' : 'erledigt'}>
           <span class="symbol"><Piktogramm name={SYMBOL[h.art]} groesse="1.5rem" /></span>
           <span>
             {h.text}

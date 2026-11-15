@@ -182,7 +182,7 @@ Ein Bild oder ein Stand ist abgenommen, wenn alle Punkte seiner Gruppe zutreffen
 3. Keine gemalten Schatten von Figuren oder Drachen und keine Figuren im Hintergrund, wo die Bühne welche setzt.
 4. Wenn umgezeichnet wurde: deckungsgleich mit dem Vorgänger, nach dem Richten im Median höchstens 2 Pixel daneben, mindestens 70 % der Ausschnitte höchstens 3 Pixel. Anker, Masken und Klickflächen passen ohne Nacharbeit.
 5. Kein Text, keine Schriftzeichen, keine Signatur im Bild.
-6. Der Raum passt zur umgezeichneten Box: gleiche Helligkeit, gleiche Linienstärke. Die Farbigkeit richtet sich nach Kriterium 8 (die Box selbst ist blasser, Entscheidung offen, siehe [Beobachtungsliste](../beobachtungsliste.md)).
+6. Der Raum passt zur umgezeichneten Box: gleiche Helligkeit, gleiche Linienstärke. Die Farbigkeit richtet sich nach Kriterium 8 (die Box ist seit 2026-11-15 ebenso farbig neu gezeichnet).
 7. Varianten eines Raums (Ausbaustufe, Jahreszeit) unterscheiden sich nur im Gewollten.
 8. Farbigkeit (Auftraggeber 2026-11-14: „Das Labor scheint viel weniger Farbe zu haben … Wir sollten das konsistent machen.“): Die Innenräume liegen in einer gemeinsamen Spanne der mittleren Sättigung, gemessen mit `python3 -I werkzeuge/raeume/pruefen.py --farbigkeit` (Spanne und Ausnahmen dort). Holz ist warm koloriert, nicht grau; Bücher, Teppich, Messing und Glas tragen Farbe. Weiterhin Lasur, keine deckenden Flächen.
 

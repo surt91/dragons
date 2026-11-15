@@ -2,11 +2,11 @@
 
 Zuerst lesen, wenn eine Sitzung neu einsteigt. Kurz halten: nur, was gerade läuft, was als Nächstes kommt und was beim Auftraggeber liegt. Alles andere steht in [Roadmap](roadmap.md), [Beobachtungen](beobachtungen/README.md) und den ADRs. Nach jedem abgeschlossenen Abschnitt aktualisieren; Erledigtes löschen, nicht sammeln.
 
-Stand: 2026-11-15, abends. `main` ist bis zur anschaulichen Wertung (ADR 0021) gepusht.
+Stand: 2026-11-15, spätabends. `main` ist gepusht; die Abschlussprüfung ist ohne Befund (nur die drei erwarteten).
 
 ## Läuft gerade
 
-Nichts. Alle Zweige sind nach `main` zusammengeführt.
+Zweig `playwright` (eigener Worktree): Umstieg der Browser-Prüfungen, siehe Punkt 1 unten. Sonst nichts.
 
 Arbeitsweise für Zweige: je Agent ein eigener Worktree (`.claude/worktrees/`) mit eigenem Zweig; sie mergen und pushen nicht selbst. Zusammenführen: Zweig für Zweig nach `main` mergen (die Dateien in `design/beobachtungen/` haben einen union-Merge), dann Tests, Typprüfung und `werkzeuge/abschluss.sh`, dann pushen (Regel in der [`CLAUDE.md`](../CLAUDE.md)). Fertige Worktrees und Zweige danach entfernen.
 

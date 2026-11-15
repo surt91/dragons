@@ -13,7 +13,7 @@ import { STADT_RAUM } from './stadt.ts';
 import { STALL_RAUM } from './stall.ts';
 import { hintergrundBilder } from './bilder.ts';
 import { bildSchatten, mitStandlinien } from './ebenen.ts';
-import type { BildId, RaumDef, Szene, Variante } from './typen.ts';
+import type { BildId, RaumDef, RaumKontext, Szene, Variante } from './typen.ts';
 
 export const RAEUME: Readonly<Record<RaumId, RaumDef>> = {
   hof: HOF_RAUM,
@@ -26,24 +26,31 @@ export const RAEUME: Readonly<Record<RaumId, RaumDef>> = {
   haendlerhof: HAENDLERHOF_RAUM,
 };
 
-/** Schnellnavigation (Leiste, Tasten 1–6): Reihenfolge und Beschriftung. */
-export const NAVIGATION: readonly { raum: RaumId; name: string; symbol: string; taste: string }[] = [
-  { raum: 'hof', name: 'Übersicht', symbol: 'gestuet', taste: '1' },
-  { raum: 'stall', name: 'Stall', symbol: 'stall', taste: '2' },
-  { raum: 'bruthaus', name: 'Bruthaus', symbol: 'ei', taste: '3' },
-  { raum: 'labor', name: 'Labor', symbol: 'kolben', taste: '4' },
-  { raum: 'kontor', name: 'Kontor', symbol: 'buch', taste: '5' },
-  { raum: 'stadt', name: 'Stadt', symbol: 'waage', taste: '6' },
+/** Schnellnavigation (Leiste, Tasten 1–6): Reihenfolge, Piktogramm und Taste; der Name kommt aus der Raumdefinition. */
+export const NAVIGATION: readonly { raum: RaumId; symbol: string; taste: string }[] = [
+  { raum: 'hof', symbol: 'gestuet', taste: '1' },
+  { raum: 'stall', symbol: 'stall', taste: '2' },
+  { raum: 'bruthaus', symbol: 'ei', taste: '3' },
+  { raum: 'labor', symbol: 'kolben', taste: '4' },
+  { raum: 'kontor', symbol: 'buch', taste: '5' },
+  { raum: 'stadt', symbol: 'waage', taste: '6' },
 ];
+
+const kontext = (stand: Spielstand, parameter?: string): RaumKontext => (parameter ? { stand, parameter } : { stand });
 
 /** Szene eines Raums; `variante` ersetzt die Variante aus dem Spielstand (Editor). */
 export function szeneFuer(raum: RaumId, stand: Spielstand, parameter?: string, variante?: Variante): Szene {
   const def = RAEUME[raum];
-  const k = parameter ? { stand, parameter } : { stand };
+  const k = kontext(stand, parameter);
   const v = variante ?? def.variante(k);
   const szene = def.aufbauen(k, v);
   // Standlinien je Anker (`anker.z`) überschreiben die Zeichenreihenfolge
   return { ...szene, objekte: mitStandlinien(szene.objekte, v.anker) };
+}
+
+/** Wohin „Zurück“ aus einem Raum führt (`null` auf der Übersicht); legt jeder Raum selbst fest. */
+export function zurueckAus(raum: RaumId, stand: Spielstand, parameter?: string): RaumId | null {
+  return RAEUME[raum].zurueck(kontext(stand, parameter));
 }
 
 /** Alle Bilder, die die Bühne für eine Szene lädt: Hintergrund, Bild-Objekte mit Füllung, Flackern und Schatten-Ebene. */

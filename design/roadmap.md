@@ -115,7 +115,7 @@ Der verbindliche Mindestumfang eines vollständigen Spiels. Alles andere kommt e
 - Vermittlung mit Interessenten über die Halter des Langzeit-Slice hinaus; Expeditionen als Händler für Wildfänge
 - Markt in der Stadt, Aufträge (inkl. Gebrauchskreuzungen); Deckdienste über den Deckkatalog des Langzeit-Slice hinaus: eigene Champions decken gegen Gebühr, Champions der Rivalen mit Limits und Beziehungswert
 - alle Gebäude in drei sichtbaren Ausbaustufen, Jahreszeiten in der Übersicht
-  - Vor neuen Räumen und vielen neuen Fenstern ([Code-Review](reviews/2026-11-14-code-review.md#was-vor-einem-bestimmten-feature-getan-werden-sollte), F8–F10): Fenster an einer Stelle registrieren, Navigation eines Raums in seine Definition, Aufträge der Requisiten-Pipeline als Daten
+  - Vor neuen Requisiten ([Code-Review](reviews/2026-11-14-code-review.md#was-vor-einem-bestimmten-feature-getan-werden-sollte), F10): Aufträge der Requisiten-Pipeline als Daten (F8 und F9, Fenster-Registrierung und Navigation in der Raumdefinition, sind umgesetzt)
 - vollständiges Labor (Geräte und Wissenschaftler), Schlag und Rasse als weitere Stufen der Anerkennung mit eigenen Schauklassen, Mutationen, Codex
   - Vor Schlag und Rasse ([Code-Review](reviews/2026-11-14-code-review.md#was-vor-einem-bestimmten-feature-getan-werden-sollte), F7): entscheiden, wie der Festkalender Klassen anbietet, die vom Spieler abhängen
 - Spielstart mit Gründungsurkunde, Schwierigkeitsgraden, Startdrachen-Wahl und Gründerwerkstatt mit Punktesystem ([Spielstart](systeme/spielstart.md))

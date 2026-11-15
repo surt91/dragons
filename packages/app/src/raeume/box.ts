@@ -144,6 +144,10 @@ export function aufbauenBox(k: RaumKontext, v: Variante): Szene {
 
 export const BOX_RAUM: RaumDef = {
   id: 'box',
+  name: 'Box',
+  // zurück in den Raum, in dem der Drache wohnt
+  zurueck: (k) => ortVon(k).zurueck,
+  leistenEintrag: null,
   varianten: BOX_VARIANTEN,
   variante: (k) => ortVon(k).variante,
   aufbauen: aufbauenBox,

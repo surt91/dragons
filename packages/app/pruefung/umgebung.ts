@@ -11,6 +11,8 @@
  * - `ERGEBNIS`: Ordner für Bilder und Prüfberichte (Standard `packages/app/screenshots`, nicht im Repo).
  * - `AUFNAHMEN=1`: Der Durchspieltest macht Fotos zum Ansehen (nur auf Wunsch, App-Regel 11).
  * - `KURZ=1`: gekürzter Durchspieltest (CI mit Software-Rendering): das Spieljahr endet nach dem Sommer.
+ * - `BROWSER_PROTOKOLL=1`: Chromium schreibt ein ausführliches Protokoll (`--enable-logging=stderr --v=1`); mit
+ *   `DEBUG=pw:browser` landet es in der Ausgabe von Playwright. Nur zur Fehlersuche.
  */
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';

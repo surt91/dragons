@@ -6,7 +6,7 @@
   J Plan der Jahreszeit, A Anlässe des Halts, Z Zuchtbuch, B Handbuch, Esc schließt (zuerst einen offenen Erklärzettel)
   bzw. geht zurück, ←/→ Panorama.
 
-  Entwicklung: `#/…?editor` öffnet den Editor der Bühne, `?demo=start|schlupf|kinderstube|erwachsen|ausgebaut|zucht|jungtiere|lindwurm` lädt einen Vorführstand,
+  Entwicklung: `#/…?editor` öffnet den Editor der Bühne, `?demo=start|schlupf|kinderstube|erwachsen|ausgebaut|zucht|jungtiere|lindwurm|zielschiessen` lädt einen Vorführstand,
   `?fenster=ei:D5` öffnet ein Fenster (`minispiel:erster`, `brief:zeitraum`, `bindungsmoment:erster` als Kurzformen), `?blick=0..1` scrollt ein
   Panorama, `?hotspots` hebt alle Hotspots hervor; im Vorführstand verschiebt `?woche=<n>` das Datum (Jahreszeiten),
   `?stufen=labor:1` setzt Ausbaustufen, `?gold=0` den Kassenstand, `?ruhestand=D1` schickt Drachen auf die Sonnenwiese und
@@ -20,7 +20,6 @@
   import Leiste from './buehne/Leiste.svelte';
   import FensterSchicht from './fenster/FensterSchicht.svelte';
   import Meldungen from './lib/komponenten/Meldungen.svelte';
-  import Minispiele from './seiten/Minispiele.svelte';
   import { NAVIGATION, szeneFuer } from './raeume/index.ts';
   import type { Variante } from './raeume/typen.ts';
   import { buehnePassen, weltBreite } from './lib/komponenten/buehnenpassung.ts';
@@ -163,7 +162,8 @@
 {:else}
   <main class="entwicklerseite">
     <p><a href="#/hof">◄ Zurück zum Gestüt</a></p>
-    <Minispiele abfrage={route.abfrage} />
+    <!-- Entwicklerseite: erst bei Bedarf geladen (eigener Bundle-Teil) -->
+    {#await import('./seiten/Minispiele.svelte') then m}<m.default abfrage={route.abfrage} />{/await}
   </main>
 {/if}
 

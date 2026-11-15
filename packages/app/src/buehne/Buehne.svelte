@@ -14,7 +14,6 @@
   import Hintergrund from './Hintergrund.svelte';
   import Requisite from './Requisite.svelte';
   import Figur from './Figur.svelte';
-  import Editor from './Editor.svelte';
   import SchattenEbenen from './SchattenEbenen.svelte';
   import { bildSchatten, maskenEbene, objektEbene, requisitSchatten, schattenEbene, umfangMitSchatten } from '../raeume/ebenen.ts';
   import { bildMaske } from './masken.ts';
@@ -489,7 +488,8 @@
   </div>
 
   {#if editor && oneditor}
-    <Editor variante={szene.variante} {blick} breite={szene.breite} {begrenzungen} onaenderung={oneditor} />
+    <!-- Editor (nur Entwicklung): erst bei Bedarf geladen -->
+    {#await import('./Editor.svelte') then m}<m.default variante={szene.variante} {blick} breite={szene.breite} {begrenzungen} onaenderung={oneditor} />{/await}
   {/if}
 
   <div class="licht {licht.art}" style:--lx="{(licht.x ?? 0.15) * 100}%" style:--ly="{(licht.y ?? 0) * 100}%" aria-hidden="true"></div>

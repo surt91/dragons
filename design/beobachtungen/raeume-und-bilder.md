@@ -6,12 +6,15 @@ Raumbilder im Spiel: Maßstab, Requisiten in situ, Jahreszeiten, Platzhalter. Wi
 
 | Punkt | Quelle | Status | Idee |
 |---|---|---|---|
-| Platzhalter: Die Schreiberin im Verbandshaus hat noch ein Platzhalter-Porträt | App-Bericht Teil 2 | offen | Laborgeräte (`8534799`) und Zuchtbuch (`bf01e9f`) sind gezeichnet |
-| **Platzhalter:** Der Pokal des Zielschießens ist im Pokalschrank gezeichnet (Zielscheibe auf einer Säule, `Requisite.svelte`), nicht gemalt wie die Pokale von Schau und Rennen | Zielschießen in der App | offen | über den lokalen Bildserver in situ malen (`kontor/trophaee-zielschiessen-zinn/messing/gold`); sobald die Bilder im Manifest liegen, zeigt der Schrank sie (`trophaeenBild`) |
-| **Platzhalter:** Kein gemalter Aushang fürs Zielschießen (`AUSHANG.zielschiessen.gemalt` ist `null`, es hinge ein gezeichnetes Plakat). Die Stadt zeigt je Festtag ohnehin nur zwei Aushänge (Schau und Rennen der Dorfliga), das Zielschießen kommt dort noch nicht vor | Zielschießen in der App | offen | Aushang malen; entscheiden, ob die Stadt drei Aushänge je Festtag zeigt (Anker `plakat-*` in den Raumdaten) |
 | Sonnenwiese und Tor liegen als Sprites vor, die App hat dafür keine Logik; Box je Stall-Stufe nur im Export | Pipeline-Bericht | offen | – |
 | Wo Winterbilder fehlen, gleicht nur ein CSS-Filter an | App-Bericht | offen | fehlende Winterfassungen erzeugen |
 | Schnee- und Regenpartikel, Postbote als Figur fehlen | App-Bericht | offen | Phase 6 |
+| Richter und Richterin der Ringvorführung waren gezeichnete Platzhalter-Figuren (Canvas); jetzt gemalt (`figuren/richter`, `figuren/richterin`, Feld `figur` am Richter), ebenso Schießmeister Konrad (`figuren/schiessmeister-konrad`), Porträt der Schreiberin, Pokale und Aushang des Zielschießens | Auftrag „Platzhalter“ 2026-11-16 (dccd9e4, 652e920, de3ec76, b896998, b9c3b81) | zur Abnahme | Wahl und Alternativen je Motiv in `packages/app/screenshots/platzhalter-abnahme/<motiv>/`; die neuen Figuren sind etwas naturalistischer und kühler als die umgezeichneten |
+| Pokalschrank-Fenster (`PokaleFenster.svelte`) zeigt alle Trophäen als gezeichnete Symbole (`Requisite.svelte`, Formen `kelch`, `figur`, `scheibe`), nicht die gemalten Bilder des Schranks | Bestandsaufnahme Platzhalter 2026-11-16 | offen | in der Liste `trophaeenBild(t)` zeigen, Symbol nur als Rückfall; dann die Formen in `Requisite.svelte` löschen |
+| Temperatur-Fenster zeigt ein gezeichnetes Thermometer (`TemperaturFenster.svelte`, `Requisite` `thermometer`), der Raum das gemalte | Bestandsaufnahme Platzhalter 2026-11-16 | beobachten | als Anzeige gewollt? sonst gemaltes Thermometer mit gezeichneter Säule |
+| Ringvorführung: Zelt, Wimpel, Richterpult und Ring sind weiter gezeichnet (Canvas), nur der Richter ist gemalt; der gemalte Richter steht vor flachen Farbflächen | Auftrag „Platzhalter“ 2026-11-16 | beobachten | im Spieltest prüfen, ob es stört; sonst Kulisse als gemaltes Bild (Pipeline-Weg für Minispiel-Kulissen fehlt noch) |
+| Stall: Nur zwei Plätze für Personal (`person-1`, `person-2`); ein dritter Coach (z. B. Schießmeister Konrad neben Stallbursche und Flugjockey) erscheint nicht im Stall | Bestandsaufnahme Platzhalter 2026-11-16 | beobachten | dritten Anker, sobald der Trainingsplatz die Coaches aufnimmt |
+| Anschlagbrett in der Stadt: Mit drei Disziplinen füllt meist schon der nächste Festtag alle drei Plätze; der übernächste steht nur noch im Fenster | Auftrag „Platzhalter“ 2026-11-16 | zur Abnahme | wenn der übernächste sichtbar bleiben soll: Brett im Hintergrund breiter oder zweite Reihe |
 
 ## Räume
 

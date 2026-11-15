@@ -20,6 +20,7 @@ Verbindliche Designentscheidungen im Format *Architecture Decision Record*: kurz
 | [0014](0014-ein-selbst-gefuehrter-start-je-veranstaltung.md) | Ein selbst geführter Start je Veranstaltung (ergänzt 0002 und 0001) | angenommen | 2026-11-11 |
 | [0015](0015-optik-papiertheater-in-kolorierter-federzeichnung.md) | Optik: Papiertheater in kolorierter Federzeichnung, Drachen als Gliederfiguren (ergänzt 0005 und 0008) | angenommen | 2026-11-11 |
 | [0016](0016-kurze-texte-erklaerungen-bei-bedarf.md) | Kurze Texte, Erklärungen bei Bedarf über ein Info-Zeichen, Handbuch, Tutorial für 1.0 (ergänzt 0008) | angenommen | 2026-11-11 |
+| [0017](0017-lindwurm-als-vierte-art.md) | Der Lindwurm als vierte Art: eine Liste der Arten, Idealstandard, seltene Art ab Ruf 25, verdeckte Flügel; Rennen offen | vorgeschlagen | 2026-11-15 |
 
 Die Entscheidungen 0011–0014 stammen aus der [Konzept-Überarbeitung vom 2026-11-11](../reviews/2026-11-11-konzept-ueberarbeitung.md). Der Auftraggeber hat sie am selben Tag angenommen; jede enthält einen Abschnitt mit den Startwerten für die Umsetzung.
 

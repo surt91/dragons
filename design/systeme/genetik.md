@@ -130,6 +130,7 @@ Der Genetik-Kern ist umgesetzt (Roadmap Phase 2). Wo das Konzept offen war, gilt
 - **Temperatur-Umkehr:** steigt linear zwischen 32 und 36 °C.
 - **Heterosis:** abhängig vom Anteil mischerbiger Loci (Wildtiere ≈ 0,45, F1 zweier Arten ≈ 0,7).
 - **Kopplung im Wildbestand:** Glutdrachen tragen Feuerdrüse und Jähzorn meist auf demselben Strang. Flügelanlage und Flügelform liegen 48 cM auseinander, damit verdeckte Flügel eines Lindwurms bei Kreuzungen wieder auftauchen können.
+- **Verdeckte Flügel des Lindwurms** ([ADR 0017](../entscheidungen/0017-lindwurm-als-vierte-art.md)): Am Tier ist nichts zu sehen. Der Skelettspiegel nennt die verdeckten Gene „verdeckt: Segelflügel“, die mischerbige Flügelanlage „Stummelflügel“. Aus zwei fruchtbaren Kriechwyvern schlüpfen wieder fliegende Enkel, oft mit der Flügelform des Lindwurms.
 - **Neues Hybrid-Element „Polarlicht“** (Licht + Wind), passend zum Polarlichtdrachen.
 - **Noch nicht umgesetzt:**
   - Hornanzahl (`HORNN`), Flossen (`FIN`), Ausprägung und Aufzucht, Prägung durch den Brutort, Prognosen

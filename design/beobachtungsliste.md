@@ -50,7 +50,7 @@ Belege und Einordnung: [Konzept-Überarbeitung](reviews/2026-11-11-konzept-ueber
 |---|---|---|---|
 | Artklassen der Schau stehen nur Drachen dieser Art offen; Mischlinge starten in der offenen Klasse (neue Regel aus der Umsetzung) | Kern-Bericht Block 1 | beobachten | im Spieltest prüfen, ob Kreuzungen dadurch zu wenig Startmöglichkeiten haben |
 | Für den Idealstandard wurden zwei Allelfrequenzen der Wildpopulation angehoben (Keule beim Glutdrachen, Prachtkamm beim Wyvern, je 5 auf 12 %) | Kern-Bericht Block 1 | beobachten | – |
-| Idealstandard für Lindwurm und Himmelsdrache fehlt | Kern-Bericht Block 1 | offen | Phase 5 |
+| Idealstandard für Lindwurm und Himmelsdrache fehlt | Kern-Bericht Block 1 | Lindwurm erledigt (`b53e94c`, [ADR 0017](entscheidungen/0017-lindwurm-als-vierte-art.md)); Himmelsdrache nach 1.0 | – |
 | Migration von Version 3: alte Ergebnisse bekommen nur ungefähre Veranstaltungsnamen, offene Starts entfallen (Startgebühr erstattet) | Kern-Bericht Block 1 | beobachten | – |
 | Lehrgen der Gründer: Bernstein, Gold und Zitrin liegen je etwa 12° Farbton auseinander | Kern-Bericht Block 2 | beobachten | im Spieltest prüfen, ob die drei Töne im Stall auf einen Blick zu unterscheiden sind; sonst weiter auseinanderliegende Allele wählen |
 | Bemerkenswerte Mutationen: Nur Kristallschuppen ist ein echtes Mutations-Allel; ergänzt um seltene sichtbare Allele der Art (Melanismus, Opalschimmer, Prachtkamm) | Kern-Bericht Block 2 | beobachten | weitere Mutations-Allele in Phase 5 |
@@ -111,6 +111,18 @@ Alle Befunde mit Einordnung, Abnahmekriterien und Konzepten: [Spieltest-Befunde]
 | Spielstand wächst mit langen Partien: „Vor dem Abschied“ im Jahr 31 ist 1,8 MB groß (rund 60 kB je Spieljahr). Zwei Drittel sind die 425 Drachen der Linie samt Lebensbüchern, ein Drittel die 718 Festtags-Ergebnisse. Der Browser-Speicher fasst etwa 5 MB | Spielstand-Erzeugung 2026-11-13 | offen (bis 1.0) | Ergebnisse älter als einige Jahre verdichten; Lebensbücher langer Leben kürzen; vermittelte und verstorbene Tiere ohne lebende Nachkommen auf Stammbaum-Daten eindampfen; Warnung vor der Speichergrenze |
 | Ton der Briefe: der Titel des Ergebnisfensters („Urkunde: …“) weicht vom neuen Betreff ab | Ton-System 2026-11-13 (1c2563d) | beobachten | Briefpapier nach dem Ton ist umgesetzt (`c8ca996`) |
 
+### Aus dem Lindwurm im Kern (ADR 0017, 2026-11-15)
+
+| Punkt | Quelle | Status | Idee |
+|---|---|---|---|
+| **Rückfrage:** Wie nimmt der Lindwurm an Rennen teil? Varianten A (Bodenrennen als Rennklasse für Flugunfähige), B (Bodenstrecke im Wechsel), C (Bodenrennen offen für alle); Empfehlung A | [ADR 0017](entscheidungen/0017-lindwurm-als-vierte-art.md#rennen-varianten-zur-entscheidung) | offen | bis zur Entscheidung läuft der Lindwurm jedes Rennen mit dem Flugabzug und ist chancenlos |
+| **Annahme zur Bestätigung:** Der Lindwurm ist eine seltene Art. Ab Ruf 25 bringt der Händler zusätzlich einen Lindwurm, der Deckkatalog zusätzlich einen Lindwurm-Rüden | ADR 0017 | beobachten | Schwelle in `SPIEL_ART`; früher oder als gemischtes Angebot wäre auch möglich |
+| **Annahme zur Bestätigung:** Der Idealstandard des Lindwurms hat nur ein rezessives Zuchtziel (glatter Rücken), die Keule zählt halb | ADR 0017 | beobachten | ein zweites rezessives Ziel ginge nur mit anderem Wildtyp (Schwanz, Muster) |
+| Kein Rivale züchtet Lindwürmer, trotzdem schicken sieben Rivalen Lindwürmer in die Artklasse | ADR 0017 | beobachten | mit den Rivalen mit Gesichtern (Phase 5) ein Lindwurm-Gestüt einführen |
+| In der Jahreswertung der Schau zählt für die Rivalen der beste Platz aus vier statt drei Artklassen | ADR 0017 | beobachten | Langzeit-Probe vor und nach dem Lindwurm vergleichen ([balancing.md](balancing.md)) |
+| Futterbedarf und Habitat je Art gibt es für keine Art; der Felsengrund fehlt | ADR 0017 | offen | Habitate nach 1.0 laut Wirtschaft |
+| Der simulierte Spieler kauft und züchtet nur Funkendrachen; ein Lindwurm-Gestüt misst die Langzeit-Probe nicht | ADR 0017 | offen | Haltung „Lindwurm“ in `werkzeuge/spieler.ts`, sobald das Rennen entschieden ist |
+
 ## Räume und Optik
 
 | Punkt | Quelle | Status | Idee |
@@ -166,7 +178,7 @@ Alle Befunde mit Einordnung, Abnahmekriterien und Konzepten: [Spieltest-Befunde]
 | Stall 3: Halbtüren, Banner und Laternen kräftiger getönt als die Box (Sättigung 86 gegen 72) | Arbeitspaket 4, Stall | beobachten | Kriterium „Räume 6“ im Blick behalten |
 | Händlerhof: nur ein Gatterflügel (≈ 2 m, zaunhoch) für eine 4 m breite Öffnung; Scheuneninneres hell statt dunkel (wegen der Helligkeit); linke untere Ecke leicht aufgehellt; Sättigung 88 etwas über den Vorbildern | Arbeitspaket 4, Händlerhof | entschieden: Inneres hell, ein Flügel | – |
 | Händlerhof: Die Drachen werfen weiter lange Schlagschatten nach links unten (`schlag` in `raeume/haendlerhof.ts`); ob das zu „Schatten leicht, die Bühne zeichnet ihn“ passt, ist ungeprüft | Arbeitspaket 4, Händlerhof | offen | mit Arbeitspaket 5/6 prüfen |
-| Der Markt bietet nur Wyvern, Glut- und Funkendrache an; Himmelsdrache und Lindwurm lassen sich auf dem Händlerhof nicht zeigen | Arbeitspaket 4, Händlerhof | beobachten | für Aufnahmen einen Vorführstand mit allen Arten |
+| Der Markt bietet nur Wyvern, Glut- und Funkendrache an; Himmelsdrache und Lindwurm lassen sich auf dem Händlerhof nicht zeigen (Lindwurm ab Ruf 25 seit ADR 0017) | Arbeitspaket 4, Händlerhof | beobachten | für Aufnahmen einen Vorführstand mit allen Arten |
 | Neuaufbau von Innenräumen mit dem Bühnen-Satz `szene` ergibt Papiermodelle mit Rand; besser das Druckbild ohne Bühne mit gedämpft benannten Innenraumfarben (`_STIL_INNEN_DRUCK`); Kennzahlen je Seed: Helligkeit 175–195, Sättigung ≤ 90, weiße Pixel unten, in Ecken und äußeren Spalten | Arbeitspaket 4, Bruthaus | beobachten | für spätere Räume so verfahren |
 | Stadt: Die Scheune des Drachenhändlers ist jetzt das größte Gebäude; der Raumtitel „Stadt · Markt“ wird oben angeschnitten (Oberfläche) | Arbeitspaket 4, Stadt | offen | Titel in Arbeitspaket 6 prüfen |
 | Umzeichnen mit Fassung `a` nimmt gewollt Dunkles und Farbiges weg (Türöffnungen, Filztafel, Ziegel); eigene Fassungen `dunkel`, `filz`, `ziegel` je Raum (`FASSUNG_JE_PRAEFIX`) | Arbeitspaket 4, Serie (2026-11-13) | beobachten | je Raum zuerst einige Seeds mit `a` ansehen |

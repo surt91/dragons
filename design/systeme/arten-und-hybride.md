@@ -42,6 +42,10 @@ Ur-Drache
         └── Gezeitendrache
 ```
 
+## Arten im Spiel
+
+Spielbar sind im Kern-1.0 Glutdrache, Wyvern, Funkendrache und Lindwurm ([ADR 0017](../entscheidungen/0017-lindwurm-als-vierte-art.md)); die Liste steht in `SPIEL_ARTEN` (`packages/kern/src/spiel/daten/arten.ts`). Die drei Arten des Langzeit-Slice sind im Land verbreitet. Der Lindwurm ist selten: Händler und Deckkatalog bieten ihn erst ab einem Ruf zusätzlich an, und kein Rivale züchtet ihn. Ohne Ritual kreuzt er sich nur mit dem Wyvern; daraus schlüpft der Kriechwyvern mit Stummelflügeln.
+
 ## Kompatibilität
 
 Die Kreuzbarkeit hängt von der **genetischen Distanz** (Anzahl der Kanten im Verwandtschaftsbaum) und vom **Element-Gegensatz** ab.

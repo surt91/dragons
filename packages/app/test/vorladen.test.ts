@@ -57,7 +57,11 @@ describe('Vorladeplan aus den Katalogen', () => {
     const teileEins = schluessel(p.stufe1.filter((x) => x.art === 'teil'));
     expect(teileEins.length).toBeLessThan(TEIL_DATEIEN.length);
     const zwei = schluessel(p.stufe2);
-    const naechsteJahreszeit = zwei.indexOf(p.stufe2.find((x, i) => x.art === 'bild' && i > zwei.findIndex((_, j) => p.stufe2[j]!.art === 'teil'))!.schluessel);
+    // erstes Bild, das nur die Räume in der nächsten Jahreszeit brauchen (zweite Gruppe von `danach`)
+    const [jetzt, spaeter] = vorladeEingabe(stand, 'hof', undefined, [], () => undefined).danach;
+    const nurSpaeter = spaeter!.filter((u) => !jetzt!.includes(u));
+    const naechsteJahreszeit = Math.min(...nurSpaeter.map((u) => zwei.indexOf(u)).filter((i) => i >= 0));
+    expect(naechsteJahreszeit).toBeLessThan(Infinity);
     for (const a of fremd) {
       const kopf = TEILE[KOPF_TEIL[a.kopfTyp]].url;
       expect(teileEins, a.kopfTyp).not.toContain(kopf);

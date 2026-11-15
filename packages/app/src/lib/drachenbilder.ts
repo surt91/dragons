@@ -145,7 +145,8 @@ function musterVorab(a: Aussehen, vorrang: Vorrang): Promise<void> {
 }
 // ------------------------------------------------------------------ Teile nach Bedarf
 
-/** Dateien der Teile je Aussehen (ihr Zeichenplan kostet einige Millisekunden). */
+/** Dateien der Teile je Aussehen (ihr Zeichenplan kostet einige Millisekunden); so viele Aussehen bleiben gemerkt. */
+const TEILBEDARF_GRENZE = 200;
 const teilBedarf = new Map<string, readonly string[]>();
 
 /** Lädt die Teile, die ein Bild dieses Drachen braucht; schon geladene kosten nichts. */
@@ -155,10 +156,15 @@ function teileBereit(a: Aussehen): Promise<void> {
   if (!dateien) {
     dateien = teilDateienFuer(a);
     teilBedarf.set(s, dateien);
-    if (teilBedarf.size > 200) teilBedarf.delete(teilBedarf.keys().next().value!);
+    if (teilBedarf.size > TEILBEDARF_GRENZE) teilBedarf.delete(teilBedarf.keys().next().value!);
   }
   const d = dateien;
   return standardRenderer().then((r) => r.laden(d));
+}
+
+/** Vor dem Zeichnen eines Eis: seine Teile im Renderer. */
+function eiVorbereitet(ei: EiAussehen): Promise<void> {
+  return standardRenderer().then((r) => r.laden(teilDateienFuerEi(ei)));
 }
 
 /** Vor dem Zeichnen eines Drachen: Muster im Worker und Teile im Renderer. */
@@ -617,7 +623,7 @@ export function drachenRaumBildSofort(aussehen: Aussehen, o: RaumBildOptionen): 
 export function eiRaumBild(ei: EiAussehen, o: Omit<RaumBildOptionen, 'pose' | 'portraet'>, vorrang: Vorrang = 'hinten'): Promise<RaumBitmap> {
   const kopie = datenKopie(ei);
   return raumBilder.holen(raumSchluessel('ei', kopie, o), async () => {
-    await standardRenderer().then((r) => r.laden(teilDateienFuerEi(kopie)));
+    await eiVorbereitet(kopie);
     return alsRaumBitmap(await einreihen(vorrang, (r) => r.eiBild(kopie, { massstab: o.massstab, dichte: o.dichte, rand: 2 })));
   });
 }

@@ -190,12 +190,6 @@ export class DrachenRenderer {
     return Promise.all(offen).then(() => undefined);
   }
 
-  /** Sind alle diese Dateien als Textur da? */
-  hat(dateien: Iterable<string>): boolean {
-    for (const url of dateien) if (!this.texturen.has(url)) return false;
-    return true;
-  }
-
   private hochladen(url: string, bild: HTMLImageElement): void {
     if (this.frei) return;
     const gl = this.gl, wdh = this.wiederholung.get(url) ?? 'keine';

@@ -72,6 +72,7 @@ export function planeVorladen(e: PlanEingabe): Vorladeplan {
     sammle(zwei, gruppe, 'bild', i === 0);
     if (i === 0) sammle(zwei, e.weitereTeile, 'teil', false);
   }
+  // ohne Gruppen in `danach` (nur in Tests) stehen die Teile hier; sonst sind sie schon gesammelt
   sammle(zwei, e.weitereTeile, 'teil', false);
   sammle(zwei, e.alleBilder, 'bild', false);
 

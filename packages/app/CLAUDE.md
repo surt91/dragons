@@ -10,3 +10,4 @@
 8. **Prüfwerkzeuge greifen über `data-…`-Haken oder Rollen zu**, nicht über Stilklassen.
 9. **Was nur der Entwicklung dient** (Editor, Vorführstände, Entwicklerseite), wird nachgeladen und bleibt aus dem Store heraus.
 10. **Platzhalter sind als solche erkennbar** und stehen in der Beobachtungsliste. Sie werden gelöscht, sobald das Bild da ist.
+11. **Browser-Prüfungen sind Abschlussprüfungen.** Während der Arbeit nur gezielte Aufnahmen (`--nur`, `--foto`). Der volle Lauf (Durchspieltest, Oberflächenprüfung, alle Aufnahmen) dauert Minuten und läuft einmal am Ende, im Hintergrund und nach Möglichkeit auf dem Rechenserver.

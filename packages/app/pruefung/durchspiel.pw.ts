@@ -2,6 +2,7 @@
  * Durchspieltest im echten Browser (echte Maus- und Tastaturereignisse), in unabhängigen Tests, die parallel laufen:
  *
  * - Einstieg: Info-Zeichen mit Maus und Tastatur, Handbuch über den Verweis im Erklärzettel.
+ * - Neues Spiel, kurz: Vorladen ganz durch, Einstieg, Plan bestätigen, zweimal „Weiter“.
  * - Erstes Spieljahr (ein zusammenhängender Ablauf in Schritten): Plan der Jahreszeit (ändern, bestätigen) →
  *   Übersicht (Hover, Statuszeile) → Stall → Schiefertafel → Bruthaus (Brutpflege am Ei) → Ausflug, Technik →
  *   Standardtafel → „Weiter“ über alle Halte bis ins zweite Jahr: Festtage am Anschlagbrett (je ein selbst geführter
@@ -20,16 +21,17 @@
  * Das eigene Spiel beginnt mit `?seed=<SEED>`; gewartet wird auf Zustände (`data-raum`, `data-fenster`, `data-woche`,
  * `data-beschaeftigt`, `data-bereit`, `data-bild`, `data-fenstertitel`). Die Verzögerung des Erklärzettels beim Zeigen
  * prüft der Einstieg mit angehaltener Uhr (Playwright `clock`), nicht gegen die Uhr des Rechners.
- * Fotos zum Ansehen nur mit `AUFNAHMEN=1` (screenshots/durchspiel/). `KURZ=1` kürzt das Spieljahr (siehe dort).
+ * Fotos zum Ansehen nur mit `AUFNAHMEN=1` (screenshots/durchspiel/).
+ *
+ * Rauchtest: Die Tests mit dem Tag `@rauch` (neues Spiel, Festtag mit Minispiel bis zum Ergebnis, alter Spielstand
+ * weitergespielt) fährt die CI (`--grep @rauch`, Job `browser` in `.github/workflows/ci.yml`). Die Abschlussprüfung
+ * fährt alle Tests.
  */
 import type { Page } from '@playwright/test';
 import { expect, test } from './fixtures.ts';
 import { Spieler } from './spieler.ts';
-import { KURZ } from './umgebung.ts';
 
 const SEED = Number(process.env['SEED'] ?? 2611);
-/** Bis zu dieser Woche des ersten Jahres spielt der gekürzte Ablauf (KURZ=1). */
-const KURZ_BIS_WOCHE = 13;
 
 /** Prüfung, die den Ablauf nicht anhält (wie bisher: alle Fehlschläge eines Laufs auf einmal sehen). */
 function pruefe(bedingung: unknown, text: string): void {
@@ -54,6 +56,22 @@ class Jahr {
   readonly s: Spieler;
   constructor(s: Spieler) {
     this.s = s;
+  }
+
+  /**
+   * Neues Spiel mit festem Seed: Einstieg, Plan des Frühlings (vorher nach Wunsch anpassen), bestätigen. Danach ist kein
+   * Fenster mehr offen.
+   */
+  async neuesSpiel(planAnpassen?: () => Promise<void>): Promise<void> {
+    const s = this.s;
+    await s.gehe(`/?seed=${SEED}#/hof`);
+    pruefe((await s.warteAufFenster((t) => !!t?.startsWith('Willkommen'), 5000))?.startsWith('Willkommen'), 'Einstieg erscheint beim ersten Spiel');
+    pruefe(await s.klickeKnopf('Plan festlegen'), 'Einstieg schließen');
+    pruefe((await s.warteAufFenster((t) => t === 'Plan der Jahreszeit', 3000)) === 'Plan der Jahreszeit', 'danach der Plan des Frühlings');
+    await planAnpassen?.();
+    pruefe(await s.klickeKnopf('Plan bestätigen'), 'Plan bestätigen');
+    this.z.plan++;
+    pruefe((await s.warteAufFenster((t) => t === null, 3000)) === null, 'kein Fenster mehr offen');
   }
 
   /** In einen Raum über die Leiste (Tasten 1–6). */
@@ -384,6 +402,19 @@ test('Rückfrage vor „Weiter“ bei offenem Plan', async ({ page }) => {
   pruefe(await s.warteAuf(`(() => { const d = document.querySelector('[data-raum]')?.dataset ?? {}; return d.beschaeftigt === 'nein' && Number(d.woche) !== ${vorher}; })()`, 10000), 'die Zeit läuft danach');
 });
 
+/** Rauchtest: ein neues Spiel beginnt und läuft (das ganze Jahr prüft „Erstes Spieljahr“). */
+test('Neues Spiel, kurz', { tag: '@rauch' }, async ({ page }) => {
+  const s = await neuerSpieler(page);
+  const j = new Jahr(s);
+  await j.neuesSpiel();
+  pruefe(await s.warteAuf(`document.documentElement.dataset.vorladen === 'fertig'`, 60000), 'Vorladen ganz durch (auch Stufe 2)');
+  const beginn = await s.datum();
+  const woche = await s.wocheImJahr();
+  await j.weiter();
+  await j.weiter();
+  pruefe((await s.jahr()) === 1 && (await s.wocheImJahr()) >= woche + 2, `zweimal „Weiter“: ${beginn} → ${await s.datum()}`);
+});
+
 test('Erstes Spieljahr', async ({ page }, info) => {
   // Ein ganzes Spieljahr in einem Ablauf: braucht deutlich länger als die übrigen Tests
   test.setTimeout(info.timeout * 8);
@@ -391,18 +422,13 @@ test('Erstes Spieljahr', async ({ page }, info) => {
   const j = new Jahr(s);
 
   await test.step('Einstieg und Plan des Frühlings', async () => {
-    await s.gehe(`/?seed=${SEED}#/hof`);
-    pruefe((await s.warteAufFenster((t) => !!t?.startsWith('Willkommen'), 5000))?.startsWith('Willkommen'), 'Einstieg erscheint beim ersten Spiel');
-    pruefe(await s.klickeKnopf('Plan festlegen'), 'Einstieg schließen');
-    pruefe((await s.warteAufFenster((t) => t === 'Plan der Jahreszeit', 3000)) === 'Plan der Jahreszeit', 'danach der Plan des Frühlings');
-    pruefe((await s.zaehle('[data-fensterschicht] [data-schwerpunktplatz]')) === 5, 'fünf Schwerpunkte');
-    // einen Schwerpunkt umstellen: im freien Platz Training Rennen für den ersten Drachen
-    pruefe(await s.klickeSelektor('[data-fensterschicht] tr[data-plan-drache]:first-child [data-plan-mehr="rennen"]'), 'Plan: Training Rennen einplanen');
-    pruefe((await s.zaehle('[data-fensterschicht] [data-schwerpunktplatz="frei"]')) === 0, 'Plan: alle fünf Schwerpunkte vergeben');
-    await s.foto('30-plan-der-jahreszeit');
-    pruefe(await s.klickeKnopf('Plan bestätigen'), 'Plan bestätigen');
-    j.z.plan++;
-    pruefe((await s.warteAufFenster((t) => t === null, 3000)) === null, 'kein Fenster mehr offen');
+    await j.neuesSpiel(async () => {
+      pruefe((await s.zaehle('[data-fensterschicht] [data-schwerpunktplatz]')) === 5, 'fünf Schwerpunkte');
+      // einen Schwerpunkt umstellen: im freien Platz Training Rennen für den ersten Drachen
+      pruefe(await s.klickeSelektor('[data-fensterschicht] tr[data-plan-drache]:first-child [data-plan-mehr="rennen"]'), 'Plan: Training Rennen einplanen');
+      pruefe((await s.zaehle('[data-fensterschicht] [data-schwerpunktplatz="frei"]')) === 0, 'Plan: alle fünf Schwerpunkte vergeben');
+      await s.foto('30-plan-der-jahreszeit');
+    });
   });
 
   await test.step('Übersicht, Stall und Schiefertafel', async () => {
@@ -451,13 +477,10 @@ test('Erstes Spieljahr', async ({ page }, info) => {
     await s.taste('Escape');
   });
 
-  // KURZ (CI mit Software-Rendering): bis in den Herbst statt bis ins zweite Jahr – ein Festtag mit Minispiel, Schlupf,
-  // Schauvorbereitung, Rückfrage und „+1“ sind dann durchlaufen; der Rest des Jahres wiederholt nur dieselben Fenster.
-  const ende = async (): Promise<boolean> => (KURZ ? (await s.jahr()) > 1 || (await s.wocheImJahr()) >= KURZ_BIS_WOCHE : (await s.jahr()) > 1);
-  await test.step(KURZ ? `„Weiter“ über die Halte bis Woche ${KURZ_BIS_WOCHE} (gekürzt)` : '„Weiter“ über alle Halte bis ins zweite Jahr', async () => {
+  await test.step('„Weiter“ über alle Halte bis ins zweite Jahr', async () => {
     let nr = 0;
     let einzelGetestet = false;
-    for (let i = 0; i < 60 && !(await ende()); i++) {
+    for (let i = 0; i < 60 && (await s.jahr()) <= 1; i++) {
       const vorher = await s.datum();
       const einzel = !einzelGetestet && i === 3;
       await j.weiter(einzel);
@@ -477,28 +500,21 @@ test('Erstes Spieljahr', async ({ page }, info) => {
         await s.schliesseAlles();
       }
     }
-    if (KURZ) pruefe(await ende(), `gekürztes Jahr gespielt (${await s.datum()})`);
-    else pruefe((await s.jahr()) === 2, `ein ganzes Jahr gespielt (${await s.datum()})`);
+    pruefe((await s.jahr()) === 2, `ein ganzes Jahr gespielt (${await s.datum()})`);
   });
 
-  if (!KURZ) {
-    await test.step('Jahreswertung', async () => {
-      await j.raum('6', '#/stadt');
-      await s.schliesseAlles();
-      pruefe(await s.hotspot('Anschlagbrett'), 'Anschlagbrett über die Hotspot-Liste');
-      pruefe(await s.klickeKnopf('Jahreswertung'), 'Jahreswertung vom Anschlagbrett');
-      pruefe((await s.warteAufFenster((t) => t === 'Jahreswertung der Gestüte', 3000)) === 'Jahreswertung der Gestüte', 'Jahreswertung offen');
-      pruefe((await s.fensterText()).includes('dein Gestüt'), 'das eigene Gestüt ist markiert');
-      await s.foto('47-jahreswertung');
-      await s.schliesseAlles();
-    });
-  }
+  await test.step('Jahreswertung', async () => {
+    await j.raum('6', '#/stadt');
+    await s.schliesseAlles();
+    pruefe(await s.hotspot('Anschlagbrett'), 'Anschlagbrett über die Hotspot-Liste');
+    pruefe(await s.klickeKnopf('Jahreswertung'), 'Jahreswertung vom Anschlagbrett');
+    pruefe((await s.warteAufFenster((t) => t === 'Jahreswertung der Gestüte', 3000)) === 'Jahreswertung der Gestüte', 'Jahreswertung offen');
+    pruefe((await s.fensterText()).includes('dein Gestüt'), 'das eigene Gestüt ist markiert');
+    await s.foto('47-jahreswertung');
+    await s.schliesseAlles();
+  });
 
   await test.step('Tastatur: Tab, H, A, B, Esc und das Handbuch im Kontor', async () => {
-    if (KURZ) {
-      await j.raum('6', '#/stadt');
-      await s.schliesseAlles();
-    }
     await s.auswerten(`document.activeElement?.blur()`);
     await s.taste('Tab');
     await s.taste('Tab');
@@ -526,12 +542,12 @@ test('Erstes Spieljahr', async ({ page }, info) => {
   const z = j.z;
   console.log(`     Zähler: ${JSON.stringify(z)}`);
   test.info().annotations.push({ type: 'Zähler', description: JSON.stringify(z) });
-  pruefe(z.festtage >= (KURZ ? 1 : 2), `${KURZ ? 'ein Festtag' : 'mindestens zwei Festtage'} ausgetragen (${z.festtage})`);
-  pruefe(z.selbst >= (KURZ ? 1 : 2) && z.personal >= (KURZ ? 1 : 2), `selbst geführte (${z.selbst}) und vom Personal geführte Starts (${z.personal})`);
+  pruefe(z.festtage >= 2, `mindestens zwei Festtage ausgetragen (${z.festtage})`);
+  pruefe(z.selbst >= 2 && z.personal >= 2, `selbst geführte (${z.selbst}) und vom Personal geführte Starts (${z.personal})`);
   pruefe(z.minispiel >= 1, 'ein echtes Minispiel (Testmodus)');
   pruefe(z.namen >= 1, `Schlupf mit Namensgebung (${z.namen})`);
   pruefe(z.ausflug >= 1 && z.technik >= 1 && z.schau >= 1 && z.brutpflege >= 1, 'jeder besondere Tag einmal');
-  pruefe(z.plan >= (KURZ ? 3 : 4), `Plan der Jahreszeit bestätigt (${z.plan}×)`);
+  pruefe(z.plan >= 4, `Plan der Jahreszeit bestätigt (${z.plan}×)`);
 });
 
 test('Zucht: Deckrüde, Eier, Paarungsbuch, Schlupfbrief, Zuchtbuch', async ({ page }, info) => {
@@ -643,7 +659,7 @@ test('Kinderstube: Jungtier vermitteln', async ({ page }) => {
   await s.schliesseAlles();
 });
 
-test('Vorbereiteter Spielstand und archivierte Rangliste', async ({ page, baseURL }) => {
+test('Vorbereiteter Spielstand und archivierte Rangliste', { tag: '@rauch' }, async ({ page, baseURL }) => {
   const s = await neuerSpieler(page);
   const j = new Jahr(s);
   await s.gehe('/#/hof');
@@ -706,7 +722,7 @@ test('Vorbereiteter Spielstand und archivierte Rangliste', async ({ page, baseUR
   });
 });
 
-test('Zielschießen am Anschlagbrett', async ({ page }) => {
+test('Zielschießen am Anschlagbrett', { tag: '@rauch' }, async ({ page }) => {
   const s = await neuerSpieler(page);
   const j = new Jahr(s);
   await s.gehe('/?demo=zielschiessen#/stadt?fenster=anschlagbrett');

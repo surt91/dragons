@@ -10,7 +10,6 @@
  * - `AUSGABE`: gebaute App (sonst baut der Lauf selbst nach `packages/app/dist`). `PORT`: Vorschau-Server.
  * - `ERGEBNIS`: Ordner für Bilder und Prüfberichte (Standard `packages/app/screenshots`, nicht im Repo).
  * - `AUFNAHMEN=1`: Der Durchspieltest macht Fotos zum Ansehen (nur auf Wunsch, App-Regel 11).
- * - `KURZ=1`: gekürzter Durchspieltest (CI mit Software-Rendering): das Spieljahr endet nach dem Sommer.
  * - `BROWSER_PROTOKOLL=1`: Chromium schreibt ein ausführliches Protokoll (`--enable-logging=stderr --v=1`); mit
  *   `DEBUG=pw:browser` landet es in der Ausgabe von Playwright. Nur zur Fehlersuche.
  */
@@ -33,7 +32,6 @@ export const PORT = Number(process.env['PORT'] ?? 4300);
 export const BASIS = `http://127.0.0.1:${PORT}`;
 export const ERGEBNIS = process.env['ERGEBNIS'] ?? join(APP, 'screenshots');
 export const AUFNAHMEN = process.env['AUFNAHMEN'] === '1';
-export const KURZ = process.env['KURZ'] === '1';
 
 /** Verlangte Grafik (`auto`, `gpu`, `swiftshader`). */
 export function grafikVerlangt(): Grafik | 'auto' {

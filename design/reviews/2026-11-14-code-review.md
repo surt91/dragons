@@ -1,6 +1,6 @@
 # Code-Review 2026-11-14: Wartbarkeit und Ausbau
 
-Status: Befunde aufgenommen · J1–J6 am 2026-11-14 umgesetzt · F1 und F2 am 2026-11-15 mit dem Zielschießen umgesetzt (Kern und App), F12 ebenso · F3–F11, F13, F14 stehen in der Roadmap bei ihrem Feature · Verwandte Dokumente: [Roadmap](../roadmap.md), [Beobachtungsliste](../beobachtungsliste.md), `CLAUDE.md` im Wurzelverzeichnis und in jedem Paket
+Status: Befunde aufgenommen · J1–J6 am 2026-11-14 umgesetzt · F1 und F2 am 2026-11-15 mit dem Zielschießen umgesetzt (Kern und App), F12 ebenso · F11 am 2026-11-15 zum großen Teil umgesetzt (Haken für die Abläufe, Job in der Pipeline noch ungeprüft) · F3–F10, F13, F14 stehen in der Roadmap bei ihrem Feature · Verwandte Dokumente: [Roadmap](../roadmap.md), [Beobachtungsliste](../beobachtungsliste.md), `CLAUDE.md` im Wurzelverzeichnis und in jedem Paket
 
 Frage des Auftraggebers: Ist der Code gut strukturiert und gut auszubauen, wenn das Spiel wächst? Umbauten nur, wo sie nötig sind und Vorteile bringen.
 
@@ -46,7 +46,7 @@ Nicht vorher. Jeder Punkt wird mit dem Feature zusammen umgesetzt, das ihn brauc
 | F8 | viele neue Fenster | **Ein neues Fenster braucht sechs bis sieben Stellen**, und nichts erzwingt die Vollständigkeit. Fehlt ein Zweig, bleibt der Bildschirm leer. | Eine Registrierung je Fensterart mit Komponente und Kurztext; der Compiler prüft die Vollständigkeit. | klein bis mittel |
 | F9 | neue Räume | Navigation einzelner Räume steht in `App.svelte`. | In die Raumdefinition verlegen. | klein |
 | F10 | neue Räume, neue Requisiten | `werkzeuge/raeume/insitu.py` mischt Archiv und aktive Pipeline auf 1 300 Zeilen. | Aufträge als Daten in eine eigene Datei, altes Verfahren abtrennen. | mittel |
-| F11 | Tutorial | **Browser-Prüfungen laufen nicht in der Pipeline.** Der Durchspieltest hängt an Stilklassen. | Eigener Job mit dem Durchspieltest; `data-…`-Haken für Testziele. Das Tutorial braucht dieselben Haken. | mittel |
+| F11 | Tutorial (umgesetzt 2026-11-15: Durchspieltest wartet auf `data-…`-Haken statt auf Zeiten, fester Seed, eigener Job `durchspielen` in der Pipeline – noch nicht auf GitHub gelaufen; Selektoren innerhalb einzelner Fenster hängen noch an Stilklassen) | **Browser-Prüfungen laufen nicht in der Pipeline.** Der Durchspieltest hängt an Stilklassen. | Eigener Job mit dem Durchspieltest; `data-…`-Haken für Testziele. Das Tutorial braucht dieselben Haken. | mittel |
 | F12 | drittes Minispiel (umgesetzt 2026-11-15: Minispiele, Entwicklerseite und Editor nachgeladen; Vorführstände noch im Hauptteil) | Ein Bundle-Teil von 1,19 MB, in dem auch Editor und Entwicklerseite stecken. | Editor, Entwicklerseite und Minispiele nachladen. | klein |
 | F13 | Schwierigkeitsgrade | Balancing-Konstanten werden überall direkt gelesen. | Wenige Stellschrauben über einen Zugriff lesen, der den Stand kennt. | mittel |
 | F14 | Rivalen-Linien, Gesundheit | **Der Spielstand wächst** um rund 60 kB je Spieljahr; Tiere bei Haltern sind als volle Drachen gespeichert. | Archivform für Tiere außerhalb des Gestüts; Größe je Jahr in der Langzeit-Probe mitmessen. | mittel |

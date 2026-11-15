@@ -128,7 +128,7 @@ Der verbindliche Mindestumfang eines vollständigen Spiels. Alles andere kommt e
   - mit dem neuen Stil: Maßstab der Räume, Futterpose und Schlaflider der Drachen, Gegenstände passend zum Raum gezeichnet
   - nach Entscheidung des Auftraggebers: Bautisch statt Hammerschilder, Trophäen mit eigenen Formen, Stapeln und Auswahl, Kinderstube als eigener Bereich, Briefkasten statt Briefsymbol
 - **Optionales Tutorial:** ein Lehrjahr, das durch alle wichtigen Funktionen führt, beim Spielstart wählbar und jederzeit abschaltbar ([Texte und Hilfen](oberflaeche/texte-und-hilfen.md#tutorial-geplant-für-10))
-  - Vorarbeit im Code ([Code-Review](reviews/2026-11-14-code-review.md#was-vor-einem-bestimmten-feature-getan-werden-sollte), F11): Durchspieltest als eigener Job in der Pipeline, `data-…`-Haken für Testziele; das Tutorial nutzt dieselben Haken
+  - Vorarbeit im Code ([Code-Review](reviews/2026-11-14-code-review.md#was-vor-einem-bestimmten-feature-getan-werden-sollte), F11): Durchspieltest als eigener Job in der Pipeline, `data-…`-Haken für Testziele; das Tutorial nutzt dieselben Haken. Stand 2026-11-15: Haken für Raum, Fenster, Woche, Bereitschaft der Bühne und Leiste, fester Seed, Job eingerichtet (erster Lauf auf GitHub steht aus); offen sind Haken für Ziele innerhalb der Fenster (Plakate, Plan, Ausflug)
 - **Eigener Grafikstil für 1.0:** Der jetzige Stil wirkt generisch und vermittelt den „KI-generiert“-Eindruck. Vor 1.0 einen unverwechselbaren Stil finden, Kandidaten:
   - „voll in den 90ern“ (passend zu den Fenstern im 90er-Stil)
   - Pergament-Skizzen wie aus alten Büchern, kunstvoll gezeichnet – Renaissance-Stil (Bestiarien, Studienblätter) oder mittelalterlich (Buchmalerei)

@@ -301,5 +301,5 @@ Rennen und Zielschießen werten seit [ADR 0021](entscheidungen/0021-anschauliche
 
 - Die Siegquote der Dorfliga bleibt im Ziel, im Mittel 3–5 Punkte niedriger; das Preisgeld liegt 10–20 % tiefer, die Königliche Liga kommt ein bis drei Jahre später.
 - Das Rennen verhält sich fast wie vorher. Die Schau hängt durch den breiteren Korridor etwas mehr am Spiel, in der Regionalliga bei schwachem Spiel spürbar (64 statt 75 %).
-- **Das Zielschießen hängt jetzt stark am Können**: Mit schwachem Spiel (p ≈ 0,3) kommt man selten aufs Podest, mit gutem (0,85) meist. So war es gewollt; die Feinabstimmung (Gegner, Punkte je Schuss) macht der Auftraggeber mit Spieltests ([Beobachtungsliste](beobachtungsliste.md)).
+- **Das Zielschießen hängt jetzt stark am Können**: Mit schwachem Spiel (p ≈ 0,3) kommt man selten aufs Podest, mit gutem (0,85) meist. So war es gewollt; die Feinabstimmung (Gegner, Punkte je Schuss) macht der Auftraggeber mit Spieltests ([Beobachtungen](beobachtungen/wettbewerbe.md)).
 - Grenze: Der simulierte Spieler spielt das Minispiel weiter als Zahl. Ein echter Spieler mit „mittlerem“ Können trifft die typische Zeit seines Drachen (Test in `packages/kern/test/spiel/wertung.test.ts`); im Zielschießen ist der Abstand zwischen Mensch und Simulation unbekannt.

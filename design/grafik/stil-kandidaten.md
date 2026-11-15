@@ -10,7 +10,7 @@ Status: entschieden – Papiertheater in kolorierter Federzeichnung (5c), ohne S
 
 ## Anlass
 
-Der jetzige Stil wirkt generisch und vermittelt den Eindruck „KI-generiert“ ([Beobachtungsliste](../beobachtungsliste.md#räume-und-optik), [Roadmap, Phase 6](../roadmap.md#phase-6--feinschliff-und-veröffentlichung)). Die [Konzept-Überarbeitung](../reviews/2026-11-11-konzept-ueberarbeitung.md) empfiehlt, den Stil zu entscheiden, bevor weitere Bilder entstehen. Dieses Dokument beschreibt die Kandidaten so, dass nach der Entscheidung alle Bilder im gewählten Stil erzeugt werden können.
+Der jetzige Stil wirkt generisch und vermittelt den Eindruck „KI-generiert“ ([Beobachtungen, Archiv](../beobachtungen/archiv/2026-11.md), [Roadmap, Phase 6](../roadmap.md#phase-6--feinschliff-und-veröffentlichung)). Die [Konzept-Überarbeitung](../reviews/2026-11-11-konzept-ueberarbeitung.md) empfiehlt, den Stil zu entscheiden, bevor weitere Bilder entstehen. Dieses Dokument beschreibt die Kandidaten so, dass nach der Entscheidung alle Bilder im gewählten Stil erzeugt werden können.
 
 | Nr. | Kandidat | Herkunft |
 |---|---|---|

@@ -2,7 +2,7 @@
 
 > **Umgesetzt am 2026-11-15** für alle fünf Kopfformen: Werkzeuge in [`werkzeuge/teile/`](../../../werkzeuge/teile/README.md), Renderer und Gliederfigur in `packages/darstellung` (Abnahme: Demo `demo/kiefer.html`). Dieser Ordner ist Archiv und Beleg; die Teile in `teile/` liefert das Spiel nicht aus.
 
-Frage des Auftraggebers (2026-11-14, [Beobachtungsliste](../../../design/beobachtungsliste.md)): „Sollten wir die Drachenköpfe noch so modifizeren, dass es ein Kiefergelenk gibt, damit Drachen beim Fressen und Feuerspucken den Mund öffnen können?“
+Frage des Auftraggebers (2026-11-14, [Beobachtungen](../../../design/beobachtungen/drachen-darstellung.md)): „Sollten wir die Drachenköpfe noch so modifizeren, dass es ein Kiefergelenk gibt, damit Drachen beim Fressen und Feuerspucken den Mund öffnen können?“
 
 Der Spike zeigt es an **einer Kopfform** (`kopf-kraeftig`, Glutdrache) und liefert die Grundlage für die Entscheidung. Er ändert das Spiel nicht: `packages/darstellung` wird nur importiert.
 
@@ -39,7 +39,7 @@ Regler für den Kiefer (0–25°), Abläufe Fressen, Feuerspucken, Gähnen, Maul
 4. **Silhouette.** Der Kiefer dreht starr; der Umriss am Kinn bleibt das gemalte Kinn eines geschlossenen Mauls (Unterlippe ohne Lippenwulst). Bis 25° fällt das nicht auf. Mehr als 25° ist nicht sinnvoll: Die Kehle müsste sich dehnen.
 5. **Verformungsgitter.** Der Renderer verzerrt den Kopf nach den Genen (Schnauze ab `schnauzeAb` gestreckt, Höhe zu Länge). Beim Referenz-Glutdrachen ist die Abbildung eine reine Ähnlichkeit (Schnauze 1, Höhe/Länge genau wie gemalt); bei anderen Tieren nicht. Der Kiefer dreht im Bildraum der Figur, also nach der Verzerrung – das bleibt richtig. Das Maulinnere zeichnet die Bühne dagegen mit einer angepassten affinen Abbildung; bei gestreckter Schnauze passt es dann nicht mehr genau in den Keil. Im vollen Umbau läuft es deshalb wie die anderen Stücke durch das Kopfnetz des Renderers.
 6. **Tiere ohne Zähne.** Der Renderer dämpft gemalte Zähne (`zahnMaske`), wenn das Aussehen keine hat. Das Maulinnere zeigt immer Zähne; im Umbau braucht es eine zahnlose Fassung oder dieselbe Dämpfung.
-7. Die Flamme ist ein Platzhalter. Die Hörner drehen beim Fressen mit dem Kopf nach vorn (schon bekannt, Beobachtungsliste).
+7. Die Flamme ist ein Platzhalter. Die Hörner drehen beim Fressen mit dem Kopf nach vorn (schon bekannt, [Beobachtungen](../../../design/beobachtungen/drachen-darstellung.md)).
 
 ## Bekannte Fallen
 

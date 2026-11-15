@@ -2,7 +2,7 @@
 
 - **Durchgeführt von:** Hauptsession (Claude Fable 5.2), auf Wunsch des Auftraggebers
 - **Gegenstand:** das gesamte Spielkonzept einschließlich der Grundsatzentscheidungen (ADRs)
-- **Ergebnis:** vier Entscheidungen ([ADR 0011](../entscheidungen/0011-zucht-mit-ertrag.md), [0012](../entscheidungen/0012-jedes-ei-erzaehlt.md), [0013](../entscheidungen/0013-zeit-im-fluss-saisonkalender-und-halte.md), [0014](../entscheidungen/0014-ein-selbst-gefuehrter-start-je-veranstaltung.md)), vom Auftraggeber am selben Tag angenommen, dazu Messwerte in [balancing.md](../balancing.md#langzeit-probe-über-15-spieljahre-2026-11-11) und neue Punkte in der [Beobachtungsliste](../beobachtungsliste.md)
+- **Ergebnis:** vier Entscheidungen ([ADR 0011](../entscheidungen/0011-zucht-mit-ertrag.md), [0012](../entscheidungen/0012-jedes-ei-erzaehlt.md), [0013](../entscheidungen/0013-zeit-im-fluss-saisonkalender-und-halte.md), [0014](../entscheidungen/0014-ein-selbst-gefuehrter-start-je-veranstaltung.md)), vom Auftraggeber am selben Tag angenommen, dazu Messwerte in [balancing.md](../balancing.md#langzeit-probe-über-15-spieljahre-2026-11-11) und neue Punkte in den [Beobachtungen](../beobachtungen/spielgefuehl-und-balancing.md)
 - **Stand:** Der Auftraggeber hat alle Vorschläge angenommen. Vision, Systemdokumente und Roadmap sind eingearbeitet; die Umsetzung läuft als Langzeit-Slice ([Roadmap](../roadmap.md)).
 
 ## Kurzfassung

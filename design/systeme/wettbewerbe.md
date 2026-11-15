@@ -150,7 +150,7 @@ Entschieden in [ADR 0011](../entscheidungen/0011-zucht-mit-ertrag.md). Der Rasse
   - Neu prüfen, wenn Spieltests zeigen, dass Züchter mit langsamen Arten das Rennen ganz meiden.
 - **Bodenrennen (entschieden 2026-11-15, [ADR 0017](../entscheidungen/0017-lindwurm-als-vierte-art.md#nachtrag-2026-11-15-das-bodenrennen)):** Je Festtag und Liga gibt es ein Flugrennen und ein Bodenrennen auf derselben Strecke, nach dem Muster der Artklassen. Wer fliegt, startet im Flugrennen; wer nicht fliegt (Lindwurm, Kriechwyvern), im Bodenrennen. Das entscheidet das Aussehen, nicht die Art.
   - Am Boden zählen Kraft, Ausdauer und Panzer; es gibt keinen Flugabzug. Die Gewichte stehen in `RENNKLASSEN` (`packages/kern/src/spiel/daten/wettbewerb.ts`).
-  - Die Felder bestehen aus Lindwürmern, ihre Stärke folgt aus der Liga wie im Flugrennen.
+  - Die Felder bestehen aus Lindwürmern von Gastgestüten aus dem Felsengrund, denn kein Rivale züchtet Lindwürmer; das gilt auch für die Artklasse Lindwurm. Die Gäste stehen nicht in der Jahreswertung. Ihre Stärke folgt aus der Liga wie im Flugrennen.
   - Das Bodenrennen zählt wie das Rennen der Liga: Preisgeld, Pokale, Meistertitel, Ruf. In der Jahreswertung zählt je Festtag der bessere Platz aus beiden Rennklassen.
   - Je Rennklasse gibt es eigene Techniken.
 

@@ -61,11 +61,11 @@ Der Auftraggeber hat Variante A gewählt. Umsetzung im Kern:
 - **Rennklasse als Daten.** `RENNKLASSEN` (`spiel/daten/wettbewerb.ts`) beschreibt Flug- und Bodenrennen: wer startet, Gewichte je Strecke, Masse-Schwelle, ob Rivalen ihre Lieblingsart schicken. Jede Veranstaltung trägt ihre Klasse im Feld `rennklasse`; die ID bekommt nur einen eindeutigen Zusatz. Das Flugrennen behält seine bisherige ID.
 - **Wer wo startet, folgt aus dem Aussehen.** Ein Drache, der fliegt, startet im Flugrennen, alle anderen im Bodenrennen. So läuft ein Kriechwyvern am Boden, und ein Lindwurm-Nachkomme mit zurückgekehrten Flügeln fliegt.
 - **Am Boden zählen Kraft, Ausdauer und Panzer.** Kraft schiebt den Leib, Ausdauer trägt über die Langstrecke, der Panzer schützt im Geröll des Bergpasses. Schwere Leiber bremsen erst spät, einen Flugabzug gibt es nicht.
-- **Die Felder bestehen aus Lindwürmern.** Ihre Stärke folgt wie im Flugrennen aus den Rennwerten der Art und dem Niveau der Liga.
+- **Die Felder bestehen aus Lindwürmern von Gastgestüten.** Kein Rivale züchtet Lindwürmer. Die Artklasse Lindwurm und das Bodenrennen bestreiten deshalb acht Gastgestüte aus dem Felsengrund (`GAST_GESTUETE`); aus ihnen kommen auch die Lindwurm-Deckrüden. Die Stärke der Felder folgt wie sonst aus den Werten der Art und dem Niveau der Liga.
 - **Das Bodenrennen zählt wie das Rennen der Liga:** gleiches Preisgeld, gleiche Pokale und Meistertitel, gleiche Ruf-Regeln.
-- **Keine eigene Wertungstabelle.** In der Jahreswertung zählt je Festtag der beste Platz eines Gestüts aus beiden Rennklassen, wie bei den Artklassen der Schau. Eine eigene Tabelle hätte die Jahreswertung um drei Wertungen und drei Ehrungen je Jahr aufgebläht.
+- **Keine eigene Wertungstabelle.** In der Jahreswertung zählt je Festtag der beste Platz eines Gestüts aus beiden Rennklassen, wie bei den Artklassen der Schau. Eine eigene Tabelle hätte die Jahreswertung um drei Wertungen und drei Ehrungen je Jahr aufgebläht. Die Gastgestüte stehen nicht in der Wertung. So gewinnen die Rivalen durch die neuen Klassen keine Punkte; mit Rivalen im Feld lag das Preisgeld der bindungsorientierten Profile in der Probe 4–8 % tiefer.
 - **Techniken je Rennklasse.** Blitzstart, Thermikflug und Steilkurve gelten im Flugrennen. Für das Bodenrennen gibt es Schnellstoß, Gleichschritt und Geröllgang. Wer nicht in der Rennklasse startet, lernt ihre Techniken nicht.
-- **Folge für die alten Arten:** Ihre Flugrennen und deren NPC-Felder bleiben gleich. In der Jahreswertung „Rennen“ sammeln die Rivalen aber zusätzlich im Bodenrennen Punkte.
+- **Folge für die alten Arten:** Ihre Flugrennen, Schauen und Wertungen bleiben gleich.
 
 ## Erwogene Alternativen
 
@@ -76,9 +76,8 @@ Der Auftraggeber hat Variante A gewählt. Umsetzung im Kern:
 ## Konsequenzen
 
 - Positiv: Eine neue Art ist eine Zeile in `SPIEL_ARTEN` und ein Eintrag in jeder Tabelle, die der Compiler verlangt.
-- Positiv: Händler, Deckkatalog und Flugrennen der alten Arten bleiben für denselben Seed gleich. Die Spiele weichen trotzdem früh voneinander ab, weil Artklasse und Bodenrennen die Jahreswertung der Rivalen ändern und ab Ruf 25 die zusätzlichen Angebote die Nummern späterer Tiere verschieben.
+- Positiv: Händler, Deckkatalog und Flugrennen der alten Arten bleiben für denselben Seed gleich. Ab Ruf 25 verschieben die zusätzlichen Angebote die Nummern späterer Tiere; danach weichen die Spiele zufällig voneinander ab.
 - Die Artklassen stehen in der Reihenfolge von `SPIEL_ARTEN` (Glutdrache zuerst, bisher Funkendrache). Das betrifft nur die Anzeige.
-- In der Jahreswertung zählt an Artklassen-Festtagen der beste Platz eines Rivalen aus vier statt drei Artklassen. Die Rivalen sammeln dort etwas mehr Punkte.
-- Die Langzeit-Probe zeigt danach keine gerichtete Verschiebung bei den alten Arten, nur Streuung zwischen den Läufen; beim Preisgeld der bindungsorientierten Profile 4–5 % weniger, im Rauschen von sechs Seeds ([balancing.md](../balancing.md#lindwurm-als-vierte-art-2026-11-15-zwischenstand)).
+- Die Langzeit-Probe mit 12 Seeds zeigt bei den alten Arten keine gerichtete Verschiebung; die ersten zwei Jahre verlaufen gleich ([balancing.md](../balancing.md#lindwurm-als-vierte-art-und-bodenrennen-2026-11-15)). Ein Lindwurm-Gestüt steigt die Leiter ähnlich schnell auf wie ein Funkendrachen-Gestüt.
 - Die App zeigt den Lindwurm seit ihrem eigenen Schritt (Standardtafel, Händler, Deckkatalog, Artklasse, verdeckte Flügel). Für das Bodenrennen braucht sie Plakat, Minispiel am Boden und Ergebnis.
 - Neu im Spiel ist der Name eines Hybrids: Tiere aus einer benannten Kreuzung heißen nicht mehr „Mischling“, sondern zum Beispiel „Kriechwyvern“ (`HYBRIDE`).

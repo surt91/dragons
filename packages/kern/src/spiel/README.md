@@ -433,7 +433,7 @@ Gerechnet wird ohne das kleine Rauschen und ohne die verborgene Tagesform der Ge
 
 ### NPC-Felder: Rivalen-Gestüte
 
-- Rivalen-Gestüte (`RIVALEN`: Name, Lieblingsart, Stärke); **je Veranstaltung schicken die meisten von ihnen je einen Drachen** (`TEILNEHMER`). In der offenen Klasse und im Rennen schicken sie mit `RIVALE_SCHWERPUNKT` ihre Lieblingsart.
+- Rivalen-Gestüte (`RIVALEN`: Name, Lieblingsart, Stärke); **je Veranstaltung schicken die meisten von ihnen je einen Drachen** (`TEILNEHMER`). Klassen, in denen nur seltene Arten antreten (Artklasse Lindwurm, Bodenrennen), bestreiten stattdessen **Gastgestüte** (`GAST_GESTUETE`); sie stehen nicht in der Jahreswertung. In der offenen Klasse und im Rennen schicken sie mit `RIVALE_SCHWERPUNKT` ihre Lieblingsart.
 - **Schau aus dem Standard abgeleitet:** NPC-B = `schauIdealwert(art)` · Anteil der Liga (`NPC_FELD[liga].schau`, normalverteilt) · Stärke des Gestüts · Erfahrungsfaktor (offene Klasse: `NPC_OFFENE_KLASSE`). Der Idealwert ist der Schau-Basiswert des Idealdrachen bei Rivalen-Haltung (`NPC_SCHAU_HALTUNG`).
 - **Rennen:** Rennwerte der Art (`NPC_ARTWERTE[art].rennen`) · Niveau der Liga (`NPC_FELD[liga].rennen`, Grenzen `NPC_NIVEAU_GRENZEN`); die Arten je Rennklasse in `NPC_FELD[liga].rennArten[rennklasse]`: Im Flugrennen locken höhere Ligen mehr Wyvern an, im Bodenrennen laufen Lindwürmer (keine Lieblingsart der Rivalen, `RennklasseDef.lieblingsart`).
 - Erfahrung, Coach-Skill und Bindungsstufen der NPCs steigen mit der Liga (`NPC_FELD`).

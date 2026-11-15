@@ -225,28 +225,35 @@ Probe über 40 Spieljahre, 6 Seeds, p ≈ 0,55 (`langzeit-probe.ts --seeds 6 --j
 - Das späte Geld wächst weiter ([Geldsenken in Phase 5](roadmap.md)).
 - Eine dritte Variante (Laufbahn wie vorher, nur der Lebensabend lang) wurde nicht zu Ende gemessen; der Auftraggeber zog die lange Laufbahn vor.
 
-## Lindwurm als vierte Art (2026-11-15, Zwischenstand)
+## Lindwurm als vierte Art und Bodenrennen (2026-11-15)
 
-[ADR 0017](entscheidungen/0017-lindwurm-als-vierte-art.md). Gemessen mit `langzeit-probe.ts --alle --seeds 6 --jahre 15` vor und nach dem Lindwurm im Kern (Artklasse, Händler und Deckkatalog ab Ruf 25). Das Rennen des Lindwurms ist noch nicht entschieden; die Probe mit einem Lindwurm-Gestüt folgt danach.
+[ADR 0017](entscheidungen/0017-lindwurm-als-vierte-art.md). Gemessen mit `langzeit-probe.ts --alle --jahre 15`: die alten Profile mit 12 Seeds vor dem Lindwurm (`283322a`) und danach (`51d2145`: Artklasse, Händler und Deckkatalog ab Ruf 25, Bodenrennen, Gastgestüte), dazu ein Lindwurm-Gestüt mit `--art lindwurm` und 6 Seeds.
 
-**Alte Arten:** Bis Ruf 25 (Jahr 2) laufen alle Spiele gleich. Danach weichen die Läufe ab, weil die Lindwurm-Artklasse die Jahreswertung der Rivalen und die zusätzlichen Angebote die Nummern späterer Tiere ändern. Eine dritte Probe nur mit der Artklasse (Händler und Deckkatalog gesperrt) streut genauso. Keine Kennzahl verschiebt sich in allen Profilen in dieselbe Richtung, außer leicht beim Preisgeld der bindungsorientierten Profile:
+**Alte Arten:** Die ersten zwei Jahre verlaufen gleich (Geld, Siege, Ruf). Danach weichen die Läufe ab, weil die zusätzlichen Angebote ab Ruf 25 die Nummern späterer Tiere verschieben. Keine Kennzahl verschiebt sich gerichtet:
 
 | Kennzahl (Median, 6 Profile) | vorher | nachher |
 |---|---|---|
-| Dorf-Siegquote Jahre 1–2 | 26 / 32 / 39 / 25 / 34 / 41 % | 26 / 32 / 39 / 26 / 34 / 41 % |
-| erstes Königlich-Podest (Jahr) | 9 / 11,5 / 8,5 / nie / 13 / 10 | 10 / 11 / 9 / nie / 12,5 / 11,5 |
-| Schau-Potenzial Kohorte Jahr 13–15 | 85,2 / 83,9 / 86,8 / 74,5 / 75,4 / 75,2 | 86,5 / 83,1 / 86,7 / 74,5 / 73,9 / 74,8 |
-| Preisgeld und Ehrung je Jahr, Jahre 3–15 | 5689 / 5724 / 6668 / 4519 / 4813 / 4901 | 5687 / 6054 / 6799 / 4305 / 4594 / 4664 |
+| Dorf-Siegquote Jahre 1–2 | 32 / 37 / 40 / 30 / 36 / 40 % | 32 / 37 / 40 / 30 / 36 / 40 % |
+| erstes Regional-Podest (Jahr) | 3,5 / 3 / 3 / 3,5 / 3 / 3 | 3 / 3 / 3 / 3,5 / 3 / 3 |
+| erstes Königlich-Podest (Jahr) | 9 / 11 / 10 / 8,5 / 12,5 / 9 | 11 / 10,5 / 10 / 7 / 12 / 9 |
+| Schau-Potenzial Kohorte Jahr 13–15 | 84,6 / 84 / 86,5 / 73,9 / 75,3 / 74,6 | 83,8 / 83,7 / 85,4 / 73,9 / 74,2 / 74,7 |
+| Preisgeld und Ehrung je Jahr, Jahre 3–15 | 5667 / 5934 / 6553 / 4513 / 4993 / 5090 | 5656 / 6072 / 6666 / 4388 / 4859 / 5114 |
 
-Bei den bindungsorientierten Profilen liegt das Preisgeld 4–5 % tiefer; mit nur der Artklasse waren es −4 / 0 / +1 %. Das liegt im Rauschen von sechs Seeds, wird aber mit mehr Seeds nachgeprüft, wenn das Rennen steht.
+Zwischendurch standen in der Artklasse Lindwurm und im Bodenrennen die Rivalen. Sie sammelten dort Punkte für die Jahreswertung, und das Preisgeld der bindungsorientierten Profile lag 4–8 % tiefer. Seit Gastgestüte diese Klassen bestreiten, liegt die Abweichung bei höchstens 3 % in beide Richtungen.
 
-**Lindwurm in der Schau** (Kurzprobe, 40 gepflegte Tiere je Stufe, ein Jahr Ausbildung, Platz bei durchschnittlichem Spiel):
+**Lindwurm-Gestüt** (Gründerpaar und Start-Ei als Lindwürmer, sonst derselbe Spieler):
 
-| | Standardtreue | Podest Dorf (Artklasse / offen) | Regional | Königlich | Verkaufspreis |
-|---|---|---|---|---|---|
-| Lindwurm, Wildtier | 50 | 88 / 78 % | 0 % | 0 % | 413 |
-| Lindwurm, vier Zuchtziele reinerbig | 78 | 100 / 100 % | 100 % | 0 % | 501 |
-| Lindwurm, Idealdrache | 98 | 100 / 100 % | 100 % | 100 % | 541 |
-| zum Vergleich: Funkendrache, Wildtier | 57 | 98 / 98 % | 0 % | 0 % | 364 |
+| Kennzahl (Median, 6 Profile: zucht 0,3 / 0,55 / 0,85, bindung 0,3 / 0,55 / 0,85) | Lindwurm |
+|---|---|
+| Podest im Bodenrennen Dorf | 83 / 93 / 93 / 89 / 95 / 97 % |
+| Podest im Bodenrennen Regional | 51 / 82 / 98 / 65 / 87 / 97 % (40–180 Starts je Profil) |
+| Starts im Königlichen Bodenrennen | 0–12 je Profil |
+| Dorf-Siegquote Jahre 1–2 | 43 / 50 / 57 / 47 / 53 / 58 % |
+| erstes Regional- / Königlich-Podest (Jahr) | 3–3,5 / 8–11 |
+| beste Standardtreue im Stall Jahr 1 / 15 | 61 / 84–91 (zucht), 68–75 (bindung) |
+| Schau-Potenzial Gründer → Kohorte Jahr 13–15 | 68 → 85–87 (zucht), 75–77 (bindung) |
+| Preisgeld und Ehrung je Jahr, Jahre 3–15 | 5432 / 6408 / 6369 / 4927 / 5069 / 5853 |
 
-Die Leiter trägt beim Lindwurm wie bei den anderen Arten. Die Lindwurm-Stichprobe lag mit 50 % Standardtreue unter dem Median der Wildtiere (56 %); daher das etwas schwächere Dorf-Ergebnis.
+- Die Leiter trägt beim Lindwurm wie beim Funkendrachen: Regional-Podest im dritten Jahr, das erste Königlich-Podest im achten bis elften. Zuchtfortschritt und Geld liegen im selben Bereich.
+- Im Dorf gewinnt das Lindwurm-Gestüt öfter (43–58 % statt 30–40 %). Das liegt an den Gründern: Für die Probe sind es zufällige Wildtiere, nicht das Lehrpaar mit fehlenden Ideal-Allelen. Im Bodenrennen der Dorfliga steht ein gepflegter Lindwurm fast immer auf dem Podest, so wie der Funkendrache im Flugrennen (92–97 %).
+- In das Königliche Bodenrennen kommt der Spieler kaum: Er züchtet auf den Standard, nicht auf Kraft und Ausdauer. Das gilt für den Funkendrachen im Flugrennen genauso.

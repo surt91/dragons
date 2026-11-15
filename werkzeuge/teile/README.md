@@ -1,0 +1,40 @@
+# Teile der Drachen
+
+Die gemalten Teile, aus denen die Darstellung die Drachen baut (`packages/darstellung/assets/teile/`).
+
+| Datei | Zweck |
+|---|---|
+| `teile_generieren.py`, `auswahl.json`, `roh/` | Rohteile vom Bildserver (Qwen-Image 2.1), Auswahl je Rolle |
+| `teile_aufbereiten.py` | Rohteile zuschneiden, normieren, Metadaten nach `src/teile/daten.generiert.ts` (Vorlage `assets/teile-gemalt/`) |
+| `uebersicht.py` | Übersichtsbogen der Teile |
+| `kiefer.json` | Aufträge des Kiefergelenks je Kopfform: Wegpunkte, Drehpunkt, Öffnungswinkel, gewählte Seeds |
+| `kiefer_teilen.py` | Kopf entlang der Maullinie teilen; Teilungsmaske und Kieferdaten (`src/teile/kiefer.generiert.ts`) |
+| `maulinneres.py` | Maulinneres per Inpainting am lokalen Bildserver, mit Zähnen und zahnlos |
+
+Die Teile im Papierstil und die Köpfe mit geschlossenem Auge entstehen noch mit Skripten des Spikes `prototypen/spikes/papierdrache/` (`teile_umzeichnen.py`, `augen_zu.py`, Code-Review F6); sie werden hierher geholt, wenn sie das nächste Mal gebraucht werden.
+
+## Kiefergelenk
+
+Drachen öffnen das Maul (Fressen, Gähnen, Feuerspucken). Jeder Kopf ist dafür in Oberkopf, Unterkiefer und Kehle geteilt; das Maulinnere ist eigens gezeichnet. Hergeleitet im [Spike Kiefergelenk](../../prototypen/spikes/kiefergelenk/README.md).
+
+```bash
+python3 -I werkzeuge/teile/kiefer_teilen.py [kopf …] [--zeigen]          # Teilung, Prüfung in Ruhe, Kieferdaten
+python3 -I werkzeuge/teile/maulinneres.py <kopf> [--zahnlos] --seeds 3,4,5,6   # Kandidaten nach roh/kiefer/
+python3 -I werkzeuge/teile/maulinneres.py <kopf> [--zahnlos] --liefern         # gewählten Seed (kiefer.json) liefern
+```
+
+### Verfahren
+
+1. **Wegpunkte** je Kopfform in `kiefer.json`: Maullinie (Mundwinkel → Maulspitze), Kieferlinie (Unterkante des Kiefers bis zum Umriss), Hinterkante (Mundwinkel abwärts zur Kieferlinie), Drehpunkt knapp hinter und unter dem Mundwinkel. Zwischen zwei Wegpunkten sucht `kiefer_teilen.py` den dunkelsten Weg durch die Zeichnung (Kosten = Helligkeit²): Der Schnitt läuft mitten durch den Tuschestrich. Mit `<linie>_gerade` läuft eine Linie gerade von Punkt zu Punkt – für die Kieferlinie unter dem Umriss durch den durchsichtigen Grund, damit die Umrisslinie samt Saum am Kiefer bleibt. `striche` (Barthaare) gehören ganz zum Oberkopf. Mit `--zeigen` die Überlagerung in `roh/kiefer/<kopf>-linien.png` ansehen und nachsetzen.
+2. **Teilung**: drei binäre Masken als Farbkanäle von `<kopf>-teilung.png` (R Oberkopf, G Unterkiefer, B Kehle). Der Renderer schneidet damit die Stücke aus dem Kopfbild und aus dem Kopf mit geschlossenem Auge; die Malerei bleibt eine Datei. Hintere Stücke reichen unter die vorderen (an Hinterkante und Kehle 6 Pixel, an der Maullinie 2). Die Prüfung in Ruhe steht in `<kopf>-teilung.json`.
+3. **Kieferdaten**: Drehpunkt, Maullinie, Hinterkante, Umriss des Unterkiefers und der Öffnungswinkel nach `packages/darstellung/src/teile/kiefer.generiert.ts` (erzeugt, nicht von Hand bearbeiten).
+4. **Maulinneres**: Kopf aus den Stücken mit dem größten Winkel zusammensetzen, den Spalt dunkel füllen und nur ihn vom Bildserver neu zeichnen lassen (Inpainting mit `SetLatentNoiseMask`). Den Keil ausschneiden und teilen: `maul-oben` hängt am Oberkopf, `maul-unten` am Unterkiefer (in dessen Ruhelage zurückgedreht). Zwei Fassungen: mit Zähnen und zahnlos (`--zahnlos`, für Tiere ohne Zähne). Seeds auf dem Kandidatenbogen wählen, in `kiefer.json` eintragen, liefern. Herkunft je Bild in der `.json` daneben.
+
+### Bekannte Fallen
+
+- **Ohne Maske verschiebt das Bildmodell den Unterkiefer** (kleinerer Öffnungswinkel), auch mit „do not move the jaws“. Nur Inpainting trifft den Spalt.
+- **Überlapp unter Alpha 250, nicht 255**: Die Teile im Papierstil haben innen meist Alpha 254; ein Überlapp „nur unter voll deckenden Pixeln“ ließ eine Fuge.
+- **Halbdurchsichtige Säume nicht zerschneiden**: Läuft ein Schnitt durch den Saum eines Umrisses (Kieferlinie am Umriss, Barthaar am Kieferrand), fehlen nach Filtern und Schwelle im Renderer ein paar Pixel. Gerade Linien ein paar Pixel unter den Umriss legen.
+- **Barthaare über dem Kiefer** behält auch der Kiefer (sonst ein Loch); beim Öffnen zeigt der Kiefer deshalb ein kurzes Stück Barthaar mit.
+- **Fangzähne über der Maullinie** brauchen je drei Wegpunkte unter dem Zahn, sonst schneidet der Weg sie an.
+- Das Maulinnere zeigt vorn oft Hintergrund (Luft zwischen den Zahnreihen); flaches Grau, das mit dem Hintergrund zusammenhängt, wird durchsichtig.

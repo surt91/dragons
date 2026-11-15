@@ -1,0 +1,54 @@
+{
+ "_hinweis": "Aufträge für das Kiefergelenk je Kopfform (werkzeuge/teile/README.md). Wegpunkte in Bildpixeln des Kopfes (x nach rechts, y nach unten), von Hand am Bild abgelesen und mit `kiefer_teilen.py --zeigen` geprüft. `maul`: Maulinneres (maulinneres.py) mit Öffnungswinkel in Grad und gewähltem Seed je Fassung (mit Zähnen, zahnlos).",
+ "kopf-kraeftig": {
+  "_maullinie": "Mundwinkel → Maulspitze entlang des Strichs unter der Oberlippe; die zwei gemalten Fangzähne bleiben am Oberkopf (je drei Wegpunkte unter dem Zahn)",
+  "maullinie": [[250, 272], [310, 257], [414, 284], [425, 302], [438, 292], [500, 300], [524, 306], [534, 316], [542, 311], [560, 323], [600, 343], [650, 347], [712, 346]],
+  "_kieferlinie": "Kieferunterkante vom Hinterende bis zum Umriss; biegt bei x ≈ 430 senkrecht zum Umriss ab, damit die Haut unter dem Kinn am Kiefer bleibt",
+  "kieferlinie": [[268, 392], [330, 394], [420, 387], [432, 412], [436, 432]],
+  "_hinterkante": "vom Mundwinkel abwärts zur Kieferunterkante, dicht vor den Wangenstacheln (die decken beim Öffnen die Naht)",
+  "hinterkante": [[250, 272], [260, 300], [266, 328], [271, 352], [273, 372], [268, 392]],
+  "drehpunkt": [262, 285],
+  "maul": {"winkel": 25, "seed": 4, "seed_zahnlos": 5}
+ },
+ "kopf-schlank": {
+  "maullinie": [[343, 235], [360, 238], [400, 248], [460, 262], [520, 276], [580, 296], [620, 310], [645, 316]],
+  "_kieferlinie": "gerade knapp unter dem Umriss durch den Grund: die Umrisslinie bleibt ganz am Kiefer",
+  "kieferlinie": [[322, 283], [330, 301], [440, 301], [520, 317], [580, 339], [640, 349], [679, 349]],
+  "kieferlinie_gerade": true,
+  "_hinterkante": "vom Mundwinkel steil zum Umriss (kein Wangenpanzer: kurze Naht)",
+  "hinterkante": [[343, 235], [336, 250], [330, 265], [322, 283]],
+  "drehpunkt": [333, 245],
+  "maul": {"winkel": 25, "seed": 4, "seed_zahnlos": 3}
+ },
+ "kopf-funke": {
+  "maullinie": [[305, 260], [340, 264], [380, 276], [420, 280], [460, 284], [500, 295], [540, 300], [556, 298]],
+  "kieferlinie": [[290, 328], [330, 336], [345, 341]],
+  "hinterkante": [[305, 260], [296, 280], [292, 300], [290, 328]],
+  "drehpunkt": [298, 272],
+  "maul": {"winkel": 25, "seed": 3, "seed_zahnlos": 4}
+ },
+ "kopf-wurm": {
+  "maullinie": [[378, 192], [420, 184], [500, 180], [560, 192], [620, 205], [680, 215], [740, 222], [800, 225], [860, 222], [880, 214]],
+  "kieferlinie": [[402, 340], [440, 333], [520, 319], [640, 313], [760, 303], [840, 291], [902, 267]],
+  "kieferlinie_gerade": true,
+  "_hinterkante": "Kiefer und Hals gehen ohne Linie ineinander über: Schnitt hinter dem Kieferwinkel bis zum Umriss",
+  "hinterkante": [[378, 192], [372, 215], [372, 240], [385, 262], [400, 290], [405, 320], [402, 340]],
+  "drehpunkt": [388, 205],
+  "maul": {"winkel": 25, "seed": 5, "seed_zahnlos": 5}
+ },
+ "kopf-himmel": {
+  "maullinie": [[522, 203], [560, 215], [620, 228], [700, 240], [760, 245], [775, 247], [790, 249], [820, 250], [860, 255]],
+  "kieferlinie": [[500, 272], [600, 273], [700, 270], [780, 271], [840, 273], [878, 267]],
+  "kieferlinie_gerade": true,
+  "hinterkante": [[522, 203], [515, 225], [508, 248], [500, 272]],
+  "_striche": "Barthaar von der Oberlippe: bleibt am Oberkopf",
+  "striche": [
+   {
+    "wegpunkte": [[785, 232], [760, 248], [730, 275], [700, 300], [660, 330], [600, 345], [520, 352], [470, 365], [432, 400]],
+    "breite": 4
+   }
+  ],
+  "drehpunkt": [515, 214],
+  "maul": {"winkel": 25, "seed": 3, "seed_zahnlos": 4}
+ }
+}

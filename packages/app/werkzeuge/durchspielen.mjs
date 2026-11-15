@@ -15,7 +15,8 @@
  * Paarungsbuch mit Nachwuchs-Vorschau → Schlupfbrief mit Bild → ins Zuchtbuch → Zuchtbuch (Tier wählen,
  * Verwandtschaft) → Farbschläge; im Vorführstand `erwachsen` die Kinderstube (Jungtier im Bruthaus anklicken,
  * „vermitteln“); zuletzt im eigenen Spiel einen vorbereiteten Spielstand laden (Menü), einmal „Weiter“ und die
- * archivierte Rangliste eines alten Festtags ansehen. Am Ende: keine Fehler in der Browser-Konsole.
+ * archivierte Rangliste eines alten Festtags ansehen. Zuletzt im Vorführstand `zielschiessen` ein Start im Zielschießen
+ * (drittes Plakat, Minispiel im Testmodus, Ergebnis). Am Ende: keine Fehler in der Browser-Konsole.
  *
  * Aufruf (im Wurzelverzeichnis, nach `npm run -w packages/app build`):
  *   node packages/app/werkzeuge/durchspielen.mjs [--fotos | --foto <name>] [--nur-zucht]
@@ -137,7 +138,7 @@ const jahr = async () => Number(/Jahr (\d+)/.exec(await datum())?.[1] ?? 0);
 const wocheImJahr = async () => Number(/Woche (\d+)/.exec(await datum())?.[1] ?? 0);
 
 // Zähler für die Abnahme
-const zaehler = { festtage: 0, selbst: 0, personal: 0, minispiel: 0, namen: 0, ausflug: 0, technik: 0, schau: 0, brutpflege: 0, plan: 0, momente: 0, halte: 0, rueckfragen: 0, zucht: 0 };
+const zaehler = { zielschiessen: 0, festtage: 0, selbst: 0, personal: 0, minispiel: 0, namen: 0, ausflug: 0, technik: 0, schau: 0, brutpflege: 0, plan: 0, momente: 0, halte: 0, rueckfragen: 0, zucht: 0 };
 /** Text der letzten Meldungen (Erfolg, Fehler). */
 const meldungsText = () => b.auswerten(`[...document.querySelectorAll('.meldungen li, .meldungen .meldung, [role=status] li')].map((m) => m.textContent.trim()).join(' | ')`);
 /** Warten, bis alle Drachen- und Eierbilder im Fenster fertig gemalt sind (oder die Zeit um ist). */
@@ -733,9 +734,50 @@ async function jahrDurchlauf() {
   await schliesseAlles();
 }
 
+/**
+ * Zielschießen (ADR 0018) im Vorführstand `zielschiessen`: drittes Plakat am Anschlagbrett, der genannte Start
+ * selbst geführt im echten Minispiel (Testmodus), Ergebnis mit dem Zielschießen.
+ */
+async function zielschiessenDurchlauf() {
+  console.log('     Zielschießen (Vorführstand „zielschiessen“)');
+  await b.gehe(`http://127.0.0.1:${port}/?demo=zielschiessen#/stadt?fenster=anschlagbrett`, 8000);
+  pruefe((await fensterTitel()) === 'Anschlagbrett', 'Anschlagbrett im Vorführstand „zielschiessen“');
+  const plakate = await b.auswerten(`[...document.querySelectorAll('.fensterschicht [data-plakat]')].map((x) => x.dataset.disziplin)`);
+  pruefe(JSON.stringify(plakate) === JSON.stringify(['schau', 'rennen', 'zielschiessen']), `drei Plakate je Liga: ${plakate.join(', ')}`);
+  await foto('34-anschlagbrett-zielschiessen');
+  await b.auswerten(`location.hash = '#/stadt?test=gut'`);
+  await warte(300);
+  pruefe(await klickeKnopf('Starts austragen'), 'Starts austragen (Zielschießen selbst geführt)');
+  const minispiel = await warteAuf(`document.querySelector('[data-minispiel="zielschiessen"]') !== null`, 15000);
+  pruefe(minispiel, 'Minispiel Zielschießen läuft');
+  const ergebnisTitel = (t) => !!t && (t.startsWith('Siegerurkunde') || t.startsWith('Urkunde') || t.startsWith('Ergebnisse'));
+  const moment = (t) => !!t && / und du: (Verbunden|Seelenband)$/.test(t);
+  let titel = await warteAufFenster((t) => ergebnisTitel(t) || moment(t), 90000);
+  if (moment(titel)) {
+    await bindungsmoment();
+    titel = await warteAufFenster(ergebnisTitel, 5000);
+  }
+  pruefe(ergebnisTitel(titel), `Ergebnisfenster nach dem Zielschießen: „${titel}“`);
+  pruefe((await fensterText()).includes('schießen'), 'Ergebnis nennt das Zielschießen');
+  await foto('35-ergebnis-zielschiessen');
+  zaehler.zielschiessen++;
+  await b.auswerten(`location.hash = '#/stadt'`);
+  await schliesseAlles();
+}
+
+/** Wartet, bis ein Ausdruck im Browser wahr ist. */
+async function warteAuf(ausdruck, ms = 8000) {
+  for (let t = 0; t < ms; t += 200) {
+    if (await b.auswerten(ausdruck)) return true;
+    await warte(200);
+  }
+  return false;
+}
+
 try {
   if (!nurZucht) await jahrDurchlauf();
   await zuchtDurchlauf();
+  if (!nurZucht) await zielschiessenDurchlauf();
 } catch (e) {
   fehler++;
   console.log('FEHL', e.message);
@@ -745,6 +787,7 @@ pruefe(zaehler.zucht >= 2, `Zucht-Durchlauf: Eier entschieden und Kinderstube ve
 if (!nurZucht) pruefe(zaehler.festtage >= 2, `mindestens zwei Festtage ausgetragen (${zaehler.festtage})`);
 if (!nurZucht) pruefe(zaehler.selbst >= 2 && zaehler.personal >= 2, `selbst geführte (${zaehler.selbst}) und vom Personal geführte Starts (${zaehler.personal})`);
 if (!nurZucht) pruefe(zaehler.minispiel >= 1, 'ein echtes Minispiel (Testmodus)');
+if (!nurZucht) pruefe(zaehler.zielschiessen >= 1, 'ein Start im Zielschießen (Minispiel im Testmodus)');
 if (!nurZucht) pruefe(zaehler.namen >= 1, `Schlupf mit Namensgebung (${zaehler.namen})`);
 if (!nurZucht) pruefe(zaehler.ausflug >= 1 && zaehler.technik >= 1 && zaehler.schau >= 1 && zaehler.brutpflege >= 1, 'jeder besondere Tag einmal');
 if (!nurZucht) pruefe(zaehler.plan >= 4, `Plan der Jahreszeit bestätigt (${zaehler.plan}×)`);

@@ -124,6 +124,13 @@ const FENSTER = [
   ['55b-technik-lindwurm', '?demo=lindwurm#/box/D114?fenster=technik:D114'],
   ['55c-ergebnis-bodenrennen', '?demo=lindwurm#/kontor?fenster=ergebnis:letzter', [1600, 900], { aufklappen: 'details', zeige: '[data-info="gastgestuet"]' }],
   ['55d-kriechwyvern-steckbrief', '?demo=lindwurm#/bruthaus?fenster=steckbrief:D122'],
+  // Zielschießen (ADR 0018, Vorführstand `zielschiessen`): drei Plakate, Minispiel in drei Phasen, Techniken, Ergebnis
+  ['56-zielschiessen-anschlagbrett', '?demo=zielschiessen#/stadt?fenster=anschlagbrett'],
+  ...[3, 8, 14].map((t) => [`56b-zielschiessen-${t}s`, `?demo=zielschiessen#/stadt?fenster=minispiel:erster&test=gut&halt=${t}`, [1600, 900], { gross: false, warten: (t + 4) * 1000 }]),
+  ['56c-zielschiessen-technik', '?demo=zielschiessen#/box/D3?fenster=technik:D3'],
+  ['56d-zielschiessen-ergebnis', '?demo=zielschiessen#/kontor?fenster=ergebnis:letzter'],
+  ['56e-zielschiessen-jahreswertung', '?demo=zielschiessen#/kontor?fenster=jahreswertung'],
+  ['56f-zielschiessen-schiessmeister', '?demo=zielschiessen#/stall?fenster=person:schiessmeister-konrad'],
   ['60-uebersicht', '?demo=ausgebaut#/hof'],
   ['61-uebersicht-hotspots', '?demo=ausgebaut#/hof?hotspots'],
   ['62-stall', '?demo=ausgebaut#/stall'],

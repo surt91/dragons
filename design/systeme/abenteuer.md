@@ -11,6 +11,9 @@ Ausflüge sind heute ein besonderer Tag mit einer kurzen Szene. Abenteuer und Sc
 - **Abenteuer und Schatzsuchen** kommen als mehrteilige Ausflüge, nach der Disziplin Kampf.
 - **Abenteuerbuch** als viertes Buch im Buchfenster: je Ausflugsziel eine Seite mit Einträgen in drei Zuständen – *erlebt*, *als Gerücht bekannt*, *abgeschlossen*. Unbekanntes ist unsichtbar.
 - **Gegenstände sind Schlüssel.** Laterne, Seil, Proviant, Sattel und Ähnliches schalten Szenen oder Wahlmöglichkeiten frei. Gegenstände, die Wettbewerbswerte erhöhen, wird es nicht geben.
+- **Besitz der Gegenstände (2026-11-15):** Werkzeuge (Laterne, Seil, Proviant, Kartenstücke, Sattel) gehören dem Gestüt; jeder Drache hat sie auf dem Ausflug dabei. Fundstücke und Andenken gehören dem Drachen und liegen in seinem Hort. Es gibt kein Inventar je Drache.
+- **Herkunft der Gegenstände (2026-11-15):** Alltägliches gibt es am Händlerhof zu kaufen. Besonderes (Kartenstück, alter Schlüssel, Edelstein) findet man nur: in Szenen, als Geschenk im Brief oder von einer Expedition. Gegenstände werden nicht verbraucht.
+- **Werkbank im Labor (2026-11-15, Idee des Auftraggebers):** Dort werden einzelne Gegenstände hergestellt, repariert oder verbessert – aus einem gefundenen Edelstein wird ein Ring, ein zerbrochener Schlüssel wird wieder ganz. Siehe [Werkbank](#werkbank).
 - **Scheitern ist nie endgültig.** Ein Abenteuer kann misslingen, man kann es aber wieder versuchen.
 - **Verletzungen** entscheiden sich mit dem Kampf: Führt der Kampf Verletzungen ein, nutzen Abenteuer dasselbe System.
 - **Die Jagd ist zurückgestellt.**
@@ -43,6 +46,17 @@ Funde für den Hort, Kartenstücke, selten ein Wildei, Bindungsmomente, eine Eig
 - Bei bekannten Einträgen steht, welcher Gegenstand gebraucht wird („Ohne Laterne kommt ihr nicht in die Höhle“).
 - Jeder Eintrag nennt das erste Mal: wann und mit welchem Drachen.
 
+## Werkbank
+
+Eine Werkbank mit Esse im Labor. Sie ist kein Rohstoff-Handwerk, sondern eine weitere Stelle, an der eine Geschichte einen Schritt weitergeht.
+
+- **Jedes Rezept ist ein Einzelstück** und von Hand geschrieben, wie eine Szene: ein bestimmter Ausgangsgegenstand, ein bestimmtes Ergebnis, ein kurzer Text. Es gibt keine allgemeinen Rohstoffe, keine Mengen und nichts, was man auf Vorrat herstellt.
+- **Was ein Rezept braucht, passt zu dem, was getan wird:** manchmal nur Zeit (höchstens bis zur nächsten Woche), manchmal einen zweiten Gegenstand, manchmal einen Drachen, dessen Feuer die Esse heizt. Welcher Drache das kann, folgt aus seinem Odem – so zählt die Zucht auch hier.
+- **Kein Mahlwerk.** Nichts wird am Markt als Rohstoff gekauft, nichts dauert Wochen, nichts muss wiederholt werden. Ein Rezept erscheint erst, wenn sein Ausgangsgegenstand da ist, und verschwindet, wenn es erledigt ist.
+- **Ergebnisse** sind Schlüssel für weitere Szenen (der reparierte Schlüssel öffnet die Truhe in den Ruinen), Andenken für den Hort (der Ring) oder Geschenke, die ein Halter oder Gönner im Brief erwähnt. Keine Leistungsboni.
+- **Im Abenteuerbuch** steht bei einem bekannten Eintrag, dass etwas an der Werkbank zu tun ist. Im Kern ist ein Rezept eine Voraussetzung wie die anderen: Gegenstand vorhanden → Gegenstand vorhanden.
+- **Auch für Expeditionen:** Ein Leiter bringt etwas Beschädigtes oder Rätselhaftes mit, das erst an der Werkbank seinen Zweck zeigt.
+
 ## Vertrautheit je Ziel (Idee, offen)
 
 Wer oft an einem Ziel war, bekommt dort seltenere Szenen und bessere Funde. Die Vertrautheit lässt sich aus den erlebten Szenen eines Ziels ableiten und braucht keinen eigenen Wert im Spielstand.
@@ -61,5 +75,5 @@ Bewusst noch nicht gebaut: Kataloge der Gerüchte und Gegenstände, Wege, sie zu
 
 - **Verletzungen:** kommen sie mit dem Kampf, und wie wirken sie dann auf Abenteuer?
 - **Jagd:** zurückgestellt.
-- **Gegenstände:** Wo werden sie gekauft oder gefunden (Händlerhof, Stadtmarkt, Szenen)? Gehören sie dem Gestüt oder einem Drachen (Sattel)?
+- **Werkbank:** Umfang für die Probe-Schatzsuche (ein oder zwei Rezepte), ob sie ein eigenes Bild im Labor bekommt, ob ein Rezept scheitern kann.
 - **Vertrautheit je Ziel:** ob, und wie stark sie Szenen und Funde verschiebt.

@@ -65,6 +65,13 @@ Bisher ist „Trophäenzimmer“ nur der Name der Ansicht, in der man die Troph�
 - **Vier Arten von Plätzen:** der Pokalschrank (Trophäen aus Wettbewerben, zieht aus dem Kontor um), die Vitrine (Fundstücke im Raster, frei angeordnet), die Truhe (was gerade nicht ausgestellt ist) und **Plätze an den Wänden** für Einzelstücke.
 - **Wandstücke** sind Einzelstücke mit festem Platz, jedes an seiner Stelle ins Raumbild gemalt (wie die Trophäen im Pokalschrank): Schild und Schwert, ein Drachenhorn, eine Urkunde für einen Wettkampfsieg oder einen Zuchterfolg, ein Dankschreiben des Königs für einen Auftrag. Sie kommen aus allen Teilen des Spiels, nicht nur aus Abenteuern – Meistertitel, Kampf, Zucht (erster eigener Farbschlag, hohe Standardtreue), Aufträge, Schatzsuchen.
 - **Gedenktafeln** (entschieden 2026-11-15): An verstorbene Drachen erinnert eine Tafel mit Namen, Bild und ihren größten Erfolgen, kein Körperteil. Ein Drachenhorn oder Ähnliches ist ein Fundstück aus einem Abenteuer (das Horn eines uralten Wilddrachen), kein Andenken an ein eigenes Tier.
+- **Erinnerungswand** (Idee, 2026-11-15): ein Teil der Wand mit einer festen Zahl von Rahmen; der Spieler entscheidet, was hängt. Damit die Wand nicht jahrelang leer bleibt, nimmt ein Rahmen mehr auf als Gedenktafeln – alles Erinnerungen an Drachen und Gestüt, alles im Spiel erworben, alles aus vorhandenen Daten gezeichnet (Bildnis aus dem Renderer, Rahmen, Schildchen), ohne gemaltes Bild je Stück:
+  - **Bildnis eines lebenden Drachen** (Liebling, Champion, Stammtier). Stirbt er, wird daraus von selbst seine Gedenktafel.
+  - **Ein Moment:** ein Bindungsmoment oder eine Ausflugsszene als kleines Bild mit Datum („Der Tag am Bergsee“).
+  - **Die erste Schleife:** der erste Sieg des Gestüts, eines Drachen oder in einer Disziplin.
+  - **Ein Zuchterfolg:** der erste eigene Farbschlag, eine Ahnentafel der Gründertiere.
+  - **Ein Brief:** das Dankschreiben eines Halters oder Gönners.
+  - **Das Jahresbild:** das Gestüt am Tag der Ehrung im Winter, eines je Jahr.
 - **Der Raum wächst** mit den Ausbaustufen des Kontors (mehr Regalplätze, größere Vitrine).
 - **Die Karte an der Wand** (Idee des Auftraggebers, 2026-11-15): eine gemalte Landkarte der Gegend, die sich mit dem Fortschritt füllt. Am Anfang zeigt sie das Gestüt, die Stadt und Umrisse; jedes Ausflugsziel wird ausgemalt, wenn man dort war, und bekommt Einzelheiten, wenn dort ein Abenteuer oder eine Schatzsuche abgeschlossen ist (die Ruine mit Fahne, die Insel mit dem Kreuz des gehobenen Schatzes). Weiße Flecken sind auf alten Karten selbstverständlich; verborgene Orte erscheinen erst, wenn man sie kennt, die Karte verrät also nicht mehr als das Abenteuerbuch.
   - Technisch eine Grundkarte mit einer festen Zahl gemalter Schichten je Ziel und Zustand (unbekannt, besucht, abgeschlossen), abgeleitet aus `stand.ausfluege.erlebt`. Kein eigener Speicherstand.
@@ -107,7 +114,7 @@ Bewusst noch nicht gebaut: Kataloge der Gerüchte und Gegenstände, Wege, sie zu
 - **Jagd:** zurückgestellt.
 - **Hort oder Trophäenzimmer:** Legt die Szene fest, wohin ein Fundstück kommt, oder wählt der Spieler?
 - **Karte:** hängt sie im Trophäenzimmer, im Kontor (dort hängt schon ein Kartenbild an der Wand) oder an beiden Orten; wie viele Zustände je Ziel.
-- **Trophäenzimmer:** eigener Raum hinter einer Tür oder Zimmer im Kontor-Panorama; welche Wandstücke es gibt und wofür; wer eine Gedenktafel bekommt (jeder Champion, oder wählt der Spieler?).
+- **Trophäenzimmer:** eigener Raum hinter einer Tür oder Zimmer im Kontor-Panorama; welche Wandstücke es gibt und wofür; Zahl der Rahmen der Erinnerungswand und was davon zu 1.0 gehört.
 - **Vitrine:** Größe des Rasters je Ausbaustufe; wo die Vitrine im Kontor-Panorama steht (die rechte Wand ist bisher frei).
 - **Werkbank:** Umfang für die Probe-Schatzsuche (ein oder zwei Rezepte), ob ein Rezept scheitern kann.
 - **Vertrautheit je Ziel:** ob, und wie stark sie Szenen und Funde verschiebt.

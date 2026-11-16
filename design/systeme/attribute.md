@@ -109,6 +109,8 @@ Fruchtbarkeit, Gelegegröße (1–3 Eier), Lebensdauer (Beginn von „Alt“ mit
 | Aussehen | | +++ | | |
 | Wichtiges Wesensmerkmal | Mut | Gelassenheit | Ehrgeiz | Gelassenheit |
 
+Im Kampf (gebaut, [ADR 0028](../entscheidungen/0028-kampf-baenderkampf.md)) gibt jedes Kommando seine Wucht aus wenigen Attributen (`KOMMANDO[k].attribute`): Vorstoß aus Stärke und Masse, Abwehr aus Panzerung und Masse, Ausweichen aus Wendigkeit und Geschwindigkeit, Odem aus Odem-Kraft und -Reichweite. Ausdauer gibt den Kraftvorrat, Konstitution die Erholung je Gang und schützt vor einer Blessur, Mut hält die Kommandos im Rückstand stark, Aggression hebt den Vorstoß und schwächt die Abwehr. Präzision zählt im Kampf (noch) nicht.
+
 ## Pleiotrope Zielkonflikte (Beispiele)
 
 - **Breiter Brustkorb**: Odem-Kraft ↑, Wendigkeit ↓

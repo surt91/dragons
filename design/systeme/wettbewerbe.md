@@ -11,6 +11,7 @@ Status: Entwurf · Überarbeitet nach dem [Konzept-Review](../reviews/2026-11-06
 | Rennen (Flug, Boden) | Zeit, weniger ist besser | direkt aus dem Minispiel; alle fliegen dieselbe Strecke |
 | Zielschießen | Punkte, mehr ist besser | direkt aus dem Minispiel; alle schießen auf dieselben Ziele |
 | Schau | Richterpunkte | Leistungskorridor; Erscheinung plus Punkte je Runde |
+| Kampf | Sieg, dann Punkte | direkt aus dem Kampf gegen den Losgegner ([ADR 0028](../entscheidungen/0028-kampf-baenderkampf.md)) |
 
 Der Rest dieses Abschnitts beschreibt den Korridor der Schau.
 
@@ -185,18 +186,36 @@ Entschieden in [ADR 0018](../entscheidungen/0018-zielschiessen.md); in Kern und 
 
 ### Kampf (Arena)
 
-- Turnierregeln: Wer aufgibt oder zu viel Schaden nimmt, verliert. Kein Tod; Verletzungen brauchen Heilzeit.
-- Elemente-Rad (Entwurf): Feuer > Eis > Wind > Erde > Wasser > Feuer; Gift und Licht als Sonderfälle.
-- Größe vs. Wendigkeit: Schwere Drachen treffen hart, wendige weichen aus.
-- **Techniken**: Gene (Stachel, Odem-Typ) sowie Training und Mentoren schalten **Kommandos frei**. Deren Grundwirkung gehört zum Basiswert B des Drachen, nicht zu `p`.
-- **Minispiel**: Rundenbasierte Kommandos (Angriff, Odem, Ausweichen, Abwehr, Technik).
-- **Wertung:** Der Kampf soll von Anfang an direkt gewertet werden ([ADR 0021](../entscheidungen/0021-anschauliche-wertung.md)): Das Ergebnis kommt aus dem Duell, Gegner und Personal rechnen mit derselben Kampflogik. `WERTUNG` verlangt einen Eintrag.
-- **Frühere Schnittstelle zu ADR 0002** (überholt): Auch der Kampf liefert ein `p`, definiert als Anteil guter Entscheidungen im Vergleich zu einer Referenz-KI. Beide Kämpfer haben einen eigenen Korridor; NPC-Gegner und Coaches spielen mit einem `p` aus ihrer Skill-Verteilung. Die Auflösung ist deterministisch: Der Korridor skaliert die Wirksamkeit der Aktionen. Gute Taktik kann knappe Duelle drehen, aber keine deutlich überlegenen Gegner besiegen.
-- **Rivalen als Kampfgegner (Vorbereitung, ADR 0027):** Ein Gegner aus dem Kampffeld kann ohne neue Speicherung ein Aushängeschild sein: Das Feld des Kampfs entsteht wie die übrigen aus `feldBesetzung` (Gestüt, Art, gezogener Name), und `aushaengeschilderImFeld` erkennt das Aushängeschild, sobald ein Züchter `kampf` als Disziplin trägt; Aussehen und Name kommen mit, die Bilanz zählt den Kampf mit. Es fehlt: Kampfwerte des Aushängeschilds (heute kommen Gegnerwerte nur aus Art und Liga; für einen Duellgegner wären Werte aus dem Genom des Aushängeschilds naheliegend, das hieße aber, dass der Rivale stärker wird, wenn seine Linie besser wird – das ist bisher ausgeschlossen), eine Disziplin `kampf` in `ZuechterDef.disziplin` mit der Frage, ob ein Züchter zwei Disziplinen bestreitet, und Brieftexte zum Kampf.
-- Der Kampf ist die aufwendigste Disziplin. Er gehört zum Kern-1.0, kommt aber als letzte Disziplin in Phase 5, nach dem Langzeit-Slice ([Roadmap](../roadmap.md)).
-- Der Coach übernimmt die Taktik mit einer KI, deren Entscheidungsqualität vom Skill abhängt.
-- **Modus (Idee des Auftraggebers, 2026-11-15, bewusst nicht festgelegt):** an gewöhnlichen Festtagen ein Einzelkampf, an besonderen ein Turnierbaum. Es gewinnt, wer seinen Kampf gewinnt – im Turnier also, wer jede Runde gewinnt; die Wertung ist direkt wie bei Rennen und Zielschießen, ohne Korridor. Der Modus wird erst entschieden, wenn der Kampf gebaut wird; bessere Ideen von dann gehen vor.
-  - Dabei zu klären: Wie fügt sich ein Turnier in den Wochenablauf (mehrere Kämpfe an einem Festtag, laufender Zustand zwischen den Runden, siehe Code-Review F3)? Trägt ein Drache Erschöpfung oder Verletzungen in die nächste Runde? Wie viele Starter hat ein Baum, und was zählt in der Jahreswertung (Platz nach erreichter Runde)? Verletzungen gelten dann auch für [Abenteuer](abenteuer.md).
+Entschieden in [ADR 0028](../entscheidungen/0028-kampf-baenderkampf.md) (Umfang vom Auftraggeber am 2026-11-17 angenommen); im Kern gebaut, App, Darstellung und Bilder folgen ([Arbeitslisten](../beobachtungen/wettbewerbe.md)). Stellwerte: `KOMMANDO`, `AUFLOESUNG`, `KAMPF`, `KAMPF_PUNKTE`, `ANSAGE`, `RINGREGELN`, `KAMPF_TECHNIK` in `packages/kern/src/spiel/daten/minispiele.ts`; Logik in `minispiele/kampf.ts`, Paarung in `wettbewerb-kampf.ts`. **Tafel, Zahlen, Festtage, Namen und Texte sind vorläufig und abzunehmen.**
+
+- **Bänderkampf:** ein sportlicher Schaukampf nach Turnierregeln. Jeder Drache trägt drei Bänder (Hals, Flanke, Schweif); wer einen Gang gewinnt, reißt dem anderen eines ab. Höchstens sieben Gänge; vorher endet der Kampf, wenn einer alle Bänder verloren hat. Niemand wird ernsthaft verletzt.
+- **Ein Gang:** Der Gegner kündigt mit dem Körper an, was er vorhat (duckt sich: Vorstoß; weicht zurück: Abwehr; hebt den Schweif: Ausweichen; holt Luft: Odem) – meist ehrlich, manchmal als Finte. Manchmal zeigt er dazu ein feines Zeichen (Krallen im Sand, Schuppen gesträubt, Schweifspitze zuckt, Nüstern glühen), das bei einer Finte oft seine wahre Absicht verrät. Der Spieler wählt ohne Zeitdruck eines von vier Kommandos.
+- **Tafel der Auflösung** (ein Kreis; der im Vorteil zählt 1,35-mal so viel, wer mindestens 1,08-mal so viel hat, gewinnt den Gang):
+
+| Paarung | Satz |
+|---|---|
+| Vorstoß – Vorstoß | Zwei Vorstöße prallen aufeinander: Die größere Wucht gewinnt. |
+| Vorstoß – Abwehr | Ein Vorstoß drückt die Abwehr beiseite: Wucht gegen Panzer, der Vorstoß im Vorteil. |
+| Vorstoß – Ausweichen | Wer ausweicht, lässt den Vorstoß ins Leere laufen und schnappt im Vorbeigehen nach dem Band: Wendigkeit gegen Wucht, das Ausweichen im Vorteil. |
+| Vorstoß – Odem | Einer stürmt, einer speit: Wucht gegen Odem, keiner im Vorteil. |
+| Abwehr – Abwehr | Beide decken sich und warten ab: Kein Band fällt, beide schöpfen Kraft. |
+| Abwehr – Ausweichen | Einer deckt sich, einer umkreist ihn: Wendigkeit gegen Panzer, keiner im Vorteil. |
+| Abwehr – Odem | Die Abwehr fängt den Odem mit den Schuppen ab: Panzer gegen Odem, die Abwehr im Vorteil. |
+| Ausweichen – Ausweichen | Beide umkreisen sich und schnappen nach den Bändern: Der Flinkere gewinnt. |
+| Ausweichen – Odem | Der Odem füllt den Ring, Ausweichen hilft nicht: Odem gegen Wendigkeit, der Odem im Vorteil. |
+| Odem – Odem | Zwei Flammen treffen sich: Die stärkere Glut gewinnt. |
+
+  Jedes Kommando ist gegen genau eines im Vorteil und gegen genau eines im Nachteil. Die Antwort nach Lehrbuch auf eine Ansage ist das Kommando im Vorteil (Vorstoß → Ausweichen, Abwehr → Vorstoß, Ausweichen → Odem, Odem → Abwehr); eine Finte zeigt genau ein solches Zeichen, auf das die Lehrbuch-Antwort gegen die wahre Absicht verliert.
+- **Werte:** Vorstoß aus Stärke und Masse, Abwehr aus Panzerung und Masse, Ausweichen aus Wendigkeit und Geschwindigkeit, Odem aus Odem-Kraft und -Reichweite; Aggression hebt den Vorstoß und schwächt die Abwehr. Kraftvorrat aus der Ausdauer, Erholung je Gang aus der Konstitution. Vorstoß und Odem kosten drei Kraft, Ausweichen zwei, Abwehr eine; reicht die Kraft nicht, wirkt das Kommando nur halb. Im Rückstand wirkt jedes Kommando je Band etwas schwächer, je weniger Mut der Drache hat.
+- **Zucht entscheidet:** Aus dem Nachteil gewinnt erst, wer 1,46-mal so stark ist. In der Simulation gewinnt der bestmögliche Pilot gegen einen Gegner mit 1,1-fachen Werten noch die Hälfte der Kämpfe, gegen 1,35-fache ein Fünftel, gegen 1,5-fache ein Zehntel und gegen doppelte fast nie. Unter Gleichen entscheidet das Lesen: bestmöglich 83 %, geübt (p 0,8) 62 %, durchschnittlich (p 0,5) 26 %, nach Lehrbuch 15 % Siege (Funkendrache gegen Funkendrache).
+- **Ringregeln** wechseln von Festtag zu Festtag wie Strecken und Zielbahnen: **Drängen** (Vorstoß · 1,2: Stärke und Masse), **Flammengang** (Odem · 1,2), **Bänderjagd** (Ausweichen · 1,2: Wendigkeit). Je eine Übungstechnik senkt unter ihrer Regel die Kosten eines Kommandos um einen Kraftpunkt (Rammstoß, Kurzer Atem, Schweiffinte). Die Meistertechnik **Ruhiges Auge** zeigt einmal je Kampf die wahre Absicht des Gegners.
+- **Modus:** an jedem Festtag je Liga ein Einzelkampf gegen einen zugelosten Gegner aus dem Feld; die übrigen sechs Gegner kämpfen paarweise. Je Gestüt kämpft ein Drache je Veranstaltung, so wird nie gegen einen eigenen gelost. **Rangliste:** Sieger vor Verlierern, dann die Punkte (Band 2, je nach Deutlichkeit des Gangs 1–3, je eigenes Band am Ende 1); gleiche Wertung teilt sich den Platz wie bisher.
+- **Wertung (ADR 0021):** direkt aus dem Kampf. Gegner, Personal und Assistenzmodus kämpfen mit einem simulierten Piloten ihrer Führungsgüte zwischen dem sauberen (antwortet nach Lehrbuch) und dem bestmöglichen (liest auch die feinen Zeichen, teilt Kraft ein); Gegner sind gedeckelt. Die App übergibt die Kommandos, der Kern spielt nach; fehlende Gänge führt der Assistenzmodus zu Ende.
+- **Folgen:** jeder Start kostet Erschöpfung wie sonst. Nach einer klaren Niederlage (zwei oder drei Bänder Rückstand) selten eine **leichte Blessur** ([Drachenleben](drachenleben.md)).
+- **Kampfring und Arenameister:** vierte Anlage des Trainingsplatzes (zwei Stufen, Übungskampf gegen den Sparringsgegner je Ringregel, Meistertechnik ab Stufe 2), Coach „Arenameister“, Trainingsplan „Kampftraining“ (Stärke und Ausdauer, etwas Wendigkeit).
+- **Arten:** ein Bodenkampf für alle Arten, kein Elemente-Rad (Abweichung vom früheren Entwurf, vom Auftraggeber mit angenommen). Glutdrachen (Odem, Vorstoß) und Lindwürmer (Abwehr, Vorstoß) sind die Kämpfer; Wyvern weichen am besten aus; Funkendrachen haben keine Stärke und sind die schwächsten.
+- **Rivalen:** Meister Glutgrund bevorzugt den Kampf (Entscheidung des Auftraggebers vom 2026-11-17, [ADR 0027](../entscheidungen/0027-rivalen-mit-gesichtern.md#nachtrag-2026-11-17-kampf-und-lieblingsarten)). Ein Aushängeschild kämpft mit Werten aus Art, Liga und Gestüt, nicht aus seinem Genom.
+- **Für den späteren Turnierbaum** (Meisterschaft, nicht gebaut): ein dritter Modus neben Feld und Zweikampf; Runden an einem Festtag mit gespeichertem Zwischenstand; ob Kraft und Blessur in die nächste Runde mitgehen; Platz nach erreichter Runde in Rangliste und Jahreswertung; Zahl der Starter (acht passt zu einem Baum mit drei Runden).
 
 ### Weitere Disziplinen (Ideen)
 

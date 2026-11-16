@@ -139,6 +139,7 @@ Dazu kommen **drei besondere Tage** je Jahreszeit, die der Spieler einzeln einse
 - Die Tierärztin heilt und beugt vor. Ein verletzter Drache trägt im Stall einen sichtbaren Verband.
 - **Kein Tod durch Krankheit oder Verletzung.** Schwere Fälle kosten Zeit (Wochen der Schonung) und können bleibende kleine Abzüge hinterlassen, etwa eine Narbe in der Schau.
 - Inzuchtdepression wirkt weiterhin über Konstitution und Symmetrie ([Genetik](genetik.md#inzucht)).
+- **Leichte Blessur (gebaut, [ADR 0028](../entscheidungen/0028-kampf-baenderkampf.md); Zahlen vorläufig):** Nach einer klaren Niederlage im Kampf (zwei oder drei Bänder Rückstand) holt sich ein Drache selten eine Blessur – häufiger bei drei Bändern und geringer Konstitution, nie öfter als in einem von drei Fällen (`BLESSUR`). Er wird zwei Wochen geschont, bei Konstitution unter 40 drei (dann fehlt er am nächsten Festtag). Geschont heißt: kein Start, kein Training, kein Technik-Üben, kein Übungslauf, keine Expedition; pflegen, spielen, Ausflüge, Verpaarung und Vermittlung gehen weiter (`schonungsGrund`, `einsatzGrund`). Nichts Bleibendes. Lebensbuch, Bericht und Ergebnis nennen sie; in der App trägt der Drache einen Verband (folgt). Dasselbe System dürfen später riskante Wahlen in Abenteuern nutzen; die Tierärztin hat damit noch nichts zu tun.
 
 ## Abgeben und Vermitteln
 

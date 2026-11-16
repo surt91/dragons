@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="900" viewBox="0 0 1000 900">
+<title>Platzhalter: Trophäenzimmer · ehrenhalle · Stufe 3 (mit Kassettendecke)</title>
+<defs>
+<filter id="koernung" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".8" numOctaves="2" seed="3"/><feColorMatrix values="0 0 0 0 .25 0 0 0 0 .16 0 0 0 0 .06 0 0 0 .22 0"/><feComposite in2="SourceGraphic" operator="in"/></filter>
+<radialGradient id="vignette" cx=".5" cy=".45" r=".75"><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#1a0c02" stop-opacity=".55"/></radialGradient>
+<linearGradient id="licht" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff2cc" stop-opacity=".22"/><stop offset=".6" stop-color="#fff2cc" stop-opacity="0"/></linearGradient>
+<pattern id="planken" width="64" height="40" patternUnits="userSpaceOnUse"><rect width="64" height="40" fill="#7a5532"/><path d="M0 0v40M32 0v40" stroke="#5a3a1e" stroke-width="3"/><path d="M8 12h14M40 28h12" stroke="#8d6640" stroke-width="2"/></pattern>
+<pattern id="ziegel" width="80" height="40" patternUnits="userSpaceOnUse"><rect width="80" height="40" fill="#9a5a3c"/><path d="M0 20h80M0 40h80M40 0v20M0 20v20M80 20v20" stroke="#d8c2a0" stroke-width="3"/></pattern>
+<pattern id="stein" width="120" height="70" patternUnits="userSpaceOnUse"><rect width="120" height="70" fill="#8a8172"/><path d="M0 35h120M0 70h120M60 0v35M20 35v35M100 35v35" stroke="#5d564b" stroke-width="3"/><path d="M10 12h30M70 50h24" stroke="#a39a89" stroke-width="2"/></pattern>
+<pattern id="dielen" width="200" height="60" patternUnits="userSpaceOnUse"><rect width="200" height="60" fill="#8b6238"/><path d="M0 0h200M0 30h200M70 0v30M160 30v30" stroke="#6a4624" stroke-width="2.5"/></pattern>
+<pattern id="pflaster" width="70" height="44" patternUnits="userSpaceOnUse"><rect width="70" height="44" fill="#a89a82"/><ellipse cx="17" cy="11" rx="15" ry="9" fill="#bcae94"/><ellipse cx="52" cy="11" rx="15" ry="9" fill="#b3a58b"/><ellipse cx="35" cy="33" rx="15" ry="9" fill="#b9ab91"/><ellipse cx="0" cy="33" rx="15" ry="9" fill="#b0a288"/><ellipse cx="70" cy="33" rx="15" ry="9" fill="#b0a288"/></pattern>
+<pattern id="stroh" width="60" height="30" patternUnits="userSpaceOnUse"><rect width="60" height="30" fill="#c9a24e"/><path d="M2 20l18-8M24 26l20-10M40 10l16 6M8 6l12 4" stroke="#e5c36e" stroke-width="2"/><path d="M14 28l16-12M44 24l12-14" stroke="#a8822e" stroke-width="1.5"/></pattern>
+</defs>
+<rect width="1000" height="520" fill="#741e2a"/>
+<rect y="520" width="1000" height="270" fill="#644028"/>
+<rect y="790" width="1000" height="110" fill="url(#dielen)"/>
+<rect width="1000" height="46" fill="#4a2e1a"/><rect y="46" width="1000" height="10" fill="#c8a050"/>
+<rect y="516" width="1000" height="12" fill="#c8a050"/><rect y="784" width="1000" height="12" fill="#4a2e1a"/>
+<rect x="80" y="560" width="180" height="190" fill="none" stroke="#4a2e1a" stroke-width="4"/>
+<rect x="300" y="560" width="180" height="190" fill="none" stroke="#4a2e1a" stroke-width="4"/>
+<rect x="520" y="560" width="180" height="190" fill="none" stroke="#4a2e1a" stroke-width="4"/>
+<rect x="740" y="560" width="180" height="190" fill="none" stroke="#4a2e1a" stroke-width="4"/>
+<rect y="76" width="1000" height="6" fill="#c8a050"/>
+<rect x="70" y="82" width="20" height="434" fill="#c8a050" fill-opacity=".8"/>
+<rect x="910" y="82" width="20" height="434" fill="#c8a050" fill-opacity=".8"/>
+<rect x="70" y="8" width="90" height="30" fill="none" stroke="#c8a050" stroke-width="4"/>
+<rect x="190" y="8" width="90" height="30" fill="none" stroke="#c8a050" stroke-width="4"/>
+<rect x="310" y="8" width="90" height="30" fill="none" stroke="#c8a050" stroke-width="4"/>
+<rect x="430" y="8" width="90" height="30" fill="none" stroke="#c8a050" stroke-width="4"/>
+<rect x="550" y="8" width="90" height="30" fill="none" stroke="#c8a050" stroke-width="4"/>
+<rect x="670" y="8" width="90" height="30" fill="none" stroke="#c8a050" stroke-width="4"/>
+<rect x="790" y="8" width="90" height="30" fill="none" stroke="#c8a050" stroke-width="4"/>
+<rect x="910" y="8" width="90" height="30" fill="none" stroke="#c8a050" stroke-width="4"/>
+<rect x="315.0" y="580" width="170" height="20" fill="#4a2e1a"/><rect x="329.0" y="600" width="142" height="196" fill="#8e5c34" stroke="#2a1606" stroke-width="3"/><rect x="315.0" y="796" width="170" height="24" fill="#4a2e1a"/><text x="400" y="700.0" text-anchor="middle" dominant-baseline="middle" font-family="Georgia, serif" font-size="20" fill="#fff4d0" stroke="#2a1606" stroke-width="4" paint-order="stroke" font-style="italic">Podest 1</text>
+<rect x="515.0" y="580" width="170" height="20" fill="#4a2e1a"/><rect x="529.0" y="600" width="142" height="196" fill="#8e5c34" stroke="#2a1606" stroke-width="3"/><rect x="515.0" y="796" width="170" height="24" fill="#4a2e1a"/><text x="600" y="700.0" text-anchor="middle" dominant-baseline="middle" font-family="Georgia, serif" font-size="20" fill="#fff4d0" stroke="#2a1606" stroke-width="4" paint-order="stroke" font-style="italic">Podest 2</text>
+<rect x="85.0" y="580" width="170" height="20" fill="#4a2e1a"/><rect x="99.0" y="600" width="142" height="196" fill="#8e5c34" stroke="#2a1606" stroke-width="3"/><rect x="85.0" y="796" width="170" height="24" fill="#4a2e1a"/><text x="170" y="700.0" text-anchor="middle" dominant-baseline="middle" font-family="Georgia, serif" font-size="20" fill="#fff4d0" stroke="#2a1606" stroke-width="4" paint-order="stroke" font-style="italic">Podest 3</text>
+<rect x="745.0" y="580" width="170" height="20" fill="#4a2e1a"/><rect x="759.0" y="600" width="142" height="196" fill="#8e5c34" stroke="#2a1606" stroke-width="3"/><rect x="745.0" y="796" width="170" height="24" fill="#4a2e1a"/><text x="830" y="700.0" text-anchor="middle" dominant-baseline="middle" font-family="Georgia, serif" font-size="20" fill="#fff4d0" stroke="#2a1606" stroke-width="4" paint-order="stroke" font-style="italic">Podest 4</text>
+<rect x="0" y="0" width="60" height="900" fill="#fff1c8" fill-opacity=".08" stroke="#fff1c8" stroke-opacity=".5" stroke-width="2" stroke-dasharray="6 8"/>
+<rect x="940" y="0" width="60" height="900" fill="#fff1c8" fill-opacity=".08" stroke="#fff1c8" stroke-opacity=".5" stroke-width="2" stroke-dasharray="6 8"/>
+<rect width="1000" height="900" filter="url(#koernung)"/>
+<rect width="1000" height="900" fill="url(#licht)"/>
+<rect width="1000" height="900" fill="url(#vignette)"/>
+<g font-family="Georgia, serif"><rect x="60" y="54" width="784" height="62" rx="6" fill="#2a1a0c" fill-opacity=".72" stroke="#e8c060" stroke-width="2" stroke-dasharray="10 6"/><text x="78" y="80" font-size="17" fill="#e8c060" letter-spacing="2">PLATZHALTER-SKIZZE</text><text x="78" y="104" font-size="21" fill="#fff1c8">Trophäenzimmer · ehrenhalle · Stufe 3 (mit Kassettendecke)</text></g>
+</svg>

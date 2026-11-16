@@ -1,167 +1,182 @@
 /**
- * Trophäenzimmer (ADR 0023): ein Raum hinter der Tür im Kontor. Was dort steht und hängt, sagt der Kern
- * (`trophaeenzimmer(stand)`): Trophäen im Pokalschrank und Fundstücke in der Vitrine an ihrer Lage im Raster, das Stück
- * auf dem Ehrenplatz, die Erinnerungen in ihren Rahmen, die verdienten Wandstücke an ihrem festen Platz. Leere Plätze
- * zeigt das Raumbild (helle Stellen, Haken); hier entsteht für sie nur ein Hotspot.
+ * Trophäenzimmer (ADR 0023, ADR 0025): ein Raum hinter der Tür im Kontor, aus Abschnitten zusammengesetzt
+ * (daten/trophaeenzimmer.ts). Was dort steht und hängt, sagt der Kern (`trophaeenzimmer(stand)`): Trophäen im
+ * Pokalschrank und Fundstücke in der Vitrine an ihrer Lage im Raster, Stücke auf den Ehrenplätzen (Podeste), die
+ * Erinnerungen in ihren Rahmen, die verdienten Wandstücke an ihrem festen Platz. Freie Plätze zeigt weder das Raumbild
+ * noch die Szene; die Einlage der Bühne (buehne/einlagen/TrophaeenzimmerEinlage.svelte) zeigt sie beim Zeigen und
+ * Ziehen. Jedes Stück hat überall dieselbe Größe (`stueckMass`).
  *
- * Klick auf Schrank oder Vitrine (oder ein Stück darin) öffnet das Einräumen, auf die Truhe oder den Ehrenplatz die
- * Truhe, auf den Schubladenschrank oder einen leeren Rahmen den Schubladenschrank, auf eine hängende Erinnerung ihre
- * große Ansicht, auf die Tür das Kontor.
+ * Hotspots (für Tastatur und Bildschirmleser; mit Maus und Finger zieht und tippt man in der Einlage): Schrank,
+ * Vitrine oder ein Stück darin öffnen das Einräumen, ein Ehrenplatz und die Truhe die Truhe, der Schubladenschrank
+ * seine Liste, eine hängende Erinnerung ihre große Ansicht, die Tür das Kontor.
  */
 import {
-  type AusstellstueckInfo, type ErinnerungInfo, type Rasterlage, type Spielstand, gebaeudeStufe, trophaeenzimmer,
+  type AusstellstueckInfo, type ErinnerungInfo, type Spielstand, gebaeudeStufe, trophaeenzimmer, TROPHAEENZIMMER_STUFEN,
 } from '@drachen/kern';
 import { fenster, zumRaum } from '../lib/fenster.ts';
-import { RASTER, type Raster } from '../lib/trophaeenzimmer.ts';
+import { RASTER, RASTER_NAME } from '../lib/trophaeenzimmer.ts';
 import { bild, erstesBild, gibtBild } from './bilder.ts';
 import {
-  EHRENPLATZ_HOEHE, TROPHAEENZIMMER_VARIANTEN, WAND, WANDSTUECK_PLATZ, ZELLE, rasterRechteck,
+  ABSCHNITTE, RAHMEN, RAND, feldRechteck, gibtAbschnitt, zimmerVariante,
 } from './daten/trophaeenzimmer.ts';
 import { anker, anzahl, drachenAussehen, flaeche, grundSzene, requisite } from './hilfen.ts';
-import {
-  PLAKETTE_FLAECHE, PLAKETTE_ZOOM, TROPHAEEN_ZOOM_ZIMMER, erinnerungBild, stueckAnsicht, stueckHoehe, stueckText,
-} from './trophaeen.ts';
-import type { Flaeche, Hotspot, Objekt, Polygon, RaumDef, RaumKontext, Szene, Variante } from './typen.ts';
+import { PLAKETTE_FLAECHE, erinnerungBild, stueckAnsicht, stueckMass, stueckText } from './trophaeen.ts';
+import type { Anker, Flaeche, Hotspot, Objekt, RaumDef, RaumKontext, Szene, Variante } from './typen.ts';
 
 /** Ersatz für ein Wandstück ohne eigenes Bild (`trophaeenzimmer/wandstueck-<id>`): die gerahmte Urkunde, als Platzhalter vermerkt. */
 const WANDSTUECK_ERSATZ = 'kontor/trophaee-urkunde';
+/** Höhe der Plakette eines Stapels (Bühnenpixel). */
+const PLAKETTE_HOEHE = 27;
 
-/** Rand um ein Stück in seinem Feld (Bühnenpixel). */
-const RAND = 8;
+/** Kontor-Stufe, nach der sich das Zimmer richtet (1 … Zahl der Stufen). */
+export function zimmerStufe(stand: Spielstand): number {
+  return Math.min(TROPHAEENZIMMER_STUFEN.length, Math.max(1, gebaeudeStufe(stand, 'kontor')));
+}
 
+/** Die Variante zum Spielstand: Stufe des Kontors und die Abschnitte, die es gibt. */
 export function trophaeenzimmerVariante(stand: Spielstand): Variante {
-  const n = TROPHAEENZIMMER_VARIANTEN.length;
-  return TROPHAEENZIMMER_VARIANTEN[Math.min(n, Math.max(1, gebaeudeStufe(stand, 'kontor'))) - 1]!;
+  return zimmerVariante(zimmerStufe(stand), ABSCHNITTE.filter((a) => gibtAbschnitt(stand, a)));
 }
 
-/** Fußpunkt und Platz eines Stücks im Raster: Pokale stehen auf dem Fachboden, Fundstücke liegen mittig in ihren Feldern. */
-export function stueckLage(moebel: Raster, mass: Parameters<typeof rasterRechteck>[1], lage: Rasterlage, groesse: { breite: number; hoehe: number }): {
-  x: number; y: number; b: number; h: number;
-} {
-  const r = rasterRechteck(moebel, mass);
-  const z = ZELLE[moebel];
-  const b = groesse.breite * z.b, h = groesse.hoehe * z.h;
-  const x = r.x + lage.spalte * z.b + b / 2;
-  const unten = r.y + (lage.zeile + groesse.hoehe) * z.h;
-  return { x, y: unten - RAND, b: b - 2 * RAND, h: h - 2 * RAND };
+/**
+ * Fußpunkt eines Stücks: im Raster unten mittig auf seinen Feldern (Pokale auf dem Fachboden, Fundstücke auf dem
+ * Samt), auf einem Ehrenplatz mitten auf dem Podest. `null`, wenn es im Lager liegt.
+ */
+export function stueckFuss(v: Variante, z: ReturnType<typeof trophaeenzimmer>, s: AusstellstueckInfo): { x: number; y: number } | null {
+  const o = s.ort;
+  if (!o) return null;
+  switch (o.ort) {
+    case 'pokalschrank': case 'vitrine': {
+      const r = feldRechteck(o.ort, z[o.ort].mass, anker(v, o.ort), o.lage, s.groesse);
+      return { x: (r.x0 + r.x1) / 2, y: r.y1 - RAND };
+    }
+    case 'ehrenplatz': {
+      const a = anker(v, `ehrenplatz-${o.platz + 1}`);
+      return { x: a.x, y: a.y };
+    }
+    default: return o satisfies never;
+  }
 }
 
-/** Ein Stück als Bühnenobjekt, eingepasst in `b` × `h` mit dem Fuß auf (x, y). */
-function stueckObjekt(s: AusstellstueckInfo, id: string, ankerId: string, x: number, y: number, b: number, h: number, hotspot: Hotspot): Objekt[] {
+/** Ein Stück als Bühnenobjekt in seiner Darstellungsgröße (`stueckMass`) mit dem Fuß auf (x, y). */
+export function stueckObjekt(s: AusstellstueckInfo, id: string, ankerId: string, x: number, y: number, hotspot?: Hotspot): Objekt[] {
   const a = stueckAnsicht(s);
+  const m = stueckMass(s);
+  const hs = hotspot ? { hotspot } : {};
   switch (a.art) {
     case 'bild': {
-      const e = bild(a.bild);
-      // so groß wie im Zimmer gezeichnet, höchstens so groß wie der Platz
-      const hoehe = Math.min(stueckHoehe(a.bild, TROPHAEEN_ZOOM_ZIMMER), h, (b * e.hoehe) / e.breite);
-      const objekte: Objekt[] = [{ art: 'bild', id, anker: ankerId, bild: a.bild, x, y, h: hoehe, hotspot, ...(a.platzhalter ? { platzhalter: true } : {}) }];
+      const objekte: Objekt[] = [{ art: 'bild', id, anker: ankerId, bild: a.bild, x, y, h: m.h, ...hs, ...(a.platzhalter ? { platzhalter: true } : {}) }];
       if (s.art === 'trophaee' && s.trophaee.anzahl > 1 && gibtBild('kontor/plakette')) {
         objekte.push({
           art: 'bild', id: `${id}-plakette`, anker: ankerId, bild: 'kontor/plakette', x: x + 14, y: y + 1, z: y + 1,
-          h: (bild('kontor/plakette').hoehe / PLAKETTE_ZOOM) * (3 / TROPHAEEN_ZOOM_ZIMMER), schattenEbene: false, hotspot,
+          h: PLAKETTE_HOEHE, schattenEbene: false, ...hs,
           beschriftung: { flaeche: PLAKETTE_FLAECHE, schrift: 'gravur', zeilen: [{ text: `${s.trophaee.anzahl}×`, gross: true }] },
         });
       }
       return objekte;
     }
     case 'requisit':
-      return [{ art: 'requisit', id, anker: ankerId, x, y, b, h, requisit: a.requisit, platzhalter: true, schatten: { breite: 0.8, hoehe: 0.08, deckung: 0.35 }, hotspot }];
+      return [{ art: 'requisit', id, anker: ankerId, x, y, b: m.b, h: m.h, requisit: a.requisit, platzhalter: true, schatten: { breite: 0.8, hoehe: 0.08, deckung: 0.35 }, ...hs }];
     default: return a satisfies never;
   }
 }
 
+/** Größe eines Rahmens auf der Bühne (Breite aus dem gemalten Bild bei der Höhe `RAHMEN.h`). */
+export function rahmenGroesse(): { b: number; h: number } {
+  const e = gibtBild('requisiten/bilderrahmen') ? bild('requisiten/bilderrahmen') : null;
+  return { b: e ? (RAHMEN.h * e.breite) / e.hoehe : RAHMEN.b, h: RAHMEN.h };
+}
 
-/** Ein Rahmen mit seiner Erinnerung: gemalter Bilderrahmen, darin das Bildnis aus dem Renderer bzw. das Bild der Art. */
-function rahmenObjekte(s: Spielstand, e: ErinnerungInfo, i: number, ax: number, ay: number, hotspot: Hotspot): Objekt[] {
-  const rb = WAND.rahmenB, rh = WAND.rahmenH;
+/** Lichte Weite eines Rahmens mit der Unterkante-Mitte (ax, ay): x0, y0, x1, y1 in Bühnenpixeln. */
+export function rahmenInnen(ax: number, ay: number): { x0: number; y0: number; x1: number; y1: number } {
+  const { b, h } = rahmenGroesse();
+  const [u0, v0, u1, v1] = RAHMEN.innen;
+  return { x0: ax - b / 2 + u0 * b, x1: ax - b / 2 + u1 * b, y0: ay - h + v0 * h, y1: ay - h + v1 * h };
+}
+
+/** Ein Rahmen mit seiner Erinnerung: gemalter Bilderrahmen, darin – in der lichten Weite – das Bildnis bzw. das Bild der Art. */
+export function rahmenObjekte(s: Spielstand, e: ErinnerungInfo, i: number, ax: number, ay: number, hotspot?: Hotspot): Objekt[] {
+  const { b: rb, h: rh } = rahmenGroesse();
+  const hs = hotspot ? { hotspot } : {};
+  const innen = rahmenInnen(ax, ay);
+  const ib = innen.x1 - innen.x0, ih = innen.y1 - innen.y0, mx = (innen.x0 + innen.x1) / 2;
   const objekte: Objekt[] = [
-    requisite({ id: `rahmen-${i}`, anker: `rahmen-${i + 1}`, x: ax, y: ay, z: ay, schatten: false, hotspot }, { typ: 'rahmen' }, rb, rh, 'requisiten/bilderrahmen'),
+    requisite({ id: `rahmen-${i}`, anker: `rahmen-${i + 1}`, x: ax, y: ay, z: ay, schatten: false, ...hs }, { typ: 'rahmen' }, rb, rh, 'requisiten/bilderrahmen'),
   ];
-  const innenB = rb * 0.7, innenH = rh * 0.72;
   if (e.erinnerung.art === 'bildnis') {
     objekte.push({
       art: 'drache', id: `bildnis-${i}`, anker: `rahmen-${i + 1}`, drachenId: e.erinnerung.drachenId, aussehen: drachenAussehen(s, e.erinnerung.drachenId),
-      pose: 'stehend', x: ax, y: ay - rh * 0.14, z: ay + 1, massstab: 1, portraet: { breite: innenB, hoehe: innenH }, schatten: false, hotspot,
+      pose: 'stehend', x: mx, y: innen.y1, z: ay + 1, massstab: 1, portraet: { breite: ib, hoehe: ih }, schatten: false, ...hs,
     });
   }
-  // das gemalte Bild der Art; sonst die gezeichnete Form (Moment: Platzhalter; beim Bildnis leer) und bei der
-  // Gedenktafel der Trauerflor
+  // das gemalte Bild der Art, in die lichte Weite eingepasst; sonst die gezeichnete Form (Moment: Platzhalter; beim
+  // Bildnis leer) und bei der Gedenktafel der Trauerflor
   const gemalt = erinnerungBild(e.erinnerung.art);
   if (gemalt) {
+    const g = bild(gemalt);
+    const h = Math.min(ih, (ib * g.hoehe) / g.breite);
     objekte.push({
-      art: 'bild', id: `erinnerung-${i}`, anker: `rahmen-${i + 1}`, bild: gemalt, x: ax, y: ay - (rh - innenH) / 2, z: ay + 2, h: innenH,
-      schatten: false, schattenEbene: false, hotspot,
+      art: 'bild', id: `erinnerung-${i}`, anker: `rahmen-${i + 1}`, bild: gemalt, x: mx, y: innen.y1 - (ih - h) / 2, z: ay + 2, h,
+      schatten: false, schattenEbene: false, ...hs,
     });
   } else if (e.erinnerung.art !== 'bildnis' || e.gedenktafel) {
     objekte.push({
-      art: 'requisit', id: `erinnerung-${i}`, anker: `rahmen-${i + 1}`, x: ax, y: ay - (rh - innenH) / 2, z: ay + 2, b: innenB, h: innenH,
-      requisit: { typ: 'erinnerung', art: e.erinnerung.art, gedenktafel: e.gedenktafel }, platzhalter: e.erinnerung.art !== 'bildnis', schatten: false, hotspot,
+      art: 'requisit', id: `erinnerung-${i}`, anker: `rahmen-${i + 1}`, x: mx, y: innen.y1, z: ay + 2, b: ib, h: ih,
+      requisit: { typ: 'erinnerung', art: e.erinnerung.art, gedenktafel: e.gedenktafel }, platzhalter: e.erinnerung.art !== 'bildnis', schatten: false, ...hs,
     });
   }
   return objekte;
 }
-
-const rechteckUm = (x: number, y: number, b: number, h: number): Polygon => [[x - b / 2, y - h], [x + b / 2, y - h], [x + b / 2, y], [x - b / 2, y]];
 
 export function aufbauenTrophaeenzimmer(k: RaumKontext, v: Variante): Szene {
   const s = k.stand;
   const z = trophaeenzimmer(s);
   const objekte: Objekt[] = [];
   const flaechen: Flaeche[] = [];
+  const truheAuf = fenster({ art: 'truhe' });
 
   for (const moebel of RASTER) {
-    const raster = z[moebel];
-    for (const st of raster.stuecke) {
-      if (st.ort?.ort !== moebel) continue;
-      const l = stueckLage(moebel, raster.mass, st.ort.lage, st.groesse);
+    for (const st of z[moebel].stuecke) {
+      const f = stueckFuss(v, z, st);
+      if (!f) continue;
       const hotspot: Hotspot = { text: `${stueckText(st)} – umstellen`, aktion: fenster({ art: 'einraeumen', moebel, stueck: st.schluessel }), zeiger: 'benutzen' };
-      objekte.push(...stueckObjekt(st, `stueck-${st.schluessel}`, moebel, l.x, l.y, l.b, l.h, hotspot));
+      objekte.push(...stueckObjekt(st, `stueck-${st.schluessel}`, moebel, f.x, f.y, hotspot));
     }
   }
   const zahl = (n: number, wo: string) => (n > 0 ? `${wo}: ${anzahl(n, 'Stück', 'Stücke')} – einräumen` : `${wo} – einräumen`);
-  flaechen.push({
-    id: 'pokalschrank', punkte: flaeche(v, 'pokalschrank'),
-    hotspot: { text: zahl(z.pokalschrank.stuecke.length, 'Pokalschrank'), aktion: fenster({ art: 'einraeumen', moebel: 'pokalschrank' }), zeiger: 'benutzen' },
-  });
-  flaechen.push({
-    id: 'vitrine', punkte: flaeche(v, 'vitrine'),
-    hotspot: { text: zahl(z.vitrine.stuecke.length, 'Vitrine'), aktion: fenster({ art: 'einraeumen', moebel: 'vitrine' }), zeiger: 'benutzen' },
-  });
-
-  // Ehrenplatz auf dem Schubladenschrank
-  const ea = anker(v, 'ehrenplatz');
-  const truheAuf = fenster({ art: 'truhe' });
-  if (z.ehrenplatz) {
-    const st = z.ehrenplatz;
-    objekte.push(...stueckObjekt(st, 'ehrenplatz', 'ehrenplatz', ea.x, ea.y, EHRENPLATZ_HOEHE * 1.3, ea.h ?? EHRENPLATZ_HOEHE, {
-      text: `Ehrenplatz: ${stueckText(st)}`, aktion: truheAuf, zeiger: 'ansehen',
-    }));
-  } else {
-    flaechen.push({ id: 'ehrenplatz', punkte: rechteckUm(ea.x, ea.y, 140, 110), hotspot: { text: 'Ehrenplatz – frei', aktion: truheAuf, zeiger: 'benutzen' } });
+  for (const moebel of RASTER) {
+    const name = RASTER_NAME[moebel];
+    flaechen.push({
+      id: moebel, punkte: flaeche(v, moebel),
+      hotspot: { text: zahl(z[moebel].stuecke.length, name), aktion: fenster({ art: 'einraeumen', moebel }), zeiger: 'benutzen' },
+    });
   }
 
-  // Erinnerungswand: hängende Erinnerungen; leere Rahmen nur als Hotspot (das Raumbild zeigt die helle Stelle)
-  z.rahmen.forEach((e, i) => {
-    const a = anker(v, `rahmen-${i + 1}`);
-    if (e) {
-      const hotspot: Hotspot = { text: `${e.artName}: ${e.titel} – ansehen`, aktion: fenster({ art: 'erinnerung', platz: i }), zeiger: 'ansehen' };
-      objekte.push(...rahmenObjekte(s, e, i, a.x, a.y, hotspot));
-    } else {
-      flaechen.push({
-        id: `rahmen-${i}`, punkte: rechteckUm(a.x, a.y, WAND.rahmenB, WAND.rahmenH),
-        hotspot: { text: 'Leerer Rahmen – etwas aufhängen', aktion: fenster({ art: 'schubladenschrank', platz: i }), zeiger: 'benutzen' },
-      });
+  // Ehrenplätze: Stücke auf ihren Podesten; das Podest selbst ist Hotspot (frei oder belegt)
+  z.ehrenplaetze.forEach((st, i) => {
+    const id = `ehrenplatz-${i + 1}`;
+    if (st) {
+      const a: Anker = anker(v, id);
+      objekte.push(...stueckObjekt(st, `stueck-${st.schluessel}`, id, a.x, a.y, { text: `Ehrenplatz: ${stueckText(st)}`, aktion: truheAuf, zeiger: 'ansehen' }));
     }
+    flaechen.push({ id, punkte: flaeche(v, id), hotspot: { text: st ? `Ehrenplatz: ${stueckText(st)}` : 'Ehrenplatz – frei', aktion: truheAuf, zeiger: 'benutzen' } });
+  });
+
+  // Erinnerungswand: nur hängende Erinnerungen; freie Rahmenplätze sind Wand
+  z.rahmen.forEach((e, i) => {
+    if (!e) return;
+    const a = anker(v, `rahmen-${i + 1}`);
+    objekte.push(...rahmenObjekte(s, e, i, a.x, a.y, { text: `${e.artName}: ${e.titel} – ansehen`, aktion: fenster({ art: 'erinnerung', platz: i }), zeiger: 'ansehen' }));
   });
   flaechen.push({
     id: 'schubladenschrank', punkte: flaeche(v, 'schubladenschrank'),
     hotspot: { text: `Schubladenschrank: ${anzahl(z.schubladenschrank.length, 'Erinnerung', 'Erinnerungen')} – öffnen`, aktion: fenster({ art: 'schubladenschrank' }), zeiger: 'benutzen' },
   });
 
-  // Wandstücke: nur verdiente; der Platz der übrigen bleibt eine helle Stelle im Raumbild
+  // Wandstücke: nur verdiente; wo eines fehlt, ist Wand
   for (const w of z.wandstuecke) {
     if (w.seit === null) continue;
-    const a = WANDSTUECK_PLATZ[w.id];
+    const a = anker(v, `wandstueck-${w.id}`);
     const { bild: wb, ersatz } = erstesBild(`trophaeenzimmer/wandstueck-${w.id}`, WANDSTUECK_ERSATZ);
     objekte.push({
       art: 'bild', id: `wandstueck-${w.id}`, anker: `wandstueck-${w.id}`, bild: wb, x: a.x, y: a.y, h: a.h, schatten: false,
@@ -177,10 +192,10 @@ export function aufbauenTrophaeenzimmer(k: RaumKontext, v: Variante): Szene {
   });
   flaechen.push({ id: 'tuer', punkte: flaeche(v, 'tuer'), hotspot: { text: 'Tür – zurück ins Kontor', aktion: zumRaum('kontor'), zeiger: 'gehen' } });
 
-  const ausgestellt = z.pokalschrank.stuecke.length + z.vitrine.stuecke.length + (z.ehrenplatz ? 1 : 0);
+  const ausgestellt = z.pokalschrank.stuecke.length + z.vitrine.stuecke.length + z.ehrenplaetze.filter((x) => x !== null).length;
   const titel = ausgestellt > 0 ? `Trophäenzimmer · ${anzahl(ausgestellt, 'Stück', 'Stücke')} ausgestellt` : 'Trophäenzimmer';
   const gruss = ausgestellt > 0 || z.truhe.length > 0
-    ? 'Klicke auf Pokalschrank, Vitrine, Truhe oder einen Rahmen.'
+    ? 'Ziehe Stücke an ihren Platz oder klicke auf die Truhe.'
     : 'Noch leer. Was du im Spiel gewinnst und findest, kommt hierher.';
   return { ...grundSzene('trophaeenzimmer', v, s, titel, gruss), objekte, flaechen, schilder: [] };
 }
@@ -190,7 +205,7 @@ export const TROPHAEENZIMMER_RAUM: RaumDef = {
   name: 'Trophäenzimmer',
   zurueck: () => 'kontor',
   leistenEintrag: 'kontor',
-  varianten: TROPHAEENZIMMER_VARIANTEN,
+  varianten: TROPHAEENZIMMER_STUFEN.map((_, i) => zimmerVariante(i + 1, ABSCHNITTE)),
   variante: (k) => trophaeenzimmerVariante(k.stand),
   aufbauen: aufbauenTrophaeenzimmer,
 };

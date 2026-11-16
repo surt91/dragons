@@ -1,29 +1,33 @@
 <!--
-  StueckBild: ein ausstellbares Stück des Trophäenzimmers (Trophäe oder Fundstück) in Fenstern – das gemalte Bild bzw.
-  der gezeichnete Platzhalter (raeume/trophaeen.ts, `stueckAnsicht`), eingepasst in `breite` × `hoehe` und unten
-  ausgerichtet. Ein Platzhalter trägt den Haken `data-platzhalter`.
+  StueckBild: ein ausstellbares Stück des Trophäenzimmers (Trophäe oder Fundstück) außerhalb der Bühnenszene (Fenster,
+  Leiste der Truhe, Ziehdarstellung) – das gemalte Bild bzw. der gezeichnete Platzhalter (raeume/trophaeen.ts,
+  `stueckAnsicht`) in seiner Darstellungsgröße `stueckMass` mal `massstab` (1 = so groß wie im Raum). So bleiben die
+  Größenverhältnisse überall gleich. Ein Platzhalter trägt den Haken `data-platzhalter`.
 -->
 <script lang="ts">
   import type { Besitzstueck } from '@drachen/kern';
   import Requisite from '../../buehne/Requisite.svelte';
   import { bildUrl } from '../../raeume/bildquellen.ts';
-  import { stueckAnsicht } from '../../raeume/trophaeen.ts';
+  import { stueckAnsicht, stueckMass } from '../../raeume/trophaeen.ts';
 
   interface Props {
     stueck: Besitzstueck;
-    breite: number;
-    hoehe: number;
+    /** Anteil der Darstellungsgröße im Raum (1 = gleich groß). */
+    massstab: number;
   }
 
-  let { stueck, breite, hoehe }: Props = $props();
+  let { stueck, massstab }: Props = $props();
   const ansicht = $derived(stueckAnsicht(stueck));
+  const mass = $derived(stueckMass(stueck));
+  const breite = $derived(mass.b * massstab);
+  const hoehe = $derived(mass.h * massstab);
 </script>
 
 <span class="stueck-bild" style:width="{breite}px" style:height="{hoehe}px" data-platzhalter={ansicht.platzhalter ? '' : undefined} aria-hidden="true">
   {#if ansicht.art === 'bild'}
     <img src={bildUrl(ansicht.bild)} alt="" draggable="false" />
   {:else}
-    <Requisite requisit={ansicht.requisit} b={breite * 0.8} h={hoehe * 0.9} />
+    <Requisite requisit={ansicht.requisit} b={breite} h={hoehe} />
   {/if}
 </span>
 
@@ -38,9 +42,9 @@
   .stueck-bild[data-platzhalter] {
     border-bottom: 2px dashed var(--tinte-leise);
   }
-  img {
-    max-width: 100%;
-    max-height: 100%;
+  .stueck-bild img {
+    width: 100%;
+    height: 100%;
     object-fit: contain;
     filter: var(--schatten-etikett);
   }

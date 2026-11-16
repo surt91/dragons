@@ -576,11 +576,11 @@
       0.4884
     ],
     "quelle": "werkzeuge/raeume/figuren_freistellen.py: figuren/schiessmeister-konrad neu-schiessmeister-konrad-s3",
-    "schatten": "figuren/schiessmeister-konrad-schatten",
     "schattenVersatz": [
       -6,
       -4
-    ]
+    ],
+    "schatten": "figuren/schiessmeister-konrad-schatten"
   },
   "figuren/schiessmeister-konrad-schatten": {
     "datei": "figuren/schiessmeister-konrad-schatten.webp",
@@ -1925,11 +1925,11 @@
       0.4471
     ],
     "quelle": "werkzeuge/raeume/insitu.py: kontor-abenteuerbuch s5",
-    "schatten": "kontor/abenteuerbuch-schatten",
     "schattenVersatz": [
       -10,
       -8
-    ]
+    ],
+    "schatten": "kontor/abenteuerbuch-schatten"
   },
   "kontor/abenteuerbuch-schatten": {
     "datei": "kontor/abenteuerbuch-schatten.webp",
@@ -2240,11 +2240,11 @@
       0.5091
     ],
     "quelle": "werkzeuge/raeume/insitu.py: kontor-trophaee-championpokal s3",
-    "schatten": "kontor/trophaee-championpokal-schatten",
     "schattenVersatz": [
       -11,
       -3
-    ]
+    ],
+    "schatten": "kontor/trophaee-championpokal-schatten"
   },
   "kontor/trophaee-championpokal-schatten": {
     "datei": "kontor/trophaee-championpokal-schatten.webp",
@@ -2600,11 +2600,11 @@
       0.5362
     ],
     "quelle": "werkzeuge/raeume/insitu.py: kontor-trophaee-zielschiessen-gold s5",
-    "schatten": "kontor/trophaee-zielschiessen-gold-schatten",
     "schattenVersatz": [
       -10,
       -4
-    ]
+    ],
+    "schatten": "kontor/trophaee-zielschiessen-gold-schatten"
   },
   "kontor/trophaee-zielschiessen-gold-schatten": {
     "datei": "kontor/trophaee-zielschiessen-gold-schatten.webp",
@@ -2630,11 +2630,11 @@
       0.4682
     ],
     "quelle": "werkzeuge/raeume/insitu.py: kontor-trophaee-zielschiessen-messing s5",
-    "schatten": "kontor/trophaee-zielschiessen-messing-schatten",
     "schattenVersatz": [
       -11,
       -6
-    ]
+    ],
+    "schatten": "kontor/trophaee-zielschiessen-messing-schatten"
   },
   "kontor/trophaee-zielschiessen-messing-schatten": {
     "datei": "kontor/trophaee-zielschiessen-messing-schatten.webp",
@@ -2660,11 +2660,11 @@
       0.5084
     ],
     "quelle": "werkzeuge/raeume/insitu.py: kontor-trophaee-zielschiessen-zinn s3",
-    "schatten": "kontor/trophaee-zielschiessen-zinn-schatten",
     "schattenVersatz": [
       -11,
       -7
-    ]
+    ],
+    "schatten": "kontor/trophaee-zielschiessen-zinn-schatten"
   },
   "kontor/trophaee-zielschiessen-zinn-schatten": {
     "datei": "kontor/trophaee-zielschiessen-zinn-schatten.webp",
@@ -3716,11 +3716,11 @@
       0.4983
     ],
     "quelle": "werkzeuge/raeume/insitu.py: stadt-aushang-zielschiessen s6",
-    "schatten": "stadt/aushang-zielschiessen-schatten",
     "schattenVersatz": [
       -14,
       -11
-    ]
+    ],
+    "schatten": "stadt/aushang-zielschiessen-schatten"
   },
   "stadt/aushang-zielschiessen-schatten": {
     "datei": "stadt/aushang-zielschiessen-schatten.webp",
@@ -4412,6 +4412,48 @@
     "hoehe": 900,
     "quelle": "werkzeuge/raeume: papier/trainingsplatz-v2-s7"
   },
+  "trophaeenzimmer/ehrenhalle-1": {
+    "datei": "platzhalter/trophaeenzimmer/ehrenhalle-1.svg",
+    "art": "hintergrund",
+    "breite": 1000,
+    "hoehe": 900,
+    "platzhalter": true
+  },
+  "trophaeenzimmer/ehrenhalle-2": {
+    "datei": "platzhalter/trophaeenzimmer/ehrenhalle-2.svg",
+    "art": "hintergrund",
+    "breite": 1000,
+    "hoehe": 900,
+    "platzhalter": true
+  },
+  "trophaeenzimmer/ehrenhalle-3": {
+    "datei": "platzhalter/trophaeenzimmer/ehrenhalle-3.svg",
+    "art": "hintergrund",
+    "breite": 1000,
+    "hoehe": 900,
+    "platzhalter": true
+  },
+  "trophaeenzimmer/eingang-1": {
+    "datei": "platzhalter/trophaeenzimmer/eingang-1.svg",
+    "art": "hintergrund",
+    "breite": 1000,
+    "hoehe": 900,
+    "platzhalter": true
+  },
+  "trophaeenzimmer/eingang-2": {
+    "datei": "platzhalter/trophaeenzimmer/eingang-2.svg",
+    "art": "hintergrund",
+    "breite": 1000,
+    "hoehe": 900,
+    "platzhalter": true
+  },
+  "trophaeenzimmer/eingang-3": {
+    "datei": "platzhalter/trophaeenzimmer/eingang-3.svg",
+    "art": "hintergrund",
+    "breite": 1000,
+    "hoehe": 900,
+    "platzhalter": true
+  },
   "trophaeenzimmer/erinnerung-brief": {
     "datei": "trophaeenzimmer/erinnerung-brief.webp",
     "art": "hintergrund",
@@ -4440,6 +4482,27 @@
     "hoehe": 356,
     "quelle": "werkzeuge/raeume: papier/erinnerung-zuchterfolg-v4-s3"
   },
+  "trophaeenzimmer/erinnerungen-1": {
+    "datei": "platzhalter/trophaeenzimmer/erinnerungen-1.svg",
+    "art": "hintergrund",
+    "breite": 1000,
+    "hoehe": 900,
+    "platzhalter": true
+  },
+  "trophaeenzimmer/erinnerungen-2": {
+    "datei": "platzhalter/trophaeenzimmer/erinnerungen-2.svg",
+    "art": "hintergrund",
+    "breite": 1000,
+    "hoehe": 900,
+    "platzhalter": true
+  },
+  "trophaeenzimmer/erinnerungen-3": {
+    "datei": "platzhalter/trophaeenzimmer/erinnerungen-3.svg",
+    "art": "hintergrund",
+    "breite": 1000,
+    "hoehe": 900,
+    "platzhalter": true
+  },
   "trophaeenzimmer/fundstueck-holzdrache": {
     "datei": "trophaeenzimmer/fundstueck-holzdrache.webp",
     "art": "sprite",
@@ -4458,11 +4521,11 @@
       0.5399
     ],
     "quelle": "werkzeuge/raeume/insitu.py: tz-fundstueck-holzdrache s6",
-    "schatten": "trophaeenzimmer/fundstueck-holzdrache-schatten",
     "schattenVersatz": [
       -7,
       -5
-    ]
+    ],
+    "schatten": "trophaeenzimmer/fundstueck-holzdrache-schatten"
   },
   "trophaeenzimmer/fundstueck-holzdrache-schatten": {
     "datei": "trophaeenzimmer/fundstueck-holzdrache-schatten.webp",
@@ -4488,11 +4551,11 @@
       0.4984
     ],
     "quelle": "werkzeuge/raeume/insitu.py: tz-fundstueck-kompass s3",
-    "schatten": "trophaeenzimmer/fundstueck-kompass-schatten",
     "schattenVersatz": [
       -8,
       -7
-    ]
+    ],
+    "schatten": "trophaeenzimmer/fundstueck-kompass-schatten"
   },
   "trophaeenzimmer/fundstueck-kompass-schatten": {
     "datei": "trophaeenzimmer/fundstueck-kompass-schatten.webp",
@@ -4518,11 +4581,11 @@
       0.6272
     ],
     "quelle": "werkzeuge/raeume/insitu.py: tz-fundstueck-nebelkrone s6",
-    "schatten": "trophaeenzimmer/fundstueck-nebelkrone-schatten",
     "schattenVersatz": [
       -9,
       -3
-    ]
+    ],
+    "schatten": "trophaeenzimmer/fundstueck-nebelkrone-schatten"
   },
   "trophaeenzimmer/fundstueck-nebelkrone-schatten": {
     "datei": "trophaeenzimmer/fundstueck-nebelkrone-schatten.webp",
@@ -4548,11 +4611,11 @@
       0.5371
     ],
     "quelle": "werkzeuge/raeume/insitu.py: tz-fundstueck-reiterhelm s4",
-    "schatten": "trophaeenzimmer/fundstueck-reiterhelm-schatten",
     "schattenVersatz": [
       -8,
       -7
-    ]
+    ],
+    "schatten": "trophaeenzimmer/fundstueck-reiterhelm-schatten"
   },
   "trophaeenzimmer/fundstueck-reiterhelm-schatten": {
     "datei": "trophaeenzimmer/fundstueck-reiterhelm-schatten.webp",
@@ -4578,11 +4641,11 @@
       0.7117
     ],
     "quelle": "werkzeuge/raeume/insitu.py: tz-fundstueck-wilddrachenhorn s3",
-    "schatten": "trophaeenzimmer/fundstueck-wilddrachenhorn-schatten",
     "schattenVersatz": [
       -9,
       -6
-    ]
+    ],
+    "schatten": "trophaeenzimmer/fundstueck-wilddrachenhorn-schatten"
   },
   "trophaeenzimmer/fundstueck-wilddrachenhorn-schatten": {
     "datei": "trophaeenzimmer/fundstueck-wilddrachenhorn-schatten.webp",
@@ -4590,26 +4653,26 @@
     "breite": 575,
     "hoehe": 373
   },
-  "trophaeenzimmer/trophaeenzimmer-1": {
-    "datei": "trophaeenzimmer/trophaeenzimmer-1.webp",
+  "trophaeenzimmer/vitrine-1": {
+    "datei": "platzhalter/trophaeenzimmer/vitrine-1.svg",
     "art": "hintergrund",
-    "breite": 2600,
+    "breite": 800,
     "hoehe": 900,
-    "quelle": "werkzeuge/raeume/trophaeenzimmer.py: papier/trophaeenzimmer-1-s3"
+    "platzhalter": true
   },
-  "trophaeenzimmer/trophaeenzimmer-2": {
-    "datei": "trophaeenzimmer/trophaeenzimmer-2.webp",
+  "trophaeenzimmer/vitrine-2": {
+    "datei": "platzhalter/trophaeenzimmer/vitrine-2.svg",
     "art": "hintergrund",
-    "breite": 2600,
+    "breite": 800,
     "hoehe": 900,
-    "quelle": "werkzeuge/raeume/trophaeenzimmer.py: papier/trophaeenzimmer-ausbau-2-s4 auf papier/trophaeenzimmer-1-s3"
+    "platzhalter": true
   },
-  "trophaeenzimmer/trophaeenzimmer-3": {
-    "datei": "trophaeenzimmer/trophaeenzimmer-3.webp",
+  "trophaeenzimmer/vitrine-3": {
+    "datei": "platzhalter/trophaeenzimmer/vitrine-3.svg",
     "art": "hintergrund",
-    "breite": 2600,
+    "breite": 800,
     "hoehe": 900,
-    "quelle": "werkzeuge/raeume/trophaeenzimmer.py: papier/trophaeenzimmer-ausbau-3-s5 auf papier/trophaeenzimmer-1-s3"
+    "platzhalter": true
   },
   "trophaeenzimmer/wandstueck-meisterurkunde": {
     "datei": "trophaeenzimmer/wandstueck-meisterurkunde.webp",
@@ -4629,11 +4692,11 @@
       0.5617
     ],
     "quelle": "werkzeuge/raeume/insitu.py: tz-wandstueck-meisterurkunde s4",
-    "schatten": "trophaeenzimmer/wandstueck-meisterurkunde-schatten",
     "schattenVersatz": [
       -11,
       -6
-    ]
+    ],
+    "schatten": "trophaeenzimmer/wandstueck-meisterurkunde-schatten"
   },
   "trophaeenzimmer/wandstueck-meisterurkunde-schatten": {
     "datei": "trophaeenzimmer/wandstueck-meisterurkunde-schatten.webp",

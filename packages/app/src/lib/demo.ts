@@ -25,11 +25,13 @@
  * - `trainingsplatz`: der Stand `ausgebaut` mit Trainingsplatz (ADR 0022): Präsentationsring Stufe 1, Großer
  *   Flugparcours (Stufe 2), Schießstand nicht gebaut; Flugjockey Wendel hat einem Drachen eine Meistertechnik gelehrt
  *   (gelernt) und lehrt gerade einem zweiten die nächste (laufender Lehrauftrag)
- * - `trophaeenzimmer`: der Stand `ausgebaut` (Kontor Stufe 2) mit eingerichtetem Trophäenzimmer (ADR 0023): Trophäen
- *   aller Größen (dazu ein Meistertitel und ein Stück der Königlichen Liga als nachgetragene Ergebnisse), selbst
- *   eingeräumt, eine Trophäe in der Truhe, eine auf dem Ehrenplatz; das einzige Fundstück des Katalogs (Horn eines
- *   uralten Wilddrachen) liegt in der Truhe; an der Wand ein Bildnis, eine erste Schleife und die gewidmete Gedenktafel
- *   eines verstorbenen Drachen (der Abschied ist nachgetragen), die übrigen Rahmen leer
+ * - `trophaeenzimmer`: der Stand `ausgebaut` (Kontor Stufe 2) mit eingerichtetem Trophäenzimmer (ADR 0023, 0025):
+ *   Trophäen beider Größen (dazu ein Meistertitel und zwei Stücke der Königlichen Liga als nachgetragene Ergebnisse),
+ *   selbst eingeräumt: ein großes Stück auf Ehrenplatz 1, eines im obersten Fach, Ehrenplatz 2 frei, ein großes und ein
+ *   kleines Stück in der Truhe; alle besonderen Fundstücke des Katalogs (alle vier Seltenheiten, gefunden von Drachen
+ *   des Gestüts; nachgetragen), der Kompass in der Vitrine, die übrigen in der Truhe; an der Wand ein Bildnis, eine erste
+ *   Schleife und die gewidmete Gedenktafel eines verstorbenen Drachen (der Abschied ist nachgetragen), die übrigen
+ *   Rahmenplätze frei, weitere Erinnerungen im Schubladenschrank
  * - `abenteuer`: der Stand `ausgebaut` mit Schatzsuchen (ADR 0024), alles über Ausflüge und Käufe gespielt, nur die
  *   Gerüchte sind nachgetragen: Die Köhlerin ist abgeschlossen (Holzdrache in der Truhe des Trophäenzimmers), der Helm
  *   des Drachenreiters mitten im Verlauf (Burgkeller erlebt, Plan der Burg gefunden, dazu das Gerücht vom Burggraben –
@@ -48,7 +50,7 @@ import {
   freieZuchtbuchPlaetze, gibEiAb, kaufeDrache, kaufeGeraet, istZuchtreif, kinderstubeInfo, lebensphase, markiereGelesen, naechsteWoche,
   neuesSpiel, pflegeBrut, pruefeAusbrueten, pruefeEintragung, pruefeKauf, pruefeStart, pruefeVerpaarung, setzeSchwerpunkt, stallDrachen,
   standardArtVon, stellePersonalEin, type AusflugszielId, type GeruechtId, type ProbenAusfuehrung, ausflugsProbe, beginneAusflug, besondereTage,
-  kaufeGegenstand, pruefeAusflug, schatzkarte, waehleImAusflug, LEHRAUFTRAG, ausstellbareStuecke, erinnerungen, haengeAuf, legeInsLager, nimmFundstueckAuf, stelleAuf, widmeGedenktafel, TECHNIKEN, beginneLehrauftrag, lehrauftraege, pruefeLehrauftrag, veranstaltungFuer, trageInZuchtbuchEin, verpaareDrachen, vermittleDrache, werteStartAus, zuchtbuch, zuwendungsplan,
+  kaufeGegenstand, pruefeAusflug, schatzkarte, waehleImAusflug, LEHRAUFTRAG, ausstellbareStuecke, BESONDERE_FUNDSTUECKE, erinnerungen, type FundstueckId, haengeAuf, legeInsLager, nimmFundstueckAuf, stelleAuf, widmeGedenktafel, TECHNIKEN, beginneLehrauftrag, lehrauftraege, pruefeLehrauftrag, veranstaltungFuer, trageInZuchtbuchEin, verpaareDrachen, vermittleDrache, werteStartAus, zuchtbuch, zuwendungsplan,
 } from '@drachen/kern';
 
 const DEMO_NAMEN = [
@@ -505,7 +507,7 @@ function trophaeenzimmerDemo(): Demo {
   for (const st of s.wettbewerb.offeneStarts) s = versuche(s, (x) => werteStartAus(x, st.id, 'coach').stand);
   const [erster, zweiter, dritter] = eigeneDrachen(s).map((d) => d.id);
   if (!erster || !zweiter) return { stand: s, bericht };
-  // große Stücke: ein Meistertitel (Regionalliga) und eine Rosette der Königlichen Liga
+  // große Stücke: ein Meistertitel (Regionalliga) und zwei Stücke der Königlichen Liga
   s = {
     ...s,
     wettbewerb: {
@@ -515,16 +517,22 @@ function trophaeenzimmerDemo(): Demo {
         nachgetragen(s, 1, erster, { liga: 'regional', disziplin: 'schau', platz: 1, meisterschaft: true, woche: 9 }),
         nachgetragen(s, 2, zweiter, { liga: 'koeniglich', disziplin: 'rennen', platz: 2, meisterschaft: false, woche: 11 }),
         nachgetragen(s, 3, zweiter, { liga: 'regional', disziplin: 'rennen', platz: 1, meisterschaft: false, woche: 12 }),
+        nachgetragen(s, 4, erster, { liga: 'koeniglich', disziplin: 'schau', platz: 3, meisterschaft: false, woche: 13 }),
       ],
     },
   };
-  // der einzige Eintrag im Katalog der besonderen Fundstücke, gefunden von einem Drachen des Gestüts
-  s = nimmFundstueckAuf(s, 'wilddrachenhorn', erster).stand;
-  // selbst einräumen: eine Trophäe in die Truhe, eine auf den Ehrenplatz
-  const stuecke = ausstellbareStuecke(s).filter((x) => x.art === 'trophaee' && x.ort?.ort === 'pokalschrank' && !x.nurOben);
-  const [inDieTruhe, aufDenEhrenplatz] = stuecke.slice(-2);
-  if (inDieTruhe) s = versuche(s, (x) => legeInsLager(x, inDieTruhe.stueck));
-  if (aufDenEhrenplatz) s = versuche(s, (x) => stelleAuf(x, aufDenEhrenplatz.stueck, { ort: 'ehrenplatz' }));
+  // alle besonderen Fundstücke des Katalogs (die Schätze der Schatzsuchen und das Horn), gefunden von Drachen des Gestüts
+  (Object.keys(BESONDERE_FUNDSTUECKE) as FundstueckId[]).forEach((id, i) => {
+    s = nimmFundstueckAuf(s, id, i % 2 === 0 ? erster : zweiter).stand;
+  });
+  // von selbst stehen große Stücke auf beiden Ehrenplätzen und oben im Schrank; selbst eingeräumt: ein kleines Stück
+  // und das große vom zweiten Ehrenplatz in die Truhe (der zweite Ehrenplatz ist frei)
+  const klein = ausstellbareStuecke(s).filter((x) => x.art === 'trophaee' && x.ort?.ort === 'pokalschrank' && !x.nurOben).at(-1);
+  if (klein) s = versuche(s, (x) => legeInsLager(x, klein.stueck));
+  const zweitesPodest = ausstellbareStuecke(s).find((x) => x.ort?.ort === 'ehrenplatz' && x.ort.platz === 1);
+  if (zweitesPodest) s = versuche(s, (x) => legeInsLager(x, zweitesPodest.stueck));
+  // in der Vitrine der Kompass; die übrigen Fundstücke liegen in der Truhe
+  s = versuche(s, (x) => stelleAuf(x, { art: 'fundstueck', id: 'kompass' }, { ort: 'vitrine', lage: { spalte: 0, zeile: 0 } }));
   // ein verstorbener Drache (Abschied nachgetragen): Sein Bildnis hängt als Gedenktafel
   const abschied = dritter ?? zweiter;
   const d = s.drachen[abschied]!;
@@ -534,7 +542,7 @@ function trophaeenzimmerDemo(): Demo {
     ahnengalerie: [...s.ahnengalerie, { drachenId: abschied, name: d.name, geschluepft: d.geschluepft, verabschiedet: s.woche - 1, titel: [], siege: 0, rahmen: 'holz' }],
   };
   s = versuche(s, (x) => widmeGedenktafel(x, abschied));
-  // an der Wand: Bildnis, erste Schleife, Gedenktafel; die übrigen Rahmen bleiben leer
+  // an der Wand: Bildnis, erste Schleife, Gedenktafel; die übrigen Rahmenplätze bleiben frei
   const liste = erinnerungen(s);
   const bildnis = liste.find((e) => e.art === 'bildnis' && !e.gedenktafel && e.drachenId === erster);
   const schleife = liste.find((e) => e.art === 'schleife');

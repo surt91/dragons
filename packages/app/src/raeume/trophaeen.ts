@@ -5,6 +5,7 @@
  */
 import type { AusstellstueckInfo, Besitzstueck, ErinnerungsArt, Liga, Seltenheit, Trophaee, TrophaeenArt } from '@drachen/kern';
 import { bild, gibtBild } from './bilder.ts';
+import { OBERFACH, RAND, ZELLE } from './daten/trophaeenzimmer.ts';
 import type { BildId, Requisit } from './typen.ts';
 
 /** Gezeichnete Form je Trophäenart, falls ein Bild fehlt (der Championpokal hat keine eigene und nimmt die des Meisterpokals). */
@@ -48,10 +49,9 @@ export function trophaeenBild(t: Trophaee): BildId | null {
 /**
  * Vergrößerung, in der die Trophäen und die Plakette gezeichnet sind: Bildpixel je Bühnenpixel im Kontor. Die Bilder
  * stehen so groß im Schrank, wie sie dort gezeichnet wurden (kein einheitlicher Anker-Maßstab für Teller, Kelch und
- * Urkunde). Im Trophäenzimmer stehen sie näher und größer (`TROPHAEEN_ZOOM_ZIMMER`).
+ * Urkunde). Im Trophäenzimmer gilt `stueckMass`.
  */
 export const TROPHAEEN_ZOOM = 3;
-export const TROPHAEEN_ZOOM_ZIMMER = 2.2;
 export const PLAKETTE_ZOOM = 4;
 /** Schreibfläche der gemalten Plakette (Bildanteile). */
 export const PLAKETTE_FLAECHE = [0.2, 0.15, 0.8, 0.6] as const;
@@ -108,7 +108,43 @@ export function erinnerungBild(art: ErinnerungsArt): BildId | null {
   return b !== null && gibtBild(b) ? b : null;
 }
 
-/** Höhe eines gemalten Stücks auf der Bühne bei dieser Vergrößerung. */
-export function stueckHoehe(b: BildId, zoom: number): number {
-  return bild(b).hoehe / zoom;
+/**
+ * Die Darstellungsgröße eines Stücks in Bühnenpixeln (Breite, Höhe) – die eine Angabe, die Pokalschrank, Vitrine,
+ * Ehrenplatz und Ziehdarstellung verwenden (die Leiste der Truhe zeigt sie in `LEISTE_MASSSTAB`). Die Größe gehört zum
+ * Stück, nicht zum Platz (Auftraggeber, 2026-11-17): Ein kleiner Pokal ist überall klein, auch im hohen obersten Fach und
+ * auf einem Ehrenplatz. Das Bild wird in den Kasten seiner Größe eingepasst: ein Platz im Pokalschrank (ein großer Pokal
+ * zwei Plätze breit und so hoch wie das oberste Fach), bei Fundstücken die Felder der Vitrine nach ihrer Seltenheit;
+ * jeweils ohne `RAND` ringsum.
+ */
+export function stueckMass(s: Besitzstueck): { readonly b: number; readonly h: number } {
+  const kasten = stueckKasten(s);
+  const a = stueckAnsicht(s);
+  switch (a.art) {
+    case 'bild': {
+      const e = bild(a.bild);
+      const h = Math.min(kasten.h, (kasten.b * e.hoehe) / e.breite);
+      return { b: (h * e.breite) / e.hoehe, h };
+    }
+    case 'requisit': return kasten;
+    default: return a satisfies never;
+  }
 }
+
+/** Kasten, in den ein Stück eingepasst wird (siehe `stueckMass`). */
+function stueckKasten(s: Besitzstueck): { b: number; h: number } {
+  switch (s.art) {
+    case 'trophaee': {
+      const z = ZELLE.pokalschrank;
+      const hoch = s.nurOben ? OBERFACH.pokalschrank : 1;
+      return { b: s.groesse.breite * z.b - 2 * RAND, h: hoch * z.h - 2 * RAND };
+    }
+    case 'fundstueck': {
+      const z = ZELLE.vitrine;
+      return { b: s.groesse.breite * z.b - 2 * RAND, h: s.groesse.hoehe * z.h - 2 * RAND };
+    }
+    default: return s satisfies never;
+  }
+}
+
+/** Maßstab der Stücke in der Leiste der Truhe (ein Bruchteil von `stueckMass`; die Verhältnisse bleiben). */
+export const LEISTE_MASSSTAB = 0.6;

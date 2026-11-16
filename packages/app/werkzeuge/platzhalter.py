@@ -225,12 +225,102 @@ def stadt() -> str:
     return svg("\n".join(teile), "Stadt · Markt")
 
 
+# ------------------------------------------------------------------ Trophäenzimmer
+
+
+def _tz_layout():
+    """layout.TROPHAEENZIMMER aus werkzeuge/raeume (eine Wahrheit für Raumdaten, Skizzen der Erzeugung und Platzhalter)."""
+    import sys  # noqa: PLC0415
+    sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "werkzeuge" / "raeume"))
+    import layout  # noqa: PLC0415
+    return layout
+
+
+moebel_ = moebel   # die Möbel eines Abschnitts heißen unten `moebel`
+
+# Tapete je Stufe (ADR 0025): Rot als Ausgangston, mit dem Ausbau tiefer und reicher; Gold wird mehr
+_TZ_TAPETE = {1: "#963e3a", 2: "#842c30", 3: "#741e2a"}
+_TZ_STUFE = {1: "Grundzimmer", 2: "mit Pilastern und Fries", 3: "mit Kassettendecke"}
+
+
+def trophaeenzimmer(abschnitt: str, stufe: int) -> str:
+    """Ein Abschnitt des Trophäenzimmers je Kontor-Stufe (ADR 0025), nach layout.TROPHAEENZIMMER: Wand, Täfelung,
+    Dielen, die Möbel des Abschnitts leer und beschriftet, die neutralen Ränder an den Abschnittsgrenzen gestrichelt.
+    Keine Plätze: keine Rahmen, Haken oder hellen Stellen (die App zeigt freie Plätze nur beim Zeigen)."""
+    L = _tz_layout()
+    TZ = L.TROPHAEENZIMMER
+    _, B, moebel = L.tz_abschnitt(abschnitt)
+    an = TZ["anschluss"]
+    d, t, b, rand = an["decke"], an["taefelung"], an["fussleiste"], an["rand"]
+    gold, nuss, dunkel, holz = "#c8a050", "#644028", "#4a2e1a", "#8e5c34"
+    teile = [f'<rect width="{B}" height="{t}" fill="{_TZ_TAPETE[stufe]}"/>',
+             f'<rect y="{t}" width="{B}" height="{b - t}" fill="{nuss}"/>',
+             f'<rect y="{b}" width="{B}" height="{900 - b}" fill="url(#dielen)"/>',
+             f'<rect width="{B}" height="{d}" fill="{dunkel}"/><rect y="{d}" width="{B}" height="10" fill="{gold}"/>',
+             f'<rect y="{t - 4}" width="{B}" height="12" fill="{gold}"/><rect y="{b - 6}" width="{B}" height="12" fill="{dunkel}"/>']
+    for x in range(rand, B - rand, 220):
+        teile.append(f'<rect x="{x + 20}" y="{t + 40}" width="180" height="{b - t - 80}" fill="none" stroke="{dunkel}" stroke-width="4"/>')
+    if stufe >= 2:
+        teile.append(f'<rect y="{d + 30}" width="{B}" height="6" fill="{gold}"/>')
+        for px in (rand + 10, B - rand - 30):
+            teile.append(f'<rect x="{px}" y="{d + 36}" width="20" height="{t - d - 40}" fill="{gold}" fill-opacity=".8"/>')
+    if stufe >= 3:
+        for x in range(rand, B - rand, 120):
+            teile.append(f'<rect x="{x + 10}" y="8" width="90" height="30" fill="none" stroke="{gold}" stroke-width="4"/>')
+    if "tuer" in moebel:
+        x0, y0, x1, y1 = moebel["tuer"]
+        teile.append(moebel_(x0, y0, x1 - x0, y1 - y0, "Tür ins Kontor", holz))
+    if "pokalschrank" in moebel:
+        x0, y0, x1, y1 = L.tz_raster("pokalschrank", stufe, abschnitt)
+        teile.append(f'<rect x="{x0 - 22}" y="{y0 - 50}" width="{x1 - x0 + 44}" height="{b + 4 - y0 + 50}" fill="{holz}" stroke="#2a1606" stroke-width="3"/>'
+                     f'<rect x="{x0}" y="{y0}" width="{x1 - x0}" height="{y1 - y0}" fill="{dunkel}"/>')
+        y = y0
+        for h in L.tz_zeilen("pokalschrank", TZ["stufen"][stufe]["pokalschrank"][1]):
+            y += h
+            teile.append(f'<rect x="{x0}" y="{y - 8}" width="{x1 - x0}" height="14" fill="{holz}"/>')
+        teile.append(beschriftung((x0 + x1) / 2, y0 - 26, "Pokalschrank (oberstes Fach hoch)"))
+    if "vitrine" in moebel:
+        x0, y0, x1, y1 = L.tz_raster("vitrine", stufe, abschnitt)
+        teile.append(f'<rect x="{x0 - 20}" y="{y0 - 40}" width="{x1 - x0 + 40}" height="{y1 - y0 + 80}" fill="{holz}" stroke="#2a1606" stroke-width="3"/>'
+                     f'<rect x="{x0}" y="{y0}" width="{x1 - x0}" height="{y1 - y0}" fill="#34406e"/>'
+                     f'<path d="M{x0 - 14} {y1 + 40}v{b + 20 - y1 - 40}M{x1 + 14} {y1 + 40}v{b + 20 - y1 - 40}" stroke="{dunkel}" stroke-width="16"/>'
+                     + beschriftung((x0 + x1) / 2, y0 - 20, "Vitrine (Samt)"))
+    if "podeste" in moebel:
+        mitten, boden = moebel["podeste"]
+        pb, ph = TZ["podest"]
+        for i, mx in enumerate(mitten[stufe - 1]):
+            teile.append(f'<rect x="{mx - pb / 2}" y="{boden - ph}" width="{pb}" height="20" fill="{dunkel}"/>'
+                         f'<rect x="{mx - pb / 2 + 14}" y="{boden - ph + 20}" width="{pb - 28}" height="{ph - 44}" fill="{holz}" stroke="#2a1606" stroke-width="3"/>'
+                         f'<rect x="{mx - pb / 2}" y="{boden - 24}" width="{pb}" height="24" fill="{dunkel}"/>'
+                         + beschriftung(mx, boden - ph / 2, f"Podest {i + 1}"))
+    if "schubladenschrank" in moebel:
+        x0, y0, x1, y1 = moebel["schubladenschrank"]
+        teile.append(moebel_(x0, y0, x1 - x0, y1 - y0, "Schubladenschrank", "#5a3820"))
+    if "truhe" in moebel:
+        x0, y0, x1, y1 = moebel["truhe"]
+        teile.append(f'<path d="M{x0} {y0 + 50}h{x1 - x0}v{y1 - y0 - 50}h{x0 - x1}Z" fill="{holz}" stroke="#2a1606" stroke-width="4"/>'
+                     f'<path d="M{x0 - 4} {y0 + 50}c0-64 {x1 - x0 + 8}-64 {x1 - x0 + 8} 0Z" fill="#9a6a3a" stroke="#2a1606" stroke-width="4"/>'
+                     + beschriftung((x0 + x1) / 2, y1 - 30, "Truhe (an der Wand)"))
+    if "erinnerungswand" in moebel:
+        mx, unten = moebel["erinnerungswand"]
+        oben = unten - TZ["rahmen"]["reihe_h"] - TZ["rahmen"]["h"]
+        teile.append(beschriftung(mx, (oben + unten) / 2, "Erinnerungswand (leer – keine Rahmen gemalt)"))
+    for x in (0, B - rand):                                                    # neutrale Ränder an den Grenzen
+        teile.append(f'<rect x="{x}" y="0" width="{rand}" height="900" fill="#fff1c8" fill-opacity=".08" '
+                     'stroke="#fff1c8" stroke-opacity=".5" stroke-width="2" stroke-dasharray="6 8"/>')
+    return svg("\n".join(teile), f"Trophäenzimmer · {abschnitt} · Stufe {stufe} ({_TZ_STUFE[stufe]})", B, 900)
+
+
+TZ_ABSCHNITTE = ("eingang", "ehrenhalle", "vitrine", "erinnerungen")
+
+
 def main() -> None:
     ZIEL.mkdir(parents=True, exist_ok=True)
     dateien = {
         "bruthaus/bruthaus-1.svg": bruthaus(1), "bruthaus/bruthaus-2.svg": bruthaus(2), "bruthaus/bruthaus-3.svg": bruthaus(3),
         "kontor/kontor-1.svg": kontor(1), "kontor/kontor-2.svg": kontor(2), "kontor/kontor-3.svg": kontor(3),
         "stadt/stadt.svg": stadt(),
+        **{f"trophaeenzimmer/{a}-{st}.svg": trophaeenzimmer(a, st) for a in TZ_ABSCHNITTE for st in (1, 2, 3)},
     }
     for name, text in dateien.items():
         pfad = ZIEL / name

@@ -1,10 +1,16 @@
 <!--
   Drachenhändlerin (Stadt): Angebot mit Aussehen, grober Art, Alter und Zertifikaten (kaufen braucht eine freie Box),
-  Verkauf eigener Drachen mit Preis.
+  Verkauf eigener Drachen mit Preis, Ausrüstung für Ausflüge (ADR 0024: Laterne, Seil, Spaten, Proviant; Angebot,
+  Preis und Sperrgrund aus dem Kern, `gegenstandsAngebot`), was das Gestüt schon hat, ist als im Besitz markiert.
 -->
 <script lang="ts">
-  import { MARKT, angebotsInfo, belegteBoxen, kapazitaet, kaufeDrache, pruefeKauf, stallDrachen, verkaufeDrache, verkaufspreis } from '@drachen/kern';
+  import {
+    MARKT, angebotsInfo, belegteBoxen, gegenstandsAngebot, kapazitaet, kaufeDrache, kaufeGegenstand, pruefeKauf, stallDrachen, verkaufeDrache,
+    verkaufspreis,
+  } from '@drachen/kern';
+  import { untrack } from 'svelte';
   import Fenster from './Fenster.svelte';
+  import { HAENDLER_REITER, type HaendlerReiter } from '../lib/fenster.ts';
   import Portraet from './Portraet.svelte';
   import ArtAngabe from '../lib/komponenten/ArtAngabe.svelte';
   import DrachenBild from '../lib/komponenten/DrachenBild.svelte';
@@ -16,13 +22,15 @@
   import { drachenAussehen, kurzname } from '../raeume/hilfen.ts';
   import { alterText, formatGold, geschlechtText, geschlechtZeichen, phaseName, zertifikatText } from '../lib/texte.ts';
 
-  let { schliessen }: { schliessen: () => void } = $props();
+  let { reiter: reiterStart, schliessen }: { reiter?: HaendlerReiter; schliessen: () => void } = $props();
   const s = $derived(spiel.stand);
   /** Angebote (seltene Arten zuerst, wie im Gehege) mit den Artanteilen des Tiers für Info und Abzeichen der seltenen Art. */
   const angebote = $derived(seltenZuerst(s.markt.angebot, (a) => a.drache.artanteile).map((a) => ({ ...angebotsInfo(s, a.id), artanteile: a.drache.artanteile })));
   const eigene = $derived(stallDrachen(s));
   const auffrischenIn = $derived(Math.max(1, MARKT.auffrischenAlleWochen - (s.woche - s.markt.aufgefrischt)));
-  let reiter = $state<'kaufen' | 'verkaufen'>('kaufen');
+  const ausruestung = $derived(gegenstandsAngebot(s));
+  const REITER_NAME = { kaufen: 'Kaufen', verkaufen: 'Verkaufen', ausruestung: 'Ausrüstung' } as const satisfies Record<HaendlerReiter, string>;
+  let reiter = $state<HaendlerReiter>(untrack(() => reiterStart ?? 'kaufen'));
   let verkaufFragen = $state<string | null>(null);
 </script>
 
@@ -30,8 +38,9 @@
   {#snippet portraet()}<Portraet bild="portraets/haendlerin" name="Rieke" rolle="Drachenhändlerin" farbe="#7a3a2a" />{/snippet}
   <p class="rede">„Wildfänge und Züchtertiere! Die Zertifikate<Info von="zertifikat" /> lügen nicht.“</p>
   <div class="reiter" role="tablist" aria-label="Handel">
-    <button type="button" role="tab" aria-selected={reiter === 'kaufen'} onclick={() => (reiter = 'kaufen')}>Kaufen</button>
-    <button type="button" role="tab" aria-selected={reiter === 'verkaufen'} onclick={() => (reiter = 'verkaufen')}>Verkaufen</button>
+    {#each HAENDLER_REITER as r (r)}
+      <button type="button" role="tab" aria-selected={reiter === r} onclick={() => (reiter = r)} data-reiter={r}>{REITER_NAME[r]}</button>
+    {/each}
   </div>
   {#if reiter === 'kaufen'}
     <p class="klein leise">Neues Angebot in {auffrischenIn} {auffrischenIn === 1 ? 'Woche' : 'Wochen'}.</p>
@@ -50,7 +59,21 @@
         </li>
       {/each}
     </ul>
-  {:else}
+  {:else if reiter === 'ausruestung'}
+    <p class="klein leise">Für Ausflüge, gehört dem Gestüt<Info von="ausruestung" />.</p>
+    <ul class="liste-schlicht" data-ausruestung-angebot>
+      {#each ausruestung as g (g.id)}
+        <li class="angebot ware" data-gegenstand={g.id} data-besessen={g.besessen ? '' : undefined}>
+          <span><strong>{g.name}</strong>{#if g.besessen} <span class="abzeichen moos">im Besitz</span>{/if}<br /><span class="klein">{g.beschreibung}</span></span>
+          <span class="preis">{#if g.preis !== null}<strong>{formatGold(g.preis)}</strong>{/if}
+            {#if !g.besessen}
+              <Aktionsknopf art="klein" grund={g.grund} onclick={() => spiel.tue((st) => kaufeGegenstand(st, g.id), `${g.name} gehört jetzt dem Gestüt.`)}><Piktogramm name="waage" /> Kaufen</Aktionsknopf>
+            {/if}
+          </span>
+        </li>
+      {/each}
+    </ul>
+  {:else if reiter === 'verkaufen'}
     <p class="klein leise">Verkaufte Drachen verlassen deine Linie.<Info von="verkaufen" /></p>
     <ul class="liste-schlicht">
       {#each eigene as d (d.id)}
@@ -71,6 +94,8 @@
         </li>
       {/each}
     </ul>
+  {:else}
+    {reiter satisfies never}
   {/if}
   {#snippet fuss()}<button class="knopf leise" type="button" onclick={schliessen}>Auf Wiedersehen</button>{/snippet}
 </Fenster>
@@ -90,6 +115,9 @@
   }
   .angebot :global(.drachenbild) {
     width: 7rem;
+  }
+  .angebot.ware {
+    grid-template-columns: 1fr auto;
   }
   .preis {
     display: grid;

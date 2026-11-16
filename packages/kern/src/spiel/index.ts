@@ -16,10 +16,14 @@ export {
 export {
   RENNLAUF, RENNSTRECKEN, RENN_WELT_HOEHE, SCHIESSSTAND, SCHIESSSTAND_BREITE, SCHIESSSTAND_HOEHE, SCHUSS_PUNKTE, BAHN_REGEL, KRUG_LADUNG,
   KRUG_BAUCH, FUEHRUNG, KEINE_HANDHABUNG, type Handhabung, type ZielForm, type BahnRegel, type RennstreckeDef,
+  PROBEN_KULISSEN, PROBE, KARTE_LESEN, KARTE_LESEN_GRUENDE, GELAENDE, LANDMARKEN, HIMMELSRICHTUNGEN, type ProbenKulisse,
+  type ProbenAufgabeDef, type ProbenDisziplin, type GelaendeId, type LandmarkeId, type Himmelsrichtung, type HinweisArt, type KartenDef,
 } from './daten/minispiele.ts';
 /** Minispiele, deren Ergebnis die Wertung ist (ADR 0021): die Logik von Rennen und Zielschießen ohne DOM. */
 export * as rennlauf from './minispiele/rennlauf.ts';
 export * as schiessstand from './minispiele/schiessstand.ts';
+/** „Karte lesen“, das Minispiel der Schatzsuchen: Karte, Hinweise, Zeiger, Grabung (ohne DOM). */
+export * as kartelesen from './minispiele/kartelesen.ts';
 export {
   P_SAUBER, SPIELSTAERKEN, auf01, pAusLeistung, leistungBeiP, wert, type Spielstaerke, type Leistungsbezug, type Leistungswerte,
 } from './minispiele/fuehrung.ts';
@@ -48,9 +52,16 @@ export {
   type TechnikAnwendung, type TechnikLernweg, type TechnikWirkungDef,
 } from './daten/zuwendung.ts';
 export {
-  AUSFLUGSZIELE, AUSFLUG_SZENEN, AUSFLUG, WESEN_ZUEGE, type AusflugszielId, type AusflugszielDef, type AusflugSzeneDef,
-  type AusflugWahlDef, type AusflugErgebnisDef, type WesenZug,
+  AUSFLUGSZIELE, ALLTAGSSZENEN, AUSFLUG, WESEN_ZUEGE, type AusflugszielId, type AusflugszielDef, type AusflugSzeneDef,
+  type AusflugWahlDef, type AusflugErgebnisDef, type AusflugProbeDef, type AusflugVoraussetzung, type WesenZug,
 } from './daten/ausfluege.ts';
+export {
+  GEGENSTAENDE, GEGENSTAND_IDS, GERUECHTE, GERUECHT_IDS, ABENTEUER_TEXTE, type GegenstandDef, type GegenstandHerkunft, type GeruechtDef,
+} from './daten/abenteuer.ts';
+export {
+  SCHATZSUCHEN, SCHATZSUCHE_IDS, SCHATZSUCHE_DER_SZENE, AUSFLUG_SZENEN, schatzsucheSzenen, quelleAlsVoraussetzung,
+  type SchatzsucheDef, type SchatzsucheId, type SchatzsucheSchritt, type HinweisQuelle,
+} from './daten/schatzsuchen.ts';
 export { BINDUNGSMOMENTE, BINDUNGSMOMENT_MOEGLICHKEIT, BINDUNGSMOMENT_ABSENDER, type MomentWesen } from './daten/bindungsmomente.ts';
 export { HALTE, HALT_TEXTE } from './daten/halte.ts';
 export {
@@ -89,9 +100,22 @@ export {
   type Trainingsplatz, type AnlagenInfo, type Uebungsziel, type Uebungslauf, type Uebungsergebnis, type LehrauftragInfo,
 } from './trainingsplatz.ts';
 export {
-  ausflugsziele, pruefeAusflug, beginneAusflug, laufenderAusflug, pruefeAusflugswahl, waehleImAusflug, karte, type KartenZustand,
-  type AusflugszielInfo, type AusflugSzene, type AusflugErgebnis,
+  ausflugsziele, pruefeAusflug, beginneAusflug, laufenderAusflug, pruefeAusflugswahl, waehleImAusflug, fehlendeGegenstaende,
+  type AusflugszielInfo, type AusflugSzene, type AusflugWahl, type AusflugErgebnis,
 } from './ausflug.ts';
+export {
+  voraussetzungErfuellt, alleErfuellt, szeneMoeglich, ketteErfuellt, VORAUSSETZUNG_ROLLE,
+} from './voraussetzungen.ts';
+export {
+  ausflugsProbe, probenSchwierigkeit, schatzkarte, sichereHinweise, quellenName,
+  type ProbenAusfuehrung, type ProbenEinschaetzung, type ProbeAufgabe, type DisziplinProbe, type KartenProbe, type ProbenErgebnis,
+} from './abenteuer-probe.ts';
+export {
+  abenteuerbuch, abenteuerbuchSeite, pruefeAbenteuerbuchSeite, liesAbenteuerbuchSeite, karte, schatzsucheAbgeschlossen,
+  type Abenteuerbuch, type AbenteuerbuchSeite, type AbenteuerbuchEintrag, type SzenenEintrag, type SchatzsucheEintrag, type SchrittEintrag,
+  type EintragZustand, type ErstesMal, type KartenZustand, type KartenOrt,
+} from './abenteuerbuch.ts';
+export { ausruestung, gegenstandsAngebot, pruefeGegenstandkauf, kaufeGegenstand, type GegenstandInfo } from './ausruestung.ts';
 export {
   bindungsmomentInfo, bindungsmomentSzene, hofbegleiter, reitGrund, istFlugfaehig, schreibeBindungsmomente, type BindungsmomentInfo,
 } from './bindungsmomente.ts';
@@ -147,7 +171,7 @@ export {
   type StandardEintrag, type Standardvergleich, type MerkmalVergleich, type Erbgang,
 } from './standard.ts';
 export {
-  basiswert, schauwert, schauIdealwert, korridor, korridorFuer, korridorEinfluesse, gegnerfeld, coachP, erwartungP, rennwert,
+  basiswert, schauwert, schauIdealwert, korridor, korridorFuer, korridorEinfluesse, gegnerfeld, coachP, erwartungP, rennwert, startFahrwerte, startZielwerte, verschiebung,
   rennGewichte, zielwert, zielwerteVon, zielGewichte, startbedingungen, leistungsbezug, imKorridor, schauErgebnis, type Basiswert, type KorridorEinfluss,
   type Minispielaufgabe,
 } from './wettbewerb-wertung.ts';

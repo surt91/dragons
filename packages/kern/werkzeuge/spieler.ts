@@ -20,6 +20,13 @@
  * Trainingsplatz (ADR 0022): Der Spieler baut die Anlage der Disziplin, in der die meisten seiner Drachen starten, erst
  * Stufe 1, mit einem Coach dieser Disziplin auch Stufe 2. Dann lässt er den Coach dem besten Starter ohne die
  * Meistertechnik einen Lehrauftrag geben. Übungsläufe spielt er nicht (sie ändern nichts am Stand).
+ *
+ * Abenteuer (design/systeme/abenteuer.md): Er liest das Abenteuerbuch. Fehlt für den nächsten Schritt einer bekannten
+ * Schatzsuche ein Gegenstand, kauft er ihn beim Händler, wenn die Reserve es erlaubt. Für einen Ausflug wählt er zuerst
+ * ein Ziel, an dem ein Schritt wartet (mit einem Drachen, der dorthin kann), und dafür geht der Ausflug einer Technik
+ * vor; sonst jedes zweite Mal ein Ziel, an dem es noch etwas zu entdecken gibt. In einem Schritt nimmt er die erste Wahl,
+ * sonst eine zufällige. Proben in einer Disziplin spielt er wie das Minispiel (p um sein Profil, eigener Zufallsstrom),
+ * „Karte lesen“ überlässt er dem Drachen.
  */
 import {
   type ArtId, type Aussehen, DISZIPLINEN, type Disziplin, type Drache, type Ei, type Festtag, type GeraetId, type Halt, type Liga, type Schwerpunkt,
@@ -35,6 +42,8 @@ import {
   startaussicht, stellePersonalEin, trageAusZuchtbuch, trageInZuchtbuchEin, uebeTechnik, vergleicheAussehen,
   verkaufeDrache, vermittleDrache, verpaareDrachen, verpaarungsvorschau, waehleImAusflug, weisePlanZu, weiter, werteStartAus,
   zuchtbuch, zuchtnotizbuch, haltInfo, neuesSpiel, START_PLAENE, type WeiterErgebnis, type SpielArt, erzeugeGruender, rassestandard,
+  SCHATZSUCHE_DER_SZENE, abenteuerbuch, abenteuerbuchSeite, alsLeistung, ausflugsProbe, ergebnisBeiP, gegenstandsAngebot, kaufeGegenstand,
+  type ProbenAusfuehrung,
 } from '../src/index.ts';
 
 export type Haltung = 'bindung' | 'zucht';
@@ -57,7 +66,7 @@ export interface Spielerprofil {
 /** Was der Spieler an einem Halt getan hat (für die Messung). */
 export type HandlungsArt =
   | 'name' | 'plan' | 'training' | 'tag' | 'start' | 'verpaarung' | 'brut' | 'eiAbgabe' | 'kinderstube' | 'zuchtbuch'
-  | 'farbschlag' | 'kauf' | 'ausbau' | 'personal' | 'ruhestand' | 'vermittlung' | 'verkauf' | 'drachenkauf';
+  | 'farbschlag' | 'kauf' | 'ausbau' | 'personal' | 'ruhestand' | 'vermittlung' | 'verkauf' | 'drachenkauf' | 'ausruestung';
 
 export interface StartProtokoll {
   readonly liga: Liga;
@@ -83,6 +92,9 @@ export interface Handlung {
   readonly text?: string;
   readonly start?: StartProtokoll;
   readonly tag?: 'brutpflege' | 'schauvorbereitung' | 'technik' | 'ausflug';
+  /** Ausflug: Ausgang einer Probe und ob ein Schatz gehoben wurde. */
+  readonly probe?: { readonly art: 'disziplin' | 'karte'; readonly gelungen: boolean };
+  readonly schatz?: boolean;
   readonly entscheidung?: 'behalten' | 'vermittelt' | 'verkauft';
   /** Verpaarung: Partner (eigen, Rückdeckung, Deckrüde) und Zahl der Eier. */
   readonly partner?: 'eigen' | 'rueckdeckung' | 'deckrued';
@@ -181,6 +193,9 @@ export interface Spieler {
 
 export function erzeugeSpieler(profil: Spielerprofil, seed: number): Spieler {
   const zufall = erzeugeZufall(seed * 7919 + (profil.haltung === 'zucht' ? 17 : 1) + Math.round(profil.p * 1000));
+  /** Eigene Ströme für Proben und Neugier, damit die übrigen Entscheidungen dieselben bleiben. */
+  const probenZufall = erzeugeZufall(seed * 7919 + 4242 + Math.round(profil.p * 1000));
+  const neugierZufall = erzeugeZufall(seed * 7919 + 4343 + Math.round(profil.p * 1000));
   const zucht = profil.haltung === 'zucht';
   const zielart: SpielArt = profil.zielart ?? 'funkendrache';
   /** Disziplin je Drache (aus den Einschätzungen an den Festtagen). */
@@ -677,7 +692,8 @@ export function erzeugeSpieler(profil: Spielerprofil, seed: number): Spieler {
       const startfaehig = stallDrachen(s).filter((d) => ['halbstarker', 'adult'].includes(lebensphase(d, s.woche)));
       const stamm = stammstarter(s);
       // Zuchtorientiert eher Techniken für die Starter, bindungsorientiert eher Ausflüge.
-      const technikZuerst = zucht ? tagRunde % 3 !== 2 : tagRunde % 3 === 0;
+      // Wartet ein Schritt einer Schatzsuche, geht der Ausflug vor.
+      const technikZuerst = abenteuerZiele(s).length === 0 && (zucht ? tagRunde % 3 !== 2 : tagRunde % 3 === 0);
       tagRunde++;
       const technik = technikZuerst ? waehleTechnik(s, startfaehig.filter((d) => stamm.has(d.id))) : null;
       if (technik) {
@@ -685,11 +701,21 @@ export function erzeugeSpieler(profil: Spielerprofil, seed: number): Spieler {
         tue('tag', { tag: 'technik', drachenId: technik.drachenId });
         continue;
       }
+      s = ruesteAus(s, tue);
       const ausflug = waehleAusflug(s);
       if (ausflug) {
-        s = beginneAusflug(s, ausflug.drachenId, ausflug.ziel).stand;
-        s = waehleImAusflug(s, zufall.chance(0.5) ? 0 : 1).stand;
-        tue('tag', { tag: 'ausflug', drachenId: ausflug.drachenId });
+        const b = beginneAusflug(s, ausflug.drachenId, ausflug.ziel);
+        const zufaellig = zufall.chance(0.5) ? 0 : 1;
+        const bevorzugt = SCHATZSUCHE_DER_SZENE.has(b.szene.szeneId) ? 0 : zufaellig;
+        const wahl = b.szene.wahl[bevorzugt]!.moeglich ? bevorzugt : 1 - bevorzugt;
+        const fundeVorher = b.stand.trophaeenzimmer?.fundstuecke.length ?? 0;
+        const r = waehleImAusflug(b.stand, wahl, probeSpielen(b.stand, wahl));
+        s = r.stand;
+        tue('tag', {
+          tag: 'ausflug', drachenId: ausflug.drachenId, gold: Math.round((s.gestuet.geld - b.stand.gestuet.geld) * 10) / 10,
+          ...(r.ergebnis.probe ? { probe: { art: r.ergebnis.probe.art, gelungen: r.ergebnis.probe.gelungen } } : {}),
+          ...((s.trophaeenzimmer?.fundstuecke.length ?? 0) > fundeVorher ? { schatz: true } : {}),
+        });
         continue;
       }
       const ersatz = waehleTechnik(s, startfaehig);
@@ -714,13 +740,66 @@ export function erzeugeSpieler(profil: Spielerprofil, seed: number): Spieler {
     return optionen.sort((a, b) => b.wert - a.wert)[0] ?? null;
   }
 
-  /** Ausflug: der Drache mit der geringsten Bindung (zuchtorientiert: ein Starter), reitend, wenn es geht. */
+  /** Ziele, an denen laut Abenteuerbuch ein Schritt einer Schatzsuche wartet und nichts mehr fehlt. */
+  function abenteuerZiele(s: Spielstand): string[] {
+    return abenteuerbuch(s).seiten.flatMap((p) => p.eintraege)
+      .flatMap((e) => (e.art === 'schatzsuche' && e.naechster && e.naechster.fehlt.length === 0 ? [e.naechster.ziel] : []));
+  }
+
+  /** Kauft beim Händler, was laut Abenteuerbuch für den nächsten Schritt fehlt (wenn die Reserve bleibt). */
+  function ruesteAus(s0: Spielstand, tue: Tue): Spielstand {
+    let s = s0;
+    const fehlt = abenteuerbuch(s).seiten.flatMap((p) => p.eintraege).flatMap((e) => (e.art === 'schatzsuche' && e.naechster ? e.naechster.fehlt : []));
+    for (const name of new Set(fehlt)) {
+      const g = gegenstandsAngebot(s).find((x) => x.name === name && x.grund === null);
+      if (!g || s.gestuet.geld - g.preis! < reserve(s)) continue;
+      s = kaufeGegenstand(s, g.id);
+      tue('ausruestung', { gold: -g.preis!, text: g.id });
+    }
+    return s;
+  }
+
+  /** Probe einer Wahl: Disziplin wie das Minispiel (p um das Profil), „Karte lesen“ allein. */
+  function probeSpielen(s: Spielstand, wahl: number): ProbenAusfuehrung | undefined {
+    const p = ausflugsProbe(s, wahl);
+    if (!p) return undefined;
+    switch (p.art) {
+      case 'karte': return 'allein';
+      case 'disziplin': {
+        const q = Math.min(1, Math.max(0, profil.p + 0.15 * probenZufall.gauss()));
+        switch (p.disziplin) {
+          case 'rennen': return { zeit: ergebnisBeiP('rennen', alsLeistung('rennen', p.bezug), q) };
+          case 'zielschiessen': return { punkte: ergebnisBeiP('zielschiessen', alsLeistung('zielschiessen', p.bezug), q) };
+          default: return p satisfies never;
+        }
+      }
+      default: return p satisfies never;
+    }
+  }
+
+  /**
+   * Ausflug: zuerst ein Ziel, an dem eine Schatzsuche weitergeht (mit einem Drachen, der hin kann); sonst der Drache mit
+   * der geringsten Bindung (zuchtorientiert: ein Starter), reitend, wenn es geht.
+   */
   function waehleAusflug(s: Spielstand): { drachenId: string; ziel: string } | null {
+    const offen = abenteuerZiele(s);
+    if (offen.length > 0) {
+      for (const x of eigeneDrachen(s).sort((a, b) => a.bindung - b.bindung)) {
+        const ziel = ausflugsziele(s, x.id).find((z) => z.grund === null && offen.includes(z.id));
+        if (ziel) return { drachenId: x.id, ziel: ziel.id };
+      }
+    }
     const stamm = stammstarter(s);
     const d = eigeneDrachen(s).filter((x) => ausflugsziele(s, x.id).some((z) => z.grund === null))
       .sort((a, b) => (zucht ? Number(stamm.has(b.id)) - Number(stamm.has(a.id)) : 0) || a.bindung - b.bindung)[0];
     if (!d) return null;
     const ziele = ausflugsziele(s, d.id).filter((x) => x.grund === null);
+    // Neugier: jedes zweite Mal ein Ziel, an dem es laut Abenteuerbuch noch etwas zu entdecken gibt.
+    const neu = ziele.filter((x) => abenteuerbuchSeite(s, x.id)?.mehrZuEntdecken ?? true);
+    if (neu.length > 0 && neugierZufall.chance(0.5)) {
+      const z = neu[neugierZufall.ganzzahl(0, neu.length - 1)]!;
+      return pruefeAusflug(s, d.id, z.id) === null ? { drachenId: d.id, ziel: z.id } : null;
+    }
     const ziel = ziele.find((x) => x.reiten) ?? ziele[zufall.ganzzahl(0, ziele.length - 1)]!;
     return pruefeAusflug(s, d.id, ziel.id) === null ? { drachenId: d.id, ziel: ziel.id } : null;
   }

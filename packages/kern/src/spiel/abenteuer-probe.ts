@@ -1,0 +1,326 @@
+/**
+ * Proben in Abenteuern (design/systeme/abenteuer.md, „Proben, sparsam“): Eine Wahl in einer Ausflugsszene kann eine
+ * Probe verlangen. Ablauf für die App, während der Ausflug auf die Wahl wartet:
+ *   1. `ausflugsProbe(stand, wahl)` – die Aufgabe des Minispiels (reine Abfrage, fest je Spiel, Szene und Versuch)
+ *   2. Minispiel spielen oder abwählen („Der Drache schafft es allein“)
+ *   3. `waehleImAusflug(stand, wahl, ausfuehrung)` mit `{ zeit }`, `{ punkte }`, `{ grabung }` oder `'allein'`
+ *
+ * - **Kurze Fassungen vorhandener Minispiele** (`PROBEN_KULISSEN`): ein Rennen auf den ersten Sekunden einer Strecke, ein
+ *   Zielschießen mit wenigen Zielen. Die Probe gelingt, wenn das Ergebnis mindestens so gut ist wie die Schwelle: das
+ *   Ergebnis eines Bezugsdrachen mit allen Werten gleich der Schwierigkeit bei einem sauberen Lauf (`P_SAUBER`). Die
+ *   Werte des Drachen zählen also, gute Führung gleicht einen schwächeren Drachen aus.
+ * - **Abgewählt** läuft der Drache mit der Führungsgüte des Assistenzmodus (`ASSISTENZ_P`, ADR 0021): ein simulierter
+ *   Lauf zwischen den Bezugsläufen seines Drachen.
+ * - **„Karte lesen“** an der Grabungsstelle einer Schatzsuche (`minispiele/kartelesen.ts`): Die Karte ist fest je Spiel
+ *   und Schatzsuche; welche Hinweise der Spieler hat, folgt aus Gegenständen und Gerüchten; die Spürnase des Drachen
+ *   (Intelligenz) und frühere Versuche schließen falsche Stellen aus.
+ * - **Scheitern ist nie endgültig:** Jeder frühere Versuch an der Szene macht die Probe leichter (`PROBE`,
+ *   `KARTE_LESEN.ausschlussJeVersuch`). Gespeichert wird dafür nichts: Der Versuch ist die Zahl der Male, die die Szene
+ *   schon erlebt wurde (`stand.ausfluege.erlebt`).
+ */
+import { ABENTEUER_TEXTE, GEGENSTAENDE } from './daten/abenteuer.ts';
+import type { AusflugProbeDef, AusflugSzeneDef } from './daten/ausfluege.ts';
+import {
+  KARTE_LESEN, PROBE, PROBEN_KULISSEN, RENNLAUF, type ProbenAufgabeDef, type ProbenDisziplin, type ProbenKulisse,
+} from './daten/minispiele.ts';
+import {
+  AUSFLUG_SZENEN, type HinweisQuelle, SCHATZSUCHEN, SCHATZSUCHE_DER_SZENE, type SchatzsucheDef, type SchatzsucheId, quelleAlsVoraussetzung,
+} from './daten/schatzsuchen.ts';
+import { ASSISTENZ_P, RENNKLASSEN, type Rennwerte, type Zielwerte } from './daten/wettbewerb.ts';
+import type { Veranstaltung } from './festtage.ts';
+import { phaenotypVon, rennklasseVon } from './grundlagen.ts';
+import { P_SAUBER } from './minispiele/fuehrung.ts';
+import {
+  type KartenAufgabe, type Lage, type Schatzkarte, erzeugeSchatzkarte, grabeAllein, kartenAufgabe, pruefeGrabung, spuernase, trifft,
+} from './minispiele/kartelesen.ts';
+import { type Bezugszeiten, type Fahrwerte, type Strecke, bezugszeiten, erzeugeStrecke, fahrwerte } from './minispiele/rennlauf.ts';
+import type { Bezugspunkte } from './minispiele/schiessstand.ts';
+import { voraussetzungErfuellt } from './voraussetzungen.ts';
+import { besserAls } from './wettbewerb-einheit.ts';
+import { aufgabenSeed, alsLeistung, ergebnisBeiP, schiessbezug } from './wettbewerb-leistung.ts';
+import {
+  basiswert, direktesErgebnis, korridorEinfluesse, rennwert, startFahrwerte, startZielwerte, verschiebung,
+} from './wettbewerb-wertung.ts';
+import { type Zielschiessaufgabe, zielfuehrung, zielscheiben, zielwind } from './zielschiessen.ts';
+import { type Drache, type Spielstand, Spielfehler } from './typen.ts';
+
+// ---------------------------------------------------------------- Typen
+
+/** Wie eine Probe ausgeführt wurde: gespielt (Rennzeit, Punkte, Grabungsstelle) oder abgewählt. */
+export type ProbenAusfuehrung = 'allein' | { readonly zeit: number } | { readonly punkte: number } | { readonly grabung: Lage };
+
+/** Wie es allein aussieht: leicht (mit Abstand), machbar (knapp), schwer (allein misslingt sie). */
+export type ProbenEinschaetzung = 'leicht' | 'machbar' | 'schwer';
+
+interface ProbeBasis {
+  /** Name der Probe („Durch die Schlucht“, „Karte lesen“). */
+  readonly name: string;
+  /** Frühere Versuche an dieser Szene (0 beim ersten Mal). */
+  readonly versuch: number;
+}
+
+/** Aufgabe einer Probe in einer Disziplin, mit Bezug des Drachen und der Schwelle (in der Einheit der Disziplin). */
+export type DisziplinProbe = ProbeBasis & { readonly art: 'disziplin'; readonly kulisse: ProbenKulisse; readonly schwierigkeit: number }
+  & (
+    | { readonly disziplin: 'rennen'; readonly strecke: Strecke; readonly fahrwerte: Fahrwerte; readonly bezug: Bezugszeiten }
+    | {
+      readonly disziplin: 'zielschiessen'; readonly aufgabe: Zielschiessaufgabe; readonly bezug: Bezugspunkte;
+      /** Seed des Schießstands (Wackeln der Hand); das Minispiel muss ihn nehmen, damit der Bezug passt. */
+      readonly seed: number;
+    }
+  )
+  & {
+    /** Höchste Rennzeit bzw. mindeste Punkte, mit denen die Probe gelingt. */
+    readonly schwelle: number;
+    readonly einschaetzung: ProbenEinschaetzung;
+  };
+
+/** Aufgabe „Karte lesen“: die Karte ohne Schatz, dazu je Hinweis (`nummer`) seine Quelle in Worten. */
+export type KartenProbe = ProbeBasis & {
+  readonly art: 'karte';
+  readonly schatzsuche: SchatzsucheId;
+  readonly karte: KartenAufgabe;
+  /** Quelle je Hinweis der Schatzsuche (Name des Gegenstands bzw. „Gerücht“), auch für noch unbekannte. */
+  readonly quellen: readonly string[];
+};
+
+export type ProbeAufgabe = DisziplinProbe | KartenProbe;
+
+/** Ergebnis einer Probe (im `AusflugErgebnis`): in einer Disziplin mit Ergebnis und Schwelle, beim Karte lesen mit der Stelle. */
+export type ProbenErgebnis = {
+  readonly name: string;
+  /** Abgewählt: Der Drache hat es allein versucht. */
+  readonly allein: boolean;
+  readonly gelungen: boolean;
+} & (
+  | { readonly art: 'disziplin'; readonly disziplin: ProbenDisziplin; readonly ergebnis: number; readonly schwelle: number }
+  | { readonly art: 'karte'; readonly gegraben: Lage }
+);
+
+// ---------------------------------------------------------------- Laufender Ausflug
+
+interface ProbenLage {
+  readonly szene: AusflugSzeneDef;
+  readonly probe: AusflugProbeDef;
+  readonly drache: Drache;
+  readonly versuch: number;
+}
+
+/** Probe der Wahl im laufenden Ausflug, oder `null` (kein Ausflug, keine Probe). */
+function probenLage(stand: Spielstand, wahl: number): ProbenLage | null {
+  const a = stand.zuwendung.ausflug;
+  if (!a || (wahl !== 0 && wahl !== 1)) return null;
+  const szene = AUSFLUG_SZENEN.find((x) => x.id === a.szene);
+  const drache = stand.drachen[a.drachenId];
+  const probe = szene?.wahl[wahl].probe;
+  if (!szene || !drache || !probe) return null;
+  return { szene, probe, drache, versuch: stand.ausfluege.erlebt[szene.id]?.anzahl ?? 0 };
+}
+
+/**
+ * Die Aufgabe der Probe zur Wahl im laufenden Ausflug (reine Abfrage), oder `null`, wenn die Wahl keine Probe
+ * verlangt. Fest je Spiel, Szene und Versuch: Nach dem Laden kommt dieselbe Aufgabe.
+ */
+export function ausflugsProbe(stand: Spielstand, wahl: number): ProbeAufgabe | null {
+  const lage = probenLage(stand, wahl);
+  if (!lage) return null;
+  const p = lage.probe;
+  switch (p.art) {
+    case 'disziplin': return disziplinProbe(stand, lage, p.kulisse, p.schwierigkeit);
+    case 'karte': return kartenProbe(stand, lage);
+    default: return p satisfies never;
+  }
+}
+
+/**
+ * Wertet die Probe der Wahl aus (für `waehleImAusflug`). Wirft `Spielfehler`, wenn die Ausführung nicht zur Probe passt
+ * oder nicht stimmen kann (Rennzeit, Punkte, Grabungsstelle).
+ */
+export function werteProbeAus(stand: Spielstand, wahl: number, ausfuehrung: ProbenAusfuehrung): ProbenErgebnis {
+  const aufgabe = ausflugsProbe(stand, wahl);
+  if (!aufgabe) throw new Spielfehler('keineProbe', ABENTEUER_TEXTE.probeFehlt);
+  switch (aufgabe.art) {
+    case 'disziplin': return werteDisziplinAus(aufgabe, ausfuehrung);
+    case 'karte': return werteKarteAus(stand, aufgabe, ausfuehrung);
+    default: return aufgabe satisfies never;
+  }
+}
+
+// ---------------------------------------------------------------- Proben in Disziplinen
+
+/** Schwierigkeit nach früheren Versuchen: jedes Mal etwas leichter, nie unter `PROBE.mindestSchwierigkeit`. */
+export function probenSchwierigkeit(schwierigkeit: number, versuch: number): number {
+  return Math.max(PROBE.mindestSchwierigkeit, schwierigkeit - PROBE.erleichterungJeVersuch * versuch);
+}
+
+/** Veranstaltung ohne Wettbewerb, auf der die Probe rechnet (für Basiswert, Wind und Ziele). */
+function probenVeranstaltung(stand: Spielstand, d: Drache, kennung: string, def: ProbenAufgabeDef): Veranstaltung {
+  const basis = {
+    woche: stand.woche, name: 'Probe', liga: 'dorf' as const, startgebuehr: 0, preisgeld: [], rufMindestens: 0,
+    festtag: kennung, meisterschaft: false,
+  };
+  switch (def.disziplin) {
+    case 'rennen':
+      return { ...basis, id: `${kennung}-rennen`, disziplin: 'rennen', strecke: def.strecke, rennklasse: rennklasseVon(phaenotypVon(d)) };
+    case 'zielschiessen': return { ...basis, id: `${kennung}-zielschiessen`, disziplin: 'zielschiessen', zielbahn: def.zielbahn };
+    default: return def satisfies never;
+  }
+}
+
+/** Die ersten Sekunden einer Strecke: wie `erzeugeStrecke`, das letzte Tor anderthalb Sekunden vor dem Ziel. */
+function kurzeStrecke(seed: number, def: Extract<ProbenAufgabeDef, { disziplin: 'rennen' }>): Strecke {
+  const voll = erzeugeStrecke(seed, def.strecke);
+  const v = RENNLAUF.bezugsTempo;
+  const laenge = Math.min(voll.laenge, v * def.dauer);
+  return { ...voll, laenge, tore: voll.tore.filter((t) => t.x < laenge - v * 1.5), thermiken: voll.thermiken.filter((t) => t.x1 < laenge) };
+}
+
+/** Einschätzung aus dem Lauf allein und der Schwelle (Abstand als Anteil der Schwelle). */
+function einschaetzung(disziplin: ProbenDisziplin, allein: number, schwelle: number): ProbenEinschaetzung {
+  if (besserAls(disziplin, schwelle, allein)) return 'schwer';
+  const abstand = Math.abs(allein - schwelle) / Math.max(1, Math.abs(schwelle));
+  return abstand >= PROBE.leichtAb ? 'leicht' : 'machbar';
+}
+
+function disziplinProbe(stand: Spielstand, lage: ProbenLage, kulisse: ProbenKulisse, grundSchwierigkeit: number): DisziplinProbe {
+  const { drache: d, szene, versuch } = lage;
+  const def: ProbenAufgabeDef = PROBEN_KULISSEN[kulisse].aufgabe;
+  const kennung = `probe-${szene.id}-${versuch}`;
+  const seed = aufgabenSeed(stand.zufall.seed, kennung);
+  const v = probenVeranstaltung(stand, d, kennung, def);
+  const basis = basiswert(d, v, stand.woche);
+  const o = verschiebung(korridorEinfluesse(stand, d, v));
+  const schwierigkeit = probenSchwierigkeit(grundSchwierigkeit, versuch);
+  const gemeinsam = { art: 'disziplin' as const, name: PROBEN_KULISSEN[kulisse].name, versuch, kulisse, schwierigkeit };
+  switch (def.disziplin) {
+    case 'rennen': {
+      const strecke = kurzeStrecke(seed, def);
+      const fw = startFahrwerte(basis, v, o);
+      const bezug = bezugszeiten(strecke, fw);
+      const rennklasse = v.rennklasse!;
+      const ref: Rennwerte = {
+        geschwindigkeit: schwierigkeit, wendigkeit: schwierigkeit, ausdauer: schwierigkeit, staerke: schwierigkeit, panzerung: schwierigkeit,
+        masse: RENNKLASSEN[rennklasse].masseSchwelle,
+      };
+      const refBezug = bezugszeiten(strecke, fahrwerte(ref, rennwert(ref, def.strecke, rennklasse), rennklasse));
+      const schwelle = ergebnisBeiP('rennen', alsLeistung('rennen', refBezug), P_SAUBER);
+      const allein = ergebnisBeiP('rennen', alsLeistung('rennen', bezug), ASSISTENZ_P);
+      return { ...gemeinsam, disziplin: 'rennen', strecke, fahrwerte: fw, bezug, schwelle, einschaetzung: einschaetzung('rennen', allein, schwelle) };
+    }
+    case 'zielschiessen': {
+      const voll = { bahn: def.zielbahn, ziele: zielscheiben(seed, v).slice(0, def.ziele), wind: zielwind(seed, v) };
+      const aufgabe: Zielschiessaufgabe = { ...voll, fuehrung: zielfuehrung(startZielwerte(basis, d, stand.woche, o), basis.handhabung) };
+      const standSeed = aufgabenSeed(stand.zufall.seed, `${kennung}-schuetze`);
+      const bezug = schiessbezug(aufgabe, standSeed);
+      const ref: Zielwerte = {
+        praezision: schwierigkeit, odemReichweite: schwierigkeit, odemKraft: schwierigkeit, wendigkeit: schwierigkeit, ausdauer: schwierigkeit,
+        gelassenheit: schwierigkeit,
+      };
+      const refBezug = schiessbezug({ ...voll, fuehrung: zielfuehrung(ref) }, standSeed);
+      const schwelle = ergebnisBeiP('zielschiessen', alsLeistung('zielschiessen', refBezug), P_SAUBER);
+      const allein = ergebnisBeiP('zielschiessen', alsLeistung('zielschiessen', bezug), ASSISTENZ_P);
+      return {
+        ...gemeinsam, disziplin: 'zielschiessen', aufgabe, bezug, seed: standSeed, schwelle,
+        einschaetzung: einschaetzung('zielschiessen', allein, schwelle),
+      };
+    }
+    default: return def satisfies never;
+  }
+}
+
+function werteDisziplinAus(p: DisziplinProbe, ausfuehrung: ProbenAusfuehrung): ProbenErgebnis {
+  const allein = ausfuehrung === 'allein';
+  if (typeof ausfuehrung === 'object' && 'grabung' in ausfuehrung) throw new Spielfehler('falscheProbe', ABENTEUER_TEXTE.keineKarte);
+  let ergebnis: number;
+  switch (p.disziplin) {
+    case 'rennen':
+      ergebnis = allein ? ergebnisBeiP('rennen', alsLeistung('rennen', p.bezug), ASSISTENZ_P)
+        : direktesErgebnis({ disziplin: 'rennen', strecke: p.strecke, fahrwerte: p.fahrwerte, bezug: p.bezug }, ausfuehrung).ergebnis;
+      break;
+    case 'zielschiessen':
+      ergebnis = allein ? ergebnisBeiP('zielschiessen', alsLeistung('zielschiessen', p.bezug), ASSISTENZ_P)
+        : direktesErgebnis({ disziplin: 'zielschiessen', aufgabe: p.aufgabe, bezug: p.bezug, seed: p.seed }, ausfuehrung).ergebnis;
+      break;
+    default: return p satisfies never;
+  }
+  return {
+    art: 'disziplin', name: p.name, allein, gelungen: !besserAls(p.disziplin, p.schwelle, ergebnis), disziplin: p.disziplin, ergebnis,
+    schwelle: p.schwelle,
+  };
+}
+
+// ---------------------------------------------------------------- Karte lesen
+
+const KARTEN = new Map<string, Schatzkarte>();
+
+/** Wie viele Hinweise einer Schatzsuche sicher sind: Ihre Quelle bringt die Kette selbst mit (vorne in der Liste). */
+export function sichereHinweise(def: SchatzsucheDef): number {
+  const schluessel = (q: HinweisQuelle) => JSON.stringify(quelleAlsVoraussetzung(q));
+  const sicher = new Set<string>([schluessel({ art: 'geruecht', geruecht: def.geruecht })]);
+  for (const schritt of def.schritte) {
+    for (const g of schritt.braucht ?? []) sicher.add(schluessel({ art: 'gegenstand', gegenstand: g }));
+    for (const w of schritt.wahl) {
+      if (!w.ergebnis.schliesstAb) continue;
+      if (w.ergebnis.gegenstand) sicher.add(schluessel({ art: 'gegenstand', gegenstand: w.ergebnis.gegenstand }));
+      if (w.ergebnis.geruecht) sicher.add(schluessel({ art: 'geruecht', geruecht: w.ergebnis.geruecht }));
+    }
+  }
+  let n = 0;
+  while (n < def.karte.hinweise.length && sicher.has(schluessel(def.karte.hinweise[n]!.quelle))) n++;
+  return n;
+}
+
+/** Quelle eines Hinweises in Worten: der Name des Gegenstands oder „Gerücht“. */
+export function quellenName(q: HinweisQuelle): string {
+  switch (q.art) {
+    case 'gegenstand': return GEGENSTAENDE[q.gegenstand].name;
+    case 'geruecht': return 'Gerücht';
+    default: return q satisfies never;
+  }
+}
+
+/** Die Karte einer Schatzsuche: fest je Spiel (Seed) und Schatzsuche, zwischengespeichert. */
+export function schatzkarte(seed: number, id: SchatzsucheId): Schatzkarte {
+  const schluessel = `${seed}|${id}`;
+  const da = KARTEN.get(schluessel);
+  if (da) return da;
+  const def: SchatzsucheDef = SCHATZSUCHEN[id];
+  const karte = erzeugeSchatzkarte(
+    aufgabenSeed(seed, `karte:${id}`),
+    { gelaende: def.karte.gelaende, landmarken: def.karte.landmarken, hinweise: def.karte.hinweise.map((h) => h.art) },
+    sichereHinweise(def),
+  );
+  if (KARTEN.size >= 64) KARTEN.delete(KARTEN.keys().next().value!);
+  KARTEN.set(schluessel, karte);
+  return karte;
+}
+
+function kartenProbe(stand: Spielstand, lage: ProbenLage): KartenProbe {
+  const id = SCHATZSUCHE_DER_SZENE.get(lage.szene.id);
+  if (!id) throw new Error(`Die Szene ${lage.szene.id} gehört zu keiner Schatzsuche.`);
+  const def: SchatzsucheDef = SCHATZSUCHEN[id];
+  const karte = schatzkarte(stand.zufall.seed, id);
+  const bekannt = def.karte.hinweise.flatMap((h, i) => (voraussetzungErfuellt(quelleAlsVoraussetzung(h.quelle), stand.ausfluege) ? [i] : []));
+  const ausschluss = spuernase(phaenotypVon(lage.drache).potenzial.intelligenz) + lage.versuch * KARTE_LESEN.ausschlussJeVersuch;
+  return {
+    art: 'karte', name: ABENTEUER_TEXTE.karteLesen, versuch: lage.versuch, schatzsuche: id, karte: kartenAufgabe(karte, bekannt, ausschluss),
+    quellen: def.karte.hinweise.map((h) => quellenName(h.quelle)),
+  };
+}
+
+function werteKarteAus(stand: Spielstand, p: KartenProbe, ausfuehrung: ProbenAusfuehrung): ProbenErgebnis {
+  let lage: Lage;
+  if (ausfuehrung === 'allein') {
+    lage = grabeAllein(p.karte, aufgabenSeed(stand.zufall.seed, `karte-allein:${p.schatzsuche}:${p.versuch}`));
+  } else if ('grabung' in ausfuehrung) {
+    const grund = pruefeGrabung(p.karte, null, ausfuehrung.grabung);
+    if (grund) throw new Spielfehler('ungueltigeGrabung', grund);
+    lage = ausfuehrung.grabung;
+  } else {
+    throw new Spielfehler('falscheProbe', ABENTEUER_TEXTE.falscheProbe);
+  }
+  return {
+    art: 'karte', name: p.name, allein: ausfuehrung === 'allein', gelungen: trifft(schatzkarte(stand.zufall.seed, p.schatzsuche), lage),
+    gegraben: lage,
+  };
+}

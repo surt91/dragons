@@ -100,6 +100,7 @@
     else if (e.key === 'a' || e.key === 'A') oberflaeche.oeffne({ art: 'halt' });
     else if (e.key === 'z' || e.key === 'Z') oberflaeche.oeffne({ art: 'zuchtbuch' });
     else if (e.key === 'b' || e.key === 'B') oberflaeche.oeffne({ art: 'handbuch' });
+    else if (e.key === 'e' || e.key === 'E') oberflaeche.oeffne({ art: 'abenteuerbuch' });
     else if ((e.key === 'w' || e.key === 'W') && !oben) oberflaeche.weiter(e.shiftKey);
   }
 </script>

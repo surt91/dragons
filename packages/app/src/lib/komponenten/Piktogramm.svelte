@@ -67,6 +67,8 @@
     stammbaum: '<circle cx="6" cy="5.5" r="2.2"/><circle cx="18" cy="5.5" r="2.2"/><circle cx="12" cy="18.5" r="2.2"/><path d="M6 7.7V12h12V7.7M12 12v4.3"/>',
     ahnen: '<rect x="4" y="3" width="16" height="18" rx="1.5"/><ellipse cx="12" cy="12" rx="5" ry="6.2"/><circle cx="12" cy="10.6" r="1.7"/><path d="M9.4 15.6c.6-1.4 1.5-2.1 2.6-2.1s2 .7 2.6 2.1"/>',
     notizbuch: '<rect x="5.5" y="3" width="14" height="18" rx="1.5"/><path d="M3.5 7h4M3.5 12h4M3.5 17h4"/><path d="M10.5 8h6M10.5 11.5h6M10.5 15h4"/>',
+    schatz: '<path d="M4 11h16v8.5H4Z"/><path d="M4 11c0-3 3.5-5 8-5s8 2 8 5"/><path d="M4 14h16M11 12.5h2v3h-2Z"/>',
+    karte: '<path d="M3.5 6 9 4l6 2 5.5-2v14L15 20l-6-2-5.5 2Z"/><path d="M9 4v14M15 6v14"/><path d="m11 10 2 2m0-2-2 2"/>',
   };
 </script>
 

@@ -2014,6 +2014,13 @@
     "breite": 150,
     "hoehe": 257
   },
+  "kontor/karte": {
+    "datei": "platzhalter/kontor/karte.svg",
+    "art": "hintergrund",
+    "breite": 1200,
+    "hoehe": 900,
+    "platzhalter": true
+  },
   "kontor/kontor-1": {
     "datei": "kontor/kontor-1.webp",
     "art": "hintergrund",

@@ -274,7 +274,7 @@ export function korridorFuer(stand: Spielstand, d: Drache, v: Veranstaltung, b: 
  * Summe der Verschiebungen aus Bindung und Eigenheiten (0,02 = +2 %): In der Schau verschieben sie die
  * Korridor-Obergrenze, in Rennen und Zielschießen Grundtempo bzw. Werte des Drachen (ADR 0021).
  */
-function verschiebung(einfluesse: readonly KorridorEinfluss[]): number {
+export function verschiebung(einfluesse: readonly KorridorEinfluss[]): number {
   return einfluesse.reduce((s, e) => s + e.o, 0);
 }
 
@@ -535,23 +535,32 @@ export function startbedingungen(
   switch (v.disziplin) {
     case 'schau': return { basis, korridor: korridorMitO(basis.basiswert, o), aufgabe: { disziplin: 'schau' } };
     case 'rennen': {
-      const fw = fahrwerte(basis.werte, basis.basiswert * (1 + o), rennart(v).rennklasse, basis.handhabung);
+      const fw = startFahrwerte(basis, v, o);
       return { basis, korridor: null, aufgabe: { disziplin: 'rennen', strecke: rennstrecke(seed, v), fahrwerte: fw, bezug: rennbezug(seed, v, fw) } };
     }
     case 'zielschiessen': {
-      const f = basis.tagesform * basis.erfahrung * basis.technik * (1 + o);
-      const w = (x: number) => Math.max(0, Math.min(100, Math.round(x * f * 10) / 10));
-      const z = zielwerteVon(d, woche, ph);
-      const werte: Zielwerte = {
-        praezision: w(z.praezision), odemReichweite: w(z.odemReichweite), odemKraft: w(z.odemKraft), wendigkeit: w(z.wendigkeit),
-        ausdauer: w(z.ausdauer), gelassenheit: w(z.gelassenheit),
-      };
-      const aufgabe = schiessaufgabe(seed, v, werte, basis.handhabung);
+      const aufgabe = schiessaufgabe(seed, v, startZielwerte(basis, d, woche, o, ph), basis.handhabung);
       const standSeed = aufgabenSeed(seed, `schuetze:${schuetze}`);
       return { basis, korridor: null, aufgabe: { disziplin: 'zielschiessen', aufgabe, bezug: schiessbezug(aufgabe, standSeed), seed: standSeed } };
     }
     default: return v.disziplin satisfies never;
   }
+}
+
+/** Fahrwerte eines eigenen Drachen im Rennen: Tempo aus Basiswert und Verschiebung o (Bindung, Eigenheiten), Handhabung. */
+export function startFahrwerte(basis: Basiswert, v: Pick<Veranstaltung, 'id' | 'strecke' | 'rennklasse'>, o: number): Fahrwerte {
+  return fahrwerte(basis.werte, basis.basiswert * (1 + o), rennart(v).rennklasse, basis.handhabung);
+}
+
+/** Zielwerte eines eigenen Drachen im Zielschießen: mit Tagesform, Erfahrung, Techniken und Verschiebung o, höchstens 100. */
+export function startZielwerte(basis: Basiswert, d: Drache, woche: number, o: number, ph: Phaenotyp = phaenotypVon(d)): Zielwerte {
+  const f = basis.tagesform * basis.erfahrung * basis.technik * (1 + o);
+  const w = (x: number) => Math.max(0, Math.min(100, Math.round(x * f * 10) / 10));
+  const z = zielwerteVon(d, woche, ph);
+  return {
+    praezision: w(z.praezision), odemReichweite: w(z.odemReichweite), odemKraft: w(z.odemKraft), wendigkeit: w(z.wendigkeit),
+    ausdauer: w(z.ausdauer), gelassenheit: w(z.gelassenheit),
+  };
 }
 
 /**

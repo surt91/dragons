@@ -10,7 +10,7 @@
   und Wendigkeit. Die anderen Starter sind schon geflogen; ihre Zeiten stehen als Marken auf der Streckenleiste.
 -->
 <script lang="ts">
-  import { type Aussehen, REFERENZ_AUSSEHEN, RENNLAUF, type Rennklasse, rennlauf } from '@drachen/kern';
+  import { type Aussehen, PROBEN_KULISSEN, REFERENZ_AUSSEHEN, RENNLAUF, type Rennklasse, rennlauf } from '@drachen/kern';
   import Minispielrahmen from './Minispielrahmen.svelte';
   import RennSpiel from './rennen/RennSpiel.svelte';
   import DrachenBild from '../lib/komponenten/DrachenBild.svelte';
@@ -18,7 +18,8 @@
   import { GANGDAUER, type Stellung, flugZyklus, mische } from '@drachen/darstellung';
   import { type SpielFigur, drachenSpielFigur, drachenSprite } from '../lib/drachenbilder.ts';
   import { formatProzent, formatSekunden, stufe } from '../lib/format.ts';
-  import { type MinispielProps, wert } from './typen.ts';
+  import { type MinispielProps, type ProbenZiel, assistenzErgebnis, wert } from './typen.ts';
+  import { PROBEN_ANSICHT } from './proben.ts';
   import { attributName } from '../lib/texte.ts';
   import { FLUG_UHR_START, flugUhrStellen, flugZeit } from './rennen/flug.ts';
   import type { Sprite } from './rennen/zeichnen.ts';
@@ -32,11 +33,13 @@
     /** Aufgabe des Kerns: die Strecke der Veranstaltung und die Fahrwerte des Drachen. */
     strecke: rennlauf.Strecke;
     fahrwerte: rennlauf.Fahrwerte;
+    /** Probe im Abenteuer: eigener Titel und die Schwelle statt eines Gegnerfelds. */
+    probe?: ProbenZiel;
   }
 
   let {
     aussehen, werte, seed, assistenz = false, onergebnis, testmodus, haltBei, wiederholbar = false, rivaleAussehen, rennklasse,
-    strecke, fahrwerte, feld = [], drache, gestuet,
+    strecke, fahrwerte, feld = [], drache, gestuet, probe,
   }: Props = $props();
 
   const kulisse = $derived(RENN_KULISSE[rennklasse]);
@@ -143,7 +146,7 @@
   const eigenschaften = $derived(rennlauf.RENN_EIGENSCHAFTEN[rennklasse].map((id) => ({ name: attributName(id), wert: wert(werte, id) })));
 </script>
 
-<Minispielrahmen titel={kulisse.titel} disziplin="rennen" {feld} {drache} {gestuet} info={kulisse.info} startText="Rennen starten" {assistenz} automatisch={testmodus !== undefined} bereit={geladen} {wiederholbar} {onergebnis}>
+<Minispielrahmen titel={probe ? PROBEN_KULISSEN[probe.kulisse].name : kulisse.titel} disziplin="rennen" {feld} schwelle={probe?.schwelle} {drache} {gestuet} info={probe ? 'probe' : kulisse.info} startText={probe ? 'Losfliegen' : 'Rennen starten'} assistenz={assistenz ? assistenzErgebnis() : null} automatisch={testmodus !== undefined} bereit={geladen} {wiederholbar} {onergebnis}>
   {#snippet vorschau()}
     <DrachenBild {aussehen} alt="Dein Drache am Start" groesse="mittel" />
   {/snippet}
@@ -158,6 +161,7 @@
       {#each eigenschaften as e, i (e.name)}{i > 0 ? ' · ' : ''}{e.name} {stufe(e.wert).name}{/each}
     </p>
     <p class="klein" data-reisezeit>Im Reisetempo braucht er {formatSekunden(strecke.laenge / fahrwerte.reise)}<Info von="rennzeit" />.</p>
+    {#if probe && PROBEN_ANSICHT[probe.kulisse].platzhalter}<p class="klein leise" data-platzhalter-kulisse>{PROBEN_ANSICHT[probe.kulisse].platzhalter}</p>{/if}
   {/snippet}
   {#snippet spiel(beenden)}
     <RennSpiel {strecke} {fahrwerte} {feld} {sprite} {rivale} {seed} {rennklasse} {testmodus} {haltBei} onfertig={beenden} />

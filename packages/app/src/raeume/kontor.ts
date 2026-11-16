@@ -2,15 +2,16 @@
  * Kontor: Schreibtisch mit Poststapel (Höhe = ungelesene Briefe) und dem Zuchtbuch, Wandkalender („Weiter“, Festtage, Plan der
  * Jahreszeit), Standardtafel (die grüne Tafel), Schrank mit einem Blick auf den Pokalschrank des Trophäenzimmers,
  * Bautisch (Baupläne; ein aufgerollter Plan mit Band, wenn ein Ausbau bezahlbar ist), Truhe (Finanzen), Regal
- * (Zuchtnotizbuch, Ahnengalerie), Wandkarte (Stadt), Fenster mit der Jahreszeit, an der rechten Seitenwand die Tür ins
+ * (Zuchtnotizbuch, Ahnengalerie), Wandkarte (groß ansehen: Ziele ins Abenteuerbuch, Weg in die Stadt), darunter auf dem
+ * Schreibtisch das Abenteuerbuch (ADR 0024), Fenster mit der Jahreszeit, an der rechten Seitenwand die Tür ins
  * Trophäenzimmer (ADR 0023).
  *
  * Poststapel und Kalender sind gemalt: der Stapel in drei Höhen (`kontor/post-wenig|mittel|viel`), der Kalender als
  * Abreißkalender, auf dessen leeres Blatt die Woche gedruckt wird.
  */
 import {
-  GEBAEUDE, type GebaeudeId, type Spielstand, ZUCHTBUCH, freieZuchtbuchPlaetze, gebaeudeInfo, gebaeudeStufe, kalender, naechsterFesttag,
-  pruefeAusbau, trophaeenzimmer, ungelesenePost,
+  GEBAEUDE, type GebaeudeId, type Spielstand, ZUCHTBUCH, abenteuerbuch, freieZuchtbuchPlaetze, gebaeudeInfo, gebaeudeStufe, kalender,
+  naechsterFesttag, pruefeAusbau, trophaeenzimmer, ungelesenePost,
 } from '@drachen/kern';
 import { fenster, zumRaum } from '../lib/fenster.ts';
 import { bild, gibtBild, istPlatzhalter } from './bilder.ts';
@@ -86,6 +87,16 @@ export function aufbauenKontor(k: RaumKontext, v: Variante): Szene {
     id: 'zuchtbuch', anker: 'zuchtbuch', x: za.x, y: za.y, schatten: { breite: 0.8, hoehe: 0.1, deckung: 0.4 },
     hotspot: { text: `Zuchtbuch: ${eingetragen} von ${ZUCHTBUCH.plaetze} eingetragen – aufschlagen`, aktion: fenster({ art: 'zuchtbuch' }), zeiger: 'benutzen' },
   }, { typ: 'buch' }, (za.h ?? 100) * 0.8, za.h ?? 100, gibtBild('kontor/zuchtbuch') ? 'kontor/zuchtbuch' : 'requisiten/lebensbuch'));
+  // Abenteuerbuch links auf dem Schreibtisch, unter der Wandkarte (gezeichneter Platzhalter, bis `kontor/abenteuerbuch` gemalt ist)
+  const ab = anker(v, 'abenteuerbuch');
+  const neu = abenteuerbuch(s).neu;
+  objekte.push(requisite({
+    id: 'abenteuerbuch', anker: 'abenteuerbuch', x: ab.x, y: ab.y, schatten: { breite: 0.8, hoehe: 0.1, deckung: 0.4 },
+    hotspot: {
+      text: neu > 0 ? `Abenteuerbuch: ${anzahl(neu, 'neuer Eintrag', 'neue Einträge')} – aufschlagen` : 'Abenteuerbuch aufschlagen',
+      aktion: fenster({ art: 'abenteuerbuch' }), zeiger: 'benutzen',
+    },
+  }, { typ: 'buch' }, ab.b ?? 86, ab.h ?? 40, 'kontor/abenteuerbuch'));
   flaechen.push({ id: 'schreibtisch', punkte: flaeche(v, 'schreibtisch'), hotspot: postHotspot });
 
   const festtag = naechsterFesttag(s.woche);
@@ -187,14 +198,14 @@ export function aufbauenKontor(k: RaumKontext, v: Variante): Szene {
   flaechen.push({ id: 'handbuch', punkte: handbuchBrett, hotspot: { text: 'Handbuch aufschlagen', aktion: fenster({ art: 'handbuch' }), zeiger: 'benutzen' } });
   flaechen.push({ id: 'regal', punkte: notizRegal, hotspot: { text: 'Zuchtnotizbuch und Ahnengalerie', aktion: fenster({ art: 'notizbuch' }), zeiger: 'benutzen' } });
   flaechen.push({ id: 'standardtafel', punkte: flaeche(v, 'standardtafel'), hotspot: { text: 'Standardtafel – ansehen', aktion: fenster({ art: 'standardtafel' }), zeiger: 'ansehen' } });
-  flaechen.push({ id: 'wandkarte', punkte: flaeche(v, 'wandkarte'), hotspot: { text: 'Wandkarte – in die Stadt reisen', aktion: zumRaum('stadt'), zeiger: 'gehen' } });
+  flaechen.push({ id: 'wandkarte', punkte: flaeche(v, 'wandkarte'), hotspot: { text: 'Wandkarte – Ziele und Weg in die Stadt', aktion: fenster({ art: 'karte' }), zeiger: 'ansehen' } });
   flaechen.push({ id: 'ausgang', punkte: flaeche(v, 'ausgang'), hotspot: { text: 'Hinaus zur Übersicht', aktion: zumRaum('hof'), zeiger: 'gehen' } });
 
   const info = gebaeudeInfo(s, 'kontor');
   // Ein bezahlbarer Ausbau zeigt sich nur still am aufgerollten Plan auf dem Bautisch (Auftraggeber 2026-11-15: kein
   // eigener Indikator)
   return {
-    ...grundSzene('kontor', v, s, `Kontor · ${info.stufenName}`, 'Klicke auf Post, Zuchtbuch, Kalender oder Bautisch.'),
+    ...grundSzene('kontor', v, s, `Kontor · ${info.stufenName}`, 'Klicke auf Post, Bücher, Kalender, Karte oder Bautisch.'),
     objekte, flaechen, schilder,
   };
 }

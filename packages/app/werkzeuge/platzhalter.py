@@ -455,6 +455,63 @@ def kontor_tuer() -> str:
             f"<title>Platzhalter: Tür ins Trophäenzimmer</title>\n{teile}\n</svg>\n")
 
 
+# ------------------------------------------------------------------ Wandkarte im Kontor (Fenster `karte`)
+
+# Lage der Ausflugsziele, des Gestüts und der Stadt als Anteil des Bildes; dieselben Werte in src/lib/karte.ts
+# (`ZIEL_LAGE`, `GESTUET_LAGE`, `STADT_LAGE`), dort gelten sie. Die Skizze zeigt nur Umrisse und Geländeformen, keine
+# Namen der Ziele: Bekannte Ziele setzt die App darüber, unbekannte bleiben weiß.
+KA_B, KA_H = 1200, 900
+KA_ZIELE = {"wald": (0.33, 0.42), "kueste": (0.17, 0.7), "bergsee": (0.63, 0.27), "ruinen": (0.74, 0.56),
+            "wolkenkamm": (0.86, 0.16), "nebelinseln": (0.08, 0.2)}
+KA_GESTUET, KA_STADT = (0.48, 0.6), (0.58, 0.78)
+
+
+def kontor_karte() -> str:
+    def p(u: float, v: float) -> tuple[float, float]:
+        return u * KA_B, v * KA_H
+
+    tinte, land, see = "#4a3420", "#efe2bf", "#bcd0c8"
+    teile = [f'<rect width="{KA_B}" height="{KA_H}" fill="{see}"/>']
+    # Küstenlinie: das Land im Osten, im Westen das Meer mit Inseln
+    kueste = "M260 0 C230 120 300 210 250 330 C200 450 120 520 190 640 C240 730 170 820 210 900 L1200 900 L1200 0 Z"
+    teile.append(f'<path d="{kueste}" fill="{land}" stroke="{tinte}" stroke-width="3"/>')
+    teile.append(f'<path d="{kueste}" fill="none" stroke="{tinte}" stroke-opacity=".25" stroke-width="14" transform="translate(-8 0)"/>')
+    for (u, v), r in ((KA_ZIELE["nebelinseln"], 46), ((0.13, 0.31), 26), ((0.05, 0.33), 18)):
+        x, y = p(u, v)
+        teile.append(f'<ellipse cx="{x:.0f}" cy="{y:.0f}" rx="{r * 1.4:.0f}" ry="{r:.0f}" fill="{land}" stroke="{tinte}" stroke-width="2.5"/>')
+    # Wald: Bäumchen
+    wx, wy = p(*KA_ZIELE["wald"])
+    for dx, dy in ((-50, -20), (-15, -40), (25, -18), (-40, 20), (5, 10), (45, 25), (-10, 45)):
+        x, y = wx + dx, wy + dy
+        teile.append(f'<path d="M{x} {y - 18} l-11 22 h22 Z M{x} {y + 4} v8" fill="#9fb17a" stroke="{tinte}" stroke-width="2"/>')
+    # Bergsee zwischen Bergen, Wolkenkamm als Gebirgskette im Nordosten
+    bx, by = p(*KA_ZIELE["bergsee"])
+    teile.append(f'<ellipse cx="{bx}" cy="{by}" rx="48" ry="26" fill="{see}" stroke="{tinte}" stroke-width="2.5"/>')
+    for (u, v) in ((0.56, 0.2), (0.71, 0.21), (0.78, 0.12), (0.86, 0.09), (0.93, 0.14), (0.9, 0.24)):
+        x, y = p(u, v)
+        teile.append(f'<path d="M{x - 34:.0f} {y + 22:.0f} L{x:.0f} {y - 26:.0f} L{x + 34:.0f} {y + 22:.0f}" fill="#d9ccb0" stroke="{tinte}" stroke-width="2.5"/>')
+    # Ruinen: Hügel
+    rx, ry = p(*KA_ZIELE["ruinen"])
+    teile.append(f'<path d="M{rx - 70} {ry + 25} Q{rx} {ry - 45} {rx + 70} {ry + 25}" fill="#e3d3a8" stroke="{tinte}" stroke-width="2.5"/>')
+    # Wege vom Gestüt
+    gx, gy = p(*KA_GESTUET)
+    sx, sy = p(*KA_STADT)
+    teile.append(f'<path d="M{gx} {gy} Q{gx + 40} {gy + 60} {sx} {sy}" fill="none" stroke="{tinte}" stroke-width="2.5" stroke-dasharray="10 7"/>')
+    for u, v in (KA_ZIELE["wald"], KA_ZIELE["kueste"], KA_ZIELE["bergsee"], KA_ZIELE["ruinen"]):
+        x, y = p(u, v)
+        teile.append(f'<path d="M{gx} {gy} L{x:.0f} {y:.0f}" fill="none" stroke="{tinte}" stroke-opacity=".35" stroke-width="2" stroke-dasharray="4 8"/>')
+    # Gestüt und Stadt (die Namen setzt die App)
+    teile.append(f'<rect x="{gx - 22}" y="{gy - 16}" width="44" height="32" fill="#c9a36a" stroke="{tinte}" stroke-width="2.5"/>')
+    teile.append(f'<path d="M{sx - 30} {sy + 14} v-24 h14 v-10 h10 v10 h12 v-16 h10 v16 h14 v24 Z" fill="#c9a36a" stroke="{tinte}" stroke-width="2.5"/>')
+    # Windrose
+    teile.append(f'<g transform="translate(1110 800)" stroke="{tinte}" stroke-width="2.5" fill="none"><circle r="38"/>'
+                 '<path d="M0 -52 L8 0 L0 52 L-8 0 Z M-52 0 L0 -8 L52 0 L0 8 Z" fill="#efe2bf"/></g>'
+                 f'<text x="1110" y="738" text-anchor="middle" font-family="Georgia, serif" font-size="26" fill="{tinte}">N</text>')
+    # Rahmenlinie
+    teile.append(f'<rect x="10" y="10" width="{KA_B - 20}" height="{KA_H - 20}" fill="none" stroke="{tinte}" stroke-width="3"/>')
+    return svg("\n".join(teile), "Wandkarte im Kontor (Grundkarte)", KA_B, KA_H)
+
+
 def main() -> None:
     ZIEL.mkdir(parents=True, exist_ok=True)
     dateien = {
@@ -467,6 +524,7 @@ def main() -> None:
         "hof/trainingsplatz.svg": hof_trainingsplatz(),
         **{f"trophaeenzimmer/trophaeenzimmer-{s}.svg": trophaeenzimmer(s) for s in TZ_STUFEN},
         "kontor/tuer-trophaeenzimmer.svg": kontor_tuer(),
+        "kontor/karte.svg": kontor_karte(),
     }
     for name, text in dateien.items():
         pfad = ZIEL / name

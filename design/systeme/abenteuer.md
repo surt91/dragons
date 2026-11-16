@@ -71,21 +71,71 @@ Eine Werkbank mit Esse im Labor, mit eigenem Bild (entschieden 2026-11-15). Reic
 
 Wer oft an einem Ziel war, bekommt dort seltenere Szenen und bessere Funde. Die Vertrautheit lässt sich aus den erlebten Szenen eines Ziels ableiten und braucht keinen eigenen Wert im Spielstand.
 
-## Was der Kern schon kann
+## Im Kern gebaut (Teil 2: Abenteuerbuch, Schatzsuchen, Karte)
 
-Vorbereitet, damit später keine Migration nur dafür nötig wird (Spielstand-Version 6, Code in `packages/kern/src/spiel/ausflug.ts` und `daten/ausfluege.ts`):
+Regeln und Daten stehen im Kern ([ADR 0024](../entscheidungen/0024-schatzsuchen-proben-abenteuerbuch.md), Funktionen in der [README des Kerns](../../packages/kern/src/spiel/README.md#abenteuer-schatzsuchen-und-abenteuerbuch-adr-0024)); die App folgt. Grundlage bleibt der Ausflug: `stand.ausfluege` mit erlebten Szenen, Gerüchten und Gegenständen, Voraussetzungen als Daten.
 
-- **Erlebte Szenen dauerhaft:** `stand.ausfluege.erlebt` (`Ausflugsstand`) hält je Szenen-ID eine `ErlebteSzene` mit `anzahl`, `ersteWoche`, `ersterDrache`, den schon getroffenen Wahlen (`gewaehlt`) und, falls eine Wahl sie abgeschlossen hat, `abgeschlossen` (Woche). Das reicht für die drei Zustände des Buchs, das erste Mal je Eintrag und die Vertrautheit. Der Eintrag wächst nur mit dem Szenenkatalog, nicht mit der Spielzeit. Ältere Stände bekommen ihn aus den Lebensbüchern (ohne die getroffene Wahl).
-- **Gerüchte und Gegenstände:** `stand.ausfluege.geruechte` und `stand.ausfluege.gegenstaende` (`GeruechtId`, `GegenstandId`), heute leer. Es gibt noch keinen Katalog; mit ihm werden die IDs zu Aufzählungen.
-- **Voraussetzungen als Daten:** `AusflugSzeneDef.voraussetzungen` und `AusflugWahlDef.voraussetzungen` (`AusflugVoraussetzung`: Szene erlebt, Szene abgeschlossen, Gerücht bekannt, Gegenstand vorhanden). Eine Wahl mit `ergebnis.schliesstAb` schließt die Szene ab; sie kommt danach nicht wieder. Die Szenenauswahl nimmt nur mögliche Szenen; eine Wahl ohne erfüllte Voraussetzungen steht in der Szene als `moeglich: false` und lässt sich nicht wählen. Die heutigen Szenen haben keine Voraussetzungen.
+- **Schatzsuche = ein Tabelleneintrag** (`SCHATZSUCHEN`): Ankündigendes Gerücht, Schritte (je eine Ausflugsszene), Karte der Grabung, Fundstück. Die Kette erzeugt der Kern aus den Daten: Der erste Schritt verlangt das Gerücht, jeder weitere den vorigen abgeschlossen, dazu die Gegenstände in `braucht`. In jedem Schritt schließt genau eine Wahl ab; die letzte ist die Grabung mit „Karte lesen“ und bringt das besondere Fundstück (über `nimmFundstueckAuf`, Vitrine).
+- **Vorrang:** Ist an einem Ziel ein Schritt möglich, kommt er beim Ausflug dorthin vor allen anderen Szenen. Wer mit Gerücht und Ausrüstung kommt, findet die Fortsetzung, ohne zu würfeln.
+- **Scheitern** ist ein zweites Ergebnis einer Wahl mit Probe (`misslungen`); es schließt nie ab. Jeder frühere Versuch an derselben Szene macht die Probe leichter. Gespeichert wird dafür nichts (der Versuch ist die Zahl der Male, die die Szene erlebt wurde).
+- **Gegenstände** (`GEGENSTAENDE`): Händlerware mit Preis (Laterne, Seil, Spaten, Proviantbeutel) oder nur zu finden (die Kartenstücke). Sie sind Schlüssel, nie Leistungsbonus, gehören dem Gestüt und werden nicht verbraucht.
+- **Gerüchte** (`GERUECHTE`) gehören je zu einer Schatzsuche: als Ankündigung oder als zusätzlicher Hinweis für die Karte. Heute kommen sie aus Ausflugsszenen.
+- **Abenteuerbuch als Abfrage:** Seiten je Ziel, sobald man dort war oder von dort gehört hat; Einträge in den drei Zuständen *als Gerücht bekannt*, *erlebt*, *abgeschlossen*; das erste Mal mit Woche und Drache; bei Schatzsuchen die bekannten Gerüchte, die erlebten Schritte, die gefundenen Kartenstücke, der nächste Schritt mit Ziel und fehlenden Gegenständen und am Ende der Schatz mit Finder. Unbekanntes bleibt unsichtbar; „Hier gibt es noch mehr zu entdecken“ steht, solange am Ziel etwas offen ist. Ein Eintrag ist neu, bis der Spieler seine Seite liest (gemerkt in `stand.ausfluege.gelesen`).
+- **Karte im Kontor** aus demselben Stand wie das Buch: je Ziel unbekannt, besucht oder abgeschlossen (ein Schatz gehoben), dazu die gehobenen Schatzsuchen (für die gemalten Einzelheiten) und ob eine bekannte noch offen ist.
+- **Kein Versionssprung:** Gerüchte und Gegenstände sind neue Aufzählungswerte, `ausfluege.gelesen` ist optional (fehlt = nichts gelesen).
 
-Bewusst noch nicht gebaut: Kataloge der Gerüchte und Gegenstände, Wege, sie zu bekommen, eine Verneinung („Szene noch nicht erlebt“), Gegenstände je Drache (heute gehören sie dem Gestüt), Szenen mit mehr als zwei Wahlmöglichkeiten oder mehreren Entscheidungen hintereinander, Scheitern als eigenes Ergebnis und die Anzeige unmöglicher Wahlen in der App. Das kommt mit der Probe-Schatzsuche.
+### Proben
+
+Eine Wahl kann eine Probe verlangen: eine kurze Fassung eines vorhandenen Minispiels mit Kulisse (`PROBEN_KULISSEN`) und einer Schwierigkeit, oder „Karte lesen“ an der Grabungsstelle.
+
+- **Schwelle:** das Ergebnis eines Bezugsdrachen, dessen Werte alle gleich der Schwierigkeit sind, bei einem sauberen Lauf auf derselben Aufgabe. Die Probe gelingt, wenn das eigene Ergebnis mindestens so gut ist. So entscheiden die Werte mit, und gute Führung gleicht einen schwächeren Drachen aus.
+- **Abwählen („Der Drache schafft es allein“):** ein simulierter Lauf mit der Führungsgüte des Assistenzmodus, wie beim Personal. Vorher sagt eine Einschätzung (leicht, machbar, schwer), wie es allein ausgeht.
+- **Kurze Fassungen (vorläufig):** „Durch die Schlucht“ (Rennen auf den ersten 14 Sekunden einer Bergpass-Strecke) und „Ranken wegbrennen“ (Zielschießen auf drei Weitziele; auf Scheiben träfe fast jeder Drache gleich gut, bei Weitzielen zählt die Reichweite).
+
+### „Karte lesen“ (vorläufig, abzunehmen)
+
+Spielidee für die App, Logik im Kern (`kartelesen` im Index):
+
+- **Die Karte:** ein Raster aus 6 × 5 Feldern, gemalt als Landkarte des Ziels. Jedes Feld hat ein Gelände (Flecken aus Wiese, Wald, Fels, Sand, Heide oder Moos, je Schatzsuche drei bis vier davon), vier Felder tragen eine Landmarke (Eiche, Quelle, Wrack, Turm …). Unter Landmarken wird nicht gegraben. Norden ist oben.
+- **Die Hinweise:** kurze Sätze neben der Karte, je mit ihrer Quelle („Seekarte des Kapitäns“, „Gerücht“): „Der Schatz liegt im Sand.“, „… gleich neben dem Wrack.“ (eines der acht Nachbarfelder), „… nördlich des Pfahls.“ (irgendwo in den Zeilen darüber). Mit allen Hinweisen der Schatzsuche passt genau ein Feld; mit den sicheren (die das Kartenstück bringt) zwei bis vier. Den zusätzlichen Hinweis gibt ein Gerücht von einem anderen Ziel.
+- **Der Drache hilft:** Seine Spürnase (Intelligenz) streicht vor dem Spiel null bis zwei falsche Stellen; jeder frühere Versuch eine weitere. Gestrichene Felder sind sichtbar und nicht grabbar.
+- **Spielen:** Der Spieler liest in Ruhe, kann Felder für sich durchstreichen (Notizen) und gräbt einmal. Maus: Feld anklicken (Rechtsklick oder zweite Taste: durchstreichen). Tastatur: Pfeile bewegen den Zeiger, Leertaste streicht durch, Eingabe gräbt. Kein Zeitdruck, typisch unter einer Minute.
+- **Ausgang:** Trifft die Grabung, ist der Schatz gehoben. Sonst ist der Versuch gescheitert; beim nächsten Ausflug dorthin kommt dieselbe Karte mit einer falschen Stelle weniger. Die Karte ist fest je Spiel und Schatzsuche.
+- **Abgewählt** gräbt der Drache an einer der Stellen, die zu allen bekannten Hinweisen passen und nicht gestrichen sind – im Mittel so gut wie ein Spieler, der richtig liest und dann rät.
+
+### Inhalte (vorläufig, vom Auftraggeber abzunehmen)
+
+Namen, Texte und Preise sind Vorschläge; der Entwurf nannte nur die Mechanik.
+
+| Schatzsuche | Ziel | Gerücht aus | Schritte (braucht) | Probe | Schatz (Seltenheit) |
+|---|---|---|---|---|---|
+| Der Schatz der Köhlerin | Wald | Der umgestürzte Baum | Köhlerhütte → Skizze; alter Meiler (Spaten) | – | Geschnitzter Holzdrache (ungewöhnlich) |
+| Das Wrack in der Bucht | Küste | Der alte Fischer | Wrack bei Ebbe (Seil) → Seekarte; Sandbank (Spaten) | – | Messingkompass des Kapitäns (selten) |
+| Der Helm des Drachenreiters | Ruinen | Das Mosaik im Burghof | Burgkeller (Laterne) → Plan der Burg; Burggraben (Spaten) | Ranken wegbrennen | Helm des letzten Drachenreiters (kostbar) |
+| Die Krone der Nebelinseln | Nebelinseln | Landung im Nebel | Klamm am Wolkenkamm (Proviant) → Sternkarte; Steinkreis (Spaten, Laterne) | Durch die Schlucht | Krone der Nebelkönigin (sagenhaft) |
+
+Zusätzliche Hinweise (Gerüchte): Holzsammler am Bergsee (Köhlerin), Flaschenpost der Nebelinseln (Wrack), Blick vom Wolkenkamm (Drachenreiter), Lied des Muschelsammlers an der Küste (Krone). Preise beim Händler: Laterne 40, Seil 30, Spaten 35, Proviantbeutel 25 Gold.
+
+Nicht gebaut: das lange Abenteuer mit drei bis fünf Entscheidungen, Beinamen, verborgene Ziele, Gerüchte aus Briefen, vom Händler oder von Expeditionen, Werkbank und Expeditionen (Teil 3). Nichts davon ist verbaut: Ein Rezept der Werkbank ist eine Voraussetzung wie die anderen (Gegenstand → Gegenstand), Expeditionen können Gerüchte und Fundstücke über dieselben Felder vergeben.
+
+## In der App gebaut
+
+Die App zeigt, was der Kern liefert, und rechnet nichts nach (Abnahme offen; einzeln in [Beobachtungen](../beobachtungen/drachenleben-und-abenteuer.md#abenteuer-und-lebensbuch)).
+
+- **Abenteuerbuch** (Fenster `abenteuerbuch`): ein Buch wie Zuchtbuch und Paarungsbuch mit zwei Seiten. Links die Ziele, die das Gestüt kennt (ein „nur gehört“ für Ziele, an denen man noch nicht war), mit „neu“, darunter die Ausrüstung samt gefundenen Kartenstücken; rechts die Seite des Ziels. Wer eine Seite aufschlägt, liest sie (`liesAbenteuerbuchSeite`); die Marke bleibt auf der offenen Seite stehen, bis man umblättert. Es liegt links auf dem Schreibtisch im Kontor, unter der Wandkarte (Platzhalter), steht im Menü, Taste E.
+- **Wandkarte:** Der Klick auf die gemalte Karte im Kontor öffnet sie groß (Fenster `karte`, Platzhalter-Kartenbild). Bekannte Ziele stehen darauf, ein gehobener Schatz als Kreuz, eine offene Schatzsuche mit Fragezeichen, ein Ziel, von dem man nur gehört hat, gestrichelt; ein Klick schlägt seine Seite auf. Der Weg in die Stadt, den die Wandkarte bisher öffnete, bleibt über die Stadt auf der Karte und einen Knopf. Die gemalte Karte im Raum selbst ändert sich noch nicht.
+- **Ausflug:** Eine gesperrte Wahl nennt den Grund des Kerns („Dafür fehlt euch: …“). Eine Wahl mit Probe nennt Name und Art der Probe, bei Proben in einer Disziplin auch „allein leicht, machbar oder schwer“, und bietet zwei Wege: „Selbst spielen“ (bzw. „Selbst lesen“) öffnet das Probe-Fenster, „Allein versuchen“ wählt ohne Minispiel. Der Bericht des Tags zeigt den Ausgang mit Ergebnis und Schwelle bzw. Grabungsstelle und sagt bei Misserfolg, dass es beim nächsten Ausflug wieder geht.
+- **Kurze Proben** (Fenster `probe`): die vorhandenen Spiele Rennen und Zielschießen mit der Aufgabe des Kerns, ohne Gegnerfeld, mit „Zu schlagen“ statt Bestmarke. Die eigenen Kulissen Schlucht und Ranken fehlen noch; die Spiele zeigen vorläufig ihre Kulisse mit Vermerk.
+- **„Karte lesen“** als Raster aus Feldern statt auf der Leinwand: Jedes Feld ist ein bedienbares Element mit Namen (A1 bis F5), Gelände als Farbe und Muster, Landmarken als Tintenzeichen; rechts die Hinweise mit Quelle. Maus: anklicken wählt, Rechtsklick streicht durch, „Hier graben“; Tastatur: Pfeile, Leertaste, Eingabe; der Bildschirmleser sagt Feld, Gelände, Landmarke und Zustand an. Kein Zeitdruck, keine Pause nötig. Von der Spürnase gestrichene Felder sind ausgewaschen und gestrichelt umrandet („nichts“).
+- **Ausrüstung** kauft man bei der Drachenhändlerin (dritter Reiter „Ausrüstung“); Besitz steht dort und im Abenteuerbuch.
+- **Schätze** kommen in die Truhe des Trophäenzimmers und von dort in die Vitrine. Alle vier passen erst ab Kontor-Stufe 2 zugleich hinein.
 
 ## Offene Fragen
 
 - **Verletzungen:** kommen sie mit dem Kampf, und wie wirken sie dann auf Abenteuer?
 - **Jagd:** zurückgestellt.
-- **Hort oder Trophäenzimmer:** Legt die Szene fest, wohin ein Fundstück kommt, oder wählt der Spieler?
-- **Karte:** wie viele Zustände je Ziel; ob das vorhandene Kartenbild im Kontor groß genug ist oder neu gezeichnet wird.
+- **Hort oder Trophäenzimmer:** Legt die Szene fest, wohin ein Fundstück kommt, oder wählt der Spieler? Vorläufig legt es die Szene fest (Schätze der Schatzsuchen ins Trophäenzimmer).
+- **Karte:** ob das vorhandene Kartenbild im Kontor groß genug ist oder neu gezeichnet wird. Vorläufig drei Zustände je Ziel und je gehobenem Schatz eine Einzelheit.
+- **Proben:** Zählt „Karte lesen“ zur Grenze „höchstens eine Probe je Abenteuer“? Vorläufig nein: Je Schatzsuche höchstens eine Probe in einer Disziplin, dazu die Grabung.
 - **Werkbank:** Umfang für die Probe-Schatzsuche (ein oder zwei Rezepte), ob ein Rezept scheitern kann.
 - **Vertrautheit je Ziel:** ob, und wie stark sie Szenen und Funde verschiebt.

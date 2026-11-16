@@ -1,0 +1,279 @@
+/**
+ * Schatzsuchen (design/systeme/abenteuer.md, „Eine Form statt drei Systeme“): Eine Schatzsuche ist ein Eintrag in
+ * `SCHATZSUCHEN`. Ihre Schritte sind gewöhnliche Ausflugsszenen; die Kette entsteht hier aus den Daten:
+ *
+ *   Gerücht → Schritt 1 → … → Grabung (letzter Schritt, Minispiel „Karte lesen“) → besonderes Fundstück
+ *
+ * - Der erste Schritt verlangt das Gerücht der Schatzsuche, jeder weitere, dass der vorige abgeschlossen ist; dazu
+ *   kommen die Gegenstände in `braucht`.
+ * - In jedem Schritt schließt genau eine Wahl ab und bringt die Schatzsuche voran; die andere lässt alles, wie es ist.
+ *   Eine Probe kann scheitern (`misslungen`), dann kommt der Schritt beim nächsten Ausflug wieder.
+ * - Die Grabung ist die Wahl mit der Probe „Karte lesen“; gelingt sie, bekommt das Gestüt das Fundstück (`fund`).
+ * - Die Hinweise der Karte kommen aus Gegenständen (Kartenstücke, sicher, wenn sie ein Schritt bringt) und Gerüchten
+ *   (Zusatz). Mit allen ist die Stelle eindeutig.
+ *
+ * Inhalte, Namen und Texte sind vorläufig und vom Auftraggeber abzunehmen.
+ */
+import type { GegenstandId, GeruechtId } from './abenteuer.ts';
+import {
+  ALLTAGSSZENEN, type AusflugSzeneDef, type AusflugVoraussetzung, type AusflugWahlDef, type AusflugszielId,
+} from './ausfluege.ts';
+import type { GelaendeId, HinweisArt, LandmarkeId } from './minispiele.ts';
+import type { FundstueckId } from './trophaeenzimmer.ts';
+
+/** Ein Schritt einer Schatzsuche; seine `id` ist die ID der Szene (gespeichert in `stand.ausfluege.erlebt`). */
+export interface SchatzsucheSchritt {
+  readonly id: string;
+  readonly ziel: AusflugszielId;
+  readonly titel: string;
+  readonly text: string;
+  /** Gegenstände, ohne die der Schritt nicht vorkommt (das Abenteuerbuch nennt sie). */
+  readonly braucht?: readonly GegenstandId[];
+  readonly passtZu?: AusflugSzeneDef['passtZu'];
+  readonly wahl: readonly [AusflugWahlDef, AusflugWahlDef];
+}
+
+/** Woher ein Hinweis der Karte kommt: ein Gegenstand (Kartenstück) oder ein Gerücht. */
+export type HinweisQuelle =
+  | { readonly art: 'gegenstand'; readonly gegenstand: GegenstandId }
+  | { readonly art: 'geruecht'; readonly geruecht: GeruechtId };
+
+export interface SchatzsucheDef {
+  readonly name: string;
+  /** Wo der Schatz liegt: Seite im Abenteuerbuch und Ort auf der Karte im Kontor. */
+  readonly ziel: AusflugszielId;
+  /** Das Gerücht, das die Schatzsuche ankündigt; ohne es kommt der erste Schritt nicht vor. */
+  readonly geruecht: GeruechtId;
+  /** Der Schatz (`BESONDERE_FUNDSTUECKE`), gehoben mit der Grabung. */
+  readonly fund: FundstueckId;
+  readonly schritte: readonly SchatzsucheSchritt[];
+  /** Karte der Grabung: Gelände, Landmarken und die Hinweise mit ihrer Quelle. */
+  readonly karte: {
+    readonly gelaende: readonly GelaendeId[];
+    readonly landmarken: readonly LandmarkeId[];
+    readonly hinweise: readonly { readonly art: HinweisArt; readonly quelle: HinweisQuelle }[];
+  };
+}
+
+/** Wahl „Karte lesen und graben“ am Ende jeder Schatzsuche (das Fundstück setzt `schatzsucheSzenen`). */
+const grabung = (gefunden: string, misslungen: string): AusflugWahlDef => ({
+  text: 'Karte lesen und graben',
+  probe: { art: 'karte' },
+  ergebnis: { text: gefunden, bindung: 2, stimmung: 1, schliesstAb: true },
+  misslungen: { text: misslungen, bindung: 0.5, erschoepfung: 0.02 },
+});
+
+/**
+ * Die Schatzsuchen (vorläufig, abzunehmen): vier, je eine Stufe der Seltenheit, über die Ziele verteilt. Die Krone der
+ * Nebelinseln führt über zwei Ziele und verlangt das Reiten.
+ */
+export const SCHATZSUCHEN = {
+  koehlerin: {
+    name: 'Der Schatz der Köhlerin', ziel: 'wald', geruecht: 'koehlerin', fund: 'holzdrache',
+    schritte: [
+      {
+        id: 'koehlerin-huette', ziel: 'wald', titel: 'Die Köhlerhütte',
+        text: 'Tief im Wald steht eine verlassene Hütte. Ruß klebt an den Balken, und {name} niest, als ihr eintretet.',
+        wahl: [
+          {
+            text: 'Die Hütte durchsuchen',
+            ergebnis: { text: 'Unter einer losen Diele findet {name} ein rußiges Blatt mit Strichen und Zeichen. Es ist eine Skizze des Waldes.', gegenstand: 'koehlerskizze', bindung: 1, schliesstAb: true },
+          },
+          {
+            text: 'Nur kurz rasten',
+            ergebnis: { text: 'Ihr rastet auf der Schwelle. {name} döst in der Sonne, die Hütte läuft nicht weg.', bindung: 1.5, stimmung: 1 },
+          },
+        ],
+      },
+      {
+        id: 'koehlerin-meiler', ziel: 'wald', titel: 'Der alte Meiler', braucht: ['spaten'],
+        text: 'Auf der Skizze ist eine Lichtung eingezeichnet. Dort stand einst der Meiler der Köhlerin. {name} schnuppert am verkohlten Boden.',
+        wahl: [
+          grabung(
+            'Der Spaten stößt auf Holz. In einem Kästchen liegt ein kleiner geschnitzter Drache, dunkel vom Rauch.',
+            'Ihr grabt ein tiefes Loch und findet nur Asche. {name} schaut dich schief an. Ein andermal.',
+          ),
+          { text: 'Über die Lichtung streifen', ergebnis: { text: 'Ihr lasst den Spaten liegen und streift über die Lichtung. {name} jagt einen Falter.', stimmung: 1, bindung: 1 } },
+        ],
+      },
+    ],
+    karte: {
+      gelaende: ['wald', 'wiese', 'moos'], landmarken: ['huette', 'eiche', 'quelle', 'meiler'],
+      hinweise: [
+        { art: 'nahe', quelle: { art: 'gegenstand', gegenstand: 'koehlerskizze' } },
+        { art: 'gelaende', quelle: { art: 'gegenstand', gegenstand: 'koehlerskizze' } },
+        { art: 'richtung', quelle: { art: 'geruecht', geruecht: 'meilerquelle' } },
+      ],
+    },
+  },
+  wrack: {
+    name: 'Das Wrack in der Bucht', ziel: 'kueste', geruecht: 'wrack', fund: 'kompass',
+    schritte: [
+      {
+        id: 'wrack-ebbe', ziel: 'kueste', titel: 'Das Wrack bei Ebbe', braucht: ['seil'],
+        text: 'Bei Ebbe liegt das Wrack fast trocken. Der Rumpf ist schief, und durch ein Loch im Deck geht es hinab ins Dunkel.',
+        passtZu: { wesen: ['mutig', 'neugierig'] },
+        wahl: [
+          {
+            text: 'Am Seil hinabsteigen',
+            ergebnis: { text: 'Du kletterst am Seil hinab, {name} hält oben Wache. In der Kajüte liegt eine fleckige Seekarte der Bucht.', gegenstand: 'seekarte', bindung: 1, erschoepfung: 0.02, schliesstAb: true },
+          },
+          {
+            text: 'Vom Strand aus schauen',
+            ergebnis: { text: 'Ihr bleibt am Strand und schaut, wie die Flut zurückkommt. {name} faucht die Wellen an.', stimmung: 1, bindung: 1 },
+          },
+        ],
+      },
+      {
+        id: 'wrack-sandbank', ziel: 'kueste', titel: 'Die Sandbank', braucht: ['spaten'],
+        text: 'Die Seekarte zeigt die Sandbank vor der Bucht. Bei Ebbe watet ihr hinaus, und {name} scharrt schon im nassen Sand.',
+        wahl: [
+          grabung(
+            'Unter einer Handbreit Sand glänzt Messing: ein Kompass, grün angelaufen. Die Nadel zittert und zeigt nach Norden.',
+            'Das Loch füllt sich schneller mit Wasser, als ihr graben könnt, und die Flut kommt. Ein andermal.',
+          ),
+          { text: 'Muscheln sammeln', ergebnis: { text: 'Ihr sammelt Muscheln, bis die Flut kommt. {name} trägt die schönste im Maul nach Hause.', stimmung: 1, bindung: 1 } },
+        ],
+      },
+    ],
+    karte: {
+      gelaende: ['sand', 'fels', 'wiese'], landmarken: ['wrack', 'pfahl', 'felsnadel', 'kiefer'],
+      hinweise: [
+        { art: 'richtung', quelle: { art: 'gegenstand', gegenstand: 'seekarte' } },
+        { art: 'gelaende', quelle: { art: 'gegenstand', gegenstand: 'seekarte' } },
+        { art: 'nahe', quelle: { art: 'geruecht', geruecht: 'flaschenpost' } },
+      ],
+    },
+  },
+  drachenreiter: {
+    name: 'Der Helm des Drachenreiters', ziel: 'ruinen', geruecht: 'drachenreiter', fund: 'reiterhelm',
+    schritte: [
+      {
+        id: 'reiter-keller', ziel: 'ruinen', titel: 'Der Burgkeller', braucht: ['laterne'],
+        text: 'Hinter dem Burghof führt eine Treppe in den Keller. Dornenranken wachsen dicht vor der Tür, dahinter siehst du im Laternenlicht Regale.',
+        passtZu: { wesen: ['ungestuem'] },
+        wahl: [
+          {
+            text: 'Ranken wegbrennen lassen',
+            probe: { art: 'disziplin', kulisse: 'ranken', schwierigkeit: 40 },
+            ergebnis: {
+              text: '{name} brennt die Ranken Stück für Stück weg, ohne die Tür zu treffen. Im Keller liegt ein Plan der Burg auf Pergament.',
+              gegenstand: 'burgplan', bindung: 1.5, erfahrung: { disziplin: 'zielschiessen', wert: 0.5 }, schliesstAb: true,
+            },
+            misslungen: { text: 'Die Ranken glimmen nur und wachsen gleich wieder zu. {name} schnaubt enttäuscht. Ein andermal.', bindung: 0.5 },
+          },
+          {
+            text: 'Auf der Treppe rasten',
+            ergebnis: { text: 'Ihr setzt euch auf die Treppe und esst euer Brot. {name} bekommt die Rinde.', bindung: 1.5 },
+          },
+        ],
+      },
+      {
+        id: 'reiter-graben', ziel: 'ruinen', titel: 'Im Burggraben', braucht: ['spaten'],
+        text: 'Der Plan zeigt den alten Burggraben. Heute wachsen dort Heide und Moos. {name} läuft den Graben ab, die Nase am Boden.',
+        wahl: [
+          grabung(
+            'Der Spaten trifft Metall. Ihr hebt einen Helm mit Flügelkamm aus der Erde. {name} betrachtet ihn lange.',
+            'Nur Steine und Wurzeln. {name} legt sich in die Heide und wartet. Ein andermal.',
+          ),
+          { text: 'Den Graben entlanggehen', ergebnis: { text: 'Ihr folgt dem Graben einmal um die Burg. {name} klettert auf jede Mauer.', stimmung: 1, bindung: 1 } },
+        ],
+      },
+    ],
+    karte: {
+      gelaende: ['heide', 'moos', 'fels'], landmarken: ['turm', 'tor', 'brunnen', 'eiche'],
+      hinweise: [
+        { art: 'nahe', quelle: { art: 'gegenstand', gegenstand: 'burgplan' } },
+        { art: 'richtung', quelle: { art: 'gegenstand', gegenstand: 'burgplan' } },
+        { art: 'gelaende', quelle: { art: 'geruecht', geruecht: 'burggraben' } },
+      ],
+    },
+  },
+  nebelkrone: {
+    name: 'Die Krone der Nebelinseln', ziel: 'nebelinseln', geruecht: 'steinkreis', fund: 'nebelkrone',
+    schritte: [
+      {
+        id: 'krone-klamm', ziel: 'wolkenkamm', titel: 'Die Klamm', braucht: ['proviant'],
+        text: 'Hinter dem Wolkenkamm öffnet sich eine enge Klamm. Wind pfeift zwischen den Wänden. An ihrem Ende soll ein alter Horst liegen.',
+        passtZu: { wesen: ['mutig', 'ehrgeizig'], beschaeftigung: ['fliegen'] },
+        wahl: [
+          {
+            text: 'Durch die Klamm fliegen',
+            probe: { art: 'disziplin', kulisse: 'schlucht', schwierigkeit: 40 },
+            ergebnis: {
+              text: '{name} jagt zwischen den Felswänden hindurch und landet am Horst. Zwischen alten Ästen liegt eine Tafel aus Bernstein voller Sterne.',
+              gegenstand: 'sternkarte', bindung: 2, erfahrung: { disziplin: 'rennen', wert: 1 }, erschoepfung: 0.04, schliesstAb: true,
+            },
+            misslungen: { text: 'Eine Böe drückt {name} gegen die Wand. {Er} dreht ab, und ihr landet erschöpft auf dem Kamm. Ein andermal.', bindung: 0.5, erschoepfung: 0.04 },
+          },
+          {
+            text: 'Über dem Kamm kreisen',
+            ergebnis: { text: 'Ihr kreist lange über dem Kamm und schaut in die Klamm hinab. {name} brummt zufrieden.', bindung: 2, stimmung: 1 },
+          },
+        ],
+      },
+      {
+        id: 'krone-steinkreis', ziel: 'nebelinseln', titel: 'Der Steinkreis', braucht: ['spaten', 'laterne'],
+        text: 'Im Nebel stehen die Steine im Kreis. Die Laterne macht einen kleinen hellen Raum, und die Sterne der Tafel passen zu den Steinen.',
+        wahl: [
+          grabung(
+            'Unter dem Moos liegt eine flache Kiste. Darin eine Krone, leicht wie Glas. {name} legt den Kopf auf deine Schulter, ganz still.',
+            'Die Kiste ist nicht hier. Der Nebel wird dichter, und ihr müsst zurück. Ein andermal.',
+          ),
+          { text: 'Dem Nebel lauschen', ergebnis: { text: 'Ihr sitzt im Kreis und lauscht. Irgendwo rufen Möwen, und {name} hält ganz still.', bindung: 1.5, stimmung: 1 } },
+        ],
+      },
+    ],
+    karte: {
+      gelaende: ['moos', 'fels', 'sand', 'heide'], landmarken: ['menhir', 'felsnadel', 'quelle', 'kiefer'],
+      hinweise: [
+        { art: 'richtung', quelle: { art: 'gegenstand', gegenstand: 'sternkarte' } },
+        { art: 'nahe', quelle: { art: 'gegenstand', gegenstand: 'sternkarte' } },
+        { art: 'gelaende', quelle: { art: 'geruecht', geruecht: 'nebellied' } },
+      ],
+    },
+  },
+} as const satisfies Readonly<Record<string, SchatzsucheDef>>;
+export type SchatzsucheId = keyof typeof SCHATZSUCHEN;
+export const SCHATZSUCHE_IDS = Object.keys(SCHATZSUCHEN) as readonly SchatzsucheId[];
+
+/** Voraussetzung eines Hinweises als Ausflugs-Voraussetzung (Gegenstand bzw. Gerücht vorhanden). */
+export function quelleAlsVoraussetzung(q: HinweisQuelle): AusflugVoraussetzung {
+  switch (q.art) {
+    case 'gegenstand': return { art: 'gegenstand', gegenstand: q.gegenstand };
+    case 'geruecht': return { art: 'geruecht', geruecht: q.geruecht };
+    default: return q satisfies never;
+  }
+}
+
+/**
+ * Die Szenen einer Schatzsuche: je Schritt eine Ausflugsszene mit den Voraussetzungen der Kette (Gerücht bzw. voriger
+ * Schritt abgeschlossen, dazu `braucht`). Die Grabung bringt das Fundstück.
+ */
+export function schatzsucheSzenen(def: SchatzsucheDef): AusflugSzeneDef[] {
+  return def.schritte.map((schritt, i): AusflugSzeneDef => {
+    const kette: AusflugVoraussetzung = i === 0
+      ? { art: 'geruecht', geruecht: def.geruecht }
+      : { art: 'abgeschlossen', szene: def.schritte[i - 1]!.id };
+    const mitFund = (w: AusflugWahlDef): AusflugWahlDef => (w.probe?.art === 'karte'
+      ? { ...w, ergebnis: { ...w.ergebnis, besonderesFundstueck: def.fund } }
+      : w);
+    return {
+      id: schritt.id, ziel: schritt.ziel, titel: schritt.titel, text: schritt.text,
+      ...(schritt.passtZu ? { passtZu: schritt.passtZu } : {}),
+      voraussetzungen: [kette, ...(schritt.braucht ?? []).map((gegenstand): AusflugVoraussetzung => ({ art: 'gegenstand', gegenstand }))],
+      wahl: [mitFund(schritt.wahl[0]), mitFund(schritt.wahl[1])],
+    };
+  });
+}
+
+/** Alle Ausflugsszenen: die alltäglichen und die Schritte der Schatzsuchen. */
+export const AUSFLUG_SZENEN: readonly AusflugSzeneDef[] = [
+  ...ALLTAGSSZENEN,
+  ...SCHATZSUCHE_IDS.flatMap((id) => schatzsucheSzenen(SCHATZSUCHEN[id])),
+];
+
+/** Zu welcher Schatzsuche ein Schritt gehört (Szenen-ID → Schatzsuche); alltägliche Szenen fehlen. */
+export const SCHATZSUCHE_DER_SZENE: ReadonlyMap<string, SchatzsucheId> = new Map(
+  SCHATZSUCHE_IDS.flatMap((id) => SCHATZSUCHEN[id].schritte.map((s) => [s.id, id] as const)),
+);

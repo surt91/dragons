@@ -30,17 +30,30 @@
  *   eingeräumt, eine Trophäe in der Truhe, eine auf dem Ehrenplatz; das einzige Fundstück des Katalogs (Horn eines
  *   uralten Wilddrachen) liegt in der Truhe; an der Wand ein Bildnis, eine erste Schleife und die gewidmete Gedenktafel
  *   eines verstorbenen Drachen (der Abschied ist nachgetragen), die übrigen Rahmen leer
+ * - `abenteuer`: der Stand `ausgebaut` mit Schatzsuchen (ADR 0024), alles über Ausflüge und Käufe gespielt, nur die
+ *   Gerüchte sind nachgetragen: Die Köhlerin ist abgeschlossen (Holzdrache in der Truhe des Trophäenzimmers), der Helm
+ *   des Drachenreiters mitten im Verlauf (Burgkeller erlebt, Plan der Burg gefunden, dazu das Gerücht vom Burggraben –
+ *   der nächste Ausflug zu den Ruinen führt zur Grabung mit „Karte lesen“), das Wrack nur als Gerücht (das Seil fehlt);
+ *   am Bergsee ein gewöhnlicher Ausflug. Spaten und Laterne sind gekauft, Seil und Proviant nicht. Mindestens zwei
+ *   besondere Tage sind übrig, die Seiten des Abenteuerbuchs ungelesen
+ * - `proben`: der Stand `ausgebaut` vor den Proben der Schatzsuchen (ADR 0024): die Gerüchte vom Helm des Drachenreiters
+ *   (mit dem Hinweis vom Burggraben) und von der Krone der Nebelinseln (nachgetragen), Laterne und Proviant gekauft,
+ *   noch kein Spaten; drei besondere Tage übrig. Ein Ausflug zu den Ruinen führt zur Probe „Ranken wegbrennen“, einer
+ *   zum Wolkenkamm (im Flug) zu „Durch die Schlucht“; für Aufnahmen beginnt `?ausflug=D1:ruinen` den Ausflug gleich beim
+ *   Laden (spiel.svelte.ts). Der Durchspieltest spielt von hier die Schatzsuche des Drachenreiters zu Ende
  */
 import {
   DISZIPLINEN, type Disziplin, GERAETE, type GeraetId, type PartnerArt, type SpielArt, type Spielstand, type StartErgebnis, type Zeitraumbericht, baueAus, behalteJungtier, benenneDrache,
   bereiteStartVor, bestaetigeZuwendung, bruteAus, bruthausInfo, deckkatalog, eigeneDrachen, festtagInWoche, freieBoxen,
   freieZuchtbuchPlaetze, gibEiAb, kaufeDrache, kaufeGeraet, istZuchtreif, kinderstubeInfo, lebensphase, markiereGelesen, naechsteWoche,
   neuesSpiel, pflegeBrut, pruefeAusbrueten, pruefeEintragung, pruefeKauf, pruefeStart, pruefeVerpaarung, setzeSchwerpunkt, stallDrachen,
-  standardArtVon, stellePersonalEin, LEHRAUFTRAG, ausstellbareStuecke, erinnerungen, haengeAuf, legeInsLager, nimmFundstueckAuf, stelleAuf, widmeGedenktafel, TECHNIKEN, beginneLehrauftrag, lehrauftraege, pruefeLehrauftrag, veranstaltungFuer, trageInZuchtbuchEin, verpaareDrachen, vermittleDrache, werteStartAus, zuchtbuch, zuwendungsplan,
+  standardArtVon, stellePersonalEin, type AusflugszielId, type GeruechtId, type ProbenAusfuehrung, ausflugsProbe, beginneAusflug, besondereTage,
+  kaufeGegenstand, pruefeAusflug, schatzkarte, waehleImAusflug, LEHRAUFTRAG, ausstellbareStuecke, erinnerungen, haengeAuf, legeInsLager, nimmFundstueckAuf, stelleAuf, widmeGedenktafel, TECHNIKEN, beginneLehrauftrag, lehrauftraege, pruefeLehrauftrag, veranstaltungFuer, trageInZuchtbuchEin, verpaareDrachen, vermittleDrache, werteStartAus, zuchtbuch, zuwendungsplan,
 } from '@drachen/kern';
 
 const DEMO_NAMEN = [
   'start', 'schlupf', 'kinderstube', 'erwachsen', 'ausgebaut', 'zucht', 'jungtiere', 'lindwurm', 'zielschiessen', 'trainingsplatz', 'trophaeenzimmer',
+  'abenteuer', 'proben',
 ] as const;
 export type DemoName = (typeof DEMO_NAMEN)[number];
 
@@ -533,9 +546,78 @@ function trophaeenzimmerDemo(): Demo {
   return { stand: s, bericht };
 }
 
+/** Ein besonderer Tag mit Ausflug: Fehlt der Tag, vergeht vorher eine Woche (bis zu einer Jahreszeit lang). */
+function mitTag(s0: Spielstand, drachenId: string, ziel: AusflugszielId): { stand: Spielstand; bericht: Zeitraumbericht | null } {
+  let s = s0;
+  let bericht: Zeitraumbericht | null = null;
+  for (let i = 0; i < 8 && pruefeAusflug(s, drachenId, ziel) !== null; i++) ({ stand: s, bericht } = woche(s));
+  return { stand: s, bericht };
+}
+
+/**
+ * Ein Ausflug mit der ersten Wahl; verlangt sie eine Probe, wird sie gespielt, wie `ausfuehrung` es aus der Aufgabe
+ * macht. Liefert den Stand danach (unverändert, wenn der Ausflug nicht ging).
+ */
+function ausflugMit(
+  s0: Spielstand, drachenId: string, ziel: AusflugszielId, ausfuehrung?: (s: Spielstand) => ProbenAusfuehrung,
+): { stand: Spielstand; bericht: Zeitraumbericht | null } {
+  const t = mitTag(s0, drachenId, ziel);
+  return {
+    stand: versuche(t.stand, (x) => {
+      const nach = beginneAusflug(x, drachenId, ziel).stand;
+      return waehleImAusflug(nach, 0, ausfuehrung?.(nach)).stand;
+    }),
+    bericht: t.bericht,
+  };
+}
+
+function abenteuerDemo(): Demo {
+  let { stand: s, bericht } = ausgebaut();
+  for (const st of s.wettbewerb.offeneStarts) s = versuche(s, (x) => werteStartAus(x, st.id, 'coach').stand);
+  const drache = eigeneDrachen(s).find((d) => pruefeAusflug(s, d.id, 'wald') === null || lebensphase(d, s.woche) === 'adult');
+  if (!drache) return { stand: s, bericht };
+  // nachgetragen: die Gerüchte (im Spiel kommen sie aus Ausflugsszenen am Wald, an der Küste und bei den Ruinen)
+  const geruechte: GeruechtId[] = ['koehlerin', 'drachenreiter', 'burggraben', 'wrack'];
+  s = { ...s, ausfluege: { ...s.ausfluege, geruechte: [...new Set([...s.ausfluege.geruechte, ...geruechte])] } };
+  s = reich(s, 400);
+  for (const g of ['spaten', 'laterne'] as const) s = versuche(s, (x) => kaufeGegenstand(x, g));
+  const schritte: [AusflugszielId, ((x: Spielstand) => ProbenAusfuehrung)?][] = [
+    // Köhlerin: Hütte (Skizze), dann die Grabung an der richtigen Stelle (der Vorführstand kennt sie aus dem Kern)
+    ['wald'],
+    ['wald', (x) => ({ grabung: schatzkarte(x.zufall.seed, 'koehlerin').schatz })],
+    // Drachenreiter: Burgkeller mit der Probe „Ranken wegbrennen“, gespielt genau auf die Schwelle
+    ['ruinen', (x) => {
+      const p = ausflugsProbe(x, 0);
+      return p?.art === 'disziplin' ? { punkte: Math.ceil(p.schwelle) } : 'allein';
+    }],
+    ['bergsee'],
+  ];
+  for (const [ziel, ausfuehrung] of schritte) {
+    const r = ausflugMit(s, drache.id, ziel, ausfuehrung);
+    s = r.stand;
+    bericht = r.bericht ?? bericht;
+  }
+  // zwei besondere Tage für die Grabung bei den Ruinen (einmal daneben, einmal richtig)
+  for (let i = 0; i < 8 && besondereTage(s).uebrig < 2; i++) ({ stand: s, bericht } = woche(s));
+  return { stand: s, bericht };
+}
+
+function probenDemo(): Demo {
+  let { stand: s, bericht } = ausgebaut();
+  for (const st of s.wettbewerb.offeneStarts) s = versuche(s, (x) => werteStartAus(x, st.id, 'coach').stand);
+  // nachgetragen: die Gerüchte (im Spiel aus dem Mosaik im Burghof bzw. der Landung im Nebel)
+  const geruechte: GeruechtId[] = ['drachenreiter', 'burggraben', 'steinkreis'];
+  s = { ...s, ausfluege: { ...s.ausfluege, geruechte: [...new Set([...s.ausfluege.geruechte, ...geruechte])] } };
+  s = reich(s, 400);
+  for (const g of ['laterne', 'proviant'] as const) s = versuche(s, (x) => kaufeGegenstand(x, g));
+  // drei besondere Tage: Burgkeller, einmal daneben gegraben, einmal richtig
+  for (let i = 0; i < 8 && besondereTage(s).uebrig < 3; i++) ({ stand: s, bericht } = woche(s));
+  return { stand: s, bericht };
+}
+
 export const DEMOS: Readonly<Record<DemoName, () => Demo>> = {
   start, schlupf, kinderstube, erwachsen, ausgebaut, zucht, jungtiere, lindwurm, zielschiessen, trainingsplatz: trainingsplatzDemo,
-  trophaeenzimmer: trophaeenzimmerDemo,
+  trophaeenzimmer: trophaeenzimmerDemo, abenteuer: abenteuerDemo, proben: probenDemo,
 };
 
 /**

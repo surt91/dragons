@@ -6,7 +6,7 @@
  * `WEGKLICKBAR` (unten) und in der Registrierung der Komponenten (fenster/fensterarten.ts).
  */
 import {
-  type AnlageId, type BriefArt, type GebaeudeId, type GeraetId, type SpielArt, type Spielstand, type TagErgebnis, type Taetigkeit,
+  type AnlageId, type BriefArt, type GebaeudeId, type GeraetId, type ProbenErgebnis, type SpielArt, type Spielstand, type TagErgebnis, type Taetigkeit,
   type Uebungsziel, type WandstueckId, istSpielArt,
 } from '@drachen/kern';
 import { istAnlage, uebungszielAusText } from './trainingsplatz.ts';
@@ -22,6 +22,11 @@ export function istRaum(id: string): id is RaumId {
 }
 
 export type SteckbriefReiter = 'steckbrief' | 'lebensbuch' | 'gene' | 'abstammung';
+
+/** Reiter der Drachenhändlerin. */
+export const HAENDLER_REITER = ['kaufen', 'verkaufen', 'ausruestung'] as const;
+export type HaendlerReiter = (typeof HAENDLER_REITER)[number];
+const istHaendlerReiter = (x: string): x is HaendlerReiter => (HAENDLER_REITER as readonly string[]).includes(x);
 
 /** Linke Seite des Zuchtbuchs: Stammbaum der Linie oder die zwölf Plätze. */
 export type ZuchtbuchReiter = 'stammbaum' | 'eingetragen';
@@ -40,8 +45,18 @@ export type FensterAuftrag =
   | { art: 'halt' }
   | { art: 'weiterFragen'; einzel: boolean }
   | { art: 'ausflug'; drachenId: string }
+  /**
+   * Probe im laufenden Ausflug (ADR 0024): das Minispiel zur Wahl `wahl` (kurze Fassung eines Wettbewerbsspiels oder
+   * „Karte lesen“); das Ergebnis geht mit der Wahl an den Kern.
+   */
+  | { art: 'probe'; wahl: 0 | 1 }
+  /** Abenteuerbuch (ADR 0024): Seiten je Ausflugsziel, optional bei einem Ziel aufgeschlagen. */
+  | { art: 'abenteuerbuch'; ziel?: string }
+  /** Wandkarte im Kontor groß: die Ausflugsziele, die das Gestüt kennt; von dort ins Abenteuerbuch oder in die Stadt. */
+  | { art: 'karte' }
   | { art: 'technik'; drachenId: string }
-  | { art: 'tag'; ergebnis: TagErgebnis }
+  /** Ergebnis eines besonderen Tags; nach einem Ausflug mit Probe auch ihr Ausgang. */
+  | { art: 'tag'; ergebnis: TagErgebnis; probe?: ProbenErgebnis | null }
   | { art: 'bindungsmoment'; briefId: string }
   | { art: 'kinderstube'; drachenId?: string }
   | { art: 'standardtafel'; artId?: SpielArt; drachenId?: string }
@@ -63,7 +78,8 @@ export type FensterAuftrag =
   | { art: 'spielstaende' }
   | { art: 'person'; personalId: string }
   | { art: 'gesinde' }
-  | { art: 'haendler' }
+  /** Drachenhändlerin, optional bei einem Reiter aufgeschlagen (Kaufen, Verkaufen, Ausrüstung). */
+  | { art: 'haendler'; reiter?: HaendlerReiter }
   | { art: 'geraetehaendler' }
   | { art: 'anschlagbrett' }
   | { art: 'minispiel'; startId: string }
@@ -111,6 +127,9 @@ export type AuftragVon<A extends FensterArt> = Extract<FensterAuftrag, { art: A 
  */
 const WEGKLICKBAR: { readonly [A in FensterArt]: boolean } = {
   minispiel: false,
+  // die Probe hat Folgen (ihr Ergebnis entscheidet die Wahl); „Zurück zur Wahl“ führt ohne Folgen hinaus
+  probe: false,
+  abenteuerbuch: true, karte: true,
   ausbau: true, bauplaene: true, steckbrief: true, zuwendung: true, name: true, futterplan: true, plaene: true, jahreszeit: true,
   halt: true, weiterFragen: true, ausflug: true, technik: true, tag: true, bindungsmoment: true, kinderstube: true,
   standardtafel: true, jahreswertung: true, freieBox: true, ei: true, eierkiste: true, temperatur: true, paarung: true,
@@ -165,6 +184,9 @@ const KURZTEXT: { readonly [A in FensterArt]: KurztextLeser<A> } = {
   halt: nurArt('halt'),
   weiterFragen: (wert) => ({ art: 'weiterFragen', einzel: wert === 'einzel' }),
   ausflug: (wert) => (wert ? { art: 'ausflug', drachenId: wert } : null),
+  probe: (wert) => (wert === '0' || wert === '1' ? { art: 'probe', wahl: wert === '0' ? 0 : 1 } : null),
+  abenteuerbuch: (wert) => (wert ? { art: 'abenteuerbuch', ziel: wert } : { art: 'abenteuerbuch' }),
+  karte: nurArt('karte'),
   technik: (wert) => (wert ? { art: 'technik', drachenId: wert } : null),
   // der Tagesbericht trägt das Ergebnis eines Tages und lässt sich nicht aus der Adresse öffnen
   tag: () => null,
@@ -200,7 +222,7 @@ const KURZTEXT: { readonly [A in FensterArt]: KurztextLeser<A> } = {
   spielstaende: nurArt('spielstaende'),
   person: (wert) => (wert ? { art: 'person', personalId: wert } : null),
   gesinde: nurArt('gesinde'),
-  haendler: nurArt('haendler'),
+  haendler: (wert) => (istHaendlerReiter(wert) ? { art: 'haendler', reiter: wert } : { art: 'haendler' }),
   geraetehaendler: nurArt('geraetehaendler'),
   anschlagbrett: nurArt('anschlagbrett'),
   minispiel: (wert, _, st) => {

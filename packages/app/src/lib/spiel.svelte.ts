@@ -9,7 +9,7 @@
  * Vorführstände (`?demo=start|ausgebaut|zucht|…`, siehe demo.ts) werden nicht gespeichert – für Aufnahmen und Tests.
  */
 import {
-  GERAETE, type GeraetId, type Spielstand, type WeiterErgebnis, type Zeitraumbericht, naechsteWoche, neuesSpiel as kernNeuesSpiel,
+  GERAETE, type GeraetId, type Spielstand, type WeiterErgebnis, type Zeitraumbericht, beginneAusflug, naechsteWoche, neuesSpiel as kernNeuesSpiel,
   serialisiere, weiter as kernWeiter,
 } from '@drachen/kern';
 import {
@@ -89,6 +89,15 @@ class Spiel {
       if (geraete !== null) stand = { ...stand, geraete: geraete === 'keine' ? [] : (geraete.split(',').filter((g) => g in GERAETE) as GeraetId[]) };
       // und einen vollen Trophäenschrank, `?trophaeen=viele` (Regal und Trophäenfenster)
       if (new URLSearchParams(location.search).get('trophaeen') === 'viele') stand = mitVielenTrophaeen(stand);
+      // und einen Ausflug beginnen, `?ausflug=D1:ruinen` (Szene mit Probe, Probe-Fenster)
+      const [ausflugDrache, ausflugZiel] = (new URLSearchParams(location.search).get('ausflug') ?? '').split(':');
+      if (ausflugDrache && ausflugZiel) {
+        try {
+          stand = beginneAusflug(stand, ausflugDrache, ausflugZiel).stand;
+        } catch (e) {
+          console.error(e);
+        }
+      }
       this.stand = stand;
       this.bericht = d.bericht;
       return;

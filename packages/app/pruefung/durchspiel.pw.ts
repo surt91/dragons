@@ -19,6 +19,10 @@
  * - Trophäenzimmer (ADR 0023) im Vorführstand `trophaeenzimmer`: durch die Tür im Kontor, Fundstück aus der Truhe in
  *   die Vitrine ziehen, per Antippen umstellen, zurück in die Truhe ziehen, mit der Tastatur aufstellen; Pokalschrank
  *   von selbst einräumen nach Rückfrage; Erinnerung aufhängen, groß ansehen, abnehmen.
+ * - Abenteuer (ADR 0024) im Vorführstand `proben`: Gerücht im Abenteuerbuch (Taste E) → Burgkeller, der Drache brennt
+ *   die Ranken allein weg → Spaten bei der Händlerin → Grabung mit „Karte lesen“ daneben (Maus), die Szene bleibt offen
+ *   → beim nächsten Ausflug richtig (Tastatur; die Stelle liest der Test aus den Hinweisen, wie ein Spieler) →
+ *   Wandkarte → der Helm aus der Truhe in die Vitrine.
  *
  * Jeder Test endet ohne Fehler in der Browser-Konsole (`fixtures.ts`). Der Ablauf hängt am Seed, nicht an der Uhr:
  * Das eigene Spiel beginnt mit `?seed=<SEED>`; gewartet wird auf Zustände (`data-raum`, `data-fenster`, `data-woche`,
@@ -852,4 +856,167 @@ test('Trophäenzimmer: einräumen, umstellen, ins Lager, Tastatur; Erinnerung au
   pruefe(await s.warteAuf(`!document.querySelector('[data-fensterschicht] [data-erinnerung-gross]')`, 4000), 'Fenster der Erinnerung geschlossen');
   pruefe(await s.warteAuf(`!document.querySelector('[data-fensterschicht] [data-rahmen="${platz}"][data-belegt]')`, 4000), 'der Rahmen ist wieder leer');
   await s.schliesseAlles();
+});
+
+/**
+ * Karte lesen wie ein Spieler: die Felder und die Hinweise, wie sie auf dem Bildschirm stehen (Haken am Raster und an
+ * den Hinweisen), keine Lage des Schatzes. Liefert die Felder, die zu allen Hinweisen passen und nicht gestrichen sind,
+ * und ein Feld, das nicht passt (für den falschen Versuch).
+ */
+async function liesKarte(s: Spieler): Promise<{ passend: string[]; falsch: string | null; zeiger: string }> {
+  return s.auswerten(`(() => {
+    const feld = (n) => ({ spalte: n.charCodeAt(0) - 65, zeile: Number(n.slice(1)) - 1 });
+    const felder = [...document.querySelectorAll('[data-minispiel="kartelesen"] [data-feld]')].map((el) => ({
+      name: el.dataset.feld, ...feld(el.dataset.feld), gelaende: el.dataset.gelaende, landmarke: el.dataset.landmarke !== undefined,
+      gestrichen: el.dataset.ausgeschlossen !== undefined,
+    }));
+    const hinweise = [...document.querySelectorAll('[data-minispiel="kartelesen"] [data-hinweis-art]')].map((el) => ({ ...JSON.parse(el.dataset.hinweisArt), bei: el.dataset.bei ? feld(el.dataset.bei) : null }));
+    const RICHTUNG = { nord: [0, -1], sued: [0, 1], ost: [1, 0], west: [-1, 0] };
+    const passt = (f, h) => {
+      if (h.art === 'gelaende') return f.gelaende === h.gelaende;
+      if (h.art === 'nahe') return Math.max(Math.abs(f.spalte - h.bei.spalte), Math.abs(f.zeile - h.bei.zeile)) === 1;
+      const [ds, dz] = RICHTUNG[h.richtung];
+      return dz !== 0 ? Math.sign(f.zeile - h.bei.zeile) === dz : Math.sign(f.spalte - h.bei.spalte) === ds;
+    };
+    const grabbar = felder.filter((f) => !f.landmarke && !f.gestrichen);
+    const passend = grabbar.filter((f) => hinweise.every((h) => passt(f, h))).map((f) => f.name);
+    const falsch = grabbar.find((f) => !hinweise.every((h) => passt(f, h)))?.name ?? null;
+    const zeiger = document.querySelector('[data-minispiel="kartelesen"] [data-zeiger]')?.dataset.feld ?? '';
+    return { passend, falsch, zeiger };
+  })()`);
+}
+
+test('Abenteuer: Schatzsuche vom Gerücht bis in die Vitrine, mit „Karte lesen“ daneben und richtig', async ({ page }, info) => {
+  test.setTimeout(info.timeout * 3);
+  const s = await neuerSpieler(page);
+  await s.gehe('/?demo=proben#/kontor');
+  pruefe(await s.raumBereit(), 'Kontor bereit');
+
+  // Der Vorführstand wird nicht gespeichert: Alles geht ohne neues Laden der Seite, über Raum und Hotspots
+  const ausflugZuDenRuinen = async (): Promise<void> => {
+    await s.setzeHash('#/box/D1');
+    const ball = await s.treffer('ball', 'Ausflug');
+    pruefe(ball, 'Ball in der Box');
+    if (ball) await s.klickeBuehne(ball[0], ball[1]);
+    pruefe(await s.klickeKnopf('Ziel wählen'), 'Reisekarte öffnen');
+    pruefe(await s.klickeSelektor('[data-fensterschicht] li:has-text("Ruinen") button'), 'zu den Ruinen aufbrechen');
+    pruefe(await s.warteAuf(`!!document.querySelector('[data-fensterschicht] [data-ausflug-wahl]')`, 5000), 'Szene mit Wahl');
+  };
+  const seiteRuinen = async (): Promise<string> => {
+    await s.taste('e');
+    pruefe((await s.warteAufFenster((t) => t === 'Abenteuerbuch', 5000)) === 'Abenteuerbuch', 'Abenteuerbuch mit Taste E');
+    pruefe(await s.klickeSelektor('[data-fensterschicht] [data-ziel="ruinen"]'), 'Seite der Ruinen');
+    const text = await s.auswerten<string>(`document.querySelector('[data-fensterschicht] [data-abenteuer-seite="ruinen"]')?.textContent ?? ''`);
+    await s.schliesseAlles();
+    return text;
+  };
+
+  await test.step('Gerücht im Abenteuerbuch', async () => {
+    const text = await seiteRuinen();
+    pruefe(text.includes('Der Helm des Drachenreiters') && text.includes('Gerücht'), 'Schatzsuche als Gerücht bekannt');
+    await s.foto('a1-abenteuerbuch-geruecht');
+  });
+
+  await test.step('Schritt 1: Burgkeller, der Drache brennt die Ranken allein weg', async () => {
+    await ausflugZuDenRuinen();
+    pruefe(await s.warteAufText('Der Burgkeller'), 'Szene „Der Burgkeller“');
+    pruefe((await s.zaehle('[data-fensterschicht] [data-wahl-probe="0"][data-probe-art="zielschiessen"]')) === 1, 'Wahl mit Probe im Zielschießen');
+    pruefe((await s.zaehle('[data-fensterschicht] [data-einschaetzung]')) === 1, 'Einschätzung allein steht dabei');
+    await s.foto('a2-ausflug-probe');
+    pruefe(await s.klickeSelektor('[data-fensterschicht] [data-wahl-probe="0"] [data-allein]'), 'Allein versuchen');
+    pruefe(await s.warteAuf(`!!document.querySelector('[data-fensterschicht] [data-probe-ergebnis]')`, 5000), 'Ausgang der Probe im Tagesbericht');
+    const gelungen = await s.zaehle('[data-fensterschicht] [data-probe-ergebnis="gelungen"]');
+    pruefe(gelungen === 1, 'die Probe gelingt allein (Einschätzung leicht)');
+    pruefe(await s.warteAufText('Plan der Burg'), 'Plan der Burg gefunden');
+    await s.schliesseAlles();
+    pruefe((await seiteRuinen()).includes('fehlt: Spaten'), 'das Buch nennt den fehlenden Spaten');
+  });
+
+  await test.step('Ausrüstung kaufen: Spaten bei der Händlerin', async () => {
+    await s.setzeHash('#/haendlerhof');
+    pruefe(await s.raumBereit(), 'Händlerhof bereit');
+    pruefe(await s.hotspot('Drachenhändlerin Rieke'), 'Händlerin ansprechen');
+    pruefe(await s.klickeSelektor('[data-fensterschicht] [data-reiter="ausruestung"]'), 'Reiter Ausrüstung');
+    pruefe(await s.klickeSelektor('[data-fensterschicht] [data-gegenstand="spaten"] button'), 'Spaten kaufen');
+    pruefe(await s.warteAuf(`document.querySelector('[data-fensterschicht] [data-gegenstand="spaten"]')?.dataset.besessen !== undefined`, 4000), 'Spaten im Besitz');
+    await s.foto('a3-haendlerin-ausruestung');
+    await s.schliesseAlles();
+  });
+
+  await test.step('Grabung: daneben gegraben, die Szene bleibt offen', async () => {
+    await ausflugZuDenRuinen();
+    pruefe(await s.warteAufText('Im Burggraben'), 'Szene „Im Burggraben“');
+    pruefe(await s.klickeSelektor('[data-fensterschicht] [data-wahl-probe="0"] button:has-text("Selbst lesen")'), 'Selbst lesen');
+    pruefe(await s.klickeKnopf('Karte aufschlagen'), 'Karte aufschlagen');
+    pruefe(await s.warteAuf(`!!document.querySelector('[data-minispiel="kartelesen"] [role="grid"]')`, 5000), 'Karte offen');
+    const k = await liesKarte(s);
+    pruefe(k.passend.length === 1, `die Hinweise lassen genau eine Stelle (${k.passend.join(', ')})`);
+    pruefe(k.falsch !== null, 'es gibt eine Stelle, die nicht passt');
+    // mit der Maus: Feld anklicken, „Hier graben“
+    pruefe(await s.klickeSelektor(`[data-minispiel="kartelesen"] [data-feld="${k.falsch}"]`), 'falsches Feld wählen');
+    pruefe(await s.klickeKnopf('Hier graben'), 'graben');
+    pruefe(await s.warteAuf(`!!document.querySelector('[data-fensterschicht] [data-probe-ergebnis="misslungen"]')`, 6000), 'Karte lesen misslungen');
+    pruefe((await s.zaehle('[data-fensterschicht] [data-nochmal]')) === 1, 'der Bericht sagt, dass es wieder geht');
+    await s.foto('a4-karte-lesen-daneben');
+    await s.schliesseAlles();
+    const text = await seiteRuinen();
+    pruefe(text.includes('auf der Spur') && text.includes('Als Nächstes: Ruinen') && !text.includes('Gehoben'), 'die Schatzsuche ist noch offen');
+  });
+
+  await test.step('Grabung mit der Tastatur: Pfeile, Leertaste streicht durch, Eingabe gräbt', async () => {
+    await ausflugZuDenRuinen();
+    pruefe(await s.klickeSelektor('[data-fensterschicht] [data-wahl-probe="0"] button:has-text("Selbst lesen")'), 'Selbst lesen');
+    pruefe(await s.klickeKnopf('Karte aufschlagen'), 'Karte aufschlagen');
+    pruefe(await s.warteAuf(`document.activeElement?.getAttribute('role') === 'grid'`, 5000), 'das Raster hat den Fokus');
+    const k = await liesKarte(s);
+    pruefe(k.passend.length === 1, 'eine Stelle passt');
+    const ziel = k.passend[0]!;
+    // erst ein Feld durchstreichen, das nicht passt (Notiz), dann zum Ziel
+    const geh = async (von: string, nach: string): Promise<void> => {
+      const dx = nach.charCodeAt(0) - von.charCodeAt(0);
+      const dy = Number(nach.slice(1)) - Number(von.slice(1));
+      for (let i = 0; i < Math.abs(dx); i++) await s.taste(dx > 0 ? 'ArrowRight' : 'ArrowLeft');
+      for (let i = 0; i < Math.abs(dy); i++) await s.taste(dy > 0 ? 'ArrowDown' : 'ArrowUp');
+    };
+    if (k.falsch) {
+      await geh(k.zeiger, k.falsch);
+      await s.taste(' ');
+      pruefe((await s.zaehle(`[data-minispiel="kartelesen"] [data-feld="${k.falsch}"][data-notiert]`)) === 1, 'Leertaste streicht durch');
+      await geh(k.falsch, ziel);
+    } else {
+      await geh(k.zeiger, ziel);
+    }
+    pruefe((await liesKarte(s)).zeiger === ziel, `Zeiger auf ${ziel}`);
+    await s.foto('a5-karte-lesen-tastatur');
+    await s.taste('Enter');
+    pruefe(await s.warteAuf(`!!document.querySelector('[data-fensterschicht] [data-probe-ergebnis="gelungen"]')`, 6000), 'Karte lesen gelungen');
+    pruefe(await s.warteAufText('Helm des letzten Drachenreiters'), 'der Helm ist gehoben');
+    await s.foto('a6-schatz-gehoben');
+    await s.schliesseAlles();
+    pruefe((await seiteRuinen()).includes('Gehoben'), 'das Buch nennt den Schatz');
+  });
+
+  await test.step('Wandkarte: Kreuz bei den Ruinen, Klick führt ins Buch', async () => {
+    await s.setzeHash('#/kontor');
+    pruefe(await s.raumBereit(), 'Kontor bereit');
+    pruefe(await s.hotspot('Wandkarte'), 'Wandkarte anklicken');
+    pruefe(await s.warteAuf(`document.querySelector('[data-fensterschicht] [data-karte-ziel="ruinen"]')?.dataset.ansicht === 'abgeschlossen'`, 4000), 'Ruinen mit gehobenem Schatz');
+    pruefe(await s.klickeSelektor('[data-fensterschicht] [data-karte-ziel="ruinen"]'), 'Ziel anklicken');
+    pruefe((await s.warteAufFenster((t) => t === 'Abenteuerbuch', 4000)) === 'Abenteuerbuch', 'Abenteuerbuch bei den Ruinen');
+    await s.schliesseAlles();
+  });
+
+  await test.step('Der Schatz liegt in der Truhe und kommt in die Vitrine', async () => {
+    await s.setzeHash('#/trophaeenzimmer');
+    pruefe(await s.raumBereit(), 'Trophäenzimmer bereit');
+    pruefe(await s.hotspot('Vitrine'), 'Vitrine anklicken');
+    const helm = (ort: string) => `[data-fensterschicht] [data-stueck="fundstueck:reiterhelm"][data-ort="${ort}"]`;
+    pruefe(await s.warteAuf(`!!document.querySelector(${JSON.stringify(helm('lager'))})`, 5000), 'Helm in der Truhe');
+    await page.focus(helm('lager'));
+    await s.taste('Enter');
+    await s.taste('Enter');
+    pruefe(await s.warteAuf(`!!document.querySelector(${JSON.stringify(helm('raster'))})`, 4000), 'Helm in der Vitrine');
+    await s.foto('a7-vitrine-helm');
+    await s.schliesseAlles();
+  });
 });

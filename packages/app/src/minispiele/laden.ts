@@ -1,27 +1,38 @@
 /**
- * Registrierung der Minispiele: zu jeder Disziplin ihre Komponente, nachgeladen (eigene Bundle-Teile, Code-Review F12).
- * Vollständig über `Disziplin`: Eine neue Disziplin ohne Minispiel ist hier ein Typfehler, ebenso in jedem Fenster, das
- * aus seiner Aufgabe einen `Einsatz` baut (Start, Übungslauf, Entwicklerseite). Eingebettet wird über `Minispiel.svelte`.
+ * Registrierung der Minispiele: zu jedem Spiel seine Komponente, nachgeladen (eigene Bundle-Teile, Code-Review F12).
+ * Ein Spiel ist eine Disziplin der Wettbewerbe oder ein Spiel der Abenteuer („Karte lesen“). Vollständig über
+ * `SpielId`: Ein neues Spiel ohne Komponente ist hier ein Typfehler, ebenso in jedem Fenster, das aus seiner Aufgabe
+ * einen `Einsatz` baut (Start, Übungslauf, Probe, Entwicklerseite). Eingebettet wird über `Minispiel.svelte`.
+ *
+ * Der Einsatz trägt alles, was vom Spiel abhängt, auch die Rückmeldung `onergebnis`: Ihr Ergebnis hat je Spiel eine
+ * andere Ausführung (Rennzeit, Punkte, Leistung bzw. die Grabungsstelle).
  */
 import type { Component, ComponentProps } from 'svelte';
 import type { Disziplin } from '@drachen/kern';
+import type KarteLesen from './KarteLesen.svelte';
 import type Ringvorfuehrung from './Ringvorfuehrung.svelte';
 import type Rennen from './Rennen.svelte';
 import type Zielschiessen from './Zielschiessen.svelte';
 import type { MinispielProps } from './typen.ts';
 
-/** Nur zur Prüfung: Die Tabelle muss jede Disziplin nennen. */
-type JeDisziplin<T extends Record<Disziplin, unknown>> = T;
+/** Spiele der Abenteuer, die zu keiner Disziplin gehören. */
+export type AbenteuerSpiel = 'kartelesen';
 
-/** Die Komponente je Disziplin (nur als Typ; geladen wird unten). */
-type Spiele = JeDisziplin<{ schau: typeof Ringvorfuehrung; rennen: typeof Rennen; zielschiessen: typeof Zielschiessen }>;
+/** Alle Minispiele: die der Disziplinen und die der Abenteuer. */
+export type SpielId = Disziplin | AbenteuerSpiel;
 
-/** Was jedes Minispiel gleich bekommt, egal woher es aufgerufen wird: Drache, Feld, Testmodus, Rückmeldung … */
-export type Gemeinsam = Omit<MinispielProps, 'seed'>;
+/** Nur zur Prüfung: Die Tabelle muss jedes Spiel nennen. */
+type JeSpiel<T extends Record<SpielId, unknown>> = T;
 
-/** Was ein Minispiel einer Disziplin aus seiner Aufgabe bekommt: Seed, Strecke, Zielbahn, Wertung der Schau … */
-export type EinsatzVon<D extends Disziplin> = { readonly disziplin: D } & Omit<ComponentProps<Spiele[D]>, keyof Gemeinsam>;
-export type Einsatz = { [D in Disziplin]: EinsatzVon<D> }[Disziplin];
+/** Die Komponente je Spiel (nur als Typ; geladen wird unten). */
+type Spiele = JeSpiel<{ schau: typeof Ringvorfuehrung; rennen: typeof Rennen; zielschiessen: typeof Zielschiessen; kartelesen: typeof KarteLesen }>;
+
+/** Was jedes Minispiel gleich bekommt, egal woher es aufgerufen wird: Drache, Feld, Testmodus … */
+export type Gemeinsam = Omit<MinispielProps, 'seed' | 'onergebnis'>;
+
+/** Was ein Minispiel aus seiner Aufgabe bekommt: Seed, Strecke, Zielbahn, Wertung der Schau, Karte … und `onergebnis`. */
+export type EinsatzVon<S extends SpielId> = { readonly spiel: S } & Omit<ComponentProps<Spiele[S]>, keyof Gemeinsam>;
+export type Einsatz = { [S in SpielId]: EinsatzVon<S> }[SpielId];
 
 /** Ein geladenes Minispiel, an seinen Einsatz gebunden; fehlt nur noch das Gemeinsame. */
 export type Gebunden = (g: Gemeinsam) => { readonly komponente: Component<object>; readonly eigenschaften: object };
@@ -34,20 +45,21 @@ function zeige<P extends object>(komponente: Component<P>, eigenschaften: NoInfe
   return { komponente: komponente as Component<object>, eigenschaften };
 }
 
-function ohneDisziplin<D extends Disziplin>(e: EinsatzVon<D>): Omit<EinsatzVon<D>, 'disziplin'> {
-  const { disziplin, ...rest } = e;
-  void disziplin;
+function ohneSpiel<S extends SpielId>(e: EinsatzVon<S>): Omit<EinsatzVon<S>, 'spiel'> {
+  const { spiel, ...rest } = e;
+  void spiel;
   return rest;
 }
 
-const MINISPIELE: { readonly [D in Disziplin]: (e: EinsatzVon<D>) => Promise<Gebunden> } = {
-  schau: (e) => import('./Ringvorfuehrung.svelte').then(({ default: Spiel }) => (g) => zeige(Spiel, { ...g, ...ohneDisziplin(e) })),
-  rennen: (e) => import('./Rennen.svelte').then(({ default: Spiel }) => (g) => zeige(Spiel, { ...g, ...ohneDisziplin(e) })),
-  zielschiessen: (e) => import('./Zielschiessen.svelte').then(({ default: Spiel }) => (g) => zeige(Spiel, { ...g, ...ohneDisziplin(e) })),
+const MINISPIELE: { readonly [S in SpielId]: (e: EinsatzVon<S>) => Promise<Gebunden> } = {
+  schau: (e) => import('./Ringvorfuehrung.svelte').then(({ default: Spiel }) => (g) => zeige(Spiel, { ...g, ...ohneSpiel(e) })),
+  rennen: (e) => import('./Rennen.svelte').then(({ default: Spiel }) => (g) => zeige(Spiel, { ...g, ...ohneSpiel(e) })),
+  zielschiessen: (e) => import('./Zielschiessen.svelte').then(({ default: Spiel }) => (g) => zeige(Spiel, { ...g, ...ohneSpiel(e) })),
+  kartelesen: (e) => import('./KarteLesen.svelte').then(({ default: Spiel }) => (g) => zeige(Spiel, { ...g, ...ohneSpiel(e) })),
 };
 
-function ladeVon<D extends Disziplin>(e: EinsatzVon<D>): Promise<Gebunden> {
-  return MINISPIELE[e.disziplin](e);
+function ladeVon<S extends SpielId>(e: EinsatzVon<S>): Promise<Gebunden> {
+  return MINISPIELE[e.spiel](e);
 }
 
 /** Lädt das Minispiel zum Einsatz nach und bindet es an ihn. */

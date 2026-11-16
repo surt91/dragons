@@ -1,0 +1,54 @@
+/**
+ * Wandkarte im Kontor (design/systeme/abenteuer.md, „Karte im Kontor“): wo die Ausflugsziele auf dem Kartenbild liegen
+ * (rein, ohne DOM). Was auf der Karte steht, sagt der Kern (`karte(stand)`: je Ziel unbekannt, besucht, abgeschlossen,
+ * die gehobenen Schätze und ob eine bekannte Schatzsuche dort offen ist); hier steht nur die Lage im Bild.
+ *
+ * Das Kartenbild `kontor/karte` ist eine Platzhalter-Skizze (`werkzeuge/platzhalter.py`, `kontor_karte`, dort dieselben
+ * Lagen) mit Gestüt, Stadt und Umrissen, ohne Namen der Ziele: Bekannte Ziele setzt die App darüber. Maße und Lage für
+ * das gemalte Bild: design/beobachtungen/raeume-und-bilder.md. Ein neues Ziel im Kern meldet hier einen Typfehler.
+ */
+import type { AusflugszielId, KartenOrt } from '@drachen/kern';
+
+/** Schlüssel des Kartenbilds im Manifest. */
+export const KARTE_BILD = 'kontor/karte';
+
+/** Lage im Kartenbild als Anteil von Breite und Höhe (0…1, Norden oben). */
+export interface KartenLage {
+  readonly u: number;
+  readonly v: number;
+}
+
+/** Lage der Ausflugsziele auf der Karte (Mitte des Ziels). */
+export const ZIEL_LAGE: Readonly<Record<AusflugszielId, KartenLage>> = {
+  wald: { u: 0.33, v: 0.42 },
+  kueste: { u: 0.17, v: 0.7 },
+  bergsee: { u: 0.63, v: 0.27 },
+  ruinen: { u: 0.74, v: 0.56 },
+  wolkenkamm: { u: 0.86, v: 0.16 },
+  nebelinseln: { u: 0.08, v: 0.2 },
+};
+
+/** Gestüt und Stadt, von Spielbeginn an auf der Karte. */
+export const GESTUET_LAGE: KartenLage = { u: 0.48, v: 0.6 };
+export const STADT_LAGE: KartenLage = { u: 0.58, v: 0.78 };
+
+/** Wie ein Ziel auf der Karte steht: gar nicht, nur gehört (eine Schatzsuche dort ist bekannt), besucht, abgeschlossen. */
+export type KartenAnsicht = 'verborgen' | 'gehoert' | 'besucht' | 'abgeschlossen';
+
+/** Ansicht eines Ziels aus dem Stand des Kerns: Unbekanntes bleibt verborgen, außer das Buch nennt es schon. */
+export function kartenAnsicht(o: KartenOrt): KartenAnsicht {
+  switch (o.zustand) {
+    case 'unbekannt': return o.offen ? 'gehoert' : 'verborgen';
+    case 'besucht': return 'besucht';
+    case 'abgeschlossen': return 'abgeschlossen';
+    default: return o.zustand satisfies never;
+  }
+}
+
+/** Zustand in Worten (für Bildschirmleser und Statuszeile). */
+export const KARTEN_ANSICHT_TEXT = {
+  verborgen: '',
+  gehoert: 'nur gehört',
+  besucht: 'besucht',
+  abgeschlossen: 'Schatz gehoben',
+} as const satisfies Record<KartenAnsicht, string>;

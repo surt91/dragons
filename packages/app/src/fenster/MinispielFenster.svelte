@@ -50,10 +50,11 @@
   /** Was das Minispiel aus der Aufgabe des Starts bekommt. */
   function einsatz(v: Startvorbereitung): Einsatz {
     const a = v.aufgabe;
+    const onergebnis = fertig;
     switch (a.disziplin) {
-      case 'schau': return { disziplin: a.disziplin, seed: seedFuer(startId), wertung: v.korridor ? { korridor: v.korridor, basiswert: v.basiswert, rauschen: v.rauschen } : undefined };
-      case 'rennen': return { disziplin: a.disziplin, seed: seedFuer(startId), rennklasse: rennart(v.veranstaltung).rennklasse, strecke: a.strecke, fahrwerte: a.fahrwerte };
-      case 'zielschiessen': return { disziplin: a.disziplin, seed: a.seed, aufgabe: a.aufgabe };
+      case 'schau': return { spiel: a.disziplin, seed: seedFuer(startId), wertung: v.korridor ? { korridor: v.korridor, basiswert: v.basiswert, rauschen: v.rauschen } : undefined, onergebnis };
+      case 'rennen': return { spiel: a.disziplin, seed: seedFuer(startId), rennklasse: rennart(v.veranstaltung).rennklasse, strecke: a.strecke, fahrwerte: a.fahrwerte, onergebnis };
+      case 'zielschiessen': return { spiel: a.disziplin, seed: a.seed, aufgabe: a.aufgabe, onergebnis };
       default: return a satisfies never;
     }
   }
@@ -69,7 +70,7 @@
 
 {#if fest && fest.fuehrung === 'selbst'}
   <Fenster breite="voll" klasse="mit-minispiel" titel={fest.veranstaltung.name} untertitel="Start von {fest.drache.name}" fuss={aus.laeuft ? undefined : fuss} onschliessen={schliessen}>
-    <Minispiel einsatz={einsatz(fest)} aussehen={fest.drache.aussehen} werte={werte(fest)} feld={fest.feld} drache={fest.drache.name} gestuet={spiel.stand.gestuet.name} assistenz={fest.assistenzmodus} {testmodus} {haltBei} onergebnis={fertig} />
+    <Minispiel einsatz={einsatz(fest)} aussehen={fest.drache.aussehen} werte={werte(fest)} feld={fest.feld} drache={fest.drache.name} gestuet={spiel.stand.gestuet.name} assistenz={fest.assistenzmodus} {testmodus} {haltBei} />
   </Fenster>
 {:else if fest}
   <Fenster titel="Start" breite="schmal" onschliessen={schliessen}><p>{fest.personal?.name ?? 'Das Personal'} führt diesen Start.</p></Fenster>

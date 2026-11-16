@@ -5,7 +5,7 @@
 import {
   ATTRIBUTE, AUFZUCHT, type AttributId, type AuspraegungArt, type BekannterGenotyp, type Drache, ERBKRANKHEITEN, FUTTER, GERAETE,
   JAHRESZEIT_NAMEN, type Jahreszeit, LEBENSPHASEN, type Lebensphase, type LocusId, type Naehrstoff,
-  type SpielArt, type TraegerAnzeige, type WertAnzeige, type Zertifikat, allelDef, kalender, locusDef,
+  type RivalenBilanz, type SpielArt, type TraegerAnzeige, type WertAnzeige, type Zertifikat, allelDef, kalender, locusDef,
 } from '@drachen/kern';
 import { type InfoSchluessel, ZWISCHENFORM_INFO } from './katalog.ts';
 
@@ -160,4 +160,10 @@ export function genKurz(locus: LocusId, g: BekannterGenotyp): string {
   const namen = g.allele.map((a) => allelName(locus, a));
   if (namen.length === 2 && namen[0] === namen[1]) return `${namen[0]} (reinerbig)`;
   return namen.join(' / ');
+}
+
+/** Bilanz gegen einen Rivalen in einer Zeile: „3 Begegnungen · 2 Mal du vorn · 1 Mal er vorn“ (ADR 0027). */
+export function bilanzText(b: Pick<RivalenBilanz, 'begegnungen' | 'siege' | 'niederlagen'>): string {
+  if (b.begegnungen === 0) return 'Noch nicht begegnet';
+  return `${b.begegnungen} ${b.begegnungen === 1 ? 'Begegnung' : 'Begegnungen'} · ${b.siege} Mal du vorn · ${b.niederlagen} Mal er vorn`;
 }

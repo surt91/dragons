@@ -1,10 +1,18 @@
 /** Kleine Hilfen für Fenster-Inhalte (rein). */
-import { DISZIPLINEN, FACHGEBIETE, GERAETE, type Personal, type PersonalKandidat } from '@drachen/kern';
+import { DISZIPLINEN, FACHGEBIETE, GERAETE, type Personal, type PersonalKandidat, type RivaleId } from '@drachen/kern';
 import { disziplinListe, imDisziplin } from '../lib/disziplinen.ts';
 import { gibtBild } from '../raeume/bilder.ts';
 import { WISSENSCHAFTLER_BILD } from '../raeume/labor.ts';
 
 type PersonArt = Pick<PersonalKandidat, 'rolle' | 'disziplin' | 'fach' | 'stufe'>;
+
+/**
+ * Porträt eines Züchters der Rivalen (ADR 0027): `portraets/zuechter-<rivale>`, sobald es gemalt ist; bis dahin keines
+ * (das Porträt zeigt den Platzhalter „Porträt folgt“).
+ */
+export function zuechterBild(rivale: RivaleId): string | undefined {
+  return gibtBild(`portraets/zuechter-${rivale}`) ? `portraets/zuechter-${rivale}` : undefined;
+}
 
 /** Bild für das Porträt: gemaltes Porträt (`portraets/<id>`), sonst Ausschnitt der Figur, sonst keines (Platzhalter). */
 export function personBild(p: Pick<Personal, 'id' | 'fach'>): string | undefined {

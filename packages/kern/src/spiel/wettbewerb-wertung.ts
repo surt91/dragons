@@ -43,7 +43,7 @@ import { TECHNIK } from './daten/zuwendung.ts';
 import { idealPhaenotyp, standardtreue } from './standard.ts';
 import { SPIEL_ART, SPIEL_ARTEN, type SpielArt, VERBREITETE_ARTEN } from './daten/arten.ts';
 import {
-  type Disziplin, type Drache, type EigenheitId, type Gegner, type Korridor, type Rennklasse, type Spielstand, Spielfehler,
+  type Bindungsstufe, type Disziplin, type Drache, type EigenheitId, type Gegner, type Korridor, type Rennklasse, type Spielstand, Spielfehler,
   type Streckenprofil, type Zielbahn,
 } from './typen.ts';
 
@@ -421,28 +421,83 @@ const FELDER = (() => {
   };
 })();
 
-function rechneGegnerfeld(seed: number, v: Veranstaltung, w: Stellwerte): Gegner[] {
+/**
+ * Die Zufallszüge eines Starters im Gegnerfeld, in der Reihenfolge, in der `npcZuege` sie zieht. Sie hängen nur an
+ * Spiel (Seed) und Veranstaltung, nicht am Grad: Der Grad verstellt erst, was daraus gerechnet wird.
+ */
+interface NpcZug {
+  readonly rivale: RivaleDef;
+  readonly art: SpielArt;
+  readonly niveauZug: number;
+  readonly erfahrungZug: number;
+  readonly bindung: Bindungsstufe;
+  readonly p: number;
+  readonly tagesformZug: number;
+  readonly name: string;
+  readonly rauschen: number;
+}
+
+/**
+ * Wer im Gegnerfeld einer Veranstaltung steht: je Starter das Gestüt, die Art und der gezogene Name, ohne Ergebnisse
+ * (schnell, ohne Bezugsläufe). Dieselben Züge wie `gegnerfeld`; die Rivalen mit Gesichtern (`rivalen.ts`) erkennen
+ * daran ihr Aushängeschild.
+ */
+export interface FeldStarter {
+  readonly rivale: RivaleDef;
+  readonly gast: boolean;
+  readonly art: SpielArt;
+  readonly name: string;
+}
+
+export function feldBesetzung(seed: number, v: Veranstaltung): readonly FeldStarter[] {
+  const { zuege, gast } = npcZuege(seed, v);
+  return zuege.map((z) => ({ rivale: z.rivale, gast, art: z.art, name: z.name }));
+}
+
+const ZUEGE = new Map<string, { readonly zuege: readonly NpcZug[]; readonly gast: boolean }>();
+
+/** Alle Zufallszüge des Gegnerfelds (fest je Spiel und Veranstaltung, zwischengespeichert). */
+function npcZuege(seed: number, v: Veranstaltung): { readonly zuege: readonly NpcZug[]; readonly gast: boolean } {
+  const schluessel = `${seed}|${v.id}`;
+  const da = ZUEGE.get(schluessel);
+  if (da) return da;
   const zufall = festerZufall(seed, `gegner:${v.id}`);
   const feld = NPC_FELD[v.liga];
   const [skillMin, skillMax] = feld.skill;
+  const { gestuete, gast } = teilnehmendeGestuete(v);
+  const zuege = gemischt(gestuete, zufall).slice(0, TEILNEHMER - 1).map((rivale): NpcZug => {
+    const art = npcArt(v, rivale, zufall);
+    const niveauZug = zufall.gauss();
+    const erfahrungZug = zufall.zahl();
+    const bindung = gewichtet(zufall, feld.bindung);
+    const p = coachP(skillMin + (skillMax - skillMin) * zufall.zahl(), zufall);
+    const tagesformZug = zufall.gauss();
+    const name = zufallsname(zufall);
+    const rauschen = zufall.gauss();
+    return { rivale, art, niveauZug, erfahrungZug, bindung, p, tagesformZug, name, rauschen };
+  });
+  const neu = { zuege, gast };
+  if (ZUEGE.size >= 2000) ZUEGE.delete(ZUEGE.keys().next().value!);
+  ZUEGE.set(schluessel, neu);
+  return neu;
+}
+
+function rechneGegnerfeld(seed: number, v: Veranstaltung, w: Stellwerte): Gegner[] {
+  const feld = NPC_FELD[v.liga];
   const [erfahrungMin, erfahrungMax] = feld.erfahrung;
   const offen = v.klasse === 'offen';
   const staerke = gegnerStaerke(w, v.liga, v.disziplin);
   const grenzen = staerke.grenzen;
-  const { gestuete, gast } = teilnehmendeGestuete(v);
-  return gemischt(gestuete, zufall).slice(0, TEILNEHMER - 1).map((rivale) => {
-    const art = npcArt(v, rivale, zufall);
-    const niveau = Math.min(grenzen[1], Math.max(grenzen[0], staerke.mittel + staerke.streuung * zufall.gauss()))
+  const { zuege, gast } = npcZuege(seed, v);
+  return zuege.map((z) => {
+    const { rivale, art, bindung, p, name, rauschen } = z;
+    const niveau = Math.min(grenzen[1], Math.max(grenzen[0], staerke.mittel + staerke.streuung * z.niveauZug))
       * (1 + rivale.staerke) * (offen ? 1 + NPC_OFFENE_KLASSE : 1);
-    const erfahrung = Math.round(erfahrungMin + (erfahrungMax - erfahrungMin) * zufall.zahl());
+    const erfahrung = Math.round(erfahrungMin + (erfahrungMax - erfahrungMin) * z.erfahrungZug);
     const b = runde(Math.max(5, npcGrundwert(art, v) * niveau * erfahrungsFaktor(erfahrung)));
     // Für den Korridor bzw. das Tempo zählt nur die Bindungsstufe; ihre Untergrenze steht für die Stufe.
-    const bindung = gewichtet(zufall, feld.bindung);
     const bindungO = BINDUNGSSTUFEN.find((x) => x.stufe === bindung)!.korridorO;
-    const p = coachP(skillMin + (skillMax - skillMin) * zufall.zahl(), zufall);
-    const tagesform = Math.max(-NPC_TAGESFORM.max, Math.min(NPC_TAGESFORM.max, NPC_TAGESFORM.streuung * zufall.gauss()));
-    const name = zufallsname(zufall);
-    const rauschen = zufall.gauss();
+    const tagesform = Math.max(-NPC_TAGESFORM.max, Math.min(NPC_TAGESFORM.max, NPC_TAGESFORM.streuung * z.tagesformZug));
     const npc = { art, niveau, erfahrung, b, bindungO, p, tagesform, rauschen, name };
     return {
       name, gestuet: rivale.name, gast, art, basiswert: b, erfahrung, bindungsstufe: bindung, p, ...npcErgebnis(seed, v, npc, w),

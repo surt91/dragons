@@ -6,8 +6,8 @@
  * `WEGKLICKBAR` (unten) und in der Registrierung der Komponenten (fenster/fensterarten.ts).
  */
 import {
-  type AnlageId, type BriefArt, type GebaeudeId, type GeraetId, type ProbenErgebnis, type SpielArt, type Spielstand, type TagErgebnis, type Taetigkeit,
-  type Uebungsziel, type WandstueckId, istSpielArt,
+  type AnlageId, type BriefArt, type GebaeudeId, type GeraetId, type ProbenErgebnis, type RivaleId, type SpielArt, type Spielstand, type TagErgebnis,
+  type Taetigkeit, type Uebungsziel, type WandstueckId, istRivaleId, istSpielArt,
 } from '@drachen/kern';
 import { istAnlage, uebungszielAusText } from './trainingsplatz.ts';
 import { type Raster, istRaster, istWandstueck } from './trophaeenzimmer.ts';
@@ -27,6 +27,11 @@ export type SteckbriefReiter = 'steckbrief' | 'lebensbuch' | 'gene' | 'abstammun
 export const HAENDLER_REITER = ['kaufen', 'verkaufen', 'ausruestung'] as const;
 export type HaendlerReiter = (typeof HAENDLER_REITER)[number];
 const istHaendlerReiter = (x: string): x is HaendlerReiter => (HAENDLER_REITER as readonly string[]).includes(x);
+
+/** Bücher im Regal des Kontors. */
+export const NOTIZBUCH_REITER = ['notizbuch', 'ahnen', 'rivalen'] as const;
+export type NotizbuchReiter = (typeof NOTIZBUCH_REITER)[number];
+const istNotizbuchReiter = (x: string): x is NotizbuchReiter => (NOTIZBUCH_REITER as readonly string[]).includes(x);
 
 /** Linke Seite des Zuchtbuchs: Stammbaum der Linie oder die zwölf Plätze. */
 export type ZuchtbuchReiter = 'stammbaum' | 'eingetragen';
@@ -112,7 +117,10 @@ export type FensterAuftrag =
   /** Ein Wandstück mit festem Platz. */
   | { art: 'wandstueck'; id: WandstueckId }
   | { art: 'finanzen' }
-  | { art: 'notizbuch'; reiter?: 'notizbuch' | 'ahnen' }
+  /** Bücherregal im Kontor: Zuchtnotizbuch, Ahnengalerie und die Übersicht der Rivalen (ADR 0027). */
+  | { art: 'notizbuch'; reiter?: NotizbuchReiter }
+  /** Rivalen-Karte (ADR 0027): Züchter, sein Aushängeschild mit Laufbahn, Bilanz und frühere Aushängeschilder. */
+  | { art: 'rivale'; rivaleId: RivaleId }
   | { art: 'sonnenwiese' }
   | { art: 'menue' }
   | { art: 'einstieg' }
@@ -142,7 +150,7 @@ const WEGKLICKBAR: { readonly [A in FensterArt]: boolean } = {
   // der Übungslauf hat keine Folgen und lässt sich jederzeit beenden
   uebungslauf: true,
   ergebnis: true, post: true, brief: true, kalender: true, einraeumen: true, truhe: true, schubladenschrank: true,
-  erinnerung: true, wandstueck: true, finanzen: true, notizbuch: true, sonnenwiese: true, menue: true, einstieg: true,
+  erinnerung: true, wandstueck: true, finanzen: true, notizbuch: true, rivale: true, sonnenwiese: true, menue: true, einstieg: true,
   handbuch: true,
 };
 
@@ -165,7 +173,7 @@ export const fenster = (f: FensterAuftrag): Aktion => ({ art: 'fenster', fenster
 type KurztextLeser<A extends FensterArt> = (wert: string, zusatz: string | undefined, stand: Spielstand) => AuftragVon<A> | null;
 
 /** Briefarten, deren neuester Brief sich als `brief:<art>` öffnen lässt. */
-const BRIEF_KURZFORMEN: readonly BriefArt[] = ['zeitraum', 'schlupfbrief', 'urkunde', 'ehrung', 'verband', 'einladung', 'unterwegs', 'rueckkehr'];
+const BRIEF_KURZFORMEN: readonly BriefArt[] = ['zeitraum', 'schlupfbrief', 'urkunde', 'ehrung', 'verband', 'einladung', 'unterwegs', 'rueckkehr', 'rivale'];
 const istBriefKurzform = (x: string): x is BriefArt => (BRIEF_KURZFORMEN as readonly string[]).includes(x);
 const neuesterBrief = (st: Spielstand, art: BriefArt) => st.post.findLast((b) => b.art === art);
 
@@ -264,7 +272,8 @@ const KURZTEXT: { readonly [A in FensterArt]: KurztextLeser<A> } = {
   erinnerung: (wert) => (/^\d+$/.test(wert) ? { art: 'erinnerung', platz: Number(wert) } : null),
   wandstueck: (wert) => (istWandstueck(wert) ? { art: 'wandstueck', id: wert } : null),
   finanzen: nurArt('finanzen'),
-  notizbuch: (wert) => ({ art: 'notizbuch', ...(wert === 'ahnen' ? { reiter: 'ahnen' as const } : {}) }),
+  notizbuch: (wert) => ({ art: 'notizbuch', ...(istNotizbuchReiter(wert) ? { reiter: wert } : {}) }),
+  rivale: (wert) => (istRivaleId(wert) ? { art: 'rivale', rivaleId: wert } : null),
   sonnenwiese: nurArt('sonnenwiese'),
   menue: nurArt('menue'),
   einstieg: nurArt('einstieg'),

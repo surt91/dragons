@@ -3,7 +3,9 @@
  * vom Verband (Mitteilungen, Registrierung), Einladungen zu Festtagen, Urkunden, Schlupf- und Halterbriefe,
  * Bindungsmomente und Abschiedsbriefe.
  */
-import { AMTLICHER_GRUSS, BRIEF_TON, EINLADUNG_AUFBEWAHREN_WOCHEN, POST_MAX, ZEITRAUM_BRIEFE_MAX } from './daten/post.ts';
+import {
+  AMTLICHER_GRUSS, BRIEF_STAPEL, BRIEF_TON, EINLADUNG_AUFBEWAHREN_WOCHEN, POST_MAX, POSTSTAPEL, ZEITRAUM_BRIEFE_MAX,
+} from './daten/post.ts';
 import { aufbewahrteBriefe } from './fundstuecke.ts';
 import { type Brief, type BriefTon, type Spielstand, Spielfehler } from './typen.ts';
 
@@ -31,10 +33,18 @@ export function briefschluss(gruss: string, name: string): string {
   return `${gruss}\n${name}`;
 }
 
-/** Legt einen neuen, ungelesenen Brief in den Poststapel (Woche = aktuelle Woche, Ton nach `BRIEF_TON`). */
+/**
+ * Legt einen neuen, ungelesenen Brief in den Poststapel (Woche = aktuelle Woche, Ton nach `BRIEF_TON`). Jeder Stapel
+ * (`BRIEF_STAPEL`, `POSTSTAPEL`) zählt eigene Kennungen und hat eine eigene Grenze: Briefe der Rivalen (ADR 0027)
+ * verschieben keine Kennung und verdrängen keine andere Post.
+ */
 export function schreibeBrief(stand: Spielstand, entwurf: BriefEntwurf): Spielstand {
-  const n = stand.post.filter((b) => b.woche === stand.woche).length + 1;
-  const brief: Brief = { id: `B${stand.woche}-${n}`, woche: stand.woche, gelesen: false, ...entwurf, ton: BRIEF_TON[entwurf.art].ton };
+  const stapel = BRIEF_STAPEL[entwurf.art];
+  const imStapel = (b: Brief) => BRIEF_STAPEL[b.art] === stapel;
+  const n = stand.post.filter((b) => b.woche === stand.woche && imStapel(b)).length + 1;
+  const brief: Brief = {
+    id: `B${stand.woche}-${POSTSTAPEL[stapel].kennung}${n}`, woche: stand.woche, gelesen: false, ...entwurf, ton: BRIEF_TON[entwurf.art].ton,
+  };
   let post = [...stand.post, brief];
   const routine = (b: Brief) => b.art === 'zeitraum' || b.art === 'wochenbrief';
   while (post.filter(routine).length > ZEITRAUM_BRIEFE_MAX) {
@@ -44,14 +54,19 @@ export function schreibeBrief(stand: Spielstand, entwurf: BriefEntwurf): Spielst
   }
   // Briefe, die der Schubladenschrank des Trophäenzimmers aufbewahrt, fallen nicht heraus (höchstens
   // `ERINNERUNGSWAND.briefeHoechstens`, weniger als `POST_MAX`).
-  const aufbewahrt = aufbewahrteBriefe(stand);
-  while (post.length > POST_MAX) {
-    const i = post.findIndex((b) => b.gelesen && !aufbewahrt.has(b.id));
-    const j = i >= 0 ? i : post.findIndex((b) => !aufbewahrt.has(b.id));
+  return { ...stand, post: gekappt(post, imStapel, POSTSTAPEL[stapel].hoechstens, aufbewahrteBriefe(stand)) };
+}
+
+/** Kappt einen Stapel auf `hoechstens` Briefe: zuerst gelesene, nie aufbewahrte; die übrigen Briefe bleiben. */
+function gekappt(post: readonly Brief[], imStapel: (b: Brief) => boolean, hoechstens: number, aufbewahrt: ReadonlySet<string>): Brief[] {
+  let x = [...post];
+  while (x.filter(imStapel).length > hoechstens) {
+    const i = x.findIndex((b) => imStapel(b) && b.gelesen && !aufbewahrt.has(b.id));
+    const j = i >= 0 ? i : x.findIndex((b) => imStapel(b) && !aufbewahrt.has(b.id));
     if (j < 0) break;
-    post = post.filter((_, k) => k !== j);
+    x = x.filter((_, k) => k !== j);
   }
-  return { ...stand, post };
+  return x;
 }
 
 /**

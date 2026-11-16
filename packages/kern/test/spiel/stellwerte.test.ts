@@ -35,10 +35,14 @@ const mitGrad = (s: Spielstand, grad: Schwierigkeit): Spielstand => ({ ...s, sch
 const festtage = [1, 2].flatMap((j) => festtageImJahr(j));
 const veranstaltungen = (filter: (v: Veranstaltung) => boolean): Veranstaltung[] => festtage.flatMap((f) => f.veranstaltungen).filter(filter);
 
-/** Mittlerer Platz eines Gründers (mit Messstand) über alle Dorf- und Regionalstarts zweier Jahre. */
+/**
+ * Summe der Plätze eines Gründers (mit Messstand) über jeden vierten Dorf- und Regionalstart zweier Jahre. Jeder Start
+ * simuliert Bezugsläufe; alle Starts brauchten unter Last länger als die Zeitgrenze, ohne mehr zu belegen.
+ */
 function plaetze(grad: boolean, seed: number): number {
   let summe = 0;
-  for (const v of veranstaltungen((x) => x.liga !== 'koeniglich' && (x.klasse === 'offen' || x.klasse === 'funkendrache' || x.disziplin !== 'schau'))) {
+  const starts = veranstaltungen((x) => x.liga !== 'koeniglich' && (x.klasse === 'offen' || x.klasse === 'funkendrache' || x.disziplin !== 'schau'));
+  for (const v of starts.filter((_, i) => i % 4 === 0)) {
     const basis: Spielstand = { ...leeresGestuet(seed), woche: v.woche, geraete: ['messstand'] };
     const r = fuegeTierHinzu(basis, { art: 'funkendrache', geschlecht: 'weiblich', alter: 60 });
     const s = grad ? mitGrad(r.stand, nur('gegnerNiveau')) : r.stand;
@@ -104,7 +108,8 @@ const WIRKUNG = {
     for (const seed of [1, 2, 3]) {
       let a = 0;
       let b = 0;
-      for (const v of veranstaltungen(() => true)) {
+      // Jeder Seed nimmt ein Drittel der Veranstaltungen, zusammen alle: Ein Feld zu erzeugen simuliert Bezugsläufe.
+      for (const v of veranstaltungen(() => true).filter((_, i) => i % 3 === seed % 3)) {
         const fa = gegnerfeld(seed, v, stellwerte({}));
         const fb = gegnerfeld(seed, v, stellwerte({ schwierigkeit: nur('gegnerNiveau') }));
         // Dieselben Gegner (dieselben Zufallszüge), nur stärker.

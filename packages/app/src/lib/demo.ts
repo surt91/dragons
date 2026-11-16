@@ -53,10 +53,14 @@
  *   noch kein Spaten; drei besondere Tage übrig. Ein Ausflug zu den Ruinen führt zur Probe „Ranken wegbrennen“, einer
  *   zum Wolkenkamm (im Flug) zu „Durch die Schlucht“; für Aufnahmen beginnt `?ausflug=D1:ruinen` den Ausflug gleich beim
  *   Laden (spiel.svelte.ts). Der Durchspieltest spielt von hier die Schatzsuche des Drachenreiters zu Ende
+ * - `rivalen`: der Stand `ausgebaut`, mit Festtagen (die Drachen starten möglichst gegen ein Aushängeschild) weitergespielt bis zum ersten Festtag des zweiten Jahres, an dem
+ *   ein Brief eines Rivalen in der Post liegt (ADR 0027): Bilanzen mit mehreren Begegnungen, das Aushängeschild von
+ *   Haus Ammerland im letzten Jahr (mit Nachfolger), heute ist Festtag und ein selbst geführter Start wartet; die Briefe
+ *   der Rivalen sind ungelesen, die übrige Post gelesen
  */
 import {
   DISZIPLINEN, type Disziplin, GERAETE, type GeraetId, type PartnerArt, type SpielArt, type Spielstand, type StartErgebnis, type Zeitraumbericht, baueAus, behalteJungtier, benenneDrache,
-  bereiteStartVor, bestaetigeZuwendung, bruteAus, bruthausInfo, deckkatalog, eigeneDrachen, festtagInWoche, freieBoxen,
+  aushaengeschilderImFeld, bereiteStartVor, bestaetigeZuwendung, kalender, bruteAus, bruthausInfo, deckkatalog, eigeneDrachen, festtagInWoche, freieBoxen,
   freieZuchtbuchPlaetze, gibEiAb, kaufeDrache, kaufeGeraet, istZuchtreif, kinderstubeInfo, lebensphase, markiereGelesen, naechsteWoche,
   neuesSpiel, pflegeBrut, pruefeAusbrueten, pruefeEintragung, pruefeKauf, pruefeStart, pruefeVerpaarung, setzeSchwerpunkt, stallDrachen,
   standardArtVon, stellePersonalEin, type AusflugszielId, type GeruechtId, type ProbenAusfuehrung, ausflugsProbe, beginneAusflug, besondereTage,
@@ -65,7 +69,7 @@ import {
 
 const DEMO_NAMEN = [
   'start', 'schlupf', 'kinderstube', 'erwachsen', 'ausgebaut', 'zucht', 'jungtiere', 'lindwurm', 'zielschiessen', 'trainingsplatz', 'trophaeenzimmer',
-  'abenteuer', 'proben', 'expedition',
+  'abenteuer', 'proben', 'expedition', 'rivalen',
 ] as const;
 export type DemoName = (typeof DEMO_NAMEN)[number];
 
@@ -696,9 +700,48 @@ function probenDemo(): Demo {
   return { stand: s, bericht };
 }
 
+/** Festtag wie `festtag`, aber jeder Drache startet möglichst dort, wo ein Aushängeschild im Feld steht. */
+function festtagGegenRivalen(s0: Spielstand): Spielstand {
+  let s = s0;
+  const f = festtagInWoche(s.woche);
+  if (!f) return s;
+  for (const d of eigeneDrachen(s)) {
+    const moeglich = f.veranstaltungen.filter((x) => pruefeStart(s, x.id, d.id) === null);
+    const v = moeglich.find((x) => aushaengeschilderImFeld(s.zufall.seed, x).length > 0) ?? moeglich[0];
+    if (v) s = versuche(s, (x) => bereiteStartVor(x, v.id, d.id).stand);
+  }
+  for (const start of s.wettbewerb.offeneStarts.filter((x) => x.festtag === f.id)) {
+    s = versuche(s, (x) => werteStartAus(x, start.id, start.fuehrung === 'selbst' ? 0.92 : 'coach').stand);
+  }
+  return s;
+}
+
+function rivalenDemo(): Demo {
+  let { stand: s, bericht } = ausgebaut();
+  for (const st of s.wettbewerb.offeneStarts) s = versuche(s, (x) => werteStartAus(x, st.id, 0.92).stand);
+  const rivalenpost = (x: Spielstand) => x.post.some((b) => b.art === 'rivale');
+  // weiter mit Festtagen (alle Starts ausgetragen) bis zu einem Festtag ab Jahr 2 mit einem Brief eines Rivalen
+  for (let i = 0; i < 60; i++) {
+    s = reich(s, 4000);
+    const r = woche(s);
+    s = r.stand;
+    bericht = r.bericht;
+    if (festtagInWoche(s.woche) && kalender(s.woche).jahr >= 2 && rivalenpost(s)) break;
+    s = festtagGegenRivalen(s);
+  }
+  for (const b of s.post) if (!b.gelesen && b.art !== 'rivale') s = markiereGelesen(s, b.id);
+  const f = festtagInWoche(s.woche);
+  if (f) {
+    const d = stallDrachen(s).find((x) => f.veranstaltungen.some((v) => pruefeStart(s, v.id, x.id) === null));
+    const v = d ? f.veranstaltungen.find((x) => pruefeStart(s, x.id, d.id) === null) : undefined;
+    if (d && v) s = versuche(s, (x) => bereiteStartVor(x, v.id, d.id, { fuehrung: 'selbst' }).stand);
+  }
+  return { stand: s, bericht };
+}
+
 export const DEMOS: Readonly<Record<DemoName, () => Demo>> = {
   start, schlupf, kinderstube, erwachsen, ausgebaut, zucht, jungtiere, lindwurm, zielschiessen, trainingsplatz: trainingsplatzDemo,
-  trophaeenzimmer: trophaeenzimmerDemo, abenteuer: abenteuerDemo, proben: probenDemo, expedition: expeditionDemo,
+  trophaeenzimmer: trophaeenzimmerDemo, abenteuer: abenteuerDemo, proben: probenDemo, expedition: expeditionDemo, rivalen: rivalenDemo,
 };
 
 /**

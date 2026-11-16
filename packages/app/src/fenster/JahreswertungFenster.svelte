@@ -3,10 +3,12 @@
   Tinte, rote Spaltenlinien vor Punkten und Plätzen, Medaillen als Lasur mit Tintenrand. Oben steht je Liga und Disziplin eine Karte
   mit dem eigenen Rang, den Punkten und dem Abstand zum Nachbarn; ein Klick wählt die Wertung. Darunter steht nur
   die gewählte Rangliste aller neun Gestüte: Rang (Platz 1 bis 3 als Medaille), Punkte mit Balken und die Plätze
-  1 bis 4 in eigenen Spalten. Das eigene Gestüt ist hervorgehoben. Dazu die bisherigen Ehrungen.
+  1 bis 4 in eigenen Spalten. Das eigene Gestüt ist hervorgehoben; die Gestüte der Rivalen mit Züchter öffnen ihre
+  Rivalen-Karte (ADR 0027). Dazu die bisherigen Ehrungen.
 -->
 <script lang="ts">
-  import { DISZIPLINEN, DISZIPLIN_NAMEN, JAHRESWERTUNG, LIGEN, jahreswertung, kalender, wertungsTitel, type Wertungstabelle } from '@drachen/kern';
+  import { DISZIPLINEN, DISZIPLIN_NAMEN, JAHRESWERTUNG, LIGEN, jahreswertung, kalender, rivaleMitGesicht, wertungsTitel, type Wertungstabelle } from '@drachen/kern';
+  import { oberflaeche } from '../lib/oberflaeche.svelte.ts';
   import Fenster from './Fenster.svelte';
   import Info from '../lib/komponenten/Info.svelte';
   import Piktogramm from '../lib/komponenten/Piktogramm.svelte';
@@ -88,9 +90,10 @@
         </thead>
         <tbody>
           {#each tabelle.rangliste as r (r.gestuet)}
+            {@const rivale = rivaleMitGesicht(r.gestuet)}
             <tr class:eigen={r.eigen}>
               <td class="rang"><span class="medaille {r.punkte > 0 ? (MEDAILLE[r.rang - 1] ?? 'ohne') : 'ohne'}">{r.rang}.</span></td>
-              <th scope="row">{r.gestuet}{#if r.eigen}<span class="unsichtbar"> (dein Gestüt)</span>{/if}</th>
+              <th scope="row">{#if rivale}<button type="button" class="gestuet-knopf" data-rivale-link={rivale} onclick={() => oberflaeche.oeffne({ art: 'rivale', rivaleId: rivale })}>{r.gestuet}</button>{:else}{r.gestuet}{/if}{#if r.eigen}<span class="unsichtbar"> (dein Gestüt)</span>{/if}</th>
               <td class="ziffern punkte spalte">{r.punkte}</td>
               <td class="balkenzelle" aria-hidden="true"><span class="balken" style:width="{(r.punkte / hoechste) * 100}%"></span></td>
               {#each r.plaetze as n, i (i)}<td class="ziffern platz" class:spalte={i === 0} class:null={n === 0}>{n === 0 ? '–' : n}</td>{/each}
@@ -228,6 +231,22 @@
   .platz {
     text-align: center;
     width: 2.6rem;
+  }
+  /* Gestüt eines Rivalen mit Züchter: wie ein Verweis, öffnet die Rivalen-Karte */
+  .gestuet-knopf {
+    padding: 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    color: inherit;
+    text-align: left;
+    text-decoration: underline dotted;
+    text-underline-offset: 0.18em;
+    cursor: var(--zeiger-benutzen);
+  }
+  .gestuet-knopf:hover,
+  .gestuet-knopf:focus-visible {
+    text-decoration-style: solid;
   }
   td.null {
     color: var(--tinte-leise);

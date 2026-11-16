@@ -63,6 +63,8 @@ Für den zweiten Schritt (Malen über den lokalen Bildserver). Geometrie: `werkz
 - **Schubladenschrank** flach, dunkles Holz, x 80–580, Platte y 600, Füße y 800, Platte leer.
 - **Truhe an der Wand** (gewölbter Deckel, Messingbänder), x 660–880, y 690–810, Rückseite an der Täfelung, auf den Dielen stehend, nicht frei im Raum.
 - Rechte Randzone 940–1000 frei (dort schließt ein späterer Anbau an).
+| **Platzhalter:** Die Eisblume vom Himmelsgletscher (`BESONDERE_FUNDSTUECKE.gletscherkristall`, ADR 0025) hat kein gemaltes Bild; Vitrine und Truhe zeigen die gezeichnete Form ihrer Seltenheit | App Teil 3 2026-11-17 | offen | malen wie die übrigen Fundstücke als `trophaeenzimmer/fundstueck-gletscherkristall` (Ebenenpaar, selten = 2 × 1 Felder); dann die Ausnahme in `test/trophaeenzimmer.test.ts` löschen |
+| Porträts der fünf Rivalen-Züchter gemalt (`portraets/zuechter-<rivale>`), als Bearbeitung älterer Porträts (Händlerin, Feinmechaniker, Stallbursche) für Wärme und Ausschnitt; der Platzhalter „Porträt folgt“ ist weg. Glutgrund ohne Brandnarbe im Gesicht (das Modell malte sie als frische Wunde), Kaltfurt im himmelblauen Reitmantel mit Fliegerbrille (passt zum Himmelsdrachen; im Datenstand noch Wyvern) | Auftrag „Züchter-Porträts“ 2026-11-16 | zur Abnahme | Wahl und je zwei Alternativen in `packages/app/screenshots/zuechter-abnahme/<rivale>/`, Reihe und Vergleich mit dem Bestand dort; unsicher: Kaltfurts Blau ist kräftiger als die übrigen Farben der Reihe, Silberquell wirkt eher gütig als streng gelehrt. Das Porträt erscheint nur auf der Rivalen-Karte (Übersicht im Bücherregal und Brief zeigen den Drachen) |
 
 ## Räume
 

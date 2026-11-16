@@ -530,16 +530,34 @@ export interface RivaleDef {
   readonly staerke: number;
 }
 
-/** Die acht Rivalen-Gestüte: Je Veranstaltung schicken sieben von ihnen einen Drachen. */
-export const RIVALEN: readonly RivaleDef[] = [
-  { name: 'Haus Ammerland', schwerpunkt: 'funkendrache', staerke: 0.02 },
-  { name: 'Gestüt Nebelmoor', schwerpunkt: 'wyvern', staerke: 0 },
-  { name: 'Zwinger Kaltfurt', schwerpunkt: 'wyvern', staerke: 0.01 },
-  { name: 'Hof Rabenstein', schwerpunkt: 'glutdrache', staerke: -0.01 },
-  { name: 'Gestüt Silberquell', schwerpunkt: 'funkendrache', staerke: 0.01 },
-  { name: 'Zucht Dornenhag', schwerpunkt: 'glutdrache', staerke: 0 },
-  { name: 'Hof Wolkenweid', schwerpunkt: 'wyvern', staerke: -0.02 },
-  { name: 'Gestüt Glutgrund', schwerpunkt: 'glutdrache', staerke: 0.02 },
+/**
+ * Kennungen der acht Rivalen-Gestüte (Rivalen mit Gesichtern, ADR 0027): Je Kennung steht in `ZUECHTER`
+ * (`daten/rivalen.ts`), ob das Gestüt einen Züchter mit Gesicht hat. Die Reihenfolge ist die von `RIVALEN`.
+ * Die Kennungen sind gespeichert (`Brief.rivale.id`) und bleiben, auch wenn sich ein Anzeigename ändert. Gespeicherte
+ * Ranglisten, Begegnungen und Jahreswertungen kennen ein Gestüt aber nur beim Namen: Wer ein Gestüt umbenennt, braucht
+ * eine Migration (oder eine Tabelle alter Namen).
+ */
+export const RIVALEN_IDS = ['ammerland', 'nebelmoor', 'kaltfurt', 'rabenstein', 'silberquell', 'dornenhag', 'wolkenweid', 'glutgrund'] as const;
+export type RivaleId = (typeof RIVALEN_IDS)[number];
+
+/** Ein Rivalen-Gestüt mit Kennung (die Gastgestüte haben keine). */
+export interface RivalenGestuetDef extends RivaleDef {
+  readonly id: RivaleId;
+}
+
+/**
+ * Die acht Rivalen-Gestüte: Je Veranstaltung schicken sieben von ihnen einen Drachen. Die Reihenfolge gehört zu den
+ * Gegnerfeldern (sie wird gemischt) und bleibt deshalb, wie sie ist.
+ */
+export const RIVALEN: readonly RivalenGestuetDef[] = [
+  { id: 'ammerland', name: 'Haus Ammerland', schwerpunkt: 'funkendrache', staerke: 0.02 },
+  { id: 'nebelmoor', name: 'Gestüt Nebelmoor', schwerpunkt: 'wyvern', staerke: 0 },
+  { id: 'kaltfurt', name: 'Zwinger Kaltfurt', schwerpunkt: 'wyvern', staerke: 0.01 },
+  { id: 'rabenstein', name: 'Hof Rabenstein', schwerpunkt: 'glutdrache', staerke: -0.01 },
+  { id: 'silberquell', name: 'Gestüt Silberquell', schwerpunkt: 'funkendrache', staerke: 0.01 },
+  { id: 'dornenhag', name: 'Zucht Dornenhag', schwerpunkt: 'glutdrache', staerke: 0 },
+  { id: 'wolkenweid', name: 'Hof Wolkenweid', schwerpunkt: 'wyvern', staerke: -0.02 },
+  { id: 'glutgrund', name: 'Gestüt Glutgrund', schwerpunkt: 'glutdrache', staerke: 0.02 },
 ];
 export const RIVALEN_GESTUETE: readonly string[] = RIVALEN.map((r) => r.name);
 

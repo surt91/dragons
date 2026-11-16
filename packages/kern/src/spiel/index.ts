@@ -12,6 +12,7 @@ export {
   NPC_OFFENE_KLASSE, NPC_SCHAU_HALTUNG, NPC_TAGESFORM, AUSSICHT_STUFEN, RIVALEN, RIVALEN_GESTUETE, RIVALE_SCHWERPUNKT, GAST_GESTUETE,
   RENNKLASSEN, RENNKLASSE_REIHENFOLGE, NPC_NIVEAU_GRENZEN, DISZIPLIN, DISZIPLIN_NAMEN, ARTIKEL, ZIELBAHNEN, ZIELBAHN_REIHENFOLGE,
   ZIELSCHIESSEN, WERTUNG, FUEHRUNG_WORTE, DRACHE_IM_FELD, type Einheit, type WertungDef, type Zielwerte, type Zielgewichte, type ZielbahnDef, type DisziplinDef, type Genus, type NpcStaerke, type NpcArtwerte, type NpcFeldDef, type Rennwerte, type Renngewichte, type RennklasseDef, type LigaDef, type FesttagDef, type RivaleDef,
+  RIVALEN_IDS, type RivaleId, type RivalenGestuetDef,
 } from './daten/wettbewerb.ts';
 export {
   RENNLAUF, RENNSTRECKEN, RENN_WELT_HOEHE, SCHIESSSTAND, SCHIESSSTAND_BREITE, SCHIESSSTAND_HOEHE, SCHUSS_PUNKTE, BAHN_REGEL, KRUG_LADUNG,
@@ -194,9 +195,9 @@ export {
   type StandardEintrag, type Standardvergleich, type MerkmalVergleich, type Erbgang,
 } from './standard.ts';
 export {
-  basiswert, schauwert, schauIdealwert, korridor, korridorFuer, korridorEinfluesse, gegnerfeld, coachP, erwartungP, rennwert, startFahrwerte, startZielwerte, verschiebung,
+  basiswert, schauwert, schauIdealwert, korridor, korridorFuer, korridorEinfluesse, gegnerfeld, feldBesetzung, coachP, erwartungP, rennwert, startFahrwerte, startZielwerte, verschiebung,
   rennGewichte, zielwert, zielwerteVon, zielGewichte, startbedingungen, leistungsbezug, imKorridor, schauErgebnis, type Basiswert, type KorridorEinfluss,
-  type Minispielaufgabe,
+  type Minispielaufgabe, type FeldStarter,
 } from './wettbewerb-wertung.ts';
 export {
   zielfuehrung, zielwind, zielscheiben, type Zielschiessaufgabe, type Zielfuehrung, type Zielwind, type Zielscheibe,
@@ -234,6 +235,17 @@ export {
   type Groesse, type Rastermass, type Seltenheit, type FundstueckHerkunft, type FundstueckDef, type FundstueckId, type Ausstellort,
   type StueckArt, type ErinnerungsArt, type WandstueckBedingung, type WandstueckId,
 } from './daten/trophaeenzimmer.ts';
+export {
+  ZUECHTER, LAUFBAHN, AUSHAENGESCHILD, RIVALEN_POST, RIVALEN_BRIEFE, RIVALEN_ANLASS, type ZuechterDef, type Charakterzug, type Laufbahnphase,
+  type LaufbahnDef, type RivalenAnlass, type BriefVorlage,
+} from './daten/rivalen.ts';
+export {
+  RIVALEN_MIT_GESICHT, istRivaleId, rivaleMitGesicht, aushaengeschildImBrief, rivalenGestuet, zuechter, zuechterName, aushaengeschild, aushaengeschildGeneration,
+  fruehereAushaengeschilder, aushaengeschilderImFeld, aushaengeschildFuer, istAushaengeschild, mitAushaengeschildern, rivalenBilanz, rivalenKarte,
+  rivalenUebersicht, type Aushaengeschild, type AushaengeschildImJahr, type AushaengeschildImFeld, type Ausgang,
+  type RivalenBegegnung, type RivalenBilanz, type RivalenKarte,
+} from './rivalen.ts';
+export { rivalenPost } from './rivalen-post.ts';
 export {
   jahreswertung, wertungsRangliste, wertungsTitel, ehreGestuete, type Jahreswertung, type Wertungstabelle, type GestuetPunkte,
 } from './jahreswertung.ts';

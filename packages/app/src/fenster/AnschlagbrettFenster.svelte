@@ -8,6 +8,8 @@
   die nächsten beiden Festtage und Knöpfe zu Jahreswertung und letzten Ergebnissen – im Normalfall ohne Scrollen. Damit
   drei Plakate nebeneinander passen, stehen Zahlen, Einflüsse und Gegner der Aussicht aufklappbar.
   In der Dorfliga wird das Nenngeld bei leerer Truhe angeschrieben.
+  Steht das Aushängeschild eines Rivalen im Feld (ADR 0027), nennt das Plakat es mit Kopf und Züchter; in der Liste der
+  Gegner trägt der Starter seinen Namen. Ein Klick öffnet die Rivalen-Karte.
   Plakate und rechte Spalte schneiden je für sich (`data-schnittspalte`, schnittkante.ts): Bei großer Schrift hatten die
   vier Spalten keine gemeinsame freie Kante mehr.
 -->
@@ -16,7 +18,9 @@
     ARTEN, type Disziplin, EINSCHAETZUNG_NAMEN, type Fuehrung, LIGA_REIHENFOLGE, LIGEN, type Liga, NENNUNGSLIMIT, type Startaussicht,
     type Veranstaltung, anschlagbrett, artBezeichnung, bereiteStartVor, besterCoach, eigeneDrachen, festtagVorschau, kalender,
     ergebnisText, istUnterwegs, offenerSelbstStart, pruefeFuehrung, rennGewichte, setzeFuehrung, startaussicht, zielGewichte,
+    aushaengeschilderImFeld,
   } from '@drachen/kern';
+  import AushaengeschildMarke from '../lib/komponenten/AushaengeschildMarke.svelte';
   import type { InfoSchluessel } from '../lib/katalog.ts';
   import { DISZIPLIN_ANZEIGE, festtagText } from '../lib/disziplinen.ts';
   import Fenster from './Fenster.svelte';
@@ -142,12 +146,19 @@
           {@const anzeige = DISZIPLIN_ANZEIGE[p.disziplin]}
           {@const kopf = plakatTitel(p, v ?? p.eintraege[0]!.veranstaltung)}
           {@const zaehlt = zaehltText(v ?? p.eintraege[0]!.veranstaltung)}
+          {@const schilder = p.eintraege.flatMap((e) => aushaengeschilderImFeld(s.zufall.seed, e.veranstaltung))}
           <article class="plakat" data-plakat={p.schluessel} data-disziplin={p.disziplin} data-schnittspalte>
             <h4>
               <Piktogramm name={anzeige.piktogramm} />
               <span>{kopf.titel}<Info von={anzeige.info} />{#if kopf.klasse} – {kopf.klasse.text}<Info von={kopf.klasse.info} />{/if}</span>
             </h4>
             <p class="klein leise">{zaehlt ? `${zaehlt} · ` : ''}Preisgeld {p.eintraege[0]!.veranstaltung.preisgeld.join(' / ')} Gold</p>
+            {#if schilder.length > 0}
+              <p class="klein am-start" data-am-start>
+                <span>Am Start<Info von="aushaengeschild" />:</span>
+                {#each schilder as a (a.rivale)}<AushaengeschildMarke rivale={a.rivale} imJahr={a.imJahr} kopf={28} zuechter />{/each}
+              </p>
+            {/if}
             {#if p.klassen}<p class="klein leise" data-klassen>{klassenText(p)}{#if anzeige.klassenInfo}<Info von={anzeige.klassenInfo} />{/if}</p>{/if}
             {#each p.genannt as g (g.startId)}
               <p class="klein"><Piktogramm name="haken" /> genannt: <strong>{dracheVon(g.drachenId) ? kurzname(dracheVon(g.drachenId)!) : g.drachenId}</strong>{p.klassen ? ` – ${klassenName(f.veranstaltungen.find((x) => x.id === g.veranstaltungId))}` : ''}</p>
@@ -187,7 +198,7 @@
                     {#if a.einfluesse.length > 0}<p>{a.einfluesse.map((x) => (x.text === 'unbekannte Eigenheit' ? 'eine noch unbekannte Eigenheit wirkt mit' : x.text)).join(' · ')}</p>{/if}
                     <ul>
                       {#each a.gegner as g, i (i)}
-                        <li><strong>{g.name}</strong> <span class="leise">{ARTEN[g.art].name} · {g.gestuet}</span>{#if g.bekanntText}<br /><span class="bekannt">Zuletzt: {g.bekanntText}</span>{/if}</li>
+                        <li>{#if g.aushaengeschild}<AushaengeschildMarke rivale={g.aushaengeschild.rivale} imJahr={g.aushaengeschild.imJahr} kopf={24} />{:else}<strong>{g.name}</strong>{/if} <span class="leise">{ARTEN[g.art].name} · {g.gestuet}</span>{#if g.bekanntText}<br /><span class="bekannt">Zuletzt: {g.bekanntText}</span>{/if}</li>
                       {/each}
                     </ul>
                   </details>
@@ -274,6 +285,13 @@
 </Fenster>
 
 <style>
+  .am-start {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.3rem 0.8rem;
+    align-items: center;
+    margin: 0.2rem 0;
+  }
   .brett {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(16rem, 22rem);

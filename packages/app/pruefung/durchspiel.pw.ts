@@ -759,6 +759,45 @@ test('Zielschießen am Anschlagbrett', { tag: '@rauch' }, async ({ page }) => {
   await s.schliesseAlles();
 });
 
+test('Rivalen: Aushängeschild am Anschlagbrett und in der Rangliste, Rivalen-Karte, Brief, Festtag austragen', async ({ page }) => {
+  const s = await neuerSpieler(page);
+  // Vorführstand „rivalen“ (ADR 0027): Festtag im zweiten Jahr, Briefe der Rivalen in der Post
+  await s.gehe('/?demo=rivalen#/stadt?fenster=anschlagbrett');
+  pruefe((await s.warteAufFenster((t) => t === 'Anschlagbrett', 5000)) === 'Anschlagbrett', 'Anschlagbrett im Vorführstand „rivalen“');
+  pruefe((await s.zaehle('[data-fensterschicht] [data-am-start] [data-aushaengeschild]')) > 0, 'ein Plakat nennt ein Aushängeschild am Start');
+  // Rangliste des letzten Festtags: Dort lief ein Aushängeschild mit
+  pruefe(await s.klickeKnopf('Letzte Ergebnisse'), 'Anschlagbrett → letzte Ergebnisse');
+  pruefe(ergebnisTitel(await s.warteAufFenster(ergebnisTitel, 5000)), 'Ergebnisfenster des letzten Festtags');
+  await s.auswerten(`document.querySelectorAll('[data-fensterschicht] details').forEach((d) => { d.open = true; })`);
+  pruefe((await s.zaehle('[data-fensterschicht] [data-rangliste] [data-aushaengeschild]')) > 0, 'in der Rangliste steht ein Aushängeschild');
+  await s.foto('40-rivalen-rangliste');
+  pruefe(await s.klickeSelektor('[data-fensterschicht] [data-rangliste] [data-aushaengeschild]'), 'Klick auf das Aushängeschild');
+  pruefe(await s.warteAuf(`document.querySelector('[data-fensterschicht] [data-rivalenkarte]') !== null`, 5000), 'die Rivalen-Karte öffnet sich');
+  pruefe((await s.fensterText()).includes('Bilanz'), 'die Karte zeigt die Bilanz');
+  await s.foto('41-rivalen-karte');
+  await s.schliesseAlles();
+  // Brief eines Rivalen: zeigt sein Aushängeschild und führt zur Karte
+  // neue Adresse (anderer Suchteil), damit die Seite neu lädt und das Fenster aus der Adresse öffnet
+  await s.gehe('/?demo=rivalen&teil=brief#/kontor?fenster=brief:rivale');
+  pruefe(await s.warteAuf(`document.querySelector('[data-fensterschicht] [data-briefbild][data-aushaengeschild]') !== null`, 5000), 'Brief eines Rivalen mit seinem Aushängeschild');
+  pruefe(await s.klickeKnopf('Rivalen-Karte'), 'Brief → Rivalen-Karte');
+  pruefe(await s.warteAuf(`document.querySelector('[data-fensterschicht] [data-rivalenkarte]') !== null`, 5000), 'Rivalen-Karte aus dem Brief');
+  await s.schliesseAlles();
+  // Festtag austragen (der selbst geführte Start läuft im Testmodus)
+  await s.gehe('/?demo=rivalen&teil=festtag#/stadt?fenster=anschlagbrett');
+  pruefe((await s.warteAufFenster((t) => t === 'Anschlagbrett', 5000)) === 'Anschlagbrett', 'zurück am Anschlagbrett');
+  await s.setzeHash('#/stadt?test=gut');
+  pruefe(await s.klickeKnopf('Starts austragen'), 'Starts austragen');
+  let titel = await s.warteAufFenster((t) => ergebnisTitel(t) || moment(t), 180000);
+  if (moment(titel)) {
+    await new Jahr(s).bindungsmoment();
+    titel = await s.warteAufFenster(ergebnisTitel, 5000);
+  }
+  pruefe(ergebnisTitel(titel), `Ergebnisfenster nach dem Festtag: „${titel}“`);
+  await s.setzeHash('#/stadt');
+  await s.schliesseAlles();
+});
+
 test('Trainingsplatz: Anlage bauen, Lehrauftrag, Technik gelernt', async ({ page }) => {
   const s = await neuerSpieler(page);
   const j = new Jahr(s);

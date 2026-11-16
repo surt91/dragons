@@ -12,14 +12,10 @@ import type { Aussehen } from '../aussehen.ts';
 import { trageEin } from '../abstammung.ts';
 import type { Artanteile } from '../kreuzbarkeit.ts';
 import type { ArtId } from '../daten/referenz-aussehen.ts';
-import { artFrequenzen } from '../genetik/gruender.ts';
-import { GEN_KATALOG } from '../genetik/katalog.ts';
-import type { AllelId, LocusId } from '../genetik/typen.ts';
 import { SELTENE_ARTEN, SPIEL_ART, type SpielArt, VERBREITETE_ARTEN, istSpielArt } from './daten/arten.ts';
 import { GAST_GESTUETE, RIVALEN } from './daten/wettbewerb.ts';
-import { IDEALSTANDARD } from './daten/standard.ts';
 import { DECKKATALOG, RUECKDECKUNG } from './daten/zucht.ts';
-import { erzeugeWildDrache } from './erzeugung.ts';
+import { erzeugeWildDrache, idealAllele } from './erzeugung.ts';
 import {
   WOCHEN_JE_JAHR, absoluteWoche, alterInWochen, artBezeichnung, artMischung, aussehenVon, festerZufall, hauptart, istZuchtreif, kalender,
   zufallsname,
@@ -44,12 +40,6 @@ function saisonBeginn(jahr: number, jahreszeit: Jahreszeit): number {
 
 const CACHE = new Map<string, Drache>();
 
-/** Häufigstes Allel einer Art an einem Locus. */
-function wildtyp(art: ArtId, locus: LocusId): AllelId {
-  const f = artFrequenzen(art, GEN_KATALOG.nachId[locus]!);
-  return Object.entries(f).sort((a, b) => b[1] - a[1])[0]![0];
-}
-
 /**
  * Ein Rüde des Katalogs – deterministisch aus Weltsamen, Jahr, Jahreszeit und Nummer. Ohne `selten` zieht er seine Art
  * aus den verbreiteten Arten, sonst ist er ein Rüde dieser seltenen Art.
@@ -62,17 +52,7 @@ function erzeugeDeckrued(seed: number, jahr: number, jahreszeit: Jahreszeit, nr:
   const z = festerZufall(seed, `deckrued:${id}`);
   const art = selten ?? z.auswahl(VERBREITETE_ARTEN);
   // Einige Ideal-Allele des Standards, reinerbig oder mischerbig.
-  const ideal = Object.entries(IDEALSTANDARD[art].ideal);
-  const genotypen: Record<LocusId, AllelId[]> = {};
-  const reinerbig: [LocusId, AllelId][] = [];
-  const anzahl = Math.min(ideal.length, z.ganzzahl(DECKKATALOG.idealAlleleMin, DECKKATALOG.idealAlleleMax));
-  const offen = [...ideal];
-  for (let i = 0; i < anzahl; i++) {
-    const [locus, allel] = offen.splice(z.ganzzahl(0, offen.length - 1), 1)[0]!;
-    const rein = z.chance(DECKKATALOG.reinerbigChance);
-    genotypen[locus] = rein ? [allel, allel] : [allel, wildtyp(art, locus)];
-    if (rein) reinerbig.push([locus, allel]);
-  }
+  const { genotypen, reinerbig } = idealAllele(art, z, z.ganzzahl(DECKKATALOG.idealAlleleMin, DECKKATALOG.idealAlleleMax), DECKKATALOG.reinerbigChance);
   // Verbreitete Arten kommen aus den Rivalen-Gestüten, die sie bevorzugen; seltene von den Gastgestüten ihrer Heimat.
   const zuchten = (selten ? GAST_GESTUETE : RIVALEN).filter((r) => r.schwerpunkt === art);
   const zucht = z.auswahl(zuchten.length > 0 ? zuchten : RIVALEN).name;

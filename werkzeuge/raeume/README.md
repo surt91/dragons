@@ -51,6 +51,7 @@ Gestufte Ketten (Stufe 1 → 2 → 3, Sommer → Winter) entstehen in mehreren L
 | `stadt_haendler.py` | Teilneubau der Stadt: Abschnitt Drachenhändler in Drachenmaß in die umgezeichnete Stadt einblenden |
 | `massstab.py` | Maßstab eines Raumbilds prüfen: Messbogen mit Bezugsmenschen und Horizont (Maßstabs-Durchsicht) |
 | `bodenkontakt.py` | Bodenkontakt der Gebäude auf der Übersicht: Gras bzw. Schnee am Sockel, Kontaktschatten, Erde vor der Tür; je Gebäude, Stufe und Jahreszeit (Abschnitt „Bodenkontakt der Gebäude“) |
+| `umrisse.py` | Umrisse (Alpha > 24, Raster 2 px) aller Sprites unter `hof/` nach `packages/app/test/hof-umrisse.json`, mit SHA-256 je Bild: Grundlage des Tests, dass sich Bildteile der Übersicht in keiner Stufe und Jahreszeit unzulässig überdecken (`test/hof-ueberdeckung.test.ts`). **Nach jedem Liefern eines Bilds unter `hof/` neu laufen lassen**, sonst schlägt der Test an der Prüfsumme fehl |
 | `raeume.py` | **Raumbeschreibungen als Daten** (Anker je Hintergrundvariante, Masken, Hotspots, Licht, Weltmaßstab) → `export/<raum>.json` |
 | `anker.py` | Raster zum Ablesen; Anker per lokaler Korrelation auf eine Bearbeitung übertragen; Anker eines Raums anzeigen; Türöffnungen eines Stalls von vorn messen (`tueren`) |
 | `probebild.py`, `probeszenen.py` | Probebilder aus dem Export (dieselbe Darstellung wie die Bühne); Szenen und Worst-Case-Belegungen; Boxtür-Pose als Kopf-Ausschnitt des Drachen-Exports (`boxtuer_bauen`) |
@@ -175,6 +176,7 @@ python3 -I werkzeuge/raeume/insitu.py app-liefern trainingsplatz/praesentationsr
 - **Stufe 2 als Ausbau** (`ausbau: True`, Vorlage `AUSBAU_APP`): Bearbeitung des gerichteten Fensters der Stufe 1, darf über deren Umriss hinaus wachsen (`hoeher`). Stufe 1 bekommt deshalb einen niedrigeren Rahmen als den Stellplatz. Falle: Verschiebt das Modell die vorhandenen Teile, entstehen beim Vereinen Doppelungen – am Bogen prüfen. Breiten im Text begrenzen („no wider than …“), sonst malt es über das ganze Fenster.
 - **Anker je Bild:** Die App setzt jeden Bildteil an `anlage-<anlage>-<stufe>` (`daten/trainingsplatz.ts`, `ANLAGEN_LAGE`) bzw. `trainingsplatz`, `trainingsplatz-winter` (`daten/hof.ts`): x, y = Ecke aus `bbox_buehne` der Herkunft + Fußpunkt des Manifests × Größe, b = Breite in Bühnenpixeln (Übersicht: minus 344 Seitenreserve). `test/trainingsplatz.test.ts` gleicht das ab.
 - **Übersicht:** nur Sommer und Winter; Herbst und Frühling als Bearbeitung unterschieden sich kaum (freigestellt sind Zaun, Ring, Masten, Scheibe, kein Gras).
+- **Falle (2026-11-17):** In situ gemalt lag der Platz (294, 561) so nah am Kontor, dass dessen gemalter Grasfleck (Bodenkontakt, vorn gezeichnet) den Zaun mit harter Kante abschnitt. Der Anker ist deshalb vom Malort abgerückt (Sommer und Winter um denselben Versatz und Maßstab, `test/trainingsplatz.test.ts`); Abstand zu allen Gebäuden prüft `test/hof-ueberdeckung.test.ts`. Ein Bildteil ohne Gras darf man so verschieben, eines mit Wiese nicht.
 
 ### Kampf: Kampfring, Pokal, Aushang, Arenameister, Verband (2026-11-16)
 

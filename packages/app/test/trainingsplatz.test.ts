@@ -88,8 +88,24 @@ describe('Raum Trainingsplatz', () => {
       expect(Math.abs((a.b ?? 0) - (x1 - x0)), `${schluessel} b`).toBeLessThanOrEqual(1);
     };
     for (const [k, a] of Object.entries(ANLAGEN_LAGE)) pruefe(`trainingsplatz/${k}`, a, 0);
-    // Übersicht: Bild mit 344 px Seitenreserve, Anker im Kern
-    for (const k of ['trainingsplatz', 'trainingsplatz-winter']) pruefe(`hof/${k}`, HOF.anker[k]!, 344);
+  });
+
+  it('auf der Übersicht stehen Sommer- und Winterbild zueinander wie in situ gemalt (gemeinsam verschoben und skaliert)', () => {
+    // Der Platz wurde nach dem Malen vom Kontor abgerückt (Rückmeldung 2026-11-17, test/hof-ueberdeckung.test.ts);
+    // beide Fassungen tragen denselben Versatz und Maßstab, damit der Winter nicht springt.
+    const herkunft = import.meta.glob<{ bbox_buehne: [number, number, number, number] }>(
+      '../src/raeume/bilder/hof/trainingsplatz*.herkunft.json', { eager: true, import: 'default' });
+    const gemalt = (k: string) => {
+      const [x0, y0, x1, y1] = Object.entries(herkunft).find(([p]) => p.endsWith(`/${k}.herkunft.json`))![1].bbox_buehne;
+      const [fu, fv] = BILDER[`hof/${k}`]!.fuss!;
+      return { x: x0 + fu * (x1 - x0) - 344, y: y0 + fv * (y1 - y0), b: x1 - x0 };
+    };
+    const [gs, gw] = [gemalt('trainingsplatz'), gemalt('trainingsplatz-winter')];
+    const [s, w] = [HOF.anker['trainingsplatz']!, HOF.anker['trainingsplatz-winter']!];
+    const m = s.b! / gs.b;
+    expect(Math.abs(w.x - (s.x + (gw.x - gs.x) * m))).toBeLessThanOrEqual(1);
+    expect(Math.abs(w.y - (s.y + (gw.y - gs.y) * m))).toBeLessThanOrEqual(1);
+    expect(Math.abs(w.b! - gw.b * m)).toBeLessThanOrEqual(1);
   });
 
   it('zeigt nur gebaute Anlagen, je Stufe ihr Bild (Platzhalter erkennbar), und davor die Coaches', () => {

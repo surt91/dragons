@@ -90,10 +90,13 @@ export const HOF: Variante = {
     // Briefkasten am Weg vor dem Kontor (Fußpunkt des Pfostens, Breite des Bilds; in situ gezeichnet,
     // werkzeuge/raeume/insitu.py hof-briefkasten)
     briefkasten: { x: 731, y: 614, h: 63 },
-    // Trainingsplatz (ADR 0022) auf der freien Wiese links vom Kontor, unter dem Labor; in situ gemalt
-    // (werkzeuge/raeume/insitu.py hof-trainingsplatz, Fußpunkt laut Manifest, Breite des Bilds)
-    trainingsplatz: { x: 294, y: 561, b: 168 },
-    'trainingsplatz-winter': { x: 298, y: 564, b: 172 },
+    // Trainingsplatz (ADR 0022) auf der freien Wiese links vom Kontor, unter dem Labor. In situ gemalt bei
+    // (294, 561, b 168) (werkzeuge/raeume/insitu.py hof-trainingsplatz); dort lag der Zaun hinter dem Grasfleck von
+    // Kontor 2 und 3, der ihn mit harter Kante abschnitt (Rückmeldung 2026-11-17). Deshalb 29 px links, 66 px höher und
+    // auf 166 px verkleinert, Winter um denselben Versatz; das Bild trägt kein Gras, es passt überall auf die Wiese.
+    // Abstand zu allen Gebäuden in allen Stufen und Jahreszeiten: test/hof-ueberdeckung.test.ts.
+    trainingsplatz: { x: 265, y: 495, b: 166 },
+    'trainingsplatz-winter': { x: 269, y: 498, b: 170 },
   },
   masken: [],
   flaechen: {

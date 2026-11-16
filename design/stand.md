@@ -8,7 +8,6 @@ Stand: 2026-11-16. `main` ist gepusht: Trainingsplatz und Trophäenzimmer stehen
 
 - Zweig `trainingsplatz-bilder`: Panorama, Anlagen und Übersichtsbild über den Bildserver; bis dahin Platzhalter.
 - Zweig `leistung`: Messwerkzeug mit Profilen, Rangliste, beheben und nachmessen.
-- Zweig `abenteuer-kern`: Abenteuer Teil 2 im Kern (Abenteuerbuch, Schatzsuchen, Proben, Logik von „Karte lesen“).
 
 Arbeitsweise für Zweige: je Agent ein eigener Worktree (`.claude/worktrees/`) mit eigenem Zweig; sie mergen und pushen nicht selbst. Zusammenführen: Zweig für Zweig nach `main` mergen (die Dateien in `design/beobachtungen/` haben einen union-Merge; danach auf doppelte Zeilen sehen), dann Tests, Typprüfung und `werkzeuge/abschluss.sh`, dann pushen (Regel in der [`CLAUDE.md`](../CLAUDE.md)). Fertige Worktrees und Zweige danach entfernen.
 
@@ -17,7 +16,7 @@ Arbeitsweise für Zweige: je Agent ein eigener Worktree (`.claude/worktrees/`) m
 1. **Trainingsplatz und weitere Techniken** stehen im Spiel (ADR 0022, Vorführstand `?demo=trainingsplatz`); offen sind die Bilder und die Abnahme der vorläufigen Wahlen.
 2. **Leistung messen und verbessern** (Auftrag vom 2026-11-16: planen und nach eigenem Ermessen durchführen): erst Profile, dann ändern. Wiederholbare Profilläufe unter `werkzeuge/` (CPU-Profil und Trace im Browser über Playwright/DevTools-Protokoll, mit gedrosseltem Prozessor und mit Software-Rendering; `node --cpu-prof` für Kern-Tests und Langzeit-Probe; Bundle und Ladefolge; Grafikspeicher aus Texturen und Puffern). Ergebnis als Rangliste mit Datei, Anteil und Gewinn; eindeutige Fälle beheben und nachmessen, alles mit Wirkung auf Aussehen oder Spielgefühl vorlegen. Anlass: 3–8 s Wartezeit je Klick mit Software-Rendering, rund 450 MB Grafikspeicher je Browser. Läuft im Zweig `leistung`.
 4. **Kampf** als vierte Disziplin: Die Entscheidungsvorlage liegt beim Auftraggeber (Ton, Spielform, Modus, Verletzungen, Werte, Arten, Umfang; Empfehlung: Bänderkampf, rundenweise mit Ansage und Kraftvorrat, Einzelkampf und später Baum der Meisterschaft, Erschöpfung und leichte Blessur). Erst nach seiner Antwort beginnen; dann ADR.
-5. **Abenteuer im vollen Umfang:** Teil 1 (Trophäenzimmer) steht im Spiel, Vorführstand `?demo=trophaeenzimmer`; offen sind seine Bilder (Liste in [Räume und Bilder](beobachtungen/raeume-und-bilder.md)). Teil 2 läuft im Kern, danach die App (Abenteuerbuch als viertes Buch, Karte im Kontor, Minispiel „Karte lesen“). Teil 3: Werkbank und Expeditionen ([Abenteuer](systeme/abenteuer.md)).
+5. **Abenteuer im vollen Umfang:** Teil 1 (Trophäenzimmer, `?demo=trophaeenzimmer`) und Teil 2 (Abenteuerbuch, Schatzsuchen, Proben, „Karte lesen“, Karte im Kontor; ADR 0024, `?demo=abenteuer`) stehen im Spiel. Offen: ihre Bilder (Liste in [Räume und Bilder](beobachtungen/raeume-und-bilder.md); nach den Trainingsplatz-Bildern in einem Durchgang), die Abnahme der Inhalte (Namen, Texte, Preise) und Teil 3: Werkbank mit Esse und Expeditionen ([Abenteuer](systeme/abenteuer.md)). Nicht gebaut: das lange Abenteuer, Beinamen, verborgene Ziele.
 6. Rivalen, Markt und Aufträge, Schlag und Rasse, Spielstart mit Schwierigkeitsgraden ([Roadmap](roadmap.md), Phase 5).
 
 ## Liegt beim Auftraggeber

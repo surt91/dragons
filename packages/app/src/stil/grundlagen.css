@@ -86,15 +86,31 @@
   --leinwand-rand: rgb(90 62 30 / 0.45);
   --pause-schleier: rgb(245 236 217 / 0.85);
 
-  /* ---- Tinkturen des Gestütswappens (Gründungsurkunde, WappenBild.svelte) */
-  --wappen-gold: #d9a93a;
+  /* ---- Farben des Gestütswappens (Kennungen und Namen: WAPPEN_FARBEN im Kern; Leuchtdichte: lib/wappen.ts, ein Test
+     gleicht sie hiermit ab). Obere Zeile des Rasters hell, untere dunkel. */
   --wappen-silber: #e9e6dc;
-  --wappen-rot: #b0301f;
-  --wappen-blau: #2a4f93;
-  --wappen-gruen: #3d6b2c;
+  --wappen-sand: #cdb38a;
+  --wappen-strohgelb: #e3cc7a;
+  --wappen-kupfer: #b8673a;
+  --wappen-rosenrot: #c47c86;
+  --wappen-lavendel: #9d8bb8;
+  --wappen-himmelblau: #7fa2c8;
+  --wappen-petrol: #2f6a6c;
+  --wappen-maigruen: #93a95a;
+  --wappen-zinngrau: #8d8a83;
   --wappen-schwarz: #2a2420;
+  --wappen-braun: #6e4528;
+  --wappen-gold: #d9a93a;
+  --wappen-rot: #b0301f;
+  --wappen-weinrot: #6d1f26;
   --wappen-purpur: #6b2d6f;
+  --wappen-blau: #2a4f93;
+  --wappen-nachtblau: #1e2a4e;
+  --wappen-gruen: #3d6b2c;
+  --wappen-tannengruen: #1f3b2b;
   --wappen-umriss: #2a1f16;
+  /* Rand der Figur, wenn Feld und Figur beide dunkel sind (lib/wappen.ts, figurRand) */
+  --wappen-lichtrand: #f3ead2;
 
   /* ---- Fokus: blauer Tintenring, 6,8 : 1 gegen das Blatt; auf Marmor hell gesäumt (spiel.css) */
   --fokus: #1d4f91;

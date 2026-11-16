@@ -67,10 +67,22 @@ export type Schwierigkeit = 'schwer' | 'ausgewogen' | 'sandbox';
 /** Wie das Gestüt zu seinen ersten Drachen kam (design/systeme/spielstart.md, „Startvarianten“). */
 export type Gruendungsweg = 'klassisch' | 'markt' | 'werkstatt';
 
-/** Tinkturen des Wappens (Farben in der App). */
-export type WappenFarbe = 'gold' | 'silber' | 'rot' | 'blau' | 'gruen' | 'schwarz' | 'purpur';
-/** Gemeine Figuren des Wappens (vom Programm gezeichnet). */
-export type WappenSymbol = 'stern' | 'krone' | 'ei' | 'flamme' | 'schwinge' | 'mond';
+/**
+ * Farben des Wappens (Werte in der App als `--wappen-<kennung>`). Die sieben ersten sind die Tinkturen der ersten
+ * Fassung; sie stehen in älteren Ständen und bleiben gültig.
+ */
+export type WappenFarbe =
+  | 'gold' | 'silber' | 'rot' | 'blau' | 'gruen' | 'schwarz' | 'purpur'
+  | 'sand' | 'strohgelb' | 'kupfer' | 'rosenrot' | 'lavendel' | 'himmelblau' | 'petrol' | 'maigruen' | 'zinngrau'
+  | 'braun' | 'weinrot' | 'nachtblau' | 'tannengruen';
+/**
+ * Gemeine Figuren des Wappens (vom Programm gezeichnet). Die sechs ersten sind die der ersten Fassung; sie stehen in
+ * älteren Ständen und bleiben gültig.
+ */
+export type WappenSymbol =
+  | 'stern' | 'krone' | 'ei' | 'flamme' | 'schwinge' | 'mond'
+  | 'drachenkopf' | 'klaue' | 'schweif' | 'horn' | 'sonne' | 'berg' | 'eiche' | 'aehre' | 'rose' | 'lilie' | 'kleeblatt'
+  | 'hufeisen' | 'schluessel' | 'turm' | 'schwert' | 'rad' | 'pokal' | 'herz';
 
 /** Wappen des Gestüts: Feld, Figur in einer zweiten Farbe, Symbol. */
 export interface Wappen {

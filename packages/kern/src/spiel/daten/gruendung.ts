@@ -107,13 +107,25 @@ export type MarktQuelle = 'zucht' | 'wildfang';
 
 // ---------------------------------------------------------------- Urkunde und Wappen
 
-/** Tinkturen des Wappens in der Reihenfolge der Wahl, mit Namen. */
+/**
+ * Farben des Wappens in der Reihenfolge der Wahl (ein Raster aus zwei Zeilen: oben die hellen, unten die dunklen Töne
+ * jeder Familie), mit Namen. Die Farbwerte stehen in der App (`--wappen-<kennung>`). Vorläufig, abzunehmen.
+ */
 export const WAPPEN_FARBEN = {
-  gold: 'Gold', silber: 'Silber', rot: 'Rot', blau: 'Blau', gruen: 'Grün', schwarz: 'Schwarz', purpur: 'Purpur',
+  silber: 'Silber', sand: 'Sand', strohgelb: 'Strohgelb', kupfer: 'Kupfer', rosenrot: 'Rosenrot', lavendel: 'Lavendel',
+  himmelblau: 'Himmelblau', petrol: 'Petrol', maigruen: 'Maigrün', zinngrau: 'Zinngrau',
+  schwarz: 'Schwarz', braun: 'Braun', gold: 'Gold', rot: 'Rot', weinrot: 'Weinrot', purpur: 'Purpur',
+  blau: 'Blau', nachtblau: 'Nachtblau', gruen: 'Grün', tannengruen: 'Tannengrün',
 } as const satisfies Readonly<Record<WappenFarbe, string>>;
 
+/** Figuren des Wappens in der Reihenfolge der Wahl, mit Namen. Vorläufig, abzunehmen. */
 export const WAPPEN_SYMBOLE = {
-  stern: 'Stern', krone: 'Krone', ei: 'Drachenei', flamme: 'Flamme', schwinge: 'Schwinge', mond: 'Mondsichel',
+  ei: 'Drachenei', drachenkopf: 'Drachenkopf', schwinge: 'Schwinge', klaue: 'Klaue', schweif: 'Schweif', horn: 'Horn',
+  flamme: 'Flamme', stern: 'Stern',
+  sonne: 'Sonne', mond: 'Mondsichel', berg: 'Berg', eiche: 'Eiche', aehre: 'Ähre', rose: 'Rose', lilie: 'Lilie',
+  kleeblatt: 'Kleeblatt',
+  hufeisen: 'Hufeisen', schluessel: 'Schlüssel', turm: 'Turm', schwert: 'Schwert', rad: 'Rad', pokal: 'Pokal',
+  krone: 'Krone', herz: 'Herz',
 } as const satisfies Readonly<Record<WappenSymbol, string>>;
 
 /** Wappen eines Gestüts, das keines gewählt hat (ältere Stände, `?seed=`). */

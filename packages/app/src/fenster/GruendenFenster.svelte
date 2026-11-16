@@ -8,17 +8,17 @@
 <script lang="ts">
   import { untrack } from 'svelte';
   import {
-    GRUENDUNGSWEGE, GRUENDUNGSWEG_NAME, SCHWIERIGKEIT_NAME, SCHWIERIGKEIT_OHNE_WAHL, SCHWIERIGKEIT_REIHENFOLGE, START, URKUNDE, WAPPEN_FARBEN, WAPPEN_SYMBOLE,
+    GRUENDUNGSWEGE, GRUENDUNGSWEG_NAME, SCHWIERIGKEIT_NAME, SCHWIERIGKEIT_OHNE_WAHL, SCHWIERIGKEIT_REIHENFOLGE, START, URKUNDE,
     WAPPEN_VORGABE, gestuetKuerzel, gruendungsmarkt, pruefeNeuesSpiel, pruefeUrkunde, wildtypEntwurf,
-    type GruenderPaar, type Gruenderwahl, type Gruendungsweg, type NeuesSpielOptionen, type Schwierigkeit, type Wappen, type WappenFarbe, type WappenSymbol,
+    type GruenderPaar, type Gruenderwahl, type Gruendungsweg, type NeuesSpielOptionen, type Schwierigkeit, type Wappen,
   } from '@drachen/kern';
   import Fenster from './Fenster.svelte';
   import GruendungsmarktTeil from './GruendungsmarktTeil.svelte';
+  import WappenWahlTeil from './WappenWahlTeil.svelte';
   import WerkstattTeil from './WerkstattTeil.svelte';
   import Aktionsknopf from '../lib/komponenten/Aktionsknopf.svelte';
   import Gruendungsurkunde from '../lib/komponenten/Gruendungsurkunde.svelte';
   import Info from '../lib/komponenten/Info.svelte';
-  import WappenBild from '../lib/komponenten/WappenBild.svelte';
   import type { GruendenSchritt } from '../lib/fenster.ts';
   import { GRUENDUNGSWEG_INFO, GRUENDUNGSWEG_SATZ, gradSatz, gradSpielSatz } from '../lib/gruendung.ts';
   import { oberflaeche } from '../lib/oberflaeche.svelte.ts';
@@ -127,9 +127,6 @@
   const GRUENDUNGSWEG_EIGENER_SCHRITT = { klassisch: null, markt: 'markt', werkstatt: 'werkstatt' } as const satisfies Record<Gruendungsweg, GruendenSchritt | null>;
   /** Für das erste Spiel empfohlen. */
   const EMPFOHLEN = { klassisch: true, markt: false, werkstatt: false } as const satisfies Record<Gruendungsweg, boolean>;
-
-  const FARBEN = Object.keys(WAPPEN_FARBEN) as WappenFarbe[];
-  const SYMBOLE = Object.keys(WAPPEN_SYMBOLE) as WappenSymbol[];
 </script>
 
 <Fenster art="blatt" schnitt="spalten" titel={TITEL[schritt]} breite={BREITE[schritt]} untertitel={schritt === 'urkunde' ? undefined : `${name.trim() || '…'} · ${SCHWIERIGKEIT_NAME[grad]}`} onschliessen={abbrechen}>
@@ -145,24 +142,7 @@
             <input type="text" bind:value={zuechter} maxlength={URKUNDE.zuechterHoechstens} placeholder="freiwillig" data-feld="zuechter" /></label>
           <fieldset class="gruenden-gruppe gruenden-breit">
             <legend>Wappen<Info von="wappen" /></legend>
-            <div class="gruenden-zeile">
-              <label class="feld"><span>Feld</span>
-                <select value={wappen.feld} onchange={(e) => (wappen = { ...wappen, feld: e.currentTarget.value as WappenFarbe })} data-feld="wappen-feld">
-                  {#each FARBEN as f (f)}<option value={f}>{WAPPEN_FARBEN[f]}</option>{/each}
-                </select></label>
-              <label class="feld"><span>Figur</span>
-                <select value={wappen.figur} onchange={(e) => (wappen = { ...wappen, figur: e.currentTarget.value as WappenFarbe })} data-feld="wappen-figur">
-                  {#each FARBEN as f (f)}<option value={f}>{WAPPEN_FARBEN[f]}</option>{/each}
-                </select></label>
-            </div>
-            <div class="gruenden-symbole" role="radiogroup" aria-label="Symbol">
-              {#each SYMBOLE as sy (sy)}
-                <label class="gruenden-symbol" title={WAPPEN_SYMBOLE[sy]}>
-                  <input type="radio" name="wappen-symbol" value={sy} checked={wappen.symbol === sy} onchange={() => (wappen = { ...wappen, symbol: sy })} />
-                  <WappenBild wappen={{ ...wappen, symbol: sy }} groesse="2.2rem" titel={WAPPEN_SYMBOLE[sy]} />
-                </label>
-              {/each}
-            </div>
+            <WappenWahlTeil bind:wappen />
           </fieldset>
           <fieldset class="gruenden-gruppe gruenden-breit" data-voreinstellungen>
             <legend>Voreinstellung<Info von="voreinstellung" /></legend>
@@ -222,11 +202,6 @@
   .gruenden-breit {
     grid-column: 1 / -1;
   }
-  .gruenden-zeile {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 0.6rem;
-  }
   .gruenden-gruppe {
     border: 1px solid var(--tinte-hauch);
     border-radius: 6px;
@@ -254,32 +229,6 @@
   }
   .gruenden-gruppe p {
     margin: 0;
-  }
-  .gruenden-symbole {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.3rem;
-  }
-  .gruenden-symbol {
-    display: inline-grid;
-    place-items: center;
-    padding: 0.15rem;
-    border: 2px solid transparent;
-    border-radius: 6px;
-    cursor: var(--zeiger-benutzen);
-  }
-  .gruenden-symbol:has(input:checked) {
-    border-color: var(--rote-tinte);
-    background: var(--wasch);
-  }
-  .gruenden-symbol:has(input:focus-visible) {
-    box-shadow: var(--fokus-ring);
-  }
-  .gruenden-symbol input {
-    position: absolute;
-    opacity: 0;
-    width: 1px;
-    height: 1px;
   }
   .gruenden-wege {
     display: grid;

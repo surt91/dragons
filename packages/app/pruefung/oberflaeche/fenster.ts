@@ -244,7 +244,13 @@ export const FENSTER: Eintrag[] = [
     [`70b-gruenden-startwahl-${b}x${h}`, '?demo=start&seed=7#/hof?fenster=gruenden:start', [b, h]],
     [`70c-gruendungsmarkt-${b}x${h}`, '?demo=start&seed=7#/hof?fenster=gruenden:markt:normal', [b, h]],
     [`70d-werkstatt-normal-${b}x${h}`, '?demo=start&seed=7#/hof?fenster=gruenden:werkstatt:normal', [b, h]],
+    // Wappen (Nachtrag 2026-11-17): das Raster der Figuren (das der Farben zeigt 70-…)
+    [`70k-gruenden-symbole-${b}x${h}`, '?demo=start&seed=7#/hof?fenster=gruenden', [b, h], { klick: '[data-wappen-teil="symbol"]' }],
   ]),
+  // Strohgelbes Feld unter goldener Figur: zu wenig Kontrast, die Figur bekommt einen Rand und die Zeile dazu
+  ['70l-gruenden-wappen-rand', '?demo=start&seed=7#/hof?fenster=gruenden', [1600, 900], { klick: '[data-wappen-wahl="strohgelb"]' }],
+  // das Siegel des Gestüts auf der Urkunde (unten rechts, bei 1280 × 720 erst nach dem Rollen)
+  ['70m-gruenden-siegel', '?demo=start&seed=7#/hof?fenster=gruenden', [1280, 720], { zeige: '[data-gruendungsurkunde] [data-gestuet-siegel]' }],
   ['70e-werkstatt-schwer', '?demo=start&seed=7#/hof?fenster=gruenden:werkstatt:schwer'],
   ['70f-werkstatt-sandbox', '?demo=start&seed=7#/hof?fenster=gruenden:werkstatt:sandbox', [1600, 900], { waehle: ['[data-werkstatt-art]', 'lindwurm'] }],
   ['70g-werkstatt-zu-wenig-punkte', '?demo=start&seed=7#/hof?fenster=gruenden:werkstatt:schwer', [1600, 900], { waehle: ['[data-gen="HUE"] select', 'bernstein'] }],

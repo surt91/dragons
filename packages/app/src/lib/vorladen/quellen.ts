@@ -10,11 +10,11 @@
  *   des Manifests – kleine Bilder der Fenster vor großen Hintergründen anderer Stufen.
  */
 import { TEIL_DATEIEN, teilDateienFuer, teilDateienFuerEi } from '@drachen/darstellung';
-import { type Spielstand, aussehenVon, eiAussehen, kalender, stallDrachen } from '@drachen/kern';
+import { type Spielstand, aussehenVon, eiAussehen, kalender, stallDrachen, urkundeVon } from '@drachen/kern';
 import { BILDER } from '../../raeume/bilder.ts';
 import { bildUrl } from '../../raeume/bildquellen.ts';
 import { NAVIGATION, RAEUME, type Szene, szeneBilder, szeneFuer } from '../../raeume/index.ts';
-import { RIVALEN_SIEGEL_NAMEN } from '../komponenten/siegel.ts';
+import { RIVALEN_SIEGEL_NAMEN, eigenesSiegelUrls } from '../komponenten/siegel.ts';
 import type { RaumId } from '../fenster.ts';
 import type { PlanEingabe } from './plan.ts';
 
@@ -91,7 +91,8 @@ export function vorladeEingabe(
   return {
     schriften,
     oberflaeche: OBERFLAECHE,
-    spaeteOberflaeche: OBERFLAECHE_SPAETER,
+    // dazu das Siegel des eigenen Gestüts: nur das der gewählten Figur (stil/siegel/, je Figur ein Bild)
+    spaeteOberflaeche: [...OBERFLAECHE_SPAETER, ...eigenesSiegelUrls(urkundeVon(stand).wappen)],
     ersteSzene: szene ? szeneBilder(szene).map(bildUrl) : [],
     teile: standTeile(stand, szene),
     weitereTeile: [...stand.markt.angebot.flatMap((a) => teilDateienFuer(aussehenVon(a.drache, stand.woche))), ...TEIL_DATEIEN],

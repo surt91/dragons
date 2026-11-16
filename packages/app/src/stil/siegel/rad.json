@@ -1,0 +1,16 @@
+{
+  "zweck": "Eigenes Siegel: Rad",
+  "stueck": "rad",
+  "seed": 3,
+  "arbeitsgroesse": [
+    1024,
+    1024
+  ],
+  "groesse": [
+    320,
+    320
+  ],
+  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+  "prompt": "This is an RGBA format image with transparency. A pen drawing of a wax seal seen exactly from above: a round blob of sealing wax with an irregular, wavy pressed rim, a raised ring and in its centre the embossed emblem of a large wooden cart wheel with six spokes and a round hub, filling most of the inner circle, all drawn with brown ink lines and hatching and washed in pale silver grey and cool pewter grey watercolour, matt, without any gloss or highlights. Below the seal two short ribbon ends, both in clear bright cobalt blue, hang down in a V shape. Drawn as a hand-coloured pen drawing like a naturalist's study: firm, lively line work in warm brown ink with fine parallel hatching in the shadows, washed over with transparent watercolour in natural colours so that the ink lines show through everywhere, on cream paper; no opaque paint, no smooth digital shading, not a photo. Completely flat, seen exactly from the front, evenly lit. No letters, no writing, no numbers. A single isolated object, centred with a clear margin all around, nothing else in the picture. The image has an alpha channel and a transparent background.",
+  "werkzeug": "werkzeuge/siegel/siegel.py (liefern_eigen: Wachs und Bänder getrennt, grau; die App tönt)"
+}

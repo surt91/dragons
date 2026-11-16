@@ -4,6 +4,7 @@ Werkzeuge unter `werkzeuge/raeume/` und `werkzeuge/teile/`, die die Bilder des S
 
 | Punkt | Quelle | Status | Idee |
 |---|---|---|---|
+| `werkzeuge/siegel/siegel.py`: Was `liefern` schreibt (Rivale, Wachs einer Figur, nur Bänder des Rohlings), hängt am Namen des Auftrags (`eigen-rohling`, Präfix `eigen-`) statt an einem Feld | Wartbarkeitsprüfung Wappen 2026-11-17 | beobachten | Feld `liefert` im Auftrag, sobald eine zweite Art Rohling dazukommt |
 | Pipeline: `app_liefern.py` ohne `--nur` kodiert alle App-Bilder aus verlustbehafteten Rohbildern neu | Optik-Bericht | beobachten | nur mit `--nur=…` liefern (steht im README); Rohbilder verlustfrei halten |
 | Pipeline-Modell der Stadt zeigt noch die alten gemalten Zettel (Flicken erst bei der Lieferung) | Optik-Bericht | offen | Flicken in das Modell übernehmen |
 | Pipeline, Jahreszeiten: Fassung `c` mit festen Sommerfarben machte aus der Winter-Übersicht eine grüne Wiese, ohne dass eine Nieten-Kennzahl anschlug; behoben mit Farben je Jahreszeit, erprobt nur am Winter (3 von 3) | Arbeitspaket 1 (2026-11-13) | beobachten | Herbst und Frühling am Anfang von Arbeitspaket 4 ansehen |

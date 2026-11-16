@@ -184,7 +184,7 @@ function aussicht(stand: Spielstand, def: ExpeditionDef, d: Drache, wochen: numb
     ...(fruehere + ausfluege > 0
       ? [{ art: 'erfahrung' as const, was: erfahrungText(fruehere, ausfluege), punkte: EXPEDITION.jeExpedition * fruehere + EXPEDITION.jeAusflugsstufe * ausfluege }]
       : []),
-    ...(stufe > 0 ? [{ art: 'kundschafterin' as const, was: `${EXPEDITION.absender}, Stufe ${stufe}`, punkte: EXPEDITION.jeKundschafterstufe * stufe }] : []),
+    ...(stufe > 0 ? [{ art: 'kundschafterin' as const, was: `Stufe ${stufe}`, punkte: EXPEDITION.jeKundschafterstufe * stufe }] : []),
     ...(glueck.length > 0 ? [{ art: 'gluecksbringer' as const, was: glueck.map((x) => x.name).join(', '), punkte: g.punkte }] : []),
     ...(mehr > 0 ? [{ art: 'dauer' as const, was: `${wochen} Wochen`, punkte: EXPEDITION.jeWocheMehr * mehr }] : []),
     ...(versuche > 0 ? [{ art: 'versuche' as const, was: versuche === 1 ? 'ein Versuch' : `${versuche} Versuche`, punkte: EXPEDITION.jeVersuch * versuche }] : []),

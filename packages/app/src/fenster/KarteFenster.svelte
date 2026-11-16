@@ -109,7 +109,8 @@
   }
   .ziel[data-ansicht='gehoert'] {
     border-style: dashed;
-    background: var(--wasch);
+    /* deckend: über gemaltem Wasser oder Fels bleibt die Schrift lesbar (Kontrast) */
+    background: var(--papier-hell);
   }
   .ziel[data-ansicht='abgeschlossen'] {
     border-color: var(--rote-tinte);

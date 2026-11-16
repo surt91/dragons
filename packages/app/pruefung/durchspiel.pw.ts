@@ -23,6 +23,10 @@
  *   die Ranken allein weg → Spaten bei der Händlerin → Grabung mit „Karte lesen“ daneben (Maus), die Szene bleibt offen
  *   → beim nächsten Ausflug richtig (Tastatur; die Stelle liest der Test aus den Hinweisen, wie ein Spieler) →
  *   Wandkarte → der Helm aus der Truhe in die Vitrine.
+ * - Werkbank und Expeditionen (ADR 0025) im Vorführstand `expedition`: Granat an der Esse fassen → Abenteuerbuch
+ *   (unterwegs, das Fernrohr von der Werkbank fehlt) → Planung gesperrt → Box leer und Steckbrief „unterwegs“ → eine Woche:
+ *   Brief von unterwegs, am Anschlagbrett nicht nennbar → Rückkehr als Halt mit Brief, Buch „gelungen“ → Fernrohr
+ *   fertigen → Himmelsgletscher planen und aufbrechen → Wochen weiter bis zur Rückkehr → Buch.
  *
  * Jeder Test endet ohne Fehler in der Browser-Konsole (`fixtures.ts`). Der Ablauf hängt am Seed, nicht an der Uhr:
  * Das eigene Spiel beginnt mit `?seed=<SEED>`; gewartet wird auf Zustände (`data-raum`, `data-fenster`, `data-woche`,
@@ -1017,6 +1021,149 @@ test('Abenteuer: Schatzsuche vom Gerücht bis in die Vitrine, mit „Karte lesen
     await s.taste('Enter');
     pruefe(await s.warteAuf(`!!document.querySelector(${JSON.stringify(helm('raster'))})`, 4000), 'Helm in der Vitrine');
     await s.foto('a7-vitrine-helm');
+    await s.schliesseAlles();
+  });
+});
+
+/**
+ * Werkbank und Expeditionen (ADR 0025) im Vorführstand `expedition`: Rauchfang (D1) ist zu den Kristallhöhlen
+ * unterwegs, der Granat wartet auf die Esse, der Himmelsgletscher braucht das Fernrohr.
+ */
+test('Werkbank und Expedition: Rezept fertigen, planen, aufbrechen, Brief von unterwegs, Rückkehr, Buch', async ({ page }, info) => {
+  test.setTimeout(info.timeout * 4);
+  const s = await neuerSpieler(page);
+  await s.gehe('/?demo=expedition#/labor');
+  pruefe(await s.raumBereit(), 'Labor bereit');
+
+  /** „+1“: eine Woche weiter; fragt das Spiel nach (Festtag, Plan), geht es trotzdem weiter. */
+  const einWoche = async (): Promise<void> => {
+    await s.schliesseAlles();
+    const vorher = (await s.zustand()).woche;
+    pruefe(await s.klickeSelektor('[data-weiter="eine-woche"]'), '„+1“');
+    await s.warteAuf(`(() => { const z = document.querySelector('[data-raum]')?.dataset ?? {}; return z.beschaeftigt === 'nein' && (z.fenster === 'weiterFragen' || Number(z.woche) !== ${vorher}); })()`, 10000);
+    if ((await s.zustand()).fenster === 'weiterFragen' && !(await s.klickeKnopf('Bestätigen, weiter'))) await s.klickeKnopf('Trotzdem weiter');
+    await s.warteAuf(`(() => { const z = document.querySelector('[data-raum]')?.dataset ?? {}; return z.beschaeftigt === 'nein' && Number(z.woche) !== ${vorher}; })()`, 10000);
+    await s.ruhe();
+  };
+  /** Ist im Halt-Fenster die Rückkehr einer Expedition angezeigt? */
+  const rueckkehrImHalt = (): Promise<boolean> =>
+    s.auswerten<boolean>(`[...document.querySelectorAll('[data-fensterschicht] [data-anlass]')].some((l) => l.textContent.includes('von der Expedition zurück'))`);
+  /** Eine Seite des Abenteuerbuchs (Taste E); liefert ihren Text, das Buch bleibt offen. */
+  const buchseite = async (ziel: string): Promise<string> => {
+    await s.schliesseAlles();
+    await s.taste('e');
+    pruefe((await s.warteAufFenster((t) => t === 'Abenteuerbuch', 5000)) === 'Abenteuerbuch', 'Abenteuerbuch mit Taste E');
+    pruefe(await s.klickeSelektor(`[data-fensterschicht] [data-ziel="${ziel}"]`), `Seite ${ziel}`);
+    return s.auswerten<string>(`document.querySelector('[data-fensterschicht] [data-abenteuer-seite="${ziel}"]')?.textContent ?? ''`);
+  };
+  const werkbank = async (): Promise<void> => {
+    await s.schliesseAlles();
+    await s.setzeHash('#/labor');
+    pruefe(await s.raumBereit(), 'Labor bereit');
+    pruefe(await s.hotspot('Werkbank mit Esse'), 'Werkbank im Labor anklicken');
+    pruefe((await s.warteAufFenster((t) => t === 'Werkbank', 4000)) === 'Werkbank', 'Fenster „Werkbank“');
+  };
+  const fertigen = async (rezept: string): Promise<void> => {
+    pruefe(await s.klickeSelektor(`[data-fensterschicht] [data-rezept="${rezept}"] button:has-text("Fertigen")`), `${rezept}: Fertigen …`);
+    pruefe(await s.klickeSelektor(`[data-fensterschicht] [data-rezept="${rezept}"] [data-fertigen-ja]`), `${rezept}: Rückfrage bestätigen`);
+  };
+
+  await test.step('Werkbank: den Granat fassen, die Esse heizt ein Drache', async () => {
+    await werkbank();
+    pruefe((await s.zaehle('[data-fensterschicht] [data-rezept-gefertigt="schluessel"]')) === 1, 'der Schlüssel ist schon gefertigt');
+    pruefe((await s.zaehle('[data-fensterschicht] [data-rezept="ring"] [data-wahl="esse"]')) === 1, 'Wahl des Drachen an der Esse');
+    await s.foto('w1-werkbank');
+    await fertigen('ring');
+    pruefe(await s.warteAuf(`!!document.querySelector('[data-fensterschicht] [data-rezept-gefertigt="ring"]')`, 4000), 'Granatring gefertigt');
+    await s.foto('w2-werkbank-gefertigt');
+  });
+
+  await test.step('Abenteuerbuch: Rauchfang unterwegs, der Gletscher braucht das Fernrohr von der Werkbank', async () => {
+    pruefe((await buchseite('bergsee')).includes('ist unterwegs'), 'Kristallhöhlen: Rauchfang ist unterwegs');
+    const gletscher = await buchseite('wolkenkamm');
+    pruefe(gletscher.includes('Der Himmelsgletscher') && gletscher.includes('Fernrohr'), 'Himmelsgletscher mit fehlendem Fernrohr');
+    pruefe((await s.zaehle('[data-fensterschicht] [data-werkbank-hinweis]')) === 1, 'das Buch sagt, was an der Werkbank entsteht');
+    pruefe(await s.klickeSelektor('[data-fensterschicht] [data-expedition-planen="himmelsgletscher"]'), 'Planen');
+    pruefe((await s.warteAufFenster((t) => t === 'Expedition', 4000)) === 'Expedition', 'Planungsfenster');
+    pruefe(await s.warteAufText('Dafür fehlt euch: Fernrohr'), 'Sperrgrund: Fernrohr');
+    pruefe((await s.zaehle('[data-fensterschicht] [data-einschaetzung]')) >= 1, 'Einschätzung je Drache');
+    await s.foto('w3-planung-gesperrt');
+    await s.schliesseAlles();
+  });
+
+  await test.step('Stall: die Box von Rauchfang ist leer, das Schild sagt „unterwegs“, der Steckbrief wohin', async () => {
+    await s.setzeHash('#/stall');
+    pruefe(await s.raumBereit(), 'Stall bereit');
+    pruefe(await s.hotspot('Rauchfang ist unterwegs'), 'Box von Rauchfang anklicken');
+    pruefe(await s.warteAuf(`!!document.querySelector('[data-fensterschicht] [data-unterwegs="kristallhoehlen"]')`, 4000), 'Steckbrief: unterwegs zu den Kristallhöhlen');
+    await s.foto('w4-steckbrief-unterwegs');
+    await s.schliesseAlles();
+  });
+
+  await test.step('Eine Woche: Festtag und Brief von unterwegs; am Anschlagbrett ist Rauchfang nicht nennbar', async () => {
+    await einWoche();
+    await s.schliesseAlles();
+    await s.taste('p');
+    pruefe(await s.klickeKnopf('Von unterwegs: Die Kristallhöhlen'), 'Post: Brief von unterwegs');
+    pruefe(await s.warteAufText('Kundschafterin Merle'), 'Brief der Kundschafterin');
+    await s.foto('w5-brief-von-unterwegs');
+    await s.schliesseAlles();
+    await s.setzeHash('#/stadt');
+    pruefe(await s.raumBereit(), 'Stadt bereit');
+    pruefe(await s.hotspot('Anschlagbrett'), 'Anschlagbrett');
+    pruefe((await s.warteAufFenster((t) => t === 'Anschlagbrett', 4000)) === 'Anschlagbrett', 'Anschlagbrett offen');
+    const optionen = await s.auswerten<string[]>(`[...document.querySelectorAll('[data-fensterschicht] option')].map((o) => o.textContent).filter((t) => t.includes('Rauchfang'))`);
+    pruefe(optionen.length > 0 && optionen.every((t) => t.includes('unterwegs')), `Rauchfang am Anschlagbrett „unterwegs“ (${optionen.join(' / ')})`);
+    await s.foto('w6-anschlagbrett-unterwegs');
+    await s.schliesseAlles();
+  });
+
+  await test.step('Rückkehr als Halt mit Brief; das Buch nennt die Kristallhöhlen gelungen', async () => {
+    let zurueck = false;
+    for (let i = 0; i < 3 && !zurueck; i++) {
+      await einWoche();
+      zurueck = await rueckkehrImHalt();
+    }
+    pruefe(zurueck, 'Halt: Rauchfang ist von der Expedition zurück');
+    await s.foto('w7-halt-rueckkehr');
+    pruefe(await s.klickeSelektor('[data-fensterschicht] [data-anlass]:has-text("von der Expedition zurück") button'), 'Brief lesen');
+    pruefe(await s.warteAufText('Kundschafterin Merle'), 'Brief der Rückkehr');
+    await s.foto('w8-brief-rueckkehr');
+    pruefe((await buchseite('bergsee')).includes('gelungen'), 'Kristallhöhlen gelungen');
+    await s.schliesseAlles();
+  });
+
+  await test.step('Fernrohr fertigen, Himmelsgletscher planen und aufbrechen, Wochen weiter bis zur Rückkehr', async () => {
+    await werkbank();
+    await fertigen('fernrohr');
+    pruefe(await s.warteAuf(`!!document.querySelector('[data-fensterschicht] [data-in-arbeit="fernrohr"]')`, 4000), 'Fernrohr in Arbeit');
+    await einWoche();
+    await buchseite('wolkenkamm');
+    pruefe(await s.klickeSelektor('[data-fensterschicht] [data-expedition-planen="himmelsgletscher"]'), 'Planen');
+    pruefe((await s.warteAufFenster((t) => t === 'Expedition', 4000)) === 'Expedition', 'Planungsfenster');
+    await s.foto('w9-planung');
+    const wer = await s.auswerten<string | null>(`document.querySelector('[data-fensterschicht] [data-kandidat] input:checked')?.closest('[data-kandidat]')?.dataset.kandidat ?? null`);
+    pruefe(wer !== null && (await s.zaehle(`[data-fensterschicht] [data-kandidat="${wer}"][data-grund]`)) === 0, 'ein Drache kann aufbrechen');
+    pruefe(await s.klickeSelektor('[data-fensterschicht] button:has-text("Aufbrechen")'), 'Aufbrechen …');
+    pruefe(await s.klickeSelektor('[data-fensterschicht] [data-aufbrechen-ja]'), 'Rückfrage bestätigen');
+    pruefe((await s.warteAufMeldung('bricht auf', 4000)).includes('bricht auf'), 'Meldung: bricht auf');
+    await s.schliesseAlles();
+    await s.setzeHash('#/stall');
+    pruefe(await s.raumBereit(), 'Stall bereit');
+    pruefe(await s.auswerten<boolean>(`[...document.querySelectorAll('nav[aria-label^="Dinge im Raum"] button')].some((b) => b.textContent.includes('ist unterwegs'))`), 'im Stall: unterwegs');
+    // Die Rückkehr hält; liegt ein Bindungsmoment darüber, steht sie trotzdem in der Post
+    let zurueck = false;
+    for (let i = 0; i < 6 && !zurueck; i++) {
+      await einWoche();
+      await s.schliesseAlles();
+      await s.taste('p');
+      zurueck = await s.auswerten<boolean>(`[...document.querySelectorAll('[data-fensterschicht] button')].some((b) => b.textContent.includes('Zurück: Der Himmelsgletscher'))`);
+    }
+    pruefe(zurueck, 'Rückkehr vom Himmelsgletscher: Brief in der Post');
+    pruefe(await s.klickeKnopf('Zurück: Der Himmelsgletscher'), 'Brief der Rückkehr öffnen');
+    pruefe(await s.warteAufText('Kundschafterin Merle'), 'Brief der Kundschafterin');
+    pruefe(/versucht|gelungen/.test(await buchseite('wolkenkamm')), 'das Buch nennt den Versuch');
+    await s.foto('w10-buch-gletscher');
     await s.schliesseAlles();
   });
 });

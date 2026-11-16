@@ -1,5 +1,5 @@
 /**
- * Ausflüge (ADR 0013, drachenleben.md „Ausflüge“): Ziele und Text-Szenen mit je zwei Wahlmöglichkeiten.
+ * Ausflüge (ADR 0013, drachenleben.md „Ausflüge“): Ziele und Text-Szenen mit zwei bis vier Wahlmöglichkeiten.
  * Zuerst als Text (Vorschlag 7 der Konzept-Überarbeitung); Bilder folgen, wenn die Szenen im Spieltest tragen.
  * Hier stehen die alltäglichen Szenen (`ALLTAGSSZENEN`); die Szenen der Schatzsuchen entstehen aus `SCHATZSUCHEN`, und
  * alle zusammen sind `AUSFLUG_SZENEN` (`schatzsuchen.ts`).
@@ -141,6 +141,21 @@ export type AusflugWahlDef = AusflugWahlBasis & (
   | { readonly probe: AusflugProbeDef; readonly misslungen: AusflugErgebnisDef }
 );
 
+/** Zwei bis vier Wahlmöglichkeiten je Szene (ADR 0032); mehr lässt der Typ nicht zu. */
+export type AusflugWahlen =
+  | readonly [AusflugWahlDef, AusflugWahlDef]
+  | readonly [AusflugWahlDef, AusflugWahlDef, AusflugWahlDef]
+  | readonly [AusflugWahlDef, AusflugWahlDef, AusflugWahlDef, AusflugWahlDef];
+
+/** Stelle einer Wahl in ihrer Szene (`AusflugWahlen`). */
+export type WahlIndex = 0 | 1 | 2 | 3;
+
+/** Die Wahl an einer Stelle der Szene, oder `undefined`, wenn die Szene so viele nicht hat. */
+export function wahlAn(def: AusflugSzeneDef, index: number): AusflugWahlDef | undefined {
+  const liste: readonly AusflugWahlDef[] = def.wahl;
+  return Number.isInteger(index) && index >= 0 ? liste[index] : undefined;
+}
+
 export interface AusflugSzeneDef {
   readonly id: string;
   readonly ziel: AusflugszielId;
@@ -155,7 +170,7 @@ export interface AusflugSzeneDef {
   };
   /** Die Szene kommt nur vor, wenn alle erfüllt sind (fehlt = immer). */
   readonly voraussetzungen?: readonly AusflugVoraussetzung[];
-  readonly wahl: readonly [AusflugWahlDef, AusflugWahlDef];
+  readonly wahl: AusflugWahlen;
 }
 
 const S = (d: AusflugSzeneDef): AusflugSzeneDef => d;

@@ -1,8 +1,8 @@
 /**
  * Ausflüge (ADR 0013, drachenleben.md): ein besonderer Tag mit einem Drachen an einem Ziel der Reisekarte, als
- * Text-Szene mit zwei Wahlmöglichkeiten. Ablauf für die App:
+ * Text-Szene mit zwei bis vier Wahlmöglichkeiten. Ablauf für die App:
  *   1. `ausflugsziele(stand, drachenId)` – Ziele mit Grund, warum eines (noch) nicht geht (Reiten ab „Verbunden“)
- *   2. `beginneAusflug(stand, drachenId, zielId)` → Szene mit Text und zwei Wahlmöglichkeiten (verbraucht den Tag)
+ *   2. `beginneAusflug(stand, drachenId, zielId)` → Szene mit Text und ihren Wahlmöglichkeiten (verbraucht den Tag)
  *   3. `waehleImAusflug(stand, wahl)` → Ergebnis-Text, Wirkungen, neuer Stand
  * Solange die Wahl aussteht, liefert `laufenderAusflug(stand)` die Szene erneut (z. B. nach dem Laden).
  *
@@ -23,8 +23,8 @@
  */
 import type { Zufall } from '../zufall.ts';
 import {
-  AUSFLUG, AUSFLUGSZIELE, type AusflugErgebnisDef, type AusflugSzeneDef, type AusflugVoraussetzung, type AusflugszielDef,
-  type AusflugszielId,
+  AUSFLUG, AUSFLUGSZIELE, type AusflugErgebnisDef, type AusflugSzeneDef, type AusflugVoraussetzung, type AusflugWahlDef,
+  type AusflugszielDef, type AusflugszielId, type WahlIndex, wahlAn,
 } from './daten/ausfluege.ts';
 import { ABENTEUER_TEXTE, GEGENSTAENDE } from './daten/abenteuer.ts';
 import { PROBEN_KULISSEN, type ProbenDisziplin } from './daten/minispiele.ts';
@@ -137,7 +137,8 @@ export function waehleSzene(
 
 /** Eine Wahlmöglichkeit in der Szene. */
 export interface AusflugWahl {
-  readonly index: 0 | 1;
+  /** Stelle der Wahl in der Szene (`waehleImAusflug(stand, index)`). */
+  readonly index: WahlIndex;
   readonly text: string;
   /** Voraussetzungen der Wahl erfüllt. */
   readonly moeglich: boolean;
@@ -157,12 +158,12 @@ export interface AusflugSzene {
   readonly szeneId: string;
   readonly titel: string;
   readonly text: string;
-  /** Zwei Wahlmöglichkeiten; `waehleImAusflug(stand, index, ausfuehrung?)`. */
+  /** Zwei bis vier Wahlmöglichkeiten; `waehleImAusflug(stand, index, ausfuehrung?)`. */
   readonly wahl: readonly AusflugWahl[];
 }
 
 /** Probe einer Wahl für die Anzeige. */
-function probeAnzeige(w: AusflugSzeneDef['wahl'][number]): AusflugWahl['probe'] {
+function probeAnzeige(w: AusflugWahlDef): AusflugWahl['probe'] {
   const p = w.probe;
   if (!p) return null;
   switch (p.art) {
@@ -177,14 +178,14 @@ function szeneAnzeige(a: Ausflugsstand, d: Drache, def: AusflugSzeneDef): Ausflu
   return {
     drachenId: d.id, name: d.rufname, ziel: { id: ziel.id, name: ziel.name, reiten: ziel.reiten }, szeneId: def.id,
     titel: fuelleText(def.titel, d), text: fuelleText(def.text, d),
-    wahl: def.wahl.map((w, i) => ({
-      index: i as 0 | 1, text: fuelleText(w.text, d), moeglich: alleErfuellt(w.voraussetzungen, a),
+    wahl: def.wahl.map((w: AusflugWahlDef, i) => ({
+      index: i as WahlIndex, text: fuelleText(w.text, d), moeglich: alleErfuellt(w.voraussetzungen, a),
       fehlt: fehlendeGegenstaende(w.voraussetzungen, a), probe: probeAnzeige(w),
     })),
   };
 }
 
-/** Beginnt einen Ausflug (verbraucht einen besonderen Tag) und liefert die Szene mit zwei Wahlmöglichkeiten. */
+/** Beginnt einen Ausflug (verbraucht einen besonderen Tag) und liefert die Szene mit ihren Wahlmöglichkeiten. */
 export function beginneAusflug(stand: Spielstand, drachenId: string, zielId: string): { stand: Spielstand; szene: AusflugSzene } {
   const grund = pruefeAusflug(stand, drachenId, zielId);
   if (grund) throw new Spielfehler('ausflugNichtMoeglich', grund);
@@ -219,8 +220,8 @@ export function laufenderAusflug(stand: Spielstand): AusflugSzene | null {
 export function pruefeAusflugswahl(stand: Spielstand, wahl: number, ausfuehrung?: ProbenAusfuehrung): string | null {
   const szene = laufenderAusflug(stand);
   if (!szene) return 'Gerade ist kein Ausflug unterwegs.';
-  if (wahl !== 0 && wahl !== 1) return 'Bitte eine der beiden Möglichkeiten wählen.';
-  const w = szene.wahl[wahl]!;
+  const w = szene.wahl.find((x) => x.index === wahl);
+  if (!w) return 'Bitte eine der Möglichkeiten wählen.';
   if (!w.moeglich) return w.fehlt.length > 0 ? `Dafür fehlt euch: ${w.fehlt.join(', ')}.` : 'Dafür fehlt euch noch etwas.';
   // „Allein“ heißt: ohne Minispiel; das geht bei jeder Wahl. Ein gespieltes Ergebnis nur bei einer Probe.
   if (ausfuehrung !== undefined && ausfuehrung !== 'allein' && !w.probe) return ABENTEUER_TEXTE.probeFehlt;
@@ -242,8 +243,8 @@ export interface AusflugErgebnis extends TagErgebnis {
  * sie die Szene abschließt (ohne Angabe: ob das Ergebnis der Wahl abschließt; eine misslungene Probe schließt nie ab).
  */
 export function vermerkeSzene(
-  a: Ausflugsstand, def: AusflugSzeneDef, wahl: 0 | 1, drachenId: string, woche: number,
-  schliesstAb: boolean = def.wahl[wahl].ergebnis.schliesstAb === true,
+  a: Ausflugsstand, def: AusflugSzeneDef, wahl: WahlIndex, drachenId: string, woche: number,
+  schliesstAb: boolean = wahlAn(def, wahl)?.ergebnis.schliesstAb === true,
 ): Ausflugsstand {
   const alt = a.erlebt[def.id];
   const gewaehlt = alt?.gewaehlt.includes(wahl) ? alt.gewaehlt : [...(alt?.gewaehlt ?? []), wahl].sort((x, y) => x - y);
@@ -294,7 +295,8 @@ export function waehleImAusflug(
   const a = stand.zuwendung.ausflug!;
   const def = AUSFLUG_SZENEN.find((x) => x.id === a.szene)!;
   const ziel = AUSFLUGSZIELE[def.ziel];
-  const w = def.wahl[wahl as 0 | 1];
+  const index = wahl as WahlIndex;
+  const w = wahlAn(def, index)!;
   const probe = w.probe ? werteProbeAus(stand, wahl, ausfuehrung ?? 'allein') : null;
   const e: AusflugErgebnisDef = w.misslungen && probe && !probe.gelungen ? w.misslungen : w.ergebnis;
   const strom = zufallsstrom(stand);
@@ -361,7 +363,7 @@ export function waehleImAusflug(
     ...s,
     gestuet: { ...s.gestuet, geld: Math.round((s.gestuet.geld + gold) * 10) / 10 },
     zuwendung: { ...s.zuwendung, ausflug: null },
-    ausfluege: vermerkeSzene(aufgenommen.ausfluege, def, wahl as 0 | 1, d.id, a.woche, e.schliesstAb === true),
+    ausfluege: vermerkeSzene(aufgenommen.ausfluege, def, index, d.id, a.woche, e.schliesstAb === true),
   };
   const fertig = abschliessen(s);
   return {

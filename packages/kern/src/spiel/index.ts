@@ -63,7 +63,7 @@ export {
 } from './daten/zuwendung.ts';
 export {
   AUSFLUGSZIELE, ALLTAGSSZENEN, AUSFLUG, WESEN_ZUEGE, WESEN_ZUG_NAMEN, type AusflugszielId, type AusflugszielDef, type AusflugSzeneDef,
-  type AusflugWahlDef, type AusflugErgebnisDef, type AusflugProbeDef, type AusflugVoraussetzung, type WesenZug,
+  type AusflugWahlDef, type AusflugWahlen, type WahlIndex, wahlAn, type AusflugErgebnisDef, type AusflugProbeDef, type AusflugVoraussetzung, type WesenZug,
 } from './daten/ausfluege.ts';
 export {
   GEGENSTAENDE, GEGENSTAND_IDS, GERUECHTE, GERUECHT_IDS, ABENTEUER_TEXTE, type GegenstandDef, type GegenstandHerkunft, type GeruechtDef,

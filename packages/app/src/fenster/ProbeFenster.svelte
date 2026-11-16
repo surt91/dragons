@@ -13,7 +13,7 @@
   import { untrack } from 'svelte';
   import {
     type Ausfuehrung, type ProbeAufgabe, type ProbenAusfuehrung, auspraegung, ausflugsProbe, aussehenVon, laufenderAusflug, phaenotypVon,
-    rennklasseVon, waehleImAusflug,
+    rennklasseVon, type WahlIndex, waehleImAusflug,
   } from '@drachen/kern';
   import Fenster from './Fenster.svelte';
   import Minispiel from '../minispiele/Minispiel.svelte';
@@ -26,7 +26,7 @@
   import { kurzname } from '../raeume/hilfen.ts';
 
   interface Props {
-    wahl: 0 | 1;
+    wahl: WahlIndex;
     schliessen: () => void;
   }
 

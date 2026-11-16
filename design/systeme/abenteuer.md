@@ -200,6 +200,10 @@ Konzept in [ADR 0032](../entscheidungen/0032-abenteuer-fuer-1-0-horn-bannstuecke
 
 **Gebaut (Bauabschnitt 2, Mechanik im Kern, ohne Geschichten):** zwei bis vier Wahlen je Szene, vom Drachen geöffnete Wahlen mit Vermerk und „anderer Weg“ im Buch, Folgeszenen am selben Tag, Abenteuer als Tabelle (`ABENTEUER`, noch leer), Beinamen (`BEINAMEN`, noch leer). Einzelheiten in [ADR 0032](../entscheidungen/0032-abenteuer-fuer-1-0-horn-bannstuecke-szenenbilder.md#umgesetzt-bauabschnitt-2-mechanik-im-kern-vorschlag-abzunehmen).
 
+## Weitere Abenteuer mit mehreren Szenen (Katalog, abzunehmen)
+
+Nach [Spieltest 2](../reviews/2026-11-17-spieltest-2-befunde.md) wünschte sich der Auftraggeber mehr Abenteuer mit mehr als einer Szene. Der [Abenteuer-Katalog](abenteuer-katalog.md) schlägt neun vor, die neben dem Horn-Abenteuer und den Abenteuern A–D stehen: sechs mittellange und drei kurze Ketten, über alle Ziele und Jahreszeiten, je mit Stationen, Wahlen, Belohnungen, Bildmotiven und Beispieltexten. Dort steht auch, welche als reine Daten in die vorhandene Mechanik passen, welche eine kleine Erweiterung bräuchten und was der Auftraggeber noch entscheiden muss. Nichts davon ist gebaut.
+
 ## Ideen für später
 
 Idee des Auftraggebers vom 2026-11-17, in seinen Worten (nicht gebaut, nicht entschieden):

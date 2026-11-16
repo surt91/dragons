@@ -66,10 +66,14 @@ WERKZEUG = "werkzeuge/raeume/abschnitte.py"
 HOEHE = 900
 WAND_PERIODE = 1600        # Periode der Wandkachel (Vielfaches des Feldrasters skizzen.TZ_FELD)
 WAND_UEBERLAPPUNG = 200    # so viel länger wird die Wand gemalt; über diese Breite werden die Enden überblendet
+LEUCHTER_ABSTAND = 18     # im Kasten eines Leuchters bleibt, was in der Zeichnung (ohne weichen Schein) um mehr als so
+                          # viel (Grauwert) von der Wand abweicht
+WAND_ABSTAND = 30          # so weit um Möbel und Leuchter bleibt das Gemalte; weiter weg gilt die Wand der Vorlage
 NAHT = 40                  # weiche Überblendung (px) zwischen eingesetzter Wand bzw. Nachbar und Neuem
 NAHT_HELL_MAX = 4.0        # Naht: Helligkeit der beiden Randzonen (Grauwert, je 60 Spalten, ganze Höhe) höchstens verschieden
 NAHT_KANTE_FAKTOR = 1.5    # Naht: harte Kante (je 4 Spalten) höchstens so viel stärker als die Körnung daneben
 TOLERANZ = 6               # Kante eines Möbels höchstens so weit (px) von der Sollhöhe aus layout.py
+FARBFLAECHE_MIN = 0.85     # so viel einer Farbfläche (Samt über dem Raster der Vitrine) muss die Farbe tragen
 PAPIERRAND_MAX = 15.0      # Wand an der Bildkante höchstens so viel heller/dunkler als 30–60 px innen (Grauwerte)
 WAND_GLEICHMASS_MAX = 12.0  # Wandvorlage: Helligkeit der Tapete über die Breite höchstens so weit gestreut (max − min)
 SKIZZE = "Turn this rough blockout sketch into a detailed drawing with exactly the same layout and proportions: "
@@ -109,6 +113,10 @@ class Raum:
     rand: int = 60                                      # neutrale Wand an jeder Grenze (nur Tapete, Täfelung, Dielen)
     pruefpunkte: Callable[[str, int], list[tuple[str, int, int, int]]] = lambda a, s: []
     linien: dict[str, int] = field(default_factory=dict)   # Linien der Wandvorlage: Name → Soll-y der Kante
+    # weitere Flächen, in denen das Gemalte bleibt (Leuchter: Das Modell malt sie breiter als den Block der Skizze)
+    gemalt: Callable[[str, int], list] = lambda a, s: []
+    # Flächen, die eine Farbe tragen müssen: (Name, (x0, y0, x1, y1), „blau“) – der Samt unter allen Feldern der Vitrine
+    farbflaechen: Callable[[str, int], list] = lambda a, s: []
     nur_probe: tuple[str, ...] = ()                     # Abschnitte nur für die Anbau-Probe (nie geliefert)
     lage: dict[str, tuple[int, int]] = field(default_factory=dict)
 
@@ -127,7 +135,10 @@ def stil(farben: str) -> str:
 
 # ---------------------------------------------------------------- Trophäenzimmer (ADR 0025)
 # Stimmung je Stufe (Bildliste in design/beobachtungen/raeume-und-bilder.md): Rot ist der Ausgangston, jede Stufe
-# prächtiger, aber derselbe Ort (Grundriss und Möbel aus layout.TROPHAEENZIMMER). Leuchter nur innerhalb der Abschnitte.
+# prächtiger, aber derselbe Ort (Grundriss und Möbel aus layout.TROPHAEENZIMMER). Stufe 1 Weinrot mit dunkel gezeichnetem
+# Damast, Stufe 2 dunkles Karmin mit goldenem Damast, Fries und vergoldeten Feldrahmen, Stufe 3 Karmin-Purpur mit
+# goldenen Palmetten und Kassettendecke. Stufe 2 v1 (Seeds 3–6, „rich crimson … on a deep crimson ground“) wurde hell
+# scharlachrot (Helligkeit 177, Sättigung 0,68) und stand heller da als Stufe 1 und 3.
 TZ_RAUM = {
     1: "a solemn, festive trophy hall in an old manor house",
     2: "a grand, festive trophy hall in a noble manor house",
@@ -138,20 +149,23 @@ TZ_WAND = {
         "red leaves and flowers in fine ink lines on a lighter red ground; the lower wall with walnut panelling under "
         "a gilded rail; at the top a dark ceiling beam with a gilded moulding; a floor of honey-coloured wooden "
         "boards."),
-    2: ("The upper wall is covered with rich crimson damask wallpaper with a fine golden pattern; under the dark "
-        "ceiling beam a gilded frieze of carved leaves; the lower wall with walnut panelling under a gilded rail; a "
-        "floor of honey-coloured wooden boards."),
-    3: ("The upper wall is covered with very deep crimson silk damask with a golden pattern; the ceiling at the top is "
-        "a coffered ceiling with gilded mouldings in the same regular rhythm as the panels; the lower wall with "
-        "richly carved walnut panelling under a gilded rail; a floor of honey-coloured wooden boards."),
+    2: ("The upper wall is covered with rich crimson damask wallpaper: a clearly drawn, regular damask pattern of "
+        "golden leaves and flowers in fine lines on a deep, dark crimson ground, darker than ripe cherries; under the dark ceiling beam a gilded frieze "
+        "of carved leaves runs along the whole wall; the lower wall with walnut panelling under a gilded rail, the "
+        "panels framed with thin gilded mouldings; a floor of honey-coloured wooden boards."),
+    3: ("The upper wall is covered with very deep crimson silk damask: a clearly drawn, regular pattern of large golden "
+        "palmettes and scrolls in fine lines on a deep crimson-purple ground; the ceiling at the top is a coffered "
+        "ceiling of dark wood with gilded mouldings, the coffers in the same regular rhythm as the panels; below it a "
+        "gilded frieze; the lower wall with richly carved walnut panelling under a broad gilded rail, the panels "
+        "framed with gilded mouldings; a floor of honey-coloured wooden boards."),
 }
 TZ_FARBEN = {
     1: ("the wallpaper in transparent washes of wine red, wood in warm honey and walnut browns, brass and gilding "
         "in warm ochre-gold"),
-    2: ("the wallpaper in a rich crimson with golden patterns, wood in warm honey and walnut browns, brass and "
-        "gilding in warm ochre-gold"),
-    3: ("the wallpaper in a very deep crimson with golden patterns, wood in warm honey and walnut browns, brass and "
-        "gilding in warm ochre-gold"),
+    2: ("the wallpaper in transparent washes of deep, dark crimson red (not orange, not scarlet) with golden lines, wood in warm honey and walnut browns, "
+        "brass and gilding in warm ochre-gold"),
+    3: ("the wallpaper in transparent washes of deep crimson-purple with golden lines, wood in warm honey and walnut "
+        "browns, brass and gilding in warm ochre-gold"),
 }
 TZ_LEUCHTER = {1: "a brass chandelier with candles", 2: "a large brass chandelier with many candles",
                3: "a large crystal chandelier with many candles"}
@@ -160,7 +174,9 @@ TZ_FAECHER = {1: "only two open compartments: a tall upper compartment and below
               3: "four open compartments: a tall upper compartment and below it three lower ones, each half as tall"}
 TZ_PODESTE = {1: "a single tall square pedestal of dark walnut with a gilded top edge",
               2: "two tall square pedestals of dark walnut with gilded mouldings",
-              3: "four tall pedestals of dark walnut on bases of pale veined marble, with gilded mouldings"}
+              3: "four tall square pedestals of dark polished walnut with gilded mouldings and a gilded top edge, each "
+                 "standing on a low plinth of grey-white marble"}
+# (Stufe 3 v1 „pedestals of dark walnut on bases of pale veined marble“: ganz aus rosa Marmor, Oberkante daneben)
 TZ_PILASTER = {1: "", 2: " Near the left and the right end two slender gilded pilasters stand against the wall.",
                3: " Near the left and the right end two gilded pilasters with carved capitals stand against the wall."}
 TZ_LEER = (" The wall above the furniture stays bare wallpaper: no pictures, no frames, no hooks, no lighter patches. "
@@ -188,9 +204,13 @@ def _tz_inhalt(a: str, s: int) -> str:
                        f"exactly where the blocks show them, each with a flat, empty top. The wall in the middle above "
                        f"stays free."),
         "vitrine": ("In the middle a glass display case on a low wooden stand with four legs. Inside, deep blue "
-                    "velvet fills the whole case exactly where the blue block is: one large, gently slanted velvet "
-                    "board like a jeweller's display, its smooth surface tilted towards the viewer, rising from the "
-                    "front glass at the bottom to the back of the case at the top. The case is completely empty."),
+                    "velvet fills the whole case exactly where the blue block is: one large velvet board like a "
+                    "jeweller's display, gently tilted towards the viewer, seen almost straight from the front, so "
+                    "that it appears as a rectangle: its upper edge is as wide as its lower edge and it reaches from "
+                    "the left glass to the right glass and from the bottom to the top of the case. The case is "
+                    "completely empty."),
+        # (v1 „rising from the front glass at the bottom to the back of the case at the top“: ein Trapez, das sich nach
+        # oben verjüngt – die Felder oben links und rechts lagen auf dem Glas statt auf dem Samt)
         "erinnerungen": ("Below on the left a long, low chest of drawers of dark wood with brass handles, its top "
                          "completely empty; on the right a wooden treasure chest with a domed lid and brass bands "
                          "standing on the floor with its back against the wall panelling. The wall above the chest of "
@@ -204,6 +224,14 @@ def _tz_moebel(a: str, s: int) -> list:
     import skizzen  # noqa: PLC0415
     breite = 0 if a in layout.tz_abschnitte() else TZ_PROBE_BREITE
     return skizzen._trophaeenzimmer(a, s, breite=breite, nur_moebel=True)[1]
+
+
+def _tz_leuchter_flaechen(a: str, s: int) -> list:
+    """Kasten um jeden Kronleuchter (Mitte x, von der Decke bis unter die Kerzen), in dem das Gemalte bleibt."""
+    import skizzen  # noqa: PLC0415
+    # Stufe 3: große Kristallleuchter, höher als der Block (Kasten 200 schnitt ihre Unterkante ab)
+    h = 270 if s >= 3 else 200
+    return [(None, [(x - 125, 0), (x + 125, 0), (x + 125, h), (x - 125, h)]) for x in skizzen.TZ_LEUCHTER[a][s]]
 
 
 def _tz_pruefpunkte(a: str, s: int) -> list[tuple[str, int, int, int]]:
@@ -244,6 +272,8 @@ RAEUME: dict[str, Raum] = {
         raum=lambda s: TZ_RAUM[s], inhalt=_tz_inhalt, farben=lambda s: TZ_FARBEN[s],
         moebel=_tz_moebel, wand=lambda s: (f"skizze-trophaeenzimmer-wand-{s}", TZ_WAND[s]),
         rand=layout.TROPHAEENZIMMER["anschluss"]["rand"], pruefpunkte=_tz_pruefpunkte, nur_probe=("anbau-probe",),
+        gemalt=_tz_leuchter_flaechen, farbflaechen=lambda a, s: (
+            [("Samt unter dem Raster", layout.tz_raster("vitrine", s, a), "blau")] if a == "vitrine" else []),
         # Kanten „dunkel oben, hell unten“: Goldkranz unter dem Deckenbalken, vergoldete Leiste über der Täfelung,
         # Dielen unter der Fußleiste (layout.TROPHAEENZIMMER["anschluss"])
         linien={"Goldkranz": _TZ_AN["decke"], "Leiste": _TZ_AN["taefelung"] - 4, "Dielen": _TZ_AN["fussleiste"] + 6}),
@@ -356,6 +386,16 @@ def kachel_aus(roh: np.ndarray) -> tuple[np.ndarray, dict]:
         neu_b = round(breite * P / (P + d))
         roh = np.asarray(Image.fromarray(np.clip(roh, 0, 255).astype(np.uint8)).resize((neu_b, roh.shape[0]),
                                                                                         Image.LANCZOS), np.float32)
+    O = min(O, roh.shape[1] - P)               # gestreckt kann die Wand etwas kürzer als P + UEBERLAPPUNG sein
+    # Ton des Anfangs an die Fortsetzung angleichen (je Zeile und Kanal, über O px voll, dann über O px auslaufend):
+    # Der Bildrand ist oft heller oder dunkler, und `licht_ebnen` erreicht ihn nicht ganz – am Schnitt stand sonst
+    # eine Helligkeitsstufe.
+    from scipy.ndimage import uniform_filter1d  # noqa: PLC0415
+    faktor = (uniform_filter1d(roh[:, P:P + O].mean(axis=1), 31, axis=0)
+              / np.maximum(uniform_filter1d(roh[:, :O].mean(axis=1), 31, axis=0), 8)).clip(0.8, 1.25)
+    rampe = np.clip(2 - np.arange(2 * O) / O, 0, 1)[None, :, None]
+    roh = roh.copy()
+    roh[:, :2 * O] *= 1 + (faktor[:, None, :] - 1) * rampe
     a, b = roh[:, P:P + O], roh[:, :O]
     w, info = schnitt(a, b)
     k = roh[:, :P].copy()
@@ -399,7 +439,7 @@ def linien_richten(bild: np.ndarray, linien: dict[str, int]) -> tuple[np.ndarray
     koeff = np.linalg.lstsq(a_[gut], z_[gut], rcond=None)[0]
     yy, xx = np.mgrid[0:bild.shape[0], 0:bild.shape[1]].astype(np.float32)
     quelle_y = koeff[0] * yy + koeff[1] * xx + koeff[2]
-    aus = np.stack([ndimage.map_coordinates(bild[..., c], [quelle_y, xx], order=1, mode="nearest") for c in range(3)],
+    aus = np.stack([ndimage.map_coordinates(bild[..., c], [quelle_y, xx], order=1, mode="mirror") for c in range(3)],
                    axis=2)
     return aus, {"massstab_y": round(float(koeff[0]), 4), "neigung_px_je_1000": round(float(koeff[1]) * 1000, 2),
                  "versatz": round(float(koeff[2]), 2), "messpunkte": int(gut.sum())}
@@ -514,13 +554,13 @@ def farbe_uebertragen(bild: np.ndarray, soll: np.ndarray, spalten: list[slice],
                       "faktor_spanne": [round(float(faktor.min()), 3), round(float(faktor.max()), 3)]}
 
 
-def moebel_maske(flaechen: list, groesse: tuple[int, int]) -> np.ndarray:
-    """Wo Möbel und Leuchter stehen (Blöcke der Skizze, 12 px erweitert, weich), 0–1."""
+def moebel_maske(flaechen: list, groesse: tuple[int, int], erweiterung: int = 12, weich: float = 8) -> np.ndarray:
+    """Wo Möbel und Leuchter stehen (Blöcke der Skizze, `erweiterung` px erweitert, weich), 0–1."""
     m = Image.new("L", groesse, 0)
     z = ImageDraw.Draw(m)
     for _, punkte in flaechen:
         z.polygon(punkte, fill=255)
-    m = m.filter(ImageFilter.MaxFilter(25)).filter(ImageFilter.GaussianBlur(8))
+    m = m.filter(ImageFilter.MaxFilter(2 * erweiterung + 1)).filter(ImageFilter.GaussianBlur(weich))
     return np.asarray(m, np.float32) / 255
 
 
@@ -583,13 +623,22 @@ def messen(r: Raum, abschnitt: str, stufe: int, bild: Image.Image) -> dict:
         ist = kantenhoehe(g, x0, x1, y)
         punkte[name] = {"soll": y, "ist": ist, "abweichung": None if ist is None else ist - y}
     daneben = [n for n, p in punkte.items() if p["abweichung"] is None or abs(p["abweichung"]) > TOLERANZ]
+    # Flächen, die eine Farbe tragen müssen (Samt der Vitrine über dem ganzen Raster): Anteil der Pixel, die blau sind
+    rgb = np.asarray(bild.convert("RGB"), np.float32)
+    flaechen = {}
+    for name, (x0, y0, x1, y1), art in r.farbflaechen(abschnitt, stufe):
+        teil = rgb[int(y0):int(y1), int(x0):int(x1)]
+        treffer = (teil[..., 2] > teil[..., 0] + 25) if art == "blau" else np.ones(teil.shape[:2], bool)
+        flaechen[name] = round(float(treffer.mean()), 3)
+        if flaechen[name] < FARBFLAECHE_MIN:
+            daneben.append(name)
     # Papierrand: Das Modell lässt die Wand an den Bildkanten manchmal in helles Papier auslaufen (Vignette).
     wand_ = g[60:200]
     rand = {"links": round(float(wand_[:, :8].mean() - wand_[:, 30:60].mean()), 1),
             "rechts": round(float(wand_[:, -8:].mean() - wand_[:, -60:-30].mean()), 1)}
     daneben += [f"Papierrand {s}" for s, v in rand.items() if abs(v) > PAPIERRAND_MAX]
     hsv = np.asarray(bild.resize((160, 90)).convert("HSV"), np.float32) / 255
-    return {"kanten": punkte, "aus_raster": daneben, "papierrand": rand,
+    return {"kanten": punkte, "aus_raster": daneben, "papierrand": rand, "farbflaechen": flaechen,
             "saettigung": round(float(hsv[..., 1].mean()), 3), "helligkeit": round(float(hsv[..., 2].mean()) * 255, 1)}
 
 
@@ -670,6 +719,20 @@ def erzeugen(raum: str, stufe: int, abschnitt: str, seeds: list[int], neu: bool 
             bild, info["farbe"] = farbe_uebertragen(bild, wandstueck, ([] if erster else [slice(0, rnd)]) +
                                                     [slice(B - rnd, B)], maske)
             fertig, info["schnitt"] = raender_einsetzen(bild, wandstueck, r.rand, links=not erster, moebel=maske)
+            # Abseits der Möbel gilt überall die Wand der Vorlage: Das Modell malt die Wand im Innern eines Abschnitts
+            # mit anderem Muster und Ton (Stufe 2: golden statt dunkel gezeichneter Damast), im Spiel als Stufe
+            # sichtbar, auch wenn die Grenze selbst stimmt. Gemalt bleiben Möbel, Leuchter und ihr Kontaktschatten
+            # (Blöcke um WAND_ABSTAND px erweitert, weich überblendet).
+            weit = moebel_maske(r.moebel(abschnitt, stufe), (B, HOEHE), WAND_ABSTAND, 10)
+            # Leuchter: In ihrem Kasten bleibt nur, was sich deutlich von der Wand abhebt (sonst stand um die
+            # Kristallleuchter ein hellerer Kasten); Schwelle LEUCHTER_ABSTAND im Grauwert, etwas erweitert, weich
+            kasten = moebel_maske(r.gemalt(abschnitt, stufe), (B, HOEHE), 0, 0) > 0.5
+            d = (fertig - wandstueck).mean(axis=2)
+            d = d - ndimage.gaussian_filter(d, 12)            # nur Zeichnung, kein weicher Lichtschein
+            unterschied = ndimage.gaussian_filter(np.abs(d), 1.5) > LEUCHTER_ABSTAND
+            leuchter = ndimage.binary_dilation(unterschied & kasten, iterations=4)
+            weit = np.maximum(weit, ndimage.gaussian_filter(leuchter.astype(np.float32), 2))[..., None]
+            fertig = wandstueck * (1 - weit) + fertig * weit
         elif kontext is not None:
             kt = np.asarray(kontext, np.float32)
             bild, info["versatz"] = ausrichten(bild, np.pad(kt, ((0, 0), (0, B), (0, 0))), slice(0, k))

@@ -692,10 +692,12 @@ def _trophaeenzimmer(abschnitt: str, stufe: int, breite: int = 0, nur_moebel: bo
         f.append((NUSS_DUNKEL, _rechteck(x0 + 10, y1 + 16, x1 - 10, b - 8)))
     if "vitrine" in moebel:                                                    # Glaskasten, Samt, Untergestell
         x0, y0, x1, y1 = tz_raster("vitrine", stufe, abschnitt)
-        f += [(MOEBEL, _rechteck(x0 - 20, y0 - 20, x1 + 20, y1 + 20)),
-              (NUSS_DUNKEL, _rechteck(x0 - 32, y0 - 40, x1 + 32, y0 - 20)), (GOLD, _rechteck(x0 - 26, y0 - 26, x1 + 26, y0 - 22)),
-              (SAMT, _rechteck(x0, y0, x1, y1)), (NUSS_DUNKEL, _rechteck(x0 - 26, y1 + 20, x1 + 26, y1 + 40))]
-        for lx in (x0 - 14, x1 - 2):
+        # Samt 16 px über das Raster hinaus: Das Modell malt den Glasrahmen innen breiter als den Block, sonst lagen
+        # die Felder am Rand halb auf dem Glas (Deckung des Samts misst abschnitte.py)
+        f += [(MOEBEL, _rechteck(x0 - 34, y0 - 34, x1 + 34, y1 + 20)),
+              (NUSS_DUNKEL, _rechteck(x0 - 46, y0 - 54, x1 + 46, y0 - 34)), (GOLD, _rechteck(x0 - 40, y0 - 40, x1 + 40, y0 - 36)),
+              (SAMT, _rechteck(x0 - 16, y0 - 16, x1 + 16, y1 + 6)), (NUSS_DUNKEL, _rechteck(x0 - 40, y1 + 20, x1 + 40, y1 + 40))]
+        for lx in (x0 - 28, x1 + 12):
             f.append((NUSS_DUNKEL, _rechteck(lx, y1 + 40, lx + 16, b + 20)))
     if "podeste" in moebel:                                                    # Podeste der Ehrenplätze
         mitten, boden = moebel["podeste"]

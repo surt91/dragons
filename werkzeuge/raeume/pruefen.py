@@ -19,8 +19,14 @@
    gemeinsamen Spanne FARBIGKEIT. Ausnahmen mit Begründung in FARBIGKEIT_AUSNAHMEN. Endet mit Fehler, wenn ein Raum
    ohne Ausnahme herausfällt.
 
+6. Nähte der Räume aus Abschnitten (`--naehte`): je Stufe die gelieferten Abschnitte des Trophäenzimmers in ihrer
+   Reihenfolge, an jeder Grenze `abschnitte.naht_sprung` (harte Kante im Verhältnis zur Körnung, Helligkeit der
+   Randzonen). Endet mit Fehler, wenn eine Naht auffällt; Skizzen (Platzhalter) zählen nicht. Den Anschluss eines
+   Anbaus misst `abschnitte.py naehte` mit der Anbau-Probe.
+
 Aufruf: python3 -I werkzeuge/raeume/pruefen.py [szene …] [--nachweis]
         python3 -I werkzeuge/raeume/pruefen.py --farbigkeit
+        python3 -I werkzeuge/raeume/pruefen.py --naehte
 """
 
 from __future__ import annotations
@@ -45,11 +51,13 @@ GRENZE_HINTERGRUND = 0.03
 FARBIGKEIT = (0.30, 0.42)
 FARBIGKEIT_RAEUME = ("stall/stall-", "labor/labor-", "kontor/kontor-", "bruthaus/bruthaus-", "box/box-",
                      *(f"trophaeenzimmer/{a}-" for a in tz_abschnitte()))
-# Trophäenzimmer (2026-11-16): weinrote Tapete und blauer Samt, feierlich gewollt (Sättigung ≈ 0,65); auf 0,4
-# entsättigt wurde die Tapete staubig rosa. Das tiefe Rot gefällt dem Auftraggeber (2026-11-17). Je Abschnitt und Stufe
-# (ADR 0025).
-FARBIGKEIT_AUSNAHMEN: dict[str, str] = {
-    f"trophaeenzimmer/{a}-{s}": "weinrote Tapete, feierlicher Raum (zur Abnahme)" for a, s in tz_bilder()}
+# Ausnahmen: Präfix → (eigene Spanne, Grund). Trophäenzimmer (ADR 0025): Rot ist gewollt und gefällt dem Auftraggeber
+# (2026-11-17); die alten Bilder lagen bei 0,65, auf 0,4 entsättigt wurde die Tapete staubig rosa. Die Abschnitte von
+# 2026-11-17 liegen bei 0,61–0,72 (Stufe 1 Weinrot 0,61–0,64, Stufe 2 Karmin mit Gold 0,68–0,72, Stufe 3 0,63–0,68);
+# die Spanne der Ausnahme hält sie dort fest, statt jede Sättigung zu erlauben.
+FARBIGKEIT_AUSNAHMEN: dict[str, tuple[tuple[float, float], str]] = {
+    f"trophaeenzimmer/{a}-{s}": ((0.55, 0.75), "rote Damasttapete, feierlicher Raum (Auftraggeber 2026-11-17)")
+    for a, s in tz_bilder()}
 GRENZE_VERDECKUNG = 0.35
 
 
@@ -205,16 +213,41 @@ def farbigkeit() -> bool:
         s = saettigung(bilder / e["datei"])
         drin = FARBIGKEIT[0] <= s <= FARBIGKEIT[1]
         ausnahme = next((g for pr, g in FARBIGKEIT_AUSNAHMEN.items() if k.startswith(pr)), None)
-        urteil = "ok" if drin else (f"außerhalb, Ausnahme: {ausnahme}" if ausnahme else "AUSSERHALB")
-        ok &= drin or ausnahme is not None
+        in_ausnahme = ausnahme is not None and ausnahme[0][0] <= s <= ausnahme[0][1]
+        urteil = ("ok" if drin else f"Ausnahme {ausnahme[0][0]:.2f}–{ausnahme[0][1]:.2f}: {ausnahme[1]}" if in_ausnahme
+                  else "AUSSERHALB")
+        ok &= drin or in_ausnahme
         print(f"{k:28s} Sättigung {s:.3f}  {urteil}")
     print(f"Spanne {FARBIGKEIT[0]:.2f}–{FARBIGKEIT[1]:.2f}: {'alle Räume darin' if ok else 'Räume außerhalb'}")
+    return ok
+
+
+def naehte() -> bool:
+    from abschnitte import naht_sprung  # noqa: PLC0415
+    from layout import TROPHAEENZIMMER  # noqa: PLC0415
+    bilder = Path(__file__).resolve().parents[2] / "packages" / "app" / "src" / "raeume" / "bilder"
+    manifest = json.loads((bilder / "manifest.json").read_text())
+    rand = TROPHAEENZIMMER["anschluss"]["rand"]
+    ok = True
+    for stufe in TROPHAEENZIMMER["stufen"]:
+        schluessel = [f"trophaeenzimmer/{a}-{stufe}" for a in tz_abschnitte()]
+        if any(k not in manifest or manifest[k].get("platzhalter") for k in schluessel):
+            print(f"Trophäenzimmer Stufe {stufe}: noch Skizzen")
+            continue
+        teile = [(k.split("/")[1], Image.open(bilder / manifest[k]["datei"])) for k in schluessel]
+        for (na, a), (nb, b) in zip(teile, teile[1:]):
+            w = naht_sprung(a, b, rand)
+            ok &= w["ok"]
+            print(f"Naht {na} | {nb}: Kante {w['kante']} (Körnung {w['koernung']}), hell {w['hell']}"
+                  f"  {'ok' if w['ok'] else 'AUFFÄLLIG'}")
     return ok
 
 
 def main() -> None:
     if "--farbigkeit" in sys.argv:
         sys.exit(0 if farbigkeit() else 1)
+    if "--naehte" in sys.argv:
+        sys.exit(0 if naehte() else 1)
     namen = [a for a in sys.argv[1:] if not a.startswith("--")] or list(VOLL)
     ex = Export()
     PROBEBILDER.mkdir(parents=True, exist_ok=True)

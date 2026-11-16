@@ -1,0 +1,54 @@
+{
+  "raum": "trophaeenzimmer",
+  "stufe": 2,
+  "seed": 4,
+  "skizze": "skizze-trophaeenzimmer-wand-2",
+  "stil": "papier-federaquarell",
+  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+  "prompt": "Turn this rough blockout sketch into a detailed drawing with exactly the same layout and proportions: a long, straight stretch of the bare back wall of a grand, festive trophy hall in a noble manor house. The panelling is divided into regular, identical rectangular panels exactly where the sketch shows them. The whole wall is evenly lit by warm candle light from the room, equally bright from the left edge to the right edge of the picture. There is no furniture, no lamp, no chandelier, no door, no window, no pictures, no frames, no hooks, no objects, no people, no lettering: only wallpaper, mouldings, panelling, skirting and floor. The upper wall is covered with rich crimson damask wallpaper: a clearly drawn, regular damask pattern of golden leaves and flowers in fine lines on a deep, dark crimson ground, darker than ripe cherries; under the dark ceiling beam a gilded frieze of carved leaves runs along the whole wall; the lower wall with walnut panelling under a gilded rail, the panels framed with thin gilded mouldings; a floor of honey-coloured wooden boards. A hand-coloured pen drawing like a naturalist's study, filling the whole image from edge to edge: firm, lively line work in warm brown ink with fine parallel hatching in the shadows, washed over with transparent watercolour in natural colours so that the ink lines show through everywhere, on cream paper that is left open for the lights. Everything is washed in clear, light watercolour colours – the wallpaper in transparent washes of deep, dark crimson red (not orange, not scarlet) with golden lines, wood in warm honey and walnut browns, brass and gilding in warm ochre-gold – bright and airy with the paper showing through, no dark areas, no opaque paint, no smooth digital shading, no painted light effects, no white borders or white outlines around anything.",
+  "arbeitsgroesse": [
+    1856,
+    928
+  ],
+  "dauer": 30.2,
+  "werkzeug": "werkzeuge/raeume/abschnitte.py",
+  "messung": {
+    "streuung": 6.5,
+    "ok": true,
+    "linien": {
+      "Goldkranz": {
+        "soll": 46,
+        "ist": 46
+      },
+      "Leiste": {
+        "soll": 516,
+        "ist": 517
+      },
+      "Dielen": {
+        "soll": 796,
+        "ist": 796
+      }
+    },
+    "saettigung": 0.675,
+    "helligkeit": 161.7,
+    "streuung_roh": 32.0,
+    "ausgleich": {
+      "massstab_y": 1.0181,
+      "neigung_px_je_1000": -0.4,
+      "versatz": -4.04,
+      "messpunkte": 26
+    }
+  },
+  "stem": "s4",
+  "kachel": {
+    "periode": 1600,
+    "ueberlappung": 200,
+    "spalten": [
+      49,
+      131
+    ],
+    "abweichung": 34.3,
+    "periode_gemalt": 1604
+  },
+  "geliefert": "2026-11-16 12:00"
+}

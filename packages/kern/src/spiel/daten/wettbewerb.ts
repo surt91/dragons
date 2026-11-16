@@ -595,7 +595,7 @@ export const KAMPFLIGA = {
   punkte: { sieg: 2, unentschieden: 1, niederlage: 0 },
   praemie: { sieg: 1, unentschieden: 0.5, niederlage: 0 },
   erfahrung: { sieg: 2, unentschieden: 1, niederlage: 0 },
-  siegpraemie: { dorf: 90, regional: 150, koeniglich: 230 },
+  siegpraemie: { dorf: 70, regional: 120, koeniglich: 180 },
 } as const satisfies {
   readonly gestuete: number;
   readonly punkte: Readonly<Record<Ligaausgang, number>>;

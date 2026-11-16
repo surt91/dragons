@@ -18,10 +18,11 @@
  * Minispiel: Der selbst geführte Start hat p ≈ `profil.p` ± 0,15 (normalverteilt, begrenzt auf 0–1); im Kampf kämpft
  * damit ein simulierter Pilot dieser Führungsgüte. Mit `ohneKampf` nennt er keinen Drachen im Kampf.
  *
- * Kampfliga (ADR 0032): Nach den Starts im Feld stellt er an jedem Spieltag in jeder Liga, die sein Ruf öffnet, einen
- * Kämpfer auf (höchste Liga zuerst): den noch nicht genannten Drachen mit der besten Einschätzung gegen den Gegner laut
- * Plan; chancenlos nie, Außenseiter nur in der Dorfliga. Den Kampf der höchsten Liga führt er selbst (zusätzlich zum
- * selbst geführten Start im Feld), die übrigen das Personal.
+ * Kampfliga (ADR 0032): An jedem Spieltag stellt er in jeder Liga, die sein Ruf öffnet, einen Kämpfer auf (höchste
+ * Liga zuerst): den noch nicht genannten Drachen mit der besten Einschätzung gegen den Gegner laut Plan. Ist einer dort
+ * Favorit oder Podestkandidat, nennt er ihn vor den Starts im Feld (der Kampf ist ihm dann wichtiger); sonst nimmt er,
+ * wer nach den Starts im Feld übrig ist – chancenlos nie, Außenseiter nur in der Dorfliga. Den ersten Ligakampf des
+ * Festtags führt er selbst (zusätzlich zum selbst geführten Start im Feld), weitere das Personal.
  *
  * Trainingsplatz (ADR 0022): Der Spieler baut die Anlage der Disziplin, in der die meisten seiner Drachen starten, erst
  * Stufe 1, mit einem Coach dieser Disziplin auch Stufe 2. Dann lässt er den Coach dem besten Starter ohne die
@@ -286,8 +287,9 @@ export function erzeugeSpieler(profil: Spielerprofil, seed: number): Spieler {
     if (halte.some((x) => x.art === 'jahreszeit')) s = bestaetigeZuwendung(s);
 
     // 6. Festtag und besondere Tage.
+    if (!profil.ohneKampf) s = ligakampf(s, tue, true);
     s = festtag(s, tue);
-    if (!profil.ohneKampf) s = ligakampf(s, tue);
+    if (!profil.ohneKampf) s = ligakampf(s, tue, false);
     s = besondereTageNutzen(s, tue);
 
     // 7. Personal, Käufe, Geldnot.
@@ -711,20 +713,20 @@ export function erzeugeSpieler(profil: Spielerprofil, seed: number): Spieler {
    * Kampfliga: je Liga, die der Ruf öffnet (höchste zuerst), ein Kämpfer – der noch nicht genannte Drache mit der besten
    * Einschätzung; chancenlos nie, Außenseiter nur in der Dorfliga. Den ersten Kampf führt er selbst.
    */
-  function ligakampf(s0: Spielstand, tue: Tue): Spielstand {
+  function ligakampf(s0: Spielstand, tue: Tue, nurStarke: boolean): Spielstand {
     let s = s0;
     const f = festtagInWoche(s.woche);
     if (!f) return s;
-    let selbstGefuehrt = false;
+    const mindestens = nurStarke ? EINSCHAETZUNG_RANG['podium']! : 0;
     for (const v of [...f.veranstaltungen].filter((x) => wertetAlsLiga(x.disziplin)).sort((a, b) => LIGA_RANG[b.liga] - LIGA_RANG[a.liga])) {
       if (v.liga !== 'dorf' && s.gestuet.geld < v.startgebuehr + 100) continue;
       const kandidaten = stallDrachen(s).filter((d) => pruefeStart(s, v.id, d.id) === null).map((d) => startaussicht(s, v.id, d.id))
         .filter((a) => a.einschaetzung !== 'chancenlos' && (a.einschaetzung !== 'aussenseiter' || v.liga === 'dorf'))
+        .filter((a) => (EINSCHAETZUNG_RANG[a.einschaetzung] ?? 0) >= mindestens)
         .sort((a, b) => (EINSCHAETZUNG_RANG[b.einschaetzung] ?? 0) - (EINSCHAETZUNG_RANG[a.einschaetzung] ?? 0));
       const a = kandidaten[0];
       if (!a) continue;
-      const fuehrung: 'selbst' | 'personal' = !selbstGefuehrt && a.selbstMoeglich ? 'selbst' as const : 'personal' as const;
-      selbstGefuehrt ||= fuehrung === 'selbst';
+      const fuehrung: 'selbst' | 'personal' = a.selbstMoeglich ? 'selbst' : 'personal';
       const r0 = bereiteStartVor(s, v.id, a.drachenId, { fuehrung });
       const p = Math.min(1, Math.max(0, profil.p + 0.15 * zufall.gauss()));
       const r = werteStartAus(r0.stand, r0.vorbereitung.start.id, fuehrung === 'selbst' ? p : 'coach');

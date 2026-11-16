@@ -157,7 +157,8 @@ function festtagQuelle(stand: Spielstand): Roh[] {
     const n = nennungen(stand, f.id);
     const namen = n.starts.map((x) => stand.drachen[x.drachenId]?.rufname ?? x.drachenId);
     const belegt = n.starts.filter((x) => belegtNennung(x.modus)).length;
-    zeilen.push(namen.length > 0 ? text(PINNWAND_TEXTE.genannt, { namen: `${namen.join(', ')} (${belegt} von ${NENNUNGSLIMIT})` }) : PINNWAND_TEXTE.nichtsGenannt);
+    const dazu = n.starts.length > belegt ? PINNWAND_TEXTE.dazuLigakampf : '';
+    zeilen.push(namen.length > 0 ? text(PINNWAND_TEXTE.genannt, { namen: `${namen.join(', ')} (${belegt} von ${NENNUNGSLIMIT}${dazu})` }) : PINNWAND_TEXTE.nichtsGenannt);
     const frei = festtagNennbar(stand, f.id);
     const selbst = offenerSelbstStart(stand, f.id) !== null;
     if (frei && namen.length > 0) zeilen.push(PINNWAND_TEXTE.nennungFrei);

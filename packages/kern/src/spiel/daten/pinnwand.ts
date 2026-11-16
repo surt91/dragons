@@ -120,6 +120,8 @@ export const PINNWAND_TEXTE = {
   /** Kampfliga (ADR 0032): nächster Gegner und Tabellenstand der Liga, in der das Gestüt zuletzt gekämpft hat. */
   ligaGegner: 'Kampf {wann}: gegen {gegner} ({gestuet}).',
   ligaHeute: 'diese Woche',
+  /** Hinter der Zahl der Nennungen, wenn ein Ligakampf genannt ist (er belegt keine Nennung). */
+  dazuLigakampf: ', dazu der Ligakampf',
   ligaWoche: 'in Woche {woche}',
   ligaStand: '{liga}: Platz {platz} von {von}, {punkte}.',
   lehrauftragTitel: '{technik} für {name}',

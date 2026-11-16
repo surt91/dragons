@@ -43,3 +43,22 @@ Nachweis: Die Langzeit-Probe ist vor und nach dem Umbau byte-gleich (6 Seeds, 10
 - Gespeicherte Namen in Ranglisten und Begegnungen sind weiterhin die gezogenen; wer Namen braucht, fragt `aushaengeschildFuer`. Ändert sich später das Gegnerfeld, ändern sich auch die abgeleiteten Aushängeschilder alter Ranglisten mit – wie die Jahreswertung.
 - Der Kampf kann einen Gegner aus dem Feld als Aushängeschild zeigen, ohne neue Speicherung ([Wettbewerbe](../systeme/wettbewerbe.md#kampf-arena)).
 - Fünf Porträts (`portraets/zuechter-<rivale>`) stehen aus; bis dahin zeigt die Karte den Platzhalter.
+
+## Nachtrag 2026-11-17: Siegel im Brief
+
+Wunsch des Auftraggebers vom 2026-11-17 (auf die Frage, ob die Porträts auch im Brief erscheinen sollen): „Im Brief sollte das individuelle Siegel des Rivalen auftauchen.“
+
+1. **Je Rivale mit Züchter ein Wachssiegel**, gemalt wie die vorhandenen Siegel rot und gold (lokaler Bildserver, direkt als RGBA, dasselbe Prompt-Gerüst; `werkzeuge/siegel/`), geliefert als `stil/papier/siegel-<rivale>.webp` mit Herkunft daneben. Gemalt statt gezeichnet, weil rot und gold gemalt sind und die Zeichen auch in Briefgröße (3,6 rem) lesbar bleiben.
+2. **Zuordnung in der App**, nicht im Kern: `RIVALEN_SIEGEL` (`lib/komponenten/siegel.ts`) ist vollständig über alle Rivalen-Gestüte; der Typ verlangt für jedes Gestüt mit Züchter (`ZUECHTER`) ein Siegel und für jeden Feldfüller `null`. Das Siegel ist Darstellung ohne Regel; `daten/rivalen.ts` bleibt unberührt.
+3. **Wo es erscheint:** am Fuß des Rivalenbriefs an der Stelle, an der Alltagspost ihr rotes Siegel trägt (`data-briefsiegel`); Aushängeschild und Knopf „Rivalen-Karte“ bleiben. Auf der Rivalen-Karte klein hinter dem Gestütsnamen unter dem Porträt (`data-kartensiegel`). Ein Klick darauf tut nichts. Die Postliste bleibt, wie sie ist: Sie unterscheidet Briefe nur nach gelesen und ungelesen, nicht nach Art.
+4. **Laden:** wie rot und gold in Stufe 2 (`PAPIER_SPAETER`, ADR 0020), je Siegel etwa 70 KB (320 px breit).
+
+Vorläufig, abzunehmen:
+
+| Rivale | Zeichen | Wachs |
+|---|---|---|
+| Ammerland | Krone (ältestes Haus) | Pflaume |
+| Glutgrund | Amboss mit Flamme (Brutfeuer) | dunkles Rostbraun (nicht rot, sonst wie das Verbandssiegel) |
+| Kaltfurt | Pfeil über Wellen (Furt, Tempo) | Himmelblau |
+| Silberquell | Tropfen mit Federkiel (Quelle, Gelehrte) | Silbergrau |
+| Wolkenweid | Wolke über dem Weidezaun | Wiesengrün (Honiggelb wäre dem goldenen Siegel zu nah) |

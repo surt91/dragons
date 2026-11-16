@@ -6,12 +6,14 @@
  * in der Registrierung der Komponenten (fenster/fensterarten.ts).
  */
 import {
-  type AnlageId, type GebaeudeId, type GeraetId, type SpielArt, type TagErgebnis, type Taetigkeit, type Uebungsziel, istSpielArt,
+  type AnlageId, type GebaeudeId, type GeraetId, type SpielArt, type TagErgebnis, type Taetigkeit, type Uebungsziel, type WandstueckId,
+  istSpielArt,
 } from '@drachen/kern';
 import { istAnlage, uebungszielAusText } from './trainingsplatz.ts';
+import { type Raster, istRaster, istWandstueck } from './trophaeenzimmer.ts';
 
 /** Alle Räume. Ein neuer Raum beginnt hier; die Registrierung `RAEUME` (raeume/index.ts) verlangt dann seine Definition. */
-export const RAUM_IDS = ['hof', 'stall', 'box', 'bruthaus', 'labor', 'kontor', 'stadt', 'haendlerhof', 'trainingsplatz'] as const;
+export const RAUM_IDS = ['hof', 'stall', 'box', 'bruthaus', 'labor', 'kontor', 'stadt', 'haendlerhof', 'trainingsplatz', 'trophaeenzimmer'] as const;
 
 export type RaumId = (typeof RAUM_IDS)[number];
 
@@ -76,7 +78,19 @@ export type FensterAuftrag =
   | { art: 'post' }
   | { art: 'brief'; briefId: string }
   | { art: 'kalender' }
-  | { art: 'pokale' }
+  /**
+   * Trophäenzimmer (ADR 0023): Pokalschrank bzw. Vitrine einräumen (Raster mit Truhe daneben), optional mit einem schon
+   * gewählten Stück (`stueck`: `stueckSchluessel` aus dem Kern).
+   */
+  | { art: 'einraeumen'; moebel: Raster; stueck?: string }
+  /** Truhe im Trophäenzimmer: Trophäen und Fundstücke, die nicht ausgestellt sind; dazu der Ehrenplatz. */
+  | { art: 'truhe' }
+  /** Schubladenschrank: Erinnerungen, die nicht hängen, und die Rahmen der Wand; optional ein gewählter Rahmen. */
+  | { art: 'schubladenschrank'; platz?: number }
+  /** Eine Erinnerung an der Wand groß, mit ihrem Text (Rahmen `platz`). */
+  | { art: 'erinnerung'; platz: number }
+  /** Ein Wandstück mit festem Platz. */
+  | { art: 'wandstueck'; id: WandstueckId }
   | { art: 'finanzen' }
   | { art: 'notizbuch'; reiter?: 'notizbuch' | 'ahnen' }
   | { art: 'sonnenwiese' }
@@ -159,7 +173,12 @@ const KURZTEXT: { readonly [A in FensterArt]: KurztextLeser<A> } = {
   post: nurArt('post'),
   brief: (wert) => (wert ? { art: 'brief', briefId: wert } : null),
   kalender: nurArt('kalender'),
-  pokale: nurArt('pokale'),
+  // ein gewähltes Stück lässt sich nicht aus der Adresse übergeben (sein Schlüssel enthält Doppelpunkte)
+  einraeumen: (wert) => (istRaster(wert) ? { art: 'einraeumen', moebel: wert } : null),
+  truhe: nurArt('truhe'),
+  schubladenschrank: (wert) => (/^\d+$/.test(wert) ? { art: 'schubladenschrank', platz: Number(wert) } : { art: 'schubladenschrank' }),
+  erinnerung: (wert) => (/^\d+$/.test(wert) ? { art: 'erinnerung', platz: Number(wert) } : null),
+  wandstueck: (wert) => (istWandstueck(wert) ? { art: 'wandstueck', id: wert } : null),
   finanzen: nurArt('finanzen'),
   notizbuch: (wert) => ({ art: 'notizbuch', ...(wert === 'ahnen' ? { reiter: 'ahnen' as const } : {}) }),
   sonnenwiese: nurArt('sonnenwiese'),

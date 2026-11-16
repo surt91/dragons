@@ -7,7 +7,7 @@
  *
  * Alle Koordinaten sind Bühnenpixel: 1600 × 900, Ursprung oben links; Panoramen sind breiter und scrollen.
  */
-import type { Aussehen, Disziplin, EiAussehen, Jahreszeit, Pose, Spielstand } from '@drachen/kern';
+import type { Aussehen, Disziplin, EiAussehen, ErinnerungsArt, Jahreszeit, Pose, Seltenheit, Spielstand } from '@drachen/kern';
 import type { Aktion, RaumId } from '../lib/fenster.ts';
 import type { DrachenRaum } from './drachenmassstab.ts';
 import type { Seitenreserve } from '../lib/komponenten/buehnenpassung.ts';
@@ -321,7 +321,11 @@ export type Requisit =
   | { readonly typ: 'sattel' }
   | { readonly typ: 'pergament' }
   | { readonly typ: 'buch' }
-  | { readonly typ: 'rahmen' };
+  | { readonly typ: 'rahmen' }
+  /** Besonderes Fundstück (Trophäenzimmer), bis sein Bild gemalt ist; Farbe je Seltenheit. */
+  | { readonly typ: 'fundstueck'; readonly seltenheit: Seltenheit }
+  /** Inhalt eines Rahmens der Erinnerungswand je Art (ohne Rahmen; das Bildnis zeigt den Drachen), Gedenktafel mit Trauerflor. */
+  | { readonly typ: 'erinnerung'; readonly art: ErinnerungsArt; readonly gedenktafel: boolean };
 
 export interface RequisitObjekt extends ObjektBasis {
   readonly art: 'requisit';

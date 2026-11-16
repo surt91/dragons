@@ -12,6 +12,7 @@ import { LABOR_RAUM } from './labor.ts';
 import { STADT_RAUM } from './stadt.ts';
 import { STALL_RAUM } from './stall.ts';
 import { TRAININGSPLATZ_RAUM } from './trainingsplatz.ts';
+import { TROPHAEENZIMMER_RAUM } from './trophaeenzimmer.ts';
 import { hintergrundBilder } from './bilder.ts';
 import { bildSchatten, mitStandlinien } from './ebenen.ts';
 import type { BildId, RaumDef, RaumKontext, Szene, Variante } from './typen.ts';
@@ -26,6 +27,7 @@ export const RAEUME: Readonly<Record<RaumId, RaumDef>> = {
   stadt: STADT_RAUM,
   haendlerhof: HAENDLERHOF_RAUM,
   trainingsplatz: TRAININGSPLATZ_RAUM,
+  trophaeenzimmer: TROPHAEENZIMMER_RAUM,
 };
 
 /**

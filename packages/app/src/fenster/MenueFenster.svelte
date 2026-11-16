@@ -47,12 +47,17 @@
       { name: 'Wandkalender', fenster: { art: 'kalender' } },
       { name: 'Standardtafel', fenster: { art: 'standardtafel' } },
       { name: 'Baupläne', fenster: { art: 'bauplaene' } },
-      { name: 'Pokalschrank', fenster: { art: 'pokale' } },
       { name: 'Jahreswertung', fenster: { art: 'jahreswertung' } },
       { name: 'Truhe', fenster: { art: 'finanzen' } },
       { name: 'Zuchtnotizbuch', fenster: { art: 'notizbuch' } },
       { name: 'Ahnengalerie', fenster: { art: 'notizbuch', reiter: 'ahnen' } },
       { name: 'Handbuch', fenster: { art: 'handbuch' } },
+    ] },
+    { raum: 'trophaeenzimmer', ort: 'Trophäenzimmer', eintraege: [
+      { name: 'Pokalschrank', fenster: { art: 'einraeumen', moebel: 'pokalschrank' } },
+      { name: 'Vitrine', fenster: { art: 'einraeumen', moebel: 'vitrine' } },
+      { name: 'Truhe', fenster: { art: 'truhe' } },
+      { name: 'Schubladenschrank', fenster: { art: 'schubladenschrank' } },
     ] },
     { raum: 'stadt', ort: 'Stadt', eintraege: [
       { name: 'Drachenhändlerin', fenster: { art: 'haendler' } },

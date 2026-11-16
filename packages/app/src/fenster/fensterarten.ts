@@ -16,7 +16,9 @@ import BriefFenster from './BriefFenster.svelte';
 import DeckkatalogFenster from './DeckkatalogFenster.svelte';
 import EiFenster from './EiFenster.svelte';
 import EierkisteFenster from './EierkisteFenster.svelte';
+import EinraeumenFenster from './EinraeumenFenster.svelte';
 import EinstiegFenster from './EinstiegFenster.svelte';
+import ErinnerungFenster from './ErinnerungFenster.svelte';
 import ErgebnisFenster from './ErgebnisFenster.svelte';
 import FarbschlagFenster from './FarbschlagFenster.svelte';
 import FinanzenFenster from './FinanzenFenster.svelte';
@@ -41,8 +43,8 @@ import NotizbuchFenster from './NotizbuchFenster.svelte';
 import PaarungFenster from './PaarungFenster.svelte';
 import PersonFenster from './PersonFenster.svelte';
 import PlaeneFenster from './PlaeneFenster.svelte';
-import PokaleFenster from './PokaleFenster.svelte';
 import PostFenster from './PostFenster.svelte';
+import SchubladenschrankFenster from './SchubladenschrankFenster.svelte';
 import SonnenwieseFenster from './SonnenwieseFenster.svelte';
 import SpielstaendeFenster from './SpielstaendeFenster.svelte';
 import StandardtafelFenster from './StandardtafelFenster.svelte';
@@ -50,8 +52,10 @@ import SteckbriefFenster from './SteckbriefFenster.svelte';
 import TagFenster from './TagFenster.svelte';
 import TechnikFenster from './TechnikFenster.svelte';
 import TemperaturFenster from './TemperaturFenster.svelte';
+import TruheFenster from './TruheFenster.svelte';
 import UebungslaufFenster from './UebungslaufFenster.svelte';
 import VerbandshausFenster from './VerbandshausFenster.svelte';
+import WandstueckFenster from './WandstueckFenster.svelte';
 import WeiterFragenFenster from './WeiterFragenFenster.svelte';
 import ZuchtbuchFenster from './ZuchtbuchFenster.svelte';
 import ZuwendungFenster from './ZuwendungFenster.svelte';
@@ -126,7 +130,11 @@ const FENSTER: { readonly [A in FensterArt]: Eintrag<A> } = {
     ? zeige(BindungsmomentFenster, { briefId: f.briefId, schliessen })
     : zeige(BriefFenster, { briefId: f.briefId, schliessen })),
   kalender: (_, schliessen) => zeige(KalenderFenster, { schliessen }),
-  pokale: (_, schliessen) => zeige(PokaleFenster, { schliessen }),
+  einraeumen: (f, schliessen) => zeige(EinraeumenFenster, { moebel: f.moebel, stueck: f.stueck, schliessen }),
+  truhe: (_, schliessen) => zeige(TruheFenster, { schliessen }),
+  schubladenschrank: (f, schliessen) => zeige(SchubladenschrankFenster, { platz: f.platz, schliessen }),
+  erinnerung: (f, schliessen) => zeige(ErinnerungFenster, { platz: f.platz, schliessen }),
+  wandstueck: (f, schliessen) => zeige(WandstueckFenster, { id: f.id, schliessen }),
   finanzen: (_, schliessen) => zeige(FinanzenFenster, { schliessen }),
   notizbuch: (f, schliessen) => zeige(NotizbuchFenster, { reiter: f.reiter, schliessen }),
   sonnenwiese: (_, schliessen) => zeige(SonnenwieseFenster, { schliessen }),

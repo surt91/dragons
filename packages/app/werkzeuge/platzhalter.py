@@ -327,6 +327,134 @@ def hof_trainingsplatz() -> str:
     return bildteil(inhalt, "Trainingsplatz", 260, 150)
 
 
+# ------------------------------------------------------------------ Trophäenzimmer (ADR 0023)
+
+# Lage muss zu src/raeume/daten/trophaeenzimmer.ts passen (test/trophaeenzimmer.test.ts gleicht Raster und Rahmen ab).
+TZ_BREITE = 2600
+TZ_BODEN = 790
+# Maße je Kontor-Stufe wie im Kern (TROPHAEENZIMMER_STUFEN): Pokalschrank (Spalten, Zeilen), Vitrine (Spalten, Zeilen), Rahmen
+TZ_STUFEN = {1: ((4, 2), (4, 2), 4), 2: ((4, 3), (5, 3), 6), 3: ((5, 4), (6, 4), 9)}
+TZ_ZELLE = {"pokalschrank": (100, 150), "vitrine": (80, 80)}
+TZ_RASTER = {"pokalschrank": (560, 740), "vitrine": (1240, 700)}  # Mitte, Unterkante
+TZ_WAND = dict(mitte=2000, rahmen_b=120, rahmen_h=148, abstand=150, unten=430, reihe_h=170)
+TZ_SCHUBLADENSCHRANK = (1680, 600, 2320, 800)
+TZ_TRUHE = (2330, 700, 2550, 860)
+TZ_TUER = (60, 230, 240, 800)
+TZ_WANDSTUECKE = {"meisterurkunde": (905, 400, 140)}  # Unterkante, Höhe
+
+
+def tz_raster(moebel: str, spalten: int, zeilen: int) -> tuple[float, float, float, float]:
+    zb, zh = TZ_ZELLE[moebel]
+    mitte, unten = TZ_RASTER[moebel]
+    b, h = spalten * zb, zeilen * zh
+    return mitte - b / 2, unten - h, b, h
+
+
+def tz_rahmen(zahl: int) -> list[tuple[float, float]]:
+    w = TZ_WAND
+    oben = (zahl + 1) // 2
+
+    def reihe(n: int, y: float) -> list[tuple[float, float]]:
+        return [(w["mitte"] + (i - (n - 1) / 2) * w["abstand"], y) for i in range(n)]
+
+    return reihe(oben, w["unten"] - w["reihe_h"]) + reihe(zahl - oben, w["unten"])
+
+
+def helle_stelle(x: float, y_unten: float, b: float, h: float, attr: str = "") -> str:
+    """Helle Stelle an der Wand mit Haken: Hier hängt etwas oder wird etwas hängen (leere Plätze verraten nicht, was)."""
+    return (f'<rect {attr}x="{x - b / 2:g}" y="{y_unten - h:g}" width="{b:g}" height="{h:g}" fill="#f0d8b0" fill-opacity=".22" '
+            'stroke="#f0d8b0" stroke-opacity=".35" stroke-width="2" stroke-dasharray="6 6"/>'
+            f'<circle cx="{x:g}" cy="{y_unten - h - 10:g}" r="5" fill="#c8a050" stroke="#2a1606" stroke-width="2"/>')
+
+
+def trophaeenzimmer(stufe: int) -> str:
+    """Feierlicher Raum: dunkelrote Wand über dunkler Täfelung, Dielen; Möbel in der Größe der Stufe."""
+    (ps, pz), (vs, vz), rahmen = TZ_STUFEN[stufe]
+    b = TZ_BREITE
+    name = {1: "Stube", 2: "Arbeitszimmer", 3: "Bibliothek"}[stufe]
+    teile = [f'<rect width="{b}" height="{TZ_BODEN}" fill="#6a2a24"/>',
+             f'<rect y="520" width="{b}" height="{TZ_BODEN - 520}" fill="#4a2e18"/>',
+             f'<path d="M0 520h{b}" stroke="#c8a050" stroke-width="6"/>',
+             f'<rect y="{TZ_BODEN}" width="{b}" height="{900 - TZ_BODEN}" fill="url(#dielen)"/>',
+             f'<rect y="{TZ_BODEN - 8}" width="{b}" height="14" fill="#2a1606"/>',
+             f'<rect width="{b}" height="46" fill="#2a1606"/>']
+    for x in range(260, b, 520):
+        teile.append(f'<rect x="{x}" y="46" width="34" height="{TZ_BODEN - 46}" fill="#3a2010" fill-opacity=".6"/>')
+    # Tür zurück ins Kontor
+    x0, y0, x1, y1 = TZ_TUER
+    teile.append(moebel(x0, y0, x1 - x0, y1 - y0, "Tür zum Kontor", "#5a3a1e", 4)
+                 + f'<circle cx="{x1 - 30}" cy="{(y0 + y1) / 2}" r="9" fill="#c8a050" stroke="#2a1606" stroke-width="2"/>')
+    # Pokalschrank: Fächer übereinander, jedes so hoch wie eine Zelle; die Unterkante bleibt stehen
+    x, y, w, h = tz_raster("pokalschrank", ps, pz)
+    zb, zh = TZ_ZELLE["pokalschrank"]
+    teile.append(f'<path d="M{x - 30:g} {y - 20:g}h{w + 60:g}l-10 -24h{-(w + 40):g}Z" fill="#5a3a1e" stroke="#2a1606" stroke-width="3"/>'
+                 f'<rect x="{x - 20:g}" y="{y - 20:g}" width="{w + 40:g}" height="{TZ_BODEN + 10 - (y - 20):g}" rx="4" fill="#5a3a1e" stroke="#2a1606" stroke-width="3"/>'
+                 f'<rect data-raster="pokalschrank" x="{x:g}" y="{y:g}" width="{w:g}" height="{h:g}" fill="#2a1a10"/>'
+                 f'<rect x="{x:g}" y="{y:g}" width="{w:g}" height="{h:g}" fill="#c8dce0" fill-opacity=".12"/>')
+    for z in range(pz):
+        teile.append(f'<rect x="{x:g}" y="{y + (z + 1) * zh:g}" width="{w:g}" height="10" fill="#7a5532" stroke="#2a1606" stroke-width="2"/>')
+    teile.append(beschriftung(x + w / 2, y - 34, "Pokalschrank") + beschriftung(x + w / 2, TZ_BODEN - 20, f"{ps} × {pz} Plätze, oben große Stücke"))
+    # Wandstücke: helle Stelle mit Haken an ihrem festen Platz
+    for wid, (wx, wy, wh) in TZ_WANDSTUECKE.items():
+        teile.append(helle_stelle(wx, wy, wh * 0.8, wh, f'data-wandstueck="{wid}" ') + beschriftung(wx, wy + 24, "Wandstück"))
+    # Vitrine: Glaskasten mit Samtrückwand, Felder als feines Raster, auf Beinen
+    x, y, w, h = tz_raster("vitrine", vs, vz)
+    zb, zh = TZ_ZELLE["vitrine"]
+    unten = y + h
+    teile.append(f'<rect x="{x - 20:g}" y="{y - 20:g}" width="{w + 40:g}" height="{h + 40:g}" rx="4" fill="#5a3a1e" stroke="#2a1606" stroke-width="3"/>'
+                 f'<rect data-raster="vitrine" x="{x:g}" y="{y:g}" width="{w:g}" height="{h:g}" fill="#2e2440"/>')
+    for i in range(1, vs):
+        teile.append(f'<path d="M{x + i * zb:g} {y:g}v{h:g}" stroke="#fff1c8" stroke-opacity=".12" stroke-width="1.5" stroke-dasharray="4 6"/>')
+    for i in range(1, vz):
+        teile.append(f'<path d="M{x:g} {y + i * zh:g}h{w:g}" stroke="#fff1c8" stroke-opacity=".12" stroke-width="1.5" stroke-dasharray="4 6"/>')
+    teile.append(f'<rect x="{x:g}" y="{y:g}" width="{w:g}" height="{h:g}" fill="#c8dce0" fill-opacity=".1" stroke="#e8f0f0" stroke-opacity=".4" stroke-width="2"/>')
+    for lx in (x - 10, x + w + 2):
+        teile.append(f'<rect x="{lx:g}" y="{unten + 20:g}" width="8" height="{TZ_BODEN + 4 - unten - 20:g}" fill="#4a2e18"/>')
+    teile.append(beschriftung(x + w / 2, y - 34, "Vitrine") + beschriftung(x + w / 2, TZ_BODEN - 20, f"{vs} × {vz} Felder"))
+    # Erinnerungswand: helle Stellen mit Haken, darunter der Schubladenschrank mit dem Ehrenplatz
+    w_ = TZ_WAND
+    for i, (rx, ry) in enumerate(tz_rahmen(rahmen), 1):
+        teile.append(helle_stelle(rx, ry, w_["rahmen_b"], w_["rahmen_h"], f'data-rahmen="{i}" '))
+    teile.append(beschriftung(w_["mitte"] - 230, 478, f"Erinnerungswand ({rahmen} Rahmen)"))
+    sx0, sy0, sx1, sy1 = TZ_SCHUBLADENSCHRANK
+    teile.append(moebel(sx0, sy0, sx1 - sx0, sy1 - sy0, "", "#3a2010", 3))
+    for i in range(3):
+        dy = sy0 + 40 + i * 52
+        teile.append(f'<rect x="{sx0 + 24}" y="{dy}" width="{sx1 - sx0 - 48}" height="40" fill="none" stroke="#c8a050" stroke-opacity=".5" stroke-width="2"/>'
+                     f'<circle cx="{(sx0 + sx1) / 2}" cy="{dy + 20}" r="5" fill="#c8a050"/>')
+    teile.append(beschriftung((sx0 + sx1) / 2, sy1 - 18, "Schubladenschrank") + bodenmarke(w_["mitte"], sy0, "Ehrenplatz", 150))
+    # Truhe vorn rechts
+    tx0, ty0, tx1, ty1 = TZ_TRUHE
+    teile.append(f'<path d="M{tx0} {ty0 + 40}h{tx1 - tx0}v{ty1 - ty0 - 40}h{-(tx1 - tx0)}Z" fill="#7a4a22" stroke="#2a1606" stroke-width="4"/>'
+                 f'<path d="M{tx0 - 6} {ty0 + 40}c0-56 {tx1 - tx0 + 12}-56 {tx1 - tx0 + 12} 0Z" fill="#8a5a2a" stroke="#2a1606" stroke-width="4"/>'
+                 f'<rect x="{(tx0 + tx1) / 2 - 15}" y="{ty0 + 56}" width="30" height="34" fill="#e8c060" stroke="#2a1606" stroke-width="3"/>'
+                 + beschriftung((tx0 + tx1) / 2, ty1 - 30, "Truhe"))
+    return svg("\n".join(teile), f"Trophäenzimmer · Stufe {stufe} (Kontor: {name})", b, 900)
+
+
+# Tür ins Trophäenzimmer an der rechten Seitenwand des Kontors (Weltkoordinaten x 2190 … 2410, y 195 … 840; Anker `tuer`
+# in src/raeume/daten/kontor.ts: Mitte der Unterkante 2300, 840, Höhe 645). Ecken in der Flucht von Boden und Täfelung.
+KT_LINKS, KT_OBEN, KT_B, KT_H = 2190, 195, 220, 645
+KT_ECKEN = ((2200, 203), (2400, 217), (2400, 832), (2200, 734))
+
+
+def kontor_tuer() -> str:
+    pkt = [(x - KT_LINKS, y - KT_OBEN) for x, y in KT_ECKEN]
+    pfad = "M" + " L".join(f"{x} {y}" for x, y in pkt) + "Z"
+    (ax, ay), (bx, by), (cx, cy), (dx, dy) = pkt
+    innen = [(ax + 20, ay + 26), (bx - 20, by + 26), (cx - 20, cy - 6), (dx + 20, dy - 4)]
+    pfad_innen = "M" + " L".join(f"{x:g} {y:g}" for x, y in innen) + "Z"
+    teile = (f'<path d="{pfad}" fill="#5a3a1e" stroke="#2a1606" stroke-width="5"/>'
+             f'<path d="{pfad_innen}" fill="#7a4a22" stroke="#2a1606" stroke-width="3"/>'
+             f'<circle cx="{ax + 40}" cy="{(ay + dy) / 2 + 30}" r="9" fill="#c8a050" stroke="#2a1606" stroke-width="2"/>'
+             f'<path d="{pfad}" fill="none" stroke="#e8c060" stroke-width="3" stroke-dasharray="12 8"/>'
+             '<g font-family="Georgia, serif"><rect x="24" y="250" width="172" height="62" rx="5" fill="#2a1a0c" fill-opacity=".8"/>'
+             '<text x="110" y="273" text-anchor="middle" font-size="13" fill="#e8c060" letter-spacing="2">PLATZHALTER</text>'
+             '<text x="110" y="297" text-anchor="middle" font-size="15" fill="#fff1c8">Tür: Trophäenzimmer</text></g>')
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{KT_B}" height="{KT_H}" viewBox="0 0 {KT_B} {KT_H}">\n'
+            f"<title>Platzhalter: Tür ins Trophäenzimmer</title>\n{teile}\n</svg>\n")
+
+
 def main() -> None:
     ZIEL.mkdir(parents=True, exist_ok=True)
     dateien = {
@@ -337,6 +465,8 @@ def main() -> None:
         **{f"trainingsplatz/{name}-{s}.svg": f(s) for name, f in (("praesentationsring", praesentationsring), ("flugparcours", flugparcours),
                                                                   ("schiessstand", schiessstand)) for s in (1, 2)},
         "hof/trainingsplatz.svg": hof_trainingsplatz(),
+        **{f"trophaeenzimmer/trophaeenzimmer-{s}.svg": trophaeenzimmer(s) for s in TZ_STUFEN},
+        "kontor/tuer-trophaeenzimmer.svg": kontor_tuer(),
     }
     for name, text in dateien.items():
         pfad = ZIEL / name

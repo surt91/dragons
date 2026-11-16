@@ -6,7 +6,7 @@
 import {
   type Ausfuehrung, type Brief, type Halt, laufenderAusflug, pruefeWeiter, ungelesenePost, verpaareDrachen, werteStartAus,
 } from '@drachen/kern';
-import { type Aktion, type FensterAuftrag, type RaumId } from './fenster.ts';
+import { type Aktion, type FensterAuftrag, type RaumId, wegklickbar } from './fenster.ts';
 import { haltZiel, rueckfragen } from './halte.ts';
 import { navigation } from './navigation.svelte.ts';
 import { spiel } from './spiel.svelte.ts';
@@ -146,19 +146,14 @@ class Oberflaeche {
     for (const id of momente) this.oeffne({ art: 'bindungsmoment', briefId: id });
   }
 
-  /** Ersetzt das oberste Fenster, wenn es ein Minispiel ist, sonst öffnet es ein neues. */
+  /** Ersetzt das oberste Fenster, wenn es sich nicht wegklicken lässt (laufendes Minispiel), sonst öffnet es ein neues. */
   private ersetzeOderOeffne(f: FensterAuftrag): void {
-    if (this.oben?.art === 'minispiel') this.ersetze(f);
+    if (this.oben && !wegklickbar(this.oben)) this.ersetze(f);
     else this.oeffne(f);
   }
 
   get ungelesen(): number {
     return ungelesenePost(spiel.stand);
-  }
-
-  /** Neuester Brief einer Art (z. B. der letzte Bericht über einen Zeitraum). */
-  neuesterBrief(art: Brief['art']): Brief | undefined {
-    return spiel.stand.post.findLast((b) => b.art === art);
   }
 }
 

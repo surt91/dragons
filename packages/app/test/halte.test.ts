@@ -4,7 +4,7 @@ import {
   nennungen, pruefeStart, weiter, werteStartAus,
 } from '@drachen/kern';
 import { haltKurz, haltZiel, istOffen, offeneHalte, rueckfragen } from '../src/lib/halte.ts';
-import { RAUM_IDS, fensterAusText } from '../src/lib/fenster.ts';
+import { RAUM_IDS, fensterAusText, wegklickbar } from '../src/lib/fenster.ts';
 import { DEMOS } from '../src/lib/demo.ts';
 
 /** Am Festtag: alle möglichen Nennungen, den ersten selbst führen, alle austragen (wie die App). */
@@ -21,6 +21,9 @@ function festtagSpielen(s0: Spielstand): Spielstand {
   }
   return s;
 }
+
+/** Spielstand für die Kurzformen der Fenster-Adressen. */
+const stand0 = neuesSpiel(1);
 
 describe('Halte in der Oberfläche', () => {
   it('Spielstart: Plan der Jahreszeit ist offen, „Weiter“ fragt nach – nach der Bestätigung nicht mehr', () => {
@@ -68,16 +71,16 @@ describe('Halte in der Oberfläche', () => {
   });
 
   it('Fenster-Kurztexte für die neuen Fenster', () => {
-    expect(fensterAusText('jahreszeit')).toEqual({ art: 'jahreszeit' });
-    expect(fensterAusText('halt')).toEqual({ art: 'halt' });
-    expect(fensterAusText('ausflug:D1')).toEqual({ art: 'ausflug', drachenId: 'D1' });
-    expect(fensterAusText('technik:D2')).toEqual({ art: 'technik', drachenId: 'D2' });
-    expect(fensterAusText('bindungsmoment:B3-1')).toEqual({ art: 'bindungsmoment', briefId: 'B3-1' });
-    expect(fensterAusText('ergebnis:J1-W2')).toEqual({ art: 'ergebnis', festtagId: 'J1-W2' });
-    expect(fensterAusText('standardtafel:wyvern')).toEqual({ art: 'standardtafel', artId: 'wyvern' });
-    expect(fensterAusText('weiterFragen:einzel')).toEqual({ art: 'weiterFragen', einzel: true });
-    expect(fensterAusText('kinderstube')).toEqual({ art: 'kinderstube' });
-    expect(fensterAusText('wochenprogramm')).toBeNull();
+    expect(fensterAusText('jahreszeit', stand0)).toEqual({ art: 'jahreszeit' });
+    expect(fensterAusText('halt', stand0)).toEqual({ art: 'halt' });
+    expect(fensterAusText('ausflug:D1', stand0)).toEqual({ art: 'ausflug', drachenId: 'D1' });
+    expect(fensterAusText('technik:D2', stand0)).toEqual({ art: 'technik', drachenId: 'D2' });
+    expect(fensterAusText('bindungsmoment:B3-1', stand0)).toEqual({ art: 'bindungsmoment', briefId: 'B3-1' });
+    expect(fensterAusText('ergebnis:J1-W2', stand0)).toEqual({ art: 'ergebnis', festtagId: 'J1-W2' });
+    expect(fensterAusText('standardtafel:wyvern', stand0)).toEqual({ art: 'standardtafel', artId: 'wyvern' });
+    expect(fensterAusText('weiterFragen:einzel', stand0)).toEqual({ art: 'weiterFragen', einzel: true });
+    expect(fensterAusText('kinderstube', stand0)).toEqual({ art: 'kinderstube' });
+    expect(fensterAusText('wochenprogramm', stand0)).toBeNull();
   });
 
   it('Vorführstände: Kinderstube bewohnt, „ausgebaut“ am Festtag mit einem selbst geführten offenen Start', () => {
@@ -86,5 +89,24 @@ describe('Halte in der Oberfläche', () => {
     const a = DEMOS.ausgebaut().stand;
     expect(festtagInWoche(a.woche)).not.toBeNull();
     expect(a.wettbewerb.offeneStarts.some((x) => x.fuehrung === 'selbst')).toBe(true);
+  });
+
+  it('Kurzformen der Adresse löst der Spielstand auf; ohne passenden Eintrag öffnet sich nichts', () => {
+    const a = DEMOS.ausgebaut().stand;
+    const selbst = a.wettbewerb.offeneStarts.find((x) => x.fuehrung === 'selbst')!;
+    expect(fensterAusText('minispiel:erster', a)).toEqual({ art: 'minispiel', startId: selbst.id });
+    expect(fensterAusText('minispiel:erster', stand0)).toBeNull();
+    expect(fensterAusText('ergebnis:letzter', stand0)).toBeNull();
+    expect(fensterAusText('bindungsmoment:erster', stand0)).toBeNull();
+    expect(fensterAusText('ei:gelege', stand0)).toBeNull();
+    const mitBrief = { ...stand0, post: [...stand0.post, { ...stand0.post[0]!, id: 'B-neu', art: 'zeitraum' as const }] };
+    expect(fensterAusText('brief:zeitraum', mitBrief)).toEqual({ art: 'brief', briefId: 'B-neu' });
+    expect(fensterAusText('brief:B7', stand0)).toEqual({ art: 'brief', briefId: 'B7' });
+  });
+
+  it('nur ein laufendes Minispiel lässt sich nicht wegklicken; der Übungslauf schon', () => {
+    expect(wegklickbar({ art: 'minispiel', startId: 'S1' })).toBe(false);
+    expect(wegklickbar({ art: 'uebungslauf', drachenId: 'D1', ziel: { disziplin: 'schau' } })).toBe(true);
+    expect(wegklickbar({ art: 'post' })).toBe(true);
   });
 });

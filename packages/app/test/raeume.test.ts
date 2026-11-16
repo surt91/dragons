@@ -33,6 +33,9 @@ const alleVarianten = (): Variante[] => Object.values(RAEUME).flatMap((r) => [..
 const objekteArt = <A extends Objekt['art']>(sz: Szene, art: A) => sz.objekte.filter((o): o is Extract<Objekt, { art: A }> => o.art === art);
 const ids = (sz: Szene) => sz.objekte.map((o) => o.id);
 
+/** Spielstand für die Kurzformen der Fenster-Adressen. */
+const stand0 = neuesSpiel(1);
+
 describe('Raumdaten', () => {
   it('jede Variante nennt nur Bilder aus dem Manifest, auch für alle Jahreszeiten', () => {
     for (const v of alleVarianten()) {
@@ -506,7 +509,7 @@ describe('Szenen aus dem Spielstand', () => {
     const voll = bautisch(reich(start));
     expect(voll.bild).toBe('kontor/bautisch-plan');
     expect(voll.hotspot?.text).toMatch(/bezahlbar/);
-    expect(fensterAusText('bauplaene')).toEqual({ art: 'bauplaene' });
+    expect(fensterAusText('bauplaene', stand0)).toEqual({ art: 'bauplaene' });
     // beide Zustände liegen auf einer Leinwand: gleiche Größe und gleicher Fuß, der Tisch springt nicht
     expect([bild('kontor/bautisch-plan').breite, bild('kontor/bautisch-plan').hoehe]).toEqual([bild('kontor/bautisch').breite, bild('kontor/bautisch').hoehe]);
     expect(bild('kontor/bautisch-plan').fuss).toEqual(bild('kontor/bautisch').fuss);
@@ -651,18 +654,18 @@ describe('Szenen aus dem Spielstand', () => {
 
 describe('Fenster aus der Adresszeile', () => {
   it('liest Kurztexte', () => {
-    expect(fensterAusText('ei:D5')).toEqual({ art: 'ei', eiId: 'D5' });
-    expect(fensterAusText('steckbrief:D3:lebensbuch')).toEqual({ art: 'steckbrief', drachenId: 'D3', reiter: 'lebensbuch' });
-    expect(fensterAusText('post')).toEqual({ art: 'post' });
-    expect(fensterAusText('ausbau:stall')).toEqual({ art: 'ausbau', gebaeude: 'stall' });
-    expect(fensterAusText('ei')).toBeNull();
-    expect(fensterAusText('quatsch')).toBeNull();
+    expect(fensterAusText('ei:D5', stand0)).toEqual({ art: 'ei', eiId: 'D5' });
+    expect(fensterAusText('steckbrief:D3:lebensbuch', stand0)).toEqual({ art: 'steckbrief', drachenId: 'D3', reiter: 'lebensbuch' });
+    expect(fensterAusText('post', stand0)).toEqual({ art: 'post' });
+    expect(fensterAusText('ausbau:stall', stand0)).toEqual({ art: 'ausbau', gebaeude: 'stall' });
+    expect(fensterAusText('ei', stand0)).toBeNull();
+    expect(fensterAusText('quatsch', stand0)).toBeNull();
     // Tagesbericht hat keinen Kurztext; Namen aus dem Objekt-Prototyp sind keine Fensterart
-    expect(fensterAusText('tag')).toBeNull();
-    expect(fensterAusText('toString')).toBeNull();
-    expect(fensterAusText('weiterFragen:einzel')).toEqual({ art: 'weiterFragen', einzel: true });
-    expect(fensterAusText('notizbuch:ahnen')).toEqual({ art: 'notizbuch', reiter: 'ahnen' });
-    expect(fensterAusText('standardtafel:lindwurm:D114')).toEqual({ art: 'standardtafel', artId: 'lindwurm', drachenId: 'D114' });
+    expect(fensterAusText('tag', stand0)).toBeNull();
+    expect(fensterAusText('toString', stand0)).toBeNull();
+    expect(fensterAusText('weiterFragen:einzel', stand0)).toEqual({ art: 'weiterFragen', einzel: true });
+    expect(fensterAusText('notizbuch:ahnen', stand0)).toEqual({ art: 'notizbuch', reiter: 'ahnen' });
+    expect(fensterAusText('standardtafel:lindwurm:D114', stand0)).toEqual({ art: 'standardtafel', artId: 'lindwurm', drachenId: 'D114' });
   });
 });
 

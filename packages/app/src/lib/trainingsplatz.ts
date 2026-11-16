@@ -1,27 +1,14 @@
 /**
- * Trainingsplatz aus Sicht der Oberfläche (rein, ADR 0022): was die App je Disziplin zum Üben anbietet, wie ein
- * Übungsziel in der Adresse steht, und welche Gebäude am Bautisch zum Trainingsplatz gehören. Die Regeln (Stufen,
+ * Trainingsplatz aus Sicht der Oberfläche (rein, ADR 0022): wie die Übungsziele des Kerns (`uebungsziele`) heißen und
+ * in der Adresse stehen, und welche Gebäude am Bautisch zum Trainingsplatz gehören. Die Regeln (Stufen,
  * Sperrgründe, Ergebnisse) rechnet der Kern (`trainingsplatz`, `pruefeUebungslauf`, `uebungslauf`, `pruefeLehrauftrag`).
  */
 import {
-  ANLAGEN, type AnlageId, DISZIPLINEN, type Disziplin, type GebaeudeId, STRECKENPROFILE, type Streckenprofil, type Uebungsziel, ZIELBAHNEN,
-  ZIELBAHN_REIHENFOLGE,
+  ANLAGEN, type AnlageId, DISZIPLINEN, type Disziplin, type GebaeudeId, STRECKENPROFILE, type Uebungsziel, ZIELBAHNEN, uebungsziele,
 } from '@drachen/kern';
 
 export function istAnlage(x: string): x is AnlageId {
   return (ANLAGEN as readonly string[]).includes(x);
-}
-
-const STRECKEN = Object.keys(STRECKENPROFILE) as Streckenprofil[];
-
-/** Was man in einer Disziplin üben kann: die Schau, jede Strecke bzw. jede Zielbahn. */
-export function uebungsziele(d: Disziplin): Uebungsziel[] {
-  switch (d) {
-    case 'schau': return [{ disziplin: 'schau' }];
-    case 'rennen': return STRECKEN.map((strecke) => ({ disziplin: 'rennen', strecke }));
-    case 'zielschiessen': return ZIELBAHN_REIHENFOLGE.map((zielbahn) => ({ disziplin: 'zielschiessen', zielbahn }));
-    default: return d satisfies never;
-  }
 }
 
 /** Was man in einer Disziplin wählt (Beschriftung der Auswahl): Strecke, Zielbahn; die Schau hat nur eine Vorführung. */

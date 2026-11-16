@@ -43,8 +43,11 @@ export interface ZielBild {
   meldung: Meldung | null;
 }
 
-/** Wo der Rahmen des Drachen steht (logische Pixel): vorn links auf dem Stand. */
+/** Wo der Rahmen des Drachen steht (logische Pixel): vorn links auf dem Stand. Die Figur füllt seine Höhe (`figurLage`). */
 export const FIGUR_RAHMEN = { x: 6, unten: 528, breite: 330, hoehe: 250 } as const;
+
+/** In diese Größe wird die Figur gemalt: so hoch wie der Rahmen und breit genug, dass auch lange Drachen die Höhe füllen. */
+export const FIGUR_MALGROESSE = { breite: FIGUR_RAHMEN.hoehe * 4, hoehe: FIGUR_RAHMEN.hoehe } as const;
 
 function papier(ctx: CanvasRenderingContext2D, pfad: Path2D, farbe: string | CanvasGradient, linie = 1.4): void {
   ctx.save();
@@ -599,24 +602,47 @@ function banner(ctx: CanvasRenderingContext2D, m: Meldung): void {
 }
 
 /**
- * Wo die Figur im Rahmen steht (logische Pixel): links oben `x`, `y` und ein Maßstab für beide Richtungen. Die Figur wird
- * eingepasst, nicht auf den Rahmen gezogen – sonst wirkt der Drache gestaucht (Befund des Auftraggebers 2026-11-16).
- * Sie steht unten auf dem Stand, links bündig.
+ * Höchstens dieser Anteil der Figurenbreite ragt links aus der Spielfläche. Reicht das nicht, um die Rahmenhöhe zu
+ * füllen (Lindwurm, Himmelsdrache: sehr lang), wird die Figur kleiner, damit nicht nur noch Kopf und Hals zu sehen sind.
  */
-export function figurLage(figur: Pick<Schuetzenfigur, 'breite' | 'hoehe'>): { x: number; y: number; skala: number } {
-  const r = FIGUR_RAHMEN;
-  const skala = Math.min(r.breite / figur.breite, r.hoehe / figur.hoehe);
-  return { x: r.x, y: r.unten - figur.hoehe * skala, skala };
+export const FIGUR_HOECHSTENS_ANGESCHNITTEN = 0.4;
+
+/** Wurzel der Flamme am Maul im Rahmen der Figur; ohne bekannte Flamme rechts oben an der Figur. */
+function maul(figur: Pick<Schuetzenfigur, 'breite' | 'hoehe' | 'mund'>): readonly [number, number] {
+  return figur.mund ?? [figur.breite * 0.62, figur.hoehe * 0.3];
 }
 
-/** Startpunkt des Odems (logische Pixel): am Maul der Figur, sonst rechts oben an der Figur bzw. am Rahmen. */
+/**
+ * Wo die Figur steht (logische Pixel): links oben `x`, `y` und ein Maßstab für beide Richtungen – nie auf den Rahmen
+ * gezogen, sonst wirkt der Drache gestaucht (Befund des Auftraggebers 2026-11-16). Die Figur füllt die Höhe des Rahmens
+ * und steht unten auf dem Stand; das Maul bleibt, wo es im Rahmen stand (Anteil der Breite wie früher), was links zu
+ * lang ist, ragt aus dem Bild und wird abgeschnitten (Wunsch des Auftraggebers 2026-11-17). Höchstens
+ * `FIGUR_HOECHSTENS_ANGESCHNITTEN` der Breite, sonst kleiner.
+ */
+export function figurLage(figur: Pick<Schuetzenfigur, 'breite' | 'hoehe' | 'mund'>): { x: number; y: number; skala: number } {
+  const r = FIGUR_RAHMEN;
+  const [mx] = maul(figur);
+  const maulX = r.x + (mx / figur.breite) * r.breite;
+  // abgeschnitten = (mx · s − maulX) / (breite · s) ≤ Grenze  ⇔  s ≤ maulX / (mx − Grenze · breite)
+  const ueber = mx - FIGUR_HOECHSTENS_ANGESCHNITTEN * figur.breite;
+  const skala = Math.min(r.hoehe / figur.hoehe, ueber > 0 ? maulX / ueber : Infinity);
+  return { x: maulX - mx * skala, y: r.unten - figur.hoehe * skala, skala };
+}
+
+/** Anteil der Figurenbreite, der links aus der Spielfläche ragt. */
+export function angeschnitten(figur: Pick<Schuetzenfigur, 'breite' | 'hoehe' | 'mund'>): number {
+  const l = figurLage(figur);
+  return Math.max(0, -l.x) / (figur.breite * l.skala);
+}
+
+/** Startpunkt des Odems (logische Pixel): am Maul der Figur bzw. ohne Figur am Rahmen. */
 export function odemStart(figur: Schuetzenfigur | null): [number, number] {
   if (!figur) {
     const r = FIGUR_RAHMEN;
     return [r.x + r.breite * 0.62, r.unten - r.hoehe * 0.7];
   }
   const l = figurLage(figur);
-  const [mx, my] = figur.mund ?? [figur.breite * 0.62, figur.hoehe * 0.3];
+  const [mx, my] = maul(figur);
   return [l.x + mx * l.skala, l.y + my * l.skala];
 }
 

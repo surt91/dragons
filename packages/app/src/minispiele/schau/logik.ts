@@ -109,14 +109,30 @@ export const SCHAU = {
   blickBonus: 0.6,
 } as const;
 
-const RICHTER: readonly Pick<Richter, 'name' | 'figur'>[] = [
-  { name: 'Richterin Ammerland', figur: 'richterin' },
-  { name: 'Richter Quendel', figur: 'richter' },
-  { name: 'Richterin von Hagedorn', figur: 'richterin' },
-  { name: 'Richter Brakenfels', figur: 'richter' },
-  { name: 'Richterin Silberfeld', figur: 'richterin' },
-  { name: 'Richter Moosbach', figur: 'richter' },
-];
+/** Anrede je Figur: Die Anrede folgt aus der gemalten Figur, so passen Name und Bild immer zusammen. */
+const ANREDE = { richter: 'Richter', richterin: 'Richterin' } as const satisfies Record<RichterFigur, string>;
+const RICHTER_FIGUREN = Object.keys(ANREDE) as RichterFigur[];
+/** Nachnamen; jeder kann als Richter oder als Richterin auftreten. */
+const RICHTER_NAMEN: readonly string[] = ['Ammerland', 'Quendel', 'von Hagedorn', 'Brakenfels', 'Silberfeld', 'Moosbach'];
+
+/** Wer richtet: Anrede und Name passen zur Figur. */
+export type RichterPerson = Pick<Richter, 'name' | 'figur'>;
+
+/**
+ * Wer eine Veranstaltung richtet, aus ihrer Kennung (einer Zahl, z. B. dem Hash von Festtag und Veranstaltung).
+ * Gleiche Kennung → gleiche Person; Richter und Richterin etwa gleich oft. Zieht aus keinem Zufallsstrom, damit
+ * die übrigen Züge des Spiels unverändert bleiben.
+ */
+export function richterDerVeranstaltung(kennung: number): RichterPerson {
+  // Bits mischen (murmur3 fmix32): Die Kennung kann in den unteren Bits schwach streuen
+  let h = kennung >>> 0;
+  h = Math.imul(h ^ (h >>> 16), 0x85ebca6b) >>> 0;
+  h = Math.imul(h ^ (h >>> 13), 0xc2b2ae35) >>> 0;
+  h = (h ^ (h >>> 16)) >>> 0;
+  const figur = RICHTER_FIGUREN[h >>> 31]!;
+  const name = RICHTER_NAMEN[(h & 0xffff) % RICHTER_NAMEN.length]!;
+  return { name: `${ANREDE[figur]} ${name}`, figur };
+}
 
 // ------------------------------------------------------------------ Drache → Stärken
 
@@ -151,7 +167,7 @@ export function staerkenAusAussehen(aussehen: Aussehen, werte: Leistungswerte = 
 }
 
 /** Richter mit zufälligen Vorlieben: zwei Lieblingsmerkmale, eine Abneigung. */
-export function erzeugeRichter(zufall: Zufall, bekannt = true): Richter {
+export function erzeugeRichter(zufall: Zufall, person: RichterPerson, bekannt = true): Richter {
   const reihenfolge = mischen(zufall, SCHAU_MERKMALE);
   const vorlieben = {} as Record<SchauMerkmal, number>;
   reihenfolge.forEach((m, i) => {
@@ -159,7 +175,7 @@ export function erzeugeRichter(zufall: Zufall, bekannt = true): Richter {
     else if (i === reihenfolge.length - 1) vorlieben[m] = 0.15 * zufall.zahl();
     else vorlieben[m] = 0.35 + 0.25 * zufall.zahl();
   });
-  return { ...zufall.auswahl(RICHTER), vorlieben, bekannt };
+  return { ...person, vorlieben, bekannt };
 }
 
 function mischen<T>(zufall: Zufall, liste: readonly T[]): T[] {
@@ -178,13 +194,15 @@ export interface ProgrammOptionen {
   werte: Leistungswerte;
   seed: number;
   richter?: Richter;
+  /** Kennung der Veranstaltung: bestimmt, wer richtet (`richterDerVeranstaltung`); ohne Angabe der Seed. */
+  richterKennung?: number;
   staerken?: Staerken;
 }
 
 /** Erzeugt den vollständigen, deterministischen Ablauf einer Vorführung. */
 export function erzeugeProgramm(o: ProgrammOptionen): Programm {
   const zufall = erzeugeZufall(o.seed ^ 0x5c4a);
-  const richter = o.richter ?? erzeugeRichter(zufall.abzweigen());
+  const richter = o.richter ?? erzeugeRichter(zufall.abzweigen(), richterDerVeranstaltung(o.richterKennung ?? o.seed));
   const staerken = o.staerken ?? staerkenAusAussehen(o.aussehen, o.werte);
   const unruhe = unruheAusGelassenheit(wert(o.werte, 'gelassenheit'));
   const merkmale = verfuegbareMerkmale(o.aussehen);

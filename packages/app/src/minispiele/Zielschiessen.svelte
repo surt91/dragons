@@ -22,7 +22,7 @@
   import { PROBEN_ANSICHT } from './proben.ts';
   import { formatEins } from '../lib/texte.ts';
   import { ZIEL_KULISSE } from './zielschiessen/kulisse.ts';
-  import { FIGUR_RAHMEN, type Schuetzenfigur } from './zielschiessen/zeichnen.ts';
+  import { FIGUR_MALGROESSE, type Schuetzenfigur } from './zielschiessen/zeichnen.ts';
   import { fuehrungText, windText } from './zielschiessen/texte.ts';
 
   interface Props extends MinispielProps {
@@ -79,7 +79,7 @@
     if (assistenz) return;
     let aktuell = true;
     geladen = false;
-    drachenSpielFigur(aussehen, { bewegungen: ['ruhe', 'feuerspucken'], stand: { bewegung: 'ruhe', t: 0 }, passend: { breite: FIGUR_RAHMEN.breite, hoehe: FIGUR_RAHMEN.hoehe }, dichte: 2 })
+    drachenSpielFigur(aussehen, { bewegungen: ['ruhe', 'feuerspucken'], stand: { bewegung: 'ruhe', t: 0 }, passend: FIGUR_MALGROESSE, dichte: 2 })
       .then(alsFigur, () => null)
       .then((f) => {
         if (!aktuell) return;

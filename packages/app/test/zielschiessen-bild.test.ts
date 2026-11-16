@@ -4,10 +4,10 @@
  */
 import { describe, expect, it } from 'vitest';
 import {
-  ZIELBAHN_REIHENFOLGE, type Zielbahn, type Zielschiessaufgabe, type Zielwerte, schiessstand, zielfuehrung, zielscheiben, zielwind,
+  SCHIESSSTAND_BREITE, ZIELBAHN_REIHENFOLGE, type Zielbahn, type Zielschiessaufgabe, type Zielwerte, schiessstand, zielfuehrung, zielscheiben, zielwind,
 } from '@drachen/kern';
 import { schussText } from '../src/minispiele/zielschiessen/texte.ts';
-import { FIGUR_RAHMEN, figurLage, odemStart } from '../src/minispiele/zielschiessen/zeichnen.ts';
+import { FIGUR_HOECHSTENS_ANGESCHNITTEN, FIGUR_RAHMEN, angeschnitten, figurLage, odemStart } from '../src/minispiele/zielschiessen/zeichnen.ts';
 
 const gleich = (w: number): Zielwerte => ({ praezision: w, gelassenheit: w, odemKraft: w, odemReichweite: w, wendigkeit: w, ausdauer: w });
 function aufgabe(bahn: Zielbahn, seed: number, werte: Zielwerte): Zielschiessaufgabe {
@@ -118,31 +118,45 @@ describe('Zielschießen: Bild und Wertung', () => {
 
 describe('Zielschießen: der Drache am Stand', () => {
   // Befund des Auftraggebers 2026-11-16: „der drache beim zielschießen wirkt horizontal gestaucht“ – die Figur wurde mit
-  // getrennten Maßstäben auf den Rahmen gezogen. Formen der Figur: breit (Drache mit Schwanz), hoch, wie der Rahmen.
-  const FORMEN = [[330.5, 172], [200, 250], [330, 250], [600, 300], [120, 400], [90, 60]] as const;
+  // getrennten Maßstäben auf den Rahmen gezogen. Seit 2026-11-17 füllt sie wieder die Höhe des Rahmens und ragt dafür
+  // links aus dem Bild. Formen der Figur (Breite, Höhe, Maul als Anteil): wie Glutdrache, Wyvern, Himmelsdrache,
+  // Lindwurm, dazu hoch, klein und ohne bekanntes Maul.
+  const FORMEN = [
+    [470, 250, [0.85, 0.3]], [367, 250, [0.8, 0.25]], [685, 250, [0.9, 0.4]], [765, 250, [0.86, 0.35]],
+    [120, 400, [0.7, 0.1]], [90, 60, [0.9, 0.3]], [600, 300, null], [330, 250, null],
+  ] as const;
+  const figuren = FORMEN.map(([breite, hoehe, m]) => ({ breite, hoehe, mund: m ? ([m[0] * breite, m[1] * hoehe] as const) : null, zeichne: () => {} }));
+  const r = FIGUR_RAHMEN;
 
-  it('die Figur behält ihr Seitenverhältnis, passt in den Rahmen und steht unten auf dem Stand', () => {
-    const r = FIGUR_RAHMEN;
-    for (const [breite, hoehe] of FORMEN) {
-      const l = figurLage({ breite, hoehe });
-      const b = breite * l.skala, h = hoehe * l.skala;
-      expect(b / h).toBeCloseTo(breite / hoehe, 9);
-      expect(l.x).toBeGreaterThanOrEqual(r.x);
-      expect(l.x + b).toBeLessThanOrEqual(r.x + r.breite + 1e-9);
-      expect(l.y).toBeGreaterThanOrEqual(r.unten - r.hoehe - 1e-9);
+  it('die Figur behält ihr Seitenverhältnis, steht unten auf dem Stand und füllt die Höhe, soweit die Grenze reicht', () => {
+    for (const f of figuren) {
+      const l = figurLage(f);
+      const b = f.breite * l.skala, h = f.hoehe * l.skala;
+      expect(b / h).toBeCloseTo(f.breite / f.hoehe, 9);
       expect(l.y + h).toBeCloseTo(r.unten, 9);
-      // eingepasst: eine Seite füllt den Rahmen
-      expect(Math.max(b / r.breite, h / r.hoehe)).toBeCloseTo(1, 9);
+      expect(h).toBeLessThanOrEqual(r.hoehe + 1e-9);
+      // entweder volle Höhe, oder genau so viel abgeschnitten, wie höchstens erlaubt
+      if (h < r.hoehe - 1e-6) expect(angeschnitten(f)).toBeCloseTo(FIGUR_HOECHSTENS_ANGESCHNITTEN, 9);
+      expect(angeschnitten(f)).toBeLessThanOrEqual(FIGUR_HOECHSTENS_ANGESCHNITTEN + 1e-9);
+      // rechts nichts abgeschnitten
+      expect(l.x + b).toBeLessThanOrEqual(SCHIESSSTAND_BREITE);
     }
+    // die langen Drachen ragen wirklich hinaus, der hohe nicht
+    expect(angeschnitten(figuren[0]!)).toBeGreaterThan(0.1);
+    expect(angeschnitten(figuren[4]!)).toBe(0);
   });
 
-  it('der Odem setzt dort an, wo das Maul gezeichnet ist (gleiche Abbildung wie die Figur)', () => {
-    for (const [breite, hoehe] of FORMEN) {
-      const l = figurLage({ breite, hoehe });
-      const mund = [breite * 0.8, hoehe * 0.25] as const;
-      const [x, y] = odemStart({ breite, hoehe, mund, zeichne: () => {} });
+  it('der Odem setzt am Maul an; das Maul steht im Bild und waagrecht dort, wo es vor dem Entzerren stand', () => {
+    for (const f of figuren) {
+      const l = figurLage(f);
+      const mund = f.mund ?? [f.breite * 0.62, f.hoehe * 0.3];
+      const [x, y] = odemStart(f);
       expect(x).toBeCloseTo(l.x + mund[0] * l.skala, 9);
       expect(y).toBeCloseTo(l.y + mund[1] * l.skala, 9);
+      expect(x).toBeCloseTo(r.x + (mund[0] / f.breite) * r.breite, 9);
+      expect(x).toBeGreaterThan(0);
+      expect(y).toBeGreaterThan(r.unten - r.hoehe - 1e-9);
+      expect(y).toBeLessThan(r.unten);
     }
   });
 });

@@ -6,6 +6,7 @@
  *   nach der Rückkehr ist alles gezeichnet, ohne dass der Spieler etwas tut – und nicht leer.
  * - Verlust ohne Rückkehr: Nach der Frist der Darstellung (Seitenuhr, keine echte Wartezeit) zeigt die App den
  *   Grafikhinweis, die Bühne Platzhalter, die Fenster „Bild nicht verfügbar“; „Erneut versuchen“ malt alles neu.
+ * - Bewegung hinter Fenstern: Solange ein Fenster offen ist, ruht die Bewegung der Figuren (`data-figur-bewegung`).
  *
  * Gewartet wird auf Haken (`data-grafik`, `data-bereit`, `data-bild`, `data-raum`, `data-fenster`), nie auf Zeiten.
  * Fotos der Zustände mit `AUFNAHMEN=1` unter screenshots/grafik/.
@@ -86,5 +87,27 @@ test.describe('Verlust des WebGL-Kontexts', () => {
       await expect.poll(() => grafikZustand(page)).toBe('bereit');
       await alleGemalt(page);
     });
+  });
+});
+
+test.describe('Bewegung der Bühne hinter Fenstern', () => {
+  // Leistungsmessung 2026-11-16: Mit offenem Steckbrief lief die Bewegung der Box mit 60 Bildern je Sekunde weiter.
+  // Entscheidung des Auftraggebers 2026-11-17: Solange ein Fenster offen ist, ruht sie; danach läuft sie weiter.
+  test('ruht, solange ein Fenster offen ist, und läuft nach dem Schließen weiter', async ({ page }) => {
+    const s = new Spieler(page);
+    await s.einrichten();
+    await s.gehe('/?demo=ausgebaut#/box/D3');
+    await buehneBereit(page);
+    const figur = buehne(page).locator('[data-figur-bewegung]');
+    const fenster = page.locator('[data-raum][data-fenster]');
+    await expect(figur).toHaveAttribute('data-figur-bewegung', 'laeuft');
+
+    await page.keyboard.press('m');
+    await expect(fenster).toHaveAttribute('data-fenster', 'menue');
+    await expect(figur).toHaveAttribute('data-figur-bewegung', 'ruht');
+
+    await page.keyboard.press('Escape');
+    await expect(fenster).toHaveAttribute('data-fenster', '');
+    await expect(figur).toHaveAttribute('data-figur-bewegung', 'laeuft');
   });
 });

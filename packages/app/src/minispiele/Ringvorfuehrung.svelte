@@ -2,7 +2,7 @@
   Ringvorführung – Minispiel der Schau.
 
   Schnittstelle (gemeinsam für alle Minispiele, siehe typen.ts):
-    Eingabe  { aussehen, werte, seed, assistenz? }  (+ optional richter, staerken)
+    Eingabe  { aussehen, werte, seed, assistenz? }  (+ optional richter bzw. richterKennung der Veranstaltung, staerken)
     Ausgabe  onergebnis({ ausfuehrung: p ∈ [0, 1], ergebnis: Richterpunkte, assistenz, teilwerte, dauer })
 
   Das Spiel misst die Ausführung relativ zum eigenen Drachen (ADR 0002); die Schau wertet im Korridor. Die Erscheinung
@@ -27,6 +27,8 @@
   interface Props extends MinispielProps {
     /** Richter der Veranstaltung; ohne Angabe aus dem Seed erzeugt. */
     richter?: Richter;
+    /** Kennung der Veranstaltung (Hash von Festtag und Veranstaltung): bestimmt, wer richtet; ohne Angabe der Seed. */
+    richterKennung?: number;
     /** Stärken des Drachen (0–1); ohne Angabe vorläufig aus dem Aussehen geschätzt. */
     staerken?: Staerken;
     /** Korridor, Basiswert und Rauschen des Starts (Startvorbereitung); ohne Angabe (Entwicklerseite) ein Beispiel. */
@@ -34,7 +36,7 @@
   }
 
   let {
-    aussehen, werte, seed, assistenz = false, onergebnis, testmodus, haltBei, wiederholbar = false, richter, staerken, wertung, feld = [], drache, gestuet,
+    aussehen, werte, seed, assistenz = false, onergebnis, testmodus, haltBei, wiederholbar = false, richter, richterKennung, staerken, wertung, feld = [], drache, gestuet,
   }: Props = $props();
 
   /** Beispiel für die Entwicklerseite: ein Drache mit Basiswert 70. */
@@ -43,7 +45,7 @@
   /** Richterpunkte bei einer Leistung p – genau so rechnet der Kern das Ergebnis. */
   const punkteBei = $derived((p: number) => schauErgebnis(w.korridor, w.basiswert, w.rauschen, p));
 
-  const programm = $derived(erzeugeProgramm({ aussehen, werte, seed, richter, staerken }));
+  const programm = $derived(erzeugeProgramm({ aussehen, werte, seed, richter, richterKennung, staerken }));
   const unruheText = $derived(
     programm.unruhe < 0.2 ? 'gelassen' : programm.unruhe < 0.5 ? 'etwas unruhig' : programm.unruhe < 0.8 ? 'unruhig' : 'sehr unruhig',
   );

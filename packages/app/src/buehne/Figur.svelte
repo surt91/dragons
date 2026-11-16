@@ -2,7 +2,8 @@
   Figur auf der Bühne: Drache (Pose, Maßstab oder Porträt) bzw. Ei, mit Bodenpunkt auf dem Anker.
   Ganze Drachen sind Papierfiguren (ADR 0015): Rahmen, Alphamaske und Schatten kommen aus dem Standbild in fester
   Stellung; darüber läuft die Bewegung der Pose (Atmen, Fressen …) Bild für Bild in einem Canvas, das die ganze Bewegung
-  fasst. Bei reduzierter Bewegung bleibt das Standbild.
+  fasst. Bei reduzierter Bewegung bleibt das Standbild. Solange ein Fenster über der Bühne offen ist (`ruht`), steht die
+  Bewegung im zuletzt gezeichneten Bild still und läuft danach dort weiter, wo sie stand (Haken `data-figur-bewegung`).
   In der Boxtür-Pose (gerendertes Standbild) sitzt die Türkante des Bildes auf dem Anker, beim Fressen die
   Schnauzenspitze im Trog (`BoxtuerAngabe.schnauze`); was vom Hals unter der Türkante liegt, schneidet die Bühne weg
   (die Halbtür steht davor).
@@ -33,6 +34,10 @@
     if (langsameSekunden >= 3) zuLangsam = true;
     fenster = { seit: jetzt, bilder: 0, zuletzt: jetzt };
   }
+  /** Die Bewegung ruht (Fenster offen): Die Pause zählt nicht als langsames Bild, die Messung beginnt danach neu. */
+  function messungNeu(): void {
+    fenster = { seit: 0, bilder: 0, zuletzt: 0 };
+  }
 </script>
 
 <script lang="ts">
@@ -53,10 +58,12 @@
     objekt: DrachenObjekt | EiObjekt;
     dichte: number;
     aktiv: boolean;
+    /** Ein Fenster liegt über der Bühne: keine Bilder anfordern, die Bewegung hält an. */
+    ruht: boolean;
     onlage: (id: string, lage: Lage | null) => void;
   }
 
-  let { objekt: o, dichte, aktiv, onlage }: Props = $props();
+  let { objekt: o, dichte, aktiv, ruht, onlage }: Props = $props();
 
   let bitmap = $state.raw<RaumBitmap | null>(null);
   /** Das Bild ließ sich nicht malen. */
@@ -119,21 +126,39 @@
 
   /** Bilder je Sekunde: Papierteile ruckeln nicht sichtbar, und acht Drachen bleiben leicht. */
   const TAKT = 30;
+  /**
+   * Uhr der Bewegung: die Zeit der Seite ohne die Pausen. So läuft die Bewegung nach einem Fenster dort weiter, wo sie
+   * stand, statt auf die Stellung der Uhr zu springen.
+   */
+  let pausiertMs = 0;
+  let angehaltenSeit: number | null = null;
+  const bewegungsZeit = (jetzt: number): number => (jetzt - pausiertMs) / 1000;
   $effect(() => {
-    const b = bewegung, c = leinwand;
+    const b = bewegung, c = leinwand, still = ruht;
     const ctx = c?.getContext('2d');
     if (!b || !ctx) return;
     // jeder Drache hat seinen eigenen Atem: Versatz aus der Kennung
     const versatz = stabilerWert(o.id) * 60;
+    if (still) {
+      angehaltenSeit ??= performance.now();
+      messungNeu();
+      // ein Bild, falls die Leinwand neu ist (sonst bliebe sie leer); sonst steht das zuletzt gezeichnete
+      b.zeichne(ctx, bewegungsZeit(angehaltenSeit) + versatz);
+      return;
+    }
+    if (angehaltenSeit !== null) {
+      pausiertMs += performance.now() - angehaltenSeit;
+      angehaltenSeit = null;
+    }
     let naechstes = 0, rahmen = 0;
     const bild = (jetzt: number): void => {
       rahmen = requestAnimationFrame(bild);
       bildGezeigt(jetzt);
       if (jetzt < naechstes) return;
       naechstes = jetzt + 1000 / TAKT - 2;
-      b.zeichne(ctx, jetzt / 1000 + versatz);
+      b.zeichne(ctx, bewegungsZeit(jetzt) + versatz);
     };
-    b.zeichne(ctx, performance.now() / 1000 + versatz);
+    b.zeichne(ctx, bewegungsZeit(performance.now()) + versatz);
     rahmen = requestAnimationFrame(bild);
     return () => cancelAnimationFrame(rahmen);
   });
@@ -201,6 +226,7 @@
     style:z-index={objektEbene(objektZ(o))}
     style:clip-path={ausschnitt}
     data-boxtuer={o.art === 'drache' && o.boxtuer ? (bitmap.halsBreite !== null ? 'pose' : 'platzhalter') : undefined}
+    data-figur-bewegung={bewegung ? (ruht ? 'ruht' : 'laeuft') : undefined}
   >
     <div class="spiegel" class:gespiegelt={spiegeln}>
       {#if bewegung}

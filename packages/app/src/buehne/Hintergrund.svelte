@@ -1,6 +1,11 @@
 <!--
   Hintergrund eines Raums: ein Bild oder eine Folge von Kacheln (Ausschnitte, Panorama), in Bühnenpixeln.
   Wird auch für die Prioritätsmasken verwendet (derselbe Hintergrund, über die Figuren gelegt und zugeschnitten).
+
+  Kacheln überlappen: Jede Kachel außer der letzten reicht `UEBERLAPPUNG` Bühnenpixel unter ihre rechte Nachbarin (ihr
+  Bild dafür um so viel breiter gezogen, ≈ 0,1 % – an den Grenzen steht neutrale Wand). Ohne das stießen zwei Kacheln
+  bei skalierter Bühne und gebrochenem Blick (`translateX`) mit halbdurchsichtig geglätteten Kanten aneinander, und der
+  dunkle Grund schien als senkrechte Linie durch (Trophäenzimmer, 1920 × 1080).
 -->
 <script lang="ts">
   import { bild as bildEintrag, kachelLagen } from '../raeume/bilder.ts';
@@ -12,8 +17,10 @@
   }
 
   let { bild }: Props = $props();
+  const UEBERLAPPUNG = 2;
   const lagen = $derived(
-    kachelLagen(bild).map((k) => {
+    kachelLagen(bild).map((k0, i, alle) => {
+      const k = i < alle.length - 1 ? { ...k0, breite: k0.breite + UEBERLAPPUNG } : k0;
       const e = bildEintrag(k.bild);
       const fx = k.breite / (k.ausschnitt[2] - k.ausschnitt[0]);
       const fy = k.hoehe / (k.ausschnitt[3] - k.ausschnitt[1]);
@@ -23,7 +30,7 @@
 </script>
 
 {#each lagen as k, i (i)}
-  <div class="kachel" style:left="{k.x}px" style:width="{k.breite}px" style:height="{k.hoehe}px">
+  <div class="kachel" data-kachel={i} style:left="{k.x}px" style:width="{k.breite}px" style:height="{k.hoehe}px">
     <img src={k.url} alt="" draggable="false" style:width="{k.b}px" style:height="{k.h}px" style:left="{k.links}px" style:top="{k.oben}px" style:filter={k.filter} />
   </div>
 {/each}

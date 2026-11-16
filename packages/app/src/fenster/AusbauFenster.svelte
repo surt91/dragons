@@ -35,7 +35,7 @@
       {#if gibtBild(bildJetzt)}<img src={bildUrl(bildJetzt)} alt="" />{/if}
       <h3>Jetzt: {info.stufenName}</h3>
       <p>{info.beschreibung}</p>
-      {#if info.einheit}<p class="klein">{info.belegt} von {info.kapazitaet} {info.einheit} belegt</p>{/if}
+      {#if info.einheit && info.stufe > 0}<p class="klein">{info.belegt} von {info.kapazitaet} {info.einheit} belegt</p>{/if}
     </div>
     {#if info.naechsteStufe}
       <div class="ausbau-pfeil" aria-hidden="true"><Piktogramm name="pfeilRechts" groesse="2rem" /></div>

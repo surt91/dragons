@@ -4,7 +4,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import {
-  AELTESTE_LADBARE_VERSION, ANLAGEN, DISZIPLINEN, GEBAEUDE, SPIELSTAND_VERSION, lehrauftraege, trainingsplatz, type Spielstand, deserialisiere, haltInfo, pokale, pruefeWeiter, serialisiere, weiter,
+  AELTESTE_LADBARE_VERSION, ANLAGEN, RIVALEN_MIT_GESICHT, rivalenBilanz, rivalenUebersicht, DISZIPLINEN, GEBAEUDE, SPIELSTAND_VERSION, lehrauftraege, trainingsplatz, type Spielstand, deserialisiere, haltInfo, pokale, pruefeWeiter, serialisiere, weiter,
 } from '../../src/index.ts';
 
 // Der Kern kennt keine Node-Typen; die zwei Dateifunktionen reichen hier.
@@ -117,5 +117,18 @@ describe('Eingefrorene Spielstände', () => {
     const archiviert = s.wettbewerb.ergebnisse.filter((e) => alt(e.woche));
     expect(archiviert.length).toBeGreaterThan(0);
     for (const e of archiviert) expect(e.rangliste.every((x, i) => i < 3 || x.eigen)).toBe(true);
+  });
+
+  it('Ranglisten mit den Wyvern von Zwinger Kaltfurt (vor ADR 0029) laden; Bilanz und Rivalen-Übersicht rechnen weiter', () => {
+    for (const version of [5, 6]) {
+      const s = deserialisiere(lies(version));
+      const alt = s.wettbewerb.ergebnisse.flatMap((e) => e.rangliste).filter((x) => x.gestuet === 'Zwinger Kaltfurt');
+      expect(alt.some((x) => x.art === 'wyvern')).toBe(true);
+      for (const id of RIVALEN_MIT_GESICHT) {
+        const b = rivalenBilanz(s, id);
+        expect(b.liste).toHaveLength(b.begegnungen);
+      }
+      expect(rivalenUebersicht(s).find((k) => k.id === 'kaltfurt')!.aktuell.schild.art).toBe('himmelsdrache');
+    }
   });
 });

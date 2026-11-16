@@ -327,13 +327,15 @@ export interface NpcFeldDef extends Readonly<Record<Disziplin, NpcStaerke>> {
   /** Anteile der Bindungsstufen – Bindungsboni gibt es auch bei NPCs, aber nur gelegentlich. */
   readonly bindung: Readonly<Partial<Record<Bindungsstufe, number>>>;
   /**
-   * Arten je Rennklasse (Gewichte): Dorfrennen sind gemischt, höhere Ligen locken Rennspezialisten an. Im Bodenrennen
-   * laufen Lindwürmer; in ein Flugrennen schickt sie kein Rivale.
+   * Arten je Rennklasse (Gewichte): Dorfrennen sind gemischt, höhere Ligen locken Rennspezialisten an, darunter
+   * Himmelsdrachen (seltene Art der höheren Ligen, ADR 0029; im Dorf nur, wenn Zwinger Kaltfurt seine Lieblingsart
+   * schickt). Im Bodenrennen laufen Lindwürmer; in ein Flugrennen schickt sie kein Rivale.
    */
   readonly rennArten: Readonly<Record<Rennklasse, Readonly<Record<SpielArt, number>>>>;
   /**
    * Arten im Zielschießen (Gewichte), dazu die Lieblingsart der Rivalen (`RIVALE_SCHWERPUNKT`): Höhere Ligen locken
-   * Glut- und Funkendrachen an. Lindwürmer schickt kein Rivale (seltene Art), ein eigener Lindwurm startet trotzdem.
+   * Glut- und Funkendrachen an. Lindwürmer schickt kein Rivale (seltene Art), ein eigener Lindwurm startet trotzdem;
+   * Himmelsdrachen nur Zwinger Kaltfurt als Lieblingsart.
    */
   readonly zielArten: Readonly<Record<SpielArt, number>>;
 }
@@ -365,7 +367,7 @@ export const NPC_FELD: Readonly<Record<Liga, NpcFeldDef>> = {
     erfahrung: [30, 80],
     skill: [2, 7],
     bindung: { vertraut: 0.45, verbunden: 0.4, seelenband: 0.15 },
-    rennArten: { flug: { glutdrache: 0.5, wyvern: 3, funkendrache: 1, lindwurm: 0, himmelsdrache: 0 }, boden: { glutdrache: 0, wyvern: 0, funkendrache: 0, lindwurm: 1, himmelsdrache: 0 } },
+    rennArten: { flug: { glutdrache: 0.5, wyvern: 3, funkendrache: 1, lindwurm: 0, himmelsdrache: 1 }, boden: { glutdrache: 0, wyvern: 0, funkendrache: 0, lindwurm: 1, himmelsdrache: 0 } },
     zielArten: { glutdrache: 2, wyvern: 0.5, funkendrache: 2, lindwurm: 0, himmelsdrache: 0 },
   },
   koeniglich: {
@@ -375,7 +377,7 @@ export const NPC_FELD: Readonly<Record<Liga, NpcFeldDef>> = {
     erfahrung: [50, 100],
     skill: [4, 9],
     bindung: { vertraut: 0.3, verbunden: 0.45, seelenband: 0.25 },
-    rennArten: { flug: { glutdrache: 0.3, wyvern: 4, funkendrache: 1, lindwurm: 0, himmelsdrache: 0 }, boden: { glutdrache: 0, wyvern: 0, funkendrache: 0, lindwurm: 1, himmelsdrache: 0 } },
+    rennArten: { flug: { glutdrache: 0.3, wyvern: 4, funkendrache: 1, lindwurm: 0, himmelsdrache: 1.5 }, boden: { glutdrache: 0, wyvern: 0, funkendrache: 0, lindwurm: 1, himmelsdrache: 0 } },
     zielArten: { glutdrache: 3, wyvern: 0.3, funkendrache: 3, lindwurm: 0, himmelsdrache: 0 },
   },
 };
@@ -556,7 +558,7 @@ export interface RivalenGestuetDef extends RivaleDef {
 export const RIVALEN: readonly RivalenGestuetDef[] = [
   { id: 'ammerland', name: 'Haus Ammerland', schwerpunkt: 'funkendrache', staerke: 0.02 },
   { id: 'nebelmoor', name: 'Gestüt Nebelmoor', schwerpunkt: 'wyvern', staerke: 0 },
-  { id: 'kaltfurt', name: 'Zwinger Kaltfurt', schwerpunkt: 'wyvern', staerke: 0.01 },
+  { id: 'kaltfurt', name: 'Zwinger Kaltfurt', schwerpunkt: 'himmelsdrache', staerke: 0.01 },
   { id: 'rabenstein', name: 'Hof Rabenstein', schwerpunkt: 'glutdrache', staerke: -0.01 },
   { id: 'silberquell', name: 'Gestüt Silberquell', schwerpunkt: 'funkendrache', staerke: 0.01 },
   { id: 'dornenhag', name: 'Zucht Dornenhag', schwerpunkt: 'glutdrache', staerke: 0 },

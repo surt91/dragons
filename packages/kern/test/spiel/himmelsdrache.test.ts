@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  ARTKLASSEN, GAST_GESTUETE, NPC_ARTWERTE, RENNKLASSE_REIHENFOLGE, SELTENE_ARTEN, SPIEL_ART, SPIEL_ARTEN, type Spielstand, VERBREITETE_ARTEN,
+  ARTKLASSEN, GAST_GESTUETE, NPC_ARTWERTE, NPC_FELD, RIVALEN, aushaengeschild, aushaengeschilderImFeld, RENNKLASSE_REIHENFOLGE, SELTENE_ARTEN, SPIEL_ART, SPIEL_ARTEN, type Spielstand, VERBREITETE_ARTEN,
   ausdruecken, bereiteStartVor, deckkatalog, deckruedenDerSaison, erzeugeZufall, festtageImJahr, gegnerfeld, gelegeSpanne, genotyp,
   hauptart, istFlugfaehig, kreuzbarkeit, neuesSpiel, pruefeStart, pruefeTechnik, pruefeVerpaarung, rassestandard, rennwert, standardtreue,
   standardvergleich, veranstaltungFuer, werteStartAus, zielwert,
@@ -186,5 +186,55 @@ describe('Himmelsdrache: Zucht (ADR 0029)', () => {
     });
     const d = ideal.stand.drachen[ideal.id]!;
     expect(standardtreue(ausdruecken(d.genom, { musterSeed: d.musterSeed }).aussehen, 'himmelsdrache')).toBeGreaterThanOrEqual(92);
+  });
+});
+
+describe('Himmelsdrachen im Feld: Zwinger Kaltfurt und die höheren Ligen (ADR 0029)', () => {
+  it('Ricarda Kaltfurt züchtet Himmelsdrachen; ihr Aushängeschild ist einer und fliegt im Flugrennen', () => {
+    expect(RIVALEN.find((r) => r.id === 'kaltfurt')!.schwerpunkt).toBe('himmelsdrache');
+    expect(RIVALEN.filter((r) => r.schwerpunkt === 'himmelsdrache').map((r) => r.id)).toEqual(['kaltfurt']);
+    let begegnet = 0;
+    for (let seed = 1; seed <= 6; seed++) {
+      for (let jahr = 1; jahr <= 6; jahr++) {
+        const a = aushaengeschild(seed, 'kaltfurt', jahr)!;
+        expect(a.schild).toMatchObject({ art: 'himmelsdrache', disziplin: 'rennen' });
+        expect(istFlugfaehig(a.schild.drache)).toBe(true);
+      }
+      for (const f of festtageImJahr(2)) {
+        for (const v of f.veranstaltungen.filter((x) => x.disziplin === 'rennen')) {
+          const im = aushaengeschilderImFeld(seed, v).filter((x) => x.rivale === 'kaltfurt');
+          if (im.length) expect(v.rennklasse).toBe('flug');
+          begegnet += im.length;
+        }
+      }
+    }
+    expect(begegnet).toBeGreaterThan(0);
+  });
+
+  it('Flugrennen: Himmelsdrachen der Rivalen in Regional- und Königlicher Liga, im Dorf nur von Kaltfurt; kein Gast im Flugrennen', () => {
+    expect(NPC_FELD.dorf.rennArten.flug.himmelsdrache).toBe(0);
+    expect(NPC_FELD.regional.rennArten.flug.himmelsdrache).toBeGreaterThan(0);
+    expect(NPC_FELD.koeniglich.rennArten.flug.himmelsdrache).toBeGreaterThanOrEqual(NPC_FELD.regional.rennArten.flug.himmelsdrache);
+    for (const liga of ['dorf', 'regional', 'koeniglich'] as const) expect(NPC_FELD[liga].rennArten.boden.himmelsdrache).toBe(0);
+    const anteil: Record<string, { hd: number; alle: number; fremd: number }> = {};
+    for (let seed = 1; seed <= 6; seed++) {
+      for (const f of festtageImJahr(1)) {
+        for (const v of f.veranstaltungen.filter((x) => x.disziplin === 'rennen' && x.rennklasse === 'flug')) {
+          const a = (anteil[v.liga] ??= { hd: 0, alle: 0, fremd: 0 });
+          for (const g of gegnerfeld(seed, v, OHNE_GRAD)) {
+            expect(g.gast).toBe(false);
+            a.alle++;
+            if (g.art === 'himmelsdrache') {
+              a.hd++;
+              if (g.gestuet !== 'Zwinger Kaltfurt') a.fremd++;
+            }
+          }
+        }
+      }
+    }
+    expect(anteil.dorf!.fremd).toBe(0);
+    expect(anteil.dorf!.hd / anteil.dorf!.alle).toBeLessThan(0.1);
+    expect(anteil.regional!.fremd).toBeGreaterThan(0);
+    expect(anteil.koeniglich!.hd / anteil.koeniglich!.alle).toBeGreaterThan(anteil.dorf!.hd / anteil.dorf!.alle);
   });
 });

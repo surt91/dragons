@@ -427,4 +427,18 @@ describe('Techniken, Kampfring und Übungskampf', () => {
     expect(z.gaenge).toHaveLength(2);
     expect(z.gaenge[0]!.ansage.sicher).toBe(true);
   });
+
+  it('fehltKraft sagt vor der Wahl, ob ein Kommando nur halb wirkt – wie die Auflösung', () => {
+    const a = probeKampfaufgabe({ seed: 8, ringregel: 'draengen', eigen: NPC_ARTWERTE.wyvern, gegnerart: 'glutdrache' });
+    let zuege: { kommando: Kommando }[] = [];
+    for (let i = 0; i < KAMPF.gaenge; i++) {
+      const z = kampfVerlauf(a, zuege);
+      if (z.vorbei) break;
+      const vorher = z.eigen;
+      zuege = [...zuege, { kommando: 'vorstoss' }];
+      const g = kampfVerlauf(a, zuege).gaenge.at(-1)!;
+      expect(g.matt.eigen).toBe(kampf.fehltKraft(a.eigen, vorher, 'vorstoss'));
+    }
+    expect(zuege.length).toBeGreaterThan(2);
+  });
 });

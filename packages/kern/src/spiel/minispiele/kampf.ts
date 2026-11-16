@@ -160,11 +160,19 @@ export function koeder(absicht: Kommando): Kommando[] {
 
 // ---------------------------------------------------------------- Ein Gang
 
+/**
+ * Fehlt die Kraft für das Kommando? Dann wirkt es nur mit `KAMPF.matt` (für die App, die es vor der Wahl zeigt, und für
+ * die Auflösung).
+ */
+export function fehltKraft(k: Kaempfer, seite: Seite, kommando: Kommando): boolean {
+  return seite.kraft + 1e-9 < k.kosten[kommando];
+}
+
 /** Wirksamer Wert eines Kommandos: Wucht, Ringregel, Kraft und Mut im Rückstand (ohne Vorteil). */
 function wirksam(a: Kampfaufgabe, k: Kaempfer, kommando: Kommando, seite: Seite, andere: Seite): { readonly wert: number; readonly matt: boolean } {
   const regel = RINGREGELN[a.ringregel];
   const ring = regel.kommando === kommando ? regel.faktor : 1;
-  const matt = seite.kraft + 1e-9 < k.kosten[kommando];
+  const matt = fehltKraft(k, seite, kommando);
   const rueckstand = Math.max(0, andere.baender - seite.baender);
   const gehorsam = 1 - KAMPF.gehorsam * rueckstand * (1 - Math.min(100, Math.max(0, k.werte.mut)) / 100);
   return { wert: Math.max(0.1, k.werte[kommando] * ring * (matt ? KAMPF.matt : 1) * gehorsam), matt };

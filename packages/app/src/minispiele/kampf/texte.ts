@@ -4,7 +4,7 @@
  * aus `ZEICHEN` und `FEINE_ZEICHEN`; hier steht nur, wie sie zu Sätzen werden.
  */
 import {
-  AUFLOESUNG, type Ansage, FEINE_ZEICHEN, type FeinesZeichen, type Gang, KAMPF, KOMMANDO, KOMMANDOS, type Kommando, ZEICHEN, type Zeichen, kampf,
+  AUFLOESUNG, type Ansage, type Kampfergebnis, kampfwertung, FEINE_ZEICHEN, type FeinesZeichen, type Gang, KAMPF, KOMMANDO, KOMMANDOS, type Kommando, ZEICHEN, type Zeichen, kampf,
 } from '@drachen/kern';
 
 /** Die drei Bänder an der Figur. */
@@ -121,4 +121,20 @@ export const kommandoDesZeichens = kampf.kommandoVon;
 /** „wirkt nur halb“: Anteil der Wucht, wenn die Kraft fehlt (`KAMPF.matt`). */
 export function mattText(): string {
   return KAMPF.matt === 0.5 ? 'wirkt nur halb' : `wirkt nur zu ${Math.round(KAMPF.matt * 100)} %`;
+}
+
+/** Wer einen Kampf gewonnen hat, aus Sicht des eigenen Drachen. */
+export type Sieger = Kampfergebnis['sieger'];
+
+/** Ausgang eines Kampfs in einem Wort und als Satz zum Verbeugen am Ende. */
+export const KAMPFAUSGANG = {
+  eigen: { wort: 'Sieg', ende: 'Gewonnen! Beide verbeugen sich.' },
+  gegner: { wort: 'Niederlage', ende: 'Verloren. Beide verbeugen sich.' },
+  keiner: { wort: 'Unentschieden', ende: 'Unentschieden. Beide verbeugen sich.' },
+} as const satisfies Readonly<Record<Sieger, { readonly wort: string; readonly ende: string }>>;
+
+/** Wer gewonnen hat, aus den beiden gespeicherten Wertungen (`kampfwertung` des Kerns). */
+export function siegerAus(eigen: number, gegner: number): Sieger {
+  if (kampfwertung(eigen).sieg) return 'eigen';
+  return kampfwertung(gegner).sieg ? 'gegner' : 'keiner';
 }

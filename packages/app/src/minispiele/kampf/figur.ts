@@ -8,7 +8,7 @@
  * `kampfPaar` sagt: Der Odem des kürzeren reicht hinüber, jeder Vorstoß bis an den Gegner.
  */
 import type { Aussehen, FeinesZeichen, Kommando, Zeichen } from '@drachen/kern';
-import { BAND_FALL, type BandSeite, type KampfBewegung, kampfPaar, kampfStellung, mische } from '@drachen/darstellung';
+import { BAND_FALL, type BandSeite, KAMPF_ZEICHEN, type KampfBewegung, kampfPaar, kampfStellung, mische } from '@drachen/darstellung';
 import { type SpielFigur, drachenSpielFigur } from '../../lib/drachenbilder.ts';
 import { BAND_REIHENFOLGE, type Band } from './texte.ts';
 
@@ -107,7 +107,7 @@ function alsKampffigur(sf: SpielFigur, m: number, weite: number): Kampffigur {
 function ladeFigur(aussehen: Aussehen): Promise<SpielFigur> {
   // Der Rahmen umfasst Grundstellung und Ansagen; Vorstoß und Odem dürfen über ihn hinaus (gezeichnet wird ohne Zuschnitt).
   return drachenSpielFigur(aussehen, {
-    bewegungen: ['kampfstand', 'ducken', 'zurueckweichen', 'schweifHeben', 'luftholen'],
+    bewegungen: ['kampfstand', ...KAMPF_ZEICHEN],
     stand: { bewegung: 'kampfstand', t: 0 }, passend: KAMPFFIGUR_GROESSE, dichte: 2,
   });
 }

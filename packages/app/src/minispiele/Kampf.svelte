@@ -23,6 +23,7 @@
   import Spickzettel from './kampf/Spickzettel.svelte';
   import { type Kampfpaar, ladeKampfpaar } from './kampf/figur.ts';
   import type { KampfGegner } from './kampf/gegner.ts';
+  import { KAMPFAUSGANG, siegerAus } from './kampf/texte.ts';
   import type { RichterBild } from './kampf/zeichnen.ts';
 
   interface Props extends MinispielProps {
@@ -75,9 +76,8 @@
 
   function ausgang(e: MinispielErgebnis): string {
     const eigen = e.teilwerte['baenderEigen'] ?? 0, fremd = e.teilwerte['baenderGegner'] ?? 0;
-    const sieg = e.ergebnis !== null && kampfwertung(e.ergebnis).sieg;
-    const niederlage = kampfwertung(e.teilwerte['gegner'] ?? 0).sieg;
-    return `${sieg ? 'Sieg' : niederlage ? 'Niederlage' : 'Unentschieden'} gegen ${gegner.name} · Bänder ${eigen} : ${fremd}`;
+    const wer = siegerAus(e.ergebnis ?? 0, e.teilwerte['gegner'] ?? 0);
+    return `${KAMPFAUSGANG[wer].wort} gegen ${gegner.name} · Bänder ${eigen} : ${fremd}`;
   }
 </script>
 

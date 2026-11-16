@@ -27,7 +27,7 @@
   } from './ablauf.ts';
   import type { Abriss, Bewegungswunsch, Kampfpaar } from './figur.ts';
   import type { KampfGegner } from './gegner.ts';
-  import { ansageText, ausgangText, fallendesBand, finteText, haengendeBaender, mattText, werteText } from './texte.ts';
+  import { KAMPFAUSGANG, type Sieger, ansageText, ausgangText, fallendesBand, finteText, haengendeBaender, mattText, werteText } from './texte.ts';
   import { KAMPF_BREITE, KAMPF_HOEHE, type KampfSeite, OHNE_FIGUR_ABSTAND, type RichterBild, zeichneKampf } from './zeichnen.ts';
 
   interface Props {
@@ -80,7 +80,7 @@
         if (g) ansage = `${ausgangText(g, gegner.name, { eigen: a.vorher.eigen.baender, gegner: a.vorher.gegner.baender })} ${finteText(g, gegner.name) ?? ''}`;
         break;
       case 'ende':
-        ansage = a.zustand.ergebnis?.sieger === 'eigen' ? 'Gewonnen! Beide verbeugen sich.' : a.zustand.ergebnis?.sieger === 'gegner' ? 'Verloren. Beide verbeugen sich.' : 'Unentschieden. Beide verbeugen sich.';
+        ansage = KAMPFAUSGANG[a.zustand.ergebnis?.sieger ?? 'keiner'].ende;
         break;
       case 'wahl':
       case 'ausfuehrung':
@@ -93,8 +93,11 @@
   function setze(neu: Ablauf): void {
     if (neu === ab) return;
     const wechsel = neu.phase !== ab.phase || neu.blick !== ab.blick;
+    // Übersprungen bis zur Wahl: Die Ansage des neuen Gangs wird trotzdem vorgelesen
+    const uebersprungen = neu.phase === 'wahl' && ab.phase !== 'ansage' && ab.phase !== 'wahl';
     ab = neu;
-    if (wechsel) ansagen(neu);
+    if (uebersprungen) ansagen({ ...neu, phase: 'ansage' });
+    else if (wechsel) ansagen(neu);
   }
 
   // Die erste Ansage gleich vorlesen (spätere bei jedem Wechsel der Phase)
@@ -193,10 +196,10 @@
         }
         break;
       case 'ende': {
-        const sieger = a.zustand.ergebnis?.sieger;
-        eigen = sieger === 'eigen' ? { art: 'jubel' } : { art: 'verbeugen' };
-        gegnerW = sieger === 'gegner' ? { art: 'jubel' } : { art: 'verbeugen' };
-        punkt = { fuer: sieger === 'eigen' ? 'eigen' : sieger === 'gegner' ? 'gegner' : 'keiner', t: seit };
+        const sieger = a.zustand.ergebnis?.sieger ?? 'keiner';
+        eigen = ENDE[sieger].eigen;
+        gegnerW = ENDE[sieger].gegner;
+        punkt = { fuer: sieger, t: seit };
         break;
       }
       default:
@@ -243,6 +246,13 @@
     else return;
     e.preventDefault();
   }
+
+  /** Am Ende jubelt der Sieger, der andere verbeugt sich (bei Gleichstand beide). */
+  const ENDE = {
+    eigen: { eigen: { art: 'jubel' }, gegner: { art: 'verbeugen' } },
+    gegner: { eigen: { art: 'verbeugen' }, gegner: { art: 'jubel' } },
+    keiner: { eigen: { art: 'verbeugen' }, gegner: { art: 'verbeugen' } },
+  } as const satisfies Readonly<Record<Sieger, Readonly<Record<KampfSeite, Bewegungswunsch>>>>;
 
   /** Kraft in ganzen Punkten (die Kosten sind ganz; was fehlt, zählt nicht). */
   const kraftPunkte = (x: number): number => Math.floor(x + 1e-9);

@@ -9,9 +9,10 @@
 <script lang="ts">
   import {
     type GegnerAnzeige, type StartErgebnis, ergebnisWorte, festtag, gespeichertesErgebnisText, kalender, kampfAushang, kampfwertung, meistertitel,
-    ranglistenZeilen, startzahlenSichtbar, veranstaltung,
+    ranglistenZeilen, Spielfehler, startzahlenSichtbar, veranstaltung,
   } from '@drachen/kern';
   import AushaengeschildMarke from '../lib/komponenten/AushaengeschildMarke.svelte';
+  import { KAMPFAUSGANG, siegerAus } from '../minispiele/kampf/texte.ts';
   import Fenster from './Fenster.svelte';
   import Info from '../lib/komponenten/Info.svelte';
   import Piktogramm from '../lib/komponenten/Piktogramm.svelte';
@@ -50,7 +51,9 @@
     if (!e.zweikampf) return null;
     try {
       return kampfAushang(s, veranstaltung(e.veranstaltungId))?.gegner ?? null;
-    } catch {
+    } catch (fehler) {
+      // Eine Veranstaltung, die es nicht mehr gibt, ist ein Spielfehler; alles andere gehört in die Konsole
+      if (!(fehler instanceof Spielfehler)) console.error(fehler);
       return null;
     }
   }
@@ -83,7 +86,7 @@
               {@const ich = kampfwertung(e.ergebnis)}
               {@const er = kampfwertung(e.zweikampf.gegnerErgebnis)}
               <p class="zweikampf" data-zweikampf={e.startId}>
-                <strong>{ich.sieg ? 'Sieg' : er.sieg ? 'Niederlage' : 'Unentschieden'}</strong> gegen
+                <strong>{KAMPFAUSGANG[siegerAus(e.ergebnis, e.zweikampf.gegnerErgebnis)].wort}</strong> gegen
                 {#if g?.aushaengeschild}<AushaengeschildMarke rivale={g.aushaengeschild.rivale} imJahr={g.aushaengeschild.imJahr} kopf={24} />{:else}<strong>{g?.name ?? 'den Losgegner'}</strong>{/if}
                 {#if e.zweikampf.baender}<span>· Bänder {e.zweikampf.baender.eigen} : {e.zweikampf.baender.gegner}</span>{/if}
                 <span>· {ich.punkte} zu {er.punkte} Punkten<Info von="kampfwertung" /></span>

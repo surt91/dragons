@@ -13,15 +13,14 @@
   - ~~Ruf und Preisgeld der Jahreswertung~~ → Startwerte im Code (`JAHRESWERTUNG.ehrung` in `packages/kern/src/spiel/daten/wettbewerb.ts`)
   - ~~wie die acht Rivalen-Gestüte zu den 4–6 Rivalen mit Gesichtern stehen~~ → entschieden vom Auftraggeber (2026-11-17): fünf der acht bekommen einen Züchter, die übrigen drei bleiben Feldfüller ([ADR 0027](entscheidungen/0027-rivalen-mit-gesichtern.md)); welche fünf und ihre Namen sind vorläufig
 
-- **Schwierigkeit im laufenden Spiel:** Verstellen die drei Voreinstellungen (Schwer, Normal, Sandbox) auch Startgold, Preise und Gegnerniveau, oder nur die Gründungspunkte? Vorlage mit Messungen und Empfehlung in [ADR 0031](entscheidungen/0031-spielstart-gruendung-werkstatt-markt.md#vorlage-verstellen-die-voreinstellungen-auch-das-laufende-spiel-entscheidung-des-auftraggebers); bis zur Antwort nur die Gründungspunkte.
-
 ## Bildgenerierung
 
 - Das OpenAI-Guthaben ist aufgebraucht und wird vorerst nicht aufgeladen (Stand 2026-11-06). Neue Teile werden stattdessen lokal mit ComfyUI und Qwen-Image 2.1 erzeugt ([ADR 0005](entscheidungen/0005-grafik-bemalte-teile.md)).
 
 ## Kürzlich entschieden
 
-- Gründerwerkstatt in 1.0, Ideal-Allele erlaubt, wenn die Punkte reichen, drei Voreinstellungen Schwer, Normal, Sandbox → [ADR 0031](entscheidungen/0031-spielstart-gruendung-werkstatt-markt.md), Nachtrag in [ADR 0011](entscheidungen/0011-zucht-mit-ertrag.md) (2026-11-17; Punktwerte vorläufig)
+- ~~Schwierigkeit im laufenden Spiel~~ → vom Auftraggeber am 2026-11-17 entschieden („6. Vorschlag ist gut. 7. klingt auch gut.“): Schwer verstellt auch das Spiel (Startgold × 0,75, Preise × 1,1, Gegnerniveau × 1,05), Normal und Sandbox bleiben bei den Grundwerten; Gründungspunkte Schwer 0, Normal 25, Sandbox ohne Grenze → [ADR 0031](entscheidungen/0031-spielstart-gruendung-werkstatt-markt.md)
+- Gründerwerkstatt in 1.0, Ideal-Allele erlaubt, wenn die Punkte reichen, drei Voreinstellungen Schwer, Normal, Sandbox → [ADR 0031](entscheidungen/0031-spielstart-gruendung-werkstatt-markt.md), Nachtrag in [ADR 0011](entscheidungen/0011-zucht-mit-ertrag.md) (2026-11-17; Punktwerte am selben Tag bestätigt)
 - Anschauliche Wertung: Rennzeit und Schießpunkte direkt aus dem Minispiel, Richterpunkte in der Schau → [ADR 0021](entscheidungen/0021-anschauliche-wertung.md) (2026-11-15; ersetzt ADR 0002 für Rennen und Zielschießen)
 - Vorladen in zwei Stufen mit Ladebildschirm → [ADR 0020](entscheidungen/0020-vorladen-in-zwei-stufen.md) (2026-11-15)
 - Kiefergelenk der Drachenköpfe → [ADR 0019](entscheidungen/0019-kiefergelenk.md) (2026-11-15)

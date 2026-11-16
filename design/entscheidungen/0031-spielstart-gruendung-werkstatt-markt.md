@@ -1,18 +1,18 @@
 # 0031 – Spielstart: Gründungsurkunde, Gründerwerkstatt mit Punktesystem, Gründungsmarkt, drei Voreinstellungen
 
-- Status: vorgeschlagen (Richtung vom Auftraggeber entschieden: Werkstatt in 1.0, Ideal-Allele erlaubt, wenn die Punkte reichen, drei Voreinstellungen Schwer, Normal, Sandbox – Zahlen, Namen und Texte vorläufig, abzunehmen; offen: ob die Voreinstellungen auch das laufende Spiel verstellen)
+- Status: vorgeschlagen (Richtung vom Auftraggeber entschieden: Werkstatt in 1.0, Ideal-Allele erlaubt, wenn die Punkte reichen, drei Voreinstellungen Schwer, Normal, Sandbox; Punktwerte und Schwierigkeit im laufenden Spiel vom Auftraggeber am 2026-11-17 entschieden: „6. Vorschlag ist gut. 7. klingt auch gut.“ – Namen und Texte vorläufig, abzunehmen)
 - Datum: 2026-11-17
 - Ergänzt: [ADR 0011](0011-zucht-mit-ertrag.md) (Nachtrag: „nie alle Ideal-Allele“ gilt für erzeugte Gründer, nicht für die Werkstatt), [ADR 0012](0012-jedes-ei-erzaehlt.md) (klassischer Start bleibt das Lehrpaar), [ADR 0017](0017-lindwurm-als-vierte-art.md) und [ADR 0029](0029-himmelsdrache-als-fuenfte-art.md) (seltene Arten bei der Gründung nur in der Sandbox), [ADR 0023](0023-trophaeenzimmer-im-kern.md) (neues Wandstück)
 - Betrifft: [Spielstart](../systeme/spielstart.md), Kern-README „Stellwerte“ und „Gründung“, [Balancing](../balancing.md)
 
 ## Kontext
 
-Der Entwurf [Spielstart](../systeme/spielstart.md) sieht eine Gründungsurkunde, Schwierigkeitsgrade und drei Startvarianten vor: klassisch, Startdrachen wählen (Gründungsmarkt), selbst erschaffen (Gründerwerkstatt mit Punktesystem). Der Auftraggeber hat am 2026-11-17 entschieden: „ich möchte die Gründerwerkstatt in 1.0. Idealallele dürfen eingebaut werden, wenn die Punkte dafür ausreichen. Es soll 3 Presets geben für Start-Punktewerte: Schwer, normal und Sandbox (wo alles erlaubt ist)“. Offen ist, ob diese drei Voreinstellungen zugleich die Schwierigkeitsgrade des laufenden Spiels sind (Startgold, Preise, Gegner). Die Stellwerte dafür laufen seit dem Umbau F13 über eine Stelle (`stellwerte.ts`).
+Der Entwurf [Spielstart](../systeme/spielstart.md) sieht eine Gründungsurkunde, Schwierigkeitsgrade und drei Startvarianten vor: klassisch, Startdrachen wählen (Gründungsmarkt), selbst erschaffen (Gründerwerkstatt mit Punktesystem). Der Auftraggeber hat am 2026-11-17 entschieden: „ich möchte die Gründerwerkstatt in 1.0. Idealallele dürfen eingebaut werden, wenn die Punkte dafür ausreichen. Es soll 3 Presets geben für Start-Punktewerte: Schwer, normal und Sandbox (wo alles erlaubt ist)“. Offen war, ob diese drei Voreinstellungen zugleich die Schwierigkeitsgrade des laufenden Spiels sind (Startgold, Preise, Gegner); entschieden am 2026-11-17 (Vorlage unten). Die Stellwerte dafür laufen seit dem Umbau F13 über eine Stelle (`stellwerte.ts`).
 
 ## Entscheidung
 
 1. **Eine Aufzählung.** `Schwierigkeit` hat drei Werte: `schwer`, `ausgewogen` (Name „Normal“) und `sandbox`. `ausgewogen` bleibt als Kennung, weil der Grad schon vorher so hieß; „Ausgewogen“ des Entwurfs und „Normal“ des Auftraggebers sind derselbe Grad. Je Grad gibt es
-   - eine Zeile in `SCHWIERIGKEITEN` (Startgold, Preise, Gegnerniveau, Führungsdeckel): **vorläufig überall 1**, die Grade verstellen das laufende Spiel also nicht. Die Antwort des Auftraggebers ist je Grad diese eine Zeile (Vorlage unten).
+   - eine Zeile in `SCHWIERIGKEITEN` (Startgold, Preise, Gegnerniveau, Führungsdeckel): **Schwer 0,75 / 1,1 / 1,05 / 1**, Normal und Sandbox 1 / 1 / 1 / 1 (vom Auftraggeber am 2026-11-17 entschieden, Variante 2 der Vorlage unten).
    - eine Zeile in `GRUENDUNG_JE_GRAD`: Gründungspunkte und ob Seltenes erlaubt ist.
 2. **Gründungsurkunde.** Name des Gestüts (zugleich Zwingername), Name des Züchters (freiwillig), Kürzel der Kennzeichen (zwei Buchstaben, Vorschlag aus dem Namen), Wappen aus Feld- und Figurenfarbe und einem von sechs Symbolen, Voreinstellung, Startweg. Das Wappen zeichnet das Programm (kein gemaltes Bild); es steht auf der Urkunde, im Kopf amtlicher Briefe und im Menü. Die Urkunde hängt als Wandstück im Trophäenzimmer (vorhandenes Modell, ein Eintrag in `WANDSTUECKE`). Nicht gebaut: Weltsamen als Feld (der Samen kommt zufällig bzw. aus `?seed=`), Optionen (Assistenzmodus steht im Menü), Banner, Siegel und Rosetten mit dem Wappen in den Räumen (brauchten Bilder).
 3. **Startwege.** Ohne Angabe ist der Start **klassisch und Zug für Zug wie vorher** (Langzeit-Probe byte-gleich, Durchspieltest unverändert). Werkstatt und Markt bauen die Gründer aus Entwürfen; ein erstes Ei liegt im Nest, wenn ein Paar derselben Art dabei ist.
@@ -26,7 +26,7 @@ Der Entwurf [Spielstart](../systeme/spielstart.md) sieht eine Gründungsurkunde,
 6. **Arten.** In Schwer und Normal nur die verbreiteten Arten (es gilt die Rufschwelle der seltenen, ADR 0017/0029; der Gründungsmarkt ist ein Händler zu Beginn), in der Sandbox alle fünf.
 7. **Spielstand:** nur optionale Felder mit festgelegter Bedeutung (Kern-Regel 5), kein Versionssprung: `gestuet.zuechter` (fehlt: keiner), `gestuet.wappen` (fehlt: rot mit goldenem Ei), `gruendung.weg` (fehlt: klassisch), `schwierigkeit` (fehlt: Normal).
 
-## Punktwerte der Voreinstellungen (vorläufig, abzunehmen)
+## Punktwerte der Voreinstellungen (vom Auftraggeber am 2026-11-17 entschieden)
 
 | Voreinstellung | Gründungspunkte | Arten | Ur-Allele |
 |---|---|---|---|
@@ -40,7 +40,7 @@ Der Entwurf [Spielstart](../systeme/spielstart.md) sieht eine Gründungsurkunde,
 - Normal (25, mit Rückgabe bis 45): drei Ideal-Kopien (etwa Bernstein in beiden und Streifen einmal) **oder** elf Leistungsstufen (je +7 bzw. +3 im Attribut) – aber kein reinerbiges Lehrmerkmal und keine Spitzenstufe in mehreren Anlagen.
 - Ein Paar mit allen sieben Ideal-Allelen reinerbig kostet 372–384 Punkte (Funkendrache 384), dazu alle Leistungsanlagen auf dem Höchsten zusammen 1344 – nur in der Sandbox.
 
-**Messung** (Langzeit-Probe, bindungsorientiert, p ≈ 0,55, 12 Seeds, 5 Jahre; typische Paare aus `werkzeuge/gruenderpaare.ts`):
+**Messung** (Langzeit-Probe, bindungsorientiert, p ≈ 0,55, 12 Seeds, 5 Jahre; typische Paare aus `werkzeuge/gruenderpaare.ts`; gemessen, als alle Grade noch die Grundwerte spielten – zu Schwer mit den Faktoren siehe unten):
 
 | Start | Dorf-Siegquote Jahre 1–2 | erstes Regional-Podest (Jahr, Median [Spanne], Läufe) | Preisgeld + Ehrung je Jahr (Jahre 3–5) |
 |---|---|---|---|
@@ -63,13 +63,13 @@ Begründung: **Normal** liegt mit den beiden gezielten Paaren um den klassischen
 
 **Gründungsmarkt:** Er ist in der Probe stärker als der klassische Start, auch in Schwer. Das liegt an der Art, nicht am Preis: Der Markt bringt Glutdrachen und Wyvern, und ein Wyvern-Gestüt ist schon klassisch viel stärker (60 %). Der simulierte Spieler ist für Funkendrachen geschrieben (Käufe, Zuchtziele). Vorläufig, abzunehmen; Möglichkeiten: in Schwer nur Funkendrachen auf dem Markt, ein Art-Aufschlag im Preis, oder die Arten zuerst untereinander abstimmen.
 
-## Vorlage: Verstellen die Voreinstellungen auch das laufende Spiel? (Entscheidung des Auftraggebers)
+## Vorlage: Verstellen die Voreinstellungen auch das laufende Spiel? (vom Auftraggeber am 2026-11-17 entschieden: Variante 2)
 
-Heute nicht (alle Faktoren 1). Gemessen mit dem **klassischen** Start und Faktoren nur für den Lauf (`langzeit-probe.ts --faktoren …`, 12 Seeds, 6 Jahre, bindungsorientiert, p ≈ 0,55):
+Bis zur Entscheidung nicht (alle Faktoren 1). Gemessen mit dem **klassischen** Start und Faktoren nur für den Lauf (`langzeit-probe.ts --faktoren …`, 12 Seeds, 6 Jahre, bindungsorientiert, p ≈ 0,55):
 
 | Variante | Faktoren (Startgold / Preise / Gegnerniveau) | Dorf-Siegquote J. 1–2 | Siegquote J. 3–5 | erstes Regional-Podest | Preisgeld + Ehrung je Jahr (J. 3–6) | niedrigster Kontostand J. 1 (Median, Min) |
 |---|---|---|---|---|---|---|
-| heute (alle Grade) | 1 / 1 / 1 | 39 % | 48 % | 3 [2–4] | 4119 | 437 (307) |
+| Normal, Sandbox (bis 2026-11-17 alle Grade) | 1 / 1 / 1 | 39 % | 48 % | 3 [2–4] | 4119 | 437 (307) |
 | Schwer A | 0,75 / 1,1 / 1,05 | 32 % | 39 % | 3 [2–6] | 3414 | 335 (106) |
 | Schwer B („stärkere Gegner, nicht besser geführte“) | 1 / 1 / 1,08 | 26 % | 35 % | 3 [2–5], 9/12 | 3225 | 367 (135) |
 | Schwer C (nur Geld) | 0,75 / 1,1 / 1 | 40 % | 47 % | 3 [2–6] | 4132 | 358 (142) |
@@ -78,7 +78,11 @@ Heute nicht (alle Faktoren 1). Gemessen mit dem **klassischen** Start und Faktor
 
 Was die Zahlen sagen: Gold und Preise ändern wenig, solange der Spieler vorsichtig wirtschaftet (der simulierte Spieler hält eine Reserve; Schwer C ist praktisch wie heute, nur der Kontostand wird knapper). Was spürbar wirkt, ist das **Gegnerniveau**: +5 % kostet etwa 7 Punkte Siegquote, +8 % etwa 13. Stärkere Gegnerdrachen statt besser geführter (Führungsdeckel bleibt 1) entspricht dem Vorschlag der Vorlage.
 
-Varianten zur Wahl:
+**Nachgemessen mit der Tabelle des Spiels** (2026-11-17, nach der Entscheidung; `langzeit-probe.ts --grad schwer` bzw. ohne Angabe, klassischer Start, sonst wie oben): Schwer Dorf-Siegquote J. 1–2 32 %, J. 3–5 39 %, erstes Regional-Podest 3 [2–6], Preisgeld + Ehrung 3414 je Jahr, niedrigster Kontostand J. 1 335 (106), kein Lauf mit Gönner – die Zeile „Schwer A“ ist damit bestätigt, Zahl für Zahl. Normal (ohne Wahl) gibt Zeichen für Zeichen dieselbe Ausgabe wie vor der Änderung (39 %, 4119).
+
+Schwer mit Werkstatt-Gründern und den Faktoren (`--gruendung werkstatt:schwer:schau` bzw. `:leistung`, 12 Seeds, 5 Jahre): Dorf-Siegquote J. 1–2 26 % bzw. 20 % (ohne die Faktoren 34 % bzw. 33 %), erstes Regional-Podest 4 [3–5] in 6/12 bzw. 4,5 [3–5] in 8/12 Läufen, Preisgeld + Ehrung 3007 bzw. 2792 je Jahr; mit den Leistungs-Gründern brauchte ein Lauf von zwölf im ersten Jahr den Gönner. Beides zusammen ist deutlich härter als klassisch Schwer – im Spieltest beobachten ([Beobachtungen](../beobachtungen/spielgefuehl-und-balancing.md)).
+
+Varianten zur Wahl (entschieden: 2):
 
 1. **Nur Gründung (heute):** Die Voreinstellungen sind reine Startpunkte. Schwer heißt „schwächere Gründer“, das Spiel danach ist für alle gleich. Einfach zu erklären; Ranglisten und Vergleiche bleiben ehrlich, sobald die Gründer ausgezüchtet sind.
 2. **Schwer verstellt auch das Spiel** (Empfehlung): `schwer: { startgeld: 0.75, preise: 1.1, gegnerNiveau: 1.05, gegnerFuehrung: 1 }` (Schwer A). Mit den schwächeren Gründern zusammen liegt Schwer dann deutlich unter Normal, ohne dass das Geld zur Falle wird (kein Lauf brauchte im ersten Jahr den Gönner). Sandbox bleibt bei 1 / 1 / 1: Sie ist ein Baukasten, kein leichteres Spiel – wer ein perfektes Paar baut, ist ohnehin weit vorn (53 % Dorf-Siegquote, Regional-Podest im zweiten Jahr).

@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { type Genom, auspraegungImTier, erzeugeGruender, erzeugeZufall, fuenfStufen, genotyp, neuesSpiel } from '@drachen/kern';
+import {
+  type Genom, SCHWIERIGKEITEN, SCHWIERIGKEIT_REIHENFOLGE, auspraegungImTier, erzeugeGruender, erzeugeZufall, fuenfStufen, genotyp, neuesSpiel,
+} from '@drachen/kern';
+import { gradSpielSatz } from '../src/lib/gruendung.ts';
 import {
   ART_GENITIV, alterText, datumText, deckungText, genZusatz, groessenFaktor, wertMitte, wertText, zertifikatText,
 } from '../src/lib/texte.ts';
@@ -50,5 +53,17 @@ describe('Gene: verdeckte Anlagen und Zwischenformen (Lindwurm, ADR 0017)', () =
   it('Genitiv der Arten', () => {
     expect(ART_GENITIV.lindwurm).toBe('Lindwurms');
     expect(ART_GENITIV.funkendrache).toBe('Funkendrachen');
+  });
+});
+
+describe('Voreinstellung der Gründung (ADR 0031)', () => {
+  it('sagt aus den Daten, was der Grad im laufenden Spiel verstellt', () => {
+    for (const g of SCHWIERIGKEIT_REIHENFOLGE) {
+      const satz = gradSpielSatz(g);
+      expect(satz.split(/\s+/).length, satz).toBeLessThanOrEqual(12);
+      const verstellt = Object.values(SCHWIERIGKEITEN[g]).some((f) => f !== 1);
+      expect(satz.includes('%'), `${g}: ${satz}`).toBe(verstellt);
+    }
+    expect(gradSpielSatz('schwer')).toBe('Im Spiel: Startgold −25 %, Preise +10 %, Gegner +5 %.');
   });
 });

@@ -153,6 +153,18 @@ describe('Stellwerte der Schwierigkeitsgrade (F13)', () => {
     expect(STELLGROESSEN.every((x) => PROBE[x] !== 1)).toBe(true);
   });
 
+  it('„Schwer“ ist härter als Normal, die Sandbox spielt mit den Werten der Tabellen (Auftraggeber, 2026-11-17)', () => {
+    const schwer = SCHWIERIGKEITEN.schwer;
+    expect(schwer.startgeld).toBeLessThan(1);
+    expect(schwer.preise).toBeGreaterThan(1);
+    expect(schwer.gegnerNiveau).toBeGreaterThan(1);
+    expect(schwer.gegnerFuehrung).toBeLessThanOrEqual(1);
+    expect(STELLGROESSEN.every((x) => SCHWIERIGKEITEN.sandbox[x] === 1)).toBe(true);
+    const s = neuesSpiel(5, { schwierigkeit: 'schwer' });
+    expect(s.gestuet.geld).toBe(Math.round(START.geld * schwer.startgeld));
+    expect(neuesSpiel(5, { schwierigkeit: 'sandbox' }).gestuet.geld).toBe(START.geld);
+  });
+
   it('Ein anderer Grad zieht dieselben Zufallszahlen: gleiche Gründer, gleiches Angebot, gleicher Zufallszähler', () => {
     const a = ohne(5);
     const b = mit(ALLE, 5);

@@ -2135,21 +2135,21 @@
   "kontor/tuer-trophaeenzimmer": {
     "datei": "kontor/tuer-trophaeenzimmer.webp",
     "art": "sprite",
-    "breite": 204,
-    "hoehe": 795,
+    "breite": 217,
+    "hoehe": 844,
     "fuss": [
-      0.9387,
-      0.9987
+      0.9585,
+      1.0
     ],
     "stand": [
-      0.1667,
-      0.9902
+      0.0829,
+      0.9954
     ],
     "schwerpunkt": [
-      0.5215,
-      0.4889
+      0.5185,
+      0.5016
     ],
-    "quelle": "werkzeuge/raeume/insitu.py: kontor-tuer-trophaeenzimmer s4"
+    "quelle": "werkzeuge/raeume/insitu.py: kontor-tuer-trophaeenzimmer s5"
   },
   "kontor/zettel-ausschnitt": {
     "datei": "kontor/zettel-ausschnitt.webp",

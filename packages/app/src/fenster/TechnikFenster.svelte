@@ -131,9 +131,9 @@
 {/if}
 
 <style>
-  /* je Rennklasse und Disziplin eine Spalte: vier Gruppen nebeneinander */
+  /* je Rennklasse und Disziplin eine Spalte; mit dem Kampf sind es fünf Gruppen, die fünfte bricht um */
   .gruppen {
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
     gap: 0.8rem;
   }
   .technik {

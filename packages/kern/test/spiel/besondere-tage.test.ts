@@ -109,7 +109,7 @@ describe('Techniken', () => {
     expect(pruefeTechnik({ ...t, woche: 6 }, a, 'blitzstart')).toMatch(/beherrscht Blitzstart schon/);
     expect(t.drachen[a]!.lebensbuch.at(-1)).toMatchObject({ art: 'technik', text: 'Technik gelernt: Blitzstart.' });
     expect(sichtbareInfo(t, a).techniken).toEqual([expect.objectContaining({ id: 'blitzstart', gelernt: true, anwendungText: 'Flugrennen auf der Sprintstrecke' })]);
-    const d0 = { ...s.drachen[a]!, erschoepfung: 0, erfahrung: { schau: 0, rennen: 0, zielschiessen: 0 } };
+    const d0 = { ...s.drachen[a]!, erschoepfung: 0, erfahrung: { schau: 0, rennen: 0, zielschiessen: 0, kampf: 0 } };
     const d1 = { ...d0, techniken: t.drachen[a]!.techniken };
     const sprint = probe(1, { strecke: 'sprint' });
     const berg = probe(1, { strecke: 'bergpass' });

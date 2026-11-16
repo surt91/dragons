@@ -7,7 +7,7 @@ import {
   TRAININGSANLAGE, type Veranstaltung, ZIELBAHNEN, baueAus, basiswert, beendeWoche, beginneLehrauftrag, brecheLehrauftragAb, entlassePersonal,
   gebaeudeInfo, korridorEinfluesse, lehrauftraege, neuesSpiel, pruefeLehrauftrag, pruefeTechnik, pruefeUebungslauf,
   rennklasseVon, phaenotypVon, startbedingungen, stellePersonalEin, technikInfo, technikTage, trainingsplatz, uebeTechnik, uebungsErgebnis,
-  uebungslauf, uebungsziele, verkaufeDrache, weisePlanZu, START_PLAENE, SPIELSTAND_VERSION, deserialisiere, serialisiere,
+  stellwerte, uebungslauf, uebungsziele, verkaufeDrache, weisePlanZu, START_PLAENE, SPIELSTAND_VERSION, deserialisiere, serialisiere,
 } from '../../src/index.ts';
 import { aendereDrache, fuegeTierHinzu, leeresGestuet, reich, tiefFrieren, wochen } from './hilfen.ts';
 
@@ -123,7 +123,7 @@ describe('Übungslauf', () => {
 
   it('Übungsziele: jede Disziplin, jede Strecke und jede Zielbahn genau einmal; jedes Ziel ist an seiner Anlage spielbar', () => {
     const { s: s0, flieger } = gestuet(6);
-    const s = baue(baue(baue(s0, 'flugparcours', 1), 'schiessstand', 1), 'praesentationsring', 1);
+    const s = baue(baue(baue(baue(s0, 'flugparcours', 1), 'schiessstand', 1), 'praesentationsring', 1), 'kampfring', 1);
     const alle = DISZIPLINEN.flatMap(uebungsziele);
     expect(new Set(alle.map((z) => JSON.stringify(z))).size).toBe(alle.length);
     for (const d of DISZIPLINEN) {
@@ -237,7 +237,7 @@ describe('Meistertechniken: Wirkung im Minispiel', () => {
     const fall = (id: string, technik: string, v: Veranstaltung, schuetze = 'probe') => {
       const ohne = s.drachen[id]!;
       const mit = mitTechnik(s, id, technik).drachen[id]!;
-      const bed = (d: typeof ohne) => startbedingungen(s.zufall.seed, d, v, s.woche, korridorEinfluesse(s, d, v), schuetze);
+      const bed = (d: typeof ohne) => startbedingungen(s.zufall.seed, d, v, s.woche, korridorEinfluesse(s, d, v), schuetze, stellwerte(s));
       expect(basiswert(mit, v, s.woche).basiswert).toBe(basiswert(ohne, v, s.woche).basiswert);
       return { ohne: bed(ohne), mit: bed(mit) };
     };

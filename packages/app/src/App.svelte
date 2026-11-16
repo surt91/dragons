@@ -77,7 +77,8 @@
   });
 
   function taste(e: KeyboardEvent): void {
-    if (e.altKey || e.ctrlKey || e.metaKey || raum === null) return;
+    // Was ein Minispiel (oder ein anderes Element) schon behandelt hat, gehört ihm: Im Übungslauf wählt „2“ ein Kommando, nicht den Stall
+    if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || raum === null) return;
     const ziel = e.target as HTMLElement;
     if (ziel.closest?.('input, textarea, select, [contenteditable="true"]')) return;
     const oben = oberflaeche.oben;

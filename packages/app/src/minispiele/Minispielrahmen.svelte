@@ -56,6 +56,8 @@
     spiel: Snippet<[(ergebnis: MinispielErgebnis<A>) => void]>;
     /** Zusätzliche Angaben zum Ergebnis (Teilwerte). */
     details?: Snippet<[MinispielErgebnis<A>]>;
+    /** Was zum Ergebnis gleich darunter gehört (im Kampf: gegen wen, Bänderstand). */
+    zusatz?: Snippet<[MinispielErgebnis<A>]>;
     /** Abschluss eines Spiels ohne Disziplin (statt des Ergebnisses in der Einheit der Disziplin). */
     abschluss?: Snippet<[MinispielErgebnis<A>]>;
   }
@@ -79,6 +81,7 @@
     vorschau,
     spiel,
     details,
+    zusatz,
     abschluss,
   }: Props = $props();
 
@@ -168,6 +171,7 @@
         <h2 class="zier" tabindex="-1" bind:this={ergebnisTitel}>Assistenzmodus<Info von="assistenzmodus" /></h2>
       {:else}
         <h2 class="zier" tabindex="-1" bind:this={ergebnisTitel}><span class="ziffern" data-endwert>{ergebnisText(disziplin, ergebnis.ergebnis)}</span></h2>
+        {@render zusatz?.(ergebnis)}
         {#if rangliste}
           <p class="platz"><strong>Platz {rangliste.platz} von {feld.length + 1}</strong></p>
           <Wertungsliste wertung={{ disziplin, direkt: true }} zeilen={rangliste.zeilen} />

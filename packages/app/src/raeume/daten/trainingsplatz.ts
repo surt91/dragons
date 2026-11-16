@@ -27,6 +27,7 @@ export const STELLPLATZ_DER_ANLAGE = {
   praesentationsring: 1,
   flugparcours: 2,
   schiessstand: 3,
+  kampfring: 4,
 } as const satisfies Readonly<Record<AnlageId, number>>;
 
 /** Mitten der Stellplätze (x) und ihre Vorderkante (y); gleich in werkzeuge/raeume/layout.py (`TRAININGSPLATZ`). */
@@ -52,6 +53,10 @@ export const ANLAGEN_LAGE = {
   'flugparcours-2': { x: 1057, y: 740, b: 592 },
   'schiessstand-1': { x: 1615, y: 745, b: 453 },
   'schiessstand-2': { x: 1666, y: 747, b: 492 },
+  // Platzhalter (Kampf im Kern, Bilder folgen): Mitte des vierten Stellplatzes, bis der Kampfring gemalt ist
+  // (design/beobachtungen/raeume-und-bilder.md).
+  'kampfring-1': { x: 2390, y: 745, b: 520 },
+  'kampfring-2': { x: 2390, y: 745, b: 560 },
 } as const satisfies Readonly<Record<AnlageBild, Anker>>;
 
 function stellplatzAnker(): Record<string, Anker> {

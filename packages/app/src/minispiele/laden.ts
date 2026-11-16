@@ -9,6 +9,7 @@
  */
 import type { Component, ComponentProps } from 'svelte';
 import type { Disziplin } from '@drachen/kern';
+import type Kampf from './Kampf.svelte';
 import type KarteLesen from './KarteLesen.svelte';
 import type Ringvorfuehrung from './Ringvorfuehrung.svelte';
 import type Rennen from './Rennen.svelte';
@@ -25,7 +26,9 @@ export type SpielId = Disziplin | AbenteuerSpiel;
 type JeSpiel<T extends Record<SpielId, unknown>> = T;
 
 /** Die Komponente je Spiel (nur als Typ; geladen wird unten). */
-type Spiele = JeSpiel<{ schau: typeof Ringvorfuehrung; rennen: typeof Rennen; zielschiessen: typeof Zielschiessen; kartelesen: typeof KarteLesen }>;
+type Spiele = JeSpiel<{
+  schau: typeof Ringvorfuehrung; rennen: typeof Rennen; zielschiessen: typeof Zielschiessen; kampf: typeof Kampf; kartelesen: typeof KarteLesen;
+}>;
 
 /** Was jedes Minispiel gleich bekommt, egal woher es aufgerufen wird: Drache, Feld, Testmodus … */
 export type Gemeinsam = Omit<MinispielProps, 'seed' | 'onergebnis'>;
@@ -55,6 +58,7 @@ const MINISPIELE: { readonly [S in SpielId]: (e: EinsatzVon<S>) => Promise<Gebun
   schau: (e) => import('./Ringvorfuehrung.svelte').then(({ default: Spiel }) => (g) => zeige(Spiel, { ...g, ...ohneSpiel(e) })),
   rennen: (e) => import('./Rennen.svelte').then(({ default: Spiel }) => (g) => zeige(Spiel, { ...g, ...ohneSpiel(e) })),
   zielschiessen: (e) => import('./Zielschiessen.svelte').then(({ default: Spiel }) => (g) => zeige(Spiel, { ...g, ...ohneSpiel(e) })),
+  kampf: (e) => import('./Kampf.svelte').then(({ default: Spiel }) => (g) => zeige(Spiel, { ...g, ...ohneSpiel(e) })),
   kartelesen: (e) => import('./KarteLesen.svelte').then(({ default: Spiel }) => (g) => zeige(Spiel, { ...g, ...ohneSpiel(e) })),
 };
 

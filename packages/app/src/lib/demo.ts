@@ -57,6 +57,10 @@
  *   ein Brief eines Rivalen in der Post liegt (ADR 0027): Bilanzen mit mehreren Begegnungen, das Aushängeschild von
  *   Haus Ammerland im letzten Jahr (mit Nachfolger), heute ist Festtag und ein selbst geführter Start wartet; die Briefe
  *   der Rivalen sind ungelesen, die übrige Post gelesen
+ * - `kampf`: der Stand `ausgebaut` mit Kampfring Stufe 2 und Arenameister Bruno (ADR 0028): Ein Glutdrache hat bei ihm
+ *   das Ruhige Auge gelernt und den Rammstoß geübt; am letzten Festtag kämpfte er selbst geführt gegen das Aushängeschild
+ *   eines Rivalen (Glutgrund kämpft jetzt), heute ist wieder Festtag und er ist im Kampf genannt und tritt selbst an. Ein
+ *   anderer Drache hat eine Blessur und wird geschont (die Blessur ist nachgetragen, gezogen wird sie nur selten)
  * - `himmelsdrache`: der Stand `zucht` mit dem Ruf der seltenen Art (ADR 0029; der Ruf ist nachgetragen), so lange
  *   weitergespielt, bis eine erwachsene Himmelsdrachen-Stute und ein junger Himmelsdrache vom Händler im Stall stehen;
  *   die Stute hat mit dem Himmelsdrachen-Rüden des Deckkatalogs ein Ei gelegt, das im Nest liegt. Bei der Händlerin
@@ -73,12 +77,12 @@ import {
   freieZuchtbuchPlaetze, gibEiAb, kaufeDrache, kaufeGeraet, istZuchtreif, kinderstubeInfo, lebensphase, markiereGelesen, naechsteWoche,
   neuesSpiel, pflegeBrut, pruefeAusbrueten, pruefeEintragung, pruefeKauf, pruefeStart, pruefeVerpaarung, setzeSchwerpunkt, stallDrachen,
   standardArtVon, stellePersonalEin, type AusflugszielId, type GeruechtId, type ProbenAusfuehrung, ausflugsProbe, beginneAusflug, besondereTage,
-  kaufeGegenstand, pruefeAusflug, schatzkarte, waehleImAusflug, brecheAuf, fertige, gebaeudeStufe, istUnterwegs, pruefeExpedition, werkbank, LEHRAUFTRAG, ausstellbareStuecke, BESONDERE_FUNDSTUECKE, erinnerungen, type FundstueckId, haengeAuf, legeInsLager, nimmFundstueckAuf, stelleAuf, widmeGedenktafel, TECHNIKEN, beginneLehrauftrag, lehrauftraege, pruefeLehrauftrag, veranstaltungFuer, trageInZuchtbuchEin, verpaareDrachen, vermittleDrache, werteStartAus, zuchtbuch, zuwendungsplan,
+  kaufeGegenstand, pruefeAusflug, schatzkarte, waehleImAusflug, brecheAuf, fertige, gebaeudeStufe, istUnterwegs, pruefeExpedition, werkbank, LEHRAUFTRAG, ausstellbareStuecke, BESONDERE_FUNDSTUECKE, erinnerungen, type FundstueckId, haengeAuf, legeInsLager, nimmFundstueckAuf, stelleAuf, widmeGedenktafel, TECHNIKEN, beginneLehrauftrag, lehrauftraege, pruefeLehrauftrag, veranstaltungFuer, trageInZuchtbuchEin, verpaareDrachen, vermittleDrache, werteStartAus, zuchtbuch, zuwendungsplan, kampfAushang, mitBlessur, pruefeTechnik, uebeTechnik,
 } from '@drachen/kern';
 
 const DEMO_NAMEN = [
   'start', 'schlupf', 'kinderstube', 'erwachsen', 'ausgebaut', 'zucht', 'jungtiere', 'lindwurm', 'zielschiessen', 'trainingsplatz', 'trophaeenzimmer',
-  'abenteuer', 'proben', 'expedition', 'rivalen', 'himmelsdrache', 'kontor',
+  'abenteuer', 'proben', 'expedition', 'rivalen', 'kampf', 'himmelsdrache', 'kontor',
 ] as const;
 export type DemoName = (typeof DEMO_NAMEN)[number];
 
@@ -849,9 +853,60 @@ function kontorDemo(): Demo {
   return { stand: s, bericht };
 }
 
+/** Kampf-Veranstaltung eines Festtags (Dorfliga), in der der Losgegner ein Aushängeschild ist, sonst die der Dorfliga. */
+function kampfMitSchild(s: Spielstand): string | null {
+  const f = festtagInWoche(s.woche);
+  const kaempfe = f ? f.veranstaltungen.filter((v) => v.disziplin === 'kampf' && s.gestuet.ruf >= v.rufMindestens) : [];
+  return (kaempfe.find((v) => kampfAushang(s, v)?.gegner?.aushaengeschild) ?? kaempfe.find((v) => v.liga === 'dorf'))?.id ?? null;
+}
+
+function kampfDemo(): Demo {
+  let { stand: s, bericht } = ausgebaut();
+  for (const st of s.wettbewerb.offeneStarts) s = versuche(s, (x) => werteStartAus(x, st.id, 'coach').stand);
+  s = reich(s, 9000);
+  s = versuche(s, (x) => stellePersonalEin(x, 'arenameister-bruno'));
+  for (const g of ['kampfring', 'kampfring'] as const) s = versuche(s, (x) => baueAus(x, g));
+  let glut = stallDrachen(s).find((d) => standardArtVon(d.artanteile) === 'glutdrache')?.id;
+  if (!glut) {
+    const a = angebotDerArt(s, 'glutdrache')[0];
+    if (a) s = benenne(versuche(s, (x) => kaufeDrache(x, a.id)));
+    glut = stallDrachen(s).find((d) => standardArtVon(d.artanteile) === 'glutdrache')?.id;
+  }
+  if (glut) {
+    const id = glut;
+    s = versuche(s, (x) => beginneLehrauftrag(x, 'arenameister-bruno', id, 'ruhigesAuge'));
+    // Eine Jahreszeit lang lehrt der Arenameister; nebenher übt der Drache den Rammstoß an besonderen Tagen
+    for (let i = 0; i < LEHRAUFTRAG.wochen + 8; i++) {
+      for (let k = 0; k < 3 && pruefeTechnik(s, id, 'rammstoss') === null; k++) s = versuche(s, (x) => uebeTechnik(x, id, 'rammstoss').stand);
+      if (lehrauftraege(s).length === 0 && (s.drachen[id]?.techniken?.['rammstoss'] ?? 0) >= 3) break;
+      const r = woche(reich(s, 3000));
+      s = benenne(r.stand);
+      bericht = r.bericht;
+      for (const st of s.wettbewerb.offeneStarts) s = versuche(s, (x) => werteStartAus(x, st.id, 'coach').stand);
+    }
+    // Am nächsten Festtag kämpft er selbst geführt, möglichst gegen ein Aushängeschild
+    ({ stand: s, bericht } = bisFesttag(s));
+    const v = kampfMitSchild(s);
+    if (v) {
+      s = versuche(s, (x) => bereiteStartVor(x, v, id, { fuehrung: 'selbst' }).stand);
+      const start = s.wettbewerb.offeneStarts.find((x) => x.drachenId === id);
+      if (start) s = versuche(s, (x) => werteStartAus(x, start.id, 0.85).stand);
+    }
+    ({ stand: s, bericht } = bisFesttag(s));
+    const heute = kampfMitSchild(s);
+    if (heute) s = versuche(s, (x) => bereiteStartVor(x, heute, id, { fuehrung: 'selbst' }).stand);
+  }
+  // Ein anderer Drache ist geschont (nachgetragen: die Blessur aus einem früheren Kampf)
+  const anderer = stallDrachen(s).find((d) => d.id !== glut && lebensphase(d, s.woche) === 'adult');
+  if (anderer) s = { ...s, drachen: { ...s.drachen, [anderer.id]: mitBlessur(anderer, s.woche - 1, s.woche + 2, 'im Dorfkampf') } };
+  for (const b of s.post.slice(0, -3)) if (!b.gelesen) s = markiereGelesen(s, b.id);
+  return { stand: s, bericht };
+}
+
 export const DEMOS: Readonly<Record<DemoName, () => Demo>> = {
   start, schlupf, kinderstube, erwachsen, ausgebaut, zucht, jungtiere, lindwurm, zielschiessen, trainingsplatz: trainingsplatzDemo,
   trophaeenzimmer: trophaeenzimmerDemo, abenteuer: abenteuerDemo, proben: probenDemo, expedition: expeditionDemo, rivalen: rivalenDemo,
+  kampf: kampfDemo,
   himmelsdrache, kontor: kontorDemo,
 };
 

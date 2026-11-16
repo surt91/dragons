@@ -40,7 +40,7 @@ export const SPIELSTAND_VERSION = 6;
  * und jede Fallunterscheidung über `Disziplin` meldet dann einen Typfehler. Felder je Disziplin im Spielstand füllt
  * das Laden auf (`ergaenzeAufzaehlungen` in `speichern.ts`).
  */
-export const DISZIPLINEN = ['schau', 'rennen', 'zielschiessen'] as const;
+export const DISZIPLINEN = ['schau', 'rennen', 'zielschiessen', 'kampf'] as const;
 export type Disziplin = (typeof DISZIPLINEN)[number];
 export type Lebensphase = 'schluepfling' | 'jungdrache' | 'halbstarker' | 'adult' | 'alt';
 /** Lebensabschnitt (drachenleben.md): Jugend bis erwachsen, Blüte bis etwa 14 Jahre, Veteran ab 16, Alt nach `LIFE`. */
@@ -63,6 +63,11 @@ export type Schwierigkeit = 'ausgewogen';
 export type Streckenprofil = 'sprint' | 'langstrecke' | 'bergpass';
 /** Zielbahn des Zielschießens (wettbewerbe.md): Scheiben (Präzision), Weitziele (Reichweite), Tonkrüge (Odem-Kraft). */
 export type Zielbahn = 'scheiben' | 'weite' | 'kruege';
+/**
+ * Ringregel des Kampfs (wettbewerbe.md, Kampf): wechselt von Festtag zu Festtag wie Strecke und Zielbahn. Drängen
+ * (Stärke, Masse), Flammengang (Odem-Kraft), Bänderjagd (Wendigkeit); Stellwerte in `RINGREGELN` (`daten/minispiele.ts`).
+ */
+export type Ringregel = 'draengen' | 'flammengang' | 'baenderjagd';
 /** Rennklasse nach Bauplan (ADR 0017): Flugrennen für Drachen, die fliegen, Bodenrennen für die übrigen. */
 export type Rennklasse = 'flug' | 'boden';
 /** Schau-Klasse: Rassestandard einer Art oder offene Klasse (bester passender Standard). */
@@ -72,7 +77,7 @@ export type SchauKlasse = SpielArt | 'offen';
  * welcher Disziplin gehört, steht in `ANLAGE_DER_DISZIPLIN` (`daten/wirtschaft.ts`); kommt eine Disziplin hinzu, verlangt
  * der Compiler dort ihre Anlage.
  */
-export const ANLAGEN = ['praesentationsring', 'flugparcours', 'schiessstand'] as const;
+export const ANLAGEN = ['praesentationsring', 'flugparcours', 'schiessstand', 'kampfring'] as const;
 export type AnlageId = (typeof ANLAGEN)[number];
 /**
  * Gebäude mit Ausbaustufen (wirtschaft-und-progression.md), dazu die Anlagen des Trainingsplatzes und die Werkbank mit
@@ -142,7 +147,7 @@ export interface Praegung {
 export type LebensbuchArt =
   | 'schlupf' | 'ankunft' | 'namensgebung' | 'phasenwechsel' | 'zuchtreif' | 'eigenheit' | 'vorliebe' | 'bindung'
   | 'ersterStart' | 'sieg' | 'titel' | 'nachkommen' | 'abgabe' | 'ruhestand' | 'abschied'
-  | 'kinderstube' | 'zuchtbuch' | 'erfolg' | 'ausflug' | 'fundstueck' | 'technik' | 'expedition' | 'werkbank';
+  | 'kinderstube' | 'zuchtbuch' | 'erfolg' | 'ausflug' | 'fundstueck' | 'technik' | 'expedition' | 'werkbank' | 'blessur';
 
 export interface LebensbuchEintrag {
   readonly woche: number;
@@ -262,6 +267,11 @@ export interface Drache {
   readonly bindungsmomente?: readonly BindungsmomentEintrag[];
   /** Glücksbringer im Hort (`GLUECKSBRINGER`, wirken nur auf Expeditionen dieses Drachen); fehlt = keine. */
   readonly gluecksbringer?: readonly GlueckId[];
+  /**
+   * Leichte Blessur (Kampf, `BLESSUR`): seit welcher Woche und ab welcher Woche (absolut) der Drache wieder gesund ist.
+   * Bis dahin wird er geschont (`schonungsGrund`). Fehlt das Feld (alle Drachen ohne Blessur, ältere Stände), ist er gesund.
+   */
+  readonly blessur?: { readonly seit: number; readonly bis: number };
 }
 
 /** Bindungsmoment (ADR 0013): eine kurze Szene beim ersten Erreichen von „Verbunden“ bzw. „Seelenband“. */
@@ -538,6 +548,17 @@ export interface StartErgebnis {
   readonly erfahrung: number;
   /** Vom Preisgeld einbehaltene, angeschriebene Startgebühr (ohne Preisgeld als Schuld abgebucht). */
   readonly einbehalten?: number;
+  /** Nur im Kampf: Der Drache hat sich eine Blessur geholt und ist bis zu dieser Woche (absolut) geschont. */
+  readonly blessurBis?: number;
+  /**
+   * Nur im Kampf (Zweikampf): das Ergebnis des Losgegners aus diesem Kampf. Es ersetzt sein Ergebnis gegen den
+   * Gastkämpfer in Rangliste und Jahreswertung (`gegnerImFeld`). Fehlt bei allen anderen Disziplinen.
+   */
+  readonly zweikampf?: {
+    readonly gegnerErgebnis: number;
+    /** Bänder, die beide am Ende noch tragen (Anzeige). Fehlt bei Ergebnissen, die vor diesem Feld gespeichert wurden. */
+    readonly baender?: { readonly eigen: number; readonly gegner: number };
+  };
 }
 
 /**
@@ -993,7 +1014,7 @@ export type EreignisArt =
   | 'schlupf' | 'taubesEi' | 'eiVerfallen' | 'phasenwechsel' | 'jahreszeit' | 'neuesJahr' | 'markt' | 'wettbewerb'
   | 'warnung' | 'mangel' | 'insolvenz' | 'notizbuch' | 'kosten' | 'tagewerk' | 'entdeckung' | 'bindung' | 'abschied'
   | 'eiAbgegeben' | 'schlupfbrief' | 'kinderstube' | 'zuchtbuch' | 'mutation' | 'besondererTag' | 'lehrauftrag'
-  | 'expedition' | 'werkbank';
+  | 'expedition' | 'werkbank' | 'blessur';
 
 export interface Ereignis {
   readonly art: EreignisArt;

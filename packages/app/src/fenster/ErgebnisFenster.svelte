@@ -7,7 +7,12 @@
   Spieljahr nur im Auszug: Podest und eigene Drachen (`ranglistenZeilen`).
 -->
 <script lang="ts">
-  import { ergebnisWorte, festtag, gespeichertesErgebnisText, meistertitel, ranglistenZeilen, startzahlenSichtbar } from '@drachen/kern';
+  import {
+    type GegnerAnzeige, type StartErgebnis, ergebnisWorte, festtag, gespeichertesErgebnisText, kalender, kampfAushang, kampfwertung, meistertitel,
+    ranglistenZeilen, Spielfehler, startzahlenSichtbar, veranstaltung,
+  } from '@drachen/kern';
+  import AushaengeschildMarke from '../lib/komponenten/AushaengeschildMarke.svelte';
+  import { KAMPFAUSGANG, siegerAus } from '../minispiele/kampf/texte.ts';
   import Fenster from './Fenster.svelte';
   import Info from '../lib/komponenten/Info.svelte';
   import Piktogramm from '../lib/komponenten/Piktogramm.svelte';
@@ -40,6 +45,18 @@
   const sieger = $derived(ergebnisse.filter((e) => e.platz === 1).map((e) => (s.drachen[e.drachenId] ? kurzname(s.drachen[e.drachenId]!) : e.drachenId)).join(' und '));
   const anteil = (k: { min: number; max: number }, x: number) => Math.max(0, Math.min(1, (x - k.min) / Math.max(0.1, k.max - k.min)));
   const PLATZ = ['Gold', 'Silber', 'Bronze'];
+
+  /** Der Losgegner eines Kampfs (mit Aushängeschild), aus der Veranstaltung; `null` bei anderen Disziplinen. */
+  function kampfgegnerVon(e: StartErgebnis): GegnerAnzeige | null {
+    if (!e.zweikampf) return null;
+    try {
+      return kampfAushang(s, veranstaltung(e.veranstaltungId))?.gegner ?? null;
+    } catch (fehler) {
+      // Eine Veranstaltung, die es nicht mehr gibt, ist ein Spielfehler; alles andere gehört in die Konsole
+      if (!(fehler instanceof Spielfehler)) console.error(fehler);
+      return null;
+    }
+  }
 </script>
 
 <Fenster breite="breit" titel={sieg ? `Siegerurkunde für ${sieger}` : `Ergebnisse: ${name}`} untertitel={sieg ? name : undefined} onschliessen={schliessen}>
@@ -64,6 +81,20 @@
                 · {#if e.fuehrung === 'selbst'}selbst geführt<Info von="selbstFuehren" />{#if e.quelleP === 'assistenz'} · Assistenzmodus<Info von="assistenzmodus" />{/if}{:else}vom Personal geführt{/if}
               </span>
             </p>
+            {#if e.zweikampf}
+              {@const g = kampfgegnerVon(e)}
+              {@const ich = kampfwertung(e.ergebnis)}
+              {@const er = kampfwertung(e.zweikampf.gegnerErgebnis)}
+              <p class="zweikampf" data-zweikampf={e.startId}>
+                <strong>{KAMPFAUSGANG[siegerAus(e.ergebnis, e.zweikampf.gegnerErgebnis)].wort}</strong> gegen
+                {#if g?.aushaengeschild}<AushaengeschildMarke rivale={g.aushaengeschild.rivale} imJahr={g.aushaengeschild.imJahr} kopf={24} />{:else}<strong>{g?.name ?? 'den Losgegner'}</strong>{/if}
+                {#if e.zweikampf.baender}<span>· Bänder {e.zweikampf.baender.eigen} : {e.zweikampf.baender.gegner}</span>{/if}
+                <span>· {ich.punkte} zu {er.punkte} Punkten<Info von="kampfwertung" /></span>
+              </p>
+            {/if}
+            {#if e.blessurBis !== undefined}
+              <p class="blessur" data-blessur={e.startId}><Piktogramm name="warnung" /> Blessur: geschont, ab Woche {kalender(e.blessurBis).wocheImJahr} wieder einsatzbereit<Info von="blessur" /></p>
+            {/if}
             <p class="worte" data-worte={e.startId}>{ergebnisWorte(e).text}{#if i === 0}<Info von="ausschlag" />{/if}</p>
             {#if e.meisterschaft && e.platz === 1}
               <p class="meister"><span aria-hidden="true">★</span> {meistertitel(e.liga, e.disziplin)} – Titel für ein Jahr!<Info von="meisterschaft" /></p>
@@ -151,6 +182,16 @@
   .m1 { background: radial-gradient(circle at 40% 35%, #f6e2a0, #e2bc58); box-shadow: inset 0 0 0 1.2px #6e5010; }
   .m2 { background: radial-gradient(circle at 40% 35%, #f4f2ec, #c9c8c2); box-shadow: inset 0 0 0 1.2px #5e6064; }
   .m3 { background: radial-gradient(circle at 40% 35%, #f2d2b2, #d29a6a); box-shadow: inset 0 0 0 1.2px #6e4420; }
+  .zweikampf {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.3rem;
+    align-items: center;
+  }
+  .blessur {
+    color: var(--fehler);
+    font-weight: 600;
+  }
   .meister {
     font-weight: 700;
     color: var(--glut-tief);

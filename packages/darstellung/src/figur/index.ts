@@ -12,3 +12,12 @@ export {
   type Papierfigur, type PapierfigurOptionen, type Teilbild, type Papierschatten, type ZeichenOptionen, type FigurBildOptionen, type KieferBilder,
 } from './papierfigur.ts';
 export { posenFigur, standStellung, abtastZeiten, bewegungsGrenzen, STANDBILD_MORPHS, type PosenFigur } from './raum.ts';
+export {
+  KAMPF_ZEICHEN, KAMPF_FEINE_ZEICHEN, KAMPF_KOMMANDOS, KAMPF_AUSFUEHRUNGEN, KAMPF_BEWEGUNGEN, BAND_ORTE,
+  type KampfZeichen, type KampfFeinZeichen, type KampfKommando, type KampfAusfuehrung, type KampfBewegung, type BandOrt, type BandSeite,
+} from './kampf-namen.ts';
+export {
+  KAMPF_BEWEGUNG, KAMPF_BLENDE, kampfStellung, feinesZeichen, kampfFolge, kampfGang, kampfMasse, kampfPaar,
+  type KampfOptionen, type KampfSchritt, type KampfFolgeOptionen, type GangAngaben, type GangAusgang, type KampfMasse, type KampfPaar,
+} from './kampf.ts';
+export { BAND_FALL } from './baender.ts';

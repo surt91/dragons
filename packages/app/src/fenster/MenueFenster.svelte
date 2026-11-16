@@ -133,6 +133,12 @@
         <input type="checkbox" bind:checked={einstellungen.wenigBewegung} />
         <strong>Bewegung reduzieren</strong>
       </label>
+      <span class="einstellung">
+        <label class="schalter" data-einstellung="kampfZeichenAnsagen">
+          <input type="checkbox" bind:checked={einstellungen.kampfZeichenAnsagen} />
+          <strong>Zeichen im Kampf ansagen</strong>
+        </label><Info von="kampfAnsage" />
+      </span>
     </div>
   {:else if reiter === 'spielstand'}
     {#if spiel.demo}<p><strong>Vorführstand: wird nicht gespeichert.</strong></p>

@@ -16,6 +16,7 @@
   import type { Einsatz } from '../minispiele/laden.ts';
   import { type Leistungswerte, type MinispielErgebnis, istTestmodus } from '../minispiele/typen.ts';
   import { Ausstieg, ausstiegBereitstellen } from '../minispiele/ausstieg.svelte.ts';
+  import { kampfGegner } from '../minispiele/kampf/gegner.ts';
   import { spiel } from '../lib/spiel.svelte.ts';
   import { navigation } from '../lib/navigation.svelte.ts';
   import { uebungszielName } from '../lib/trainingsplatz.ts';
@@ -58,6 +59,7 @@
       case 'schau': return l.korridor ? { spiel: a.disziplin, seed, wertung: { korridor: l.korridor, basiswert: l.basiswert, rauschen: 0 }, onergebnis } : null;
       case 'rennen': return l.rennklasse ? { spiel: a.disziplin, seed, rennklasse: l.rennklasse, strecke: a.strecke, fahrwerte: a.fahrwerte, onergebnis } : null;
       case 'zielschiessen': return { spiel: a.disziplin, seed: a.seed, aufgabe: a.aufgabe, onergebnis };
+      case 'kampf': return { spiel: a.disziplin, seed: a.aufgabe.seed, aufgabe: a.aufgabe, gegner: kampfGegner(a.gegner), onergebnis };
       default: return a satisfies never;
     }
   }

@@ -91,6 +91,7 @@ export const ANLAGE_DER_DISZIPLIN = {
   schau: 'praesentationsring',
   rennen: 'flugparcours',
   zielschiessen: 'schiessstand',
+  kampf: 'kampfring',
 } as const satisfies Readonly<Record<Disziplin, AnlageId>>;
 
 function anlage(id: AnlageId, name: string, stufen: readonly [Omit<GebaeudeStufe, 'preis' | 'kapazitaet'>, Omit<GebaeudeStufe, 'preis' | 'kapazitaet'>]): GebaeudeDef {
@@ -107,7 +108,7 @@ function anlage(id: AnlageId, name: string, stufen: readonly [Omit<GebaeudeStufe
  * - Labor: Stellplätze (6/10/14) für Geräte
  * - Kontor: Verkaufserlöse (Drachen, Eier) +5 % je Stufe über 1; später Pokalschrank, Aufträge
  * - Sonnenwiese: Plätze für Ruheständler (2/4)
- * - Anlagen des Trainingsplatzes (Präsentationsring, Flugparcours, Schießstand): siehe `TRAININGSANLAGE`
+ * - Anlagen des Trainingsplatzes (Präsentationsring, Flugparcours, Schießstand, Kampfring): siehe `TRAININGSANLAGE`
  * - Werkbank mit Esse (design/systeme/abenteuer.md, „Werkbank“): eine Stufe, im Labor ab der Werkstatt; dort entsteht
  *   aus Gefundenem ein Einzelstück (`REZEPTE`). Preis vorläufig, abzunehmen.
  */
@@ -168,6 +169,11 @@ export const GEBAEUDE: Readonly<Record<GebaeudeId, GebaeudeDef>> = {
   schiessstand: anlage('schiessstand', 'Schießstand', [
     { name: 'Schießstand', beschreibung: 'Strohscheiben und Tonkrüge, an denen das Schießtraining schneller vorangeht.' },
     { name: 'Großer Schießstand', beschreibung: 'Eine lange Bahn mit Windfahnen; hier lehrt der Schießmeister die Meistertechnik.' },
+  ]),
+  // Namen und Texte vorläufig, abzunehmen (Kampf, wettbewerbe.md).
+  kampfring: anlage('kampfring', 'Kampfring', [
+    { name: 'Kampfring', beschreibung: 'Ein Sandkreis mit Pfosten und Bändern, in dem das Kampftraining schneller vorangeht.' },
+    { name: 'Arena mit Richterbank', beschreibung: 'Ein Ring mit Feuerschalen und Richterbank; hier lehrt der Arenameister die Meistertechnik.' },
   ]),
 };
 
@@ -255,6 +261,8 @@ export const PERSONAL_KANDIDATEN: readonly PersonalKandidat[] = [
   { id: 'flugjockey-ilka', name: 'Flugjockey Ilka', rolle: 'coach', disziplin: 'rennen', stufe: 6, gehalt: 30, handgeld: 300 },
   { id: 'handlerin-ammerland', name: 'Schau-Handlerin Ammerland', rolle: 'coach', disziplin: 'schau', stufe: 3, gehalt: 15, handgeld: 100 },
   { id: 'schiessmeister-konrad', name: 'Schießmeister Konrad', rolle: 'coach', disziplin: 'zielschiessen', stufe: 3, gehalt: 15, handgeld: 100 },
+  // Name vorläufig, abzunehmen.
+  { id: 'arenameister-bruno', name: 'Arenameister Bruno', rolle: 'coach', disziplin: 'kampf', stufe: 3, gehalt: 15, handgeld: 100 },
   { id: 'talentspaeher-rudi', name: 'Talentspäher Rudi (Anfänger)', rolle: 'wissenschaftler', fach: 'talentspaeher', stufe: 1, gehalt: 12, handgeld: 50 },
   { id: 'talentspaeherin-marga', name: 'Talentspäherin Marga (Expertin)', rolle: 'wissenschaftler', fach: 'talentspaeher', stufe: 3, gehalt: 35, handgeld: 250 },
   { id: 'tieraerztin-hella', name: 'Tierärztin Hella (Gesellin)', rolle: 'wissenschaftler', fach: 'tieraerztin', stufe: 2, gehalt: 22, handgeld: 120 },
@@ -302,6 +310,11 @@ export const MARKT = {
   eiFaktor: 0.15,
   eiJeTitel: 0.1,
   eiTitelMax: 0.5,
-  /** Ausgebildete Drachen: + Anteil bei voller Erfahrung (Mittel über alle Disziplinen). */
+  /**
+   * Ausgebildete Drachen: + Anteil bei voller Erfahrung im Mittel über die `erfahrungsDisziplinen` erfahrensten
+   * Disziplinen. Seit dem Kampf (vierte Disziplin) zählen die drei besten, damit ein Drache ohne Kampferfahrung nicht
+   * billiger wird.
+   */
   erfahrungsBonus: 0.1,
+  erfahrungsDisziplinen: 3,
 } as const;

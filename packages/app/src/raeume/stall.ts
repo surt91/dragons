@@ -12,7 +12,7 @@
  */
 import {
   AUFZUCHT, type Drache, JAHRESZEIT_NAMEN, SCHWERPUNKTE_JE_JAHRESZEIT, besondereTage, gebaeudeInfo, gebaeudeStufe,
-  aussehenVon, lebensphase, pokale, unterbringung, unterwegs, zuwendungsplan,
+  aussehenVon, lebensphase, pokale, schonungsGrund, unterbringung, unterwegs, zuwendungsplan,
 } from '@drachen/kern';
 import { tuerHoehe } from '@drachen/darstellung';
 import { fenster, zumRaum } from '../lib/fenster.ts';
@@ -20,7 +20,7 @@ import { gibtBild } from './bilder.ts';
 import { STALL_MASSE, STALL_VARIANTEN } from './daten/stall.ts';
 import {
   FIGUR_FARBEN, anker, ankerReihe, anzahl, artVon, drachenAussehen, flaeche, futterName, grundSzene, kurzname, massstabFuer,
-  requisite, stimmungName, trogFutter,
+  requisite, schonungKurz, stimmungName, trogFutter,
 } from './hilfen.ts';
 import { stabilerWert } from './geometrie.ts';
 import { waehlePose } from './posen.ts';
@@ -114,6 +114,7 @@ export function aufbauenStall(k: RaumKontext, v: Variante): Szene {
       }
       return;
     }
+    const schonung = schonungsGrund(s, d.id);
     const futter = trogFutter(s, d);
     const zustand = boxtuerZustand(d, s.woche, futter.length > 0);
     const zurBox = zumRaum('box', d.id);
@@ -142,12 +143,21 @@ export function aufbauenStall(k: RaumKontext, v: Variante): Szene {
         art: 'bild', id: `schild-${n}`, anker: `schild-${n}`, bild: 'stall/namensschild', x: sa.x, y: sa.y, b: sa.b ?? STALL_MASSE.schild,
         beschriftung: {
           flaeche: NAMENSSCHILD_FLAECHE, schrift: 'gravur',
-          zeilen: d.benannt ? [{ text: name, gross: true }, { text: artVon(d), groesse: 0.72 }] : [{ text: d.kennzeichen, gross: true }, { text: 'Namen geben', groesse: 0.72 }],
+          zeilen: d.benannt ? [{ text: name, gross: true }, { text: schonungKurz(s, d) ?? artVon(d), groesse: 0.72 }] : [{ text: d.kennzeichen, gross: true }, { text: 'Namen geben', groesse: 0.72 }],
         },
         hotspot: schildHotspot,
       });
     } else {
-      schilder.push({ id: `schild-${n}`, x: sa.x, y: sa.y - 28, text: d.benannt ? name : 'Namen geben', klein: d.benannt ? artVon(d) : d.kennzeichen, art: d.benannt ? 'messing' : 'leer', hotspot: schildHotspot });
+      schilder.push({ id: `schild-${n}`, x: sa.x, y: sa.y - 28, text: d.benannt ? name : 'Namen geben', klein: d.benannt ? (schonungKurz(s, d) ?? artVon(d)) : d.kennzeichen, art: d.benannt ? 'messing' : 'leer', hotspot: schildHotspot });
+    }
+
+    // Platzhalter (Bild folgt): Verband an der Tür eines geschonten Drachen, bis der Verband als Bildteil da ist
+    if (schonung) {
+      const va = anker(v, `rosette-${n}`);
+      schilder.push({
+        id: `verband-${n}`, x: va.x, y: va.y + 46, text: 'Verband', klein: 'Platzhalter', art: 'warnung',
+        hotspot: { text: `${schonung} – Steckbrief`, aktion: fenster({ art: 'steckbrief', drachenId: d.id }), zeiger: 'ansehen' },
+      });
     }
 
     // Rosetten der Titel auf der Tür (Gold vor Silber vor Bronze)

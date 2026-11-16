@@ -15,7 +15,8 @@
  *   Techniken; behält ein Jungtier, wenn es sichtbar besser ist als der schwächste Erwachsene, und vermittelt dafür
  *   den schwächsten; kauft die Geräte für die Auswahl am Ei früher und zahlt eher für einen guten Deckrüden.
  *
- * Minispiel: Der selbst geführte Start hat p ≈ `profil.p` ± 0,15 (normalverteilt, begrenzt auf 0–1).
+ * Minispiel: Der selbst geführte Start hat p ≈ `profil.p` ± 0,15 (normalverteilt, begrenzt auf 0–1); im Kampf kämpft
+ * damit ein simulierter Pilot dieser Führungsgüte. Mit `ohneKampf` nennt er keinen Drachen im Kampf.
  *
  * Trainingsplatz (ADR 0022): Der Spieler baut die Anlage der Disziplin, in der die meisten seiner Drachen starten, erst
  * Stufe 1, mit einem Coach dieser Disziplin auch Stufe 2. Dann lässt er den Coach dem besten Starter ohne die
@@ -51,6 +52,7 @@ import {
   zuchtbuch, zuchtnotizbuch, haltInfo, neuesSpiel, START_PLAENE, type WeiterErgebnis, type SpielArt, erzeugeGruender, rassestandard,
   SCHATZSUCHE_DER_SZENE, abenteuerbuch, abenteuerbuchSeite, alsLeistung, ausflugsProbe, ergebnisBeiP, gegenstandsAngebot, kaufeGegenstand,
   type ProbenAusfuehrung, type ProbenEinschaetzung, WERKBANK_SZENEN, werkbank, pruefeFertigen, fertige, expeditionen, expeditionsPlanung, brecheAuf,
+  schonungsGrund,
 } from '../src/index.ts';
 
 export type Haltung = 'bindung' | 'zucht';
@@ -70,13 +72,15 @@ export interface Spielerprofil {
   readonly ohneTrainingsplatz?: boolean;
   /** Ohne Werkbank und Expeditionen (Vergleich: Abwesenheit und Wettbewerbe). */
   readonly ohneExpeditionen?: boolean;
+  /** Ohne Kampf: nennt keinen Drachen im Kampf (Vergleich mit dem Stand vor dem Kampf). */
+  readonly ohneKampf?: boolean;
 }
 
 /** Was der Spieler an einem Halt getan hat (für die Messung). */
 export type HandlungsArt =
   | 'name' | 'plan' | 'training' | 'tag' | 'start' | 'verpaarung' | 'brut' | 'eiAbgabe' | 'kinderstube' | 'zuchtbuch'
   | 'farbschlag' | 'kauf' | 'ausbau' | 'personal' | 'ruhestand' | 'vermittlung' | 'verkauf' | 'drachenkauf' | 'ausruestung'
-  | 'werkbank' | 'expedition';
+  | 'werkbank' | 'expedition' | 'schonung';
 
 export interface StartProtokoll {
   readonly liga: Liga;
@@ -92,6 +96,8 @@ export interface StartProtokoll {
   /** Ruf aus der Platzierung. */
   readonly ruf: number;
   readonly drachenId: string;
+  /** Nur im Kampf: Der Drache hat sich eine Blessur geholt. */
+  readonly blessur?: true;
 }
 
 export interface Handlung {
@@ -571,7 +577,7 @@ export function erzeugeSpieler(profil: Spielerprofil, seed: number): Spieler {
       const dz = disziplin.get(d.id) ?? 'schau';
       switch (dz) {
         case 'schau': return { taetigkeit: 'pflegen', ziel: d.id };
-        case 'rennen': case 'zielschiessen': return { taetigkeit: 'trainieren', ziel: d.id, disziplin: dz };
+        case 'rennen': case 'zielschiessen': case 'kampf': return { taetigkeit: 'trainieren', ziel: d.id, disziplin: dz };
         default: return dz satisfies never;
       }
     };
@@ -615,6 +621,7 @@ export function erzeugeSpieler(profil: Spielerprofil, seed: number): Spieler {
     const moeglich: Startaussicht[] = [];
     const beste = new Map<Disziplin, number>();
     for (const v of f.veranstaltungen) {
+      if (profil.ohneKampf && v.disziplin === 'kampf') continue;
       if (pruefeStart(s, v.id, d.id) !== null) continue;
       // Höhere Ligen kosten mehr: dort nur mit etwas Geld über der Startgebühr.
       if (v.liga !== 'dorf' && s.gestuet.geld < v.startgebuehr + 100) continue;
@@ -635,6 +642,8 @@ export function erzeugeSpieler(profil: Spielerprofil, seed: number): Spieler {
     let s = s0;
     const f = festtagInWoche(s.woche);
     if (!f || nennungen(s, f.id).frei <= 0) return s;
+    // Geschonte Stammstarter (Blessur aus dem Kampf) fehlen heute: für die Messung.
+    for (const d of stallDrachen(s)) if (stammstarter(s).has(d.id) && schonungsGrund(s, d.id) !== null) tue('schonung', { drachenId: d.id });
     const kandidaten = (x: Spielstand) => stallDrachen(x).filter((d) => ['halbstarker', 'adult', 'alt'].includes(lebensphase(d, x.woche)))
       .map((d) => bestesZiel(x, f, d)).filter((a): a is Startaussicht => a !== null)
       .sort((a, b) => aussichtsRang(b) - aussichtsRang(a)).slice(0, nennungen(x, f.id).frei);
@@ -678,7 +687,7 @@ export function erzeugeSpieler(profil: Spielerprofil, seed: number): Spieler {
         start: {
           liga: v.liga, disziplin: v.disziplin, platz: r.ergebnis.platz, teilnehmer: r.ergebnis.teilnehmer, selbst: fuehrung === 'selbst',
           einschaetzung: aussicht.einschaetzung, preisgeld: r.ergebnis.preisgeld, gebuehr: v.startgebuehr - gestundet + (r.ergebnis.einbehalten ?? 0), ruf: r.ergebnis.rufAenderung,
-          drachenId: a.drachenId,
+          drachenId: a.drachenId, ...(r.ergebnis.blessurBis !== undefined ? { blessur: true as const } : {}),
         },
       });
     }

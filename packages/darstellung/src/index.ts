@@ -25,6 +25,8 @@
  *   werkzeuge/teile/). Im Zeichenplan öffnet `kieferWinkel` das Maul (Boxtür „fressen“ von selbst); in der Gliederfigur
  *   ist der Unterkiefer ein Glied (`Stellung.kiefer`). Bewegungen mit offenem Maul: fressen, gaehnen, feuerspucken
  *   (mit Flamme, `Stellung.feuer`) und `stehen` (Ruhe, gähnt gelegentlich).
+ * - Bänderkampf (figur/kampf.ts, ADR 0028): Ansagen, feine Zeichen, Ausführungen und Bänder für alle Baupläne
+ *   (`KAMPF_BEWEGUNG`, `kampfStellung`, `kampfFolge`, `kampfPaar`); Beispiel eines Gangs in der README des Pakets.
  */
 export * from './geometrie/index.ts';
 export * from './muster/index.ts';

@@ -49,6 +49,9 @@ export interface ZuechterDef {
 /**
  * Züchter je Rivalen-Gestüt, `null` für die drei Feldfüller. Vollständig über alle Rivalen-Gestüte.
  *
+ * Disziplinen (Nachtrag 2026-11-17): Schau (Ammerland, Wolkenweid), Rennen (Kaltfurt), Zielschießen (Silberquell), Kampf
+ * (Glutgrund).
+ *
  * Wahl der Gesichter (vorläufig): die beiden stärksten Gestüte (Ammerland, Glutgrund), die beiden mit +1 % (Kaltfurt,
  * Silberquell) und das schwächste (Wolkenweid) – so gibt es einen Rivalen, den man früh schlagen kann, und zwei, an
  * denen man sich bis in die Königliche Liga misst; alle Lieblingsarten sind vertreten (Kaltfurt züchtet seit ADR 0029
@@ -99,10 +102,11 @@ export const ZUECHTER = {
   glutgrund: {
     name: 'Bertram Glutgrund', anrede: 'Meister', zug: 'altmeister', rolle: 'der alte Meister',
     beschreibung: 'Seit fünfzig Jahren steht er am Brutfeuer, die Hände voller Brandnarben. Er redet wenig, sieht alles '
-      + 'und lobt nur, was es verdient.',
+      + 'und lobt nur, was es verdient. Seine Glutdrachen gehen in den Ring, wie er selbst redet: ohne Umschweife.',
     stimme: 'wortkarg und ehrlich, gibt Ratschläge statt Komplimente',
     gruss: 'Gruß vom Brutfeuer', unterschrift: 'Bertram Glutgrund',
-    disziplin: 'zielschiessen', heimatliga: 'koeniglich',
+    // Entscheidung des Auftraggebers vom 2026-11-17: Glutgrund bevorzugt den Kampf (vorher Zielschießen; ADR 0027, Nachtrag).
+    disziplin: 'kampf', heimatliga: 'koeniglich',
     namen: ['Aschenkönig', 'Eisenherz', 'Essenglut', 'Brandmal', 'Schlackenfaust', 'Glutbart'],
   },
 } as const satisfies Readonly<Record<RivaleId, ZuechterDef | null>>;
@@ -208,22 +212,22 @@ export const RIVALEN_BRIEFE = {
   altmeister: {
     glueckwunsch: {
       betreff: 'Gut gemacht',
-      text: 'Dein {unser} hat {dieVeranstaltung} {beimFest} gewonnen. Das war verdient.\n\n'
-        + 'Gönn deinem Drachen jetzt Ruhe. Gute Tiere brauchen sie.',
+      text: 'Dein {unser} hat {dieVeranstaltung} {beimFest} gewonnen. Sauber gekämpft, das war verdient.\n\n'
+        + 'Gönn deinem Drachen jetzt Ruhe. Gute Kämpfer brauchen sie.',
     },
     stichelei: {
       betreff: 'Nach dem Fest',
-      text: '{name} hat {dieVeranstaltung} gewonnen. Dein {unser} war nicht schlecht. Aber nicht schlecht reicht nicht.\n\n'
+      text: '{name} hat {dieVeranstaltung} gewonnen. Dein {unser} hat sich gut gehalten. Aber im Ring reicht gut gehalten nicht.\n\n'
         + 'Komm wieder. Ich sehe mir gern an, was du dazulernst.',
     },
     abschied: {
       betreff: '{name} hört auf',
-      text: '{name} tritt nach diesem Jahr ab. {Er} war der beste Drache, den ich in zehn Jahren gezogen habe.\n\n'
+      text: '{name} tritt nach diesem Jahr ab. {Er} war der beste Kämpfer, den ich in zehn Jahren gezogen habe.\n\n'
         + '{Er} bleibt bei mir am Brutfeuer.',
     },
     vorstellung: {
       betreff: 'Ein Neuer aus Glutgrund',
-      text: 'Im neuen Jahr tritt {name} für uns an. Ein Nachkomme von {vorgaenger}, noch roh, aber mit gutem Feuer.\n\n'
+      text: 'Im neuen Jahr steigt {name} für uns in den Ring. Ein Nachkomme von {vorgaenger}, noch roh, aber mit gutem Feuer.\n\n'
         + 'Du wirst {ihn} in der {liga} sehen.',
     },
   },

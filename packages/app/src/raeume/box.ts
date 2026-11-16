@@ -4,7 +4,7 @@
  * und besondere Tage: Bürste – Pflegen und Schauvorbereitung, Ball – Spielen und Ausflug, Sattel – Training und Technik),
  * Trog mit dem Futterplan. Schlüpflinge und Jungtiere der Kinderstube sieht man im Nest.
  */
-import { type Drache, lebensphase, pokale, sichtbareInfo, unterwegs } from '@drachen/kern';
+import { type Drache, lebensphase, pokale, schonungsGrund, sichtbareInfo, unterwegs } from '@drachen/kern';
 import { fenster, zumRaum, type RaumId } from '../lib/fenster.ts';
 import { BOX_NEST, BOX_STALL, BOX_VARIANTEN, BOX_WIESE } from './daten/box.ts';
 import {
@@ -140,9 +140,15 @@ export function aufbauenBox(k: RaumKontext, v: Variante): Szene {
     });
   }
 
+  // Platzhalter (Bild folgt): Verband eines geschonten Drachen als Schild, bis der Verband als Bildteil da ist
+  const schonung = schonungsGrund(s, d.id);
+  if (schonung) {
+    schilder.push({ id: 'verband', x: da.x, y: da.y - 300, text: 'Verband', klein: 'Platzhalter', art: 'warnung', hotspot: { text: `${schonung} – Steckbrief`, aktion: fenster({ art: 'steckbrief', drachenId: d.id }), zeiger: 'ansehen' } });
+  }
+
   const titel = d.benannt ? `${d.name}` : name;
   return {
-    ...grundSzene('box', v, s, titel, `${name}, ${stimmungName(d)} – klicke auf Bürste, Ball oder Sattel.`),
+    ...grundSzene('box', v, s, titel, schonung ?? `${name}, ${stimmungName(d)} – klicke auf Bürste, Ball oder Sattel.`),
     objekte, flaechen, schilder,
   };
 }

@@ -10,28 +10,18 @@
  * (`mische`). Lange Drachen (Lindwurm, Himmelsdrache) schlängeln zusätzlich: Eine Biegewelle läuft durch die Leibglieder.
  */
 import { GLEIT_HEBUNG, beinVersatz, fluegelSchlag, fussBahn } from '../geometrie/haltung.ts';
+import { ALLE_MORPHS, type Morphs, TAU, beinLaenge, blinzeln, grad, halsAb, halsBeugen, halsSenkung, schlaengeln, schwebt, spitzeNach, weich } from './bewegung-hilfen.ts';
 import { type Figurhaltung, type Gliederfigur, istSchlange } from './gliederung.ts';
+import { KAMPF_BEWEGUNG, kampfStellung } from './kampf.ts';
+import { KAMPF_BEWEGUNGEN, type KampfBewegung } from './kampf-namen.ts';
 import { auf } from './matrix.ts';
 import { type Stellung, kieferMaximum, loese, mische, ruheStellung } from './stellung.ts';
 
-const grad = (g: number): number => (g * Math.PI) / 180;
-const TAU = Math.PI * 2;
-const klemme = (x: number, lo: number, hi: number): number => Math.max(lo, Math.min(hi, x));
-const weich = (x: number): number => {
-  const t = klemme(x, 0, 1);
-  return t * t * (3 - 2 * t);
-};
-
-export interface Morphs {
-  atmen: boolean;
-  stauchen: boolean;
-  blinzeln: boolean;
-}
-export const ALLE_MORPHS: Morphs = { atmen: true, stauchen: true, blinzeln: true };
+export { ALLE_MORPHS, type Morphs } from './bewegung-hilfen.ts';
 
 export type Bewegung =
   | 'ruhe' | 'stehen' | 'gehen' | 'fluegel' | 'fressen' | 'gaehnen' | 'feuerspucken' | 'schlafen' | 'liegen' | 'schlummern' | 'abfolge' | 'fliegen'
-  | 'gleiten' | 'still';
+  | 'gleiten' | 'still' | KampfBewegung;
 /** Abstand zweier Gähner beim Stehen (Sekunden); jeder Drache hat in der App seinen eigenen Zeitversatz. */
 export const GAEHN_ABSTAND = 40;
 /** Dauer einer Schleife von Gähnen und Feuerspucken (Sekunden). */
@@ -53,54 +43,12 @@ export const BEWEGUNGEN: { id: Bewegung; name: string; dauer: number; haltung: F
   { id: 'fliegen', name: 'Fliegen', dauer: 4.4, haltung: 'fliegend' },
   { id: 'gleiten', name: 'Gleiten', dauer: 4.4, haltung: 'fliegend' },
   { id: 'still', name: 'Standbild', dauer: 1, haltung: 'stehend' },
+  // Kampf (kampf.ts): Ansagen werden gehalten, Ausführungen kehren in die Grundstellung zurück
+  ...KAMPF_BEWEGUNGEN.map((id) => ({ id, name: `Kampf: ${KAMPF_BEWEGUNG[id].name}`, dauer: KAMPF_BEWEGUNG[id].schleife, haltung: 'stehend' as const })),
 ];
+const istKampf = (b: Bewegung): b is KampfBewegung => (KAMPF_BEWEGUNGEN as readonly string[]).includes(b);
 /** Figur, die eine Bewegung braucht. */
 export const haltungVon = (b: Bewegung): Figurhaltung => BEWEGUNGEN.find((x) => x.id === b)?.haltung ?? 'stehend';
-
-/** Der Himmelsdrache schwebt auch in Ruhe; er wogt im Ganzen. */
-const schwebt = (f: Gliederfigur): boolean => f.aussehen.bauplan === 'himmel';
-
-const halsAb = (f: Gliederfigur): number => f.leib.length - 1 - f.wurzel - f.halsTeile;
-/**
- * Beugt den Hals um insgesamt `w` (rad) nach unten, gleichmäßig über die Halsglieder verteilt. Beim Lindwurm senkt
- * sich der aufgerichtete Vorderkörper mit: Sein kurzer, dicker Hals würde sonst an wenigen Laschen stark auffächern.
- */
-function halsBeugen(f: Gliederfigur, p: Stellung, w: number): void {
-  const ab = Math.max(0, halsAb(f) - (f.aussehen.bauplan === 'wurm' ? 2 : 0));
-  const n = Math.max(1, p.vorn.length - ab);
-  for (let j = ab; j < p.vorn.length; j++) p.vorn[j] = -w / n;
-}
-const beinLaenge = (f: Gliederfigur, i: number): number => {
-  const b = f.beine[i]!.bein;
-  return Math.hypot(b.knie[0] - b.anker[0], b.knie[1] - b.anker[1]) + Math.hypot(b.knoechel[0] - b.knie[0], b.knoechel[1] - b.knie[1]);
-};
-
-/**
- * Halswinkel, bei dem die Schnauze die Höhe `ziel` erreicht, per Intervallschachtelung. Die Halsteile drehen sich nach
- * unten, der Kopf dreht um den Anteil `gegen` zurück (0,4: Schnauze zum Boden; 0,9: Kopf bleibt fast waagrecht).
- */
-function halsSenkung(f: Gliederfigur, basis: Stellung, ziel: number, gegen: number): number {
-  const mit = (w: number): Stellung => {
-    const p = mische(basis, basis, 0);
-    halsBeugen(f, p, w);
-    p.kopf = w * gegen;
-    return p;
-  };
-  // tiefster Punkt von Schnauze und (mit dem Kiefer der Stellung geöffnetem) Unterkiefer
-  const hoehe = (w: number): number => {
-    const l = loese(f, mit(w));
-    const kinn = f.kiefer ? Math.min(...f.kiefer.lage.kiefer.map((q) => auf(l.lage[f.kiefer!.teil]!, q)[1])) : Infinity;
-    return Math.min(auf(l.lage[f.kopf]!, f.schnauze)[1], kinn);
-  };
-  if (hoehe(0) <= ziel) return 0;
-  let lo = 0, hi = grad(150);
-  for (let i = 0; i < 22; i++) {
-    const m = (lo + hi) / 2;
-    if (hoehe(m) > ziel) lo = m;
-    else hi = m;
-  }
-  return hi;
-}
 
 /** Winkel je Schwanzteil, um den sich der Schwanz hebt, damit sein Ende über der Höhe `ziel` bleibt. */
 function schwanzHebung(f: Gliederfigur, basis: Stellung, ziel: number): number {
@@ -119,32 +67,6 @@ function schwanzHebung(f: Gliederfigur, basis: Stellung, ziel: number): number {
     else hi = m;
   }
   return hi;
-}
-
-/**
- * Die Schwanzspitze schwingt dem letzten Schwanzglied nach: `w` ist dessen Ausschlag (rad), `phase` seine Phase.
- * Eine Quaste hängt lose, Spaten, Keule und Stachel sitzen fast starr.
- */
-function spitzeNach(f: Gliederfigur, w: number, phase: number): number {
-  const lose = f.geo.spitze?.typ === 'quaste' ? 1.7 : 0.35;
-  return w * lose * Math.sin(phase - 0.9);
-}
-
-/**
- * Schlängeln der langen Drachen: eine Biegewelle läuft vom Kopf zum Schwanzende durch die Leibglieder. `vorn` ist die
- * Stärke am Rumpf vor der Wurzel (0 = dort still, etwa wenn die Vorderbeine am Boden stehen), `hinten` dahinter.
- * Gleiche Krümmung heißt: Glieder zum Kopf hin drehen links herum, Glieder zum Schwanz hin rechts herum.
- */
-function schlaengeln(f: Gliederfigur, p: Stellung, t: number, periode: number, vorn: number, hinten: number): void {
-  if (!istSchlange(f.aussehen)) return;
-  const w = (TAU * t) / periode, k = 0.85, ab = halsAb(f);
-  for (let j = 0; j < Math.min(ab, p.vorn.length); j++) p.vorn[j]! += vorn * Math.sin(w + k * (j + 1));
-  for (let j = 0; j < p.hinten.length; j++) p.hinten[j]! -= hinten * Math.min(1, 0.55 + 0.12 * j) * Math.sin(w - k * (j + 1));
-}
-
-function blinzeln(t: number): number {
-  const u = t % 4.4;
-  return u < 0.13 || (u > 0.32 && u < 0.42) ? 1 : 0;
 }
 
 function ruhe(f: Gliederfigur, t: number, m: Morphs): Stellung {
@@ -499,7 +421,7 @@ function fliegen(f: Gliederfigur, t: number, m: Morphs, gleitend = false): Stell
   return p;
 }
 
-const ABFOLGE: { bewegung: Exclude<Bewegung, 'abfolge' | 'still' | 'fliegen' | 'gleiten' | 'gaehnen' | 'feuerspucken' | 'stehen'>; dauer: number }[] = [
+const ABFOLGE: { bewegung: Exclude<Bewegung, 'abfolge' | 'still' | 'fliegen' | 'gleiten' | 'gaehnen' | 'feuerspucken' | 'stehen' | KampfBewegung>; dauer: number }[] = [
   { bewegung: 'ruhe', dauer: 5 }, { bewegung: 'gehen', dauer: 5.5 }, { bewegung: 'fressen', dauer: 7 }, { bewegung: 'fluegel', dauer: 3.6 },
   { bewegung: 'schlafen', dauer: 11 },
 ];
@@ -517,6 +439,7 @@ const EINZELN = {
 /** Stellung der Figur in einer Bewegung zur Zeit t (Sekunden). */
 export function stellung(f: Gliederfigur, bewegung: Bewegung, t: number, m: Morphs = ALLE_MORPHS): Stellung {
   if (bewegung === 'still') return ruheStellung(f);
+  if (istKampf(bewegung)) return kampfStellung(f, bewegung, t, { morphe: m });
   if (bewegung !== 'abfolge') return EINZELN[bewegung](f, t, m);
   const gesamt = ABFOLGE.reduce((s, x) => s + x.dauer, 0);
   let u = ((t % gesamt) + gesamt) % gesamt;

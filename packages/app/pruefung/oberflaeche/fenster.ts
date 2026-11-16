@@ -202,16 +202,31 @@ export const FENSTER: Eintrag[] = [
   ['67l-himmelsdrache-rivalin-kaltfurt', '?demo=himmelsdrache#/kontor?fenster=rivale:kaltfurt'],
   ['67m-himmelsdrache-ei', '?demo=himmelsdrache#/bruthaus?fenster=ei:gelege'],
   ...[4, 12, 26].map((t): Eintrag => [`67n-flugrennen-himmelsdrache-${t}s`, `?demo=himmelsdrache#/stadt?fenster=minispiel:erster&test=gut&halt=${t}`, [1600, 900], { gross: false, minispiel: true }]),
+  // Kampf (ADR 0028, Vorführstand `kampf`): Plakat, Einführung mit Spickzettel, Minispiel in Ansage, Wahl, Ausführung und
+  // Treffer (Testmodus), eine aufgedeckte Finte (Entwicklerseite), Ergebnis, Schonung, Kampfring und Übungskampf
+  ['68-kampf-anschlagbrett', '?demo=kampf#/stadt?fenster=anschlagbrett'],
+  ['68a-kampf-einfuehrung', '?demo=kampf#/stadt?fenster=minispiel:erster'],
+  // Der Testmodus setzt im ersten Gang das Ruhige Auge ein: Ansage, Wahl, sichere Ansage, Ausführung, Treffer
+  ...([[1, 'ansage'], [1.7, 'wahl'], [2.6, 'ruhiges-auge'], [4, 'ausfuehrung'], [5, 'treffer']] as const).flatMap(([t, phase]): Eintrag[] => ([[1280, 720], [1920, 1080]] as [number, number][]).map(([b, h]) => [
+    `68b-kampf-${phase}-${b}x${h}`, `?demo=kampf#/stadt?fenster=minispiel:erster&test=gut&halt=${t}`, [b, h], { minispiel: true },
+  ])),
+  ['68c-kampf-finte', '?demo=start#/minispiele?spiel=kampf-flammengang&drache=ref:glutdrache&gegner=wyvern&seed=2&finte=0.45&test=mittel&halt=3.6', [1600, 900], { minispiel: true }],
+  ['68d-kampf-ergebnis', '?demo=kampf#/kontor?fenster=ergebnis:letzter', [1600, 900], { aufklappen: 'details' }],
+  ['68e-kampf-stall-schonung', '?demo=kampf#/stall'],
+  ['68f-kampf-steckbrief-schonung', '?demo=kampf#/box/D1?fenster=steckbrief:D1'],
+  ['68g-kampf-kampfring', '?demo=kampf#/trainingsplatz?fenster=anlage:kampfring'],
+  ['68h-kampf-uebungskampf', '?demo=kampf#/trainingsplatz?fenster=uebungslauf:D5:kampf-draengen&test=gut&halt=2', [1600, 900], { minispiel: true }],
+  ['68i-kampf-technik', '?demo=kampf#/box/D5?fenster=technik:D5', [1600, 900], { zeige: '[data-techniken="kampf"]' }],
   // Arbeitswand im Kontor (ADR 0030, Vorführstand `kontor`): Übersicht der Pinnwand leer (nur der Festtag) und gefüllt,
   // Aktenschrank mit einem Rivalen ohne Akte, Dossier
-  ['68-pinnwand-leer', '?demo=start#/kontor?fenster=pinnwand'],
-  ['68b-pinnwand', '?demo=kontor#/kontor?fenster=pinnwand'],
-  ...([[1280, 720], [1920, 1080]] as [number, number][]).map(([b, h]): Eintrag => [`68c-pinnwand-${b}x${h}`, '?demo=kontor#/kontor?fenster=pinnwand', [b, h]]),
-  ['68d-aktenschrank', '?demo=kontor#/kontor?fenster=aktenschrank'],
-  ['68e-aktenschrank-1280', '?demo=kontor#/kontor?fenster=aktenschrank', [1280, 720]],
-  ['68f-dossier', '?demo=kontor#/kontor?fenster=rivale:kaltfurt'],
+  ['69-pinnwand-leer', '?demo=start#/kontor?fenster=pinnwand'],
+  ['69b-pinnwand', '?demo=kontor#/kontor?fenster=pinnwand'],
+  ...([[1280, 720], [1920, 1080]] as [number, number][]).map(([b, h]): Eintrag => [`69c-pinnwand-${b}x${h}`, '?demo=kontor#/kontor?fenster=pinnwand', [b, h]]),
+  ['69d-aktenschrank', '?demo=kontor#/kontor?fenster=aktenschrank'],
+  ['69e-aktenschrank-1280', '?demo=kontor#/kontor?fenster=aktenschrank', [1280, 720]],
+  ['69f-dossier', '?demo=kontor#/kontor?fenster=rivale:kaltfurt'],
   // wenige Zettel: im neuen Spiel hängt nur der nächste Festtag
-  ['68g-kontor-pinnwand-wenig', '?demo=start#/kontor'],
+  ['69g-kontor-pinnwand-wenig', '?demo=start#/kontor'],
   ['60-uebersicht', '?demo=ausgebaut#/hof'],
   ['61-uebersicht-hotspots', '?demo=ausgebaut#/hof?hotspots'],
   ['62-stall', '?demo=ausgebaut#/stall'],

@@ -147,7 +147,7 @@ describe('Zielschießen: Wertung', () => {
       // Ein klar überlegener Drache gewinnt: volle Entwicklung, viel Erfahrung.
       const id = ids[2]!;
       const voll = Object.fromEntries(Object.keys(s0.drachen[id]!.entwicklung).map((k) => [k, 1])) as Spielstand['drachen'][string]['entwicklung'];
-      let s = aendereDrache(s0, id, { entwicklung: voll, erfahrung: { schau: 0, rennen: 0, zielschiessen: 100 }, bindung: 90 });
+      let s = aendereDrache(s0, id, { entwicklung: voll, erfahrung: { schau: 0, rennen: 0, zielschiessen: 100, kampf: 0 }, bindung: 90 });
       let siege = 0;
       for (const f of jahr.slice(0, 4)) {
         s = { ...s, woche: f.woche };

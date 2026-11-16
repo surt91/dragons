@@ -6,8 +6,8 @@
  * So spielt sich ein Spiel mit ihnen genauso wie ohne sie.
  */
 import { RIVALEN_ANLASS, RIVALEN_BRIEFE, RIVALEN_POST, type RivalenAnlass } from './daten/rivalen.ts';
-import { ARTIKEL, DISZIPLIN, LIGEN, RIVALEN, type RivaleId } from './daten/wettbewerb.ts';
-import { type Festtag, festtageImJahr, festtagInWoche, imWettbewerb, ligaImDativ, mitFesttag, veranstaltung } from './festtage.ts';
+import { RIVALEN, type RivaleId } from './daten/wettbewerb.ts';
+import { type Festtag, festtageImJahr, festtagInWoche, imWettbewerb, ligaImDativ, mitFesttag, veranstaltung, wettbewerbImAkkusativ } from './festtage.ts';
 import { festerZufall, fuelleText, kalender } from './grundlagen.ts';
 import { briefschluss, schreibeBrief } from './post.ts';
 import {
@@ -62,7 +62,7 @@ function schreibe(
   const werte: Record<string, string> = {
     gestuet: stand.gestuet.name, unser, ...extra,
     ...(v ? {
-      dieVeranstaltung: `${ARTIKEL[DISZIPLIN[v.disziplin].genus].nominativ} ${LIGEN[v.liga][v.disziplin]}`,
+      dieVeranstaltung: wettbewerbImAkkusativ(v.liga, v.disziplin),
       imWettbewerb: imWettbewerb(v.liga, v.disziplin),
       beimFest: mitFesttag('bei', festtagInWoche(v.woche)?.name ?? ''),
     } : {}),

@@ -780,6 +780,14 @@ test('Rivalen: Aushängeschild am Anschlagbrett und in der Rangliste, Rivalen-Ka
   // neue Adresse (anderer Suchteil), damit die Seite neu lädt und das Fenster aus der Adresse öffnet
   await s.gehe('/?demo=rivalen&teil=brief#/kontor?fenster=brief:rivale');
   pruefe(await s.warteAuf(`document.querySelector('[data-fensterschicht] [data-briefbild][data-aushaengeschild]') !== null`, 5000), 'Brief eines Rivalen mit seinem Aushängeschild');
+  // gesiegelt mit dem Siegel seines Gestüts (ADR 0027, Nachtrag 2026-11-17), das Bild ist geladen
+  pruefe(await s.warteAuf(`(() => {
+    const brief = [...document.querySelectorAll('[data-fensterschicht] [data-briefsiegel]')][0];
+    const bild = brief?.querySelector('img');
+    const rivale = document.querySelector('[data-fensterschicht] [data-aushaengeschild]')?.getAttribute('data-aushaengeschild');
+    return !!bild && bild.complete && bild.naturalWidth > 0 && brief.getAttribute('data-briefsiegel') === rivale
+      && brief.querySelector('[data-siegel]')?.getAttribute('data-siegel') === 'siegel-' + rivale;
+  })()`, 5000), 'Brief eines Rivalen mit dem Siegel seines Absenders');
   pruefe(await s.klickeKnopf('Rivalen-Karte'), 'Brief → Rivalen-Karte');
   pruefe(await s.warteAuf(`document.querySelector('[data-fensterschicht] [data-rivalenkarte]') !== null`, 5000), 'Rivalen-Karte aus dem Brief');
   await s.schliesseAlles();

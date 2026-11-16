@@ -37,9 +37,10 @@
  *   am Bergsee ein gewöhnlicher Ausflug. Spaten und Laterne sind gekauft, Seil und Proviant nicht. Mindestens zwei
  *   besondere Tage sind übrig, die Seiten des Abenteuerbuchs ungelesen
  * - `proben`: der Stand `ausgebaut` vor den Proben der Schatzsuchen (ADR 0024): die Gerüchte vom Helm des Drachenreiters
- *   und von der Krone der Nebelinseln (nachgetragen), Laterne und Proviant gekauft. Ein Ausflug zu den Ruinen führt
- *   zur Probe „Ranken wegbrennen“, einer zum Wolkenkamm (im Flug) zu „Durch die Schlucht“; für Aufnahmen beginnt
- *   `?ausflug=D1:ruinen` den Ausflug gleich beim Laden (spiel.svelte.ts)
+ *   (mit dem Hinweis vom Burggraben) und von der Krone der Nebelinseln (nachgetragen), Laterne und Proviant gekauft,
+ *   noch kein Spaten; drei besondere Tage übrig. Ein Ausflug zu den Ruinen führt zur Probe „Ranken wegbrennen“, einer
+ *   zum Wolkenkamm (im Flug) zu „Durch die Schlucht“; für Aufnahmen beginnt `?ausflug=D1:ruinen` den Ausflug gleich beim
+ *   Laden (spiel.svelte.ts). Der Durchspieltest spielt von hier die Schatzsuche des Drachenreiters zu Ende
  */
 import {
   DISZIPLINEN, type Disziplin, GERAETE, type GeraetId, type PartnerArt, type SpielArt, type Spielstand, type StartErgebnis, type Zeitraumbericht, baueAus, behalteJungtier, benenneDrache,
@@ -605,10 +606,12 @@ function probenDemo(): Demo {
   let { stand: s, bericht } = ausgebaut();
   for (const st of s.wettbewerb.offeneStarts) s = versuche(s, (x) => werteStartAus(x, st.id, 'coach').stand);
   // nachgetragen: die Gerüchte (im Spiel aus dem Mosaik im Burghof bzw. der Landung im Nebel)
-  const geruechte: GeruechtId[] = ['drachenreiter', 'steinkreis'];
+  const geruechte: GeruechtId[] = ['drachenreiter', 'burggraben', 'steinkreis'];
   s = { ...s, ausfluege: { ...s.ausfluege, geruechte: [...new Set([...s.ausfluege.geruechte, ...geruechte])] } };
   s = reich(s, 400);
   for (const g of ['laterne', 'proviant'] as const) s = versuche(s, (x) => kaufeGegenstand(x, g));
+  // drei besondere Tage: Burgkeller, einmal daneben gegraben, einmal richtig
+  for (let i = 0; i < 8 && besondereTage(s).uebrig < 3; i++) ({ stand: s, bericht } = woche(s));
   return { stand: s, bericht };
 }
 

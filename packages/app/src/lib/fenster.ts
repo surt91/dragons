@@ -23,6 +23,11 @@ export function istRaum(id: string): id is RaumId {
 
 export type SteckbriefReiter = 'steckbrief' | 'lebensbuch' | 'gene' | 'abstammung';
 
+/** Reiter der Drachenhändlerin. */
+export const HAENDLER_REITER = ['kaufen', 'verkaufen', 'ausruestung'] as const;
+export type HaendlerReiter = (typeof HAENDLER_REITER)[number];
+const istHaendlerReiter = (x: string): x is HaendlerReiter => (HAENDLER_REITER as readonly string[]).includes(x);
+
 /** Linke Seite des Zuchtbuchs: Stammbaum der Linie oder die zwölf Plätze. */
 export type ZuchtbuchReiter = 'stammbaum' | 'eingetragen';
 
@@ -73,7 +78,8 @@ export type FensterAuftrag =
   | { art: 'spielstaende' }
   | { art: 'person'; personalId: string }
   | { art: 'gesinde' }
-  | { art: 'haendler' }
+  /** Drachenhändlerin, optional bei einem Reiter aufgeschlagen (Kaufen, Verkaufen, Ausrüstung). */
+  | { art: 'haendler'; reiter?: HaendlerReiter }
   | { art: 'geraetehaendler' }
   | { art: 'anschlagbrett' }
   | { art: 'minispiel'; startId: string }
@@ -216,7 +222,7 @@ const KURZTEXT: { readonly [A in FensterArt]: KurztextLeser<A> } = {
   spielstaende: nurArt('spielstaende'),
   person: (wert) => (wert ? { art: 'person', personalId: wert } : null),
   gesinde: nurArt('gesinde'),
-  haendler: nurArt('haendler'),
+  haendler: (wert) => (istHaendlerReiter(wert) ? { art: 'haendler', reiter: wert } : { art: 'haendler' }),
   geraetehaendler: nurArt('geraetehaendler'),
   anschlagbrett: nurArt('anschlagbrett'),
   minispiel: (wert, _, st) => {

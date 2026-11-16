@@ -1,0 +1,165 @@
+/**
+ * Abenteuer Teil 2 in der App (ADR 0024): Vorführstände, Fensteradressen, Wandkarte, Kontor, „Karte lesen“ (Ansicht)
+ * und die Schätze in der Vitrine.
+ */
+import { describe, expect, it } from 'vitest';
+import {
+  AUSFLUGSZIELE, type AusflugszielId, BESONDERE_FUNDSTUECKE, type FundstueckId, SELTENHEIT, type Spielstand, abenteuerbuch, ausflugsProbe,
+  ausruestung, baueAus, beginneAusflug, besondereTage, gebaeudeStufe, kartelesen, karte, laufenderAusflug, moeglicheLagen, neuesSpiel,
+  nimmFundstueckAuf, stelleAuf, trophaeenzimmer,
+} from '@drachen/kern';
+import { DEMOS } from '../src/lib/demo.ts';
+import { fensterAusText } from '../src/lib/fenster.ts';
+import { GESTUET_LAGE, KARTE_BILD, STADT_LAGE, ZIEL_LAGE, kartenAnsicht } from '../src/lib/karte.ts';
+import { feldBeschreibung, feldName, felder, gelaendeDerKarte, spaltenNamen } from '../src/minispiele/kartelesen/ansicht.ts';
+import { bild, istPlatzhalter } from '../src/raeume/bilder.ts';
+import { szeneFuer } from '../src/raeume/index.ts';
+
+const abenteuer = DEMOS.abenteuer().stand;
+const stand0 = neuesSpiel(1);
+
+describe('Vorführstand abenteuer', () => {
+  const buch = abenteuerbuch(abenteuer);
+  const schatzsuche = (ziel: AusflugszielId) => buch.seiten.find((x) => x.ziel === ziel)?.eintraege.find((e) => e.art === 'schatzsuche');
+
+  it('Köhlerin abgeschlossen mit dem Holzdrachen in der Truhe; Drachenreiter mit Plan der Burg; Wrack nur Gerücht, das Seil fehlt', () => {
+    const koehlerin = schatzsuche('wald');
+    expect(koehlerin?.zustand).toBe('abgeschlossen');
+    expect(trophaeenzimmer(abenteuer).truhe.some((x) => x.art === 'fundstueck' && x.fundstueck.id === 'holzdrache')).toBe(true);
+    const reiter = schatzsuche('ruinen');
+    expect(reiter?.zustand).toBe('erlebt');
+    expect(reiter?.art === 'schatzsuche' && reiter.funde).toContain('Plan der Burg');
+    const wrack = schatzsuche('kueste');
+    expect(wrack?.zustand).toBe('geruecht');
+    expect(wrack?.art === 'schatzsuche' && wrack.naechster?.fehlt).toEqual(['Seil']);
+  });
+
+  it('ein Ziel nur besucht, Ausrüstung teils gekauft, zwei besondere Tage übrig, alles ungelesen', () => {
+    expect(buch.seiten.find((x) => x.ziel === 'bergsee')?.besucht).toBe(true);
+    const besitz = ausruestung(abenteuer).map((g) => g.id);
+    expect(besitz).toEqual(expect.arrayContaining(['spaten', 'laterne']));
+    expect(besitz).not.toContain('seil');
+    expect(besitz).not.toContain('proviant');
+    expect(besondereTage(abenteuer).uebrig).toBeGreaterThanOrEqual(2);
+    expect(buch.neu).toBeGreaterThan(0);
+  });
+
+  it('der nächste Ausflug zu den Ruinen führt zur Grabung mit „Karte lesen“, die Hinweise machen die Stelle eindeutig', () => {
+    const drache = Object.values(abenteuer.drachen).find((d) => abenteuer.ausfluege.erlebt['reiter-keller']?.ersterDrache === d.id)!;
+    const s = beginneAusflug(abenteuer, drache.id, 'ruinen').stand;
+    expect(laufenderAusflug(s)?.szeneId).toBe('reiter-graben');
+    const p = ausflugsProbe(s, 0);
+    expect(p?.art).toBe('karte');
+    if (p?.art !== 'karte') return;
+    expect(p.karte.hinweise).toHaveLength(3);
+    expect(kartelesen.moeglicheStellen(p.karte)).toHaveLength(1);
+  });
+});
+
+describe('Vorführstand proben', () => {
+  const s = DEMOS.proben().stand;
+  it('zu den Ruinen: „Ranken wegbrennen“; zum Wolkenkamm im Flug: „Durch die Schlucht“', () => {
+    const ruinen = beginneAusflug(s, 'D1', 'ruinen').stand;
+    expect(ausflugsProbe(ruinen, 0)).toMatchObject({ art: 'disziplin', kulisse: 'ranken', disziplin: 'zielschiessen' });
+    const kamm = beginneAusflug(s, 'D3', 'wolkenkamm').stand;
+    expect(ausflugsProbe(kamm, 0)).toMatchObject({ art: 'disziplin', kulisse: 'schlucht', disziplin: 'rennen' });
+  });
+});
+
+describe('Fensteradressen', () => {
+  it('Probe, Abenteuerbuch und Wandkarte', () => {
+    expect(fensterAusText('probe:0', stand0)).toEqual({ art: 'probe', wahl: 0 });
+    expect(fensterAusText('probe:1', stand0)).toEqual({ art: 'probe', wahl: 1 });
+    expect(fensterAusText('probe:2', stand0)).toBeNull();
+    expect(fensterAusText('abenteuerbuch', stand0)).toEqual({ art: 'abenteuerbuch' });
+    expect(fensterAusText('abenteuerbuch:wald', stand0)).toEqual({ art: 'abenteuerbuch', ziel: 'wald' });
+    expect(fensterAusText('karte', stand0)).toEqual({ art: 'karte' });
+  });
+});
+
+describe('Wandkarte und Kontor', () => {
+  it('unbekannte Ziele bleiben verborgen, bekannte stehen nach dem Kern auf der Karte', () => {
+    const orte = karte(stand0);
+    expect(Object.values(orte).map(kartenAnsicht).every((a) => a === 'verborgen')).toBe(true);
+    const k = karte(abenteuer);
+    expect(kartenAnsicht(k.wald)).toBe('abgeschlossen');
+    expect(kartenAnsicht(k.kueste)).toBe('gehoert');
+    expect(kartenAnsicht(k.bergsee)).toBe('besucht');
+    expect(kartenAnsicht(k.wolkenkamm)).toBe('verborgen');
+  });
+
+  it('Lagen im Bild; die Platzhalter-Skizze nutzt dieselben (werkzeuge/platzhalter.py)', () => {
+    for (const l of [...Object.values(ZIEL_LAGE), GESTUET_LAGE, STADT_LAGE]) {
+      expect(l.u).toBeGreaterThan(0.03);
+      expect(l.u).toBeLessThan(0.97);
+      expect(l.v).toBeGreaterThan(0.03);
+      expect(l.v).toBeLessThan(0.97);
+    }
+    expect(Object.keys(ZIEL_LAGE).sort()).toEqual(Object.keys(AUSFLUGSZIELE).sort());
+    const py = Object.values(import.meta.glob<string>('../werkzeuge/platzhalter.py', { query: '?raw', import: 'default', eager: true }))[0]!;
+    for (const [ziel, l] of Object.entries(ZIEL_LAGE)) expect(py).toContain(`"${ziel}": (${l.u}, ${l.v})`);
+    expect(py).toContain(`KA_GESTUET, KA_STADT = (${GESTUET_LAGE.u}, ${GESTUET_LAGE.v}), (${STADT_LAGE.u}, ${STADT_LAGE.v})`);
+    expect(istPlatzhalter(KARTE_BILD)).toBe(true);
+    expect(bild(KARTE_BILD).breite / bild(KARTE_BILD).hoehe).toBeCloseTo(4 / 3);
+  });
+
+  it('im Kontor: das Abenteuerbuch auf dem Schreibtisch (neue Einträge in der Statuszeile), die Wandkarte öffnet die Karte', () => {
+    for (const stufe of [1, 2, 3]) {
+      let s: Spielstand = { ...abenteuer, gestuet: { ...abenteuer.gestuet, geld: 99999 } };
+      while (gebaeudeStufe(s, 'kontor') < stufe) s = baueAus(s, 'kontor');
+      const sz = szeneFuer('kontor', s);
+      const buch = sz.objekte.find((o) => o.id === 'abenteuerbuch');
+      expect(buch?.hotspot?.aktion).toEqual({ art: 'fenster', fenster: { art: 'abenteuerbuch' } });
+      expect(buch?.hotspot?.text).toMatch(/neue Einträge/);
+      expect(sz.flaechen.find((f) => f.id === 'wandkarte')?.hotspot.aktion).toEqual({ art: 'fenster', fenster: { art: 'karte' } });
+    }
+  });
+});
+
+describe('Karte lesen: Ansicht', () => {
+  const aufgabe: kartelesen.KartenAufgabe = {
+    breite: 6, hoehe: 5, gelaende: Array.from({ length: 30 }, (_, i) => (i % 2 ? 'sand' : 'wiese')),
+    landmarken: [{ art: 'wrack', lage: { spalte: 1, zeile: 0 } }], hinweise: [], ausgeschlossen: [{ spalte: 5, zeile: 4 }],
+  };
+
+  it('Felder heißen wie auf alten Karten (A1 oben links), mit Gelände, Landmarke und Zustand', () => {
+    expect(spaltenNamen(6)).toEqual(['A', 'B', 'C', 'D', 'E', 'F']);
+    expect(feldName({ spalte: 2, zeile: 3 })).toBe('C4');
+    let g = kartelesen.starteGrabung(aufgabe);
+    g = kartelesen.notiere(aufgabe, kartelesen.zeigeAuf(aufgabe, g, { spalte: 1, zeile: 0 }));
+    const z = felder(aufgabe, g);
+    expect(z).toHaveLength(5);
+    expect(z[0]).toHaveLength(6);
+    expect(feldBeschreibung(z[0]![1]!)).toBe('B1, Sand, Wrack, von dir durchgestrichen');
+    expect(feldBeschreibung(z[4]![5]!)).toBe('F5, Sand, die Spürnase wittert hier nichts');
+    expect(z[0]![1]!.zeiger).toBe(true);
+    expect(gelaendeDerKarte(aufgabe)).toEqual(['wiese', 'sand']);
+  });
+});
+
+describe('Schätze in der Vitrine', () => {
+  const schaetze = (Object.keys(BESONDERE_FUNDSTUECKE) as FundstueckId[]).filter((id) => BESONDERE_FUNDSTUECKE[id].herkunft === 'schatzsuche');
+
+  it('alle vier Schätze (je eine Seltenheit, 1×1 bis 3×2) liegen nach dem Fund in der Truhe und passen ab Kontor-Stufe 2 zusammen in die Vitrine', () => {
+    expect(new Set(schaetze.map((id) => BESONDERE_FUNDSTUECKE[id].seltenheit))).toEqual(new Set(Object.keys(SELTENHEIT)));
+    let s: Spielstand = { ...abenteuer, gestuet: { ...abenteuer.gestuet, geld: 99999 } };
+    while (gebaeudeStufe(s, 'kontor') < 2) s = baueAus(s, 'kontor');
+    for (const id of schaetze) s = nimmFundstueckAuf(s, id, 'D1').stand;
+    expect(trophaeenzimmer(s).truhe.filter((x) => x.art === 'fundstueck' && schaetze.includes(x.fundstueck.id))).toHaveLength(4);
+    // die größten zuerst, jedes an die erste freie Lage
+    const nachGroesse = [...schaetze].sort((a, b) => {
+      const g = (id: FundstueckId) => SELTENHEIT[BESONDERE_FUNDSTUECKE[id].seltenheit].groesse;
+      return g(b).breite * g(b).hoehe - g(a).breite * g(a).hoehe;
+    });
+    for (const id of nachGroesse) {
+      const stueck = { art: 'fundstueck', id } as const;
+      const lage = moeglicheLagen(s, stueck, 'vitrine')[0];
+      expect(lage, id).toBeDefined();
+      s = stelleAuf(s, stueck, { ort: 'vitrine', lage: lage! });
+    }
+    expect(trophaeenzimmer(s).vitrine.stuecke.filter((x) => x.art === 'fundstueck')).toHaveLength(4);
+    // in der Vitrine des Raums stehen sie als Bild bzw. gezeichneter Platzhalter je Seltenheit
+    const sz = szeneFuer('trophaeenzimmer', s);
+    for (const id of schaetze) expect(sz.objekte.some((o) => o.id.includes(id))).toBe(true);
+  });
+});

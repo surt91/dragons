@@ -11,7 +11,8 @@
   Bedienung: Maus – Feld anklicken wählt es, Rechtsklick streicht durch; Tastatur – Pfeile bewegen den Zeiger,
   Leertaste streicht durch, Eingabe gräbt. Wie in der Spielbühne steht der Ausstieg des Fensters (`ausstieg.svelte.ts`)
   bei den Knöpfen des Spiels, solange es läuft. Haken: `data-minispiel="kartelesen"`, `data-feld`, `data-zeiger`,
-  `data-notiert`, `data-ausgeschlossen`, `data-gelaende`, `data-landmarke`.
+  `data-notiert`, `data-ausgeschlossen`, `data-gelaende`, `data-landmarke`; je Hinweis `data-hinweis-art` (der Hinweis
+  als Daten, wie er im Text steht) und `data-bei` (Feld der genannten Landmarke) – für Prüfungen, die die Karte lesen.
 -->
 <script lang="ts">
   import { onMount, untrack } from 'svelte';
@@ -162,7 +163,9 @@
     <h3>Hinweise</h3>
     <ol class="karte-hinweise liste-schlicht" data-hinweise>
       {#each aufgabe.hinweise as h (h.nummer)}
-        <li data-hinweis={h.nummer}><q>{h.text}</q> <span class="leise klein">{quellen[h.nummer] ?? ''}</span></li>
+        <li data-hinweis={h.nummer} data-hinweis-art={JSON.stringify(h.hinweis)} data-bei={'landmarke' in h.hinweis ? feldName(aufgabe.landmarken[h.hinweis.landmarke]!.lage) : undefined}>
+          <q>{h.text}</q> <span class="leise klein">{quellen[h.nummer] ?? ''}</span>
+        </li>
       {/each}
     </ol>
     {#if aufgabe.ausgeschlossen.length > 0}

@@ -8,7 +8,9 @@
     MARKT, angebotsInfo, belegteBoxen, gegenstandsAngebot, kapazitaet, kaufeDrache, kaufeGegenstand, pruefeKauf, stallDrachen, verkaufeDrache,
     verkaufspreis,
   } from '@drachen/kern';
+  import { untrack } from 'svelte';
   import Fenster from './Fenster.svelte';
+  import type { HaendlerReiter } from '../lib/fenster.ts';
   import Portraet from './Portraet.svelte';
   import ArtAngabe from '../lib/komponenten/ArtAngabe.svelte';
   import DrachenBild from '../lib/komponenten/DrachenBild.svelte';
@@ -20,14 +22,14 @@
   import { drachenAussehen, kurzname } from '../raeume/hilfen.ts';
   import { alterText, formatGold, geschlechtText, geschlechtZeichen, phaseName, zertifikatText } from '../lib/texte.ts';
 
-  let { schliessen }: { schliessen: () => void } = $props();
+  let { reiter: reiterStart, schliessen }: { reiter?: HaendlerReiter; schliessen: () => void } = $props();
   const s = $derived(spiel.stand);
   /** Angebote (seltene Arten zuerst, wie im Gehege) mit den Artanteilen des Tiers für Info und Abzeichen der seltenen Art. */
   const angebote = $derived(seltenZuerst(s.markt.angebot, (a) => a.drache.artanteile).map((a) => ({ ...angebotsInfo(s, a.id), artanteile: a.drache.artanteile })));
   const eigene = $derived(stallDrachen(s));
   const auffrischenIn = $derived(Math.max(1, MARKT.auffrischenAlleWochen - (s.woche - s.markt.aufgefrischt)));
   const ausruestung = $derived(gegenstandsAngebot(s));
-  let reiter = $state<'kaufen' | 'verkaufen' | 'ausruestung'>('kaufen');
+  let reiter = $state<HaendlerReiter>(untrack(() => reiterStart ?? 'kaufen'));
   let verkaufFragen = $state<string | null>(null);
 </script>
 

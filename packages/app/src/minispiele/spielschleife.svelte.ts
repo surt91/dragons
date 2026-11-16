@@ -10,6 +10,12 @@ export interface SchleifenOptionen {
   readonly haltBei?: number | undefined;
 }
 
+/**
+ * Zahl der Spielschleifen zwischen `starten` und `stoppen` (reaktiv). Solange ein Minispiel läuft, rechnet die App im
+ * Leerlauf nichts vor (lib/mustervorrat.svelte.ts).
+ */
+export const spielschleifen = $state({ laufend: 0 });
+
 export class Spielschleife {
   /** Der Spieler hat angehalten (Pause, Escape, Fenster verborgen). */
   pausiert = $state(false);
@@ -20,6 +26,7 @@ export class Spielschleife {
   private pausen = 0;
   private bild = 0;
   private aktiv = false;
+  private gezaehlt = false;
   private zuEnde = false;
   private readonly beiBild: (spielzeit: number) => void;
   private readonly halt: number | undefined;
@@ -33,6 +40,8 @@ export class Spielschleife {
   starten(): void {
     this.beginn = performance.now();
     this.aktiv = true;
+    if (!this.gezaehlt) spielschleifen.laufend++;
+    this.gezaehlt = true;
     this.bild = requestAnimationFrame(this.schleife);
   }
 
@@ -78,6 +87,8 @@ export class Spielschleife {
   /** Schleife anhalten (Abbau der Komponente). */
   stoppen(): void {
     this.aktiv = false;
+    if (this.gezaehlt) spielschleifen.laufend--;
+    this.gezaehlt = false;
     cancelAnimationFrame(this.bild);
   }
 

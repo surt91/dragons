@@ -8,6 +8,7 @@ import './stil/ladebildschirm.css';
 import { mount } from 'svelte';
 import App from './App.svelte';
 import { einstellungenVerbinden } from './lib/einstellungen.svelte.ts';
+import { starteMustervorrat } from './lib/mustervorrat.svelte.ts';
 import { navigation, pfadZuHashUmleiten } from './lib/navigation.svelte.ts';
 import { ueberwacheStart, zeigeNotfall } from './lib/notfall.ts';
 import { spiel } from './lib/spiel.svelte.ts';
@@ -36,7 +37,8 @@ async function starte(): Promise<ReturnType<typeof mount> | undefined> {
       startUeberwachungBeenden();
       if (!ziel.querySelector('.raumbuehne, main')) zeigeNotfall(new Error('Die Oberfläche wurde nicht aufgebaut.'));
     }, 3000);
-    void nachDemStart(plan.stufe2);
+    // nach Stufe 2 rechnet der Leerlauf Schuppenmuster für Zuchtbuch und Paarungsbuch vor
+    void nachDemStart(plan.stufe2).then(starteMustervorrat);
     return app;
   } catch (fehler) {
     zeigeNotfall(fehler);

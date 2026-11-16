@@ -143,19 +143,30 @@ async function speicherabzug(browser) {
   const art = new Map();
   for (const e of teile) if (e.ph === 'M' && e.name === 'process_name') art.set(e.pid, e.args.name);
   const je = {};
+  const tief = {};
   for (const e of teile) {
     if (e.ph !== 'v') continue;
     const p = (art.get(e.pid) ?? String(e.pid)).replace(/ .*$/, '');
     for (const [name, d] of Object.entries(e.args?.dumps?.allocators ?? {})) {
-      // oberste und zweite Ebene (z. B. „gpu“ und „gpu/gl“); tiefere Ebenen sind in diesen enthalten
-      if (name.split('/').length > 2) continue;
       const groesse = parseInt(d.attrs?.size?.value ?? '0', 16);
       if (!groesse) continue;
+      // alle Ebenen ab 256 KB, ohne Kennungen einzelner Objekte (Ziffern, Adressen), zusammengefasst: wer hält den Speicher?
+      if (groesse >= 256 * 1024 && /^(skia|gpu|cc|canvas|blink_gc|v8|discardable|image_decode|web_cache)/.test(name)) {
+        const art2 = name.replace(/0x[0-9a-f]+/gi, '*').replace(/([_/])[0-9a-f:]{6,}(?=\/|$)/gi, '$1*').replace(/([_/])-?\d+(?=\/|$)/g, '$1*');
+        tief[p] ??= {};
+        tief[p][art2] ??= { n: 0, bytes: 0, groesste: [] };
+        const t = tief[p][art2];
+        t.n++;
+        t.bytes += groesse;
+        t.groesste = [...t.groesste, groesse].sort((a, b) => b - a).slice(0, 8);
+      }
+      // oberste und zweite Ebene (z. B. „gpu“ und „gpu/gl“); tiefere Ebenen sind in diesen enthalten
+      if (name.split('/').length > 2) continue;
       je[p] ??= {};
       je[p][name] = (je[p][name] ?? 0) + groesse;
     }
   }
-  return je;
+  return { je, tief };
 }
 
 // ------------------------------------------------------------------ ein Lauf
@@ -321,8 +332,10 @@ async function lauf(app, basis, szeneName, grafik, drossel, { profil }) {
       blobUrls: z.blobUrls, blobBytes: z.blobBytes, groessteTexturen: z.groessteTexturen,
       gpuRssKb: gpu ? rssKb(gpu.id) : null, rendererRssKb: renderer2.reduce((a, p) => a + (rssKb(p.id) || 0), 0),
       gpuNvidiaMib: gpu ? nvidiaMib(gpu.id) : null,
-      zuteiler: await speicherabzug(browser).catch((f) => ({ fehler: f.message })),
     };
+    const abzug = await speicherabzug(browser).catch((f) => ({ je: { fehler: f.message }, tief: null }));
+    ergebnis.speicher.zuteiler = abzug.je;
+    ergebnis.speicher.zuteilerTief = abzug.tief;
     return ergebnis;
   } finally {
     await browser.close();
@@ -407,6 +420,8 @@ function zusammenfassen(laeufe, distOrdner) {
   }
   speicher.groessteTexturen = gemessen[0]?.speicher.groessteTexturen;
   speicher.zuteiler = gemessen[0]?.speicher.zuteiler;
+  // tiefe Ebenen (Zahl und Bytes je Art, ab 256 KB): nur im JSON, zum Nachsehen, wer den Speicher hält
+  speicher.zuteilerTief = gemessen[0]?.speicher.zuteilerTief;
   const netz = gemessen[0]?.netz ? {
     stufe1Bytes: statistik(gemessen.map((l) => l.netz.stufe1Bytes)), stufe2Bytes: statistik(gemessen.map((l) => l.netz.stufe2Bytes)),
     jeArt: gemessen[0].netz.jeArt, doppelt: gemessen[0].netz.doppelt, dateien: gemessen[0].netz.dateien, liste: gemessen[0].netz.liste,

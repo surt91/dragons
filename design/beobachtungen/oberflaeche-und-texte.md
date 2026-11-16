@@ -20,6 +20,9 @@ Spieltexte (ADR 0016), Fenster, Schrift, Zeiger, Meldungen, Briefe. Regeln: [Tex
 
 | Punkt | Quelle | Status | Idee |
 |---|---|---|---|
+| „Gestüt gründen“ bei 1280 × 720: Auf dem Blatt der Urkunde und in der Werkstatt muss man scrollen (Urkunde ragt unter den Rand, lange Gen-Gruppen); mit großer Schrift schon bei den Wappen | Spielstart 2026-11-17 | beobachten | Urkunde kleiner setzen oder ihre Vorschau einklappbar; Werkstatt-Gruppen „Leistung“ und „Gesundheit“ teilen |
+| Werkstatt: Die Auswahl je Anlage ist ein Ausklappfeld mit Name und Punkten („Stufe 3 (+16)“); Leistungsanlagen heißen „Stufe 0–5“, ohne was sie im Attribut bringen | Spielstart 2026-11-17 | zur Abnahme | Wirkung als Zahl („Odem-Kraft +7“) aus dem Katalog; Erklärungen je Gen aus dem Gen-Katalog als Info-Einträge |
+| Der Name des Züchters steht auf der Urkunde, aber noch in keinem Brief | Spielstart 2026-11-17 | offen | Anrede in amtlichen Briefen („Sehr geehrte …“) |
 | Lange Fenster: Ei-Vergleich mit allen Geräten und die Tabellen des Skelettspiegels brauchen Scrollen; der Knopf „Vermitteln“ im Steckbrief liegt weit unten | App-Bericht Teil 2 | beobachten | im Spieltest prüfen |
 | Die „?“-Marken der Nachwuchs-Vorschau sitzen pauschal und passen nicht zu jeder Haltung (aufrechter Wyvern) | App-Bericht Teil 2 | beobachten | Lage aus der Geometrie des Drachen ableiten |
 | Der Treffertest der Bühne beachtet Masken nicht: Ein Klick auf den vom Pult verdeckten Teil eines großen Tiers öffnet die Kinderstube statt des Paarungsbuchs | Umsetzung offene Punkte | offen | Masken im Treffertest berücksichtigen |

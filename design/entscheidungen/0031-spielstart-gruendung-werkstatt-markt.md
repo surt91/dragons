@@ -1,0 +1,93 @@
+# 0031 – Spielstart: Gründungsurkunde, Gründerwerkstatt mit Punktesystem, Gründungsmarkt, drei Voreinstellungen
+
+- Status: vorgeschlagen (Richtung vom Auftraggeber entschieden: Werkstatt in 1.0, Ideal-Allele erlaubt, wenn die Punkte reichen, drei Voreinstellungen Schwer, Normal, Sandbox – Zahlen, Namen und Texte vorläufig, abzunehmen; offen: ob die Voreinstellungen auch das laufende Spiel verstellen)
+- Datum: 2026-11-17
+- Ergänzt: [ADR 0011](0011-zucht-mit-ertrag.md) (Nachtrag: „nie alle Ideal-Allele“ gilt für erzeugte Gründer, nicht für die Werkstatt), [ADR 0012](0012-jedes-ei-erzaehlt.md) (klassischer Start bleibt das Lehrpaar), [ADR 0017](0017-lindwurm-als-vierte-art.md) und [ADR 0029](0029-himmelsdrache-als-fuenfte-art.md) (seltene Arten bei der Gründung nur in der Sandbox), [ADR 0023](0023-trophaeenzimmer-im-kern.md) (neues Wandstück)
+- Betrifft: [Spielstart](../systeme/spielstart.md), Kern-README „Stellwerte“ und „Gründung“, [Balancing](../balancing.md)
+
+## Kontext
+
+Der Entwurf [Spielstart](../systeme/spielstart.md) sieht eine Gründungsurkunde, Schwierigkeitsgrade und drei Startvarianten vor: klassisch, Startdrachen wählen (Gründungsmarkt), selbst erschaffen (Gründerwerkstatt mit Punktesystem). Der Auftraggeber hat am 2026-11-17 entschieden: „ich möchte die Gründerwerkstatt in 1.0. Idealallele dürfen eingebaut werden, wenn die Punkte dafür ausreichen. Es soll 3 Presets geben für Start-Punktewerte: Schwer, normal und Sandbox (wo alles erlaubt ist)“. Offen ist, ob diese drei Voreinstellungen zugleich die Schwierigkeitsgrade des laufenden Spiels sind (Startgold, Preise, Gegner). Die Stellwerte dafür laufen seit dem Umbau F13 über eine Stelle (`stellwerte.ts`).
+
+## Entscheidung
+
+1. **Eine Aufzählung.** `Schwierigkeit` hat drei Werte: `schwer`, `ausgewogen` (Name „Normal“) und `sandbox`. `ausgewogen` bleibt als Kennung, weil der Grad schon vorher so hieß; „Ausgewogen“ des Entwurfs und „Normal“ des Auftraggebers sind derselbe Grad. Je Grad gibt es
+   - eine Zeile in `SCHWIERIGKEITEN` (Startgold, Preise, Gegnerniveau, Führungsdeckel): **vorläufig überall 1**, die Grade verstellen das laufende Spiel also nicht. Die Antwort des Auftraggebers ist je Grad diese eine Zeile (Vorlage unten).
+   - eine Zeile in `GRUENDUNG_JE_GRAD`: Gründungspunkte und ob Seltenes erlaubt ist.
+2. **Gründungsurkunde.** Name des Gestüts (zugleich Zwingername), Name des Züchters (freiwillig), Kürzel der Kennzeichen (zwei Buchstaben, Vorschlag aus dem Namen), Wappen aus Feld- und Figurenfarbe und einem von sechs Symbolen, Voreinstellung, Startweg. Das Wappen zeichnet das Programm (kein gemaltes Bild); es steht auf der Urkunde, im Kopf amtlicher Briefe und im Menü. Die Urkunde hängt als Wandstück im Trophäenzimmer (vorhandenes Modell, ein Eintrag in `WANDSTUECKE`). Nicht gebaut: Weltsamen als Feld (der Samen kommt zufällig bzw. aus `?seed=`), Optionen (Assistenzmodus steht im Menü), Banner, Siegel und Rosetten mit dem Wappen in den Räumen (brauchten Bilder).
+3. **Startwege.** Ohne Angabe ist der Start **klassisch und Zug für Zug wie vorher** (Langzeit-Probe byte-gleich, Durchspieltest unverändert). Werkstatt und Markt bauen die Gründer aus Entwürfen; ein erstes Ei liegt im Nest, wenn ein Paar derselben Art dabei ist.
+4. **Gründerwerkstatt** (ein Paar derselben Art, Weibchen und Männchen). Ausgangspunkt ist der Wildtyp der Art (0 Punkte). Kosten je Allelkopie werden aus Katalog und Häufigkeiten berechnet (`WERKSTATT_KOSTEN`):
+   - Merkmale des Aussehens und Körperbaus: `runde(4 · log2(häufigstes / gewähltes))`, reinerbig doppelt; Ideal-Allele +4 je Kopie.
+   - Anlagen mit Stufen (Leistung, Wesen, Zucht): `4 · Δ²` je Kopie über dem Wildtyp; Stufen darunter geben 2 je Stufe zurück. Höher, als die Art in der Wildbahn trägt, geht es nicht (Obergrenze etwa Art + 2 Stufen, +28 im Attribut).
+   - Erbkrankheiten geben 3, verdeckte Lasten 1 je Kopie zurück; die Rückgabe ist **je Paar auf 20 gedeckelt** (Entwurf: „höchstens +20“).
+   - Wählbar ist, was die Art in der Wildbahn trägt; Mutationen und Hybrid-Elemente nie, Ur-Allele (Urschwinge) nur in der Sandbox.
+   - Ideal-Allele sind erlaubt, wenn die Punkte reichen; die Regel „nie alle“ aus ADR 0011 gilt hier nicht (Nachtrag dort).
+5. **Gründungsmarkt** aus dem Weltsamen: acht junge Erwachsene, abwechselnd Weibchen und Männchen, Zuchttiere mit Ideal-Allelen und ein bis zwei Zertifikaten, Wildfänge ohne; die letzten beiden sind ein kostenloses Wildfang-Paar derselben Art. Zwei oder drei wählen, mindestens ein Weibchen und ein Männchen, im Rahmen der Gründungspunkte. Preis in Gründungspunkten: `0,3 · (Wert − 40)`, nie unter 0. Wert = Ideal-Allele wie in der Werkstatt, Leistungsstufen linear in beide Richtungen, Nachteile als Rückgabe. Der Werkstattpreis passt hier nicht: Ein Wildtier trägt viele seltene, aber wertneutrale Allele und streut nach oben wie unten; ein zufälliges Gründerpaar kostete in der Werkstatt im Median 465 Punkte.
+6. **Arten.** In Schwer und Normal nur die verbreiteten Arten (es gilt die Rufschwelle der seltenen, ADR 0017/0029; der Gründungsmarkt ist ein Händler zu Beginn), in der Sandbox alle fünf.
+7. **Spielstand:** nur optionale Felder mit festgelegter Bedeutung (Kern-Regel 5), kein Versionssprung: `gestuet.zuechter` (fehlt: keiner), `gestuet.wappen` (fehlt: rot mit goldenem Ei), `gruendung.weg` (fehlt: klassisch), `schwierigkeit` (fehlt: Normal).
+
+## Punktwerte der Voreinstellungen (vorläufig, abzunehmen)
+
+| Voreinstellung | Gründungspunkte | Arten | Ur-Allele |
+|---|---|---|---|
+| Schwer | 0 | verbreitete | nein |
+| Normal | 25 | verbreitete | nein |
+| Sandbox | ohne Grenze | alle | ja |
+
+**Was man sich leisten kann** (Funkendrache; Rückgabe von 20 durch verdeckte Lasten mitgezählt):
+
+- Schwer (0, mit Rückgabe also bis 20): ein Ideal-Allel einmal (Bernstein +13) oder fünf Leistungsstufen; oder Schillern, Kamm und Farbe nach Geschmack.
+- Normal (25, mit Rückgabe bis 45): drei Ideal-Kopien (etwa Bernstein in beiden und Streifen einmal) **oder** elf Leistungsstufen (je +7 bzw. +3 im Attribut) – aber kein reinerbiges Lehrmerkmal und keine Spitzenstufe in mehreren Anlagen.
+- Ein Paar mit allen sieben Ideal-Allelen reinerbig kostet 372–384 Punkte (Funkendrache 384), dazu alle Leistungsanlagen auf dem Höchsten zusammen 1344 – nur in der Sandbox.
+
+**Messung** (Langzeit-Probe, bindungsorientiert, p ≈ 0,55, 12 Seeds, 5 Jahre; typische Paare aus `werkzeuge/gruenderpaare.ts`):
+
+| Start | Dorf-Siegquote Jahre 1–2 | erstes Regional-Podest (Jahr, Median [Spanne], Läufe) | Preisgeld + Ehrung je Jahr (Jahre 3–5) |
+|---|---|---|---|
+| **klassisch** | **39 %** | **3 [2–4], 12/12** | **4015** |
+| Werkstatt Wildtyp (0 Punkte, ohne Rückgabe) | 29 % | 5 [2–5], 9/12 | 3357 |
+| Schwer · Schau (1 Ideal-Kopie) | 34 % | 3 [2–5], 11/12 | 3632 |
+| Schwer · Leistung (5 Stufen) | 33 % | 4,5 [3–5], 8/12 | 3421 |
+| Schwer · Zufall | 28 % | 4 [2–5], 11/12 | 3320 |
+| Normal · Schau (3 Ideal-Kopien) | 38 % | 3 [2–3], 12/12 | 3826 |
+| Normal · Leistung (11 Stufen) | 46 % | 3 [2–4], 12/12 | 4104 |
+| Normal · Zufall | 27 % | 4 [2–5], 9/12 | 3316 |
+| zum Vergleich 50 Punkte · Schau / Leistung | 38 % / 48 % | 3 / 3 | 3929 / 4379 |
+| zum Vergleich 100 Punkte · Schau / Leistung | 44 % / 49 % | 2,5 / 2 | 4778 / 4131 |
+| Sandbox · perfekt (alles Ideal, alle Anlagen oben) | 53 % | 2 [2–2] | 7426 |
+| Gründungsmarkt Normal · teuerstes passendes Paar | 54 % | 2 [2–3] | 5518 |
+| Gründungsmarkt Schwer · kostenloses Paar | 49 % | 2 [2–3] | 4595 |
+| zum Vergleich: klassisch als Wyvern- / Glut-Gestüt | 60 % / 36 % | 2 / 2,5 | 5932 / 3340 |
+
+Begründung: **Normal** liegt mit den beiden gezielten Paaren um den klassischen Start (38–46 % gegen 39 %, Regional-Podest im dritten Jahr wie klassisch, Preisgeld 3826–4104 gegen 4015). **Schwer** liegt spürbar darunter (28–34 %, Regional-Podest ein bis anderthalb Jahre später und nicht in jedem Lauf, Preisgeld 10–17 % weniger), auch wenn man die Rückgabe ausreizt. Wer in der Werkstatt nach Geschmack würfelt („Zufall“: Punkte gehen in Farbe und Form), ist in beiden Voreinstellungen schwächer als klassisch – das ist ehrlich, die Werkstatt belohnt Wissen. Darum der Hinweis „Für dein erstes Spiel genügt der klassische Start.“
+
+**Gründungsmarkt:** Er ist in der Probe stärker als der klassische Start, auch in Schwer. Das liegt an der Art, nicht am Preis: Der Markt bringt Glutdrachen und Wyvern, und ein Wyvern-Gestüt ist schon klassisch viel stärker (60 %). Der simulierte Spieler ist für Funkendrachen geschrieben (Käufe, Zuchtziele). Vorläufig, abzunehmen; Möglichkeiten: in Schwer nur Funkendrachen auf dem Markt, ein Art-Aufschlag im Preis, oder die Arten zuerst untereinander abstimmen.
+
+## Vorlage: Verstellen die Voreinstellungen auch das laufende Spiel? (Entscheidung des Auftraggebers)
+
+Heute nicht (alle Faktoren 1). Gemessen mit dem **klassischen** Start und Faktoren nur für den Lauf (`langzeit-probe.ts --faktoren …`, 12 Seeds, 6 Jahre, bindungsorientiert, p ≈ 0,55):
+
+| Variante | Faktoren (Startgold / Preise / Gegnerniveau) | Dorf-Siegquote J. 1–2 | Siegquote J. 3–5 | erstes Regional-Podest | Preisgeld + Ehrung je Jahr (J. 3–6) | niedrigster Kontostand J. 1 (Median, Min) |
+|---|---|---|---|---|---|---|
+| heute (alle Grade) | 1 / 1 / 1 | 39 % | 48 % | 3 [2–4] | 4119 | 437 (307) |
+| Schwer A | 0,75 / 1,1 / 1,05 | 32 % | 39 % | 3 [2–6] | 3414 | 335 (106) |
+| Schwer B („stärkere Gegner, nicht besser geführte“) | 1 / 1 / 1,08 | 26 % | 35 % | 3 [2–5], 9/12 | 3225 | 367 (135) |
+| Schwer C (nur Geld) | 0,75 / 1,1 / 1 | 40 % | 47 % | 3 [2–6] | 4132 | 358 (142) |
+| Sandbox A (nur Gold) | 2 / 1 / 1 | 40 % | 48 % | 3 [2–6] | 4080 | 371 (250) |
+| Sandbox B | 2 / 0,85 / 0,92 | 51 % | 53 % | 2 [2–3] | 5410 | 386 (259) |
+
+Was die Zahlen sagen: Gold und Preise ändern wenig, solange der Spieler vorsichtig wirtschaftet (der simulierte Spieler hält eine Reserve; Schwer C ist praktisch wie heute, nur der Kontostand wird knapper). Was spürbar wirkt, ist das **Gegnerniveau**: +5 % kostet etwa 7 Punkte Siegquote, +8 % etwa 13. Stärkere Gegnerdrachen statt besser geführter (Führungsdeckel bleibt 1) entspricht dem Vorschlag der Vorlage.
+
+Varianten zur Wahl:
+
+1. **Nur Gründung (heute):** Die Voreinstellungen sind reine Startpunkte. Schwer heißt „schwächere Gründer“, das Spiel danach ist für alle gleich. Einfach zu erklären; Ranglisten und Vergleiche bleiben ehrlich, sobald die Gründer ausgezüchtet sind.
+2. **Schwer verstellt auch das Spiel** (Empfehlung): `schwer: { startgeld: 0.75, preise: 1.1, gegnerNiveau: 1.05, gegnerFuehrung: 1 }` (Schwer A). Mit den schwächeren Gründern zusammen liegt Schwer dann deutlich unter Normal, ohne dass das Geld zur Falle wird (kein Lauf brauchte im ersten Jahr den Gönner). Sandbox bleibt bei 1 / 1 / 1: Sie ist ein Baukasten, kein leichteres Spiel – wer ein perfektes Paar baut, ist ohnehin weit vorn (53 % Dorf-Siegquote, Regional-Podest im zweiten Jahr).
+3. **Sandbox auch leichter:** `sandbox: { startgeld: 2, preise: 0.85, gegnerNiveau: 0.92, gegnerFuehrung: 1 }` (Sandbox B) – zum Ausprobieren ohne Druck. Dann trennt sich die Sandbox deutlich vom Spiel.
+
+**Bestenlisten und Ehrlichkeit:** Ein Sandbox-Paar mit allen Ideal-Allelen und Spitzenanlagen hebt den ganzen Verlauf (Preisgeld fast doppelt, Regional-Podest im zweiten Jahr). Wenn es je Bestenlisten, Erfolge oder einen Vergleich zwischen Spielständen gibt, sollte die Voreinstellung daneben stehen (sie steht im Stand und auf der Urkunde) und die Sandbox getrennt zählen. Heute gibt es so etwas nicht; die Jahreswertung vergleicht nur mit den Rivalen im eigenen Spiel.
+
+## Konsequenzen
+
+- Der klassische Start bleibt der Lehrgang. Wer das Spiel kennt, baut sich seinen Anfang; er weiß dabei mehr über seine Gründer als über jedes andere Tier.
+- Nicht gebaut (Entwurf): Paare und ein Ei auf dem Markt, 1–3 Gründer in der Werkstatt (es ist genau ein Paar), Vorlagen speichern und als Code teilen, Weltsamen als Feld, die Quelle „Gründung“ im Zuchtnotizbuch (der Spieler kennt den Genotyp seiner entworfenen Gründer; heute zeigt das Spiel ihn wie bei jedem Tier nur über Geräte und Zertifikate), Briefe mit dem Namen des Züchters. Stehen in den [Beobachtungen](../beobachtungen/spielgefuehl-und-balancing.md).
+- Werkstatt-Gründer haben den Wildtyp als Grundlage: Ihre Gene sind an allen nicht gewählten Stellen gleich (reinerbig). Die Nachkommen spalten dort nicht auf; das ist ehrlich (so hat man sie bestellt), macht die Zucht aber anfangs eintöniger als mit Wildtieren.

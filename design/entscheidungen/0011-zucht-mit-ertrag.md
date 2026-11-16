@@ -79,3 +79,7 @@ Mit starker Auslese steigt der beste Nachkomme in 15 Jahren um 7–10 Punkte, da
   - Schlag, Rasse und eigene Schauklassen folgen in Phase 5.
 - **Schau altert:** Der Altersfaktor wirkt auch auf den Schau-Basiswert.
 - **Balancing-Ziele** wie oben unter Punkt 6; die Langzeit-Probe misst sie.
+
+## Nachtrag 2026-11-17: Gründerwerkstatt
+
+„Ein Gründerpaar trägt nie alle Ideal-Allele“ gilt für **erzeugte** Gründer (klassischer Start, Gründungsmarkt, Deckrüden, Händler), nicht für die Gründerwerkstatt. Dort dürfen Ideal-Allele eingebaut werden, wenn die Gründungspunkte reichen (Entscheidung des Auftraggebers vom 2026-11-17); eine eigene Grenze gibt es nicht. Ein Paar mit allen Ideal-Allelen reinerbig kostet etwa 380 Punkte und ist damit nur in der Sandbox zu haben. Siehe [ADR 0031](0031-spielstart-gruendung-werkstatt-markt.md).

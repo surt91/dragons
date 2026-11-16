@@ -809,6 +809,7 @@ test('Kampf: Plakat, Kampf mit der Tastatur und dem Ruhigen Auge, Ergebnis, Übu
   pruefe((await s.zaehle('[data-fensterschicht] [data-plakat="dorf-kampf"] [data-losgegner]')) === 1, 'das Plakat nennt den zugelosten Gegner');
   await s.foto('95-kampf-anschlagbrett');
   pruefe(await s.klickeKnopf('Starts austragen'), 'Starts austragen (Kampf selbst geführt)');
+  pruefe(await s.warteAuf(`!!document.querySelector('[data-lagetafel]')`, 30000), 'die Einführung zeigt die Lage je Kommando');
   pruefe(await s.klickeKnopf('Kampf beginnen', 'button', 30000), 'Einführung: Kampf beginnen');
   pruefe(await s.warteAuf(`document.querySelector('[data-minispiel="kampf"]') !== null`, 10000), 'der Kampf läuft');
   const gaenge = await kaempfe(s, true);

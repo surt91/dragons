@@ -13,7 +13,7 @@
  */
 import type { Bauplan } from '@drachen/kern';
 import type { Morphs } from './bewegung.ts';
-import { TAU, beinLaenge, blinzeln, grad, halsAb, klemme, schlaengeln, spitzeNach, weich } from './bewegung-hilfen.ts';
+import { TAU, beinLaenge, blinzeln, grad, halsAb, halsBeugen, halsSenkung, klemme, schlaengeln, spitzeNach, weich } from './bewegung-hilfen.ts';
 import { flammenUmrisse } from './flamme.ts';
 import type { Gliederfigur } from './gliederung.ts';
 import type { BandOrt, KampfAusfuehrung, KampfBewegung, KampfFeinZeichen, KampfZeichen } from './kampf-namen.ts';
@@ -292,9 +292,9 @@ export function feinesZeichen(f: Gliederfigur, p: Stellung, z: KampfFeinZeichen,
       break;
     case 'schweifspitze': {
       const k = zucken(t), n = p.hinten.length, ohneSpitze = f.spitze < 0;
-      p.spitze += grad(32) * s * k;
-      if (n > 0) p.hinten[n - 1]! += grad(ohneSpitze ? 26 : 12) * s * k;
-      if (n > 1) p.hinten[n - 2]! += grad(ohneSpitze ? 14 : 5) * s * zucken(t - 0.03);
+      p.spitze += grad(45) * s * k;
+      if (n > 0) p.hinten[n - 1]! += grad(ohneSpitze ? 30 : 18) * s * k;
+      if (n > 1) p.hinten[n - 2]! += grad(ohneSpitze ? 16 : 8) * s * zucken(t - 0.03);
       break;
     }
     case 'nuestern':
@@ -391,7 +391,7 @@ function schweifhieb(f: Gliederfigur, t: number, m: Morphs): Stellung {
   // Schwanz: erst hoch gebogen, dann peitscht er gestreckt nach vorn unten (Höhepunkt 0,7 s)
   const hoch = glocke(t, 0.25, 0.5, 0.55, 0.68), schlag = glocke(t, 0.55, 0.7, 0.8, 1.1);
   schwanz(p, -12 * hoch, -26 * hoch, profil(f).schweifRuhig * 0.5);
-  schwanz(p, 4 * schlag, 6 * schlag, profil(f).schweifRuhig * 0.5);
+  schwanz(p, -12 * schlag, 3 * schlag, profil(f).schweifRuhig * 0.5);
   p.spitze += grad(-20) * hoch + grad(25) * schlag;
   neigen(f, p, -5 * schlag);
   hals(f, p, 8 * w, 0);
@@ -454,18 +454,42 @@ function getroffen(f: Gliederfigur, t: number, m: Morphs): Stellung {
   return p;
 }
 
-function aufgeben(f: Gliederfigur, t: number, m: Morphs): Stellung {
-  const p = kampfstand(f, t, m), h = hb(f), pr = profil(f);
-  const e = weich(t / 1.3);
+/** Verbeugung ohne Hals: Rumpf gesenkt und vorgeneigt, Flügel angelegt (Anteil e). */
+function verbeugenRumpf(f: Gliederfigur, p: Stellung, e: number): void {
+  const h = hb(f), pr = profil(f);
   senken(f, p, 0.14 * e);
   neigen(f, p, -6 * e);
   vorderleib(f, p, -pr.vorderleib * e);
-  hals(f, p, -30 * e, -14 * e);
-  blick(f, p, -40, e);
   p.fluegelInnen += grad(18) * e;
   p.fluegelHand += grad(40) * e;
   schwanz(p, 3 * e, 5 * e);
   f.beine.forEach((r, i) => (p.fuss[i]!.dx += (r.bein.vorne ? 0.1 : 0) * h * e));
+}
+
+/** Anteil, um den sich der Kopf beim Verbeugen zurückdreht (die Schnauze zeigt schräg nach unten). */
+const VERBEUGEN_KOPF = 0.55;
+/** Halswinkel der Verbeugung: die Schnauze kommt bis eine halbe Kopfhöhe über den Boden (je Figur einmal gesucht). */
+const VERBEUGUNG = new WeakMap<Gliederfigur, number>();
+function verbeugung(f: Gliederfigur): number {
+  let w = VERBEUGUNG.get(f);
+  if (w === undefined) {
+    const basis = kampfstand(f, 0, { atmen: false, stauchen: false, blinzeln: false });
+    verbeugenRumpf(f, basis, 1);
+    w = halsSenkung(f, basis, f.aussehen.kopfHoehe * 0.5, VERBEUGEN_KOPF);
+    VERBEUGUNG.set(f, w);
+  }
+  return w;
+}
+
+function aufgeben(f: Gliederfigur, t: number, m: Morphs): Stellung {
+  const p = kampfstand(f, t, m);
+  const e = weich(t / 1.3);
+  // Hals wie beim Fressen gebeugt, aber nur bis knapp über den Boden; dann Rumpf und Flügel
+  const q = ruheStellung(f), w = verbeugung(f) * e;
+  halsBeugen(f, q, w);
+  p.vorn = p.vorn.map((x, j) => x * (1 - e) + (q.vorn[j] ?? 0));
+  p.kopf = p.kopf * (1 - e) + w * VERBEUGEN_KOPF;
+  verbeugenRumpf(f, p, e);
   if (t > 1.1) p.augenZu = 1;
   return p;
 }
@@ -604,15 +628,9 @@ export interface KampfMasse {
 function umrissPunkte(f: Gliederfigur, l: Loesung): Punkt[] {
   const aus: Punkt[] = [];
   const K = f.geo.koerper;
-  // Leib: jede zweite Stützstelle mit dem Leibglied des nächstgelegenen Gelenks (an den Gliedgrenzen genau genug)
-  const glieder = f.leib.map((ti) => ({ ti, g: f.teile[ti]!.gelenk }));
   for (let i = 0; i < K.mitte.length; i += 2) {
-    let beste = glieder[0]!, d = Infinity;
-    for (const x of glieder) {
-      const e = Math.hypot(x.g[0] - K.mitte[i]![0], x.g[1] - K.mitte[i]![1]);
-      if (e < d) { d = e; beste = x; }
-    }
-    aus.push(auf(l.lage[beste.ti]!, K.oben[i]!), auf(l.lage[beste.ti]!, K.unten[i]!));
+    const M = l.lage[f.stelleTeil[i]!]!;
+    aus.push(auf(M, K.oben[i]!), auf(M, K.unten[i]!));
   }
   for (const q of f.geo.kopf.umriss) aus.push(auf(l.lage[f.kopf]!, q));
   for (const r of f.beine) for (const q of [r.bein.zehe, r.bein.fuss]) aus.push(auf(l.lage[r.fuss]!, q));

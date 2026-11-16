@@ -36,11 +36,11 @@ const FARBEN = {
 const TUSCHE = 'rgba(40, 24, 10, 0.88)';
 
 /**
- * Anker der drei Bänder aus der Leibröhre. `grenzen` sind die Schnittindizes der Leibkette (Schwanzende … Halsende),
- * `leib` die Teile-Indizes der Leibglieder, `iH`/`iS` Hüfte und Schulter, `rO`/`rU` die Radien oben und unten.
+ * Anker der drei Bänder aus der Leibröhre. `stelleTeil` nennt je Stützstelle ihr Leibglied, `iH`/`iS` sind Hüfte und
+ * Schulter, `rO`/`rU` die Radien oben und unten.
  */
 export function bandAnker(
-  K: Roehre, grenzen: readonly number[], leib: readonly number[], iH: number, iS: number, rO: readonly number[], rU: readonly number[],
+  K: Roehre, stelleTeil: readonly number[], iH: number, iS: number, rO: readonly number[], rU: readonly number[],
 ): Record<BandOrt, BandAnker> {
   const n = K.mitte.length;
   const s: number[] = [0];
@@ -53,11 +53,9 @@ export function bandAnker(
     return i;
   };
   const anker = (i: number): BandAnker => {
-    let k = 0;
-    while (k + 2 < grenzen.length && i >= grenzen[k + 1]!) k++;
     const m = K.mitte[i]!, nn = K.norm[i]!;
     return {
-      teil: leib[k]!, mitte: m, laengs: K.tang[i]!,
+      teil: stelleTeil[i]!, mitte: m, laengs: K.tang[i]!,
       oben: [m[0] + nn[0] * rO[i]!, m[1] + nn[1] * rO[i]!], unten: [m[0] - nn[0] * rU[i]!, m[1] - nn[1] * rU[i]!],
     };
   };

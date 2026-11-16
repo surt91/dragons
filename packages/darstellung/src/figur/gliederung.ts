@@ -136,6 +136,8 @@ export interface Gliederfigur {
   fluegel: FluegelGlieder[];
   /** Vorderster Punkt der Schnauze (Welt, Ruhelage). */
   schnauze: Punkt;
+  /** Je Stützstelle der Leibröhre (`geo.koerper`) das Leibglied, zu dem sie gehört (Index in `teile`). */
+  stelleTeil: number[];
   /** Bänder des Kampfs: an welchem Leibglied und wo am Leib sie sitzen (Ruhelage). */
   baender: Record<BandOrt, BandAnker>;
   /** Tiefster Punkt des Rumpfes (Welt-y, Ruhelage). */
@@ -402,12 +404,17 @@ export function gliederfigur(a: Aussehen, optionen: GliederOptionen = {}): Glied
   fluegelTeile(fluegel.filter((f) => !f.fluegel.fern));
 
   const schnauze = geo.kopf.umriss.reduce((m, p) => (p[0] > m[0] ? p : m), geo.kopf.umriss[0] ?? geo.kopf.basis);
+  const stelleTeil = K.mitte.map((_, i) => {
+    let k = 0;
+    while (k + 2 < grenzen.length && i >= grenzen[k + 1]!) k++;
+    return leib[k]!;
+  });
   let bauchTief = Infinity;
   for (let i = iH; i <= iS; i++) bauchTief = Math.min(bauchTief, K.mitte[i]![1] - rU[i]!);
 
   return {
     aussehen: a, haltung, schlagRuhe: haltung === 'fliegend' && geo.fluegel ? fluegelSchlag(0, a.fluegelHebung).hebung : null, geo, plan, ebenen, kopfZu, teile, reihenfolge, leib, wurzel, halsTeile: zahl.hals, schwanzTeile: zahl.schwanz,
-    anhang, spitze, kopf, kiefer, beine, fluegel, schnauze, bauchTief, rahmen, baender: bandAnker(K, grenzen, leib, iH, iS, rO, rU),
+    anhang, spitze, kopf, kiefer, beine, fluegel, schnauze, bauchTief, rahmen, stelleTeil, baender: bandAnker(K, stelleTeil, iH, iS, rO, rU),
   };
 }
 

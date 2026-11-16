@@ -10,7 +10,7 @@
  * (`mische`). Lange Drachen (Lindwurm, Himmelsdrache) schlängeln zusätzlich: Eine Biegewelle läuft durch die Leibglieder.
  */
 import { GLEIT_HEBUNG, beinVersatz, fluegelSchlag, fussBahn } from '../geometrie/haltung.ts';
-import { TAU, beinLaenge, blinzeln, grad, halsAb, halsBeugen, schlaengeln, schwebt, spitzeNach, weich } from './bewegung-hilfen.ts';
+import { TAU, beinLaenge, blinzeln, grad, halsAb, halsBeugen, halsSenkung, schlaengeln, schwebt, spitzeNach, weich } from './bewegung-hilfen.ts';
 import { type Figurhaltung, type Gliederfigur, istSchlange } from './gliederung.ts';
 import { KAMPF_BEWEGUNG, kampfStellung } from './kampf.ts';
 import { KAMPF_BEWEGUNGEN, type KampfBewegung } from './kampf-namen.ts';
@@ -59,33 +59,6 @@ export function kampfSchleife(b: KampfBewegung): number {
 const istKampf = (b: Bewegung): b is KampfBewegung => (KAMPF_BEWEGUNGEN as readonly string[]).includes(b);
 /** Figur, die eine Bewegung braucht. */
 export const haltungVon = (b: Bewegung): Figurhaltung => BEWEGUNGEN.find((x) => x.id === b)?.haltung ?? 'stehend';
-
-/**
- * Halswinkel, bei dem die Schnauze die Höhe `ziel` erreicht, per Intervallschachtelung. Die Halsteile drehen sich nach
- * unten, der Kopf dreht um den Anteil `gegen` zurück (0,4: Schnauze zum Boden; 0,9: Kopf bleibt fast waagrecht).
- */
-function halsSenkung(f: Gliederfigur, basis: Stellung, ziel: number, gegen: number): number {
-  const mit = (w: number): Stellung => {
-    const p = mische(basis, basis, 0);
-    halsBeugen(f, p, w);
-    p.kopf = w * gegen;
-    return p;
-  };
-  // tiefster Punkt von Schnauze und (mit dem Kiefer der Stellung geöffnetem) Unterkiefer
-  const hoehe = (w: number): number => {
-    const l = loese(f, mit(w));
-    const kinn = f.kiefer ? Math.min(...f.kiefer.lage.kiefer.map((q) => auf(l.lage[f.kiefer!.teil]!, q)[1])) : Infinity;
-    return Math.min(auf(l.lage[f.kopf]!, f.schnauze)[1], kinn);
-  };
-  if (hoehe(0) <= ziel) return 0;
-  let lo = 0, hi = grad(150);
-  for (let i = 0; i < 22; i++) {
-    const m = (lo + hi) / 2;
-    if (hoehe(m) > ziel) lo = m;
-    else hi = m;
-  }
-  return hi;
-}
 
 /** Winkel je Schwanzteil, um den sich der Schwanz hebt, damit sein Ende über der Höhe `ziel` bleibt. */
 function schwanzHebung(f: Gliederfigur, basis: Stellung, ziel: number): number {

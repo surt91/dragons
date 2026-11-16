@@ -17,7 +17,7 @@ import { type DrachenRenderer, standardRenderer } from '../webgl/renderer.ts';
 import { bandUmrisse, zeichneBaender } from './baender.ts';
 import { flammenUmrisse, zeichneFlamme } from './flamme.ts';
 import type { BandSeite } from './kampf-namen.ts';
-import { kampfzeichenPunkte, zeichneKampfzeichen } from './kampfzeichen.ts';
+import { kampfzeichenPunkte, zeichneKampfzeichen, zeichneLeibzeichen } from './kampfzeichen.ts';
 import { type Form, type GliederOptionen, type Gliederfigur, type KopfSchicht, befehlsGrenzen, formGrenzen, gliederfigur } from './gliederung.ts';
 import { type Mat, auf, mal, schiebe } from './matrix.ts';
 import type { Loesung } from './stellung.ts';
@@ -322,7 +322,7 @@ export function zeichneFigur(ctx: CanvasRenderingContext2D, figur: Papierfigur, 
   const massstab = Math.hypot(V[0], V[1]);
   const bb = g.geo.bbox;
   const mitte: Punkt = [(bb.minX + bb.maxX) / 2, (bb.minY + bb.maxY) / 2];
-  // Bänder liegen auf dem Leib, unter den nahen Beinen, dem Kopf und dem nahen Flügel
+  // Bänder und gesträubte Schuppen liegen auf dem Leib, unter den nahen Beinen, dem Kopf und dem nahen Flügel
   const letzterLeib = g.leib[g.leib.length - 1]!;
   // Klammern liegen auf ihrer Teilegruppe: erst alle Teile der Gruppe, dann ihre Klammern
   let offen: { x: number; y: number; r: number }[] = [];
@@ -367,7 +367,10 @@ export function zeichneFigur(ctx: CanvasRenderingContext2D, figur: Papierfigur, 
         ctx.fillRect(q[0] - 2, q[1] - 2, 4, 4);
       }
     }
-    if (i === letzterLeib && optionen.baender) zeichneBaender(ctx, g, loesung, V, optionen.baender);
+    if (i === letzterLeib) {
+      zeichneLeibzeichen(ctx, g, loesung, V);
+      if (optionen.baender) zeichneBaender(ctx, g, loesung, V, optionen.baender);
+    }
   }
   klammernZeichnen();
   zeichneFlamme(ctx, g, loesung, V, schatten);

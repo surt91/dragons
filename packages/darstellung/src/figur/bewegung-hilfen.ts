@@ -3,7 +3,8 @@
  * mehrere Bewegungen brauchen (Hals beugen, Schwanzspitze nachschwingen, Schlängeln, Blinzeln).
  */
 import { type Gliederfigur, istSchlange } from './gliederung.ts';
-import type { Stellung } from './stellung.ts';
+import { auf } from './matrix.ts';
+import { type Stellung, loese, mische } from './stellung.ts';
 
 export const grad = (g: number): number => (g * Math.PI) / 180;
 export const TAU = Math.PI * 2;
@@ -59,4 +60,31 @@ export function schlaengeln(f: Gliederfigur, p: Stellung, t: number, periode: nu
 export function blinzeln(t: number): number {
   const u = t % 4.4;
   return u < 0.13 || (u > 0.32 && u < 0.42) ? 1 : 0;
+}
+
+/**
+ * Halswinkel, bei dem die Schnauze die Höhe `ziel` erreicht, per Intervallschachtelung. Die Halsteile drehen sich nach
+ * unten, der Kopf dreht um den Anteil `gegen` zurück (0,4: Schnauze zum Boden; 0,9: Kopf bleibt fast waagrecht).
+ */
+export function halsSenkung(f: Gliederfigur, basis: Stellung, ziel: number, gegen: number): number {
+  const mit = (w: number): Stellung => {
+    const p = mische(basis, basis, 0);
+    halsBeugen(f, p, w);
+    p.kopf = w * gegen;
+    return p;
+  };
+  // tiefster Punkt von Schnauze und (mit dem Kiefer der Stellung geöffnetem) Unterkiefer
+  const hoehe = (w: number): number => {
+    const l = loese(f, mit(w));
+    const kinn = f.kiefer ? Math.min(...f.kiefer.lage.kiefer.map((q) => auf(l.lage[f.kiefer!.teil]!, q)[1])) : Infinity;
+    return Math.min(auf(l.lage[f.kopf]!, f.schnauze)[1], kinn);
+  };
+  if (hoehe(0) <= ziel) return 0;
+  let lo = 0, hi = grad(150);
+  for (let i = 0; i < 22; i++) {
+    const m = (lo + hi) / 2;
+    if (hoehe(m) > ziel) lo = m;
+    else hi = m;
+  }
+  return hi;
 }

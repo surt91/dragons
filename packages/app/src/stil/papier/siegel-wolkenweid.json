@@ -1,0 +1,16 @@
+{
+  "zweck": "Siegel von Wolkenweid (Jakob): Wolke über dem Weidezaun, Wiesengrün",
+  "stueck": "siegel-wolkenweid",
+  "seed": 7,
+  "arbeitsgroesse": [
+    1024,
+    1024
+  ],
+  "groesse": [
+    320,
+    428
+  ],
+  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+  "prompt": "This is an RGBA format image with transparency. A pen drawing of a wax seal seen exactly from above: a round blob of sealing wax with an irregular, wavy pressed rim, a raised ring and in its centre the embossed emblem of a wide puffy cloud in the upper half and below it, clearly apart from the cloud, a simple wooden pasture fence of three posts and two rails, filling most of the inner circle, all drawn with brown ink lines and hatching and washed in fresh meadow green and soft sage green watercolour, matt, without any gloss or highlights. Below the seal two short ribbon ends, one in dull straw yellow and one in faded red, hang down in a V shape. Drawn as a hand-coloured pen drawing like a naturalist's study: firm, lively line work in warm brown ink with fine parallel hatching in the shadows, washed over with transparent watercolour in natural colours so that the ink lines show through everywhere, on cream paper; no opaque paint, no smooth digital shading, not a photo. Completely flat, seen exactly from the front, evenly lit. No letters, no writing, no numbers. A single isolated object, centred with a clear margin all around, nothing else in the picture. The image has an alpha channel and a transparent background.",
+  "werkzeug": "werkzeuge/siegel/siegel.py"
+}

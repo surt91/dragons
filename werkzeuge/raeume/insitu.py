@@ -704,7 +704,12 @@ AUFTRAEGE: dict[str, dict] = {
                              "was": "a closed adventure journal lying on the desk", "kurz": "book",
                              "desc": ("a thick closed travel journal bound in worn, weathered brown leather, a round "
                                       "brass compass rose set into its cover and a leather strap with a small buckle "
-                                      "around it, lying flat on the desk top, its cover facing up." + KEIN_TEXT)},
+                                      "around it, lying flat on the desk top, its cover facing up." + KEIN_TEXT),
+                             # Das Modell malt das Buch größer als den Rahmen (Maßstab 1,4): weiter freistellen, und
+                             # die Tischplatte nicht neu malen (eine hellere Platte unter dem Buch kam mit)
+                             "weite": 2.6,
+                             "zusatz": (" The whole book lies well inside the frame with free desk top around it on all "
+                                        "sides; the desk top itself stays exactly as it is.")},
     # Tür ins Trophäenzimmer an der freien rechten Seitenwand des Bauwinkels (2026-11-16; Kern-x 2190–2410, Bild = Kern
     # + 344). Die Wand flieht steil nach hinten: Boden- und Täfelungslinie fallen nach rechts. Ein Bildteil für alle
     # drei Stufen – der Bauwinkel ist in allen derselbe neue Teil (umzeichnen.py anbauen --von).
@@ -999,7 +1004,9 @@ def _key_ausschnitt(name: str) -> tuple[int, int, int, int]:
     """Ausschnitt (Fensterkoordinaten, 16:9) um den Zielrahmen für das Freistellen."""
     x0, y0, x1, y1 = _rahmen_fenster(name)
     y0 = y1 - (y1 - y0) * AUFTRAEGE[name].get("hoeher", 1)
-    w = max(x1 - x0, (y1 - y0) * 16 / 9) * 1.7
+    # `weite`: Wie weit das Freistellen um den Rahmen reicht. Malt das Modell den Gegenstand größer als den Rahmen,
+    # schnitt 1,7 ihn ab (Abenteuerbuch 2026-11-16: Oberkante und rechtes Ende fehlten, Rückmeldung 2026-11-17)
+    w = max(x1 - x0, (y1 - y0) * 16 / 9) * AUFTRAEGE[name].get("weite", 1.7)
     w = min(w, BUEHNE[0])
     h = w * 9 / 16
     cx = min(max((x0 + x1) / 2, w / 2), BUEHNE[0] - w / 2)

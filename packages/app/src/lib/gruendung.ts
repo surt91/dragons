@@ -2,7 +2,9 @@
  * Texte der Gründung (ADR 0031): Namen der Gen-Gruppen der Werkstatt, Erklärungen je Startweg, Punkte als Text. Was
  * etwas kostet und ob es erlaubt ist, rechnet der Kern (`gruendung.ts`).
  */
-import { GRUENDUNGSMARKT, GRUENDUNG_JE_GRAD, type Gengruppe, type Gruendungsweg, type Schwierigkeit } from '@drachen/kern';
+import {
+  GRUENDUNGSMARKT, GRUENDUNG_JE_GRAD, SCHWIERIGKEITEN, STELLGROESSEN, type Gengruppe, type Gruendungsweg, type Schwierigkeit, type Stellgroesse,
+} from '@drachen/kern';
 import type { InfoSchluessel } from './katalog.ts';
 
 /** Reiter der Werkstatt je Gen-Gruppe. */
@@ -27,6 +29,24 @@ export const GRUENDUNGSWEG_SATZ = {
 export function gradSatz(grad: Schwierigkeit): string {
   const g: { readonly punkte: number | null; readonly seltenes: boolean } = GRUENDUNG_JE_GRAD[grad];
   return `${g.punkte === null ? 'Ohne Grenze' : punkteText(g.punkte)}, ${g.seltenes ? 'alle Arten und Anlagen' : 'nur verbreitete Arten'}.`;
+}
+
+/** Name einer Stellgröße im Satz über das laufende Spiel. */
+const STELLGROESSE_WORT = {
+  startgeld: 'Startgold', preise: 'Preise', gegnerNiveau: 'Gegner', gegnerFuehrung: 'Führung der Gegner',
+} as const satisfies Record<Stellgroesse, string>;
+
+/**
+ * Was die Voreinstellung im laufenden Spiel verstellt, in einem Satz (Zustand), aus ihrer Zeile in `SCHWIERIGKEITEN`:
+ * „Im Spiel: Startgold −25 %, Preise +10 %, Gegner +5 %.“
+ */
+export function gradSpielSatz(grad: Schwierigkeit): string {
+  const w = SCHWIERIGKEITEN[grad];
+  const teile = STELLGROESSEN.filter((g) => w[g] !== 1).map((g) => {
+    const prozent = Math.round((w[g] - 1) * 100);
+    return `${STELLGROESSE_WORT[g]} ${prozent > 0 ? '+' : '−'}${Math.abs(prozent)} %`;
+  });
+  return teile.length ? `Im Spiel: ${teile.join(', ')}.` : 'Im Spiel gelten die üblichen Preise und Gegner.';
 }
 
 /** „1 Punkt“, „12 Punkte“. */

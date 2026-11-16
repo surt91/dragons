@@ -20,7 +20,7 @@
   import Info from '../lib/komponenten/Info.svelte';
   import WappenBild from '../lib/komponenten/WappenBild.svelte';
   import type { GruendenSchritt } from '../lib/fenster.ts';
-  import { GRUENDUNGSWEG_INFO, GRUENDUNGSWEG_SATZ, gradSatz } from '../lib/gruendung.ts';
+  import { GRUENDUNGSWEG_INFO, GRUENDUNGSWEG_SATZ, gradSatz, gradSpielSatz } from '../lib/gruendung.ts';
   import { oberflaeche } from '../lib/oberflaeche.svelte.ts';
   import { zufallsSeed } from '../lib/speicher.ts';
   import { spiel } from '../lib/spiel.svelte.ts';
@@ -173,6 +173,7 @@
               {/each}
             </div>
             <p class="klein">{gradSatz(grad)}</p>
+            <p class="klein" data-grad-spiel>{gradSpielSatz(grad)}</p>
           </fieldset>
         </div>
         <div data-schnittspalte><Gruendungsurkunde name={name.trim()} {zuechter} {kuerzel} {wappen} {grad} {weg} /></div>

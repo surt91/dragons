@@ -1940,32 +1940,32 @@
   "kontor/abenteuerbuch": {
     "datei": "kontor/abenteuerbuch.webp",
     "art": "sprite",
-    "breite": 356,
-    "hoehe": 175,
+    "breite": 234,
+    "hoehe": 132,
     "fuss": [
-      0.5281,
+      0.6731,
       1.0
     ],
     "stand": [
-      0.2893,
-      0.6489
+      0.2906,
+      0.7906
     ],
     "schwerpunkt": [
-      0.4988,
-      0.4471
+      0.5014,
+      0.4917
     ],
-    "quelle": "werkzeuge/raeume/insitu.py: kontor-abenteuerbuch s5",
+    "quelle": "werkzeuge/raeume/insitu.py: kontor-abenteuerbuch s4",
+    "schatten": "kontor/abenteuerbuch-schatten",
     "schattenVersatz": [
-      -10,
-      -8
-    ],
-    "schatten": "kontor/abenteuerbuch-schatten"
+      -11,
+      -5
+    ]
   },
   "kontor/abenteuerbuch-schatten": {
     "datei": "kontor/abenteuerbuch-schatten.webp",
     "art": "schatten",
-    "breite": 384,
-    "hoehe": 206
+    "breite": 261,
+    "hoehe": 160
   },
   "kontor/abreisskalender": {
     "datei": "kontor/abreisskalender.webp",

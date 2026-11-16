@@ -7,6 +7,7 @@
  * Aufruf (Node 26 führt TypeScript direkt aus):
  *   node packages/kern/werkzeuge/langzeit-probe.ts [--seeds 12] [--jahre 15] [--haltung bindung|zucht] [--p 0.55]
  *     [--seed-start 1] [--alle] [--parallel 12] [--json datei.json] [--knapp] [--art lindwurm] [--gruendung …] [--faktoren …]
+ *     [--grad schwer|ausgewogen|sandbox]
  *     [--ohne-coach] [--ohne-trainingsplatz] [--ohne-expeditionen]
  *
  * - `--alle`: beide Haltungen mit p = 0,3 / 0,55 / 0,85 (sechs Profile), parallel in Kindprozessen, dazu eine
@@ -17,6 +18,8 @@
  * - `--ohne-expeditionen`: Der Spieler lässt Werkbank und Expeditionen (Vergleich: kippt die Abwesenheit die Wettbewerbe?).
  * - `--gruendung werkstatt:<grad>:<profil>[:<budget>]` bzw. `markt:<grad>`: Start über die Gründung (`gruenderpaare.ts`).
  * - `--faktoren startgeld=0.75,…`: Stellwerte eines Grads nur für diesen Lauf (Vorlage zu den Schwierigkeitsgraden).
+ * - `--grad schwer`: klassischer Start mit diesem Schwierigkeitsgrad (Stellwerte aus `SCHWIERIGKEITEN`); ohne Angabe ohne
+ *   Wahl (Normal). Zusammen mit `--gruendung` gilt deren Grad.
  * - `--art`: Gestüt dieser Art (Gründerpaar und Start-Ei der Art, siehe `Spielerprofil.zielart`), z. B. „Lindwurm-Gestüt“.
  * - intern: `--roh` druckt die Rohdaten eines Profils als JSON (für `--alle`).
  *
@@ -84,7 +87,11 @@ if (FAKTOREN) {
     }
   }
 }
-const gruendungProfil = GRUENDUNG ? { gruendung: (seed: number) => gruendungAusText(GRUENDUNG, seed) } : {};
+/** `--grad`: klassischer Start mit gewähltem Grad (ohne Angabe wie ein Spiel ohne Wahl). */
+const GRAD = text('grad', '');
+if (GRAD && !(GRAD in SCHWIERIGKEITEN)) throw new Error(`--grad: ${GRAD}`);
+const gruendungProfil = GRUENDUNG ? { gruendung: (seed: number) => gruendungAusText(GRUENDUNG, seed) }
+  : GRAD ? { gruendung: () => ({ schwierigkeit: GRAD as keyof typeof SCHWIERIGKEITEN }) } : {};
 const ZIELART: SpielArt | undefined = istSpielArt(ART) ? ART : undefined;
 const artProfil = { ...(ZIELART ? { zielart: ZIELART } : {}), ...gruendungProfil };
 const ROH = process.argv.includes('--roh');
@@ -721,7 +728,7 @@ function auswerten(laeufe: readonly Lauf[], titel: string): Zusammenfassung {
 
 // ---------------------------------------------------------------- Ablauf
 
-const profilName = (p: Spielerprofil) => `${FAKTOREN ? `${FAKTOREN}, ` : ''}${GRUENDUNG ? `${GRUENDUNG}, ` : ''}${p.zielart && p.zielart !== 'funkendrache' ? `${p.zielart}, ` : ''}${p.haltung === 'zucht' ? 'zuchtorientiert' : 'bindungsorientiert'}, p ≈ ${komma(p.p, 2)}`;
+const profilName = (p: Spielerprofil) => `${GRAD && !GRUENDUNG ? `Grad ${GRAD}, ` : ''}${FAKTOREN ? `${FAKTOREN}, ` : ''}${GRUENDUNG ? `${GRUENDUNG}, ` : ''}${p.zielart && p.zielart !== 'funkendrache' ? `${p.zielart}, ` : ''}${p.haltung === 'zucht' ? 'zuchtorientiert' : 'bindungsorientiert'}, p ≈ ${komma(p.p, 2)}`;
 
 function laeufeFuer(profil: Spielerprofil, von: number, anzahl: number): Lauf[] {
   return Array.from({ length: anzahl }, (_, i) => lauf(von + i, profil));
@@ -757,7 +764,7 @@ async function alleProfile(): Promise<void> {
     for (let von = 0; von < SEEDS; von += groesse) aufgaben.push({ profil, von: SEED_START + von, anzahl: Math.min(groesse, SEEDS - von) });
   }
   const ergebnisse = await Promise.all(aufgaben.map((a) => kind([
-    ...(a.profil.ohneKampf ? ['--ohne-kampf'] : []), ...(a.profil.ohneCoach ? ['--ohne-coach'] : []), ...(a.profil.ohneTrainingsplatz ? ['--ohne-trainingsplatz'] : []), ...(a.profil.ohneExpeditionen ? ['--ohne-expeditionen'] : []), ...(a.profil.zielart ? ['--art', a.profil.zielart] : []), ...(GRUENDUNG ? ['--gruendung', GRUENDUNG] : []), ...(FAKTOREN ? ['--faktoren', FAKTOREN] : []), '--haltung', a.profil.haltung, '--p', String(a.profil.p), '--seeds', String(a.anzahl), '--seed-start', String(a.von), '--jahre', String(JAHRE),
+    ...(a.profil.ohneKampf ? ['--ohne-kampf'] : []), ...(a.profil.ohneCoach ? ['--ohne-coach'] : []), ...(a.profil.ohneTrainingsplatz ? ['--ohne-trainingsplatz'] : []), ...(a.profil.ohneExpeditionen ? ['--ohne-expeditionen'] : []), ...(a.profil.zielart ? ['--art', a.profil.zielart] : []), ...(GRUENDUNG ? ['--gruendung', GRUENDUNG] : []), ...(FAKTOREN ? ['--faktoren', FAKTOREN] : []), ...(GRAD ? ['--grad', GRAD] : []), '--haltung', a.profil.haltung, '--p', String(a.profil.p), '--seeds', String(a.anzahl), '--seed-start', String(a.von), '--jahre', String(JAHRE),
   ])));
   const roh: Record<string, Lauf[]> = {};
   const zusammen: Zusammenfassung[] = [];

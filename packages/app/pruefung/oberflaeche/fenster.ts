@@ -171,6 +171,12 @@ export const FENSTER: Eintrag[] = [
   ['59z-brief-unterwegs', '?demo=expedition#/kontor?fenster=brief:unterwegs'],
   ['59z2-brief-rueckkehr', '?demo=expedition#/kontor?fenster=brief:rueckkehr'],
   ['59z3-bauplaene-werkbank', '?demo=ausgebaut#/kontor?fenster=bauplaene'],
+  // „abenteuer Buch ist abgeschnitten“ (Rückmeldung 2026-11-17): das Buch in allen Prüfformaten, auch mit Expeditionen
+  ...(([[1280, 720], [1920, 1080], [2560, 1080]] as [number, number][]).flatMap(([b, h]): Eintrag[] => [
+    [`59za-abenteuerbuch-${b}x${h}`, '?demo=abenteuer#/kontor?fenster=abenteuerbuch:wald', [b, h]],
+    [`59zb-abenteuerbuch-expedition-${b}x${h}`, '?demo=expedition#/kontor?fenster=abenteuerbuch:bergsee', [b, h]],
+    [`59zc-wandkarte-${b}x${h}`, '?demo=expedition#/kontor?fenster=karte', [b, h]],
+  ])),
   // Rivalen mit Gesichtern (ADR 0027, Vorführstand `rivalen`): Rangliste mit Aushängeschild, Anschlagbrett, Dossier
   // (früher Rivalen-Karte), Aktenschrank (ADR 0030), Brief eines Rivalen, Jahreswertung mit Verweisen
   ['66-rivalen-ergebnis', '?demo=rivalen#/kontor?fenster=ergebnis:letzter', [1600, 900], { aufklappen: 'details', zeige: '[data-aushaengeschild]' }],

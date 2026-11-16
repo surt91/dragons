@@ -28,12 +28,12 @@ export type Stellwerte = Readonly<Record<Stellgroesse, number>>;
 /**
  * Die Grade im laufenden Spiel. „Normal“ (`ausgewogen`) ist das Spiel mit den Werten der Tabellen.
  *
- * Vorläufig verstellen „Schwer“ und „Sandbox“ hier noch nichts: Sie wirken nur auf die Gründung. Ob und wie sie auch
- * Startgold, Preise und Gegner verstellen, entscheidet der Auftraggeber (Vorlage in ADR 0031); seine Antwort ist je Grad
- * diese eine Zeile.
+ * „Schwer“ verstellt auch das laufende Spiel: weniger Startgold, höhere Preise, etwas stärkere Gegnerdrachen (nicht
+ * besser geführte). Die Sandbox ist ein Baukasten, kein leichteres Spiel: Sie bleibt bei den Grundwerten. Vom
+ * Auftraggeber am 2026-11-17 entschieden („6. Vorschlag ist gut“, Variante „Schwer A“ der Vorlage in ADR 0031).
  */
 export const SCHWIERIGKEITEN = {
-  schwer: { startgeld: 1, preise: 1, gegnerNiveau: 1, gegnerFuehrung: 1 },
+  schwer: { startgeld: 0.75, preise: 1.1, gegnerNiveau: 1.05, gegnerFuehrung: 1 },
   ausgewogen: { startgeld: 1, preise: 1, gegnerNiveau: 1, gegnerFuehrung: 1 },
   sandbox: { startgeld: 1, preise: 1, gegnerNiveau: 1, gegnerFuehrung: 1 },
 } as const satisfies Readonly<Record<Schwierigkeit, Stellwerte>>;

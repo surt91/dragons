@@ -42,8 +42,12 @@ GRENZE_HINTERGRUND = 0.03
 # gemessen an den Hintergründen von Kontor 1–3 (0,35–0,36) und Stall 1–3 (0,32–0,38), die der Auftraggeber als farbig
 # freigegeben hat; das blasse Labor lag vorher bei 0,23–0,26.
 FARBIGKEIT = (0.30, 0.42)
-FARBIGKEIT_RAEUME = ("stall/stall-", "labor/labor-", "kontor/kontor-", "bruthaus/bruthaus-", "box/box-")
-FARBIGKEIT_AUSNAHMEN: dict[str, str] = {}
+FARBIGKEIT_RAEUME = ("stall/stall-", "labor/labor-", "kontor/kontor-", "bruthaus/bruthaus-", "box/box-",
+                     "trophaeenzimmer/trophaeenzimmer-")
+# Trophäenzimmer (2026-11-16): weinrote Tapete und blauer Samt, feierlich gewollt (Sättigung ≈ 0,65); auf 0,4
+# entsättigt wurde die Tapete staubig rosa. Zur Abnahme beim Auftraggeber (design/beobachtungen/raeume-und-bilder.md).
+FARBIGKEIT_AUSNAHMEN: dict[str, str] = {
+    f"trophaeenzimmer/trophaeenzimmer-{s}": "weinrote Tapete, feierlicher Raum (zur Abnahme)" for s in (1, 2, 3)}
 GRENZE_VERDECKUNG = 0.35
 
 

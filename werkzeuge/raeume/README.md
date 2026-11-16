@@ -201,6 +201,8 @@ python3 -I werkzeuge/raeume/pruefen.py --farbigkeit                             
 - Biegen der Linien an den Rändern auf die Vorlage (je Zeilenfenster ein senkrechter Versatz): Gesims und Dielen wurden wellig. Ursache war eine gleichmäßige senkrechte Stauchung, die der affine Ausgleich sauber nimmt.
 - Ein allgemeiner affiner Ausgleich der Wand gegen ihre Skizze kippte die Linien um 4 px auf 1600 px; am Stoß der Kachel sprangen sie. Deshalb `linien_richten` (nur senkrechter Maßstab, Neigung, Versatz aus den Linien).
 
+**Labor-Werkecke (Nachbarrand).** `abschnitte.py erzeugen labor-werkecke <stufe> werkecke`: Leinwand links die rechten 240 px des gelieferten Laborbilds (bis Bild-x 1944), rechts die Skizze `labor-werkecke-<stufe>` (`layout.LABOR_WERKECKE`); gerichtet über den Nachbarrand, Ton je Zeile stark geglättet (Möbel im Nachbarrand), linker Rand an den Nachbarn angeschlossen. Schrank und Bild, die das Laborbild an der Kante anschneidet, malt das Modell weiter – am Nahtausschnitt den Seed mit sauberem Anschluss wählen. Die Werkbank mit Esse ist ein Sprite aus `schaustuecke.py` (Eintrag `werkbank`, Kamera `objekt`, ohne Rauchfang: der hängt gemalt in der Werkecke).
+
 **Fallen.**
 - Leuchter: nicht dort, wo die App etwas an die Wand hängt (Wandstück der Ehrenhalle x 500, Rahmen der Erinnerungswand) und nicht über dem bis zur Decke reichenden Pokalschrank der Stufe 3 – Lage je Abschnitt und Stufe in `skizzen.TZ_LEUCHTER`.
 - Werte über 255 nach `licht_ebnen` erst begrenzen, dann in Bytes wandeln (sonst grüne Striche an dunklen Linien).

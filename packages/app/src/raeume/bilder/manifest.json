@@ -3348,6 +3348,25 @@
     ],
     "quelle": "werkzeuge/raeume/figuren_freistellen.py: portraets/zuechter-ammerland zuechter-ammerland-s3"
   },
+  "portraets/zuechter-glutgrund": {
+    "datei": "portraets/zuechter-glutgrund.webp",
+    "art": "sprite",
+    "breite": 559,
+    "hoehe": 600,
+    "fuss": [
+      0.4991,
+      1.0
+    ],
+    "stand": [
+      0.0,
+      1.0
+    ],
+    "schwerpunkt": [
+      0.488,
+      0.6269
+    ],
+    "quelle": "werkzeuge/raeume/figuren_freistellen.py: portraets/zuechter-glutgrund zuechter-glutgrund-s7"
+  },
   "requisiten/ball": {
     "datei": "requisiten/ball.webp",
     "art": "sprite",

@@ -542,6 +542,12 @@ _ZUECHTER = {
                   "does not reach the eyes. Dark hair with silver streaks pinned up high in an elegant chignon, small "
                   "pearl earrings, a high-collared riding habit of muted dark plum wool with fine silver braid, a "
                   "white lace jabot and a small silver brooch in the shape of a tiny dragon at the throat."),
+    "glutgrund": ("portraets/feinmechaniker",
+                  "An old master dragon breeder of about seventy who has tended the hatching fires for fifty years, "
+                  "built like an old arena master: very broad, heavy shoulders and a thick neck, a weathered, ruddy "
+                  "face with deep lines and clean, unmarked skin, bushy white eyebrows, a bald crown with "
+                  "short white hair at the sides and a short, thick white beard, a stern, steady, unsmiling gaze. A "
+                  "heavy soot-darkened leather apron over a rust-red wool shirt with an open collar."),
 }
 for _id, (_vorbild, _wer) in _ZUECHTER.items():
     ZIELE[f"portraets/zuechter-{_id}"] = ("sprite", 600)

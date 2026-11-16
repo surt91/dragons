@@ -3,7 +3,7 @@
  * Kontors gezeichnet, werkzeuge/raeume/insitu.py `kontor-trophaee-*`), die Plakette der Stapel und die gezeichneten
  * Platzhalter für das, wovon es kein Bild gibt. Rein; die Bühne und die Fenster nutzen es.
  */
-import type { AusstellstueckInfo, Besitzstueck, Liga, Seltenheit, Trophaee, TrophaeenArt } from '@drachen/kern';
+import type { AusstellstueckInfo, Besitzstueck, ErinnerungsArt, Liga, Seltenheit, Trophaee, TrophaeenArt } from '@drachen/kern';
 import { bild, gibtBild } from './bilder.ts';
 import type { BildId, Requisit } from './typen.ts';
 
@@ -92,6 +92,20 @@ export function stueckText(s: AusstellstueckInfo): string {
 
 export function fundstueckRequisit(seltenheit: Seltenheit): Requisit {
   return { typ: 'fundstueck', seltenheit };
+}
+
+/**
+ * Gemaltes Bild einer Erinnerung im Rahmen der Erinnerungswand (deckend, im Innenmaß des Rahmens). Bildnis und Moment
+ * zeichnet die App aus dem Drachen (Renderer); dort und wo ein Bild fehlt, steht die gezeichnete Form.
+ */
+const ERINNERUNG_BILD = {
+  bildnis: null, moment: null, schleife: 'trophaeenzimmer/erinnerung-schleife', zuchterfolg: 'trophaeenzimmer/erinnerung-zuchterfolg',
+  brief: 'trophaeenzimmer/erinnerung-brief', jahresbild: 'trophaeenzimmer/erinnerung-jahresbild',
+} as const satisfies Readonly<Record<ErinnerungsArt, BildId | null>>;
+
+export function erinnerungBild(art: ErinnerungsArt): BildId | null {
+  const b = ERINNERUNG_BILD[art];
+  return b !== null && gibtBild(b) ? b : null;
 }
 
 /** Höhe eines gemalten Stücks auf der Bühne bei dieser Vergrößerung. */

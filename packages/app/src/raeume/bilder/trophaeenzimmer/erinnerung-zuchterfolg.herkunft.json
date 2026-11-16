@@ -1,0 +1,21 @@
+{
+  "art": "erzeugt",
+  "schluessel": "trophaeenzimmer/erinnerung-zuchterfolg",
+  "werkzeug": "werkzeuge/raeume/app_liefern.py",
+  "export_ziel": "trophaeenzimmer/erinnerung-zuchterfolg",
+  "quellen": [
+    {
+      "stem": "papier/erinnerung-zuchterfolg-v4-s3",
+      "seed": 3,
+      "breite": 768,
+      "hoehe": 976,
+      "transparent": false,
+      "referenzen": [],
+      "stil": "papier-federaquarell",
+      "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+      "prompt": "A hand-coloured pen drawing, filling the whole image from edge to edge: firm, lively line work in warm brown ink with fine parallel hatching in the shadows, washed over with transparent watercolour in natural colours so that the ink lines show through everywhere, on cream paper that is left open for the lights. Everything is washed in clear, light watercolour colours – each thing in its own natural colours – bright and airy with the paper showing through, no dark areas, no opaque paint, no smooth digital shading, no painted light effects, no white borders or white outlines around anything. an empty ornamental certificate on cream parchment filling the whole picture: an ornate drawn border of curling lines, a tiny crest at the top, faint wavy lines like handwriting in the middle and a red wax seal with a short green ribbon at the bottom. No readable letters, numbers or words anywhere."
+    }
+  ],
+  "skalierung": 1.0,
+  "flicken": []
+}

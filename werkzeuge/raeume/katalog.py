@@ -1017,7 +1017,7 @@ _KARTE = (
     "dotted road between them; a winding river from the mountain lake to the sea; fields and meadows drawn with small "
     "strokes; in the bottom right corner a compass rose. No lettering, no names, no labels, no numbers, no writing of "
     "any kind. ")
-ZIELE["kontor/karte"] = ("karte", 1200)
+ZIELE["kontor/karte"] = ("deckend", 1200)
 _add("karte", Bild("kontor/karte", _SKIZZE + _KARTE + _STIL_AUSSEN, breite=1216, hoehe=912,
                    referenzen=["skizze-karte"], seeds=[3, 4, 5, 6], diff_max=999))
 # v2: In v1 malte das Modell zusätzliche Ruinen und Höfe (2 von 4 mit der Ruine am falschen Hügel), die Inseln meist
@@ -1027,6 +1027,41 @@ _KARTE_GENAU = (" Each place appears exactly once and only where the sketch show
                 "any other buildings, towers or hills. The islands are veiled in thick white mist. ")
 _add("karte-v2", Bild("kontor/karte", _SKIZZE + _KARTE + _KARTE_GENAU + _STIL_AUSSEN, breite=1216, hoehe=912,
                       referenzen=["skizze-karte"], seeds=[3, 4, 5, 6], diff_max=999))
+
+# Erinnerungen im Rahmen der Erinnerungswand (2026-11-16): je Art ein kleines Bild, deckend, im Seitenverhältnis des
+# Innenmaßes (84 × 106). Bildnis und Moment zeichnet die App (Renderer), die Gedenktafel trägt den gezeichneten Flor.
+# Der Außen-Satz zog mit seinen Landschaftsfarben in v1 Wiesen, Bäume und Häuser hinter jede Schleife und Urkunde; hier
+# nur das Druckbild mit den Farben des Gegenstands.
+_KEIN_TEXT = " No readable letters, numbers or words anywhere."
+_STIL_BILDCHEN = SATZ["aussen"].replace(
+    "meadows in fresh light green, trees in soft greens, earth and paths in warm ochre, roofs, walls and wood in their "
+    "natural colours, the sky a very pale blue wash", "each thing in its own natural colours")
+for _art, _inhalt in {
+    "schleife": "a first-place prize rosette of pleated blue silk with a golden centre button and two long ribbon tails, "
+                "pinned on a plain cream linen background, centred and filling most of the picture.",
+    "zuchterfolg": "a certificate for a breeding success on cream parchment filling the whole picture: an ornate drawn "
+                   "border, at the top a small coat of arms with a dragon, below it faint wavy lines like handwriting, "
+                   "at the bottom a red wax seal with a short green ribbon.",
+    "brief": "a handwritten letter on cream paper filling the whole picture, slightly creased from folding, covered with "
+             "faint wavy lines like handwriting, and a broken red wax seal in the bottom corner.",
+    "jahresbild": "a small picture of a stud farm in deep winter: deep white snow covers the ground, the roofs of the "
+                  "wooden stables and the farmhouse, the fence and the fir trees; smoke rises from the chimneys, warm "
+                  "light in the windows, a pale grey-blue winter sky; no green grass, no animals, no people.",
+}.items():
+    ZIELE[f"trophaeenzimmer/erinnerung-{_art}"] = ("deckend", 280)   # im Fenster bis 140 px breit
+    _add(f"erinnerung-{_art}-v2", Bild(f"trophaeenzimmer/erinnerung-{_art}", _STIL_BILDCHEN + " " + _inhalt + _KEIN_TEXT,
+                                       breite=768, hoehe=976, stil=False, seeds=[3, 4, 5, 6]))
+# v3/v4 für Urkunde und Brief: In v2 malte das Modell Tiere und Menschen auf das Papier (der Stil-Satz „like a
+# naturalist's study“); die Aufzählung „no animals, no people …“ in v3 zog sie erst recht an. v4 ohne beides.
+for _art in ("zuchterfolg", "brief"):
+    _add(f"erinnerung-{_art}-v4", Bild(
+        f"trophaeenzimmer/erinnerung-{_art}", _STIL_BILDCHEN.replace(" like a naturalist's study", "") + " " +
+        {"zuchterfolg": "an empty ornamental certificate on cream parchment filling the whole picture: an ornate drawn "
+                        "border of curling lines, a tiny crest at the top, faint wavy lines like handwriting in the "
+                        "middle and a red wax seal with a short green ribbon at the bottom.",
+         "brief": "a sheet of cream letter paper filling the whole picture, slightly creased from folding, covered from "
+                  "top to bottom with faint wavy lines like handwriting, and a broken red wax seal in the bottom "
+                  "corner."}[_art] + _KEIN_TEXT, breite=768, hoehe=976, stil=False, seeds=[3, 4]))
 
 for _s, _inhalt in _TZ_AUSBAU_INHALT.items():
     ZIELE[f"trophaeenzimmer/trophaeenzimmer-{_s}"] = ("panorama", 2600)

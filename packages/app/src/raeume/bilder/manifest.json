@@ -4412,6 +4412,34 @@
     "hoehe": 900,
     "quelle": "werkzeuge/raeume: papier/trainingsplatz-v2-s7"
   },
+  "trophaeenzimmer/erinnerung-brief": {
+    "datei": "trophaeenzimmer/erinnerung-brief.webp",
+    "art": "hintergrund",
+    "breite": 280,
+    "hoehe": 356,
+    "quelle": "werkzeuge/raeume: papier/erinnerung-brief-v4-s3"
+  },
+  "trophaeenzimmer/erinnerung-jahresbild": {
+    "datei": "trophaeenzimmer/erinnerung-jahresbild.webp",
+    "art": "hintergrund",
+    "breite": 280,
+    "hoehe": 356,
+    "quelle": "werkzeuge/raeume: papier/erinnerung-jahresbild-v2-s4"
+  },
+  "trophaeenzimmer/erinnerung-schleife": {
+    "datei": "trophaeenzimmer/erinnerung-schleife.webp",
+    "art": "hintergrund",
+    "breite": 280,
+    "hoehe": 356,
+    "quelle": "werkzeuge/raeume: papier/erinnerung-schleife-v2-s3"
+  },
+  "trophaeenzimmer/erinnerung-zuchterfolg": {
+    "datei": "trophaeenzimmer/erinnerung-zuchterfolg.webp",
+    "art": "hintergrund",
+    "breite": 280,
+    "hoehe": 356,
+    "quelle": "werkzeuge/raeume: papier/erinnerung-zuchterfolg-v4-s3"
+  },
   "trophaeenzimmer/fundstueck-holzdrache": {
     "datei": "trophaeenzimmer/fundstueck-holzdrache.webp",
     "art": "sprite",

@@ -18,7 +18,9 @@ import {
   EHRENPLATZ_HOEHE, TROPHAEENZIMMER_VARIANTEN, WAND, WANDSTUECK_PLATZ, ZELLE, rasterRechteck,
 } from './daten/trophaeenzimmer.ts';
 import { anker, anzahl, drachenAussehen, flaeche, grundSzene, requisite } from './hilfen.ts';
-import { PLAKETTE_FLAECHE, PLAKETTE_ZOOM, TROPHAEEN_ZOOM_ZIMMER, stueckAnsicht, stueckHoehe, stueckText } from './trophaeen.ts';
+import {
+  PLAKETTE_FLAECHE, PLAKETTE_ZOOM, TROPHAEEN_ZOOM_ZIMMER, erinnerungBild, stueckAnsicht, stueckHoehe, stueckText,
+} from './trophaeen.ts';
 import type { Flaeche, Hotspot, Objekt, Polygon, RaumDef, RaumKontext, Szene, Variante } from './typen.ts';
 
 /** Ersatz für ein Wandstück ohne eigenes Bild (`trophaeenzimmer/wandstueck-<id>`): die gerahmte Urkunde, als Platzhalter vermerkt. */
@@ -69,7 +71,7 @@ function stueckObjekt(s: AusstellstueckInfo, id: string, ankerId: string, x: num
 }
 
 
-/** Ein Rahmen mit seiner Erinnerung: gemalter Bilderrahmen, darin das Bildnis aus dem Renderer bzw. die Form der Art. */
+/** Ein Rahmen mit seiner Erinnerung: gemalter Bilderrahmen, darin das Bildnis aus dem Renderer bzw. das Bild der Art. */
 function rahmenObjekte(s: Spielstand, e: ErinnerungInfo, i: number, ax: number, ay: number, hotspot: Hotspot): Objekt[] {
   const rb = WAND.rahmenB, rh = WAND.rahmenH;
   const objekte: Objekt[] = [
@@ -82,8 +84,15 @@ function rahmenObjekte(s: Spielstand, e: ErinnerungInfo, i: number, ax: number, 
       pose: 'stehend', x: ax, y: ay - rh * 0.14, z: ay + 1, massstab: 1, portraet: { breite: innenB, hoehe: innenH }, schatten: false, hotspot,
     });
   }
-  // die Form der Art (beim Bildnis leer) und bei der Gedenktafel der Trauerflor; Platzhalter, bis die Erinnerungen gemalt sind
-  if (e.erinnerung.art !== 'bildnis' || e.gedenktafel) {
+  // das gemalte Bild der Art; sonst die gezeichnete Form (Moment: Platzhalter; beim Bildnis leer) und bei der
+  // Gedenktafel der Trauerflor
+  const gemalt = erinnerungBild(e.erinnerung.art);
+  if (gemalt) {
+    objekte.push({
+      art: 'bild', id: `erinnerung-${i}`, anker: `rahmen-${i + 1}`, bild: gemalt, x: ax, y: ay - (rh - innenH) / 2, z: ay + 2, h: innenH,
+      schatten: false, schattenEbene: false, hotspot,
+    });
+  } else if (e.erinnerung.art !== 'bildnis' || e.gedenktafel) {
     objekte.push({
       art: 'requisit', id: `erinnerung-${i}`, anker: `rahmen-${i + 1}`, x: ax, y: ay - (rh - innenH) / 2, z: ay + 2, b: innenB, h: innenH,
       requisit: { typ: 'erinnerung', art: e.erinnerung.art, gedenktafel: e.gedenktafel }, platzhalter: e.erinnerung.art !== 'bildnis', schatten: false, hotspot,

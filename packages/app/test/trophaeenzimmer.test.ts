@@ -18,6 +18,7 @@ import { KONTOR_VARIANTEN } from '../src/raeume/daten/kontor.ts';
 import { szeneFuer, zurueckAus } from '../src/raeume/index.ts';
 import { TUER_BILD } from '../src/raeume/kontor.ts';
 import { stueckLage } from '../src/raeume/trophaeenzimmer.ts';
+import { erinnerungBild } from '../src/raeume/trophaeen.ts';
 import type { Szene } from '../src/raeume/typen.ts';
 
 const demo = DEMOS.trophaeenzimmer().stand;
@@ -195,6 +196,15 @@ describe('Raum Trophäenzimmer', () => {
         expect(flaeche(sz, `rahmen-${i}`)?.hotspot.aktion).toEqual({ art: 'fenster', fenster: { art: 'schubladenschrank', platz: i } });
       }
     });
+  });
+
+  it('Erinnerungen mit gemaltem Bild stehen als Bild im Rahmen (die erste Schleife des Vorführstands)', () => {
+    const sz = szeneFuer('trophaeenzimmer', demo);
+    const i = trophaeenzimmer(demo).rahmen.findIndex((r) => r?.art === 'schleife');
+    expect(i).toBeGreaterThanOrEqual(0);
+    expect(objekt(sz, `erinnerung-${i}`)).toMatchObject({ art: 'bild', bild: 'trophaeenzimmer/erinnerung-schleife' });
+    for (const art of ['schleife', 'zuchterfolg', 'brief', 'jahresbild'] as const) expect(erinnerungBild(art), art).not.toBeNull();
+    expect(erinnerungBild('moment')).toBeNull();
   });
 
   it('Wandstücke erscheinen erst, wenn sie verdient sind', () => {

@@ -126,6 +126,16 @@ TEILE: dict[str, tuple[str, int, int, bool, list[int]]] = {
                  "the tail. The scaly tail section is about half as thick as the club, points straight to the right "
                  "and is cut off by a vertical line at the left edge. No handle, no weapon, no metal. Centered.",
                  1536, 768, True, [1, 2]),
+    # v3 (Spieltest 2, Nr. 6): Die Kugel von v2 trug Stacheln, die auf den Betrachter zeigen – eingefärbt las sie sich
+    # wie ein Totenkopf. Jetzt eine längliche Keule aus Knochenplatten, Höcker nur am Umriss, Schwanz ohne dünnen Hals.
+    "keule-v3": ("The end of a scaly dragon tail ending in a heavy bony tail club like an ankylosaurus tail club, "
+                 "seen exactly from the side: an elongated oval club made of large fused bony armour plates, about "
+                 "twice as long as it is tall, with a few blunt rounded knobs only along its upper and lower outline. "
+                 "Nothing on the club points towards the viewer; the side of the club is covered with flat bony "
+                 "plates, no spikes, no holes, no face-like features. The scaly tail section keeps its thickness all "
+                 "the way into the club without a thin neck, is about half as tall as the club, points straight to "
+                 "the right and is cut off by a vertical line at the left edge. No handle, no weapon, no metal, no "
+                 "ball. Centered.", 1536, 768, True, [1, 2, 3, 4]),
     "quaste-v2": ("The end of a scaly dragon tail ending in a large soft flowing tuft of long hair like the tassel of "
                   "a lion's tail. The hair grows directly out of the scales without any ring, cord or binding and "
                   "fans out towards the right. The tail section points straight to the right and is cut off by a "

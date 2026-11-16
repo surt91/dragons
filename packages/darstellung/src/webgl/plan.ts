@@ -106,7 +106,7 @@ export const KOPF_TEIL: Readonly<Record<KopfTyp, KopfName>> = {
 const SPITZEN_TEIL = {
   spaten: { teil: 'spaten', laenge: 1.0 },
   stachel: { teil: 'giftstachel', laenge: 1.05 },
-  keule: { teil: 'keule', laenge: 1.25 },
+  keule: { teil: 'keule', laenge: 1.9 },
   quaste: { teil: 'quaste', laenge: 1.35 },
 } as const;
 

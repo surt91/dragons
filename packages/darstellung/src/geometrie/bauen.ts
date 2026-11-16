@@ -65,6 +65,25 @@ export function tuerSchnitt(
 }
 
 /** Größenmaß relativ zum Glutdrachen. */
+/**
+ * Je Schwanzspitze: Mindestgröße als Vielfaches der Schwanzdicke (eine Keule ist schwerer als der Schwanz, an dem sie
+ * hängt – beim dicken Lindwurm reicht die Spitzengröße der Gene sonst nicht) und Unterkante des gemalten Teils unter
+ * dem Schwanzende in Spitzengrößen (liegt der Schwanz auf, hebt sich die Spitze so weit).
+ */
+const SPITZEN_MASS = {
+  spaten: { mindestJeDicke: 0, unterkante: 0.48 },
+  stachel: { mindestJeDicke: 0, unterkante: 0.3 },
+  keule: { mindestJeDicke: 1.7, unterkante: 0.5 },
+  quaste: { mindestJeDicke: 0, unterkante: 0.46 },
+  keine: { mindestJeDicke: 0, unterkante: 0 },
+} as const satisfies Record<Aussehen['schwanzSpitze'], { mindestJeDicke: number; unterkante: number }>;
+
+/** Größe der Schwanzspitze (Welt), 0 = keine. */
+function spitzenMass(a: Pick<Aussehen, 'schwanzSpitze' | 'spitzenGroesse' | 'schwanzDicke'>): number {
+  if (a.schwanzSpitze === 'keine' || !(a.spitzenGroesse > 0)) return 0;
+  return Math.max(a.spitzenGroesse, SPITZEN_MASS[a.schwanzSpitze].mindestJeDicke * Math.max(0, a.schwanzDicke));
+}
+
 export function statur(a: Aussehen): number {
   const wert = Math.max(0, a.rumpfLaenge + a.halsLaenge + a.schwanzLaenge) * Math.max(0, a.rumpfDicke);
   const s = Math.sqrt(wert / STATUR_BEZUG);
@@ -254,7 +273,7 @@ export function bauen(a: Aussehen, optionen: BauOptionen = {}): Geometrie {
   const amBoden = (c: Kontrollpunkt): Kontrollpunkt => [c[0], Math.max(c[1], c[2] * c[4] + st), c[2], c[3], c[4]];
   const zuKontroll = (seg: readonly Segment[], start: Punkt): Kontrollpunkt[] => turtle(start, seg);
   /** Die Rolle der Schwanzspitze ist frei, wenn kein Punkt der letzten Schwanzstrecke in den Boden ragt. */
-  const spitzeW = a.schwanzSpitze !== 'keine' ? Math.max(0, a.spitzenGroesse) : 0;
+  const spitzeW = spitzenMass(a);
   const rolleFrei = (pts: readonly Kontrollpunkt[]): boolean => {
     const ab = pts.length - Math.ceil(nT * rollAnteil);
     for (let i = Math.max(0, ab); i < pts.length; i++) if (pts[i]![1] - pts[i]![2] < 0.5 * st) return false;
@@ -497,7 +516,7 @@ export function bauen(a: Aussehen, optionen: BauOptionen = {}): Geometrie {
   // nicht durch den Boden; liegt der Schwanz auf, hebt sich die Spitze so weit, dass Spaten, Keule oder Quaste
   // über dem Boden bleiben (Unterkante des gemalten Teils in Spitzengrößen)
   if (!schwebt && !tuer) {
-    const unterSpitze = { spaten: 0.48, stachel: 0.3, keule: 0.9, quaste: 0.46, keine: 0 }[a.schwanzSpitze] * Math.max(0, a.spitzenGroesse);
+    const unterSpitze = SPITZEN_MASS[a.schwanzSpitze].unterkante * spitzeW;
     ctrl = ctrl.map((c, i) => {
       const k = amBoden(c);
       return i < 3 && unterSpitze > 0 ? [k[0], Math.max(k[1], (unterSpitze + st) * (1 - i / 3)), k[2], k[3], k[4]] : k;
@@ -571,10 +590,10 @@ export function bauen(a: Aussehen, optionen: BauOptionen = {}): Geometrie {
 
   // ------------------------------------------------------------ Schwanzspitze
   let spitze: Schwanzspitze | null = null;
-  if (a.schwanzSpitze !== 'keine' && a.spitzenGroesse > 0 && !tuer) {
+  if (a.schwanzSpitze !== 'keine' && spitzeW > 0 && !tuer) {
     const p = km(0);
     const d = normiert(minus(km(0), km(3)));
-    const w = a.spitzenGroesse;
+    const w = spitzeW;
     const welt = (x: number, y: number): Punkt => plus(p, plus(mal(d, x), mal([-d[1], d[0]], y)));
     let form: [number, number][];
     let glatt2 = true;
@@ -587,11 +606,12 @@ export function bauen(a: Aussehen, optionen: BauOptionen = {}): Geometrie {
         glatt2 = false;
         break;
       case 'keule':
+        // längliche Knochenkeule mit Höckern am Umriss (wie das gemalte Teil)
         form = [];
-        for (let k = 0; k < 14; k++) {
-          const wk = (k / 14) * Math.PI * 2;
-          const rr = k % 2 === 0 ? 0.55 : 0.36;
-          form.push([0.3 + Math.cos(wk) * rr, Math.sin(wk) * rr]);
+        for (let k = 0; k < 16; k++) {
+          const wk = (k / 16) * Math.PI * 2;
+          const rr = k % 2 === 0 ? 1 : 0.86;
+          form.push([0.95 + Math.cos(wk) * 0.95 * rr, Math.sin(wk) * 0.46 * rr]);
         }
         glatt2 = false;
         break;

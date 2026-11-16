@@ -6,7 +6,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   AUSSCHNITT_TEXTE, PINNWAND, PINNWAND_ART, PINNWAND_ARTEN, PINNWAND_GRUPPEN, type Pinnwand, type Spielstand, deserialisiere,
-  festtagInWoche, naechsterFesttag, pinnwand, rivaleBegegnet, sehePinnwandAn, serialisiere, zeitungsausschnitte,
+  RIVALEN_MIT_GESICHT, festtagInWoche, naechsterFesttag, pinnwand, rivaleBegegnet, rivalenAkten, sehePinnwandAn, serialisiere, zeitungsausschnitte,
 } from '../../src/index.ts';
 import { fuelleText } from '../../src/spiel/grundlagen.ts';
 import { spiele } from '../../werkzeuge/spieler.ts';
@@ -124,5 +124,18 @@ describe('Pinnwand', () => {
       expect(fuelleText(t.schlagzeile, null, werte).length).toBeLessThanOrEqual(60);
       expect(fuelleText(t.unterzeile, null, werte).split(/\s+/).length).toBeLessThanOrEqual(12);
     }
+  });
+});
+
+describe('Aktenschrank', () => {
+  it('Akten nur von begegneten Rivalen; die übrigen zählen als „noch keine Akte“', () => {
+    for (const s of STAENDE) {
+      const a = rivalenAkten(s);
+      expect(a.bekannt.length + a.unbekannt).toBe(RIVALEN_MIT_GESICHT.length);
+      for (const k of a.bekannt) expect(rivaleBegegnet(s, k.id)).toBe(true);
+    }
+    // ein neues Spiel kennt noch niemanden
+    expect(rivalenAkten(STAENDE[0]!).bekannt).toHaveLength(0);
+    expect(STAENDE.some((s) => rivalenAkten(s).bekannt.length > 0)).toBe(true);
   });
 });

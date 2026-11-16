@@ -502,3 +502,17 @@ export function rivalenKarte(stand: Spielstand, id: RivaleId): RivalenKarte | nu
 export function rivalenUebersicht(stand: Spielstand): RivalenKarte[] {
   return RIVALEN_MIT_GESICHT.map((id) => rivalenKarte(stand, id)!);
 }
+
+/** Was der Aktenschrank im Kontor zeigt (ADR 0030). */
+export interface RivalenAkten {
+  /** Dossiers der Rivalen, denen das Gestüt begegnet ist, in der Reihenfolge von `RIVALEN`. */
+  readonly bekannt: readonly RivalenKarte[];
+  /** Zahl der Rivalen mit Züchter, denen das Gestüt noch nicht begegnet ist: Sie haben noch keine Akte. */
+  readonly unbekannt: number;
+}
+
+/** Akten im Aktenschrank: je Rivale mit Züchter sein Dossier, sobald das Gestüt ihm begegnet ist. */
+export function rivalenAkten(stand: Spielstand): RivalenAkten {
+  const bekannt = RIVALEN_MIT_GESICHT.filter((id) => rivaleBegegnet(stand, id));
+  return { bekannt: bekannt.map((id) => rivalenKarte(stand, id)!), unbekannt: RIVALEN_MIT_GESICHT.length - bekannt.length };
+}

@@ -242,7 +242,7 @@ export {
 export {
   RIVALEN_MIT_GESICHT, bekannteRivalen, rivaleBegegnet, istRivaleId, rivaleMitGesicht, aushaengeschildImBrief, rivalenGestuet, zuechter, zuechterName, aushaengeschild, aushaengeschildGeneration,
   fruehereAushaengeschilder, aushaengeschilderImFeld, aushaengeschildFuer, istAushaengeschild, mitAushaengeschildern, rivalenBilanz, rivalenKarte,
-  rivalenUebersicht, type Aushaengeschild, type AushaengeschildImJahr, type AushaengeschildImFeld, type Ausgang,
+  rivalenUebersicht, rivalenAkten, type RivalenAkten, type Aushaengeschild, type AushaengeschildImJahr, type AushaengeschildImFeld, type Ausgang,
   type RivalenBegegnung, type RivalenBilanz, type RivalenKarte,
 } from './rivalen.ts';
 export { rivalenPost } from './rivalen-post.ts';

@@ -104,8 +104,8 @@ export const AUSSCHNITT_TEXTE = {
 /** Zeilen der Einträge (Zustände, kurz; design/oberflaeche/texte-und-hilfen.md). Vorläufig, abzunehmen. */
 export const PINNWAND_TEXTE = {
   fehlt: 'Fehlt: {liste}.',
-  naechsterSchritt: 'Nächster Schritt: {ort}.',
-  nurGeruecht: 'Ein Gerücht führt nach {ort}.',
+  naechsterSchritt: 'Weiter: {ort}.',
+  nurGeruecht: 'Gerücht: {ort}.',
   spurOffen: 'Die Spur ist noch offen.',
   bereit: 'Bereit zum Aufbruch.',
   unterwegsTitel: '{name} auf Expedition',
@@ -116,7 +116,7 @@ export const PINNWAND_TEXTE = {
   nennungFrei: 'Nennungen frei.',
   selbstOffen: 'Selbst führen steht aus.',
   lehrauftragTitel: '{technik} für {name}',
-  lehrauftrag: 'Woche {wochen} von {gesamt} bei {coach}.',
+  lehrauftrag: 'Bei {coach}: {wochen} von {gesamt} Wochen.',
   schlupfTitel: 'Ei von {mutter}',
   schlupfJetzt: 'Schlüpft diese Woche.',
   schlupfIn: 'Schlüpft in {wochen}.',

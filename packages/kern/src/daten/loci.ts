@@ -66,7 +66,7 @@ function lastLocus(nr: number, chromosom: number | 'Z', position: number, haeufi
   return {
     id: `LAST${nr}`, name: `Last-Locus ${nr}`, gruppe: 'gesundheit', art: 'mendel', chromosom, position,
     allele: [
-      { id: '+', name: 'Wildtyp', dominanz: 1 },
+      { id: '+', name: 'ohne Last', dominanz: 1 },
       { id: 'l', name: 'Last', dominanz: 0 },
     ],
     standard: { '+': 1 - haeufigkeit, l: haeufigkeit },

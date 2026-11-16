@@ -92,6 +92,56 @@ describe('Kostenfunktion der Gründerwerkstatt', () => {
   });
 });
 
+describe('Gene der Werkstatt', () => {
+  it('Last-Gene stehen in jeder Voreinstellung zur Wahl, mit Wildtyp und Last-Allel und ihrer Wirkung', () => {
+    const lasten = GEN_KATALOG.loci.filter((l) => l.last);
+    for (const g of SCHWIERIGKEIT_REIHENFOLGE) {
+      for (const art of gruendungsArten(g)) {
+        const gene = werkstattGene(art, g);
+        for (const locus of lasten) {
+          const gen = gene.find((x) => x.locus === locus.id);
+          expect(gen, `${g} ${art} ${locus.id}`).toBeDefined();
+          expect(gen!.allele.map((a) => a.id)).toContain(locus.last!.allel);
+          expect(gen!.last).toEqual(locus.last!.wirkung);
+          expect(gen!.erbweise).toEqual({ art: 'dominanz', raenge: [['+'], ['l']] });
+        }
+      }
+    }
+  });
+
+  it('die Erbweise folgt dem Gen-Katalog: Rangfolge nur über die wählbaren Allele, Stufen mit ihrer Wirkung', () => {
+    for (const art of SPIEL_ARTEN) {
+      for (const gen of werkstattGene(art, 'sandbox')) {
+        const locus = GEN_KATALOG.nachId[gen.locus]!;
+        const e = gen.erbweise;
+        switch (e.art) {
+          case 'dominanz': {
+            expect(locus.art).toBe('mendel');
+            expect(e.raenge.flat().sort()).toEqual(gen.allele.map((a) => a.id).sort());
+            const rang = (id: string) => GEN_KATALOG.allele[gen.locus]![id]!.dominanz ?? 0;
+            for (let i = 1; i < e.raenge.length; i++) expect(rang(e.raenge[i - 1]![0]!)).toBeGreaterThan(rang(e.raenge[i]![0]!));
+            break;
+          }
+          case 'intermediaer': expect(['mendel', 'parameter']).toContain(locus.art); break;
+          case 'kodominant': expect(locus.art).toBe('element'); break;
+          case 'additiv': expect(e.jeStufe).toEqual(locus.wirkung ?? {}); break;
+          default: e satisfies never;
+        }
+        expect(gen.verdecktDurch !== null, gen.locus).toBe(locus.epistasie !== undefined);
+      }
+    }
+  });
+
+  it('die Urschwinge nennt ihre Wirkung und was sie reinerbig zeigt', () => {
+    const fluegel = werkstattGene('funkendrache', 'sandbox').find((g) => g.locus === 'WSHAPE')!;
+    const ur = fluegel.allele.find((a) => a.id === 'urschwinge')!;
+    expect(ur.wirkung).toEqual(GEN_KATALOG.allele.WSHAPE!.urschwinge!.wirkung);
+    expect(ur.beschreibung).toBeTruthy();
+    expect(fluegel.erbweise.art === 'dominanz' && fluegel.erbweise.raenge.at(-1)).toEqual(['urschwinge']);
+    expect(fluegel.verdecktDurch).toEqual({ gen: 'Flügelanlage', allel: 'flügellos' });
+  });
+});
+
 describe('Grenzen je Voreinstellung', () => {
   it('der Wildtyp ist in jeder Voreinstellung gültig; Gründungspunkte: Schwer < Normal, Sandbox ohne Grenze', () => {
     for (const g of SCHWIERIGKEIT_REIHENFOLGE) expect(pruefeGruenderpaar(wildPaar('funkendrache'), g), g).toBeNull();

@@ -12,10 +12,11 @@
 import { ARTEN, type Frequenzen } from '../daten/arten.ts';
 import type { Aussehen } from '../aussehen.ts';
 import { artFrequenzen, erzeugeReferenztier } from '../genetik/gruender.ts';
+import { erbweise, type Erbweise } from '../genetik/erbgang.ts';
 import { genotyp, setzeGenotyp } from '../genetik/genom.ts';
 import { GEN_KATALOG } from '../genetik/katalog.ts';
 import { ausdruecken } from '../genetik/phaenotyp.ts';
-import type { AllelDef, AllelId, Gengruppe, Genom, Geschlecht, Individuum, LocusDef, LocusId } from '../genetik/typen.ts';
+import type { AllelDef, AllelId, Gengruppe, Genom, Geschlecht, Individuum, LocusDef, LocusId, Wirkung } from '../genetik/typen.ts';
 import type { Zufall } from '../zufall.ts';
 import { SPIEL_ART, SPIEL_ARTEN, type SpielArt } from './daten/arten.ts';
 import {
@@ -240,16 +241,27 @@ export interface WerkstattAllel {
   readonly ideal: boolean;
   /** Das häufigste Allel der Art (Wildtyp). */
   readonly wild: boolean;
+  /** Wirkung auf Werte, wenn das Allel sich zeigt (Mendel- und Parameter-Gene; additive wirken je Stufe, `erbweise`). */
+  readonly wirkung: Wirkung | null;
+  /** Was das Allel sonst ausmacht, aus dem Gen-Katalog (etwa „reinerbig vier Flügel“). */
+  readonly beschreibung: string | null;
 }
 
 export interface WerkstattGen {
   readonly locus: LocusId;
   readonly name: string;
   readonly gruppe: Gengruppe;
-  /** Nur mit Gerät sichtbar (Last-Gene). */
-  readonly verdeckt: boolean;
+  /**
+   * Last-Gen: Wirkung, wenn das Last-Allel reinerbig vorliegt, sonst `null`. In der Werkstatt sind Last-Gene wie alle
+   * anderen sichtbar und wählbar; ein Gerät braucht es erst im Spiel, um sie an fremden Tieren zu lesen.
+   */
+  readonly last: Wirkung | null;
   /** Z-gebunden: Weibchen tragen es einmal. */
   readonly zGebunden: boolean;
+  /** Wie das Gen vererbt wird, über die wählbaren Allele. */
+  readonly erbweise: Erbweise;
+  /** Epistasie: Das Gen zeigt sich nicht, solange `gen` reinerbig `allel` trägt (Namen). */
+  readonly verdecktDurch: { readonly gen: string; readonly allel: string } | null;
   readonly allele: readonly WerkstattAllel[];
 }
 
@@ -268,11 +280,17 @@ export function werkstattGene(art: SpielArt, grad: Schwierigkeit): readonly Werk
     const allele = locus.allele.filter((a) => istWaehlbar(art, locus.id, a.id, grad));
     if (allele.length < 2) continue;
     const wild = wildAllel(art, locus.id);
+    const epi = locus.epistasie;
     gene.push({
-      locus: locus.id, name: locus.name, gruppe: locus.gruppe, verdeckt: locus.verdeckt === true, zGebunden: locus.chromosom === 'Z',
+      locus: locus.id, name: locus.name, gruppe: locus.gruppe, last: locus.last?.wirkung ?? null, zGebunden: locus.chromosom === 'Z',
+      erbweise: erbweise(locus, allele.map((a) => a.id)),
+      verdecktDurch: epi ? { gen: GEN_KATALOG.nachId[epi.locus]!.name, allel: GEN_KATALOG.allele[epi.locus]![epi.allel]!.name } : null,
       allele: allele.map((a) => {
         const kosten = allelKosten(art, locus.id, a.id);
-        return { id: a.id, name: a.name, kosten, kostenart: kostenart(locus, a), ideal: IDEALSTANDARD[art].ideal[locus.id] === a.id, wild: a.id === wild };
+        return {
+          id: a.id, name: a.name, kosten, kostenart: kostenart(locus, a), ideal: IDEALSTANDARD[art].ideal[locus.id] === a.id, wild: a.id === wild,
+          wirkung: a.wirkung ?? null, beschreibung: a.beschreibung ?? null,
+        };
       }),
     });
   }

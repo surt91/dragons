@@ -85,6 +85,7 @@ export const KATALOG = {
   lebensbuch: e('drachen', 'Lebensbuch', 'Alles, was dein Drache erlebt hat, mit Datum.'),
   ruhestand: e('drachen', 'Ruhestand', 'Ab acht Jahren darf ein Drache auf die Sonnenwiese. Dort braucht er keine Box und kostet wenig. Als Mentor gibt er Bindung und Trainingseifer an die Jungen weiter.'),
   erschoepfung: e('drachen', 'Erschöpfung', 'Zu viel Training erschöpft einen Drachen. Dann wirkt Training schwächer und die Stimmung sinkt.'),
+  uebergewicht: e('drachen', 'Übergewicht', 'Frisst ein Drache mehr, als er braucht, setzt er Fett an. Im Wettbewerb ist er dann langsamer, aber schwerer. Weniger Protein und Fett im Futterplan bauen es langsam ab.', ['futterplan', 'versorgung']),
   notunterbringung: e('drachen', 'Notunterbringung', 'Drachen ohne Box schlafen im Gang. Das kostet Gold je Tier und Woche und drückt die Stimmung.', ['ausbau']),
 
   // ------------------------------------------------------------ Die Arten

@@ -118,9 +118,9 @@
             <ul class="liste-schlicht klein">
               {#each info.titel as t (t)}<li><Piktogramm name="pokal" /> {t}</li>{/each}
               {#if info.zustand.erschoepft}<li><Piktogramm name="warnung" /> erschöpft<Info von="erschoepfung" /></li>{/if}
-              {#if info.zustand.uebergewicht}<li><Piktogramm name="warnung" /> Übergewicht: weniger Protein und Fett füttern</li>{/if}
+              {#if info.zustand.uebergewicht}<li><Piktogramm name="warnung" /> übergewichtig<Info von="uebergewicht" /></li>{/if}
               {#if info.zustand.endgroesseGemindert}<li><Piktogramm name="warnung" /> Endgröße durch Mangel gemindert<Info von="versorgung" /></li>{/if}
-              {#each info.erkrankungen as k (k)}<li><Piktogramm name="warnung" /> erkrankt: {krankheitName(k)}</li>{/each}
+              {#each info.erkrankungen as k (k)}<li><Piktogramm name="warnung" /> erkrankt: {krankheitName(k)}<Info von="erbkrankheit" /></li>{/each}
             </ul>
           {/if}
         </section>

@@ -531,7 +531,11 @@ export const FESTTAGE: readonly FesttagDef[] = [
 export const ARTKLASSEN: readonly SpielArt[] = SPIEL_ARTEN;
 
 /** Meisterschaft: höheres Preisgeld, der Sieger trägt den Meistertitel seiner Liga und Disziplin. */
-export const MEISTERSCHAFT = { preisgeldFaktor: 1.5 } as const;
+export const MEISTERSCHAFT = {
+  preisgeldFaktor: 1.5,
+  /** So viele Wochen trägt der Sieger den Meistertitel (`ehrentitel`; „ein Jahr lang“, vorläufig, Spieltest 2, Nr. 20). */
+  titelWochen: 24,
+} as const;
 
 /**
  * Das frühere Regal im Kontor (Spieltest 2026-11-13, abgelöst vom Pokalschrank des Trophäenzimmers) hatte

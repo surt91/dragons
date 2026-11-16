@@ -7,7 +7,7 @@
  */
 import {
   type AnlageId, type BriefArt, type Schwierigkeit, type GebaeudeId, type GeraetId, type ProbenErgebnis, type RivaleId, type SpielArt, type Spielstand, type TagErgebnis,
-  type Taetigkeit, type Uebungsziel, type WahlIndex, type WandstueckId, ausstellbareStuecke, istRivaleId, istSpielArt,
+  type Taetigkeit, type Uebungsziel, type WahlIndex, type WandstueckId, ausstellbareStuecke, ehrenplatz, istRivaleId, istSpielArt,
 } from '@drachen/kern';
 import { istAnlage, uebungszielAusText } from './trainingsplatz.ts';
 import { type Raster, istRaster, istWandstueck } from './trophaeenzimmer.ts';
@@ -301,7 +301,7 @@ const KURZTEXT: { readonly [A in FensterArt]: KurztextLeser<A> } = {
     // `preisverleihung:ehrung:<jahr>`, `preisverleihung:<festtag>` oder `preisverleihung:letzter` (Festtag des letzten Siegs)
     if (wert === 'ehrung') return /^\d+$/.test(zusatz ?? '') ? { art: 'preisverleihung', anlass: { art: 'ehrung', jahr: Number(zusatz) } } : null;
     if (wert !== 'letzter') return wert ? { art: 'preisverleihung', anlass: { art: 'festtag', festtagId: wert } } : null;
-    const e = st.wettbewerb.ergebnisse.findLast((x) => x.platz === 1);
+    const e = st.wettbewerb.ergebnisse.findLast((x) => ehrenplatz(x) === 1);
     return e ? { art: 'preisverleihung', anlass: { art: 'festtag', festtagId: e.festtag } } : null;
   },
   post: nurArt('post'),

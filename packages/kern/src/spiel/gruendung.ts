@@ -19,7 +19,7 @@ import type { AllelDef, AllelId, Gengruppe, Genom, Geschlecht, Individuum, Locus
 import type { Zufall } from '../zufall.ts';
 import { SPIEL_ART, SPIEL_ARTEN, type SpielArt } from './daten/arten.ts';
 import {
-  GRUENDUNG_GRUENDE as GRUND, GRUENDUNG_JE_GRAD, GRUENDUNGSMARKT, MARKT_HERKUNFT, URKUNDE, WAPPEN_VORGABE, WERKSTATT_KOSTEN, WERKSTATT_ZUFALL,
+  GRUENDUNG_GRUENDE as GRUND, GRUENDUNG_JE_GRAD, GRUENDUNGSMARKT, MARKT_HERKUNFT, type MarktQuelle, URKUNDE, WAPPEN_VORGABE, WERKSTATT_KOSTEN, WERKSTATT_ZUFALL,
 } from './daten/gruendung.ts';
 import { IDEALSTANDARD } from './daten/standard.ts';
 import { GRUENDER_START } from './daten/zucht.ts';
@@ -56,6 +56,14 @@ function referenz(art: SpielArt, geschlecht: Geschlecht): Individuum {
 /** Genotyp des Wildtyps einer Art an einem Gen (Weibchen an Z-Genen: ein Allel). */
 export function wildtypGenotyp(art: SpielArt, geschlecht: Geschlecht, locus: LocusId): readonly AllelId[] {
   return genotyp(referenz(art, geschlecht).genom, locus);
+}
+
+/**
+ * Das Wildtyp-Allel einer Art an einem Gen: das des typischen Vertreters (`erzeugeReferenztier`; bei gekoppelten Genen
+ * aus dem häufigsten Haplotyp). Die eine Definition für Kosten, Abzeichen und Marktpreis.
+ */
+export function wildAllel(art: SpielArt, locus: LocusId): AllelId {
+  return wildtypGenotyp(art, 'maennlich', locus)[0]!;
 }
 
 /** Der Wildtyp einer Art als Entwurf (0 Punkte). */
@@ -139,7 +147,7 @@ export function allelKosten(art: SpielArt, locusId: LocusId, allelId: AllelId): 
   const allel = GEN_KATALOG.allele[locusId]![allelId]!;
   const f = wildFrequenzen(art, locus);
   const anteil = f[allelId] ?? 0;
-  const wild = Object.entries(f).sort((a, b) => b[1] - a[1])[0]!;
+  const wild = wildAllel(art, locusId);
   const k = WERKSTATT_KOSTEN;
   let kosten: number;
   if (anteil <= 0) kosten = Infinity;
@@ -149,13 +157,13 @@ export function allelKosten(art: SpielArt, locusId: LocusId, allelId: AllelId): 
       case 'last': kosten = -k.last; break;
       case 'erbkrankheit': kosten = -k.erbkrankheit; break;
       case 'stufe': {
-        const d = (allel.wert ?? 0) - (GEN_KATALOG.allele[locusId]![wild[0]]!.wert ?? 0);
+        const d = (allel.wert ?? 0) - (GEN_KATALOG.allele[locusId]![wild]!.wert ?? 0);
         kosten = d > 0 ? k.leistungJeStufe * d * d : -k.rueckgabeJeStufe * -d;
         break;
       }
       case 'merkmal': {
         const ideal = IDEALSTANDARD[art].ideal[locusId] === allelId;
-        kosten = Math.round(k.seltenheit * Math.log2(wild[1] / anteil)) + (ideal ? k.ideal : 0);
+        kosten = Math.max(0, Math.round(k.seltenheit * Math.log2((f[wild] ?? anteil) / anteil))) + (ideal ? k.ideal : 0);
         break;
       }
       default: kosten = art_ satisfies never;
@@ -245,8 +253,13 @@ export interface WerkstattGen {
   readonly allele: readonly WerkstattAllel[];
 }
 
-/** Gruppen der Werkstatt in ihrer Reihenfolge (design/systeme/spielstart.md: Farbe, Muster, Form, Leistung, Wesen, Zucht). */
-export const WERKSTATT_GRUPPEN: readonly Gengruppe[] = ['farbe', 'muster', 'bauplan', 'kopf', 'element', 'leistung', 'wesen', 'zucht', 'gesundheit'];
+/** Rang der Gen-Gruppen in der Werkstatt (design/systeme/spielstart.md: Farbe, Muster, Form, Leistung, Wesen, Zucht). */
+const WERKSTATT_RANG = {
+  farbe: 0, muster: 1, bauplan: 2, kopf: 3, element: 4, leistung: 5, wesen: 6, zucht: 7, gesundheit: 8,
+} as const satisfies Record<Gengruppe, number>;
+
+/** Gruppen der Werkstatt in ihrer Reihenfolge (aus dem Rang, also vollständig). */
+export const WERKSTATT_GRUPPEN: readonly Gengruppe[] = (Object.keys(WERKSTATT_RANG) as Gengruppe[]).sort((a, b) => WERKSTATT_RANG[a] - WERKSTATT_RANG[b]);
 
 /** Die Gene, an denen die Werkstatt bei einer Art und Voreinstellung etwas zu wählen hat (mindestens zwei Allele). */
 export function werkstattGene(art: SpielArt, grad: Schwierigkeit): readonly WerkstattGen[] {
@@ -254,8 +267,7 @@ export function werkstattGene(art: SpielArt, grad: Schwierigkeit): readonly Werk
   for (const locus of GEN_KATALOG.loci) {
     const allele = locus.allele.filter((a) => istWaehlbar(art, locus.id, a.id, grad));
     if (allele.length < 2) continue;
-    const f = wildFrequenzen(art, locus);
-    const wild = Object.entries(f).sort((a, b) => b[1] - a[1])[0]![0];
+    const wild = wildAllel(art, locus.id);
     gene.push({
       locus: locus.id, name: locus.name, gruppe: locus.gruppe, verdeckt: locus.verdeckt === true, zGebunden: locus.chromosom === 'Z',
       allele: allele.map((a) => {
@@ -264,7 +276,7 @@ export function werkstattGene(art: SpielArt, grad: Schwierigkeit): readonly Werk
       }),
     });
   }
-  return gene.sort((a, b) => WERKSTATT_GRUPPEN.indexOf(a.gruppe) - WERKSTATT_GRUPPEN.indexOf(b.gruppe));
+  return gene.sort((a, b) => WERKSTATT_RANG[a.gruppe] - WERKSTATT_RANG[b.gruppe]);
 }
 
 /** Prüft ein Gründerpaar der Werkstatt gegen die Voreinstellung. */
@@ -322,7 +334,7 @@ export interface GruendungsAngebot {
   readonly name: string;
   readonly entwurf: GruenderEntwurf;
   readonly alterWochen: number;
-  readonly quelle: 'zucht' | 'wildfang';
+  readonly quelle: MarktQuelle;
   /** Kurze Herkunftsgeschichte. */
   readonly herkunft: string;
   readonly zertifikate: readonly Zertifikat[];
@@ -397,7 +409,7 @@ export function marktPreis(e: GruenderEntwurf): number {
       switch (art_) {
         case 'merkmal': wert += IDEALSTANDARD[e.art].ideal[locus] === a ? allelKosten(e.art, locus, a) : 0; break;
         case 'stufe': {
-          const wild = wildtypGenotyp(e.art, e.geschlecht, locus)[0]!;
+          const wild = wildAllel(e.art, locus);
           wert += k.leistungJeStufe * ((def.wert ?? 0) - (GEN_KATALOG.allele[locus]![wild]!.wert ?? 0));
           break;
         }

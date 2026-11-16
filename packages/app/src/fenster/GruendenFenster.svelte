@@ -8,8 +8,8 @@
 <script lang="ts">
   import { untrack } from 'svelte';
   import {
-    GRUENDUNGSWEGE, GRUENDUNGSWEG_NAME, SCHWIERIGKEIT_NAME, SCHWIERIGKEIT_REIHENFOLGE, START, URKUNDE, WAPPEN_FARBEN, WAPPEN_SYMBOLE,
-    WAPPEN_VORGABE, gestuetKuerzel, gruendungsPunkte, gruendungsmarkt, pruefeNeuesSpiel, pruefeUrkunde, wildtypEntwurf,
+    GRUENDUNGSWEGE, GRUENDUNGSWEG_NAME, SCHWIERIGKEIT_NAME, SCHWIERIGKEIT_OHNE_WAHL, SCHWIERIGKEIT_REIHENFOLGE, START, URKUNDE, WAPPEN_FARBEN, WAPPEN_SYMBOLE,
+    WAPPEN_VORGABE, gestuetKuerzel, gruendungsmarkt, pruefeNeuesSpiel, pruefeUrkunde, wildtypEntwurf,
     type GruenderPaar, type Gruenderwahl, type Gruendungsweg, type NeuesSpielOptionen, type Schwierigkeit, type Wappen, type WappenFarbe, type WappenSymbol,
   } from '@drachen/kern';
   import Fenster from './Fenster.svelte';
@@ -30,8 +30,10 @@
   /** Weltsamen: aus der Adresse (`?seed=`), sonst zufällig; er bestimmt Gründungsmarkt und Muster der Werkstatt. */
   const seed = spiel.adressSeed ?? zufallsSeed();
   let schritt = $state<GruendenSchritt>(untrack(() => schrittStart ?? 'urkunde'));
-  let grad = $state<Schwierigkeit>(untrack(() => gradStart ?? 'ausgewogen'));
-  let weg = $state<Gruendungsweg>(untrack(() => (schrittStart === 'markt' || schrittStart === 'werkstatt' ? schrittStart : 'klassisch')));
+  let grad = $state<Schwierigkeit>(untrack(() => gradStart ?? SCHWIERIGKEIT_OHNE_WAHL));
+  /** Startweg, den ein aufgeschlagener Schritt schon voraussetzt. */
+  const WEG_DES_SCHRITTS = { urkunde: 'klassisch', start: 'klassisch', markt: 'markt', werkstatt: 'werkstatt' } as const satisfies Record<GruendenSchritt, Gruendungsweg>;
+  let weg = $state<Gruendungsweg>(untrack(() => WEG_DES_SCHRITTS[schrittStart ?? 'urkunde']));
   let name = $state<string>(START.gestuetName);
   let zuechter = $state('');
   let kuerzelEigen = $state<string | null>(null);
@@ -170,7 +172,7 @@
                   <strong>{SCHWIERIGKEIT_NAME[g]}</strong></label>
               {/each}
             </div>
-            <p class="klein">{gradSatz(grad, gruendungsPunkte(grad))}</p>
+            <p class="klein">{gradSatz(grad)}</p>
           </fieldset>
         </div>
         <div data-schnittspalte><Gruendungsurkunde name={name.trim()} {zuechter} {kuerzel} {wappen} {grad} {weg} /></div>

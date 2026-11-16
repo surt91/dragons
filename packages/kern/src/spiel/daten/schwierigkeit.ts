@@ -41,12 +41,12 @@ export const SCHWIERIGKEITEN = {
 /** Grad eines Spiels, das keinen gewählt hat (Feld `schwierigkeit` fehlt). */
 export const SCHWIERIGKEIT_OHNE_WAHL: Schwierigkeit = 'ausgewogen';
 
-/** Die Grade in der Reihenfolge der Wahl auf der Gründungsurkunde. */
-export const SCHWIERIGKEIT_REIHENFOLGE: readonly Schwierigkeit[] = ['schwer', 'ausgewogen', 'sandbox'];
-
-/** Namen der Grade (Entscheidung des Auftraggebers: „Schwer, normal und Sandbox“). */
+/** Namen der Grade (Entscheidung des Auftraggebers: „Schwer, normal und Sandbox“), in der Reihenfolge der Wahl. */
 export const SCHWIERIGKEIT_NAME = {
   schwer: 'Schwer',
   ausgewogen: 'Normal',
   sandbox: 'Sandbox',
 } as const satisfies Readonly<Record<Schwierigkeit, string>>;
+
+/** Die Grade in der Reihenfolge der Wahl auf der Gründungsurkunde (aus `SCHWIERIGKEIT_NAME`, also vollständig). */
+export const SCHWIERIGKEIT_REIHENFOLGE = Object.keys(SCHWIERIGKEIT_NAME) as readonly Schwierigkeit[];

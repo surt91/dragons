@@ -27,6 +27,7 @@ import { genschema, leseGenschema, mitAusfuehrlichenGenomen, mitKompaktenGenomen
 import { jeDisziplin } from './grundlagen.ts';
 import { GEBAEUDE } from './daten/wirtschaft.ts';
 import { SCHWIERIGKEITEN } from './daten/schwierigkeit.ts';
+import { GRUENDUNGSWEG_NAME, WAPPEN_FARBEN, WAPPEN_SYMBOLE } from './daten/gruendung.ts';
 import { DISZIPLINEN, type Drache, type GebaeudeId, SPIELSTAND_VERSION, type Spielstand, Spielfehler } from './typen.ts';
 import { starteZeit } from './zeit.ts';
 
@@ -328,6 +329,14 @@ export function deserialisiere(text: string, migrationen: Readonly<Record<number
   // Fehlt der Grad, gilt „Ausgewogen“; ein unbekannter (etwa aus einer neueren Fassung) lädt nicht.
   if (stand.schwierigkeit !== undefined && !Object.hasOwn(SCHWIERIGKEITEN, stand.schwierigkeit)) {
     throw new Spielfehler('ungueltigerSpielstand', `Unbekannter Schwierigkeitsgrad „${String(stand.schwierigkeit)}“.`);
+  }
+  // Ebenso Startweg und Wappen der Gründung (ADR 0031): Fehlen sie, gelten die Vorgaben; Unbekanntes lädt nicht.
+  if (stand.gruendung !== undefined && !Object.hasOwn(GRUENDUNGSWEG_NAME, stand.gruendung.weg)) {
+    throw new Spielfehler('ungueltigerSpielstand', `Unbekannter Startweg „${String(stand.gruendung.weg)}“.`);
+  }
+  const wappen = stand.gestuet.wappen;
+  if (wappen !== undefined && !(Object.hasOwn(WAPPEN_FARBEN, wappen.feld) && Object.hasOwn(WAPPEN_FARBEN, wappen.figur) && Object.hasOwn(WAPPEN_SYMBOLE, wappen.symbol))) {
+    throw new Spielfehler('ungueltigerSpielstand', 'Unbekanntes Wappen.');
   }
   for (const d of Object.values(stand.drachen ?? {})) {
     if (!d.genom || typeof d.genom !== 'object' || !Array.isArray(d.genom.autosomen) || !Array.isArray(d.genom.gonosomen)) {

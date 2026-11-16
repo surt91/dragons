@@ -2,7 +2,7 @@
  * Texte der Gründung (ADR 0031): Namen der Gen-Gruppen der Werkstatt, Erklärungen je Startweg, Punkte als Text. Was
  * etwas kostet und ob es erlaubt ist, rechnet der Kern (`gruendung.ts`).
  */
-import type { Gengruppe, Gruendungsweg, Schwierigkeit } from '@drachen/kern';
+import { GRUENDUNGSMARKT, GRUENDUNG_JE_GRAD, type Gengruppe, type Gruendungsweg, type Schwierigkeit } from '@drachen/kern';
 import type { InfoSchluessel } from './katalog.ts';
 
 /** Reiter der Werkstatt je Gen-Gruppe. */
@@ -19,18 +19,14 @@ export const GRUENDUNGSWEG_INFO = {
 /** Was der Startweg in einem Satz bietet (Zustand, keine Erklärung). */
 export const GRUENDUNGSWEG_SATZ = {
   klassisch: 'Zwei Funkendrachen und ihr erstes Ei.',
-  markt: 'Wähle zwei oder drei Drachen aus einem Angebot.',
+  markt: `Wähle ${GRUENDUNGSMARKT.auswahl[0]} oder ${GRUENDUNGSMARKT.auswahl[1]} Drachen aus einem Angebot.`,
   werkstatt: 'Stelle dein Gründerpaar selbst zusammen.',
 } as const satisfies Record<Gruendungsweg, string>;
 
-/** Voreinstellung in einem Satz (Zustand). */
-export function gradSatz(grad: Schwierigkeit, punkte: number | null): string {
-  switch (grad) {
-    case 'schwer': return `${punkteText(punkte ?? 0)}, nur verbreitete Arten.`;
-    case 'ausgewogen': return `${punkteText(punkte ?? 0)}, nur verbreitete Arten.`;
-    case 'sandbox': return 'Ohne Grenze, alle Arten und Anlagen.';
-    default: return grad satisfies never;
-  }
+/** Voreinstellung in einem Satz (Zustand), aus ihrer Zeile in `GRUENDUNG_JE_GRAD`. */
+export function gradSatz(grad: Schwierigkeit): string {
+  const g: { readonly punkte: number | null; readonly seltenes: boolean } = GRUENDUNG_JE_GRAD[grad];
+  return `${g.punkte === null ? 'Ohne Grenze' : punkteText(g.punkte)}, ${g.seltenes ? 'alle Arten und Anlagen' : 'nur verbreitete Arten'}.`;
 }
 
 /** „1 Punkt“, „12 Punkte“. */

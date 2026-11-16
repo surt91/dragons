@@ -7,14 +7,15 @@ import type { Gruendungsweg, Schwierigkeit, Wappen, WappenFarbe, WappenSymbol } 
 
 // ---------------------------------------------------------------- Startwege
 
-/** Die Startwege in der Reihenfolge der Wahl. */
-export const GRUENDUNGSWEGE: readonly Gruendungsweg[] = ['klassisch', 'markt', 'werkstatt'];
-
+/** Namen der Startwege, in der Reihenfolge der Wahl. */
 export const GRUENDUNGSWEG_NAME = {
   klassisch: 'Klassischer Start',
   markt: 'Gründungsmarkt',
   werkstatt: 'Gründerwerkstatt',
 } as const satisfies Readonly<Record<Gruendungsweg, string>>;
+
+/** Die Startwege in der Reihenfolge der Wahl (aus `GRUENDUNGSWEG_NAME`, also vollständig). */
+export const GRUENDUNGSWEGE = Object.keys(GRUENDUNGSWEG_NAME) as readonly Gruendungsweg[];
 
 // ---------------------------------------------------------------- Voreinstellungen
 
@@ -99,7 +100,10 @@ export const MARKT_HERKUNFT = {
     'Im Bergwald als Jungtier gefunden.',
     'Wildfang von der Heide, scheu, aber gesund.',
   ],
-} as const;
+} as const satisfies Readonly<Record<MarktQuelle, readonly string[]>>;
+
+/** Woher ein Tier des Gründungsmarkts kommt. */
+export type MarktQuelle = 'zucht' | 'wildfang';
 
 // ---------------------------------------------------------------- Urkunde und Wappen
 
@@ -129,6 +133,6 @@ export const GRUENDUNG_GRUENDE = {
   allelGesperrt: 'Diese Anlage gibt es bei der Gründung nicht.',
   geschlecht: 'Es braucht ein Weibchen und ein Männchen.',
   zuTeuer: 'Dafür reichen die Gründungspunkte nicht.',
-  auswahlZahl: 'Wähle zwei oder drei Drachen.',
+  auswahlZahl: `Wähle ${GRUENDUNGSMARKT.auswahl[0]} oder ${GRUENDUNGSMARKT.auswahl[1]} Drachen.`,
   angebotFehlt: 'Dieses Angebot gibt es nicht.',
 } as const;

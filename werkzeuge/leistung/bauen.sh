@@ -23,7 +23,13 @@ if [[ -n "$stand" ]]; then
   tmp="$(mktemp -d /tmp/leistung-bau-XXXXXX)"
   trap 'rm -rf "$tmp"' EXIT
   git -C "$wurzel" archive "$stand" | tar -x -C "$tmp"
-  ln -s "$wurzel/node_modules" "$tmp/node_modules"
+  # node_modules des Arbeitsbaums, aber die eigenen Pakete (@drachen/…) aus dem Commit: ein verlinktes node_modules
+  # zeigte über seine relativen Links auf die Pakete des Arbeitsbaums
+  mkdir -p "$tmp/node_modules/@drachen"
+  for e in "$wurzel/node_modules"/* "$wurzel/node_modules"/.bin; do
+    [[ "$(basename "$e")" == "@drachen" ]] || ln -s "$e" "$tmp/node_modules/"
+  done
+  for p in "$tmp"/packages/*; do ln -s "$p" "$tmp/node_modules/@drachen/$(basename "$p")"; done
   for p in kern darstellung app; do
     [[ -d "$wurzel/packages/$p/node_modules" ]] && ln -s "$wurzel/packages/$p/node_modules" "$tmp/packages/$p/node_modules"
   done

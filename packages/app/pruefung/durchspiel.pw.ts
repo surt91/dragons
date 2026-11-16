@@ -1357,7 +1357,7 @@ test('Abenteuer: Schatzsuche vom Gerücht bis in die Vitrine, mit „Karte lesen
     pruefe(gelungen === 1, 'die Probe gelingt allein (Einschätzung leicht)');
     pruefe(await s.warteAufText('Plan der Burg'), 'Plan der Burg gefunden');
     await s.schliesseAlles();
-    pruefe((await seiteRuinen()).includes('fehlt: Spaten'), 'das Buch nennt den fehlenden Spaten');
+    pruefe((await seiteRuinen()).includes('Dafür fehlt mir noch: Spaten'), 'das Buch nennt den fehlenden Spaten');
   });
 
   await test.step('Ausrüstung kaufen: Spaten bei der Händlerin', async () => {

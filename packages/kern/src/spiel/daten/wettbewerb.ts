@@ -295,6 +295,10 @@ export const NPC_ARTWERTE: Readonly<Record<SpielArt, NpcArtwerte>> = {
     geschwindigkeit: 34, wendigkeit: 17, ausdauer: 30, masse: 51, staerke: 49, panzerung: 54,
     praezision: 22, odemReichweite: 21, odemKraft: 32, gelassenheit: 58,
   },
+  himmelsdrache: {
+    geschwindigkeit: 37, wendigkeit: 33, ausdauer: 51, masse: 29, staerke: 18, panzerung: 22,
+    praezision: 34, odemReichweite: 47, odemKraft: 35, gelassenheit: 59,
+  },
 };
 
 /**
@@ -351,8 +355,8 @@ export const NPC_FELD: Readonly<Record<Liga, NpcFeldDef>> = {
     erfahrung: [0, 40],
     skill: [0, 4],
     bindung: { vertraut: 0.75, verbunden: 0.2, seelenband: 0.05 },
-    rennArten: { flug: { glutdrache: 1, wyvern: 1, funkendrache: 1, lindwurm: 0 }, boden: { glutdrache: 0, wyvern: 0, funkendrache: 0, lindwurm: 1 } },
-    zielArten: { glutdrache: 1, wyvern: 1, funkendrache: 1, lindwurm: 0 },
+    rennArten: { flug: { glutdrache: 1, wyvern: 1, funkendrache: 1, lindwurm: 0, himmelsdrache: 0 }, boden: { glutdrache: 0, wyvern: 0, funkendrache: 0, lindwurm: 1, himmelsdrache: 0 } },
+    zielArten: { glutdrache: 1, wyvern: 1, funkendrache: 1, lindwurm: 0, himmelsdrache: 0 },
   },
   regional: {
     schau: { mittel: 0.75, streuung: 0.03 },
@@ -361,8 +365,8 @@ export const NPC_FELD: Readonly<Record<Liga, NpcFeldDef>> = {
     erfahrung: [30, 80],
     skill: [2, 7],
     bindung: { vertraut: 0.45, verbunden: 0.4, seelenband: 0.15 },
-    rennArten: { flug: { glutdrache: 0.5, wyvern: 3, funkendrache: 1, lindwurm: 0 }, boden: { glutdrache: 0, wyvern: 0, funkendrache: 0, lindwurm: 1 } },
-    zielArten: { glutdrache: 2, wyvern: 0.5, funkendrache: 2, lindwurm: 0 },
+    rennArten: { flug: { glutdrache: 0.5, wyvern: 3, funkendrache: 1, lindwurm: 0, himmelsdrache: 0 }, boden: { glutdrache: 0, wyvern: 0, funkendrache: 0, lindwurm: 1, himmelsdrache: 0 } },
+    zielArten: { glutdrache: 2, wyvern: 0.5, funkendrache: 2, lindwurm: 0, himmelsdrache: 0 },
   },
   koeniglich: {
     schau: { mittel: 0.86, streuung: 0.025 },
@@ -371,8 +375,8 @@ export const NPC_FELD: Readonly<Record<Liga, NpcFeldDef>> = {
     erfahrung: [50, 100],
     skill: [4, 9],
     bindung: { vertraut: 0.3, verbunden: 0.45, seelenband: 0.25 },
-    rennArten: { flug: { glutdrache: 0.3, wyvern: 4, funkendrache: 1, lindwurm: 0 }, boden: { glutdrache: 0, wyvern: 0, funkendrache: 0, lindwurm: 1 } },
-    zielArten: { glutdrache: 3, wyvern: 0.3, funkendrache: 3, lindwurm: 0 },
+    rennArten: { flug: { glutdrache: 0.3, wyvern: 4, funkendrache: 1, lindwurm: 0, himmelsdrache: 0 }, boden: { glutdrache: 0, wyvern: 0, funkendrache: 0, lindwurm: 1, himmelsdrache: 0 } },
+    zielArten: { glutdrache: 3, wyvern: 0.3, funkendrache: 3, lindwurm: 0, himmelsdrache: 0 },
   },
 };
 /** Grenzen des Niveaus eines NPC (Anteil am Idealwert bzw. Faktor auf die Werte der Art) je Disziplin. */
@@ -563,9 +567,11 @@ export const RIVALEN_GESTUETE: readonly string[] = RIVALEN.map((r) => r.name);
 
 /**
  * Gastgestüte (ADR 0017): Kaum ein Gestüt des Landes züchtet seltene Arten. Klassen, in denen nur seltene Arten
- * antreten (die Artklasse Lindwurm, das Bodenrennen), bestreiten deshalb Gäste aus deren Heimat statt der Rivalen.
- * Sie zählen nicht in der Jahreswertung; so bläht eine weitere Klasse die Punkte der Rivalen nicht auf. Aus ihnen
- * kommen auch die Deckrüden seltener Arten.
+ * antreten (die Artklassen Lindwurm und Himmelsdrache, das Bodenrennen), bestreiten deshalb Gäste aus deren Heimat
+ * statt der Rivalen: je Klasse die Gastgestüte, deren Lieblingsart dort antritt (Felsengrund bzw. Wolkenterrasse,
+ * ADR 0029). Sie zählen nicht in der Jahreswertung; so bläht eine weitere Klasse die Punkte der Rivalen nicht auf.
+ * Aus ihnen kommen auch die Deckrüden seltener Arten. Je seltener Art stehen hier mindestens `TEILNEHMER - 1` Gestüte;
+ * die Reihenfolge je Art gehört zu den Gegnerfeldern (sie wird gemischt).
  */
 export const GAST_GESTUETE: readonly RivaleDef[] = [
   { name: 'Hof Felsengrund', schwerpunkt: 'lindwurm', staerke: 0.02 },
@@ -576,6 +582,14 @@ export const GAST_GESTUETE: readonly RivaleDef[] = [
   { name: 'Haus Granitfels', schwerpunkt: 'lindwurm', staerke: 0 },
   { name: 'Gestüt Lehmkuhle', schwerpunkt: 'lindwurm', staerke: -0.02 },
   { name: 'Hof Tiefengrund', schwerpunkt: 'lindwurm', staerke: 0.02 },
+  { name: 'Gestüt Wolkenterrasse', schwerpunkt: 'himmelsdrache', staerke: 0.02 },
+  { name: 'Hof Himmelsstiege', schwerpunkt: 'himmelsdrache', staerke: 0 },
+  { name: 'Zucht am Nebelkamm', schwerpunkt: 'himmelsdrache', staerke: 0.01 },
+  { name: 'Haus Windspiel', schwerpunkt: 'himmelsdrache', staerke: -0.01 },
+  { name: 'Hof Hohenluft', schwerpunkt: 'himmelsdrache', staerke: 0.01 },
+  { name: 'Gestüt Morgenrot', schwerpunkt: 'himmelsdrache', staerke: 0 },
+  { name: 'Haus Sternenweg', schwerpunkt: 'himmelsdrache', staerke: -0.02 },
+  { name: 'Hof Abendwolke', schwerpunkt: 'himmelsdrache', staerke: 0.02 },
 ];
 /** Anteil der Starts, in denen ein Rivale seine Lieblingsart schickt (offene Klasse, Rennen). */
 export const RIVALE_SCHWERPUNKT = 0.5;

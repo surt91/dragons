@@ -230,7 +230,8 @@ describe('Idealstandard (ADR 0011)', () => {
       const z = erzeugeZufall(5);
       for (let i = 0; i < 20; i++) {
         let { genom, musterSeed } = erzeugeGruender(art, z, { id: `L${i}` });
-        for (const [locus, allel] of Object.entries(IDEALSTANDARD[art]!.ideal)) genom = setzeGenotyp(genom, locus, [allel, allel]);
+        // Z-gebundene Loci (Schillern beim Himmelsdrachen) tragen Weibchen nur einmal.
+        for (const [locus, allel] of Object.entries(IDEALSTANDARD[art]!.ideal)) genom = setzeGenotyp(genom, locus, genotyp(genom, locus).map(() => allel));
         expect(standardtreue(ausdruecken(genom, { musterSeed }).aussehen, art)).toBeGreaterThanOrEqual(92);
       }
     }
@@ -665,9 +666,13 @@ describe('NPC-Felder (Rivalen-Gestüte, aus dem Standard abgeleitet)', () => {
       const feld = gegnerfeld(5, v, OHNE_GRAD);
       expect(feld).toHaveLength(7);
       expect(new Set(feld.map((g) => g.gestuet)).size).toBe(7);
-      // Klassen nur seltener Arten (Artklasse Lindwurm, Bodenrennen) bestreiten Gastgestüte (ADR 0017).
-      const selten = v.klasse === 'lindwurm' || v.rennklasse === 'boden';
-      for (const g of feld) expect(selten ? GAST_GESTUETE.map((x) => x.name) : RIVALEN_GESTUETE).toContain(g.gestuet);
+      // Klassen nur seltener Arten (Artklassen Lindwurm und Himmelsdrache, Bodenrennen) bestreiten Gastgestüte aus der
+      // Heimat der Art (ADR 0017, 0029).
+      const art = v.rennklasse === 'boden' ? 'lindwurm' : v.klasse;
+      const selten = art === 'lindwurm' || art === 'himmelsdrache';
+      for (const g of feld) {
+        expect(selten ? GAST_GESTUETE.filter((x) => x.schwerpunkt === art).map((x) => x.name) : RIVALEN_GESTUETE).toContain(g.gestuet);
+      }
       for (const g of feld) expect(g.gast).toBe(selten);
       const [eMin, eMax] = NPC_FELD[v.liga].erfahrung;
       for (const g of feld) {

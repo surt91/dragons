@@ -196,6 +196,17 @@ describe('Szenen aus dem Spielstand', () => {
     expect(sz.schilder).toEqual([]);
   });
 
+  it('Stall: Stallbursche und Coaches stehen im Gang vor dem Wandfuß, keiner vor einer Tür (Spieltest 2, Nr. 8)', () => {
+    const halb = STALL_MASSE.person * 0.42 / 2;
+    for (const v of STALL_VARIANTEN) {
+      const tueren = ankerReihe(v, 'tuer');
+      for (const p of ankerReihe(v, 'person')) {
+        expect(p.y, v.id).toBeGreaterThan(tueren[0]!.y + 200);
+        for (const t of tueren) expect(Math.abs(p.x - t.x), `${v.id}: Person bei ${p.x}`).toBeGreaterThan(t.b! / 2 + halb);
+      }
+    }
+  });
+
   it('Labor erst nach dem Bau: nicht auf der Übersicht, nicht in der Leiste, nicht im Menü', () => {
     expect(sichtbareNavigation(start).map((n) => n.raum)).not.toContain('labor');
     expect(raumSichtbar(start, 'labor')).toBe(false);

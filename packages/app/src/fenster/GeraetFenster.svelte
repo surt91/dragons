@@ -8,7 +8,7 @@
 <script lang="ts">
   import {
     ERBKRANKHEITEN, GERAETE, type GeraetId, LEISTUNGSATTRIBUTE, type LocusId, MUSTER_LOCI, PIGMENT_LOCI, SKELETT_LOCI, belegteStellplaetze,
-    bruthausInfo, eigeneDrachen, istZuchtreif, kapazitaet, kaufeGeraet, pruefeGeraetekauf, sichtbareInfo, zuchtnotizbuch,
+    bruthausInfo, eigeneDrachen, geraetPreis, istZuchtreif, kapazitaet, kaufeGeraet, pruefeGeraetekauf, sichtbareInfo, zuchtnotizbuch,
   } from '@drachen/kern';
   import Fenster from './Fenster.svelte';
   import PrognoseTeil from './PrognoseTeil.svelte';
@@ -63,7 +63,7 @@
       <p><strong>{def.name}</strong><Info von={geraet} />{#if vorhanden}{' '}zeigt: {BEREICH[geraet]}{/if}</p>
       {#if def.amEi && geraet !== 'schierlampe'}<p class="klein">Am Ei<Info von="bereich" />: {s.geraete.includes('schierlampe') ? `${eierImBruthaus} ${eierImBruthaus === 1 ? 'Ei' : 'Eier'} im Bruthaus` : 'nur mit Schierlampe'}</p>{/if}
       {#if !vorhanden}
-        <p>Preis <strong>{formatGold(def.preis)}</strong>{#if def.ort === 'labor'} · {def.stellplaetze} Stellplätze<Info von="stellplatz" />, {kapazitaet(s, 'labor') - belegteStellplaetze(s)} frei{:else} · steht im Bruthaus{/if}</p>
+        <p>Preis <strong>{formatGold(geraetPreis(s, geraet))}</strong>{#if def.ort === 'labor'} · {def.stellplaetze} Stellplätze<Info von="stellplatz" />, {kapazitaet(s, 'labor') - belegteStellplaetze(s)} frei{:else} · steht im Bruthaus{/if}</p>
       {/if}
     </div>
   </div>
@@ -135,7 +135,7 @@
   {/if}
   {#snippet fuss()}
     {#if !vorhanden}
-      <Aktionsknopf grund={pruefeGeraetekauf(s, geraet)} onclick={() => spiel.tue((st) => kaufeGeraet(st, geraet), `${def.name} ist aufgestellt.`)}>Kaufen · {formatGold(def.preis)}</Aktionsknopf>
+      <Aktionsknopf grund={pruefeGeraetekauf(s, geraet)} onclick={() => spiel.tue((st) => kaufeGeraet(st, geraet), `${def.name} ist aufgestellt.`)}>Kaufen · {formatGold(geraetPreis(s, geraet))}</Aktionsknopf>
     {/if}
     <button class="knopf leise" type="button" onclick={schliessen}>Schließen</button>
   {/snippet}

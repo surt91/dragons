@@ -225,7 +225,7 @@ export const FENSTER: Eintrag[] = [
   ['68e-kampf-stall-schonung', '?demo=kampf#/stall'],
   ['68f-kampf-steckbrief-schonung', '?demo=kampf#/box/D1?fenster=steckbrief:D1'],
   ['68g-kampf-kampfring', '?demo=kampf#/trainingsplatz?fenster=anlage:kampfring'],
-  ['68h-kampf-uebungskampf', '?demo=kampf#/trainingsplatz?fenster=uebungslauf:D5:kampf-draengen&test=gut&halt=2', [1600, 900], { minispiel: true }],
+  ['68h-kampf-uebungskampf', '?demo=kampf#/trainingsplatz?fenster=uebungslauf:D5:kampf-draengen~D4&test=gut&halt=2', [1600, 900], { minispiel: true }],
   ['68i-kampf-technik', '?demo=kampf#/box/D5?fenster=technik:D5', [1600, 900], { zeige: '[data-techniken="kampf"]' }],
   // Arbeitswand im Kontor (ADR 0030, Vorführstand `kontor`): Übersicht der Pinnwand leer (nur der Festtag) und gefüllt,
   // Aktenschrank mit einem Rivalen ohne Akte, Dossier

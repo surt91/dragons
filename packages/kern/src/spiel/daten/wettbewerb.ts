@@ -669,14 +669,5 @@ export const GAST_GESTUETE: readonly RivaleDef[] = [
   { name: 'Haus Sternenweg', schwerpunkt: 'himmelsdrache', staerke: -0.02 },
   { name: 'Hof Abendwolke', schwerpunkt: 'himmelsdrache', staerke: 0.02 },
 ];
-/**
- * Sparringsgegner des Übungskampfs am Kampfring (vorläufig, abzunehmen): ein Drache des Arenameisters, je Ringregel
- * einer Art, die sie gut kann – so übt man gegen das, was einem dort begegnet. Stark wie ein mittlerer Gegner der Dorfliga.
- */
-export const SPARRING = {
-  name: 'Brocken', gestuet: 'Sparring am Kampfring',
-  art: { draengen: 'lindwurm', flammengang: 'glutdrache', baenderjagd: 'wyvern' } satisfies Readonly<Record<Ringregel, SpielArt>>,
-} as const;
-
 /** Anteil der Starts, in denen ein Rivale seine Lieblingsart schickt (offene Klasse, Rennen). */
 export const RIVALE_SCHWERPUNKT = 0.5;

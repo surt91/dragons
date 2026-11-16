@@ -2,9 +2,12 @@
   Eine Anlage des Trainingsplatzes (ADR 0022): Übungslauf mit Drache und Strecke bzw. Zielbahn wählen, darunter die
   Meistertechniken der Anlage und die Coaches mit ihrem Lehrauftrag. Ob und wer üben kann, sagt der Kern
   (`pruefeUebungslauf`); den Übungslauf selbst zeigt das Fenster `uebungslauf`, den Lehrauftrag das Fenster `lehrauftrag`.
+  Im Übungskampf kommt der Gegner aus dem eigenen Gestüt (`uebungsgegner`, Spieltest 2, Nr. 29).
 -->
 <script lang="ts">
-  import { type AnlageId, gebaeudeInfo, lehrauftraege, pruefeUebungslauf, stallDrachen, trainingsplatz, uebungsziele } from '@drachen/kern';
+  import {
+    type AnlageId, gebaeudeInfo, lehrauftraege, pruefeUebenden, pruefeUebungslauf, stallDrachen, trainingsplatz, uebungsgegner, uebungsziele,
+  } from '@drachen/kern';
   import Fenster from './Fenster.svelte';
   import Aktionsknopf from '../lib/komponenten/Aktionsknopf.svelte';
   import Info from '../lib/komponenten/Info.svelte';
@@ -12,7 +15,7 @@
   import { spiel } from '../lib/spiel.svelte.ts';
   import { oberflaeche } from '../lib/oberflaeche.svelte.ts';
   import { disziplinListe } from '../lib/disziplinen.ts';
-  import { uebungszielArt, uebungszielName, uebungszielText } from '../lib/trainingsplatz.ts';
+  import { mitUebungsgegner, uebtGegenGegner, uebungszielArt, uebungszielName, uebungszielText } from '../lib/trainingsplatz.ts';
   import { kurzname } from '../raeume/hilfen.ts';
 
   interface Props {
@@ -28,12 +31,17 @@
 
   const ziele = $derived(info ? info.disziplinen.flatMap(uebungsziele) : []);
   let zielWahl = $state<string | null>(null);
-  const ziel = $derived(ziele.find((z) => uebungszielText(z) === zielWahl) ?? ziele[0]);
+  const zielArt = $derived(ziele.find((z) => uebungszielText(z) === zielWahl) ?? ziele[0]);
   /** Drachen, die hier üben können (der Kern prüft Alter, Ruhestand, Anlage). */
-  const kandidaten = $derived(ziel ? stallDrachen(s).filter((d) => pruefeUebungslauf(s, d.id, ziel) === null) : []);
+  const kandidaten = $derived(zielArt ? stallDrachen(s).filter((d) => pruefeUebenden(s, d.id, zielArt.disziplin) === null) : []);
   let drachenWahl = $state<string | null>(null);
   const drachenId = $derived(kandidaten.find((d) => d.id === drachenWahl)?.id ?? kandidaten[0]?.id ?? null);
-  /** Warum gerade niemand üben kann: der Grund des Kerns für den ersten Drachen im Stall. */
+  /** Im Übungskampf: wer gegen den Drachen antreten kann (eigene Drachen, mit Grund des Kerns). */
+  const gegner = $derived(zielArt && uebtGegenGegner(zielArt.disziplin) && drachenId ? uebungsgegner(s, drachenId).filter((g) => g.grund === null) : []);
+  let gegnerWahl = $state<string | null>(null);
+  const gegnerId = $derived(gegner.find((g) => g.id === gegnerWahl)?.id ?? gegner[0]?.id ?? null);
+  const ziel = $derived(zielArt ? mitUebungsgegner(zielArt, gegnerId) : undefined);
+  /** Warum gerade niemand üben kann: der Grund des Kerns für den gewählten bzw. den ersten Drachen im Stall. */
   const grund = $derived.by(() => {
     if (!ziel) return 'Hier gibt es nichts zu üben.';
     if (drachenId) return pruefeUebungslauf(s, drachenId, ziel);
@@ -58,9 +66,16 @@
             </select>
           </label>
         {/if}
-        {#if ziel && ziele.length > 1}
-          <label class="feld"><span>{uebungszielArt(ziel.disziplin)}</span>
-            <select value={ziel ? uebungszielText(ziel) : ''} onchange={(e) => (zielWahl = e.currentTarget.value)} data-wahl="ziel">
+        {#if gegner.length > 0}
+          <label class="feld"><span>Gegner</span>
+            <select value={gegnerId ?? ''} onchange={(e) => (gegnerWahl = e.currentTarget.value)} data-wahl="gegner">
+              {#each gegner as g (g.id)}<option value={g.id}>{g.name}</option>{/each}
+            </select>
+          </label>
+        {/if}
+        {#if zielArt && ziele.length > 1}
+          <label class="feld"><span>{uebungszielArt(zielArt.disziplin)}</span>
+            <select value={uebungszielText(zielArt)} onchange={(e) => (zielWahl = e.currentTarget.value)} data-wahl="ziel">
               {#each ziele as z (uebungszielText(z))}<option value={uebungszielText(z)}>{uebungszielName(z)}</option>{/each}
             </select>
           </label>

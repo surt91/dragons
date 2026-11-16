@@ -3,7 +3,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import {
-  ANLAGEN, ANLAGE_DER_DISZIPLIN, DISZIPLINEN, STRECKENPROFILE, GEBAEUDE, type GebaeudeId, LEHRAUFTRAG, MEISTERTECHNIK, type Spielstand, TECHNIK, TECHNIKEN,
+  ANLAGEN, ANLAGE_DER_DISZIPLIN, DISZIPLINEN, STRECKENPROFILE, GEBAEUDE, type GebaeudeId, LEHRAUFTRAG, MEISTERTECHNIK, type Spielstand, type Uebungsziel, TECHNIK, TECHNIKEN,
   TRAININGSANLAGE, type Veranstaltung, ZIELBAHNEN, baueAus, basiswert, beendeWoche, beginneLehrauftrag, brecheLehrauftragAb, entlassePersonal,
   gebaeudeInfo, korridorEinfluesse, lehrauftraege, neuesSpiel, pruefeLehrauftrag, pruefeTechnik, pruefeUebungslauf,
   rennklasseVon, phaenotypVon, startbedingungen, stellePersonalEin, technikInfo, technikTage, trainingsplatz, uebeTechnik, uebungsErgebnis,
@@ -122,12 +122,14 @@ describe('Übungslauf', () => {
   });
 
   it('Übungsziele: jede Disziplin, jede Strecke und jede Zielbahn genau einmal; jedes Ziel ist an seiner Anlage spielbar', () => {
-    const { s: s0, flieger } = gestuet(6);
+    const { s: s0, flieger, laeufer } = gestuet(6);
     const s = baue(baue(baue(baue(s0, 'flugparcours', 1), 'schiessstand', 1), 'praesentationsring', 1), 'kampfring', 1);
     const alle = DISZIPLINEN.flatMap(uebungsziele);
     expect(new Set(alle.map((z) => JSON.stringify(z))).size).toBe(alle.length);
+    // Im Übungskampf ist der Gegner der zweite eigene Drache.
+    const mitGegner = (z: Uebungsziel): Uebungsziel => (z.disziplin === 'kampf' ? { ...z, gegnerId: laeufer } : z);
     for (const d of DISZIPLINEN) {
-      const ziele = uebungsziele(d);
+      const ziele = uebungsziele(d).map(mitGegner);
       expect(ziele.length).toBeGreaterThan(0);
       for (const z of ziele) {
         expect(z.disziplin).toBe(d);

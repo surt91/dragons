@@ -243,7 +243,7 @@ export const KATALOG = {
   goenner: e('gestuet', 'Gönner', 'Ist die Truhe leer und du hast Schulden, springt ein Gönner ein. Er übernimmt die Schulden, aber dein Ruf sinkt.'),
   schiessmeister: e('gestuet', 'Schießmeister', 'Der Coach für das Zielschießen. Er führt deine Starts am Schießstand und trainiert nach Plan.', ['coach', 'zielschiessen']),
   arenameister: e('gestuet', 'Arenameister', 'Der Coach für den Kampf. Er führt deine Kämpfe, trainiert nach Plan und lehrt am Kampfring das Ruhige Auge.', ['coach', 'kampf', 'ruhigesAuge']),
-  uebungskampf: e('gestuet', 'Übungskampf', 'Am Kampfring kämpft dein Drache gegen den Sparringsgegner des Arenameisters, so oft du willst. Es gibt keinen Lohn und keine Blessur.', ['uebungslauf', 'kampf']),
+  uebungskampf: e('gestuet', 'Übungskampf', 'Am Kampfring treten zwei deiner Drachen gegeneinander an, so oft du willst. Du führst den einen, der andere kämpft wie unter einem mittleren Coach. Es gibt keinen Lohn und keine Blessur.', ['uebungslauf', 'kampf']),
   coach: e('gestuet', 'Coach', 'Führt Starts für dich und trainiert nach Plan. Je höher sein Können, desto besser schneidet dein Drache ab.'),
   verkaufen: e('gestuet', 'Verkaufen', 'Die Händlerin zahlt den vollen Preis. Das Tier verlässt deine Linie.'),
 

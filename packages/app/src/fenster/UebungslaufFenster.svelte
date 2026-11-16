@@ -19,7 +19,7 @@
   import { kampfGegner } from '../minispiele/kampf/gegner.ts';
   import { spiel } from '../lib/spiel.svelte.ts';
   import { navigation } from '../lib/navigation.svelte.ts';
-  import { uebungszielName } from '../lib/trainingsplatz.ts';
+  import { uebungsgegnerVon, uebungszielName } from '../lib/trainingsplatz.ts';
   import { kurzname } from '../raeume/hilfen.ts';
 
   interface Props {
@@ -50,6 +50,12 @@
   let ergebnisse = $state<number[]>([]);
   let fertig = $state(false);
   const aussehen = untrack(() => (drache ? aussehenVon(drache, spiel.stand.woche) : null));
+  /** Im Übungskampf steht der eigene Gegner mit seinem Aussehen im Ring (Spieltest 2, Nr. 29). */
+  const gegnerAussehen = untrack(() => {
+    const id = uebungsgegnerVon(ziel);
+    const g = id ? spiel.stand.drachen[id] : undefined;
+    return g ? aussehenVon(g, spiel.stand.woche) : null;
+  });
 
   /** Was das Minispiel aus der Aufgabe des Laufs bekommt; `null`, wenn dem Lauf dafür etwas fehlt. */
   function einsatz(l: Uebungslauf, seed: number): Einsatz | null {
@@ -59,7 +65,7 @@
       case 'schau': return l.korridor ? { spiel: a.disziplin, seed, wertung: { korridor: l.korridor, basiswert: l.basiswert, rauschen: 0 }, onergebnis } : null;
       case 'rennen': return l.rennklasse ? { spiel: a.disziplin, seed, rennklasse: l.rennklasse, strecke: a.strecke, fahrwerte: a.fahrwerte, onergebnis } : null;
       case 'zielschiessen': return { spiel: a.disziplin, seed: a.seed, aufgabe: a.aufgabe, onergebnis };
-      case 'kampf': return { spiel: a.disziplin, seed: a.aufgabe.seed, aufgabe: a.aufgabe, gegner: kampfGegner(a.gegner), onergebnis };
+      case 'kampf': return { spiel: a.disziplin, seed: a.aufgabe.seed, aufgabe: a.aufgabe, gegner: { ...kampfGegner(a.gegner), aussehen: gegnerAussehen ?? kampfGegner(a.gegner).aussehen }, onergebnis };
       default: return a satisfies never;
     }
   }

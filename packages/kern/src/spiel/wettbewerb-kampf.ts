@@ -1,6 +1,6 @@
 /**
  * Der Kampf im Wettbewerb (wettbewerbe.md, Kampf): Kampfwerte aus den Attributen, die Kämpfer der Gegner mit ihrer
- * Neigung, die Paarungen einer Veranstaltung und der Sparringsgegner des Übungskampfs. Die Logik eines Kampfs selbst
+ * Neigung, die Paarungen einer Veranstaltung und ein eigener Drache als Gegner im Übungskampf. Die Logik eines Kampfs selbst
  * steht in `minispiele/kampf.ts`; hier entsteht seine Aufgabe.
  *
  * Paarung (Kampfliga, ADR 0033): Wer an einem Spieltag gegen wen kämpft, sagt der Spielplan (`kampfliga-plan.ts`). Je
@@ -113,14 +113,21 @@ export function npcKampfwerte(n: KampfNpc, mitTagesform: boolean): Kampfwerte {
  * leicht er sich verrät, folgt aus seiner Gelassenheit.
  */
 export function neigung(seed: number, schluessel: string, werte: Kampfwerte, art: SpielArt): Neigung {
+  return neigungMitWesen(seed, schluessel, werte, NPC_ARTWERTE[art]);
+}
+
+/** Neigung aus Aggression und Gelassenheit (0–100): beim Gegner die seiner Art, beim eigenen Drachen seine eigenen. */
+export function neigungMitWesen(
+  seed: number, schluessel: string, werte: Kampfwerte, wesen: { readonly aggression: number; readonly gelassenheit: number },
+): Neigung {
   const z = festerZufall(seed, `neigung:${schluessel}`);
   const beste = Math.max(...KOMMANDOS.map((k) => werte[k]));
-  const aggr = (NPC_ARTWERTE[art].aggression - 50) / 100;
+  const aggr = (wesen.aggression - 50) / 100;
   const gewichte = {} as Record<Kommando, number>;
   for (const k of KOMMANDOS) gewichte[k] = (werte[k] / Math.max(1, beste)) ** ANSAGE.vorliebe.schaerfe + ANSAGE.vorliebe.grund;
   gewichte.vorstoss *= 1 + aggr;
   const [f0, f1] = ANSAGE.finte;
-  const verrat = ANSAGE.verrat.grund + ANSAGE.verrat.jeGelassenheit * (NPC_ARTWERTE[art].gelassenheit - 50);
+  const verrat = ANSAGE.verrat.grund + ANSAGE.verrat.jeGelassenheit * (wesen.gelassenheit - 50);
   return { gewichte, finte: Math.round((f0 + (f1 - f0) * z.zahl()) * 1000) / 1000, verrat: Math.min(0.9, Math.max(0.2, verrat)) };
 }
 
@@ -132,20 +139,17 @@ export function npcAnsager(seed: number, n: KampfNpc, fuehrungHoechstens: number
 
 // ---------------------------------------------------------------- Paarungen
 
-/** Gastkämpfer: ein durchschnittlicher Gegner der Liga (für den Gegner des Spielers, wenn kein eigener startet, und das Sparring). */
-export function gastkaempfer(seed: number, liga: Liga, schluessel: string, mittel: number, p: number, art?: SpielArt): KampfNpc {
+/** Gastkämpfer: ein durchschnittlicher Gegner der Liga (für den Gegner des Spielers, wenn kein eigener startet). */
+export function gastkaempfer(seed: number, liga: Liga, schluessel: string, mittel: number, p: number): KampfNpc {
   const z = festerZufall(seed, `gastkaempfer:${schluessel}`);
-  const arten = NPC_FELD[liga].kampfArten;
-  let gewaehlt = art;
-  if (!gewaehlt) {
-    const eintraege = (Object.entries(arten) as [SpielArt, number][]).filter(([, g]) => g > 0);
-    let r = z.zahl() * eintraege.reduce((s, [, g]) => s + g, 0);
-    for (const [a, g] of eintraege) {
-      r -= g;
-      if (r < 0) { gewaehlt = a; break; }
-    }
-    gewaehlt ??= eintraege[eintraege.length - 1]![0];
+  const eintraege = (Object.entries(NPC_FELD[liga].kampfArten) as [SpielArt, number][]).filter(([, g]) => g > 0);
+  let gewaehlt: SpielArt | undefined;
+  let r = z.zahl() * eintraege.reduce((s, [, g]) => s + g, 0);
+  for (const [a, g] of eintraege) {
+    r -= g;
+    if (r < 0) { gewaehlt = a; break; }
   }
+  gewaehlt ??= eintraege[eintraege.length - 1]![0];
   const [e0, e1] = NPC_FELD[liga].erfahrung;
   return { art: gewaehlt, niveau: mittel, erfahrung: Math.round((e0 + e1) / 2), bindungO: 0, p, tagesform: 0, schluessel: `gast:${schluessel}` };
 }
@@ -206,13 +210,20 @@ export function ligaFeld(
 
 /** Kampfaufgabe des eigenen Drachen gegen einen Gegner (seine Kampfwerte, seine Handhabung). */
 export function eigeneKampfaufgabe(
-  seed: number, schluessel: string, ringregel: Ringregel, werte: Kampfwerte, handhabung: Handhabung, gegner: KampfNpc,
-  fuehrungHoechstens: number, mitTagesform: boolean,
+  seed: number, schluessel: string, ringregel: Ringregel, werte: Kampfwerte, handhabung: Handhabung, gegner: Kampfaufgabe['gegner'],
 ): Kampfaufgabe {
-  return {
-    ringregel, seed: aufgabenSeed(seed, `kampf:${schluessel}`), eigen: kaempfer(werte, handhabung),
-    gegner: npcAnsager(seed, gegner, fuehrungHoechstens, mitTagesform),
-  };
+  return { ringregel, seed: aufgabenSeed(seed, `kampf:${schluessel}`), eigen: kaempfer(werte, handhabung), gegner };
+}
+
+/**
+ * Ein eigener Drache als ansagender Gegner (Übungskampf am Kampfring, Spieltest 2, Nr. 29): seine Kampfwerte und
+ * Techniken, die Neigung aus seinem eigenen Wesen, geführt mit `fuehrung`.
+ */
+export function eigenerAnsager(
+  seed: number, schluessel: string, werte: Kampfwerte, handhabung: Handhabung, wesen: { readonly aggression: number; readonly gelassenheit: number },
+  fuehrung: number,
+): Kampfaufgabe['gegner'] {
+  return { ...kaempfer(werte, handhabung), neigung: neigungMitWesen(seed, schluessel, werte, wesen), fuehrung };
 }
 
 /**

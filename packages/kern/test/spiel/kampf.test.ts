@@ -7,7 +7,7 @@ import {
   AUFLOESUNG, BLESSUR, KAMPF, KAMPF_HOECHSTWERTUNG, KAMPF_PUNKTE, KOMMANDO, KOMMANDOS, type Kampfaufgabe, type Kommando, NPC_FELD, RINGREGELN,
   type Spielstand, Spielfehler, TECHNIKEN, TECHNIK, anschlagbrett, baueAus, beendeWoche, bereiteStartVor, blessurChance, blickMitAuge,
   einsatzGrund, festtageImJahr, gegnerfeld, kampf, kampfVerlauf, kampfwertung, kampfgegnerIndex, pruefeSchwerpunktZiel,
-  pruefeStart, pruefeTechnik, pruefeUebungslauf, schonungsGrund, startaussicht, startvorbereitung, technikWirkung, uebungsErgebnis,
+  pruefeStart, pruefeTechnik, pruefeUebungslauf, uebungsgegner, schonungsGrund, startaussicht, startvorbereitung, technikWirkung, uebungsErgebnis,
   uebungslauf, werteStartAus, festtag, veranstaltung, EINER_JE_GESTUET_TEXT, probeKampfaufgabe, NPC_ARTWERTE, ergebnisZahl, ergebnisText,
   SPIEL_ARTEN, RINGREGEL_REIHENFOLGE, type Kampfattribute, type SpielArt, kampfLage, KAMPF_AUSSICHT, kampfSiegquote,
   KAMPFLIGA, eigeneZeile, gegnerImFeld, ligatabelle,
@@ -423,7 +423,7 @@ describe('Techniken, Kampfring und Übungskampf', () => {
 
   it('der Übungskampf am Kampfring ändert nichts am Stand und wertet die Kommandos', () => {
     const { s, ids } = kampfstall(2);
-    const ziel = { disziplin: 'kampf' as const, ringregel: 'flammengang' as const };
+    const ziel = { disziplin: 'kampf' as const, ringregel: 'flammengang' as const, gegnerId: ids[1]! };
     expect(pruefeUebungslauf(s, ids[0]!, ziel)).toMatch(/Kampfring/);
     const gebaut = baueAus(s, 'kampfring');
     const lauf = uebungslauf(gebaut, ids[0]!, ziel);
@@ -433,6 +433,30 @@ describe('Techniken, Kampfring und Übungskampf', () => {
     expect(e.p).toBeGreaterThanOrEqual(0);
     expect(pruefeTechnik(gebaut, ids[0]!, 'kurzerAtem')).toBeNull();
     expect(pruefeTechnik(gebaut, ids[0]!, 'ruhigesAuge')).toMatch(/Coach/);
+  });
+
+  it('im Übungskampf kämpfen zwei eigene Drachen (Spieltest 2, Nr. 29); ohne zweiten kampffähigen Drachen ein Grund', () => {
+    const { s, ids } = kampfstall(3);
+    const gebaut = baueAus(s, 'kampfring');
+    const [a, b] = [ids[0]!, ids[1]!];
+    const ziel = (gegnerId: string | null) => ({ disziplin: 'kampf' as const, ringregel: 'draengen' as const, gegnerId });
+    expect(pruefeUebungslauf(gebaut, a, ziel(null))).toMatch(/Wähle einen Gegner/);
+    expect(pruefeUebungslauf(gebaut, a, ziel(a))).toMatch(/gegen sich selbst/);
+    expect(uebungsgegner(gebaut, a).map((g) => [g.id, g.grund])).toEqual([[b, null]]);
+    const lauf = uebungslauf(gebaut, a, ziel(b));
+    if (lauf.aufgabe.disziplin !== 'kampf') throw new Error('kein Kampf');
+    expect(lauf.aufgabe.gegner.name).toBe(gebaut.drachen[b]!.rufname);
+    expect(lauf.aufgabe.gegner.gestuet).toBe(gebaut.gestuet.name);
+    // Der Gegner kämpft mit seinen eigenen Werten: im Spiegel (b gegen a) tauschen die Wucht der Kommandos die Seiten.
+    const spiegel = uebungslauf(gebaut, b, ziel(a));
+    if (spiegel.aufgabe.disziplin !== 'kampf') throw new Error('kein Kampf');
+    expect(spiegel.aufgabe.aufgabe.gegner.werte).toEqual(lauf.aufgabe.aufgabe.eigen.werte);
+    expect(spiegel.aufgabe.aufgabe.eigen.werte).toEqual(lauf.aufgabe.aufgabe.gegner.werte);
+    // Nur ein kampffähiger Drache: Der zweite ist im Ruhestand.
+    const allein = { ...gebaut, drachen: { ...gebaut.drachen, [b]: { ...gebaut.drachen[b]!, status: 'ruhestand' as const } } };
+    expect(pruefeUebungslauf(allein, a, ziel(null))).toMatch(/zweiten Drachen/);
+    expect(pruefeUebungslauf(allein, a, ziel(b))).toMatch(/Ruhestand/);
+    expect(() => uebungslauf(allein, a, ziel(b))).toThrow();
   });
 
   it('eine Veranstaltung des Kampfs ist über ihre ID zu finden; der Festtag nennt die Ringregel', () => {

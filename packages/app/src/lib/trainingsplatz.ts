@@ -33,21 +33,54 @@ export function uebungszielName(z: Uebungsziel): string {
   }
 }
 
-/** Kurztext eines Übungsziels (Adresse, Auswahlfeld): `schau`, `rennen-sprint`, `zielschiessen-kruege`. */
+/**
+ * Kurztext eines Übungsziels (Adresse, Auswahlfeld): `schau`, `rennen-sprint`, `zielschiessen-kruege`, `kampf-draengen`;
+ * im Übungskampf mit gewähltem Gegner dahinter `~<Drache>` (`kampf-draengen~D4`).
+ */
 export function uebungszielText(z: Uebungsziel): string {
   switch (z.disziplin) {
     case 'schau': return 'schau';
     case 'rennen': return `rennen-${z.strecke}`;
     case 'zielschiessen': return `zielschiessen-${z.zielbahn}`;
-    case 'kampf': return `kampf-${z.ringregel}`;
+    case 'kampf': return `kampf-${z.ringregel}${z.gegnerId === null ? '' : `${GEGNER_TRENNER}${z.gegnerId}`}`;
+    default: return z satisfies never;
+  }
+}
+const GEGNER_TRENNER = '~';
+
+/** Übungsziel aus dem Kurztext; Unbekanntes liefert `null`. */
+export function uebungszielAusText(text: string): Uebungsziel | null {
+  const [art = '', gegnerId] = text.split(GEGNER_TRENNER);
+  const z = DISZIPLINEN.flatMap(uebungsziele).find((x) => uebungszielText(x) === art);
+  if (!z || gegnerId === undefined) return z ?? null;
+  return mitUebungsgegner(z, gegnerId);
+}
+
+/** Ob man in der Disziplin gegen einen eigenen Drachen übt (Übungskampf). */
+export function uebtGegenGegner(d: Disziplin): boolean {
+  switch (d) {
+    case 'kampf': return true;
+    case 'schau': case 'rennen': case 'zielschiessen': return false;
+    default: return d satisfies never;
+  }
+}
+
+/** Der gewählte Gegner eines Übungsziels, sonst `null`. */
+export function uebungsgegnerVon(z: Uebungsziel): string | null {
+  switch (z.disziplin) {
+    case 'kampf': return z.gegnerId;
+    case 'schau': case 'rennen': case 'zielschiessen': return null;
     default: return z satisfies never;
   }
 }
 
-/** Übungsziel aus dem Kurztext; Unbekanntes liefert `null`. */
-export function uebungszielAusText(text: string): Uebungsziel | null {
-  const alle: Uebungsziel[] = DISZIPLINEN.flatMap(uebungsziele);
-  return alle.find((z) => uebungszielText(z) === text) ?? null;
+/** Das Übungsziel mit diesem Gegner (nur im Übungskampf; sonst bleibt es, wie es ist). */
+export function mitUebungsgegner(z: Uebungsziel, gegnerId: string | null): Uebungsziel {
+  switch (z.disziplin) {
+    case 'kampf': return { ...z, gegnerId };
+    case 'schau': case 'rennen': case 'zielschiessen': return z;
+    default: return z satisfies never;
+  }
 }
 
 /** Gruppe am Bautisch: die Gebäude des Gestüts, die Einrichtung im Labor (Werkbank) oder die Anlagen des Trainingsplatzes. */

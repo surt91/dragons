@@ -1,0 +1,105 @@
+{
+  "raum": "trophaeenzimmer",
+  "stufe": 1,
+  "abschnitt": "erinnerungen",
+  "seed": 6,
+  "stem": "s6",
+  "verfahren": "wandvorlage",
+  "wandvorlage": {
+    "datei": "werkzeuge/raeume/vorlagen/trophaeenzimmer-wand-1.webp",
+    "blob": "3e8cc540d35b180bae9a0d45d4042eaf49c3846b",
+    "x": 2800
+  },
+  "wandvorlage_beim_malen": "db2c19123d57a6ddfa1a49be9aefac79ea3618a5",
+  "kontext": null,
+  "arbeitsgroesse": [
+    1024,
+    928
+  ],
+  "stil": "papier-federaquarell",
+  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+  "prompt": "This picture shows the bare wall of a solemn, festive trophy hall in an old manor house, already finished, with a few rough flat blocks of colour in front of it. Turn the blocks into finished furniture and lamps with exactly the layout and proportions of the blocks, drawn in exactly the same technique, colours and light as the wall. Below on the left a long, low chest of drawers of dark wood with brass handles, its top completely empty; on the right a wooden treasure chest with a domed lid and brass bands standing on the floor with its back against the wall panelling. The wall above the chest of drawers stays free. A brass chandelier with candles hangs from the ceiling exactly where the blocks show. The wall above the furniture stays bare wallpaper: no pictures, no frames, no hooks, no lighter patches. Everything is empty: no trophies, no cups, no objects, no candlesticks on the furniture, no people, no animals, no signs, no lettering. Keep the wall exactly as it is, with exactly the same colours and brightness: the wallpaper, the ceiling, the mouldings, the panelling and the floor stay unchanged; only add soft contact shadows where furniture stands. Same hand-coloured pen drawing: warm brown ink line work with fine hatching, transparent watercolour washes and cream paper left open for the lights; no opaque paint, no smooth digital shading, no white borders or white outlines around anything.",
+  "dauer": 12.8,
+  "werkzeug": "werkzeuge/raeume/abschnitte.py",
+  "ausgleich": {
+    "matrix": [
+      [
+        0.99896,
+        0.00222,
+        -1.62185
+      ],
+      [
+        2e-05,
+        0.97646,
+        10.47941
+      ]
+    ],
+    "rest": {
+      "wiedergefunden": 0.963,
+      "versatz_median_px": 0.0,
+      "versatz_p90_px": 1.9,
+      "anteil_bis_3px": 0.87
+    },
+    "nieten": []
+  },
+  "farbe": {
+    "faktor_mittel": [
+      1.066,
+      1.087,
+      1.09
+    ],
+    "faktor_spanne": [
+      1.01,
+      1.198
+    ]
+  },
+  "schnitt": {
+    "links": {
+      "spalten": [
+        2,
+        41
+      ],
+      "abweichung": 171.6
+    },
+    "rechts": {
+      "spalten": [
+        2,
+        47
+      ],
+      "abweichung": 113.7
+    }
+  },
+  "messung": {
+    "kanten": {
+      "Schubladenschrank Platte": {
+        "soll": 600,
+        "ist": 602,
+        "abweichung": 2
+      }
+    },
+    "aus_raster": [],
+    "papierrand": {
+      "links": 0.7,
+      "rechts": -1.1
+    },
+    "farbflaechen": {},
+    "saettigung": 0.614,
+    "helligkeit": 151.1
+  },
+  "naehte": {
+    "vitrine|erinnerungen": {
+      "kante": 7.8,
+      "koernung": 7.29,
+      "hell": 1.77,
+      "ok": true
+    },
+    "erinnerungen|anbau-probe": {
+      "kante": 5.65,
+      "koernung": 17.38,
+      "hell": 0.93,
+      "ok": true
+    }
+  },
+  "geliefert": "2026-11-16 13:24",
+  "webp_qualitaet": 82
+}

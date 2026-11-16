@@ -27,9 +27,7 @@ import sys
 import time
 from pathlib import Path
 
-import numpy as np
 from PIL import Image
-from scipy import ndimage
 
 HIER = Path(__file__).resolve().parent
 sys.path.insert(0, str(HIER))
@@ -39,9 +37,6 @@ from bausteine import PAPIER, herkunft_schreiben  # noqa: E402
 UMGEZEICHNET = PAPIER / "umzeichnen"
 ORDNER = PAPIER / "figuren"
 WERKZEUG = "werkzeuge/raeume/figuren_freistellen.py"
-KEY = ("Keep the {was} exactly as {wer}, with all its parts, colours and lines. Paint everything else in the picture "
-       "– the background, the paper, the ground and any shadow on the ground – in one flat, uniform pure green colour "
-       "(#00FF00) without any texture, lines or shading. Nothing else changes.")
 
 
 def _was(schluessel: str) -> tuple[str, str]:
@@ -56,48 +51,23 @@ def _rohbild(schluessel: str, stem: str) -> tuple[Path, str]:
 
 
 def freistellen(schluessel: str, rohstem: str) -> Path:
-    import qwen  # noqa: PLC0415
+    import freistellen as fs  # noqa: PLC0415 – gemeinsamer Baustein (auch für Schaustücke)
     quelle, stem = _rohbild(schluessel, rohstem)
     o = ORDNER / schluessel
     o.mkdir(parents=True, exist_ok=True)
     key = o / f"{stem}-key.png"
     was, wer = _was(schluessel)
-    prompt = KEY.format(was=was, wer=wer)
-    # Das Grün-Bild im Seitenverhältnis des Rohbilds: Ein quadratisches Grün-Bild zu einem hohen Rohbild (neue Figuren,
-    # 768 × 1152) wurde beim Zurückskalieren gestaucht, das Alpha schnitt dann die Arme ab
-    breite, hoehe = Image.open(quelle).size
-    if not key.exists():
-        for versuch in range(4):
-            try:
-                qwen.erzeugen(prompt, key, breite=breite, hoehe=hoehe, seed=3, turbo=True, referenzen=[quelle])
-                break
-            except Exception as fehler:  # noqa: BLE001 – GPU geteilt: Zeitüberschreitungen wiederholen
-                print(f"  {schluessel} {stem}: Versuch {versuch + 1}: {fehler}", flush=True)
-                time.sleep(15)
-    roh = np.asarray(Image.open(quelle).convert("RGB"), np.float32)
-    k = np.asarray(Image.open(key).convert("RGB").resize((roh.shape[1], roh.shape[0]), Image.LANCZOS), np.float32)
-    gruen = k[..., 1] - np.maximum(k[..., 0], k[..., 2])
-    alpha = np.clip((90 - gruen) / 60, 0, 1)
-    fest = alpha > 0.5
-    lab, n = ndimage.label(fest)
-    if n:
-        fl = ndimage.sum(fest, lab, range(1, n + 1))
-        fest = np.isin(lab, [i + 1 for i, f in enumerate(fl) if f >= 0.05 * fl.max()])
-    fest = ndimage.binary_fill_holes(fest)
-    alpha = np.where(ndimage.binary_dilation(fest, iterations=1), alpha, 0)
-    # Farben aus der Umzeichnung (nicht aus dem Grün-Bild); Saum leicht nach innen, damit kein Grün und kein Papier bleibt
-    alpha = np.minimum(alpha, ndimage.grey_erosion(alpha, size=(3, 3)) * 0.5 + alpha * 0.5)
-    rgba = np.dstack([roh, alpha * 255]).clip(0, 255).astype(np.uint8)
-    bild = Image.fromarray(rgba)
-    bb = Image.fromarray((alpha > 0.05).astype(np.uint8) * 255).getbbox()
-    bild = bild.crop(bb)
+    info = fs.key_erzeugen(quelle, key, was, wer)
+    # Farben aus der Umzeichnung (nicht aus dem Grün-Bild); Löcher ganz gefüllt, Saum leicht nach innen
+    bild = fs.freistellen(quelle, key, loecher="alle")
     ziel = o / f"{stem}.webp"
     bild.save(ziel, quality=92, alpha_quality=95, method=6)
     meta_quelle = json.loads(quelle.with_suffix(".json").read_text())
     meta = {**{k_: v for k_, v in meta_quelle.items() if k_ not in ("messung", "urteil")},
             **({"umgezeichnet": {"stem": stem, "urteil_silhouette": meta_quelle.get("urteil", "")}}
                if quelle.is_relative_to(UMGEZEICHNET) else {"rohbild": rohstem}),
-            "freistellen": {"prompt": prompt, "seed": 3, "werkzeug": WERKZEUG}, "urteil": "ok (freigestellt)"}
+            "freistellen": {"prompt": info["prompt"], "seed": info["seed"], "werkzeug": WERKZEUG},
+            "urteil": "ok (freigestellt)"}
     (o / f"{stem}.json").write_text(json.dumps(meta, ensure_ascii=False, indent=2) + "\n")
     print(f"{schluessel} {stem}: {bild.size}", flush=True)
     return ziel

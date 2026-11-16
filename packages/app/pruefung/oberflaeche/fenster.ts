@@ -7,7 +7,7 @@
  * dort steht – Haken `data-angehalten`), `gross: false` (ohne Aufnahme mit großer Schrift).
  */
 
-export type Optionen = { fokus?: string; zeige?: string; waehle?: [string, string]; aufklappen?: string; minispiel?: boolean; gross?: boolean };
+export type Optionen = { fokus?: string; zeige?: string; waehle?: [string, string]; aufklappen?: string; minispiel?: boolean; gross?: boolean; klick?: string };
 export type Eintrag = [name: string, adresse: string, groesse?: [number, number], optionen?: Optionen];
 export type Erwartet = { aufnahme: string; art: string; wo?: string; grund: string; datum: string };
 
@@ -127,6 +127,13 @@ export const FENSTER: Eintrag[] = [
   ['58i-kontor-tuer', '?demo=trophaeenzimmer#/kontor?blick=1'],
   ...[1, 2, 3].map((stufe): Eintrag => [`58j-trophaeenzimmer-stufe-${stufe}`, `?demo=trophaeenzimmer&stufen=kontor:${stufe}#/trophaeenzimmer`]),
   ['58k-trophaeenzimmer-leer', '?demo=start#/trophaeenzimmer'],
+  // ADR 0026: leer je Stufe, freie Plätze nur beim Zeigen, Leiste der Truhe bzw. des Schubladenschranks, ein gewähltes Stück
+  ...[2, 3].map((stufe): Eintrag => [`58l-trophaeenzimmer-leer-stufe-${stufe}`, `?demo=start&stufen=kontor:${stufe}#/trophaeenzimmer`]),
+  ['58m-trophaeenzimmer-zeigen-pokalschrank', '?demo=trophaeenzimmer#/trophaeenzimmer?blick=0', [1600, 900], { fokus: '[data-ablage="raster:pokalschrank:3,1"]' }],
+  ['58n-trophaeenzimmer-zeigen-ehrenplatz', '?demo=trophaeenzimmer#/trophaeenzimmer?blick=0.3', [1600, 900], { fokus: '[data-ablage="ehrenplatz:1"]' }],
+  ['58o-trophaeenzimmer-leiste-truhe', '?demo=trophaeenzimmer#/trophaeenzimmer?blick=1', [1600, 900], { klick: '[data-tz-einlage] [data-ablage="truhe"]' }],
+  ['58p-trophaeenzimmer-leiste-schubladenschrank', '?demo=trophaeenzimmer#/trophaeenzimmer?blick=1', [1280, 720], { klick: '[data-tz-einlage] [data-ablage="schubladenschrank"]' }],
+  ['58q-trophaeenzimmer-gewaehlt', '?demo=trophaeenzimmer#/trophaeenzimmer?blick=0.5', [1920, 1080], { klick: '[data-griff="fundstueck:kompass"]' }],
   // Abenteuer Teil 2 (ADR 0024, Vorführstände `abenteuer` und `proben`): Abenteuerbuch je Seitenart, Wandkarte, Kontor,
   // Ausflug mit Probe, die kurzen Proben, Karte lesen, Ausrüstung bei der Händlerin
   ['59-abenteuerbuch-abgeschlossen', '?demo=abenteuer#/kontor?fenster=abenteuerbuch:wald'],

@@ -925,31 +925,8 @@ AUFTRAEGE: dict[str, dict] = {
                                   "wie": "it is now winter: snow covers the ground inside and around the fence and "
                                          "lies on the rails, on the target and on the ring; the masts and pennants "
                                          "stay as they are."},
-    # ---- Trophäenzimmer (ADR 0023, 2026-11-16): besondere Fundstücke in der Vitrine der Stufe 3 (Raster x 1000–1480,
-    # y 380–700, Feld 80 px; Bühnen- = Bildpixel). Jedes Stück im untersten Feld ab Spalte 1, so groß wie seine Felder
-    # weniger 8 px Rand (App: stueckLage); geliefert als trophaeenzimmer/fundstueck-<id> mit Schatten-Ebene.
-    **{f"tz-fundstueck-{k}": {"hg": "trophaeenzimmer/trophaeenzimmer-3",
-                              "rahmen": (1088, 700 - 80 * h + 8, 1080 + 80 * b - 8, 692), "zoom": 2.5,
-                              "raum": _TROPHAEENZIMMER, "was": w, "kurz": ku, "desc": d + KEIN_TEXT,
-                              **({"schluessel": "magenta"} if k == "kompass" else {})}
-       for k, b, h, w, ku, d in (
-        ("holzdrache", 1, 1, "a small carved wooden dragon", "carved dragon",
-         "a small carved figure of a sitting dragon with folded wings and a curled tail, carved from oak and darkened "
-         "almost black-brown by smoke, the knife marks still visible, standing on the velvet floor of the case."),
-        ("kompass", 2, 1, "an old brass compass with an open lid", "compass and its lid",
-         "an old round brass ship's compass with its hinged lid standing open behind it, the brass tarnished with "
-         "patches of green verdigris, a fine engraved sailing ship on the inside of the lid and a thin needle on the "
-         "pale dial, lying on the velvet floor of the case."),
-        ("reiterhelm", 2, 2, "an old dragon rider's helmet", "helmet",
-         "an old, dented steel helmet of a dragon rider with a tall crest shaped like a folded dragon wing, a small "
-         "embossed dragon's head on the brow and worn leather cheek guards, standing on the velvet floor of the case."),
-        ("nebelkrone", 3, 2, "a delicate silver crown", "crown",
-         "a delicate, airy silver crown of fine filigree arches and tall points, set with pale, milky, mist-coloured "
-         "moonstones, standing on the velvet floor of the case."),
-        ("wilddrachenhorn", 2, 2, "the horn of an ancient wild dragon", "horn",
-         "the huge horn of an ancient wild dragon, long, ridged and spirally twisted, ivory-coloured with dark brown "
-         "streaks and a worn tip, lying on the velvet floor of the case with its tip curving upwards."),
-    )},
+    # ---- Trophäenzimmer: Die Fundstücke entstehen seit 2026-11-17 als Einzelbild in hoher Auflösung
+    # (schaustuecke.py, Verfahren B); die In-situ-Aufträge `tz-fundstueck-*` (Vitrine der alten Stufe 3) sind entfallen.
     # Wandstück: Urkunde des ersten Meistertitels an der hellen Stelle mit Haken zwischen Pokalschrank und Vitrine
     # (helle Stelle x 849–961, y 260–400; der Rahmen ist etwas größer, damit sie nicht hervorschaut)
     "tz-wandstueck-meisterurkunde": {"hg": "trophaeenzimmer/trophaeenzimmer-1", "rahmen": (843, 254, 967, 406), "zoom": 3,

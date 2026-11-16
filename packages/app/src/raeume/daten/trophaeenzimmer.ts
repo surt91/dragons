@@ -1,110 +1,244 @@
 /**
- * Trophäenzimmer (ADR 0023) hinter der Tür im Kontor: ein feierlicher Raum als Panorama (2600 px, scrollt), je
- * Ausbaustufe des Kontors ein Hintergrund. Von links: Tür zurück ins Kontor, Pokalschrank, Wandstück (Urkunde des ersten
- * Meistertitels), Vitrine, Erinnerungswand mit dem Schubladenschrank darunter (Ehrenplatz auf seiner Platte), vorn
- * rechts die Truhe.
+ * Trophäenzimmer (ADR 0023, ADR 0026) hinter der Tür im Kontor: ein feierlicher Raum als Panorama aus **Abschnitten**
+ * gleicher Höhe, die nahtlos aneinander anschließen. Ein Abschnitt ist Daten (Kennung, Breite, Bildschlüssel, seine
+ * Möbel und Plätze, Bedingung, unter der es ihn gibt); der Raum reiht die Abschnitte, die es im Spielstand gibt, von
+ * links nach rechts aneinander, und die Breite des Panoramas folgt daraus. Ein späterer Anbau (etwa ein Abschnitt für
+ * das Skelett eines besiegten Drachen, Idee des Auftraggebers vom 2026-11-17) ist ein neuer Eintrag in `ABSCHNITTE` mit
+ * eigener Bedingung; eine neue Möbelart verlangt der Compiler in `moebelEintragen`.
  *
- * Pokalschrank, Vitrine und Rahmen wachsen mit der Stufe (Maße aus dem Kern, `TROPHAEENZIMMER_STUFEN`): Der Schrank
- * bekommt Fächer nach oben und Plätze zur Seite, die Vitrine Reihen und Felder, die Wand mehr Rahmen. Die Unterkante
- * bleibt stehen, die Mitte auch.
+ * Grundzimmer, von links: Eingang (Tür zurück ins Kontor, Pokalschrank), Ehrenhalle (Podeste der Ehrenplätze, darüber
+ * das Wandstück), Vitrine, Erinnerungen (Erinnerungswand über dem Schubladenschrank, rechts daneben die Truhe an der
+ * Wand). Je Kontor-Stufe hat jeder Abschnitt ein eigenes Bild (`<bild>-<stufe>`): Die Stufen dürfen verschieden aussehen
+ * und mit dem Ausbau epischer werden; gleich bleiben nur die Linien an den Abschnittsgrenzen (`ANSCHLUSS`).
  *
- * Maßstab: Menschenmaß wie im Kontor, etwas näher (Weltmaßstab 1,0); die gemalten Trophäen stehen größer als im Kontor
- * (`TROPHAEEN_ZOOM_ZIMMER`). Keine Drachen im Raum (nur Bildnisse in den Rahmen).
+ * Plätze sind im Bild **nicht** zu sehen (keine leeren Rahmen, Haken, hellen Stellen, Felder): Wand, Schrank und
+ * Vitrine sehen leer einfach leer aus. Freie Plätze zeigt die Bühne nur beim Zeigen und Ziehen (ADR 0026).
  *
- * Hintergründe gemalt nach der Skizze aus `werkzeuge/raeume/layout.py` (`TROPHAEENZIMMER`, dieselben Maße wie hier;
- * test/trophaeenzimmer.test.ts gleicht sie ab), Stufe 2 und 3 als Ausbau des Bilds der Stufe 1
- * (`werkzeuge/raeume/trophaeenzimmer.py`): Die Möbel sind leer gemalt, die Stücke setzt die App hinein.
+ * Maßstab: Menschenmaß wie im Kontor, etwas näher (Weltmaßstab 1,0). Keine Drachen im Raum (nur Bildnisse in Rahmen).
+ * Dieselbe Geometrie steht in `werkzeuge/raeume/layout.py` (`TROPHAEENZIMMER`); test/trophaeenzimmer.test.ts gleicht ab.
  *
- * Anker: `pokalschrank` und `vitrine` (linke Unterkante des Rasters, `b` = Breite; die Zellgröße steht in `ZELLE`),
- * `rahmen-1…n` (Unterkante eines Rahmens, `h` = Rahmenhöhe), `ehrenplatz` (Fuß des Stücks auf dem Schubladenschrank),
- * `wandstueck-<id>` (Unterkante eines Wandstücks). Flächen: `pokalschrank`, `vitrine`, `schubladenschrank`, `truhe`,
- * `tuer` (zurück ins Kontor). Keine Masken.
+ * Anker: `pokalschrank` und `vitrine` (linke Unterkante des Rasters, `b` = Breite; Zellgröße `ZELLE`, oberstes Fach des
+ * Pokalschranks doppelt hoch), `ehrenplatz-1…n` (Fuß eines Stücks auf dem Podest), `rahmen-1…n` (Unterkante eines
+ * Rahmens, `h` = Rahmenhöhe), `wandstueck-<id>`. Flächen: `pokalschrank`, `vitrine`, `ehrenplatz-1…n` (Podest),
+ * `schubladenschrank`, `truhe`, `tuer`. Keine Masken.
  */
-import { type Rastermass, TROPHAEENZIMMER_STUFEN, type WandstueckId } from '@drachen/kern';
-import { istPlatzhalter } from '../bilder.ts';
-import type { Anker, Polygon, Variante } from '../typen.ts';
+import { type Rasterlage, type Rastermass, type Spielstand, TROPHAEENZIMMER_STUFEN, type WandstueckId } from '@drachen/kern';
+import { gibtBild, istPlatzhalter } from '../bilder.ts';
+import type { Anker, Kachel, Polygon, Variante } from '../typen.ts';
 import type { Raster } from '../../lib/trophaeenzimmer.ts';
 
-export const TROPHAEENZIMMER_BREITE = 2600;
+// ------------------------------------------------------------------ Maße der Möbel
 
 /** Größe einer Zelle in Bühnenpixeln: ein Platz im Pokalschrank (Fachhöhe), ein Feld der Vitrine. */
 export const ZELLE = {
-  pokalschrank: { b: 100, h: 150 },
+  pokalschrank: { b: 100, h: 130 },
   vitrine: { b: 80, h: 80 },
 } as const satisfies Readonly<Record<Raster, { readonly b: number; readonly h: number }>>;
 
-/** Waagrechte Mitte und Unterkante (unterstes Fach bzw. unterste Reihe) der Raster. */
-export const RASTER_LAGE = {
-  pokalschrank: { mitte: 560, unten: 740 },
-  vitrine: { mitte: 1240, unten: 700 },
-} as const satisfies Readonly<Record<Raster, { readonly mitte: number; readonly unten: number }>>;
+/**
+ * Höhe des obersten Fachs (Zeile 0) in Zellhöhen: Im Pokalschrank ist es doppelt so hoch und nimmt die großen Pokale auf
+ * (Auftraggeber, 2026-11-17).
+ */
+export const OBERFACH = { pokalschrank: 2, vitrine: 1 } as const satisfies Readonly<Record<Raster, number>>;
 
-/** Erinnerungswand: Mitte, Rahmengröße, Abstand; zwei Reihen (oben die größere Hälfte), Unterkante der unteren Reihe. */
-export const WAND = { mitte: 2000, rahmenB: 120, rahmenH: 148, abstandX: 150, unten: 430, reiheH: 170 } as const;
+/** Rand um ein Stück in seinem Feld (Bühnenpixel). */
+export const RAND = 8;
 
-/** Schubladenschrank unter der Wand (Platte bei `oben`), mit dem Ehrenplatz in der Mitte der Platte. */
-export const SCHUBLADENSCHRANK = { x0: 1680, x1: 2320, oben: 600, unten: 800 } as const;
+/** Podest eines Ehrenplatzes: Breite und Höhe (Boden bis Oberkante, auf der das Stück steht). */
+export const PODEST = { breite: 170, hoehe: 240 } as const;
 
 /**
- * Feste Plätze der Wandstücke (Fuß, Höhe des gemalten Bilds): die Urkunde zwischen Pokalschrank und Vitrine. Das Bild
- * deckt die helle Stelle mit Haken im Raumbild (layout.py `wandstuecke`: Mitte 905, Unterkante 400, 112 × 140) ganz ab.
+ * Rahmen der Erinnerungswand (gemalter Bilderrahmen `requisiten/bilderrahmen`, eine eigene Ebene): Größe, lichte Weite
+ * (`innen`, Anteile des Rahmenbilds u0, v0, u1, v1, am Bild gemessen, mit 2 px Sicherheit), Abstand der Rahmen und der
+ * Reihen. Das Bild im Rahmen bleibt in der lichten Weite (Test).
  */
-export const WANDSTUECK_PLATZ = {
-  meisterurkunde: { x: 905, y: 406, h: 170 },
-} as const satisfies Readonly<Record<WandstueckId, Anker>>;
+export const RAHMEN = {
+  b: 120, h: 148, innen: [0.22, 0.19, 0.81, 0.865], abstandX: 140, reiheH: 175,
+} as const;
 
-/** Höhe eines Stücks auf dem Ehrenplatz. */
-export const EHRENPLATZ_HOEHE = 130;
+/**
+ * Linien, die an jeder Abschnittsgrenze auf derselben Höhe durchlaufen (Bühnen-y): Deckenleiste, Oberkante der
+ * Täfelung, Fußleiste (Übergang Wand – Dielen). `rand`: so breit bleibt an jeder Abschnittsgrenze neutrale Wand ohne
+ * Möbel, Lichtkegel und Wandschmuck (Bühnenpixel je Seite).
+ */
+export const ANSCHLUSS = { decke: 46, taefelung: 520, fussleiste: 790, rand: 60 } as const;
+
+// ------------------------------------------------------------------ Abschnitte
+
+/** Ein Möbel bzw. Platz in einem Abschnitt; x relativ zum linken Rand des Abschnitts, y auf der Bühne. */
+export type Moebel =
+  /** Tür zurück ins Kontor (Rechteck x0, y0, x1, y1). */
+  | { readonly art: 'tuer'; readonly rechteck: readonly [number, number, number, number] }
+  /**
+   * Pokalschrank bzw. Vitrine: Mitte und Unterkante des Rasters (unterstes Fach); die Größe kommt aus dem Kern. `boden`:
+   * Unterkante des Möbels (Fläche bis dorthin).
+   */
+  | { readonly art: 'pokalschrank' | 'vitrine'; readonly mitte: number; readonly unten: number; readonly boden: number }
+  /** Podeste der Ehrenplätze: je Kontor-Stufe die Mitten (Platz 0 …), Fuß auf dem Boden bei `boden`. */
+  | { readonly art: 'podeste'; readonly jeStufe: readonly (readonly number[])[]; readonly boden: number }
+  /** Erinnerungswand: Mitte und Unterkante der unteren Reihe; zwei Reihen, oben die größere Hälfte. */
+  | { readonly art: 'erinnerungswand'; readonly mitte: number; readonly unten: number }
+  | { readonly art: 'schubladenschrank' | 'truhe'; readonly rechteck: readonly [number, number, number, number] }
+  /** Wandstück mit festem Platz (Fuß und Höhe des gemalten Bilds). */
+  | { readonly art: 'wandstueck'; readonly id: WandstueckId; readonly x: number; readonly y: number; readonly h: number };
+
+/** Wann es einen Abschnitt gibt; jede Bedingung folgt aus dem Spielstand. */
+export type AbschnittBedingung = { readonly art: 'immer' };
+
+export interface Abschnitt {
+  readonly id: string;
+  readonly breite: number;
+  /** Bildschlüssel ohne Stufe; das Bild der Stufe heißt `<bild>-<stufe>`. */
+  readonly bild: string;
+  readonly bedingung: AbschnittBedingung;
+  readonly moebel: readonly Moebel[];
+}
+
+/** Das Grundzimmer (vorläufig, abzunehmen); Breite des Raums = Summe der Breiten. */
+export const ABSCHNITTE: readonly Abschnitt[] = [
+  {
+    id: 'eingang', breite: 1000, bild: 'trophaeenzimmer/eingang', bedingung: { art: 'immer' },
+    moebel: [{ art: 'tuer', rechteck: [60, 230, 240, 800] }, { art: 'pokalschrank', mitte: 620, unten: 740, boden: 800 }],
+  },
+  {
+    id: 'ehrenhalle', breite: 1000, bild: 'trophaeenzimmer/ehrenhalle', bedingung: { art: 'immer' },
+    moebel: [
+      { art: 'podeste', jeStufe: [[500], [400, 600], [400, 600, 170, 830]], boden: 820 },
+      { art: 'wandstueck', id: 'meisterurkunde', x: 500, y: 330, h: 170 },
+    ],
+  },
+  {
+    id: 'vitrine', breite: 800, bild: 'trophaeenzimmer/vitrine', bedingung: { art: 'immer' },
+    moebel: [{ art: 'vitrine', mitte: 400, unten: 700, boden: 800 }],
+  },
+  {
+    id: 'erinnerungen', breite: 1000, bild: 'trophaeenzimmer/erinnerungen', bedingung: { art: 'immer' },
+    moebel: [
+      { art: 'erinnerungswand', mitte: 340, unten: 440 },
+      { art: 'schubladenschrank', rechteck: [80, 600, 580, 800] },
+      { art: 'truhe', rechteck: [660, 690, 880, 810] },
+    ],
+  },
+];
+
+export function gibtAbschnitt(stand: Spielstand, a: Abschnitt): boolean {
+  switch (a.bedingung.art) {
+    case 'immer': return true;
+    default: return a.bedingung.art satisfies never;
+  }
+}
+
+// ------------------------------------------------------------------ Geometrie
 
 const rechteck = (x0: number, y0: number, x1: number, y1: number): Polygon => [[x0, y0], [x1, y0], [x1, y1], [x0, y1]];
 
-/** Linke obere Ecke und Größe eines Rasters bei diesem Maß (die Unterkante und die Mitte bleiben stehen). */
-export function rasterRechteck(moebel: Raster, mass: Rastermass): { x: number; y: number; b: number; h: number } {
+/** Höhe einer Zeile des Rasters (das oberste Fach des Pokalschranks ist höher). */
+export function zeilenHoehe(moebel: Raster, zeile: number): number {
+  return ZELLE[moebel].h * (zeile === 0 ? OBERFACH[moebel] : 1);
+}
+
+/** Oberkante einer Zeile, gemessen von der Unterkante des Rasters (`unten`) aus. */
+function zeilenOben(moebel: Raster, mass: Rastermass, unten: number, zeile: number): number {
+  let y = unten;
+  for (let z = mass.zeilen - 1; z >= zeile; z--) y -= zeilenHoehe(moebel, z);
+  return y;
+}
+
+/** Linke obere Ecke und Größe eines Rasters mit der linken Unterkante am Anker. */
+export function rasterRechteck(moebel: Raster, mass: Rastermass, a: Anker): { x: number; y: number; b: number; h: number } {
+  const y = zeilenOben(moebel, mass, a.y, 0);
+  return { x: a.x, y, b: mass.spalten * ZELLE[moebel].b, h: a.y - y };
+}
+
+/** Rechteck der Felder, die ein Stück der Größe `groesse` an `lage` bedeckt (x0, y0, x1, y1). */
+export function feldRechteck(
+  moebel: Raster, mass: Rastermass, a: Anker, lage: Rasterlage, groesse: { breite: number; hoehe: number },
+): { x0: number; y0: number; x1: number; y1: number } {
   const z = ZELLE[moebel];
-  const l = RASTER_LAGE[moebel];
-  const b = mass.spalten * z.b, h = mass.zeilen * z.h;
-  return { x: l.mitte - b / 2, y: l.unten - h, b, h };
-}
-
-/** Unterkanten-Mitten der Rahmen: zwei Reihen, oben die größere Hälfte, jede Reihe mittig unter `WAND.mitte`. */
-export function rahmenLagen(zahl: number): Anker[] {
-  const oben = Math.ceil(zahl / 2);
-  const reihe = (n: number, y: number) => Array.from({ length: n }, (_, i) => ({ x: WAND.mitte + (i - (n - 1) / 2) * WAND.abstandX, y, h: WAND.rahmenH }));
-  return [...reihe(oben, WAND.unten - WAND.reiheH), ...reihe(zahl - oben, WAND.unten)];
-}
-
-function variante(stufe: number): Variante {
-  const m = TROPHAEENZIMMER_STUFEN[stufe - 1]!;
-  const schrank = rasterRechteck('pokalschrank', m.pokalschrank);
-  const vitrine = rasterRechteck('vitrine', m.vitrine);
-  const rand = 20;
-  const anker: Record<string, Anker> = {
-    pokalschrank: { x: schrank.x, y: schrank.y + schrank.h, b: schrank.b },
-    vitrine: { x: vitrine.x, y: vitrine.y + vitrine.h, b: vitrine.b },
-    ehrenplatz: { x: WAND.mitte, y: SCHUBLADENSCHRANK.oben, h: EHRENPLATZ_HOEHE },
-  };
-  rahmenLagen(m.rahmen).forEach((a, i) => (anker[`rahmen-${i + 1}`] = a));
-  for (const [id, a] of Object.entries(WANDSTUECK_PLATZ)) anker[`wandstueck-${id}`] = a;
-  const hintergrund = `trophaeenzimmer/trophaeenzimmer-${stufe}`;
+  const x0 = a.x + lage.spalte * z.b;
+  const unterste = lage.zeile + groesse.hoehe - 1;
   return {
-    id: `trophaeenzimmer-${stufe}`,
-    hintergrund: { standard: hintergrund },
-    breite: TROPHAEENZIMMER_BREITE,
-    blickStart: 1100,
+    x0, x1: x0 + groesse.breite * z.b,
+    y0: zeilenOben(moebel, mass, a.y, lage.zeile), y1: zeilenOben(moebel, mass, a.y, unterste) + zeilenHoehe(moebel, unterste),
+  };
+}
+
+/** Unterkanten-Mitten der Rahmen: zwei Reihen, oben die größere Hälfte, jede Reihe mittig unter `mitte`. */
+export function rahmenLagen(zahl: number, mitte: number, unten: number): Anker[] {
+  const oben = Math.ceil(zahl / 2);
+  const reihe = (n: number, y: number) => Array.from({ length: n }, (_, i) => ({ x: mitte + (i - (n - 1) / 2) * RAHMEN.abstandX, y, h: RAHMEN.h }));
+  return [...reihe(oben, unten - RAHMEN.reiheH), ...reihe(zahl - oben, unten)];
+}
+
+/** Bild eines Abschnitts bei dieser Stufe. */
+export const abschnittBild = (a: Abschnitt, stufe: number): string => `${a.bild}-${stufe}`;
+
+/** Was ein Abschnitt in die Variante einträgt (Anker und Flächen in Bühnenpixeln, x schon verschoben). */
+function moebelEintragen(m: Moebel, x0: number, stufe: number, anker: Record<string, Anker>, flaechen: Record<string, Polygon>): void {
+  const masse = TROPHAEENZIMMER_STUFEN[stufe - 1]!;
+  const rand = 20;
+  switch (m.art) {
+    case 'tuer': case 'schubladenschrank': case 'truhe': {
+      const [a, b, c, d] = m.rechteck;
+      flaechen[m.art] = rechteck(x0 + a, b, x0 + c, d);
+      return;
+    }
+    case 'pokalschrank': case 'vitrine': {
+      const mass = masse[m.art];
+      const b = mass.spalten * ZELLE[m.art].b;
+      const a: Anker = { x: x0 + m.mitte - b / 2, y: m.unten, b };
+      anker[m.art] = a;
+      const r = rasterRechteck(m.art, mass, a);
+      flaechen[m.art] = rechteck(r.x - rand, r.y - rand, r.x + r.b + rand, m.boden);
+      return;
+    }
+    case 'podeste':
+      (m.jeStufe[stufe - 1] ?? []).forEach((mx, i) => {
+        const x = x0 + mx;
+        const oben = m.boden - PODEST.hoehe;
+        anker[`ehrenplatz-${i + 1}`] = { x, y: oben };
+        flaechen[`ehrenplatz-${i + 1}`] = rechteck(x - PODEST.breite / 2, oben, x + PODEST.breite / 2, m.boden);
+      });
+      return;
+    case 'erinnerungswand':
+      rahmenLagen(masse.rahmen, x0 + m.mitte, m.unten).forEach((a, i) => (anker[`rahmen-${i + 1}`] = a));
+      return;
+    case 'wandstueck':
+      anker[`wandstueck-${m.id}`] = { x: x0 + m.x, y: m.y, h: m.h };
+      return;
+    default: m satisfies never;
+  }
+}
+
+/**
+ * Die Variante zu einer Kontor-Stufe und den Abschnitten, die es gibt: Kacheln des Hintergrunds nebeneinander, Breite
+ * als Summe, Anker und Flächen jedes Abschnitts um seinen linken Rand verschoben.
+ */
+export function zimmerVariante(stufe: number, abschnitte: readonly Abschnitt[]): Variante {
+  const anker: Record<string, Anker> = {};
+  const flaechen: Record<string, Polygon> = {};
+  const kacheln: Kachel[] = [];
+  let x = 0;
+  for (const a of abschnitte) {
+    for (const m of a.moebel) moebelEintragen(m, x, stufe, anker, flaechen);
+    kacheln.push({ bild: abschnittBild(a, stufe), x, breite: a.breite });
+    x += a.breite;
+  }
+  const platzhalter = kacheln.some((k) => !gibtBild(k.bild) || istPlatzhalter(k.bild));
+  const zusatz = abschnitte.map((a) => a.id).join('+');
+  return {
+    id: `trophaeenzimmer-${stufe}${zusatz === ABSCHNITTE.map((a) => a.id).join('+') ? '' : `-${zusatz}`}`,
+    hintergrund: { standard: kacheln },
+    breite: x,
+    blickStart: 900,
     weltmassstab: 1,
     licht: { art: 'warm', x: 0.5, y: 0 },
-    platzhalter: istPlatzhalter(hintergrund) ? `Trophäenzimmer (Stufe ${stufe}): Platzhalter-Skizze` : undefined,
+    platzhalter: platzhalter ? `Trophäenzimmer (Stufe ${stufe}): Skizze der Abschnitte` : undefined,
     anker,
     masken: [],
-    flaechen: {
-      pokalschrank: rechteck(schrank.x - rand, schrank.y - rand, schrank.x + schrank.b + rand, 800),
-      vitrine: rechteck(vitrine.x - rand, vitrine.y - rand, vitrine.x + vitrine.b + rand, 800),
-      schubladenschrank: rechteck(SCHUBLADENSCHRANK.x0, SCHUBLADENSCHRANK.oben, SCHUBLADENSCHRANK.x1, SCHUBLADENSCHRANK.unten),
-      truhe: rechteck(2330, 700, 2550, 860),
-      tuer: rechteck(60, 230, 240, 800),
-    },
+    flaechen,
   };
 }
 
-/** Je Ausbaustufe des Kontors eine Variante (so viele wie `TROPHAEENZIMMER_STUFEN`). */
-export const TROPHAEENZIMMER_VARIANTEN: readonly Variante[] = TROPHAEENZIMMER_STUFEN.map((_, i) => variante(i + 1));
+/** Je Ausbaustufe des Kontors die Variante des Grundzimmers (so viele wie `TROPHAEENZIMMER_STUFEN`; Editor und Tests). */
+export const TROPHAEENZIMMER_VARIANTEN: readonly Variante[] = TROPHAEENZIMMER_STUFEN.map((_, i) => zimmerVariante(i + 1, ABSCHNITTE));

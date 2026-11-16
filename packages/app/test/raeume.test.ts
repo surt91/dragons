@@ -554,14 +554,15 @@ describe('Szenen aus dem Spielstand', () => {
     expect(pokale).toHaveLength(Math.min(8, imSchrank.length));
     expect(pokale.length).toBeGreaterThan(4);
     for (const p of pokale) expect(gibtBild(p.bild), p.bild).toBe(true);
-    // oberstes Fach zuerst: dort stehen die großen Stücke der Königlichen Liga, das wertvollste vorn
-    expect(pokale[0]!.bild).toBe('kontor/trophaee-rennen-gold');
+    // oberstes Fach zuerst: dort stehen die großen Stücke der Königlichen Liga (das wertvollste steht von selbst auf dem
+    // Ehrenplatz des Trophäenzimmers, ADR 0026)
+    expect(pokale[0]!.bild).toBe('kontor/trophaee-schau-gold');
     // Stapel: Plakette mit der Anzahl vor dem Fuß
     expect(objekteArt(sz, 'bild').find((o) => o.id === 'plakette-0')?.beschriftung?.zeilen[0]?.text).toBe('2×');
     expect(pokale.some((p) => p.bild.endsWith('-messing'))).toBe(true);
     const erste = imSchrank[0]!;
     if (erste.art !== 'trophaee') throw new Error('Trophäe erwartet');
-    expect(trophaeenRequisit(erste.trophaee)).toMatchObject({ typ: 'trophaee', art: 'pokal', disziplin: 'rennen', material: 'gold', krone: true, anzahl: 2 });
+    expect(trophaeenRequisit(erste.trophaee)).toMatchObject({ typ: 'trophaee', art: 'pokal', disziplin: 'schau', material: 'gold', krone: true, anzahl: 2 });
     for (const v of KONTOR_VARIANTEN) expect(ankerReihe(v, 'pokal'), v.id).toHaveLength(TROPHAEEN.regalPlaetze);
     // jedes Stück und der Schrank führen ins Trophäenzimmer
     expect(pokale.every((p) => p.hotspot?.aktion.art === 'raum' && p.hotspot.aktion.raum === 'trophaeenzimmer')).toBe(true);

@@ -225,73 +225,12 @@ def stadt() -> str:
     return svg("\n".join(teile), "Stadt · Markt")
 
 
-# ------------------------------------------------------------------ Labor: Werkecke mit Werkbank und Esse (Teil 3)
-
-
-def bildteil(inhalt: str, titel: str, b: int, h: int) -> str:
-    """Eingesetzter Bildteil mit transparentem Grund, gestricheltem Rahmen und Beschriftung „Platzhalter“."""
-    return (
-        f'<svg xmlns="http://www.w3.org/2000/svg" width="{b}" height="{h}" viewBox="0 0 {b} {h}">\n'
-        f"<title>Platzhalter: {titel}</title>\n{inhalt}\n"
-        f'<rect x="3" y="3" width="{b - 6}" height="{h - 6}" rx="8" fill="none" stroke="#e8c060" stroke-width="3" stroke-dasharray="12 8"/>'
-        f'<g font-family="Georgia, serif"><rect x="14" y="14" width="{max(220, 24 + 11 * len(titel))}" height="50" rx="5" fill="#2a1a0c" fill-opacity=".75"/>'
-        '<text x="26" y="34" font-size="13" fill="#e8c060" letter-spacing="2">PLATZHALTER</text>'
-        f'<text x="26" y="54" font-size="17" fill="#fff1c8">{titel}</text></g>\n</svg>\n'
-    )
-
-
-
-# Das Labor ist ein Panorama: links das gemalte Laborbild (Welt-x 0 … 1600, links mit Seitenreserve), rechts die
-# Werkecke (Welt-x 1600 … 2300). Lage muss zu src/raeume/daten/labor.ts passen (`LABOR_BREITE`, `WERKECKE`, Anker
-# `werkbank`); test/raeume.test.ts gleicht Breite und Anker ab. Bodenlinie der Rückwand je Stufe nach dem Laborbild.
-WE_B, WE_H = 700, 900
-WE_RUECKWAND = {1: 560, 2: 570, 3: 690}
-WE_WERKBANK = {1: (350, 800), 2: (350, 805), 3: (350, 850)}  # Fuß der Werkbank in der Werkecke (x relativ zu 1600)
-WB_B, WB_H = 560, 420
-
-
-def werkecke(stufe: int) -> str:
-    """Rechte Fortsetzung des Labors: Wand mit Abzug für die Esse, Dielenboden, freie Stellfläche für die Werkbank."""
-    boden = WE_RUECKWAND[stufe]
-    x, y = WE_WERKBANK[stufe]
-    teile = [
-        f'<rect width="{WE_B}" height="{boden}" fill="url(#stein)"/>',
-        f'<rect y="{boden}" width="{WE_B}" height="{WE_H - boden}" fill="url(#dielen)"/>',
-        f'<path d="M0 {boden}h{WE_B}" stroke="#3a2410" stroke-width="5"/>',
-        # Rauchabzug über der Esse und ein Fenster
-        f'<path d="M{x + 60} 0v{boden - 330}l60 -40h80l60 40v-{boden - 330}" fill="#6b5a4a" stroke="#2a1606" stroke-width="3"/>',
-        f'<rect x="60" y="{boden - 360}" width="140" height="190" rx="70" fill="#cfe0e8" stroke="#3a2410" stroke-width="5"/>',
-        bodenmarke(x, y - 20, "Stellfläche: Werkbank mit Esse", 420),
-    ]
-    return svg("\n".join(teile), f"Labor · Werkecke (Stufe {stufe})", WE_B, WE_H)
-
-
-def werkbank() -> str:
-    """Werkbank mit Schraubstock und Werkzeug, rechts die Esse mit Blasebalg; transparenter Grund."""
-    teile = (
-        # Werkbank links
-        '<rect x="20" y="230" width="300" height="40" fill="#7a5532" stroke="#2a1606" stroke-width="3"/>'
-        '<path d="M40 270v130M300 270v130M40 360h260" stroke="#5a3a1e" stroke-width="12"/>'
-        '<rect x="60" y="196" width="50" height="34" fill="#6a6a6a" stroke="#2a1606" stroke-width="3"/>'
-        '<path d="M150 228l40-60M200 228l10-70M240 228l30-50" stroke="#4a4a4a" stroke-width="7"/>'
-        # Esse rechts: gemauert, mit Glut und Blasebalg
-        '<path d="M340 400V210h200v190Z" fill="#8a8172" stroke="#2a1606" stroke-width="3"/>'
-        '<rect x="360" y="190" width="160" height="30" fill="#6b5a4a" stroke="#2a1606" stroke-width="3"/>'
-        '<ellipse cx="440" cy="190" rx="60" ry="12" fill="#e8742a" stroke="#2a1606" stroke-width="2"/>'
-        '<path d="M380 120l60 -100l60 100Z" fill="#6b5a4a" stroke="#2a1606" stroke-width="3"/>'
-        '<path d="M520 300l30 -20v50Z" fill="#a0784a" stroke="#2a1606" stroke-width="2"/>'
-    )
-    return bildteil(teile, "Werkbank mit Esse", WB_B, WB_H)
-
-
 def main() -> None:
     ZIEL.mkdir(parents=True, exist_ok=True)
     dateien = {
         "bruthaus/bruthaus-1.svg": bruthaus(1), "bruthaus/bruthaus-2.svg": bruthaus(2), "bruthaus/bruthaus-3.svg": bruthaus(3),
         "kontor/kontor-1.svg": kontor(1), "kontor/kontor-2.svg": kontor(2), "kontor/kontor-3.svg": kontor(3),
         "stadt/stadt.svg": stadt(),
-        **{f"labor/werkecke-{s}.svg": werkecke(s) for s in (1, 2, 3)},
-        "labor/werkbank.svg": werkbank(),
     }
     for name, text in dateien.items():
         pfad = ZIEL / name

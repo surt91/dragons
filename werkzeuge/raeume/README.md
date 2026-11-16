@@ -42,8 +42,11 @@ Gestufte Ketten (Stufe 1 → 2 → 3, Sommer → Winter) entstehen in mehreren L
 | `ebenen.py` | **Ebenenpaar** Objekt + Schatten: Schatten-Ebene eines Sprites aus Alphakanal und Lichtrichtung (Schlag- und Kontaktschatten als Abdunklungsfaktor); Lichtart `wand` für Hängendes (versetzter weicher Schatten auf der Wand) |
 | `insitu.py` | Verfahren A: Zielrahmen, Registrierung (Phasenkorrelation), Differenzmaske, Trennung in Objekt- und Schatten-Ebene, Nieten-Filter mit Maßstabsprüfung, Rückfall auf das Sprite. Seit Arbeitspaket 5 vor allem **In situ auf den Bildern der App** (`app-liste`, `app-erzeugen`, `app-ausschneiden`, `app-liefern`, `app-teilen`, `app-gemeinsam`): Requisit in den leeren Raum des Papierstils zeichnen, mit einer Schlüsselfarbe je Auftrag freistellen, leichter Papierschatten; Aufträge in `AUFTRAEGE` (Stall, Labor, Kontor, Box) |
 | `insitu_bruthaus.py` | In-situ-Aufträge für Bruthaus und Stadt (eigene Tabelle, gleiche Befehle wie `insitu.py`) |
-| `trophaeenzimmer.py` | Trophäenzimmer je Kontor-Stufe zusammensetzen (Ausbau von Stufe 1, helle Stellen der Erinnerungswand versetzen), Bogen mit Raster der App, Lieferung mit Herkunft |
 | `figuren_freistellen.py` | Figuren und Porträts im Papierstil: Rohbild der Umzeichnung oder neues Rohbild (`papier/<name>-s<seed>`) per Grün-Bearbeitung freistellen, zuschneiden, liefern |
+| `freistellen.py` | **Freistellen per Schlüsselfarbe** (gemeinsamer Baustein für Figuren und Schaustücke): Grün- bzw. Magenta-Bild in der Größe des Rohbilds, Alpha mit Wahl der Lochfüllung (`alle` für Figuren, `klein` für Pokale mit offenen Henkeln) |
+| `abschnitte.py` | **Räume aus Abschnitten** (Trophäenzimmer, Labor-Werkecke): Wandvorlage je Stufe als Kachel, Möbel je Abschnitt auf die Wand an seiner Stelle, Richten, Ton, Randzonen aus der Vorlage; Messung der Möbelkanten und der Nähte, Anbau-Probe; Abschnitt unten |
+| `schaustuecke.py` | **Schaustücke in hoher Auflösung** (Verfahren B): Trophäen und Fundstücke als Einzelbild, Metallreihen als Bearbeitung, Freistellen, Bogen im gemalten Zimmer, Liefern mit 600 px und Schatten-Ebene; Abschnitt unten |
+| `vorlagen/` | versionierte Vorlagen, die ein späterer Lauf genau so wieder braucht: die Wandkacheln des Trophäenzimmers (`<raum>-wand-<stufe>.webp` mit Herkunft) |
 | `stadt_haendler.py` | Teilneubau der Stadt: Abschnitt Drachenhändler in Drachenmaß in die umgezeichnete Stadt einblenden |
 | `massstab.py` | Maßstab eines Raumbilds prüfen: Messbogen mit Bezugsmenschen und Horizont (Maßstabs-Durchsicht) |
 | `bodenkontakt.py` | Bodenkontakt der Gebäude auf der Übersicht: Gras bzw. Schnee am Sockel, Kontaktschatten, Erde vor der Tür; je Gebäude, Stufe und Jahreszeit (Abschnitt „Bodenkontakt der Gebäude“) |
@@ -157,27 +160,71 @@ python3 -I werkzeuge/raeume/insitu.py app-liefern trainingsplatz/praesentationsr
 - **Anker je Bild:** Die App setzt jeden Bildteil an `anlage-<anlage>-<stufe>` (`daten/trainingsplatz.ts`, `ANLAGEN_LAGE`) bzw. `trainingsplatz`, `trainingsplatz-winter` (`daten/hof.ts`): x, y = Ecke aus `bbox_buehne` der Herkunft + Fußpunkt des Manifests × Größe, b = Breite in Bühnenpixeln (Übersicht: minus 344 Seitenreserve). `test/trainingsplatz.test.ts` gleicht das ab.
 - **Übersicht:** nur Sommer und Winter; Herbst und Frühling als Bearbeitung unterschieden sich kaum (freigestellt sind Zaun, Ring, Masten, Scheibe, kein Gras).
 
-### Trophäenzimmer, Wandkarte und Abenteuer-Dinge (2026-11-16)
+### Trophäenzimmer, Wandkarte und Abenteuer-Dinge (2026-11-16, Trophäenzimmer neu nach ADR 0026)
 
 ```bash
-python3 -I werkzeuge/raeume/skizzen.py --nur=trophaeenzimmer-1,karte              # layout.TROPHAEENZIMMER, layout.KARTE
-python3 -I werkzeuge/raeume/erzeugen.py trophaeenzimmer-1                          # Stufe 1 nach der Skizze, Seeds 3–6
-python3 -I werkzeuge/raeume/waehlen.py trophaeenzimmer/trophaeenzimmer-1=papier/trophaeenzimmer-1-s3
-python3 -I werkzeuge/raeume/skizzen.py --nur=trophaeenzimmer-ausbau                # Vorlage: Bild der Stufe 1 + Skizze der Stufe
-python3 -I werkzeuge/raeume/erzeugen.py 'trophaeenzimmer-ausbau-*'
-python3 -I werkzeuge/raeume/trophaeenzimmer.py bogen 2 trophaeenzimmer-ausbau-2-s4 … --raster   # probebilder/tz-2.jpg
-python3 -I werkzeuge/raeume/trophaeenzimmer.py liefern                             # alle drei Stufen aus auswahl.json
-python3 -I werkzeuge/raeume/insitu.py app-erzeugen 'tz-fundstueck-*' kontor-tuer-trophaeenzimmer …   # Dinge in situ
+python3 -I werkzeuge/raeume/skizzen.py --nur=trophaeenzimmer-eingang-1,karte     # layout.TROPHAEENZIMMER (Abschnitte), layout.KARTE
+python3 -I werkzeuge/raeume/insitu.py app-erzeugen kontor-tuer-trophaeenzimmer …   # Tür in situ (Schaustücke: schaustuecke.py)
 python3 -I werkzeuge/raeume/aufbereiten.py --nur=kontor/karte,trophaeenzimmer/erinnerung          # Art „deckend“
 python3 -I werkzeuge/raeume/app_liefern.py --nur=kontor/karte
 ```
 
-- **Derselbe Raum, der wächst:** Stufe 2 und 3 sind keine neuen Bilder, sondern Stufe 1 mit neu gemaltem Pokalschrank und neuer Vitrine (Bereiche `layout.tz_ausbau`, weiche Naht, Farbversatz je Kanal aus dem Ring um den Bereich). Die Vorlage der Bearbeitung ist das Bild der Stufe 1 mit der Skizze der Stufe in diesen Bereichen (bis zur Fußleiste; die Füße der alten Vitrine werden vorher mit freien Dielen überdeckt, sonst behält das Modell sie). Außerhalb ist jedes Pixel das der Stufe 1.
-- **Falle Tapete:** Neu gemalte Tapete wich im Ton sichtbar ab (helle Rechtecke um die Erinnerungswand, acht von acht Seeds). Die hellen Stellen der Erinnerungswand werden deshalb nicht gemalt, sondern versetzt: Tapete unter den Stellen der Stufe 1 aus Streifen daneben, darauf Abzüge einer gemalten Stelle mit Haken an `tz_rahmen(stufe)`.
-- **Falle Rand:** Der Bereich muss den alten Schrank samt Gesims und Schlagschatten ganz decken (sonst bleibt ein Streifen neben dem neuen Schrank), darf aber Tür und Wandstück nicht berühren; die Ränder stehen in `tz_ausbau`.
-- **Anker gegen Herkunft:** Tür im Kontor und Abenteuerbuch haben Fuß und Höhe aus `bbox_buehne` + Fußpunkt (`test/trophaeenzimmer.test.ts`); das Wandstück steht so, dass es seine helle Stelle ganz deckt; Raster, Rahmen und Möbel des Raums gleicht derselbe Test mit `layout.TROPHAEENZIMMER` ab, die Lagen der Karte `test/abenteuer.test.ts` mit `layout.KARTE`.
+- **Trophäenzimmer aus Abschnitten (ADR 0026):** Je Abschnitt und Kontor-Stufe ein eigenes Bild `trophaeenzimmer/<abschnitt>-<stufe>` in der Breite des Abschnitts × 900, gemalt mit `abschnitte.py` (Abschnitt „Räume aus Abschnitten“ unten). Was jedes Bild zeigt und was nicht, steht in der Bildliste in `design/beobachtungen/raeume-und-bilder.md`.
+- **Warum nicht mehr „derselbe Raum, der wächst“:** Bis 2026-11-17 waren Stufe 2 und 3 das Bild der Stufe 1 mit neu gemaltem Pokalschrank und neuer Vitrine (weiche Naht, Farbversatz), die hellen Stellen der Erinnerungswand versetzte Abzüge (`trophaeenzimmer.py`, entfernt). Neu gemalte Tapete wich im Ton sichtbar ab (acht von acht Seeds), und am Regal blieb eine Kante – der Auftraggeber sah sie.
+- **Anker gegen Herkunft:** Tür im Kontor und Abenteuerbuch haben Fuß und Höhe aus `bbox_buehne` + Fußpunkt (`test/trophaeenzimmer.test.ts`); Abschnitte, Anschluss, Raster, Rahmen, Podeste und Möbel des Trophäenzimmers gleicht derselbe Test mit `layout.TROPHAEENZIMMER` ab, die Lagen der Karte `test/abenteuer.test.ts` mit `layout.KARTE`.
 - **Wandkarte:** In v1 malte das Modell Ruinen und Höfe doppelt (zwei von vier mit der Ruine am falschen Hügel); v2 nennt jedes Ziel „genau einmal“, 4 von 4 an der richtigen Stelle. Die Skizze trägt keine Schrift; die Windrose hat keine Buchstaben.
 - **Erinnerungen (deckende Bildchen):** Der Außen-Satz zieht mit seinen Landschaftsfarben Wiesen und Häuser hinter jeden Gegenstand; `_STIL_BILDCHEN` ersetzt sie durch „each thing in its own natural colours“. „Like a naturalist's study“ malte Tiere und Menschen auf Urkunde und Brief, eine Verbotsliste („no animals …“) erst recht – ohne beides ging es.
+
+### Räume aus Abschnitten: Trophäenzimmer (2026-11-17, `abschnitte.py`)
+
+```bash
+python3 -I werkzeuge/raeume/skizzen.py --nur=trophaeenzimmer-                          # Wand- und Abschnittsskizzen
+python3 -I werkzeuge/raeume/abschnitte.py wand trophaeenzimmer 1 --seeds=3,4,5,6       # leere Wand, gerichtet, Licht geebnet
+python3 -I werkzeuge/raeume/abschnitte.py wand-waehlen trophaeenzimmer 1 s3            # Kachel → vorlagen/ (+ Stoßprobe)
+python3 -I werkzeuge/raeume/abschnitte.py erzeugen trophaeenzimmer 1 eingang           # Möbel auf die Wand, Seeds 3–6
+python3 -I werkzeuge/raeume/abschnitte.py bogen trophaeenzimmer 1 eingang              # Kandidaten mit Sollkanten
+python3 -I werkzeuge/raeume/abschnitte.py waehlen trophaeenzimmer 1 eingang=s5 …
+python3 -I werkzeuge/raeume/abschnitte.py naehte trophaeenzimmer 1                     # Panorama, Nahtbogen, Messwerte
+python3 -I werkzeuge/raeume/abschnitte.py liefern trophaeenzimmer 1
+python3 -I werkzeuge/raeume/pruefen.py --naehte                                        # Nähte der gelieferten Bilder
+python3 -I werkzeuge/raeume/pruefen.py --farbigkeit                                    # Ausnahme mit eigener Spanne 0,55–0,75
+```
+
+**Verfahren (Wandvorlage).** Je Stufe wird zuerst nur die leere Wand gemalt (Skizze `trophaeenzimmer-wand-<stufe>`: Tapete, Täfelung mit Feldern im Raster `skizzen.TZ_FELD` = 200 px, Gesims, Fußleiste, Dielen; 1800 × 900). `linien_richten` legt Goldkranz, Leiste und Dielenkante waagrecht auf ihre Sollhöhen, `licht_ebnen` nimmt den waagrechten Helligkeitsverlauf heraus, `kachel_aus` macht daraus eine Kachel mit der Periode 1600 (Feldraster des Gemalten gemessen und auf genau 1600 gestreckt, dann ein Schnitt minimaler Abweichung zwischen Anfang und Fortsetzung). Diese Kachel ist **die eine Wand** der Stufe in globalem x; sie liegt versioniert in `vorlagen/` (≈ 320 KB, WebP 85), weil ein Anbau genau sie braucht. Jeder Abschnitt entsteht dann für sich: Leinwand = Wand an seiner Stelle, darauf flache Farbblöcke der Möbel und Leuchter (`skizzen._trophaeenzimmer(…, nur_moebel=True)`); Bearbeitung mit dem Verweis des Stils („Keep the wall exactly as it is“). Danach `richten` (affin gegen die Leinwand; das Modell staucht 1000-px-Abschnitte senkrecht um ≈ 2,5 %), Ton je Zeile aus den Randzonen (`farbe_uebertragen`, auf Möbeln ein mittlerer Faktor), und in den Randzonen (60 px) exakt die Wand der Vorlage, nach innen über 40 px mit einem Schnitt minimaler Abweichung ins Gemalte (Möbel sperren den Schnitt). So zeigen beide Seiten jeder Grenze dieselbe Wand.
+
+**Anbau.** Ein neuer Abschnitt rechts (oder irgendwo) ist ein Eintrag mehr: Skizze der Möbel, Eintrag in `RAEUME` mit seinem globalen x, `erzeugen` – die Wand an seiner Stelle kommt aus derselben Kachel, kein geliefertes Bild ändert sich. Probe: `anbau-probe` (600 px leere Wand rechts von den Erinnerungen) wird mit erzeugt und in `naehte` mitgemessen, aber nie geliefert.
+
+**Prüfen.** `messen`: Möbelkanten (Fachböden, Podest, Schubladenschrank) gegen `layout.py` (± `TOLERANZ` 6 px; die Kante „dunkel oben, hell unten“ trifft bei Fachböden manchmal die Vorderkante – am Bogen nachsehen), Papierrand an den Bildkanten. `wand_messen`: Höhen der Wandlinien und Gleichmaß. `naht_sprung` (auch `pruefen.py --naehte`): harte Kante über die Naht im Verhältnis zur Körnung daneben (`NAHT_KANTE_FAKTOR` 1,5) und Helligkeit der beiden Randzonen (`NAHT_HELL_MAX` 4 Grauwerte).
+
+**Was nicht ging (Versuche 2026-11-17).**
+- Ein durchgehendes Panorama je Stufe (3920 × 928, `katalog.py` `tz-panorama-*`): Nähte von selbst gut, aber in dieser Größe hält das Modell die Skizze nicht (Schrank mit vier gleichen Fächern statt zwei) und malt glatt und digital (Sättigung 0,72–0,77). Eine halb aufgehellte Skizze (`-licht`) änderte daran nichts.
+- Eine Kette mit dem Nachbarrand als Vorgabe (links 240 px des gewählten Nachbarn, rechts die Skizze): Tapetenmuster, Gesimsfarbe und Täfelungsfelder sprangen an jeder Naht; ein Nachmalen des Nahtfensters („make it seamless“) ließ die Naht stehen.
+- Biegen der Linien an den Rändern auf die Vorlage (je Zeilenfenster ein senkrechter Versatz): Gesims und Dielen wurden wellig. Ursache war eine gleichmäßige senkrechte Stauchung, die der affine Ausgleich sauber nimmt.
+- Ein allgemeiner affiner Ausgleich der Wand gegen ihre Skizze kippte die Linien um 4 px auf 1600 px; am Stoß der Kachel sprangen sie. Deshalb `linien_richten` (nur senkrechter Maßstab, Neigung, Versatz aus den Linien).
+
+**Labor-Werkecke (Nachbarrand).** `abschnitte.py erzeugen labor-werkecke <stufe> werkecke`: Leinwand links die rechten 240 px des gelieferten Laborbilds (bis Bild-x 1944), rechts die Skizze `labor-werkecke-<stufe>` (`layout.LABOR_WERKECKE`); gerichtet über den Nachbarrand, Ton je Zeile stark geglättet (Möbel im Nachbarrand), linker Rand an den Nachbarn angeschlossen. Schrank und Bild, die das Laborbild an der Kante anschneidet, malt das Modell weiter – am Nahtausschnitt den Seed mit sauberem Anschluss wählen. Die Werkbank mit Esse ist ein Sprite aus `schaustuecke.py` (Eintrag `werkbank`, Kamera `objekt`, ohne Rauchfang: der hängt gemalt in der Werkecke).
+
+**Fallen.**
+- Gemalte und vorgegebene Wand nie weich übereinanderlegen: Ihre Linien liegen einige Pixel verschieden, das gibt doppelte, verschmierte Leisten. Das Gemalte bleibt nur hart am Umriss der Möbel (`moebel_saum`), an Aufsätzen und Leuchtern, die sich deutlich abheben; alles andere ist die Vorlage.
+- In der App überlappen die Kacheln des Hintergrunds um 2 px (`buehne/Hintergrund.svelte`); sonst schien bei skalierter Bühne an den Grenzen der dunkle Grund als Linie durch (Prüfung `pruefung/grafik.pw.ts`).
+- Leuchter: nicht dort, wo die App etwas an die Wand hängt (Wandstück der Ehrenhalle x 500, Rahmen der Erinnerungswand) und nicht über dem bis zur Decke reichenden Pokalschrank der Stufe 3 – Lage je Abschnitt und Stufe in `skizzen.TZ_LEUCHTER`.
+- Werte über 255 nach `licht_ebnen` erst begrenzen, dann in Bytes wandeln (sonst grüne Striche an dunklen Linien).
+- Das gezeichnete Damastmuster hat eine Körnung von 6–8 (RGB-Abstand benachbarter 4er-Spaltengruppen) – ein absoluter Grenzwert für Nähte schlägt dort an; deshalb das Verhältnis zur Körnung.
+
+### Schaustücke in hoher Auflösung (2026-11-17, `schaustuecke.py`)
+
+```bash
+python3 -I werkzeuge/raeume/schaustuecke.py erzeugen 'schau-gold' meisterpokal kompass --seeds=3,4,5,6   # Einzelbild + Grün
+python3 -I werkzeuge/raeume/schaustuecke.py bogen meisterpokal          # probebilder/schaustueck-<id>.jpg
+python3 -I werkzeuge/raeume/schaustuecke.py waehlen meisterpokal=s6 …
+python3 -I werkzeuge/raeume/schaustuecke.py erzeugen '*-messing' '*-zinn' rosette-bronze --seeds=3,4   # Varianten
+python3 -I werkzeuge/raeume/schaustuecke.py reihe schau-gold            # Gold, Messing, Zinn nebeneinander
+python3 -I werkzeuge/raeume/schaustuecke.py liefern                     # alle gewählten, 600 px, mit Schatten-Ebene
+```
+
+**Verfahren B** (Versuch in `design/beobachtungen/bild-pipeline.md`): Einzelbild auf Papiergrund mit dem Stil-Satz `schaustueck` (`stile.py`; wie `objekt`, aber ohne Papierbühne – `objekt` malte in einen Pokal ein Zimmer) und einer Kamera nach Art (`bausteine.KAMERA`: `schaustueck` wie auf einem Regalbrett knapp unter Augenhöhe, `fundstueck` auf der geneigten Samtablage ohne Sockel, `wandstueck` flach). Die Arbeitsgröße folgt dem Kasten, in den die App das Stück einpasst (`stueckMass`: Pokal 84 × 114, großer Pokal 184 × 244, Fundstück seine Felder der Vitrine – Kompass und Eisblume liegen deshalb quer). Varianten sind Bearbeitungen des gewählten Bilds mit ausdrücklich benannter Farbe (Messing „clearly darker, duller and less golden than gold, with olive-brown shadows“, Zinn „dull, matt grey pewter … not shiny like chrome or silver“; die Krone der Königlichen Liga fällt dabei weg). Freistellen mit `freistellen.py` (Pokale: nur kleine Löcher füllen; der Kompass mit Magenta wegen der grünen Patina). Liefern: lange Kante `LIEFER_KANTE` 600 px, WebP `LIEFER_GUETE` 82 / Alpha 90, Schatten-Ebene `papier-boden` für die Anzeigegröße, Herkunft daneben; Schlüssel `trophaeenzimmer/trophaee-<id>` und `trophaeenzimmer/fundstueck-<id>`.
+
+**Zwei Fassungen der Trophäen.** Im Kontor-Regal (≈ 86 px hoch) bleiben die kleinen In-situ-Bilder `kontor/trophaee-<id>`: Die Einzelbilder wirken dort blass und dünn (Versuch, `kontor-regal.png`). Welche Fassung wo gilt, steht an einer Stelle: `TROPHAEEN_FASSUNG` in `packages/app/src/raeume/trophaeen.ts` (`trophaeenBild(t, fassung)`, Test: jede Trophäe hat beide Bilder).
 
 ### Bodenkontakt der Gebäude (Übersicht, 2026-11-14)
 

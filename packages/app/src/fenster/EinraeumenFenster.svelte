@@ -3,12 +3,15 @@
   Ein Stück wählen (Klick, Eingabetaste oder Ziehen), dann einen Platz: Die möglichen Lagen sagt der Kern
   (`moeglicheLagen`), sie sind hervorgehoben; ein gesperrter Platz nennt den Grund des Kerns (`pruefeAufstellen`).
   Wege:
-  - Maus: Stück ziehen und auf einem Platz ablegen; auf die Truhe gezogen kommt es ins Lager.
+  - Maus und Finger: Stück ziehen und auf einem Platz ablegen; auf die Truhe gezogen kommt es ins Lager (Zeigerereignisse,
+    lib/ziehen.ts – kein HTML-Drag-and-Drop, das auf Berührung nicht geht).
   - Berührung und Maus: Stück antippen, dann einen Platz antippen.
   - Tastatur: Stück mit Tab erreichen und mit Eingabe oder Leertaste wählen; der Fokus springt auf den ersten möglichen
     Platz, Pfeiltasten wechseln zwischen den möglichen Plätzen, Eingabe stellt auf, Escape hebt die Wahl auf.
+  Die Stücke stehen im Maßstab des Fensters (`MASSSTAB`) so groß wie im Raum (`stueckMass`).
   Haken: `data-einraeumen` (Möbel), `data-raster`, `data-platz="spalte,zeile"` mit `data-moeglich`, `data-stueck`
-  (Schlüssel) mit `data-ort` (`raster` oder `lager`) und `data-lage`, `data-gewaehlt`, `data-lager`, `data-von-selbst`.
+  (Schlüssel) mit `data-ort` (`raster` oder `lager`) und `data-lage`, `data-gewaehlt`, `data-lager`, `data-von-selbst`,
+  `data-ziehbild` (Ziehdarstellung).
 -->
 <script lang="ts">
   import {
@@ -22,8 +25,10 @@
   import StueckBild from '../lib/komponenten/StueckBild.svelte';
   import { spiel } from '../lib/spiel.svelte.ts';
   import { oberflaeche } from '../lib/oberflaeche.svelte.ts';
-  import { type Raster, bedeckteFelder, gleicheLage, lageName, naechsteLage, pfeilRichtung } from '../lib/trophaeenzimmer.ts';
-  import { stueckText } from '../raeume/trophaeen.ts';
+  import { RASTER_NAME, type Raster, bedeckteFelder, gleicheLage, lageName, naechsteLage, pfeilRichtung } from '../lib/trophaeenzimmer.ts';
+  import { ziehbar } from '../lib/ziehen.ts';
+  import { ZELLE as ZELLE_RAUM, zeilenHoehe } from '../raeume/daten/trophaeenzimmer.ts';
+  import { LEISTE_MASSSTAB, stueckText } from '../raeume/trophaeen.ts';
 
   interface Props {
     moebel: Raster;
@@ -34,14 +39,16 @@
 
   let { moebel, stueck, schliessen }: Props = $props();
 
-  /** Zellgröße im Fenster (CSS-Pixel): Pokalschrank hohe Fächer, Vitrine quadratische Felder. */
-  const ZELLE = { pokalschrank: { b: 66, h: 96 }, vitrine: { b: 54, h: 54 } } as const satisfies Record<Raster, { b: number; h: number }>;
-  const TITEL = { pokalschrank: 'Pokalschrank', vitrine: 'Vitrine' } as const satisfies Record<Raster, string>;
+  /** Maßstab des Fensters gegenüber dem Raum: Zellen und Stücke im selben Verhältnis wie auf der Bühne. */
+  const MASSSTAB = { pokalschrank: 0.66, vitrine: 0.68 } as const satisfies Record<Raster, number>;
+  const TITEL = RASTER_NAME;
 
   const s = $derived(spiel.stand);
   const zimmer = $derived(trophaeenzimmer(s));
   const raster = $derived(zimmer[moebel]);
-  const zelle = $derived(ZELLE[moebel]);
+  const zelle = $derived({ b: ZELLE_RAUM[moebel].b * MASSSTAB[moebel], h: ZELLE_RAUM[moebel].h * MASSSTAB[moebel] });
+  /** Zeilenhöhen des Rasters: Das oberste Fach des Pokalschranks ist höher. */
+  const zeilen = $derived(Array.from({ length: raster.mass.zeilen }, (_, z) => `${zeilenHoehe(moebel, z) * MASSSTAB[moebel]}px`).join(' '));
   /** Was in der Truhe liegt und in dieses Möbel gehört (was wohin darf, steht im Kern: `AUSSTELLORT`). */
   const lager = $derived(zimmer.truhe.filter((x) => AUSSTELLORT[moebel].nimmt[x.art]));
   const alle = $derived(ausstellbareStuecke(s));
@@ -144,34 +151,40 @@
     }
   }
 
-  // Ziehen und Ablegen (Maus)
-  function ziehStart(e: DragEvent, x: AusstellstueckInfo): void {
-    gewaehlt = x.schluessel;
-    grund = null;
-    e.dataTransfer?.setData('text/plain', x.schluessel);
-    if (e.dataTransfer) e.dataTransfer.effectAllowed = 'move';
+  // Ziehen und Ablegen (Maus, Finger, Stift)
+  let ziehen = $state<{ x: number; y: number; stueck: AusstellstueckInfo } | null>(null);
+
+  /** Ablageziel unter dem Zeiger: ein Feld des Rasters oder die Truhe. */
+  function zielVon(el: HTMLElement | null): Rasterlage | 'lager' | null {
+    if (!el) return null;
+    if (el.dataset['ablage'] === 'lager') return 'lager';
+    const p = el.dataset['platz']?.split(',').map(Number);
+    return p && p.length === 2 ? { spalte: p[0]!, zeile: p[1]! } : null;
   }
-  function ueberFeld(e: DragEvent, l: Rasterlage): void {
-    ziel = l;
-    if (moeglich(l)) {
-      e.preventDefault();
-      grund = null;
-    } else if (auswahl) grund = pruefeAufstellen(s, auswahl.stueck, { ort: moebel, lage: l });
+
+  function ziehOptionen(x: AusstellstueckInfo) {
+    return {
+      beginn: (px: number, py: number) => {
+        gewaehlt = x.schluessel;
+        grund = null;
+        ziehen = { x: px, y: py, stueck: x };
+      },
+      bewegung: (px: number, py: number, el: HTMLElement | null) => {
+        ziehen = { x: px, y: py, stueck: x };
+        const z = zielVon(el);
+        ziel = z && z !== 'lager' ? z : null;
+        grund = ziel && !moeglich(ziel) ? pruefeAufstellen(s, x.stueck, { ort: moebel, lage: ziel }) : null;
+      },
+      ende: (el: HTMLElement | null) => {
+        const z = zielVon(el);
+        ziehen = null;
+        ziel = null;
+        if (z === 'lager') {
+          if (x.ort) insLager(x);
+        } else if (z) void stelle(z);
+      },
+    };
   }
-  function ablegen(e: DragEvent, l: Rasterlage): void {
-    e.preventDefault();
-    void stelle(l);
-  }
-  function ueberLager(e: DragEvent): void {
-    if (auswahl?.ort) e.preventDefault();
-  }
-  function insLagerAbgelegt(e: DragEvent): void {
-    e.preventDefault();
-    if (auswahl?.ort) insLager(auswahl);
-  }
-  const ziehEnde = (): void => {
-    ziel = null;
-  };
 
   function vonSelbst(): void {
     if (spiel.tue(raeumePokalschrankAutomatisch)) {
@@ -196,7 +209,7 @@
         role="group"
         aria-label="{TITEL[moebel]}: Plätze"
         style:grid-template-columns="repeat({raster.mass.spalten}, {zelle.b}px)"
-        style:grid-template-rows="repeat({raster.mass.zeilen}, {zelle.h}px)"
+        style:grid-template-rows={zeilen}
         bind:this={rasterEl}
       >
         {#each zellen as l (`${l.spalte},${l.zeile}`)}
@@ -208,6 +221,7 @@
             class:einraeumen-vorschau={inVorschau(l)}
             style:grid-area="{l.zeile + 1} / {l.spalte + 1}"
             data-platz="{l.spalte},{l.zeile}"
+            data-ablage="feld"
             data-moeglich={geht ? '' : undefined}
             tabindex={auswahl && fokus && gleicheLage(fokus, l) ? 0 : -1}
             aria-label="{lageName(moebel, l)}{geht ? ': hier aufstellen' : ''}"
@@ -215,9 +229,7 @@
             onkeydown={(e) => feldTaste(e, l)}
             onfocus={() => (ziel = l)}
             onpointerenter={() => (ziel = l)}
-            onpointerleave={() => (ziel = null)}
-            ondragover={(e) => ueberFeld(e, l)}
-            ondrop={(e) => ablegen(e, l)}
+            onpointerleave={() => (ziel = ziehen ? ziel : null)}
           ></button>
         {/each}
         {#each raster.stuecke as x (x.schluessel)}
@@ -226,7 +238,7 @@
             class="einraeumen-stueck"
             class:einraeumen-gewaehlt={x.schluessel === gewaehlt}
             style:grid-area={bereich(x)}
-            draggable="true"
+            use:ziehbar={ziehOptionen(x)}
             data-stueck={x.schluessel}
             data-ort="raster"
             data-lage={x.ort?.ort === moebel ? `${x.ort.lage.spalte},${x.ort.lage.zeile}` : undefined}
@@ -240,10 +252,8 @@
                 void waehle(x.schluessel === gewaehlt ? null : x, true);
               }
             }}
-            ondragstart={(e) => ziehStart(e, x)}
-            ondragend={ziehEnde}
           >
-            <StueckBild stueck={x} breite={x.groesse.breite * zelle.b - 8} hoehe={x.groesse.hoehe * zelle.h - 8} />
+            <StueckBild stueck={x} massstab={MASSSTAB[moebel]} />
             <span class="unsichtbar">{stueckText(x)}</span>
           </button>
         {/each}
@@ -258,8 +268,7 @@
       class="einraeumen-lager"
       aria-label="Truhe"
       data-lager
-      ondragover={ueberLager}
-      ondrop={insLagerAbgelegt}
+      data-ablage="lager"
     >
       <h3>In der Truhe</h3>
       {#if lager.length === 0}
@@ -272,7 +281,7 @@
                 type="button"
                 class="einraeumen-eintrag"
                 class:einraeumen-gewaehlt={x.schluessel === gewaehlt}
-                draggable="true"
+                use:ziehbar={ziehOptionen(x)}
                 data-stueck={x.schluessel}
                 data-ort="lager"
                 data-gewaehlt={x.schluessel === gewaehlt ? '' : undefined}
@@ -284,10 +293,8 @@
                     void waehle(x.schluessel === gewaehlt ? null : x, true);
                   }
                 }}
-                ondragstart={(e) => ziehStart(e, x)}
-                ondragend={ziehEnde}
               >
-                <StueckBild stueck={x} breite={40} hoehe={52} />
+                <StueckBild stueck={x} massstab={LEISTE_MASSSTAB * 0.6} />
                 <span class="einraeumen-name">{stueckText(x)}{#if x.nurOben}<span class="klein leise">{" · groß"}</span>{/if}</span>
               </button>
             </li>
@@ -301,6 +308,11 @@
       {/if}
     </section>
   </div>
+  {#if ziehen}
+    <div class="einraeumen-ziehbild" data-ziehbild style:left="{ziehen.x}px" style:top="{ziehen.y}px" aria-hidden="true">
+      <StueckBild stueck={ziehen.stueck} massstab={MASSSTAB[moebel]} />
+    </div>
+  {/if}
   {#snippet fuss()}
     {#if moebel === 'pokalschrank'}
       {#if rueckfrage}
@@ -352,6 +364,18 @@
     border: 1px dashed var(--feld-linie);
     background: transparent;
     cursor: var(--zeiger-benutzen);
+  }
+  .einraeumen-stueck,
+  .einraeumen-eintrag {
+    touch-action: none;
+  }
+  .einraeumen-ziehbild {
+    position: fixed;
+    z-index: 50;
+    transform: translate(-50%, -85%);
+    pointer-events: none;
+    opacity: 0.85;
+    filter: drop-shadow(0 6px 6px rgb(0 0 0 / 0.35));
   }
   .einraeumen-stueck {
     z-index: 2;

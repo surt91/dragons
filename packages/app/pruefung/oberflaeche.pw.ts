@@ -93,7 +93,7 @@ async function bildlaufSteht(s: Spieler, selektor: string): Promise<boolean> {
 }
 
 /** Stellt die Lage her, die ein Eintrag verlangt (Minispiel am Halt, aufgeklappt, gewählt, gerollt, fokussiert). */
-async function lageHerstellen(s: Spieler, page: Page, name: string, optionen: Optionen): Promise<void> {
+async function lageHerstellen(s: Spieler, page: Page, name: string, optionen: Optionen, erstesMal: boolean): Promise<void> {
   if (optionen.minispiel) {
     // Minispiele laufen in Echtzeit: warten, bis das Spiel beim Halt (`halt=<s>` nach dem Countdown) steht
     await expect(page.locator('[data-minispiel][data-angehalten="ja"]'), `${name}: Minispiel steht beim Halt`).toBeVisible({ timeout: s.ms(60_000) });
@@ -132,6 +132,12 @@ async function lageHerstellen(s: Spieler, page: Page, name: string, optionen: Op
     await page.mouse.move(weg![0], weg![1]);
     await page.mouse.wheel(0, weg![2]);
     await bildlaufSteht(s, optionen.zeige);
+  }
+  if (optionen.klick && erstesMal) {
+    // ein Klick wie ein Spieler (Mitte des Elements), z. B. Leiste der Truhe öffnen oder ein Stück wählen; nur beim
+    // ersten Bild (ein zweiter Klick schlösse die Leiste wieder)
+    await page.locator(optionen.klick).first().click({ force: true });
+    await s.ruhe();
   }
   if (optionen.fokus) {
     // zeigen (Maus darüber) und fokussieren: Zettel mit dem Namen und Statuszeile
@@ -180,7 +186,7 @@ for (const [name, adresse, groesse, optionen = {}] of FENSTER) {
           if (unruhe !== null) test.info().annotations.push({ type: 'Ruhe', description: `große Schrift nach 20 s nicht ruhig: ${unruhe}` });
         }
         else await s.ruhe();
-        await lageHerstellen(s, page, name, optionen);
+        await lageHerstellen(s, page, name, optionen, !gross);
         await page.screenshot({ path: join(ZIEL, `${datei}.jpg`), type: 'jpeg', quality: 84 });
         const p = (await page.evaluate(PRUEFEN)) as Messung;
         await page.evaluate(OHNE_TEXT);

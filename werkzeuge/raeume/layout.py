@@ -326,63 +326,88 @@ TRAININGSPLATZ = {
 }
 
 
-# Trophäenzimmer (ADR 0023): feierlicher Raum als Panorama in Menschenmaß (App: daten/trophaeenzimmer.ts, Weltmaßstab
-# 1,0), je Kontor-Stufe ein Bild; Stufe 2 und 3 sind Ausbauten des gemalten Bilds der Stufe 1 (`trophaeenzimmer.py`).
-# Möbel leer: Pokalschrank (Raster `zelle` × Stufe, Mitte und Unterkante fest), Wandstück (helle Stelle mit Haken),
-# Vitrine (Feldraster, Samtrückwand), Erinnerungswand (helle Stellen mit Haken, zwei Reihen), Schubladenschrank mit
-# freier Platte (Ehrenplatz), Truhe vorn rechts, Tür zum Kontor links. Gezeichnet in `zeichen_breite` (Erzeugungsgröße
-# 2688 × 928), geliefert die linken `breite` Pixel. Gleiche Werte: daten/trophaeenzimmer.ts (Test gleicht ab).
+# Trophäenzimmer (ADR 0023, ADR 0026): feierlicher Raum in Menschenmaß (App: daten/trophaeenzimmer.ts, Weltmaßstab 1,0)
+# aus Abschnitten gleicher Höhe, die nahtlos aneinander anschließen; je Abschnitt und Kontor-Stufe ein eigenes Bild
+# `trophaeenzimmer/<abschnitt>-<stufe>` in der Breite des Abschnitts × 900. An jeder Abschnittsgrenze laufen Decke,
+# Täfelung und Fußleiste auf derselben Höhe durch (`anschluss`), und `rand` Pixel je Seite bleiben neutrale Wand.
+# Keine Plätze im Bild: keine leeren Rahmen, Haken, hellen Stellen oder Felder (die App zeigt freie Plätze beim Zeigen).
+# Möbel stehen leer im gemalten Abschnitt; Rahmen, Trophäen, Fundstücke und Wandstücke setzt die App als Ebenen darüber.
+# x je Abschnitt relativ zu seinem linken Rand. Gleiche Werte: daten/trophaeenzimmer.ts (test/trophaeenzimmer.test.ts).
 TROPHAEENZIMMER = {
-    "breite": 2600, "zeichen_breite": 2607,
-    "decke": 46, "taefelung": 520, "boden": 790,
-    # Spalten × Zeilen je Stufe wie TROPHAEENZIMMER_STUFEN im Kern; Zahl der Rahmen je Stufe
-    "stufen": {1: {"pokalschrank": (4, 2), "vitrine": (4, 2), "rahmen": 4},
-               2: {"pokalschrank": (4, 3), "vitrine": (5, 3), "rahmen": 6},
-               3: {"pokalschrank": (5, 4), "vitrine": (6, 4), "rahmen": 9}},
-    "zelle": {"pokalschrank": (100, 150), "vitrine": (80, 80)},
-    "raster": {"pokalschrank": (560, 740), "vitrine": (1240, 700)},     # Mitte, Unterkante des Rasters
-    "wand": {"mitte": 2000, "rahmen_b": 120, "rahmen_h": 148, "abstand": 150, "unten": 430, "reihe_h": 170},
-    "schubladenschrank": (1680, 600, 2320, 800),
-    "truhe": (2330, 700, 2550, 860),
-    "tuer": (60, 230, 240, 800),
-    "wandstuecke": {"meisterurkunde": (905, 400, 112, 140)},          # Mitte, Unterkante, Breite, Höhe
+    "hoehe": 900,
+    "anschluss": {"decke": 46, "taefelung": 520, "fussleiste": 790, "rand": 60},
+    "zelle": {"pokalschrank": (100, 130), "vitrine": (80, 80)},
+    "oberfach": {"pokalschrank": 2, "vitrine": 1},    # Höhe des obersten Fachs in Zellhöhen
+    "podest": (170, 240),                              # Breite, Höhe (Boden bis Oberkante)
+    "rahmen": {"b": 120, "h": 148, "abstand": 140, "reihe_h": 175},
+    # Spalten × Zeilen je Stufe wie TROPHAEENZIMMER_STUFEN im Kern; Zahl der Rahmen und Ehrenplätze je Stufe
+    "stufen": {1: {"pokalschrank": (4, 2), "vitrine": (4, 2), "rahmen": 4, "ehrenplaetze": 1},
+               2: {"pokalschrank": (4, 3), "vitrine": (5, 3), "rahmen": 6, "ehrenplaetze": 2},
+               3: {"pokalschrank": (5, 4), "vitrine": (6, 4), "rahmen": 8, "ehrenplaetze": 4}},
+    "abschnitte": [
+        ("eingang", 1000, {"tuer": (60, 230, 240, 800), "pokalschrank": (620, 740)}),
+        ("ehrenhalle", 1000, {"podeste": ([[500], [400, 600], [400, 600, 170, 830]], 820),
+                              "wandstuecke": {"meisterurkunde": (500, 330, 170)}}),
+        ("vitrine", 800, {"vitrine": (400, 700)}),
+        ("erinnerungen", 1000, {"erinnerungswand": (340, 440), "schubladenschrank": (80, 600, 580, 800),
+                                "truhe": (660, 690, 880, 810)}),
+    ],
 }
 
 
-def tz_raster(moebel: str, stufe: int) -> tuple[int, int, int, int]:
-    """Raster eines Möbels (x0, y0, x1, y1) in Bühnenpixeln; Mitte und Unterkante bleiben über die Stufen stehen."""
-    tz = TROPHAEENZIMMER
-    (zb, zh), (mitte, unten) = tz["zelle"][moebel], tz["raster"][moebel]
-    spalten, zeilen = tz["stufen"][stufe][moebel]
-    return mitte - spalten * zb // 2, unten - zeilen * zh, mitte + spalten * zb // 2, unten
+def tz_abschnitte() -> list[str]:
+    """Namen der Abschnitte des Grundzimmers, von links (die eine Liste für Skizzen, Platzhalter und Prüfung)."""
+    return [a[0] for a in TROPHAEENZIMMER["abschnitte"]]
 
 
-def tz_rahmen(stufe: int) -> list[tuple[float, float]]:
-    """Unterkanten-Mitten der Rahmen: zwei Reihen, oben die größere Hälfte (wie rahmenLagen in der App)."""
-    w, zahl = TROPHAEENZIMMER["wand"], TROPHAEENZIMMER["stufen"][stufe]["rahmen"]
+def tz_bilder() -> list[tuple[str, int]]:
+    """Alle Bilder des Trophäenzimmers als (Abschnitt, Stufe): je Abschnitt und Kontor-Stufe eines."""
+    return [(a, s) for a in tz_abschnitte() for s in TROPHAEENZIMMER["stufen"]]
+
+
+def tz_abschnitt(name: str) -> tuple[int, int, dict]:
+    """Linker Rand, Breite und Möbel eines Abschnitts des Grundzimmers."""
+    x = 0
+    for n, breite, moebel in TROPHAEENZIMMER["abschnitte"]:
+        if n == name:
+            return x, breite, moebel
+        x += breite
+    raise KeyError(name)
+
+
+def tz_zeilen(moebel: str, zeilen: int) -> list[int]:
+    """Höhe jeder Zeile des Rasters von oben (das oberste Fach des Pokalschranks ist höher)."""
+    zh = TROPHAEENZIMMER["zelle"][moebel][1]
+    return [zh * (TROPHAEENZIMMER["oberfach"][moebel] if z == 0 else 1) for z in range(zeilen)]
+
+
+def tz_raster(moebel: str, stufe: int, abschnitt: str) -> tuple[float, float, float, float]:
+    """Raster eines Möbels (x0, y0, x1, y1) relativ zum Abschnitt; Mitte und Unterkante bleiben über die Stufen stehen."""
+    mitte, unten = tz_abschnitt(abschnitt)[2][moebel]
+    zb = TROPHAEENZIMMER["zelle"][moebel][0]
+    spalten, zeilen = TROPHAEENZIMMER["stufen"][stufe][moebel]
+    return mitte - spalten * zb / 2, unten - sum(tz_zeilen(moebel, zeilen)), mitte + spalten * zb / 2, unten
+
+
+def tz_rahmen(stufe: int, mitte: float, unten: float) -> list[tuple[float, float]]:
+    """Unterkanten-Mitten der Rahmenplätze: zwei Reihen, oben die größere Hälfte (wie rahmenLagen in der App)."""
+    r, zahl = TROPHAEENZIMMER["rahmen"], TROPHAEENZIMMER["stufen"][stufe]["rahmen"]
     oben = (zahl + 1) // 2
 
     def reihe(n: int, y: float) -> list[tuple[float, float]]:
-        return [(w["mitte"] + (i - (n - 1) / 2) * w["abstand"], y) for i in range(n)]
+        return [(mitte + (i - (n - 1) / 2) * r["abstand"], y) for i in range(n)]
 
-    return reihe(oben, w["unten"] - w["reihe_h"]) + reihe(zahl - oben, w["unten"])
-
-
-def tz_ausbau(stufe: int) -> dict[str, tuple[int, int, int, int]]:
-    """Bereiche, die beim Ausbau auf Stufe `stufe` neu gemalt werden (x0, y0, x1, y1, Bühnenpixel): Pokalschrank und
-    Vitrine samt Gestell, je mit Rand um die Skizze, bis in die Dielen (Füße und Schatten der neuen Möbel). Sie decken
-    die kleineren Möbel der Stufe 1 ganz ab, ohne an Tür und Wandstück zu stoßen. In der Vorlage endet die Skizze an
-    der Fußleiste (`boden` + 4), darunter liegen die Dielen der Stufe 1. Außerhalb bleibt das Bild der Stufe 1 Pixel für
-    Pixel (trophaeenzimmer.py, weiche Naht `TZ_NAHT`)."""
-    x0, y0, x1, _ = tz_raster("pokalschrank", stufe)
-    v0, w0, v1, _ = tz_raster("vitrine", stufe)
-    b = TROPHAEENZIMMER["boden"]
-    a0, _, a1, _ = tz_raster("pokalschrank", 1)          # Schrank der Stufe 1 samt Gesims und Schatten
-    return {"pokalschrank": (min(x0 - 48, a0 - 60), y0 - 66, max(x1 + 40, a1 + 72), b + 40),
-            "vitrine": (v0 - 38, w0 - 54, v1 + 46, b + 40)}
+    return reihe(oben, unten - r["reihe_h"]) + reihe(zahl - oben, unten)
 
 
-TZ_NAHT = 10
+# Labor-Werkecke (Teil 3 der Abenteuer): rechte Fortsetzung des Laborbilds, 700 × 900, schließt bei Bild-x 1944
+# (Welt-x 1600) an `labor/labor-<stufe>` an. Bodenlinie der Rückwand je Stufe wie im Laborbild; Fuß der Werkbank in der
+# Werkecke (x relativ zu Welt-x 1600) wie der Anker `werkbank` in packages/app/src/raeume/daten/labor.ts.
+LABOR_WERKECKE = {
+    "breite": 700, "anschluss_bild_x": 1944,
+    "rueckwand": {1: 560, 2: 570, 3: 690},
+    "werkbank": {1: (350, 800, 440), 2: (350, 805, 440), 3: (350, 850, 360)},   # Fuß x, y, Breite
+}
 
 
 # Wandkarte im Kontor (Fenster `karte`): Lage der Ausflugsziele, des Gestüts und der Stadt als Anteil des Bildes (u, v;

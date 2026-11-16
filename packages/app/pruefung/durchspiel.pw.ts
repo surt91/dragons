@@ -16,9 +16,11 @@
  * - Kinderstube im Vorführstand `erwachsen`: Jungtier im Bruthaus anklicken, vermitteln.
  * - Vorbereiteter Spielstand laden (Menü), einmal „Weiter“, archivierte Rangliste eines alten Festtags.
  * - Zielschießen (ADR 0018) im Vorführstand `zielschiessen`: drittes Plakat, Minispiel im Testmodus, Ergebnis.
- * - Trophäenzimmer (ADR 0023) im Vorführstand `trophaeenzimmer`: durch die Tür im Kontor, Fundstück aus der Truhe in
- *   die Vitrine ziehen, per Antippen umstellen, zurück in die Truhe ziehen, mit der Tastatur aufstellen; Pokalschrank
- *   von selbst einräumen nach Rückfrage; Erinnerung aufhängen, groß ansehen, abnehmen.
+ * - Trophäenzimmer (ADR 0023, ADR 0026) im Vorführstand `trophaeenzimmer`: durch die Tür im Kontor; freie Plätze erst
+ *   beim Zeigen; im Raum ziehen mit echter Mausbewegung in vielen Schritten (aus der Leiste der Truhe in die Vitrine,
+ *   von der Vitrine auf einen Ehrenplatz, zurück in die Truhe) und – in Chromium – mit dem Finger (Berührungsereignisse);
+ *   Antippen und Antippen; eine Erinnerung umhängen; im Fenster Einräumen mit der Tastatur aufstellen und mit der Maus
+ *   ziehen; Pokalschrank von selbst einräumen nach Rückfrage; Erinnerung aufhängen, groß ansehen, abnehmen.
  * - Abenteuer (ADR 0024) im Vorführstand `proben`: Gerücht im Abenteuerbuch (Taste E) → Burgkeller, der Drache brennt
  *   die Ranken allein weg → Spaten bei der Händlerin → Grabung mit „Karte lesen“ daneben (Maus), die Szene bleibt offen
  *   → beim nächsten Ausflug richtig (Tastatur; die Stelle liest der Test aus den Hinweisen, wie ein Spieler) →
@@ -840,7 +842,62 @@ test('Trainingsplatz: Anlage bauen, Lehrauftrag, Technik gelernt', async ({ page
   await s.schliesseAlles();
 });
 
-test('Trophäenzimmer: einräumen, umstellen, ins Lager, Tastatur; Erinnerung aufhängen und abnehmen', async ({ page }) => {
+/** Mitte eines Elements auf dem Bildschirm. */
+async function mitte(page: Page, selektor: string): Promise<[number, number]> {
+  // Einträge der Leiste rollt der Spieler in Sicht (die Liste scrollt); Dinge im Raum nicht (der Blick ist eingestellt)
+  // (nur die Liste rollen: scrollIntoView verschöbe auch die Bühne, die nicht rollen soll)
+  if (selektor.startsWith('[data-tz-leiste] ')) {
+    await page.evaluate((sel) => {
+      const el = document.querySelector(sel);
+      const liste = el?.closest('[data-tz-liste]');
+      if (el && liste) liste.scrollTop += el.getBoundingClientRect().top - liste.getBoundingClientRect().top - 8;
+    }, selektor);
+  }
+  const r = await page.locator(selektor).first().boundingBox();
+  if (!r) throw new Error(`nicht sichtbar: ${selektor}`);
+  return [r.x + r.width / 2, r.y + r.height / 2];
+}
+
+/**
+ * Zieht wie ein Spieler mit der Maus: drücken, in vielen kleinen Schritten bewegen, loslassen. `mittendrin` läuft vor
+ * dem Loslassen (Foto, Prüfung des Zwischenzustands). Kein synthetisches Drag-Ereignis: Es zählt, was die App aus
+ * echten Zeigerbewegungen macht.
+ */
+async function zieheMitMaus(page: Page, von: string, nach: string, mittendrin?: () => Promise<void>): Promise<void> {
+  const [ax, ay] = await mitte(page, von);
+  const [zx, zy] = await mitte(page, nach);
+  await page.mouse.move(ax, ay);
+  await page.mouse.down();
+  for (let i = 1; i <= 24; i++) await page.mouse.move(ax + ((zx - ax) * i) / 24, ay + ((zy - ay) * i) / 24);
+  await mittendrin?.();
+  await page.mouse.up();
+}
+
+/** Zieht mit dem Finger: echte Berührungsereignisse über das Chrome-Protokoll (nur Chromium; Playwright kann kein Wischen). */
+async function zieheMitFinger(page: Page, von: string, nach: string): Promise<void> {
+  const [ax, ay] = await mitte(page, von);
+  const [zx, zy] = await mitte(page, nach);
+  const cdp = await page.context().newCDPSession(page);
+  const finger = (type: 'touchStart' | 'touchMove' | 'touchEnd', x: number, y: number) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y }] });
+  await finger('touchStart', ax, ay);
+  for (let i = 1; i <= 24; i++) await finger('touchMove', ax + ((zx - ax) * i) / 24, ay + ((zy - ay) * i) / 24);
+  await finger('touchEnd', zx, zy);
+  await cdp.detach();
+}
+
+/**
+ * Ein Ding im Raum über die Tastatur öffnen: die Liste „Dinge im Raum“ der Bühne (Tab, Eingabe). Im Trophäenzimmer
+ * fängt die Einlage Klicks auf Möbel ab (freie Plätze, Leisten); der Weg in die Fenster ist die Tastatur.
+ */
+async function perTastatur(s: Spieler, name: RegExp): Promise<boolean> {
+  const knopf = s.page.getByRole('navigation', { name: /Dinge im Raum/ }).getByRole('button', { name });
+  if ((await knopf.count()) === 0) return false;
+  await knopf.first().focus();
+  await s.taste('Enter');
+  return true;
+}
+
+test('Trophäenzimmer: im Raum ziehen (Maus, Finger), antippen, umhängen; Einräumen mit Tastatur; Erinnerung aufhängen und abnehmen', async ({ page, browserName }) => {
   const s = await neuerSpieler(page);
   await s.gehe('/?demo=trophaeenzimmer#/kontor?blick=1');
   pruefe(await s.raumBereit(), 'Kontor bereit');
@@ -848,57 +905,115 @@ test('Trophäenzimmer: einräumen, umstellen, ins Lager, Tastatur; Erinnerung au
   pruefe(await s.warteAuf(`(${RAUM_DER_ADRESSE}) === 'trophaeenzimmer'`, 8000), 'im Trophäenzimmer');
   pruefe(await s.raumBereit(), 'Trophäenzimmer bereit');
   await s.foto('95-trophaeenzimmer');
+  const einlage = '[data-tz-einlage]';
+  const griff = (k: string) => `${einlage} [data-griff="${k}"]`;
+  const blick = async (taste: 'ArrowLeft' | 'ArrowRight', mal: number) => {
+    for (let i = 0; i < mal; i++) await s.taste(taste);
+    await s.ruhe();
+  };
 
-  // Vitrine: das Horn aus der Truhe hineinziehen (Maus)
-  pruefe(await s.hotspot('Vitrine'), 'Vitrine anklicken');
-  pruefe((await s.warteAufFenster((t) => t === 'Vitrine', 5000)) === 'Vitrine', 'Einräumen der Vitrine offen');
-  const horn = (ort: string) => `[data-fensterschicht] [data-stueck="fundstueck:wilddrachenhorn"][data-ort="${ort}"]`;
-  const lage = (l: string) => s.warteAuf(`document.querySelector(${JSON.stringify(horn('raster'))})?.dataset.lage === '${l}'`, 4000);
-  await page.dragAndDrop(horn('lager'), '[data-fensterschicht] [data-platz="0,0"]');
-  pruefe(await lage('0,0'), 'Horn steht in der Vitrine oben links');
-  // umstellen: antippen, dann einen anderen möglichen Platz antippen
-  pruefe(await s.klickeSelektor(horn('raster')), 'Horn wählen');
-  pruefe(await s.warteAuf(`!!document.querySelector('[data-fensterschicht] [data-platz="2,1"][data-moeglich]')`, 4000), 'mögliche Plätze hervorgehoben');
-  pruefe(await s.klickeSelektor('[data-fensterschicht] [data-platz="2,1"]'), 'neuen Platz antippen');
-  pruefe(await lage('2,1'), 'Horn umgestellt');
-  await s.foto('96-trophaeenzimmer-vitrine');
-  // zurück in die Truhe ziehen
-  await page.dragAndDrop(horn('raster'), '[data-fensterschicht] [data-lager]');
-  pruefe(await s.warteAuf(`!!document.querySelector(${JSON.stringify(horn('lager'))})`, 4000), 'Horn liegt wieder in der Truhe');
-  // Tastatur: wählen mit Eingabe, Pfeil nach rechts, aufstellen mit Eingabe
-  await page.focus(horn('lager'));
-  await s.taste('Enter');
-  pruefe(await s.warteAuf(`document.activeElement?.dataset.platz === '0,0'`, 4000), 'Fokus auf dem ersten möglichen Platz');
-  await s.taste('ArrowRight');
-  pruefe(await s.warteAuf(`document.activeElement?.dataset.platz === '1,0'`, 4000), 'Pfeil wechselt den Platz');
-  await s.taste('Enter');
-  pruefe(await lage('1,0'), 'mit der Tastatur aufgestellt');
-  await s.schliesseAlles();
+  await test.step('Freie Plätze zeigen sich erst beim Zeigen', async () => {
+    await blick('ArrowLeft', 4);
+    pruefe((await s.zaehle(`${einlage} [data-sichtbar]`)) === 0, 'ohne Zeigen ist kein Platz zu sehen');
+    const [x, y] = await mitte(page, `${einlage} [data-ablage="raster:pokalschrank:3,1"]`);
+    await page.mouse.move(x, y);
+    pruefe(await s.warteAuf(`document.querySelectorAll('${einlage} [data-ablage^="raster:pokalschrank"][data-sichtbar]').length > 0`, 4000), 'beim Zeigen auf den Schrank: seine freien Plätze');
+    await s.foto('95b-trophaeenzimmer-zeigen');
+    await page.mouse.move(5, 5);
+  });
 
-  // Pokalschrank: von selbst einräumen erst nach Rückfrage
-  pruefe(await s.hotspot('Pokalschrank'), 'Pokalschrank anklicken');
-  pruefe((await s.warteAufFenster((t) => t === 'Pokalschrank', 5000)) === 'Pokalschrank', 'Einräumen des Pokalschranks offen');
-  pruefe(await s.klickeSelektor('[data-fensterschicht] [data-von-selbst]'), 'Von selbst einräumen');
-  pruefe(await s.warteAuf(`!!document.querySelector('[data-fensterschicht] [data-rueckfrage]')`, 4000), 'Rückfrage erscheint');
-  pruefe(await s.klickeKnopf('Von selbst einräumen'), 'Rückfrage bestätigen');
-  pruefe(await s.warteAuf(`document.querySelector('[data-fensterschicht] [data-von-selbst]')?.disabled === true`, 4000), 'jetzt von selbst eingeräumt');
-  await s.schliesseAlles();
+  await test.step('Aus der Leiste der Truhe in die Vitrine ziehen (Maus, viele Schritte)', async () => {
+    await blick('ArrowRight', 12);
+    pruefe(await s.klickeSelektor(`${einlage} [data-ablage="truhe"]`), 'Truhe anklicken');
+    pruefe(await s.warteAuf(`!!document.querySelector('[data-tz-leiste="truhe"]')`, 4000), 'Leiste der Truhe offen');
+    await zieheMitMaus(page, '[data-tz-leiste] [data-eintrag="fundstueck:nebelkrone"]', `${einlage} [data-ablage="raster:vitrine:3,1"]`, async () => {
+      pruefe((await s.zaehle('[data-tz-ziehbild]')) === 1, 'beim Ziehen: das Stück hängt am Zeiger');
+      pruefe((await s.zaehle(`${einlage} [data-ablage^="raster:vitrine"][data-moeglich]`)) > 0, 'beim Ziehen: mögliche Plätze in der Vitrine');
+      pruefe((await s.zaehle(`${einlage} [data-ziel]`)) > 0, 'beim Ziehen: der Umriss am Ziel');
+      await s.foto('96-trophaeenzimmer-ziehen');
+    });
+    pruefe(await s.warteAuf(`!!document.querySelector('${griff('fundstueck:nebelkrone')}')`, 4000), 'die Krone steht in der Vitrine');
+    pruefe((await s.zaehle('[data-tz-leiste] [data-eintrag="fundstueck:nebelkrone"]')) === 0, 'und nicht mehr in der Truhe');
+  });
 
-  // Erinnerungswand: in den gewählten freien Rahmen aufhängen, groß ansehen, abnehmen
-  pruefe(await s.hotspot('Schubladenschrank'), 'Schubladenschrank öffnen');
-  pruefe((await s.warteAufFenster((t) => t === 'Schubladenschrank', 5000)) === 'Schubladenschrank', 'Schubladenschrank offen');
-  const platz = await s.auswerten<string>(`document.querySelector('[data-fensterschicht] [data-rahmen][data-gewaehlt]')?.dataset.rahmen ?? ''`);
-  pruefe(platz !== '' && (await s.zaehle(`[data-fensterschicht] [data-rahmen="${platz}"][data-belegt]`)) === 0, 'ein freier Rahmen ist gewählt');
-  pruefe(await s.klickeSelektor('[data-fensterschicht] [data-erinnerung] button:not([disabled])'), 'aufhängen');
-  pruefe(await s.warteAuf(`!!document.querySelector('[data-fensterschicht] [data-rahmen="${platz}"][data-belegt]')`, 4000), 'der Rahmen ist belegt');
-  await s.foto('97-trophaeenzimmer-schubladenschrank');
-  pruefe(await s.klickeSelektor(`[data-fensterschicht] [data-rahmen="${platz}"]`), 'den belegten Rahmen wählen');
-  pruefe(await s.klickeKnopf('Ansehen'), 'die neue Erinnerung groß ansehen');
-  pruefe(await s.warteAuf(`!!document.querySelector('[data-fensterschicht] [data-erinnerung-gross]')`, 4000), 'Erinnerung groß');
-  pruefe(await s.klickeKnopf('Abnehmen'), 'abnehmen');
-  pruefe(await s.warteAuf(`!document.querySelector('[data-fensterschicht] [data-erinnerung-gross]')`, 4000), 'Fenster der Erinnerung geschlossen');
-  pruefe(await s.warteAuf(`!document.querySelector('[data-fensterschicht] [data-rahmen="${platz}"][data-belegt]')`, 4000), 'der Rahmen ist wieder leer');
-  await s.schliesseAlles();
+  await test.step('Im Raum umstellen: von der Vitrine auf einen Ehrenplatz, dann zurück in die Truhe', async () => {
+    await blick('ArrowLeft', 3);
+    await zieheMitMaus(page, griff('fundstueck:nebelkrone'), `${einlage} [data-ablage="ehrenplatz:1"]`);
+    pruefe(await s.warteAuf(`document.querySelector('${einlage} [data-ablage="ehrenplatz:1"]')?.dataset.frei === undefined`, 4000), 'die Krone steht auf dem Ehrenplatz');
+    await s.foto('97-trophaeenzimmer-ehrenplatz');
+    await zieheMitMaus(page, griff('fundstueck:nebelkrone'), '[data-tz-leiste="truhe"]');
+    pruefe(await s.warteAuf(`!!document.querySelector('[data-tz-leiste] [data-eintrag="fundstueck:nebelkrone"]')`, 4000), 'zurück in der Truhe');
+  });
+
+  await test.step('Antippen und Antippen: Stück in der Leiste wählen, dann einen möglichen Platz', async () => {
+    pruefe(await s.klickeSelektor('[data-tz-leiste] [data-eintrag="fundstueck:holzdrache"]'), 'Holzdrache wählen');
+    pruefe(await s.warteAuf(`!!document.querySelector('${einlage} [data-ablage="ehrenplatz:1"][data-moeglich]')`, 4000), 'mögliche Plätze sichtbar');
+    pruefe(await s.klickeSelektor(`${einlage} [data-ablage="ehrenplatz:1"]`), 'Ehrenplatz antippen');
+    pruefe(await s.warteAuf(`!!document.querySelector('${griff('fundstueck:holzdrache')}')`, 4000), 'der Holzdrache steht auf dem Ehrenplatz');
+  });
+
+  if (browserName === 'chromium') {
+    await test.step('Mit dem Finger ziehen (Berührung): Holzdrache zurück in die Truhe', async () => {
+      await zieheMitFinger(page, griff('fundstueck:holzdrache'), '[data-tz-leiste="truhe"]');
+      pruefe(await s.warteAuf(`!!document.querySelector('[data-tz-leiste] [data-eintrag="fundstueck:holzdrache"]')`, 4000), 'mit dem Finger in die Truhe gezogen');
+    });
+  }
+
+  await test.step('Eine Erinnerung im Raum umhängen', async () => {
+    await blick('ArrowRight', 12);
+    const von = await s.auswerten<string>(`[...document.querySelectorAll('${einlage} [data-griff^="bildnis:"]')][0]?.dataset.griff ?? ''`);
+    pruefe(von !== '', 'ein Bildnis hängt');
+    await zieheMitMaus(page, griff(von), `${einlage} [data-ablage="rahmen:1"]`);
+    pruefe(await s.warteAuf(`document.querySelector('${einlage} [data-ablage="rahmen:1"]')?.dataset.frei === undefined`, 4000), 'umgehängt in den zweiten Rahmen');
+    await s.taste('Escape');
+  });
+
+  await test.step('Einräumen-Fenster: mit der Tastatur aufstellen, mit der Maus ziehen', async () => {
+    pruefe(await perTastatur(s, /^Vitrine/), 'Vitrine über die Tastatur öffnen');
+    pruefe((await s.warteAufFenster((t) => t === 'Vitrine', 5000)) === 'Vitrine', 'Einräumen der Vitrine offen');
+    const horn = (ort: string) => `[data-fensterschicht] [data-stueck="fundstueck:wilddrachenhorn"][data-ort="${ort}"]`;
+    const lage = (l: string) => s.warteAuf(`document.querySelector(${JSON.stringify(horn('raster'))})?.dataset.lage === '${l}'`, 4000);
+    await page.focus(horn('lager'));
+    await s.taste('Enter');
+    pruefe(await s.warteAuf(`!!document.activeElement?.dataset.platz`, 4000), 'Fokus auf dem ersten möglichen Platz');
+    await s.taste('Enter');
+    pruefe(await s.warteAuf(`!!document.querySelector(${JSON.stringify(horn('raster'))})`, 4000), 'mit der Tastatur aufgestellt');
+    // im Fenster mit der Maus ziehen (Zeigerereignisse, nicht HTML-Drag-and-Drop)
+    await zieheMitMaus(page, horn('raster'), '[data-fensterschicht] [data-platz="3,1"]');
+    pruefe(await lage('3,1'), 'im Fenster gezogen');
+    await zieheMitMaus(page, horn('raster'), '[data-fensterschicht] [data-lager]');
+    pruefe(await s.warteAuf(`!!document.querySelector(${JSON.stringify(horn('lager'))})`, 4000), 'zurück in die Truhe gezogen');
+    await s.schliesseAlles();
+  });
+
+  await test.step('Pokalschrank von selbst einräumen erst nach Rückfrage', async () => {
+    await blick('ArrowLeft', 12);
+    pruefe(await perTastatur(s, /^Pokalschrank/), 'Pokalschrank über die Tastatur öffnen');
+    pruefe((await s.warteAufFenster((t) => t === 'Pokalschrank', 5000)) === 'Pokalschrank', 'Einräumen des Pokalschranks offen');
+    pruefe(await s.klickeSelektor('[data-fensterschicht] [data-von-selbst]'), 'Von selbst einräumen');
+    pruefe(await s.warteAuf(`!!document.querySelector('[data-fensterschicht] [data-rueckfrage]')`, 4000), 'Rückfrage erscheint');
+    pruefe(await s.klickeKnopf('Von selbst einräumen'), 'Rückfrage bestätigen');
+    pruefe(await s.warteAuf(`document.querySelector('[data-fensterschicht] [data-von-selbst]')?.disabled === true`, 4000), 'jetzt von selbst eingeräumt');
+    await s.schliesseAlles();
+  });
+
+  await test.step('Schubladenschrank: aufhängen, groß ansehen, abnehmen', async () => {
+    await blick('ArrowRight', 12);
+    pruefe(await perTastatur(s, /^Schubladenschrank/), 'Schubladenschrank über die Tastatur öffnen');
+    pruefe((await s.warteAufFenster((t) => t === 'Schubladenschrank', 5000)) === 'Schubladenschrank', 'Schubladenschrank offen');
+    const platz = await s.auswerten<string>(`document.querySelector('[data-fensterschicht] [data-rahmen][data-gewaehlt]')?.dataset.rahmen ?? ''`);
+    pruefe(platz !== '' && (await s.zaehle(`[data-fensterschicht] [data-rahmen="${platz}"][data-belegt]`)) === 0, 'ein freier Rahmen ist gewählt');
+    pruefe(await s.klickeSelektor('[data-fensterschicht] [data-erinnerung] button:not([disabled])'), 'aufhängen');
+    pruefe(await s.warteAuf(`!!document.querySelector('[data-fensterschicht] [data-rahmen="${platz}"][data-belegt]')`, 4000), 'der Rahmen ist belegt');
+    await s.foto('98-trophaeenzimmer-schubladenschrank');
+    pruefe(await s.klickeSelektor(`[data-fensterschicht] [data-rahmen="${platz}"]`), 'den belegten Rahmen wählen');
+    pruefe(await s.klickeKnopf('Ansehen'), 'die neue Erinnerung groß ansehen');
+    pruefe(await s.warteAuf(`!!document.querySelector('[data-fensterschicht] [data-erinnerung-gross]')`, 4000), 'Erinnerung groß');
+    pruefe(await s.klickeKnopf('Abnehmen'), 'abnehmen');
+    pruefe(await s.warteAuf(`!document.querySelector('[data-fensterschicht] [data-erinnerung-gross]')`, 4000), 'Fenster der Erinnerung geschlossen');
+    pruefe(await s.warteAuf(`!document.querySelector('[data-fensterschicht] [data-rahmen="${platz}"][data-belegt]')`, 4000), 'der Rahmen ist wieder leer');
+    await s.schliesseAlles();
+  });
 });
 
 /**
@@ -1052,7 +1167,7 @@ test('Abenteuer: Schatzsuche vom Gerücht bis in die Vitrine, mit „Karte lesen
   await test.step('Der Schatz liegt in der Truhe und kommt in die Vitrine', async () => {
     await s.setzeHash('#/trophaeenzimmer');
     pruefe(await s.raumBereit(), 'Trophäenzimmer bereit');
-    pruefe(await s.hotspot('Vitrine'), 'Vitrine anklicken');
+    pruefe(await perTastatur(s, /^Vitrine/), 'Vitrine über die Tastatur öffnen');
     const helm = (ort: string) => `[data-fensterschicht] [data-stueck="fundstueck:reiterhelm"][data-ort="${ort}"]`;
     pruefe(await s.warteAuf(`!!document.querySelector(${JSON.stringify(helm('lager'))})`, 5000), 'Helm in der Truhe');
     await page.focus(helm('lager'));

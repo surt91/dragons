@@ -1,0 +1,76 @@
+"""Freistellen per Schlüsselfarbe: gemeinsamer Baustein für Figuren (figuren_freistellen.py) und Schaustücke
+(schaustuecke.py).
+
+Ein Rohbild auf Papiergrund wird ein zweites Mal bearbeitet („alles außer dem Gegenstand in reinem Grün“); aus dem
+Grün-Bild entsteht das Alpha, die Farben kommen aus dem Rohbild. Für grüne Gegenstände gibt es Magenta (wie
+`insitu.SCHLUESSEL`). Das Grün-Bild entsteht in der Größe des Rohbilds (ein quadratisches Grün-Bild zu einem hohen
+Rohbild schnitt beim Zurückskalieren die Arme ab). Löcher: Figuren werden ganz gefüllt, Pokale nur kleine Löcher –
+sonst schließt sich der Raum zwischen Henkel und Kelch.
+"""
+
+from __future__ import annotations
+
+import time
+from pathlib import Path
+
+import numpy as np
+from PIL import Image
+from scipy import ndimage
+
+KEY = ("Keep the {was} exactly as {wer}, with all its parts, colours and lines. Paint everything else in the picture "
+       "– the background, the paper, the ground and any shadow – in one flat, uniform pure {farbe} without any "
+       "texture, lines or shading. Nothing else changes.")
+# Schlüsselfarbe: Name im Prompt und Kanal-Ausdruck „wie sehr ist dieses Pixel Schlüssel“
+SCHLUESSEL = {"gruen": "green colour (#00FF00)", "magenta": "magenta colour (#FF00FF)"}
+LOECHER = ("alle", "klein")
+
+
+def key_erzeugen(roh: Path, key: Path, was: str, wer: str = "it is", farbe: str = "gruen", seed: int = 3) -> dict:
+    """Grün- bzw. Magenta-Bild zum Rohbild (gleiche Größe); nur, wenn es noch fehlt. Rückgabe: Prompt und Seed."""
+    import qwen  # noqa: PLC0415
+    prompt = KEY.format(was=was, wer=wer, farbe=SCHLUESSEL[farbe])
+    breite, hoehe = Image.open(roh).size
+    if not key.exists():
+        for versuch in range(4):
+            try:
+                qwen.erzeugen(prompt, key, breite=breite, hoehe=hoehe, seed=seed, turbo=True, referenzen=[roh])
+                break
+            except Exception as fehler:  # noqa: BLE001 – GPU geteilt: Zeitüberschreitungen wiederholen
+                print(f"  {key.name}: Versuch {versuch + 1}: {fehler}", flush=True)
+                time.sleep(15)
+        else:
+            raise SystemExit("Bildserver antwortet nicht – abgebrochen")
+    return {"prompt": prompt, "seed": seed, "farbe": farbe}
+
+
+def alpha(roh_groesse: tuple[int, int], key: Path, farbe: str = "gruen", loecher: str = "alle") -> np.ndarray:
+    """Alpha (0–1) aus dem Schlüsselbild: Abstand zur Schlüsselfarbe, nur die großen zusammenhängenden Teile, Löcher
+    gefüllt (`alle`) oder nur kleine (`klein`: bis 150 px bzw. 0,3 % der Fläche), Saum leicht nach innen."""
+    k = np.asarray(Image.open(key).convert("RGB").resize(roh_groesse, Image.LANCZOS), np.float32)
+    r, g, b = k[..., 0], k[..., 1], k[..., 2]
+    schluessel = g - np.maximum(r, b) if farbe == "gruen" else np.minimum(r, b) - g
+    a = np.clip((90 - schluessel) / 60, 0, 1)
+    fest = a > 0.5
+    lab, n = ndimage.label(fest)
+    if n:
+        fl = ndimage.sum(fest, lab, range(1, n + 1))
+        fest = np.isin(lab, [i + 1 for i, f in enumerate(fl) if f >= 0.05 * fl.max()])
+    if loecher == "alle":
+        fest = ndimage.binary_fill_holes(fest)
+    else:
+        luecken = ndimage.binary_fill_holes(fest) & ~fest
+        lab, n = ndimage.label(luecken)
+        if n:
+            fl = ndimage.sum(luecken, lab, range(1, n + 1))
+            fest = fest | np.isin(lab, [i + 1 for i, f in enumerate(fl) if f <= max(150, 0.003 * fest.sum())])
+    a = np.where(ndimage.binary_dilation(fest, iterations=1), np.maximum(a, fest * 1.0) if loecher == "klein" else a, 0)
+    return np.minimum(a, ndimage.grey_erosion(a, size=(3, 3)) * 0.5 + a * 0.5)
+
+
+def freistellen(roh: Path, key: Path, farbe: str = "gruen", loecher: str = "alle") -> Image.Image:
+    """Rohbild mit dem Alpha aus dem Schlüsselbild, auf den Umriss zugeschnitten (RGBA)."""
+    bild = Image.open(roh).convert("RGB")
+    a = alpha(bild.size, key, farbe, loecher)
+    rgba = np.dstack([np.asarray(bild, np.float32), a * 255]).clip(0, 255).astype(np.uint8)
+    frei = Image.fromarray(rgba)
+    return frei.crop(Image.fromarray((a > 0.05).astype(np.uint8) * 255).getbbox())

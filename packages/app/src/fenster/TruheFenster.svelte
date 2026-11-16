@@ -1,9 +1,11 @@
 <!--
-  Truhe im Trophäenzimmer (ADR 0023): was gerade nicht ausgestellt ist, Trophäen und Fundstücke getrennt, dazu der
-  Ehrenplatz auf dem Schubladenschrank. Ein Stück lässt sich aufstellen (öffnet das Einräumen des passenden Möbels mit
-  dem Stück gewählt) oder auf den Ehrenplatz stellen; steht dort schon etwas, bietet das Fenster den Tausch nach einer
-  Rückfrage an (zwei Kern-Aktionen hintereinander: das alte Stück ins Lager, das neue auf den Ehrenplatz).
-  Haken: `data-truhe`, `data-stueck` (Schlüssel), `data-ehrenplatz`, `data-tausch`.
+  Truhe im Trophäenzimmer (ADR 0023, ADR 0026): was gerade nicht ausgestellt ist, Trophäen und Fundstücke getrennt, dazu
+  die Ehrenplätze (Podeste). Der Weg über Liste und Tastatur; im Raum zieht man die Stücke aus der Leiste der Truhe.
+  Ein Stück lässt sich aufstellen (öffnet das Einräumen des passenden Möbels mit dem Stück gewählt) oder auf einen
+  Ehrenplatz stellen: „Ehrenplatz“ zeigt die Plätze; ein freier nimmt es auf, auf einem belegten wird nach einer
+  Rückfrage getauscht (zwei Kern-Aktionen hintereinander: das alte Stück in die Truhe, das neue auf den Platz).
+  Haken: `data-truhe`, `data-stueck` (Schlüssel), `data-ehrenplatz` (Platz) mit `data-belegt` (Schlüssel), `data-wahl`
+  (Platz zum Aufstellen), `data-tausch`.
 -->
 <script lang="ts">
   import {
@@ -25,9 +27,10 @@
 
   const s = $derived(spiel.stand);
   const zimmer = $derived(trophaeenzimmer(s));
-  const ehrenplatz = $derived(zimmer.ehrenplatz);
-  /** Stück, für das gerade die Rückfrage zum Tausch auf dem Ehrenplatz steht. */
-  let tausch = $state<AusstellstueckInfo | null>(null);
+  /** Stück, für das gerade die Ehrenplätze zur Wahl stehen. */
+  let wahl = $state<string | null>(null);
+  /** Rückfrage zum Tausch: Stück und Platz. */
+  let tausch = $state<{ stueck: AusstellstueckInfo; platz: number } | null>(null);
 
   /** Das Möbel mit Raster, in das ein Stück dieser Art gehört (`AUSSTELLORT` im Kern). */
   const rasterFuer = (x: AusstellstueckInfo) => RASTER.find((m) => AUSSTELLORT[m].nimmt[x.art]);
@@ -37,41 +40,49 @@
     if (moebel) oberflaeche.oeffne({ art: 'einraeumen', moebel, stueck: x.schluessel });
   }
 
-  /** Grund gegen den Ehrenplatz; ist er belegt, zählt der Tausch (das alte Stück liegt dann erst im Lager). */
-  function ehrenGrund(x: AusstellstueckInfo): string | null {
-    const alt = ehrenplatz;
-    const vorher = alt ? legeInsLager(s, alt.stueck) : s;
-    return pruefeAufstellen(vorher, x.stueck, { ort: 'ehrenplatz' });
+  /** Grund gegen diesen Ehrenplatz; ist er belegt, zählt der Tausch (das alte Stück liegt dann erst in der Truhe). */
+  function platzGrund(x: AusstellstueckInfo, platz: number): string | null {
+    const alt = zimmer.ehrenplaetze[platz];
+    return pruefeAufstellen(alt ? legeInsLager(s, alt.stueck) : s, x.stueck, { ort: 'ehrenplatz', platz });
   }
 
-  function aufDenEhrenplatz(x: AusstellstueckInfo): void {
-    const alt = ehrenplatz;
-    if (alt && tausch?.schluessel !== x.schluessel) {
-      tausch = x;
+  function aufDenEhrenplatz(x: AusstellstueckInfo, platz: number): void {
+    const alt = zimmer.ehrenplaetze[platz];
+    if (alt && (tausch?.stueck.schluessel !== x.schluessel || tausch.platz !== platz)) {
+      tausch = { stueck: x, platz };
       return;
     }
-    if (spiel.tue((st) => stelleAuf(alt ? legeInsLager(st, alt.stueck) : st, x.stueck, { ort: 'ehrenplatz' }))) tausch = null;
+    if (spiel.tue((st) => stelleAuf(alt ? legeInsLager(st, alt.stueck) : st, x.stueck, { ort: 'ehrenplatz', platz }))) {
+      tausch = null;
+      wahl = null;
+    }
   }
 </script>
 
 <Fenster titel="Truhe" untertitel="{zimmer.truhe.length} im Lager" breite="mittel" onschliessen={schliessen}>
   <div class="truhe-inhalt" data-truhe>
-    <section data-ehrenplatz={ehrenplatz?.schluessel ?? ''}>
-      <h3>Ehrenplatz<Info von="ehrenplatz" /></h3>
-      {#if ehrenplatz}
-        <div class="truhe-zeile">
-          <StueckBild stueck={ehrenplatz} breite={48} hoehe={60} />
-          <span class="truhe-name">{stueckText(ehrenplatz)}</span>
-          <Aktionsknopf art="leise klein" grund={pruefeInsLager(s, ehrenplatz.stueck)} onclick={() => spiel.tue((st) => legeInsLager(st, ehrenplatz.stueck))}>In die Truhe</Aktionsknopf>
-        </div>
-      {:else}
-        <p class="klein leise">Frei.</p>
-      {/if}
-      {#if tausch && ehrenplatz}
+    <section>
+      <h3>Ehrenplätze<Info von="ehrenplatz" /></h3>
+      <ul class="liste-schlicht truhe-liste">
+        {#each zimmer.ehrenplaetze as e, i (i)}
+          <li class="truhe-zeile" data-ehrenplatz={i} data-belegt={e?.schluessel}>
+            <span class="truhe-nummer">{i + 1}</span>
+            {#if e}
+              <StueckBild stueck={e} massstab={0.4} />
+              <span class="truhe-name">{stueckText(e)}</span>
+              <Aktionsknopf art="leise klein" grund={pruefeInsLager(s, e.stueck)} onclick={() => spiel.tue((st) => legeInsLager(st, e.stueck))}>In die Truhe</Aktionsknopf>
+            {:else}
+              <span class="truhe-name klein leise">Frei.</span>
+            {/if}
+          </li>
+        {/each}
+      </ul>
+      {#if tausch}
+        {@const alt = zimmer.ehrenplaetze[tausch.platz]}
         <div class="truhe-rueckfrage" role="alertdialog" aria-label="Tauschen?" data-tausch>
-          <p class="klein">{ehrenplatz.name} kommt dafür in die Truhe.</p>
+          <p class="klein">{alt?.name} kommt dafür in die Truhe.</p>
           <div class="reihe">
-            <button class="knopf klein" type="button" onclick={() => aufDenEhrenplatz(tausch!)}>Tauschen</button>
+            <button class="knopf klein" type="button" onclick={() => tausch && aufDenEhrenplatz(tausch.stueck, tausch.platz)}>Tauschen</button>
             <button class="knopf leise klein" type="button" onclick={() => (tausch = null)}>Abbrechen</button>
           </div>
         </div>
@@ -87,17 +98,30 @@
         {:else}
           <ul class="liste-schlicht truhe-liste">
             {#each liste as x (x.schluessel)}
-              <li class="truhe-zeile" data-stueck={x.schluessel}>
-                <StueckBild stueck={x} breite={48} hoehe={60} />
-                <span class="truhe-name">
-                  {stueckText(x)}
-                  {#if x.nurOben}<span class="klein leise"> · groß<Info von="grosseTrophaee" /></span>{/if}
-                  {#if x.art === 'fundstueck'}<span class="klein leise"> · {x.fundstueck.seltenheitName}</span>{/if}
-                </span>
-                <span class="truhe-knoepfe">
-                  <button class="knopf leise klein" type="button" onclick={() => aufstellen(x)}>Aufstellen</button>
-                  <Aktionsknopf art="leise klein" grund={ehrenGrund(x)} onclick={() => aufDenEhrenplatz(x)}>Ehrenplatz</Aktionsknopf>
-                </span>
+              <li class="truhe-eintrag" data-stueck={x.schluessel}>
+                <div class="truhe-zeile">
+                  <StueckBild stueck={x} massstab={0.4} />
+                  <span class="truhe-name">
+                    {stueckText(x)}
+                    {#if x.nurOben}<span class="klein leise"> · groß<Info von="grosseTrophaee" /></span>{/if}
+                    {#if x.art === 'fundstueck'}<span class="klein leise"> · {x.fundstueck.seltenheitName}</span>{/if}
+                  </span>
+                  <span class="truhe-knoepfe">
+                    <button class="knopf leise klein" type="button" onclick={() => aufstellen(x)}>Aufstellen</button>
+                    <button class="knopf leise klein" type="button" aria-expanded={wahl === x.schluessel} onclick={() => (wahl = wahl === x.schluessel ? null : x.schluessel)}>Ehrenplatz</button>
+                  </span>
+                </div>
+                {#if wahl === x.schluessel}
+                  <div class="truhe-plaetze" role="group" aria-label="Ehrenplatz wählen">
+                    {#each zimmer.ehrenplaetze as e, i (i)}
+                      <span data-wahl={i}>
+                        <Aktionsknopf art="leise klein" grund={platzGrund(x, i)} onclick={() => aufDenEhrenplatz(x, i)}>
+                          {e ? `Statt ${e.name}` : `Ehrenplatz ${i + 1}`}
+                        </Aktionsknopf>
+                      </span>
+                    {/each}
+                  </div>
+                {/if}
               </li>
             {/each}
           </ul>
@@ -129,15 +153,24 @@
     align-items: center;
     gap: var(--a3);
   }
+  .truhe-nummer {
+    min-width: 1.4em;
+    font-weight: bold;
+    text-align: center;
+  }
   .truhe-name {
     flex: 1;
     line-height: 1.2;
   }
-  .truhe-knoepfe {
+  .truhe-knoepfe,
+  .truhe-plaetze {
     display: flex;
     flex-wrap: wrap;
     gap: var(--a2);
     justify-content: flex-end;
+  }
+  .truhe-plaetze {
+    margin: var(--a1) 0 var(--a2);
   }
   .truhe-rueckfrage {
     margin-top: var(--a2);

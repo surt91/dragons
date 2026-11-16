@@ -10,6 +10,10 @@ export interface Einstellungen {
   grosseSchrift: boolean;
   /** Dekorative Bewegungen reduzieren (zusätzlich zur Systemvorgabe). */
   wenigBewegung: boolean;
+  /** Kampf: die Ansage des Gegners auch als Text zeigen (die Beobachtung, nicht die Deutung). */
+  kampfZeichenAnsagen: boolean;
+  /** Kampf: Spickzettel aufgeklappt (beim ersten Kampf offen; der Spieler klappt ihn zu, wenn er die Zeichen kennt). */
+  kampfSpickzettel: boolean;
 }
 
 const SCHLUESSEL = 'drachengestuet.einstellungen.v1';
@@ -18,6 +22,8 @@ const STANDARD: Einstellungen = {
   ton: true,
   grosseSchrift: false,
   wenigBewegung: false,
+  kampfZeichenAnsagen: false,
+  kampfSpickzettel: true,
 };
 
 function laden(): Einstellungen {
@@ -29,6 +35,8 @@ function laden(): Einstellungen {
       ton: gelesen.ton !== false,
       grosseSchrift: gelesen.grosseSchrift === true,
       wenigBewegung: gelesen.wenigBewegung === true,
+      kampfZeichenAnsagen: gelesen.kampfZeichenAnsagen === true,
+      kampfSpickzettel: gelesen.kampfSpickzettel !== false,
     };
   } catch {
     return { ...STANDARD };

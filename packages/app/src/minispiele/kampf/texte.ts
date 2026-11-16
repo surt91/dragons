@@ -1,0 +1,124 @@
+/**
+ * Texte des Kampfs (rein): die Ansage als Beobachtung (nie als Deutung), was in einem Gang geschah und warum, die
+ * aufgedeckte Finte. Die Sätze der Paarungen kommen aus dem Kern (`AUFLOESUNG`, über `Gang.satz`), die Namen der Zeichen
+ * aus `ZEICHEN` und `FEINE_ZEICHEN`; hier steht nur, wie sie zu Sätzen werden.
+ */
+import {
+  AUFLOESUNG, type Ansage, FEINE_ZEICHEN, type FeinesZeichen, type Gang, KAMPF, KOMMANDO, KOMMANDOS, type Kommando, ZEICHEN, type Zeichen, kampf,
+} from '@drachen/kern';
+
+/** Die drei Bänder an der Figur. */
+export type Band = 'hals' | 'flanke' | 'schweif';
+
+/** In dieser Reihenfolge fallen die Bänder (das Halsband zuletzt). Reine Darstellung: Der Kern zählt nur Bänder. */
+export const BAND_REIHENFOLGE: readonly Band[] = ['schweif', 'flanke', 'hals'];
+
+export const BAND_NAME = { hals: 'Halsband', flanke: 'Flankenband', schweif: 'Schweifband' } as const satisfies Readonly<Record<Band, string>>;
+
+/** Welche Bänder noch hängen, wenn so viele übrig sind. */
+export function haengendeBaender(anzahl: number): readonly Band[] {
+  return BAND_REIHENFOLGE.slice(Math.max(0, BAND_REIHENFOLGE.length - anzahl));
+}
+
+/** Das Band, das fällt, wenn jemand von `vorher` Bändern eines verliert. */
+export function fallendesBand(vorher: number): Band {
+  return BAND_REIHENFOLGE[Math.max(0, Math.min(BAND_REIHENFOLGE.length - 1, BAND_REIHENFOLGE.length - vorher))]!;
+}
+
+/** Wer verraten hat: der Körperteil des feinen Zeichens als Satzanfang („Die Nüstern“). */
+const VERRAETER = {
+  krallen: 'Die Krallen', nuestern: 'Die Nüstern', schweifspitze: 'Die Schweifspitze', schuppen: 'Die Schuppen',
+} as const satisfies Readonly<Record<FeinesZeichen, string>>;
+const VERRAETER_VERB = { krallen: 'haben', nuestern: 'haben', schweifspitze: 'hat', schuppen: 'haben' } as const satisfies Readonly<Record<FeinesZeichen, string>>;
+
+/** Das grobe Zeichen als Satzanfang („Das Ducken war nur Schein“). */
+const ZEICHEN_NOMEN = {
+  ducken: 'Das Ducken', luftholen: 'Das Luftholen', schweifHeben: 'Der gehobene Schweif', zurueckweichen: 'Das Zurückweichen',
+} as const satisfies Readonly<Record<Zeichen, string>>;
+
+/** Was ein Kommando tut, als Verb („wollte vorstoßen“). */
+const TUN = {
+  vorstoss: 'vorstoßen', abwehr: 'sich decken', ausweichen: 'ausweichen', odem: 'Odem speien',
+} as const satisfies Readonly<Record<Kommando, string>>;
+
+const gross = (s: string): string => s.charAt(0).toUpperCase() + s.slice(1);
+
+/**
+ * Die Ansage in Worten, wie man sie sieht – die Beobachtung, nicht die Deutung: „Brocken duckt sich. Die Nüstern
+ * glühen.“ Für Bildschirmleser und die Einstellung „Zeichen ansagen“.
+ */
+export function ansageText(name: string, a: Ansage): string {
+  const fein = a.fein ? ` ${gross(FEINE_ZEICHEN[a.fein].name)}.` : '';
+  return `${name} ${ZEICHEN[a.grob].name}.${fein}`;
+}
+
+/** Ausgang eines Gangs als Überschrift (wer den Punkt bekommt, welches Band fällt). */
+export function ausgangText(g: Gang, gegner: string, vorher: { eigen: number; gegner: number }): string {
+  switch (g.ausgang) {
+    case 'gewonnen': return `Punkt für dich: ${gegner} verliert das ${BAND_NAME[fallendesBand(vorher.gegner)]}.`;
+    case 'verloren': return `Punkt für ${gegner}: Dein Drache verliert das ${BAND_NAME[fallendesBand(vorher.eigen)]}.`;
+    case 'standgehalten': return 'Kein Punkt: Beide halten stand.';
+    case 'abgewartet': return 'Kein Punkt: Beide warten ab.';
+    default: return g.ausgang satisfies never;
+  }
+}
+
+const DEUTLICH = ['', 'knapp', 'klar', 'überlegen'] as const;
+const zahl = (x: number): string => String(Math.round(x));
+
+/**
+ * Die Werte hinter dem Gang, verständlich: wer im Vorteil war, wessen Wert größer war, ob Kraft fehlte.
+ * „Du warst im Vorteil. Wert 64 gegen 52: klar gewonnen.“
+ */
+export function werteText(g: Gang, gegner: string): string {
+  const teile: string[] = [];
+  switch (g.vorteil) {
+    case 'ich': teile.push('Du warst im Vorteil.'); break;
+    case 'er': teile.push(`${gegner} war im Vorteil.`); break;
+    case 'keiner': teile.push('Keiner war im Vorteil.'); break;
+    case null: break;
+    default: g.vorteil satisfies never;
+  }
+  if (g.matt.eigen) teile.push('Deinem Drachen fehlte die Kraft.');
+  if (g.matt.gegner) teile.push(`${gegner} fehlte die Kraft.`);
+  if (g.ausgang !== 'abgewartet') {
+    const wie = g.deutlichkeit === 0 ? 'zu knapp für einen Punkt' : `${DEUTLICH[g.deutlichkeit]} ${g.ausgang === 'gewonnen' ? 'gewonnen' : 'verloren'}`;
+    teile.push(`Wert ${zahl(g.wert.eigen)} gegen ${zahl(g.wert.gegner)}: ${wie}.`);
+  }
+  return teile.join(' ');
+}
+
+/**
+ * Nach dem Gang aufgedeckt: War die Ansage eine Finte, was er wirklich wollte und ob ihn ein feines Zeichen verraten hat.
+ * War sie ehrlich, aber ein feines Zeichen passte nicht (Unruhe), auch das. Sonst `null`.
+ */
+export function finteText(g: Gang, gegner: string): string | null {
+  const fein = g.ansage.fein;
+  if (g.finte) {
+    const kopf = `Es war eine Finte: ${ZEICHEN_NOMEN[g.ansage.grob]} war nur Schein, ${gegner} wollte ${TUN[g.gegnerKommando]}.`;
+    if (fein === KOMMANDO[g.gegnerKommando].fein) return `${kopf} ${VERRAETER[fein]} ${VERRAETER_VERB[fein]} ihn verraten.`;
+    if (fein) return `${kopf} Auch das feine Zeichen war vorgetäuscht.`;
+    return `${kopf} Kein feines Zeichen hat ihn verraten.`;
+  }
+  if (fein && fein !== KOMMANDO[g.gegnerKommando].fein && !g.ansage.sicher) {
+    return `Keine Finte: ${gross(FEINE_ZEICHEN[fein].name)} nur aus Unruhe.`;
+  }
+  return null;
+}
+
+/** Was „schlägt“ eine Zeile der Tafel (`AUFLOESUNG`): gegen welches Kommando dieses im Vorteil bzw. Nachteil ist. */
+export function tafelZeile(k: Kommando): { readonly schlaegt: readonly Kommando[]; readonly unterliegt: readonly Kommando[] } {
+  const p = (gegen: Kommando) => AUFLOESUNG[k][gegen];
+  return {
+    schlaegt: KOMMANDOS.filter((x) => { const q = p(x); return q.art === 'vergleich' && q.vorteil === 'ich'; }),
+    unterliegt: KOMMANDOS.filter((x) => { const q = p(x); return q.art === 'vergleich' && q.vorteil === 'er'; }),
+  };
+}
+
+/** Das Kommando, das ein grobes Zeichen ankündigt (für den Spickzettel; aus dem Kern). */
+export const kommandoDesZeichens = kampf.kommandoVon;
+
+/** „wirkt nur halb“: Anteil der Wucht, wenn die Kraft fehlt (`KAMPF.matt`). */
+export function mattText(): string {
+  return KAMPF.matt === 0.5 ? 'wirkt nur halb' : `wirkt nur zu ${Math.round(KAMPF.matt * 100)} %`;
+}

@@ -58,7 +58,6 @@ const MINISPIELE: { readonly [S in SpielId]: (e: EinsatzVon<S>) => Promise<Gebun
   schau: (e) => import('./Ringvorfuehrung.svelte').then(({ default: Spiel }) => (g) => zeige(Spiel, { ...g, ...ohneSpiel(e) })),
   rennen: (e) => import('./Rennen.svelte').then(({ default: Spiel }) => (g) => zeige(Spiel, { ...g, ...ohneSpiel(e) })),
   zielschiessen: (e) => import('./Zielschiessen.svelte').then(({ default: Spiel }) => (g) => zeige(Spiel, { ...g, ...ohneSpiel(e) })),
-  // Platzhalter (Kampf im Kern, App folgt): trägt den Kampf mit dem Assistenzmodus aus.
   kampf: (e) => import('./Kampf.svelte').then(({ default: Spiel }) => (g) => zeige(Spiel, { ...g, ...ohneSpiel(e) })),
   kartelesen: (e) => import('./KarteLesen.svelte').then(({ default: Spiel }) => (g) => zeige(Spiel, { ...g, ...ohneSpiel(e) })),
 };

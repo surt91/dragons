@@ -1,0 +1,126 @@
+/** Kampf in der App: Ablauf der Phasen und Texte – die App rechnet nichts nach, sie zeigt, was der Kern liefert. */
+import { describe, expect, it } from 'vitest';
+import {
+  KAMPF, KOMMANDO, KOMMANDOS, type Kampfaufgabe, NPC_ARTWERTE, RINGREGEL_REIHENFOLGE, SPIEL_ARTEN, kampfVerlauf, probeKampfaufgabe,
+} from '@drachen/kern';
+import {
+  KAMPF_TEMPO, beginne, berichtGang, gangNummer, kannSchauen, sichtbareAnsage, sichtbareSeiten, schaue, testZuege, ueberspringe, waehle, weiter,
+} from '../src/minispiele/kampf/ablauf.ts';
+import { BAND_REIHENFOLGE, ansageText, ausgangText, fallendesBand, finteText, haengendeBaender, tafelZeile, werteText } from '../src/minispiele/kampf/texte.ts';
+
+function aufgabe(seed: number, auge = false, finte?: number): Kampfaufgabe {
+  return probeKampfaufgabe({
+    seed, ringregel: RINGREGEL_REIHENFOLGE[seed % 3]!, eigen: NPC_ARTWERTE.glutdrache, gegnerart: SPIEL_ARTEN[seed % 3]!, finte,
+    handhabung: { vorstossKosten: 0, odemKosten: 0, ausweichenKosten: 0, ruhigesAuge: auge ? 1 : 0 },
+  });
+}
+
+describe('Ablauf des Kampfs', () => {
+  it('Ansage → Wahl wartet ohne Ende; erst ein Kommando führt weiter, bis zum Ende mit dem Stand des Kerns', () => {
+    const a = aufgabe(4);
+    let ab = beginne(a, 0);
+    expect(ab.phase).toBe('ansage');
+    ab = weiter(ab, KAMPF_TEMPO.ansage + 0.01);
+    expect(ab.phase).toBe('wahl');
+    // keine Zeitgrenze: auch nach einer Stunde wird nicht gewählt
+    expect(weiter(ab, 3600).phase).toBe('wahl');
+    let t = 10;
+    for (let i = 0; i < KAMPF.gaenge && ab.phase !== 'ende'; i++) {
+      expect(gangNummer(ab)).toBe(i + 1);
+      const vorher = sichtbareSeiten(ab);
+      ab = waehle(a, ab, KOMMANDOS[i % 4]!, t);
+      expect(ab.phase).toBe('ausfuehrung');
+      // während der Ausführung sieht man noch den Stand vor dem Gang
+      expect(sichtbareSeiten(ab)).toEqual(vorher);
+      ab = ueberspringe(ab, (t += 1));
+      expect(['wahl', 'ende']).toContain(ab.phase);
+      expect(berichtGang(ab)?.nr).toBe(i);
+    }
+    expect(ab.phase).toBe('ende');
+    expect(ab.zustand).toEqual(kampfVerlauf(a, ab.zuege));
+    expect(ab.zustand.ergebnis).not.toBeNull();
+  });
+
+  it('wer früh sieht, darf schon während der Ansage wählen; nach dem Ende nimmt der Ablauf nichts mehr an', () => {
+    const a = aufgabe(2);
+    const ab = beginne(a, 0);
+    expect(waehle(a, ab, 'abwehr', 0.2).phase).toBe('ausfuehrung');
+    let x = ab;
+    while (x.phase !== 'ende') x = ueberspringe(waehle(a, ueberspringe(x, 0), 'vorstoss', 0), 0);
+    expect(waehle(a, x, 'odem', 1)).toBe(x);
+  });
+
+  it('das Ruhige Auge zeigt einmal die sichere Ansage und gilt für den Zug dieses Gangs', () => {
+    const a = aufgabe(9, true, 0.45);
+    let ab = weiter(beginne(a, 0), 5);
+    expect(kannSchauen(ab)).toBe(true);
+    ab = schaue(a, ab, 5);
+    expect(ab.phase).toBe('ansage');
+    expect(sichtbareAnsage(ab)?.sicher).toBe(true);
+    expect(kannSchauen(ab)).toBe(false);
+    ab = waehle(a, ab, 'abwehr', 6);
+    expect(ab.zuege[0]).toEqual({ kommando: 'abwehr', auge: true });
+    ab = ueberspringe(ab, 7);
+    expect(kannSchauen(ab)).toBe(false);
+    // ohne die Technik gibt es kein Auge
+    expect(kannSchauen(weiter(beginne(aufgabe(9), 0), 5))).toBe(false);
+  });
+
+  it('der Testmodus spielt mit dem Piloten des Kerns einen gültigen Kampf zu Ende', () => {
+    for (const seed of [1, 2, 3, 4, 5, 6]) {
+      const a = aufgabe(seed, true);
+      for (const staerke of ['gut', 'mittel', 'schwach'] as const) {
+        const z = testZuege(a, staerke, seed);
+        expect(kampfVerlauf(a, z).vorbei).toBe(true);
+        expect(z.filter((x) => x.auge).length).toBeLessThanOrEqual(1);
+      }
+    }
+  });
+});
+
+describe('Texte des Kampfs', () => {
+  it('die Ansage beschreibt, was man sieht, und nennt nie das Kommando', () => {
+    const t = ansageText('Brocken', { grob: 'ducken', fein: 'nuestern', sicher: false });
+    expect(t).toBe('Brocken duckt sich. Die Nüstern glühen.');
+    for (const k of KOMMANDOS) expect(t).not.toContain(KOMMANDO[k].name);
+  });
+
+  it('Bänder fallen in fester Reihenfolge, das Halsband zuletzt', () => {
+    expect(BAND_REIHENFOLGE.at(-1)).toBe('hals');
+    expect(haengendeBaender(3)).toEqual(BAND_REIHENFOLGE);
+    expect(haengendeBaender(1)).toEqual(['hals']);
+    expect(fallendesBand(3)).toBe('schweif');
+    expect(fallendesBand(1)).toBe('hals');
+  });
+
+  it('jeder Gang hat einen Satz, die Werte in Worten und – bei einer Finte – ihre Aufdeckung', () => {
+    let finten = 0;
+    for (let seed = 1; seed <= 30; seed++) {
+      const a = aufgabe(seed, false, 0.45);
+      const zuege = KOMMANDOS.concat(KOMMANDOS).slice(0, KAMPF.gaenge).map((kommando) => ({ kommando }));
+      let z = kampfVerlauf(a, []);
+      for (const zug of zuege) {
+        if (z.vorbei) break;
+        const vorher = { eigen: z.eigen.baender, gegner: z.gegner.baender };
+        z = kampfVerlauf(a, [...z.gaenge.map((g) => ({ kommando: g.kommando })), zug]);
+        const g = z.gaenge.at(-1)!;
+        expect(ausgangText(g, 'Brocken', vorher).length).toBeGreaterThan(10);
+        expect(g.satz.length).toBeGreaterThan(10);
+        if (g.ausgang !== 'abgewartet') expect(werteText(g, 'Brocken')).toMatch(/Wert \d+ gegen \d+/);
+        const f = finteText(g, 'Brocken');
+        if (g.finte) {
+          finten++;
+          expect(f).toMatch(/^Es war eine Finte/);
+        }
+      }
+    }
+    expect(finten).toBeGreaterThan(5);
+  });
+
+  it('die Tafel des Spickzettels: jedes Kommando schlägt genau eines und unterliegt genau einem', () => {
+    for (const k of KOMMANDOS) {
+      expect(tafelZeile(k).schlaegt).toHaveLength(1);
+      expect(tafelZeile(k).unterliegt).toHaveLength(1);
+    }
+  });
+});

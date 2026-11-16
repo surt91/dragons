@@ -25,7 +25,7 @@ Genau eine Liste: `SPIEL_ARTEN` (`daten/arten.ts`, Typ `SpielArt`), dazu `SPIEL_
 
 | Funktion | Zweck |
 |---|---|
-| `neuesSpiel(seed, { gestuetName? })` | Start-Gestüt nach `START` (`daten/wirtschaft.ts`): das Gründerpaar (`GRUENDERPAAR`, siehe „Gründerpaar“), ihr erstes Ei im Nest (schlüpft sicher), Startgeld, alle Gebäude in ihrer Startstufe (`GEBAEUDE[g].start`: Stufe 1, die Anlagen des Trainingsplatzes 0), Stallbursche, Willkommensbrief, Händlerangebot. Die Mutter hat Legepause. **Vorschlag für den ersten Plan der Zuwendung:** beide Gründer spielen und pflegen. Das Spiel steht am **Halt „Jahreszeit“** (`haltInfo`): Die App zeigt zuerst den Plan des Frühlings. |
+| `neuesSpiel(seed, { gestuetName?, schwierigkeit? })` | Start-Gestüt nach `START` (`daten/wirtschaft.ts`), Startgold nach dem Grad (`startgeld`, siehe „Stellwerte“): das Gründerpaar (`GRUENDERPAAR`, siehe „Gründerpaar“), ihr erstes Ei im Nest (schlüpft sicher), Startgeld, alle Gebäude in ihrer Startstufe (`GEBAEUDE[g].start`: Stufe 1, die Anlagen des Trainingsplatzes 0), Stallbursche, Willkommensbrief, Händlerangebot. Die Mutter hat Legepause. **Vorschlag für den ersten Plan der Zuwendung:** beide Gründer spielen und pflegen. Das Spiel steht am **Halt „Jahreszeit“** (`haltInfo`): Die App zeigt zuerst den Plan des Frühlings. |
 | `weiter(stand, { maxWochen? }) → WeiterErgebnis` | **„Weiter“** (ADR 0013): schließt Wochen nacheinander ab, bis ein Halt erreicht ist (siehe „Zeit im Fluss“). |
 | `naechsteWoche(stand) → WeiterErgebnis` | **„Nur eine Woche weiter“** (Einzelschritt); hält ebenso, wenn ein neuer Anlass entsteht. |
 | `beendeWoche(stand) → { stand, bericht }` | Der **Rechenschritt** einer Woche (für Tests und Werkzeuge; die App nimmt `weiter`/`naechsteWoche`). Reihenfolge: offene Starts (Personal) → in der letzten Woche des Jahres **Ehrung der Jahreswertung** → **Schwerpunkte der Zuwendung** (Stimmungspunkte besonderer Tage dieser Woche zählen mit) → Fütterung/Wachstum/Training → Bindung, Stimmung, Phasenwechsel (**Kinderstube**: Einzug, Erwachsenwerden, Bedenkzeit), Eigenheiten (beim Halbstarken), Entdeckungen → Kosten → neue Woche: Schlupf zu Hause → **Halter** → Abschied am Lebensende (eigene und bei Haltern; Schwerpunkte werden frei) → Jahreswechsel (Verbands- und Zuchtbuchgebühr) → **Briefe der Halter** → Markt → Abrechnung (Gönner) → Zuchtnotizbuch → **Bindungsmomente** (Briefe) → Einladung zum Festtag → neue Jahreszeit: neue besondere Tage, vergangene Schauvorbereitungen entfallen → Archiv (alte Ranglisten, alte Einladungen) → **Zeitraum** fortschreiben (`stand.zeit.zeitraum`). Wirft `ausflugLaeuft`, solange ein Ausflug auf die Wahl wartet. `bericht.ereignisse`, `bericht.finanzen` (`Finanzen`). |
@@ -40,7 +40,22 @@ Ereignisarten (`EreignisArt`): `besondererTag` (nur im Zeitraum), `schlupf`, `ta
 - **Migrationen** (`speichern.ts`, `MIGRATIONEN[v]` bringt Version `v` auf `v + 1`) arbeiten auf rohem JSON mit eigenen, eingefrorenen Konstanten und rufen keinen heutigen Fachcode auf. Was ein Schritt tut, steht an der Funktion. Stände unter `AELTESTE_LADBARE_VERSION` werden mit `Spielfehler.code === 'veralteterSpielstand'` abgelehnt – die App bietet dann ein neues Spiel an.
 - **Aufzählungen wachsen ohne Migration:** Felder je Disziplin (`Drache.erfahrung`) füllt das Laden nach der Migration auf (`ergaenzeAufzaehlungen`, fehlende Disziplin = 0). Eine neue Disziplin braucht deshalb keinen Versionssprung; ein Test entfernt im eingefrorenen Stand eine Disziplin und prüft das Auffüllen.
 - **Eingefrorene Stände:** Zu jeder ladbaren Version liegt eine echte Datei unter `test/spiel/staende/` (Herkunft in der README dort). Sie wird geladen und weitergespielt; ein Test verlangt eine Datei für jede Version bis `SPIELSTAND_VERSION`.
-- Optionale Felder, die ohne Daten auskommen (z. B. `wettbewerb.ausgestellt`, `Brief.ton`, `Drache.ausRitual`, `trophaeenzimmer`), brauchen keine neue Version.
+- Optionale Felder, die ohne Daten auskommen (z. B. `wettbewerb.ausgestellt`, `Brief.ton`, `Drache.ausRitual`, `trophaeenzimmer`, `schwierigkeit`), brauchen keine neue Version.
+
+### Stellwerte: was ein Schwierigkeitsgrad verstellt (Code-Review F13)
+
+Ein Grad ändert den Rahmen, nicht die Regeln ([Spielstart](../../../../design/systeme/spielstart.md#schwierigkeitsgrade)). Die Grundwerte bleiben in ihren Tabellen (`START`, `GERAETE`, `NPC_FELD` …). Ein Grad setzt je Stellgröße nur einen Faktor darauf: `SCHWIERIGKEITEN` in `daten/schwierigkeit.ts`, vollständig über `STELLGROESSEN`. Heute gibt es nur „Ausgewogen“, alle Faktoren sind 1. Der Grad steht im optionalen Feld `stand.schwierigkeit`; fehlt es, gilt „Ausgewogen“. Ein unbekannter Grad lädt nicht.
+
+Wer einen dieser Werte braucht, liest ihn über `stellwerte(stand)` und die Abfragen in `stellwerte.ts`, nie direkt aus der Tabelle:
+
+| Stellgröße | Abfrage | Lesestellen |
+|---|---|---|
+| `startgeld` | `startgeld(w)` | `neuesSpiel` (einmalig) |
+| `preise` | `preisNachGrad(w, grundpreis)`, `futterpreis(w, …)`, `geraetPreis(stand, g)` | Händlerangebot (`markt.ts`, Preis steht danach im Angebot), Ausrüstung, Geräte, `ausbauPreis`/`gebaeudeInfo`, Personal (`personalKandidaten`, Handgeld; das Gehalt steht beim Einstellen im Stand), Futter (`versorgung`) |
+| `gegnerNiveau` | `gegnerStaerke(w, liga, disziplin)` | `gegnerfeld` (Mittel, Streuung und Grenzen des Niveaus) |
+| `gegnerFuehrung` | `gegnerFuehrungHoechstens(w)` | `gegnerfeld` in Rennen und Zielschießen |
+
+So verstellt ein Grad einen Wert: Den neuen Grad als Wert von `Schwierigkeit` (`typen.ts`) und als Zeile in `SCHWIERIGKEITEN` eintragen, z. B. `gemuetlich: { startgeld: 1.5, preise: 0.85, gegnerNiveau: 0.9, gegnerFuehrung: 1 }`. Beim Start `neuesSpiel(seed, { schwierigkeit: 'gemuetlich' })`. Eine neue Stellgröße kommt in `STELLGROESSEN`; dann verlangt der Compiler ihren Faktor in jedem Grad und ihre Prüfung im Test `stellwerte.test.ts`, der mit künstlichen Graden zeigt, dass jede Stellgröße an ihren Lesestellen wirkt. Die Zufallszüge hängen nicht am Grad.
 
 ## Zeit im Fluss: „Weiter“ bis zum nächsten Halt (ADR 0013)
 

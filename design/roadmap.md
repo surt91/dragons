@@ -120,7 +120,7 @@ Der verbindliche Mindestumfang eines vollständigen Spiels. Alles andere kommt e
 - vollständiges Labor (Geräte und Wissenschaftler), Schlag und Rasse als weitere Stufen der Anerkennung mit eigenen Schauklassen, Mutationen, Codex
   - Vor Schlag und Rasse ([Code-Review](reviews/2026-11-14-code-review.md#was-vor-einem-bestimmten-feature-getan-werden-sollte), F7): entscheiden, wie der Festkalender Klassen anbietet, die vom Spieler abhängen
 - Spielstart mit Gründungsurkunde, Schwierigkeitsgraden, Startdrachen-Wahl und Gründerwerkstatt mit Punktesystem ([Spielstart](systeme/spielstart.md))
-  - Vor den Schwierigkeitsgraden ([Code-Review](reviews/2026-11-14-code-review.md#was-vor-einem-bestimmten-feature-getan-werden-sollte), F13): wenige Stellschrauben über einen Zugriff lesen, der den Stand kennt
+  - Vor den Schwierigkeitsgraden ([Code-Review](reviews/2026-11-14-code-review.md#was-vor-einem-bestimmten-feature-getan-werden-sollte), F13): wenige Stellschrauben über einen Zugriff lesen, der den Stand kennt. Umgesetzt 2026-11-16: Startgold, Preise, Gegnerniveau und Führungsdeckel der Gegner laufen über `stellwerte(stand)` (Kern-README, „Stellwerte“); offen sind die Grade selbst, ihre Auswahl und ihre Zahlen
 - optionaler Künstler mit eigenem ComfyUI-Server, Grundumfang: Porträts, veredelte Ansichten, Umdekorieren ([Künstler](systeme/kuenstler.md))
 
 ## Phase 6 – Feinschliff und Veröffentlichung

@@ -76,16 +76,16 @@ const UNIFORMS = [
 ] as const;
 type UniformName = (typeof UNIFORMS)[number];
 
-function bildLaden(url: string, leise: boolean): Promise<HTMLImageElement> {
-  return new Promise((ok, fehler) => {
-    const b = new Image();
-    b.crossOrigin = 'anonymous';
-    b.decoding = 'async';
-    if (leise) b.fetchPriority = 'low';
-    b.onload = () => ok(b);
-    b.onerror = () => fehler(new Error(`Teil konnte nicht geladen werden: ${url}`));
-    b.src = url;
-  });
+/**
+ * Lädt ein Teil und dekodiert es außerhalb des Hauptthreads (`createImageBitmap` aus den Bytes). Ein `Image` in
+ * `texImage2D` dekodierte dort synchron – beim Start der größte Posten des Hauptthreads. Die Pixel bleiben unverändert:
+ * ohne Vormultiplizieren (der Grauwert unter durchsichtigen Pixeln bleibt) und ohne Farbraumwandlung, wie bisher über
+ * `UNPACK_PREMULTIPLY_ALPHA_WEBGL` und `UNPACK_COLORSPACE_CONVERSION_WEBGL`.
+ */
+async function bildLaden(url: string, leise: boolean): Promise<ImageBitmap> {
+  const antwort = await fetch(url, { priority: leise ? 'low' : 'auto' }).catch(() => null);
+  if (!antwort?.ok) throw new Error(`Teil konnte nicht geladen werden: ${url}`);
+  return createImageBitmap(await antwort.blob(), { premultiplyAlpha: 'none', colorSpaceConversion: 'none' });
 }
 
 /** Optionen des Zeichenplans aus den Bild- bzw. Renderoptionen. */
@@ -282,12 +282,16 @@ export class DrachenRenderer {
     return Promise.all(offen).then(() => undefined);
   }
 
-  private hochladen(url: string, bild: HTMLImageElement): void {
-    if (this.frei) return;
+  private hochladen(url: string, bild: ImageBitmap): void {
+    if (this.frei) {
+      bild.close();
+      return;
+    }
     const gl = this.gl, res = this.res, wdh = this.wiederholung.get(url) ?? 'keine';
     // Ohne Kontext keine Textur: Wer damit zeichnen will, ist unterbrochen und lädt nach der Rückkehr neu
     if (!res || gl.isContextLost()) {
       this.verworfen.add(url);
+      bild.close();
       return;
     }
     const tex = neueTextur(gl, wdh === 'keine' ? gl.CLAMP_TO_EDGE : gl.REPEAT, wdh === 'uv' ? gl.REPEAT : gl.CLAMP_TO_EDGE);
@@ -297,6 +301,8 @@ export class DrachenRenderer {
     if (aniso) gl.texParameterf(gl.TEXTURE_2D, aniso.TEXTURE_MAX_ANISOTROPY_EXT, res.anisoStufe);
     this.texturen.set(url, { tex, breite: bild.width, hoehe: bild.height });
     this.verworfen.delete(url);
+    // Die Pixel liegen jetzt in der Textur; das dekodierte Bild wird nicht mehr gebraucht
+    bild.close();
   }
 
   private musterTextur(plan: Zeichenplan): WebGLTexture {

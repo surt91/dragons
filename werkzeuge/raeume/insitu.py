@@ -575,6 +575,8 @@ _HOF = ("a hand-coloured map-like view of a green meadow seen from high above at
         "fir forests and single trees")
 _TRAININGSPLATZ = ("a wide summer meadow of a training ground with a low wooden fence, trees and a small shed at the "
                    "back and a sandy path in front")
+_TROPHAEENZIMMER = ("a festive trophy room: a wine-red damask wall above walnut panelling and a large glass display case "
+                    "in a gilded oak frame, lined with deep blue velvet")
 _TOR = ("The gable end facing us is almost entirely one huge open double barn gate for dragons: the opening starts on "
         "the ground and reaches up into the gable to just below the roof ridge, much taller than the side walls, and "
         "it is nearly as wide as the whole gable end; the two gate leaves stand wide open, and inside it is dark. "
@@ -700,6 +702,27 @@ AUFTRAEGE: dict[str, dict] = {
                                  "a big sheet with the pencil drawing of a building plan, a pair of brass compasses, "
                                  "a set square and a long wooden ruler. It is as tall as a man's hip, as wide as the "
                                  "red frame." + KEIN_TEXT)},
+    # Abenteuerbuch links auf dem Schreibtisch unter der Wandkarte (2026-11-16; Anker abenteuerbuch in Stufe 1: Kern-x
+    # 432, y 530, ≈ 86 × 40; Bild = Kern + 344), anders als das rote Zuchtbuch
+    "kontor-abenteuerbuch": {"hg": "kontor/kontor-1", "rahmen": (733, 490, 819, 530), "zoom": 3, "raum": _KONTOR,
+                             "was": "a closed adventure journal lying on the desk", "kurz": "book",
+                             "desc": ("a thick closed travel journal bound in worn, weathered brown leather, a round "
+                                      "brass compass rose set into its cover and a leather strap with a small buckle "
+                                      "around it, lying flat on the desk top, its cover facing up." + KEIN_TEXT)},
+    # Tür ins Trophäenzimmer an der freien rechten Seitenwand des Bauwinkels (2026-11-16; Kern-x 2190–2410, Bild = Kern
+    # + 344). Die Wand flieht steil nach hinten: Boden- und Täfelungslinie fallen nach rechts. Ein Bildteil für alle
+    # drei Stufen – der Bauwinkel ist in allen derselbe neue Teil (umzeichnen.py anbauen --von).
+    "kontor-tuer-trophaeenzimmer": {"hg": "kontor/kontor-2", "rahmen": (2534, 190, 2754, 850), "zoom": 1.25,
+                                    "raum": _KONTOR_BAUWINKEL + ". On the right a plain side wall runs steeply towards "
+                                    "the viewer",
+                                    "was": "a tall panelled door set into the right side wall", "kurz": "door and its frame",
+                                    "desc": ("a tall, closed, solid door of dark polished walnut with two raised panels, "
+                                             "a heavy moulded door frame and a brass door handle, set into the side "
+                                             "wall that runs steeply towards the viewer: the door is seen at the same "
+                                             "steep angle as that wall, its top and bottom edges slanting exactly like "
+                                             "the panelling and the floor line of the wall; its foot stands on the "
+                                             "floor. Above the door a small carved crest of gilded laurel leaves."
+                                             + KEIN_TEXT)},
     "kontor-bautisch-plan": {"basis": "kontor-bautisch", "was": "drafting table", "kurz": "drafting table",
                              "wie": "a rolled-up building plan tied with a red ribbon now lies across the front of "
                                     "the tilted board."},
@@ -715,6 +738,11 @@ AUFTRAEGE: dict[str, dict] = {
         ("meisterpokal", "a large challenge cup", "cup",
          "a large silver challenge cup with two big handles and a lid, on a round stepped black base with a band of "
          "small engraved plates, standing on the shelf."),
+        # Championtitel (2026-11-16): eigenes Stück, groß wie der Meisterpokal, in Gold (ohne Liga, wie der Kern ihn führt)
+        ("championpokal", "a grand golden champion's cup", "cup",
+         "a tall, grand gilded cup with two big curved handles and a lid crowned by a small golden dragon with spread "
+         "wings, a laurel wreath around its body, on a high round black base with a gilded band, standing on the "
+         "shelf."),
         ("ehrenteller", "a decorative honour plate", "plate and its stand",
          "a round silver honour plate with an embossed rim, standing upright on a small wooden stand on the shelf."),
         ("urkunde", "a framed certificate", "framed certificate",
@@ -897,6 +925,41 @@ AUFTRAEGE: dict[str, dict] = {
                                   "wie": "it is now winter: snow covers the ground inside and around the fence and "
                                          "lies on the rails, on the target and on the ring; the masts and pennants "
                                          "stay as they are."},
+    # ---- Trophäenzimmer (ADR 0023, 2026-11-16): besondere Fundstücke in der Vitrine der Stufe 3 (Raster x 1000–1480,
+    # y 380–700, Feld 80 px; Bühnen- = Bildpixel). Jedes Stück im untersten Feld ab Spalte 1, so groß wie seine Felder
+    # weniger 8 px Rand (App: stueckLage); geliefert als trophaeenzimmer/fundstueck-<id> mit Schatten-Ebene.
+    **{f"tz-fundstueck-{k}": {"hg": "trophaeenzimmer/trophaeenzimmer-3",
+                              "rahmen": (1088, 700 - 80 * h + 8, 1080 + 80 * b - 8, 692), "zoom": 2.5,
+                              "raum": _TROPHAEENZIMMER, "was": w, "kurz": ku, "desc": d + KEIN_TEXT,
+                              **({"schluessel": "magenta"} if k == "kompass" else {})}
+       for k, b, h, w, ku, d in (
+        ("holzdrache", 1, 1, "a small carved wooden dragon", "carved dragon",
+         "a small carved figure of a sitting dragon with folded wings and a curled tail, carved from oak and darkened "
+         "almost black-brown by smoke, the knife marks still visible, standing on the velvet floor of the case."),
+        ("kompass", 2, 1, "an old brass compass with an open lid", "compass and its lid",
+         "an old round brass ship's compass with its hinged lid standing open behind it, the brass tarnished with "
+         "patches of green verdigris, a fine engraved sailing ship on the inside of the lid and a thin needle on the "
+         "pale dial, lying on the velvet floor of the case."),
+        ("reiterhelm", 2, 2, "an old dragon rider's helmet", "helmet",
+         "an old, dented steel helmet of a dragon rider with a tall crest shaped like a folded dragon wing, a small "
+         "embossed dragon's head on the brow and worn leather cheek guards, standing on the velvet floor of the case."),
+        ("nebelkrone", 3, 2, "a delicate silver crown", "crown",
+         "a delicate, airy silver crown of fine filigree arches and tall points, set with pale, milky, mist-coloured "
+         "moonstones, standing on the velvet floor of the case."),
+        ("wilddrachenhorn", 2, 2, "the horn of an ancient wild dragon", "horn",
+         "the huge horn of an ancient wild dragon, long, ridged and spirally twisted, ivory-coloured with dark brown "
+         "streaks and a worn tip, lying on the velvet floor of the case with its tip curving upwards."),
+    )},
+    # Wandstück: Urkunde des ersten Meistertitels an der hellen Stelle mit Haken zwischen Pokalschrank und Vitrine
+    # (helle Stelle x 849–961, y 260–400; der Rahmen ist etwas größer, damit sie nicht hervorschaut)
+    "tz-wandstueck-meisterurkunde": {"hg": "trophaeenzimmer/trophaeenzimmer-1", "rahmen": (843, 254, 967, 406), "zoom": 3,
+                                     "raum": _TROPHAEENZIMMER, "was": "a framed master's certificate", "kurz":
+                                     "framed certificate and its cord",
+                                     "desc": ("a framed certificate hanging by a short cord from the brass hook on the "
+                                              "wall: an ornate gilded frame, inside it a sheet of cream parchment with "
+                                              "a decorative border, faint lines of handwriting and a large red wax "
+                                              "seal with a blue and gold ribbon at the bottom; it covers the lighter "
+                                              "patch of wallpaper completely." + KEIN_TEXT)},
     # Strohlager der Notunterbringung vorn im Gang (Anker not-1: x 760, y 884, b 300, h 80)
     "stall-strohlager": {"hg": "stall/stall-1", "rahmen": (610, 806, 910, 888), "zoom": 1.5, "raum": _STALL,
                          "was": "a straw bed on the floor",

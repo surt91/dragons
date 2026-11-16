@@ -1,0 +1,103 @@
+{
+  "art": "insitu",
+  "auftrag": "tz-fundstueck-nebelkrone",
+  "seed": 6,
+  "prompt": "Image 1 shows a festive trophy room: a wine-red damask wall above walnut panelling and a large glass display case in a gilded oak frame, lined with deep blue velvet with a red rectangular frame drawn on it. Draw a delicate silver crown exactly inside the red frame, filling it: a delicate, airy silver crown of fine filigree arches and tall points, set with pale, milky, mist-coloured moonstones, standing on the velvet floor of the case. It carries no letters, numbers, symbols or writing of any kind. Draw it from the same viewpoint as the room, in the same light, at the size of the frame and with the same line width as the room around it. It casts no shadow, and no shadow is painted anywhere. Then remove the red frame completely and keep everything else in image 1 exactly unchanged. Same hand-coloured pen drawing: warm brown ink line work with fine hatching, transparent watercolour washes and cream paper left open for the lights; no opaque paint, no smooth digital shading, no white borders or white outlines around anything.",
+  "referenzen": [
+    "app:trophaeenzimmer/trophaeenzimmer-3 (Ausschnitt ab 880,440, 2.5-fach, roter Zielrahmen (1088, 548, 1312, 692))"
+  ],
+  "hintergrund": "trophaeenzimmer/trophaeenzimmer-3",
+  "hintergrund_blob": "3e0b145040805cc654594da2662f0dc66a1f0376",
+  "rahmen": [
+    1088,
+    548,
+    1312,
+    692
+  ],
+  "fenster": [
+    880,
+    440,
+    2.5
+  ],
+  "stil": "papier-federaquarell",
+  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+  "werkzeug": "werkzeuge/raeume/insitu.py",
+  "dauer": 6.1,
+  "freistellen": {
+    "prompt": "Keep the crown exactly as it is, with all its parts and colours. Paint everything else in the picture – the background, the walls, the floor and everything around it – in one flat, uniform pure green colour (#00FF00) without any texture, lines or shading. Nothing else changes.",
+    "seed": 3,
+    "ausschnitt": [
+      256,
+      144,
+      1344,
+      756
+    ]
+  },
+  "registrierung": {
+    "massstab": 1.0,
+    "dx": 4,
+    "dy": 0,
+    "korrelation": 0.8621
+  },
+  "urteil": "ok",
+  "bbox_buehne": [
+    1121.2,
+    555.6,
+    1287.2,
+    689.6
+  ],
+  "zoom": 2.5,
+  "guete": 10.27,
+  "stem": "tz-fundstueck-nebelkrone:s6",
+  "messung": {
+    "rechteck": [
+      238,
+      142,
+      1568,
+      738
+    ],
+    "drift_ring": 10.03,
+    "drift_global": 16.95,
+    "registrierung": {
+      "massstab": 1.01,
+      "dx": 2,
+      "dy": -2,
+      "korrelation": 0.8497
+    },
+    "flaeche_geraet": 102937,
+    "soll_flaeche": 110880,
+    "flaeche_objekt": 90644,
+    "flaeche_umfeld": 135072,
+    "randberuehrung": 0.0,
+    "hintergrund_anteil": 0.019,
+    "unten": 622,
+    "oben": 290,
+    "mitte_x": 812,
+    "hoehe": 350,
+    "breite": 431,
+    "fuss_abstand": 1,
+    "mitte_abstand": 12,
+    "ok": true,
+    "schatten_bbox": [
+      610,
+      142,
+      1568,
+      727
+    ],
+    "glanz_bbox": [
+      587,
+      272,
+      1037,
+      641
+    ],
+    "freistellen": {
+      "iou_differenzmaske": 0.774,
+      "versatz": [
+        2,
+        -2
+      ]
+    },
+    "massstab_ist": 0.94
+  },
+  "geliefert": "2026-11-16 06:20"
+}

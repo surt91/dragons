@@ -1,0 +1,103 @@
+{
+  "art": "insitu",
+  "auftrag": "tz-wandstueck-meisterurkunde",
+  "seed": 4,
+  "prompt": "Image 1 shows a festive trophy room: a wine-red damask wall above walnut panelling and a large glass display case in a gilded oak frame, lined with deep blue velvet with a red rectangular frame drawn on it. Draw a framed master's certificate exactly inside the red frame, filling it: a framed certificate hanging by a short cord from the brass hook on the wall: an ornate gilded frame, inside it a sheet of cream parchment with a decorative border, faint lines of handwriting and a large red wax seal with a blue and gold ribbon at the bottom; it covers the lighter patch of wallpaper completely. It carries no letters, numbers, symbols or writing of any kind. Draw it from the same viewpoint as the room, in the same light, at the size of the frame and with the same line width as the room around it. It casts no shadow, and no shadow is painted anywhere. Then remove the red frame completely and keep everything else in image 1 exactly unchanged. Same hand-coloured pen drawing: warm brown ink line work with fine hatching, transparent watercolour washes and cream paper left open for the lights; no opaque paint, no smooth digital shading, no white borders or white outlines around anything.",
+  "referenzen": [
+    "app:trophaeenzimmer/trophaeenzimmer-1 (Ausschnitt ab 638,180, 3-fach, roter Zielrahmen (843, 254, 967, 406))"
+  ],
+  "hintergrund": "trophaeenzimmer/trophaeenzimmer-1",
+  "hintergrund_blob": "0e4f730c8b9a5e351e1bbde420b10032a928cf34",
+  "rahmen": [
+    843,
+    254,
+    967,
+    406
+  ],
+  "fenster": [
+    638,
+    180,
+    3.0
+  ],
+  "stil": "papier-federaquarell",
+  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+  "werkzeug": "werkzeuge/raeume/insitu.py",
+  "dauer": 6.2,
+  "freistellen": {
+    "prompt": "Keep the framed certificate and its cord exactly as it is, with all its parts and colours. Paint everything else in the picture – the background, the walls, the floor and everything around it – in one flat, uniform pure green colour (#00FF00) without any texture, lines or shading. Nothing else changes.",
+    "seed": 3,
+    "ausschnitt": [
+      112,
+      62,
+      1490,
+      838
+    ]
+  },
+  "registrierung": {
+    "massstab": 1.01,
+    "dx": 10,
+    "dy": -2,
+    "korrelation": 0.8543
+  },
+  "urteil": "ok",
+  "bbox_buehne": [
+    856.7,
+    237.0,
+    977.0,
+    406.7
+  ],
+  "zoom": 3.0,
+  "guete": 5.19,
+  "stem": "tz-wandstueck-meisterurkunde:s4",
+  "messung": {
+    "rechteck": [
+      418,
+      65,
+      1325,
+      815
+    ],
+    "drift_ring": 4.75,
+    "drift_global": 14.05,
+    "registrierung": {
+      "massstab": 1.0,
+      "dx": 0,
+      "dy": 0,
+      "korrelation": 0.8574
+    },
+    "flaeche_geraet": 158003,
+    "soll_flaeche": 93297,
+    "flaeche_objekt": 162548,
+    "flaeche_umfeld": 170311,
+    "randberuehrung": 0.0,
+    "hintergrund_anteil": 0.002,
+    "unten": 678,
+    "oben": 172,
+    "mitte_x": 841,
+    "hoehe": 496,
+    "breite": 376,
+    "fuss_abstand": 2,
+    "mitte_abstand": 40,
+    "ok": true,
+    "schatten_bbox": [
+      643,
+      182,
+      1042,
+      709
+    ],
+    "glanz_bbox": [
+      645,
+      176,
+      1040,
+      690
+    ],
+    "freistellen": {
+      "iou_differenzmaske": 0.935,
+      "versatz": [
+        0,
+        -2
+      ]
+    },
+    "massstab_ist": 1.11
+  },
+  "geliefert": "2026-11-16 06:23"
+}

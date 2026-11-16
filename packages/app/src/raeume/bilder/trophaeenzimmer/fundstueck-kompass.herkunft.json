@@ -1,0 +1,103 @@
+{
+  "art": "insitu",
+  "auftrag": "tz-fundstueck-kompass",
+  "seed": 3,
+  "prompt": "Image 1 shows a festive trophy room: a wine-red damask wall above walnut panelling and a large glass display case in a gilded oak frame, lined with deep blue velvet with a red rectangular frame drawn on it. Draw an old brass compass with an open lid exactly inside the red frame, filling it: an old round brass ship's compass with its hinged lid standing open behind it, the brass tarnished with patches of green verdigris, a fine engraved sailing ship on the inside of the lid and a thin needle on the pale dial, lying on the velvet floor of the case. It carries no letters, numbers, symbols or writing of any kind. Draw it from the same viewpoint as the room, in the same light, at the size of the frame and with the same line width as the room around it. It casts no shadow, and no shadow is painted anywhere. Then remove the red frame completely and keep everything else in image 1 exactly unchanged. Same hand-coloured pen drawing: warm brown ink line work with fine hatching, transparent watercolour washes and cream paper left open for the lights; no opaque paint, no smooth digital shading, no white borders or white outlines around anything.",
+  "referenzen": [
+    "app:trophaeenzimmer/trophaeenzimmer-3 (Ausschnitt ab 840,480, 2.5-fach, roter Zielrahmen (1088, 628, 1232, 692))"
+  ],
+  "hintergrund": "trophaeenzimmer/trophaeenzimmer-3",
+  "hintergrund_blob": "3e0b145040805cc654594da2662f0dc66a1f0376",
+  "rahmen": [
+    1088,
+    628,
+    1232,
+    692
+  ],
+  "fenster": [
+    840,
+    480,
+    2.5
+  ],
+  "stil": "papier-federaquarell",
+  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+  "werkzeug": "werkzeuge/raeume/insitu.py",
+  "dauer": 10.2,
+  "freistellen": {
+    "prompt": "Keep the compass and its lid exactly as it is, with all its parts and colours. Paint everything else in the picture – the background, the walls, the floor and everything around it – in one flat, uniform pure magenta colour (#FF00FF) without any texture, lines or shading. Nothing else changes.",
+    "seed": 3,
+    "ausschnitt": [
+      494,
+      278,
+      1106,
+      622
+    ]
+  },
+  "registrierung": {
+    "massstab": 1.0,
+    "dx": 4,
+    "dy": 2,
+    "korrelation": 0.9029
+  },
+  "urteil": "ok",
+  "bbox_buehne": [
+    1117.6,
+    600.8,
+    1218.4,
+    705.2
+  ],
+  "zoom": 2.5,
+  "guete": 9.51,
+  "stem": "tz-fundstueck-kompass:s3",
+  "messung": {
+    "rechteck": [
+      428,
+      302,
+      1308,
+      630
+    ],
+    "drift_ring": 7.79,
+    "drift_global": 12.8,
+    "registrierung": {
+      "massstab": 1.0,
+      "dx": 2,
+      "dy": 0,
+      "korrelation": 0.9181
+    },
+    "flaeche_geraet": 56869,
+    "soll_flaeche": 31680,
+    "flaeche_objekt": 56970,
+    "flaeche_umfeld": 77025,
+    "randberuehrung": 0.0,
+    "hintergrund_anteil": 0.0,
+    "unten": 562,
+    "oben": 302,
+    "mitte_x": 846,
+    "hoehe": 233,
+    "breite": 353,
+    "fuss_abstand": 17,
+    "mitte_abstand": 46,
+    "ok": true,
+    "schatten_bbox": [
+      628,
+      302,
+      1060,
+      624
+    ],
+    "glanz_bbox": [
+      681,
+      305,
+      1051,
+      557
+    ],
+    "freistellen": {
+      "iou_differenzmaske": 0.763,
+      "versatz": [
+        0,
+        0
+      ]
+    },
+    "massstab_ist": 1.43
+  },
+  "geliefert": "2026-11-16 06:20"
+}

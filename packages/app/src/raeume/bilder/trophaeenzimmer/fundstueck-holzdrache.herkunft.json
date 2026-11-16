@@ -1,0 +1,103 @@
+{
+  "art": "insitu",
+  "auftrag": "tz-fundstueck-holzdrache",
+  "seed": 6,
+  "prompt": "Image 1 shows a festive trophy room: a wine-red damask wall above walnut panelling and a large glass display case in a gilded oak frame, lined with deep blue velvet with a red rectangular frame drawn on it. Draw a small carved wooden dragon exactly inside the red frame, filling it: a small carved figure of a sitting dragon with folded wings and a curled tail, carved from oak and darkened almost black-brown by smoke, the knife marks still visible, standing on the velvet floor of the case. It carries no letters, numbers, symbols or writing of any kind. Draw it from the same viewpoint as the room, in the same light, at the size of the frame and with the same line width as the room around it. It casts no shadow, and no shadow is painted anywhere. Then remove the red frame completely and keep everything else in image 1 exactly unchanged. Same hand-coloured pen drawing: warm brown ink line work with fine hatching, transparent watercolour washes and cream paper left open for the lights; no opaque paint, no smooth digital shading, no white borders or white outlines around anything.",
+  "referenzen": [
+    "app:trophaeenzimmer/trophaeenzimmer-3 (Ausschnitt ab 800,480, 2.5-fach, roter Zielrahmen (1088, 628, 1152, 692))"
+  ],
+  "hintergrund": "trophaeenzimmer/trophaeenzimmer-3",
+  "hintergrund_blob": "3e0b145040805cc654594da2662f0dc66a1f0376",
+  "rahmen": [
+    1088,
+    628,
+    1152,
+    692
+  ],
+  "fenster": [
+    800,
+    480,
+    2.5
+  ],
+  "stil": "papier-federaquarell",
+  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+  "werkzeug": "werkzeuge/raeume/insitu.py",
+  "dauer": 6.1,
+  "freistellen": {
+    "prompt": "Keep the carved dragon exactly as it is, with all its parts and colours. Paint everything else in the picture – the background, the walls, the floor and everything around it – in one flat, uniform pure green colour (#00FF00) without any texture, lines or shading. Nothing else changes.",
+    "seed": 3,
+    "ausschnitt": [
+      558,
+      314,
+      1042,
+      586
+    ]
+  },
+  "registrierung": {
+    "massstab": 1.0,
+    "dx": 6,
+    "dy": 0,
+    "korrelation": 0.9197
+  },
+  "urteil": "ok",
+  "bbox_buehne": [
+    1089.2,
+    627.6,
+    1154.4,
+    690.0
+  ],
+  "zoom": 2.5,
+  "guete": 4.85,
+  "stem": "tz-fundstueck-holzdrache:s6",
+  "messung": {
+    "rechteck": [
+      618,
+      302,
+      1048,
+      630
+    ],
+    "drift_ring": 4.81,
+    "drift_global": 11.87,
+    "registrierung": {
+      "massstab": 1.0,
+      "dx": 0,
+      "dy": 0,
+      "korrelation": 0.9127
+    },
+    "flaeche_geraet": 17385,
+    "soll_flaeche": 14080,
+    "flaeche_objekt": 17844,
+    "flaeche_umfeld": 20806,
+    "randberuehrung": 0.0,
+    "hintergrund_anteil": 0.0,
+    "unten": 524,
+    "oben": 369,
+    "mitte_x": 807,
+    "hoehe": 158,
+    "breite": 190,
+    "fuss_abstand": -6,
+    "mitte_abstand": 7,
+    "ok": true,
+    "schatten_bbox": [
+      712,
+      483,
+      946,
+      554
+    ],
+    "glanz_bbox": [
+      713,
+      357,
+      922,
+      534
+    ],
+    "freistellen": {
+      "iou_differenzmaske": 0.873,
+      "versatz": [
+        0,
+        0
+      ]
+    },
+    "massstab_ist": 1.01
+  },
+  "geliefert": "2026-11-16 06:20"
+}

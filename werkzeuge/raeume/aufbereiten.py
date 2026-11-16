@@ -226,6 +226,11 @@ def main() -> None:
             bild = Image.open(quelle).convert("RGB").resize((472, 612), Image.LANCZOS)
             bild.save(datei, quality=82, method=6)
             info = {"breite": bild.width, "hoehe": bild.height}
+        elif art == "deckend":   # deckendes Bild in der Breite `kante`, Seitenverhältnis des Rohbilds (Wandkarte, Erinnerung)
+            bild = Image.open(quelle).convert("RGB")
+            bild = bild.resize((kante, round(kante * bild.height / bild.width)), Image.LANCZOS)
+            bild.save(datei, quality=82, method=6)
+            info = {"breite": bild.width, "hoehe": bild.height}
         elif art == "ausschnitt":   # Bearbeitung eines Bildausschnitts in Rohgröße (wird in die App geflickt)
             bild = Image.open(quelle).convert("RGB")
             bild.save(datei, quality=90, method=6)

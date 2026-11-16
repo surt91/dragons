@@ -6,8 +6,8 @@
  * links auf dem Schreibtisch, unter der Wandkarte), `kalender` (Kalenderblatt über dem gemalten Wandkalender), `ausblick`
  * (Ausblick je Jahreszeit über der ganzen Fensterscheibe), `pokal-1` … `pokal-8` (die ausgestellten Trophäen in den
  * drei Fächern des offenen Schranks: 3, 3 und 2 Plätze; ein Blick auf den Pokalschrank des Trophäenzimmers), `bautisch`
- * (Zeichentisch im Bauwinkel rechts), `tuer` (Tür ins Trophäenzimmer an der rechten Seitenwand: Mitte der Unterkante
- * des Platzhalters `kontor/tuer-trophaeenzimmer`, Höhe; in allen Stufen gleich).
+ * (Zeichentisch im Bauwinkel rechts), `tuer` (Tür ins Trophäenzimmer an der rechten Seitenwand, gemalt als Bildteil
+ * `kontor/tuer-trophaeenzimmer`: Fußpunkt und Höhe; in allen Stufen gleich).
  * Masken: Fenstersprossen und Vorhänge liegen über dem Ausblick.
  * Flächen: `schreibtisch`, `kalender`, `pokalschrank`, `truhe`, `regal`, `wandkarte`, `standardtafel` (die grüne Tafel
  * rechts vom Kalender), `ausgang`.
@@ -67,8 +67,9 @@ function kontor(stufe: number, l: Lage): Variante {
       post: { x: l.tisch[0] - 115, y: l.tisch[1] + 18, b: 246 },
       // das Zuchtbuch liegt rechts flach auf dem Schreibtisch (in situ gezeichnet, kontor-zuchtbuch)
       zuchtbuch: { x: l.tisch[0] + 377, y: l.tisch[1] + 21, h: 72 },
-      // das Abenteuerbuch liegt links auf dem Schreibtisch, unter der Wandkarte (Platzhalter, bis es gemalt ist)
-      abenteuerbuch: { x: l.tisch[0] - 168, y: l.tisch[1] + 24, b: 86, h: 40 },
+      // das Abenteuerbuch liegt links auf dem Schreibtisch, unter der Wandkarte (in situ gezeichnet, kontor-abenteuerbuch;
+      // Fuß und Höhe aus der Herkunft, test/trophaeenzimmer.test.ts)
+      abenteuerbuch: { x: l.tisch[0] - 146, y: l.tisch[1] + 26, h: 58 },
       kalender: { x: Math.round((kx0 + kx1) / 2), y: ky1, b: kx1 - kx0, h: ky1 - ky0 },
       // Abreißkalender (in situ gezeichnet) über dem gemalten Monatskalender, den er ganz abdeckt
       abreisskalender: { x: Math.round((kx0 + kx1) / 2) - 2, y: ky1 + 9, b: kx1 - kx0 - 13 },
@@ -79,9 +80,9 @@ function kontor(stufe: number, l: Lage): Variante {
       // Zeichentisch im Bauwinkel (in situ gezeichnet, kontor-bautisch; beide Zustände auf einer Leinwand, Höhe des
       // Bilds 546 px bei 1,5-facher Vergrößerung)
       bautisch: { x: 1841, y: 792, h: 364 },
-      // Tür ins Trophäenzimmer an der Seitenwand rechts (x 2190 … 2410, in der Flucht von Boden und Täfelung;
-      // werkzeuge/platzhalter.py `kontor_tuer`)
-      tuer: { x: 2300, y: 840, h: 645 },
+      // Tür ins Trophäenzimmer an der Seitenwand rechts, in situ gemalt (insitu.py `kontor-tuer-trophaeenzimmer`):
+      // Fußpunkt (die rechte untere Ecke, der Boden fällt nach rechts) und Höhe aus der Herkunft (test/trophaeenzimmer.test.ts)
+      tuer: { x: 2372, y: 832, h: 636 },
     },
     flaechen: {
       regal: rechteck(...l.regal),

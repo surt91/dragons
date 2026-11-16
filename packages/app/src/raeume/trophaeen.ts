@@ -1,24 +1,16 @@
 /**
  * Bilder der ausstellbaren Stücke (Kontor und Trophäenzimmer, ADR 0023): gemalte Trophäen (in situ im Pokalschrank des
- * Kontors gezeichnet, werkzeuge/raeume/insitu.py `kontor-trophaee-*`), die Plakette der Stapel und die Platzhalter für
- * das, wovon es noch kein Bild gibt (Championpokal, besondere Fundstücke). Rein; die Bühne und die Fenster nutzen es.
+ * Kontors gezeichnet, werkzeuge/raeume/insitu.py `kontor-trophaee-*`), die Plakette der Stapel und die gezeichneten
+ * Platzhalter für das, wovon es kein Bild gibt. Rein; die Bühne und die Fenster nutzen es.
  */
-import type { AusstellstueckInfo, Besitzstueck, Liga, Seltenheit, Trophaee, TrophaeenArt } from '@drachen/kern';
+import type { AusstellstueckInfo, Besitzstueck, ErinnerungsArt, Liga, Seltenheit, Trophaee, TrophaeenArt } from '@drachen/kern';
 import { bild, gibtBild } from './bilder.ts';
 import type { BildId, Requisit } from './typen.ts';
 
-/**
- * Gezeichnete Form je Trophäenart. PLATZHALTER: Der Championpokal hat noch keine eigene Form und kein Bild und erscheint
- * als Meisterpokal (design/beobachtungen/raeume-und-bilder.md).
- */
+/** Gezeichnete Form je Trophäenart, falls ein Bild fehlt (der Championpokal hat keine eigene und nimmt die des Meisterpokals). */
 const REQUISIT_FORM = {
   pokal: 'pokal', rosette: 'rosette', meisterpokal: 'meisterpokal', championpokal: 'meisterpokal', ehrenteller: 'ehrenteller', urkunde: 'urkunde',
 } as const satisfies Record<TrophaeenArt, string>;
-
-/** Steht die Trophäe mit einem fremden Bild da (Championpokal als Meisterpokal)? */
-const ERSATZ_FORM = {
-  pokal: false, rosette: false, meisterpokal: false, championpokal: true, ehrenteller: false, urkunde: false,
-} as const satisfies Record<TrophaeenArt, boolean>;
 
 /** Material je Liga: Dorf Zinn, Regional Messing, Königlich Gold mit Krone. */
 const LIGA_MATERIAL = {
@@ -38,15 +30,19 @@ export function trophaeenRequisit(t: Trophaee): Requisit {
 }
 
 /**
- * Gemaltes Bild einer Trophäe: Pokale je Disziplin und Material, Rosetten in Silber und Bronze, Meisterpokal (auch für
- * den Championpokal), Ehrenteller, gerahmte Urkunde. `null`, wenn es keines gibt.
+ * Gemaltes Bild einer Trophäe: Pokale je Disziplin und Material, Rosetten in Silber und Bronze, Meisterpokal,
+ * Championpokal (Gold), Ehrenteller, gerahmte Urkunde. `null`, wenn es keines gibt.
  */
 export function trophaeenBild(t: Trophaee): BildId | null {
-  const r = trophaeenRequisit(t);
-  if (r.typ !== 'trophaee') return null;
-  if (r.art === 'pokal') return t.disziplin ? `kontor/trophaee-${t.disziplin}-${r.material}` : null;
-  if (r.art === 'rosette') return `kontor/trophaee-rosette-${r.stufe === 'bronze' ? 'bronze' : 'silber'}`;
-  return `kontor/trophaee-${r.art}`;
+  switch (t.art) {
+    case 'pokal': {
+      const { material } = t.liga === null ? OHNE_LIGA : LIGA_MATERIAL[t.liga];
+      return t.disziplin ? `kontor/trophaee-${t.disziplin}-${material}` : null;
+    }
+    case 'rosette': return `kontor/trophaee-rosette-${t.stufe === 'bronze' ? 'bronze' : 'silber'}`;
+    case 'meisterpokal': case 'championpokal': case 'ehrenteller': case 'urkunde': return `kontor/trophaee-${t.art}`;
+    default: return t.art satisfies never;
+  }
 }
 
 /**
@@ -66,15 +62,15 @@ export type StueckAnsicht =
   | { readonly art: 'requisit'; readonly requisit: Requisit; readonly platzhalter: true };
 
 /**
- * Bild eines Stücks: Trophäen gemalt (der Championpokal als Meisterpokal, als Platzhalter vermerkt), Fundstücke als
- * gezeichneter Platzhalter je Seltenheit, bis ihre Bilder gemalt sind (`trophaeenzimmer/fundstueck-<id>`).
+ * Bild eines Stücks: Trophäen und Fundstücke gemalt (`trophaeenzimmer/fundstueck-<id>`); fehlt ein Bild, ein
+ * gezeichneter Platzhalter (Trophäe nach Art, Fundstück nach Seltenheit).
  */
 export function stueckAnsicht(s: Besitzstueck): StueckAnsicht {
   switch (s.art) {
     case 'trophaee': {
       const b = trophaeenBild(s.trophaee);
       return b && gibtBild(b)
-        ? { art: 'bild', bild: b, platzhalter: ERSATZ_FORM[s.trophaee.art] }
+        ? { art: 'bild', bild: b, platzhalter: false }
         : { art: 'requisit', requisit: trophaeenRequisit(s.trophaee), platzhalter: true };
     }
     case 'fundstueck': {
@@ -96,6 +92,20 @@ export function stueckText(s: AusstellstueckInfo): string {
 
 export function fundstueckRequisit(seltenheit: Seltenheit): Requisit {
   return { typ: 'fundstueck', seltenheit };
+}
+
+/**
+ * Gemaltes Bild einer Erinnerung im Rahmen der Erinnerungswand (deckend, im Innenmaß des Rahmens). Bildnis und Moment
+ * zeichnet die App aus dem Drachen (Renderer); dort und wo ein Bild fehlt, steht die gezeichnete Form.
+ */
+const ERINNERUNG_BILD = {
+  bildnis: null, moment: null, schleife: 'trophaeenzimmer/erinnerung-schleife', zuchterfolg: 'trophaeenzimmer/erinnerung-zuchterfolg',
+  brief: 'trophaeenzimmer/erinnerung-brief', jahresbild: 'trophaeenzimmer/erinnerung-jahresbild',
+} as const satisfies Readonly<Record<ErinnerungsArt, BildId | null>>;
+
+export function erinnerungBild(art: ErinnerungsArt): BildId | null {
+  const b = ERINNERUNG_BILD[art];
+  return b !== null && gibtBild(b) ? b : null;
 }
 
 /** Höhe eines gemalten Stücks auf der Bühne bei dieser Vergrößerung. */

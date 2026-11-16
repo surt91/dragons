@@ -4,8 +4,9 @@
   Ziels: Abenteuer (ADR 0032) und Schatzsuchen mit Zustand, Gerüchten, erlebten Schritten, Funden, dem nächsten Schritt („fehlt: Seil“) und dem
   Schatz, dann die Expeditionen dieser Gegend (Stand, wer unterwegs ist, fehlende Ausrüstung samt dem, was die Werkbank
   macht, Knopf „Planen“ ins Planungsfenster), dann die erlebten Szenen mit dem ersten Mal. Unbekanntes steht nirgends;
-  ist am Ziel noch etwas offen, sagt die Seite nur das (`mehrText`). Nach einem Abenteuer oder einer Szene, in der ein
-  vom Drachen geöffneter Weg ungegangen blieb, steht `andererWegText`. Alles kommt aus dem Kern (`abenteuerbuch`,
+  ist am Ziel noch etwas offen, sagt die Seite nur das (`mehrText`). Das Buch spricht mit der Stimme seines Autors
+  (Spieltest 2, Nr. 16): Zu Wegen, die ein Drache öffnet, stehen seine Anmerkungen aus dem Kern (`geoeffnet`,
+  `andererWeg`), ebenso der nächste Schritt und was fehlt. Alles kommt aus dem Kern (`abenteuerbuch`,
   `ausruestung`); gefertigte Ausrüstung ist als „gefertigt“ markiert.
 
   Lesen: Wird eine Seite aufgeschlagen, liest der Kern sie (`liesAbenteuerbuchSeite`); die Marke „neu“ bleibt auf der
@@ -15,7 +16,7 @@
 <script lang="ts">
   import { untrack } from 'svelte';
   import {
-    AUSFLUGSZIELE, GUETE_NAMEN, type AbenteuerEintrag, type AbenteuerbuchEintrag, type EintragZustand, type SchatzsucheEintrag, type ErstesMal, type GegenstandHerkunft, SELTENHEIT, abenteuerbuch,
+    AUSFLUGSZIELE, GUETE_NAMEN, type AbenteuerEintrag, type AbenteuerbuchEintrag, type SzenenEintrag, type EintragZustand, type SchatzsucheEintrag, type ErstesMal, type GegenstandHerkunft, SELTENHEIT, abenteuerbuch,
     ausruestung, liesAbenteuerbuchSeite,
   } from '@drachen/kern';
   import Fenster from './Fenster.svelte';
@@ -137,7 +138,7 @@
                   </h4>
                   {@render spur(e)}
                   {@render alsNaechstes(e)}
-                  {#if e.andererWeg}<p class="klein" data-anderer-weg>{buch.andererWegText}</p>{/if}
+                  {@render notizen(e)}
                 </section>
               {:else if e.art === 'expedition'}
                 <section class="eintrag expedition" data-eintrag={e.schluessel} data-zustand={e.zustand}>
@@ -152,8 +153,8 @@
                   {#if e.versuche > 0 && e.zustand !== 'abgeschlossen'}<p class="klein leise">{anzahl(e.versuche, 'Versuch', 'Versuche')}, zuerst {e.erstesMal ? erstesMalText(e.erstesMal) : ''}</p>{/if}
                   {#if e.gelungen !== null}<p class="klein" data-gelungen data-guete={e.guete}>{e.guete ? GUETE_NAMEN[e.guete] : ''}<Info von="guete" /> {datumText(e.gelungen)}{e.erstesMal?.drache ? `, zuerst mit ${e.erstesMal.drache}` : ''}</p>{/if}
                   {#if e.fehlt.length > 0}
-                    <p class="fehlt" data-fehlt>Fehlt: {e.fehlt.join(', ')}</p>
-                    {#if e.ausWerkbank.length > 0}<p class="klein" data-werkbank-hinweis>An der Werkbank entsteht: {e.ausWerkbank.join(', ')}<Info von="werkbank" /></p>{/if}
+                    <p class="fehlt" data-fehlt>Mir fehlt noch: {e.fehlt.join(', ')}</p>
+                    {#if e.ausWerkbank.length > 0}<p class="klein anmerkung" data-werkbank-hinweis>An der Werkbank ließe sich anfertigen: {e.ausWerkbank.join(', ')}<Info von="werkbank" /></p>{/if}
                   {/if}
                   {#if e.zustand !== 'abgeschlossen' && !e.unterwegs}
                     <button class="knopf klein" type="button" data-expedition-planen={e.id} onclick={() => oberflaeche.oeffne({ art: 'expedition', expedition: e.id })}><Piktogramm name="karte" /> Planen</button>
@@ -167,8 +168,8 @@
                     {#if istNeu(e)}<span class="abzeichen glut" data-neu>neu</span>{/if}
                   </h4>
                   {#if e.erstesMal}<p class="klein leise">Zuerst {erstesMalText(e.erstesMal)}</p>
-                  {:else}<p class="klein" data-schluessel-hinweis>Dein Schlüssel von der Werkbank passt hier.</p>{/if}
-                  {#if e.andererWeg}<p class="klein" data-anderer-weg>{buch.andererWegText}</p>{/if}
+                  {:else}<p class="klein anmerkung" data-schluessel-hinweis>Ich glaube, der Schlüssel von der Werkbank passt hier.</p>{/if}
+                  {@render notizen(e)}
                 </section>
               {:else}
                 {e satisfies never}
@@ -205,11 +206,16 @@
   {/if}
 {/snippet}
 
+{#snippet notizen(e: SzenenEintrag | AbenteuerEintrag)}
+  {#if e.geoeffnet}<p class="klein anmerkung" data-geoeffnet>{e.geoeffnet}</p>{/if}
+  {#if e.andererWeg}<p class="klein anmerkung" data-anderer-weg>{e.andererWeg}</p>{/if}
+{/snippet}
+
 {#snippet alsNaechstes(e: SchatzsucheEintrag | AbenteuerEintrag)}
   {#if e.naechster}
     <p class="naechster" data-naechster={e.naechster.ziel}>
-      Als Nächstes: {AUSFLUGSZIELE[e.naechster.ziel].name}{e.naechster.titel ? `, ${e.naechster.titel}` : ''}
-      {#if e.naechster.fehlt.length > 0}<span class="fehlt" data-fehlt> · fehlt: {e.naechster.fehlt.join(', ')}</span>{/if}
+      Ich vermute, die Spur führt weiter: {AUSFLUGSZIELE[e.naechster.ziel].name}{e.naechster.titel ? `, ${e.naechster.titel}` : ''}.
+      {#if e.naechster.fehlt.length > 0}<span class="fehlt" data-fehlt>Dafür fehlt mir noch: {e.naechster.fehlt.join(', ')}.</span>{/if}
     </p>
   {/if}
 {/snippet}
@@ -294,7 +300,9 @@
     font-weight: 600;
     color: var(--glut-tief);
   }
-  .mehr {
+  /* Anmerkungen des Buchautors: in seiner Hand, kursiv */
+  .mehr,
+  .anmerkung {
     font-family: var(--schrift-titel);
     font-style: italic;
     color: var(--tinte-leise);

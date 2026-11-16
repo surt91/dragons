@@ -162,13 +162,17 @@ describe('Vom Drachen geöffnete Wahl', () => {
     const { s, id } = gestuet();
     const ueber = waehleImAusflug(mitSzene(s, id, 'test-offen'), 3).stand;
     const eintrag = (stand: Spielstand) => abenteuerbuchSeite(stand, 'wald')!.eintraege.find((e) => e.schluessel === 'szene:test-offen');
-    // Der mutige Weg (Stelle 2) blieb ungegangen.
-    expect(eintrag(ueber)).toMatchObject({ zustand: 'abgeschlossen', andererWeg: true });
+    // Der mutige Weg (Stelle 2) blieb ungegangen: eine Vermutung des Buchautors; der gegangene (wendig) hat seinen Grund.
+    expect(eintrag(ueber)).toMatchObject({
+      zustand: 'abgeschlossen',
+      andererWeg: 'Ich nehme an, dass ein mutiger Drache hier auch einen anderen Weg gefunden hätte.',
+      geoeffnet: 'Diesen Weg konnten wir nur gehen, weil unser Drache wendig genug war.',
+    });
     // Wer beide geöffneten Wege gegangen ist, bekommt keinen Vermerk; nicht abgeschlossene Szenen nie.
     const beide = { ...ueber, ausfluege: { ...ueber.ausfluege, erlebt: { ...ueber.ausfluege.erlebt, 'test-offen': { ...ueber.ausfluege.erlebt['test-offen']!, gewaehlt: [2, 3] } } } };
-    expect(eintrag(beide)).toMatchObject({ andererWeg: false });
+    expect(eintrag(beide)).toMatchObject({ andererWeg: null });
     const offen = waehleImAusflug(mitSzene(s, id, 'test-zu'), 0).stand;
-    expect(abenteuerbuchSeite(offen, 'wald')!.eintraege.find((e) => e.schluessel === 'szene:test-zu')).toMatchObject({ zustand: 'erlebt', andererWeg: false });
+    expect(abenteuerbuchSeite(offen, 'wald')!.eintraege.find((e) => e.schluessel === 'szene:test-zu')).toMatchObject({ zustand: 'erlebt', andererWeg: null, geoeffnet: null });
   });
 });
 
@@ -224,7 +228,7 @@ describe('Abenteuer als Tabelle', () => {
     const { s: s0, id } = gestuet();
     let s: Spielstand = { ...s0, ausfluege: { ...s0.ausfluege, geruechte: ['gletscher'] } };
     const eintrag = (stand: Spielstand) => abenteuerbuchSeite(stand, 'wald')!.eintraege.find((e) => e.schluessel === 'abenteuer:testpass');
-    expect(eintrag(s)).toMatchObject({ art: 'abenteuer', zustand: 'geruecht', schritte: [], naechster: { ziel: 'wald', titel: null }, andererWeg: false });
+    expect(eintrag(s)).toMatchObject({ art: 'abenteuer', zustand: 'geruecht', schritte: [], naechster: { ziel: 'wald', titel: null }, andererWeg: null });
     expect(abenteuerbuchSeite(s, 'wald')!.eintraege[0]!.art).toBe('abenteuer');
     const tag = (stand: Spielstand, wahlen: number[]): { stand: Spielstand; szenen: string[] } => {
       const b = beginneAusflug(stand, id, 'wald');
@@ -252,7 +256,7 @@ describe('Abenteuer als Tabelle', () => {
     s = { ...t2.stand, woche: t2.stand.woche + 6 };
     const t3 = tag(s, [0, 1]);
     expect(t3.szenen).toEqual(['tp-4', 'tp-5']);
-    expect(eintrag(t3.stand)).toMatchObject({ zustand: 'abgeschlossen', naechster: null, andererWeg: true });
+    expect(eintrag(t3.stand)).toMatchObject({ zustand: 'abgeschlossen', naechster: null, andererWeg: expect.stringMatching(/^Ich nehme an, dass ein mutiger Drache/) });
     expect(abenteuerbuchSeite(t3.stand, 'wald')!.eintraege.find((e) => e.art === 'abenteuer')).toBeDefined();
   });
 });

@@ -1388,7 +1388,7 @@ test('Abenteuer: Schatzsuche vom Gerücht bis in die Vitrine, mit „Karte lesen
     await s.foto('a4-karte-lesen-daneben');
     await s.schliesseAlles();
     const text = await seiteRuinen();
-    pruefe(text.includes('auf der Spur') && text.includes('Als Nächstes: Ruinen') && !text.includes('Gehoben'), 'die Schatzsuche ist noch offen');
+    pruefe(text.includes('auf der Spur') && text.includes('Ich vermute, die Spur führt weiter: Ruinen') && !text.includes('Gehoben'), 'die Schatzsuche ist noch offen');
   });
 
   await test.step('Grabung mit der Tastatur: Pfeile, Leertaste streicht durch, Eingabe gräbt', async () => {

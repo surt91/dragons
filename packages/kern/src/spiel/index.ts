@@ -64,7 +64,7 @@ export {
 } from './daten/zuwendung.ts';
 export {
   AUSFLUGSZIELE, ALLTAGSSZENEN, AUSFLUG, WESEN_ZUEGE, WESEN_ZUG_NAMEN, type AusflugszielId, type AusflugszielDef, type AusflugSzeneDef,
-  type AusflugWahlDef, type AusflugWahlen, type WahlIndex, type WahlOeffner, WERT_OEFFNET_TEXTE, wahlAn, bildeWahlenAb, type AusflugErgebnisDef, type AusflugProbeDef, type AusflugVoraussetzung, type WesenZug,
+  type AusflugWahlDef, type AusflugWahlen, type WahlIndex, type WahlOeffner, WERT_OEFFNET_TEXTE, OEFFNER_ANMERKUNG, wahlAn, bildeWahlenAb, type AusflugErgebnisDef, type AusflugProbeDef, type AusflugVoraussetzung, type WesenZug,
 } from './daten/ausfluege.ts';
 export {
   GEGENSTAENDE, GEGENSTAND_IDS, GERUECHTE, GERUECHT_IDS, ABENTEUER_TEXTE, type GegenstandDef, type GegenstandHerkunft, type GeruechtDef,
@@ -159,7 +159,7 @@ export {
   type ProbenAusfuehrung, type ProbenEinschaetzung, type ProbeAufgabe, type DisziplinProbe, type KartenProbe, type ProbenErgebnis,
 } from './abenteuer-probe.ts';
 export {
-  abenteuerbuch, abenteuerbuchSeite, pruefeAbenteuerbuchSeite, liesAbenteuerbuchSeite, karte, schatzsucheAbgeschlossen, andererWeg,
+  abenteuerbuch, abenteuerbuchSeite, pruefeAbenteuerbuchSeite, liesAbenteuerbuchSeite, karte, schatzsucheAbgeschlossen, andererWeg, geoeffneterWeg,
   abenteuerAbgeschlossen, geruechtBezuege,
   type Abenteuerbuch, type AbenteuerbuchSeite, type AbenteuerbuchEintrag, type SzenenEintrag, type SchatzsucheEintrag, type SchrittEintrag,
   type ExpeditionEintrag, type AbenteuerEintrag, type GeruechtBezug,

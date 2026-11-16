@@ -2135,8 +2135,8 @@
   "kontor/nadel-neu": {
     "datei": "platzhalter/kontor/nadel-neu.svg",
     "art": "sprite",
-    "breite": 24,
-    "hoehe": 24,
+    "breite": 20,
+    "hoehe": 20,
     "fuss": [
       0.5,
       1.0

@@ -249,8 +249,8 @@ def zettel(form: str) -> str:
 
 
 def nadel_neu() -> str:
-    """Rote Nadel über der Messingnadel eines neuen Zettels (6 × 6 Bühnenpixel)."""
-    return ('<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">\n'
+    """Rote Nadel über der Messingnadel eines neuen Zettels (NADEL_NEU_HOEHE = 10 Bühnenpixel, doppelt gezeichnet)."""
+    return ('<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24">\n'
             '<title>Platzhalter: Nadel eines neuen Zettels</title>\n'
             '<circle cx="12" cy="12" r="10" fill="#c0281c" stroke="#5a0a06" stroke-width="2"/><circle cx="9" cy="9" r="3" fill="#fff" fill-opacity=".6"/>\n'
             '</svg>\n')

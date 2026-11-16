@@ -15,7 +15,7 @@ import {
 } from '@drachen/kern';
 import { fenster, zumRaum } from '../lib/fenster.ts';
 import { bild, gibtBild, istPlatzhalter } from './bilder.ts';
-import { KONTOR_VARIANTEN, ZETTEL } from './daten/kontor.ts';
+import { KONTOR_VARIANTEN, NADEL_NEU_HOEHE, ZETTEL } from './daten/kontor.ts';
 import { anker, ankerReihe, anzahl, flaeche, gold, grundSzene, jahreszeitVon, requisite } from './hilfen.ts';
 import type { BildId, Flaeche, Objekt, Polygon, Punkt, RaumDef, RaumKontext, Schild, Szene, Variante } from './typen.ts';
 
@@ -219,7 +219,7 @@ export function arbeitswandObjekte(v: Variante, s: Spielstand): Objekt[] {
       ...(i % 2 === 1 ? { spiegeln: true } : {}), ...(istPlatzhalter(b) ? { platzhalter: true } : {}),
     });
     if (e.neu) {
-      const h = 10;
+      const h = NADEL_NEU_HOEHE;
       objekte.push({
         art: 'bild', id: `zettel-${i}-neu`, anker: `zettel-${i + 1}`, bild: NADEL_NEU, x: a.x, y: Math.round(a.y - m.h * (1 - m.nadel) + h / 2), h,
         z: z + 0.5, schatten: false, schattenEbene: false, ...(istPlatzhalter(NADEL_NEU) ? { platzhalter: true } : {}),

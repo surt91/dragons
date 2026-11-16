@@ -16,7 +16,8 @@
   import Piktogramm from '../lib/komponenten/Piktogramm.svelte';
   import { spiel } from '../lib/spiel.svelte.ts';
   import { oberflaeche } from '../lib/oberflaeche.svelte.ts';
-  import { GRUPPE_ZEICHEN, ZIEL_HANDLUNG, pinnwandFenster } from '../lib/pinnwand.ts';
+  import { GRUPPE_INFO, GRUPPE_ZEICHEN, ZIEL_HANDLUNG, pinnwandFenster } from '../lib/pinnwand.ts';
+  import { anzahl } from '../raeume/hilfen.ts';
 
   let { schliessen }: { schliessen: () => void } = $props();
 
@@ -31,11 +32,11 @@
   const istNeu = (e: PinnwandEintrag): boolean => e.neu || neuBeimOeffnen.has(e.schluessel);
 </script>
 
-<Fenster breite="breit" titel="Pinnwand" untertitel={neuBeimOeffnen.size > 0 ? `${neuBeimOeffnen.size} ${neuBeimOeffnen.size === 1 ? 'neuer Zettel' : 'neue Zettel'}` : undefined} onschliessen={schliessen}>
+<Fenster breite="breit" titel="Pinnwand" untertitel={neuBeimOeffnen.size > 0 ? anzahl(neuBeimOeffnen.size, 'neuer Zettel', 'neue Zettel') : undefined} onschliessen={schliessen}>
   <div class="pinnwand-uebersicht" data-pinnwand>
     {#each p.gruppen as g, i (g.gruppe)}
       <section class="pinnwand-gruppe" data-pinnwand-gruppe={g.gruppe} aria-labelledby="pinnwand-{g.gruppe}">
-        <h3 id="pinnwand-{g.gruppe}"><Piktogramm name={GRUPPE_ZEICHEN[g.gruppe]} /> {g.name}{#if i === 0}<Info von="pinnwand" />{/if}{#if g.gruppe === 'zeitung'}<Info von="dossier" />{/if}</h3>
+        <h3 id="pinnwand-{g.gruppe}"><Piktogramm name={GRUPPE_ZEICHEN[g.gruppe]} /> {g.name}{#if i === 0}<Info von="pinnwand" />{/if}{#if GRUPPE_INFO[g.gruppe]}<Info von={GRUPPE_INFO[g.gruppe]!} />{/if}</h3>
         <ul class="pinnwand-liste">
           {#each g.eintraege as e (e.schluessel)}
             <li>

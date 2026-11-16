@@ -31,7 +31,7 @@ const rechteck = (x0: number, y0: number, x1: number, y1: number): Polygon => [[
 /**
  * Arbeitswand (ADR 0030) an der Stelle des früheren Schranks: oben die Pinnwand, darunter der Aktenschrank. Bühnenpixel
  * im Kern ohne den Versatz der Stufe (`Lage.schrank`); dieselben Werte in werkzeuge/raeume/layout.py
- * (`KONTOR_ARBEITSWAND`, test/kontor.test.ts gleicht ab). Der gemalte Schrank im heutigen Bild liegt bei x 1310 … 1562,
+ * (`KONTOR_ARBEITSWAND`, test/raeume.test.ts gleicht ab). Der gemalte Schrank im heutigen Bild liegt bei x 1310 … 1562,
  * y 100 … 720; die Skizze `kontor/arbeitswand` (280 × 636, Fuß 1436, 728) deckt ihn ganz ab.
  */
 export const ARBEITSWAND = {
@@ -51,6 +51,9 @@ export const ZETTEL = {
   ausschnitt: { b: 56, h: 38, nadel: 0.14 },
   brief: { b: 46, h: 60, nadel: 0.09 },
 } as const satisfies Readonly<Record<Zettelform, { readonly b: number; readonly h: number; readonly nadel: number }>>;
+
+/** Höhe der roten Nadel eines neuen Zettels (Bühnenpixel; Bild `kontor/nadel-neu`, quadratisch). */
+export const NADEL_NEU_HOEHE = 10;
 
 function arbeitswand(dx: number): Record<string, Anker> {
   const a: Record<string, Anker> = { arbeitswand: { x: ARBEITSWAND.skizze.x + dx, y: ARBEITSWAND.skizze.y, b: ARBEITSWAND.skizze.b } };

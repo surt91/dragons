@@ -4,6 +4,7 @@
  */
 import type { PinnwandGruppe, PinnwandZiel } from '@drachen/kern';
 import type { FensterAuftrag } from './fenster.ts';
+import type { InfoSchluessel } from './katalog.ts';
 
 /** Das Fenster zum Ziel einer Zeile (Quelle des Eintrags). */
 export function pinnwandFenster(z: PinnwandZiel): FensterAuftrag {
@@ -29,3 +30,8 @@ export const ZIEL_HANDLUNG = {
 export const GRUPPE_ZEICHEN = {
   auftraege: 'notizbuch', hinweise: 'karte', unterwegs: 'wind', festtag: 'kalender', laufendes: 'uhr', zeitung: 'buch',
 } as const satisfies Readonly<Record<PinnwandGruppe, string>>;
+
+/** Erklärung hinter der Überschrift einer Gruppe (zusätzlich zur Pinnwand selbst an der ersten Gruppe), sonst `null`. */
+export const GRUPPE_INFO = {
+  auftraege: null, hinweise: null, unterwegs: null, festtag: null, laufendes: null, zeitung: 'dossier',
+} as const satisfies Readonly<Record<PinnwandGruppe, InfoSchluessel | null>>;

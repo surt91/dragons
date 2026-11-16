@@ -17,8 +17,8 @@ import { type Rechteck, objektRahmen, polygonRahmen } from '../src/raeume/geomet
 import { ankerReihe } from '../src/raeume/hilfen.ts';
 import { boxtuerZustand, jungtierTuerHoehe } from '../src/raeume/stall.ts';
 import { tuerHoehe } from '@drachen/darstellung';
-import { ARBEITSWAND_SKIZZE, postHoehe } from '../src/raeume/kontor.ts';
-import { ARBEITSWAND, KONTOR_BREITE, KONTOR_VARIANTEN, ZETTEL } from '../src/raeume/daten/kontor.ts';
+import { ARBEITSWAND_SKIZZE, NADEL_NEU, postHoehe } from '../src/raeume/kontor.ts';
+import { ARBEITSWAND, KONTOR_BREITE, KONTOR_VARIANTEN, NADEL_NEU_HOEHE, ZETTEL } from '../src/raeume/daten/kontor.ts';
 import { weltBreite } from '../src/lib/komponenten/buehnenpassung.ts';
 import { feuerStufe } from '../src/raeume/bruthaus.ts';
 import { imGehege } from '../src/raeume/haendlerhof.ts';
@@ -584,11 +584,12 @@ describe('Szenen aus dem Spielstand', () => {
         expect(Math.abs(a[0] - b[0]) >= breit || Math.abs(a[1] - b[1]) >= hoch, `${i}/${k}`).toBe(true);
       }
     }
-    // Zettelbilder im Seitenverhältnis, in dem sie gemalt bzw. skizziert sind
+    // Zettelbilder doppelt so groß wie gezeigt (Skizzen aus platzhalter.py, gemalte Teile laut Bildliste)
     for (const [form, m] of Object.entries(ZETTEL)) {
       const e = bild(`kontor/zettel-${form}`);
-      expect(e.breite / e.hoehe, form).toBeCloseTo(m.b / m.h, 1);
+      expect([e.breite, e.hoehe], form).toEqual([2 * m.b, 2 * m.h]);
     }
+    expect([bild(NADEL_NEU).breite, bild(NADEL_NEU).hoehe]).toEqual([2 * NADEL_NEU_HOEHE, 2 * NADEL_NEU_HOEHE]);
   });
 
   it('Kontor: dieselbe Arbeitswand wie werkzeuge/raeume/layout.py (Bildliste für das Neumalen)', () => {

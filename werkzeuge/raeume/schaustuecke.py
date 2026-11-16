@@ -78,7 +78,7 @@ class Stueck:
     aenderung: str = ""             # Variante: Text der Bearbeitung
     schluesselfarbe: str = "gruen"
     loecher: str = "klein"
-    licht: str = "papier-boden"     # Lichtart der Schatten-Ebene (ebenen.py); `wand` für Hängendes
+    licht: str = "papier-boden"     # Lichtart der Schatten-Ebene (ebenen.LICHT_PAPIER); `papier` für Hängendes
 
     @property
     def groesse(self) -> tuple[int, int]:
@@ -182,7 +182,7 @@ STUECKE["verband"] = Stueck("stall/verband", "wandstueck", "tag with its bandage
     "A small wide rectangular board of pale planed wood, clearly wider than tall, with slightly rounded corners, "
     "hanging from a short loop of brown string fixed at its two upper corners; a strip of clean white linen bandage "
     "is wound twice around its left end and tied in a little knot, its two short ends hanging down. The rest of the "
-    "board, its middle and right part, is plain, blank pale wood."), licht="wand")
+    "board, its middle and right part, is plain, blank pale wood."), licht="papier")
 for _k, _m, _w in (("messing", MESSING, ""), ("zinn", ZINN, "")):
     for _d, _weiteres in (("schau", "the ribbon bow, "), ("rennen", "the column, "), ("zielschiessen", "the column, "),
                             ("kampf", "the ribbons, ")):

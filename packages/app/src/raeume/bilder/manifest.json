@@ -4510,6 +4510,36 @@
     ],
     "quelle": "werkzeuge/raeume/insitu.py: stall-trog-leer s4-vorn"
   },
+  "stall/verband": {
+    "datei": "stall/verband.webp",
+    "art": "sprite",
+    "breite": 600,
+    "hoehe": 419,
+    "fuss": [
+      0.0708,
+      1.0
+    ],
+    "stand": [
+      0.0083,
+      0.995
+    ],
+    "schwerpunkt": [
+      0.5456,
+      0.6151
+    ],
+    "quelle": "werkzeuge/raeume/schaustuecke.py: verband s7",
+    "schatten": "stall/verband-schatten",
+    "schattenVersatz": [
+      -16,
+      -12
+    ]
+  },
+  "stall/verband-schatten": {
+    "datei": "stall/verband-schatten.webp",
+    "art": "schatten",
+    "breite": 657,
+    "hoehe": 467
+  },
   "stall/warnschild": {
     "datei": "stall/warnschild.webp",
     "art": "sprite",

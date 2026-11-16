@@ -781,12 +781,8 @@ AUFTRAEGE: dict[str, dict] = {
          "light wooden base, standing on the shelf; no crown, no ribbon."),
         # Kampf (ADR 0028, 2026-11-16): zwei Drachen, die sich aufgerichtet gegenüberstehen, wie das große Bild
         # (v1, Seeds 3–6, ohne „narrow“: Drachen mit ausgebreiteten Flügeln, fast 100 px breit – der Platz im
-        # Schrank ist 55 px)
-        ("kampf-gold", "a gilded sparring trophy",
-         "a narrow gilded figure, twice as tall as wide, of two small dragons rearing up close together face to "
-         "face with their wings folded and their front claws raised against each other, a short ribbon at each "
-         "one's neck, a small crown on the plinth between their feet, on a low round plinth on a small square dark "
-         "wooden base, standing on the shelf."),
+        # Schrank ist 55 px. Gold eigens gezeichnet: 7 von 8 Seeds Nieten, der eine wieder breit; deshalb Gold als
+        # Bearbeitung von Messing, unten)
         ("kampf-messing", "a brass sparring trophy",
          "a narrow brass figure, twice as tall as wide, of two small dragons rearing up close together face to face "
          "with their wings folded and their front claws raised against each other, a red and blue band around the "
@@ -800,6 +796,9 @@ AUFTRAEGE: dict[str, dict] = {
        for k, b_, w, wie in (
         ("rosette-bronze", "kontor-trophaee-rosette-silber", "rosette",
          "its ribbons and centre are now warm bronze-brown satin instead of silver."),
+        ("kampf-gold", "kontor-trophaee-kampf-messing", "trophy",
+         "it is now made of shining gold instead of brass, the red and blue band around the plinth is now gold too, "
+         "and a small golden crown with points sits on top between the two dragons' heads."),
     )},
     # Abreißkalender über dem gemalten Monatskalender (deckt dessen Pseudo-Ziffern ab), Handbuch im Regal links
     "kontor-abreisskalender": {"hg": "kontor/kontor-1", "rahmen": (820, 112, 1010, 340), "zoom": 1.5, "raum": _KONTOR,

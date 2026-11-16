@@ -1,0 +1,102 @@
+{
+  "art": "insitu",
+  "auftrag": "kontor-trophaee-kampf-gold",
+  "seed": 6,
+  "prompt": "Change only the trophy in this picture: it is now made of shining gold instead of brass, the red and blue band around the plinth is now gold too, and a small golden crown with points sits on top between the two dragons' heads. Keep its shape, size and position and everything else in the picture exactly unchanged; no shadows are added. Same hand-coloured pen drawing: warm brown ink line work with fine hatching, transparent watercolour washes and cream paper left open for the lights; no opaque paint, no smooth digital shading, no white borders or white outlines around anything.",
+  "referenzen": [
+    "insitu:kontor-trophaee-kampf-messing:s9 (gerichtetes Fenster)"
+  ],
+  "hintergrund": "kontor/kontor-1",
+  "hintergrund_blob": "f765927cb54e84808dd2569b15236b61d583b2cd",
+  "rahmen": [
+    1698,
+    130,
+    1756,
+    222
+  ],
+  "fenster": [
+    1460,
+    26,
+    3.0
+  ],
+  "stil": "papier-federaquarell",
+  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+  "werkzeug": "werkzeuge/raeume/insitu.py",
+  "dauer": 6.1,
+  "freistellen": {
+    "prompt": "Keep the trophy exactly as it is, with all its parts and colours. Paint everything else in the picture – the background, the walls, the floor and everything around it – in one flat, uniform pure green colour (#00FF00) without any texture, lines or shading. Nothing else changes.",
+    "seed": 3,
+    "ausschnitt": [
+      384,
+      215,
+      1218,
+      685
+    ]
+  },
+  "registrierung": {
+    "massstab": 1.0,
+    "dx": 0,
+    "dy": 0,
+    "korrelation": 0.9268
+  },
+  "urteil": "ok",
+  "bbox_buehne": [
+    1704.3,
+    128.7,
+    1758.0,
+    219.3
+  ],
+  "zoom": 3.0,
+  "guete": 6.04,
+  "stem": "kontor-trophaee-kampf-gold:s6",
+  "messung": {
+    "rechteck": [
+      606,
+      209,
+      1067,
+      688
+    ],
+    "drift_ring": 6.04,
+    "drift_global": 14.82,
+    "registrierung": {
+      "massstab": 1.0,
+      "dx": 0,
+      "dy": 0,
+      "korrelation": 0.9305
+    },
+    "flaeche_geraet": 24700,
+    "soll_flaeche": 26413,
+    "flaeche_objekt": 35317,
+    "flaeche_umfeld": 38795,
+    "randberuehrung": 0.0,
+    "hintergrund_anteil": 0.005,
+    "unten": 577,
+    "oben": 309,
+    "mitte_x": 806,
+    "hoehe": 277,
+    "breite": 167,
+    "fuss_abstand": -1,
+    "mitte_abstand": 5,
+    "ok": true,
+    "schatten_bbox": [
+      718,
+      311,
+      839,
+      623
+    ],
+    "glanz_bbox": [
+      719,
+      301,
+      905,
+      597
+    ],
+    "freistellen": {
+      "iou_differenzmaske": 0.627,
+      "versatz": [
+        2,
+        -4
+      ]
+    }
+  },
+  "geliefert": "2026-11-16 17:33"
+}

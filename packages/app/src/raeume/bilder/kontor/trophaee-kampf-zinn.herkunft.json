@@ -1,0 +1,103 @@
+{
+  "art": "insitu",
+  "auftrag": "kontor-trophaee-kampf-zinn",
+  "seed": 9,
+  "prompt": "Image 1 shows a study in a farmhouse: plastered walls above wooden panelling, a wall map, a window, a big wooden writing desk in the middle, an open wooden cupboard with shelves on the right and a wooden floor with a red rectangular frame drawn on it. Draw a small pewter sparring trophy exactly inside the red frame, filling it: a small narrow figure of dull grey pewter, twice as tall as wide, of two little dragons rearing up close together face to face with folded wings, on a low round plinth on a small square light wooden base, standing on the shelf; no crown, no ribbon. It carries no letters, numbers, symbols or writing of any kind. Draw it from the same viewpoint as the room, in the same light, at the size of the frame and with the same line width as the room around it. It casts no shadow, and no shadow is painted anywhere. Then remove the red frame completely and keep everything else in image 1 exactly unchanged. Same hand-coloured pen drawing: warm brown ink line work with fine hatching, transparent watercolour washes and cream paper left open for the lights; no opaque paint, no smooth digital shading, no white borders or white outlines around anything.",
+  "referenzen": [
+    "app:kontor/kontor-1 (Ausschnitt ab 1460,26, 3-fach, roter Zielrahmen (1698, 130, 1756, 222))"
+  ],
+  "hintergrund": "kontor/kontor-1",
+  "hintergrund_blob": "f765927cb54e84808dd2569b15236b61d583b2cd",
+  "rahmen": [
+    1698,
+    130,
+    1756,
+    222
+  ],
+  "fenster": [
+    1460,
+    26,
+    3.0
+  ],
+  "stil": "papier-federaquarell",
+  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+  "werkzeug": "werkzeuge/raeume/insitu.py",
+  "dauer": 6.1,
+  "freistellen": {
+    "prompt": "Keep the trophy exactly as it is, with all its parts and colours. Paint everything else in the picture – the background, the walls, the floor and everything around it – in one flat, uniform pure green colour (#00FF00) without any texture, lines or shading. Nothing else changes.",
+    "seed": 3,
+    "ausschnitt": [
+      384,
+      215,
+      1218,
+      685
+    ]
+  },
+  "registrierung": {
+    "massstab": 1.0,
+    "dx": 0,
+    "dy": 0,
+    "korrelation": 0.9015
+  },
+  "urteil": "ok",
+  "bbox_buehne": [
+    1705.7,
+    143.7,
+    1759.0,
+    220.7
+  ],
+  "zoom": 3.0,
+  "guete": 7.17,
+  "stem": "kontor-trophaee-kampf-zinn:s9",
+  "messung": {
+    "rechteck": [
+      606,
+      209,
+      1067,
+      688
+    ],
+    "drift_ring": 6.57,
+    "drift_global": 16.56,
+    "registrierung": {
+      "massstab": 1.0,
+      "dx": 0,
+      "dy": 0,
+      "korrelation": 0.8922
+    },
+    "flaeche_geraet": 18501,
+    "soll_flaeche": 26413,
+    "flaeche_objekt": 31057,
+    "flaeche_umfeld": 32853,
+    "randberuehrung": 0.0,
+    "hintergrund_anteil": 0.006,
+    "unten": 583,
+    "oben": 353,
+    "mitte_x": 815,
+    "hoehe": 258,
+    "breite": 182,
+    "fuss_abstand": -5,
+    "mitte_abstand": 14,
+    "ok": true,
+    "schatten_bbox": [
+      723,
+      342,
+      927,
+      602
+    ],
+    "glanz_bbox": [
+      712,
+      316,
+      912,
+      593
+    ],
+    "freistellen": {
+      "iou_differenzmaske": 0.705,
+      "versatz": [
+        2,
+        0
+      ]
+    },
+    "massstab_ist": 0.85
+  },
+  "geliefert": "2026-11-16 17:33"
+}

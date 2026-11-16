@@ -78,6 +78,7 @@ class Stueck:
     aenderung: str = ""             # Variante: Text der Bearbeitung
     schluesselfarbe: str = "gruen"
     loecher: str = "klein"
+    licht: str = "papier-boden"     # Lichtart der Schatten-Ebene (ebenen.py); `wand` für Hängendes
 
     @property
     def groesse(self) -> tuple[int, int]:
@@ -123,6 +124,14 @@ STUECKE: dict[str, Stueck] = {
         "on a broad square dark wooden base; the disc is the biggest part of the trophy and takes up its upper two "
         "thirds.")),
     # (s3–s6 mit „on top of a slender column“: lange Säule, kleine Scheibe – im Fach kaum zu erkennen; s4 noch am besten)
+    # Kampf (ADR 0028, Bänderkampf): zwei Drachen, die sich im Ring gegenüberstehen, mit wehenden Bändern
+    "kampf-gold": Stueck(_t("kampf-gold"), "schaustueck", "trophy", _pokal(), (
+        "A gilded trophy of two small dragons rearing up on their hind legs face to face, their front claws raised "
+        "against each other as in a sporting bout, each with a long fluttering gilded ribbon tied around its neck; "
+        "the two dragons stand on a low round gilded plinth on a square dark wooden base, and on the plinth between "
+        "their feet sits a clearly visible small golden royal crown with points; the pair of dragons is the biggest "
+        "part of the trophy.")),
+    # (s3–s6 mit „a small royal crown … floats on a short rod between their heads“: in keinem Seed eine Krone)
     "meisterpokal": Stueck(_t("meisterpokal"), "schaustueck", "cup", _pokal(gross=True), (
         "A large, splendid silver challenge cup with two big curved handles and a domed lid with a finial, on a round "
         "stepped black base with a band of small plain, smooth round silver medallions without any marks.")),
@@ -165,8 +174,18 @@ STUECKE["werkbank"] = Stueck("labor/werkbank", "objekt", "workbench and forge", 
     "tongs and files lying on it; on the right, directly beside it, a small square forge built of red brick about as "
     "high as the workbench, with glowing orange embers in its open hearth and a leather bellows on its side. The top of "
     "the forge is open: no chimney, no hood, no pipe. Both stand on their feet on one level line."), loecher="klein")
+# Verband eines geschonten Drachen (Blessur nach dem Kampf, ADR 0028; 2026-11-16): Anhänger mit weißer Binde, den die
+# App an die Boxtür und in die Box hängt und mit „geschont“ beschriftet (obere Hälfte frei). In situ auf der Halbtür
+# (insitu.py, vier Seeds) malte das Modell den Stall zu einem Schrank um, das Freistellen nahm dunkle Flecken mit.
+# (s3–s6 hochkant: schmale Anhänger, auf der Tür ≈ 40 px breit – zu schmal für die Schrift; jetzt quer)
+STUECKE["verband"] = Stueck("stall/verband", "wandstueck", "tag with its bandage", (100, 76), (
+    "A small wide rectangular board of pale planed wood, clearly wider than tall, with slightly rounded corners, "
+    "hanging from a short loop of brown string fixed at its two upper corners; a strip of clean white linen bandage "
+    "is wound twice around its left end and tied in a little knot, its two short ends hanging down. The rest of the "
+    "board, its middle and right part, is plain, blank pale wood."), licht="wand")
 for _k, _m, _w in (("messing", MESSING, ""), ("zinn", ZINN, "")):
-    for _d, _weiteres in (("schau", "the ribbon bow, "), ("rennen", "the column, "), ("zielschiessen", "the column, ")):
+    for _d, _weiteres in (("schau", "the ribbon bow, "), ("rennen", "the column, "), ("zielschiessen", "the column, "),
+                            ("kampf", "the ribbons, ")):
         STUECKE[f"{_d}-{_k}"] = Stueck(_t(f"{_d}-{_k}"), "schaustueck", "trophy", _pokal(), basis=f"{_d}-gold",
                                        aenderung=METALL.format(was="trophy", metall=_m, weiteres=_weiteres))
 STUECKE["rosette-bronze"] = Stueck(_t("rosette-bronze"), "schaustueck", "rosette and its stand", _pokal(),
@@ -402,7 +421,7 @@ def liefern(ids: list[str]) -> None:
                                   "lieferung": {"kante": LIEFER_KANTE, "guete": LIEFER_GUETE, "alpha": LIEFER_ALPHA}})
         # Schatten-Ebene für die Anzeigegröße (Bildpixel je Bühnenpixel)
         anzeige = min(st.kasten[0] * bild.height / bild.width, st.kasten[1])
-        v = insitu.schatten_ebene(st.schluessel, "papier-boden", bild.height / anzeige)
+        v = insitu.schatten_ebene(st.schluessel, st.licht, bild.height / anzeige)
         if v is not None:
             versaetze[st.schluessel] = v
         quellen[st.schluessel] = f"{WERKZEUG}: {sid} {stem}"

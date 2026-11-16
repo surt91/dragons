@@ -36,8 +36,10 @@
     winter: { himmel: '#d4dee6', fern: '#e8eef2', nah: '#f6f8fa', akzent: '#9aaab8' },
   } as const;
 
-  /** Form des Pokals je Disziplin: Schau Kelch mit Schleife, Rennen geflügelte Figur, Zielschießen Scheibe mit Flamme. */
-  // Platzhalter (Kampf im Kern, Bilder folgen): Der Kampf-Pokal zeigt bis zu seinem Bild den Kelch der Schau.
+  /**
+   * Form des gezeichneten Pokals je Disziplin, falls ein Bild fehlt: Schau Kelch mit Schleife, Rennen geflügelte Figur,
+   * Zielschießen Scheibe mit Flamme, Kampf (gemalt: zwei Drachen) ebenfalls der Kelch.
+   */
   const POKAL_FORM = { schau: 'kelch', rennen: 'figur', zielschiessen: 'scheibe', kampf: 'kelch' } as const satisfies Readonly<Record<Disziplin, string>>;
   const anteil = (wert: number, min: number, max: number): number => Math.max(0, Math.min(1, (wert - min) / (max - min)));
 

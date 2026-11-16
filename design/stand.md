@@ -9,7 +9,7 @@ Stand: 2026-11-17, nach Spieltest 2. Die Zweige `kampfliga` (ADR 0033, vorher al
 Die Befunde aus [Spieltest 2](reviews/2026-11-17-spieltest-2-befunde.md) sind auf sechs Agenten in eigenen Worktrees verteilt (unter `.claude/worktrees/`, Zweige `worktree-agent-…`). Je Zweig: prüfen (Tests, Typprüfung, Bilder ansehen, Bericht der Abschlussprüfung), mit `--no-ff` zusammenführen, nach der letzten Zusammenführung eine Abschlussprüfung an `main`, pushen, Worktrees entfernen.
 
 1. ~~Gründerwerkstatt~~: in `main` (Nr. 1 Text, 2–5); Abnahme im Spiel unter `?gruenden=1`. Neu: Weibchen oder Männchen wählt man über Knöpfe über der Tabelle, der Klick aufs Bild öffnet die Großansicht.
-2. Darstellung: Nr. 1 (vier Flügel), 6 (Keulenschwanz), 7 (Kiefer beim Fressen).
+2. ~~Darstellung~~: in `main` (Nr. 1 vier Flügel, 6 neue Keule, 7 Kauen an der Boxtür); abzunehmen: Keule und Urschwinge im Liegen.
 3. Raumbilder und Startgebäude: Nr. 8–13 (Jost, nur Kontor/Stall/Bruthaus/Sonnenwiese zu Beginn, ohne Briefkasten und Wiesenschild, Trophäenzimmer, Trainingsplatz, Kontor-Kalender, Dossier-Siegel).
 4. Texte: Nr. 14–23 (Briefe als Briefe, Abenteuerbuch mit der Stimme des Autors, „anmelden“, Anschlagbrett, Kampfworte, Rivalenbriefe, Titel ohne Jahr, Zustände, Einladungen) und der Rest aus `abenteuer-kern` (Anmerkung des Buchautors, Beispielsätze zur Abnahme).
 5. Ehrungen: Nr. 24–27 und wo der Titel steht (Preisverleihung, Pokale anklickbar mit Bearbeiten-Modus, eigene kleinere Dorfmeisterpokale, Jahreswertung sofort).

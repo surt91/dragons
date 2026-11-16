@@ -6,7 +6,7 @@ import {
   type AnlageId, type GebaeudeId, bindungsstufe, istUnterwegs, gebaeudeInfo, lebensphase, ruhestaendler, stallDrachen, trainingsplatz, ungelesenePost,
 } from '@drachen/kern';
 import { fenster, zumRaum, type RaumId } from '../lib/fenster.ts';
-import { erstesBild, gibtBild, istPlatzhalter } from './bilder.ts';
+import { erstesBild, gibtBild } from './bilder.ts';
 import { HOF } from './daten/hof.ts';
 import { anker, anzahl, drachenAussehen, flaeche, grundSzene, jahreszeitVon, kurzname } from './hilfen.ts';
 import { waehlePose } from './posen.ts';
@@ -60,13 +60,13 @@ export function aufbauenHof(k: RaumKontext, v: Variante): Szene {
     });
   }
 
-  // Trainingsplatz (ADR 0022): erscheint mit der ersten gebauten Anlage; ein Bild für alle Stufen
+  // Trainingsplatz (ADR 0022): erscheint mit der ersten gebauten Anlage; ein Bild für alle Stufen, im Winter verschneit
+  // (in situ gemalt, Anker je Fassung). Herbst und Frühling zeigen das Sommerbild: Wiese ist nicht freigestellt.
   if (trainingsplatz(s).sichtbar) {
-    const a = anker(v, 'trainingsplatz');
-    const bild = winter && gibtBild('hof/trainingsplatz-winter') ? 'hof/trainingsplatz-winter' : 'hof/trainingsplatz';
+    const ankerId = winter ? 'trainingsplatz-winter' : 'trainingsplatz';
+    const a = anker(v, ankerId);
     objekte.push({
-      art: 'bild', id: 'trainingsplatz', anker: 'trainingsplatz', bild, x: a.x, y: a.y, ...(a.b !== undefined ? { b: a.b } : {}),
-      ...(winter && bild === 'hof/trainingsplatz' ? { winterFilter: true } : {}), ...(istPlatzhalter(bild) ? { platzhalter: true } : {}),
+      art: 'bild', id: 'trainingsplatz', anker: ankerId, bild: `hof/${ankerId}`, x: a.x, y: a.y, ...(a.b !== undefined ? { b: a.b } : {}),
       schatten: false, hotspot: { text: 'Trainingsplatz – betreten', aktion: zumRaum('trainingsplatz'), zeiger: 'gehen' },
     });
   }

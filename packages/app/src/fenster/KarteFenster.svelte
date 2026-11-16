@@ -1,9 +1,9 @@
 <!--
   Wandkarte im Kontor, groß (design/systeme/abenteuer.md, „Karte im Kontor“): die Gegend mit Gestüt und Stadt; jedes
   Ausflugsziel, an dem das Gestüt war, steht darauf, eines mit gehobenem Schatz mit Kreuz, eines, von dem man nur gehört
-  hat, gestrichelt. Unbekanntes bleibt weiß – die Karte verrät nicht mehr als das Abenteuerbuch (`karte(stand)` im Kern).
+  hat, gestrichelt. Unbekanntes bleibt unbeschriftet – die Karte verrät nicht mehr als das Abenteuerbuch (`karte(stand)`).
   Ein Klick auf ein Ziel schlägt seine Seite im Abenteuerbuch auf; die Stadt bleibt über die Karte erreichbar, wie bisher
-  über die Wandkarte im Raum (Wahl zur Abnahme). Das Kartenbild ist eine Platzhalter-Skizze (`lib/karte.ts`).
+  über die Wandkarte im Raum (Wahl zur Abnahme). Das Kartenbild ist gemalt, ohne Schrift (`lib/karte.ts`).
 -->
 <script lang="ts">
   import { AUSFLUGSZIELE, type AusflugszielId, karte } from '@drachen/kern';

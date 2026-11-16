@@ -21,6 +21,7 @@ import {
   lebensendeAlter, lebensphase, mitDrache, phaenotypVon, planVon, stallDrachen, unterbringung, zufallsstrom,
 } from './grundlagen.ts';
 import { marktWoche } from './markt.ts';
+import { stellwerte } from './stellwerte.ts';
 import { ABSENDER, AMTLICHER_GRUSS, briefschluss, raeumeEinladungenAuf, schreibeBrief } from './post.ts';
 import { type Zuwendung, eigenheitTrainingsFaktor, werteZuwendungAus } from './zuwendung.ts';
 import { schreibeBindungsmomente } from './bindungsmomente.ts';
@@ -204,7 +205,7 @@ export function beendeWoche(stand: Spielstand): { stand: Spielstand; bericht: Wo
     const phase = lebensphase(d0, s.woche, ph);
     const plan = planVon(s, d0, phase);
     const coach = plan.training ? besterCoach(s, plan.training) : null;
-    const r = entwickleDrache(d0, plan, phase, s.woche, ph, {
+    const r = entwickleDrache(d0, plan, phase, s.woche, ph, stellwerte(s), {
       trainingsFaktor: (1 + COACH_TRAINING_JE_SKILL * (coach?.stufe ?? 0)) * eigenheitTrainingsFaktor(d0) * (JUNG.has(phase) ? mentorFaktor : 1)
         * (plan.training ? anlagenTrainingsFaktor(s, plan.training) : 1),
       erschoepfungsFaktor: hatEigenheit(d0, 'faulpelz') ? EIGENHEIT_WIRKUNG.faulpelzErschoepfung : 1,

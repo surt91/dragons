@@ -20,7 +20,7 @@ import { anker, ankerReihe, anzahl, flaeche, gold, grundSzene, jahreszeitVon, re
 import { PLAKETTE_FLAECHE, PLAKETTE_ZOOM, TROPHAEEN_ZOOM, stueckAnsicht, stueckText } from './trophaeen.ts';
 import type { Flaeche, Objekt, Polygon, Punkt, RaumDef, RaumKontext, Schild, Szene, Variante } from './typen.ts';
 
-/** Die Tür ins Trophäenzimmer an der rechten Seitenwand (Platzhalter, bis sie ins Kontorbild gemalt ist). */
+/** Die Tür ins Trophäenzimmer an der rechten Seitenwand (in situ gemalter Bildteil, in allen Stufen derselbe). */
 export const TUER_BILD = 'kontor/tuer-trophaeenzimmer';
 
 /** Gebäude, deren nächste Stufe gerade bezahlbar und erlaubt ist (dann liegt ein Plan auf dem Bautisch). */
@@ -87,7 +87,7 @@ export function aufbauenKontor(k: RaumKontext, v: Variante): Szene {
     id: 'zuchtbuch', anker: 'zuchtbuch', x: za.x, y: za.y, schatten: { breite: 0.8, hoehe: 0.1, deckung: 0.4 },
     hotspot: { text: `Zuchtbuch: ${eingetragen} von ${ZUCHTBUCH.plaetze} eingetragen – aufschlagen`, aktion: fenster({ art: 'zuchtbuch' }), zeiger: 'benutzen' },
   }, { typ: 'buch' }, (za.h ?? 100) * 0.8, za.h ?? 100, gibtBild('kontor/zuchtbuch') ? 'kontor/zuchtbuch' : 'requisiten/lebensbuch'));
-  // Abenteuerbuch links auf dem Schreibtisch, unter der Wandkarte (gezeichneter Platzhalter, bis `kontor/abenteuerbuch` gemalt ist)
+  // Abenteuerbuch links auf dem Schreibtisch, unter der Wandkarte (in situ gemalt; ohne Bild ein gezeichneter Platzhalter)
   const ab = anker(v, 'abenteuerbuch');
   const neu = abenteuerbuch(s).neu;
   objekte.push(requisite({

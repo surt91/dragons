@@ -18,7 +18,7 @@ Ein neues Spiel beginnt mit einer **Gründungsurkunde**. Das ist ein Pergament i
 
 ## Schwierigkeitsgrade
 
-Die Schwierigkeit ändert den **Rahmen, nicht die Regeln**: Genetik, Leistungskorridor und Informationsebenen sind auf allen Stufen gleich. Die Tabelle ist das Konzept für Phase 5; alle Zahlen darin sind Startwerte. Was heute gilt, steht im Code: Das Spiel kennt bisher nur einen Grad, sein Startgold ist `START.geld` in [`packages/kern/src/spiel/daten/wirtschaft.ts`](../../packages/kern/src/spiel/daten/wirtschaft.ts). „Ausgewogen“ entspricht diesem Wert, die anderen Grade setzen ihn höher oder niedriger.
+Die Schwierigkeit ändert den **Rahmen, nicht die Regeln**: Genetik, Leistungskorridor und Informationsebenen sind auf allen Stufen gleich. Die Tabelle ist das Konzept für Phase 5; alle Zahlen darin sind Startwerte. Was heute gilt, steht im Code: Das Spiel kennt bisher nur einen Grad, sein Startgold ist `START.geld` in [`packages/kern/src/spiel/daten/wirtschaft.ts`](../../packages/kern/src/spiel/daten/wirtschaft.ts). „Ausgewogen“ entspricht diesem Wert, die anderen Grade setzen ihn höher oder niedriger. Wo die Stellgrößen eines Grads im Code sitzen (Startgold, Preise, Gegnerniveau, Führungsdeckel der Gegner) und wie ein Grad sie verstellt: README des Kerns, Abschnitt „Stellwerte“ ([`packages/kern/src/spiel/README.md`](../../packages/kern/src/spiel/README.md)).
 
 | | Gemütlich | Ausgewogen | Anspruchsvoll | Meisterzüchter |
 |---|---|---|---|---|

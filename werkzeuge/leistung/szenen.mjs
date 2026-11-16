@@ -70,6 +70,18 @@ const weiter = (welcher) => async (page) => {
 };
 
 /**
+ * Ein Fenster mit vielen fremden Drachen nach `sekunden` Leerlauf im Raum öffnen (Stand `zucht`): misst, was das
+ * Vorrechnen im Leerlauf (Muster der Drachen des Stands) dem Öffnen erspart.
+ */
+const nachLeerlauf = (raum, hotspotText, art, sekunden) => ({
+  adresse: `/?demo=zucht#/${raum}`,
+  schritte: [
+    { name: 'leerlauf', dauerMs: sekunden * 1000 },
+    { name: art, bis: fensterOffen(art), tun: hotspot(hotspotText) },
+  ],
+});
+
+/**
  * Szenen: `adresse` (ohne Host), `schritte` mit `name` und `tun` (danach bis zur Ruhe gemessen) oder `dauerMs` (feste
  * Zeit, danach Kennzahlen je Sekunde); `bis`: Ausdruck, der wahr sein muss, bevor „bereit“ zählt. `kalt`: Der Start selbst wird gemessen (frischer Browser, Netzprotokoll).
  */
@@ -85,6 +97,10 @@ export const SZENEN = {
       { name: 'stadt', tun: hash('#/stadt') },
       { name: 'zurueck-stall', tun: hash('#/stall') },
     ],
+  },
+  // wie `fenster`, danach 30 s Ruhe: Was gibt Chromium von sich aus wieder frei (Caches im GPU-Prozess)?
+  get 'fenster-ruhe'() {
+    return { ...this.fenster, schritte: [...this.fenster.schritte, { name: 'ruhe', dauerMs: 30_000 }] };
   },
   fenster: {
     // Fenster über die Hotspot-Liste öffnen (`?fenster=` wirkt nur beim Laden der Seite)
@@ -109,7 +125,13 @@ export const SZENEN = {
       { name: 'bis-halt', tun: weiter('bis-halt') },
     ],
   },
+  'zuchtbuch-5s': nachLeerlauf('kontor', 'Zuchtbuch:', 'zuchtbuch', 5),
+  'zuchtbuch-30s': nachLeerlauf('kontor', 'Zuchtbuch:', 'zuchtbuch', 30),
+  'paarungsbuch-5s': nachLeerlauf('bruthaus', 'Paarungsbuch', 'paarung', 5),
+  'paarungsbuch-30s': nachLeerlauf('bruthaus', 'Paarungsbuch', 'paarung', 30),
   'ruhe-stall': { adresse: '/?demo=ausgebaut#/stall', schritte: [{ name: 'ruhe', dauerMs: 10_000 }] },
+  // Box im Stand `zucht` gleich nach dem Start (der Drache bewegt sich): Bildrate, während Muster vorgerechnet werden
+  'ruhe-box-zucht': { adresse: '/?demo=zucht#/box/D3', schritte: [{ name: 'ruhe', dauerMs: 10_000 }] },
   'ruhe-fenster': { adresse: '/?demo=ausgebaut#/box/D3?fenster=steckbrief:D3', schritte: [{ name: 'ruhe', dauerMs: 10_000 }] },
   rennen: { adresse: '/?demo=ausgebaut#/minispiele?spiel=rennen&test=gut', schritte: [{ name: 'laufend', dauerMs: 10_000, warteAuf: 'canvas' }] },
   schau: { adresse: '/?demo=ausgebaut#/minispiele?spiel=schau&test=gut', schritte: [{ name: 'laufend', dauerMs: 10_000, warteAuf: 'canvas' }] },

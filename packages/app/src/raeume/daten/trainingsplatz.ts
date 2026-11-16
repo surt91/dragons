@@ -4,14 +4,14 @@
  * Stufe; der vierte bleibt frei für den Kampfring. Ungebaute Anlagen zeigen nur die Wiese.
  *
  * Maßstab: Menschenmaß im Freien, etwas näher als die Stadt (Weltmaßstab 0,36: ein Mensch ≈ 200 px). Keine Drachen.
- * Hintergrund und Bildteile sind Platzhalter-Skizzen (`werkzeuge/platzhalter.py`, Lage dort in `TP_*`), bis sie gemalt
- * sind; ein gemaltes Bild unter demselben Schlüssel ersetzt sie ohne Codeänderung.
+ * Der Hintergrund ist gemalt (werkzeuge/raeume: Skizze nach `layout.TRAININGSPLATZ`, dieselben Stellplätze wie hier,
+ * abgeglichen in test/trainingsplatz.test.ts).
  *
- * Anker: `stellplatz-1…4` (Mitte der Vorderkante einer Anlage, Breite `b`), `coach-<i>-1`, `coach-<i>-2` (Fußpunkte der
- * Coaches vor Stellplatz i). Fläche: `ausgang` (Weg vorn). Keine Masken.
+ * Anker: `stellplatz-1…4` (Mitte der Vorderkante eines Stellplatzes, Breite `b`; Schild), `anlage-<anlage>-<stufe>`
+ * (Lage des gemalten Bildteils, `ANLAGEN_LAGE`), `coach-<i>-1`, `coach-<i>-2` (Fußpunkte der Coaches vor Stellplatz i).
+ * Fläche: `ausgang` (Weg vorn). Keine Masken.
  */
 import type { AnlageId } from '@drachen/kern';
-import { istPlatzhalter } from '../bilder.ts';
 import type { Anker, Variante } from '../typen.ts';
 
 export const TRAININGSPLATZ_BREITE = 2800;
@@ -29,12 +29,30 @@ export const STELLPLATZ_DER_ANLAGE = {
   schiessstand: 3,
 } as const satisfies Readonly<Record<AnlageId, number>>;
 
-/** Mitten der Stellplätze (x) und ihre Vorderkante (y); passend zur Skizze. */
+/** Mitten der Stellplätze (x) und ihre Vorderkante (y); gleich in werkzeuge/raeume/layout.py (`TRAININGSPLATZ`). */
 const MITTEN = [470, 1110, 1750, 2390] as const;
 const FUSS = 760;
 const ANLAGE_BREITE = 560;
 /** Höhe eines Menschen vor den Anlagen. */
 export const PERSON_HOEHE = 200;
+
+/** Ausbaustufen der Anlagen mit eigenem Bild. */
+export type AnlageBild = `${AnlageId}-${1 | 2}`;
+
+/**
+ * Lage der gemalten Anlagen je Stufe (Anker `anlage-<anlage>-<stufe>`): Fußpunkt, wie das Manifest ihn im Bild misst,
+ * und Breite auf der Bühne – so steht jeder Bildteil genau dort, wo er auf das Panorama gemalt wurde
+ * (werkzeuge/raeume/insitu.py, Aufträge `tp-…`; abgeglichen mit `bbox_buehne` der Herkunft in
+ * test/trainingsplatz.test.ts). Vollständig über Anlagen und Stufen.
+ */
+export const ANLAGEN_LAGE = {
+  'praesentationsring-1': { x: 478, y: 742, b: 555 },
+  'praesentationsring-2': { x: 476, y: 742, b: 647 },
+  'flugparcours-1': { x: 1089, y: 735, b: 571 },
+  'flugparcours-2': { x: 1057, y: 740, b: 592 },
+  'schiessstand-1': { x: 1615, y: 745, b: 453 },
+  'schiessstand-2': { x: 1666, y: 747, b: 492 },
+} as const satisfies Readonly<Record<AnlageBild, Anker>>;
 
 function stellplatzAnker(): Record<string, Anker> {
   const a: Record<string, Anker> = {};
@@ -43,6 +61,7 @@ function stellplatzAnker(): Record<string, Anker> {
     a[`coach-${i + 1}-1`] = { x: x + 200, y: 850, h: PERSON_HOEHE };
     a[`coach-${i + 1}-2`] = { x: x - 200, y: 850, h: PERSON_HOEHE };
   });
+  for (const [k, lage] of Object.entries(ANLAGEN_LAGE)) a[`anlage-${k}`] = lage;
   return a;
 }
 
@@ -53,7 +72,6 @@ export const TRAININGSPLATZ: Variante = {
   blickStart: MITTEN[1],
   weltmassstab: 0.36,
   licht: { art: 'tag', x: 0.2, y: 0 },
-  platzhalter: istPlatzhalter('trainingsplatz/trainingsplatz') ? 'Trainingsplatz: Platzhalter-Skizze' : undefined,
   anker: stellplatzAnker(),
   masken: [],
   flaechen: {

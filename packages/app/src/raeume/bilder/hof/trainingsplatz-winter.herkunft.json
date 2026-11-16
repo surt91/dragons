@@ -1,0 +1,102 @@
+{
+  "art": "insitu",
+  "auftrag": "hof-trainingsplatz-winter",
+  "seed": 4,
+  "prompt": "Change only the fenced training ground in this picture: it is now winter: snow covers the ground inside and around the fence and lies on the rails, on the target and on the ring; the masts and pennants stay as they are. Keep its shape, size and position and everything else in the picture exactly unchanged; no shadows are added. Same hand-coloured pen drawing: warm brown ink line work with fine hatching, transparent watercolour washes and cream paper left open for the lights; no opaque paint, no smooth digital shading, no white borders or white outlines around anything.",
+  "referenzen": [
+    "insitu:hof-trainingsplatz:s5 (gerichtetes Fenster)"
+  ],
+  "hintergrund": "hof/hof-sommer",
+  "hintergrund_blob": "0607222d7389fee6d3fed63243e2092cdeb51edd",
+  "rahmen": [
+    559,
+    450,
+    769,
+    565
+  ],
+  "fenster": [
+    397,
+    358,
+    3.0
+  ],
+  "stil": "papier-federaquarell",
+  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+  "werkzeug": "werkzeuge/raeume/insitu.py",
+  "dauer": 6.2,
+  "freistellen": {
+    "prompt": "Keep the fenced training ground exactly as it is, with all its parts and colours. Paint everything else in the picture – the background, the walls, the floor and everything around it – in one flat, uniform pure green colour (#00FF00) without any texture, lines or shading. Nothing else changes.",
+    "seed": 3,
+    "ausschnitt": [
+      266,
+      147,
+      1336,
+      750
+    ]
+  },
+  "registrierung": {
+    "massstab": 0.99,
+    "dx": 2,
+    "dy": -4,
+    "korrelation": 0.8094
+  },
+  "urteil": "ok",
+  "bbox_buehne": [
+    590.0,
+    449.3,
+    762.0,
+    564.0
+  ],
+  "zoom": 3.0,
+  "guete": 17.8,
+  "stem": "hof-trainingsplatz-winter:s4",
+  "messung": {
+    "rechteck": [
+      173,
+      153,
+      1600,
+      725
+    ],
+    "drift_ring": 17.8,
+    "drift_global": 41.82,
+    "registrierung": {
+      "massstab": 1.01,
+      "dx": 0,
+      "dy": 2,
+      "korrelation": 0.8059
+    },
+    "flaeche_geraet": 75424,
+    "soll_flaeche": 119542,
+    "flaeche_objekt": 174464,
+    "flaeche_umfeld": 263963,
+    "randberuehrung": 0.0,
+    "hintergrund_anteil": 0.018,
+    "unten": 616,
+    "oben": 329,
+    "mitte_x": 717,
+    "hoehe": 493,
+    "breite": 882,
+    "fuss_abstand": 28,
+    "mitte_abstand": -84,
+    "ok": true,
+    "schatten_bbox": [
+      179,
+      177,
+      1139,
+      725
+    ],
+    "glanz_bbox": [
+      351,
+      153,
+      1252,
+      659
+    ],
+    "freistellen": {
+      "iou_differenzmaske": 0.172,
+      "versatz": [
+        8,
+        8
+      ]
+    }
+  },
+  "geliefert": "2026-11-16 01:39"
+}

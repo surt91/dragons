@@ -90,9 +90,10 @@ export const HOF: Variante = {
     // Briefkasten am Weg vor dem Kontor (Fußpunkt des Pfostens, Breite des Bilds; in situ gezeichnet,
     // werkzeuge/raeume/insitu.py hof-briefkasten)
     briefkasten: { x: 731, y: 614, h: 63 },
-    // Trainingsplatz (ADR 0022) auf der freien Wiese links vom Kontor, unter dem Labor (Platzhalter; deckt nur einen
-    // Busch und einen Stein des Hintergrunds)
-    trainingsplatz: { x: 320, y: 565, b: 210 },
+    // Trainingsplatz (ADR 0022) auf der freien Wiese links vom Kontor, unter dem Labor; in situ gemalt
+    // (werkzeuge/raeume/insitu.py hof-trainingsplatz, Fußpunkt laut Manifest, Breite des Bilds)
+    trainingsplatz: { x: 294, y: 561, b: 168 },
+    'trainingsplatz-winter': { x: 298, y: 564, b: 172 },
   },
   masken: [],
   flaechen: {

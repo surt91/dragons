@@ -3,7 +3,7 @@
   Gene oder Anlagen lesen, zeigen mit der Schierlampe ihren Bereich schon im Ei.
 -->
 <script lang="ts">
-  import { GERAETE, belegteStellplaetze, kapazitaet, kaufeGeraet, pruefeGeraetekauf } from '@drachen/kern';
+  import { GERAETE, belegteStellplaetze, geraetPreis, kapazitaet, kaufeGeraet, pruefeGeraetekauf } from '@drachen/kern';
   import Fenster from './Fenster.svelte';
   import Portraet from './Portraet.svelte';
   import Aktionsknopf from '../lib/komponenten/Aktionsknopf.svelte';
@@ -29,7 +29,7 @@
         {#if da}
           <span class="abzeichen moos"><Piktogramm name="haken" /> vorhanden</span>
         {:else}
-          <Aktionsknopf art="klein" grund={pruefeGeraetekauf(s, g.id)} onclick={() => spiel.tue((st) => kaufeGeraet(st, g.id), `${g.name} ist geliefert und aufgestellt.`)}>Kaufen · {formatGold(g.preis)}</Aktionsknopf>
+          <Aktionsknopf art="klein" grund={pruefeGeraetekauf(s, g.id)} onclick={() => spiel.tue((st) => kaufeGeraet(st, g.id), `${g.name} ist geliefert und aufgestellt.`)}>Kaufen · {formatGold(geraetPreis(s, g.id))}</Aktionsknopf>
         {/if}
       </li>
     {/each}

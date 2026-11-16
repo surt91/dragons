@@ -1,13 +1,14 @@
 <!--
   ErinnerungBild: eine Erinnerung im gemalten Bilderrahmen (Erinnerungswand, ADR 0023) für Fenster. Das Bildnis zeigt
-  den Drachen aus dem Renderer (Kopf und Hals), die übrigen Arten eine einfache gezeichnete Form je Art (Platzhalter,
-  bis die Erinnerungen gemalt sind: Haken `data-platzhalter`); die Gedenktafel trägt einen Trauerflor.
+  den Drachen aus dem Renderer (Kopf und Hals), die übrigen Arten ihr gemaltes Bild bzw. eine gezeichnete Form
+  (Platzhalter, Haken `data-platzhalter`: der Moment); die Gedenktafel trägt einen Trauerflor.
 -->
 <script lang="ts">
   import type { ErinnerungInfo } from '@drachen/kern';
   import Requisite from '../../buehne/Requisite.svelte';
   import { bildUrl } from '../../raeume/bildquellen.ts';
   import { gibtBild } from '../../raeume/bilder.ts';
+  import { erinnerungBild } from '../../raeume/trophaeen.ts';
   import { drachenAussehen } from '../../raeume/hilfen.ts';
   import { spiel } from '../spiel.svelte.ts';
   import { drachenRaumBild, drachenRaumBildSofort } from '../drachenbilder.ts';
@@ -23,6 +24,7 @@
   const innenB = $derived(Math.round(breite * 0.7));
   const innenH = $derived(Math.round(hoehe * 0.72));
   const rahmen = gibtBild('requisiten/bilderrahmen') ? bildUrl('requisiten/bilderrahmen') : null;
+  const gemalt = $derived(erinnerungBild(erinnerung.art));
   const drachenId = $derived(erinnerung.erinnerung.art === 'bildnis' ? erinnerung.erinnerung.drachenId : null);
   const dichte = Math.min(2, Math.max(1, globalThis.devicePixelRatio || 1));
   let url = $state<string | null>(null);
@@ -56,14 +58,16 @@
   style:height="{hoehe}px"
   style:background-image={rahmen ? `url(${rahmen})` : undefined}
   data-erinnerung-art={erinnerung.art}
-  data-platzhalter={erinnerung.art === 'bildnis' ? undefined : ''}
+  data-platzhalter={erinnerung.art === 'bildnis' || gemalt ? undefined : ''}
   aria-hidden="true"
 >
   <span class="erinnerung-innen" style:width="{innenB}px" style:height="{innenH}px">
     {#if drachenId}
       {#if url}<img src={url} alt="" draggable="false" class:gedaempft={erinnerung.gedenktafel} />{/if}
     {/if}
-    {#if erinnerung.art !== 'bildnis' || erinnerung.gedenktafel}
+    {#if gemalt}
+      <img src={bildUrl(gemalt)} alt="" draggable="false" />
+    {:else if erinnerung.art !== 'bildnis' || erinnerung.gedenktafel}
       <span class="erinnerung-form"><Requisite requisit={{ typ: 'erinnerung', art: erinnerung.art, gedenktafel: erinnerung.gedenktafel }} b={innenB} h={innenH} /></span>
     {/if}
   </span>

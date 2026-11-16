@@ -27,7 +27,8 @@ _STIL_AUSSEN = SATZ["aussen"]    # Übersicht, Straße, Außenräume: nur das Dr
 
 # ---------------------------------------------------------------- Ziele: Art und Größe im Export
 # Art: "hintergrund" (1600 × 900) | "panorama" (Höhe 900) | "sprite" (auf Umriss zugeschnitten) | "textur"
-# Kante: größte Kante des Sprites in Pixeln (≈ 1,3–1,6 × der größten Anzeigegröße auf der Bühne)
+# Kante: größte Kante des Sprites in Pixeln (≈ 1,3–1,6 × der größten Anzeigegröße auf der Bühne); bei Panoramen die
+# Zielbreite (0: wie erzeugt)
 
 ZIELE: dict[str, tuple[str, int]] = {}
 
@@ -510,6 +511,14 @@ _add("neu-schreiberin-portraet", Bild("portraets/verband", PORTRAET.replace(" On
                                       "else.", " Only this person, isolated on the same plain paper, nothing else."),
                                       referenzen=["@figuren/schreiberin"], seeds=[3, 4, 5], geaendert_min=0,
                                       diff_max=999))
+# Porträt des Schießmeisters (2026-11-16) als Bearbeitung der gelieferten Figur (das Rohbild der Figur liegt nicht
+# mehr vor; die App-Fassung ist schon im Stil). Ohne Porträt zeigte das Personenfenster einen Ausschnitt der Figur.
+ZIELE["portraets/schiessmeister-konrad"] = ("sprite", 600)
+_add("neu-schiessmeister-konrad-portraet", Bild(
+    "portraets/schiessmeister-konrad", PORTRAET.replace(" Only this person, isolated, nothing else.",
+                                                        " Only this person, isolated on plain cream paper, nothing "
+                                                        "else."),
+    referenzen=["app:figuren/schiessmeister-konrad"], seeds=[3, 4, 5], geaendert_min=0, diff_max=999))
 
 # Requisiten der App: Strohlager (Notunterbringung im Stallgang), Pergament, Lebensbuch, Bilderrahmen, Rosetten in
 # Silber und Bronze (Pokale der Plätze 2 und 3)
@@ -852,6 +861,24 @@ _add("haendlerhof-koppel-innen", Bild(
     "haendlerhof/haendlerhof-koppel", _SKIZZE + _HOF_KOPPEL_INNEN + _STIL_AUSSEN, breite=2688, hoehe=928,
     referenzen=["skizze-haendlerhof-koppel-innen"], seeds=[3, 4, 5, 6, 7, 8, 9, 10], diff_max=999))
 
+# Trainingsplatz (ADR 0022, 2026-11-16): leeres Panorama im Freien in Menschenmaß nach der Skizze (layout.TRAININGSPLATZ);
+# die Anlagen zeichnet insitu.py auf die gelieferte Wiese (Aufträge `tp-…`). Nichts darf auf der Wiese stehen, sonst
+# stünde es unter einer Anlage. Ein Bild für alle Jahreszeiten wie Stadt und Händlerhof. Zielbreite 2800 (kante).
+_TRAININGSPLATZ = ("a wide, open training ground for dragons on a meadow outside a stud farm on a sunny summer day, "
+                   "seen frontally like a theatre stage. Across the back runs a simple, low wooden fence of posts and "
+                   "two rails; behind it a strip of meadow, irregular groups of leafy trees of different sizes, a "
+                   "small wooden tool shed with a shingled roof and soft green hills under a pale sky. On the far left, "
+                   "in front of the fence, stands one big old linden tree. In front of the fence lies a wide, flat, completely empty meadow of short, trampled grass "
+                   "with a few small wildflowers and some worn, sandy patches, with nothing standing on it. Along the "
+                   "bottom edge runs a sandy path. No buildings, no equipment, no animals, no people, no signs, no "
+                   "lettering. ")
+ZIELE["trainingsplatz/trainingsplatz"] = ("panorama", 2800)
+# v1 (gleichmäßige Baumreihe in der Skizze): sechs von sechs sauber, aber eintönig – eine Allee aus gleichen Kugeln
+# hinter einem endlosen Zaun. v2: unregelmäßige Baumgruppen, Geräteschuppen, Linde links (außerhalb der Stellplätze).
+_add("trainingsplatz-v2", Bild(
+    "trainingsplatz/trainingsplatz", _SKIZZE + _TRAININGSPLATZ + _STIL_AUSSEN, breite=2896, hoehe=928,
+    referenzen=["skizze-trainingsplatz"], seeds=[3, 4, 5, 6, 7, 8], diff_max=999))
+
 # Bruthaus als Panorama mit Kinderstube (Neuaufbau 2026-11-13, Arbeitspaket 4; layout.BRUTHAUS_PANORAMA, Skizze
 # skizze-bruthaus-panorama-<stufe>): links der Brutbereich, rechts hinter einem niedrigen Zaun die Kinderstube, je
 # Stufe reicher eingerichtet. Innenraum: Stil-Satz der Papierbühne. Nester, Eier, Flammen, Thermometer und Schierlampe
@@ -927,3 +954,117 @@ _STADT_HAENDLER = (
 _add("stadt-haendler", Bild(
     "stadt/haendler-abschnitt", _SKIZZE + _STADT_HAENDLER + _STIL_AUSSEN, breite=1024, hoehe=928,
     referenzen=["skizze-stadt-haendler"], seeds=[3, 4, 5, 6, 7, 8], diff_max=999))
+
+# Trophäenzimmer (ADR 0023, 2026-11-16): feierlicher Raum hinter der Tür im Kontor, Panorama in Menschenmaß nach der
+# Skizze (layout.TROPHAEENZIMMER). Alle Möbel leer – Trophäen, Fundstücke, Rahmen und Wandstücke setzt die App an die
+# Raster der Raumdaten. Stufe 1 nach der Skizze; Stufe 2 und 3 als Ausbau des gewählten Bilds (trophaeenzimmer.py).
+# Druckbild ohne Bühne mit benannten Innenraumfarben (wie das Bruthaus; der Bühnen-Satz malt Papiermodelle).
+_TROPHAEENZIMMER = (
+    "a wide panoramic view of a solemn, festive trophy room in an old manor house, seen frontally like a theatre "
+    "stage, in warm candle light. The upper wall is covered with deep wine-red damask wallpaper, the lower wall with "
+    "walnut panelling under a thin gilded rail, a dark wooden ceiling beam with a gilded moulding at the top and a "
+    "floor of honey-coloured wooden boards. From left to right: a tall panelled wooden door in a dark frame; a tall "
+    "open display cabinet of honey-brown oak without doors, its dark back wall divided by plain wooden shelf boards "
+    "exactly where the sketch shows them, all shelves completely empty; a faded lighter rectangle on the wallpaper with "
+    "a small brass hook above it where a picture once hung; a brass chandelier with candles hanging from the ceiling; "
+    "a glass display case on a low wooden stand with legs, its back lined with plain deep blue velvet, completely empty "
+    "inside; two brass wall sconces with candles; on the right wall a group of faded lighter rectangles on the "
+    "wallpaper, each with a small brass hook above it, where pictures once hung, all bare; below them a long, low chest "
+    "of drawers of dark wood with brass handles, its top completely empty; at the front right a wooden treasure chest "
+    "with a domed lid and brass bands. Everything is empty: no trophies, no cups, no pictures, no frames on the wall, "
+    "no objects on the shelves, no people, no animals, no signs, no lettering. ")
+_STIL_TROPHAEEN = SATZ["aussen"].replace(
+    "meadows in fresh light green, trees in soft greens, earth and paths in warm ochre, roofs, walls and wood in their "
+    "natural colours, the sky a very pale blue wash",
+    "the wallpaper in a warm, muted wine red, wood in warm honey and walnut browns, brass and gilding in warm "
+    "ochre-gold, the velvet in a soft deep blue")
+assert _STIL_TROPHAEEN != SATZ["aussen"]
+ZIELE["trophaeenzimmer/trophaeenzimmer-1"] = ("panorama", 2600)
+_add("trophaeenzimmer-1", Bild(
+    "trophaeenzimmer/trophaeenzimmer-1", _SKIZZE + _TROPHAEENZIMMER + _STIL_TROPHAEEN, breite=2688, hoehe=928,
+    referenzen=["skizze-trophaeenzimmer-1"], seeds=[3, 4, 5, 6], diff_max=999))
+# Stufe 2 und 3: Ausbau des gewählten Bilds der Stufe 1 (s3). Vorlage: das Bild mit der Skizze der Stufe in den
+# Bereichen layout.tz_ausbau (skizzen.py `trophaeenzimmer-ausbau-<stufe>`); geliefert wird nur, was dort neu gemalt
+# ist (app_liefern.FLICKEN), so bleibt der Raum außerhalb Pixel für Pixel derselbe.
+_TZ_AUSBAU = (
+    "This is a drawing of a festive trophy room in which some areas are still rough blocks of flat colour. Draw only "
+    "these blocks in exactly the same style, colours, light and level of detail as the finished rest of the picture, "
+    "following their layout and proportions exactly: {inhalt} Everything stays empty: no trophies, no objects, no "
+    "pictures, no frames, no lettering. Everything outside the blocks stays exactly unchanged. ")
+_TZ_AUSBAU_INHALT = {
+    2: ("the tall open display cabinet of honey-brown oak without doors now has three shelf compartments one above "
+        "the other, its plain wooden shelf boards exactly where the sketch shows them, a moulded cornice on top; the "
+        "glass display case on its wooden stand with legs is wider and taller, lined with plain deep blue velvet; the "
+        "wine-red damask wallpaper with six faded lighter rectangles in two rows, each with a small brass hook above it, "
+        "where pictures once hung."),
+    3: ("the tall open display cabinet of honey-brown oak without doors now reaches almost to the ceiling with four "
+        "shelf compartments one above the other, its plain wooden shelf boards exactly where the sketch shows them, a "
+        "richly moulded cornice with a little gilding on top; the glass display case on its wooden stand with legs is "
+        "large and grand, lined with plain deep blue velvet, with a carved and gilded top moulding; the wine-red damask "
+        "wallpaper with nine faded lighter rectangles in two rows, each with a small brass hook above it, where "
+        "pictures once hung."),
+}
+# Wandkarte im Kontor (Fenster `karte`, 2026-11-16): alte Landkarte auf Pergament nach der Skizze (layout.KARTE, Lagen
+# wie lib/karte.ts). Ohne Schrift – die App setzt die Namen der bekannten Ziele, von Gestüt und Stadt darüber.
+_KARTE = (
+    "an old hand-drawn map of a small region, seen from directly above with north at the top, drawn in brown ink with "
+    "fine hatching and soft watercolour washes on aged, slightly stained parchment with a thin double border line. In "
+    "the west the sea with gentle wave lines along a ragged coastline with a sandy bay; three small islands in the sea "
+    "in the north-west, half hidden in drifting wisps of mist; in the middle west a forest of many small inked trees; "
+    "in the north a small mountain lake among rocky mountains; in the north-east a long mountain ridge with snowy "
+    "peaks and little clouds around them; in the east a round hill with a small ruined stone tower on it; in the "
+    "middle a small farmstead with a few barns and fenced paddocks; south of it a small walled town with red roofs; a "
+    "dotted road between them; a winding river from the mountain lake to the sea; fields and meadows drawn with small "
+    "strokes; in the bottom right corner a compass rose. No lettering, no names, no labels, no numbers, no writing of "
+    "any kind. ")
+ZIELE["kontor/karte"] = ("deckend", 1200)
+_add("karte", Bild("kontor/karte", _SKIZZE + _KARTE + _STIL_AUSSEN, breite=1216, hoehe=912,
+                   referenzen=["skizze-karte"], seeds=[3, 4, 5, 6], diff_max=999))
+# v2: In v1 malte das Modell zusätzliche Ruinen und Höfe (2 von 4 mit der Ruine am falschen Hügel), die Inseln meist
+# ohne Nebel. Jedes Ziel genau einmal, alles Übrige ist leeres Land.
+_KARTE_GENAU = (" Each place appears exactly once and only where the sketch shows it: one farmstead, one town, one hill "
+                "with one ruined tower, one lake, one forest; the rest of the land is open meadow and fields without "
+                "any other buildings, towers or hills. The islands are veiled in thick white mist. ")
+_add("karte-v2", Bild("kontor/karte", _SKIZZE + _KARTE + _KARTE_GENAU + _STIL_AUSSEN, breite=1216, hoehe=912,
+                      referenzen=["skizze-karte"], seeds=[3, 4, 5, 6], diff_max=999))
+
+# Erinnerungen im Rahmen der Erinnerungswand (2026-11-16): je Art ein kleines Bild, deckend, im Seitenverhältnis des
+# Innenmaßes (84 × 106). Bildnis und Moment zeichnet die App (Renderer), die Gedenktafel trägt den gezeichneten Flor.
+# Der Außen-Satz zog mit seinen Landschaftsfarben in v1 Wiesen, Bäume und Häuser hinter jede Schleife und Urkunde; hier
+# nur das Druckbild mit den Farben des Gegenstands.
+_KEIN_TEXT = " No readable letters, numbers or words anywhere."
+_STIL_BILDCHEN = SATZ["aussen"].replace(
+    "meadows in fresh light green, trees in soft greens, earth and paths in warm ochre, roofs, walls and wood in their "
+    "natural colours, the sky a very pale blue wash", "each thing in its own natural colours")
+for _art, _inhalt in {
+    "schleife": "a first-place prize rosette of pleated blue silk with a golden centre button and two long ribbon tails, "
+                "pinned on a plain cream linen background, centred and filling most of the picture.",
+    "zuchterfolg": "a certificate for a breeding success on cream parchment filling the whole picture: an ornate drawn "
+                   "border, at the top a small coat of arms with a dragon, below it faint wavy lines like handwriting, "
+                   "at the bottom a red wax seal with a short green ribbon.",
+    "brief": "a handwritten letter on cream paper filling the whole picture, slightly creased from folding, covered with "
+             "faint wavy lines like handwriting, and a broken red wax seal in the bottom corner.",
+    "jahresbild": "a small picture of a stud farm in deep winter: deep white snow covers the ground, the roofs of the "
+                  "wooden stables and the farmhouse, the fence and the fir trees; smoke rises from the chimneys, warm "
+                  "light in the windows, a pale grey-blue winter sky; no green grass, no animals, no people.",
+}.items():
+    ZIELE[f"trophaeenzimmer/erinnerung-{_art}"] = ("deckend", 280)   # im Fenster bis 140 px breit
+    _add(f"erinnerung-{_art}-v2", Bild(f"trophaeenzimmer/erinnerung-{_art}", _STIL_BILDCHEN + " " + _inhalt + _KEIN_TEXT,
+                                       breite=768, hoehe=976, stil=False, seeds=[3, 4, 5, 6]))
+# v3/v4 für Urkunde und Brief: In v2 malte das Modell Tiere und Menschen auf das Papier (der Stil-Satz „like a
+# naturalist's study“); die Aufzählung „no animals, no people …“ in v3 zog sie erst recht an. v4 ohne beides.
+for _art in ("zuchterfolg", "brief"):
+    _add(f"erinnerung-{_art}-v4", Bild(
+        f"trophaeenzimmer/erinnerung-{_art}", _STIL_BILDCHEN.replace(" like a naturalist's study", "") + " " +
+        {"zuchterfolg": "an empty ornamental certificate on cream parchment filling the whole picture: an ornate drawn "
+                        "border of curling lines, a tiny crest at the top, faint wavy lines like handwriting in the "
+                        "middle and a red wax seal with a short green ribbon at the bottom.",
+         "brief": "a sheet of cream letter paper filling the whole picture, slightly creased from folding, covered from "
+                  "top to bottom with faint wavy lines like handwriting, and a broken red wax seal in the bottom "
+                  "corner."}[_art] + _KEIN_TEXT, breite=768, hoehe=976, stil=False, seeds=[3, 4]))
+
+for _s, _inhalt in _TZ_AUSBAU_INHALT.items():
+    ZIELE[f"trophaeenzimmer/trophaeenzimmer-{_s}"] = ("panorama", 2600)
+    _add(f"trophaeenzimmer-ausbau-{_s}", Bild(
+        f"trophaeenzimmer/trophaeenzimmer-{_s}", _TZ_AUSBAU.format(inhalt=_inhalt) + _STIL_TROPHAEEN,
+        breite=2688, hoehe=928, referenzen=[f"skizze-trophaeenzimmer-ausbau-{_s}"], seeds=[3, 4, 5, 6], diff_max=999))

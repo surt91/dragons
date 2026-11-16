@@ -37,7 +37,7 @@
  */
 import {
   type ArtId, type Aussehen, DISZIPLINEN, type Disziplin, type Drache, type Ei, type Festtag, type GeraetId, type Halt, type Liga, type Schwerpunkt,
-  type GebaeudeId, type Spielstand, type Startaussicht, ANLAGE_DER_DISZIPLIN, GERAETE, beginneLehrauftrag, pruefeLehrauftrag, idealstandardVon, LIGEN, PERSONAL_KANDIDATEN, STANDARD_MERKMALE, TECHNIKEN,
+  type GebaeudeId, type Spielstand, type Startaussicht, ANLAGE_DER_DISZIPLIN, GERAETE, beginneLehrauftrag, pruefeLehrauftrag, idealstandardVon, LIGEN, personalKandidaten, geraetPreis, STANDARD_MERKMALE, TECHNIKEN,
   alterInWochen, angebotsInfo, artBezeichnung, ausbauPreis, ausflugsziele, aussehenVon, baueAus, behalteJungtier,
   beginneAusflug, bekannteGenotypen, benenneDrache, bereiteSchauVor, bereiteStartVor, besondereTage, bestaetigeZuwendung,
   bruteAus, deckkatalog, eiAussehen, eiInfo, eigeneDrachen, entlassePersonal, erzeugeZufall, farbschlagFortschritt,
@@ -830,8 +830,8 @@ export function erzeugeSpieler(profil: Spielerprofil, seed: number): Spieler {
     for (const [diszi, id] of [['schau', 'handlerin-ammerland'], ['rennen', 'flugjockey-wendel'], ['zielschiessen', 'schiessmeister-konrad']] as const) {
       const zuletzt = personalStarts.filter((x) => x.disziplin === diszi && x.woche > s.woche - 12).length;
       const hat = s.personal.some((p) => p.rolle === 'coach' && p.disziplin === diszi);
-      const k = PERSONAL_KANDIDATEN.find((x) => x.id === id)!;
-      if (!profil.ohneCoach && !hat && zuletzt >= 4 && s.gestuet.geld >= k.handgeld + 12 * k.gehalt + reserve(s)) {
+      const k = personalKandidaten(s).find((x) => x.id === id);
+      if (k && !profil.ohneCoach && !hat && zuletzt >= 4 && s.gestuet.geld >= k.handgeld + 12 * k.gehalt + reserve(s)) {
         s = stellePersonalEin(s, id);
         tue('personal', { gold: -k.handgeld, text: k.name });
       }
@@ -877,7 +877,7 @@ export function erzeugeSpieler(profil: Spielerprofil, seed: number): Spieler {
     type Posten = { was: string; preis: number | null; noetig: boolean; aktion: () => Spielstand; art: 'kauf' | 'ausbau' };
     const laborVoll = (g: GeraetId) => pruefeGeraetekauf(s, g)?.startsWith('Im Labor') ?? false;
     const geraet = (g: GeraetId): Posten => ({
-      was: GERAETE[g].name, preis: GERAETE[g].preis, noetig: !s.geraete.includes(g) && !laborVoll(g), aktion: () => kaufeGeraet(s, g), art: 'kauf',
+      was: GERAETE[g].name, preis: geraetPreis(s, g), noetig: !s.geraete.includes(g) && !laborVoll(g), aktion: () => kaufeGeraet(s, g), art: 'kauf',
     });
     const bau = (g: GebaeudeId, noetig: boolean): Posten => ({
       was: `${g} Stufe ${gebaeudeStufe(s, g) + 1}`, preis: ausbauPreis(s, g), noetig: noetig && pruefeAusbau(s, g) === null, aktion: () => baueAus(s, g), art: 'ausbau',

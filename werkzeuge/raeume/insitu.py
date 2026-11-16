@@ -544,6 +544,11 @@ MARKE_APP = ("Image 1 shows {raum} with a red rectangular frame drawn on it. Dra
              + VERWEIS)
 INHALT_APP = ("Change only the {was} in this picture: {wie} Keep its shape, size and position and everything else in "
               "the picture exactly unchanged; no shadows are added. " + VERWEIS)
+# Ausbau einer Anlage (Auftrag mit `ausbau`): Die Bearbeitung darf über den Umriss der Basis hinaus wachsen
+AUSBAU_APP = ("Expand the {was} in this picture into its bigger, upgraded version: {wie} The existing parts stay where "
+              "they are and keep their look; the new parts are drawn from the same viewpoint, at the same scale and "
+              "with the same line width. Everything else in the picture stays exactly unchanged; no shadows are "
+              "added. " + VERWEIS)
 KEY_APP = ("Keep the {was} exactly as it is, with all its parts and colours. Paint everything else in the picture "
            "– the background, the walls, the floor and everything around it – in one flat, uniform pure {farbe} "
            "without any texture, lines or shading. Nothing else changes.")
@@ -568,6 +573,10 @@ _BOX = ("the inside of a big wooden stable box for a dragon: plank walls, a smal
         "wall, a shelf on the left wall and deep straw on the floor")
 _HOF = ("a hand-coloured map-like view of a green meadow seen from high above at an angle, with a winding dirt path, "
         "fir forests and single trees")
+_TRAININGSPLATZ = ("a wide summer meadow of a training ground with a low wooden fence, trees and a small shed at the "
+                   "back and a sandy path in front")
+_TROPHAEENZIMMER = ("a festive trophy room: a wine-red damask wall above walnut panelling and a large glass display case "
+                    "in a gilded oak frame, lined with deep blue velvet")
 _TOR = ("The gable end facing us is almost entirely one huge open double barn gate for dragons: the opening starts on "
         "the ground and reaches up into the gable to just below the roof ridge, much taller than the side walls, and "
         "it is nearly as wide as the whole gable end; the two gate leaves stand wide open, and inside it is dark. "
@@ -693,6 +702,27 @@ AUFTRAEGE: dict[str, dict] = {
                                  "a big sheet with the pencil drawing of a building plan, a pair of brass compasses, "
                                  "a set square and a long wooden ruler. It is as tall as a man's hip, as wide as the "
                                  "red frame." + KEIN_TEXT)},
+    # Abenteuerbuch links auf dem Schreibtisch unter der Wandkarte (2026-11-16; Anker abenteuerbuch in Stufe 1: Kern-x
+    # 432, y 530, ≈ 86 × 40; Bild = Kern + 344), anders als das rote Zuchtbuch
+    "kontor-abenteuerbuch": {"hg": "kontor/kontor-1", "rahmen": (733, 490, 819, 530), "zoom": 3, "raum": _KONTOR,
+                             "was": "a closed adventure journal lying on the desk", "kurz": "book",
+                             "desc": ("a thick closed travel journal bound in worn, weathered brown leather, a round "
+                                      "brass compass rose set into its cover and a leather strap with a small buckle "
+                                      "around it, lying flat on the desk top, its cover facing up." + KEIN_TEXT)},
+    # Tür ins Trophäenzimmer an der freien rechten Seitenwand des Bauwinkels (2026-11-16; Kern-x 2190–2410, Bild = Kern
+    # + 344). Die Wand flieht steil nach hinten: Boden- und Täfelungslinie fallen nach rechts. Ein Bildteil für alle
+    # drei Stufen – der Bauwinkel ist in allen derselbe neue Teil (umzeichnen.py anbauen --von).
+    "kontor-tuer-trophaeenzimmer": {"hg": "kontor/kontor-2", "rahmen": (2534, 190, 2754, 850), "zoom": 1.25,
+                                    "raum": _KONTOR_BAUWINKEL + ". On the right a plain side wall runs steeply towards "
+                                    "the viewer",
+                                    "was": "a tall panelled door set into the right side wall", "kurz": "door and its frame",
+                                    "desc": ("a tall, closed, solid door of dark polished walnut with two raised panels, "
+                                             "a heavy moulded door frame and a brass door handle, set into the side "
+                                             "wall that runs steeply towards the viewer: the door is seen at the same "
+                                             "steep angle as that wall, its top and bottom edges slanting exactly like "
+                                             "the panelling and the floor line of the wall; its foot stands on the "
+                                             "floor. Above the door a small carved crest of gilded laurel leaves."
+                                             + KEIN_TEXT)},
     "kontor-bautisch-plan": {"basis": "kontor-bautisch", "was": "drafting table", "kurz": "drafting table",
                              "wie": "a rolled-up building plan tied with a red ribbon now lies across the front of "
                                     "the tilted board."},
@@ -708,6 +738,11 @@ AUFTRAEGE: dict[str, dict] = {
         ("meisterpokal", "a large challenge cup", "cup",
          "a large silver challenge cup with two big handles and a lid, on a round stepped black base with a band of "
          "small engraved plates, standing on the shelf."),
+        # Championtitel (2026-11-16): eigenes Stück, groß wie der Meisterpokal, in Gold (ohne Liga, wie der Kern ihn führt)
+        ("championpokal", "a grand golden champion's cup", "cup",
+         "a tall, grand gilded cup with two big curved handles and a lid crowned by a small golden dragon with spread "
+         "wings, a laurel wreath around its body, on a high round black base with a gilded band, standing on the "
+         "shelf."),
         ("ehrenteller", "a decorative honour plate", "plate and its stand",
          "a round silver honour plate with an embossed rim, standing upright on a small wooden stand on the shelf."),
         ("urkunde", "a framed certificate", "framed certificate",
@@ -836,6 +871,95 @@ AUFTRAEGE: dict[str, dict] = {
                        "wie": "it is now winter: a thick cap of snow lies on its lid and the grass around the post is "
                               "covered with snow; the flag stays as it is."}
        for n in ("hof-briefkasten", "hof-briefkasten-fahne")},
+    # ---- Trainingsplatz (ADR 0022, 2026-11-16): Anlagen auf der leeren Wiese des Panoramas (Bühnen- = Bildpixel,
+    # keine Seitenreserve), Stellplatz i mit der Mitte der Vorderkante bei (layout.TRAININGSPLATZ mitten[i], 760),
+    # Bildteil höchstens 560 × 400. Stufe 1 bleibt niedriger als der Stellplatz, Stufe 2 ist ihre Erweiterung
+    # (`ausbau`: Bearbeitung des gerichteten Fensters der Stufe 1, darf über deren Umriss hinaus wachsen, `hoeher`).
+    # Menschenmaß: ein Mensch an der Vorderkante ≈ 190 px.
+    **{f"tp-{n}": {"hg": "trainingsplatz/trainingsplatz", "rahmen": (x - b // 2, 760 - h, x + b // 2, 760),
+                   "zoom": 1.5, "raum": _TRAININGSPLATZ, "was": w, "kurz": k, "desc": d + KEIN_TEXT}
+       for n, x, b, h, w, k, d in (
+        ("praesentationsring-1", 470, 560, 230, "a show ring of sand with a wooden board fence", "show ring",
+         "a low oval show ring standing on the meadow, seen from the front and a little from above: a flat arena of "
+         "raked pale sand enclosed all around by a low fence of horizontal wooden boards on short posts, about as "
+         "high as a man's hip, with a wide opening in the front; the sand inside is empty."),
+        ("flugparcours-1", 1110, 500, 300, "a training course with pennant masts", "masts and the scree path",
+         "a training course for flying dragons on the meadow: three tall, slender wooden masts of different heights "
+         "standing in a loose row from left to right, each with a small coloured pennant (red, blue, yellow) at its "
+         "top, and winding between their feet a broad path of loose grey scree and pebbles laid on the grass."),
+        ("schiessstand-1", 1750, 500, 200, "a simple target range", "targets and the bench with jugs",
+         "a simple target range on the meadow: three round targets of bound straw with painted red rings, each "
+         "standing upright on a wooden easel, in a row towards the back, and in front on the left a low wooden "
+         "bench with five brown clay jugs standing on it."),
+    )},
+    **{f"tp-{n}": {"basis": f"tp-{n[:-1]}1", "ausbau": True, "hoeher": hh, "was": w, "kurz": k, "wie": wie}
+       for n, hh, w, k, wie in (
+        ("praesentationsring-2", 1.7, "show ring", "show ring with grandstand and judges' desk",
+         "behind the ring now stands a small wooden grandstand with three rising rows of plank benches under a "
+         "striped red and white canvas roof, and beside the ring on the right a raised wooden judges' desk on a "
+         "little platform with three steps. The ring itself stays the same."),
+        # v1 (Seeds 3–6: „a long, rising slope … across the whole course“): Der Hang wurde ein Band mit geraden
+        # Kanten quer durchs ganze Fenster, Masten standen bis in die Nachbar-Stellplätze. v2 hält die Breite.
+        ("flugparcours-2", 1.3, "training course", "masts and the scree hill",
+         "the course is bigger but not wider than before: the three masts stay and are now twice as tall, two more "
+         "equally tall masts with long coloured pennants stand between them, and directly behind the masts rises a "
+         "small, rounded hill of grey scree and boulders, no wider than the scree path in front. The meadow to the "
+         "left and to the right of the course stays empty."),
+        ("schiessstand-2", 1.9, "target range", "target range with its lane, backstop and wind vanes",
+         "it is now a long shooting range: a straight lane of trampled sand runs from the front far back to a row "
+         "of four straw targets in front of a tall backstop wall of wooden planks, and at the side of the lane stand "
+         "two tall poles with white wind vanes and long streamers. The bench with the jugs stays in front."),
+    )},
+    # Trainingsplatz auf der Übersicht (hof-sommer, Bildpixel = Kern-x + 344): Anker trainingsplatz (Fuß x 320,
+    # y 565, b 210) auf der freien Wiese links vom Kontor, unter dem Labor; deckt dort nur Busch und Stein
+    "hof-trainingsplatz": {"hg": "hof/hof-sommer", "rahmen": (559, 450, 769, 565), "zoom": 3, "raum": _HOF,
+                           "was": "a small training ground for dragons", "kurz": "fenced training ground",
+                           "desc": ("a small fenced training ground on the meadow, seen from high above at the same "
+                                    "angle as the landscape: a rectangle of trampled grass and sand inside a low "
+                                    "wooden rail fence; in it a small oval sand ring, two tall thin wooden masts with "
+                                    "red pennants and a round straw target on a stand." + KEIN_TEXT)},
+    # Winterfassung als Bearbeitung derselben Form. Herbst und Frühling (2026-11-16 probiert) unterschieden sich kaum
+    # vom Sommer: Freigestellt sind nur Zaun, Ring, Masten und Scheibe, kein Gras; sie zeigen das Sommerbild.
+    "hof-trainingsplatz-winter": {"basis": "hof-trainingsplatz", "was": "fenced training ground",
+                                  "kurz": "fenced training ground",
+                                  "wie": "it is now winter: snow covers the ground inside and around the fence and "
+                                         "lies on the rails, on the target and on the ring; the masts and pennants "
+                                         "stay as they are."},
+    # ---- Trophäenzimmer (ADR 0023, 2026-11-16): besondere Fundstücke in der Vitrine der Stufe 3 (Raster x 1000–1480,
+    # y 380–700, Feld 80 px; Bühnen- = Bildpixel). Jedes Stück im untersten Feld ab Spalte 1, so groß wie seine Felder
+    # weniger 8 px Rand (App: stueckLage); geliefert als trophaeenzimmer/fundstueck-<id> mit Schatten-Ebene.
+    **{f"tz-fundstueck-{k}": {"hg": "trophaeenzimmer/trophaeenzimmer-3",
+                              "rahmen": (1088, 700 - 80 * h + 8, 1080 + 80 * b - 8, 692), "zoom": 2.5,
+                              "raum": _TROPHAEENZIMMER, "was": w, "kurz": ku, "desc": d + KEIN_TEXT,
+                              **({"schluessel": "magenta"} if k == "kompass" else {})}
+       for k, b, h, w, ku, d in (
+        ("holzdrache", 1, 1, "a small carved wooden dragon", "carved dragon",
+         "a small carved figure of a sitting dragon with folded wings and a curled tail, carved from oak and darkened "
+         "almost black-brown by smoke, the knife marks still visible, standing on the velvet floor of the case."),
+        ("kompass", 2, 1, "an old brass compass with an open lid", "compass and its lid",
+         "an old round brass ship's compass with its hinged lid standing open behind it, the brass tarnished with "
+         "patches of green verdigris, a fine engraved sailing ship on the inside of the lid and a thin needle on the "
+         "pale dial, lying on the velvet floor of the case."),
+        ("reiterhelm", 2, 2, "an old dragon rider's helmet", "helmet",
+         "an old, dented steel helmet of a dragon rider with a tall crest shaped like a folded dragon wing, a small "
+         "embossed dragon's head on the brow and worn leather cheek guards, standing on the velvet floor of the case."),
+        ("nebelkrone", 3, 2, "a delicate silver crown", "crown",
+         "a delicate, airy silver crown of fine filigree arches and tall points, set with pale, milky, mist-coloured "
+         "moonstones, standing on the velvet floor of the case."),
+        ("wilddrachenhorn", 2, 2, "the horn of an ancient wild dragon", "horn",
+         "the huge horn of an ancient wild dragon, long, ridged and spirally twisted, ivory-coloured with dark brown "
+         "streaks and a worn tip, lying on the velvet floor of the case with its tip curving upwards."),
+    )},
+    # Wandstück: Urkunde des ersten Meistertitels an der hellen Stelle mit Haken zwischen Pokalschrank und Vitrine
+    # (helle Stelle x 849–961, y 260–400; der Rahmen ist etwas größer, damit sie nicht hervorschaut)
+    "tz-wandstueck-meisterurkunde": {"hg": "trophaeenzimmer/trophaeenzimmer-1", "rahmen": (843, 254, 967, 406), "zoom": 3,
+                                     "raum": _TROPHAEENZIMMER, "was": "a framed master's certificate", "kurz":
+                                     "framed certificate and its cord",
+                                     "desc": ("a framed certificate hanging by a short cord from the brass hook on the "
+                                              "wall: an ornate gilded frame, inside it a sheet of cream parchment with "
+                                              "a decorative border, faint lines of handwriting and a large red wax "
+                                              "seal with a blue and gold ribbon at the bottom; it covers the lighter "
+                                              "patch of wallpaper completely." + KEIN_TEXT)},
     # Strohlager der Notunterbringung vorn im Gang (Anker not-1: x 760, y 884, b 300, h 80)
     "stall-strohlager": {"hg": "stall/stall-1", "rahmen": (610, 806, 910, 888), "zoom": 1.5, "raum": _STALL,
                          "was": "a straw bed on the floor",
@@ -904,7 +1028,7 @@ def app_erzeugen(namen: list[str], seeds: tuple[int, ...], neu: bool) -> None:
             fenster = Image.open(APP_ORDNER / a["basis"] / f"{basis_stem}-fenster.png").convert("RGB")
             fenster.save(o / "fenster.png")
             fenster.resize(ARBEIT, Image.LANCZOS).save(o / "ref.png")
-            prompt = INHALT_APP.format(was=a["was"], wie=a["wie"])
+            prompt = (AUSBAU_APP if a.get("ausbau") else INHALT_APP).format(was=a["was"], wie=a["wie"])
             referenz = f"insitu:{a['basis']}:{basis_stem} (gerichtetes Fenster)"
         else:
             fenster = _fenster_bild(name)

@@ -3,6 +3,8 @@ import { GEBAEUDE, GERAETE, PERSONAL_KANDIDATEN, STALLBURSCHE, type PersonalKand
 import {
   belegteBoxen, belegteNester, gebaeudeStufe, kapazitaet, ruhestaendler,
 } from './grundlagen.ts';
+import { preisNachGrad, stellwerte } from './stellwerte.ts';
+import type { Stellwerte } from './daten/schwierigkeit.ts';
 import { type GebaeudeId, type GeraetId, type Personal, type Spielstand, Spielfehler } from './typen.ts';
 
 function zahle(stand: Spielstand, betrag: number, wofuer: string): Spielstand {
@@ -12,11 +14,12 @@ function zahle(stand: Spielstand, betrag: number, wofuer: string): Spielstand {
 
 // ---------------------------------------------------------------- Gebäude
 
-/** Preis der nächsten Ausbaustufe oder `null`, wenn das Gebäude voll ausgebaut ist. */
+/** Preis der nächsten Ausbaustufe (nach dem Grad, `stellwerte`) oder `null`, wenn das Gebäude voll ausgebaut ist. */
 export function ausbauPreis(stand: Spielstand, g: GebaeudeId): number | null {
   const def = GEBAEUDE[g];
   if (!def) return null;
-  return def.stufen[gebaeudeStufe(stand, g)]?.preis ?? null;
+  const naechste = def.stufen[gebaeudeStufe(stand, g)];
+  return naechste ? preisNachGrad(stellwerte(stand), naechste.preis) : null;
 }
 
 /** Prüft einen Ausbau; liefert den Grund, warum er nicht geht, oder `null`. */
@@ -84,7 +87,7 @@ export function gebaeudeInfo(stand: Spielstand, g: GebaeudeId): GebaeudeInfo {
     id: g, name: def.name, stufe, hoechsteStufe: def.stufen.length,
     stufenName: aktuell?.name ?? 'Bauplatz', beschreibung: aktuell?.beschreibung ?? '', einheit: def.einheit,
     kapazitaet: kapazitaet(stand, g), belegt,
-    naechsteStufe: naechste ? { name: naechste.name, kapazitaet: naechste.kapazitaet, preis: naechste.preis, beschreibung: naechste.beschreibung } : null,
+    naechsteStufe: naechste ? { name: naechste.name, kapazitaet: naechste.kapazitaet, preis: ausbauPreis(stand, g)!, beschreibung: naechste.beschreibung } : null,
     ausbauGrund: pruefeAusbau(stand, g),
   };
 }
@@ -96,6 +99,11 @@ export function belegteStellplaetze(stand: Spielstand): number {
   return stand.geraete.reduce((s, g) => s + (GERAETE[g]?.ort === 'labor' ? GERAETE[g].stellplaetze : 0), 0);
 }
 
+/** Preis eines Geräts (nach dem Grad, `stellwerte`). */
+export function geraetPreis(stand: Spielstand, geraet: GeraetId): number {
+  return preisNachGrad(stellwerte(stand), GERAETE[geraet].preis);
+}
+
 /** Prüft einen Gerätekauf; liefert den Grund oder `null`. */
 export function pruefeGeraetekauf(stand: Spielstand, geraet: GeraetId): string | null {
   const def = GERAETE[geraet];
@@ -104,7 +112,8 @@ export function pruefeGeraetekauf(stand: Spielstand, geraet: GeraetId): string |
   if (def.ort === 'labor' && belegteStellplaetze(stand) + def.stellplaetze > kapazitaet(stand, 'labor')) {
     return `Im Labor ist nicht genug Platz für ${def.name}.`;
   }
-  if (stand.gestuet.geld < def.preis) return `Dir fehlen ${Math.ceil(def.preis - stand.gestuet.geld)} Gold.`;
+  const kosten = geraetPreis(stand, geraet);
+  if (stand.gestuet.geld < kosten) return `Dir fehlen ${Math.ceil(kosten - stand.gestuet.geld)} Gold.`;
   return null;
 }
 
@@ -114,26 +123,30 @@ export function kaufeGeraet(stand: Spielstand, geraet: GeraetId): Spielstand {
   if (stand.geraete.includes(geraet)) throw new Spielfehler('schonVorhanden', `${def.name} ist schon vorhanden.`);
   const grund = pruefeGeraetekauf(stand, geraet);
   if (grund) throw new Spielfehler(grund.startsWith('Im Labor') ? 'laborVoll' : 'zuWenigGeld', grund);
-  return { ...zahle(stand, def.preis, def.name), geraete: [...stand.geraete, geraet] };
+  return { ...zahle(stand, geraetPreis(stand, geraet), def.name), geraete: [...stand.geraete, geraet] };
 }
 
 // ---------------------------------------------------------------- Personal
 
-export function personalAusKandidat(k: PersonalKandidat): Personal {
-  return { id: k.id, name: k.name, rolle: k.rolle, disziplin: k.disziplin, fach: k.fach, stufe: k.stufe, gehalt: k.gehalt };
+/** Angestelltes Personal aus einem Kandidaten; das Gehalt nach dem Grad steht danach im Stand. */
+export function personalAusKandidat(w: Stellwerte, k: PersonalKandidat): Personal {
+  return { id: k.id, name: k.name, rolle: k.rolle, disziplin: k.disziplin, fach: k.fach, stufe: k.stufe, gehalt: preisNachGrad(w, k.gehalt) };
 }
 
-/** Kandidaten, die noch nicht angestellt sind. */
+/** Kandidaten, die noch nicht angestellt sind, mit Gehalt und Handgeld nach dem Grad (`stellwerte`). */
 export function personalKandidaten(stand: Spielstand): PersonalKandidat[] {
-  return PERSONAL_KANDIDATEN.filter((k) => !stand.personal.some((p) => p.id === k.id));
+  const w = stellwerte(stand);
+  return PERSONAL_KANDIDATEN.filter((k) => !stand.personal.some((p) => p.id === k.id))
+    .map((k) => ({ ...k, gehalt: preisNachGrad(w, k.gehalt), handgeld: preisNachGrad(w, k.handgeld) }));
 }
 
 export function stellePersonalEin(stand: Spielstand, kandidatId: string): Spielstand {
   const k = PERSONAL_KANDIDATEN.find((x) => x.id === kandidatId);
   if (!k) throw new Spielfehler('unbekannterKandidat', `${kandidatId} sucht keine Stelle.`);
   if (stand.personal.some((p) => p.id === k.id)) throw new Spielfehler('schonAngestellt', `${k.name} ist schon angestellt.`);
-  const s = zahle(stand, k.handgeld, `das Handgeld von ${k.name}`);
-  return { ...s, personal: [...s.personal, personalAusKandidat(k)] };
+  const w = stellwerte(stand);
+  const s = zahle(stand, preisNachGrad(w, k.handgeld), `das Handgeld von ${k.name}`);
+  return { ...s, personal: [...s.personal, personalAusKandidat(w, k)] };
 }
 
 export function entlassePersonal(stand: Spielstand, personalId: string): Spielstand {

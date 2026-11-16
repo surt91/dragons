@@ -1,6 +1,6 @@
 <!-- Labortafel: alle Geräte mit Stellplätzen, Kauf und Ausbau des Labors. -->
 <script lang="ts">
-  import { GERAETE, belegteStellplaetze, gebaeudeInfo, pruefeGeraetekauf } from '@drachen/kern';
+  import { GERAETE, belegteStellplaetze, gebaeudeInfo, geraetPreis, pruefeGeraetekauf } from '@drachen/kern';
   import Fenster from './Fenster.svelte';
   import Piktogramm from '../lib/komponenten/Piktogramm.svelte';
   import Info from '../lib/komponenten/Info.svelte';
@@ -20,7 +20,7 @@
       {@const da = s.geraete.includes(g.id)}
       <li class="zeile">
         <span><strong>{g.name}</strong><Info von={g.id} />{#if da} <span class="abzeichen moos"><Piktogramm name="haken" /> vorhanden</span>{/if}<br />
-          <span class="klein leise">{g.ort === 'labor' ? `${g.stellplaetze} Stellplätze` : 'steht im Bruthaus'} · {formatGold(g.preis)}{!da && pruefeGeraetekauf(s, g.id) ? ` · ${pruefeGeraetekauf(s, g.id)}` : ''}</span></span>
+          <span class="klein leise">{g.ort === 'labor' ? `${g.stellplaetze} Stellplätze` : 'steht im Bruthaus'} · {formatGold(geraetPreis(s, g.id))}{!da && pruefeGeraetekauf(s, g.id) ? ` · ${pruefeGeraetekauf(s, g.id)}` : ''}</span></span>
         <button class="knopf leise klein" type="button" onclick={() => oberflaeche.oeffne({ art: 'geraet', geraet: g.id })}>{da ? 'Ansehen' : 'Kaufen …'}</button>
       </li>
     {/each}

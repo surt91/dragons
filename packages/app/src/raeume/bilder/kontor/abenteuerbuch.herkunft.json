@@ -1,0 +1,103 @@
+{
+  "art": "insitu",
+  "auftrag": "kontor-abenteuerbuch",
+  "seed": 5,
+  "prompt": "Image 1 shows a study in a farmhouse: plastered walls above wooden panelling, a wall map, a window, a big wooden writing desk in the middle, an open wooden cupboard with shelves on the right and a wooden floor with a red rectangular frame drawn on it. Draw a closed adventure journal lying on the desk exactly inside the red frame, filling it: a thick closed travel journal bound in worn, weathered brown leather, a round brass compass rose set into its cover and a leather strap with a small buckle around it, lying flat on the desk top, its cover facing up. It carries no letters, numbers, symbols or writing of any kind. Draw it from the same viewpoint as the room, in the same light, at the size of the frame and with the same line width as the room around it. It casts no shadow, and no shadow is painted anywhere. Then remove the red frame completely and keep everything else in image 1 exactly unchanged. Same hand-coloured pen drawing: warm brown ink line work with fine hatching, transparent watercolour washes and cream paper left open for the lights; no opaque paint, no smooth digital shading, no white borders or white outlines around anything.",
+  "referenzen": [
+    "app:kontor/kontor-1 (Ausschnitt ab 509,360, 3-fach, roter Zielrahmen (733, 490, 819, 530))"
+  ],
+  "hintergrund": "kontor/kontor-1",
+  "hintergrund_blob": "f765927cb54e84808dd2569b15236b61d583b2cd",
+  "rahmen": [
+    733,
+    490,
+    819,
+    530
+  ],
+  "fenster": [
+    509,
+    360,
+    3.0
+  ],
+  "stil": "papier-federaquarell",
+  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+  "werkzeug": "werkzeuge/raeume/insitu.py",
+  "dauer": 16.2,
+  "freistellen": {
+    "prompt": "Keep the book exactly as it is, with all its parts and colours. Paint everything else in the picture – the background, the walls, the floor and everything around it – in one flat, uniform pure green colour (#00FF00) without any texture, lines or shading. Nothing else changes.",
+    "seed": 3,
+    "ausschnitt": [
+      582,
+      327,
+      1020,
+      573
+    ]
+  },
+  "registrierung": {
+    "massstab": 1.05,
+    "dx": 14,
+    "dy": -20,
+    "korrelation": 0.6529
+  },
+  "urteil": "ok",
+  "bbox_buehne": [
+    735.7,
+    474.0,
+    854.3,
+    532.3
+  ],
+  "zoom": 3.0,
+  "guete": 39.0,
+  "stem": "kontor-abenteuerbuch:s5",
+  "messung": {
+    "rechteck": [
+      526,
+      334,
+      1176,
+      610
+    ],
+    "drift_ring": 37.4,
+    "drift_global": 37.18,
+    "registrierung": {
+      "massstab": 1.0,
+      "dx": 0,
+      "dy": 0,
+      "korrelation": 0.662
+    },
+    "flaeche_geraet": 80967,
+    "soll_flaeche": 17028,
+    "flaeche_objekt": 56680,
+    "flaeche_umfeld": 146673,
+    "randberuehrung": 0.0,
+    "hintergrund_anteil": 0.015,
+    "unten": 516,
+    "oben": 342,
+    "mitte_x": 807,
+    "hoehe": 177,
+    "breite": 360,
+    "fuss_abstand": 15,
+    "mitte_abstand": 6,
+    "ok": true,
+    "schatten_bbox": [
+      526,
+      334,
+      1176,
+      610
+    ],
+    "glanz_bbox": [
+      612,
+      339,
+      991,
+      535
+    ],
+    "freistellen": {
+      "iou_differenzmaske": 0.588,
+      "versatz": [
+        -8,
+        8
+      ]
+    },
+    "massstab_ist": 1.4
+  },
+  "geliefert": "2026-11-16 06:23"
+}

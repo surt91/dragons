@@ -1,0 +1,103 @@
+{
+  "art": "insitu",
+  "auftrag": "tp-schiessstand-1",
+  "seed": 3,
+  "prompt": "Image 1 shows a wide summer meadow of a training ground with a low wooden fence, trees and a small shed at the back and a sandy path in front with a red rectangular frame drawn on it. Draw a simple target range exactly inside the red frame, filling it: a simple target range on the meadow: three round targets of bound straw with painted red rings, each standing upright on a wooden easel, in a row towards the back, and in front on the left a low wooden bench with five brown clay jugs standing on it. It carries no letters, numbers, symbols or writing of any kind. Draw it from the same viewpoint as the room, in the same light, at the size of the frame and with the same line width as the room around it. It casts no shadow, and no shadow is painted anywhere. Then remove the red frame completely and keep everything else in image 1 exactly unchanged. Same hand-coloured pen drawing: warm brown ink line work with fine hatching, transparent watercolour washes and cream paper left open for the lights; no opaque paint, no smooth digital shading, no white borders or white outlines around anything.",
+  "referenzen": [
+    "app:trainingsplatz/trainingsplatz (Ausschnitt ab 1217,300, 1.5-fach, roter Zielrahmen (1500, 560, 2000, 760))"
+  ],
+  "hintergrund": "trainingsplatz/trainingsplatz",
+  "hintergrund_blob": "68adf4d582232f457e5f572cf4d27ea689af6426",
+  "rahmen": [
+    1500,
+    560,
+    2000,
+    760
+  ],
+  "fenster": [
+    1217,
+    300,
+    1.5
+  ],
+  "stil": "papier-federaquarell",
+  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+  "werkzeug": "werkzeuge/raeume/insitu.py",
+  "dauer": 10.1,
+  "freistellen": {
+    "prompt": "Keep the targets and the bench with jugs exactly as it is, with all its parts and colours. Paint everything else in the picture – the background, the walls, the floor and everything around it – in one flat, uniform pure green colour (#00FF00) without any texture, lines or shading. Nothing else changes.",
+    "seed": 3,
+    "ausschnitt": [
+      162,
+      181,
+      1437,
+      899
+    ]
+  },
+  "registrierung": {
+    "massstab": 1.0,
+    "dx": 4,
+    "dy": -2,
+    "korrelation": 0.7334
+  },
+  "urteil": "ok",
+  "bbox_buehne": [
+    1505.0,
+    563.3,
+    1957.7,
+    745.3
+  ],
+  "zoom": 1.5,
+  "guete": 14.12,
+  "stem": "tp-schiessstand-1:s3",
+  "messung": {
+    "rechteck": [
+      58,
+      280,
+      1600,
+      790
+    ],
+    "drift_ring": 14.04,
+    "drift_global": 22.88,
+    "registrierung": {
+      "massstab": 1.01,
+      "dx": -4,
+      "dy": 2,
+      "korrelation": 0.7418
+    },
+    "flaeche_geraet": 76939,
+    "soll_flaeche": 123750,
+    "flaeche_objekt": 92200,
+    "flaeche_umfeld": 124190,
+    "randberuehrung": 0.0,
+    "hintergrund_anteil": 0.005,
+    "unten": 667,
+    "oben": 395,
+    "mitte_x": 764,
+    "hoehe": 298,
+    "breite": 750,
+    "fuss_abstand": -3,
+    "mitte_abstand": -36,
+    "ok": true,
+    "schatten_bbox": [
+      401,
+      353,
+      1189,
+      733
+    ],
+    "glanz_bbox": [
+      412,
+      380,
+      1180,
+      696
+    ],
+    "freistellen": {
+      "iou_differenzmaske": 0.694,
+      "versatz": [
+        -4,
+        0
+      ]
+    },
+    "massstab_ist": 0.98
+  },
+  "geliefert": "2026-11-16 01:39"
+}

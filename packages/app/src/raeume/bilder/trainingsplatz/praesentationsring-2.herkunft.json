@@ -1,0 +1,102 @@
+{
+  "art": "insitu",
+  "auftrag": "tp-praesentationsring-2",
+  "seed": 5,
+  "prompt": "Expand the show ring in this picture into its bigger, upgraded version: behind the ring now stands a small wooden grandstand with three rising rows of plank benches under a striped red and white canvas roof, and beside the ring on the right a raised wooden judges' desk on a little platform with three steps. The ring itself stays the same. The existing parts stay where they are and keep their look; the new parts are drawn from the same viewpoint, at the same scale and with the same line width. Everything else in the picture stays exactly unchanged; no shadows are added. Same hand-coloured pen drawing: warm brown ink line work with fine hatching, transparent watercolour washes and cream paper left open for the lights; no opaque paint, no smooth digital shading, no white borders or white outlines around anything.",
+  "referenzen": [
+    "insitu:tp-praesentationsring-1:s4 (gerichtetes Fenster)"
+  ],
+  "hintergrund": "trainingsplatz/trainingsplatz",
+  "hintergrund_blob": "68adf4d582232f457e5f572cf4d27ea689af6426",
+  "rahmen": [
+    190,
+    530,
+    750,
+    760
+  ],
+  "fenster": [
+    0,
+    300,
+    1.5
+  ],
+  "stil": "papier-federaquarell",
+  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+  "werkzeug": "werkzeuge/raeume/insitu.py",
+  "dauer": 18.9,
+  "freistellen": {
+    "prompt": "Keep the show ring with grandstand and judges' desk exactly as it is, with all its parts and colours. Paint everything else in the picture – the background, the walls, the floor and everything around it – in one flat, uniform pure green colour (#00FF00) without any texture, lines or shading. Nothing else changes.",
+    "seed": 3,
+    "ausschnitt": [
+      0,
+      0,
+      1600,
+      900
+    ]
+  },
+  "registrierung": {
+    "massstab": 1.01,
+    "dx": 2,
+    "dy": -2,
+    "korrelation": 0.5598
+  },
+  "urteil": "ok",
+  "bbox_buehne": [
+    188.0,
+    332.7,
+    835.3,
+    742.7
+  ],
+  "zoom": 1.5,
+  "guete": 9.03,
+  "stem": "tp-praesentationsring-2:s5",
+  "messung": {
+    "rechteck": [
+      0,
+      0,
+      1600,
+      866
+    ],
+    "drift_ring": 9.03,
+    "drift_global": 32.45,
+    "registrierung": {
+      "massstab": 1.0,
+      "dx": 0,
+      "dy": 0,
+      "korrelation": null
+    },
+    "flaeche_geraet": 770878,
+    "soll_flaeche": 159390,
+    "flaeche_objekt": 724982,
+    "flaeche_umfeld": 1057907,
+    "randberuehrung": 0.0,
+    "hintergrund_anteil": 0.013,
+    "unten": 660,
+    "oben": 49,
+    "mitte_x": 684,
+    "hoehe": 730,
+    "breite": 1176,
+    "fuss_abstand": 43,
+    "mitte_abstand": -21,
+    "ok": true,
+    "schatten_bbox": [
+      0,
+      0,
+      1600,
+      866
+    ],
+    "glanz_bbox": [
+      108,
+      0,
+      1303,
+      743
+    ],
+    "freistellen": {
+      "iou_differenzmaske": 0.298,
+      "versatz": [
+        -6,
+        -8
+      ]
+    }
+  },
+  "geliefert": "2026-11-16 01:39"
+}

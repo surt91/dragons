@@ -1848,23 +1848,94 @@
     ]
   },
   "hof/trainingsplatz": {
-    "datei": "platzhalter/hof/trainingsplatz.svg",
+    "datei": "hof/trainingsplatz.webp",
     "art": "sprite",
-    "breite": 260,
-    "hoehe": 150,
+    "breite": 504,
+    "hoehe": 334,
     "fuss": [
-      0.5,
+      0.2877,
       1.0
     ],
     "stand": [
-      0.1,
-      0.9
+      0.2262,
+      0.5853
     ],
     "schwerpunkt": [
-      0.5,
-      0.5
+      0.5068,
+      0.5152
     ],
-    "platzhalter": true
+    "quelle": "werkzeuge/raeume/insitu.py: hof-trainingsplatz s5",
+    "schattenVersatz": [
+      -11,
+      -3
+    ],
+    "schatten": "hof/trainingsplatz-schatten"
+  },
+  "hof/trainingsplatz-schatten": {
+    "datei": "hof/trainingsplatz-schatten.webp",
+    "art": "schatten",
+    "breite": 534,
+    "hoehe": 359
+  },
+  "hof/trainingsplatz-winter": {
+    "datei": "hof/trainingsplatz-winter.webp",
+    "art": "sprite",
+    "breite": 516,
+    "hoehe": 344,
+    "fuss": [
+      0.3043,
+      0.9971
+    ],
+    "stand": [
+      0.2345,
+      0.5969
+    ],
+    "schwerpunkt": [
+      0.5013,
+      0.5303
+    ],
+    "quelle": "werkzeuge/raeume/insitu.py: hof-trainingsplatz-winter s4",
+    "schattenVersatz": [
+      -11,
+      -3
+    ],
+    "schatten": "hof/trainingsplatz-winter-schatten"
+  },
+  "hof/trainingsplatz-winter-schatten": {
+    "datei": "hof/trainingsplatz-winter-schatten.webp",
+    "art": "schatten",
+    "breite": 546,
+    "hoehe": 368
+  },
+  "kontor/abenteuerbuch": {
+    "datei": "kontor/abenteuerbuch.webp",
+    "art": "sprite",
+    "breite": 356,
+    "hoehe": 175,
+    "fuss": [
+      0.5281,
+      1.0
+    ],
+    "stand": [
+      0.2893,
+      0.6489
+    ],
+    "schwerpunkt": [
+      0.4988,
+      0.4471
+    ],
+    "quelle": "werkzeuge/raeume/insitu.py: kontor-abenteuerbuch s5",
+    "schatten": "kontor/abenteuerbuch-schatten",
+    "schattenVersatz": [
+      -10,
+      -8
+    ]
+  },
+  "kontor/abenteuerbuch-schatten": {
+    "datei": "kontor/abenteuerbuch-schatten.webp",
+    "art": "schatten",
+    "breite": 384,
+    "hoehe": 206
   },
   "kontor/abreisskalender": {
     "datei": "kontor/abreisskalender.webp",
@@ -2015,11 +2086,11 @@
     "hoehe": 257
   },
   "kontor/karte": {
-    "datei": "platzhalter/kontor/karte.svg",
+    "datei": "kontor/karte.webp",
     "art": "hintergrund",
     "breite": 1200,
     "hoehe": 900,
-    "platzhalter": true
+    "quelle": "werkzeuge/raeume: papier/karte-v2-s3"
   },
   "kontor/kontor-1": {
     "datei": "kontor/kontor-1.webp",
@@ -2150,6 +2221,36 @@
     "art": "schatten",
     "breite": 259,
     "hoehe": 109
+  },
+  "kontor/trophaee-championpokal": {
+    "datei": "kontor/trophaee-championpokal.webp",
+    "art": "sprite",
+    "breite": 208,
+    "hoehe": 284,
+    "fuss": [
+      0.4904,
+      1.0
+    ],
+    "stand": [
+      0.226,
+      0.7596
+    ],
+    "schwerpunkt": [
+      0.5017,
+      0.5091
+    ],
+    "quelle": "werkzeuge/raeume/insitu.py: kontor-trophaee-championpokal s3",
+    "schatten": "kontor/trophaee-championpokal-schatten",
+    "schattenVersatz": [
+      -11,
+      -3
+    ]
+  },
+  "kontor/trophaee-championpokal-schatten": {
+    "datei": "kontor/trophaee-championpokal-schatten.webp",
+    "art": "schatten",
+    "breite": 238,
+    "hoehe": 311
   },
   "kontor/trophaee-ehrenteller": {
     "datei": "kontor/trophaee-ehrenteller.webp",
@@ -2572,23 +2673,23 @@
     "hoehe": 228
   },
   "kontor/tuer-trophaeenzimmer": {
-    "datei": "platzhalter/kontor/tuer-trophaeenzimmer.svg",
+    "datei": "kontor/tuer-trophaeenzimmer.webp",
     "art": "sprite",
-    "breite": 220,
-    "hoehe": 645,
+    "breite": 204,
+    "hoehe": 795,
     "fuss": [
-      0.5,
-      1.0
+      0.9387,
+      0.9987
     ],
     "stand": [
-      0.1,
-      0.9
+      0.1667,
+      0.9902
     ],
     "schwerpunkt": [
-      0.5,
-      0.5
+      0.5215,
+      0.4889
     ],
-    "platzhalter": true
+    "quelle": "werkzeuge/raeume/insitu.py: kontor-tuer-trophaeenzimmer s4"
   },
   "kontor/zuchtbuch": {
     "datei": "kontor/zuchtbuch.webp",
@@ -3094,6 +3195,25 @@
       0.6134
     ],
     "quelle": "werkzeuge/raeume/figuren_freistellen.py: portraets/handlerin-ammerland objekt-s3"
+  },
+  "portraets/schiessmeister-konrad": {
+    "datei": "portraets/schiessmeister-konrad.webp",
+    "art": "sprite",
+    "breite": 611,
+    "hoehe": 600,
+    "fuss": [
+      0.4992,
+      1.0
+    ],
+    "stand": [
+      0.0,
+      1.0
+    ],
+    "schwerpunkt": [
+      0.4834,
+      0.6385
+    ],
+    "quelle": "werkzeuge/raeume/figuren_freistellen.py: portraets/schiessmeister-konrad neu-schiessmeister-konrad-portraet-s3"
   },
   "portraets/stallbursche": {
     "datei": "portraets/stallbursche.webp",
@@ -4146,145 +4266,419 @@
     "hoehe": 267
   },
   "trainingsplatz/flugparcours-1": {
-    "datei": "platzhalter/trainingsplatz/flugparcours-1.svg",
+    "datei": "trainingsplatz/flugparcours-1.webp",
     "art": "sprite",
-    "breite": 560,
-    "hoehe": 400,
+    "breite": 856,
+    "hoehe": 416,
     "fuss": [
-      0.5,
-      1.0
+      0.4645,
+      0.9976
     ],
     "stand": [
-      0.1,
-      0.9
+      0.0012,
+      0.9953
     ],
     "schwerpunkt": [
-      0.5,
-      0.5
+      0.499,
+      0.7865
     ],
-    "platzhalter": true
+    "quelle": "werkzeuge/raeume/insitu.py: tp-flugparcours-1 s3",
+    "schattenVersatz": [
+      -4,
+      -2
+    ],
+    "schatten": "trainingsplatz/flugparcours-1-schatten"
+  },
+  "trainingsplatz/flugparcours-1-schatten": {
+    "datei": "trainingsplatz/flugparcours-1-schatten.webp",
+    "art": "schatten",
+    "breite": 868,
+    "hoehe": 429
   },
   "trainingsplatz/flugparcours-2": {
-    "datei": "platzhalter/trainingsplatz/flugparcours-2.svg",
+    "datei": "trainingsplatz/flugparcours-2.webp",
     "art": "sprite",
-    "breite": 560,
-    "hoehe": 400,
+    "breite": 888,
+    "hoehe": 482,
     "fuss": [
-      0.5,
-      1.0
+      0.3968,
+      0.9979
     ],
     "stand": [
-      0.1,
-      0.9
+      0.0011,
+      0.9775
     ],
     "schwerpunkt": [
-      0.5,
-      0.5
+      0.4747,
+      0.7078
     ],
-    "platzhalter": true
+    "quelle": "werkzeuge/raeume/insitu.py: tp-flugparcours-2 s8",
+    "schattenVersatz": [
+      -4,
+      -3
+    ],
+    "schatten": "trainingsplatz/flugparcours-2-schatten"
+  },
+  "trainingsplatz/flugparcours-2-schatten": {
+    "datei": "trainingsplatz/flugparcours-2-schatten.webp",
+    "art": "schatten",
+    "breite": 900,
+    "hoehe": 495
   },
   "trainingsplatz/praesentationsring-1": {
-    "datei": "platzhalter/trainingsplatz/praesentationsring-1.svg",
+    "datei": "trainingsplatz/praesentationsring-1.webp",
     "art": "sprite",
-    "breite": 560,
-    "hoehe": 400,
+    "breite": 833,
+    "hoehe": 311,
     "fuss": [
-      0.5,
-      1.0
+      0.4901,
+      0.9968
     ],
     "stand": [
-      0.1,
-      0.9
+      0.1164,
+      0.8884
     ],
     "schwerpunkt": [
-      0.5,
-      0.5
+      0.5027,
+      0.5238
     ],
-    "platzhalter": true
+    "quelle": "werkzeuge/raeume/insitu.py: tp-praesentationsring-1 s4",
+    "schattenVersatz": [
+      -5,
+      -3
+    ],
+    "schatten": "trainingsplatz/praesentationsring-1-schatten"
+  },
+  "trainingsplatz/praesentationsring-1-schatten": {
+    "datei": "trainingsplatz/praesentationsring-1-schatten.webp",
+    "art": "schatten",
+    "breite": 846,
+    "hoehe": 325
   },
   "trainingsplatz/praesentationsring-2": {
-    "datei": "platzhalter/trainingsplatz/praesentationsring-2.svg",
+    "datei": "trainingsplatz/praesentationsring-2.webp",
     "art": "sprite",
-    "breite": 560,
-    "hoehe": 400,
+    "breite": 971,
+    "hoehe": 615,
     "fuss": [
-      0.5,
-      1.0
+      0.4452,
+      0.9984
     ],
     "stand": [
-      0.1,
-      0.9
+      0.0031,
+      0.8836
     ],
     "schwerpunkt": [
-      0.5,
-      0.5
+      0.4891,
+      0.5818
     ],
-    "platzhalter": true
+    "quelle": "werkzeuge/raeume/insitu.py: tp-praesentationsring-2 s5",
+    "schattenVersatz": [
+      -5,
+      -3
+    ],
+    "schatten": "trainingsplatz/praesentationsring-2-schatten"
+  },
+  "trainingsplatz/praesentationsring-2-schatten": {
+    "datei": "trainingsplatz/praesentationsring-2-schatten.webp",
+    "art": "schatten",
+    "breite": 984,
+    "hoehe": 629
   },
   "trainingsplatz/schiessstand-1": {
-    "datei": "platzhalter/trainingsplatz/schiessstand-1.svg",
+    "datei": "trainingsplatz/schiessstand-1.webp",
     "art": "sprite",
-    "breite": 560,
-    "hoehe": 400,
+    "breite": 679,
+    "hoehe": 273,
     "fuss": [
-      0.5,
+      0.2433,
       1.0
     ],
     "stand": [
-      0.1,
-      0.9
+      0.0,
+      0.4772
     ],
     "schwerpunkt": [
-      0.5,
-      0.5
+      0.4677,
+      0.4391
     ],
-    "platzhalter": true
+    "quelle": "werkzeuge/raeume/insitu.py: tp-schiessstand-1 s3",
+    "schattenVersatz": [
+      -6,
+      -4
+    ],
+    "schatten": "trainingsplatz/schiessstand-1-schatten"
+  },
+  "trainingsplatz/schiessstand-1-schatten": {
+    "datei": "trainingsplatz/schiessstand-1-schatten.webp",
+    "art": "schatten",
+    "breite": 694,
+    "hoehe": 288
   },
   "trainingsplatz/schiessstand-2": {
-    "datei": "platzhalter/trainingsplatz/schiessstand-2.svg",
+    "datei": "trainingsplatz/schiessstand-2.webp",
     "art": "sprite",
-    "breite": 560,
-    "hoehe": 400,
+    "breite": 738,
+    "hoehe": 552,
     "fuss": [
-      0.5,
+      0.3277,
       1.0
     ],
     "stand": [
-      0.1,
-      0.9
+      0.0,
+      0.4472
     ],
     "schwerpunkt": [
-      0.5,
-      0.5
+      0.4805,
+      0.3997
     ],
-    "platzhalter": true
+    "quelle": "werkzeuge/raeume/insitu.py: tp-schiessstand-2 s3",
+    "schattenVersatz": [
+      -6,
+      -3
+    ],
+    "schatten": "trainingsplatz/schiessstand-2-schatten"
+  },
+  "trainingsplatz/schiessstand-2-schatten": {
+    "datei": "trainingsplatz/schiessstand-2-schatten.webp",
+    "art": "schatten",
+    "breite": 752,
+    "hoehe": 565
   },
   "trainingsplatz/trainingsplatz": {
-    "datei": "platzhalter/trainingsplatz/trainingsplatz.svg",
+    "datei": "trainingsplatz/trainingsplatz.webp",
     "art": "hintergrund",
     "breite": 2800,
     "hoehe": 900,
-    "platzhalter": true
+    "quelle": "werkzeuge/raeume: papier/trainingsplatz-v2-s7"
+  },
+  "trophaeenzimmer/erinnerung-brief": {
+    "datei": "trophaeenzimmer/erinnerung-brief.webp",
+    "art": "hintergrund",
+    "breite": 280,
+    "hoehe": 356,
+    "quelle": "werkzeuge/raeume: papier/erinnerung-brief-v4-s3"
+  },
+  "trophaeenzimmer/erinnerung-jahresbild": {
+    "datei": "trophaeenzimmer/erinnerung-jahresbild.webp",
+    "art": "hintergrund",
+    "breite": 280,
+    "hoehe": 356,
+    "quelle": "werkzeuge/raeume: papier/erinnerung-jahresbild-v2-s4"
+  },
+  "trophaeenzimmer/erinnerung-schleife": {
+    "datei": "trophaeenzimmer/erinnerung-schleife.webp",
+    "art": "hintergrund",
+    "breite": 280,
+    "hoehe": 356,
+    "quelle": "werkzeuge/raeume: papier/erinnerung-schleife-v2-s3"
+  },
+  "trophaeenzimmer/erinnerung-zuchterfolg": {
+    "datei": "trophaeenzimmer/erinnerung-zuchterfolg.webp",
+    "art": "hintergrund",
+    "breite": 280,
+    "hoehe": 356,
+    "quelle": "werkzeuge/raeume: papier/erinnerung-zuchterfolg-v4-s3"
+  },
+  "trophaeenzimmer/fundstueck-holzdrache": {
+    "datei": "trophaeenzimmer/fundstueck-holzdrache.webp",
+    "art": "sprite",
+    "breite": 163,
+    "hoehe": 156,
+    "fuss": [
+      0.3608,
+      1.0
+    ],
+    "stand": [
+      0.1104,
+      0.9693
+    ],
+    "schwerpunkt": [
+      0.5065,
+      0.5399
+    ],
+    "quelle": "werkzeuge/raeume/insitu.py: tz-fundstueck-holzdrache s6",
+    "schatten": "trophaeenzimmer/fundstueck-holzdrache-schatten",
+    "schattenVersatz": [
+      -7,
+      -5
+    ]
+  },
+  "trophaeenzimmer/fundstueck-holzdrache-schatten": {
+    "datei": "trophaeenzimmer/fundstueck-holzdrache-schatten.webp",
+    "art": "schatten",
+    "breite": 186,
+    "hoehe": 179
+  },
+  "trophaeenzimmer/fundstueck-kompass": {
+    "datei": "trophaeenzimmer/fundstueck-kompass.webp",
+    "art": "sprite",
+    "breite": 252,
+    "hoehe": 261,
+    "fuss": [
+      0.4391,
+      1.0
+    ],
+    "stand": [
+      0.0159,
+      0.9048
+    ],
+    "schwerpunkt": [
+      0.5226,
+      0.4984
+    ],
+    "quelle": "werkzeuge/raeume/insitu.py: tz-fundstueck-kompass s3",
+    "schatten": "trophaeenzimmer/fundstueck-kompass-schatten",
+    "schattenVersatz": [
+      -8,
+      -7
+    ]
+  },
+  "trophaeenzimmer/fundstueck-kompass-schatten": {
+    "datei": "trophaeenzimmer/fundstueck-kompass-schatten.webp",
+    "art": "schatten",
+    "breite": 277,
+    "hoehe": 287
+  },
+  "trophaeenzimmer/fundstueck-nebelkrone": {
+    "datei": "trophaeenzimmer/fundstueck-nebelkrone.webp",
+    "art": "sprite",
+    "breite": 415,
+    "hoehe": 335,
+    "fuss": [
+      0.5012,
+      0.997
+    ],
+    "stand": [
+      0.0843,
+      0.9205
+    ],
+    "schwerpunkt": [
+      0.4998,
+      0.6272
+    ],
+    "quelle": "werkzeuge/raeume/insitu.py: tz-fundstueck-nebelkrone s6",
+    "schatten": "trophaeenzimmer/fundstueck-nebelkrone-schatten",
+    "schattenVersatz": [
+      -9,
+      -3
+    ]
+  },
+  "trophaeenzimmer/fundstueck-nebelkrone-schatten": {
+    "datei": "trophaeenzimmer/fundstueck-nebelkrone-schatten.webp",
+    "art": "schatten",
+    "breite": 441,
+    "hoehe": 357
+  },
+  "trophaeenzimmer/fundstueck-reiterhelm": {
+    "datei": "trophaeenzimmer/fundstueck-reiterhelm.webp",
+    "art": "sprite",
+    "breite": 300,
+    "hoehe": 371,
+    "fuss": [
+      0.1383,
+      1.0
+    ],
+    "stand": [
+      0.0033,
+      0.9133
+    ],
+    "schwerpunkt": [
+      0.4792,
+      0.5371
+    ],
+    "quelle": "werkzeuge/raeume/insitu.py: tz-fundstueck-reiterhelm s4",
+    "schatten": "trophaeenzimmer/fundstueck-reiterhelm-schatten",
+    "schattenVersatz": [
+      -8,
+      -7
+    ]
+  },
+  "trophaeenzimmer/fundstueck-reiterhelm-schatten": {
+    "datei": "trophaeenzimmer/fundstueck-reiterhelm-schatten.webp",
+    "art": "schatten",
+    "breite": 322,
+    "hoehe": 396
+  },
+  "trophaeenzimmer/fundstueck-wilddrachenhorn": {
+    "datei": "trophaeenzimmer/fundstueck-wilddrachenhorn.webp",
+    "art": "sprite",
+    "breite": 550,
+    "hoehe": 348,
+    "fuss": [
+      0.364,
+      1.0
+    ],
+    "stand": [
+      0.12,
+      0.9982
+    ],
+    "schwerpunkt": [
+      0.3786,
+      0.7117
+    ],
+    "quelle": "werkzeuge/raeume/insitu.py: tz-fundstueck-wilddrachenhorn s3",
+    "schatten": "trophaeenzimmer/fundstueck-wilddrachenhorn-schatten",
+    "schattenVersatz": [
+      -9,
+      -6
+    ]
+  },
+  "trophaeenzimmer/fundstueck-wilddrachenhorn-schatten": {
+    "datei": "trophaeenzimmer/fundstueck-wilddrachenhorn-schatten.webp",
+    "art": "schatten",
+    "breite": 575,
+    "hoehe": 373
   },
   "trophaeenzimmer/trophaeenzimmer-1": {
-    "datei": "platzhalter/trophaeenzimmer/trophaeenzimmer-1.svg",
+    "datei": "trophaeenzimmer/trophaeenzimmer-1.webp",
     "art": "hintergrund",
     "breite": 2600,
     "hoehe": 900,
-    "platzhalter": true
+    "quelle": "werkzeuge/raeume/trophaeenzimmer.py: papier/trophaeenzimmer-1-s3"
   },
   "trophaeenzimmer/trophaeenzimmer-2": {
-    "datei": "platzhalter/trophaeenzimmer/trophaeenzimmer-2.svg",
+    "datei": "trophaeenzimmer/trophaeenzimmer-2.webp",
     "art": "hintergrund",
     "breite": 2600,
     "hoehe": 900,
-    "platzhalter": true
+    "quelle": "werkzeuge/raeume/trophaeenzimmer.py: papier/trophaeenzimmer-ausbau-2-s4 auf papier/trophaeenzimmer-1-s3"
   },
   "trophaeenzimmer/trophaeenzimmer-3": {
-    "datei": "platzhalter/trophaeenzimmer/trophaeenzimmer-3.svg",
+    "datei": "trophaeenzimmer/trophaeenzimmer-3.webp",
     "art": "hintergrund",
     "breite": 2600,
     "hoehe": 900,
-    "platzhalter": true
+    "quelle": "werkzeuge/raeume/trophaeenzimmer.py: papier/trophaeenzimmer-ausbau-3-s5 auf papier/trophaeenzimmer-1-s3"
+  },
+  "trophaeenzimmer/wandstueck-meisterurkunde": {
+    "datei": "trophaeenzimmer/wandstueck-meisterurkunde.webp",
+    "art": "sprite",
+    "breite": 361,
+    "hoehe": 509,
+    "fuss": [
+      0.4962,
+      0.998
+    ],
+    "stand": [
+      0.0,
+      0.9945
+    ],
+    "schwerpunkt": [
+      0.4976,
+      0.5617
+    ],
+    "quelle": "werkzeuge/raeume/insitu.py: tz-wandstueck-meisterurkunde s4",
+    "schatten": "trophaeenzimmer/wandstueck-meisterurkunde-schatten",
+    "schattenVersatz": [
+      -11,
+      -6
+    ]
+  },
+  "trophaeenzimmer/wandstueck-meisterurkunde-schatten": {
+    "datei": "trophaeenzimmer/wandstueck-meisterurkunde-schatten.webp",
+    "art": "schatten",
+    "breite": 391,
+    "hoehe": 538
   }
 }

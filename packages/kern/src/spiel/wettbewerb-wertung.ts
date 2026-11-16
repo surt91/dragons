@@ -17,14 +17,16 @@ import { type Zufall } from '../zufall.ts';
 import { BINDUNG, BINDUNGSSTUFEN, EIGENHEITEN, EIGENHEIT_WIRKUNG } from './daten/drachenleben.ts';
 import { COACH } from './daten/wirtschaft.ts';
 import {
-  DISZIPLIN, type DisziplinDef, ERGEBNIS_RAUSCHEN, GAST_GESTUETE, KORRIDOR, NPC_ARTWERTE, NPC_FELD, NPC_NIVEAU_GRENZEN, NPC_OFFENE_KLASSE,
+  DISZIPLIN, type DisziplinDef, ERGEBNIS_RAUSCHEN, GAST_GESTUETE, KORRIDOR, NPC_ARTWERTE, NPC_FELD, NPC_OFFENE_KLASSE,
   NPC_SCHAU_HALTUNG, NPC_TAGESFORM, RENNEN, RENNKLASSEN, RIVALEN, RIVALE_SCHWERPUNKT, type RivaleDef, type Rennwerte, type Renngewichte,
   ZIELBAHNEN, type Zielgewichte, type Zielwerte,
   SCHAU, TAGESFORM_JE_ERSCHOEPFUNG, TEILNEHMER,
 } from './daten/wettbewerb.ts';
 import { bindungsstufe, bindungsstufeDef, erfahrungsFaktor, saisonSchluessel, stimmungDef } from './drachenleben.ts';
 import { type Veranstaltung, rennart, zielbahnVon } from './festtage.ts';
-import { FUEHRUNG, type Handhabung } from './daten/minispiele.ts';
+import type { Handhabung } from './daten/minispiele.ts';
+import { STELLGROESSEN, type Stellwerte } from './daten/schwierigkeit.ts';
+import { gegnerFuehrungHoechstens, gegnerStaerke } from './stellwerte.ts';
 import type { Leistungsbezug } from './minispiele/fuehrung.ts';
 import { type Bezugszeiten, type Fahrwerte, type Strecke, fahrwerte } from './minispiele/rennlauf.ts';
 import type { Bezugspunkte } from './minispiele/schiessstand.ts';
@@ -400,10 +402,11 @@ function gemischt<T>(liste: readonly T[], zufall: Zufall): T[] {
  * - Rennen und Zielschießen (ADR 0021): Die Werte der Art mal dem Niveau ergeben den Drachen; sein Ergebnis folgt aus
  *   den Bezugsläufen auf der Aufgabe der Veranstaltung und der Führungsgüte des NPC (`ergebnisBeiP`).
  * `erwartet` ist das Ergebnis ohne die verborgene Tagesform; `ergebnis` enthält sie (± 3 %).
- * Das Feld wird je Spiel und Veranstaltung zwischengespeichert (die Bezugsläufe sind Simulationen).
+ * Niveau und Führungsdeckel folgen dem Grad des Spiels (`w` aus `stellwerte(stand)`); die Zufallszüge nicht.
+ * Das Feld wird je Spiel, Veranstaltung und Grad zwischengespeichert (die Bezugsläufe sind Simulationen).
  */
-export function gegnerfeld(seed: number, v: Veranstaltung): Gegner[] {
-  return FELDER(`${seed}|${v.id}`, () => rechneGegnerfeld(seed, v));
+export function gegnerfeld(seed: number, v: Veranstaltung, w: Stellwerte): Gegner[] {
+  return FELDER(`${seed}|${v.id}|${STELLGROESSEN.map((x) => w[x]).join(',')}`, () => rechneGegnerfeld(seed, v, w));
 }
 
 const FELDER = (() => {
@@ -418,18 +421,18 @@ const FELDER = (() => {
   };
 })();
 
-function rechneGegnerfeld(seed: number, v: Veranstaltung): Gegner[] {
+function rechneGegnerfeld(seed: number, v: Veranstaltung, w: Stellwerte): Gegner[] {
   const zufall = festerZufall(seed, `gegner:${v.id}`);
   const feld = NPC_FELD[v.liga];
   const [skillMin, skillMax] = feld.skill;
   const [erfahrungMin, erfahrungMax] = feld.erfahrung;
   const offen = v.klasse === 'offen';
-  const staerke = feld[v.disziplin];
-  const grenzen = NPC_NIVEAU_GRENZEN[v.disziplin];
+  const staerke = gegnerStaerke(w, v.liga, v.disziplin);
+  const grenzen = staerke.grenzen;
   const { gestuete, gast } = teilnehmendeGestuete(v);
   return gemischt(gestuete, zufall).slice(0, TEILNEHMER - 1).map((rivale) => {
     const art = npcArt(v, rivale, zufall);
-    const niveau = Math.min(grenzen[1]!, Math.max(grenzen[0]!, staerke.mittel + staerke.streuung * zufall.gauss()))
+    const niveau = Math.min(grenzen[1], Math.max(grenzen[0], staerke.mittel + staerke.streuung * zufall.gauss()))
       * (1 + rivale.staerke) * (offen ? 1 + NPC_OFFENE_KLASSE : 1);
     const erfahrung = Math.round(erfahrungMin + (erfahrungMax - erfahrungMin) * zufall.zahl());
     const b = runde(Math.max(5, npcGrundwert(art, v) * niveau * erfahrungsFaktor(erfahrung)));
@@ -442,7 +445,7 @@ function rechneGegnerfeld(seed: number, v: Veranstaltung): Gegner[] {
     const rauschen = zufall.gauss();
     const npc = { art, niveau, erfahrung, b, bindungO, p, tagesform, rauschen, name };
     return {
-      name, gestuet: rivale.name, gast, art, basiswert: b, erfahrung, bindungsstufe: bindung, p, ...npcErgebnis(seed, v, npc),
+      name, gestuet: rivale.name, gast, art, basiswert: b, erfahrung, bindungsstufe: bindung, p, ...npcErgebnis(seed, v, npc, w),
     };
   });
 }
@@ -460,7 +463,7 @@ interface Npc {
 }
 
 /** Ergebnis eines NPC je Disziplin: ohne (`erwartet`) und mit Tagesform (`ergebnis`). */
-function npcErgebnis(seed: number, v: Veranstaltung, n: Npc): { readonly erwartet: number; readonly ergebnis: number; readonly korridor: Korridor | null } {
+function npcErgebnis(seed: number, v: Veranstaltung, n: Npc, w: Stellwerte): { readonly erwartet: number; readonly ergebnis: number; readonly korridor: Korridor | null } {
   switch (v.disziplin) {
     case 'schau': {
       const k = korridorMitO(n.b, n.bindungO);
@@ -471,7 +474,7 @@ function npcErgebnis(seed: number, v: Veranstaltung, n: Npc): { readonly erwarte
     }
     case 'rennen': {
       const bezug = alsLeistung('rennen', rennbezug(seed, v, npcFahrwerte(v, n)));
-      const p = Math.min(FUEHRUNG.gegnerHoechstens, n.p);
+      const p = Math.min(gegnerFuehrungHoechstens(w), n.p);
       const erwartet = ergebnisBeiP('rennen', bezug, p);
       // Tagesform: so viel schneller bzw. langsamer
       return { korridor: null, erwartet, ergebnis: rundeErgebnis('rennen', erwartet / (1 + n.tagesform)) };
@@ -480,7 +483,7 @@ function npcErgebnis(seed: number, v: Veranstaltung, n: Npc): { readonly erwarte
       const aufgabe = schiessaufgabe(seed, v, npcZielwerte(n));
       const roh = schiessbezug(aufgabe, aufgabenSeed(seed, `schuetze:${v.id}:${n.name}`));
       const bezug = alsLeistung('zielschiessen', roh);
-      const p = Math.min(FUEHRUNG.gegnerHoechstens, n.p);
+      const p = Math.min(gegnerFuehrungHoechstens(w), n.p);
       const erwartet = ergebnisBeiP('zielschiessen', bezug, p);
       // Tagesform: ein paar Punkte mehr oder weniger, nie über den besten Schützen dieses Drachen
       return { korridor: null, erwartet, ergebnis: rundeErgebnis('zielschiessen', Math.min(roh.ideal, erwartet * (1 + n.tagesform))) };

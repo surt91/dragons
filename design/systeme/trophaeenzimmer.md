@@ -75,7 +75,7 @@ Der Kern ist gebaut ([ADR 0023](../entscheidungen/0023-trophaeenzimmer-im-kern.m
 
 ## In der App (vorläufig, abzunehmen)
 
-Gebaut mit Platzhalter-Bildern; was zu malen ist, steht in [Räume und Bilder](../beobachtungen/raeume-und-bilder.md#platzhalter-und-fehlende-bilder), die Wahlen zur Abnahme in [Drachenleben und Abenteuer](../beobachtungen/drachenleben-und-abenteuer.md#trophäen).
+Raum, Tür, Schätze, Championpokal, Wandstück und die meisten Erinnerungen sind gemalt (2026-11-16, zur Abnahme); was noch fehlt, steht in [Räume und Bilder](../beobachtungen/raeume-und-bilder.md#platzhalter-und-fehlende-bilder), die Wahlen zur Abnahme in [Drachenleben und Abenteuer](../beobachtungen/drachenleben-und-abenteuer.md#trophäen).
 
 - **Tür im Kontor** an der rechten Seitenwand des Bauwinkels; „Zurück“ führt ins Kontor. Der gemalte Schrank im Kontor zeigt einen Blick auf den Pokalschrank und führt ebenfalls hinüber; eingeräumt wird nur im Trophäenzimmer. Das Pokalschrank-Fenster mit gezeichneten Trophäen und das Regal im Kern sind entfallen.
 - **Raum** (Panorama, je Kontor-Stufe ein Bild): von links Tür, Pokalschrank, Wandstück, Vitrine, Erinnerungswand über dem Schubladenschrank mit Ehrenplatz, Truhe. Leere Plätze zeigt das Bild als helle Stellen mit Haken.

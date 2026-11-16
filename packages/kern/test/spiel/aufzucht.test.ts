@@ -5,7 +5,7 @@ import {
   legePlanAn, lebensphase, phaenotypVon, planVon, setzeStandardplan, setzeGenotyp, versorgung, weisePlanZu,
 } from '../../src/index.ts';
 import { entwickleDrache } from '../../src/spiel/aufzucht.ts';
-import { fuegeTierHinzu, leeresGestuet } from './hilfen.ts';
+import { OHNE_GRAD, fuegeTierHinzu, leeresGestuet } from './hilfen.ts';
 
 const plan = (id: string): Plan => START_PLAENE.find((p) => p.id === id)!;
 const HUNGER: Plan = { id: 'hunger', name: 'Hunger', futter: { hammel: 0.5 }, training: null };
@@ -17,7 +17,7 @@ function entwickle(d: Drache, p: Plan, startWoche: number, n: number): { drache:
   const ereignisse: string[] = [];
   const ph = phaenotypVon(d);
   for (let w = startWoche; w < startWoche + n; w++) {
-    const r = entwickleDrache(x, p, lebensphase(x, w, ph), w, ph);
+    const r = entwickleDrache(x, p, lebensphase(x, w, ph), w, ph, OHNE_GRAD);
     x = r.drache;
     ereignisse.push(...r.ereignisse.map((e) => e.art));
   }
@@ -31,17 +31,17 @@ function tier(alter: number, seed = 1, genotypen = {}) {
 
 describe('Fütterung', () => {
   it('Versorgung: Deckung je Nährstoff und Kosten aus Portionen, Preis, Jahreszeit und Aufnahme', () => {
-    const v = versorgung(plan('plan-erhaltung'), 'adult', 'fruehling');
+    const v = versorgung(plan('plan-erhaltung'), 'adult', 'fruehling', OHNE_GRAD);
     expect(v.deckung.protein).toBeCloseTo(7.5 / 6.5, 6);
     expect(v.deckung.fett).toBeCloseTo(4.5 / 3.5, 6);
     expect(v.gesamt).toBe(1);
     expect(v.kosten).toBe(7);
-    expect(versorgung(plan('plan-erhaltung'), 'adult', 'winter').kosten).toBeGreaterThan(v.kosten);
+    expect(versorgung(plan('plan-erhaltung'), 'adult', 'winter', OHNE_GRAD).kosten).toBeGreaterThan(v.kosten);
     // Jungtiere fressen weniger von denselben Portionen.
-    expect(versorgung(plan('plan-aufzucht'), 'schluepfling', 'fruehling').kosten).toBeLessThan(versorgung(plan('plan-aufzucht'), 'adult', 'fruehling').kosten);
+    expect(versorgung(plan('plan-aufzucht'), 'schluepfling', 'fruehling', OHNE_GRAD).kosten).toBeLessThan(versorgung(plan('plan-aufzucht'), 'adult', 'fruehling', OHNE_GRAD).kosten);
     // Standardpläne decken den Bedarf ohne Mast.
     for (const phase of ['schluepfling', 'jungdrache', 'halbstarker'] as const) {
-      const a = versorgung(plan('plan-aufzucht'), phase, 'sommer');
+      const a = versorgung(plan('plan-aufzucht'), phase, 'sommer', OHNE_GRAD);
       expect(a.gesamt).toBe(1);
       expect((a.deckung.protein + a.deckung.fett) / 2).toBeLessThan(1.5);
     }

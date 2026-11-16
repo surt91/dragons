@@ -26,6 +26,7 @@ import { pruefeGenom } from '../genetik/genom.ts';
 import { genschema, leseGenschema, mitAusfuehrlichenGenomen, mitKompaktenGenomen } from './speicherform.ts';
 import { jeDisziplin } from './grundlagen.ts';
 import { GEBAEUDE } from './daten/wirtschaft.ts';
+import { SCHWIERIGKEITEN } from './daten/schwierigkeit.ts';
 import { DISZIPLINEN, type Drache, type GebaeudeId, SPIELSTAND_VERSION, type Spielstand, Spielfehler } from './typen.ts';
 import { starteZeit } from './zeit.ts';
 
@@ -324,6 +325,10 @@ export function deserialisiere(text: string, migrationen: Readonly<Record<number
   // er arbeitet auf dem fertig migrierten Stand in heutiger Form, ist also keine Migration.
   if (ohneZeit) stand = starteZeit(stand);
   stand = ergaenzeAufzaehlungen(stand);
+  // Fehlt der Grad, gilt „Ausgewogen“; ein unbekannter (etwa aus einer neueren Fassung) lädt nicht.
+  if (stand.schwierigkeit !== undefined && !Object.hasOwn(SCHWIERIGKEITEN, stand.schwierigkeit)) {
+    throw new Spielfehler('ungueltigerSpielstand', `Unbekannter Schwierigkeitsgrad „${String(stand.schwierigkeit)}“.`);
+  }
   for (const d of Object.values(stand.drachen ?? {})) {
     if (!d.genom || typeof d.genom !== 'object' || !Array.isArray(d.genom.autosomen) || !Array.isArray(d.genom.gonosomen)) {
       throw new Spielfehler('ungueltigerSpielstand', `Genom von ${d.id} fehlt oder ist unlesbar.`);

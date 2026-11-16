@@ -3,9 +3,10 @@
  * (rein, ohne DOM). Was auf der Karte steht, sagt der Kern (`karte(stand)`: je Ziel unbekannt, besucht, abgeschlossen,
  * die gehobenen Schätze und ob eine bekannte Schatzsuche dort offen ist); hier steht nur die Lage im Bild.
  *
- * Das Kartenbild `kontor/karte` ist eine Platzhalter-Skizze (`werkzeuge/platzhalter.py`, `kontor_karte`, dort dieselben
- * Lagen) mit Gestüt, Stadt und Umrissen, ohne Namen der Ziele: Bekannte Ziele setzt die App darüber. Maße und Lage für
- * das gemalte Bild: design/beobachtungen/raeume-und-bilder.md. Ein neues Ziel im Kern meldet hier einen Typfehler.
+ * Das Kartenbild `kontor/karte` ist gemalt (alte Landkarte, 1200 × 900, Skizze nach `werkzeuge/raeume/layout.py`
+ * `KARTE` mit denselben Lagen; test/abenteuer.test.ts gleicht ab), mit der Landschaft aller Ziele, Gestüt und Stadt,
+ * aber ohne Schrift: Die Namen bekannter Ziele setzt die App darüber, unbekannte bleiben unbeschriftet. Ein neues Ziel
+ * im Kern meldet hier einen Typfehler – und braucht seine Landschaft im Kartenbild.
  */
 import type { AusflugszielId, KartenOrt } from '@drachen/kern';
 

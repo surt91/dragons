@@ -3,7 +3,7 @@
   Plan wechseln, bearbeiten oder neu anlegen.
 -->
 <script lang="ts">
-  import { kalender, lebensphase, planVon, versorgung, weisePlanZu } from '@drachen/kern';
+  import { kalender, lebensphase, planVon, stellwerte, versorgung, weisePlanZu } from '@drachen/kern';
   import Fenster from './Fenster.svelte';
   import PlanEditor from './PlanEditor.svelte';
   import Versorgung from '../lib/komponenten/Versorgung.svelte';
@@ -60,7 +60,7 @@
         </div>
       </div>
       <h3>Versorgung mit „{plan.name}“</h3>
-      <Versorgung versorgung={versorgung(plan, phase, jahreszeit)} info />
+      <Versorgung versorgung={versorgung(plan, phase, jahreszeit, stellwerte(s))} info />
     {/if}
     {#snippet fuss()}
       {#if !bearbeiten}

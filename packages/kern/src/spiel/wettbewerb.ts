@@ -38,6 +38,7 @@ import {
   type KorridorEinfluss, type Minispielaufgabe, coachP, ergebnisImKorridor, erwartungP, gegnerfeld, imKorridor, korridorEinfluesse,
   direktesErgebnis, runde, startbedingungen,
 } from './wettbewerb-wertung.ts';
+import { stellwerte } from './stellwerte.ts';
 import { direktKennzeichen, ergebnisText, gespeichertesErgebnisText, inHeutigerEinheit, ordnung, ordnungFuer, platzUnter } from './wettbewerb-einheit.ts';
 import { alsLeistung, ergebnisBeiP } from './wettbewerb-leistung.ts';
 import type { Zielschiessaufgabe } from './zielschiessen.ts';
@@ -311,7 +312,7 @@ export function bereiteStartVor(
       start, veranstaltung: v, drache: vorbereitungsDrache(d, stand.woche, v.disziplin, ph), werte: bed.basis.werte,
       basiswert: bed.basis.basiswert, korridor: bed.korridor, aufgabe: bed.aufgabe, feld: feldVor(naechster, v), einfluesse,
       rauschen: zufallsstrom(naechster).zufall.gauss(),
-      gegner: gegnerAnzeigen(stand, v, gegnerfeld(stand.zufall.seed, v)), fuehrung, personal: personalFuer(stand, v.disziplin),
+      gegner: gegnerAnzeigen(stand, v, gegnerfeld(stand.zufall.seed, v, stellwerte(stand))), fuehrung, personal: personalFuer(stand, v.disziplin),
       assistenzmodus: fuehrung === 'selbst' && stand.einstellungen.assistenzmodus, gemessen: startzahlenSichtbar(stand),
     },
   };
@@ -349,7 +350,7 @@ export function startvorbereitung(stand: Spielstand, startId: string): Startvorb
     start, veranstaltung: v, drache: vorbereitungsDrache(d, start.woche, v.disziplin, phaenotypVon(d)), werte: b.basis.werte,
     basiswert: start.basiswert, korridor: start.korridor ?? b.korridor, aufgabe: b.aufgabe, feld: feldVor(stand, v), einfluesse: b.einfluesse,
     rauschen: zufallsstrom(stand).zufall.gauss(),
-    gegner: gegnerAnzeigen(stand, v, gegnerfeld(stand.zufall.seed, v)), fuehrung: start.fuehrung, personal: personalFuer(stand, v.disziplin),
+    gegner: gegnerAnzeigen(stand, v, gegnerfeld(stand.zufall.seed, v, stellwerte(stand))), fuehrung: start.fuehrung, personal: personalFuer(stand, v.disziplin),
     assistenzmodus: start.fuehrung === 'selbst' && stand.einstellungen.assistenzmodus, gemessen: startzahlenSichtbar(stand),
   };
 }
@@ -383,7 +384,7 @@ function bedingungenDesStarts(stand: Spielstand, start: Start) {
 export function feldVor(stand: Spielstand, v: Veranstaltung): Platzierung[] {
   const art = (x: Drache) => hauptart(x.artanteile) ?? undefined;
   return [
-    ...gegnerfeld(stand.zufall.seed, v).map((g) => ({ name: g.name, gestuet: g.gestuet, ergebnis: g.ergebnis, eigen: false, art: g.art, ...(g.gast ? { gast: true } : {}) })),
+    ...gegnerfeld(stand.zufall.seed, v, stellwerte(stand)).map((g) => ({ name: g.name, gestuet: g.gestuet, ergebnis: g.ergebnis, eigen: false, art: g.art, ...(g.gast ? { gast: true } : {}) })),
     ...stand.wettbewerb.ergebnisse.filter((e) => e.veranstaltungId === v.id && inHeutigerEinheit(e)).map((e) => {
       const x = stand.drachen[e.drachenId];
       return { name: x?.name ?? e.drachenId, gestuet: stand.gestuet.name, ergebnis: e.ergebnis, eigen: true, drachenId: e.drachenId, ...(x && art(x) ? { art: art(x) } : {}) };

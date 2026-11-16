@@ -11,9 +11,9 @@
  * Maßstab: Menschenmaß wie im Kontor, etwas näher (Weltmaßstab 1,0); die gemalten Trophäen stehen größer als im Kontor
  * (`TROPHAEEN_ZOOM_ZIMMER`). Keine Drachen im Raum (nur Bildnisse in den Rahmen).
  *
- * Hintergründe sind Platzhalter-Skizzen (`werkzeuge/platzhalter.py`, Lage dort in `TZ_*`, deckungsgleich mit den Werten
- * hier; test/trophaeenzimmer.test.ts gleicht sie ab), bis sie gemalt sind; ein gemaltes Bild unter demselben Schlüssel
- * ersetzt sie ohne Codeänderung.
+ * Hintergründe gemalt nach der Skizze aus `werkzeuge/raeume/layout.py` (`TROPHAEENZIMMER`, dieselben Maße wie hier;
+ * test/trophaeenzimmer.test.ts gleicht sie ab), Stufe 2 und 3 als Ausbau des Bilds der Stufe 1
+ * (`werkzeuge/raeume/trophaeenzimmer.py`): Die Möbel sind leer gemalt, die Stücke setzt die App hinein.
  *
  * Anker: `pokalschrank` und `vitrine` (linke Unterkante des Rasters, `b` = Breite; die Zellgröße steht in `ZELLE`),
  * `rahmen-1…n` (Unterkante eines Rahmens, `h` = Rahmenhöhe), `ehrenplatz` (Fuß des Stücks auf dem Schubladenschrank),
@@ -45,9 +45,12 @@ export const WAND = { mitte: 2000, rahmenB: 120, rahmenH: 148, abstandX: 150, un
 /** Schubladenschrank unter der Wand (Platte bei `oben`), mit dem Ehrenplatz in der Mitte der Platte. */
 export const SCHUBLADENSCHRANK = { x0: 1680, x1: 2320, oben: 600, unten: 800 } as const;
 
-/** Feste Plätze der Wandstücke (Unterkante, Höhe): die Urkunde zwischen Pokalschrank und Vitrine. */
+/**
+ * Feste Plätze der Wandstücke (Fuß, Höhe des gemalten Bilds): die Urkunde zwischen Pokalschrank und Vitrine. Das Bild
+ * deckt die helle Stelle mit Haken im Raumbild (layout.py `wandstuecke`: Mitte 905, Unterkante 400, 112 × 140) ganz ab.
+ */
 export const WANDSTUECK_PLATZ = {
-  meisterurkunde: { x: 905, y: 400, h: 140 },
+  meisterurkunde: { x: 905, y: 406, h: 170 },
 } as const satisfies Readonly<Record<WandstueckId, Anker>>;
 
 /** Höhe eines Stücks auf dem Ehrenplatz. */

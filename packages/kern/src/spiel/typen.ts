@@ -51,6 +51,12 @@ export type GeraetId =
 export type WissenschaftlerFach = 'talentspaeher' | 'tieraerztin';
 /** Ligen als Leiter (ADR 0011): Dorf, Regional, Königlich. */
 export type Liga = 'dorf' | 'regional' | 'koeniglich';
+
+/**
+ * Schwierigkeitsgrad eines Spiels (Code-Review F13, `SCHWIERIGKEITEN` in `daten/schwierigkeit.ts`). Bisher gibt es nur
+ * „Ausgewogen“, die heutigen Werte; weitere Grade kommen als neue Werte dazu.
+ */
+export type Schwierigkeit = 'ausgewogen';
 export type Streckenprofil = 'sprint' | 'langstrecke' | 'bergpass';
 /** Zielbahn des Zielschießens (wettbewerbe.md): Scheiben (Präzision), Weitziele (Reichweite), Tonkrüge (Odem-Kraft). */
 export type Zielbahn = 'scheiben' | 'weite' | 'kruege';
@@ -719,6 +725,11 @@ export interface Spielstand {
     readonly farbschlaege: readonly AnerkannterFarbschlag[];
   };
   readonly einstellungen: { readonly assistenzmodus: boolean };
+  /**
+   * Schwierigkeitsgrad, beim Spielstart gewählt. Fehlt das Feld (alle Stände bis heute und jedes Spiel ohne Wahl), gilt
+   * „Ausgewogen“ (`stellwerte`).
+   */
+  readonly schwierigkeit?: Schwierigkeit;
   /** Laufende Nummer für IDs. */
   readonly naechsteNummer: number;
 }

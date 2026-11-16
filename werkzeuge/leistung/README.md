@@ -24,7 +24,9 @@ scp -r "$RECHEN_HOST:/tmp/drachen/leistung-ergebnis/x" werkzeuge/leistung/ergebn
 
 - **Szenen** (`szenen.mjs`): Kaltstart bis `data-vorladen=fertig`, Raumwechsel, Fenster öffnen und schließen, „Weiter“
   über eine Woche und bis zum Halt, Ruhezustand (10 s) im Stall und im offenen Steckbrief, je ein Minispiel 10 s im
-  Testmodus, Trainingsplatz. Fester Stand über Vorführstände bzw. Seed. Ein Schritt ist **bereit**, wenn die Haken der
+  Testmodus, Trainingsplatz; Zuchtbuch und Paarungsbuch nach 5 und 30 s Leerlauf (`zuchtbuch-5s` …, Stand `zucht`), eine
+  Box dieses Stands gleich nach dem Start (`ruhe-box-zucht`, Bildrate während des Vorrechnens) und die Fenster mit
+  30 s Ruhe danach (`fenster-ruhe`: was gibt Chromium von selbst wieder frei). Fester Stand über Vorführstände bzw. Seed. Ein Schritt ist **bereit**, wenn die Haken der
   App stehen (Raum, `data-bereit`, keine Bilder in Arbeit, endliche Animationen fertig), und **still**, wenn danach
   500 ms lang keine lange Aufgabe (> 50 ms) mehr kam.
 - **Je Schritt:** Skript-, Layout- und Stilzeit (`Performance.getMetrics`), lange Aufgaben, Bilder mit Skript je Sekunde
@@ -35,7 +37,9 @@ scp -r "$RECHEN_HOST:/tmp/drachen/leistung-ergebnis/x" werkzeuge/leistung/ergebn
   GPU-Prozesses, lange Aufgaben, erzwungene Layouts mit Ort.
 - **Speicher** am Ende jeder Szene nach Speicherbereinigung: WebGL-Kontexte, Texturen und Puffer mit Größe (Breite ×
   Höhe × Bytes, Mipmaps ×4/3), geschätzte Zeichenpuffer, 2D-Leinwände und Blob-URLs, JS-Heap, RSS des GPU-Prozesses,
-  auf NVIDIA-Karten dessen Grafikspeicher laut `nvidia-smi`.
+  auf NVIDIA-Karten dessen Grafikspeicher laut `nvidia-smi`. Im JSON zusätzlich `zuteilerTief`: alle Ebenen des
+  Speicherabzugs von GPU-Prozess und Renderer ab 256 KB, Kennungen zusammengefasst (Zahl, Bytes, die größten) – etwa
+  wie viele Kacheln (`cc/tile_memory`), Bildspeicher (`gpu/shared_images`) oder Skia-Texturen es sind.
 - **Start:** Bytes je Stufe des Vorladens und Art (Netzprotokoll), doppelt geladene Dateien; Bundle je Chunk (roh, gzip,
   beim Start geladen) und die Quellen des Hauptchunks (`bundle.mjs`).
 - **Kern** (`--nur kern`, `kern.mjs`): Dauer je Testdatei, die langsamsten einzeln mit einem Worker wiederholt und unter
@@ -58,4 +62,6 @@ Ausgabe: `ergebnis.json` (alles), `tabelle.txt` (lesbar: Median ± halber Quarti
   erscheint das nur als Warten an Synchronisationspunkten (`getImageData`, `readPixels`, `toBlob`, Größenänderung der
   Leinwand). Die Spur zeigt es als beschäftigte Zeit des GPU-Prozesses.
 - **Drosselung** (`--drossel`) bremst nur den Hauptthread der Seite, nicht den GPU-Prozess.
+- **Alte Commits bauen:** `bauen.sh` verlinkt die Pakete des Arbeitsbaums aus `node_modules`, die eigenen Pakete
+  (`@drachen/…`) aber aus dem Commit; sonst baute es die App des Commits gegen den heutigen Kern.
 - **Ports:** ab 6150 (`--port`); 5180 gehört dem Dev-Server.

@@ -1,0 +1,24 @@
+{
+  "art": "erzeugt",
+  "schluessel": "trainingsplatz/trainingsplatz",
+  "werkzeug": "werkzeuge/raeume/app_liefern.py",
+  "export_ziel": "trainingsplatz/trainingsplatz",
+  "quellen": [
+    {
+      "stem": "papier/trainingsplatz-v2-s7",
+      "seed": 7,
+      "breite": 2896,
+      "hoehe": 928,
+      "transparent": false,
+      "referenzen": [
+        "skizze-trainingsplatz"
+      ],
+      "stil": "papier-federaquarell",
+      "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+      "prompt": "Turn this rough blockout sketch into a detailed drawing with exactly the same layout and proportions: a wide, open training ground for dragons on a meadow outside a stud farm on a sunny summer day, seen frontally like a theatre stage. Across the back runs a simple, low wooden fence of posts and two rails; behind it a strip of meadow, irregular groups of leafy trees of different sizes, a small wooden tool shed with a shingled roof and soft green hills under a pale sky. On the far left, in front of the fence, stands one big old linden tree. In front of the fence lies a wide, flat, completely empty meadow of short, trampled grass with a few small wildflowers and some worn, sandy patches, with nothing standing on it. Along the bottom edge runs a sandy path. No buildings, no equipment, no animals, no people, no signs, no lettering. A hand-coloured pen drawing like a naturalist's study, filling the whole image from edge to edge: firm, lively line work in warm brown ink with fine parallel hatching in the shadows, washed over with transparent watercolour in natural colours so that the ink lines show through everywhere, on cream paper that is left open for the lights. Everything is washed in clear, light watercolour colours – meadows in fresh light green, trees in soft greens, earth and paths in warm ochre, roofs, walls and wood in their natural colours, the sky a very pale blue wash – bright and airy with the paper showing through, no dark areas, no opaque paint, no smooth digital shading, no painted light effects, no white borders or white outlines around anything.",
+      "urteil": "ok"
+    }
+  ],
+  "skalierung": 1.0,
+  "flicken": []
+}

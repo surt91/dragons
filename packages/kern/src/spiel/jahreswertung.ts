@@ -14,6 +14,7 @@ import { kalender } from './grundlagen.ts';
 import { ABSENDER, AMTLICHER_GRUSS, briefschluss, schreibeBrief } from './post.ts';
 import { type Disziplin, DISZIPLINEN, type Ehrung, type Ereignis, type Liga, type Platzierung, type Spielstand } from './typen.ts';
 import { gegnerfeld } from './wettbewerb-wertung.ts';
+import { stellwerte } from './stellwerte.ts';
 import { inHeutigerEinheit, ordnung, platzUnter } from './wettbewerb-einheit.ts';
 import { ligaRuf, rufDeckelFolge } from './wettbewerb.ts';
 
@@ -48,7 +49,7 @@ export interface Jahreswertung {
  */
 export function wertungsRangliste(stand: Spielstand, v: Veranstaltung): Platzierung[] {
   return [
-    ...gegnerfeld(stand.zufall.seed, v).map((g) => ({ name: g.name, gestuet: g.gestuet, ergebnis: g.ergebnis, eigen: false, art: g.art, ...(g.gast ? { gast: true } : {}) })),
+    ...gegnerfeld(stand.zufall.seed, v, stellwerte(stand)).map((g) => ({ name: g.name, gestuet: g.gestuet, ergebnis: g.ergebnis, eigen: false, art: g.art, ...(g.gast ? { gast: true } : {}) })),
     // Eigene Ergebnisse von vor ADR 0021 (alte Leistungszahl in Rennen und Schießen) lassen sich nicht einreihen.
     ...stand.wettbewerb.ergebnisse.filter((e) => e.veranstaltungId === v.id && inHeutigerEinheit(e)).map((e) => ({
       name: stand.drachen[e.drachenId]?.name ?? e.drachenId, gestuet: stand.gestuet.name, ergebnis: e.ergebnis, eigen: true, drachenId: e.drachenId,

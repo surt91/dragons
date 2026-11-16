@@ -1,0 +1,103 @@
+{
+  "art": "insitu",
+  "auftrag": "tp-flugparcours-1",
+  "seed": 3,
+  "prompt": "Image 1 shows a wide summer meadow of a training ground with a low wooden fence, trees and a small shed at the back and a sandy path in front with a red rectangular frame drawn on it. Draw a training course with pennant masts exactly inside the red frame, filling it: a training course for flying dragons on the meadow: three tall, slender wooden masts of different heights standing in a loose row from left to right, each with a small coloured pennant (red, blue, yellow) at its top, and winding between their feet a broad path of loose grey scree and pebbles laid on the grass. It carries no letters, numbers, symbols or writing of any kind. Draw it from the same viewpoint as the room, in the same light, at the size of the frame and with the same line width as the room around it. It casts no shadow, and no shadow is painted anywhere. Then remove the red frame completely and keep everything else in image 1 exactly unchanged. Same hand-coloured pen drawing: warm brown ink line work with fine hatching, transparent watercolour washes and cream paper left open for the lights; no opaque paint, no smooth digital shading, no white borders or white outlines around anything.",
+  "referenzen": [
+    "app:trainingsplatz/trainingsplatz (Ausschnitt ab 577,300, 1.5-fach, roter Zielrahmen (860, 460, 1360, 760))"
+  ],
+  "hintergrund": "trainingsplatz/trainingsplatz",
+  "hintergrund_blob": "68adf4d582232f457e5f572cf4d27ea689af6426",
+  "rahmen": [
+    860,
+    460,
+    1360,
+    760
+  ],
+  "fenster": [
+    577,
+    300,
+    1.5
+  ],
+  "stil": "papier-federaquarell",
+  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+  "werkzeug": "werkzeuge/raeume/insitu.py",
+  "dauer": 10.9,
+  "freistellen": {
+    "prompt": "Keep the masts and the scree path exactly as it is, with all its parts and colours. Paint everything else in the picture – the background, the walls, the floor and everything around it – in one flat, uniform pure green colour (#00FF00) without any texture, lines or shading. Nothing else changes.",
+    "seed": 3,
+    "ausschnitt": [
+      120,
+      82,
+      1480,
+      848
+    ]
+  },
+  "registrierung": {
+    "massstab": 1.01,
+    "dx": 8,
+    "dy": -2,
+    "korrelation": 0.7307
+  },
+  "urteil": "ok",
+  "bbox_buehne": [
+    824.3,
+    458.7,
+    1395.0,
+    736.0
+  ],
+  "zoom": 1.5,
+  "guete": 15.58,
+  "stem": "tp-flugparcours-1:s3",
+  "messung": {
+    "rechteck": [
+      58,
+      85,
+      1600,
+      825
+    ],
+    "drift_ring": 15.58,
+    "drift_global": 22.42,
+    "registrierung": {
+      "massstab": 1.0,
+      "dx": -4,
+      "dy": 0,
+      "korrelation": 0.8338
+    },
+    "flaeche_geraet": 93013,
+    "soll_flaeche": 185625,
+    "flaeche_objekt": 133667,
+    "flaeche_umfeld": 179488,
+    "randberuehrung": 0.0,
+    "hintergrund_anteil": 0.002,
+    "unten": 652,
+    "oben": 239,
+    "mitte_x": 807,
+    "hoehe": 631,
+    "breite": 925,
+    "fuss_abstand": 29,
+    "mitte_abstand": 7,
+    "ok": true,
+    "schatten_bbox": [
+      319,
+      225,
+      1280,
+      721
+    ],
+    "glanz_bbox": [
+      334,
+      85,
+      1278,
+      728
+    ],
+    "freistellen": {
+      "iou_differenzmaske": 0.619,
+      "versatz": [
+        -6,
+        -2
+      ]
+    },
+    "massstab_ist": 1.0
+  },
+  "geliefert": "2026-11-16 01:39"
+}

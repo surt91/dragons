@@ -18,13 +18,16 @@ import { personalAusKandidat } from './gestuet.ts';
 import { idNummer, mitDrache, zufallsname, zufallsstrom } from './grundlagen.ts';
 import { frischesAngebot } from './markt.ts';
 import { ABSENDER, schreibeBrief } from './post.ts';
-import { type GebaeudeId, type Lebensphase, type Plan, SPIELSTAND_VERSION, type Spielstand } from './typen.ts';
+import { startgeld, stellwerte } from './stellwerte.ts';
+import { type GebaeudeId, type Lebensphase, type Plan, type Schwierigkeit, SPIELSTAND_VERSION, type Spielstand } from './typen.ts';
 import { brutdauer, legeEier } from './zucht.ts';
 import { leererZeitraum, starteZeit } from './zeit.ts';
 
 export interface NeuesSpielOptionen {
   /** Zwingername des Gestüts. */
   readonly gestuetName?: string;
+  /** Schwierigkeitsgrad; ohne Angabe bleibt das Feld leer und es gilt „Ausgewogen“ (`stellwerte`). */
+  readonly schwierigkeit?: Schwierigkeit;
 }
 
 /** Vorgefertigte Pläne: Aufzucht für Jungtiere, Erhaltung für Erwachsene, dazu je ein Trainingsplan. */
@@ -53,11 +56,14 @@ export function gestuetKuerzel(name: string): string {
 
 export function neuesSpiel(seed: number, optionen: NeuesSpielOptionen = {}): Spielstand {
   const name = optionen.gestuetName ?? START.gestuetName;
+  const grad = optionen.schwierigkeit === undefined ? {} : { schwierigkeit: optionen.schwierigkeit };
+  const w = stellwerte(grad);
+  const geld = startgeld(w);
   let stand: Spielstand = {
     version: SPIELSTAND_VERSION,
     zufall: { seed: seed >>> 0, zaehler: 0 },
     woche: 0,
-    gestuet: { name, kuerzel: gestuetKuerzel(name), geld: START.geld, ruf: START.ruf, goennerHilfen: 0 },
+    gestuet: { name, kuerzel: gestuetKuerzel(name), geld, ruf: START.ruf, goennerHilfen: 0 },
     gebaeude: Object.fromEntries((Object.keys(GEBAEUDE) as GebaeudeId[]).map((g) => [g, GEBAEUDE[g].start])) as Record<GebaeudeId, number>,
     drachen: {},
     eier: {},
@@ -65,7 +71,7 @@ export function neuesSpiel(seed: number, optionen: NeuesSpielOptionen = {}): Spi
     bruthaus: { temperatur: BRUT.standardTemperatur },
     plaene: Object.fromEntries(START_PLAENE.map((p) => [p.id, p])),
     standardPlaene: STANDARDPLAENE,
-    personal: [personalAusKandidat(STALLBURSCHE)],
+    personal: [personalAusKandidat(w, STALLBURSCHE)],
     geraete: [],
     markt: { angebot: [], saettigung: {}, aufgefrischt: 0 },
     wettbewerb: { offeneStarts: [], ergebnisse: [], begegnungen: {}, ehrungen: [] },
@@ -73,12 +79,13 @@ export function neuesSpiel(seed: number, optionen: NeuesSpielOptionen = {}): Spi
       schwerpunkte: [null, null, null, null, null], bestaetigt: null, frei: [], tage: { saison: '1-fruehling', genutzt: [] },
       ausflug: null, szenen: [], stimmung: {},
     },
-    zeit: { gesehen: {}, halte: [], zeitraum: leererZeitraum(0, START.geld) },
+    zeit: { gesehen: {}, halte: [], zeitraum: leererZeitraum(0, geld) },
     ausfluege: { erlebt: {}, geruechte: [], gegenstaende: [] },
     post: [],
     ahnengalerie: [],
     zucht: { halterEier: [], zuchtbuch: [], deckakte: [], farbschlaege: [] },
     einstellungen: { assistenzmodus: false },
+    ...grad,
     naechsteNummer: 1,
   };
 

@@ -19,7 +19,7 @@
  *   schon erlebt wurde (`stand.ausfluege.erlebt`).
  */
 import { ABENTEUER_TEXTE, GEGENSTAENDE } from './daten/abenteuer.ts';
-import type { AusflugProbeDef, AusflugSzeneDef } from './daten/ausfluege.ts';
+import { type AusflugProbeDef, type AusflugSzeneDef, wahlAn } from './daten/ausfluege.ts';
 import {
   KARTE_LESEN, PROBE, PROBEN_KULISSEN, RENNLAUF, type ProbenAufgabeDef, type ProbenDisziplin, type ProbenKulisse,
 } from './daten/minispiele.ts';
@@ -109,10 +109,10 @@ interface ProbenLage {
 /** Probe der Wahl im laufenden Ausflug, oder `null` (kein Ausflug, keine Probe). */
 function probenLage(stand: Spielstand, wahl: number): ProbenLage | null {
   const a = stand.zuwendung.ausflug;
-  if (!a || (wahl !== 0 && wahl !== 1)) return null;
+  if (!a) return null;
   const szene = AUSFLUG_SZENEN.find((x) => x.id === a.szene);
   const drache = stand.drachen[a.drachenId];
-  const probe = szene?.wahl[wahl].probe;
+  const probe = szene ? wahlAn(szene, wahl)?.probe : undefined;
   if (!szene || !drache || !probe) return null;
   return { szene, probe, drache, versuch: stand.ausfluege.erlebt[szene.id]?.anzahl ?? 0 };
 }

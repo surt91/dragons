@@ -1,0 +1,111 @@
+# 0032 – Abenteuer für 1.0: Horn, Bannstücke, Szenenbilder
+
+- Status: vorgeschlagen (die Richtung hat der Auftraggeber am 2026-11-17 entschieden, siehe unten; Namen, Texte, Stationen, Zahlen und Bauabschnitte sind ein Vorschlag und warten auf seine Abnahme)
+- Datum: 2026-11-17
+- Ergänzt: [ADR 0013](0013-zeit-im-fluss-saisonkalender-und-halte.md) (Ausflüge an besonderen Tagen), [ADR 0024](0024-schatzsuchen-proben-abenteuerbuch.md) (Ketten aus Daten, Proben, Abenteuerbuch), [ADR 0025](0025-werkbank-und-expeditionen.md) (Werkbank, Expeditionen), [ADR 0026](0026-trophaeenzimmer-abschnitte-ehrenplaetze.md) (Abschnitte des Trophäenzimmers), [ADR 0028](0028-kampf-baenderkampf.md) (Kampf als Minispiel)
+- Betrifft: [Abenteuer](../systeme/abenteuer.md), [Trophäenzimmer](../systeme/trophaeenzimmer.md), [Roadmap](../roadmap.md) Phase 5 „Abenteuer im vollen Umfang“
+
+## Kontext
+
+Für 1.0 fehlen aus dem vollen Umfang der Abenteuer (entschieden 2026-11-15) noch das lange Abenteuer, Beinamen und Bilder für die Szenen; dazu kam die Idee des Auftraggebers vom Skelettdrachen mit sieben Phylakterien ([Ideen für später](../systeme/abenteuer.md#ideen-für-später)). Der Zuschnitt für 1.0 war vor dem Bau als Konzept vorzulegen ([Roadmap](../roadmap.md)). Dieses ADR hält fest, was der Auftraggeber dazu entschieden hat, und den Vorschlag für alles Übrige.
+
+## Vom Auftraggeber entschieden (2026-11-17)
+
+1. Das lange Abenteuer für 1.0 ist eine eigene, abgeschlossene Geschichte um das Horn des uralten Wilddrachen: drei bis fünf Entscheidungen; Wesen und Werte des Drachen öffnen Wahlen; am Ende stehen das Horn und ein Beiname.
+2. Dazu kommen mehrere kurze und mittellange Abenteuer.
+3. Jede Szene bekommt ein eigenes Bild („damit man sieht wo man gerade ist“), auch die bestehenden. Der eigene Drache steht als Figur vor der Kulisse (nach einem Probebild).
+4. Der Skelettdrache wird konzeptionell ausgearbeitet; Aspekte davon kommen in die mittellangen Abenteuer. Die ersten zwei bis drei Phylakterien sind in 1.0 zu finden und auszustellen; die Queste wird nach 1.0 fortgesetzt.
+5. Er wird als Wächter erzählt, der nicht Abschied nehmen kann und zur Ruhe gebracht wird, nicht als Bösewicht, der erschlagen wird.
+6. Das Horn-Abenteuer läuft über zwei Ausflugstage, mit Folgeszenen am selben Tag.
+7. Eine vom Wesen oder den Werten geöffnete Wahl erscheint nur, wenn sie offen ist, mit Vermerk, warum. Nach dem Abschluss vermerkt das Abenteuerbuch, dass es einen anderen Weg gegeben hätte.
+8. Die Bannstücke stehen in einer eigenen Nische des Trophäenzimmers mit sieben Sockeln, die später zur Halle wächst.
+9. Die Kampfprobe kommt in 1.0, mit dem Abenteuer am Steinkreis.
+10. Schon früher entschieden und hier weiter gültig: Auf Expeditionen geht ein Drache mit; Bilder entstehen nur über den lokalen Bildserver.
+
+## Vorschlag, abzunehmen
+
+Alles in diesem Abschnitt ist ein Vorschlag: Namen, Texte, Stationen, Zahlen, Bildliste und Bauabschnitte.
+
+### Der Skelettdrache
+
+- **Grauschwinge**, der Drache des letzten Drachenreiters (der Helm aus der Schatzsuche in den Ruinen gehört zu derselben Geschichte). Im Dorf heißt er nur „der Fahle“. Er ist unheimlich durch Kälte und Stille, nicht durch Gewalt: Wo er war, singen keine Vögel, Wasser beschlägt mit Reif.
+- **Phylakterien sind sein verstreuter Hort**, Dinge, an denen er hängt und die ihn hier halten. Im Dorf heißen sie **Bannstücke**. „Zerstören“ heißt **lösen**: das Stück seinem Zweck zurückgeben (die Glocke läutet wieder, die Laterne brennt warm). Das Stück bleibt danach ein Schaustück und hat zwei Zustände, gebunden und gelöst.
+- **Sieben Stücke:**
+
+| Nr. | Bannstück | Ort | Lösung | in 1.0 |
+|---|---|---|---|---|
+| 1 | stumme Glocke | Ruinen, Burgkapelle | Odila liest den Gussspruch; an der Werkbank einen Klöppel schmieden; läuten | gefunden und gelöst |
+| 2 | Laterne mit kaltem Licht | Küste, Leuchtturm | an der Werkbank: sie brennt ohne Öl; der Drache entzündet sie warm (Probe Zielschießen) | gefunden und gelöst |
+| 3 | Windharfe | Nebelinseln, Steinkreis | – | gefunden, erst nach 1.0 gelöst |
+| 4 | Reiterhandschuh | Bergsee, Kristallhöhlen | – | nach 1.0 |
+| 5 | Namensband mit Messingschild | Wald | – | nach 1.0 |
+| 6 | steinernes Ei | Wolkenkamm | – | nach 1.0 |
+| 7 | Holzkugel, sein erstes Hortstück | sein Hort unter der Burg | fällt mit dem Endkampf | nach 1.0 |
+
+- **Die Weise:** Odila vom Bergsee, frühere Glockengießerin und Chronistin der Drachenreiter, Einsiedlerin mit einer Dohle. Erst eine kurze Szene, dann ein mittellanges Abenteuer, später Briefe.
+- **Akte:** Hinweise (Gerüchte) → Sichtung und Flucht (die Flucht gelingt immer; die Probe „Durch die Schlucht“ entscheidet nur, ob man die Glocke gleich mitnimmt) → Odila erklärt → *nach 1.0:* die übrigen Stücke → Endkampf im Kampf-Minispiel, mit jedem gelösten Stück ist er schwächer; am Ende legt er sich nieder → neuer Abschnitt des Trophäenzimmers „Halle des Wächters“ mit dem Skelett und einem Beinamen.
+- **Ende in 1.0:** ein Brief von Odila (der Fahle ist ruhiger, über der Burg singen wieder Vögel); im Abenteuerbuch „Die Spur ruht“. Die Harfe bleibt ungelöst.
+
+### Das Horn-Abenteuer
+
+- **Ort und Einstieg:** am Wolkenkamm. Bekannt wird es durch die kurze Szene „Abdruck im Schnee“ oder durch die Schuppe aus „Der verlassene Horst“ (beide bringen dasselbe Gerücht).
+- **Der Alte lebt** und wirft sein Horn ab; niemand nimmt es ihm.
+- **Fünf Stationen,** je zwei immer offene Wahlen und eine, die der Drache öffnet:
+
+| Station | immer offen | geöffnet |
+|---|---|---|
+| 1 Wolkenwand | umfliegen; warten | mutig: hindurch |
+| 2 Windscharte | Probe „Durch die Schlucht“ selbst oder allein | Wendigkeit ab einer Schwelle: ohne Probe |
+| 3 Kessel des Alten | still landen; sich zeigen | gelassen: sich neben ihn legen |
+| 4 Prüfung | Wettflug (Geschwindigkeit); dem Sturm standhalten (Konstitution) | neugierig: sein Steinspiel verstehen |
+| 5 Geschenk | danken; Proviant teilen (Bindung und ein Gerücht zur Burg) | – |
+
+- **Ausgang:** Das Horn gibt es immer, wenn Station 4 gelingt; scheitern heißt wiederkommen. Tag 1 sind die Stationen 1–2, Tag 2 die Stationen 3–5.
+- **Beinamen nach dem Weg:** „Sturmgänger/in“, „der/die Unbeirrte“, „Rätselfreund/in“, „Wolkenruh“. Ein Beiname je Drache; der erste bleibt.
+
+### Mittellange Abenteuer und kurze Szenen
+
+| Abenteuer | Ziel | Stationen | Kern |
+|---|---|---|---|
+| A „Die stumme Glocke“ | Ruinen | 3 | Bannstück 1, Sichtung und Flucht |
+| B „Das kalte Licht“ | Küste | 3 | Bannstück 2 |
+| C „Odilas Einsiedelei“ | Bergsee | 2 | die Kristalllinse aus der vorhandenen Expedition an der Werkbank zum Lesestein schleifen |
+| D „Der Wächter am Steinkreis“ | Nebelinseln | 3 | wilder Wyvern, Kampfprobe; Bannstück 3 |
+
+Kurze Szenen: „Der Kreis ohne Vogelsang“ (Wald), „Die Strandgutsammlerin“ (Küste), „Rauch über der Einsiedelei“ (Bergsee), „Dohlen im Glockenstuhl“ (Ruinen), „Abdruck im Schnee“ (Wolkenkamm), „Das Lied im Steinkreis“ (Nebelinseln).
+
+### Bilder
+
+- **Bildliste für 1.0 (63):** 6 Ziele, 17 bestehende Alltagsszenen, 9 Schritte der Schatzsuchen samt eiserner Truhe, 6 neue kurze Szenen, 5 Horn-Stationen, 11 Stationen von A–D, 5 Bilder der Bannstücke, Odila, 3 Bilder der Nische; dazu Kulissen der Proben.
+- **Format:** Szenenbild 3:2, etwa 960 × 640 als WebP, nachgeladen, mit einem freien Streifen im Vordergrund für den Drachen.
+- **Lieferungen:** L1 Ziele und Alltagsszenen · L2 Schatzsuchen · L3 Horn und kurze Szenen · L4 A–D, Bannstücke, Odila, Nische.
+
+### Bauabschnitte
+
+1. Szenenbild im Ausflugsfenster, Bildtabelle mit Test, Lieferung L1.
+2. Mechanik im Kern, ohne neue Geschichten (siehe unten).
+3. Horn-Abenteuer mit Texten.
+4. Lieferung L2 und die kurzen Szenen.
+5. Bannstücke, Nische, Odila, Abenteuer A–C.
+6. Kampfprobe und Abenteuer D.
+
+Inhalte mit Geschichte gehen nicht ohne ihre Bilder nach `main`.
+
+## Umgesetzt: Bauabschnitt 2, Mechanik im Kern (Vorschlag, abzunehmen)
+
+Gebaut ohne neue Geschichten; das bestehende Spiel verhält sich unverändert (Langzeit-Probe byte-gleich). Einzelheiten in der [README des Kerns](../../packages/kern/src/spiel/README.md#abenteuer-mit-stationen-geöffnete-wahlen-folgeszenen-beinamen-adr-0032).
+
+1. **Zwei bis vier Wahlen je Szene** als Tupeltyp; mehr lässt der Compiler nicht zu. Die App beschriftet A–D nach der gezeigten Reihenfolge.
+2. **Geöffnete Wahl** als Feld an der Wahl (`oeffnetDurch`: Wesenszug oder Wert ab Schwelle). Sichtbarkeit und Vermerk kommen aus einer Kern-Abfrage; eine nicht offene Wahl fehlt in der Szene. Jede Szene behält mindestens eine Wahl für jeden Drachen. „Es hätte einen anderen Weg gegeben“ heißt: Ein geöffneter Weg blieb an einer Station ungegangen; abgeleitet aus den getroffenen Wahlen, nicht gespeichert. Der Vermerk beim Wert („Weil Funkel wendig genug ist.“) verrät, dass eine Schwelle erreicht ist, aber keine Zahl.
+3. **Folgeszene** als Feld am Ergebnis (`folge`). Sie ersetzt die Szene im laufenden Ausflug; die Bindung des Ausflugs selbst kommt einmal je Tag.
+4. **Abenteuer als Tabelle** (`ABENTEUER`) nach dem Muster der Schatzsuchen: Stationen sind Ausflugsszenen, die Kette entsteht aus den Daten, `amSelbenTag` verbindet Stationen zu einem Tag. Scheitert eine Station, kommt sie beim nächsten Ausflug dorthin wieder. Der Katalog ist leer, bis die erste Geschichte mit Bildern kommt; Tests füllen ihn. Vorrang am Ziel ist dafür ein Feld der Szene geworden (vorher zwei Mengen von IDs).
+5. **Wozu ein Gerücht gehört,** wird aus den Tabellen abgeleitet (`geruechtBezuege`), statt als Feld am Gerücht zu stehen: Schatzsuche, Expedition und Abenteuer nennen ihr Gerücht schon, ein zweites Feld wäre eine zweite Wahrheit.
+6. **Beiname** als Katalog mit beiden Geschlechtsformen (`BEINAMEN`, leer bis zur ersten Geschichte), am Drachen nur die Kennung; der erste bleibt. Er steht im Steckbrief hinter dem Namen und im Lebensbuch.
+7. **Kein Versionssprung** (Kern-Regel 5, Ausnahme): `Drache.beiname` ist optional mit festgelegter Bedeutung (fehlt = kein Beiname), `beiname` ist ein neuer Wert der Lebensbuch-Arten, und der laufende Ausflug behält seine gespeicherte Form (nur die Szene wechselt). Alles andere steht in den Daten, nicht im Stand. Szenen-Kennungen bleiben, wie sie sind.
+
+## Konsequenzen
+
+- Die Mechanik (Bauabschnitt 2) kommt vor den Inhalten; sie ändert am bestehenden Spiel nichts.
+- Jede neue Szene braucht ein Bild; die Bildtabelle prüft ein Test (Bauabschnitt 1).
+- Das Trophäenzimmer bekommt eine Nische als neuen Abschnitt (ADR 0026); die Halle des Wächters folgt nach 1.0.
+- Das Horn des uralten Wilddrachen hat damit seine Quelle (offener Punkt aus ADR 0025).

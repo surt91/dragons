@@ -53,8 +53,11 @@ export function alleErfuellt(liste: readonly AusflugVoraussetzung[] | undefined,
   return (liste ?? []).every((v) => voraussetzungErfuellt(v, a));
 }
 
-/** Kann die Szene vorkommen? Voraussetzungen erfüllt, nicht abgeschlossen, mindestens eine Wahl möglich. */
+/**
+ * Kann die Szene vorkommen? Voraussetzungen erfüllt, nicht abgeschlossen, mindestens eine Wahl möglich, die jedem
+ * Drachen offen steht (eine vom Drachen geöffnete Wahl zählt nicht, ADR 0032: sonst säße ein anderer Drache fest).
+ */
 export function szeneMoeglich(def: AusflugSzeneDef, a: Ausflugsstand): boolean {
   return a.erlebt[def.id]?.abgeschlossen === undefined && alleErfuellt(def.voraussetzungen, a)
-    && def.wahl.some((w) => alleErfuellt(w.voraussetzungen, a));
+    && def.wahl.some((w) => w.oeffnetDurch === undefined && alleErfuellt(w.voraussetzungen, a));
 }

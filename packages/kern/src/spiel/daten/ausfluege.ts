@@ -1,5 +1,5 @@
 /**
- * Ausflüge (ADR 0013, drachenleben.md „Ausflüge“): Ziele und Text-Szenen mit je zwei Wahlmöglichkeiten.
+ * Ausflüge (ADR 0013, drachenleben.md „Ausflüge“): Ziele und Text-Szenen mit zwei bis vier Wahlmöglichkeiten.
  * Zuerst als Text (Vorschlag 7 der Konzept-Überarbeitung); Bilder folgen, wenn die Szenen im Spieltest tragen.
  * Hier stehen die alltäglichen Szenen (`ALLTAGSSZENEN`); die Szenen der Schatzsuchen entstehen aus `SCHATZSUCHEN`, und
  * alle zusammen sind `AUSFLUG_SZENEN` (`schatzsuchen.ts`).
@@ -8,8 +8,8 @@
  * `{ihm}` (ihm/ihr) nach dem Geschlecht des Drachen. Szenen mit `passtZu` kommen bei passenden Drachen öfter vor.
  */
 import type { ArtId } from '../../daten/referenz-aussehen.ts';
-import type { Beschaeftigung, Disziplin, EigenheitId, Lebensphase } from '../typen.ts';
-import type { GegenstandId, GeruechtId } from './abenteuer.ts';
+import type { Beschaeftigung, Disziplin, EigenheitId, Lebensphase, Leistungsattribut } from '../typen.ts';
+import type { BeinameId, GegenstandId, GeruechtId } from './abenteuer.ts';
 import type { ProbenKulisse } from './minispiele.ts';
 import type { FundstueckId } from './trophaeenzimmer.ts';
 import type { GlueckId } from './gluecksbringer.ts';
@@ -99,10 +99,17 @@ export interface AusflugErgebnisDef {
    * Hat ihn der Empfänger schon, bleibt es beim Text.
    */
   readonly gluecksbringer?: GlueckId;
+  /** Ein Beiname für den Drachen (`BEINAMEN`, ADR 0032); hat er schon einen, bleibt der erste. */
+  readonly beiname?: BeinameId;
   /** Etwas Erschöpfung (anstrengende Wahl). */
   readonly erschoepfung?: number;
   /** Die Wahl schließt die Szene ab (z. B. Schatz gefunden): Danach kommt sie nicht wieder. */
   readonly schliesstAb?: true;
+  /**
+   * Folgeszene am selben Tag (ADR 0032, `AUSFLUG_SZENEN`): Sie tritt an die Stelle der laufenden Szene, ohne einen
+   * weiteren besonderen Tag. Ist sie gerade nicht möglich (`szeneMoeglich`), endet der Tag wie sonst.
+   */
+  readonly folge?: string;
 }
 
 /**
@@ -124,8 +131,29 @@ export type AusflugProbeDef =
   | { readonly art: 'disziplin'; readonly kulisse: ProbenKulisse; readonly schwierigkeit: number }
   | { readonly art: 'karte' };
 
+/**
+ * Was eine Wahl öffnet, die nur manche Drachen haben (ADR 0032): ein Wesenszug (`WESEN_ZUEGE`) oder ein Wert, dessen
+ * Ausprägung (0–100) mindestens `ab` erreicht. Ist sie nicht offen, sieht der Spieler sie nicht.
+ */
+export type WahlOeffner =
+  | { readonly art: 'wesen'; readonly zug: WesenZug }
+  | { readonly art: 'wert'; readonly attribut: Leistungsattribut; readonly ab: number };
+
+/**
+ * Vermerk an einer vom Wert geöffneten Wahl, als Nebensatz nach „Weil“ (Platzhalter wie in den Szenen). Beim Wesenszug
+ * steht dort sein Name (`WESEN_ZUG_NAMEN`): „Weil Funkel mutig ist.“
+ */
+export const WERT_OEFFNET_TEXTE = {
+  staerke: '{name} stark genug ist', masse: '{name} schwer genug ist', panzerung: '{name} gut gepanzert ist',
+  ausdauer: '{name} ausdauernd genug ist', geschwindigkeit: '{name} schnell genug ist', wendigkeit: '{name} wendig genug ist',
+  odemKraft: '{name} feurig genug ist', odemReichweite: '{name} weit genug speit', praezision: '{name} genau genug zielt',
+  konstitution: '{name} zäh genug ist',
+} as const satisfies Readonly<Record<Leistungsattribut, string>>;
+
 interface AusflugWahlBasis {
   readonly text: string;
+  /** Nur für Drachen mit diesem Wesenszug oder Wert offen; sonst erscheint die Wahl nicht (fehlt = für alle). */
+  readonly oeffnetDurch?: WahlOeffner;
   /** Ergebnis der Wahl; mit Probe das Ergebnis, wenn sie gelingt. */
   readonly ergebnis: AusflugErgebnisDef;
   /** Nur möglich, wenn alle erfüllt sind (fehlt = immer möglich). */
@@ -141,6 +169,26 @@ export type AusflugWahlDef = AusflugWahlBasis & (
   | { readonly probe: AusflugProbeDef; readonly misslungen: AusflugErgebnisDef }
 );
 
+/** Zwei bis vier Wahlmöglichkeiten je Szene (ADR 0032); mehr lässt der Typ nicht zu. */
+export type AusflugWahlen =
+  | readonly [AusflugWahlDef, AusflugWahlDef]
+  | readonly [AusflugWahlDef, AusflugWahlDef, AusflugWahlDef]
+  | readonly [AusflugWahlDef, AusflugWahlDef, AusflugWahlDef, AusflugWahlDef];
+
+/** Stelle einer Wahl in ihrer Szene (`AusflugWahlen`). */
+export type WahlIndex = 0 | 1 | 2 | 3;
+
+/** Die Wahl an einer Stelle der Szene, oder `undefined`, wenn die Szene so viele nicht hat. */
+export function wahlAn(def: AusflugSzeneDef, index: number): AusflugWahlDef | undefined {
+  const liste: readonly AusflugWahlDef[] = def.wahl;
+  return Number.isInteger(index) && index >= 0 ? liste[index] : undefined;
+}
+
+/** Bildet jede Wahl ab und behält ihre Zahl (`map` auf einem Tupel liefert für den Typ nur eine Liste). */
+export function bildeWahlenAb(w: AusflugWahlen, f: (x: AusflugWahlDef) => AusflugWahlDef): AusflugWahlen {
+  return w.map(f) as readonly AusflugWahlDef[] as AusflugWahlen;
+}
+
 export interface AusflugSzeneDef {
   readonly id: string;
   readonly ziel: AusflugszielId;
@@ -155,7 +203,12 @@ export interface AusflugSzeneDef {
   };
   /** Die Szene kommt nur vor, wenn alle erfüllt sind (fehlt = immer). */
   readonly voraussetzungen?: readonly AusflugVoraussetzung[];
-  readonly wahl: readonly [AusflugWahlDef, AusflugWahlDef];
+  /**
+   * Ist die Szene möglich, kommt sie am Ziel vor allen anderen (Schritte der Schatzsuchen, Stationen der Abenteuer,
+   * was ein Schlüssel der Werkbank öffnet): Wer mit Gerücht und Ausrüstung kommt, findet die Fortsetzung.
+   */
+  readonly vorrang?: true;
+  readonly wahl: AusflugWahlen;
 }
 
 const S = (d: AusflugSzeneDef): AusflugSzeneDef => d;

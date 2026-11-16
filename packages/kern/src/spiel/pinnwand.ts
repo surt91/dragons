@@ -109,14 +109,15 @@ const SCHATZSUCHE_ART = {
 } as const satisfies Readonly<Record<EintragZustand, 'geruecht' | 'schatzsuche' | null>>;
 
 
-/** Hinweise aus dem Abenteuerbuch: offene Schatzsuchen (Gerücht oder begonnen) und unversuchte Expeditionen. */
+/** Hinweise aus dem Abenteuerbuch: offene Schatzsuchen und Abenteuer (Gerücht oder begonnen) und unversuchte Expeditionen. */
 function ausDemBuch(stand: Spielstand, art: 'geruecht' | 'schatzsuche' | 'expedition'): Roh[] {
   const liste: Roh[] = [];
   for (const seite of abenteuerbuch(stand).seiten) {
     const ziel: PinnwandZiel = { art: 'abenteuerbuch', ziel: seite.ziel };
     for (const e of seite.eintraege) {
       switch (e.art) {
-        case 'schatzsuche': {
+        // Ein Abenteuer (ADR 0032) steht wie eine Schatzsuche: Gerücht, dann der nächste Ort.
+        case 'schatzsuche': case 'abenteuer': {
           const hier = SCHATZSUCHE_ART[e.zustand];
           if (hier === null || hier !== art) break;
           const n = e.naechster;

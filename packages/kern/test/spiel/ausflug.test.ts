@@ -32,7 +32,9 @@ describe('Ausflugsszenen als Daten', () => {
       for (const t of texte) expect(fuelleText(t, { rufname: 'Funkel', geschlecht })).not.toMatch(/[{}]/);
     }
     for (const sz of AUSFLUG_SZENEN) {
-      expect(sz.wahl).toHaveLength(2);
+      expect(sz.wahl.length).toBeGreaterThanOrEqual(2);
+      // Mindestens eine Wahl steht jedem Drachen offen (ADR 0032).
+      expect(sz.wahl.some((w) => w.oeffnetDurch === undefined), sz.id).toBe(true);
       // Jede Wahl wirkt: Bindung, Stimmung, Entdecken, Erfahrung oder ein Fund.
       for (const w of sz.wahl) expect(Object.keys(w.ergebnis).filter((k) => k !== 'text').length).toBeGreaterThan(0);
     }
@@ -59,7 +61,7 @@ describe('Ausflug in zwei Schritten', () => {
     expect(() => naechsteWoche(b.stand)).toThrow(/Ausflug/);
     expect(() => beendeWoche(b.stand)).toThrow(/Ausflug/);
     expect(pruefeAusflug(b.stand, a, 'wald')).toMatch(/Ausflug zu Ende/);
-    expect(pruefeAusflugswahl(b.stand, 2)).toMatch(/beiden Möglichkeiten/);
+    expect(pruefeAusflugswahl(b.stand, 2)).toMatch(/eine der Möglichkeiten/);
     expect(pruefeAusflugswahl(s, 0)).toMatch(/kein Ausflug/);
 
     const w = waehleImAusflug(b.stand, 1);

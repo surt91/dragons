@@ -1,12 +1,13 @@
 /**
- * Abenteuer und Schatzsuchen (design/systeme/abenteuer.md): Gegenstände, Gerüchte und Texte. Die Schatzsuchen selbst
- * stehen in `schatzsuchen.ts`, ihre Szenen sind Ausflugsszenen. Alles mit „vorläufig“ hat der Auftraggeber noch nicht
+ * Abenteuer und Schatzsuchen (design/systeme/abenteuer.md): Gegenstände, Gerüchte, Beinamen und Texte. Die
+ * Schatzsuchen selbst stehen in `schatzsuchen.ts`, ihre Szenen sind Ausflugsszenen. Alles mit „vorläufig“ hat der Auftraggeber noch nicht
  * abgenommen: Namen, Texte und Preise sind seine Welt.
  *
  * Gegenstände sind Schlüssel, nie Leistungsboni (entschieden 2026-11-15; einzige Ausnahme: Glücksbringer in
  * `gluecksbringer.ts`, nur für Expeditionen, Idee des Auftraggebers vom 2026-11-17). Sie gehören dem Gestüt, jeder Drache hat sie
  * auf dem Ausflug dabei, und sie werden nicht verbraucht. Alltägliches gibt es beim Händler, Besonderes nur zu finden.
  */
+import type { Geschlecht } from '../../genetik/typen.ts';
 
 /**
  * Woher ein Gegenstand kommt: beim Händler zu kaufen (mit Preis), nur zu finden (in einer Szene oder von einer
@@ -121,6 +122,22 @@ export const GERUECHTE = {
 export type GeruechtId = keyof typeof GERUECHTE;
 export const GERUECHT_IDS = Object.keys(GERUECHTE) as readonly GeruechtId[];
 
+/**
+ * Ein Beiname (ADR 0032) in beiden Geschlechtsformen, wie er hinter dem Namen steht („Funkel, die Unbeirrte“). Ein
+ * Ergebnis vergibt ihn (`AusflugErgebnisDef.beiname`); am Drachen steht nur die Kennung, der erste bleibt.
+ */
+export type BeinameDef = Readonly<Record<Geschlecht, string>>;
+
+/** Die Beinamen. Leer, bis das erste Abenteuer einen vergibt (sie kommen mit ihrer Geschichte). */
+export const BEINAMEN = {} as const satisfies Readonly<Record<string, BeinameDef>>;
+export type BeinameId = keyof typeof BEINAMEN;
+export const BEINAME_IDS: readonly BeinameId[] = Object.keys(BEINAMEN) as BeinameId[];
+
+/** Ein Beiname nach Kennung (wie `abenteuerDef`, solange der Katalog leer sein kann). */
+export function beinameDef(id: BeinameId): BeinameDef {
+  return BEINAMEN[id];
+}
+
 /** Sperrgründe und kurze Zustände rund um Abenteuer (design/oberflaeche/texte-und-hilfen.md). */
 export const ABENTEUER_TEXTE = {
   gegenstandUnbekannt: 'Diesen Gegenstand gibt es nicht.',
@@ -134,5 +151,6 @@ export const ABENTEUER_TEXTE = {
   neuesGeruecht: 'Neues Gerücht im Abenteuerbuch',
   seiteLeer: 'Diese Seite ist noch leer.',
   mehrZuEntdecken: 'Hier gibt es noch mehr zu entdecken.',
+  andererWeg: 'Es hätte einen anderen Weg gegeben.',
   zielUnbekannt: 'Dieses Ausflugsziel gibt es nicht.',
 } as const;

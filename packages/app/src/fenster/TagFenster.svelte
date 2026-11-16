@@ -2,10 +2,11 @@
   Ergebnis eines besonderen Tags (Ausflug, Technik üben, Schauvorbereitung, Brutpflege): kurze Szene mit Text und
   Wirkungen. Hat der Tag einen Bindungsmoment ausgelöst, führt „Weiter“ zu seiner Szene. Verlangte die Wahl eines
   Ausflugs eine Probe, steht ihr Ausgang darüber (aus dem Kern: gelungen oder nicht, Ergebnis und Schwelle bzw. die
-  Grabungsstelle); eine misslungene Probe lässt sich beim nächsten Ausflug dorthin wiederholen.
+  Grabungsstelle); eine misslungene Probe lässt sich beim nächsten Ausflug dorthin wiederholen. Geht der Ausflug am
+  selben Tag mit einer Folgeszene weiter (ADR 0032, `laufenderAusflug`), führt „Weiter“ zu ihr.
 -->
 <script lang="ts">
-  import { type ProbenErgebnis, type TagErgebnis, ergebnisText } from '@drachen/kern';
+  import { type ProbenErgebnis, type TagErgebnis, ergebnisText, laufenderAusflug } from '@drachen/kern';
   import Fenster from './Fenster.svelte';
   import DrachenBild from '../lib/komponenten/DrachenBild.svelte';
   import EiBild from '../lib/komponenten/EiBild.svelte';
@@ -41,9 +42,12 @@
   const drache = $derived(s.drachen[e.zielId]);
   const ei = $derived(s.eier[e.zielId]);
   const moment = $derived(e.bindungsmomente[0]);
+  /** Die Folgeszene desselben Tags, falls der Ausflug weitergeht. */
+  const fortsetzung = $derived(laufenderAusflug(s));
 
   function weiter(): void {
     if (moment) oberflaeche.ersetze({ art: 'bindungsmoment', briefId: moment.id });
+    else if (fortsetzung) oberflaeche.ersetze({ art: 'ausflug', drachenId: fortsetzung.drachenId });
     else schliessen();
   }
 </script>
@@ -77,6 +81,8 @@
   {#snippet fuss()}
     {#if moment}
       <button class="knopf" type="button" onclick={weiter}><Piktogramm name="herzVoll" /> Weiter zum Moment</button>
+    {:else if fortsetzung}
+      <button class="knopf" type="button" onclick={weiter} data-folgeszene>Weiter</button>
     {:else}
       <button class="knopf" type="button" onclick={schliessen}>Schließen</button>
     {/if}

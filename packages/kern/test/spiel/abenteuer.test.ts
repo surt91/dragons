@@ -10,7 +10,7 @@ import {
   type Spielstand, abenteuerbuch, abenteuerbuchSeite, ausflugsProbe, ausruestung, beginneAusflug, besitztFundstueck, deserialisiere,
   gegenstandsAngebot, kartelesen, karte, kaufeGegenstand, laufenderAusflug, liesAbenteuerbuchSeite, pruefeAbenteuerbuchSeite,
   pruefeAusflugswahl, pruefeGegenstandkauf, quelleAlsVoraussetzung, schatzkarte, serialisiere, sichereHinweise, szeneMoeglich,
-  trophaeenzimmer, waehleImAusflug,
+  trophaeenzimmer, waehleImAusflug, ABENTEUER_IDS, abenteuerDef, geruechtBezuege,
 } from '../../src/index.ts';
 import type { AusflugErgebnisDef, AusflugSzeneDef } from '../../src/spiel/daten/ausfluege.ts';
 import { vermerkeSzene } from '../../src/spiel/ausflug.ts';
@@ -80,12 +80,8 @@ describe('Schatzsuchen als Daten', () => {
     }
   });
 
-  it('jedes Gerücht gehört zu genau einer Schatzsuche oder Expedition und kommt aus einer Szene oder Expedition; jeder Fund ebenso', () => {
-    const zugehoerig = (g: string) => [
-      ...SCHATZSUCHE_IDS.filter((id) => SCHATZSUCHEN[id].geruecht === g
-        || SCHATZSUCHEN[id].karte.hinweise.some((h) => h.quelle.art === 'geruecht' && h.quelle.geruecht === g)),
-      ...EXPEDITION_IDS.filter((id) => EXPEDITIONEN[id].bekannt.some((v) => v.art === 'geruecht' && v.geruecht === g)),
-    ];
+  it('jedes Gerücht gehört zu genau einer Schatzsuche, Expedition oder einem Abenteuer und kommt aus einer Szene oder Expedition; jeder Fund ebenso', () => {
+    const zugehoerig = geruechtBezuege;
     const ergebnisse: AusflugErgebnisDef[] = AUSFLUG_SZENEN.flatMap((x) => x.wahl.flatMap((w) => [w.ergebnis, ...(w.misslungen ? [w.misslungen] : [])]));
     const vonExpeditionen = EXPEDITION_IDS.map((id): ExpeditionErfolgDef => EXPEDITIONEN[id].erfolg);
     for (const g of GERUECHT_IDS) {
@@ -104,6 +100,20 @@ describe('Schatzsuchen als Daten', () => {
     // Ein Fund liegt nie beim Händler und wird nie gekauft (Besonderes findet man nur).
     for (const sz of AUSFLUG_SZENEN) {
       for (const w of sz.wahl) if (w.ergebnis.gegenstand) expect(GEGENSTAENDE[w.ergebnis.gegenstand].herkunft.art).toBe('fund');
+    }
+  });
+
+  it('Abenteuer (ADR 0032): eindeutige Stationen, jede mit einer abschließenden Wahl für jeden Drachen, die erste beginnt einen Tag', () => {
+    const ids = ABENTEUER_IDS.flatMap((id) => abenteuerDef(id).stationen.map((st) => st.id));
+    expect(new Set([...ids, ...AUSFLUG_SZENEN.map((x) => x.id)]).size).toBe(AUSFLUG_SZENEN.length);
+    for (const id of ABENTEUER_IDS) {
+      const def = abenteuerDef(id);
+      expect(def.stationen.length, id).toBeGreaterThanOrEqual(1);
+      expect(def.stationen[0]!.amSelbenTag, id).toBeUndefined();
+      for (const st of def.stationen) {
+        expect(st.wahl.some((w) => w.ergebnis.schliesstAb && w.oeffnetDurch === undefined && !w.voraussetzungen), st.id).toBe(true);
+        expect(st.wahl.some((w) => w.ergebnis.folge !== undefined || w.misslungen?.folge !== undefined), st.id).toBe(false);
+      }
     }
   });
 

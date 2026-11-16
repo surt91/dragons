@@ -184,6 +184,22 @@ Die eiserne Truhe steht im Abenteuerbuch als bekannt, sobald der Schlüssel da i
 - **Expeditionen:** Verletzungen (mit dem Kampf), weitere Wildfänge, eine Entscheidung im Brief von unterwegs, Kundschafter als Personal.
 - **Vertrautheit je Ziel:** ob, und wie stark sie Szenen und Funde verschiebt.
 
+## Zuschnitt für 1.0: Horn, Bannstücke, Szenenbilder (ADR 0032)
+
+Konzept in [ADR 0032](../entscheidungen/0032-abenteuer-fuer-1-0-horn-bannstuecke-szenenbilder.md); dort stehen Stationen, Bannstücke, Bildliste und Bauabschnitte im Einzelnen.
+
+**Vom Auftraggeber entschieden (2026-11-17):** Das lange Abenteuer für 1.0 ist eine eigene, abgeschlossene Geschichte um das Horn des uralten Wilddrachen (drei bis fünf Entscheidungen; Wesen und Werte öffnen Wahlen; am Ende Horn und Beiname), über zwei Ausflugstage mit Folgeszenen am selben Tag. Dazu kommen mehrere kurze und mittellange Abenteuer. Jede Szene bekommt ein eigenes Bild, auch die bestehenden, mit dem eigenen Drachen als Figur vor der Kulisse (nach einem Probebild). Der Skelettdrache wird als Wächter erzählt, der nicht Abschied nehmen kann und zur Ruhe gebracht wird; Aspekte kommen in die mittellangen Abenteuer, die ersten zwei bis drei Phylakterien sind in 1.0 zu finden und auszustellen, die Queste geht nach 1.0 weiter. Eine geöffnete Wahl erscheint nur, wenn sie offen ist, mit Vermerk warum; nach dem Abschluss sagt das Buch, dass es einen anderen Weg gegeben hätte. Die Bannstücke stehen in einer eigenen Nische des Trophäenzimmers mit sieben Sockeln, die später zur Halle wächst. Die Kampfprobe kommt in 1.0 mit dem Abenteuer am Steinkreis.
+
+**Vorschlag, abzunehmen:**
+
+- Der Skelettdrache heißt Grauschwinge (im Dorf „der Fahle“), der Drache des letzten Drachenreiters. Seine Phylakterien sind sein verstreuter Hort, im Dorf **Bannstücke**; „zerstören“ heißt lösen, also dem Stück seinen Zweck zurückgeben. Ein gelöstes Stück bleibt Schaustück.
+- In 1.0: stumme Glocke (Ruinen) und Laterne mit kaltem Licht (Küste) werden gefunden und gelöst, die Windharfe (Nebelinseln) nur gefunden. Die Weise ist Odila vom Bergsee. 1.0 endet mit ihrem Brief und „Die Spur ruht“ im Buch.
+- Horn-Abenteuer am Wolkenkamm in fünf Stationen (Tag 1: Wolkenwand, Windscharte; Tag 2: Kessel des Alten, Prüfung, Geschenk), Beinamen nach dem Weg.
+- Mittellange Abenteuer A–D (Glocke, kaltes Licht, Odilas Einsiedelei, Wächter am Steinkreis) und sechs kurze Szenen, je eine an jedem Ziel.
+- 63 Szenenbilder in vier Lieferungen; Bauabschnitte 1–6, Inhalte mit Geschichte nur mit ihren Bildern nach `main`.
+
+**Gebaut (Bauabschnitt 2, Mechanik im Kern, ohne Geschichten):** zwei bis vier Wahlen je Szene, vom Drachen geöffnete Wahlen mit Vermerk und „anderer Weg“ im Buch, Folgeszenen am selben Tag, Abenteuer als Tabelle (`ABENTEUER`, noch leer), Beinamen (`BEINAMEN`, noch leer). Einzelheiten in [ADR 0032](../entscheidungen/0032-abenteuer-fuer-1-0-horn-bannstuecke-szenenbilder.md#umgesetzt-bauabschnitt-2-mechanik-im-kern-vorschlag-abzunehmen).
+
 ## Ideen für später
 
 Idee des Auftraggebers vom 2026-11-17, in seinen Worten (nicht gebaut, nicht entschieden):

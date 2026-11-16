@@ -780,7 +780,8 @@ export function erzeugeSpieler(profil: Spielerprofil, seed: number): Spieler {
         const b = beginneAusflug(s, ausflug.drachenId, ausflug.ziel);
         const zufaellig = zufall.chance(0.5) ? 0 : 1;
         const bevorzugt = SCHATZSUCHE_DER_SZENE.has(b.szene.szeneId) || WERKBANK_SZENEN.some((x) => x.id === b.szene.szeneId) ? 0 : zufaellig;
-        const wahl = b.szene.wahl[bevorzugt]!.moeglich ? bevorzugt : 1 - bevorzugt;
+        // Stelle in der gezeigten Liste; gewählt wird mit dem Index der Wahl (geöffnete Wahlen können fehlen).
+        const wahl = b.szene.wahl[b.szene.wahl[bevorzugt]!.moeglich ? bevorzugt : 1 - bevorzugt]!.index;
         const fundeVorher = b.stand.trophaeenzimmer?.fundstuecke.length ?? 0;
         const r = waehleImAusflug(b.stand, wahl, probeSpielen(b.stand, wahl));
         s = r.stand;

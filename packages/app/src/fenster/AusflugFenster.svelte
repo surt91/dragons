@@ -1,17 +1,18 @@
 <!--
   Ausflug (besonderer Tag, aus der Boxansicht): erst die Reisekarte mit den Zielen (Wald, Küste, Bergsee, Ruinen; im
-  Flug ab „Verbunden“ weitere), dann die Szene mit zwei Wahlmöglichkeiten. Die Wahl führt zum Ergebnis (Text und
+  Flug ab „Verbunden“ weitere), dann die Szene mit zwei bis vier Wahlmöglichkeiten (A–D). Die Wahl führt zum Ergebnis (Text und
   Wirkungen). Solange sie aussteht, gehen „Weiter“ und weitere besondere Tage nicht – die Szene bleibt auch nach dem
   Schließen bzw. Laden erhalten.
 
-  Eine gesperrte Wahl nennt, was fehlt (Grund des Kerns). Eine Wahl mit Probe (ADR 0024) nennt Name und Art der Probe
+  Eine Wahl, die nur manche Drachen haben (ADR 0032), steht nur da, wenn sie offen ist, mit dem Vermerk des Kerns
+  („Weil Funkel mutig ist.“). Eine gesperrte Wahl nennt, was fehlt (Grund des Kerns). Eine Wahl mit Probe (ADR 0024) nennt Name und Art der Probe
   und wie es der Drache allein schaffte (leicht, machbar, schwer); dann gibt es zwei Wege: selbst spielen (Probe-Fenster
   mit dem Minispiel) oder den Drachen allein lassen.
 -->
 <script lang="ts">
   import {
     type AusflugWahl, DISZIPLIN_NAMEN, type ProbeAufgabe, type ProbenAusfuehrung, type ProbenEinschaetzung, ausflugsProbe, ausflugsziele, beginneAusflug,
-    besondereTage, laufenderAusflug, pruefeAusflugswahl, waehleImAusflug,
+    besondereTage, laufenderAusflug, pruefeAusflugswahl, type WahlIndex, waehleImAusflug,
   } from '@drachen/kern';
   import Fenster from './Fenster.svelte';
   import Aktionsknopf from '../lib/komponenten/Aktionsknopf.svelte';
@@ -46,7 +47,7 @@
     if (r) oberflaeche.ersetze({ art: 'tag', ergebnis: r.ergebnis, probe: r.ergebnis.probe });
   }
   /** Die Probe selbst spielen: Das Probe-Fenster tritt an die Stelle der Szene (zurück führt es hierher). */
-  function spielen(wahl: 0 | 1): void {
+  function spielen(wahl: WahlIndex): void {
     oberflaeche.ersetze({ art: 'probe', wahl });
   }
 
@@ -68,6 +69,8 @@
       default: return a satisfies never;
     }
   }
+  /** Beschriftung nach der Stelle in der gezeigten Liste: A, B, C, D. */
+  const buchstabe = (stelle: number): string => String.fromCharCode(65 + stelle);
   const allein = $derived(szene ? szene.wahl.map((w) => einschaetzungVon(w.probe ? ausflugsProbe(s, w.index) : null)) : []);
 </script>
 
@@ -88,13 +91,14 @@
           {/each}
           <h3>Was tust du?</h3>
           <div class="wahl" data-ausflug-wahl>
-            {#each szene.wahl as w (w.index)}
+            {#each szene.wahl as w, stelle (w.index)}
               {#if w.probe}
                 {@const grund = pruefeAusflugswahl(s, w.index)}
                 {@const art = probenArtText(w.probe)}
-                {@const einschaetzung = allein[w.index] ?? null}
+                {@const einschaetzung = allein[stelle] ?? null}
                 <div class="wahl-probe" data-wahl-probe={w.index} data-probe-art={w.probe.art}>
-                  <p class="wahl-text"><strong>{w.index === 0 ? 'A' : 'B'}</strong> {w.text}</p>
+                  <p class="wahl-text"><strong>{buchstabe(stelle)}</strong> {w.text}</p>
+                  {#if w.geoeffnet}<p class="klein" data-geoeffnet>{w.geoeffnet}</p>{/if}
                   <p class="klein">
                     Probe: {w.probe.name}<Info von={PROBEN_ART[w.probe.art].info} />{art ? ` · ${art}` : ''}{#if einschaetzung}
                       {' · '}<span data-einschaetzung={einschaetzung}>allein {EINSCHAETZUNG[einschaetzung]}</span><Info von="probenEinschaetzung" />{/if}
@@ -106,7 +110,7 @@
                 </div>
               {:else}
                 <Aktionsknopf grund={pruefeAusflugswahl(s, w.index)} onclick={() => waehle(w.index)}>
-                  <span class="wahl-text"><strong>{w.index === 0 ? 'A' : 'B'}</strong> {w.text}</span>
+                  <span class="wahl-text"><strong>{buchstabe(stelle)}</strong> {w.text}{#if w.geoeffnet}<span class="klein wahl-vermerk" data-geoeffnet> · {w.geoeffnet}</span>{/if}</span>
                 </Aktionsknopf>
               {/if}
             {/each}
@@ -164,6 +168,9 @@
     white-space: normal;
     height: auto;
     padding-block: 0.5rem;
+  }
+  .wahl-vermerk {
+    font-style: italic;
   }
   .wahl-text strong {
     margin-right: 0.4rem;

@@ -1,8 +1,8 @@
 /**
  * Ausflüge (ADR 0013, drachenleben.md): ein besonderer Tag mit einem Drachen an einem Ziel der Reisekarte, als
- * Text-Szene mit zwei Wahlmöglichkeiten. Ablauf für die App:
+ * Text-Szene mit zwei bis vier Wahlmöglichkeiten. Ablauf für die App:
  *   1. `ausflugsziele(stand, drachenId)` – Ziele mit Grund, warum eines (noch) nicht geht (Reiten ab „Verbunden“)
- *   2. `beginneAusflug(stand, drachenId, zielId)` → Szene mit Text und zwei Wahlmöglichkeiten (verbraucht den Tag)
+ *   2. `beginneAusflug(stand, drachenId, zielId)` → Szene mit Text und ihren Wahlmöglichkeiten (verbraucht den Tag)
  *   3. `waehleImAusflug(stand, wahl)` → Ergebnis-Text, Wirkungen, neuer Stand
  * Solange die Wahl aussteht, liefert `laufenderAusflug(stand)` die Szene erneut (z. B. nach dem Laden).
  *
@@ -11,11 +11,16 @@
  * Voraussetzungen erfüllt sind, die nicht abgeschlossen sind und in denen mindestens eine Wahl möglich ist. Ist am Ziel
  * ein Schritt einer Schatzsuche möglich, kommt er vor allen anderen (auch wenn er zuletzt erlebt wurde): Wer mit dem
  * Gerücht und der Ausrüstung kommt, findet die Fortsetzung. Dasselbe gilt für eine Szene, die ein an der Werkbank
- * gefertigter Schlüssel öffnet (`WERKBANK_SZENEN`).
+ * gefertigter Schlüssel öffnet (`WERKBANK_SZENEN`), und für die Stationen eines Abenteuers (`ABENTEUER`); alle tragen
+ * dafür `vorrang`.
  *
  * Eine Wahl kann eine Probe verlangen (`abenteuer-probe.ts`): Die App holt die Aufgabe mit `ausflugsProbe`, lässt das
  * Minispiel spielen oder abwählen und übergibt das Ergebnis an `waehleImAusflug`. Misslingt die Probe, gilt das zweite
  * Ergebnis der Wahl (`misslungen`); es schließt nie ab.
+ *
+ * Ein Ergebnis kann eine Folgeszene am selben Tag nennen (`folge`, ADR 0032): Sie tritt an die Stelle der laufenden
+ * Szene (`laufenderAusflug` liefert dann sie), ohne einen weiteren besonderen Tag; der Ausflug bringt seine eigene
+ * Bindung nur einmal.
  *
  * Mit der Wahl merkt sich das Gestüt die Szene dauerhaft (`stand.ausfluege.erlebt`): wie oft, wann und mit wem zuerst,
  * welche Wahlen schon getroffen wurden und ob eine Wahl sie abgeschlossen hat. Gerüchte und gefundene Gegenstände kommen
@@ -23,13 +28,12 @@
  */
 import type { Zufall } from '../zufall.ts';
 import {
-  AUSFLUG, AUSFLUGSZIELE, type AusflugErgebnisDef, type AusflugSzeneDef, type AusflugVoraussetzung, type AusflugszielDef,
-  type AusflugszielId,
+  AUSFLUG, AUSFLUGSZIELE, type AusflugErgebnisDef, type AusflugSzeneDef, type AusflugVoraussetzung, type AusflugWahlDef,
+  type AusflugszielDef, type AusflugszielId, WERT_OEFFNET_TEXTE, WESEN_ZUG_NAMEN, type WahlIndex, wahlAn,
 } from './daten/ausfluege.ts';
 import { ABENTEUER_TEXTE, GEGENSTAENDE } from './daten/abenteuer.ts';
 import { PROBEN_KULISSEN, type ProbenDisziplin } from './daten/minispiele.ts';
-import { AUSFLUG_SZENEN, SCHATZSUCHE_DER_SZENE } from './daten/schatzsuchen.ts';
-import { WERKBANK_SZENEN } from './daten/werkbank.ts';
+import { AUSFLUG_SZENEN } from './daten/schatzsuchen.ts';
 import { type ProbenAusfuehrung, type ProbenErgebnis, werteProbeAus } from './abenteuer-probe.ts';
 import { alleErfuellt, fehlendeGegenstaende, szeneMoeglich, voraussetzungErfuellt } from './voraussetzungen.ts';
 import { TAETIGKEITEN } from './daten/drachenleben.ts';
@@ -39,9 +43,10 @@ import {
   type TagErgebnis, abschliessen, mitTagesStimmung, nutzeTag, pruefeBesondererTag, tagesBindung, zahlText,
 } from './besondere-tage.ts';
 import {
-  type Verborgenes, deckeZufaelligAuf, erfahrungsZuwachs, hatEigenheit, mitLebensbuch, verborgenes, wesenZuege,
+  type Verborgenes, beinameVon, deckeZufaelligAuf, erfahrungsZuwachs, hatEigenheit, mitBeiname, mitLebensbuch, verborgenes,
+  wesenZuege,
 } from './drachenleben.ts';
-import { fuelleText, hauptart, istEigen, lebensphase, mitDrache, zufallsstrom } from './grundlagen.ts';
+import { auspraegung, fuelleText, hauptart, istEigen, lebensphase, mitDrache, zufallsstrom } from './grundlagen.ts';
 import { BESONDERE_FUNDSTUECKE } from './daten/trophaeenzimmer.ts';
 import { nimmFundstueckAuf } from './fundstuecke.ts';
 import { nimmGluecksbringerAuf } from './gluecksbringer.ts';
@@ -50,8 +55,11 @@ import { type Ausflugsstand, type Drache, type Spielstand, Spielfehler } from '.
 
 import { abwesenheitsGrund } from './unterwegs.ts';
 
-/** Szenen hinter einem gefertigten Schlüssel haben Vorrang wie die Schritte einer Schatzsuche. */
-const WERKBANK_SZENE_IDS: ReadonlySet<string> = new Set(WERKBANK_SZENEN.map((x) => x.id));
+/**
+ * Szenen, die ein Ergebnis als Folgeszene nennt (ADR 0032): Der Ausflug selbst hat seine Bindung schon in der Szene
+ * davor gebracht, hier zählt nur die der Wahl.
+ */
+const FOLGESZENEN: ReadonlySet<string> = new Set(AUSFLUG_SZENEN.flatMap((x) => x.wahl.flatMap((w: AusflugWahlDef) => [w.ergebnis.folge, w.misslungen?.folge]).flatMap((f) => (f ? [f] : []))));
 
 export interface AusflugszielInfo {
   readonly id: AusflugszielId;
@@ -109,15 +117,15 @@ function treffer(szene: AusflugSzeneDef, d: Drache): number {
 export { fehlendeGegenstaende, szeneMoeglich, voraussetzungErfuellt };
 
 /**
- * Wählt die Szene am Ziel: ein möglicher Schritt einer Schatzsuche zuerst; sonst passende öfter, zuletzt erlebte nicht
- * so bald wieder.
+ * Wählt die Szene am Ziel: eine mögliche Szene mit Vorrang zuerst (Schritt einer Schatzsuche, Station eines Abenteuers,
+ * Szene hinter einem Schlüssel); sonst passende öfter, zuletzt erlebte nicht so bald wieder.
  */
 export function waehleSzene(
   stand: Spielstand, d: Drache, ziel: AusflugszielId, zufall: Zufall, szenen: readonly AusflugSzeneDef[] = AUSFLUG_SZENEN,
 ): AusflugSzeneDef {
   const alle = szenen.filter((x) => x.ziel === ziel && szeneMoeglich(x, stand.ausfluege));
   if (alle.length === 0) throw new Error(`Am Ausflugsziel ${ziel} ist keine Szene möglich.`);
-  const schritte = alle.filter((x) => SCHATZSUCHE_DER_SZENE.has(x.id) || WERKBANK_SZENE_IDS.has(x.id));
+  const schritte = alle.filter((x) => x.vorrang);
   const verlauf = stand.zuwendung.szenen;
   const kuerzlich = new Set(verlauf.slice(-AUSFLUG.erinnerung));
   let pool = schritte.length > 0 ? schritte : alle.filter((x) => !kuerzlich.has(x.id));
@@ -137,7 +145,8 @@ export function waehleSzene(
 
 /** Eine Wahlmöglichkeit in der Szene. */
 export interface AusflugWahl {
-  readonly index: 0 | 1;
+  /** Stelle der Wahl in der Szene (`waehleImAusflug(stand, index)`). */
+  readonly index: WahlIndex;
   readonly text: string;
   /** Voraussetzungen der Wahl erfüllt. */
   readonly moeglich: boolean;
@@ -148,6 +157,8 @@ export interface AusflugWahl {
    * oder „Karte lesen“ ist.
    */
   readonly probe: { readonly name: string; readonly art: ProbenDisziplin | 'karte' } | null;
+  /** Vermerk, warum der Drache diese Wahl geöffnet hat („Weil Funkel mutig ist.“), sonst `null` (`wahlOffen`). */
+  readonly geoeffnet: string | null;
 }
 
 export interface AusflugSzene {
@@ -157,12 +168,15 @@ export interface AusflugSzene {
   readonly szeneId: string;
   readonly titel: string;
   readonly text: string;
-  /** Zwei Wahlmöglichkeiten; `waehleImAusflug(stand, index, ausfuehrung?)`. */
+  /**
+   * Die Wahlmöglichkeiten, die dem Drachen offen stehen; `waehleImAusflug(stand, index, ausfuehrung?)`. Eine vom Wesen
+   * oder einem Wert geöffnete Wahl fehlt, wenn sie ihm nicht offen ist (ADR 0032), darum zählt `index`, nicht die Stelle.
+   */
   readonly wahl: readonly AusflugWahl[];
 }
 
 /** Probe einer Wahl für die Anzeige. */
-function probeAnzeige(w: AusflugSzeneDef['wahl'][number]): AusflugWahl['probe'] {
+function probeAnzeige(w: AusflugWahlDef): AusflugWahl['probe'] {
   const p = w.probe;
   if (!p) return null;
   switch (p.art) {
@@ -172,19 +186,41 @@ function probeAnzeige(w: AusflugSzeneDef['wahl'][number]): AusflugWahl['probe'] 
   }
 }
 
-function szeneAnzeige(a: Ausflugsstand, d: Drache, def: AusflugSzeneDef): AusflugSzene {
+const ZU = { offen: false, vermerk: null } as const;
+
+/**
+ * Steht eine Wahl diesem Drachen offen, und warum (ADR 0032)? Ohne `oeffnetDurch` immer, ohne Vermerk; sonst mit
+ * dem passenden Wesenszug oder ab der Ausprägung des Werts, mit Vermerk („Weil Funkel mutig ist.“).
+ */
+export function wahlOffen(stand: Spielstand, d: Drache, w: AusflugWahlDef): { readonly offen: boolean; readonly vermerk: string | null } {
+  const o = w.oeffnetDurch;
+  if (!o) return { offen: true, vermerk: null };
+  switch (o.art) {
+    case 'wesen': return wesenZuege(d).includes(o.zug) ? { offen: true, vermerk: `Weil ${fuelleText(`{name} ${WESEN_ZUG_NAMEN[o.zug]} ist`, d)}.` } : ZU;
+    case 'wert': return auspraegung(d, stand.woche)[o.attribut] >= o.ab ? { offen: true, vermerk: `Weil ${fuelleText(WERT_OEFFNET_TEXTE[o.attribut], d)}.` } : ZU;
+    default: return o satisfies never;
+  }
+}
+
+function szeneAnzeige(stand: Spielstand, d: Drache, def: AusflugSzeneDef): AusflugSzene {
   const ziel = AUSFLUGSZIELE[def.ziel];
+  const a = stand.ausfluege;
   return {
     drachenId: d.id, name: d.rufname, ziel: { id: ziel.id, name: ziel.name, reiten: ziel.reiten }, szeneId: def.id,
     titel: fuelleText(def.titel, d), text: fuelleText(def.text, d),
-    wahl: def.wahl.map((w, i) => ({
-      index: i as 0 | 1, text: fuelleText(w.text, d), moeglich: alleErfuellt(w.voraussetzungen, a),
-      fehlt: fehlendeGegenstaende(w.voraussetzungen, a), probe: probeAnzeige(w),
-    })),
+    wahl: def.wahl.flatMap((w: AusflugWahlDef, i): AusflugWahl[] => {
+      const offen = wahlOffen(stand, d, w);
+      return offen.offen
+        ? [{
+          index: i as WahlIndex, text: fuelleText(w.text, d), moeglich: alleErfuellt(w.voraussetzungen, a),
+          fehlt: fehlendeGegenstaende(w.voraussetzungen, a), probe: probeAnzeige(w), geoeffnet: offen.vermerk,
+        }]
+        : [];
+    }),
   };
 }
 
-/** Beginnt einen Ausflug (verbraucht einen besonderen Tag) und liefert die Szene mit zwei Wahlmöglichkeiten. */
+/** Beginnt einen Ausflug (verbraucht einen besonderen Tag) und liefert die Szene mit ihren Wahlmöglichkeiten. */
 export function beginneAusflug(stand: Spielstand, drachenId: string, zielId: string): { stand: Spielstand; szene: AusflugSzene } {
   const grund = pruefeAusflug(stand, drachenId, zielId);
   if (grund) throw new Spielfehler('ausflugNichtMoeglich', grund);
@@ -201,7 +237,7 @@ export function beginneAusflug(stand: Spielstand, drachenId: string, zielId: str
       szenen: [...s.zuwendung.szenen, def.id].slice(-2 * AUSFLUG.erinnerung),
     },
   };
-  return { stand: s, szene: szeneAnzeige(s.ausfluege, d, def) };
+  return { stand: s, szene: szeneAnzeige(s, d, def) };
 }
 
 /** Die Szene des begonnenen Ausflugs (Wahl steht noch aus) oder `null`. */
@@ -209,7 +245,7 @@ export function laufenderAusflug(stand: Spielstand): AusflugSzene | null {
   const a = stand.zuwendung.ausflug;
   const d = a ? stand.drachen[a.drachenId] : undefined;
   const def = a ? AUSFLUG_SZENEN.find((x) => x.id === a.szene) : undefined;
-  return d && def ? szeneAnzeige(stand.ausfluege, d, def) : null;
+  return d && def ? szeneAnzeige(stand, d, def) : null;
 }
 
 /**
@@ -219,8 +255,8 @@ export function laufenderAusflug(stand: Spielstand): AusflugSzene | null {
 export function pruefeAusflugswahl(stand: Spielstand, wahl: number, ausfuehrung?: ProbenAusfuehrung): string | null {
   const szene = laufenderAusflug(stand);
   if (!szene) return 'Gerade ist kein Ausflug unterwegs.';
-  if (wahl !== 0 && wahl !== 1) return 'Bitte eine der beiden Möglichkeiten wählen.';
-  const w = szene.wahl[wahl]!;
+  const w = szene.wahl.find((x) => x.index === wahl);
+  if (!w) return 'Bitte eine der Möglichkeiten wählen.';
   if (!w.moeglich) return w.fehlt.length > 0 ? `Dafür fehlt euch: ${w.fehlt.join(', ')}.` : 'Dafür fehlt euch noch etwas.';
   // „Allein“ heißt: ohne Minispiel; das geht bei jeder Wahl. Ein gespieltes Ergebnis nur bei einer Probe.
   if (ausfuehrung !== undefined && ausfuehrung !== 'allein' && !w.probe) return ABENTEUER_TEXTE.probeFehlt;
@@ -235,6 +271,8 @@ export interface AusflugErgebnis extends TagErgebnis {
   readonly fundstueck: string | null;
   /** Ausgang der Probe, wenn die Wahl eine verlangte, sonst `null`. */
   readonly probe: ProbenErgebnis | null;
+  /** Die Folgeszene am selben Tag, wenn das Ergebnis eine nennt und sie möglich ist (ADR 0032), sonst `null`. */
+  readonly folge: AusflugSzene | null;
 }
 
 /**
@@ -242,8 +280,8 @@ export interface AusflugErgebnis extends TagErgebnis {
  * sie die Szene abschließt (ohne Angabe: ob das Ergebnis der Wahl abschließt; eine misslungene Probe schließt nie ab).
  */
 export function vermerkeSzene(
-  a: Ausflugsstand, def: AusflugSzeneDef, wahl: 0 | 1, drachenId: string, woche: number,
-  schliesstAb: boolean = def.wahl[wahl].ergebnis.schliesstAb === true,
+  a: Ausflugsstand, def: AusflugSzeneDef, wahl: WahlIndex, drachenId: string, woche: number,
+  schliesstAb: boolean = wahlAn(def, wahl)?.ergebnis.schliesstAb === true,
 ): Ausflugsstand {
   const alt = a.erlebt[def.id];
   const gewaehlt = alt?.gewaehlt.includes(wahl) ? alt.gewaehlt : [...(alt?.gewaehlt ?? []), wahl].sort((x, y) => x - y);
@@ -294,7 +332,8 @@ export function waehleImAusflug(
   const a = stand.zuwendung.ausflug!;
   const def = AUSFLUG_SZENEN.find((x) => x.id === a.szene)!;
   const ziel = AUSFLUGSZIELE[def.ziel];
-  const w = def.wahl[wahl as 0 | 1];
+  const index = wahl as WahlIndex;
+  const w = wahlAn(def, index)!;
   const probe = w.probe ? werteProbeAus(stand, wahl, ausfuehrung ?? 'allein') : null;
   const e: AusflugErgebnisDef = w.misslungen && probe && !probe.gelungen ? w.misslungen : w.ergebnis;
   const strom = zufallsstrom(stand);
@@ -303,8 +342,8 @@ export function waehleImAusflug(
   const wirkungen: string[] = [];
   if (probe) wirkungen.push(`${probe.name}: ${probe.gelungen ? 'gelungen' : 'misslungen'}`);
 
-  // Bindung: der Ausflug selbst und die Wahl.
-  const b = tagesBindung(d, s.woche, TAETIGKEITEN.ausflug.bindung + (e.bindung ?? 0));
+  // Bindung: der Ausflug selbst (nicht noch einmal in einer Folgeszene) und die Wahl.
+  const b = tagesBindung(d, s.woche, (FOLGESZENEN.has(def.id) ? 0 : TAETIGKEITEN.ausflug.bindung) + (e.bindung ?? 0));
   d = b.drache;
   wirkungen.push(`Bindung +${zahlText(b.zuwachs)}`);
   if (e.erfahrung) {
@@ -338,6 +377,13 @@ export function waehleImAusflug(
     wirkungen.push(`Fundstück fürs Lebensbuch: ${e.fundstueck}`);
   }
   d = mitLebensbuch(d, { woche: s.woche, art: 'ausflug', text: `Ausflug ${ziel.richtung}: ${fuelleText(def.titel, d)}.`, bezug: def.id });
+  // Beiname: nur der erste bleibt.
+  if (e.beiname !== undefined && d.beiname === undefined) {
+    d = mitBeiname(d, e.beiname);
+    const name = beinameVon(d)!;
+    d = mitLebensbuch(d, { woche: s.woche, art: 'beiname', text: `Bekam den Beinamen „${name}“.`, bezug: def.id });
+    wirkungen.push(`Beiname: ${name}`);
+  }
   let besonderes: ReturnType<typeof nimmFundstueckAuf> | null = null;
   if (e.besonderesFundstueck) {
     besonderes = nimmFundstueckAuf(s, e.besonderesFundstueck, d.id);
@@ -357,11 +403,19 @@ export function waehleImAusflug(
   const stimmung = 1 + (e.stimmung ?? 0);
   d = froher(d);
   s = mitTagesStimmung(mitDrache(glueck?.stand ?? besonderes?.stand ?? s, d), d.id, stimmung);
+  const ausfluege = vermerkeSzene(aufgenommen.ausfluege, def, index, d.id, a.woche, e.schliesstAb === true);
+  // Folgeszene am selben Tag: Sie ersetzt die laufende Szene; die gespeicherte Form des Ausflugs bleibt.
+  const folgeDef = e.folge === undefined ? undefined : AUSFLUG_SZENEN.find((x) => x.id === e.folge);
+  const folge = folgeDef && szeneMoeglich(folgeDef, ausfluege) ? folgeDef : null;
   s = {
     ...s,
     gestuet: { ...s.gestuet, geld: Math.round((s.gestuet.geld + gold) * 10) / 10 },
-    zuwendung: { ...s.zuwendung, ausflug: null },
-    ausfluege: vermerkeSzene(aufgenommen.ausfluege, def, wahl as 0 | 1, d.id, a.woche, e.schliesstAb === true),
+    zuwendung: {
+      ...s.zuwendung,
+      ausflug: folge ? { ...a, szene: folge.id } : null,
+      ...(folge ? { szenen: [...s.zuwendung.szenen, folge.id].slice(-2 * AUSFLUG.erinnerung) } : {}),
+    },
+    ausfluege,
   };
   const fertig = abschliessen(s);
   return {
@@ -369,6 +423,7 @@ export function waehleImAusflug(
     ergebnis: {
       art: 'ausflug', zielId: d.id, titel: fuelleText(def.titel, d), text: fuelleText(e.text, d), wirkungen,
       bindungsmomente: fertig.bindungsmomente, wahl: fuelleText(w.text, d), entdeckung, fundstueck: e.fundstueck ?? null, probe,
+      folge: folge ? szeneAnzeige(fertig.stand, fertig.stand.drachen[d.id]!, folge) : null,
     },
   };
 }

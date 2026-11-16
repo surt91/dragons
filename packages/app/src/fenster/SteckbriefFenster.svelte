@@ -84,7 +84,7 @@
 </script>
 
 {#if info}
-  <Fenster art="buch" breite="breit" titel={info.name} untertitel="{REITER.find((r) => r.id === reiter)?.name} · {info.art} · {geschlechtZeichen(info.geschlecht)} {geschlechtText(info.geschlecht)} · {phaseName(info.lebensphase)}, {alterText(info.alterWochen)}" onschliessen={schliessen}>
+  <Fenster art="buch" breite="breit" titel={info.beiname ? `${info.name}, ${info.beiname}` : info.name} untertitel="{REITER.find((r) => r.id === reiter)?.name} · {info.art} · {geschlechtZeichen(info.geschlecht)} {geschlechtText(info.geschlecht)} · {phaseName(info.lebensphase)}, {alterText(info.alterWochen)}" onschliessen={schliessen}>
     <Register name="Seiten des Steckbriefs" eintraege={REITER} gewaehlt={reiter} onwaehle={(id) => (reiter = id)} />
 
     {#if reiter === 'steckbrief'}

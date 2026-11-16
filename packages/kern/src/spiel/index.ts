@@ -64,15 +64,19 @@ export {
 } from './daten/zuwendung.ts';
 export {
   AUSFLUGSZIELE, ALLTAGSSZENEN, AUSFLUG, WESEN_ZUEGE, WESEN_ZUG_NAMEN, type AusflugszielId, type AusflugszielDef, type AusflugSzeneDef,
-  type AusflugWahlDef, type AusflugErgebnisDef, type AusflugProbeDef, type AusflugVoraussetzung, type WesenZug,
+  type AusflugWahlDef, type AusflugWahlen, type WahlIndex, type WahlOeffner, WERT_OEFFNET_TEXTE, wahlAn, bildeWahlenAb, type AusflugErgebnisDef, type AusflugProbeDef, type AusflugVoraussetzung, type WesenZug,
 } from './daten/ausfluege.ts';
 export {
   GEGENSTAENDE, GEGENSTAND_IDS, GERUECHTE, GERUECHT_IDS, ABENTEUER_TEXTE, type GegenstandDef, type GegenstandHerkunft, type GeruechtDef,
+  BEINAMEN, BEINAME_IDS, beinameDef, type BeinameDef, type BeinameId,
 } from './daten/abenteuer.ts';
 export {
-  SCHATZSUCHEN, SCHATZSUCHE_IDS, SCHATZSUCHE_DER_SZENE, AUSFLUG_SZENEN, schatzsucheSzenen, quelleAlsVoraussetzung,
+  SCHATZSUCHEN, SCHATZSUCHE_IDS, SCHATZSUCHE_DER_SZENE, ABENTEUER_DER_SZENE, AUSFLUG_SZENEN, schatzsucheSzenen, quelleAlsVoraussetzung,
   type SchatzsucheDef, type SchatzsucheId, type SchatzsucheSchritt, type HinweisQuelle,
 } from './daten/schatzsuchen.ts';
+export {
+  ABENTEUER, ABENTEUER_IDS, abenteuerDef, abenteuerSzenen, type AbenteuerDef, type AbenteuerId, type AbenteuerStation,
+} from './daten/abenteuerketten.ts';
 export {
   REZEPTE, REZEPT_IDS, WERKBANK_TEXTE, WERKBANK_SZENEN, type RezeptDef, type RezeptId, type RezeptErgebnis, type EsseDef,
 } from './daten/werkbank.ts';
@@ -144,7 +148,7 @@ export {
   type Trainingsplatz, type AnlagenInfo, type Uebungsziel, type Uebungslauf, type Uebungsergebnis, type LehrauftragInfo,
 } from './trainingsplatz.ts';
 export {
-  ausflugsziele, pruefeAusflug, beginneAusflug, laufenderAusflug, pruefeAusflugswahl, waehleImAusflug, fehlendeGegenstaende,
+  ausflugsziele, pruefeAusflug, beginneAusflug, laufenderAusflug, pruefeAusflugswahl, waehleImAusflug, wahlOffen, fehlendeGegenstaende,
   type AusflugszielInfo, type AusflugSzene, type AusflugWahl, type AusflugErgebnis,
 } from './ausflug.ts';
 export {
@@ -155,9 +159,10 @@ export {
   type ProbenAusfuehrung, type ProbenEinschaetzung, type ProbeAufgabe, type DisziplinProbe, type KartenProbe, type ProbenErgebnis,
 } from './abenteuer-probe.ts';
 export {
-  abenteuerbuch, abenteuerbuchSeite, pruefeAbenteuerbuchSeite, liesAbenteuerbuchSeite, karte, schatzsucheAbgeschlossen,
+  abenteuerbuch, abenteuerbuchSeite, pruefeAbenteuerbuchSeite, liesAbenteuerbuchSeite, karte, schatzsucheAbgeschlossen, andererWeg,
+  abenteuerAbgeschlossen, geruechtBezuege,
   type Abenteuerbuch, type AbenteuerbuchSeite, type AbenteuerbuchEintrag, type SzenenEintrag, type SchatzsucheEintrag, type SchrittEintrag,
-  type ExpeditionEintrag,
+  type ExpeditionEintrag, type AbenteuerEintrag, type GeruechtBezug,
   type EintragZustand, type ErstesMal, type KartenZustand, type KartenOrt,
 } from './abenteuerbuch.ts';
 export { ausruestung, gegenstandsAngebot, pruefeGegenstandkauf, kaufeGegenstand, type GegenstandInfo } from './ausruestung.ts';
@@ -198,7 +203,7 @@ export {
 } from './eier.ts';
 export {
   bindungsstufe, bindungsstufeDef, stimmungDef, hatEigenheit, verborgenes, benenneDrache, pruefeName,
-  schickeInRuhestand, pruefeRuhestand, ahnengalerie, erfahrungsFaktor, istGepraegt, wesenZuege, staerksterWesenszug, type Verborgenes,
+  schickeInRuhestand, pruefeRuhestand, ahnengalerie, erfahrungsFaktor, istGepraegt, wesenZuege, beinameVon, staerksterWesenszug, type Verborgenes,
 } from './drachenleben.ts';
 export { markiereGelesen, markiereAlleGelesen, ungelesenePost, raeumeEinladungenAuf, briefTon, ABSENDER } from './post.ts';
 export { POST_MAX, ZEITRAUM_BRIEFE_MAX, EINLADUNG_AUFBEWAHREN_WOCHEN, BRIEF_TON, AMTLICHER_GRUSS } from './daten/post.ts';

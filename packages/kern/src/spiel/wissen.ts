@@ -20,7 +20,7 @@ import { BINDUNGSSTUFEN, EIGENHEITEN } from './daten/drachenleben.ts';
 import { FACHGEBIETE, GERAET_LOCI, GERAETE, MUSTER_LOCI, PIGMENT_LOCI, SKELETT_LOCI, SPANNE_JE_STUFE } from './daten/wirtschaft.ts';
 import { HALTER } from './daten/zucht.ts';
 import { mitPartner } from './deckdienst.ts';
-import { bindungsstufeDef, stimmungDef } from './drachenleben.ts';
+import { beinameVon, bindungsstufeDef, stimmungDef } from './drachenleben.ts';
 import {
   WOCHEN_JE_JAHR, alterInWochen, artBezeichnung, artMischung, auspraegung, aussehenVon, drache, festerWert, glanzAuspraegung,
   istEigen, istZuchtreif, jeDisziplin, lebensabschnitt, lebensphase, phaenotypVon, planVon, symmetrieAuspraegung, unterbringung,
@@ -255,6 +255,8 @@ export interface SichtbareInfo {
   readonly id: string;
   readonly name: string;
   readonly rufname: string;
+  /** Beiname aus einem Abenteuer in seiner Geschlechtsform (ADR 0032), sonst `null`. */
+  readonly beiname: string | null;
   /** Unbenannte Schlüpflinge brauchen noch einen Namen (`benenneDrache`). */
   readonly benannt: boolean;
   readonly kennzeichen: string;
@@ -390,6 +392,7 @@ export function sichtbareInfo(
     id: d.id,
     name: d.name,
     rufname: d.rufname,
+    beiname: beinameVon(d),
     benannt: d.benannt,
     kennzeichen: d.kennzeichen,
     status: d.status,

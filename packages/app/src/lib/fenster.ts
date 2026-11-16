@@ -7,7 +7,7 @@
  */
 import {
   type AnlageId, type BriefArt, type Schwierigkeit, type GebaeudeId, type GeraetId, type ProbenErgebnis, type RivaleId, type SpielArt, type Spielstand, type TagErgebnis,
-  type Taetigkeit, type Uebungsziel, type WandstueckId, istRivaleId, istSpielArt,
+  type Taetigkeit, type Uebungsziel, type WahlIndex, type WandstueckId, istRivaleId, istSpielArt,
 } from '@drachen/kern';
 import { istAnlage, uebungszielAusText } from './trainingsplatz.ts';
 import { type Raster, istRaster, istWandstueck } from './trophaeenzimmer.ts';
@@ -69,7 +69,7 @@ export type FensterAuftrag =
    * Probe im laufenden Ausflug (ADR 0024): das Minispiel zur Wahl `wahl` (kurze Fassung eines Wettbewerbsspiels oder
    * „Karte lesen“); das Ergebnis geht mit der Wahl an den Kern.
    */
-  | { art: 'probe'; wahl: 0 | 1 }
+  | { art: 'probe'; wahl: WahlIndex }
   /** Abenteuerbuch (ADR 0024): Seiten je Ausflugsziel, optional bei einem Ziel aufgeschlagen. */
   | { art: 'abenteuerbuch'; ziel?: string }
   /** Wandkarte im Kontor groß: die Ausflugsziele, die das Gestüt kennt; von dort ins Abenteuerbuch oder in die Stadt. */
@@ -226,7 +226,7 @@ const KURZTEXT: { readonly [A in FensterArt]: KurztextLeser<A> } = {
   halt: nurArt('halt'),
   weiterFragen: (wert) => ({ art: 'weiterFragen', einzel: wert === 'einzel' }),
   ausflug: (wert) => (wert ? { art: 'ausflug', drachenId: wert } : null),
-  probe: (wert) => (wert === '0' || wert === '1' ? { art: 'probe', wahl: wert === '0' ? 0 : 1 } : null),
+  probe: (wert) => (wert === '0' || wert === '1' || wert === '2' || wert === '3' ? { art: 'probe', wahl: Number(wert) as WahlIndex } : null),
   abenteuerbuch: (wert) => (wert ? { art: 'abenteuerbuch', ziel: wert } : { art: 'abenteuerbuch' }),
   karte: nurArt('karte'),
   werkbank: nurArt('werkbank'),

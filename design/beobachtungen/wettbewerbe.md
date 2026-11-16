@@ -72,6 +72,7 @@ Disziplinen, Klassen, Lindwurm und Bodenrennen (ADR 0017), Zielschießen (ADR 00
 | Drachen in den Minispielen werden als Papierfigur mit fester Dichte (2) gezeichnet; bei großer Leinwand und hoher Pixeldichte (Leinwand bis 2 × 1300 px) wird die Figur hochgezogen und kann weich wirken. Schrift und Linien auf der Leinwand wachsen mit, folgen aber nicht der Einstellung „große Schrift“ | Minispiele füllender 2026-11-15 | beobachten | Dichte der Spielfigur aus Leinwandmaßstab und `devicePixelRatio` ableiten, falls es auf großen Bildschirmen auffällt |
 | Übungslauf spielt immer selbst, auch im Assistenzmodus (dort gäbe es nur p = 0,5 ohne Spiel); Ergebnis ohne Einordnung, nur der beste Lauf der Sitzung im Untertitel | App-Teil Trainingsplatz 2026-11-16 | zur Abnahme | – |
 | Übungslauf: Ein neuer Lauf („Noch einmal“) nimmt eine andere Strecke bzw. andere Ziele (`lauf` des Kerns), nicht denselben Kurs noch einmal | App-Teil Trainingsplatz 2026-11-16 | zur Abnahme | wenn gewünscht: Wahl „gleicher Kurs“ |
+| Schau: Nach jeder Runde hält der Richter das Schild eine kurze Pause lang hoch, ein Countdown zählt bis zum nächsten Takt (`SCHAU.wertungPause`); die Vorführung dauert dadurch um vier Pausen länger, Wertung und Schwierigkeit unverändert | Spieltest 2, Nr. 28 | zur Abnahme | im Spieltest: Länge der Pause; ob das Schild größer oder in die Ringmitte gehört |
 
 ## Rivalen mit Gesichtern (ADR 0027)
 
@@ -105,6 +106,7 @@ Disziplinen, Klassen, Lindwurm und Bodenrennen (ADR 0017), Zielschießen (ADR 00
 | Halter-Erfolge im Zuchtbuch ziehen ihre Disziplin aus allen vier; ein Halter-Tier kann jetzt auch „Platz 2 im Dorfkampf“ holen (nur der Text ändert sich) | Kampf im Kern 2026-11-17 | beobachten | – |
 | Der Erfahrungsaufschlag des Händlers zählt die drei erfahrensten Disziplinen (`MARKT.erfahrungsDisziplinen`), damit ein Drache ohne Kampferfahrung nicht billiger wird | Kampf im Kern 2026-11-17 | beobachten | – |
 | **Lieblingsart Himmelsdrache (Entscheidung des Auftraggebers 2026-11-17, Auslegung: Kaltfurt):** nicht umgesetzt, weil der Himmelsdrache keine spielbare Art ist (gilt für Wolkenweid ebenso). Nötig: `SPIEL_ARTEN` erweitern (als `selten` mit unerreichbarer Rufschwelle, damit Händler und Deckkatalog ihn nicht anbieten), Werte der Gegner (`NPC_ARTWERTE`), ein Idealstandard (Schau, Aushängeschild), Gewichte in den Feldern (`rennArten` usw.), Entscheidung über eine eigene Artklasse der Schau (heute bekäme jede spielbare Art eine), in der App rund 25 Stellen | ADR 0027 (Nachtrag) | beim Auftraggeber | eigener Zweig „Himmelsdrache als Art der Rivalen“; Kaltfurt behält bis dahin den Wyvern |
+| Übungskampf: Beide Drachen kommen aus dem eigenen Gestüt (Gegner wählbar). Der Gegner kämpft mit seinen Werten, Techniken, Tagesform und seiner Neigung aus dem eigenen Wesen, geführt wie vom Gastkämpfer der Liga (mittlerer Coach); ohne zweiten kampffähigen Drachen gibt es keinen Übungskampf | Spieltest 2, Nr. 29 | zur Abnahme | ob der Gegner selbst geführt werden soll (zwei Spieler an einer Tastatur) oder die Führung des Gegners wählbar sein soll (Stallbursche, Coach) |
 
 ### Kampfliga (ADR 0033)
 

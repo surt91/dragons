@@ -36,6 +36,7 @@ Renderer, Gliederfigur und Papierfigur, Kiefergelenk, Teile und Eier, Laden und 
 | Maulinneres: Glutdrache, Wyvern und Lindwurm sind noch mit dem alten Verfahren gezeichnet (dunkler Spalt, breiter Maskenrand); `maulinneres.py` erkennt Luft jetzt nur in glattem Grau. Beim nächsten Liefern dieser Köpfe Rohbilder mit `--frisch` erzeugen und das Ergebnis ansehen | Nachbesserung Kiefergelenk 2026-11-15 | beobachten | bei Bedarf dieselben Angaben (`prompt_zusatz`, `spalt`, `rand`) wie beim Funkendrachen setzen |
 | Boxtür „fressen“: Das Maul steht offen, der Kopf hängt aber zum Trog hinter die Tür; vom offenen Maul ist im Stall wenig zu sehen. Eine eigene Fütter-Bewegung in der Box gibt es nicht – das Maul öffnet sich, wenn der Drache in der Box frisst (Pose „fressend“) | Kiefergelenk 2026-11-15 | beobachten | im Spiel prüfen, ob das Füttern einen eigenen Anlass braucht |
 | Gähnen im Raum: Stehende Drachen gähnen alle 40 s einmal (Bewegung `stehen`, je Drache versetzt) | Kiefergelenk 2026-11-15 | beobachten | Häufigkeit im Spieltest prüfen |
+| Urschwinge (Vierflügeligkeit) zeigt im Bild weiter zwei Flügel; ihre Wirkung (Wendigkeit +4, Ausdauer +4, reinerbig vier Flügel) nennt jetzt das Info-Zeichen der Flügelform in der Gründerwerkstatt | Spieltest 2, Nr. 1 | offen (Bild in eigenem Zweig der Darstellung) | – |
 
 ## Bänderkampf (Bewegungen der Figur)
 

@@ -611,32 +611,70 @@ def _rechteck(x0: float, y0: float, x1: float, y1: float) -> list[tuple[float, f
 _TZ_TAPETE = {1: WEINROT, 2: (132, 44, 48), 3: (116, 30, 42)}
 
 
-def _trophaeenzimmer(abschnitt: str, stufe: int) -> tuple[tuple[int, int], list, tuple[int, int]]:
+TZ_FELD = 200   # Raster der Täfelungsfelder und Deckenkassetten (globales x): Stöße bei Vielfachen davon, so liegt
+                # jede Abschnittsgrenze (0, 1000, 2000, 2800, 3800 …) mitten auf einem Stoß zwischen zwei Feldern
+
+
+# Kronleuchter je Abschnitt und Stufe (x im Abschnitt): nicht über dem Wandstück der Ehrenhalle (x 500, y 160–330) und
+# den Rahmen der Erinnerungswand (x 70–610, y 117–440); im Eingang der Stufe 3 reicht der Pokalschrank bis unter die
+# Decke, dort hängt keiner. Gilt für alle Stufen gleich, wo nichts anderes steht.
+TZ_LEUCHTER = {
+    "eingang": {1: [300], 2: [300], 3: []},
+    "ehrenhalle": {1: [210, 790], 2: [210, 790], 3: [210, 790]},
+    "vitrine": {1: [400], 2: [400], 3: [400]},
+    "erinnerungen": {1: [790], 2: [790], 3: [790]},
+    "anbau-probe": {1: [300], 2: [300], 3: [300]},
+}
+
+
+def _tz_wand(stufe: int, x0: int, B: int) -> list:
+    """Die Wand des Trophäenzimmers ohne Möbel und Leuchter zwischen globalem x0 und x0 + B: Tapete, Täfelung mit Feldern
+    im Raster TZ_FELD, vergoldete Leiste, Deckenbalken mit Goldkranz, Fußleiste, Dielen; ab Stufe 2 ein Fries, ab
+    Stufe 3 Kassetten an der Decke. Periodisch in x – daraus entsteht die Wandvorlage (abschnitte.py), die an allen
+    Abschnittsgrenzen dieselbe ist."""
+    from layout import TROPHAEENZIMMER as TZ  # noqa: PLC0415
+    H = TZ["hoehe"]
+    an = TZ["anschluss"]
+    d, t, b = an["decke"], an["taefelung"], an["fussleiste"]
+    f: list = [(_TZ_TAPETE[stufe], _rechteck(0, 0, B, t)), (NUSS, _rechteck(0, t, B, b)), (DIELE, _rechteck(0, b, B, H))]
+    erste = (x0 // TZ_FELD) * TZ_FELD
+    for c in range(erste, x0 + B + TZ_FELD, TZ_FELD):                          # Felder der Täfelung zwischen den Stößen
+        fx0, fx1 = c - x0 + 24, c - x0 + TZ_FELD - 24
+        for r in (_rechteck(fx0, t + 40, fx1, t + 44), _rechteck(fx0, b - 44, fx1, b - 40),
+                  _rechteck(fx0, t + 40, fx0 + 4, b - 40), _rechteck(fx1 - 4, t + 40, fx1, b - 40)):
+            f.append((NUSS_DUNKEL, r))
+    f += [(GOLD, _rechteck(0, t - 4, B, t + 8)), (NUSS_DUNKEL, _rechteck(0, 0, B, d)), (GOLD, _rechteck(0, d, B, d + 10)),
+          (NUSS_DUNKEL, _rechteck(0, b - 6, B, b + 6))]
+    for y in range(b + 30, H, 36):                                             # Dielenfugen
+        f.append((NUSS, _rechteck(0, y, B, y + 3)))
+    if stufe >= 2:                                                             # Fries unter der Decke
+        f.append((GOLD, _rechteck(0, d + 30, B, d + 36)))
+    if stufe >= 3:                                                             # Kassettendecke im selben Raster
+        for c in range(erste, x0 + B + TZ_FELD, TZ_FELD):
+            kx0, kx1 = c - x0 + 20, c - x0 + TZ_FELD - 20
+            f += [(GOLD, _rechteck(kx0, 6, kx1, 10)), (GOLD, _rechteck(kx0, 36, kx1, 40)),
+                  (GOLD, _rechteck(kx0, 6, kx0 + 4, 40)), (GOLD, _rechteck(kx1 - 4, 6, kx1, 40))]
+    return f
+
+
+def _trophaeenzimmer(abschnitt: str, stufe: int, breite: int = 0, nur_moebel: bool = False
+                     ) -> tuple[tuple[int, int], list, tuple[int, int]]:
     """Ein Abschnitt des Trophäenzimmers (layout.TROPHAEENZIMMER) bei dieser Kontor-Stufe: Tapete über Nussbaumtäfelung,
     Dielen; Decke, Täfelung und Fußleiste auf den Höhen von `anschluss`, an beiden Rändern `rand` Pixel neutrale Wand.
     Möbel leer; **keine** Plätze im Bild (keine Rahmen, Haken, hellen Stellen). Ab Stufe 2 vergoldete Pilaster und ein
     Fries, ab Stufe 3 Kassetten an der Decke – je Stufe epischer (zur Abnahme). Die Fachböden des Pokalschranks liegen
     so, dass ein Pokal 8 px über der Zellunterkante steht (App: stueckFuss); das oberste Fach ist doppelt so hoch."""
     from layout import TROPHAEENZIMMER as TZ, tz_abschnitt, tz_rahmen, tz_raster, tz_zeilen  # noqa: PLC0415
-    _, B, moebel = tz_abschnitt(abschnitt)
+    # ein Abschnitt, den es im Grundzimmer nicht gibt (Anbau-Probe): leere Wand der Breite `breite` rechts vom Grundzimmer
+    gx, B, moebel = tz_abschnitt(abschnitt) if not breite else (sum(a[1] for a in TZ["abschnitte"]), breite, {})
     H = TZ["hoehe"]
     an = TZ["anschluss"]
     d, t, b, rand = an["decke"], an["taefelung"], an["fussleiste"], an["rand"]
-    f: list = [(_TZ_TAPETE[stufe], _rechteck(0, 0, B, t)), (NUSS, _rechteck(0, t, B, b)), (DIELE, _rechteck(0, b, B, H))]
-    for x in range(rand, B - rand, 220):                                       # Felder der Täfelung
-        f.append((NUSS_DUNKEL, _rechteck(x + 20, t + 40, x + 200, t + 44)))
-        f.append((NUSS_DUNKEL, _rechteck(x + 20, b - 40, x + 200, b - 36)))
-    f += [(GOLD, _rechteck(0, t - 4, B, t + 8)), (NUSS_DUNKEL, _rechteck(0, 0, B, d)), (GOLD, _rechteck(0, d, B, d + 10)),
-          (NUSS_DUNKEL, _rechteck(0, b - 6, B, b + 6))]
-    for y in range(b + 30, H, 36):                                             # Dielenfugen
-        f.append((NUSS, _rechteck(0, y, B, y + 3)))
-    if stufe >= 2:                                                             # Fries unter der Decke, Pilaster
-        f.append((GOLD, _rechteck(0, d + 30, B, d + 36)))
+    wand = _tz_wand(stufe, gx, B)
+    f: list = []
+    if stufe >= 2:                                                             # Pilaster innerhalb der Ränder
         for px in (rand + 10, B - rand - 30):
             f.append((GOLD, _rechteck(px, d + 36, px + 20, t - 4)))
-    if stufe >= 3:                                                             # Kassettendecke
-        for x in range(rand, B - rand, 120):
-            f.append((GOLD, _rechteck(x + 10, 8, x + 100, 14)))
     if "tuer" in moebel:
         x0, y0, x1, y1 = moebel["tuer"]
         f += [(NUSS_DUNKEL, _rechteck(x0 - 22, y0 - 26, x1 + 22, y1)), (MOEBEL, _rechteck(x0, y0, x1, y1)),
@@ -682,14 +720,14 @@ def _trophaeenzimmer(abschnitt: str, stufe: int) -> tuple[tuple[int, int], list,
               (MOEBEL, [(x0 - 4, y0 + 50), *[(x0 - 4 + (x1 - x0 + 8) * a / 16, y0 + 50 - 48 * math.sin(a / 16 * math.pi)) for a in range(17)]]),
               (GOLD, _rechteck(x0 + 20, y0 + 10, x0 + 34, y1)), (GOLD, _rechteck(x1 - 34, y0 + 10, x1 - 20, y1)),
               (GOLD, _rechteck((x0 + x1) / 2 - 14, y0 + 60, (x0 + x1) / 2 + 14, y0 + 92))]
-    # Licht: je Abschnitt ein Wandleuchter bzw. Kronleuchter innerhalb der Ränder, nie an der Grenze
-    lx = B / 2 if "erinnerungswand" not in moebel else moebel["erinnerungswand"][0]
-    ly = 80 if "erinnerungswand" in moebel else 120
-    f += [(GOLD, _rechteck(lx - 4, d, lx + 4, ly)), (GOLD, [(lx - 70, ly), (lx + 70, ly), (lx + 45, ly + 26), (lx - 45, ly + 26)])]
-    for kx in (lx - 56, lx - 28, lx, lx + 28, lx + 56):
-        f.append((LICHT, _rechteck(kx - 3, ly - 30, kx + 3, ly)))
+    # Licht: Kronleuchter innerhalb der Ränder, nie an der Grenze und nie dort, wo die App etwas an die Wand hängt
+    for lx in TZ_LEUCHTER[abschnitt][stufe]:
+        ly = 110
+        f += [(GOLD, _rechteck(lx - 4, d, lx + 4, ly)), (GOLD, [(lx - 70, ly), (lx + 70, ly), (lx + 45, ly + 26), (lx - 45, ly + 26)])]
+        for kx in (lx - 56, lx - 28, lx, lx + 28, lx + 56):
+            f.append((LICHT, _rechteck(kx - 3, ly - 30, kx + 3, ly)))
     _ = tz_rahmen                                                              # Rahmenplätze bleiben unsichtbar
-    return _erzeugungsgroesse(B), f, (B, H)
+    return _erzeugungsgroesse(B), f if nur_moebel else wand + f, (B, H)
 
 
 def _tz_bilder() -> list[tuple[str, int]]:
@@ -699,6 +737,27 @@ def _tz_bilder() -> list[tuple[str, int]]:
 
 for _a, _s in _tz_bilder():
     SKIZZEN[f"trophaeenzimmer-{_a}-{_s}"] = _trophaeenzimmer(_a, _s)
+
+
+def _tz_panorama(stufe: int) -> tuple[tuple[int, int], list, tuple[int, int]]:
+    """Alle Abschnitte des Grundzimmers einer Stufe nebeneinander (Vorlage für ein durchgehendes Panorama, das an den
+    Abschnittsgrenzen geschnitten wird: abschnitte.py). Die Flächen der Abschnitte werden um ihren linken Rand
+    verschoben; Breite = Summe der Abschnitte."""
+    from layout import tz_abschnitt, tz_abschnitte  # noqa: PLC0415
+    f: list = []
+    for a in tz_abschnitte():
+        x0 = tz_abschnitt(a)[0]
+        f += [(farbe, [(x + x0, y) for x, y in punkte]) for farbe, punkte in _trophaeenzimmer(a, stufe)[1]]
+    B = sum(tz_abschnitt(a)[1] for a in tz_abschnitte())
+    return _erzeugungsgroesse(B), f, (B, 900)
+
+
+for _s in (1, 2, 3):
+    SKIZZEN[f"trophaeenzimmer-panorama-{_s}"] = _tz_panorama(_s)
+    # Anbau-Probe (abschnitte.py): leere Wand rechts neben den Erinnerungen, prüft den Anschluss eines künftigen Abschnitts
+    SKIZZEN[f"trophaeenzimmer-anbau-probe-{_s}"] = _trophaeenzimmer("anbau-probe", _s, breite=600)
+    # Wandvorlage (abschnitte.py): 1800 px Wand ohne Möbel, daraus wird eine Kachel mit Periode 1600
+    SKIZZEN[f"trophaeenzimmer-wand-{_s}"] = (_erzeugungsgroesse(1800), _tz_wand(_s, 0, 1800), (1800, 900))
 
 PERGAMENT, MEER, WALD, BERG, SCHNEE, SEE, HUEGEL, DACH_ROT, FELD, FLUSS = (232, 214, 170), (164, 188, 176), \
     (112, 140, 82), (150, 128, 98), (236, 232, 222), (150, 182, 184), (196, 172, 118), (160, 84, 58), (212, 200, 140), \
@@ -768,6 +827,13 @@ if _STADT:
     SKIZZEN["stadt-haendler"] = _STADT
 
 
+# Skizzen, die zusätzlich halb mit Papierweiß gemischt als `skizze-<name>-licht` entstehen: Das Modell übernimmt die
+# Farbe der Vorlage; mit der satten Skizze malte es das Trophäenzimmer glatt und digital statt als Federzeichnung mit
+# Aquarell (wie `umzeichnen.py --licht`).
+AUFGEHELLT = ("trophaeenzimmer-panorama-",)
+PAPIERWEISS = (250, 244, 228)
+
+
 def main() -> None:
     """Aufruf: skizzen.py [--nur=praefix,…] – ohne --nur alle Skizzen (ältere liegen außerdem als WebP in roh/)."""
     nur = next((a.split("=", 1)[1].split(",") for a in sys.argv if a.startswith("--nur=")), [])
@@ -789,6 +855,9 @@ def main() -> None:
         ziel = PAPIER / f"skizze-{name}.png"
         bild.save(ziel)
         print(ziel, bild.size)
+        if name.startswith(AUFGEHELLT):
+            hell = Image.blend(bild, Image.new("RGB", bild.size, PAPIERWEISS), 0.5)
+            hell.save(PAPIER / f"skizze-{name}-licht.png")
 
 
 if __name__ == "__main__":

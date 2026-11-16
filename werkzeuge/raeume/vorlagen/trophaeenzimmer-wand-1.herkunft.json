@@ -1,0 +1,54 @@
+{
+  "raum": "trophaeenzimmer",
+  "stufe": 1,
+  "seed": 3,
+  "skizze": "skizze-trophaeenzimmer-wand-1",
+  "stil": "papier-federaquarell",
+  "prompt": "Turn this rough blockout sketch into a detailed drawing with exactly the same layout and proportions: a long, straight stretch of the bare back wall of a solemn, festive trophy hall in an old manor house. The panelling is divided into regular, identical rectangular panels exactly where the sketch shows them. The whole wall is evenly lit by warm candle light from the room, equally bright from the left edge to the right edge of the picture. There is no furniture, no lamp, no chandelier, no door, no window, no pictures, no frames, no hooks, no objects, no people, no lettering: only wallpaper, mouldings, panelling, skirting and floor. The upper wall is covered with wine-red damask wallpaper: a clearly drawn, regular damask pattern of darker red leaves and flowers in fine ink lines on a lighter red ground; the lower wall with walnut panelling under a gilded rail; at the top a dark ceiling beam with a gilded moulding; a floor of honey-coloured wooden boards. A hand-coloured pen drawing like a naturalist's study, filling the whole image from edge to edge: firm, lively line work in warm brown ink with fine parallel hatching in the shadows, washed over with transparent watercolour in natural colours so that the ink lines show through everywhere, on cream paper that is left open for the lights. Everything is washed in clear, light watercolour colours – the wallpaper in transparent washes of wine red, wood in warm honey and walnut browns, brass and gilding in warm ochre-gold – bright and airy with the paper showing through, no dark areas, no opaque paint, no smooth digital shading, no painted light effects, no white borders or white outlines around anything.",
+  "arbeitsgroesse": [
+    1856,
+    928
+  ],
+  "dauer": 10.2,
+  "werkzeug": "werkzeuge/raeume/abschnitte.py",
+  "messung": {
+    "streuung": 5.5,
+    "ok": true,
+    "linien": {
+      "Goldkranz": {
+        "soll": 46,
+        "ist": 47
+      },
+      "Leiste": {
+        "soll": 516,
+        "ist": 513
+      },
+      "Dielen": {
+        "soll": 796,
+        "ist": 798
+      }
+    },
+    "saettigung": 0.612,
+    "helligkeit": 159.7,
+    "streuung_roh": 5.7,
+    "ausgleich": {
+      "massstab_y": 0.9959,
+      "neigung_px_je_1000": -0.7,
+      "versatz": 0.38,
+      "messpunkte": 24
+    }
+  },
+  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+  "stem": "s3",
+  "kachel": {
+    "periode": 1600,
+    "ueberlappung": 200,
+    "spalten": [
+      20,
+      121
+    ],
+    "abweichung": 45.5,
+    "periode_gemalt": 1588
+  },
+  "geliefert": "2026-11-16 11:44"
+}

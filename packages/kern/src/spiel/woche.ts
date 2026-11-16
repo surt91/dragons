@@ -3,6 +3,7 @@
  * auswerten, füttern, wachsen, trainieren, Bindung und Stimmung, Eigenheiten beim Halbstarken, Kinderstube,
  * Entdeckungen, Kosten, Brut (Schlupf), Halter (abgelaufene Eier, Schlupfbriefe), Abschied am Lebensende (auch bei
  * Haltern), Lehraufträge der Coaches, Jahreswechsel (Verbands- und Zuchtbuchgebühr), Briefe der Halter, Markt, Bindungsmomente, Einladung,
+ * Briefe der Rivalen,
  * Archiv (alte Ranglisten gekürzt, alte Einladungen entfernt).
  *
  * `beendeWoche` ist der Rechenschritt einer Woche. Die App nutzt `weiter` bzw. `naechsteWoche` (`zeit.ts`): Sie
@@ -34,6 +35,7 @@ import { ehreGestuete } from './jahreswertung.ts';
 import { archiviereWettbewerb, besterCoach, werteStartAus } from './wettbewerb.ts';
 import { zuchtnotizbuch } from './wissen.ts';
 import { brutWoche } from './zucht.ts';
+import { rivalenPost } from './rivalen-post.ts';
 import { abschiedBeiHaltern, halterWoche } from './halter.ts';
 import { kinderstubeImWochenwechsel } from './kinderstube.ts';
 import { lehrauftraegeImWochenwechsel } from './trainingsplatz.ts';
@@ -364,6 +366,8 @@ export function beendeWoche(stand: Spielstand): { stand: Spielstand; bericht: Wo
   const finanzen: Finanzen = { futter, unterhalt, personal, notunterbringung, verbandsgebuehr, ausgaben, kontostand: s.gestuet.geld };
   const fest = festtagInWoche(s.woche);
   if (fest) s = schreibeBrief(s, einladung(fest, s.gestuet.ruf));
+  // Briefe der Rivalen nach dem Festtag der beendeten Woche bzw. zum Jahreswechsel (eigener Zufallsstrom, ADR 0027).
+  s = rivalenPost(s, stand.woche);
 
   // 9. Zuwendung: neue Jahreszeit – neue besondere Tage; vergangene Schauvorbereitungen entfallen.
   if (neu.jahreszeit !== datum.jahreszeit) s = { ...s, zuwendung: { ...s.zuwendung, tage: { saison: saisonSchluessel(s.woche), genutzt: [] } } };

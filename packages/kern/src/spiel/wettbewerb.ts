@@ -38,6 +38,7 @@ import {
   type KorridorEinfluss, type Minispielaufgabe, coachP, ergebnisImKorridor, erwartungP, gegnerfeld, imKorridor, korridorEinfluesse,
   direktesErgebnis, runde, startbedingungen,
 } from './wettbewerb-wertung.ts';
+import { type AushaengeschildImFeld, aushaengeschildFuer, aushaengeschilderImFeld, mitAushaengeschildern } from './rivalen.ts';
 import { stellwerte } from './stellwerte.ts';
 import { direktKennzeichen, ergebnisText, gespeichertesErgebnisText, inHeutigerEinheit, ordnung, ordnungFuer, platzUnter } from './wettbewerb-einheit.ts';
 import { alsLeistung, ergebnisBeiP } from './wettbewerb-leistung.ts';
@@ -65,9 +66,12 @@ export function personalFuer(stand: Spielstand, disziplin: Disziplin): PersonalF
 
 /** Gegner, wie man sie vor dem Start sieht: Name, Gestüt, Art und die letzte bekannte Begegnung. */
 export interface GegnerAnzeige {
+  /** Name des Starters; ist er das Aushängeschild eines Rivalen, dessen Name. */
   readonly name: string;
   readonly gestuet: string;
   readonly art: ArtId;
+  /** Aushängeschild eines Rivalen mit Züchter (ADR 0027), sonst `null`. */
+  readonly aushaengeschild: AushaengeschildImFeld | null;
   /** Letzte Begegnung mit diesem Gestüt in Liga und Disziplin (oder `null`). */
   readonly bekannt: Begegnung | null;
   /** z. B. „Frühling, Jahr 1: Rotwind auf Platz 2 von 9 mit 71,4, wir auf Platz 3“; `null` ohne Begegnung. */
@@ -83,16 +87,26 @@ export function letzteBegegnung(stand: Spielstand, gestuet: string, liga: Liga, 
   return stand.wettbewerb.begegnungen[begegnungsSchluessel(gestuet, liga, disziplin)] ?? null;
 }
 
-/** Kurztext einer Begegnung für das Anschlagbrett. */
-export function begegnungsText(b: Begegnung): string {
+/**
+ * Kurztext einer Begegnung für das Anschlagbrett. Mit `seed` steht ein Aushängeschild mit seinem Namen da (gespeichert
+ * ist der gezogene Name des Starters).
+ */
+export function begegnungsText(b: Begegnung, seed?: number): string {
   const k = kalender(b.woche);
-  return `${JAHRESZEIT_NAMEN[k.jahreszeit]}, Jahr ${k.jahr}: ${b.drache} auf Platz ${b.platz} von ${b.teilnehmer} mit ${gespeichertesErgebnisText(b, b.ergebnis)}, wir auf Platz ${b.unserPlatz}`;
+  const name = seed === undefined ? b.drache
+    : aushaengeschildFuer(seed, b.veranstaltungId, { gestuet: b.gestuet, art: b.art, eigen: false })?.imJahr.schild.name ?? b.drache;
+  return `${JAHRESZEIT_NAMEN[k.jahreszeit]}, Jahr ${k.jahr}: ${name} auf Platz ${b.platz} von ${b.teilnehmer} mit ${gespeichertesErgebnisText(b, b.ergebnis)}, wir auf Platz ${b.unserPlatz}`;
 }
 
 export function gegnerAnzeigen(stand: Spielstand, v: Veranstaltung, gegner: readonly Gegner[]): GegnerAnzeige[] {
+  const schilder = aushaengeschilderImFeld(stand.zufall.seed, v);
   return gegner.map((g) => {
     const bekannt = letzteBegegnung(stand, g.gestuet, v.liga, v.disziplin);
-    return { name: g.name, gestuet: g.gestuet, art: g.art, bekannt, bekanntText: bekannt ? begegnungsText(bekannt) : null };
+    const schild = schilder.find((a) => a.gestuet === g.gestuet && a.art === g.art) ?? null;
+    return {
+      name: schild ? schild.imJahr.schild.name : g.name, gestuet: g.gestuet, art: g.art, aushaengeschild: schild, bekannt,
+      bekanntText: bekannt ? begegnungsText(bekannt, stand.zufall.seed) : null,
+    };
   });
 }
 
@@ -182,7 +196,10 @@ export interface Startvorbereitung {
   readonly korridor: Korridor | null;
   /** Was das Minispiel braucht: Strecke und Fahrwerte, Aufgabe des Schießens, jeweils mit dem Bezug des Drachen. */
   readonly aufgabe: Minispielaufgabe;
-  /** Die anderen Starter mit ihrem Ergebnis: Sie sind schon angetreten, der eigene Start ist der letzte. */
+  /**
+   * Die anderen Starter mit ihrem Ergebnis: Sie sind schon angetreten, der eigene Start ist der letzte. Zum Anzeigen:
+   * Aushängeschilder tragen ihren Namen (`mitAushaengeschildern`).
+   */
   readonly feld: readonly Platzierung[];
   /**
    * Rauschen der Schau für diesen Start (`schauErgebnis`): Es ist das, das `werteStartAus` mit dem jetzigen Spielstand
@@ -345,7 +362,8 @@ export function startvorbereitung(stand: Spielstand, startId: string): Startvorb
   const { v, d } = b;
   return {
     start, veranstaltung: v, drache: vorbereitungsDrache(d, start.woche, v.disziplin, phaenotypVon(d)), werte: b.basis.werte,
-    basiswert: start.basiswert, korridor: start.korridor ?? b.korridor, aufgabe: b.aufgabe, feld: feldVor(stand, v), einfluesse: b.einfluesse,
+    basiswert: start.basiswert, korridor: start.korridor ?? b.korridor, aufgabe: b.aufgabe,
+    feld: mitAushaengeschildern(stand.zufall.seed, v, feldVor(stand, v)), einfluesse: b.einfluesse,
     rauschen: zufallsstrom(stand).zufall.gauss(),
     gegner: gegnerAnzeigen(stand, v, gegnerfeld(stand.zufall.seed, v, stellwerte(stand))), fuehrung: start.fuehrung, personal: personalFuer(stand, v.disziplin),
     assistenzmodus: start.fuehrung === 'selbst' && stand.einstellungen.assistenzmodus, gemessen: startzahlenSichtbar(stand),

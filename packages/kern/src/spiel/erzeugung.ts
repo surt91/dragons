@@ -1,12 +1,15 @@
 /** Erzeugung von Drachen: Gründer und Händlertiere (Wildtiere) sowie frisch geschlüpfte Tiere. */
 import type { ArtId } from '../daten/referenz-aussehen.ts';
-import { erzeugeGruender } from '../genetik/gruender.ts';
+import { artFrequenzen, erzeugeGruender } from '../genetik/gruender.ts';
+import { GEN_KATALOG } from '../genetik/katalog.ts';
 import { setzeGenotyp } from '../genetik/genom.ts';
 import { ausdruecken } from '../genetik/phaenotyp.ts';
 import type { AllelId, Geschlecht, Individuum, LocusId } from '../genetik/typen.ts';
 import { reineArt } from '../kreuzbarkeit.ts';
 import type { Zufall } from '../zufall.ts';
 import { AUFZUCHT, LEBENSPHASEN } from './daten/aufzucht.ts';
+import { IDEALSTANDARD } from './daten/standard.ts';
+import type { SpielArt } from './daten/arten.ts';
 import { BINDUNG, EIGENHEITEN_ZUWEISUNG, ZUWENDUNG } from './daten/drachenleben.ts';
 import { waehleEigenheiten, waehleVorlieben } from './drachenleben.ts';
 import { gleicheEntwicklung, jeDisziplin, reifeZiel } from './grundlagen.ts';
@@ -38,6 +41,34 @@ export interface WildtierOptionen {
   /** Erfahrung in jeder Disziplin (0–100). */
   readonly erfahrung?: number;
   readonly lebensbuch?: readonly LebensbuchEintrag[];
+}
+
+/** Häufigstes Allel einer Art an einem Locus. */
+function wildtyp(art: ArtId, locus: LocusId): AllelId {
+  const f = artFrequenzen(art, GEN_KATALOG.nachId[locus]!);
+  return Object.entries(f).sort((a, b) => b[1] - a[1])[0]![0];
+}
+
+/**
+ * Einige Ideal-Allele des Standards einer Art (Deckrüden, Aushängeschilder der Rivalen): `anzahl` zufällig gewählte
+ * Loci des Ideals (höchstens alle), jeweils mit `reinerbigChance` reinerbig, sonst mischerbig mit dem häufigsten Allel
+ * der Art. Für `WildtierOptionen.genotypen`.
+ */
+export function idealAllele(
+  art: SpielArt, z: Zufall, anzahl: number, reinerbigChance: number,
+): { readonly genotypen: Record<LocusId, AllelId[]>; readonly reinerbig: readonly (readonly [LocusId, AllelId])[] } {
+  const ideal = Object.entries(IDEALSTANDARD[art].ideal);
+  const genotypen: Record<LocusId, AllelId[]> = {};
+  const reinerbig: [LocusId, AllelId][] = [];
+  const n = Math.min(ideal.length, anzahl);
+  const offen = [...ideal];
+  for (let i = 0; i < n; i++) {
+    const [locus, allel] = offen.splice(z.ganzzahl(0, offen.length - 1), 1)[0]!;
+    const rein = z.chance(reinerbigChance);
+    genotypen[locus] = rein ? [allel, allel] : [allel, wildtyp(art, locus)];
+    if (rein) reinerbig.push([locus, allel]);
+  }
+  return { genotypen, reinerbig };
 }
 
 /**

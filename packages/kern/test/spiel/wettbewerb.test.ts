@@ -364,7 +364,7 @@ describe('Starts und Nennungen je Festtag', () => {
     const vb = r.vorbereitung;
     expect(vb.gegner).toHaveLength(7);
     // Vor dem Start sieht man von den Gegnern nur Name, Gestüt und Art (und frühere Begegnungen).
-    expect(Object.keys(vb.gegner[0]!).sort()).toEqual(['art', 'bekannt', 'bekanntText', 'gestuet', 'name']);
+    expect(Object.keys(vb.gegner[0]!).sort()).toEqual(['art', 'aushaengeschild', 'bekannt', 'bekanntText', 'gestuet', 'name']);
     expect(vb.werte).toHaveProperty('geschwindigkeit');
     // Rennen werten direkt (ADR 0021): kein Korridor, dafür Strecke, Fahrwerte und Bezugszeiten fürs Minispiel.
     expect(vb.korridor).toBeNull();
@@ -833,7 +833,11 @@ describe('Startaussicht vor der Nennung (ADR 0001, 0014)', () => {
     expect(a.zahlen).toBeNull();
     expect(a.gegner).toHaveLength(7);
     expect(a.gegner.map((g) => [g.gestuet, g.art])).toEqual(gegnerfeld(t.zufall.seed, v, OHNE_GRAD).map((g) => [g.gestuet, g.art]));
-    for (const g of a.gegner) expect(g).toEqual({ name: expect.any(String), gestuet: expect.any(String), art: expect.any(String), bekannt: null, bekanntText: null });
+    for (const g of a.gegner) {
+      // ein Aushängeschild (ADR 0027) trägt nur Name und Aussehen, keine Zahlen des Starts
+      expect(g).toEqual({ name: expect.any(String), gestuet: expect.any(String), art: expect.any(String), aushaengeschild: g.aushaengeschild, bekannt: null, bekanntText: null });
+      if (g.aushaengeschild) expect(g.name).toBe(g.aushaengeschild.imJahr.schild.name);
+    }
     expect(a.text).not.toMatch(/\d/);
     expect(a.teilnehmer).toBe(8);
     expect(a.selbstMoeglich).toBe(true);

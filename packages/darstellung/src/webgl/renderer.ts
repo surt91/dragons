@@ -57,6 +57,8 @@ export interface RenderOptionen {
   tuerHoehe?: number;
   /** Kiefer geöffnet (rad), siehe `PlanOptionen.kieferWinkel`. */
   kieferWinkel?: number;
+  /** Nur 'boxtuer': Bild der Kaubewegung, siehe `PlanOptionen.kauStufe`. */
+  kauStufe?: number;
 }
 
 export type { TeileQuellen } from './bedarf.ts';
@@ -90,7 +92,7 @@ async function bildLaden(url: string, leise: boolean): Promise<ImageBitmap> {
 
 /** Optionen des Zeichenplans aus den Bild- bzw. Renderoptionen. */
 const planOptionen = (o: RenderOptionen | BildOptionen): PlanOptionen => ({
-  pose: o.pose, phase: o.phase, gleiten: o.gleiten, variante: o.variante, tuerHoehe: o.tuerHoehe, kieferWinkel: o.kieferWinkel,
+  pose: o.pose, phase: o.phase, gleiten: o.gleiten, variante: o.variante, tuerHoehe: o.tuerHoehe, kieferWinkel: o.kieferWinkel, kauStufe: o.kauStufe,
 });
 
 const rampeArray = (r: Rampe): Float32Array => new Float32Array([...r[0], ...r[1], ...r[2]]);

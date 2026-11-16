@@ -3,7 +3,7 @@ export {
 } from './renderer.ts';
 export { GrafikFehler, KONTEXT_FRIST_MS, type GrafikFehlerArt, type KontextZustand } from './kontext.ts';
 export { teilDateienFuer, teilDateienFuerEi } from './bedarf.ts';
-export { zeichenplan, KOPF_TEIL, type Befehl, type Zeichenplan, type PlanOptionen, type MusterQuelle } from './plan.ts';
+export { zeichenplan, KOPF_TEIL, BOXTUER_MAUL, KAU_TAKT, type Befehl, type Zeichenplan, type PlanOptionen, type MusterQuelle } from './plan.ts';
 export {
   bildRahmen, bildInhalt, bildDaten, weltZuBild, schattenGrenzen,
   type BildAusschnitt, type BildOptionen, type BildRahmen, type RaumBild,

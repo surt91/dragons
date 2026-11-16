@@ -19,7 +19,7 @@
 import type { Aussehen, EiAussehen, Pose } from '@drachen/kern';
 import {
   type BandSeite, type Bewegung, type DrachenRenderer, type Figurhaltung, type Papierfigur, type RaumBild, type Rechteck,
-  MUSTER_CACHE_GROESSE, SCHATTEN_LEICHT, auf, bewegungsGrenzen, figurBild, flammenUmrisse, gangWeite, loese, musterEintragen, papierfigurSchritte, posenFigur, skaliert, standStellung,
+  BOXTUER_MAUL, KAU_TAKT, MUSTER_CACHE_GROESSE, SCHATTEN_LEICHT, auf, bewegungsGrenzen, figurBild, flammenUmrisse, gangWeite, loese, musterEintragen, papierfigurSchritte, posenFigur, skaliert, standStellung,
   standardRenderer, stellung, teilDateienFuer, teilDateienFuerEi, zeichenplan, zeichneFigur,
 } from '@drachen/darstellung';
 import type { Alphamaske } from '../raeume/geometrie.ts';
@@ -648,9 +648,9 @@ async function alsRaumBitmap(bild: RaumBild, boxtuer?: BoxtuerVariante): Promise
  * Drache in der Boxtür-Pose der Darstellung: Hals und Kopf über der Halbtür, unten an der Türkante abgeschnitten
  * (`tuerkante`, `halsBreite`). Liefert sie keine Türkante, gilt der Porträt-Ausschnitt als Platzhalter.
  */
-function boxtuerBild(r: DrachenRenderer, aussehen: Aussehen, o: RaumBildOptionen): RaumBild {
+function boxtuerBild(r: DrachenRenderer, aussehen: Aussehen, o: RaumBildOptionen, kauStufe = 0): RaumBild {
   const echt = r.bild(aussehen, {
-    pose: 'boxtuer', variante: o.boxtuer, massstab: o.massstab, dichte: o.dichte, rand: 2,
+    pose: 'boxtuer', variante: o.boxtuer, massstab: o.massstab, dichte: o.dichte, rand: 2, kauStufe,
     ...(o.tuerHoehe !== undefined ? { tuerHoehe: o.tuerHoehe } : {}),
   });
   if (echt.tuerkante) return echt;
@@ -708,10 +708,14 @@ export interface RaumBewegung {
   zeichne(ctx: CanvasRenderingContext2D, t: number): void;
 }
 
-const raumBewegungen = new Cache<RaumBewegung>(64);
+const raumBewegungen = new Cache<RaumBewegung | null>(64);
 
-/** Bewegung für einen Drachen im Raum; null für Porträt und Boxtür (dort bleibt das Standbild). */
+/**
+ * Bewegung für einen Drachen im Raum; null für Porträt und Boxtür ohne Bewegung (dort bleibt das Standbild). An der
+ * Boxtür kaut der fressende Drache (`kauBewegung`).
+ */
 export function drachenBewegung(aussehen: Aussehen, o: RaumBildOptionen): Promise<RaumBewegung | null> {
+  if (o.boxtuer && !o.portraet) return kauBewegung(aussehen, { ...o, boxtuer: o.boxtuer });
   const pf = raumFigur(o);
   if (!pf) return Promise.resolve(null);
   const kopie = datenKopie(aussehen);
@@ -735,9 +739,44 @@ export function drachenBewegung(aussehen: Aussehen, o: RaumBildOptionen): Promis
   });
 }
 
+/**
+ * Kauen an der Boxtür: Die Darstellung rendert je Stufe der Maulöffnung ein Bild (`BOXTUER_MAUL`, Stufe 0 ist das
+ * Standbild); sie laufen hin und zurück im `KAU_TAKT`. Die Bilder sind verschieden eng zugeschnitten und werden über
+ * ihren Weltausschnitt deckungsgleich gelegt. null, wenn die Variante nicht kaut oder nur der Platzhalter da ist.
+ */
+function kauBewegung(aussehen: Aussehen, o: RaumBildOptionen & { boxtuer: BoxtuerVariante }): Promise<RaumBewegung | null> {
+  const stufen = BOXTUER_MAUL[o.boxtuer].length;
+  if (stufen < 2) return Promise.resolve(null);
+  const kopie = datenKopie(aussehen);
+  return raumBewegungen.holen(raumSchluessel('kauen', kopie, o), async () => {
+    const stand = await drachenRaumBild(kopie, o);
+    if (stand.halsBreite === null) return null;
+    const bilder: RaumBild[] = [];
+    for (let i = 0; i < stufen; i++) bilder.push(await einreihenFuerDrachen('hinten', kopie, (r) => boxtuerBild(r, kopie, o, i)));
+    const m = o.massstab, d = bilder[0]!.dichte;
+    const welt = {
+      minX: Math.min(...bilder.map((b) => b.welt.minX)), maxX: Math.max(...bilder.map((b) => b.welt.maxX)),
+      minY: Math.min(...bilder.map((b) => b.welt.minY)), maxY: Math.max(...bilder.map((b) => b.welt.maxY)),
+    };
+    const pxB = Math.ceil((welt.maxX - welt.minX) * m * d), pxH = Math.ceil((welt.maxY - welt.minY) * m * d);
+    // hin und zurück: 0, 1, …, n−1, …, 1
+    const folge = [...bilder.keys(), ...[...bilder.keys()].slice(1, -1).reverse()];
+    return {
+      breite: pxB / d, hoehe: pxH / d, dichte: d,
+      x: (welt.minX - stand.welt.minX) * m, y: (stand.welt.maxY - welt.maxY) * m,
+      zeichne(ctx, t) {
+        const b = bilder[folge[Math.floor(Math.max(0, t) / KAU_TAKT) % folge.length]!]!;
+        ctx.clearRect(0, 0, pxB, pxH);
+        ctx.drawImage(b.canvas, Math.round((b.welt.minX - welt.minX) * m * d), Math.round((welt.maxY - b.welt.maxY) * m * d));
+      },
+    };
+  });
+}
+
 /** Bereits fertige Bewegung ohne Warten (kein Wechsel zum Standbild, wenn die Szene neu aufgebaut wird). */
 export function drachenBewegungSofort(aussehen: Aussehen, o: RaumBildOptionen): RaumBewegung | undefined {
-  return raumFigur(o) ? raumBewegungen.sofort(raumSchluessel('bewegung', aussehen, o)) : undefined;
+  const schluessel = o.boxtuer && !o.portraet ? 'kauen' : raumFigur(o) ? 'bewegung' : null;
+  return schluessel ? (raumBewegungen.sofort(raumSchluessel(schluessel, aussehen, o)) ?? undefined) : undefined;
 }
 
 export function drachenRaumBildSofort(aussehen: Aussehen, o: RaumBildOptionen): RaumBitmap | undefined {

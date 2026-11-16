@@ -78,6 +78,8 @@ export interface PlanOptionen extends BauOptionen {
    * gezeichnet. Ohne Angabe ist er ein Stück (geschlossen).
    */
   kieferWinkel?: number;
+  /** Nur 'boxtuer': Bild der Kaubewegung (Index in `BOXTUER_MAUL[variante]`, Standard 0 = das Standbild). */
+  kauStufe?: number;
 }
 
 const klemme = (x: number, lo: number, hi: number): number => Math.max(lo, Math.min(hi, Number.isFinite(x) ? x : lo));
@@ -199,13 +201,22 @@ export function zeichenplan(a: Aussehen, optionen: PlanOptionen | Geometrie = {}
   return plan;
 }
 
-/** Öffnung des Mauls an der Boxtür je Variante (Anteil des größten Winkels): Beim Fressen steht es offen. */
-const BOXTUER_KIEFER: Readonly<Record<BoxtuerVariante, number>> = { wach: 0, doesen: 0, fressen: 0.5 };
+/**
+ * Öffnung des Mauls an der Boxtür je Variante (Anteil des größten Winkels), je Bild der Kaubewegung (`kauStufe`): Beim
+ * Fressen kaut der Drache (das erste Bild ist das Standbild, die App spielt die Stufen hin und zurück ab); wach und
+ * dösend bleibt das Maul zu.
+ */
+export const BOXTUER_MAUL = {
+  wach: [0], doesen: [0], fressen: [0.5, 0.36, 0.2, 0.06],
+} as const satisfies Record<BoxtuerVariante, readonly number[]>;
+/** Dauer eines Bildes der Kaubewegung an der Boxtür (Sekunden). */
+export const KAU_TAKT = 0.11;
 
 /** Kieferwinkel der Boxtür-Pose (undefined: Kopf ganz, Maul zu). */
 function boxtuerKiefer(a: Aussehen, o: PlanOptionen): number | undefined {
   if (o.pose !== 'boxtuer') return undefined;
-  const anteil = BOXTUER_KIEFER[o.variante ?? 'wach'];
+  const stufen: readonly number[] = BOXTUER_MAUL[o.variante ?? 'wach'];
+  const anteil = stufen[Math.max(0, Math.min(stufen.length - 1, Math.round(o.kauStufe ?? 0)))] ?? 0;
   return anteil > 0 ? anteil * kieferMax(KOPF_TEIL[a.kopfTyp]) : undefined;
 }
 

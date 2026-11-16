@@ -215,8 +215,8 @@
   {#if e.naechster}
     <p class="naechster" data-naechster={e.naechster.ziel}>
       Ich vermute, die Spur führt weiter: {AUSFLUGSZIELE[e.naechster.ziel].name}{e.naechster.titel ? `, ${e.naechster.titel}` : ''}.
-      {#if e.naechster.fehlt.length > 0}<span class="fehlt" data-fehlt>Dafür fehlt mir noch: {e.naechster.fehlt.join(', ')}.</span>{/if}
     </p>
+    {#if e.naechster.fehlt.length > 0}<p class="fehlt" data-fehlt>Dafür fehlt mir noch: {e.naechster.fehlt.join(', ')}.</p>{/if}
   {/if}
 {/snippet}
 

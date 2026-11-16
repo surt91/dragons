@@ -38,7 +38,7 @@ import {
   type KorridorEinfluss, type Minispielaufgabe, coachP, ergebnisImKorridor, erwartungP, gegnerfeld, imKorridor, korridorEinfluesse,
   direktesErgebnis, runde, startbedingungen,
 } from './wettbewerb-wertung.ts';
-import { type AushaengeschildImFeld, aushaengeschildFuer, aushaengeschilderImFeld, mitAushaengeschildern } from './rivalen.ts';
+import { type AushaengeschildImFeld, aushaengeschildFuer, aushaengeschilderImFeld, istAushaengeschild, mitAushaengeschildern } from './rivalen.ts';
 import { stellwerte } from './stellwerte.ts';
 import { direktKennzeichen, ergebnisText, gespeichertesErgebnisText, inHeutigerEinheit, ordnung, ordnungFuer, platzUnter } from './wettbewerb-einheit.ts';
 import { alsLeistung, ergebnisBeiP } from './wettbewerb-leistung.ts';
@@ -88,13 +88,12 @@ export function letzteBegegnung(stand: Spielstand, gestuet: string, liga: Liga, 
 }
 
 /**
- * Kurztext einer Begegnung für das Anschlagbrett. Mit `seed` steht ein Aushängeschild mit seinem Namen da (gespeichert
- * ist der gezogene Name des Starters).
+ * Kurztext einer Begegnung für das Anschlagbrett. Ein Aushängeschild steht mit seinem Namen da (gespeichert ist der
+ * gezogene Name des Starters); dafür braucht es den Weltsamen.
  */
-export function begegnungsText(b: Begegnung, seed?: number): string {
+export function begegnungsText(b: Begegnung, seed: number): string {
   const k = kalender(b.woche);
-  const name = seed === undefined ? b.drache
-    : aushaengeschildFuer(seed, b.veranstaltungId, { gestuet: b.gestuet, art: b.art, eigen: false })?.imJahr.schild.name ?? b.drache;
+  const name = aushaengeschildFuer(seed, b.veranstaltungId, { gestuet: b.gestuet, art: b.art, eigen: false })?.imJahr.schild.name ?? b.drache;
   return `${JAHRESZEIT_NAMEN[k.jahreszeit]}, Jahr ${k.jahr}: ${name} auf Platz ${b.platz} von ${b.teilnehmer} mit ${gespeichertesErgebnisText(b, b.ergebnis)}, wir auf Platz ${b.unserPlatz}`;
 }
 
@@ -102,7 +101,7 @@ export function gegnerAnzeigen(stand: Spielstand, v: Veranstaltung, gegner: read
   const schilder = aushaengeschilderImFeld(stand.zufall.seed, v);
   return gegner.map((g) => {
     const bekannt = letzteBegegnung(stand, g.gestuet, v.liga, v.disziplin);
-    const schild = schilder.find((a) => a.gestuet === g.gestuet && a.art === g.art) ?? null;
+    const schild = schilder.find((a) => istAushaengeschild(a, g)) ?? null;
     return {
       name: schild ? schild.imJahr.schild.name : g.name, gestuet: g.gestuet, art: g.art, aushaengeschild: schild, bekannt,
       bekanntText: bekannt ? begegnungsText(bekannt, stand.zufall.seed) : null,

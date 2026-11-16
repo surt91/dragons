@@ -16,7 +16,7 @@
   import DrachenKopf from '../lib/komponenten/DrachenKopf.svelte';
   import { spiel } from '../lib/spiel.svelte.ts';
   import { oberflaeche } from '../lib/oberflaeche.svelte.ts';
-  import { geschlechtText } from '../lib/texte.ts';
+  import { bilanzText, geschlechtText } from '../lib/texte.ts';
   import { zuechterBild } from './hilfen.ts';
 
   interface Props {
@@ -70,7 +70,7 @@
         {#if k.bilanz.begegnungen === 0}
           <p class="leise">Ihr seid euch noch nicht begegnet.</p>
         {:else}
-          <p class="ziffern"><strong>{k.bilanz.begegnungen}</strong> Begegnungen · <strong>{k.bilanz.siege}</strong> Mal du vorn · <strong>{k.bilanz.niederlagen}</strong> Mal er vorn</p>
+          <p class="ziffern">{bilanzText(k.bilanz)}</p>
           <ul class="liste-schlicht klein rivale-begegnungen">
             {#each k.bilanz.liste.slice(0, 5) as b (b.veranstaltungId)}
               <li class="ausgang-{b.ausgang}">

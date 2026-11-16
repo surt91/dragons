@@ -3,6 +3,7 @@
  * geschrieben ist.
  */
 import type { BriefArt, BriefTon } from '../typen.ts';
+import { RIVALEN_POST } from './rivalen.ts';
 
 /** Höchstzahl gespeicherter Briefe; ältere gelesene fallen zuerst heraus. */
 export const POST_MAX = 200;
@@ -41,3 +42,21 @@ export const BRIEF_TON: Readonly<Record<BriefArt, { readonly ton: BriefTon; read
 
 /** Grußformel unter amtlichen Briefen des Verbands. */
 export const AMTLICHER_GRUSS = 'Mit vorzüglicher Hochachtung';
+
+/**
+ * Stapel im Poststapel: Jeder hat eine eigene Grenze und eigene Kennungen (`B<Woche>-<Zeichen><n>`). Briefe der
+ * Rivalen (ADR 0027) liegen in einem eigenen Stapel; so verdrängen sie keine andere Post und verschieben keine Kennung,
+ * und ein Spiel verläuft mit ihnen wie ohne sie.
+ */
+export type Poststapel = 'post' | 'rivalen';
+
+export const POSTSTAPEL = {
+  post: { hoechstens: POST_MAX, kennung: '' },
+  rivalen: { hoechstens: RIVALEN_POST.aufbewahren, kennung: 'R' },
+} as const satisfies Readonly<Record<Poststapel, { readonly hoechstens: number; readonly kennung: string }>>;
+
+/** In welchem Stapel eine Briefart liegt. Vollständig über alle Briefarten. */
+export const BRIEF_STAPEL = {
+  urkunde: 'post', ehrung: 'post', verband: 'post', einladung: 'post', schlupfbrief: 'post', halterbrief: 'post', abschied: 'post',
+  zeitraum: 'post', wochenbrief: 'post', mitteilung: 'post', bindungsmoment: 'post', rivale: 'rivalen',
+} as const satisfies Readonly<Record<BriefArt, Poststapel>>;

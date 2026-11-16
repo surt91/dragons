@@ -213,12 +213,12 @@ export {
   type StueckArt, type ErinnerungsArt, type WandstueckBedingung, type WandstueckId,
 } from './daten/trophaeenzimmer.ts';
 export {
-  ZUECHTER, LAUFBAHN, AUSHAENGESCHILD, RIVALEN_POST, RIVALEN_BRIEFE, type ZuechterDef, type Charakterzug, type Laufbahnphase,
+  ZUECHTER, LAUFBAHN, AUSHAENGESCHILD, RIVALEN_POST, RIVALEN_BRIEFE, RIVALEN_ANLASS, type ZuechterDef, type Charakterzug, type Laufbahnphase,
   type LaufbahnDef, type RivalenAnlass, type BriefVorlage,
 } from './daten/rivalen.ts';
 export {
   RIVALEN_MIT_GESICHT, istRivaleId, rivaleMitGesicht, aushaengeschildImBrief, rivalenGestuet, zuechter, zuechterName, aushaengeschild, aushaengeschildGeneration,
-  fruehereAushaengeschilder, aushaengeschilderImFeld, aushaengeschildFuer, mitAushaengeschildern, rivalenBilanz, rivalenKarte,
+  fruehereAushaengeschilder, aushaengeschilderImFeld, aushaengeschildFuer, istAushaengeschild, mitAushaengeschildern, rivalenBilanz, rivalenKarte,
   rivalenUebersicht, type Aushaengeschild, type AushaengeschildImJahr, type AushaengeschildImFeld, type Ausgang,
   type RivalenBegegnung, type RivalenBilanz, type RivalenKarte,
 } from './rivalen.ts';

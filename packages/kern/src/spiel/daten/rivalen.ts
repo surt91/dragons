@@ -39,7 +39,9 @@ export interface ZuechterDef {
   readonly heimatliga: Liga;
   /**
    * Namen, die das Gestüt seinen Aushängeschildern gibt, der Reihe nach. Wo die Reihe beginnt, folgt aus dem
-   * Weltsamen; nach dem letzten Namen beginnt sie mit „der Zweite“ von vorn.
+   * Weltsamen; nach dem letzten Namen beginnt sie mit „der Zweite“ von vorn. Achtung: Die Aushängeschilder sind
+   * abgeleitet – ändert sich die Reihe, heißen sie auch in laufenden Spielen anders, während alte Briefe den alten
+   * Namen als Text tragen.
    */
   readonly namen: readonly string[];
 }
@@ -141,10 +143,22 @@ export const AUSHAENGESCHILD = {
   reinerbigChance: 0.65,
   /** Wie oft ein Nachfolger neu gezogen wird, wenn er eine Erbkrankheit zeigte. */
   versuche: 10,
+  /** Bindung, Trainingsstand über der Reife und Erfahrung des erzeugten Drachen (nur Erzählung; die Stärke im Feld folgt aus der Liga). */
+  bindung: 60,
+  trainiert: 0.3,
+  erfahrung: 40,
 } as const;
 
 /** Wozu ein Züchter schreibt. */
 export type RivalenAnlass = 'glueckwunsch' | 'stichelei' | 'abschied' | 'vorstellung';
+
+/** Je Anlass: Zählt der Brief zur Grenze `RIVALEN_POST.jeRivaleUndJahr`? Abschied und Vorstellung kommen ohnehin einmal je Aushängeschild. */
+export const RIVALEN_ANLASS = {
+  glueckwunsch: { zaehltZurGrenze: true },
+  stichelei: { zaehltZurGrenze: true },
+  abschied: { zaehltZurGrenze: false },
+  vorstellung: { zaehltZurGrenze: false },
+} as const satisfies Readonly<Record<RivalenAnlass, { readonly zaehltZurGrenze: boolean }>>;
 
 /**
  * Briefe der Rivalen (Häufigkeit, vorläufig): Nach einem Festtag, an dem der Spieler in einem Feld mit einem Drachen

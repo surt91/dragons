@@ -5,13 +5,14 @@
  * Zufallsgenerators im Spielstand bleibt unberührt, und Briefe der Rivalen zählen eigene Kennungen (`schreibeBrief`).
  * So spielt sich ein Spiel mit ihnen genauso wie ohne sie.
  */
-import { RIVALEN_BRIEFE, RIVALEN_POST, type RivalenAnlass } from './daten/rivalen.ts';
+import { RIVALEN_ANLASS, RIVALEN_BRIEFE, RIVALEN_POST, type RivalenAnlass } from './daten/rivalen.ts';
 import { ARTIKEL, DISZIPLIN, LIGEN, RIVALEN, type RivaleId } from './daten/wettbewerb.ts';
 import { type Festtag, festtageImJahr, festtagInWoche, imWettbewerb, ligaImDativ, mitFesttag, veranstaltung } from './festtage.ts';
 import { festerZufall, fuelleText, kalender } from './grundlagen.ts';
 import { briefschluss, schreibeBrief } from './post.ts';
 import {
-  type AushaengeschildImJahr, RIVALEN_MIT_GESICHT, aushaengeschild, aushaengeschilderImFeld, rivalenGestuet, zuechter, zuechterName,
+  type AushaengeschildImJahr, RIVALEN_MIT_GESICHT, aushaengeschild, aushaengeschilderImFeld, istAushaengeschild, rivalenGestuet, zuechter,
+  zuechterName,
 } from './rivalen.ts';
 import type { Spielstand, StartErgebnis } from './typen.ts';
 import { ordnungFuer } from './wettbewerb-einheit.ts';
@@ -35,8 +36,7 @@ function begegnet(stand: Spielstand, id: RivaleId): boolean {
 
 /** Glückwunsch- und Stichelbriefe eines Rivalen im laufenden Spieljahr. */
 function briefeImJahr(stand: Spielstand, id: RivaleId, jahr: number): number {
-  return stand.post.filter((b) => b.rivale?.id === id && kalender(b.woche).jahr === jahr
-    && (b.rivale.anlass === 'glueckwunsch' || b.rivale.anlass === 'stichelei')).length;
+  return stand.post.filter((b) => b.rivale?.id === id && kalender(b.woche).jahr === jahr && RIVALEN_ANLASS[b.rivale.anlass].zaehltZurGrenze).length;
 }
 
 interface Anlass {
@@ -60,7 +60,7 @@ function anlassAmFesttag(stand: Spielstand, f: Festtag, id: RivaleId): Anlass | 
     const schild = aushaengeschilderImFeld(seed, v).find((a) => a.rivale === id);
     const letzte = eigene[eigene.length - 1]!;
     const sieger = [...letzte.rangliste].sort(ordnungFuer(letzte))[0];
-    if (!stichelei && schild && sieger && !sieger.eigen && sieger.gestuet === g.name && sieger.art === schild.art) {
+    if (!stichelei && schild && sieger && istAushaengeschild(schild, sieger)) {
       stichelei = { anlass: 'stichelei', e: bester };
     }
   }

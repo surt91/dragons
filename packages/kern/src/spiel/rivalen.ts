@@ -146,7 +146,7 @@ export function aushaengeschildGeneration(seed: number, id: RivaleId, generation
   const wildtier = (kennzeichen: string, geschlecht: Geschlecht | undefined, idealZahl: number) => erzeugeWildDrache(art, zz, {
     id: kennzeichen, name: kennzeichen, woche: debut, alter: AUSHAENGESCHILD.alterBeimDebut, herkunft: 'markt',
     ...(geschlecht ? { geschlecht } : {}), genotypen: idealAllele(art, zz, idealZahl, AUSHAENGESCHILD.reinerbigChance).genotypen,
-    bindung: 60, trainiert: 0.3, erfahrung: 40,
+    bindung: AUSHAENGESCHILD.bindung, trainiert: AUSHAENGESCHILD.trainiert, erfahrung: AUSHAENGESCHILD.erfahrung,
   });
   let drache: Drache;
   let eltern: Aushaengeschild['eltern'] = null;
@@ -267,20 +267,27 @@ export function aushaengeschilderImFeld(seed: number, v: Veranstaltung): Aushaen
 }
 
 /**
+ * Ist dieser Starter (Eintrag einer Rangliste oder Gegner) das Aushängeschild? Erkannt am Gestüt und an der Art, wie
+ * sie die Rangliste speichert – die eine Stelle dieser Regel.
+ */
+export function istAushaengeschild(a: Pick<AushaengeschildImFeld, 'gestuet' | 'art'>, p: { readonly gestuet: string; readonly art?: string; readonly eigen?: boolean }): boolean {
+  return p.eigen !== true && a.gestuet === p.gestuet && a.art === p.art;
+}
+
+/**
  * Aushängeschild hinter einem Eintrag einer Rangliste dieser Veranstaltung (fremder Starter eines Rivalen mit
  * Züchter), sonst `null`. Erkannt am Gestüt und an der Art, wie sie die Rangliste speichert.
  */
 export function aushaengeschildFuer(
   seed: number, veranstaltungId: string, p: Pick<Platzierung, 'gestuet' | 'eigen' | 'art'>,
 ): AushaengeschildImFeld | null {
-  if (p.eigen) return null;
   let v: Veranstaltung;
   try {
     v = veranstaltung(veranstaltungId);
   } catch {
     return null;
   }
-  return aushaengeschilderImFeld(seed, v).find((a) => a.gestuet === p.gestuet && a.art === p.art) ?? null;
+  return aushaengeschilderImFeld(seed, v).find((a) => istAushaengeschild(a, p)) ?? null;
 }
 
 /**
@@ -291,7 +298,7 @@ export function mitAushaengeschildern(seed: number, v: Veranstaltung, feld: read
   const schilder = aushaengeschilderImFeld(seed, v);
   if (schilder.length === 0) return [...feld];
   return feld.map((p) => {
-    const a = p.eigen ? undefined : schilder.find((x) => x.gestuet === p.gestuet && x.art === p.art);
+    const a = schilder.find((x) => istAushaengeschild(x, p));
     return a ? { ...p, name: a.imJahr.schild.name } : p;
   });
 }

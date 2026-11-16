@@ -14,7 +14,7 @@
   import Register from '../lib/komponenten/Register.svelte';
   import { spiel } from '../lib/spiel.svelte.ts';
   import { oberflaeche } from '../lib/oberflaeche.svelte.ts';
-  import { datumText, formatAnteil, genotypText, locusName } from '../lib/texte.ts';
+  import { bilanzText, datumText, formatAnteil, genotypText, locusName } from '../lib/texte.ts';
 
   interface Props {
     reiter?: NotizbuchReiter;
@@ -74,16 +74,16 @@
               <strong>{k.zuechterName}</strong>
               <span class="klein">{k.gestuet} · {k.zuechter.rolle}</span>
               <span class="klein">Aushängeschild: <strong>{a.schild.name}</strong>, {LAUFBAHN[a.phase].name}, {LIGEN[a.liga].bezeichnung}</span>
-              <span class="klein ziffern" data-bilanz>{k.bilanz.begegnungen === 0 ? 'Noch nicht begegnet' : `${k.bilanz.begegnungen} Begegnungen · ${k.bilanz.siege} Mal du vorn · ${k.bilanz.niederlagen} Mal er vorn`}</span>
+              <span class="klein ziffern" data-bilanz>{bilanzText(k.bilanz)}</span>
             </span>
             <button type="button" class="knopf leise klein" aria-label="Rivalen-Karte: {k.zuechterName}" onclick={() => oberflaeche.oeffne({ art: 'rivale', rivaleId: k.id })}>Karte</button>
           </div>
         </li>
       {/each}
     </ul>
-  {:else if ahnen.length === 0}
+  {:else if reiter === 'ahnen' && ahnen.length === 0}
     <p class="leise">Noch hängt hier kein Porträt.<Info von="ahnengalerie" /></p>
-  {:else}
+  {:else if reiter === 'ahnen'}
     <h3 class="erste">Verabschiedet<Info von="ahnengalerie" /></h3>
     <ul class="ahnen">
       {#each ahnen as a (a.drachenId)}
@@ -95,6 +95,8 @@
         </li>
       {/each}
     </ul>
+  {:else}
+    {reiter satisfies never}
   {/if}
   {#snippet fuss()}<button class="knopf leise" type="button" onclick={schliessen}>Zurück ins Regal</button>{/snippet}
 </Fenster>

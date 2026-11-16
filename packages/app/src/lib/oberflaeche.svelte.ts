@@ -4,7 +4,7 @@
  * Spielregeln stehen im Kern, der Spielstand in spiel.svelte.ts.
  */
 import {
-  type Ausfuehrung, type Brief, type Halt, laufenderAusflug, pruefeWeiter, ungelesenePost, verpaareDrachen, werteStartAus,
+  type Ausfuehrung, type Brief, type Halt, laufenderAusflug, offenerSelbstStart, pruefeWeiter, ungelesenePost, verpaareDrachen, werteStartAus,
 } from '@drachen/kern';
 import { type Aktion, type FensterAuftrag, type RaumId, wegklickbar } from './fenster.ts';
 import { haltZiel, rueckfragen } from './halte.ts';
@@ -130,14 +130,21 @@ class Oberflaeche {
 
   /**
    * Starts eines Festtags austragen: zuerst der selbst geführte (Rennzeit, Punkte bzw. in der Schau p aus dem
-   * Minispiel, falls übergeben), dann alle übrigen offenen Starts mit dem Personal. Danach das Ergebnisfenster für alle
-   * Starts und darüber die Bindungsmomente, die dabei entstanden sind.
+   * Minispiel, falls übergeben). Wartet danach noch ein selbst geführter Start – der Ligakampf, den man zusätzlich selbst
+   * kämpfen darf (ADR 0033) –, kommt sein Minispiel; sonst alle übrigen offenen Starts mit dem Personal. Danach das
+   * Ergebnisfenster für alle Starts und darüber die Bindungsmomente, die dabei entstanden sind.
    */
   trageAus(festtagId: string, selbst?: { startId: string; ausfuehrung: Ausfuehrung }): void {
     const momente: string[] = [];
     if (selbst) {
       const r = spiel.tueMit((st) => werteStartAus(st, selbst.startId, selbst.ausfuehrung));
       if (r) momente.push(...r.bindungsmomente.map((b) => b.id));
+      const naechster = offenerSelbstStart(spiel.stand, festtagId);
+      if (naechster) {
+        this.ersetzeOderOeffne({ art: 'minispiel', startId: naechster });
+        for (const id of momente) this.oeffne({ art: 'bindungsmoment', briefId: id });
+        return;
+      }
     }
     for (const start of spiel.stand.wettbewerb.offeneStarts.filter((x) => x.festtag === festtagId && x.fuehrung === 'personal')) {
       spiel.tueMit((st) => werteStartAus(st, start.id, 'coach'));

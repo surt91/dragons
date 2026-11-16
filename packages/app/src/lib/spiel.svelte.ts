@@ -15,7 +15,7 @@ import {
 import {
   type Speicher, dateiname, fehlerMelden, fehlerText, ladeSpielstand, speichereSpielstand, spielstandAusDatei, zufallsSeed,
 } from './speicher.ts';
-import { DEMOS, istDemo, mitVielenTrophaeen, type DemoName } from './demo.ts';
+import { DEMOS, istDemo, mitSaisonende, mitVielenTrophaeen, type DemoName } from './demo.ts';
 
 export interface Meldung {
   id: number;
@@ -96,6 +96,8 @@ class Spiel {
       if (geraete !== null) stand = { ...stand, geraete: geraete === 'keine' ? [] : (geraete.split(',').filter((g) => g in GERAETE) as GeraetId[]) };
       // und einen vollen Trophäenschrank, `?trophaeen=viele` (Regal und Trophäenfenster)
       if (new URLSearchParams(location.search).get('trophaeen') === 'viele') stand = mitVielenTrophaeen(stand);
+      // und die Saison der Kampfliga zu Ende gespielt, `?saison=ende` (Jahresende mit Tabelle und Ligapokal)
+      if (new URLSearchParams(location.search).get('saison') === 'ende') stand = mitSaisonende(stand);
       // und einen Ausflug beginnen, `?ausflug=D1:ruinen` (Szene mit Probe, Probe-Fenster)
       const [ausflugDrache, ausflugZiel] = (new URLSearchParams(location.search).get('ausflug') ?? '').split(':');
       if (ausflugDrache && ausflugZiel) {

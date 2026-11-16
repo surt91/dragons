@@ -11,8 +11,11 @@
   ist dieselbe Zahl (`kampfVerlauf`). Im Assistenzmodus führt der Kern den Kampf (leere Liste von Kommandos).
 -->
 <script lang="ts">
-  import { ARTEN, KAMPF, KOMMANDO, KOMMANDOS, kampfLage, type Kampfaufgabe, type Platzierung, RINGREGELN, ergebnisText, kampfwertung } from '@drachen/kern';
+  import {
+    ARTEN, KAMPF, KAMPFLIGA, KOMMANDO, KOMMANDOS, LIGAAUSGANG_NAMEN, type Ligaausgang, kampfLage, type Kampfaufgabe, RINGREGELN, baenderStand, ligaausgangAus,
+  } from '@drachen/kern';
   import Minispielrahmen from './Minispielrahmen.svelte';
+  import { punkteText } from '../lib/texte.ts';
   import DrachenBild from '../lib/komponenten/DrachenBild.svelte';
   import AushaengeschildMarke from '../lib/komponenten/AushaengeschildMarke.svelte';
   import Info from '../lib/komponenten/Info.svelte';
@@ -23,7 +26,6 @@
   import Spickzettel from './kampf/Spickzettel.svelte';
   import { type Kampfpaar, ladeKampfpaar } from './kampf/figur.ts';
   import type { KampfGegner } from './kampf/gegner.ts';
-  import { KAMPFAUSGANG, siegerAus } from './kampf/texte.ts';
   import type { RichterBild } from './kampf/zeichnen.ts';
 
   interface Props extends MinispielProps {
@@ -66,24 +68,25 @@
     return () => { aktuell = false; };
   });
 
-  /** Ergebnis des Gegners aus diesem Kampf: Er steht danach mit in der Rangliste (nur beim Start, wo es ein Feld gibt). */
-  let gegnerWert = $state<number | null>(null);
-  const feldMitGegner = $derived<readonly Platzierung[]>(
-    gegnerWert === null || feld.length === 0 ? feld : [...feld, { name: gegner.name, gestuet: gegner.gestuet, ergebnis: gegnerWert, eigen: false, art: gegner.art }],
-  );
-
   /** Im Assistenzmodus führt der Kern den Kampf: eine leere Liste von Kommandos. */
   const assistenzErgebnis: MinispielErgebnis = { ausfuehrung: { zuege: [] }, ergebnis: null, assistenz: true, teilwerte: {}, dauer: 0 };
 
+  /** Ausgang nach Bändern am Ende (Kampfliga, ADR 0033); die feinen Punkte zeigt nichts. */
+  function ausgangVon(e: MinispielErgebnis): Ligaausgang {
+    return ligaausgangAus({ eigen: e.teilwerte['baenderEigen'] ?? 0, gegner: e.teilwerte['baenderGegner'] ?? 0 });
+  }
+
+  /** „gegen Rotwind · Bänder 2 : 0 · 2 Punkte“ (Bänder abgerissen : verloren; Punkte nur im Ligakampf, nicht beim Üben). */
   function ausgang(e: MinispielErgebnis): string {
-    const eigen = e.teilwerte['baenderEigen'] ?? 0, fremd = e.teilwerte['baenderGegner'] ?? 0;
-    const wer = siegerAus(e.ergebnis ?? 0, e.teilwerte['gegner'] ?? 0);
-    return `${KAMPFAUSGANG[wer].wort} gegen ${gegner.name} · Bänder ${eigen} : ${fremd}`;
+    const b = baenderStand({ eigen: e.teilwerte['baenderEigen'] ?? 0, gegner: e.teilwerte['baenderGegner'] ?? 0 });
+    const punkte = KAMPFLIGA.punkte[ausgangVon(e)];
+    return `gegen ${gegner.name} · Bänder ${b.gewonnen} : ${b.verloren}${wiederholbar ? '' : ` · ${punkteText(punkte)}`}`;
   }
 </script>
 
 <Minispielrahmen
-  titel="Kampf: {regel.name}" disziplin="kampf" feld={feldMitGegner} {drache} {gestuet} info="kampf" startText="Kampf beginnen"
+  titel="Kampf: {regel.name}" disziplin="kampf" {feld} {drache} {gestuet} info="kampf" startText="Kampf beginnen"
+  ergebnisWort={(e) => LIGAAUSGANG_NAMEN[ausgangVon(e)]}
   assistenz={assistenz ? assistenzErgebnis : null} automatisch={testmodus !== undefined}
   bereit={geladen.figuren && geladen.richter} {wiederholbar} {onergebnis}
 >
@@ -121,10 +124,10 @@
   {/snippet}
   {#snippet spiel(beenden)}
     <KampfSpiel {aufgabe} {drache} {gegner} {paar} richter={{ name: richter.name, bild: richterBild }} {seed} {testmodus} {haltBei}
-      onfertig={(e) => { gegnerWert = e.teilwerte['gegner'] ?? null; beenden(e); }} />
+      onfertig={beenden} />
   {/snippet}
   {#snippet zusatz(e)}
-    <p class="kampf-ausgang" data-kampfausgang><strong>{ausgang(e)}</strong>{#if gegnerWert !== null}{' · '}{gegner.name}: {ergebnisText('kampf', gegnerWert)}{/if}</p>
+    <p class="kampf-ausgang" data-kampfausgang><strong>{ausgang(e)}</strong><Info von="kampfliga" /></p>
   {/snippet}
   {#snippet details(e)}
     <dl class="steckbrief">

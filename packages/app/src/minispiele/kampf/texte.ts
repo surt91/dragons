@@ -4,7 +4,7 @@
  * aus `ZEICHEN` und `FEINE_ZEICHEN`; hier steht nur, wie sie zu Sätzen werden.
  */
 import {
-  AUFLOESUNG, type Ansage, type Kampfergebnis, kampfwertung, FEINE_ZEICHEN, type FeinesZeichen, type Gang, KAMPF, KOMMANDO, KOMMANDOS, type Kommando, ZEICHEN, type Zeichen, kampf,
+  AUFLOESUNG, type Ansage, type Kampfergebnis, type Kampfzustand, type Ligaausgang, ligaausgangAus, FEINE_ZEICHEN, type FeinesZeichen, type Gang, KAMPF, KOMMANDO, KOMMANDOS, type Kommando, ZEICHEN, type Zeichen, kampf,
 } from '@drachen/kern';
 
 /** Die drei Bänder an der Figur. */
@@ -126,15 +126,20 @@ export function mattText(): string {
 /** Wer einen Kampf gewonnen hat, aus Sicht des eigenen Drachen. */
 export type Sieger = Kampfergebnis['sieger'];
 
-/** Ausgang eines Kampfs in einem Wort und als Satz zum Verbeugen am Ende. */
+/** Ausgang eines Kampfs als Satz zum Verbeugen am Ende (das Wort dazu: `LIGAAUSGANG_NAMEN` des Kerns). */
 export const KAMPFAUSGANG = {
-  eigen: { wort: 'Sieg', ende: 'Gewonnen! Beide verbeugen sich.' },
-  gegner: { wort: 'Niederlage', ende: 'Verloren. Beide verbeugen sich.' },
-  keiner: { wort: 'Unentschieden', ende: 'Unentschieden. Beide verbeugen sich.' },
-} as const satisfies Readonly<Record<Sieger, { readonly wort: string; readonly ende: string }>>;
+  eigen: { ende: 'Gewonnen! Beide verbeugen sich.' },
+  gegner: { ende: 'Verloren. Beide verbeugen sich.' },
+  keiner: { ende: 'Unentschieden. Beide verbeugen sich.' },
+} as const satisfies Readonly<Record<Sieger, { readonly ende: string }>>;
 
-/** Wer gewonnen hat, aus den beiden gespeicherten Wertungen (`kampfwertung` des Kerns). */
-export function siegerAus(eigen: number, gegner: number): Sieger {
-  if (kampfwertung(eigen).sieg) return 'eigen';
-  return kampfwertung(gegner).sieg ? 'gegner' : 'keiner';
+/** Sieger je Ausgang der Kampfliga (aus Sicht des eigenen Drachen). */
+const SIEGER = { sieg: 'eigen', unentschieden: 'keiner', niederlage: 'gegner' } as const satisfies Readonly<Record<Ligaausgang, Sieger>>;
+
+/**
+ * Wer gewonnen hat, nach den Bändern am Ende (Kampfliga, ADR 0033: gleich viele sind ein Unentschieden). Die feine
+ * Wertung des Kerns entscheidet hier nicht; sie misst nur die Führung.
+ */
+export function siegerNachBaendern(z: Pick<Kampfzustand, 'eigen' | 'gegner'>): Sieger {
+  return SIEGER[ligaausgangAus({ eigen: z.eigen.baender, gegner: z.gegner.baender })];
 }

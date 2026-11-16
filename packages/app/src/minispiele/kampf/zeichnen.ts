@@ -24,12 +24,6 @@ const RING = { x: 480, y: 408, rx: 452, ry: 116 } as const;
 /** Bodenlinie der Drachen und ihr Abstand, solange keine Figuren da sind (sonst aus `kampfPaar`). */
 const BODEN_Y = 452;
 export const OHNE_FIGUR_ABSTAND = 460;
-/**
- * „Genauer hinsehen“ in der Ansage: ein Einblendbild oben rechts zeigt den Gegner vergrößert (bis er etwa `fuellt` des
- * Bildes hoch ist, zwischen `min`- und `max`-mal), damit die feinen Zeichen lesbar sind; die Bühne selbst bleibt ganz im
- * Bild, beide Drachen mit Kraft und Bändern sichtbar.
- */
-const LUPE = { x: 610, y: 8, breite: 342, hoehe: 236, fuellt: 0.82, min: 1.3, max: 2.6 } as const;
 const BANDE_Y = 262;
 const PULT = { x: 480, y: BANDE_Y - 4, b: 120, h: 44 } as const;
 /** Richterfigur hinter dem Pult: so hoch, das Pult verdeckt Hüfte und Beine. */
@@ -66,8 +60,6 @@ export interface KampfBild {
   readonly punkt: { readonly fuer: KampfSeite | 'keiner'; readonly t: number } | null;
   /** Abstand der Bodenpunkte beider Drachen (logische Pixel, aus `kampfPaar`); das Paar steht mittig im Ring. */
   readonly abstand: number;
-  /** „Genauer hinsehen“: 0 = aus, 1 = Einblendbild des Gegners ganz da (während der Ansage). */
-  readonly kamera: number;
 }
 
 /** Waagrechte Lage der Bodenpunkte beider Drachen. */
@@ -388,41 +380,6 @@ function keuchen(ctx: CanvasRenderingContext2D, b: KampfBild, seite: KampfSeite,
   ctx.restore();
 }
 
-/** Einblendbild „genauer hinsehen“: der Gegner vergrößert, mit dem Sand hinter ihm. */
-function lupe(ctx: CanvasRenderingContext2D, b: KampfBild): void {
-  const k = glatt(b.kamera);
-  if (k <= 0 || !b.gegner.figur) return;
-  const r = b.gegner.figur.rahmen;
-  const L = LUPE;
-  const z = Math.min(L.max, Math.max(L.min, (L.hoehe * L.fuellt) / r.hoehe));
-  // Mitte des Gegners (gespiegelt)
-  const ax = standX(b.abstand).gegner - (r.x + r.breite / 2), ay = BODEN_Y + r.y + r.hoehe / 2;
-  ctx.save();
-  ctx.globalAlpha = k;
-  const rahmen = new Path2D();
-  rahmen.roundRect(L.x, L.y, L.breite, L.hoehe, 10);
-  papier(ctx, rahmen, '#e8d6ac', 2);
-  ctx.clip(rahmen);
-  ctx.translate(L.x + L.breite / 2, L.y + L.hoehe / 2 + 6);
-  ctx.scale(z, z);
-  ctx.translate(-ax, -ay);
-  const sand = new Path2D();
-  sand.ellipse(RING.x, RING.y, RING.rx, RING.ry, 0, 0, Math.PI * 2);
-  ctx.fillStyle = '#e6d09c';
-  ctx.fill(sand);
-  drache(ctx, b, 'gegner', b.gegner);
-  keuchen(ctx, b, 'gegner', b.gegner);
-  ctx.restore();
-  ctx.save();
-  ctx.globalAlpha = k;
-  ctx.strokeStyle = TUSCHE;
-  ctx.lineWidth = 2.5;
-  ctx.beginPath();
-  ctx.roundRect(L.x, L.y, L.breite, L.hoehe, 10);
-  ctx.stroke();
-  ctx.restore();
-}
-
 /** Zeichnet ein Bild des Kampfs. */
 export function zeichneKampf(ctx: CanvasRenderingContext2D, massstab: number, b: KampfBild): void {
   ctx.setTransform(massstab, 0, 0, massstab, 0, 0);
@@ -444,5 +401,4 @@ export function zeichneKampf(ctx: CanvasRenderingContext2D, massstab: number, b:
   drache(ctx, b, 'gegner', b.gegner);
   keuchen(ctx, b, 'eigen', b.eigen);
   keuchen(ctx, b, 'gegner', b.gegner);
-  lupe(ctx, b);
 }

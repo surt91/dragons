@@ -35,7 +35,7 @@ describe('Züchter und Tabellen', () => {
   it('alle Briefvorlagen lassen sich füllen: keine offenen Platzhalter, kurz', () => {
     const werte = {
       vorgaenger: 'Altstern', unser: 'Funke', gestuet: 'Aschenhorst', dieVeranstaltung: 'die Dorfschau',
-      imWettbewerb: 'in der Dorfschau', beimFest: 'beim Frühlingsfest', liga: 'Dorfliga',
+      imWettbewerb: 'in der Dorfschau', beimFest: 'beim Frühlingsfest', liga: 'Dorfliga', gegner: 'Rotwind',
     };
     for (const vorlagen of Object.values(RIVALEN_BRIEFE)) {
       for (const v of Object.values(vorlagen)) {
@@ -212,7 +212,7 @@ describe('Bilanz und Briefe im Spiel', () => {
         for (let i = 1; i < b.liste.length; i++) expect(b.liste[i]!.woche).toBeLessThanOrEqual(b.liste[i - 1]!.woche);
         for (const x of b.liste) {
           expect(stand.wettbewerb.ergebnisse.some((e) => e.veranstaltungId === x.veranstaltungId)).toBe(true);
-          if (x.seinPlatz !== null) expect(x.ausgang).toBe(x.unserPlatz < x.seinPlatz ? 'sieg' : x.unserPlatz > x.seinPlatz ? 'niederlage' : 'gleichauf');
+          if (x.seinPlatz !== null && x.unserPlatz !== null) expect(x.ausgang).toBe(x.unserPlatz < x.seinPlatz ? 'sieg' : x.unserPlatz > x.seinPlatz ? 'niederlage' : 'gleichauf');
         }
         summe += b.begegnungen;
       }

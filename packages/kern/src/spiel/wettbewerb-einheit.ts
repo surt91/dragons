@@ -5,7 +5,7 @@
  */
 import { KAMPF_PUNKTE } from './daten/minispiele.ts';
 import { WERTUNG, type Einheit } from './daten/wettbewerb.ts';
-import type { Disziplin } from './typen.ts';
+import type { Disziplin, StartErgebnis } from './typen.ts';
 
 /** Rundet ein Ergebnis auf die Stellen seiner Disziplin. */
 export function rundeErgebnis(disziplin: Disziplin, x: number): number {
@@ -50,18 +50,12 @@ export function kampfwertung(wertung: number): { readonly sieg: boolean; readonl
   return { sieg, punkte: Math.round(sieg ? wertung - KAMPF_PUNKTE.sieg : wertung) };
 }
 
-function punkteText(x: number): string {
-  return `${x} ${x === 1 ? 'Punkt' : 'Punkte'}`;
-}
-
 const TEXT: Readonly<Record<Einheit, (x: number, stellen: number) => string>> = {
   zeit: (x) => zeitText(x),
   punkte: (x, stellen) => `${zahl(x, stellen)} ${x === 1 ? 'Punkt' : 'Punkte'}`,
   richterpunkte: (x, stellen) => `${zahl(x, stellen)} Punkte`,
-  kampf: (x) => {
-    const k = kampfwertung(x);
-    return `${k.sieg ? 'Sieg' : 'ohne Sieg'}, ${punkteText(k.punkte)}`;
-  },
+  // Die feinen Punkte des Kampfs zeigt nichts mehr (ADR 0033): nur, ob es ein Sieg war.
+  kampf: (x) => (kampfwertung(x).sieg ? 'Sieg' : 'ohne Sieg'),
 };
 
 /** Ergebnis als Text in der Einheit der Disziplin: „1:23,45“, „37 Punkte“, „78,4 Punkte“. */
@@ -76,15 +70,12 @@ export function ergebnisZahl(disziplin: Disziplin, x: number): string {
   return ZAHL[w.einheit](rundeErgebnis(disziplin, x), w.stellen);
 }
 
-/** Zahl ohne Einheit; im Kampf zerlegt (`kampfwertung`): „Sieg, 18“ bzw. „7“ – nie die gespeicherte Summe. */
+/** Zahl ohne Einheit; im Kampf nur „Sieg“ bzw. „–“ (die feinen Punkte zeigt nichts, ADR 0033) – nie die gespeicherte Summe. */
 const ZAHL: Readonly<Record<Einheit, (x: number, stellen: number) => string>> = {
   zeit: (x, stellen) => zahl(x, stellen),
   punkte: (x, stellen) => zahl(x, stellen),
   richterpunkte: (x, stellen) => zahl(x, stellen),
-  kampf: (x) => {
-    const k = kampfwertung(x);
-    return k.sieg ? `Sieg, ${k.punkte}` : String(k.punkte);
-  },
+  kampf: (x) => (kampfwertung(x).sieg ? 'Sieg' : '–'),
 };
 
 /** Name der Wertung für Spaltenköpfe: „Zeit“, „Punkte“. */
@@ -92,7 +83,7 @@ export function wertungsName(disziplin: Disziplin): string {
   return WERTUNGS_NAMEN[WERTUNG[disziplin].einheit];
 }
 
-const WERTUNGS_NAMEN: Readonly<Record<Einheit, string>> = { zeit: 'Zeit', punkte: 'Punkte', richterpunkte: 'Punkte', kampf: 'Wertung' };
+const WERTUNGS_NAMEN: Readonly<Record<Einheit, string>> = { zeit: 'Zeit', punkte: 'Punkte', richterpunkte: 'Punkte', kampf: 'Ausgang' };
 
 /**
  * Abstand zu einem besseren Ergebnis als Text: „+2,31 s“ im Rennen, „−4“ bei Punkten; `null`, wenn `x` nicht
@@ -108,8 +99,8 @@ const ABSTAND: Readonly<Record<Einheit, (betrag: string, x: number, besser: numb
   zeit: (d) => `+${d} s`,
   punkte: (d) => `−${d}`,
   richterpunkte: (d) => `−${d}`,
-  // Zwischen Sieg und Niederlage gibt es keinen Abstand in Punkten.
-  kampf: (d, x, besser) => (kampfwertung(x).sieg === kampfwertung(besser).sieg ? `−${d}` : 'ohne Sieg'),
+  // Die feinen Punkte zeigt nichts (ADR 0033): nur, ob der Abstand ein Sieg war.
+  kampf: (_d, x, besser) => (kampfwertung(x).sieg === kampfwertung(besser).sieg ? 'knapp dahinter' : 'ohne Sieg'),
 };
 
 /**
@@ -144,4 +135,13 @@ export function ordnungFuer(e: { readonly disziplin: Disziplin; readonly direkt?
 /** Text eines gespeicherten Ergebnisses: in der Einheit der Disziplin, alte Leistungszahlen als „Wertung 39,7“. */
 export function gespeichertesErgebnisText(e: { readonly disziplin: Disziplin; readonly direkt?: boolean }, x: number): string {
   return inHeutigerEinheit(e) ? ergebnisText(e.disziplin, x) : `Wertung ${zahl(x, 1)}`;
+}
+
+/**
+ * Platz eines Ergebnisses, an dem Pokal, Rosette, Titel, Urkunde, Ruf und Podest hängen – die eine Stelle, die `platz`
+ * für solche Folgen liest. `null` beim Ligakampf (ADR 0033): Er hat keinen Platz; seine Ehren kommen über die
+ * Ligatabelle am Jahresende (Ligapokal, Podest der Liga).
+ */
+export function ehrenplatz(e: Pick<StartErgebnis, 'platz'>): number | null {
+  return e.platz ?? null;
 }

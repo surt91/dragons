@@ -4,19 +4,24 @@
  * mehrere Klassen – Artklassen der Schau, Flug- und Bodenrennen (ADR 0017) –, zählt je Gestüt nur sein bester Platz
  * in einer davon. So bringt ein Festtag jedem Gestüt höchstens einmal Punkte je Liga und Disziplin. In Woche 24 ehrt der Verband die drei besten Gestüte jeder
  * Wertung; ist das eigene darunter, gibt es Brief, Preisgeld und Ruf (Ruf nur unter dem Deckel der Liga).
+ * In der Kampfliga (ADR 0033) ist die Wertung die Ligatabelle (`ligatabelle`); ihr Erster bekommt statt des
+ * Ehrentellers den Ligapokal, der dem Stammkämpfer als Sieg zum Championtitel zählt (`ehrenSiege`).
  *
  * Die Wertung wird aus dem Kalender berechnet: Die NPC-Ergebnisse sind fest je Spiel und Veranstaltung
  * (`gegnerfeld`), die eigenen stehen in `stand.wettbewerb.ergebnisse`. Gewertet sind Festtage vergangener Wochen.
  */
 import { ARTIKEL, DISZIPLIN, DISZIPLIN_NAMEN, JAHRESWERTUNG, LIGA_REIHENFOLGE, LIGEN, RIVALEN_GESTUETE } from './daten/wettbewerb.ts';
 import { type Veranstaltung, festtageImJahr, ligaImDativ } from './festtage.ts';
-import { kalender } from './grundlagen.ts';
+import { absoluteWoche, kalender, mitDrache } from './grundlagen.ts';
 import { ABSENDER, AMTLICHER_GRUSS, briefschluss, schreibeBrief } from './post.ts';
 import { type Disziplin, DISZIPLINEN, type Ehrung, type Ereignis, type Liga, type Platzierung, type Spielstand } from './typen.ts';
 import { gegnerfeld } from './wettbewerb-wertung.ts';
 import { stellwerte } from './stellwerte.ts';
 import { inHeutigerEinheit, ordnung, platzUnter } from './wettbewerb-einheit.ts';
-import { ligaRuf, rufDeckelFolge } from './wettbewerb.ts';
+import { ligaRuf, mitChampiontitel, rufDeckelFolge } from './wettbewerb.ts';
+import { type Ligatabelle, ligatabelle, stammkaempfer } from './kampfliga.ts';
+import { wertetAlsLiga } from './kampfliga-plan.ts';
+import { ehrenplatz } from './wettbewerb-einheit.ts';
 
 export interface GestuetPunkte {
   readonly gestuet: string;
@@ -28,11 +33,13 @@ export interface GestuetPunkte {
   readonly rang: number;
 }
 
-export interface Wertungstabelle {
-  readonly liga: Liga;
-  readonly disziplin: Disziplin;
-  readonly rangliste: readonly GestuetPunkte[];
-}
+/**
+ * Eine Wertung je Liga und Disziplin. `feld`: Punkte für Platz 1–4 je Veranstaltung (`plaetze`). `liga` (Kampfliga,
+ * ADR 0033): die Ligatabelle; `rangliste` trägt dort die Tabellenpunkte und den Tabellenplatz (`plaetze` leer).
+ */
+export type Wertungstabelle =
+  | { readonly modus: 'feld'; readonly liga: Liga; readonly disziplin: Disziplin; readonly rangliste: readonly GestuetPunkte[] }
+  | { readonly modus: 'liga'; readonly liga: Liga; readonly disziplin: Disziplin; readonly rangliste: readonly GestuetPunkte[]; readonly tabelle: Ligatabelle };
 
 export interface Jahreswertung {
   readonly jahr: number;
@@ -72,6 +79,8 @@ export function jahreswertung(stand: Spielstand, jahr: number = kalender(stand.w
     // Bester Platz je Gestüt, Liga und Disziplin an diesem Festtag (mehrere Artklassen zählen einmal).
     const beste = new Map<string, number>();
     for (const v of f.veranstaltungen) {
+      // Die Kampfliga zählt in ihrer eigenen Tabelle (`ligatabelle`).
+      if (wertetAlsLiga(v.disziplin)) continue;
       // Gleichstand teilt sich den Platz und bekommt dessen Punkte (wie Preisgeld und Ruf, `platzUnter`).
       const liste = wertungsRangliste(stand, v);
       for (const x of liste) {
@@ -92,11 +101,24 @@ export function jahreswertung(stand: Spielstand, jahr: number = kalender(stand.w
   const tabellen: Wertungstabelle[] = [];
   for (const liga of LIGA_REIHENFOLGE) {
     for (const disziplin of DISZIPLINEN) {
-      const zeilen = gestuete.map((g) => {
-        const k = konto(liga, disziplin, g);
-        return { gestuet: g, eigen: g === stand.gestuet.name, punkte: k.punkte, plaetze: k.plaetze };
-      }).sort((a, b) => b.punkte - a.punkte || vergleichePlaetze(a.plaetze, b.plaetze) || a.gestuet.localeCompare(b.gestuet, 'de'));
-      tabellen.push({ liga, disziplin, rangliste: zeilen.map((z, i) => ({ ...z, rang: i + 1 })) });
+      const modus = DISZIPLIN[disziplin].modus;
+      switch (modus) {
+        case 'feld': {
+          const zeilen = gestuete.map((g) => {
+            const k = konto(liga, disziplin, g);
+            return { gestuet: g, eigen: g === stand.gestuet.name, punkte: k.punkte, plaetze: k.plaetze };
+          }).sort((a, b) => b.punkte - a.punkte || vergleichePlaetze(a.plaetze, b.plaetze) || a.gestuet.localeCompare(b.gestuet, 'de'));
+          tabellen.push({ modus, liga, disziplin, rangliste: zeilen.map((z, i) => ({ ...z, rang: i + 1 })) });
+          break;
+        }
+        case 'liga': {
+          const tabelle = ligatabelle(stand, liga, jahr);
+          const rangliste = tabelle.zeilen.map((z) => ({ gestuet: z.gestuet, eigen: z.eigen, punkte: z.punkte, plaetze: [], rang: z.rang }));
+          tabellen.push({ modus, liga, disziplin, rangliste, tabelle });
+          break;
+        }
+        default: modus satisfies never;
+      }
     }
   }
   return { jahr, gewertet: gewertet.length, ausstehend: tage.length - gewertet.length, tabellen };
@@ -108,9 +130,12 @@ function vergleichePlaetze(a: readonly number[], b: readonly number[]): number {
   return 0;
 }
 
-/** Titel des besten Gestüts einer Wertung, z. B. „Gestüt des Jahres – Dorfliga Schau“. */
+/**
+ * Titel des besten Gestüts einer Wertung, z. B. „Gestüt des Jahres – Dorfliga Schau“; in der Kampfliga der Ligapokal
+ * („Ligapokal Dorfliga Kampf“, ADR 0033).
+ */
 export function wertungsTitel(liga: Liga, disziplin: Disziplin): string {
-  return `Gestüt des Jahres – ${LIGEN[liga].bezeichnung} ${DISZIPLIN_NAMEN[disziplin]}`;
+  return wertetAlsLiga(disziplin) ? `Ligapokal ${LIGEN[liga].bezeichnung} ${DISZIPLIN_NAMEN[disziplin]}` : `Gestüt des Jahres – ${LIGEN[liga].bezeichnung} ${DISZIPLIN_NAMEN[disziplin]}`;
 }
 
 /**
@@ -147,6 +172,14 @@ export function ehreGestuete(stand: Spielstand): { stand: Spielstand; ereignisse
     gestuet: { ...stand.gestuet, geld: stand.gestuet.geld + preisgeld, ruf: Math.min(100, Math.max(0, stand.gestuet.ruf + ruf)) },
     wettbewerb: { ...stand.wettbewerb, ehrungen: [...stand.wettbewerb.ehrungen, ...ehrungen] },
   };
+  // Ligapokal: Er zählt für den Stammkämpfer wie ein Sieg auf dem Weg zum Championtitel (ADR 0033, vorläufig).
+  for (const e of ehrungen) {
+    if (e.rang !== 1 || !wertetAlsLiga(e.disziplin)) continue;
+    const id = stammkaempfer(s, e.liga, jahr);
+    const d = id ? s.drachen[id] : undefined;
+    if (!d) continue;
+    s = mitDrache(s, mitChampiontitel(d, e.disziplin, ehrenSiege(s).filter((x) => x.drachenId === d.id && x.disziplin === e.disziplin).length, s.woche));
+  }
   const ereignisse: Ereignis[] = [];
   if (zeilen.length > 0) {
     const name = (e: Ehrung) => (e.rang === 1 ? wertungsTitel(e.liga, e.disziplin) : `Platz ${e.rang}, ${LIGEN[e.liga].bezeichnung} ${DISZIPLIN_NAMEN[e.disziplin]}`);
@@ -172,4 +205,18 @@ export function ehreGestuete(stand: Spielstand): { stand: Spielstand; ereignisse
     });
   }
   return { stand: s, ereignisse };
+}
+
+/**
+ * Siege, die für Championtitel zählen, älteste zuerst: erste Plätze im Feld (`ehrenplatz`) und jeder Ligapokal, der dem
+ * Stammkämpfer der Saison angerechnet wird (`stammkaempfer`, ADR 0033; Woche der Ehrung). Ein einzelner Ligasieg zählt nicht.
+ */
+export function ehrenSiege(stand: Spielstand): { readonly drachenId: string; readonly disziplin: Disziplin; readonly woche: number }[] {
+  const liste = stand.wettbewerb.ergebnisse.filter((e) => ehrenplatz(e) === 1).map((e) => ({ drachenId: e.drachenId, disziplin: e.disziplin, woche: e.woche }));
+  for (const e of stand.wettbewerb.ehrungen) {
+    if (e.rang !== 1 || !wertetAlsLiga(e.disziplin)) continue;
+    const id = stammkaempfer(stand, e.liga, e.jahr);
+    if (id) liste.push({ drachenId: id, disziplin: e.disziplin, woche: absoluteWoche(e.jahr, JAHRESWERTUNG.ehrungWoche) });
+  }
+  return liste.map((x, i) => ({ x, i })).sort((a, b) => a.x.woche - b.x.woche || a.i - b.i).map(({ x }) => x);
 }

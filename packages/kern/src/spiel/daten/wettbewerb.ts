@@ -30,11 +30,16 @@ export interface DisziplinDef {
   /** Wirkt die Schauvorbereitung (`SCHAUVORBEREITUNG`) auf den Basiswert? */
   readonly schauvorbereitung: boolean;
   /**
-   * `feld`: Alle Starter treten gegen dieselbe Aufgabe an, das Feld steht vor dem eigenen Start fest. `zweikampf`: Jeder
-   * Starter kämpft gegen einen zugelosten Gegner aus dem Feld (Kampf); je Gestüt startet ein Drache je Veranstaltung.
+   * `feld`: Alle Starter treten gegen dieselbe Aufgabe an und werden nach ihrem Ergebnis gereiht; Plätze bringen
+   * Preisgeld, Ruf, Pokale und Titel. `liga` (Kampfliga, ADR 0033): Je Gestüt kämpft an jedem Spieltag ein Drache gegen
+   * den Gegner laut Spielplan; der Kampf endet mit Sieg, Unentschieden oder Niederlage und zählt in der Ligatabelle
+   * (`KAMPFLIGA`). Einen Platz hat ein Ligakampf nicht.
    */
-  readonly modus: 'feld' | 'zweikampf';
+  readonly modus: Wettbewerbsmodus;
 }
+
+/** Wie eine Disziplin wertet (`DisziplinDef.modus`). */
+export type Wettbewerbsmodus = 'feld' | 'liga';
 
 /**
  * Die Disziplinen (wettbewerbe.md): was je Disziplin verschieden ist und keine eigene Tabelle hat. Weitere Tabellen je
@@ -47,7 +52,7 @@ export const DISZIPLIN = {
   // Eine eigene Eigenheit fürs Zielschießen kommt mit dem vollständigen Katalog der Eigenheiten (design/beobachtungen/wettbewerbe.md).
   zielschiessen: { genus: 'n', coach: 'Schießmeister', eigenheit: null, schauvorbereitung: false, modus: 'feld' },
   // Der Draufgänger wirkt im Rennen; eine eigene Eigenheit für den Kampf kommt mit dem Katalog der Eigenheiten.
-  kampf: { genus: 'm', coach: 'Arenameister', eigenheit: null, schauvorbereitung: false, modus: 'zweikampf' },
+  kampf: { genus: 'm', coach: 'Arenameister', eigenheit: null, schauvorbereitung: false, modus: 'liga' },
 } as const satisfies Readonly<Record<Disziplin, DisziplinDef>>;
 
 /**
@@ -495,22 +500,28 @@ export interface FesttagDef {
    */
   readonly schau: 'art' | 'offen';
   readonly meisterschaft?: boolean;
+  /**
+   * Kampf an diesem Festtag (ADR 0033): `spieltag` – ein Spieltag der Kampfliga je Liga; `frei` – kein Kampf (Woche 11,
+   * dort kommt das Turnier, Schritt 2). So viele Spieltage, wie die Liga Runden hat (`KAMPFLIGA.gestuete` − 1).
+   */
+  readonly kampf: 'spieltag' | 'frei';
 }
 
 /**
  * Saisonkalender (ADR 0013): acht Festtage je Jahr, an jedem Festtag je Liga jede Disziplin (`DISZIPLINEN`).
  * Die Schau wechselt zwischen Artklassen (je Art eine Schau) und offener Klasse, das Rennen zwischen den
- * Streckenprofilen, das Zielschießen zwischen den Zielbahnen. Der Festtag in Woche 11 ist die Meisterschaft aller Ligen.
+ * Streckenprofilen, das Zielschießen zwischen den Zielbahnen. Der Festtag in Woche 11 ist die Meisterschaft aller Ligen;
+ * an den übrigen sieben ist je Liga ein Spieltag der Kampfliga (`kampf`).
  */
 export const FESTTAGE: readonly FesttagDef[] = [
-  { wocheImJahr: 2, name: 'Frühlingsfest', schau: 'art' },
-  { wocheImJahr: 5, name: 'Blütenfest', schau: 'offen' },
-  { wocheImJahr: 8, name: 'Mittsommerfest', schau: 'art' },
-  { wocheImJahr: 11, name: 'Meisterschaft', schau: 'offen', meisterschaft: true },
-  { wocheImJahr: 14, name: 'Erntefest', schau: 'art' },
-  { wocheImJahr: 17, name: 'Herbstmarkt', schau: 'offen' },
-  { wocheImJahr: 20, name: 'Lichterfest', schau: 'art' },
-  { wocheImJahr: 23, name: 'Wintersonnwende', schau: 'offen' },
+  { wocheImJahr: 2, name: 'Frühlingsfest', schau: 'art', kampf: 'spieltag' },
+  { wocheImJahr: 5, name: 'Blütenfest', schau: 'offen', kampf: 'spieltag' },
+  { wocheImJahr: 8, name: 'Mittsommerfest', schau: 'art', kampf: 'spieltag' },
+  { wocheImJahr: 11, name: 'Meisterschaft', schau: 'offen', meisterschaft: true, kampf: 'frei' },
+  { wocheImJahr: 14, name: 'Erntefest', schau: 'art', kampf: 'spieltag' },
+  { wocheImJahr: 17, name: 'Herbstmarkt', schau: 'offen', kampf: 'spieltag' },
+  { wocheImJahr: 20, name: 'Lichterfest', schau: 'art', kampf: 'spieltag' },
+  { wocheImJahr: 23, name: 'Wintersonnwende', schau: 'offen', kampf: 'spieltag' },
 ];
 
 /**
@@ -532,9 +543,12 @@ export const TROPHAEEN = { regalPlaetze: 8 } as const;
 /**
  * Nennungen (ADR 0013, 0014): höchstens drei Starts je Festtag (über alle Ligen und Disziplinen), je Drache
  * ein Start. Einen davon führt der Züchter selbst (Minispiel oder Assistenzmodus), die übrigen das Personal.
+ * Ausnahme Kampfliga (ADR 0033, vorläufig): Der Ligakampf ist ein fester Termin des Gestüts, belegt keine der drei
+ * Nennungen und darf zusätzlich selbst geführt werden.
  */
 export const NENNUNGSLIMIT = 3;
-export const SELBST_GEFUEHRT_JE_FESTTAG = 1;
+/** Selbst geführte Starts je Festtag: einer im Feld, einer in der Kampfliga (ADR 0014, 0033). */
+export const SELBST_GEFUEHRT_JE_FESTTAG = { feld: 1, liga: 1 } as const satisfies Readonly<Record<Wettbewerbsmodus, number>>;
 
 /**
  * Archiv der Ergebnisse (Speicherplatz, Spielstand-Version 5): Ist ein Ergebnis mindestens `nachWochen` alt, behält
@@ -558,6 +572,37 @@ export const JAHRESWERTUNG = {
     koeniglich: { preisgeld: [600, 360, 180], ruf: [1, 0, 0] },
   } as Readonly<Record<Liga, { readonly preisgeld: readonly number[]; readonly ruf: readonly number[] }>>,
 } as const;
+
+/** Ausgang eines Ligakampfs (ADR 0033): nach Bändern am Ende des letzten Gangs. */
+export type Ligaausgang = 'sieg' | 'unentschieden' | 'niederlage';
+export const LIGAAUSGAENGE = ['sieg', 'unentschieden', 'niederlage'] as const satisfies readonly Ligaausgang[];
+/** Name je Ausgang für die Anzeige. */
+export const LIGAAUSGANG_NAMEN = {
+  sieg: 'Sieg', unentschieden: 'Unentschieden', niederlage: 'Niederlage',
+} as const satisfies Readonly<Record<Ligaausgang, string>>;
+
+/**
+ * Kampfliga (ADR 0033; Zahlen vorläufig, abzunehmen): je Liga und Jahr eine Tabelle von `gestuete` Gestüten – sieben
+ * Rivalen und das eigene (ersatzweise ein Gastkämpfer). Einfache Runde über die Spieltage (`FesttagDef.kampf`).
+ * - `punkte`: Tabellenpunkte je Ausgang (2 / 1 / 0); gleich viele Bänder nach dem letzten Gang sind ein Unentschieden.
+ * - `praemie`: Anteil der Siegprämie (`siegpraemie` je Liga) je Ausgang; Preisgelder laufen wie alle nicht über die Stellwerte.
+ * - `erfahrung`: Zuschlag auf `ERFAHRUNG.jeStart` je Ausgang.
+ * Am Jahresende ehrt der Verband die besten drei der Tabelle wie jede Jahreswertung (`JAHRESWERTUNG.ehrung`); der Erste
+ * bekommt den Ligapokal statt des Ehrentellers.
+ */
+export const KAMPFLIGA = {
+  gestuete: 8,
+  punkte: { sieg: 2, unentschieden: 1, niederlage: 0 },
+  praemie: { sieg: 1, unentschieden: 0.5, niederlage: 0 },
+  erfahrung: { sieg: 2, unentschieden: 1, niederlage: 0 },
+  siegpraemie: { dorf: 70, regional: 120, koeniglich: 180 },
+} as const satisfies {
+  readonly gestuete: number;
+  readonly punkte: Readonly<Record<Ligaausgang, number>>;
+  readonly praemie: Readonly<Record<Ligaausgang, number>>;
+  readonly erfahrung: Readonly<Record<Ligaausgang, number>>;
+  readonly siegpraemie: Readonly<Record<Liga, number>>;
+};
 
 export interface RivaleDef {
   readonly name: string;

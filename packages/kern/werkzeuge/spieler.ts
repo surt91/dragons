@@ -18,6 +18,12 @@
  * Minispiel: Der selbst geführte Start hat p ≈ `profil.p` ± 0,15 (normalverteilt, begrenzt auf 0–1); im Kampf kämpft
  * damit ein simulierter Pilot dieser Führungsgüte. Mit `ohneKampf` nennt er keinen Drachen im Kampf.
  *
+ * Kampfliga (ADR 0033): An jedem Spieltag stellt er in jeder Liga, die sein Ruf öffnet, einen Kämpfer auf (höchste
+ * Liga zuerst): den noch nicht genannten Drachen mit der besten Einschätzung gegen den Gegner laut Plan. Ist einer dort
+ * Favorit oder Podestkandidat, nennt er ihn vor den Starts im Feld (der Kampf ist ihm dann wichtiger); sonst nimmt er,
+ * wer nach den Starts im Feld übrig ist – chancenlos nie, Außenseiter nur in der Dorfliga. Den ersten Ligakampf des
+ * Festtags führt er selbst (zusätzlich zum selbst geführten Start im Feld), weitere das Personal.
+ *
  * Trainingsplatz (ADR 0022): Der Spieler baut die Anlage der Disziplin, in der die meisten seiner Drachen starten, erst
  * Stufe 1, mit einem Coach dieser Disziplin auch Stufe 2. Dann lässt er den Coach dem besten Starter ohne die
  * Meistertechnik einen Lehrauftrag geben. Übungsläufe spielt er nicht (sie ändern nichts am Stand).
@@ -52,7 +58,7 @@ import {
   zuchtbuch, zuchtnotizbuch, haltInfo, neuesSpiel, type NeuesSpielOptionen, START_PLAENE, type WeiterErgebnis, type SpielArt, erzeugeGruender, rassestandard,
   SCHATZSUCHE_DER_SZENE, abenteuerbuch, abenteuerbuchSeite, alsLeistung, ausflugsProbe, ergebnisBeiP, gegenstandsAngebot, kaufeGegenstand,
   type ProbenAusfuehrung, type ProbenEinschaetzung, WERKBANK_SZENEN, werkbank, pruefeFertigen, fertige, expeditionen, expeditionsPlanung, brecheAuf,
-  schonungsGrund,
+  schonungsGrund, wertetAlsLiga, type Ligaausgang,
 } from '../src/index.ts';
 
 export type Haltung = 'bindung' | 'zucht';
@@ -87,7 +93,10 @@ export type HandlungsArt =
 export interface StartProtokoll {
   readonly liga: Liga;
   readonly disziplin: Disziplin;
-  readonly platz: number;
+  /** Platz im Feld; fehlt beim Ligakampf (dafür `ausgang`). */
+  readonly platz?: number;
+  /** Nur beim Ligakampf: Sieg, Unentschieden oder Niederlage. */
+  readonly ausgang?: Ligaausgang;
   readonly teilnehmer: number;
   readonly selbst: boolean;
   readonly einschaetzung: string;
@@ -278,7 +287,9 @@ export function erzeugeSpieler(profil: Spielerprofil, seed: number): Spieler {
     if (halte.some((x) => x.art === 'jahreszeit')) s = bestaetigeZuwendung(s);
 
     // 6. Festtag und besondere Tage.
+    if (!profil.ohneKampf) s = ligakampf(s, tue, true);
     s = festtag(s, tue);
+    if (!profil.ohneKampf) s = ligakampf(s, tue, false);
     s = besondereTageNutzen(s, tue);
 
     // 7. Personal, Käufe, Geldnot.
@@ -630,6 +641,8 @@ export function erzeugeSpieler(profil: Spielerprofil, seed: number): Spieler {
       const a = startaussicht(s, v.id, d.id);
       const rang = (EINSCHAETZUNG_RANG[a.einschaetzung] ?? 0) + 4 * LIGA_RANG[v.liga];
       beste.set(v.disziplin, Math.max(beste.get(v.disziplin) ?? -1, rang));
+      // Den Ligakampf nennt er eigens (`ligakampf`): Er belegt keine Nennung.
+      if (wertetAlsLiga(v.disziplin)) continue;
       if (a.einschaetzung === 'chancenlos') continue;
       // Außenseiter nur in der Dorfliga (billig, bringt Erfahrung).
       if (a.einschaetzung === 'aussenseiter' && v.liga !== 'dorf') continue;
@@ -687,8 +700,45 @@ export function erzeugeSpieler(profil: Spielerprofil, seed: number): Spieler {
       tue('start', {
         gold: r.ergebnis.preisgeld - v.startgebuehr,
         start: {
-          liga: v.liga, disziplin: v.disziplin, platz: r.ergebnis.platz, teilnehmer: r.ergebnis.teilnehmer, selbst: fuehrung === 'selbst',
+          liga: v.liga, disziplin: v.disziplin, ...(r.ergebnis.platz !== undefined ? { platz: r.ergebnis.platz } : {}), teilnehmer: r.ergebnis.teilnehmer, selbst: fuehrung === 'selbst',
           einschaetzung: aussicht.einschaetzung, preisgeld: r.ergebnis.preisgeld, gebuehr: v.startgebuehr - gestundet + (r.ergebnis.einbehalten ?? 0), ruf: r.ergebnis.rufAenderung,
+          drachenId: a.drachenId, ...(r.ergebnis.blessurBis !== undefined ? { blessur: true as const } : {}),
+        },
+      });
+    }
+    return s;
+  }
+
+  /**
+   * Kampfliga: je Liga, die der Ruf öffnet (höchste zuerst), ein Kämpfer – der noch nicht genannte Drache mit der besten
+   * Einschätzung; chancenlos nie, Außenseiter nur in der Dorfliga. Den ersten Kampf führt er selbst.
+   */
+  function ligakampf(s0: Spielstand, tue: Tue, nurStarke: boolean): Spielstand {
+    let s = s0;
+    const f = festtagInWoche(s.woche);
+    if (!f) return s;
+    const mindestens = nurStarke ? EINSCHAETZUNG_RANG['podium']! : 0;
+    for (const v of [...f.veranstaltungen].filter((x) => wertetAlsLiga(x.disziplin)).sort((a, b) => LIGA_RANG[b.liga] - LIGA_RANG[a.liga])) {
+      if (v.liga !== 'dorf' && s.gestuet.geld < v.startgebuehr + 100) continue;
+      const kandidaten = stallDrachen(s).filter((d) => pruefeStart(s, v.id, d.id) === null).map((d) => startaussicht(s, v.id, d.id))
+        .filter((a) => a.einschaetzung !== 'chancenlos' && (a.einschaetzung !== 'aussenseiter' || v.liga === 'dorf'))
+        .filter((a) => (EINSCHAETZUNG_RANG[a.einschaetzung] ?? 0) >= mindestens)
+        .sort((a, b) => (EINSCHAETZUNG_RANG[b.einschaetzung] ?? 0) - (EINSCHAETZUNG_RANG[a.einschaetzung] ?? 0));
+      const a = kandidaten[0];
+      if (!a) continue;
+      const fuehrung: 'selbst' | 'personal' = a.selbstMoeglich ? 'selbst' : 'personal';
+      const r0 = bereiteStartVor(s, v.id, a.drachenId, { fuehrung });
+      const p = Math.min(1, Math.max(0, profil.p + 0.15 * zufall.gauss()));
+      const r = werteStartAus(r0.stand, r0.vorbereitung.start.id, fuehrung === 'selbst' ? p : 'coach');
+      s = r.stand;
+      if (fuehrung === 'personal') personalStarts.push({ woche: s.woche, disziplin: v.disziplin });
+      const gestundet = r0.vorbereitung.start.gestundet ?? 0;
+      tue('start', {
+        gold: r.ergebnis.preisgeld - v.startgebuehr,
+        start: {
+          liga: v.liga, disziplin: v.disziplin, ...(r.ergebnis.ligakampf ? { ausgang: r.ergebnis.ligakampf.ausgang } : {}), teilnehmer: r.ergebnis.teilnehmer,
+          selbst: fuehrung === 'selbst', einschaetzung: a.einschaetzung, preisgeld: r.ergebnis.preisgeld,
+          gebuehr: v.startgebuehr - gestundet + (r.ergebnis.einbehalten ?? 0), ruf: r.ergebnis.rufAenderung,
           drachenId: a.drachenId, ...(r.ergebnis.blessurBis !== undefined ? { blessur: true as const } : {}),
         },
       });

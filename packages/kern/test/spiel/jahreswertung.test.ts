@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  DISZIPLINEN, JAHRESWERTUNG, RIVALEN_GESTUETE, type Spielstand, type StartErgebnis, beendeWoche, bereiteStartVor, festtageImJahr,
+  DISZIPLINEN, JAHRESWERTUNG, KAMPFLIGA, RIVALEN_GESTUETE, type Spielstand, type StartErgebnis, beendeWoche, bereiteStartVor, festtageImJahr,
   jahreswertung, setzeGenotyp, werteStartAus, wertungsRangliste, wertungsTitel,
 } from '../../src/index.ts';
 import { fuegeTierHinzu, leeresGestuet } from './hilfen.ts';
@@ -23,6 +23,14 @@ describe('Jahreswertung der Gestüte (ADR 0013)', () => {
     expect(w.tabellen).toHaveLength(3 * DISZIPLINEN.length);
     const summe = JAHRESWERTUNG.punkte.reduce((a, b) => a + b, 0);
     for (const t of w.tabellen) {
+      if (t.modus === 'liga') {
+        // Kampfliga (ADR 0033): sieben Rivalen und das eigene Gestüt; jeder Rivale kämpft an jedem der sieben Spieltage.
+        expect(t.rangliste).toHaveLength(KAMPFLIGA.gestuete);
+        expect(t.tabelle.gewertet).toBe(7);
+        for (const z of t.tabelle.zeilen) expect(z.kaempfe).toBe(z.eigen ? 0 : 7);
+        expect(t.tabelle.zeilen.find((z) => z.eigen)!.rang).toBe(KAMPFLIGA.gestuete);
+        continue;
+      }
       expect(t.rangliste).toHaveLength(9);
       expect(t.rangliste.map((x) => x.gestuet).sort()).toEqual([s.gestuet.name, ...RIVALEN_GESTUETE].sort());
       // Je Festtag zählt je Gestüt nur sein bester Platz. Die Klassen nur seltener Arten (Artklasse Lindwurm,

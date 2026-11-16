@@ -9,7 +9,7 @@ import type { BildId, Requisit } from './typen.ts';
 
 /** Gezeichnete Form je Trophäenart, falls ein Bild fehlt (der Championpokal hat keine eigene und nimmt die des Meisterpokals). */
 const REQUISIT_FORM = {
-  pokal: 'pokal', rosette: 'rosette', meisterpokal: 'meisterpokal', championpokal: 'meisterpokal', ehrenteller: 'ehrenteller', urkunde: 'urkunde',
+  pokal: 'pokal', rosette: 'rosette', meisterpokal: 'meisterpokal', championpokal: 'meisterpokal', ligapokal: 'pokal', ehrenteller: 'ehrenteller', urkunde: 'urkunde',
 } as const satisfies Record<TrophaeenArt, string>;
 
 /** Material je Liga: Dorf Zinn, Regional Messing, Königlich Gold mit Krone. */
@@ -33,14 +33,15 @@ export function trophaeenRequisit(t: Trophaee): Requisit {
 const TROPHAEEN_ORDNER = 'trophaeenzimmer/trophaee-';
 
 /**
- * Gemaltes Bild einer Trophäe: Pokale je Disziplin und Material, Rosetten in Silber und Bronze, Meisterpokal,
+ * Gemaltes Bild einer Trophäe: Pokale je Disziplin und Material (auch der Ligapokal), Rosetten in Silber und Bronze, Meisterpokal,
  * Championpokal (Gold), Ehrenteller. `null`, wenn es keines gibt – auch für die Urkunde: Sie ist flach
  * (`TROPHAEEN_FORM`), steht nie im Pokalschrank und hängt im Trophäenzimmer als Erinnerung „Zuchterfolg“. Die
  * Trophäen stehen nur im Trophäenzimmer (ADR 0030); kleinere Verwendungen (Truhe, Fenster) zeigen dasselbe Bild verkleinert.
  */
 export function trophaeenBild(t: Trophaee): BildId | null {
   switch (t.art) {
-    case 'pokal': {
+    // Der Ligapokal (ADR 0033) ist der gemalte Kampf-Pokal seiner Liga: Zinn, Messing bzw. Gold.
+    case 'pokal': case 'ligapokal': {
       const { material } = t.liga === null ? OHNE_LIGA : LIGA_MATERIAL[t.liga];
       return t.disziplin ? `${TROPHAEEN_ORDNER}${t.disziplin}-${material}` : null;
     }

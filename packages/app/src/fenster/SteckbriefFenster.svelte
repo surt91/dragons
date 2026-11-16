@@ -5,6 +5,7 @@
 -->
 <script lang="ts">
   import {
+    startAusgangText,
     BESCHAEFTIGUNGEN, ERBKRANKHEITEN, FUTTER, LEISTUNGSATTRIBUTE, type LocusId, pruefeRuhestand,
     pruefeVermittlung, pruefeVerkauf, schickeInRuhestand, schonungsGrund, unterwegs, sichtbareInfo, technikInfo, veranstaltung, verkaufeDrache, verkaufspreis, vermittleDrache, vermittlungspreis,
     zuchtnotizbuch,
@@ -185,7 +186,7 @@
       {#if info.ergebnisse.length > 0}
         <h3>Wettbewerbe</h3>
         <ul class="liste-schlicht klein">
-          {#each info.ergebnisse as e (e.startId)}<li><Piktogramm name="pokal" /> {veranstaltung(e.veranstaltungId).name}: Platz {e.platz} von {e.teilnehmer}{e.preisgeld > 0 ? ` · ${formatGold(e.preisgeld)}` : ''}</li>{/each}
+          {#each info.ergebnisse as e (e.startId)}<li><Piktogramm name="pokal" /> {e.veranstaltung}: {startAusgangText(e)}{e.preisgeld > 0 ? ` · ${formatGold(e.preisgeld)}` : ''}</li>{/each}
         </ul>
       {/if}
     {:else if reiter === 'gene'}

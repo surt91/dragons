@@ -87,7 +87,7 @@
           <ul class="liste-schlicht klein rivale-begegnungen">
             {#each k.bilanz.liste.slice(0, 5) as b (b.veranstaltungId)}
               <li class="ausgang-{b.ausgang}">
-                {wann(b.woche)} · {LIGEN[b.liga][b.disziplin]}: du Platz {b.unserPlatz}, {b.drache}{b.seinPlatz !== null ? ` Platz ${b.seinPlatz}` : ''} – {AUSGANG[b.ausgang]}
+                {wann(b.woche)} · {LIGEN[b.liga][b.disziplin]}: {b.unserPlatz !== null ? `du Platz ${b.unserPlatz}, ` : 'Ligakampf gegen '}{b.drache}{b.seinPlatz !== null ? ` Platz ${b.seinPlatz}` : ''} – {AUSGANG[b.ausgang]}
               </li>
             {/each}
           </ul>

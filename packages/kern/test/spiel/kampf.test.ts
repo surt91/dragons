@@ -6,10 +6,11 @@ import { describe, expect, it } from 'vitest';
 import {
   AUFLOESUNG, BLESSUR, KAMPF, KAMPF_HOECHSTWERTUNG, KAMPF_PUNKTE, KOMMANDO, KOMMANDOS, type Kampfaufgabe, type Kommando, NPC_FELD, RINGREGELN,
   type Spielstand, Spielfehler, TECHNIKEN, TECHNIK, anschlagbrett, baueAus, beendeWoche, bereiteStartVor, blessurChance, blickMitAuge,
-  einsatzGrund, festtageImJahr, gegnerfeld, jahreswertung, kampf, kampfVerlauf, kampfwertung, kampfgegnerIndex, pruefeSchwerpunktZiel,
+  einsatzGrund, festtageImJahr, gegnerfeld, kampf, kampfVerlauf, kampfwertung, kampfgegnerIndex, pruefeSchwerpunktZiel,
   pruefeStart, pruefeTechnik, pruefeUebungslauf, schonungsGrund, startaussicht, startvorbereitung, technikWirkung, uebungsErgebnis,
-  uebungslauf, werteStartAus, festtag, veranstaltung, EINER_JE_GESTUET_TEXT, probeKampfaufgabe, NPC_ARTWERTE, ergebnisZahl,
+  uebungslauf, werteStartAus, festtag, veranstaltung, EINER_JE_GESTUET_TEXT, probeKampfaufgabe, NPC_ARTWERTE, ergebnisZahl, ergebnisText,
   SPIEL_ARTEN, RINGREGEL_REIHENFOLGE, type Kampfattribute, type SpielArt, kampfLage, KAMPF_AUSSICHT, kampfSiegquote,
+  KAMPFLIGA, eigeneZeile, gegnerImFeld, ligatabelle,
 } from '../../src/index.ts';
 import { OHNE_GRAD, aendereDrache, fuegeTierHinzu, leeresGestuet, reich } from './hilfen.ts';
 
@@ -245,10 +246,14 @@ function kampfstall(seed = 1, art: 'glutdrache' | 'funkendrache' = 'glutdrache')
 }
 
 describe('Kampf im Wettbewerb', () => {
-  it('jeder Festtag hat je Liga einen Kampf mit Ringregel; die Ringregel wechselt', () => {
+  it('jeder Spieltag hat je Liga einen Kampf mit Ringregel, Woche 11 keinen; die Ringregel wechselt', () => {
     const regeln = new Set<string>();
     for (const f of festtageImJahr(1)) {
       const k = f.veranstaltungen.filter((v) => v.disziplin === 'kampf');
+      if (f.wocheImJahr === 11) {
+        expect(k).toHaveLength(0);
+        continue;
+      }
       expect(k).toHaveLength(3);
       for (const v of k) expect(v.ringregel).toBe(f.ringregel);
       regeln.add(f.ringregel);
@@ -256,17 +261,17 @@ describe('Kampf im Wettbewerb', () => {
     expect(regeln.size).toBe(Object.keys(RINGREGELN).length);
   });
 
-  it('je Gestüt kämpft ein Drache je Veranstaltung; so wird nie gegen einen eigenen gelost', () => {
+  it('je Gestüt kämpft ein Drache je Spieltag; so kämpft nie ein eigener gegen einen eigenen', () => {
     const { s, ids, v } = kampfstall();
     expect(pruefeStart(s, v.id, ids[0]!)).toBeNull();
     const r = bereiteStartVor(s, v.id, ids[0]!, { fuehrung: 'personal' });
     expect(pruefeStart(r.stand, v.id, ids[1]!)).toBe(EINER_JE_GESTUET_TEXT);
-    // Der Losgegner ist einer der Gegner, nie ein eigener.
+    // Der Gegner laut Spielplan ist einer der Rivalen, nie ein eigener; ein Feld gibt es in der Liga nicht.
     expect(r.vorbereitung.kampfgegner?.gestuet).not.toBe(s.gestuet.name);
-    expect(r.vorbereitung.feld).toHaveLength(6);
+    expect(r.vorbereitung.feld).toHaveLength(0);
   });
 
-  it('der Losgegner bekommt sein Ergebnis aus dem Kampf; die Rangliste hat Sieger vor Verlierern', () => {
+  it('der Gegner bekommt sein Ergebnis aus dem Kampf; der Ligakampf endet nach Bändern und hat keinen Platz', () => {
     for (const seed of [1, 2, 3, 4]) {
       const { s, ids, v } = kampfstall(seed);
       const r0 = bereiteStartVor(s, v.id, ids[0]!);
@@ -274,29 +279,29 @@ describe('Kampf im Wettbewerb', () => {
       if (a.disziplin !== 'kampf') throw new Error('kein Kampf');
       const r = werteStartAus(r0.stand, r0.vorbereitung.start.id, { zuege: [{ kommando: 'abwehr' }] });
       const e = r.ergebnis;
-      expect(e.rangliste).toHaveLength(8);
+      expect(e.platz).toBeUndefined();
+      expect(e.rangliste).toHaveLength(0);
       expect(e.zweikampf).toBeDefined();
+      expect(e.ligakampf?.gegner.gestuet).toBe(r0.vorbereitung.kampfgegner?.gestuet);
       const los = kampfgegnerIndex(s.zufall.seed, v)!;
-      const gegner = gegnerfeld(s.zufall.seed, v, OHNE_GRAD)[los]!;
-      const eintrag = e.rangliste.find((x) => !x.eigen && x.gestuet === gegner.gestuet)!;
-      expect(eintrag.ergebnis).toBe(e.zweikampf!.gegnerErgebnis);
-      // Nie gewinnen beide Seiten einer Paarung.
-      expect(kampfwertung(e.ergebnis).sieg && kampfwertung(e.zweikampf!.gegnerErgebnis).sieg).toBe(false);
-      // Die Bänder am Ende stehen am Ergebnis; wer mehr behält, hat gewonnen.
+      const gegner = gegnerImFeld(r.stand, v)[los]!;
+      expect(gegner.ergebnis).toBe(e.zweikampf!.gegnerErgebnis);
+      // Die Bänder am Ende entscheiden: mehr ist ein Sieg, gleich viele ein Unentschieden.
       const b = e.zweikampf!.baender!;
       expect(b.eigen).toBeGreaterThanOrEqual(0);
       expect(b.gegner).toBeLessThanOrEqual(KAMPF.baender);
-      if (b.eigen !== b.gegner) expect(kampfwertung(e.ergebnis).sieg).toBe(b.eigen > b.gegner);
-      const siege = e.rangliste.map((x) => kampfwertung(x.ergebnis).sieg);
-      const ersterVerlierer = siege.indexOf(false);
-      if (ersterVerlierer >= 0) expect(siege.slice(ersterVerlierer).every((x) => !x)).toBe(true);
-      // Die Jahreswertung liest das Ergebnis aus diesem Kampf.
-      const spaeter = { ...r.stand, woche: r.stand.woche + 1 };
-      expect(jahreswertung(spaeter).tabellen.some((t) => t.disziplin === 'kampf' && t.rangliste.some((x) => x.eigen && x.punkte > 0))).toBe(e.platz <= 4);
+      expect(e.ligakampf?.ausgang).toBe(b.eigen > b.gegner ? 'sieg' : b.eigen < b.gegner ? 'niederlage' : 'unentschieden');
+      // Siegprämie statt Preisgeld nach Platz; kein Ruf je Kampf.
+      expect(e.preisgeld).toBe(Math.round(KAMPFLIGA.siegpraemie.dorf * KAMPFLIGA.praemie[e.ligakampf!.ausgang]));
+      expect(e.rufAenderung).toBe(0);
+      // Die Tabelle liest das Ergebnis schon in derselben Woche.
+      const z = eigeneZeile(ligatabelle(r.stand, 'dorf'));
+      expect(z.kaempfe).toBe(1);
+      expect(z.punkte).toBe(KAMPFLIGA.punkte[e.ligakampf!.ausgang]);
     }
   });
 
-  it('die Einschätzung im Kampf folgt der Siegquote gegen den Losgegner, nicht dem Platz unter den Siegern', () => {
+  it('die Einschätzung im Kampf folgt der Siegquote gegen den Gegner laut Spielplan', () => {
     const gesehen = new Set<string>();
     for (const seed of [1, 2, 3, 4, 5, 6, 7, 8]) {
       for (const art of ['glutdrache', 'funkendrache'] as const) {
@@ -406,7 +411,8 @@ describe('Techniken, Kampfring und Übungskampf', () => {
   it('die Übungstechniken senken Kosten nur unter ihrer Ringregel; das Ruhige Auge gilt in jedem Kampf', () => {
     const gelernt = { techniken: { rammstoss: TECHNIK.tage, ruhigesAuge: TECHNIK.tage } };
     for (const f of festtageImJahr(1)) {
-      const v = f.veranstaltungen.find((x) => x.disziplin === 'kampf')!;
+      const v = f.veranstaltungen.find((x) => x.disziplin === 'kampf');
+      if (!v) continue;
       const h = technikWirkung(gelernt, v).handhabung;
       expect(h.vorstossKosten).toBe(v.ringregel === 'draengen' ? -1 : 0);
       expect(h.ruhigesAuge).toBe(1);
@@ -465,9 +471,10 @@ describe('Techniken, Kampfring und Übungskampf', () => {
     expect(zuege.length).toBeGreaterThan(2);
   });
 
-  it('die Zahl der Rangliste zerlegt die Kampfwertung: Sieg und Punkte, nie die gespeicherte Summe', () => {
-    expect(ergebnisZahl('kampf', KAMPF_PUNKTE.sieg + 18)).toBe('Sieg, 18');
-    expect(ergebnisZahl('kampf', 7)).toBe('7');
+  it('alte Ranglisten des Kampfs zeigen nur den Sieg, nie die feinen Punkte oder die gespeicherte Summe (ADR 0033)', () => {
+    expect(ergebnisZahl('kampf', KAMPF_PUNKTE.sieg + 18)).toBe('Sieg');
+    expect(ergebnisZahl('kampf', 7)).toBe('–');
+    expect(ergebnisText('kampf', KAMPF_PUNKTE.sieg + 18)).toBe('Sieg');
   });
 
   describe('Abstimmung nach dem ersten Spielbild (2026-11-16)', () => {

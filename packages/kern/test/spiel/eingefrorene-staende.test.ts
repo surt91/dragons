@@ -102,7 +102,7 @@ describe('Eingefrorene Spielstände', () => {
     expect(s.gestuet.geld).toBeGreaterThan(roh.gestuet.geld);
     expect(s.wettbewerb.ergebnisse).toHaveLength(roh.wettbewerb.ergebnisse.length);
     for (const e of s.wettbewerb.ergebnisse) expect(e).toMatchObject({ liga: 'dorf', meisterschaft: false, festtag: expect.stringMatching(/^J\d+-W\d+$/) });
-    expect(pokale(s).length).toBe(s.wettbewerb.ergebnisse.filter((e) => e.platz <= 3).length);
+    expect(pokale(s).length).toBe(s.wettbewerb.ergebnisse.filter((e) => e.platz! <= 3).length);
     // Tagewerke werden zu Schwerpunkten.
     expect('tagewerke' in s).toBe(false);
     expect(s.zuwendung.schwerpunkte.filter((x) => x !== null).length).toBeGreaterThan(0);

@@ -5,7 +5,7 @@
 import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import {
-  DISZIPLINEN, P_SAUBER, WERTUNG, abstandText, alsLeistung, ergebnisBeiP, ergebnisText, ordnung, pAusErgebnis, platzUnter,
+  DISZIPLINEN, P_SAUBER, wertetAlsLiga, WERTUNG, abstandText, alsLeistung, ergebnisBeiP, ergebnisText, ordnung, pAusErgebnis, platzUnter,
   ranglistenZeilen, rennlauf, rennstrecke, rundeErgebnis, schiessaufgabe, schiessbezug, schiessstand, veranstaltungenInWoche,
   type Disziplin, type Platzierung, type Spielstand, type Zielwerte, bereiteStartVor, ergebnisWorte, schauErgebnis, startvorbereitung,
   werteStartAus,
@@ -29,7 +29,8 @@ describe('Einheiten und Ranglisten', () => {
   });
 
   it('was gleich aussieht, ist gleich platziert; was besser aussieht, steht weiter vorn', () => {
-    for (const disziplin of DISZIPLINEN) {
+    // Die Kampfliga hat keine Rangliste (ADR 0033); alte Kampf-Ranglisten zeigen nur noch „Sieg“.
+    for (const disziplin of DISZIPLINEN.filter((d) => !wertetAlsLiga(d))) {
       fc.assert(fc.property(fc.array(fc.double({ min: 1, max: 200, noNaN: true }), { minLength: 2, maxLength: 9 }), (roh) => {
         const rangliste: Platzierung[] = roh.map((x, i) => ({ name: `D${i}`, gestuet: 'G', ergebnis: rundeErgebnis(disziplin, x), eigen: false }))
           .sort(ordnung(disziplin));

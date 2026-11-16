@@ -35,6 +35,7 @@ import {
   type Disziplin, DISZIPLINEN, DISZIPLIN_NAMEN, type Drache, type Liga, type SpielArt, FARBSCHLAG, KOSTEN, VERMITTLUNG, ZUCHTBUCH, type Spielstand, type Veranstaltung, istSpielArt, LIGA_REIHENFOLGE, bindungsstufe, eigeneDrachen,
   festtagInWoche, gegnerfeld, generation, hauptart, kalender, lebensphase, phaenotypVon, schauwert, stallDrachen, standardtreue,
   startaussicht, pruefeStart, aussehenVon, basiswert, EXPEDITION_IDS, stellwerte, SCHWIERIGKEITEN, STELLGROESSEN,
+  KAMPFLIGA, eigeneZeile, ligatabelle, wertetAlsLiga,
 } from '../src/index.ts';
 import { type Haltung, type Handlung, type Spielerprofil, spiele } from './spieler.ts';
 import { gruendungAusText, paarText } from './gruenderpaare.ts';
@@ -125,7 +126,9 @@ interface Jahr {
   /** Ruf je Quelle: Starts, Ehrung, Halterbriefe, Vermittlung, Verkauf, Farbschlag, Gönner. */
   rufQuellen: Record<string, number>;
   /** Kontostand am Jahresende und der niedrigste an einem Halt. */
-  geld: number; geldMin: number; preisgeld: number; ehrung: number; startgebuehren: number; laufend: number; personal: number;
+  geld: number; geldMin: number; preisgeld: number; ehrung: number; startgebuehren: number;
+  /** Kampfliga (ADR 0033): Ehrung aus der Kampftabelle, Startgebühren der Kämpfe, Ausgänge, Punkte und bester Tabellenplatz am Jahresende. */
+  ehrungKampf: number; gebuehrKampf: number; liga: { unentschieden: number; niederlagen: number; punkte: number; platz: number | null; ligapokal: number }; laufend: number; personal: number;
   futter: number; verbandsgebuehr: number; deckgebuehren: number; eiErloes: number; vermittlungErloes: number; verkaufErloes: number;
   investiert: number; goenner: number; notunterbringung: number;
   eierGelegt: number; gelege: number; rueckdeckungen: number; deckrueden: number; gebruetet: number; anHalter: number;
@@ -148,7 +151,8 @@ const jahrLeer = (jahr: number): Jahr => ({
   disziplinPreisgeld: { schau: 0, rennen: 0, zielschiessen: 0, kampf: 0 }, disziplinRuf: { schau: 0, rennen: 0, zielschiessen: 0, kampf: 0 },
   schau: { starts: 0, siege: 0, podest: 0 }, rennen: { starts: 0, siege: 0, podest: 0 }, zielschiessen: { starts: 0, siege: 0, podest: 0 },
   kampf: { starts: 0, siege: 0, podest: 0 }, blessuren: 0, geschont: 0, festtageOhneStart: 0, festtageOhneMoeglichkeit: 0,
-  festtage: 0, ruf: 0, rufQuellen: {}, geld: 0, geldMin: Infinity, preisgeld: 0, ehrung: 0, startgebuehren: 0, laufend: 0, personal: 0, futter: 0, verbandsgebuehr: 0,
+  festtage: 0, ruf: 0, rufQuellen: {}, geld: 0, geldMin: Infinity, preisgeld: 0, ehrung: 0, ehrungKampf: 0, gebuehrKampf: 0,
+  liga: { unentschieden: 0, niederlagen: 0, punkte: 0, platz: null, ligapokal: 0 }, startgebuehren: 0, laufend: 0, personal: 0, futter: 0, verbandsgebuehr: 0,
   deckgebuehren: 0, eiErloes: 0, vermittlungErloes: 0, verkaufErloes: 0, investiert: 0, goenner: 0, notunterbringung: 0, eierGelegt: 0,
   gelege: 0, rueckdeckungen: 0, deckrueden: 0, gebruetet: 0, anHalter: 0, schlupfZuHause: 0, taubZuHause: 0, schlupfbriefe: 0,
   taubBeimHalter: 0, aufgezogen: 0, behalten: 0, vermittelt: 0, vermitteltErwachsen: 0, verkauft: 0, zugekauft: 0, eingetragen: 0,
@@ -252,26 +256,35 @@ function lauf(seed: number, profil: Spielerprofil): Lauf {
         if (st.selbst) j.minispiele++;
         const l = j.ligen[st.liga];
         const dz = j[st.disziplin];
+        // Ein Ligakampf hat keinen Platz: Er zählt als Start, ein Sieg als Sieg, aufs Podest kommt er nicht.
+        const sieg = st.platz === 1 || st.ausgang === 'sieg';
+        const podest = st.platz !== undefined && st.platz <= 3;
         for (const x of [l, dz, j.disziplinLigen[st.disziplin][st.liga]]) {
           x.starts++;
-          if (st.platz === 1) x.siege++;
-          if (st.platz <= 3) x.podest++;
+          if (sieg) x.siege++;
+          if (podest) x.podest++;
         }
+        if (st.ausgang) {
+          j.liga.punkte += KAMPFLIGA.punkte[st.ausgang];
+          if (st.ausgang === 'unentschieden') j.liga.unentschieden++;
+          if (st.ausgang === 'niederlage') j.liga.niederlagen++;
+        }
+        if (st.disziplin === 'kampf') j.gebuehrKampf += st.gebuehr;
         j.preisgeld += st.preisgeld;
         j.disziplinPreisgeld[st.disziplin] += st.preisgeld;
         j.disziplinRuf[st.disziplin] += st.ruf;
         quelle('Starts', st.ruf);
         j.startgebuehren += st.gebuehr;
-        if (st.platz <= 3) erstes.podest ??= h.woche;
+        if (podest) erstes.podest ??= h.woche;
         if (st.platz === 1) erstes.sieg ??= h.woche;
         if (st.liga === 'regional') {
           erstes.regionalStart ??= h.woche;
-          if (st.platz <= 3) erstes.regionalPodest ??= h.woche;
+          if (podest) erstes.regionalPodest ??= h.woche;
           if (st.platz === 1) erstes.regionalSieg ??= h.woche;
         }
         if (st.liga === 'koeniglich') {
           erstes.koeniglichStart ??= h.woche;
-          if (st.platz <= 3) erstes.koeniglichPodest ??= h.woche;
+          if (podest) erstes.koeniglichPodest ??= h.woche;
           if (st.platz === 1) erstes.koeniglichSieg ??= h.woche;
         }
       }
@@ -374,6 +387,16 @@ function lauf(seed: number, profil: Spielerprofil): Lauf {
       }
       const s = x.weiter.stand;
       j.ehrung = s.wettbewerb.ehrungen.filter((e) => e.jahr === j.jahr).reduce((a, e) => a + e.preisgeld, 0);
+      if (!OHNE_KAMPF) {
+        const kampfEhrungen = s.wettbewerb.ehrungen.filter((e) => e.jahr === j.jahr && wertetAlsLiga(e.disziplin));
+        j.ehrungKampf = kampfEhrungen.reduce((a, e) => a + e.preisgeld, 0);
+        j.liga.ligapokal = kampfEhrungen.filter((e) => e.rang === 1).length;
+        // Bester eigener Tabellenplatz am Jahresende (in einer Liga mit eigenen Kämpfen).
+        if (kalender(s.woche).jahr === j.jahr && kalender(s.woche).wocheImJahr >= 23) {
+          const plaetze = LIGA_REIHENFOLGE.map((l) => eigeneZeile(ligatabelle(s, l, j.jahr))).filter((z) => z.kaempfe > 0).map((z) => z.rang);
+          j.liga.platz = plaetze.length > 0 ? Math.min(...plaetze) : null;
+        }
+      }
       j.rufQuellen.Ehrung = s.wettbewerb.ehrungen.filter((e) => e.jahr === j.jahr).reduce((a, e) => a + e.ruf, 0);
       j.geldMin = Math.min(j.geldMin, s.gestuet.geld, x.nachZug.gestuet.geld);
       const ruf = s.gestuet.ruf;
@@ -696,6 +719,11 @@ function auswerten(laeufe: readonly Lauf[], titel: string): Zusammenfassung {
         return `${prozent(summe(laeufe, alleJahre, (x) => x.disziplinLigen.kampf[l].podest), n)} (${n})`;
       }).join(' / '),
       'Kampf: Siege (Anteil der Kampfstarts) / Blessuren je Jahr / Festtage mit geschontem Stammstarter je Jahr': `${prozent(summe(laeufe, alleJahre, (x) => x.kampf.siege), summe(laeufe, alleJahre, (x) => x.kampf.starts))} / ${komma(summe(laeufe, alleJahre, (x) => x.blessuren) / n / JAHRE, 2)} / ${komma(summe(laeufe, alleJahre, (x) => x.geschont) / n / JAHRE, 2)}`,
+      'Kampfliga: Kämpfe / Siege / Unentschieden / Niederlagen / Punkte je Jahr': [
+        (x: Jahr) => x.kampf.starts, (x: Jahr) => x.kampf.siege, (x: Jahr) => x.liga.unentschieden, (x: Jahr) => x.liga.niederlagen, (x: Jahr) => x.liga.punkte,
+      ].map((f) => komma(summe(laeufe, alleJahre, f) / n / JAHRE)).join(' / '),
+      'Kampfliga: bester Tabellenplatz am Jahresende (Median der Jahre mit Kämpfen) / Ligapokale je Lauf': `${komma(median(laeufe.flatMap((l) => l.jahre.flatMap((x) => (x.liga.platz === null ? [] : [x.liga.platz])))))} / ${komma(median(laeufe.map((l) => l.jahre.reduce((a, x) => a + x.liga.ligapokal, 0))))}`,
+      'Kampf: Ertrag je Jahr (Prämien + Ehrung; abzüglich Startgebühren)': `${komma(summe(laeufe, alleJahre, (x) => x.disziplinPreisgeld.kampf + x.ehrungKampf) / n / JAHRE, 0)} (${komma(summe(laeufe, alleJahre, (x) => x.disziplinPreisgeld.kampf + x.ehrungKampf - x.gebuehrKampf) / n / JAHRE, 0)})`,
     }),
     [`Preisgeld aus Starts je Lauf: ${PROBE_DISZIPLINEN.map((d) => DISZIPLIN_NAMEN[d]).join(' / ')} (Median)`]: PROBE_DISZIPLINEN
       .map((d) => komma(median(laeufe.map((l) => l.jahre.reduce((a, x) => a + x.disziplinPreisgeld[d], 0))), 0)).join(' / '),

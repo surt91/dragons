@@ -4,7 +4,8 @@
  * hat jede Art (`ARTKLASSEN`) ihre eigene Schau: Jeder reinrassige Drache startet in der Klasse seiner Art, gegen ein
  * Feld dieser Art; Mischlinge starten nur in der offenen Klasse. Das Rennen gibt es je Rennklasse (`RENNKLASSEN`,
  * ADR 0017): Flugrennen für Drachen, die fliegen, Bodenrennen für die übrigen, auf derselben Strecke.
- * Der Kampf (wettbewerbe.md) hat je Festtag und Liga eine Veranstaltung mit der Ringregel des Festtags (`RINGREGELN`).
+ * Der Kampf (wettbewerbe.md) hat an jedem Spieltag der Kampfliga (`FesttagDef.kampf`, ADR 0033) je Liga eine
+ * Veranstaltung mit der Ringregel des Festtags (`RINGREGELN`); in Woche 11 keinen.
  * Alles ist eine reine Funktion der Woche – der Kalender steht im Spielstand nicht.
  *
  * Für das Anschlagbrett und die Vorschau:
@@ -131,10 +132,17 @@ function baueFesttag(jahr: number, def: FesttagDef): Festtag {
           });
           break;
         case 'kampf':
-          veranstaltungen.push({
-            ...gemeinsam, id: `${id}-${liga}-kampf`, disziplin, ringregel,
-            name: `${def.name}: ${l.kampf} (${RINGREGELN[ringregel].name})`,
-          });
+          // Ein Spieltag der Kampfliga (ADR 0033); an einem freien Festtag (Woche 11) kein Kampf.
+          switch (def.kampf) {
+            case 'spieltag':
+              veranstaltungen.push({
+                ...gemeinsam, id: `${id}-${liga}-kampf`, disziplin, ringregel,
+                name: `${def.name}: ${l.kampf} (${RINGREGELN[ringregel].name})`,
+              });
+              break;
+            case 'frei': break;
+            default: def.kampf satisfies never;
+          }
           break;
         default: disziplin satisfies never;
       }

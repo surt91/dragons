@@ -44,3 +44,9 @@ Der Leistungskorridor aus ADR 0002 bleibt unangetastet. Drei Dinge rund um ihn p
 - **Personal:** Stallbursche mit Erwartungswert 0,40; Coaches mit 0,40 + 0,05 je Skill-Punkt (Skill 10 ergibt 0,90). Die Gehälter werden so eingestellt, dass sich ein Coach der Stufe 3 mit zwei regelmäßigen Startern trägt.
 - **Startaussicht:** ohne Messstand nur die Einschätzung in Worten und die Liste der Gegner (Gestüt und Art); mit Messstand oder einem Talentspäher der Stufe 3 Basiswert und Korridor des eigenen Drachen sowie sein Platz bei schwachem, durchschnittlichem und geübtem Spiel; zu einem Gegner-Gestüt das letzte bekannte Ergebnis in dieser Liga und Disziplin.
 - **Tagesform der Gegner:** verborgen, etwa ± 3 %. Die Einschätzung rechnet ohne sie.
+
+## Nachtrag 2026-11-17: Ligakampf zusätzlich (ADR 0033)
+
+Der Auftraggeber am 2026-11-17, wörtlich: „Vielleicht sollte man erlauben den Kampf immer zusätzlich zu anderen Wettbewerben selbst auszutragen (oder von einem Coach).“ Vorläufig gebaut (abzunehmen im Spieltest, wegen des „vielleicht“): Der **Ligakampf** der Kampfliga ([ADR 0033](0033-kampfliga.md)) ist die Ausnahme von „ein selbst geführter Start je Festtag“. Er belegt keine der drei Nennungen und darf zusätzlich zum selbst geführten Start im Feld selbst gekämpft werden (`SELBST_GEFUEHRT_JE_FESTTAG = { feld: 1, liga: 1 }`); sonst führt ihn das Personal oder der Assistenzmodus. Je Drache bleibt ein Start je Festtag, also gibt kein Drache doppelt Bindung. Die übrigen Disziplinen bleiben bei dieser Entscheidung.
+
+**Bewusste Folge:** Statt 8–10 Minispielen im Jahr sind es bis zu 15 (acht Festtage im Feld, sieben Spieltage der Liga); der simulierte Spieler der Langzeit-Probe spielt 13–15 im Jahr (vorher 8). Am Festtag laufen zwei Minispiele nacheinander: zuerst der Start im Feld, dann der Ligakampf; „Später antreten“ lässt den zweiten offen (er bleibt am Anschlagbrett und wird sonst am Wochenende vom Personal geführt).

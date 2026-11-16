@@ -168,3 +168,15 @@ export function bilanzText(b: Pick<RivalenBilanz, 'begegnungen' | 'siege' | 'nie
   if (b.begegnungen === 0) return 'Noch nicht begegnet';
   return `${b.begegnungen} ${b.begegnungen === 1 ? 'Begegnung' : 'Begegnungen'} · ${b.siege} Mal du vorn · ${b.niederlagen} Mal er vorn`;
 }
+
+const ORDNUNGSZAHLEN = ['Erster', 'Zweiter', 'Dritter', 'Vierter', 'Fünfter', 'Sechster', 'Siebter', 'Achter'] as const;
+
+/** Tabellenplatz als Wort: „Erster“, „Zweiter“ …, darüber „9.“ (Kampfliga, ADR 0033). */
+export function ordnungszahl(rang: number): string {
+  return ORDNUNGSZAHLEN[rang - 1] ?? `${rang}.`;
+}
+
+/** „1 Punkt“, „2 Punkte“. */
+export function punkteText(x: number): string {
+  return `${x} ${x === 1 ? 'Punkt' : 'Punkte'}`;
+}

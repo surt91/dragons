@@ -1,13 +1,16 @@
 <!--
   Jahreswertung der Gestüte (Anschlagbrett, Pokalschrank, Ergebnisse), gesetzt als Kontobuch: Zeilenlinien in blauer
   Tinte, rote Spaltenlinien vor Punkten und Plätzen, Medaillen als Lasur mit Tintenrand. Oben steht je Liga und Disziplin eine Karte
-  mit dem eigenen Rang, den Punkten und dem Abstand zum Nachbarn; ein Klick wählt die Wertung. Darunter steht nur
+  mit dem eigenen Rang, den Punkten und dem Abstand zum Nachbarn; ein Klick wählt die Wertung. Der Kampf zählt in der
+  Tabelle der Kampfliga (ADR 0033, `LigaTabelle`); ihr Erster bekommt am Jahresende den Ligapokal. Darunter steht nur
   die gewählte Rangliste aller neun Gestüte: Rang (Platz 1 bis 3 als Medaille), Punkte mit Balken und die Plätze
   1 bis 4 in eigenen Spalten. Das eigene Gestüt ist hervorgehoben; die Gestüte der Rivalen mit Züchter öffnen ihre
   Dossier (ADR 0027, ADR 0030; nur bei Rivalen, denen das Gestüt begegnet ist). Dazu die bisherigen Ehrungen.
 -->
 <script lang="ts">
-  import { DISZIPLINEN, DISZIPLIN_NAMEN, JAHRESWERTUNG, LIGEN, jahreswertung, kalender, rivaleBegegnet, rivaleMitGesicht, wertungsTitel, type Wertungstabelle } from '@drachen/kern';
+  import { DISZIPLINEN, DISZIPLIN_NAMEN, JAHRESWERTUNG, LIGEN, eigeneZeile, jahreswertung, kalender, rivaleBegegnet, rivaleMitGesicht, wertungsTitel, type Wertungstabelle } from '@drachen/kern';
+  import LigaTabelle from '../lib/komponenten/LigaTabelle.svelte';
+  import type { InfoSchluessel } from '../lib/katalog.ts';
   import { oberflaeche } from '../lib/oberflaeche.svelte.ts';
   import Fenster from './Fenster.svelte';
   import Info from '../lib/komponenten/Info.svelte';
@@ -26,7 +29,24 @@
 
   const schluessel = (t: Wertungstabelle) => `${t.liga}-${t.disziplin}`;
   const eigene = (t: Wertungstabelle) => t.rangliste.find((r) => r.eigen);
-  const dabei = (t: Wertungstabelle) => (eigene(t)?.plaetze.reduce((a, b) => a + b, 0) ?? 0) > 0 || (eigene(t)?.punkte ?? 0) > 0;
+  /** Ist das eigene Gestüt in dieser Wertung angetreten? Im Feld mit einem Platz oder Punkten, in der Kampfliga mit einem Kampf. */
+  function dabei(t: Wertungstabelle): boolean {
+    switch (t.modus) {
+      case 'feld': return (eigene(t)?.plaetze.reduce((a, b) => a + b, 0) ?? 0) > 0 || (eigene(t)?.punkte ?? 0) > 0;
+      case 'liga': return eigeneZeile(t.tabelle).kaempfe > 0;
+      default: return t satisfies never;
+    }
+  }
+  /** Erklärung je Art der Wertung. */
+  const WERTUNG_INFO = { feld: 'jahreswertung', liga: 'kampfliga' } as const satisfies Record<Wertungstabelle['modus'], InfoSchluessel>;
+  /** Überschrift einer Wertung: im Feld der Titel des Besten, in der Kampfliga die Liga. */
+  function ueberschrift(t: Wertungstabelle): string {
+    switch (t.modus) {
+      case 'feld': return wertungsTitel(t.liga, t.disziplin);
+      case 'liga': return `Kampfliga · ${LIGEN[t.liga].bezeichnung}`;
+      default: return t satisfies never;
+    }
+  }
   /** Abstand zum Nachbarn in einem Satz: Vorsprung des Ersten, sonst Rückstand auf den Platz davor. */
   function abstand(t: Wertungstabelle): string {
     const ich = eigene(t);
@@ -79,7 +99,11 @@
   </div>
   {#if tabelle}
     <section class="rangliste">
-      <h3><Piktogramm name={DISZIPLIN_ANZEIGE[tabelle.disziplin].piktogramm} /> {wertungsTitel(tabelle.liga, tabelle.disziplin)}<Info von="jahreswertung" /> <span class="klein leise abstand">{abstand(tabelle)}</span></h3>
+      <h3><Piktogramm name={DISZIPLIN_ANZEIGE[tabelle.disziplin].piktogramm} /> {ueberschrift(tabelle)}<Info von={WERTUNG_INFO[tabelle.modus]} /> <span class="klein leise abstand">{abstand(tabelle)}</span></h3>
+      {#if tabelle.modus === 'liga'}
+        <p class="klein leise" data-ligapokal>{tabelle.tabelle.gewertet} von {tabelle.tabelle.spieltage} Spieltagen · Ligapokal für den Ersten<Info von="ligapokal" /></p>
+        <LigaTabelle tabelle={tabelle.tabelle} titel={ueberschrift(tabelle)} />
+      {:else}
       <table class="tabelle">
         <caption class="unsichtbar">{wertungsTitel(tabelle.liga, tabelle.disziplin)}</caption>
         <thead>
@@ -103,12 +127,13 @@
           {/each}
         </tbody>
       </table>
+      {/if}
     </section>
   {/if}
   {#if ehrungen.length > 0}
     <h3><Piktogramm name="stern" /> Ehrungen des Gestüts</h3>
     <ul class="klein">
-      {#each ehrungen as e, i (i)}<li>Jahr {e.jahr}: Platz {e.rang} in {wertungsTitel(e.liga, e.disziplin)} · {e.punkte} Punkte · {e.preisgeld} Gold · Ruf +{e.ruf}</li>{/each}
+      {#each ehrungen as e, i (i)}<li>Jahr {e.jahr}: {e.rang === 1 ? wertungsTitel(e.liga, e.disziplin) : `Platz ${e.rang}, ${LIGEN[e.liga].bezeichnung} ${DISZIPLIN_NAMEN[e.disziplin]}`} · {e.punkte} Punkte · {e.preisgeld} Gold · Ruf +{e.ruf}</li>{/each}
     </ul>
   {/if}
   {#snippet fuss()}<button class="knopf" type="button" onclick={schliessen}>Schließen</button>{/snippet}

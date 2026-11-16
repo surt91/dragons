@@ -32,6 +32,7 @@ import { DISZIPLIN_NAMEN, JAHRESWERTUNG, LIGA_REIHENFOLGE, LIGEN, ZIELBAHNEN } f
 import { ARTEN } from '../daten/arten.ts';
 import type { BriefEntwurf } from './post.ts';
 import { ehreGestuete } from './jahreswertung.ts';
+import { startAusgangText } from './kampfliga.ts';
 import { archiviereWettbewerb, besterCoach, werteStartAus } from './wettbewerb.ts';
 import { zuchtnotizbuch } from './wissen.ts';
 import { brutWoche } from './zucht.ts';
@@ -166,7 +167,7 @@ export function beendeWoche(stand: Spielstand): { stand: Spielstand; bericht: Wo
     s = r.stand;
     ereignisse.push({
       art: 'wettbewerb',
-      text: `Platz ${r.ergebnis.platz} für ${s.drachen[start.drachenId]?.rufname} ${imWettbewerb(r.ergebnis.liga, r.ergebnis.disziplin)}`
+      text: `${startAusgangText(r.ergebnis)} für ${s.drachen[start.drachenId]?.rufname} ${imWettbewerb(r.ergebnis.liga, r.ergebnis.disziplin)}`
         + (r.ergebnis.preisgeld > 0 ? `, ${r.ergebnis.preisgeld} Gold.` : '.'),
       drachenId: start.drachenId,
     });

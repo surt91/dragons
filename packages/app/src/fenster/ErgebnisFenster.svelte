@@ -1,5 +1,7 @@
 <!--
-  Ergebnisse eines Festtags als Urkunde: alle eigenen Starts (selbst geführt bzw. vom Personal), je Platz, Ergebnis in
+  Ergebnisse eines Festtags als Urkunde: alle eigenen Starts (selbst geführt bzw. vom Personal). Ein Ligakampf (ADR 0033)
+  zeigt Ausgang, Bänder, Punkte, den Gegner und den Tabellenplatz danach, dazu die Siegprämie; keinen Platz, keine
+  Rangliste und keine feinen Punkte. Sonst je Platz, Ergebnis in
   der Einheit der Disziplin (Rennzeit, Punkte, ADR 0021), ein Satz, was den Ausschlag gab, Preisgeld, Ruf (mit dem
   Hinweis, wenn der Ruf-Deckel der Liga ihn schluckt), Erfahrung und – bei einem Sieg in der Meisterschaft – der
   Meistertitel. Die Rangliste nennt die Werte aller Starter; beim selbst geführten Start ist sie offen. Kennzahlen
@@ -8,11 +10,11 @@
 -->
 <script lang="ts">
   import {
-    type GegnerAnzeige, type StartErgebnis, ergebnisWorte, festtag, gespeichertesErgebnisText, kalender, kampfAushang, kampfwertung, meistertitel,
-    ranglistenZeilen, Spielfehler, startzahlenSichtbar, veranstaltung,
+    KAMPFLIGA, LIGAAUSGANG_NAMEN, LIGEN, type LigaGegner, type StartErgebnis, baenderStand, ehrenplatz, eigenerLigaausgang, eigeneZeile, ergebnisWorte, festtag,
+    gespeichertesErgebnisText, kalender, ligaGegner, ligatabelle, meistertitel, ranglistenZeilen, Spielfehler, startzahlenSichtbar, veranstaltung,
   } from '@drachen/kern';
   import AushaengeschildMarke from '../lib/komponenten/AushaengeschildMarke.svelte';
-  import { KAMPFAUSGANG, siegerAus } from '../minispiele/kampf/texte.ts';
+  import { ordnungszahl, punkteText } from '../lib/texte.ts';
   import Fenster from './Fenster.svelte';
   import Info from '../lib/komponenten/Info.svelte';
   import Piktogramm from '../lib/komponenten/Piktogramm.svelte';
@@ -40,24 +42,35 @@
     }
   });
   const ergebnisse = $derived(s.wettbewerb.ergebnisse.filter((e) => e.festtag === festtagId).sort((a, b) => (a.fuehrung === 'selbst' ? -1 : 0) - (b.fuehrung === 'selbst' ? -1 : 0)));
-  const sieg = $derived(ergebnisse.some((e) => e.platz === 1));
-  /** Wie der Betreff der Siegerurkunde im Kern: „Siegerurkunde für <Rufname>“. */
-  const sieger = $derived(ergebnisse.filter((e) => e.platz === 1).map((e) => (s.drachen[e.drachenId] ? kurzname(s.drachen[e.drachenId]!) : e.drachenId)).join(' und '));
+  const sieg = $derived(ergebnisse.some((e) => ehrenplatz(e) === 1));
+  /** Wie der Betreff der Siegerurkunde im Kern: „Siegerurkunde für <Rufname>“ (ein Ligakampf bringt keine Urkunde). */
+  const sieger = $derived(ergebnisse.filter((e) => ehrenplatz(e) === 1).map((e) => (s.drachen[e.drachenId] ? kurzname(s.drachen[e.drachenId]!) : e.drachenId)).join(' und '));
   const anteil = (k: { min: number; max: number }, x: number) => Math.max(0, Math.min(1, (x - k.min) / Math.max(0.1, k.max - k.min)));
   const PLATZ = ['Gold', 'Silber', 'Bronze'];
 
-  /** Der Losgegner eines Kampfs (mit Aushängeschild), aus der Veranstaltung; `null` bei anderen Disziplinen. */
-  function kampfgegnerVon(e: StartErgebnis): GegnerAnzeige | null {
-    if (!e.zweikampf) return null;
+  /** Der Gegner eines Ligakampfs laut Spielplan (mit Aushängeschild); `null`, wenn es die Veranstaltung nicht mehr gibt. */
+  function ligagegnerVon(e: StartErgebnis): LigaGegner | null {
     try {
-      return kampfAushang(s, veranstaltung(e.veranstaltungId))?.gegner ?? null;
+      return ligaGegner(s.zufall.seed, veranstaltung(e.veranstaltungId));
     } catch (fehler) {
       // Eine Veranstaltung, die es nicht mehr gibt, ist ein Spielfehler; alles andere gehört in die Konsole
       if (!(fehler instanceof Spielfehler)) console.error(fehler);
       return null;
     }
   }
+
+  /** Tabellenplatz nach diesem Kampf, solange er der jüngste ist (in seiner Woche), sonst `null`. */
+  function tabellenplatz(e: StartErgebnis): number | null {
+    if (e.woche !== s.woche) return null;
+    return eigeneZeile(ligatabelle(s, e.liga, kalender(e.woche).jahr)).rang;
+  }
 </script>
+
+{#snippet fuehrung(e: StartErgebnis)}
+  <span class="klein leise">
+    · {#if e.fuehrung === 'selbst'}selbst geführt<Info von="selbstFuehren" />{#if e.quelleP === 'assistenz'} · Assistenzmodus<Info von="assistenzmodus" />{/if}{:else}vom Personal geführt{/if}
+  </span>
+{/snippet}
 
 <Fenster breite="breit" titel={sieg ? `Siegerurkunde für ${sieger}` : `Ergebnisse: ${name}`} untertitel={sieg ? name : undefined} onschliessen={schliessen}>
   {#if ergebnisse.length === 0}
@@ -73,48 +86,64 @@
           {#if d}<DrachenBild aussehen={drachenAussehen(s, d.id)} alt="" groesse="mini" grund="keiner" />{/if}
           <div>
             <p class="titel"><strong>{d ? kurzname(d) : e.drachenId}</strong> bei „{e.veranstaltung}“</p>
-            <p class="platz">
-              {#if e.platz <= 3}<span class="medaille m{e.platz}" aria-hidden="true">{e.platz}</span>{/if}
-              <strong>Platz {e.platz} von {e.teilnehmer}</strong>{e.platz <= 3 ? ` (${PLATZ[e.platz - 1]})` : ''}
-              <strong class="ergebnis ziffern" data-ergebnis={e.startId}>{gespeichertesErgebnisText(e, e.ergebnis)}</strong>
-              <span class="klein leise">
-                · {#if e.fuehrung === 'selbst'}selbst geführt<Info von="selbstFuehren" />{#if e.quelleP === 'assistenz'} · Assistenzmodus<Info von="assistenzmodus" />{/if}{:else}vom Personal geführt{/if}
-              </span>
-            </p>
+            {#if e.platz !== undefined}
+              {@const platz = e.platz}
+              <p class="platz">
+                {#if platz <= 3}<span class="medaille m{platz}" aria-hidden="true">{platz}</span>{/if}
+                <strong>Platz {platz} von {e.teilnehmer}</strong>{platz <= 3 ? ` (${PLATZ[platz - 1]})` : ''}
+                <strong class="ergebnis ziffern" data-ergebnis={e.startId}>{gespeichertesErgebnisText(e, e.ergebnis)}</strong>
+                {@render fuehrung(e)}
+              </p>
+            {:else}
+              {@const a = eigenerLigaausgang(e)}
+              {@const b = e.zweikampf?.baender ? baenderStand(e.zweikampf.baender) : null}
+              {@const rang = tabellenplatz(e)}
+              <p class="platz" data-ligaausgang={a}>
+                <strong data-ergebnis={e.startId}>{LIGAAUSGANG_NAMEN[a]}</strong>
+                {#if b}<strong class="ziffern">{b.gewonnen} : {b.verloren} Bänder</strong>{/if}
+                <span>· {punkteText(KAMPFLIGA.punkte[a])}<Info von="kampfliga" /></span>
+                {#if rang !== null}<span data-tabellenplatz={rang}>· jetzt {ordnungszahl(rang)} der {LIGEN[e.liga].bezeichnung}</span>{/if}
+                {@render fuehrung(e)}
+              </p>
+            {/if}
             {#if e.zweikampf}
-              {@const g = kampfgegnerVon(e)}
-              {@const ich = kampfwertung(e.ergebnis)}
-              {@const er = kampfwertung(e.zweikampf.gegnerErgebnis)}
+              {@const g = ligagegnerVon(e)}
               <p class="zweikampf" data-zweikampf={e.startId}>
-                <strong>{KAMPFAUSGANG[siegerAus(e.ergebnis, e.zweikampf.gegnerErgebnis)].wort}</strong> gegen
-                {#if g?.aushaengeschild}<AushaengeschildMarke rivale={g.aushaengeschild.rivale} imJahr={g.aushaengeschild.imJahr} kopf={24} />{:else}<strong>{g?.name ?? 'den Losgegner'}</strong>{/if}
-                {#if e.zweikampf.baender}<span>· Bänder {e.zweikampf.baender.eigen} : {e.zweikampf.baender.gegner}</span>{/if}
-                <span>· {ich.punkte} zu {er.punkte} Punkten<Info von="kampfwertung" /></span>
+                <span>gegen</span>
+                {#if g?.aushaengeschild}<AushaengeschildMarke rivale={g.aushaengeschild.rivale} imJahr={g.aushaengeschild.imJahr} kopf={24} />{:else}<strong>{e.ligakampf?.gegner.name ?? g?.name ?? 'den Gegner'}</strong>{/if}
+                <span class="leise">{e.ligakampf?.gegner.gestuet ?? g?.gestuet ?? ''}</span>
+                {#if e.platz !== undefined}<span>· {LIGAAUSGANG_NAMEN[eigenerLigaausgang(e)]}</span>{/if}
               </p>
             {/if}
             {#if e.blessurBis !== undefined}
               <p class="blessur" data-blessur={e.startId}><Piktogramm name="warnung" /> Blessur: geschont, ab Woche {kalender(e.blessurBis).wocheImJahr} wieder einsatzbereit<Info von="blessur" /></p>
             {/if}
             <p class="worte" data-worte={e.startId}>{ergebnisWorte(e).text}{#if i === 0}<Info von="ausschlag" />{/if}</p>
-            {#if e.meisterschaft && e.platz === 1}
+            {#if e.meisterschaft && ehrenplatz(e) === 1}
               <p class="meister"><span aria-hidden="true">★</span> {meistertitel(e.liga, e.disziplin)} – Titel für ein Jahr!<Info von="meisterschaft" /></p>
             {/if}
           </div>
         </div>
         <p class="reihe klein">
-          <span class="abzeichen glut"><Piktogramm name="muenze" /> {e.preisgeld > 0 ? `+${formatGold(e.preisgeld)}` : 'kein Preisgeld'}</span>
+          {#if e.ligakampf}
+            <span class="abzeichen glut" data-siegpraemie><Piktogramm name="muenze" /> {e.preisgeld > 0 ? `Siegprämie +${formatGold(e.preisgeld)}` : 'keine Siegprämie'}</span>
+          {:else}
+            <span class="abzeichen glut"><Piktogramm name="muenze" /> {e.preisgeld > 0 ? `+${formatGold(e.preisgeld)}` : 'kein Preisgeld'}</span>
+          {/if}
           {#if e.einbehalten}<span class="abzeichen">Startgebühr −{formatGold(e.einbehalten)}</span>{/if}
-          <span class="abzeichen see"><Piktogramm name="stern" /> Ruf {e.rufAenderung > 0 ? `+${e.rufAenderung}` : 'unverändert'}{#if i === 0}<Info von="ruf" />{/if}</span>
+          {#if !e.ligakampf}<span class="abzeichen see"><Piktogramm name="stern" /> Ruf {e.rufAenderung > 0 ? `+${e.rufAenderung}` : 'unverändert'}{#if i === 0}<Info von="ruf" />{/if}</span>{/if}
           <span class="abzeichen">Erfahrung +{formatEins(e.erfahrung)}{#if i === 0}<Info von="erfahrung" />{/if}</span>
           {#if e.fuehrung === 'selbst'}<span class="abzeichen moos"><Piktogramm name="herz" /> Bindung gestärkt<Info von="bindung" /></span>{/if}
         </p>
         {#if e.rufGedeckelt}<p class="klein leise">{e.rufAenderung > 0 ? 'Mehr Ruf bringt diese Liga nicht' : 'Diese Liga bringt dir keinen Ruf mehr'}<Info von="rufGrenze" />.</p>
         {:else if e.rufAmFesttagVergeben}<p class="klein leise">Ruf gab es heute schon für einen besseren Platz<Info von="rufFesttag" />.</p>{/if}
-        <details class="klein" open={e.fuehrung === 'selbst' && !rangliste.gekuerzt}>
-          <summary>Rangliste{rangliste.gekuerzt ? ' (Auszug)' : ''}</summary>
-          <Wertungsliste wertung={e} zeilen={rangliste.zeilen} lueckeDanach={rangliste.lueckeDanach} feld={{ seed: s.zufall.seed, veranstaltungId: e.veranstaltungId }} />
-          {#if rangliste.gekuerzt}<p class="leise">Auszug: Podest und deine Drachen von {e.teilnehmer} Teilnehmern.</p>{/if}
-        </details>
+        {#if rangliste.zeilen.length > 0}
+          <details class="klein" open={e.fuehrung === 'selbst' && !rangliste.gekuerzt}>
+            <summary>Rangliste{rangliste.gekuerzt ? ' (Auszug)' : ''}</summary>
+            <Wertungsliste wertung={e} zeilen={rangliste.zeilen} lueckeDanach={rangliste.lueckeDanach} feld={{ seed: s.zufall.seed, veranstaltungId: e.veranstaltungId }} />
+            {#if rangliste.gekuerzt}<p class="leise">Auszug: Podest und deine Drachen von {e.teilnehmer} Teilnehmern.</p>{/if}
+          </details>
+        {/if}
         {#if e.quelleP !== 'assistenz'}
           <details class="klein">
             <summary>Aufschlüsselung</summary>

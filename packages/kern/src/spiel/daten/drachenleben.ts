@@ -394,7 +394,7 @@ export const BLESSUR = {
 export const BLESSUR_TEXTE = {
   schonung: '{name} hat eine Blessur und wird geschont; ab Woche {woche} ist {er} wieder einsatzbereit.',
   lebensbuch: 'Blessur {anlass}: {er} wird ein paar Wochen geschont.',
-  ereignis: '{name} hat sich {anlass} eine Blessur geholt und wird geschont; ab Woche {woche} ist {er} wieder einsatzbereit.',
+  ereignis: '{name} hat sich {anlass} eine Blessur geholt; ab Woche {woche} ist {er} wieder einsatzbereit.',
   geheilt: '{name} ist wieder ganz gesund.',
 } as const;
 

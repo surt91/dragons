@@ -6,7 +6,7 @@
  * So spielt sich ein Spiel mit ihnen genauso wie ohne sie.
  */
 import { RIVALEN_ANLASS, RIVALEN_BRIEFE, RIVALEN_POST, type RivalenAnlass } from './daten/rivalen.ts';
-import { RIVALEN, type RivaleId } from './daten/wettbewerb.ts';
+import { type Ligaausgang, RIVALEN, type RivaleId } from './daten/wettbewerb.ts';
 import { type Festtag, festtageImJahr, festtagInWoche, imWettbewerb, ligaImDativ, mitFesttag, veranstaltung, wettbewerbImAkkusativ } from './festtage.ts';
 import { festerZufall, fuelleText, kalender } from './grundlagen.ts';
 import { briefschluss, schreibeBrief } from './post.ts';
@@ -15,7 +15,7 @@ import {
   zuechter, zuechterName,
 } from './rivalen.ts';
 import type { Spielstand, StartErgebnis } from './typen.ts';
-import { ordnungFuer } from './wettbewerb-einheit.ts';
+import { ehrenplatz } from './wettbewerb-einheit.ts';
 import { feldBesetzung } from './wettbewerb-wertung.ts';
 
 /** Glückwunsch- und Stichelbriefe eines Rivalen im laufenden Spieljahr. */
@@ -23,14 +23,22 @@ function briefeImJahr(stand: Spielstand, id: RivaleId, jahr: number): number {
   return stand.post.filter((b) => b.rivale?.id === id && kalender(b.woche).jahr === jahr && RIVALEN_ANLASS[b.rivale.anlass].zaehltZurGrenze).length;
 }
 
+/** Brief nach dem direkten Ligakampf je Ausgang (aus Sicht des eigenen Gestüts); ein Unentschieden bleibt ohne Brief. */
+const LIGA_BRIEF = {
+  sieg: 'ligasieg', unentschieden: null, niederlage: 'liganiederlage',
+} as const satisfies Readonly<Record<Ligaausgang, RivalenAnlass | null>>;
+
 interface Anlass {
   readonly anlass: RivalenAnlass;
   readonly e: StartErgebnis;
+  /** Zusätzliche Platzhalter (im Ligakampf `{gegner}`). */
+  readonly extra?: Readonly<Record<string, string>>;
 }
 
 /**
  * Anlass für einen Brief nach einem Festtag: ein eigener Sieg in einem Feld mit einem Drachen des Rivalen
- * (Glückwunsch), sonst ein Sieg seines Aushängeschilds vor einem eigenen Drachen (Stichelei); `null` ohne Anlass.
+ * (Glückwunsch) bzw. im Ligakampf gegen sein Gestüt (`ligasieg`), sonst ein Sieg seines Aushängeschilds vor einem
+ * eigenen Drachen (Stichelei) bzw. über ihn im Ligakampf (`liganiederlage`); `null` ohne Anlass.
  */
 function anlassAmFesttag(stand: Spielstand, f: Festtag, id: RivaleId): Anlass | null {
   const g = RIVALEN.find((r) => r.id === id)!;
@@ -39,8 +47,28 @@ function anlassAmFesttag(stand: Spielstand, f: Festtag, id: RivaleId): Anlass | 
   for (const v of f.veranstaltungen) {
     const eigene = stand.wettbewerb.ergebnisse.filter((e) => e.veranstaltungId === v.id);
     if (eigene.length === 0 || !feldBesetzung(seed, v).some((s) => s.rivale === g)) continue;
-    const bester = eigene.reduce((a, b) => (b.platz < a.platz ? b : a));
-    if (bester.platz === 1) return { anlass: 'glueckwunsch', e: bester };
+    // Ligakampf (ADR 0033): nur nach dem direkten Kampf gegen dieses Gestüt.
+    const liga = eigene.find((e) => e.ligakampf?.gegner.gestuet === g.name);
+    if (liga?.ligakampf) {
+      const extra = { gegner: liga.ligakampf.gegner.name };
+      const anlass = LIGA_BRIEF[liga.ligakampf.ausgang];
+      switch (anlass) {
+        case 'ligasieg': return { anlass, e: liga, extra };
+        case 'liganiederlage': {
+          // Gestichelt wird nur, wenn sein Aushängeschild gewonnen hat.
+          const schild = aushaengeschilderImFeld(seed, v).find((a) => a.rivale === id);
+          if (!stichelei && schild && istAushaengeschild(schild, liga.ligakampf.gegner)) stichelei = { anlass, e: liga, extra };
+          break;
+        }
+        case null: break;
+        default: anlass satisfies never;
+      }
+      continue;
+    }
+    const mitPlatz = eigene.filter((e) => ehrenplatz(e) !== null);
+    if (mitPlatz.length === 0) continue;
+    const bester = mitPlatz.reduce((a, b) => (ehrenplatz(b)! < ehrenplatz(a)! ? b : a));
+    if (ehrenplatz(bester) === 1) return { anlass: 'glueckwunsch', e: bester };
     const schild = aushaengeschilderImFeld(seed, v).find((a) => a.rivale === id);
     const letzte = eigene[eigene.length - 1]!;
     const sieger = siegerDerRangliste(letzte);
@@ -93,7 +121,7 @@ export function rivalenPost(stand: Spielstand, woche: number): Spielstand {
     if (f) {
       const a = anlassAmFesttag(s, f, id);
       if (a && briefeImJahr(s, id, jahr) < RIVALEN_POST.jeRivaleUndJahr && festerZufall(seed, `rivalenpost:${f.id}:${id}`).chance(RIVALEN_POST.chance)) {
-        s = schreibe(s, id, a.anlass, aushaengeschild(seed, id, jahr)!, {}, a.e);
+        s = schreibe(s, id, a.anlass, aushaengeschild(seed, id, jahr)!, a.extra ?? {}, a.e);
       }
       const letzterFesttag = festtageImJahr(jahr).at(-1)?.id === f.id;
       const schild = aushaengeschild(seed, id, jahr)!;

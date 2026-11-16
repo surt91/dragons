@@ -1848,23 +1848,64 @@
     ]
   },
   "hof/trainingsplatz": {
-    "datei": "platzhalter/hof/trainingsplatz.svg",
+    "datei": "hof/trainingsplatz.webp",
     "art": "sprite",
-    "breite": 260,
-    "hoehe": 150,
+    "breite": 504,
+    "hoehe": 334,
     "fuss": [
-      0.5,
+      0.2877,
       1.0
     ],
     "stand": [
-      0.1,
-      0.9
+      0.2262,
+      0.5853
     ],
     "schwerpunkt": [
-      0.5,
-      0.5
+      0.5068,
+      0.5152
     ],
-    "platzhalter": true
+    "quelle": "werkzeuge/raeume/insitu.py: hof-trainingsplatz s5",
+    "schattenVersatz": [
+      -11,
+      -3
+    ],
+    "schatten": "hof/trainingsplatz-schatten"
+  },
+  "hof/trainingsplatz-schatten": {
+    "datei": "hof/trainingsplatz-schatten.webp",
+    "art": "schatten",
+    "breite": 534,
+    "hoehe": 359
+  },
+  "hof/trainingsplatz-winter": {
+    "datei": "hof/trainingsplatz-winter.webp",
+    "art": "sprite",
+    "breite": 516,
+    "hoehe": 344,
+    "fuss": [
+      0.3043,
+      0.9971
+    ],
+    "stand": [
+      0.2345,
+      0.5969
+    ],
+    "schwerpunkt": [
+      0.5013,
+      0.5303
+    ],
+    "quelle": "werkzeuge/raeume/insitu.py: hof-trainingsplatz-winter s4",
+    "schattenVersatz": [
+      -11,
+      -3
+    ],
+    "schatten": "hof/trainingsplatz-winter-schatten"
+  },
+  "hof/trainingsplatz-winter-schatten": {
+    "datei": "hof/trainingsplatz-winter-schatten.webp",
+    "art": "schatten",
+    "breite": 546,
+    "hoehe": 368
   },
   "kontor/abreisskalender": {
     "datei": "kontor/abreisskalender.webp",

@@ -11,7 +11,6 @@ Danach das Manifest neu schreiben:  python3 -I packages/app/werkzeuge/raumbilder
 
 from __future__ import annotations
 
-import math
 from pathlib import Path
 
 ZIEL = Path(__file__).resolve().parent.parent / "src" / "raeume" / "bilder" / "platzhalter"
@@ -226,93 +225,12 @@ def stadt() -> str:
     return svg("\n".join(teile), "Stadt · Markt")
 
 
-# ------------------------------------------------------------------ Trainingsplatz (ADR 0022)
-
-# Größe der eingesetzten Anlagen (Bildteile) in Bühnenpixeln; das Panorama ist gemalt (werkzeuge/raeume, Skizze nach
-# layout.TRAININGSPLATZ)
-ANLAGE_B, ANLAGE_H = 560, 400
-
-
-def bildteil(inhalt: str, titel: str, b: int = ANLAGE_B, h: int = ANLAGE_H) -> str:
-    """Eingesetzter Bildteil mit transparentem Grund, gestricheltem Rahmen und Beschriftung „Platzhalter“."""
-    return (
-        f'<svg xmlns="http://www.w3.org/2000/svg" width="{b}" height="{h}" viewBox="0 0 {b} {h}">\n'
-        f"<title>Platzhalter: {titel}</title>\n{inhalt}\n"
-        f'<rect x="3" y="3" width="{b - 6}" height="{h - 6}" rx="8" fill="none" stroke="#e8c060" stroke-width="3" stroke-dasharray="12 8"/>'
-        f'<g font-family="Georgia, serif"><rect x="14" y="14" width="{max(220, 24 + 11 * len(titel))}" height="50" rx="5" fill="#2a1a0c" fill-opacity=".75"/>'
-        '<text x="26" y="34" font-size="13" fill="#e8c060" letter-spacing="2">PLATZHALTER</text>'
-        f'<text x="26" y="54" font-size="17" fill="#fff1c8">{titel}</text></g>\n</svg>\n'
-    )
-
-
-def praesentationsring(stufe: int) -> str:
-    teile = []
-    if stufe == 2:
-        # Tribüne und Richterpult hinten
-        teile.append('<path d="M70 200h420l-30-70H100Z" fill="#8a6a44" stroke="#3a2410" stroke-width="3"/>'
-                     '<path d="M85 175h390M95 152h370" stroke="#5a3a1e" stroke-width="4"/>'
-                     '<rect x="250" y="95" width="60" height="40" fill="#6b4a2b" stroke="#3a2410" stroke-width="3"/>')
-    teile.append('<ellipse cx="280" cy="300" rx="250" ry="88" fill="#e2cc96" stroke="#3a2410" stroke-width="3"/>'
-                 '<ellipse cx="280" cy="300" rx="235" ry="78" fill="none" stroke="#7a5532" stroke-width="10"/>')
-    for i in range(14):
-        w = math.pi * 2 * i / 14
-        x, y = 280 + 238 * math.cos(w), 300 + 80 * math.sin(w)
-        teile.append(f'<rect x="{x - 4:.0f}" y="{y - 26:.0f}" width="8" height="28" fill="#5a3a1e"/>')
-    name = "Präsentationsring" if stufe == 1 else "Schauring mit Tribüne"
-    return bildteil("".join(teile), f"{name} (Stufe {stufe})")
-
-
-def flugparcours(stufe: int) -> str:
-    teile = ['<path d="M20 390c120-40 240-60 520-70v70Z" fill="#9b8e78" stroke="#5d564b" stroke-width="3"/>']
-    masten = [(110, 330), (250, 310), (400, 300)] if stufe == 1 else [(80, 330), (190, 300), (300, 290), (410, 270), (510, 250)]
-    hoehe = 170 if stufe == 1 else 250
-    if stufe == 2:
-        teile.append('<path d="M300 330l240-140v200H260Z" fill="#8a7f6a" stroke="#5d564b" stroke-width="3"/>')
-    for i, (x, y) in enumerate(masten):
-        farbe = ["#b03a2a", "#2a5a8a", "#c8a030"][i % 3]
-        teile.append(f'<path d="M{x} {y}V{y - hoehe}" stroke="#4a2e18" stroke-width="8"/>'
-                     f'<path d="M{x + 4} {y - hoehe}l60 18-60 18Z" fill="{farbe}" stroke="#3a2410" stroke-width="2"/>')
-    name = "Flugparcours" if stufe == 1 else "Großer Flugparcours"
-    return bildteil("".join(teile), f"{name} (Stufe {stufe})")
-
-
-def schiessstand(stufe: int) -> str:
-    teile = ['<path d="M30 390l120-140h300l90 140Z" fill="#c9b47e" stroke="#7a6a40" stroke-width="3"/>']
-    scheiben = [(200, 250), (290, 245), (380, 250)] if stufe == 1 else [(170, 250), (250, 240), (330, 235), (410, 240)]
-    for x, y in scheiben:
-        teile.append(f'<path d="M{x} {y}v-20" stroke="#4a2e18" stroke-width="5"/>'
-                     f'<circle cx="{x}" cy="{y - 50}" r="32" fill="#e8d8a0" stroke="#3a2410" stroke-width="3"/>'
-                     f'<circle cx="{x}" cy="{y - 50}" r="18" fill="none" stroke="#b03a2a" stroke-width="5"/>'
-                     f'<circle cx="{x}" cy="{y - 50}" r="5" fill="#b03a2a"/>')
-    # Bank mit Tonkrügen vorn
-    teile.append('<rect x="70" y="330" width="170" height="14" fill="#6b4a2b" stroke="#3a2410" stroke-width="2"/>')
-    for x in (95, 135, 175, 215):
-        teile.append(f'<path d="M{x - 12} 330c-6-30 6-38 12-38s18 8 12 38Z" fill="#b0643a" stroke="#3a2410" stroke-width="2"/>')
-    if stufe == 2:
-        for x in (470, 520):
-            teile.append(f'<path d="M{x} 330V180" stroke="#4a2e18" stroke-width="6"/><path d="M{x} 182l38 10-38 10Z" fill="#e8e0d0" stroke="#3a2410" stroke-width="2"/>')
-    name = "Schießstand" if stufe == 1 else "Großer Schießstand"
-    return bildteil("".join(teile), f"{name} (Stufe {stufe})")
-
-
-def hof_trainingsplatz() -> str:
-    """Trainingsplatz auf der Übersicht: kleines umzäuntes Feld mit Ring, Mast und Scheibe (Kartenmaßstab)."""
-    inhalt = ('<path d="M10 140l40-90h160l40 90Z" fill="#c8c08a" stroke="#5a4a2a" stroke-width="3"/>'
-              '<ellipse cx="95" cy="110" rx="45" ry="16" fill="#e2cc96" stroke="#5a3a1e" stroke-width="3"/>'
-              '<path d="M170 120V60" stroke="#4a2e18" stroke-width="4"/><path d="M172 60l24 7-24 7Z" fill="#b03a2a"/>'
-              '<circle cx="215" cy="95" r="12" fill="#e8d8a0" stroke="#b03a2a" stroke-width="3"/>')
-    return bildteil(inhalt, "Trainingsplatz", 260, 150)
-
-
 def main() -> None:
     ZIEL.mkdir(parents=True, exist_ok=True)
     dateien = {
         "bruthaus/bruthaus-1.svg": bruthaus(1), "bruthaus/bruthaus-2.svg": bruthaus(2), "bruthaus/bruthaus-3.svg": bruthaus(3),
         "kontor/kontor-1.svg": kontor(1), "kontor/kontor-2.svg": kontor(2), "kontor/kontor-3.svg": kontor(3),
         "stadt/stadt.svg": stadt(),
-        **{f"trainingsplatz/{name}-{s}.svg": f(s) for name, f in (("praesentationsring", praesentationsring), ("flugparcours", flugparcours),
-                                                                  ("schiessstand", schiessstand)) for s in (1, 2)},
-        "hof/trainingsplatz.svg": hof_trainingsplatz(),
     }
     for name, text in dateien.items():
         pfad = ZIEL / name

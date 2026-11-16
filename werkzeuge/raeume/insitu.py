@@ -882,6 +882,21 @@ AUFTRAEGE: dict[str, dict] = {
          "of four straw targets in front of a tall backstop wall of wooden planks, and at the side of the lane stand "
          "two tall poles with white wind vanes and long streamers. The bench with the jugs stays in front."),
     )},
+    # Trainingsplatz auf der Übersicht (hof-sommer, Bildpixel = Kern-x + 344): Anker trainingsplatz (Fuß x 320,
+    # y 565, b 210) auf der freien Wiese links vom Kontor, unter dem Labor; deckt dort nur Busch und Stein
+    "hof-trainingsplatz": {"hg": "hof/hof-sommer", "rahmen": (559, 450, 769, 565), "zoom": 3, "raum": _HOF,
+                           "was": "a small training ground for dragons", "kurz": "fenced training ground",
+                           "desc": ("a small fenced training ground on the meadow, seen from high above at the same "
+                                    "angle as the landscape: a rectangle of trampled grass and sand inside a low "
+                                    "wooden rail fence; in it a small oval sand ring, two tall thin wooden masts with "
+                                    "red pennants and a round straw target on a stand." + KEIN_TEXT)},
+    # Winterfassung als Bearbeitung derselben Form. Herbst und Frühling (2026-11-16 probiert) unterschieden sich kaum
+    # vom Sommer: Freigestellt sind nur Zaun, Ring, Masten und Scheibe, kein Gras; sie zeigen das Sommerbild.
+    "hof-trainingsplatz-winter": {"basis": "hof-trainingsplatz", "was": "fenced training ground",
+                                  "kurz": "fenced training ground",
+                                  "wie": "it is now winter: snow covers the ground inside and around the fence and "
+                                         "lies on the rails, on the target and on the ring; the masts and pennants "
+                                         "stay as they are."},
     # Strohlager der Notunterbringung vorn im Gang (Anker not-1: x 760, y 884, b 300, h 80)
     "stall-strohlager": {"hg": "stall/stall-1", "rahmen": (610, 806, 910, 888), "zoom": 1.5, "raum": _STALL,
                          "was": "a straw bed on the floor",

@@ -85,6 +85,8 @@ describe('Raum Trainingsplatz', () => {
       expect(Math.abs((a.b ?? 0) - (x1 - x0)), `${schluessel} b`).toBeLessThanOrEqual(1);
     };
     for (const [k, a] of Object.entries(ANLAGEN_LAGE)) pruefe(`trainingsplatz/${k}`, a, 0);
+    // Übersicht: Bild mit 344 px Seitenreserve, Anker im Kern
+    for (const k of ['trainingsplatz', 'trainingsplatz-winter']) pruefe(`hof/${k}`, HOF.anker[k]!, 344);
   });
 
   it('zeigt nur gebaute Anlagen, je Stufe ihr Bild (Platzhalter erkennbar), und davor die Coaches', () => {

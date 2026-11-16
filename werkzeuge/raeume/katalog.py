@@ -511,6 +511,14 @@ _add("neu-schreiberin-portraet", Bild("portraets/verband", PORTRAET.replace(" On
                                       "else.", " Only this person, isolated on the same plain paper, nothing else."),
                                       referenzen=["@figuren/schreiberin"], seeds=[3, 4, 5], geaendert_min=0,
                                       diff_max=999))
+# Porträt des Schießmeisters (2026-11-16) als Bearbeitung der gelieferten Figur (das Rohbild der Figur liegt nicht
+# mehr vor; die App-Fassung ist schon im Stil). Ohne Porträt zeigte das Personenfenster einen Ausschnitt der Figur.
+ZIELE["portraets/schiessmeister-konrad"] = ("sprite", 600)
+_add("neu-schiessmeister-konrad-portraet", Bild(
+    "portraets/schiessmeister-konrad", PORTRAET.replace(" Only this person, isolated, nothing else.",
+                                                        " Only this person, isolated on plain cream paper, nothing "
+                                                        "else."),
+    referenzen=["app:figuren/schiessmeister-konrad"], seeds=[3, 4, 5], geaendert_min=0, diff_max=999))
 
 # Requisiten der App: Strohlager (Notunterbringung im Stallgang), Pergament, Lebensbuch, Bilderrahmen, Rosetten in
 # Silber und Bronze (Pokale der Plätze 2 und 3)

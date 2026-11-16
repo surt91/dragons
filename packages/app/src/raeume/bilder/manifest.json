@@ -3029,6 +3029,25 @@
     ],
     "quelle": "werkzeuge/raeume/figuren_freistellen.py: portraets/handlerin-ammerland objekt-s3"
   },
+  "portraets/schiessmeister-konrad": {
+    "datei": "portraets/schiessmeister-konrad.webp",
+    "art": "sprite",
+    "breite": 611,
+    "hoehe": 600,
+    "fuss": [
+      0.4992,
+      1.0
+    ],
+    "stand": [
+      0.0,
+      1.0
+    ],
+    "schwerpunkt": [
+      0.4834,
+      0.6385
+    ],
+    "quelle": "werkzeuge/raeume/figuren_freistellen.py: portraets/schiessmeister-konrad neu-schiessmeister-konrad-portraet-s3"
+  },
   "portraets/stallbursche": {
     "datei": "portraets/stallbursche.webp",
     "art": "sprite",

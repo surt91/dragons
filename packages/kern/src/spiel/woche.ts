@@ -189,10 +189,11 @@ export function beendeWoche(stand: Spielstand): { stand: Spielstand; bericht: Wo
   const drachen = eigeneDrachen(s).sort((a, b) => idNummer(a.id) - idNummer(b.id));
   const mentoren = drachen.filter((d) => d.status === 'ruhestand');
   const umfeld: Umfeld = {
-    stallTiere: drachen.filter((d) => d.status === 'stall').length,
+    // Wer auf Expedition ist, ist keine Gesellschaft und kein Beschützer; er frisst aber weiter (Futterkosten, Stimmung).
+    stallTiere: drachen.filter((d) => d.status === 'stall' && !istUnterwegs(s, d.id)).length,
     notunterbringung: new Set(vorher.notunterbringung),
     mentoren,
-    beschuetzerImStall: drachen.filter((d) => d.status === 'stall' && hatEigenheit(d, 'beschuetzer')).map((d) => d.id),
+    beschuetzerImStall: drachen.filter((d) => d.status === 'stall' && !istUnterwegs(s, d.id) && hatEigenheit(d, 'beschuetzer')).map((d) => d.id),
     stallStufe: gebaeudeStufe(s, 'stall'),
   };
   const mentorFaktor = 1 + LEBEN.mentorTraining * Math.min(LEBEN.mentorMax, mentoren.length);

@@ -134,6 +134,7 @@ export const EXPEDITION_TEXTE = {
   schonUnterwegs: 'Dorthin ist schon jemand unterwegs.',
   falscheDauer: 'Diese Dauer passt nicht zur Expedition.',
   nichtEigen: 'Der Drache gehört nicht zum Gestüt.',
+  keinDrache: 'Kein Drache im Stall.',
   ruhestand: '{name} genießt den Ruhestand.',
   zuJung: '{name} ist noch zu jung für eine Expedition.',
   erschoepft: '{name} ist zu erschöpft für eine Expedition.',

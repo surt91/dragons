@@ -24,6 +24,7 @@
   import { spiel } from '../lib/spiel.svelte.ts';
   import { oberflaeche } from '../lib/oberflaeche.svelte.ts';
   import { datumText } from '../lib/texte.ts';
+  import { anzahl } from '../raeume/hilfen.ts';
   import type { InfoSchluessel } from '../lib/katalog.ts';
 
   let { ziel: zielStart, schliessen }: { ziel?: string; schliessen: () => void } = $props();
@@ -155,7 +156,7 @@
                   </h4>
                   <p class="klein">{e.beschreibung}</p>
                   {#if e.unterwegs}<p class="unterwegs" data-unterwegs>{e.unterwegs} ist unterwegs.</p>{/if}
-                  {#if e.versuche > 0 && e.zustand !== 'abgeschlossen'}<p class="klein leise">{e.versuche === 1 ? 'Ein Versuch' : `${e.versuche} Versuche`}, zuerst {e.erstesMal ? erstesMalText(e.erstesMal) : ''}</p>{/if}
+                  {#if e.versuche > 0 && e.zustand !== 'abgeschlossen'}<p class="klein leise">{anzahl(e.versuche, 'Versuch', 'Versuche')}, zuerst {e.erstesMal ? erstesMalText(e.erstesMal) : ''}</p>{/if}
                   {#if e.gelungen !== null}<p class="klein" data-gelungen>Gelungen {datumText(e.gelungen)}{e.erstesMal?.drache ? `, zuerst mit ${e.erstesMal.drache}` : ''}</p>{/if}
                   {#if e.fehlt.length > 0}
                     <p class="fehlt" data-fehlt>Fehlt: {e.fehlt.join(', ')}</p>

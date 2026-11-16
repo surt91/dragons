@@ -6,7 +6,7 @@
   `brecheAuf`, `unterwegs`). Erreichbar aus dem Abenteuerbuch (Knopf „Planen“ an der Expedition).
 -->
 <script lang="ts">
-  import { brecheAuf, expeditionsPlanung, pruefeExpedition, type ProbenEinschaetzung, unterwegs } from '@drachen/kern';
+  import { EXPEDITION_TEXTE, brecheAuf, expeditionsPlanung, pruefeExpedition, type ProbenEinschaetzung, unterwegs } from '@drachen/kern';
   import Fenster from './Fenster.svelte';
   import Aktionsknopf from '../lib/komponenten/Aktionsknopf.svelte';
   import Info from '../lib/komponenten/Info.svelte';
@@ -33,8 +33,8 @@
   const drachenId = $derived(
     planung ? (drachenWahl ?? planung.kandidaten.find((k) => k.grund === null)?.drachenId ?? planung.kandidaten[0]?.drachenId ?? null) : null,
   );
-  const grund = $derived(planung ? (drachenId ? pruefeExpedition(s, expedition, drachenId, planung.wochen) : 'Kein Drache im Stall.') : null);
-  const weg = $derived(unterwegs(s)[0] ?? null);
+  const grund = $derived(planung ? (drachenId ? pruefeExpedition(s, expedition, drachenId, planung.wochen) : EXPEDITION_TEXTE.keinDrache) : null);
+  const weg = $derived(unterwegs(s).find((u) => u.expedition === expedition) ?? null);
   let frage = $state(false);
 
   const EINSCHAETZUNG = { leicht: 'leicht', machbar: 'machbar', schwer: 'schwer' } as const satisfies Record<ProbenEinschaetzung, string>;

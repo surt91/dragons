@@ -11,7 +11,7 @@ import {
   expeditionsPlanung, fertige, festtagInWoche, gefertigterGegenstand, haltInfo, istUnterwegs, karte, naechsteWoche, pruefeAusbau,
   pruefeAusflug, pruefeExpedition, pruefeFertigen, pruefeRuhestand, pruefeSchwerpunktZiel, pruefeStart, pruefeTechnik,
   pruefeUebungslauf, pruefeVerpaarung, pruefeVermittlung, serialisiere, startaussicht, szeneMoeglich, unterwegs, verkaufeDrache,
-  waehleImAusflug, werkbank, weiter, alleErfuellt, pruefeVerkauf,
+  waehleImAusflug, werkbank, weiter, alleErfuellt, pruefeVerkauf, pruefeSchauvorbereitung,
 } from '../../src/index.ts';
 import type { AusflugErgebnisDef, AusflugSzeneDef } from '../../src/spiel/daten/ausfluege.ts';
 import { vermerkeSzene } from '../../src/spiel/ausflug.ts';
@@ -197,6 +197,8 @@ describe('Expeditionen', () => {
     expect(pruefeUebungslauf(baueAus(weg, 'flugparcours'), a, { disziplin: 'rennen', strecke: 'sprint' })).toBe(grund);
     expect(pruefeVermittlung(weg, a)).toBe(grund);
     expect(pruefeRuhestand(weg, a)).toBe(grund);
+    expect(pruefeSchauvorbereitung(weg, a)).toBe(grund);
+    expect(pruefeFertigen(mitGegenstaenden(weg, 'rohgranat'), 'ring', a)).toBe(grund);
     expect(() => verkaufeDrache(weg, a)).toThrow(grund);
     // Ein zweiter Drache kann nicht zugleich aufbrechen.
     expect(pruefeExpedition(weg, 'nordklippen', b, 2)).toMatch(/schon jemand/);

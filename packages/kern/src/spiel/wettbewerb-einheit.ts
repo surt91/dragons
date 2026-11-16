@@ -72,8 +72,20 @@ export function ergebnisText(disziplin: Disziplin, x: number): string {
 
 /** Ergebnis als Zahl ohne Einheit (für Tabellen mit Spaltenkopf): „83,45“, „37“, „78,4“. */
 export function ergebnisZahl(disziplin: Disziplin, x: number): string {
-  return zahl(rundeErgebnis(disziplin, x), WERTUNG[disziplin].stellen);
+  const w = WERTUNG[disziplin];
+  return ZAHL[w.einheit](rundeErgebnis(disziplin, x), w.stellen);
 }
+
+/** Zahl ohne Einheit; im Kampf zerlegt (`kampfwertung`): „Sieg, 18“ bzw. „7“ – nie die gespeicherte Summe. */
+const ZAHL: Readonly<Record<Einheit, (x: number, stellen: number) => string>> = {
+  zeit: (x, stellen) => zahl(x, stellen),
+  punkte: (x, stellen) => zahl(x, stellen),
+  richterpunkte: (x, stellen) => zahl(x, stellen),
+  kampf: (x) => {
+    const k = kampfwertung(x);
+    return k.sieg ? `Sieg, ${k.punkte}` : String(k.punkte);
+  },
+};
 
 /** Name der Wertung für Spaltenköpfe: „Zeit“, „Punkte“. */
 export function wertungsName(disziplin: Disziplin): string {

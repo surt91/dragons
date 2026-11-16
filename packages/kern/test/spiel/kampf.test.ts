@@ -8,7 +8,7 @@ import {
   type Spielstand, Spielfehler, TECHNIKEN, TECHNIK, anschlagbrett, baueAus, beendeWoche, bereiteStartVor, blessurChance, blickMitAuge,
   einsatzGrund, festtageImJahr, gegnerfeld, jahreswertung, kampf, kampfVerlauf, kampfwertung, kampfgegnerIndex, pruefeSchwerpunktZiel,
   pruefeStart, pruefeTechnik, pruefeUebungslauf, schonungsGrund, startaussicht, startvorbereitung, technikWirkung, uebungsErgebnis,
-  uebungslauf, werteStartAus, festtag, veranstaltung, EINER_JE_GESTUET_TEXT, probeKampfaufgabe, NPC_ARTWERTE,
+  uebungslauf, werteStartAus, festtag, veranstaltung, EINER_JE_GESTUET_TEXT, probeKampfaufgabe, NPC_ARTWERTE, ergebnisZahl,
 } from '../../src/index.ts';
 import { OHNE_GRAD, aendereDrache, fuegeTierHinzu, leeresGestuet, reich } from './hilfen.ts';
 
@@ -440,5 +440,10 @@ describe('Techniken, Kampfring und Übungskampf', () => {
       expect(g.matt.eigen).toBe(kampf.fehltKraft(a.eigen, vorher, 'vorstoss'));
     }
     expect(zuege.length).toBeGreaterThan(2);
+  });
+
+  it('die Zahl der Rangliste zerlegt die Kampfwertung: Sieg und Punkte, nie die gespeicherte Summe', () => {
+    expect(ergebnisZahl('kampf', KAMPF_PUNKTE.sieg + 18)).toBe('Sieg, 18');
+    expect(ergebnisZahl('kampf', 7)).toBe('7');
   });
 });

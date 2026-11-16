@@ -1,13 +1,18 @@
 <!--
   Ergebnis eines besonderen Tags (Ausflug, Technik üben, Schauvorbereitung, Brutpflege): kurze Szene mit Text und
-  Wirkungen. Hat der Tag einen Bindungsmoment ausgelöst, führt „Weiter“ zu seiner Szene.
+  Wirkungen. Hat der Tag einen Bindungsmoment ausgelöst, führt „Weiter“ zu seiner Szene. Verlangte die Wahl eines
+  Ausflugs eine Probe, steht ihr Ausgang darüber (aus dem Kern: gelungen oder nicht, Ergebnis und Schwelle bzw. die
+  Grabungsstelle); eine misslungene Probe lässt sich beim nächsten Ausflug dorthin wiederholen.
 -->
 <script lang="ts">
-  import type { TagErgebnis } from '@drachen/kern';
+  import { type ProbenErgebnis, type TagErgebnis, ergebnisText } from '@drachen/kern';
   import Fenster from './Fenster.svelte';
   import DrachenBild from '../lib/komponenten/DrachenBild.svelte';
   import EiBild from '../lib/komponenten/EiBild.svelte';
+  import Info from '../lib/komponenten/Info.svelte';
   import Piktogramm from '../lib/komponenten/Piktogramm.svelte';
+  import { feldName } from '../minispiele/kartelesen/ansicht.ts';
+  import { PROBEN_ART, probenArt } from '../minispiele/proben.ts';
   import { spiel } from '../lib/spiel.svelte.ts';
   import { oberflaeche } from '../lib/oberflaeche.svelte.ts';
   import { drachenAussehen } from '../raeume/hilfen.ts';
@@ -16,10 +21,22 @@
 
   interface Props {
     ergebnis: TagErgebnis;
+    /** Ausgang der Probe, wenn die Wahl eine verlangte. */
+    probe?: ProbenErgebnis | null;
     schliessen: () => void;
   }
 
-  let { ergebnis: e, schliessen }: Props = $props();
+  let { ergebnis: e, probe = null, schliessen }: Props = $props();
+
+  /** Was zur Probe zu lesen ist: Ergebnis und Schwelle in der Einheit der Disziplin bzw. die Grabungsstelle. */
+  function probenZeile(p: ProbenErgebnis): string {
+    const wer = p.allein ? 'Allein' : 'Selbst';
+    switch (p.art) {
+      case 'disziplin': return `${wer}: ${ergebnisText(p.disziplin, p.ergebnis)} · zu schlagen: ${ergebnisText(p.disziplin, p.schwelle)}`;
+      case 'karte': return `${wer} gegraben bei ${feldName(p.gegraben)}`;
+      default: return p satisfies never;
+    }
+  }
   const s = $derived(spiel.stand);
   const drache = $derived(s.drachen[e.zielId]);
   const ei = $derived(s.eier[e.zielId]);
@@ -44,6 +61,13 @@
       {/each}
     </div>
   </div>
+  {#if probe}
+    <div class="probe" data-probe-ergebnis={probe.gelungen ? 'gelungen' : 'misslungen'}>
+      <h3>{probe.name}: {probe.gelungen ? 'gelungen' : 'misslungen'}<Info von={PROBEN_ART[probenArt(probe)].info} /></h3>
+      <p class="klein">{probenZeile(probe)}</p>
+      {#if !probe.gelungen}<p class="klein" data-nochmal>Beim nächsten Ausflug dorthin kannst du es wieder versuchen.</p>{/if}
+    </div>
+  {/if}
   {#if e.wirkungen.length > 0}
     <h3>Was der Tag gebracht hat</h3>
     <ul class="liste-schlicht wirkungen" data-wirkungen>
@@ -69,6 +93,19 @@
   .szene p {
     margin: 0 0 0.6rem;
     max-width: 58ch;
+  }
+  .probe {
+    margin-top: 0.8rem;
+    padding: 0.4rem 0.7rem;
+    border-left: 3px solid var(--moos);
+    background: var(--wasch);
+  }
+  .probe[data-probe-ergebnis='misslungen'] {
+    border-left-color: var(--rote-tinte);
+  }
+  .probe h3,
+  .probe p {
+    margin: 0.1rem 0;
   }
   .wirkungen li {
     display: flex;

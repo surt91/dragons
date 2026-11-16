@@ -11,14 +11,15 @@
   Die Punkte sind die Wertung (ADR 0021): Jeder Schuss zählt seinen Ring, die anderen Starter stehen mit ihren Punkten fest.
 -->
 <script lang="ts">
-  import { BAHN_REGEL, type Zielschiessaufgabe, schiessstand } from '@drachen/kern';
+  import { BAHN_REGEL, PROBEN_KULISSEN, type Zielschiessaufgabe, schiessstand } from '@drachen/kern';
   import { mische } from '@drachen/darstellung';
   import Minispielrahmen from './Minispielrahmen.svelte';
   import ZielSpiel from './zielschiessen/ZielSpiel.svelte';
   import DrachenBild from '../lib/komponenten/DrachenBild.svelte';
   import { type SpielFigur, drachenSpielFigur } from '../lib/drachenbilder.ts';
   import Info from '../lib/komponenten/Info.svelte';
-  import type { MinispielProps } from './typen.ts';
+  import { type MinispielProps, type ProbenZiel, assistenzErgebnis } from './typen.ts';
+  import { PROBEN_ANSICHT } from './proben.ts';
   import { formatEins } from '../lib/texte.ts';
   import { ZIEL_KULISSE } from './zielschiessen/kulisse.ts';
   import { FIGUR_RAHMEN, type Schuetzenfigur } from './zielschiessen/zeichnen.ts';
@@ -27,9 +28,11 @@
   interface Props extends MinispielProps {
     /** Aufgabe des Kerns für diesen Start (`zielschiessAufgabe`). */
     aufgabe: Zielschiessaufgabe;
+    /** Probe im Abenteuer: eigener Titel und die Schwelle statt eines Gegnerfelds. */
+    probe?: ProbenZiel;
   }
 
-  let { aussehen, seed, assistenz = false, onergebnis, testmodus, haltBei, wiederholbar = false, aufgabe, feld = [], drache, gestuet }: Props = $props();
+  let { aussehen, seed, assistenz = false, onergebnis, testmodus, haltBei, wiederholbar = false, aufgabe, feld = [], drache, gestuet, probe }: Props = $props();
 
   const kulisse = $derived(ZIEL_KULISSE[aufgabe.bahn]);
   const stand = $derived(schiessstand.erzeugeStand(aufgabe, seed));
@@ -89,7 +92,7 @@
   });
 </script>
 
-<Minispielrahmen titel={kulisse.titel} disziplin="zielschiessen" {feld} {drache} {gestuet} info="schiessstand" startText="Schießen beginnen" {assistenz} automatisch={testmodus !== undefined} bereit={geladen} {wiederholbar} {onergebnis}>
+<Minispielrahmen titel={probe ? PROBEN_KULISSEN[probe.kulisse].name : kulisse.titel} disziplin="zielschiessen" {feld} schwelle={probe?.schwelle} {drache} {gestuet} info={probe ? 'probe' : 'schiessstand'} startText="Schießen beginnen" assistenz={assistenz ? assistenzErgebnis() : null} automatisch={testmodus !== undefined} bereit={geladen} {wiederholbar} {onergebnis}>
   {#snippet vorschau()}
     <DrachenBild {aussehen} alt="Dein Drache am Schießstand" groesse="mittel" />
   {/snippet}
@@ -107,6 +110,7 @@
       Dein Drache:
       {#each fuehrungText(aufgabe.fuehrung) as e, i (e.name)}{i > 0 ? ' · ' : ''}{e.name} {e.wert}{/each}
     </p>
+    {#if probe && PROBEN_ANSICHT[probe.kulisse].platzhalter}<p class="klein leise" data-platzhalter-kulisse>{PROBEN_ANSICHT[probe.kulisse].platzhalter}</p>{/if}
   {/snippet}
   {#snippet spiel(beenden)}
     <ZielSpiel {stand} {feld} {figur} {seed} {testmodus} {haltBei} onfertig={beenden} />

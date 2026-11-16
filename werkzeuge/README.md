@@ -9,6 +9,10 @@ Regeln: [`CLAUDE.md`](CLAUDE.md). Jeder Unterordner hat eine eigene README mit s
 - **Prüfungen und Rechnen fallen auf lokal zurück.** `abschluss.sh` tut das von selbst. Langzeit-Proben laufen lokal mit weniger Seeds; das steht dann im Ergebnis.
 - **Bilderzeugung hat keinen lokalen Ersatz:** den Auftraggeber bitten, den Server einzuschalten, und nie eine externe Bild-API nehmen.
 
+## Leistung messen (`leistung/`)
+
+`node werkzeuge/leistung/messen.mjs` fährt feste Szenen im Browser (CPU-Profil, Spur, Grafikspeicher, Netz), das Bundle und mit `--nur kern` die langsamsten Tests und die Langzeit-Probe unter `--cpu-prof`; Kennzahlen als JSON und Tabelle in `werkzeuge/leistung/ergebnis/`. Verfahren, Vorher/Nachher und Fallen: [`leistung/README.md`](leistung/README.md).
+
 ## Rechnen auf dem Server (`entfernt.sh`)
 
 Für rechenintensive Läufe, vor allem die Langzeit-Probe des Kerns mit vielen Seeds. Die normale Testsuite läuft lokal schneller, als das Kopieren dauert. Ist der Server aus, läuft derselbe Befehl lokal, mit weniger Seeds und weniger `--parallel`; im Ergebnis vermerken, dass es ein lokaler, kleinerer Lauf war.

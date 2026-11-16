@@ -1,0 +1,62 @@
+/**
+ * Bausteine der Bewegungen (bewegung.ts, kampf.ts): Winkel, weiche Übergänge und die Griffe an der Gliederfigur, die
+ * mehrere Bewegungen brauchen (Hals beugen, Schwanzspitze nachschwingen, Schlängeln, Blinzeln).
+ */
+import { type Gliederfigur, istSchlange } from './gliederung.ts';
+import type { Stellung } from './stellung.ts';
+
+export const grad = (g: number): number => (g * Math.PI) / 180;
+export const TAU = Math.PI * 2;
+export const klemme = (x: number, lo: number, hi: number): number => Math.max(lo, Math.min(hi, x));
+/** Weicher Übergang 0 → 1 für x von 0 bis 1 (außerhalb geklemmt), ohne Knick an den Enden. */
+export const weich = (x: number): number => {
+  const t = klemme(x, 0, 1);
+  return t * t * (3 - 2 * t);
+};
+
+/** Der Himmelsdrache schwebt auch in Ruhe; er wogt im Ganzen. */
+export const schwebt = (f: Gliederfigur): boolean => f.aussehen.bauplan === 'himmel';
+
+/** Index (in `Stellung.vorn`) des ersten Halsglieds; davor liegen beim langen Drachen die Rumpfglieder vor der Wurzel. */
+export const halsAb = (f: Gliederfigur): number => f.leib.length - 1 - f.wurzel - f.halsTeile;
+
+/**
+ * Beugt den Hals um insgesamt `w` (rad) nach unten, gleichmäßig über die Halsglieder verteilt. Beim Lindwurm senkt
+ * sich der aufgerichtete Vorderkörper mit: Sein kurzer, dicker Hals würde sonst an wenigen Laschen stark auffächern.
+ */
+export function halsBeugen(f: Gliederfigur, p: Stellung, w: number): void {
+  const ab = Math.max(0, halsAb(f) - (f.aussehen.bauplan === 'wurm' ? 2 : 0));
+  const n = Math.max(1, p.vorn.length - ab);
+  for (let j = ab; j < p.vorn.length; j++) p.vorn[j] = -w / n;
+}
+
+export const beinLaenge = (f: Gliederfigur, i: number): number => {
+  const b = f.beine[i]!.bein;
+  return Math.hypot(b.knie[0] - b.anker[0], b.knie[1] - b.anker[1]) + Math.hypot(b.knoechel[0] - b.knie[0], b.knoechel[1] - b.knie[1]);
+};
+
+/**
+ * Die Schwanzspitze schwingt dem letzten Schwanzglied nach: `w` ist dessen Ausschlag (rad), `phase` seine Phase.
+ * Eine Quaste hängt lose, Spaten, Keule und Stachel sitzen fast starr.
+ */
+export function spitzeNach(f: Gliederfigur, w: number, phase: number): number {
+  const lose = f.geo.spitze?.typ === 'quaste' ? 1.7 : 0.35;
+  return w * lose * Math.sin(phase - 0.9);
+}
+
+/**
+ * Schlängeln der langen Drachen: eine Biegewelle läuft vom Kopf zum Schwanzende durch die Leibglieder. `vorn` ist die
+ * Stärke am Rumpf vor der Wurzel (0 = dort still, etwa wenn die Vorderbeine am Boden stehen), `hinten` dahinter.
+ * Gleiche Krümmung heißt: Glieder zum Kopf hin drehen links herum, Glieder zum Schwanz hin rechts herum.
+ */
+export function schlaengeln(f: Gliederfigur, p: Stellung, t: number, periode: number, vorn: number, hinten: number): void {
+  if (!istSchlange(f.aussehen)) return;
+  const w = (TAU * t) / periode, k = 0.85, ab = halsAb(f);
+  for (let j = 0; j < Math.min(ab, p.vorn.length); j++) p.vorn[j]! += vorn * Math.sin(w + k * (j + 1));
+  for (let j = 0; j < p.hinten.length; j++) p.hinten[j]! -= hinten * Math.min(1, 0.55 + 0.12 * j) * Math.sin(w - k * (j + 1));
+}
+
+export function blinzeln(t: number): number {
+  const u = t % 4.4;
+  return u < 0.13 || (u > 0.32 && u < 0.42) ? 1 : 0;
+}

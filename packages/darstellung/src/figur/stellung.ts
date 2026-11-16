@@ -8,6 +8,10 @@
  * Der Unterkiefer dreht am Kiefergelenk des Kopfes (`kiefer`, 0 = geschlossen, höchstens der Winkel, für den das
  * Maulinnere gezeichnet ist). Beim Feuerspucken gehört eine Flamme zur Stellung (`feuer`, Stärke 0 … 1).
  *
+ * Für den Bänderkampf trägt die Stellung die Stärke der feinen Zeichen (`fein`, 0 … 1), den Zustand der drei Bänder
+ * (`band`) und die Wende (`wende`: 0 = Blick nach vorn, 1 = umgedreht wie eine gewendete Papierfigur). Das Zeichnen
+ * liest sie aus der Lösung; Gelenkwinkel, die zu einem feinen Zeichen gehören, setzt `feinesZeichen` (kampf.ts).
+ *
  * Morphs sind alles, was über das Drehen am Gelenk hinausgeht: Atmen (Rumpf dehnt sich quer), Flügel stauchen (Schlag
  * in die Tiefe), Blinzeln (zweites Kopfbild) und das leichte Wackeln von Hand bewegter Papierteile.
  *
@@ -15,6 +19,7 @@
  */
 import type { Punkt } from '../geometrie/vektor.ts';
 import { type Gliederfigur, schlagAnteil } from './gliederung.ts';
+import { BAND_ORTE, type BandOrt, KAMPF_FEINE_ZEICHEN, type KampfFeinZeichen } from './kampf-namen.ts';
 import { type Mat, EINS, auf, dehne, dreheUm, mal, schiebe } from './matrix.ts';
 
 const winkel = (a: Punkt, b: Punkt): number => Math.atan2(b[1] - a[1], b[0] - a[0]);
@@ -47,16 +52,31 @@ export interface Stellung {
   spitze: number;
   /** Öffnung des Kiefers (rad, 0 = Maul zu). */
   kiefer: number;
-  /** Flamme aus dem Maul: Stärke 0 … 1 und Bildtakt des Flackerns (ganze Zahl). */
+  /** Flamme aus dem Maul: Stärke 0 … 1 und Bildtakt des Flackerns (ganze Zahl; auch für Glut, Sand und Bänder). */
   feuer: number;
   flackern: number;
+  /** Feine Zeichen des Kampfs: Stärke 0 … 1 je Zeichen (gezeichnet: Glut der Nüstern, Sand, gesträubter Kamm). */
+  fein: Record<KampfFeinZeichen, number>;
+  /**
+   * Bänder: 0 = fest; größer 0 = seit so vielen Sekunden abgerissen (es fliegt und fällt, nach `BAND_FALL` ist es weg).
+   * Gezeichnet werden sie nur, wenn das Zeichnen eine Bandfarbe bekommt (`ZeichenOptionen.baender`).
+   */
+  band: Record<BandOrt, number>;
+  /** Wende 0 … 1: Die ganze Figur dreht sich um die Hochachse der Rumpfmitte (0,5 = auf der Kante, 1 = umgedreht). */
+  wende: number;
 }
+
+/** Feine Zeichen alle aus. */
+export const keinFeines = (): Record<KampfFeinZeichen, number> => ({ krallen: 0, schuppen: 0, schweifspitze: 0, nuestern: 0 });
+/** Alle Bänder fest. */
+export const festeBaender = (): Record<BandOrt, number> => ({ hals: 0, flanke: 0, schweif: 0 });
 
 export function ruheStellung(f: Gliederfigur): Stellung {
   return {
     dx: 0, dy: 0, dreh: 0, atem: 0, vorn: new Array<number>(f.leib.length - 1 - f.wurzel).fill(0),
     hinten: new Array<number>(f.wurzel).fill(0), kopf: 0, fluegelInnen: 0, fluegelHand: 0, stauch: 0, schlag: f.schlagRuhe ?? 0,
     fuss: f.beine.map(() => ({ dx: 0, dy: 0, dreh: 0 })), augenZu: 0, spitze: 0, kiefer: 0, feuer: 0, flackern: 0,
+    fein: keinFeines(), band: festeBaender(), wende: 0,
   };
 }
 
@@ -69,7 +89,14 @@ export function mische(a: Stellung, b: Stellung, t: number): Stellung {
     fuss: a.fuss.map((x, i) => ({ dx: m(x.dx, b.fuss[i]?.dx ?? 0), dy: m(x.dy, b.fuss[i]?.dy ?? 0), dreh: m(x.dreh, b.fuss[i]?.dreh ?? 0) })),
     augenZu: m(a.augenZu, b.augenZu), spitze: m(a.spitze, b.spitze), kiefer: m(a.kiefer, b.kiefer), feuer: m(a.feuer, b.feuer),
     flackern: t < 0.5 ? a.flackern : b.flackern,
+    fein: mischeJe(KAMPF_FEINE_ZEICHEN, a.fein, b.fein, m), band: mischeJe(BAND_ORTE, a.band, b.band, m), wende: m(a.wende, b.wende),
   };
+}
+
+function mischeJe<K extends string>(schluessel: readonly K[], a: Record<K, number>, b: Record<K, number>, m: (x: number, y: number) => number): Record<K, number> {
+  const aus = {} as Record<K, number>;
+  for (const k of schluessel) aus[k] = m(a[k], b[k]);
+  return aus;
 }
 
 // ------------------------------------------------------------------ Lösen: Stellung → Matrizen
@@ -85,6 +112,9 @@ export interface Loesung {
   /** Flamme: Stärke 0 … 1 und Bildtakt. */
   feuer: number;
   flackern: number;
+  /** Feine Zeichen (0 … 1) und Bänder wie in der Stellung. */
+  fein: Record<KampfFeinZeichen, number>;
+  band: Record<BandOrt, number>;
 }
 
 /** Größter Öffnungswinkel des Kiefers einer Figur (rad); 0 ohne Kiefergelenk. */
@@ -136,9 +166,10 @@ export function loese(f: Gliederfigur, p: Stellung, optionen: LoeseOptionen = {}
   }
   // Schwanzspitze am Schwanzende; aufgeklebte Teile (Rückenkamm) folgen ihrem Leibteil
   if (f.spitze >= 0 && f.geo.spitze) lage[f.spitze] = zeichnen[f.spitze] = mal(F, dreheUm(f.geo.spitze.p, p.spitze + zittern(f.spitze)));
+  const straeuben = Math.max(0, Math.min(1, p.fein.schuppen));
   for (const x of f.anhang) {
-    lage[x.teil] = lage[x.eltern]!;
-    zeichnen[x.teil] = zeichnen[x.eltern]!;
+    lage[x.teil] = straeuben > 0 ? mal(lage[x.eltern]!, kammGestraeubt(f, x, straeuben, p.flackern)) : lage[x.eltern]!;
+    zeichnen[x.teil] = straeuben > 0 ? lage[x.teil]! : zeichnen[x.eltern]!;
   }
 
   // Flügel: Innenteil am Rumpf, Hand am Innenteil; der ferne Flügel läuft leicht nach
@@ -194,5 +225,34 @@ export function loese(f: Gliederfigur, p: Stellung, optionen: LoeseOptionen = {}
     lage[r.fuss] = zeichnen[r.fuss] = von(b.knoechel, T, ziel.dreh);
   });
 
-  return { lage, zeichnen, augenZu: p.augenZu >= 0.5, kiefer, feuer: Math.max(0, Math.min(1, p.feuer)), flackern: p.flackern };
+  // Wende: die ganze Figur dreht sich um die Hochachse durch die Rumpfmitte (in der Seitenansicht: Spiegeln in x)
+  const wende = Number.isFinite(p.wende) ? Math.cos(Math.PI * Math.max(0, Math.min(1, p.wende))) : 1;
+  if (wende < 1 - 1e-9) {
+    const cx = auf(W, mitte)[0];
+    const S: Mat = [wende, 0, 0, 1, cx * (1 - wende), 0];
+    // gemeinsame Matrizen (aufgeklebte Teile, Lage = Zeichnen) bleiben gemeinsam
+    const gewendet = new Map<Mat, Mat>();
+    const wenden = (m: Mat): Mat => {
+      let n = gewendet.get(m);
+      if (!n) gewendet.set(m, (n = mal(S, m)));
+      return n;
+    };
+    for (let i = 0; i < lage.length; i++) {
+      lage[i] = wenden(lage[i]!);
+      zeichnen[i] = wenden(zeichnen[i]!);
+    }
+  }
+  return {
+    lage, zeichnen, augenZu: p.augenZu >= 0.5, kiefer, feuer: Math.max(0, Math.min(1, p.feuer)), flackern: p.flackern, fein: p.fein, band: p.band,
+  };
+}
+
+/**
+ * Gesträubter Kamm (feines Zeichen „Schuppen“): Das aufgeklebte Teil hebt sich ein Stück von seinem Leibteil ab und
+ * zittert im Bildtakt um wenige Grad, Nachbarn gegenläufig. Abbildung im Ruheraster des Leibteils.
+ */
+function kammGestraeubt(f: Gliederfigur, x: Gliederfigur['anhang'][number], s: number, takt: number): Mat {
+  const h = s * x.hub;
+  const zittern = (x.teil % 2 === 0 ? 1 : -1) * (takt % 2 === 0 ? 1 : -0.4) * s * 0.05;
+  return mal(schiebe(x.oben[0] * h, x.oben[1] * h), dreheUm(f.teile[x.teil]!.gelenk, zittern));
 }

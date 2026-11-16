@@ -85,6 +85,7 @@
   --leinwand-ring: #e8cf9f; /* Zelt der Ringvorführung */
   --leinwand-rand: rgb(90 62 30 / 0.45);
   --pause-schleier: rgb(245 236 217 / 0.85);
+  --grossansicht-schleier: rgb(20 14 8 / 0.7); /* hinter der Großansicht (Grossansicht.svelte) */
 
   /* ---- Farben des Gestütswappens (Kennungen und Namen: WAPPEN_FARBEN im Kern; Leuchtdichte: lib/wappen.ts, ein Test
      gleicht sie hiermit ab). Obere Zeile des Rasters hell, untere dunkel. */

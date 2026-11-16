@@ -9,24 +9,32 @@
   und ein Bildschirmleser liest ihn als Statusmeldung vor.
 
   Nicht in Knöpfe, Links oder Beschriftungen von Eingabefeldern setzen (verschachtelte Bedienelemente).
+
+  Statt eines Katalogschlüssels nimmt das Zeichen auch eine Erklärung, die der Katalog aus Kerndaten zusammensetzt
+  (`erklaerung`, etwa je Gen in der Gründerwerkstatt): Titel, Zeilen und ein Eintrag für den Verweis ins Handbuch.
 -->
 <script lang="ts">
   import { tick } from 'svelte';
-  import { type InfoSchluessel, KATALOG } from '../katalog.ts';
+  import { type Erklaerung, type InfoSchluessel, KATALOG } from '../katalog.ts';
   import { erklaerung } from '../erklaerung.svelte.ts';
   import { oberflaeche } from '../oberflaeche.svelte.ts';
   import { kapKlasse } from './kapitaelchen.ts';
 
-  interface Props {
+  type Props =
     /** Schlüssel des Katalogeintrags. */
-    von: InfoSchluessel;
-  }
+    | { von: InfoSchluessel; erklaerung?: never }
+    /** Aus Kerndaten zusammengesetzte Erklärung (`katalog.ts`). */
+    | { von?: never; erklaerung: Erklaerung };
 
-  let { von }: Props = $props();
+  let props: Props = $props();
   const kennung = erklaerung.neueKennung();
-  const e = $derived(KATALOG[von]);
+  /** Was der Zettel zeigt; `handbuch` ist der Eintrag, zu dem „Im Handbuch“ führt (`null`: kein Verweis). */
+  const inhalt = $derived.by((): { titel: string; zeilen: readonly string[]; handbuch: InfoSchluessel | null; haken: string } => {
+    if (props.erklaerung) return props.erklaerung;
+    const e = KATALOG[props.von];
+    return { titel: e.titel, zeilen: [e.text], handbuch: 'siehe' in e && (e.siehe?.length ?? 0) > 0 ? props.von : null, haken: props.von };
+  });
   const offen = $derived(erklaerung.offen === kennung);
-  const mitHandbuch = $derived('siehe' in e && (e.siehe?.length ?? 0) > 0);
 
   let huelle = $state<HTMLElement | null>(null);
   let knopf = $state<HTMLButtonElement | null>(null);
@@ -142,8 +150,9 @@
   });
 
   function zumHandbuch(): void {
+    if (!inhalt.handbuch) return;
     schliessen();
-    oberflaeche.oeffne({ art: 'handbuch', eintrag: von });
+    oberflaeche.oeffne({ art: 'handbuch', eintrag: inhalt.handbuch });
   }
 </script>
 
@@ -153,10 +162,10 @@
     bind:this={knopf}
     type="button"
     class="info-zeichen"
-    aria-label="Erklärung: {e.titel}"
+    aria-label="Erklärung: {inhalt.titel}"
     aria-expanded={offen}
     aria-controls={offen ? `${kennung}-zettel` : undefined}
-    data-info={von}
+    data-info={inhalt.haken}
     onclick={klick}
   ><span aria-hidden="true">i</span></button>
   <span class="ansage" role="status">
@@ -172,9 +181,9 @@
         style:visibility={lage ? 'visible' : 'hidden'}
         style:--pfeil="{lage?.pfeil ?? 16}px"
       >
-        <strong class="titel {kapKlasse(e.titel)}">{e.titel}</strong>
-        <span class="text">{e.text}</span>
-        {#if mitHandbuch}<button type="button" class="mehr" data-zum-handbuch onclick={zumHandbuch}>Im Handbuch</button>{/if}
+        <strong class="titel {kapKlasse(inhalt.titel)}">{inhalt.titel}</strong>
+        {#each inhalt.zeilen as zeile, i (i)}<span class="text">{zeile}</span>{/each}
+        {#if inhalt.handbuch}<button type="button" class="mehr" data-zum-handbuch onclick={zumHandbuch}>Im Handbuch</button>{/if}
       </span>
     {/if}
   </span>

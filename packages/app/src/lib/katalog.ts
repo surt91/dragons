@@ -10,7 +10,8 @@
  * führt im Zettel zum Handbuch.
  */
 
-import type { LocusId, SpielArt } from '@drachen/kern';
+import type { LocusId, SpielArt, WerkstattGen } from '@drachen/kern';
+import { aufzaehlung, wirkungText } from './texte.ts';
 
 export type Thema = 'zeit' | 'drachen' | 'arten' | 'festtage' | 'abenteuer' | 'zucht' | 'brut' | 'labor' | 'gestuet' | 'gruendung' | 'bedienung';
 
@@ -262,6 +263,7 @@ export const KATALOG = {
   idealAllel: e('gruendung', 'Ideal-Allel', 'Eine Anlage, die der Standard der Art verlangt. Reinerbig zeigt dein Drache das Zuchtziel sicher.', ['standard', 'zuchtziel', 'reinerbig']),
   leistungsanlage: e('gruendung', 'Leistungsanlage', 'Anlagen mit Stufen für Leistung, Wesen und Zucht. Jede Stufe über dem Wildtyp kostet mehr als die vorige. Höher, als die Art es in der Wildbahn trägt, geht es nicht.'),
   rueckgabe: e('gruendung', 'Rückgabe', 'Nachteile geben Punkte zurück: verdeckte Erbkrankheiten und Lasten, schwache Anlagen, ein unruhiges Wesen. Die Rückgabe ist gedeckelt, damit niemand nur aus Nachteilen spart.', ['erbkrankheit', 'lastAnlage']),
+  zweiKopien: e('gruendung', 'Zwei Kopien je Gen', 'Jedes Gen liegt zweimal vor, je eine Kopie auf jedem der beiden Chromosomen eines Paares. Eine Kopie erbt der Drache von der Mutter, eine vom Vater. Weibchen haben nur ein Z-Chromosom.', ['erbgang', 'reinerbig']),
   lastAnlage: e('gruendung', 'Verdeckte Last', 'Eine kleine Schwäche, die sich nur reinerbig zeigt, vor allem bei Inzucht. Als Träger merkt dein Drache nichts davon.'),
 
   // ------------------------------------------------------------ Bedienung
@@ -302,4 +304,59 @@ export function eintraegeZu(thema: Thema): { schluessel: InfoSchluessel; eintrag
 /** Das Handbuch: alle Themen mit ihren Einträgen (jeder Eintrag genau einmal). */
 export function handbuch(): { thema: Thema; titel: string; eintraege: { schluessel: InfoSchluessel; eintrag: Eintrag }[] }[] {
   return THEMEN.map((t) => ({ thema: t.id, titel: t.titel, eintraege: eintraegeZu(t.id) }));
+}
+
+// ---------------------------------------------------------------- Erklärungen aus Kerndaten
+
+/**
+ * Eine Erklärung, die der Katalog aus Kerndaten zusammensetzt (Zahlen und Namen über die Text-Hilfen) (`<Info erklaerung={…} />`): Titel, Zeilen und der
+ * Eintrag, zu dem „Im Handbuch“ führt. `haken` ist der Wert von `data-info`.
+ */
+export interface Erklaerung {
+  readonly titel: string;
+  readonly zeilen: readonly string[];
+  readonly handbuch: InfoSchluessel | null;
+  readonly haken: string;
+}
+
+/**
+ * Info-Zeichen je Gen in der Gründerwerkstatt (Spieltest 2, Nr. 1 und 2): wie das Gen vererbt wird und was es bewirkt,
+ * aus `werkstattGene`. Bei Genen mit Stufen steht die Wirkung vorn, sonst der Erbgang.
+ */
+export function genErklaerung(gen: WerkstattGen): Erklaerung {
+  const name = (id: string): string => gen.allele.find((a) => a.id === id)?.name ?? id;
+  const e = gen.erbweise;
+  const zeilen: string[] = [];
+  /** Handbucheintrag zur Erbweise. */
+  let erbHandbuch: InfoSchluessel = 'erbgang';
+  switch (e.art) {
+    case 'additiv':
+      erbHandbuch = 'leistungsanlage';
+      zeilen.push(`Wirkung je Stufe: ${wirkungText(e.jeStufe)}.`, 'Die Stufen beider Kopien zählen zusammen.');
+      break;
+    case 'dominanz': {
+      const raenge = e.raenge.map((r) => aufzaehlung(r.map(name)));
+      if (e.raenge.length === 2 && e.raenge.every((r) => r.length === 1)) {
+        zeilen.push(`${raenge[0]} ist dominant, ${raenge[1]} rezessiv: Es zeigt sich nur reinerbig.`);
+      } else {
+        zeilen.push(`Dominanzreihe: ${raenge.join(' vor ')}. Die höhere Anlage überdeckt die niedere.`);
+        if (e.raenge.some((r) => r.length > 1)) zeilen.push('Gleichrangige Anlagen mischen sich.');
+      }
+      break;
+    }
+    case 'intermediaer': zeilen.push('Intermediär: Mischerbige liegen zwischen beiden Anlagen.'); break;
+    case 'kodominant': zeilen.push('Kodominant: Beide Anlagen zeigen sich. Zwei passende Grundelemente ergeben ein Hybrid-Element.'); break;
+    default: e satisfies never;
+  }
+  for (const a of gen.allele) {
+    const teile = [a.wirkung ? `${wirkungText(a.wirkung)}.` : '', a.beschreibung ?? ''].filter(Boolean);
+    if (teile.length) zeilen.push(`${a.name}: ${teile.join(' ')}`);
+  }
+  if (gen.last) zeilen.push(`Reinerbig: ${wirkungText(gen.last)}.`);
+  if (gen.verdecktDurch) zeilen.push(`Zeigt sich nicht, wenn ${gen.verdecktDurch.gen} reinerbig ${gen.verdecktDurch.allel} ist.`);
+  if (gen.zGebunden) zeilen.push('Liegt auf dem Z-Chromosom: Weibchen tragen nur eine Kopie, sie zählt voll.');
+  const ideal = gen.allele.find((a) => a.ideal);
+  if (ideal) zeilen.push(`Ideal der Art: ${ideal.name}.`);
+  const handbuch: InfoSchluessel = gen.last ? 'lastAnlage' : ideal ? 'idealAllel' : erbHandbuch;
+  return { titel: gen.name, zeilen, handbuch, haken: `gen:${gen.locus}` };
 }

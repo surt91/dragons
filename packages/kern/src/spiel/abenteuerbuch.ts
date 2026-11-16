@@ -27,7 +27,7 @@ import { BESONDERE_FUNDSTUECKE, type FundstueckId, type Seltenheit } from './dat
 import { GEGENSTAENDE } from './daten/abenteuer.ts';
 import { zimmerVon } from './fundstuecke.ts';
 import { fuelleText } from './grundlagen.ts';
-import { fehlendeGegenstaende, ketteErfuellt } from './voraussetzungen.ts';
+import { fehlendeGegenstaende, ketteErfuellt, szeneMoeglich } from './voraussetzungen.ts';
 import { type Ausflugsstand, type ErlebteSzene, type Spielstand, Spielfehler } from './typen.ts';
 
 /** Ist der Schatz einer Schatzsuche gehoben (die Grabung, ihr letzter Schritt, abgeschlossen)? */
@@ -57,9 +57,13 @@ export interface SzenenEintrag extends EintragBasis {
   readonly art: 'szene';
   readonly szeneId: string;
   readonly titel: string;
-  readonly zustand: 'erlebt' | 'abgeschlossen';
+  /**
+   * Erlebt oder abgeschlossen; „Gerücht“ heißt hier: noch nicht erlebt, aber bekannt, weil ein gefertigter Schlüssel sie
+   * öffnet (`WERKBANK_SZENEN`). Dann ist `anzahl` 0 und `erstesMal` `null`.
+   */
+  readonly zustand: EintragZustand;
   readonly anzahl: number;
-  readonly erstesMal: ErstesMal;
+  readonly erstesMal: ErstesMal | null;
 }
 
 export interface SchrittEintrag {
@@ -223,6 +227,7 @@ function expeditionEintrag(stand: Spielstand, x: ExpeditionInfo): Omit<Expeditio
 
 /** Szenen, die im Buch einzeln stehen: die alltäglichen und die, die ein Stück der Werkbank öffnet. */
 const EINZELSZENEN = [...ALLTAGSSZENEN, ...WERKBANK_SZENEN];
+const WERKBANK_SZENE_IDS: ReadonlySet<string> = new Set(WERKBANK_SZENEN.map((x) => x.id));
 
 interface ZielLage {
   readonly besucht: boolean;
@@ -243,6 +248,10 @@ function zielLage(stand: Spielstand, ziel: AusflugszielId): ZielLage {
     .flatMap((id) => schatzsucheEintrag(stand, id) ?? []);
   const szenen = EINZELSZENEN.filter((x) => x.ziel === ziel).flatMap((x): Omit<SzenenEintrag, 'neu'>[] => {
     const e = a.erlebt[x.id];
+    // Was ein gefertigter Schlüssel öffnet, ist bekannt, sobald er da ist (das Buch sagt, wo er passt).
+    if (!e && WERKBANK_SZENE_IDS.has(x.id) && szeneMoeglich(x, a)) {
+      return [{ art: 'szene', schluessel: `szene:${x.id}`, signatur: 'geruecht', szeneId: x.id, titel: fuelleText(x.titel, null), zustand: 'geruecht', anzahl: 0, erstesMal: null }];
+    }
     if (!e) return [];
     const zustand = e.abgeschlossen === undefined ? 'erlebt' as const : 'abgeschlossen' as const;
     return [{ art: 'szene', schluessel: `szene:${x.id}`, signatur: zustand, szeneId: x.id, titel: titelVon(stand, x.titel, e), zustand, anzahl: e.anzahl, erstesMal: erstesMal(stand, e) }];
@@ -257,11 +266,11 @@ const RANG: Readonly<Record<EintragZustand, number>> = { geruecht: 0, erlebt: 0,
 
 function seite(stand: Spielstand, ziel: AusflugszielId): AbenteuerbuchSeite | null {
   const l = zielLage(stand, ziel);
-  if (!l.besucht && l.schatzsuchen.length === 0 && l.expeditionen.length === 0) return null;
+  if (!l.besucht && l.schatzsuchen.length === 0 && l.expeditionen.length === 0 && l.szenen.length === 0) return null;
   const gelesen = stand.ausfluege.gelesen ?? {};
   const mitNeu = <T extends { schluessel: string; signatur: string }>(e: T): T & { neu: boolean } => ({ ...e, neu: gelesen[e.schluessel] !== e.signatur });
   const schatzsuchen = [...l.schatzsuchen].sort((x, y) => RANG[x.zustand] - RANG[y.zustand]).map(mitNeu);
-  const szenen = [...l.szenen].sort((x, y) => x.erstesMal.woche - y.erstesMal.woche).map(mitNeu);
+  const szenen = [...l.szenen].sort((x, y) => (x.erstesMal?.woche ?? -1) - (y.erstesMal?.woche ?? -1)).map(mitNeu);
   const expeditionenHier = [...l.expeditionen].sort((x, y) => RANG[x.zustand] - RANG[y.zustand]).map(mitNeu);
   const eintraege: AbenteuerbuchEintrag[] = [...schatzsuchen, ...expeditionenHier, ...szenen];
   return {

@@ -70,7 +70,7 @@ export const GEGENSTAENDE = {
     herkunft: { art: 'fund' },
   },
   ruinenschluessel: {
-    name: 'Alter Schlüssel', beschreibung: 'Der Schlüssel von den Nordklippen, wieder ganz geschmiedet, mit einem Drachenkopf im Griff.',
+    name: 'Alter Schlüssel', beschreibung: 'Der Schlüssel von den Nordklippen, wieder ganz, mit dem Drachenkopf vom Burgtor der Ruinen im Griff.',
     herkunft: { art: 'werkbank' },
   },
   messingrohr: {

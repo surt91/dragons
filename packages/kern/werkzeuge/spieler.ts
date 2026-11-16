@@ -50,7 +50,7 @@ import {
   verkaufeDrache, vermittleDrache, verpaareDrachen, verpaarungsvorschau, waehleImAusflug, weisePlanZu, weiter, werteStartAus,
   zuchtbuch, zuchtnotizbuch, haltInfo, neuesSpiel, START_PLAENE, type WeiterErgebnis, type SpielArt, erzeugeGruender, rassestandard,
   SCHATZSUCHE_DER_SZENE, abenteuerbuch, abenteuerbuchSeite, alsLeistung, ausflugsProbe, ergebnisBeiP, gegenstandsAngebot, kaufeGegenstand,
-  type ProbenAusfuehrung, type ProbenEinschaetzung, werkbank, pruefeFertigen, fertige, expeditionen, expeditionsPlanung, brecheAuf,
+  type ProbenAusfuehrung, type ProbenEinschaetzung, WERKBANK_SZENEN, werkbank, pruefeFertigen, fertige, expeditionen, expeditionsPlanung, brecheAuf,
 } from '../src/index.ts';
 
 export type Haltung = 'bindung' | 'zucht';
@@ -718,7 +718,7 @@ export function erzeugeSpieler(profil: Spielerprofil, seed: number): Spieler {
       if (ausflug) {
         const b = beginneAusflug(s, ausflug.drachenId, ausflug.ziel);
         const zufaellig = zufall.chance(0.5) ? 0 : 1;
-        const bevorzugt = SCHATZSUCHE_DER_SZENE.has(b.szene.szeneId) ? 0 : zufaellig;
+        const bevorzugt = SCHATZSUCHE_DER_SZENE.has(b.szene.szeneId) || WERKBANK_SZENEN.some((x) => x.id === b.szene.szeneId) ? 0 : zufaellig;
         const wahl = b.szene.wahl[bevorzugt]!.moeglich ? bevorzugt : 1 - bevorzugt;
         const fundeVorher = b.stand.trophaeenzimmer?.fundstuecke.length ?? 0;
         const r = waehleImAusflug(b.stand, wahl, probeSpielen(b.stand, wahl));
@@ -752,10 +752,16 @@ export function erzeugeSpieler(profil: Spielerprofil, seed: number): Spieler {
     return optionen.sort((a, b) => b.wert - a.wert)[0] ?? null;
   }
 
-  /** Ziele, an denen laut Abenteuerbuch ein Schritt einer Schatzsuche wartet und nichts mehr fehlt. */
+  /**
+   * Ziele, an denen laut Abenteuerbuch ein Schritt einer Schatzsuche wartet und nichts mehr fehlt, oder eine Szene, die
+   * ein gefertigter Schlüssel öffnet (im Buch als bekannt, noch nicht erlebt).
+   */
   function abenteuerZiele(s: Spielstand): string[] {
-    return abenteuerbuch(s).seiten.flatMap((p) => p.eintraege)
-      .flatMap((e) => (e.art === 'schatzsuche' && e.naechster && e.naechster.fehlt.length === 0 ? [e.naechster.ziel] : []));
+    return abenteuerbuch(s).seiten.flatMap((p) => p.eintraege.flatMap((e) => {
+      if (e.art === 'schatzsuche') return e.naechster && e.naechster.fehlt.length === 0 ? [e.naechster.ziel] : [];
+      if (e.art === 'szene') return e.zustand === 'geruecht' ? [p.ziel] : [];
+      return [];
+    }));
   }
 
   /** Kauft beim Händler, was laut Abenteuerbuch für den nächsten Schritt fehlt (wenn die Reserve bleibt). */

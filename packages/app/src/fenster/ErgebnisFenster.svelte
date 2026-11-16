@@ -147,7 +147,7 @@
         {#if e.quelleP !== 'assistenz'}
           <details class="klein">
             <summary>Aufschlüsselung</summary>
-            <p>Führungsgüte {formatP(e.p)}<Info von="fuehrungsguete" />{#if e.platzMittel !== undefined} · bei mittlerer Führung Platz {e.platzMittel}{/if}</p>
+            <p>Führungsgüte {formatP(e.p)}<Info von="fuehrungsguete" /></p>
             {#if k && e.basiswert !== undefined}
               <p>Basiswert {formatEins(e.basiswert)} · Korridor {formatEins(k.min)}–{formatEins(k.max)}<Info von="korridor" /></p>
               <div class="korridor" aria-hidden="true"><span class="marke" style:left="{anteil(k, e.ergebnis) * 100}%"></span></div>

@@ -69,11 +69,11 @@
 
   /* ---- Karte lesen (KarteLesen.svelte): Gelände der Felder, aquarelliert; die Muster unterscheiden sie auch ohne Farbe */
   --gelaende-wiese: #d6d79a;
-  --gelaende-wald: #9fb17a;
+  --gelaende-wald: #93a866;
   --gelaende-fels: #c4b8a4;
   --gelaende-sand: #eedcab;
   --gelaende-heide: #d3b3bd;
-  --gelaende-moos: #b4c79b;
+  --gelaende-moos: #a6c7b4;
   --gelaende-muster: rgb(70 50 25 / 0.26);
   --gelaende-gestrichen: rgb(90 70 50 / 0.45);
 

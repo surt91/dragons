@@ -182,7 +182,7 @@ export const FENSTER: Eintrag[] = [
  * Befund nicht mehr auf, meldet die Prüfung einen Hinweis: dann den Eintrag löschen.
  */
 export const ERWARTET: Erwartet[] = [
-  ...['56b-zielschiessen-3s', '56b-zielschiessen-8s', '56b-zielschiessen-14s'].map((aufnahme) => ({
+  ...['56b-zielschiessen-3s', '56b-zielschiessen-8s', '56b-zielschiessen-14s', '59m-probe-ranken-8s'].map((aufnahme) => ({
     aufnahme, art: 'zeiger', wo: 'canvas', datum: '2026-11-15',
     grund: 'Über der Leinwand des Zielschießens ist das Fadenkreuz der Zeiger (--zeiger-verborgen); vom Auftraggeber im Spieltest bestätigt',
   })),

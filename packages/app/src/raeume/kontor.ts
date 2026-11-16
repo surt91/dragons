@@ -96,7 +96,7 @@ export function aufbauenKontor(k: RaumKontext, v: Variante): Szene {
       text: neu > 0 ? `Abenteuerbuch: ${anzahl(neu, 'neuer Eintrag', 'neue Einträge')} – aufschlagen` : 'Abenteuerbuch aufschlagen',
       aktion: fenster({ art: 'abenteuerbuch' }), zeiger: 'benutzen',
     },
-  }, { typ: 'buch' }, (ab.h ?? 64) * 1.1, ab.h ?? 64, 'kontor/abenteuerbuch'));
+  }, { typ: 'buch' }, ab.b ?? 86, ab.h ?? 40, 'kontor/abenteuerbuch'));
   flaechen.push({ id: 'schreibtisch', punkte: flaeche(v, 'schreibtisch'), hotspot: postHotspot });
 
   const festtag = naechsterFesttag(s.woche);

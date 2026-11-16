@@ -68,7 +68,7 @@ function kontor(stufe: number, l: Lage): Variante {
       // das Zuchtbuch liegt rechts flach auf dem Schreibtisch (in situ gezeichnet, kontor-zuchtbuch)
       zuchtbuch: { x: l.tisch[0] + 377, y: l.tisch[1] + 21, h: 72 },
       // das Abenteuerbuch liegt links auf dem Schreibtisch, unter der Wandkarte (Platzhalter, bis es gemalt ist)
-      abenteuerbuch: { x: l.tisch[0] - 168, y: l.tisch[1] + 24, h: 64 },
+      abenteuerbuch: { x: l.tisch[0] - 168, y: l.tisch[1] + 24, b: 86, h: 40 },
       kalender: { x: Math.round((kx0 + kx1) / 2), y: ky1, b: kx1 - kx0, h: ky1 - ky0 },
       // Abreißkalender (in situ gezeichnet) über dem gemalten Monatskalender, den er ganz abdeckt
       abreisskalender: { x: Math.round((kx0 + kx1) / 2) - 2, y: ky1 + 9, b: kx1 - kx0 - 13 },

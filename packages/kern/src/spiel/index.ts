@@ -264,7 +264,7 @@ export {
 export { besitztFundstueck, nimmFundstueckAuf, aufbewahrteBriefe, LEERES_TROPHAEENZIMMER } from './fundstuecke.ts';
 export { pruefeLage, freieLagen, gueltigeBelegung, type Belegung, type RasterGrund } from './raster.ts';
 export {
-  TROPHAEEN_ARTEN, TROPHAEEN_FORM, GROSS_IN_LIGA, TROPHAEEN_GROESSE, SELTENHEITEN, SELTENHEIT, BESONDERE_FUNDSTUECKE, AUSSTELLORTE,
+  TROPHAEEN_ARTEN, TROPHAEEN_FORM, TROPHAEEN_GROESSE, SELTENHEITEN, SELTENHEIT, BESONDERE_FUNDSTUECKE, AUSSTELLORTE,
   AUSSTELLORT, TROPHAEENZIMMER_STUFEN, ERINNERUNGSARTEN, ERINNERUNGSART, ERINNERUNGSWUERDIGER_BRIEF, ERINNERUNGSWAND, WANDSTUECKE,
   TROPHAEENZIMMER_GRUENDE,
   type Groesse, type Rastermass, type Seltenheit, type FundstueckHerkunft, type FundstueckDef, type FundstueckId, type Ausstellort,

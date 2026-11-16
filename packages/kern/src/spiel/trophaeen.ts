@@ -10,8 +10,8 @@
  *   Jahres“, in der Kampfliga der Ligapokal, ADR 0033) und jeder anerkannte Farbschlag. Ein Ligakampf allein bringt kein Stück.
  */
 import { absoluteWoche, kalender } from './grundlagen.ts';
-import { DISZIPLIN_NAMEN, JAHRESWERTUNG, LIGEN } from './daten/wettbewerb.ts';
-import { GROSS_IN_LIGA, type Groesse, TROPHAEEN_FORM, TROPHAEEN_GROESSE, type TrophaeenArt } from './daten/trophaeenzimmer.ts';
+import { DISZIPLIN_NAMEN, JAHRESWERTUNG, LIGA_REIHENFOLGE, LIGEN } from './daten/wettbewerb.ts';
+import { type Groesse, TROPHAEEN_FORM, TROPHAEEN_GROESSE, type TrophaeenArt } from './daten/trophaeenzimmer.ts';
 import { ehrenSiege, wertungsTitel } from './jahreswertung.ts';
 import { wertetAlsLiga } from './kampfliga-plan.ts';
 import { type Disziplin, type Ehrung, type Liga, type Spielstand } from './typen.ts';
@@ -135,11 +135,13 @@ export function championtitel(stand: Spielstand): { readonly drachenId: string; 
 }
 
 /**
- * Platzbedarf einer Trophäe im Pokalschrank und ob sie nur ins oberste Fach passt: groß sind Meister- und
- * Championtitel und alles aus der Königlichen Liga (`TROPHAEEN_FORM`, `GROSS_IN_LIGA`).
+ * Platzbedarf einer Trophäe im Pokalschrank und ob sie nur ins oberste Fach passt: groß ist ein Stück ab der Liga seiner
+ * Art (`TROPHAEEN_FORM.grossAb`) – der Championtitel immer, der Meistertitel ab der Regionalliga, alles andere in der
+ * Königlichen Liga.
  */
 export function trophaeenGroesse(t: Pick<Trophaee, 'art' | 'liga'>): { readonly groesse: Groesse; readonly nurOben: boolean } {
-  const gross = TROPHAEEN_FORM[t.art].gross || (t.liga !== null && GROSS_IN_LIGA[t.liga]);
+  const ab = TROPHAEEN_FORM[t.art].grossAb;
+  const gross = ab === 'immer' || (t.liga !== null && LIGA_REIHENFOLGE.indexOf(t.liga) >= LIGA_REIHENFOLGE.indexOf(ab));
   return gross ? { groesse: TROPHAEEN_GROESSE.gross, nurOben: true } : { groesse: TROPHAEEN_GROESSE.klein, nurOben: false };
 }
 

@@ -176,6 +176,21 @@ python3 -I werkzeuge/raeume/insitu.py app-liefern trainingsplatz/praesentationsr
 - **Anker je Bild:** Die App setzt jeden Bildteil an `anlage-<anlage>-<stufe>` (`daten/trainingsplatz.ts`, `ANLAGEN_LAGE`) bzw. `trainingsplatz`, `trainingsplatz-winter` (`daten/hof.ts`): x, y = Ecke aus `bbox_buehne` der Herkunft + Fußpunkt des Manifests × Größe, b = Breite in Bühnenpixeln (Übersicht: minus 344 Seitenreserve). `test/trainingsplatz.test.ts` gleicht das ab.
 - **Übersicht:** nur Sommer und Winter; Herbst und Frühling als Bearbeitung unterschieden sich kaum (freigestellt sind Zaun, Ring, Masten, Scheibe, kein Gras).
 
+### Kampf: Kampfring, Pokal, Aushang, Arenameister, Verband (2026-11-16)
+
+```bash
+python3 -I werkzeuge/raeume/insitu.py app-erzeugen tp-kampfring-1 --seeds=3,4,5,6       # wie die übrigen Anlagen
+python3 -I werkzeuge/raeume/schaustuecke.py erzeugen kampf-gold verband                 # Pokal im Zimmer, Verband
+python3 -I werkzeuge/raeume/insitu_bruthaus.py app-erzeugen stadt-aushang-kampf
+python3 -I werkzeuge/raeume/erzeugen.py neu-arenameister-bruno arenameister-bruno-portraet
+```
+
+- **Arena (Stufe 2):** Mit `hoeher` 1,8 reichte das Ausschneide-Rechteck über den oberen Rand des Fensters, und `app-ausschneiden` brach ab (leerer Ring um das Rechteck, `polyfit`); 1,65 geht. Ein Seed, der das ganze Fenster neu malt (Boxring statt Sandring), bricht ebenso ab – nach `roh/verworfen/` legen. Das dunkelgrüne Zeltdach wurde mit dem grünen Schlüssel halb durchsichtig: `schluessel: magenta`. Ausbeute Stufe 1 4 von 4, Stufe 2 2 von 8 (Ring verdoppelt, Pfosten doppelt, Boxring, zu breit).
+- **Pokal:** Die Krone braucht einen Ort („on the plinth between their feet“), schwebend über den Köpfen malte das Modell sie in keinem von vier Seeds. (Die schmalen In-situ-Fassungen fürs Kontor-Regal entfielen mit ADR 0030: Zwei Drachen mit ausgebreiteten Flügeln wurden dort fast 100 px breit bei 55 px Platz; „narrow, twice as tall as wide … wings folded“ half, Gold ging nur als Bearbeitung von Messing.)
+- **Aushang:** Ein Bild „in a round ring“ füllte das halbe Blatt; „wide and low, fills only the upper third“ lässt Platz für die Schrift. Drei von vier Seeds malten das Brett zu einem Schrank um (Niete).
+- **Arenameister:** Porträt als Bearbeitung des Stallburschen (`_ZUECHTER_PORTRAET`); mit Gürtel, Hose und Stiefeln im Text malte es ein Halbbild mit kleinem Kopf, nur mit Kopf und Weste das Brustbild.
+- **Verband:** In situ auf der Halbtür (Zoom 3) malte das Modell den Stall in allen Seeds zu einem Schrank um, das Freistellen nahm dunkle Flecken mit. Als Einzelbild (`schaustuecke.py`, Kamera `wandstueck`, Licht `papier`) sauber; quer, damit „geschont“ darauf passt.
+
 ### Trophäenzimmer, Wandkarte und Abenteuer-Dinge (2026-11-16, Trophäenzimmer neu nach ADR 0026)
 
 ```bash

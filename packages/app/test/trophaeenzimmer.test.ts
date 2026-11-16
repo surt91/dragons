@@ -317,9 +317,7 @@ describe('Stücke im Raum', () => {
     const muster = (art: Trophaee['art'], liga: Trophaee['liga'], disziplin: Trophaee['disziplin'], stufe: Trophaee['stufe']): Trophaee => ({
       schluessel: `${art}:${liga}:${disziplin}:${stufe}`, art, name: art, liga, disziplin, platz: 1, stufe, anzahl: 1, einzelstueck: false, woche: 1, drachen: [],
     });
-    // Platzhalter (Kampf, Bilder folgen): Der Kampf-Pokal ist noch nicht gemalt und steht gezeichnet da (raeume-und-bilder.md)
-    const gemalt = DISZIPLINEN.filter((d) => d !== 'kampf');
-    const alle = TROPHAEEN_ARTEN.flatMap((art) => [null, ...LIGA_REIHENFOLGE].flatMap((liga) => gemalt.flatMap((d) =>
+    const alle = TROPHAEEN_ARTEN.flatMap((art) => [null, ...LIGA_REIHENFOLGE].flatMap((liga) => DISZIPLINEN.flatMap((d) =>
       (['gold', 'silber', 'bronze'] as const).map((stufe) => muster(art, liga, d, stufe)))));
     for (const t of alle) {
       const b = trophaeenBild(t);

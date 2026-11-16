@@ -20,7 +20,7 @@ import { gibtBild } from './bilder.ts';
 import { STALL_MASSE, STALL_VARIANTEN } from './daten/stall.ts';
 import {
   FIGUR_FARBEN, anker, ankerReihe, anzahl, artVon, drachenAussehen, flaeche, futterName, grundSzene, kurzname, massstabFuer,
-  requisite, schonungKurz, stimmungName, trogFutter,
+  requisite, schonungKurz, stimmungName, trogFutter, verband,
 } from './hilfen.ts';
 import { stabilerWert } from './geometrie.ts';
 import { waehlePose } from './posen.ts';
@@ -151,13 +151,14 @@ export function aufbauenStall(k: RaumKontext, v: Variante): Szene {
       schilder.push({ id: `schild-${n}`, x: sa.x, y: sa.y - 28, text: d.benannt ? name : 'Namen geben', klein: d.benannt ? (schonungKurz(s, d) ?? artVon(d)) : d.kennzeichen, art: d.benannt ? 'messing' : 'leer', hotspot: schildHotspot });
     }
 
-    // Platzhalter (Bild folgt): Verband an der Tür eines geschonten Drachen, bis der Verband als Bildteil da ist
+    // Verband an der Tür eines geschonten Drachen
     if (schonung) {
-      const va = anker(v, `rosette-${n}`);
-      schilder.push({
-        id: `verband-${n}`, x: va.x, y: va.y + 46, text: 'Verband', klein: 'Platzhalter', art: 'warnung',
+      const va = anker(v, `verband-${n}`);
+      const vb = verband(s, d, {
+        id: `verband-${n}`, anker: `verband-${n}`, mitteX: va.x, unten: va.y, b: va.b ?? STALL_MASSE.verband,
         hotspot: { text: `${schonung} – Steckbrief`, aktion: fenster({ art: 'steckbrief', drachenId: d.id }), zeiger: 'ansehen' },
       });
+      if (vb) objekte.push(vb);
     }
 
     // Rosetten der Titel auf der Tür (Gold vor Silber vor Bronze)

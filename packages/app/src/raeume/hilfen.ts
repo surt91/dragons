@@ -4,10 +4,10 @@ import {
   kalender, lebensphase, planVon, schonungsGrund,
 } from '@drachen/kern';
 import type { RaumId } from '../lib/fenster.ts';
-import { gibtBild } from './bilder.ts';
+import { bild, gibtBild } from './bilder.ts';
 import { drachenMassstab } from './drachenmassstab.ts';
 import { rechteck } from './geometrie.ts';
-import type { Anker, HintergrundBild, Objekt, Polygon, Requisit, RequisitObjekt, Szene, Variante } from './typen.ts';
+import type { Anker, BildObjekt, HintergrundBild, Objekt, Polygon, Requisit, RequisitObjekt, Szene, Variante } from './typen.ts';
 
 /** Farben der Platzhalter-Figuren (bis Personal gemalt ist). */
 export const FIGUR_FARBEN = ['#5a6e3a', '#7a3a2a', '#3a4e6e', '#6e5a2a', '#5a3a6e'] as const;
@@ -120,4 +120,23 @@ export const gold = (n: number): string => `${Math.round(n).toLocaleString('de-D
 export function schonungKurz(stand: Spielstand, d: Drache): string | null {
   if (schonungsGrund(stand, d.id) === null || !d.blessur) return null;
   return `geschont · ab W. ${kalender(d.blessur.bis).wocheImJahr}`;
+}
+
+/** Leere Schreibfläche des gemalten Verband-Anhängers (rechts neben der Binde, unter der Schnur; Bildanteile). */
+const VERBAND_FLAECHE = [0.32, 0.43, 0.88, 0.83] as const;
+
+/**
+ * Verband eines geschonten Drachen (Blessur nach dem Kampf): gemalter Holzanhänger mit weißer Binde
+ * (`stall/verband`, werkzeuge/raeume/schaustuecke.py), auf dem „geschont“ und die Woche stehen. Hängt mit der Mitte
+ * des Brettchens bei `mitteX`, Unterkante `unten`, `b` breit; im Stall an der Halbtür, in der Box neben dem Namensschild.
+ * `null`, wenn der Drache nicht geschont wird.
+ */
+export function verband(stand: Spielstand, d: Drache, o: { id: string; anker: string; mitteX: number; unten: number; b: number; hotspot: BildObjekt['hotspot'] }): BildObjekt | null {
+  if (schonungsGrund(stand, d.id) === null || !d.blessur) return null;
+  const fuss = bild('stall/verband').fuss ?? [0.5, 1];
+  return {
+    art: 'bild', id: o.id, anker: o.anker, bild: 'stall/verband', x: Math.round(o.mitteX + (fuss[0] - 0.5) * o.b), y: o.unten, b: o.b,
+    beschriftung: { flaeche: VERBAND_FLAECHE, schrift: 'tinte', zeilen: [{ text: 'geschont', gross: true }, { text: `ab W. ${kalender(d.blessur.bis).wocheImJahr}`, groesse: 0.8 }] },
+    ...(o.hotspot ? { hotspot: o.hotspot } : {}),
+  };
 }

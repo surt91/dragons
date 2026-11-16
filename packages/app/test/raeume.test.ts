@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  type GeraetId, type Spielstand, baueAus, beendeWoche, kalender, kapazitaet, kaufeGeraet, kinderstubenPlaetze, neuesSpiel, stallDrachen,
+  DISZIPLINEN, type GeraetId, type Spielstand, baueAus, beendeWoche, kalender, kapazitaet, kaufeGeraet, kinderstubenPlaetze, neuesSpiel, stallDrachen,
   stellePersonalEin, PINNWAND, markiereAlleGelesen, pinnwand, sehePinnwandAn, ungelesenePost,
 } from '@drachen/kern';
 import { BILDER, bild, erstesBild, gibtBild, istPlatzhalter, hintergrundBilder, kachelLagen, spriteGroesse } from '../src/raeume/bilder.ts';
@@ -19,6 +19,7 @@ import { boxtuerZustand, jungtierTuerHoehe } from '../src/raeume/stall.ts';
 import { tuerHoehe } from '@drachen/darstellung';
 import { NADEL_NEU, postHoehe } from '../src/raeume/kontor.ts';
 import { ARBEITSWAND, KONTOR_BREITE, KONTOR_VARIANTEN, NADEL_NEU_HOEHE, ZETTEL } from '../src/raeume/daten/kontor.ts';
+import { AUSHANG } from '../src/raeume/stadt.ts';
 import { weltBreite } from '../src/lib/komponenten/buehnenpassung.ts';
 import { feuerStufe } from '../src/raeume/bruthaus.ts';
 import { imGehege } from '../src/raeume/haendlerhof.ts';
@@ -620,9 +621,14 @@ describe('Szenen aus dem Spielstand', () => {
     expect(ids(sz).filter((i) => i.startsWith('schaufenster-')).length).toBe(4);
     expect(ids(sz).filter((i) => i.startsWith('bewerber-')).length).toBeGreaterThan(0);
     const aushaenge = objekteArt(sz, 'bild').filter((o) => o.id.startsWith('plakat-'));
-    // je Disziplin ein gemalter Aushang des nächsten Festtags (Dorfschau, Dorfrennen, Dorfschießen)
-    expect(aushaenge.map((a) => a.bild)).toEqual(['stadt/aushang-schau', 'stadt/aushang-rennen', 'stadt/aushang-zielschiessen']);
+    // je Disziplin ein gemalter Aushang des nächsten Festtags (Dorfschau, Dorfrennen, Dorfschießen, Dorfkampf)
+    expect(aushaenge.map((a) => a.bild)).toEqual(['stadt/aushang-schau', 'stadt/aushang-rennen', 'stadt/aushang-zielschiessen', 'stadt/aushang-kampf']);
     for (const a of aushaenge) expect(a.beschriftung?.schrift).toBe('druck');
+    // jede Disziplin hat ihren gemalten Aushang (keiner leiht sich den einer anderen)
+    for (const d of DISZIPLINEN) {
+      expect(gibtBild(AUSHANG[d].bild), d).toBe(true);
+      expect(BILDER[AUSHANG[d].bild]?.platzhalter, d).toBeUndefined();
+    }
   });
 
   it('Händlerhof: 2–4 angebotene Drachen groß im Bild, Händlerin als Figur, Weg zurück auf den Markt', () => {

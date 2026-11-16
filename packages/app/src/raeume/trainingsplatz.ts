@@ -23,14 +23,9 @@ export function coachesAmPlatz(stand: Spielstand): ReadonlyMap<string, AnlageId>
   return am;
 }
 
-/** Platzhalter für eine Anlage ohne eigenes Bild (Kampfring). */
-const PLATZHALTER_ANLAGE = gebaeudeBild('praesentationsring', 1);
-
 /** Bild einer Anlage in ihrer Stufe; fehlt es, das der nächstniedrigeren (als Ersatz gekennzeichnet). */
 export function anlagenBild(anlage: AnlageId, stufe: number): { bild: string; ersatz: boolean } {
-  // Platzhalter (Kampf im Kern, Bilder folgen): Solange eine Anlage noch kein Bild hat (der Kampfring), steht dort das Bild
-  // der ersten Anlage, als Platzhalter gekennzeichnet (design/beobachtungen/raeume-und-bilder.md).
-  return erstesBild(...Array.from({ length: stufe }, (_, i) => gebaeudeBild(anlage, stufe - i)), PLATZHALTER_ANLAGE);
+  return erstesBild(...Array.from({ length: stufe }, (_, i) => gebaeudeBild(anlage, stufe - i)));
 }
 
 export function aufbauenTrainingsplatz(k: RaumKontext, v: Variante): Szene {

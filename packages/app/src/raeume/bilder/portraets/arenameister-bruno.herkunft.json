@@ -1,0 +1,28 @@
+{
+  "bild": "arenameister-bruno-portraet",
+  "stem": "portraets/arenameister-bruno:arenameister-bruno-portraet-s7",
+  "ziel": "portraets/arenameister-bruno",
+  "seed": 7,
+  "breite": 928,
+  "hoehe": 1024,
+  "transparent": false,
+  "referenzen": [
+    "app:portraets/stallbursche"
+  ],
+  "stil": "papier-federaquarell",
+  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+  "prompt": "Draw a completely different person as a new head-and-shoulders portrait, in exactly the same drawing technique as this portrait: the same warm brown ink lines, fine hatching and transparent watercolour washes, the same soft, rounded and warm way of drawing the face, the same framing from the middle of the chest upwards, the same size of the head in the picture, the same soft light from the upper left, on the same plain light background. Not the same person, not the same clothes: A cheerful, powerfully built arena master of dragon sparring bouts, a man of about forty with very broad shoulders and a thick neck, a round, ruddy, friendly face with a confident, warm smile, short curly black hair and a thick black moustache, no beard. A sleeveless, padded and quilted jerkin of ochre-yellow canvas laced at the front over an off-white linen shirt. The picture ends at the middle of his chest; the head is as large as in the original portrait. Facing the viewer and turned very slightly to the right, eyes looking at the viewer. Only this person, isolated, nothing else. Nothing in the picture carries letters, numbers or writing. Same hand-coloured pen drawing: warm brown ink line work with fine hatching, transparent watercolour washes and cream paper left open for the lights; no opaque paint, no smooth digital shading, no white borders or white outlines around anything.",
+  "dauer": 54.8,
+  "differenz": 44.23,
+  "geaendert": 0.44,
+  "dunkel_anteil": 0.059,
+  "rohbild": "papier/arenameister-bruno-portraet-s7",
+  "freistellen": {
+    "prompt": "Keep the portrait of the person exactly as it is, with all its parts, colours and lines. Paint everything else in the picture – the background, the paper, the ground and any shadow – in one flat, uniform pure green colour (#00FF00) without any texture, lines or shading. Nothing else changes.",
+    "seed": 3,
+    "werkzeug": "werkzeuge/raeume/figuren_freistellen.py"
+  },
+  "urteil": "ok (freigestellt)",
+  "werkzeug": "werkzeuge/raeume/figuren_freistellen.py",
+  "geliefert": "2026-11-16 17:15"
+}

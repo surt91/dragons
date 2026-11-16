@@ -1,0 +1,102 @@
+{
+  "art": "insitu",
+  "auftrag": "tp-kampfring-2",
+  "seed": 8,
+  "prompt": "Expand the sparring ring in this picture into its bigger, upgraded version: it is now a small arena, no wider than before: the ring, its sand, its log kerb and the posts with the ribbons stay exactly the same and the same size; just in front of the ring, on its left and on its right but still within the width of the ring, stand two round iron fire bowls on short stone pillars with small flames burning in them; directly behind the ring stands a small wooden stand with two rising rows of plank benches under a plain dark-green canvas roof, and in the middle of it, raised a little, a long wooden judges' bench with a carved front panel. The meadow to the left and to the right stays empty. The existing parts stay where they are and keep their look; the new parts are drawn from the same viewpoint, at the same scale and with the same line width. Everything else in the picture stays exactly unchanged; no shadows are added. Same hand-coloured pen drawing: warm brown ink line work with fine hatching, transparent watercolour washes and cream paper left open for the lights; no opaque paint, no smooth digital shading, no white borders or white outlines around anything.",
+  "referenzen": [
+    "insitu:tp-kampfring-1:s3 (gerichtetes Fenster)"
+  ],
+  "hintergrund": "trainingsplatz/trainingsplatz",
+  "hintergrund_blob": "68adf4d582232f457e5f572cf4d27ea689af6426",
+  "rahmen": [
+    2110,
+    500,
+    2670,
+    760
+  ],
+  "fenster": [
+    1733,
+    300,
+    1.5
+  ],
+  "stil": "papier-federaquarell",
+  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+  "werkzeug": "werkzeuge/raeume/insitu.py",
+  "dauer": 24.5,
+  "freistellen": {
+    "prompt": "Keep the arena with fire bowls, judges' bench and stand exactly as it is, with all its parts and colours. Paint everything else in the picture – the background, the walls, the floor and everything around it – in one flat, uniform pure magenta colour (#FF00FF) without any texture, lines or shading. Nothing else changes.",
+    "seed": 3,
+    "ausschnitt": [
+      0,
+      0,
+      1600,
+      900
+    ]
+  },
+  "registrierung": {
+    "massstab": 1.0,
+    "dx": 6,
+    "dy": -2,
+    "korrelation": 0.6484
+  },
+  "urteil": "ok",
+  "bbox_buehne": [
+    2011.7,
+    410.0,
+    2742.3,
+    736.0
+  ],
+  "zoom": 1.5,
+  "guete": 5.26,
+  "stem": "tp-kampfring-2:s8",
+  "messung": {
+    "rechteck": [
+      0,
+      0,
+      1600,
+      883
+    ],
+    "drift_ring": 5.26,
+    "drift_global": 28.01,
+    "registrierung": {
+      "massstab": 1.0,
+      "dx": 0,
+      "dy": 0,
+      "korrelation": null
+    },
+    "flaeche_geraet": 103871,
+    "soll_flaeche": 180180,
+    "flaeche_objekt": 446194,
+    "flaeche_umfeld": 211438,
+    "randberuehrung": 0.0,
+    "hintergrund_anteil": 0.04,
+    "unten": 652,
+    "oben": 166,
+    "mitte_x": 895,
+    "hoehe": 733,
+    "breite": 1001,
+    "fuss_abstand": 46,
+    "mitte_abstand": -91,
+    "ok": true,
+    "schatten_bbox": [
+      383,
+      106,
+      1570,
+      690
+    ],
+    "glanz_bbox": [
+      389,
+      0,
+      1409,
+      746
+    ],
+    "freistellen": {
+      "iou_differenzmaske": 0.522,
+      "versatz": [
+        0,
+        6
+      ]
+    }
+  },
+  "geliefert": "2026-11-16 17:29"
+}

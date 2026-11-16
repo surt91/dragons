@@ -9,6 +9,9 @@ import {
 } from '../src/minispiele/kampf/ablauf.ts';
 import { BAND_ORTE, KAMPF_FEINE_ZEICHEN, KAMPF_KOMMANDOS, KAMPF_ZEICHEN } from '@drachen/darstellung';
 import { DEMOS } from '../src/lib/demo.ts';
+import { istPlatzhalter } from '../src/raeume/bilder.ts';
+import { szeneFuer } from '../src/raeume/index.ts';
+import type { Objekt } from '../src/raeume/typen.ts';
 import { BAND_REIHENFOLGE, ansageText, ausgangText, fallendesBand, finteText, haengendeBaender, tafelZeile, werteText } from '../src/minispiele/kampf/texte.ts';
 
 function aufgabe(seed: number, auge = false, finte?: number): Kampfaufgabe {
@@ -144,6 +147,22 @@ describe('Vorführstand kampf', () => {
     const v = startvorbereitung(s, offen.id);
     expect(v.aufgabe.disziplin === 'kampf' && v.aufgabe.aufgabe.eigen.auge).toBe(1);
     expect(Object.values(s.drachen).some((d) => schonungsGrund(s, d.id) !== null)).toBe(true);
+  });
+
+  it('der geschonte Drache trägt den gemalten Verband an der Boxtür und in der Box, mit „geschont“ beschriftet', { timeout: 60_000 }, () => {
+    const s = DEMOS.kampf().stand;
+    const geschont = Object.values(s.drachen).find((d) => schonungsGrund(s, d.id) !== null)!;
+    const verbaende = (o: readonly Objekt[]) => o.filter((x) => x.id.startsWith('verband'));
+    const imStall = verbaende(szeneFuer('stall', s).objekte);
+    expect(imStall).toHaveLength(Object.values(s.drachen).filter((d) => d.status === 'stall' && schonungsGrund(s, d.id) !== null).length);
+    const inBox = verbaende(szeneFuer('box', s, geschont.id).objekte);
+    expect(inBox).toHaveLength(1);
+    for (const o of [...imStall, ...inBox]) {
+      expect(o.art === 'bild' && o.bild).toBe('stall/verband');
+      expect(o.art === 'bild' && o.beschriftung?.zeilen[0]?.text).toBe('geschont');
+      expect(o.art === 'bild' && istPlatzhalter(o.bild)).toBe(false);
+    }
+    expect(szeneFuer('stall', s).schilder.some((x) => x.id.startsWith('verband'))).toBe(false);
   });
 });
 

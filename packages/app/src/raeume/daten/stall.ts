@@ -19,6 +19,7 @@
  *   davor). Der Rand schließt mit der Türkante ab; in situ gezeichnet (werkzeuge/raeume/insitu.py, `stall-trog-*`).
  * - `schild-i` – gemaltes Namensschild am Sturz über der Tür (Fußpunkt, `b` = Breite).
  * - `rosette-i` – erste Rosette links oben auf der Halbtür (weitere rücken nach rechts).
+ * - `verband-i` – Verband eines geschonten Drachen unten auf der Halbtür (Mitte des Brettchens, Unterkante, Breite).
  * Dazu `not-i` (Notunterbringung im Gang), `warnschild` (an der Stirnwand), `tafel` (gemalte Schiefertafel an der
  * Stirnwand) und `person-i` (Stallbursche, Coaches). Flächen: `tuer-i` (Türöffnung samt Halbtür), `ausgang`.
  *
@@ -62,6 +63,8 @@ export const STALL_MASSE = {
   rosette: 70,
   /** Abstand der Rosetten auf der Tür. */
   rosettenAbstand: 35,
+  /** Verband eines geschonten Drachen auf der Halbtür (Breite des gemalten Anhängers). */
+  verband: 110,
   tafel: 143,
   warnschild: 124,
   person: MENSCH_IN_DRACHENRAEUMEN,
@@ -81,6 +84,8 @@ function stall(m: StallFront): Variante {
     anker[`fressen-${n}`] = { x: trogX, y: m.kante + 7 };
     anker[`schild-${n}`] = { x: mitte, y: m.sturz - 1, b: STALL_MASSE.schild };
     anker[`rosette-${n}`] = { x: x0 + 30, y: m.kante + 108, h: STALL_MASSE.rosette };
+    // unten auf der Halbtür, rechts der Mitte: frei von Rosetten (links oben) und Trog (rechts an der Türkante)
+    anker[`verband-${n}`] = { x: mitte + 25, y: m.kante + 172, b: STALL_MASSE.verband };
     flaechen[`tuer-${n}`] = rechteck(x0, m.sturz, x1, m.schwelle);
   });
   m.not.forEach((x, i) => (anker[`not-${i + 1}`] = { x, y: 884, b: 320, h: 69 }));

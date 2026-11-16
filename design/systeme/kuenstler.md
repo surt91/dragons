@@ -53,6 +53,7 @@ Ohne Server ist das Spiel vollständig: Dann gibt es kein Atelier, und alle Bild
 - **Postkarten:** Abgegebene Drachen schicken Grüße mit einem Bild aus ihrem neuen Zuhause.
 - **Gestütspanorama:** Jubiläumsbild des eigenen Anwesens in seinem aktuellen Ausbauzustand.
 - **Wappen:** Die Malerin gestaltet aus Farben und Symbol der Gründungsurkunde ein ausgearbeitetes Wappen.
+- **Wappen ändern** (Idee des Auftraggebers, 2026-11-17): Die Malerin bietet einen Dienst an, das Symbol des Wappens zu ändern. Nicht gebaut; Vorbereitung siehe [Spielstart, Ideen für später](spielstart.md#ideen-für-später).
 - **Wunschbild:** freie Beschreibung, für alles andere.
 
 ## Umdekorieren

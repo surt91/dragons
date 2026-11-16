@@ -25,11 +25,11 @@ import {
   AUSFLUG, AUSFLUGSZIELE, type AusflugErgebnisDef, type AusflugSzeneDef, type AusflugVoraussetzung, type AusflugszielDef,
   type AusflugszielId,
 } from './daten/ausfluege.ts';
-import { GEGENSTAENDE } from './daten/abenteuer.ts';
-import { PROBEN_KULISSEN } from './daten/minispiele.ts';
+import { ABENTEUER_TEXTE, GEGENSTAENDE } from './daten/abenteuer.ts';
+import { PROBEN_KULISSEN, type ProbenDisziplin } from './daten/minispiele.ts';
 import { AUSFLUG_SZENEN, SCHATZSUCHE_DER_SZENE } from './daten/schatzsuchen.ts';
 import { type ProbenAusfuehrung, type ProbenErgebnis, werteProbeAus } from './abenteuer-probe.ts';
-import { alleErfuellt, szeneMoeglich, voraussetzungErfuellt } from './voraussetzungen.ts';
+import { alleErfuellt, fehlendeGegenstaende, szeneMoeglich, voraussetzungErfuellt } from './voraussetzungen.ts';
 import { TAETIGKEITEN } from './daten/drachenleben.ts';
 import { DISZIPLIN_NAMEN } from './daten/wettbewerb.ts';
 import { reitGrund } from './bindungsmomente.ts';
@@ -96,7 +96,7 @@ function treffer(szene: AusflugSzeneDef, d: Drache): number {
     + (p.beschaeftigung?.includes(d.vorlieben.beschaeftigung) ? 1 : 0);
 }
 
-export { szeneMoeglich, voraussetzungErfuellt };
+export { fehlendeGegenstaende, szeneMoeglich, voraussetzungErfuellt };
 
 /**
  * Wählt die Szene am Ziel: ein möglicher Schritt einer Schatzsuche zuerst; sonst passende öfter, zuletzt erlebte nicht
@@ -137,7 +137,7 @@ export interface AusflugWahl {
    * Probe der Wahl (`ausflugsProbe` liefert die Aufgabe), sonst `null`: Name, und ob sie ein Minispiel einer Disziplin
    * oder „Karte lesen“ ist.
    */
-  readonly probe: { readonly name: string; readonly art: 'rennen' | 'zielschiessen' | 'karte' } | null;
+  readonly probe: { readonly name: string; readonly art: ProbenDisziplin | 'karte' } | null;
 }
 
 export interface AusflugSzene {
@@ -157,14 +157,9 @@ function probeAnzeige(w: AusflugSzeneDef['wahl'][number]): AusflugWahl['probe'] 
   if (!p) return null;
   switch (p.art) {
     case 'disziplin': return { name: PROBEN_KULISSEN[p.kulisse].name, art: PROBEN_KULISSEN[p.kulisse].aufgabe.disziplin };
-    case 'karte': return { name: 'Karte lesen', art: 'karte' };
+    case 'karte': return { name: ABENTEUER_TEXTE.karteLesen, art: 'karte' };
     default: return p satisfies never;
   }
-}
-
-/** Fehlende Gegenstände einer Liste von Voraussetzungen, in Worten. */
-export function fehlendeGegenstaende(liste: readonly AusflugVoraussetzung[] | undefined, a: Ausflugsstand): string[] {
-  return (liste ?? []).flatMap((v) => (v.art === 'gegenstand' && !voraussetzungErfuellt(v, a) ? [GEGENSTAENDE[v.gegenstand].name] : []));
 }
 
 function szeneAnzeige(a: Ausflugsstand, d: Drache, def: AusflugSzeneDef): AusflugSzene {
@@ -218,7 +213,7 @@ export function pruefeAusflugswahl(stand: Spielstand, wahl: number, ausfuehrung?
   const w = szene.wahl[wahl]!;
   if (!w.moeglich) return w.fehlt.length > 0 ? `Dafür fehlt euch: ${w.fehlt.join(', ')}.` : 'Dafür fehlt euch noch etwas.';
   // „Allein“ heißt: ohne Minispiel; das geht bei jeder Wahl. Ein gespieltes Ergebnis nur bei einer Probe.
-  if (ausfuehrung !== undefined && ausfuehrung !== 'allein' && !w.probe) return 'Diese Wahl verlangt keine Probe.';
+  if (ausfuehrung !== undefined && ausfuehrung !== 'allein' && !w.probe) return ABENTEUER_TEXTE.probeFehlt;
   return null;
 }
 
@@ -267,7 +262,7 @@ function nimmAuf(a: Ausflugsstand, e: AusflugErgebnisDef): { ausfluege: Ausflugs
   const zeilen: string[] = [];
   if (e.geruecht && !ausfluege.geruechte.includes(e.geruecht)) {
     ausfluege = { ...ausfluege, geruechte: [...ausfluege.geruechte, e.geruecht] };
-    zeilen.push('Neues Gerücht im Abenteuerbuch');
+    zeilen.push(ABENTEUER_TEXTE.neuesGeruecht);
   }
   if (e.gegenstand && !ausfluege.gegenstaende.includes(e.gegenstand)) {
     ausfluege = { ...ausfluege, gegenstaende: [...ausfluege.gegenstaende, e.gegenstand] };

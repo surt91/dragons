@@ -91,7 +91,11 @@ export const ABENTEUER_TEXTE = {
   schonDa: 'Das hat das Gestüt schon.',
   zuWenigGeld: 'Dafür reicht das Geld nicht.',
   probeFehlt: 'Diese Wahl verlangt keine Probe.',
-  falscheProbe: 'Das passt nicht zu dieser Probe.',
+  falscheProbe: 'Beim Karte lesen zählt die Stelle, an der gegraben wird.',
+  keineKarte: 'Diese Probe ist kein Karte lesen.',
+  karteLesen: 'Karte lesen',
+  neuesGeruecht: 'Neues Gerücht im Abenteuerbuch',
+  seiteLeer: 'Diese Seite ist noch leer.',
   mehrZuEntdecken: 'Hier gibt es noch mehr zu entdecken.',
   zielUnbekannt: 'Dieses Ausflugsziel gibt es nicht.',
 } as const;

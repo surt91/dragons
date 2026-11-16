@@ -17,7 +17,7 @@ export {
   RENNLAUF, RENNSTRECKEN, RENN_WELT_HOEHE, SCHIESSSTAND, SCHIESSSTAND_BREITE, SCHIESSSTAND_HOEHE, SCHUSS_PUNKTE, BAHN_REGEL, KRUG_LADUNG,
   KRUG_BAUCH, FUEHRUNG, KEINE_HANDHABUNG, type Handhabung, type ZielForm, type BahnRegel, type RennstreckeDef,
   PROBEN_KULISSEN, PROBE, KARTE_LESEN, KARTE_LESEN_GRUENDE, GELAENDE, LANDMARKEN, HIMMELSRICHTUNGEN, type ProbenKulisse,
-  type ProbenAufgabeDef, type GelaendeId, type LandmarkeId, type Himmelsrichtung, type HinweisArt, type KartenDef,
+  type ProbenAufgabeDef, type ProbenDisziplin, type GelaendeId, type LandmarkeId, type Himmelsrichtung, type HinweisArt, type KartenDef,
 } from './daten/minispiele.ts';
 /** Minispiele, deren Ergebnis die Wertung ist (ADR 0021): die Logik von Rennen und Zielschießen ohne DOM. */
 export * as rennlauf from './minispiele/rennlauf.ts';
@@ -103,13 +103,15 @@ export {
   ausflugsziele, pruefeAusflug, beginneAusflug, laufenderAusflug, pruefeAusflugswahl, waehleImAusflug, fehlendeGegenstaende,
   type AusflugszielInfo, type AusflugSzene, type AusflugWahl, type AusflugErgebnis,
 } from './ausflug.ts';
-export { voraussetzungErfuellt, alleErfuellt, szeneMoeglich } from './voraussetzungen.ts';
+export {
+  voraussetzungErfuellt, alleErfuellt, szeneMoeglich, ketteErfuellt, VORAUSSETZUNG_ROLLE,
+} from './voraussetzungen.ts';
 export {
   ausflugsProbe, probenSchwierigkeit, schatzkarte, sichereHinweise, quellenName,
   type ProbenAusfuehrung, type ProbenEinschaetzung, type ProbeAufgabe, type DisziplinProbe, type KartenProbe, type ProbenErgebnis,
 } from './abenteuer-probe.ts';
 export {
-  abenteuerbuch, abenteuerbuchSeite, pruefeAbenteuerbuchSeite, liesAbenteuerbuchSeite, karte,
+  abenteuerbuch, abenteuerbuchSeite, pruefeAbenteuerbuchSeite, liesAbenteuerbuchSeite, karte, schatzsucheAbgeschlossen,
   type Abenteuerbuch, type AbenteuerbuchSeite, type AbenteuerbuchEintrag, type SzenenEintrag, type SchatzsucheEintrag, type SchrittEintrag,
   type EintragZustand, type ErstesMal, type KartenZustand, type KartenOrt,
 } from './abenteuerbuch.ts';

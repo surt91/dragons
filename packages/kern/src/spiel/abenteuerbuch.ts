@@ -20,11 +20,15 @@ import {
 } from './daten/schatzsuchen.ts';
 import { BESONDERE_FUNDSTUECKE, type FundstueckId, type Seltenheit } from './daten/trophaeenzimmer.ts';
 import { GEGENSTAENDE } from './daten/abenteuer.ts';
-import { fehlendeGegenstaende } from './ausflug.ts';
 import { zimmerVon } from './fundstuecke.ts';
 import { fuelleText } from './grundlagen.ts';
-import { voraussetzungErfuellt } from './voraussetzungen.ts';
-import { type ErlebteSzene, type Spielstand, Spielfehler } from './typen.ts';
+import { fehlendeGegenstaende, ketteErfuellt } from './voraussetzungen.ts';
+import { type Ausflugsstand, type ErlebteSzene, type Spielstand, Spielfehler } from './typen.ts';
+
+/** Ist der Schatz einer Schatzsuche gehoben (die Grabung, ihr letzter Schritt, abgeschlossen)? */
+export function schatzsucheAbgeschlossen(id: SchatzsucheId, a: Ausflugsstand): boolean {
+  return a.erlebt[SCHATZSUCHEN[id].schritte.at(-1)!.id]?.abgeschlossen !== undefined;
+}
 
 /** Zustand eines Eintrags im Abenteuerbuch. */
 export type EintragZustand = 'geruecht' | 'erlebt' | 'abgeschlossen';
@@ -144,15 +148,14 @@ function schatzsucheEintrag(stand: Spielstand, id: SchatzsucheId): Omit<Schatzsu
     return e ? [{ szeneId: s.id, titel: titelVon(stand, s.titel, e), ziel: s.ziel, zustand: e.abgeschlossen === undefined ? 'erlebt' as const : 'abgeschlossen' as const, erstesMal: erstesMal(stand, e) }] : [];
   });
   if (geruechte.length === 0 && schritte.length === 0) return null;
-  const abgeschlossen = a.erlebt[def.schritte.at(-1)!.id]?.abgeschlossen !== undefined;
+  const abgeschlossen = schatzsucheAbgeschlossen(id, a);
   const zustand: EintragZustand = abgeschlossen ? 'abgeschlossen' : schritte.length > 0 ? 'erlebt' : 'geruecht';
   const szenen = AUSFLUG_SZENEN.filter((x) => def.schritte.some((s) => s.id === x.id));
   const funde = [...new Set(def.schritte.flatMap((s) => s.wahl.flatMap((w) => (w.ergebnis.gegenstand ? [w.ergebnis.gegenstand] : []))))]
     .filter((g) => a.gegenstaende.includes(g)).map((g) => GEGENSTAENDE[g].name);
   // Nächster Schritt: der erste nicht abgeschlossene, wenn die Kette ihn schon erlaubt.
   const naechsteSzene = abgeschlossen ? null : szenen.find((x) => a.erlebt[x.id]?.abgeschlossen === undefined) ?? null;
-  const kette = naechsteSzene?.voraussetzungen?.filter((v) => v.art !== 'gegenstand') ?? [];
-  const naechster = naechsteSzene && kette.every((v) => voraussetzungErfuellt(v, a))
+  const naechster = naechsteSzene && ketteErfuellt(naechsteSzene.voraussetzungen, a)
     ? {
       ziel: naechsteSzene.ziel,
       titel: a.erlebt[naechsteSzene.id] ? titelVon(stand, naechsteSzene.titel, a.erlebt[naechsteSzene.id]!) : null,
@@ -196,8 +199,7 @@ function zielLage(stand: Spielstand, ziel: AusflugszielId): ZielLage {
     const zustand = e.abgeschlossen === undefined ? 'erlebt' as const : 'abgeschlossen' as const;
     return [{ art: 'szene', schluessel: `szene:${x.id}`, signatur: zustand, szeneId: x.id, titel: titelVon(stand, x.titel, e), zustand, anzahl: e.anzahl, erstesMal: erstesMal(stand, e) }];
   });
-  const offeneSchatzsuche = SCHATZSUCHE_IDS.some((id) => SCHATZSUCHEN[id].ziel === ziel
-    && a.erlebt[SCHATZSUCHEN[id].schritte.at(-1)!.id]?.abgeschlossen === undefined);
+  const offeneSchatzsuche = SCHATZSUCHE_IDS.some((id) => SCHATZSUCHEN[id].ziel === ziel && !schatzsucheAbgeschlossen(id, a));
   return { besucht, schatzsuchen, szenen, mehrZuEntdecken: offeneSchatzsuche || amZiel.some((x) => a.erlebt[x.id] === undefined) };
 }
 
@@ -232,7 +234,7 @@ export function abenteuerbuchSeite(stand: Spielstand, ziel: string): Abenteuerbu
 /** Prüft, ob eine Seite gelesen werden kann; Grund oder `null`. */
 export function pruefeAbenteuerbuchSeite(stand: Spielstand, ziel: string): string | null {
   if (!Object.hasOwn(AUSFLUGSZIELE, ziel)) return ABENTEUER_TEXTE.zielUnbekannt;
-  if (!abenteuerbuchSeite(stand, ziel)) return 'Diese Seite ist noch leer.';
+  if (!abenteuerbuchSeite(stand, ziel)) return ABENTEUER_TEXTE.seiteLeer;
   return null;
 }
 

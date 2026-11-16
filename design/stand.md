@@ -9,6 +9,7 @@ Stand: 2026-11-16. `main` ist gepusht: Trainingsplatz (mit Platzhalter-Bildern),
 - Zweig `trophaeenzimmer-app`: Raum hinter der Tür im Kontor, Einräumen, Truhe, Schubladenschrank, Erinnerungswand (Kern steht, ADR 0023).
 - Zweig `trainingsplatz-bilder`: Panorama, Anlagen und Übersichtsbild über den Bildserver; bis dahin Platzhalter.
 - Zweig `leistung`: Messwerkzeug mit Profilen, Rangliste, beheben und nachmessen.
+- Zweig `abenteuer-kern`: Abenteuer Teil 2 im Kern fertig (Schatzsuchen, Proben, „Karte lesen“, Abenteuerbuch, Karte im Kontor, Händlerware; ADR 0024), wartet auf Zusammenführen. Danach der App-Teil (Arbeitsliste in den [Beobachtungen](beobachtungen/drachenleben-und-abenteuer.md#abenteuer-und-lebensbuch) und im ADR).
 
 Arbeitsweise für Zweige: je Agent ein eigener Worktree (`.claude/worktrees/`) mit eigenem Zweig; sie mergen und pushen nicht selbst. Zusammenführen: Zweig für Zweig nach `main` mergen (die Dateien in `design/beobachtungen/` haben einen union-Merge; danach auf doppelte Zeilen sehen), dann Tests, Typprüfung und `werkzeuge/abschluss.sh`, dann pushen (Regel in der [`CLAUDE.md`](../CLAUDE.md)). Fertige Worktrees und Zweige danach entfernen.
 
@@ -24,6 +25,7 @@ Arbeitsweise für Zweige: je Agent ein eigener Worktree (`.claude/worktrees/`) m
 
 - **Spieltest der neuen Wertung**, vor allem Zielschießen (Abstimmung), dazu Rennen, Schau, Kiefergelenk (Gähnen), Ladebildschirm. Danach Stellwerte nachziehen (`daten/minispiele.ts`, ADR 0021).
 - **CI:** Der Job `browser` fährt jetzt nur den Rauchtest (`@rauch`, Ziel rund fünf Minuten; vorher der gekürzte Durchspieltest, rund 21 Minuten). Nach dem nächsten Push auf `main` Dauer und Ergebnis ansehen. Von hier aus nicht einsehbar (kein `gh`).
+- **Abnahme Abenteuer Teil 2 (ADR 0024):** Inhalte der vier Schatzsuchen (Namen, Texte, Preise), Spielidee „Karte lesen“, Schwellen der Proben, Vorrang der Schritte.
 - **Abnahme:** neue Bilder (`packages/app/screenshots/platzhalter-abnahme/`: Richter, Pokale, Aushang, Schreiberin, Schießmeister); Größe des Drachen im Zielschießen nach dem Entzerren (`screenshots/zielschiessen-drache/`); vorläufige Wahlen zum Trainingsplatz (ADR 0022) und zum Trophäenzimmer (ADR 0023; offen u. a. Drachenhorn, Farbschlag, Tausch am Ehrenplatz).
 - Freiwillig: Repo öffentlich stellen und Pages-Quelle „GitHub Actions“; Dependabot.
 

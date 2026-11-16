@@ -196,6 +196,9 @@ export type ProbenAufgabeDef =
   | { readonly disziplin: 'rennen'; readonly strecke: Streckenprofil; readonly dauer: number }
   | { readonly disziplin: 'zielschiessen'; readonly zielbahn: Zielbahn; readonly ziele: number };
 
+/** Disziplinen, in denen es eine kurze Probe gibt (abgeleitet aus `ProbenAufgabeDef`). */
+export type ProbenDisziplin = ProbenAufgabeDef['disziplin'];
+
 /**
  * Kulissen der Proben (vorläufig, abzunehmen): eine Schlucht durchfliegen (Rennen auf den engen Toren des Bergpasses,
  * rund die Hälfte des Sprints) und Dornenranken hoch am Torbogen wegbrennen (drei Weitziele: Hier zählt die Reichweite

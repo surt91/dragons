@@ -7,6 +7,8 @@
   - spiel=schau|rennen|bodenrennen|scheiben|weite|kruege|karte-<Schatzsuche>, drache=<Drachen-Id> oder ref:<ArtId>,
     seed=<Zahl> (Zielschießen: Ziele und Wind aus dem Seed, der Wind nach der Jahreszeit des Spielstands; Karte lesen:
     die Karte der Schatzsuche aus dem Seed wie im Spiel)
+  - Kampf (spiel=kampf-draengen|kampf-flammengang|kampf-baenderjagd): gegner=<Art> (Gegnerart), finte=<0–0,45> (wie oft er
+    fintet; sonst aus dem Seed), auge=1 (der eigene Drache hat das Ruhige Auge)
   - Karte lesen: hinweise=sicher (nur die Hinweise, die jeder an der Grabungsstelle hat; sonst alle), spuernase=<n>
     (so viele falsche Stellen sind gestrichen). Das Protokoll sagt, ob die Grabung getroffen hätte.
   - assistenz=1 – Assistenzmodus (sofort p = 0,5)
@@ -17,13 +19,14 @@
   import {
     type ArtId, type Aussehen, type AttributId, ARTEN, type Disziplin, type Rennklasse, REFERENZ_AUSSEHEN, SCHATZSUCHEN, type SchatzsucheId, type Zielbahn,
     type Zielschiessaufgabe, auspraegung, aussehenVon, ergebnisText, kartelesen, phaenotypVon, quellenName, rennlauf, rennwert, schatzkarte,
-    sichereHinweise, stallDrachen, zielfuehrung, zielscheiben, zielwind,
+    sichereHinweise, stallDrachen, zielfuehrung, zielscheiben, zielwind, type Ringregel, RINGREGELN, SPIEL_ARTEN, type SpielArt, probeKampfaufgabe,
   } from '@drachen/kern';
   import Seitenkopf from '../lib/komponenten/Seitenkopf.svelte';
   import Piktogramm from '../lib/komponenten/Piktogramm.svelte';
   import Minispiel from '../minispiele/Minispiel.svelte';
   import type { Einsatz, SpielId } from '../minispiele/laden.ts';
   import { feldName } from '../minispiele/kartelesen/ansicht.ts';
+  import { kampfGegner } from '../minispiele/kampf/gegner.ts';
   import { spiel as spielstand } from '../lib/spiel.svelte.ts';
   import { attributName } from '../lib/texte.ts';
   import { formatP } from '../lib/format.ts';
@@ -41,11 +44,13 @@
    */
   type JeSpiel<T extends Record<SpielId, object>> = T;
   type SpielartZusatz = JeSpiel<{
-    schau: object; rennen: { readonly rennklasse: Rennklasse }; zielschiessen: { readonly bahn: Zielbahn }; kampf: object;
+    schau: object; rennen: { readonly rennklasse: Rennklasse }; zielschiessen: { readonly bahn: Zielbahn }; kampf: { readonly ringregel: Ringregel };
     kartelesen: { readonly schatzsuche: SchatzsucheId };
   }>;
   type Spielart = { [S in SpielId]: { readonly spiel: S } & SpielartZusatz[S] }[SpielId];
   const ZIEL_REGLER: readonly AttributId[] = ['praezision', 'gelassenheit', 'odemKraft', 'odemReichweite', 'wendigkeit', 'ausdauer'];
+  const KAMPF_REGLER: readonly AttributId[] = ['staerke', 'masse', 'panzerung', 'wendigkeit', 'odemKraft', 'ausdauer', 'konstitution', 'mut', 'aggression'];
+  const KAMPF_SPIEL = (ringregel: Ringregel) => ({ name: `Kampf: ${RINGREGELN[ringregel].name}`, art: { spiel: 'kampf', ringregel }, regler: KAMPF_REGLER }) as const;
   const KARTE = (schatzsuche: SchatzsucheId) => ({ name: `Karte lesen: ${SCHATZSUCHEN[schatzsuche].name}`, art: { spiel: 'kartelesen', schatzsuche }, regler: [] }) as const;
   const SPIELE = {
     schau: { name: 'Ringvorführung (Schau)', art: { spiel: 'schau' }, regler: ['gelassenheit', 'mut'] },
@@ -54,6 +59,9 @@
     scheiben: { name: 'Zielschießen: Scheiben', art: { spiel: 'zielschiessen', bahn: 'scheiben' }, regler: ZIEL_REGLER },
     weite: { name: 'Zielschießen: Weitziele', art: { spiel: 'zielschiessen', bahn: 'weite' }, regler: ZIEL_REGLER },
     kruege: { name: 'Zielschießen: Tonkrüge', art: { spiel: 'zielschiessen', bahn: 'kruege' }, regler: ZIEL_REGLER },
+    'kampf-draengen': KAMPF_SPIEL('draengen'),
+    'kampf-flammengang': KAMPF_SPIEL('flammengang'),
+    'kampf-baenderjagd': KAMPF_SPIEL('baenderjagd'),
     'karte-koehlerin': KARTE('koehlerin'),
     'karte-wrack': KARTE('wrack'),
     'karte-drachenreiter': KARTE('drachenreiter'),
@@ -69,8 +77,10 @@
       case 'schau': return { spiel: art.spiel, seed: s, onergebnis: (e) => ergebnis('schau', e) };
       case 'rennen': return { spiel: art.spiel, seed: s, rennklasse: art.rennklasse, ...probeRennen(art.rennklasse, s, w), onergebnis: (e) => ergebnis('rennen', e) };
       case 'zielschiessen': return { spiel: art.spiel, seed: s, aufgabe: probeAufgabe(art.bahn, s, w), onergebnis: (e) => ergebnis('zielschiessen', e) };
-      // Platzhalter (Kampf im Kern, App folgt): Der Kampf steht noch nicht in `SPIELE`; er kommt mit dem App-Teil.
-      case 'kampf': throw new Error('Den Kampf gibt es auf der Entwicklerseite noch nicht.');
+      case 'kampf': return {
+        spiel: art.spiel, seed: s, aufgabe: probeKampf(art.ringregel, s, w),
+        gegner: kampfGegner({ name: 'Probegegner', gestuet: 'Entwicklerseite', art: gegnerart }), onergebnis: (e) => ergebnis('kampf', e),
+      };
       case 'kartelesen': {
         const k = probeKarte(art.schatzsuche, s);
         return { spiel: art.spiel, aufgabe: k.aufgabe, quellen: k.quellen, onergebnis: (e) => gegraben(art.schatzsuche, s, e) };
@@ -91,6 +101,20 @@
       aufgabe: kartelesen.kartenAufgabe(karte, Array.from({ length: zahl }, (_, i) => i), spuernase),
       quellen: def.karte.hinweise.map((h) => quellenName(h.quelle)),
     };
+  }
+
+  /** Kampf ohne Start: der eigene Drache mit den Werten der Regler gegen einen Gegner der gewählten Art (Kern). */
+  function probeKampf(ringregel: Ringregel, s: number, w: Partial<Record<AttributId, number>>) {
+    const x = (id: AttributId) => w[id] ?? 50;
+    return probeKampfaufgabe({
+      seed: s, ringregel, gegnerart, finte: finte ?? undefined,
+      eigen: {
+        staerke: x('staerke'), masse: x('masse'), panzerung: x('panzerung'), wendigkeit: x('wendigkeit'), geschwindigkeit: x('geschwindigkeit'),
+        odemKraft: x('odemKraft'), odemReichweite: x('odemReichweite'), ausdauer: x('ausdauer'), konstitution: x('konstitution'), mut: x('mut'),
+        aggression: x('aggression'),
+      },
+      handhabung: { vorstossKosten: 0, odemKosten: 0, ausweichenKosten: 0, ruhigesAuge: mitAuge ? 1 : 0 },
+    });
   }
 
   /** Strecke (Sprint) und Fahrwerte ohne Start: Rennwert aus den Reglern wie im Kern. */
@@ -132,8 +156,8 @@
         aussehen: aussehenVon(d, st.woche, ph),
         werte: {
           geschwindigkeit: a.geschwindigkeit, wendigkeit: a.wendigkeit, ausdauer: a.ausdauer, staerke: a.staerke, panzerung: a.panzerung,
-          praezision: a.praezision, odemKraft: a.odemKraft, odemReichweite: a.odemReichweite,
-          gelassenheit: ph.potenzial.gelassenheit, mut: ph.potenzial.mut,
+          praezision: a.praezision, odemKraft: a.odemKraft, odemReichweite: a.odemReichweite, masse: a.masse, konstitution: a.konstitution,
+          gelassenheit: ph.potenzial.gelassenheit, mut: ph.potenzial.mut, aggression: ph.potenzial.aggression,
         },
       };
     });
@@ -143,7 +167,7 @@
       aussehen: REFERENZ_AUSSEHEN[art],
       werte: {
         geschwindigkeit: 50, wendigkeit: 50, ausdauer: 50, staerke: 50, panzerung: 50, praezision: 50, odemKraft: 50, odemReichweite: 50,
-        gelassenheit: 50, mut: 50,
+        masse: 50, konstitution: 50, gelassenheit: 50, mut: 50, aggression: 50,
       },
     }));
     return [...eigene, ...referenz];
@@ -162,6 +186,9 @@
       halt: a['halt'] && Number.isFinite(Number(a['halt'])) ? Number(a['halt']) : undefined,
       nurSichere: a['hinweise'] === 'sicher',
       spuernase: Number.isInteger(Number(a['spuernase'])) && Number(a['spuernase']) > 0 ? Number(a['spuernase']) : 0,
+      gegnerart: (SPIEL_ARTEN as readonly string[]).includes(a['gegner'] ?? '') ? (a['gegner'] as SpielArt) : 'glutdrache',
+      finte: a['finte'] !== undefined && Number.isFinite(Number(a['finte'])) ? Number(a['finte']) : null,
+      auge: a['auge'] === '1',
     };
   })();
 
@@ -174,6 +201,10 @@
   let neuladen = $state(0);
   let nurSichere = $state(start.nurSichere);
   let spuernase = $state(start.spuernase);
+  let gegnerart = $state<SpielArt>(start.gegnerart);
+  /** Wie oft der Gegner fintet; `null`: aus dem Seed. */
+  let finte = $state<number | null>(start.finte);
+  let mitAuge = $state(start.auge);
 
   const drache = $derived(finde(drachenId));
   let werte = $state<Partial<Record<AttributId, number>>>({ ...finde(start.drache).werte });
@@ -211,7 +242,7 @@
     eintragen(`${feldName(e.ausfuehrung.grabung)}: ${trifft ? 'getroffen' : 'daneben'}`, `${Math.round(e.dauer)} s · `);
   }
 
-  const schluessel = $derived(`${spiel}|${drachenId}|${seed}|${assistenz}|${neuladen}|${nurSichere}|${spuernase}|${JSON.stringify(werte)}`);
+  const schluessel = $derived(`${spiel}|${drachenId}|${seed}|${assistenz}|${neuladen}|${nurSichere}|${spuernase}|${gegnerart}|${finte}|${mitAuge}|${JSON.stringify(werte)}`);
 </script>
 
 <Seitenkopf titel="Minispiele ausprobieren" symbol="wuerfel">
@@ -250,6 +281,20 @@
           <span>Spürnase: gestrichene Stellen</span>
           <input type="number" min="0" max="6" step="1" bind:value={spuernase} />
         </label>
+      {/if}
+
+      {#if SPIELE[spiel].art.spiel === 'kampf'}
+        <label class="feld">
+          <span>Gegnerart</span>
+          <select bind:value={gegnerart} data-gegnerart>
+            {#each SPIEL_ARTEN as a (a)}<option value={a}>{ARTEN[a].name}</option>{/each}
+          </select>
+        </label>
+        <label class="feld">
+          <span class="regler-kopf">Finten-Neigung <output class="ziffern">{finte === null ? 'aus dem Seed' : `${Math.round(finte * 100)} %`}</output></span>
+          <input type="range" min="0" max="0.45" step="0.05" bind:value={() => finte ?? 0.18, (v) => (finte = v)} data-finte-regler />
+        </label>
+        <label class="schalter"><input type="checkbox" bind:checked={mitAuge} /> <span>Ruhiges Auge</span></label>
       {/if}
 
       <label class="feld">

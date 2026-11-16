@@ -46,6 +46,7 @@ import PaarungFenster from './PaarungFenster.svelte';
 import PersonFenster from './PersonFenster.svelte';
 import PlaeneFenster from './PlaeneFenster.svelte';
 import PostFenster from './PostFenster.svelte';
+import RivaleFenster from './RivaleFenster.svelte';
 import ProbeFenster from './ProbeFenster.svelte';
 import SchubladenschrankFenster from './SchubladenschrankFenster.svelte';
 import SonnenwieseFenster from './SonnenwieseFenster.svelte';
@@ -147,6 +148,7 @@ const FENSTER: { readonly [A in FensterArt]: Eintrag<A> } = {
   wandstueck: (f, schliessen) => zeige(WandstueckFenster, { id: f.id, schliessen }),
   finanzen: (_, schliessen) => zeige(FinanzenFenster, { schliessen }),
   notizbuch: (f, schliessen) => zeige(NotizbuchFenster, { reiter: f.reiter, schliessen }),
+  rivale: (f, schliessen) => zeige(RivaleFenster, { rivaleId: f.rivaleId, schliessen }),
   sonnenwiese: (_, schliessen) => zeige(SonnenwieseFenster, { schliessen }),
   menue: (_, schliessen) => zeige(MenueFenster, { schliessen }),
   einstieg: (_, schliessen) => zeige(EinstiegFenster, { schliessen }),

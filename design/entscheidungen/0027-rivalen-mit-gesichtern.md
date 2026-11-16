@@ -1,0 +1,45 @@
+# 0027 – Rivalen mit Gesichtern: fünf Züchter, abgeleitete Aushängeschilder, nichts Neues im Spielstand
+
+- Status: vorgeschlagen (Umfang vom Auftraggeber am 2026-11-17 bestätigt: „Kampf und Rivalen klingen erstmal gut so“; Namen, Charaktere, Texte und die Wahlen unter „Vorläufig, abzunehmen“ warten auf ihn)
+- Datum: 2026-11-17
+- Ergänzt: [ADR 0013](0013-zeit-im-fluss-saisonkalender-und-halte.md) (Festtage, Jahreswertung), [ADR 0014](0014-ein-selbst-gefuehrter-start-je-veranstaltung.md) (Begegnungen), [ADR 0023](0023-trophaeenzimmer-im-kern.md) und [ADR 0024](0024-schatzsuchen-proben-abenteuerbuch.md) (Muster „abgeleitet statt gespeichert“)
+- Betrifft: [Drachenleben](../systeme/drachenleben.md#rivalen-mit-gesichtern), [Wettbewerbe](../systeme/wettbewerbe.md#altersklassen-und-rivalen), [Wirtschaft](../systeme/wirtschaft-und-progression.md#rivalen), [Roadmap](../roadmap.md) Phase 5
+
+## Kontext
+
+Die acht Rivalen-Gestüte waren Namen mit Lieblingsart und Stärkezuschlag; ihre Starter hießen bei jeder Veranstaltung anders. Der Entwurf wünscht 4–6 Züchter mit Gesicht, wiederkehrenden Drachen und Briefen. Der Auftraggeber hat den Umfang so angenommen: fünf der acht Gestüte bekommen einen Züchter, jeder Rivale ein Aushängeschild, das nach einigen Jahren abtritt und einen Nachfolger aus derselben Linie bekommt, dazu Glückwünsche und Sticheleien. Keine Änderung an Feldgröße, Jahreswertung oder Balance; Rivalen werden nicht stärker; kein Beziehungswert, keine Deckdienste, kein Abwerben.
+
+Die harte Bedingung: Kein Ergebnis darf sich ändern. Die Starter entstehen aus einem festen Zufallsstrom je Veranstaltung (`gegnerfeld`); ihr gezogener Name steht in gespeicherten Ranglisten und Begegnungen und speist beim Zielschießen den Seed der Aufgabe.
+
+## Entscheidung
+
+1. **Züchter sind Daten.** `ZUECHTER: Record<RivaleId, ZuechterDef | null>` – vollständig über alle acht Gestüte, `null` für die Feldfüller. Ein Züchter hat Name, Anrede, Charakterzug (Aufzählung, je Züchter ein eigener), Beschreibung, Ton seiner Briefe, Disziplin und Heimatliga seines Aushängeschilds und eine Namensreihe. Die Gestüte bekommen Kennungen (`RIVALEN_IDS`), ihre Reihenfolge bleibt (sie wird gemischt).
+2. **Aushängeschilder sind abgeleitet:** `aushaengeschild(weltsamen, rivale, jahr)`. Je Jahr genau eines; Laufbahn vier Jahre (`AUSHAENGESCHILD`, `LAUFBAHN`): erstes Jahr eine Liga unter der Heimatliga, dann in ihr, im letzten Jahr der Abschied. Der Beginn ist je Gestüt aus dem Weltsamen versetzt. Der erste der Linie ist ein Wildtier mit Ideal-Allelen wie ein Deckrüde, jeder Nachfolger ein Nachkomme des Vorgängers mit einem Partner, der mit jeder Generation mehr Ideal-Allele trägt. Die Laufbahn ändert nur Liga, Erzählung und Aussehen (Farbtiefe, im letzten Jahr etwas blasser), nie die Stärke.
+3. **Im Feld nur eine andere Anzeige.** Steht der Rivale im Feld einer Veranstaltung seiner Liga und Disziplin und schickt er einen Drachen der Art des Aushängeschilds, ist dieser Starter das Aushängeschild. `feldBesetzung` liest dieselben Zufallszüge wie `gegnerfeld` (das Gegnerfeld wurde dafür in „Züge ziehen“ und „Ergebnisse rechnen“ geteilt, ohne Reihenfolge oder Zahl der Züge zu ändern). Gespeichert bleibt der gezogene Name; Rangliste, Anschlagbrett, Minispiel-Feld und Begegnungstext setzen beim Anzeigen den Namen ein.
+4. **Bilanz ist abgeleitet** aus den eigenen Ergebnissen, der Besetzung des Felds und – nur wenn eine archivierte Rangliste den Rivalen nicht mehr zeigt – dem nachgerechneten Gegnerfeld. Nichts davon wird gespeichert.
+5. **Briefe** im Wochenlauf mit eigenem Strom je Festtag und Rivale (Kern-Regel 7), Häufigkeit und Grenzen als Daten (`RIVALEN_POST`), Texte je Charakterzug und Anlass (`RIVALEN_BRIEFE`). Briefe der Rivalen zählen eigene Kennungen (`B<Woche>-R<n>`) und haben eine eigene Grenze im Poststapel; sie verdrängen keine andere Post. So spielt sich ein Spiel mit ihnen genauso wie ohne sie.
+6. **Kein Versionssprung:** neue Briefart `rivale` und optionales Feld `Brief.rivale` (Fehlen heißt: kein Brief eines Rivalen).
+
+Nachweis: Die Langzeit-Probe ist vor und nach dem Umbau byte-gleich (6 Seeds, 10 Jahre, beide Haltungen); die eingefrorenen Stände und die vorbereiteten Spielstände spielen sich mit dem simulierten Spieler zwei Jahre lang Halt für Halt mit denselben Prüfsummen weiter (Stand ohne die Briefe der Rivalen).
+
+## Vorläufig, abzunehmen
+
+| Frage | Wahl | Begründung |
+|---|---|---|
+| Wer ein Gesicht bekommt | Ammerland, Glutgrund (+2 %), Kaltfurt, Silberquell (+1 %), Wolkenweid (−2 %) | die beiden stärksten als Ziel bis in die Königliche Liga, das schwächste als früh schlagbarer Rivale; alle drei Lieblingsarten vertreten |
+| Feldfüller | Nebelmoor, Rabenstein, Dornenhag | Mitte ohne eigenes Profil (0 bzw. −1 %) |
+| Namen, Charaktere, Texte | siehe `daten/rivalen.ts` | Vorschläge; der Auftraggeber legt die Welt fest, bevor Porträts entstehen |
+| Wo ein Aushängeschild antritt | eine Disziplin je Züchter, Heimatliga je Züchter, im ersten Jahr eine Liga tiefer | ein Drache steht nie in zwei Ligen; man begegnet dem jungen Aushängeschild eine Liga früher; Dorf: Wolkenweid, Regional: Kaltfurt, Silberquell, Königlich: Ammerland, Glutgrund |
+| Laufbahn | vier Jahre, Beginn je Gestüt versetzt | jedes Jahr wechselt im Mittel etwa ein Aushängeschild |
+| Häufigkeit der Briefe | Glückwunsch oder Stichelei mit 30 %, höchstens zwei je Rivale und Jahr; Abschied und Vorstellung immer, wenn man sich schon begegnet ist; höchstens zwölf im Stapel | Post soll erzählen, nicht fluten |
+| Glückwunsch / Stichelei | Glückwunsch nach einem eigenen Sieg in einem Feld mit dem Rivalen; Stichelei nur, wenn sein Aushängeschild vor einem eigenen Drachen gewann | eine Stichelei braucht den wiedererkennbaren Drachen |
+| Übersicht | dritter Reiter „Rivalen“ im Bücherregal des Kontors | kein neuer Raum, eine Seite in einem vorhandenen Buch |
+| Brief aufhängen | Briefe der Rivalen sind nicht erinnerungswürdig | entschieden ist nur der Dankesbrief eines Halters |
+| Schrittmacher im Rennen | bleibt der Referenzdrache | er ist kein Starter des Felds (sein Tempo folgt aus den eigenen Fahrwerten); als Aushängeschild gezeichnet würde er etwas behaupten, was nicht stimmt. Der Name des Aushängeschilds erscheint auf den Tafeln „Bestmarke“ und „Fürs Podest“ |
+
+## Konsequenzen
+
+- Was ein Rivale ist, steht an einer Stelle; eine neue Laufbahn, ein neuer Brief oder ein sechster Züchter sind Daten. Ein Charakterzug ohne Briefe ist ein Typfehler.
+- Gespeicherte Namen in Ranglisten und Begegnungen sind weiterhin die gezogenen; wer Namen braucht, fragt `aushaengeschildFuer`. Ändert sich später das Gegnerfeld, ändern sich auch die abgeleiteten Aushängeschilder alter Ranglisten mit – wie die Jahreswertung.
+- Der Kampf kann einen Gegner aus dem Feld als Aushängeschild zeigen, ohne neue Speicherung ([Wettbewerbe](../systeme/wettbewerbe.md#kampf-arena)).
+- Fünf Porträts (`portraets/zuechter-<rivale>`) stehen aus; bis dahin zeigt die Karte den Platzhalter.

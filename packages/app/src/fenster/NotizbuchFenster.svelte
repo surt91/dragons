@@ -1,28 +1,34 @@
 <!--
-  Bücherregal im Kontor (Buch): Zuchtnotizbuch mit erschlossenen Genotypen und die Ahnengalerie der verabschiedeten
-  Drachen (Rahmen nach Titeln, Lebensbuch zum Nachlesen).
+  Bücherregal im Kontor (Buch): Zuchtnotizbuch mit erschlossenen Genotypen, die Ahnengalerie der verabschiedeten
+  Drachen (Rahmen nach Titeln, Lebensbuch zum Nachlesen) und die Rivalen (ADR 0027): je Züchter sein Aushängeschild und
+  die Bilanz, ein Klick öffnet die Rivalen-Karte. Die Rivalen stehen hier als Seite eines vorhandenen Buchs statt in
+  einem eigenen Raum (vorläufig, abzunehmen).
 -->
 <script lang="ts">
-  import { type LocusId, ahnengalerie, zuchtnotizbuch } from '@drachen/kern';
+  import { LAUFBAHN, LIGEN, type LocusId, ahnengalerie, rivalenUebersicht, zuchtnotizbuch } from '@drachen/kern';
+  import type { NotizbuchReiter } from '../lib/fenster.ts';
+  import DrachenKopf from '../lib/komponenten/DrachenKopf.svelte';
   import Fenster from './Fenster.svelte';
   import Info from '../lib/komponenten/Info.svelte';
   import Piktogramm from '../lib/komponenten/Piktogramm.svelte';
   import Register from '../lib/komponenten/Register.svelte';
   import { spiel } from '../lib/spiel.svelte.ts';
   import { oberflaeche } from '../lib/oberflaeche.svelte.ts';
-  import { datumText, formatAnteil, genotypText, locusName } from '../lib/texte.ts';
+  import { bilanzText, datumText, formatAnteil, genotypText, locusName } from '../lib/texte.ts';
 
   interface Props {
-    reiter?: 'notizbuch' | 'ahnen';
+    reiter?: NotizbuchReiter;
     schliessen: () => void;
   }
 
   let { reiter: start = 'notizbuch', schliessen }: Props = $props();
-  let reiter = $state<'notizbuch' | 'ahnen'>('notizbuch');
+  let reiter = $state<NotizbuchReiter>('notizbuch');
   const REITER = [
     { id: 'notizbuch', name: 'Zuchtnotizbuch', symbol: 'notizbuch' },
     { id: 'ahnen', name: 'Ahnengalerie', symbol: 'ahnen' },
-  ] as const;
+    { id: 'rivalen', name: 'Rivalen', symbol: 'person' },
+  ] as const satisfies readonly { id: NotizbuchReiter; name: string; symbol: string }[];
+  const TITEL = { notizbuch: 'Zuchtnotizbuch', ahnen: 'Ahnengalerie', rivalen: 'Rivalen' } as const satisfies Record<NotizbuchReiter, string>;
   $effect.pre(() => {
     reiter = start;
   });
@@ -36,9 +42,10 @@
   );
   const albino = $derived(notizen.some((n) => n.locus === 'ALB' && n.g.allele.includes('a') && n.g.allele.includes('A')));
   const ahnen = $derived(ahnengalerie(s));
+  const rivalen = $derived(reiter === 'rivalen' ? rivalenUebersicht(s) : []);
 </script>
 
-<Fenster art="buch" breite="breit" titel={reiter === 'ahnen' ? 'Ahnengalerie' : 'Zuchtnotizbuch'} onschliessen={schliessen}>
+<Fenster art="buch" breite="breit" titel={TITEL[reiter]} onschliessen={schliessen}>
   <Register name="Bücher im Regal" eintraege={REITER} gewaehlt={reiter} onwaehle={(id) => (reiter = id)} />
   {#if reiter === 'notizbuch'}
     <h3 class="erste">Erschlossene Gene<Info von="zuchtnotizbuch" /></h3>
@@ -55,9 +62,28 @@
         </tbody>
       </table>
     {/if}
-  {:else if ahnen.length === 0}
+  {:else if reiter === 'rivalen'}
+    <h3 class="erste">Die Rivalen und ihre Aushängeschilder<Info von="rivalen" /></h3>
+    <ul class="rivalen" data-rivalen>
+      {#each rivalen as k (k.id)}
+        {@const a = k.aktuell}
+        <li data-rivale={k.id}>
+          <div class="rivale-karte">
+            <DrachenKopf aussehen={a.aussehen} groesse={64} />
+            <span class="rivale-text">
+              <strong>{k.zuechterName}</strong>
+              <span class="klein">{k.gestuet} · {k.zuechter.rolle}</span>
+              <span class="klein">Aushängeschild: <strong>{a.schild.name}</strong>, {LAUFBAHN[a.phase].name}, {LIGEN[a.liga].bezeichnung}</span>
+              <span class="klein ziffern" data-bilanz>{bilanzText(k.bilanz)}</span>
+            </span>
+            <button type="button" class="knopf leise klein" aria-label="Rivalen-Karte: {k.zuechterName}" onclick={() => oberflaeche.oeffne({ art: 'rivale', rivaleId: k.id })}>Karte</button>
+          </div>
+        </li>
+      {/each}
+    </ul>
+  {:else if reiter === 'ahnen' && ahnen.length === 0}
     <p class="leise">Noch hängt hier kein Porträt.<Info von="ahnengalerie" /></p>
-  {:else}
+  {:else if reiter === 'ahnen'}
     <h3 class="erste">Verabschiedet<Info von="ahnengalerie" /></h3>
     <ul class="ahnen">
       {#each ahnen as a (a.drachenId)}
@@ -69,6 +95,8 @@
         </li>
       {/each}
     </ul>
+  {:else}
+    {reiter satisfies never}
   {/if}
   {#snippet fuss()}<button class="knopf leise" type="button" onclick={schliessen}>Zurück ins Regal</button>{/snippet}
 </Fenster>
@@ -76,6 +104,31 @@
 <style>
   .erste {
     margin-top: 0;
+  }
+  .rivalen {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(21rem, 1fr));
+    gap: 0.8rem;
+  }
+  /* eine Karte bricht nicht über den Falz des Buchs */
+  .rivalen li {
+    break-inside: avoid;
+  }
+  .rivale-karte {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    gap: 0.7rem;
+    align-items: center;
+    padding: 0.5rem 0.7rem;
+    background: rgb(255 250 238 / 0.6);
+    box-shadow: 0 0 0 1px rgb(110 80 40 / 0.45), 0 1px 2px rgb(40 25 10 / 0.25);
+  }
+  .rivale-text {
+    display: grid;
+    gap: 0.1rem;
   }
   .ahnen {
     list-style: none;

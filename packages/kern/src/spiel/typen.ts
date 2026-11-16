@@ -5,6 +5,8 @@
 import type { Stammbaum } from '../abstammung.ts';
 import type { ArtId } from '../daten/referenz-aussehen.ts';
 import type { SpielArt } from './daten/arten.ts';
+import type { RivalenAnlass } from './daten/rivalen.ts';
+import type { RivaleId } from './daten/wettbewerb.ts';
 import type { FundstueckId } from './daten/trophaeenzimmer.ts';
 import type { GegenstandId, GeruechtId } from './daten/abenteuer.ts';
 import type { GlueckId } from './daten/gluecksbringer.ts';
@@ -597,7 +599,7 @@ export interface LaufenderAusflug {
  */
 export type BriefArt =
   | 'zeitraum' | 'wochenbrief' | 'einladung' | 'urkunde' | 'verband' | 'ehrung' | 'abschied' | 'mitteilung' | 'schlupfbrief'
-  | 'halterbrief' | 'bindungsmoment' | 'unterwegs' | 'rueckkehr';
+  | 'halterbrief' | 'bindungsmoment' | 'unterwegs' | 'rueckkehr' | 'rivale';
 
 /**
  * Ton eines Briefs (Texte und Hilfen, „Ton der Briefe“): `amtlich` siezt und ist gehoben formuliert (Urkunden,
@@ -636,6 +638,8 @@ export interface Brief {
   readonly eiId?: string;
   /** Schlupf- und Halterbriefe: der Halter (`HALTER`). */
   readonly halterId?: string;
+  /** Briefe eines Rivalen (`art` = `rivale`, ADR 0027): wer schreibt und wozu. Fehlt bei allen anderen Briefen. */
+  readonly rivale?: { readonly id: RivaleId; readonly anlass: RivalenAnlass };
 }
 
 export interface AhnenEintrag {

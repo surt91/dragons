@@ -184,6 +184,8 @@ export const ERINNERUNGSWUERDIGER_BRIEF = {
   halterbrief: true,
   schlupfbrief: false, urkunde: false, ehrung: false, verband: false, einladung: false, abschied: false, zeitraum: false,
   wochenbrief: false, mitteilung: false, bindungsmoment: false, unterwegs: false, rueckkehr: false,
+  // Briefe der Rivalen: aufhängen ließe sich etwa ein Glückwunsch; vorläufig nicht (die Wahl liegt beim Auftraggeber)
+  rivale: false,
 } as const satisfies Readonly<Record<BriefArt, boolean>>;
 
 /**

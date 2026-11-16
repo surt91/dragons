@@ -1,0 +1,146 @@
+<!--
+  Rivalen-Karte (ADR 0027): links das Porträt des Züchters (Platzhalter, bis es gemalt ist), daneben sein Text, sein
+  aktuelles Aushängeschild groß mit Laufbahn und Eltern, der Nachfolger im letzten Jahr, die Bilanz gegen das eigene
+  Gestüt mit den letzten Begegnungen und die früheren Aushängeschilder. Alles kommt aus `rivalenKarte` im Kern.
+  Haken: `data-rivalenkarte`, `data-bilanz`, `data-frueher`.
+-->
+<script lang="ts">
+  import {
+    ARTEN, AUSHAENGESCHILD, type Ausgang, DISZIPLIN_NAMEN, LAUFBAHN, LIGEN, type RivaleId, kalender, JAHRESZEIT_NAMEN, rivalenKarte,
+  } from '@drachen/kern';
+  import Fenster from './Fenster.svelte';
+  import Portraet from './Portraet.svelte';
+  import Info from '../lib/komponenten/Info.svelte';
+  import Piktogramm from '../lib/komponenten/Piktogramm.svelte';
+  import DrachenBild from '../lib/komponenten/DrachenBild.svelte';
+  import DrachenKopf from '../lib/komponenten/DrachenKopf.svelte';
+  import { spiel } from '../lib/spiel.svelte.ts';
+  import { oberflaeche } from '../lib/oberflaeche.svelte.ts';
+  import { bilanzText, geschlechtText } from '../lib/texte.ts';
+  import { zuechterBild } from './hilfen.ts';
+
+  interface Props {
+    rivaleId: RivaleId;
+    schliessen: () => void;
+  }
+
+  let { rivaleId, schliessen }: Props = $props();
+  const s = $derived(spiel.stand);
+  const k = $derived(rivalenKarte(s, rivaleId));
+  /** Wie eine Begegnung ausging, aus Sicht des eigenen Gestüts. */
+  const AUSGANG = {
+    sieg: 'du vorn', niederlage: 'er vorn', gleichauf: 'gleichauf', offen: 'nicht mehr bekannt',
+  } as const satisfies Record<Ausgang, string>;
+  const wann = (woche: number): string => {
+    const d = kalender(woche);
+    return `${JAHRESZEIT_NAMEN[d.jahreszeit]}, Jahr ${d.jahr}`;
+  };
+</script>
+
+{#if k}
+  {@const a = k.aktuell}
+  <Fenster breite="breit" titel={k.zuechterName} untertitel="{k.gestuet} · {k.zuechter.rolle}" onschliessen={schliessen}>
+    {#snippet portraet()}<Portraet name={k.zuechterName} rolle={k.gestuet} bild={zuechterBild(k.id)} />{/snippet}
+    <div class="rivalenkarte" data-rivalenkarte={k.id}>
+      <p class="rivale-rede">{k.zuechter.beschreibung}</p>
+
+      <section class="rivale-schild" aria-label="Aushängeschild">
+        <h3><Piktogramm name="stern" /> Aushängeschild<Info von="aushaengeschild" /></h3>
+        <div class="rivale-schildzeile">
+          <DrachenBild aussehen={a.aussehen} alt="{a.schild.name}, {ARTEN[a.schild.art].name}" groesse="klein" grund="aquarell" />
+          <dl class="steckbrief">
+            <dt>Name</dt><dd><strong>{a.schild.name}</strong></dd>
+            <dt>Art</dt><dd>{ARTEN[a.schild.art].name}, {geschlechtText(a.schild.geschlecht)}</dd>
+            <dt>Laufbahn</dt><dd data-laufbahn={a.phase}>{LAUFBAHN[a.phase].name} · Jahr {a.laufbahnJahr} von {AUSHAENGESCHILD.jahre}</dd>
+            <dt>Tritt an</dt><dd>{LIGEN[a.liga].bezeichnung} · {DISZIPLIN_NAMEN[a.schild.disziplin]}</dd>
+            <dt>Herkunft</dt><dd>{a.schild.eltern ? `Nachkomme von ${a.schild.eltern.vorgaenger} und ${a.schild.eltern.partner}` : 'Begründer der Linie'}</dd>
+          </dl>
+        </div>
+        {#if k.nachfolger}
+          {@const n = k.nachfolger}
+          <p class="rivale-nachfolger klein" data-nachfolger>
+            <DrachenKopf aussehen={n.aussehen} groesse={44} />
+            <span>Im nächsten Jahr folgt <strong>{n.schild.name}</strong>, ein Nachkomme von {a.schild.name}, zuerst in der {LIGEN[n.liga].bezeichnung}.</span>
+          </p>
+        {/if}
+      </section>
+
+      <section aria-label="Bilanz" data-bilanz>
+        <h3><Piktogramm name="waage" /> Bilanz gegen dein Gestüt<Info von="rivalenBilanz" /></h3>
+        {#if k.bilanz.begegnungen === 0}
+          <p class="leise">Ihr seid euch noch nicht begegnet.</p>
+        {:else}
+          <p class="ziffern">{bilanzText(k.bilanz)}</p>
+          <ul class="liste-schlicht klein rivale-begegnungen">
+            {#each k.bilanz.liste.slice(0, 5) as b (b.veranstaltungId)}
+              <li class="ausgang-{b.ausgang}">
+                {wann(b.woche)} · {LIGEN[b.liga][b.disziplin]}: du Platz {b.unserPlatz}, {b.drache}{b.seinPlatz !== null ? ` Platz ${b.seinPlatz}` : ''} – {AUSGANG[b.ausgang]}
+              </li>
+            {/each}
+          </ul>
+        {/if}
+      </section>
+
+      {#if k.frueher.length > 0}
+        <section aria-label="Frühere Aushängeschilder" data-frueher>
+          <h3><Piktogramm name="ahnen" /> Frühere Aushängeschilder</h3>
+          <ul class="liste-schlicht rivale-frueher">
+            {#each k.frueher as f (f.schild.generation)}
+              <li><DrachenKopf aussehen={f.aussehen} groesse={48} gedaempft /><span><strong>{f.schild.name}</strong><br /><span class="klein leise">Jahr {Math.max(1, f.schild.vonJahr)} bis {f.schild.bisJahr}</span></span></li>
+            {/each}
+          </ul>
+        </section>
+      {/if}
+    </div>
+    {#snippet fuss()}
+      <button class="knopf leise" type="button" onclick={() => oberflaeche.ersetze({ art: 'notizbuch', reiter: 'rivalen' })}>Alle Rivalen</button>
+      <button class="knopf" type="button" onclick={schliessen}>Schließen</button>
+    {/snippet}
+  </Fenster>
+{:else}
+  <Fenster titel="Rivale" breite="schmal" onschliessen={schliessen}><p>Dieses Gestüt hat keinen Züchter, den man kennt.</p></Fenster>
+{/if}
+
+<style>
+  .rivalenkarte {
+    display: grid;
+    gap: 0.6rem;
+  }
+  .rivalenkarte h3 {
+    display: flex;
+    gap: 0.4rem;
+    align-items: center;
+    margin: 0.2rem 0 0.3rem;
+  }
+  .rivale-rede {
+    margin: 0;
+    font-family: var(--schrift-titel);
+    font-style: italic;
+    font-size: 1.05em;
+  }
+  .rivale-schildzeile {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.8rem;
+    align-items: center;
+  }
+  .rivale-nachfolger {
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+    margin: 0.3rem 0 0;
+  }
+  .rivale-begegnungen li {
+    padding-block: 0.1rem;
+  }
+  .rivale-frueher {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem 1.2rem;
+  }
+  .rivale-frueher li {
+    display: flex;
+    gap: 0.4rem;
+    align-items: center;
+  }
+</style>

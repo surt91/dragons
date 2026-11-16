@@ -182,7 +182,7 @@ function duckenDazu(f: Gliederfigur, p: Stellung, s: number): void {
   neigen(f, p, -pr.duckNeigung * s);
   vorderleib(f, p, -pr.vorderleib * s);
   hals(f, p, -18 * s, 0);
-  blick(f, p, 6, s);
+  blick(f, p, 6, 0.8 * s);
   p.fluegelInnen += grad(14) * s;
   p.fluegelHand += grad(35) * s;
   schwanz(p, -1 * s, -2 * s);
@@ -354,7 +354,7 @@ function abwehr(f: Gliederfigur, t: number, m: Morphs): Stellung {
   neigen(f, p, 2 * e);
   vorderleib(f, p, -pr.vorderleib * 0.6 * e);
   hals(f, p, -6 * e, -34 * e);
-  blick(f, p, -30, e);
+  blick(f, p, -30, 0.8 * e);
   p.fluegelInnen -= grad(pr.fluegelArme ? 48 : 38) * e;
   p.fluegelHand += grad(pr.fluegelArme ? 40 : 18) * e;
   p.fein.schuppen = Math.max(p.fein.schuppen, e);
@@ -383,7 +383,7 @@ function ausweichen(f: Gliederfigur, t: number, m: Morphs): Stellung {
 
 function schweifhieb(f: Gliederfigur, t: number, m: Morphs): Stellung {
   const p = kampfstand(f, t, m);
-  const w = glocke(t, 0.02, 0.36, 0.92, 1.3);
+  const w = glocke(t, 0.02, 0.44, 0.92, 1.36);
   p.wende += w;
   const weg = -0.2 * rl(f) * w;
   p.dx += weg;

@@ -93,6 +93,14 @@ AUFTRAEGE_BRUTHAUS.update({
                                     "was": "a target-shooting poster", "kurz": "paper poster",
                                     "desc": _AUSHANG.format(bild="a dragon breathing a jet of fire at a round target "
                                                                  "on a post")},
+    # Kampf (ADR 0028, 2026-11-16) am ersten Platz gemalt (Anker plakat-1); die App hängt ihn an jeden Platz
+    "stadt-aushang-kampf": {"hg": "stadt/stadt", "rahmen": (1580, 500, 1648, 604), "zoom": 4, "raum": _STADT,
+                            "was": "a sparring bout poster", "kurz": "paper poster",
+                            "desc": _AUSHANG.format(bild="two dragons rearing up face to face on a strip of ground, "
+                                                         "a ribbon tied around each one's neck; the picture is wide "
+                                                         "and low and fills only the upper third of the sheet")},
+    # (Seeds 3–6 mit „inside a round ring“: das Bild in einem Kreis reichte bis zur Mitte des Blatts, wenig Platz für
+    # die Schrift; s4–s6 malten das Brett zu einem Schrank um)
 })
 
 

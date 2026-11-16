@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  type GeraetId, type Spielstand, baueAus, beendeWoche, kalender, kapazitaet, kaufeGeraet, kinderstubenPlaetze, neuesSpiel, stallDrachen,
+  DISZIPLINEN, type GeraetId, type Spielstand, baueAus, beendeWoche, kalender, kapazitaet, kaufeGeraet, kinderstubenPlaetze, neuesSpiel, stallDrachen,
   stellePersonalEin, TROPHAEEN, markiereAlleGelesen, trophaeenzimmer, ungelesenePost,
 } from '@drachen/kern';
 import { BILDER, bild, erstesBild, gibtBild, hintergrundBilder, kachelLagen, spriteGroesse } from '../src/raeume/bilder.ts';
@@ -18,6 +18,7 @@ import { ankerReihe } from '../src/raeume/hilfen.ts';
 import { boxtuerZustand, jungtierTuerHoehe } from '../src/raeume/stall.ts';
 import { tuerHoehe } from '@drachen/darstellung';
 import { postHoehe } from '../src/raeume/kontor.ts';
+import { AUSHANG } from '../src/raeume/stadt.ts';
 import { trophaeenRequisit } from '../src/raeume/trophaeen.ts';
 import { KONTOR_BREITE, KONTOR_VARIANTEN } from '../src/raeume/daten/kontor.ts';
 import { weltBreite } from '../src/lib/komponenten/buehnenpassung.ts';
@@ -584,6 +585,11 @@ describe('Szenen aus dem Spielstand', () => {
     // je Disziplin ein gemalter Aushang des nächsten Festtags (Dorfschau, Dorfrennen, Dorfschießen)
     expect(aushaenge.map((a) => a.bild)).toEqual(['stadt/aushang-schau', 'stadt/aushang-rennen', 'stadt/aushang-zielschiessen']);
     for (const a of aushaenge) expect(a.beschriftung?.schrift).toBe('druck');
+    // jede Disziplin hat ihren gemalten Aushang (keiner leiht sich den einer anderen)
+    for (const d of DISZIPLINEN) {
+      expect(gibtBild(AUSHANG[d].bild), d).toBe(true);
+      expect(BILDER[AUSHANG[d].bild]?.platzhalter, d).toBeUndefined();
+    }
   });
 
   it('Händlerhof: 2–4 angebotene Drachen groß im Bild, Händlerin als Figur, Weg zurück auf den Markt', () => {

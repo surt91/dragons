@@ -3836,32 +3836,32 @@
   "stadt/aushang-kampf": {
     "datei": "stadt/aushang-kampf.webp",
     "art": "sprite",
-    "breite": 247,
-    "hoehe": 390,
+    "breite": 253,
+    "hoehe": 388,
     "fuss": [
-      0.4025,
+      0.461,
       1.0
     ],
     "stand": [
-      0.004,
-      1.0
+      0.0,
+      0.996
     ],
     "schwerpunkt": [
-      0.4971,
-      0.5015
+      0.4994,
+      0.4992
     ],
-    "quelle": "werkzeuge/raeume/insitu.py: stadt-aushang-kampf s3",
+    "quelle": "werkzeuge/raeume/insitu.py: stadt-aushang-kampf s9",
     "schatten": "stadt/aushang-kampf-schatten",
     "schattenVersatz": [
-      -14,
+      -15,
       -10
     ]
   },
   "stadt/aushang-kampf-schatten": {
     "datei": "stadt/aushang-kampf-schatten.webp",
     "art": "schatten",
-    "breite": 288,
-    "hoehe": 431
+    "breite": 295,
+    "hoehe": 428
   },
   "stadt/aushang-rennen": {
     "datei": "stadt/aushang-rennen.webp",

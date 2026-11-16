@@ -369,12 +369,13 @@ export function zeichneFigur(ctx: CanvasRenderingContext2D, figur: Papierfigur, 
     }
     if (i === letzterLeib) {
       zeichneLeibzeichen(ctx, g, loesung, V);
-      if (optionen.baender) zeichneBaender(ctx, g, loesung, V, optionen.baender);
+      if (optionen.baender) zeichneBaender(ctx, g, loesung, V, optionen.baender, false);
     }
   }
   klammernZeichnen();
   zeichneFlamme(ctx, g, loesung, V, schatten);
   zeichneKampfzeichen(ctx, g, loesung, V);
+  if (optionen.baender) zeichneBaender(ctx, g, loesung, V, optionen.baender, true);
 }
 
 /** Falte an der Wange (wie `falteBefehl` im Zeichenplan): spitz zulaufender Tuschestrich entlang der Hinterkante. */

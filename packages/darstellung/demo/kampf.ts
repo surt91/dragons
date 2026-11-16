@@ -6,6 +6,8 @@
  * - `?nur=ablauf&art=glutdrache` – alle Ausführungen als Bildfolge (`&bilder=8`)
  * - `?nur=baender` – Bänder beider Seiten, ein abreißendes Band, alle ab
  * - `?nur=paar&links=funkendrache&rechts=lindwurm` – zwei Drachen gegenüber, jede Paarung der Kommandos
+ * - `?nur=leistung` – Zeit je Bild (Lösen und Zeichnen zweier Figuren) für Gehen ohne Bänder und für Kampfbewegungen
+ *   mit Bändern und feinen Zeichen; Ergebnis in `data-leistung`
  * - `&massstab=0.78` – CSS-Pixel je Welt-Einheit (Standard: ein Glutdrache ist etwa 250 px hoch); `&arten=…`
  * Wenn alles gezeichnet ist, steht `data-fertig="1"` am <body>.
  */
@@ -14,7 +16,7 @@ import {
   BAND_ORTE, type BandOrt, type BandSeite, DrachenRenderer, KAMPF_AUSFUEHRUNGEN, KAMPF_BEWEGUNG, KAMPF_FEINE_ZEICHEN, KAMPF_KOMMANDOS,
   KAMPF_ZEICHEN, type KampfBewegung, type KampfFeinZeichen, type KampfKommando, type KampfSchritt, type KampfZeichen, type Loesung,
   type Papierfigur, type Rechteck, type Stellung, SCHATTEN_LEICHT, figurGrenzen, kampfFolge, kampfPaar, kampfStellung,
-  loese, papierfigur, skaliert, weltAbbildung, zeichneFigur,
+  loese, papierfigur, skaliert, stellung, weltAbbildung, zeichneFigur,
 } from '../src/index.ts';
 
 const param = new URLSearchParams(location.search);
@@ -316,6 +318,51 @@ function paar(r: DrachenRenderer): void {
   }
 }
 
+/** Zeit je Bild: zwei Figuren lösen und zeichnen, über viele Bilder gemittelt (Millisekunden). */
+function leistung(r: DrachenRenderer): void {
+  const L = figurVon(r, 'glutdrache'), R = figurVon(r, 'wyvern');
+  const p = kampfPaar(L.glieder, R.glieder);
+  const c = document.createElement('canvas');
+  c.width = 1400;
+  c.height = 600;
+  const ctx = c.getContext('2d')!;
+  const schatten = skaliert(SCHATTEN_LEICHT, D);
+  const messe = (name: string, sl: (t: number) => Stellung, sr: (t: number) => Stellung, baender: boolean): number => {
+    const bilder = 600;
+    const runde = (): number => {
+      const start = performance.now();
+      for (let i = 0; i < bilder; i++) {
+        const t = i / 60;
+        ctx.clearRect(0, 0, c.width, c.height);
+        zeichneFigur(ctx, L, loese(L.glieder, sl(t)), { abbildung: weltAbbildung(M * D, [400, 560]), schatten, baender: baender ? 'eigen' : null });
+        zeichneFigur(ctx, R, loese(R.glieder, sr(t)), { abbildung: weltAbbildung(M * D, [400 + p.abstand * M * D, 560], 0, true), schatten, baender: baender ? 'gegner' : null });
+      }
+      ctx.getImageData(0, 0, 1, 1);
+      return (performance.now() - start) / bilder;
+    };
+    runde();
+    const werte = [runde(), runde(), runde()].sort((a, b) => a - b);
+    const ms = werte[1]!;
+    const zeile = document.createElement('p');
+    zeile.textContent = `${name}: ${ms.toFixed(3)} ms je Bild (Median aus 3 × ${bilder} Bildern)`;
+    inhalt.append(zeile);
+    return ms;
+  };
+  const ergebnis = {
+    gehen: messe('Gehen, ohne Bänder', (t) => stellungVon(L, 'gehen', t), (t) => stellungVon(R, 'gehen', t), false),
+    ruhe: messe('Ruhe, ohne Bänder', (t) => stellungVon(L, 'ruhe', t), (t) => stellungVon(R, 'ruhe', t), false),
+    feuer: messe('Feuerspucken (vorhandene Bewegung mit Flamme), ohne Bänder', (t) => stellungVon(L, 'feuerspucken', t), (t) => stellungVon(R, 'feuerspucken', t), false),
+    kampfOhne: messe('Kampf: Vorstoß gegen Odem, ohne Bänder und feine Zeichen', (t) => kampfStellung(L.glieder, 'vorstoss', t % 1.6, { weite: p.weite[0] }),
+      (t) => kampfStellung(R.glieder, 'odem', t % 1.6), false),
+    baender: messe('Grundstellung mit Bändern', (t) => kampfStellung(L.glieder, 'kampfstand', t), (t) => kampfStellung(R.glieder, 'kampfstand', t), true),
+    kampf: messe('Kampf: Gang mit Ansage, feinem Zeichen, Ausführung, Bändern', (t) => kampfFolge(L.glieder, [{ bewegung: 'ducken', ab: 0, fein: 'krallen' }, { bewegung: 'vorstoss', ab: 4 }], t % 6, { weite: p.weite[0] }),
+      (t) => kampfFolge(R.glieder, [{ bewegung: 'luftholen', ab: 0, fein: 'nuestern' }, { bewegung: 'odem', ab: 4 }, { bewegung: 'getroffen', ab: 4.5 }], t % 6, { weite: p.weite[1], abriss: { hals: 4.5 } }), true),
+    schuppen: messe('Kampf: Abwehr mit gesträubten Schuppen', (t) => kampfStellung(L.glieder, 'abwehr', 0.6 + (t % 0.3)), (t) => kampfStellung(R.glieder, 'abwehr', 0.6 + (t % 0.3)), true),
+  };
+  document.body.dataset.leistung = JSON.stringify(ergebnis);
+}
+const stellungVon = (f: Papierfigur, b: 'gehen' | 'ruhe' | 'feuerspucken', t: number): Stellung => stellung(f.glieder, b, t);
+
 async function start(): Promise<void> {
   const r = await DrachenRenderer.erzeugen();
   if (nur === 'ansagen') ansagen(r);
@@ -323,6 +370,7 @@ async function start(): Promise<void> {
   if (nur === 'ablauf') ablauf(r, (param.get('art') ?? 'glutdrache') as ArtId);
   if (nur === 'baender') baender(r);
   if (nur === 'paar') paar(r);
+  if (nur === 'leistung') leistung(r);
   document.body.dataset.fertig = '1';
 }
 void start();

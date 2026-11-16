@@ -43,6 +43,7 @@ const SEITEN = [
   ['kampf-fein', 'kampf.html?nur=fein', 2600],
   ...['funkendrache', 'glutdrache', 'wyvern', 'lindwurm', 'himmelsdrache'].map((art) => [`kampf-ablauf-${art}`, `kampf.html?nur=ablauf&art=${art}`, 2400]),
   ['kampf-baender', 'kampf.html?nur=baender', 2900],
+  ['kampf-leistung', 'kampf.html?nur=leistung', 1400],
   ['kampf-paar-funkendrache-lindwurm', 'kampf.html?nur=paar&links=funkendrache&rechts=lindwurm', 2900],
   ['kampf-paar-glutdrache-wyvern', 'kampf.html?nur=paar&links=glutdrache&rechts=wyvern', 2900],
 ];

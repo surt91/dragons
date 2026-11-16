@@ -104,8 +104,15 @@ function vorderleib(f: Gliederfigur, p: Stellung, w: number): void {
   for (let j = 0; j < Math.min(halsAb(f), p.vorn.length); j++) p.vorn[j]! += grad(w);
 }
 
-/** Schwanz biegen: Glied j (vom Rumpf aus) um `anfang` … `ende` Grad, + = nach unten. `ruhig`: Anteil, der bleibt. */
-function schwanz(p: Stellung, anfang: number, ende: number, ruhig = 0): void {
+/**
+ * Schwanz biegen: Glied j (vom Rumpf aus) um `anfang` … `ende` Grad, + = nach unten. `ruhig`: Anteil, der bleibt. Liegt
+ * der Schwanz am Boden (Lindwurm), kann er sich nur heben.
+ */
+function schwanz(f: Gliederfigur, p: Stellung, anfang: number, ende: number, ruhig = 0): void {
+  if (profil(f).schwanzAmBoden) {
+    anfang = Math.min(0, anfang);
+    ende = Math.min(0, ende);
+  }
   const n = p.hinten.length, ab = Math.floor(n * ruhig);
   for (let j = ab; j < n; j++) {
     const u = n - ab > 1 ? (j - ab) / (n - ab - 1) : 0;
@@ -185,7 +192,7 @@ function duckenDazu(f: Gliederfigur, p: Stellung, s: number): void {
   blick(f, p, 6, 0.8 * s);
   p.fluegelInnen += grad(14) * s;
   p.fluegelHand += grad(35) * s;
-  schwanz(p, -1 * s, -2 * s);
+  schwanz(f, p, -1 * s, -2 * s);
   // Hinterhand gespannt: Hinterfüße etwas zurück, Vorderfüße vor
   f.beine.forEach((r, i) => (p.fuss[i]!.dx += (r.bein.vorne ? 0.1 : -0.12) * h * s));
 }
@@ -202,7 +209,7 @@ function zurueckweichenDazu(f: Gliederfigur, p: Stellung, s: number): void {
   blick(f, p, -24, s);
   p.fluegelInnen -= grad(pr.fluegelArme ? 40 : 55) * s;
   p.fluegelHand += grad(pr.fluegelArme ? 45 : 30) * s;
-  schwanz(p, 1 * s, 3 * s);
+  schwanz(f, p, 1 * s, 3 * s);
   // die nahe Vorderpranke hebt sich schützend vor die Brust
   const pranke = f.beine.findIndex((r) => r.bein.vorne && !r.bein.fern);
   if (pranke >= 0) {
@@ -217,7 +224,7 @@ function zurueckweichenDazu(f: Gliederfigur, p: Stellung, s: number): void {
 function schweifHebenDazu(f: Gliederfigur, p: Stellung, s: number, t: number): void {
   const pr = profil(f), n = Math.max(1, p.hinten.length * (1 - pr.schweifRuhig));
   const je = -pr.schweifBogen / n;
-  schwanz(p, je * 0.5 * s, je * 1.5 * s, pr.schweifRuhig);
+  schwanz(f, p, je * 0.5 * s, je * 1.5 * s, pr.schweifRuhig);
   p.hinten = p.hinten.map((w, j) => w + grad(4) * s * Math.sin((TAU * t) / 1.6 - j * 0.6));
   p.spitze += grad(-25) * s;
   p.wende += 0.13 * s;
@@ -239,7 +246,7 @@ function luftholenDazu(f: Gliederfigur, p: Stellung, s: number, t: number, m: Mo
   p.kiefer = Math.max(p.kiefer, kieferMaximum(f) * 0.35 * s);
   p.fluegelInnen += grad(pr.luftFluegel) * s;
   p.fluegelHand -= grad(22) * s;
-  schwanz(p, 1 * s, 2 * s);
+  schwanz(f, p, 1 * s, 2 * s);
 }
 
 const ANSAGE = {
@@ -343,7 +350,7 @@ function vorstoss(f: Gliederfigur, t: number, m: Morphs, o: KampfOptionen): Stel
   blick(f, p, -10, stoss);
   p.fluegelInnen += grad(22) * vor;
   p.fluegelHand += grad(30) * vor;
-  schwanz(p, -3 * vor, -1 * vor);
+  schwanz(f, p, -3 * vor, -1 * vor);
   return p;
 }
 
@@ -360,7 +367,7 @@ function abwehr(f: Gliederfigur, t: number, m: Morphs): Stellung {
   p.fein.schuppen = Math.max(p.fein.schuppen, e);
   p.atem += 0.05 * e;
   p.flackern = Math.floor(t * 12);
-  schwanz(p, 2 * e, 4 * e);
+  schwanz(f, p, 2 * e, 4 * e);
   f.beine.forEach((r, i) => (p.fuss[i]!.dx += (r.bein.vorne ? 0.14 : -0.1) * h * e));
   return p;
 }
@@ -376,7 +383,7 @@ function ausweichen(f: Gliederfigur, t: number, m: Morphs): Stellung {
   neigen(f, p, 7 * r);
   hals(f, p, 10 * r, -6 * r);
   blick(f, p, 8, r);
-  schwanz(p, -6 * r, -4 * r);
+  schwanz(f, p, -6 * r, -4 * r);
   p.fluegelInnen -= grad(10) * r;
   return p;
 }
@@ -390,8 +397,8 @@ function schweifhieb(f: Gliederfigur, t: number, m: Morphs): Stellung {
   fuesse(f, p, weg, 0.15 * (bogen(t, 0.02, 0.3) + bogen(t, 0.95, 1.25)));
   // Schwanz: erst hoch gebogen, dann peitscht er gestreckt nach vorn unten (Höhepunkt 0,7 s)
   const hoch = glocke(t, 0.25, 0.5, 0.55, 0.68), schlag = glocke(t, 0.55, 0.7, 0.8, 1.1);
-  schwanz(p, -12 * hoch, -26 * hoch, profil(f).schweifRuhig * 0.5);
-  schwanz(p, -12 * schlag, 3 * schlag, profil(f).schweifRuhig * 0.5);
+  schwanz(f, p, -12 * hoch, -26 * hoch, profil(f).schweifRuhig * 0.5);
+  schwanz(f, p, -12 * schlag, 3 * schlag, profil(f).schweifRuhig * 0.5);
   p.spitze += grad(-20) * hoch + grad(25) * schlag;
   neigen(f, p, -5 * schlag);
   hals(f, p, 8 * w, 0);
@@ -449,7 +456,7 @@ function getroffen(f: Gliederfigur, t: number, m: Morphs): Stellung {
   p.kopf += grad(20) * z;
   p.fluegelInnen -= grad(14) * z;
   p.fluegelHand -= grad(22) * z;
-  schwanz(p, 4 * z, 8 * z);
+  schwanz(f, p, 4 * z, 8 * z);
   if (z > 0.35) p.augenZu = 1;
   return p;
 }
@@ -462,7 +469,7 @@ function verbeugenRumpf(f: Gliederfigur, p: Stellung, e: number): void {
   vorderleib(f, p, -pr.vorderleib * e);
   p.fluegelInnen += grad(18) * e;
   p.fluegelHand += grad(40) * e;
-  schwanz(p, 3 * e, 5 * e);
+  schwanz(f, p, 3 * e, 5 * e);
   f.beine.forEach((r, i) => (p.fuss[i]!.dx += (r.bein.vorne ? 0.1 : 0) * h * e));
 }
 
@@ -507,7 +514,7 @@ function jubel(f: Gliederfigur, t: number, m: Morphs): Stellung {
   const faecheln = Math.sin((TAU * t) / 1.4);
   p.fluegelInnen -= grad(24 + 4 * faecheln) * e;
   p.fluegelHand -= grad(26) * e;
-  schwanz(p, -5 * e, -8 * e);
+  schwanz(f, p, -5 * e, -8 * e);
   return p;
 }
 

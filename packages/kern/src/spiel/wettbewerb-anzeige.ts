@@ -9,6 +9,7 @@ import { type Disziplin, type Korridor, type Liga, type Platzierung, type Spiels
 import {
   type KorridorEinfluss, gegnerfeld, imKorridor, korridorEinfluesse, leistungsbezug, runde, startbedingungen,
 } from './wettbewerb-wertung.ts';
+import { stellwerte } from './stellwerte.ts';
 import { inHeutigerEinheit, ordnung, ordnungFuer, platzUnter } from './wettbewerb-einheit.ts';
 import { ergebnisBeiP } from './wettbewerb-leistung.ts';
 import {
@@ -98,7 +99,7 @@ export function startaussicht(stand: Spielstand, veranstaltungId: string, drache
   const bed = startbedingungen(stand.zufall.seed, d, v, stand.woche, korridorEinfluesse(stand, d, v), `${v.id}:${drachenId}`);
   const bezug = leistungsbezug(bed.aufgabe);
   const k = bed.korridor;
-  const gegner = gegnerfeld(stand.zufall.seed, v);
+  const gegner = gegnerfeld(stand.zufall.seed, v, stellwerte(stand));
   const andere = [
     ...gegner.map((g) => g.erwartet),
     ...stand.wettbewerb.ergebnisse.filter((e) => e.veranstaltungId === v.id && inHeutigerEinheit(e)).map((e) => e.ergebnis),

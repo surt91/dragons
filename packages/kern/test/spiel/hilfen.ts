@@ -1,8 +1,11 @@
 import {
   type AllelId, type ArtId, type Drache, type Geschlecht, type LocusId, type Schwerpunkt, type Spielstand, beendeWoche, brutdauer,
-  erzeugeZufall, neuesSpiel, setzeZuwendung, trageEin,
+  erzeugeZufall, neuesSpiel, setzeZuwendung, stellwerte, trageEin,
 } from '../../src/index.ts';
 import { erzeugeWildDrache } from '../../src/spiel/erzeugung.ts';
+
+/** Stellwerte eines Spiels ohne gewählten Grad (also „Ausgewogen“), für Abfragen ohne Spielstand. */
+export const OHNE_GRAD = stellwerte({});
 
 /** Neues Spiel ohne Gründer, Start-Ei, Post und Händlerangebot – für kontrollierte Szenarien. */
 export function leeresGestuet(seed = 1): Spielstand {

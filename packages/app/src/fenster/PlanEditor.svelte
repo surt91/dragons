@@ -4,7 +4,8 @@
 -->
 <script lang="ts">
   import {
-    DISZIPLINEN, type Disziplin, type FutterId, type Lebensphase, type Plan, type PlanEingabe, TRAINING, aenderePlan, kalender, legePlanAn, versorgung,
+    DISZIPLINEN, type Disziplin, type FutterId, type Lebensphase, type Plan, type PlanEingabe, TRAINING, aenderePlan, futterpreis, kalender, legePlanAn, stellwerte,
+    versorgung,
   } from '@drachen/kern';
   import Versorgung from '../lib/komponenten/Versorgung.svelte';
   import Piktogramm from '../lib/komponenten/Piktogramm.svelte';
@@ -21,6 +22,7 @@
 
   let { plan, phase, onfertig }: Props = $props();
   const jahreszeit = $derived(kalender(spiel.stand.woche).jahreszeit);
+  const w = $derived(stellwerte(spiel.stand));
 
   interface Entwurf {
     name: string;
@@ -63,7 +65,7 @@
       <div class="futter">
         {#each FUTTER_LISTE as f (f.id)}
           <label class="feld">
-            <span>{f.name} <span class="klein leise">({formatEins(f.preis * f.saison[jahreszeit])} Gold)</span></span>
+            <span>{f.name} <span class="klein leise">({formatEins(futterpreis(w, f.id, jahreszeit))} Gold)</span></span>
             <input type="number" min="0" max="10" step="0.5" bind:value={entwurf.futter[f.id]} />
           </label>
         {/each}
@@ -83,7 +85,7 @@
   </div>
   <div>
     <h3>Versorgung: {phaseName(phase)} im {jahreszeitName(jahreszeit)}</h3>
-    <Versorgung versorgung={versorgung({ id: 'vorschau', ...eingabe }, phase, jahreszeit)} info />
+    <Versorgung versorgung={versorgung({ id: 'vorschau', ...eingabe }, phase, jahreszeit, w)} info />
   </div>
 </form>
 

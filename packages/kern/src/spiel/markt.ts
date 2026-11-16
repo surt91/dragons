@@ -17,6 +17,7 @@ import {
 } from './grundlagen.ts';
 import { SELTENE_ARTEN, type SpielArt, VERBREITETE_ARTEN } from './daten/arten.ts';
 import { standardtreue } from './standard.ts';
+import { stellwerte } from './stellwerte.ts';
 import { erloesFaktor } from './zucht.ts';
 import { zuchtRuf } from './wettbewerb.ts';
 import {
@@ -119,7 +120,10 @@ function erzeugeAngebot(stand: Spielstand, art: SpielArt, zufall: Zufall, namhaf
     }
     d = { ...d, zertifikate };
   }
-  const preis = Math.round(marktwert(d, s.woche) * MARKT.aufschlag * (wildfang ? MARKT.wildfangRabatt : 1) * (1 + MARKT.jeZertifikat * zertifikate.length));
+  // Der Preis steht danach im Angebot; der Faktor des Grads (`stellwerte`) gilt also ab dem nächsten Angebot.
+  const preis = Math.round(
+    marktwert(d, s.woche) * MARKT.aufschlag * (wildfang ? MARKT.wildfangRabatt : 1) * (1 + MARKT.jeZertifikat * zertifikate.length) * stellwerte(s).preise,
+  );
   return { stand: s, angebot: { id, drache: d, preis, quelle: wildfang ? 'wildfang' : 'zuechter' } };
 }
 

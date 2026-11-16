@@ -12,7 +12,7 @@ import {
   type Disziplin, DISZIPLINEN, P_SAUBER, alsLeistung, ergebnisBeiP, rennlauf, rennstrecke,
 } from '../../src/index.ts';
 import { erzeugeWildDrache } from '../../src/spiel/erzeugung.ts';
-import { aendereDrache, fuegeTierHinzu, leeresGestuet, tiefFrieren } from './hilfen.ts';
+import { OHNE_GRAD, aendereDrache, fuegeTierHinzu, leeresGestuet, tiefFrieren } from './hilfen.ts';
 
 /** Erste Woche ab `ab` mit einer Veranstaltung der Disziplin. */
 function wocheMit(disziplin: 'schau' | 'rennen', ab = 0): number {
@@ -141,7 +141,7 @@ describe('Saisonkalender: acht Festtage, drei Ligen', () => {
         expect(v.klasse).toBe(f.klasse === 'art' ? art : 'offen');
         expect(pruefeStart(t, v.id, ids[art]!)).toBeNull();
         if (f.klasse === 'art') {
-          expect(gegnerfeld(t.zufall.seed, v).every((g) => g.art === art)).toBe(true);
+          expect(gegnerfeld(t.zufall.seed, v, OHNE_GRAD).every((g) => g.art === art)).toBe(true);
           const fremd = SPIEL_ARTEN.find((a) => a !== art)!;
           expect(pruefeStart(t, artklasse(f, 'dorf', fremd)!.id, ids[art]!)).toMatch(/startet in der Artklasse/);
         }
@@ -647,8 +647,8 @@ describe('Starts und Nennungen je Festtag', () => {
     expect(stand.wettbewerb.offeneStarts).toHaveLength(0);
     expect(stand.wettbewerb.ergebnisse[0]).toMatchObject({ drachenId: ids[0], quelleP: 'coach', fuehrung: 'personal' });
     expect(bericht.ereignisse.some((e) => e.art === 'wettbewerb')).toBe(true);
-    expect(gegnerfeld(1, v)).toEqual(gegnerfeld(1, v));
-    expect(gegnerfeld(1, v)).not.toEqual(gegnerfeld(2, v));
+    expect(gegnerfeld(1, v, OHNE_GRAD)).toEqual(gegnerfeld(1, v, OHNE_GRAD));
+    expect(gegnerfeld(1, v, OHNE_GRAD)).not.toEqual(gegnerfeld(2, v, OHNE_GRAD));
   });
 });
 
@@ -662,7 +662,7 @@ describe('NPC-Felder (Rivalen-Gestüte, aus dem Standard abgeleitet)', () => {
 
   it('sieben der acht Rivalen-Gestüte je Veranstaltung; Artklasse nur mit Vertretern der Art; Ergebnis im Korridor', () => {
     for (const v of zweiJahre) {
-      const feld = gegnerfeld(5, v);
+      const feld = gegnerfeld(5, v, OHNE_GRAD);
       expect(feld).toHaveLength(7);
       expect(new Set(feld.map((g) => g.gestuet)).size).toBe(7);
       // Klassen nur seltener Arten (Artklasse Lindwurm, Bodenrennen) bestreiten Gastgestüte (ADR 0017).
@@ -698,7 +698,7 @@ describe('NPC-Felder (Rivalen-Gestüte, aus dem Standard abgeleitet)', () => {
     const abweichungen: number[] = [];
     let paare = 0;
     for (const v of zweiJahre) {
-      const feld = gegnerfeld(8, v);
+      const feld = gegnerfeld(8, v, OHNE_GRAD);
       // Relative Abweichung vom erwarteten Ergebnis (die Punkte des Schießens sind gerundet).
       if (v.disziplin !== 'zielschiessen') for (const g of feld) abweichungen.push(Math.abs(g.ergebnis - g.erwartet) / Math.abs(v.disziplin === 'schau' ? g.basiswert : g.erwartet));
       if (v.disziplin !== 'schau') continue;
@@ -721,12 +721,12 @@ describe('NPC-Felder (Rivalen-Gestüte, aus dem Standard abgeleitet)', () => {
   it('Rennen: Wyvern sind die schnellsten NPCs, höhere Ligen locken Rennspezialisten an', () => {
     const rennen = zweiJahre.filter((v) => v.disziplin === 'rennen');
     const nachArt = new Map<ArtId, number[]>();
-    for (const v of rennen.filter((x) => x.liga === 'dorf')) for (const g of gegnerfeld(9, v)) nachArt.set(g.art, [...(nachArt.get(g.art) ?? []), g.basiswert]);
+    for (const v of rennen.filter((x) => x.liga === 'dorf')) for (const g of gegnerfeld(9, v, OHNE_GRAD)) nachArt.set(g.art, [...(nachArt.get(g.art) ?? []), g.basiswert]);
     const mittel = (art: ArtId) => { const x = nachArt.get(art) ?? []; return x.reduce((a, b) => a + b, 0) / x.length; };
     expect(mittel('wyvern')).toBeGreaterThan(mittel('funkendrache'));
     expect(mittel('funkendrache')).toBeGreaterThan(mittel('glutdrache'));
     const anteilWyvern = (liga: Veranstaltung['liga']) => {
-      const g = rennen.filter((v) => v.liga === liga).flatMap((v) => gegnerfeld(9, v));
+      const g = rennen.filter((v) => v.liga === liga).flatMap((v) => gegnerfeld(9, v, OHNE_GRAD));
       return g.filter((x) => x.art === 'wyvern').length / g.length;
     };
     expect(anteilWyvern('regional')).toBeGreaterThan(anteilWyvern('dorf'));
@@ -735,7 +735,7 @@ describe('NPC-Felder (Rivalen-Gestüte, aus dem Standard abgeleitet)', () => {
 
   it('Liga-Leiter: Dorf < Regional < Königlich in Schau und Rennen; Königlich gut 25 % über einem gepflegten Wildtier', () => {
     const kennzahlen = (liga: Veranstaltung['liga'], disziplin: Veranstaltung['disziplin']) => {
-      const b = Array.from({ length: 60 }, (_, i) => gegnerfeld(3, probe(liga, i, 'funkendrache', disziplin))).flat().map((g) => g.basiswert);
+      const b = Array.from({ length: 60 }, (_, i) => gegnerfeld(3, probe(liga, i, 'funkendrache', disziplin), OHNE_GRAD)).flat().map((g) => g.basiswert);
       const m = b.reduce((x, y) => x + y, 0) / b.length;
       return { mittel: m, variation: Math.sqrt(b.reduce((x, y) => x + (y - m) ** 2, 0) / b.length) / m };
     };
@@ -758,7 +758,7 @@ describe('NPC-Felder (Rivalen-Gestüte, aus dem Standard abgeleitet)', () => {
     const gut = quantil(wild, 0.75);
     expect(schau / gut).toBeGreaterThan(1.2);
     expect(schau / gut).toBeLessThan(1.4);
-    const vertraut = Array.from({ length: 60 }, (_, i) => gegnerfeld(3, probe('dorf', i))).flat();
+    const vertraut = Array.from({ length: 60 }, (_, i) => gegnerfeld(3, probe('dorf', i), OHNE_GRAD)).flat();
     expect(vertraut.filter((g) => g.bindungsstufe === 'vertraut').length / vertraut.length).toBeGreaterThan(0.6);
   });
 
@@ -832,7 +832,7 @@ describe('Startaussicht vor der Nennung (ADR 0001, 0014)', () => {
     expect(a.gemessen).toBe(false);
     expect(a.zahlen).toBeNull();
     expect(a.gegner).toHaveLength(7);
-    expect(a.gegner.map((g) => [g.gestuet, g.art])).toEqual(gegnerfeld(t.zufall.seed, v).map((g) => [g.gestuet, g.art]));
+    expect(a.gegner.map((g) => [g.gestuet, g.art])).toEqual(gegnerfeld(t.zufall.seed, v, OHNE_GRAD).map((g) => [g.gestuet, g.art]));
     for (const g of a.gegner) expect(g).toEqual({ name: expect.any(String), gestuet: expect.any(String), art: expect.any(String), bekannt: null, bekanntText: null });
     expect(a.text).not.toMatch(/\d/);
     expect(a.teilnehmer).toBe(8);

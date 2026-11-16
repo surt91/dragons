@@ -219,9 +219,12 @@ export {
   type Angebotsinfo,
 } from './markt.ts';
 export {
-  baueAus, ausbauPreis, pruefeAusbau, gebaeudeInfo, kaufeGeraet, pruefeGeraetekauf, belegteStellplaetze,
+  baueAus, ausbauPreis, pruefeAusbau, gebaeudeInfo, kaufeGeraet, pruefeGeraetekauf, belegteStellplaetze, geraetPreis,
   stellePersonalEin, entlassePersonal, personalKandidaten, setzeAssistenzmodus, type GebaeudeInfo,
 } from './gestuet.ts';
+/** Stellwerte eines Schwierigkeitsgrads (Code-Review F13): die eine Stelle für Startgold, Preise und Gegnerstärke. */
+export { STELLGROESSEN, SCHWIERIGKEITEN, type Stellgroesse, type Stellwerte } from './daten/schwierigkeit.ts';
+export { stellwerte, startgeld, preisNachGrad, futterpreis, gegnerStaerke, gegnerFuehrungHoechstens, type GegnerStaerke } from './stellwerte.ts';
 export {
   sichtbareInfo, zuchtnotizbuch, bekannteGenotypen, prognose, fuenfStufen, NOTIZBUCH_LOCI, PROGNOSE_LOCI, hatGeraet,
   wissenschaftlerStufe, bekannteGeraete, genGeraete, phaenotypLabel, verdecktIm, auspraegungImTier, type AuspraegungArt,

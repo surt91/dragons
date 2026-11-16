@@ -5,7 +5,7 @@
 <script lang="ts">
   import {
     type Disziplin, type Lebensphase, type Plan, TRAINING, entfernePlan, kalender, lebensphase, setzeStandardplan, stallDrachen,
-    versorgung, weisePlanZu,
+    stellwerte, versorgung, weisePlanZu,
   } from '@drachen/kern';
   import Fenster from './Fenster.svelte';
   import PlanEditor from './PlanEditor.svelte';
@@ -58,7 +58,7 @@
               {#each standard as ph (ph)}<span class="abzeichen moos">Standard: {phaseName(ph)}</span>{/each}
             </p>
             <p class="klein">{FUTTER_LISTE.filter((f) => (p.futter[f.id] ?? 0) > 0).map((f) => `${p.futter[f.id]} × ${f.name}`).join(', ') || 'kein Futter'}</p>
-            <Versorgung versorgung={versorgung(p, phase, jahreszeit)} info={i === 0} />
+            <Versorgung versorgung={versorgung(p, phase, jahreszeit, stellwerte(s))} info={i === 0} />
             <div class="reihe">
               <button class="knopf leise klein" type="button" onclick={() => (bearbeiten = p)}><Piktogramm name="stift" /> Bearbeiten</button>
               <Aktionsknopf art="leise klein" grund={standard.length > 0 ? 'Ist Standardplan einer Lebensphase.' : null} onclick={() => spiel.tue((st) => entfernePlan(st, p.id), `Plan „${p.name}“ gelöscht.`)}>

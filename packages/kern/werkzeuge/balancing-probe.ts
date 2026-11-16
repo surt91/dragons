@@ -46,7 +46,7 @@ import {
   anlagen, artBezeichnung, ausbauPreis, ausflugsziele, baueAus, basiswert, beginneAusflug, behalteJungtier, belegteBoxen,
   benenneDrache, bereiteSchauVor, bereiteStartVor, besondereTage, bindungsstufe, bruteAus, deckkatalog, eiInfo, eigeneDrachen,
   erwarteteInzucht, erzeugeZufall, festtagInWoche, freieBoxen, freieKinderstubenPlaetze, freieNester, freieZuchtbuchPlaetze,
-  gegnerfeld, gibEiAb, istZuchtreif, kalender, kapazitaet, kaufeGeraet, kinderstubenTiere, lebensphase, mitPartner, neuesSpiel,
+  gegnerfeld, stellwerte, gibEiAb, istZuchtreif, kalender, kapazitaet, kaufeGeraet, kinderstubenTiere, lebensphase, mitPartner, neuesSpiel,
   pflegeBrut, pruefeAusflug, pruefeBrutpflege, pruefeEintragung, pruefeSchauvorbereitung, pruefeSchwerpunktZiel, pruefeStart,
   pruefeTechnik, pruefeVerpaarung, pruefeVermittlung, qualitaet, setzeZuwendung, stallDrachen, startaussicht, stellePersonalEin,
   trageInZuchtbuchEin, uebeTechnik, veranstaltungenInWoche, verkaufeDrache, vermittleDrache, verpaareDrachen, waehleImAusflug,
@@ -304,7 +304,7 @@ function zug(s0: Spielstand, z: Zaehler, st: Statistik, zufall: ReturnType<typeo
       if (detail) {
         console.log('  Start', v.name, s.drachen[k.drachenId]!.rufname, fuehrung, 'B', a.vorbereitung.basiswert, `Aussicht ${aussicht.einschaetzung} ${aussicht.zahlen!.stufen.map((x) => x.platz).join('/')}`,
           'Platz', r.ergebnis.platz, 'Preis', r.ergebnis.preisgeld, 'Gebühr', v.startgebuehr,
-          'Gegner', gegnerfeld(s.zufall.seed, v).map((g) => `${g.art.slice(0, 2)}${g.basiswert}`).sort((x, y) => Number(y.slice(2)) - Number(x.slice(2))).join(' '));
+          'Gegner', gegnerfeld(s.zufall.seed, v, stellwerte(s)).map((g) => `${g.art.slice(0, 2)}${g.basiswert}`).sort((x, y) => Number(y.slice(2)) - Number(x.slice(2))).join(' '));
       }
       s = r.stand;
       z.starts++;

@@ -12,7 +12,6 @@
   - Stärke der Rennfelder in der Königlichen Liga ([Wettbewerbe](systeme/wettbewerbe.md#npc-felder)); Startwerte stehen inzwischen im Code (`NPC_FELD.koeniglich.rennen`), bestätigt sind sie nicht
   - ~~Ruf und Preisgeld der Jahreswertung~~ → Startwerte im Code (`JAHRESWERTUNG.ehrung` in `packages/kern/src/spiel/daten/wettbewerb.ts`)
   - ~~wie die acht Rivalen-Gestüte zu den 4–6 Rivalen mit Gesichtern stehen~~ → entschieden vom Auftraggeber (2026-11-17): fünf der acht bekommen einen Züchter, die übrigen drei bleiben Feldfüller ([ADR 0027](entscheidungen/0027-rivalen-mit-gesichtern.md)); welche fünf und ihre Namen sind vorläufig
-  - ob die Gründerwerkstatt alle Ideal-Allele erlauben darf ([Spielstart](systeme/spielstart.md#punktesystem))
 
 ## Bildgenerierung
 

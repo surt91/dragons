@@ -1,0 +1,34 @@
+{
+  "stueck": "schau-zinn",
+  "schluessel": "trophaeenzimmer/trophaee-schau-zinn",
+  "seed": 4,
+  "stem": "s9-s4",
+  "groesse": [
+    976,
+    1328
+  ],
+  "kamera": "schaustueck",
+  "basis": "schau-gold:s9",
+  "stil": "papier-federaquarell",
+  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+  "prompt": "Change only the metal of the trophy: it is now made of dull, matt grey pewter with soft grey shading, not shiny like chrome or silver instead of gold, and the small crown on it is gone. Keep its shape, every other part, the base, the ribbon bow, the outline, the size and position, the lines and the paper exactly the same. Same hand-coloured pen drawing: warm brown ink line work with fine hatching, transparent watercolour washes and cream paper left open for the lights; no opaque paint, no smooth digital shading, no white borders or white outlines around anything.",
+  "dauer": 14.1,
+  "werkzeug": "werkzeuge/raeume/schaustuecke.py",
+  "freistellen": {
+    "prompt": "Keep the trophy exactly as it is, with all its parts, colours and lines. Paint everything else in the picture – the background, the paper, the ground and any shadow – in one flat, uniform pure green colour (#00FF00) without any texture, lines or shading. Nothing else changes.",
+    "seed": 3,
+    "farbe": "gruen",
+    "loecher": "klein",
+    "werkzeug": "werkzeuge/raeume/freistellen.py"
+  },
+  "freigestellt": [
+    701,
+    838
+  ],
+  "geliefert": "2026-11-16 12:18",
+  "lieferung": {
+    "kante": 600,
+    "guete": 82,
+    "alpha": 90
+  }
+}

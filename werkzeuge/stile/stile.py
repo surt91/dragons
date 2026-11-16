@@ -43,6 +43,9 @@ class Stil:
     aussen: str = ""                            # Satz ohne Bühne für Außenbilder; leer = wie `szene`
     # Farbangaben in `aussen` je Jahreszeit: „sommer“ ist der Wortlaut, der in `aussen` steht, die anderen ersetzen ihn
     aussen_farben: dict[str, str] = field(default_factory=dict)
+    # Satz für Schaustücke als Einzelbild in hoher Auflösung (Pokale, Fundstücke; werkzeuge/raeume/schaustuecke.py):
+    # wie `objekt`, aber ohne Papierbühne und Kulissen – `objekt` malte in einen Pokal ein Zimmer; leer = `objekt`
+    schaustueck: str = ""
 
     def satz_aussen(self, zeit: str = "") -> str:
         """Satz für Außenbilder; mit `zeit` (fruehling, herbst, winter) die Farben der Jahreszeit statt der des
@@ -437,12 +440,13 @@ _add(Stil(
 # nur ein weicher Schatten, der Prospekt ist ein einziger Bogen ohne Kanten im Bild.
 
 def _papierbuehne(kennung: str, name: str, kurz: str, druck: Stil, bogen: str, drachenfarbe: str,
-                  aussen: str = "", verweis: str = "", aussen_farben: dict[str, str] | None = None) -> Stil:
+                  aussen: str = "", verweis: str = "", aussen_farben: dict[str, str] | None = None,
+                  schaustueck: str = "") -> Stil:
     """Papiertheater, dessen Bögen im Druckbild `bogen` gezeichnet sind (`druck` liefert Porträt und Verweis).
     `aussen`: Satz ohne Bühne für Außenbilder; `verweis`: eigener Schlusssatz für Bearbeitungen statt des
     abgeleiteten."""
     return Stil(
-        aussen=aussen, aussen_farben=aussen_farben or {},
+        aussen=aussen, aussen_farben=aussen_farben or {}, schaustueck=schaustueck,
         kennung=kennung, name=name, kurz=kurz,
         szene=("A 19th-century paper toy theatre seen exactly from the front, in sharp focus and soft even light, "
                "filling the whole image from edge to edge: the whole world is built from flat sheets of paper, and "
@@ -545,6 +549,14 @@ _add(_papierbuehne(
     verweis=("Same hand-coloured pen drawing: warm brown ink line work with fine hatching, transparent watercolour "
              "washes and cream paper left open for the lights; no opaque paint, no smooth digital shading, no white "
              "borders or white outlines around anything."),
+    # Versuch „Schaustücke in hoher Auflösung“ (2026-11-17, design/beobachtungen/bild-pipeline.md): Metall mit
+    # Schraffur und wenigen Lasuren statt glattem Glanz; trifft die Federzeichnung der Räume besser als in situ
+    schaustueck=("A single object drawn as a hand-coloured pen drawing like a naturalist's study: firm, lively line "
+                 "work in warm brown ink with fine parallel hatching in the shadows, washed over with transparent "
+                 "watercolour in natural colours so that the ink lines show through everywhere, on cream paper that "
+                 "is left open for the lights. Metal is described with ink hatching and a few light washes, its "
+                 "highlights left as bare paper; no opaque paint, no smooth digital shading, no glossy photographic "
+                 "reflections, no white border or white outline around it."),
 ))
 
 

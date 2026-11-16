@@ -183,3 +183,11 @@ Die eiserne Truhe steht im Abenteuerbuch als bekannt, sobald der Schlüssel da i
 - **Werkbank:** ob ein Rezept scheitern kann (vorläufig nie), ob Reparieren und Verbessern als eigene Art kommen.
 - **Expeditionen:** Verletzungen (mit dem Kampf), weitere Wildfänge, eine Entscheidung im Brief von unterwegs, Kundschafter als Personal.
 - **Vertrautheit je Ziel:** ob, und wie stark sie Szenen und Funde verschiebt.
+
+## Ideen für später
+
+Idee des Auftraggebers vom 2026-11-17, in seinen Worten (nicht gebaut, nicht entschieden):
+
+> „Und als Idee: Ich könnte mir später für die Abenteuer epische Abenteuer vorstellen, bei denen man am Ende bspw. einen bösen Skelettdrachen besiegt (vermutlich in einem langen Quest, wo man erst Hinweise findet, ihn sieht aber flieht, seine Magie schwächt indem man 7 Phylakterien von ihm sammelt, untersucht und zerstört oder anderweitig von ihm trennt, die in anderen Abenteuern zu finden sind – vielleicht trifft man auf einem Abenteuer einen Weisen/Magier, der das erklären kann). Dann könnte man als Belohnung das Trophäenzimmer breiter machen und einen Abschnitt hinzufügen, in dem das Skelett ausgestellt wird.“
+
+Was das Trophäenzimmer dafür vorbereitet hat, steht dort unter [Ideen für später](trophaeenzimmer.md#ideen-für-später).

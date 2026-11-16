@@ -17,7 +17,7 @@
  *
  * Panorama (Teil 3 der Abenteuer, 2026-11-16): Rechts schließt die Werkecke an (Welt-x 1600 … 2300) mit der Werkbank
  * und der Esse. Der gemalte Raum bleibt links mit seiner linken Seitenreserve stehen (Kachel bis Bild-x 1944); die
- * Werkecke ist je Stufe eine Platzhalter-Skizze (`labor/werkecke-<stufe>`, werkzeuge/platzhalter.py), bis sie gemalt ist.
+ * Werkecke ist je Stufe gemalt als Fortsetzung des Laborbilds (`labor/werkecke-<stufe>`, werkzeuge/raeume/abschnitte.py).
  * Die rechte Seitenreserve des alten Bildes entfällt. Beim Betreten steht der Ausschnitt auf dem alten Raum.
  * Anker `werkbank`: Fuß und Breite der Werkbank mit Esse (Bild `labor/werkbank`); Fläche `werkbank`: der Platz dafür.
  */
@@ -31,7 +31,7 @@ const RESERVE = 344;
 
 const AUSGANG = { ausgang: [[0, 872], [LABOR_BREITE, 872], [LABOR_BREITE, 900], [0, 900]] } as const;
 
-/** Lage der Werkbank je Stufe (Fuß in der Werkecke, dieselben Werte in werkzeuge/platzhalter.py `WE_WERKBANK`). */
+/** Lage der Werkbank je Stufe (Fuß in der Werkecke, dieselben Werte in werkzeuge/raeume/layout.py `LABOR_WERKECKE`). */
 const WERKBANK: Readonly<Record<1 | 2 | 3, Anker>> = {
   1: { x: 1950, y: 800, b: 440 },
   2: { x: 1950, y: 805, b: 440 },

@@ -917,8 +917,16 @@ export interface TrophaeenzimmerStand {
   /** Trophäen im Pokalschrank (Schlüssel aus `trophaeen`); `null`: automatisch die wertvollsten, große oben. */
   readonly pokalschrank: readonly Aufstellung<string>[] | null;
   readonly vitrine: readonly Aufstellung<FundstueckId>[];
-  /** Das Stück auf dem Schubladenschrank. */
+  /**
+   * Früher der einzige Ehrenplatz (auf dem Schubladenschrank). Gelesen nur, wenn `ehrenplaetze` fehlt: Dann steht das
+   * Stück auf Ehrenplatz 0. Geschrieben wird `null`.
+   */
   readonly ehrenplatz: Ausstellstueck | null;
+  /**
+   * Stücke auf den Ehrenplätzen (Podeste, Platz 0 …; ADR 0026), höchstens eines je Platz und je Stück. Fehlt das Feld
+   * (Stand vor ADR 0026), gilt `ehrenplatz` als Platz 0.
+   */
+  readonly ehrenplaetze?: readonly { readonly platz: number; readonly stueck: Ausstellstueck }[];
   /** Aufgehängte Erinnerungen je Rahmen (Platz 0 …); höchstens eine je Rahmen. */
   readonly rahmen: readonly { readonly platz: number; readonly erinnerung: Erinnerung }[];
   /**

@@ -2,6 +2,7 @@
 
 - Status: vorgeschlagen (Kern umgesetzt; die Richtung hat der Auftraggeber am 2026-11-15 im [Entwurf](../systeme/trophaeenzimmer.md) entschieden, die Einzelheiten unter „Vorläufig, abzunehmen“ warten auf ihn)
 - Datum: 2026-11-16
+- Ergänzt und in einzelnen Punkten geändert durch: [ADR 0026](0026-trophaeenzimmer-abschnitte-ehrenplaetze.md) (mehrere Ehrenplätze statt des einen auf dem Schubladenschrank, Plätze unsichtbar, Raum aus Abschnitten, Rahmen der Stufe 3: 8)
 - Ergänzt: [ADR 0007](0007-wenige-drachen-tiefe-bindung.md) (Bindung, Lebensbuch, Ahnengalerie), [ADR 0013](0013-zeit-im-fluss-saisonkalender-und-halte.md) (Jahreswertung, Bindungsmomente)
 - Betrifft: [Trophäenzimmer](../systeme/trophaeenzimmer.md), [Abenteuer](../systeme/abenteuer.md) (besondere Fundstücke), [Drachenleben](../systeme/drachenleben.md#alter-abschied-und-vermächtnis) (Ahnengalerie an der Erinnerungswand), [Künstler](../systeme/kuenstler.md) (Malerin), [Roadmap](../roadmap.md) Phase 5 „Abenteuer im vollen Umfang“, Teil 1
 

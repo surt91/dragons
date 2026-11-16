@@ -53,3 +53,21 @@ Entscheidung des Auftraggebers vom 2026-11-17 (wörtlich): „können wir einen 
 3. **Ein Wyvern-Züchter soll künftig Himmelsdrachen züchten** (Auslegung der Hauptsitzung: Ricarda Kaltfurt, weil der Himmelsdrache als Flieger zum Rennen passt und Jakob Wolkenweid ausdrücklich Wyvern liebt; abzunehmen). **Noch nicht umgesetzt:** Der Himmelsdrache steht im Genetik-Katalog und hat ein Referenzaussehen, ist aber keine spielbare Art (`SPIEL_ARTEN`). Die Lieblingsart eines Gestüts bestimmt die Art seiner gewöhnlichen Starter; dafür braucht der Himmelsdrache die Tabellen einer spielbaren Art (Werte der Gegner, Idealstandard für Schau und Aushängeschild, Gewichte in den Feldern) und eine Entscheidung, ob er eine eigene Artklasse der Schau, ein Händlerangebot und Deckrüden bekommt. Das gilt für Kaltfurt wie für Wolkenweid gleich. Vorschlag in den [Beobachtungen](../beobachtungen/wettbewerbe.md).
 4. Die Bildliste der Porträts bleibt (die Personen ändern sich nicht).
 
+## Nachtrag 2026-11-17: Siegel im Brief
+
+Wunsch des Auftraggebers vom 2026-11-17 (auf die Frage, ob die Porträts auch im Brief erscheinen sollen): „Im Brief sollte das individuelle Siegel des Rivalen auftauchen.“
+
+1. **Je Rivale mit Züchter ein Wachssiegel**, gemalt wie die vorhandenen Siegel rot und gold (lokaler Bildserver, direkt als RGBA, dasselbe Prompt-Gerüst; `werkzeuge/siegel/`), geliefert als `stil/papier/siegel-<rivale>.webp` mit Herkunft daneben. Gemalt statt gezeichnet, weil rot und gold gemalt sind und die Zeichen auch in Briefgröße (3,6 rem) lesbar bleiben.
+2. **Zuordnung in der App**, nicht im Kern: `RIVALEN_SIEGEL` (`lib/komponenten/siegel.ts`) ist vollständig über alle Rivalen-Gestüte; der Typ verlangt für jedes Gestüt mit Züchter (`ZUECHTER`) ein Siegel und für jeden Feldfüller `null`. Das Siegel ist Darstellung ohne Regel; `daten/rivalen.ts` bleibt unberührt.
+3. **Wo es erscheint:** am Fuß des Rivalenbriefs an der Stelle, an der Alltagspost ihr rotes Siegel trägt (`data-briefsiegel`); Aushängeschild und Knopf „Rivalen-Karte“ bleiben. Auf der Rivalen-Karte klein hinter dem Gestütsnamen unter dem Porträt (`data-kartensiegel`). Ein Klick darauf tut nichts. Die Postliste bleibt, wie sie ist: Sie unterscheidet Briefe nur nach gelesen und ungelesen, nicht nach Art.
+4. **Laden:** wie rot und gold in Stufe 2 (`PAPIER_SPAETER`, ADR 0020), je Siegel etwa 70 KB (320 px breit).
+
+Vorläufig, abzunehmen:
+
+| Rivale | Zeichen | Wachs |
+|---|---|---|
+| Ammerland | Krone (ältestes Haus) | Pflaume |
+| Glutgrund | Amboss mit Flamme (Brutfeuer) | dunkles Rostbraun (nicht rot, sonst wie das Verbandssiegel) |
+| Kaltfurt | Pfeil über Wellen (Furt, Tempo) | Himmelblau |
+| Silberquell | Tropfen mit Federkiel (Quelle, Gelehrte) | Silbergrau |
+| Wolkenweid | Wolke über dem Weidezaun | Wiesengrün (Honiggelb wäre dem goldenen Siegel zu nah) |

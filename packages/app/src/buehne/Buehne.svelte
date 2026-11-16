@@ -5,6 +5,8 @@
   Farbangleichung) → Prioritätsmasken (Hintergrund noch einmal über den Figuren) → Flächen-Hotspots (SVG) →
   Namensschilder → Licht-Overlay → Titel, Pfeile, Platzhalter-Schild.
 
+  Über allem liegt, wo der Raum eine hat, seine Einlage (einlagen.ts), etwa das Ziehen im Trophäenzimmer.
+
   Treffertest über die Alphamaske der Bilder bzw. Polygone; Statuszeile und Mauszeiger folgen dem Ziel. Taste H hebt
   alle Hotspots hervor. Für Tastatur und Bildschirmleser liegt über jedem Hotspot ein unsichtbarer Knopf (Tab, Enter),
   zusammen eine Liste „Dinge im Raum“.
@@ -28,6 +30,7 @@
   import type { Aktion } from '../lib/fenster.ts';
   import { oberflaeche } from '../lib/oberflaeche.svelte.ts';
   import { bewegungReduziert } from '../lib/einstellungen.svelte.ts';
+  import { EINLAGEN } from './einlagen.ts';
 
   interface Props {
     szene: Szene;
@@ -230,7 +233,9 @@
     if (editor) return;
     const p = weltPunkt(e);
     if (!p) return;
-    const neu = randRichtung(p[0], szene.breite);
+    // über einer Leiste der Einlage (`data-kein-rand`) wandert der Blick nicht
+    const unter = document.elementFromPoint(e.clientX, e.clientY);
+    const neu = unter?.closest('[data-kein-rand]') ? 0 : randRichtung(p[0], szene.breite);
     if (neu !== richtung) {
       richtung = neu;
       if (neu) scrollen();
@@ -278,6 +283,8 @@
     if (!el) return;
     const rad = (e: WheelEvent): void => {
       if (!panorama || oberflaeche.oben) return;
+      // über einer Leiste der Einlage rollt ihre Liste, nicht der Blick
+      if ((e.target as HTMLElement).closest?.('[data-kein-rand]')) return;
       e.preventDefault();
       blick = begrenzeBlick(blick + (Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY), szene.breite);
     };
@@ -293,6 +300,8 @@
       blick = begrenzeBlick(blick + (e.key === 'ArrowLeft' ? -320 : 320), szene.breite);
     }
   }
+
+  const Einlage = $derived(EINLAGEN[szene.raum]);
 
   const zeiger = $derived<Zeiger | 'pfeil' | 'warten'>(oberflaeche.beschaeftigt ? 'warten' : richtung ? 'pfeil' : (aktiv?.hotspot.zeiger ?? (aktiv ? 'benutzen' : 'pfeil')));
 
@@ -499,6 +508,10 @@
   {/if}
 
   <div class="licht {licht.art}" style:--lx="{(licht.x ?? 0.15) * 100}%" style:--ly="{(licht.y ?? 0) * 100}%" aria-hidden="true"></div>
+
+  {#if Einlage && !editor}
+    <Einlage {szene} {blick} {sicht} aktiv={aktiv ? { art: aktiv.art, id: aktiv.id } : null} />
+  {/if}
 
   {#if panorama}
     <div class="pfeil links" class:aktiv={richtung < 0} class:ende={blick <= minBlick(szene.breite)} aria-hidden="true"></div>

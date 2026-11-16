@@ -80,7 +80,8 @@ Die Kosten werden aus den Daten **berechnet**, nicht von Hand je Allel gepflegt.
   - Trägerschaft einer Erbkrankheit, niedrige Werte, ungünstiges Wesen
   - höchstens +20 Punkte, damit niemand nur aus Nachteilen „spart“
 - **Nicht wählbar:** Mutationen, Atavismen und Hybrid-Elemente. Die bleiben Entdeckungen im Spiel.
-- **Offen: Ideal-Allele.** Nach [ADR 0011](../entscheidungen/0011-zucht-mit-ertrag.md) trägt ein Gründerpaar nie alle Ideal-Allele des Standards. Die Gründerwerkstatt erlaubt sie bisher, weil sie nur mäßig häufig sind und damit lediglich Punkte kosten. Ob dafür eine Grenze nötig ist, ist noch zu entscheiden.
+- **Entschieden (Auftraggeber, 2026-11-17): Ideal-Allele** dürfen in der Gründerwerkstatt eingebaut werden, wenn die Punkte dafür ausreichen; eine eigene Grenze gibt es nicht. Die Werkstatt gehört zu 1.0.
+- **Entschieden (Auftraggeber, 2026-11-17): drei Voreinstellungen für die Startpunkte** – „Schwer“, „Normal“ und „Sandbox“ (dort ist alles erlaubt). Die Punktwerte je Voreinstellung sind noch festzulegen.
 - **Alter:** Gründer starten als junge Erwachsene mit 1–2 Jahren, sind also sofort zuchtreif. Erfahrung und Bindung starten bei null bzw. „Vertraut“.
 
 #### Wissen über selbst erschaffene Gründer

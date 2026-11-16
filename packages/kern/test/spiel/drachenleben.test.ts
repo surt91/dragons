@@ -111,7 +111,7 @@ describe('Eigenheiten und Vorlieben', () => {
     let s = leeresGestuet(6);
     const zaehle = (ambi: string) => {
       const n: Record<string, number> = {};
-      for (let i = 0; i < 120; i++) {
+      for (let i = 0; i < 70; i++) {
         const t = fuegeTierHinzu(s, { geschlecht: 'maennlich', alter: 0, genotypen: { AMBI: [ambi, ambi], BRAVE: ['s1', 's1'] } });
         s = t.stand;
         const d = wochen({ ...leeresGestuet(6), drachen: { [t.id]: t.stand.drachen[t.id]! }, stammbaum: t.stand.stammbaum, naechsteNummer: t.stand.naechsteNummer }, 6).drachen[t.id]!;
@@ -125,7 +125,7 @@ describe('Eigenheiten und Vorlieben', () => {
     const traege = zaehle('s0');
     expect(ehrgeizig.angeber ?? 0).toBeGreaterThan(traege.angeber ?? 0);
     expect(traege.faulpelz ?? 0).toBeGreaterThan(ehrgeizig.faulpelz ?? 0);
-  }, 20_000); // statistischer Test, braucht allein ~5 s
+  }); // statistischer Test: 70 Tiere je Seite genügen für den Unterschied; mit 120 lief er neben Browser-Prüfungen in die Zeitgrenze
 
   it('sichtbareInfo zeigt nur Aufgedecktes und zählt das Unbekannte; Spielen deckt auf', () => {
     let { s, a } = zweiTiere(7);

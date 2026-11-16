@@ -111,3 +111,84 @@ test.describe('Bewegung der Bühne hinter Fenstern', () => {
     await expect(figur).toHaveAttribute('data-figur-bewegung', 'laeuft');
   });
 });
+
+/**
+ * Nähte der Hintergrundkacheln (Trophäenzimmer aus Abschnitten, Labor mit Werkecke): Bei skalierter Bühne und
+ * gebrochenem Blick stießen zwei Kacheln mit halbdurchsichtig geglätteten Kanten aneinander, und der dunkle Grund schien
+ * als senkrechte Linie durch (2026-11-17, Trophäenzimmer Stufe 3 bei 1920 × 1080). Geprüft wird im Bildschirmfoto an
+ * jeder sichtbaren Grenze (`data-kachel`): Keine Spalte nahe der Grenze ist in einem großen Teil der Zeilen deutlich
+ * dunkler als die Spalten drei Pixel links und rechts davon.
+ */
+async function nahtLinien(page: Page): Promise<{ x: number; anteil: number }[]> {
+  const grenzen = await page.evaluate(() => {
+    const b = document.querySelector('[data-buehne]')!.getBoundingClientRect();
+    const xs = [...document.querySelectorAll('[data-buehne] [data-kachel]')]
+      .filter((k) => k.getAttribute('data-kachel') !== '0')
+      .map((k) => k.getBoundingClientRect().left)
+      .filter((x) => x > b.left + 8 && x < b.right - 8);
+    return { xs: [...new Set(xs.map((x) => Math.round(x * 4) / 4))], oben: b.top + b.height * 0.12, unten: b.top + b.height * 0.9 };
+  });
+  if (grenzen.xs.length === 0) return [];
+  const bild = (await page.screenshot({ type: 'png' })).toString('base64');
+  return page.evaluate(async ({ bild, grenzen }) => {
+    const img = new Image();
+    img.src = `data:image/png;base64,${bild}`;
+    await img.decode();
+    const c = document.createElement('canvas');
+    c.width = img.naturalWidth;
+    c.height = img.naturalHeight;
+    const ctx = c.getContext('2d', { willReadFrequently: true })!;
+    ctx.drawImage(img, 0, 0);
+    const f = img.naturalWidth / window.innerWidth;
+    const d = ctx.getImageData(0, 0, c.width, c.height).data;
+    const hell = (x: number, y: number): number => {
+      const i = (y * c.width + x) * 4;
+      return (d[i]! + d[i + 1]! + d[i + 2]!) / 3;
+    };
+    const y0 = Math.round(grenzen.oben * f);
+    const y1 = Math.round(grenzen.unten * f);
+    return grenzen.xs.map((gx) => {
+      let anteil = 0;
+      for (let x = Math.round(gx * f) - 2; x <= Math.round(gx * f) + 2; x++) {
+        let dunkel = 0;
+        for (let y = y0; y < y1; y++) if (hell(x, y) < (hell(x - 3, y) + hell(x + 3, y)) / 2 - 15) dunkel++;
+        anteil = Math.max(anteil, dunkel / (y1 - y0));
+      }
+      return { x: gx, anteil };
+    });
+  }, { bild, grenzen });
+}
+
+/** So viel der Zeilen darf eine Spalte an einer Grenze dunkler sein: Linien im Bild sind kurz, die Lücke lief durch. */
+const NAHT_LINIE_GRENZE = 0.5;
+
+test.describe('Nähte der Hintergrundkacheln', () => {
+  for (const gross of [false, true]) {
+    test(`ohne durchscheinende Linie (${gross ? 'große' : 'normale'} Schrift)`, async ({ page }) => {
+      const s = new Spieler(page);
+      test.setTimeout(s.ms(600_000));
+      await s.einrichten();
+      const befunde: string[] = [];
+      let geprueft = 0;
+      for (const [b, h] of [[1280, 720], [1600, 900], [1920, 1080], [2560, 1080]] as const) {
+        await page.setViewportSize({ width: b, height: h });
+        for (const [raum, stufe] of [['trophaeenzimmer', 'kontor:1'], ['trophaeenzimmer', 'kontor:2'], ['trophaeenzimmer', 'kontor:3'], ['labor', 'labor:2']] as const) {
+          for (const blick of [0, 0.29, 0.63, 1]) {
+            // eigene Adresse je Lauf: Ein reiner Wechsel des Hash lädt nicht neu, der Blick bliebe stehen
+            await s.gehe(`/?demo=start&stufen=${stufe}&lauf=${b}-${blick}#/${raum}?blick=${blick}`);
+            await page.evaluate((g) => (document.documentElement.dataset['schrift'] = g ? 'gross' : 'normal'), gross);
+            await buehneBereit(page);
+            await expect(page.locator('[data-bild="laedt"]')).toHaveCount(0, { timeout: s.ms(30_000) });
+            await s.ruhe();
+            for (const n of await nahtLinien(page)) {
+              geprueft++;
+              if (n.anteil > NAHT_LINIE_GRENZE) befunde.push(`${b}×${h} ${raum} ${stufe} Blick ${blick}: Linie bei x ${n.x} (${(n.anteil * 100).toFixed(0)} % der Zeilen)`);
+            }
+          }
+        }
+      }
+      expect(geprueft, 'geprüfte Nähte').toBeGreaterThan(20);
+      expect(befunde, 'durchscheinende Linien an Kachelgrenzen').toEqual([]);
+    });
+  }
+});

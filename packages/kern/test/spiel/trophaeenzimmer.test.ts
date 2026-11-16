@@ -5,9 +5,10 @@ import {
   TROPHAEEN_GROESSE, ausstellbareStuecke, beendeWoche, deserialisiere, erinnerungen, freieLagen, gibBriefFrei, gueltigeBelegung,
   haengeAuf, legeInsLager, lebensendeAlter, moeglicheLagen, nimmAb, nimmFundstueckAuf, pruefeAbnehmen, pruefeAufhaengen,
   pruefeAufstellen, pruefeBriefFreigabe, pruefeGemaelde, pruefeInsLager, pruefeLage, pruefeWidmung, raeumePokalschrankAutomatisch,
-  karte, schreibeBindungsmomente, serialisiere, setzeGemaelde, stelleAuf, trophaeen, trophaeenzimmer, wandstuecke,
-  widmeGedenktafel,
+  karte, moeglicheEhrenplaetze, schreibeBindungsmomente, serialisiere, setzeGemaelde, stelleAuf, trophaeen, trophaeenzimmer, wandstuecke,
+  widmeGedenktafel, LEERES_TROPHAEENZIMMER,
 } from '../../src/index.ts';
+const trophaeenzimmerLeer = () => LEERES_TROPHAEENZIMMER;
 import { verabschiede } from '../../src/spiel/drachenleben.ts';
 import { schreibeBrief } from '../../src/spiel/post.ts';
 import { gedenktafelBeimAbschied } from '../../src/spiel/trophaeenzimmer.ts';
@@ -89,6 +90,7 @@ describe('Daten des Trophäenzimmers', () => {
       expect(b.vitrine.spalten).toBeGreaterThanOrEqual(a.vitrine.spalten);
       expect(b.vitrine.zeilen).toBeGreaterThanOrEqual(a.vitrine.zeilen);
       expect(b.rahmen).toBeGreaterThanOrEqual(a.rahmen);
+      expect(b.ehrenplaetze).toBeGreaterThanOrEqual(a.ehrenplaetze);
     }
   });
 
@@ -98,6 +100,7 @@ describe('Daten des Trophäenzimmers', () => {
     expect(freieLagen(erste.pokalschrank, [], TROPHAEEN_GROESSE.gross, { nurOben: true }).length).toBeGreaterThan(0);
     expect(erste.pokalschrank.spalten * erste.pokalschrank.zeilen).toBeGreaterThanOrEqual(TROPHAEEN.regalPlaetze);
     expect(erste.rahmen).toBeGreaterThan(0);
+    expect(erste.ehrenplaetze).toBeGreaterThan(0);
   });
 
   it('Seltenheit bestimmt die Größe, aufsteigend', () => {
@@ -119,7 +122,7 @@ describe('Pokalschrank', () => {
     ergebnis('dorf', 'zielschiessen', 3, 8), ergebnis('regional', 'zielschiessen', 2, 9), ergebnis('dorf', 'schau', 3, 10),
   );
 
-  it('große Stücke: Meistertitel, Championtitel und alles aus der Königlichen Liga; sie stehen von selbst oben', () => {
+  it('große Stücke: Meistertitel, Championtitel und alles aus der Königlichen Liga; sie stehen von selbst auf dem Ehrenplatz und oben', () => {
     const s = vieleTrophaeen();
     const z = trophaeenzimmer(s);
     expect(z.pokalschrank.automatisch).toBe(true);
@@ -129,11 +132,13 @@ describe('Pokalschrank', () => {
     for (const x of z.pokalschrank.stuecke) {
       if (x.nurOben) expect(x.ort).toMatchObject({ ort: 'pokalschrank', lage: { zeile: 0 } });
     }
-    // Stufe 1: vier Plätze oben = zwei große Stücke; das dritte große liegt in der Truhe
+    // Stufe 1: das wertvollste große Stück auf dem einen Ehrenplatz, vier Plätze oben = zwei große Stücke
+    expect(z.ehrenplaetze).toHaveLength(1);
+    expect(z.ehrenplaetze[0]?.nurOben).toBe(true);
+    expect(z.ehrenplaetze[0]?.ort).toEqual({ ort: 'ehrenplatz', platz: 0 });
     expect(z.pokalschrank.stuecke.filter((x) => x.nurOben)).toHaveLength(2);
-    expect(z.truhe.some((x) => x.nurOben)).toBe(true);
     // alles ist irgendwo, nichts doppelt
-    const alle = [...z.pokalschrank.stuecke, ...z.truhe].map((x) => x.schluessel);
+    const alle = [...z.pokalschrank.stuecke, ...z.truhe, ...z.ehrenplaetze.flatMap((x) => (x ? [x] : []))].map((x) => x.schluessel);
     expect(new Set(alle).size).toBe(ausstellbareStuecke(s).length);
   });
 
@@ -163,7 +168,8 @@ describe('Pokalschrank', () => {
     expect(pruefeAufstellen(s, gross, { ort: 'pokalschrank', lage: { spalte: 0, zeile: 1 } })).toBe(GRUND.nurOben);
     expect(pruefeAufstellen(s, gross, { ort: 'pokalschrank', lage: { spalte: 3, zeile: 0 } })).toBe(GRUND.ausserhalb);
     expect(pruefeAufstellen(s, klein, { ort: 'vitrine', lage: { spalte: 0, zeile: 0 } })).toBe(GRUND.falscherOrt);
-    expect(pruefeAufstellen(s, trophaee('gibtsnicht'), { ort: 'ehrenplatz' })).toBe(GRUND.unbekannt);
+    expect(pruefeAufstellen(s, trophaee('gibtsnicht'), { ort: 'ehrenplatz', platz: 0 })).toBe(GRUND.unbekannt);
+    expect(pruefeAufstellen(s, klein, { ort: 'ehrenplatz', platz: 1 })).toBe(GRUND.ehrenplatzFehlt);
     // die belegte Stelle oben links
     const obenLinks = trophaeenzimmer(s).pokalschrank.stuecke.find((x) => x.ort?.ort === 'pokalschrank' && x.ort.lage.spalte === 0 && x.ort.lage.zeile === 0)!;
     expect(obenLinks).toBeDefined();
@@ -207,7 +213,7 @@ describe('Vitrine, Truhe und Ehrenplatz', () => {
     expect(nimmFundstueckAuf(r.stand, 'wilddrachenhorn', 'T2').neu).toBe(false);
   });
 
-  it('in die Vitrine, nicht in den Pokalschrank; Ehrenplatz für genau ein Stück; ins Lager zurück', () => {
+  it('in die Vitrine, nicht in den Pokalschrank; ein Ehrenplatz für genau ein Stück; ins Lager zurück', () => {
     let s = mitErgebnissen(nimmFundstueckAuf(gestuet(), 'wilddrachenhorn', 'T1').stand, ergebnis('dorf', 'schau', 1, 1));
     s = tiefFrieren(s);
     expect(pruefeAufstellen(s, horn, { ort: 'pokalschrank', lage: { spalte: 0, zeile: 0 } })).toBe(GRUND.falscherOrt);
@@ -215,18 +221,21 @@ describe('Vitrine, Truhe und Ehrenplatz', () => {
     const v = stelleAuf(s, horn, { ort: 'vitrine', lage: { spalte: 1, zeile: 0 } });
     expect(trophaeenzimmer(v).vitrine.stuecke[0]?.ort).toEqual({ ort: 'vitrine', lage: { spalte: 1, zeile: 0 } });
     // ein Fundstück auf dem Ehrenplatz lässt den Pokalschrank automatisch
-    const e = stelleAuf(v, horn, { ort: 'ehrenplatz' });
-    expect(trophaeenzimmer(e).ehrenplatz?.schluessel).toBe('fundstueck:wilddrachenhorn');
+    const e = stelleAuf(v, horn, { ort: 'ehrenplatz', platz: 0 });
+    expect(trophaeenzimmer(e).ehrenplaetze[0]?.schluessel).toBe('fundstueck:wilddrachenhorn');
     expect(trophaeenzimmer(e).vitrine.stuecke).toEqual([]);
     expect(trophaeenzimmer(e).pokalschrank.automatisch).toBe(true);
     const pokal = trophaee('stapel:dorf:schau:1');
-    expect(pruefeAufstellen(e, pokal, { ort: 'ehrenplatz' })).toBe(GRUND.ehrenplatzBelegt);
+    expect(pruefeAufstellen(e, pokal, { ort: 'ehrenplatz', platz: 0 })).toBe(GRUND.ehrenplatzBelegt);
+    expect(moeglicheEhrenplaetze(e, pokal)).toEqual([]);
+    expect(moeglicheEhrenplaetze(e, horn)).toEqual([0]);
     const l = legeInsLager(e, horn);
-    expect(trophaeenzimmer(l).ehrenplatz).toBeNull();
+    expect(trophaeenzimmer(l).ehrenplaetze).toEqual([null]);
     // eine Trophäe auf dem Ehrenplatz steht nicht zugleich im Schrank
-    const p = stelleAuf(l, pokal, { ort: 'ehrenplatz' });
+    const p = stelleAuf(l, pokal, { ort: 'ehrenplatz', platz: 0 });
     expect(trophaeenzimmer(p).pokalschrank.stuecke).toEqual([]);
-    expect(trophaeenzimmer(p).ehrenplatz?.schluessel).toBe('trophaee:stapel:dorf:schau:1');
+    expect(trophaeenzimmer(p).ehrenplaetze[0]?.schluessel).toBe('trophaee:stapel:dorf:schau:1');
+    expect(p.trophaeenzimmer?.ehrenplatz).toBeNull();
   });
 
   it('wächst das Kontor, bleibt alles stehen und es wird mehr Platz; passt eine Stelle nicht mehr, liegt das Stück in der Truhe', () => {
@@ -387,16 +396,82 @@ describe('Wandstücke', () => {
   });
 });
 
+describe('Ehrenplätze (ADR 0026)', () => {
+  const mitStufe = (s: Spielstand, kontor: number): Spielstand => ({ ...s, gebaeude: { ...s.gebaeude, kontor } });
+  const grosseUndKleine = () => mitErgebnissen(
+    nimmFundstueckAuf(gestuet(), 'wilddrachenhorn', 'T1').stand,
+    ergebnis('dorf', 'schau', 1, 1), ergebnis('koeniglich', 'schau', 1, 5, 'T2'), ergebnis('dorf', 'zielschiessen', 1, 7, 'T2', true),
+  );
+
+  it('ihre Zahl wächst mit der Kontor-Stufe; auf jedem steht jedes Stück, auch ein kleines', () => {
+    const s = grosseUndKleine();
+    expect(TROPHAEENZIMMER_STUFEN.map((m) => m.ehrenplaetze)).toEqual([...TROPHAEENZIMMER_STUFEN.map((m) => m.ehrenplaetze)].sort((a, b) => a - b));
+    TROPHAEENZIMMER_STUFEN.forEach((m, i) => expect(trophaeenzimmer(mitStufe(s, i + 1)).ehrenplaetze).toHaveLength(m.ehrenplaetze));
+    const drei = mitStufe(s, 3);
+    const klein = trophaee('stapel:dorf:schau:1');
+    const letzter = TROPHAEENZIMMER_STUFEN[2]!.ehrenplaetze - 1;
+    const t = stelleAuf(stelleAuf(drei, klein, { ort: 'ehrenplatz', platz: letzter }), horn, { ort: 'ehrenplatz', platz: letzter - 1 });
+    const z = trophaeenzimmer(t);
+    expect(z.ehrenplaetze[letzter]?.schluessel).toBe('trophaee:stapel:dorf:schau:1');
+    expect(z.ehrenplaetze[letzter - 1]?.schluessel).toBe('fundstueck:wilddrachenhorn');
+    // umstellen von einem Ehrenplatz auf einen anderen (Platz 0 hatte die Automatik belegt; jetzt ist es eigene Wahl)
+    const u = stelleAuf(legeInsLager(t, z.ehrenplaetze[0]!.stueck), klein, { ort: 'ehrenplatz', platz: 0 });
+    expect(ort(u, klein)).toEqual({ ort: 'ehrenplatz', platz: 0 });
+    expect(trophaeenzimmer(u).ehrenplaetze[letzter]).toBeNull();
+  });
+
+  it('automatisch: große Trophäen auf die freien Ehrenplätze; ein Fundstück dort lässt es automatisch, gespeichert wird nur das Fundstück', () => {
+    const s = mitStufe(grosseUndKleine(), 2);
+    const z = trophaeenzimmer(s);
+    expect(z.ehrenplaetze.every((x) => x?.nurOben)).toBe(true);
+    const e = stelleAuf(s, horn, { ort: 'ehrenplatz', platz: 1 });
+    expect(trophaeenzimmer(e).pokalschrank.automatisch).toBe(true);
+    expect(e.trophaeenzimmer?.ehrenplaetze).toEqual([{ platz: 1, stueck: horn }]);
+    // die verdrängte große Trophäe steht jetzt im obersten Fach
+    const verdraengt = z.ehrenplaetze[1]!;
+    expect(ort(e, verdraengt.stueck)).toMatchObject({ ort: 'pokalschrank', lage: { zeile: 0 } });
+    // die erste eigene Handlung an einer Trophäe macht alles zur eigenen Wahl, auch die Ehrenplätze
+    const k = legeInsLager(e, trophaee('stapel:dorf:schau:1'));
+    expect(k.trophaeenzimmer?.ehrenplaetze).toHaveLength(2);
+    expect(trophaeenzimmer(k).ehrenplaetze).toEqual(trophaeenzimmer(e).ehrenplaetze);
+    // von selbst einräumen: Trophäen verlassen die Ehrenplätze, das Fundstück bleibt
+    const a = raeumePokalschrankAutomatisch(k);
+    expect(a.trophaeenzimmer?.ehrenplaetze).toEqual([{ platz: 1, stueck: horn }]);
+    expect(trophaeenzimmer(a).ehrenplaetze[0]?.nurOben).toBe(true);
+  });
+
+  it('ein Stand mit dem einen Ehrenplatz von früher: das Stück steht auf Ehrenplatz 0 und wird beim nächsten Speichern umgeschrieben', () => {
+    const s0 = nimmFundstueckAuf(gestuet(), 'wilddrachenhorn', 'T1').stand;
+    const alt: Spielstand = { ...s0, trophaeenzimmer: { ...s0.trophaeenzimmer!, ehrenplatz: horn } };
+    delete (alt.trophaeenzimmer as { ehrenplaetze?: unknown }).ehrenplaetze;
+    expect(ort(alt, horn)).toEqual({ ort: 'ehrenplatz', platz: 0 });
+    const geladen = deserialisiere(serialisiere(alt));
+    expect(ort(geladen, horn)).toEqual({ ort: 'ehrenplatz', platz: 0 });
+    const neu = mitErgebnissen(geladen, ergebnis('dorf', 'schau', 1, 1));
+    const t = legeInsLager(neu, trophaee('stapel:dorf:schau:1'));
+    expect(t.trophaeenzimmer).toMatchObject({ ehrenplatz: null, ehrenplaetze: [{ platz: 0, stueck: horn }] });
+  });
+
+  it('Stufe 3 hat acht Rahmen: ein Bild im neunten Rahmen eines alten Stands liegt im Schubladenschrank', () => {
+    const s = mitStufe(gestuet(), 3);
+    const bildnis = erinnerungen(s).find((e) => e.art === 'bildnis')!;
+    const alt: Spielstand = { ...s, trophaeenzimmer: { ...s.trophaeenzimmer ?? trophaeenzimmerLeer(), rahmen: [{ platz: 8, erinnerung: bildnis.erinnerung }] } };
+    expect(trophaeenzimmer(alt).rahmen).toHaveLength(8);
+    expect(trophaeenzimmer(alt).schubladenschrank.some((e) => e.schluessel === bildnis.schluessel)).toBe(true);
+  });
+});
+
 describe('Bestehende Spielstände', () => {
   const v6 = () => deserialisiere(process.getBuiltinModule('node:fs').readFileSync(`${STAENDE}version-6.json`, 'utf8'));
 
-  it('ohne Trophäenzimmer im Stand: alles Errungene steht automatisch im Schrank oder liegt im Lager', () => {
+  it('ohne Trophäenzimmer im Stand: alles Errungene steht automatisch im Schrank, auf dem Ehrenplatz oder liegt im Lager', () => {
     const s = v6();
     expect(s.trophaeenzimmer).toBeUndefined();
     const z = trophaeenzimmer(s);
     expect(z.pokalschrank.automatisch).toBe(true);
     expect(z.pokalschrank.stuecke.length).toBeGreaterThan(0);
-    expect(z.pokalschrank.stuecke.length + z.truhe.length).toBe(trophaeen(s).length);
+    const podeste = z.ehrenplaetze.filter((x) => x !== null).length;
+    expect(z.pokalschrank.stuecke.length + z.truhe.length + podeste).toBe(trophaeen(s).length);
     expect(z.vitrine.stuecke).toEqual([]);
     const arten = new Set(z.schubladenschrank.map((e) => e.art));
     for (const a of ['bildnis', 'moment', 'schleife', 'jahresbild'] as const) expect(arten.has(a), a).toBe(true);

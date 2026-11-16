@@ -142,7 +142,7 @@ export function aufbauenKontor(k: RaumKontext, v: Variante): Szene {
   imSchrank.slice(0, plaetze.length).forEach(({ st }, i) => {
     const a = plaetze[i]!;
     const hotspot = { ...zumZimmer, text: `${stueckText(st)} – ins Trophäenzimmer` };
-    const ansicht = stueckAnsicht(st);
+    const ansicht = stueckAnsicht(st, 'kontor');
     const anzahl = st.art === 'trophaee' ? st.trophaee.anzahl : 1;
     if (ansicht.art === 'bild') {
       objekte.push({

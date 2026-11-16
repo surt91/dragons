@@ -45,11 +45,13 @@ SATZ = {
     "szene": STIL_GEWAEHLT.szene,              # Innenräume (Papierbühne)
     "aussen": STIL_GEWAEHLT.satz_aussen(),     # Übersicht, Straße, Außenräume (nur Druckbild, Farben benannt)
     "objekt": STIL_GEWAEHLT.objekt,            # freigestellte Gebäude, Gegenstände, Figuren
+    "schaustueck": STIL_GEWAEHLT.schaustueck or STIL_GEWAEHLT.objekt,   # Einzelbild in hoher Auflösung (schaustuecke.py)
 }
 VERWEIS = STIL_GEWAEHLT.verweis                # Schlusssatz der Bearbeitungen
 # Stil-Satz je Kamera (Neu-Prompts); ohne Kamera: „szene“, transparent ohne Kamera: „objekt“
 SATZ_JE_KAMERA = {"hof": "aussen", "strasse": "aussen", "innen": "szene", "gebaeude": "objekt",
-                  "hof-objekt": "objekt", "objekt": "objekt", "wand": "objekt", "figur": "objekt"}
+                  "hof-objekt": "objekt", "objekt": "objekt", "wand": "objekt", "figur": "objekt",
+                  "schaustueck": "schaustueck", "fundstueck": "schaustueck", "wandstueck": "schaustueck"}
 
 # Kamera: nur Blickwinkel und Bildausschnitt. Die früheren Vergleiche („like the painted overview map of a 1990s
 # building strategy game“) gehörten zum alten Malstil und sind entfallen. Die Darstellungen des Stils
@@ -90,6 +92,24 @@ KAMERA = {
               "about 20 degrees, like a tall person a few steps away, so the tops of the shoulders and the feet on "
               "the ground are seen from slightly above. Only this single person, isolated, nothing else, no floor, "
               "no shadow. Centered with margin."),
+    # Schaustücke (schaustuecke.py, Versuch 2026-11-17): Pokal und stehendes Stück wie auf einem Regalbrett knapp unter
+    # Augenhöhe, Licht von links oben (wie im Kontor und im Trophäenzimmer); steht auf flachem, waagrechtem Fuß
+    "schaustueck": ("Seen from the front and a little from above, not rotated, like a trophy on a shelf just below eye "
+                    "level: the top of the base is seen slightly from above. Lit softly from the upper left. It stands "
+                    "upright on its flat, level base; the bottom edge of the base is straight and horizontal. Only "
+                    "this single object, isolated on plain cream paper, nothing else: no shelf, no table, no floor, no "
+                    "background, no shadow. Centered, filling most of the image with a small margin."),
+    # Fundstücke in der Vitrine: liegen oder stehen auf der leicht geneigten Samtablage, ohne eigenen Sockel (mit der
+    # Pokal-Kamera bekam der Helm in 3 von 3 Seeds einen Sockel)
+    "fundstueck": ("Seen from the front and a little from above, like a precious find resting on a gently slanted "
+                   "board in a display case just below eye level. Lit softly from the upper left. It rests directly "
+                   "on its own underside on that invisible surface: no stand, no pedestal, no base, no cushion. Only "
+                   "this single object, isolated on plain cream paper, nothing else: no board, no velvet, no "
+                   "background, no shadow. Centered, filling most of the image with a small margin."),
+    # Flaches Stück an der Wand (gerahmte Urkunde): gerade von vorn
+    "wandstueck": ("Seen straight from the front, flat, not rotated, like a picture hanging on a wall. Lit softly "
+                   "from the upper left. Only this single object, isolated on plain cream paper, nothing else: no "
+                   "wall, no nail, no shadow. Centered, filling most of the image with a small margin."),
     # Textur: kein Stil-Satz, keine Kamera
     "textur": "",
 }

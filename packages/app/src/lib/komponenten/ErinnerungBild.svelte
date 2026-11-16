@@ -1,7 +1,8 @@
 <!--
   ErinnerungBild: eine Erinnerung im gemalten Bilderrahmen (Erinnerungswand, ADR 0023) für Fenster. Das Bildnis zeigt
   den Drachen aus dem Renderer (Kopf und Hals), die übrigen Arten ihr gemaltes Bild bzw. eine gezeichnete Form
-  (Platzhalter, Haken `data-platzhalter`: der Moment); die Gedenktafel trägt einen Trauerflor.
+  (Platzhalter, Haken `data-platzhalter`: der Moment); die Gedenktafel trägt einen Trauerflor. Das Bild bleibt in der
+  lichten Weite des Rahmens (`RAHMEN.innen`, wie auf der Bühne).
 -->
 <script lang="ts">
   import type { ErinnerungInfo } from '@drachen/kern';
@@ -9,6 +10,7 @@
   import { bildUrl } from '../../raeume/bildquellen.ts';
   import { gibtBild } from '../../raeume/bilder.ts';
   import { erinnerungBild } from '../../raeume/trophaeen.ts';
+  import { RAHMEN } from '../../raeume/daten/trophaeenzimmer.ts';
   import { drachenAussehen } from '../../raeume/hilfen.ts';
   import { spiel } from '../spiel.svelte.ts';
   import { drachenRaumBild, drachenRaumBildSofort } from '../drachenbilder.ts';
@@ -21,8 +23,9 @@
 
   let { erinnerung, breite = 96 }: Props = $props();
   const hoehe = $derived(Math.round(breite * 1.23));
-  const innenB = $derived(Math.round(breite * 0.7));
-  const innenH = $derived(Math.round(hoehe * 0.72));
+  const [u0, v0, u1, v1] = RAHMEN.innen;
+  const innenB = $derived(Math.floor(breite * (u1 - u0)));
+  const innenH = $derived(Math.floor(hoehe * (v1 - v0)));
   const rahmen = gibtBild('requisiten/bilderrahmen') ? bildUrl('requisiten/bilderrahmen') : null;
   const gemalt = $derived(erinnerungBild(erinnerung.art));
   const drachenId = $derived(erinnerung.erinnerung.art === 'bildnis' ? erinnerung.erinnerung.drachenId : null);
@@ -61,7 +64,7 @@
   data-platzhalter={erinnerung.art === 'bildnis' || gemalt ? undefined : ''}
   aria-hidden="true"
 >
-  <span class="erinnerung-innen" style:width="{innenB}px" style:height="{innenH}px">
+  <span class="erinnerung-innen" style:left="{Math.ceil(breite * u0)}px" style:top="{Math.ceil(hoehe * v0)}px" style:width="{innenB}px" style:height="{innenH}px">
     {#if drachenId}
       {#if url}<img src={url} alt="" draggable="false" class:gedaempft={erinnerung.gedenktafel} />{/if}
     {/if}
@@ -76,14 +79,13 @@
 <style>
   .erinnerung-bild {
     position: relative;
-    display: inline-grid;
-    place-items: center;
+    display: inline-block;
     flex: none;
     background-size: 100% 100%;
     background-color: var(--holz);
   }
   .erinnerung-innen {
-    position: relative;
+    position: absolute;
     display: grid;
     place-items: center;
     overflow: hidden;
@@ -92,13 +94,13 @@
     position: absolute;
     inset: 0;
   }
-  img {
+  .erinnerung-innen img {
     width: 100%;
     height: 100%;
     object-fit: contain;
     user-select: none;
   }
-  img.gedaempft {
+  .erinnerung-innen img.gedaempft {
     filter: grayscale(0.6) sepia(0.3);
   }
 </style>

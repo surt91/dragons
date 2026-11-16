@@ -7,10 +7,11 @@
   bzw. geht zurück, ←/→ Panorama.
 
   Entwicklung: `#/…?editor` öffnet den Editor der Bühne, `?demo=start|schlupf|kinderstube|erwachsen|ausgebaut|zucht|jungtiere|lindwurm|zielschiessen` lädt einen Vorführstand,
-  `?fenster=ei:D5` öffnet ein Fenster (`minispiel:erster`, `brief:zeitraum`, `bindungsmoment:erster` als Kurzformen), `?blick=0..1` scrollt ein
+  `?fenster=ei:D5` öffnet ein Fenster (`minispiel:erster`, `brief:zeitraum`, `bindungsmoment:erster` als Kurzformen, lib/fenster.ts), `?blick=0..1` scrollt ein
   Panorama, `?hotspots` hebt alle Hotspots hervor; im Vorführstand verschiebt `?woche=<n>` das Datum (Jahreszeiten),
   `?stufen=labor:1` setzt Ausbaustufen, `?gold=0` den Kassenstand, `?ruhestand=D1` schickt Drachen auf die Sonnenwiese und
-  `?geraete=keine` (bzw. `?geraete=schierlampe,pigmentprisma`) bestimmt die Geräte, `?trophaeen=viele` füllt den Pokalschrank. `?fenster=brief:schlupfbrief` öffnet den
+  `?geraete=keine` (bzw. `?geraete=schierlampe,pigmentprisma`) bestimmt die Geräte, `?trophaeen=viele` füllt den Pokalschrank,
+  `?grafikprobe` lädt `grafikprobe.verlieren()`/`zurueckgeben()` (Verlust des WebGL-Kontexts, lib/grafikprobe.ts). `?fenster=brief:schlupfbrief` öffnet den
   neuesten Schlupfbrief (ebenso `zeitraum`, `urkunde`, `ehrung`, `verband`, `einladung`), `ei:gelege` das Ei-Fenster des neuesten ungebrüteten Geleges.
 -->
 <script lang="ts">
@@ -22,7 +23,7 @@
   import { sichtbareNavigation, szeneFuer, zurueckAus } from './raeume/index.ts';
   import type { Variante } from './raeume/typen.ts';
   import { buehnePassen, weltBreite } from './lib/komponenten/buehnenpassung.ts';
-  import { type RaumId, fensterAusText } from './lib/fenster.ts';
+  import { type RaumId, fensterAusText, wegklickbar } from './lib/fenster.ts';
   import { navigation, raumDerRoute } from './lib/navigation.svelte.ts';
   import { oberflaeche } from './lib/oberflaeche.svelte.ts';
   import { spiel } from './lib/spiel.svelte.ts';
@@ -60,31 +61,8 @@
     if (gestartet) return;
     gestartet = true;
     untrack(() => {
-      let f = abfrage['fenster'] ? fensterAusText(abfrage['fenster']) : null;
-      // `minispiel:erster` – der erste offene, selbst geführte Start (Aufnahmen, Tests)
-      if (f?.art === 'minispiel' && f.startId === 'erster') {
-        const start = spiel.stand.wettbewerb.offeneStarts.find((x) => x.fuehrung === 'selbst') ?? spiel.stand.wettbewerb.offeneStarts[0];
-        f = start ? { art: 'minispiel', startId: start.id } : null;
-      }
-      // `brief:zeitraum` – der neueste Bericht über einen Zeitraum, `bindungsmoment:erster` – der neueste Bindungsmoment
-      if (f?.art === 'brief' && (f.briefId === 'zeitraum' || f.briefId === 'schlupfbrief' || f.briefId === 'urkunde' || f.briefId === 'ehrung' || f.briefId === 'verband' || f.briefId === 'einladung')) {
-        const brief = oberflaeche.neuesterBrief(f.briefId);
-        f = brief ? { art: 'brief', briefId: brief.id } : null;
-      }
-      // `ei:gelege` – das neueste ungebrütete Ei (Vergleich des Geleges)
-      if (f?.art === 'ei' && f.eiId === 'gelege') {
-        const ei = Object.values(spiel.stand.eier).filter((e) => e.zustand === 'gelagert').sort((a, b) => b.gelegt - a.gelegt)[0];
-        f = ei ? { art: 'ei', eiId: ei.id } : null;
-      }
-      if (f?.art === 'bindungsmoment' && f.briefId === 'erster') {
-        const brief = oberflaeche.neuesterBrief('bindungsmoment');
-        f = brief ? { art: 'bindungsmoment', briefId: brief.id } : null;
-      }
-      // `ergebnis:letzter` – der Festtag des letzten Ergebnisses
-      if (f?.art === 'ergebnis' && f.festtagId === 'letzter') {
-        const e = spiel.stand.wettbewerb.ergebnisse.at(-1);
-        f = e ? { art: 'ergebnis', festtagId: e.festtag } : null;
-      }
+      // Kurzformen wie `minispiel:erster` löst der Kurztext mit dem Spielstand auf (lib/fenster.ts)
+      const f = abfrage['fenster'] ? fensterAusText(abfrage['fenster'], spiel.stand) : null;
       if (f) oberflaeche.oeffne(f);
       else if (spiel.einstieg && !spiel.demo) oberflaeche.oeffne({ art: 'einstieg' });
       if ('hotspots' in abfrage) oberflaeche.hotspotsZeigen = true;
@@ -103,7 +81,8 @@
     const ziel = e.target as HTMLElement;
     if (ziel.closest?.('input, textarea, select, [contenteditable="true"]')) return;
     const oben = oberflaeche.oben;
-    if (oben?.art === 'minispiel') return;
+    // ein Fenster, das sich nicht wegklicken lässt (laufendes Minispiel), sperrt auch die Tasten der App
+    if (oben && !wegklickbar(oben)) return;
     if (e.key === 'Escape') {
       if (oben) oberflaeche.schliesse();
       else if (zurueck && !oberflaeche.editor) oberflaeche.betrete(zurueck);
@@ -121,6 +100,7 @@
     else if (e.key === 'a' || e.key === 'A') oberflaeche.oeffne({ art: 'halt' });
     else if (e.key === 'z' || e.key === 'Z') oberflaeche.oeffne({ art: 'zuchtbuch' });
     else if (e.key === 'b' || e.key === 'B') oberflaeche.oeffne({ art: 'handbuch' });
+    else if (e.key === 'e' || e.key === 'E') oberflaeche.oeffne({ art: 'abenteuerbuch' });
     else if ((e.key === 'w' || e.key === 'W') && !oben) oberflaeche.weiter(e.shiftKey);
   }
 </script>

@@ -12,7 +12,7 @@
 
 import type { LocusId, SpielArt } from '@drachen/kern';
 
-export type Thema = 'zeit' | 'drachen' | 'arten' | 'festtage' | 'zucht' | 'brut' | 'labor' | 'gestuet' | 'bedienung';
+export type Thema = 'zeit' | 'drachen' | 'arten' | 'festtage' | 'abenteuer' | 'zucht' | 'brut' | 'labor' | 'gestuet' | 'bedienung';
 
 /** Kapitel des Handbuchs in ihrer Reihenfolge. */
 export const THEMEN: readonly { readonly id: Thema; readonly titel: string }[] = [
@@ -20,6 +20,7 @@ export const THEMEN: readonly { readonly id: Thema; readonly titel: string }[] =
   { id: 'drachen', titel: 'Deine Drachen' },
   { id: 'arten', titel: 'Die Arten' },
   { id: 'festtage', titel: 'Festtage' },
+  { id: 'abenteuer', titel: 'Abenteuer' },
   { id: 'zucht', titel: 'Zucht und Linie' },
   { id: 'brut', titel: 'Eier und Brut' },
   { id: 'labor', titel: 'Labor' },
@@ -124,6 +125,17 @@ export const KATALOG = {
   schiessstand: e('festtage', 'Schießstand', 'Das Fadenkreuz zeigt, wo der Odem einschlägt; Wind und Entfernung sind schon eingerechnet. Halte zum Aufladen und lass los, wenn die Hand ruhig wird. Zu lang gehalten verpufft die Ladung.', ['zielbahn']),
   felspfad: e('festtage', 'Felspfad', 'Krieche durch alle Felstore; ein verfehltes kostet Strafzeit. Der Schnellstoß kostet Ausdauer, Sonnensteine füllen sie auf. In der Spur des Schrittmachers stößt du günstiger vor.'),
 
+  // ------------------------------------------------------------ Abenteuer
+  abenteuerbuch: e('abenteuer', 'Abenteuerbuch', 'Je Ausflugsziel eine Seite: was du dort erlebt und gehört hast und was noch zu tun ist. Neue Einträge sind markiert, bis du die Seite liest. Es liegt im Kontor, Taste E schlägt es auf.', ['geruecht', 'schatzsuche', 'wandkarte']),
+  geruecht: e('abenteuer', 'Gerücht', 'Etwas, das du unterwegs gehört hast. Ein Gerücht kündigt eine Schatzsuche an oder hilft dir später beim Graben.', ['schatzsuche']),
+  schatzsuche: e('abenteuer', 'Schatzsuche', 'Sie führt über mehrere Ausflüge: vom Gerücht über ein Kartenstück bis zur Grabung. Oft brauchst du dafür Ausrüstung. Der Schatz kommt in die Vitrine.', ['ausruestung', 'karteLesen', 'vitrine']),
+  ausruestung: e('abenteuer', 'Ausrüstung', 'Laterne, Seil, Spaten und Proviant gehören dem Gestüt. Jeder Drache hat sie auf dem Ausflug dabei, und sie nutzen sich nicht ab. Du kaufst sie bei der Händlerin.', ['schatzsuche']),
+  probe: e('abenteuer', 'Probe', 'Manche Wahl verlangt eine kurze Probe im Minispiel. Du spielst selbst oder lässt deinen Drachen allein. Misslingt sie, geht es beim nächsten Versuch leichter.', ['probenEinschaetzung']),
+  probenEinschaetzung: e('abenteuer', 'Leicht, machbar, schwer', 'So geht die Probe aus, wenn dein Drache sie allein versucht. Leicht schafft er sicher, machbar knapp, schwer nicht. Selbst gespielt kannst du mehr erreichen.', ['probe']),
+  karteLesen: e('abenteuer', 'Karte lesen', 'Such mit den Hinweisen die Stelle auf der Karte und grab einmal. Mehr Hinweise machen die Stelle eindeutiger. Daneben gegraben, gibt es beim nächsten Ausflug einen neuen Versuch.', ['spuernase', 'geruecht']),
+  spuernase: e('abenteuer', 'Spürnase', 'Ein kluger Drache wittert, wo nichts liegt. Solche Stellen sind auf der Karte gestrichen. Mit jedem neuen Versuch kommt eine dazu.', ['karteLesen']),
+  wandkarte: e('abenteuer', 'Wandkarte', 'Die Karte im Kontor zeigt die Ziele, an denen du warst. Ein Kreuz steht, wo ein Schatz gehoben ist. Ein Klick auf ein Ziel schlägt seine Seite im Abenteuerbuch auf.', ['abenteuerbuch']),
+
   // ------------------------------------------------------------ Zucht und Linie
   standard: e('zucht', 'Standard', 'Das Ideal einer Art. Je näher dein Drache ihm kommt, desto besser steht er in der Schau. Es zählt nur, was man sieht.', ['standardtreue', 'zuchtziel']),
   standardtreue: e('zucht', 'Standardtreue', 'Wie gut dein Drache zum Standard passt, in Prozent.', ['standard']),
@@ -188,6 +200,14 @@ export const KATALOG = {
   futterplan: e('gestuet', 'Futterplan', 'Legt fest, was ein Drache frisst und wie er trainiert. Jede Lebensphase hat einen Standardplan.', ['versorgung']),
   versorgung: e('gestuet', 'Versorgung', 'Wie gut das Futter den Bedarf deckt. Mangel im Wachstum kostet dauerhaft Größe.'),
   ausbau: e('gestuet', 'Ausbau', 'Größere Gebäude haben mehr Platz: mehr Boxen, Nester oder Stellplätze. Jede Stufe kostet Gold.'),
+  trophaeenzimmer: e('gestuet', 'Trophäenzimmer', 'Hinter der Tür im Kontor steht alles, was dein Gestüt gewonnen und gefunden hat. Mit jeder Stufe des Kontors wird es größer.', ['pokalschrank', 'vitrine', 'erinnerungswand']),
+  pokalschrank: e('gestuet', 'Pokalschrank', 'Hier stellst du deine Trophäen auf. Große Stücke brauchen zwei Plätze im obersten Fach. Räumst du nicht selbst ein, stehen dort die wertvollsten.', ['grosseTrophaee', 'ehrenplatz']),
+  grosseTrophaee: e('gestuet', 'Großes Stück', 'Meister- und Championtitel und alles aus der Königlichen Liga sind große Stücke. Sie stehen nur im obersten Fach des Pokalschranks.'),
+  vitrine: e('gestuet', 'Vitrine', 'Hier stehen besondere Fundstücke. Je seltener ein Stück ist, desto mehr Platz braucht es. Was nicht ausgestellt ist, liegt in der Truhe.', ['ehrenplatz']),
+  ehrenplatz: e('gestuet', 'Ehrenplatz', 'Ein einzelner Platz auf dem Schubladenschrank für die Trophäe oder das Fundstück, das dir am meisten bedeutet.'),
+  erinnerungswand: e('gestuet', 'Erinnerungswand', 'Rahmen für Bildnisse, Momente, erste Schleifen, Zuchterfolge, Briefe und Jahresbilder. Du entscheidest, was hängt. Der Rest liegt im Schubladenschrank.', ['gedenktafel', 'aufbewahrterBrief']),
+  gedenktafel: e('gestuet', 'Gedenktafel', 'Sie erinnert an einen verstorbenen Drachen. Meister und Champions bekommen sie von selbst, jedem anderen kannst du eine widmen.'),
+  aufbewahrterBrief: e('gestuet', 'Aufbewahrter Brief', 'Ein Brief an der Wand bleibt aufbewahrt und fällt nicht aus der Post. Gibst du ihn frei, liegt er wieder nur im Poststapel.'),
   trainingsplatz: e('gestuet', 'Trainingsplatz', 'Hier stehen die Anlagen für Schau, Rennen und Zielschießen. Du baust sie am Bautisch im Kontor. Der Platz erscheint mit der ersten Anlage.', ['anlage']),
   anlage: e('gestuet', 'Anlage', 'Stufe 1 lässt das Training nach Plan schneller vorangehen, und du kannst dort üben. Ab Stufe 2 lehrt ein Coach die Meistertechnik. Über die Grenze der Gene hebt sie keinen Drachen.', ['uebungslauf', 'lehrauftrag', 'trainingsplatz']),
   uebungslauf: e('gestuet', 'Übungslauf', 'Spiele das Minispiel mit deinem Drachen, so oft du willst. Ein Übungslauf zählt nicht: kein Platz, keine Erfahrung, kein Tag.', ['anlage']),
@@ -202,6 +222,7 @@ export const KATALOG = {
   statuszeile: e('bedienung', 'Statuszeile', 'Die Zeile unten sagt, was ein Klick tut.'),
   hotspots: e('bedienung', 'Hotspots', 'Alles, was du im Raum anklicken kannst. Taste H hebt alle hervor.'),
   handbuch: e('bedienung', 'Handbuch', 'Alle Erklärungen nach Themen. Du findest es im Regal im Kontor, im Menü und mit Taste B.'),
+  drachenbilder: e('bedienung', 'Drachenbilder', 'Drachen und Eier malt dein Browser mit der Grafikkarte. Ist sie gerade nicht erreichbar, fehlen nur die Bilder; das Spiel läuft weiter. „Erneut versuchen“ malt sie neu.'),
 } as const satisfies Record<string, Eintrag>;
 
 export type InfoSchluessel = keyof typeof KATALOG;

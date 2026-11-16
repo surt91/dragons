@@ -3,7 +3,7 @@
  * Lage der Objekte und ein stabiler Zufallswert je Schlüssel.
  */
 import { bild } from './bilder.ts';
-import type { Beschriftung, Objekt, Polygon, Punkt } from './typen.ts';
+import type { Beschriftung, DrachenObjekt, EiObjekt, Objekt, Polygon, Punkt } from './typen.ts';
 import { BUEHNE } from './typen.ts';
 
 // ------------------------------------------------------------------ Skalierung
@@ -149,6 +149,18 @@ export function objektRahmen(o: Objekt): Rechteck | null {
   const [fu, fv] = e.fuss ?? [0.5, 1];
   const u = o.spiegeln ? 1 - fu : fu;
   return { x0: o.x - u * b, y0: o.y - fv * h, x1: o.x - u * b + b, y1: o.y - fv * h + h };
+}
+
+/** Breite (Bühnenpixel) einer Figur, deren Bild noch fehlt. */
+const GESCHAETZTE_BREITE = { drache: 260, ei: 60 } as const satisfies Record<(DrachenObjekt | EiObjekt)['art'], number>;
+
+/**
+ * Geschätzter Rahmen eines Drachen oder Eis, solange sein Bild fehlt (noch nicht gezeichnet oder ohne Grafik):
+ * Fußpunkt auf dem Anker, Größe eines mittleren Tiers bzw. Eis.
+ */
+export function figurRahmenGeschaetzt(o: DrachenObjekt | EiObjekt): Rechteck {
+  const b = GESCHAETZTE_BREITE[o.art];
+  return { x0: o.x - b / 2, y0: o.y - b * 0.6, x1: o.x + b / 2, y1: o.y };
 }
 
 /** Rahmen einer gerenderten Bitmap mit Bodenpunkt `boden` (CSS-Pixel der Bitmap) auf dem Anker (x, y). */

@@ -2,16 +2,18 @@
  * Fenster-Aufträge: welches Fenster über der Bühne geöffnet wird und mit welchen Daten (rein, ohne Svelte).
  *
  * Räume beschreiben ihre Hotspots mit einer `Aktion`; eine Aktion öffnet entweder einen anderen Raum oder ein Fenster.
- * Ein neues Fenster: Auftrag hier in `FensterAuftrag`, dann verlangt der Compiler einen Eintrag in `KURZTEXT` (unten) und
- * in der Registrierung der Komponenten (fenster/fensterarten.ts).
+ * Ein neues Fenster: Auftrag hier in `FensterAuftrag`, dann verlangt der Compiler einen Eintrag in `KURZTEXT` und
+ * `WEGKLICKBAR` (unten) und in der Registrierung der Komponenten (fenster/fensterarten.ts).
  */
 import {
-  type AnlageId, type GebaeudeId, type GeraetId, type SpielArt, type TagErgebnis, type Taetigkeit, type Uebungsziel, istSpielArt,
+  type AnlageId, type BriefArt, type GebaeudeId, type GeraetId, type ProbenErgebnis, type SpielArt, type Spielstand, type TagErgebnis, type Taetigkeit,
+  type Uebungsziel, type WandstueckId, istSpielArt,
 } from '@drachen/kern';
 import { istAnlage, uebungszielAusText } from './trainingsplatz.ts';
+import { type Raster, istRaster, istWandstueck } from './trophaeenzimmer.ts';
 
 /** Alle Räume. Ein neuer Raum beginnt hier; die Registrierung `RAEUME` (raeume/index.ts) verlangt dann seine Definition. */
-export const RAUM_IDS = ['hof', 'stall', 'box', 'bruthaus', 'labor', 'kontor', 'stadt', 'haendlerhof', 'trainingsplatz'] as const;
+export const RAUM_IDS = ['hof', 'stall', 'box', 'bruthaus', 'labor', 'kontor', 'stadt', 'haendlerhof', 'trainingsplatz', 'trophaeenzimmer'] as const;
 
 export type RaumId = (typeof RAUM_IDS)[number];
 
@@ -20,6 +22,11 @@ export function istRaum(id: string): id is RaumId {
 }
 
 export type SteckbriefReiter = 'steckbrief' | 'lebensbuch' | 'gene' | 'abstammung';
+
+/** Reiter der Drachenhändlerin. */
+export const HAENDLER_REITER = ['kaufen', 'verkaufen', 'ausruestung'] as const;
+export type HaendlerReiter = (typeof HAENDLER_REITER)[number];
+const istHaendlerReiter = (x: string): x is HaendlerReiter => (HAENDLER_REITER as readonly string[]).includes(x);
 
 /** Linke Seite des Zuchtbuchs: Stammbaum der Linie oder die zwölf Plätze. */
 export type ZuchtbuchReiter = 'stammbaum' | 'eingetragen';
@@ -38,8 +45,18 @@ export type FensterAuftrag =
   | { art: 'halt' }
   | { art: 'weiterFragen'; einzel: boolean }
   | { art: 'ausflug'; drachenId: string }
+  /**
+   * Probe im laufenden Ausflug (ADR 0024): das Minispiel zur Wahl `wahl` (kurze Fassung eines Wettbewerbsspiels oder
+   * „Karte lesen“); das Ergebnis geht mit der Wahl an den Kern.
+   */
+  | { art: 'probe'; wahl: 0 | 1 }
+  /** Abenteuerbuch (ADR 0024): Seiten je Ausflugsziel, optional bei einem Ziel aufgeschlagen. */
+  | { art: 'abenteuerbuch'; ziel?: string }
+  /** Wandkarte im Kontor groß: die Ausflugsziele, die das Gestüt kennt; von dort ins Abenteuerbuch oder in die Stadt. */
+  | { art: 'karte' }
   | { art: 'technik'; drachenId: string }
-  | { art: 'tag'; ergebnis: TagErgebnis }
+  /** Ergebnis eines besonderen Tags; nach einem Ausflug mit Probe auch ihr Ausgang. */
+  | { art: 'tag'; ergebnis: TagErgebnis; probe?: ProbenErgebnis | null }
   | { art: 'bindungsmoment'; briefId: string }
   | { art: 'kinderstube'; drachenId?: string }
   | { art: 'standardtafel'; artId?: SpielArt; drachenId?: string }
@@ -61,7 +78,8 @@ export type FensterAuftrag =
   | { art: 'spielstaende' }
   | { art: 'person'; personalId: string }
   | { art: 'gesinde' }
-  | { art: 'haendler' }
+  /** Drachenhändlerin, optional bei einem Reiter aufgeschlagen (Kaufen, Verkaufen, Ausrüstung). */
+  | { art: 'haendler'; reiter?: HaendlerReiter }
   | { art: 'geraetehaendler' }
   | { art: 'anschlagbrett' }
   | { art: 'minispiel'; startId: string }
@@ -76,7 +94,19 @@ export type FensterAuftrag =
   | { art: 'post' }
   | { art: 'brief'; briefId: string }
   | { art: 'kalender' }
-  | { art: 'pokale' }
+  /**
+   * Trophäenzimmer (ADR 0023): Pokalschrank bzw. Vitrine einräumen (Raster mit Truhe daneben), optional mit einem schon
+   * gewählten Stück (`stueck`: `stueckSchluessel` aus dem Kern).
+   */
+  | { art: 'einraeumen'; moebel: Raster; stueck?: string }
+  /** Truhe im Trophäenzimmer: Trophäen und Fundstücke, die nicht ausgestellt sind; dazu der Ehrenplatz. */
+  | { art: 'truhe' }
+  /** Schubladenschrank: Erinnerungen, die nicht hängen, und die Rahmen der Wand; optional ein gewählter Rahmen. */
+  | { art: 'schubladenschrank'; platz?: number }
+  /** Eine Erinnerung an der Wand groß, mit ihrem Text (Rahmen `platz`). */
+  | { art: 'erinnerung'; platz: number }
+  /** Ein Wandstück mit festem Platz. */
+  | { art: 'wandstueck'; id: WandstueckId }
   | { art: 'finanzen' }
   | { art: 'notizbuch'; reiter?: 'notizbuch' | 'ahnen' }
   | { art: 'sonnenwiese' }
@@ -90,6 +120,32 @@ export type FensterArt = FensterAuftrag['art'];
 /** Der Auftrag einer Fensterart, etwa `AuftragVon<'ei'>` = `{ art: 'ei'; eiId: string }`. */
 export type AuftragVon<A extends FensterArt> = Extract<FensterAuftrag, { art: A }>;
 
+/**
+ * Ob sich ein Fenster wegklicken lässt (Esc, Klick neben das Fenster). Nicht wegklickbar ist ein laufendes Minispiel mit
+ * Folgen: Solange es offen ist, wirken auch die Tasten der App nicht, es endet nur über seine eigenen Knöpfe, und das
+ * Ergebnis ersetzt es (`Oberflaeche.trageAus`). Vollständig über alle Fensterarten.
+ */
+const WEGKLICKBAR: { readonly [A in FensterArt]: boolean } = {
+  minispiel: false,
+  // die Probe hat Folgen (ihr Ergebnis entscheidet die Wahl); „Zurück zur Wahl“ führt ohne Folgen hinaus
+  probe: false,
+  abenteuerbuch: true, karte: true,
+  ausbau: true, bauplaene: true, steckbrief: true, zuwendung: true, name: true, futterplan: true, plaene: true, jahreszeit: true,
+  halt: true, weiterFragen: true, ausflug: true, technik: true, tag: true, bindungsmoment: true, kinderstube: true,
+  standardtafel: true, jahreswertung: true, freieBox: true, ei: true, eierkiste: true, temperatur: true, paarung: true,
+  geraet: true, geraete: true, zuchtbuch: true, deckkatalog: true, farbschlag: true, verbandshaus: true, spielstaende: true,
+  person: true, gesinde: true, haendler: true, geraetehaendler: true, anschlagbrett: true, anlage: true, lehrauftrag: true,
+  // der Übungslauf hat keine Folgen und lässt sich jederzeit beenden
+  uebungslauf: true,
+  ergebnis: true, post: true, brief: true, kalender: true, einraeumen: true, truhe: true, schubladenschrank: true,
+  erinnerung: true, wandstueck: true, finanzen: true, notizbuch: true, sonnenwiese: true, menue: true, einstieg: true,
+  handbuch: true,
+};
+
+export function wegklickbar(f: FensterAuftrag): boolean {
+  return WEGKLICKBAR[f.art];
+}
+
 /** Was ein Klick auf einen Hotspot tut. */
 export type Aktion =
   | { art: 'raum'; raum: RaumId; parameter?: string }
@@ -98,8 +154,16 @@ export type Aktion =
 export const zumRaum = (raum: RaumId, parameter?: string): Aktion => (parameter ? { art: 'raum', raum, parameter } : { art: 'raum', raum });
 export const fenster = (f: FensterAuftrag): Aktion => ({ art: 'fenster', fenster: f });
 
-/** Liest einen Kurztext nach dem Doppelpunkt (`wert`, `zusatz`); `null`, wenn eine nötige Angabe fehlt. */
-type KurztextLeser<A extends FensterArt> = (wert: string, zusatz: string | undefined) => AuftragVon<A> | null;
+/**
+ * Liest einen Kurztext nach dem Doppelpunkt (`wert`, `zusatz`); `null`, wenn eine nötige Angabe fehlt. Kurzformen wie
+ * `minispiel:erster` löst der Leser mit dem Spielstand auf.
+ */
+type KurztextLeser<A extends FensterArt> = (wert: string, zusatz: string | undefined, stand: Spielstand) => AuftragVon<A> | null;
+
+/** Briefarten, deren neuester Brief sich als `brief:<art>` öffnen lässt. */
+const BRIEF_KURZFORMEN: readonly BriefArt[] = ['zeitraum', 'schlupfbrief', 'urkunde', 'ehrung', 'verband', 'einladung'];
+const istBriefKurzform = (x: string): x is BriefArt => (BRIEF_KURZFORMEN as readonly string[]).includes(x);
+const neuesterBrief = (st: Spielstand, art: BriefArt) => st.post.findLast((b) => b.art === art);
 
 /** Fenster ohne Angaben: der Kurztext ist nur die Art. */
 const nurArt = <A extends FensterArt>(art: A) => (): { art: A } => ({ art });
@@ -120,15 +184,28 @@ const KURZTEXT: { readonly [A in FensterArt]: KurztextLeser<A> } = {
   halt: nurArt('halt'),
   weiterFragen: (wert) => ({ art: 'weiterFragen', einzel: wert === 'einzel' }),
   ausflug: (wert) => (wert ? { art: 'ausflug', drachenId: wert } : null),
+  probe: (wert) => (wert === '0' || wert === '1' ? { art: 'probe', wahl: wert === '0' ? 0 : 1 } : null),
+  abenteuerbuch: (wert) => (wert ? { art: 'abenteuerbuch', ziel: wert } : { art: 'abenteuerbuch' }),
+  karte: nurArt('karte'),
   technik: (wert) => (wert ? { art: 'technik', drachenId: wert } : null),
   // der Tagesbericht trägt das Ergebnis eines Tages und lässt sich nicht aus der Adresse öffnen
   tag: () => null,
-  bindungsmoment: (wert) => (wert ? { art: 'bindungsmoment', briefId: wert } : null),
+  bindungsmoment: (wert, _, st) => {
+    if (wert !== 'erster') return wert ? { art: 'bindungsmoment', briefId: wert } : null;
+    // `bindungsmoment:erster` – der neueste Bindungsmoment
+    const brief = neuesterBrief(st, 'bindungsmoment');
+    return brief ? { art: 'bindungsmoment', briefId: brief.id } : null;
+  },
   kinderstube: (wert) => (wert ? { art: 'kinderstube', drachenId: wert } : { art: 'kinderstube' }),
   standardtafel: (wert, zusatz) => ({ art: 'standardtafel', ...(istSpielArt(wert) ? { artId: wert } : {}), ...(zusatz ? { drachenId: zusatz } : {}) }),
   jahreswertung: nurArt('jahreswertung'),
   freieBox: nurArt('freieBox'),
-  ei: (wert) => (wert ? { art: 'ei', eiId: wert } : null),
+  ei: (wert, _, st) => {
+    if (wert !== 'gelege') return wert ? { art: 'ei', eiId: wert } : null;
+    // `ei:gelege` – das neueste ungebrütete Ei (Vergleich des Geleges)
+    const ei = Object.values(st.eier).filter((e) => e.zustand === 'gelagert').sort((a, b) => b.gelegt - a.gelegt)[0];
+    return ei ? { art: 'ei', eiId: ei.id } : null;
+  },
   eierkiste: nurArt('eierkiste'),
   temperatur: nurArt('temperatur'),
   paarung: (wert, zusatz) => ({ art: 'paarung', ...(wert ? { mutter: wert } : {}), ...(zusatz ? { vater: zusatz } : {}) }),
@@ -145,21 +222,41 @@ const KURZTEXT: { readonly [A in FensterArt]: KurztextLeser<A> } = {
   spielstaende: nurArt('spielstaende'),
   person: (wert) => (wert ? { art: 'person', personalId: wert } : null),
   gesinde: nurArt('gesinde'),
-  haendler: nurArt('haendler'),
+  haendler: (wert) => (istHaendlerReiter(wert) ? { art: 'haendler', reiter: wert } : { art: 'haendler' }),
   geraetehaendler: nurArt('geraetehaendler'),
   anschlagbrett: nurArt('anschlagbrett'),
-  minispiel: (wert) => (wert ? { art: 'minispiel', startId: wert } : null),
+  minispiel: (wert, _, st) => {
+    if (wert !== 'erster') return wert ? { art: 'minispiel', startId: wert } : null;
+    // `minispiel:erster` – der erste offene, selbst geführte Start (Aufnahmen, Tests)
+    const start = st.wettbewerb.offeneStarts.find((x) => x.fuehrung === 'selbst') ?? st.wettbewerb.offeneStarts[0];
+    return start ? { art: 'minispiel', startId: start.id } : null;
+  },
   anlage: (wert) => (istAnlage(wert) ? { art: 'anlage', anlage: wert } : null),
   lehrauftrag: (wert) => (wert ? { art: 'lehrauftrag', coachId: wert } : null),
   uebungslauf: (wert, zusatz) => {
     const ziel = uebungszielAusText(zusatz ?? '');
     return wert && ziel ? { art: 'uebungslauf', drachenId: wert, ziel } : null;
   },
-  ergebnis: (wert) => (wert ? { art: 'ergebnis', festtagId: wert } : null),
+  ergebnis: (wert, _, st) => {
+    if (wert !== 'letzter') return wert ? { art: 'ergebnis', festtagId: wert } : null;
+    // `ergebnis:letzter` – der Festtag des letzten Ergebnisses
+    const e = st.wettbewerb.ergebnisse.at(-1);
+    return e ? { art: 'ergebnis', festtagId: e.festtag } : null;
+  },
   post: nurArt('post'),
-  brief: (wert) => (wert ? { art: 'brief', briefId: wert } : null),
+  brief: (wert, _, st) => {
+    if (!istBriefKurzform(wert)) return wert ? { art: 'brief', briefId: wert } : null;
+    // `brief:zeitraum` – der neueste Bericht über einen Zeitraum, ebenso die übrigen Kurzformen
+    const brief = neuesterBrief(st, wert);
+    return brief ? { art: 'brief', briefId: brief.id } : null;
+  },
   kalender: nurArt('kalender'),
-  pokale: nurArt('pokale'),
+  // ein gewähltes Stück lässt sich nicht aus der Adresse übergeben (sein Schlüssel enthält Doppelpunkte)
+  einraeumen: (wert) => (istRaster(wert) ? { art: 'einraeumen', moebel: wert } : null),
+  truhe: nurArt('truhe'),
+  schubladenschrank: (wert) => (/^\d+$/.test(wert) ? { art: 'schubladenschrank', platz: Number(wert) } : { art: 'schubladenschrank' }),
+  erinnerung: (wert) => (/^\d+$/.test(wert) ? { art: 'erinnerung', platz: Number(wert) } : null),
+  wandstueck: (wert) => (istWandstueck(wert) ? { art: 'wandstueck', id: wert } : null),
   finanzen: nurArt('finanzen'),
   notizbuch: (wert) => ({ art: 'notizbuch', ...(wert === 'ahnen' ? { reiter: 'ahnen' as const } : {}) }),
   sonnenwiese: nurArt('sonnenwiese'),
@@ -174,11 +271,11 @@ function istFensterArt(art: string): art is FensterArt {
 
 /**
  * Fenster aus einem Kurztext wie `ei:D5`, `steckbrief:D3`, `zuchtbuch:D7:eingetragen`, `ausbau:stall`, `jahreszeit` oder `post` (Adresszeile, für Aufnahmen und
- * Tests). Unbekanntes liefert `null`.
+ * Tests). Kurzformen (`minispiel:erster`, `brief:zeitraum`, `ei:gelege` …) löst der Spielstand auf. Unbekanntes liefert `null`.
  */
-export function fensterAusText(text: string): FensterAuftrag | null {
+export function fensterAusText(text: string, stand: Spielstand): FensterAuftrag | null {
   const [kurz = '', wert = '', zusatz] = text.split(':');
   // „stammbaum“ (alte Adressen) öffnet das Zuchtbuch
   const art = kurz === 'stammbaum' ? 'zuchtbuch' : kurz;
-  return istFensterArt(art) ? KURZTEXT[art](wert, zusatz) : null;
+  return istFensterArt(art) ? KURZTEXT[art](wert, zusatz, stand) : null;
 }

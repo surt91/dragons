@@ -8,6 +8,7 @@ import './stil/ladebildschirm.css';
 import { mount } from 'svelte';
 import App from './App.svelte';
 import { einstellungenVerbinden } from './lib/einstellungen.svelte.ts';
+import { starteMustervorrat } from './lib/mustervorrat.svelte.ts';
 import { navigation, pfadZuHashUmleiten } from './lib/navigation.svelte.ts';
 import { ueberwacheStart, zeigeNotfall } from './lib/notfall.ts';
 import { spiel } from './lib/spiel.svelte.ts';
@@ -15,6 +16,9 @@ import { ladeErsteStufe, nachDemStart, vorladeplan } from './lib/vorladen/laden.
 
 // Scheitert der Start, erscheint eine Meldung statt einer leeren Seite (lib/notfall.ts)
 const startUeberwachungBeenden = ueberwacheStart();
+
+// Nur Entwicklung und Prüfungen: Verlust des WebGL-Kontexts auslösen (nachgeladen, App-Regel 9)
+if (new URLSearchParams(location.search).has('grafikprobe')) void import('./lib/grafikprobe.ts');
 
 async function starte(): Promise<ReturnType<typeof mount> | undefined> {
   try {
@@ -33,7 +37,8 @@ async function starte(): Promise<ReturnType<typeof mount> | undefined> {
       startUeberwachungBeenden();
       if (!ziel.querySelector('.raumbuehne, main')) zeigeNotfall(new Error('Die Oberfläche wurde nicht aufgebaut.'));
     }, 3000);
-    void nachDemStart(plan.stufe2);
+    // nach Stufe 2 rechnet der Leerlauf Schuppenmuster für Zuchtbuch und Paarungsbuch vor
+    void nachDemStart(plan.stufe2).then(starteMustervorrat);
     return app;
   } catch (fehler) {
     zeigeNotfall(fehler);

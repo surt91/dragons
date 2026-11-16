@@ -64,7 +64,7 @@ export const FENSTER: Eintrag[] = [
   ['43b-brief-amtlich', '?demo=ausgebaut#/kontor?fenster=brief:verband'],
   ['43c-brief-alltag-einladung', '?demo=ausgebaut#/kontor?fenster=brief:einladung'],
   ['44-kalender', '?demo=ausgebaut#/kontor?fenster=kalender'],
-  ['45-pokalschrank', '?demo=ausgebaut&trophaeen=viele#/kontor?fenster=pokale'],
+  ['45-pokalschrank', '?demo=ausgebaut&trophaeen=viele#/trophaeenzimmer?fenster=einraeumen:pokalschrank'],
   ['46-truhe', '?demo=ausgebaut#/kontor?fenster=finanzen'],
   ['47-notizbuch', '?demo=zucht#/kontor?fenster=notizbuch'],
   ['48-ahnengalerie', '?demo=zucht#/kontor?fenster=notizbuch:ahnen'],
@@ -115,6 +115,38 @@ export const FENSTER: Eintrag[] = [
   ['57i-uebungslauf-6s', '?demo=trainingsplatz#/trainingsplatz?fenster=uebungslauf:D1:rennen-sprint&test=gut&halt=6', [1600, 900], { gross: false, minispiel: true }],
   ['57j-uebersicht-trainingsplatz', '?demo=trainingsplatz#/hof'],
   ['57k-trainingsplatz-hotspots', '?demo=trainingsplatz#/trainingsplatz?hotspots'],
+  // Trophäenzimmer (ADR 0023, Vorführstand `trophaeenzimmer`): Einräumen, Truhe, Schubladenschrank, Erinnerung groß, Tür im Kontor
+  ['58-trophaeenzimmer-einraeumen', '?demo=trophaeenzimmer#/trophaeenzimmer?fenster=einraeumen:pokalschrank'],
+  ['58b-trophaeenzimmer-vitrine-fokus', '?demo=trophaeenzimmer#/trophaeenzimmer?fenster=einraeumen:vitrine', [1600, 900], { fokus: '[data-ort="lager"]' }],
+  ['58c-trophaeenzimmer-truhe', '?demo=trophaeenzimmer#/trophaeenzimmer?fenster=truhe'],
+  ['58d-trophaeenzimmer-schubladenschrank', '?demo=trophaeenzimmer#/trophaeenzimmer?fenster=schubladenschrank'],
+  ['58e-trophaeenzimmer-erinnerung', '?demo=trophaeenzimmer#/trophaeenzimmer?fenster=erinnerung:2'],
+  ['58f-trophaeenzimmer-gedenktafel', '?demo=trophaeenzimmer#/trophaeenzimmer?fenster=erinnerung:3'],
+  ['58g-trophaeenzimmer-wandstueck', '?demo=trophaeenzimmer#/trophaeenzimmer?fenster=wandstueck:meisterurkunde'],
+  ['58h-trophaeenzimmer-hotspots', '?demo=trophaeenzimmer#/trophaeenzimmer?hotspots'],
+  ['58i-kontor-tuer', '?demo=trophaeenzimmer#/kontor?blick=1'],
+  ...[1, 2, 3].map((stufe): Eintrag => [`58j-trophaeenzimmer-stufe-${stufe}`, `?demo=trophaeenzimmer&stufen=kontor:${stufe}#/trophaeenzimmer`]),
+  ['58k-trophaeenzimmer-leer', '?demo=start#/trophaeenzimmer'],
+  // Abenteuer Teil 2 (ADR 0024, Vorführstände `abenteuer` und `proben`): Abenteuerbuch je Seitenart, Wandkarte, Kontor,
+  // Ausflug mit Probe, die kurzen Proben, Karte lesen, Ausrüstung bei der Händlerin
+  ['59-abenteuerbuch-abgeschlossen', '?demo=abenteuer#/kontor?fenster=abenteuerbuch:wald'],
+  ['59b-abenteuerbuch-im-verlauf', '?demo=abenteuer#/kontor?fenster=abenteuerbuch:ruinen'],
+  ['59c-abenteuerbuch-geruecht', '?demo=abenteuer#/kontor?fenster=abenteuerbuch:kueste'],
+  ['59d-abenteuerbuch-szenen', '?demo=abenteuer#/kontor?fenster=abenteuerbuch:bergsee'],
+  ['59e-abenteuerbuch-leer', '?demo=start#/kontor?fenster=abenteuerbuch'],
+  ['59f-wandkarte', '?demo=abenteuer#/kontor?fenster=karte'],
+  ['59g-wandkarte-1280', '?demo=abenteuer#/kontor?fenster=karte', [1280, 720]],
+  ['59h-kontor-abenteuer-hotspots', '?demo=abenteuer#/kontor?hotspots'],
+  ['59i-ausflug-karte-lesen', '?demo=abenteuer&ausflug=D1:ruinen#/box/D1?fenster=ausflug:D1'],
+  ['59j-ausflug-probe-ranken', '?demo=proben&ausflug=D1:ruinen#/box/D1?fenster=ausflug:D1'],
+  ['59k-ausflug-probe-schlucht', '?demo=proben&ausflug=D3:wolkenkamm#/box/D3?fenster=ausflug:D3'],
+  ['59l-probe-ranken', '?demo=proben&ausflug=D1:ruinen#/box/D1?fenster=probe:0'],
+  ['59m-probe-ranken-8s', '?demo=proben&ausflug=D1:ruinen#/box/D1?fenster=probe:0&test=gut&halt=8', [1600, 900], { gross: false, minispiel: true }],
+  ['59n-probe-schlucht-6s', '?demo=proben&ausflug=D3:wolkenkamm#/box/D3?fenster=probe:0&test=gut&halt=6', [1600, 900], { gross: false, minispiel: true }],
+  ['59o-karte-lesen-einfuehrung', '?demo=abenteuer&ausflug=D1:ruinen#/box/D1?fenster=probe:0'],
+  ...([[1280, 720], [1920, 1080]] as [number, number][]).map(([b, h]): Eintrag => [`59p-karte-lesen-${b}x${h}`, '?demo=abenteuer&ausflug=D1:ruinen#/box/D1?fenster=probe:0&test=gut', [b, h], { fokus: '[data-minispiel="kartelesen"] [role="grid"]' }]),
+  ['59q-karte-lesen-spuernase', '?demo=abenteuer#/minispiele?spiel=karte-wrack&hinweise=sicher&spuernase=2&test=gut', [1600, 900], { fokus: '[data-minispiel="kartelesen"] [role="grid"]' }],
+  ['59r-haendlerin-ausruestung', '?demo=abenteuer#/haendlerhof?fenster=haendler:ausruestung'],
   ['60-uebersicht', '?demo=ausgebaut#/hof'],
   ['61-uebersicht-hotspots', '?demo=ausgebaut#/hof?hotspots'],
   ['62-stall', '?demo=ausgebaut#/stall'],
@@ -126,7 +158,8 @@ export const FENSTER: Eintrag[] = [
     ['stadt', 'stadt'], ['haendlerhof', 'haendlerhof'], ['kontor', 'kontor'], ['hof', 'hof'], ['labor', 'labor'], ['bruthaus', 'bruthaus'],
     ['bruthaus-kinderstube', 'bruthaus', '', 'demo=kinderstube'], ['box', 'box/D3'], ['trainingsplatz', 'trainingsplatz', '', 'demo=trainingsplatz'],
     ['trainingsplatz-alle-1', 'trainingsplatz', '&stufen=praesentationsring:1,flugparcours:1,schiessstand:1', 'demo=trainingsplatz'],
-    ['trainingsplatz-alle-2', 'trainingsplatz', '&stufen=praesentationsring:2,flugparcours:2,schiessstand:2', 'demo=trainingsplatz']] as [string, string, string?, string?][])
+    ['trainingsplatz-alle-2', 'trainingsplatz', '&stufen=praesentationsring:2,flugparcours:2,schiessstand:2', 'demo=trainingsplatz'],
+    ['trophaeenzimmer', 'trophaeenzimmer', '', 'demo=trophaeenzimmer']] as [string, string, string?, string?][])
     .flatMap(([name, raum, zusatz = '', demo = 'demo=ausgebaut']) => FORMATE
       .map(([b, h]): Eintrag => [`7-${name}-${b}x${h}`, `?${demo}${zusatz}#/${raum}`, [b, h]])),
   // Füllung neben der Bühne: drei Vorschläge (Auflage 5c), je Kontor (ohne Panorama) und Stall (Panorama), drei Formate
@@ -149,7 +182,7 @@ export const FENSTER: Eintrag[] = [
  * Befund nicht mehr auf, meldet die Prüfung einen Hinweis: dann den Eintrag löschen.
  */
 export const ERWARTET: Erwartet[] = [
-  ...['56b-zielschiessen-3s', '56b-zielschiessen-8s', '56b-zielschiessen-14s'].map((aufnahme) => ({
+  ...['56b-zielschiessen-3s', '56b-zielschiessen-8s', '56b-zielschiessen-14s', '59m-probe-ranken-8s'].map((aufnahme) => ({
     aufnahme, art: 'zeiger', wo: 'canvas', datum: '2026-11-15',
     grund: 'Über der Leinwand des Zielschießens ist das Fadenkreuz der Zeiger (--zeiger-verborgen); vom Auftraggeber im Spieltest bestätigt',
   })),

@@ -1,0 +1,246 @@
+<!--
+  Abenteuerbuch (ADR 0024, design/systeme/abenteuer.md): das vierte Buch. Links das Inhaltsverzeichnis – je bekanntem
+  Ausflugsziel eine Seite, neue Einträge markiert – und die Ausrüstung des Gestüts; rechts die Seite des gewählten
+  Ziels: Schatzsuchen mit Zustand, Gerüchten, erlebten Schritten, Funden, dem nächsten Schritt („fehlt: Seil“) und dem
+  Schatz, dann die erlebten Szenen mit dem ersten Mal. Unbekanntes steht nirgends; ist am Ziel noch etwas offen, sagt
+  die Seite nur das (`mehrText`). Alles kommt aus dem Kern (`abenteuerbuch`, `ausruestung`).
+
+  Lesen: Wird eine Seite aufgeschlagen, liest der Kern sie (`liesAbenteuerbuchSeite`); die Marke „neu“ bleibt auf der
+  offenen Seite stehen, bis man umblättert. Zu finden auf dem Schreibtisch im Kontor, über die Wandkarte, im Menü und
+  mit Taste E (Ort und Taste zur Abnahme).
+-->
+<script lang="ts">
+  import { untrack } from 'svelte';
+  import {
+    AUSFLUGSZIELE, type AbenteuerbuchEintrag, type EintragZustand, type ErstesMal, SELTENHEIT, abenteuerbuch, ausruestung,
+    liesAbenteuerbuchSeite,
+  } from '@drachen/kern';
+  import Fenster from './Fenster.svelte';
+  import Buchseite from '../lib/komponenten/Buchseite.svelte';
+  import Info from '../lib/komponenten/Info.svelte';
+  import Piktogramm from '../lib/komponenten/Piktogramm.svelte';
+  import { spiel } from '../lib/spiel.svelte.ts';
+  import { oberflaeche } from '../lib/oberflaeche.svelte.ts';
+  import { datumText } from '../lib/texte.ts';
+  import type { InfoSchluessel } from '../lib/katalog.ts';
+
+  let { ziel: zielStart, schliessen }: { ziel?: string; schliessen: () => void } = $props();
+
+  const s = $derived(spiel.stand);
+  const buch = $derived(abenteuerbuch(s));
+  const besitz = $derived(ausruestung(s));
+  /** Die aufgeschlagene Seite: übergeben, sonst beim Öffnen die erste mit Neuem, sonst die erste; danach die gewählte. */
+  let zielWahl = $state<string | null>(untrack(() => {
+    const seiten = abenteuerbuch(spiel.stand).seiten;
+    return seiten.find((x) => x.ziel === zielStart)?.ziel ?? seiten.find((x) => x.neu)?.ziel ?? null;
+  }));
+  const zielId = $derived(buch.seiten.find((x) => x.ziel === zielWahl)?.ziel ?? buch.seiten[0]?.ziel ?? null);
+  const seite = $derived(buch.seiten.find((x) => x.ziel === zielId) ?? null);
+  /** Was auf der offenen Seite beim Aufschlagen neu war (bleibt markiert, bis man umblättert). */
+  let neuAufSeite = $state<{ ziel: string; schluessel: ReadonlySet<string> } | null>(null);
+
+  // Beim Aufschlagen einer Seite liest der Kern sie; die Marken merkt sich das Fenster für diese Seite
+  $effect(() => {
+    const z = zielId;
+    if (!z) return;
+    untrack(() => {
+      const offen = buch.seiten.find((x) => x.ziel === z);
+      if (!offen?.neu) return;
+      neuAufSeite = { ziel: z, schluessel: new Set(offen.eintraege.filter((e) => e.neu).map((e) => e.schluessel)) };
+      spiel.tue((st) => liesAbenteuerbuchSeite(st, z));
+    });
+  });
+  const istNeu = (e: AbenteuerbuchEintrag): boolean => e.neu || (neuAufSeite?.ziel === zielId && neuAufSeite.schluessel.has(e.schluessel));
+
+  /** Zustand eines Eintrags in Worten. */
+  const ZUSTAND = { geruecht: 'Gerücht', erlebt: 'auf der Spur', abgeschlossen: 'abgeschlossen' } as const satisfies Record<EintragZustand, string>;
+  /** Abgeschlossenes in Moosgrün, alles andere im Ton des Papiers. */
+  const TON = { geruecht: '', erlebt: '', abgeschlossen: 'moos' } as const satisfies Record<EintragZustand, string>;
+  /** Erklärung zum Zustand, wo es eine eigene gibt (ein Gerücht). */
+  const ZUSTAND_INFO = { geruecht: 'geruecht', erlebt: null, abgeschlossen: null } as const satisfies Record<EintragZustand, InfoSchluessel | null>;
+  const SZENE = { erlebt: 'erlebt', abgeschlossen: 'abgeschlossen' } as const satisfies Record<Extract<EintragZustand, 'erlebt' | 'abgeschlossen'>, string>;
+
+  function erstesMalText(m: ErstesMal): string {
+    return `${datumText(m.woche)}${m.drache ? `, mit ${m.drache}` : ''}`;
+  }
+</script>
+
+<Fenster art="buch" breite="breit" klasse="seitenweise" titel="Abenteuerbuch" untertitel={buch.neu > 0 ? `${buch.neu} ${buch.neu === 1 ? 'neuer Eintrag' : 'neue Einträge'}` : undefined} onschliessen={schliessen}>
+  {#if buch.seiten.length === 0}
+    <p data-abenteuerbuch-leer>Noch ist nichts eingetragen<Info von="abenteuerbuch" />.</p>
+  {:else}
+    <div class="seiten">
+      <Buchseite name="Inhalt und Ausrüstung">
+        <h3>Ziele<Info von="abenteuerbuch" /></h3>
+        <ol class="liste-schlicht ziele" data-abenteuer-ziele>
+          {#each buch.seiten as x (x.ziel)}
+            <li>
+              <button type="button" class="ziel" data-ziel={x.ziel} aria-current={x.ziel === zielId ? 'page' : undefined} onclick={() => (zielWahl = x.ziel)}>
+                {x.name}
+                {#if x.neu}<span class="abzeichen glut" data-neu>neu</span>{/if}
+                {#if !x.besucht}<span class="leise klein">nur gehört</span>{/if}
+              </button>
+            </li>
+          {/each}
+        </ol>
+        <h3>Ausrüstung<Info von="ausruestung" /></h3>
+        {#if besitz.length === 0}
+          <p class="klein leise" data-ausruestung-leer>Noch keine Ausrüstung.</p>
+        {:else}
+          <ul class="liste-schlicht besitz" data-ausruestung>
+            {#each besitz as g (g.id)}
+              <li data-gegenstand={g.id}><strong>{g.name}</strong><span class="klein leise">{g.beschreibung}</span></li>
+            {/each}
+          </ul>
+        {/if}
+      </Buchseite>
+
+      <Buchseite name={seite ? `Seite: ${seite.name}` : 'Seite'}>
+        {#if seite}
+          <article data-abenteuer-seite={seite.ziel}>
+            <h3 class="seitentitel">{seite.name}{#if AUSFLUGSZIELE[seite.ziel].reiten}<span class="leise klein"> · im Flug</span>{/if}</h3>
+            {#each seite.eintraege as e (e.schluessel)}
+              {#if e.art === 'schatzsuche'}
+                <section class="eintrag schatzsuche" data-eintrag={e.schluessel} data-zustand={e.zustand}>
+                  <h4>
+                    <Piktogramm name="schatz" />
+                    {e.name}<Info von="schatzsuche" />
+                    <span class="abzeichen {TON[e.zustand]}">{ZUSTAND[e.zustand]}</span>{#if ZUSTAND_INFO[e.zustand]}<Info von={ZUSTAND_INFO[e.zustand]!} />{/if}
+                    {#if istNeu(e)}<span class="abzeichen glut" data-neu>neu</span>{/if}
+                  </h4>
+                  {#if e.geruechte.length > 0}
+                    <ul class="liste-schlicht geruechte">
+                      {#each e.geruechte as text, i (i)}<li><q>{text}</q></li>{/each}
+                    </ul>
+                  {/if}
+                  {#if e.schritte.length > 0}
+                    <ul class="liste-schlicht schritte">
+                      {#each e.schritte as schritt (schritt.szeneId)}
+                        <li data-schritt={schritt.szeneId} data-zustand={schritt.zustand}>
+                          <span><strong>{schritt.titel}</strong> · {AUSFLUGSZIELE[schritt.ziel].name} · {SZENE[schritt.zustand]}</span>
+                          <span class="klein leise">{erstesMalText(schritt.erstesMal)}</span>
+                        </li>
+                      {/each}
+                    </ul>
+                  {/if}
+                  {#if e.funde.length > 0}<p class="klein" data-funde>Gefunden: {e.funde.join(', ')}</p>{/if}
+                  {#if e.naechster}
+                    <p class="naechster" data-naechster={e.naechster.ziel}>
+                      Als Nächstes: {AUSFLUGSZIELE[e.naechster.ziel].name}{e.naechster.titel ? `, ${e.naechster.titel}` : ''}
+                      {#if e.naechster.fehlt.length > 0}<span class="fehlt" data-fehlt> · fehlt: {e.naechster.fehlt.join(', ')}</span>{/if}
+                    </p>
+                  {/if}
+                  {#if e.schatz}
+                    <p class="schatz" data-schatz={e.schatz.id}>
+                      <span>Gehoben: <strong>{e.schatz.name}</strong>, {SELTENHEIT[e.schatz.seltenheit].name}</span>
+                      <span class="klein leise">{datumText(e.schatz.woche)}{e.schatz.drache ? `, gefunden von ${e.schatz.drache}` : ''}</span>
+                    </p>
+                  {/if}
+                </section>
+              {:else if e.art === 'szene'}
+                <section class="eintrag szene" data-eintrag={e.schluessel} data-zustand={e.zustand}>
+                  <h4>
+                    {e.titel}
+                    <span class="abzeichen {TON[e.zustand]}">{SZENE[e.zustand]}{e.anzahl > 1 ? `, ${e.anzahl}-mal` : ''}</span>
+                    {#if istNeu(e)}<span class="abzeichen glut" data-neu>neu</span>{/if}
+                  </h4>
+                  <p class="klein leise">Zuerst {erstesMalText(e.erstesMal)}</p>
+                </section>
+              {:else}
+                {e satisfies never}
+              {/if}
+            {/each}
+            {#if seite.mehrZuEntdecken}<p class="mehr" data-mehr>{buch.mehrText}</p>{/if}
+          </article>
+        {/if}
+      </Buchseite>
+    </div>
+  {/if}
+  {#snippet fuss()}
+    <button class="knopf leise" type="button" onclick={() => oberflaeche.oeffne({ art: 'karte' })}><Piktogramm name="karte" /> Wandkarte</button>
+    <button class="knopf" type="button" onclick={schliessen}>Zuklappen</button>
+  {/snippet}
+</Fenster>
+
+<style>
+  h3 {
+    margin-top: 0;
+  }
+  .ziele {
+    display: grid;
+    gap: 0.2rem;
+    margin-bottom: 1rem;
+  }
+  .ziel {
+    width: 100%;
+    display: flex;
+    gap: 0.5rem;
+    align-items: baseline;
+    padding: 0.35rem 0.6rem;
+    border: 0;
+    border-radius: 2px;
+    background: none;
+    font: 600 1.05em var(--schrift-titel);
+    color: var(--tinte);
+    text-align: left;
+    cursor: var(--zeiger-benutzen);
+  }
+  .ziel:hover {
+    background: var(--wasch);
+  }
+  .ziel[aria-current='page'] {
+    background: var(--wasch-tief);
+    box-shadow: inset 3px 0 0 var(--glut);
+    color: var(--glut-tief);
+  }
+  .ziel:focus-visible {
+    outline: 3px solid var(--fokus);
+    outline-offset: 2px;
+  }
+  .besitz {
+    display: grid;
+    gap: 0.4rem;
+  }
+  .besitz li {
+    display: grid;
+  }
+  .seitentitel {
+    font-size: var(--groesse-h3);
+  }
+  .eintrag {
+    margin-bottom: 0.9rem;
+  }
+  .eintrag h4 {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    align-items: center;
+    margin: 0 0 0.25rem;
+    font: italic 400 1.1em var(--schrift-titel);
+    color: var(--rote-tinte);
+  }
+  .eintrag p,
+  .eintrag ul {
+    margin: 0.15rem 0;
+  }
+  .geruechte q {
+    font-family: var(--schrift-titel);
+  }
+  .schritte li {
+    display: grid;
+  }
+  .naechster {
+    font-weight: 600;
+  }
+  .schatz {
+    display: grid;
+  }
+  .fehlt {
+    color: var(--rote-tinte);
+  }
+  .mehr {
+    font-family: var(--schrift-titel);
+    font-style: italic;
+    color: var(--tinte-leise);
+  }
+</style>

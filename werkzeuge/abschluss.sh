@@ -3,7 +3,7 @@
 # – am letzten Commit, auf dem Rechenserver mit Grafikkarte. Aufnahmen zum Ansehen (alle Räume, Demo, Fotos des
 # Durchspieltests) nur auf Wunsch.
 #
-#   werkzeuge/abschluss.sh [--mit-aufnahmen] [--nur durchspiel,oberflaeche,raeume,demo] [--nacheinander] [--firefox]
+#   werkzeuge/abschluss.sh [--mit-aufnahmen] [--nur durchspiel,oberflaeche,grafik,raeume,demo] [--nacheinander] [--firefox]
 #                          [--lokal | --nur-server] [--stand <commit>]
 #
 # - Standard sind allein die Prüfungen. Bilder nur zum Ansehen entstehen nur auf Anforderung des Auftraggebers
@@ -29,7 +29,8 @@
 set -euo pipefail
 
 wurzel="$(cd "$(dirname "$0")/.." && pwd)"
-schritte=(durchspiel oberflaeche)
+# grafik: Verlust des WebGL-Kontexts und Spiel ohne WebGL (pruefung/grafik.pw.ts, kurz)
+schritte=(durchspiel oberflaeche grafik)
 aufnahmen=()
 lokal=0
 nur_server=0
@@ -52,7 +53,7 @@ while [[ $# -gt 0 ]]; do
   esac
 done
 for s in "${schritte[@]}"; do
-  [[ "$s" =~ ^(durchspiel|oberflaeche|raeume|demo)$ ]] || { echo "Unbekannter Schritt: $s" >&2; exit 2; }
+  [[ "$s" =~ ^(durchspiel|oberflaeche|grafik|raeume|demo)$ ]] || { echo "Unbekannter Schritt: $s" >&2; exit 2; }
 done
 
 # Aufnahmen zum Ansehen nur auf Wunsch: --mit-aufnahmen nimmt Räume und Demo dazu (falls nicht schon genannt)
@@ -101,6 +102,17 @@ if [[ $lokal == 0 ]]; then
     ort="Rechenserver nicht erreichbar – Lauf lokal"
     echo "$ort"
     sed 's/^/  /' "$statusdatei"
+  elif [[ $nur_server == 0 ]]; then
+    # Teilen sich gerade mehrere die Grafikkarte (Bilderzeugung, andere Prüfläufe, Messungen), bleibt zu wenig
+    # Grafikspeicher: Der Lauf käme mit einem Worker auf die dreifache Dauer und verlöre trotzdem einzelne Kontexte
+    # (so geschehen am 2026-11-16 bei 541 MB frei). Unter der Schwelle – Reserve und zwei Worker nach `worker_zahl` in
+    # abschluss-lauf.sh – läuft er darum lokal.
+    frei="$(ssh -o BatchMode=yes "$host" 'nvidia-smi --query-gpu=memory.free --format=csv,noheader,nounits' 2> /dev/null | head -1 | tr -dc 0-9)"
+    if [[ -n "$frei" ]] && (( frei < ${ABSCHLUSS_GRAFIK_MB:-1900} )); then
+      lokal=1
+      ort="Grafikspeicher des Rechenservers knapp ($frei MB frei) – Lauf lokal"
+      echo "$ort"
+    fi
   fi
 fi
 

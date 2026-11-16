@@ -232,11 +232,36 @@ Einzeln eingesetzt, **sie verfallen am Ende der Jahreszeit** (kein Ansparen). Je
 | `laufenderAusflug(stand)` | die Szene erneut (z. B. nach dem Laden), sonst `null` | |
 | `waehleImAusflug(stand, wahl) → { stand, ergebnis }` | `AusflugErgebnis` = `TagErgebnis` + `{ wahl, entdeckung, fundstueck }`: Bindung, Stimmung, Eigenheit oder Vorliebe entdecken, etwas Erfahrung, Gold, Fundstück (Lebensbuch `fundstueck`), Lebensbuch `ausflug` | `pruefeAusflugswahl` |
 
-**Karte im Kontor:** `karte(stand)` → je Ausflugsziel `'unbekannt' | 'besucht' | 'abgeschlossen'`, abgeleitet aus `stand.ausfluege.erlebt`.
+**Karte im Kontor:** siehe „Abenteuer, Schatzsuchen und Abenteuerbuch“.
 
-Daten: `AUSFLUGSZIELE`, `AUSFLUG_SZENEN` (je zwei Wahlmöglichkeiten), `AUSFLUG`, `WESEN_ZUEGE`. Platzhalter `{name}`, `{er}`/`{Er}`, `{ihn}`, `{ihm}` nach dem Geschlecht. Szenen mit `passtZu` (Eigenheiten, Art, Wesenszug – `wesenZuege`, `staerksterWesenszug` –, Lieblingsbeschäftigung) kommen bei passenden Drachen öfter; zuletzt gesehene Szenen (`stand.zuwendung.szenen`) werden gemieden, solange es am Ziel andere gibt. Solange die Wahl aussteht, gehen „Weiter“ und weitere besondere Tage nicht.
+Daten: `AUSFLUGSZIELE`, `AUSFLUG_SZENEN` (je zwei Wahlmöglichkeiten; die alltäglichen `ALLTAGSSZENEN` und die Schritte der Schatzsuchen), `AUSFLUG`, `WESEN_ZUEGE`. Platzhalter `{name}`, `{er}`/`{Er}`, `{ihn}`, `{ihm}` nach dem Geschlecht. Szenen mit `passtZu` (Eigenheiten, Art, Wesenszug – `wesenZuege`, `staerksterWesenszug` –, Lieblingsbeschäftigung) kommen bei passenden Drachen öfter; zuletzt gesehene Szenen (`stand.zuwendung.szenen`) werden gemieden, solange es am Ziel andere gibt. Solange die Wahl aussteht, gehen „Weiter“ und weitere besondere Tage nicht.
 
-**Erlebte Szenen und Voraussetzungen** (Vorbereitung für das Abenteuerbuch, [abenteuer.md](../../../../design/systeme/abenteuer.md)): Mit der Wahl vermerkt das Gestüt die Szene dauerhaft in `stand.ausfluege.erlebt` (`ErlebteSzene` `{ anzahl, ersteWoche, ersterDrache, gewaehlt, abgeschlossen? }`). `stand.ausfluege.geruechte` und `.gegenstaende` (`GeruechtId`, `GegenstandId`) sind noch leer; es gibt noch keinen Katalog. Szenen und Wahlen können `voraussetzungen` (`AusflugVoraussetzung`: Szene erlebt, Szene abgeschlossen, Gerücht bekannt, Gegenstand vorhanden) tragen; eine Wahl mit `ergebnis.schliesstAb` schließt die Szene ab, danach kommt sie nicht wieder. Die Auswahl nimmt nur Szenen, die möglich sind (`szeneMoeglich`); eine Wahl ohne erfüllte Voraussetzungen ist `moeglich: false` und wird von `pruefeAusflugswahl` abgelehnt. Invariante: Jedes Ziel hat mindestens eine Szene ohne Voraussetzungen, die nichts abschließt. `stand.ausfluege` wächst nur mit den Katalogen, nicht mit der Spielzeit.
+**Erlebte Szenen und Voraussetzungen:** Mit der Wahl vermerkt das Gestüt die Szene dauerhaft in `stand.ausfluege.erlebt` (`ErlebteSzene` `{ anzahl, ersteWoche, ersterDrache, gewaehlt, abgeschlossen? }`). Szenen und Wahlen können `voraussetzungen` (`AusflugVoraussetzung`: Szene erlebt, Szene abgeschlossen, Gerücht bekannt, Gegenstand vorhanden; `voraussetzungen.ts`) tragen; eine Wahl, deren Ergebnis `schliesstAb` hat, schließt die Szene ab, danach kommt sie nicht wieder. Die Auswahl nimmt nur Szenen, die möglich sind (`szeneMoeglich`); eine Wahl ohne erfüllte Voraussetzungen ist `moeglich: false` (mit `fehlt`: fehlende Gegenstände) und wird von `pruefeAusflugswahl` abgelehnt. Ein Ergebnis kann ein Gerücht (`geruecht`) oder einen Gegenstand (`gegenstand`) bringen; beides landet ohne Doppelte in `stand.ausfluege.geruechte` bzw. `.gegenstaende`. Invariante: Jedes Ziel hat mindestens eine alltägliche Szene ohne Voraussetzungen, die nichts abschließt. `stand.ausfluege` wächst nur mit den Katalogen, nicht mit der Spielzeit.
+
+## Abenteuer, Schatzsuchen und Abenteuerbuch (ADR 0024)
+
+[Entwurf](../../../../design/systeme/abenteuer.md). Daten: `GEGENSTAENDE`, `GERUECHTE`, `ABENTEUER_TEXTE` (`daten/abenteuer.ts`), `SCHATZSUCHEN` (`daten/schatzsuchen.ts`), `PROBEN_KULISSEN`, `PROBE`, `KARTE_LESEN`, `GELAENDE`, `LANDMARKEN` (`daten/minispiele.ts`).
+
+- **Schatzsuche = Tabelleneintrag:** Gerücht, Schritte, Karte, Schatz. `schatzsucheSzenen` macht daraus Ausflugsszenen: Schritt 1 verlangt das Gerücht, jeder weitere den vorigen abgeschlossen, dazu `braucht`. Je Schritt schließt genau eine Wahl ab; die Grabung (Probe `karte`) bringt das besondere Fundstück. `SCHATZSUCHE_DER_SZENE` ordnet Schritte zu. Ist am Ziel ein Schritt möglich, kommt er vor allen anderen Szenen (`waehleSzene`).
+- **Invarianten (Tests):** jedes Gerücht gehört zu genau einer Schatzsuche und kommt aus einer Szene; Fund-Gegenstände gibt es nur in Szenen, Händlerware hat einen Preis; aus jedem erreichbaren Stand ist jede Schatzsuche abschließbar (auch nach misslungenen Proben); kein Kreis; ein misslungenes Ergebnis schließt nie ab; je Schatzsuche höchstens eine Probe in einer Disziplin; die Schätze decken alle Seltenheiten ab.
+
+| Funktion | Zweck | Prüfung |
+|---|---|---|
+| `ausflugsProbe(stand, wahl)` | **Probe** der Wahl im laufenden Ausflug, sonst `null`: Disziplin (`DisziplinProbe`: Rennen mit `strecke`, `fahrwerte`, `bezug`; Zielschießen mit `aufgabe`, `bezug`, `seed`; dazu `schwelle`, `schwierigkeit`, `einschaetzung` leicht/machbar/schwer, `versuch`) oder Karte (`KartenProbe`: `karte` = `KartenAufgabe`, `quellen` je Hinweis). Fest je Spiel, Szene und Versuch | |
+| `waehleImAusflug(stand, wahl, ausfuehrung?)` | mit Probe: `{ zeit }`, `{ punkte }`, `{ grabung: Lage }` oder `'allein'` (Standard); `ergebnis.probe` = `ProbenErgebnis` `{ art, name, allein, gelungen, disziplin, ergebnis, schwelle, gegraben }`; misslungen gilt `misslungen` der Wahl | `pruefeAusflugswahl` (Gültigkeit von Zeit, Punkten, Stelle: wirft beim Auswerten) |
+| `abenteuerbuch(stand)` | `{ seiten, neu, mehrText }`; Seite `{ ziel, name, besucht, eintraege, mehrZuEntdecken, neu }`; Einträge `SzenenEintrag` (erlebt/abgeschlossen, `erstesMal`, `anzahl`) und `SchatzsucheEintrag` (Zustand geruecht/erlebt/abgeschlossen, `geruechte` (Texte), `schritte`, `funde`, `naechster` `{ ziel, titel, fehlt }`, `schatz` mit Finder); Reihenfolge: offene Schatzsuchen, abgeschlossene, Szenen nach dem ersten Mal | |
+| `abenteuerbuchSeite(stand, ziel)` | eine Seite oder `null` | |
+| `liesAbenteuerbuchSeite(stand, ziel)` | Einträge der Seite nicht mehr neu (`stand.ausfluege.gelesen`: Schlüssel → Signatur) | `pruefeAbenteuerbuchSeite` |
+| `karte(stand)` | **Karte im Kontor:** je Ziel `KartenOrt` `{ zustand: 'unbekannt' \| 'besucht' \| 'abgeschlossen', gehoben, offen }` aus demselben Stand wie das Buch | |
+| `gegenstandsAngebot(stand)`, `ausruestung(stand)` | Händlerware mit Preis und Grund; was das Gestüt besitzt | |
+| `kaufeGegenstand(stand, id)` | Händlerware kaufen (gehört dem Gestüt, wird nie verbraucht) | `pruefeGegenstandkauf` |
+| `schatzkarte(seed, id)`, `sichereHinweise(def)` | Karte einer Schatzsuche (nur Kern und Tests), Zahl der Hinweise, die die Kette sicher mitbringt | |
+
+**Proben:** Schwelle = Ergebnis eines Bezugsdrachen mit allen Werten gleich der Schwierigkeit bei `P_SAUBER`; gelungen, wenn das eigene Ergebnis mindestens so gut ist. Allein: Lauf bei `ASSISTENZ_P`. Schwierigkeit sinkt je früherem Versuch (`probenSchwierigkeit`). Die kurzen Aufgaben: Rennen auf den ersten Sekunden einer Strecke, Zielschießen mit wenigen Zielen.
+
+**„Karte lesen“** (`kartelesen` im Index, `minispiele/kartelesen.ts`): `erzeugeSchatzkarte`, `kartenAufgabe` (bekannte Hinweise, Ausschlüsse; ohne Schatz), `kandidaten`, `moeglicheStellen`, `hinweisText`, `spuernase`, `trifft`, `grabeAllein`; Zustand `Grabung` mit `starteGrabung`, `bewegeZeiger`, `zeigeAuf`, `notiere`, `pruefeGrabung`, `grabe`. Ausschluss = Spürnase (Intelligenz) + Versuche · `KARTE_LESEN.ausschlussJeVersuch`; der Schatz bleibt immer übrig.
+
+**Spielstand:** kein Versionssprung; `GeruechtId`, `GegenstandId` sind Aufzählungen, `ausfluege.gelesen` ist optional (fehlt = nichts gelesen) und wächst nur mit den Katalogen.
 
 ## Bindungsmomente (ADR 0013)
 
@@ -245,6 +270,7 @@ Erreicht ein Drache zum ersten Mal **„Verbunden“** bzw. **„Seelenband“**
 | Funktion | Zweck |
 |---|---|
 | `bindungsmomentInfo(stand, briefId)` | **Fenster:** `{ briefId, drachenId, name, stufe, titel, text, moeglichkeit: 'reiten' \| 'begleiten', reitenMoeglich, aussehen }` |
+| `bindungsmomentSzene(drache, stufe)` | Titel und Szene eines Bindungsmoments, allein aus dem Drachen (Wesen aus Genom und Musterkeim) und der Stufe – derselbe Text wie im Brief, auch wenn der Brief längst aus dem Poststapel gefallen ist (Erinnerungswand) |
 | `hofbegleiter(stand)` | Drachen mit Seelenband (stärkste Bindung zuerst) – für die Gestütsübersicht |
 | `reitGrund(d, woche)`, `istFlugfaehig(d)` | warum (noch) nicht geritten werden kann, bzw. `null` |
 | `schreibeBindungsmomente(stand)` | intern; schreibt vorgemerkte Szenen |
@@ -497,21 +523,18 @@ Im Wochenablauf kürzt `archiviereWettbewerb` die `rangliste` jedes Ergebnisses,
 
 **`pokale(stand, drachenId?)`** → `Pokal[]` `{ veranstaltungId, veranstaltung, disziplin, liga, meisterschaft, drachenId, drache, platz, woche, art: 'gold' | 'silber' | 'bronze' }` für die Rosetten (Boxtür) und als Grundlage der Trophäen – aus den gespeicherten Ergebnissen (`StartErgebnis` mit `veranstaltung`, `liga`, `disziplin`, `festtag`, `meisterschaft`, `fuehrung`).
 
-### Trophäen: Stapel und Auswahl (`trophaeen.ts`)
+### Trophäen: Stapel und Einzelstücke (`trophaeen.ts`)
 
-Das Regal im Kontor zeigt höchstens `TROPHAEEN.regalPlaetze` Stücke. Gleiche Pokale und Rosetten bilden einen **Stapel**, besondere Erfolge sind **Einzelstücke**.
+Gleiche Pokale und Rosetten bilden einen **Stapel**, besondere Erfolge sind **Einzelstücke**. Ausgestellt werden sie im Pokalschrank des Trophäenzimmers (unten); das frühere Regal im Kontor ist abgelöst.
 
 | Funktion | Zweck | Prüfung |
 |---|---|---|
 | `trophaeen(stand)` | alle Stücke, wertvollste zuerst: `Trophaee` = `{ schluessel, art, name, liga, disziplin, platz, stufe, anzahl, einzelstueck, woche, drachen }` | |
-| `ausgestellteTrophaeen(stand)` | die Stücke im Regal: die Wahl des Spielers, sonst die ersten aus `trophaeen` | |
-| `trophaeenGewaehlt(stand)` | ob der Spieler selbst gewählt hat | |
-| `stelleTrophaeenAus(stand, schluessel[] \| null)` | Regal bestücken; `null` = wieder automatisch (Feld entfällt). `Spielfehler` `trophaeenAuswahl` | `pruefeTrophaeenAuswahl(stand, schluessel)`: nicht mehr als Regalplätze, keine Doppelten, nur vorhandene Schlüssel |
 
 - **Stapel** (`art` `'pokal'` bei Platz 1, sonst `'rosette'`): je Liga × Disziplin × Platz, Schlüssel `stapel:<liga>:<disziplin>:<platz>`, `anzahl` = wie oft gewonnen, `drachen` = Namen ohne Doppelte, neueste zuerst.
 - **Einzelstücke:** Sieg einer Meisterschaft (`'meisterpokal'`, `meister:<veranstaltungId>`; zählt nicht zusätzlich im Stapel), jeder Championtitel (`'championpokal'`, `champion:<drachenId>:<disziplin>`, ab dem `CHAMPION_SIEGE`-ten Sieg in der Disziplin, abgeleitet mit `championtitel`), jede Ehrung der Jahreswertung (`'ehrenteller'`, `ehrung:<jahr>:<liga>:<disziplin>`, `platz` = Rang), jeder anerkannte Farbschlag (`'urkunde'`, `farbschlag:<id>`).
 - **Wert:** Einzelstücke zuerst, dann Königlich vor Regional vor Dorf (Farbschlag ohne Liga zuletzt unter den Einzelstücken), Platz 1 vor 2 vor 3, dann das jüngere.
-- **Spielstand:** `stand.wettbewerb.ausgestellt?: string[]` – optional; fehlt es, gilt die automatische Wahl. Stücke einer Wahl, die es nicht mehr gibt, fallen beim Anzeigen still heraus.
+- **Spielstand:** `stand.wettbewerb.ausgestellt?: string[]` – die Wahl aus dem früheren Regal (höchstens `TROPHAEEN.regalPlaetze`), nur noch gelesen: Der automatische Pokalschrank zeigt diese Stücke. Kein Weg schreibt das Feld mehr.
 
 ## Trophäenzimmer (ADR 0023)
 
@@ -523,7 +546,7 @@ Raum hinter der Tür im Kontor ([Entwurf](../../../../design/systeme/trophaeenzi
 - **Erinnerungswand:** gleich große Rahmen (`zimmerMasse(stand).rahmen`), sechs Arten (`ERINNERUNGSARTEN`, `Erinnerung`): Bildnis (eines benannten Drachen, der im Gestüt gelebt hat; nach dem Abschied seine **Gedenktafel**), Moment (Bindungsmoment, Ausflug im Lebensbuch), erste Schleife (erster Sieg des Gestüts, eines Drachen, je Disziplin), Zuchterfolg (Farbschlag), Brief (`ERINNERUNGSWUERDIGER_BRIEF`), Jahresbild (je Jahr nach der Ehrung). Nichts hängt von selbst.
 - **Gedenktafeln:** Meister und Champions haben sie von selbst (`hatEhrentitel`, aus den Ergebnissen); ein aufgehängtes Bildnis wird beim Abschied zur Tafel (Wochenlauf: `gedenktafelBeimAbschied`, Ereignis `abschied`); sonst widmet der Spieler sie.
 - **Briefe** sind die einzige vergängliche Quelle: Ein aufgehängter Brief wird aufbewahrt (`TrophaeenzimmerStand.briefe`, höchstens `ERINNERUNGSWAND.briefeHoechstens`) und fällt nicht mehr aus dem Poststapel (`schreibeBrief`).
-- **Besondere Fundstücke** (`BESONDERE_FUNDSTUECKE`, je Stück einmal, mit Finder und Woche) vergibt eine Ausflugswahl mit `besonderesFundstueck` (`nimmFundstueckAuf`, Lebensbuch `fundstueck`, Zeile im Ergebnis); sie liegen danach in der Truhe.
+- **Besondere Fundstücke** (`BESONDERE_FUNDSTUECKE`, je Stück einmal, mit Finder und Woche) vergibt eine Ausflugswahl mit `besonderesFundstueck` (heute die Grabungen der Schatzsuchen) (`nimmFundstueckAuf`, Lebensbuch `fundstueck`, Zeile im Ergebnis); sie liegen danach in der Truhe.
 - **Malerin** (vorbereitet): `gemalt` je Bildnis bzw. Moment.
 
 | Funktion | Zweck | Prüfung |
@@ -534,7 +557,7 @@ Raum hinter der Tür im Kontor ([Entwurf](../../../../design/systeme/trophaeenzi
 | `stelleAuf(stand, stueck, platz)` | aufstellen oder umstellen; `platz` = `{ ort: 'pokalschrank' \| 'vitrine', lage }` oder `{ ort: 'ehrenplatz' }` | `pruefeAufstellen` (Stück vorhanden, nicht flach, richtiges Möbel, zu groß, belegt, nur oben, Ehrenplatz belegt) |
 | `legeInsLager(stand, stueck)` | in die Truhe | `pruefeInsLager` |
 | `raeumePokalschrankAutomatisch(stand)` | wieder automatisch | |
-| `erinnerungen(stand)` | alle Erinnerungen (`ErinnerungInfo`: Art, Titel, Woche, Drache, `gedenktafel`, `anlaesse`, `gemalt`, `platz`) | |
+| `erinnerungen(stand)` | alle Erinnerungen (`ErinnerungInfo`: Art, Titel, `text` (Szene des Bindungsmoments aus Drache und Stufe – auch ohne Brief –, Lebensbuch-Eintrag des Ausflugs, Brief, Anlässe der Schleife; sonst `null`), Woche, Drache, `gedenktafel`, `anlaesse`, `gemalt`, `platz`) | |
 | `haengeAuf(stand, erinnerung, platz)`, `nimmAb(stand, platz)` | aufhängen bzw. umhängen; abnehmen in den Schubladenschrank | `pruefeAufhaengen` (Rahmen vorhanden, frei, Erinnerung vorhanden, Schublade für Briefe), `pruefeAbnehmen` |
 | `widmeGedenktafel(stand, drachenId)` | Tafel für einen verstorbenen Drachen ohne Titel | `pruefeWidmung` |
 | `gibBriefFrei(stand, briefId)` | aufbewahrten Brief zurück in die gewöhnliche Post | `pruefeBriefFreigabe` |
@@ -599,7 +622,7 @@ Stellwerte: `MARKT`, `RUF`, `GERAETE`, `PERSONAL_KANDIDATEN`, `COACH`, `KOSTEN` 
 | **Ei-Fenster** | `eiInfo` (Schale, Schierlampe, `geraete`, `gene`, `potenzial`, `erbkrankheiten`, `zuchtziele` zum Vergleichen, `besonderheit`), Knöpfe `bruteAus` / `pruefeAusbrueten` und `gibEiAb` / `pruefeEiAbgabe` (Erlös `eiPreis`), Brutpflege `pflegeBrut` / `pruefeBrutpflege` (`moeglicheZuwendung`) |
 | **Kinderstube** (beim Bruthaus) | `unterbringung(stand).kinderstube`, `kinderstubeInfo` (Entscheidung, Erlöse), Knöpfe `behalteJungtier` / `pruefeBehalten`, `vermittleDrache` / `pruefeVermittlung`, `verkaufeDrache` |
 | Labor | `stand.geraete`, `GERAETE[g].stellplaetze`, `GERAETE[g].amEi`, `gebaeudeInfo(stand, 'labor')`, `stand.personal`; Abakus: `prognose`, `nachwuchsVorschau` |
-| Kontor | `stand.post`, `ausgestellteTrophaeen(stand)` (Regal) und `trophaeen(stand)` (Trophäenfenster), Bautisch: `gebaeudeInfo`/`pruefeAusbau` je Gebäude, Kalender (`festtagVorschau`, `kalenderVorschau`), Finanzen (`bericht.finanzen`), Jahreswertung (`jahreswertung(stand)`, `stand.wettbewerb.ehrungen`), Standardtafel (siehe unten) |
+| Kontor | `stand.post`, Blick in den Pokalschrank (`trophaeenzimmer(stand).pokalschrank`), Tür ins Trophäenzimmer, Bautisch: `gebaeudeInfo`/`pruefeAusbau` je Gebäude, Kalender (`festtagVorschau`, `kalenderVorschau`), Finanzen (`bericht.finanzen`), Jahreswertung (`jahreswertung(stand)`, `stand.wettbewerb.ehrungen`), Standardtafel (siehe unten) |
 | **Schlupfbrief** (Post) | `schlupfbriefInfo(stand, briefId)` (Bild beim Schlupf bzw. taubes Ei, Halter, Besonderheit), Knopf „ins Zuchtbuch“ `trageInZuchtbuchEin` / `pruefeEintragung` |
 | **Zuchtbuch** (Kontor) | `zuchtbuch(stand)` (Porträts mit `aussehen`, Stammbaum über `eltern`/`generation`, Inzucht, Halter, Eintrag, bekannte Gene), `HALTER` (Profile), `freieZuchtbuchPlaetze`, Knöpfe `trageInZuchtbuchEin` (mit `ersetzt`), `trageAusZuchtbuch` |
 | **Deckkatalog** (Verbandshaus) | `deckkatalog(stand)` (Aussehen, Zertifikate, Gebühr, genutzt), `verpaarungsvorschau(stand, w, rüde)`, `prognose` / `nachwuchsVorschau` (mit Abakus), Knopf `verpaareDrachen` / `pruefeVerpaarung`; Rückdecker aus `zuchtbuch(stand)` (`rueckdecker`), `rueckdeckungenImJahr` |
@@ -610,7 +633,8 @@ Stellwerte: `MARKT`, `RUF`, `GERAETE`, `PERSONAL_KANDIDATEN`, `COACH`, `KOSTEN` 
 | **Halt** (nach „Weiter“) | `haltInfo(stand)` (Art, Text, `ort`, IDs, `erledigt`), `WeiterErgebnis.bericht` (Zeitraum), Brief `bericht.briefId`; offene Entscheidungen `offeneEntscheidungen(stand)` |
 | **Jahreszeit-Plan** | `zuwendungsplan(stand)` (Plätze, Hinweise, je Drache, besondere Tage), Knöpfe `setzeSchwerpunkt` / `pruefeSchwerpunkt`, `setzeZuwendung` / `pruefeZuwendung`, `bestaetigeZuwendung`; Auswahl je Drache `moeglicheZuwendung` |
 | **Besondere Tage** | `besondereTage(stand)` (übrig, genutzt, verfällt nach `letzteWoche`), `moeglicheZuwendung(stand, id).besondereTage`, Ergebnisfenster `TagErgebnis` |
-| **Ausflug** | Reisekarte `ausflugsziele`, Szene `beginneAusflug` / `laufenderAusflug`, Wahl `waehleImAusflug` / `pruefeAusflugswahl`; Daten `AUSFLUGSZIELE`, `AUSFLUG_SZENEN` |
+| **Ausflug** | Reisekarte `ausflugsziele`, Szene `beginneAusflug` / `laufenderAusflug`, Probe `ausflugsProbe`, Wahl `waehleImAusflug` / `pruefeAusflugswahl`; Daten `AUSFLUGSZIELE`, `AUSFLUG_SZENEN` |
+| **Abenteuerbuch, Karte** | `abenteuerbuch`, `abenteuerbuchSeite`, `liesAbenteuerbuchSeite` / `pruefeAbenteuerbuchSeite`, `karte`; Händler `gegenstandsAngebot`, `kaufeGegenstand` / `pruefeGegenstandkauf`, `ausruestung` |
 | **Techniken** | `technikInfo(stand, id)`, Knöpfe `uebeTechnik` / `pruefeTechnik`, `vergesseTechnik` / `pruefeVergessen`; in `sichtbareInfo(...).techniken` und den Einflüssen der Startaussicht; laufender Lehrauftrag: `lehrauftraege(stand)` |
 | **Trainingsplatz** | `trainingsplatz(stand)` (Anlagen, Coaches, `sichtbar`), Übungslauf: `uebungslauf` / `pruefeUebungslauf`, `uebungsErgebnis`; Lehrauftrag: `beginneLehrauftrag` / `pruefeLehrauftrag`, `brecheLehrauftragAb` / `pruefeLehrauftragAbbruch` |
 | **Schauvorbereitung, Brutpflege** | `bereiteSchauVor` / `pruefeSchauvorbereitung`, `pflegeBrut` / `pruefeBrutpflege` |
@@ -618,7 +642,7 @@ Stellwerte: `MARKT`, `RUF`, `GERAETE`, `PERSONAL_KANDIDATEN`, `COACH`, `KOSTEN` 
 
 ## Werkzeuge: Langzeit-Probe und vorbereitete Spielstände
 
-Beide laufen mit `node` (Node führt TypeScript direkt aus) und nutzen denselben **simulierten Spieler** (`werkzeuge/spieler.ts`): Er handelt nur an Halten und drückt dann „Weiter“, und er weiß nur, was das Spiel zeigt (Standardvergleich, Einschätzung der Startaussicht – Zahlen erst mit Messstand –, Geräte am Ei, Zuchtnotizbuch, Deckkatalog, Inzucht der Vorschau, Farbschlag-Fortschritt). Er plant die Zuwendung je Jahreszeit, nutzt die besonderen Tage, nennt am Festtag Drachen nach Aussicht, führt einen selbst (Minispiel als p um sein Profil), verpaart mit Blick auf den Standard und die Inzucht, wählt am Ei, entscheidet in der Kinderstube, trägt ins Zuchtbuch ein, verfolgt einen Farbschlag, kauft Geräte und baut aus, stellt einen Coach ein und schickt Alte in den Ruhestand. Zwei Haltungen: **bindungsorientiert** (gibt Erwachsene ungern ab) und **zuchtorientiert** (gibt bereitwillig an Halter ab). Mit `--art lindwurm` (`Spielerprofil.zielart`) spielt er ein Gestüt dieser Art: Gründerpaar und Start-Ei werden für die Probe zu Wildtieren der Art, und er züchtet und kauft diese Art.
+Beide laufen mit `node` (Node führt TypeScript direkt aus) und nutzen denselben **simulierten Spieler** (`werkzeuge/spieler.ts`): Er handelt nur an Halten und drückt dann „Weiter“, und er weiß nur, was das Spiel zeigt (Standardvergleich, Einschätzung der Startaussicht – Zahlen erst mit Messstand –, Geräte am Ei, Zuchtnotizbuch, Deckkatalog, Inzucht der Vorschau, Farbschlag-Fortschritt). Er plant die Zuwendung je Jahreszeit, nutzt die besonderen Tage, nennt am Festtag Drachen nach Aussicht, führt einen selbst (Minispiel als p um sein Profil), verpaart mit Blick auf den Standard und die Inzucht, wählt am Ei, entscheidet in der Kinderstube, trägt ins Zuchtbuch ein, verfolgt einen Farbschlag, kauft Geräte und baut aus, stellt einen Coach ein, schickt Alte in den Ruhestand und verfolgt Schatzsuchen nach dem Abenteuerbuch (Ausrüstung kaufen, wartende Schritte zuerst, Proben wie das Minispiel, „Karte lesen“ allein). Zwei Haltungen: **bindungsorientiert** (gibt Erwachsene ungern ab) und **zuchtorientiert** (gibt bereitwillig an Halter ab). Mit `--art lindwurm` (`Spielerprofil.zielart`) spielt er ein Gestüt dieser Art: Gründerpaar und Start-Ei werden für die Probe zu Wildtieren der Art, und er züchtet und kauft diese Art.
 
 | Werkzeug | Aufruf | Ergebnis |
 |---|---|---|

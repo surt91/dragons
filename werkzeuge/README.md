@@ -9,6 +9,10 @@ Regeln: [`CLAUDE.md`](CLAUDE.md). Jeder Unterordner hat eine eigene README mit s
 - **Prüfungen und Rechnen fallen auf lokal zurück.** `abschluss.sh` tut das von selbst. Langzeit-Proben laufen lokal mit weniger Seeds; das steht dann im Ergebnis.
 - **Bilderzeugung hat keinen lokalen Ersatz:** den Auftraggeber bitten, den Server einzuschalten, und nie eine externe Bild-API nehmen.
 
+## Leistung messen (`leistung/`)
+
+`node werkzeuge/leistung/messen.mjs` fährt feste Szenen im Browser (CPU-Profil, Spur, Grafikspeicher, Netz), das Bundle und mit `--nur kern` die langsamsten Tests und die Langzeit-Probe unter `--cpu-prof`; Kennzahlen als JSON und Tabelle in `werkzeuge/leistung/ergebnis/`. Verfahren, Vorher/Nachher und Fallen: [`leistung/README.md`](leistung/README.md).
+
 ## Rechnen auf dem Server (`entfernt.sh`)
 
 Für rechenintensive Läufe, vor allem die Langzeit-Probe des Kerns mit vielen Seeds. Die normale Testsuite läuft lokal schneller, als das Kopieren dauert. Ist der Server aus, läuft derselbe Befehl lokal, mit weniger Seeds und weniger `--parallel`; im Ergebnis vermerken, dass es ein lokaler, kleinerer Lauf war.
@@ -64,6 +68,7 @@ Umgebung (`packages/app/pruefung/umgebung.ts`): `BROWSER` (`chromium` oder `fire
 - Geprüft wird der **letzte Commit** (`git archive`, mit `--stand <commit>` ein anderer), nicht der Arbeitsbaum. Er kommt nach `/tmp/drachen/abschluss-<n>` auf dem Server; `node_modules` bleiben dort liegen, `npm ci` läuft nur bei geändertem `package-lock.json`.
 - Dort baut `packages/app/werkzeuge/abschluss-lauf.sh` die App und fährt die Prüfungen mit `GRAFIK=gpu`: Chromium im neuen Headless-Modus (Kanal `chromium`, nicht die Headless-Shell) mit Vulkan über ANGLE. Die Einrichtung der Tests liest den WebGL-Renderer aus und schreibt ihn in den Bericht; meldet er Software, bricht der Lauf ab, statt langsam mit Software-Rendering zu prüfen. Die Browser von Playwright liegen dort unter `/tmp/drachen/ms-playwright` (fehlende lädt der Lauf; nach einem Neustart des Servers einmal einige Minuten).
 - Bilder und Prüfberichte kommen nach `packages/app/screenshots/{fenster,durchspiel,raeume,demo}/` (die letzten drei nur mit Aufnahmen) und in die Übersicht `screenshots/index.html`; der Bericht (grün/rot je Test, Befunde, Dauer, WebGL-Renderer) steht auf der Standardausgabe und in `screenshots/abschluss/bericht.txt`, die Protokolle daneben. Prüfbilder und Spuren der Fehlschläge liegen unter `screenshots/playwright/` (`npx playwright show-report`). Rückgabe 0 nur, wenn alles grün ist.
+- **Ist der Grafikspeicher des Servers knapp, läuft der Lauf ebenfalls lokal** (weniger frei als Reserve und zwei Worker, `ABSCHLUSS_GRAFIK_MB`; das passiert, wenn Bilderzeugung, Messungen und Prüfläufe zugleich laufen). `--nur-server` erzwingt den Server.
 - **Ist der Server nicht erreichbar, läuft derselbe Lauf von selbst lokal** (am selben Commit, Kopie unter `/tmp/dg-abschluss-<n>`, Grafik `auto`: Grafikkarte, sonst SwiftShader mit Meldung; Browser im Playwright-Cache des Nutzers). Am Anfang der Ausgabe und in der ersten Zeile des Berichts steht dann „Rechenserver nicht erreichbar – Lauf lokal“. Die Rückgabe hängt nur an den Prüfungen, nicht am Ort. `--nur-server` erzwingt den Server.
 
 Fallen:

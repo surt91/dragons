@@ -2,9 +2,12 @@
  * Kontor (Wohnhaus): Stube → Arbeitszimmer → Bibliothek. Bilder aus werkzeuge/raeume (Stufe 2 und 3 als Bearbeitung
  * der Stube, Möbel bleiben an ihrem Platz – Anker je Stufe um wenige Pixel verschoben).
  *
- * Anker: `post` (Poststapel auf dem Schreibtisch), `zuchtbuch` (Buch rechts auf dem Schreibtisch), `kalender` (Kalenderblatt über dem gemalten Wandkalender), `ausblick`
+ * Anker: `post` (Poststapel auf dem Schreibtisch), `zuchtbuch` (Buch rechts auf dem Schreibtisch), `abenteuerbuch` (Buch
+ * links auf dem Schreibtisch, unter der Wandkarte), `kalender` (Kalenderblatt über dem gemalten Wandkalender), `ausblick`
  * (Ausblick je Jahreszeit über der ganzen Fensterscheibe), `pokal-1` … `pokal-8` (die ausgestellten Trophäen in den
- * drei Fächern des offenen Pokalschranks: 3, 3 und 2 Plätze), `bautisch` (Zeichentisch im Bauwinkel rechts).
+ * drei Fächern des offenen Schranks: 3, 3 und 2 Plätze; ein Blick auf den Pokalschrank des Trophäenzimmers), `bautisch`
+ * (Zeichentisch im Bauwinkel rechts), `tuer` (Tür ins Trophäenzimmer an der rechten Seitenwand: Mitte der Unterkante
+ * des Platzhalters `kontor/tuer-trophaeenzimmer`, Höhe; in allen Stufen gleich).
  * Masken: Fenstersprossen und Vorhänge liegen über dem Ausblick.
  * Flächen: `schreibtisch`, `kalender`, `pokalschrank`, `truhe`, `regal`, `wandkarte`, `standardtafel` (die grüne Tafel
  * rechts vom Kalender), `ausgang`.
@@ -23,7 +26,7 @@ export const KONTOR_BREITE = 2500;
 
 const rechteck = (x0: number, y0: number, x1: number, y1: number): Polygon => [[x0, y0], [x1, y0], [x1, y1], [x0, y1]];
 
-/** Pokalschrank: Böden der drei offenen Fächer mit 3, 3 und 2 Plätzen (`TROPHAEEN.regalPlaetze` = 8). */
+/** Schrank: Böden der drei offenen Fächer mit 3, 3 und 2 Plätzen (wie das frühere Regal, `TROPHAEEN.regalPlaetze`). */
 function pokale(dx: number): Record<string, Anker> {
   const a: Record<string, Anker> = {};
   let n = 0;
@@ -64,6 +67,8 @@ function kontor(stufe: number, l: Lage): Variante {
       post: { x: l.tisch[0] - 115, y: l.tisch[1] + 18, b: 246 },
       // das Zuchtbuch liegt rechts flach auf dem Schreibtisch (in situ gezeichnet, kontor-zuchtbuch)
       zuchtbuch: { x: l.tisch[0] + 377, y: l.tisch[1] + 21, h: 72 },
+      // das Abenteuerbuch liegt links auf dem Schreibtisch, unter der Wandkarte (Platzhalter, bis es gemalt ist)
+      abenteuerbuch: { x: l.tisch[0] - 168, y: l.tisch[1] + 24, b: 86, h: 40 },
       kalender: { x: Math.round((kx0 + kx1) / 2), y: ky1, b: kx1 - kx0, h: ky1 - ky0 },
       // Abreißkalender (in situ gezeichnet) über dem gemalten Monatskalender, den er ganz abdeckt
       abreisskalender: { x: Math.round((kx0 + kx1) / 2) - 2, y: ky1 + 9, b: kx1 - kx0 - 13 },
@@ -74,6 +79,9 @@ function kontor(stufe: number, l: Lage): Variante {
       // Zeichentisch im Bauwinkel (in situ gezeichnet, kontor-bautisch; beide Zustände auf einer Leinwand, Höhe des
       // Bilds 546 px bei 1,5-facher Vergrößerung)
       bautisch: { x: 1841, y: 792, h: 364 },
+      // Tür ins Trophäenzimmer an der Seitenwand rechts (x 2190 … 2410, in der Flucht von Boden und Täfelung;
+      // werkzeuge/platzhalter.py `kontor_tuer`)
+      tuer: { x: 2300, y: 840, h: 645 },
     },
     flaechen: {
       regal: rechteck(...l.regal),

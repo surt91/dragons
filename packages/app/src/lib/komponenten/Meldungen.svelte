@@ -1,10 +1,13 @@
 <!--
   Meldungen: Rückmeldungen zu Aktionen (Erfolg, Hinweis, Fehler). Fehler werden als „alert“
   vorgelesen und bleiben, bis sie geschlossen werden. Die Zettel stehen in der Ecke, in der sie nichts Bedienbares
-  verdecken (meldungsplatz.ts); Klicks gehen trotzdem durch sie hindurch, nur das Kreuz fängt sie.
+  verdecken (meldungsplatz.ts); Klicks gehen trotzdem durch sie hindurch, nur das Kreuz fängt sie. Im selben Stapel
+  steht der Grafikhinweis, solange Drachenbilder nicht gemalt werden können.
 -->
 <script lang="ts">
+  import Grafikhinweis from './Grafikhinweis.svelte';
   import Piktogramm from './Piktogramm.svelte';
+  import { grafik } from '../grafik.ts';
   import { spiel } from '../spiel.svelte.ts';
   import { type Ecke, type Kasten, ERSTE_ECKE, waehleEcke } from './meldungsplatz.ts';
 
@@ -55,7 +58,7 @@
 
   // Solange Zettel stehen, regelmäßig nachsehen: Fenster gehen auf und zu, Räume wechseln, die Sicht ändert sich
   $effect(() => {
-    if (!spiel.meldungen.length) {
+    if (!spiel.meldungen.length && grafik.zustand !== 'fehlt') {
       ecke = ERSTE_ECKE;
       return;
     }
@@ -78,6 +81,7 @@
       </button>
     </div>
   {/each}
+  <Grafikhinweis />
 </div>
 
 <style>

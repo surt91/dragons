@@ -51,3 +51,8 @@ Messung nachher (gleiches Verfahren; Rohwerte lokal unter `packages/app/screensh
 Die Teile in Stufe 1 schrumpfen beim frischen Start von 7,6 auf 2,3 MB; über beide Stufen spart WebP 1,4 MB. Keine Datei kam doppelt. Mit WebP zeichnet der Renderer pixelgleich (26 Bilder: alle Arten in vier Posen und mit offenem Maul, dazu ein Ei; die Ruhe-Messung von `demo/kiefer.html?nur=ruhe` liefert dieselben Werte). Ein Wechsel zum Händlerhof gleich nach dem Start (4 Mbit/s, Stufe 2 noch nicht begonnen) zeigt die vier Drachen fremder Arten nach knapp 5 s, vorher nach gut 4 s; die Zeit geht in beiden Fällen vor allem ans Zeichnen.
 
 Konsequenzen: Der Start hängt nur noch an den Teilen, die der Stand zeigt; ein Stand mit allen Arten gewinnt vor allem durch WebP. Kommt ein Drache einer neuen Art, bevor Stufe 2 seine Teile hatte, erscheint er einige Sekunden später ([Beobachtungen](../beobachtungen/drachen-darstellung.md#laden-und-liefern-der-teile)). Die Teile liegen als PNG und als WebP im Repository.
+
+## Nachtrag 2026-11-16: ohne WebGL und bei Verlust des Kontexts
+
+Fehlt WebGL, endet das Vorladen wie sonst (`data-vorladen`: `bereit`, dann `fertig`), nicht mit `fehler`: Ohne Grafik ist das Spiel bedienbar, nur Drachen und Eier fehlen. Der Posten des Renderers meldet den Fehler in der Konsole, Teile laden dann nur in den Cache des Browsers. Was der Spieler sieht, sagt die App selbst (Grafikhinweis mit „Erneut versuchen“, `lib/grafik.ts`). Ist der Kontext beim Start gerade verloren, wartet der Posten höchstens die Frist der Darstellung (`KONTEXT_FRIST_MS`). Geprüft in `pruefung/grafik-ohne-webgl.pw.ts`.
+

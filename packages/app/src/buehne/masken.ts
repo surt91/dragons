@@ -12,7 +12,10 @@ export function bildMaske(url: string): Promise<Alphamaske | null> {
     m = new Promise((ok) => {
       const bild = new Image();
       bild.decoding = 'async';
-      bild.onload = () => {
+      // decode() dekodiert außerhalb des Hauptthreads; drawImage nimmt dann das fertige Bild (sonst dekodierte es selbst,
+      // synchron – bei einem Raumbild Hunderte Millisekunden mit Software-Rendering)
+      bild.src = url;
+      bild.decode().then(() => {
         try {
           const w = Math.max(1, Math.round(bild.naturalWidth / 3)), h = Math.max(1, Math.round(bild.naturalHeight / 3));
           const c = document.createElement('canvas');
@@ -28,9 +31,7 @@ export function bildMaske(url: string): Promise<Alphamaske | null> {
         } catch {
           ok(null);
         }
-      };
-      bild.onerror = () => ok(null);
-      bild.src = url;
+      }, () => ok(null));
     });
     masken.set(url, m);
   }

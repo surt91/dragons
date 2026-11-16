@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   type GeraetId, type Spielstand, baueAus, beendeWoche, kalender, kapazitaet, kaufeGeraet, kinderstubenPlaetze, neuesSpiel, stallDrachen,
-  stellePersonalEin, stelleTrophaeenAus, ausgestellteTrophaeen, TROPHAEEN, markiereAlleGelesen, ungelesenePost,
+  stellePersonalEin, TROPHAEEN, markiereAlleGelesen, trophaeenzimmer, ungelesenePost,
 } from '@drachen/kern';
 import { BILDER, bild, erstesBild, gibtBild, hintergrundBilder, kachelLagen, spriteGroesse } from '../src/raeume/bilder.ts';
 import { NAVIGATION, RAEUME, szeneFuer, zurueckAus } from '../src/raeume/index.ts';
@@ -17,7 +17,8 @@ import { type Rechteck, objektRahmen, polygonRahmen } from '../src/raeume/geomet
 import { ankerReihe } from '../src/raeume/hilfen.ts';
 import { boxtuerZustand, jungtierTuerHoehe } from '../src/raeume/stall.ts';
 import { tuerHoehe } from '@drachen/darstellung';
-import { postHoehe, trophaeenRequisit } from '../src/raeume/kontor.ts';
+import { postHoehe } from '../src/raeume/kontor.ts';
+import { trophaeenRequisit } from '../src/raeume/trophaeen.ts';
 import { KONTOR_BREITE, KONTOR_VARIANTEN } from '../src/raeume/daten/kontor.ts';
 import { weltBreite } from '../src/lib/komponenten/buehnenpassung.ts';
 import { feuerStufe } from '../src/raeume/bruthaus.ts';
@@ -31,6 +32,9 @@ const reich = (s: Spielstand, geld = 99999): Spielstand => ({ ...s, gestuet: { .
 const alleVarianten = (): Variante[] => Object.values(RAEUME).flatMap((r) => [...r.varianten]);
 const objekteArt = <A extends Objekt['art']>(sz: Szene, art: A) => sz.objekte.filter((o): o is Extract<Objekt, { art: A }> => o.art === art);
 const ids = (sz: Szene) => sz.objekte.map((o) => o.id);
+
+/** Spielstand für die Kurzformen der Fenster-Adressen. */
+const stand0 = neuesSpiel(1);
 
 describe('Raumdaten', () => {
   it('jede Variante nennt nur Bilder aus dem Manifest, auch für alle Jahreszeiten', () => {
@@ -505,7 +509,7 @@ describe('Szenen aus dem Spielstand', () => {
     const voll = bautisch(reich(start));
     expect(voll.bild).toBe('kontor/bautisch-plan');
     expect(voll.hotspot?.text).toMatch(/bezahlbar/);
-    expect(fensterAusText('bauplaene')).toEqual({ art: 'bauplaene' });
+    expect(fensterAusText('bauplaene', stand0)).toEqual({ art: 'bauplaene' });
     // beide Zustände liegen auf einer Leinwand: gleiche Größe und gleicher Fuß, der Tisch springt nicht
     expect([bild('kontor/bautisch-plan').breite, bild('kontor/bautisch-plan').hoehe]).toEqual([bild('kontor/bautisch').breite, bild('kontor/bautisch').hoehe]);
     expect(bild('kontor/bautisch-plan').fuss).toEqual(bild('kontor/bautisch').fuss);
@@ -533,7 +537,7 @@ describe('Szenen aus dem Spielstand', () => {
     expect(voll.gruss).toBe(arm.gruss);
   });
 
-  it('Kontor: das Regal zeigt nur die ausgestellten Trophäen, höchstens acht, Form nach Disziplin, Material nach Liga', () => {
+  it('Kontor: der Schrank zeigt den Pokalschrank des Trophäenzimmers, höchstens acht, Form nach Disziplin, Material nach Liga', () => {
     // je Liga ein anderer Drache: zwei Siege je Disziplin machen noch keinen Champion (der hätte einen Championpokal)
     const ergebnis = (liga: 'dorf' | 'regional' | 'koeniglich', disziplin: 'schau' | 'rennen', platz: number, woche: number) => ({
       startId: `S${woche}${liga}${disziplin}${platz}`, veranstaltungId: `V${woche}${liga}${disziplin}${platz}`, veranstaltung: 'Fest', liga, disziplin,
@@ -546,16 +550,25 @@ describe('Szenen aus dem Spielstand', () => {
     // Formen und Material sind gemalte Bilder je Disziplin und Liga (in situ im Pokalschrank gezeichnet)
     const sz = szeneFuer('kontor', s);
     const pokale = objekteArt(sz, 'bild').filter((o) => o.id.startsWith('pokal-'));
-    expect(pokale).toHaveLength(8);
+    const imSchrank = trophaeenzimmer(s).pokalschrank.stuecke;
+    expect(pokale).toHaveLength(Math.min(8, imSchrank.length));
+    expect(pokale.length).toBeGreaterThan(4);
     for (const p of pokale) expect(gibtBild(p.bild), p.bild).toBe(true);
+    // oberstes Fach zuerst: dort stehen die großen Stücke der Königlichen Liga, das wertvollste vorn
     expect(pokale[0]!.bild).toBe('kontor/trophaee-rennen-gold');
     // Stapel: Plakette mit der Anzahl vor dem Fuß
     expect(objekteArt(sz, 'bild').find((o) => o.id === 'plakette-0')?.beschriftung?.zeilen[0]?.text).toBe('2×');
-    expect(pokale.filter((p) => p.bild.endsWith('-messing'))).toHaveLength(2);
-    expect(trophaeenRequisit(ausgestellteTrophaeen(s)[0]!)).toMatchObject({ typ: 'trophaee', art: 'pokal', disziplin: 'rennen', material: 'gold', krone: true, anzahl: 2 });
+    expect(pokale.some((p) => p.bild.endsWith('-messing'))).toBe(true);
+    const erste = imSchrank[0]!;
+    if (erste.art !== 'trophaee') throw new Error('Trophäe erwartet');
+    expect(trophaeenRequisit(erste.trophaee)).toMatchObject({ typ: 'trophaee', art: 'pokal', disziplin: 'rennen', material: 'gold', krone: true, anzahl: 2 });
     for (const v of KONTOR_VARIANTEN) expect(ankerReihe(v, 'pokal'), v.id).toHaveLength(TROPHAEEN.regalPlaetze);
-    const gewaehlt = stelleTrophaeenAus(s, ['stapel:dorf:schau:3']);
-    const eins = objekteArt(szeneFuer('kontor', gewaehlt), 'bild').filter((o) => o.id.startsWith('pokal-'));
+    // jedes Stück und der Schrank führen ins Trophäenzimmer
+    expect(pokale.every((p) => p.hotspot?.aktion.art === 'raum' && p.hotspot.aktion.raum === 'trophaeenzimmer')).toBe(true);
+    expect(sz.flaechen.find((f) => f.id === 'pokalschrank')?.hotspot.aktion).toEqual({ art: 'raum', raum: 'trophaeenzimmer' });
+    // die Wahl aus dem früheren Regal gilt im automatischen Pokalschrank weiter
+    const alt: Spielstand = { ...s, wettbewerb: { ...s.wettbewerb, ausgestellt: ['stapel:dorf:schau:3'] } };
+    const eins = objekteArt(szeneFuer('kontor', alt), 'bild').filter((o) => o.id.startsWith('pokal-'));
     expect(eins.map((p) => p.bild)).toEqual(['kontor/trophaee-rosette-bronze']);
   });
 
@@ -641,18 +654,18 @@ describe('Szenen aus dem Spielstand', () => {
 
 describe('Fenster aus der Adresszeile', () => {
   it('liest Kurztexte', () => {
-    expect(fensterAusText('ei:D5')).toEqual({ art: 'ei', eiId: 'D5' });
-    expect(fensterAusText('steckbrief:D3:lebensbuch')).toEqual({ art: 'steckbrief', drachenId: 'D3', reiter: 'lebensbuch' });
-    expect(fensterAusText('post')).toEqual({ art: 'post' });
-    expect(fensterAusText('ausbau:stall')).toEqual({ art: 'ausbau', gebaeude: 'stall' });
-    expect(fensterAusText('ei')).toBeNull();
-    expect(fensterAusText('quatsch')).toBeNull();
+    expect(fensterAusText('ei:D5', stand0)).toEqual({ art: 'ei', eiId: 'D5' });
+    expect(fensterAusText('steckbrief:D3:lebensbuch', stand0)).toEqual({ art: 'steckbrief', drachenId: 'D3', reiter: 'lebensbuch' });
+    expect(fensterAusText('post', stand0)).toEqual({ art: 'post' });
+    expect(fensterAusText('ausbau:stall', stand0)).toEqual({ art: 'ausbau', gebaeude: 'stall' });
+    expect(fensterAusText('ei', stand0)).toBeNull();
+    expect(fensterAusText('quatsch', stand0)).toBeNull();
     // Tagesbericht hat keinen Kurztext; Namen aus dem Objekt-Prototyp sind keine Fensterart
-    expect(fensterAusText('tag')).toBeNull();
-    expect(fensterAusText('toString')).toBeNull();
-    expect(fensterAusText('weiterFragen:einzel')).toEqual({ art: 'weiterFragen', einzel: true });
-    expect(fensterAusText('notizbuch:ahnen')).toEqual({ art: 'notizbuch', reiter: 'ahnen' });
-    expect(fensterAusText('standardtafel:lindwurm:D114')).toEqual({ art: 'standardtafel', artId: 'lindwurm', drachenId: 'D114' });
+    expect(fensterAusText('tag', stand0)).toBeNull();
+    expect(fensterAusText('toString', stand0)).toBeNull();
+    expect(fensterAusText('weiterFragen:einzel', stand0)).toEqual({ art: 'weiterFragen', einzel: true });
+    expect(fensterAusText('notizbuch:ahnen', stand0)).toEqual({ art: 'notizbuch', reiter: 'ahnen' });
+    expect(fensterAusText('standardtafel:lindwurm:D114', stand0)).toEqual({ art: 'standardtafel', artId: 'lindwurm', drachenId: 'D114' });
   });
 });
 

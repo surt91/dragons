@@ -1,19 +1,16 @@
 <!--
   Minispiel als eigene Szene (Ringvorführung, Flug- oder Bodenrennen, Zielschießen) für den selbst geführten Start eines
-  Festtags. Die Minispiele werden erst hier nachgeladen (eigene Bundle-Teile, Code-Review F12). Das Ergebnis
+  Festtags. Die Minispiele werden erst hier nachgeladen (`minispiele/laden.ts`, eigene Bundle-Teile, Code-Review F12). Das Ergebnis
   (Rennzeit, Punkte bzw. in der Schau p) geht an den Kern (`werteStartAus`); danach führt das Personal die übrigen Starts,
   und das Ergebnisfenster zeigt alle Starts des Festtags. Aufgabe, Bezug und das Feld der anderen Starter kommen aus der
   Startvorbereitung (ADR 0021). Adresszeile: `test=gut|mittel|schwach`, `halt=<s>` (Aufnahmen).
 -->
 <script lang="ts">
   import { untrack } from 'svelte';
-  import {
-    ATTRIBUTE, type AttributId, type Rennklasse, type Startvorbereitung, rennart, startvorbereitung,
-  } from '@drachen/kern';
+  import { ATTRIBUTE, type AttributId, type Startvorbereitung, rennart, startvorbereitung } from '@drachen/kern';
   import Fenster from './Fenster.svelte';
-  import type Ringvorfuehrung from '../minispiele/Ringvorfuehrung.svelte';
-  import type Rennen from '../minispiele/Rennen.svelte';
-  import type Zielschiessen from '../minispiele/Zielschiessen.svelte';
+  import Minispiel from '../minispiele/Minispiel.svelte';
+  import type { Einsatz } from '../minispiele/laden.ts';
   import { type Leistungswerte, type MinispielErgebnis, istTestmodus } from '../minispiele/typen.ts';
   import { Ausstieg, ausstiegBereitstellen } from '../minispiele/ausstieg.svelte.ts';
   import { spiel } from '../lib/spiel.svelte.ts';
@@ -50,30 +47,17 @@
     return h;
   }
 
-  /** Das Minispiel der Disziplin, nachgeladen, mit dem, was es über die gemeinsamen Angaben hinaus braucht. */
-  type Geladen =
-    | { readonly disziplin: 'schau'; readonly Spiel: typeof Ringvorfuehrung }
-    | { readonly disziplin: 'rennen'; readonly Spiel: typeof Rennen; readonly rennklasse: Rennklasse; readonly aufgabe: Extract<Startvorbereitung['aufgabe'], { disziplin: 'rennen' }> }
-    | { readonly disziplin: 'zielschiessen'; readonly Spiel: typeof Zielschiessen; readonly aufgabe: Extract<Startvorbereitung['aufgabe'], { disziplin: 'zielschiessen' }> };
-
-  async function laden(v: Startvorbereitung): Promise<Geladen> {
+  /** Was das Minispiel aus der Aufgabe des Starts bekommt. */
+  function einsatz(v: Startvorbereitung): Einsatz {
     const a = v.aufgabe;
+    const onergebnis = fertig;
     switch (a.disziplin) {
-      case 'schau': return import('../minispiele/Ringvorfuehrung.svelte').then((m) => ({ disziplin: a.disziplin, Spiel: m.default }));
-      case 'rennen': {
-        const { rennklasse } = rennart(v.veranstaltung);
-        return import('../minispiele/Rennen.svelte').then((m) => ({ disziplin: a.disziplin, Spiel: m.default, rennklasse, aufgabe: a }));
-      }
-      case 'zielschiessen': return import('../minispiele/Zielschiessen.svelte').then((m) => ({ disziplin: a.disziplin, Spiel: m.default, aufgabe: a }));
+      case 'schau': return { spiel: a.disziplin, seed: seedFuer(startId), wertung: v.korridor ? { korridor: v.korridor, basiswert: v.basiswert, rauschen: v.rauschen } : undefined, onergebnis };
+      case 'rennen': return { spiel: a.disziplin, seed: seedFuer(startId), rennklasse: rennart(v.veranstaltung).rennklasse, strecke: a.strecke, fahrwerte: a.fahrwerte, onergebnis };
+      case 'zielschiessen': return { spiel: a.disziplin, seed: a.seed, aufgabe: a.aufgabe, onergebnis };
       default: return a satisfies never;
     }
   }
-  const unbekannt = (g: never): string => `Kein Minispiel für ${String(g)}.`;
-  // beim Öffnen festhalten wie die Vorbereitung (die Aufgabe braucht den offenen Start)
-  const geladen = untrack(() => (fest && fest.fuehrung === 'selbst' ? laden(fest).catch((e: unknown) => {
-    console.error(e);
-    throw e;
-  }) : null));
 
   function fertig(e: MinispielErgebnis): void {
     const v = fest;
@@ -86,23 +70,7 @@
 
 {#if fest && fest.fuehrung === 'selbst'}
   <Fenster breite="voll" klasse="mit-minispiel" titel={fest.veranstaltung.name} untertitel="Start von {fest.drache.name}" fuss={aus.laeuft ? undefined : fuss} onschliessen={schliessen}>
-    {#await geladen}
-      <p class="leise">Wird vorbereitet …</p>
-    {:then g}
-      {#if !g}
-        <p>Dieser Start ist nicht mehr offen.</p>
-      {:else if g.disziplin === 'schau'}
-        <g.Spiel aussehen={fest.drache.aussehen} werte={werte(fest)} seed={seedFuer(startId)} feld={fest.feld} drache={fest.drache.name} gestuet={spiel.stand.gestuet.name} wertung={fest.korridor ? { korridor: fest.korridor, basiswert: fest.basiswert, rauschen: fest.rauschen } : undefined} assistenz={fest.assistenzmodus} {testmodus} {haltBei} onergebnis={fertig} />
-      {:else if g.disziplin === 'rennen'}
-        <g.Spiel aussehen={fest.drache.aussehen} werte={werte(fest)} seed={seedFuer(startId)} feld={fest.feld} drache={fest.drache.name} gestuet={spiel.stand.gestuet.name} rennklasse={g.rennklasse} strecke={g.aufgabe.strecke} fahrwerte={g.aufgabe.fahrwerte} assistenz={fest.assistenzmodus} {testmodus} {haltBei} onergebnis={fertig} />
-      {:else if g.disziplin === 'zielschiessen'}
-        <g.Spiel aussehen={fest.drache.aussehen} werte={werte(fest)} seed={g.aufgabe.seed} feld={fest.feld} drache={fest.drache.name} gestuet={spiel.stand.gestuet.name} aufgabe={g.aufgabe.aufgabe} assistenz={fest.assistenzmodus} {testmodus} {haltBei} onergebnis={fertig} />
-      {:else}
-        <p>{unbekannt(g)}</p>
-      {/if}
-    {:catch fehler}
-      <p role="alert">Das Minispiel ließ sich nicht laden: {fehler instanceof Error ? fehler.message : String(fehler)}</p>
-    {/await}
+    <Minispiel einsatz={einsatz(fest)} aussehen={fest.drache.aussehen} werte={werte(fest)} feld={fest.feld} drache={fest.drache.name} gestuet={spiel.stand.gestuet.name} assistenz={fest.assistenzmodus} {testmodus} {haltBei} />
   </Fenster>
 {:else if fest}
   <Fenster titel="Start" breite="schmal" onschliessen={schliessen}><p>{fest.personal?.name ?? 'Das Personal'} führt diesen Start.</p></Fenster>

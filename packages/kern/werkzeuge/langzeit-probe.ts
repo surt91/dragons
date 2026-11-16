@@ -98,6 +98,8 @@ interface Jahr {
   bindungMittel: number; stufen: Record<string, number>; techniken: number; tage: Record<string, number>;
   ruhestand: number; abschiede: number; abschiedeHalter: number; coaches: number; geraete: number; stallStufe: number;
   farbschlaege: number;
+  /** Abenteuer: Gold aus Ausflügen (Funde, Futter), Ausgaben für Ausrüstung, Proben (gelungen), gehobene Schätze. */
+  ausflugGold: number; ausruestung: number; proben: number; probenGelungen: number; schaetze: number;
   /** Leiter: Schau-Basiswert des Dritten im NPC-Feld je Liga (Funkendrachen-Artklasse und offene Klasse, Median). */
   npcDritter: Record<Liga, number>;
 }
@@ -113,7 +115,7 @@ const jahrLeer = (jahr: number): Jahr => ({
   taubBeimHalter: 0, aufgezogen: 0, behalten: 0, vermittelt: 0, vermitteltErwachsen: 0, verkauft: 0, zugekauft: 0, eingetragen: 0,
   drachenZuHause: 0, imStall: 0, boxen: 0, imZuchtbuch: 0, hoechsteGeneration: 0, besteTreueStall: 0, besteSchauB: 0, potStallMedian: 0,
   potStallMax: 0, bindungMittel: 0, stufen: {}, techniken: 0, tage: {}, ruhestand: 0, abschiede: 0, abschiedeHalter: 0, coaches: 0,
-  geraete: 0, stallStufe: 0, farbschlaege: 0, npcDritter: { dorf: 0, regional: 0, koeniglich: 0 },
+  geraete: 0, stallStufe: 0, farbschlaege: 0, ausflugGold: 0, ausruestung: 0, proben: 0, probenGelungen: 0, schaetze: 0, npcDritter: { dorf: 0, regional: 0, koeniglich: 0 },
 });
 
 /** Ein geschlüpfter Drache der eigenen Linie (zu Hause oder beim Halter) für den Zuchtfortschritt. */
@@ -135,6 +137,8 @@ interface Lauf {
   bindung: { gruenderVerbunden: number[]; gruenderSeelenband: number[]; zuchtVerbunden: number[]; zuchtSeelenband: number[] };
   /** Höchster Kontostand am Jahresende ab Jahr 3 und ob es dann noch Sinnvolles zu kaufen gab. */
   horten: { jahre: number; ohneZiel: number };
+  /** Wochen (absolut), in denen ein Schatz gehoben wurde. */
+  schaetze: number[];
 }
 
 /** Schau-Potenzial (Messgröße der Probe): Schau-Basiswert bei voller Pflege und Ausbildung, ohne Erfahrung und Alter. */
@@ -180,10 +184,15 @@ function lauf(seed: number, profil: Spielerprofil): Lauf {
   const horten = { jahre: 0, ohneZiel: 0 };
   const vermittelteKinder = new Set<string>();
 
+  const schaetze: number[] = [];
   const quelle = (q: string, x: number) => (j.rufQuellen[q] = (j.rufQuellen[q] ?? 0) + x);
   const zaehleHandlungen = (hs: readonly Handlung[]) => {
     for (const h of hs) {
       if (h.art === 'tag' && h.tag) j.tage[h.tag] = (j.tage[h.tag] ?? 0) + 1;
+      if (h.art === 'tag' && h.tag === 'ausflug') j.ausflugGold += h.gold ?? 0;
+      if (h.art === 'ausruestung') j.ausruestung += -(h.gold ?? 0);
+      if (h.probe) { j.proben++; if (h.probe.gelungen) j.probenGelungen++; }
+      if (h.schatz) { j.schaetze++; schaetze.push(h.woche); }
       if (h.start) {
         const st = h.start;
         j.starts++;
@@ -392,7 +401,7 @@ function lauf(seed: number, profil: Spielerprofil): Lauf {
       if (sb) bindung.zuchtSeelenband.push(sb.woche - d.geschluepft);
     }
   }
-  return { seed, profil, jahre, nachkommen, gruenderPot: gruender.map((d) => schauPotenzial(d).pot), erstes, bindung, horten };
+  return { seed, profil, jahre, nachkommen, gruenderPot: gruender.map((d) => schauPotenzial(d).pot), erstes, bindung, horten, schaetze };
 }
 
 // ---------------------------------------------------------------- Auswertung
@@ -624,6 +633,13 @@ function auswerten(laeufe: readonly Lauf[], titel: string): Zusammenfassung {
       .map((d) => komma(median(laeufe.map((l) => l.jahre.reduce((a, x) => a + x.disziplinPreisgeld[d], 0))), 0)).join(' / '),
     'Ruf aus Starts je Lauf: Schau / Rennen / Zielschießen (Median)': DISZIPLINEN
       .map((d) => komma(median(laeufe.map((l) => l.jahre.reduce((a, x) => a + x.disziplinRuf[d], 0))), 0)).join(' / '),
+    'Abenteuer: Schätze gehoben je Lauf (Median, Spanne)': (() => {
+      const zahl = laeufe.map((l) => l.schaetze.length);
+      return `${komma(median(zahl))} [${Math.min(...zahl)}–${Math.max(...zahl)}]`;
+    })(),
+    'Abenteuer: erster / letzter Schatz (Jahr)': `${ereignisJahr(laeufe, (l) => l.schaetze[0] ?? null)} / ${ereignisJahr(laeufe, (l) => (l.schaetze.length === 4 ? l.schaetze[3]! : null))}`,
+    'Abenteuer: Proben gelungen (Anteil, Zahl)': `${prozent(summe(laeufe, alleJahre, (x) => x.probenGelungen), summe(laeufe, alleJahre, (x) => x.proben))} (${summe(laeufe, alleJahre, (x) => x.proben)})`,
+    'Abenteuer: Gold aus Ausflügen je Jahr / Ausrüstung je Lauf / Preisgeld je Jahr': `${komma(summe(laeufe, alleJahre, (x) => x.ausflugGold) / n / JAHRE, 0)} / ${komma(median(laeufe.map((l) => l.jahre.reduce((a, x) => a + x.ausruestung, 0))), 0)} / ${komma(summe(laeufe, alleJahre, (x) => x.preisgeld + x.ehrung) / n / JAHRE, 0)}`,
     'Siegquote Regional / Königlich (gesamt)': `${prozent(summe(laeufe, alleJahre, (x) => x.ligen.regional.siege), summe(laeufe, alleJahre, (x) => x.ligen.regional.starts))} / ${prozent(summe(laeufe, alleJahre, (x) => x.ligen.koeniglich.siege), summe(laeufe, alleJahre, (x) => x.ligen.koeniglich.starts))}`,
   };
   if (!KNAPP) {

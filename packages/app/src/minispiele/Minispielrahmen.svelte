@@ -7,8 +7,11 @@
   - Das Ergebnis wird genau einmal über `onergebnis` gemeldet.
   - Der Abschluss zeigt das Ergebnis in der Einheit der Disziplin und den Platz unter den anderen Startern, die schon
     angetreten sind (ADR 0021); die Kennzahlen stehen in der Aufschlüsselung.
+  - Eine Probe im Abenteuer (`schwelle`) zeigt statt des Gegnerfelds, was zu schlagen ist.
+  - Ein Spiel ohne Disziplin („Karte lesen“, `disziplin` null) hat kein Ergebnis in einer Einheit; seinen Abschluss
+    zeichnet es selbst (`abschluss`). `A` ist, was das Spiel an den Kern meldet (`MinispielErgebnis`).
 -->
-<script lang="ts">
+<script lang="ts" generics="A">
   import type { Snippet } from 'svelte';
   import { tick, untrack } from 'svelte';
   import { type Disziplin, type Platzierung, ergebnisText, ordnung, platzUnter, ranglistenZeilen } from '@drachen/kern';
@@ -18,14 +21,16 @@
   import Tafel from './Tafel.svelte';
   import type { InfoSchluessel } from '../lib/katalog.ts';
   import { formatSekunden } from '../lib/format.ts';
-  import { type MinispielErgebnis, assistenzErgebnis } from './typen.ts';
+  import type { MinispielErgebnis } from './typen.ts';
 
   interface Props {
     titel: string;
-    /** Disziplin: Einheit des Ergebnisses. */
-    disziplin: Disziplin;
+    /** Disziplin: Einheit des Ergebnisses; `null` bei einem Spiel ohne Disziplin (Abschluss über `abschluss`). */
+    disziplin: Disziplin | null;
     /** Die anderen Starter mit ihrem Ergebnis (leer auf der Entwicklerseite). */
     feld?: readonly Platzierung[];
+    /** Probe im Abenteuer: das Ergebnis, das zu schlagen ist (in der Einheit der Disziplin). */
+    schwelle?: number;
     /** Name des eigenen Drachen und Gestüts in der Rangliste. */
     drache?: string;
     gestuet?: string;
@@ -33,49 +38,57 @@
     info?: InfoSchluessel;
     /** Beschriftung des Startknopfs. */
     startText?: string;
-    assistenz?: boolean;
+    /** Assistenzmodus: kein Spiel, sofort dieses Ergebnis (`assistenzErgebnis`); sonst `null`. */
+    assistenz?: MinispielErgebnis<A> | null;
     /** Sofort starten (Testmodus). */
     automatisch?: boolean;
     /** Spiel ist startklar (z. B. Sprite geladen). */
     bereit?: boolean;
     wiederholbar?: boolean;
-    onergebnis: (ergebnis: MinispielErgebnis) => void;
+    /** Das Spiel lässt sich anhalten (Spielbühne); ohne Zeitdruck nicht nötig. */
+    pausierbar?: boolean;
+    onergebnis: (ergebnis: MinispielErgebnis<A>) => void;
     /** Einführung: Ziel und Steuerung. */
     anleitung: Snippet;
     /** Bild neben der Einführung. */
     vorschau?: Snippet;
     /** Das laufende Spiel; ruft `beenden` mit dem Ergebnis auf. */
-    spiel: Snippet<[(ergebnis: MinispielErgebnis) => void]>;
+    spiel: Snippet<[(ergebnis: MinispielErgebnis<A>) => void]>;
     /** Zusätzliche Angaben zum Ergebnis (Teilwerte). */
-    details?: Snippet<[MinispielErgebnis]>;
+    details?: Snippet<[MinispielErgebnis<A>]>;
+    /** Abschluss eines Spiels ohne Disziplin (statt des Ergebnisses in der Einheit der Disziplin). */
+    abschluss?: Snippet<[MinispielErgebnis<A>]>;
   }
 
   let {
     titel,
     disziplin,
     feld = [],
+    schwelle,
     drache = 'Dein Drache',
     gestuet = 'dein Gestüt',
     info,
     startText = 'Los geht’s',
-    assistenz = false,
+    assistenz = null,
     automatisch = false,
     bereit = true,
     wiederholbar = false,
+    pausierbar = true,
     onergebnis,
     anleitung,
     vorschau,
     spiel,
     details,
+    abschluss,
   }: Props = $props();
 
   type Phase = 'bereit' | 'laeuft' | 'fertig';
   let phase = $state<Phase>('bereit');
-  let ergebnis = $state<MinispielErgebnis | null>(null);
+  let ergebnis = $state<MinispielErgebnis<A> | null>(null);
   let durchgang = $state(0);
   let ergebnisTitel = $state<HTMLElement | null>(null);
 
-  async function beenden(e: MinispielErgebnis): Promise<void> {
+  async function beenden(e: MinispielErgebnis<A>): Promise<void> {
     if (phase === 'fertig') return;
     ergebnis = e;
     phase = 'fertig';
@@ -97,7 +110,10 @@
 
   // Assistenzmodus: sofort p = 0,5, kein Spiel
   $effect(() => {
-    if (assistenz && untrack(() => phase) === 'bereit') untrack(() => void beenden(assistenzErgebnis()));
+    if (assistenz && untrack(() => phase) === 'bereit') {
+      const e = assistenz;
+      untrack(() => void beenden(e));
+    }
   });
 
   // Testmodus: automatisch starten, sobald bereit
@@ -108,7 +124,7 @@
   /** Rangliste mit dem eigenen Ergebnis unter den anderen. */
   const rangliste = $derived.by(() => {
     const wert = ergebnis?.ergebnis;
-    if (wert === null || wert === undefined || feld.length === 0) return null;
+    if (wert === null || wert === undefined || feld.length === 0 || disziplin === null) return null;
     const alle = [...feld, { name: drache, gestuet, ergebnis: wert, eigen: true }].sort(ordnung(disziplin));
     return { platz: platzUnter(disziplin, wert, feld.map((x) => x.ergebnis)), zeilen: ranglistenZeilen({ rangliste: alle, teilnehmer: alle.length, disziplin, direkt: true }).zeilen };
   });
@@ -121,18 +137,22 @@
       <div class="text">
         <h2 class="zier">{titel}{#if info}<Info von={info} />{/if}</h2>
         {@render anleitung()}
-        {#if feld.length > 0}
+        {#if schwelle !== undefined && disziplin !== null}
+          <div class="zu-schlagen" data-zu-schlagen>
+            <Tafel titel="Zu schlagen" wert={ergebnisText(disziplin, schwelle)} ton="gruen" haken="schwelle" />
+          </div>
+        {:else if feld.length > 0 && disziplin !== null}
           <div class="zu-schlagen" data-zu-schlagen>
             <Tafel titel="Bestmarke" wert={ergebnisText(disziplin, feld[0]!.ergebnis)} zeile={feld[0]!.name} ton="gruen" haken="bestmarke" />
             {#if feld[2]}<Tafel titel="Fürs Podest" wert={ergebnisText(disziplin, feld[2].ergebnis)} zeile="schlage {feld[2].name}" haken="podest" />{/if}
           </div>
         {/if}
         <div class="reihe">
-          <button class="knopf gross" type="button" onclick={starten} disabled={!bereit} aria-describedby="hinweis-start">
+          <button class="knopf gross" type="button" onclick={starten} disabled={!bereit} aria-describedby={pausierbar ? 'hinweis-start' : undefined}>
             <Piktogramm name="start" />
             {bereit ? startText : 'Wird vorbereitet …'}
           </button>
-          <span id="hinweis-start" class="leise klein">Pause jederzeit mit <kbd>Esc</kbd>.</span>
+          {#if pausierbar}<span id="hinweis-start" class="leise klein">Pause jederzeit mit <kbd>Esc</kbd>.</span>{/if}
         </div>
       </div>
     </div>
@@ -142,7 +162,9 @@
     {/key}
   {:else if ergebnis}
     <div class="blatt pergament ergebnis" data-abschluss>
-      {#if ergebnis.assistenz || ergebnis.ergebnis === null}
+      {#if abschluss || disziplin === null}
+        <div class="eigener-abschluss" tabindex="-1" bind:this={ergebnisTitel}>{@render abschluss?.(ergebnis)}</div>
+      {:else if ergebnis.assistenz || ergebnis.ergebnis === null}
         <h2 class="zier" tabindex="-1" bind:this={ergebnisTitel}>Assistenzmodus<Info von="assistenzmodus" /></h2>
       {:else}
         <h2 class="zier" tabindex="-1" bind:this={ergebnisTitel}><span class="ziffern" data-endwert>{ergebnisText(disziplin, ergebnis.ergebnis)}</span></h2>

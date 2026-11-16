@@ -486,8 +486,9 @@ export const ARTKLASSEN: readonly SpielArt[] = SPIEL_ARTEN;
 export const MEISTERSCHAFT = { preisgeldFaktor: 1.5 } as const;
 
 /**
- * Trophäen im Kontor (Spieltest 2026-11-13): Das Regal hat `regalPlaetze` Plätze. Ohne Wahl des Spielers stehen dort
- * die wertvollsten Stücke (`trophaeen`, `ausgestellteTrophaeen`).
+ * Das frühere Regal im Kontor (Spieltest 2026-11-13, abgelöst vom Pokalschrank des Trophäenzimmers) hatte
+ * `regalPlaetze` Plätze: So viele Stücke hat eine gespeicherte Wahl (`wettbewerb.ausgestellt`) höchstens, und so viele
+ * fasst der Pokalschrank schon auf der ersten Stufe.
  */
 export const TROPHAEEN = { regalPlaetze: 8 } as const;
 

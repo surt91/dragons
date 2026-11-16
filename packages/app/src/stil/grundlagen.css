@@ -59,6 +59,24 @@
   --wasch: rgb(214 170 80 / 0.18); /* Schweben: ein Hauch Ocker-Lasur */
   --wasch-tief: rgb(190 140 60 / 0.3);
 
+  /* ---- Trophäenzimmer (Einräumen): Samt der Vitrine, Fachboden, mögliche Plätze und Vorschau beim Ablegen */
+  --vitrine-samt: #2e2440;
+  --fachboden: #8a6238;
+  --feld-linie: rgb(255 241 200 / 0.14);
+  --platz-moeglich: rgb(240 200 90 / 0.22);
+  --platz-moeglich-rand: rgb(240 200 90 / 0.75);
+  --platz-vorschau: rgb(240 200 90 / 0.5);
+
+  /* ---- Karte lesen (KarteLesen.svelte): Gelände der Felder, aquarelliert; die Muster unterscheiden sie auch ohne Farbe */
+  --gelaende-wiese: #d6d79a;
+  --gelaende-wald: #93a866;
+  --gelaende-fels: #c4b8a4;
+  --gelaende-sand: #eedcab;
+  --gelaende-heide: #d3b3bd;
+  --gelaende-moos: #a6c7b4;
+  --gelaende-muster: rgb(70 50 25 / 0.26);
+  --gelaende-gestrichen: rgb(90 70 50 / 0.45);
+
   /* ---- Minispiele (Spielbuehne.svelte): Leinwand vor dem ersten Bild, Schleier über der Pause */
   --leinwand-grund: #ecdfc4; /* Himmel bzw. Prospekt von Rennen und Zielschießen */
   --leinwand-ring: #e8cf9f; /* Zelt der Ringvorführung */

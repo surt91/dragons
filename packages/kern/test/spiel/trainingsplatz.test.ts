@@ -3,11 +3,11 @@
  */
 import { describe, expect, it } from 'vitest';
 import {
-  ANLAGEN, ANLAGE_DER_DISZIPLIN, DISZIPLINEN, GEBAEUDE, type GebaeudeId, LEHRAUFTRAG, MEISTERTECHNIK, type Spielstand, TECHNIK, TECHNIKEN,
-  TRAININGSANLAGE, type Veranstaltung, baueAus, basiswert, beendeWoche, beginneLehrauftrag, brecheLehrauftragAb, entlassePersonal,
+  ANLAGEN, ANLAGE_DER_DISZIPLIN, DISZIPLINEN, STRECKENPROFILE, GEBAEUDE, type GebaeudeId, LEHRAUFTRAG, MEISTERTECHNIK, type Spielstand, TECHNIK, TECHNIKEN,
+  TRAININGSANLAGE, type Veranstaltung, ZIELBAHNEN, baueAus, basiswert, beendeWoche, beginneLehrauftrag, brecheLehrauftragAb, entlassePersonal,
   gebaeudeInfo, korridorEinfluesse, lehrauftraege, neuesSpiel, pruefeLehrauftrag, pruefeTechnik, pruefeUebungslauf,
   rennklasseVon, phaenotypVon, startbedingungen, stellePersonalEin, technikInfo, technikTage, trainingsplatz, uebeTechnik, uebungsErgebnis,
-  uebungslauf, verkaufeDrache, weisePlanZu, START_PLAENE, SPIELSTAND_VERSION, deserialisiere, serialisiere,
+  uebungslauf, uebungsziele, verkaufeDrache, weisePlanZu, START_PLAENE, SPIELSTAND_VERSION, deserialisiere, serialisiere,
 } from '../../src/index.ts';
 import { aendereDrache, fuegeTierHinzu, leeresGestuet, reich, tiefFrieren, wochen } from './hilfen.ts';
 
@@ -119,6 +119,24 @@ describe('Übungslauf', () => {
     expect(uebungsErgebnis(sch, 1).ergebnis).toBe(sch.korridor!.max);
     // Nichts hat sich geändert: kein Tag, keine Erfahrung, keine Bindung, kein Zufall verbraucht.
     expect(JSON.stringify(s)).toBe(vorher);
+  });
+
+  it('Übungsziele: jede Disziplin, jede Strecke und jede Zielbahn genau einmal; jedes Ziel ist an seiner Anlage spielbar', () => {
+    const { s: s0, flieger } = gestuet(6);
+    const s = baue(baue(baue(s0, 'flugparcours', 1), 'schiessstand', 1), 'praesentationsring', 1);
+    const alle = DISZIPLINEN.flatMap(uebungsziele);
+    expect(new Set(alle.map((z) => JSON.stringify(z))).size).toBe(alle.length);
+    for (const d of DISZIPLINEN) {
+      const ziele = uebungsziele(d);
+      expect(ziele.length).toBeGreaterThan(0);
+      for (const z of ziele) {
+        expect(z.disziplin).toBe(d);
+        expect(pruefeUebungslauf(s, flieger, z)).toBeNull();
+        expect(uebungslauf(s, flieger, z).aufgabe.disziplin).toBe(d);
+      }
+    }
+    expect(uebungsziele('rennen').map((z) => z.disziplin === 'rennen' && z.strecke).sort()).toEqual(Object.keys(STRECKENPROFILE).sort());
+    expect(uebungsziele('zielschiessen').map((z) => z.disziplin === 'zielschiessen' && z.zielbahn).sort()).toEqual(Object.keys(ZIELBAHNEN).sort());
   });
 
   it('Sperrgründe: zu jung, Ruhestand, fremder Drache', () => {

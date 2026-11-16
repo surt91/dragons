@@ -78,8 +78,9 @@ export interface FundstueckDef {
 
 /**
  * Katalog der besonderen Fundstücke: Sie gehören dem Gestüt und stehen in der Vitrine (Fundstücke für den Hort gehören
- * dem Drachen und stehen in `AUSFLUG_SZENEN`). Bisher bringt keine Szene eines; der Katalog wächst mit den Schatzsuchen
- * und Expeditionen. Nur, was der Entwurf schon nennt (design/beobachtungen/drachenleben-und-abenteuer.md).
+ * dem Drachen und stehen in `AUSFLUG_SZENEN`). Die Schätze der vier Schatzsuchen (`SCHATZSUCHEN`, je eine Stufe der
+ * Seltenheit) sind vorläufig, Namen und Texte vom Auftraggeber abzunehmen. Das Horn nennt der Entwurf für ein Abenteuer;
+ * bisher vergibt es keine Szene.
  */
 export const BESONDERE_FUNDSTUECKE = {
   wilddrachenhorn: {
@@ -87,6 +88,30 @@ export const BESONDERE_FUNDSTUECKE = {
     seltenheit: 'kostbar',
     beschreibung: 'Lang, gewunden und schwer wie ein Ast. Wer es fand, erzählt die Geschichte gern.',
     herkunft: 'abenteuer',
+  },
+  holzdrache: {
+    name: 'Geschnitzter Holzdrache',
+    seltenheit: 'ungewoehnlich',
+    beschreibung: 'Eine Handspanne lang, aus Eichenholz, vom Rauch dunkel geworden. Die Köhlerin hat ihn geschnitzt.',
+    herkunft: 'schatzsuche',
+  },
+  kompass: {
+    name: 'Messingkompass des Kapitäns',
+    seltenheit: 'selten',
+    beschreibung: 'Grün angelaufen, im Deckel ein eingraviertes Schiff. Die Nadel zeigt noch immer nach Norden.',
+    herkunft: 'schatzsuche',
+  },
+  reiterhelm: {
+    name: 'Helm des letzten Drachenreiters',
+    seltenheit: 'kostbar',
+    beschreibung: 'Ein Helm mit Flügelkamm, verbeult und stolz. Auf der Stirn ein Drachenkopf wie auf den alten Münzen.',
+    herkunft: 'schatzsuche',
+  },
+  nebelkrone: {
+    name: 'Krone der Nebelkönigin',
+    seltenheit: 'sagenhaft',
+    beschreibung: 'Silber, leicht wie Glas, mit Steinen so blass wie Nebel am Morgen. Niemand weiß, wer die Königin war.',
+    herkunft: 'schatzsuche',
   },
 } as const satisfies Readonly<Record<string, FundstueckDef>>;
 export type FundstueckId = keyof typeof BESONDERE_FUNDSTUECKE;

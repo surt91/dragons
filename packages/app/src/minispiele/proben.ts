@@ -1,0 +1,37 @@
+/**
+ * Ansicht der kurzen Proben im Abenteuer (`PROBEN_KULISSEN` im Kern: Name und Aufgabe) – rein, ohne DOM. Die Proben
+ * laufen in den vorhandenen Minispielen; eine eigene Kulisse (Schlucht, Dornenranken) ist noch nicht gezeichnet, sie
+ * nutzen die Kulisse ihres Spiels. Das steht als Vermerk im Spiel (App-Regel 10) und in
+ * design/beobachtungen/raeume-und-bilder.md. Eine neue Kulisse meldet hier einen Typfehler.
+ */
+import type { ProbenDisziplin, ProbenErgebnis, ProbenKulisse } from '@drachen/kern';
+import type { InfoSchluessel } from '../lib/katalog.ts';
+
+export interface ProbenAnsicht {
+  /** Vermerk im Spiel, solange die eigene Kulisse fehlt (`null`, sobald sie gezeichnet ist). */
+  readonly platzhalter: string | null;
+}
+
+export const PROBEN_ANSICHT: Readonly<Record<ProbenKulisse, ProbenAnsicht>> = {
+  schlucht: { platzhalter: 'Vorläufig in der Kulisse des Flugrennens.' },
+  ranken: { platzhalter: 'Vorläufig in der Kulisse des Weitschießens.' },
+};
+
+/** Art einer Probe, wie die Wahl im Ausflug sie nennt: ein Wettbewerbsspiel oder „Karte lesen“. */
+export type ProbenArt = ProbenDisziplin | 'karte';
+
+/** Erklärung im Katalog und Beschriftung des Knopfs „selbst“ je Art der Probe. */
+export const PROBEN_ART: Readonly<Record<ProbenArt, { readonly info: InfoSchluessel; readonly selbst: string }>> = {
+  rennen: { info: 'probe', selbst: 'Selbst spielen' },
+  zielschiessen: { info: 'probe', selbst: 'Selbst spielen' },
+  karte: { info: 'karteLesen', selbst: 'Selbst lesen' },
+};
+
+/** Art der Probe zu ihrem Ergebnis. */
+export function probenArt(p: ProbenErgebnis): ProbenArt {
+  switch (p.art) {
+    case 'disziplin': return p.disziplin;
+    case 'karte': return 'karte';
+    default: return p satisfies never;
+  }
+}

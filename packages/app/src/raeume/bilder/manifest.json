@@ -2055,6 +2055,13 @@
     "breite": 150,
     "hoehe": 257
   },
+  "kontor/karte": {
+    "datei": "platzhalter/kontor/karte.svg",
+    "art": "hintergrund",
+    "breite": 1200,
+    "hoehe": 900,
+    "platzhalter": true
+  },
   "kontor/kontor-1": {
     "datei": "kontor/kontor-1.webp",
     "art": "hintergrund",
@@ -2604,6 +2611,25 @@
     "art": "schatten",
     "breite": 166,
     "hoehe": 228
+  },
+  "kontor/tuer-trophaeenzimmer": {
+    "datei": "platzhalter/kontor/tuer-trophaeenzimmer.svg",
+    "art": "sprite",
+    "breite": 220,
+    "hoehe": 645,
+    "fuss": [
+      0.5,
+      1.0
+    ],
+    "stand": [
+      0.1,
+      0.9
+    ],
+    "schwerpunkt": [
+      0.5,
+      0.5
+    ],
+    "platzhalter": true
   },
   "kontor/zuchtbuch": {
     "datei": "kontor/zuchtbuch.webp",
@@ -4325,5 +4351,26 @@
     "breite": 2800,
     "hoehe": 900,
     "quelle": "werkzeuge/raeume: papier/trainingsplatz-v2-s7"
+  },
+  "trophaeenzimmer/trophaeenzimmer-1": {
+    "datei": "platzhalter/trophaeenzimmer/trophaeenzimmer-1.svg",
+    "art": "hintergrund",
+    "breite": 2600,
+    "hoehe": 900,
+    "platzhalter": true
+  },
+  "trophaeenzimmer/trophaeenzimmer-2": {
+    "datei": "platzhalter/trophaeenzimmer/trophaeenzimmer-2.svg",
+    "art": "hintergrund",
+    "breite": 2600,
+    "hoehe": 900,
+    "platzhalter": true
+  },
+  "trophaeenzimmer/trophaeenzimmer-3": {
+    "datei": "platzhalter/trophaeenzimmer/trophaeenzimmer-3.svg",
+    "art": "hintergrund",
+    "breite": 2600,
+    "hoehe": 900,
+    "platzhalter": true
   }
 }

@@ -4,11 +4,11 @@
 import { describe, expect, it } from 'vitest';
 import {
   ANLAGEN, DISZIPLINEN, MEISTERTECHNIK, TECHNIK, TECHNIKEN, type Spielstand, baueAus, gebaeudeStufe, lehrauftraege, neuesSpiel,
-  stallDrachen, stellePersonalEin, trainingsplatz, uebungslauf,
+  stallDrachen, stellePersonalEin, trainingsplatz, uebungslauf, uebungsziele,
 } from '@drachen/kern';
 import { DEMOS } from '../src/lib/demo.ts';
 import { fensterAusText } from '../src/lib/fenster.ts';
-import { BAU_GRUPPE, gebaeudeBild, uebungsziele, uebungszielAusText, uebungszielText } from '../src/lib/trainingsplatz.ts';
+import { BAU_GRUPPE, gebaeudeBild, uebungszielAusText, uebungszielText } from '../src/lib/trainingsplatz.ts';
 import { BILDER, gibtBild, istPlatzhalter } from '../src/raeume/bilder.ts';
 import { ANLAGEN_LAGE, STELLPLAETZE, STELLPLATZ_DER_ANLAGE, TRAININGSPLATZ } from '../src/raeume/daten/trainingsplatz.ts';
 import { HOF } from '../src/raeume/daten/hof.ts';
@@ -19,6 +19,9 @@ const reich = (s: Spielstand): Spielstand => ({ ...s, gestuet: { ...s.gestuet, g
 const demo = DEMOS.trainingsplatz().stand;
 const start = neuesSpiel(7);
 const ids = (stand: Spielstand, raum: Parameters<typeof szeneFuer>[0]) => szeneFuer(raum, stand).objekte.map((o) => o.id);
+
+/** Spielstand für die Kurzformen der Fenster-Adressen. */
+const stand0 = neuesSpiel(1);
 
 describe('Vorführstand trainingsplatz', () => {
   it('hat Anlagen in verschiedenen Stufen, einen laufenden Lehrauftrag und einen Drachen mit Meistertechnik', () => {
@@ -130,11 +133,11 @@ describe('Übungsziele und Bautisch', () => {
   it('jedes Übungsziel übersteht den Weg durch die Adresse', () => {
     for (const z of DISZIPLINEN.flatMap(uebungsziele)) {
       expect(uebungszielAusText(uebungszielText(z))).toEqual(z);
-      expect(fensterAusText(`uebungslauf:D3:${uebungszielText(z)}`)).toEqual({ art: 'uebungslauf', drachenId: 'D3', ziel: z });
+      expect(fensterAusText(`uebungslauf:D3:${uebungszielText(z)}`, stand0)).toEqual({ art: 'uebungslauf', drachenId: 'D3', ziel: z });
     }
-    expect(fensterAusText('uebungslauf:D3:quatsch')).toBeNull();
-    expect(fensterAusText('anlage:flugparcours')).toEqual({ art: 'anlage', anlage: 'flugparcours' });
-    expect(fensterAusText('anlage:stall')).toBeNull();
+    expect(fensterAusText('uebungslauf:D3:quatsch', stand0)).toBeNull();
+    expect(fensterAusText('anlage:flugparcours', stand0)).toEqual({ art: 'anlage', anlage: 'flugparcours' });
+    expect(fensterAusText('anlage:stall', stand0)).toBeNull();
   });
 
   it('die Anlagen stehen am Bautisch in der Gruppe Trainingsplatz', () => {

@@ -4,26 +4,30 @@
   Wird erst bei Bedarf geladen.
 
   URL-Parameter (hinter dem Hash, z. B. #/minispiele?spiel=rennen&drache=ref:wyvern&seed=7):
-  - spiel=schau|rennen|bodenrennen|scheiben|weite|kruege, drache=<Drachen-Id> oder ref:<ArtId>, seed=<Zahl>
-    (Zielschießen: Ziele und Wind aus dem Seed, der Wind nach der Jahreszeit des Spielstands)
+  - spiel=schau|rennen|bodenrennen|scheiben|weite|kruege|karte-<Schatzsuche>, drache=<Drachen-Id> oder ref:<ArtId>,
+    seed=<Zahl> (Zielschießen: Ziele und Wind aus dem Seed, der Wind nach der Jahreszeit des Spielstands; Karte lesen:
+    die Karte der Schatzsuche aus dem Seed wie im Spiel)
+  - Karte lesen: hinweise=sicher (nur die Hinweise, die jeder an der Grabungsstelle hat; sonst alle), spuernase=<n>
+    (so viele falsche Stellen sind gestrichen). Das Protokoll sagt, ob die Grabung getroffen hätte.
   - assistenz=1 – Assistenzmodus (sofort p = 0,5)
   - test=gut|mittel|schwach – simulierte Eingaben, startet sofort
   - halt=<Sekunden> – im Testmodus bei dieser Spielzeit anhalten (Bildschirmfotos)
 -->
 <script lang="ts">
   import {
-    type ArtId, type Aussehen, type AttributId, ARTEN, type Disziplin, type Rennklasse, REFERENZ_AUSSEHEN, type Zielbahn, type Zielschiessaufgabe,
-    auspraegung, aussehenVon, ergebnisText, phaenotypVon, rennlauf, rennwert, stallDrachen, zielfuehrung, zielscheiben, zielwind,
+    type ArtId, type Aussehen, type AttributId, ARTEN, type Disziplin, type Rennklasse, REFERENZ_AUSSEHEN, SCHATZSUCHEN, type SchatzsucheId, type Zielbahn,
+    type Zielschiessaufgabe, auspraegung, aussehenVon, ergebnisText, kartelesen, phaenotypVon, quellenName, rennlauf, rennwert, schatzkarte,
+    sichereHinweise, stallDrachen, zielfuehrung, zielscheiben, zielwind,
   } from '@drachen/kern';
   import Seitenkopf from '../lib/komponenten/Seitenkopf.svelte';
   import Piktogramm from '../lib/komponenten/Piktogramm.svelte';
-  import Ringvorfuehrung from '../minispiele/Ringvorfuehrung.svelte';
-  import Rennen from '../minispiele/Rennen.svelte';
-  import Zielschiessen from '../minispiele/Zielschiessen.svelte';
+  import Minispiel from '../minispiele/Minispiel.svelte';
+  import type { Einsatz, SpielId } from '../minispiele/laden.ts';
+  import { feldName } from '../minispiele/kartelesen/ansicht.ts';
   import { spiel as spielstand } from '../lib/spiel.svelte.ts';
   import { attributName } from '../lib/texte.ts';
   import { formatP } from '../lib/format.ts';
-  import { type MinispielErgebnis, type Testmodus, istTestmodus } from '../minispiele/typen.ts';
+  import { type Grabungsstelle, type MinispielErgebnis, type Testmodus, istTestmodus } from '../minispiele/typen.ts';
 
   interface Props {
     abfrage: Record<string, string>;
@@ -32,26 +36,59 @@
   let { abfrage }: Props = $props();
 
   /**
-   * Welches Minispiel mit welcher Klasse bzw. Zielbahn: je Disziplin, was sie zusätzlich wählt. Die Tabelle ist über
-   * `Disziplin` vollständig, eine neue Disziplin meldet hier und in der Auswahl unten einen Typfehler.
+   * Welches Minispiel mit welcher Klasse, Zielbahn bzw. Karte: je Spiel, was es zusätzlich wählt. Die Tabelle ist über
+   * `SpielId` vollständig, ein neues Spiel meldet hier und in `einsatz` einen Typfehler.
    */
-  type JeDisziplin<T extends Record<Disziplin, object>> = T;
-  type SpielartZusatz = JeDisziplin<{ schau: object; rennen: { readonly rennklasse: Rennklasse }; zielschiessen: { readonly bahn: Zielbahn } }>;
-  type Spielart = { [D in Disziplin]: { readonly disziplin: D } & SpielartZusatz[D] }[Disziplin];
+  type JeSpiel<T extends Record<SpielId, object>> = T;
+  type SpielartZusatz = JeSpiel<{
+    schau: object; rennen: { readonly rennklasse: Rennklasse }; zielschiessen: { readonly bahn: Zielbahn }; kartelesen: { readonly schatzsuche: SchatzsucheId };
+  }>;
+  type Spielart = { [S in SpielId]: { readonly spiel: S } & SpielartZusatz[S] }[SpielId];
   const ZIEL_REGLER: readonly AttributId[] = ['praezision', 'gelassenheit', 'odemKraft', 'odemReichweite', 'wendigkeit', 'ausdauer'];
+  const KARTE = (schatzsuche: SchatzsucheId) => ({ name: `Karte lesen: ${SCHATZSUCHEN[schatzsuche].name}`, art: { spiel: 'kartelesen', schatzsuche }, regler: [] }) as const;
   const SPIELE = {
-    schau: { name: 'Ringvorführung (Schau)', art: { disziplin: 'schau' }, regler: ['gelassenheit', 'mut'] },
-    rennen: { name: 'Flugrennen', art: { disziplin: 'rennen', rennklasse: 'flug' }, regler: rennlauf.RENN_EIGENSCHAFTEN.flug },
-    bodenrennen: { name: 'Bodenrennen', art: { disziplin: 'rennen', rennklasse: 'boden' }, regler: rennlauf.RENN_EIGENSCHAFTEN.boden },
-    scheiben: { name: 'Zielschießen: Scheiben', art: { disziplin: 'zielschiessen', bahn: 'scheiben' }, regler: ZIEL_REGLER },
-    weite: { name: 'Zielschießen: Weitziele', art: { disziplin: 'zielschiessen', bahn: 'weite' }, regler: ZIEL_REGLER },
-    kruege: { name: 'Zielschießen: Tonkrüge', art: { disziplin: 'zielschiessen', bahn: 'kruege' }, regler: ZIEL_REGLER },
+    schau: { name: 'Ringvorführung (Schau)', art: { spiel: 'schau' }, regler: ['gelassenheit', 'mut'] },
+    rennen: { name: 'Flugrennen', art: { spiel: 'rennen', rennklasse: 'flug' }, regler: rennlauf.RENN_EIGENSCHAFTEN.flug },
+    bodenrennen: { name: 'Bodenrennen', art: { spiel: 'rennen', rennklasse: 'boden' }, regler: rennlauf.RENN_EIGENSCHAFTEN.boden },
+    scheiben: { name: 'Zielschießen: Scheiben', art: { spiel: 'zielschiessen', bahn: 'scheiben' }, regler: ZIEL_REGLER },
+    weite: { name: 'Zielschießen: Weitziele', art: { spiel: 'zielschiessen', bahn: 'weite' }, regler: ZIEL_REGLER },
+    kruege: { name: 'Zielschießen: Tonkrüge', art: { spiel: 'zielschiessen', bahn: 'kruege' }, regler: ZIEL_REGLER },
+    'karte-koehlerin': KARTE('koehlerin'),
+    'karte-wrack': KARTE('wrack'),
+    'karte-drachenreiter': KARTE('drachenreiter'),
+    'karte-nebelkrone': KARTE('nebelkrone'),
   } as const satisfies Record<string, { name: string; art: Spielart; regler: readonly AttributId[] }>;
   type Spiel = keyof typeof SPIELE;
   const SPIEL_IDS = Object.keys(SPIELE) as Spiel[];
   const istSpiel = (x: string | undefined): x is Spiel => x !== undefined && x in SPIELE;
 
-  const unbekannt = (art: never): string => `Kein Minispiel für ${JSON.stringify(art)}.`;
+  /** Was das Minispiel ohne Start bekommt: Strecke, Ziele und Fahrwerte aus Seed und Reglern, die Karte aus dem Seed. */
+  function einsatz(art: Spielart, s: number, w: Partial<Record<AttributId, number>>): Einsatz {
+    switch (art.spiel) {
+      case 'schau': return { spiel: art.spiel, seed: s, onergebnis: (e) => ergebnis('schau', e) };
+      case 'rennen': return { spiel: art.spiel, seed: s, rennklasse: art.rennklasse, ...probeRennen(art.rennklasse, s, w), onergebnis: (e) => ergebnis('rennen', e) };
+      case 'zielschiessen': return { spiel: art.spiel, seed: s, aufgabe: probeAufgabe(art.bahn, s, w), onergebnis: (e) => ergebnis('zielschiessen', e) };
+      case 'kartelesen': {
+        const k = probeKarte(art.schatzsuche, s);
+        return { spiel: art.spiel, aufgabe: k.aufgabe, quellen: k.quellen, onergebnis: (e) => gegraben(art.schatzsuche, s, e) };
+      }
+      default: return art satisfies never;
+    }
+  }
+
+  /**
+   * Karte lesen ohne Ausflug: die Karte der Schatzsuche wie im Spiel (aus dem Seed), alle oder nur die sicheren Hinweise,
+   * und so viele gestrichene Stellen, wie `spuernase` sagt.
+   */
+  function probeKarte(id: SchatzsucheId, s: number) {
+    const karte = schatzkarte(s, id);
+    const def = SCHATZSUCHEN[id];
+    const zahl = nurSichere ? sichereHinweise(def) : def.karte.hinweise.length;
+    return {
+      aufgabe: kartelesen.kartenAufgabe(karte, Array.from({ length: zahl }, (_, i) => i), spuernase),
+      quellen: def.karte.hinweise.map((h) => quellenName(h.quelle)),
+    };
+  }
 
   /** Strecke (Sprint) und Fahrwerte ohne Start: Rennwert aus den Reglern wie im Kern. */
   function probeRennen(klasse: Rennklasse, s: number, w: Partial<Record<AttributId, number>>) {
@@ -120,6 +157,8 @@
       assistenz: a['assistenz'] === '1' ? true : a['assistenz'] === '0' ? false : undefined,
       test: istTestmodus(a['test']) ? a['test'] : undefined,
       halt: a['halt'] && Number.isFinite(Number(a['halt'])) ? Number(a['halt']) : undefined,
+      nurSichere: a['hinweise'] === 'sicher',
+      spuernase: Number.isInteger(Number(a['spuernase'])) && Number(a['spuernase']) > 0 ? Number(a['spuernase']) : 0,
     };
   })();
 
@@ -130,6 +169,8 @@
   const testmodus: Testmodus | undefined = start.test;
   const haltBei: number | undefined = start.halt;
   let neuladen = $state(0);
+  let nurSichere = $state(start.nurSichere);
+  let spuernase = $state(start.spuernase);
 
   const drache = $derived(finde(drachenId));
   let werte = $state<Partial<Record<AttributId, number>>>({ ...finde(start.drache).werte });
@@ -142,20 +183,32 @@
 
   interface Eintrag {
     nr: number;
-    id: Spiel;
     spiel: string;
     drache: string;
-    ergebnis: MinispielErgebnis;
+    /** Ergebnis in Worten (Einheit der Disziplin bzw. Grabung) und die Kennzahl darunter. */
+    text: string;
+    zusatz: string;
   }
   let protokoll = $state<Eintrag[]>([]);
   let nr = 0;
 
-  function ergebnis(e: MinispielErgebnis): void {
+  function eintragen(text: string, zusatz: string): void {
     nr++;
-    protokoll = [{ nr, id: spiel, spiel: SPIELE[spiel].name, drache: drache.name, ergebnis: e }, ...protokoll].slice(0, 12);
+    protokoll = [{ nr, spiel: SPIELE[spiel].name, drache: drache.name, text, zusatz }, ...protokoll].slice(0, 12);
   }
 
-  const schluessel = $derived(`${spiel}|${drachenId}|${seed}|${assistenz}|${neuladen}|${JSON.stringify(werte)}`);
+  function ergebnis(d: Disziplin, e: MinispielErgebnis): void {
+    const text = e.ergebnis === null ? 'Assistenz' : ergebnisText(d, e.ergebnis);
+    eintragen(text, typeof e.ausfuehrung === 'number' ? `p = ${formatP(e.ausfuehrung)} · ` : '');
+  }
+
+  /** Karte lesen: Die Entwicklerseite darf wissen, wo der Schatz liegt (nur hier, nicht im Spiel). */
+  function gegraben(id: SchatzsucheId, s: number, e: MinispielErgebnis<Grabungsstelle>): void {
+    const trifft = kartelesen.trifft(schatzkarte(s, id), e.ausfuehrung.grabung);
+    eintragen(`${feldName(e.ausfuehrung.grabung)}: ${trifft ? 'getroffen' : 'daneben'}`, `${Math.round(e.dauer)} s · `);
+  }
+
+  const schluessel = $derived(`${spiel}|${drachenId}|${seed}|${assistenz}|${neuladen}|${nurSichere}|${spuernase}|${JSON.stringify(werte)}`);
 </script>
 
 <Seitenkopf titel="Minispiele ausprobieren" symbol="wuerfel">
@@ -188,6 +241,14 @@
         </label>
       {/each}
 
+      {#if 'schatzsuche' in SPIELE[spiel].art}
+        <label class="schalter"><input type="checkbox" bind:checked={nurSichere} /> <span>Nur sichere Hinweise</span></label>
+        <label class="feld">
+          <span>Spürnase: gestrichene Stellen</span>
+          <input type="number" min="0" max="6" step="1" bind:value={spuernase} />
+        </label>
+      {/if}
+
       <label class="feld">
         <span>Seed</span>
         <input type="number" min="0" step="1" bind:value={seed} />
@@ -212,10 +273,8 @@
         <ol>
           {#each protokoll as e (e.nr)}
             <li>
-              <strong class="ziffern">{e.ergebnis.ergebnis === null ? 'Assistenz' : ergebnisText(SPIELE[e.id].art.disziplin, e.ergebnis.ergebnis)}</strong>
-              <span class="leise klein">
-                {typeof e.ergebnis.ausfuehrung === 'number' ? `p = ${formatP(e.ergebnis.ausfuehrung)} · ` : ''}{e.spiel} · {e.drache}
-              </span>
+              <strong class="ziffern" data-protokoll>{e.text}</strong>
+              <span class="leise klein">{e.zusatz}{e.spiel} · {e.drache}</span>
             </li>
           {/each}
         </ol>
@@ -225,17 +284,7 @@
 
   <div class="spielflaeche">
     {#key schluessel}
-      {@const art: Spielart = SPIELE[spiel].art}
-      {#if art.disziplin === 'schau'}
-        <Ringvorfuehrung aussehen={drache.aussehen} {werte} {seed} {assistenz} {testmodus} {haltBei} wiederholbar onergebnis={ergebnis} />
-      {:else if art.disziplin === 'rennen'}
-        {@const r = probeRennen(art.rennklasse, seed, werte)}
-        <Rennen aussehen={drache.aussehen} {werte} {seed} rennklasse={art.rennklasse} strecke={r.strecke} fahrwerte={r.fahrwerte} {assistenz} {testmodus} {haltBei} wiederholbar onergebnis={ergebnis} />
-      {:else if art.disziplin === 'zielschiessen'}
-        <Zielschiessen aussehen={drache.aussehen} {werte} {seed} aufgabe={probeAufgabe(art.bahn, seed, werte)} {assistenz} {testmodus} {haltBei} wiederholbar onergebnis={ergebnis} />
-      {:else}
-        <p>{unbekannt(art)}</p>
-      {/if}
+      <Minispiel einsatz={einsatz(SPIELE[spiel].art, seed, werte)} aussehen={drache.aussehen} {werte} {assistenz} {testmodus} {haltBei} wiederholbar />
     {/key}
   </div>
 </div>

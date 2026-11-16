@@ -1,64 +1,32 @@
 /**
  * Kontor: Schreibtisch mit Poststapel (Höhe = ungelesene Briefe) und dem Zuchtbuch, Wandkalender („Weiter“, Festtage, Plan der
- * Jahreszeit), Standardtafel (die grüne Tafel), Pokalschrank mit den ausgestellten Trophäen (`ausgestellteTrophaeen`),
+ * Jahreszeit), Standardtafel (die grüne Tafel), Schrank mit einem Blick auf den Pokalschrank des Trophäenzimmers,
  * Bautisch (Baupläne; ein aufgerollter Plan mit Band, wenn ein Ausbau bezahlbar ist), Truhe (Finanzen), Regal
- * (Zuchtnotizbuch, Ahnengalerie), Wandkarte (Stadt), Fenster mit der Jahreszeit.
+ * (Zuchtnotizbuch, Ahnengalerie), Wandkarte (groß ansehen: Ziele ins Abenteuerbuch, Weg in die Stadt), darunter auf dem
+ * Schreibtisch das Abenteuerbuch (ADR 0024), Fenster mit der Jahreszeit, an der rechten Seitenwand die Tür ins
+ * Trophäenzimmer (ADR 0023).
  *
  * Poststapel und Kalender sind gemalt: der Stapel in drei Höhen (`kontor/post-wenig|mittel|viel`), der Kalender als
  * Abreißkalender, auf dessen leeres Blatt die Woche gedruckt wird.
  */
 import {
-  GEBAEUDE, type GebaeudeId, type Spielstand, type Trophaee, type TrophaeenArt, ZUCHTBUCH, ausgestellteTrophaeen, freieZuchtbuchPlaetze, gebaeudeInfo, gebaeudeStufe,
-  kalender, naechsterFesttag, pruefeAusbau, trophaeen, ungelesenePost,
+  GEBAEUDE, type GebaeudeId, type Spielstand, ZUCHTBUCH, abenteuerbuch, freieZuchtbuchPlaetze, gebaeudeInfo, gebaeudeStufe, kalender,
+  naechsterFesttag, pruefeAusbau, trophaeenzimmer, ungelesenePost,
 } from '@drachen/kern';
 import { fenster, zumRaum } from '../lib/fenster.ts';
-import { bild, gibtBild } from './bilder.ts';
+import { bild, gibtBild, istPlatzhalter } from './bilder.ts';
 import { KONTOR_VARIANTEN } from './daten/kontor.ts';
 import { anker, ankerReihe, anzahl, flaeche, gold, grundSzene, jahreszeitVon, requisite } from './hilfen.ts';
-import type { Flaeche, Objekt, Polygon, Punkt, RaumDef, RaumKontext, Requisit, Schild, Szene, Variante } from './typen.ts';
+import { PLAKETTE_FLAECHE, PLAKETTE_ZOOM, TROPHAEEN_ZOOM, stueckAnsicht, stueckText } from './trophaeen.ts';
+import type { Flaeche, Objekt, Polygon, Punkt, RaumDef, RaumKontext, Schild, Szene, Variante } from './typen.ts';
+
+/** Die Tür ins Trophäenzimmer an der rechten Seitenwand (Platzhalter, bis sie ins Kontorbild gemalt ist). */
+export const TUER_BILD = 'kontor/tuer-trophaeenzimmer';
 
 /** Gebäude, deren nächste Stufe gerade bezahlbar und erlaubt ist (dann liegt ein Plan auf dem Bautisch). */
 export function bezahlbareAusbauten(stand: Spielstand): GebaeudeId[] {
   return (Object.keys(GEBAEUDE) as GebaeudeId[]).filter((g) => pruefeAusbau(stand, g) === null);
 }
-
-/**
- * Gezeichnete Form je Trophäenart. PLATZHALTER (Trophäenzimmer, Kern): Der Championpokal hat noch keine eigene Form und
- * kein Bild und erscheint als Meisterpokal (design/beobachtungen/raeume-und-bilder.md).
- */
-const REQUISIT_FORM = {
-  pokal: 'pokal', rosette: 'rosette', meisterpokal: 'meisterpokal', championpokal: 'meisterpokal', ehrenteller: 'ehrenteller', urkunde: 'urkunde',
-} as const satisfies Record<TrophaeenArt, string>;
-
-/** Gezeichnete Trophäe: Form aus Art und Disziplin, Material aus der Liga (Dorf Zinn, Regional Messing, Königlich Gold mit Krone). */
-export function trophaeenRequisit(t: Trophaee): Requisit {
-  return {
-    typ: 'trophaee', art: REQUISIT_FORM[t.art], disziplin: t.disziplin, stufe: t.stufe, anzahl: t.anzahl, krone: t.liga === 'koeniglich',
-    material: t.liga === 'dorf' ? 'zinn' : t.liga === 'regional' ? 'messing' : 'gold',
-  };
-}
-
-/**
- * Gemaltes Bild einer Trophäe (in situ im Pokalschrank gezeichnet, werkzeuge/raeume/insitu.py `kontor-trophaee-*`):
- * Pokale je Disziplin und Material, Rosetten in Silber und Bronze, Wanderpokal, Ehrenteller, gerahmte Urkunde.
- */
-export function trophaeenBild(t: Trophaee): string | null {
-  const r = trophaeenRequisit(t);
-  if (r.typ !== 'trophaee') return null;
-  // ohne gemaltes Bild (Zielschießen bis jetzt) steht der gezeichnete Pokal im Schrank (design/beobachtungen/raeume-und-bilder.md)
-  if (r.art === 'pokal') return t.disziplin ? `kontor/trophaee-${t.disziplin}-${r.material}` : null;
-  if (r.art === 'rosette') return `kontor/trophaee-rosette-${r.stufe === 'bronze' ? 'bronze' : 'silber'}`;
-  return `kontor/trophaee-${r.art}`;
-}
-
-/**
- * Vergrößerung, in der die Trophäen und die Plakette gezeichnet sind: Bildpixel je Bühnenpixel. Die Bilder stehen so
- * groß im Schrank, wie sie dort gezeichnet wurden (kein einheitlicher Anker-Maßstab für Teller, Kelch und Urkunde).
- */
-export const TROPHAEEN_ZOOM = 3;
-export const PLAKETTE_ZOOM = 4;
-/** Schreibfläche der gemalten Plakette (Bildanteile). */
-export const PLAKETTE_FLAECHE = [0.2, 0.15, 0.8, 0.6] as const;
 
 export type PostHoehe = 'wenig' | 'mittel' | 'viel';
 
@@ -119,6 +87,16 @@ export function aufbauenKontor(k: RaumKontext, v: Variante): Szene {
     id: 'zuchtbuch', anker: 'zuchtbuch', x: za.x, y: za.y, schatten: { breite: 0.8, hoehe: 0.1, deckung: 0.4 },
     hotspot: { text: `Zuchtbuch: ${eingetragen} von ${ZUCHTBUCH.plaetze} eingetragen – aufschlagen`, aktion: fenster({ art: 'zuchtbuch' }), zeiger: 'benutzen' },
   }, { typ: 'buch' }, (za.h ?? 100) * 0.8, za.h ?? 100, gibtBild('kontor/zuchtbuch') ? 'kontor/zuchtbuch' : 'requisiten/lebensbuch'));
+  // Abenteuerbuch links auf dem Schreibtisch, unter der Wandkarte (gezeichneter Platzhalter, bis `kontor/abenteuerbuch` gemalt ist)
+  const ab = anker(v, 'abenteuerbuch');
+  const neu = abenteuerbuch(s).neu;
+  objekte.push(requisite({
+    id: 'abenteuerbuch', anker: 'abenteuerbuch', x: ab.x, y: ab.y, schatten: { breite: 0.8, hoehe: 0.1, deckung: 0.4 },
+    hotspot: {
+      text: neu > 0 ? `Abenteuerbuch: ${anzahl(neu, 'neuer Eintrag', 'neue Einträge')} – aufschlagen` : 'Abenteuerbuch aufschlagen',
+      aktion: fenster({ art: 'abenteuerbuch' }), zeiger: 'benutzen',
+    },
+  }, { typ: 'buch' }, ab.b ?? 86, ab.h ?? 40, 'kontor/abenteuerbuch'));
   flaechen.push({ id: 'schreibtisch', punkte: flaeche(v, 'schreibtisch'), hotspot: postHotspot });
 
   const festtag = naechsterFesttag(s.woche);
@@ -154,33 +132,45 @@ export function aufbauenKontor(k: RaumKontext, v: Variante): Szene {
   const j = jahreszeitVon(s);
   objekte.push(requisite({ id: 'ausblick', anker: 'ausblick', x: au.x, y: au.y, z: 1, schatten: false }, { typ: 'ausblick', jahreszeit: j }, au.b ?? 236, au.h ?? 306, `kontor/ausblick-${j}`));
 
-  // Pokalschrank: nur die ausgestellten Trophäen, die wertvollste oben links
-  const alle = trophaeen(s);
-  const ausgestellt = ausgestellteTrophaeen(s);
+  // Schrank: ein Blick auf den Pokalschrank des Trophäenzimmers – seine Stücke in Lesereihenfolge (oberstes Fach zuerst),
+  // so viele, wie Plätze gezeichnet sind; ein Klick führt hinüber
+  const imSchrank = trophaeenzimmer(s).pokalschrank.stuecke
+    .flatMap((st) => (st.ort?.ort === 'pokalschrank' ? [{ st, lage: st.ort.lage }] : []))
+    .sort((a, b) => a.lage.zeile - b.lage.zeile || a.lage.spalte - b.lage.spalte);
   const plaetze = ankerReihe(v, 'pokal');
-  const trophaeenHotspot = { aktion: fenster({ art: 'pokale' }), zeiger: 'ansehen' as const };
-  ausgestellt.slice(0, plaetze.length).forEach((t, i) => {
+  const zumZimmer = { aktion: zumRaum('trophaeenzimmer'), zeiger: 'gehen' as const };
+  imSchrank.slice(0, plaetze.length).forEach(({ st }, i) => {
     const a = plaetze[i]!;
-    const hotspot = { ...trophaeenHotspot, text: t.anzahl > 1 ? `${t.name}: ${t.anzahl}-mal gewonnen` : t.name };
-    const gemalt = trophaeenBild(t);
-    if (gemalt && gibtBild(gemalt)) {
-      objekte.push({ art: 'bild', id: `pokal-${i}`, anker: `pokal-${i + 1}`, bild: gemalt, x: a.x, y: a.y, h: bild(gemalt).hoehe / TROPHAEEN_ZOOM, hotspot });
+    const hotspot = { ...zumZimmer, text: `${stueckText(st)} – ins Trophäenzimmer` };
+    const ansicht = stueckAnsicht(st);
+    const anzahl = st.art === 'trophaee' ? st.trophaee.anzahl : 1;
+    if (ansicht.art === 'bild') {
+      objekte.push({
+        art: 'bild', id: `pokal-${i}`, anker: `pokal-${i + 1}`, bild: ansicht.bild, x: a.x, y: a.y, h: bild(ansicht.bild).hoehe / TROPHAEEN_ZOOM, hotspot,
+        ...(ansicht.platzhalter ? { platzhalter: true } : {}),
+      });
       // Stapel: kleine Messingplakette mit der Anzahl vor dem Fuß
-      if (t.anzahl > 1 && gibtBild('kontor/plakette')) {
+      if (anzahl > 1 && gibtBild('kontor/plakette')) {
         objekte.push({
           art: 'bild', id: `plakette-${i}`, anker: `pokal-${i + 1}`, bild: 'kontor/plakette', x: a.x + 12, y: a.y + 1, z: a.y + 1,
           h: bild('kontor/plakette').hoehe / PLAKETTE_ZOOM, schattenEbene: false, hotspot,
-          beschriftung: { flaeche: PLAKETTE_FLAECHE, schrift: 'gravur', zeilen: [{ text: `${t.anzahl}×`, gross: true }] },
+          beschriftung: { flaeche: PLAKETTE_FLAECHE, schrift: 'gravur', zeilen: [{ text: `${anzahl}×`, gross: true }] },
         });
       }
       return;
     }
-    objekte.push(requisite({ id: `pokal-${i}`, anker: `pokal-${i + 1}`, x: a.x, y: a.y, schatten: { breite: 0.9, hoehe: 0.12, deckung: 0.45 }, hotspot },
-      trophaeenRequisit(t), a.b ?? 52, a.h ?? 86));
+    objekte.push({
+      art: 'requisit', id: `pokal-${i}`, anker: `pokal-${i + 1}`, x: a.x, y: a.y, b: a.b ?? 52, h: a.h ?? 86, requisit: ansicht.requisit, platzhalter: true,
+      schatten: { breite: 0.9, hoehe: 0.12, deckung: 0.45 }, hotspot,
+    });
   });
-  flaechen.push({
-    id: 'pokalschrank', punkte: flaeche(v, 'pokalschrank'),
-    hotspot: { ...trophaeenHotspot, text: alle.length ? `Pokalschrank: ${anzahl(alle.length, 'Trophäe', 'Trophäen')} – auswählen` : 'Pokalschrank – noch leer' },
+  flaechen.push({ id: 'pokalschrank', punkte: flaeche(v, 'pokalschrank'), hotspot: { ...zumZimmer, text: 'Schrank mit Pokalen – ins Trophäenzimmer' } });
+
+  // Tür ins Trophäenzimmer an der rechten Seitenwand
+  const ta = anker(v, 'tuer');
+  objekte.push({
+    art: 'bild', id: 'tuer', anker: 'tuer', bild: TUER_BILD, x: ta.x, y: ta.y, h: ta.h ?? 620, schatten: false,
+    ...(istPlatzhalter(TUER_BILD) ? { platzhalter: true } : {}), hotspot: { ...zumZimmer, text: 'Tür ins Trophäenzimmer' },
   });
 
   // Bautisch: Baupläne aller Gebäude; ist ein Ausbau bezahlbar, liegt ein aufgerollter Plan mit Band darauf
@@ -208,14 +198,14 @@ export function aufbauenKontor(k: RaumKontext, v: Variante): Szene {
   flaechen.push({ id: 'handbuch', punkte: handbuchBrett, hotspot: { text: 'Handbuch aufschlagen', aktion: fenster({ art: 'handbuch' }), zeiger: 'benutzen' } });
   flaechen.push({ id: 'regal', punkte: notizRegal, hotspot: { text: 'Zuchtnotizbuch und Ahnengalerie', aktion: fenster({ art: 'notizbuch' }), zeiger: 'benutzen' } });
   flaechen.push({ id: 'standardtafel', punkte: flaeche(v, 'standardtafel'), hotspot: { text: 'Standardtafel – ansehen', aktion: fenster({ art: 'standardtafel' }), zeiger: 'ansehen' } });
-  flaechen.push({ id: 'wandkarte', punkte: flaeche(v, 'wandkarte'), hotspot: { text: 'Wandkarte – in die Stadt reisen', aktion: zumRaum('stadt'), zeiger: 'gehen' } });
+  flaechen.push({ id: 'wandkarte', punkte: flaeche(v, 'wandkarte'), hotspot: { text: 'Wandkarte – Ziele und Weg in die Stadt', aktion: fenster({ art: 'karte' }), zeiger: 'ansehen' } });
   flaechen.push({ id: 'ausgang', punkte: flaeche(v, 'ausgang'), hotspot: { text: 'Hinaus zur Übersicht', aktion: zumRaum('hof'), zeiger: 'gehen' } });
 
   const info = gebaeudeInfo(s, 'kontor');
   // Ein bezahlbarer Ausbau zeigt sich nur still am aufgerollten Plan auf dem Bautisch (Auftraggeber 2026-11-15: kein
   // eigener Indikator)
   return {
-    ...grundSzene('kontor', v, s, `Kontor · ${info.stufenName}`, 'Klicke auf Post, Zuchtbuch, Kalender oder Bautisch.'),
+    ...grundSzene('kontor', v, s, `Kontor · ${info.stufenName}`, 'Klicke auf Post, Bücher, Kalender, Karte oder Bautisch.'),
     objekte, flaechen, schilder,
   };
 }

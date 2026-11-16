@@ -3,9 +3,16 @@
   Flug ab „Verbunden“ weitere), dann die Szene mit zwei Wahlmöglichkeiten. Die Wahl führt zum Ergebnis (Text und
   Wirkungen). Solange sie aussteht, gehen „Weiter“ und weitere besondere Tage nicht – die Szene bleibt auch nach dem
   Schließen bzw. Laden erhalten.
+
+  Eine gesperrte Wahl nennt, was fehlt (Grund des Kerns). Eine Wahl mit Probe (ADR 0024) nennt Name und Art der Probe
+  und wie es der Drache allein schaffte (leicht, machbar, schwer); dann gibt es zwei Wege: selbst spielen (Probe-Fenster
+  mit dem Minispiel) oder den Drachen allein lassen.
 -->
 <script lang="ts">
-  import { ausflugsziele, beginneAusflug, besondereTage, laufenderAusflug, pruefeAusflugswahl, waehleImAusflug } from '@drachen/kern';
+  import {
+    type AusflugWahl, DISZIPLIN_NAMEN, type ProbeAufgabe, type ProbenAusfuehrung, type ProbenEinschaetzung, ausflugsProbe, ausflugsziele, beginneAusflug,
+    besondereTage, laufenderAusflug, pruefeAusflugswahl, waehleImAusflug,
+  } from '@drachen/kern';
   import Fenster from './Fenster.svelte';
   import Aktionsknopf from '../lib/komponenten/Aktionsknopf.svelte';
   import DrachenBild from '../lib/komponenten/DrachenBild.svelte';
@@ -15,6 +22,7 @@
   import { oberflaeche } from '../lib/oberflaeche.svelte.ts';
   import { drachenAussehen, kurzname } from '../raeume/hilfen.ts';
   import { briefAbsaetze } from './hilfen.ts';
+  import { PROBEN_ART } from '../minispiele/proben.ts';
 
   interface Props {
     drachenId: string;
@@ -33,10 +41,34 @@
   function los(zielId: string): void {
     spiel.tueMit((st) => beginneAusflug(st, id, zielId));
   }
-  function waehle(wahl: number): void {
-    const r = spiel.tueMit((st) => waehleImAusflug(st, wahl));
-    if (r) oberflaeche.ersetze({ art: 'tag', ergebnis: r.ergebnis });
+  function waehle(wahl: number, ausfuehrung?: ProbenAusfuehrung): void {
+    const r = spiel.tueMit((st) => waehleImAusflug(st, wahl, ausfuehrung));
+    if (r) oberflaeche.ersetze({ art: 'tag', ergebnis: r.ergebnis, probe: r.ergebnis.probe });
   }
+  /** Die Probe selbst spielen: Das Probe-Fenster tritt an die Stelle der Szene (zurück führt es hierher). */
+  function spielen(wahl: 0 | 1): void {
+    oberflaeche.ersetze({ art: 'probe', wahl });
+  }
+
+  /** Art der Probe in Worten: die Disziplin; „Karte lesen“ nennt schon ihr Name. */
+  function probenArtText(p: NonNullable<AusflugWahl['probe']>): string | null {
+    switch (p.art) {
+      case 'rennen': case 'zielschiessen': return DISZIPLIN_NAMEN[p.art];
+      case 'karte': return null;
+      default: return p.art satisfies never;
+    }
+  }
+  const EINSCHAETZUNG = { leicht: 'leicht', machbar: 'machbar', schwer: 'schwer' } as const satisfies Record<ProbenEinschaetzung, string>;
+  /** Wie es der Drache allein schaffte (aus dem Kern); beim Karte lesen gibt es keine Einschätzung. */
+  function einschaetzungVon(a: ProbeAufgabe | null): ProbenEinschaetzung | null {
+    if (!a) return null;
+    switch (a.art) {
+      case 'disziplin': return a.einschaetzung;
+      case 'karte': return null;
+      default: return a satisfies never;
+    }
+  }
+  const allein = $derived(szene ? szene.wahl.map((w) => einschaetzungVon(w.probe ? ausflugsProbe(s, w.index) : null)) : []);
 </script>
 
 {#if d}
@@ -57,9 +89,26 @@
           <h3>Was tust du?</h3>
           <div class="wahl" data-ausflug-wahl>
             {#each szene.wahl as w (w.index)}
-              <Aktionsknopf grund={pruefeAusflugswahl(s, w.index)} onclick={() => waehle(w.index)}>
-                <span class="wahl-text"><strong>{w.index === 0 ? 'A' : 'B'}</strong> {w.text}</span>
-              </Aktionsknopf>
+              {#if w.probe}
+                {@const grund = pruefeAusflugswahl(s, w.index)}
+                {@const art = probenArtText(w.probe)}
+                {@const einschaetzung = allein[w.index] ?? null}
+                <div class="wahl-probe" data-wahl-probe={w.index} data-probe-art={w.probe.art}>
+                  <p class="wahl-text"><strong>{w.index === 0 ? 'A' : 'B'}</strong> {w.text}</p>
+                  <p class="klein">
+                    Probe: {w.probe.name}<Info von={PROBEN_ART[w.probe.art].info} />{art ? ` · ${art}` : ''}{#if einschaetzung}
+                      {' · '}<span data-einschaetzung={einschaetzung}>allein {EINSCHAETZUNG[einschaetzung]}</span><Info von="probenEinschaetzung" />{/if}
+                  </p>
+                  <div class="reihe">
+                    <Aktionsknopf {grund} onclick={() => spielen(w.index)}>{PROBEN_ART[w.probe.art].selbst}</Aktionsknopf>
+                    {#if !grund}<button class="knopf leise" type="button" onclick={() => waehle(w.index, 'allein')} data-allein>Allein versuchen</button>{/if}
+                  </div>
+                </div>
+              {:else}
+                <Aktionsknopf grund={pruefeAusflugswahl(s, w.index)} onclick={() => waehle(w.index)}>
+                  <span class="wahl-text"><strong>{w.index === 0 ? 'A' : 'B'}</strong> {w.text}</span>
+                </Aktionsknopf>
+              {/if}
             {/each}
           </div>
         {:else}
@@ -118,6 +167,18 @@
   }
   .wahl-text strong {
     margin-right: 0.4rem;
+  }
+  /* Wahl mit Probe: Text, Probe und zwei Wege, als eine Karte zwischen den Knöpfen */
+  .wahl-probe {
+    display: grid;
+    gap: 0.35rem;
+    padding: 0.5rem 0.7rem;
+    border: 1px solid var(--linie);
+    border-radius: var(--rund-klein);
+    background: var(--wasch);
+  }
+  .wahl-probe p {
+    margin: 0;
   }
   .ziele li {
     display: grid;

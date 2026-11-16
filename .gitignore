@@ -4,6 +4,8 @@ __pycache__/
 *.blend1
 prototypen/spikes/bemalte-teile/teile/
 dist/
+# Profile und Kennzahlen der Leistungsmessung (werkzeuge/leistung/)
+werkzeuge/leistung/ergebnis/
 *.tsbuildinfo
 werkzeuge/teile/roh/verworfen/
 prototypen/spikes/raumansicht/roh/verworfen/

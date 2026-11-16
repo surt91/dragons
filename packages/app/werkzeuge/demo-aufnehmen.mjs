@@ -38,6 +38,13 @@ const SEITEN = [
   ['raum', 'posen.html?nur=raum', 1700],
   ['boxtuer', 'posen.html?nur=boxtuer', 1500],
   ['vergleich-konzept', 'posen.html?nur=vergleich', 2200],
+  // Bänderkampf (ADR 0028); für den Auftraggeber: ZIEL=packages/app/screenshots/kampf-bewegungen
+  ['kampf-ansagen', 'kampf.html?nur=ansagen', 1900],
+  ['kampf-fein', 'kampf.html?nur=fein', 2600],
+  ...['funkendrache', 'glutdrache', 'wyvern', 'lindwurm', 'himmelsdrache'].map((art) => [`kampf-ablauf-${art}`, `kampf.html?nur=ablauf&art=${art}`, 2400]),
+  ['kampf-baender', 'kampf.html?nur=baender', 2900],
+  ['kampf-paar-funkendrache-lindwurm', 'kampf.html?nur=paar&links=funkendrache&rechts=lindwurm', 2900],
+  ['kampf-paar-glutdrache-wyvern', 'kampf.html?nur=paar&links=glutdrache&rechts=wyvern', 2900],
 ];
 
 mkdirSync(ziel, { recursive: true });

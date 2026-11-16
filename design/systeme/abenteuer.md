@@ -118,6 +118,18 @@ Zusätzliche Hinweise (Gerüchte): Holzsammler am Bergsee (Köhlerin), Flaschenp
 
 Nicht gebaut: das lange Abenteuer mit drei bis fünf Entscheidungen, Beinamen, verborgene Ziele, Gerüchte aus Briefen, vom Händler oder von Expeditionen, Werkbank und Expeditionen (Teil 3). Nichts davon ist verbaut: Ein Rezept der Werkbank ist eine Voraussetzung wie die anderen (Gegenstand → Gegenstand), Expeditionen können Gerüchte und Fundstücke über dieselben Felder vergeben.
 
+## In der App gebaut
+
+Die App zeigt, was der Kern liefert, und rechnet nichts nach (Abnahme offen; einzeln in [Beobachtungen](../beobachtungen/drachenleben-und-abenteuer.md#abenteuer-und-lebensbuch)).
+
+- **Abenteuerbuch** (Fenster `abenteuerbuch`): ein Buch wie Zuchtbuch und Paarungsbuch mit zwei Seiten. Links die Ziele, die das Gestüt kennt (ein „nur gehört“ für Ziele, an denen man noch nicht war), mit „neu“, darunter die Ausrüstung samt gefundenen Kartenstücken; rechts die Seite des Ziels. Wer eine Seite aufschlägt, liest sie (`liesAbenteuerbuchSeite`); die Marke bleibt auf der offenen Seite stehen, bis man umblättert. Es liegt links auf dem Schreibtisch im Kontor, unter der Wandkarte (Platzhalter), steht im Menü, Taste E.
+- **Wandkarte:** Der Klick auf die gemalte Karte im Kontor öffnet sie groß (Fenster `karte`, Platzhalter-Kartenbild). Bekannte Ziele stehen darauf, ein gehobener Schatz als Kreuz, eine offene Schatzsuche mit Fragezeichen, ein Ziel, von dem man nur gehört hat, gestrichelt; ein Klick schlägt seine Seite auf. Der Weg in die Stadt, den die Wandkarte bisher öffnete, bleibt über die Stadt auf der Karte und einen Knopf. Die gemalte Karte im Raum selbst ändert sich noch nicht.
+- **Ausflug:** Eine gesperrte Wahl nennt den Grund des Kerns („Dafür fehlt euch: …“). Eine Wahl mit Probe nennt Name und Art der Probe, bei Proben in einer Disziplin auch „allein leicht, machbar oder schwer“, und bietet zwei Wege: „Selbst spielen“ (bzw. „Selbst lesen“) öffnet das Probe-Fenster, „Allein versuchen“ wählt ohne Minispiel. Der Bericht des Tags zeigt den Ausgang mit Ergebnis und Schwelle bzw. Grabungsstelle und sagt bei Misserfolg, dass es beim nächsten Ausflug wieder geht.
+- **Kurze Proben** (Fenster `probe`): die vorhandenen Spiele Rennen und Zielschießen mit der Aufgabe des Kerns, ohne Gegnerfeld, mit „Zu schlagen“ statt Bestmarke. Die eigenen Kulissen Schlucht und Ranken fehlen noch; die Spiele zeigen vorläufig ihre Kulisse mit Vermerk.
+- **„Karte lesen“** als Raster aus Feldern statt auf der Leinwand: Jedes Feld ist ein bedienbares Element mit Namen (A1 bis F5), Gelände als Farbe und Muster, Landmarken als Tintenzeichen; rechts die Hinweise mit Quelle. Maus: anklicken wählt, Rechtsklick streicht durch, „Hier graben“; Tastatur: Pfeile, Leertaste, Eingabe; der Bildschirmleser sagt Feld, Gelände, Landmarke und Zustand an. Kein Zeitdruck, keine Pause nötig. Von der Spürnase gestrichene Felder sind ausgewaschen und gestrichelt umrandet („nichts“).
+- **Ausrüstung** kauft man bei der Drachenhändlerin (dritter Reiter „Ausrüstung“); Besitz steht dort und im Abenteuerbuch.
+- **Schätze** kommen in die Truhe des Trophäenzimmers und von dort in die Vitrine. Alle vier passen erst ab Kontor-Stufe 2 zugleich hinein.
+
 ## Offene Fragen
 
 - **Verletzungen:** kommen sie mit dem Kampf, und wie wirken sie dann auf Abenteuer?

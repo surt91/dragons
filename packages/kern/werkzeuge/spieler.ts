@@ -45,7 +45,7 @@
 import {
   type ArtId, type Aussehen, DISZIPLINEN, type Disziplin, type Drache, type Ei, type Festtag, type GeraetId, type Halt, type Liga, type Schwerpunkt,
   type GebaeudeId, type Spielstand, type Startaussicht, ANLAGE_DER_DISZIPLIN, GERAETE, beginneLehrauftrag, pruefeLehrauftrag, idealstandardVon, LIGEN, personalKandidaten, geraetPreis, STANDARD_MERKMALE, TECHNIKEN,
-  alterInWochen, angebotsInfo, belegteStellplaetze, artBezeichnung, ausbauPreis, ausflugsziele, aussehenVon, baueAus, behalteJungtier,
+  alterInWochen, angebotsInfo, laborSperre, artBezeichnung, ausbauPreis, ausflugsziele, aussehenVon, baueAus, behalteJungtier,
   beginneAusflug, bekannteGenotypen, benenneDrache, bereiteSchauVor, bereiteStartVor, besondereTage, bestaetigeZuwendung,
   bruteAus, deckkatalog, eiAussehen, eiInfo, eigeneDrachen, entlassePersonal, erzeugeZufall, farbschlagFortschritt,
   festtagInWoche, freieBoxen, freieKinderstubenPlaetze, freieNester, freieZuchtbuchPlaetze, gebaeudeStufe, gibEiAb, hauptart,
@@ -938,7 +938,7 @@ export function erzeugeSpieler(profil: Spielerprofil, seed: number): Spieler {
     const wartend = kinderstubenTiere(s).length > 0;
     type Posten = { was: string; preis: number | null; noetig: boolean; aktion: () => Spielstand; art: 'kauf' | 'ausbau' };
     // Kein Platz im Labor (oder noch kein Labor): Dann ist der Ausbau des Labors dran, nicht das Gerät.
-    const laborVoll = (g: GeraetId) => GERAETE[g].ort === 'labor' && belegteStellplaetze(s) + GERAETE[g].stellplaetze > kapazitaet(s, 'labor');
+    const laborVoll = (g: GeraetId) => laborSperre(s, g) !== null;
     const geraet = (g: GeraetId): Posten => ({
       was: GERAETE[g].name, preis: geraetPreis(s, g), noetig: !s.geraete.includes(g) && !laborVoll(g), aktion: () => kaufeGeraet(s, g), art: 'kauf',
     });

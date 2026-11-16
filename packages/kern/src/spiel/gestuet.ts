@@ -106,7 +106,7 @@ export function geraetPreis(stand: Spielstand, geraet: GeraetId): number {
 }
 
 /** Warum ein Gerät im Labor keinen Platz hat (kein Labor gebaut oder zu wenig Stellplätze), oder `null`. */
-function laborSperre(stand: Spielstand, geraet: GeraetId): { readonly code: 'keinLabor' | 'laborVoll'; readonly grund: string } | null {
+export function laborSperre(stand: Spielstand, geraet: GeraetId): { readonly code: 'keinLabor' | 'laborVoll'; readonly grund: string } | null {
   const def = GERAETE[geraet];
   if (def.ort !== 'labor') return null;
   if (gebaeudeStufe(stand, 'labor') === 0) return { code: 'keinLabor', grund: `Für ${def.name} brauchst du erst ein Labor.` };

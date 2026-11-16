@@ -83,8 +83,8 @@ export function aufbauenStadt(k: RaumKontext, v: Variante): Szene {
   });
   flaechen.push({ id: 'gesindeboerse', punkte: flaeche(v, 'gesindeboerse'), hotspot: { text: `Gesindebörse: ${anzahl(kandidaten.length, 'Bewerbung', 'Bewerbungen')} – ansehen`, aktion: gesinde, zeiger: 'sprechen' } });
 
-  // Gemalte Aushänge am Anschlagbrett, leicht schräg: je Festtag einer je Disziplin (Dorfschau, Dorfrennen, Dorfschießen),
-  // erst der nächste Festtag; die Plätze des Bretts (Anker `plakat-*`, drei) füllt meist schon er, den Rest der übernächste
+  // Gemalte Aushänge am Anschlagbrett, leicht schräg: je Festtag einer je Disziplin (Dorfschau, -rennen, -schießen, -kampf),
+  // erst der nächste Festtag; die Plätze des Bretts (Anker `plakat-*`, vier) füllt meist schon er, den Rest der übernächste
   const brett = fenster({ art: 'anschlagbrett' });
   const [naechster, danach] = festtagVorschau(s, 2);
   // Je Liga und Disziplin ein Aushang (an Artklassen-Festtagen steht die Schau für alle Artklassen).

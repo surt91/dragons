@@ -2,7 +2,7 @@
  * Stadt mit Markt als Panorama (2607 px, scrollt; werkzeuge/raeume): Drachenhändler mit Gehege, Feinmechaniker mit
  * Schaufenster, Gesindebörse (überdachte Bank mit Bewerbern), Anschlagbrett, Verbandshaus.
  *
- * Anker: `haendler`, `schaufenster-i` (Geräte hinter Glas), `bewerber-i`, `plakat-i` (drei gemalte Aushänge am
+ * Anker: `haendler`, `schaufenster-i` (Geräte hinter Glas), `bewerber-i`, `plakat-i` (vier gemalte Aushänge am
  * Anschlagbrett für die nächsten Veranstaltungen; das Brett ist im Hintergrund leer gemalt).
  * Flächen: `drachenhaendler` (Scheune), `gehege` (beide führen in den Händlerhof mit den angebotenen Drachen),
  * `feinmechaniker`, `gesindeboerse`, `anschlagbrett`, `weg` (zurück zum Gestüt). Das Gehege bleibt auf der Übersicht leer:
@@ -34,9 +34,11 @@ export const STADT: Variante = {
     'bewerber-3': { x: 1345, y: 652, h: 165 },
     'bewerber-4': { x: 1430, y: 658, h: 167 },
     'bewerber-5': { x: 1500, y: 700, h: 175 },
-    'plakat-1': { x: 1614, y: 604, h: 104 },
-    'plakat-2': { x: 1685, y: 598, h: 104 },
-    'plakat-3': { x: 1756, y: 606, h: 104 },
+    // vier Plätze, einer je Disziplin (Kampf seit 2026-11-16): etwas kleiner, damit vier auf das Brett (x 1575–1795) passen
+    'plakat-1': { x: 1605, y: 602, h: 92 },
+    'plakat-2': { x: 1661, y: 597, h: 92 },
+    'plakat-3': { x: 1717, y: 604, h: 92 },
+    'plakat-4': { x: 1773, y: 599, h: 92 },
   },
   masken: [],
   flaechen: {

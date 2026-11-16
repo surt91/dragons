@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   type Artanteile, GAST_GESTUETE, type Halt, type LinienEintrag, ZUCHTBUCH, bruthausInfo, deckkatalog, eigeneDrachen, eiInfo, festtagInWoche,
-  freieZuchtbuchPlaetze, genotyp, haltInfo, kinderstubeInfo, neuesSpiel, pruefeVerpaarung, schlupfbriefInfo, stallDrachen, standardArtVon,
+  freieZuchtbuchPlaetze, genotyp, haltInfo, kinderstubeInfo, lebensphase, neuesSpiel, pruefeVerpaarung, schlupfbriefInfo, stallDrachen, standardArtVon,
   veranstaltung, verpaarungsvorschau, zuchtbuch,
 } from '@drachen/kern';
 import { DEMOS, istDemo } from '../src/lib/demo.ts';
@@ -179,6 +179,20 @@ describe('Räume der Zucht', () => {
     const hof = szeneFuer('haendlerhof', s);
     const vorn = hof.objekte.find((o) => o.anker === 'platz-1');
     expect(art(s.markt.angebot.find((a) => vorn?.id === `angebot-${a.id}`)!.drache.artanteile)).toBe('lindwurm');
+  });
+
+  it('„himmelsdrache“: erwachsene Stute im Stall, Jungtier, Ei, Himmelsdrache beim Händler, genannt fürs Flugrennen', () => {
+    expect(istDemo('himmelsdrache')).toBe(true);
+    const s = DEMOS.himmelsdrache().stand;
+    const art = (a: Artanteile) => standardArtVon(a);
+    const hd = eigeneDrachen(s).filter((d) => art(d.artanteile) === 'himmelsdrache');
+    expect(hd.some((d) => lebensphase(d, s.woche) === 'adult' && d.geschlecht === 'weiblich')).toBe(true);
+    expect(hd.some((d) => lebensphase(d, s.woche) !== 'adult')).toBe(true);
+    expect(Object.values(s.eier).some((e) => art(e.artanteile) === 'himmelsdrache')).toBe(true);
+    expect(s.markt.angebot.some((a) => art(a.drache.artanteile) === 'himmelsdrache')).toBe(true);
+    const offen = s.wettbewerb.offeneStarts.find((x) => hd.some((d) => d.id === x.drachenId));
+    expect(offen?.fuehrung).toBe('selbst');
+    expect(veranstaltung(offen!.veranstaltungId).rennklasse).toBe('flug');
   });
 
   it('Kontor: das Zuchtbuch liegt auf dem Schreibtisch; Stadt: das Verbandshaus öffnet das Gespräch', () => {

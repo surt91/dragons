@@ -43,7 +43,7 @@ Bisher ist „Trophäenzimmer“ nur der Name der Ansicht, in der man die Troph�
 
 Der Pokalschrank wird wie die Vitrine frei eingeräumt (entschieden 2026-11-15); beide nutzen denselben Baustein, ein Raster mit Stücken verschiedener Größe.
 
-- **Größe nach Bedeutung:** Die meisten Trophäen brauchen einen Platz. Große Stücke – Meistertitel, Championtitel und alles aus der Königlichen Liga (entschieden 2026-11-15) – sind zwei Plätze breit und so hoch, dass sie nur ins oberste Fach passen. Die Größe gehört zur Trophäe und steht in ihren Daten.
+- **Größe nach Bedeutung:** Die meisten Trophäen brauchen einen Platz. Große Stücke – Meistertitel ab der Regionalliga, Championtitel und alles aus der Königlichen Liga (entschieden 2026-11-15; der Meisterpokal der Dorfliga ist klein und je Disziplin eigen, Auftraggeber im Spieltest 2, Nr. 26) – sind zwei Plätze breit und so hoch, dass sie nur ins oberste Fach passen. Die Größe gehört zur Trophäe und steht in ihren Daten.
 - **Das oberste Fach ist doppelt so hoch** und nimmt große Pokale auf (entschieden 2026-11-17: „Ich hätte gerne, dass das oberste Regal im Schrank Pokale der Höhe 2 aufnehmen kann.“). Ein großer Pokal passt im Schrank nur dort, sonst auf einen Ehrenplatz.
 - **Jeder Pokal hat seine eigene Größe** (entschieden 2026-11-17: „Wenn ein kleiner Pokal oben steht, bleibt er klein. Ein großer Pokal passt nur oben.“). Ein Stück wird überall gleich groß gezeichnet, auch auf einem Ehrenplatz.
 - **Wer nicht einräumen mag, muss nicht:** Ohne Wahl des Spielers stehen wie heute die wertvollsten Stücke im Schrank, große oben.
@@ -91,6 +91,7 @@ Seit [ADR 0026](../entscheidungen/0026-trophaeenzimmer-abschnitte-ehrenplaetze.m
 
 - **Tür im Kontor** an der rechten Seitenwand des Bauwinkels; „Zurück“ führt ins Kontor. Die Trophäen stehen nur hier: Seit [ADR 0030](../entscheidungen/0030-kontor-arbeitswand-pinnwand-aktenschrank.md) zeigt das Kontor keinen Blick mehr auf den Pokalschrank, an der Stelle des Schranks steht die Arbeitswand (Pinnwand und Aktenschrank).
 - **Raum aus vier Abschnitten** (`ABSCHNITTE` in `raeume/daten/trophaeenzimmer.ts`): Eingang (Tür, Pokalschrank), Ehrenhalle (Podeste, darüber das Wandstück), Vitrine, Erinnerungen (Erinnerungswand über dem Schubladenschrank, daneben die Truhe an der Wand). Je Abschnitt und Kontor-Stufe ein eigenes Bild; bis zum Malen Platzhalter-Skizzen.
+- **Ansehen und Umräumen** (Spieltest 2, Nr. 25): Ein Klick auf ein Stück zeigt es groß mit seiner Geschichte – wann, bei welcher Veranstaltung, mit welchem Drachen. Umgestellt wird nur im Modus „Umräumen“ (Schalter im Raum); alles Folgende gilt in diesem Modus.
 - **Zeigen:** Ein freier Platz zeigt sich, wenn man auf ihn oder auf sein Möbel zeigt (auch mit dem Tastaturfokus); beim Ziehen und solange ein Stück gewählt ist, zeigen sich alle möglichen Plätze, am Ziel der Umriss des Stücks.
 - **Ziehen im Raum** (Maus, Finger, Stift): Stücke aus Schrank, Vitrine und von Ehrenplätzen an einen anderen Platz oder in die Truhe; Erinnerungen von Rahmen zu Rahmen oder auf den Schubladenschrank; aus den Leisten von Truhe und Schubladenschrank in den Raum.
 - **Antippen und Antippen:** ein Stück antippen (gewählt, die Leiste der Truhe geht auf), dann einen Platz. Einen freien Platz antippen öffnet die passende Leiste; ein Stück darin antippen stellt es dorthin.

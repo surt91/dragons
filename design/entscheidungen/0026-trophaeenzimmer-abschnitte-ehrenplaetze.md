@@ -50,3 +50,15 @@ Befund vor der Änderung:
 ## Nachtrag 2026-11-17 (ADR 0030)
 
 Im Kontor gibt es keinen Blick mehr auf den Pokalschrank und keine kleine Bildfassung der Trophäen: Die Trophäen stehen nur im Trophäenzimmer ([ADR 0030](0030-kontor-arbeitswand-pinnwand-aktenschrank.md)).
+
+## Nachtrag 2026-11-17 (Spieltest 2, Nr. 24–26)
+
+- **Meisterpokal nach Liga** (Auftraggeber): In der Dorfliga ist er klein und je Disziplin eigen, groß und prächtiger erst ab der Regionalliga. Der Kern sagt je Trophäenart, ab welcher Liga sie groß ist (`TROPHAEEN_FORM.grossAb`; `GROSS_IN_LIGA` entfällt). Bilder: kleiner silberner Pokal je Disziplin mit ihrem Zeichen auf dem Deckel, Regionalliga der große silberne, Königliche Liga ein großer goldener mit Krone (`MEISTERPOKAL_BILD` in `raeume/trophaeen.ts`). Alte Stände: Ein Dorf-Meisterpokal im obersten Fach bleibt stehen, jetzt einen Platz breit.
+- **Ansehen ist die Vorgabe, Umräumen ein Modus** (Auftraggeber: „Umordnen in einem eigenen Bearbeiten-Modus, sonst Klick für Infos“). Ein Klick auf ein Stück öffnet das Fenster `stueck` mit seiner Herkunft aus dem Kern (`trophaeenHerkunft`: je Gewinn Woche, Veranstaltung, Drache, Platz; beim Fundstück Fund, Herkunft und Drache). Plätze, Leisten und Ziehen gibt es nur nach dem Schalter „Umräumen“ in der Einlage; die Tastaturwege über die Fenster bleiben. Punkt 9 oben („Antippen eines Stücks wählt es“) gilt nur noch im Modus.
+- **Preisverleihung** (Auftraggeber: „genau den Pokal, der später im Trophäenzimmer steht“): Nach den Siegen eines Festtags liegt das Fenster `preisverleihung` unter dem Ergebnisfenster und erscheint beim Schließen; nach der Ehrung der Jahreswertung bietet der Brief es an. Die Stücke kommen aus `preiseAmFesttag` bzw. `preiseDerEhrung` – dieselben Schlüssel und dasselbe Bild wie im Zimmer, 1,5-fach gezeigt, damit der Größenunterschied bleibt.
+
+### Vorläufig, abzunehmen
+
+- Gestalt der kleinen Dorf-Meisterpokale (Silber wie der große, nicht Zinn wie die Dorfpokale) und des goldenen Königlichen.
+- Preisverleihung nur für Siege (Platz 1) und Ehrungen; Rosetten für Platz 2 und 3 bekommen keine. Siege, die das Wochenende vom Personal austragen lässt (ohne „Starts austragen“), zeigen keine Preisverleihung.
+- Schalter „Umräumen“ oben links im Raum; der Modus endet beim Verlassen des Zimmers.

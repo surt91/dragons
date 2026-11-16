@@ -1,0 +1,57 @@
+<!--
+  Großansicht: zeigt ein Bild im Querformat groß über allem (oberste Ebene des Browsers, `<dialog>`), etwa einen Drachen der
+  Gründerwerkstatt. Escape, ein Klick irgendwohin oder der Knopf „Schließen“ schließen sie; danach kehrt der Fokus
+  zurück. Escape schließt nur die Großansicht, nicht das Fenster darunter. Haken: `data-grossansicht`.
+-->
+<script lang="ts">
+  import type { Snippet } from 'svelte';
+
+  let { titel, schliessen, children }: { titel: string; schliessen: () => void; children: Snippet } = $props();
+
+  let dialog = $state<HTMLDialogElement | null>(null);
+
+  $effect(() => {
+    if (!dialog) return;
+    const vorher = document.activeElement as HTMLElement | null;
+    dialog.showModal();
+    const taste = (ev: KeyboardEvent): void => {
+      if (ev.key !== 'Escape') return;
+      ev.preventDefault();
+      ev.stopImmediatePropagation();
+      schliessen();
+    };
+    window.addEventListener('keydown', taste, true);
+    return () => {
+      window.removeEventListener('keydown', taste, true);
+      vorher?.focus({ preventScroll: true });
+    };
+  });
+</script>
+
+<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_noninteractive_element_interactions (Escape und der Knopf schließen auch) -->
+<dialog bind:this={dialog} class="grossansicht" aria-label={titel} data-grossansicht onclick={schliessen} oncancel={(e) => { e.preventDefault(); schliessen(); }}>
+  {@render children()}
+  <button type="button" class="knopf leise" onclick={schliessen}>Schließen</button>
+</dialog>
+
+<style>
+  .grossansicht {
+    display: grid;
+    justify-items: center;
+    gap: 0.6rem;
+    /* Bilder im Querformat (etwa 3 : 2) passen ganz hinein, auch in niedrigen Fenstern */
+    width: min(92vw, 1000px, calc((92vh - 5rem) * 1.55));
+    max-width: none;
+    max-height: 96vh;
+    padding: 1rem;
+    border: none;
+    border-radius: 6px;
+    background: var(--papier);
+    color: var(--tinte);
+    box-shadow: var(--schatten-hoch);
+    cursor: var(--zeiger-benutzen);
+  }
+  .grossansicht::backdrop {
+    background: var(--grossansicht-schleier);
+  }
+</style>

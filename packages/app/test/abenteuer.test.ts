@@ -70,7 +70,8 @@ describe('Fensteradressen', () => {
   it('Probe, Abenteuerbuch und Wandkarte', () => {
     expect(fensterAusText('probe:0', stand0)).toEqual({ art: 'probe', wahl: 0 });
     expect(fensterAusText('probe:1', stand0)).toEqual({ art: 'probe', wahl: 1 });
-    expect(fensterAusText('probe:2', stand0)).toBeNull();
+    expect(fensterAusText('probe:3', stand0)).toEqual({ art: 'probe', wahl: 3 });
+    expect(fensterAusText('probe:4', stand0)).toBeNull();
     expect(fensterAusText('abenteuerbuch', stand0)).toEqual({ art: 'abenteuerbuch' });
     expect(fensterAusText('abenteuerbuch:wald', stand0)).toEqual({ art: 'abenteuerbuch', ziel: 'wald' });
     expect(fensterAusText('karte', stand0)).toEqual({ art: 'karte' });

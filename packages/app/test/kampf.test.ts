@@ -1,11 +1,13 @@
 /** Kampf in der App: Ablauf der Phasen und Texte – die App rechnet nichts nach, sie zeigt, was der Kern liefert. */
 import { describe, expect, it } from 'vitest';
 import {
-  KAMPF, KOMMANDO, KOMMANDOS, type Kampfaufgabe, NPC_ARTWERTE, RINGREGEL_REIHENFOLGE, SPIEL_ARTEN, kampfVerlauf, probeKampfaufgabe,
+  KAMPF, KOMMANDO, KOMMANDOS, type Kampfaufgabe, NPC_ARTWERTE, RINGREGEL_REIHENFOLGE, SPIEL_ARTEN, gebaeudeStufe, kampfVerlauf, probeKampfaufgabe,
+  schonungsGrund, standardArtVon, startvorbereitung, veranstaltung,
 } from '@drachen/kern';
 import {
   KAMPF_TEMPO, beginne, berichtGang, gangNummer, kannSchauen, sichtbareAnsage, sichtbareSeiten, schaue, testZuege, ueberspringe, waehle, weiter,
 } from '../src/minispiele/kampf/ablauf.ts';
+import { DEMOS } from '../src/lib/demo.ts';
 import { BAND_REIHENFOLGE, ansageText, ausgangText, fallendesBand, finteText, haengendeBaender, tafelZeile, werteText } from '../src/minispiele/kampf/texte.ts';
 
 function aufgabe(seed: number, auge = false, finte?: number): Kampfaufgabe {
@@ -122,5 +124,24 @@ describe('Texte des Kampfs', () => {
       expect(tafelZeile(k).schlaegt).toHaveLength(1);
       expect(tafelZeile(k).unterliegt).toHaveLength(1);
     }
+  });
+});
+
+describe('Vorführstand kampf', () => {
+  it('Glutdrache mit Ruhigem Auge und Rammstoß, Kampfring 2, ein Kampf gegen ein Aushängeschild, heute selbst genannt, einer geschont', () => {
+    const s = DEMOS.kampf().stand;
+    expect(gebaeudeStufe(s, 'kampfring')).toBe(2);
+    expect(s.personal.some((p) => p.id === 'arenameister-bruno')).toBe(true);
+    const glut = Object.values(s.drachen).find((d) => d.status === 'stall' && standardArtVon(d.artanteile) === 'glutdrache')!;
+    expect(glut).toBeDefined();
+    expect(glut.techniken?.['ruhigesAuge'] ?? 0).toBeGreaterThanOrEqual(3);
+    expect(glut.techniken?.['rammstoss'] ?? 0).toBeGreaterThanOrEqual(3);
+    const kampf = s.wettbewerb.ergebnisse.filter((e) => e.zweikampf && e.drachenId === glut.id);
+    expect(kampf.length).toBeGreaterThan(0);
+    const offen = s.wettbewerb.offeneStarts.find((x) => x.drachenId === glut.id && x.fuehrung === 'selbst')!;
+    expect(veranstaltung(offen.veranstaltungId).disziplin).toBe('kampf');
+    const v = startvorbereitung(s, offen.id);
+    expect(v.aufgabe.disziplin === 'kampf' && v.aufgabe.aufgabe.eigen.auge).toBe(1);
+    expect(Object.values(s.drachen).some((d) => schonungsGrund(s, d.id) !== null)).toBe(true);
   });
 });

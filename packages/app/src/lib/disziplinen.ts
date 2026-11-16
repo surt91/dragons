@@ -12,7 +12,7 @@ import { attributName } from './texte.ts';
 
 export interface DisziplinAnzeige {
   /** Piktogramm vor dem Namen (Anschlagbrett, Jahreswertung, Technikfenster, Kalender). */
-  readonly piktogramm: 'pokal' | 'wind' | 'zielscheibe';
+  readonly piktogramm: 'pokal' | 'wind' | 'zielscheibe' | 'kampf';
   /** Katalogeintrag, der die Disziplin erklärt. */
   readonly info: InfoSchluessel;
   /** Erklärung der Klassen auf dem Plakat, wo sie nicht schon im Titel steht (Rennklassen). */
@@ -27,8 +27,7 @@ export const DISZIPLIN_ANZEIGE = {
   schau: { piktogramm: 'pokal', info: 'schau', klassenInfo: null, technikInfo: null, wertungInfo: 'richterpunkte' },
   rennen: { piktogramm: 'wind', info: 'rennen', klassenInfo: 'rennklasse', technikInfo: null, wertungInfo: 'rennzeit' },
   zielschiessen: { piktogramm: 'zielscheibe', info: 'zielschiessen', klassenInfo: null, technikInfo: 'schiesstechnik', wertungInfo: 'schiesspunkte' },
-  // Platzhalter (Kampf im Kern, App folgt): eigenes Piktogramm und Technik-Eintrag kommen mit dem App-Teil.
-  kampf: { piktogramm: 'pokal', info: 'kampf', klassenInfo: null, technikInfo: null, wertungInfo: 'kampfwertung' },
+  kampf: { piktogramm: 'kampf', info: 'kampf', klassenInfo: null, technikInfo: 'kampftechnik', wertungInfo: 'kampfwertung' },
 } as const satisfies Readonly<Record<Disziplin, DisziplinAnzeige>>;
 
 /** „in der Schau“, „im Rennen“, „im Zielschießen“. */

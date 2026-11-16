@@ -26,8 +26,9 @@ export type TrophaeenArt = (typeof TROPHAEEN_ARTEN)[number];
 
 /**
  * Was die Form für das Trophäenzimmer bedeutet:
- * - `gross`: zwei Plätze breit und so hoch, dass das Stück nur ins oberste Fach passt (entschieden 2026-11-15 für
- *   Meistertitel und Championtitel; dazu alles aus einer Liga mit `GROSS_IN_LIGA`).
+ * - `gross`: ein großes Stück (entschieden 2026-11-15 für Meistertitel und Championtitel; dazu alles aus einer Liga mit
+ *   `GROSS_IN_LIGA`). Es ist größer als die anderen und passt im Pokalschrank nur ins oberste, doppelt hohe Fach
+ *   (Auftraggeber, 2026-11-17), sonst auf einen Ehrenplatz. Die Größe gehört zum Stück, nicht zum Platz.
  * - `flach`: steht nicht im Pokalschrank und nicht in der Truhe. Die einzige flache Trophäe ist die Urkunde eines
  *   anerkannten Farbschlags; im Trophäenzimmer ist sie die Erinnerung „Zuchterfolg“ (vorläufig, abzunehmen).
  */
@@ -43,7 +44,11 @@ export const TROPHAEEN_FORM = {
 /** Alles aus der Königlichen Liga ist ein großes Stück (entschieden 2026-11-15). */
 export const GROSS_IN_LIGA = { dorf: false, regional: false, koeniglich: true } as const satisfies Readonly<Record<Liga, boolean>>;
 
-/** Platzbedarf im Pokalschrank: ein Platz, große Stücke zwei Plätze breit (nur im obersten Fach). */
+/**
+ * Platzbedarf im Pokalschrank: ein Platz, große Stücke zwei Plätze breit (nur im obersten Fach, das doppelt so hoch ist
+ * wie die anderen; die Höhe hat das Fach, nicht das Raster). Zwei Plätze, weil ein großer Pokal doppelt so hoch und
+ * dabei knapp zwei Plätze breit gezeichnet wird (vorläufig, abzunehmen).
+ */
 export const TROPHAEEN_GROESSE = {
   klein: { breite: 1, hoehe: 1 },
   gross: { breite: 2, hoehe: 1 },
@@ -118,7 +123,7 @@ export type FundstueckId = keyof typeof BESONDERE_FUNDSTUECKE;
 
 // ---------------------------------------------------------------- Möbel
 
-/** Möbel, auf oder in denen ein Stück ausgestellt wird. */
+/** Möbel, auf oder in denen ein Stück ausgestellt wird; `ehrenplatz` ist ein Podest (es gibt mehrere, je Stufe). */
 export const AUSSTELLORTE = ['pokalschrank', 'vitrine', 'ehrenplatz'] as const;
 export type Ausstellort = (typeof AUSSTELLORTE)[number];
 
@@ -126,8 +131,8 @@ export type Ausstellort = (typeof AUSSTELLORTE)[number];
 export type StueckArt = 'trophaee' | 'fundstueck';
 
 /**
- * Was wohin darf (entschieden 2026-11-15): Pokalschrank nur Trophäen, Vitrine nur besondere Fundstücke, auf dem
- * Ehrenplatz des Schubladenschranks eine Trophäe oder ein Fundstück.
+ * Was wohin darf (entschieden 2026-11-15): Pokalschrank nur Trophäen, Vitrine nur besondere Fundstücke, auf einem
+ * Ehrenplatz (Podest) jede Trophäe und jedes Fundstück (Auftraggeber, 2026-11-17: „Ehrenplätze zusätzlich“).
  */
 export const AUSSTELLORT = {
   pokalschrank: { name: 'Pokalschrank', nimmt: { trophaee: true, fundstueck: false } },
@@ -138,19 +143,22 @@ export const AUSSTELLORT = {
 }>>;
 
 /**
- * Größe von Pokalschrank und Vitrine und Zahl der Rahmen an der Erinnerungswand je Ausbaustufe des Kontors (Index =
- * Stufe − 1; so viele Einträge wie `GEBAEUDE.kontor.stufen`, ein Test prüft das). Jede Stufe ist in jeder Richtung
- * mindestens so groß wie die vorige: Was steht, bleibt beim Ausbau stehen. Stufe 1 hat wie das Regal im Kontor acht
- * Plätze im Pokalschrank. Alle Zahlen vorläufig, abzunehmen.
+ * Größe von Pokalschrank und Vitrine, Zahl der Rahmen an der Erinnerungswand und der Ehrenplätze je Ausbaustufe des
+ * Kontors (Index = Stufe − 1; so viele Einträge wie `GEBAEUDE.kontor.stufen`, ein Test prüft das). Jede Stufe ist in
+ * jeder Richtung mindestens so groß wie die vorige: Was steht, bleibt beim Ausbau stehen. Stufe 1 hat wie das Regal im
+ * Kontor acht Plätze im Pokalschrank. Zeile 0 des Pokalschranks ist das oberste, doppelt hohe Fach. Alle Zahlen
+ * vorläufig, abzunehmen; die Ehrenplätze wachsen nach dem Wunsch des Auftraggebers („vielleicht auch mehr bei höheren
+ * Stufen“, 2026-11-17).
  */
 export const TROPHAEENZIMMER_STUFEN: readonly {
   readonly pokalschrank: Rastermass;
   readonly vitrine: Rastermass;
   readonly rahmen: number;
+  readonly ehrenplaetze: number;
 }[] = [
-  { pokalschrank: { spalten: 4, zeilen: 2 }, vitrine: { spalten: 4, zeilen: 2 }, rahmen: 4 },
-  { pokalschrank: { spalten: 4, zeilen: 3 }, vitrine: { spalten: 5, zeilen: 3 }, rahmen: 6 },
-  { pokalschrank: { spalten: 5, zeilen: 4 }, vitrine: { spalten: 6, zeilen: 4 }, rahmen: 9 },
+  { pokalschrank: { spalten: 4, zeilen: 2 }, vitrine: { spalten: 4, zeilen: 2 }, rahmen: 4, ehrenplaetze: 1 },
+  { pokalschrank: { spalten: 4, zeilen: 3 }, vitrine: { spalten: 5, zeilen: 3 }, rahmen: 6, ehrenplaetze: 2 },
+  { pokalschrank: { spalten: 5, zeilen: 4 }, vitrine: { spalten: 6, zeilen: 4 }, rahmen: 8, ehrenplaetze: 4 },
 ];
 
 // ---------------------------------------------------------------- Erinnerungswand
@@ -212,8 +220,9 @@ export const TROPHAEENZIMMER_GRUENDE = {
   falscherOrt: 'Trophäen stehen im Pokalschrank, Fundstücke in der Vitrine.',
   ausserhalb: 'Dort ist kein Platz für ein so großes Stück.',
   belegt: 'Dort steht schon etwas.',
-  nurOben: 'Große Trophäen passen nur ins oberste Fach.',
-  ehrenplatzBelegt: 'Auf dem Ehrenplatz steht schon etwas.',
+  nurOben: 'Große Trophäen passen nur ins oberste Fach oder auf einen Ehrenplatz.',
+  ehrenplatzBelegt: 'Auf diesem Ehrenplatz steht schon etwas.',
+  ehrenplatzFehlt: 'Diesen Ehrenplatz gibt es nicht.',
   nichtAusgestellt: 'Das Stück liegt schon im Lager.',
   rahmenFehlt: 'Diesen Rahmen gibt es nicht.',
   rahmenBelegt: 'In diesem Rahmen hängt schon etwas.',

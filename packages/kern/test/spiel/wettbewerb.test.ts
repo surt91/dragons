@@ -77,11 +77,11 @@ describe('Saisonkalender: acht Festtage, drei Ligen', () => {
     expect(jahr.map((f) => f.wocheImJahr)).toEqual([2, 5, 8, 11, 14, 17, 20, 23]);
     expect(jahr.map((f) => kalender(f.woche).jahreszeit)).toEqual(['fruehling', 'fruehling', 'sommer', 'sommer', 'herbst', 'herbst', 'winter', 'winter']);
     for (const f of jahr) {
-      // Je Liga ein Rennen je Rennklasse, ein Zielschießen und die Schau: offene Klasse bzw. je Art eine Artklasse.
+      // Je Liga ein Rennen je Rennklasse, ein Zielschießen, ein Kampf und die Schau: offene Klasse bzw. je Art eine Artklasse.
       const rennen = RENNKLASSE_REIHENFOLGE.length;
       const schau = f.klasse === 'offen' ? 1 : ARTKLASSEN.length;
-      const anzahl = { schau, rennen, zielschiessen: 1 } satisfies Record<Disziplin, number>;
-      expect(f.veranstaltungen).toHaveLength(3 * (schau + rennen + 1));
+      const anzahl = { schau, rennen, zielschiessen: 1, kampf: 1 } satisfies Record<Disziplin, number>;
+      expect(f.veranstaltungen).toHaveLength(3 * (schau + rennen + 2));
       for (const liga of ['dorf', 'regional', 'koeniglich'] as const) {
         for (const disziplin of DISZIPLINEN) {
           const alle = f.veranstaltungen.filter((x) => x.liga === liga && x.disziplin === disziplin);
@@ -182,9 +182,9 @@ describe('Saisonkalender: acht Festtage, drei Ligen', () => {
     expect(naechsterFesttag(2).wocheImJahr).toBe(5);
     expect(naechsterFesttag(23)).toMatchObject({ jahr: 2, wocheImJahr: 2 });
     expect(festtagVorschau({ ...s, woche: 22 }, 3).map((f) => f.id)).toEqual(['J1-W23', 'J2-W2', 'J2-W5']);
-    // Woche 1–6: Frühlingsfest (je Liga Flug- und Bodenrennen, ein Zielschießen und je spielbarer Art eine Schau) und
+    // Woche 1–6: Frühlingsfest (je Liga Flug- und Bodenrennen, ein Zielschießen, ein Kampf und je spielbarer Art eine Schau) und
     // Blütenfest (offene Klasse).
-    const jeLiga = RENNKLASSE_REIHENFOLGE.length + 1;
+    const jeLiga = RENNKLASSE_REIHENFOLGE.length + 2;
     expect(kalenderVorschau(s, 6)).toHaveLength(3 * (jeLiga + SPIEL_ARTEN.length) + 3 * (jeLiga + 1));
     const brett = anschlagbrett(s);
     expect(brett.heute).toBe(false);
@@ -320,8 +320,8 @@ describe('Basiswert und Korridor', () => {
   it('Erfahrung hebt den Basiswert um bis zu 8 %, Stimmung wirkt klein auf die Tagesform', () => {
     const { s, ids, v } = rennstall();
     const d = s.drachen[ids[0]!]!;
-    const b0 = basiswert({ ...d, erfahrung: { schau: 0, rennen: 0, zielschiessen: 0 } }, v, s.woche);
-    const b100 = basiswert({ ...d, erfahrung: { schau: 0, rennen: 100, zielschiessen: 100 } }, v, s.woche);
+    const b0 = basiswert({ ...d, erfahrung: { schau: 0, rennen: 0, zielschiessen: 0, kampf: 0 } }, v, s.woche);
+    const b100 = basiswert({ ...d, erfahrung: { schau: 0, rennen: 100, zielschiessen: 100, kampf: 100 } }, v, s.woche);
     expect(b100.erfahrung).toBeCloseTo(1.08, 9);
     expect(b100.basiswert / b0.basiswert).toBeCloseTo(1.08, 2);
     const missmutig = basiswert({ ...d, stimmung: 'missmutig' }, v, s.woche).basiswert;
@@ -472,8 +472,8 @@ describe('Starts und Nennungen je Festtag', () => {
     const { s, ids, v } = rennstall(7);
     let stark = s.drachen[ids[0]!]!;
     for (const l of ['SPD', 'AGI', 'END']) stark = { ...stark, genom: setzeGenotyp(stark.genom, l, ['h5', 'h5']) };
-    stark = { ...stark, bindung: 5, erfahrung: { schau: 0, rennen: 0, zielschiessen: 0 }, stimmung: 'missmutig', entwicklung: voll(stark, 1) };
-    const schwach = { ...s.drachen[ids[1]!]!, bindung: 100, erfahrung: { schau: 100, rennen: 100, zielschiessen: 100 }, stimmung: 'uebermuetig' as const, entwicklung: voll(stark, 0.4) };
+    stark = { ...stark, bindung: 5, erfahrung: { schau: 0, rennen: 0, zielschiessen: 0, kampf: 0 }, stimmung: 'missmutig', entwicklung: voll(stark, 1) };
+    const schwach = { ...s.drachen[ids[1]!]!, bindung: 100, erfahrung: { schau: 100, rennen: 100, zielschiessen: 100, kampf: 100 }, stimmung: 'uebermuetig' as const, entwicklung: voll(stark, 0.4) };
     const t: Spielstand = { ...s, drachen: { ...s.drachen, [stark.id]: stark, [schwach.id]: schwach } };
     // Beide selbst geführt (je in einem eigenen Spielstand, denn je Festtag führt man nur einen selbst).
     const a = bereiteStartVor(t, v.id, stark.id);
@@ -492,7 +492,7 @@ describe('Starts und Nennungen je Festtag', () => {
       fc.integer({ min: 0, max: 100 }), fc.integer({ min: 0, max: 100 }), fc.double({ min: 0, max: 1, noNaN: true }),
       fc.subarray(['angeber', 'draufgaenger', 'lampenfieber', 'eigensinnig'] as const),
       (bindung, erfahrung, p, eigen) => {
-        const d = { ...s.drachen[ids[0]!]!, bindung, erfahrung: { schau: erfahrung, rennen: erfahrung, zielschiessen: erfahrung }, eigenheiten: eigen.map((id) => ({ id, aufgedeckt: null })) };
+        const d = { ...s.drachen[ids[0]!]!, bindung, erfahrung: { schau: erfahrung, rennen: erfahrung, zielschiessen: erfahrung, kampf: erfahrung }, eigenheiten: eigen.map((id) => ({ id, aufgedeckt: null })) };
         const t = aendereDrache(s, d.id, d);
         const r = bereiteStartVor(t, v.id, d.id);
         const { basiswert: b, korridor: k } = r.vorbereitung;
@@ -700,7 +700,8 @@ describe('NPC-Felder (Rivalen-Gestüte, aus dem Standard abgeleitet)', () => {
     for (const v of zweiJahre) {
       const feld = gegnerfeld(8, v, OHNE_GRAD);
       // Relative Abweichung vom erwarteten Ergebnis (die Punkte des Schießens sind gerundet).
-      if (v.disziplin !== 'zielschiessen') for (const g of feld) abweichungen.push(Math.abs(g.ergebnis - g.erwartet) / Math.abs(v.disziplin === 'schau' ? g.basiswert : g.erwartet));
+      // Im Kampf entsteht das Ergebnis aus der Paarung (Sieg plus Punkte); dort ist die Tagesform kein Anteil (kampf.test.ts).
+      if (v.disziplin !== 'zielschiessen' && v.disziplin !== 'kampf') for (const g of feld) abweichungen.push(Math.abs(g.ergebnis - g.erwartet) / Math.abs(v.disziplin === 'schau' ? g.basiswert : g.erwartet));
       if (v.disziplin !== 'schau') continue;
       for (const a of feld) {
         for (const b of feld) {
@@ -769,8 +770,9 @@ describe('NPC-Felder (Rivalen-Gestüte, aus dem Standard abgeleitet)', () => {
       const mittel = (f: (d: Drache) => number) => tiere.reduce((x, d) => x + f(d), 0) / tiere.length;
       const tabelle = NPC_ARTWERTE[art]!;
       for (const [attribut, wert] of Object.entries(tabelle)) {
-        // Die Gelassenheit ist Wesen: Potenzial statt Ausprägung.
-        const ist = (d: Drache) => (attribut === 'gelassenheit' ? phaenotypVon(d).potenzial.gelassenheit : auspraegung(d, 100)[attribut as Leistungsattribut]);
+        // Gelassenheit, Mut und Aggression sind Wesen: Potenzial statt Ausprägung.
+        const wesen = attribut === 'gelassenheit' || attribut === 'mut' || attribut === 'aggression';
+        const ist = (d: Drache) => (wesen ? phaenotypVon(d).potenzial[attribut] : auspraegung(d, 100)[attribut as Leistungsattribut]);
         expect(Math.abs(mittel(ist) - wert)).toBeLessThan(5);
       }
       for (const k of RENNKLASSE_REIHENFOLGE) expect(rennwert(tabelle, 'sprint', k)).toBeGreaterThan(0);
@@ -790,7 +792,7 @@ describe('NPC-Felder (Rivalen-Gestüte, aus dem Standard abgeleitet)', () => {
         const v = veranstaltungFuer(s, festtagInWoche(1)!.id, 'dorf', 'schau', d.id)!;
         dorf.push(startaussicht(s, v.id, d.id).einschaetzung);
         // Ein Jahr Training: Glanz, Präsentation, Erfahrung, Bindung „Verbunden“.
-        const trainiert = aendereDrache(s, d.id, { glanz: 0.9, praesentation: 0.6, erfahrung: { schau: 40, rennen: 10, zielschiessen: 10 }, bindung: 55 });
+        const trainiert = aendereDrache(s, d.id, { glanz: 0.9, praesentation: 0.6, erfahrung: { schau: 40, rennen: 10, zielschiessen: 10, kampf: 0 }, bindung: 55 });
         for (const f of festtageImJahr(2)) {
           for (const v of f.veranstaltungen.filter((x) => x.liga === 'regional' && x.disziplin === 'schau' && (x.klasse === 'offen' || x.klasse === 'funkendrache'))) {
             const a = startaussicht({ ...trainiert, woche: f.woche }, v.id, d.id);

@@ -20,16 +20,22 @@ import {
   DISZIPLIN, type DisziplinDef, ERGEBNIS_RAUSCHEN, GAST_GESTUETE, KORRIDOR, NPC_ARTWERTE, NPC_FELD, NPC_OFFENE_KLASSE,
   NPC_SCHAU_HALTUNG, NPC_TAGESFORM, RENNEN, RENNKLASSEN, RIVALEN, RIVALE_SCHWERPUNKT, type RivaleDef, type Rennwerte, type Renngewichte,
   ZIELBAHNEN, type Zielgewichte, type Zielwerte,
-  SCHAU, TAGESFORM_JE_ERSCHOEPFUNG, TEILNEHMER,
+  ASSISTENZ_P, SCHAU, SPARRING, TAGESFORM_JE_ERSCHOEPFUNG, TEILNEHMER,
 } from './daten/wettbewerb.ts';
 import { bindungsstufe, bindungsstufeDef, erfahrungsFaktor, saisonSchluessel, stimmungDef } from './drachenleben.ts';
-import { type Veranstaltung, rennart, zielbahnVon } from './festtage.ts';
+import { type Veranstaltung, rennart, ringregelVon, zielbahnVon } from './festtage.ts';
 import type { Handhabung } from './daten/minispiele.ts';
 import { STELLGROESSEN, type Stellwerte } from './daten/schwierigkeit.ts';
-import { gegnerFuehrungHoechstens, gegnerStaerke } from './stellwerte.ts';
+import { gegnerFuehrungHoechstens, gegnerStaerke, stellwerte } from './stellwerte.ts';
 import type { Leistungsbezug } from './minispiele/fuehrung.ts';
 import { type Bezugszeiten, type Fahrwerte, type Strecke, fahrwerte } from './minispiele/rennlauf.ts';
 import type { Bezugspunkte } from './minispiele/schiessstand.ts';
+import {
+  type Kampfaufgabe, type Kampfbezug, type Kampfzustand, type KampfZug, type Pilot, erzeugePilot, kampfZuEnde, kampfbezug, pruefeZuege, simuliereKampf,
+} from './minispiele/kampf.ts';
+import {
+  type KampfNpc, eigeneKampfaufgabe, gastkaempfer, kampfBasiswert, kampfFeld, kampfattributeVon, kampfwerte, losgegner,
+} from './wettbewerb-kampf.ts';
 import { rundeErgebnis } from './wettbewerb-einheit.ts';
 import {
   aufgabenSeed, alsLeistung, ergebnisBeiP, pAusErgebnis, pruefePunkte, pruefeRennzeit, rennbezug, rennstrecke, schiessaufgabe, schiessbezug,
@@ -43,7 +49,7 @@ import { TECHNIK } from './daten/zuwendung.ts';
 import { idealPhaenotyp, standardtreue } from './standard.ts';
 import { SPIEL_ART, SPIEL_ARTEN, type SpielArt, VERBREITETE_ARTEN } from './daten/arten.ts';
 import {
-  type Bindungsstufe, type Disziplin, type Drache, type EigenheitId, type Gegner, type Korridor, type Rennklasse, type Spielstand, Spielfehler,
+  type Bindungsstufe, type Disziplin, type Drache, type EigenheitId, type Gegner, type Korridor, type Platzierung, type Rennklasse, type Spielstand, Spielfehler,
   type Streckenprofil, type Zielbahn,
 } from './typen.ts';
 
@@ -108,6 +114,7 @@ export function basiswert(d: Drache, v: Veranstaltung, woche: number, phaenotyp:
     case 'rennen': return rennBasiswert(d, v, woche, phaenotyp, faktoren);
     case 'schau': return schauBasiswert(d, v, woche, phaenotyp, faktoren);
     case 'zielschiessen': return zielBasiswert(d, v, woche, phaenotyp, faktoren);
+    case 'kampf': return kampfBasis(d, woche, phaenotyp, faktoren);
     default: return v.disziplin satisfies never;
   }
 }
@@ -164,6 +171,15 @@ export function zielwerteVon(d: Drache, woche: number, phaenotyp: Phaenotyp = ph
 function zielBasiswert(d: Drache, v: Veranstaltung, woche: number, phaenotyp: Phaenotyp, f: Faktoren): Basiswert {
   const werte = zielwerteVon(d, woche, phaenotyp);
   const b = zielwert(werte, zielbahnVon(v));
+  return {
+    basiswert: runde(Math.max(1, b * f.tagesform * f.erfahrung * f.technik)), werte, alter: altersfaktor(d, woche, phaenotyp), ...f,
+  };
+}
+
+function kampfBasis(d: Drache, woche: number, phaenotyp: Phaenotyp, f: Faktoren): Basiswert {
+  // Der Altersfaktor steckt in der Ausprägung; Mut und Aggression sind Wesen.
+  const werte = kampfattributeVon(d, woche, phaenotyp);
+  const b = kampfBasiswert(kampfwerte(werte));
   return {
     basiswert: runde(Math.max(1, b * f.tagesform * f.erfahrung * f.technik)), werte, alter: altersfaktor(d, woche, phaenotyp), ...f,
   };
@@ -346,6 +362,8 @@ function npcArt(v: Veranstaltung, rivale: RivaleDef, zufall: Zufall): SpielArt {
     }
     case 'zielschiessen':
       return zufall.chance(RIVALE_SCHWERPUNKT) ? rivale.schwerpunkt : gewichtet(zufall, NPC_FELD[v.liga].zielArten);
+    case 'kampf':
+      return zufall.chance(RIVALE_SCHWERPUNKT) ? rivale.schwerpunkt : gewichtet(zufall, NPC_FELD[v.liga].kampfArten);
     default: return v.disziplin satisfies never;
   }
 }
@@ -359,6 +377,7 @@ function npcGrundwert(art: SpielArt, v: Veranstaltung): number {
       return rennwert(NPC_ARTWERTE[art], strecke, rennklasse);
     }
     case 'zielschiessen': return zielwert(NPC_ARTWERTE[art], zielbahnVon(v));
+    case 'kampf': return kampfBasiswert(kampfwerte(NPC_ARTWERTE[art]));
     default: return v.disziplin satisfies never;
   }
 }
@@ -372,6 +391,7 @@ function artenDerKlasse(v: Veranstaltung): readonly SpielArt[] {
       return SPIEL_ARTEN.filter((a) => NPC_FELD[v.liga].rennArten[rennklasse][a] > 0);
     }
     case 'zielschiessen': return SPIEL_ARTEN.filter((a) => NPC_FELD[v.liga].zielArten[a] > 0);
+    case 'kampf': return SPIEL_ARTEN.filter((a) => NPC_FELD[v.liga].kampfArten[a] > 0);
     default: return v.disziplin satisfies never;
   }
 }
@@ -483,13 +503,24 @@ function npcZuege(seed: number, v: Veranstaltung): { readonly zuege: readonly Np
 }
 
 function rechneGegnerfeld(seed: number, v: Veranstaltung, w: Stellwerte): Gegner[] {
+  const { zuege, gast } = npcZuege(seed, v);
+  const npcs = npcDaten(seed, v, w);
+  const ergebnisse = feldErgebnisse(seed, v, npcs, w);
+  return zuege.map((z, i) => ({
+    name: z.name, gestuet: z.rivale.name, gast, art: z.art, basiswert: npcs[i]!.b, erfahrung: npcs[i]!.erfahrung, bindungsstufe: z.bindung,
+    p: z.p, ...ergebnisse[i]!,
+  }));
+}
+
+/** Die Gegner einer Veranstaltung mit Niveau, Erfahrung, Bindung, Führung und Tagesform (ohne Ergebnis). */
+function npcDaten(seed: number, v: Veranstaltung, w: Stellwerte): Npc[] {
   const feld = NPC_FELD[v.liga];
   const [erfahrungMin, erfahrungMax] = feld.erfahrung;
   const offen = v.klasse === 'offen';
   const staerke = gegnerStaerke(w, v.liga, v.disziplin);
   const grenzen = staerke.grenzen;
-  const { zuege, gast } = npcZuege(seed, v);
-  return zuege.map((z) => {
+  const { zuege } = npcZuege(seed, v);
+  return zuege.map((z): Npc => {
     const { rivale, art, bindung, p, name, rauschen } = z;
     const niveau = Math.min(grenzen[1], Math.max(grenzen[0], staerke.mittel + staerke.streuung * z.niveauZug))
       * (1 + rivale.staerke) * (offen ? 1 + NPC_OFFENE_KLASSE : 1);
@@ -498,11 +529,79 @@ function rechneGegnerfeld(seed: number, v: Veranstaltung, w: Stellwerte): Gegner
     // Für den Korridor bzw. das Tempo zählt nur die Bindungsstufe; ihre Untergrenze steht für die Stufe.
     const bindungO = BINDUNGSSTUFEN.find((x) => x.stufe === bindung)!.korridorO;
     const tagesform = Math.max(-NPC_TAGESFORM.max, Math.min(NPC_TAGESFORM.max, NPC_TAGESFORM.streuung * z.tagesformZug));
-    const npc = { art, niveau, erfahrung, b, bindungO, p, tagesform, rauschen, name };
-    return {
-      name, gestuet: rivale.name, gast, art, basiswert: b, erfahrung, bindungsstufe: bindung, p, ...npcErgebnis(seed, v, npc, w),
-    };
+    return { art, niveau, erfahrung, b, bindungO, p, tagesform, rauschen, name };
   });
+}
+
+type NpcErgebnis = { readonly erwartet: number; readonly ergebnis: number; readonly korridor: Korridor | null };
+
+/** Ergebnisse aller Gegner: im Feld jeder für sich, im Zweikampf aus den Paarungen (`kampfFeld`). */
+function feldErgebnisse(seed: number, v: Veranstaltung, npcs: readonly Npc[], w: Stellwerte): NpcErgebnis[] {
+  const modus = DISZIPLIN[v.disziplin].modus;
+  switch (modus) {
+    case 'feld': return npcs.map((n) => npcErgebnis(seed, v, n, w));
+    case 'zweikampf': {
+      const r = kampfFeld(seed, v, npcs.map((n) => kampfNpc(v, n)), kampfGast(seed, v, w), gegnerFuehrungHoechstens(w));
+      return r.map((x) => ({ ...x, korridor: null }));
+    }
+    default: return modus satisfies never;
+  }
+}
+
+/**
+ * Die Gegner einer Veranstaltung mit ihrem Ergebnis, wie sie im Spielstand stehen (für Rangliste, Jahreswertung und
+ * Bilanz). Im Zweikampf ändert der eigene Start das Ergebnis seines Losgegners: Ist er gewertet, gilt das Ergebnis aus
+ * dem Kampf gegen den eigenen Drachen (`StartErgebnis.zweikampf`); wartet der Start noch, fehlt der Losgegner (sein
+ * Ergebnis entsteht erst mit dem Kampf); sonst gilt sein Kampf gegen den Gastkämpfer.
+ */
+export function gegnerImFeld(stand: Spielstand, v: Veranstaltung): Platzierung[] {
+  const seed = stand.zufall.seed;
+  const feld: Platzierung[] = gegnerfeld(seed, v, stellwerte(stand)).map((g) => ({
+    name: g.name, gestuet: g.gestuet, ergebnis: g.ergebnis, eigen: false, art: g.art, ...(g.gast ? { gast: true } : {}),
+  }));
+  const los = kampfgegnerIndex(seed, v);
+  if (los === null) return feld;
+  const gewertet = stand.wettbewerb.ergebnisse.find((e) => e.veranstaltungId === v.id && e.zweikampf);
+  if (gewertet?.zweikampf) return feld.map((x, i) => (i === los ? { ...x, ergebnis: gewertet.zweikampf!.gegnerErgebnis } : x));
+  if (stand.wettbewerb.offeneStarts.some((x) => x.veranstaltungId === v.id)) return feld.filter((_, i) => i !== los);
+  return feld;
+}
+
+/** Ein Gegner als Kämpfer (Schlüssel aus Veranstaltung und gezogenem Namen). */
+function kampfNpc(v: Pick<Veranstaltung, 'id'>, n: Npc): KampfNpc {
+  return { art: n.art, niveau: n.niveau, erfahrung: n.erfahrung, bindungO: n.bindungO, p: n.p, tagesform: n.tagesform, schluessel: `${v.id}:${n.name}` };
+}
+
+/** Gastkämpfer einer Veranstaltung: durchschnittlich für die Liga, geführt wie von einem mittleren Coach der Liga. */
+function kampfGast(seed: number, v: Veranstaltung, w: Stellwerte): KampfNpc {
+  const [s0, s1] = NPC_FELD[v.liga].skill;
+  return gastkaempfer(seed, v.liga, v.id, gegnerStaerke(w, v.liga, 'kampf').mittel, erwartungP((s0 + s1) / 2));
+}
+
+/** Der Losgegner eines eigenen Drachen im Kampf: Index im Gegnerfeld, wer er ist und was er im Kampf mitbringt. */
+export interface Kampfgegner {
+  readonly index: number;
+  readonly starter: FeldStarter;
+  readonly npc: KampfNpc;
+}
+
+export function kampfgegner(seed: number, v: Veranstaltung, w: Stellwerte): Kampfgegner {
+  const index = kampfgegnerIndex(seed, v);
+  if (index === null) throw new Spielfehler('keinKampf', `${v.id} ist kein Kampf.`);
+  return { index, starter: feldBesetzung(seed, v)[index]!, npc: kampfNpc(v, npcDaten(seed, v, w)[index]!) };
+}
+
+/**
+ * Der Gegner, gegen den ein eigener Drache in einer Kampf-Veranstaltung kämpft (Index im Gegnerfeld, `losgegner`). Nur
+ * im Zweikampf; sonst `null`.
+ */
+export function kampfgegnerIndex(seed: number, v: Veranstaltung): number | null {
+  const modus = DISZIPLIN[v.disziplin].modus;
+  switch (modus) {
+    case 'feld': return null;
+    case 'zweikampf': return losgegner(seed, v, npcZuege(seed, v).zuege.length);
+    default: return modus satisfies never;
+  }
 }
 
 interface Npc {
@@ -517,8 +616,8 @@ interface Npc {
   readonly name: string;
 }
 
-/** Ergebnis eines NPC je Disziplin: ohne (`erwartet`) und mit Tagesform (`ergebnis`). */
-function npcErgebnis(seed: number, v: Veranstaltung, n: Npc, w: Stellwerte): { readonly erwartet: number; readonly ergebnis: number; readonly korridor: Korridor | null } {
+/** Ergebnis eines NPC je Disziplin im Feld: ohne (`erwartet`) und mit Tagesform (`ergebnis`). */
+function npcErgebnis(seed: number, v: Veranstaltung, n: Npc, w: Stellwerte): NpcErgebnis {
   switch (v.disziplin) {
     case 'schau': {
       const k = korridorMitO(n.b, n.bindungO);
@@ -543,6 +642,7 @@ function npcErgebnis(seed: number, v: Veranstaltung, n: Npc, w: Stellwerte): { r
       // Tagesform: ein paar Punkte mehr oder weniger, nie über den besten Schützen dieses Drachen
       return { korridor: null, erwartet, ergebnis: rundeErgebnis('zielschiessen', Math.min(roh.ideal, erwartet * (1 + n.tagesform))) };
     }
+    case 'kampf': throw new Spielfehler('falscheWertung', 'Im Kampf entsteht das Ergebnis aus der Paarung.');
     default: return v.disziplin satisfies never;
   }
 }
@@ -576,6 +676,11 @@ export type Minispielaufgabe =
     readonly disziplin: 'zielschiessen'; readonly aufgabe: Zielschiessaufgabe; readonly bezug: Bezugspunkte;
     /** Seed des Schießstands (Wackeln der Hand); das Minispiel muss ihn nehmen, damit der Bezug zu ihm passt. */
     readonly seed: number;
+  }
+  | {
+    readonly disziplin: 'kampf'; readonly aufgabe: Kampfaufgabe; readonly bezug: Kampfbezug;
+    /** Der Gegner (Gestüt, Art, gezogener Name); Name und Aussehen eines Aushängeschilds liefert die Startvorbereitung. */
+    readonly gegner: { readonly name: string; readonly gestuet: string; readonly art: SpielArt };
   };
 
 /**
@@ -585,7 +690,8 @@ export type Minispielaufgabe =
  * Minispiel und Auswertung denselben Bezug haben). Gleich für Minispiel, Auswertung und Startaussicht.
  */
 export function startbedingungen(
-  seed: number, d: Drache, v: Veranstaltung, woche: number, einfluesse: readonly KorridorEinfluss[], schuetze: string,
+  seed: number, d: Drache, v: Veranstaltung, woche: number, einfluesse: readonly KorridorEinfluss[], schuetze: string, w: Stellwerte,
+  kampf: Kampfgegnerwahl = { art: 'los', mitTagesform: true },
 ): { readonly basis: Basiswert; readonly korridor: Korridor | null; readonly aufgabe: Minispielaufgabe } {
   const ph = phaenotypVon(d);
   const basis = basiswert(d, v, woche, ph);
@@ -601,8 +707,42 @@ export function startbedingungen(
       const standSeed = aufgabenSeed(seed, `schuetze:${schuetze}`);
       return { basis, korridor: null, aufgabe: { disziplin: 'zielschiessen', aufgabe, bezug: schiessbezug(aufgabe, standSeed), seed: standSeed } };
     }
+    case 'kampf': {
+      const werte = startKampfwerte(basis, d, woche, o, ph);
+      const g = kampfwahl(seed, v, w, kampf);
+      const aufgabe = eigeneKampfaufgabe(seed, schuetze, ringregelVon(v), werte, basis.handhabung, g.npc, gegnerFuehrungHoechstens(w), kampf.art === 'los' && kampf.mitTagesform);
+      return { basis, korridor: null, aufgabe: { disziplin: 'kampf', aufgabe, bezug: kampfbezug(aufgabe), gegner: g.gegner } };
+    }
     default: return v.disziplin satisfies never;
   }
+}
+
+/**
+ * Gegen wen ein Kampf geht: den Losgegner der Veranstaltung (`los`, mit oder ohne seine verborgene Tagesform – die
+ * Startaussicht rechnet ohne) oder einen Sparringsgegner einer Art (Übungskampf, ohne Tagesform).
+ */
+export type Kampfgegnerwahl =
+  | { readonly art: 'los'; readonly mitTagesform: boolean }
+  | { readonly art: 'sparring'; readonly gegnerart: SpielArt };
+
+function kampfwahl(seed: number, v: Veranstaltung, w: Stellwerte, wahl: Kampfgegnerwahl): { readonly npc: KampfNpc; readonly gegner: { readonly name: string; readonly gestuet: string; readonly art: SpielArt } } {
+  switch (wahl.art) {
+    case 'los': {
+      const g = kampfgegner(seed, v, w);
+      return { npc: g.npc, gegner: { name: g.starter.name, gestuet: g.starter.rivale.name, art: g.starter.art } };
+    }
+    case 'sparring': {
+      const [s0, s1] = NPC_FELD[v.liga].skill;
+      const npc = gastkaempfer(seed, v.liga, v.id, gegnerStaerke(w, v.liga, 'kampf').mittel, erwartungP((s0 + s1) / 2), wahl.gegnerart);
+      return { npc, gegner: { name: SPARRING.name, gestuet: SPARRING.gestuet, art: wahl.gegnerart } };
+    }
+    default: return wahl satisfies never;
+  }
+}
+
+/** Kampfwerte eines eigenen Drachen: Wucht mit Tagesform, Erfahrung, Techniken und Verschiebung o (Bindung, Eigenheiten). */
+export function startKampfwerte(basis: Basiswert, d: Drache, woche: number, o: number, ph: Phaenotyp = phaenotypVon(d)) {
+  return kampfwerte(kampfattributeVon(d, woche, ph), basis.tagesform * basis.erfahrung * basis.technik * (1 + o));
 }
 
 /** Fahrwerte eines eigenen Drachen im Rennen: Tempo aus Basiswert und Verschiebung o (Bindung, Eigenheiten), Handhabung. */
@@ -626,7 +766,9 @@ export function startZielwerte(basis: Basiswert, d: Drache, woche: number, o: nu
  * Punkte `{ punkte }`, geprüft und auf die Stellen der Wertung gerundet, dazu die Führungsgüte p am Bezug des Drachen.
  * Gleich für Start (`werteStartAus`) und Übungslauf (`uebungsErgebnis`). Die Schau wertet p, nicht hier.
  */
-export function direktesErgebnis(a: Minispielaufgabe, ausfuehrung: unknown): { readonly ergebnis: number; readonly p: number } {
+export function direktesErgebnis(
+  a: Minispielaufgabe, ausfuehrung: unknown,
+): { readonly ergebnis: number; readonly p: number; readonly gegner?: number; readonly rueckstand?: number } {
   const objekt = typeof ausfuehrung === 'object' && ausfuehrung !== null ? ausfuehrung : {};
   switch (a.disziplin) {
     case 'schau': throw new Spielfehler('falscheWertung', 'Die Schau wertet die Vorführung, keine Zeit und keine Punkte.');
@@ -643,8 +785,41 @@ export function direktesErgebnis(a: Minispielaufgabe, ausfuehrung: unknown): { r
       if (grund) throw new Spielfehler('ungueltigeWertung', grund);
       return { ergebnis: objekt.punkte, p: pAusErgebnis('zielschiessen', alsLeistung('zielschiessen', a.bezug), objekt.punkte) };
     }
+    case 'kampf': {
+      if (!('zuege' in objekt)) throw new Spielfehler('falscheWertung', 'Im Kampf zählen die Kommandos.');
+      const grund = pruefeZuege(a.aufgabe, objekt.zuege);
+      if (grund) throw new Spielfehler('ungueltigeWertung', grund);
+      const k = kampfMitZuegen(a, objekt.zuege as readonly KampfZug[]);
+      return { ergebnis: k.eigen, p: pAusErgebnis('kampf', alsLeistung('kampf', a.bezug), k.eigen), gegner: k.gegner, rueckstand: k.rueckstand };
+    }
     default: return a satisfies never;
   }
+}
+
+/**
+ * Spielt einen Kampf mit den Kommandos des Spielers nach. Fehlen Gänge (die App wurde geschlossen, der Spieler hat
+ * aufgegeben), führt der Assistenzmodus sie zu Ende (`ASSISTENZ_P`); so gibt es immer ein Ergebnis.
+ */
+export function kampfMitZuegen(a: Extract<Minispielaufgabe, { disziplin: 'kampf' }>, zuege: readonly KampfZug[]): Kampfausgang {
+  return kampfausgang(kampfZuEnde(a.aufgabe, zuege, erzeugePilot(ASSISTENZ_P, a.aufgabe.seed)));
+}
+
+/** Kampf mit einem simulierten Piloten der Führungsgüte p (Personal, Assistenzmodus, Startaussicht). */
+export function kampfBeiP(a: Extract<Minispielaufgabe, { disziplin: 'kampf' }>, p: number, pilot: Pilot = erzeugePilot(p, a.aufgabe.seed)): Kampfausgang {
+  return kampfausgang(simuliereKampf(a.aufgabe, pilot));
+}
+
+/** Ausgang eines Kampfs für die Wertung: beide Wertungen und der Rückstand in Bändern (für die Blessur). */
+export interface Kampfausgang {
+  readonly eigen: number;
+  readonly gegner: number;
+  /** Bänder, die der eigene Drache am Ende weniger hat als der Gegner (negativ: mehr). */
+  readonly rueckstand: number;
+}
+
+function kampfausgang(z: Kampfzustand): Kampfausgang {
+  const e = z.ergebnis!;
+  return { eigen: rundeErgebnis('kampf', e.wertung.eigen), gegner: rundeErgebnis('kampf', e.wertung.gegner), rueckstand: z.gegner.baender - z.eigen.baender };
 }
 
 /** Bezug einer Aufgabe als Leistung (größer = besser); `null` in der Schau. */
@@ -653,6 +828,7 @@ export function leistungsbezug(a: Minispielaufgabe): Leistungsbezug | null {
     case 'schau': return null;
     case 'rennen': return alsLeistung('rennen', a.bezug);
     case 'zielschiessen': return alsLeistung('zielschiessen', a.bezug);
+    case 'kampf': return alsLeistung('kampf', a.bezug);
     default: return a satisfies never;
   }
 }

@@ -366,3 +366,34 @@ export const LEBEN = {
   mentorTraining: 0.05,
   mentorMax: 2,
 } as const;
+
+// ---------------------------------------------------------------- Blessur
+
+/**
+ * Leichte Blessur nach einer klaren Niederlage im Kampf (vorläufig, abzunehmen; wettbewerbe.md, drachenleben.md). Nichts
+ * Bleibendes: Der Drache wird ein paar Wochen geschont – er startet nicht, trainiert nicht und geht nicht auf
+ * Expedition; gepflegt, gespielt, verpaart und vermittelt werden kann er.
+ * - Klar verloren ist ein Kampf mit mindestens `abRueckstand` Bändern Rückstand am Ende.
+ * - Wahrscheinlichkeit: `chance` · `jeWeiteresBand` je Band Rückstand über `abRueckstand` · (1 + `konstitution` ·
+ *   (50 − Konstitution)/100), höchstens `hoechstens`.
+ * - Dauer: `wochen[0]` Wochen, bei Konstitution unter `langsamUnter` `wochen[1]`.
+ * Später dürfen riskante Wahlen in Abenteuern dasselbe System nutzen (`ziehBlessur`).
+ */
+export const BLESSUR = {
+  abRueckstand: 2,
+  chance: 0.12,
+  jeWeiteresBand: 1.5,
+  konstitution: 1,
+  hoechstens: 0.35,
+  wochen: [2, 3] as const,
+  langsamUnter: 40,
+} as const;
+
+/** Texte zur Blessur (Platzhalter wie bei den Ausflügen, dazu `{woche}`, `{anlass}`). */
+export const BLESSUR_TEXTE = {
+  schonung: '{name} hat eine Blessur und wird geschont; ab Woche {woche} ist {er} wieder einsatzbereit.',
+  lebensbuch: 'Blessur {anlass}: {er} wird ein paar Wochen geschont.',
+  ereignis: '{name} hat sich {anlass} eine Blessur geholt und wird geschont; ab Woche {woche} ist {er} wieder einsatzbereit.',
+  geheilt: '{name} ist wieder ganz gesund.',
+} as const;
+

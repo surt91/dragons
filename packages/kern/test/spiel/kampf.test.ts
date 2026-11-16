@@ -1,0 +1,407 @@
+/**
+ * Kampf (wettbewerbe.md, Kampf): Tafel der Auflösung, Ansage und Finte, Nachspielen, Bezugspiloten, Werte, Ringregeln,
+ * Paarung und Rangliste, Blessur, Techniken und Übungskampf.
+ */
+import { describe, expect, it } from 'vitest';
+import {
+  AUFLOESUNG, BLESSUR, KAMPF, KAMPF_HOECHSTWERTUNG, KOMMANDO, KOMMANDOS, type Kampfaufgabe, type Kommando, NPC_FELD, RINGREGELN,
+  type Spielstand, Spielfehler, TECHNIKEN, TECHNIK, anschlagbrett, baueAus, beendeWoche, bereiteStartVor, blessurChance, blickMitAuge,
+  einsatzGrund, festtageImJahr, gegnerfeld, jahreswertung, kampf, kampfVerlauf, kampfwertung, kampfgegnerIndex, pruefeSchwerpunktZiel,
+  pruefeStart, pruefeTechnik, pruefeUebungslauf, schonungsGrund, startaussicht, startvorbereitung, technikWirkung, uebungsErgebnis,
+  uebungslauf, werteStartAus, festtag, veranstaltung, EINER_JE_GESTUET_TEXT,
+} from '../../src/index.ts';
+import { OHNE_GRAD, aendereDrache, fuegeTierHinzu, leeresGestuet, reich } from './hilfen.ts';
+
+const { erzeugePilot, simuliereKampf, kampfbezug, koeder, loeseGang, absichtNachAnsage, kampfZuEnde } = kampf;
+
+/** Ein Kämpfer mit festen Werten (Wucht je Kommando gleich `w`, sofern nicht anders angegeben). */
+function kaempfer(w: number, anders: Partial<Record<Kommando | 'kraft' | 'erholung' | 'mut', number>> = {}): kampf.Kaempfer {
+  return {
+    werte: { vorstoss: w, abwehr: w, ausweichen: w, odem: w, kraft: 8, erholung: 1, mut: 50, ...anders },
+    kosten: { vorstoss: KOMMANDO.vorstoss.kosten, abwehr: KOMMANDO.abwehr.kosten, ausweichen: KOMMANDO.ausweichen.kosten, odem: KOMMANDO.odem.kosten },
+    auge: 0,
+  };
+}
+
+function aufgabe(seed: number, eigen: kampf.Kaempfer, gegner: kampf.Kaempfer, ringregel: Kampfaufgabe['ringregel'] = 'draengen', fuehrung = 0.5): Kampfaufgabe {
+  const gewichte = { vorstoss: 1, abwehr: 1, ausweichen: 1, odem: 1 };
+  return { ringregel, seed, eigen, gegner: { ...gegner, neigung: { gewichte, finte: 0.2, verrat: 0.6 }, fuehrung } };
+}
+
+function siegquote(n: number, a: (i: number) => Kampfaufgabe, pilot: kampf.Pilotart | number): number {
+  let s = 0;
+  for (let i = 0; i < n; i++) if (simuliereKampf(a(i), erzeugePilot(pilot, i)).ergebnis!.sieger === 'eigen') s++;
+  return s / n;
+}
+
+describe('Tafel der Auflösung', () => {
+  it('ist vollständig, symmetrisch und je Paarung in einem Satz erklärt', () => {
+    for (const a of KOMMANDOS) {
+      for (const b of KOMMANDOS) {
+        const p = AUFLOESUNG[a][b];
+        const q = AUFLOESUNG[b][a];
+        expect(q.art).toBe(p.art);
+        expect(q.satz).toBe(p.satz);
+        expect(p.satz).toMatch(/^[A-ZÄÖÜ].*\.$/);
+        expect(p.satz.split('. ').length).toBe(1);
+        if (p.art === 'vergleich' && q.art === 'vergleich') {
+          const gespiegelt = { ich: 'er', er: 'ich', keiner: 'keiner' } as const;
+          expect(q.vorteil).toBe(gespiegelt[p.vorteil]);
+        }
+      }
+    }
+  });
+
+  it('kein Kommando ist immer das beste: jedes ist gegen genau eines im Vorteil und gegen genau eines im Nachteil', () => {
+    for (const a of KOMMANDOS) {
+      const vorteile = KOMMANDOS.map((b) => AUFLOESUNG[a][b]).filter((p) => p.art === 'vergleich');
+      expect(vorteile.filter((p) => p.art === 'vergleich' && p.vorteil === 'ich')).toHaveLength(1);
+      expect(vorteile.filter((p) => p.art === 'vergleich' && p.vorteil === 'er')).toHaveLength(1);
+    }
+  });
+
+  it('die Antwort nach Lehrbuch ist gegen die Ansage im Vorteil; jede Absicht hat einen Köder für die Finte', () => {
+    const antworten = new Set<Kommando>();
+    for (const k of KOMMANDOS) {
+      const p = AUFLOESUNG[KOMMANDO[k].lehrbuch][k];
+      expect(p.art === 'vergleich' && p.vorteil).toBe('ich');
+      antworten.add(KOMMANDO[k].lehrbuch);
+      expect(koeder(k).length).toBeGreaterThan(0);
+    }
+    expect(antworten.size).toBe(KOMMANDOS.length);
+  });
+
+  it('ein deutlich schwächerer Drache verliert den Gang auch bei richtiger Wahl', () => {
+    const a = aufgabe(1, kaempfer(20), kaempfer(40));
+    const s = { baender: 3, kraft: 8, punkte: 0 };
+    // Der Gegner stößt vor, der Spieler weicht richtig aus – und verliert trotzdem, weil der Gegner doppelt so stark ist.
+    expect(loeseGang(a, s, s, 'ausweichen', 'vorstoss').ausgang).toBe('verloren');
+    // Gleich stark gewinnt die richtige Wahl.
+    expect(loeseGang(aufgabe(1, kaempfer(30), kaempfer(30)), s, s, 'ausweichen', 'vorstoss').ausgang).toBe('gewonnen');
+  });
+});
+
+describe('Ansage und Finte', () => {
+  it('die Ansage ist meist ehrlich; Finten sind selten und oft am feinen Zeichen zu erkennen', () => {
+    let gaenge = 0, finten = 0, verraten = 0;
+    for (let i = 0; i < 200; i++) {
+      const z = simuliereKampf(aufgabe(i, kaempfer(30), kaempfer(30)), erzeugePilot('sauber', i));
+      for (const g of z.gaenge) {
+        gaenge++;
+        if (g.finte) {
+          finten++;
+          if (g.ansage.fein === KOMMANDO[g.gegnerKommando].fein) verraten++;
+        } else {
+          expect(g.ansage.grob).toBe(KOMMANDO[g.gegnerKommando].zeichen);
+        }
+      }
+    }
+    expect(finten / gaenge).toBeGreaterThan(0.1);
+    expect(finten / gaenge).toBeLessThan(0.4);
+    expect(verraten / finten).toBeGreaterThan(0.4);
+  });
+
+  it('das Ruhige Auge zeigt die wahre Absicht, einmal je Kampf', () => {
+    const a = aufgabe(3, { ...kaempfer(30), auge: 1 }, kaempfer(30));
+    const blick = blickMitAuge(a, []);
+    expect(blick.sicher).toBe(true);
+    const z = kampfVerlauf(a, [{ kommando: 'abwehr', auge: true }]);
+    expect(KOMMANDO[z.gaenge[0]!.gegnerKommando].zeichen).toBe(blick.grob);
+    expect(z.augeUebrig).toBe(0);
+    expect(() => blickMitAuge(a, [{ kommando: 'abwehr', auge: true }])).toThrow(Spielfehler);
+    expect(() => kampfVerlauf(a, [{ kommando: 'abwehr', auge: true }, { kommando: 'abwehr', auge: true }])).toThrow(/einmal/);
+    expect(() => kampfVerlauf(aufgabe(3, kaempfer(30), kaempfer(30)), [{ kommando: 'abwehr', auge: true }])).toThrow(/beherrscht/);
+  });
+
+  it('die Lesart des bestmöglichen Piloten ist eine Verteilung; eine sichere Ansage ist sicher', () => {
+    const a = aufgabe(1, kaempfer(30), kaempfer(30));
+    const g = absichtNachAnsage(a, { grob: 'ducken', fein: null, sicher: false });
+    expect(KOMMANDOS.reduce((s, k) => s + g[k], 0)).toBeCloseTo(1, 9);
+    expect(g.vorstoss).toBeGreaterThan(0.5);
+    expect(absichtNachAnsage(a, { grob: 'ducken', fein: null, sicher: true }).vorstoss).toBe(1);
+  });
+});
+
+describe('Nachspielen', () => {
+  it('ist deterministisch und gibt denselben Kampf wie der Pilot, der die Kommandos wählte', () => {
+    for (let i = 0; i < 20; i++) {
+      const a = aufgabe(100 + i, kaempfer(25 + i), kaempfer(30));
+      const sim = simuliereKampf(a, erzeugePilot(0.7, i));
+      const zuege = sim.gaenge.map((g) => ({ kommando: g.kommando }));
+      const nach = kampfVerlauf(a, zuege);
+      expect(nach).toEqual(kampfVerlauf(a, zuege));
+      expect(nach.ergebnis).toEqual(sim.ergebnis);
+      expect(nach.vorbei).toBe(true);
+    }
+  });
+
+  it('zeigt Gang für Gang die nächste Ansage, aber nicht die Absicht', () => {
+    const a = aufgabe(5, kaempfer(30), kaempfer(30));
+    const z0 = kampfVerlauf(a, []);
+    expect(z0.vorbei).toBe(false);
+    expect(z0.ansage).not.toBeNull();
+    expect(Object.keys(z0.ansage!).sort()).toEqual(['fein', 'grob', 'sicher']);
+    const z1 = kampfVerlauf(a, [{ kommando: 'abwehr' }]);
+    expect(z1.gaenge).toHaveLength(1);
+    expect(z1.gaenge[0]!.ansage).toEqual(z0.ansage);
+  });
+
+  it('ungültige Listen sind ein Spielfehler; fehlende Gänge führt ein Pilot zu Ende', () => {
+    const a = aufgabe(7, kaempfer(30), kaempfer(30));
+    expect(() => kampfVerlauf(a, [{ kommando: 'beissen' as Kommando }])).toThrow(Spielfehler);
+    expect(() => kampfVerlauf(a, Array.from({ length: KAMPF.gaenge + 1 }, () => ({ kommando: 'abwehr' as const })))).toThrow(Spielfehler);
+    // Ein überlegener Gegner beendet den Kampf früh; Kommandos danach sind ungültig.
+    const stark = aufgabe(7, kaempfer(10), kaempfer(60));
+    const kurz = simuliereKampf(stark, erzeugePilot('sauber', 1));
+    expect(kurz.gaenge.length).toBeLessThan(KAMPF.gaenge);
+    expect(() => kampfVerlauf(stark, [...kurz.gaenge.map((g) => ({ kommando: g.kommando })), { kommando: 'abwehr' }])).toThrow(/vorbei/);
+    const fertig = kampfZuEnde(a, [], erzeugePilot(0.5, 1));
+    expect(fertig.vorbei).toBe(true);
+    expect(fertig.ergebnis).not.toBeNull();
+  });
+});
+
+describe('Bezugspiloten und Werte', () => {
+  const gleich = (i: number) => aufgabe(i, kaempfer(30), kaempfer(30));
+
+  it('die Bezugspiloten ordnen sich: Zufall < sauber < mittlere Führung < bestmöglich', () => {
+    const q = (p: kampf.Pilotart | number) => siegquote(300, gleich, p);
+    const [z, s, m, b] = [q('zufall'), q('sauber'), q(0.6), q('ideal')];
+    expect(z).toBeLessThan(s + 0.05);
+    expect(s).toBeLessThan(m);
+    expect(m).toBeLessThan(b);
+    expect(b).toBeGreaterThan(0.8);
+    for (let i = 0; i < 30; i++) {
+      const r = kampfbezug(gleich(i));
+      expect(r.null).toBeLessThanOrEqual(r.sauber);
+      expect(r.sauber).toBeLessThanOrEqual(r.ideal);
+    }
+  });
+
+  it('Zucht entscheidet: Gegen 1,6-fache Werte gewinnt auch der bestmögliche Pilot selten', () => {
+    expect(siegquote(300, (i) => aufgabe(i, kaempfer(25), kaempfer(40)), 'ideal')).toBeLessThan(0.15);
+    expect(siegquote(300, (i) => aufgabe(i, kaempfer(40), kaempfer(25)), 'sauber')).toBeGreaterThan(0.85);
+  });
+
+  it('mehr Kraft hilft, Kraft wird nie negativ, ohne Kraft wirkt ein Kommando matt', () => {
+    const wenig = siegquote(300, (i) => aufgabe(i, kaempfer(30, { kraft: 5 }), kaempfer(30)), 0.7);
+    const viel = siegquote(300, (i) => aufgabe(i, kaempfer(30, { kraft: 12 }), kaempfer(30)), 0.7);
+    expect(viel).toBeGreaterThan(wenig);
+    const z = simuliereKampf(aufgabe(9, kaempfer(30, { kraft: 5, erholung: 0.2 }), kaempfer(30)), () => 'vorstoss');
+    for (const g of z.gaenge) expect(g.nachher.eigen.kraft).toBeGreaterThanOrEqual(0);
+    expect(z.gaenge.some((g) => g.matt.eigen)).toBe(true);
+  });
+
+  it('Mut wirkt im Rückstand: Ein ängstlicher Drache kämpft dann schwächer', () => {
+    const vorn = { baender: 3, kraft: 8, punkte: 0 }, hinten = { baender: 1, kraft: 8, punkte: 0 };
+    const mutig = loeseGang(aufgabe(1, kaempfer(30, { mut: 90 }), kaempfer(30)), hinten, vorn, 'vorstoss', 'vorstoss');
+    const bang = loeseGang(aufgabe(1, kaempfer(30, { mut: 10 }), kaempfer(30)), hinten, vorn, 'vorstoss', 'vorstoss');
+    expect(bang.wert.eigen).toBeLessThan(mutig.wert.eigen);
+    const gleichauf = loeseGang(aufgabe(1, kaempfer(30, { mut: 10 }), kaempfer(30)), vorn, vorn, 'vorstoss', 'vorstoss');
+    expect(gleichauf.wert.eigen).toBe(30 * RINGREGELN.draengen.faktor);
+  });
+
+  it('jede Ringregel stärkt ihr Kommando', () => {
+    for (const r of Object.keys(RINGREGELN) as (keyof typeof RINGREGELN)[]) {
+      const k = RINGREGELN[r].kommando;
+      const s = { baender: 3, kraft: 8, punkte: 0 };
+      const andere: Kampfaufgabe['ringregel'] = r === 'draengen' ? 'baenderjagd' : 'draengen';
+      expect(loeseGang(aufgabe(1, kaempfer(30), kaempfer(30), r), s, s, k, k).wert.eigen)
+        .toBeGreaterThan(loeseGang(aufgabe(1, kaempfer(30), kaempfer(30), andere), s, s, k, k).wert.eigen);
+    }
+  });
+
+  it('Wertung: Sieger stehen vor Verlierern, dann zählen die Punkte', () => {
+    for (let i = 0; i < 50; i++) {
+      const e = simuliereKampf(gleich(i), erzeugePilot(0.6, i)).ergebnis!;
+      const ich = kampfwertung(e.wertung.eigen), er = kampfwertung(e.wertung.gegner);
+      expect(ich.sieg).toBe(e.sieger === 'eigen');
+      expect(er.sieg).toBe(e.sieger === 'gegner');
+      if (e.sieger !== 'keiner') expect(Math.max(e.wertung.eigen, e.wertung.gegner)).toBeGreaterThan(Math.min(e.wertung.eigen, e.wertung.gegner));
+      expect(e.wertung.eigen).toBeLessThanOrEqual(KAMPF_HOECHSTWERTUNG);
+    }
+  });
+});
+
+// ---------------------------------------------------------------- Im Wettbewerb
+
+/** Gestüt mit einem Glutdrachen in der Woche des ersten Festtags. */
+function kampfstall(seed = 1, art: 'glutdrache' | 'funkendrache' = 'glutdrache') {
+  const f = festtageImJahr(1)[0]!;
+  let s: Spielstand = { ...reich(leeresGestuet(seed)), woche: f.woche };
+  const ids: string[] = [];
+  for (let i = 0; i < 2; i++) {
+    const r = fuegeTierHinzu(s, { art, geschlecht: 'maennlich', alter: 60 });
+    s = r.stand;
+    ids.push(r.id);
+  }
+  const v = f.veranstaltungen.find((x) => x.liga === 'dorf' && x.disziplin === 'kampf')!;
+  return { s, ids, v, f };
+}
+
+describe('Kampf im Wettbewerb', () => {
+  it('jeder Festtag hat je Liga einen Kampf mit Ringregel; die Ringregel wechselt', () => {
+    const regeln = new Set<string>();
+    for (const f of festtageImJahr(1)) {
+      const k = f.veranstaltungen.filter((v) => v.disziplin === 'kampf');
+      expect(k).toHaveLength(3);
+      for (const v of k) expect(v.ringregel).toBe(f.ringregel);
+      regeln.add(f.ringregel);
+    }
+    expect(regeln.size).toBe(Object.keys(RINGREGELN).length);
+  });
+
+  it('je Gestüt kämpft ein Drache je Veranstaltung; so wird nie gegen einen eigenen gelost', () => {
+    const { s, ids, v } = kampfstall();
+    expect(pruefeStart(s, v.id, ids[0]!)).toBeNull();
+    const r = bereiteStartVor(s, v.id, ids[0]!, { fuehrung: 'personal' });
+    expect(pruefeStart(r.stand, v.id, ids[1]!)).toBe(EINER_JE_GESTUET_TEXT);
+    // Der Losgegner ist einer der Gegner, nie ein eigener.
+    expect(r.vorbereitung.kampfgegner?.gestuet).not.toBe(s.gestuet.name);
+    expect(r.vorbereitung.feld).toHaveLength(6);
+  });
+
+  it('der Losgegner bekommt sein Ergebnis aus dem Kampf; die Rangliste hat Sieger vor Verlierern', () => {
+    for (const seed of [1, 2, 3, 4]) {
+      const { s, ids, v } = kampfstall(seed);
+      const r0 = bereiteStartVor(s, v.id, ids[0]!);
+      const a = r0.vorbereitung.aufgabe;
+      if (a.disziplin !== 'kampf') throw new Error('kein Kampf');
+      const r = werteStartAus(r0.stand, r0.vorbereitung.start.id, { zuege: [{ kommando: 'abwehr' }] });
+      const e = r.ergebnis;
+      expect(e.rangliste).toHaveLength(8);
+      expect(e.zweikampf).toBeDefined();
+      const los = kampfgegnerIndex(s.zufall.seed, v)!;
+      const gegner = gegnerfeld(s.zufall.seed, v, OHNE_GRAD)[los]!;
+      const eintrag = e.rangliste.find((x) => !x.eigen && x.gestuet === gegner.gestuet)!;
+      expect(eintrag.ergebnis).toBe(e.zweikampf!.gegnerErgebnis);
+      // Nie gewinnen beide Seiten einer Paarung.
+      expect(kampfwertung(e.ergebnis).sieg && kampfwertung(e.zweikampf!.gegnerErgebnis).sieg).toBe(false);
+      const siege = e.rangliste.map((x) => kampfwertung(x.ergebnis).sieg);
+      const ersterVerlierer = siege.indexOf(false);
+      if (ersterVerlierer >= 0) expect(siege.slice(ersterVerlierer).every((x) => !x)).toBe(true);
+      // Die Jahreswertung liest das Ergebnis aus diesem Kampf.
+      const spaeter = { ...r.stand, woche: r.stand.woche + 1 };
+      expect(jahreswertung(spaeter).tabellen.some((t) => t.disziplin === 'kampf' && t.rangliste.some((x) => x.eigen && x.punkte > 0))).toBe(e.platz <= 4);
+    }
+  });
+
+  it('Personal und Assistenzmodus tragen den Kampf aus; die Startaussicht nennt den Gegner', () => {
+    const { s, ids, v } = kampfstall(5);
+    const a = startaussicht(s, v.id, ids[0]!);
+    expect(a.kampfgegner).not.toBeNull();
+    expect(a.teilnehmer).toBe(8);
+    const brett = anschlagbrett(s).eintraege.find((x) => x.veranstaltung.id === v.id)!;
+    expect(brett.kampf?.ringregel.name).toBe(RINGREGELN[v.ringregel!].name);
+    expect(brett.kampf?.gegner?.gestuet).toBe(a.kampfgegner?.gestuet);
+    const r0 = bereiteStartVor(s, v.id, ids[0]!, { fuehrung: 'personal' });
+    const r = werteStartAus(r0.stand, r0.vorbereitung.start.id, 'coach');
+    expect(r.ergebnis.quelleP).toBe('coach');
+    expect(r.ergebnis.zweikampf).toBeDefined();
+    const assistiert = { ...s, einstellungen: { assistenzmodus: true } };
+    const r1 = bereiteStartVor(assistiert, v.id, ids[0]!);
+    expect(startvorbereitung(r1.stand, r1.vorbereitung.start.id).kampfgegner).toEqual(r1.vorbereitung.kampfgegner);
+    expect(werteStartAus(r1.stand, r1.vorbereitung.start.id, { zuege: [] }).ergebnis.quelleP).toBe('assistenz');
+  });
+
+  it('Gegner erreichen fast nie die Höchstwertung', () => {
+    let alle = 0, hoechste = 0;
+    for (const seed of [1, 2, 3]) {
+      for (const f of festtageImJahr(1).concat(festtageImJahr(2))) {
+        for (const v of f.veranstaltungen.filter((x) => x.disziplin === 'kampf')) {
+          for (const g of gegnerfeld(seed, v, OHNE_GRAD)) {
+            alle++;
+            if (g.ergebnis >= KAMPF_HOECHSTWERTUNG) hoechste++;
+          }
+        }
+      }
+    }
+    expect(hoechste / alle).toBeLessThan(0.05);
+  });
+
+  it('die Gegner einer Liga sind stärker als die der Liga darunter', () => {
+    const mittel = (liga: 'dorf' | 'regional' | 'koeniglich') => {
+      const werte = festtageImJahr(1).flatMap((f) => f.veranstaltungen.filter((v) => v.disziplin === 'kampf' && v.liga === liga))
+        .flatMap((v) => gegnerfeld(1, v, OHNE_GRAD).map((g) => g.basiswert));
+      return werte.reduce((a, b) => a + b, 0) / werte.length;
+    };
+    expect(mittel('regional')).toBeGreaterThan(mittel('dorf'));
+    expect(mittel('koeniglich')).toBeGreaterThan(mittel('regional'));
+    expect(NPC_FELD.dorf.kampfArten.lindwurm).toBe(0);
+  });
+});
+
+describe('Blessur', () => {
+  it('nur nach klarer Niederlage, begrenzt, eine geringe Konstitution macht sie wahrscheinlicher', () => {
+    expect(blessurChance(BLESSUR.abRueckstand - 1, 30)).toBe(0);
+    expect(blessurChance(BLESSUR.abRueckstand, 30)).toBeGreaterThan(blessurChance(BLESSUR.abRueckstand, 70));
+    expect(blessurChance(BLESSUR.abRueckstand + 1, 50)).toBeGreaterThan(blessurChance(BLESSUR.abRueckstand, 50));
+    for (const r of [2, 3]) for (const k of [0, 50, 100]) expect(blessurChance(r, k)).toBeLessThanOrEqual(BLESSUR.hoechstens);
+  });
+
+  it('kommt selten, schont ein paar Wochen (kein Start, kein Training, Pflege geht) und heilt im Wochenlauf', () => {
+    let gesehen = 0;
+    let starts = 0;
+    for (let seed = 1; seed <= 60 && gesehen < 2; seed++) {
+      const { s, ids, v } = kampfstall(seed, 'funkendrache');
+      // Ein schwacher, ängstlicher Drache gegen die Dorfliga
+      const t = aendereDrache(s, ids[0]!, { entwicklung: Object.fromEntries(Object.keys(s.drachen[ids[0]!]!.entwicklung).map((k) => [k, 0.3])) as Spielstand['drachen'][string]['entwicklung'] });
+      const r0 = bereiteStartVor(t, v.id, ids[0]!);
+      const r = werteStartAus(r0.stand, r0.vorbereitung.start.id, 0);
+      starts++;
+      if (r.ergebnis.blessurBis === undefined) continue;
+      gesehen++;
+      const d = r.stand.drachen[ids[0]!]!;
+      expect(d.blessur).toEqual({ seit: t.woche, bis: r.ergebnis.blessurBis });
+      expect(d.lebensbuch.at(-1)!.art).toBe('blessur');
+      expect(r.ergebnis.blessurBis! - t.woche - 1).toBeGreaterThanOrEqual(BLESSUR.wochen[0]);
+      expect(r.ergebnis.blessurBis! - t.woche - 1).toBeLessThanOrEqual(BLESSUR.wochen[1]);
+      let x = beendeWoche(r.stand).stand;
+      expect(schonungsGrund(x, d.id)).toMatch(/geschont/);
+      expect(einsatzGrund(x, d.id)).toMatch(/geschont/);
+      expect(pruefeSchwerpunktZiel(x, { taetigkeit: 'trainieren', ziel: d.id, disziplin: 'kampf' })).toMatch(/geschont/);
+      expect(pruefeSchwerpunktZiel(x, { taetigkeit: 'pflegen', ziel: d.id })).toBeNull();
+      while (x.woche < r.ergebnis.blessurBis!) x = beendeWoche(x).stand;
+      expect(x.drachen[d.id]!.blessur).toBeUndefined();
+      expect(schonungsGrund(x, d.id)).toBeNull();
+    }
+    expect(gesehen).toBeGreaterThan(0);
+    expect(gesehen / starts).toBeLessThan(0.5);
+  });
+});
+
+describe('Techniken, Kampfring und Übungskampf', () => {
+  it('die Übungstechniken senken Kosten nur unter ihrer Ringregel; das Ruhige Auge gilt in jedem Kampf', () => {
+    const gelernt = { techniken: { rammstoss: TECHNIK.tage, ruhigesAuge: TECHNIK.tage } };
+    for (const f of festtageImJahr(1)) {
+      const v = f.veranstaltungen.find((x) => x.disziplin === 'kampf')!;
+      const h = technikWirkung(gelernt, v).handhabung;
+      expect(h.vorstossKosten).toBe(v.ringregel === 'draengen' ? -1 : 0);
+      expect(h.ruhigesAuge).toBe(1);
+    }
+    expect(TECHNIKEN.ruhigesAuge!.lernweg.weg).toBe('lehrauftrag');
+    for (const id of ['rammstoss', 'kurzerAtem', 'schweiffinte']) expect(TECHNIKEN[id]!.wirkung.art).toBe('handhabung');
+  });
+
+  it('der Übungskampf am Kampfring ändert nichts am Stand und wertet die Kommandos', () => {
+    const { s, ids } = kampfstall(2);
+    const ziel = { disziplin: 'kampf' as const, ringregel: 'flammengang' as const };
+    expect(pruefeUebungslauf(s, ids[0]!, ziel)).toMatch(/Kampfring/);
+    const gebaut = baueAus(s, 'kampfring');
+    const lauf = uebungslauf(gebaut, ids[0]!, ziel);
+    expect(lauf.aufgabe.disziplin).toBe('kampf');
+    const e = uebungsErgebnis(lauf, { zuege: [{ kommando: 'abwehr' }, { kommando: 'odem' }] });
+    expect(e.gegner).toBeDefined();
+    expect(e.p).toBeGreaterThanOrEqual(0);
+    expect(pruefeTechnik(gebaut, ids[0]!, 'kurzerAtem')).toBeNull();
+    expect(pruefeTechnik(gebaut, ids[0]!, 'ruhigesAuge')).toMatch(/Coach/);
+  });
+
+  it('eine Veranstaltung des Kampfs ist über ihre ID zu finden; der Festtag nennt die Ringregel', () => {
+    const f = festtageImJahr(1)[1]!;
+    const v = f.veranstaltungen.find((x) => x.disziplin === 'kampf')!;
+    expect(veranstaltung(v.id)).toEqual(v);
+    expect(festtag(f.id).ringregel).toBe(v.ringregel);
+    expect(v.name).toContain(RINGREGELN[v.ringregel!].name);
+  });
+});

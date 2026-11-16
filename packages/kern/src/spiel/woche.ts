@@ -39,8 +39,9 @@ import { rivalenPost } from './rivalen-post.ts';
 import { abschiedBeiHaltern, halterWoche } from './halter.ts';
 import { kinderstubeImWochenwechsel } from './kinderstube.ts';
 import { lehrauftraegeImWochenwechsel } from './trainingsplatz.ts';
+import { heileBlessuren } from './blessur.ts';
 import { expeditionenImWochenwechsel } from './expedition.ts';
-import { istUnterwegs } from './unterwegs.ts';
+import { istUnterwegs, schonungsGrund } from './unterwegs.ts';
 import { werkbankImWochenwechsel } from './werkbank.ts';
 import { gedenktafelBeimAbschied } from './trophaeenzimmer.ts';
 import { halterBriefe, zuchtbuchGebuehr } from './zuchtbuch.ts';
@@ -212,7 +213,7 @@ export function beendeWoche(stand: Spielstand): { stand: Spielstand; bericht: Wo
         * (plan.training ? anlagenTrainingsFaktor(s, plan.training) : 1),
       erschoepfungsFaktor: hatEigenheit(d0, 'faulpelz') ? EIGENHEIT_WIRKUNG.faulpelzErschoepfung : 1,
       // Ruheständler und Drachen auf Expedition trainieren nicht.
-      ohneTraining: d0.status === 'ruhestand' || istUnterwegs(s, d0.id),
+      ohneTraining: d0.status === 'ruhestand' || istUnterwegs(s, d0.id) || schonungsGrund(s, d0.id) !== null,
     });
     futter += r.kosten;
     ereignisse.push(...r.ereignisse);
@@ -318,6 +319,11 @@ export function beendeWoche(stand: Spielstand): { stand: Spielstand; bericht: Wo
   const lehre = lehrauftraegeImWochenwechsel(s);
   s = lehre.stand;
   ereignisse.push(...lehre.ereignisse);
+
+  // Blessuren aus dem Kampf heilen, sobald die Schonung vorbei ist.
+  const heilung = heileBlessuren(s);
+  s = heilung.stand;
+  ereignisse.push(...heilung.ereignisse);
 
   // Werkbank (was bis zur nächsten Woche in Arbeit lag) und Expeditionen (Brief von unterwegs, Rückkehr).
   const werkstueck = werkbankImWochenwechsel(s);

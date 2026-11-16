@@ -3,6 +3,7 @@
  * Stelle für alle Ranglisten, Briefe und Fenster: Was gleich aussieht, ist auch gleich (gerundet wird im Kern auf
  * genau die Stellen der Anzeige), und was besser aussieht, steht weiter vorn.
  */
+import { KAMPF_PUNKTE } from './daten/minispiele.ts';
 import { WERTUNG, type Einheit } from './daten/wettbewerb.ts';
 import type { Disziplin } from './typen.ts';
 
@@ -40,10 +41,27 @@ function zeitText(sekunden: number): string {
   return `${min}:${rest < 10 ? '0' : ''}${zahl(rest, 2)}`;
 }
 
+/**
+ * Kampfwertung in Sieg und Punkte zerlegt: Ein Sieg zählt `KAMPF_PUNKTE.sieg` vor den Punkten (so stehen Sieger vor
+ * Verlierern). Die eine Stelle, die die Zahl der Rangliste so liest.
+ */
+export function kampfwertung(wertung: number): { readonly sieg: boolean; readonly punkte: number } {
+  const sieg = wertung >= KAMPF_PUNKTE.sieg;
+  return { sieg, punkte: Math.round(sieg ? wertung - KAMPF_PUNKTE.sieg : wertung) };
+}
+
+function punkteText(x: number): string {
+  return `${x} ${x === 1 ? 'Punkt' : 'Punkte'}`;
+}
+
 const TEXT: Readonly<Record<Einheit, (x: number, stellen: number) => string>> = {
   zeit: (x) => zeitText(x),
   punkte: (x, stellen) => `${zahl(x, stellen)} ${x === 1 ? 'Punkt' : 'Punkte'}`,
   richterpunkte: (x, stellen) => `${zahl(x, stellen)} Punkte`,
+  kampf: (x) => {
+    const k = kampfwertung(x);
+    return `${k.sieg ? 'Sieg' : 'ohne Sieg'}, ${punkteText(k.punkte)}`;
+  },
 };
 
 /** Ergebnis als Text in der Einheit der Disziplin: „1:23,45“, „37 Punkte“, „78,4 Punkte“. */
@@ -62,7 +80,7 @@ export function wertungsName(disziplin: Disziplin): string {
   return WERTUNGS_NAMEN[WERTUNG[disziplin].einheit];
 }
 
-const WERTUNGS_NAMEN: Readonly<Record<Einheit, string>> = { zeit: 'Zeit', punkte: 'Punkte', richterpunkte: 'Punkte' };
+const WERTUNGS_NAMEN: Readonly<Record<Einheit, string>> = { zeit: 'Zeit', punkte: 'Punkte', richterpunkte: 'Punkte', kampf: 'Wertung' };
 
 /**
  * Abstand zu einem besseren Ergebnis als Text: „+2,31 s“ im Rennen, „−4“ bei Punkten; `null`, wenn `x` nicht
@@ -71,13 +89,15 @@ const WERTUNGS_NAMEN: Readonly<Record<Einheit, string>> = { zeit: 'Zeit', punkte
 export function abstandText(disziplin: Disziplin, x: number, besser: number): string | null {
   if (!besserAls(disziplin, besser, x)) return null;
   const w = WERTUNG[disziplin];
-  return ABSTAND[w.einheit](zahl(Math.abs(rundeErgebnis(disziplin, x - besser)), w.stellen));
+  return ABSTAND[w.einheit](zahl(Math.abs(rundeErgebnis(disziplin, x - besser)), w.stellen), x, besser);
 }
 
-const ABSTAND: Readonly<Record<Einheit, (betrag: string) => string>> = {
+const ABSTAND: Readonly<Record<Einheit, (betrag: string, x: number, besser: number) => string>> = {
   zeit: (d) => `+${d} s`,
   punkte: (d) => `−${d}`,
   richterpunkte: (d) => `−${d}`,
+  // Zwischen Sieg und Niederlage gibt es keinen Abstand in Punkten.
+  kampf: (d, x, besser) => (kampfwertung(x).sieg === kampfwertung(besser).sieg ? `−${d}` : 'ohne Sieg'),
 };
 
 /**

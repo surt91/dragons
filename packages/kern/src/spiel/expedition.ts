@@ -40,7 +40,7 @@ import {
   mitZeitraumEreignis, zufallsname,
 } from './grundlagen.ts';
 import { briefschluss, schreibeBrief } from './post.ts';
-import { abwesenheitsGrund, expeditionenVon, halbzeitWoche, zurueckText } from './unterwegs.ts';
+import { einsatzGrund, expeditionenVon, halbzeitWoche, zurueckText } from './unterwegs.ts';
 import { alleErfuellt } from './voraussetzungen.ts';
 import { rezeptFuer } from './werkbank.ts';
 import {
@@ -114,7 +114,7 @@ function drachenGrund(stand: Spielstand, def: ExpeditionDef, drachenId: string):
   const d = stand.drachen[drachenId];
   if (!d || !istEigen(d)) return EXPEDITION_TEXTE.nichtEigen;
   if (d.status === 'ruhestand') return fuelleText(EXPEDITION_TEXTE.ruhestand, d);
-  const weg = abwesenheitsGrund(stand, drachenId);
+  const weg = einsatzGrund(stand, drachenId);
   if (weg) return weg;
   if (!EXPEDITION.abPhasen.includes(lebensphase(d, stand.woche))) return fuelleText(EXPEDITION_TEXTE.zuJung, d);
   if (def.reiten) {

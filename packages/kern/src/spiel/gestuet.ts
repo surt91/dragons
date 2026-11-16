@@ -74,6 +74,7 @@ const BELEGT: { readonly [g in GebaeudeId]: (stand: Spielstand) => number } = {
   praesentationsring: () => 0,
   flugparcours: () => 0,
   schiessstand: () => 0,
+  kampfring: () => 0,
 };
 
 /** Alles über ein Gebäude für Übersicht und Bauplatz-Schilder. */

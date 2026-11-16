@@ -127,9 +127,11 @@ export function jeDisziplin<T>(wert: (d: Disziplin) => T): Record<Disziplin, T> 
   return Object.fromEntries(DISZIPLINEN.map((d) => [d, wert(d)])) as Record<Disziplin, T>;
 }
 
-/** Summe der Erfahrung über alle Disziplinen (je 0–100). */
-export function erfahrungsSumme(d: Pick<Drache, 'erfahrung'>): number {
-  return DISZIPLINEN.reduce((s, x) => s + d.erfahrung[x], 0);
+/** Summe der Erfahrung über die `anzahl` erfahrensten Disziplinen (je 0–100; ohne Angabe über alle). */
+export function erfahrungsSumme(d: Pick<Drache, 'erfahrung'>, anzahl: number = DISZIPLINEN.length): number {
+  // Die schwächsten fallen weg; addiert wird in der Reihenfolge von `DISZIPLINEN` (gleiche Rundung wie bisher).
+  const weg = new Set([...DISZIPLINEN].sort((a, b) => d.erfahrung[a] - d.erfahrung[b]).slice(0, Math.max(0, DISZIPLINEN.length - anzahl)));
+  return DISZIPLINEN.reduce((s, x) => (weg.has(x) ? s : s + d.erfahrung[x]), 0);
 }
 
 export function alterInWochen(drache: Pick<Drache, 'geschluepft'>, woche: number): number {

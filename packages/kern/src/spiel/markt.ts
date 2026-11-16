@@ -42,7 +42,7 @@ export function marktwert(d: Drache, woche: number, ph: Phaenotyp = phaenotypVon
   const phase: Lebensphase = lebensphase(d, woche, ph);
   const titel = 1 + Math.min(MARKT.maxTitelBonus, MARKT.jeTitel * d.titel.length);
   const krank = ph.erkrankungen.length > 0 ? MARKT.krankFaktor : 1;
-  const erfahrung = 1 + (MARKT.erfahrungsBonus * erfahrungsSumme(d)) / (100 * DISZIPLINEN.length);
+  const erfahrung = 1 + (MARKT.erfahrungsBonus * erfahrungsSumme(d, MARKT.erfahrungsDisziplinen)) / (100 * MARKT.erfahrungsDisziplinen);
   return grund * (MARKT.qualitaetSockel + qualitaet(d, woche, ph)) * MARKT.phase[phase] * (1 + ph.potenzial.seltenheit / 100) * titel * krank * erfahrung;
 }
 

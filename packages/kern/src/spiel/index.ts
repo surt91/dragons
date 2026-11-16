@@ -12,25 +12,33 @@ export {
   NPC_OFFENE_KLASSE, NPC_SCHAU_HALTUNG, NPC_TAGESFORM, AUSSICHT_STUFEN, RIVALEN, RIVALEN_GESTUETE, RIVALE_SCHWERPUNKT, GAST_GESTUETE,
   RENNKLASSEN, RENNKLASSE_REIHENFOLGE, NPC_NIVEAU_GRENZEN, DISZIPLIN, DISZIPLIN_NAMEN, ARTIKEL, ZIELBAHNEN, ZIELBAHN_REIHENFOLGE,
   ZIELSCHIESSEN, WERTUNG, FUEHRUNG_WORTE, DRACHE_IM_FELD, type Einheit, type WertungDef, type Zielwerte, type Zielgewichte, type ZielbahnDef, type DisziplinDef, type Genus, type NpcStaerke, type NpcArtwerte, type NpcFeldDef, type Rennwerte, type Renngewichte, type RennklasseDef, type LigaDef, type FesttagDef, type RivaleDef,
-  RIVALEN_IDS, type RivaleId, type RivalenGestuetDef,
+  RIVALEN_IDS, type RivaleId, type RivalenGestuetDef, SPARRING, type Kampfattribute,
 } from './daten/wettbewerb.ts';
 export {
   RENNLAUF, RENNSTRECKEN, RENN_WELT_HOEHE, SCHIESSSTAND, SCHIESSSTAND_BREITE, SCHIESSSTAND_HOEHE, SCHUSS_PUNKTE, BAHN_REGEL, KRUG_LADUNG,
   KRUG_BAUCH, FUEHRUNG, KEINE_HANDHABUNG, type Handhabung, type ZielForm, type BahnRegel, type RennstreckeDef,
   PROBEN_KULISSEN, PROBE, KARTE_LESEN, KARTE_LESEN_GRUENDE, GELAENDE, LANDMARKEN, HIMMELSRICHTUNGEN, type ProbenKulisse,
   type ProbenAufgabeDef, type ProbenDisziplin, type GelaendeId, type LandmarkeId, type Himmelsrichtung, type HinweisArt, type KartenDef,
+  KOMMANDOS, KOMMANDO, ZEICHEN, FEINE_ZEICHEN, AUFLOESUNG, RINGREGELN, RINGREGEL_REIHENFOLGE, KAMPF, KAMPF_PUNKTE, ANSAGE, KAMPF_TECHNIK,
+  type Kommando, type KommandoDef, type Zeichen, type FeinesZeichen, type PaarungDef, type RingregelDef, type KampfAttribut,
 } from './daten/minispiele.ts';
 /** Minispiele, deren Ergebnis die Wertung ist (ADR 0021): die Logik von Rennen und Zielschießen ohne DOM. */
 export * as rennlauf from './minispiele/rennlauf.ts';
 export * as schiessstand from './minispiele/schiessstand.ts';
 /** „Karte lesen“, das Minispiel der Schatzsuchen: Karte, Hinweise, Zeiger, Grabung (ohne DOM). */
 export * as kartelesen from './minispiele/kartelesen.ts';
+/** Bänderkampf (wettbewerbe.md, Kampf): Gang für Gang, Ansage und Finte, Piloten und Bezug (ohne DOM). */
+export * as kampf from './minispiele/kampf.ts';
+export {
+  kampfVerlauf, blickMitAuge, KAMPF_HOECHSTWERTUNG, type Kampfaufgabe, type Kampfzustand, type KampfZug, type Ansage, type Gang,
+  type Gangausgang, type Kampfwerte, type Kaempfer, type Kampfbezug, type Kampfergebnis, type Seite,
+} from './minispiele/kampf.ts';
 export {
   P_SAUBER, SPIELSTAERKEN, auf01, pAusLeistung, leistungBeiP, wert, type Spielstaerke, type Leistungsbezug, type Leistungswerte,
 } from './minispiele/fuehrung.ts';
 export {
   rundeErgebnis, besserAls, ordnung, platzUnter, ergebnisText, ergebnisZahl, wertungsName, abstandText, inHeutigerEinheit, ordnungFuer,
-  gespeichertesErgebnisText,
+  gespeichertesErgebnisText, kampfwertung,
 } from './wettbewerb-einheit.ts';
 export {
   rennstrecke, schiessaufgabe, rennbezug, schiessbezug, alsLeistung, ergebnisBeiP, pAusErgebnis, pruefeRennzeit, pruefePunkte,
@@ -45,8 +53,9 @@ export {
 export {
   BINDUNG, BINDUNGSSTUFEN, STIMMUNG, STIMMUNGEN, SCHWERPUNKTE_JE_JAHRESZEIT, TAETIGKEITEN, ZUWENDUNG, COACH_TRAINING_JE_SKILL,
   EIGENHEITEN, EIGENHEIT_WIRKUNG, BESCHAEFTIGUNGEN, ERFAHRUNG, LEBEN, VORLIEBEN_ERBGANG, VORLIEBEN_PRAEGUNG,
-  type BindungsstufeDef, type StimmungDef, type TaetigkeitDef, type EigenheitDef,
+  type BindungsstufeDef, type StimmungDef, type TaetigkeitDef, type EigenheitDef, BLESSUR, BLESSUR_TEXTE,
 } from './daten/drachenleben.ts';
+export { blessurChance, blessurWochen, ziehBlessur, mitBlessur } from './blessur.ts';
 export { EI_SCHALE, EI_MUSTER, EI_FORM, EI_ZEICHNUNG } from './daten/eier.ts';
 export {
   BESONDERE_TAGE, TECHNIKEN, TECHNIK, MEISTERTECHNIK, LEHRAUFTRAG, SCHAUVORBEREITUNG, BRUTPFLEGE_TAG, TAG_TEXTE, type TechnikDef,
@@ -83,7 +92,7 @@ export {
   type EinflussPosten, type ExpeditionInfo, type ExpeditionZustand, type ExpeditionsPlanung, type ExpeditionsKandidat, type AusruestungsZeile,
 } from './expedition.ts';
 export {
-  unterwegs, istUnterwegs, abwesenheitsGrund, expeditionDes, halbzeitWoche, KEINE_EXPEDITIONEN, type Unterwegs,
+  unterwegs, istUnterwegs, abwesenheitsGrund, schonungsGrund, einsatzGrund, expeditionDes, halbzeitWoche, KEINE_EXPEDITIONEN, type Unterwegs,
 } from './unterwegs.ts';
 export { BINDUNGSMOMENTE, BINDUNGSMOMENT_MOEGLICHKEIT, BINDUNGSMOMENT_ABSENDER, type MomentWesen } from './daten/bindungsmomente.ts';
 export { HALTE, HALT_TEXTE } from './daten/halte.ts';
@@ -187,7 +196,7 @@ export {
 } from './aufzucht.ts';
 export {
   veranstaltungenInWoche, kalenderVorschau, veranstaltung, festtag, festtagInWoche, festtageImJahr, naechsterFesttag,
-  festtagVorschau, artklasse, rennart, zielbahnVon, type Veranstaltung, type Festtag,
+  festtagVorschau, artklasse, rennart, zielbahnVon, ringregelVon, imWettbewerb, wettbewerbImAkkusativ, type Veranstaltung, type Festtag,
 } from './festtage.ts';
 export {
   rassestandard, standardtreue, standardvergleich, vergleicheAussehen, idealPhaenotyp, idealstandardVon, standardArtVon,
@@ -197,8 +206,10 @@ export {
 export {
   basiswert, schauwert, schauIdealwert, korridor, korridorFuer, korridorEinfluesse, gegnerfeld, feldBesetzung, coachP, erwartungP, rennwert, startFahrwerte, startZielwerte, verschiebung,
   rennGewichte, zielwert, zielwerteVon, zielGewichte, startbedingungen, leistungsbezug, imKorridor, schauErgebnis, type Basiswert, type KorridorEinfluss,
-  type Minispielaufgabe, type FeldStarter,
+  type Minispielaufgabe, type FeldStarter, gegnerImFeld, kampfgegner, kampfgegnerIndex, kampfBeiP, kampfMitZuegen, startKampfwerte,
+  type Kampfgegner, type Kampfgegnerwahl, type Kampfausgang,
 } from './wettbewerb-wertung.ts';
+export { kampfwerte, kampfattributeVon, kampfBasiswert, type KampfNpc } from './wettbewerb-kampf.ts';
 export {
   zielfuehrung, zielwind, zielscheiben, type Zielschiessaufgabe, type Zielfuehrung, type Zielwind, type Zielscheibe,
 } from './zielschiessen.ts';
@@ -207,10 +218,10 @@ export {
   pruefeFuehrung, setzeFuehrung, startzahlenSichtbar, festtagNennbar, offenerSelbstStart, festtagErledigt, ligaRuf, rufDeckelText,
   RUF_JE_FESTTAG_TEXT, veranstaltungFuer, klassenGrund, zuchtRuf, zuchtRufDeckel, zuchtRufText, letzteBegegnung, begegnungsSchluessel,
   begegnungsText, meistertitel, zielschiessAufgabe, feldVor, type Ausfuehrung, CHAMPION_SIEGE, istChampion, istMeistersieg, archivierteRangliste, archiviereErgebnisse, archiviereWettbewerb,
-  type Startvorbereitung, type GegnerAnzeige, type Nennung, type Nennungen, type NennungsOptionen, type PersonalFuehrung,
+  type Startvorbereitung, type GegnerAnzeige, type Nennung, type Nennungen, type NennungsOptionen, type PersonalFuehrung, EINER_JE_GESTUET_TEXT,
 } from './wettbewerb.ts';
 export {
-  startaussicht, anschlagbrett, pokale, ranglistenZeilen, ergebnisWorte, type ErgebnisWorte, EINSCHAETZUNG_NAMEN, type RanglistenZeile, type Pokal, type Startaussicht,
+  startaussicht, anschlagbrett, kampfAushang, pokale, ranglistenZeilen, ergebnisWorte, type ErgebnisWorte, EINSCHAETZUNG_NAMEN, type RanglistenZeile, type Pokal, type Startaussicht,
   type Aussichtsstufe, type Einschaetzung, type AussichtZahlen, type Anschlagbrett, type AnschlagEintrag,
 } from './wettbewerb-anzeige.ts';
 export {

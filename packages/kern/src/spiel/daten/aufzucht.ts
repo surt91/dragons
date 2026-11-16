@@ -79,6 +79,8 @@ export const TRAINING: Readonly<Record<Disziplin, { readonly name: string; reado
   schau: { name: 'Präsentationsring', attribute: { konstitution: 0.3 }, praesentation: 1 },
   // Odem-Kraft und -Reichweite wachsen nur mit Elementarstoff (`NAEHRSTOFF_JE_ATTRIBUT`); die Gelassenheit ist Anlage.
   zielschiessen: { name: 'Schießstand', attribute: { praezision: 1, odemKraft: 0.8, odemReichweite: 0.8 }, praesentation: 0 },
+  // Kampfring (vorläufig, abzunehmen): Stärke und Ausdauer voll, Wendigkeit etwas.
+  kampf: { name: 'Kampfring', attribute: { staerke: 1, ausdauer: 1, wendigkeit: 0.5 }, praesentation: 0 },
 };
 
 export const LEBENSPHASEN: readonly { readonly phase: Lebensphase; readonly name: string; readonly abWoche: number }[] = [

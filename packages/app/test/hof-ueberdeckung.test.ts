@@ -3,7 +3,7 @@
  * Jahreszeit (Rückmeldung 2026-11-17: Der Trainingsplatz lag hinter dem Grasfleck des Kontors, der seinen Zaun mit harter
  * Kante abschnitt).
  *
- * Gemessen an den nicht durchsichtigen Flächen (`hof-umrisse.json`, geschrieben von `werkzeuge/raeume/umrisse.py`), nicht
+ * Gemessen an den nicht durchsichtigen Flächen (`umrisse.json`, geschrieben von `werkzeuge/raeume/umrisse.py`), nicht
  * an den Rechtecken: Labor und Kontor, Stall und Bruthaus überlappen schon als Rechtecke, und das Dach des vorderen steht
  * dort zu Recht vor dem Fuß des hinteren. Zulässig ist eine Überdeckung deshalb nur, wo die obere Hälfte des vorderen
  * Bilds (Dach, Turm, Rauch) die untere Hälfte des hinteren (Sockel, Bodenfleck) verdeckt. Der Trainingsplatz und der
@@ -17,7 +17,7 @@ import { objektRahmen, objektZ } from '../src/raeume/geometrie.ts';
 import { HOF_GEBAEUDE } from '../src/raeume/hof.ts';
 import { szeneFuer } from '../src/raeume/index.ts';
 import type { Objekt } from '../src/raeume/typen.ts';
-import UMRISSE from './hof-umrisse.json';
+import UMRISSE from './umrisse.json';
 
 interface Umriss { breite: number; hoehe: number; sha256: string; zeilen: number[][] }
 const { raster: RASTER, umrisse: U } = UMRISSE as unknown as { raster: number; umrisse: Record<string, Umriss> };
@@ -39,7 +39,7 @@ function flaeche(o: BildObjekt): Flaeche {
   const alt = flaechen.get(schluessel);
   if (alt) return { ...alt, z: objektZ(o), id: o.id };
   const u = U[o.bild];
-  if (!u) throw new Error(`${o.bild} fehlt in hof-umrisse.json: python3 -I werkzeuge/raeume/umrisse.py`);
+  if (!u) throw new Error(`${o.bild} fehlt in umrisse.json: python3 -I werkzeuge/raeume/umrisse.py`);
   const x0 = Math.floor(r.x0), y0 = Math.floor(r.y0);
   const b = Math.ceil(r.x1) - x0, h = Math.ceil(r.y1) - y0;
   const px = new Uint8Array(b * h);
@@ -106,8 +106,8 @@ describe('Übersicht: Bildteile überdecken einander nicht', () => {
     const fs = p.getBuiltinModule('node:fs') as Fs;
     const krypto = p.getBuiltinModule('node:crypto') as Krypto;
     const sprites = Object.entries(BILDER).filter(([k, e]) => k.startsWith('hof/') && e.art === 'sprite');
-    expect(Object.keys(U).sort()).toEqual(sprites.map(([k]) => k).sort());
-    for (const [k, e] of sprites) {
+    for (const [k] of sprites) expect(U[k], k).toBeDefined();
+    for (const [k, e] of Object.entries(BILDER).filter(([k]) => k in U)) {
       const daten = fs.readFileSync(new URL(`../src/raeume/bilder/${e.datei}`, import.meta.url));
       expect(krypto.createHash('sha256').update(daten).digest('hex'), k).toBe(U[k]!.sha256);
       expect([U[k]!.breite, U[k]!.hoehe], k).toEqual([e.breite, e.hoehe]);

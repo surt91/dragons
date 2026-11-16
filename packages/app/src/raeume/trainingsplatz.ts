@@ -44,9 +44,12 @@ export function aufbauenTrainingsplatz(k: RaumKontext, v: Variante): Szene {
     const sa = anker(v, `stellplatz-${n}`);
     const name = gebaeudeInfo(s, a.anlage).stufenName;
     const { bild, ersatz } = anlagenBild(a.anlage, a.stufe);
+    // gemalt in situ: jede Stufe steht dort, wo sie auf das Panorama gemalt wurde
+    const lageId = `anlage-${a.anlage}-${a.stufe}`;
+    const lage = anker(v, lageId);
     const hotspot = { text: `${name} – üben`, aktion: fenster({ art: 'anlage', anlage: a.anlage }), zeiger: 'benutzen' as const };
     objekte.push({
-      art: 'bild', id: `anlage-${a.anlage}`, anker: `stellplatz-${n}`, bild, x: sa.x, y: sa.y, ...(sa.b !== undefined ? { b: sa.b } : {}),
+      art: 'bild', id: `anlage-${a.anlage}`, anker: lageId, bild, x: lage.x, y: lage.y, ...(lage.b !== undefined ? { b: lage.b } : {}),
       ...(ersatz ? { platzhalter: true } : {}), schatten: false, hotspot,
     });
     schilder.push({ id: `schild-${a.anlage}`, x: sa.x, y: sa.y + 34, text: name, art: 'holz', hotspot });

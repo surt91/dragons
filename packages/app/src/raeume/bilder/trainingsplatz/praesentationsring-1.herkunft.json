@@ -1,0 +1,103 @@
+{
+  "art": "insitu",
+  "auftrag": "tp-praesentationsring-1",
+  "seed": 4,
+  "prompt": "Image 1 shows a wide summer meadow of a training ground with a low wooden fence, trees and a small shed at the back and a sandy path in front with a red rectangular frame drawn on it. Draw a show ring of sand with a wooden board fence exactly inside the red frame, filling it: a low oval show ring standing on the meadow, seen from the front and a little from above: a flat arena of raked pale sand enclosed all around by a low fence of horizontal wooden boards on short posts, about as high as a man's hip, with a wide opening in the front; the sand inside is empty. It carries no letters, numbers, symbols or writing of any kind. Draw it from the same viewpoint as the room, in the same light, at the size of the frame and with the same line width as the room around it. It casts no shadow, and no shadow is painted anywhere. Then remove the red frame completely and keep everything else in image 1 exactly unchanged. Same hand-coloured pen drawing: warm brown ink line work with fine hatching, transparent watercolour washes and cream paper left open for the lights; no opaque paint, no smooth digital shading, no white borders or white outlines around anything.",
+  "referenzen": [
+    "app:trainingsplatz/trainingsplatz (Ausschnitt ab 0,300, 1.5-fach, roter Zielrahmen (190, 530, 750, 760))"
+  ],
+  "hintergrund": "trainingsplatz/trainingsplatz",
+  "hintergrund_blob": "68adf4d582232f457e5f572cf4d27ea689af6426",
+  "rahmen": [
+    190,
+    530,
+    750,
+    760
+  ],
+  "fenster": [
+    0,
+    300,
+    1.5
+  ],
+  "stil": "papier-federaquarell",
+  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+  "werkzeug": "werkzeuge/raeume/insitu.py",
+  "dauer": 6.2,
+  "freistellen": {
+    "prompt": "Keep the show ring exactly as it is, with all its parts and colours. Paint everything else in the picture – the background, the walls, the floor and everything around it – in one flat, uniform pure green colour (#00FF00) without any texture, lines or shading. Nothing else changes.",
+    "seed": 3,
+    "ausschnitt": [
+      0,
+      97,
+      1428,
+      900
+    ]
+  },
+  "registrierung": {
+    "massstab": 1.01,
+    "dx": 4,
+    "dy": -2,
+    "korrelation": 0.731
+  },
+  "urteil": "ok",
+  "bbox_buehne": [
+    206.0,
+    535.3,
+    761.3,
+    742.7
+  ],
+  "zoom": 1.5,
+  "guete": 19.49,
+  "stem": "tp-praesentationsring-1:s4",
+  "messung": {
+    "rechteck": [
+      0,
+      222,
+      1600,
+      794
+    ],
+    "drift_ring": 19.37,
+    "drift_global": 29.91,
+    "registrierung": {
+      "massstab": 1.0,
+      "dx": 0,
+      "dy": 0,
+      "korrelation": 0.7523
+    },
+    "flaeche_geraet": 234319,
+    "soll_flaeche": 159390,
+    "flaeche_objekt": 479784,
+    "flaeche_umfeld": 399684,
+    "randberuehrung": 0.0,
+    "hintergrund_anteil": 0.007,
+    "unten": 662,
+    "oben": 354,
+    "mitte_x": 709,
+    "hoehe": 493,
+    "breite": 1176,
+    "fuss_abstand": 28,
+    "mitte_abstand": 4,
+    "ok": true,
+    "schatten_bbox": [
+      38,
+      222,
+      1211,
+      742
+    ],
+    "glanz_bbox": [
+      108,
+      222,
+      1303,
+      728
+    ],
+    "freistellen": {
+      "iou_differenzmaske": 0.426,
+      "versatz": [
+        8,
+        -8
+      ]
+    },
+    "massstab_ist": 0.97
+  },
+  "geliefert": "2026-11-16 01:39"
+}

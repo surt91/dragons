@@ -238,8 +238,19 @@ def herkunft_schreiben(bild: Path, daten: dict) -> Path:
     """Herkunft eines gelieferten Bildes als <bild ohne Endung>.herkunft.json daneben (Prompt, Seed, Vorlage,
     Modell …). Die Rohbilder selbst liegen nicht im Repo; mit Prompt, Seed und Vorlage lassen sie sich neu erzeugen."""
     ziel = bild.with_name(bild.stem + ".herkunft.json")
-    ziel.write_text(json.dumps(daten, indent=2, ensure_ascii=False) + "\n")
+    # Messwerte können NaN sein (Korrelation einer unveränderten Fläche); gültiges JSON verlangt null – die App liest es
+    ziel.write_text(json.dumps(_ohne_nan(daten), indent=2, ensure_ascii=False, allow_nan=False) + "\n")
     return ziel
+
+
+def _ohne_nan(wert):
+    if isinstance(wert, float) and wert != wert:
+        return None
+    if isinstance(wert, dict):
+        return {k: _ohne_nan(v) for k, v in wert.items()}
+    if isinstance(wert, list):
+        return [_ohne_nan(v) for v in wert]
+    return wert
 
 
 def referenz_aufloesen(ref: str, auswahl: dict[str, str] | None = None) -> str:

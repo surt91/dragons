@@ -1,0 +1,102 @@
+{
+  "art": "insitu",
+  "auftrag": "tp-schiessstand-2",
+  "seed": 3,
+  "prompt": "Expand the target range in this picture into its bigger, upgraded version: it is now a long shooting range: a straight lane of trampled sand runs from the front far back to a row of four straw targets in front of a tall backstop wall of wooden planks, and at the side of the lane stand two tall poles with white wind vanes and long streamers. The bench with the jugs stays in front. The existing parts stay where they are and keep their look; the new parts are drawn from the same viewpoint, at the same scale and with the same line width. Everything else in the picture stays exactly unchanged; no shadows are added. Same hand-coloured pen drawing: warm brown ink line work with fine hatching, transparent watercolour washes and cream paper left open for the lights; no opaque paint, no smooth digital shading, no white borders or white outlines around anything.",
+  "referenzen": [
+    "insitu:tp-schiessstand-1:s3 (gerichtetes Fenster)"
+  ],
+  "hintergrund": "trainingsplatz/trainingsplatz",
+  "hintergrund_blob": "68adf4d582232f457e5f572cf4d27ea689af6426",
+  "rahmen": [
+    1500,
+    560,
+    2000,
+    760
+  ],
+  "fenster": [
+    1217,
+    300,
+    1.5
+  ],
+  "stil": "papier-federaquarell",
+  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+  "werkzeug": "werkzeuge/raeume/insitu.py",
+  "dauer": 10.4,
+  "freistellen": {
+    "prompt": "Keep the target range with its lane, backstop and wind vanes exactly as it is, with all its parts and colours. Paint everything else in the picture – the background, the walls, the floor and everything around it – in one flat, uniform pure green colour (#00FF00) without any texture, lines or shading. Nothing else changes.",
+    "seed": 3,
+    "ausschnitt": [
+      0,
+      0,
+      1600,
+      900
+    ]
+  },
+  "registrierung": {
+    "massstab": 1.0,
+    "dx": 4,
+    "dy": -2,
+    "korrelation": 0.8419
+  },
+  "urteil": "ok",
+  "bbox_buehne": [
+    1505.0,
+    379.3,
+    1997.0,
+    747.3
+  ],
+  "zoom": 1.5,
+  "guete": 5.92,
+  "stem": "tp-schiessstand-2:s3",
+  "messung": {
+    "rechteck": [
+      0,
+      0,
+      1600,
+      861
+    ],
+    "drift_ring": 5.92,
+    "drift_global": 22.52,
+    "registrierung": {
+      "massstab": 1.0,
+      "dx": 0,
+      "dy": 0,
+      "korrelation": null
+    },
+    "flaeche_geraet": 228714,
+    "soll_flaeche": 123750,
+    "flaeche_objekt": 541551,
+    "flaeche_umfeld": 417345,
+    "randberuehrung": 0.0,
+    "hintergrund_anteil": 0.004,
+    "unten": 669,
+    "oben": 119,
+    "mitte_x": 774,
+    "hoehe": 729,
+    "breite": 1050,
+    "fuss_abstand": 42,
+    "mitte_abstand": -26,
+    "ok": true,
+    "schatten_bbox": [
+      311,
+      55,
+      1299,
+      601
+    ],
+    "glanz_bbox": [
+      266,
+      0,
+      1335,
+      742
+    ],
+    "freistellen": {
+      "iou_differenzmaske": 0.326,
+      "versatz": [
+        0,
+        0
+      ]
+    }
+  },
+  "geliefert": "2026-11-16 01:39"
+}

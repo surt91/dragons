@@ -1848,23 +1848,64 @@
     ]
   },
   "hof/trainingsplatz": {
-    "datei": "platzhalter/hof/trainingsplatz.svg",
+    "datei": "hof/trainingsplatz.webp",
     "art": "sprite",
-    "breite": 260,
-    "hoehe": 150,
+    "breite": 504,
+    "hoehe": 334,
     "fuss": [
-      0.5,
+      0.2877,
       1.0
     ],
     "stand": [
-      0.1,
-      0.9
+      0.2262,
+      0.5853
     ],
     "schwerpunkt": [
-      0.5,
-      0.5
+      0.5068,
+      0.5152
     ],
-    "platzhalter": true
+    "quelle": "werkzeuge/raeume/insitu.py: hof-trainingsplatz s5",
+    "schattenVersatz": [
+      -11,
+      -3
+    ],
+    "schatten": "hof/trainingsplatz-schatten"
+  },
+  "hof/trainingsplatz-schatten": {
+    "datei": "hof/trainingsplatz-schatten.webp",
+    "art": "schatten",
+    "breite": 534,
+    "hoehe": 359
+  },
+  "hof/trainingsplatz-winter": {
+    "datei": "hof/trainingsplatz-winter.webp",
+    "art": "sprite",
+    "breite": 516,
+    "hoehe": 344,
+    "fuss": [
+      0.3043,
+      0.9971
+    ],
+    "stand": [
+      0.2345,
+      0.5969
+    ],
+    "schwerpunkt": [
+      0.5013,
+      0.5303
+    ],
+    "quelle": "werkzeuge/raeume/insitu.py: hof-trainingsplatz-winter s4",
+    "schattenVersatz": [
+      -11,
+      -3
+    ],
+    "schatten": "hof/trainingsplatz-winter-schatten"
+  },
+  "hof/trainingsplatz-winter-schatten": {
+    "datei": "hof/trainingsplatz-winter-schatten.webp",
+    "art": "schatten",
+    "breite": 546,
+    "hoehe": 368
   },
   "kontor/abreisskalender": {
     "datei": "kontor/abreisskalender.webp",
@@ -3055,6 +3096,25 @@
     ],
     "quelle": "werkzeuge/raeume/figuren_freistellen.py: portraets/handlerin-ammerland objekt-s3"
   },
+  "portraets/schiessmeister-konrad": {
+    "datei": "portraets/schiessmeister-konrad.webp",
+    "art": "sprite",
+    "breite": 611,
+    "hoehe": 600,
+    "fuss": [
+      0.4992,
+      1.0
+    ],
+    "stand": [
+      0.0,
+      1.0
+    ],
+    "schwerpunkt": [
+      0.4834,
+      0.6385
+    ],
+    "quelle": "werkzeuge/raeume/figuren_freistellen.py: portraets/schiessmeister-konrad neu-schiessmeister-konrad-portraet-s3"
+  },
   "portraets/stallbursche": {
     "datei": "portraets/stallbursche.webp",
     "art": "sprite",
@@ -4106,125 +4166,191 @@
     "hoehe": 267
   },
   "trainingsplatz/flugparcours-1": {
-    "datei": "platzhalter/trainingsplatz/flugparcours-1.svg",
+    "datei": "trainingsplatz/flugparcours-1.webp",
     "art": "sprite",
-    "breite": 560,
-    "hoehe": 400,
+    "breite": 856,
+    "hoehe": 416,
     "fuss": [
-      0.5,
-      1.0
+      0.4645,
+      0.9976
     ],
     "stand": [
-      0.1,
-      0.9
+      0.0012,
+      0.9953
     ],
     "schwerpunkt": [
-      0.5,
-      0.5
+      0.499,
+      0.7865
     ],
-    "platzhalter": true
+    "quelle": "werkzeuge/raeume/insitu.py: tp-flugparcours-1 s3",
+    "schattenVersatz": [
+      -4,
+      -2
+    ],
+    "schatten": "trainingsplatz/flugparcours-1-schatten"
+  },
+  "trainingsplatz/flugparcours-1-schatten": {
+    "datei": "trainingsplatz/flugparcours-1-schatten.webp",
+    "art": "schatten",
+    "breite": 868,
+    "hoehe": 429
   },
   "trainingsplatz/flugparcours-2": {
-    "datei": "platzhalter/trainingsplatz/flugparcours-2.svg",
+    "datei": "trainingsplatz/flugparcours-2.webp",
     "art": "sprite",
-    "breite": 560,
-    "hoehe": 400,
+    "breite": 888,
+    "hoehe": 482,
     "fuss": [
-      0.5,
-      1.0
+      0.3968,
+      0.9979
     ],
     "stand": [
-      0.1,
-      0.9
+      0.0011,
+      0.9775
     ],
     "schwerpunkt": [
-      0.5,
-      0.5
+      0.4747,
+      0.7078
     ],
-    "platzhalter": true
+    "quelle": "werkzeuge/raeume/insitu.py: tp-flugparcours-2 s8",
+    "schattenVersatz": [
+      -4,
+      -3
+    ],
+    "schatten": "trainingsplatz/flugparcours-2-schatten"
+  },
+  "trainingsplatz/flugparcours-2-schatten": {
+    "datei": "trainingsplatz/flugparcours-2-schatten.webp",
+    "art": "schatten",
+    "breite": 900,
+    "hoehe": 495
   },
   "trainingsplatz/praesentationsring-1": {
-    "datei": "platzhalter/trainingsplatz/praesentationsring-1.svg",
+    "datei": "trainingsplatz/praesentationsring-1.webp",
     "art": "sprite",
-    "breite": 560,
-    "hoehe": 400,
+    "breite": 833,
+    "hoehe": 311,
     "fuss": [
-      0.5,
-      1.0
+      0.4901,
+      0.9968
     ],
     "stand": [
-      0.1,
-      0.9
+      0.1164,
+      0.8884
     ],
     "schwerpunkt": [
-      0.5,
-      0.5
+      0.5027,
+      0.5238
     ],
-    "platzhalter": true
+    "quelle": "werkzeuge/raeume/insitu.py: tp-praesentationsring-1 s4",
+    "schattenVersatz": [
+      -5,
+      -3
+    ],
+    "schatten": "trainingsplatz/praesentationsring-1-schatten"
+  },
+  "trainingsplatz/praesentationsring-1-schatten": {
+    "datei": "trainingsplatz/praesentationsring-1-schatten.webp",
+    "art": "schatten",
+    "breite": 846,
+    "hoehe": 325
   },
   "trainingsplatz/praesentationsring-2": {
-    "datei": "platzhalter/trainingsplatz/praesentationsring-2.svg",
+    "datei": "trainingsplatz/praesentationsring-2.webp",
     "art": "sprite",
-    "breite": 560,
-    "hoehe": 400,
+    "breite": 971,
+    "hoehe": 615,
     "fuss": [
-      0.5,
-      1.0
+      0.4452,
+      0.9984
     ],
     "stand": [
-      0.1,
-      0.9
+      0.0031,
+      0.8836
     ],
     "schwerpunkt": [
-      0.5,
-      0.5
+      0.4891,
+      0.5818
     ],
-    "platzhalter": true
+    "quelle": "werkzeuge/raeume/insitu.py: tp-praesentationsring-2 s5",
+    "schattenVersatz": [
+      -5,
+      -3
+    ],
+    "schatten": "trainingsplatz/praesentationsring-2-schatten"
+  },
+  "trainingsplatz/praesentationsring-2-schatten": {
+    "datei": "trainingsplatz/praesentationsring-2-schatten.webp",
+    "art": "schatten",
+    "breite": 984,
+    "hoehe": 629
   },
   "trainingsplatz/schiessstand-1": {
-    "datei": "platzhalter/trainingsplatz/schiessstand-1.svg",
+    "datei": "trainingsplatz/schiessstand-1.webp",
     "art": "sprite",
-    "breite": 560,
-    "hoehe": 400,
+    "breite": 679,
+    "hoehe": 273,
     "fuss": [
-      0.5,
+      0.2433,
       1.0
     ],
     "stand": [
-      0.1,
-      0.9
+      0.0,
+      0.4772
     ],
     "schwerpunkt": [
-      0.5,
-      0.5
+      0.4677,
+      0.4391
     ],
-    "platzhalter": true
+    "quelle": "werkzeuge/raeume/insitu.py: tp-schiessstand-1 s3",
+    "schattenVersatz": [
+      -6,
+      -4
+    ],
+    "schatten": "trainingsplatz/schiessstand-1-schatten"
+  },
+  "trainingsplatz/schiessstand-1-schatten": {
+    "datei": "trainingsplatz/schiessstand-1-schatten.webp",
+    "art": "schatten",
+    "breite": 694,
+    "hoehe": 288
   },
   "trainingsplatz/schiessstand-2": {
-    "datei": "platzhalter/trainingsplatz/schiessstand-2.svg",
+    "datei": "trainingsplatz/schiessstand-2.webp",
     "art": "sprite",
-    "breite": 560,
-    "hoehe": 400,
+    "breite": 738,
+    "hoehe": 552,
     "fuss": [
-      0.5,
+      0.3277,
       1.0
     ],
     "stand": [
-      0.1,
-      0.9
+      0.0,
+      0.4472
     ],
     "schwerpunkt": [
-      0.5,
-      0.5
+      0.4805,
+      0.3997
     ],
-    "platzhalter": true
+    "quelle": "werkzeuge/raeume/insitu.py: tp-schiessstand-2 s3",
+    "schattenVersatz": [
+      -6,
+      -3
+    ],
+    "schatten": "trainingsplatz/schiessstand-2-schatten"
+  },
+  "trainingsplatz/schiessstand-2-schatten": {
+    "datei": "trainingsplatz/schiessstand-2-schatten.webp",
+    "art": "schatten",
+    "breite": 752,
+    "hoehe": 565
   },
   "trainingsplatz/trainingsplatz": {
-    "datei": "platzhalter/trainingsplatz/trainingsplatz.svg",
+    "datei": "trainingsplatz/trainingsplatz.webp",
     "art": "hintergrund",
     "breite": 2800,
     "hoehe": 900,
-    "platzhalter": true
+    "quelle": "werkzeuge/raeume: papier/trainingsplatz-v2-s7"
   },
   "trophaeenzimmer/trophaeenzimmer-1": {
     "datei": "platzhalter/trophaeenzimmer/trophaeenzimmer-1.svg",

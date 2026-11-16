@@ -77,8 +77,14 @@ def panorama_naht(quellen: list[Path], ziel: Path, schnitt: tuple[int, int], ble
     return {"breite": bild.width, "hoehe": bild.height}
 
 
-def hintergrund(quelle: Path, ziel: Path, panorama: bool = False) -> dict:
+def hintergrund(quelle: Path, ziel: Path, panorama: bool = False, breite: int = 0) -> dict:
+    """`breite` > 0 (Panorama mit Zielbreite, katalog.ZIELE): die linken `breite` Pixel; die Erzeugungsgröße ist ein
+    Vielfaches von 16 und trifft die Breite der App nicht genau."""
     bild = buehne_bild(Image.open(quelle), panorama)
+    if panorama and breite:
+        if bild.width < breite:
+            raise SystemExit(f"{ziel}: {bild.width} px schmaler als die Zielbreite {breite}")
+        bild = bild.crop((0, 0, breite, bild.height))
     bild.save(ziel, quality=80, method=6)
     return {"breite": bild.width, "hoehe": bild.height}
 
@@ -215,7 +221,7 @@ def main() -> None:
         datei = EXPORT / f"{ziel}.webp"
         datei.parent.mkdir(parents=True, exist_ok=True)
         if art in ("hintergrund", "panorama"):
-            info = hintergrund(quelle, datei, panorama=art == "panorama")
+            info = hintergrund(quelle, datei, panorama=art == "panorama", breite=kante)
         elif art == "hintergrund-klein":   # Fensterausblick o. Ä.: deckend, 2 × Anzeigegröße
             bild = Image.open(quelle).convert("RGB").resize((472, 612), Image.LANCZOS)
             bild.save(datei, quality=82, method=6)

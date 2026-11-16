@@ -134,6 +134,27 @@ python3 -I werkzeuge/raeume/figuren_freistellen.py freistellen portraets/verband
 - Porträts als Bearbeitung laufen unten in Papier aus; im Porträtrahmen (`object-fit: cover`) sieht man davon nur einen weichen Rand.
 - Figuren, die nicht auf einer Bühne stehen (Richter in der Ringvorführung), brauchen keine Schatten-Ebene: `liefern … --ohne-schatten`.
 
+### Trainingsplatz: Panorama und Anlagen in situ (2026-11-16)
+
+```bash
+python3 -I werkzeuge/raeume/skizzen.py --nur=trainingsplatz                 # layout.TRAININGSPLATZ
+python3 -I werkzeuge/raeume/erzeugen.py trainingsplatz-v2                     # leere Wiese, Seeds 3–8
+python3 -I werkzeuge/raeume/waehlen.py trainingsplatz/trainingsplatz=papier/trainingsplatz-v2-s7
+python3 -I werkzeuge/raeume/aufbereiten.py --nur=trainingsplatz/trainingsplatz # Zielbreite 2800 (ZIELE: kante)
+python3 -I werkzeuge/raeume/app_liefern.py --nur=trainingsplatz/trainingsplatz
+python3 -I werkzeuge/raeume/insitu.py app-erzeugen 'tp-*-1' hof-trainingsplatz --seeds=3,4,5,6
+echo s4 > roh/papier/insitu/tp-praesentationsring-1/auswahl.txt              # Basis der Stufe 2 (je Anlage)
+python3 -I werkzeuge/raeume/insitu.py app-erzeugen 'tp-*-2' hof-trainingsplatz-winter
+python3 -I werkzeuge/raeume/insitu.py app-ausschneiden 'tp-*' 'hof-trainingsplatz*'
+python3 -I werkzeuge/raeume/insitu.py app-liefern trainingsplatz/praesentationsring-1=tp-praesentationsring-1:s4 … --licht=papier
+```
+
+- **Panorama mit Zielbreite:** Die Erzeugungsgröße ist ein Vielfaches von 16 (2896 × 928 → 2809 × 900); `ZIELE[…] = ("panorama", 2800)` schneidet auf die Breite der App. Die Skizze zeichnet in 2809 px, die Stellplätze liegen wie in der App.
+- **Leere Wiese:** Mit gleichmäßiger Baumreihe in der Skizze (v1) malte das Modell eine eintönige Allee; v2 mit unregelmäßigen Baumgruppen, Schuppen und Linde links außerhalb der Stellplätze. Ein Bild für alle Jahreszeiten wie Stadt und Händlerhof.
+- **Stufe 2 als Ausbau** (`ausbau: True`, Vorlage `AUSBAU_APP`): Bearbeitung des gerichteten Fensters der Stufe 1, darf über deren Umriss hinaus wachsen (`hoeher`). Stufe 1 bekommt deshalb einen niedrigeren Rahmen als den Stellplatz. Falle: Verschiebt das Modell die vorhandenen Teile, entstehen beim Vereinen Doppelungen – am Bogen prüfen. Breiten im Text begrenzen („no wider than …“), sonst malt es über das ganze Fenster.
+- **Anker je Bild:** Die App setzt jeden Bildteil an `anlage-<anlage>-<stufe>` (`daten/trainingsplatz.ts`, `ANLAGEN_LAGE`) bzw. `trainingsplatz`, `trainingsplatz-winter` (`daten/hof.ts`): x, y = Ecke aus `bbox_buehne` der Herkunft + Fußpunkt des Manifests × Größe, b = Breite in Bühnenpixeln (Übersicht: minus 344 Seitenreserve). `test/trainingsplatz.test.ts` gleicht das ab.
+- **Übersicht:** nur Sommer und Winter; Herbst und Frühling als Bearbeitung unterschieden sich kaum (freigestellt sind Zaun, Ring, Masten, Scheibe, kein Gras).
+
 ### Bodenkontakt der Gebäude (Übersicht, 2026-11-14)
 
 Freigestellte Gebäude lagen „oben auf der Wiese drauf“: harte Unterkante, mitgebrachter Bodenfleck. `bodenkontakt.py` zeichnet den Übergang je Gebäude, Ausbaustufe und Jahreszeit neu (48 Bilder, Schlüssel `hof/<gebäude>-<stufe>` für den Sommer, `-fruehling`, `-herbst`, `-winter`):

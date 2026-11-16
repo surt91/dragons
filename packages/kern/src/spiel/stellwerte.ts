@@ -25,10 +25,13 @@ export function preisNachGrad(w: Stellwerte, grundpreis: number): number {
   return Math.round(grundpreis * w.preise);
 }
 
-/** Preis einer Portion Futter in einer Jahreszeit (ungerundet; die Wochenkosten rundet `versorgung`). */
-export function futterpreis(w: Stellwerte, futter: FutterId, jahreszeit: Jahreszeit): number {
+/**
+ * Preis von `menge` Portionen Futter in einer Jahreszeit (ungerundet; die Wochenkosten rundet `versorgung`). Die
+ * Reihenfolge der Faktoren ist die der Wochenkosten, damit Anzeige und Abbuchung bitgleich rechnen.
+ */
+export function futterpreis(w: Stellwerte, futter: FutterId, jahreszeit: Jahreszeit, menge = 1): number {
   const f = FUTTER[futter];
-  return f.preis * f.saison[jahreszeit] * w.preise;
+  return menge * f.preis * f.saison[jahreszeit] * w.preise;
 }
 
 /** Niveau der Gegner einer Liga in einer Disziplin: Mittel, Streuung und Grenzen (Anteil bzw. Faktor, `NPC_FELD`). */

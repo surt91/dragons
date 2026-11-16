@@ -10,6 +10,7 @@
 import type { Phaenotyp } from '../genetik/phaenotyp.ts';
 import { AUFNAHME, AUFZUCHT, BEDARF, FUTTER, NAEHRSTOFF_JE_ATTRIBUT, TRAINING } from './daten/aufzucht.ts';
 import type { Stellwerte } from './daten/schwierigkeit.ts';
+import { futterpreis } from './stellwerte.ts';
 import { EIGENHEITEN_ZUWEISUNG, ERFAHRUNG } from './daten/drachenleben.ts';
 import { erfahrungsZuwachs } from './drachenleben.ts';
 import { eigenerDrache, kalender, mitDrache, neueId, reifeZiel } from './grundlagen.ts';
@@ -37,7 +38,7 @@ export function versorgung(plan: Plan, phase: Lebensphase, jahreszeit: Jahreszei
   for (const [id, portionen] of Object.entries(plan.futter) as [FutterId, number][]) {
     const f = FUTTER[id];
     for (const n of NAEHRSTOFFE) zufuhr[n] += portionen * f.naehrstoffe[n] * aufnahme;
-    kosten += portionen * f.preis * f.saison[jahreszeit] * aufnahme;
+    kosten += futterpreis(w, id, jahreszeit, portionen) * aufnahme;
   }
   const training = plan.training !== null && trainingsFaktor(phase) > 0;
   const deckung = {} as Record<Naehrstoff, number>;
@@ -46,8 +47,7 @@ export function versorgung(plan: Plan, phase: Lebensphase, jahreszeit: Jahreszei
     deckung[n] = bedarf > 0 ? zufuhr[n] / bedarf : 1;
   }
   const gesamt = (Math.min(1, deckung.protein) + Math.min(1, deckung.fett) + Math.min(1, deckung.mineralien)) / 3;
-  // Faktor des Grads auf die Summe (wie `futterpreis` je Portion).
-  return { deckung, gesamt, kosten: Math.round(kosten * w.preise * 10) / 10 };
+  return { deckung, gesamt, kosten: Math.round(kosten * 10) / 10 };
 }
 
 /** Trainingswirkung je Lebensphase: Jungdrachen erstes Training, Halbstarke und Adulte voll. */

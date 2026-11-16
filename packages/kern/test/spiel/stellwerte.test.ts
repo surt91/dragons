@@ -10,7 +10,7 @@ import { describe, expect, it, vi } from 'vitest';
 import {
   GEBAEUDE, GERAETE, PERSONAL_KANDIDATEN, SCHWIERIGKEITEN, STELLGROESSEN, START, STALLBURSCHE, START_PLAENE, type GeraetId,
   type Schwierigkeit, type Spielstand, type Stellgroesse, type Stellwerte, type Veranstaltung, ausbauPreis, baueAus, beendeWoche,
-  deserialisiere, festtageImJahr, futterpreis, gebaeudeInfo, gegenstandsAngebot, gegnerfeld, geraetPreis, kaufeGegenstand,
+  deserialisiere, festtageImJahr, futterpreis, gegnerFuehrungHoechstens, gebaeudeInfo, gegenstandsAngebot, gegnerfeld, geraetPreis, kaufeGegenstand,
   kaufeGeraet, neuesSpiel, personalKandidaten, serialisiere, startaussicht, stellePersonalEin, stellwerte, versorgung,
 } from '../../src/index.ts';
 import { fuegeTierHinzu, leeresGestuet, reich } from './hilfen.ts';
@@ -119,7 +119,7 @@ const WIRKUNG = {
     }
   },
   gegnerFuehrung: () => {
-    const deckel = 0.92 * PROBE.gegnerFuehrung;
+    const deckel = gegnerFuehrungHoechstens(stellwerte({ schwierigkeit: nur('gegnerFuehrung') }));
     let schlechter = 0;
     for (const seed of [1, 2, 3]) {
       for (const v of veranstaltungen((x) => x.disziplin !== 'schau')) {

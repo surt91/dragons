@@ -14,7 +14,7 @@
  *   Vermittlung, Ruhestand, Abschied); das meldet der Wochenlauf.
  */
 import { ANLAGE_DER_DISZIPLIN, GEBAEUDE } from './daten/wirtschaft.ts';
-import { DISZIPLIN_NAMEN } from './daten/wettbewerb.ts';
+import { DISZIPLIN_NAMEN, STRECKENPROFILE, ZIELBAHN_REIHENFOLGE } from './daten/wettbewerb.ts';
 import { LEHRAUFTRAG, TECHNIK, TECHNIKEN, type TechnikDef } from './daten/zuwendung.ts';
 import { lehrauftragFuer, technikLernGrund, wirkungText } from './besondere-tage.ts';
 import { mitLebensbuch } from './drachenleben.ts';
@@ -103,6 +103,16 @@ export type Uebungsziel =
   | { readonly disziplin: 'schau' }
   | { readonly disziplin: 'rennen'; readonly strecke: Streckenprofil }
   | { readonly disziplin: 'zielschiessen'; readonly zielbahn: Zielbahn };
+
+/** Was man in einer Disziplin üben kann: die Schau, jede Strecke bzw. jede Zielbahn. */
+export function uebungsziele(d: Disziplin): Uebungsziel[] {
+  switch (d) {
+    case 'schau': return [{ disziplin: 'schau' }];
+    case 'rennen': return (Object.keys(STRECKENPROFILE) as Streckenprofil[]).map((strecke) => ({ disziplin: 'rennen', strecke }));
+    case 'zielschiessen': return ZIELBAHN_REIHENFOLGE.map((zielbahn) => ({ disziplin: 'zielschiessen', zielbahn }));
+    default: return d satisfies never;
+  }
+}
 
 export interface Uebungslauf {
   readonly drachenId: string;

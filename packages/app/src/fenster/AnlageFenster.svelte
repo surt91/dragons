@@ -4,7 +4,7 @@
   (`pruefeUebungslauf`); den Übungslauf selbst zeigt das Fenster `uebungslauf`, den Lehrauftrag das Fenster `lehrauftrag`.
 -->
 <script lang="ts">
-  import { type AnlageId, gebaeudeInfo, lehrauftraege, pruefeUebungslauf, stallDrachen, trainingsplatz } from '@drachen/kern';
+  import { type AnlageId, gebaeudeInfo, lehrauftraege, pruefeUebungslauf, stallDrachen, trainingsplatz, uebungsziele } from '@drachen/kern';
   import Fenster from './Fenster.svelte';
   import Aktionsknopf from '../lib/komponenten/Aktionsknopf.svelte';
   import Info from '../lib/komponenten/Info.svelte';
@@ -12,7 +12,7 @@
   import { spiel } from '../lib/spiel.svelte.ts';
   import { oberflaeche } from '../lib/oberflaeche.svelte.ts';
   import { disziplinListe } from '../lib/disziplinen.ts';
-  import { uebungszielArt, uebungsziele, uebungszielName, uebungszielText } from '../lib/trainingsplatz.ts';
+  import { uebungszielArt, uebungszielName, uebungszielText } from '../lib/trainingsplatz.ts';
   import { kurzname } from '../raeume/hilfen.ts';
 
   interface Props {

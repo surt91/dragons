@@ -4,11 +4,11 @@
 import { describe, expect, it } from 'vitest';
 import {
   ANLAGEN, DISZIPLINEN, MEISTERTECHNIK, TECHNIK, TECHNIKEN, type Spielstand, baueAus, gebaeudeStufe, lehrauftraege, neuesSpiel,
-  stallDrachen, stellePersonalEin, trainingsplatz, uebungslauf,
+  stallDrachen, stellePersonalEin, trainingsplatz, uebungslauf, uebungsziele,
 } from '@drachen/kern';
 import { DEMOS } from '../src/lib/demo.ts';
 import { fensterAusText } from '../src/lib/fenster.ts';
-import { BAU_GRUPPE, gebaeudeBild, uebungsziele, uebungszielAusText, uebungszielText } from '../src/lib/trainingsplatz.ts';
+import { BAU_GRUPPE, gebaeudeBild, uebungszielAusText, uebungszielText } from '../src/lib/trainingsplatz.ts';
 import { gibtBild, istPlatzhalter } from '../src/raeume/bilder.ts';
 import { STELLPLAETZE, STELLPLATZ_DER_ANLAGE, TRAININGSPLATZ } from '../src/raeume/daten/trainingsplatz.ts';
 import { HOF } from '../src/raeume/daten/hof.ts';

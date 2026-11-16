@@ -7,6 +7,7 @@ import type { Component } from 'svelte';
 import type { AuftragVon, FensterArt, FensterAuftrag } from '../lib/fenster.ts';
 import { spiel } from '../lib/spiel.svelte.ts';
 import AbenteuerbuchFenster from './AbenteuerbuchFenster.svelte';
+import AktenschrankFenster from './AktenschrankFenster.svelte';
 import AnlageFenster from './AnlageFenster.svelte';
 import AnschlagbrettFenster from './AnschlagbrettFenster.svelte';
 import AusbauFenster from './AusbauFenster.svelte';
@@ -44,6 +45,7 @@ import NameFenster from './NameFenster.svelte';
 import NotizbuchFenster from './NotizbuchFenster.svelte';
 import PaarungFenster from './PaarungFenster.svelte';
 import PersonFenster from './PersonFenster.svelte';
+import PinnwandFenster from './PinnwandFenster.svelte';
 import PlaeneFenster from './PlaeneFenster.svelte';
 import PostFenster from './PostFenster.svelte';
 import RivaleFenster from './RivaleFenster.svelte';
@@ -149,6 +151,8 @@ const FENSTER: { readonly [A in FensterArt]: Eintrag<A> } = {
   finanzen: (_, schliessen) => zeige(FinanzenFenster, { schliessen }),
   notizbuch: (f, schliessen) => zeige(NotizbuchFenster, { reiter: f.reiter, schliessen }),
   rivale: (f, schliessen) => zeige(RivaleFenster, { rivaleId: f.rivaleId, schliessen }),
+  pinnwand: (_, schliessen) => zeige(PinnwandFenster, { schliessen }),
+  aktenschrank: (_, schliessen) => zeige(AktenschrankFenster, { schliessen }),
   sonnenwiese: (_, schliessen) => zeige(SonnenwieseFenster, { schliessen }),
   menue: (_, schliessen) => zeige(MenueFenster, { schliessen }),
   einstieg: (_, schliessen) => zeige(EinstiegFenster, { schliessen }),

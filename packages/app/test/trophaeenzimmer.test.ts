@@ -7,7 +7,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   type AusstellstueckInfo, BESONDERE_FUNDSTUECKE, DISZIPLINEN, LIGA_REIHENFOLGE, SELTENHEITEN, type Spielstand, TROPHAEEN_ARTEN, type Trophaee,
-  TROPHAEENZIMMER_STUFEN, baueAus, erinnerungen, gebaeudeStufe,
+  TROPHAEENZIMMER_STUFEN, TROPHAEEN_FORM, baueAus, erinnerungen, gebaeudeStufe,
   haengeAuf, legeInsLager, moeglicheLagen, neuesSpiel, stelleAuf, trophaeenzimmer, zimmerMasse,
 } from '@drachen/kern';
 import { DEMOS } from '../src/lib/demo.ts';
@@ -15,7 +15,7 @@ import { fensterAusText } from '../src/lib/fenster.ts';
 import {
   type Ablage, type Quelle, ablageAus, ablageText, bedeckteFelder, lageFuerFeld, legeAb, moeglicheAblagen, naechsteLage, pruefeAblage,
 } from '../src/lib/trophaeenzimmer.ts';
-import { bild, gibtBild, istPlatzhalter, kachelLagen } from '../src/raeume/bilder.ts';
+import { BILDER, bild, gibtBild, istPlatzhalter, kachelLagen } from '../src/raeume/bilder.ts';
 import {
   ABSCHNITTE, ANSCHLUSS, type Abschnitt, OBERFACH, PODEST, RAHMEN, RAND, TROPHAEENZIMMER_VARIANTEN, ZELLE, abschnittBild, feldRechteck,
   rasterRechteck, zimmerVariante,
@@ -313,7 +313,7 @@ describe('Stücke im Raum', () => {
     }
   });
 
-  it('jede Trophäe hat ihr Bild im Kontor (klein) und im Trophäenzimmer (groß)', () => {
+  it('jede Trophäe hat ihr Bild im Trophäenzimmer; die Urkunde ist flach und hat keines; keine kleine Fassung im Kontor (ADR 0030)', () => {
     const muster = (art: Trophaee['art'], liga: Trophaee['liga'], disziplin: Trophaee['disziplin'], stufe: Trophaee['stufe']): Trophaee => ({
       schluessel: `${art}:${liga}:${disziplin}:${stufe}`, art, name: art, liga, disziplin, platz: 1, stufe, anzahl: 1, einzelstueck: false, woche: 1, drachen: [],
     });
@@ -322,15 +322,17 @@ describe('Stücke im Raum', () => {
     const alle = TROPHAEEN_ARTEN.flatMap((art) => [null, ...LIGA_REIHENFOLGE].flatMap((liga) => gemalt.flatMap((d) =>
       (['gold', 'silber', 'bronze'] as const).map((stufe) => muster(art, liga, d, stufe)))));
     for (const t of alle) {
-      for (const fassung of ['kontor', 'zimmer'] as const) {
-        const b = trophaeenBild(t, fassung);
-        expect(b, `${t.schluessel} ${fassung}`).not.toBeNull();
-        expect(gibtBild(b!), `${b}`).toBe(true);
-        expect(istPlatzhalter(b!), `${b}`).toBe(false);
+      const b = trophaeenBild(t);
+      if (TROPHAEEN_FORM[t.art].flach) {
+        expect(b, t.schluessel).toBeNull();
+        continue;
       }
-      // groß ist ein eigenes Bild (außer der flachen Urkunde, die im Zimmer nicht steht)
-      if (t.art !== 'urkunde') expect(trophaeenBild(t, 'zimmer')).not.toBe(trophaeenBild(t, 'kontor'));
+      expect(b, t.schluessel).not.toBeNull();
+      expect(b!.startsWith('trophaeenzimmer/'), b!).toBe(true);
+      expect(gibtBild(b!), `${b}`).toBe(true);
+      expect(istPlatzhalter(b!), `${b}`).toBe(false);
     }
+    expect(Object.keys(BILDER).filter((k) => k.startsWith('kontor/trophaee-'))).toEqual([]);
   });
 
   it('der Championpokal steht mit seinem eigenen Bild da', () => {

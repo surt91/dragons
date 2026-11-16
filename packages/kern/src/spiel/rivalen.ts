@@ -320,6 +320,26 @@ export function aushaengeschildImBrief(seed: number, brief: Pick<Brief, 'rivale'
   return aushaengeschild(seed, brief.rivale.id, kalender(woche).jahr);
 }
 
+// ---------------------------------------------------------------- Ereignisse (Briefe und Zeitungsausschnitte)
+
+/** Sieger einer gewerteten Rangliste (die zuletzt gewertete einer Veranstaltung enthält alle eigenen Starter). */
+export function siegerDerRangliste(e: StartErgebnis): Platzierung | undefined {
+  return [...e.rangliste].sort(ordnungFuer(e))[0];
+}
+
+/** Tritt dieses Aushängeschild nach dem letzten Festtag seines Jahres ab (Abschiedsbrief, Zeitungsausschnitt)? */
+export function trittAb(a: AushaengeschildImJahr): boolean {
+  return a.phase === 'abschied';
+}
+
+/**
+ * Wird dieses Aushängeschild zu Beginn seines Jahres als Nachfolger vorgestellt (Brief, Zeitungsausschnitt)? Dann seine
+ * Eltern, sonst `null` (kein erstes Jahr oder Begründer der Linie).
+ */
+export function vorgestellterNachfolger(a: AushaengeschildImJahr): Aushaengeschild['eltern'] {
+  return a.phase === 'jung' ? a.schild.eltern : null;
+}
+
 // ---------------------------------------------------------------- Bilanz
 
 /** Ausgang einer Begegnung: Wer stand weiter vorn? `offen`, wenn es sich aus alten Ergebnissen nicht mehr sagen lässt. */
@@ -431,9 +451,44 @@ export function rivalenBilanz(stand: Spielstand, id: RivaleId): RivalenBilanz {
   return bilanzen.get(id)!;
 }
 
+// ---------------------------------------------------------------- Begegnet
+
+const BEKANNT = new WeakMap<readonly StartErgebnis[], { readonly seed: number; readonly ids: ReadonlySet<RivaleId> }>();
+
+/**
+ * Rivalen-Gestüte, denen das Gestüt schon in einem Feld begegnet ist (nur Züge des Felds, ohne Ergebnisse). Die eine
+ * Stelle dieser Regel: Briefe der Rivalen (Abschied, Vorstellung), Akten im Aktenschrank und Zeitungsausschnitte an
+ * der Pinnwand fragen hier. Je Ergebnisliste einmal gerechnet.
+ */
+export function bekannteRivalen(stand: Spielstand): ReadonlySet<RivaleId> {
+  const da = BEKANNT.get(stand.wettbewerb.ergebnisse);
+  if (da && da.seed === stand.zufall.seed) return da.ids;
+  const ids = new Set<RivaleId>();
+  const gesehen = new Set<string>();
+  for (const e of stand.wettbewerb.ergebnisse) {
+    if (gesehen.has(e.veranstaltungId)) continue;
+    gesehen.add(e.veranstaltungId);
+    try {
+      for (const s of feldBesetzung(stand.zufall.seed, veranstaltung(e.veranstaltungId))) {
+        const g = RIVALEN.find((r) => r === s.rivale);
+        if (g) ids.add(g.id);
+      }
+    } catch {
+      // unbekannte Veranstaltung (alter Stand): zählt nicht
+    }
+  }
+  BEKANNT.set(stand.wettbewerb.ergebnisse, { seed: stand.zufall.seed, ids });
+  return ids;
+}
+
+/** Ist das Gestüt diesem Rivalen schon in einem Feld begegnet? */
+export function rivaleBegegnet(stand: Spielstand, id: RivaleId): boolean {
+  return bekannteRivalen(stand).has(id);
+}
+
 // ---------------------------------------------------------------- Übersicht und Karte
 
-/** Was die Rivalen-Karte zeigt. */
+/** Was das Dossier eines Rivalen zeigt (früher „Rivalen-Karte“, ADR 0030). */
 export interface RivalenKarte {
   readonly id: RivaleId;
   readonly gestuet: string;
@@ -448,7 +503,7 @@ export interface RivalenKarte {
   readonly bilanz: RivalenBilanz;
 }
 
-/** Rivalen-Karte eines Rivalen mit Züchter (`null` für die Feldfüller). */
+/** Dossier eines Rivalen mit Züchter (`null` für die Feldfüller); ob es eine Akte gibt, sagt `rivaleBegegnet`. */
 export function rivalenKarte(stand: Spielstand, id: RivaleId): RivalenKarte | null {
   const z = ZUECHTER[id];
   if (!z) return null;
@@ -466,4 +521,18 @@ export function rivalenKarte(stand: Spielstand, id: RivaleId): RivalenKarte | nu
 /** Alle Rivalen mit Züchter (Übersicht), in der Reihenfolge von `RIVALEN`. */
 export function rivalenUebersicht(stand: Spielstand): RivalenKarte[] {
   return RIVALEN_MIT_GESICHT.map((id) => rivalenKarte(stand, id)!);
+}
+
+/** Was der Aktenschrank im Kontor zeigt (ADR 0030). */
+export interface RivalenAkten {
+  /** Dossiers der Rivalen, denen das Gestüt begegnet ist, in der Reihenfolge von `RIVALEN`. */
+  readonly bekannt: readonly RivalenKarte[];
+  /** Zahl der Rivalen mit Züchter, denen das Gestüt noch nicht begegnet ist: Sie haben noch keine Akte. */
+  readonly unbekannt: number;
+}
+
+/** Akten im Aktenschrank: je Rivale mit Züchter sein Dossier, sobald das Gestüt ihm begegnet ist. */
+export function rivalenAkten(stand: Spielstand): RivalenAkten {
+  const bekannt = RIVALEN_MIT_GESICHT.filter((id) => rivaleBegegnet(stand, id));
+  return { bekannt: bekannt.map((id) => rivalenKarte(stand, id)!), unbekannt: RIVALEN_MIT_GESICHT.length - bekannt.length };
 }

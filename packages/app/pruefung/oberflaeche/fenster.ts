@@ -171,15 +171,15 @@ export const FENSTER: Eintrag[] = [
   ['59z-brief-unterwegs', '?demo=expedition#/kontor?fenster=brief:unterwegs'],
   ['59z2-brief-rueckkehr', '?demo=expedition#/kontor?fenster=brief:rueckkehr'],
   ['59z3-bauplaene-werkbank', '?demo=ausgebaut#/kontor?fenster=bauplaene'],
-  // Rivalen mit Gesichtern (ADR 0027, Vorführstand `rivalen`): Rangliste mit Aushängeschild, Anschlagbrett, Rivalen-Karte,
-  // Übersicht im Bücherregal, Brief eines Rivalen, Jahreswertung mit Verweisen
+  // Rivalen mit Gesichtern (ADR 0027, Vorführstand `rivalen`): Rangliste mit Aushängeschild, Anschlagbrett, Dossier
+  // (früher Rivalen-Karte), Aktenschrank (ADR 0030), Brief eines Rivalen, Jahreswertung mit Verweisen
   ['66-rivalen-ergebnis', '?demo=rivalen#/kontor?fenster=ergebnis:letzter', [1600, 900], { aufklappen: 'details', zeige: '[data-aushaengeschild]' }],
   ['66b-rivalen-anschlagbrett', '?demo=rivalen#/stadt?fenster=anschlagbrett'],
   ['66c-rivalen-anschlagbrett-1280', '?demo=rivalen#/stadt?fenster=anschlagbrett', [1280, 720]],
   ['66d-rivalen-karte', '?demo=rivalen#/kontor?fenster=rivale:ammerland'],
   ...([[1280, 720], [1920, 1080]] as [number, number][]).map(([b, h]): Eintrag => [`66e-rivalen-karte-${b}x${h}`, '?demo=rivalen#/kontor?fenster=rivale:wolkenweid', [b, h]]),
-  ['66f-rivalen-uebersicht', '?demo=rivalen#/kontor?fenster=notizbuch:rivalen'],
-  ['66g-rivalen-uebersicht-1280', '?demo=rivalen#/kontor?fenster=notizbuch:rivalen', [1280, 720]],
+  ['66f-rivalen-aktenschrank', '?demo=rivalen#/kontor?fenster=aktenschrank'],
+  ['66g-rivalen-aktenschrank-1280', '?demo=rivalen#/kontor?fenster=aktenschrank', [1280, 720]],
   // Siegel des Absenders am Fuß (ADR 0027, Nachtrag 2026-11-17; dass es da ist, prüft der Durchspieltest), auch bei
   // 1280 × 720 und 1920 × 1080
   ['66h-rivalen-brief', '?demo=rivalen#/kontor?fenster=brief:rivale'],
@@ -217,6 +217,16 @@ export const FENSTER: Eintrag[] = [
   ['68g-kampf-kampfring', '?demo=kampf#/trainingsplatz?fenster=anlage:kampfring'],
   ['68h-kampf-uebungskampf', '?demo=kampf#/trainingsplatz?fenster=uebungslauf:D5:kampf-draengen&test=gut&halt=2', [1600, 900], { minispiel: true }],
   ['68i-kampf-technik', '?demo=kampf#/box/D5?fenster=technik:D5', [1600, 900], { zeige: '[data-techniken="kampf"]' }],
+  // Arbeitswand im Kontor (ADR 0030, Vorführstand `kontor`): Übersicht der Pinnwand leer (nur der Festtag) und gefüllt,
+  // Aktenschrank mit einem Rivalen ohne Akte, Dossier
+  ['69-pinnwand-leer', '?demo=start#/kontor?fenster=pinnwand'],
+  ['69b-pinnwand', '?demo=kontor#/kontor?fenster=pinnwand'],
+  ...([[1280, 720], [1920, 1080]] as [number, number][]).map(([b, h]): Eintrag => [`69c-pinnwand-${b}x${h}`, '?demo=kontor#/kontor?fenster=pinnwand', [b, h]]),
+  ['69d-aktenschrank', '?demo=kontor#/kontor?fenster=aktenschrank'],
+  ['69e-aktenschrank-1280', '?demo=kontor#/kontor?fenster=aktenschrank', [1280, 720]],
+  ['69f-dossier', '?demo=kontor#/kontor?fenster=rivale:kaltfurt'],
+  // wenige Zettel: im neuen Spiel hängt nur der nächste Festtag
+  ['69g-kontor-pinnwand-wenig', '?demo=start#/kontor'],
   ['60-uebersicht', '?demo=ausgebaut#/hof'],
   ['61-uebersicht-hotspots', '?demo=ausgebaut#/hof?hotspots'],
   ['62-stall', '?demo=ausgebaut#/stall'],
@@ -247,6 +257,8 @@ export const FENSTER: Eintrag[] = [
   // Kontor-Panorama (Bauwinkel rechts) in den Prüfformaten
   ...([[1280, 1024], [1920, 1080], [2560, 1080]] as [number, number][]).map(([b, h]): Eintrag => [`7-kontor-rechts-${b}x${h}`, '?demo=ausgebaut#/kontor?blick=1', [b, h]]),
   ['7-haendlerin-1920x1080', '?demo=ausgebaut#/haendlerhof?fenster=haendler', [1920, 1080]],
+  // Kontor mit Arbeitswand (ADR 0030): Pinnwand mit vielen Zetteln und Aktenschrank in allen Stufen und Prüfformaten
+  ...[1, 2, 3].flatMap((stufe) => FORMATE.map(([b, h]): Eintrag => [`7-kontor-arbeitswand-${stufe}-${b}x${h}`, `?demo=kontor&stufen=kontor:${stufe}#/kontor`, [b, h]])),
 ];
 
 /**

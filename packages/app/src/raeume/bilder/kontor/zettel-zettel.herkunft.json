@@ -1,0 +1,47 @@
+{
+  "stueck": "zettel-zettel",
+  "schluessel": "kontor/zettel-zettel",
+  "seed": 4,
+  "stem": "s4",
+  "groesse": [
+    992,
+    1296
+  ],
+  "kamera": "wandstueck",
+  "basis": null,
+  "stil": "papier-federaquarell",
+  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+  "prompt": "A single object drawn as a hand-coloured pen drawing like a naturalist's study: firm, lively line work in warm brown ink with fine parallel hatching in the shadows, washed over with transparent watercolour in natural colours so that the ink lines show through everywhere, on cream paper that is left open for the lights. Metal is described with ink hatching and a few light washes, its highlights left as bare paper; no opaque paint, no smooth digital shading, no glossy photographic reflections, no white border or white outline around it. Seen straight from the front, flat, not rotated, like a picture hanging on a wall. Lit softly from the upper left. Only this single object, isolated on plain cream paper, nothing else: no wall, no nail, no shadow. Centered, filling most of the image with a small margin. A small note of cream writing paper, a little taller than wide, gently wavy, one lower corner slightly curled, held by a small round brass drawing pin pressed in at the top centre; four or five short faint lines of handwriting across it. Any lines on it are only a few faint, thin grey wavy strokes that suggest handwriting or print from afar; there are no readable letters, numbers or symbols. It carries no letters, numbers, symbols or writing of any kind.",
+  "dauer": 6.1,
+  "werkzeug": "werkzeuge/raeume/schaustuecke.py",
+  "freistellen": {
+    "prompt": "Keep the note exactly as it is, with all its parts, colours and lines. Paint everything else in the picture – the background, the paper, the ground and any shadow – in one flat, uniform pure green colour (#00FF00) without any texture, lines or shading. Nothing else changes.",
+    "seed": 3,
+    "farbe": "gruen",
+    "loecher": "alle",
+    "werkzeug": "werkzeuge/raeume/freistellen.py"
+  },
+  "freigestellt": [
+    528,
+    843
+  ],
+  "geliefert": "2026-11-16 17:10",
+  "lieferung": {
+    "guete": 82,
+    "alpha": 90,
+    "zettel": {
+      "ausgabe": [
+        80,
+        104
+      ],
+      "massstab": 0.1083,
+      "schatten": {
+        "versatz": 0.06,
+        "weich": 0.035,
+        "deckung": 0.38
+      },
+      "nadel": 0.068,
+      "nadel_x": 0.5
+    }
+  }
+}

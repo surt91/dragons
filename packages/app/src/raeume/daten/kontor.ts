@@ -4,12 +4,12 @@
  *
  * Anker: `post` (Poststapel auf dem Schreibtisch), `zuchtbuch` (Buch rechts auf dem Schreibtisch), `abenteuerbuch` (Buch
  * links auf dem Schreibtisch, unter der Wandkarte), `kalender` (Kalenderblatt über dem gemalten Wandkalender), `ausblick`
- * (Ausblick je Jahreszeit über der ganzen Fensterscheibe), `pokal-1` … `pokal-8` (die ausgestellten Trophäen in den
- * drei Fächern des offenen Schranks: 3, 3 und 2 Plätze; ein Blick auf den Pokalschrank des Trophäenzimmers), `bautisch`
+ * (Ausblick je Jahreszeit über der ganzen Fensterscheibe), `zettel-1` … `zettel-7` (Zettel an der gemalten Pinnwand,
+ * dringendste zuerst: Fuß unten Mitte; ADR 0030), `bautisch`
  * (Zeichentisch im Bauwinkel rechts), `tuer` (Tür ins Trophäenzimmer an der rechten Seitenwand, gemalt als Bildteil
  * `kontor/tuer-trophaeenzimmer`: Fußpunkt und Höhe; in allen Stufen gleich).
  * Masken: Fenstersprossen und Vorhänge liegen über dem Ausblick.
- * Flächen: `schreibtisch`, `kalender`, `pokalschrank`, `truhe`, `regal`, `wandkarte`, `standardtafel` (die grüne Tafel
+ * Flächen: `schreibtisch`, `kalender`, `pinnwand`, `aktenschrank`, `truhe`, `regal`, `wandkarte`, `standardtafel` (die grüne Tafel
  * rechts vom Kalender), `ausgang`.
  * Weltmaßstab 0,78: Wandtäfelung 0,9 m = 225 px an der Rückwand.
  *
@@ -19,6 +19,7 @@
  * Seitenreserve, rechts geht sie im Panorama auf (werkzeuge/raeume/umzeichnen.py `anbauen`). Beim Betreten steht der
  * Ausschnitt auf dem alten Raum (`blickStart`).
  */
+import type { Zettelform } from '@drachen/kern';
 import type { Anker, Polygon, Variante } from '../typen.ts';
 
 /** Breite des Panoramas (alter Raum 1600 plus Bauwinkel). */
@@ -26,13 +27,35 @@ export const KONTOR_BREITE = 2500;
 
 const rechteck = (x0: number, y0: number, x1: number, y1: number): Polygon => [[x0, y0], [x1, y0], [x1, y1], [x0, y1]];
 
-/** Schrank: Böden der drei offenen Fächer mit 3, 3 und 2 Plätzen (wie das frühere Regal, `TROPHAEEN.regalPlaetze`). */
-function pokale(dx: number): Record<string, Anker> {
+/**
+ * Arbeitswand (ADR 0030) an der Stelle des früheren Schranks: oben die Pinnwand, darunter der Aktenschrank, beide in
+ * die Hintergründe gemalt (werkzeuge/raeume/umbau.py). Bühnenpixel im Kern ohne den Versatz der Stufe (`Lage.schrank`);
+ * dieselben Werte in werkzeuge/raeume/layout.py (`KONTOR_ARBEITSWAND`, test/raeume.test.ts gleicht ab).
+ */
+export const ARBEITSWAND = {
+  pinnwand: [1318, 112, 1554, 410],
+  aktenschrank: [1336, 432, 1536, 722],
+  /** Fußpunkte der Zettelplätze im Kork (unten Mitte), dringendster zuerst: drei Reihen. */
+  zettel: [[1376, 190], [1440, 196], [1502, 186], [1366, 288], [1432, 294], [1498, 284], [1440, 386]],
+} as const;
+
+/**
+ * Zettel an der Pinnwand je Form: Größe in Bühnenpixeln (b × h) und die Höhe der Nadel unter der Oberkante (Anteil der
+ * Höhe des Bilds), an die die rote Nadel eines neuen Zettels kommt; die gemalte Reißzwecke sitzt dort waagrecht in der
+ * Mitte (werkzeuge/raeume/schaustuecke.py, Herkunft `lieferung.zettel.nadel`, test/raeume.test.ts gleicht ab).
+ */
+export const ZETTEL = {
+  zettel: { b: 40, h: 52, nadel: 0.07 },
+  ausschnitt: { b: 56, h: 38, nadel: 0.12 },
+  brief: { b: 46, h: 60, nadel: 0.03 },
+} as const satisfies Readonly<Record<Zettelform, { readonly b: number; readonly h: number; readonly nadel: number }>>;
+
+/** Höhe der roten Nadel eines neuen Zettels (Bühnenpixel; Bild `kontor/nadel-neu`, quadratisch). */
+export const NADEL_NEU_HOEHE = 10;
+
+function zettelPlaetze(dx: number): Record<string, Anker> {
   const a: Record<string, Anker> = {};
-  let n = 0;
-  for (const [y, plaetze] of [[222, [1383, 1438, 1493]], [332, [1383, 1438, 1493]], [437, [1410, 1466]]] as const) {
-    for (const x of plaetze) a[`pokal-${++n}`] = { x: x + dx, y, b: 52, h: 86 };
-  }
+  ARBEITSWAND.zettel.forEach(([x, y], i) => (a[`zettel-${i + 1}`] = { x: x + dx, y }));
   return a;
 }
 
@@ -43,6 +66,7 @@ interface Lage {
   readonly karte: readonly [number, number, number, number];
   readonly truhe: readonly [number, number, number, number];
   readonly regal: readonly [number, number, number, number];
+  /** Waagrechter Versatz des gemalten Schranks (und damit der Arbeitswand) in dieser Stufe. */
   readonly schrank: number;
   /** Fuß des Handbuchs auf dem obersten Regalbrett. */
   readonly handbuch: readonly [number, number];
@@ -76,7 +100,7 @@ function kontor(stufe: number, l: Lage): Variante {
       // Handbuch auf dem obersten Brett des Regals
       handbuch: { x: l.handbuch[0], y: l.handbuch[1], h: 76 },
       ausblick: { x: Math.round((fx0 + fx1) / 2), y: fy1, b: fx1 - fx0, h: fy1 - fy0 },
-      ...pokale(l.schrank),
+      ...zettelPlaetze(l.schrank),
       // Zeichentisch im Bauwinkel (in situ gezeichnet, kontor-bautisch; beide Zustände auf einer Leinwand, Höhe des
       // Bilds 546 px bei 1,5-facher Vergrößerung)
       bautisch: { x: 1841, y: 792, h: 364 },
@@ -89,7 +113,8 @@ function kontor(stufe: number, l: Lage): Variante {
       kalender: rechteck(...l.kalender),
       wandkarte: rechteck(...l.karte),
       standardtafel: rechteck(1040, 132, 1282, 358),
-      pokalschrank: rechteck(1310 + l.schrank, 100, 1562 + l.schrank, 720),
+      pinnwand: rechteck(ARBEITSWAND.pinnwand[0] + l.schrank, ARBEITSWAND.pinnwand[1], ARBEITSWAND.pinnwand[2] + l.schrank, ARBEITSWAND.pinnwand[3]),
+      aktenschrank: rechteck(ARBEITSWAND.aktenschrank[0] + l.schrank, ARBEITSWAND.aktenschrank[1], ARBEITSWAND.aktenschrank[2] + l.schrank, ARBEITSWAND.aktenschrank[3]),
       schreibtisch: [[380, 465], [1220, 465], [1222, 540], [1205, 812], [395, 812], [380, 540]],
       truhe: rechteck(...l.truhe),
       ausgang: rechteck(0, 872, KONTOR_BREITE, 900),

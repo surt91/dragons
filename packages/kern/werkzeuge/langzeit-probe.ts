@@ -32,6 +32,7 @@ import {
   startaussicht, pruefeStart, aussehenVon, basiswert, EXPEDITION_IDS, stellwerte,
 } from '../src/index.ts';
 import { type Haltung, type Handlung, type Spielerprofil, spiele } from './spieler.ts';
+import { gruendungAusText, paarText } from './gruenderpaare.ts';
 
 declare const process: { readonly argv: readonly string[]; readonly execPath: string; exitCode?: number };
 declare const console: { log(...werte: unknown[]): void; error(...werte: unknown[]): void };
@@ -65,8 +66,11 @@ const schalter = {
 /** Disziplinen der Ausgabe. */
 const PROBE_DISZIPLINEN: readonly Disziplin[] = OHNE_KAMPF ? DISZIPLINEN.filter((d) => d !== 'kampf') : DISZIPLINEN;
 const ART = text('art', '');
+/** `--gruendung werkstatt:<grad>:<profil>` bzw. `markt:<grad>`: Start über die Gründung statt klassisch (`gruenderpaare.ts`). */
+const GRUENDUNG = text('gruendung', '');
+const gruendungProfil = GRUENDUNG ? { gruendung: (seed: number) => gruendungAusText(GRUENDUNG, seed) } : {};
 const ZIELART: SpielArt | undefined = istSpielArt(ART) ? ART : undefined;
-const artProfil = ZIELART ? { zielart: ZIELART } : {};
+const artProfil = { ...(ZIELART ? { zielart: ZIELART } : {}), ...gruendungProfil };
 const ROH = process.argv.includes('--roh');
 const KNAPP = process.argv.includes('--knapp');
 const JSON_AUS = text('json', '');
@@ -701,7 +705,7 @@ function auswerten(laeufe: readonly Lauf[], titel: string): Zusammenfassung {
 
 // ---------------------------------------------------------------- Ablauf
 
-const profilName = (p: Spielerprofil) => `${p.zielart && p.zielart !== 'funkendrache' ? `${p.zielart}, ` : ''}${p.haltung === 'zucht' ? 'zuchtorientiert' : 'bindungsorientiert'}, p ≈ ${komma(p.p, 2)}`;
+const profilName = (p: Spielerprofil) => `${GRUENDUNG ? `${GRUENDUNG}, ` : ''}${p.zielart && p.zielart !== 'funkendrache' ? `${p.zielart}, ` : ''}${p.haltung === 'zucht' ? 'zuchtorientiert' : 'bindungsorientiert'}, p ≈ ${komma(p.p, 2)}`;
 
 function laeufeFuer(profil: Spielerprofil, von: number, anzahl: number): Lauf[] {
   return Array.from({ length: anzahl }, (_, i) => lauf(von + i, profil));
@@ -737,7 +741,7 @@ async function alleProfile(): Promise<void> {
     for (let von = 0; von < SEEDS; von += groesse) aufgaben.push({ profil, von: SEED_START + von, anzahl: Math.min(groesse, SEEDS - von) });
   }
   const ergebnisse = await Promise.all(aufgaben.map((a) => kind([
-    ...(a.profil.ohneKampf ? ['--ohne-kampf'] : []), ...(a.profil.ohneCoach ? ['--ohne-coach'] : []), ...(a.profil.ohneTrainingsplatz ? ['--ohne-trainingsplatz'] : []), ...(a.profil.ohneExpeditionen ? ['--ohne-expeditionen'] : []), ...(a.profil.zielart ? ['--art', a.profil.zielart] : []), '--haltung', a.profil.haltung, '--p', String(a.profil.p), '--seeds', String(a.anzahl), '--seed-start', String(a.von), '--jahre', String(JAHRE),
+    ...(a.profil.ohneKampf ? ['--ohne-kampf'] : []), ...(a.profil.ohneCoach ? ['--ohne-coach'] : []), ...(a.profil.ohneTrainingsplatz ? ['--ohne-trainingsplatz'] : []), ...(a.profil.ohneExpeditionen ? ['--ohne-expeditionen'] : []), ...(a.profil.zielart ? ['--art', a.profil.zielart] : []), ...(GRUENDUNG ? ['--gruendung', GRUENDUNG] : []), '--haltung', a.profil.haltung, '--p', String(a.profil.p), '--seeds', String(a.anzahl), '--seed-start', String(a.von), '--jahre', String(JAHRE),
   ])));
   const roh: Record<string, Lauf[]> = {};
   const zusammen: Zusammenfassung[] = [];
@@ -766,6 +770,10 @@ if (ROH) {
   });
 } else {
   const profil: Spielerprofil = { haltung: HALTUNG, p: P, ...schalter, ...artProfil };
+  if (GRUENDUNG) {
+    const g = gruendungAusText(GRUENDUNG, SEED_START).gruender;
+    if (g?.weg === 'werkstatt') console.log(`Gründerpaar (Seed ${SEED_START}): ${paarText(g.paar)}`);
+  }
   const laeufe = laeufeFuer(profil, SEED_START, SEEDS);
   auswerten(laeufe, profilName(profil));
   if (JSON_AUS) writeFileSync(JSON_AUS, JSON.stringify(laeufe));

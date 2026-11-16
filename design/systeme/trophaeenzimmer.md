@@ -73,6 +73,18 @@ Der Kern ist gebaut ([ADR 0023](../entscheidungen/0023-trophaeenzimmer-im-kern.m
 - **Malerin:** Nur der Zustand „gemalt“ ist vorbereitet (für Bildnis und Moment).
 - **Wandstücke:** bisher nur die Urkunde des ersten Meistertitels. **Besondere Fundstücke:** bisher nur das Horn eines uralten Wilddrachen (kostbar); eine Szene vergibt es, nicht der Spieler.
 
+## In der App (vorläufig, abzunehmen)
+
+Gebaut mit Platzhalter-Bildern; was zu malen ist, steht in [Räume und Bilder](../beobachtungen/raeume-und-bilder.md#platzhalter-und-fehlende-bilder), die Wahlen zur Abnahme in [Drachenleben und Abenteuer](../beobachtungen/drachenleben-und-abenteuer.md#trophäen).
+
+- **Tür im Kontor** an der rechten Seitenwand des Bauwinkels; „Zurück“ führt ins Kontor. Der gemalte Schrank im Kontor zeigt einen Blick auf den Pokalschrank und führt ebenfalls hinüber; eingeräumt wird nur im Trophäenzimmer. Das Pokalschrank-Fenster mit gezeichneten Trophäen und das Regal im Kern sind entfallen.
+- **Raum** (Panorama, je Kontor-Stufe ein Bild): von links Tür, Pokalschrank, Wandstück, Vitrine, Erinnerungswand über dem Schubladenschrank mit Ehrenplatz, Truhe. Leere Plätze zeigt das Bild als helle Stellen mit Haken.
+- **Einräumen** (Pokalschrank, Vitrine): Raster mit der Truhe daneben. Ziehen und Ablegen, Antippen und Antippen, Tastatur (Stück wählen, Pfeile über die möglichen Plätze, Eingabe). „Von selbst einräumen“ nach Rückfrage.
+- **Truhe** mit dem Ehrenplatz: aufstellen oder auf den Ehrenplatz; ist er belegt, Tausch nach Rückfrage.
+- **Schubladenschrank:** Rahmen wählen, Erinnerung aufhängen (ein belegter Rahmen wird getauscht), Briefe freigeben, Gedenktafel widmen. **Erinnerung groß:** Bild, Text, letzte Siege, Verweis ins Zuchtbuch, umhängen, abnehmen.
+- Der Text eines Moments folgt aus dem Drachen, nicht aus dem Brief: Er bleibt, wenn der Brief aus dem Poststapel fällt.
+- Die Karte im Kontor kommt mit Abenteuerbuch und Schatzsuchen, nicht mit diesem Teil.
+
 ## Offene Fragen
 
 - **Trophäenzimmer:** welche Wandstücke es gibt und wofür; das Drachenhorn steht oben als Wandstück und unter „Gedenktafeln“ als Fundstück ([Beobachtungen](../beobachtungen/drachenleben-und-abenteuer.md#trophäen)).

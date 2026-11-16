@@ -4,7 +4,7 @@
  * und besondere Tage: Bürste – Pflegen und Schauvorbereitung, Ball – Spielen und Ausflug, Sattel – Training und Technik),
  * Trog mit dem Futterplan. Schlüpflinge und Jungtiere der Kinderstube sieht man im Nest.
  */
-import { type Drache, lebensphase, pokale, sichtbareInfo } from '@drachen/kern';
+import { type Drache, lebensphase, pokale, sichtbareInfo, unterwegs } from '@drachen/kern';
 import { fenster, zumRaum, type RaumId } from '../lib/fenster.ts';
 import { BOX_NEST, BOX_STALL, BOX_VARIANTEN, BOX_WIESE } from './daten/box.ts';
 import {
@@ -49,6 +49,11 @@ export function aufbauenBox(k: RaumKontext, v: Variante): Szene {
     return { ...grundSzene('box', v, s, 'Boxansicht', 'Dieser Drache lebt nicht mehr hier.'), objekte, flaechen, schilder };
   }
   const name = kurzname(d);
+  const fort = unterwegs(s).find((x) => x.drachenId === d.id);
+  if (fort) {
+    // Auf Expedition: Die Box steht leer, bis er zurück ist
+    return { ...grundSzene('box', v, s, `Box von ${name}`, `${name} ist unterwegs: ${fort.name}. ${fort.zurueckText}`), objekte, flaechen, schilder };
+  }
   const eigen = d.status === 'stall' || d.status === 'ruhestand';
   const ort = v.id === 'box-stall' ? 'box' : v.id === 'box-nest' ? 'nest' : 'wiese';
   const futter = trogFutter(s, d);

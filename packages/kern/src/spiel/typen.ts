@@ -7,6 +7,7 @@ import type { ArtId } from '../daten/referenz-aussehen.ts';
 import type { SpielArt } from './daten/arten.ts';
 import type { FundstueckId } from './daten/trophaeenzimmer.ts';
 import type { GegenstandId, GeruechtId } from './daten/abenteuer.ts';
+import type { GlueckId } from './daten/gluecksbringer.ts';
 import type { ErbkrankheitId } from '../daten/erbkrankheiten.ts';
 import type { AllelId, Genom, Geschlecht, LocusId } from '../genetik/typen.ts';
 import type { Artanteile } from '../kreuzbarkeit.ts';
@@ -72,10 +73,11 @@ export type SchauKlasse = SpielArt | 'offen';
 export const ANLAGEN = ['praesentationsring', 'flugparcours', 'schiessstand'] as const;
 export type AnlageId = (typeof ANLAGEN)[number];
 /**
- * Gebäude mit Ausbaustufen (wirtschaft-und-progression.md), dazu die Anlagen des Trainingsplatzes. Weitere
- * (Ahnengalerie, Personalhaus) folgen später.
+ * Gebäude mit Ausbaustufen (wirtschaft-und-progression.md), dazu die Anlagen des Trainingsplatzes und die Werkbank mit
+ * Esse im Labor (design/systeme/abenteuer.md, „Werkbank“; beginnt ungebaut). Weitere (Ahnengalerie, Personalhaus) folgen
+ * später.
  */
-export type GebaeudeId = 'stall' | 'bruthaus' | 'labor' | 'kontor' | 'sonnenwiese' | AnlageId;
+export type GebaeudeId = 'stall' | 'bruthaus' | 'labor' | 'kontor' | 'sonnenwiese' | 'werkbank' | AnlageId;
 
 /** Bindungsstufen (drachenleben.md): Scheu 0–19, Vertraut 20–49, Verbunden 50–79, Seelenband 80–100. */
 export type Bindungsstufe = 'scheu' | 'vertraut' | 'verbunden' | 'seelenband';
@@ -138,7 +140,7 @@ export interface Praegung {
 export type LebensbuchArt =
   | 'schlupf' | 'ankunft' | 'namensgebung' | 'phasenwechsel' | 'zuchtreif' | 'eigenheit' | 'vorliebe' | 'bindung'
   | 'ersterStart' | 'sieg' | 'titel' | 'nachkommen' | 'abgabe' | 'ruhestand' | 'abschied'
-  | 'kinderstube' | 'zuchtbuch' | 'erfolg' | 'ausflug' | 'fundstueck' | 'technik';
+  | 'kinderstube' | 'zuchtbuch' | 'erfolg' | 'ausflug' | 'fundstueck' | 'technik' | 'expedition' | 'werkbank';
 
 export interface LebensbuchEintrag {
   readonly woche: number;
@@ -256,6 +258,8 @@ export interface Drache {
   readonly schauvorbereitung?: { readonly festtag: string; readonly tage: number };
   /** Erreichte Bindungsmomente (Verbunden, Seelenband); `briefId: null`, solange die Szene noch nicht geschrieben ist. */
   readonly bindungsmomente?: readonly BindungsmomentEintrag[];
+  /** Glücksbringer im Hort (`GLUECKSBRINGER`, wirken nur auf Expeditionen dieses Drachen); fehlt = keine. */
+  readonly gluecksbringer?: readonly GlueckId[];
 }
 
 /** Bindungsmoment (ADR 0013): eine kurze Szene beim ersten Erreichen von „Verbunden“ bzw. „Seelenband“. */
@@ -593,7 +597,7 @@ export interface LaufenderAusflug {
  */
 export type BriefArt =
   | 'zeitraum' | 'wochenbrief' | 'einladung' | 'urkunde' | 'verband' | 'ehrung' | 'abschied' | 'mitteilung' | 'schlupfbrief'
-  | 'halterbrief' | 'bindungsmoment';
+  | 'halterbrief' | 'bindungsmoment' | 'unterwegs' | 'rueckkehr';
 
 /**
  * Ton eines Briefs (Texte und Hilfen, „Ton der Briefe“): `amtlich` siezt und ist gehoben formuliert (Urkunden,
@@ -700,6 +704,16 @@ export interface Spielstand {
    * Vitrine und Rahmen leer, keine besonderen Fundstücke. Alles Errungene liegt dann im Lager.
    */
   readonly trophaeenzimmer?: TrophaeenzimmerStand;
+  /**
+   * Werkbank mit Esse (design/systeme/abenteuer.md, „Werkbank“). Fehlt das Feld (neues Spiel, ältere Stände), ist noch
+   * nichts gefertigt und nichts in Arbeit.
+   */
+  readonly werkbank?: WerkbankStand;
+  /**
+   * Expeditionen (design/systeme/abenteuer.md). Fehlt das Feld (neues Spiel, ältere Stände), ist kein Drache unterwegs
+   * und noch keine Expedition versucht.
+   */
+  readonly expeditionen?: ExpeditionsStand;
   /** Briefe, neueste zuletzt. */
   readonly post: readonly Brief[];
   readonly ahnengalerie: readonly AhnenEintrag[];
@@ -742,7 +756,7 @@ export interface Zuwendungsstand {
 }
 
 /** Gerücht (`GERUECHTE`) und Gegenstand für Ausflüge (`GEGENSTAENDE`, wirkt nur als Schlüssel). */
-export type { GegenstandId, GeruechtId };
+export type { GegenstandId, GeruechtId, GlueckId };
 
 /**
  * Ausflüge über die Jahreszeit hinaus: Grundlage des Abenteuerbuchs und der Voraussetzungen von Szenen. Alle Listen
@@ -761,6 +775,51 @@ export interface Ausflugsstand {
    * Stände), ist nichts gelesen. Wächst nur mit den Katalogen (Szenen, Schatzsuchen).
    */
   readonly gelesen?: Readonly<Record<string, string>>;
+}
+
+/**
+ * Werkbank: Was gefertigt ist (je Rezept, `REZEPTE`; jedes nur einmal) und was gerade in Arbeit ist. Wächst nur mit dem
+ * Katalog der Rezepte.
+ */
+export interface WerkbankStand {
+  /** Je gefertigtem Rezept die Woche und der Drache, der die Esse geheizt hat (fehlt, wenn keine Esse nötig war). */
+  readonly gefertigt: Readonly<Record<string, { readonly woche: number; readonly drachenId?: string }>>;
+  /** Ein Rezept, das Zeit braucht: fertig mit dem Wochenwechsel in die Woche `fertig`. */
+  readonly inArbeit?: { readonly rezept: string; readonly fertig: number; readonly drachenId?: string };
+}
+
+/** Ein Drache auf Expedition: wohin, seit wann, wie lange (`EXPEDITIONEN`). */
+export interface LaufendeExpedition {
+  readonly expedition: string;
+  readonly drachenId: string;
+  /** Woche des Aufbruchs; zur Halbzeit kommt ein Brief, nach `wochen` Wochen ist der Drache zurück. */
+  readonly aufbruch: number;
+  readonly wochen: number;
+}
+
+/** Ein Versuch je Expedition: wie oft, das erste Mal (Woche, Drache) und wann sie gelungen ist. */
+export interface ErlebteExpedition {
+  readonly versuche: number;
+  readonly ersteWoche: number;
+  readonly ersterDrache: string;
+  /** Woche der gelungenen Rückkehr; fehlt = noch nicht gelungen. */
+  readonly gelungen?: number;
+  /** Güte des Gelingens; fehlt bei nicht gelungenen und bei Ständen vor der Güte (dann gilt „gelungen“). */
+  readonly guete?: ExpeditionsGuete;
+}
+
+/** Wie eine gelungene Expedition ausging: knapp, gelungen, glänzend. */
+export type ExpeditionsGuete = 'knapp' | 'gelungen' | 'glaenzend';
+
+/**
+ * Expeditionen: wer gerade unterwegs ist (je Expedition höchstens ein Drache, ein Drache auf höchstens einer) und je
+ * Expedition ihr Verlauf. Beide wachsen nur mit dem Katalog.
+ */
+export interface ExpeditionsStand {
+  readonly unterwegs: readonly LaufendeExpedition[];
+  readonly erlebt: Readonly<Record<string, ErlebteExpedition>>;
+  /** Glücksbringer des Gestüts (wirken auf jede Expedition); fehlt = keine. Wächst nur mit dem Katalog. */
+  readonly gluecksbringer?: readonly GlueckId[];
 }
 
 /** Eine erlebte Ausflugsszene (zählt, sobald die Wahl getroffen ist). */
@@ -854,7 +913,7 @@ export interface TrophaeenzimmerStand {
 /** Warum „Weiter“ anhält (ADR 0013). */
 export type HaltArt =
   | 'festtag' | 'jahreszeit' | 'verpaarung' | 'gelege' | 'schlupf' | 'namenGeben' | 'phasenwechsel' | 'erwachsen'
-  | 'zuchtreif' | 'kinderstube' | 'brief' | 'farbschlag' | 'warnung' | 'abschied' | 'bindungsmoment';
+  | 'zuchtreif' | 'kinderstube' | 'brief' | 'farbschlag' | 'warnung' | 'abschied' | 'bindungsmoment' | 'rueckkehr';
 
 /** Wohin die App führt, um den Halt zu behandeln. */
 export type HaltOrt =
@@ -913,7 +972,8 @@ export interface Zeitstand {
 export type EreignisArt =
   | 'schlupf' | 'taubesEi' | 'eiVerfallen' | 'phasenwechsel' | 'jahreszeit' | 'neuesJahr' | 'markt' | 'wettbewerb'
   | 'warnung' | 'mangel' | 'insolvenz' | 'notizbuch' | 'kosten' | 'tagewerk' | 'entdeckung' | 'bindung' | 'abschied'
-  | 'eiAbgegeben' | 'schlupfbrief' | 'kinderstube' | 'zuchtbuch' | 'mutation' | 'besondererTag' | 'lehrauftrag';
+  | 'eiAbgegeben' | 'schlupfbrief' | 'kinderstube' | 'zuchtbuch' | 'mutation' | 'besondererTag' | 'lehrauftrag'
+  | 'expedition' | 'werkbank';
 
 export interface Ereignis {
   readonly art: EreignisArt;

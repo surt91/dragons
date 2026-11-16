@@ -6,7 +6,8 @@ import {
   festtageImJahr, festtagInWoche, lebensendeAlter, meldeFarbschlagAn, pruefeAusbau, pruefeAusbrueten, pruefeAusflug,
   pruefeBehalten, pruefeBesondererTag, pruefeBrutpflege, pruefeEintragung, pruefeGeraetekauf, pruefeKauf, pruefeName,
   pruefeRuhestand, pruefeSchauvorbereitung, pruefeStart, pruefeTechnik, pruefeVermittlung, pruefeVerpaarung, pruefeWeiter,
-  serialisiere, setzeGenotyp, startaussicht, trageInZuchtbuchEin,
+  serialisiere, setzeGenotyp, startaussicht, trageInZuchtbuchEin, EXPEDITIONEN, EXPEDITION_IDS, EXPEDITION_TEXTE, WERKBANK_TEXTE, REZEPTE,
+  brecheAuf,
 } from '../../src/index.ts';
 import type { GebaeudeId, GeraetId } from '../../src/index.ts';
 import { spiele } from '../../werkzeuge/spieler.ts';
@@ -30,7 +31,7 @@ function saetze(text: string): number {
 
 const BRIEF_WOERTER: Readonly<Record<BriefArt, number>> = {
   zeitraum: 70, wochenbrief: 70, einladung: 50, urkunde: 50, verband: 60, ehrung: 50, abschied: 70, mitteilung: 65,
-  schlupfbrief: 60, halterbrief: 50, bindungsmoment: 70,
+  schlupfbrief: 60, halterbrief: 50, bindungsmoment: 70, unterwegs: 60, rueckkehr: 70,
 };
 const FOLGE_WOERTER = 15;
 const BERICHT_ZEILEN = 7;
@@ -172,6 +173,7 @@ describe('Textregeln (ADR 0016)', () => {
       ...Object.values(TECHNIKEN).flatMap((t) => [t.beschreibung, t.anwendungText, ...(t.wirkung.art === 'handhabung' ? [t.wirkung.text] : [])]),
       ...Object.values(BINDUNGSMOMENT_MOEGLICHKEIT),
       ...Object.values(GEGENSTAENDE).map((g) => g.beschreibung),
+      ...Object.values(EXPEDITIONEN).map((x) => x.beschreibung),
     ];
     expect(texte.length).toBeGreaterThan(50);
     for (const t of texte) {
@@ -182,13 +184,14 @@ describe('Textregeln (ADR 0016)', () => {
   });
 
   it('Abenteuer: Sperrgründe ein kurzer Satz, Namen kurz', () => {
-    for (const g of [...Object.values(ABENTEUER_TEXTE), ...Object.values(KARTE_LESEN_GRUENDE)]) {
+    for (const g of [...Object.values(ABENTEUER_TEXTE), ...Object.values(KARTE_LESEN_GRUENDE), ...Object.values(EXPEDITION_TEXTE), ...Object.values(WERKBANK_TEXTE)]) {
       expect(woerter(g), g).toBeLessThanOrEqual(GRUND_WOERTER);
       expect(saetze(g), g).toBe(1);
     }
     const namen = [
       ...Object.values(GEGENSTAENDE).map((g) => g.name), ...Object.values(SCHATZSUCHEN).map((x) => x.name),
-      ...Object.values(PROBEN_KULISSEN).map((k) => k.name),
+      ...Object.values(PROBEN_KULISSEN).map((k) => k.name), ...Object.values(EXPEDITIONEN).map((x) => x.name),
+      ...Object.values(REZEPTE).map((r) => r.name),
     ];
     for (const n of namen) expect(woerter(n), n).toBeLessThanOrEqual(5);
   });
@@ -322,6 +325,19 @@ function seltene(): { briefe: Brief[]; namen: Set<string> } {
     const siege = festtageImJahr(1).flatMap((f) => f.veranstaltungen.filter((v) => v.liga === 'dorf' && disziplinen.includes(v.disziplin)))
       .map((v) => ergebnis(v.id, v.woche));
     merke(beendeWoche({ ...basis, wettbewerb: { ...basis.wettbewerb, ergebnisse: siege } }).stand);
+  }
+  // Expeditionen (Teil 3): jede einmal mit einem starken und einmal mit einem schwachen Drachen, Brief von unterwegs und Rückkehr.
+  for (const entwicklung of [1, 0]) {
+    let s = reich(leeresGestuet(7));
+    const t = fuegeTierHinzu(s, { art: 'glutdrache', geschlecht: 'weiblich', entwicklung, aenderung: { bindung: 60, rufname: 'Glut' } });
+    s = { ...t.stand, ausfluege: { ...t.stand.ausfluege, geruechte: ['kristallhoehlen', 'gletscher', 'wildweiden'], gegenstaende: ['seil', 'proviant', 'laterne', 'fernrohr'] } };
+    s = { ...s, ausfluege: { ...s.ausfluege, erlebt: { 'wrack-ebbe': { anzahl: 1, ersteWoche: 0, ersterDrache: t.id, gewaehlt: [0], abgeschlossen: 0 } } } };
+    for (const id of EXPEDITION_IDS) {
+      const w = EXPEDITIONEN[id].wochen[0];
+      s = brecheAuf(aendereDrache(s, t.id, { erschoepfung: 0 }), id, t.id, w);
+      for (let i = 0; i < w; i++) s = beendeWoche(s).stand;
+    }
+    merke(s);
   }
   return { briefe, namen };
 }

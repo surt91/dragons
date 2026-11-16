@@ -9,12 +9,17 @@
  * - **Einträge** in drei Zuständen (`EintragZustand`): als Gerücht bekannt, erlebt, abgeschlossen. Erlebte Szenen nennen
  *   das erste Mal (Woche und Drache). Eine Schatzsuche nennt ihre Gerüchte, die erlebten Schritte, die gefundenen
  *   Kartenstücke, den nächsten Schritt mit den fehlenden Gegenständen und am Ende den Schatz mit Finder.
- * - **Reihenfolge:** offene Schatzsuchen, dann abgeschlossene, dann Szenen nach dem ersten Mal.
+ * - **Expeditionen** (Teil 3) stehen auf der Seite ihrer Region, sobald das Gestüt von ihnen weiß: mit fehlender Ausrüstung
+ *   (und was davon an der Werkbank entsteht), Versuchen, dem Drachen, der gerade unterwegs ist, und dem Gelingen.
+ * - **Reihenfolge:** offene Schatzsuchen, dann abgeschlossene, dann Expeditionen, dann Szenen nach dem ersten Mal.
  * - **Neu:** Ein Eintrag ist neu, bis der Spieler seine Seite liest (`liesAbenteuerbuchSeite`) und solange sich sein
  *   Stand (`signatur`) seitdem geändert hat. Gemerkt wird das in `stand.ausfluege.gelesen`.
  */
 import { ABENTEUER_TEXTE, GERUECHTE, type GeruechtId } from './daten/abenteuer.ts';
 import { AUSFLUGSZIELE, ALLTAGSSZENEN, type AusflugszielId } from './daten/ausfluege.ts';
+import type { ExpeditionId } from './daten/expeditionen.ts';
+import { WERKBANK_SZENEN } from './daten/werkbank.ts';
+import { type ExpeditionInfo, type ExpeditionZustand, expeditionen } from './expedition.ts';
 import {
   AUSFLUG_SZENEN, SCHATZSUCHEN, SCHATZSUCHE_IDS, type SchatzsucheDef, type SchatzsucheId,
 } from './daten/schatzsuchen.ts';
@@ -22,8 +27,8 @@ import { BESONDERE_FUNDSTUECKE, type FundstueckId, type Seltenheit } from './dat
 import { GEGENSTAENDE } from './daten/abenteuer.ts';
 import { zimmerVon } from './fundstuecke.ts';
 import { fuelleText } from './grundlagen.ts';
-import { fehlendeGegenstaende, ketteErfuellt } from './voraussetzungen.ts';
-import { type Ausflugsstand, type ErlebteSzene, type Spielstand, Spielfehler } from './typen.ts';
+import { fehlendeGegenstaende, ketteErfuellt, szeneMoeglich } from './voraussetzungen.ts';
+import { type Ausflugsstand, type ErlebteSzene, type ExpeditionsGuete, type Spielstand, Spielfehler } from './typen.ts';
 
 /** Ist der Schatz einer Schatzsuche gehoben (die Grabung, ihr letzter Schritt, abgeschlossen)? */
 export function schatzsucheAbgeschlossen(id: SchatzsucheId, a: Ausflugsstand): boolean {
@@ -52,9 +57,13 @@ export interface SzenenEintrag extends EintragBasis {
   readonly art: 'szene';
   readonly szeneId: string;
   readonly titel: string;
-  readonly zustand: 'erlebt' | 'abgeschlossen';
+  /**
+   * Erlebt oder abgeschlossen; „Gerücht“ heißt hier: noch nicht erlebt, aber bekannt, weil ein gefertigter Schlüssel sie
+   * öffnet (`WERKBANK_SZENEN`). Dann ist `anzahl` 0 und `erstesMal` `null`.
+   */
+  readonly zustand: EintragZustand;
   readonly anzahl: number;
-  readonly erstesMal: ErstesMal;
+  readonly erstesMal: ErstesMal | null;
 }
 
 export interface SchrittEintrag {
@@ -90,7 +99,27 @@ export interface SchatzsucheEintrag extends EintragBasis {
   readonly erstesMal: ErstesMal | null;
 }
 
-export type AbenteuerbuchEintrag = SzenenEintrag | SchatzsucheEintrag;
+export interface ExpeditionEintrag extends EintragBasis {
+  readonly art: 'expedition';
+  readonly id: ExpeditionId;
+  readonly name: string;
+  readonly beschreibung: string;
+  /** Bekannt (noch nicht versucht), versucht (`erlebt`) oder gelungen (`abgeschlossen`). */
+  readonly zustand: EintragZustand;
+  readonly versuche: number;
+  /** Fehlende Ausrüstung (Namen) und davon, was an der Werkbank entsteht. */
+  readonly fehlt: readonly string[];
+  readonly ausWerkbank: readonly string[];
+  /** Name des Drachen, der gerade dorthin unterwegs ist, sonst `null`. */
+  readonly unterwegs: string | null;
+  readonly erstesMal: ErstesMal | null;
+  /** Woche des Gelingens, sonst `null`. */
+  readonly gelungen: number | null;
+  /** Güte des Gelingens (ältere Stände ohne Angabe: „gelungen“), sonst `null`. */
+  readonly guete: ExpeditionsGuete | null;
+}
+
+export type AbenteuerbuchEintrag = SzenenEintrag | SchatzsucheEintrag | ExpeditionEintrag;
 
 export interface AbenteuerbuchSeite {
   readonly ziel: AusflugszielId;
@@ -178,10 +207,37 @@ function schatzsucheEintrag(stand: Spielstand, id: SchatzsucheId): Omit<Schatzsu
   };
 }
 
+/** Zustand einer Expedition im Buch: bekannt wie ein Gerücht, versucht wie erlebt, gelungen abgeschlossen. */
+const BUCH_ZUSTAND = {
+  bekannt: 'geruecht', versucht: 'erlebt', gelungen: 'abgeschlossen',
+} as const satisfies Readonly<Record<ExpeditionZustand, EintragZustand>>;
+
+/** Stand einer Expedition im Buch. */
+function expeditionEintrag(stand: Spielstand, x: ExpeditionInfo): Omit<ExpeditionEintrag, 'neu'> {
+  const zustand = BUCH_ZUSTAND[x.zustand];
+  const fehlt = x.braucht.filter((b) => !b.vorhanden);
+  const e = x.erlebt;
+  return {
+    art: 'expedition', schluessel: `expedition:${x.id}`, signatur: [zustand, x.versuche, fehlt.length, x.unterwegs ?? ''].join('|'),
+    id: x.id, name: x.name, beschreibung: x.beschreibung, zustand, versuche: x.versuche,
+    fehlt: fehlt.map((b) => b.name), ausWerkbank: fehlt.filter((b) => b.werkbank).map((b) => b.name),
+    unterwegs: x.unterwegs ? stand.drachen[x.unterwegs]?.rufname ?? null : null,
+    erstesMal: e ? { woche: e.ersteWoche, drachenId: e.ersterDrache, drache: stand.drachen[e.ersterDrache]?.rufname ?? null } : null,
+    gelungen: e?.gelungen ?? null,
+    guete: e?.gelungen !== undefined ? e.guete ?? 'gelungen' : null,
+  };
+}
+
+/** Szenen, die im Buch einzeln stehen: die alltäglichen und die, die ein Stück der Werkbank öffnet. */
+const EINZELSZENEN = [...ALLTAGSSZENEN, ...WERKBANK_SZENEN];
+const WERKBANK_SZENE_IDS: ReadonlySet<string> = new Set(WERKBANK_SZENEN.map((x) => x.id));
+
 interface ZielLage {
   readonly besucht: boolean;
   /** Sichtbare Schatzsuchen, deren Schatz an diesem Ziel liegt. */
   readonly schatzsuchen: readonly Omit<SchatzsucheEintrag, 'neu'>[];
+  /** Bekannte Expeditionen, die hier beginnen. */
+  readonly expeditionen: readonly Omit<ExpeditionEintrag, 'neu'>[];
   readonly szenen: readonly Omit<SzenenEintrag, 'neu'>[];
   readonly mehrZuEntdecken: boolean;
 }
@@ -193,26 +249,33 @@ function zielLage(stand: Spielstand, ziel: AusflugszielId): ZielLage {
   const besucht = amZiel.some((x) => a.erlebt[x.id] !== undefined);
   const schatzsuchen = SCHATZSUCHE_IDS.filter((id) => SCHATZSUCHEN[id].ziel === ziel)
     .flatMap((id) => schatzsucheEintrag(stand, id) ?? []);
-  const szenen = ALLTAGSSZENEN.filter((x) => x.ziel === ziel).flatMap((x): Omit<SzenenEintrag, 'neu'>[] => {
+  const szenen = EINZELSZENEN.filter((x) => x.ziel === ziel).flatMap((x): Omit<SzenenEintrag, 'neu'>[] => {
     const e = a.erlebt[x.id];
+    // Was ein gefertigter Schlüssel öffnet, ist bekannt, sobald er da ist (das Buch sagt, wo er passt).
+    if (!e && WERKBANK_SZENE_IDS.has(x.id) && szeneMoeglich(x, a)) {
+      return [{ art: 'szene', schluessel: `szene:${x.id}`, signatur: 'geruecht', szeneId: x.id, titel: fuelleText(x.titel, null), zustand: 'geruecht', anzahl: 0, erstesMal: null }];
+    }
     if (!e) return [];
     const zustand = e.abgeschlossen === undefined ? 'erlebt' as const : 'abgeschlossen' as const;
     return [{ art: 'szene', schluessel: `szene:${x.id}`, signatur: zustand, szeneId: x.id, titel: titelVon(stand, x.titel, e), zustand, anzahl: e.anzahl, erstesMal: erstesMal(stand, e) }];
   });
   const offeneSchatzsuche = SCHATZSUCHE_IDS.some((id) => SCHATZSUCHEN[id].ziel === ziel && !schatzsucheAbgeschlossen(id, a));
-  return { besucht, schatzsuchen, szenen, mehrZuEntdecken: offeneSchatzsuche || amZiel.some((x) => a.erlebt[x.id] === undefined) };
+  // Expeditionen zählen nicht zu „mehr zu entdecken“: Sie stehen selbst im Buch und gehen nicht über einen Ausflug.
+  const hier = expeditionen(stand).filter((x) => x.region === ziel).map((x) => expeditionEintrag(stand, x));
+  return { besucht, schatzsuchen, expeditionen: hier, szenen, mehrZuEntdecken: offeneSchatzsuche || amZiel.some((x) => a.erlebt[x.id] === undefined) };
 }
 
 const RANG: Readonly<Record<EintragZustand, number>> = { geruecht: 0, erlebt: 0, abgeschlossen: 1 };
 
 function seite(stand: Spielstand, ziel: AusflugszielId): AbenteuerbuchSeite | null {
   const l = zielLage(stand, ziel);
-  if (!l.besucht && l.schatzsuchen.length === 0) return null;
+  if (!l.besucht && l.schatzsuchen.length === 0 && l.expeditionen.length === 0 && l.szenen.length === 0) return null;
   const gelesen = stand.ausfluege.gelesen ?? {};
   const mitNeu = <T extends { schluessel: string; signatur: string }>(e: T): T & { neu: boolean } => ({ ...e, neu: gelesen[e.schluessel] !== e.signatur });
   const schatzsuchen = [...l.schatzsuchen].sort((x, y) => RANG[x.zustand] - RANG[y.zustand]).map(mitNeu);
-  const szenen = [...l.szenen].sort((x, y) => x.erstesMal.woche - y.erstesMal.woche).map(mitNeu);
-  const eintraege: AbenteuerbuchEintrag[] = [...schatzsuchen, ...szenen];
+  const szenen = [...l.szenen].sort((x, y) => (x.erstesMal?.woche ?? -1) - (y.erstesMal?.woche ?? -1)).map(mitNeu);
+  const expeditionenHier = [...l.expeditionen].sort((x, y) => RANG[x.zustand] - RANG[y.zustand]).map(mitNeu);
+  const eintraege: AbenteuerbuchEintrag[] = [...schatzsuchen, ...expeditionenHier, ...szenen];
   return {
     ziel, name: AUSFLUGSZIELE[ziel].name, besucht: l.besucht, eintraege, mehrZuEntdecken: l.mehrZuEntdecken, neu: eintraege.some((e) => e.neu),
   };
@@ -254,12 +317,14 @@ export function liesAbenteuerbuchSeite(stand: Spielstand, ziel: string): Spielst
 export type KartenZustand = 'unbekannt' | 'besucht' | 'abgeschlossen';
 
 export interface KartenOrt {
-  /** Unbekannt (noch nie dort), besucht, abgeschlossen (dort ist ein Schatz gehoben). */
+  /** Unbekannt (noch nie dort), besucht, abgeschlossen (dort ist ein Schatz gehoben oder eine Expedition gelungen). */
   readonly zustand: KartenZustand;
   /** Schatzsuchen, deren Schatz hier gehoben ist (je eine gemalte Einzelheit, etwa ein Kreuz). */
   readonly gehoben: readonly SchatzsucheId[];
   /** Eine bekannte Schatzsuche ist hier noch offen (das Buch nennt sie schon). */
   readonly offen: boolean;
+  /** Bekannte Expeditionen, die hier beginnen: Zustand im Buch und ob gerade ein Drache dorthin unterwegs ist. */
+  readonly expeditionen: readonly { readonly id: ExpeditionId; readonly name: string; readonly zustand: EintragZustand; readonly unterwegs: boolean }[];
 }
 
 /**
@@ -270,8 +335,12 @@ export function karte(stand: Spielstand): Readonly<Record<AusflugszielId, Karten
   const ort = (ziel: AusflugszielId): KartenOrt => {
     const l = zielLage(stand, ziel);
     const gehoben = l.schatzsuchen.filter((s) => s.zustand === 'abgeschlossen').map((s) => s.id);
-    const zustand: KartenZustand = gehoben.length > 0 ? 'abgeschlossen' : l.besucht ? 'besucht' : 'unbekannt';
-    return { zustand, gehoben, offen: l.schatzsuchen.some((s) => s.zustand !== 'abgeschlossen') };
+    const gelungen = l.expeditionen.some((x) => x.zustand === 'abgeschlossen');
+    const zustand: KartenZustand = gehoben.length > 0 || gelungen ? 'abgeschlossen' : l.besucht ? 'besucht' : 'unbekannt';
+    return {
+      zustand, gehoben, offen: l.schatzsuchen.some((s) => s.zustand !== 'abgeschlossen'),
+      expeditionen: l.expeditionen.map((x) => ({ id: x.id, name: x.name, zustand: x.zustand, unterwegs: x.unterwegs !== null })),
+    };
   };
   return Object.fromEntries(ZIELE.map((z) => [z, ort(z)])) as Record<AusflugszielId, KartenOrt>;
 }

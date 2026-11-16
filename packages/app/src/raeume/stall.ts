@@ -7,11 +7,12 @@
  * mit gebauter Anlage stehen auf dem Trainingsplatz).
  *
  * Die Drachen folgen dem zentralen Darstellungsmaßstab (drachenmassstab.ts, Raumklasse `nah`). Klick auf Drache oder
- * Tür öffnet die Boxansicht.
+ * Tür öffnet die Boxansicht. Ein Drache auf Expedition behält seine Box: Sie steht leer, das Schild sagt „unterwegs“, und
+ * ein Klick öffnet seinen Steckbrief (wohin, bis wann).
  */
 import {
   AUFZUCHT, type Drache, JAHRESZEIT_NAMEN, SCHWERPUNKTE_JE_JAHRESZEIT, besondereTage, gebaeudeInfo, gebaeudeStufe,
-  aussehenVon, lebensphase, pokale, unterbringung, zuwendungsplan,
+  aussehenVon, lebensphase, pokale, unterbringung, unterwegs, zuwendungsplan,
 } from '@drachen/kern';
 import { tuerHoehe } from '@drachen/darstellung';
 import { fenster, zumRaum } from '../lib/fenster.ts';
@@ -77,6 +78,7 @@ export function aufbauenStall(k: RaumKontext, v: Variante): Szene {
   const schilder: Schild[] = [];
   const tueren = ankerReihe(v, 'tuer');
   const gemaltesSchild = gibtBild('stall/namensschild');
+  const weg = new Map(unterwegs(s).map((x) => [x.drachenId, x]));
 
   u.boxen.forEach((id, i) => {
     const n = i + 1;
@@ -95,6 +97,23 @@ export function aufbauenStall(k: RaumKontext, v: Variante): Szene {
       return;
     }
     const name = kurzname(d);
+    const fort = weg.get(d.id);
+    if (fort) {
+      // Auf Expedition: Die Box bleibt seine, die Tür zu und dahinter leer; das Schild nennt ihn und „unterwegs“
+      const hotspot = { text: `${name} ist unterwegs: ${fort.name}. ${fort.zurueckText} – Steckbrief`, aktion: fenster({ art: 'steckbrief', drachenId: d.id }), zeiger: 'ansehen' as const };
+      flaechen.push({ id: `tuer-${n}`, punkte: tuerFlaeche, hotspot });
+      const sa = anker(v, `schild-${n}`);
+      if (gemaltesSchild) {
+        objekte.push({
+          art: 'bild', id: `schild-${n}`, anker: `schild-${n}`, bild: 'stall/namensschild', x: sa.x, y: sa.y, b: sa.b ?? STALL_MASSE.schild,
+          beschriftung: { flaeche: NAMENSSCHILD_FLAECHE, schrift: 'gravur', zeilen: [{ text: name, gross: true }, { text: 'unterwegs', groesse: 0.72 }] },
+          hotspot,
+        });
+      } else {
+        schilder.push({ id: `schild-${n}`, x: sa.x, y: sa.y - 28, text: name, klein: 'unterwegs', art: 'messing', hotspot });
+      }
+      return;
+    }
     const futter = trogFutter(s, d);
     const zustand = boxtuerZustand(d, s.woche, futter.length > 0);
     const zurBox = zumRaum('box', d.id);

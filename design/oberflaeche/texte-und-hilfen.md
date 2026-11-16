@@ -51,6 +51,7 @@ Der Ton hängt an der Briefart. Er steht an einer Stelle im Kern (`BRIEF_TON` in
 | Schlupfbrief, Erfolg, Abschied | Halter | Alltag | Persönliche Post. |
 | Bericht, Abschied, Willkommen | Stallbursche Jost | Alltag | Er gehört zum Hof. |
 | Bindungsmoment | Aus dem Lebensbuch | Alltag | Eine nahe, persönliche Szene. |
+| Von unterwegs, Rückkehr | Kundschafterin Merle | Alltag | Sie begleitet den Drachen auf der Expedition und erzählt; Funde stehen in den Folgen. |
 
 Beispiel amtlich:
 

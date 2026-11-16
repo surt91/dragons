@@ -20,6 +20,7 @@ import {
 } from './ausfluege.ts';
 import type { GelaendeId, HinweisArt, LandmarkeId } from './minispiele.ts';
 import type { FundstueckId } from './trophaeenzimmer.ts';
+import { WERKBANK_SZENEN } from './werkbank.ts';
 
 /** Ein Schritt einer Schatzsuche; seine `id` ist die ID der Szene (gespeichert in `stand.ausfluege.erlebt`). */
 export interface SchatzsucheSchritt {
@@ -267,10 +268,11 @@ export function schatzsucheSzenen(def: SchatzsucheDef): AusflugSzeneDef[] {
   });
 }
 
-/** Alle Ausflugsszenen: die alltäglichen und die Schritte der Schatzsuchen. */
+/** Alle Ausflugsszenen: die alltäglichen, die Schritte der Schatzsuchen und die, die ein Stück der Werkbank öffnet. */
 export const AUSFLUG_SZENEN: readonly AusflugSzeneDef[] = [
   ...ALLTAGSSZENEN,
   ...SCHATZSUCHE_IDS.flatMap((id) => schatzsucheSzenen(SCHATZSUCHEN[id])),
+  ...WERKBANK_SZENEN,
 ];
 
 /** Zu welcher Schatzsuche ein Schritt gehört (Szenen-ID → Schatzsuche); alltägliche Szenen fehlen. */

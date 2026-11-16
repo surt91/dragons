@@ -42,6 +42,7 @@ import { stellwerte } from './stellwerte.ts';
 import { direktKennzeichen, ergebnisText, gespeichertesErgebnisText, inHeutigerEinheit, ordnung, ordnungFuer, platzUnter } from './wettbewerb-einheit.ts';
 import { alsLeistung, ergebnisBeiP } from './wettbewerb-leistung.ts';
 import type { Zielschiessaufgabe } from './zielschiessen.ts';
+import { abwesenheitsGrund } from './unterwegs.ts';
 
 // ---------------------------------------------------------------- Personal
 
@@ -223,6 +224,8 @@ export function pruefeStart(stand: Spielstand, veranstaltungId: string, drachenI
   const d = stand.drachen[drachenId];
   if (!d || (d.status !== 'stall' && d.status !== 'ruhestand')) return 'Der Drache gehört nicht zum Gestüt.';
   if (d.status === 'ruhestand') return `${d.rufname} genießt den Ruhestand.`;
+  const weg = abwesenheitsGrund(stand, drachenId);
+  if (weg) return weg;
   if (v.woche !== stand.woche) return 'Dieser Wettbewerb ist nicht in dieser Woche.';
   const phase = lebensphase(d, stand.woche);
   if (phase !== 'halbstarker' && phase !== 'adult' && phase !== 'alt') return `${d.rufname} ist noch zu jung zum Starten.`;

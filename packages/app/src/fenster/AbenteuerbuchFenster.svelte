@@ -2,8 +2,10 @@
   Abenteuerbuch (ADR 0024, design/systeme/abenteuer.md): das vierte Buch. Links das Inhaltsverzeichnis – je bekanntem
   Ausflugsziel eine Seite, neue Einträge markiert – und die Ausrüstung des Gestüts; rechts die Seite des gewählten
   Ziels: Schatzsuchen mit Zustand, Gerüchten, erlebten Schritten, Funden, dem nächsten Schritt („fehlt: Seil“) und dem
-  Schatz, dann die erlebten Szenen mit dem ersten Mal. Unbekanntes steht nirgends; ist am Ziel noch etwas offen, sagt
-  die Seite nur das (`mehrText`). Alles kommt aus dem Kern (`abenteuerbuch`, `ausruestung`).
+  Schatz, dann die Expeditionen dieser Gegend (Stand, wer unterwegs ist, fehlende Ausrüstung samt dem, was die Werkbank
+  macht, Knopf „Planen“ ins Planungsfenster), dann die erlebten Szenen mit dem ersten Mal. Unbekanntes steht nirgends;
+  ist am Ziel noch etwas offen, sagt die Seite nur das (`mehrText`). Alles kommt aus dem Kern (`abenteuerbuch`,
+  `ausruestung`); gefertigte Ausrüstung ist als „gefertigt“ markiert.
 
   Lesen: Wird eine Seite aufgeschlagen, liest der Kern sie (`liesAbenteuerbuchSeite`); die Marke „neu“ bleibt auf der
   offenen Seite stehen, bis man umblättert. Zu finden auf dem Schreibtisch im Kontor, über die Wandkarte, im Menü und
@@ -12,8 +14,8 @@
 <script lang="ts">
   import { untrack } from 'svelte';
   import {
-    AUSFLUGSZIELE, type AbenteuerbuchEintrag, type EintragZustand, type ErstesMal, SELTENHEIT, abenteuerbuch, ausruestung,
-    liesAbenteuerbuchSeite,
+    AUSFLUGSZIELE, GUETE_NAMEN, type AbenteuerbuchEintrag, type EintragZustand, type ErstesMal, type GegenstandHerkunft, SELTENHEIT, abenteuerbuch,
+    ausruestung, liesAbenteuerbuchSeite,
   } from '@drachen/kern';
   import Fenster from './Fenster.svelte';
   import Buchseite from '../lib/komponenten/Buchseite.svelte';
@@ -22,6 +24,7 @@
   import { spiel } from '../lib/spiel.svelte.ts';
   import { oberflaeche } from '../lib/oberflaeche.svelte.ts';
   import { datumText } from '../lib/texte.ts';
+  import { anzahl } from '../raeume/hilfen.ts';
   import type { InfoSchluessel } from '../lib/katalog.ts';
 
   let { ziel: zielStart, schliessen }: { ziel?: string; schliessen: () => void } = $props();
@@ -58,7 +61,13 @@
   const TON = { geruecht: '', erlebt: '', abgeschlossen: 'moos' } as const satisfies Record<EintragZustand, string>;
   /** Erklärung zum Zustand, wo es eine eigene gibt (ein Gerücht). */
   const ZUSTAND_INFO = { geruecht: 'geruecht', erlebt: null, abgeschlossen: null } as const satisfies Record<EintragZustand, InfoSchluessel | null>;
-  const SZENE = { erlebt: 'erlebt', abgeschlossen: 'abgeschlossen' } as const satisfies Record<Extract<EintragZustand, 'erlebt' | 'abgeschlossen'>, string>;
+  /** Eine Szene im Buch: „bekannt“ heißt, ein gefertigter Schlüssel öffnet sie, erlebt ist sie noch nicht. */
+  const SZENE = { geruecht: 'bekannt', erlebt: 'erlebt', abgeschlossen: 'abgeschlossen' } as const satisfies Record<EintragZustand, string>;
+  /** Stand einer Expedition: bekannt, versucht, gelungen. */
+  const EXPEDITION = { geruecht: 'bekannt', erlebt: 'versucht', abgeschlossen: 'gelungen' } as const satisfies Record<EintragZustand, string>;
+
+  /** Marke an der Ausrüstung: Gefertigtes ist als solches erkennbar. */
+  const HERKUNFT_MARKE = { haendler: null, fund: null, werkbank: 'gefertigt' } as const satisfies Record<GegenstandHerkunft['art'], string | null>;
 
   function erstesMalText(m: ErstesMal): string {
     return `${datumText(m.woche)}${m.drache ? `, mit ${m.drache}` : ''}`;
@@ -89,7 +98,7 @@
         {:else}
           <ul class="liste-schlicht besitz" data-ausruestung>
             {#each besitz as g (g.id)}
-              <li data-gegenstand={g.id}><strong>{g.name}</strong><span class="klein leise">{g.beschreibung}</span></li>
+              <li data-gegenstand={g.id}><strong>{g.name}{#if HERKUNFT_MARKE[g.herkunft]}<span class="abzeichen moos klein">{HERKUNFT_MARKE[g.herkunft]}</span>{/if}</strong><span class="klein leise">{g.beschreibung}</span></li>
             {/each}
           </ul>
         {/if}
@@ -137,6 +146,26 @@
                     </p>
                   {/if}
                 </section>
+              {:else if e.art === 'expedition'}
+                <section class="eintrag expedition" data-eintrag={e.schluessel} data-zustand={e.zustand}>
+                  <h4>
+                    <Piktogramm name="karte" />
+                    {e.name}<Info von="expedition" />
+                    <span class="abzeichen {TON[e.zustand]}">{EXPEDITION[e.zustand]}</span>
+                    {#if istNeu(e)}<span class="abzeichen glut" data-neu>neu</span>{/if}
+                  </h4>
+                  <p class="klein">{e.beschreibung}</p>
+                  {#if e.unterwegs}<p class="unterwegs" data-unterwegs>{e.unterwegs} ist unterwegs.</p>{/if}
+                  {#if e.versuche > 0 && e.zustand !== 'abgeschlossen'}<p class="klein leise">{anzahl(e.versuche, 'Versuch', 'Versuche')}, zuerst {e.erstesMal ? erstesMalText(e.erstesMal) : ''}</p>{/if}
+                  {#if e.gelungen !== null}<p class="klein" data-gelungen data-guete={e.guete}>{e.guete ? GUETE_NAMEN[e.guete] : ''}<Info von="guete" /> {datumText(e.gelungen)}{e.erstesMal?.drache ? `, zuerst mit ${e.erstesMal.drache}` : ''}</p>{/if}
+                  {#if e.fehlt.length > 0}
+                    <p class="fehlt" data-fehlt>Fehlt: {e.fehlt.join(', ')}</p>
+                    {#if e.ausWerkbank.length > 0}<p class="klein" data-werkbank-hinweis>An der Werkbank entsteht: {e.ausWerkbank.join(', ')}<Info von="werkbank" /></p>{/if}
+                  {/if}
+                  {#if e.zustand !== 'abgeschlossen' && !e.unterwegs}
+                    <button class="knopf klein" type="button" data-expedition-planen={e.id} onclick={() => oberflaeche.oeffne({ art: 'expedition', expedition: e.id })}><Piktogramm name="karte" /> Planen</button>
+                  {/if}
+                </section>
               {:else if e.art === 'szene'}
                 <section class="eintrag szene" data-eintrag={e.schluessel} data-zustand={e.zustand}>
                   <h4>
@@ -144,7 +173,8 @@
                     <span class="abzeichen {TON[e.zustand]}">{SZENE[e.zustand]}{e.anzahl > 1 ? `, ${e.anzahl}-mal` : ''}</span>
                     {#if istNeu(e)}<span class="abzeichen glut" data-neu>neu</span>{/if}
                   </h4>
-                  <p class="klein leise">Zuerst {erstesMalText(e.erstesMal)}</p>
+                  {#if e.erstesMal}<p class="klein leise">Zuerst {erstesMalText(e.erstesMal)}</p>
+                  {:else}<p class="klein" data-schluessel-hinweis>Dein Schlüssel von der Werkbank passt hier.</p>{/if}
                 </section>
               {:else}
                 {e satisfies never}
@@ -237,6 +267,10 @@
   }
   .fehlt {
     color: var(--rote-tinte);
+  }
+  .unterwegs {
+    font-weight: 600;
+    color: var(--glut-tief);
   }
   .mehr {
     font-family: var(--schrift-titel);

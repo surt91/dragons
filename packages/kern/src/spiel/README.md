@@ -98,11 +98,11 @@ Die Woche bleibt die Recheneinheit, aber nicht die Zugeinheit. **Ablauf eines Sp
 
 ## Gebäude und Unterbringung
 
-Jedes Gebäude (`stall`, `bruthaus`, `labor`, `kontor`, `sonnenwiese` und die Anlagen des Trainingsplatzes, siehe unten) hat sichtbare Ausbaustufen (`stand.gebaeude[g]`, 1 = Grundstufe, 0 = nicht gebaut). Fehlt ein Gebäude in einem geladenen Stand, ergänzt das Laden es mit Stufe 0 (`ergaenzeAufzaehlungen`). Namen, Kapazitäten, Preise und Beschreibungen je Stufe: `GEBAEUDE` (`daten/wirtschaft.ts`). Der Stall gibt Boxen (höhere Stufen heben die Stimmung), das Bruthaus Nester für Eier in Brut und Schlüpflinge und Plätze in der **Kinderstube** (`KINDERSTUBE`), das Labor Stellplätze für Geräte (`GERAETE[g].stellplaetze`), das Kontor einen Aufschlag auf Verkaufserlöse (`KONTOR_VERKAUFSBONUS`), die Sonnenwiese Plätze für Ruheständler.
+Jedes Gebäude (`stall`, `bruthaus`, `labor`, `kontor`, `sonnenwiese`, `werkbank` und die Anlagen des Trainingsplatzes, siehe unten) hat sichtbare Ausbaustufen (`stand.gebaeude[g]`, 1 = Grundstufe, 0 = nicht gebaut). Fehlt ein Gebäude in einem geladenen Stand, ergänzt das Laden es mit Stufe 0 (`ergaenzeAufzaehlungen`). Namen, Kapazitäten, Preise und Beschreibungen je Stufe: `GEBAEUDE` (`daten/wirtschaft.ts`). Der Stall gibt Boxen (höhere Stufen heben die Stimmung), das Bruthaus Nester für Eier in Brut und Schlüpflinge und Plätze in der **Kinderstube** (`KINDERSTUBE`), das Labor Stellplätze für Geräte (`GERAETE[g].stellplaetze`), das Kontor einen Aufschlag auf Verkaufserlöse (`KONTOR_VERKAUFSBONUS`), die Sonnenwiese Plätze für Ruheständler.
 
 | Funktion | Zweck | Prüfung |
 |---|---|---|
-| `baueAus(stand, g)` | nächste Ausbaustufe bauen | `pruefeAusbau(stand, g)` |
+| `baueAus(stand, g)` | nächste Ausbaustufe bauen (mit `GEBAEUDE[g].braucht` erst ab der Stufe eines anderen Gebäudes: die Werkbank ab der Werkstatt) | `pruefeAusbau(stand, g)` |
 | `ausbauPreis(stand, g)` | Preis der nächsten Stufe oder `null` (voll ausgebaut) | |
 | `gebaeudeInfo(stand, g)` | Stufe, Stufenname, Beschreibung, Kapazität, Belegung, nächste Stufe, `ausbauGrund` – für die Baupläne am Bautisch im Kontor | |
 | `gebaeudeStufe(stand, g)`, `kapazitaet(stand, g)` | Kurzabfragen | |
@@ -277,6 +277,31 @@ Daten: `AUSFLUGSZIELE`, `AUSFLUG_SZENEN` (je zwei Wahlmöglichkeiten; die alltä
 **„Karte lesen“** (`kartelesen` im Index, `minispiele/kartelesen.ts`): `erzeugeSchatzkarte`, `kartenAufgabe` (bekannte Hinweise, Ausschlüsse; ohne Schatz), `kandidaten`, `moeglicheStellen`, `hinweisText`, `spuernase`, `trifft`, `grabeAllein`; Zustand `Grabung` mit `starteGrabung`, `bewegeZeiger`, `zeigeAuf`, `notiere`, `pruefeGrabung`, `grabe`. Ausschluss = Spürnase (Intelligenz) + Versuche · `KARTE_LESEN.ausschlussJeVersuch`; der Schatz bleibt immer übrig.
 
 **Spielstand:** kein Versionssprung; `GeruechtId`, `GegenstandId` sind Aufzählungen, `ausfluege.gelesen` ist optional (fehlt = nichts gelesen) und wächst nur mit den Katalogen.
+
+## Werkbank und Expeditionen (ADR 0025)
+
+[Entwurf](../../../../design/systeme/abenteuer.md#gebaut-in-teil-3-werkbank-und-expeditionen). Daten: `REZEPTE`, `WERKBANK_TEXTE`, `WERKBANK_SZENEN` (`daten/werkbank.ts`), `EXPEDITIONEN`, `EXPEDITION`, `EXPEDITION_TEXTE` (`daten/expeditionen.ts`); das Gebäude `werkbank` in `GEBAEUDE` (Voraussetzung `braucht`: Labor-Stufe 2).
+
+- **Rezept = Tabelleneintrag:** Zutaten (die erste ist der Ausgangsgegenstand; alle werden umgearbeitet), Gold, `wochen` (0 oder 1), `esse` (Odem-Kraft für sofort; schwächerer Odem: bis zur nächsten Woche; ohne Odem: nicht), Ergebnis Gegenstand (`herkunft: werkbank`) oder Andenken im Hort des Drachen an der Esse (nur mit Esse, im Typ erzwungen). Jedes einmal; sichtbar mit dem Ausgangsgegenstand. Was `wochen: 1` hat, liegt bis zum nächsten Wochenwechsel in Arbeit (`werkbankImWochenwechsel`).
+- **Expedition = Tabelleneintrag:** Region, Kette `bekannt` (Ausflugs-Voraussetzungen), `braucht`, `reiten`, `wochen`, `kosten`, `probe` (Werte, Wesenszüge, Schwierigkeit), Briefe, Erfolg (Gegenstände, Gerücht, besonderes Fundstück). Gelungen = abgeschlossen. Je Expedition ein Drache, mehrere zugleich.
+- **Abwesenheit** (`unterwegs.ts`): `abwesenheitsGrund(stand, id)` fragen alle Prüfungen, an denen ein Drache handelt (Start, Verpaarung, Ausflug, Schwerpunkt, Technik und Schauvorbereitung, Übungslauf, Lehrauftrag, Verkauf, Vermittlung, Ruhestand); der Wochenlauf trainiert ihn nicht; seine Schwerpunkte werden beim Aufbruch frei; Hofbegleiter ist er nicht. Wer eine neue solche Stelle baut, fragt hier.
+- **Wochenlauf** (`expeditionenImWochenwechsel`): zur Halbzeit (aufgerundet) Brief `unterwegs`; nach der Dauer die Rückkehr: Ausgang und Güte aus `festerZufall(seed, 'expedition:<id>:<versuch>')` gegen die Chance (`EXPEDITION`), Bindung, Erschöpfung, Lebensbuch, Funde, bei glänzendem Ausgang die Zugabe (`glanz`), ein Wildfang (`erfolg.wildfang`), Brief `rueckkehr` mit Ausgang und „woran es lag“, Halt `rueckkehr` (`zeit.ts`). Hat der Drache das Gestüt verlassen, endet die Expedition ohne Ergebnis.
+- **Aussicht** = Summe der `EinflussPosten` (Werte gegen Schwierigkeit, Wesen, Erfahrung des Drachen, Stufe der Kundschafterin `kundschafterStufe`, Glücksbringer, Dauer, Versuche); Chance 0,5 + Summe / `spanne`. Güte: glänzend, knapp oder gelungen aus derselben Zufallszahl.
+- **Glücksbringer** (`GLUECKSBRINGER`, `gluecksbringer.ts`): im Hort (`Drache.gluecksbringer`) oder beim Gestüt (`expeditionen.gluecksbringer`); `wirkendeGluecksbringer`, `glueckswirkung` (begrenzt durch `GLUECK_GRENZEN`). Sie wirken nur auf Expeditionen; eine Ausflugsszene vergibt sie über `AusflugErgebnisDef.gluecksbringer`.
+- **Szenen hinter der Werkbank** (`WERKBANK_SZENEN`, Teil von `AUSFLUG_SZENEN`): stehen im Buch als bekannt (`SzenenEintrag` mit `zustand: 'geruecht'`, `erstesMal: null`), sobald ihr Schlüssel da ist, und haben Vorrang wie Schritte einer Schatzsuche.
+- **Invarianten (Tests):** aus jedem erreichbaren Stand lassen sich alle Expeditionen und Rezepte noch erledigen (auch nach misslungenen Expeditionen); jeder gefertigte Gegenstand wird von einer Szene, Expedition oder einem Rezept gebraucht; Rezepte und Expeditionen haben keine Felder, die Werte ändern; die Wettbewerbsaussicht ist mit und ohne alle Gegenstände gleich; überall abwesend; gleicher Stand, gleicher Ausgang; starke Drachen schaffen es öfter, schwache nach einigen Versuchen.
+
+| Funktion | Zweck | Prüfung |
+|---|---|---|
+| `werkbank(stand)` | `{ gebaut, rezepte, inArbeit }`; Rezept `RezeptInfo` mit `zustand` (offen/inArbeit/gefertigt), `zutaten` (`vorhanden`, `woher`), `gold`, `wochen`, `esse`, `esseDrachen` (je Drache `grund`), `ergebnis`, `grund`, `gefertigt` | |
+| `fertige(stand, rezeptId, drachenId?)` | fertigt (mit dem Drachen an der Esse); `{ stand, text, zeilen }` | `pruefeFertigen` |
+| `expeditionen(stand)` | bekannte Expeditionen: `zustand` (bekannt/versucht/gelungen), `braucht` (`vorhanden`, `werkbank`), `wochen`, `kosten`, `versuche`, `erlebt`, `unterwegs`, `grund` | |
+| `expeditionsPlanung(stand, id, wochen?)` | je eigenem Drachen im Stall `grund`, `einschaetzung` (leicht/machbar/schwer), `hilft`; dazu `werte`, `wesen` in Worten | wirft bei Unbekanntem |
+| `brecheAuf(stand, id, drachenId, wochen)` | Kosten, Schwerpunkte frei, der Drache ist unterwegs | `pruefeExpedition` |
+| `unterwegs(stand)`, `istUnterwegs`, `abwesenheitsGrund`, `expeditionDes` | wer wohin bis wann (`zurueckText`, `halbzeit`) | |
+| `pruefeVerkauf(stand, id)` | Verkauf an den Händler: eigen, nicht genannt, nicht unterwegs | |
+
+**Spielstand:** kein Versionssprung; `stand.werkbank` (`gefertigt` je Rezept, `inArbeit`) und `stand.expeditionen` (`unterwegs`, `erlebt` je Expedition) sind optional und wachsen nur mit den Katalogen; neue Aufzählungswerte (Gebäude `werkbank`, Gegenstände, Gerüchte, Fundstück `gletscherkristall`, Brief- `unterwegs`/`rueckkehr`, Halt- `rueckkehr`, Ereignis- `expedition`/`werkbank`, Lebensbuch-Arten `expedition`/`werkbank`).
 
 ## Bindungsmomente (ADR 0013)
 

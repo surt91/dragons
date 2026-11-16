@@ -33,13 +33,16 @@ export const ZIEL_LAGE: Readonly<Record<AusflugszielId, KartenLage>> = {
 export const GESTUET_LAGE: KartenLage = { u: 0.48, v: 0.6 };
 export const STADT_LAGE: KartenLage = { u: 0.58, v: 0.78 };
 
-/** Wie ein Ziel auf der Karte steht: gar nicht, nur gehört (eine Schatzsuche dort ist bekannt), besucht, abgeschlossen. */
+/**
+ * Wie ein Ziel auf der Karte steht: gar nicht, nur gehört (eine Schatzsuche oder Expedition dort ist bekannt), besucht,
+ * abgeschlossen (ein Schatz gehoben oder eine Expedition gelungen).
+ */
 export type KartenAnsicht = 'verborgen' | 'gehoert' | 'besucht' | 'abgeschlossen';
 
 /** Ansicht eines Ziels aus dem Stand des Kerns: Unbekanntes bleibt verborgen, außer das Buch nennt es schon. */
 export function kartenAnsicht(o: KartenOrt): KartenAnsicht {
   switch (o.zustand) {
-    case 'unbekannt': return o.offen ? 'gehoert' : 'verborgen';
+    case 'unbekannt': return o.offen || o.expeditionen.length > 0 ? 'gehoert' : 'verborgen';
     case 'besucht': return 'besucht';
     case 'abgeschlossen': return 'abgeschlossen';
     default: return o.zustand satisfies never;
@@ -51,5 +54,5 @@ export const KARTEN_ANSICHT_TEXT = {
   verborgen: '',
   gehoert: 'nur gehört',
   besucht: 'besucht',
-  abgeschlossen: 'Schatz gehoben',
+  abgeschlossen: 'erkundet',
 } as const satisfies Record<KartenAnsicht, string>;

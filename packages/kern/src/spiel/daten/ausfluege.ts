@@ -12,6 +12,7 @@ import type { Beschaeftigung, Disziplin, EigenheitId, Lebensphase } from '../typ
 import type { GegenstandId, GeruechtId } from './abenteuer.ts';
 import type { ProbenKulisse } from './minispiele.ts';
 import type { FundstueckId } from './trophaeenzimmer.ts';
+import type { GlueckId } from './gluecksbringer.ts';
 
 export type AusflugszielId = 'wald' | 'kueste' | 'bergsee' | 'ruinen' | 'wolkenkamm' | 'nebelinseln';
 
@@ -65,6 +66,11 @@ export const WESEN_ZUEGE: Readonly<Record<WesenZug, { readonly attribut: 'mut' |
   neugierig: { attribut: 'intelligenz', ab: 62 },
 };
 
+/** Wesenszüge in Worten (Planung der Expeditionen: „hilft: mutig“). */
+export const WESEN_ZUG_NAMEN = {
+  mutig: 'mutig', vorsichtig: 'vorsichtig', gelassen: 'gelassen', ungestuem: 'ungestüm', ehrgeizig: 'ehrgeizig', neugierig: 'neugierig',
+} as const satisfies Readonly<Record<WesenZug, string>>;
+
 export interface AusflugErgebnisDef {
   readonly text: string;
   /** Zusätzliche Bindung (Grundwert vor Phasen- und Dämpfungsfaktor; der Ausflug selbst bringt `TAETIGKEITEN.ausflug.bindung`). */
@@ -88,6 +94,11 @@ export interface AusflugErgebnisDef {
   readonly geruecht?: GeruechtId;
   /** Das Gestüt findet einen Gegenstand (`GEGENSTAENDE`, Herkunft „Fund“); er gehört danach dem Gestüt. */
   readonly gegenstand?: GegenstandId;
+  /**
+   * Ein Glücksbringer (`GLUECKSBRINGER`): in den Hort dieses Drachen oder ans Gestüt; wirkt nur auf Expeditionen.
+   * Hat ihn der Empfänger schon, bleibt es beim Text.
+   */
+  readonly gluecksbringer?: GlueckId;
   /** Etwas Erschöpfung (anstrengende Wahl). */
   readonly erschoepfung?: number;
   /** Die Wahl schließt die Szene ab (z. B. Schatz gefunden): Danach kommt sie nicht wieder. */
@@ -162,7 +173,11 @@ export const ALLTAGSSZENEN: readonly AusflugSzeneDef[] = [
     wahl: [
       {
         text: '{name} schnuppern lassen',
-        ergebnis: { text: 'Unter den Pilzen findet {name} eine Handvoll Waldbeeren. Fast alle frisst {er} dir aus der Hand, den Rest nehmt ihr mit.', futter: 8, stimmung: 1, bindung: 1 },
+        // Kleeblatt: Idee des Auftraggebers vom 2026-11-17; Fundort und Text vorläufig, abzunehmen
+        ergebnis: {
+          text: 'Unter den Pilzen findet {name} eine Handvoll Waldbeeren und schnuppert an einem vierblättrigen Kleeblatt. Die Beeren frisst {er}, das Kleeblatt nehmt ihr mit.',
+          futter: 8, stimmung: 1, bindung: 1, gluecksbringer: 'kleeblatt',
+        },
       },
       {
         text: 'Gemeinsam Pilze sammeln',

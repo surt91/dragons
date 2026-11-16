@@ -20,9 +20,11 @@ describe('Gebäude mit Ausbaustufen', () => {
     expect(stufen('bruthaus')).toEqual([2, 4, 6]);
     expect(stufen('labor')).toEqual([6, 10, 14]);
     expect(stufen('sonnenwiese')).toEqual([2, 4]);
+    // Die Werkbank steht erst ab der Werkstatt im Labor (hier schon ausgebaut).
+    expect(stufen('werkbank')).toEqual([0, 0]);
     expect(stufen('kontor')).toEqual([0, 0, 0]);
     for (const a of ANLAGEN) expect(stufen(a)).toEqual([0, 0, 0]);
-    expect(s.gebaeude).toEqual({ stall: 3, bruthaus: 3, labor: 3, kontor: 3, sonnenwiese: 2, praesentationsring: 2, flugparcours: 2, schiessstand: 2 });
+    expect(s.gebaeude).toEqual({ stall: 3, bruthaus: 3, labor: 3, kontor: 3, sonnenwiese: 2, werkbank: 1, praesentationsring: 2, flugparcours: 2, schiessstand: 2 });
     expect(pruefeAusbau(s, 'stall')).toMatch(/voll ausgebaut/);
     expect(() => baueAus(s, 'stall')).toThrow(/voll ausgebaut/);
   });

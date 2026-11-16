@@ -40,18 +40,20 @@
         style:top="{z.lage.v * 100}%"
         data-karte-ziel={z.id}
         data-ansicht={z.ansicht}
-        aria-label="{z.name}: {KARTEN_ANSICHT_TEXT[z.ansicht]}{z.ort.offen ? ', Schatzsuche offen' : ''} – Seite im Abenteuerbuch"
+        aria-label="{z.name}: {KARTEN_ANSICHT_TEXT[z.ansicht]}{z.ort.offen ? ', Schatzsuche offen' : ''}{z.ort.expeditionen.map((x) => `, Expedition ${x.name}${x.unterwegs ? ' unterwegs' : ''}`).join('')} – Seite im Abenteuerbuch"
         onclick={() => oberflaeche.oeffne({ art: 'abenteuerbuch', ziel: z.id })}
       >
         {#each z.ort.gehoben as g (g)}<span class="kreuz" aria-hidden="true" data-gehoben={g}>✕</span>{/each}
         <span class="ziel-name">{z.name}</span>
         {#if z.ort.offen}<span class="offen" aria-hidden="true">?</span>{/if}
+        {#each z.ort.expeditionen as x (x.id)}<span class="fahne" class:gelungen={x.zustand === 'abgeschlossen'} class:unterwegs={x.unterwegs} aria-hidden="true" data-karte-expedition={x.id} data-zustand={x.zustand}>⚑</span>{/each}
       </button>
     {/each}
   </figure>
   <p class="klein leise legende">
     <span><span class="kreuz" aria-hidden="true">✕</span> Schatz gehoben</span>
     <span><span class="offen" aria-hidden="true">?</span> Schatzsuche offen</span>
+    <span><span class="fahne" aria-hidden="true">⚑</span> Expedition<Info von="expedition" /></span>
     <span>gestrichelt: nur gehört<Info von="wandkarte" /></span>
   </p>
   {#snippet fuss()}
@@ -107,7 +109,8 @@
   }
   .ziel[data-ansicht='gehoert'] {
     border-style: dashed;
-    background: var(--wasch);
+    /* deckend: über gemaltem Wasser oder Fels bleibt die Schrift lesbar (Kontrast) */
+    background: var(--papier-hell);
   }
   .ziel[data-ansicht='abgeschlossen'] {
     border-color: var(--rote-tinte);
@@ -120,6 +123,16 @@
   .offen {
     font-style: normal;
     font-weight: 700;
+    color: var(--glut-tief);
+  }
+  .fahne {
+    font-style: normal;
+    color: var(--tinte-leise);
+  }
+  .fahne.gelungen {
+    color: var(--moos);
+  }
+  .fahne.unterwegs {
     color: var(--glut-tief);
   }
   .legende {

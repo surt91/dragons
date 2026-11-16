@@ -23,7 +23,7 @@ describe('Neues Spiel', () => {
     expect(s.zucht).toEqual({ halterEier: [], zuchtbuch: [], deckakte: [], farbschlaege: [] });
     expect(s.woche).toBe(0);
     expect(s.gestuet).toMatchObject({ geld: 1200, kuerzel: 'AS', name: 'Aschenhorst' });
-    expect(s.gebaeude).toEqual({ stall: 1, bruthaus: 1, labor: 1, kontor: 1, sonnenwiese: 1, praesentationsring: 0, flugparcours: 0, schiessstand: 0 });
+    expect(s.gebaeude).toEqual({ stall: 1, bruthaus: 1, labor: 1, kontor: 1, sonnenwiese: 1, werkbank: 0, praesentationsring: 0, flugparcours: 0, schiessstand: 0 });
     expect(kapazitaet(s, 'stall')).toBe(3);
     expect(kapazitaet(s, 'bruthaus')).toBe(2);
     expect(kapazitaet(s, 'labor')).toBe(6);

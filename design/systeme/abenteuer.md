@@ -139,3 +139,11 @@ Die App zeigt, was der Kern liefert, und rechnet nichts nach (Abnahme offen; ein
 - **Proben:** Zählt „Karte lesen“ zur Grenze „höchstens eine Probe je Abenteuer“? Vorläufig nein: Je Schatzsuche höchstens eine Probe in einer Disziplin, dazu die Grabung.
 - **Werkbank:** Umfang für die Probe-Schatzsuche (ein oder zwei Rezepte), ob ein Rezept scheitern kann.
 - **Vertrautheit je Ziel:** ob, und wie stark sie Szenen und Funde verschiebt.
+
+## Ideen für später
+
+Idee des Auftraggebers vom 2026-11-17, in seinen Worten (nicht gebaut, nicht entschieden):
+
+> „Und als Idee: Ich könnte mir später für die Abenteuer epische Abenteuer vorstellen, bei denen man am Ende bspw. einen bösen Skelettdrachen besiegt (vermutlich in einem langen Quest, wo man erst Hinweise findet, ihn sieht aber flieht, seine Magie schwächt indem man 7 Phylakterien von ihm sammelt, untersucht und zerstört oder anderweitig von ihm trennt, die in anderen Abenteuern zu finden sind – vielleicht trifft man auf einem Abenteuer einen Weisen/Magier, der das erklären kann). Dann könnte man als Belohnung das Trophäenzimmer breiter machen und einen Abschnitt hinzufügen, in dem das Skelett ausgestellt wird.“
+
+Was das Trophäenzimmer dafür vorbereitet hat, steht dort unter [Ideen für später](trophaeenzimmer.md#ideen-für-später).

@@ -29,7 +29,7 @@ import { writeFileSync } from 'node:fs';
 import {
   type Disziplin, DISZIPLINEN, type Drache, type Liga, type SpielArt, FARBSCHLAG, KOSTEN, VERMITTLUNG, ZUCHTBUCH, type Spielstand, type Veranstaltung, istSpielArt, LIGA_REIHENFOLGE, bindungsstufe, eigeneDrachen,
   festtagInWoche, gegnerfeld, generation, hauptart, kalender, lebensphase, phaenotypVon, schauwert, stallDrachen, standardtreue,
-  startaussicht, pruefeStart, aussehenVon, basiswert, stellwerte,
+  startaussicht, pruefeStart, aussehenVon, basiswert, EXPEDITION_IDS, stellwerte,
 } from '../src/index.ts';
 import { type Haltung, type Handlung, type Spielerprofil, spiele } from './spieler.ts';
 
@@ -662,7 +662,7 @@ function auswerten(laeufe: readonly Lauf[], titel: string): Zusammenfassung {
       return `${komma(median(zahl))} [${Math.min(...zahl)}–${Math.max(...zahl)}]`;
     })(),
     'Abenteuer: erster / letzter Schatz (Jahr)': `${ereignisJahr(laeufe, (l) => l.schaetze[0] ?? null)} / ${ereignisJahr(laeufe, (l) => (l.schaetze.length === 4 ? l.schaetze[3]! : null))}`,
-    'Teil 3: Werkbank gebaut / letzte Expedition gelungen (Jahr)': `${ereignisJahr(laeufe, (l) => l.teil3.werkbank)} / ${ereignisJahr(laeufe, (l) => (l.teil3.gelungen === 3 ? l.teil3.letzteExpedition : null))}`,
+    'Teil 3: Werkbank gebaut / letzte Expedition gelungen (Jahr)': `${ereignisJahr(laeufe, (l) => l.teil3.werkbank)} / ${ereignisJahr(laeufe, (l) => (l.teil3.gelungen === EXPEDITION_IDS.length ? l.teil3.letzteExpedition : null))}`,
     'Teil 3: Expeditionen gelungen je Lauf / Versuche je Lauf / Rezepte je Lauf (Median, Spanne)': [
       laeufe.map((l) => l.teil3.gelungen), laeufe.map((l) => l.teil3.versuche), laeufe.map((l) => l.teil3.rezepte),
     ].map((z) => `${komma(median(z))} [${Math.min(...z)}–${Math.max(...z)}]`).join(' / '),

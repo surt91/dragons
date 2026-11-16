@@ -1,0 +1,103 @@
+{
+  "raum": "trophaeenzimmer",
+  "stufe": 1,
+  "abschnitt": "ehrenhalle",
+  "seed": 3,
+  "stem": "s3",
+  "verfahren": "wandvorlage",
+  "wandvorlage": {
+    "datei": "werkzeuge/raeume/vorlagen/trophaeenzimmer-wand-1.webp",
+    "blob": "e2cd8f8b7e598c91b7938872bf3609f0c8d2342f",
+    "x": 1000
+  },
+  "kontext": null,
+  "arbeitsgroesse": [
+    1024,
+    928
+  ],
+  "stil": "papier-federaquarell",
+  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+  "prompt": "This picture shows the bare wall of a solemn, festive trophy hall in an old manor house, already finished, with a few rough flat blocks of colour in front of it. Turn the blocks into finished furniture and lamps with exactly the layout and proportions of the blocks, drawn in exactly the same technique, colours and light as the wall. A single tall square pedestal of dark walnut with a gilded top edge, standing on the floor in front of the wall exactly where the blocks show them, each with a flat, empty top. The wall in the middle above stays free. Two brass chandeliers with candles hang from the ceiling exactly where the blocks show. The wall above the furniture stays bare wallpaper: no pictures, no frames, no hooks, no lighter patches. Everything is empty: no trophies, no cups, no objects, no candlesticks on the furniture, no people, no animals, no signs, no lettering. Keep the wall exactly as it is, with exactly the same colours and brightness: the wallpaper, the ceiling, the mouldings, the panelling and the floor stay unchanged; only add soft contact shadows where furniture stands. Same hand-coloured pen drawing: warm brown ink line work with fine hatching, transparent watercolour washes and cream paper left open for the lights; no opaque paint, no smooth digital shading, no white borders or white outlines around anything.",
+  "dauer": 8.1,
+  "werkzeug": "werkzeuge/raeume/abschnitte.py",
+  "ausgleich": {
+    "matrix": [
+      [
+        0.99581,
+        -0.00021,
+        -0.45538
+      ],
+      [
+        -0.00037,
+        0.97302,
+        6.85203
+      ]
+    ],
+    "rest": {
+      "wiedergefunden": 0.944,
+      "versatz_median_px": 0.0,
+      "versatz_p90_px": 4.0,
+      "anteil_bis_3px": 0.815
+    },
+    "nieten": []
+  },
+  "farbe": {
+    "faktor_mittel": [
+      1.062,
+      1.067,
+      1.08
+    ],
+    "faktor_spanne": [
+      1.01,
+      1.153
+    ]
+  },
+  "schnitt": {
+    "links": {
+      "spalten": [
+        2,
+        47
+      ],
+      "abweichung": 19.5
+    },
+    "rechts": {
+      "spalten": [
+        2,
+        47
+      ],
+      "abweichung": 19.9
+    }
+  },
+  "messung": {
+    "kanten": {
+      "Podest 1 oben": {
+        "soll": 580,
+        "ist": 577,
+        "abweichung": -3
+      }
+    },
+    "aus_raster": [],
+    "papierrand": {
+      "links": -1.9,
+      "rechts": -2.5
+    },
+    "saettigung": 0.62,
+    "helligkeit": 155.6
+  },
+  "naehte": {
+    "eingang|ehrenhalle": {
+      "kante": 6.92,
+      "koernung": 8.42,
+      "hell": 0.32,
+      "ok": true
+    },
+    "ehrenhalle|vitrine": {
+      "kante": 7.03,
+      "koernung": 21.28,
+      "hell": 1.74,
+      "ok": true
+    }
+  },
+  "geliefert": "2026-11-16 11:44",
+  "webp_qualitaet": 82
+}

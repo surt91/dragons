@@ -4453,11 +4453,11 @@
     "quelle": "werkzeuge/raeume: papier/trainingsplatz-v2-s7"
   },
   "trophaeenzimmer/ehrenhalle-1": {
-    "datei": "platzhalter/trophaeenzimmer/ehrenhalle-1.svg",
+    "datei": "trophaeenzimmer/ehrenhalle-1.webp",
     "art": "hintergrund",
     "breite": 1000,
     "hoehe": 900,
-    "platzhalter": true
+    "quelle": "werkzeuge/raeume/abschnitte.py: trophaeenzimmer-1 ehrenhalle s3"
   },
   "trophaeenzimmer/ehrenhalle-2": {
     "datei": "platzhalter/trophaeenzimmer/ehrenhalle-2.svg",
@@ -4474,11 +4474,11 @@
     "platzhalter": true
   },
   "trophaeenzimmer/eingang-1": {
-    "datei": "platzhalter/trophaeenzimmer/eingang-1.svg",
+    "datei": "trophaeenzimmer/eingang-1.webp",
     "art": "hintergrund",
     "breite": 1000,
     "hoehe": 900,
-    "platzhalter": true
+    "quelle": "werkzeuge/raeume/abschnitte.py: trophaeenzimmer-1 eingang s5"
   },
   "trophaeenzimmer/eingang-2": {
     "datei": "platzhalter/trophaeenzimmer/eingang-2.svg",
@@ -4523,11 +4523,11 @@
     "quelle": "werkzeuge/raeume: papier/erinnerung-zuchterfolg-v4-s3"
   },
   "trophaeenzimmer/erinnerungen-1": {
-    "datei": "platzhalter/trophaeenzimmer/erinnerungen-1.svg",
+    "datei": "trophaeenzimmer/erinnerungen-1.webp",
     "art": "hintergrund",
     "breite": 1000,
     "hoehe": 900,
-    "platzhalter": true
+    "quelle": "werkzeuge/raeume/abschnitte.py: trophaeenzimmer-1 erinnerungen s6"
   },
   "trophaeenzimmer/erinnerungen-2": {
     "datei": "platzhalter/trophaeenzimmer/erinnerungen-2.svg",
@@ -4694,11 +4694,11 @@
     "hoehe": 373
   },
   "trophaeenzimmer/vitrine-1": {
-    "datei": "platzhalter/trophaeenzimmer/vitrine-1.svg",
+    "datei": "trophaeenzimmer/vitrine-1.webp",
     "art": "hintergrund",
     "breite": 800,
     "hoehe": 900,
-    "platzhalter": true
+    "quelle": "werkzeuge/raeume/abschnitte.py: trophaeenzimmer-1 vitrine s3"
   },
   "trophaeenzimmer/vitrine-2": {
     "datei": "platzhalter/trophaeenzimmer/vitrine-2.svg",

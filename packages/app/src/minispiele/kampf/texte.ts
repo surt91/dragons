@@ -126,12 +126,12 @@ export function mattText(): string {
 /** Wer einen Kampf gewonnen hat, aus Sicht des eigenen Drachen. */
 export type Sieger = Kampfergebnis['sieger'];
 
-/** Ausgang eines Kampfs in einem Wort und als Satz zum Verbeugen am Ende. */
+/** Ausgang eines Kampfs als Satz zum Verbeugen am Ende (das Wort dazu: `LIGAAUSGANG_NAMEN` des Kerns). */
 export const KAMPFAUSGANG = {
-  eigen: { wort: 'Sieg', ende: 'Gewonnen! Beide verbeugen sich.' },
-  gegner: { wort: 'Niederlage', ende: 'Verloren. Beide verbeugen sich.' },
-  keiner: { wort: 'Unentschieden', ende: 'Unentschieden. Beide verbeugen sich.' },
-} as const satisfies Readonly<Record<Sieger, { readonly wort: string; readonly ende: string }>>;
+  eigen: { ende: 'Gewonnen! Beide verbeugen sich.' },
+  gegner: { ende: 'Verloren. Beide verbeugen sich.' },
+  keiner: { ende: 'Unentschieden. Beide verbeugen sich.' },
+} as const satisfies Readonly<Record<Sieger, { readonly ende: string }>>;
 
 /** Sieger je Ausgang der Kampfliga (aus Sicht des eigenen Drachen). */
 const SIEGER = { sieg: 'eigen', unentschieden: 'keiner', niederlage: 'gegner' } as const satisfies Readonly<Record<Ligaausgang, Sieger>>;

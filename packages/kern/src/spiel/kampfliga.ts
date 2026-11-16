@@ -14,7 +14,7 @@
  *   Gestüts gegen den Gegner laut Plan, mit ihren Bändern, soweit gespeichert.
  */
 import { KAMPF } from './daten/minispiele.ts';
-import { DISZIPLIN_NAMEN, KAMPFLIGA, LIGA_REIHENFOLGE, LIGAAUSGANG_NAMEN, LIGEN, type Ligaausgang, RIVALEN, type RivaleId } from './daten/wettbewerb.ts';
+import { KAMPFLIGA, LIGA_REIHENFOLGE, LIGAAUSGANG_NAMEN, LIGEN, type Ligaausgang, RIVALEN, type RivaleId } from './daten/wettbewerb.ts';
 import { type Festtag, type Veranstaltung, festtageImJahr } from './festtage.ts';
 import { kalender } from './grundlagen.ts';
 import { type Ligateam, ligaMitglieder, ligaPaarungen, spieltagIndex, wertetAlsLiga } from './kampfliga-plan.ts';
@@ -135,10 +135,10 @@ function verbuche(k: Konto, ausgang: Ligaausgang, eigene: number | null, fremde:
     default: ausgang satisfies never;
   }
   k.punkte += KAMPFLIGA.punkte[ausgang];
-  // Abgerissen hat man, was dem Gegner fehlt; verloren, was einem selbst fehlt.
   if (eigene !== null && fremde !== null) {
-    k.baenderGewonnen += KAMPF.baender - fremde;
-    k.baenderVerloren += KAMPF.baender - eigene;
+    const b = baenderStand({ eigen: eigene, gegner: fremde });
+    k.baenderGewonnen += b.gewonnen;
+    k.baenderVerloren += b.verloren;
   }
 }
 
@@ -294,11 +294,6 @@ export function stammkaempfer(stand: Spielstand, liga: Liga, jahr: number): stri
   }
   const [beste] = [...je.entries()].sort(([, a], [, b]) => b.siege - a.siege || b.kaempfe - a.kaempfe || b.woche - a.woche);
   return beste?.[0] ?? null;
-}
-
-/** Name des Ligapokals, z. B. „Ligapokal Dorfliga Kampf, Jahr 2“. */
-export function ligapokalName(liga: Liga, jahr: number): string {
-  return `Ligapokal ${LIGEN[liga].bezeichnung} ${DISZIPLIN_NAMEN.kampf}, Jahr ${jahr}`;
 }
 
 // ---------------------------------------------------------------- Texte

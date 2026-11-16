@@ -4,13 +4,15 @@
  * mehrere Klassen – Artklassen der Schau, Flug- und Bodenrennen (ADR 0017) –, zählt je Gestüt nur sein bester Platz
  * in einer davon. So bringt ein Festtag jedem Gestüt höchstens einmal Punkte je Liga und Disziplin. In Woche 24 ehrt der Verband die drei besten Gestüte jeder
  * Wertung; ist das eigene darunter, gibt es Brief, Preisgeld und Ruf (Ruf nur unter dem Deckel der Liga).
+ * In der Kampfliga (ADR 0032) ist die Wertung die Ligatabelle (`ligatabelle`); ihr Erster bekommt statt des
+ * Ehrentellers den Ligapokal, der dem Stammkämpfer als Sieg zum Championtitel zählt (`ehrenSiege`).
  *
  * Die Wertung wird aus dem Kalender berechnet: Die NPC-Ergebnisse sind fest je Spiel und Veranstaltung
  * (`gegnerfeld`), die eigenen stehen in `stand.wettbewerb.ergebnisse`. Gewertet sind Festtage vergangener Wochen.
  */
 import { ARTIKEL, DISZIPLIN, DISZIPLIN_NAMEN, JAHRESWERTUNG, LIGA_REIHENFOLGE, LIGEN, RIVALEN_GESTUETE } from './daten/wettbewerb.ts';
 import { type Veranstaltung, festtageImJahr, ligaImDativ } from './festtage.ts';
-import { kalender } from './grundlagen.ts';
+import { absoluteWoche, kalender, mitDrache } from './grundlagen.ts';
 import { ABSENDER, AMTLICHER_GRUSS, briefschluss, schreibeBrief } from './post.ts';
 import { type Disziplin, DISZIPLINEN, type Ehrung, type Ereignis, type Liga, type Platzierung, type Spielstand } from './typen.ts';
 import { gegnerfeld } from './wettbewerb-wertung.ts';
@@ -20,7 +22,6 @@ import { ligaRuf, mitChampiontitel, rufDeckelFolge } from './wettbewerb.ts';
 import { type Ligatabelle, ligatabelle, stammkaempfer } from './kampfliga.ts';
 import { wertetAlsLiga } from './kampfliga-plan.ts';
 import { ehrenplatz } from './wettbewerb-einheit.ts';
-import { absoluteWoche, mitDrache } from './grundlagen.ts';
 
 export interface GestuetPunkte {
   readonly gestuet: string;

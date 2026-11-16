@@ -15,6 +15,7 @@
     ARTEN, KAMPF, KAMPFLIGA, KOMMANDO, KOMMANDOS, LIGAAUSGANG_NAMEN, type Ligaausgang, kampfLage, type Kampfaufgabe, RINGREGELN, baenderStand, ligaausgangAus,
   } from '@drachen/kern';
   import Minispielrahmen from './Minispielrahmen.svelte';
+  import { punkteText } from '../lib/texte.ts';
   import DrachenBild from '../lib/komponenten/DrachenBild.svelte';
   import AushaengeschildMarke from '../lib/komponenten/AushaengeschildMarke.svelte';
   import Info from '../lib/komponenten/Info.svelte';
@@ -79,7 +80,7 @@
   function ausgang(e: MinispielErgebnis): string {
     const b = baenderStand({ eigen: e.teilwerte['baenderEigen'] ?? 0, gegner: e.teilwerte['baenderGegner'] ?? 0 });
     const punkte = KAMPFLIGA.punkte[ausgangVon(e)];
-    return `gegen ${gegner.name} · Bänder ${b.gewonnen} : ${b.verloren}${wiederholbar ? '' : ` · ${punkte} ${punkte === 1 ? 'Punkt' : 'Punkte'}`}`;
+    return `gegen ${gegner.name} · Bänder ${b.gewonnen} : ${b.verloren}${wiederholbar ? '' : ` · ${punkteText(punkte)}`}`;
   }
 </script>
 

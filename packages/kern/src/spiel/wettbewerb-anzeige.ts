@@ -13,7 +13,7 @@ import { KAMPF_AUSSICHT, RINGREGELN, type RingregelDef } from './daten/minispiel
 import { erzeugePilot } from './minispiele/kampf.ts';
 import { ringregelVon } from './festtage.ts';
 import { stellwerte } from './stellwerte.ts';
-import { ehrenplatz, inHeutigerEinheit, kampfwertung, ordnung, ordnungFuer, platzUnter } from './wettbewerb-einheit.ts';
+import { ehrenplatz, inHeutigerEinheit, ordnung, ordnungFuer, platzUnter } from './wettbewerb-einheit.ts';
 import { aufgabenSeed, ergebnisBeiP } from './wettbewerb-leistung.ts';
 import { ligaausgangAus } from './wettbewerb-kampf.ts';
 import {

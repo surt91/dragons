@@ -10,6 +10,7 @@
 <script lang="ts">
   import { DISZIPLINEN, DISZIPLIN_NAMEN, JAHRESWERTUNG, LIGEN, eigeneZeile, jahreswertung, kalender, rivaleBegegnet, rivaleMitGesicht, wertungsTitel, type Wertungstabelle } from '@drachen/kern';
   import LigaTabelle from '../lib/komponenten/LigaTabelle.svelte';
+  import type { InfoSchluessel } from '../lib/katalog.ts';
   import { oberflaeche } from '../lib/oberflaeche.svelte.ts';
   import Fenster from './Fenster.svelte';
   import Info from '../lib/komponenten/Info.svelte';
@@ -36,6 +37,8 @@
       default: return t satisfies never;
     }
   }
+  /** Erklärung je Art der Wertung. */
+  const WERTUNG_INFO = { feld: 'jahreswertung', liga: 'kampfliga' } as const satisfies Record<Wertungstabelle['modus'], InfoSchluessel>;
   /** Überschrift einer Wertung: im Feld der Titel des Besten, in der Kampfliga die Liga. */
   function ueberschrift(t: Wertungstabelle): string {
     switch (t.modus) {
@@ -96,7 +99,7 @@
   </div>
   {#if tabelle}
     <section class="rangliste">
-      <h3><Piktogramm name={DISZIPLIN_ANZEIGE[tabelle.disziplin].piktogramm} /> {ueberschrift(tabelle)}<Info von={tabelle.modus === 'liga' ? 'kampfliga' : 'jahreswertung'} /> <span class="klein leise abstand">{abstand(tabelle)}</span></h3>
+      <h3><Piktogramm name={DISZIPLIN_ANZEIGE[tabelle.disziplin].piktogramm} /> {ueberschrift(tabelle)}<Info von={WERTUNG_INFO[tabelle.modus]} /> <span class="klein leise abstand">{abstand(tabelle)}</span></h3>
       {#if tabelle.modus === 'liga'}
         <p class="klein leise" data-ligapokal>{tabelle.tabelle.gewertet} von {tabelle.tabelle.spieltage} Spieltagen · Ligapokal für den Ersten<Info von="ligapokal" /></p>
         <LigaTabelle tabelle={tabelle.tabelle} titel={ueberschrift(tabelle)} />

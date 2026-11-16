@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest';
 import {
   AUFLOESUNG, BLESSUR, KAMPF, KAMPF_HOECHSTWERTUNG, KAMPF_PUNKTE, KOMMANDO, KOMMANDOS, type Kampfaufgabe, type Kommando, NPC_FELD, RINGREGELN,
   type Spielstand, Spielfehler, TECHNIKEN, TECHNIK, anschlagbrett, baueAus, beendeWoche, bereiteStartVor, blessurChance, blickMitAuge,
-  einsatzGrund, festtageImJahr, gegnerfeld, jahreswertung, kampf, kampfVerlauf, kampfwertung, kampfgegnerIndex, pruefeSchwerpunktZiel,
+  einsatzGrund, festtageImJahr, gegnerfeld, kampf, kampfVerlauf, kampfwertung, kampfgegnerIndex, pruefeSchwerpunktZiel,
   pruefeStart, pruefeTechnik, pruefeUebungslauf, schonungsGrund, startaussicht, startvorbereitung, technikWirkung, uebungsErgebnis,
   uebungslauf, werteStartAus, festtag, veranstaltung, EINER_JE_GESTUET_TEXT, probeKampfaufgabe, NPC_ARTWERTE, ergebnisZahl, ergebnisText,
   SPIEL_ARTEN, RINGREGEL_REIHENFOLGE, type Kampfattribute, type SpielArt, kampfLage, KAMPF_AUSSICHT, kampfSiegquote,

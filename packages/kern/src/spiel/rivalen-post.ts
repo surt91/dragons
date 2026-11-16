@@ -6,7 +6,7 @@
  * So spielt sich ein Spiel mit ihnen genauso wie ohne sie.
  */
 import { RIVALEN_ANLASS, RIVALEN_BRIEFE, RIVALEN_POST, type RivalenAnlass } from './daten/rivalen.ts';
-import { RIVALEN, type RivaleId } from './daten/wettbewerb.ts';
+import { type Ligaausgang, RIVALEN, type RivaleId } from './daten/wettbewerb.ts';
 import { type Festtag, festtageImJahr, festtagInWoche, imWettbewerb, ligaImDativ, mitFesttag, veranstaltung, wettbewerbImAkkusativ } from './festtage.ts';
 import { festerZufall, fuelleText, kalender } from './grundlagen.ts';
 import { briefschluss, schreibeBrief } from './post.ts';
@@ -22,6 +22,11 @@ import { feldBesetzung } from './wettbewerb-wertung.ts';
 function briefeImJahr(stand: Spielstand, id: RivaleId, jahr: number): number {
   return stand.post.filter((b) => b.rivale?.id === id && kalender(b.woche).jahr === jahr && RIVALEN_ANLASS[b.rivale.anlass].zaehltZurGrenze).length;
 }
+
+/** Brief nach dem direkten Ligakampf je Ausgang (aus Sicht des eigenen Gestüts); ein Unentschieden bleibt ohne Brief. */
+const LIGA_BRIEF = {
+  sieg: 'ligasieg', unentschieden: null, niederlage: 'liganiederlage',
+} as const satisfies Readonly<Record<Ligaausgang, RivalenAnlass | null>>;
 
 interface Anlass {
   readonly anlass: RivalenAnlass;
@@ -46,10 +51,17 @@ function anlassAmFesttag(stand: Spielstand, f: Festtag, id: RivaleId): Anlass | 
     const liga = eigene.find((e) => e.ligakampf?.gegner.gestuet === g.name);
     if (liga?.ligakampf) {
       const extra = { gegner: liga.ligakampf.gegner.name };
-      if (liga.ligakampf.ausgang === 'sieg') return { anlass: 'ligasieg', e: liga, extra };
-      const schild = aushaengeschilderImFeld(seed, v).find((a) => a.rivale === id);
-      if (!stichelei && liga.ligakampf.ausgang === 'niederlage' && schild && istAushaengeschild(schild, liga.ligakampf.gegner)) {
-        stichelei = { anlass: 'liganiederlage', e: liga, extra };
+      const anlass = LIGA_BRIEF[liga.ligakampf.ausgang];
+      switch (anlass) {
+        case 'ligasieg': return { anlass, e: liga, extra };
+        case 'liganiederlage': {
+          // Gestichelt wird nur, wenn sein Aushängeschild gewonnen hat.
+          const schild = aushaengeschilderImFeld(seed, v).find((a) => a.rivale === id);
+          if (!stichelei && schild && istAushaengeschild(schild, liga.ligakampf.gegner)) stichelei = { anlass, e: liga, extra };
+          break;
+        }
+        case null: break;
+        default: anlass satisfies never;
       }
       continue;
     }

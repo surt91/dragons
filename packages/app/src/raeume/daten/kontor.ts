@@ -4,9 +4,8 @@
  *
  * Anker: `post` (Poststapel auf dem Schreibtisch), `zuchtbuch` (Buch rechts auf dem Schreibtisch), `abenteuerbuch` (Buch
  * links auf dem Schreibtisch, unter der Wandkarte), `kalender` (Kalenderblatt über dem gemalten Wandkalender), `ausblick`
- * (Ausblick je Jahreszeit über der ganzen Fensterscheibe), `arbeitswand` (Fuß und Breite der Skizze, die den gemalten
- * Schrank abdeckt, bis das Kontor neu gemalt ist), `zettel-1` … `zettel-7` (Zettel an der Pinnwand, dringendste
- * zuerst: Fuß unten Mitte; ADR 0030), `bautisch`
+ * (Ausblick je Jahreszeit über der ganzen Fensterscheibe), `zettel-1` … `zettel-7` (Zettel an der gemalten Pinnwand,
+ * dringendste zuerst: Fuß unten Mitte; ADR 0030), `bautisch`
  * (Zeichentisch im Bauwinkel rechts), `tuer` (Tür ins Trophäenzimmer an der rechten Seitenwand, gemalt als Bildteil
  * `kontor/tuer-trophaeenzimmer`: Fußpunkt und Höhe; in allen Stufen gleich).
  * Masken: Fenstersprossen und Vorhänge liegen über dem Ausblick.
@@ -29,13 +28,11 @@ export const KONTOR_BREITE = 2500;
 const rechteck = (x0: number, y0: number, x1: number, y1: number): Polygon => [[x0, y0], [x1, y0], [x1, y1], [x0, y1]];
 
 /**
- * Arbeitswand (ADR 0030) an der Stelle des früheren Schranks: oben die Pinnwand, darunter der Aktenschrank. Bühnenpixel
- * im Kern ohne den Versatz der Stufe (`Lage.schrank`); dieselben Werte in werkzeuge/raeume/layout.py
- * (`KONTOR_ARBEITSWAND`, test/raeume.test.ts gleicht ab). Der gemalte Schrank im heutigen Bild liegt bei x 1310 … 1562,
- * y 100 … 720; die Skizze `kontor/arbeitswand` (280 × 636, Fuß 1436, 728) deckt ihn ganz ab.
+ * Arbeitswand (ADR 0030) an der Stelle des früheren Schranks: oben die Pinnwand, darunter der Aktenschrank, beide in
+ * die Hintergründe gemalt (werkzeuge/raeume/umbau.py). Bühnenpixel im Kern ohne den Versatz der Stufe (`Lage.schrank`);
+ * dieselben Werte in werkzeuge/raeume/layout.py (`KONTOR_ARBEITSWAND`, test/raeume.test.ts gleicht ab).
  */
 export const ARBEITSWAND = {
-  skizze: { x: 1436, y: 728, b: 280 },
   pinnwand: [1318, 112, 1554, 410],
   aktenschrank: [1336, 432, 1536, 722],
   /** Fußpunkte der Zettelplätze im Kork (unten Mitte), dringendster zuerst: drei Reihen. */
@@ -44,19 +41,20 @@ export const ARBEITSWAND = {
 
 /**
  * Zettel an der Pinnwand je Form: Größe in Bühnenpixeln (b × h) und die Höhe der Nadel unter der Oberkante (Anteil der
- * Höhe), an die die rote Nadel eines neuen Zettels kommt. Wie `ZETTEL` in packages/app/werkzeuge/platzhalter.py.
+ * Höhe des Bilds), an die die rote Nadel eines neuen Zettels kommt; die gemalte Reißzwecke sitzt dort waagrecht in der
+ * Mitte (werkzeuge/raeume/schaustuecke.py, Herkunft `lieferung.zettel.nadel`, test/raeume.test.ts gleicht ab).
  */
 export const ZETTEL = {
-  zettel: { b: 40, h: 52, nadel: 0.1 },
-  ausschnitt: { b: 56, h: 38, nadel: 0.14 },
-  brief: { b: 46, h: 60, nadel: 0.09 },
+  zettel: { b: 40, h: 52, nadel: 0.07 },
+  ausschnitt: { b: 56, h: 38, nadel: 0.12 },
+  brief: { b: 46, h: 60, nadel: 0.03 },
 } as const satisfies Readonly<Record<Zettelform, { readonly b: number; readonly h: number; readonly nadel: number }>>;
 
 /** Höhe der roten Nadel eines neuen Zettels (Bühnenpixel; Bild `kontor/nadel-neu`, quadratisch). */
 export const NADEL_NEU_HOEHE = 10;
 
-function arbeitswand(dx: number): Record<string, Anker> {
-  const a: Record<string, Anker> = { arbeitswand: { x: ARBEITSWAND.skizze.x + dx, y: ARBEITSWAND.skizze.y, b: ARBEITSWAND.skizze.b } };
+function zettelPlaetze(dx: number): Record<string, Anker> {
+  const a: Record<string, Anker> = {};
   ARBEITSWAND.zettel.forEach(([x, y], i) => (a[`zettel-${i + 1}`] = { x: x + dx, y }));
   return a;
 }
@@ -102,7 +100,7 @@ function kontor(stufe: number, l: Lage): Variante {
       // Handbuch auf dem obersten Brett des Regals
       handbuch: { x: l.handbuch[0], y: l.handbuch[1], h: 76 },
       ausblick: { x: Math.round((fx0 + fx1) / 2), y: fy1, b: fx1 - fx0, h: fy1 - fy0 },
-      ...arbeitswand(l.schrank),
+      ...zettelPlaetze(l.schrank),
       // Zeichentisch im Bauwinkel (in situ gezeichnet, kontor-bautisch; beide Zustände auf einer Leinwand, Höhe des
       // Bilds 546 px bei 1,5-facher Vergrößerung)
       bautisch: { x: 1841, y: 792, h: 364 },

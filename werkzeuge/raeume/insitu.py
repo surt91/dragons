@@ -733,14 +733,8 @@ AUFTRAEGE: dict[str, dict] = {
                         "was": "a thick handbook on the shelf", "kurz": "book",
                         "desc": ("a thick handbook bound in dark red leather with gilt bands on its spine, standing "
                                  "upright on the shelf beside the other books, its spine facing us." + KEIN_TEXT)},
-    # Plakette mit der Anzahl gleicher Trophäen (die Zahl setzt die App; heute nur im Trophäenzimmer). Gemalt im früheren
-    # Schrank des Kontors; das neu gemalte Kontor (ADR 0030) hat dort keinen Schrank mehr – ein neuer Lauf braucht eine
-    # andere Vorlage.
-    "kontor-plakette": {"hg": "kontor/kontor-1", "rahmen": (1366 + 344, 200, 1400 + 344, 222), "zoom": 4,
-                        "raum": _KONTOR,
-                        "was": "a tiny blank brass plaque", "kurz": "plaque",
-                        "desc": "a tiny blank oval brass plaque on a small wooden foot, standing on the shelf."
-                                + KEIN_TEXT},
+    # (Die Plakette der Stapel war hier als `kontor-plakette` im früheren Schrank des Kontors gemalt; seit ADR 0030 ist
+    # sie ein Einzelbild in schaustuecke.py, Schlüssel `trophaeenzimmer/plakette`.)
     # ---- Boxansicht (box-stall; Rückwand 0,58-fach: Mensch dort ≈ 133 px, vorn ≈ 230 px). Größen für den Platz:
     # Bild an der Rückwand ≈ 1,7 m, Steckbrief ≈ 0,8 m, Sattel auf dem Bock ≈ 1,3 m, Ball ≈ 0,7 m, Buch ≈ 0,5 m
     "box-bilderrahmen": {"hg": "box/box-stall", "rahmen": (415, 322, 525, 452), "zoom": 2, "raum": _BOX,

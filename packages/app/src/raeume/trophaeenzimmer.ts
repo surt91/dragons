@@ -28,7 +28,8 @@ import type { Anker, Flaeche, Hotspot, Objekt, RaumDef, RaumKontext, Szene, Vari
  * Meistertitels, als Platzhalter vermerkt.
  */
 const WANDSTUECK_ERSATZ = 'trophaeenzimmer/wandstueck-meisterurkunde';
-/** Höhe der Plakette eines Stapels (Bühnenpixel). */
+/** Plakette eines Stapels (Einzelbild, werkzeuge/raeume/schaustuecke.py) und ihre Höhe (Bühnenpixel). */
+const PLAKETTE = 'trophaeenzimmer/plakette';
 const PLAKETTE_HOEHE = 27;
 
 /** Kontor-Stufe, nach der sich das Zimmer richtet (1 … Zahl der Stufen). */
@@ -69,9 +70,9 @@ export function stueckObjekt(s: AusstellstueckInfo, id: string, ankerId: string,
   switch (a.art) {
     case 'bild': {
       const objekte: Objekt[] = [{ art: 'bild', id, anker: ankerId, bild: a.bild, x, y, h: m.h, ...hs, ...(a.platzhalter ? { platzhalter: true } : {}) }];
-      if (s.art === 'trophaee' && s.trophaee.anzahl > 1 && gibtBild('kontor/plakette')) {
+      if (s.art === 'trophaee' && s.trophaee.anzahl > 1 && gibtBild(PLAKETTE)) {
         objekte.push({
-          art: 'bild', id: `${id}-plakette`, anker: ankerId, bild: 'kontor/plakette', x: x + 14, y: y + 1, z: y + 1,
+          art: 'bild', id: `${id}-plakette`, anker: ankerId, bild: PLAKETTE, x: x + 14, y: y + 1, z: y + 1,
           h: PLAKETTE_HOEHE, schattenEbene: false, ...hs,
           beschriftung: { flaeche: PLAKETTE_FLAECHE, schrift: 'gravur', zeilen: [{ text: `${s.trophaee.anzahl}×`, gross: true }] },
         });

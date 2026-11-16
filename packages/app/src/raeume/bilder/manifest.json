@@ -1967,25 +1967,6 @@
     "breite": 253,
     "hoehe": 378
   },
-  "kontor/arbeitswand": {
-    "datei": "platzhalter/kontor/arbeitswand.svg",
-    "art": "sprite",
-    "breite": 280,
-    "hoehe": 636,
-    "fuss": [
-      0.5,
-      1.0
-    ],
-    "stand": [
-      0.1,
-      0.9
-    ],
-    "schwerpunkt": [
-      0.5,
-      0.5
-    ],
-    "platzhalter": true
-  },
   "kontor/ausblick-fruehling": {
     "datei": "kontor/ausblick-fruehling.webp",
     "art": "hintergrund",
@@ -2133,42 +2114,23 @@
     "quelle": "werkzeuge/raeume/umbau.py: kontor-3 s8"
   },
   "kontor/nadel-neu": {
-    "datei": "platzhalter/kontor/nadel-neu.svg",
+    "datei": "kontor/nadel-neu.webp",
     "art": "sprite",
     "breite": 20,
     "hoehe": 20,
     "fuss": [
-      0.5,
-      1.0
-    ],
-    "stand": [
-      0.1,
+      0.475,
       0.9
     ],
-    "schwerpunkt": [
-      0.5,
-      0.5
-    ],
-    "platzhalter": true
-  },
-  "kontor/plakette": {
-    "datei": "kontor/plakette.webp",
-    "art": "sprite",
-    "breite": 95,
-    "hoehe": 79,
-    "fuss": [
-      0.4775,
-      1.0
-    ],
     "stand": [
-      0.0,
-      0.9895
+      0.2,
+      0.8
     ],
     "schwerpunkt": [
-      0.5055,
-      0.4853
+      0.4741,
+      0.4814
     ],
-    "quelle": "werkzeuge/raeume/insitu.py: kontor-plakette s3"
+    "quelle": "werkzeuge/raeume/schaustuecke.py: nadel-neu s7"
   },
   "kontor/post-mittel": {
     "datei": "kontor/post-mittel.webp",
@@ -2280,61 +2242,61 @@
     "quelle": "werkzeuge/raeume/insitu.py: kontor-tuer-trophaeenzimmer s4"
   },
   "kontor/zettel-ausschnitt": {
-    "datei": "platzhalter/kontor/zettel-ausschnitt.svg",
+    "datei": "kontor/zettel-ausschnitt.webp",
     "art": "sprite",
     "breite": 112,
     "hoehe": 76,
     "fuss": [
       0.5,
-      1.0
+      0.8816
     ],
     "stand": [
-      0.1,
-      0.9
+      0.0536,
+      0.9554
     ],
     "schwerpunkt": [
-      0.5,
-      0.5
+      0.4958,
+      0.4785
     ],
-    "platzhalter": true
+    "quelle": "werkzeuge/raeume/schaustuecke.py: zettel-ausschnitt s8"
   },
   "kontor/zettel-brief": {
-    "datei": "platzhalter/kontor/zettel-brief.svg",
+    "datei": "kontor/zettel-brief.webp",
     "art": "sprite",
     "breite": 92,
     "hoehe": 120,
     "fuss": [
       0.5,
-      1.0
+      0.8167
     ],
     "stand": [
-      0.1,
-      0.9
+      0.1522,
+      0.8587
     ],
     "schwerpunkt": [
-      0.5,
-      0.5
+      0.5031,
+      0.4286
     ],
-    "platzhalter": true
+    "quelle": "werkzeuge/raeume/schaustuecke.py: zettel-brief s3"
   },
   "kontor/zettel-zettel": {
-    "datei": "platzhalter/kontor/zettel-zettel.svg",
+    "datei": "kontor/zettel-zettel.webp",
     "art": "sprite",
     "breite": 80,
     "hoehe": 104,
     "fuss": [
-      0.5,
-      1.0
+      0.4062,
+      0.8846
     ],
     "stand": [
-      0.1,
-      0.9
+      0.125,
+      0.8
     ],
     "schwerpunkt": [
-      0.5,
-      0.5
+      0.4818,
+      0.4509
     ],
-    "platzhalter": true
+    "quelle": "werkzeuge/raeume/schaustuecke.py: zettel-zettel s4"
   },
   "kontor/zuchtbuch": {
     "datei": "kontor/zuchtbuch.webp",
@@ -4473,6 +4435,25 @@
     "art": "schatten",
     "breite": 642,
     "hoehe": 383
+  },
+  "trophaeenzimmer/plakette": {
+    "datei": "trophaeenzimmer/plakette.webp",
+    "art": "sprite",
+    "breite": 160,
+    "hoehe": 116,
+    "fuss": [
+      0.5,
+      1.0
+    ],
+    "stand": [
+      0.0,
+      1.0
+    ],
+    "schwerpunkt": [
+      0.4978,
+      0.5215
+    ],
+    "quelle": "werkzeuge/raeume/schaustuecke.py: plakette s8"
   },
   "trophaeenzimmer/trophaee-championpokal": {
     "datei": "trophaeenzimmer/trophaee-championpokal.webp",

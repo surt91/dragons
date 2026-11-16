@@ -17,7 +17,7 @@ import { type Rechteck, objektRahmen, polygonRahmen } from '../src/raeume/geomet
 import { ankerReihe } from '../src/raeume/hilfen.ts';
 import { boxtuerZustand, jungtierTuerHoehe } from '../src/raeume/stall.ts';
 import { tuerHoehe } from '@drachen/darstellung';
-import { ARBEITSWAND_SKIZZE, NADEL_NEU, postHoehe } from '../src/raeume/kontor.ts';
+import { NADEL_NEU, postHoehe } from '../src/raeume/kontor.ts';
 import { ARBEITSWAND, KONTOR_BREITE, KONTOR_VARIANTEN, NADEL_NEU_HOEHE, ZETTEL } from '../src/raeume/daten/kontor.ts';
 import { weltBreite } from '../src/lib/komponenten/buehnenpassung.ts';
 import { feuerStufe } from '../src/raeume/bruthaus.ts';
@@ -539,24 +539,16 @@ describe('Szenen aus dem Spielstand', () => {
     expect(voll.gruss).toBe(arm.gruss);
   });
 
-  it('Kontor: Arbeitswand statt Schrank – Skizze, die dringendsten Zettel an der Pinnwand, Aktenschrank; keine Trophäen (ADR 0030)', () => {
+  it('Kontor: Arbeitswand statt Schrank – die dringendsten Zettel an der gemalten Pinnwand, Aktenschrank; keine Trophäen (ADR 0030)', () => {
     for (const s of [start, mitPinnwand]) {
       const sz = szeneFuer('kontor', s);
       expect(ids(sz).filter((i) => i.startsWith('pokal-') || i.startsWith('plakette-'))).toHaveLength(0);
       expect(sz.flaechen.find((f) => f.id === 'pokalschrank')).toBeUndefined();
       expect(sz.flaechen.find((f) => f.id === 'pinnwand')?.hotspot.aktion).toEqual({ art: 'fenster', fenster: { art: 'pinnwand' } });
       expect(sz.flaechen.find((f) => f.id === 'aktenschrank')?.hotspot.aktion).toEqual({ art: 'fenster', fenster: { art: 'aktenschrank' } });
-      // bis zum Neumalen deckt die Skizze den gemalten Schrank ab und ist als Platzhalter vermerkt
-      const skizze = objekteArt(sz, 'bild').find((o) => o.id === 'arbeitswand')!;
-      expect(skizze.bild).toBe(ARBEITSWAND_SKIZZE);
-      expect(skizze.platzhalter === true).toBe(istPlatzhalter(ARBEITSWAND_SKIZZE));
-      const r = objektRahmen(skizze)!;
-      const dx = sz.variante.anker['arbeitswand']!.x - ARBEITSWAND.skizze.x;
-      expect(r.x0).toBeLessThanOrEqual(1310 + dx);
-      expect(r.x1).toBeGreaterThanOrEqual(1562 + dx);
-      expect(r.y0).toBeLessThanOrEqual(100);
-      expect(r.y1).toBeGreaterThanOrEqual(720);
-      // Zettel: die ersten nach Dringlichkeit, Form nach Art, vor der Skizze, ohne eigenen Hotspot (Klick trifft die Pinnwand)
+      // Pinnwand und Aktenschrank sind gemalt: keine Skizze, kein Platzhalter mehr
+      expect(ids(sz)).not.toContain('arbeitswand');
+      // Zettel: die ersten nach Dringlichkeit, Form nach Art, gemalt, ohne eigenen Hotspot (Klick trifft die Pinnwand)
       const p = pinnwand(s);
       const zettel = objekteArt(sz, 'bild').filter((o) => /^zettel-\d+$/.test(o.id));
       expect(zettel).toHaveLength(Math.min(PINNWAND.imRaum, p.eintraege.length));
@@ -564,9 +556,18 @@ describe('Szenen aus dem Spielstand', () => {
       zettel.forEach((z, i) => {
         expect(z.bild).toBe(`kontor/zettel-${p.imRaum[i]!.form}`);
         expect(z.hotspot).toBeUndefined();
-        expect(z.z!).toBeGreaterThan(skizze.y);
+        expect(z.platzhalter, z.id).toBeUndefined();
         const zr = objektRahmen(z)!;
         expect(zr.x0 >= pw.x0 && zr.x1 <= pw.x1 && zr.y0 >= pw.y0 && zr.y1 <= pw.y1, z.id).toBe(true);
+        // die rote Nadel eines neuen Zettels sitzt mittig auf seiner gemalten Reißzwecke
+        const n = objekteArt(sz, 'bild').find((o) => o.id === `${z.id}-neu`);
+        if (n) {
+          const nr = objektRahmen(n)!;
+          const form = p.imRaum[i]!.form;
+          expect(Math.abs((nr.x0 + nr.x1) / 2 - (zr.x0 + zr.x1) / 2), n.id).toBeLessThanOrEqual(1);
+          expect(Math.abs((nr.y0 + nr.y1) / 2 - (zr.y0 + ZETTEL[form].nadel * (zr.y1 - zr.y0))), n.id).toBeLessThanOrEqual(1);
+          expect(n.z!).toBeGreaterThan(z.z ?? z.y);
+        }
       });
       expect(ids(sz).filter((i) => i.endsWith('-neu'))).toHaveLength(p.imRaum.filter((e) => e.neu).length);
     }
@@ -584,12 +585,19 @@ describe('Szenen aus dem Spielstand', () => {
         expect(Math.abs(a[0] - b[0]) >= breit || Math.abs(a[1] - b[1]) >= hoch, `${i}/${k}`).toBe(true);
       }
     }
-    // Zettelbilder doppelt so groß wie gezeigt (Skizzen aus platzhalter.py, gemalte Teile laut Bildliste)
+    // Zettelbilder gemalt, doppelt so groß wie gezeigt (Bildliste); die Reißzwecke sitzt laut Herkunft dort, wo die
+    // rote Nadel hinkommt (werkzeuge/raeume/schaustuecke.py)
+    const fs = (globalThis as unknown as { process: { getBuiltinModule(n: string): { readFileSync(p: URL, k: 'utf8'): string } } }).process.getBuiltinModule('node:fs');
     for (const [form, m] of Object.entries(ZETTEL)) {
       const e = bild(`kontor/zettel-${form}`);
       expect([e.breite, e.hoehe], form).toEqual([2 * m.b, 2 * m.h]);
+      expect(istPlatzhalter(`kontor/zettel-${form}`), form).toBe(false);
+      const h = JSON.parse(fs.readFileSync(new URL(`../src/raeume/bilder/kontor/zettel-${form}.herkunft.json`, import.meta.url), 'utf8'));
+      expect(h.lieferung.zettel.nadel, form).toBeCloseTo(m.nadel, 2);
+      expect(h.lieferung.zettel.nadel_x, form).toBeCloseTo(0.5, 1);
     }
     expect([bild(NADEL_NEU).breite, bild(NADEL_NEU).hoehe]).toEqual([2 * NADEL_NEU_HOEHE, 2 * NADEL_NEU_HOEHE]);
+    expect(istPlatzhalter(NADEL_NEU)).toBe(false);
   });
 
   it('Kontor: dieselbe Arbeitswand wie werkzeuge/raeume/layout.py (Bildliste für das Neumalen)', () => {
@@ -597,11 +605,10 @@ describe('Szenen aus dem Spielstand', () => {
     const layout = fs.readFileSync(new URL('../../../werkzeuge/raeume/layout.py', import.meta.url), 'utf8');
     const aw = layout.slice(layout.indexOf('KONTOR_ARBEITSWAND = {')).replace(/\s+/g, ' ');
     const tupel = (xs: readonly number[]) => `(${xs.join(', ')})`;
-    expect(aw).toContain(`"skizze": ${tupel([ARBEITSWAND.skizze.x, ARBEITSWAND.skizze.y, ARBEITSWAND.skizze.b])},`);
     expect(aw).toContain(`"pinnwand": ${tupel(ARBEITSWAND.pinnwand)},`);
     expect(aw).toContain(`"aktenschrank": ${tupel(ARBEITSWAND.aktenschrank)},`);
     expect(aw).toContain(`"zettel": [${ARBEITSWAND.zettel.map(tupel).join(', ')}],`);
-    expect(aw).toContain(`"versatz": {${KONTOR_VARIANTEN.map((v, i) => `${i + 1}: ${v.anker['arbeitswand']!.x - ARBEITSWAND.skizze.x}`).join(', ')}},`);
+    expect(aw).toContain(`"versatz": {${KONTOR_VARIANTEN.map((v, i) => `${i + 1}: ${v.anker['zettel-1']!.x - ARBEITSWAND.zettel[0][0]}`).join(', ')}},`);
     expect(aw).toContain(`"zettelformen": {${Object.entries(ZETTEL).map(([f, m]) => `"${f}": (${m.b}, ${m.h})`).join(', ')}},`);
   });
 

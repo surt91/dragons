@@ -15,6 +15,7 @@ import {
 } from '@drachen/kern';
 import { fenster, zumRaum } from '../lib/fenster.ts';
 import { bild, gibtBild, istPlatzhalter } from './bilder.ts';
+import { objektRahmen } from './geometrie.ts';
 import { KONTOR_VARIANTEN, NADEL_NEU_HOEHE, ZETTEL } from './daten/kontor.ts';
 import { anker, ankerReihe, anzahl, flaeche, gold, grundSzene, jahreszeitVon, requisite } from './hilfen.ts';
 import type { BildId, Flaeche, Objekt, Polygon, Punkt, RaumDef, RaumKontext, Schild, Szene, Variante } from './typen.ts';
@@ -131,10 +132,10 @@ export function aufbauenKontor(k: RaumKontext, v: Variante): Szene {
   const j = jahreszeitVon(s);
   objekte.push(requisite({ id: 'ausblick', anker: 'ausblick', x: au.x, y: au.y, z: 1, schatten: false }, { typ: 'ausblick', jahreszeit: j }, au.b ?? 236, au.h ?? 306, `kontor/ausblick-${j}`));
 
-  // Arbeitswand (ADR 0030): Pinnwand mit den dringendsten Zetteln, darunter der Aktenschrank. Bis das Kontor neu gemalt
-  // ist, deckt eine Skizze den gemalten Schrank ab. Die Zettel sind Schmuck; zugänglich ist die Übersicht (Klick).
+  // Arbeitswand (ADR 0030): Pinnwand (gemalt, leer) mit den dringendsten Zetteln, darunter der Aktenschrank. Die Zettel
+  // sind Schmuck; zugänglich ist die Übersicht (Klick).
   const zumZimmer = { aktion: zumRaum('trophaeenzimmer'), zeiger: 'gehen' as const };
-  objekte.push(...arbeitswandObjekte(v, s));
+  objekte.push(...zettelObjekte(v, s));
   const p = pinnwand(s);
   flaechen.push({
     id: 'pinnwand', punkte: flaeche(v, 'pinnwand'),
@@ -186,43 +187,41 @@ export function aufbauenKontor(k: RaumKontext, v: Variante): Szene {
   };
 }
 
-/** Bild je Zettelform (gemalte Teile, bis dahin Skizzen aus packages/app/werkzeuge/platzhalter.py). */
+/** Bild je Zettelform (gemalte Teile mit Messing-Reißzwecke, werkzeuge/raeume/schaustuecke.py). */
 const ZETTEL_BILD = {
   zettel: 'kontor/zettel-zettel', ausschnitt: 'kontor/zettel-ausschnitt', brief: 'kontor/zettel-brief',
 } as const satisfies Readonly<Record<Zettelform, BildId>>;
 /** Rote Nadel eines neuen Zettels (bis die Übersicht ihn gezeigt hat). */
 export const NADEL_NEU = 'kontor/nadel-neu';
-/** Skizze über dem gemalten Schrank; entfällt mit den neu gemalten Kontor-Bildern (design/beobachtungen/raeume-und-bilder.md). */
-export const ARBEITSWAND_SKIZZE = 'kontor/arbeitswand';
 
 /**
- * Skizze der Arbeitswand und die Zettel an der Pinnwand: die ersten `PINNWAND.imRaum` Einträge der Pinnwand nach
- * Dringlichkeit, je auf einem Zettelplatz (`zettel-<n>`), ein neuer mit roter Nadel. Ohne Hotspot: Ein Klick trifft die
- * Fläche `pinnwand` dahinter.
+ * Die Zettel an der Pinnwand: die ersten `PINNWAND.imRaum` Einträge der Pinnwand nach Dringlichkeit, je auf einem
+ * Zettelplatz (`zettel-<n>`), jeder zweite gespiegelt. Ein neuer trägt die rote Nadel genau über seiner gemalten
+ * Reißzwecke (waagrecht in der Mitte des Bilds, `ZETTEL.<form>.nadel` unter seiner Oberkante; der Schatten unter dem
+ * Zettel ist eingemalt, die Unterkante des Bilds ist deshalb nicht sein Fuß). Ohne Hotspot: Ein Klick trifft die Fläche
+ * `pinnwand` dahinter. Die Zettel liegen vor der gemalten Pinnwand und hinter allem, was davor steht (Standlinie der
+ * Zettel weit oben im Bild).
  */
-export function arbeitswandObjekte(v: Variante, s: Spielstand): Objekt[] {
+export function zettelObjekte(v: Variante, s: Spielstand): Objekt[] {
   const objekte: Objekt[] = [];
-  const aw = anker(v, 'arbeitswand');
-  // vor allem, was an der Wand steht, aber hinter dem Schreibtisch (Standlinie der Skizze)
-  objekte.push({
-    art: 'bild', id: 'arbeitswand', anker: 'arbeitswand', bild: ARBEITSWAND_SKIZZE, x: aw.x, y: aw.y, b: aw.b, schatten: false,
-    ...(istPlatzhalter(ARBEITSWAND_SKIZZE) ? { platzhalter: true } : {}),
-  });
   const plaetze = ankerReihe(v, 'zettel');
   pinnwand(s).imRaum.slice(0, plaetze.length).forEach((e, i) => {
     const a = plaetze[i]!;
     const m = ZETTEL[e.form];
     const b = ZETTEL_BILD[e.form];
-    const z = aw.y + 1 + i;
-    objekte.push({
-      art: 'bild', id: `zettel-${i}`, anker: `zettel-${i + 1}`, bild: b, x: a.x, y: a.y, h: m.h, z, schatten: false, schattenEbene: false,
+    const zettel: Objekt = {
+      art: 'bild', id: `zettel-${i}`, anker: `zettel-${i + 1}`, bild: b, x: a.x, y: a.y, h: m.h, schatten: false, schattenEbene: false,
       ...(i % 2 === 1 ? { spiegeln: true } : {}), ...(istPlatzhalter(b) ? { platzhalter: true } : {}),
-    });
+    };
+    objekte.push(zettel);
     if (e.neu) {
+      const r = objektRahmen(zettel)!;
       const h = NADEL_NEU_HOEHE;
+      const [nu, nv] = bild(NADEL_NEU).fuss ?? [0.5, 1];
+      const [mx, my] = [(r.x0 + r.x1) / 2, r.y0 + m.nadel * (r.y1 - r.y0)];
       objekte.push({
-        art: 'bild', id: `zettel-${i}-neu`, anker: `zettel-${i + 1}`, bild: NADEL_NEU, x: a.x, y: Math.round(a.y - m.h * (1 - m.nadel) + h / 2), h,
-        z: z + 0.5, schatten: false, schattenEbene: false, ...(istPlatzhalter(NADEL_NEU) ? { platzhalter: true } : {}),
+        art: 'bild', id: `zettel-${i}-neu`, anker: `zettel-${i + 1}`, bild: NADEL_NEU, x: Math.round(mx + (nu - 0.5) * h), y: Math.round(my + (nv - 0.5) * h), h,
+        z: a.y + 0.5, schatten: false, schattenEbene: false, ...(istPlatzhalter(NADEL_NEU) ? { platzhalter: true } : {}),
       });
     }
   });

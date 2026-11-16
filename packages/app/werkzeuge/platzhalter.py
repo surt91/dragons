@@ -182,80 +182,6 @@ def kontor(stufe: int) -> str:
     return svg("\n".join(teile), f"Kontor · Stufe {stufe} ({name})")
 
 
-# ------------------------------------------------------------------ Arbeitswand im Kontor (ADR 0030)
-
-# Größe der Abdeckung in Bühnenpixeln (Anker `arbeitswand` in src/raeume/daten/kontor.ts: Fuß unten Mitte, Breite b);
-# Wandhöhen wie im gemalten Kontor (Täfelung ab y 465, Fußleiste 655–695, Boden darunter), oben bei Bühnen-y 92.
-AW_B, AW_H, AW_OBEN = 280, 636, 92
-
-
-def arbeitswand() -> str:
-    """Skizze über dem gemalten Schrank, bis das Kontor neu gemalt ist: Wand, Pinnwand (leer) und Aktenschrank.
-
-    Bleibt sichtbar als Platzhalter erkennbar (Schild, gestrichelter Rand), passt aber in Farbe und Wandhöhen zum
-    gemalten Raum. Die Zettel setzt das Spiel an den Ankern `zettel-<n>` darüber."""
-    y = lambda welt: welt - AW_OBEN  # noqa: E731 – Bühnen-y → Bild-y
-    b = AW_B
-    teile = [
-        f'<rect width="{b}" height="{y(465)}" fill="#f3e7cb"/>',
-        f'<rect y="{y(465)}" width="{b}" height="{y(655) - y(465)}" fill="#93724e"/>',
-        *[f'<path d="M{x} {y(470)}V{y(652)}" stroke="#6e5130" stroke-width="2"/>' for x in range(20, b, 56)],
-        f'<rect y="{y(462)}" width="{b}" height="8" fill="#7a5a34"/>',
-        f'<rect y="{y(655)}" width="{b}" height="{y(695) - y(655)}" fill="#604827"/>',
-        f'<rect y="{y(695)}" width="{b}" height="{AW_H - y(695)}" fill="#d8b47e"/>',
-        # Pinnwand: Holzrahmen, Kork (ohne Zettel)
-        f'<rect x="22" y="{y(112)}" width="236" height="{y(410) - y(112)}" rx="3" fill="#7a5532" stroke="#3a2410" stroke-width="3"/>',
-        f'<rect x="34" y="{y(124)}" width="212" height="{y(398) - y(124)}" fill="#c49a63"/>',
-        *[f'<circle cx="{40 + (k * 37) % 200}" cy="{y(130) + (k * 53) % 262}" r="1.6" fill="#8a6236" fill-opacity=".6"/>' for k in range(60)],
-        # Aktenschrank: drei Schubladen mit Griff und Schildchen
-        f'<rect x="46" y="{y(440)}" width="188" height="{y(722) - y(440)}" rx="3" fill="#6b4a2b" stroke="#2a1606" stroke-width="3"/>',
-        f'<rect x="40" y="{y(432)}" width="200" height="12" rx="2" fill="#7a5532" stroke="#2a1606" stroke-width="2"/>',
-    ]
-    for i in range(3):
-        oben = y(452) + i * 88
-        teile.append(f'<rect x="58" y="{oben}" width="164" height="78" rx="2" fill="#7a5532" stroke="#2a1606" stroke-width="2"/>'
-                     f'<rect x="122" y="{oben + 12}" width="36" height="16" fill="#efe2c2" stroke="#2a1606" stroke-width="1.5"/>'
-                     f'<rect x="118" y="{oben + 40}" width="44" height="9" rx="4" fill="#c9a050" stroke="#2a1606" stroke-width="1.5"/>')
-    teile.append(f'<rect x="2" y="2" width="{b - 4}" height="{AW_H - 4}" fill="none" stroke="#e8c060" stroke-width="3" stroke-dasharray="10 6"/>')
-    teile.append(f'<g font-family="Georgia, serif"><rect x="8" y="{y(414)}" width="{b - 16}" height="20" rx="3" fill="#2a1a0c" fill-opacity=".72"/>'
-                 f'<text x="{b / 2}" y="{y(414) + 14}" text-anchor="middle" font-size="12" fill="#e8c060" letter-spacing="1.5">'
-                 'PLATZHALTER-SKIZZE</text></g>')
-    return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{b}" height="{AW_H}" viewBox="0 0 {b} {AW_H}">\n'
-            '<title>Platzhalter: Arbeitswand im Kontor (Pinnwand und Aktenschrank)</title>\n' + "\n".join(teile) + "\n</svg>\n")
-
-
-# Zettel an der Pinnwand (Bühnenpixel b × h wie ZETTEL in src/raeume/daten/kontor.ts); doppelt so groß gezeichnet.
-ZETTEL = {"zettel": (40, 52), "ausschnitt": (56, 38), "brief": (46, 60)}
-
-
-def zettel(form: str) -> str:
-    """Ein Zettel ohne lesbaren Text, mit Messingnadel oben in der Mitte."""
-    b, h = (2 * v for v in ZETTEL[form])
-    nadel = f'<circle cx="{b / 2}" cy="9" r="5" fill="#c9a050" stroke="#5a4010" stroke-width="1.5"/>'
-    if form == "zettel":
-        koerper = (f'<path d="M3 4H{b - 3}L{b - 5} {h - 3}H5Z" fill="#f4ecd2" stroke="#8a7a5a" stroke-width="1.5"/>'
-                   + "".join(f'<path d="M12 {y}H{b - 14}" stroke="#5a5a7a" stroke-opacity=".45" stroke-width="2"/>' for y in range(26, h - 8, 11)))
-    elif form == "ausschnitt":
-        koerper = (f'<path d="M2 6L{b - 4} 2L{b - 2} {h - 6}L6 {h - 2}Z" fill="#e6dcc0" stroke="#7a7060" stroke-width="1.5"/>'
-                   f'<rect x="10" y="12" width="{b - 22}" height="10" fill="#3a342a" fill-opacity=".7"/>'
-                   + "".join(f'<path d="M10 {y}H{b - 12}" stroke="#3a342a" stroke-opacity=".35" stroke-width="2.5"/>' for y in range(32, h - 6, 7)))
-    else:  # brief
-        koerper = (f'<rect x="3" y="3" width="{b - 6}" height="{h - 6}" fill="#efe3c4" stroke="#8a7a5a" stroke-width="1.5"/>'
-                   f'<path d="M3 {h * 0.45}H{b - 3}" stroke="#b8a882" stroke-width="1.5"/>'
-                   + "".join(f'<path d="M10 {y}H{b - 12}" stroke="#4a3a2a" stroke-opacity=".4" stroke-width="2"/>' for y in range(22, int(h * 0.42), 9))
-                   + f'<circle cx="{b / 2}" cy="{h * 0.72}" r="8" fill="#9a2a1c"/>')
-    return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{b}" height="{h}" viewBox="0 0 {b} {h}">\n'
-            f'<title>Platzhalter: {form} an der Pinnwand</title>\n{koerper}{nadel}\n</svg>\n')
-
-
-def nadel_neu() -> str:
-    """Rote Nadel über der Messingnadel eines neuen Zettels (NADEL_NEU_HOEHE = 10 Bühnenpixel, doppelt gezeichnet)."""
-    return ('<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24">\n'
-            '<title>Platzhalter: Nadel eines neuen Zettels</title>\n'
-            '<circle cx="12" cy="12" r="10" fill="#c0281c" stroke="#5a0a06" stroke-width="2"/><circle cx="9" cy="9" r="3" fill="#fff" fill-opacity=".6"/>\n'
-            '</svg>\n')
-
-
 # ------------------------------------------------------------------ Stadt
 
 
@@ -302,8 +228,6 @@ def main() -> None:
         "bruthaus/bruthaus-1.svg": bruthaus(1), "bruthaus/bruthaus-2.svg": bruthaus(2), "bruthaus/bruthaus-3.svg": bruthaus(3),
         "kontor/kontor-1.svg": kontor(1), "kontor/kontor-2.svg": kontor(2), "kontor/kontor-3.svg": kontor(3),
         "stadt/stadt.svg": stadt(),
-        "kontor/arbeitswand.svg": arbeitswand(), "kontor/nadel-neu.svg": nadel_neu(),
-        **{f"kontor/zettel-{f}.svg": zettel(f) for f in ZETTEL},
     }
     for name, text in dateien.items():
         pfad = ZIEL / name

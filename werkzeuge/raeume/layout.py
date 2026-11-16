@@ -410,15 +410,13 @@ LABOR_WERKECKE = {
 }
 
 
-# Arbeitswand im Kontor (ADR 0030): an der Stelle des früheren Schranks (gemalt x 1310 … 1562, y 100 … 720) oben die
+# Arbeitswand im Kontor (ADR 0030): an der Stelle des früheren Schranks (gemalt x 1306 … 1572, y 96 … 722) oben die
 # Pinnwand (Korkfläche im Holzrahmen, ohne eingemalte Zettel – die setzt die App an `zettel`), darunter der Aktenschrank
-# (Fuß auf dem Boden vor der Fußleiste). Bühnen-x im Kern (Bild-x = Kern-x + 344), je Stufe um `versatz` verschoben wie
-# der frühere Schrank. `skizze`: Fuß-x, Fuß-y und Breite der Platzhalter-Skizze, die den Schrank bis zum Neumalen
-# abdeckt. `zettel`: Fußpunkte (unten Mitte) der Zettelplätze, dringendster zuerst; `zettelformen`: Größe je Form (b, h)
+# (Fuß auf dem Boden vor der Fußleiste); gemalt mit umbau.py. Bühnen-x im Kern (Bild-x = Kern-x + 344), je Stufe um
+# `versatz` verschoben wie der frühere Schrank. `zettel`: Fußpunkte (unten Mitte) der Zettelplätze, dringendster zuerst; `zettelformen`: Größe je Form (b, h)
 # in Bühnenpixeln. Gleiche Werte: ARBEITSWAND und ZETTEL in packages/app/src/raeume/daten/kontor.ts
 # (test/raeume.test.ts gleicht ab).
 KONTOR_ARBEITSWAND = {
-    "skizze": (1436, 728, 280),
     "pinnwand": (1318, 112, 1554, 410),
     "aktenschrank": (1336, 432, 1536, 722),
     "zettel": [(1376, 190), (1440, 196), (1502, 186), (1366, 288), (1432, 294), (1498, 284), (1440, 386)],

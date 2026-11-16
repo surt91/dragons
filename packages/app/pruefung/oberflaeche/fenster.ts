@@ -127,7 +127,7 @@ export const FENSTER: Eintrag[] = [
   ['58i-kontor-tuer', '?demo=trophaeenzimmer#/kontor?blick=1'],
   ...[1, 2, 3].map((stufe): Eintrag => [`58j-trophaeenzimmer-stufe-${stufe}`, `?demo=trophaeenzimmer&stufen=kontor:${stufe}#/trophaeenzimmer`]),
   ['58k-trophaeenzimmer-leer', '?demo=start#/trophaeenzimmer'],
-  // ADR 0025: leer je Stufe, freie Plätze nur beim Zeigen, Leiste der Truhe bzw. des Schubladenschranks, ein gewähltes Stück
+  // ADR 0026: leer je Stufe, freie Plätze nur beim Zeigen, Leiste der Truhe bzw. des Schubladenschranks, ein gewähltes Stück
   ...[2, 3].map((stufe): Eintrag => [`58l-trophaeenzimmer-leer-stufe-${stufe}`, `?demo=start&stufen=kontor:${stufe}#/trophaeenzimmer`]),
   ['58m-trophaeenzimmer-zeigen-pokalschrank', '?demo=trophaeenzimmer#/trophaeenzimmer?blick=0', [1600, 900], { fokus: '[data-ablage="raster:pokalschrank:3,1"]' }],
   ['58n-trophaeenzimmer-zeigen-ehrenplatz', '?demo=trophaeenzimmer#/trophaeenzimmer?blick=0.3', [1600, 900], { fokus: '[data-ablage="ehrenplatz:1"]' }],

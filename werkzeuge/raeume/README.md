@@ -160,7 +160,7 @@ python3 -I werkzeuge/raeume/insitu.py app-liefern trainingsplatz/praesentationsr
 - **Anker je Bild:** Die App setzt jeden Bildteil an `anlage-<anlage>-<stufe>` (`daten/trainingsplatz.ts`, `ANLAGEN_LAGE`) bzw. `trainingsplatz`, `trainingsplatz-winter` (`daten/hof.ts`): x, y = Ecke aus `bbox_buehne` der Herkunft + Fußpunkt des Manifests × Größe, b = Breite in Bühnenpixeln (Übersicht: minus 344 Seitenreserve). `test/trainingsplatz.test.ts` gleicht das ab.
 - **Übersicht:** nur Sommer und Winter; Herbst und Frühling als Bearbeitung unterschieden sich kaum (freigestellt sind Zaun, Ring, Masten, Scheibe, kein Gras).
 
-### Trophäenzimmer, Wandkarte und Abenteuer-Dinge (2026-11-16, Trophäenzimmer neu nach ADR 0025)
+### Trophäenzimmer, Wandkarte und Abenteuer-Dinge (2026-11-16, Trophäenzimmer neu nach ADR 0026)
 
 ```bash
 python3 -I werkzeuge/raeume/skizzen.py --nur=trophaeenzimmer-eingang-1,karte     # layout.TROPHAEENZIMMER (Abschnitte), layout.KARTE
@@ -169,7 +169,7 @@ python3 -I werkzeuge/raeume/aufbereiten.py --nur=kontor/karte,trophaeenzimmer/er
 python3 -I werkzeuge/raeume/app_liefern.py --nur=kontor/karte
 ```
 
-- **Trophäenzimmer aus Abschnitten (ADR 0025):** Je Abschnitt und Kontor-Stufe ein eigenes Bild `trophaeenzimmer/<abschnitt>-<stufe>` in der Breite des Abschnitts × 900, gemalt mit `abschnitte.py` (Abschnitt „Räume aus Abschnitten“ unten). Was jedes Bild zeigt und was nicht, steht in der Bildliste in `design/beobachtungen/raeume-und-bilder.md`.
+- **Trophäenzimmer aus Abschnitten (ADR 0026):** Je Abschnitt und Kontor-Stufe ein eigenes Bild `trophaeenzimmer/<abschnitt>-<stufe>` in der Breite des Abschnitts × 900, gemalt mit `abschnitte.py` (Abschnitt „Räume aus Abschnitten“ unten). Was jedes Bild zeigt und was nicht, steht in der Bildliste in `design/beobachtungen/raeume-und-bilder.md`.
 - **Warum nicht mehr „derselbe Raum, der wächst“:** Bis 2026-11-17 waren Stufe 2 und 3 das Bild der Stufe 1 mit neu gemaltem Pokalschrank und neuer Vitrine (weiche Naht, Farbversatz), die hellen Stellen der Erinnerungswand versetzte Abzüge (`trophaeenzimmer.py`, entfernt). Neu gemalte Tapete wich im Ton sichtbar ab (acht von acht Seeds), und am Regal blieb eine Kante – der Auftraggeber sah sie.
 - **Anker gegen Herkunft:** Tür im Kontor und Abenteuerbuch haben Fuß und Höhe aus `bbox_buehne` + Fußpunkt (`test/trophaeenzimmer.test.ts`); Abschnitte, Anschluss, Raster, Rahmen, Podeste und Möbel des Trophäenzimmers gleicht derselbe Test mit `layout.TROPHAEENZIMMER` ab, die Lagen der Karte `test/abenteuer.test.ts` mit `layout.KARTE`.
 - **Wandkarte:** In v1 malte das Modell Ruinen und Höfe doppelt (zwei von vier mit der Ruine am falschen Hügel); v2 nennt jedes Ziel „genau einmal“, 4 von 4 an der richtigen Stelle. Die Skizze trägt keine Schrift; die Windrose hat keine Buchstaben.

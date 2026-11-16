@@ -1011,7 +1011,7 @@ _add("stadt-haendler", Bild(
     "stadt/haendler-abschnitt", _SKIZZE + _STADT_HAENDLER + _STIL_AUSSEN, breite=1024, hoehe=928,
     referenzen=["skizze-stadt-haendler"], seeds=[3, 4, 5, 6, 7, 8], diff_max=999))
 
-# Trophäenzimmer: Die Bilder nach ADR 0023 (ein Panorama je Stufe, Stufe 2 und 3 als Ausbau) sind mit ADR 0025 entfallen
+# Trophäenzimmer: Die Bilder nach ADR 0023 (ein Panorama je Stufe, Stufe 2 und 3 als Ausbau) sind mit ADR 0026 entfallen
 # (eingemalte helle Stellen, feste Möbel, Truhe im Raum). Der Raum besteht jetzt aus Abschnitten je Stufe
 # (layout.TROPHAEENZIMMER, Skizzen `trophaeenzimmer-<abschnitt>-<stufe>` in skizzen.py); was jedes Bild zeigen soll und
 # was nicht, steht in der Bildliste in design/beobachtungen/raeume-und-bilder.md.

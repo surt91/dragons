@@ -1,5 +1,5 @@
 /**
- * Trophäenzimmer (ADR 0023, ADR 0025) hinter der Tür im Kontor: ein feierlicher Raum als Panorama aus **Abschnitten**
+ * Trophäenzimmer (ADR 0023, ADR 0026) hinter der Tür im Kontor: ein feierlicher Raum als Panorama aus **Abschnitten**
  * gleicher Höhe, die nahtlos aneinander anschließen. Ein Abschnitt ist Daten (Kennung, Breite, Bildschlüssel, seine
  * Möbel und Plätze, Bedingung, unter der es ihn gibt); der Raum reiht die Abschnitte, die es im Spielstand gibt, von
  * links nach rechts aneinander, und die Breite des Panoramas folgt daraus. Ein späterer Anbau (etwa ein Abschnitt für
@@ -12,7 +12,7 @@
  * und mit dem Ausbau epischer werden; gleich bleiben nur die Linien an den Abschnittsgrenzen (`ANSCHLUSS`).
  *
  * Plätze sind im Bild **nicht** zu sehen (keine leeren Rahmen, Haken, hellen Stellen, Felder): Wand, Schrank und
- * Vitrine sehen leer einfach leer aus. Freie Plätze zeigt die Bühne nur beim Zeigen und Ziehen (ADR 0025).
+ * Vitrine sehen leer einfach leer aus. Freie Plätze zeigt die Bühne nur beim Zeigen und Ziehen (ADR 0026).
  *
  * Maßstab: Menschenmaß wie im Kontor, etwas näher (Weltmaßstab 1,0). Keine Drachen im Raum (nur Bildnisse in Rahmen).
  * Dieselbe Geometrie steht in `werkzeuge/raeume/layout.py` (`TROPHAEENZIMMER`); test/trophaeenzimmer.test.ts gleicht ab.

@@ -16,7 +16,7 @@
  * - Kinderstube im Vorführstand `erwachsen`: Jungtier im Bruthaus anklicken, vermitteln.
  * - Vorbereiteter Spielstand laden (Menü), einmal „Weiter“, archivierte Rangliste eines alten Festtags.
  * - Zielschießen (ADR 0018) im Vorführstand `zielschiessen`: drittes Plakat, Minispiel im Testmodus, Ergebnis.
- * - Trophäenzimmer (ADR 0023, ADR 0025) im Vorführstand `trophaeenzimmer`: durch die Tür im Kontor; freie Plätze erst
+ * - Trophäenzimmer (ADR 0023, ADR 0026) im Vorführstand `trophaeenzimmer`: durch die Tür im Kontor; freie Plätze erst
  *   beim Zeigen; im Raum ziehen mit echter Mausbewegung in vielen Schritten (aus der Leiste der Truhe in die Vitrine,
  *   von der Vitrine auf einen Ehrenplatz, zurück in die Truhe) und – in Chromium – mit dem Finger (Berührungsereignisse);
  *   Antippen und Antippen; eine Erinnerung umhängen; im Fenster Einräumen mit der Tastatur aufstellen und mit der Maus

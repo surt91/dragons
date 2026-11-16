@@ -76,7 +76,7 @@ export function lageName(moebel: Raster, l: Rasterlage): string {
   }
 }
 
-// ------------------------------------------------------------------ Ziehen und Ablegen im Raum (ADR 0025)
+// ------------------------------------------------------------------ Ziehen und Ablegen im Raum (ADR 0026)
 
 /** Was man im Raum greift: ein ausstellbares Stück oder eine Erinnerung (je mit Schlüssel aus dem Kern). */
 export type Quelle =

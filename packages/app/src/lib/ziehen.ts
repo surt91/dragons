@@ -1,6 +1,6 @@
 /**
  * Ziehen und Ablegen mit Zeigerereignissen (Maus, Finger, Stift) – statt HTML-Drag-and-Drop, das auf Berührung nicht
- * geht und sich in Firefox anders verhält (ADR 0025). Als Svelte-Aktion: `use:ziehbar={{ … }}` am greifbaren Element.
+ * geht und sich in Firefox anders verhält (ADR 0026). Als Svelte-Aktion: `use:ziehbar={{ … }}` am greifbaren Element.
  *
  * - Ein Druck ohne Bewegung ist ein Tippen: Das Element bekommt seinen normalen `click`.
  * - Ab `SCHWELLE` Pixeln Bewegung beginnt das Ziehen (`beginn`); der Zeiger ist dann am Element gefangen, jede

@@ -1,5 +1,5 @@
 /**
- * Trophäenzimmer (ADR 0023, ADR 0025): ein Raum hinter der Tür im Kontor, aus Abschnitten zusammengesetzt
+ * Trophäenzimmer (ADR 0023, ADR 0026): ein Raum hinter der Tür im Kontor, aus Abschnitten zusammengesetzt
  * (daten/trophaeenzimmer.ts). Was dort steht und hängt, sagt der Kern (`trophaeenzimmer(stand)`): Trophäen im
  * Pokalschrank und Fundstücke in der Vitrine an ihrer Lage im Raster, Stücke auf den Ehrenplätzen (Podeste), die
  * Erinnerungen in ihren Rahmen, die verdienten Wandstücke an ihrem festen Platz. Freie Plätze zeigt weder das Raumbild

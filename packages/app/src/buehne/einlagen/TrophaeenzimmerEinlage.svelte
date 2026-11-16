@@ -1,5 +1,5 @@
 <!--
-  Einlage des Trophäenzimmers (ADR 0025): Stücke und Erinnerungen direkt im Raum umstellen. Das Raumbild zeigt keine
+  Einlage des Trophäenzimmers (ADR 0026): Stücke und Erinnerungen direkt im Raum umstellen. Das Raumbild zeigt keine
   leeren Plätze; freie Plätze erscheinen hier nur
   - beim Zeigen: auf einen freien Platz (Hover) oder auf ein Möbel (dann alle seine freien Plätze, auch mit dem Fokus
     der Tastatur über die Liste „Dinge im Raum“),

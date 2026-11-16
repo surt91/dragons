@@ -1,5 +1,5 @@
 /**
- * Das Trophäenzimmer (design/systeme/trophaeenzimmer.md, ADR 0023 und 0025): Pokalschrank und Vitrine (Raster, frei
+ * Das Trophäenzimmer (design/systeme/trophaeenzimmer.md, ADR 0023 und 0026): Pokalschrank und Vitrine (Raster, frei
  * eingeräumt), Ehrenplätze (Podeste, je Kontor-Stufe mehr), Truhe und Schubladenschrank als Lager, Erinnerungswand mit
  * gleich großen Rahmen, Wandstücke mit festem Platz.
  *
@@ -177,7 +177,7 @@ interface Einrichtung {
   readonly automatisch: boolean;
 }
 
-/** Die gespeicherten Ehrenplätze; ein Stand vor ADR 0025 hat nur den einen Ehrenplatz (Platz 0). */
+/** Die gespeicherten Ehrenplätze; ein Stand vor ADR 0026 hat nur den einen Ehrenplatz (Platz 0). */
 function gespeicherteEhrenplaetze(z: TrophaeenzimmerStand): readonly { readonly platz: number; readonly stueck: Ausstellstueck }[] {
   return z.ehrenplaetze ?? (z.ehrenplatz ? [{ platz: 0, stueck: z.ehrenplatz }] : []);
 }

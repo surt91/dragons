@@ -555,7 +555,7 @@ describe('Szenen aus dem Spielstand', () => {
     expect(pokale.length).toBeGreaterThan(4);
     for (const p of pokale) expect(gibtBild(p.bild), p.bild).toBe(true);
     // oberstes Fach zuerst: dort stehen die großen Stücke der Königlichen Liga (das wertvollste steht von selbst auf dem
-    // Ehrenplatz des Trophäenzimmers, ADR 0025)
+    // Ehrenplatz des Trophäenzimmers, ADR 0026)
     expect(pokale[0]!.bild).toBe('kontor/trophaee-schau-gold');
     // Stapel: Plakette mit der Anzahl vor dem Fuß
     expect(objekteArt(sz, 'bild').find((o) => o.id === 'plakette-0')?.beschriftung?.zeilen[0]?.text).toBe('2×');

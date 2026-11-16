@@ -1,5 +1,5 @@
 /**
- * Trophäenzimmer in der App (ADR 0023, ADR 0025): Raum aus Abschnitten je Kontor-Stufe, Anbau eines Abschnitts, Tür im
+ * Trophäenzimmer in der App (ADR 0023, ADR 0026): Raum aus Abschnitten je Kontor-Stufe, Anbau eines Abschnitts, Tür im
  * Kontor, Stücke an ihrer Lage und in ihrer eigenen Größe, Rahmen mit dem Bild in der lichten Weite, keine sichtbaren
  * leeren Plätze, Geometrie wie in werkzeuge/raeume/layout.py, Ziehen und Ablegen (Ablagen aus dem Kern) und der
  * Vorführstand.

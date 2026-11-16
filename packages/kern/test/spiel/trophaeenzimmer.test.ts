@@ -396,7 +396,7 @@ describe('Wandstücke', () => {
   });
 });
 
-describe('Ehrenplätze (ADR 0025)', () => {
+describe('Ehrenplätze (ADR 0026)', () => {
   const mitStufe = (s: Spielstand, kontor: number): Spielstand => ({ ...s, gebaeude: { ...s.gebaeude, kontor } });
   const grosseUndKleine = () => mitErgebnissen(
     nimmFundstueckAuf(gestuet(), 'wilddrachenhorn', 'T1').stand,

@@ -1,6 +1,6 @@
 # Trophäenzimmer
 
-Status: Entwurf · Ideen, noch nicht entschieden, außer wo „entschieden“ steht (Auftraggeber, 2026-11-15); Kern gebaut, Einzelheiten vorläufig ([ADR 0023](../entscheidungen/0023-trophaeenzimmer-im-kern.md)); überarbeitet nach der Rückmeldung vom 2026-11-17 ([ADR 0025](../entscheidungen/0025-trophaeenzimmer-abschnitte-ehrenplaetze.md)) · Getrennt aus [Abenteuer](abenteuer.md) am 2026-11-15 · Verwandt: [Abenteuer](abenteuer.md) (Fundstücke, Besitz der Gegenstände), [Hort](drachenleben.md#hort), [Künstler](kuenstler.md) (Malerin), [Ahnengalerie](drachenleben.md#alter-abschied-und-vermächtnis)
+Status: Entwurf · Ideen, noch nicht entschieden, außer wo „entschieden“ steht (Auftraggeber, 2026-11-15); Kern gebaut, Einzelheiten vorläufig ([ADR 0023](../entscheidungen/0023-trophaeenzimmer-im-kern.md)); überarbeitet nach der Rückmeldung vom 2026-11-17 ([ADR 0026](../entscheidungen/0026-trophaeenzimmer-abschnitte-ehrenplaetze.md)) · Getrennt aus [Abenteuer](abenteuer.md) am 2026-11-15 · Verwandt: [Abenteuer](abenteuer.md) (Fundstücke, Besitz der Gegenstände), [Hort](drachenleben.md#hort), [Künstler](kuenstler.md) (Malerin), [Ahnengalerie](drachenleben.md#alter-abschied-und-vermächtnis)
 
 Was ins Trophäenzimmer kommt und wem es gehört, steht unter [Besitz der Gegenstände](abenteuer.md#entschieden). Zeitplan und Umfang für 1.0 stehen in [Abenteuer](abenteuer.md#entschieden) und in der [Roadmap](../roadmap.md).
 
@@ -31,7 +31,7 @@ Bisher ist „Trophäenzimmer“ nur der Name der Ansicht, in der man die Troph�
     - Was nicht hängt, wird aufbewahrt und lässt sich jederzeit tauschen (Ort: siehe „Zwei Möbel zum Aufbewahren“).
 - **Zwei Möbel zum Aufbewahren** (entschieden 2026-11-15), nach Art der Stücke getrennt:
   - Die **Truhe** nimmt Gegenständliches auf: Fundstücke, die nicht in der Vitrine stehen, und Pokale, die nicht im Schrank stehen.
-  - Der **Schubladenschrank** (flach, dunkles Holz, unter der Erinnerungswand) nimmt Flaches auf: Bildnisse, Momente, Jahresbilder, Gedenktafeln, Urkunden und Briefe, die nicht hängen. Der Ehrenplatz auf seiner Platte ist in den Ehrenplätzen aufgegangen ([ADR 0025](../entscheidungen/0025-trophaeenzimmer-abschnitte-ehrenplaetze.md)).
+  - Der **Schubladenschrank** (flach, dunkles Holz, unter der Erinnerungswand) nimmt Flaches auf: Bildnisse, Momente, Jahresbilder, Gedenktafeln, Urkunden und Briefe, die nicht hängen. Der Ehrenplatz auf seiner Platte ist in den Ehrenplätzen aufgegangen ([ADR 0026](../entscheidungen/0026-trophaeenzimmer-abschnitte-ehrenplaetze.md)).
   - Die **Truhe steht an der Wand** (Auftraggeber, 2026-11-17), nicht frei im Raum.
 - **Der Raum wächst** mit den Ausbaustufen des Kontors (mehr Regalplätze, größere Vitrine, mehr Ehrenplätze). Er darf dabei **anders aussehen und immer epischer werden**, auch mit anderer Tapete; schon die erste Stufe soll eine „Grund-Epicness“ haben; das tiefe Rot gefällt (Auftraggeber, 2026-11-17).
 - **Der Raum besteht aus Abschnitten**, die nahtlos aneinander anschließen („kachelbar“, Auftraggeber 2026-11-17), damit später ganze Abschnitte angebaut werden können (siehe [Ideen für später](#ideen-für-später)).
@@ -76,7 +76,7 @@ Der Kern ist gebaut ([ADR 0023](../entscheidungen/0023-trophaeenzimmer-im-kern.m
 - **Seltenheitsgrößen** als Höhe × Breite gelesen: ungewöhnlich 1×1, selten 1 hoch und 2 breit, kostbar 2×2, sagenhaft 2 hoch und 3 breit (`SELTENHEIT`).
 - **Championtitel** sind eine eigene Trophäe (Championpokal), groß wie der Meistertitel.
 - **Die Urkunde eines Farbschlags** ist flach: kein Stück für Pokalschrank oder Truhe, sondern die Erinnerung „Zuchterfolg“. Jeder anerkannte Farbschlag ist ein Zuchterfolg.
-- **Ehrenplätze:** Zahl je Stufe in `TROPHAEENZIMMER_STUFEN` (`ehrenplaetze`); eine Trophäe oder ein Fundstück jeder Größe je Platz. Ist er belegt, muss das Stück erst ins Lager; was die Automatik dort hingestellt hat, weicht. Stufe 3 hat einen Rahmen weniger als vorher (ADR 0025).
+- **Ehrenplätze:** Zahl je Stufe in `TROPHAEENZIMMER_STUFEN` (`ehrenplaetze`); eine Trophäe oder ein Fundstück jeder Größe je Platz. Ist er belegt, muss das Stück erst ins Lager; was die Automatik dort hingestellt hat, weicht. Stufe 3 hat einen Rahmen weniger als vorher (ADR 0026).
 - **Neue Stücke** liegen im Lager. Solange der Spieler den Pokalschrank nicht selbst eingeräumt hat, steht dort automatisch das Wertvollste (auch eine Wahl aus dem bisherigen Regal); danach kommen neue Trophäen in die Truhe.
 - **Bildnisse** gibt es von jedem benannten Drachen, der im Gestüt gelebt hat und noch lebt, auch verkauft oder vermittelt. Ein aufgehängtes Bildnis bleibt beim Abschied als Gedenktafel; mit Meister- oder Championtitel liegt die Tafel von selbst bereit, sonst widmet der Spieler sie.
 - **Momente:** jeder Bindungsmoment und jeder Ausflug aus dem Lebensbuch. **Erste Schleifen:** der erste Sieg des Gestüts, jedes Drachen und je Disziplin. **Jahresbild:** eines je Jahr, dessen Ehrung vorbei ist.
@@ -87,7 +87,7 @@ Der Kern ist gebaut ([ADR 0023](../entscheidungen/0023-trophaeenzimmer-im-kern.m
 
 ## In der App (vorläufig, abzunehmen)
 
-Seit [ADR 0025](../entscheidungen/0025-trophaeenzimmer-abschnitte-ehrenplaetze.md); die Wahlen zur Abnahme stehen in [Drachenleben und Abenteuer](../beobachtungen/drachenleben-und-abenteuer.md#trophäen), die Bilder, die noch fehlen, mit der genauen Bildliste in [Räume und Bilder](../beobachtungen/raeume-und-bilder.md#platzhalter-und-fehlende-bilder).
+Seit [ADR 0026](../entscheidungen/0026-trophaeenzimmer-abschnitte-ehrenplaetze.md); die Wahlen zur Abnahme stehen in [Drachenleben und Abenteuer](../beobachtungen/drachenleben-und-abenteuer.md#trophäen), die Bilder, die noch fehlen, mit der genauen Bildliste in [Räume und Bilder](../beobachtungen/raeume-und-bilder.md#platzhalter-und-fehlende-bilder).
 
 - **Tür im Kontor** an der rechten Seitenwand des Bauwinkels; „Zurück“ führt ins Kontor. Der gemalte Schrank im Kontor zeigt einen Blick auf den Pokalschrank und führt ebenfalls hinüber.
 - **Raum aus vier Abschnitten** (`ABSCHNITTE` in `raeume/daten/trophaeenzimmer.ts`): Eingang (Tür, Pokalschrank), Ehrenhalle (Podeste, darüber das Wandstück), Vitrine, Erinnerungen (Erinnerungswand über dem Schubladenschrank, daneben die Truhe an der Wand). Je Abschnitt und Kontor-Stufe ein eigenes Bild; bis zum Malen Platzhalter-Skizzen.
@@ -111,4 +111,4 @@ Idee des Auftraggebers vom 2026-11-17, in seinen Worten (nicht gebaut, nicht ent
 
 > „Und als Idee: Ich könnte mir später für die Abenteuer epische Abenteuer vorstellen, bei denen man am Ende bspw. einen bösen Skelettdrachen besiegt (vermutlich in einem langen Quest, wo man erst Hinweise findet, ihn sieht aber flieht, seine Magie schwächt indem man 7 Phylakterien von ihm sammelt, untersucht und zerstört oder anderweitig von ihm trennt, die in anderen Abenteuern zu finden sind – vielleicht trifft man auf einem Abenteuer einen Weisen/Magier, der das erklären kann). Dann könnte man als Belohnung das Trophäenzimmer breiter machen und einen Abschnitt hinzufügen, in dem das Skelett ausgestellt wird. Dafür müsste man den Hintergrund ‚kachelbar‘ machen, sodass solche Anbaue nahtlos anschließen und man später möglicherweise ein weiteres episches Abenteuer mit einem ganzen Trophäenabschnitt hinzufügen kann.“
 
-Vorbereitet ist nur das Anbauen: Der Raum besteht aus Abschnitten mit einer Bedingung ([ADR 0025](../entscheidungen/0025-trophaeenzimmer-abschnitte-ehrenplaetze.md)); das Abenteuer selbst steht in [Abenteuer](abenteuer.md#ideen-für-später).
+Vorbereitet ist nur das Anbauen: Der Raum besteht aus Abschnitten mit einer Bedingung ([ADR 0026](../entscheidungen/0026-trophaeenzimmer-abschnitte-ehrenplaetze.md)); das Abenteuer selbst steht in [Abenteuer](abenteuer.md#ideen-für-später).

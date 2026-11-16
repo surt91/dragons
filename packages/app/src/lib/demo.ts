@@ -25,7 +25,7 @@
  * - `trainingsplatz`: der Stand `ausgebaut` mit Trainingsplatz (ADR 0022): Präsentationsring Stufe 1, Großer
  *   Flugparcours (Stufe 2), Schießstand nicht gebaut; Flugjockey Wendel hat einem Drachen eine Meistertechnik gelehrt
  *   (gelernt) und lehrt gerade einem zweiten die nächste (laufender Lehrauftrag)
- * - `trophaeenzimmer`: der Stand `ausgebaut` (Kontor Stufe 2) mit eingerichtetem Trophäenzimmer (ADR 0023, 0025):
+ * - `trophaeenzimmer`: der Stand `ausgebaut` (Kontor Stufe 2) mit eingerichtetem Trophäenzimmer (ADR 0023, 0026):
  *   Trophäen beider Größen (dazu ein Meistertitel und zwei Stücke der Königlichen Liga als nachgetragene Ergebnisse),
  *   selbst eingeräumt: ein großes Stück auf Ehrenplatz 1, eines im obersten Fach, Ehrenplatz 2 frei, ein großes und ein
  *   kleines Stück in der Truhe; alle besonderen Fundstücke des Katalogs (alle vier Seltenheiten, gefunden von Drachen

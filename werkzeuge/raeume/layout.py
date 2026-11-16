@@ -326,7 +326,7 @@ TRAININGSPLATZ = {
 }
 
 
-# Trophäenzimmer (ADR 0023, ADR 0025): feierlicher Raum in Menschenmaß (App: daten/trophaeenzimmer.ts, Weltmaßstab 1,0)
+# Trophäenzimmer (ADR 0023, ADR 0026): feierlicher Raum in Menschenmaß (App: daten/trophaeenzimmer.ts, Weltmaßstab 1,0)
 # aus Abschnitten gleicher Höhe, die nahtlos aneinander anschließen; je Abschnitt und Kontor-Stufe ein eigenes Bild
 # `trophaeenzimmer/<abschnitt>-<stufe>` in der Breite des Abschnitts × 900. An jeder Abschnittsgrenze laufen Decke,
 # Täfelung und Fußleiste auf derselben Höhe durch (`anschluss`), und `rand` Pixel je Seite bleiben neutrale Wand.

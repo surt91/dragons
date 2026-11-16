@@ -902,8 +902,8 @@ export interface TrophaeenzimmerStand {
    */
   readonly ehrenplatz: Ausstellstueck | null;
   /**
-   * Stücke auf den Ehrenplätzen (Podeste, Platz 0 …; ADR 0025), höchstens eines je Platz und je Stück. Fehlt das Feld
-   * (Stand vor ADR 0025), gilt `ehrenplatz` als Platz 0.
+   * Stücke auf den Ehrenplätzen (Podeste, Platz 0 …; ADR 0026), höchstens eines je Platz und je Stück. Fehlt das Feld
+   * (Stand vor ADR 0026), gilt `ehrenplatz` als Platz 0.
    */
   readonly ehrenplaetze?: readonly { readonly platz: number; readonly stueck: Ausstellstueck }[];
   /** Aufgehängte Erinnerungen je Rahmen (Platz 0 …); höchstens eine je Rahmen. */

@@ -1,5 +1,5 @@
 <!--
-  Truhe im Trophäenzimmer (ADR 0023, ADR 0025): was gerade nicht ausgestellt ist, Trophäen und Fundstücke getrennt, dazu
+  Truhe im Trophäenzimmer (ADR 0023, ADR 0026): was gerade nicht ausgestellt ist, Trophäen und Fundstücke getrennt, dazu
   die Ehrenplätze (Podeste). Der Weg über Liste und Tastatur; im Raum zieht man die Stücke aus der Leiste der Truhe.
   Ein Stück lässt sich aufstellen (öffnet das Einräumen des passenden Möbels mit dem Stück gewählt) oder auf einen
   Ehrenplatz stellen: „Ehrenplatz“ zeigt die Plätze; ein freier nimmt es auf, auf einem belegten wird nach einer

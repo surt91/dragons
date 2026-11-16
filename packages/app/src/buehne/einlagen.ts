@@ -1,6 +1,6 @@
 /**
  * Einlagen der Bühne: was ein Raum über der Szene braucht und nicht als Daten beschreiben kann – etwa das Ziehen und
- * Ablegen im Trophäenzimmer mit Plätzen, die erst beim Zeigen erscheinen (ADR 0025). Eine Einlage liegt über Szene und
+ * Ablegen im Trophäenzimmer mit Plätzen, die erst beim Zeigen erscheinen (ADR 0026). Eine Einlage liegt über Szene und
  * Licht, wandert mit dem Blick (`blick`) und rechnet ihre Lagen in Bühnenpixeln der Welt. Jeder Raum steht hier
  * (vollständig, `null` = keine Einlage).
  */

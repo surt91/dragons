@@ -1,4 +1,4 @@
-# 0025 – Trophäenzimmer überarbeitet: Raum aus Abschnitten, Plätze nur beim Zeigen, Ziehen im Raum, Ehrenplätze, hohes oberstes Fach
+# 0026 – Trophäenzimmer überarbeitet: Raum aus Abschnitten, Plätze nur beim Zeigen, Ziehen im Raum, Ehrenplätze, hohes oberstes Fach
 
 - Status: vorgeschlagen (umgesetzt in Kern und App mit Platzhalter-Skizzen; was der Auftraggeber am 2026-11-17 entschieden hat, steht so da, alles andere unter „Vorläufig, abzunehmen“)
 - Datum: 2026-11-17

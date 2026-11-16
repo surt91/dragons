@@ -28,7 +28,7 @@
  *   die Ranken allein weg → Spaten bei der Händlerin → Grabung mit „Karte lesen“ daneben (Maus), die Szene bleibt offen
  *   → beim nächsten Ausflug richtig (Tastatur; die Stelle liest der Test aus den Hinweisen, wie ein Spieler) →
  *   Wandkarte → der Helm aus der Truhe in die Vitrine.
- * - Kampf (ADR 0028, Kampfliga ADR 0032) im Vorführstand `kampf`: Plakat mit Spieltag, Ringregel und Gegner laut
+ * - Kampf (ADR 0028, Kampfliga ADR 0033) im Vorführstand `kampf`: Plakat mit Spieltag, Ringregel und Gegner laut
  *   Spielplan, Tabelle und Spielplan der Liga → Starts austragen → der Kampf mit der Tastatur bis zum Ende (einmal mit dem
  *   Ruhigen Auge); die Ansage liest der Test aus der Ansage für Bildschirmleser und die Antwort vom Spickzettel, wie ein
  *   Spieler → Ergebnis mit Ausgang, Punkten und Tabellenplatz (die Tabelle zählt den Kampf); dann ein Übungskampf.

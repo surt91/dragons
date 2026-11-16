@@ -1,5 +1,5 @@
 /**
- * Kampfliga (ADR 0032): Spielplan, Tabelle, Nennung zusätzlich zum selbst geführten Start, Ligapokal und die Regel,
+ * Kampfliga (ADR 0033): Spielplan, Tabelle, Nennung zusätzlich zum selbst geführten Start, Ligapokal und die Regel,
  * dass ein einzelner Ligakampf nichts bekommt, was an Plätzen hängt.
  */
 import { describe, expect, it } from 'vitest';

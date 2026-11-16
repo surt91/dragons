@@ -471,7 +471,7 @@ describe('Techniken, Kampfring und Übungskampf', () => {
     expect(zuege.length).toBeGreaterThan(2);
   });
 
-  it('alte Ranglisten des Kampfs zeigen nur den Sieg, nie die feinen Punkte oder die gespeicherte Summe (ADR 0032)', () => {
+  it('alte Ranglisten des Kampfs zeigen nur den Sieg, nie die feinen Punkte oder die gespeicherte Summe (ADR 0033)', () => {
     expect(ergebnisZahl('kampf', KAMPF_PUNKTE.sieg + 18)).toBe('Sieg');
     expect(ergebnisZahl('kampf', 7)).toBe('–');
     expect(ergebnisText('kampf', KAMPF_PUNKTE.sieg + 18)).toBe('Sieg');

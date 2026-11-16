@@ -171,7 +171,7 @@ export function bilanzText(b: Pick<RivalenBilanz, 'begegnungen' | 'siege' | 'nie
 
 const ORDNUNGSZAHLEN = ['Erster', 'Zweiter', 'Dritter', 'Vierter', 'Fünfter', 'Sechster', 'Siebter', 'Achter'] as const;
 
-/** Tabellenplatz als Wort: „Erster“, „Zweiter“ …, darüber „9.“ (Kampfliga, ADR 0032). */
+/** Tabellenplatz als Wort: „Erster“, „Zweiter“ …, darüber „9.“ (Kampfliga, ADR 0033). */
 export function ordnungszahl(rang: number): string {
   return ORDNUNGSZAHLEN[rang - 1] ?? `${rang}.`;
 }

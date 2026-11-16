@@ -71,7 +71,7 @@
   /** Im Assistenzmodus führt der Kern den Kampf: eine leere Liste von Kommandos. */
   const assistenzErgebnis: MinispielErgebnis = { ausfuehrung: { zuege: [] }, ergebnis: null, assistenz: true, teilwerte: {}, dauer: 0 };
 
-  /** Ausgang nach Bändern am Ende (Kampfliga, ADR 0032); die feinen Punkte zeigt nichts. */
+  /** Ausgang nach Bändern am Ende (Kampfliga, ADR 0033); die feinen Punkte zeigt nichts. */
   function ausgangVon(e: MinispielErgebnis): Ligaausgang {
     return ligaausgangAus({ eigen: e.teilwerte['baenderEigen'] ?? 0, gegner: e.teilwerte['baenderGegner'] ?? 0 });
   }

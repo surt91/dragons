@@ -1,5 +1,5 @@
 <!--
-  Tabelle der Kampfliga (ADR 0032) als Kontobuch: Platz, Gestüt, Kämpfe, Siege, Unentschieden, Niederlagen, Bänder
+  Tabelle der Kampfliga (ADR 0033) als Kontobuch: Platz, Gestüt, Kämpfe, Siege, Unentschieden, Niederlagen, Bänder
   (abgerissen : verloren) und Punkte. Das eigene Gestüt ist hervorgehoben, der Erste trägt den Ligapokal im Blick. Gestüte
   der Rivalen mit Züchter öffnen ihr Dossier, sobald das Gestüt ihnen begegnet ist. Die Zahlen rechnet der Kern
   (`ligatabelle`); hier wird nur gesetzt.

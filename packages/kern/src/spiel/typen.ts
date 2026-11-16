@@ -433,7 +433,7 @@ export interface Gegner {
   readonly erwartet: number;
   /** Ergebnis in der Wertung (Einheit der Disziplin): mit verborgener Tagesform (± 3 %), in der Schau im Korridor. */
   readonly ergebnis: number;
-  /** Nur in der Kampfliga (ADR 0032): Bänder am Ende seines Kampfs an diesem Spieltag (mit Tagesform), seine und die des Gegners. */
+  /** Nur in der Kampfliga (ADR 0033): Bänder am Ende seines Kampfs an diesem Spieltag (mit Tagesform), seine und die des Gegners. */
   readonly ligakampf?: { readonly baender: { readonly eigen: number; readonly gegner: number } };
 }
 
@@ -549,7 +549,7 @@ export interface StartErgebnis {
   /** Platz bei mittlerer Führung (p = 0,5) im selben Feld: wie stark der Drache im Feld stand; fehlt bei älteren Ergebnissen. */
   readonly platzMittel?: number;
   /**
-   * Platz in der Rangliste der Veranstaltung. Fehlt beim Ligakampf (ADR 0032, `ligakampf`): Er hat keinen Platz, und
+   * Platz in der Rangliste der Veranstaltung. Fehlt beim Ligakampf (ADR 0033, `ligakampf`): Er hat keinen Platz, und
    * nichts, was an Plätzen hängt (Pokal, Rosette, Titel, Urkunde, Ruf, Podest), gilt für ihn. Zum Lesen `ehrenplatz`.
    */
   readonly platz?: number;
@@ -585,7 +585,7 @@ export interface StartErgebnis {
     readonly baender?: { readonly eigen: number; readonly gegner: number };
   };
   /**
-   * Nur beim Ligakampf (Kampfliga, ADR 0032): der Gegner laut Spielplan, wie er angezeigt wurde (beim Aushängeschild
+   * Nur beim Ligakampf (Kampfliga, ADR 0033): der Gegner laut Spielplan, wie er angezeigt wurde (beim Aushängeschild
    * dessen Name), und der Ausgang nach Bändern. Fehlt bei Kämpfen aus der Zeit der Rangliste (ADR 0028): Sie zählen in
    * der Tabelle als Sieg oder Niederlage (`kampfwertung`) und behalten ihren Platz.
    */

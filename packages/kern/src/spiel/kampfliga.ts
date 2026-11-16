@@ -1,5 +1,5 @@
 /**
- * Kampfliga (ADR 0032): Tabelle und Spielplan je Liga und Jahr, abgeleitet aus dem Spielplan (`kampfliga-plan.ts`), den
+ * Kampfliga (ADR 0033): Tabelle und Spielplan je Liga und Jahr, abgeleitet aus dem Spielplan (`kampfliga-plan.ts`), den
  * nachgerechneten Kämpfen der Rivalen (`gegnerfeld`, je Spieltag) und den eigenen gespeicherten Ergebnissen. Nichts davon
  * steht im Spielstand (Kern-Regel 6); derselbe Stand ergibt dieselbe Tabelle. Gerechnet wird je Ergebnisliste, Woche,
  * Grad und Liga einmal (`TABELLEN`); die Kämpfe der Rivalen merkt sich das Gegnerfeld.
@@ -283,7 +283,7 @@ export function naechsterSpieltag(stand: Spielstand, liga: Liga): SpielplanEintr
 /**
  * Der Stammkämpfer des eigenen Gestüts in einer Liga und einem Jahr: der Drache mit den meisten Ligasiegen (dann den
  * meisten Kämpfen, dann dem jüngsten Kampf). Ihm wird der Ligapokal für den Championtitel als Sieg angerechnet
- * (ADR 0032, vorläufig). `null` ohne eigene Ligakämpfe.
+ * (ADR 0033, vorläufig). `null` ohne eigene Ligakämpfe.
  */
 export function stammkaempfer(stand: Spielstand, liga: Liga, jahr: number): string | null {
   const je = new Map<string, { siege: number; kaempfe: number; woche: number }>();

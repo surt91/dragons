@@ -54,7 +54,7 @@ const TEXT: Readonly<Record<Einheit, (x: number, stellen: number) => string>> = 
   zeit: (x) => zeitText(x),
   punkte: (x, stellen) => `${zahl(x, stellen)} ${x === 1 ? 'Punkt' : 'Punkte'}`,
   richterpunkte: (x, stellen) => `${zahl(x, stellen)} Punkte`,
-  // Die feinen Punkte des Kampfs zeigt nichts mehr (ADR 0032): nur, ob es ein Sieg war.
+  // Die feinen Punkte des Kampfs zeigt nichts mehr (ADR 0033): nur, ob es ein Sieg war.
   kampf: (x) => (kampfwertung(x).sieg ? 'Sieg' : 'ohne Sieg'),
 };
 
@@ -70,7 +70,7 @@ export function ergebnisZahl(disziplin: Disziplin, x: number): string {
   return ZAHL[w.einheit](rundeErgebnis(disziplin, x), w.stellen);
 }
 
-/** Zahl ohne Einheit; im Kampf nur „Sieg“ bzw. „–“ (die feinen Punkte zeigt nichts, ADR 0032) – nie die gespeicherte Summe. */
+/** Zahl ohne Einheit; im Kampf nur „Sieg“ bzw. „–“ (die feinen Punkte zeigt nichts, ADR 0033) – nie die gespeicherte Summe. */
 const ZAHL: Readonly<Record<Einheit, (x: number, stellen: number) => string>> = {
   zeit: (x, stellen) => zahl(x, stellen),
   punkte: (x, stellen) => zahl(x, stellen),
@@ -99,7 +99,7 @@ const ABSTAND: Readonly<Record<Einheit, (betrag: string, x: number, besser: numb
   zeit: (d) => `+${d} s`,
   punkte: (d) => `−${d}`,
   richterpunkte: (d) => `−${d}`,
-  // Die feinen Punkte zeigt nichts (ADR 0032): nur, ob der Abstand ein Sieg war.
+  // Die feinen Punkte zeigt nichts (ADR 0033): nur, ob der Abstand ein Sieg war.
   kampf: (_d, x, besser) => (kampfwertung(x).sieg === kampfwertung(besser).sieg ? 'knapp dahinter' : 'ohne Sieg'),
 };
 
@@ -139,7 +139,7 @@ export function gespeichertesErgebnisText(e: { readonly disziplin: Disziplin; re
 
 /**
  * Platz eines Ergebnisses, an dem Pokal, Rosette, Titel, Urkunde, Ruf und Podest hängen – die eine Stelle, die `platz`
- * für solche Folgen liest. `null` beim Ligakampf (ADR 0032): Er hat keinen Platz; seine Ehren kommen über die
+ * für solche Folgen liest. `null` beim Ligakampf (ADR 0033): Er hat keinen Platz; seine Ehren kommen über die
  * Ligatabelle am Jahresende (Ligapokal, Podest der Liga).
  */
 export function ehrenplatz(e: Pick<StartErgebnis, 'platz'>): number | null {

@@ -40,7 +40,7 @@ const TROPHAEEN_ORDNER = 'trophaeenzimmer/trophaee-';
  */
 export function trophaeenBild(t: Trophaee): BildId | null {
   switch (t.art) {
-    // Der Ligapokal (ADR 0032) ist der gemalte Kampf-Pokal seiner Liga: Zinn, Messing bzw. Gold.
+    // Der Ligapokal (ADR 0033) ist der gemalte Kampf-Pokal seiner Liga: Zinn, Messing bzw. Gold.
     case 'pokal': case 'ligapokal': {
       const { material } = t.liga === null ? OHNE_LIGA : LIGA_MATERIAL[t.liga];
       return t.disziplin ? `${TROPHAEEN_ORDNER}${t.disziplin}-${material}` : null;

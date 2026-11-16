@@ -1,4 +1,4 @@
-# 0032 – Kampfliga: fester Spielplan, Punkte je Kampf, Tabelle je Liga, Ligapokal am Jahresende
+# 0033 – Kampfliga: fester Spielplan, Punkte je Kampf, Tabelle je Liga, Ligapokal am Jahresende
 
 - Status: vorgeschlagen (Richtung vom Auftraggeber am 2026-11-17 entschieden; Punkte 2/1/0 mit Unentschieden, „nicht angetreten“ ohne Wertung und die Ehrung am Jahresende vom Auftraggeber am 2026-11-17 entschieden; die übrigen Wahlen unter „Vorläufig, abzunehmen“)
 - Datum: 2026-11-17

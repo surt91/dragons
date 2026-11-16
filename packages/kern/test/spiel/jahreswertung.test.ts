@@ -24,7 +24,7 @@ describe('Jahreswertung der Gestüte (ADR 0013)', () => {
     const summe = JAHRESWERTUNG.punkte.reduce((a, b) => a + b, 0);
     for (const t of w.tabellen) {
       if (t.modus === 'liga') {
-        // Kampfliga (ADR 0032): sieben Rivalen und das eigene Gestüt; jeder Rivale kämpft an jedem der sieben Spieltage.
+        // Kampfliga (ADR 0033): sieben Rivalen und das eigene Gestüt; jeder Rivale kämpft an jedem der sieben Spieltage.
         expect(t.rangliste).toHaveLength(KAMPFLIGA.gestuete);
         expect(t.tabelle.gewertet).toBe(7);
         for (const z of t.tabelle.zeilen) expect(z.kaempfe).toBe(z.eigen ? 0 : 7);

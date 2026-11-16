@@ -1,5 +1,5 @@
 <!--
-  Ergebnisse eines Festtags als Urkunde: alle eigenen Starts (selbst geführt bzw. vom Personal). Ein Ligakampf (ADR 0032)
+  Ergebnisse eines Festtags als Urkunde: alle eigenen Starts (selbst geführt bzw. vom Personal). Ein Ligakampf (ADR 0033)
   zeigt Ausgang, Bänder, Punkte, den Gegner und den Tabellenplatz danach, dazu die Siegprämie; keinen Platz, keine
   Rangliste und keine feinen Punkte. Sonst je Platz, Ergebnis in
   der Einheit der Disziplin (Rennzeit, Punkte, ADR 0021), ein Satz, was den Ausschlag gab, Preisgeld, Ruf (mit dem

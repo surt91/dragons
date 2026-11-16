@@ -4,7 +4,7 @@
  *
  *   node packages/kern/werkzeuge/kampf-abstimmung.ts [--seeds 60] [--fuehrung 0.6] [--kreuz] [--liga]
  *
- * `--liga` (Kampfliga, ADR 0032): je Pilot Sieg / Unentschieden / Niederlage nach Bändern am Ende (`ligaausgangAus`) statt
+ * `--liga` (Kampfliga, ADR 0033): je Pilot Sieg / Unentschieden / Niederlage nach Bändern am Ende (`ligaausgangAus`) statt
  * der Siege nach der feinen Wertung; dazu der Anteil der Kämpfe mit gleich vielen Bändern über alle Piloten.
  *
  * Piloten: `zufall`, `sauber` (Lehrbuch auf das grobe Zeichen), `aufmerksam` (`kampf.aufmerksamerZug`: nur, was die App

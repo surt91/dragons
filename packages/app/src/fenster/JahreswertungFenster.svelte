@@ -2,7 +2,7 @@
   Jahreswertung der Gestüte (Anschlagbrett, Pokalschrank, Ergebnisse), gesetzt als Kontobuch: Zeilenlinien in blauer
   Tinte, rote Spaltenlinien vor Punkten und Plätzen, Medaillen als Lasur mit Tintenrand. Oben steht je Liga und Disziplin eine Karte
   mit dem eigenen Rang, den Punkten und dem Abstand zum Nachbarn; ein Klick wählt die Wertung. Der Kampf zählt in der
-  Tabelle der Kampfliga (ADR 0032, `LigaTabelle`); ihr Erster bekommt am Jahresende den Ligapokal. Darunter steht nur
+  Tabelle der Kampfliga (ADR 0033, `LigaTabelle`); ihr Erster bekommt am Jahresende den Ligapokal. Darunter steht nur
   die gewählte Rangliste aller neun Gestüte: Rang (Platz 1 bis 3 als Medaille), Punkte mit Balken und die Plätze
   1 bis 4 in eigenen Spalten. Das eigene Gestüt ist hervorgehoben; die Gestüte der Rivalen mit Züchter öffnen ihre
   Dossier (ADR 0027, ADR 0030; nur bei Rivalen, denen das Gestüt begegnet ist). Dazu die bisherigen Ehrungen.

@@ -3,7 +3,7 @@
  * Neigung, die Paarungen einer Veranstaltung und der Sparringsgegner des Übungskampfs. Die Logik eines Kampfs selbst
  * steht in `minispiele/kampf.ts`; hier entsteht seine Aufgabe.
  *
- * Paarung (Kampfliga, ADR 0032): Wer an einem Spieltag gegen wen kämpft, sagt der Spielplan (`kampfliga-plan.ts`). Je
+ * Paarung (Kampfliga, ADR 0033): Wer an einem Spieltag gegen wen kämpft, sagt der Spielplan (`kampfliga-plan.ts`). Je
  * Gestüt kämpft einer, also nie ein eigener gegen einen eigenen. Startet kein eigener Drache, kämpft sein Gegner laut
  * Plan gegen einen Gastkämpfer, der nicht in der Tabelle steht. In jeder Paarung sagt einer an und der andere antwortet;
  * der eigene Drache antwortet immer, sein Gegner sagt an.
@@ -235,7 +235,7 @@ export function probeKampfaufgabe(o: {
 }
 
 /**
- * Ausgang eines Ligakampfs nach den Bändern am Ende (ADR 0032): mehr Bänder ist ein Sieg, gleich viele ein Unentschieden.
+ * Ausgang eines Ligakampfs nach den Bändern am Ende (ADR 0033): mehr Bänder ist ein Sieg, gleich viele ein Unentschieden.
  * Die feine Wertung (Punkte der Gänge) entscheidet hier nicht; sie misst nur noch die Führung.
  */
 export function ligaausgangAus(baender: { readonly eigen: number; readonly gegner: number }): Ligaausgang {

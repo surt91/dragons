@@ -31,7 +31,7 @@ export interface DisziplinDef {
   readonly schauvorbereitung: boolean;
   /**
    * `feld`: Alle Starter treten gegen dieselbe Aufgabe an und werden nach ihrem Ergebnis gereiht; Plätze bringen
-   * Preisgeld, Ruf, Pokale und Titel. `liga` (Kampfliga, ADR 0032): Je Gestüt kämpft an jedem Spieltag ein Drache gegen
+   * Preisgeld, Ruf, Pokale und Titel. `liga` (Kampfliga, ADR 0033): Je Gestüt kämpft an jedem Spieltag ein Drache gegen
    * den Gegner laut Spielplan; der Kampf endet mit Sieg, Unentschieden oder Niederlage und zählt in der Ligatabelle
    * (`KAMPFLIGA`). Einen Platz hat ein Ligakampf nicht.
    */
@@ -501,7 +501,7 @@ export interface FesttagDef {
   readonly schau: 'art' | 'offen';
   readonly meisterschaft?: boolean;
   /**
-   * Kampf an diesem Festtag (ADR 0032): `spieltag` – ein Spieltag der Kampfliga je Liga; `frei` – kein Kampf (Woche 11,
+   * Kampf an diesem Festtag (ADR 0033): `spieltag` – ein Spieltag der Kampfliga je Liga; `frei` – kein Kampf (Woche 11,
    * dort kommt das Turnier, Schritt 2). So viele Spieltage, wie die Liga Runden hat (`KAMPFLIGA.gestuete` − 1).
    */
   readonly kampf: 'spieltag' | 'frei';
@@ -543,11 +543,11 @@ export const TROPHAEEN = { regalPlaetze: 8 } as const;
 /**
  * Nennungen (ADR 0013, 0014): höchstens drei Starts je Festtag (über alle Ligen und Disziplinen), je Drache
  * ein Start. Einen davon führt der Züchter selbst (Minispiel oder Assistenzmodus), die übrigen das Personal.
- * Ausnahme Kampfliga (ADR 0032, vorläufig): Der Ligakampf ist ein fester Termin des Gestüts, belegt keine der drei
+ * Ausnahme Kampfliga (ADR 0033, vorläufig): Der Ligakampf ist ein fester Termin des Gestüts, belegt keine der drei
  * Nennungen und darf zusätzlich selbst geführt werden.
  */
 export const NENNUNGSLIMIT = 3;
-/** Selbst geführte Starts je Festtag: einer im Feld, einer in der Kampfliga (ADR 0014, 0032). */
+/** Selbst geführte Starts je Festtag: einer im Feld, einer in der Kampfliga (ADR 0014, 0033). */
 export const SELBST_GEFUEHRT_JE_FESTTAG = { feld: 1, liga: 1 } as const satisfies Readonly<Record<Wettbewerbsmodus, number>>;
 
 /**
@@ -573,7 +573,7 @@ export const JAHRESWERTUNG = {
   } as Readonly<Record<Liga, { readonly preisgeld: readonly number[]; readonly ruf: readonly number[] }>>,
 } as const;
 
-/** Ausgang eines Ligakampfs (ADR 0032): nach Bändern am Ende des letzten Gangs. */
+/** Ausgang eines Ligakampfs (ADR 0033): nach Bändern am Ende des letzten Gangs. */
 export type Ligaausgang = 'sieg' | 'unentschieden' | 'niederlage';
 export const LIGAAUSGAENGE = ['sieg', 'unentschieden', 'niederlage'] as const satisfies readonly Ligaausgang[];
 /** Name je Ausgang für die Anzeige. */
@@ -582,7 +582,7 @@ export const LIGAAUSGANG_NAMEN = {
 } as const satisfies Readonly<Record<Ligaausgang, string>>;
 
 /**
- * Kampfliga (ADR 0032; Zahlen vorläufig, abzunehmen): je Liga und Jahr eine Tabelle von `gestuete` Gestüten – sieben
+ * Kampfliga (ADR 0033; Zahlen vorläufig, abzunehmen): je Liga und Jahr eine Tabelle von `gestuete` Gestüten – sieben
  * Rivalen und das eigene (ersatzweise ein Gastkämpfer). Einfache Runde über die Spieltage (`FesttagDef.kampf`).
  * - `punkte`: Tabellenpunkte je Ausgang (2 / 1 / 0); gleich viele Bänder nach dem letzten Gang sind ein Unentschieden.
  * - `praemie`: Anteil der Siegprämie (`siegpraemie` je Liga) je Ausgang; Preisgelder laufen wie alle nicht über die Stellwerte.

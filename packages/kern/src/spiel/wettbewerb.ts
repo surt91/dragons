@@ -8,7 +8,7 @@
  *      `startaussicht(stand, veranstaltungId, drachenId)` – Einschätzung und Gegner vor der Nennung
  *   2. `bereiteStartVor(stand, veranstaltungId, drachenId, { fuehrung })` – Nennung, Startgebühr, alles fürs Minispiel.
  *      Je Festtag führt der Züchter höchstens einen Start selbst, alle übrigen das Personal. Ausnahme Kampfliga
- *      (ADR 0032, vorläufig): Der Ligakampf belegt keine Nennung und darf zusätzlich selbst geführt werden.
+ *      (ADR 0033, vorläufig): Der Ligakampf belegt keine Nennung und darf zusätzlich selbst geführt werden.
  *   3. `werteStartAus(stand, startId, p)` – p aus dem Minispiel (0–1, nur der selbst geführte Start) oder `'coach'`
  * Nicht ausgewertete Starts löst am Wochenende das Personal auf (der beste Coach, mindestens der Stallbursche).
  */
@@ -132,7 +132,7 @@ export interface Nennungen {
   readonly festtag: string;
   /** Alle eigenen Starts des Festtags, auch die Ligakämpfe. */
   readonly starts: readonly Nennung[];
-  /** Noch freie Nennungen an diesem Festtag (Ligakämpfe zählen nicht, ADR 0032). */
+  /** Noch freie Nennungen an diesem Festtag (Ligakämpfe zählen nicht, ADR 0033). */
   readonly frei: number;
   /** Drache, den der Züchter an diesem Festtag in einem Wettbewerb mit Feld selbst führt (oder `null`). */
   readonly selbstGefuehrt: string | null;
@@ -164,7 +164,7 @@ export function nennungen(stand: Spielstand, festtagId: string): Nennungen {
 }
 
 /**
- * Belegt ein Start dieses Modus eine der Nennungen des Festtags? Der Ligakampf nicht (ADR 0032, vorläufig): Er ist ein
+ * Belegt ein Start dieses Modus eine der Nennungen des Festtags? Der Ligakampf nicht (ADR 0033, vorläufig): Er ist ein
  * fester Termin des Gestüts und darf zusätzlich zum selbst geführten Start selbst ausgetragen werden.
  */
 export function belegtNennung(modus: Wettbewerbsmodus): boolean {
@@ -192,7 +192,7 @@ export function festtagNennbar(stand: Spielstand, festtagId: string): boolean {
 
 /**
  * Selbst geführter Start dieses Festtags, der noch auf das Minispiel wartet (Start-ID), sonst `null`. Mit Ligakampf kann
- * es zwei geben (ADR 0032): zuerst der Start im Feld, dann der Ligakampf.
+ * es zwei geben (ADR 0033): zuerst der Start im Feld, dann der Ligakampf.
  */
 export function offenerSelbstStart(stand: Spielstand, festtagId: string): string | null {
   return offeneSelbstStarts(stand, festtagId)[0] ?? null;
@@ -216,7 +216,7 @@ export function festtagErledigt(stand: Spielstand, festtagId: string): boolean {
 
 /**
  * Kann der Züchter in dieser Veranstaltung (noch) selbst führen? Grund oder `null`. Je Festtag ein selbst geführter
- * Start im Feld und einer in der Kampfliga (`SELBST_GEFUEHRT_JE_FESTTAG`, ADR 0014, 0032). `ausser`: Start-ID, die nicht zählt.
+ * Start im Feld und einer in der Kampfliga (`SELBST_GEFUEHRT_JE_FESTTAG`, ADR 0014, 0033). `ausser`: Start-ID, die nicht zählt.
  */
 export function pruefeSelbstFuehren(stand: Spielstand, veranstaltungId: string, ausser?: string): string | null {
   let v: Veranstaltung;
@@ -547,7 +547,7 @@ export function zuchtRufDeckel(stand: Spielstand): number {
     const platz = ehrenplatz(e);
     if (platz !== null && platz <= 3) deckel = Math.max(deckel, LIGEN[e.liga].rufBis);
   }
-  // Das Podest einer Ligatabelle am Jahresende zählt wie ein Podestplatz (ADR 0032).
+  // Das Podest einer Ligatabelle am Jahresende zählt wie ein Podestplatz (ADR 0033).
   for (const e of stand.wettbewerb.ehrungen) if (tabellenPodestZaehlt(DISZIPLIN[e.disziplin].modus) && e.rang <= 3) deckel = Math.max(deckel, LIGEN[e.liga].rufBis);
   return Math.min(deckel, RUF.zuchtHoechstens);
 }
@@ -742,7 +742,7 @@ export function werteStartAus(
 
 /**
  * Trägt den Championtitel einer Disziplin ein, wenn der Drache mit `siege` Siegen die Schwelle erreicht (`istChampion`)
- * und ihn noch nicht trägt. Für Siege im Feld und für den Ligapokal (`ehreGestuete`, ADR 0032).
+ * und ihn noch nicht trägt. Für Siege im Feld und für den Ligapokal (`ehreGestuete`, ADR 0033).
  */
 export function mitChampiontitel(d: Drache, disziplin: Disziplin, siege: number, woche: number): Drache {
   const champion = `Champion ${DISZIPLIN_NAMEN[disziplin]}`;
@@ -790,7 +790,7 @@ function feldWertung(s: Spielstand, v: Veranstaltung, d: Drache, wert: number, m
 }
 
 /**
- * Wertung eines Ligakampfs (ADR 0032): Sieg, Unentschieden oder Niederlage nach Bändern, die Siegprämie (beim
+ * Wertung eines Ligakampfs (ADR 0033): Sieg, Unentschieden oder Niederlage nach Bändern, die Siegprämie (beim
  * Unentschieden ein Teil), Erfahrung mit Zuschlag nach Ausgang; kein Platz, kein Ruf (Ruf gibt die Ehrung am Jahresende).
  */
 function ligaWertung(s: Spielstand, v: Veranstaltung, aus: ReturnType<typeof startErgebnis>): Wertung {

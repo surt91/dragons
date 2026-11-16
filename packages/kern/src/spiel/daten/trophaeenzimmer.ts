@@ -21,7 +21,7 @@ export interface Rastermass {
 // ---------------------------------------------------------------- Trophäen
 
 /**
- * Form einer Trophäe: Pokal und Rosette (Stapel), Meister- und Championpokal, Ligapokal (Erster der Kampfliga, ADR 0032),
+ * Form einer Trophäe: Pokal und Rosette (Stapel), Meister- und Championpokal, Ligapokal (Erster der Kampfliga, ADR 0033),
  * Ehrenteller, gerahmte Urkunde.
  */
 export const TROPHAEEN_ARTEN = ['pokal', 'rosette', 'meisterpokal', 'championpokal', 'ligapokal', 'ehrenteller', 'urkunde'] as const;

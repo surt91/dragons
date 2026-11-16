@@ -7,7 +7,7 @@
  * - **Stapel:** Platz 1–3 eines Starts, je Liga × Disziplin × Platz ein Stück (Platz 1 Pokal, 2 und 3 Rosette).
  * - **Einzelstücke:** der Sieg einer Meisterschaft (Meistertitel, statt eines Pokals im Stapel), jeder Championtitel
  *   eines Drachen (`CHAMPION_SIEGE` Siege in einer Disziplin), jede Ehrung der Jahreswertung (Rang 1 ist „Gestüt des
- *   Jahres“, in der Kampfliga der Ligapokal, ADR 0032) und jeder anerkannte Farbschlag. Ein Ligakampf allein bringt kein Stück.
+ *   Jahres“, in der Kampfliga der Ligapokal, ADR 0033) und jeder anerkannte Farbschlag. Ein Ligakampf allein bringt kein Stück.
  */
 import { absoluteWoche, kalender } from './grundlagen.ts';
 import { DISZIPLIN_NAMEN, JAHRESWERTUNG, LIGEN } from './daten/wettbewerb.ts';
@@ -100,7 +100,7 @@ export function trophaeen(stand: Spielstand): Trophaee[] {
   for (const e of stand.wettbewerb.ehrungen ?? []) {
     const rang = Math.min(3, Math.max(1, e.rang)) as 1 | 2 | 3;
     const name = rang === 1 ? `${wertungsTitel(e.liga, e.disziplin)}, Jahr ${e.jahr}` : `Jahreswertung ${LIGEN[e.liga].bezeichnung} ${DISZIPLIN_NAMEN[e.disziplin]}, Platz ${rang}, Jahr ${e.jahr}`;
-    // Der Erste der Kampfliga bekommt den Ligapokal statt des Ehrentellers (ADR 0032); Zweiter und Dritter den Teller.
+    // Der Erste der Kampfliga bekommt den Ligapokal statt des Ehrentellers (ADR 0033); Zweiter und Dritter den Teller.
     const art: TrophaeenArt = rang === 1 && wertetAlsLiga(e.disziplin) ? 'ligapokal' : 'ehrenteller';
     stuecke.push({
       schluessel: `ehrung:${e.jahr}:${e.liga}:${e.disziplin}`, art, name, liga: e.liga, disziplin: e.disziplin, platz: rang,

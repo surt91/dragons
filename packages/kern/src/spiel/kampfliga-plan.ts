@@ -1,5 +1,5 @@
 /**
- * Spielplan der Kampfliga (ADR 0032): wer in einem Jahr in einer Liga steht und wer an welchem Spieltag gegen wen
+ * Spielplan der Kampfliga (ADR 0033): wer in einem Jahr in einer Liga steht und wer an welchem Spieltag gegen wen
  * kämpft. Alles aus dem Weltsamen, dem Jahr und der Liga (eigener Strom `kampfliga:<jahr>:<liga>`, Kern-Regel 7) – nichts
  * davon steht im Spielstand.
  *

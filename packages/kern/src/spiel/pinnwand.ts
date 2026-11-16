@@ -174,7 +174,7 @@ function festtagQuelle(stand: Spielstand): Roh[] {
 }
 
 /**
- * Zwei Zeilen zur Kampfliga (ADR 0032) in der Liga, in der das Gestüt zuletzt gekämpft hat (sonst der höchsten offenen):
+ * Zwei Zeilen zur Kampfliga (ADR 0033) in der Liga, in der das Gestüt zuletzt gekämpft hat (sonst der höchsten offenen):
  * der nächste Gegner und der Tabellenstand, sobald gekämpft wurde.
  */
 function ligaZeilen(stand: Spielstand): string[] {

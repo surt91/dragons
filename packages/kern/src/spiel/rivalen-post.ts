@@ -47,7 +47,7 @@ function anlassAmFesttag(stand: Spielstand, f: Festtag, id: RivaleId): Anlass | 
   for (const v of f.veranstaltungen) {
     const eigene = stand.wettbewerb.ergebnisse.filter((e) => e.veranstaltungId === v.id);
     if (eigene.length === 0 || !feldBesetzung(seed, v).some((s) => s.rivale === g)) continue;
-    // Ligakampf (ADR 0032): nur nach dem direkten Kampf gegen dieses Gestüt.
+    // Ligakampf (ADR 0033): nur nach dem direkten Kampf gegen dieses Gestüt.
     const liga = eigene.find((e) => e.ligakampf?.gegner.gestuet === g.name);
     if (liga?.ligakampf) {
       const extra = { gegner: liga.ligakampf.gegner.name };

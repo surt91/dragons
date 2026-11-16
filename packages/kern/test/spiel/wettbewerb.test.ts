@@ -80,7 +80,7 @@ describe('Saisonkalender: acht Festtage, drei Ligen', () => {
       // Je Liga ein Rennen je Rennklasse, ein Zielschießen, ein Kampf und die Schau: offene Klasse bzw. je Art eine Artklasse.
       const rennen = RENNKLASSE_REIHENFOLGE.length;
       const schau = f.klasse === 'offen' ? 1 : ARTKLASSEN.length;
-      // Kampf an jedem Spieltag der Kampfliga, in Woche 11 keiner (ADR 0032).
+      // Kampf an jedem Spieltag der Kampfliga, in Woche 11 keiner (ADR 0033).
       const kampf = f.wocheImJahr === 11 ? 0 : 1;
       const anzahl = { schau, rennen, zielschiessen: 1, kampf } satisfies Record<Disziplin, number>;
       expect(f.veranstaltungen).toHaveLength(3 * (schau + rennen + 1 + kampf));

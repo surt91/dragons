@@ -401,7 +401,7 @@ Die Zahl, die dem „35 % Wertvorsprung“ des Rennens entspricht: Aus dem Nacht
 
 ## Kampfliga (2026-11-17)
 
-[ADR 0032](entscheidungen/0032-kampfliga.md). Alles lokal gemessen.
+[ADR 0033](entscheidungen/0033-kampfliga.md). Alles lokal gemessen.
 
 **1. Unentschieden** (`node packages/kern/werkzeuge/kampf-abstimmung.ts --liga --kreuz`, 60 Seeds je Ringregel, Gegnerführung 0,6): Sieg / Unentschieden / Niederlage nach Bändern am Ende, in %, je Pilot des eigenen Drachen. Gleich viele Bänder kommen in **4,7 %** aller 18 000 Kämpfe vor (Spiegelkämpfe bei Führung 0,3, 0,6 und 0,9: je 6,2 %); damit bleibt es beim Unentschieden (Richterspruch erst ab einem Viertel). Ohne `--liga` ist die Ausgabe byte-gleich zu `main`: Das Minispiel ist unverändert.
 

@@ -137,7 +137,7 @@ export const KAMPFAUSGANG = {
 const SIEGER = { sieg: 'eigen', unentschieden: 'keiner', niederlage: 'gegner' } as const satisfies Readonly<Record<Ligaausgang, Sieger>>;
 
 /**
- * Wer gewonnen hat, nach den Bändern am Ende (Kampfliga, ADR 0032: gleich viele sind ein Unentschieden). Die feine
+ * Wer gewonnen hat, nach den Bändern am Ende (Kampfliga, ADR 0033: gleich viele sind ein Unentschieden). Die feine
  * Wertung des Kerns entscheidet hier nicht; sie misst nur die Führung.
  */
 export function siegerNachBaendern(z: Pick<Kampfzustand, 'eigen' | 'gegner'>): Sieger {

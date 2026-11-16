@@ -18,7 +18,7 @@
  * Minispiel: Der selbst geführte Start hat p ≈ `profil.p` ± 0,15 (normalverteilt, begrenzt auf 0–1); im Kampf kämpft
  * damit ein simulierter Pilot dieser Führungsgüte. Mit `ohneKampf` nennt er keinen Drachen im Kampf.
  *
- * Kampfliga (ADR 0032): An jedem Spieltag stellt er in jeder Liga, die sein Ruf öffnet, einen Kämpfer auf (höchste
+ * Kampfliga (ADR 0033): An jedem Spieltag stellt er in jeder Liga, die sein Ruf öffnet, einen Kämpfer auf (höchste
  * Liga zuerst): den noch nicht genannten Drachen mit der besten Einschätzung gegen den Gegner laut Plan. Ist einer dort
  * Favorit oder Podestkandidat, nennt er ihn vor den Starts im Feld (der Kampf ist ihm dann wichtiger); sonst nimmt er,
  * wer nach den Starts im Feld übrig ist – chancenlos nie, Außenseiter nur in der Dorfliga. Den ersten Ligakampf des

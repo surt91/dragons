@@ -9,7 +9,7 @@
   drei Plakate nebeneinander passen, stehen Zahlen, Einflüsse und Gegner der Aussicht aufklappbar.
   In der Dorfliga wird das Nenngeld bei leerer Truhe angeschrieben.
   Im Kampf nennt das Plakat den Spieltag der Kampfliga, die Ringregel (was sie bevorzugt), den Gegner laut Spielplan und
-  die Siegprämie (ADR 0028, 0032); der Ligakampf belegt keine Nennung und lässt sich zusätzlich selbst kämpfen. Unter den
+  die Siegprämie ((ADR 0028, 0033)); der Ligakampf belegt keine Nennung und lässt sich zusätzlich selbst kämpfen. Unter den
   Plakaten stehen Tabelle und Spielplan der Kampfliga der gewählten Liga (`KampfligaTeil`). Geschonte Drachen
   stehen mit „geschont“ in der Wahl und mit dem Grund darunter (`pruefeStart` fragt `einsatzGrund`).
   Steht das Aushängeschild eines Rivalen im Feld (ADR 0027), nennt das Plakat es mit Kopf und Züchter; in der Liste der
@@ -51,7 +51,7 @@
   const letzte = $derived(s.wettbewerb.ergebnisse.findLast((e) => e.festtag !== f.id) ?? s.wettbewerb.ergebnisse.at(-1));
   const offen = $derived(s.wettbewerb.offeneStarts.filter((x) => x.festtag === f.id));
   const selbstOffen = $derived(offeneSelbstStarts(s, f.id));
-  /** Nennungen, die einen der drei Plätze belegen (der Ligakampf nicht, ADR 0032). */
+  /** Nennungen, die einen der drei Plätze belegen (der Ligakampf nicht, ADR 0033). */
   const belegt = $derived(n.starts.filter((x) => belegtNennung(x.modus)).length);
   const spieltag = $derived(spieltagIndex(f.wocheImJahr));
   const wochenBis = $derived(f.woche - s.woche);

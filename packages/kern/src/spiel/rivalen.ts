@@ -331,7 +331,7 @@ export interface RivalenBegegnung {
   readonly woche: number;
   readonly liga: Liga;
   readonly disziplin: Disziplin;
-  /** Bester eigener Drache und sein Platz; im Ligakampf (ADR 0032) der eigene Kämpfer, ohne Platz (`null`). */
+  /** Bester eigener Drache und sein Platz; im Ligakampf (ADR 0033) der eigene Kämpfer, ohne Platz (`null`). */
   readonly drachenId: string;
   readonly unserPlatz: number | null;
   /** Platz des Rivalen; `null`, wenn er nicht mehr bekannt ist (archivierte Rangliste, alte Wertung) und im Ligakampf. */
@@ -386,7 +386,7 @@ function begegnungenAus(stand: Spielstand): Map<RivaleId, RivalenBegegnung[]> {
     }
     const besetzung = feldBesetzung(seed, v).filter((s) => !s.gast);
     if (besetzung.length === 0) continue;
-    // Ligakampf (ADR 0032): Begegnet ist nur der Gegner des Spieltags; der Ausgang ist der des Kampfs.
+    // Ligakampf (ADR 0033): Begegnet ist nur der Gegner des Spieltags; der Ausgang ist der des Kampfs.
     const liga = eigene.find((e) => e.ligakampf);
     if (liga?.ligakampf) {
       const g = RIVALEN.find((r) => r.name === liga.ligakampf!.gegner.gestuet);

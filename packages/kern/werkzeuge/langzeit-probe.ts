@@ -120,7 +120,7 @@ interface Jahr {
   rufQuellen: Record<string, number>;
   /** Kontostand am Jahresende und der niedrigste an einem Halt. */
   geld: number; geldMin: number; preisgeld: number; ehrung: number; startgebuehren: number;
-  /** Kampfliga (ADR 0032): Ehrung aus der Kampftabelle, Startgebühren der Kämpfe, Ausgänge, Punkte und bester Tabellenplatz am Jahresende. */
+  /** Kampfliga (ADR 0033): Ehrung aus der Kampftabelle, Startgebühren der Kämpfe, Ausgänge, Punkte und bester Tabellenplatz am Jahresende. */
   ehrungKampf: number; gebuehrKampf: number; liga: { unentschieden: number; niederlagen: number; punkte: number; platz: number | null; ligapokal: number }; laufend: number; personal: number;
   futter: number; verbandsgebuehr: number; deckgebuehren: number; eiErloes: number; vermittlungErloes: number; verkaufErloes: number;
   investiert: number; goenner: number; notunterbringung: number;

@@ -58,7 +58,7 @@
  *   Haus Ammerland im letzten Jahr (mit Nachfolger), heute ist Festtag und ein selbst geführter Start wartet; die Briefe
  *   der Rivalen sind ungelesen, die übrige Post gelesen
  * - `kampf`: der Stand `ausgebaut` mit Kampfring Stufe 2 und Arenameister Bruno (ADR 0028): Ein Glutdrache hat bei ihm
- *   das Ruhige Auge gelernt und den Rammstoß geübt. Eine laufende Saison der Dorfliga der Kampfliga (ADR 0032): einige
+ *   das Ruhige Auge gelernt und den Rammstoß geübt. Eine laufende Saison der Dorfliga der Kampfliga (ADR 0033): einige
  *   Spieltage gekämpft, mal gut, mal schwach geführt (das Gestüt steht eher im Mittelfeld); heute ist Festtag, der Gegner
  *   laut Plan ist ein Rivale mit Züchter und Aushängeschild, und der Glutdrache ist im Ligakampf genannt und tritt selbst an. Ein anderer Drache hat eine Blessur und wird geschont (die
  *   Blessur ist nachgetragen, gezogen wird sie nur selten)
@@ -159,7 +159,7 @@ function festtag(s0: Spielstand): Spielstand {
   const f = festtagInWoche(s.woche);
   if (!f) return s;
   for (const d of eigeneDrachen(s)) {
-    // Den Ligakampf (ADR 0032) nennen die Vorführstände nur, solange Nennungen frei sind – wie vor der Kampfliga.
+    // Den Ligakampf (ADR 0033) nennen die Vorführstände nur, solange Nennungen frei sind – wie vor der Kampfliga.
     const frei = nennungen(s, f.id).frei > 0;
     const v = f.veranstaltungen.find((x) => (frei || belegtNennung(DISZIPLIN[x.disziplin].modus)) && pruefeStart(s, x.id, d.id) === null);
     if (!v) continue;
@@ -948,7 +948,7 @@ export function mitVielenTrophaeen(stand: Spielstand): Spielstand {
       ergebnisse: [...stand.wettbewerb.ergebnisse, ...ergebnisse],
       ehrungen: [
         ...stand.wettbewerb.ehrungen, { jahr: 1, liga: 'regional', disziplin: 'rennen', rang: 1, punkte: 40, preisgeld: 400, ruf: 1 },
-        // Ligapokale der Kampfliga (ADR 0032): der königliche groß, der der Dorfliga normal
+        // Ligapokale der Kampfliga (ADR 0033): der königliche groß, der der Dorfliga normal
         { jahr: 1, liga: 'koeniglich', disziplin: 'kampf', rang: 1, punkte: 12, preisgeld: 600, ruf: 1 },
         { jahr: 1, liga: 'dorf', disziplin: 'kampf', rang: 1, punkte: 12, preisgeld: 200, ruf: 1 },
       ],

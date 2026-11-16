@@ -155,7 +155,7 @@ export const AUSHAENGESCHILD = {
 } as const;
 
 /**
- * Wozu ein Züchter schreibt. `ligasieg` und `liganiederlage` (ADR 0032): nach dem direkten Ligakampf gegen sein Gestüt –
+ * Wozu ein Züchter schreibt. `ligasieg` und `liganiederlage` (ADR 0033): nach dem direkten Ligakampf gegen sein Gestüt –
  * ein eigener Sieg gegen seinen Kämpfer bzw. eine Niederlage gegen sein Aushängeschild.
  */
 export type RivalenAnlass = 'glueckwunsch' | 'stichelei' | 'ligasieg' | 'liganiederlage' | 'abschied' | 'vorstellung';

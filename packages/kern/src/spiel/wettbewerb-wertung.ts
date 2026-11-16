@@ -518,7 +518,7 @@ function feldZuege(seed: number, v: Veranstaltung): { readonly zuege: readonly N
 }
 
 /**
- * Züge eines Spieltags der Kampfliga (ADR 0032): die sieben Rivalen der Liga in der Reihenfolge des Spielplans
+ * Züge eines Spieltags der Kampfliga (ADR 0033): die sieben Rivalen der Liga in der Reihenfolge des Spielplans
  * (`ligaMitglieder`), jeder mit seinem Kämpfer der Saison – Art, Niveau, Erfahrung, Bindung, Führung und Name fest je
  * Jahr, Liga und Gestüt (`kampfliga-kaempfer:<jahr>:<liga>:<id>`), nur die Tagesform je Spieltag. Ein Gestüt mit
  * Kampf-Aushängeschild schickt in dessen Liga immer die Art des Aushängeschilds (so ist es der Kämpfer).

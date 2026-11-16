@@ -94,7 +94,7 @@ export type AusschnittAnlass = (typeof AUSSCHNITT_ANLAESSE)[number];
 /**
  * Schlagzeile und Unterzeile je Anlass (`fuelleText`: {schild} Name des Aushängeschilds, {gestuet} Rivalen-Gestüt,
  * {imWettbewerb} etwa „im Regionalrennen“, {beimFest} etwa „beim Sommerfest“, {vorgaenger}, {liga} etwa „Dorfliga“,
- * {jahr}). `ligapokal`: Ein Rivale steht nach dem letzten Spieltag an der Spitze der Kampfliga (ADR 0032). Vorläufig, abzunehmen.
+ * {jahr}). `ligapokal`: Ein Rivale steht nach dem letzten Spieltag an der Spitze der Kampfliga (ADR 0033). Vorläufig, abzunehmen.
  */
 export const AUSSCHNITT_TEXTE = {
   sieg: { schlagzeile: '{schild} siegt {imWettbewerb}', unterzeile: '{gestuet} {beimFest}' },
@@ -117,7 +117,7 @@ export const PINNWAND_TEXTE = {
   nichtsGenannt: 'Noch niemand genannt.',
   nennungFrei: 'Nennungen frei.',
   selbstOffen: 'Selbst führen steht aus.',
-  /** Kampfliga (ADR 0032): nächster Gegner und Tabellenstand der Liga, in der das Gestüt zuletzt gekämpft hat. */
+  /** Kampfliga (ADR 0033): nächster Gegner und Tabellenstand der Liga, in der das Gestüt zuletzt gekämpft hat. */
   ligaGegner: 'Kampf {wann}: gegen {gegner} ({gestuet}).',
   ligaHeute: 'diese Woche',
   /** Hinter der Zahl der Nennungen, wenn ein Ligakampf genannt ist (er belegt keine Nennung). */

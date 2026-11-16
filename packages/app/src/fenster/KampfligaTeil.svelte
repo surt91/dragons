@@ -1,5 +1,5 @@
 <!--
-  Kampfliga am Anschlagbrett (ADR 0032): Tabelle und Spielplan des laufenden Jahres in der gewählten Liga. Der Spielplan
+  Kampfliga am Anschlagbrett (ADR 0033): Tabelle und Spielplan des laufenden Jahres in der gewählten Liga. Der Spielplan
   nennt je Spieltag Festtag, Ringregel und Gegner (mit Aushängeschild und Züchter, wo es eines gibt) und – wenn gekämpft
   wurde – den Ausgang. Der Festtag ohne Ligakampf (Woche 11) steht als Ruhetag dazwischen; dort kommt später das Turnier.
 -->

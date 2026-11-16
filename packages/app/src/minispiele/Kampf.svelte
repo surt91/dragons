@@ -21,7 +21,7 @@
   import { richterDerVeranstaltung } from './schau/logik.ts';
   import KampfSpiel from './kampf/KampfSpiel.svelte';
   import Spickzettel from './kampf/Spickzettel.svelte';
-  import { type Kampffigur, ladeKampffigur } from './kampf/figur.ts';
+  import { type Kampfpaar, ladeKampfpaar } from './kampf/figur.ts';
   import type { KampfGegner } from './kampf/gegner.ts';
   import type { RichterBild } from './kampf/zeichnen.ts';
 
@@ -38,28 +38,19 @@
   const richter = $derived(richterDerVeranstaltung(richterKennung ?? seed));
   const regel = $derived(RINGREGELN[aufgabe.ringregel]);
 
-  let eigenFigur = $state<Kampffigur | null>(null);
-  let gegnerFigur = $state<Kampffigur | null>(null);
+  let paar = $state<Kampfpaar | null>(null);
   let richterBild = $state<RichterBild | null>(null);
-  let geladen = $state({ eigen: false, gegner: false, richter: false });
+  let geladen = $state({ figuren: false, richter: false });
 
-  /** Lädt eine Figur; misslingt es (keine Grafik), läuft der Kampf mit schlichten Umrissen. */
-  function figurLaden(a: typeof aussehen, setzen: (f: Kampffigur | null) => void, fertig: () => void): () => void {
+  // Beide Figuren im selben Maßstab; misslingt es (keine Grafik), läuft der Kampf mit schlichten Umrissen.
+  $effect(() => {
+    if (assistenz) return;
     let aktuell = true;
-    ladeKampffigur(a).then(
-      (f) => { if (aktuell) setzen(f); },
-      (fehler: unknown) => console.error('Kampffigur nicht geladen', fehler),
-    ).finally(() => { if (aktuell) fertig(); });
+    ladeKampfpaar(aussehen, gegner.aussehen).then(
+      (p) => { if (aktuell) paar = p; },
+      (fehler: unknown) => console.error('Kampffiguren nicht geladen', fehler),
+    ).finally(() => { if (aktuell) geladen.figuren = true; });
     return () => { aktuell = false; };
-  }
-
-  $effect(() => {
-    if (assistenz) return;
-    return figurLaden(aussehen, (f) => (eigenFigur = f), () => (geladen.eigen = true));
-  });
-  $effect(() => {
-    if (assistenz) return;
-    return figurLaden(gegner.aussehen, (f) => (gegnerFigur = f), () => (geladen.gegner = true));
   });
   $effect(() => {
     if (assistenz) return;
@@ -93,7 +84,7 @@
 <Minispielrahmen
   titel="Kampf: {regel.name}" disziplin="kampf" feld={feldMitGegner} {drache} {gestuet} info="kampf" startText="Kampf beginnen"
   assistenz={assistenz ? assistenzErgebnis : null} automatisch={testmodus !== undefined}
-  bereit={geladen.eigen && geladen.gegner && geladen.richter} {wiederholbar} {onergebnis}
+  bereit={geladen.figuren && geladen.richter} {wiederholbar} {onergebnis}
 >
   {#snippet vorschau()}
     <div class="kampf-vorschau">
@@ -114,10 +105,10 @@
       {#if aufgabe.eigen.auge > 0}<li><kbd>5</kbd>: Ruhiges Auge<Info von="ruhigesAuge" />, einmal im Kampf.</li>{/if}
       <li>{KAMPF.baender} Bänder je Drache, höchstens {KAMPF.gaenge} Gänge · Richter: {richter.name}</li>
     </ul>
-    <Spickzettel figur={gegnerFigur} />
+    <Spickzettel figur={paar?.gegner ?? null} />
   {/snippet}
   {#snippet spiel(beenden)}
-    <KampfSpiel {aufgabe} {drache} {gegner} {eigenFigur} {gegnerFigur} richter={{ name: richter.name, bild: richterBild }} {seed} {testmodus} {haltBei}
+    <KampfSpiel {aufgabe} {drache} {gegner} {paar} richter={{ name: richter.name, bild: richterBild }} {seed} {testmodus} {haltBei}
       onfertig={(e) => { gegnerWert = e.teilwerte['gegner'] ?? null; beenden(e); }} />
   {/snippet}
   {#snippet zusatz(e)}

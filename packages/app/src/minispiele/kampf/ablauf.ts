@@ -27,6 +27,8 @@ export const KAMPF_TEMPO = {
   /** … das feine Zeichen erscheint so viel später. */
   fein: 0.55,
   ausfuehrung: 1.1,
+  /** So lange fährt die Kamera an den Gegner heran bzw. zurück. */
+  kamera: 0.45,
   /** Band fällt, Richter zeigt den Punkt. */
   treffer: 1.2,
   /** Verbeugen am Ende, bevor das Ergebnis kommt. */

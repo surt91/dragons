@@ -25,18 +25,18 @@
     type Ablauf, KAMPF_TEMPO, beginne, berichtGang, gangNummer, kannSchauen, kannWaehlen, laufenderGang, schaue, sichtbareAnsage,
     sichtbareSeiten, testZuege, ueberspringe, waehle, weiter,
   } from './ablauf.ts';
-  import type { Abriss, Bewegungswunsch, Kampffigur } from './figur.ts';
+  import type { Abriss, Bewegungswunsch, Kampfpaar } from './figur.ts';
   import type { KampfGegner } from './gegner.ts';
   import { ansageText, ausgangText, fallendesBand, finteText, haengendeBaender, mattText, werteText } from './texte.ts';
-  import { KAMPF_BREITE, KAMPF_HOEHE, type KampfSeite, type RichterBild, STAND, zeichneKampf } from './zeichnen.ts';
+  import { KAMPF_BREITE, KAMPF_HOEHE, type KampfSeite, OHNE_FIGUR_ABSTAND, type RichterBild, zeichneKampf } from './zeichnen.ts';
 
   interface Props {
     aufgabe: Kampfaufgabe;
     /** Name des eigenen Drachen. */
     drache: string;
     gegner: KampfGegner;
-    eigenFigur: Kampffigur | null;
-    gegnerFigur: Kampffigur | null;
+    /** Beide Figuren im selben Maßstab (`null` ohne Grafik: schlichte Umrisse). */
+    paar: Kampfpaar | null;
     richter: { readonly name: string; readonly bild: RichterBild | null };
     seed: number;
     testmodus?: Testmodus;
@@ -44,7 +44,7 @@
     onfertig: (ergebnis: MinispielErgebnis) => void;
   }
 
-  let { aufgabe, drache, gegner, eigenFigur, gegnerFigur, richter, seed, testmodus, haltBei, onfertig }: Props = $props();
+  let { aufgabe, drache, gegner, paar, richter, seed, testmodus, haltBei, onfertig }: Props = $props();
 
   let canvas = $state<HTMLCanvasElement | null>(null);
   let ab = $state.raw<Ablauf>(untrack(() => beginne(aufgabe, 0)));
@@ -132,6 +132,19 @@
     }
   }
 
+  /** Kamera: In der Ansage rückt sie an den Gegner heran (seine Zeichen sind klein), zur Ausführung wieder zurück. */
+  function kamera(a: Ablauf, seit: number): number {
+    switch (a.phase) {
+      case 'ansage': return Math.min(1, seit / KAMPF_TEMPO.kamera);
+      case 'wahl': return 1;
+      case 'ausfuehrung': return Math.max(0, 1 - seit / KAMPF_TEMPO.kamera);
+      case 'treffer':
+      case 'ende':
+        return 0;
+      default: return a.phase satisfies never;
+    }
+  }
+
   /** Was die Figuren gerade tun, welche Bänder hängen, ob eines fällt und wem der Richter den Punkt zeigt. */
   function bildDaten(t: number) {
     const a = ab;
@@ -155,8 +168,8 @@
       }
       case 'ausfuehrung':
         if (g) {
-          eigen = { art: 'ausfuehrung', kommando: g.kommando, luecke: luecke() };
-          gegnerW = { art: 'ausfuehrung', kommando: g.gegnerKommando, luecke: luecke() };
+          eigen = { art: 'ausfuehrung', kommando: g.kommando };
+          gegnerW = { art: 'ausfuehrung', kommando: g.gegnerKommando };
         }
         break;
       case 'treffer':
@@ -188,14 +201,10 @@
     return {
       ringregel: aufgabe.ringregel, zeit: t, bewegung: !bewegungReduziert(), richter: richter.bild, punkt,
       sicher: (a.phase === 'ansage' || a.phase === 'wahl') && a.blick !== null,
-      eigen: { figur: eigenFigur, wunsch: eigen, t: tE, baender: haengendeBaender(s.eigen.baender), verloren: verloren.eigen, abriss: abrissE },
-      gegner: { figur: gegnerFigur, wunsch: gegnerW, t: tG, baender: haengendeBaender(s.gegner.baender), verloren: verloren.gegner, abriss: abrissG },
+      abstand: paar?.abstand ?? OHNE_FIGUR_ABSTAND, kamera: kamera(a, seit),
+      eigen: { figur: paar?.eigen ?? null, wunsch: eigen, t: tE, baender: haengendeBaender(s.eigen.baender), verloren: verloren.eigen, abriss: abrissE },
+      gegner: { figur: paar?.gegner ?? null, wunsch: gegnerW, t: tG, baender: haengendeBaender(s.gegner.baender), verloren: verloren.gegner, abriss: abrissG },
     };
-  }
-
-  /** Abstand der Vorderseiten beider Drachen im Ring (logische Pixel): so weit reicht ein Vorstoß. */
-  function luecke(): number {
-    return Math.max(0, STAND.gegner.x - (gegnerFigur?.vorn ?? 100) - (STAND.eigen.x + (eigenFigur?.vorn ?? 100)));
   }
 
   function befehl(k: Kommando): void {
@@ -291,11 +300,11 @@
   {#snippet ueberlagerung()}
     {#if spickzettel}
       <div class="kampf-spickzettel-blatt blatt pergament" role="region" aria-label="Spickzettel">
-        <Spickzettel figur={gegnerFigur} knapp />
+        <Spickzettel figur={paar?.gegner ?? null} knapp />
       </div>
     {/if}
     {#if gezeigt?.sicher}
-      <p class="kampf-auge-marke abzeichen glut" data-sicher><Piktogramm name="auge" /> Ruhiges Auge: Diese Ansage ist sicher.</p>
+      <p class="kampf-auge-marke" data-sicher><Piktogramm name="auge" /> Ruhiges Auge: Diese Ansage ist sicher.</p>
     {/if}
     {#if einstellungen.kampfZeichenAnsagen && gezeigt && (ab.phase === 'wahl' || jetzt - ab.seit >= KAMPF_TEMPO.fein)}
       <p class="kampf-ansage-text" data-ansage-text>{ansageText(gegner.name, gezeigt)}</p>
@@ -495,6 +504,12 @@
     top: var(--a2);
     right: var(--a2);
     margin: 0;
+    padding: var(--a1) var(--a3);
+    border-radius: var(--rund);
+    border: 2px solid var(--glut-tief);
+    background: var(--pergament);
+    color: var(--glut-tief);
+    font-weight: 600;
   }
   .kampf-ansage-text {
     position: absolute;

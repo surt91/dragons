@@ -17,7 +17,7 @@
 
   let { figur, zeichen, fein = null, breite = 96 }: Props = $props();
   let leinwand = $state<HTMLCanvasElement | null>(null);
-  const hoehe = $derived(figur ? Math.round((breite * figur.hoehe) / figur.breite) : Math.round(breite * 0.6));
+  const hoehe = $derived(figur ? Math.round((breite * figur.rahmen.hoehe) / figur.rahmen.breite) : Math.round(breite * 0.6));
 
   $effect(() => {
     const c = leinwand;
@@ -28,9 +28,11 @@
     c.height = Math.round(hoehe * dichte);
     const ctx = c.getContext('2d');
     if (!ctx) return;
-    const s = (breite * dichte) / f.breite;
-    ctx.setTransform(-s, 0, 0, s, c.width, 0);
-    ctx.clearRect(0, 0, f.breite, f.hoehe);
+    const r = f.rahmen;
+    const s = (breite * dichte) / r.breite;
+    ctx.clearRect(0, 0, c.width, c.height);
+    // gespiegelt wie im Ring, der Bodenpunkt an seiner Stelle im Rahmen
+    ctx.setTransform(-s, 0, 0, s, c.width + r.x * s, -r.y * s);
     const wunsch = zeichen ? { art: 'ansage', zeichen, fein } as const : { art: 'bereit' } as const;
     f.zeichne(ctx, wunsch, 1.5, [], 'gegner', null);
   });

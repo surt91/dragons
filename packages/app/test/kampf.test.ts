@@ -2,11 +2,12 @@
 import { describe, expect, it } from 'vitest';
 import {
   KAMPF, KOMMANDO, KOMMANDOS, type Kampfaufgabe, NPC_ARTWERTE, RINGREGEL_REIHENFOLGE, SPIEL_ARTEN, gebaeudeStufe, kampfVerlauf, probeKampfaufgabe,
-  schonungsGrund, standardArtVon, startvorbereitung, veranstaltung,
+  FEINE_ZEICHEN, ZEICHEN, schonungsGrund, standardArtVon, startvorbereitung, veranstaltung,
 } from '@drachen/kern';
 import {
   KAMPF_TEMPO, beginne, berichtGang, gangNummer, kannSchauen, sichtbareAnsage, sichtbareSeiten, schaue, testZuege, ueberspringe, waehle, weiter,
 } from '../src/minispiele/kampf/ablauf.ts';
+import { BAND_ORTE, KAMPF_FEINE_ZEICHEN, KAMPF_KOMMANDOS, KAMPF_ZEICHEN } from '@drachen/darstellung';
 import { DEMOS } from '../src/lib/demo.ts';
 import { BAND_REIHENFOLGE, ansageText, ausgangText, fallendesBand, finteText, haengendeBaender, tafelZeile, werteText } from '../src/minispiele/kampf/texte.ts';
 
@@ -143,5 +144,15 @@ describe('Vorführstand kampf', () => {
     const v = startvorbereitung(s, offen.id);
     expect(v.aufgabe.disziplin === 'kampf' && v.aufgabe.aufgabe.eigen.auge).toBe(1);
     expect(Object.values(s.drachen).some((d) => schonungsGrund(s, d.id) !== null)).toBe(true);
+  });
+});
+
+describe('Kennungen von Kern und Darstellung', () => {
+  it('Zeichen, feine Zeichen, Kommandos und Bänder sind in beiden Paketen dieselben', () => {
+    const sortiert = (xs: readonly string[]) => [...xs].sort();
+    expect(sortiert(KAMPF_ZEICHEN)).toEqual(sortiert(Object.keys(ZEICHEN)));
+    expect(sortiert(KAMPF_FEINE_ZEICHEN)).toEqual(sortiert(Object.keys(FEINE_ZEICHEN)));
+    expect(sortiert(KAMPF_KOMMANDOS)).toEqual(sortiert(KOMMANDOS));
+    expect(sortiert(BAND_ORTE)).toEqual(sortiert(BAND_REIHENFOLGE));
   });
 });

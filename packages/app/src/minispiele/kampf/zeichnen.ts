@@ -15,14 +15,20 @@ export const KAMPF_HOEHE = 540;
 const TUSCHE = 'rgba(62, 40, 18, 0.9)';
 const SCHATTEN = { farbe: 'rgba(50, 32, 10, 0.28)', weich: 5, dx: 1.5, dy: 2.5 } as const;
 
-/** Bänderfarben: der eigene Drache blau, der Gegner rot (wie die Bänder der Darstellung und `--band-eigen`, `--band-gegner`). */
-export const BAND_FARBE = { eigen: '#2f5fae', gegner: '#b3302f' } as const;
+/** Bänderfarben: der eigene Drache blau, der Gegner violett (wie die Bänder der Darstellung und `--band-eigen`, `--band-gegner`). */
+export const BAND_FARBE = { eigen: '#24489a', gegner: '#6b2d8f' } as const;
 
 export type KampfSeite = keyof typeof BAND_FARBE;
 
 const RING = { x: 480, y: 408, rx: 452, ry: 116 } as const;
-/** Bodenpunkte der beiden Drachen. */
-export const STAND = { eigen: { x: 250, y: 452 }, gegner: { x: 710, y: 452 } } as const;
+/** Bodenlinie der Drachen und ihr Abstand, solange keine Figuren da sind (sonst aus `kampfPaar`). */
+const BODEN_Y = 452;
+export const OHNE_FIGUR_ABSTAND = 460;
+/**
+ * Kamera in der Ansage: Sie rückt an den Gegner heran, bis er etwa `hoehe` Pixel hoch ist (zwischen `min` und `max`
+ * mal näher), und stellt ihn bei `ziel` ins Bild – die feinen Zeichen sind klein, beim Funkendrachen am kleinsten.
+ */
+const KAMERA = { hoehe: 230, min: 1.25, max: 2.1, ziel: [600, 300] as const } as const;
 const BANDE_Y = 262;
 const PULT = { x: 480, y: BANDE_Y - 4, b: 120, h: 44 } as const;
 /** Richterfigur hinter dem Pult: so hoch, das Pult verdeckt Hüfte und Beine. */
@@ -57,6 +63,15 @@ export interface KampfBild {
   readonly punkt: { readonly fuer: KampfSeite | 'keiner'; readonly t: number } | null;
   /** Ruhiges Auge: Die Ansage des Gegners ist sicher. */
   readonly sicher: boolean;
+  /** Abstand der Bodenpunkte beider Drachen (logische Pixel, aus `kampfPaar`); das Paar steht mittig im Ring. */
+  readonly abstand: number;
+  /** Kamera: 0 = ganzer Ring, 1 = nah am Gegner (während der Ansage). */
+  readonly kamera: number;
+}
+
+/** Waagrechte Lage der Bodenpunkte beider Drachen. */
+export function standX(abstand: number): Readonly<Record<KampfSeite, number>> {
+  return { eigen: KAMPF_BREITE / 2 - abstand / 2, gegner: KAMPF_BREITE / 2 + abstand / 2 };
 }
 
 const glatt = (u: number): number => {
@@ -324,15 +339,15 @@ function bandImSand(ctx: CanvasRenderingContext2D, x: number, y: number, farbe: 
 }
 
 /** Wo die verlorenen Bänder einer Seite im Sand liegen (vor dem Drachen, eines neben dem anderen). */
-function sandOrt(seite: KampfSeite, i: number): readonly [number, number, number] {
-  const s = STAND[seite];
+function sandOrt(b: KampfBild, seite: KampfSeite, i: number): readonly [number, number, number] {
+  const x = standX(b.abstand)[seite];
   const richtung = seite === 'eigen' ? 1 : -1;
-  return [s.x + richtung * (40 + i * 34), s.y + 22 + (i % 2) * 8, (i - 1) * 0.4 * richtung];
+  return [x + richtung * (40 + i * 34), BODEN_Y + 22 + (i % 2) * 8, (i - 1) * 0.4 * richtung];
 }
 
 /** Ein Drache mit Schatten; der Gegner gespiegelt (blickt nach links). */
-function drache(ctx: CanvasRenderingContext2D, seite: KampfSeite, s: KampfSeiteBild): void {
-  const st = STAND[seite];
+function drache(ctx: CanvasRenderingContext2D, b: KampfBild, seite: KampfSeite, s: KampfSeiteBild): void {
+  const st = { x: standX(b.abstand)[seite], y: BODEN_Y };
   const schatten = new Path2D();
   schatten.ellipse(st.x, st.y + 4, 120, 16, 0, 0, Math.PI * 2);
   ctx.fillStyle = 'rgba(80, 56, 24, 0.22)';
@@ -348,7 +363,6 @@ function drache(ctx: CanvasRenderingContext2D, seite: KampfSeite, s: KampfSeiteB
   ctx.save();
   ctx.translate(st.x, st.y);
   if (seite === 'gegner') ctx.scale(-1, 1);
-  ctx.translate(-f.boden[0], -f.boden[1]);
   f.zeichne(ctx, s.wunsch, s.t, s.baender, seite, s.abriss);
   ctx.restore();
 }
@@ -356,7 +370,7 @@ function drache(ctx: CanvasRenderingContext2D, seite: KampfSeite, s: KampfSeiteB
 /** Ruhiges Auge: Über dem Gegner steht ein goldenes Auge, seine Ansage ist sicher. */
 function ruhigesAuge(ctx: CanvasRenderingContext2D, b: KampfBild): void {
   if (!b.sicher) return;
-  const x = STAND.gegner.x, y = 200;
+  const x = standX(b.abstand).gegner, y = 200;
   ctx.save();
   ctx.globalAlpha = 0.95;
   const p = new Path2D();
@@ -376,6 +390,18 @@ function ruhigesAuge(ctx: CanvasRenderingContext2D, b: KampfBild): void {
 export function zeichneKampf(ctx: CanvasRenderingContext2D, massstab: number, b: KampfBild): void {
   ctx.setTransform(massstab, 0, 0, massstab, 0, 0);
   ctx.clearRect(0, 0, KAMPF_BREITE, KAMPF_HOEHE);
+  // Kamera: in der Ansage rückt sie an den Gegner heran
+  const k = glatt(b.kamera);
+  if (k > 0) {
+    const r = b.gegner.figur?.rahmen ?? { x: -100, y: -120, breite: 220, hoehe: 140 };
+    // Mitte des Gegners (gespiegelt) und wie nah die Kamera kommt
+    const ax = standX(b.abstand).gegner - (r.x + r.breite / 2), ay = BODEN_Y + r.y + r.hoehe / 2;
+    const voll = Math.min(KAMERA.max, Math.max(KAMERA.min, KAMERA.hoehe / r.hoehe));
+    const z = 1 + (voll - 1) * k;
+    ctx.translate(ax + (KAMERA.ziel[0] - ax) * k, ay + (KAMERA.ziel[1] - ay) * k);
+    ctx.scale(z, z);
+    ctx.translate(-ax, -ay);
+  }
   hintergrund(ctx, b);
   richterpult(ctx, b);
   bande(ctx);
@@ -385,11 +411,11 @@ export function zeichneKampf(ctx: CanvasRenderingContext2D, massstab: number, b:
     const s = seite === 'eigen' ? b.eigen : b.gegner;
     const liegen = s.abriss && s.abriss.seit < BAND_FAELLT ? s.verloren - 1 : s.verloren;
     for (let i = 0; i < liegen; i++) {
-      const [x, y, d] = sandOrt(seite, i);
+      const [x, y, d] = sandOrt(b, seite, i);
       bandImSand(ctx, x, y, BAND_FARBE[seite], d);
     }
   }
-  drache(ctx, 'eigen', b.eigen);
-  drache(ctx, 'gegner', b.gegner);
+  drache(ctx, b, 'eigen', b.eigen);
+  drache(ctx, b, 'gegner', b.gegner);
   ruhigesAuge(ctx, b);
 }

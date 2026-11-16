@@ -1,11 +1,14 @@
 /**
- * Die Kampffigur: die schmale Schicht zwischen dem Kampf und der Darstellung. Das Spiel sagt je Zustand, welche Bewegung
- * es braucht (`Bewegungswunsch`: Ansage mit grobem und feinem Zeichen, Ausführung eines Kommandos, Konter, getroffen,
- * Jubel, Verbeugen), und die Figur zeichnet sie samt den Bändern, die noch hängen, und dem, das gerade abreißt. Nur diese
- * Datei kennt die Bewegungen der Darstellung (`kampfStellung`, `kampfMasse`, Bänder an der Figur).
+ * Die Kampffiguren: die schmale Schicht zwischen dem Kampf und der Darstellung. Das Spiel sagt je Zustand, welche
+ * Bewegung es braucht (`Bewegungswunsch`: Ansage mit grobem und feinem Zeichen, Ausführung eines Kommandos, Konter,
+ * getroffen, Jubel, Verbeugen), und die Figur zeichnet sie samt den Bändern, die noch hängen, und dem, das gerade
+ * abreißt. Nur diese Datei kennt die Bewegungen der Darstellung (`kampfStellung`, `kampfPaar`, Bänder an der Figur).
+ *
+ * Beide Drachen stehen im selben Maßstab (ein Funkendrache ist kleiner als ein Glutdrache) und so weit auseinander, wie
+ * `kampfPaar` sagt: Der Odem des kürzeren reicht hinüber, jeder Vorstoß bis an den Gegner.
  */
 import type { Aussehen, FeinesZeichen, Kommando, Zeichen } from '@drachen/kern';
-import { BAND_FALL, type BandSeite, type KampfBewegung, kampfMasse, kampfStellung, mische } from '@drachen/darstellung';
+import { BAND_FALL, type BandSeite, type KampfBewegung, kampfPaar, kampfStellung, mische } from '@drachen/darstellung';
 import { type SpielFigur, drachenSpielFigur } from '../../lib/drachenbilder.ts';
 import { BAND_REIHENFOLGE, type Band } from './texte.ts';
 
@@ -14,8 +17,7 @@ export type Bewegungswunsch =
   | { readonly art: 'bereit' }
   /** Ansage: Haltung des groben Zeichens; das feine Zeichen kommt nach dem Anlauf dazu. */
   | { readonly art: 'ansage'; readonly zeichen: Zeichen; readonly fein: FeinesZeichen | null }
-  /** Ausführung; `luecke`: Abstand (logische Pixel) bis zur Vorderseite des Gegners, so weit reicht der Vorstoß. */
-  | { readonly art: 'ausfuehrung'; readonly kommando: Kommando; readonly luecke: number }
+  | { readonly art: 'ausfuehrung'; readonly kommando: Kommando }
   /** Nach gelungenem Ausweichen: der Schweifhieb, der das Band holt. */
   | { readonly art: 'konter' }
   | { readonly art: 'getroffen' }
@@ -29,21 +31,27 @@ export interface Abriss {
 }
 
 export interface Kampffigur {
-  /** Größe des Rahmens (logische Pixel); die Figur blickt nach rechts. */
-  readonly breite: number;
-  readonly hoehe: number;
-  /** Bodenpunkt im Rahmen (Mitte zwischen den Füßen). */
-  readonly boden: readonly [number, number];
-  /** Vorderster Punkt in der Grundstellung, waagrecht vom Bodenpunkt aus (logische Pixel). */
-  readonly vorn: number;
   /**
-   * Zeichnet die Figur in ihren Rahmen (0, 0)–(breite, hoehe). `t`: Sekunden seit Beginn des Wunschs, `baender`: die
-   * noch hängen, `seite`: Farbe der Bänder, `abriss`: ein Band, das gerade fällt.
+   * Rahmen der Figur in Ruhe und Ansage (logische Pixel, relativ zum Bodenpunkt, Blick nach rechts): für kleine Bilder
+   * (Spickzettel). Vorstoß und Odem reichen darüber hinaus.
+   */
+  readonly rahmen: { readonly x: number; readonly y: number; readonly breite: number; readonly hoehe: number };
+  /**
+   * Zeichnet die Figur mit dem Bodenpunkt im Ursprung des Kontexts (Blick nach rechts; der Gegner wird vom Aufrufer
+   * gespiegelt). `t`: Sekunden seit Beginn des Wunschs, `baender`: die noch hängen, `seite`: Farbe der Bänder,
+   * `abriss`: ein Band, das gerade fällt.
    */
   zeichne(ctx: CanvasRenderingContext2D, wunsch: Bewegungswunsch, t: number, baender: readonly Band[], seite: BandSeite, abriss: Abriss | null): void;
 }
 
-/** In diese Größe wird die Figur gemalt (logische Pixel der Bühne). */
+export interface Kampfpaar {
+  readonly eigen: Kampffigur;
+  readonly gegner: Kampffigur;
+  /** Abstand der Bodenpunkte (logische Pixel): links der eigene, rechts der Gegner. */
+  readonly abstand: number;
+}
+
+/** In diese Größe wird der größere Drache gemalt (logische Pixel der Bühne); der kleinere im selben Maßstab. */
 export const KAMPFFIGUR_GROESSE = { breite: 380, hoehe: 230 } as const;
 
 /** So lange fliegt und fällt ein abgerissenes Band an der Figur; danach liegt es im Sand. */
@@ -73,31 +81,41 @@ function bandZustand(haengen: readonly Band[], abriss: Abriss | null): Record<Ba
 /** Übergang aus der Ansage in eine Ausführung (Sekunden), damit die Figur nicht springt. */
 const UEBERGANG = 0.18;
 
-function alsKampffigur(sf: SpielFigur): Kampffigur {
-  const { breite, hoehe, massstab } = sf.bild;
+/** Eine Figur im gemeinsamen Maßstab `m` (logische Pixel je Welt-Einheit) mit der Weite ihres Vorstoßes (Welt). */
+function alsKampffigur(sf: SpielFigur, m: number, weite: number): Kampffigur {
   const f = sf.figur.glieder;
-  const boden: readonly [number, number] = [sf.bild.boden[0], sf.bild.boden[1]];
-  const m = kampfMasse(f);
-  // Der Bodenpunkt liegt in der Mitte der Standfläche (Welt), von dort zählt die Vorderseite.
-  const vorn = (m.vorn - (m.stand[0] + m.stand[1]) / 2) * massstab;
+  const b = sf.bild;
+  // Die Figur ist in ihrem Rahmen mit ihrem eigenen Maßstab gemalt; hier auf den gemeinsamen gebracht.
+  const s = m / b.massstab;
+  // Weltursprung (Bodenpunkt) im Rahmen
+  const ox = -b.welt.minX * b.massstab, oy = b.welt.maxY * b.massstab;
   return {
-    breite, hoehe, boden, vorn,
+    rahmen: { x: -ox * s, y: -oy * s, breite: b.breite * s, hoehe: b.hoehe * s },
     zeichne(ctx, w, t, haengen, seite, abriss) {
-      const weite = w.art === 'ausfuehrung' ? Math.max(0, m.vorn + w.luecke / massstab - m.stossOhneWeite) : undefined;
-      const fein = w.art === 'ansage' ? w.fein : null;
-      let p = kampfStellung(f, bewegungFuer(w), t, { weite, fein });
+      let p = kampfStellung(f, bewegungFuer(w), t, { weite, fein: w.art === 'ansage' ? w.fein : null });
       if (w.art !== 'ansage' && w.art !== 'bereit' && t < UEBERGANG) p = mische(kampfStellung(f, 'kampfstand', t), p, t / UEBERGANG);
       p.band = bandZustand(haengen, abriss);
+      ctx.save();
+      ctx.scale(s, s);
+      ctx.translate(-ox, -oy);
       sf.zeichne(ctx, p, seite);
+      ctx.restore();
     },
   };
 }
 
-/** Lädt die Kampffigur eines Drachen (Papierfigur der Darstellung in den Bewegungen des Kampfs). */
-export function ladeKampffigur(aussehen: Aussehen): Promise<Kampffigur> {
+function ladeFigur(aussehen: Aussehen): Promise<SpielFigur> {
+  // Der Rahmen umfasst Grundstellung und Ansagen; Vorstoß und Odem dürfen über ihn hinaus (gezeichnet wird ohne Zuschnitt).
   return drachenSpielFigur(aussehen, {
-    // Der Rahmen umfasst Grundstellung und Ansagen; Vorstoß und Odem dürfen über ihn hinaus (gezeichnet wird ohne Zuschnitt).
     bewegungen: ['kampfstand', 'ducken', 'zurueckweichen', 'schweifHeben', 'luftholen'],
     stand: { bewegung: 'kampfstand', t: 0 }, passend: KAMPFFIGUR_GROESSE, dichte: 2,
-  }).then(alsKampffigur);
+  });
+}
+
+/** Lädt beide Kampffiguren und stellt sie im selben Maßstab auf (`kampfPaar`). */
+export async function ladeKampfpaar(eigen: Aussehen, gegner: Aussehen): Promise<Kampfpaar> {
+  const [a, b] = await Promise.all([ladeFigur(eigen), ladeFigur(gegner)]);
+  const m = Math.min(a.bild.massstab, b.bild.massstab);
+  const paar = kampfPaar(a.figur.glieder, b.figur.glieder);
+  return { eigen: alsKampffigur(a, m, paar.weite[0]), gegner: alsKampffigur(b, m, paar.weite[1]), abstand: paar.abstand * m };
 }

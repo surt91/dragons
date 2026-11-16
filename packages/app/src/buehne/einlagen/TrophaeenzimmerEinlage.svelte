@@ -432,9 +432,7 @@
   }
   .tz-welt {
     position: absolute;
-    left: 0;
-    top: 0;
-    height: 900px;
+    inset: 0 auto 0 0;
   }
   .tz-platz,
   .tz-lager,

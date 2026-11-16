@@ -53,7 +53,7 @@ Der Pokalschrank wird wie die Vitrine frei eingeräumt (entschieden 2026-11-15);
 
 „Zusätzlich dürfen aber auch Ehrenplätze existieren. Vielleicht auch mehr bei höheren Stufen“ (Auftraggeber, 2026-11-17).
 
-- Podeste frei im Raum (Abschnitt „Ehrenhalle“); ihre Zahl wächst mit der Kontor-Stufe (vorläufig 1 / 2 / 4).
+- Podeste frei im Raum (Abschnitt „Ehrenhalle“); ihre Zahl wächst mit der Kontor-Stufe (vorläufig, `TROPHAEENZIMMER_STUFEN`).
 - Auf einem Ehrenplatz darf jedes Stück stehen: jeder Pokal, groß oder klein, und jedes Fundstück, in seiner eigenen Größe. Das Podest hebt hervor, nicht ein größeres Bild.
 - Solange der Spieler den Pokalschrank nicht selbst eingeräumt hat, stehen die wertvollsten großen Trophäen von selbst auf den freien Ehrenplätzen.
 
@@ -76,7 +76,7 @@ Der Kern ist gebaut ([ADR 0023](../entscheidungen/0023-trophaeenzimmer-im-kern.m
 - **Seltenheitsgrößen** als Höhe × Breite gelesen: ungewöhnlich 1×1, selten 1 hoch und 2 breit, kostbar 2×2, sagenhaft 2 hoch und 3 breit (`SELTENHEIT`).
 - **Championtitel** sind eine eigene Trophäe (Championpokal), groß wie der Meistertitel.
 - **Die Urkunde eines Farbschlags** ist flach: kein Stück für Pokalschrank oder Truhe, sondern die Erinnerung „Zuchterfolg“. Jeder anerkannte Farbschlag ist ein Zuchterfolg.
-- **Ehrenplätze:** je Stufe 1, 2, 4 (`ehrenplaetze`); eine Trophäe oder ein Fundstück jeder Größe je Platz. Ist er belegt, muss das Stück erst ins Lager; was die Automatik dort hingestellt hat, weicht. Rahmen der Stufe 3: 8.
+- **Ehrenplätze:** Zahl je Stufe in `TROPHAEENZIMMER_STUFEN` (`ehrenplaetze`); eine Trophäe oder ein Fundstück jeder Größe je Platz. Ist er belegt, muss das Stück erst ins Lager; was die Automatik dort hingestellt hat, weicht. Stufe 3 hat einen Rahmen weniger als vorher (ADR 0025).
 - **Neue Stücke** liegen im Lager. Solange der Spieler den Pokalschrank nicht selbst eingeräumt hat, steht dort automatisch das Wertvollste (auch eine Wahl aus dem bisherigen Regal); danach kommen neue Trophäen in die Truhe.
 - **Bildnisse** gibt es von jedem benannten Drachen, der im Gestüt gelebt hat und noch lebt, auch verkauft oder vermittelt. Ein aufgehängtes Bildnis bleibt beim Abschied als Gedenktafel; mit Meister- oder Championtitel liegt die Tafel von selbst bereit, sonst widmet der Spieler sie.
 - **Momente:** jeder Bindungsmoment und jeder Ausflug aus dem Lebensbuch. **Erste Schleifen:** der erste Sieg des Gestüts, jedes Drachen und je Disziplin. **Jahresbild:** eines je Jahr, dessen Ehrung vorbei ist.
@@ -90,7 +90,7 @@ Der Kern ist gebaut ([ADR 0023](../entscheidungen/0023-trophaeenzimmer-im-kern.m
 Seit [ADR 0025](../entscheidungen/0025-trophaeenzimmer-abschnitte-ehrenplaetze.md); die Wahlen zur Abnahme stehen in [Drachenleben und Abenteuer](../beobachtungen/drachenleben-und-abenteuer.md#trophäen), die Bilder, die noch fehlen, mit der genauen Bildliste in [Räume und Bilder](../beobachtungen/raeume-und-bilder.md#platzhalter-und-fehlende-bilder).
 
 - **Tür im Kontor** an der rechten Seitenwand des Bauwinkels; „Zurück“ führt ins Kontor. Der gemalte Schrank im Kontor zeigt einen Blick auf den Pokalschrank und führt ebenfalls hinüber.
-- **Raum aus vier Abschnitten** (zusammen 3800 px): Eingang (Tür, Pokalschrank), Ehrenhalle (Podeste, darüber das Wandstück), Vitrine, Erinnerungen (Erinnerungswand über dem Schubladenschrank, daneben die Truhe an der Wand). Je Abschnitt und Kontor-Stufe ein eigenes Bild; bis zum Malen Platzhalter-Skizzen.
+- **Raum aus vier Abschnitten** (`ABSCHNITTE` in `raeume/daten/trophaeenzimmer.ts`): Eingang (Tür, Pokalschrank), Ehrenhalle (Podeste, darüber das Wandstück), Vitrine, Erinnerungen (Erinnerungswand über dem Schubladenschrank, daneben die Truhe an der Wand). Je Abschnitt und Kontor-Stufe ein eigenes Bild; bis zum Malen Platzhalter-Skizzen.
 - **Zeigen:** Ein freier Platz zeigt sich, wenn man auf ihn oder auf sein Möbel zeigt (auch mit dem Tastaturfokus); beim Ziehen und solange ein Stück gewählt ist, zeigen sich alle möglichen Plätze, am Ziel der Umriss des Stücks.
 - **Ziehen im Raum** (Maus, Finger, Stift): Stücke aus Schrank, Vitrine und von Ehrenplätzen an einen anderen Platz oder in die Truhe; Erinnerungen von Rahmen zu Rahmen oder auf den Schubladenschrank; aus den Leisten von Truhe und Schubladenschrank in den Raum.
 - **Antippen und Antippen:** ein Stück antippen (gewählt, die Leiste der Truhe geht auf), dann einen Platz. Einen freien Platz antippen öffnet die passende Leiste; ein Stück darin antippen stellt es dorthin.

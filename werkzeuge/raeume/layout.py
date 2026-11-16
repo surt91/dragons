@@ -355,6 +355,16 @@ TROPHAEENZIMMER = {
 }
 
 
+def tz_abschnitte() -> list[str]:
+    """Namen der Abschnitte des Grundzimmers, von links (die eine Liste für Skizzen, Platzhalter und Prüfung)."""
+    return [a[0] for a in TROPHAEENZIMMER["abschnitte"]]
+
+
+def tz_bilder() -> list[tuple[str, int]]:
+    """Alle Bilder des Trophäenzimmers als (Abschnitt, Stufe): je Abschnitt und Kontor-Stufe eines."""
+    return [(a, s) for a in tz_abschnitte() for s in TROPHAEENZIMMER["stufen"]]
+
+
 def tz_abschnitt(name: str) -> tuple[int, int, dict]:
     """Linker Rand, Breite und Möbel eines Abschnitts des Grundzimmers."""
     x = 0

@@ -69,8 +69,11 @@ export const ANSCHLUSS = { decke: 46, taefelung: 520, fussleiste: 790, rand: 60 
 export type Moebel =
   /** Tür zurück ins Kontor (Rechteck x0, y0, x1, y1). */
   | { readonly art: 'tuer'; readonly rechteck: readonly [number, number, number, number] }
-  /** Pokalschrank bzw. Vitrine: Mitte und Unterkante des Rasters (unterstes Fach); die Größe kommt aus dem Kern. */
-  | { readonly art: 'pokalschrank' | 'vitrine'; readonly mitte: number; readonly unten: number }
+  /**
+   * Pokalschrank bzw. Vitrine: Mitte und Unterkante des Rasters (unterstes Fach); die Größe kommt aus dem Kern. `boden`:
+   * Unterkante des Möbels (Fläche bis dorthin).
+   */
+  | { readonly art: 'pokalschrank' | 'vitrine'; readonly mitte: number; readonly unten: number; readonly boden: number }
   /** Podeste der Ehrenplätze: je Kontor-Stufe die Mitten (Platz 0 …), Fuß auf dem Boden bei `boden`. */
   | { readonly art: 'podeste'; readonly jeStufe: readonly (readonly number[])[]; readonly boden: number }
   /** Erinnerungswand: Mitte und Unterkante der unteren Reihe; zwei Reihen, oben die größere Hälfte. */
@@ -91,11 +94,11 @@ export interface Abschnitt {
   readonly moebel: readonly Moebel[];
 }
 
-/** Das Grundzimmer (vorläufig, abzunehmen): vier Abschnitte, zusammen 3800 px. */
+/** Das Grundzimmer (vorläufig, abzunehmen); Breite des Raums = Summe der Breiten. */
 export const ABSCHNITTE: readonly Abschnitt[] = [
   {
     id: 'eingang', breite: 1000, bild: 'trophaeenzimmer/eingang', bedingung: { art: 'immer' },
-    moebel: [{ art: 'tuer', rechteck: [60, 230, 240, 800] }, { art: 'pokalschrank', mitte: 620, unten: 740 }],
+    moebel: [{ art: 'tuer', rechteck: [60, 230, 240, 800] }, { art: 'pokalschrank', mitte: 620, unten: 740, boden: 800 }],
   },
   {
     id: 'ehrenhalle', breite: 1000, bild: 'trophaeenzimmer/ehrenhalle', bedingung: { art: 'immer' },
@@ -106,7 +109,7 @@ export const ABSCHNITTE: readonly Abschnitt[] = [
   },
   {
     id: 'vitrine', breite: 800, bild: 'trophaeenzimmer/vitrine', bedingung: { art: 'immer' },
-    moebel: [{ art: 'vitrine', mitte: 400, unten: 700 }],
+    moebel: [{ art: 'vitrine', mitte: 400, unten: 700, boden: 800 }],
   },
   {
     id: 'erinnerungen', breite: 1000, bild: 'trophaeenzimmer/erinnerungen', bedingung: { art: 'immer' },
@@ -186,7 +189,7 @@ function moebelEintragen(m: Moebel, x0: number, stufe: number, anker: Record<str
       const a: Anker = { x: x0 + m.mitte - b / 2, y: m.unten, b };
       anker[m.art] = a;
       const r = rasterRechteck(m.art, mass, a);
-      flaechen[m.art] = rechteck(r.x - rand, r.y - rand, r.x + r.b + rand, m.art === 'pokalschrank' ? 800 : m.unten + 100);
+      flaechen[m.art] = rechteck(r.x - rand, r.y - rand, r.x + r.b + rand, m.boden);
       return;
     }
     case 'podeste':

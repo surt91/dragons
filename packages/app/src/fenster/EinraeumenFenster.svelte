@@ -27,7 +27,7 @@
   import { oberflaeche } from '../lib/oberflaeche.svelte.ts';
   import { RASTER_NAME, type Raster, bedeckteFelder, gleicheLage, lageName, naechsteLage, pfeilRichtung } from '../lib/trophaeenzimmer.ts';
   import { ziehbar } from '../lib/ziehen.ts';
-  import { OBERFACH, ZELLE as ZELLE_RAUM } from '../raeume/daten/trophaeenzimmer.ts';
+  import { ZELLE as ZELLE_RAUM, zeilenHoehe } from '../raeume/daten/trophaeenzimmer.ts';
   import { LEISTE_MASSSTAB, stueckText } from '../raeume/trophaeen.ts';
 
   interface Props {
@@ -48,7 +48,7 @@
   const raster = $derived(zimmer[moebel]);
   const zelle = $derived({ b: ZELLE_RAUM[moebel].b * MASSSTAB[moebel], h: ZELLE_RAUM[moebel].h * MASSSTAB[moebel] });
   /** Zeilenhöhen des Rasters: Das oberste Fach des Pokalschranks ist höher. */
-  const zeilen = $derived(Array.from({ length: raster.mass.zeilen }, (_, z) => `${zelle.h * (z === 0 ? OBERFACH[moebel] : 1)}px`).join(' '));
+  const zeilen = $derived(Array.from({ length: raster.mass.zeilen }, (_, z) => `${zeilenHoehe(moebel, z) * MASSSTAB[moebel]}px`).join(' '));
   /** Was in der Truhe liegt und in dieses Möbel gehört (was wohin darf, steht im Kern: `AUSSTELLORT`). */
   const lager = $derived(zimmer.truhe.filter((x) => AUSSTELLORT[moebel].nimmt[x.art]));
   const alle = $derived(ausstellbareStuecke(s));

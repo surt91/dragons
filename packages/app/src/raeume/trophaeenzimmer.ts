@@ -17,7 +17,7 @@ import { fenster, zumRaum } from '../lib/fenster.ts';
 import { RASTER, RASTER_NAME } from '../lib/trophaeenzimmer.ts';
 import { bild, erstesBild, gibtBild } from './bilder.ts';
 import {
-  ABSCHNITTE, RAHMEN, RAND, feldRechteck, gibtAbschnitt, zimmerVariante,
+  ABSCHNITTE, RAHMEN, RAND, TROPHAEENZIMMER_VARIANTEN, feldRechteck, gibtAbschnitt, zimmerVariante,
 } from './daten/trophaeenzimmer.ts';
 import { anker, anzahl, drachenAussehen, flaeche, grundSzene, requisite } from './hilfen.ts';
 import { PLAKETTE_FLAECHE, erinnerungBild, stueckAnsicht, stueckMass, stueckText } from './trophaeen.ts';
@@ -205,7 +205,7 @@ export const TROPHAEENZIMMER_RAUM: RaumDef = {
   name: 'Trophäenzimmer',
   zurueck: () => 'kontor',
   leistenEintrag: 'kontor',
-  varianten: TROPHAEENZIMMER_STUFEN.map((_, i) => zimmerVariante(i + 1, ABSCHNITTE)),
+  varianten: TROPHAEENZIMMER_VARIANTEN,
   variante: (k) => trophaeenzimmerVariante(k.stand),
   aufbauen: aufbauenTrophaeenzimmer,
 };

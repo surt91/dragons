@@ -692,9 +692,13 @@ def _trophaeenzimmer(abschnitt: str, stufe: int) -> tuple[tuple[int, int], list,
     return _erzeugungsgroesse(B), f, (B, H)
 
 
-for _a in ("eingang", "ehrenhalle", "vitrine", "erinnerungen"):
-    for _s in (1, 2, 3):
-        SKIZZEN[f"trophaeenzimmer-{_a}-{_s}"] = _trophaeenzimmer(_a, _s)
+def _tz_bilder() -> list[tuple[str, int]]:
+    from layout import tz_bilder  # noqa: PLC0415
+    return tz_bilder()
+
+
+for _a, _s in _tz_bilder():
+    SKIZZEN[f"trophaeenzimmer-{_a}-{_s}"] = _trophaeenzimmer(_a, _s)
 
 PERGAMENT, MEER, WALD, BERG, SCHNEE, SEE, HUEGEL, DACH_ROT, FELD, FLUSS = (232, 214, 170), (164, 188, 176), \
     (112, 140, 82), (150, 128, 98), (236, 232, 222), (150, 182, 184), (196, 172, 118), (160, 84, 58), (212, 200, 140), \

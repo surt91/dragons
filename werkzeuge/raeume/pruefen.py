@@ -36,6 +36,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from bausteine import EXPORT, PROBEBILDER, SPIKE  # noqa: E402
 from probebild import Export, schrift, zusammensetzen  # noqa: E402
 from probeszenen import VOLL  # noqa: E402
+from layout import tz_abschnitte, tz_bilder  # noqa: E402
 
 GRENZE_HINTERGRUND = 0.03
 # Gemeinsame Spanne der Farbigkeit (2026-11-15, nach der Rückmeldung „Das Labor scheint viel weniger Farbe zu haben“):
@@ -43,13 +44,12 @@ GRENZE_HINTERGRUND = 0.03
 # freigegeben hat; das blasse Labor lag vorher bei 0,23–0,26.
 FARBIGKEIT = (0.30, 0.42)
 FARBIGKEIT_RAEUME = ("stall/stall-", "labor/labor-", "kontor/kontor-", "bruthaus/bruthaus-", "box/box-",
-                     *(f"trophaeenzimmer/{a}-" for a in ("eingang", "ehrenhalle", "vitrine", "erinnerungen")))
+                     *(f"trophaeenzimmer/{a}-" for a in tz_abschnitte()))
 # Trophäenzimmer (2026-11-16): weinrote Tapete und blauer Samt, feierlich gewollt (Sättigung ≈ 0,65); auf 0,4
 # entsättigt wurde die Tapete staubig rosa. Das tiefe Rot gefällt dem Auftraggeber (2026-11-17). Je Abschnitt und Stufe
 # (ADR 0025).
 FARBIGKEIT_AUSNAHMEN: dict[str, str] = {
-    f"trophaeenzimmer/{a}-{s}": "weinrote Tapete, feierlicher Raum (zur Abnahme)"
-    for a in ("eingang", "ehrenhalle", "vitrine", "erinnerungen") for s in (1, 2, 3)}
+    f"trophaeenzimmer/{a}-{s}": "weinrote Tapete, feierlicher Raum (zur Abnahme)" for a, s in tz_bilder()}
 GRENZE_VERDECKUNG = 0.35
 
 

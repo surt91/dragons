@@ -311,16 +311,13 @@ def trophaeenzimmer(abschnitt: str, stufe: int) -> str:
     return svg("\n".join(teile), f"Trophäenzimmer · {abschnitt} · Stufe {stufe} ({_TZ_STUFE[stufe]})", B, 900)
 
 
-TZ_ABSCHNITTE = ("eingang", "ehrenhalle", "vitrine", "erinnerungen")
-
-
 def main() -> None:
     ZIEL.mkdir(parents=True, exist_ok=True)
     dateien = {
         "bruthaus/bruthaus-1.svg": bruthaus(1), "bruthaus/bruthaus-2.svg": bruthaus(2), "bruthaus/bruthaus-3.svg": bruthaus(3),
         "kontor/kontor-1.svg": kontor(1), "kontor/kontor-2.svg": kontor(2), "kontor/kontor-3.svg": kontor(3),
         "stadt/stadt.svg": stadt(),
-        **{f"trophaeenzimmer/{a}-{st}.svg": trophaeenzimmer(a, st) for a in TZ_ABSCHNITTE for st in (1, 2, 3)},
+        **{f"trophaeenzimmer/{a}-{st}.svg": trophaeenzimmer(a, st) for a, st in _tz_layout().tz_bilder()},
     }
     for name, text in dateien.items():
         pfad = ZIEL / name

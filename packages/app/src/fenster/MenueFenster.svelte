@@ -14,6 +14,7 @@
   import { oberflaeche } from '../lib/oberflaeche.svelte.ts';
   import type { FensterAuftrag, RaumId } from '../lib/fenster.ts';
   import { datumText } from '../lib/texte.ts';
+  import { raumSichtbar } from '../raeume/index.ts';
   import { speichereAlsDatei } from '../lib/datei.ts';
 
   let { schliessen }: { schliessen: () => void } = $props();
@@ -106,7 +107,7 @@
 
   {#if reiter === 'funktionen'}
     <div class="funktionen">
-      {#each FUNKTIONEN as g (g.raum)}
+      {#each FUNKTIONEN.filter((g) => raumSichtbar(s, g.raum)) as g (g.raum)}
         <section>
           <h3><button class="ort" type="button" onclick={() => oberflaeche.betrete(g.raum)}>{g.ort}</button></h3>
           <ul class="liste-schlicht">{#each g.eintraege as e (e.name)}<li><button class="eintrag" type="button" onclick={() => oeffne(g.raum, e.fenster)}>{e.name}</button></li>{/each}</ul>

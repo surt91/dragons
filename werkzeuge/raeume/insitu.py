@@ -742,10 +742,7 @@ AUFTRAEGE: dict[str, dict] = {
     # sie ein Einzelbild in schaustuecke.py, Schlüssel `trophaeenzimmer/plakette`.)
     # ---- Boxansicht (box-stall; Rückwand 0,58-fach: Mensch dort ≈ 133 px, vorn ≈ 230 px). Größen für den Platz:
     # Bild an der Rückwand ≈ 1,7 m, Steckbrief ≈ 0,8 m, Sattel auf dem Bock ≈ 1,3 m, Ball ≈ 0,7 m, Buch ≈ 0,5 m
-    "box-bilderrahmen": {"hg": "box/box-stall", "rahmen": (415, 322, 525, 452), "zoom": 2, "raum": _BOX,
-                         "was": "an empty picture frame on the back wall", "kurz": "picture frame",
-                         "desc": ("a carved dark wooden picture frame hanging on the boards of the back wall, the "
-                                  "canvas inside it plain, pale and empty." + KEIN_TEXT)},
+    # (Bilderrahmen `box-bilderrahmen` entfallen: `requisiten/bilderrahmen` liefert schaustuecke.py, Spieltest 2, Nr. 10.)
     "box-pergament": {"hg": "box/box-stall", "rahmen": (1418, 398, 1472, 470), "zoom": 3, "raum": _BOX,
                       "was": "a parchment sheet nailed to the side wall", "kurz": "parchment sheet",
                       "desc": ("a sheet of parchment with slightly curled corners nailed flat to the boards of the "
@@ -798,17 +795,7 @@ AUFTRAEGE: dict[str, dict] = {
                                  "wie": "it is now winter: thick snow lies on its roof and on the ledges, icicles hang "
                                         "from the eaves; the ground stays as it is."}
        for s in (1, 2, 3)},
-    # Briefkasten (Anker briefkasten: Fuß x 732, y 600) am linken Wegrand vor dem Kontor, nicht auf dem Weg
-    "hof-briefkasten": {"hg": "hof/hof-sommer", "rahmen": (714, 548, 750, 600), "zoom": 4, "raum": _HOF,
-                        "was": "a letterbox on a post beside the path", "kurz": "letterbox on its post",
-                        "desc": ("a wooden letterbox with a rounded lid on a single wooden post standing in the grass "
-                                 "at the edge of the path, a small red metal flag on its side folded down." + KEIN_TEXT)},
-    "hof-briefkasten-fahne": {"basis": "hof-briefkasten", "was": "letterbox", "kurz": "letterbox on its post",
-                              "wie": "its small red flag on the side is now raised straight up."},
-    **{f"{n}-winter": {"basis": n, "was": "letterbox", "kurz": "snowy letterbox on its post",
-                       "wie": "it is now winter: a thick cap of snow lies on its lid and the grass around the post is "
-                              "covered with snow; the flag stays as it is."}
-       for n in ("hof-briefkasten", "hof-briefkasten-fahne")},
+    # (Briefkasten `hof-briefkasten*` entfallen, Spieltest 2, Nr. 9: Briefe liegen im Kontor auf dem Tisch.)
     # ---- Trainingsplatz (ADR 0022, 2026-11-16): Anlagen auf der leeren Wiese des Panoramas (Bühnen- = Bildpixel,
     # keine Seitenreserve), Stellplatz i mit der Mitte der Vorderkante bei (layout.TRAININGSPLATZ mitten[i], 760),
     # Bildteil höchstens 560 × 400. Stufe 1 bleibt niedriger als der Stellplatz, Stufe 2 ist ihre Erweiterung

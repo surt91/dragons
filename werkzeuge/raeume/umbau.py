@@ -1,4 +1,10 @@
-"""Umbau: ein Möbel in einem gelieferten Raumbild ersetzen, alles andere bleibt Pixel für Pixel.
+"""Umbau: ein Möbel in einem gelieferten Raumbild ersetzen oder etwas Gemaltes entfernen, alles andere bleibt Pixel
+für Pixel.
+
+Ohne Blöcke (`TEXT_LEER` innen, `TEXT_WEG` draußen) malt das Modell nur weiter, was um das Entfernte herum ist
+(Monatskalender im Kontor, Schuppen auf dem Trainingsplatz; Spieltest 2). Mehrere Aufträge können dasselbe Bild
+treffen: `liefern` bricht ab, wenn das gelieferte Bild nicht mehr die Vorlage des Auftrags ist (sonst setzte ein
+späterer Lauf eines älteren Auftrags den neueren still zurück) – dann `--neu-vorlage` und neu erzeugen.
 
 Gebraucht für die Arbeitswand im Kontor (ADR 0030): Der alte Trophäenschrank verschwindet, an seiner Stelle hängt eine
 leere Pinnwand über einem Aktenschrank. Bildliste und Maße: design/beobachtungen/raeume-und-bilder.md, Abschnitt
@@ -67,6 +73,14 @@ TEXT = ("This picture shows part of {raum}, already finished: {wand}. On the wal
         "continue straight and level behind and beside the new furniture at exactly the same heights. Only add a soft "
         "contact shadow on the floor where the cabinet stands. ")
 
+# Ohne neues Möbel: Etwas Gemaltes verschwindet, an seiner Stelle ist nur Wand (Monatskalender im Kontor). Die Leinwand
+# trägt dort die grobe Wand (je Zeile gemittelt), die das Modell als Putz fertig malt.
+TEXT_LEER = ("This picture shows part of {raum}, already finished: {wand}. In one place the plaster looks smooth and "
+             "blurred. Draw it as the same cream plastered wall as around it, in exactly the same technique and light: "
+             "the same paper grain, the same faint watercolour wash and only a few light hatching strokes. Nothing "
+             "hangs there and nothing is drawn there: no calendar, no frame, no paper, no nail and no shadow of "
+             "anything. {inhalt}Keep everything else exactly as it is: {bleibt} stay unchanged. ")
+
 
 @dataclass
 class Umbau:
@@ -82,6 +96,7 @@ class Umbau:
     inhalt: str
     bleibt: str
     ton: list = field(default_factory=list)          # [(Messkasten, [Kästen], RGB)] (Kern): Ton danach, siehe ton_angleichen
+    text: str = TEXT                                 # Vorlage des Prompts (TEXT: neue Möbel, TEXT_LEER: nur Wand)
 
     def bild_x(self, x: float) -> float:
         return x + self.reserve
@@ -167,7 +182,53 @@ def _kontor_ton(stufe: int, dx: int) -> list:
              _SCHRANKTON[stufe])]
 
 
-UMBAUTEN: dict[str, Umbau] = {f"kontor-{s}": _kontor(s) for s in (1, 2, 3)}
+# ---------------------------------------------------------------- Kontor: Monatskalender entfernen (Spieltest 2, Nr. 12)
+
+# Gemalter Monatskalender samt Schlagschatten (Kern, am Bild gemessen); der Abreißkalender der App deckte ihn nicht ganz,
+# rechts und unten schaute er hervor. Rechts endet das Fenster des Umbaus vor der grünen Tafel (Kern-x 1033 / 1043 / 1040).
+_MONATSKALENDER = {1: (820, 115, 1020, 348), 2: (840, 118, 1030, 346), 3: (832, 117, 1027, 346)}
+_TAFEL_LINKS = {1: 1033, 2: 1043, 3: 1040}
+
+
+def _kontor_kalender(stufe: int) -> Umbau:
+    x0, y0, x1, y1 = _MONATSKALENDER[stufe]
+    return Umbau(
+        schluessel=f"kontor/kontor-{stufe}", reserve=344, ausschnitt=(1000, 1600),
+        fenster=(x0 - 14, y0 - 20, _TAFEL_LINKS[stufe] - 2, y1 + 30), altes=(x0, y0, x1, y1), oben_wie=y0,
+        bloecke=[], raum=_KONTOR_RAUM[stufe],
+        wand=("a cream plastered wall between a window with curtains on the left and a framed green felt board on the "
+              "right, above dark wooden wall panelling"),
+        inhalt="", bleibt="the window, the curtains, the green board, the panelling and the ceiling beam",
+        text=TEXT_LEER)
+
+
+# ---------------------------------------------------------------- Trainingsplatz: Schuppen entfernen (Spieltest 2, Nr. 11)
+
+# Draußen: Was weg soll, wird zu dem, was dahinter weiterläuft (`inhalt`).
+TEXT_WEG = ("This picture shows {raum}, already finished: {wand}. In one place the picture looks smooth and blurred. "
+            "Draw there what continues from around it: {inhalt} Draw it in exactly the same technique, colours and "
+            "light as the rest of the picture. No building, no shed, no roof and no wall stands there. Keep everything "
+            "else exactly as it is: {bleibt} stay unchanged. ")
+
+# Der Schuppen stand in der Zaunlinie: Die Riegel endeten an seinen Wänden, ein Pfosten stand vor ihm (Bild-x = Kern-x;
+# unten bis zum Fuß dieses Pfostens, sonst bleibt ein Stumpf; rechts endet der Kasten vor dem nächsten Pfosten).
+_SCHUPPEN = (1378, 226, 1651, 447)
+
+UMBAUTEN: dict[str, Umbau] = {
+    **{f"kontor-{s}": _kontor(s) for s in (1, 2, 3)},
+    **{f"kontor-kalender-{s}": _kontor_kalender(s) for s in (1, 2, 3)},
+    "trainingsplatz-schuppen": Umbau(
+        schluessel="trainingsplatz/trainingsplatz", reserve=0, ausschnitt=(1100, 1940),
+        fenster=(_SCHUPPEN[0] - 22, _SCHUPPEN[1] - 22, _SCHUPPEN[2] + 22, _SCHUPPEN[3] + 14), altes=_SCHUPPEN,
+        oben_wie=_SCHUPPEN[1], bloecke=[], raum="a training ground on a meadow outdoors",
+        wand=("a long wooden rail fence with two horizontal rails and square posts runs across the picture in front of "
+              "leafy trees, gentle green hills and a pale sky"),
+        inhalt=("the wooden rail fence continues straight and level with both rails at exactly the same height as on "
+                "the left and on the right, with square posts at the same spacing as elsewhere; behind the fence the leafy "
+                "tree on the left ends naturally, then the gentle green hill and the pale sky; at the foot of the fence "
+                "the same tufts of grass."),
+        bleibt="the fence posts outside the gap, the trees, the hills and the meadow", text=TEXT_WEG),
+}
 
 
 # ---------------------------------------------------------------- Bausteine
@@ -183,13 +244,13 @@ def auswahl() -> dict[str, str]:
     return json.loads(p.read_text()) if p.exists() else {}
 
 
-def vorlage(name: str) -> tuple[np.ndarray, dict]:
-    """Das gelieferte Bild vor dem Umbau (beim ersten Lauf gesichert)."""
+def vorlage(name: str, neu: bool = False) -> tuple[np.ndarray, dict]:
+    """Das gelieferte Bild vor dem Umbau (beim ersten Lauf gesichert; `neu`: das heute gelieferte übernehmen)."""
     u = UMBAUTEN[name]
     o = ordner(name)
     pfad, info = o / "vorlage.webp", o / "vorlage.json"
     app = APP_BILDER / f"{u.schluessel}.webp"
-    if not pfad.exists():
+    if neu or not pfad.exists():
         pfad.write_bytes(app.read_bytes())
         herkunft = APP_BILDER / f"{u.schluessel}.herkunft.json"
         info.write_text(json.dumps({"datei": f"packages/app/src/raeume/bilder/{u.schluessel}.webp",
@@ -346,7 +407,7 @@ def erzeugen(name: str, seeds: list[int], neu: bool = False) -> None:
     from richten import richten  # noqa: PLC0415
     u = UMBAUTEN[name]
     o = ordner(name)
-    basis, vinfo = vorlage(name)
+    basis, vinfo = vorlage(name, "--neu-vorlage" in sys.argv)
     a0, a1 = u.ausschnitt
     B = a1 - a0
     lw, grob = leinwand(u, basis)
@@ -354,7 +415,7 @@ def erzeugen(name: str, seeds: list[int], neu: bool = False) -> None:
     groesse = arbeitsgroesse(B)
     ref = o / "ref.png"
     lw.resize(groesse, Image.LANCZOS).save(ref)
-    text = TEXT.format(raum=u.raum, wand=u.wand, inhalt=u.inhalt, bleibt=u.bleibt) + VERWEIS
+    text = u.text.format(raum=u.raum, wand=u.wand, inhalt=u.inhalt, bleibt=u.bleibt) + VERWEIS
     for seed in seeds:
         stem = f"s{seed}"
         roh = o / f"{stem}-roh.png"
@@ -440,6 +501,14 @@ def liefern(namen: list[str]) -> None:
         u = UMBAUTEN[name]
         stem = a[name]
         o = ORDNER / name
+        # Werkzeuge-Regel 6: nur auf das Bild, auf dem der Auftrag gemalt wurde
+        _, vinfo = vorlage(name)
+        heute = blob_sha1(APP_BILDER / f"{u.schluessel}.webp")
+        h = APP_BILDER / f"{u.schluessel}.herkunft.json"
+        zuletzt = json.loads(h.read_text()).get("auftrag") if h.exists() else None
+        if vinfo["blob"] != heute and zuletzt != name:   # ein anderer Seed desselben Auftrags darf nachgeliefert werden
+            raise SystemExit(f"{name}: {u.schluessel} ist nicht mehr die Vorlage dieses Auftrags (geliefert hat seither ein "
+                             f"anderer). Mit --neu-vorlage die Vorlage erneuern und neu erzeugen.")
         bild = Image.open(o / f"{stem}.png").convert("RGB")
         ziel = APP_BILDER / f"{u.schluessel}.webp"
         bild.save(ziel, quality=LIEFER_GUETE, method=6)

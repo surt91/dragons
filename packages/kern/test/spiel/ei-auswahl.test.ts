@@ -3,10 +3,10 @@ import {
   GERAETE, type GeraetId, type Spielstand, baueAus, belegteStellplaetze, eiInfo, genotyp, gibEiAb, kaufeGeraet,
   phaenotypVon, pruefeGeraetekauf, sichtbareInfo, verpaareDrachen,
 } from '../../src/index.ts';
-import { aendereDrache, fuegeTierHinzu, leeresGestuet, reich, wochen } from './hilfen.ts';
+import { aendereDrache, fuegeTierHinzu, leeresGestuet, reich, wochen, mitLabor } from './hilfen.ts';
 
 function mitGelege(seed = 1, geraete: readonly GeraetId[] = []): { s: Spielstand; w: string; m: string; eier: string[] } {
-  let s = reich(leeresGestuet(seed));
+  let s = mitLabor(reich(leeresGestuet(seed)));
   s = baueAus(baueAus(s, 'labor'), 'labor');
   for (const g of geraete) s = kaufeGeraet(s, g);
   const w = fuegeTierHinzu(s, { art: 'funkendrache', geschlecht: 'weiblich', genotypen: { ALB: ['A', 'a'], HUE: ['bernstein', 'zitrin'] } });
@@ -29,7 +29,7 @@ describe('Auswahl am Ei (ADR 0012)', () => {
       expect(GERAETE[g].stellplaetze).toBeGreaterThan(0);
     }
     expect(GERAETE.messstand.amEi).toBe(false);
-    let s = reich(leeresGestuet(1));
+    let s = mitLabor(reich(leeresGestuet(1)));
     s = kaufeGeraet(kaufeGeraet(kaufeGeraet(s, 'messstand'), 'pigmentprisma'), 'knochenleuchte');
     expect(pruefeGeraetekauf(s, 'skelettspiegel')).toMatch(/Platz/);
     s = baueAus(baueAus(s, 'labor'), 'labor');
@@ -117,7 +117,7 @@ describe('Auswahl am Ei (ADR 0012)', () => {
 
   it('die neuen Geräte wirken wie in ADR 0001 auch für Drachen – nur für eigene', () => {
     let s = reich(leeresGestuet(5));
-    s = baueAus(s, 'labor');
+    s = baueAus(baueAus(s, 'labor'), 'labor');
     const w = fuegeTierHinzu(s, { art: 'funkendrache', geschlecht: 'weiblich' });
     s = w.stand;
     const vorher = sichtbareInfo(s, w.id);

@@ -94,6 +94,8 @@ Szenarien (vorgegebenes Gestüt mit Ziel in N Jahren) und New Game+ (die eigene 
 
 ## Ausgangslage des Gestüts
 
+Gebaut ist: zu Beginn stehen Kontor, Stall, Bruthaus und Sonnenwiese, das Labor ist ein Bauplatz – in allen Voreinstellungen ([ADR 0031, Nachtrag Startgebäude](../entscheidungen/0031-spielstart-gruendung-werkstatt-markt.md)). Die Tabelle unten ist der ältere Entwurf mit einem eigenen Grad „Gemütlich“.
+
 | Gebäude | Gemütlich | sonst |
 |---|---|---|
 | Stall | Stufe 1 (3 Boxen) | Stufe 1 |

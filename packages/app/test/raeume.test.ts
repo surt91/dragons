@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import {
   DISZIPLINEN, type GeraetId, type Spielstand, baueAus, beendeWoche, kalender, kapazitaet, kaufeGeraet, kinderstubenPlaetze, neuesSpiel, stallDrachen,
-  stellePersonalEin, PINNWAND, markiereAlleGelesen, pinnwand, sehePinnwandAn, ungelesenePost,
+  stellePersonalEin, PINNWAND, pinnwand, sehePinnwandAn, ungelesenePost,
 } from '@drachen/kern';
 import { BILDER, bild, erstesBild, gibtBild, istPlatzhalter, hintergrundBilder, kachelLagen, spriteGroesse } from '../src/raeume/bilder.ts';
-import { NAVIGATION, RAEUME, szeneFuer, zurueckAus } from '../src/raeume/index.ts';
+import { NAVIGATION, RAEUME, raumSichtbar, sichtbareNavigation, szeneFuer, zurueckAus } from '../src/raeume/index.ts';
 import type { Objekt, Szene, Variante } from '../src/raeume/typen.ts';
 import { BUEHNE } from '../src/raeume/typen.ts';
 import { STALL_MASSE, STALL_VARIANTEN } from '../src/raeume/daten/stall.ts';
@@ -179,32 +179,40 @@ describe('Raumdaten', () => {
 describe('Szenen aus dem Spielstand', () => {
   const start = neuesSpiel(4711);
 
-  it('Übersicht: vier Gebäude in Stufe 1, keine Bauschilder, keine Bauplätze, Tor zur Stadt', () => {
+  it('Übersicht: Kontor, Stall und Bruthaus in Stufe 1, kein Labor, keine Bauschilder, keine Bauplätze, Tor zur Stadt', () => {
     const sz = szeneFuer('hof', start);
     const gebaeude = objekteArt(sz, 'bild').filter((o) => o.id.startsWith('gebaeude-'));
     // je Jahreszeit ein eigenes Bild (Bodenkontakt), der Start ist im Frühling
-    expect(gebaeude.map((g) => g.bild.replace(/-(fruehling|herbst|winter)$/, '')).sort()).toEqual(['hof/bruthaus-1', 'hof/kontor-1', 'hof/labor-1', 'hof/stall-1']);
+    expect(gebaeude.map((g) => g.bild.replace(/-(fruehling|herbst|winter)$/, '')).sort()).toEqual(['hof/bruthaus-1', 'hof/kontor-1', 'hof/stall-1']);
     expect(ids(sz).filter((i) => i.startsWith('ausbau-'))).toHaveLength(0);
     expect(ids(sz).filter((i) => i.startsWith('bauplatz-'))).toHaveLength(0);
     expect(sz.flaechen.find((f) => f.id === 'tor')?.hotspot.aktion).toEqual({ art: 'raum', raum: 'stadt' });
   });
 
-  it('Übersicht: Briefkasten vor dem Kontor, immer da, Fahne oben nur bei ungelesener Post, Klick öffnet die Post', () => {
-    const mitPost = start;
-    const ohnePost = markiereAlleGelesen(start);
-    expect(ungelesenePost(mitPost)).toBeGreaterThan(0);
-    expect(ungelesenePost(ohnePost)).toBe(0);
-    const a = szeneFuer('hof', mitPost).objekte.find((o) => o.id === 'briefkasten');
-    const b = szeneFuer('hof', ohnePost).objekte.find((o) => o.id === 'briefkasten');
-    expect(ids(szeneFuer('hof', mitPost))).not.toContain('post');
-    expect(a?.hotspot?.aktion).toEqual({ art: 'fenster', fenster: { art: 'post' } });
-    if (gibtBild('hof/briefkasten') && gibtBild('hof/briefkasten-fahne')) {
-      expect(a?.art === 'bild' && a.bild).toBe('hof/briefkasten-fahne');
-      expect(b?.art === 'bild' && b.bild).toBe('hof/briefkasten');
-      expect(b?.hotspot?.aktion).toEqual({ art: 'fenster', fenster: { art: 'post' } });
+  it('Übersicht ohne Briefkasten und ohne Schild an der Sonnenwiese (Spieltest 2, Nr. 9)', () => {
+    const sz = szeneFuer('hof', start);
+    expect(ungelesenePost(start)).toBeGreaterThan(0);
+    expect(ids(sz)).not.toContain('briefkasten');
+    expect(sz.schilder).toEqual([]);
+  });
+
+  it('Stall: Stallbursche und Coaches stehen im Gang vor dem Wandfuß, keiner vor einer Tür (Spieltest 2, Nr. 8)', () => {
+    const halb = STALL_MASSE.person * 0.42 / 2;
+    for (const v of STALL_VARIANTEN) {
+      const tueren = ankerReihe(v, 'tuer');
+      for (const p of ankerReihe(v, 'person')) {
+        expect(p.y, v.id).toBeGreaterThan(tueren[0]!.y + 200);
+        for (const t of tueren) expect(Math.abs(p.x - t.x), `${v.id}: Person bei ${p.x}`).toBeGreaterThan(t.b! / 2 + halb);
+      }
     }
-    // die Zahl steht nur in der Statuszeile, nicht im Bild
-    expect(a?.hotspot?.text).toMatch(/ungelesener? Briefe?/);
+  });
+
+  it('Labor erst nach dem Bau: nicht auf der Übersicht, nicht in der Leiste, nicht im Menü', () => {
+    expect(sichtbareNavigation(start).map((n) => n.raum)).not.toContain('labor');
+    expect(raumSichtbar(start, 'labor')).toBe(false);
+    const gebaut = baueAus(start, 'labor');
+    expect(sichtbareNavigation(gebaut).map((n) => n.raum)).toContain('labor');
+    expect(ids(szeneFuer('hof', gebaut))).toContain('gebaeude-labor');
   });
 
   it('Übersicht im Winter: Winterbild und Winter-Sprites, fehlende per Filter', () => {
@@ -431,7 +439,7 @@ describe('Szenen aus dem Spielstand', () => {
     const leer = szeneFuer('labor', start);
     expect(ids(leer).filter((i) => i.startsWith('geraet-'))).toHaveLength(0);
     expect(leer.flaechen.filter((f) => f.id.startsWith('frei-'))).toHaveLength(Object.keys(LABOR_GERAETE).length);
-    let s = reich(start);
+    let s = baueAus(reich(start), 'labor');
     s = kaufeGeraet(kaufeGeraet(s, 'messstand'), 'pigmentprisma');
     s = stellePersonalEin(s, 'tieraerztin-hella');
     const sz = szeneFuer('labor', s);

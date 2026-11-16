@@ -11,18 +11,20 @@
   import { gibtBild } from '../../raeume/bilder.ts';
   import { erinnerungBild } from '../../raeume/trophaeen.ts';
   import { RAHMEN } from '../../raeume/daten/trophaeenzimmer.ts';
+  import { rahmenGroesse } from '../../raeume/trophaeenzimmer.ts';
   import { drachenAussehen } from '../../raeume/hilfen.ts';
   import { spiel } from '../spiel.svelte.ts';
   import { drachenRaumBild, drachenRaumBildSofort } from '../drachenbilder.ts';
 
   interface Props {
     erinnerung: ErinnerungInfo;
-    /** Breite des Rahmens in CSS-Pixeln (die Höhe folgt dem Rahmen, 5 : 6). */
+    /** Breite des Rahmens in CSS-Pixeln (die Höhe folgt dem gemalten Rahmen, wie auf der Bühne). */
     breite?: number;
   }
 
   let { erinnerung, breite = 96 }: Props = $props();
-  const hoehe = $derived(Math.round(breite * 1.23));
+  const seitenverhaeltnis = rahmenGroesse().h / rahmenGroesse().b;
+  const hoehe = $derived(Math.round(breite * seitenverhaeltnis));
   const [u0, v0, u1, v1] = RAHMEN.innen;
   const innenB = $derived(Math.floor(breite * (u1 - u0)));
   const innenH = $derived(Math.floor(hoehe * (v1 - v0)));

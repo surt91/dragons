@@ -50,7 +50,11 @@ interface StallFront {
   /** Schiefertafel und Warnschild an der linken Stirnwand (x, Fußpunkt y). */
   readonly tafel: readonly [number, number];
   readonly warnschild: readonly [number, number];
-  /** Stallbursche und Coaches: x links und rechts, Fußpunkt y am Fuß der Boxfront. */
+  /**
+   * Stallbursche und Coaches: x links und rechts, frei von den Türen (halbe Figurenbreite Abstand). Der Fußpunkt liegt
+   * `PERSON_VORTRITT` vor dem Fuß der Boxfront im Gang: Am Wandfuß standen sie wie an die Wand geklebt und halb vor der
+   * ersten Tür (Spieltest 2, Nr. 8).
+   */
   readonly personen: readonly [number, number];
   readonly wandfuss: number;
 }
@@ -69,6 +73,9 @@ export const STALL_MASSE = {
   warnschild: 124,
   person: MENSCH_IN_DRACHENRAEUMEN,
 } as const;
+
+/** So weit (Bühnenpixel) stehen Stallbursche und Coaches vor dem Wandfuß im Gang. */
+export const PERSON_VORTRITT = 50;
 
 function stall(m: StallFront): Variante {
   const anker: Record<string, Anker> = {};
@@ -91,8 +98,8 @@ function stall(m: StallFront): Variante {
   m.not.forEach((x, i) => (anker[`not-${i + 1}`] = { x, y: 884, b: 320, h: 69 }));
   anker['tafel'] = { x: m.tafel[0], y: m.tafel[1], h: STALL_MASSE.tafel };
   anker['warnschild'] = { x: m.warnschild[0], y: m.warnschild[1], h: STALL_MASSE.warnschild };
-  anker['person-1'] = { x: m.personen[0], y: m.wandfuss, h: STALL_MASSE.person };
-  anker['person-2'] = { x: m.personen[1], y: m.wandfuss, h: STALL_MASSE.person };
+  anker['person-1'] = { x: m.personen[0], y: m.wandfuss + PERSON_VORTRITT, h: STALL_MASSE.person };
+  anker['person-2'] = { x: m.personen[1], y: m.wandfuss + PERSON_VORTRITT, h: STALL_MASSE.person };
   flaechen['ausgang'] = [[0, 872], [m.breite, 872], [m.breite, 900], [0, 900]];
   return {
     id: m.id,
@@ -115,7 +122,7 @@ export const STALL_1: Variante = stall({
   sturz: 145, kante: 515, schwelle: 735,
   not: [760, 1200, 430],
   tafel: [116, 418], warnschild: [118, 611],
-  personen: [290, 1415], wandfuss: 742,
+  personen: [272, 1415], wandfuss: 742,
 });
 
 /** Fachwerkstall, 5 Boxen: Eichenpfosten mit Laternen, weiße Gefache über dem Sturz, Halbtüren mit Messing. */
@@ -125,7 +132,7 @@ export const STALL_2: Variante = stall({
   sturz: 150, kante: 508, schwelle: 715,
   not: [1290, 1900, 690],
   tafel: [135, 403], warnschild: [135, 595],
-  personen: [315, 2420], wandfuss: 726,
+  personen: [295, 2420], wandfuss: 726,
 });
 
 /** Steinstall, 8 Boxen unter Rundbögen mit Schlussstein, Pfeiler mit Bannern und Laternen, Steinplatten im Gang. */

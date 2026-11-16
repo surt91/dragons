@@ -84,7 +84,7 @@ Ein gemaltes Bild des Anwesens in erhöhter Dreiviertel-Vogelperspektive.
 | Sonnenwiese | Ruheständler liegen dort in der Sonne |
 | Lieblingsdrache | Ein Drache mit Seelenband streift über das Gelände |
 | Jahreszeit und Wetter | vier Varianten des Hintergrunds (Blüte, Sommer, Laub, Schnee); Regen und Schnee als Partikel |
-| Post | **Briefkasten** am Weg vor dem Kontor, Fahne oben bei ungelesener Post, unten ohne ([Spieltest-Befunde](../reviews/2026-11-13-spieltest-befunde.md#briefkasten-statt-briefsymbol)) |
+| Post | ~~Briefkasten am Weg vor dem Kontor~~ – entfallen (Spieltest 2, Nr. 9): Briefe liegen im Kontor auf dem Schreibtisch, die Zahl der ungelesenen steht in Leiste und Statuszeile |
 | Besucher | Postbote, Händlerkarren am Markttag, Rivale zu Besuch (noch nicht umgesetzt) |
 | Personal | Figuren bei der Arbeit (Pfleger mit Schubkarre, Wissenschaftlerin am Laborfenster) |
 

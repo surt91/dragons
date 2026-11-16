@@ -120,7 +120,7 @@ SPRITES: dict[str, tuple[str, str | None]] = {
     "requisiten/sattel": ("box/sattel", "box"),
     "requisiten/lebensbuch": ("requisiten/lebensbuch", "box"),
     "requisiten/pergament": ("requisiten/pergament", None),
-    "requisiten/bilderrahmen": ("requisiten/bilderrahmen", None),
+    # requisiten/bilderrahmen: liefert schaustuecke.py (Eintrag bilderrahmen, mit lichter Weite)
     "requisiten/strohlager": ("requisiten/strohlager", "stall"),
     # Gemalte Wert-Requisiten (statt gezeichneter): Aushänge, Schiefertafel, Abreißkalender, Thermometer, Flammen, Post
     "stadt/aushang-schau": ("stadt/aushang-schau", "wand"),

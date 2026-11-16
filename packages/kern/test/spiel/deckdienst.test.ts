@@ -4,7 +4,7 @@ import {
   hauptart, kaufeGeraet, moeglicheZertifikate, nachwuchsVorschau, prognose, pruefeVerpaarung, trageInZuchtbuchEin,
   verpaareDrachen, verpaarungsvorschau,
 } from '../../src/index.ts';
-import { aendereDrache, fuegeTierHinzu, leeresGestuet, reich } from './hilfen.ts';
+import { aendereDrache, fuegeTierHinzu, leeresGestuet, reich, mitLabor } from './hilfen.ts';
 
 /** Versucht so lange zu verpaaren (Legepause zurückgesetzt), bis ein Gelege entsteht; liefert den Stand davor und danach. */
 function gelege(stand: Spielstand, mutter: string, vater: string): { vorher: Spielstand; nachher: Spielstand; gebuehr: number } {
@@ -24,7 +24,7 @@ function gelege(stand: Spielstand, mutter: string, vater: string): { vorher: Spi
 }
 
 function gestuet(seed = 1) {
-  let s = reich(leeresGestuet(seed));
+  let s = mitLabor(reich(leeresGestuet(seed)));
   const w = fuegeTierHinzu(s, { art: 'funkendrache', geschlecht: 'weiblich', aenderung: { herkunft: 'start' } });
   const m = fuegeTierHinzu(w.stand, { art: 'funkendrache', geschlecht: 'maennlich', aenderung: { herkunft: 'start' } });
   s = m.stand;

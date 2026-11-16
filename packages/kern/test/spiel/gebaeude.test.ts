@@ -18,7 +18,7 @@ describe('Gebäude mit Ausbaustufen', () => {
     };
     expect(stufen('stall')).toEqual([3, 5, 8]);
     expect(stufen('bruthaus')).toEqual([2, 4, 6]);
-    expect(stufen('labor')).toEqual([6, 10, 14]);
+    expect(stufen('labor')).toEqual([0, 6, 10, 14]);
     expect(stufen('sonnenwiese')).toEqual([2, 4]);
     // Die Werkbank steht erst ab der Werkstatt im Labor (hier schon ausgebaut).
     expect(stufen('werkbank')).toEqual([0, 0]);

@@ -298,7 +298,7 @@ export {
   type Angebotsinfo,
 } from './markt.ts';
 export {
-  baueAus, ausbauPreis, pruefeAusbau, gebaeudeInfo, kaufeGeraet, pruefeGeraetekauf, belegteStellplaetze, geraetPreis,
+  baueAus, ausbauPreis, pruefeAusbau, gebaeudeInfo, kaufeGeraet, pruefeGeraetekauf, laborSperre, belegteStellplaetze, geraetPreis,
   stellePersonalEin, entlassePersonal, personalKandidaten, setzeAssistenzmodus, type GebaeudeInfo,
 } from './gestuet.ts';
 /** Stellwerte eines Schwierigkeitsgrads (Code-Review F13): die eine Stelle für Startgold, Preise und Gegnerstärke. */

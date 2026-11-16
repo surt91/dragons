@@ -27,6 +27,11 @@ export function reich(s: Spielstand): Spielstand {
   return { ...s, gestuet: { ...s.gestuet, geld: 100000 } };
 }
 
+/** Das Labor auf mindestens dieser Stufe, ohne Kosten (zu Beginn steht keines, ADR 0031 Nachtrag Startgebäude). */
+export function mitLabor(s: Spielstand, stufe = 1): Spielstand {
+  return { ...s, gebaeude: { ...s.gebaeude, labor: Math.max(stufe, s.gebaeude.labor) } };
+}
+
 /**
  * Legt alle gelagerten Eier ins Nest – ohne Rücksicht auf die Zahl der Nester (nur für Statistik-Tests).
  * Temperatur und Brutdauer wie bei `bruteAus`.

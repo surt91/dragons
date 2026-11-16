@@ -45,7 +45,9 @@ def key_erzeugen(roh: Path, key: Path, was: str, wer: str = "it is", farbe: str 
 
 def alpha(roh_groesse: tuple[int, int], key: Path, farbe: str = "gruen", loecher: str = "alle") -> np.ndarray:
     """Alpha (0–1) aus dem Schlüsselbild: Abstand zur Schlüsselfarbe, nur die großen zusammenhängenden Teile, Löcher
-    gefüllt (`alle`) oder nur kleine (`klein`: bis 150 px bzw. 0,3 % der Fläche), Saum leicht nach innen."""
+    gefüllt (`alle`) oder nur kleine (`klein`: bis 150 px bzw. 0,3 % der Fläche), Saum leicht nach innen. `leinwand`:
+    alle Löcher gefüllt und dort voll deckend, auch wo das Schlüsselbild sie grün malte (leere Leinwand eines
+    Bilderrahmens, 2026-11-17; bei `alle` bliebe sie durchsichtig)."""
     k = np.asarray(Image.open(key).convert("RGB").resize(roh_groesse, Image.LANCZOS), np.float32)
     r, g, b = k[..., 0], k[..., 1], k[..., 2]
     schluessel = g - np.maximum(r, b) if farbe == "gruen" else np.minimum(r, b) - g
@@ -55,7 +57,7 @@ def alpha(roh_groesse: tuple[int, int], key: Path, farbe: str = "gruen", loecher
     if n:
         fl = ndimage.sum(fest, lab, range(1, n + 1))
         fest = np.isin(lab, [i + 1 for i, f in enumerate(fl) if f >= 0.05 * fl.max()])
-    if loecher == "alle":
+    if loecher in ("alle", "leinwand"):
         fest = ndimage.binary_fill_holes(fest)
     else:
         luecken = ndimage.binary_fill_holes(fest) & ~fest
@@ -63,7 +65,7 @@ def alpha(roh_groesse: tuple[int, int], key: Path, farbe: str = "gruen", loecher
         if n:
             fl = ndimage.sum(luecken, lab, range(1, n + 1))
             fest = fest | np.isin(lab, [i + 1 for i, f in enumerate(fl) if f <= max(150, 0.003 * fest.sum())])
-    a = np.where(ndimage.binary_dilation(fest, iterations=1), np.maximum(a, fest * 1.0) if loecher == "klein" else a, 0)
+    a = np.where(ndimage.binary_dilation(fest, iterations=1), np.maximum(a, fest * 1.0) if loecher in ("klein", "leinwand") else a, 0)
     return np.minimum(a, ndimage.grey_erosion(a, size=(3, 3)) * 0.5 + a * 0.5)
 
 

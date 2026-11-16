@@ -360,6 +360,17 @@ describe('Stücke im Raum', () => {
     expect(objekt(szeneFuer('trophaeenzimmer', demo), 'wandstueck-meisterurkunde')).toMatchObject({ art: 'bild', bild: 'trophaeenzimmer/wandstueck-meisterurkunde' });
   });
 
+  it('die lichte Weite liegt in der gemalten Leinwand des Rahmens, knapp innen (Herkunft, schaustuecke.py)', () => {
+    const h = HERKUNFT['../src/raeume/bilder/requisiten/bilderrahmen.herkunft.json'] as unknown as { lieferung: { innen: number[] } };
+    const [u0, v0, u1, v1] = h.lieferung.innen as [number, number, number, number];
+    const [a0, b0, a1, b1] = RAHMEN.innen;
+    // je Seite 0,5–2 % nach innen: kein Streifen Rahmen über dem Bild, kein Streifen leerer Leinwand daneben
+    for (const abstand of [a0 - u0, b0 - v0, u1 - a1, v1 - b1]) {
+      expect(abstand).toBeGreaterThan(0.005);
+      expect(abstand).toBeLessThan(0.02);
+    }
+  });
+
   it('Bildnis und gemaltes Bild bleiben in der lichten Weite des Rahmens', () => {
     const sz = szeneFuer('trophaeenzimmer', demo);
     const { b, h } = rahmenGroesse();

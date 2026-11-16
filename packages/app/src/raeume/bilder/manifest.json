@@ -745,126 +745,6 @@
     "hoehe": 900,
     "quelle": "werkzeuge/raeume: papier/haendlerhof-koppel-innen-s9"
   },
-  "hof/briefkasten": {
-    "datei": "hof/briefkasten.webp",
-    "art": "sprite",
-    "breite": 108,
-    "hoehe": 253,
-    "fuss": [
-      0.4398,
-      1.0
-    ],
-    "stand": [
-      0.2963,
-      0.5833
-    ],
-    "schwerpunkt": [
-      0.4694,
-      0.3792
-    ],
-    "quelle": "werkzeuge/raeume/insitu.py: hof-briefkasten s3",
-    "schattenVersatz": [
-      -13,
-      -10
-    ],
-    "schatten": "hof/briefkasten-schatten"
-  },
-  "hof/briefkasten-fahne": {
-    "datei": "hof/briefkasten-fahne.webp",
-    "art": "sprite",
-    "breite": 117,
-    "hoehe": 256,
-    "fuss": [
-      0.4744,
-      1.0
-    ],
-    "stand": [
-      0.3419,
-      0.6068
-    ],
-    "schwerpunkt": [
-      0.4723,
-      0.376
-    ],
-    "quelle": "werkzeuge/raeume/insitu.py: hof-briefkasten-fahne s4",
-    "schattenVersatz": [
-      -15,
-      -7
-    ],
-    "schatten": "hof/briefkasten-fahne-schatten"
-  },
-  "hof/briefkasten-fahne-schatten": {
-    "datei": "hof/briefkasten-fahne-schatten.webp",
-    "art": "schatten",
-    "breite": 155,
-    "hoehe": 290
-  },
-  "hof/briefkasten-fahne-winter": {
-    "datei": "hof/briefkasten-fahne-winter.webp",
-    "art": "sprite",
-    "breite": 120,
-    "hoehe": 263,
-    "fuss": [
-      0.4875,
-      1.0
-    ],
-    "stand": [
-      0.3417,
-      0.6167
-    ],
-    "schwerpunkt": [
-      0.4827,
-      0.3707
-    ],
-    "quelle": "werkzeuge/raeume/insitu.py: hof-briefkasten-fahne-winter s4",
-    "schattenVersatz": [
-      -15,
-      -10
-    ],
-    "schatten": "hof/briefkasten-fahne-winter-schatten"
-  },
-  "hof/briefkasten-fahne-winter-schatten": {
-    "datei": "hof/briefkasten-fahne-winter-schatten.webp",
-    "art": "schatten",
-    "breite": 160,
-    "hoehe": 300
-  },
-  "hof/briefkasten-schatten": {
-    "datei": "hof/briefkasten-schatten.webp",
-    "art": "schatten",
-    "breite": 144,
-    "hoehe": 289
-  },
-  "hof/briefkasten-winter": {
-    "datei": "hof/briefkasten-winter.webp",
-    "art": "sprite",
-    "breite": 110,
-    "hoehe": 261,
-    "fuss": [
-      0.4409,
-      1.0
-    ],
-    "stand": [
-      0.2909,
-      0.5909
-    ],
-    "schwerpunkt": [
-      0.4766,
-      0.3822
-    ],
-    "quelle": "werkzeuge/raeume/insitu.py: hof-briefkasten-winter s3",
-    "schattenVersatz": [
-      -13,
-      -10
-    ],
-    "schatten": "hof/briefkasten-winter-schatten"
-  },
-  "hof/briefkasten-winter-schatten": {
-    "datei": "hof/briefkasten-winter-schatten.webp",
-    "art": "schatten",
-    "breite": 148,
-    "hoehe": 298
-  },
   "hof/bruthaus-1": {
     "datei": "hof/bruthaus-1.webp",
     "art": "sprite",
@@ -2127,21 +2007,21 @@
     "art": "hintergrund",
     "breite": 2844,
     "hoehe": 900,
-    "quelle": "werkzeuge/raeume/umbau.py: kontor-1 s3"
+    "quelle": "werkzeuge/raeume/umbau.py: kontor-kalender-1 s4"
   },
   "kontor/kontor-2": {
     "datei": "kontor/kontor-2.webp",
     "art": "hintergrund",
     "breite": 2844,
     "hoehe": 900,
-    "quelle": "werkzeuge/raeume/umbau.py: kontor-2 s4"
+    "quelle": "werkzeuge/raeume/umbau.py: kontor-kalender-2 s4"
   },
   "kontor/kontor-3": {
     "datei": "kontor/kontor-3.webp",
     "art": "hintergrund",
     "breite": 2844,
     "hoehe": 900,
-    "quelle": "werkzeuge/raeume/umbau.py: kontor-3 s8"
+    "quelle": "werkzeuge/raeume/umbau.py: kontor-kalender-3 s4"
   },
   "kontor/nadel-neu": {
     "datei": "kontor/nadel-neu.webp",
@@ -2255,21 +2135,21 @@
   "kontor/tuer-trophaeenzimmer": {
     "datei": "kontor/tuer-trophaeenzimmer.webp",
     "art": "sprite",
-    "breite": 204,
-    "hoehe": 795,
+    "breite": 217,
+    "hoehe": 844,
     "fuss": [
-      0.9387,
-      0.9987
+      0.9585,
+      1.0
     ],
     "stand": [
-      0.1667,
-      0.9902
+      0.0829,
+      0.9954
     ],
     "schwerpunkt": [
-      0.5215,
-      0.4889
+      0.5185,
+      0.5016
     ],
-    "quelle": "werkzeuge/raeume/insitu.py: kontor-tuer-trophaeenzimmer s4"
+    "quelle": "werkzeuge/raeume/insitu.py: kontor-tuer-trophaeenzimmer s5"
   },
   "kontor/zettel-ausschnitt": {
     "datei": "kontor/zettel-ausschnitt.webp",
@@ -3124,32 +3004,32 @@
   "requisiten/bilderrahmen": {
     "datei": "requisiten/bilderrahmen.webp",
     "art": "sprite",
-    "breite": 189,
-    "hoehe": 232,
+    "breite": 465,
+    "hoehe": 600,
     "fuss": [
-      0.5,
+      0.4978,
       1.0
     ],
     "stand": [
-      0.0053,
-      1.0
+      0.0,
+      0.9978
     ],
     "schwerpunkt": [
       0.4984,
-      0.4999
+      0.4997
     ],
-    "quelle": "werkzeuge/raeume/insitu.py: box-bilderrahmen s3",
+    "quelle": "werkzeuge/raeume/schaustuecke.py: bilderrahmen s6",
+    "schatten": "requisiten/bilderrahmen-schatten",
     "schattenVersatz": [
-      -7,
-      -5
-    ],
-    "schatten": "requisiten/bilderrahmen-schatten"
+      -15,
+      -11
+    ]
   },
   "requisiten/bilderrahmen-schatten": {
     "datei": "requisiten/bilderrahmen-schatten.webp",
     "art": "schatten",
-    "breite": 210,
-    "hoehe": 253
+    "breite": 507,
+    "hoehe": 642
   },
   "requisiten/buerste": {
     "datei": "requisiten/buerste.webp",
@@ -4332,7 +4212,7 @@
     "art": "hintergrund",
     "breite": 2800,
     "hoehe": 900,
-    "quelle": "werkzeuge/raeume: papier/trainingsplatz-v2-s7"
+    "quelle": "werkzeuge/raeume/umbau.py: trainingsplatz-schuppen s7"
   },
   "trophaeenzimmer/ehrenhalle-1": {
     "datei": "trophaeenzimmer/ehrenhalle-1.webp",
@@ -4409,7 +4289,7 @@
     "art": "hintergrund",
     "breite": 1000,
     "hoehe": 900,
-    "quelle": "werkzeuge/raeume/abschnitte.py: trophaeenzimmer-1 erinnerungen s6"
+    "quelle": "werkzeuge/raeume/abschnitte.py: trophaeenzimmer-1 erinnerungen s5"
   },
   "trophaeenzimmer/erinnerungen-2": {
     "datei": "trophaeenzimmer/erinnerungen-2.webp",
@@ -4423,7 +4303,7 @@
     "art": "hintergrund",
     "breite": 1000,
     "hoehe": 900,
-    "quelle": "werkzeuge/raeume/abschnitte.py: trophaeenzimmer-3 erinnerungen s10"
+    "quelle": "werkzeuge/raeume/abschnitte.py: trophaeenzimmer-3 erinnerungen s5"
   },
   "trophaeenzimmer/fundstueck-gletscherkristall": {
     "datei": "trophaeenzimmer/fundstueck-gletscherkristall.webp",
@@ -5289,21 +5169,21 @@
     "art": "hintergrund",
     "breite": 800,
     "hoehe": 900,
-    "quelle": "werkzeuge/raeume/abschnitte.py: trophaeenzimmer-1 vitrine s3"
+    "quelle": "werkzeuge/raeume/abschnitte.py: trophaeenzimmer-1 vitrine s10"
   },
   "trophaeenzimmer/vitrine-2": {
     "datei": "trophaeenzimmer/vitrine-2.webp",
     "art": "hintergrund",
     "breite": 800,
     "hoehe": 900,
-    "quelle": "werkzeuge/raeume/abschnitte.py: trophaeenzimmer-2 vitrine s7"
+    "quelle": "werkzeuge/raeume/abschnitte.py: trophaeenzimmer-2 vitrine s10"
   },
   "trophaeenzimmer/vitrine-3": {
     "datei": "trophaeenzimmer/vitrine-3.webp",
     "art": "hintergrund",
     "breite": 800,
     "hoehe": 900,
-    "quelle": "werkzeuge/raeume/abschnitte.py: trophaeenzimmer-3 vitrine s5"
+    "quelle": "werkzeuge/raeume/abschnitte.py: trophaeenzimmer-3 vitrine s9"
   },
   "trophaeenzimmer/wandstueck-meisterurkunde": {
     "datei": "trophaeenzimmer/wandstueck-meisterurkunde.webp",

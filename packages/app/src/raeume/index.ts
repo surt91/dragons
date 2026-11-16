@@ -1,7 +1,7 @@
 /**
  * Alle Räume des Slice und die Szene zu einem Spielstand. Format der Raumbeschreibung: README.md.
  */
-import { type Spielstand, trainingsplatz } from '@drachen/kern';
+import { type Spielstand, gebaeudeStufe, trainingsplatz } from '@drachen/kern';
 import type { RaumId } from '../lib/fenster.ts';
 import { BOX_RAUM } from './box.ts';
 import { BRUTHAUS_RAUM } from './bruthaus.ts';
@@ -32,7 +32,8 @@ export const RAEUME: Readonly<Record<RaumId, RaumDef>> = {
 
 /**
  * Schnellnavigation (Leiste, Tasten 1–7): Reihenfolge, Piktogramm und Taste; der Name kommt aus der Raumdefinition.
- * `sichtbar`: Der Eintrag erscheint erst, wenn es den Raum im Spiel gibt (der Trainingsplatz mit der ersten Anlage).
+ * `sichtbar`: Der Eintrag erscheint erst, wenn es den Raum im Spiel gibt (das Labor, sobald es gebaut ist, der
+ * Trainingsplatz mit der ersten Anlage).
  */
 export interface NavigationsEintrag {
   readonly raum: RaumId;
@@ -45,11 +46,16 @@ export const NAVIGATION: readonly NavigationsEintrag[] = [
   { raum: 'hof', symbol: 'gestuet', taste: '1' },
   { raum: 'stall', symbol: 'stall', taste: '2' },
   { raum: 'bruthaus', symbol: 'ei', taste: '3' },
-  { raum: 'labor', symbol: 'kolben', taste: '4' },
+  { raum: 'labor', symbol: 'kolben', taste: '4', sichtbar: (s) => gebaeudeStufe(s, 'labor') > 0 },
   { raum: 'kontor', symbol: 'buch', taste: '5' },
   { raum: 'stadt', symbol: 'waage', taste: '6' },
   { raum: 'trainingsplatz', symbol: 'zielscheibe', taste: '7', sichtbar: (s) => trainingsplatz(s).sichtbar },
 ];
+
+/** Ob es den Raum in diesem Spielstand gibt (Räume ohne Eintrag in der Schnellnavigation gibt es immer). */
+export function raumSichtbar(stand: Spielstand, raum: RaumId): boolean {
+  return NAVIGATION.find((n) => n.raum === raum)?.sichtbar?.(stand) ?? true;
+}
 
 /** Die Einträge der Schnellnavigation, die es in diesem Spielstand gibt. */
 export function sichtbareNavigation(stand: Spielstand): NavigationsEintrag[] {

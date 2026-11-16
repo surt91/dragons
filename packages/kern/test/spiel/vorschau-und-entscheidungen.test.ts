@@ -3,10 +3,10 @@ import {
   type Spielstand, Spielfehler, kaufeGeraet, nachwuchsVorschau, neuesSpiel, offeneEntscheidungen, setzeGenotyp,
   stallDrachen, verpaareDrachen,
 } from '../../src/index.ts';
-import { aendereDrache, fuegeTierHinzu, leeresGestuet, reich, wochen } from './hilfen.ts';
+import { aendereDrache, fuegeTierHinzu, leeresGestuet, reich, wochen, mitLabor } from './hilfen.ts';
 
 function paar(seed = 1): { s: Spielstand; w: string; m: string } {
-  let s = reich(leeresGestuet(seed));
+  let s = mitLabor(reich(leeresGestuet(seed)));
   const w = fuegeTierHinzu(s, { art: 'funkendrache', geschlecht: 'weiblich', genotypen: { HUE: ['bernstein', 'zitrin'], ALB: ['A', 'a'] } });
   const m = fuegeTierHinzu(w.stand, { art: 'funkendrache', geschlecht: 'maennlich', genotypen: { HUE: ['bernstein', 'zitrin'], ALB: ['A', 'a'] } });
   s = m.stand;

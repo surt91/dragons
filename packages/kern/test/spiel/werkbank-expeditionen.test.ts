@@ -16,11 +16,11 @@ import {
 import type { AusflugErgebnisDef, AusflugSzeneDef } from '../../src/spiel/daten/ausfluege.ts';
 import { vermerkeSzene } from '../../src/spiel/ausflug.ts';
 import { aussichtsPunkte } from '../../src/spiel/expedition.ts';
-import { aendereDrache, fuegeTierHinzu, leeresGestuet, reich } from './hilfen.ts';
+import { aendereDrache, fuegeTierHinzu, leeresGestuet, reich, mitLabor } from './hilfen.ts';
 
 /** Gestüt mit Labor in der Werkstatt-Stufe und gebauter Werkbank, dazu ein erwachsener Drache mit kräftigem Odem. */
 function werkstatt(seed = 1, entwicklung = 1): { s: Spielstand; a: string; b: string } {
-  let s = reich(leeresGestuet(seed));
+  let s = mitLabor(reich(leeresGestuet(seed)));
   s = baueAus(baueAus(s, 'labor'), 'werkbank');
   const a = fuegeTierHinzu(s, { art: 'glutdrache', geschlecht: 'weiblich', entwicklung, aenderung: { bindung: 60, rufname: 'Glut' } });
   const b = fuegeTierHinzu(a.stand, { art: 'funkendrache', geschlecht: 'maennlich', entwicklung, aenderung: { bindung: 60, rufname: 'Funke' } });
@@ -47,7 +47,7 @@ function bis(s: Spielstand, ziel: number): Spielstand {
 
 describe('Werkbank', () => {
   it('steht erst ab der Werkstatt im Labor; ohne Werkbank geht nichts', () => {
-    const s = reich(leeresGestuet(1));
+    const s = mitLabor(reich(leeresGestuet(1)));
     expect(pruefeAusbau(s, 'werkbank')).toMatch(/Werkstatt/);
     expect(pruefeAusbau(baueAus(s, 'labor'), 'werkbank')).toBeNull();
     expect(werkbank(s).gebaut).toBe(false);
@@ -116,7 +116,7 @@ describe('Werkbank', () => {
     expect(ring.drachen[m.id]!.lebensbuch.some((e) => e.text.includes('Granatring'))).toBe(true);
     // Mit den Gründern jedes Seeds lässt sich jedes Rezept mit Esse fertigen (höchstens langsam).
     for (let seed = 1; seed <= 12; seed++) {
-      let g = baueAus(baueAus(reich(neuesSpiel(seed)), 'labor'), 'werkbank');
+      let g = baueAus(baueAus(mitLabor(reich(neuesSpiel(seed))), 'labor'), 'werkbank');
       g = mitGegenstaenden(g, 'rohgranat', 'bruchschluessel');
       for (const id of ['ring', 'schluessel'] as const) {
         expect(werkbank(g).rezepte.find((r) => r.id === id)!.esseDrachen.some((d) => d.grund === null), `Seed ${seed} ${id}`).toBe(true);

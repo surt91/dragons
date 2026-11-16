@@ -5,7 +5,7 @@ import {
   sichtbareInfo, trageAusZuchtbuch, trageInZuchtbuchEin, verkaufeDrache, verkaufspreis, vermittleDrache, verpaareDrachen,
   zuchtbuch,
 } from '../../src/index.ts';
-import { aendereDrache, fuegeTierHinzu, leeresGestuet, reich, wochen } from './hilfen.ts';
+import { aendereDrache, fuegeTierHinzu, leeresGestuet, reich, wochen, mitLabor } from './hilfen.ts';
 
 /** Verpaart so lange (Legepause zurückgesetzt), bis ein Gelege entsteht. */
 function gelege(stand: Spielstand, mutter: string, vater: string): Spielstand {
@@ -20,7 +20,7 @@ function gelege(stand: Spielstand, mutter: string, vater: string): Spielstand {
 }
 
 function paar(seed = 1) {
-  let s = reich(leeresGestuet(seed));
+  let s = mitLabor(reich(leeresGestuet(seed)));
   const w = fuegeTierHinzu(s, { art: 'funkendrache', geschlecht: 'weiblich', aenderung: { herkunft: 'start' } });
   const m = fuegeTierHinzu(w.stand, { art: 'funkendrache', geschlecht: 'maennlich', aenderung: { herkunft: 'start' } });
   s = m.stand;

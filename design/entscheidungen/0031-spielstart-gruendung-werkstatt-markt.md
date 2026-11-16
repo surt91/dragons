@@ -109,3 +109,21 @@ Wunsch des Auftraggebers (2026-11-17): „Können wir den Colorpicker so bauen, 
    - **Laden:** je Figur etwa 45 KB, die Bänder einmal etwa 21 KB. Die Dateien liegen nicht bei den Papiertexturen; das Vorladen holt in Stufe 2 nur das Siegel der gewählten Figur.
 5. **Spielstand:** neue Aufzählungswerte, kein Versionssprung. Ältere Stände (sieben Tinkturen, sechs Figuren, ohne Wappen) laden unverändert; ein unbekanntes Wappen lädt weiterhin nicht (Test mit den eingefrorenen Ständen).
 6. **Für später, nicht gebaut:** ein Dienst der Malerin, das Symbol zu ändern ([Künstler](../systeme/kuenstler.md)). Das Wappen wird überall aus dem Stand gelesen (`urkundeVon`): Urkunde in Menü und Trophäenzimmer, Kopf amtlicher Briefe und Siegel zeigen immer das aktuelle Wappen, auch in alten Briefen. Eine Kern-Aktion „Wappen ändern“ braucht dann die Aktion, die aus `pruefeUrkunde` herausgezogene Prüfung des Wappens (Feld und Figur verschieden) und einen Preis über die Stellwerte; die Wahl (`WappenWahlTeil`) lässt sich wiederverwenden. Ob die Urkunde das alte Wappen behalten soll (dann ein eigenes Feld im Stand), wäre dabei zu entscheiden.
+
+## Nachtrag 2026-11-17: Startgebäude (Spieltest 2, Nr. 9)
+
+Entscheidung des Auftraggebers (Spieltest 2): Zu Spielbeginn stehen nur **Kontor, Stall, Bruthaus und Sonnenwiese**; alles andere wird erst gebaut. Das gilt für alle Startwege (klassisch, Markt, Werkstatt), weil alle über `GEBAEUDE[g].start` gehen.
+
+1. **Was sich ändert:** Nur das Labor stand bisher zusätzlich (Trainingsanlagen und Werkbank standen nie). Es hat jetzt `start: 0`; die Laborkammer kostet **400 Gold** (vorläufig, abzunehmen; so viel wie die Werkbank, weniger als eine Trainingsanlage). Das Trophäenzimmer hängt am Kontor und bleibt.
+2. **Ohne Labor** sperrt `pruefeGeraetekauf` Laborgeräte mit „Für … brauchst du erst ein Labor.“ (Code `keinLabor`, vorher wurde der Code aus dem Text abgeleitet); die Schierlampe steht im Bruthaus und geht weiter. Übersicht, Leiste (Taste 4) und Menü zeigen das Labor erst nach dem Bau; der Feinmechaniker sagt „Noch kein Labor gebaut“.
+3. **Übersicht:** Der Briefkasten entfällt samt Bildern – Briefe liegen im Kontor auf dem Schreibtisch (Poststapel, schon so). Die Sonnenwiese hat kein Schild mehr; ihr Hotspot bleibt.
+
+**Wirkung** (Langzeit-Probe, 12 Seeds, 6 Jahre, p ≈ 0,55; vorher → nachher):
+
+| Profil | Dorf-Siegquote J. 1–2 | Preisgeld + Ehrung je Jahr (J. 3–6) | niedrigster Kontostand J. 1 (Median, Min) | erster Regional-Start |
+|---|---|---|---|---|
+| klassisch, bindungsorientiert | 44 % → 40 % | 4133 → 3684 | 366 (250) → 338 (125) | Jahr 3 → Jahr 3 |
+| klassisch, zuchtorientiert | 41 % → 41 % | 4617 → 4374 | 332 (59) → 308 (141) | Jahr 3 → Jahr 3 |
+| Gründungsmarkt Normal | 58 % → 56 % | 5332 → 5216 | 376 (270) → 299 (257) | Jahr 2 → Jahr 2 |
+
+Den Rückgang beim klassischen Start macht nicht der Preis: Mit einer Laborkammer für 0 bzw. 200 Gold lag das Preisgeld bei 3806 bzw. 3851. Er kommt vom anderen Ablauf (der simulierte Spieler baut erst das Labor, die Geräte kommen später, die Läufe laufen auseinander) und liegt im Rahmen dessen, was zwölf Seeds streuen. Ein Lauf brauchte im fünften Jahr eine Woche den Gönner, keiner im ersten Jahr. Der Durchspieltest nutzt das Labor nur über Vorführstände, die es bauen.

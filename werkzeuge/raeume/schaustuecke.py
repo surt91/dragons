@@ -216,6 +216,14 @@ STUECKE["nadel-neu"] = Stueck("kontor/nadel-neu", "wandstueck", "drawing pin", (
     "watercolour wash, a small highlight at the upper left left as bare paper and a thin darker red rim; nothing else."),
     loecher="alle", schatten_ebene=False, ausgabe=(20, 20))
 
+# Rahmen der Erinnerungswand im Trophäenzimmer und des Bildes in der Box (`requisiten/bilderrahmen`, Kasten wie
+# `RAHMEN` der App, 120 × 148). Bis 2026-11-17 in situ aus der Box (insitu.py `box-bilderrahmen`): oben blieb ein Rest
+# der Wand, unten war der Rahmen abgeschnitten (Spieltest 2, Nr. 10). Die lichte Weite (`RAHMEN.innen`) am Bild messen.
+STUECKE["bilderrahmen"] = Stueck("requisiten/bilderrahmen", "wandstueck", "picture frame", (120, 148), (
+    "A carved dark walnut picture frame, taller than wide, with all four sides complete and equally wide and a small "
+    "carved leaf ornament in each of the four corners; inside it the canvas is plain, pale cream and completely empty. "
+    "The whole frame is visible with free paper around it on all sides." + KEIN_TEXT), licht="papier",
+    loecher="leinwand")   # die Leinwand bleibt: Bildnisse sind freigestellt und brauchen sie als Grund
 # Labor (Teil 3 der Abenteuer): Werkbank mit Esse als Sprite (560 × 420, im Raum 440 bzw. 360 px breit); der Rauchabzug
 # hängt in der gemalten Werkecke über der Esse, deshalb hier ohne Kamin
 STUECKE["werkbank"] = Stueck("labor/werkbank", "objekt", "workbench and forge", (560, 420), (
@@ -554,6 +562,8 @@ def liefern(ids: list[str]) -> None:
         ziel = APP_BILDER / f"{st.schluessel}.webp"
         ziel.parent.mkdir(parents=True, exist_ok=True)
         bild.save(ziel, quality=LIEFER_GUETE, alpha_quality=LIEFER_ALPHA, method=6)
+        if st.loecher == "leinwand":
+            lieferung["innen"] = lichte_weite(bild)
         meta = json.loads((ORDNER / sid / f"{stem}.json").read_text())
         herkunft_schreiben(ziel, {**meta, "geliefert": time.strftime("%Y-%m-%d %H:%M"), "lieferung": lieferung})
         # Schatten-Ebene für die Anzeigegröße (Bildpixel je Bühnenpixel)
@@ -567,6 +577,16 @@ def liefern(ids: list[str]) -> None:
         quellen[st.schluessel] = f"{WERKZEUG}: {sid} {stem}"
         print(f"{st.schluessel}: {bild.size}, {ziel.stat().st_size // 1024} KB", flush=True)
     insitu._manifest_eintraege([STUECKE[s].schluessel for s in ids], versaetze, quellen)
+
+
+def lichte_weite(bild: Image.Image) -> list[float]:
+    """Leinwand eines Rahmens als Anteile (u0, v0, u1, v1): Zeilen und Spalten, die zu mehr als der Hälfte hell und
+    deckend sind. Die App gleicht `RAHMEN.innen` damit ab (test/trophaeenzimmer.test.ts)."""
+    a = np.asarray(bild.convert("RGBA"), np.float32)
+    hell = (a[..., :3].mean(axis=2) > 200) & (a[..., 3] > 200)
+    xs, ys = np.where(hell.mean(axis=0) > 0.5)[0], np.where(hell.mean(axis=1) > 0.5)[0]
+    h, w = hell.shape
+    return [round(xs.min() / w, 3), round(ys.min() / h, 3), round((xs.max() + 1) / w, 3), round((ys.max() + 1) / h, 3)]
 
 
 def _auswaehlen(muster: list[str]) -> list[str]:

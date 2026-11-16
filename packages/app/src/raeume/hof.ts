@@ -1,16 +1,18 @@
 /**
- * Gestütsübersicht (Hub): Gebäude in ihrer Ausbaustufe (gebaut wird am Bautisch im Kontor), Trainingsplatz ab der ersten
- * Anlage, Sonnenwiese mit Ruheständlern, Drache mit Seelenband, Briefkasten vor dem Kontor, Tor zur Stadt.
+ * Gestütsübersicht (Hub): Gebäude in ihrer Ausbaustufe (gebaut wird am Bautisch im Kontor; ein ungebautes Gebäude wie
+ * das Labor zu Spielbeginn fehlt), Trainingsplatz ab der ersten Anlage, Sonnenwiese mit Ruheständlern (ohne Schild),
+ * Drache mit Seelenband, Tor zur Stadt. Briefe liegen im Kontor auf dem Tisch; einen Briefkasten gibt es nicht mehr
+ * (Spieltest 2, Nr. 9).
  */
 import {
-  type AnlageId, type GebaeudeId, bindungsstufe, istUnterwegs, gebaeudeInfo, lebensphase, ruhestaendler, stallDrachen, trainingsplatz, ungelesenePost,
+  type AnlageId, type GebaeudeId, bindungsstufe, istUnterwegs, gebaeudeInfo, lebensphase, ruhestaendler, stallDrachen, trainingsplatz,
 } from '@drachen/kern';
 import { fenster, zumRaum, type RaumId } from '../lib/fenster.ts';
 import { erstesBild, gibtBild } from './bilder.ts';
 import { HOF } from './daten/hof.ts';
 import { anker, anzahl, drachenAussehen, flaeche, grundSzene, jahreszeitVon, kurzname } from './hilfen.ts';
 import { waehlePose } from './posen.ts';
-import type { Flaeche, Objekt, RaumDef, RaumKontext, Schild, Szene, Variante } from './typen.ts';
+import type { Flaeche, Objekt, RaumDef, RaumKontext, Szene, Variante } from './typen.ts';
 
 /** Gebäude auf der Übersicht und der Raum dahinter. */
 /**
@@ -33,11 +35,12 @@ export function aufbauenHof(k: RaumKontext, v: Variante): Szene {
   const winter = jahreszeit === 'winter';
   const objekte: Objekt[] = [];
   const flaechen: Flaeche[] = [];
-  const schilder: Schild[] = [];
 
   for (const g of HOF_GEBAEUDE) {
     const info = gebaeudeInfo(s, g.id);
     const stufe = info.stufe;
+    // noch nicht gebaut: freie Wiese
+    if (stufe === 0) continue;
     // höchste vorhandene Stufe als Ersatz, bis das Bild gemalt ist
     const kandidaten = Array.from({ length: stufe }, (_, i) => `hof/${g.id}-${stufe - i}`);
     const { bild, ersatz } = erstesBild(...kandidaten);
@@ -91,8 +94,6 @@ export function aufbauenHof(k: RaumKontext, v: Variante): Szene {
       aktion: fenster({ art: 'sonnenwiese' }), zeiger: 'ansehen',
     },
   });
-  const sw = anker(v, 'sonnenwiese');
-  schilder.push({ id: 'schild-sonnenwiese', x: sw.x, y: sw.y, text: wiese.stufenName, art: 'holz' });
 
   // Drache mit Seelenband streift über das Gelände
   const liebling = stallDrachen(s)
@@ -107,33 +108,11 @@ export function aufbauenHof(k: RaumKontext, v: Variante): Szene {
     });
   }
 
-  // Post: Briefkasten am Weg vor dem Kontor, immer da; die Fahne ist oben, wenn ungelesene Briefe warten. Die Zahl
-  // steht in Leiste und Statuszeile, nicht im Bild (Spieltest 2026-11-13, Befund 16).
-  const post = ungelesenePost(s);
-  const bk = anker(v, 'briefkasten');
-  const postHotspot = {
-    text: post > 0 ? `Briefkasten: ${anzahl(post, 'ungelesener Brief', 'ungelesene Briefe')} – lesen` : 'Briefkasten: keine neue Post – Briefe ansehen',
-    aktion: fenster({ art: 'post' }), zeiger: 'benutzen' as const,
-  };
-  const bkBild = post > 0 ? 'hof/briefkasten-fahne' : 'hof/briefkasten';
-  if (gibtBild(bkBild)) {
-    objekte.push({
-      art: 'bild', id: 'briefkasten', anker: 'briefkasten', bild: bkBild, x: bk.x, y: bk.y, ...(bk.h !== undefined ? { h: bk.h } : {}),
-      ...(winter && gibtBild(`${bkBild}-winter`) ? { bild: `${bkBild}-winter` } : {}), hotspot: postHotspot,
-    });
-  } else if (post > 0) {
-    // ohne Bild: gezeichneter Brief am Platz des Briefkastens
-    objekte.push({
-      art: 'requisit', id: 'briefkasten', anker: 'briefkasten', x: bk.x, y: bk.y, b: 54, h: 46, requisit: { typ: 'brief', anzahl: post },
-      schatten: false, platzhalter: true, hotspot: postHotspot,
-    });
-  }
-
   flaechen.push({ id: 'tor', punkte: flaeche(v, 'tor'), hotspot: { text: 'Zur Stadt', aktion: zumRaum('stadt'), zeiger: 'gehen' } });
 
   return {
     ...grundSzene('hof', v, s, `Gestüt ${s.gestuet.name}`, 'Klicke auf ein Gebäude, um hineinzugehen.'),
-    objekte, flaechen, schilder,
+    objekte, flaechen, schilder: [],
   };
 }
 

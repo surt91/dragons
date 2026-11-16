@@ -718,8 +718,12 @@ def _trophaeenzimmer(abschnitt: str, stufe: int, breite: int = 0, nur_moebel: bo
             f.append((NUSS_DUNKEL, _rechteck(fx, y1 - 14, fx + 24, y1)))
     if "truhe" in moebel:                                                      # an der Wand: Rückseite an der Fußleiste
         x0, y0, x1, y1 = moebel["truhe"]
+        # Tonnendeckel über die ganze Breite: senkrechte Enden (22 px), darüber ein flacher Bogen. Der frühere reine
+        # Sinusbogen (an den Enden Höhe 0) malte das Modell als Beule auf flachem Deckel (Spieltest 2, Nr. 10).
         f += [(MOEBEL, _rechteck(x0, y0 + 50, x1, y1)),
-              (MOEBEL, [(x0 - 4, y0 + 50), *[(x0 - 4 + (x1 - x0 + 8) * a / 16, y0 + 50 - 48 * math.sin(a / 16 * math.pi)) for a in range(17)]]),
+              (MOEBEL, [(x0 - 4, y0 + 50), *[(x0 - 4 + (x1 - x0 + 8) * a / 16, y0 + 28 - 26 * math.sin(a / 16 * math.pi)) for a in range(17)],
+                        (x1 + 4, y0 + 50)]),
+              (NUSS_DUNKEL, _rechteck(x0 - 4, y0 + 48, x1 + 4, y0 + 53)),
               (GOLD, _rechteck(x0 + 20, y0 + 10, x0 + 34, y1)), (GOLD, _rechteck(x1 - 34, y0 + 10, x1 - 20, y1)),
               (GOLD, _rechteck((x0 + x1) / 2 - 14, y0 + 60, (x0 + x1) / 2 + 14, y0 + 92))]
     # Licht: Kronleuchter innerhalb der Ränder, nie an der Grenze und nie dort, wo die App etwas an die Wand hängt

@@ -19,22 +19,22 @@
  */
 import type { Aussehen, Pose } from '@drachen/kern';
 import {
-  band, ellipse, glaetten, ik, type Kontrollpunkt, quadratisch, roehre, turtle, umriss, type Segment,
+  band, ellipse, glaetten, ik, type Kontrollpunkt, roehre, turtle, umriss, type Segment,
 } from './kurven.ts';
 import {
   type BauOptionen, type BeinArt, type BoxtuerVariante, type FluegelArt, beinVersatz, fluegelSchlag, fussBahn, glatt, phaseVon,
 } from './haltung.ts';
+import { type FluegelKontext, fluegelBauen } from './fluegel.ts';
 import { type Haltungsprofil, type Posenprofil, bogen, haltungsprofil, nackenForm, rollWinkel } from './profil.ts';
 import type {
-  Bein, Fluegel, FluegelFeld, Geometrie, Horn, Knochen, Kopf, KopfStachel, Rechteck, RueckenElement, Schwanzspitze,
+  Bein, Fluegel, FluegelPaar, FluegelSeiten, Geometrie, Horn, Kopf, KopfStachel, Rechteck, RueckenElement, Schwanzspitze,
 } from './typen.ts';
 import { type Punkt, plus, minus, mal, laenge, normiert, richtung, drehe, lerp, senkrecht, winkelVon } from './vektor.ts';
 
 /** Bezugsmaß des Glutdrachen: (Rumpf + Hals + Schwanz) · Rumpfdicke. */
 const STATUR_BEZUG = (150 + 122 + 235) * 40;
 
-/** Kamera leicht von oben: Anteil, mit dem die waagrechte Flügelspannweite im Bild sichtbar wird. */
-export const AUFSICHT = 0.3;
+export { AUFSICHT } from './fluegel.ts';
 
 /** Segmente der Wirbelsäule (Rumpf, Schwanz, Hals, Stummel unter der Boxtür) und Stützstellen je Segment. */
 const N_RUMPF = 8, N_SCHWANZ = 16, N_HALS = 6, N_STUMMEL = 3, PRO_SEG = 8;
@@ -745,105 +745,17 @@ export function bauen(a: Aussehen, optionen: BauOptionen = {}): Geometrie {
     beinBauen(vorderAnker, true, false, 4);
   }
 
-  // ------------------------------------------------------------ Flügel
-  let fluegel: Geometrie['fluegel'] = null;
-  if (hatFluegel) {
-    const flug = (fern: boolean): Fluegel => {
-      const iW = plan === 'wyvern' ? iSchulter + Math.round(proSeg * 0.2) : iSchulter - Math.round(proSeg * 0.75);
-      let R = plus(km(iW), mal(kn(iW), ks(iW)[2] * ks(iW)[3] * 0.55));
-      const iB = iSchulter - Math.round(proSeg * nR * 0.62);
-      let B = plus(km(iB), mal(kn(iB), ks(iB)[2] * ks(iB)[3] * 0.6));
-      const S = spannweite * (fern ? 0.93 : 1);
-      if (fern) {
-        R = plus(R, [7 * st, 6 * st]);
-        B = plus(B, [7 * st, 6 * st]);
-      }
-      const vier = a.fluegelFinger === 4;
-      const laengen = vier ? [1.0, 0.88, 0.74, 0.58] : [1.0, 0.84, 0.64];
-      let E: Punkt, W: Punkt, F: Punkt[], dz: Punkt, heb: number;
-      if (fluegelArt === 'angelegt') {
-        // an den Rumpf gelegt: Oberarm nach hinten, Unterarm nach vorn oben (Handgelenk über der Schulter),
-        // Finger gefaltet entlang der Flanke nach hinten
-        heb = 0;
-        const hb = winkelVon(minus(B, R));
-        E = plus(R, mal(richtung(hb + 30), S * 0.24));
-        W = plus(E, mal(richtung(hb - 140 + (fern ? 6 : 0)), S * 0.34));
-        const facher = vier ? 10 : 13;
-        F = laengen.map((l, k) => plus(W, mal(richtung(hb + 8 + k * facher + (fern ? -4 : 0)), S * 0.86 * l * 0.62)));
-        dz = plus(W, mal(richtung(hb - 120), S * 0.06));
-      } else if (fluegelArt === 'stuetzen') {
-        // wie ein Arm aufgestützt: Ellbogen hinten über dem Rücken, Unterarm steil hinab, der Flügelbug (Handgelenk)
-        // ruht vor der Brust auf dem Boden; die gefalteten Finger laufen am Unterarm entlang nach oben
-        heb = 0;
-        const lo = S * 0.27, lu = S * 0.42;
-        const wy = Math.max(3 * st, S * 0.035);
-        const reicht = (lu * 0.94 - (R[1] - wy)) / Math.max(1e-6, lo);
-        const ellbogen = 180 - (Math.asin(klemme(reicht, -0.9, 0.9)) * 180) / Math.PI - (fern ? 6 : 0);
-        E = plus(R, mal(richtung(ellbogen), lo));
-        const dy = E[1] - wy;
-        W = dy < lu ? [E[0] + Math.sqrt(lu * lu - dy * dy), wy] : plus(E, mal(richtung(-80), lu));
-        const auf = winkelVon(minus(E, W));
-        const facher = vier ? 6 : 8;
-        F = laengen.map((l, k) => plus(W, mal(richtung(auf + 4 + k * facher + (fern ? 3 : 0)), S * 0.86 * l * 0.62)));
-        dz = plus(W, mal(richtung(12), S * 0.06));
-      } else {
-        // Flügelebene: x nach vorn, y = Spannweite. 'zeigen' legt sie in die Bildebene (Seitenansicht wie bisher),
-        // 'schlag' kippt sie um die Längsachse (Hebung) und zeigt sie von leicht oben (AUFSICHT).
-        const schlagbar = fluegelArt === 'schlag' && schlag !== null;
-        heb = schlagbar ? (fern ? 9 : 0) : a.fluegelHebung + (fern ? 9 : 0);
-        const beug = schlagbar ? 1 - schlag.streckung : 0;
-        const proj = schlagbar
-          ? Math.sin((schlag.hebung * Math.PI) / 180) + (fern ? 1 : -1) * AUFSICHT * Math.cos((schlag.hebung * Math.PI) / 180)
-          : 1;
-        const welt = (p: Punkt): Punkt => [R[0] + p[0], R[1] + p[1] * proj];
-        // Ellbogen leicht nach vorn, Unterarm zurück nach oben (Prototyp: 84°/128° – wirkte wie eine Säule)
-        const Ep = mal(richtung(72 + heb + beug * 14), S * 0.27);
-        const Wp = plus(Ep, mal(richtung(132 + heb + beug * 40), S * 0.42 * (1 - beug * 0.12)));
-        const winkel = vier ? [150, 178, 205, 232] : [150, 178, 205];
-        const Fp = winkel.map((w, k) => plus(Wp, mal(richtung(w + heb * 0.6 + (vier ? 0 : k * 8) + beug * (34 + k * 9)), S * 0.86 * laengen[k]! * (1 - beug * 0.32))));
-        E = welt(Ep);
-        W = welt(Wp);
-        F = Fp.map(welt);
-        dz = welt(plus(Wp, mal(richtung(55 + heb), S * 0.08)));
-      }
-      const kerbe = (p: Punkt, q: Punkt, tiefe = 0.27): Punkt => lerp(lerp(p, q, 0.5), W, tiefe);
-      const letzter = F[F.length - 1]!;
-      const hinterKontrolle = lerp(lerp(letzter, B, 0.5), W, 0.16);
-      let hautUmriss: Punkt[] = [R, E, W, F[0]!];
-      const felder: FluegelFeld[] = [];
-      for (let j = 1; j < F.length; j++) {
-        const bogen = quadratisch(F[j - 1]!, kerbe(F[j - 1]!, F[j]!), F[j]!);
-        hautUmriss = hautUmriss.concat(bogen);
-        felder.push({ rand: [F[j - 1]!, ...bogen], finger: j - 1, innen: false });
-      }
-      const hinterBogen = quadratisch(letzter, hinterKontrolle, B);
-      hautUmriss = hautUmriss.concat(hinterBogen);
-      // Innenfeld: letzter Finger → Rücken (B) → Schulter (R) → Ellbogen (E)
-      // Die Kante am Rücken wölbt sich leicht in den Rumpf hinein. Gemalt blendet die Haut dort ohnehin aus; als
-      // Papierteil (deckend, harte Kante) endet der Flügel so in einem Bogen statt in einer geraden Linie.
-      const amRuecken: Punkt[] = [];
-      const rb = minus(R, B), rbLaenge = Math.hypot(rb[0], rb[1]);
-      const quer: Punkt = rbLaenge > 1e-6 ? [-rb[1] / rbLaenge, rb[0] / rbLaenge] : [0, -1];
-      const zumRumpf = (W[0] - B[0]) * quer[0] + (W[1] - B[1]) * quer[1] > 0 ? -1 : 1;
-      for (let j = 1; j <= 8; j++) {
-        const u = j / 8;
-        amRuecken.push(plus(lerp(B, R, u), mal(quer, zumRumpf * 0.13 * rbLaenge * Math.sin(Math.PI * u))));
-      }
-      const amArm: Punkt[] = [];
-      for (let j = 1; j <= 3; j++) amArm.push(lerp(R, E, j / 3));
-      felder.push({ rand: [letzter, ...hinterBogen, ...amRuecken, ...amArm], finger: F.length - 1, innen: true });
-      merke([R, E, W, B, ...F]);
-      const k = S / 200;
-      const knochen: Knochen[] = [
-        { von: R, bis: E, rVon: 6.5 * k, rBis: 5 * k },
-        { von: E, bis: W, rVon: 5 * k, rBis: 4 * k },
-        ...F.map((f) => ({ von: W, bis: f, rVon: 3 * k, rBis: 0.4 * st })),
-      ];
-      const daumen: [Punkt, Punkt, Punkt] = [plus(W, mal(richtung(145 + heb), 4 * k)), dz, plus(W, mal(richtung(-30 + heb), 4 * k))];
-      return { fern, art: fluegelArt, R, E, W, F, B, spannweite: S, hebung: heb, hautUmriss, felder, knochen, daumen };
-    };
-    fluegel = { fern: flug(true), nah: flug(false) };
-  }
+  // ------------------------------------------------------------ Flügel (Urschwinge: ein zweites Paar dahinter)
+  const fluegelKontext: FluegelKontext = {
+    a, plan, st, spannweite, art: fluegelArt, schlag, km, kn, ks, iSchulter, iHuefte, proSeg, nRumpf: nR,
+  };
+  const fluegelPaar = (paar: FluegelPaar): FluegelSeiten => {
+    const seiten = { fern: fluegelBauen(fluegelKontext, true, paar), nah: fluegelBauen(fluegelKontext, false, paar) };
+    for (const f of [seiten.fern, seiten.nah]) merke([f.R, f.E, f.W, f.B, ...f.F]);
+    return seiten;
+  };
+  const fluegel: Geometrie['fluegel'] = hatFluegel ? fluegelPaar('vorn') : null;
+  const hinterfluegel: Geometrie['hinterfluegel'] = hatFluegel && a.fluegelPaare === 2 ? fluegelPaar('hinten') : null;
 
   // ------------------------------------------------------------ Kopf
   const kw = kopfWinkelEff;
@@ -1013,10 +925,16 @@ export function bauen(a: Aussehen, optionen: BauOptionen = {}): Geometrie {
     spitze,
     beine,
     fluegel,
+    hinterfluegel,
     kopf,
     hoerner,
     bbox,
   };
+}
+
+/** Alle Flügel einer Geometrie: ferne vor nahen, je Seite das hintere Paar zuerst (Zeichenreihenfolge). */
+export function alleFluegel(g: Pick<Geometrie, 'fluegel' | 'hinterfluegel'>): Fluegel[] {
+  return (['fern', 'nah'] as const).flatMap((seite) => [g.hinterfluegel?.[seite], g.fluegel?.[seite]].filter((f): f is Fluegel => !!f));
 }
 
 /** Hilfsfunktion für Tests und flache Stile: alle Punkte einer Geometrie. */
@@ -1025,7 +943,7 @@ export function allePunkte(g: Geometrie): Punkt[] {
   for (const r of g.ruecken) pts.push(...r.umriss);
   if (g.spitze) pts.push(...g.spitze.umriss);
   for (const b of [...g.beine.nah, ...g.beine.fern]) pts.push(...b.umriss, ...b.krallen.flat());
-  if (g.fluegel) for (const f of [g.fluegel.nah, g.fluegel.fern]) pts.push(...f.hautUmriss, ...f.felder.flatMap((x) => x.rand), ...f.daumen);
+  for (const f of alleFluegel(g)) pts.push(...f.hautUmriss, ...f.felder.flatMap((x) => x.rand), ...f.daumen);
   pts.push(...g.kopf.umriss, ...g.kopf.wangen.flatMap((s) => s.umriss), ...g.kopf.kamm.flatMap((s) => s.umriss));
   for (const b of g.kopf.barthaare) pts.push(...b.map((c) => [c[0], c[1]] as const));
   for (const h of [g.hoerner.nah, g.hoerner.fern]) pts.push(...h.umrisse.flat());

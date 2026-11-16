@@ -13,7 +13,8 @@
  */
 import type { Aussehen, EiMuster, Hsl, KopfTyp, MusterTyp, Pose } from '@drachen/kern';
 import { flach, rampe, type Rampe } from '../farbe.ts';
-import { bauen, tuerSchnitt } from '../geometrie/bauen.ts';
+import { alleFluegel, bauen, tuerSchnitt } from '../geometrie/bauen.ts';
+import { fluegelName } from '../geometrie/fluegel.ts';
 import type { BauOptionen, BoxtuerVariante } from '../geometrie/haltung.ts';
 import { bogenlaengen, type Kontrollpunkt, punktBeiLaenge, roehre } from '../geometrie/kurven.ts';
 import type { Bein, Bodenkontakt, Fluegel, Geometrie, Horn, Rechteck } from '../geometrie/typen.ts';
@@ -535,7 +536,7 @@ function planAus(a: Aussehen, geo: Geometrie, kieferWinkel?: number): Zeichenpla
   const kopf = kopfAbbildung(a, geo, km, koerperRO, koerperRU, lamHinten);
 
   // --- 1. ferne Seite
-  if (geo.fluegel) fluegelZeichnen(geo.fluegel.fern, FERN, 'fluegel-fern');
+  for (const f of alleFluegel(geo).filter((x) => x.fern)) fluegelZeichnen(f, FERN, fluegelName(f));
   hornZeichnen(geo.hoerner.fern, kopf.welt(kopf.meta.hornBasis.fern), FERN, 'horn-fern');
   geo.beine.fern.forEach((b, i) => beinZeichnen(b, FERN, `bein-fern${i}`));
 
@@ -604,8 +605,8 @@ function planAus(a: Aussehen, geo: Geometrie, kieferWinkel?: number): Zeichenpla
   if (geo.kopf.barthaare.length > 0 && !kopf.meta.barthaareGemalt) barthaareZeichnen();
   hornZeichnen(geo.hoerner.nah, kopf.welt(kopf.meta.hornBasis.nah), 1, 'horn-nah');
 
-  // --- 6. naher Flügel
-  if (geo.fluegel) fluegelZeichnen(geo.fluegel.nah, 1, 'fluegel-nah');
+  // --- 6. nahe Flügel (das hintere Paar der Urschwinge unter dem vorderen)
+  for (const f of alleFluegel(geo).filter((x) => !x.fern)) fluegelZeichnen(f, 1, fluegelName(f));
 
   const bbox = planGrenzen(a, geo, befehle, kopf, kieferWinkel);
 

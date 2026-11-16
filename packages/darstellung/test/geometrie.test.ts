@@ -51,6 +51,15 @@ describe('bauen – Referenzarten', () => {
     expect(f?.nah.felder).toHaveLength(4);
     expect(f?.nah.felder.at(-1)?.innen).toBe(true);
   });
+
+  it('Urschwinge: ein zweites, kleineres Paar hinter dem ersten', () => {
+    expect(bauen(REFERENZ_AUSSEHEN.glutdrache).hinterfluegel).toBeNull();
+    const g = bauen(mit('glutdrache', { fluegelPaare: 2 }));
+    const vorn = g.fluegel!.nah, hinten = g.hinterfluegel!.nah;
+    expect(hinten.spannweite).toBeLessThan(vorn.spannweite);
+    expect(hinten.R[0]).toBeLessThan(vorn.R[0]);
+    expect(bauen(mit('glutdrache', { fluegelPaare: 2, fluegel: 0 })).hinterfluegel).toBeNull();
+  });
 });
 
 describe('bauen – Determinismus', () => {

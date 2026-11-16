@@ -57,8 +57,12 @@ export interface Knochen {
   rBis: number;
 }
 
+/** Flügelpaar: das vordere trägt jeder geflügelte Drache, das hintere nur die Urschwinge. */
+export type FluegelPaar = 'vorn' | 'hinten';
+
 export interface Fluegel {
   fern: boolean;
+  paar: FluegelPaar;
   /** Haltung: in der Bildebene gezeigt (Stand), an den Rumpf gelegt oder im Schlag (Flug). */
   art: FluegelArt;
   /** Schulter (Ansatz am Rücken). */
@@ -82,6 +86,11 @@ export interface Fluegel {
   knochen: Knochen[];
   /** Daumenkralle: Basis hinten, Spitze, Basis vorne. */
   daumen: [Punkt, Punkt, Punkt];
+}
+
+export interface FluegelSeiten {
+  nah: Fluegel;
+  fern: Fluegel;
 }
 
 export interface RueckenElement {
@@ -203,7 +212,9 @@ export interface Geometrie {
   ruecken: RueckenElement[];
   spitze: Schwanzspitze | null;
   beine: { nah: Bein[]; fern: Bein[] };
-  fluegel: { nah: Fluegel; fern: Fluegel } | null;
+  fluegel: FluegelSeiten | null;
+  /** Zweites, kleineres Flügelpaar hinter dem ersten (Urschwinge); null bei einem Paar. */
+  hinterfluegel: FluegelSeiten | null;
   kopf: Kopf;
   hoerner: { nah: Horn; fern: Horn };
   /** Umhüllendes Rechteck aller Teile (y nach oben), inkl. Boden bei y = 0. */

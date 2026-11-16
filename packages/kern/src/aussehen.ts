@@ -100,6 +100,8 @@ export interface Aussehen {
   fluegel: number;
   fluegelHebung: number;
   fluegelFinger: 3 | 4;
+  /** Flügelpaare: 2 = Urschwinge (ein zweites, kleineres Paar hinter dem ersten), sonst 1. Ohne Flügel 1. */
+  fluegelPaare: 1 | 2;
 
   farbe: Hsl;
   bauch: Hsl;

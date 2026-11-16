@@ -10,6 +10,7 @@
  * - `?nur=raum` – Probe: Drachen und Eier per Bodenpunkt und Maßstab in einem gemalten Raum
  * - `?nur=boxtuer` – Boxtür-Pose (Stallübersicht): alle Arten, Individuen und Jungtiere in den Varianten wach, dösen, fressen
  * - `?nur=vergleich` – Konzeptbilder neben der neuen Darstellung je Bauplan (Haltungsprofile)
+ * - `&setze=fluegelPaare:2,schwanzSpitze:keule` – Merkmale der Referenzarten überschreiben (Zahl oder Text)
  * - `&phase=0.3` – Phase der bewegten Posen in der Posentafel; `&arten=glutdrache,wyvern` bzw. `&posen=liegend,schlafend` – nur diese; `&massstab=1`
  * Wenn alles gezeichnet ist, steht `data-fertig="1"` am <body>.
  */
@@ -396,11 +397,17 @@ function vergleichTafel(r: DrachenRenderer): void {
 
 // ------------------------------------------------------------------ Start
 
+/** Überschreibt Merkmale nach `&setze=feld:wert,…` (Zahlen als Zahl, sonst Text). */
+function gesetzt(a: Aussehen): Aussehen {
+  const paare = (param.get('setze') ?? '').split(',').filter(Boolean).map((x) => x.split(':') as [string, string]);
+  return { ...a, ...Object.fromEntries(paare.map(([k, v]) => [k, Number.isNaN(Number(v)) ? v : Number(v)])) } as Aussehen;
+}
+
 async function start(): Promise<void> {
   const r = await DrachenRenderer.erzeugen();
   if (nur) document.body.classList.add('einzeln');
   const auswahl = param.get('arten')?.split(',') ?? null;
-  const referenz = ARTEN.filter((a) => !auswahl || auswahl.includes(a.id)).map((a) => ({ name: a.name, aussehen: REFERENZ_AUSSEHEN[a.id] }));
+  const referenz = ARTEN.filter((a) => !auswahl || auswahl.includes(a.id)).map((a) => ({ name: a.name, aussehen: gesetzt(REFERENZ_AUSSEHEN[a.id]) }));
   if (!nur || nur === 'posen') posenTafel(r, 'Posen der Referenzarten', referenz, Number(param.get('massstab') ?? 0.36));
   if (!nur || nur === 'individuen') posenTafel(r, 'Gezüchtete Individuen und Jungtiere', individuen(), Number(param.get('massstab') ?? 0.36));
   if (!nur || nur === 'eier') eierTafel(r);

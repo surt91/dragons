@@ -176,6 +176,21 @@ export const FENSTER: Eintrag[] = [
   ['66h-rivalen-brief', '?demo=rivalen#/kontor?fenster=brief:rivale'],
   ['66i-rivalen-jahreswertung', '?demo=rivalen#/kontor?fenster=jahreswertung'],
   ['66j-rivalen-karte-unbekannt', '?demo=start#/kontor?fenster=rivale:glutgrund'],
+  // Kampf (ADR 0028, Vorführstand `kampf`): Plakat, Einführung mit Spickzettel, Minispiel in Ansage, Wahl, Ausführung und
+  // Treffer (Testmodus), eine aufgedeckte Finte (Entwicklerseite), Ergebnis, Schonung, Kampfring und Übungskampf
+  ['67-kampf-anschlagbrett', '?demo=kampf#/stadt?fenster=anschlagbrett'],
+  ['67a-kampf-einfuehrung', '?demo=kampf#/stadt?fenster=minispiel:erster'],
+  // Der Testmodus setzt im ersten Gang das Ruhige Auge ein: Ansage, Wahl, sichere Ansage, Ausführung, Treffer
+  ...([[1, 'ansage'], [1.7, 'wahl'], [2.6, 'ruhiges-auge'], [4.2, 'ausfuehrung'], [5.3, 'treffer']] as const).flatMap(([t, phase]): Eintrag[] => ([[1280, 720], [1920, 1080]] as [number, number][]).map(([b, h]) => [
+    `67b-kampf-${phase}-${b}x${h}`, `?demo=kampf#/stadt?fenster=minispiel:erster&test=gut&halt=${t}`, [b, h], { minispiel: true },
+  ])),
+  ['67c-kampf-finte', '?demo=start#/minispiele?spiel=kampf-flammengang&drache=ref:glutdrache&gegner=wyvern&seed=2&finte=0.45&test=mittel&halt=3.6', [1600, 900], { minispiel: true }],
+  ['67d-kampf-ergebnis', '?demo=kampf#/kontor?fenster=ergebnis:letzter', [1600, 900], { aufklappen: 'details' }],
+  ['67e-kampf-stall-schonung', '?demo=kampf#/stall'],
+  ['67f-kampf-steckbrief-schonung', '?demo=kampf#/box/D1?fenster=steckbrief:D1'],
+  ['67g-kampf-kampfring', '?demo=kampf#/trainingsplatz?fenster=anlage:kampfring'],
+  ['67h-kampf-uebungskampf', '?demo=kampf#/trainingsplatz?fenster=uebungslauf:D5:kampf-draengen&test=gut&halt=2', [1600, 900], { minispiel: true }],
+  ['67i-kampf-technik', '?demo=kampf#/box/D5?fenster=technik:D5', [1600, 900], { zeige: '[data-techniken="kampf"]' }],
   ['60-uebersicht', '?demo=ausgebaut#/hof'],
   ['61-uebersicht-hotspots', '?demo=ausgebaut#/hof?hotspots'],
   ['62-stall', '?demo=ausgebaut#/stall'],

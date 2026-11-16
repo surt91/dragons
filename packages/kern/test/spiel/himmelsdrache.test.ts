@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  ARTKLASSEN, GAST_GESTUETE, NPC_ARTWERTE, NPC_FELD, RIVALEN, aushaengeschild, aushaengeschilderImFeld, RENNKLASSE_REIHENFOLGE, SELTENE_ARTEN, SPIEL_ART, SPIEL_ARTEN, type Spielstand, VERBREITETE_ARTEN,
+  ARTKLASSEN, GAST_GESTUETE, TEILNEHMER, NPC_ARTWERTE, NPC_FELD, RIVALEN, aushaengeschild, aushaengeschilderImFeld, RENNKLASSE_REIHENFOLGE, SELTENE_ARTEN, SPIEL_ART, SPIEL_ARTEN, type Spielstand, VERBREITETE_ARTEN,
   ausdruecken, bereiteStartVor, deckkatalog, deckruedenDerSaison, erzeugeZufall, festtageImJahr, gegnerfeld, gelegeSpanne, genotyp,
   hauptart, istFlugfaehig, kreuzbarkeit, neuesSpiel, pruefeStart, pruefeTechnik, pruefeVerpaarung, rassestandard, rennwert, standardtreue,
   standardvergleich, veranstaltungFuer, werteStartAus, zielwert,
@@ -62,6 +62,10 @@ describe('Himmelsdrache: spielbar und selten (ADR 0029)', () => {
       expect(deckkatalog(mitRuf(HIMMEL_RUF - 1)).some((r) => r.artId === 'himmelsdrache')).toBe(false);
       expect(deckkatalog(mitRuf(HIMMEL_RUF)).at(-1)!.artId).toBe('himmelsdrache');
     }
+  });
+
+  it('jede seltene Art hat genug Gastgestüte für ein volles Feld', () => {
+    for (const { art } of SELTENE_ARTEN) expect(GAST_GESTUETE.filter((g) => g.schwerpunkt === art).length, art).toBeGreaterThanOrEqual(TEILNEHMER - 1);
   });
 
   it('Artklasse Himmelsdrache: ein Feld aus Himmelsdrachen der Gastgestüte von der Wolkenterrasse', () => {

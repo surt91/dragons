@@ -71,51 +71,63 @@ export function fluegelBauen(k: FluegelKontext, fern: boolean, paar: FluegelPaar
   const vier = a.fluegelFinger === 4;
   const laengen = vier ? [1.0, 0.88, 0.74, 0.58] : [1.0, 0.84, 0.64];
   let E: Punkt, W: Punkt, F: Punkt[], dz: Punkt, heb: number;
-  if (art === 'angelegt') {
-    // an den Rumpf gelegt: Oberarm nach hinten, Unterarm nach vorn oben (Handgelenk über der Schulter),
-    // Finger gefaltet entlang der Flanke nach hinten
-    heb = 0;
-    const hb = winkelVon(minus(B, R));
-    E = plus(R, mal(richtung(hb + 30), S * 0.24));
-    W = plus(E, mal(richtung(hb - 140 + (fern ? 6 : 0)), S * 0.34));
-    const facher = vier ? 10 : 13;
-    F = laengen.map((l, j) => plus(W, mal(richtung(hb + 8 + j * facher + (fern ? -4 : 0)), S * 0.86 * l * 0.62)));
-    dz = plus(W, mal(richtung(hb - 120), S * 0.06));
-  } else if (art === 'stuetzen') {
-    // wie ein Arm aufgestützt: Ellbogen hinten über dem Rücken, Unterarm steil hinab, der Flügelbug (Handgelenk)
-    // ruht vor der Brust auf dem Boden; die gefalteten Finger laufen am Unterarm entlang nach oben
-    heb = 0;
-    const lo = S * 0.27, lu = S * 0.42;
-    const wy = Math.max(3 * st, S * 0.035);
-    const reicht = (lu * 0.94 - (R[1] - wy)) / Math.max(1e-6, lo);
-    const ellbogen = 180 - (Math.asin(klemme(reicht, -0.9, 0.9)) * 180) / Math.PI - (fern ? 6 : 0);
-    E = plus(R, mal(richtung(ellbogen), lo));
-    const dy = E[1] - wy;
-    W = dy < lu ? [E[0] + Math.sqrt(lu * lu - dy * dy), wy] : plus(E, mal(richtung(-80), lu));
-    const auf = winkelVon(minus(E, W));
-    const facher = vier ? 6 : 8;
-    F = laengen.map((l, j) => plus(W, mal(richtung(auf + 4 + j * facher + (fern ? 3 : 0)), S * 0.86 * l * 0.62)));
-    dz = plus(W, mal(richtung(12), S * 0.06));
-  } else {
-    // Flügelebene: x nach vorn, y = Spannweite. 'zeigen' legt sie in die Bildebene (Seitenansicht wie bisher),
-    // 'schlag' kippt sie um die Längsachse (Hebung) und zeigt sie von leicht oben (AUFSICHT).
-    const schlag = k.schlag;
-    const schlagbar = art === 'schlag' && schlag !== null;
-    heb = (schlagbar ? (fern ? 9 : 0) : a.fluegelHebung + (fern ? 9 : 0)) + P.hebung;
-    const beug = schlagbar ? 1 - schlag.streckung : 0;
-    const proj = schlagbar
-      ? Math.sin((schlag.hebung * Math.PI) / 180) + (fern ? 1 : -1) * AUFSICHT * Math.cos((schlag.hebung * Math.PI) / 180)
-      : 1;
-    const welt = (p: Punkt): Punkt => [R[0] + p[0], R[1] + p[1] * proj];
-    // Ellbogen leicht nach vorn, Unterarm zurück nach oben (Prototyp: 84°/128° – wirkte wie eine Säule)
-    const Ep = mal(richtung(72 + heb + beug * 14), S * 0.27);
-    const Wp = plus(Ep, mal(richtung(132 + heb + beug * 40), S * 0.42 * (1 - beug * 0.12)));
-    const winkel = vier ? [150, 178, 205, 232] : [150, 178, 205];
-    const Fp = winkel.map((w, j) => plus(Wp, mal(richtung(w + heb * 0.6 + (vier ? 0 : j * 8) + beug * (34 + j * 9)), S * 0.86 * laengen[j]! * (1 - beug * 0.32))));
-    E = welt(Ep);
-    W = welt(Wp);
-    F = Fp.map(welt);
-    dz = welt(plus(Wp, mal(richtung(55 + heb), S * 0.08)));
+  switch (art) {
+    case 'angelegt': {
+      // an den Rumpf gelegt: Oberarm nach hinten, Unterarm nach vorn oben (Handgelenk über der Schulter),
+      // Finger gefaltet entlang der Flanke nach hinten
+      heb = 0;
+      const hb = winkelVon(minus(B, R));
+      E = plus(R, mal(richtung(hb + 30), S * 0.24));
+      W = plus(E, mal(richtung(hb - 140 + (fern ? 6 : 0)), S * 0.34));
+      const facher = vier ? 10 : 13;
+      F = laengen.map((l, j) => plus(W, mal(richtung(hb + 8 + j * facher + (fern ? -4 : 0)), S * 0.86 * l * 0.62)));
+      dz = plus(W, mal(richtung(hb - 120), S * 0.06));
+      break;
+    }
+    case 'stuetzen': {
+      // wie ein Arm aufgestützt: Ellbogen hinten über dem Rücken, Unterarm steil hinab, der Flügelbug (Handgelenk)
+      // ruht vor der Brust auf dem Boden; die gefalteten Finger laufen am Unterarm entlang nach oben
+      heb = 0;
+      const lo = S * 0.27, lu = S * 0.42;
+      const wy = Math.max(3 * st, S * 0.035);
+      const reicht = (lu * 0.94 - (R[1] - wy)) / Math.max(1e-6, lo);
+      const ellbogen = 180 - (Math.asin(klemme(reicht, -0.9, 0.9)) * 180) / Math.PI - (fern ? 6 : 0);
+      E = plus(R, mal(richtung(ellbogen), lo));
+      const dy = E[1] - wy;
+      W = dy < lu ? [E[0] + Math.sqrt(lu * lu - dy * dy), wy] : plus(E, mal(richtung(-80), lu));
+      const auf = winkelVon(minus(E, W));
+      const facher = vier ? 6 : 8;
+      F = laengen.map((l, j) => plus(W, mal(richtung(auf + 4 + j * facher + (fern ? 3 : 0)), S * 0.86 * l * 0.62)));
+      dz = plus(W, mal(richtung(12), S * 0.06));
+      break;
+    }
+    case 'zeigen':
+    case 'schlag': {
+      // Flügelebene: x nach vorn, y = Spannweite. 'zeigen' legt sie in die Bildebene (Seitenansicht wie bisher),
+      // 'schlag' kippt sie um die Längsachse (Hebung) und zeigt sie von leicht oben (AUFSICHT).
+      const schlag = k.schlag;
+      const schlagbar = art === 'schlag' && schlag !== null;
+      heb = (schlagbar ? (fern ? 9 : 0) : a.fluegelHebung + (fern ? 9 : 0)) + P.hebung;
+      const beug = schlagbar ? 1 - schlag.streckung : 0;
+      const proj = schlagbar
+        ? Math.sin((schlag.hebung * Math.PI) / 180) + (fern ? 1 : -1) * AUFSICHT * Math.cos((schlag.hebung * Math.PI) / 180)
+        : 1;
+      const welt = (p: Punkt): Punkt => [R[0] + p[0], R[1] + p[1] * proj];
+      // Ellbogen leicht nach vorn, Unterarm zurück nach oben (Prototyp: 84°/128° – wirkte wie eine Säule)
+      const Ep = mal(richtung(72 + heb + beug * 14), S * 0.27);
+      const Wp = plus(Ep, mal(richtung(132 + heb + beug * 40), S * 0.42 * (1 - beug * 0.12)));
+      const winkel = vier ? [150, 178, 205, 232] : [150, 178, 205];
+      const Fp = winkel.map((w, j) => plus(Wp, mal(richtung(w + heb * 0.6 + (vier ? 0 : j * 8) + beug * (34 + j * 9)), S * 0.86 * laengen[j]! * (1 - beug * 0.32))));
+      E = welt(Ep);
+      W = welt(Wp);
+      F = Fp.map(welt);
+      dz = welt(plus(Wp, mal(richtung(55 + heb), S * 0.08)));
+      break;
+    }
+    default: {
+      const unbekannt: never = art;
+      throw new Error(`Unbekannte Flügelhaltung: ${String(unbekannt)}`);
+    }
   }
   const kerbe = (p: Punkt, q: Punkt, tiefe = 0.27): Punkt => lerp(lerp(p, q, 0.5), W, tiefe);
   const letzter = F[F.length - 1]!;

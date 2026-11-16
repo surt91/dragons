@@ -710,14 +710,21 @@ export interface RaumBewegung {
 
 const raumBewegungen = new Cache<RaumBewegung | null>(64);
 
+/** Welche Bewegung ein Drache im Raum hat (zugleich Teil des Cache-Schlüssels): Kauen an der Boxtür, Papierfigur oder keine (Porträt). */
+function bewegungsArt(o: RaumBildOptionen): 'kauen' | 'bewegung' | null {
+  if (o.portraet) return null;
+  return o.boxtuer ? 'kauen' : raumFigur(o) ? 'bewegung' : null;
+}
+
 /**
  * Bewegung für einen Drachen im Raum; null für Porträt und Boxtür ohne Bewegung (dort bleibt das Standbild). An der
  * Boxtür kaut der fressende Drache (`kauBewegung`).
  */
 export function drachenBewegung(aussehen: Aussehen, o: RaumBildOptionen): Promise<RaumBewegung | null> {
-  if (o.boxtuer && !o.portraet) return kauBewegung(aussehen, { ...o, boxtuer: o.boxtuer });
+  const art = bewegungsArt(o);
+  if (art === 'kauen' && o.boxtuer) return kauBewegung(aussehen, { ...o, boxtuer: o.boxtuer });
   const pf = raumFigur(o);
-  if (!pf) return Promise.resolve(null);
+  if (art !== 'bewegung' || !pf) return Promise.resolve(null);
   const kopie = datenKopie(aussehen);
   return raumBewegungen.holen(raumSchluessel('bewegung', kopie, o), async () => {
     const [figur, stand] = await Promise.all([figurHolen(kopie, pf.haltung, o.massstab * o.dichte, 'hinten'), drachenRaumBild(kopie, o)]);
@@ -775,8 +782,8 @@ function kauBewegung(aussehen: Aussehen, o: RaumBildOptionen & { boxtuer: Boxtue
 
 /** Bereits fertige Bewegung ohne Warten (kein Wechsel zum Standbild, wenn die Szene neu aufgebaut wird). */
 export function drachenBewegungSofort(aussehen: Aussehen, o: RaumBildOptionen): RaumBewegung | undefined {
-  const schluessel = o.boxtuer && !o.portraet ? 'kauen' : raumFigur(o) ? 'bewegung' : null;
-  return schluessel ? (raumBewegungen.sofort(raumSchluessel(schluessel, aussehen, o)) ?? undefined) : undefined;
+  const art = bewegungsArt(o);
+  return art ? (raumBewegungen.sofort(raumSchluessel(art, aussehen, o)) ?? undefined) : undefined;
 }
 
 export function drachenRaumBildSofort(aussehen: Aussehen, o: RaumBildOptionen): RaumBitmap | undefined {

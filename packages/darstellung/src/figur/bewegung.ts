@@ -381,7 +381,7 @@ export const flugZyklus = (f: Gliederfigur): number => (f.schlagRuhe !== null ? 
 function fliegen(f: Gliederfigur, t: number, m: Morphs, gleitend = false): Stellung {
   const p = ruheStellung(f), st = f.geo.statur, ab = halsAb(f);
   const ph = t / SCHLAGDAUER, a = (TAU * t) / 4.4;
-  const spannweite = f.fluegel[0]?.fluegel.spannweite ?? 0;
+  const spannweite = f.geo.fluegel?.nah.spannweite ?? 0;
   const hatFluegel = f.schlagRuhe !== null;
   let wippen = 0, schwung = 1;
   if (hatFluegel && gleitend) {

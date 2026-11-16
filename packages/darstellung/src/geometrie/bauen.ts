@@ -64,7 +64,6 @@ export function tuerSchnitt(
   return null;
 }
 
-/** Größenmaß relativ zum Glutdrachen. */
 /**
  * Je Schwanzspitze: Mindestgröße als Vielfaches der Schwanzdicke (eine Keule ist schwerer als der Schwanz, an dem sie
  * hängt – beim dicken Lindwurm reicht die Spitzengröße der Gene sonst nicht) und Unterkante des gemalten Teils unter
@@ -84,6 +83,7 @@ function spitzenMass(a: Pick<Aussehen, 'schwanzSpitze' | 'spitzenGroesse' | 'sch
   return Math.max(a.spitzenGroesse, SPITZEN_MASS[a.schwanzSpitze].mindestJeDicke * Math.max(0, a.schwanzDicke));
 }
 
+/** Größenmaß relativ zum Glutdrachen. */
 export function statur(a: Aussehen): number {
   const wert = Math.max(0, a.rumpfLaenge + a.halsLaenge + a.schwanzLaenge) * Math.max(0, a.rumpfDicke);
   const s = Math.sqrt(wert / STATUR_BEZUG);

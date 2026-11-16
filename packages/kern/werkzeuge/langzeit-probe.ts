@@ -27,7 +27,7 @@
 import { spawn } from 'node:child_process';
 import { writeFileSync } from 'node:fs';
 import {
-  type Disziplin, DISZIPLINEN, type Drache, type Liga, type SpielArt, FARBSCHLAG, KOSTEN, VERMITTLUNG, ZUCHTBUCH, type Spielstand, type Veranstaltung, istSpielArt, LIGA_REIHENFOLGE, bindungsstufe, eigeneDrachen,
+  type Disziplin, DISZIPLINEN, DISZIPLIN_NAMEN, type Drache, type Liga, type SpielArt, FARBSCHLAG, KOSTEN, VERMITTLUNG, ZUCHTBUCH, type Spielstand, type Veranstaltung, istSpielArt, LIGA_REIHENFOLGE, bindungsstufe, eigeneDrachen,
   festtagInWoche, gegnerfeld, generation, hauptart, kalender, lebensphase, phaenotypVon, schauwert, stallDrachen, standardtreue,
   startaussicht, pruefeStart, aussehenVon, basiswert, EXPEDITION_IDS, stellwerte,
 } from '../src/index.ts';
@@ -55,10 +55,15 @@ const ALLE = process.argv.includes('--alle');
 const OHNE_COACH = process.argv.includes('--ohne-coach');
 const OHNE_PLATZ = process.argv.includes('--ohne-trainingsplatz');
 const OHNE_EXPEDITIONEN = process.argv.includes('--ohne-expeditionen');
+/** Ohne Kampf: kein Start im Kampf, und die Ausgabe zeigt ihn nicht (Vergleich mit dem Stand vor dem Kampf, byte-gleich). */
+const OHNE_KAMPF = process.argv.includes('--ohne-kampf');
 /** Schalter, die jedes Profil bekommt (auch in den Kindprozessen von `--alle`). */
 const schalter = {
   ...(OHNE_COACH ? { ohneCoach: true } : {}), ...(OHNE_PLATZ ? { ohneTrainingsplatz: true } : {}), ...(OHNE_EXPEDITIONEN ? { ohneExpeditionen: true } : {}),
+  ...(OHNE_KAMPF ? { ohneKampf: true } : {}),
 };
+/** Disziplinen der Ausgabe. */
+const PROBE_DISZIPLINEN: readonly Disziplin[] = OHNE_KAMPF ? DISZIPLINEN.filter((d) => d !== 'kampf') : DISZIPLINEN;
 const ART = text('art', '');
 const ZIELART: SpielArt | undefined = istSpielArt(ART) ? ART : undefined;
 const artProfil = ZIELART ? { zielart: ZIELART } : {};
@@ -80,7 +85,9 @@ interface Jahr {
   jahr: number;
   /** Klicks auf „Weiter“ (= Halte), nach Anlass; Halte ohne Handlung des Spielers. */
   weiter: number; halteNachArt: Record<string, number>; ohneHandlung: number; nurPlanOderTraining: number;
-  minispiele: number; starts: number; ligen: Record<Liga, LigaWerte>; schau: LigaWerte; rennen: LigaWerte; zielschiessen: LigaWerte;
+  minispiele: number; starts: number; ligen: Record<Liga, LigaWerte>; schau: LigaWerte; rennen: LigaWerte; zielschiessen: LigaWerte; kampf: LigaWerte;
+  /** Kampf: Blessuren und Festtage, an denen ein Stammstarter geschont wurde. */
+  blessuren: number; geschont: number;
   /** Starts je Disziplin und Liga. */
   disziplinLigen: Record<Disziplin, Record<Liga, LigaWerte>>;
   /** Preisgeld und Ruf aus Starts je Disziplin. */
@@ -110,9 +117,10 @@ interface Jahr {
 
 const jahrLeer = (jahr: number): Jahr => ({
   jahr, weiter: 0, halteNachArt: {}, ohneHandlung: 0, nurPlanOderTraining: 0, minispiele: 0, starts: 0, ligen: ligaLeer(),
-  disziplinLigen: { schau: ligaLeer(), rennen: ligaLeer(), zielschiessen: ligaLeer() },
-  disziplinPreisgeld: { schau: 0, rennen: 0, zielschiessen: 0 }, disziplinRuf: { schau: 0, rennen: 0, zielschiessen: 0 },
-  schau: { starts: 0, siege: 0, podest: 0 }, rennen: { starts: 0, siege: 0, podest: 0 }, zielschiessen: { starts: 0, siege: 0, podest: 0 }, festtageOhneStart: 0, festtageOhneMoeglichkeit: 0,
+  disziplinLigen: { schau: ligaLeer(), rennen: ligaLeer(), zielschiessen: ligaLeer(), kampf: ligaLeer() },
+  disziplinPreisgeld: { schau: 0, rennen: 0, zielschiessen: 0, kampf: 0 }, disziplinRuf: { schau: 0, rennen: 0, zielschiessen: 0, kampf: 0 },
+  schau: { starts: 0, siege: 0, podest: 0 }, rennen: { starts: 0, siege: 0, podest: 0 }, zielschiessen: { starts: 0, siege: 0, podest: 0 },
+  kampf: { starts: 0, siege: 0, podest: 0 }, blessuren: 0, geschont: 0, festtageOhneStart: 0, festtageOhneMoeglichkeit: 0,
   festtage: 0, ruf: 0, rufQuellen: {}, geld: 0, geldMin: Infinity, preisgeld: 0, ehrung: 0, startgebuehren: 0, laufend: 0, personal: 0, futter: 0, verbandsgebuehr: 0,
   deckgebuehren: 0, eiErloes: 0, vermittlungErloes: 0, verkaufErloes: 0, investiert: 0, goenner: 0, notunterbringung: 0, eierGelegt: 0,
   gelege: 0, rueckdeckungen: 0, deckrueden: 0, gebruetet: 0, anHalter: 0, schlupfZuHause: 0, taubZuHause: 0, schlupfbriefe: 0,
@@ -207,6 +215,8 @@ function lauf(seed: number, profil: Spielerprofil): Lauf {
       if (h.art === 'tag' && h.tag) j.tage[h.tag] = (j.tage[h.tag] ?? 0) + 1;
       if (h.art === 'tag' && h.tag === 'ausflug') j.ausflugGold += h.gold ?? 0;
       if (h.art === 'ausruestung') j.ausruestung += -(h.gold ?? 0);
+      if (h.art === 'schonung') j.geschont++;
+      if (h.start?.blessur) j.blessuren++;
       if (h.probe) { j.proben++; if (h.probe.gelungen) j.probenGelungen++; }
       if (h.schatz) { j.schaetze++; schaetze.push(h.woche); }
       if (h.start) {
@@ -653,9 +663,16 @@ function auswerten(laeufe: readonly Lauf[], titel: string): Zusammenfassung {
       const n = summe(laeufe, alleJahre, (x) => x.disziplinLigen.zielschiessen[l].starts);
       return `${prozent(summe(laeufe, alleJahre, (x) => x.disziplinLigen.zielschiessen[l].podest), n)} (${n})`;
     }).join(' / '),
-    'Preisgeld aus Starts je Lauf: Schau / Rennen / Zielschießen (Median)': DISZIPLINEN
+    ...(OHNE_KAMPF ? {} : {
+      'Podest Kampf Dorf / Regional / Königlich (Anteil, Starts)': LIGA_REIHENFOLGE.map((l) => {
+        const n = summe(laeufe, alleJahre, (x) => x.disziplinLigen.kampf[l].starts);
+        return `${prozent(summe(laeufe, alleJahre, (x) => x.disziplinLigen.kampf[l].podest), n)} (${n})`;
+      }).join(' / '),
+      'Kampf: Siege (Anteil der Kampfstarts) / Blessuren je Jahr / Festtage mit geschontem Stammstarter je Jahr': `${prozent(summe(laeufe, alleJahre, (x) => x.kampf.siege), summe(laeufe, alleJahre, (x) => x.kampf.starts))} / ${komma(summe(laeufe, alleJahre, (x) => x.blessuren) / n / JAHRE, 2)} / ${komma(summe(laeufe, alleJahre, (x) => x.geschont) / n / JAHRE, 2)}`,
+    }),
+    [`Preisgeld aus Starts je Lauf: ${PROBE_DISZIPLINEN.map((d) => DISZIPLIN_NAMEN[d]).join(' / ')} (Median)`]: PROBE_DISZIPLINEN
       .map((d) => komma(median(laeufe.map((l) => l.jahre.reduce((a, x) => a + x.disziplinPreisgeld[d], 0))), 0)).join(' / '),
-    'Ruf aus Starts je Lauf: Schau / Rennen / Zielschießen (Median)': DISZIPLINEN
+    [`Ruf aus Starts je Lauf: ${PROBE_DISZIPLINEN.map((d) => DISZIPLIN_NAMEN[d]).join(' / ')} (Median)`]: PROBE_DISZIPLINEN
       .map((d) => komma(median(laeufe.map((l) => l.jahre.reduce((a, x) => a + x.disziplinRuf[d], 0))), 0)).join(' / '),
     'Abenteuer: Schätze gehoben je Lauf (Median, Spanne)': (() => {
       const zahl = laeufe.map((l) => l.schaetze.length);
@@ -720,7 +737,7 @@ async function alleProfile(): Promise<void> {
     for (let von = 0; von < SEEDS; von += groesse) aufgaben.push({ profil, von: SEED_START + von, anzahl: Math.min(groesse, SEEDS - von) });
   }
   const ergebnisse = await Promise.all(aufgaben.map((a) => kind([
-    ...(a.profil.ohneCoach ? ['--ohne-coach'] : []), ...(a.profil.ohneTrainingsplatz ? ['--ohne-trainingsplatz'] : []), ...(a.profil.ohneExpeditionen ? ['--ohne-expeditionen'] : []), ...(a.profil.zielart ? ['--art', a.profil.zielart] : []), '--haltung', a.profil.haltung, '--p', String(a.profil.p), '--seeds', String(a.anzahl), '--seed-start', String(a.von), '--jahre', String(JAHRE),
+    ...(a.profil.ohneKampf ? ['--ohne-kampf'] : []), ...(a.profil.ohneCoach ? ['--ohne-coach'] : []), ...(a.profil.ohneTrainingsplatz ? ['--ohne-trainingsplatz'] : []), ...(a.profil.ohneExpeditionen ? ['--ohne-expeditionen'] : []), ...(a.profil.zielart ? ['--art', a.profil.zielart] : []), '--haltung', a.profil.haltung, '--p', String(a.profil.p), '--seeds', String(a.anzahl), '--seed-start', String(a.von), '--jahre', String(JAHRE),
   ])));
   const roh: Record<string, Lauf[]> = {};
   const zusammen: Zusammenfassung[] = [];

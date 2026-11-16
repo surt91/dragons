@@ -37,7 +37,8 @@
   } as const;
 
   /** Form des Pokals je Disziplin: Schau Kelch mit Schleife, Rennen geflügelte Figur, Zielschießen Scheibe mit Flamme. */
-  const POKAL_FORM = { schau: 'kelch', rennen: 'figur', zielschiessen: 'scheibe' } as const satisfies Readonly<Record<Disziplin, string>>;
+  // Platzhalter (Kampf im Kern, Bilder folgen): Der Kampf-Pokal zeigt bis zu seinem Bild den Kelch der Schau.
+  const POKAL_FORM = { schau: 'kelch', rennen: 'figur', zielschiessen: 'scheibe', kampf: 'kelch' } as const satisfies Readonly<Record<Disziplin, string>>;
   const anteil = (wert: number, min: number, max: number): number => Math.max(0, Math.min(1, (wert - min) / (max - min)));
 
   /** Platzhalter eines besonderen Fundstücks: Farbe je Seltenheit (ungewöhnlich Horn, selten Bronze, kostbar Elfenbein, sagenhaft Gold). */

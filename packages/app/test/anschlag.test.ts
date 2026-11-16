@@ -25,9 +25,9 @@ describe('Anschlagbrett: Plakate je Liga', () => {
     expect(brett.heute).toBe(true);
     expect(brett.festtag.klasse).toBe('art');
     const dorf = plakate(brett, 'dorf');
-    expect(dorf.map((p) => [p.disziplin, p.klassen, p.eintraege.length])).toEqual([['schau', true, SPIEL_ARTEN.length], ['rennen', true, RENNKLASSE_REIHENFOLGE.length], ['zielschiessen', false, 1]]);
+    expect(dorf.map((p) => [p.disziplin, p.klassen, p.eintraege.length])).toEqual([['schau', true, SPIEL_ARTEN.length], ['rennen', true, RENNKLASSE_REIHENFOLGE.length], ['zielschiessen', false, 1], ['kampf', false, 1]]);
     expect(dorf[0]!.eintraege.map((e) => e.veranstaltung.klasse)).toEqual([...SPIEL_ARTEN]);
-    expect(plakate(brett)).toHaveLength(9);
+    expect(plakate(brett)).toHaveLength(12);
     expect(klassenText(dorf[0]!)).toMatch(/^Artklassen: /);
     const gruender = Object.values(s.drachen).filter((d) => d.herkunft === 'start');
     for (const d of gruender) {
@@ -50,7 +50,7 @@ describe('Anschlagbrett: Plakate je Liga', () => {
     const s: Spielstand = { ...s0, woche: f.woche };
     const brett = anschlagbrett(s);
     const dorf = plakate(brett, 'dorf');
-    expect(dorf.map((p) => [p.disziplin, p.klassen, p.eintraege.length])).toEqual([['schau', false, 1], ['rennen', true, RENNKLASSE_REIHENFOLGE.length], ['zielschiessen', false, 1]]);
+    expect(dorf.map((p) => [p.disziplin, p.klassen, p.eintraege.length])).toEqual([['schau', false, 1], ['rennen', true, RENNKLASSE_REIHENFOLGE.length], ['zielschiessen', false, 1], ['kampf', false, 1]]);
     expect(klassenText(dorf[0]!)).toMatch(/offene Klasse/);
     const id = Object.keys(s.drachen)[0]!;
     const m = mitMischling(s, id);
@@ -95,13 +95,13 @@ describe('Disziplinen: Texte je Disziplin (ADR 0018)', () => {
     expect(ziel.eintraege[0]!.veranstaltung.zielbahn).toBe(brett.festtag.zielbahn);
     expect(klassenText(ziel)).toBe('');
     expect(startText(ziel.eintraege[0]!.veranstaltung)).toBe('Startet im Zielschießen.');
-    expect(festtagText(brett.festtag)).toMatch(/^(Artklassen|offene Klasse), Rennen \S+, Schießen auf \S+$/);
-    expect(erfahrungText({ schau: 1, rennen: 2, zielschiessen: 3 })).toBe('Schau 1, Rennen 2, Zielschießen 3');
+    expect(festtagText(brett.festtag)).toMatch(/^(Artklassen|offene Klasse), Rennen \S+, Schießen auf \S+, Kampf: \S+$/);
+    expect(erfahrungText({ schau: 1, rennen: 2, zielschiessen: 3, kampf: 4 })).toBe('Schau 1, Rennen 2, Zielschießen 3, Kampf 4');
     expect(imDisziplin('schau')).toBe('in der Schau');
     expect(imDisziplin('zielschiessen')).toBe('im Zielschießen');
-    expect(disziplinListe(DISZIPLINEN)).toBe('Schau, Rennen und Zielschießen');
+    expect(disziplinListe(DISZIPLINEN)).toBe('Schau, Rennen, Zielschießen und Kampf');
     expect(trainingText('zielschiessen')).toMatch(/Präzision/);
     expect(rolleText({ rolle: 'coach', disziplin: 'zielschiessen', stufe: 3 })).toBe('Coach im Zielschießen');
-    expect(wirkungText({ rolle: 'coach', disziplin: 'alle', stufe: 1 })).toMatch(/Schau, Rennen und Zielschießen/);
+    expect(wirkungText({ rolle: 'coach', disziplin: 'alle', stufe: 1 })).toMatch(/Schau, Rennen, Zielschießen und Kampf/);
   });
 });

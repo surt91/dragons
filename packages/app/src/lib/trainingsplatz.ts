@@ -4,7 +4,7 @@
  * Sperrgründe, Ergebnisse) rechnet der Kern (`trainingsplatz`, `pruefeUebungslauf`, `uebungslauf`, `pruefeLehrauftrag`).
  */
 import {
-  ANLAGEN, type AnlageId, DISZIPLINEN, type Disziplin, type GebaeudeId, STRECKENPROFILE, type Uebungsziel, ZIELBAHNEN, uebungsziele,
+  ANLAGEN, type AnlageId, DISZIPLINEN, type Disziplin, type GebaeudeId, RINGREGELN, STRECKENPROFILE, type Uebungsziel, ZIELBAHNEN, uebungsziele,
 } from '@drachen/kern';
 
 export function istAnlage(x: string): x is AnlageId {
@@ -17,6 +17,7 @@ export function uebungszielArt(d: Disziplin): string {
     case 'schau': return 'Vorführung';
     case 'rennen': return 'Strecke';
     case 'zielschiessen': return 'Zielbahn';
+    case 'kampf': return 'Ringregel';
     default: return d satisfies never;
   }
 }
@@ -27,6 +28,7 @@ export function uebungszielName(z: Uebungsziel): string {
     case 'schau': return 'Ringvorführung';
     case 'rennen': return STRECKENPROFILE[z.strecke].name;
     case 'zielschiessen': return ZIELBAHNEN[z.zielbahn].name;
+    case 'kampf': return RINGREGELN[z.ringregel].name;
     default: return z satisfies never;
   }
 }
@@ -37,6 +39,7 @@ export function uebungszielText(z: Uebungsziel): string {
     case 'schau': return 'schau';
     case 'rennen': return `rennen-${z.strecke}`;
     case 'zielschiessen': return `zielschiessen-${z.zielbahn}`;
+    case 'kampf': return `kampf-${z.ringregel}`;
     default: return z satisfies never;
   }
 }
@@ -53,7 +56,7 @@ export type BauGruppe = 'gestuet' | 'labor' | 'trainingsplatz';
 /** Zu welcher Gruppe ein Gebäude gehört. Vollständig: Ein neues Gebäude (etwa der Kampfring) meldet hier einen Typfehler. */
 export const BAU_GRUPPE = {
   stall: 'gestuet', bruthaus: 'gestuet', labor: 'gestuet', kontor: 'gestuet', sonnenwiese: 'gestuet', werkbank: 'labor',
-  praesentationsring: 'trainingsplatz', flugparcours: 'trainingsplatz', schiessstand: 'trainingsplatz',
+  praesentationsring: 'trainingsplatz', flugparcours: 'trainingsplatz', schiessstand: 'trainingsplatz', kampfring: 'trainingsplatz',
 } as const satisfies Readonly<Record<GebaeudeId, BauGruppe>>;
 
 /**

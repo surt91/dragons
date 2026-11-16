@@ -18,7 +18,7 @@
     ARTEN, type Disziplin, EINSCHAETZUNG_NAMEN, type Fuehrung, LIGA_REIHENFOLGE, LIGEN, type Liga, NENNUNGSLIMIT, type Startaussicht,
     type Veranstaltung, anschlagbrett, artBezeichnung, bereiteStartVor, besterCoach, eigeneDrachen, festtagVorschau, kalender,
     ergebnisText, istUnterwegs, offenerSelbstStart, pruefeFuehrung, rennGewichte, setzeFuehrung, startaussicht, zielGewichte,
-    aushaengeschilderImFeld,
+    aushaengeschilderImFeld, RINGREGELN, ringregelVon,
   } from '@drachen/kern';
   import AushaengeschildMarke from '../lib/komponenten/AushaengeschildMarke.svelte';
   import type { InfoSchluessel } from '../lib/katalog.ts';
@@ -95,6 +95,8 @@
       case 'schau': return null;
       case 'rennen': return gewichtText(rennGewichte(v));
       case 'zielschiessen': return gewichtText(zielGewichte(v));
+      // Platzhalter (Kampf im Kern, App folgt): die Ringregel in einem Satz; Gegner und Ringregel zeigt der App-Teil richtig.
+      case 'kampf': return RINGREGELN[ringregelVon(v)].bevorzugt;
       default: return v.disziplin satisfies never;
     }
   }
@@ -103,7 +105,8 @@
     switch (p.disziplin) {
       case 'schau': return { titel: LIGEN[p.liga].schau, klasse: p.klassen ? { text: 'Artklassen', info: 'artklasse' } : { text: 'offene Klasse', info: 'offeneKlasse' } };
       case 'rennen':
-      case 'zielschiessen': return { titel: kurz(v.name), klasse: null };
+      case 'zielschiessen':
+      case 'kampf': return { titel: kurz(v.name), klasse: null };
       default: return p.disziplin satisfies never;
     }
   }

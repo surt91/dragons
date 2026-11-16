@@ -58,6 +58,7 @@
       case 'schau': return l.korridor ? { spiel: a.disziplin, seed, wertung: { korridor: l.korridor, basiswert: l.basiswert, rauschen: 0 }, onergebnis } : null;
       case 'rennen': return l.rennklasse ? { spiel: a.disziplin, seed, rennklasse: l.rennklasse, strecke: a.strecke, fahrwerte: a.fahrwerte, onergebnis } : null;
       case 'zielschiessen': return { spiel: a.disziplin, seed: a.seed, aufgabe: a.aufgabe, onergebnis };
+      case 'kampf': return { spiel: a.disziplin, seed: a.aufgabe.seed, aufgabe: a.aufgabe, onergebnis };
       default: return a satisfies never;
     }
   }

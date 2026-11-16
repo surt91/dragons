@@ -41,7 +41,8 @@
    */
   type JeSpiel<T extends Record<SpielId, object>> = T;
   type SpielartZusatz = JeSpiel<{
-    schau: object; rennen: { readonly rennklasse: Rennklasse }; zielschiessen: { readonly bahn: Zielbahn }; kartelesen: { readonly schatzsuche: SchatzsucheId };
+    schau: object; rennen: { readonly rennklasse: Rennklasse }; zielschiessen: { readonly bahn: Zielbahn }; kampf: object;
+    kartelesen: { readonly schatzsuche: SchatzsucheId };
   }>;
   type Spielart = { [S in SpielId]: { readonly spiel: S } & SpielartZusatz[S] }[SpielId];
   const ZIEL_REGLER: readonly AttributId[] = ['praezision', 'gelassenheit', 'odemKraft', 'odemReichweite', 'wendigkeit', 'ausdauer'];
@@ -68,6 +69,8 @@
       case 'schau': return { spiel: art.spiel, seed: s, onergebnis: (e) => ergebnis('schau', e) };
       case 'rennen': return { spiel: art.spiel, seed: s, rennklasse: art.rennklasse, ...probeRennen(art.rennklasse, s, w), onergebnis: (e) => ergebnis('rennen', e) };
       case 'zielschiessen': return { spiel: art.spiel, seed: s, aufgabe: probeAufgabe(art.bahn, s, w), onergebnis: (e) => ergebnis('zielschiessen', e) };
+      // Platzhalter (Kampf im Kern, App folgt): Der Kampf steht noch nicht in `SPIELE`; er kommt mit dem App-Teil.
+      case 'kampf': throw new Error('Den Kampf gibt es auf der Entwicklerseite noch nicht.');
       case 'kartelesen': {
         const k = probeKarte(art.schatzsuche, s);
         return { spiel: art.spiel, aufgabe: k.aufgabe, quellen: k.quellen, onergebnis: (e) => gegraben(art.schatzsuche, s, e) };

@@ -111,6 +111,9 @@ export const KATALOG = {
   einschaetzung: e('festtage', 'Einschätzung', 'Sagt, was dein Drache erwarten kann: Favorit, Podestkandidat, Außenseiter oder chancenlos. Zahlen dazu zeigt der Messstand.'),
   korridor: e('festtage', 'Basiswert und Korridor', 'Der Basiswert ist die Stärke deines Drachen in der Schau. Der Korridor zeigt, wie weit die Vorführung das Ergebnis nach oben oder unten verschiebt.', ['richterpunkte']),
   rennzeit: e('festtage', 'Rennzeit', 'Die schnellste Zeit gewinnt. Alle fliegen dieselbe Strecke; das Tempo bringt der Drache mit, Tore, Sprints und Windschatten sind dein Spiel. Ein verpasstes Tor kostet Strafzeit.', ['rennen']),
+  // Kampf (Kern gebaut, App folgt): vorläufige Einträge, abzunehmen.
+  kampf: e('festtage', 'Kampf', 'Ein Schaukampf nach Turnierregeln: Jeder Drache trägt drei Bänder. Wer einen Gang gewinnt, reißt dem anderen eines ab. Dein Drache kämpft gegen einen zugelosten Gegner; je Gestüt kämpft ein Drache.', ['kampfwertung']),
+  kampfwertung: e('festtage', 'Wertung im Kampf', 'Sieger stehen vor Verlierern. Unter ihnen zählen die Punkte: abgerissene Bänder, wie deutlich die Gänge gewonnen waren und die eigenen Bänder, die noch hängen.', ['kampf']),
   schiesspunkte: e('festtage', 'Punkte beim Schießen', 'Jeder Schuss zählt seinen Ring, von 10 in der Mitte bis 1 außen. Ein zersprungener Krug zählt 10, einer mit Sprung 3. Die meisten Punkte gewinnen.', ['zielschiessen']),
   richterpunkte: e('festtage', 'Richterpunkte', 'Die Erscheinung deines Drachen steht vor der Vorführung fest. Nach jeder Runde gibt der Richter Punkte dazu. Die meisten Punkte gewinnen.', ['korridor', 'schau']),
   ausschlag: e('festtage', 'Was den Ausschlag gab', 'Wie stark dein Drache im Feld stand und wie gut der Start geführt war. Beides zusammen ergibt den Platz.', ['fuehrungsguete']),

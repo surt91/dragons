@@ -25,6 +25,8 @@ export const AUSHANG = {
   schau: { bild: 'stadt/aushang-schau', flaeche: [0.12, 0.38, 0.88, 0.76] },
   rennen: { bild: 'stadt/aushang-rennen', flaeche: [0.11, 0.38, 0.89, 0.79] },
   zielschiessen: { bild: 'stadt/aushang-zielschiessen', flaeche: [0.11, 0.39, 0.89, 0.78] },
+  // Platzhalter (Kampf im Kern, Bilder folgen): Fehlt das Bild, steht der Aushang der Schau da, als Platzhalter gekennzeichnet.
+  kampf: { bild: 'stadt/aushang-kampf', flaeche: [0.12, 0.38, 0.88, 0.76] },
 } as const satisfies Readonly<Record<Disziplin, { bild: string; flaeche: Beschriftung['flaeche'] }>>;
 
 /** Leicht schräg angepinnt: Drehung je Platz in Grad. */
@@ -98,8 +100,9 @@ export function aufbauenStadt(k: RaumKontext, v: Variante): Szene {
     const wann = t.woche === s.woche ? 'diese Woche' : `in ${anzahl(t.woche - s.woche, 'Woche', 'Wochen')}`;
     const hotspot = { text: `Aushang: ${t.name}, ${wann} – Anschlagbrett`, aktion: brett, zeiger: 'ansehen' as const };
     const aushang = AUSHANG[t.disziplin];
+    const gemalt = gibtBild(aushang.bild);
     objekte.push({
-      art: 'bild', id: `plakat-${t.id}`, anker: `plakat-${i + 1}`, bild: aushang.bild, x: a.x, y: a.y, h: a.h ?? 96,
+      art: 'bild', id: `plakat-${t.id}`, anker: `plakat-${i + 1}`, bild: gemalt ? aushang.bild : AUSHANG.schau.bild, ...(gemalt ? {} : { platzhalter: true }), x: a.x, y: a.y, h: a.h ?? 96,
       beschriftung: aushangText(t, wann, aushang.flaeche, DREHUNG[i % DREHUNG.length]!), schatten: { breite: 0.7, hoehe: 0.06, deckung: 0.25 }, hotspot,
     });
   });

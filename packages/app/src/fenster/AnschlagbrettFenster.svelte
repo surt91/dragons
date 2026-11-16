@@ -8,6 +8,8 @@
   die nächsten beiden Festtage und Knöpfe zu Jahreswertung und letzten Ergebnissen – im Normalfall ohne Scrollen. Damit
   drei Plakate nebeneinander passen, stehen Zahlen, Einflüsse und Gegner der Aussicht aufklappbar.
   In der Dorfliga wird das Nenngeld bei leerer Truhe angeschrieben.
+  Im Kampf nennt das Plakat die Ringregel (was sie bevorzugt) und den zugelosten Gegner (ADR 0028); geschonte Drachen
+  stehen mit „geschont“ in der Wahl und mit dem Grund darunter (`pruefeStart` fragt `einsatzGrund`).
   Steht das Aushängeschild eines Rivalen im Feld (ADR 0027), nennt das Plakat es mit Kopf und Züchter; in der Liste der
   Gegner trägt der Starter seinen Namen. Ein Klick öffnet die Rivalen-Karte.
   Plakate und rechte Spalte schneiden je für sich (`data-schnittspalte`, schnittkante.ts): Bei großer Schrift hatten die
@@ -18,7 +20,7 @@
     ARTEN, type Disziplin, EINSCHAETZUNG_NAMEN, type Fuehrung, LIGA_REIHENFOLGE, LIGEN, type Liga, NENNUNGSLIMIT, type Startaussicht,
     type Veranstaltung, anschlagbrett, artBezeichnung, bereiteStartVor, besterCoach, eigeneDrachen, festtagVorschau, kalender,
     ergebnisText, istUnterwegs, offenerSelbstStart, pruefeFuehrung, rennGewichte, setzeFuehrung, startaussicht, zielGewichte,
-    aushaengeschilderImFeld, RINGREGELN, ringregelVon,
+    aushaengeschilderImFeld, schonungsGrund,
   } from '@drachen/kern';
   import AushaengeschildMarke from '../lib/komponenten/AushaengeschildMarke.svelte';
   import type { InfoSchluessel } from '../lib/katalog.ts';
@@ -95,8 +97,8 @@
       case 'schau': return null;
       case 'rennen': return gewichtText(rennGewichte(v));
       case 'zielschiessen': return gewichtText(zielGewichte(v));
-      // Platzhalter (Kampf im Kern, App folgt): die Ringregel in einem Satz; Gegner und Ringregel zeigt der App-Teil richtig.
-      case 'kampf': return RINGREGELN[ringregelVon(v)].bevorzugt;
+      // Im Kampf zeigt das Plakat Ringregel und Losgegner eigens (`AnschlagEintrag.kampf`).
+      case 'kampf': return null;
       default: return v.disziplin satisfies never;
     }
   }
@@ -156,6 +158,17 @@
               <span>{kopf.titel}<Info von={anzeige.info} />{#if kopf.klasse} – {kopf.klasse.text}<Info von={kopf.klasse.info} />{/if}</span>
             </h4>
             <p class="klein leise">{zaehlt ? `${zaehlt} · ` : ''}Preisgeld {p.eintraege[0]!.veranstaltung.preisgeld.join(' / ')} Gold</p>
+            {#if p.eintraege[0]!.kampf}
+              {@const k = p.eintraege[0]!.kampf}
+              <p class="klein" data-ringregel><strong>{k.ringregel.name}</strong><Info von="ringregel" />: {k.ringregel.bevorzugt}</p>
+              {#if k.gegner}
+                <p class="klein am-start" data-losgegner>
+                  <span>Zugelost:</span>
+                  {#if k.gegner.aushaengeschild}<AushaengeschildMarke rivale={k.gegner.aushaengeschild.rivale} imJahr={k.gegner.aushaengeschild.imJahr} kopf={28} zuechter />{:else}<strong>{k.gegner.name}</strong>{/if}
+                  <span class="leise">{ARTEN[k.gegner.art].name} · {k.gegner.gestuet}</span>
+                </p>
+              {/if}
+            {/if}
             {#if schilder.length > 0}
               <p class="klein am-start" data-am-start>
                 <span>Am Start<Info von="aushaengeschild" />:</span>
@@ -175,7 +188,7 @@
             {:else if drachen.length > 0}
               <label class="feld"><span class="klein">Drache</span>
                 <select value={dId} onchange={(e) => (wahl[p.schluessel] = e.currentTarget.value)}>
-                  {#each drachen as d (d.id)}<option value={d.id}>{kurzname(d)}, {artBezeichnung(d.artanteile)}{istUnterwegs(s, d.id) ? ' – unterwegs' : plakatGrund(s, brett, p, d.id) ? ' – geht nicht' : ''}</option>{/each}
+                  {#each drachen as d (d.id)}<option value={d.id}>{kurzname(d)}, {artBezeichnung(d.artanteile)}{istUnterwegs(s, d.id) ? ' – unterwegs' : schonungsGrund(s, d.id) ? ' – geschont' : plakatGrund(s, brett, p, d.id) ? ' – geht nicht' : ''}</option>{/each}
                 </select>
               </label>
               {#if p.klassen && v && dId}

@@ -8,7 +8,6 @@ Stand: 2026-11-16. `main` ist gepusht: Trainingsplatz und Trophäenzimmer stehen
 
 - Zweig `trophaeenzimmer-2`: Überarbeitung nach der Rückmeldung des Auftraggebers vom 2026-11-17 (keine sichtbaren leeren Plätze, Ziehen direkt im Raum, oberstes Schrankfach doppelt hoch für große Pokale, Ehrenplätze auf Podesten, Stücke mit eigener fester Größe, Truhe an der Wand, Raum in anreihbaren Abschnitten, Aussehen je Stufe frei). Mit Skizzen; danach neue Bilder, die Schaustücke als Einzelbilder in hoher Auflösung (Versuch in [Bild-Pipeline](beobachtungen/bild-pipeline.md), Bögen unter `packages/app/screenshots/pokale-versuch/`).
 - Zweig `rivalen`: fünf Züchter, Aushängeschild-Drachen (abgeleitet), Briefe, Rivalen-Karte; Porträts erst nach Abnahme der Namen.
-- Zweig `kleine-punkte`: Bewegung ruht bei offenem Fenster, rund 1 MB Texturen in Stufe 2, Richterfigur je Veranstaltung, Drache im Zielschießen größer und links angeschnitten.
 
 Solange ein Bilder-Agent erzeugt, die Abschlussprüfung mit `--lokal` fahren: Zweimal verloren Tests auf dem Server dabei die Grafikkarte.
 

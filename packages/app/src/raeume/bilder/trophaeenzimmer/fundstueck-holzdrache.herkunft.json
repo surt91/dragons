@@ -1,103 +1,34 @@
 {
-  "art": "insitu",
-  "auftrag": "tz-fundstueck-holzdrache",
+  "stueck": "holzdrache",
+  "schluessel": "trophaeenzimmer/fundstueck-holzdrache",
   "seed": 6,
-  "prompt": "Image 1 shows a festive trophy room: a wine-red damask wall above walnut panelling and a large glass display case in a gilded oak frame, lined with deep blue velvet with a red rectangular frame drawn on it. Draw a small carved wooden dragon exactly inside the red frame, filling it: a small carved figure of a sitting dragon with folded wings and a curled tail, carved from oak and darkened almost black-brown by smoke, the knife marks still visible, standing on the velvet floor of the case. It carries no letters, numbers, symbols or writing of any kind. Draw it from the same viewpoint as the room, in the same light, at the size of the frame and with the same line width as the room around it. It casts no shadow, and no shadow is painted anywhere. Then remove the red frame completely and keep everything else in image 1 exactly unchanged. Same hand-coloured pen drawing: warm brown ink line work with fine hatching, transparent watercolour washes and cream paper left open for the lights; no opaque paint, no smooth digital shading, no white borders or white outlines around anything.",
-  "referenzen": [
-    "app:trophaeenzimmer/trophaeenzimmer-3 (Ausschnitt ab 800,480, 2.5-fach, roter Zielrahmen (1088, 628, 1152, 692))"
+  "stem": "s6",
+  "groesse": [
+    1136,
+    1136
   ],
-  "hintergrund": "trophaeenzimmer/trophaeenzimmer-3",
-  "hintergrund_blob": "3e0b145040805cc654594da2662f0dc66a1f0376",
-  "rahmen": [
-    1088,
-    628,
-    1152,
-    692
-  ],
-  "fenster": [
-    800,
-    480,
-    2.5
-  ],
+  "kamera": "fundstueck",
+  "basis": null,
   "stil": "papier-federaquarell",
   "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
-  "werkzeug": "werkzeuge/raeume/insitu.py",
-  "dauer": 6.1,
+  "prompt": "A single object drawn as a hand-coloured pen drawing like a naturalist's study: firm, lively line work in warm brown ink with fine parallel hatching in the shadows, washed over with transparent watercolour in natural colours so that the ink lines show through everywhere, on cream paper that is left open for the lights. Metal is described with ink hatching and a few light washes, its highlights left as bare paper; no opaque paint, no smooth digital shading, no glossy photographic reflections, no white border or white outline around it. Seen from the front and a little from above, like a precious find resting on a gently slanted board in a display case just below eye level. Lit softly from the upper left. It rests directly on its own underside on that invisible surface: no stand, no pedestal, no base, no cushion. Only this single object, isolated on plain cream paper, nothing else: no board, no velvet, no background, no shadow. Centered, filling most of the image with a small margin. A small carved figure of a sitting dragon with folded wings and a curled tail, carved from oak and darkened almost black-brown by smoke, the knife marks still visible, sitting on its own flat underside. It carries no letters, numbers, symbols or writing of any kind.",
+  "dauer": 28.2,
+  "werkzeug": "werkzeuge/raeume/schaustuecke.py",
   "freistellen": {
-    "prompt": "Keep the carved dragon exactly as it is, with all its parts and colours. Paint everything else in the picture – the background, the walls, the floor and everything around it – in one flat, uniform pure green colour (#00FF00) without any texture, lines or shading. Nothing else changes.",
+    "prompt": "Keep the carved dragon exactly as it is, with all its parts, colours and lines. Paint everything else in the picture – the background, the paper, the ground and any shadow – in one flat, uniform pure green colour (#00FF00) without any texture, lines or shading. Nothing else changes.",
     "seed": 3,
-    "ausschnitt": [
-      558,
-      314,
-      1042,
-      586
-    ]
+    "farbe": "gruen",
+    "loecher": "klein",
+    "werkzeug": "werkzeuge/raeume/freistellen.py"
   },
-  "registrierung": {
-    "massstab": 1.0,
-    "dx": 6,
-    "dy": 0,
-    "korrelation": 0.9197
-  },
-  "urteil": "ok",
-  "bbox_buehne": [
-    1089.2,
-    627.6,
-    1154.4,
-    690.0
+  "freigestellt": [
+    487,
+    596
   ],
-  "zoom": 2.5,
-  "guete": 4.85,
-  "stem": "tz-fundstueck-holzdrache:s6",
-  "messung": {
-    "rechteck": [
-      618,
-      302,
-      1048,
-      630
-    ],
-    "drift_ring": 4.81,
-    "drift_global": 11.87,
-    "registrierung": {
-      "massstab": 1.0,
-      "dx": 0,
-      "dy": 0,
-      "korrelation": 0.9127
-    },
-    "flaeche_geraet": 17385,
-    "soll_flaeche": 14080,
-    "flaeche_objekt": 17844,
-    "flaeche_umfeld": 20806,
-    "randberuehrung": 0.0,
-    "hintergrund_anteil": 0.0,
-    "unten": 524,
-    "oben": 369,
-    "mitte_x": 807,
-    "hoehe": 158,
-    "breite": 190,
-    "fuss_abstand": -6,
-    "mitte_abstand": 7,
-    "ok": true,
-    "schatten_bbox": [
-      712,
-      483,
-      946,
-      554
-    ],
-    "glanz_bbox": [
-      713,
-      357,
-      922,
-      534
-    ],
-    "freistellen": {
-      "iou_differenzmaske": 0.873,
-      "versatz": [
-        0,
-        0
-      ]
-    },
-    "massstab_ist": 1.01
-  },
-  "geliefert": "2026-11-16 06:20"
+  "geliefert": "2026-11-16 12:13",
+  "lieferung": {
+    "kante": 600,
+    "guete": 82,
+    "alpha": 90
+  }
 }

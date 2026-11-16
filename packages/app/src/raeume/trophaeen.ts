@@ -1,7 +1,7 @@
 /**
- * Bilder der ausstellbaren Stücke (Kontor und Trophäenzimmer, ADR 0023): gemalte Trophäen (in situ im Pokalschrank des
- * Kontors gezeichnet, werkzeuge/raeume/insitu.py `kontor-trophaee-*`), die Plakette der Stapel und die gezeichneten
- * Platzhalter für das, wovon es kein Bild gibt. Rein; die Bühne und die Fenster nutzen es.
+ * Bilder der ausstellbaren Stücke (Kontor und Trophäenzimmer, ADR 0023): gemalte Trophäen in zwei Fassungen (`Fassung`),
+ * die Plakette der Stapel und die gezeichneten Platzhalter für das, wovon es kein Bild gibt. Rein; die Bühne und die
+ * Fenster nutzen es.
  */
 import type { AusstellstueckInfo, Besitzstueck, ErinnerungsArt, Liga, Seltenheit, Trophaee, TrophaeenArt } from '@drachen/kern';
 import { bild, gibtBild } from './bilder.ts';
@@ -31,17 +31,34 @@ export function trophaeenRequisit(t: Trophaee): Requisit {
 }
 
 /**
- * Gemaltes Bild einer Trophäe: Pokale je Disziplin und Material, Rosetten in Silber und Bronze, Meisterpokal,
- * Championpokal (Gold), Ehrenteller, gerahmte Urkunde. `null`, wenn es keines gibt.
+ * Wo ein Stück gezeigt wird, und damit welches Bild: im Regal des Kontors die kleinen Bilder, die dort in situ gemalt
+ * sind (werkzeuge/raeume/insitu.py `kontor-trophaee-*`; klein wirken sie besser als verkleinerte große), im
+ * Trophäenzimmer und in seinen Fenstern die Einzelbilder in hoher Auflösung (werkzeuge/raeume/schaustuecke.py).
  */
-export function trophaeenBild(t: Trophaee): BildId | null {
+export type Fassung = 'kontor' | 'zimmer';
+
+/** Ordner und Präfix der Trophäenbilder je Fassung. */
+const TROPHAEEN_FASSUNG = {
+  kontor: 'kontor/trophaee-',
+  zimmer: 'trophaeenzimmer/trophaee-',
+} as const satisfies Readonly<Record<Fassung, string>>;
+
+/**
+ * Gemaltes Bild einer Trophäe in der Fassung `fassung`: Pokale je Disziplin und Material, Rosetten in Silber und
+ * Bronze, Meisterpokal, Championpokal (Gold), Ehrenteller, gerahmte Urkunde. `null`, wenn es keines gibt. Die Urkunde
+ * ist flach (`TROPHAEEN_FORM`) und steht nur im Kontor-Regal; im Zimmer ist sie die Erinnerung „Zuchterfolg“, darum
+ * hat sie nur die kleine Fassung.
+ */
+export function trophaeenBild(t: Trophaee, fassung: Fassung): BildId | null {
+  const ordner = TROPHAEEN_FASSUNG[fassung];
   switch (t.art) {
     case 'pokal': {
       const { material } = t.liga === null ? OHNE_LIGA : LIGA_MATERIAL[t.liga];
-      return t.disziplin ? `kontor/trophaee-${t.disziplin}-${material}` : null;
+      return t.disziplin ? `${ordner}${t.disziplin}-${material}` : null;
     }
-    case 'rosette': return `kontor/trophaee-rosette-${t.stufe === 'bronze' ? 'bronze' : 'silber'}`;
-    case 'meisterpokal': case 'championpokal': case 'ehrenteller': case 'urkunde': return `kontor/trophaee-${t.art}`;
+    case 'rosette': return `${ordner}rosette-${t.stufe === 'bronze' ? 'bronze' : 'silber'}`;
+    case 'meisterpokal': case 'championpokal': case 'ehrenteller': return `${ordner}${t.art}`;
+    case 'urkunde': return `${TROPHAEEN_FASSUNG.kontor}urkunde`;
     default: return t.art satisfies never;
   }
 }
@@ -62,13 +79,13 @@ export type StueckAnsicht =
   | { readonly art: 'requisit'; readonly requisit: Requisit; readonly platzhalter: true };
 
 /**
- * Bild eines Stücks: Trophäen und Fundstücke gemalt (`trophaeenzimmer/fundstueck-<id>`); fehlt ein Bild, ein
- * gezeichneter Platzhalter (Trophäe nach Art, Fundstück nach Seltenheit).
+ * Bild eines Stücks in der Fassung `fassung`: Trophäen und Fundstücke gemalt (`trophaeenzimmer/fundstueck-<id>`, nur im
+ * Zimmer); fehlt ein Bild, ein gezeichneter Platzhalter (Trophäe nach Art, Fundstück nach Seltenheit).
  */
-export function stueckAnsicht(s: Besitzstueck): StueckAnsicht {
+export function stueckAnsicht(s: Besitzstueck, fassung: Fassung): StueckAnsicht {
   switch (s.art) {
     case 'trophaee': {
-      const b = trophaeenBild(s.trophaee);
+      const b = trophaeenBild(s.trophaee, fassung);
       return b && gibtBild(b)
         ? { art: 'bild', bild: b, platzhalter: false }
         : { art: 'requisit', requisit: trophaeenRequisit(s.trophaee), platzhalter: true };
@@ -118,7 +135,7 @@ export function erinnerungBild(art: ErinnerungsArt): BildId | null {
  */
 export function stueckMass(s: Besitzstueck): { readonly b: number; readonly h: number } {
   const kasten = stueckKasten(s);
-  const a = stueckAnsicht(s);
+  const a = stueckAnsicht(s, 'zimmer');
   switch (a.art) {
     case 'bild': {
       const e = bild(a.bild);

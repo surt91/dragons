@@ -7,7 +7,7 @@
   "verfahren": "wandvorlage",
   "wandvorlage": {
     "datei": "werkzeuge/raeume/vorlagen/trophaeenzimmer-wand-1.webp",
-    "blob": "e2cd8f8b7e598c91b7938872bf3609f0c8d2342f",
+    "blob": "db2c19123d57a6ddfa1a49be9aefac79ea3618a5",
     "x": 2000
   },
   "kontext": null,
@@ -17,39 +17,39 @@
   ],
   "stil": "papier-federaquarell",
   "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
-  "prompt": "This picture shows the bare wall of a solemn, festive trophy hall in an old manor house, already finished, with a few rough flat blocks of colour in front of it. Turn the blocks into finished furniture and lamps with exactly the layout and proportions of the blocks, drawn in exactly the same technique, colours and light as the wall. In the middle a glass display case on a low wooden stand with four legs. Inside, deep blue velvet fills the whole case exactly where the blue block is: one large, gently slanted velvet board like a jeweller's display, its smooth surface tilted towards the viewer, rising from the front glass at the bottom to the back of the case at the top. The case is completely empty. A brass chandelier with candles hangs from the ceiling exactly where the blocks show. The wall above the furniture stays bare wallpaper: no pictures, no frames, no hooks, no lighter patches. Everything is empty: no trophies, no cups, no objects, no candlesticks on the furniture, no people, no animals, no signs, no lettering. Keep the wall exactly as it is, with exactly the same colours and brightness: the wallpaper, the ceiling, the mouldings, the panelling and the floor stay unchanged; only add soft contact shadows where furniture stands. Same hand-coloured pen drawing: warm brown ink line work with fine hatching, transparent watercolour washes and cream paper left open for the lights; no opaque paint, no smooth digital shading, no white borders or white outlines around anything.",
+  "prompt": "This picture shows the bare wall of a solemn, festive trophy hall in an old manor house, already finished, with a few rough flat blocks of colour in front of it. Turn the blocks into finished furniture and lamps with exactly the layout and proportions of the blocks, drawn in exactly the same technique, colours and light as the wall. In the middle a glass display case on a low wooden stand with four legs. Inside, deep blue velvet fills the whole case exactly where the blue block is: one large velvet board like a jeweller's display, gently tilted towards the viewer, seen almost straight from the front, so that it appears as a rectangle: its upper edge is as wide as its lower edge and it reaches from the left glass to the right glass and from the bottom to the top of the case. The case is completely empty. A brass chandelier with candles hangs from the ceiling exactly where the blocks show. The wall above the furniture stays bare wallpaper: no pictures, no frames, no hooks, no lighter patches. Everything is empty: no trophies, no cups, no objects, no candlesticks on the furniture, no people, no animals, no signs, no lettering. Keep the wall exactly as it is, with exactly the same colours and brightness: the wallpaper, the ceiling, the mouldings, the panelling and the floor stay unchanged; only add soft contact shadows where furniture stands. Same hand-coloured pen drawing: warm brown ink line work with fine hatching, transparent watercolour washes and cream paper left open for the lights; no opaque paint, no smooth digital shading, no white borders or white outlines around anything.",
   "dauer": 8.1,
   "werkzeug": "werkzeuge/raeume/abschnitte.py",
   "ausgleich": {
     "matrix": [
       [
-        0.98069,
-        0.00136,
-        5.27564
+        0.98114,
+        0.00189,
+        4.77644
       ],
       [
-        0.00062,
-        1.00219,
-        -0.21586
+        1e-05,
+        1.00168,
+        -0.17479
       ]
     ],
     "rest": {
-      "wiedergefunden": 0.905,
-      "versatz_median_px": 0.0,
-      "versatz_p90_px": 3.4,
+      "wiedergefunden": 0.952,
+      "versatz_median_px": 0.5,
+      "versatz_p90_px": 14.0,
       "anteil_bis_3px": 0.762
     },
     "nieten": []
   },
   "farbe": {
     "faktor_mittel": [
-      1.018,
-      1.019,
-      1.024
+      1.012,
+      1.012,
+      1.011
     ],
     "faktor_spanne": [
-      0.985,
-      1.062
+      0.966,
+      1.048
     ]
   },
   "schnitt": {
@@ -58,40 +58,43 @@
         2,
         47
       ],
-      "abweichung": 17.6
+      "abweichung": 16.4
     },
     "rechts": {
       "spalten": [
         2,
         47
       ],
-      "abweichung": 19.2
+      "abweichung": 15.7
     }
   },
   "messung": {
     "kanten": {},
     "aus_raster": [],
     "papierrand": {
-      "links": 1.3,
-      "rechts": 4.6
+      "links": 1.2,
+      "rechts": 4.5
     },
-    "saettigung": 0.629,
-    "helligkeit": 151.3
+    "farbflaechen": {
+      "Samt unter dem Raster": 1.0
+    },
+    "saettigung": 0.634,
+    "helligkeit": 150.3
   },
   "naehte": {
     "ehrenhalle|vitrine": {
-      "kante": 7.03,
-      "koernung": 21.28,
-      "hell": 1.74,
+      "kante": 7.04,
+      "koernung": 21.0,
+      "hell": 1.97,
       "ok": true
     },
     "vitrine|erinnerungen": {
-      "kante": 7.52,
-      "koernung": 7.34,
-      "hell": 1.76,
+      "kante": 7.48,
+      "koernung": 7.45,
+      "hell": 1.74,
       "ok": true
     }
   },
-  "geliefert": "2026-11-16 11:44",
+  "geliefert": "2026-11-16 12:34",
   "webp_qualitaet": 82
 }

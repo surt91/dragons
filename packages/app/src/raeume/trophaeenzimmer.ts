@@ -60,7 +60,7 @@ export function stueckFuss(v: Variante, z: ReturnType<typeof trophaeenzimmer>, s
 
 /** Ein Stück als Bühnenobjekt in seiner Darstellungsgröße (`stueckMass`) mit dem Fuß auf (x, y). */
 export function stueckObjekt(s: AusstellstueckInfo, id: string, ankerId: string, x: number, y: number, hotspot?: Hotspot): Objekt[] {
-  const a = stueckAnsicht(s);
+  const a = stueckAnsicht(s, 'zimmer');
   const m = stueckMass(s);
   const hs = hotspot ? { hotspot } : {};
   switch (a.art) {

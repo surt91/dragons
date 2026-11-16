@@ -17,7 +17,7 @@
   }
 
   let { stueck, massstab }: Props = $props();
-  const ansicht = $derived(stueckAnsicht(stueck));
+  const ansicht = $derived(stueckAnsicht(stueck, 'zimmer'));
   const mass = $derived(stueckMass(stueck));
   const breite = $derived(mass.b * massstab);
   const hoehe = $derived(mass.h * massstab);

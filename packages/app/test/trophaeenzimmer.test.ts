@@ -6,7 +6,8 @@
  */
 import { describe, expect, it } from 'vitest';
 import {
-  type AusstellstueckInfo, BESONDERE_FUNDSTUECKE, SELTENHEITEN, type Spielstand, TROPHAEENZIMMER_STUFEN, baueAus, erinnerungen, gebaeudeStufe,
+  type AusstellstueckInfo, BESONDERE_FUNDSTUECKE, DISZIPLINEN, LIGA_REIHENFOLGE, SELTENHEITEN, type Spielstand, TROPHAEEN_ARTEN, type Trophaee,
+  TROPHAEENZIMMER_STUFEN, baueAus, erinnerungen, gebaeudeStufe,
   haengeAuf, legeInsLager, moeglicheLagen, neuesSpiel, stelleAuf, trophaeenzimmer, zimmerMasse,
 } from '@drachen/kern';
 import { DEMOS } from '../src/lib/demo.ts';
@@ -23,7 +24,7 @@ import { KONTOR_VARIANTEN } from '../src/raeume/daten/kontor.ts';
 import { szeneFuer, zurueckAus } from '../src/raeume/index.ts';
 import { TUER_BILD } from '../src/raeume/kontor.ts';
 import { aufbauenTrophaeenzimmer, rahmenGroesse, rahmenInnen, stueckFuss } from '../src/raeume/trophaeenzimmer.ts';
-import { erinnerungBild, stueckMass } from '../src/raeume/trophaeen.ts';
+import { erinnerungBild, stueckMass, trophaeenBild } from '../src/raeume/trophaeen.ts';
 import type { Objekt, Szene, Variante } from '../src/raeume/typen.ts';
 
 const demo = DEMOS.trophaeenzimmer().stand;
@@ -306,12 +307,27 @@ describe('Stücke im Raum', () => {
   });
 
   it('jedes besondere Fundstück hat sein gemaltes Bild', () => {
-    // Noch ohne Bild (gezeichnete Form je Seltenheit, eingetragen in design/beobachtungen/raeume-und-bilder.md):
-    // die Eisblume der Expedition zum Himmelsgletscher (ADR 0025)
-    const ohneBild = new Set(['gletscherkristall']);
-    for (const id of Object.keys(BESONDERE_FUNDSTUECKE).filter((x) => !ohneBild.has(x))) {
+    for (const id of Object.keys(BESONDERE_FUNDSTUECKE)) {
       expect(gibtBild(`trophaeenzimmer/fundstueck-${id}`), id).toBe(true);
       expect(istPlatzhalter(`trophaeenzimmer/fundstueck-${id}`), id).toBe(false);
+    }
+  });
+
+  it('jede Trophäe hat ihr Bild im Kontor (klein) und im Trophäenzimmer (groß)', () => {
+    const muster = (art: Trophaee['art'], liga: Trophaee['liga'], disziplin: Trophaee['disziplin'], stufe: Trophaee['stufe']): Trophaee => ({
+      schluessel: `${art}:${liga}:${disziplin}:${stufe}`, art, name: art, liga, disziplin, platz: 1, stufe, anzahl: 1, einzelstueck: false, woche: 1, drachen: [],
+    });
+    const alle = TROPHAEEN_ARTEN.flatMap((art) => [null, ...LIGA_REIHENFOLGE].flatMap((liga) => DISZIPLINEN.flatMap((d) =>
+      (['gold', 'silber', 'bronze'] as const).map((stufe) => muster(art, liga, d, stufe)))));
+    for (const t of alle) {
+      for (const fassung of ['kontor', 'zimmer'] as const) {
+        const b = trophaeenBild(t, fassung);
+        expect(b, `${t.schluessel} ${fassung}`).not.toBeNull();
+        expect(gibtBild(b!), `${b}`).toBe(true);
+        expect(istPlatzhalter(b!), `${b}`).toBe(false);
+      }
+      // groß ist ein eigenes Bild (außer der flachen Urkunde, die im Zimmer nicht steht)
+      if (t.art !== 'urkunde') expect(trophaeenBild(t, 'zimmer')).not.toBe(trophaeenBild(t, 'kontor'));
     }
   });
 
@@ -322,7 +338,7 @@ describe('Stücke im Raum', () => {
     const champion = trophaeenzimmer(mit).truhe.find((x) => x.art === 'trophaee' && x.trophaee.art === 'championpokal')!;
     expect(champion).toBeDefined();
     const o = objekt(szeneFuer('trophaeenzimmer', stelleAuf(mit, champion.stueck, { ort: 'ehrenplatz', platz: 1 })), `stueck-${champion.schluessel}`);
-    expect(o).toMatchObject({ art: 'bild', bild: 'kontor/trophaee-championpokal' });
+    expect(o).toMatchObject({ art: 'bild', bild: 'trophaeenzimmer/trophaee-championpokal' });
     expect(o && 'platzhalter' in o ? o.platzhalter : undefined).toBeUndefined();
   });
 

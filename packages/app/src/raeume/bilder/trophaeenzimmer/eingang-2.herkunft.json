@@ -1,0 +1,105 @@
+{
+  "raum": "trophaeenzimmer",
+  "stufe": 2,
+  "abschnitt": "eingang",
+  "seed": 4,
+  "stem": "s4",
+  "verfahren": "wandvorlage",
+  "wandvorlage": {
+    "datei": "werkzeuge/raeume/vorlagen/trophaeenzimmer-wand-2.webp",
+    "blob": "e14d795f869c0a576f1cb9113050006ea11e24d1",
+    "x": 0
+  },
+  "kontext": null,
+  "arbeitsgroesse": [
+    1024,
+    928
+  ],
+  "stil": "papier-federaquarell",
+  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+  "prompt": "This picture shows the bare wall of a grand, festive trophy hall in a noble manor house, already finished, with a few rough flat blocks of colour in front of it. Turn the blocks into finished furniture and lamps with exactly the layout and proportions of the blocks, drawn in exactly the same technique, colours and light as the wall. On the far left a tall panelled door in a heavy moulded frame crowned by a carved pediment. On the right a tall open display cabinet of walnut without doors standing against the wall, its back wall dark, with three open compartments: a tall upper compartment and below it two lower ones, each half as tall, above a closed plinth; its plain shelf boards run across the whole width exactly where the blocks show them; a moulded cornice on top with a small carved and gilded crest in its middle; completely empty. A large brass chandelier with many candles hangs from the ceiling exactly where the blocks show. Near the left and the right end two slender gilded pilasters stand against the wall. The wall above the furniture stays bare wallpaper: no pictures, no frames, no hooks, no lighter patches. Everything is empty: no trophies, no cups, no objects, no candlesticks on the furniture, no people, no animals, no signs, no lettering. Keep the wall exactly as it is, with exactly the same colours and brightness: the wallpaper, the ceiling, the mouldings, the panelling and the floor stay unchanged; only add soft contact shadows where furniture stands. Same hand-coloured pen drawing: warm brown ink line work with fine hatching, transparent watercolour washes and cream paper left open for the lights; no opaque paint, no smooth digital shading, no white borders or white outlines around anything.",
+  "dauer": 20.3,
+  "werkzeug": "werkzeuge/raeume/abschnitte.py",
+  "ausgleich": {
+    "matrix": [
+      [
+        0.99966,
+        -0.00383,
+        -0.52614
+      ],
+      [
+        -0.00162,
+        0.96796,
+        15.2925
+      ]
+    ],
+    "rest": {
+      "wiedergefunden": 0.796,
+      "versatz_median_px": 2.2,
+      "versatz_p90_px": 15.1,
+      "anteil_bis_3px": 0.463
+    },
+    "nieten": [
+      "dunkel 26%, außerhalb der dunklen Flächen der Vorlage 8% (Original mit Flecken)",
+      "verzogen (Maßstab 1.000 × 0.968)",
+      "nicht deckungsgleich (Rest Median 2.2 px, 46% ≤ 3 px)"
+    ]
+  },
+  "farbe": {
+    "faktor_mittel": [
+      1.07,
+      0.921,
+      0.875
+    ],
+    "faktor_spanne": [
+      0.7,
+      1.25
+    ]
+  },
+  "schnitt": {
+    "rechts": {
+      "spalten": [
+        2,
+        47
+      ],
+      "abweichung": 234.2
+    }
+  },
+  "messung": {
+    "kanten": {
+      "Fachboden 1": {
+        "soll": 472,
+        "ist": 476,
+        "abweichung": 4
+      },
+      "Fachboden 2": {
+        "soll": 602,
+        "ist": 600,
+        "abweichung": -2
+      },
+      "Fachboden 3": {
+        "soll": 732,
+        "ist": 737,
+        "abweichung": 5
+      }
+    },
+    "aus_raster": [],
+    "papierrand": {
+      "links": 2.9,
+      "rechts": 0.0
+    },
+    "farbflaechen": {},
+    "saettigung": 0.679,
+    "helligkeit": 134.3
+  },
+  "naehte": {
+    "eingang|ehrenhalle": {
+      "kante": 7.07,
+      "koernung": 9.04,
+      "hell": 1.56,
+      "ok": true
+    }
+  },
+  "geliefert": "2026-11-16 12:34",
+  "webp_qualitaet": 82
+}

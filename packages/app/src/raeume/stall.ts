@@ -12,7 +12,7 @@
  */
 import {
   AUFZUCHT, type Drache, JAHRESZEIT_NAMEN, SCHWERPUNKTE_JE_JAHRESZEIT, besondereTage, gebaeudeInfo, gebaeudeStufe,
-  aussehenVon, lebensphase, pokale, schonungsGrund, unterbringung, unterwegs, zuwendungsplan,
+  aussehenVon, ehrentitel, lebensphase, pokale, schonungsGrund, unterbringung, unterwegs, zuwendungsplan,
 } from '@drachen/kern';
 import { tuerHoehe } from '@drachen/darstellung';
 import { fenster, zumRaum } from '../lib/fenster.ts';
@@ -143,12 +143,12 @@ export function aufbauenStall(k: RaumKontext, v: Variante): Szene {
         art: 'bild', id: `schild-${n}`, anker: `schild-${n}`, bild: 'stall/namensschild', x: sa.x, y: sa.y, b: sa.b ?? STALL_MASSE.schild,
         beschriftung: {
           flaeche: NAMENSSCHILD_FLAECHE, schrift: 'gravur',
-          zeilen: d.benannt ? [{ text: name, gross: true }, { text: schonungKurz(s, d) ?? artVon(d), groesse: 0.72 }] : [{ text: d.kennzeichen, gross: true }, { text: 'Namen geben', groesse: 0.72 }],
+          zeilen: d.benannt ? [{ text: name, gross: true }, { text: schonungKurz(s, d) ?? ehrentitel(s, d.id)[0] ?? artVon(d), groesse: 0.72 }] : [{ text: d.kennzeichen, gross: true }, { text: 'Namen geben', groesse: 0.72 }],
         },
         hotspot: schildHotspot,
       });
     } else {
-      schilder.push({ id: `schild-${n}`, x: sa.x, y: sa.y - 28, text: d.benannt ? name : 'Namen geben', klein: d.benannt ? (schonungKurz(s, d) ?? artVon(d)) : d.kennzeichen, art: d.benannt ? 'messing' : 'leer', hotspot: schildHotspot });
+      schilder.push({ id: `schild-${n}`, x: sa.x, y: sa.y - 28, text: d.benannt ? name : 'Namen geben', klein: d.benannt ? (schonungKurz(s, d) ?? ehrentitel(s, d.id)[0] ?? artVon(d)) : d.kennzeichen, art: d.benannt ? 'messing' : 'leer', hotspot: schildHotspot });
     }
 
     // Verband an der Tür eines geschonten Drachen

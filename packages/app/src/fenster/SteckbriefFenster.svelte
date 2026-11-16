@@ -5,7 +5,7 @@
 -->
 <script lang="ts">
   import {
-    startAusgangText,
+    ehrentitel, startAusgangText,
     BESCHAEFTIGUNGEN, ERBKRANKHEITEN, FUTTER, LEISTUNGSATTRIBUTE, type LocusId, pruefeRuhestand,
     pruefeVermittlung, pruefeVerkauf, schickeInRuhestand, schonungsGrund, unterwegs, sichtbareInfo, technikInfo, veranstaltung, verkaufeDrache, verkaufspreis, vermittleDrache, vermittlungspreis,
     zuchtnotizbuch,
@@ -40,6 +40,8 @@
   });
 
   const s = $derived(spiel.stand);
+  /** Titel, die der Drache heute trägt (Meister ein Jahr lang, Champion), der wichtigste zuerst (Spieltest 2, Nr. 20). */
+  const titel = $derived(ehrentitel(s, drachenId));
   const info = $derived(s.drachen[drachenId] ? sichtbareInfo(s, drachenId, zuchtnotizbuch(s)) : undefined);
   /** Begonnene und gelernte Techniken mit den Übungstagen des Kerns (mit Mentor weniger). */
   const techniken = $derived(info ? technikInfo(s, drachenId).filter((t) => t.aktiv) : []);
@@ -85,6 +87,7 @@
 
 {#if info}
   <Fenster art="buch" breite="breit" titel={info.beiname ? `${info.name}, ${info.beiname}` : info.name} untertitel="{REITER.find((r) => r.id === reiter)?.name} · {info.art} · {geschlechtZeichen(info.geschlecht)} {geschlechtText(info.geschlecht)} · {phaseName(info.lebensphase)}, {alterText(info.alterWochen)}" onschliessen={schliessen}>
+    {#if titel.length > 0}<p class="sb-ehrentitel" data-ehrentitel><Piktogramm name="pokal" /> {titel.join(' · ')}<Info von="meisterschaft" /></p>{/if}
     <Register name="Seiten des Steckbriefs" eintraege={REITER} gewaehlt={reiter} onwaehle={(id) => (reiter = id)} />
 
     {#if reiter === 'steckbrief'}
@@ -236,6 +239,12 @@
 {/if}
 
 <style>
+  .sb-ehrentitel {
+    margin: 0 0 var(--a2);
+    font-family: var(--schrift-titel);
+    font-size: 1.15em;
+    color: var(--tinte);
+  }
   .werte {
     display: grid;
     gap: 0.35rem;

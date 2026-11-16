@@ -10,13 +10,15 @@
  *   Jahres“, in der Kampfliga der Ligapokal, ADR 0033) und jeder anerkannte Farbschlag. Ein Ligakampf allein bringt kein Stück.
  */
 import { absoluteWoche, kalender } from './grundlagen.ts';
-import { DISZIPLIN_NAMEN, JAHRESWERTUNG, LIGEN } from './daten/wettbewerb.ts';
-import { GROSS_IN_LIGA, type Groesse, TROPHAEEN_FORM, TROPHAEEN_GROESSE, type TrophaeenArt } from './daten/trophaeenzimmer.ts';
+import { DISZIPLIN_NAMEN, JAHRESWERTUNG, LIGA_REIHENFOLGE, LIGEN, MEISTERSCHAFT } from './daten/wettbewerb.ts';
+import { type Groesse, TROPHAEEN_FORM, TROPHAEEN_GROESSE, type TrophaeenArt } from './daten/trophaeenzimmer.ts';
 import { ehrenSiege, wertungsTitel } from './jahreswertung.ts';
 import { wertetAlsLiga } from './kampfliga-plan.ts';
-import { type Disziplin, type Liga, type Spielstand } from './typen.ts';
-import { istChampion, istMeistersieg, meistertitel } from './wettbewerb.ts';
-import { pokale } from './wettbewerb-anzeige.ts';
+import { type Disziplin, type Ehrung, type Liga, type Spielstand } from './typen.ts';
+import { CHAMPION_SIEGE, championName, istChampion, istMeistersieg, meistertitel } from './wettbewerb.ts';
+import { ehrenplatz } from './wettbewerb-einheit.ts';
+import { stammkaempfer } from './kampfliga.ts';
+import { type Pokal, pokale } from './wettbewerb-anzeige.ts';
 
 export type { TrophaeenArt };
 
@@ -66,12 +68,12 @@ export function trophaeen(stand: Spielstand): Trophaee[] {
   for (const p of pokale(stand)) {
     if (istMeistersieg(p)) {
       stuecke.push({
-        schluessel: `meister:${p.veranstaltungId}`, art: 'meisterpokal', name: `${meistertitel(p.liga, p.disziplin)}, Jahr ${kalender(p.woche).jahr}`,
+        schluessel: pokalSchluessel(p), art: 'meisterpokal', name: `${meistertitel(p.liga, p.disziplin)}, Jahr ${kalender(p.woche).jahr}`,
         liga: p.liga, disziplin: p.disziplin, platz: 1, stufe: 'gold', anzahl: 1, einzelstueck: true, woche: p.woche, drachen: [p.drache],
       });
       continue;
     }
-    const schluessel = `stapel:${p.liga}:${p.disziplin}:${p.platz}`;
+    const schluessel = pokalSchluessel(p);
     const da = stapel.get(schluessel);
     if (da) {
       da.t = { ...da.t, anzahl: da.t.anzahl + 1, woche: Math.max(da.t.woche, p.woche) };
@@ -93,7 +95,7 @@ export function trophaeen(stand: Spielstand): Trophaee[] {
   for (const c of championtitel(stand)) {
     const drache = stand.drachen[c.drachenId]?.name ?? c.drachenId;
     stuecke.push({
-      schluessel: `champion:${c.drachenId}:${c.disziplin}`, art: 'championpokal', name: `Champion ${DISZIPLIN_NAMEN[c.disziplin]}: ${drache}`,
+      schluessel: championSchluessel(c), art: 'championpokal', name: `Champion ${DISZIPLIN_NAMEN[c.disziplin]}: ${drache}`,
       liga: null, disziplin: c.disziplin, platz: null, stufe: 'gold', anzahl: 1, einzelstueck: true, woche: c.woche, drachen: [drache],
     });
   }
@@ -101,15 +103,15 @@ export function trophaeen(stand: Spielstand): Trophaee[] {
     const rang = Math.min(3, Math.max(1, e.rang)) as 1 | 2 | 3;
     const name = rang === 1 ? `${wertungsTitel(e.liga, e.disziplin)}, Jahr ${e.jahr}` : `Jahreswertung ${LIGEN[e.liga].bezeichnung} ${DISZIPLIN_NAMEN[e.disziplin]}, Platz ${rang}, Jahr ${e.jahr}`;
     // Der Erste der Kampfliga bekommt den Ligapokal statt des Ehrentellers (ADR 0033); Zweiter und Dritter den Teller.
-    const art: TrophaeenArt = rang === 1 && wertetAlsLiga(e.disziplin) ? 'ligapokal' : 'ehrenteller';
+    const art: TrophaeenArt = bringtLigapokal(e) ? 'ligapokal' : 'ehrenteller';
     stuecke.push({
-      schluessel: `ehrung:${e.jahr}:${e.liga}:${e.disziplin}`, art, name, liga: e.liga, disziplin: e.disziplin, platz: rang,
+      schluessel: ehrungSchluessel(e), art, name, liga: e.liga, disziplin: e.disziplin, platz: rang,
       stufe: STUFE[rang], anzahl: 1, einzelstueck: true, woche: absoluteWoche(e.jahr, JAHRESWERTUNG.ehrungWoche), drachen: [],
     });
   }
   for (const f of stand.zucht?.farbschlaege ?? []) {
     stuecke.push({
-      schluessel: `farbschlag:${f.id}`, art: 'urkunde', name: `Farbschlag „${f.name}“`, liga: null, disziplin: null, platz: null,
+      schluessel: farbschlagSchluessel(f), art: 'urkunde', name: `Farbschlag „${f.name}“`, liga: null, disziplin: null, platz: null,
       stufe: 'gold', anzahl: 1, einzelstueck: true, woche: f.woche, drachen: [],
     });
   }
@@ -133,10 +135,145 @@ export function championtitel(stand: Spielstand): { readonly drachenId: string; 
 }
 
 /**
- * Platzbedarf einer Trophäe im Pokalschrank und ob sie nur ins oberste Fach passt: groß sind Meister- und
- * Championtitel und alles aus der Königlichen Liga (`TROPHAEEN_FORM`, `GROSS_IN_LIGA`).
+ * Platzbedarf einer Trophäe im Pokalschrank und ob sie nur ins oberste Fach passt: groß ist ein Stück ab der Liga seiner
+ * Art (`TROPHAEEN_FORM.grossAb`) – der Championtitel immer, der Meistertitel ab der Regionalliga, alles andere in der
+ * Königlichen Liga.
  */
 export function trophaeenGroesse(t: Pick<Trophaee, 'art' | 'liga'>): { readonly groesse: Groesse; readonly nurOben: boolean } {
-  const gross = TROPHAEEN_FORM[t.art].gross || (t.liga !== null && GROSS_IN_LIGA[t.liga]);
+  const ab = TROPHAEEN_FORM[t.art].grossAb;
+  const gross = ab === 'immer' || (t.liga !== null && LIGA_REIHENFOLGE.indexOf(t.liga) >= LIGA_REIHENFOLGE.indexOf(ab));
   return gross ? { groesse: TROPHAEEN_GROESSE.gross, nurOben: true } : { groesse: TROPHAEEN_GROESSE.klein, nurOben: false };
+}
+
+// ---------------------------------------------------------------- Schlüssel, Herkunft und Preisverleihung
+
+/** Schlüssel des Stücks, das ein Platz 1–3 bringt: der Meistertitel ein eigenes Stück, sonst der Stapel seiner Liga. */
+function pokalSchluessel(p: Pick<Pokal, 'veranstaltungId' | 'liga' | 'disziplin' | 'platz' | 'meisterschaft'>): string {
+  return istMeistersieg(p) ? `meister:${p.veranstaltungId}` : `stapel:${p.liga}:${p.disziplin}:${p.platz}`;
+}
+
+function championSchluessel(c: { readonly drachenId: string; readonly disziplin: Disziplin }): string {
+  return `champion:${c.drachenId}:${c.disziplin}`;
+}
+
+function ehrungSchluessel(e: Pick<Ehrung, 'jahr' | 'liga' | 'disziplin'>): string {
+  return `ehrung:${e.jahr}:${e.liga}:${e.disziplin}`;
+}
+
+function farbschlagSchluessel(f: { readonly id: string }): string {
+  return `farbschlag:${f.id}`;
+}
+
+/** Bringt diese Ehrung den Ligapokal (Erster der Kampfliga, ADR 0033) – und damit dem Stammkämpfer einen Sieg? */
+function bringtLigapokal(e: Pick<Ehrung, 'rang' | 'disziplin'>): boolean {
+  return e.rang === 1 && wertetAlsLiga(e.disziplin);
+}
+
+/** Ein Gewinn, der zu einer Trophäe gehört: wann, wo (Veranstaltung bzw. Wertung), mit welchem Drachen, welcher Platz. */
+export interface TrophaeenGewinn {
+  readonly woche: number;
+  /** Veranstaltung („Frühlingsfest: Dorfschau (offene Klasse)“), Wertung oder Anlass. */
+  readonly anlass: string;
+  /** Der Drache (ID und Name); `null` bei Ehrungen ohne Stammkämpfer und beim Farbschlag. */
+  readonly drachenId: string | null;
+  readonly drache: string | null;
+  /** Platz bzw. Rang der Jahreswertung; `null` beim Championtitel und Farbschlag. */
+  readonly platz: number | null;
+}
+
+/**
+ * Herkunft einer Trophäe (Schlüssel aus `trophaeen`), jüngster Gewinn zuerst: bei einem Stapel jeder Sieg bzw. Platz,
+ * sonst der eine Gewinn. Leer, wenn es die Trophäe nicht gibt.
+ */
+export function trophaeenHerkunft(stand: Spielstand, schluessel: string): TrophaeenGewinn[] {
+  const gewinne: TrophaeenGewinn[] = [];
+  for (const p of pokale(stand)) {
+    if (pokalSchluessel(p) === schluessel) gewinne.push({ woche: p.woche, anlass: p.veranstaltung, drachenId: p.drachenId, drache: p.drache, platz: p.platz });
+  }
+  for (const c of championtitel(stand)) {
+    if (championSchluessel(c) !== schluessel) continue;
+    gewinne.push({
+      woche: c.woche, anlass: `${CHAMPION_SIEGE}. Sieg in der Disziplin ${DISZIPLIN_NAMEN[c.disziplin]}`,
+      drachenId: c.drachenId, drache: stand.drachen[c.drachenId]?.name ?? c.drachenId, platz: null,
+    });
+  }
+  for (const e of stand.wettbewerb.ehrungen ?? []) {
+    if (ehrungSchluessel(e) !== schluessel) continue;
+    const id = bringtLigapokal(e) ? stammkaempfer(stand, e.liga, e.jahr) : null;
+    gewinne.push({
+      woche: absoluteWoche(e.jahr, JAHRESWERTUNG.ehrungWoche), anlass: `Jahreswertung ${LIGEN[e.liga].bezeichnung} ${DISZIPLIN_NAMEN[e.disziplin]}`,
+      drachenId: id, drache: id ? stand.drachen[id]?.name ?? id : null, platz: e.rang,
+    });
+  }
+  for (const f of stand.zucht?.farbschlaege ?? []) {
+    if (farbschlagSchluessel(f) === schluessel) gewinne.push({ woche: f.woche, anlass: 'Farbschlag anerkannt', drachenId: null, drache: null, platz: null });
+  }
+  return gewinne.sort((a, b) => b.woche - a.woche);
+}
+
+/** Ein Preis der Preisverleihung: die Trophäe, wie sie im Trophäenzimmer steht, und der Gewinn, der sie gebracht hat. */
+export interface Preis {
+  readonly trophaee: Trophaee;
+  readonly gewinn: TrophaeenGewinn;
+}
+
+/**
+ * Preise eines Festtags für die Preisverleihung: je eigenem Sieg (`ehrenplatz` 1, selbst oder vom Personal geführt) die
+ * Trophäe, die er ins Trophäenzimmer bringt – der Pokal seines Stapels bzw. der Meisterpokal –, und ein Championtitel,
+ * den der Sieg vollendet. Ein Ligakampf bringt keinen Pokal (ADR 0033); sein Preis ist der Ligapokal (`preiseDerEhrung`).
+ */
+export function preiseAmFesttag(stand: Spielstand, festtagId: string): Preis[] {
+  const alle = new Map(trophaeen(stand).map((t) => [t.schluessel, t]));
+  const champions = championtitel(stand);
+  const preise: Preis[] = [];
+  for (const e of stand.wettbewerb.ergebnisse) {
+    if (e.festtag !== festtagId || ehrenplatz(e) !== 1) continue;
+    const drache = stand.drachen[e.drachenId]?.name ?? e.drachenId;
+    const gewinn: TrophaeenGewinn = { woche: e.woche, anlass: e.veranstaltung, drachenId: e.drachenId, drache, platz: 1 };
+    const pokal = alle.get(pokalSchluessel({ ...e, platz: 1 }));
+    if (pokal) preise.push({ trophaee: pokal, gewinn });
+    const c = champions.find((x) => x.drachenId === e.drachenId && x.disziplin === e.disziplin && x.woche === e.woche);
+    const champion = c ? alle.get(championSchluessel(c)) : undefined;
+    if (champion && !preise.some((x) => x.trophaee.schluessel === champion.schluessel)) preise.push({ trophaee: champion, gewinn: { ...gewinn, platz: null } });
+  }
+  return preise;
+}
+
+/**
+ * Preise der Jahreswertung eines Jahres (Ehrung in Woche 24): je Ehrung des eigenen Gestüts der Ehrenteller bzw. der
+ * Ligapokal, dazu ein Championtitel, den der Ligapokal dem Stammkämpfer vollendet.
+ */
+export function preiseDerEhrung(stand: Spielstand, jahr: number): Preis[] {
+  const alle = new Map(trophaeen(stand).map((t) => [t.schluessel, t]));
+  const woche = absoluteWoche(jahr, JAHRESWERTUNG.ehrungWoche);
+  const preise: Preis[] = [];
+  for (const e of stand.wettbewerb.ehrungen ?? []) {
+    if (e.jahr !== jahr) continue;
+    const schluessel = ehrungSchluessel(e);
+    const t = alle.get(schluessel);
+    const gewinn = trophaeenHerkunft(stand, schluessel)[0];
+    if (t && gewinn) preise.push({ trophaee: t, gewinn });
+  }
+  for (const c of championtitel(stand)) {
+    // Ein Championtitel aus der Woche der Ehrung kommt vom Ligapokal: In Woche 24 liegt kein Festtag (`FESTTAGE`).
+    if (c.woche !== woche) continue;
+    const t = alle.get(championSchluessel(c));
+    const gewinn = t ? trophaeenHerkunft(stand, t.schluessel)[0] : undefined;
+    if (t && gewinn) preise.push({ trophaee: t, gewinn });
+  }
+  return preise;
+}
+
+/**
+ * Titel, die ein Drache heute trägt (Spieltest 2, Nr. 20), der wichtigste zuerst: ein Meistertitel ab dem Sieg
+ * `MEISTERSCHAFT.titelWochen` lang in der Meisterschaft (höhere Liga zuerst), dann jeder Championtitel (bleibt). Abgeleitet aus den Ergebnissen
+ * (`istMeistersieg`, `championtitel`), nicht aus den gespeicherten Titeltexten; ohne Jahreszahl.
+ */
+export function ehrentitel(stand: Spielstand, drachenId: string): string[] {
+  const meister = stand.wettbewerb.ergebnisse
+    .filter((e) => e.drachenId === drachenId && istMeistersieg(e) && stand.woche < e.woche + MEISTERSCHAFT.titelWochen)
+    .sort((a, b) => LIGA_REIHENFOLGE.indexOf(b.liga) - LIGA_REIHENFOLGE.indexOf(a.liga) || b.woche - a.woche)
+    .map((e) => meistertitel(e.liga, e.disziplin));
+  const champion = championtitel(stand).filter((c) => c.drachenId === drachenId).map((c) => championName(c.disziplin));
+  return [...new Set([...meister, ...champion])];
 }

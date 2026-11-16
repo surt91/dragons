@@ -1,0 +1,136 @@
+<!--
+  Preisverleihung (Spieltest 2, Nr. 24): nach den Siegen eines Festtags bzw. nach der Ehrung der Jahreswertung je Preis
+  genau die Trophäe, die danach im Trophäenzimmer steht – dasselbe Stück aus dem Kern (`preiseAmFesttag`,
+  `preiseDerEhrung`, `ausstellbareStuecke`) und dasselbe Bild in derselben Größe wie im Raum (`StueckBild`, 1,5-fach
+  groß gezeigt) –, dazu Drache, Veranstaltung, Platz und wo das Stück jetzt steht.
+  Haken: `data-preisverleihung` (Anlass), `data-preis` (Schlüssel der Trophäe), `data-preis-ort`.
+-->
+<script lang="ts">
+  import { type Ausstellort, type Preis, ausstellbareStuecke, festtag, preiseAmFesttag, preiseDerEhrung } from '@drachen/kern';
+  import Fenster from './Fenster.svelte';
+  import DrachenBild from '../lib/komponenten/DrachenBild.svelte';
+  import Info from '../lib/komponenten/Info.svelte';
+  import StueckBild from '../lib/komponenten/StueckBild.svelte';
+  import type { Preisanlass } from '../lib/fenster.ts';
+  import { oberflaeche } from '../lib/oberflaeche.svelte.ts';
+  import { spiel } from '../lib/spiel.svelte.ts';
+  import { datumText } from '../lib/texte.ts';
+  import { drachenAussehen, kurzname } from '../raeume/hilfen.ts';
+
+  interface Props {
+    anlass: Preisanlass;
+    schliessen: () => void;
+  }
+
+  let { anlass, schliessen }: Props = $props();
+  const s = $derived(spiel.stand);
+
+  /** Die Preise des Anlasses (Kern) und die Überschrift. */
+  const preise = $derived.by((): Preis[] => {
+    switch (anlass.art) {
+      case 'festtag': return preiseAmFesttag(s, anlass.festtagId);
+      case 'ehrung': return preiseDerEhrung(s, anlass.jahr);
+      default: return anlass satisfies never;
+    }
+  });
+  const untertitel = $derived.by((): string => {
+    switch (anlass.art) {
+      case 'festtag':
+        try {
+          return festtag(anlass.festtagId).name;
+        } catch {
+          return 'Festtag';
+        }
+      case 'ehrung': return `Jahreswertung, Jahr ${anlass.jahr}`;
+      default: return anlass satisfies never;
+    }
+  });
+  const stuecke = $derived(ausstellbareStuecke(s));
+  /** Das ausstellbare Stück zur Trophäe des Preises (dasselbe wie im Trophäenzimmer). */
+  const stueckVon = (p: Preis) => stuecke.find((x) => x.art === 'trophaee' && x.trophaee.schluessel === p.trophaee.schluessel);
+
+  /** Wo das Stück jetzt steht (Satz je Ausstellort); ohne Ort liegt es in der Truhe. */
+  const ORT_TEXT = {
+    pokalschrank: 'Steht im Pokalschrank des Trophäenzimmers.',
+    vitrine: 'Steht in der Vitrine des Trophäenzimmers.',
+    ehrenplatz: 'Steht auf einem Ehrenplatz im Trophäenzimmer.',
+  } as const satisfies Record<Ausstellort, string>;
+  const ortText = (p: Preis): string => {
+    const o = stueckVon(p)?.ort;
+    return o ? ORT_TEXT[o.ort] : 'Liegt in der Truhe des Trophäenzimmers.';
+  };
+
+  /** Ins Trophäenzimmer (schließt alle Fenster). */
+  const zumZimmer = (): void => oberflaeche.betrete('trophaeenzimmer');
+</script>
+
+<Fenster titel="Preisverleihung" {untertitel} breite="mittel" onschliessen={schliessen}>
+  <div class="pv-preise" data-preisverleihung={anlass.art === 'festtag' ? anlass.festtagId : `ehrung:${anlass.jahr}`}>
+    {#each preise as p (p.trophaee.schluessel)}
+      {@const st = stueckVon(p)}
+      {@const d = p.gewinn.drachenId ? s.drachen[p.gewinn.drachenId] : undefined}
+      <article class="pv-preis" data-preis={p.trophaee.schluessel}>
+        <div class="pv-buehne">
+          {#if st}<StueckBild stueck={st} massstab={1.5} />{/if}
+        </div>
+        <div class="pv-text">
+          <h3>{p.trophaee.name}</h3>
+          {#if p.trophaee.anzahl > 1}<p class="klein leise">Jetzt {p.trophaee.anzahl}-mal gewonnen</p>{/if}
+          {#if d}
+            <p class="pv-drache">
+              <DrachenBild aussehen={drachenAussehen(s, d.id)} alt="" groesse="mini" grund="keiner" />
+              <strong>{kurzname(d)}</strong>
+            </p>
+          {/if}
+          <p>{p.gewinn.anlass}</p>
+          <p class="klein">
+            {#if p.gewinn.platz !== null}<strong>Platz {p.gewinn.platz}</strong> · {/if}{datumText(p.gewinn.woche)}
+          </p>
+          <p class="klein leise" data-preis-ort>{ortText(p)}<Info von="trophaeenzimmer" /></p>
+        </div>
+      </article>
+    {:else}
+      <p>Hier gibt es keinen Preis.</p>
+    {/each}
+  </div>
+  {#snippet fuss()}
+    <button class="knopf leise" type="button" onclick={zumZimmer}>Zum Trophäenzimmer</button>
+    <button class="knopf" type="button" onclick={schliessen}>Weiter</button>
+  {/snippet}
+</Fenster>
+
+<style>
+  .pv-preise {
+    display: grid;
+    gap: var(--a5);
+  }
+  .pv-preis {
+    display: grid;
+    grid-template-columns: minmax(12rem, auto) 1fr;
+    gap: var(--a5);
+    align-items: end;
+  }
+  .pv-buehne {
+    display: flex;
+    justify-content: center;
+    align-items: flex-end;
+    padding: var(--a3) var(--a4) 0;
+    border-bottom: 3px solid var(--tinte-leise);
+  }
+  .pv-text h3 {
+    margin: 0 0 var(--a1);
+  }
+  .pv-text p {
+    margin: 0 0 var(--a1);
+  }
+  .pv-drache {
+    display: flex;
+    align-items: center;
+    gap: var(--a2);
+  }
+  @media (max-width: 40rem) {
+    .pv-preis {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

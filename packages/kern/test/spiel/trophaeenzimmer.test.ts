@@ -118,11 +118,20 @@ describe('Pokalschrank', () => {
   const vieleTrophaeen = () => mitErgebnissen(
     gestuet(),
     ergebnis('dorf', 'schau', 1, 1), ergebnis('dorf', 'rennen', 2, 2), ergebnis('regional', 'schau', 1, 3), ergebnis('regional', 'rennen', 3, 4),
-    ergebnis('koeniglich', 'schau', 1, 5, 'T2'), ergebnis('koeniglich', 'rennen', 2, 6, 'T2'), ergebnis('dorf', 'zielschiessen', 1, 7, 'T2', true),
+    ergebnis('koeniglich', 'schau', 1, 5, 'T2'), ergebnis('koeniglich', 'rennen', 2, 6, 'T2'), ergebnis('regional', 'zielschiessen', 1, 7, 'T2', true),
     ergebnis('dorf', 'zielschiessen', 3, 8), ergebnis('regional', 'zielschiessen', 2, 9), ergebnis('dorf', 'schau', 3, 10),
   );
 
-  it('große Stücke: Meistertitel, Championtitel und alles aus der Königlichen Liga; sie stehen von selbst auf dem Ehrenplatz und oben', () => {
+  it('der Meisterpokal der Dorfliga ist klein, ab der Regionalliga groß (Spieltest 2, Nr. 26)', () => {
+    const s = mitErgebnissen(gestuet(), ergebnis('dorf', 'schau', 1, 11, 'T1', true), ergebnis('regional', 'schau', 1, 11, 'T2', true),
+      ergebnis('koeniglich', 'rennen', 1, 11, 'T2', true));
+    const meister = ausstellbareStuecke(s).flatMap((x) => (x.art === 'trophaee' && x.trophaee.art === 'meisterpokal' ? [x] : []));
+    expect(meister.map((x) => [x.trophaee.liga, x.nurOben, x.groesse.breite]).sort()).toEqual([
+      ['dorf', false, TROPHAEEN_GROESSE.klein.breite], ['koeniglich', true, TROPHAEEN_GROESSE.gross.breite], ['regional', true, TROPHAEEN_GROESSE.gross.breite],
+    ]);
+  });
+
+  it('große Stücke: Meistertitel ab der Regionalliga, Championtitel und alles aus der Königlichen Liga; sie stehen von selbst auf dem Ehrenplatz und oben', () => {
     const s = vieleTrophaeen();
     const z = trophaeenzimmer(s);
     expect(z.pokalschrank.automatisch).toBe(true);
@@ -400,7 +409,7 @@ describe('Ehrenplätze (ADR 0026)', () => {
   const mitStufe = (s: Spielstand, kontor: number): Spielstand => ({ ...s, gebaeude: { ...s.gebaeude, kontor } });
   const grosseUndKleine = () => mitErgebnissen(
     nimmFundstueckAuf(gestuet(), 'wilddrachenhorn', 'T1').stand,
-    ergebnis('dorf', 'schau', 1, 1), ergebnis('koeniglich', 'schau', 1, 5, 'T2'), ergebnis('dorf', 'zielschiessen', 1, 7, 'T2', true),
+    ergebnis('dorf', 'schau', 1, 1), ergebnis('koeniglich', 'schau', 1, 5, 'T2'), ergebnis('regional', 'zielschiessen', 1, 7, 'T2', true),
   );
 
   it('ihre Zahl wächst mit der Kontor-Stufe; auf jedem steht jedes Stück, auch ein kleines', () => {

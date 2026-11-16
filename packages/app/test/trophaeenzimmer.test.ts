@@ -260,7 +260,7 @@ describe('Stücke im Raum', () => {
     return o?.h;
   };
 
-  it('jedes Stück steht an seiner Lage auf dem Boden seiner Felder bzw. auf dem Podest; Klick öffnet das Einräumen bzw. die Truhe', () => {
+  it('jedes Stück steht an seiner Lage auf dem Boden seiner Felder bzw. auf dem Podest; Klick zeigt das Stück groß (Spieltest 2, Nr. 25)', () => {
     const sz = szeneFuer('trophaeenzimmer', demo);
     const z = trophaeenzimmer(demo);
     for (const st of [...z.pokalschrank.stuecke, ...z.vitrine.stuecke]) {
@@ -268,11 +268,11 @@ describe('Stücke im Raum', () => {
       if (st.ort?.ort !== 'pokalschrank' && st.ort?.ort !== 'vitrine') throw new Error(st.schluessel);
       const r = feldRechteck(st.ort.ort, z[st.ort.ort].mass, sz.variante.anker[st.ort.ort]!, st.ort.lage, st.groesse);
       expect([o.x, o.y]).toEqual([(r.x0 + r.x1) / 2, r.y1 - RAND]);
-      expect(o.hotspot?.aktion).toEqual({ art: 'fenster', fenster: { art: 'einraeumen', moebel: st.ort.ort, stueck: st.schluessel } });
+      expect(o.hotspot?.aktion).toEqual({ art: 'fenster', fenster: { art: 'stueck', schluessel: st.schluessel } });
     }
     const p = z.ehrenplaetze[0]!;
     const a = sz.variante.anker['ehrenplatz-1']!;
-    expect(objekt(sz, `stueck-${p.schluessel}`)).toMatchObject({ x: a.x, y: a.y, hotspot: { aktion: { art: 'fenster', fenster: { art: 'truhe' } } } });
+    expect(objekt(sz, `stueck-${p.schluessel}`)).toMatchObject({ x: a.x, y: a.y, hotspot: { aktion: { art: 'fenster', fenster: { art: 'stueck', schluessel: p.schluessel } } } });
     expect(flaeche(sz, 'ehrenplatz-2')?.hotspot.text).toBe('Ehrenplatz – frei');
   });
 

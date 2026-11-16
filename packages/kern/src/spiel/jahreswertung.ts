@@ -8,7 +8,8 @@
  * Ehrentellers den Ligapokal, der dem Stammkämpfer als Sieg zum Championtitel zählt (`ehrenSiege`).
  *
  * Die Wertung wird aus dem Kalender berechnet: Die NPC-Ergebnisse sind fest je Spiel und Veranstaltung
- * (`gegnerfeld`), die eigenen stehen in `stand.wettbewerb.ergebnisse`. Gewertet sind Festtage vergangener Wochen.
+ * (`gegnerfeld`), die eigenen stehen in `stand.wettbewerb.ergebnisse`. Gewertet sind Festtage vergangener Wochen und im
+ * laufenden Festtag jede Veranstaltung, deren eigener Start schon ausgetragen ist (`veranstaltungGewertet`).
  */
 import { ARTIKEL, DISZIPLIN, DISZIPLIN_NAMEN, JAHRESWERTUNG, LIGA_REIHENFOLGE, LIGEN, RIVALEN_GESTUETE } from './daten/wettbewerb.ts';
 import { type Veranstaltung, festtageImJahr, ligaImDativ } from './festtage.ts';
@@ -21,7 +22,7 @@ import { inHeutigerEinheit, ordnung, platzUnter } from './wettbewerb-einheit.ts'
 import { ligaRuf, mitChampiontitel, rufDeckelFolge } from './wettbewerb.ts';
 import { type Ligatabelle, ligatabelle, stammkaempfer } from './kampfliga.ts';
 import { wertetAlsLiga } from './kampfliga-plan.ts';
-import { ehrenplatz } from './wettbewerb-einheit.ts';
+import { ehrenplatz, veranstaltungGewertet } from './wettbewerb-einheit.ts';
 
 export interface GestuetPunkte {
   readonly gestuet: string;
@@ -67,7 +68,9 @@ export function wertungsRangliste(stand: Spielstand, v: Veranstaltung): Platzier
 /** Jahreswertung eines Jahres (Standard: das laufende), Stand nach den vergangenen Wochen. */
 export function jahreswertung(stand: Spielstand, jahr: number = kalender(stand.woche).jahr): Jahreswertung {
   const tage = festtageImJahr(jahr);
-  const gewertet = tage.filter((f) => f.woche < stand.woche);
+  // Ein Festtag zählt mit den Veranstaltungen, die schon gewertet sind (`veranstaltungGewertet`): vergangene ganz, der
+  // laufende mit den eigenen ausgetragenen Starts.
+  const gewertet = tage.filter((f) => f.veranstaltungen.some((v) => veranstaltungGewertet(stand, v)));
   const konten = new Map<string, { punkte: number; plaetze: number[] }>();
   const konto = (liga: Liga, disziplin: Disziplin, gestuet: string) => {
     const k = `${liga}|${disziplin}|${gestuet}`;
@@ -79,6 +82,7 @@ export function jahreswertung(stand: Spielstand, jahr: number = kalender(stand.w
     // Bester Platz je Gestüt, Liga und Disziplin an diesem Festtag (mehrere Artklassen zählen einmal).
     const beste = new Map<string, number>();
     for (const v of f.veranstaltungen) {
+      if (!veranstaltungGewertet(stand, v)) continue;
       // Die Kampfliga zählt in ihrer eigenen Tabelle (`ligatabelle`).
       if (wertetAlsLiga(v.disziplin)) continue;
       // Gleichstand teilt sich den Platz und bekommt dessen Punkte (wie Preisgeld und Ruf, `platzUnter`).

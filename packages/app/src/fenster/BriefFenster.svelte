@@ -16,7 +16,7 @@
 <script lang="ts">
   import {
     type Brief, type LocusId, type SchlupfbriefInfo, aushaengeschildImBrief, briefTon, markiereGelesen, schlupfbriefInfo, sichtbareInfo, stallDrachen,
-    ungelesenePost, urkundeVon,
+    kalender, preiseDerEhrung, ungelesenePost, urkundeVon,
   } from '@drachen/kern';
   import WappenBild from '../lib/komponenten/WappenBild.svelte';
   import { untrack } from 'svelte';
@@ -85,6 +85,12 @@
   const urkunde = $derived(brief?.art === 'urkunde' || brief?.art === 'ehrung');
   /** Amtliche Post außer Urkunden: förmliches Briefpapier mit Kopf. */
   const amtlich = $derived(!!brief && briefTon(brief) === 'amtlich' && !urkunde);
+  /** Ehrung der Jahreswertung: das Jahr, wenn es Preise gibt (Ehrenteller, Ligapokal; Preisverleihung). */
+  const ehrungsJahr = $derived.by((): number | null => {
+    if (brief?.art !== 'ehrung') return null;
+    const jahr = kalender(brief.woche).jahr;
+    return preiseDerEhrung(s, jahr).length > 0 ? jahr : null;
+  });
   /** Lebt als Halter-Tier: im Zuchtbuch nachschlagen. */
   const inDerLinie = $derived(drache && drache.status !== 'verkauft' && drache.status !== 'fremd' ? drache : undefined);
 </script>
@@ -183,6 +189,7 @@
       {#if aktuell}<button class="knopf leise" type="button" onclick={() => oberflaeche.ersetze({ art: 'halt' })}>Was jetzt ansteht</button>{/if}
       {#if brief.rivale}<button class="knopf leise" type="button" onclick={() => oberflaeche.oeffne({ art: 'rivale', rivaleId: brief.rivale!.id })}><Piktogramm name="person" /> Dossier</button>{/if}
       {#if brief.art === 'ehrung'}<button class="knopf leise" type="button" onclick={() => oberflaeche.oeffne({ art: 'jahreswertung' })}>Jahreswertung</button>{/if}
+      {#if ehrungsJahr !== null}{@const jahr = ehrungsJahr}<button class="knopf leise" type="button" data-zur-preisverleihung onclick={() => oberflaeche.oeffne({ art: 'preisverleihung', anlass: { art: 'ehrung', jahr } })}>Preisverleihung</button>{/if}
       {#if brief.art === 'zeitraum' || brief.art === 'wochenbrief'}
         {#each unbenannt.slice(0, 3) as d (d.id)}
           <button class="knopf" type="button" onclick={() => oberflaeche.oeffne({ art: 'name', drachenId: d.id })}><Piktogramm name="stift" /> {kurzname(d)}: Namen geben</button>

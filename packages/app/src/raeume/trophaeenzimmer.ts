@@ -6,9 +6,10 @@
  * noch die Szene; die Einlage der Bühne (buehne/einlagen/TrophaeenzimmerEinlage.svelte) zeigt sie beim Zeigen und
  * Ziehen. Jedes Stück hat überall dieselbe Größe (`stueckMass`).
  *
- * Hotspots (für Tastatur und Bildschirmleser; mit Maus und Finger zieht und tippt man in der Einlage): Schrank,
- * Vitrine oder ein Stück darin öffnen das Einräumen, ein Ehrenplatz und die Truhe die Truhe, der Schubladenschrank
- * seine Liste, eine hängende Erinnerung ihre große Ansicht, die Tür das Kontor.
+ * Hotspots (für Tastatur und Bildschirmleser; mit Maus und Finger zieht und tippt man im Modus „Umräumen“ der Einlage):
+ * ein Stück öffnet seine große Ansicht mit seiner Geschichte (Spieltest 2, Nr. 25), Schrank und Vitrine das Einräumen,
+ * ein Ehrenplatz und die Truhe die Truhe, der Schubladenschrank seine Liste, eine hängende Erinnerung ihre große
+ * Ansicht, die Tür das Kontor.
  */
 import {
   type AusstellstueckInfo, type ErinnerungInfo, type Spielstand, gebaeudeStufe, trophaeenzimmer, TROPHAEENZIMMER_STUFEN,
@@ -143,7 +144,7 @@ export function aufbauenTrophaeenzimmer(k: RaumKontext, v: Variante): Szene {
     for (const st of z[moebel].stuecke) {
       const f = stueckFuss(v, z, st);
       if (!f) continue;
-      const hotspot: Hotspot = { text: `${stueckText(st)} – umstellen`, aktion: fenster({ art: 'einraeumen', moebel, stueck: st.schluessel }), zeiger: 'benutzen' };
+      const hotspot: Hotspot = { text: `${stueckText(st)} – ansehen`, aktion: fenster({ art: 'stueck', schluessel: st.schluessel }), zeiger: 'ansehen' };
       objekte.push(...stueckObjekt(st, `stueck-${st.schluessel}`, moebel, f.x, f.y, hotspot));
     }
   }
@@ -161,7 +162,7 @@ export function aufbauenTrophaeenzimmer(k: RaumKontext, v: Variante): Szene {
     const id = `ehrenplatz-${i + 1}`;
     if (st) {
       const a: Anker = anker(v, id);
-      objekte.push(...stueckObjekt(st, `stueck-${st.schluessel}`, id, a.x, a.y, { text: `Ehrenplatz: ${stueckText(st)}`, aktion: truheAuf, zeiger: 'ansehen' }));
+      objekte.push(...stueckObjekt(st, `stueck-${st.schluessel}`, id, a.x, a.y, { text: `Ehrenplatz: ${stueckText(st)} – ansehen`, aktion: fenster({ art: 'stueck', schluessel: st.schluessel }), zeiger: 'ansehen' }));
     }
     flaechen.push({ id, punkte: flaeche(v, id), hotspot: { text: st ? `Ehrenplatz: ${stueckText(st)}` : 'Ehrenplatz – frei', aktion: truheAuf, zeiger: 'benutzen' } });
   });
@@ -199,7 +200,7 @@ export function aufbauenTrophaeenzimmer(k: RaumKontext, v: Variante): Szene {
   const ausgestellt = z.pokalschrank.stuecke.length + z.vitrine.stuecke.length + z.ehrenplaetze.filter((x) => x !== null).length;
   // Der Titel bleibt gleich: Ändert er sich, stellt die Bühne den Blick neu ein (Raumwechsel) – hier nach jedem Umstellen.
   const gruss = ausgestellt > 0 || z.truhe.length > 0
-    ? `${anzahl(ausgestellt, 'Stück', 'Stücke')} ausgestellt. Ziehe Stücke an ihren Platz oder klicke auf die Truhe.`
+    ? `${anzahl(ausgestellt, 'Stück', 'Stücke')} ausgestellt. Klicke auf ein Stück für seine Geschichte.`
     : 'Noch leer. Was du im Spiel gewinnst und findest, kommt hierher.';
   return { ...grundSzene('trophaeenzimmer', v, s, 'Trophäenzimmer', gruss), objekte, flaechen, schilder: [] };
 }

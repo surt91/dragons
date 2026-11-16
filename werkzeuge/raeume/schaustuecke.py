@@ -145,6 +145,13 @@ STUECKE: dict[str, Stueck] = {
     "meisterpokal": Stueck(_t("meisterpokal"), "schaustueck", "cup", _pokal(gross=True), (
         "A large, splendid silver challenge cup with two big curved handles and a domed lid with a finial, on a round "
         "stepped black base with a band of small plain, smooth round silver medallions without any marks.")),
+    # Meisterpokal der Regionalliga (groß, Silber). In der Dorfliga ist er klein und je Disziplin eigen, in der
+    # Königlichen Liga golden und prächtiger (Auftraggeber, Spieltest 2, Nr. 26; Schlüssel `meisterpokal-<liga>[-<disziplin>]`).
+    "meisterpokal-koeniglich": Stueck(_t("meisterpokal-koeniglich"), "schaustueck", "cup", _pokal(gross=True), (
+        "A large, magnificent gilded challenge cup with two big curved handles shaped like dragon wings, a laurel "
+        "garland around its wide bowl and a domed lid crowned by a clearly visible small golden royal crown with "
+        "points, on a high round stepped black base with a band of small plain, smooth round gold medallions without "
+        "any marks.")),
     "championpokal": Stueck(_t("championpokal"), "schaustueck", "cup", _pokal(gross=True), (
         "A tall, grand gilded champion's cup with two big curved handles and a lid crowned by a small golden dragon "
         "with spread wings, a laurel wreath around its body, on a high round black base with a gilded band.")),
@@ -230,6 +237,20 @@ for _k, _m, _w in (("messing", MESSING, ""), ("zinn", ZINN, "")):
                             ("kampf", "the ribbons, ")):
         STUECKE[f"{_d}-{_k}"] = Stueck(_t(f"{_d}-{_k}"), "schaustueck", "trophy", _pokal(), basis=f"{_d}-gold",
                                        aenderung=METALL.format(was="trophy", metall=_m, weiteres=_weiteres))
+# Meisterpokale der Dorfliga (Spieltest 2, Nr. 26): klein wie ein Pokal, schlichtes Silber wie der große Meisterpokal
+# (Familie: glatte Medaillons am gestuften schwarzen Fuß), oben das Zeichen der Disziplin wie bei ihren Pokalen.
+_MEISTER_DORF = ("A small, simple silver master's cup: a plain round goblet with a low lid, two small curved handles and a short "
+                 "stem, on a round stepped black base with a band of small plain, smooth round silver medallions without "
+                 "any marks; {zeichen} The whole trophy is clearly taller than wide.")
+for _d, _zeichen in (
+        ("schau", "a big silver ribbon bow is tied around its stem, and a small silver rosette sits on its lid."),
+        ("rennen", "on its lid stands a small silver figure of a winged dragon with spread wings, as if in flight."),
+        ("zielschiessen", "on its lid stands a small round silver target disc with raised concentric rings, held "
+                          "upright like a coin on its edge."),
+        ("kampf", "on its lid two tiny silver dragons rear up face to face, their front claws raised against each "
+                  "other, each with a fluttering ribbon around its neck.")):
+    STUECKE[f"meisterpokal-dorf-{_d}"] = Stueck(_t(f"meisterpokal-dorf-{_d}"), "schaustueck", "trophy", _pokal(),
+                                                _MEISTER_DORF.format(zeichen=_zeichen))
 STUECKE["rosette-bronze"] = Stueck(_t("rosette-bronze"), "schaustueck", "rosette and its stand", _pokal(),
                                    basis="rosette-silber", aenderung=FARBE.format(
                                        was="rosette", wie="its ribbons, its pleats and its centre button are now warm "

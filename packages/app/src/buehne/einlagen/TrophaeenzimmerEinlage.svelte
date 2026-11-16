@@ -13,8 +13,11 @@
     stellt bzw. hängt es dorthin.
   - Truhe bzw. Schubladenschrank anklicken öffnet ihre Leiste am rechten Rand (sie verdeckt den Raum nicht; der Blick
     lässt sich daneben weiter schieben); aus ihr zieht man Stücke in den Raum.
+  All das nur im Modus „Umräumen“ (Schalter oben links, Spieltest 2, Nr. 25). Sonst ist ein Klick auf ein Stück eine
+  Frage: Es öffnet sich groß mit seiner Geschichte (Fenster `stueck`), eine Erinnerung ebenso; Plätze, Leisten und
+  Ziehen gibt es dann nicht.
   Die Tastatur geht über die Liste „Dinge im Raum“ der Bühne in die Fenster (Einräumen, Truhe, Schubladenschrank).
-  Haken: `data-tz-einlage`, `data-ablage` (lib/trophaeenzimmer.ts `ablageText`) mit `data-frei`, `data-moeglich`,
+  Haken: `data-tz-einlage` (mit `data-tz-modus`: ansehen | umraeumen), `data-tz-bearbeiten` (Schalter), `data-ablage` (lib/trophaeenzimmer.ts `ablageText`) mit `data-frei`, `data-moeglich`,
   `data-sichtbar`, `data-ziel`; `data-griff` (Schlüssel) mit `data-gewaehlt`; `data-tz-leiste` (Art) mit `data-eintrag`
   (Schlüssel) und `data-passt`; `data-tz-ziehbild`.
 -->
@@ -71,6 +74,8 @@
   const z = $derived(trophaeenzimmer(s));
   const v = $derived(szene.variante);
 
+  /** Modus „Umräumen“: nur dann lassen sich Stücke wählen, ziehen und ablegen; sonst zeigt ein Klick das Stück. */
+  let bearbeiten = $state(false);
   /** Gewähltes Stück bzw. gewählte Erinnerung (Antippen, Ziehen). */
   let gewaehlt = $state<Quelle | null>(null);
   /** Laufendes Ziehen: Lage des Zeigers in Bühnenpixeln des Ausschnitts. */
@@ -256,8 +261,31 @@
     return { x: (cx - r.left) / m, y: (cy - r.top) / m };
   }
 
+  function schalteBearbeiten(): void {
+    bearbeiten = !bearbeiten;
+    gewaehlt = null;
+    leiste = null;
+    ziel = null;
+    oberflaeche.status = null;
+  }
+
+  /** Klick auf ein Stück oder eine Erinnerung: im Modus „Umräumen“ wählen, sonst groß ansehen. */
+  function griffKlick(e: MouseEvent, q: Quelle): void {
+    e.stopPropagation();
+    if (bearbeiten && !(q.art === 'erinnerung' && !gewaehlt)) {
+      waehle(q);
+      return;
+    }
+    switch (q.art) {
+      case 'stueck': oberflaeche.oeffne({ art: 'stueck', schluessel: q.schluessel }); break;
+      case 'erinnerung': oberflaeche.oeffne({ art: 'erinnerung', platz: z.rahmen.findIndex((r) => r?.schluessel === q.schluessel) }); break;
+      default: q satisfies never;
+    }
+  }
+
   function ziehOptionen(q: Quelle) {
     return {
+      aktiv: bearbeiten,
       beginn: (cx: number, cy: number) => {
         gewaehlt = q;
         ziel = null;
@@ -295,8 +323,9 @@
 
 <svelte:window onkeydowncapture={taste} />
 
-<div class="tz-einlage" data-tz-einlage bind:this={wurzel} class:tz-waehlt={gewaehlt !== null}>
+<div class="tz-einlage" data-tz-einlage data-tz-modus={bearbeiten ? 'umraeumen' : 'ansehen'} bind:this={wurzel} class:tz-waehlt={gewaehlt !== null} class:tz-bearbeiten={bearbeiten}>
   <div class="tz-welt" style:width="{szene.breite}px" style:transform="translateX({-blick}px)">
+    {#if bearbeiten}
     {#each plaetze as p (ablageText(p.ablage))}
       {@const sicht_ = sichtbar(p)}
       {@const hier = umriss.some((u) => gleicheAblage(u, p.ablage)) || gleicheAblage(ziel, p.ablage)}
@@ -335,6 +364,7 @@
         onclick={(e) => lagerKlick(e, l.art)}
       ></div>
     {/each}
+    {/if}
     {#each griffe as g (`${g.quelle.art}:${g.quelle.schluessel}`)}
       {@const an = gleicheQuelle(gewaehlt, g.quelle)}
       <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions (Tastatur: Liste „Dinge im Raum“) -->
@@ -348,18 +378,14 @@
         data-griff={g.quelle.schluessel}
         data-gewaehlt={an ? '' : undefined}
         use:ziehbar={ziehOptionen(g.quelle)}
-        onclick={(e) => {
-          e.stopPropagation();
-          if (g.quelle.art === 'erinnerung' && !gewaehlt) {
-            const platz = z.rahmen.findIndex((r) => r?.schluessel === g.quelle.schluessel);
-            oberflaeche.oeffne({ art: 'erinnerung', platz });
-          } else waehle(g.quelle);
-        }}
+        onclick={(e) => griffKlick(e, g.quelle)}
       ></div>
     {/each}
   </div>
 
-  {#if leiste}
+  <button type="button" class="knopf klein tz-schalter" aria-pressed={bearbeiten} data-tz-bearbeiten data-kein-rand onclick={schalteBearbeiten}>Umräumen</button>
+
+  {#if bearbeiten && leiste}
     {@const art = leiste}
     <aside class="tz-leiste" style:width="{LEISTE_BREITE}px" data-tz-leiste={art} data-ablage={art} data-kein-rand aria-label={LEISTE_TITEL[art]}>
       <header class="tz-leiste-kopf">
@@ -443,8 +469,20 @@
   }
   .tz-griff {
     z-index: 2;
+    cursor: var(--zeiger-ansehen);
+  }
+  .tz-bearbeiten .tz-griff {
     touch-action: none;
     cursor: var(--zeiger-benutzen);
+  }
+  .tz-schalter {
+    position: absolute;
+    top: 76px;
+    left: 64px;
+    pointer-events: auto;
+  }
+  .tz-schalter[aria-pressed='true'] {
+    box-shadow: 0 0 0 3px var(--gold);
   }
   .tz-platz {
     z-index: 1;

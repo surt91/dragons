@@ -4,7 +4,7 @@
  * und besondere Tage: Bürste – Pflegen und Schauvorbereitung, Ball – Spielen und Ausflug, Sattel – Training und Technik),
  * Trog mit dem Futterplan. Schlüpflinge und Jungtiere der Kinderstube sieht man im Nest.
  */
-import { type Drache, lebensphase, pokale, schonungsGrund, sichtbareInfo, unterwegs } from '@drachen/kern';
+import { type Drache, ehrentitel, lebensphase, pokale, schonungsGrund, sichtbareInfo, unterwegs } from '@drachen/kern';
 import { fenster, zumRaum, type RaumId } from '../lib/fenster.ts';
 import { BOX_NEST, BOX_STALL, BOX_VARIANTEN, BOX_WIESE } from './daten/box.ts';
 import {
@@ -153,7 +153,9 @@ export function aufbauenBox(k: RaumKontext, v: Variante): Szene {
     if (vb) objekte.push({ ...vb, z: 4 });
   }
 
-  const titel = d.benannt ? `${d.name}` : name;
+  // Der Titel, den der Drache trägt, steht beim Namen (Spieltest 2, Nr. 20)
+  const ehre = ehrentitel(s, d.id)[0];
+  const titel = d.benannt ? (ehre ? `${d.name}, ${ehre}` : d.name) : name;
   return {
     ...grundSzene('box', v, s, titel, schonung ?? `${name}, ${stimmungName(d)} – klicke auf Bürste, Ball oder Sattel.`),
     objekte, flaechen, schilder,

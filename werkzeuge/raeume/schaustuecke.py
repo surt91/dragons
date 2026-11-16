@@ -158,6 +158,13 @@ STUECKE: dict[str, Stueck] = {
         "crystal, with sharp translucent petals and a short crystal stem pointing to the left, faint frost on its "
         "edges and a cold glitter in its heart.")),
 }
+# Labor (Teil 3 der Abenteuer): Werkbank mit Esse als Sprite (560 × 420, im Raum 440 bzw. 360 px breit); der Rauchabzug
+# hängt in der gemalten Werkecke über der Esse, deshalb hier ohne Kamin
+STUECKE["werkbank"] = Stueck("labor/werkbank", "objekt", "workbench and forge", (560, 420), (
+    "A blacksmith's corner of a laboratory: on the left a sturdy wooden workbench with a heavy iron vice, a few hammers, "
+    "tongs and files lying on it; on the right, directly beside it, a small square forge built of red brick about as "
+    "high as the workbench, with glowing orange embers in its open hearth and a leather bellows on its side. The top of "
+    "the forge is open: no chimney, no hood, no pipe. Both stand on their feet on one level line."), loecher="klein")
 for _k, _m, _w in (("messing", MESSING, ""), ("zinn", ZINN, "")):
     for _d, _weiteres in (("schau", "the ribbon bow, "), ("rennen", "the column, "), ("zielschiessen", "the column, ")):
         STUECKE[f"{_d}-{_k}"] = Stueck(_t(f"{_d}-{_k}"), "schaustueck", "trophy", _pokal(), basis=f"{_d}-gold",

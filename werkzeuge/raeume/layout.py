@@ -400,6 +400,16 @@ def tz_rahmen(stufe: int, mitte: float, unten: float) -> list[tuple[float, float
     return reihe(oben, unten - r["reihe_h"]) + reihe(zahl - oben, unten)
 
 
+# Labor-Werkecke (Teil 3 der Abenteuer): rechte Fortsetzung des Laborbilds, 700 × 900, schließt bei Bild-x 1944
+# (Welt-x 1600) an `labor/labor-<stufe>` an. Bodenlinie der Rückwand je Stufe wie im Laborbild; Fuß der Werkbank in der
+# Werkecke (x relativ zu Welt-x 1600) wie der Anker `werkbank` in packages/app/src/raeume/daten/labor.ts.
+LABOR_WERKECKE = {
+    "breite": 700, "anschluss_bild_x": 1944,
+    "rueckwand": {1: 560, 2: 570, 3: 690},
+    "werkbank": {1: (350, 800, 440), 2: (350, 805, 440), 3: (350, 850, 360)},   # Fuß x, y, Breite
+}
+
+
 # Wandkarte im Kontor (Fenster `karte`): Lage der Ausflugsziele, des Gestüts und der Stadt als Anteil des Bildes (u, v;
 # Norden oben). Dieselben Werte in packages/app/src/lib/karte.ts (`ZIEL_LAGE`, `GESTUET_LAGE`, `STADT_LAGE`), der Test
 # test/karte-bild.test.ts gleicht ab. Erzeugt in 1216 × 912 (Vielfache von 16), geliefert in 1200 × 900.

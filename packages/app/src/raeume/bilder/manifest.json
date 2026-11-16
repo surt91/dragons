@@ -3062,44 +3062,55 @@
     "hoehe": 719
   },
   "labor/werkbank": {
-    "datei": "platzhalter/labor/werkbank.svg",
+    "datei": "labor/werkbank.webp",
     "art": "sprite",
-    "breite": 560,
-    "hoehe": 420,
+    "breite": 600,
+    "hoehe": 325,
     "fuss": [
-      0.5,
+      0.7604,
       1.0
     ],
     "stand": [
-      0.1,
-      0.9
+      0.045,
+      0.88
     ],
     "schwerpunkt": [
-      0.5,
-      0.5
+      0.5266,
+      0.4756
     ],
-    "platzhalter": true
+    "quelle": "werkzeuge/raeume/schaustuecke.py: werkbank s4",
+    "schatten": "labor/werkbank-schatten",
+    "schattenVersatz": [
+      -3,
+      -2
+    ]
+  },
+  "labor/werkbank-schatten": {
+    "datei": "labor/werkbank-schatten.webp",
+    "art": "schatten",
+    "breite": 610,
+    "hoehe": 358
   },
   "labor/werkecke-1": {
-    "datei": "platzhalter/labor/werkecke-1.svg",
+    "datei": "labor/werkecke-1.webp",
     "art": "hintergrund",
     "breite": 700,
     "hoehe": 900,
-    "platzhalter": true
+    "quelle": "werkzeuge/raeume/abschnitte.py: labor-werkecke-1 werkecke s3"
   },
   "labor/werkecke-2": {
-    "datei": "platzhalter/labor/werkecke-2.svg",
+    "datei": "labor/werkecke-2.webp",
     "art": "hintergrund",
     "breite": 700,
     "hoehe": 900,
-    "platzhalter": true
+    "quelle": "werkzeuge/raeume/abschnitte.py: labor-werkecke-2 werkecke s3"
   },
   "labor/werkecke-3": {
-    "datei": "platzhalter/labor/werkecke-3.svg",
+    "datei": "labor/werkecke-3.webp",
     "art": "hintergrund",
     "breite": 700,
     "hoehe": 900,
-    "platzhalter": true
+    "quelle": "werkzeuge/raeume/abschnitte.py: labor-werkecke-3 werkecke s4"
   },
   "portraets/feinmechaniker": {
     "datei": "portraets/feinmechaniker.webp",

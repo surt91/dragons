@@ -761,6 +761,29 @@ for _s in (1, 2, 3):
     # Wandvorlage (abschnitte.py): 1800 px Wand ohne Möbel, daraus wird eine Kachel mit Periode 1600
     SKIZZEN[f"trophaeenzimmer-wand-{_s}"] = (_erzeugungsgroesse(1800), _tz_wand(_s, 0, 1800), (1800, 900))
 
+def _werkecke(stufe: int) -> tuple[tuple[int, int], list, tuple[int, int]]:
+    """Labor-Werkecke (layout.LABOR_WERKECKE): Putzwand mit Deckenbalken, ein kleines Fenster links, rechts über der
+    Esse der Werkbank ein gemauerter Rauchabzug an der Wand, Dielen; die Mitte des Bodens bleibt frei für die Werkbank
+    (ein eigenes Bild)."""
+    from layout import LABOR_WERKECKE as WE  # noqa: PLC0415
+    B, H = WE["breite"], 900
+    rw = WE["rueckwand"][stufe]
+    fx, fy, fb = WE["werkbank"][stufe]
+    oben = fy - fb * 420 / 560                                                  # Oberkante der Werkbank mit Esse
+    f: list = [(PUTZ, _rechteck(0, 0, B, rw)), (DIELE, _rechteck(0, rw, B, H)),
+               (HOLZ_DUNKEL, _rechteck(0, 0, B, 34)), (HOLZ_DUNKEL, _rechteck(0, rw - 8, B, rw + 4))]
+    # keine Dielenfugen: Das Laborbild zeichnet sie schräg in die Tiefe; waagrechte Fugen der Skizze malte das Modell
+    # als Streifen, die an der Naht abbrachen
+    f += [(HOLZ_DUNKEL, _rechteck(50, rw - 360, 200, rw - 160)), (LICHT, _rechteck(62, rw - 348, 188, rw - 172))]
+    ex = fx + fb * 0.32                                                         # Mitte der Esse (rechter Teil)
+    f += [(STEIN_DUNKEL, [(ex - 50, 34), (ex + 50, 34), (ex + 90, oben - 30), (ex - 90, oben - 30)]),
+          (NUSS_DUNKEL, _rechteck(ex - 96, oben - 38, ex + 96, oben - 26))]
+    return _erzeugungsgroesse(B), f, (B, H)
+
+
+for _s in (1, 2, 3):
+    SKIZZEN[f"labor-werkecke-{_s}"] = _werkecke(_s)
+
 PERGAMENT, MEER, WALD, BERG, SCHNEE, SEE, HUEGEL, DACH_ROT, FELD, FLUSS = (232, 214, 170), (164, 188, 176), \
     (112, 140, 82), (150, 128, 98), (236, 232, 222), (150, 182, 184), (196, 172, 118), (160, 84, 58), (212, 200, 140), \
     (150, 182, 184)

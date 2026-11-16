@@ -1,0 +1,56 @@
+{
+  "raum": "labor-werkecke",
+  "stufe": 3,
+  "abschnitt": "werkecke",
+  "seed": 4,
+  "stem": "s4",
+  "verfahren": "nachbarrand",
+  "wandvorlage": null,
+  "kontext": {
+    "px": 240
+  },
+  "arbeitsgroesse": [
+    976,
+    928
+  ],
+  "stil": "papier-federaquarell",
+  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+  "prompt": "Image 1 shows on the left a finished drawing of a bright laboratory room with plastered walls, a dark timber ceiling beam and wooden floorboards, and on the right a rough blockout sketch of how the room continues. Continue the finished drawing to the right over the whole sketch, with exactly the layout and proportions of the sketch: walls, floor and ceiling continue straight and level from the finished part at exactly the same heights, in exactly the same colours, light and drawing technique, without any visible border. Keep the finished part on the left exactly as it is. In the new part: plain plastered wall continues to the right; on the left a small window; on the right, high on the wall, a funnel-shaped smoke hood of soot-darkened brick that narrows upwards into a chimney, its lower edge open and empty above the floor; the floorboards continue exactly like those on the left, running into the depth; in the middle the floor stays completely empty and free. No picture frames on the wall. No furniture, no tables, no tools, no fire, no people, no animals, no lettering.  A hand-coloured pen drawing like a naturalist's study, filling the whole image from edge to edge: firm, lively line work in warm brown ink with fine parallel hatching in the shadows, washed over with transparent watercolour in natural colours so that the ink lines show through everywhere, on cream paper that is left open for the lights. Everything is washed in clear, light watercolour colours – plaster in warm cream, wood in warm honey and chestnut browns, brick in soot-darkened red and grey – bright and airy with the paper showing through, no dark areas, no opaque paint, no smooth digital shading, no painted light effects, no white borders or white outlines around anything.",
+  "dauer": 4.1,
+  "werkzeug": "werkzeuge/raeume/abschnitte.py",
+  "versatz": [
+    1,
+    -2
+  ],
+  "farbe": {
+    "faktor_mittel": [
+      0.979,
+      0.964,
+      0.94
+    ],
+    "faktor_spanne": [
+      0.927,
+      0.988
+    ]
+  },
+  "messung": {
+    "kanten": {},
+    "aus_raster": [],
+    "papierrand": {
+      "links": -3.9,
+      "rechts": 0.3
+    },
+    "farbflaechen": {},
+    "saettigung": 0.229,
+    "helligkeit": 218.4,
+    "naht": {
+      "kante": 5.54,
+      "koernung": 5.45,
+      "hell": 7.4,
+      "ok": false
+    }
+  },
+  "naehte": {},
+  "geliefert": "2026-11-16 12:45",
+  "webp_qualitaet": 82
+}

@@ -263,6 +263,19 @@ TZ_PROBE_BREITE = 600
 _TZ_AN = layout.TROPHAEENZIMMER["anschluss"]
 _TZ_ENDE = sum(b for _, b, _ in layout.TROPHAEENZIMMER["abschnitte"])
 
+# ---------------------------------------------------------------- Labor-Werkecke (Teil 3 der Abenteuer)
+def _labor_links(s: int) -> Image.Image:
+    """Das gelieferte Laborbild bis zur Anschlusskante (Bild-x 1944 = Welt-x 1600)."""
+    b = Image.open(APP_BILDER / f"labor/labor-{s}.webp").convert("RGB")
+    return b.crop((0, 0, layout.LABOR_WERKECKE["anschluss_bild_x"], HOEHE))
+
+
+LABOR_INHALT = ("plain plastered wall continues to the right; on the left a small window; on the right, high on the "
+                "wall, a funnel-shaped smoke hood of soot-darkened brick that narrows upwards into a chimney, its "
+                "lower edge open and empty above the floor; the floorboards continue exactly like those on the left, running "
+                "into the depth; in the middle the floor stays completely empty and free. No picture frames on the "
+                "wall. No furniture, no tables, no tools, no fire, no people, no animals, no lettering.")
+
 RAEUME: dict[str, Raum] = {
     "trophaeenzimmer": Raum(
         abschnitte=[*((a, *layout.tz_abschnitt(a)[:2]) for a in layout.tz_abschnitte()),
@@ -277,6 +290,15 @@ RAEUME: dict[str, Raum] = {
         # Kanten „dunkel oben, hell unten“: Goldkranz unter dem Deckenbalken, vergoldete Leiste über der Täfelung,
         # Dielen unter der Fußleiste (layout.TROPHAEENZIMMER["anschluss"])
         linien={"Goldkranz": _TZ_AN["decke"], "Leiste": _TZ_AN["taefelung"] - 4, "Dielen": _TZ_AN["fussleiste"] + 6}),
+    # Nachbarrand: Die Werkecke setzt das gelieferte Laborbild rechts fort (Bildliste in raeume-und-bilder.md)
+    "labor-werkecke": Raum(
+        abschnitte=[("werkecke", 0, layout.LABOR_WERKECKE["breite"])], stufen=(1, 2, 3),
+        schluessel=lambda a, s: f"labor/werkecke-{s}", skizze=lambda a, s: f"skizze-labor-werkecke-{s}",
+        raum=lambda s: "a bright laboratory room with plastered walls, a dark timber ceiling beam and wooden floorboards",
+        inhalt=lambda a, s: LABOR_INHALT,
+        farben=lambda s: ("plaster in warm cream, wood in warm honey and chestnut browns, brick in soot-darkened red "
+                          "and grey"),
+        links=_labor_links),
 }
 
 
@@ -537,14 +559,14 @@ def ausrichten(roh: np.ndarray, soll: np.ndarray, spalten: slice, suche: int = 2
 
 
 def farbe_uebertragen(bild: np.ndarray, soll: np.ndarray, spalten: list[slice],
-                      moebel: np.ndarray | None = None) -> tuple[np.ndarray, dict]:
+                      moebel: np.ndarray | None = None, glaette: float = 12) -> tuple[np.ndarray, dict]:
     """Ton je Zeile angleichen: Verhältnis soll ÷ bild je Zeile und Kanal in den Spalten `spalten` (neutrale Wand),
     senkrecht geglättet. Das Modell malt einen Abschnitt etwas dunkler oder anders getönt als die Vorlage; so bekommt
     die Wand Zeile für Zeile (Tapete, Täfelung, Dielen je für sich) ihren Ton. Auf Möbeln (`moebel`, 0–1) gilt der
     mittlere Faktor: Ein Faktor je Zeile zeichnete über dem Schrank waagrechte Streifen, wo er an der Leiste wechselt."""
     s = np.concatenate([soll[:, sp] for sp in spalten], axis=1).mean(axis=1)
     i = np.concatenate([bild[:, sp] for sp in spalten], axis=1).mean(axis=1)
-    faktor = ndimage.gaussian_filter1d(s, 12, axis=0) / np.maximum(ndimage.gaussian_filter1d(i, 12, axis=0), 1)
+    faktor = ndimage.gaussian_filter1d(s, glaette, axis=0) / np.maximum(ndimage.gaussian_filter1d(i, glaette, axis=0), 1)
     faktor = np.clip(faktor, 0.7, 1.4)
     mittel = faktor.mean(axis=0)
     f = np.broadcast_to(faktor[:, None, :], bild.shape)
@@ -737,7 +759,8 @@ def erzeugen(raum: str, stufe: int, abschnitt: str, seeds: list[int], neu: bool 
             kt = np.asarray(kontext, np.float32)
             bild, info["versatz"] = ausrichten(bild, np.pad(kt, ((0, 0), (0, B), (0, 0))), slice(0, k))
             bild, info["farbe"] = farbe_uebertragen(bild, np.pad(kt, ((0, 0), (0, B), (0, 0))),
-                                                    [slice(k - r.rand, k - 4)])
+                                                    [slice(k - r.rand, k - 4)], glaette=60)
+            # (glaette 60: Im Nachbarrand stehen Möbel und Bilder; ein Faktor je 12 Zeilen zeichnete Querstreifen)
             fertig = angleichen(bild[:, k:], kt, bild[:, :k])
         else:
             fertig = bild

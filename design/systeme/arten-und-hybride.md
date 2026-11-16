@@ -44,7 +44,9 @@ Ur-Drache
 
 ## Arten im Spiel
 
-Spielbar sind im Kern-1.0 Glutdrache, Wyvern, Funkendrache und Lindwurm ([ADR 0017](../entscheidungen/0017-lindwurm-als-vierte-art.md)); die Liste steht in `SPIEL_ARTEN` (`packages/kern/src/spiel/daten/arten.ts`). Die drei Arten des Langzeit-Slice sind im Land verbreitet. Der Lindwurm ist selten: Händler und Deckkatalog bieten ihn erst ab einem Ruf zusätzlich an, und kein Rivale züchtet ihn. Ohne Ritual kreuzt er sich nur mit dem Wyvern; daraus schlüpft der Kriechwyvern mit Stummelflügeln.
+Spielbar sind Glutdrache, Wyvern, Funkendrache, Lindwurm ([ADR 0017](../entscheidungen/0017-lindwurm-als-vierte-art.md)) und, vorgezogen vor 1.0, der Himmelsdrache ([ADR 0029](../entscheidungen/0029-himmelsdrache-als-fuenfte-art.md)); die Liste steht in `SPIEL_ARTEN` (`packages/kern/src/spiel/daten/arten.ts`). Die drei Arten des Langzeit-Slice sind im Land verbreitet. Lindwurm und Himmelsdrache sind selten: Händler und Deckkatalog bieten sie erst ab einem Ruf zusätzlich an, den Himmelsdrachen später als den Lindwurm. Der Lindwurm kreuzt sich ohne Ritual nur mit dem Wyvern; daraus schlüpft der Kriechwyvern mit Stummelflügeln. Den Lindwurm züchtet kein Rivale, den Himmelsdrachen nur Zwinger Kaltfurt.
+
+Der Himmelsdrache fliegt ohne Flügel (Bauplan „himmel“, Anlage flügellos `w/w`) und startet deshalb im Flugrennen; dort ist er auf der Langstrecke stark (Ausdauer) und sonst Mittelfeld. Im Zielschießen liegen ihm die Weitziele (weiter Odem). Kraft und Panzer sind die schwächsten aller Arten. Ohne Ritual kreuzt er sich mit keiner spielbaren Art: Wyvern, Glut- und Funkendrache sind zu fern (Distanz 5 und 6), der Lindwurm ist nah (Distanz 3), aber Erde und Wind sind ein Element-Gegensatz. Sein Hybrid mit dem Funkendrachen (Polarlichtdrache) bleibt bis zum Ritual gesperrt, der Sturmdrache wartet auf den Gezeitendrachen.
 
 ## Kompatibilität
 

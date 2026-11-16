@@ -43,3 +43,7 @@ Nachweis: Die Langzeit-Probe ist vor und nach dem Umbau byte-gleich (6 Seeds, 10
 - Gespeicherte Namen in Ranglisten und Begegnungen sind weiterhin die gezogenen; wer Namen braucht, fragt `aushaengeschildFuer`. Ändert sich später das Gegnerfeld, ändern sich auch die abgeleiteten Aushängeschilder alter Ranglisten mit – wie die Jahreswertung.
 - Der Kampf kann einen Gegner aus dem Feld als Aushängeschild zeigen, ohne neue Speicherung ([Wettbewerbe](../systeme/wettbewerbe.md#kampf-arena)).
 - Fünf Porträts (`portraets/zuechter-<rivale>`) stehen aus; bis dahin zeigt die Karte den Platzhalter.
+
+## Nachtrag 2026-11-17: Kaltfurt züchtet Himmelsdrachen (umgesetzt)
+
+Der Auftraggeber wünschte, einen der Wyvern-Züchter durch einen Himmelsdrachen-Züchter zu ersetzen, und hat die Art dafür vorgezogen ([ADR 0029](0029-himmelsdrache-als-fuenfte-art.md)). Zwinger Kaltfurt hat jetzt den Himmelsdrachen als Lieblingsart; Ricarda Kaltfurts Aushängeschild ist ein Himmelsdrache und fliegt im Rennen (Heimatliga Regional). Beschreibung und Namensreihe sind angepasst („Wolkenklinge“ statt „Klingenschwinge“). Anders als der Umbau dieser ADR ändert das Ergebnisse: Kaltfurt schickt in offene Klasse, Flugrennen und Zielschießen Himmelsdrachen statt Wyvern (Messung in ADR 0029). Lieblingsarten der Rivalen sind jetzt Funkendrache, Wyvern, Glutdrache und Himmelsdrache. Gespeicherte Ranglisten mit Kaltfurts Wyvern laden; für die Bilanz sind sie gewöhnliche Starter, alte Briefe behalten ihren Text.

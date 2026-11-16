@@ -30,6 +30,7 @@ Verbindliche Designentscheidungen im Format *Architecture Decision Record*: kurz
 | [0024](0024-schatzsuchen-proben-abenteuerbuch.md) | Schatzsuchen, Proben und Abenteuerbuch im Kern: Ketten aus Daten, Schwelle aus einem Bezugsdrachen, nichts Neues im Spielstand außer dem Gelesenen (ergänzt 0013, 0021, 0023) | vorgeschlagen (Einzelheiten vorläufig) | 2026-11-16 |
 | [0025](0025-werkbank-und-expeditionen.md) | Werkbank und Expeditionen: Rezepte als Einzelstücke, Expeditionen als Tabelleneinträge, Abwesenheit über eine Abfrage, Labor als Panorama (ergänzt 0023, 0024) | vorgeschlagen (Einzelheiten vorläufig) | 2026-11-16 |
 | [0027](0027-rivalen-mit-gesichtern.md) | Rivalen mit Gesichtern: fünf Züchter, Aushängeschilder abgeleitet aus Weltsamen, Gestüt und Jahr, Bilanz abgeleitet, Briefe mit eigenem Strom; kein Ergebnis ändert sich, kein Versionssprung (ergänzt 0013, 0014) | vorgeschlagen (Einzelheiten vorläufig) | 2026-11-17 |
+| [0029](0029-himmelsdrache-als-fuenfte-art.md) | Der Himmelsdrache als fünfte Art: selten ab Ruf 40, Idealstandard mit dem Merkmal Schillern, Artklasse mit Gastgestüten von der Wolkenterrasse, Flugrennen ohne Flügel, Zwinger Kaltfurt züchtet ihn; Kreuzungen nur per Ritual (ergänzt 0011, 0017, 0027) | vorgeschlagen (Einzelheiten vorläufig) | 2026-11-17 |
 
 Die Entscheidungen 0011–0014 stammen aus der [Konzept-Überarbeitung vom 2026-11-11](../reviews/2026-11-11-konzept-ueberarbeitung.md). Der Auftraggeber hat sie am selben Tag angenommen; jede enthält einen Abschnitt mit den Startwerten für die Umsetzung.
 

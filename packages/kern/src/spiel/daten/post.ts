@@ -2,7 +2,7 @@
  * Post (raumansichten.md, Kontor): wie viele Briefe der Poststapel aufhebt und in welchem Ton welche Briefart
  * geschrieben ist.
  */
-import type { BriefArt, BriefTon } from '../typen.ts';
+import type { BriefArt, BriefTon, Streckenprofil, Zielbahn } from '../typen.ts';
 import { RIVALEN_POST } from './rivalen.ts';
 
 /** Höchstzahl gespeicherter Briefe; ältere gelesene fallen zuerst heraus. */
@@ -16,7 +16,7 @@ export const ZEITRAUM_BRIEFE_MAX = 30;
 
 /**
  * Einladungen zu Festtagen, die mindestens so viele Wochen zurückliegen (ein Spieljahr), fallen aus dem Poststapel:
- * Sie nennen nur Startgebühren und Preisgelder eines vergangenen Festtags; Urkunden und Ergebnisse bleiben.
+ * Sie gehören zu einem vergangenen Festtag; Urkunden und Ergebnisse bleiben.
  */
 export const EINLADUNG_AUFBEWAHREN_WOCHEN = 24;
 
@@ -40,6 +40,48 @@ export const BRIEF_TON: Readonly<Record<BriefArt, { readonly ton: BriefTon; read
   unterwegs: { ton: 'alltag', grund: 'Die Kundschafterin schreibt von einer Expedition, unterwegs mit deinem Drachen.' },
   rueckkehr: { ton: 'alltag', grund: 'Die Kundschafterin erzählt von der Rückkehr einer Expedition.' },
   rivale: { ton: 'alltag', grund: 'Ein Züchter eines Rivalen-Gestüts schreibt persönlich, von Gestüt zu Gestüt.' },
+};
+
+/**
+ * Einladung zum Festtag (Spieltest 2, Nr. 23): Anfang je Fest (`FesttagDef.einladung`), dann ein Höhepunkt – je
+ * Einladung eine andere Disziplin, der Reihe nach über Festtage und Jahre, mit dem, was an diesem Festtag gilt –, ein
+ * Schluss und der Gruß des Festkomitees. Keine Regeln und keine Zahlen: Startgebühr, Ruf und Ligen stehen am
+ * Anschlagbrett. Platzhalter: `{regel}` (Ringregel). Vorläufig, abzunehmen.
+ */
+export const EINLADUNG = {
+  hoehepunkt: {
+    schau: {
+      art: 'In der Schau hat diesmal jede Art ihre eigene Klasse. Die Richter freuen sich auf deine schönsten Tiere.',
+      offen: 'In der Schau treten diesmal alle Arten gemeinsam an. Man munkelt, die Richter seien besonders streng.',
+    },
+    rennen: {
+      sprint: 'Das Rennen ist diesmal ein kurzer Sprint über die Festwiese, da geht es um jeden Flügelschlag.',
+      langstrecke: 'Das Rennen führt diesmal über die Langstrecke, einmal um den Mühlteich und zurück.',
+      bergpass: 'Das Rennen geht diesmal über den Bergpass, und die Zuschauer stehen dicht am Weg.',
+    },
+    zielschiessen: {
+      scheiben: 'Am Schießstand hängen diesmal kleine Scheiben. Wer eine ruhige Hand hat, ist im Vorteil.',
+      weite: 'Am Schießstand stehen die Ziele diesmal am anderen Ende der Wiese.',
+      kruege: 'Am Schießstand warten diesmal Tonkrüge, und das Scheppern hört man bis ins Dorf.',
+    },
+    kampf: 'Im Kampfring wird diesmal nach der Regel „{regel}“ gekämpft. Die Bänder sind schon genäht.',
+  },
+  schluss: [
+    'Wir freuen uns auf dich und deine Drachen.',
+    'Komm früh, die besten Plätze am Zaun sind schnell vergeben.',
+    'Für Speis und Trank ist gesorgt, für gutes Wetter beten wir.',
+    'Bring deine Drachen mit und alle, die zuschauen wollen.',
+  ],
+  gruss: 'Herzliche Grüße',
+} as const satisfies {
+  readonly hoehepunkt: {
+    readonly schau: Readonly<Record<'art' | 'offen', string>>;
+    readonly rennen: Readonly<Record<Streckenprofil, string>>;
+    readonly zielschiessen: Readonly<Record<Zielbahn, string>>;
+    readonly kampf: string;
+  };
+  readonly schluss: readonly [string, ...string[]];
+  readonly gruss: string;
 };
 
 /** Grußformel unter amtlichen Briefen des Verbands. */

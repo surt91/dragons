@@ -27,9 +27,10 @@ import { ABSENDER, AMTLICHER_GRUSS, briefschluss, raeumeEinladungenAuf, schreibe
 import { type Zuwendung, eigenheitTrainingsFaktor, werteZuwendungAus } from './zuwendung.ts';
 import { schreibeBindungsmomente } from './bindungsmomente.ts';
 import { saisonSchluessel } from './drachenleben.ts';
-import { type Festtag, festtag, festtagInWoche, imWettbewerb, mitFesttag } from './festtage.ts';
-import { DISZIPLIN_NAMEN, JAHRESWERTUNG, LIGA_REIHENFOLGE, LIGEN, ZIELBAHNEN } from './daten/wettbewerb.ts';
-import { ARTEN } from '../daten/arten.ts';
+import { type Festtag, festtag, festtagInWoche, imWettbewerb } from './festtage.ts';
+import { FESTTAGE, JAHRESWERTUNG } from './daten/wettbewerb.ts';
+import { RINGREGELN } from './daten/minispiele.ts';
+import { EINLADUNG } from './daten/post.ts';
 import type { BriefEntwurf } from './post.ts';
 import { ehreGestuete } from './jahreswertung.ts';
 import { startAusgangText } from './kampfliga.ts';
@@ -46,7 +47,7 @@ import { einsatzGrund, istUnterwegs } from './unterwegs.ts';
 import { werkbankImWochenwechsel } from './werkbank.ts';
 import { gedenktafelBeimAbschied } from './trophaeenzimmer.ts';
 import { halterBriefe, zuchtbuchGebuehr } from './zuchtbuch.ts';
-import { DISZIPLINEN, type Drache, type Ereignis, type Finanzen, type FutterId, type Lebensphase, type Plan, type Spielstand, Spielfehler, type Wochenbericht } from './typen.ts';
+import { DISZIPLINEN, type Disziplin, type Drache, type Ereignis, type Finanzen, type FutterId, type Lebensphase, type Plan, type Spielstand, Spielfehler, type Wochenbericht } from './typen.ts';
 
 /** Satzende für den Phasenwechsel im Bericht: „Elster ist jetzt halbstark.“ */
 const PHASEN_SATZ: Readonly<Record<Lebensphase, string>> = {
@@ -107,38 +108,34 @@ function anzahlText(n: number, eins: string, mehr: string): string {
   return `${n} ${n === 1 ? eins : mehr}`;
 }
 
-const RENNEN_SATZ: Readonly<Record<Festtag['strecke'], string>> = {
-  sprint: 'Das Rennen ist ein kurzer Sprint.',
-  langstrecke: 'Das Rennen geht über die Langstrecke.',
-  bergpass: 'Das Rennen führt über den Bergpass.',
-};
-
-/** „Schau, Rennen und Zielschießen“. */
-function aufzaehlung(teile: readonly string[]): string {
-  return teile.length <= 1 ? (teile[0] ?? '') : `${teile.slice(0, -1).join(', ')} und ${teile.at(-1)}`;
+/** Der Satz zum Höhepunkt einer Einladung: was in dieser Disziplin an diesem Festtag gilt (`EINLADUNG.hoehepunkt`). */
+function hoehepunkt(fest: Festtag, d: Disziplin): string {
+  const h = EINLADUNG.hoehepunkt;
+  switch (d) {
+    case 'schau': return h.schau[fest.klasse];
+    case 'rennen': return h.rennen[fest.strecke];
+    case 'zielschiessen': return h.zielschiessen[fest.zielbahn];
+    case 'kampf': return h.kampf.replace('{regel}', RINGREGELN[fest.ringregel].name);
+    default: return d satisfies never;
+  }
 }
 
 /**
- * Einladung zum Festtag (ADR 0016): kurze Erzählung; Startgebühr, Preisgeld, Zugang und Ruf-Grenze je Liga stehen in
- * den Folgen.
+ * Einladung zum Festtag (ADR 0016, Spieltest 2, Nr. 23): ein Brief des Festkomitees mit dem Anfang des Fests, einem
+ * Höhepunkt und Gruß. Der Höhepunkt wechselt der Reihe nach über die Disziplinen, die an diesem Festtag ausgetragen
+ * werden: Zwei Einladungen hintereinander bewerben nie dieselbe, und dasselbe Fest wirbt jedes Jahr mit einer anderen.
+ * Keine Regeln und Zahlen (Startgebühr, Ligen, Ruf stehen am Anschlagbrett).
  */
-function einladung(fest: Festtag, ruf: number): BriefEntwurf {
-  const folgen = LIGA_REIHENFOLGE.map((liga) => {
-    const l = LIGEN[liga];
-    const v = fest.veranstaltungen.find((x) => x.liga === liga)!;
-    if (ruf < v.rufMindestens) return `${l.bezeichnung}: ab Ruf ${v.rufMindestens}`;
-    return `${l.bezeichnung}: Startgebühr ${v.startgebuehr} Gold, Sieg ${v.preisgeld[0]} Gold${ruf >= l.rufBis ? ', kein Ruf mehr' : ''}`;
-  });
-  if (fest.klasse === 'art') folgen.push(`Artklassen: ${fest.artklassen.map((a) => ARTEN[a].name).join(', ')}`);
-  const anfang = fest.meisterschaft
-    ? 'Herzlich willkommen zur Meisterschaft! Wer gewinnt, trägt ein Jahr lang den Meistertitel seiner Liga.'
-    : `Herzlich willkommen ${mitFesttag('zu', fest.name)}! Es gibt ${aufzaehlung(DISZIPLINEN.map((d) => DISZIPLIN_NAMEN[d]))} in allen drei Ligen.`;
-  const schau = fest.klasse === 'art' ? 'Die Schau ist nach Arten getrennt.' : 'Bei der Schau treten alle Arten gemeinsam an.';
+function einladung(fest: Festtag): BriefEntwurf {
+  const nr = FESTTAGE.findIndex((d) => d.wocheImJahr === fest.wocheImJahr);
+  const def = FESTTAGE[nr]!;
+  const angeboten = DISZIPLINEN.filter((d) => fest.veranstaltungen.some((v) => v.disziplin === d));
+  const i = fest.jahr + nr;
+  const komitee = `${ABSENDER.festkomitee} ${fest.name}`;
   return {
-    art: 'einladung', absender: `${ABSENDER.festkomitee} ${fest.name}`, betreff: `Einladung: ${fest.name}`, festtagId: fest.id,
-    text: `${anfang} ${schau} ${RENNEN_SATZ[fest.strecke]} Wer nicht fliegt, läuft im Bodenrennen. Geschossen wird auf ${ZIELBAHNEN[fest.zielbahn].name}.`
-      + '\n\nWir freuen uns auf dich und deine Drachen.',
-    folgen,
+    art: 'einladung', absender: komitee, betreff: `Einladung: ${fest.name}`, festtagId: fest.id,
+    text: `${def.einladung}\n\n${hoehepunkt(fest, angeboten[i % angeboten.length]!)} ${EINLADUNG.schluss[i % EINLADUNG.schluss.length]}`
+      + `\n\n${briefschluss(EINLADUNG.gruss, `Das ${komitee}`)}`,
   };
 }
 
@@ -385,7 +382,7 @@ export function beendeWoche(stand: Spielstand): { stand: Spielstand; bericht: Wo
   s = momente.stand;
   const finanzen: Finanzen = { futter, unterhalt, personal, notunterbringung, verbandsgebuehr, ausgaben, kontostand: s.gestuet.geld };
   const fest = festtagInWoche(s.woche);
-  if (fest) s = schreibeBrief(s, einladung(fest, s.gestuet.ruf));
+  if (fest) s = schreibeBrief(s, einladung(fest));
   // Briefe der Rivalen nach dem Festtag der beendeten Woche bzw. zum Jahreswechsel (eigener Zufallsstrom, ADR 0027).
   s = rivalenPost(s, stand.woche);
 

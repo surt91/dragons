@@ -400,6 +400,36 @@
     ],
     "quelle": "werkzeuge/raeume/insitu.py: bruthaus-thermometer-voll s5"
   },
+  "figuren/arenameister-bruno": {
+    "datei": "figuren/arenameister-bruno.webp",
+    "art": "sprite",
+    "breite": 368,
+    "hoehe": 700,
+    "fuss": [
+      0.7158,
+      1.0
+    ],
+    "stand": [
+      0.1005,
+      0.8641
+    ],
+    "schwerpunkt": [
+      0.4983,
+      0.4691
+    ],
+    "quelle": "werkzeuge/raeume/figuren_freistellen.py: figuren/arenameister-bruno neu-arenameister-bruno-s4",
+    "schatten": "figuren/arenameister-bruno-schatten",
+    "schattenVersatz": [
+      -6,
+      -4
+    ]
+  },
+  "figuren/arenameister-bruno-schatten": {
+    "datei": "figuren/arenameister-bruno-schatten.webp",
+    "art": "schatten",
+    "breite": 386,
+    "hoehe": 722
+  },
   "figuren/flugjockey-ilka": {
     "datei": "figuren/flugjockey-ilka.webp",
     "art": "sprite",
@@ -3111,6 +3141,25 @@
     "breite": 700,
     "hoehe": 900,
     "quelle": "werkzeuge/raeume/abschnitte.py: labor-werkecke-3 werkecke s4"
+  },
+  "portraets/arenameister-bruno": {
+    "datei": "portraets/arenameister-bruno.webp",
+    "art": "sprite",
+    "breite": 564,
+    "hoehe": 600,
+    "fuss": [
+      0.4991,
+      1.0
+    ],
+    "stand": [
+      0.0,
+      1.0
+    ],
+    "schwerpunkt": [
+      0.5005,
+      0.6301
+    ],
+    "quelle": "werkzeuge/raeume/figuren_freistellen.py: portraets/arenameister-bruno arenameister-bruno-portraet-s7"
   },
   "portraets/feinmechaniker": {
     "datei": "portraets/feinmechaniker.webp",

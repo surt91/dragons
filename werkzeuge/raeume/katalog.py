@@ -570,6 +570,31 @@ _ZUECHTER = {
                    "with a few wildflowers tucked in the band, a loose linen shirt open at the collar with a red "
                    "neckerchief and a brown corduroy waistcoat."),
 }
+
+# Arenameister Bruno (Coach des Kampfs, ADR 0028; 2026-11-16): Figur neu wie Konrad, Porträt als Bearbeitung eines
+# älteren Porträts wie die Züchter. Bewusst anders als Meister Glutgrund (alt, weißer Bart, rostrotes Hemd,
+# Lederschurz) und Konrad (grüner Rock, Lederschurz, grauer Bart): um die vierzig, schwarzes Haar, ockerfarbene
+# gepolsterte Weste, kein Schurz.
+_ARENAMEISTER = ("a cheerful, powerfully built arena master of dragon sparring bouts, a man of about forty with very "
+                 "broad shoulders, a thick neck and strong bare forearms, a round, ruddy, friendly face with a wide "
+                 "confident grin, short curly black hair and a thick black moustache, no beard. He wears a sleeveless, "
+                 "padded and quilted jerkin of ochre-yellow canvas laced at the front over an off-white linen shirt "
+                 "with the sleeves rolled up to the elbows, a broad black leather belt from which hangs a bundle of "
+                 "long cloth ribbons in red, blue and white, dark brown trousers and sturdy brown boots.")
+ZIELE["figuren/arenameister-bruno"] = ("sprite", 700)
+_add("neu-arenameister-bruno", Bild("figuren/arenameister-bruno", "A " + _ARENAMEISTER[2:] + " Standing upright, "
+                                    "arms relaxed, his thumbs hooked into his belt." + _OHNE_SCHRIFT,
+                                    kamera="figur", **FIGUR, seeds=[3, 4, 5, 6]))
+# Porträt: nur Kopf und Schultern beschreiben – mit Gürtel, Hose und Stiefeln im Text (Seeds 3–6) malte das Modell ein
+# Halbbild bis unter den Gürtel mit kleinem Kopf
+ZIELE["portraets/arenameister-bruno"] = ("sprite", 600)
+_add("arenameister-bruno-portraet", Bild("portraets/arenameister-bruno", _ZUECHTER_PORTRAET.format(
+    wer="A cheerful, powerfully built arena master of dragon sparring bouts, a man of about forty with very broad "
+        "shoulders and a thick neck, a round, ruddy, friendly face with a confident, warm smile, short curly black "
+        "hair and a thick black moustache, no beard. A sleeveless, padded and quilted jerkin of ochre-yellow canvas "
+        "laced at the front over an off-white linen shirt. The picture ends at the middle of his chest; the head is "
+        "as large as in the original portrait."), breite=928, hoehe=1024,
+    referenzen=["app:portraets/stallbursche"], seeds=[7, 8, 9, 10], geaendert_min=0, diff_max=999))
 for _id, (_vorbild, _wer) in _ZUECHTER.items():
     ZIELE[f"portraets/zuechter-{_id}"] = ("sprite", 600)
     _add(f"zuechter-{_id}", Bild(f"portraets/zuechter-{_id}", _ZUECHTER_PORTRAET.format(wer=_wer), breite=928,

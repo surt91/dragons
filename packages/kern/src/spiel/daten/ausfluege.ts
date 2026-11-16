@@ -182,6 +182,11 @@ export function wahlAn(def: AusflugSzeneDef, index: number): AusflugWahlDef | un
   return Number.isInteger(index) && index >= 0 ? liste[index] : undefined;
 }
 
+/** Bildet jede Wahl ab und behält ihre Zahl (`map` auf einem Tupel liefert für den Typ nur eine Liste). */
+export function bildeWahlenAb(w: AusflugWahlen, f: (x: AusflugWahlDef) => AusflugWahlDef): AusflugWahlen {
+  return w.map(f) as readonly AusflugWahlDef[] as AusflugWahlen;
+}
+
 export interface AusflugSzeneDef {
   readonly id: string;
   readonly ziel: AusflugszielId;
@@ -196,6 +201,11 @@ export interface AusflugSzeneDef {
   };
   /** Die Szene kommt nur vor, wenn alle erfüllt sind (fehlt = immer). */
   readonly voraussetzungen?: readonly AusflugVoraussetzung[];
+  /**
+   * Ist die Szene möglich, kommt sie am Ziel vor allen anderen (Schritte der Schatzsuchen, Stationen der Abenteuer,
+   * was ein Schlüssel der Werkbank öffnet): Wer mit Gerücht und Ausrüstung kommt, findet die Fortsetzung.
+   */
+  readonly vorrang?: true;
   readonly wahl: AusflugWahlen;
 }
 

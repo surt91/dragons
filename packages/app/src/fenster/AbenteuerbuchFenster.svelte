@@ -1,10 +1,11 @@
 <!--
   Abenteuerbuch (ADR 0024, design/systeme/abenteuer.md): das vierte Buch. Links das Inhaltsverzeichnis – je bekanntem
   Ausflugsziel eine Seite, neue Einträge markiert – und die Ausrüstung des Gestüts; rechts die Seite des gewählten
-  Ziels: Schatzsuchen mit Zustand, Gerüchten, erlebten Schritten, Funden, dem nächsten Schritt („fehlt: Seil“) und dem
+  Ziels: Abenteuer (ADR 0032) und Schatzsuchen mit Zustand, Gerüchten, erlebten Schritten, Funden, dem nächsten Schritt („fehlt: Seil“) und dem
   Schatz, dann die Expeditionen dieser Gegend (Stand, wer unterwegs ist, fehlende Ausrüstung samt dem, was die Werkbank
   macht, Knopf „Planen“ ins Planungsfenster), dann die erlebten Szenen mit dem ersten Mal. Unbekanntes steht nirgends;
-  ist am Ziel noch etwas offen, sagt die Seite nur das (`mehrText`). Alles kommt aus dem Kern (`abenteuerbuch`,
+  ist am Ziel noch etwas offen, sagt die Seite nur das (`mehrText`). Nach einem Abenteuer oder einer Szene, in der ein
+  vom Drachen geöffneter Weg ungegangen blieb, steht `andererWegText`. Alles kommt aus dem Kern (`abenteuerbuch`,
   `ausruestung`); gefertigte Ausrüstung ist als „gefertigt“ markiert.
 
   Lesen: Wird eine Seite aufgeschlagen, liest der Kern sie (`liesAbenteuerbuchSeite`); die Marke „neu“ bleibt auf der
@@ -14,7 +15,7 @@
 <script lang="ts">
   import { untrack } from 'svelte';
   import {
-    AUSFLUGSZIELE, GUETE_NAMEN, type AbenteuerbuchEintrag, type EintragZustand, type ErstesMal, type GegenstandHerkunft, SELTENHEIT, abenteuerbuch,
+    AUSFLUGSZIELE, GUETE_NAMEN, type AbenteuerEintrag, type AbenteuerbuchEintrag, type EintragZustand, type SchatzsucheEintrag, type ErstesMal, type GegenstandHerkunft, SELTENHEIT, abenteuerbuch,
     ausruestung, liesAbenteuerbuchSeite,
   } from '@drachen/kern';
   import Fenster from './Fenster.svelte';
@@ -117,34 +118,26 @@
                     <span class="abzeichen {TON[e.zustand]}">{ZUSTAND[e.zustand]}</span>{#if ZUSTAND_INFO[e.zustand]}<Info von={ZUSTAND_INFO[e.zustand]!} />{/if}
                     {#if istNeu(e)}<span class="abzeichen glut" data-neu>neu</span>{/if}
                   </h4>
-                  {#if e.geruechte.length > 0}
-                    <ul class="liste-schlicht geruechte">
-                      {#each e.geruechte as text, i (i)}<li><q>{text}</q></li>{/each}
-                    </ul>
-                  {/if}
-                  {#if e.schritte.length > 0}
-                    <ul class="liste-schlicht schritte">
-                      {#each e.schritte as schritt (schritt.szeneId)}
-                        <li data-schritt={schritt.szeneId} data-zustand={schritt.zustand}>
-                          <span><strong>{schritt.titel}</strong> · {AUSFLUGSZIELE[schritt.ziel].name} · {SZENE[schritt.zustand]}</span>
-                          <span class="klein leise">{erstesMalText(schritt.erstesMal)}</span>
-                        </li>
-                      {/each}
-                    </ul>
-                  {/if}
+                  {@render spur(e)}
                   {#if e.funde.length > 0}<p class="klein" data-funde>Gefunden: {e.funde.join(', ')}</p>{/if}
-                  {#if e.naechster}
-                    <p class="naechster" data-naechster={e.naechster.ziel}>
-                      Als Nächstes: {AUSFLUGSZIELE[e.naechster.ziel].name}{e.naechster.titel ? `, ${e.naechster.titel}` : ''}
-                      {#if e.naechster.fehlt.length > 0}<span class="fehlt" data-fehlt> · fehlt: {e.naechster.fehlt.join(', ')}</span>{/if}
-                    </p>
-                  {/if}
+                  {@render alsNaechstes(e)}
                   {#if e.schatz}
                     <p class="schatz" data-schatz={e.schatz.id}>
                       <span>Gehoben: <strong>{e.schatz.name}</strong>, {SELTENHEIT[e.schatz.seltenheit].name}</span>
                       <span class="klein leise">{datumText(e.schatz.woche)}{e.schatz.drache ? `, gefunden von ${e.schatz.drache}` : ''}</span>
                     </p>
                   {/if}
+                </section>
+              {:else if e.art === 'abenteuer'}
+                <section class="eintrag abenteuer" data-eintrag={e.schluessel} data-zustand={e.zustand}>
+                  <h4>
+                    {e.name}
+                    <span class="abzeichen {TON[e.zustand]}">{ZUSTAND[e.zustand]}</span>{#if ZUSTAND_INFO[e.zustand]}<Info von={ZUSTAND_INFO[e.zustand]!} />{/if}
+                    {#if istNeu(e)}<span class="abzeichen glut" data-neu>neu</span>{/if}
+                  </h4>
+                  {@render spur(e)}
+                  {@render alsNaechstes(e)}
+                  {#if e.andererWeg}<p class="klein" data-anderer-weg>{buch.andererWegText}</p>{/if}
                 </section>
               {:else if e.art === 'expedition'}
                 <section class="eintrag expedition" data-eintrag={e.schluessel} data-zustand={e.zustand}>
@@ -192,6 +185,34 @@
     <button class="knopf" type="button" onclick={schliessen}>Zuklappen</button>
   {/snippet}
 </Fenster>
+
+
+{#snippet spur(e: SchatzsucheEintrag | AbenteuerEintrag)}
+  {#if e.geruechte.length > 0}
+    <ul class="liste-schlicht geruechte">
+      {#each e.geruechte as text, i (i)}<li><q>{text}</q></li>{/each}
+    </ul>
+  {/if}
+  {#if e.schritte.length > 0}
+    <ul class="liste-schlicht schritte">
+      {#each e.schritte as schritt (schritt.szeneId)}
+        <li data-schritt={schritt.szeneId} data-zustand={schritt.zustand}>
+          <span><strong>{schritt.titel}</strong> · {AUSFLUGSZIELE[schritt.ziel].name} · {SZENE[schritt.zustand]}</span>
+          <span class="klein leise">{erstesMalText(schritt.erstesMal)}</span>
+        </li>
+      {/each}
+    </ul>
+  {/if}
+{/snippet}
+
+{#snippet alsNaechstes(e: SchatzsucheEintrag | AbenteuerEintrag)}
+  {#if e.naechster}
+    <p class="naechster" data-naechster={e.naechster.ziel}>
+      Als Nächstes: {AUSFLUGSZIELE[e.naechster.ziel].name}{e.naechster.titel ? `, ${e.naechster.titel}` : ''}
+      {#if e.naechster.fehlt.length > 0}<span class="fehlt" data-fehlt> · fehlt: {e.naechster.fehlt.join(', ')}</span>{/if}
+    </p>
+  {/if}
+{/snippet}
 
 <style>
   h3 {

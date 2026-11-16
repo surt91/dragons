@@ -4,8 +4,10 @@
  */
 import { describe, expect, it, vi } from 'vitest';
 import type { AusflugSzeneDef } from '../../src/spiel/daten/ausfluege.ts';
+import type { AbenteuerDef } from '../../src/spiel/daten/abenteuerketten.ts';
 import {
-  type Drache, type Spielstand, abenteuerbuchSeite, laufenderAusflug, pruefeAusflugswahl, pruefeWeiter, waehleImAusflug, wesenZuege,
+  AUSFLUG_SZENEN, type AbenteuerId, type Drache, type Spielstand, abenteuerbuchSeite, abenteuerSzenen, beginneAusflug, geruechtBezuege,
+  laufenderAusflug, pruefeAusflugswahl, pruefeWeiter, waehleImAusflug, wesenZuege,
 } from '../../src/index.ts';
 import { fuegeTierHinzu, leeresGestuet } from './hilfen.ts';
 
@@ -59,7 +61,25 @@ const TEST = vi.hoisted(() => {
       ],
     },
   ];
-  return { szenen };
+  const w = (text: string, ab = false) => ({ text, ergebnis: { text: `${text}.`, bindung: 1, ...(ab ? { schliesstAb: true as const } : {}) } });
+  const abenteuer: Record<string, AbenteuerDef> = {
+    testpass: {
+      name: 'Der Testpass', ziel: 'wald', geruecht: 'gletscher',
+      stationen: [
+        { id: 'tp-1', ziel: 'wald', titel: 'Station 1', text: '{name} am Fuß.', wahl: [w('Hinauf', true), w('Rasten'), { ...w('Mutig hindurch', true), oeffnetDurch: { art: 'wesen', zug: 'mutig' } }] },
+        { id: 'tp-2', ziel: 'wald', titel: 'Station 2', text: '{name} am Hang.', amSelbenTag: true, wahl: [w('Weiter', true), w('Umkehren')] },
+        { id: 'tp-3', ziel: 'wald', titel: 'Station 3', text: '{name} oben.', wahl: [w('Ankommen', true), w('Rasten')] },
+        { id: 'tp-4', ziel: 'wald', titel: 'Station 4', text: '{name} vor der Prüfung.', amSelbenTag: true, wahl: [w('Bestehen', true), w('Aufgeben')] },
+        { id: 'tp-5', ziel: 'wald', titel: 'Station 5', text: '{name} am Ziel.', amSelbenTag: true, wahl: [w('Danken', true), w('Teilen', true)] },
+      ],
+    },
+  };
+  return { szenen, abenteuer };
+});
+
+vi.mock('../../src/spiel/daten/abenteuerketten.ts', async (original) => {
+  const echt = await original<typeof import('../../src/spiel/daten/abenteuerketten.ts')>();
+  return { ...echt, ABENTEUER: TEST.abenteuer, ABENTEUER_IDS: Object.keys(TEST.abenteuer), abenteuerDef: (id: string) => TEST.abenteuer[id] };
 });
 
 vi.mock('../../src/spiel/daten/ausfluege.ts', async (original) => {
@@ -163,5 +183,59 @@ describe('Folgeszene am selben Tag', () => {
     const sackgasse = waehleImAusflug(mitSzene(s, id, 'test-tag'), 2);
     expect(sackgasse.ergebnis.folge).toBeNull();
     expect(laufenderAusflug(sackgasse.stand)).toBeNull();
+  });
+});
+
+describe('Abenteuer als Tabelle', () => {
+  const PASS = 'testpass' as unknown as AbenteuerId;
+  const szene = (id: string) => AUSFLUG_SZENEN.find((x) => x.id === id)!;
+
+  it('die Kette entsteht aus den Daten: Gerücht, vorige Station, Vorrang; abschließende Wahlen führen am selben Tag weiter', () => {
+    const szenen = abenteuerSzenen(TEST.abenteuer['testpass']!);
+    expect(szenen.map((x) => x.id)).toEqual(['tp-1', 'tp-2', 'tp-3', 'tp-4', 'tp-5']);
+    expect(szenen.every((x) => x.vorrang === true)).toBe(true);
+    expect(szenen[0]!.voraussetzungen).toEqual([{ art: 'geruecht', geruecht: 'gletscher' }]);
+    expect(szenen[3]!.voraussetzungen).toEqual([{ art: 'abgeschlossen', szene: 'tp-3' }]);
+    const folgen = szenen.map((x) => x.wahl.map((v) => v.ergebnis.folge ?? null));
+    expect(folgen).toEqual([['tp-2', null, 'tp-2'], [null, null], ['tp-4', null], ['tp-5', null], [null, null]]);
+    // Im Gesamtkatalog stehen die Stationen wie alle anderen Szenen.
+    expect(szene('tp-4').wahl[0].ergebnis.folge).toBe('tp-5');
+    expect(geruechtBezuege('gletscher')).toContainEqual({ art: 'abenteuer', id: PASS });
+  });
+
+  it('über zwei Ausflugstage durchgespielt, mit einem Rückzieher; das Buch zeigt die Kette und am Ende den anderen Weg', () => {
+    const { s: s0, id } = gestuet();
+    let s: Spielstand = { ...s0, ausfluege: { ...s0.ausfluege, geruechte: ['gletscher'] } };
+    const eintrag = (stand: Spielstand) => abenteuerbuchSeite(stand, 'wald')!.eintraege.find((e) => e.schluessel === 'abenteuer:testpass');
+    expect(eintrag(s)).toMatchObject({ art: 'abenteuer', zustand: 'geruecht', schritte: [], naechster: { ziel: 'wald', titel: null }, andererWeg: false });
+    expect(abenteuerbuchSeite(s, 'wald')!.eintraege[0]!.art).toBe('abenteuer');
+    const tag = (stand: Spielstand, wahlen: number[]): { stand: Spielstand; szenen: string[] } => {
+      const b = beginneAusflug(stand, id, 'wald');
+      const szenen = [b.szene.szeneId];
+      let x = b.stand;
+      for (const wahl of wahlen) {
+        const r = waehleImAusflug(x, wahl);
+        x = r.stand;
+        if (r.ergebnis.folge) szenen.push(r.ergebnis.folge.szeneId);
+      }
+      expect(laufenderAusflug(x)).toBeNull();
+      return { stand: x, szenen };
+    };
+    // Tag 1: Stationen 1–2, die erste Station kommt mit Vorrang.
+    const t1 = tag(s, [0, 0]);
+    expect(t1.szenen).toEqual(['tp-1', 'tp-2']);
+    expect(eintrag(t1.stand)).toMatchObject({ zustand: 'erlebt', naechster: { ziel: 'wald', titel: null } });
+    const e1 = eintrag(t1.stand);
+    expect(e1?.art === 'abenteuer' && e1.schritte.map((x) => x.szeneId)).toEqual(['tp-1', 'tp-2']);
+    // Tag 2: Station 3, dann Rückzieher in Station 4 – der Tag endet.
+    s = { ...t1.stand, woche: t1.stand.woche + 6 };
+    const t2 = tag(s, [0, 1]);
+    expect(t2.szenen).toEqual(['tp-3', 'tp-4']);
+    // Tag 3: Station 4 kommt beim nächsten Ausflug gleich wieder, dann Station 5.
+    s = { ...t2.stand, woche: t2.stand.woche + 6 };
+    const t3 = tag(s, [0, 1]);
+    expect(t3.szenen).toEqual(['tp-4', 'tp-5']);
+    expect(eintrag(t3.stand)).toMatchObject({ zustand: 'abgeschlossen', naechster: null, andererWeg: true });
+    expect(abenteuerbuchSeite(t3.stand, 'wald')!.eintraege.find((e) => e.art === 'abenteuer')).toBeDefined();
   });
 });

@@ -21,6 +21,7 @@ import {
 import type { GelaendeId, HinweisArt, LandmarkeId } from './minispiele.ts';
 import type { FundstueckId } from './trophaeenzimmer.ts';
 import { WERKBANK_SZENEN } from './werkbank.ts';
+import { ABENTEUER_IDS, type AbenteuerId, abenteuerDef, abenteuerSzenen } from './abenteuerketten.ts';
 
 /** Ein Schritt einer Schatzsuche; seine `id` ist die ID der Szene (gespeichert in `stand.ausfluege.erlebt`). */
 export interface SchatzsucheSchritt {
@@ -260,7 +261,7 @@ export function schatzsucheSzenen(def: SchatzsucheDef): AusflugSzeneDef[] {
       ? { ...w, ergebnis: { ...w.ergebnis, besonderesFundstueck: def.fund } }
       : w);
     return {
-      id: schritt.id, ziel: schritt.ziel, titel: schritt.titel, text: schritt.text,
+      id: schritt.id, ziel: schritt.ziel, titel: schritt.titel, text: schritt.text, vorrang: true,
       ...(schritt.passtZu ? { passtZu: schritt.passtZu } : {}),
       voraussetzungen: [kette, ...(schritt.braucht ?? []).map((gegenstand): AusflugVoraussetzung => ({ art: 'gegenstand', gegenstand }))],
       wahl: [mitFund(schritt.wahl[0]), mitFund(schritt.wahl[1])],
@@ -268,12 +269,21 @@ export function schatzsucheSzenen(def: SchatzsucheDef): AusflugSzeneDef[] {
   });
 }
 
-/** Alle Ausflugsszenen: die alltäglichen, die Schritte der Schatzsuchen und die, die ein Stück der Werkbank öffnet. */
+/**
+ * Alle Ausflugsszenen: die alltäglichen, die Schritte der Schatzsuchen, die, die ein Stück der Werkbank öffnet, und die
+ * Stationen der Abenteuer.
+ */
 export const AUSFLUG_SZENEN: readonly AusflugSzeneDef[] = [
   ...ALLTAGSSZENEN,
   ...SCHATZSUCHE_IDS.flatMap((id) => schatzsucheSzenen(SCHATZSUCHEN[id])),
   ...WERKBANK_SZENEN,
+  ...ABENTEUER_IDS.flatMap((id) => abenteuerSzenen(abenteuerDef(id))),
 ];
+
+/** Zu welchem Abenteuer eine Station gehört (Szenen-ID → Abenteuer). */
+export const ABENTEUER_DER_SZENE: ReadonlyMap<string, AbenteuerId> = new Map(
+  ABENTEUER_IDS.flatMap((id) => abenteuerDef(id).stationen.map((s) => [s.id, id] as const)),
+);
 
 /** Zu welcher Schatzsuche ein Schritt gehört (Szenen-ID → Schatzsuche); alltägliche Szenen fehlen. */
 export const SCHATZSUCHE_DER_SZENE: ReadonlyMap<string, SchatzsucheId> = new Map(

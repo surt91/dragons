@@ -11,7 +11,8 @@
  * Voraussetzungen erfüllt sind, die nicht abgeschlossen sind und in denen mindestens eine Wahl möglich ist. Ist am Ziel
  * ein Schritt einer Schatzsuche möglich, kommt er vor allen anderen (auch wenn er zuletzt erlebt wurde): Wer mit dem
  * Gerücht und der Ausrüstung kommt, findet die Fortsetzung. Dasselbe gilt für eine Szene, die ein an der Werkbank
- * gefertigter Schlüssel öffnet (`WERKBANK_SZENEN`).
+ * gefertigter Schlüssel öffnet (`WERKBANK_SZENEN`), und für die Stationen eines Abenteuers (`ABENTEUER`); alle tragen
+ * dafür `vorrang`.
  *
  * Eine Wahl kann eine Probe verlangen (`abenteuer-probe.ts`): Die App holt die Aufgabe mit `ausflugsProbe`, lässt das
  * Minispiel spielen oder abwählen und übergibt das Ergebnis an `waehleImAusflug`. Misslingt die Probe, gilt das zweite
@@ -32,8 +33,7 @@ import {
 } from './daten/ausfluege.ts';
 import { ABENTEUER_TEXTE, GEGENSTAENDE } from './daten/abenteuer.ts';
 import { PROBEN_KULISSEN, type ProbenDisziplin } from './daten/minispiele.ts';
-import { AUSFLUG_SZENEN, SCHATZSUCHE_DER_SZENE } from './daten/schatzsuchen.ts';
-import { WERKBANK_SZENEN } from './daten/werkbank.ts';
+import { AUSFLUG_SZENEN } from './daten/schatzsuchen.ts';
 import { type ProbenAusfuehrung, type ProbenErgebnis, werteProbeAus } from './abenteuer-probe.ts';
 import { alleErfuellt, fehlendeGegenstaende, szeneMoeglich, voraussetzungErfuellt } from './voraussetzungen.ts';
 import { TAETIGKEITEN } from './daten/drachenleben.ts';
@@ -59,9 +59,6 @@ import { abwesenheitsGrund } from './unterwegs.ts';
  * davor gebracht, hier zählt nur die der Wahl.
  */
 const FOLGESZENEN: ReadonlySet<string> = new Set(AUSFLUG_SZENEN.flatMap((x) => x.wahl.flatMap((w: AusflugWahlDef) => [w.ergebnis.folge, w.misslungen?.folge]).flatMap((f) => (f ? [f] : []))));
-
-/** Szenen hinter einem gefertigten Schlüssel haben Vorrang wie die Schritte einer Schatzsuche. */
-const WERKBANK_SZENE_IDS: ReadonlySet<string> = new Set(WERKBANK_SZENEN.map((x) => x.id));
 
 export interface AusflugszielInfo {
   readonly id: AusflugszielId;
@@ -119,15 +116,15 @@ function treffer(szene: AusflugSzeneDef, d: Drache): number {
 export { fehlendeGegenstaende, szeneMoeglich, voraussetzungErfuellt };
 
 /**
- * Wählt die Szene am Ziel: ein möglicher Schritt einer Schatzsuche zuerst; sonst passende öfter, zuletzt erlebte nicht
- * so bald wieder.
+ * Wählt die Szene am Ziel: eine mögliche Szene mit Vorrang zuerst (Schritt einer Schatzsuche, Station eines Abenteuers,
+ * Szene hinter einem Schlüssel); sonst passende öfter, zuletzt erlebte nicht so bald wieder.
  */
 export function waehleSzene(
   stand: Spielstand, d: Drache, ziel: AusflugszielId, zufall: Zufall, szenen: readonly AusflugSzeneDef[] = AUSFLUG_SZENEN,
 ): AusflugSzeneDef {
   const alle = szenen.filter((x) => x.ziel === ziel && szeneMoeglich(x, stand.ausfluege));
   if (alle.length === 0) throw new Error(`Am Ausflugsziel ${ziel} ist keine Szene möglich.`);
-  const schritte = alle.filter((x) => SCHATZSUCHE_DER_SZENE.has(x.id) || WERKBANK_SZENE_IDS.has(x.id));
+  const schritte = alle.filter((x) => x.vorrang);
   const verlauf = stand.zuwendung.szenen;
   const kuerzlich = new Set(verlauf.slice(-AUSFLUG.erinnerung));
   let pool = schritte.length > 0 ? schritte : alle.filter((x) => !kuerzlich.has(x.id));

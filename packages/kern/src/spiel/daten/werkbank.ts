@@ -99,7 +99,7 @@ export const WERKBANK_TEXTE = {
  */
 export const WERKBANK_SZENEN: readonly AusflugSzeneDef[] = [
   {
-    id: 'ruinen-truhe', ziel: 'ruinen', titel: 'Die eiserne Truhe',
+    id: 'ruinen-truhe', ziel: 'ruinen', titel: 'Die eiserne Truhe', vorrang: true,
     text: 'Im Torhaus der Ruine steht eine eiserne Truhe. Am Schloss ist derselbe Drachenkopf wie am Griff deines Schlüssels. {name} schnaubt den Staub weg.',
     voraussetzungen: [{ art: 'gegenstand', gegenstand: 'ruinenschluessel' }],
     passtZu: { wesen: ['neugierig'] },

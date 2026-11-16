@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  CHAMPION_SIEGE, type Disziplin, type Liga, type Spielstand, type StartErgebnis, deserialisiere, preiseAmFesttag, preiseDerEhrung, serialisiere,
+  CHAMPION_SIEGE, type Disziplin, type Liga, type Spielstand, type StartErgebnis, deserialisiere, ehrentitel, preiseAmFesttag, preiseDerEhrung, serialisiere,
   trophaeen, trophaeenHerkunft,
 } from '../../src/index.ts';
 import { leeresGestuet } from './hilfen.ts';
@@ -120,5 +120,19 @@ describe('Herkunft und Preisverleihung (Spieltest 2, Nr. 24 und 25)', () => {
     expect(preiseDerEhrung(s, 1).map((x) => x.trophaee.art).sort()).toEqual(['ehrenteller', 'ligapokal']);
     expect(preiseDerEhrung(s, 2).map((x) => [x.trophaee.art, x.gewinn.platz])).toEqual([['ehrenteller', 2]]);
     expect(preiseDerEhrung(s, 3)).toEqual([]);
+  });
+});
+
+describe('Ehrentitel eines Drachen (Spieltest 2, Nr. 20)', () => {
+  it('Meistertitel ein Jahr lang, höhere Liga zuerst; Championtitel bleibt; ohne Jahreszahl', () => {
+    const siege = Array.from({ length: CHAMPION_SIEGE }, (_, i) => ergebnis('dorf', 'rennen', 1, 2 + i, 'D1'));
+    const s = { ...mitErgebnissen(...siege, ergebnis('dorf', 'schau', 1, 11, 'D1', true), ergebnis('regional', 'rennen', 1, 11, 'D1', true),
+      ergebnis('dorf', 'schau', 1, 11, 'D2', true)), woche: 12 };
+    expect(ehrentitel(s, 'D1')).toEqual(['Regionalmeister Rennen', 'Dorfmeister Schau', 'Champion Rennen']);
+    expect(ehrentitel(s, 'D2')).toEqual(['Dorfmeister Schau']);
+    expect(ehrentitel(s, 'D3')).toEqual([]);
+    for (const t of ehrentitel(s, 'D1')) expect(t).not.toMatch(/Jahr/);
+    // Ein Jahr später ist der Meistertitel abgelaufen, der Championtitel bleibt.
+    expect(ehrentitel({ ...s, woche: 11 + 24 }, 'D1')).toEqual(['Champion Rennen']);
   });
 });

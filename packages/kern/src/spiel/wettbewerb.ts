@@ -597,6 +597,11 @@ export function istMeistersieg(e: { readonly meisterschaft: boolean; readonly pl
   return e.meisterschaft && ehrenplatz(e) === 1;
 }
 
+/** Championtitel einer Disziplin, z. B. „Champion Schau“. */
+export function championName(disziplin: Disziplin): string {
+  return `Champion ${DISZIPLIN_NAMEN[disziplin]}`;
+}
+
 /** Meistertitel einer Liga und Disziplin, z. B. „Dorfmeister Schau“. */
 export function meistertitel(liga: Liga, disziplin: Disziplin): string {
   return `${LIGEN[liga].meister} ${DISZIPLIN_NAMEN[disziplin]}`;
@@ -745,7 +750,7 @@ export function werteStartAus(
  * und ihn noch nicht trägt. Für Siege im Feld und für den Ligapokal (`ehreGestuete`, ADR 0033).
  */
 export function mitChampiontitel(d: Drache, disziplin: Disziplin, siege: number, woche: number): Drache {
-  const champion = `Champion ${DISZIPLIN_NAMEN[disziplin]}`;
+  const champion = championName(disziplin);
   if (!istChampion(siege) || d.titel.includes(champion)) return d;
   return mitLebensbuch({ ...d, titel: [...d.titel, champion] }, { woche, art: 'titel', text: `Titel: ${champion} nach ${siege} Siegen.` });
 }

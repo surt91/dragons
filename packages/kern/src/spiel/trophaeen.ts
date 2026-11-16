@@ -9,13 +9,13 @@
  *   eines Drachen (`CHAMPION_SIEGE` Siege in einer Disziplin), jede Ehrung der Jahreswertung (Rang 1 ist „Gestüt des
  *   Jahres“, in der Kampfliga der Ligapokal, ADR 0033) und jeder anerkannte Farbschlag. Ein Ligakampf allein bringt kein Stück.
  */
-import { absoluteWoche, kalender } from './grundlagen.ts';
+import { absoluteWoche, kalender, WOCHEN_JE_JAHR } from './grundlagen.ts';
 import { DISZIPLIN_NAMEN, JAHRESWERTUNG, LIGA_REIHENFOLGE, LIGEN } from './daten/wettbewerb.ts';
 import { type Groesse, TROPHAEEN_FORM, TROPHAEEN_GROESSE, type TrophaeenArt } from './daten/trophaeenzimmer.ts';
 import { ehrenSiege, wertungsTitel } from './jahreswertung.ts';
 import { wertetAlsLiga } from './kampfliga-plan.ts';
 import { type Disziplin, type Ehrung, type Liga, type Spielstand } from './typen.ts';
-import { CHAMPION_SIEGE, istChampion, istMeistersieg, meistertitel } from './wettbewerb.ts';
+import { CHAMPION_SIEGE, championName, istChampion, istMeistersieg, meistertitel } from './wettbewerb.ts';
 import { ehrenplatz } from './wettbewerb-einheit.ts';
 import { stammkaempfer } from './kampfliga.ts';
 import { type Pokal, pokale } from './wettbewerb-anzeige.ts';
@@ -252,4 +252,18 @@ export function preiseDerEhrung(stand: Spielstand, jahr: number): Preis[] {
     if (t && gewinn) preise.push({ trophaee: t, gewinn });
   }
   return preise;
+}
+
+/**
+ * Titel, die ein Drache heute trägt (Spieltest 2, Nr. 20), der wichtigste zuerst: ein Meistertitel ein Jahr lang ab
+ * dem Sieg in der Meisterschaft (höhere Liga zuerst), dann jeder Championtitel (bleibt). Abgeleitet aus den Ergebnissen
+ * (`istMeistersieg`, `championtitel`), nicht aus den gespeicherten Titeltexten; ohne Jahreszahl.
+ */
+export function ehrentitel(stand: Spielstand, drachenId: string): string[] {
+  const meister = stand.wettbewerb.ergebnisse
+    .filter((e) => e.drachenId === drachenId && istMeistersieg(e) && stand.woche < e.woche + WOCHEN_JE_JAHR)
+    .sort((a, b) => LIGA_REIHENFOLGE.indexOf(b.liga) - LIGA_REIHENFOLGE.indexOf(a.liga) || b.woche - a.woche)
+    .map((e) => meistertitel(e.liga, e.disziplin));
+  const champion = championtitel(stand).filter((c) => c.drachenId === drachenId).map((c) => championName(c.disziplin));
+  return [...new Set([...meister, ...champion])];
 }

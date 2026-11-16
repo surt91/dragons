@@ -56,3 +56,20 @@ Konsequenzen: Der Start hängt nur noch an den Teilen, die der Stand zeigt; ein 
 
 Fehlt WebGL, endet das Vorladen wie sonst (`data-vorladen`: `bereit`, dann `fertig`), nicht mit `fehler`: Ohne Grafik ist das Spiel bedienbar, nur Drachen und Eier fehlen. Der Posten des Renderers meldet den Fehler in der Konsole, Teile laden dann nur in den Cache des Browsers. Was der Spieler sieht, sagt die App selbst (Grafikhinweis mit „Erneut versuchen“, `lib/grafik.ts`). Ist der Kontext beim Start gerade verloren, wartet der Posten höchstens die Frist der Darstellung (`KONTEXT_FRIST_MS`). Geprüft in `pruefung/grafik-ohne-webgl.pw.ts`.
 
+
+## Nachtrag 2026-11-17: Texturen der Briefe in Stufe 2
+
+Entscheidung des Auftraggebers vom 2026-11-17 nach der Leistungsmessung vom 2026-11-16: Oberflächen-Texturen, die der erste Bildschirm nicht zeigt, halten den Start nicht mehr auf. Das ändert Entscheidung 1 („Oberflächen-Texturen in Stufe 1“) für diese Dateien.
+
+1. **Was verschoben ist:** die Papiertexturen in `PAPIER_SPAETER` (`lib/vorladen/quellen.ts`): Siegel rot und gold (nur auf Briefen und Urkunden: `Siegel.svelte`, Fuß der Alltagspost), Stempel und Buch (nennt derzeit kein Stilblatt). Zusammen 0,57 MB. Sie laden als Erstes in Stufe 2 und werden dekodiert.
+2. **Was bleibt:** alles, was Ladebildschirm, Einstieg, Plan der Jahreszeit, Räume und Leiste zeigen – Marmor und Leinen (Leiste, Buch-Fenster), Ornament (Bühnenfüllung), Pergament und Blatt (Fenster), die Etiketten (Knöpfe, Schilder) und alle Zeiger. Der Ladebildschirm selbst braucht keine Datei.
+3. **Abwägung:** Ein Brief, der in der ersten Sekunde nach dem Start aufgeht, bevor Stufe 2 die Siegel hat, zeigt sein Siegel einen Augenblick später. Im Spiel kommt der erste Brief erst nach Einstieg, Plan und „Weiter“. Ein Test sichert, dass jeder Name der Liste eine Datei ist, keine davon in Stufe 1 steht und Stufe 2 mit ihnen beginnt.
+4. Die in der Messung genannte Textur „Spaten“ gibt es in `stil/` nicht; im Netzprotokoll des Starts steht keine.
+
+Messung (Profil-Build, Szene `kaltstart` mit `--leitung 4`, je 5 Läufe abwechselnd, lokal bei Last 12–17 auf 16 Kernen, Grafikkarte):
+
+| | vorher | nachher |
+|---|---|---|
+| Stufe 1 | 5,9 MB | 5,3 MB |
+| bedienbar (`data-vorladen=bereit`), 4 Mbit/s | 12,5 s (12,2–12,8) | 11,5 s (11,1–11,8) |
+| Stufe 2 fertig, 4 Mbit/s | 54,1 s | 54,6 s |

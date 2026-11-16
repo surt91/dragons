@@ -99,7 +99,7 @@
               {@const b = e.zweikampf?.baender ? baenderStand(e.zweikampf.baender) : null}
               {@const rang = tabellenplatz(e)}
               <p class="platz" data-ligaausgang={a}>
-                <strong class="ergebnis" data-ergebnis={e.startId}>{LIGAAUSGANG_NAMEN[a]}</strong>
+                <strong data-ergebnis={e.startId}>{LIGAAUSGANG_NAMEN[a]}</strong>
                 {#if b}<strong class="ziffern">{b.gewonnen} : {b.verloren} Bänder</strong>{/if}
                 <span>· {punkteText(KAMPFLIGA.punkte[a])}<Info von="kampfliga" /></span>
                 {#if rang !== null}<span data-tabellenplatz={rang}>· jetzt {ordnungszahl(rang)} der {LIGEN[e.liga].bezeichnung}</span>{/if}

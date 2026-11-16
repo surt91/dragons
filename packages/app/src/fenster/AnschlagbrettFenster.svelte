@@ -416,6 +416,7 @@
   }
   .plakat {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     min-width: 0;
     gap: 0.3rem;
     align-content: start;
@@ -438,6 +439,7 @@
   }
   /* lange Namen (Mischling (Wyvern × Lindwurm) – geht nicht) dürfen das Plakat nicht sprengen */
   .feld select {
+    width: 100%;
     min-width: 0;
     max-width: 100%;
   }

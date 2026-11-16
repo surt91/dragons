@@ -8,7 +8,6 @@ Stand: 2026-11-16. `main` ist gepusht: Trainingsplatz und Trophäenzimmer stehen
 
 - Zweige `kampf-kern` (fertig), `kampf-darstellung` (fertig) und `kampf-app` (läuft, führt beide zusammen): der Kampf als vierte Disziplin (ADR 0028). Kommt erst nach `main`, wenn das Minispiel spielbar ist; danach die Bilder (Kampfring, Aushang, Pokal, Arenameister, Verband).
 - Zweig `himmelsdrache`: fünfte spielbare Art, danach züchtet Ricarda Kaltfurt ihn. Beim Zusammenführen mit dem Kampf verlangt der Compiler die Einträge je Art.
-- Zweig `rivalen-siegel`: je Rivale ein eigenes Siegel im Brief.
 - Zweig `kontor-arbeitswand`: Trophäen aus dem Kontor entfernen (auch die kleine zweite Bildfassung), Pinnwand mit Übersichtsfenster, Aktenschrank mit den Dossiers der Rivalen; mit Skizzen, danach das Kontor in drei Stufen neu malen.
 
 Solange ein Bilder-Agent erzeugt, die Abschlussprüfung mit `--lokal` fahren: Zweimal verloren Tests auf dem Server dabei die Grafikkarte.

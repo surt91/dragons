@@ -3,7 +3,7 @@
  * Rivale mit Züchter ein eigenes, das seine Briefe siegelt (ADR 0027, Nachtrag 2026-11-17). Alle liegen als gemalte
  * Bilder in `stil/papier/siegel-*.webp` mit Herkunft daneben (Siegel der Rivalen: `werkzeuge/siegel/`).
  */
-import type { RivaleId, ZUECHTER } from '@drachen/kern';
+import type { RivaleId, Wappen, WappenSymbol, ZUECHTER } from '@drachen/kern';
 
 /** Rivalen-Gestüt mit Züchter (die Feldfüller haben `null` in `ZUECHTER`). */
 export type RivaleMitZuechter = { [K in RivaleId]: (typeof ZUECHTER)[K] extends null ? never : K }[RivaleId];
@@ -41,4 +41,37 @@ export function siegelUrl(name: SiegelName): string {
   const url = DATEIEN[`../../stil/papier/${name}.webp`];
   if (!url) throw new Error(`Siegel ohne Bild: ${name}`);
   return url;
+}
+
+// ---------------------------------------------------------------- Siegel des eigenen Gestüts
+
+/**
+ * Siegel des eigenen Gestüts (ADR 0031, Nachtrag 2026-11-17): je Figur des Wappens ein gemaltes Wachs in neutralem
+ * Silbergrau und ein gemeinsames Paar Bänder, beide grau; `GestuetSiegel.svelte` tönt sie in den Wappenfarben.
+ * Sie liegen in `stil/siegel/` (nicht bei den Papiertexturen), damit nur das gewählte geladen wird.
+ */
+const EIGENE = import.meta.glob<string>('../../stil/siegel/*.webp', { eager: true, query: '?url', import: 'default' });
+
+/** Adresse einer Datei der eigenen Siegel (`<symbol>` oder `baender`). Fehlt sie, ist das ein Fehler. */
+function eigeneDatei(name: WappenSymbol | 'baender'): string {
+  const url = EIGENE[`../../stil/siegel/${name}.webp`];
+  if (!url) throw new Error(`Eigenes Siegel ohne Bild: ${name}`);
+  return url;
+}
+
+/** Wachs des eigenen Siegels mit der Figur des Wappens. */
+export function eigenesWachsUrl(symbol: WappenSymbol): string {
+  return eigeneDatei(symbol);
+}
+
+/** Die beiden Bänder unter dem eigenen Siegel; Leinwand 320 × `EIGENE_BAENDER_HOEHE`, das Wachs liegt oben im Quadrat. */
+export function eigeneBaenderUrl(): string {
+  return eigeneDatei('baender');
+}
+/** Höhe der Bänder-Leinwand bei 320 px Breite (ein Test gleicht sie mit der Herkunft der Datei ab). */
+export const EIGENE_BAENDER_HOEHE = 416;
+
+/** Dateien des Siegels zu einem Wappen (für das Vorladen in Stufe 2: nur das gewählte, nicht alle). */
+export function eigenesSiegelUrls(wappen: Wappen): string[] {
+  return [eigenesWachsUrl(wappen.symbol), eigeneBaenderUrl()];
 }

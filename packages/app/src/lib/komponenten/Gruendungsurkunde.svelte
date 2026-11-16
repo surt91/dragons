@@ -1,10 +1,11 @@
 <!--
   Gründungsurkunde (ADR 0031): Urkundenblatt mit dem Wappen des Gestüts, Name und Zwingername, Züchter, Kennzeichen,
-  Voreinstellung und Startweg. Beim Gründen zeigt sie, was eingetragen ist; danach hängt sie im Trophäenzimmer
+  Voreinstellung und Startweg, gesiegelt mit dem Siegel des Gestüts (Figur und Farben des Wappens). Beim Gründen zeigt sie, was eingetragen ist; danach hängt sie im Trophäenzimmer
   (Wandstück) und steht im Menü. Haken: `data-gruendungsurkunde`.
 -->
 <script lang="ts">
   import { GRUENDUNGSWEG_NAME, SCHWIERIGKEIT_NAME, type Gruendungsweg, type Schwierigkeit, type Wappen } from '@drachen/kern';
+  import GestuetSiegel from './GestuetSiegel.svelte';
   import Urkunde from './Urkunde.svelte';
   import WappenBild from './WappenBild.svelte';
 
@@ -22,6 +23,7 @@
 
 <div data-gruendungsurkunde>
   <Urkunde titel="Gründungsurkunde" aussteller="Verband der Drachenzüchter">
+    {#snippet siegel(groesse: string)}<GestuetSiegel {wappen} {groesse} />{/snippet}
     <div class="urkunde-wappen"><WappenBild {wappen} groesse="4.6rem" /></div>
     <p>Hiermit wird das Gestüt</p>
     <p class="gross">{name || '…'}</p>

@@ -435,8 +435,9 @@ test('Neues Spiel, kurz', { tag: '@rauch' }, async ({ page }) => {
 });
 
 /**
- * Gestüt gründen (ADR 0031) über die Werkstatt, nur mit der Tastatur: Urkunde (Name, Kürzel, Wappen, Voreinstellung),
- * Startweg, Werkstatt (ein Gen ändern, „Überrasch mich“), siegeln → Einstieg → Plan → erste Woche.
+ * Gestüt gründen (ADR 0031) über die Werkstatt, nur mit der Tastatur: Urkunde (Name, Kürzel, Wappen aus den Rastern
+ * für Feld, Figur und Symbol, Voreinstellung), Startweg, Werkstatt (ein Gen ändern, „Überrasch mich“), siegeln → Einstieg
+ * → Plan → erste Woche.
  */
 test('Gestüt gründen über die Werkstatt mit der Tastatur', async ({ page }) => {
   const s = await neuerSpieler(page);
@@ -458,8 +459,27 @@ test('Gestüt gründen über die Werkstatt mit der Tastatur', async ({ page }) =
   pruefe((await s.auswerten(fokus)) === 'kuerzel', 'Tab führt zum Kürzel');
   await page.keyboard.press('Control+A');
   await page.keyboard.type('wf');
-  await page.focus('[data-feld="wappen-feld"]');
+  // Wappen: Reiter mit den Pfeilen, Tab ins Raster zum gewählten Feld, Pfeile wählen (Nachtrag 2026-11-17)
+  const wahl = (teil: string) => s.auswerten(`document.querySelector('[data-wappen-raster="${teil}"] [aria-checked="true"]')?.dataset.wappenWahl`);
+  await page.focus('[data-wappen-teil="feld"]');
+  await s.taste('Tab');
+  await page.keyboard.press('ArrowUp');
+  pruefe((await wahl('feld')) === 'kupfer', 'Pfeil hoch wählt über Rot das Kupfer');
+  await page.keyboard.press('Shift+Tab');
+  await page.keyboard.press('ArrowRight');
+  await s.taste('Tab');
+  await page.keyboard.press('ArrowUp');
+  pruefe((await wahl('figur')) === 'strohgelb', 'Reiter „Figur“: Pfeil hoch wählt über Gold das Strohgelb');
+  await page.keyboard.press('Shift+Tab');
+  await page.keyboard.press('ArrowRight');
+  await s.taste('Tab');
+  await page.keyboard.press('ArrowRight');
   await page.keyboard.press('ArrowDown');
+  pruefe((await wahl('symbol')) === 'mond', 'Reiter „Symbol“: Pfeile rechts und runter wählen die Mondsichel');
+  const urkunde = '[data-gruenden] [data-gruendungsurkunde]';
+  pruefe((await s.auswerten(`document.querySelector('${urkunde} [data-wappen]')?.dataset.wappen`)) === 'kupfer-strohgelb-mond', 'die Urkunde zeigt das gewählte Wappen');
+  pruefe((await s.auswerten(`document.querySelector('${urkunde} [data-gestuet-siegel]')?.dataset.gestuetSiegel`)) === 'kupfer-strohgelb-mond', 'das Siegel der Urkunde trägt Figur und Farben des Wappens');
+  pruefe(String(await s.auswerten(`document.querySelector('${urkunde} [data-gestuet-siegel] image:last-of-type')?.getAttribute('href')`)).includes('mond'), 'das Siegel zeigt die gemalte Mondsichel');
   await page.focus('[data-grad="schwer"]');
   await page.keyboard.press('ArrowRight');
   pruefe((await s.auswerten(`document.querySelector('[data-gruenden]')?.dataset.voreinstellung`)) === 'ausgewogen', 'Pfeiltaste wählt „Normal“');

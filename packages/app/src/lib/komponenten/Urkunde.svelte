@@ -1,15 +1,20 @@
 <!--
   Urkundenblatt im Stil „Zuchtbuch“: Doppelrahmen in Tinte, große Überschrift in roten Kapitälchen (ohne „ß“),
   Aussteller kursiv, Zierstrich mit Blattzeichen, mittig gesetzter Text und das Wachssiegel unten rechts auf dem Rahmen
-  (rot für Verband und Festkomitee, gold für Ehrungen). Für Sieger- und Ehrenurkunden in der Post und für anerkannte
-  Farbschläge. Ruhiger Satz, keine Lineatur.
+  (rot für Verband und Festkomitee, gold für Ehrungen; ein eigenes Siegel über `siegel`, etwa das des Gestüts auf der
+  Gründungsurkunde). Für Sieger- und Ehrenurkunden in der Post und für anerkannte Farbschläge. Ruhiger Satz, keine Lineatur.
 -->
 <script lang="ts">
   import type { Snippet } from 'svelte';
   import Siegel from './Siegel.svelte';
   import { kapKlasse } from './kapitaelchen.ts';
 
-  let { titel = 'Urkunde', aussteller, farbe = 'rot', children }: { titel?: string; aussteller?: string; farbe?: 'rot' | 'gold'; children: Snippet } = $props();
+  let { titel = 'Urkunde', aussteller, farbe = 'rot', siegel, children }: {
+    titel?: string; aussteller?: string; farbe?: 'rot' | 'gold';
+    /** Ein anderes Siegel als das des Verbands (Breite 4,6 rem). */
+    siegel?: Snippet<[string]>;
+    children: Snippet;
+  } = $props();
 </script>
 
 <div class="urkunde" role="group" aria-label={titel}>
@@ -17,7 +22,7 @@
   {#if aussteller}<p class="aussteller">{aussteller}</p>{/if}
   <div class="schmuck" aria-hidden="true">❦</div>
   <div class="inhalt">{@render children()}</div>
-  <div class="siegelplatz"><Siegel {farbe} groesse="4.6rem" /></div>
+  <div class="siegelplatz">{#if siegel}{@render siegel('4.6rem')}{:else}<Siegel {farbe} groesse="4.6rem" />{/if}</div>
 </div>
 
 <style>

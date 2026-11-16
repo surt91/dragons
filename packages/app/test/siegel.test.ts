@@ -1,8 +1,8 @@
 /** Siegel der Rivalen (ADR 0027, Nachtrag 2026-11-17): jedes Gestüt mit Züchter hat ein Siegel mit Bild und Herkunft. */
 import { describe, expect, it } from 'vitest';
-import { RIVALEN_IDS, ZUECHTER } from '@drachen/kern';
-import { RIVALEN_SIEGEL_NAMEN, rivalenSiegel, siegelUrl } from '../src/lib/komponenten/siegel.ts';
-import { OBERFLAECHE, OBERFLAECHE_SPAETER } from '../src/lib/vorladen/quellen.ts';
+import { RIVALEN_IDS, WAPPEN_SYMBOLE, ZUECHTER, neuesSpiel, type WappenSymbol } from '@drachen/kern';
+import { EIGENE_BAENDER_HOEHE, RIVALEN_SIEGEL_NAMEN, eigeneBaenderUrl, eigenesSiegelUrls, eigenesWachsUrl, rivalenSiegel, siegelUrl } from '../src/lib/komponenten/siegel.ts';
+import { OBERFLAECHE, OBERFLAECHE_SPAETER, vorladeEingabe } from '../src/lib/vorladen/quellen.ts';
 
 const fs = (globalThis as unknown as { process: { getBuiltinModule(n: string): { existsSync(p: URL): boolean; readFileSync(p: URL, k: 'utf8'): string } } })
   .process.getBuiltinModule('node:fs');
@@ -31,5 +31,33 @@ describe('Siegel der Rivalen', () => {
       expect(OBERFLAECHE_SPAETER.some((u) => u.includes(name)), name).toBe(true);
       expect(OBERFLAECHE.some((u) => u.includes(name)), name).toBe(false);
     }
+  });
+});
+
+describe('Siegel des eigenen Gestüts (ADR 0031, Nachtrag 2026-11-17)', () => {
+  const herkunft = (name: string): Record<string, unknown> => {
+    const pfad = new URL(`../src/stil/siegel/${name}.json`, import.meta.url);
+    expect(fs.existsSync(pfad), name).toBe(true);
+    return JSON.parse(fs.readFileSync(pfad, 'utf8')) as Record<string, unknown>;
+  };
+
+  it('jede Figur des Wappens hat ein Wachs mit Herkunft; die Bänder haben die Höhe, mit der die App rechnet', () => {
+    for (const s of Object.keys(WAPPEN_SYMBOLE) as WappenSymbol[]) {
+      expect(() => eigenesWachsUrl(s), s).not.toThrow();
+      const h = herkunft(s);
+      for (const feld of ['prompt', 'seed', 'modell', 'werkzeug']) expect(h[feld], `${s}: ${feld}`).toBeDefined();
+      expect(h['groesse'], s).toEqual([320, 320]);
+    }
+    expect(() => eigeneBaenderUrl()).not.toThrow();
+    expect(herkunft('baender')['groesse']).toEqual([320, EIGENE_BAENDER_HOEHE]);
+  });
+
+  it('geladen wird nur das Siegel der gewählten Figur, in Stufe 2', () => {
+    const stand = { ...neuesSpiel(3), gestuet: { ...neuesSpiel(3).gestuet, wappen: { feld: 'blau', figur: 'silber', symbol: 'turm' } } } as const;
+    const eingabe = vorladeEingabe(stand, null, undefined, [], () => undefined);
+    const eigene = eingabe.spaeteOberflaeche.filter((u) => u.includes('/stil/siegel/'));
+    expect(eigene).toEqual(eigenesSiegelUrls(stand.gestuet.wappen));
+    expect(eigene.some((u) => u.includes('turm'))).toBe(true);
+    for (const u of eigene) expect(OBERFLAECHE.includes(u), u).toBe(false);
   });
 });

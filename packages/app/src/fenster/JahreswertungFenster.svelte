@@ -4,7 +4,7 @@
   mit dem eigenen Rang, den Punkten und dem Abstand zum Nachbarn; ein Klick wählt die Wertung. Darunter steht nur
   die gewählte Rangliste aller neun Gestüte: Rang (Platz 1 bis 3 als Medaille), Punkte mit Balken und die Plätze
   1 bis 4 in eigenen Spalten. Das eigene Gestüt ist hervorgehoben; die Gestüte der Rivalen mit Züchter öffnen ihre
-  Rivalen-Karte (ADR 0027). Dazu die bisherigen Ehrungen.
+  Dossier (ADR 0027, ADR 0030; nur bei Rivalen, denen das Gestüt begegnet ist). Dazu die bisherigen Ehrungen.
 -->
 <script lang="ts">
   import { DISZIPLINEN, DISZIPLIN_NAMEN, JAHRESWERTUNG, LIGEN, jahreswertung, kalender, rivaleBegegnet, rivaleMitGesicht, wertungsTitel, type Wertungstabelle } from '@drachen/kern';
@@ -234,7 +234,7 @@
     text-align: center;
     width: 2.6rem;
   }
-  /* Gestüt eines Rivalen mit Züchter: wie ein Verweis, öffnet die Rivalen-Karte */
+  /* Gestüt eines Rivalen mit Züchter: wie ein Verweis, öffnet das Dossier */
   .gestuet-knopf {
     padding: 0;
     border: 0;

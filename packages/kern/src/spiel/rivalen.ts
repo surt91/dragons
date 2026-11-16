@@ -468,7 +468,7 @@ export function rivaleBegegnet(stand: Spielstand, id: RivaleId): boolean {
 
 // ---------------------------------------------------------------- Übersicht und Karte
 
-/** Was die Rivalen-Karte zeigt. */
+/** Was das Dossier eines Rivalen zeigt (früher „Rivalen-Karte“, ADR 0030). */
 export interface RivalenKarte {
   readonly id: RivaleId;
   readonly gestuet: string;
@@ -483,7 +483,7 @@ export interface RivalenKarte {
   readonly bilanz: RivalenBilanz;
 }
 
-/** Rivalen-Karte eines Rivalen mit Züchter (`null` für die Feldfüller). */
+/** Dossier eines Rivalen mit Züchter (`null` für die Feldfüller); ob es eine Akte gibt, sagt `rivaleBegegnet`. */
 export function rivalenKarte(stand: Spielstand, id: RivaleId): RivalenKarte | null {
   const z = ZUECHTER[id];
   if (!z) return null;

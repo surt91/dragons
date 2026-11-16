@@ -44,6 +44,7 @@ import {
 import { fuelleText, hauptart, istEigen, lebensphase, mitDrache, zufallsstrom } from './grundlagen.ts';
 import { BESONDERE_FUNDSTUECKE } from './daten/trophaeenzimmer.ts';
 import { nimmFundstueckAuf } from './fundstuecke.ts';
+import { nimmGluecksbringerAuf } from './gluecksbringer.ts';
 import { STIMMUNGEN } from './daten/drachenleben.ts';
 import { type Ausflugsstand, type Drache, type Spielstand, Spielfehler } from './typen.ts';
 
@@ -346,10 +347,16 @@ export function waehleImAusflug(
 
   const aufgenommen = nimmAuf(s.ausfluege, e);
   wirkungen.push(...aufgenommen.zeilen);
+  let glueck: ReturnType<typeof nimmGluecksbringerAuf> | null = null;
+  if (e.gluecksbringer) {
+    glueck = nimmGluecksbringerAuf(mitDrache(besonderes?.stand ?? s, d), e.gluecksbringer, d.id);
+    d = glueck.stand.drachen[d.id]!;
+    if (glueck.zeile) wirkungen.push(glueck.zeile);
+  }
 
   const stimmung = 1 + (e.stimmung ?? 0);
   d = froher(d);
-  s = mitTagesStimmung(mitDrache(besonderes?.stand ?? s, d), d.id, stimmung);
+  s = mitTagesStimmung(mitDrache(glueck?.stand ?? besonderes?.stand ?? s, d), d.id, stimmung);
   s = {
     ...s,
     gestuet: { ...s.gestuet, geld: Math.round((s.gestuet.geld + gold) * 10) / 10 },

@@ -11,7 +11,7 @@ import {
   expeditionsPlanung, fertige, festtagInWoche, gefertigterGegenstand, haltInfo, istUnterwegs, karte, naechsteWoche, pruefeAusbau,
   pruefeAusflug, pruefeExpedition, pruefeFertigen, pruefeRuhestand, pruefeSchwerpunktZiel, pruefeStart, pruefeTechnik,
   pruefeUebungslauf, pruefeVerpaarung, pruefeVermittlung, serialisiere, startaussicht, szeneMoeglich, unterwegs, verkaufeDrache,
-  waehleImAusflug, werkbank, weiter, alleErfuellt, pruefeVerkauf, pruefeSchauvorbereitung, neuesSpiel,
+  waehleImAusflug, werkbank, weiter, alleErfuellt, GLUECK_IDS, GLUECKSBRINGER, kundschafterStufe, pruefeVerkauf, pruefeSchauvorbereitung, neuesSpiel,
 } from '../../src/index.ts';
 import type { AusflugErgebnisDef, AusflugSzeneDef } from '../../src/spiel/daten/ausfluege.ts';
 import { vermerkeSzene } from '../../src/spiel/ausflug.ts';
@@ -140,7 +140,7 @@ describe('Gegenstände und Gefertigtes sind Schlüssel, nie Leistungsboni', () =
   it('Rezepte und Expeditionen haben nur Felder, die nichts an Werten ändern; jedes Ergebnis öffnet etwas', () => {
     const rezeptFelder = new Set(['name', 'text', 'fertigText', 'zutaten', 'gold', 'wochen', 'esse', 'ergebnis']);
     for (const id of REZEPT_IDS) for (const k of Object.keys(REZEPTE[id])) expect(rezeptFelder, `${id}.${k}`).toContain(k);
-    const erfolgFelder = new Set(['text', 'bindung', 'gegenstaende', 'geruecht', 'besonderesFundstueck']);
+    const erfolgFelder = new Set(['text', 'bindung', 'gegenstaende', 'geruecht', 'besonderesFundstueck', 'wildfang']);
     for (const id of EXPEDITION_IDS) for (const k of Object.keys(EXPEDITIONEN[id].erfolg)) expect(erfolgFelder, `${id}.${k}`).toContain(k);
     // Jeder gefertigte Gegenstand wird gebraucht: von einer Szene, einer Expedition oder einem Rezept (er ist ein Schlüssel).
     const gebraucht = new Set<string>([
@@ -163,6 +163,9 @@ describe('Gegenstände und Gefertigtes sind Schlüssel, nie Leistungsboni', () =
     const ohne = startaussicht(x, v.id, a);
     const mit = startaussicht(mitGegenstaenden(x, ...GEGENSTAND_IDS), v.id, a);
     expect(mit).toEqual(ohne);
+    // Glücksbringer (Ausnahme nur für Expeditionen): im Hort des Drachen und beim Gestüt – die Aussicht bleibt gleich.
+    const mitGlueck = { ...aendereDrache(x, a, { gluecksbringer: [...GLUECK_IDS] }), expeditionen: { unterwegs: [], erlebt: {}, gluecksbringer: [...GLUECK_IDS] } };
+    expect(startaussicht(mitGlueck, v.id, a)).toEqual(ohne);
   });
 });
 
@@ -193,7 +196,7 @@ describe('Expeditionen', () => {
     expect(p.werte).toEqual(['Ausdauer', 'Wendigkeit']);
     expect(p.kandidaten.find((k) => k.drachenId === a)).toMatchObject({ grund: null });
     const lang = expeditionsPlanung(s, 'nordklippen', 3).kandidaten.find((k) => k.drachenId === a)!;
-    expect(lang.hilft).toContain('mehr Zeit');
+    expect(lang.einfluesse.map((x) => x.art)).toContain('dauer');
     const jung = fuegeTierHinzu(s, { geschlecht: 'weiblich', alter: 10 });
     expect(pruefeExpedition(jung.stand, 'nordklippen', jung.id, 2)).toMatch(/zu jung/);
     expect(pruefeExpedition(aendereDrache(s, a, { erschoepfung: 0.6 }), 'nordklippen', a, 2)).toMatch(/erschöpft/);
@@ -387,8 +390,9 @@ function schritte(a: Ausflugsstand, szenen: readonly AusflugSzeneDef[]): Ausflug
 describe('Erreichbarkeit in Teil 3: keine Sackgasse, kein Kreis', () => {
   it('aus jedem erreichbaren Stand lassen sich noch alle Expeditionen und Rezepte erledigen', () => {
     // Nur, was Teil 3 betrifft: das Wrack (es kündigt die erste Expedition an) und die Szenen hinter der Werkbank.
+    const angekuendigt = new Set<string>(EXPEDITION_IDS.flatMap((id) => EXPEDITIONEN[id].bekannt.flatMap((v) => (v.art === 'geruecht' ? [v.geruecht] : []))));
     const szenen = AUSFLUG_SZENEN.filter((x) => x.id.startsWith('wrack-') || WERKBANK_SZENEN.some((w) => w.id === x.id)
-      || x.wahl.some((w) => w.ergebnis.geruecht === 'wrack'));
+      || x.wahl.some((w) => w.ergebnis.geruecht === 'wrack' || (w.ergebnis.geruecht !== undefined && angekuendigt.has(w.ergebnis.geruecht))));
     const ziel = [...EXPEDITION_IDS.map((id: ExpeditionId) => `expedition:${id}`), ...REZEPT_IDS.map((id) => `rezept:${id}`)];
     const start = norm({ erlebt: {}, geruechte: [], gegenstaende: [] });
     const staende = new Map([[key(start), start]]);
@@ -417,5 +421,94 @@ describe('Erreichbarkeit in Teil 3: keine Sackgasse, kein Kreis', () => {
       }
     }
     expect([...staende.keys()].filter((k) => !fertig.has(k))).toEqual([]);
+  });
+});
+
+// ---------------------------------------------------------------- Qualität und Ausgang (2026-11-17)
+
+/** Rang einer Einschätzung, um Richtungen zu vergleichen. */
+const RANG = { schwer: 0, machbar: 1, leicht: 2 } as const;
+const kandidat = (s: Spielstand, id: ExpeditionId, d: string, w?: number) => expeditionsPlanung(s, id, w).kandidaten.find((k) => k.drachenId === d)!;
+const summe = (s: Spielstand, id: ExpeditionId, d: string, w?: number) => kandidat(s, id, d, w).einfluesse.reduce((n, x) => n + x.punkte, 0);
+
+describe('Expeditionen: Einflüsse, Güte, Glücksbringer, Wildfang', () => {
+  it('jeder Einfluss wirkt in die richtige Richtung: Erfahrung, Kundschafterin, Glücksbringer, Dauer, Versuche', () => {
+    const { s, a } = vorNordklippen(1, 0.5);
+    const basis = summe(s, 'nordklippen', a);
+    // Erfahrung: frühere Expeditionen im Lebensbuch (höchstens drei zählen)
+    const erfahren = aendereDrache(s, a, { lebensbuch: [...s.drachen[a]!.lebensbuch, ...[1, 2, 3, 4, 5].map((w) => ({ woche: w, art: 'expedition' as const, text: 'x' }))] });
+    expect(summe(erfahren, 'nordklippen', a) - basis).toBe(EXPEDITION.jeExpedition * EXPEDITION.expeditionenHoechstens);
+    // Kundschafterin: wächst mit den Versuchen aller Expeditionen
+    const versucht = { ...s, expeditionen: { unterwegs: [], erlebt: { kristallhoehlen: { versuche: 6, ersteWoche: 0, ersterDrache: a } } } };
+    expect(kundschafterStufe(versucht)).toBe(EXPEDITION.kundschafterHoechsteStufe);
+    expect(summe(versucht, 'nordklippen', a)).toBeGreaterThan(basis);
+    // Glücksbringer: im Hort nur für diesen Drachen; begrenzt
+    const klee = aendereDrache(s, a, { gluecksbringer: ['kleeblatt'] });
+    expect(summe(klee, 'nordklippen', a) - basis).toBe(GLUECKSBRINGER.kleeblatt.wirkung.punkte);
+    expect(kandidat(klee, 'nordklippen', a).gluecksbringer.map((g) => g.id)).toEqual(['kleeblatt']);
+    // Dauer
+    expect(summe(s, 'nordklippen', a, 3)).toBeGreaterThan(basis);
+    expect(RANG[kandidat(s, 'nordklippen', a, 3).einschaetzung!]).toBeGreaterThanOrEqual(RANG[kandidat(s, 'nordklippen', a).einschaetzung!]);
+  });
+
+  it('das Kleeblatt findet ein Drache bei den Pilzen im Wald; es liegt in seinem Hort', () => {
+    const { s, a } = werkstatt();
+    const def = AUSFLUG_SZENEN.find((x) => x.id === 'wald-pilze')!;
+    const imWald = { ...s, zuwendung: { ...s.zuwendung, ausflug: { drachenId: a, ziel: def.ziel, szene: def.id, woche: s.woche } } };
+    const r = waehleImAusflug(imWald, 0);
+    expect(r.stand.drachen[a]!.gluecksbringer).toEqual(['kleeblatt']);
+    expect(r.ergebnis.wirkungen.join(' ')).toMatch(/Kleeblatt/);
+    // ein zweites Mal ändert nichts
+    const nochmal = waehleImAusflug({ ...r.stand, zuwendung: { ...r.stand.zuwendung, ausflug: { drachenId: a, ziel: def.ziel, szene: def.id, woche: s.woche } } }, 0);
+    expect(nochmal.stand.drachen[a]!.gluecksbringer).toEqual(['kleeblatt']);
+  });
+
+  it('Güte: über viele Seeds kommen knapp, gelungen und glänzend vor; glänzend bringt die Zugabe, knapp mehr Erschöpfung', () => {
+    const gueten = new Map<string, number>();
+    for (let seed = 1; seed <= 40; seed++) {
+      const { s, a } = vorNordklippen(seed, 1);
+      const r = bis(brecheAuf(s, 'nordklippen', a, 3), s.woche + 3);
+      const e = r.expeditionen!.erlebt.nordklippen!;
+      const g = e.guete ?? 'umgekehrt';
+      gueten.set(g, (gueten.get(g) ?? 0) + 1);
+      const brief = r.post.find((b) => b.art === 'rueckkehr')!;
+      if (g === 'glaenzend') {
+        expect(r.expeditionen!.gluecksbringer, `Seed ${seed}`).toEqual(['sturmglas']);
+        expect(brief.folgen!.join(' ')).toMatch(/Sturmglas/);
+      }
+      if (g !== 'umgekehrt') expect(brief.folgen!.some((f) => f.startsWith('Ausgang:'))).toBe(true);
+      expect(brief.folgen!.some((f) => /^(Geholfen hat|Es fehlte an)/.test(f)), `Seed ${seed}`).toBe(true);
+    }
+    for (const g of ['knapp', 'gelungen', 'glaenzend']) expect(gueten.get(g) ?? 0, `${g}: ${JSON.stringify([...gueten])}`).toBeGreaterThan(0);
+  });
+
+  it('Wildfang: braucht eine freie Box; gelungen kommt ein scheues, junges Wildtier in den Stall, einmalig', () => {
+    let { s, a } = werkstatt(3, 1);
+    s = mitGegenstaenden({ ...s, ausfluege: { ...s.ausfluege, geruechte: ['wildweiden'] } }, 'seil', 'proviant');
+    const voll = { ...s, gebaeude: { ...s.gebaeude, stall: 1 } };
+    const fueller = fuegeTierHinzu(voll, { geschlecht: 'maennlich' });
+    expect(pruefeExpedition(fueller.stand, 'wildweiden', a, 3)).toMatch(/freie Box/);
+    const vorher = eigeneDrachen(s).length;
+    let n = 0;
+    while (s.expeditionen?.erlebt.wildweiden?.gelungen === undefined && n < 10) {
+      s = aendereDrache(s, a, { erschoepfung: 0 });
+      s = bis(brecheAuf(s, 'wildweiden', a, 4), s.woche + 4);
+      n++;
+    }
+    const neu = eigeneDrachen(s).filter((d) => d.kennzeichen.startsWith('WF-'));
+    expect(eigeneDrachen(s).length).toBe(vorher + 1);
+    expect(neu).toHaveLength(1);
+    expect(neu[0]!.bindung).toBeLessThan(20);
+    expect(neu[0]!.lebensbuch[0]!.text).toMatch(/Wildfang/);
+    expect(pruefeExpedition(s, 'wildweiden', a, 3)).toMatch(/schon gelungen/);
+    expect(deserialisiere(serialisiere(s))).toEqual(s);
+  });
+
+  it('alte Stände ohne Güte und Glücksbringer laden und rechnen weiter', () => {
+    const { s, a } = vorNordklippen(2);
+    const alt = { ...s, ausfluege: { ...s.ausfluege, geruechte: [...s.ausfluege.geruechte, 'kristallhoehlen' as const], gegenstaende: [...s.ausfluege.gegenstaende, 'laterne' as const] }, expeditionen: { unterwegs: [], erlebt: { nordklippen: { versuche: 1, ersteWoche: 0, ersterDrache: a, gelungen: 3 } } } };
+    const geladen = deserialisiere(serialisiere(alt));
+    expect(expeditionen(geladen).find((x) => x.id === 'nordklippen')!.zustand).toBe('gelungen');
+    expect(kandidat(geladen, 'kristallhoehlen', a).einfluesse.length).toBeGreaterThan(0);
   });
 });

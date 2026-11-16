@@ -17,6 +17,7 @@ import { GEGENSTAENDE, type GegenstandId } from './daten/abenteuer.ts';
 import { REZEPTE, REZEPT_IDS, type RezeptDef, type RezeptErgebnis, type RezeptId, WERKBANK_TEXTE } from './daten/werkbank.ts';
 import { mitLebensbuch } from './drachenleben.ts';
 import { auspraegung, eigeneDrachen, fuelleText, gebaeudeStufe, istEigen, mitDrache, mitZeitraumEreignis } from './grundlagen.ts';
+import { preisNachGrad, stellwerte } from './stellwerte.ts';
 import { abwesenheitsGrund } from './unterwegs.ts';
 import { type Ereignis, type Spielstand, Spielfehler, type WerkbankStand } from './typen.ts';
 
@@ -25,6 +26,11 @@ export const LEERE_WERKBANK: WerkbankStand = { gefertigt: {} };
 
 export function werkbankVon(stand: Spielstand): WerkbankStand {
   return stand.werkbank ?? LEERE_WERKBANK;
+}
+
+/** Gold für Zugekauftes nach dem Grad (Kern-Regel 11). */
+function goldVon(stand: Spielstand, def: RezeptDef): number {
+  return def.gold ? preisNachGrad(stellwerte(stand), def.gold) : 0;
 }
 
 /** Steht die Werkbank im Labor? */
@@ -133,7 +139,7 @@ function grundOhneDrache(stand: Spielstand, id: RezeptId): string | null {
   if (w.inArbeit) return WERKBANK_TEXTE.inArbeit;
   const fehlt = def.zutaten.filter((g) => !stand.ausfluege.gegenstaende.includes(g)).map((g) => GEGENSTAENDE[g].name);
   if (fehlt.length > 0) return fuelleText(WERKBANK_TEXTE.zutatFehlt, null, { zutaten: fehlt.join(', ') });
-  if (stand.gestuet.geld < (def.gold ?? 0)) return WERKBANK_TEXTE.zuWenigGeld;
+  if (stand.gestuet.geld < goldVon(stand, def)) return WERKBANK_TEXTE.zuWenigGeld;
   return null;
 }
 
@@ -182,12 +188,12 @@ export function fertige(stand: Spielstand, rezeptId: string, drachenId?: string)
   const zutaten = new Set<GegenstandId>(def.zutaten);
   let s: Spielstand = {
     ...stand,
-    gestuet: { ...stand.gestuet, geld: Math.round((stand.gestuet.geld - (def.gold ?? 0)) * 10) / 10 },
+    gestuet: { ...stand.gestuet, geld: Math.round((stand.gestuet.geld - goldVon(stand, def)) * 10) / 10 },
     ausfluege: { ...stand.ausfluege, gegenstaende: stand.ausfluege.gegenstaende.filter((g) => !zutaten.has(g)) },
   };
   const d = drachenId ? s.drachen[drachenId] : undefined;
   if (d) s = mitDrache(s, mitLebensbuch(d, { woche: s.woche, art: 'werkbank', text: `Heizte die Esse: ${def.name}.`, bezug: `rezept:${id}` }));
-  const zeilen = [...def.zutaten.map((g) => `Umgearbeitet: ${GEGENSTAENDE[g].name}`), ...(def.gold ? [`−${def.gold} Gold`] : [])];
+  const zeilen = [...def.zutaten.map((g) => `Umgearbeitet: ${GEGENSTAENDE[g].name}`), ...(def.gold ? [`−${goldVon(stand, def)} Gold`] : [])];
   if (dauerMit(stand, def, drachenId) === 1) {
     s = { ...s, werkbank: { ...werkbankVon(s), inArbeit: { rezept: id, fertig: s.woche + 1, ...(drachenId ? { drachenId } : {}) } } };
     const zeile = fuelleText(WERKBANK_TEXTE.inArbeitZeile, null, { stueck: ergebnisName(def.ergebnis) });
@@ -219,7 +225,7 @@ export function werkbank(stand: Spielstand): WerkbankInfo {
     return {
       id, name: def.name, text: def.text, zustand,
       zutaten: def.zutaten.map((g) => ({ id: g, name: GEGENSTAENDE[g].name, vorhanden: zustand !== 'offen' || stand.ausfluege.gegenstaende.includes(g), woher: woher(g) })),
-      gold: def.gold ?? 0, wochen: def.wochen, esse: def.esse ?? null,
+      gold: goldVon(stand, def), wochen: def.wochen, esse: def.esse ?? null,
       esseDrachen: def.esse && zustand === 'offen'
         ? kandidaten.map((d) => ({ drachenId: d.id, name: d.rufname, grund: esseGrund(stand, def, d.id), langsam: dauerMit(stand, def, d.id) === 1 }))
         : [],

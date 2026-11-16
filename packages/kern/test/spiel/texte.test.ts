@@ -330,7 +330,7 @@ function seltene(): { briefe: Brief[]; namen: Set<string> } {
   for (const entwicklung of [1, 0]) {
     let s = reich(leeresGestuet(7));
     const t = fuegeTierHinzu(s, { art: 'glutdrache', geschlecht: 'weiblich', entwicklung, aenderung: { bindung: 60, rufname: 'Glut' } });
-    s = { ...t.stand, ausfluege: { ...t.stand.ausfluege, geruechte: ['kristallhoehlen', 'gletscher'], gegenstaende: ['seil', 'proviant', 'laterne', 'fernrohr'] } };
+    s = { ...t.stand, ausfluege: { ...t.stand.ausfluege, geruechte: ['kristallhoehlen', 'gletscher', 'wildweiden'], gegenstaende: ['seil', 'proviant', 'laterne', 'fernrohr'] } };
     s = { ...s, ausfluege: { ...s.ausfluege, erlebt: { 'wrack-ebbe': { anzahl: 1, ersteWoche: 0, ersterDrache: t.id, gewaehlt: [0], abgeschlossen: 0 } } } };
     for (const id of EXPEDITION_IDS) {
       const w = EXPEDITIONEN[id].wochen[0];

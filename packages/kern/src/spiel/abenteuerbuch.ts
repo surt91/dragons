@@ -28,7 +28,7 @@ import { GEGENSTAENDE } from './daten/abenteuer.ts';
 import { zimmerVon } from './fundstuecke.ts';
 import { fuelleText } from './grundlagen.ts';
 import { fehlendeGegenstaende, ketteErfuellt, szeneMoeglich } from './voraussetzungen.ts';
-import { type Ausflugsstand, type ErlebteSzene, type Spielstand, Spielfehler } from './typen.ts';
+import { type Ausflugsstand, type ErlebteSzene, type ExpeditionsGuete, type Spielstand, Spielfehler } from './typen.ts';
 
 /** Ist der Schatz einer Schatzsuche gehoben (die Grabung, ihr letzter Schritt, abgeschlossen)? */
 export function schatzsucheAbgeschlossen(id: SchatzsucheId, a: Ausflugsstand): boolean {
@@ -115,6 +115,8 @@ export interface ExpeditionEintrag extends EintragBasis {
   readonly erstesMal: ErstesMal | null;
   /** Woche des Gelingens, sonst `null`. */
   readonly gelungen: number | null;
+  /** Güte des Gelingens (ältere Stände ohne Angabe: „gelungen“), sonst `null`. */
+  readonly guete: ExpeditionsGuete | null;
 }
 
 export type AbenteuerbuchEintrag = SzenenEintrag | SchatzsucheEintrag | ExpeditionEintrag;
@@ -222,6 +224,7 @@ function expeditionEintrag(stand: Spielstand, x: ExpeditionInfo): Omit<Expeditio
     unterwegs: x.unterwegs ? stand.drachen[x.unterwegs]?.rufname ?? null : null,
     erstesMal: e ? { woche: e.ersteWoche, drachenId: e.ersterDrache, drache: stand.drachen[e.ersterDrache]?.rufname ?? null } : null,
     gelungen: e?.gelungen ?? null,
+    guete: e?.gelungen !== undefined ? e.guete ?? 'gelungen' : null,
   };
 }
 

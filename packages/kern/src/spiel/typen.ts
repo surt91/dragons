@@ -7,6 +7,7 @@ import type { ArtId } from '../daten/referenz-aussehen.ts';
 import type { SpielArt } from './daten/arten.ts';
 import type { FundstueckId } from './daten/trophaeenzimmer.ts';
 import type { GegenstandId, GeruechtId } from './daten/abenteuer.ts';
+import type { GlueckId } from './daten/gluecksbringer.ts';
 import type { ErbkrankheitId } from '../daten/erbkrankheiten.ts';
 import type { AllelId, Genom, Geschlecht, LocusId } from '../genetik/typen.ts';
 import type { Artanteile } from '../kreuzbarkeit.ts';
@@ -257,6 +258,8 @@ export interface Drache {
   readonly schauvorbereitung?: { readonly festtag: string; readonly tage: number };
   /** Erreichte Bindungsmomente (Verbunden, Seelenband); `briefId: null`, solange die Szene noch nicht geschrieben ist. */
   readonly bindungsmomente?: readonly BindungsmomentEintrag[];
+  /** Glücksbringer im Hort (`GLUECKSBRINGER`, wirken nur auf Expeditionen dieses Drachen); fehlt = keine. */
+  readonly gluecksbringer?: readonly GlueckId[];
 }
 
 /** Bindungsmoment (ADR 0013): eine kurze Szene beim ersten Erreichen von „Verbunden“ bzw. „Seelenband“. */
@@ -753,7 +756,7 @@ export interface Zuwendungsstand {
 }
 
 /** Gerücht (`GERUECHTE`) und Gegenstand für Ausflüge (`GEGENSTAENDE`, wirkt nur als Schlüssel). */
-export type { GegenstandId, GeruechtId };
+export type { GegenstandId, GeruechtId, GlueckId };
 
 /**
  * Ausflüge über die Jahreszeit hinaus: Grundlage des Abenteuerbuchs und der Voraussetzungen von Szenen. Alle Listen
@@ -801,7 +804,12 @@ export interface ErlebteExpedition {
   readonly ersterDrache: string;
   /** Woche der gelungenen Rückkehr; fehlt = noch nicht gelungen. */
   readonly gelungen?: number;
+  /** Güte des Gelingens; fehlt bei nicht gelungenen und bei Ständen vor der Güte (dann gilt „gelungen“). */
+  readonly guete?: ExpeditionsGuete;
 }
+
+/** Wie eine gelungene Expedition ausging: knapp, gelungen, glänzend. */
+export type ExpeditionsGuete = 'knapp' | 'gelungen' | 'glaenzend';
 
 /**
  * Expeditionen: wer gerade unterwegs ist (je Expedition höchstens ein Drache, ein Drache auf höchstens einer) und je
@@ -810,6 +818,8 @@ export interface ErlebteExpedition {
 export interface ExpeditionsStand {
   readonly unterwegs: readonly LaufendeExpedition[];
   readonly erlebt: Readonly<Record<string, ErlebteExpedition>>;
+  /** Glücksbringer des Gestüts (wirken auf jede Expedition); fehlt = keine. Wächst nur mit dem Katalog. */
+  readonly gluecksbringer?: readonly GlueckId[];
 }
 
 /** Eine erlebte Ausflugsszene (zählt, sobald die Wahl getroffen ist). */

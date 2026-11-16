@@ -1,0 +1,45 @@
+/**
+ * Glücksbringer (Idee des Auftraggebers vom 2026-11-17: „vielleicht findet man ein vierblättriges Kleeblatt bei einem
+ * Abenteuer“): Gegenstände, die den Ausgang einer **Expedition** beeinflussen – und nur den. Das ist eine bewusste,
+ * auf Expeditionen begrenzte Ausnahme von der Regel „Gegenstände sind Schlüssel, nie Leistungsboni“ (ADR 0025): Sie
+ * wirken nie auf Wettbewerbe, Training, Zucht oder Preise (Test).
+ *
+ * Ein Glücksbringer gehört entweder dem Drachen, der ihn gefunden hat (Hort; wirkt, wenn dieser Drache geht), oder dem
+ * Gestüt (wirkt bei jeder Expedition). Jeder Drache trägt jeden höchstens einmal, das Gestüt ebenso. Die Wirkungen
+ * zusammen sind begrenzt (`GLUECK_GRENZEN`). Inhalte und Zahlen vorläufig, abzunehmen.
+ */
+
+/** Was ein Glücksbringer auf einer Expedition tut: Punkte für die Chance, Anteil eines glänzenden Ausgangs, weniger Erschöpfung. */
+export type GlueckWirkung =
+  | { readonly art: 'chance'; readonly punkte: number }
+  | { readonly art: 'guete'; readonly anteil: number }
+  | { readonly art: 'schutz'; readonly faktor: number };
+
+export interface GluecksbringerDef {
+  readonly name: string;
+  /** Beschreibung (Zustand, ein Satz). */
+  readonly beschreibung: string;
+  /** Wem er gehört: dem Drachen, der ihn fand (`hort`), oder dem Gestüt. */
+  readonly besitz: 'hort' | 'gestuet';
+  readonly wirkung: GlueckWirkung;
+}
+
+export const GLUECKSBRINGER = {
+  kleeblatt: {
+    name: 'Vierblättriges Kleeblatt', beschreibung: 'Zwischen den Pilzen im Wald gefunden, gepresst und in ein Stück Leder genäht.',
+    besitz: 'hort', wirkung: { art: 'chance', punkte: 6 },
+  },
+  kristallsplitter: {
+    name: 'Kristallsplitter', beschreibung: 'Ein Splitter aus den Kristallhöhlen, der im Dunkeln sacht schimmert.',
+    besitz: 'hort', wirkung: { art: 'schutz', faktor: 0.5 },
+  },
+  sturmglas: {
+    name: 'Sturmglas', beschreibung: 'Ein Glas von den Nordklippen, in dem sich vor jedem Wetterwechsel Kristalle bilden.',
+    besitz: 'gestuet', wirkung: { art: 'guete', anteil: 0.1 },
+  },
+} as const satisfies Readonly<Record<string, GluecksbringerDef>>;
+export type GlueckId = keyof typeof GLUECKSBRINGER;
+export const GLUECK_IDS = Object.keys(GLUECKSBRINGER) as readonly GlueckId[];
+
+/** Grenzen für alle Glücksbringer zusammen: höchstens so viele Punkte, so viel Anteil „glänzend“, so viel Schutz. */
+export const GLUECK_GRENZEN = { punkte: 10, anteil: 0.2, faktor: 0.5 } as const;

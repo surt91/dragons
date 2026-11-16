@@ -112,6 +112,7 @@ export const GERUECHTE = {
   nebellied: { text: 'Ein Muschelsammler singt ein altes Lied von der Nebelkönigin und dem Ort, an dem ihre Krone ruht.' },
   // Teil 3 (vorläufig): Gerüchte, die eine Expedition ankündigen.
   kristallhoehlen: { text: 'Ein Fischer an den Nordklippen erzählt von Höhlen voller Kristall hinter dem Bergsee. Ohne Licht findet man dort nicht hinaus.' },
+  wildweiden: { text: 'Ein Hirte erzählt von Weiden hinter dem Nebel, auf denen wilde Wyvern ihre Jungen großziehen.' },
   gletscher: {
     text: 'Ein vergilbter Brief aus der Truhe: Hinter dem Wolkenkamm liegt der Himmelsgletscher. Den Weg hinauf sieht nur, wer ein gutes Glas hat.',
   },

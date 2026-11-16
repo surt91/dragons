@@ -2,24 +2,13 @@
 
 Zuerst lesen, wenn eine Sitzung neu einsteigt. Kurz halten: nur, was gerade läuft, was als Nächstes kommt und was beim Auftraggeber liegt. Alles andere steht in [Roadmap](roadmap.md), [Beobachtungen](beobachtungen/README.md) und den ADRs. Nach jedem abgeschlossenen Abschnitt aktualisieren; Erledigtes löschen, nicht sammeln.
 
-Stand: 2026-11-17, nach Spieltest 2. Die Zweige `kampfliga` (ADR 0033, vorher als 0032 angelegt), `wappen` und `abenteuer-kern` (ADR 0032) sind in `main`; Abschlussprüfung an `main` läuft bzw. ist gelaufen, danach Push.
+Stand: 2026-11-17, Spieltest 2 abgearbeitet. Alle Zweige sind in `main`, keine Worktrees offen; die Abschlussprüfung an `main` (`d53a3af`) läuft, danach Push.
 
 ## Hier weitermachen
 
-Die Befunde aus [Spieltest 2](reviews/2026-11-17-spieltest-2-befunde.md) sind auf sechs Agenten in eigenen Worktrees verteilt (unter `.claude/worktrees/`, Zweige `worktree-agent-…`). Je Zweig: prüfen (Tests, Typprüfung, Bilder ansehen, Bericht der Abschlussprüfung), mit `--no-ff` zusammenführen, nach der letzten Zusammenführung eine Abschlussprüfung an `main`, pushen, Worktrees entfernen.
-
-1. ~~Gründerwerkstatt~~: in `main` (Nr. 1 Text, 2–5); Abnahme im Spiel unter `?gruenden=1`. Neu: Weibchen oder Männchen wählt man über Knöpfe über der Tabelle, der Klick aufs Bild öffnet die Großansicht.
-2. ~~Darstellung~~: in `main` (Nr. 1 vier Flügel, 6 neue Keule, 7 Kauen an der Boxtür); abzunehmen: Keule und Urschwinge im Liegen.
-3. Raumbilder und Startgebäude: Nr. 8–13 (Jost, nur Kontor/Stall/Bruthaus/Sonnenwiese zu Beginn, ohne Briefkasten und Wiesenschild, Trophäenzimmer, Trainingsplatz, Kontor-Kalender, Dossier-Siegel).
-4. ~~Texte~~: in `main` (Nr. 14–23, Anmerkung des Buchautors); abzunehmen: alle neuen Texte (Einladungen, Rivalenbriefe mit Dämpfung, Willkommensbrief, Buchsätze, Kampfworte „viel stärker als …“).
-5. ~~Ehrungen~~: in `main` (Nr. 20 Teil, 24–27); abzunehmen: neue Meisterpokale (Silber im Dorf, Gold mit Krone in der Königlichen Liga), Schalter „Umräumen“, ob der Meistertitel ein Jahr oder bis zur nächsten Meisterschaft gilt.
-6. ~~Abenteuer und Minispiele~~: in `main` (Nr. 28–31); abzunehmen: Länge der Schau-Pause (3 s), ob man den Gegner im Übungskampf selbst führen soll, die geänderten Szenentexte.
-
-Offen aus Spieltest 2, noch nicht vergeben: Nr. 32 Angestellte werden besser (steht in der Roadmap).
-
-Noch offen aus `abenteuer-kern`: Das Ausflugsfenster ist angesehen (Reisekarte mit „Gerücht nachgehen“); das Urteil von `wartbarkeit` über die Abenteuer-Mechanik läuft – Befunde in `design/beobachtungen/technik-und-pflege.md`.
-
-Konzept für neun weitere mehrstufige Abenteuer: [Abenteuer-Katalog](systeme/abenteuer-katalog.md), alles abzunehmen; zwölf Fragen an den Auftraggeber am Ende des Dokuments (Auswahl für 1.0, Erzählstimme des Buchs, Jahreszeit als Voraussetzung, Öffner aus Art und Eigenheit, wildes Ei u. a.).
+1. Ergebnis der Abschlussprüfung an `main` lesen (`/tmp/abschluss-main2.log`); grün → pushen.
+2. Urteil von `wartbarkeit` über die Abenteuer-Mechanik (letzter Rest aus `abenteuer-kern`; besonders: tragen die neun Abenteuer aus dem [Abenteuer-Katalog](systeme/abenteuer-katalog.md) als reine Daten?) in `design/beobachtungen/technik-und-pflege.md` eintragen.
+3. Aus [Spieltest 2](reviews/2026-11-17-spieltest-2-befunde.md) nicht vergeben: Nr. 32 Angestellte werden besser (Erfahrung und Fortbildung, steht in der Roadmap). Offen gebliebene Teile der übrigen Nummern stehen in den Beobachtungen (Quelle „Spieltest 2, Nr. …“), u. a. Moment-Bild der Erinnerungen (wartet auf die Szenenbilder), Statuszeile im Kontor bei 1280×720, Anrede in Briefen, alte Titel mit Jahreszahl, „Titel für ein Jahr!“ im Ergebnisfenster, Preisverleihung nach Personal-Siegen ohne „Starts austragen“.
 
 **Danach, in dieser Reihenfolge** (Zuschnitt für 1.0 vom Auftraggeber am 2026-11-17 entschieden, Einzelheiten in der [Roadmap](roadmap.md), Phase 5): Rivalen-Begegnung (Auslöser Zweikampf, gemeinsames Podest, Deckdienst; je mit Vorstellungs-Szene) und Kampfturnier in Woche 11 mit neu entworfenem Pokal · Szenenbild im Ausflugsfenster mit Probebild (Drache als Figur vor der Kulisse) und erste Bildlieferung · Horn-Abenteuer · Eigenheiten auf etwa 24, Abschiedsszene, Tierärztin · Lieferaufträge und Deckanfragen per Brief · Elementar-Resonator, Gemütspendel, Farbkundler, Anatomin, Codex · Hort als sichtbare Andenken · Bannstücke, Nische, Odila, mittellange Abenteuer, Kampfprobe · Atelier der Malerin (verschlossen ohne Bildserver, Porträts, Wappen ändern) · Trainingsplatz in Frühling und Herbst, Unterstand der Sonnenwiese (Vorschlag, nicht entschieden).
 
@@ -29,6 +18,8 @@ Alles in `main`, je mit ADR und Vorführstand: Trainingsplatz und Meistertechnik
 
 ## Liegt beim Auftraggeber
 
+- **Abnahme aus Spieltest 2** (im Spiel ansehen): Gründerwerkstatt (`?gruenden=1`; Gründerwahl über Knöpfe, Großansicht per Klick) · neue Keule, vier Flügel im Liegen · Startgebäude und Laborkammer für 400 Gold (Wirkung auf die Langzeit-Probe im Nachtrag zu ADR 0031) · neue Bilderrahmen, Tür, Truhe, Vitrine · alle neuen Texte (Einladungen, Rivalenbriefe mit Dämpfung, Willkommensbrief, Abenteuerbuch, Kampfworte) · Meisterpokale (Silber im Dorf, Gold mit Krone königlich), Schalter „Umräumen“, ob der Meistertitel ein Jahr oder bis zur nächsten Meisterschaft gilt · Schau-Pause 3 s, ob man den Gegner im Übungskampf selbst führt, geänderte Szenentexte.
+- **Fragen zum Abenteuer-Katalog:** zwölf am Ende von [abenteuer-katalog.md](systeme/abenteuer-katalog.md) (Auswahl für 1.0, Erzählstimme des Buchs, Jahreszeit als Voraussetzung, Öffner aus Art und Eigenheit, wildes Ei, Vorrang nur noch über „Gerücht nachgehen“ u. a.).
 - **Abnahme, Bilder unter `packages/app/screenshots/`:** `befunde-kontor/` (neues Abenteuerbuch auf dem Schreibtisch, kleiner als vorher), `kampf-bilder/`, `platzhalter-abnahme/` (Richter, Pokale, Aushang, Schreiberin, Schießmeister), `zielschiessen-drache/`; nach dem Zusammenführen `kampfliga/` und `wappen/` (Palette, Figuren, Namen).
 - **Abnahme vorläufiger Wahlen:** Trainingsplatz (ADR 0022), Trophäenzimmer (ADR 0023 und 0026), Inhalte und Zahlen der Abenteuer (ADR 0024, 0025), Namen und Texte des Abenteuer-Konzepts (ADR 0032: Grauschwinge, Odila, Stationen, Beinamen), Zettelgröße der Pinnwand.
 - **Spieltest:** Wertung der Minispiele, vor allem Zielschießen; die Punkte 7–12 des Spieltests vom 2026-11-13 (umgebaut, nicht abgenommen); Schwer mit Leistungs-Gründern aus der Werkstatt (Frage in [Spielgefühl und Balancing](beobachtungen/spielgefuehl-und-balancing.md)).

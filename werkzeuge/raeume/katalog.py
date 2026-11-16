@@ -520,6 +520,62 @@ _add("neu-schiessmeister-konrad-portraet", Bild(
                                                         "else."),
     referenzen=["app:figuren/schiessmeister-konrad"], seeds=[3, 4, 5], geaendert_min=0, diff_max=999))
 
+# Porträts der fünf Rivalen-Züchter (ADR 0027), App: portraets/zuechter-<rivale>. Keine Figur im Spiel;
+# gemalt als Bearbeitung eines älteren, umgezeichneten Porträts als Stil- und Ausschnittvorbild (Wärme, runde
+# Gesichter, Brustbild, Kopfgröße), nicht über eine neue Ganzfigur – die neuen Figuren wurden kühler. Freistellen
+# und liefern mit figuren_freistellen.py (Stem „papier/zuechter-<rivale>-s<seed>“). Geliefert (2026-11-16): Ammerland
+# s3, Glutgrund s7, Kaltfurt s5, Silberquell s5, Wolkenweid s3 – je mit dem Prompt, wie er hier steht.
+_ZUECHTER_PORTRAET = (
+    "Draw a completely different person as a new head-and-shoulders portrait, in exactly the same drawing technique "
+    "as this portrait: the same warm brown ink lines, fine hatching and transparent watercolour washes, the same "
+    "soft, rounded and warm way of drawing the face, the same framing from the middle of the chest upwards, the same "
+    "size of the head in the picture, the same soft light from the upper left, on the same plain light background. "
+    "Not the same person, not the same clothes: {wer} Facing the viewer and turned very slightly to the right, eyes "
+    "looking at the viewer. Only this person, isolated, nothing else. Nothing in the picture carries letters, numbers "
+    "or writing. " + VERWEIS)
+_ZUECHTER = {
+    # (Vorbild, Beschreibung) – Vorbild: ein älteres Porträt der App mit passendem Geschlecht und Alter
+    "ammerland": ("portraets/haendlerin",
+                  "A proud, aristocratic countess of about fifty, heiress of the oldest dragon stud in the land. A "
+                  "slim, long, fine-boned face with high cheekbones and a straight nose, an upright, composed bearing "
+                  "with the chin slightly raised so that she looks at the viewer a little from above, cool grey eyes "
+                  "under calm, slightly raised eyebrows, thin lips closed in a faint, polite, reserved smile that "
+                  "does not reach the eyes. Dark hair with silver streaks pinned up high in an elegant chignon, small "
+                  "pearl earrings, a high-collared riding habit of muted dark plum wool with fine silver braid, a "
+                  "white lace jabot and a small silver brooch in the shape of a tiny dragon at the throat."),
+    "glutgrund": ("portraets/feinmechaniker",
+                  "An old master dragon breeder of about seventy who has tended the hatching fires for fifty years, "
+                  "built like an old arena master: very broad, heavy shoulders and a thick neck, a weathered, ruddy "
+                  "face with deep lines and clean, unmarked skin, bushy white eyebrows, a bald crown with "
+                  "short white hair at the sides and a short, thick white beard, a stern, steady, unsmiling gaze. A "
+                  "heavy soot-darkened leather apron over a rust-red wool shirt with an open collar."),
+    "kaltfurt": ("portraets/haendlerin",
+                 "An ambitious young woman of about twenty-eight who races sky dragons, lean and sharp-featured, "
+                 "keen, determined, appraising eyes looking straight at the viewer, one eyebrow a little raised, a "
+                 "confident, challenging, tight-lipped smile, as if she were already counting her next win. "
+                 "Ash-blonde hair pulled back tightly into a low knot, a few strands blown loose. An old-fashioned, "
+                 "double-breasted riding coat of matte, heavy sky-blue wool with a high brown leather collar and "
+                 "brown leather straps buckled across the chest, a white shirt, a pair of old brass flying goggles "
+                 "hanging around her neck, no hat."),
+    "silberquell": ("portraets/haendlerin",
+                    "A learned woman doctor and dragon breeder of about fifty-five, a scholar who breeds by tables: "
+                    "curious, attentive eyes behind small round spectacles, the head tilted a little as if about to "
+                    "ask a question, a thoughtful half-smile, greying chestnut hair in a loose bun with a pencil "
+                    "stuck through it, a mustard-ochre waistcoat over a white blouse with a narrow dark ribbon tie "
+                    "and a dark brown tweed jacket, a small magnifying glass on a chain."),
+    "wolkenweid": ("portraets/stallbursche",
+                   "A cheerful, kind-hearted farmer of about forty-five who keeps dragons for the joy of it: a round, "
+                   "sun-tanned face with rosy cheeks and a broad, warm smile with laughing, crinkled eyes, curly "
+                   "sandy-brown hair and a short curly sandy beard, a battered wide straw hat pushed back on his head "
+                   "with a few wildflowers tucked in the band, a loose linen shirt open at the collar with a red "
+                   "neckerchief and a brown corduroy waistcoat."),
+}
+for _id, (_vorbild, _wer) in _ZUECHTER.items():
+    ZIELE[f"portraets/zuechter-{_id}"] = ("sprite", 600)
+    _add(f"zuechter-{_id}", Bild(f"portraets/zuechter-{_id}", _ZUECHTER_PORTRAET.format(wer=_wer), breite=928,
+                                 hoehe=1024, referenzen=[f"app:{_vorbild}"], seeds=[3, 4], geaendert_min=0,
+                                 diff_max=999))
+
 # Requisiten der App: Strohlager (Notunterbringung im Stallgang), Pergament, Lebensbuch, Bilderrahmen, Rosetten in
 # Silber und Bronze (Pokale der Plätze 2 und 3)
 for _id, (_text, _kamera, _kante) in {

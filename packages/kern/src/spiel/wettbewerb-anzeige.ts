@@ -7,11 +7,14 @@ import { type Festtag, type Veranstaltung, festtagInWoche, veranstaltung } from 
 import { eigenerDrache } from './grundlagen.ts';
 import { type Disziplin, type Korridor, type Liga, type Platzierung, type Spielstand, type StartErgebnis } from './typen.ts';
 import {
-  type KorridorEinfluss, gegnerfeld, imKorridor, korridorEinfluesse, leistungsbezug, runde, startbedingungen,
+  type KorridorEinfluss, type Minispielaufgabe, gegnerfeld, imKorridor, kampfBeiP, kampfgegnerIndex, korridorEinfluesse, leistungsbezug, runde, startbedingungen,
 } from './wettbewerb-wertung.ts';
+import { KAMPF_AUSSICHT, RINGREGELN, type RingregelDef } from './daten/minispiele.ts';
+import { erzeugePilot } from './minispiele/kampf.ts';
+import { ringregelVon } from './festtage.ts';
 import { stellwerte } from './stellwerte.ts';
-import { inHeutigerEinheit, ordnung, ordnungFuer, platzUnter } from './wettbewerb-einheit.ts';
-import { ergebnisBeiP } from './wettbewerb-leistung.ts';
+import { inHeutigerEinheit, kampfwertung, ordnung, ordnungFuer, platzUnter } from './wettbewerb-einheit.ts';
+import { aufgabenSeed, ergebnisBeiP } from './wettbewerb-leistung.ts';
 import {
   type GegnerAnzeige, type Nennung, type Nennungen, gegnerAnzeigen, gestundeteGebuehr, nennungen, personalFuer, pruefeSelbstFuehren,
   pruefeStart, rufDeckelText, startzahlenSichtbar, zugangsGrund,
@@ -67,6 +70,8 @@ export interface Startaussicht {
   readonly einfluesse: readonly KorridorEinfluss[];
   /** Die Gegner: Gestüt, Art, Name und die letzte Begegnung mit diesem Gestüt in Liga und Disziplin. */
   readonly gegner: readonly GegnerAnzeige[];
+  /** Im Kampf der zugeloste Gegner (er steht auch in `gegner`), sonst `null`. */
+  readonly kampfgegner: GegnerAnzeige | null;
   /** Teilnehmer der Rangliste: NPCs, bereits gewertete eigene Starts und dieser Drache. */
   readonly teilnehmer: number;
   readonly startgebuehr: number;
@@ -96,29 +101,48 @@ export interface Startaussicht {
 export function startaussicht(stand: Spielstand, veranstaltungId: string, drachenId: string): Startaussicht {
   const v = veranstaltung(veranstaltungId);
   const d = eigenerDrache(stand, drachenId);
-  const bed = startbedingungen(stand.zufall.seed, d, v, stand.woche, korridorEinfluesse(stand, d, v), `${v.id}:${drachenId}`);
+  const w = stellwerte(stand);
+  // Ohne die verborgene Tagesform der Gegner, auch nicht die des Losgegners im Kampf.
+  const bed = startbedingungen(stand.zufall.seed, d, v, stand.woche, korridorEinfluesse(stand, d, v), `${v.id}:${drachenId}`, w, { art: 'los', mitTagesform: false });
   const bezug = leistungsbezug(bed.aufgabe);
   const k = bed.korridor;
-  const gegner = gegnerfeld(stand.zufall.seed, v, stellwerte(stand));
-  const andere = [
-    ...gegner.map((g) => g.erwartet),
-    ...stand.wettbewerb.ergebnisse.filter((e) => e.veranstaltungId === v.id && inHeutigerEinheit(e)).map((e) => e.ergebnis),
-  ];
-  const ergebnisBei = (p: number): number => (bezug ? ergebnisBeiP(v.disziplin, bezug, p) : runde(imKorridor(k!, p)));
-  const platzBei = (p: number) => platzUnter(v.disziplin, ergebnisBei(p), andere);
+  const gegner = gegnerfeld(stand.zufall.seed, v, w);
+  const eigene = stand.wettbewerb.ergebnisse.filter((e) => e.veranstaltungId === v.id && inHeutigerEinheit(e)).map((e) => e.ergebnis);
+  const andere = [...gegner.map((g) => g.erwartet), ...eigene];
+  const los = kampfgegnerIndex(stand.zufall.seed, v);
+  const ohneLos = [...gegner.filter((_, i) => i !== los).map((g) => g.erwartet), ...eigene];
+  /** Eigenes Ergebnis bei einer Führungsgüte und die Ergebnisse der anderen dabei (im Kampf mit dem des Losgegners). */
+  const lauf = (p: number): { readonly ergebnis: number; readonly andere: readonly number[] } => {
+    const a = bed.aufgabe;
+    switch (a.disziplin) {
+      case 'kampf': {
+        const r = kampfBeiP(a, p);
+        return { ergebnis: r.eigen, andere: [...ohneLos, r.gegner] };
+      }
+      case 'schau': case 'rennen': case 'zielschiessen':
+        return { ergebnis: bezug ? ergebnisBeiP(v.disziplin, bezug, p) : runde(imKorridor(k!, p)), andere };
+      default: return a satisfies never;
+    }
+  };
+  const platzBei = (p: number) => {
+    const r = lauf(p);
+    return platzUnter(v.disziplin, r.ergebnis, r.andere);
+  };
   const stufe = (p: number, name: string): Aussichtsstufe => {
     const platz = platzBei(p);
-    return { p, name, ergebnis: ergebnisBei(p), platz, preisgeld: v.preisgeld[platz - 1] ?? 0 };
+    return { p, name, ergebnis: lauf(p).ergebnis, platz, preisgeld: v.preisgeld[platz - 1] ?? 0 };
   };
   const bestenZuerst = andere.map((ergebnis) => ({ ergebnis })).sort(ordnung(v.disziplin)).map((x) => x.ergebnis);
   const stufen = AUSSICHT_STUFEN.map((x) => stufe(x.p, x.name));
   const personal = personalFuer(stand, v.disziplin);
-  const teilnehmer = andere.length + 1;
+  const teilnehmer = ohneLos.length + (los === null ? 0 : 1) + 1;
   const bestenfalls = platzBei(1);
   const mittel = platzBei(ASSISTENZ_P);
-  const einschaetzung: Einschaetzung = bestenfalls > v.preisgeld.length ? 'chancenlos'
+  const nachPlatz: Einschaetzung = bestenfalls > v.preisgeld.length ? 'chancenlos'
     : mittel === 1 ? 'favorit' : mittel <= v.preisgeld.length ? 'podium' : 'aussenseiter';
+  const { einschaetzung, siegquote } = einschaetzungDerDisziplin(bed.aufgabe, nachPlatz);
   const gemessen = startzahlenSichtbar(stand);
+  const anzeigen = gegnerAnzeigen(stand, v, gegner);
   let text: string;
   if (!gemessen) {
     text = einschaetzung === 'chancenlos' ? 'Chancenlos: Für einen Preis reicht es wohl nicht.' : `${EINSCHAETZUNG_NAMEN[einschaetzung]}.`;
@@ -126,7 +150,9 @@ export function startaussicht(stand: Spielstand, veranstaltungId: string, drache
     const plaetze = stufen.map((x) => x.platz);
     const besterPlatz = Math.min(...plaetze);
     const schlechtesterPlatz = Math.max(...plaetze);
-    text = einschaetzung === 'chancenlos'
+    text = siegquote !== null
+      ? `${EINSCHAETZUNG_NAMEN[einschaetzung].charAt(0).toUpperCase()}${EINSCHAETZUNG_NAMEN[einschaetzung].slice(1)}: gewinnt etwa ${Math.round(siegquote * 10) * 10} % der Kämpfe gegen den Losgegner.`
+      : einschaetzung === 'chancenlos'
       ? `Chancenlos: bestenfalls Platz ${bestenfalls} von ${teilnehmer}.`
       : besterPlatz === schlechtesterPlatz
         ? `${EINSCHAETZUNG_NAMEN[einschaetzung]}: Platz ${besterPlatz} von ${teilnehmer}, fast unabhängig vom Spiel.`
@@ -138,11 +164,41 @@ export function startaussicht(stand: Spielstand, veranstaltungId: string, drache
       basiswert: bed.basis.basiswert, korridor: k, bestenfalls, schlechtestenfalls: platzBei(0), stufen,
       personal: personal ? stufe(personal.erwartungP, personal.name) : null,
     } : null,
-    einfluesse: korridorEinfluesse(stand, d, v), gegner: gegnerAnzeigen(stand, v, gegner), teilnehmer,
+    einfluesse: korridorEinfluesse(stand, d, v), gegner: anzeigen, kampfgegner: los === null ? null : anzeigen[los] ?? null, teilnehmer,
     startgebuehr: v.startgebuehr, gestundet: gestundeteGebuehr(stand, v), selbstMoeglich: pruefeSelbstFuehren(stand, v.festtag) === null,
     assistenzmodus: stand.einstellungen.assistenzmodus, einschaetzung, text,
     zuSchlagen: bestenZuerst.length > 0 ? { sieg: bestenZuerst[0]!, podest: bestenZuerst[2] ?? null } : null,
   };
+}
+
+/**
+ * Einschätzung je Modus der Disziplin: im Feld nach dem Platz (wie bisher), im Zweikampf nach der Siegquote gegen den
+ * Losgegner (`kampfSiegquote`) – dort zählt vor allem der Sieg, der Platz unter den Siegern hängt an wenigen Punkten.
+ */
+function einschaetzungDerDisziplin(a: Minispielaufgabe, nachPlatz: Einschaetzung): { readonly einschaetzung: Einschaetzung; readonly siegquote: number | null } {
+  switch (a.disziplin) {
+    case 'kampf': {
+      const q = kampfSiegquote(a);
+      const k = KAMPF_AUSSICHT;
+      return { einschaetzung: q >= k.favorit ? 'favorit' : q >= k.podium ? 'podium' : q >= k.aussenseiter ? 'aussenseiter' : 'chancenlos', siegquote: q };
+    }
+    case 'schau': case 'rennen': case 'zielschiessen': return { einschaetzung: nachPlatz, siegquote: null };
+    default: return a satisfies never;
+  }
+}
+
+/**
+ * Wie oft der Drache gegen seinen Losgegner gewinnt, durchschnittlich bis aufmerksam geführt (`KAMPF_AUSSICHT`): Anteil
+ * der Siege aus Kämpfen mit verschiedenen Piloten (eigene Seeds, der Kampf selbst bleibt derselbe).
+ */
+export function kampfSiegquote(a: Extract<Minispielaufgabe, { disziplin: 'kampf' }>): number {
+  const k = KAMPF_AUSSICHT;
+  let siege = 0;
+  for (let i = 0; i < k.versuche; i++) {
+    const p = k.p[i % k.p.length]!;
+    if (kampfwertung(kampfBeiP(a, p, erzeugePilot(p, aufgabenSeed(a.aufgabe.seed, `aussicht:${i}`))).eigen).sieg) siege++;
+  }
+  return siege / k.versuche;
 }
 
 // ---------------------------------------------------------------- Anschlagbrett
@@ -155,6 +211,8 @@ export interface AnschlagEintrag {
   readonly rufHinweis: string | null;
   /** Eigene Nennungen bei dieser Veranstaltung. */
   readonly genannt: readonly Nennung[];
+  /** Im Kampf: die Ringregel (Name, was sie bevorzugt) und der zugeloste Gegner; sonst `null`. */
+  readonly kampf: { readonly ringregel: RingregelDef; readonly gegner: GegnerAnzeige | null } | null;
 }
 
 export interface Anschlagbrett {
@@ -183,8 +241,17 @@ export function anschlagbrett(stand: Spielstand): Anschlagbrett {
       zugang: stand.gestuet.ruf < v.rufMindestens ? zugangsGrund(v) : null,
       rufHinweis: rufDeckelText(stand.gestuet.ruf, v.liga),
       genannt: n.starts.filter((x) => x.veranstaltungId === v.id),
+      kampf: kampfAushang(stand, v),
     })),
   };
+}
+
+/** Ringregel und Losgegner einer Kampf-Veranstaltung (`null` bei anderen Disziplinen). */
+export function kampfAushang(stand: Spielstand, v: Veranstaltung): AnschlagEintrag['kampf'] {
+  const los = kampfgegnerIndex(stand.zufall.seed, v);
+  if (los === null) return null;
+  const anzeigen = gegnerAnzeigen(stand, v, gegnerfeld(stand.zufall.seed, v, stellwerte(stand)));
+  return { ringregel: RINGREGELN[ringregelVon(v)], gegner: anzeigen[los] ?? null };
 }
 
 // ---------------------------------------------------------------- Pokale

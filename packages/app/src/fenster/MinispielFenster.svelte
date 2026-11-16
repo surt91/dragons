@@ -1,5 +1,5 @@
 <!--
-  Minispiel als eigene Szene (Ringvorführung, Flug- oder Bodenrennen, Zielschießen) für den selbst geführten Start eines
+  Minispiel als eigene Szene (Ringvorführung, Flug- oder Bodenrennen, Zielschießen, Kampf) für den selbst geführten Start eines
   Festtags. Die Minispiele werden erst hier nachgeladen (`minispiele/laden.ts`, eigene Bundle-Teile, Code-Review F12). Das Ergebnis
   (Rennzeit, Punkte bzw. in der Schau p) geht an den Kern (`werteStartAus`); danach führt das Personal die übrigen Starts,
   und das Ergebnisfenster zeigt alle Starts des Festtags. Aufgabe, Bezug und das Feld der anderen Starter kommen aus der
@@ -13,6 +13,7 @@
   import type { Einsatz } from '../minispiele/laden.ts';
   import { type Leistungswerte, type MinispielErgebnis, istTestmodus } from '../minispiele/typen.ts';
   import { Ausstieg, ausstiegBereitstellen } from '../minispiele/ausstieg.svelte.ts';
+  import { kampfGegner } from '../minispiele/kampf/gegner.ts';
   import { spiel } from '../lib/spiel.svelte.ts';
   import { oberflaeche } from '../lib/oberflaeche.svelte.ts';
   import { navigation } from '../lib/navigation.svelte.ts';
@@ -55,6 +56,7 @@
       case 'schau': return { spiel: a.disziplin, seed: seedFuer(startId), richterKennung: seedFuer(`${v.start.festtag}|${v.start.veranstaltungId}`), wertung: v.korridor ? { korridor: v.korridor, basiswert: v.basiswert, rauschen: v.rauschen } : undefined, onergebnis };
       case 'rennen': return { spiel: a.disziplin, seed: seedFuer(startId), rennklasse: rennart(v.veranstaltung).rennklasse, strecke: a.strecke, fahrwerte: a.fahrwerte, onergebnis };
       case 'zielschiessen': return { spiel: a.disziplin, seed: a.seed, aufgabe: a.aufgabe, onergebnis };
+      case 'kampf': return { spiel: a.disziplin, seed: a.aufgabe.seed, aufgabe: a.aufgabe, gegner: kampfGegner(a.gegner, v.kampfgegner), richterKennung: seedFuer(`${v.start.festtag}|${v.start.veranstaltungId}`), onergebnis };
       default: return a satisfies never;
     }
   }

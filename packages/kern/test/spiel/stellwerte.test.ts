@@ -127,7 +127,8 @@ const WIRKUNG = {
     const deckel = gegnerFuehrungHoechstens(stellwerte({ schwierigkeit: nur('gegnerFuehrung') }));
     let schlechter = 0;
     for (const seed of [1, 2, 3]) {
-      for (const v of veranstaltungen((x) => x.disziplin !== 'schau')) {
+      // Im Kampf verschiebt die Führung beide Seiten einer Paarung; dort prüft `kampf.test.ts` die Deckelung.
+      for (const v of veranstaltungen((x) => x.disziplin === 'rennen' || x.disziplin === 'zielschiessen')) {
         const fa = gegnerfeld(seed, v, stellwerte({}));
         const fb = gegnerfeld(seed, v, stellwerte({ schwierigkeit: nur('gegnerFuehrung') }));
         fa.forEach((g, i) => {

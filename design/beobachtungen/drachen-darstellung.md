@@ -37,6 +37,22 @@ Renderer, Gliederfigur und Papierfigur, Kiefergelenk, Teile und Eier, Laden und 
 | Boxtür „fressen“: Das Maul steht offen, der Kopf hängt aber zum Trog hinter die Tür; vom offenen Maul ist im Stall wenig zu sehen. Eine eigene Fütter-Bewegung in der Box gibt es nicht – das Maul öffnet sich, wenn der Drache in der Box frisst (Pose „fressend“) | Kiefergelenk 2026-11-15 | beobachten | im Spiel prüfen, ob das Füttern einen eigenen Anlass braucht |
 | Gähnen im Raum: Stehende Drachen gähnen alle 40 s einmal (Bewegung `stehen`, je Drache versetzt) | Kiefergelenk 2026-11-15 | beobachten | Häufigkeit im Spieltest prüfen |
 
+## Bänderkampf (Bewegungen der Figur)
+
+Schnittstelle in `figur/kampf.ts` (ADR 0028), Vorschau `demo/kampf.html`, Bögen in `packages/app/screenshots/kampf-bewegungen/`.
+
+| Punkt | Quelle | Status | Idee |
+|---|---|---|---|
+| Die Namen `KampfZeichen`, `KampfFeinZeichen`, `KampfKommando` stehen doppelt (Darstellung und Kern, Zweig `kampf-kern`), weil der Kampf noch nicht im Kern auf `main` ist | Kampf-Darstellung 2026-11-16 | offen | nach dem Zusammenführen in `kampf-namen.ts` die Typen aus `@drachen/kern` übernehmen (`Zeichen`, `FeinesZeichen`, `Kommando`) und nur die Listen behalten |
+| Ansagen sind je Bauplan in der Silhouette verschieden (Überdeckung je Paar höchstens 0,76 im Bogen `kampf-ansagen`, meist unter 0,6). Am nächsten liegen beim Lindwurm „Grundstellung“ und „holt Luft“ (0,76: der schwere Leib bleibt liegen, nur Brust und Kopf richten sich steil auf) sowie „weicht zurück“ und „holt Luft“ (0,65: Kopf eingezogen mit erhobener Pranke gegen Kopf steil nach oben); bei den Vierbeinern „Grundstellung“ und „hebt den Schweif“ (0,66, nur der Schwanzbogen) | Kampf-Darstellung | beobachten | im Spieltest prüfen, ob Spieler die Lindwurm-Ansagen verwechseln; sonst beim Luftholen den Schwanz heben oder den Vorderleib höher aufrichten |
+| Feine Zeichen sind bei 250 px erkennbar, aber klein: Schuppen (gestaffelte Papierschuppen auf Hals und Rücken) und Schweifspitze (Zitterstriche, Zucken in Schüben) fallen beim kleinen Funkendrachen am wenigsten auf; die Glut der Nüstern liegt beim Wyvern nahe am Flügel | Kampf-Darstellung | beobachten | Größen stehen in `kampfzeichen.ts` (Maß: Kopflänge, mindestens 45 % Rumpf); ggf. im Minispiel eine Lupe oder ein kurzes Aufleuchten |
+| Bänder, Glut, Sand, Schuppen und Zitterstriche sind Papierformen aus dem Renderer (wie die Flamme), keine gemalten Teile. Ein gemaltes Band sähe edler aus: Graustufen-Teil wie die übrigen (Stoffstreifen mit Knoten und zwei Enden, etwa 256 × 96 px, freigestellt, per Farbverlauf in Blau und Violett gefärbt), dazu ein loses Band zum Fallen (etwa 192 × 48 px) | Kampf-Darstellung | offen | erst nach Spieltest entscheiden; bis dahin keine Bilderzeugung |
+| Bandfarben: Blau (eigen) und Violett (Gegner), weil Rot auf dem Glutdrachen verschwand; auf dem hellblauen Himmelsdrachen trägt der helle Mittelstreifen | Kampf-Darstellung | beobachten | falls die App andere Farben braucht: `FARBEN` in `baender.ts` |
+| Schweifhieb und Ausweichen nutzen die Wende (die Papierfigur dreht sich um die Hochachse, in der Mitte steht sie auf der Kante); das ist ein Theatergriff, kein Körperdrehen | Kampf-Darstellung | zur Abnahme | – |
+| Abgerissenes Band fliegt relativ zur aktuellen Lage seines Leibglieds los (nicht zur Lage beim Abriss); bei schnellen Bewegungen im ersten Augenblick sichtbar | Kampf-Darstellung | beobachten | Abrisslage in der Folge mitführen |
+| Wyvern: Beim Zurückweichen und Abwehren verschwindet der Kopf teils hinter dem nahen Flügel (gewollt „hinter dem Flügel“, aber die Ansage liest sich über den Flügel, nicht über den Kopf) | Kampf-Darstellung | beobachten | – |
+| Kosten je Bild (zwei Figuren, Vorschau `?nur=leistung`): Gehen 0,33 ms, Feuerspucken 0,46 ms, Kampfbewegungen ohne Zusätze 0,41 ms, mit Bändern und feinen Zeichen 0,45–0,51 ms; die Bänder kosten etwa 0,04 ms je Figur | Kampf-Darstellung | beobachten | Formen eines Bandes in einem Pfad zeichnen, falls es eng wird |
+
 ## Laden und Liefern der Teile
 
 | Punkt | Quelle | Status | Idee |

@@ -62,7 +62,8 @@
 
   /** Ergebnis eines Wettbewerbsspiels: Rennzeit bzw. Punkte; ohne Spiel (Assistenzmodus) versucht es der Drache allein. */
   function alsProbe(a: Ausfuehrung): ProbenAusfuehrung {
-    return typeof a === 'object' ? a : 'allein';
+    // Proben gibt es nur in Rennen und Zielschießen; Kommandos eines Kampfs kommen hier nicht vor.
+    return typeof a === 'object' && !('zuege' in a) ? a : 'allein';
   }
 
   /** Was das Minispiel aus der Aufgabe der Probe bekommt. */

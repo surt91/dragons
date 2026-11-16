@@ -59,6 +59,8 @@ export function klassenName(v: Pick<Veranstaltung, 'disziplin' | 'klasse' | 'ren
     case 'rennen': return v.rennklasse ? RENNKLASSEN[v.rennklasse].name : '';
     // Das Zielschießen hat keine Klassen (ADR 0018).
     case 'zielschiessen': return '';
+    // Der Kampf hat keine Klassen; die Ringregel zeigt das Plakat (`AnschlagEintrag.kampf`).
+    case 'kampf': return '';
     default: return keineDisziplin(v.disziplin);
   }
 }
@@ -69,6 +71,7 @@ export function startText(v: Pick<Veranstaltung, 'disziplin' | 'klasse' | 'rennk
     case 'schau': return `Startet in der ${v.klasse && v.klasse !== 'offen' ? 'Artklasse ' : ''}${klassenName(v)}.`;
     case 'rennen': return `Startet im ${klassenName(v)}.`;
     case 'zielschiessen': return 'Startet im Zielschießen.';
+    case 'kampf': return 'Kämpft gegen einen zugelosten Gegner.';
     default: return keineDisziplin(v.disziplin);
   }
 }
@@ -80,6 +83,7 @@ export function klassenText(p: Plakat): string {
     case 'schau': return p.klassen ? `Artklassen: ${namen.join(', ')}` : 'offene Klasse – alle Arten, auch Mischlinge';
     case 'rennen': return namen.length > 1 ? `${namen.slice(0, -1).join(', ')} und ${namen.at(-1)}` : (namen[0] ?? '');
     case 'zielschiessen': return '';
+    case 'kampf': return '';
     default: return keineDisziplin(p.disziplin);
   }
 }

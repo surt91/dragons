@@ -5,7 +5,7 @@
  * - **Anlagen** sind Gebäude (`GEBAEUDE`, Stufe 0 = nicht gebaut). Welche zu welcher Disziplin gehört, steht in
  *   `ANLAGE_DER_DISZIPLIN`. Stufe 1 beschleunigt das Plantraining der Disziplin (`anlagenTrainingsFaktor`, im
  *   Wochenlauf), Stufe 2 erlaubt Lehraufträge für ihre Meistertechnik.
- * - **Übungslauf:** reine Abfrage. Sie liefert für einen Drachen und eine Strecke bzw. Bahn die Aufgabe des Minispiels
+ * - **Übungslauf:** reine Abfrage. Sie liefert für einen Drachen und eine Strecke, Bahn bzw. Ringregel die Aufgabe des Minispiels
  *   mit seinem Bezug, ohne Gegnerfeld, ohne Start und ohne Änderung am Stand – kein Lohn, kein verbrauchter Tag, keine
  *   Erfahrung, keine Bindung (das hält ADR 0014 ein: Minispiele mit Folgen bleiben die seltenen Höhepunkte).
  * - **Lehrauftrag:** Ein Coach der Disziplin lehrt einem Drachen nebenher eine Meistertechnik, einen Drachen zur Zeit,
@@ -14,7 +14,10 @@
  *   Vermittlung, Ruhestand, Abschied); das meldet der Wochenlauf.
  */
 import { ANLAGE_DER_DISZIPLIN, GEBAEUDE } from './daten/wirtschaft.ts';
-import { DISZIPLIN_NAMEN, STRECKENPROFILE, ZIELBAHN_REIHENFOLGE } from './daten/wettbewerb.ts';
+import { DISZIPLIN_NAMEN, SPARRING, STRECKENPROFILE, ZIELBAHN_REIHENFOLGE } from './daten/wettbewerb.ts';
+import { RINGREGEL_REIHENFOLGE } from './daten/minispiele.ts';
+import type { KampfZug } from './minispiele/kampf.ts';
+import { stellwerte } from './stellwerte.ts';
 import { LEHRAUFTRAG, TECHNIK, TECHNIKEN, type TechnikDef } from './daten/zuwendung.ts';
 import { lehrauftragFuer, technikLernGrund, wirkungText } from './besondere-tage.ts';
 import { mitLebensbuch } from './drachenleben.ts';
@@ -23,13 +26,13 @@ import {
   anlagenStufe, anlagenTrainingsFaktor, fuelleText, gebaeudeStufe, istEigen, lebensphase, mitDrache, phaenotypVon, rennklasseVon,
 } from './grundlagen.ts';
 import {
-  type KorridorEinfluss, type Minispielaufgabe, direktesErgebnis, korridorEinfluesse, schauErgebnis, startbedingungen,
+  type KorridorEinfluss, type Minispielaufgabe, direktesErgebnis, kampfAusZuegen, korridorEinfluesse, schauErgebnis, startbedingungen,
 } from './wettbewerb-wertung.ts';
 import {
   ANLAGEN, type AnlageId, DISZIPLINEN, type Disziplin, type Drache, type Ereignis, type Korridor, type Personal, type Rennklasse,
-  type Spielstand, Spielfehler, type Streckenprofil, type Zielbahn,
+  type Ringregel, type Spielstand, Spielfehler, type Streckenprofil, type Zielbahn,
 } from './typen.ts';
-import { abwesenheitsGrund } from './unterwegs.ts';
+import { einsatzGrund } from './unterwegs.ts';
 
 // ---------------------------------------------------------------- Anlagen
 
@@ -99,11 +102,15 @@ function anlagenName(anlage: AnlageId, stufe: number): string {
 
 // ---------------------------------------------------------------- Übungslauf
 
-/** Was geübt wird: Schau (offene Klasse), ein Rennen auf einer Strecke oder ein Zielschießen auf einer Bahn. */
+/**
+ * Was geübt wird: Schau (offene Klasse), ein Rennen auf einer Strecke, ein Zielschießen auf einer Bahn oder ein
+ * Übungskampf nach einer Ringregel gegen den Sparringsgegner (`SPARRING`; ohne Lohn und ohne Blessur).
+ */
 export type Uebungsziel =
   | { readonly disziplin: 'schau' }
   | { readonly disziplin: 'rennen'; readonly strecke: Streckenprofil }
-  | { readonly disziplin: 'zielschiessen'; readonly zielbahn: Zielbahn };
+  | { readonly disziplin: 'zielschiessen'; readonly zielbahn: Zielbahn }
+  | { readonly disziplin: 'kampf'; readonly ringregel: Ringregel };
 
 /** Was man in einer Disziplin üben kann: die Schau, jede Strecke bzw. jede Zielbahn. */
 export function uebungsziele(d: Disziplin): Uebungsziel[] {
@@ -111,6 +118,7 @@ export function uebungsziele(d: Disziplin): Uebungsziel[] {
     case 'schau': return [{ disziplin: 'schau' }];
     case 'rennen': return (Object.keys(STRECKENPROFILE) as Streckenprofil[]).map((strecke) => ({ disziplin: 'rennen', strecke }));
     case 'zielschiessen': return ZIELBAHN_REIHENFOLGE.map((zielbahn) => ({ disziplin: 'zielschiessen', zielbahn }));
+    case 'kampf': return RINGREGEL_REIHENFOLGE.map((ringregel) => ({ disziplin: 'kampf', ringregel }));
     default: return d satisfies never;
   }
 }
@@ -139,7 +147,7 @@ export function pruefeUebungslauf(stand: Spielstand, drachenId: string, ziel: Ue
   const d = stand.drachen[drachenId];
   if (!d || !istEigen(d)) return 'Der Drache gehört nicht zum Gestüt.';
   if (d.status === 'ruhestand') return `${d.rufname} genießt den Ruhestand.`;
-  const weg = abwesenheitsGrund(stand, drachenId);
+  const weg = einsatzGrund(stand, drachenId);
   if (weg) return weg;
   const phase = lebensphase(d, stand.woche);
   if (phase !== 'halbstarker' && phase !== 'adult' && phase !== 'alt') return `${d.rufname} ist noch zu jung zum Üben.`;
@@ -160,6 +168,7 @@ function uebungsVeranstaltung(stand: Spielstand, d: Drache, ziel: Uebungsziel, l
       return { ...basis, id: `${kennung}-rennen-${ziel.strecke}`, disziplin: 'rennen', strecke: ziel.strecke, rennklasse };
     }
     case 'zielschiessen': return { ...basis, id: `${kennung}-zielschiessen-${ziel.zielbahn}`, disziplin: 'zielschiessen', zielbahn: ziel.zielbahn };
+    case 'kampf': return { ...basis, id: `${kennung}-kampf-${ziel.ringregel}`, disziplin: 'kampf', ringregel: ziel.ringregel };
     default: return ziel satisfies never;
   }
 }
@@ -175,24 +184,37 @@ export function uebungslauf(stand: Spielstand, drachenId: string, ziel: Uebungsz
   const d = stand.drachen[drachenId]!;
   const v = uebungsVeranstaltung(stand, d, ziel, lauf);
   const einfluesse = korridorEinfluesse(stand, d, v);
-  const bed = startbedingungen(stand.zufall.seed, d, v, stand.woche, einfluesse, v.id);
+  const bed = startbedingungen(stand.zufall.seed, d, v, stand.woche, einfluesse, v.id, stellwerte(stand), sparringFuer(ziel));
   return {
     drachenId, ziel, anlage: ANLAGE_DER_DISZIPLIN[ziel.disziplin], rennklasse: v.rennklasse ?? null, werte: bed.basis.werte,
     basiswert: bed.basis.basiswert, korridor: bed.korridor, aufgabe: bed.aufgabe, einfluesse,
   };
 }
 
+/** Gegen wen ein Übungskampf geht: den Sparringsgegner der Ringregel (für andere Ziele ohne Bedeutung). */
+function sparringFuer(ziel: Uebungsziel): Parameters<typeof startbedingungen>[7] {
+  switch (ziel.disziplin) {
+    case 'kampf': return { art: 'sparring', gegnerart: SPARRING.art[ziel.ringregel] };
+    case 'schau': case 'rennen': case 'zielschiessen': return undefined;
+    default: return ziel satisfies never;
+  }
+}
+
 /** Ergebnis eines Übungslaufs: in der Einheit der Disziplin, dazu die Führungsgüte p (für die Worte). */
 export interface Uebungsergebnis {
   readonly ergebnis: number;
   readonly p: number;
+  /** Im Übungskampf die Wertung des Sparringsgegners. */
+  readonly gegner?: number;
 }
 
 /**
  * Wertet einen Übungslauf aus, ohne den Stand zu berühren: Schau aus p (Richterpunkte ohne Rauschen), Rennen aus der
  * Zeit, Zielschießen aus den Punkten – jeweils am eigenen Bezug gemessen. Kein Platz, kein Gegnerfeld.
  */
-export function uebungsErgebnis(lauf: Uebungslauf, ausfuehrung: number | { readonly zeit: number } | { readonly punkte: number }): Uebungsergebnis {
+export function uebungsErgebnis(
+  lauf: Uebungslauf, ausfuehrung: number | { readonly zeit: number } | { readonly punkte: number } | { readonly zuege: readonly KampfZug[] },
+): Uebungsergebnis {
   const a = lauf.aufgabe;
   switch (a.disziplin) {
     case 'schau': {
@@ -202,6 +224,10 @@ export function uebungsErgebnis(lauf: Uebungslauf, ausfuehrung: number | { reado
     case 'rennen':
     case 'zielschiessen':
       return direktesErgebnis(a, ausfuehrung);
+    case 'kampf': {
+      const k = kampfAusZuegen(a, ausfuehrung);
+      return { ergebnis: k.ergebnis, p: k.p, gegner: k.gegner };
+    }
     default: return a satisfies never;
   }
 }

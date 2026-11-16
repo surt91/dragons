@@ -5,14 +5,14 @@
  * Was nur einen Raum betrifft (Aushang in der Stadt, gemalte Pokale im Kontor), steht im Raum.
  */
 import {
-  ARTIKEL, DISZIPLIN, DISZIPLINEN, DISZIPLIN_NAMEN, type Disziplin, type Festtag, STRECKENPROFILE, TRAINING, ZIELBAHNEN,
+  ARTIKEL, DISZIPLIN, DISZIPLINEN, DISZIPLIN_NAMEN, type Disziplin, type Festtag, RINGREGELN, STRECKENPROFILE, TRAINING, ZIELBAHNEN,
 } from '@drachen/kern';
 import type { InfoSchluessel } from './katalog.ts';
 import { attributName } from './texte.ts';
 
 export interface DisziplinAnzeige {
   /** Piktogramm vor dem Namen (Anschlagbrett, Jahreswertung, Technikfenster, Kalender). */
-  readonly piktogramm: 'pokal' | 'wind' | 'zielscheibe';
+  readonly piktogramm: 'pokal' | 'wind' | 'zielscheibe' | 'kampf';
   /** Katalogeintrag, der die Disziplin erklärt. */
   readonly info: InfoSchluessel;
   /** Erklärung der Klassen auf dem Plakat, wo sie nicht schon im Titel steht (Rennklassen). */
@@ -27,6 +27,7 @@ export const DISZIPLIN_ANZEIGE = {
   schau: { piktogramm: 'pokal', info: 'schau', klassenInfo: null, technikInfo: null, wertungInfo: 'richterpunkte' },
   rennen: { piktogramm: 'wind', info: 'rennen', klassenInfo: 'rennklasse', technikInfo: null, wertungInfo: 'rennzeit' },
   zielschiessen: { piktogramm: 'zielscheibe', info: 'zielschiessen', klassenInfo: null, technikInfo: 'schiesstechnik', wertungInfo: 'schiesspunkte' },
+  kampf: { piktogramm: 'kampf', info: 'kampf', klassenInfo: null, technikInfo: 'kampftechnik', wertungInfo: 'kampfwertung' },
 } as const satisfies Readonly<Record<Disziplin, DisziplinAnzeige>>;
 
 /** „in der Schau“, „im Rennen“, „im Zielschießen“. */
@@ -48,17 +49,18 @@ export function trainingText(d: Disziplin): string {
 }
 
 /** Was an einem Festtag in einer Disziplin läuft: „Artklassen“, „Rennen Sprint“, „Schießen auf Tonkrüge“. */
-export function festtagArt(f: Pick<Festtag, 'klasse' | 'strecke' | 'zielbahn'>, d: Disziplin): string {
+export function festtagArt(f: Pick<Festtag, 'klasse' | 'strecke' | 'zielbahn' | 'ringregel'>, d: Disziplin): string {
   switch (d) {
     case 'schau': return f.klasse === 'offen' ? 'offene Klasse' : 'Artklassen';
     case 'rennen': return `Rennen ${STRECKENPROFILE[f.strecke].name}`;
     case 'zielschiessen': return `Schießen auf ${ZIELBAHNEN[f.zielbahn].name}`;
+    case 'kampf': return `Kampf: ${RINGREGELN[f.ringregel].name}`;
     default: return d satisfies never;
   }
 }
 
-/** Alle Disziplinen eines Festtags in einer Zeile: „Artklassen, Rennen Sprint, Schießen auf Tonkrüge“. */
-export function festtagText(f: Pick<Festtag, 'klasse' | 'strecke' | 'zielbahn'>): string {
+/** Alle Disziplinen eines Festtags in einer Zeile: „Artklassen, Rennen Sprint, Schießen auf Tonkrüge, Kampf: Drängen“. */
+export function festtagText(f: Pick<Festtag, 'klasse' | 'strecke' | 'zielbahn' | 'ringregel'>): string {
   return DISZIPLINEN.map((d) => festtagArt(f, d)).join(', ');
 }
 

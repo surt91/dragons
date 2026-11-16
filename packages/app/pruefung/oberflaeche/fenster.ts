@@ -202,6 +202,21 @@ export const FENSTER: Eintrag[] = [
   ['67l-himmelsdrache-rivalin-kaltfurt', '?demo=himmelsdrache#/kontor?fenster=rivale:kaltfurt'],
   ['67m-himmelsdrache-ei', '?demo=himmelsdrache#/bruthaus?fenster=ei:gelege'],
   ...[4, 12, 26].map((t): Eintrag => [`67n-flugrennen-himmelsdrache-${t}s`, `?demo=himmelsdrache#/stadt?fenster=minispiel:erster&test=gut&halt=${t}`, [1600, 900], { gross: false, minispiel: true }]),
+  // Kampf (ADR 0028, Vorführstand `kampf`): Plakat, Einführung mit Spickzettel, Minispiel in Ansage, Wahl, Ausführung und
+  // Treffer (Testmodus), eine aufgedeckte Finte (Entwicklerseite), Ergebnis, Schonung, Kampfring und Übungskampf
+  ['68-kampf-anschlagbrett', '?demo=kampf#/stadt?fenster=anschlagbrett'],
+  ['68a-kampf-einfuehrung', '?demo=kampf#/stadt?fenster=minispiel:erster'],
+  // Der Testmodus setzt im ersten Gang das Ruhige Auge ein: Ansage, Wahl, sichere Ansage, Ausführung, Treffer
+  ...([[1, 'ansage'], [1.7, 'wahl'], [2.6, 'ruhiges-auge'], [4, 'ausfuehrung'], [5, 'treffer']] as const).flatMap(([t, phase]): Eintrag[] => ([[1280, 720], [1920, 1080]] as [number, number][]).map(([b, h]) => [
+    `68b-kampf-${phase}-${b}x${h}`, `?demo=kampf#/stadt?fenster=minispiel:erster&test=gut&halt=${t}`, [b, h], { minispiel: true },
+  ])),
+  ['68c-kampf-finte', '?demo=start#/minispiele?spiel=kampf-flammengang&drache=ref:glutdrache&gegner=wyvern&seed=2&finte=0.45&test=mittel&halt=3.6', [1600, 900], { minispiel: true }],
+  ['68d-kampf-ergebnis', '?demo=kampf#/kontor?fenster=ergebnis:letzter', [1600, 900], { aufklappen: 'details' }],
+  ['68e-kampf-stall-schonung', '?demo=kampf#/stall'],
+  ['68f-kampf-steckbrief-schonung', '?demo=kampf#/box/D1?fenster=steckbrief:D1'],
+  ['68g-kampf-kampfring', '?demo=kampf#/trainingsplatz?fenster=anlage:kampfring'],
+  ['68h-kampf-uebungskampf', '?demo=kampf#/trainingsplatz?fenster=uebungslauf:D5:kampf-draengen&test=gut&halt=2', [1600, 900], { minispiel: true }],
+  ['68i-kampf-technik', '?demo=kampf#/box/D5?fenster=technik:D5', [1600, 900], { zeige: '[data-techniken="kampf"]' }],
   ['60-uebersicht', '?demo=ausgebaut#/hof'],
   ['61-uebersicht-hotspots', '?demo=ausgebaut#/hof?hotspots'],
   ['62-stall', '?demo=ausgebaut#/stall'],

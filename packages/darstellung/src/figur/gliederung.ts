@@ -20,6 +20,8 @@ import type { Bein, Fluegel, Geometrie, Rechteck } from '../geometrie/typen.ts';
 import type { Punkt } from '../geometrie/vektor.ts';
 import type { KopfStueck } from '../teile/manifest.ts';
 import { type KieferLage, STUECKE, stueckeInRuhe } from '../webgl/kiefer.ts';
+import { type BandAnker, bandAnker } from './baender.ts';
+import type { BandOrt } from './kampf-namen.ts';
 import { netzGrenzen } from '../webgl/netz.ts';
 import { type Befehl, type Zeichenplan, zeichenplan } from '../webgl/plan.ts';
 
@@ -120,8 +122,11 @@ export interface Gliederfigur {
   halsTeile: number;
   /** Anzahl der Schwanzteile am Anfang der Leibkette. */
   schwanzTeile: number;
-  /** Aufgeklebte Teile (Rückenkamm): bewegen sich genau wie ihr Leibteil (beides Indizes in `teile`). */
-  anhang: { teil: number; eltern: number }[];
+  /**
+   * Aufgeklebte Teile (Rückenkamm): bewegen sich genau wie ihr Leibteil (beides Indizes in `teile`). Gesträubt (feines
+   * Zeichen „Schuppen“) heben sie sich um `hub` (Welt) in Richtung `oben` (Mittel der Normalen ihrer Elemente) ab.
+   */
+  anhang: { teil: number; eltern: number; oben: Punkt; hub: number }[];
   /** Schwanzspitze (Quaste, Spaten …) als eigenes Teil am Schwanzende, −1 = keine. */
   spitze: number;
   kopf: number;
@@ -131,6 +136,10 @@ export interface Gliederfigur {
   fluegel: FluegelGlieder[];
   /** Vorderster Punkt der Schnauze (Welt, Ruhelage). */
   schnauze: Punkt;
+  /** Je Stützstelle der Leibröhre (`geo.koerper`) das Leibglied, zu dem sie gehört (Index in `teile`). */
+  stelleTeil: number[];
+  /** Bänder des Kampfs: an welchem Leibglied und wo am Leib sie sitzen (Ruhelage). */
+  baender: Record<BandOrt, BandAnker>;
   /** Tiefster Punkt des Rumpfes (Welt-y, Ruhelage). */
   bauchTief: number;
   /** Weltausschnitt, in dem alle Teile in Ruhelage liegen (Grenzen des Plans mit Rand). */
@@ -298,7 +307,7 @@ export function gliederfigur(a: Aussehen, optionen: GliederOptionen = {}): Glied
   });
 
   // ---------------------------------------------------------------- Rückenkamm und Schwanzspitze: hinter den Leib geklebt
-  const anhang: { teil: number; eltern: number }[] = [];
+  const anhang: Gliederfigur['anhang'] = [];
   const kamm = new Map<number, Befehl[]>();
   for (const b of befehle) {
     if (!istRuecken(b.name)) continue;
@@ -312,7 +321,7 @@ export function gliederfigur(a: Aussehen, optionen: GliederOptionen = {}): Glied
   for (const k of [...kamm.keys()].sort((x, y) => x - y)) {
     if (!befehlsGrenzen(kamm.get(k)!)) continue;
     const teil = neu(`ruecken${k}`, 'ruecken', false, ebene(`ruecken${k}`, kamm.get(k)!), null, teile[leib[k]!]!.gelenk, 0);
-    anhang.push({ teil, eltern: leib[k]! });
+    anhang.push({ teil, eltern: leib[k]!, ...kammHub(geo, kamm.get(k)!) });
   }
   const spitzenBefehle = befehle.filter((b) => b.name === 'schwanzspitze');
   const spitze = geo.spitze && befehlsGrenzen(spitzenBefehle)
@@ -395,13 +404,32 @@ export function gliederfigur(a: Aussehen, optionen: GliederOptionen = {}): Glied
   fluegelTeile(fluegel.filter((f) => !f.fluegel.fern));
 
   const schnauze = geo.kopf.umriss.reduce((m, p) => (p[0] > m[0] ? p : m), geo.kopf.umriss[0] ?? geo.kopf.basis);
+  const stelleTeil = K.mitte.map((_, i) => {
+    let k = 0;
+    while (k + 2 < grenzen.length && i >= grenzen[k + 1]!) k++;
+    return leib[k]!;
+  });
   let bauchTief = Infinity;
   for (let i = iH; i <= iS; i++) bauchTief = Math.min(bauchTief, K.mitte[i]![1] - rU[i]!);
 
   return {
     aussehen: a, haltung, schlagRuhe: haltung === 'fliegend' && geo.fluegel ? fluegelSchlag(0, a.fluegelHebung).hebung : null, geo, plan, ebenen, kopfZu, teile, reihenfolge, leib, wurzel, halsTeile: zahl.hals, schwanzTeile: zahl.schwanz,
-    anhang, spitze, kopf, kiefer, beine, fluegel, schnauze, bauchTief, rahmen,
+    anhang, spitze, kopf, kiefer, beine, fluegel, schnauze, bauchTief, rahmen, stelleTeil, baender: bandAnker(K, stelleTeil, iH, iS, rO, rU),
   };
+}
+
+/** Richtung und Strecke, um die sich ein Kammteil beim Sträuben abhebt: Mittel der Normalen, ein gutes Drittel der Höhe. */
+function kammHub(geo: Geometrie, befehle: readonly Befehl[]): { oben: Punkt; hub: number } {
+  let nx = 0, ny = 0, h = 0;
+  for (const b of befehle) {
+    const r = geo.ruecken[Number(/\d+$/.exec(b.name)![0])];
+    if (!r) continue;
+    nx += r.n[0];
+    ny += r.n[1];
+    h = Math.max(h, r.h);
+  }
+  const l = Math.hypot(nx, ny) || 1;
+  return { oben: [nx / l, ny / l], hub: h * 0.5 };
 }
 
 /** Schichten des Kopfes für das Kiefergelenk; `glied` legt den Unterkiefer als Glied an und gibt seinen Index. */

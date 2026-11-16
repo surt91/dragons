@@ -22,7 +22,7 @@ import {
   type BesondererTagArt, type Brief, type Disziplin, type Drache, type GenutzterTag, type Jahreszeit, LEISTUNGSATTRIBUTE,
   type Lehrauftrag, type Leistungsattribut, type Personal, type Rennklasse, type Spielstand, Spielfehler,
 } from './typen.ts';
-import { abwesenheitsGrund } from './unterwegs.ts';
+import { abwesenheitsGrund, schonungsGrund } from './unterwegs.ts';
 
 /** Zahl für Texte: eine Nachkommastelle mit Komma, ohne „,0“. */
 export function zahlText(x: number): string {
@@ -226,11 +226,12 @@ export function vorbereitungsFaktor(d: Pick<Drache, 'schauvorbereitung'>, v: Pic
 // ---------------------------------------------------------------- Techniken
 
 /** Wirkt eine Technik bei dieser Veranstaltung? */
-export function technikWirkt(def: TechnikDef, v: Pick<Veranstaltung, 'disziplin' | 'strecke' | 'rennklasse' | 'zielbahn' | 'klasse' | 'woche'>): boolean {
+export function technikWirkt(def: TechnikDef, v: Pick<Veranstaltung, 'disziplin' | 'strecke' | 'rennklasse' | 'zielbahn' | 'ringregel' | 'klasse' | 'woche'>): boolean {
   const a = def.anwendung;
   if (a.disziplin !== v.disziplin) return false;
   if (a.strecke && v.strecke !== a.strecke) return false;
   if (a.zielbahn && v.zielbahn !== a.zielbahn) return false;
+  if (a.ringregel && v.ringregel !== a.ringregel) return false;
   if (a.rennklasse && v.rennklasse !== a.rennklasse) return false;
   if (a.klasse === 'offen' && v.klasse !== 'offen') return false;
   if (a.klasse === 'art' && (v.klasse === undefined || v.klasse === 'offen')) return false;
@@ -250,6 +251,10 @@ function mitHandhabung(a: Handhabung, b: Partial<Handhabung>): Handhabung {
     sprintKosten: a.sprintKosten * (b.sprintKosten ?? 1),
     haltezeit: a.haltezeit * (b.haltezeit ?? 1),
     korridorO: a.korridorO + (b.korridorO ?? 0),
+    vorstossKosten: a.vorstossKosten + (b.vorstossKosten ?? 0),
+    odemKosten: a.odemKosten + (b.odemKosten ?? 0),
+    ausweichenKosten: a.ausweichenKosten + (b.ausweichenKosten ?? 0),
+    ruhigesAuge: a.ruhigesAuge + (b.ruhigesAuge ?? 0),
   };
 }
 
@@ -258,7 +263,7 @@ function mitHandhabung(a: Handhabung, b: Partial<Handhabung>): Handhabung {
  * Technik), Meistertechniken als Handhabung im Minispiel (ADR 0022).
  */
 export function technikWirkung(
-  d: Pick<Drache, 'techniken'>, v: Pick<Veranstaltung, 'disziplin' | 'strecke' | 'rennklasse' | 'zielbahn' | 'klasse' | 'woche'>,
+  d: Pick<Drache, 'techniken'>, v: Pick<Veranstaltung, 'disziplin' | 'strecke' | 'rennklasse' | 'zielbahn' | 'ringregel' | 'klasse' | 'woche'>,
 ): { faktor: number; handhabung: Handhabung; techniken: TechnikDef[] } {
   const techniken = gelernteTechniken(d).filter((t) => technikWirkt(t, v));
   let faktor = 1;
@@ -403,7 +408,8 @@ export function pruefeTechnik(stand: Spielstand, drachenId: string, technikId: s
   }
   const allgemein = pruefeBesondererTag(stand);
   if (allgemein) return allgemein;
-  return technikLernGrund(stand, drachenId, def);
+  // Technik üben ist Training: Ein geschonter Drache übt nicht (Lehraufträge des Coaches laufen weiter).
+  return schonungsGrund(stand, drachenId) ?? technikLernGrund(stand, drachenId, def);
 }
 
 /** Techniken eines Drachen mit Fortschritt – für die Boxansicht und das Fenster „Technik üben“. */
@@ -459,12 +465,18 @@ export function uebeTechnik(stand: Spielstand, drachenId: string, technikId: str
       art: 'technik', zielId: drachenId, titel: fuelleText(TAG_TEXTE.technik.titel, d, { technik: def.name }),
       text: fuelleText(uebung[satz - 1]!, d), bindungsmomente: fertig.bindungsmomente,
       wirkungen: [
-        gelernt ? `${def.name} gelernt: +${Math.round(TECHNIK.bonus * 100)} % Basiswert bei ${def.anwendungText}` : `${def.name}: Tag ${geuebt} von ${tage}`,
+        gelernt ? gelerntZeile(def) : `${def.name}: Tag ${geuebt} von ${tage}`,
         ...(mentor ? [`${mentor.rufname} hilft als Mentor`] : []),
         `Erfahrung ${DISZIPLIN_NAMEN[disziplin]} +${zahlText(erfahrung)}`, `Bindung +${zahlText(b.zuwachs)}`,
       ],
     },
   };
+}
+
+/** Zeile zur Wirkung einer gelernten Übungstechnik: Basiswert bzw. (Kampf) die Handhabung. */
+function gelerntZeile(def: TechnikDef): string {
+  const text = wirkungText(def);
+  return text ? `${def.name} gelernt, bei ${def.anwendungText}: ${text}` : `${def.name} gelernt: +${Math.round(TECHNIK.bonus * 100)} % Basiswert bei ${def.anwendungText}`;
 }
 
 /** Prüft, ob eine Technik vergessen werden kann (um Platz für eine neue zu machen); Grund oder `null`. */

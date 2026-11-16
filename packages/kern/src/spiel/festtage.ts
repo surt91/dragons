@@ -4,6 +4,7 @@
  * hat jede Art (`ARTKLASSEN`) ihre eigene Schau: Jeder reinrassige Drache startet in der Klasse seiner Art, gegen ein
  * Feld dieser Art; Mischlinge starten nur in der offenen Klasse. Das Rennen gibt es je Rennklasse (`RENNKLASSEN`,
  * ADR 0017): Flugrennen für Drachen, die fliegen, Bodenrennen für die übrigen, auf derselben Strecke.
+ * Der Kampf (wettbewerbe.md) hat je Festtag und Liga eine Veranstaltung mit der Ringregel des Festtags (`RINGREGELN`).
  * Alles ist eine reine Funktion der Woche – der Kalender steht im Spielstand nicht.
  *
  * Für das Anschlagbrett und die Vorschau:
@@ -19,9 +20,10 @@ import {
   ARTIKEL, ARTKLASSEN, DISZIPLIN, FESTTAGE, type FesttagDef, LIGA_REIHENFOLGE, LIGEN, MEISTERSCHAFT, RENNKLASSE_REIHENFOLGE, RENNKLASSEN,
   STRECKENPROFILE, ZIELBAHN_REIHENFOLGE, ZIELBAHNEN,
 } from './daten/wettbewerb.ts';
+import { RINGREGELN, RINGREGEL_REIHENFOLGE } from './daten/minispiele.ts';
 import { WOCHEN_JE_JAHR, absoluteWoche, kalender } from './grundlagen.ts';
 import {
-  type Disziplin, DISZIPLINEN, type Jahreszeit, type Liga, type Rennklasse, type SchauKlasse, type Spielstand, Spielfehler,
+  type Disziplin, DISZIPLINEN, type Jahreszeit, type Liga, type Rennklasse, type Ringregel, type SchauKlasse, type Spielstand, Spielfehler,
   type Streckenprofil, type Zielbahn,
 } from './typen.ts';
 
@@ -39,6 +41,8 @@ export interface Veranstaltung {
   readonly strecke?: Streckenprofil;
   /** Zielschießen: die Zielbahn des Festtags (`ZIELBAHNEN`). */
   readonly zielbahn?: Zielbahn;
+  /** Kampf: die Ringregel des Festtags (`RINGREGELN`). */
+  readonly ringregel?: Ringregel;
   readonly startgebuehr: number;
   /** Preisgeld für Platz 1, 2, 3 … */
   readonly preisgeld: readonly number[];
@@ -65,6 +69,8 @@ export interface Festtag {
   readonly strecke: Streckenprofil;
   /** Zielbahn des Zielschießens an diesem Festtag. */
   readonly zielbahn: Zielbahn;
+  /** Ringregel des Kampfs an diesem Festtag. */
+  readonly ringregel: Ringregel;
   /**
    * Je Liga (Dorf, Regional, Königlich) die Schau – offene Klasse oder je Artklasse eine –, je Rennklasse ein Rennen und
    * ein Zielschießen.
@@ -88,6 +94,8 @@ function baueFesttag(jahr: number, def: FesttagDef): Festtag {
   const profile = Object.keys(STRECKENPROFILE) as Streckenprofil[];
   const strecke = profile[(jahr - 1 + FESTTAGE.indexOf(def)) % profile.length]!;
   const zielbahn = ZIELBAHN_REIHENFOLGE[(jahr - 1 + FESTTAGE.indexOf(def)) % ZIELBAHN_REIHENFOLGE.length]!;
+  // Um eins versetzt gegen die Zielbahn, damit nicht immer dieselbe Bahn mit derselben Ringregel zusammenfällt.
+  const ringregel = RINGREGEL_REIHENFOLGE[(jahr + FESTTAGE.indexOf(def)) % RINGREGEL_REIHENFOLGE.length]!;
   const faktor = meisterschaft ? MEISTERSCHAFT.preisgeldFaktor : 1;
   const veranstaltungen: Veranstaltung[] = [];
   for (const liga of LIGA_REIHENFOLGE) {
@@ -122,13 +130,19 @@ function baueFesttag(jahr: number, def: FesttagDef): Festtag {
             name: `${def.name}: ${l.zielschiessen} (${ZIELBAHNEN[zielbahn].name})`,
           });
           break;
+        case 'kampf':
+          veranstaltungen.push({
+            ...gemeinsam, id: `${id}-${liga}-kampf`, disziplin, ringregel,
+            name: `${def.name}: ${l.kampf} (${RINGREGELN[ringregel].name})`,
+          });
+          break;
         default: disziplin satisfies never;
       }
     }
   }
   return {
     id, woche, jahr, wocheImJahr: def.wocheImJahr, jahreszeit: kalender(woche).jahreszeit, name: def.name, meisterschaft,
-    klasse: def.schau, artklassen: def.schau === 'art' ? ARTKLASSEN : [], strecke, zielbahn, veranstaltungen,
+    klasse: def.schau, artklassen: def.schau === 'art' ? ARTKLASSEN : [], strecke, zielbahn, ringregel, veranstaltungen,
   };
 }
 
@@ -158,12 +172,17 @@ export function mitFesttag(praeposition: 'bei' | 'zu', name: string): string {
 }
 
 function dativ(bezeichnung: string): string {
-  return bezeichnung.replace(/^Königliche[s]? /, 'Königlichen ');
+  return bezeichnung.replace(/^Königliche[rs]? /, 'Königlichen ');
 }
 
 /** Wettbewerb einer Liga im Dativ für Erzähltexte: „in der Dorfschau“, „im Königlichen Rennen“. */
 export function imWettbewerb(liga: Liga, disziplin: Disziplin): string {
   return `${ARTIKEL[DISZIPLIN[disziplin].genus].imDativ} ${dativ(LIGEN[liga][disziplin])}`;
+}
+
+/** Wettbewerb einer Liga im Akkusativ für Erzähltexte: „gewinnt die Dorfschau“, „gewinnt den Königlichen Kampf“. */
+export function wettbewerbImAkkusativ(liga: Liga, disziplin: Disziplin): string {
+  return `${ARTIKEL[DISZIPLIN[disziplin].genus].akkusativ} ${LIGEN[liga][disziplin].replace(/^Königlicher /, 'Königlichen ')}`;
 }
 
 /** Liga im Dativ: „Dorfliga“, „Königlichen Liga“ (für „aus der …“, „in der …“). */
@@ -235,6 +254,12 @@ export function veranstaltung(id: string): Veranstaltung {
 export function zielbahnVon(v: Pick<Veranstaltung, 'id' | 'zielbahn'>): Zielbahn {
   if (!v.zielbahn) throw new Spielfehler('keinZielschiessen', `${v.id} ist kein Zielschießen.`);
   return v.zielbahn;
+}
+
+/** Ringregel eines Kampfs (wirft bei anderen Disziplinen). */
+export function ringregelVon(v: Pick<Veranstaltung, 'id' | 'ringregel'>): Ringregel {
+  if (!v.ringregel) throw new Spielfehler('keinKampf', `${v.id} ist kein Kampf.`);
+  return v.ringregel;
 }
 
 /** Strecke und Rennklasse eines Rennens (wirft bei einer Schau). */

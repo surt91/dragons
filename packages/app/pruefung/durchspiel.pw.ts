@@ -25,6 +25,9 @@
  *   die Ranken allein weg → Spaten bei der Händlerin → Grabung mit „Karte lesen“ daneben (Maus), die Szene bleibt offen
  *   → beim nächsten Ausflug richtig (Tastatur; die Stelle liest der Test aus den Hinweisen, wie ein Spieler) →
  *   Wandkarte → der Helm aus der Truhe in die Vitrine.
+ * - Kampf (ADR 0028) im Vorführstand `kampf`: Plakat mit Ringregel und Losgegner → Starts austragen → der Kampf mit
+ *   der Tastatur bis zum Ende (einmal mit dem Ruhigen Auge); die Ansage liest der Test aus der Ansage für Bildschirmleser
+ *   und die Antwort vom Spickzettel, wie ein Spieler → Ergebnis mit Gegner und Bändern; dann ein Übungskampf am Kampfring.
  * - Werkbank und Expeditionen (ADR 0025) im Vorführstand `expedition`: Granat an der Esse fassen → Abenteuerbuch
  *   (unterwegs, das Fernrohr von der Werkbank fehlt) → Planung gesperrt → Box leer und Steckbrief „unterwegs“ → eine Woche:
  *   Brief von unterwegs, am Anschlagbrett nicht nennbar → Rückkehr als Halt mit Brief, Buch „gelungen“ → Fernrohr
@@ -741,7 +744,7 @@ test('Zielschießen am Anschlagbrett', { tag: '@rauch' }, async ({ page }) => {
   await s.gehe('/?demo=zielschiessen#/stadt?fenster=anschlagbrett');
   pruefe((await s.warteAufFenster((t) => t === 'Anschlagbrett', 5000)) === 'Anschlagbrett', 'Anschlagbrett im Vorführstand „zielschiessen“');
   const plakate = await s.auswerten<string[]>(`[...document.querySelectorAll('[data-fensterschicht] [data-plakat]')].map((x) => x.dataset.disziplin)`);
-  pruefe(JSON.stringify(plakate) === JSON.stringify(['schau', 'rennen', 'zielschiessen']), `drei Plakate je Liga: ${plakate.join(', ')}`);
+  pruefe(JSON.stringify(plakate) === JSON.stringify(['schau', 'rennen', 'zielschiessen', 'kampf']), `vier Plakate je Liga: ${plakate.join(', ')}`);
   await s.foto('34-anschlagbrett-zielschiessen');
   await s.setzeHash('#/stadt?test=gut');
   pruefe(await s.klickeKnopf('Starts austragen'), 'Starts austragen (Zielschießen selbst geführt)');
@@ -756,6 +759,78 @@ test('Zielschießen am Anschlagbrett', { tag: '@rauch' }, async ({ page }) => {
   pruefe((await s.fensterText()).includes('schießen'), 'Ergebnis nennt das Zielschießen');
   await s.foto('35-ergebnis-zielschiessen');
   await s.setzeHash('#/stadt');
+  await s.schliesseAlles();
+});
+
+/**
+ * Spielt einen laufenden Kampf mit der Tastatur zu Ende und liest dabei nur, was gezeigt wird: die Ansage (wie ein
+ * Bildschirmleser sie hört) und den Spickzettel. Glaubt dem feinen Zeichen mehr als dem groben. `auge`: im ersten Gang
+ * das Ruhige Auge einsetzen. Liefert die Zahl der gespielten Gänge.
+ */
+async function kaempfe(s: Spieler, auge: boolean): Promise<number> {
+  const buehne = '[data-minispiel="kampf"]';
+  let gaenge = 0;
+  for (let g = 0; g < 8; g++) {
+    await s.warteAuf(`document.querySelector('${buehne}')?.dataset.phase === 'wahl' || !document.querySelector('${buehne}')`, 20000);
+    if ((await s.zaehle(buehne)) === 0) break;
+    if (auge && g === 0) {
+      await s.taste('5');
+      pruefe(await s.warteAuf(`!!document.querySelector('${buehne} [data-sicher]')`, 5000), 'Ruhiges Auge: die Ansage ist als sicher markiert');
+      await s.warteAuf(`document.querySelector('${buehne}')?.dataset.phase === 'wahl'`, 5000);
+    }
+    const taste = await s.auswerten<number>(`(() => {
+      const ansage = document.querySelector('${buehne} [aria-live="polite"]').textContent;
+      const zeilen = [...document.querySelectorAll('${buehne} [data-spickzettel] li')].map((li) => {
+        const [grob, rest] = li.textContent.split('→');
+        const [kommando, fein] = rest.split('·');
+        return { grob: grob.trim(), kommando: kommando.trim(), fein: (fein ?? '').trim().replace(/^die /, '') };
+      });
+      const fein = zeilen.find((z) => z.fein && ansage.toLowerCase().includes(z.fein.toLowerCase()));
+      const grob = zeilen.find((z) => ansage.includes(z.grob));
+      const erwartet = (fein ?? grob)?.kommando;
+      const kreis = document.querySelector('${buehne} [data-tafel]').textContent;
+      const antwort = [...kreis.matchAll(/([A-Za-zäöüß]+) schlägt ([A-Za-zäöüß]+)/g)].find((m) => m[2] === erwartet)?.[1];
+      const knoepfe = [...document.querySelectorAll('${buehne} [data-kommando]')];
+      return knoepfe.findIndex((k) => antwort && k.textContent.includes(antwort)) + 1;
+    })()`);
+    pruefe(taste >= 1, `Gang ${g + 1}: Antwort aus Ansage und Spickzettel gefunden`);
+    await s.taste(String(taste));
+    await s.taste(' ');
+    gaenge++;
+  }
+  return gaenge;
+}
+
+test('Kampf: Plakat, Kampf mit der Tastatur und dem Ruhigen Auge, Ergebnis, Übungskampf', async ({ page }) => {
+  const s = await neuerSpieler(page);
+  await s.gehe('/?demo=kampf#/stadt?fenster=anschlagbrett');
+  pruefe((await s.warteAufFenster((t) => t === 'Anschlagbrett', 5000)) === 'Anschlagbrett', 'Anschlagbrett im Vorführstand „kampf“');
+  pruefe((await s.zaehle('[data-fensterschicht] [data-plakat="dorf-kampf"] [data-ringregel]')) === 1, 'das Plakat nennt die Ringregel');
+  pruefe((await s.zaehle('[data-fensterschicht] [data-plakat="dorf-kampf"] [data-losgegner]')) === 1, 'das Plakat nennt den zugelosten Gegner');
+  await s.foto('95-kampf-anschlagbrett');
+  pruefe(await s.klickeKnopf('Starts austragen'), 'Starts austragen (Kampf selbst geführt)');
+  pruefe(await s.warteAuf(`!!document.querySelector('[data-lagetafel]')`, 30000), 'die Einführung zeigt die Lage je Kommando');
+  pruefe(await s.klickeKnopf('Kampf beginnen', 'button', 30000), 'Einführung: Kampf beginnen');
+  pruefe(await s.warteAuf(`document.querySelector('[data-minispiel="kampf"]') !== null`, 10000), 'der Kampf läuft');
+  const gaenge = await kaempfe(s, true);
+  pruefe(gaenge >= 2 && gaenge <= 7, `zwei bis sieben Gänge gespielt (${gaenge})`);
+  let titel = await s.warteAufFenster((t) => ergebnisTitel(t) || moment(t), 30000);
+  if (moment(titel)) {
+    await new Jahr(s).bindungsmoment();
+    titel = await s.warteAufFenster(ergebnisTitel, 5000);
+  }
+  pruefe(ergebnisTitel(titel), `Ergebnisfenster nach dem Kampf: „${titel}“`);
+  pruefe((await s.zaehle('[data-fensterschicht] [data-zweikampf]')) > 0, 'das Ergebnis nennt Gegner und Bänder');
+  await s.foto('96-kampf-ergebnis');
+  await s.schliesseAlles();
+
+  // Übungskampf am Kampfring: ohne Lohn, beliebig oft
+  await s.gehe('/?demo=kampf&teil=uebung#/trainingsplatz?fenster=anlage:kampfring');
+  pruefe(await s.klickeKnopf('Üben'), 'Kampfring: Üben');
+  pruefe(await s.klickeKnopf('Kampf beginnen', 'button', 30000), 'Übungskampf beginnen');
+  pruefe(await s.warteAuf(`document.querySelector('[data-minispiel="kampf"]') !== null`, 10000), 'der Übungskampf läuft');
+  pruefe((await kaempfe(s, false)) >= 2, 'Übungskampf gespielt');
+  pruefe(await s.warteAuf(`!!document.querySelector('[data-fensterschicht] [data-noch-einmal]')`, 10000), 'nach dem Übungskampf: noch einmal');
   await s.schliesseAlles();
 });
 
@@ -857,7 +932,7 @@ test('Trainingsplatz: Anlage bauen, Lehrauftrag, Technik gelernt', async ({ page
   // Vorführstand „ausgebaut“: Flugjockey Wendel ist angestellt, der Trainingsplatz noch nicht gebaut
   await s.gehe('/?demo=ausgebaut&gold=20000#/kontor?fenster=bauplaene');
   pruefe((await s.warteAufFenster((t) => t === 'Baupläne', 5000)) === 'Baupläne', 'Baupläne am Bautisch');
-  pruefe((await s.zaehle('[data-fensterschicht] [data-bau-gruppe="trainingsplatz"] [data-bauplan]')) === 3, 'drei Anlagen in der Gruppe Trainingsplatz');
+  pruefe((await s.zaehle('[data-fensterschicht] [data-bau-gruppe="trainingsplatz"] [data-bauplan]')) === 4, 'vier Anlagen in der Gruppe Trainingsplatz');
   for (const stufe of [1, 2]) {
     pruefe(await s.klickeSelektor('[data-fensterschicht] [data-bauplan="flugparcours"] [data-ausbauen] button'), `Flugparcours Stufe ${stufe} bauen`);
     await s.warteAufMeldung('Fertig', 4000);

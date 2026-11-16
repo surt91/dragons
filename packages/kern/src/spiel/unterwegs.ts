@@ -4,6 +4,7 @@
  * anwesenden Drachen verlangen (Start, Verpaarung, Ausflug, Training, Verkauf …), fragen hier, nicht über eigene
  * Vergleiche. Liegt unter den Fachmodulen und kennt nur Daten und Grundlagen.
  */
+import { BLESSUR_TEXTE } from './daten/drachenleben.ts';
 import { EXPEDITIONEN, EXPEDITION_TEXTE, type ExpeditionId } from './daten/expeditionen.ts';
 import { fuelleText, kalender } from './grundlagen.ts';
 import type { ExpeditionsStand, LaufendeExpedition, Spielstand } from './typen.ts';
@@ -31,6 +32,25 @@ export function abwesenheitsGrund(stand: Spielstand, drachenId: string): string 
   const u = expeditionDes(stand, drachenId);
   if (!u) return null;
   return fuelleText(EXPEDITION_TEXTE.unterwegs, stand.drachen[drachenId] ?? null);
+}
+
+/**
+ * Warum der Drache gerade geschont wird („Funkel hat eine Blessur und wird bis Woche 14 geschont.“), oder `null`. Ein
+ * geschonter Drache ist da (Pflege, Spiel, Verpaarung, Vermittlung gehen), aber er startet nicht, trainiert nicht und
+ * geht nicht auf Expedition; diese Stellen fragen `einsatzGrund`.
+ */
+export function schonungsGrund(stand: Spielstand, drachenId: string): string | null {
+  const d = stand.drachen[drachenId];
+  if (!d?.blessur || stand.woche >= d.blessur.bis) return null;
+  return fuelleText(BLESSUR_TEXTE.schonung, d, { woche: String(kalender(d.blessur.bis).wocheImJahr) });
+}
+
+/**
+ * Warum der Drache gerade keinen körperlichen Einsatz leisten kann (Start, Training, Übungslauf, Expedition): weil er
+ * unterwegs ist (`abwesenheitsGrund`) oder geschont wird (`schonungsGrund`); sonst `null`.
+ */
+export function einsatzGrund(stand: Spielstand, drachenId: string): string | null {
+  return abwesenheitsGrund(stand, drachenId) ?? schonungsGrund(stand, drachenId);
 }
 
 /** Für Anzeigen: wohin der Drache unterwegs ist und wann er zurückkommt. */

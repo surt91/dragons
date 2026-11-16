@@ -3,8 +3,8 @@
  * Die Schwerpunkte selbst stehen in `daten/drachenleben.ts` (`SCHWERPUNKTE_JE_JAHRESZEIT`, `TAETIGKEITEN`).
  * Startwerte fürs Balancing.
  */
-import type { Disziplin, Rennklasse, Jahreszeit, Streckenprofil, Zielbahn } from '../typen.ts';
-import type { Handhabung } from './minispiele.ts';
+import type { Disziplin, Rennklasse, Jahreszeit, Ringregel, Streckenprofil, Zielbahn } from '../typen.ts';
+import { type Handhabung, KAMPF_TECHNIK } from './minispiele.ts';
 
 /** Besondere Tage je Jahreszeit; nicht genutzte verfallen am Ende der Jahreszeit. */
 export const BESONDERE_TAGE = {
@@ -22,6 +22,8 @@ export interface TechnikAnwendung {
   readonly disziplin: Disziplin;
   readonly strecke?: Streckenprofil;
   readonly zielbahn?: Zielbahn;
+  /** Kampf: nur unter dieser Ringregel. */
+  readonly ringregel?: Ringregel;
   /** Nur in dieser Rennklasse; lernen kann sie nur, wer dort startet. */
   readonly rennklasse?: Rennklasse;
   readonly klasse?: 'art' | 'offen';
@@ -78,6 +80,16 @@ function geuebt(def: Omit<TechnikDef, 'lernweg' | 'wirkung'>, uebung: readonly [
 }
 
 /**
+ * Übungstechnik des Kampfs: an besonderen Tagen gelernt wie die übrigen, wirkt aber auf die Handhabung (ADR 0022: der
+ * Kampf hat keinen Basiswert, der sich heben ließe; man sieht die Wirkung an den Kraftkosten).
+ */
+function kampfGeuebt(
+  def: Omit<TechnikDef, 'lernweg' | 'wirkung'>, uebung: readonly [string, string, string], handhabung: Partial<Handhabung>, text: string,
+): TechnikDef {
+  return { ...def, lernweg: { weg: 'uebung', uebung }, wirkung: { art: 'handhabung', handhabung, text } };
+}
+
+/**
  * Wirkung der Meistertechniken auf die Handhabung (ADR 0022). Vorläufig, abzunehmen im Spieltest: spürbar, aber kein
  * Muss (Langzeit-Probe in `design/balancing.md`).
  */
@@ -105,7 +117,8 @@ export const LEHRAUFTRAG = {
 
 /**
  * Je Schau, Rennklasse und Zielschießen drei Übungstechniken (ADR 0013, Bodenrennen ADR 0017, Zielschießen ADR 0018)
- * und je eine Meistertechnik, die auf jeder Strecke bzw. Bahn der Disziplin gilt (ADR 0022).
+ * und je eine Meistertechnik, die auf jeder Strecke bzw. Bahn der Disziplin gilt (ADR 0022). Im Kampf je Ringregel eine
+ * Übungstechnik und eine Meistertechnik (vorläufig, abzunehmen); alle vier wirken auf die Handhabung (`KAMPF_TECHNIK`).
  */
 export const TECHNIKEN: Readonly<Record<string, TechnikDef>> = {
   blitzstart: geuebt({
@@ -204,6 +217,30 @@ export const TECHNIKEN: Readonly<Record<string, TechnikDef>> = {
     '{name} hält die Ladung schon länger. Der Krug bekommt einen Sprung.',
     '{name} lädt bis zum Letzten auf und lässt los. Der Krug zerspringt in hundert Scherben. Die volle Ladung sitzt.',
   ]),
+  rammstoss: kampfGeuebt({
+    id: 'rammstoss', name: 'Rammstoß', anwendung: { disziplin: 'kampf', ringregel: 'draengen' }, anwendungText: 'Kämpfen nach der Regel Drängen',
+    beschreibung: 'Tief ansetzen und mit der Schulter schieben statt mit dem ganzen Leib.',
+  }, [
+    '{name} stemmt sich gegen den Strohballen. Er wackelt, aber {name} pustet schon nach dem dritten Stoß.',
+    '{name} setzt tiefer an und schiebt den Ballen bis an den Zaun, ohne außer Atem zu kommen.',
+    '{name} rammt den Ballen mit der Schulter quer über den Platz und schnaubt nur einmal. Der Rammstoß sitzt.',
+  ], { vorstossKosten: KAMPF_TECHNIK.vorstossKosten }, 'Ein Vorstoß kostet einen Kraftpunkt weniger.'),
+  kurzerAtem: kampfGeuebt({
+    id: 'kurzerAtem', name: 'Kurzer Atem', anwendung: { disziplin: 'kampf', ringregel: 'flammengang' }, anwendungText: 'Kämpfen im Flammengang',
+    beschreibung: 'Den Odem in einem kurzen, harten Stoß speien statt in einem langen Strahl.',
+  }, [
+    '{name} speit einen langen Strahl auf die Steinplatte und ist danach ganz heiser.',
+    '{name} bricht den Strahl schon kürzer ab. Die Platte glüht trotzdem.',
+    '{name} speit einen kurzen, heißen Stoß, und die Platte springt. Der Kurze Atem sitzt.',
+  ], { odemKosten: KAMPF_TECHNIK.odemKosten }, 'Ein Odem kostet einen Kraftpunkt weniger.'),
+  schweiffinte: kampfGeuebt({
+    id: 'schweiffinte', name: 'Schweiffinte', anwendung: { disziplin: 'kampf', ringregel: 'baenderjagd' }, anwendungText: 'Kämpfen in der Bänderjagd',
+    beschreibung: 'Mit dem Schweif nach links zeigen und nach rechts wegtauchen.',
+  }, [
+    '{name} soll dem Besen ausweichen und stolpert über den eigenen Schweif.',
+    '{name} tänzelt schon zur Seite, bevor der Besen kommt. Nur der Schweif wird noch erwischt.',
+    '{name} zeigt mit dem Schweif links, taucht rechts weg und schnappt sich das Band am Besen. Die Schweiffinte sitzt.',
+  ], { ausweichenKosten: KAMPF_TECHNIK.ausweichenKosten }, 'Ausweichen kostet einen Kraftpunkt weniger.'),
   // ---- Meistertechniken (ADR 0022): ein Coach lehrt sie an der Anlage der Stufe 2; sie wirken auf die Handhabung.
   grosserAuftritt: {
     id: 'grosserAuftritt', name: 'Großer Auftritt', anwendung: { disziplin: 'schau' }, anwendungText: 'jeder Schau',
@@ -240,6 +277,15 @@ export const TECHNIKEN: Readonly<Record<string, TechnikDef>> = {
       gelernt: '{name} hält die Glut, bis {coach} das Zeichen gibt, und trifft die Mitte. Die Lange Glut sitzt.',
     },
     wirkung: { art: 'handhabung', handhabung: { haltezeit: MEISTERTECHNIK.haltezeit }, text: 'Die volle Ladung hält länger, die Hand bleibt dabei ruhiger.' },
+  },
+  ruhigesAuge: {
+    id: 'ruhigesAuge', name: 'Ruhiges Auge', anwendung: { disziplin: 'kampf' }, anwendungText: 'jedem Kampf',
+    beschreibung: 'Den Gegner ansehen, nicht seinen Körper, und erkennen, was er wirklich vorhat.',
+    lernweg: {
+      weg: 'lehrauftrag', anlagenstufe: MEISTERTECHNIK.anlagenstufe,
+      gelernt: '{name} sieht {coach} in die Augen und weicht dem Hieb aus, bevor er kommt. Das Ruhige Auge sitzt.',
+    },
+    wirkung: { art: 'handhabung', handhabung: { ruhigesAuge: KAMPF_TECHNIK.ruhigesAuge }, text: 'Einmal je Kampf zeigt es, was der Gegner wirklich vorhat.' },
   },
 };
 

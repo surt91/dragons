@@ -4,17 +4,18 @@
  */
 import { SPIEL_ARTEN, type SpielArt } from './arten.ts';
 import type {
-  Bindungsstufe, Disziplin, EigenheitId, Jahreszeit, Leistungsattribut, Liga, Rennklasse, Streckenprofil, Zielbahn,
+  Bindungsstufe, Disziplin, EigenheitId, Jahreszeit, Leistungsattribut, Liga, Rennklasse, Ringregel, Streckenprofil, Zielbahn,
 } from '../typen.ts';
 
-/** Grammatisches Geschlecht des Disziplinnamens: „die Schau“, „das Rennen“. */
-export type Genus = 'f' | 'n';
+/** Grammatisches Geschlecht des Disziplinnamens: „die Schau“, „das Rennen“, „der Kampf“. */
+export type Genus = 'f' | 'n' | 'm';
 
-/** Artikel je Genus: „gewinnt die Dorfschau“, „Platz 2 im Dorfrennen“. */
+/** Artikel je Genus: „die Dorfschau“, „gewinnt den Dorfkampf“, „Platz 2 im Dorfrennen“. */
 export const ARTIKEL = {
-  f: { nominativ: 'die', imDativ: 'in der' },
-  n: { nominativ: 'das', imDativ: 'im' },
-} as const satisfies Readonly<Record<Genus, { readonly nominativ: string; readonly imDativ: string }>>;
+  f: { nominativ: 'die', akkusativ: 'die', imDativ: 'in der' },
+  n: { nominativ: 'das', akkusativ: 'das', imDativ: 'im' },
+  m: { nominativ: 'der', akkusativ: 'den', imDativ: 'im' },
+} as const satisfies Readonly<Record<Genus, { readonly nominativ: string; readonly akkusativ: string; readonly imDativ: string }>>;
 
 export interface DisziplinDef {
   /** Geschlecht des Namens und der Veranstaltungen (`LigaDef`): „die Dorfschau“, „im Dorfrennen“. */
@@ -28,6 +29,11 @@ export interface DisziplinDef {
   readonly eigenheit: { readonly id: EigenheitId; readonly o: number } | null;
   /** Wirkt die Schauvorbereitung (`SCHAUVORBEREITUNG`) auf den Basiswert? */
   readonly schauvorbereitung: boolean;
+  /**
+   * `feld`: Alle Starter treten gegen dieselbe Aufgabe an, das Feld steht vor dem eigenen Start fest. `zweikampf`: Jeder
+   * Starter kämpft gegen einen zugelosten Gegner aus dem Feld (Kampf); je Gestüt startet ein Drache je Veranstaltung.
+   */
+  readonly modus: 'feld' | 'zweikampf';
 }
 
 /**
@@ -36,10 +42,12 @@ export interface DisziplinDef {
  * es der Compiler. `coach` ist die Berufsbezeichnung für die Anzeige (die App liest sie noch nicht).
  */
 export const DISZIPLIN = {
-  schau: { genus: 'f', coach: 'Schau-Handler', eigenheit: { id: 'angeber', o: 0.02 }, schauvorbereitung: true },
-  rennen: { genus: 'n', coach: 'Flugjockey', eigenheit: { id: 'draufgaenger', o: 0.02 }, schauvorbereitung: false },
+  schau: { genus: 'f', coach: 'Schau-Handler', eigenheit: { id: 'angeber', o: 0.02 }, schauvorbereitung: true, modus: 'feld' },
+  rennen: { genus: 'n', coach: 'Flugjockey', eigenheit: { id: 'draufgaenger', o: 0.02 }, schauvorbereitung: false, modus: 'feld' },
   // Eine eigene Eigenheit fürs Zielschießen kommt mit dem vollständigen Katalog der Eigenheiten (design/beobachtungen/wettbewerbe.md).
-  zielschiessen: { genus: 'n', coach: 'Schießmeister', eigenheit: null, schauvorbereitung: false },
+  zielschiessen: { genus: 'n', coach: 'Schießmeister', eigenheit: null, schauvorbereitung: false, modus: 'feld' },
+  // Der Draufgänger wirkt im Rennen; eine eigene Eigenheit für den Kampf kommt mit dem Katalog der Eigenheiten.
+  kampf: { genus: 'm', coach: 'Arenameister', eigenheit: null, schauvorbereitung: false, modus: 'zweikampf' },
 } as const satisfies Readonly<Record<Disziplin, DisziplinDef>>;
 
 /**
@@ -47,11 +55,14 @@ export const DISZIPLIN = {
  * Schau“, „Dorfmeister Rennen“, „Gestüt des Jahres – Dorfliga Schau“).
  */
 export const DISZIPLIN_NAMEN = {
-  schau: 'Schau', rennen: 'Rennen', zielschiessen: 'Zielschießen',
+  schau: 'Schau', rennen: 'Rennen', zielschiessen: 'Zielschießen', kampf: 'Kampf',
 } as const satisfies Readonly<Record<Disziplin, string>>;
 
-/** Einheit einer Wertung: Rennzeit in Sekunden, Punkte des Schießens, Punkte der Richter. */
-export type Einheit = 'zeit' | 'punkte' | 'richterpunkte';
+/**
+ * Einheit einer Wertung: Rennzeit in Sekunden, Punkte des Schießens, Punkte der Richter, Kampfwertung (Sieg vor
+ * Niederlage, dann Punkte; `kampfwertung`).
+ */
+export type Einheit = 'zeit' | 'punkte' | 'richterpunkte' | 'kampf';
 
 export interface WertungDef {
   /**
@@ -74,6 +85,7 @@ export const WERTUNG = {
   schau: { art: 'korridor', einheit: 'richterpunkte', richtung: 1, stellen: 1 },
   rennen: { art: 'direkt', einheit: 'zeit', richtung: -1, stellen: 2 },
   zielschiessen: { art: 'direkt', einheit: 'punkte', richtung: 1, stellen: 0 },
+  kampf: { art: 'direkt', einheit: 'kampf', richtung: 1, stellen: 0 },
 } as const satisfies Readonly<Record<Disziplin, WertungDef>>;
 
 /**
@@ -269,8 +281,14 @@ export type Rennwerte = Readonly<Record<Extract<Leistungsattribut, 'geschwindigk
  */
 export type Zielwerte = Readonly<Record<Extract<Leistungsattribut, 'praezision' | 'odemReichweite' | 'odemKraft' | 'wendigkeit' | 'ausdauer'> | 'gelassenheit', number>>;
 
-/** Werte der NPCs je Art: alles, woraus Renn- und Ziel-Basiswert entstehen. */
-export type NpcArtwerte = Rennwerte & Zielwerte;
+/**
+ * Werte, aus denen die Kampfwerte entstehen (`kampfwerte`): die Attribute der Kommandos (`KOMMANDO`), Ausdauer
+ * (Kraftvorrat), Konstitution (Erholung) und das Wesen (Mut, Aggression; Potenzial, sie altern nicht).
+ */
+export type Kampfattribute = Readonly<Record<Extract<Leistungsattribut, 'staerke' | 'masse' | 'panzerung' | 'wendigkeit' | 'geschwindigkeit' | 'odemKraft' | 'odemReichweite' | 'ausdauer' | 'konstitution'> | 'mut' | 'aggression', number>>;
+
+/** Werte der NPCs je Art: alles, woraus Renn-, Ziel- und Kampfwerte entstehen. */
+export type NpcArtwerte = Rennwerte & Zielwerte & Kampfattribute;
 
 /**
  * Werte der NPCs: typische Ausprägung eines gut gehaltenen, ausgewachsenen Vertreters je Art ohne Erfahrung (etwas
@@ -281,23 +299,23 @@ export type NpcArtwerte = Rennwerte & Zielwerte;
 export const NPC_ARTWERTE: Readonly<Record<SpielArt, NpcArtwerte>> = {
   glutdrache: {
     geschwindigkeit: 22, wendigkeit: 19, ausdauer: 36, masse: 50, staerke: 45, panzerung: 34,
-    praezision: 33, odemReichweite: 39, odemKraft: 57, gelassenheit: 40,
+    praezision: 33, odemReichweite: 39, odemKraft: 57, gelassenheit: 40, konstitution: 33, mut: 62, aggression: 74,
   },
   wyvern: {
     geschwindigkeit: 52, wendigkeit: 55, ausdauer: 46, masse: 23, staerke: 23, panzerung: 15,
-    praezision: 34, odemReichweite: 33, odemKraft: 21, gelassenheit: 40,
+    praezision: 34, odemReichweite: 33, odemKraft: 21, gelassenheit: 40, konstitution: 23, mut: 38, aggression: 38,
   },
   funkendrache: {
     geschwindigkeit: 36, wendigkeit: 49, ausdauer: 35, masse: 19, staerke: 22, panzerung: 22,
-    praezision: 47, odemReichweite: 34, odemKraft: 22, gelassenheit: 60,
+    praezision: 47, odemReichweite: 34, odemKraft: 22, gelassenheit: 60, konstitution: 34, mut: 38, aggression: 26,
   },
   lindwurm: {
     geschwindigkeit: 34, wendigkeit: 17, ausdauer: 30, masse: 51, staerke: 49, panzerung: 54,
-    praezision: 22, odemReichweite: 21, odemKraft: 32, gelassenheit: 58,
+    praezision: 22, odemReichweite: 21, odemKraft: 32, gelassenheit: 58, konstitution: 45, mut: 62, aggression: 38,
   },
   himmelsdrache: {
     geschwindigkeit: 37, wendigkeit: 33, ausdauer: 51, masse: 29, staerke: 18, panzerung: 22,
-    praezision: 34, odemReichweite: 47, odemKraft: 35, gelassenheit: 59,
+    praezision: 34, odemReichweite: 47, odemKraft: 35, gelassenheit: 59, konstitution: 34, mut: 40, aggression: 26,
   },
 };
 
@@ -338,6 +356,11 @@ export interface NpcFeldDef extends Readonly<Record<Disziplin, NpcStaerke>> {
    * Himmelsdrachen nur Zwinger Kaltfurt als Lieblingsart.
    */
   readonly zielArten: Readonly<Record<SpielArt, number>>;
+  /**
+   * Arten im Kampf (Gewichte), dazu die Lieblingsart der Rivalen: Glutdrachen kämpfen am liebsten. Lindwürmer schickt kein
+   * Rivale (seltene Art); ein eigener Lindwurm kämpft trotzdem mit.
+   */
+  readonly kampfArten: Readonly<Record<SpielArt, number>>;
 }
 
 /**
@@ -354,31 +377,37 @@ export const NPC_FELD: Readonly<Record<Liga, NpcFeldDef>> = {
     schau: { mittel: 0.57, streuung: 0.11 },
     rennen: { mittel: 0.8, streuung: 0.05 },
     zielschiessen: { mittel: 0.95, streuung: 0.05 },
+    kampf: { mittel: 0.95, streuung: 0.05 },
     erfahrung: [0, 40],
     skill: [0, 4],
     bindung: { vertraut: 0.75, verbunden: 0.2, seelenband: 0.05 },
     rennArten: { flug: { glutdrache: 1, wyvern: 1, funkendrache: 1, lindwurm: 0, himmelsdrache: 0 }, boden: { glutdrache: 0, wyvern: 0, funkendrache: 0, lindwurm: 1, himmelsdrache: 0 } },
     zielArten: { glutdrache: 1, wyvern: 1, funkendrache: 1, lindwurm: 0, himmelsdrache: 0 },
+    kampfArten: { glutdrache: 1, wyvern: 1, funkendrache: 1, lindwurm: 0, himmelsdrache: 0 },
   },
   regional: {
     schau: { mittel: 0.75, streuung: 0.03 },
     rennen: { mittel: 1.05, streuung: 0.03 },
     zielschiessen: { mittel: 1.15, streuung: 0.03 },
+    kampf: { mittel: 1.15, streuung: 0.03 },
     erfahrung: [30, 80],
     skill: [2, 7],
     bindung: { vertraut: 0.45, verbunden: 0.4, seelenband: 0.15 },
     rennArten: { flug: { glutdrache: 0.5, wyvern: 3, funkendrache: 1, lindwurm: 0, himmelsdrache: 1 }, boden: { glutdrache: 0, wyvern: 0, funkendrache: 0, lindwurm: 1, himmelsdrache: 0 } },
     zielArten: { glutdrache: 2, wyvern: 0.5, funkendrache: 2, lindwurm: 0, himmelsdrache: 0 },
+    kampfArten: { glutdrache: 3, wyvern: 1, funkendrache: 0.5, lindwurm: 0, himmelsdrache: 0 },
   },
   koeniglich: {
     schau: { mittel: 0.86, streuung: 0.025 },
     rennen: { mittel: 1.18, streuung: 0.03 },
     zielschiessen: { mittel: 1.28, streuung: 0.03 },
+    kampf: { mittel: 1.28, streuung: 0.03 },
     erfahrung: [50, 100],
     skill: [4, 9],
     bindung: { vertraut: 0.3, verbunden: 0.45, seelenband: 0.25 },
     rennArten: { flug: { glutdrache: 0.3, wyvern: 4, funkendrache: 1, lindwurm: 0, himmelsdrache: 1.5 }, boden: { glutdrache: 0, wyvern: 0, funkendrache: 0, lindwurm: 1, himmelsdrache: 0 } },
     zielArten: { glutdrache: 3, wyvern: 0.3, funkendrache: 3, lindwurm: 0, himmelsdrache: 0 },
+    kampfArten: { glutdrache: 4, wyvern: 1, funkendrache: 0.3, lindwurm: 0, himmelsdrache: 0 },
   },
 };
 /** Grenzen des Niveaus eines NPC (Anteil am Idealwert bzw. Faktor auf die Werte der Art) je Disziplin. */
@@ -386,6 +415,7 @@ export const NPC_NIVEAU_GRENZEN = {
   schau: [0.5, 1.05],
   rennen: [0.7, 1.3],
   zielschiessen: [0.7, 1.3],
+  kampf: [0.7, 1.3],
 } as const satisfies Readonly<Record<Disziplin, readonly [number, number]>>;
 /** Offene Schauklasse: Aufschlag auf das Niveau der NPCs (Schau-Spezialisten). */
 export const NPC_OFFENE_KLASSE = 0.02;
@@ -439,17 +469,18 @@ export const LIGA_REIHENFOLGE: readonly Liga[] = ['dorf', 'regional', 'koeniglic
  */
 export const LIGEN: Readonly<Record<Liga, LigaDef>> = {
   dorf: {
-    name: 'Dorf', bezeichnung: 'Dorfliga', schau: 'Dorfschau', rennen: 'Dorfrennen', zielschiessen: 'Dorfschießen', meister: 'Dorfmeister',
+    name: 'Dorf', bezeichnung: 'Dorfliga', schau: 'Dorfschau', rennen: 'Dorfrennen', zielschiessen: 'Dorfschießen', kampf: 'Dorfkampf',
+    meister: 'Dorfmeister',
     rufMindestens: 0, rufBis: 25, startgebuehr: 15, preisgeld: [190, 110, 70], ruf: [1, 1, 0], nenngeldStunden: true,
   },
   regional: {
     name: 'Regional', bezeichnung: 'Regionalliga', schau: 'Regionalschau', rennen: 'Regionalrennen', zielschiessen: 'Regionalschießen',
-    meister: 'Regionalmeister',
+    kampf: 'Regionalkampf', meister: 'Regionalmeister',
     rufMindestens: 25, rufBis: 60, startgebuehr: 40, preisgeld: [320, 190, 110], ruf: [1, 0, 0], nenngeldStunden: false,
   },
   koeniglich: {
     name: 'Königlich', bezeichnung: 'Königliche Liga', schau: 'Königliche Schau', rennen: 'Königliches Rennen',
-    zielschiessen: 'Königliches Schießen', meister: 'Königlicher Meister',
+    zielschiessen: 'Königliches Schießen', kampf: 'Königlicher Kampf', meister: 'Königlicher Meister',
     rufMindestens: 60, rufBis: 100, startgebuehr: 70, preisgeld: [480, 290, 170], ruf: [1, 0, 0], nenngeldStunden: false,
   },
 };
@@ -593,5 +624,14 @@ export const GAST_GESTUETE: readonly RivaleDef[] = [
   { name: 'Haus Sternenweg', schwerpunkt: 'himmelsdrache', staerke: -0.02 },
   { name: 'Hof Abendwolke', schwerpunkt: 'himmelsdrache', staerke: 0.02 },
 ];
+/**
+ * Sparringsgegner des Übungskampfs am Kampfring (vorläufig, abzunehmen): ein Drache des Arenameisters, je Ringregel
+ * einer Art, die sie gut kann – so übt man gegen das, was einem dort begegnet. Stark wie ein mittlerer Gegner der Dorfliga.
+ */
+export const SPARRING = {
+  name: 'Brocken', gestuet: 'Sparring am Kampfring',
+  art: { draengen: 'lindwurm', flammengang: 'glutdrache', baenderjagd: 'wyvern' } satisfies Readonly<Record<Ringregel, SpielArt>>,
+} as const;
+
 /** Anteil der Starts, in denen ein Rivale seine Lieblingsart schickt (offene Klasse, Rennen). */
 export const RIVALE_SCHWERPUNKT = 0.5;

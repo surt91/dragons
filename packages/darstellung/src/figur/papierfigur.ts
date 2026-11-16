@@ -14,7 +14,10 @@ import { falteBreite, falteDeckung, falteFarbe, falteProfil } from '../webgl/kie
 import { teilDateienFuer } from '../webgl/bedarf.ts';
 import type { Befehl } from '../webgl/plan.ts';
 import { type DrachenRenderer, standardRenderer } from '../webgl/renderer.ts';
+import { bandUmrisse, zeichneBaender } from './baender.ts';
 import { flammenUmrisse, zeichneFlamme } from './flamme.ts';
+import type { BandSeite } from './kampf-namen.ts';
+import { kampfzeichenPunkte, zeichneKampfzeichen } from './kampfzeichen.ts';
 import { type Form, type GliederOptionen, type Gliederfigur, type KopfSchicht, befehlsGrenzen, formGrenzen, gliederfigur } from './gliederung.ts';
 import { type Mat, auf, mal, schiebe } from './matrix.ts';
 import type { Loesung } from './stellung.ts';
@@ -277,6 +280,8 @@ export interface ZeichenOptionen {
   auseinander?: number;
   /** Drehpunkte markieren (zum Prüfen). */
   gelenke?: boolean;
+  /** Bänder des Kampfs in der Farbe dieser Seite (Standard: keine Bänder). Welche fest sind, steht in der Stellung. */
+  baender?: BandSeite | null;
   /** Anderes Bild für ein Teil, etwa mit Schnittkante: Bild und Versatz (Pixel, um die es über das Teilbild hinausragt). */
   teilbild?: (index: number, augenZu: boolean) => { bild: CanvasImageSource; versatz: number } | undefined;
 }
@@ -317,6 +322,8 @@ export function zeichneFigur(ctx: CanvasRenderingContext2D, figur: Papierfigur, 
   const massstab = Math.hypot(V[0], V[1]);
   const bb = g.geo.bbox;
   const mitte: Punkt = [(bb.minX + bb.maxX) / 2, (bb.minY + bb.maxY) / 2];
+  // Bänder und gesträubte Schuppen liegen auf dem Leib, unter den nahen Beinen, dem Kopf und dem nahen Flügel
+  const letzterLeib = g.leib[g.leib.length - 1]!;
   // Klammern liegen auf ihrer Teilegruppe: erst alle Teile der Gruppe, dann ihre Klammern
   let offen: { x: number; y: number; r: number }[] = [];
   let gruppe = '';
@@ -360,9 +367,15 @@ export function zeichneFigur(ctx: CanvasRenderingContext2D, figur: Papierfigur, 
         ctx.fillRect(q[0] - 2, q[1] - 2, 4, 4);
       }
     }
+    if (i === letzterLeib) {
+      zeichneKampfzeichen(ctx, g, loesung, V, 'leib');
+      if (optionen.baender) zeichneBaender(ctx, g, loesung, V, optionen.baender, false);
+    }
   }
   klammernZeichnen();
   zeichneFlamme(ctx, g, loesung, V, schatten);
+  zeichneKampfzeichen(ctx, g, loesung, V, 'oben');
+  if (optionen.baender) zeichneBaender(ctx, g, loesung, V, optionen.baender, true);
 }
 
 /** Falte an der Wange (wie `falteBefehl` im Zeichenplan): spitz zulaufender Tuschestrich entlang der Hinterkante. */
@@ -474,7 +487,8 @@ export function figurGrenzen(figur: Papierfigur, loesungen: readonly Loesung[]):
         minX = Math.min(minX, p[0]); maxX = Math.max(maxX, p[0]); minY = Math.min(minY, p[1]); maxY = Math.max(maxY, p[1]);
       }
     });
-    for (const p of flammenUmrisse(figur.glieder, l).flat()) {
+    const zusatz = [...flammenUmrisse(figur.glieder, l).flat(), ...bandUmrisse(figur.glieder, l).flatMap((b) => b.punkte), ...kampfzeichenPunkte(figur.glieder, l)];
+    for (const p of zusatz) {
       minX = Math.min(minX, p[0]); maxX = Math.max(maxX, p[0]); minY = Math.min(minY, p[1]); maxY = Math.max(maxY, p[1]);
     }
   }

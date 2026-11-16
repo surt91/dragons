@@ -1,7 +1,7 @@
 /** Gemeinsame Hilfen für den Aufbau der Szenen (rein). */
 import {
   type Aussehen, type Drache, type FutterId, FUTTER, type Jahreszeit, type Spielstand, STIMMUNGEN, artBezeichnung, aussehenVon,
-  kalender, lebensphase, planVon,
+  kalender, lebensphase, planVon, schonungsGrund,
 } from '@drachen/kern';
 import type { RaumId } from '../lib/fenster.ts';
 import { gibtBild } from './bilder.ts';
@@ -112,3 +112,12 @@ export function anzahl(n: number, eins: string, mehr: string): string {
 }
 
 export const gold = (n: number): string => `${Math.round(n).toLocaleString('de-DE')} Gold`;
+
+/**
+ * Kurzer Vermerk einer Schonung für Schilder und Listen („geschont · ab W. 14“), oder `null`, wenn der Drache nicht
+ * geschont wird. Ob er geschont wird, sagt der Kern (`schonungsGrund`); den ganzen Satz zeigen Steckbrief und Statuszeile.
+ */
+export function schonungKurz(stand: Spielstand, d: Drache): string | null {
+  if (schonungsGrund(stand, d.id) === null || !d.blessur) return null;
+  return `geschont · ab W. ${kalender(d.blessur.bis).wocheImJahr}`;
+}

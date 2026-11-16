@@ -44,6 +44,15 @@ Nachweis: Die Langzeit-Probe ist vor und nach dem Umbau byte-gleich (6 Seeds, 10
 - Der Kampf kann einen Gegner aus dem Feld als Aushängeschild zeigen, ohne neue Speicherung ([Wettbewerbe](../systeme/wettbewerbe.md#kampf-arena)).
 - Fünf Porträts (`portraets/zuechter-<rivale>`) stehen aus; bis dahin zeigt die Karte den Platzhalter.
 
+## Nachtrag 2026-11-17: Kampf und Lieblingsarten
+
+Entscheidung des Auftraggebers vom 2026-11-17 (wörtlich): „können wir einen der wyvern durch einen himmelsdrachen ersetzen und den Glutdrachen Kampf bevorzugen lassen?“
+
+1. **Meister Bertram Glutgrund bevorzugt den Kampf** (vorher Zielschießen). Sein Aushängeschild tritt im Kampf an, Heimatliga wie bisher die Königliche, im ersten Jahr die Regionalliga; beide haben an jedem Festtag einen Kampf. Beschreibung und Briefe sprechen vom Ring (vorläufig, abzunehmen). Das Zielschießen behält nur Doktor Silberquell. Ergebnisse ändern sich dadurch nicht: Die Disziplin eines Züchters bestimmt nur, wo sein Starter als Aushängeschild erscheint und wann er schreibt (Briefe mit eigenem Strom).
+2. **Kampfwerte eines Aushängeschilds** kommen wie bei jedem Gegner aus Art, Liga und Gestüt, nicht aus seinem Genom ([ADR 0028](0028-kampf-baenderkampf.md)). Folge dieser Entscheidung: Rivalen werden nicht über die Generationen stärker, auch im Kampf nicht.
+3. **Ein Wyvern-Züchter soll künftig Himmelsdrachen züchten** (Auslegung der Hauptsitzung: Ricarda Kaltfurt, weil der Himmelsdrache als Flieger zum Rennen passt und Jakob Wolkenweid ausdrücklich Wyvern liebt; abzunehmen). **Noch nicht umgesetzt:** Der Himmelsdrache steht im Genetik-Katalog und hat ein Referenzaussehen, ist aber keine spielbare Art (`SPIEL_ARTEN`). Die Lieblingsart eines Gestüts bestimmt die Art seiner gewöhnlichen Starter; dafür braucht der Himmelsdrache die Tabellen einer spielbaren Art (Werte der Gegner, Idealstandard für Schau und Aushängeschild, Gewichte in den Feldern) und eine Entscheidung, ob er eine eigene Artklasse der Schau, ein Händlerangebot und Deckrüden bekommt. Das gilt für Kaltfurt wie für Wolkenweid gleich. Vorschlag in den [Beobachtungen](../beobachtungen/wettbewerbe.md).
+4. Die Bildliste der Porträts bleibt (die Personen ändern sich nicht).
+
 ## Nachtrag 2026-11-17: Siegel im Brief
 
 Wunsch des Auftraggebers vom 2026-11-17 (auf die Frage, ob die Porträts auch im Brief erscheinen sollen): „Im Brief sollte das individuelle Siegel des Rivalen auftauchen.“

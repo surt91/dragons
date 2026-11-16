@@ -25,7 +25,7 @@ import {
   type BesondererTagArt, type Disziplin, type Drache, type Ereignis, type FreierSchwerpunkt, type Jahreszeit, type Schwerpunkt,
   type SchwerpunktArt, type Spielstand, Spielfehler,
 } from './typen.ts';
-import { abwesenheitsGrund } from './unterwegs.ts';
+import { abwesenheitsGrund, schonungsGrund } from './unterwegs.ts';
 
 // ---------------------------------------------------------------- Schwerpunkte setzen
 
@@ -38,6 +38,9 @@ export function pruefeSchwerpunktZiel(stand: Spielstand, sp: Schwerpunkt): strin
   const weg = abwesenheitsGrund(stand, sp.ziel);
   if (weg) return weg;
   if (sp.taetigkeit === 'trainieren') {
+    // Geschont wird nur nicht trainiert; pflegen und spielen gehen weiter, der Schwerpunkt bleibt stehen.
+    const schonung = schonungsGrund(stand, sp.ziel);
+    if (schonung) return schonung;
     if (!sp.disziplin || !(sp.disziplin in TRAINING)) return 'Bitte eine Disziplin zum Trainieren wählen.';
     if (d.status === 'ruhestand') return `${d.rufname} trainiert im Ruhestand nicht mehr.`;
     if (trainingsFaktor(lebensphase(d, stand.woche)) <= 0) return `${d.rufname} ist noch zu jung zum Trainieren.`;

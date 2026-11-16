@@ -118,6 +118,43 @@ async function prozesse(browser) {
   }
 }
 
+/**
+ * Speicherabzug von Chromium (Tracing mit `memory-infra`, wie chrome://tracing): Größe der obersten Zuteiler je
+ * Prozessart in Bytes, z. B. gpu/gl (Texturen, Puffer), skia, cc (Kacheln), image_decode, v8, partition_alloc.
+ * Doppelt gezählte Unterbereiche lässt die oberste Ebene weg.
+ */
+async function speicherabzug(browser) {
+  const s = await browser.newBrowserCDPSession();
+  const teile = [];
+  s.on('Tracing.dataCollected', (e) => teile.push(...e.value));
+  const fertig = new Promise((ok) => s.once('Tracing.tracingComplete', ok));
+  await s.send('Tracing.start', {
+    traceConfig: { includedCategories: ['disabled-by-default-memory-infra'], memoryDumpConfig: { triggers: [] } },
+    transferMode: 'ReportEvents',
+  });
+  const r = await s.send('Tracing.requestMemoryDump', { deterministic: true, levelOfDetail: 'detailed' });
+  await s.send('Tracing.end');
+  await fertig;
+  await s.detach();
+  if (!r.success) return null;
+  const art = new Map();
+  for (const e of teile) if (e.ph === 'M' && e.name === 'process_name') art.set(e.pid, e.args.name);
+  const je = {};
+  for (const e of teile) {
+    if (e.ph !== 'v') continue;
+    const p = (art.get(e.pid) ?? String(e.pid)).replace(/ .*$/, '');
+    for (const [name, d] of Object.entries(e.args?.dumps?.allocators ?? {})) {
+      // oberste und zweite Ebene (z. B. „gpu“ und „gpu/gl“); tiefere Ebenen sind in diesen enthalten
+      if (name.split('/').length > 2) continue;
+      const groesse = parseInt(d.attrs?.size?.value ?? '0', 16);
+      if (!groesse) continue;
+      je[p] ??= {};
+      je[p][name] = (je[p][name] ?? 0) + groesse;
+    }
+  }
+  return je;
+}
+
 // ------------------------------------------------------------------ ein Lauf
 
 const metrik = async (cdp) => Object.fromEntries((await cdp.send('Performance.getMetrics')).metrics.map((m) => [m.name, m.value]));
@@ -281,6 +318,7 @@ async function lauf(app, basis, szeneName, grafik, drossel, { profil }) {
       blobUrls: z.blobUrls, blobBytes: z.blobBytes, groessteTexturen: z.groessteTexturen,
       gpuRssKb: gpu ? rssKb(gpu.id) : null, rendererRssKb: renderer2.reduce((a, p) => a + (rssKb(p.id) || 0), 0),
       gpuNvidiaMib: gpu ? nvidiaMib(gpu.id) : null,
+      zuteiler: await speicherabzug(browser).catch((f) => ({ fehler: f.message })),
     };
     return ergebnis;
   } finally {
@@ -365,6 +403,7 @@ function zusammenfassen(laeufe, distOrdner) {
     if (typeof gemessen[0].speicher[k] === 'number') speicher[k] = statistik(gemessen.map((l) => l.speicher[k]));
   }
   speicher.groessteTexturen = gemessen[0]?.speicher.groessteTexturen;
+  speicher.zuteiler = gemessen[0]?.speicher.zuteiler;
   const netz = gemessen[0]?.netz ? {
     stufe1Bytes: statistik(gemessen.map((l) => l.netz.stufe1Bytes)), stufe2Bytes: statistik(gemessen.map((l) => l.netz.stufe2Bytes)),
     jeArt: gemessen[0].netz.jeArt, doppelt: gemessen[0].netz.doppelt, dateien: gemessen[0].netz.dateien, liste: gemessen[0].netz.liste,
@@ -406,6 +445,17 @@ function text(e) {
         t.push(`  Speicher ${app}: WebGL ${sp.glKontexte?.median} Kontext(e), Texturen ${mb(sp.texturBytes.median)} (${sp.texturen.median}), Puffer ${mb(sp.pufferBytes.median)}, Zeichenpuffer ~${mb(sp.zeichenpufferBytes.median)}; `
           + `2D-Leinwände ${sp.leinwaende2d.median} (${mb(sp.leinwand2dBytes.median)}, ${sp.leinwaende2dImDokument.median} im Dokument); Blob-URLs ${sp.blobUrls.median} (${mb(sp.blobBytes.median)}); `
           + `JS-Heap ${mb(sp.jsHeap.median)}; GPU-Prozess RSS ${sp.gpuRssKb ? mb(sp.gpuRssKb.median * 1024) : '–'}${sp.gpuNvidiaMib ? `, nvidia-smi ${sp.gpuNvidiaMib.median} MiB` : ''}`);
+      }
+      if (sp.zuteiler && !sp.zuteiler.fehler) {
+        for (const [prozess, z] of Object.entries(sp.zuteiler)) {
+          const oben = Object.entries(z).filter(([n]) => !n.includes('/'));
+          const summe = oben.reduce((x, [, y]) => x + y, 0);
+          const gross = oben.sort((x, y) => y[1] - x[1]).slice(0, 6).map(([n, b]) => {
+            const unter = Object.entries(z).filter(([u]) => u.startsWith(`${n}/`)).sort((x, y) => y[1] - x[1]).slice(0, 3);
+            return `${n} ${mb(b)}${unter.length ? ` (${unter.map(([u, ub]) => `${u.slice(n.length + 1)} ${mb(ub)}`).join(', ')})` : ''}`;
+          }).join(', ');
+          t.push(`  Zuteiler ${app}/${prozess}: ${mb(summe)} = ${gross}`);
+        }
       }
       if (a.netz) t.push(`  Netz ${app}: Stufe 1 ${mb(a.netz.stufe1Bytes.median)}, Stufe 2 ${mb(a.netz.stufe2Bytes.median)}, ${a.netz.dateien} Dateien, ${a.netz.doppelt} doppelt`);
       for (const [name, s] of Object.entries(a.schritte)) {

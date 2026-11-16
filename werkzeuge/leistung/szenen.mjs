@@ -47,6 +47,11 @@ const FENSTER_ZU = `!document.querySelector('[data-fensterschicht] [data-fenster
 
 /** „Weiter“ (eine Woche oder bis zum Halt); fragt das Spiel nach, wird bestätigt. Fertig, wenn die Zeit gelaufen ist. */
 const weiter = (welcher) => async (page) => {
+  // offene Fenster (Halt, Bericht) erst schließen
+  for (let i = 0; i < 8 && (await page.evaluate(() => !!document.querySelector('[data-fensterschicht] [data-fenstertitel]'))); i++) {
+    await page.keyboard.press('Escape');
+    await page.evaluate(() => new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(ok))));
+  }
   const vorher = await page.evaluate(() => Number(document.querySelector('[data-raum]')?.dataset.woche));
   await page.locator(`[data-weiter="${welcher}"]`).click();
   const gelaufen = (v) => {
@@ -101,7 +106,6 @@ export const SZENEN = {
     adresse: '/?demo=ausgebaut#/hof',
     schritte: [
       { name: 'eine-woche', tun: weiter('eine-woche') },
-      { name: 'halt-schliessen', bis: FENSTER_ZU, tun: taste('Escape') },
       { name: 'bis-halt', tun: weiter('bis-halt') },
     ],
   },

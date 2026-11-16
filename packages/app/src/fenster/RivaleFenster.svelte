@@ -1,7 +1,7 @@
 <!--
   Rivalen-Karte (ADR 0027): links das Porträt des Züchters (Platzhalter, bis es gemalt ist), daneben sein Text, sein
   aktuelles Aushängeschild groß mit Laufbahn und Eltern, der Nachfolger im letzten Jahr, die Bilanz gegen das eigene
-  Gestüt mit den letzten Begegnungen und die früheren Aushängeschilder. Unter dem Porträt mit dem Namen des Gestüts
+  Gestüt mit den letzten Begegnungen und die früheren Aushängeschilder. Hinter dem Namen des Gestüts unter dem Porträt
   steht klein das Siegel, mit dem der Züchter seine Briefe siegelt. Alles kommt aus `rivalenKarte` im Kern.
   Haken: `data-rivalenkarte`, `data-bilanz`, `data-frueher`.
 -->
@@ -44,7 +44,10 @@
 {#if k}
   {@const a = k.aktuell}
   <Fenster breite="breit" titel={k.zuechterName} untertitel="{k.gestuet} · {k.zuechter.rolle}" onschliessen={schliessen}>
-    {#snippet portraet()}<Portraet name={k.zuechterName} rolle={k.gestuet} bild={zuechterBild(k.id)} />{#if siegel}<span class="rivale-siegel" data-kartensiegel={k.id}><Siegel {siegel} groesse="2.6rem" baender={false} /></span>{/if}{/snippet}
+    {#snippet portraet()}<Portraet name={k.zuechterName} rolle={k.gestuet} bild={zuechterBild(k.id)}>
+        {#snippet marke()}{#if siegel}<span class="rivale-siegel" data-kartensiegel={k.id}><Siegel {siegel} groesse="2rem" baender={false} /></span>{/if}{/snippet}
+      </Portraet>
+    {/snippet}
     <div class="rivalenkarte" data-rivalenkarte={k.id}>
       <p class="rivale-rede">{k.zuechter.beschreibung}</p>
 
@@ -106,10 +109,11 @@
 {/if}
 
 <style>
+  /* Siegel des Gestüts klein hinter seinem Namen unter dem Porträt */
   .rivale-siegel {
-    display: flex;
-    justify-content: center;
-    margin-top: 0.3rem;
+    display: inline-block;
+    vertical-align: middle;
+    margin-left: 0.3rem;
   }
   .rivalenkarte {
     display: grid;

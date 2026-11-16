@@ -4,6 +4,7 @@
   Fotoecken aus dunklem Papier. Beschriftung mit Name und Rolle.
 -->
 <script lang="ts">
+  import type { Snippet } from 'svelte';
   import Requisite from '../buehne/Requisite.svelte';
   import { gibtBild } from '../raeume/bilder.ts';
   import { bildUrl } from '../raeume/bildquellen.ts';
@@ -11,12 +12,14 @@
   interface Props {
     name: string;
     rolle?: string;
+    /** Kleines Zeichen hinter der Rolle (z. B. das Siegel eines Rivalen-Gestüts). */
+    marke?: Snippet;
     /** Manifest-Schlüssel eines Figurenbilds; fehlt er, erscheint eine Platzhalter-Figur. */
     bild?: string;
     farbe?: string;
   }
 
-  let { name, rolle, bild, farbe = '#6a4a2a' }: Props = $props();
+  let { name, rolle, marke, bild, farbe = '#6a4a2a' }: Props = $props();
   const vorhanden = $derived(bild !== undefined && gibtBild(bild));
   /** Gemalte Porträts füllen den Rahmen; Figurenbilder zeigen nur Kopf und Schultern. */
   const ganz = $derived(bild?.startsWith('portraets/') === true);
@@ -34,7 +37,7 @@
     {/if}
   </div>
   </div>
-  <figcaption><strong>{name}</strong>{#if rolle}<br /><span>{rolle}</span>{/if}</figcaption>
+  <figcaption><strong>{name}</strong>{#if rolle}<br /><span>{rolle}</span>{/if}{#if marke}{@render marke()}{/if}</figcaption>
 </figure>
 
 <style>

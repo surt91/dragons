@@ -173,9 +173,10 @@ export const FENSTER: Eintrag[] = [
   ...([[1280, 720], [1920, 1080]] as [number, number][]).map(([b, h]): Eintrag => [`66e-rivalen-karte-${b}x${h}`, '?demo=rivalen#/kontor?fenster=rivale:wolkenweid', [b, h]]),
   ['66f-rivalen-uebersicht', '?demo=rivalen#/kontor?fenster=notizbuch:rivalen'],
   ['66g-rivalen-uebersicht-1280', '?demo=rivalen#/kontor?fenster=notizbuch:rivalen', [1280, 720]],
-  // Siegel des Absenders am Fuß (ADR 0027, Nachtrag 2026-11-17), auch bei 1280 × 720 und 1920 × 1080
-  ['66h-rivalen-brief', '?demo=rivalen#/kontor?fenster=brief:rivale', [1600, 900], { zeige: '[data-briefsiegel]' }],
-  ...([[1280, 720], [1920, 1080]] as [number, number][]).map(([b, h]): Eintrag => [`66h-rivalen-brief-${b}x${h}`, '?demo=rivalen#/kontor?fenster=brief:rivale', [b, h], { zeige: '[data-briefsiegel]' }]),
+  // Siegel des Absenders am Fuß (ADR 0027, Nachtrag 2026-11-17; dass es da ist, prüft der Durchspieltest), auch bei
+  // 1280 × 720 und 1920 × 1080
+  ['66h-rivalen-brief', '?demo=rivalen#/kontor?fenster=brief:rivale'],
+  ...([[1280, 720], [1920, 1080]] as [number, number][]).map(([b, h]): Eintrag => [`66h-rivalen-brief-${b}x${h}`, '?demo=rivalen#/kontor?fenster=brief:rivale', [b, h]]),
   ['66i-rivalen-jahreswertung', '?demo=rivalen#/kontor?fenster=jahreswertung'],
   ['66j-rivalen-karte-unbekannt', '?demo=start#/kontor?fenster=rivale:glutgrund'],
   ['60-uebersicht', '?demo=ausgebaut#/hof'],

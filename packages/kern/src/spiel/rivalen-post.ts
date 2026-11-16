@@ -11,7 +11,7 @@ import { type Festtag, festtageImJahr, festtagInWoche, imWettbewerb, ligaImDativ
 import { festerZufall, fuelleText, kalender } from './grundlagen.ts';
 import { briefschluss, schreibeBrief } from './post.ts';
 import {
-  type AushaengeschildImJahr, RIVALEN_MIT_GESICHT, aushaengeschild, aushaengeschilderImFeld, istAushaengeschild, rivaleBegegnet, rivalenGestuet,
+  type AushaengeschildImJahr, RIVALEN_MIT_GESICHT, aushaengeschild, aushaengeschilderImFeld, istAushaengeschild, rivaleBegegnet, rivalenGestuet, siegerDerRangliste, trittAb, vorgestellterNachfolger,
   zuechter, zuechterName,
 } from './rivalen.ts';
 import type { Spielstand, StartErgebnis } from './typen.ts';
@@ -43,7 +43,7 @@ function anlassAmFesttag(stand: Spielstand, f: Festtag, id: RivaleId): Anlass | 
     if (bester.platz === 1) return { anlass: 'glueckwunsch', e: bester };
     const schild = aushaengeschilderImFeld(seed, v).find((a) => a.rivale === id);
     const letzte = eigene[eigene.length - 1]!;
-    const sieger = [...letzte.rangliste].sort(ordnungFuer(letzte))[0];
+    const sieger = siegerDerRangliste(letzte);
     if (!stichelei && schild && sieger && istAushaengeschild(schild, sieger)) {
       stichelei = { anlass: 'stichelei', e: bester };
     }
@@ -97,12 +97,13 @@ export function rivalenPost(stand: Spielstand, woche: number): Spielstand {
       }
       const letzterFesttag = festtageImJahr(jahr).at(-1)?.id === f.id;
       const schild = aushaengeschild(seed, id, jahr)!;
-      if (letzterFesttag && schild.phase === 'abschied' && rivaleBegegnet(s, id)) s = schreibe(s, id, 'abschied', schild, {});
+      if (letzterFesttag && trittAb(schild) && rivaleBegegnet(s, id)) s = schreibe(s, id, 'abschied', schild, {});
     }
     if (neuesJahr !== jahr) {
       const neu = aushaengeschild(seed, id, neuesJahr)!;
-      if (neu.phase === 'jung' && neu.schild.eltern && rivaleBegegnet(s, id)) {
-        s = schreibe(s, id, 'vorstellung', neu, { vorgaenger: neu.schild.eltern.vorgaenger, liga: ligaImDativ(neu.liga) });
+      const eltern = vorgestellterNachfolger(neu);
+      if (eltern && rivaleBegegnet(s, id)) {
+        s = schreibe(s, id, 'vorstellung', neu, { vorgaenger: eltern.vorgaenger, liga: ligaImDativ(neu.liga) });
       }
     }
   }

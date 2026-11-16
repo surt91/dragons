@@ -104,8 +104,8 @@ export const AUSSCHNITT_TEXTE = {
 /** Zeilen der Einträge (Zustände, kurz; design/oberflaeche/texte-und-hilfen.md). Vorläufig, abzunehmen. */
 export const PINNWAND_TEXTE = {
   fehlt: 'Fehlt: {liste}.',
-  naechsterSchritt: 'Weiter: {ort}.',
-  nurGeruecht: 'Gerücht: {ort}.',
+  /** Erste Zeile einer Schatzsuche je Art: wohin der nächste Schritt führt. */
+  ort: { geruecht: 'Gerücht: {ort}.', schatzsuche: 'Weiter: {ort}.' },
   spurOffen: 'Die Spur ist noch offen.',
   bereit: 'Bereit zum Aufbruch.',
   unterwegsTitel: '{name} auf Expedition',

@@ -320,6 +320,26 @@ export function aushaengeschildImBrief(seed: number, brief: Pick<Brief, 'rivale'
   return aushaengeschild(seed, brief.rivale.id, kalender(woche).jahr);
 }
 
+// ---------------------------------------------------------------- Ereignisse (Briefe und Zeitungsausschnitte)
+
+/** Sieger einer gewerteten Rangliste (die zuletzt gewertete einer Veranstaltung enthält alle eigenen Starter). */
+export function siegerDerRangliste(e: StartErgebnis): Platzierung | undefined {
+  return [...e.rangliste].sort(ordnungFuer(e))[0];
+}
+
+/** Tritt dieses Aushängeschild nach dem letzten Festtag seines Jahres ab (Abschiedsbrief, Zeitungsausschnitt)? */
+export function trittAb(a: AushaengeschildImJahr): boolean {
+  return a.phase === 'abschied';
+}
+
+/**
+ * Wird dieses Aushängeschild zu Beginn seines Jahres als Nachfolger vorgestellt (Brief, Zeitungsausschnitt)? Dann seine
+ * Eltern, sonst `null` (kein erstes Jahr oder Begründer der Linie).
+ */
+export function vorgestellterNachfolger(a: AushaengeschildImJahr): Aushaengeschild['eltern'] {
+  return a.phase === 'jung' ? a.schild.eltern : null;
+}
+
 // ---------------------------------------------------------------- Bilanz
 
 /** Ausgang einer Begegnung: Wer stand weiter vorn? `offen`, wenn es sich aus alten Ergebnissen nicht mehr sagen lässt. */

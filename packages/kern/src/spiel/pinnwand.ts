@@ -19,19 +19,19 @@ import {
   type PinnwandArt, type PinnwandGruppe, type Zettelform,
 } from './daten/pinnwand.ts';
 import { NENNUNGSLIMIT, type RivaleId } from './daten/wettbewerb.ts';
-import { abenteuerbuch } from './abenteuerbuch.ts';
+import { type EintragZustand, abenteuerbuch } from './abenteuerbuch.ts';
 import { type Veranstaltung, festtageImJahr, imWettbewerb, mitFesttag, naechsterFesttag } from './festtage.ts';
 import { absoluteWoche, fuelleText, kalender } from './grundlagen.ts';
 import {
   type AushaengeschildImFeld, type AushaengeschildImJahr, RIVALEN_MIT_GESICHT, aushaengeschild, aushaengeschilderImFeld, istAushaengeschild, rivaleBegegnet,
-  rivalenGestuet,
+  rivalenGestuet, siegerDerRangliste, trittAb, vorgestellterNachfolger,
 } from './rivalen.ts';
 import { stellwerte } from './stellwerte.ts';
 import { lehrauftraege } from './trainingsplatz.ts';
 import type { Spielstand } from './typen.ts';
 import { unterwegs } from './unterwegs.ts';
 import { festtagErledigt, festtagNennbar, nennungen, offenerSelbstStart } from './wettbewerb.ts';
-import { ordnung, ordnungFuer } from './wettbewerb-einheit.ts';
+import { ordnung } from './wettbewerb-einheit.ts';
 import { gegnerfeld } from './wettbewerb-wertung.ts';
 
 /** Wohin eine Zeile der Übersicht führt (die App macht daraus ein Fenster). */
@@ -98,6 +98,15 @@ function ortName(ziel: AusflugszielId): string {
 
 // ---------------------------------------------------------------- Quellen
 
+/**
+ * In welche Art eine Schatzsuche des Abenteuerbuchs kommt, je Zustand ihres Eintrags: nur als Gerücht bekannt, begonnen,
+ * abgeschlossen (hängt nicht). Vollständig über die Zustände des Buchs.
+ */
+const SCHATZSUCHE_ART = {
+  geruecht: 'geruecht', erlebt: 'schatzsuche', abgeschlossen: null,
+} as const satisfies Readonly<Record<EintragZustand, 'geruecht' | 'schatzsuche' | null>>;
+
+
 /** Hinweise aus dem Abenteuerbuch: offene Schatzsuchen (Gerücht oder begonnen) und unversuchte Expeditionen. */
 function ausDemBuch(stand: Spielstand, art: 'geruecht' | 'schatzsuche' | 'expedition'): Roh[] {
   const liste: Roh[] = [];
@@ -106,13 +115,11 @@ function ausDemBuch(stand: Spielstand, art: 'geruecht' | 'schatzsuche' | 'expedi
     for (const e of seite.eintraege) {
       switch (e.art) {
         case 'schatzsuche': {
-          if (e.zustand === 'abgeschlossen') break;
-          const nurGeruecht = e.zustand === 'geruecht';
-          if (nurGeruecht !== (art === 'geruecht') || art === 'expedition') break;
+          const hier = SCHATZSUCHE_ART[e.zustand];
+          if (hier === null || hier !== art) break;
           const n = e.naechster;
           const zeilen = n
-            ? [nurGeruecht ? text(PINNWAND_TEXTE.nurGeruecht, { ort: ortName(n.ziel) }) : text(PINNWAND_TEXTE.naechsterSchritt, { ort: ortName(n.ziel) }),
-              ...(n.fehlt.length > 0 ? [text(PINNWAND_TEXTE.fehlt, { liste: n.fehlt.join(', ') })] : [])]
+            ? [text(PINNWAND_TEXTE.ort[hier], { ort: ortName(n.ziel) }), ...(n.fehlt.length > 0 ? [text(PINNWAND_TEXTE.fehlt, { liste: n.fehlt.join(', ') })] : [])]
             : [PINNWAND_TEXTE.spurOffen];
           liste.push({ art, schluessel: e.schluessel, signatur: e.signatur, frist: null, titel: e.name, zeilen, ziel });
           break;
@@ -205,9 +212,7 @@ export interface Zeitungsausschnitt {
 function hatGewonnen(stand: Spielstand, schild: Pick<AushaengeschildImFeld, 'gestuet' | 'art'>, v: Veranstaltung): boolean {
   const eigene = stand.wettbewerb.ergebnisse.filter((e) => e.veranstaltungId === v.id);
   if (eigene.length > 0) {
-    // Die zuletzt gewertete Rangliste enthält alle eigenen Starter dieser Veranstaltung.
-    const letzte = eigene[eigene.length - 1]!;
-    const sieger = [...letzte.rangliste].sort(ordnungFuer(letzte))[0];
+    const sieger = siegerDerRangliste(eigene[eigene.length - 1]!);
     return sieger !== undefined && istAushaengeschild(schild, sieger);
   }
   const sieger = [...gegnerfeld(stand.zufall.seed, v, stellwerte(stand))].sort(ordnung(v.disziplin))[0];
@@ -244,10 +249,11 @@ export function zeitungsausschnitte(stand: Spielstand): Zeitungsausschnitt[] {
         }
       }
       const letzter = festtage.at(-1)!;
-      if (schild.phase === 'abschied' && haengt(letzter.woche + 1)) liste.push(ausschnitt('abschied', id, letzter.woche + 1, schild, {}));
+      if (trittAb(schild) && haengt(letzter.woche + 1)) liste.push(ausschnitt('abschied', id, letzter.woche + 1, schild, {}));
       const beginn = absoluteWoche(j, 1);
-      if (beginn > 0 && schild.phase === 'jung' && schild.schild.eltern && haengt(beginn)) {
-        liste.push(ausschnitt('vorstellung', id, beginn, schild, { vorgaenger: schild.schild.eltern.vorgaenger }));
+      const eltern = vorgestellterNachfolger(schild);
+      if (beginn > 0 && eltern && haengt(beginn)) {
+        liste.push(ausschnitt('vorstellung', id, beginn, schild, { vorgaenger: eltern.vorgaenger }));
       }
     }
   }

@@ -711,7 +711,9 @@ export interface Spielstand {
   /**
    * Pinnwand im Kontor (ADR 0030): welche Einträge die Übersicht zuletzt gezeigt hat (Schlüssel → Signatur), für die
    * Markierung „neu“. Fehlt das Feld (neues Spiel, ältere Stände), ist alles neu. Wird beim Ansehen ganz ersetzt und ist
-   * nie länger als die Pinnwand selbst. Sonst steht nichts von der Pinnwand im Stand; sie ist abgeleitet.
+   * nie länger als die Pinnwand selbst. Sonst steht nichts von der Pinnwand im Stand; sie ist abgeleitet. Die Schlüssel
+   * sind eine Merkliste mit festem Rückfall, keine gespeicherten IDs im Sinn von Kern-Regel 5: Ändert sich ihr Aufbau,
+   * ist ein Eintrag einmal wieder neu, ohne Migration.
    */
   readonly pinnwand?: { readonly gesehen: Readonly<Record<string, string>> };
   /**

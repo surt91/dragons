@@ -23,7 +23,7 @@ import { stellwerte } from './stellwerte.ts';
 import { STELLGROESSEN } from './daten/schwierigkeit.ts';
 import type { ArtId } from '../daten/referenz-aussehen.ts';
 import type { Liga, Ringregel, Spielstand, StartErgebnis } from './typen.ts';
-import { kampfwertung } from './wettbewerb-einheit.ts';
+import { kampfwertung, veranstaltungGewertet } from './wettbewerb-einheit.ts';
 import { ligaausgangAus } from './wettbewerb-kampf.ts';
 import { feldBesetzung, gegnerfeld } from './wettbewerb-wertung.ts';
 
@@ -76,10 +76,6 @@ function eigenesErgebnis(stand: Spielstand, v: Veranstaltung): StartErgebnis | u
   return stand.wettbewerb.ergebnisse.find((e) => e.veranstaltungId === v.id);
 }
 
-/** Ist dieser Spieltag gewertet? Seine Woche ist vorbei, oder der eigene Kampf an ihm ist ausgetragen. */
-function gewertet(stand: Spielstand, v: Veranstaltung): boolean {
-  return v.woche < stand.woche || (v.woche === stand.woche && eigenesErgebnis(stand, v) !== undefined);
-}
 
 /**
  * Ausgang eines eigenen Ligakampfs aus dem gespeicherten Ergebnis: neu gespeichert (`ligakampf.ausgang`), sonst aus der
@@ -166,7 +162,7 @@ export function ligatabelle(stand: Spielstand, liga: Liga, jahr: number = kalend
   const tage = spieltageIm(jahr, liga);
   let n = 0;
   for (const t of tage) {
-    if (!gewertet(stand, t.v)) continue;
+    if (!veranstaltungGewertet(stand, t.v)) continue;
     n++;
     for (const k of kaempfeAm(stand, t.v, jahr, t.runde)) {
       alle.push(k);

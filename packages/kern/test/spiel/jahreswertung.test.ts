@@ -80,6 +80,34 @@ describe('Jahreswertung der Gestüte (ADR 0013)', () => {
     expect(ohne.rangliste.find((x) => x.eigen)!.punkte).toBe(0);
   });
 
+  it('ein eigener Start zählt, sobald er ausgetragen ist – schon in der Woche des Festtags (Spieltest 2, Nr. 27)', () => {
+    let s: Spielstand = { ...leeresGestuet(5), woche: 1 };
+    const r = fuegeTierHinzu(s, { art: 'wyvern', geschlecht: 'maennlich', entwicklung: 1 });
+    s = r.stand;
+    let d = s.drachen[r.id]!;
+    for (const l of ['SPD', 'AGI', 'END']) d = { ...d, genom: setzeGenotyp(d.genom, l, ['h5', 'h5']) };
+    s = { ...s, drachen: { ...s.drachen, [d.id]: d } };
+    const f = festtageImJahr(1)[0]!;
+    const v = f.veranstaltungen.find((x) => x.liga === 'dorf' && x.disziplin === 'rennen')!;
+    const amFesttag: Spielstand = { ...s, woche: v.woche };
+    const tabelle = (x: Spielstand) => jahreswertung(x).tabellen.find((t) => t.liga === 'dorf' && t.disziplin === 'rennen')!;
+    // Vor dem Start: Der Festtag dieser Woche zählt noch nicht.
+    expect(jahreswertung(amFesttag)).toMatchObject({ gewertet: 0 });
+    const a = bereiteStartVor(amFesttag, v.id, d.id);
+    // Genannt, aber noch nicht ausgetragen: zählt nicht.
+    expect(tabelle(a.stand).rangliste.find((x) => x.eigen)!.punkte).toBe(0);
+    const e = werteStartAus(a.stand, a.vorbereitung.start.id, 1);
+    expect(e.ergebnis.platz).toBe(1);
+    // Direkt nach dem Start, noch in derselben Woche: Sieg gezählt, der Festtag gewertet.
+    expect(e.stand.woche).toBe(v.woche);
+    const jetzt = jahreswertung(e.stand);
+    expect(jetzt.gewertet).toBe(1);
+    expect(tabelle(e.stand).rangliste.find((x) => x.eigen)).toMatchObject({ punkte: 5, plaetze: [1, 0, 0, 0], rang: 1 });
+    // Nach der Woche dieselbe Wertung dieser Veranstaltung.
+    const danach = tabelle({ ...e.stand, woche: v.woche + 1 });
+    expect(danach.rangliste.find((x) => x.eigen)).toMatchObject({ punkte: 5, rang: 1 });
+  });
+
   it('Ehrung in Woche 24: Brief, Preisgeld und Ruf für die drei Besten; das eigene Gestüt nur, wenn es darunter ist', () => {
     const basis: Spielstand = { ...leeresGestuet(6), woche: 23 };
     // Das eigene Gestüt hat jede Dorfschau des Jahres gewonnen.

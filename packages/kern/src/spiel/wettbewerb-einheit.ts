@@ -5,7 +5,7 @@
  */
 import { KAMPF_PUNKTE } from './daten/minispiele.ts';
 import { WERTUNG, type Einheit } from './daten/wettbewerb.ts';
-import type { Disziplin, StartErgebnis } from './typen.ts';
+import type { Disziplin, Spielstand, StartErgebnis } from './typen.ts';
 
 /** Rundet ein Ergebnis auf die Stellen seiner Disziplin. */
 export function rundeErgebnis(disziplin: Disziplin, x: number): number {
@@ -144,4 +144,17 @@ export function gespeichertesErgebnisText(e: { readonly disziplin: Disziplin; re
  */
 export function ehrenplatz(e: Pick<StartErgebnis, 'platz'>): number | null {
   return e.platz ?? null;
+}
+
+/**
+ * Zählt eine Veranstaltung schon für Jahreswertung und Ligatabelle? Ihre Woche ist vorbei, oder es ist ihre Woche und
+ * der eigene Start in ihr ist ausgetragen (kein eigener Start mehr offen). So stimmt die Wertung direkt nach dem
+ * eigenen Start, nicht erst nach dem Wochenende (Spieltest 2, Nr. 27). Was das Personal führt, trägt erst das
+ * Wochenende aus; bis dahin zählt die Veranstaltung nicht.
+ */
+export function veranstaltungGewertet(stand: Spielstand, v: { readonly id: string; readonly woche: number }): boolean {
+  if (v.woche < stand.woche) return true;
+  if (v.woche !== stand.woche) return false;
+  return stand.wettbewerb.ergebnisse.some((e) => e.veranstaltungId === v.id)
+    && !stand.wettbewerb.offeneStarts.some((x) => x.veranstaltungId === v.id);
 }

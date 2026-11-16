@@ -66,6 +66,8 @@ export interface GebaeudeDef {
   readonly stufen: readonly GebaeudeStufe[];
   /** Stufe beim Spielstart (0: noch nicht gebaut, wie die Anlagen des Trainingsplatzes). */
   readonly start: number;
+  /** Erst baubar, wenn dieses Gebäude die Stufe hat (die Werkbank steht im Labor ab der Werkstatt). */
+  readonly braucht?: { readonly gebaeude: GebaeudeId; readonly stufe: number };
 }
 
 /**
@@ -106,6 +108,8 @@ function anlage(id: AnlageId, name: string, stufen: readonly [Omit<GebaeudeStufe
  * - Kontor: Verkaufserlöse (Drachen, Eier) +5 % je Stufe über 1; später Pokalschrank, Aufträge
  * - Sonnenwiese: Plätze für Ruheständler (2/4)
  * - Anlagen des Trainingsplatzes (Präsentationsring, Flugparcours, Schießstand): siehe `TRAININGSANLAGE`
+ * - Werkbank mit Esse (design/systeme/abenteuer.md, „Werkbank“): eine Stufe, im Labor ab der Werkstatt; dort entsteht
+ *   aus Gefundenem ein Einzelstück (`REZEPTE`). Preis vorläufig, abzunehmen.
  */
 export const GEBAEUDE: Readonly<Record<GebaeudeId, GebaeudeDef>> = {
   stall: {
@@ -128,7 +132,7 @@ export const GEBAEUDE: Readonly<Record<GebaeudeId, GebaeudeDef>> = {
     id: 'labor', name: 'Labor', einheit: 'Stellplätze', start: 1,
     stufen: [
       { name: 'Laborkammer', kapazitaet: 6, preis: 0, beschreibung: 'Eine Kammer mit sechs Stellplätzen für Geräte.' },
-      { name: 'Werkstatt', kapazitaet: 10, preis: 900, beschreibung: 'Zehn Stellplätze mit Werkbank und Archivregal.' },
+      { name: 'Werkstatt', kapazitaet: 10, preis: 900, beschreibung: 'Zehn Stellplätze, Archivregal und Platz für eine Werkbank.' },
       { name: 'Turmlabor', kapazitaet: 14, preis: 2400, beschreibung: 'Vierzehn Stellplätze über zwei Etagen.' },
     ],
   },
@@ -155,6 +159,12 @@ export const GEBAEUDE: Readonly<Record<GebaeudeId, GebaeudeDef>> = {
     { name: 'Flugparcours', beschreibung: 'Wimpelmasten als Tore und ein Geröllpfad, auf denen das Renntraining schneller vorangeht.' },
     { name: 'Großer Flugparcours', beschreibung: 'Hohe Masten und ein langer Geröllhang; hier lehrt der Flugjockey die Meistertechniken.' },
   ]),
+  werkbank: {
+    id: 'werkbank', name: 'Werkbank', einheit: '', start: 0, braucht: { gebaeude: 'labor', stufe: 2 },
+    stufen: [
+      { name: 'Werkbank mit Esse', kapazitaet: 0, preis: 400, beschreibung: 'Eine Werkbank mit Schraubstock und eine Esse, die ein Drache mit seinem Odem heizt.' },
+    ],
+  },
   schiessstand: anlage('schiessstand', 'Schießstand', [
     { name: 'Schießstand', beschreibung: 'Strohscheiben und Tonkrüge, an denen das Schießtraining schneller vorangeht.' },
     { name: 'Großer Schießstand', beschreibung: 'Eine lange Bahn mit Windfahnen; hier lehrt der Schießmeister die Meistertechnik.' },

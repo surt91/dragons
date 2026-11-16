@@ -36,6 +36,16 @@
  *   der nächste Ausflug zu den Ruinen führt zur Grabung mit „Karte lesen“), das Wrack nur als Gerücht (das Seil fehlt);
  *   am Bergsee ein gewöhnlicher Ausflug. Spaten und Laterne sind gekauft, Seil und Proviant nicht. Mindestens zwei
  *   besondere Tage sind übrig, die Seiten des Abenteuerbuchs ungelesen
+ * - `expedition`: der Stand `ausgebaut` mit Werkbank und Expeditionen (ADR 0025), gespielt bis auf das Gerücht vom Wrack:
+ *   Werkstatt im Labor und Werkbank gebaut, Seil, Proviant und Laterne gekauft; der stärkste Drache war im Wrack und an den
+ *   Nordklippen (gelungen: zerbrochener Schlüssel, roher Granat, Gerücht von den Kristallhöhlen), der Schlüssel ist an
+ *   der Esse geschmiedet, die eiserne Truhe in den Ruinen geöffnet (Messingrohr, Gerücht vom Himmelsgletscher), bei den
+ *   Pilzen im Wald hat er das vierblättrige Kleeblatt gefunden (die Szene ist nachgetragen; in der Planung des
+ *   Himmelsgletschers steht er dadurch besser da als die anderen); der Granat
+ *   wartet auf die Esse (Rezept fertigbar). Ein zweiter Drache ist seit einer Woche zu den Kristallhöhlen unterwegs (drei
+ *   Wochen, der Brief kommt nächste Woche, zugleich mit einem Festtag; der Stand wählt einen, mit dem es gelingt). Der
+ *   Himmelsgletscher ist planbar,
+ *   aber ohne Fernrohr gesperrt: Es entsteht an der Werkbank aus der Linse der Kristallhöhlen und dem Messingrohr
  * - `proben`: der Stand `ausgebaut` vor den Proben der Schatzsuchen (ADR 0024): die Gerüchte vom Helm des Drachenreiters
  *   (mit dem Hinweis vom Burggraben) und von der Krone der Nebelinseln (nachgetragen), Laterne und Proviant gekauft,
  *   noch kein Spaten; drei besondere Tage übrig. Ein Ausflug zu den Ruinen führt zur Probe „Ranken wegbrennen“, einer
@@ -52,12 +62,12 @@ import {
   freieZuchtbuchPlaetze, gibEiAb, kaufeDrache, kaufeGeraet, istZuchtreif, kinderstubeInfo, lebensphase, markiereGelesen, naechsteWoche,
   neuesSpiel, pflegeBrut, pruefeAusbrueten, pruefeEintragung, pruefeKauf, pruefeStart, pruefeVerpaarung, setzeSchwerpunkt, stallDrachen,
   standardArtVon, stellePersonalEin, type AusflugszielId, type GeruechtId, type ProbenAusfuehrung, ausflugsProbe, beginneAusflug, besondereTage,
-  kaufeGegenstand, pruefeAusflug, schatzkarte, waehleImAusflug, LEHRAUFTRAG, ausstellbareStuecke, erinnerungen, haengeAuf, legeInsLager, nimmFundstueckAuf, stelleAuf, widmeGedenktafel, TECHNIKEN, beginneLehrauftrag, lehrauftraege, pruefeLehrauftrag, veranstaltungFuer, trageInZuchtbuchEin, verpaareDrachen, vermittleDrache, werteStartAus, zuchtbuch, zuwendungsplan,
+  kaufeGegenstand, pruefeAusflug, schatzkarte, waehleImAusflug, brecheAuf, fertige, gebaeudeStufe, istUnterwegs, pruefeExpedition, werkbank, LEHRAUFTRAG, ausstellbareStuecke, erinnerungen, haengeAuf, legeInsLager, nimmFundstueckAuf, stelleAuf, widmeGedenktafel, TECHNIKEN, beginneLehrauftrag, lehrauftraege, pruefeLehrauftrag, veranstaltungFuer, trageInZuchtbuchEin, verpaareDrachen, vermittleDrache, werteStartAus, zuchtbuch, zuwendungsplan,
 } from '@drachen/kern';
 
 const DEMO_NAMEN = [
   'start', 'schlupf', 'kinderstube', 'erwachsen', 'ausgebaut', 'zucht', 'jungtiere', 'lindwurm', 'zielschiessen', 'trainingsplatz', 'trophaeenzimmer',
-  'abenteuer', 'proben', 'rivalen',
+  'abenteuer', 'proben', 'expedition', 'rivalen',
 ] as const;
 export type DemoName = (typeof DEMO_NAMEN)[number];
 
@@ -606,6 +616,69 @@ function abenteuerDemo(): Demo {
   return { stand: s, bericht };
 }
 
+/** Wochen weiter, bis `fertig` gilt (höchstens `max`). */
+function bisDahin(d: Demo, fertig: (s: Spielstand) => boolean, max = 12): Demo {
+  let r = d;
+  for (let i = 0; i < max && !fertig(r.stand); i++) r = woche(r.stand);
+  return r;
+}
+
+function expeditionDemo(): Demo {
+  let { stand: s, bericht } = ausgebaut();
+  for (const st of s.wettbewerb.offeneStarts) s = versuche(s, (x) => werteStartAus(x, st.id, 'coach').stand);
+  s = reich(s, 3000);
+  for (let i = 0; i < 2 && gebaeudeStufe(s, 'labor') < 2; i++) s = versuche(s, (x) => baueAus(x, 'labor'));
+  s = versuche(s, (x) => baueAus(x, 'werkbank'));
+  // nachgetragen: das Gerücht vom Wrack (im Spiel vom alten Fischer an der Küste); gekauft: Seil, Proviant, Laterne
+  s = { ...s, ausfluege: { ...s.ausfluege, geruechte: [...new Set([...s.ausfluege.geruechte, 'wrack' as const])] } };
+  for (const g of ['seil', 'proviant', 'laterne'] as const) s = versuche(s, (x) => kaufeGegenstand(x, g));
+  // A: der erwachsene Drache mit der stärksten Bindung; er steigt ins Wrack und klettert an den Nordklippen
+  const erwachsene = eigeneDrachen(s).filter((d) => d.status === 'stall' && lebensphase(d, s.woche) === 'adult').sort((a, b) => b.bindung - a.bindung);
+  const a = erwachsene[0];
+  if (!a) return { stand: s, bericht };
+  ({ stand: s, bericht } = ausflugMit(s, a.id, 'kueste'));
+  // Nordklippen, bis sie gelingen (jeder Versuch macht es leichter); dazwischen erholt sich A
+  for (let versuch = 0; versuch < 5 && s.expeditionen?.erlebt.nordklippen?.gelungen === undefined; versuch++) {
+    ({ stand: s, bericht } = bisDahin({ stand: s, bericht }, (x) => pruefeExpedition(x, 'nordklippen', a.id, 2) === null));
+    const vorher = s;
+    s = versuche(s, (x) => brecheAuf(x, 'nordklippen', a.id, 2));
+    if (s === vorher) break;
+    ({ stand: s, bericht } = bisDahin({ stand: s, bericht }, (x) => !istUnterwegs(x, a.id)));
+  }
+  // Werkbank: den Schlüssel schmieden (an der Esse der erste Drache mit genug Odem); den Granat lässt der Stand liegen
+  const schluessel = werkbank(s).rezepte.find((r) => r.id === 'schluessel');
+  const esse = (schluessel?.esseDrachen.find((d) => d.grund === null && !d.langsam) ?? schluessel?.esseDrachen.find((d) => d.grund === null))?.drachenId;
+  if (esse) s = versuche(s, (x) => fertige(x, 'schluessel', esse).stand);
+  // mit schwachem Odem ist der Schlüssel erst nächste Woche fertig
+  if (werkbank(s).inArbeit) ({ stand: s, bericht } = woche(s));
+  // Der Schlüssel öffnet die eiserne Truhe in den Ruinen: Messingrohr und das Gerücht vom Himmelsgletscher
+  ({ stand: s, bericht } = ausflugMit(s, a.id, 'ruinen'));
+  // Das vierblättrige Kleeblatt für A (nachgetragen ist nur die Szene: „Die Lichtung mit den Pilzen“ gewählt statt erwürfelt)
+  s = versuche(s, (x) => waehleImAusflug({ ...x, zuwendung: { ...x.zuwendung, ausflug: { drachenId: a.id, ziel: 'wald', szene: 'wald-pilze', woche: x.woche } } }, 0).stand);
+  // so, dass zur Halbzeit (in zwei Wochen) ein Festtag ist: Dann steht der abwesende Drache am Anschlagbrett
+  ({ stand: s, bericht } = bisDahin({ stand: s, bericht }, (x) => festtagInWoche(x.woche + 2) !== null, 8));
+  // B bricht zu den Kristallhöhlen auf (drei Wochen); der Stand wählt einen Drachen, mit dem es gelingt. Gelingt es
+  // keinem, kehrt erst einer erschöpft um (jeder Versuch macht es leichter), dann wird neu gewählt.
+  const gelingt = (x: Spielstand, id: string) => bisDahin({ stand: brecheAuf(x, 'kristallhoehlen', id, 3), bericht: null }, (y) => !istUnterwegs(y, id), 4)
+    .stand.expeditionen?.erlebt.kristallhoehlen?.gelungen !== undefined;
+  let b: (typeof erwachsene)[number] | undefined;
+  for (let versuch = 0; versuch < 4 && !b; versuch++) {
+    const kandidaten = eigeneDrachen(s).filter((d) => d.id !== a.id && pruefeExpedition(s, 'kristallhoehlen', d.id, 3) === null);
+    b = kandidaten.find((d) => gelingt(s, d.id));
+    const erster = kandidaten[0];
+    if (b || !erster) break;
+    s = brecheAuf(s, 'kristallhoehlen', erster.id, 3);
+    ({ stand: s, bericht } = bisDahin({ stand: s, bericht }, (x) => !istUnterwegs(x, erster.id)));
+    ({ stand: s, bericht } = bisDahin({ stand: s, bericht }, (x) => festtagInWoche(x.woche + 2) !== null, 8));
+  }
+  if (b) {
+    s = brecheAuf(s, 'kristallhoehlen', b.id, 3);
+    // eine Woche ist vorbei, der Brief von unterwegs kommt mit der nächsten
+    ({ stand: s, bericht } = woche(s));
+  }
+  return { stand: s, bericht };
+}
+
 function probenDemo(): Demo {
   let { stand: s, bericht } = ausgebaut();
   for (const st of s.wettbewerb.offeneStarts) s = versuche(s, (x) => werteStartAus(x, st.id, 'coach').stand);
@@ -660,7 +733,7 @@ function rivalenDemo(): Demo {
 
 export const DEMOS: Readonly<Record<DemoName, () => Demo>> = {
   start, schlupf, kinderstube, erwachsen, ausgebaut, zucht, jungtiere, lindwurm, zielschiessen, trainingsplatz: trainingsplatzDemo,
-  trophaeenzimmer: trophaeenzimmerDemo, abenteuer: abenteuerDemo, proben: probenDemo, rivalen: rivalenDemo,
+  trophaeenzimmer: trophaeenzimmerDemo, abenteuer: abenteuerDemo, proben: probenDemo, expedition: expeditionDemo, rivalen: rivalenDemo,
 };
 
 /**

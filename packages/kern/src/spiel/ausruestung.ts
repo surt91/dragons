@@ -13,8 +13,10 @@ export interface GegenstandInfo {
   readonly name: string;
   readonly beschreibung: string;
   readonly besessen: boolean;
-  /** Preis beim Händler, `null` bei Fundstücken. */
+  /** Preis beim Händler, `null` bei Fundstücken und Gefertigtem. */
   readonly preis: number | null;
+  /** Woher er kommt: Händler, Fund oder Werkbank (gefertigt). */
+  readonly herkunft: GegenstandHerkunft['art'];
 }
 
 /** Preis beim Händler nach dem Grad (`stellwerte`), `null` bei Fundstücken. */
@@ -22,13 +24,17 @@ function preisVon(stand: Spielstand, h: GegenstandHerkunft): number | null {
   switch (h.art) {
     case 'haendler': return preisNachGrad(stellwerte(stand), h.preis);
     case 'fund': return null;
+    case 'werkbank': return null;
     default: return h satisfies never;
   }
 }
 
 function info(stand: Spielstand, id: GegenstandId): GegenstandInfo {
   const def = GEGENSTAENDE[id];
-  return { id, name: def.name, beschreibung: def.beschreibung, besessen: stand.ausfluege.gegenstaende.includes(id), preis: preisVon(stand, def.herkunft) };
+  return {
+    id, name: def.name, beschreibung: def.beschreibung, besessen: stand.ausfluege.gegenstaende.includes(id), preis: preisVon(stand, def.herkunft),
+    herkunft: def.herkunft.art,
+  };
 }
 
 /** Was das Gestüt besitzt, in der Reihenfolge des Katalogs (Händlerware und Gefundenes). */

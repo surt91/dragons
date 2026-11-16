@@ -52,7 +52,7 @@
     const a = v.aufgabe;
     const onergebnis = fertig;
     switch (a.disziplin) {
-      case 'schau': return { spiel: a.disziplin, seed: seedFuer(startId), wertung: v.korridor ? { korridor: v.korridor, basiswert: v.basiswert, rauschen: v.rauschen } : undefined, onergebnis };
+      case 'schau': return { spiel: a.disziplin, seed: seedFuer(startId), richterKennung: seedFuer(`${v.start.festtag}|${v.start.veranstaltungId}`), wertung: v.korridor ? { korridor: v.korridor, basiswert: v.basiswert, rauschen: v.rauschen } : undefined, onergebnis };
       case 'rennen': return { spiel: a.disziplin, seed: seedFuer(startId), rennklasse: rennart(v.veranstaltung).rennklasse, strecke: a.strecke, fahrwerte: a.fahrwerte, onergebnis };
       case 'zielschiessen': return { spiel: a.disziplin, seed: a.seed, aufgabe: a.aufgabe, onergebnis };
       default: return a satisfies never;

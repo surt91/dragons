@@ -10,7 +10,8 @@
  * öfter; die zuletzt erlebten werden gemieden, solange es am Ziel andere gibt. In Frage kommen nur Szenen, deren
  * Voraussetzungen erfüllt sind, die nicht abgeschlossen sind und in denen mindestens eine Wahl möglich ist. Ist am Ziel
  * ein Schritt einer Schatzsuche möglich, kommt er vor allen anderen (auch wenn er zuletzt erlebt wurde): Wer mit dem
- * Gerücht und der Ausrüstung kommt, findet die Fortsetzung.
+ * Gerücht und der Ausrüstung kommt, findet die Fortsetzung. Dasselbe gilt für eine Szene, die ein an der Werkbank
+ * gefertigter Schlüssel öffnet (`WERKBANK_SZENEN`).
  *
  * Eine Wahl kann eine Probe verlangen (`abenteuer-probe.ts`): Die App holt die Aufgabe mit `ausflugsProbe`, lässt das
  * Minispiel spielen oder abwählen und übergibt das Ergebnis an `waehleImAusflug`. Misslingt die Probe, gilt das zweite
@@ -28,6 +29,7 @@ import {
 import { ABENTEUER_TEXTE, GEGENSTAENDE } from './daten/abenteuer.ts';
 import { PROBEN_KULISSEN, type ProbenDisziplin } from './daten/minispiele.ts';
 import { AUSFLUG_SZENEN, SCHATZSUCHE_DER_SZENE } from './daten/schatzsuchen.ts';
+import { WERKBANK_SZENEN } from './daten/werkbank.ts';
 import { type ProbenAusfuehrung, type ProbenErgebnis, werteProbeAus } from './abenteuer-probe.ts';
 import { alleErfuellt, fehlendeGegenstaende, szeneMoeglich, voraussetzungErfuellt } from './voraussetzungen.ts';
 import { TAETIGKEITEN } from './daten/drachenleben.ts';
@@ -42,8 +44,14 @@ import {
 import { fuelleText, hauptart, istEigen, lebensphase, mitDrache, zufallsstrom } from './grundlagen.ts';
 import { BESONDERE_FUNDSTUECKE } from './daten/trophaeenzimmer.ts';
 import { nimmFundstueckAuf } from './fundstuecke.ts';
+import { nimmGluecksbringerAuf } from './gluecksbringer.ts';
 import { STIMMUNGEN } from './daten/drachenleben.ts';
 import { type Ausflugsstand, type Drache, type Spielstand, Spielfehler } from './typen.ts';
+
+import { abwesenheitsGrund } from './unterwegs.ts';
+
+/** Szenen hinter einem gefertigten Schlüssel haben Vorrang wie die Schritte einer Schatzsuche. */
+const WERKBANK_SZENE_IDS: ReadonlySet<string> = new Set(WERKBANK_SZENEN.map((x) => x.id));
 
 export interface AusflugszielInfo {
   readonly id: AusflugszielId;
@@ -58,6 +66,8 @@ export interface AusflugszielInfo {
 function drachenGrund(stand: Spielstand, drachenId: string): string | null {
   const d = stand.drachen[drachenId];
   if (!d || !istEigen(d)) return 'Der Drache gehört nicht zum Gestüt.';
+  const weg = abwesenheitsGrund(stand, drachenId);
+  if (weg) return weg;
   if (!AUSFLUG.abPhasen.includes(lebensphase(d, stand.woche))) return `${d.rufname} ist noch zu klein für einen Ausflug.`;
   return null;
 }
@@ -107,7 +117,7 @@ export function waehleSzene(
 ): AusflugSzeneDef {
   const alle = szenen.filter((x) => x.ziel === ziel && szeneMoeglich(x, stand.ausfluege));
   if (alle.length === 0) throw new Error(`Am Ausflugsziel ${ziel} ist keine Szene möglich.`);
-  const schritte = alle.filter((x) => SCHATZSUCHE_DER_SZENE.has(x.id));
+  const schritte = alle.filter((x) => SCHATZSUCHE_DER_SZENE.has(x.id) || WERKBANK_SZENE_IDS.has(x.id));
   const verlauf = stand.zuwendung.szenen;
   const kuerzlich = new Set(verlauf.slice(-AUSFLUG.erinnerung));
   let pool = schritte.length > 0 ? schritte : alle.filter((x) => !kuerzlich.has(x.id));
@@ -337,10 +347,16 @@ export function waehleImAusflug(
 
   const aufgenommen = nimmAuf(s.ausfluege, e);
   wirkungen.push(...aufgenommen.zeilen);
+  let glueck: ReturnType<typeof nimmGluecksbringerAuf> | null = null;
+  if (e.gluecksbringer) {
+    glueck = nimmGluecksbringerAuf(mitDrache(besonderes?.stand ?? s, d), e.gluecksbringer, d.id);
+    d = glueck.stand.drachen[d.id]!;
+    if (glueck.zeile) wirkungen.push(glueck.zeile);
+  }
 
   const stimmung = 1 + (e.stimmung ?? 0);
   d = froher(d);
-  s = mitTagesStimmung(mitDrache(besonderes?.stand ?? s, d), d.id, stimmung);
+  s = mitTagesStimmung(mitDrache(glueck?.stand ?? besonderes?.stand ?? s, d), d.id, stimmung);
   s = {
     ...s,
     gestuet: { ...s.gestuet, geld: Math.round((s.gestuet.geld + gold) * 10) / 10 },

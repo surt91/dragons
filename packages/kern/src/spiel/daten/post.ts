@@ -37,6 +37,8 @@ export const BRIEF_TON: Readonly<Record<BriefArt, { readonly ton: BriefTon; read
   wochenbrief: { ton: 'alltag', grund: 'Früherer Wochenbericht des Stallburschen, nur in alten Spielständen.' },
   mitteilung: { ton: 'alltag', grund: 'Willkommensbrief des Stallburschen, kein Schreiben des Verbands.' },
   bindungsmoment: { ton: 'alltag', grund: 'Szene aus dem Lebensbuch, nah und persönlich.' },
+  unterwegs: { ton: 'alltag', grund: 'Die Kundschafterin schreibt von einer Expedition, unterwegs mit deinem Drachen.' },
+  rueckkehr: { ton: 'alltag', grund: 'Die Kundschafterin erzählt von der Rückkehr einer Expedition.' },
   rivale: { ton: 'alltag', grund: 'Ein Züchter eines Rivalen-Gestüts schreibt persönlich, von Gestüt zu Gestüt.' },
 };
 
@@ -58,5 +60,6 @@ export const POSTSTAPEL = {
 /** In welchem Stapel eine Briefart liegt. Vollständig über alle Briefarten. */
 export const BRIEF_STAPEL = {
   urkunde: 'post', ehrung: 'post', verband: 'post', einladung: 'post', schlupfbrief: 'post', halterbrief: 'post', abschied: 'post',
-  zeitraum: 'post', wochenbrief: 'post', mitteilung: 'post', bindungsmoment: 'post', rivale: 'rivalen',
+  zeitraum: 'post', wochenbrief: 'post', mitteilung: 'post', bindungsmoment: 'post', unterwegs: 'post', rueckkehr: 'post',
+  rivale: 'rivalen',
 } as const satisfies Readonly<Record<BriefArt, Poststapel>>;

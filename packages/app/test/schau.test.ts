@@ -11,6 +11,7 @@ import {
   besteWahl,
   erzeugeProgramm,
   momentQualitaet,
+  richterDerVeranstaltung,
   schauP,
   simuliereEingaben,
   staerkenAusAussehen,
@@ -27,13 +28,40 @@ const programm = (art: ArtId = 'glutdrache', gelassenheit = 50, seed = 1) =>
   erzeugeProgramm({ aussehen: REFERENZ_AUSSEHEN[art], werte: { gelassenheit }, seed });
 
 describe('Ringvorführung: Richter', () => {
+  const anredePasst = (r: { name: string; figur: string }) => (r.name.startsWith('Richterin ') ? 'richterin' : 'richter') === r.figur;
+
   it('jeder Richter hat eine gemalte Figur hinter dem Pult; Richterinnen die Richterin', () => {
     const richter = new Map(Array.from({ length: 60 }, (_, seed) => programm('glutdrache', 50, seed).richter).map((r) => [r.name, r.figur]));
     expect(richter.size).toBeGreaterThan(3);
     for (const [name, figur] of richter) {
       expect(gibtBild(`figuren/${figur}`), name).toBe(true);
-      expect(figur, name).toBe(name.startsWith('Richterin') ? 'richterin' : 'richter');
+      expect(anredePasst({ name, figur }), name).toBe(true);
     }
+  });
+
+  it('je Veranstaltung fest; über viele Veranstaltungen Richter und Richterin etwa gleich oft', () => {
+    // Kennungen wie im Startfenster: Hash von Festtag und Veranstaltung, also oft nahe beieinander
+    const kennungen = Array.from({ length: 2000 }, (_, i) => (i * 0x01000193) >>> 0);
+    const zahl = { richter: 0, richterin: 0 };
+    for (const k of kennungen) {
+      const r = richterDerVeranstaltung(k);
+      expect(richterDerVeranstaltung(k)).toEqual(r);
+      expect(anredePasst(r), r.name).toBe(true);
+      zahl[r.figur]++;
+    }
+    expect(zahl.richterin / kennungen.length).toBeGreaterThan(0.4);
+    expect(zahl.richterin / kennungen.length).toBeLessThan(0.6);
+    // Auch aufeinanderfolgende Kennungen streuen
+    const folge = new Set(Array.from({ length: 40 }, (_, i) => richterDerVeranstaltung(i).figur));
+    expect(folge.size).toBe(2);
+  });
+
+  it('gleiche Veranstaltung, verschiedene Starts: dieselbe Person, die Vorlieben hängen am Start', () => {
+    const p = (seed: number) => erzeugeProgramm({ aussehen: REFERENZ_AUSSEHEN.glutdrache, werte: {}, seed, richterKennung: 77 });
+    const a = p(1).richter;
+    const b = p(2).richter;
+    expect({ name: b.name, figur: b.figur }).toEqual({ name: a.name, figur: a.figur });
+    expect(b.vorlieben).not.toEqual(a.vorlieben);
   });
 });
 

@@ -59,6 +59,10 @@ export type FensterAuftrag =
   | { art: 'abenteuerbuch'; ziel?: string }
   /** Wandkarte im Kontor groß: die Ausflugsziele, die das Gestüt kennt; von dort ins Abenteuerbuch oder in die Stadt. */
   | { art: 'karte' }
+  /** Werkbank mit Esse im Labor (Teil 3): Rezepte mit Zutaten, Fertigen mit Rückfrage, Gefertigtes. */
+  | { art: 'werkbank' }
+  /** Planung einer Expedition (Teil 3): Dauer, Drache mit Einschätzung, Ausrüstung, Kosten; Aufbruch mit Rückfrage. */
+  | { art: 'expedition'; expedition: string }
   | { art: 'technik'; drachenId: string }
   /** Ergebnis eines besonderen Tags; nach einem Ausflug mit Probe auch ihr Ausgang. */
   | { art: 'tag'; ergebnis: TagErgebnis; probe?: ProbenErgebnis | null }
@@ -137,7 +141,7 @@ const WEGKLICKBAR: { readonly [A in FensterArt]: boolean } = {
   minispiel: false,
   // die Probe hat Folgen (ihr Ergebnis entscheidet die Wahl); „Zurück zur Wahl“ führt ohne Folgen hinaus
   probe: false,
-  abenteuerbuch: true, karte: true,
+  abenteuerbuch: true, karte: true, werkbank: true, expedition: true,
   ausbau: true, bauplaene: true, steckbrief: true, zuwendung: true, name: true, futterplan: true, plaene: true, jahreszeit: true,
   halt: true, weiterFragen: true, ausflug: true, technik: true, tag: true, bindungsmoment: true, kinderstube: true,
   standardtafel: true, jahreswertung: true, freieBox: true, ei: true, eierkiste: true, temperatur: true, paarung: true,
@@ -169,7 +173,7 @@ export const fenster = (f: FensterAuftrag): Aktion => ({ art: 'fenster', fenster
 type KurztextLeser<A extends FensterArt> = (wert: string, zusatz: string | undefined, stand: Spielstand) => AuftragVon<A> | null;
 
 /** Briefarten, deren neuester Brief sich als `brief:<art>` öffnen lässt. */
-const BRIEF_KURZFORMEN: readonly BriefArt[] = ['zeitraum', 'schlupfbrief', 'urkunde', 'ehrung', 'verband', 'einladung', 'rivale'];
+const BRIEF_KURZFORMEN: readonly BriefArt[] = ['zeitraum', 'schlupfbrief', 'urkunde', 'ehrung', 'verband', 'einladung', 'unterwegs', 'rueckkehr', 'rivale'];
 const istBriefKurzform = (x: string): x is BriefArt => (BRIEF_KURZFORMEN as readonly string[]).includes(x);
 const neuesterBrief = (st: Spielstand, art: BriefArt) => st.post.findLast((b) => b.art === art);
 
@@ -195,6 +199,8 @@ const KURZTEXT: { readonly [A in FensterArt]: KurztextLeser<A> } = {
   probe: (wert) => (wert === '0' || wert === '1' ? { art: 'probe', wahl: wert === '0' ? 0 : 1 } : null),
   abenteuerbuch: (wert) => (wert ? { art: 'abenteuerbuch', ziel: wert } : { art: 'abenteuerbuch' }),
   karte: nurArt('karte'),
+  werkbank: nurArt('werkbank'),
+  expedition: (wert) => (wert ? { art: 'expedition', expedition: wert } : null),
   technik: (wert) => (wert ? { art: 'technik', drachenId: wert } : null),
   // der Tagesbericht trägt das Ergebnis eines Tages und lässt sich nicht aus der Adresse öffnen
   tag: () => null,

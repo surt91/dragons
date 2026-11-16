@@ -3,7 +3,7 @@
  * Anlage, Sonnenwiese mit Ruheständlern, Drache mit Seelenband, Briefkasten vor dem Kontor, Tor zur Stadt.
  */
 import {
-  type AnlageId, type GebaeudeId, bindungsstufe, gebaeudeInfo, lebensphase, ruhestaendler, stallDrachen, trainingsplatz, ungelesenePost,
+  type AnlageId, type GebaeudeId, bindungsstufe, istUnterwegs, gebaeudeInfo, lebensphase, ruhestaendler, stallDrachen, trainingsplatz, ungelesenePost,
 } from '@drachen/kern';
 import { fenster, zumRaum, type RaumId } from '../lib/fenster.ts';
 import { erstesBild, gibtBild } from './bilder.ts';
@@ -96,7 +96,7 @@ export function aufbauenHof(k: RaumKontext, v: Variante): Szene {
 
   // Drache mit Seelenband streift über das Gelände
   const liebling = stallDrachen(s)
-    .filter((d) => bindungsstufe(d.bindung) === 'seelenband' && lebensphase(d, s.woche) !== 'schluepfling')
+    .filter((d) => bindungsstufe(d.bindung) === 'seelenband' && lebensphase(d, s.woche) !== 'schluepfling' && !istUnterwegs(s, d.id))
     .sort((a, b) => b.bindung - a.bindung)[0];
   if (liebling) {
     const a = anker(v, 'liebling');

@@ -6,7 +6,7 @@
 -->
 <script lang="ts">
   import {
-    type PartnerArt, type Verpaarungsvorschau, belegteBoxen, istZuchtreif, kapazitaet, lebensphase, pruefeVerpaarung, stallDrachen,
+    type PartnerArt, type Verpaarungsvorschau, belegteBoxen, istZuchtreif, kapazitaet, lebensphase, istUnterwegs, pruefeVerpaarung, stallDrachen,
     verpaarungsvorschau,
   } from '@drachen/kern';
   import Fenster from './Fenster.svelte';
@@ -79,7 +79,7 @@
         <div class="elter">
           <label class="feld"><span>Mutter</span>
             <select value={mutterId} onchange={(e) => (mutterWahl = e.currentTarget.value)}>
-              {#each weibchen as d (d.id)}<option value={d.id}>{kurzname(d)} – {phaseName(lebensphase(d, s.woche))}{istZuchtreif(d, s.woche) ? '' : ', nicht zuchtreif'}</option>{/each}
+              {#each weibchen as d (d.id)}<option value={d.id}>{kurzname(d)} – {phaseName(lebensphase(d, s.woche))}{istZuchtreif(d, s.woche) ? '' : ', nicht zuchtreif'}{istUnterwegs(s, d.id) ? ', unterwegs' : ''}</option>{/each}
             </select>
           </label>
           <div class="bildplatz">{#if mutterId}<DrachenBild aussehen={drachenAussehen(s, mutterId)} alt="Mutter" breite={240} hoehe={90} grund="keiner" />{/if}</div>

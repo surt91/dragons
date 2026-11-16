@@ -47,23 +47,26 @@ export function uebungszielAusText(text: string): Uebungsziel | null {
   return alle.find((z) => uebungszielText(z) === text) ?? null;
 }
 
-/** Gruppe am Bautisch: die Gebäude des Gestüts oder die Anlagen des Trainingsplatzes. */
-export type BauGruppe = 'gestuet' | 'trainingsplatz';
+/** Gruppe am Bautisch: die Gebäude des Gestüts, die Einrichtung im Labor (Werkbank) oder die Anlagen des Trainingsplatzes. */
+export type BauGruppe = 'gestuet' | 'labor' | 'trainingsplatz';
 
 /** Zu welcher Gruppe ein Gebäude gehört. Vollständig: Ein neues Gebäude (etwa der Kampfring) meldet hier einen Typfehler. */
 export const BAU_GRUPPE = {
-  stall: 'gestuet', bruthaus: 'gestuet', labor: 'gestuet', kontor: 'gestuet', sonnenwiese: 'gestuet',
+  stall: 'gestuet', bruthaus: 'gestuet', labor: 'gestuet', kontor: 'gestuet', sonnenwiese: 'gestuet', werkbank: 'labor',
   praesentationsring: 'trainingsplatz', flugparcours: 'trainingsplatz', schiessstand: 'trainingsplatz',
 } as const satisfies Readonly<Record<GebaeudeId, BauGruppe>>;
 
 /**
- * Bild eines Gebäudes in einer Stufe: Gebäude des Gestüts wie auf der Übersicht (`hof/<id>-<stufe>`), Anlagen als ihr
- * eingesetzter Bildteil auf dem Trainingsplatz (`trainingsplatz/<id>-<stufe>`).
+ * Bild eines Gebäudes in einer Stufe: Gebäude des Gestüts wie auf der Übersicht (`hof/<id>-<stufe>`), die Werkbank als
+ * ihr Möbel im Labor (`labor/werkbank`), Anlagen als ihr eingesetzter Bildteil auf dem Trainingsplatz
+ * (`trainingsplatz/<id>-<stufe>`).
  */
 export function gebaeudeBild(g: GebaeudeId, stufe: number): string {
   const gruppe: BauGruppe = BAU_GRUPPE[g];
   switch (gruppe) {
     case 'gestuet': return `hof/${g}-${stufe}`;
+    // die Werkbank hat eine Stufe; ihr Bild ist das Möbel im Labor
+    case 'labor': return `labor/${g}`;
     case 'trainingsplatz': return `trainingsplatz/${g}-${stufe}`;
     default: return gruppe satisfies never;
   }

@@ -138,6 +138,13 @@ export const KATALOG = {
   karteLesen: e('abenteuer', 'Karte lesen', 'Such mit den Hinweisen die Stelle auf der Karte und grab einmal. Mehr Hinweise machen die Stelle eindeutiger. Daneben gegraben, gibt es beim nächsten Ausflug einen neuen Versuch.', ['spuernase', 'geruecht']),
   spuernase: e('abenteuer', 'Spürnase', 'Ein kluger Drache wittert, wo nichts liegt. Solche Stellen sind auf der Karte gestrichen. Mit jedem neuen Versuch kommt eine dazu.', ['karteLesen']),
   wandkarte: e('abenteuer', 'Wandkarte', 'Die Karte im Kontor zeigt die Ziele, an denen du warst. Ein Kreuz steht, wo ein Schatz gehoben ist. Ein Klick auf ein Ziel schlägt seine Seite im Abenteuerbuch auf.', ['abenteuerbuch']),
+  werkbank: e('abenteuer', 'Werkbank', 'An der Werkbank im Labor machst du aus Gefundenem ein Einzelstück, etwa einen Schlüssel. Jedes Rezept gibt es nur einmal. Die Zutaten werden dabei umgearbeitet.', ['esse', 'ausruestung']),
+  esse: e('abenteuer', 'Esse', 'Manche Rezepte brauchen Feuer. Die Esse heizt ein Drache mit kräftigem Odem.', ['werkbank']),
+  expedition: e('abenteuer', 'Expedition', 'Ein Drache zieht mit der Kundschafterin für einige Wochen los. So lange ist er nicht im Gestüt. Zur Halbzeit kommt ein Brief, danach kehrt er zurück.', ['expeditionEinschaetzung', 'ausruestung']),
+  expeditionEinschaetzung: e('abenteuer', 'Aussicht der Expedition', 'Es zählen die Werte und das Wesen deines Drachen, seine Erfahrung, die Kundschafterin, Glücksbringer, mehr Zeit und frühere Versuche. Leicht, machbar oder schwer fasst das zusammen.', ['expedition', 'kundschafterin', 'gluecksbringer', 'guete']),
+  kundschafterin: e('abenteuer', 'Kundschafterin', 'Merle begleitet jeden Drachen auf Expedition und schreibt dir. Mit jeder Expedition des Gestüts lernt sie dazu, bis Stufe 3.', ['expedition']),
+  gluecksbringer: e('abenteuer', 'Glücksbringer', 'Ein Fund wie das vierblättrige Kleeblatt. Er hilft nur auf Expeditionen: der aus dem Hort, wenn dieser Drache geht, der des Gestüts immer.', ['expedition']),
+  guete: e('abenteuer', 'Knapp, gelungen, glänzend', 'Wie gut eine Expedition gelingt. Glänzend bringt eine Zugabe und mehr Bindung, knapp kostet mehr Kraft. Was die Expedition sicher bringt, gibt es immer.', ['expedition']),
 
   // ------------------------------------------------------------ Zucht und Linie
   standard: e('zucht', 'Standard', 'Das Ideal einer Art. Je näher dein Drache ihm kommt, desto besser steht er in der Schau. Es zählt nur, was man sieht.', ['standardtreue', 'zuchtziel']),

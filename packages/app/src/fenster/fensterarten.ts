@@ -61,6 +61,8 @@ import UebungslaufFenster from './UebungslaufFenster.svelte';
 import VerbandshausFenster from './VerbandshausFenster.svelte';
 import WandstueckFenster from './WandstueckFenster.svelte';
 import WeiterFragenFenster from './WeiterFragenFenster.svelte';
+import WerkbankFenster from './WerkbankFenster.svelte';
+import ExpeditionFenster from './ExpeditionFenster.svelte';
 import ZuchtbuchFenster from './ZuchtbuchFenster.svelte';
 import ZuwendungFenster from './ZuwendungFenster.svelte';
 
@@ -105,6 +107,8 @@ const FENSTER: { readonly [A in FensterArt]: Eintrag<A> } = {
   probe: (f, schliessen) => zeige(ProbeFenster, { wahl: f.wahl, schliessen }),
   abenteuerbuch: (f, schliessen) => zeige(AbenteuerbuchFenster, { ziel: f.ziel, schliessen }),
   karte: (_, schliessen) => zeige(KarteFenster, { schliessen }),
+  werkbank: (_, schliessen) => zeige(WerkbankFenster, { schliessen }),
+  expedition: (f, schliessen) => zeige(ExpeditionFenster, { expedition: f.expedition, schliessen }),
   technik: (f, schliessen) => zeige(TechnikFenster, { drachenId: f.drachenId, schliessen }),
   tag: (f, schliessen) => zeige(TagFenster, { ergebnis: f.ergebnis, probe: f.probe ?? null, schliessen }),
   bindungsmoment: (f, schliessen) => zeige(BindungsmomentFenster, { briefId: f.briefId, schliessen }),

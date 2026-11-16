@@ -29,6 +29,7 @@ import {
   ANLAGEN, type AnlageId, DISZIPLINEN, type Disziplin, type Drache, type Ereignis, type Korridor, type Personal, type Rennklasse,
   type Spielstand, Spielfehler, type Streckenprofil, type Zielbahn,
 } from './typen.ts';
+import { abwesenheitsGrund } from './unterwegs.ts';
 
 // ---------------------------------------------------------------- Anlagen
 
@@ -138,6 +139,8 @@ export function pruefeUebungslauf(stand: Spielstand, drachenId: string, ziel: Ue
   const d = stand.drachen[drachenId];
   if (!d || !istEigen(d)) return 'Der Drache gehört nicht zum Gestüt.';
   if (d.status === 'ruhestand') return `${d.rufname} genießt den Ruhestand.`;
+  const weg = abwesenheitsGrund(stand, drachenId);
+  if (weg) return weg;
   const phase = lebensphase(d, stand.woche);
   if (phase !== 'halbstarker' && phase !== 'adult' && phase !== 'alt') return `${d.rufname} ist noch zu jung zum Üben.`;
   return null;

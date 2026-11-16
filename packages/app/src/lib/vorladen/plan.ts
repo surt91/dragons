@@ -5,7 +5,7 @@
  *
  * - Stufe 1, vor dem ersten Bild: Schriften, Oberflächen-Texturen, die Bilder der ersten Szene, die Dateien der
  *   Drachenteile, die der Spielstand und die erste Szene brauchen, und zuletzt der Renderer selbst.
- * - Stufe 2, im Hintergrund: alle übrigen Raumbilder, die wahrscheinlichsten zuerst; nach den Räumen des jetzigen Stands
+ * - Stufe 2, im Hintergrund: zuerst die Texturen, die der erste Bildschirm nicht zeigt (Siegel der Briefe), dann alle übrigen Raumbilder, die wahrscheinlichsten zuerst; nach den Räumen des jetzigen Stands
  *   die übrigen Teile (ein neuer Drache einer anderen Art erscheint dann ohne Warten).
  *
  * Jede URL steht in genau einer Stufe; Daten-URLs (von Vite eingebettete kleine Dateien) brauchen kein Laden.
@@ -28,8 +28,10 @@ export const RENDERER = 'renderer';
 export interface PlanEingabe {
   /** Schriften als CSS-Kurzform (`document.fonts`); leer, wo es kein DOM gibt. */
   readonly schriften: readonly string[];
-  /** Texturen und Zeiger der Oberfläche. */
+  /** Texturen und Zeiger der Oberfläche, die der erste Bildschirm braucht. */
   readonly oberflaeche: readonly string[];
+  /** Texturen, die erst später erscheinen (Briefe, Urkunden): zu Beginn von Stufe 2, dekodiert. */
+  readonly spaeteOberflaeche: readonly string[];
   /** Bilder der Szene, die als erste erscheint. */
   readonly ersteSzene: readonly string[];
   /** Dateien der Drachenteile, die der Start braucht. */
@@ -68,6 +70,7 @@ export function planeVorladen(e: PlanEingabe): Vorladeplan {
   sammle(eins, e.teile, 'teil', false);
   sammle(eins, [RENDERER], 'renderer', false);
   const zwei: Roh[] = [];
+  sammle(zwei, e.spaeteOberflaeche, 'oberflaeche', true);
   for (const [i, gruppe] of e.danach.entries()) {
     sammle(zwei, gruppe, 'bild', i === 0);
     if (i === 0) sammle(zwei, e.weitereTeile, 'teil', false);

@@ -17,7 +17,8 @@
   import {
     ARTEN, type Disziplin, EINSCHAETZUNG_NAMEN, type Fuehrung, LIGA_REIHENFOLGE, LIGEN, type Liga, NENNUNGSLIMIT, type Startaussicht,
     type Veranstaltung, anschlagbrett, artBezeichnung, bereiteStartVor, besterCoach, eigeneDrachen, festtagVorschau, kalender,
-    ergebnisText, offenerSelbstStart, pruefeFuehrung, rennGewichte, setzeFuehrung, startaussicht, zielGewichte, aushaengeschilderImFeld,
+    ergebnisText, istUnterwegs, offenerSelbstStart, pruefeFuehrung, rennGewichte, setzeFuehrung, startaussicht, zielGewichte,
+    aushaengeschilderImFeld,
   } from '@drachen/kern';
   import AushaengeschildMarke from '../lib/komponenten/AushaengeschildMarke.svelte';
   import type { InfoSchluessel } from '../lib/katalog.ts';
@@ -171,7 +172,7 @@
             {:else if drachen.length > 0}
               <label class="feld"><span class="klein">Drache</span>
                 <select value={dId} onchange={(e) => (wahl[p.schluessel] = e.currentTarget.value)}>
-                  {#each drachen as d (d.id)}<option value={d.id}>{kurzname(d)}, {artBezeichnung(d.artanteile)}{plakatGrund(s, brett, p, d.id) ? ' – geht nicht' : ''}</option>{/each}
+                  {#each drachen as d (d.id)}<option value={d.id}>{kurzname(d)}, {artBezeichnung(d.artanteile)}{istUnterwegs(s, d.id) ? ' – unterwegs' : plakatGrund(s, brett, p, d.id) ? ' – geht nicht' : ''}</option>{/each}
                 </select>
               </label>
               {#if p.klassen && v && dId}

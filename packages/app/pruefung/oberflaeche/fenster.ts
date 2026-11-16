@@ -147,6 +147,23 @@ export const FENSTER: Eintrag[] = [
   ...([[1280, 720], [1920, 1080]] as [number, number][]).map(([b, h]): Eintrag => [`59p-karte-lesen-${b}x${h}`, '?demo=abenteuer&ausflug=D1:ruinen#/box/D1?fenster=probe:0&test=gut', [b, h], { fokus: '[data-minispiel="kartelesen"] [role="grid"]' }]),
   ['59q-karte-lesen-spuernase', '?demo=abenteuer#/minispiele?spiel=karte-wrack&hinweise=sicher&spuernase=2&test=gut', [1600, 900], { fokus: '[data-minispiel="kartelesen"] [role="grid"]' }],
   ['59r-haendlerin-ausruestung', '?demo=abenteuer#/haendlerhof?fenster=haendler:ausruestung'],
+  // Abenteuer Teil 3 (ADR 0025, Vorführstand `expedition`): Werkbank, Planung, Abenteuerbuch und Karte mit Expeditionen,
+  // der Drache D1 unterwegs (Stall, Box, Steckbrief), Briefe von unterwegs und der Rückkehr
+  ['59s-werkbank', '?demo=expedition#/labor?fenster=werkbank'],
+  ['59s2-werkbank-1280', '?demo=expedition#/labor?fenster=werkbank', [1280, 720]],
+  ['59t-werkbank-ungebaut', '?demo=abenteuer#/labor?fenster=werkbank'],
+  ['59u-expedition-planung', '?demo=expedition#/kontor?fenster=expedition:himmelsgletscher'],
+  ['59u2-expedition-planung-1280', '?demo=expedition#/kontor?fenster=expedition:himmelsgletscher', [1280, 720]],
+  ['59u3-expedition-unterwegs', '?demo=expedition#/kontor?fenster=expedition:kristallhoehlen'],
+  ['59v-abenteuerbuch-expedition', '?demo=expedition#/kontor?fenster=abenteuerbuch:bergsee'],
+  ['59v2-abenteuerbuch-werkbank', '?demo=expedition#/kontor?fenster=abenteuerbuch:wolkenkamm'],
+  ['59w-wandkarte-expedition', '?demo=expedition#/kontor?fenster=karte'],
+  ['59x-stall-unterwegs', '?demo=expedition#/stall'],
+  ['59x2-box-unterwegs', '?demo=expedition#/box/D1'],
+  ['59y-steckbrief-unterwegs', '?demo=expedition#/stall?fenster=steckbrief:D1'],
+  ['59z-brief-unterwegs', '?demo=expedition#/kontor?fenster=brief:unterwegs'],
+  ['59z2-brief-rueckkehr', '?demo=expedition#/kontor?fenster=brief:rueckkehr'],
+  ['59z3-bauplaene-werkbank', '?demo=ausgebaut#/kontor?fenster=bauplaene'],
   // Rivalen mit Gesichtern (ADR 0027, Vorführstand `rivalen`): Rangliste mit Aushängeschild, Anschlagbrett, Rivalen-Karte,
   // Übersicht im Bücherregal, Brief eines Rivalen, Jahreswertung mit Verweisen
   ['66-rivalen-ergebnis', '?demo=rivalen#/kontor?fenster=ergebnis:letzter', [1600, 900], { aufklappen: 'details', zeige: '[data-aushaengeschild]' }],
@@ -171,16 +188,20 @@ export const FENSTER: Eintrag[] = [
     ['bruthaus-kinderstube', 'bruthaus', '', 'demo=kinderstube'], ['box', 'box/D3'], ['trainingsplatz', 'trainingsplatz', '', 'demo=trainingsplatz'],
     ['trainingsplatz-alle-1', 'trainingsplatz', '&stufen=praesentationsring:1,flugparcours:1,schiessstand:1', 'demo=trainingsplatz'],
     ['trainingsplatz-alle-2', 'trainingsplatz', '&stufen=praesentationsring:2,flugparcours:2,schiessstand:2', 'demo=trainingsplatz'],
-    ['trophaeenzimmer', 'trophaeenzimmer', '', 'demo=trophaeenzimmer']] as [string, string, string?, string?][])
+    ['trophaeenzimmer', 'trophaeenzimmer', '', 'demo=trophaeenzimmer'],
+    // Labor als Panorama: mit Werkbank (Werkecke rechts) in allen Prüfformaten
+    ['labor-werkbank', 'labor?blick=1', '', 'demo=expedition']] as [string, string, string?, string?][])
     .flatMap(([name, raum, zusatz = '', demo = 'demo=ausgebaut']) => FORMATE
       .map(([b, h]): Eintrag => [`7-${name}-${b}x${h}`, `?${demo}${zusatz}#/${raum}`, [b, h]])),
   // Füllung neben der Bühne: drei Vorschläge (Auflage 5c), je Kontor (ohne Panorama) und Stall (Panorama), drei Formate
   ...['kontor', 'box/D3', 'stall'].flatMap((raum) => FORMATE.filter(([b, h]) => !(b === 1280 && h === 720))
     .map(([b, h]): Eintrag => [`8-fuellung-ornament-${raum.replace('/D3', '')}-${b}x${h}`, `?demo=ausgebaut#/${raum}`, [b, h], { gross: false }])),
   // sehr breit: Räume ohne Panorama mittig, ohne Schiebepfeile, Seitenreserve und Füllung (das Kontor ist seit 2026-11-15 ein Panorama)
-  ...['kontor', 'labor', 'hof', 'box/D3'].map((raum): Eintrag => [`7-${raum.replace('/D3', '')}-2560x1080`, `?demo=ausgebaut#/${raum}`, [2560, 1080]]),
+  // (Kontor und Labor sind Panoramen: das Kontor seit 2026-11-15, das Labor seit 2026-11-16)
+  ...['hof', 'box/D3'].map((raum): Eintrag => [`7-${raum.replace('/D3', '')}-2560x1080`, `?demo=ausgebaut#/${raum}`, [2560, 1080]]),
   // Panoramen ans rechte Ende geblickt
-  ...['stall', 'stadt', 'haendlerhof', 'bruthaus', 'kontor'].map((raum): Eintrag => [`7-${raum}-rechts-1600x900`, `?demo=ausgebaut#/${raum}?blick=1`, [1600, 900]]),
+  ...['stall', 'stadt', 'haendlerhof', 'bruthaus', 'kontor', 'labor'].map((raum): Eintrag => [`7-${raum}-rechts-1600x900`, `?demo=ausgebaut#/${raum}?blick=1`, [1600, 900]]),
+  ['7-labor-werkbank-rechts-2560x1080', '?demo=expedition#/labor?blick=1', [2560, 1080]],
   ['7-trainingsplatz-rechts-1600x900', '?demo=trainingsplatz&stufen=schiessstand:2#/trainingsplatz?blick=1', [1600, 900]],
   // Kontor-Panorama (Bauwinkel rechts) in den Prüfformaten
   ...([[1280, 1024], [1920, 1080], [2560, 1080]] as [number, number][]).map(([b, h]): Eintrag => [`7-kontor-rechts-${b}x${h}`, '?demo=ausgebaut#/kontor?blick=1', [b, h]]),

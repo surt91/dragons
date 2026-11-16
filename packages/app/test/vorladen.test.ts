@@ -6,7 +6,7 @@ import { bildUrl } from '../src/raeume/bildquellen.ts';
 import { DEMOS, type DemoName } from '../src/lib/demo.ts';
 import { RAUM_IDS, type RaumId } from '../src/lib/fenster.ts';
 import { type Posten, type PlanEingabe, RENDERER, deckt, fortschritt, ladeStufe, planeVorladen, schriftGebraucht } from '../src/lib/vorladen/plan.ts';
-import { OBERFLAECHE, vorladeEingabe } from '../src/lib/vorladen/quellen.ts';
+import { OBERFLAECHE, OBERFLAECHE_SPAETER, PAPIER_SPAETER, vorladeEingabe } from '../src/lib/vorladen/quellen.ts';
 
 const plan = (stand: Spielstand, raum: RaumId | null, parameter?: string) =>
   planeVorladen(vorladeEingabe(stand, raum, parameter, ['normal 400 16px "EB Garamond"'], () => undefined));
@@ -80,12 +80,25 @@ describe('Vorladeplan aus den Katalogen', () => {
     const css = ['grundlagen.css', 'spiel.css', 'bausteine.css'].map((d) => fs.readFileSync(new URL(`../src/stil/${d}`, import.meta.url), 'utf8')).join('\n');
     const genannt = [...css.matchAll(/url\('\.\/((?:papier|zeiger)\/[^']+)'\)/g)].map((m) => m[1]!);
     expect(genannt.length).toBeGreaterThan(10);
-    for (const datei of genannt) expect(OBERFLAECHE.some((u) => u.includes(datei.split('/')[1]!.split('.')[0]!)), datei).toBe(true);
+    for (const datei of genannt) expect([...OBERFLAECHE, ...OBERFLAECHE_SPAETER].some((u) => u.includes(datei.split('/')[1]!.split('.')[0]!)), datei).toBe(true);
+  });
+
+  it('Texturen, die der erste Bildschirm nicht zeigt, kommen zu Beginn von Stufe 2, nicht in Stufe 1', () => {
+    // jeder Name der Liste ist eine Datei (sonst veraltete die Liste still)
+    expect(OBERFLAECHE_SPAETER.length).toBe(PAPIER_SPAETER.length);
+    for (const [name, stand] of STAENDE) {
+      const p = plan(stand, 'hof');
+      const eins = schluessel(p.stufe1), zwei = schluessel(p.stufe2);
+      for (const u of OBERFLAECHE_SPAETER) expect(eins, `${name}: ${u}`).not.toContain(u);
+      expect(zwei.slice(0, OBERFLAECHE_SPAETER.length).sort(), name).toEqual([...OBERFLAECHE_SPAETER].sort());
+      expect(p.stufe2.slice(0, OBERFLAECHE_SPAETER.length).every((x) => x.dekodieren), name).toBe(true);
+      for (const u of OBERFLAECHE) expect(eins, `${name}: ${u}`).toContain(u);
+    }
   });
 });
 
 const eingabe = (teil: Partial<PlanEingabe>): PlanEingabe => ({
-  schriften: [], oberflaeche: [], ersteSzene: [], teile: [], weitereTeile: [], danach: [], alleBilder: [], groesse: () => undefined, ...teil,
+  schriften: [], oberflaeche: [], spaeteOberflaeche: [], ersteSzene: [], teile: [], weitereTeile: [], danach: [], alleBilder: [], groesse: () => undefined, ...teil,
 });
 
 describe('Vorladeplan (rein)', () => {

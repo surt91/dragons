@@ -7,10 +7,14 @@
  * auf dem Ausflug dabei, und sie werden nicht verbraucht. Alltägliches gibt es beim Händler, Besonderes nur zu finden.
  */
 
-/** Woher ein Gegenstand kommt: beim Händler zu kaufen (mit Preis) oder nur in einer Szene zu finden. */
+/**
+ * Woher ein Gegenstand kommt: beim Händler zu kaufen (mit Preis), nur zu finden (in einer Szene oder von einer
+ * Expedition) oder an der Werkbank aus Gefundenem gefertigt (`REZEPTE`, Teil 3).
+ */
 export type GegenstandHerkunft =
   | { readonly art: 'haendler'; readonly preis: number }
-  | { readonly art: 'fund' };
+  | { readonly art: 'fund' }
+  | { readonly art: 'werkbank' };
 
 export interface GegenstandDef {
   readonly name: string;
@@ -56,6 +60,31 @@ export const GEGENSTAENDE = {
     name: 'Sternkarte', beschreibung: 'Eine Tafel aus Bernstein mit eingeritzten Sternen, aus dem Horst hinter der Klamm.',
     herkunft: { art: 'fund' },
   },
+  // Teil 3 (vorläufig, abzunehmen): Funde der Expeditionen und der eisernen Truhe, und was die Werkbank daraus macht.
+  bruchschluessel: {
+    name: 'Zerbrochener Schlüssel', beschreibung: 'Ein schwerer Eisenschlüssel aus einem Nest an den Nordklippen, der Bart ist abgebrochen.',
+    herkunft: { art: 'fund' },
+  },
+  rohgranat: {
+    name: 'Roher Granat', beschreibung: 'Ein dunkelroter Stein, so groß wie eine Haselnuss, noch ungeschliffen.',
+    herkunft: { art: 'fund' },
+  },
+  ruinenschluessel: {
+    name: 'Alter Schlüssel', beschreibung: 'Der Schlüssel von den Nordklippen, wieder ganz geschmiedet, mit einem Drachenkopf im Griff.',
+    herkunft: { art: 'werkbank' },
+  },
+  messingrohr: {
+    name: 'Messingrohr', beschreibung: 'Ein Rohr aus Messing aus der eisernen Truhe, an beiden Enden ein Gewinde, aber ohne Glas.',
+    herkunft: { art: 'fund' },
+  },
+  glaslinse: {
+    name: 'Kristalllinse', beschreibung: 'Ein Bergkristall, vom Wasser rund und klar geschliffen wie eine Linse.',
+    herkunft: { art: 'fund' },
+  },
+  fernrohr: {
+    name: 'Fernrohr', beschreibung: 'Messingrohr und Kristalllinse, an der Werkbank zusammengesetzt, für den Blick weit über die Gipfel.',
+    herkunft: { art: 'werkbank' },
+  },
 } as const satisfies Readonly<Record<string, GegenstandDef>>;
 export type GegenstandId = keyof typeof GEGENSTAENDE;
 export const GEGENSTAND_IDS = Object.keys(GEGENSTAENDE) as readonly GegenstandId[];
@@ -66,8 +95,9 @@ export interface GeruechtDef {
 }
 
 /**
- * Katalog der Gerüchte. Jedes gehört zu genau einer Schatzsuche (`SCHATZSUCHEN`): als ihre Ankündigung oder als
- * zusätzlicher Hinweis für die Karte. Sie kommen heute aus Ausflugsszenen (vorläufig).
+ * Katalog der Gerüchte. Jedes gehört zu genau einer Schatzsuche (`SCHATZSUCHEN`: als ihre Ankündigung oder als
+ * zusätzlicher Hinweis für die Karte) oder kündigt genau eine Expedition an (`EXPEDITIONEN`). Sie kommen aus
+ * Ausflugsszenen und von Expeditionen (vorläufig).
  */
 export const GERUECHTE = {
   koehlerin: { text: 'Der Förster erzählt von der alten Köhlerin. Bevor sie fortzog, soll sie im Wald etwas vergraben haben.' },
@@ -80,6 +110,11 @@ export const GERUECHTE = {
     text: 'Auf der größten Nebelinsel steht ein Steinkreis. Dort soll die Krone der Nebelkönigin liegen. Den Weg zeigt eine Sternkarte hinter der Klamm am Wolkenkamm.',
   },
   nebellied: { text: 'Ein Muschelsammler singt ein altes Lied von der Nebelkönigin und dem Ort, an dem ihre Krone ruht.' },
+  // Teil 3 (vorläufig): Gerüchte, die eine Expedition ankündigen.
+  kristallhoehlen: { text: 'Ein Fischer an den Nordklippen erzählt von Höhlen voller Kristall hinter dem Bergsee. Ohne Licht findet man dort nicht hinaus.' },
+  gletscher: {
+    text: 'Ein vergilbter Brief aus der Truhe: Hinter dem Wolkenkamm liegt der Himmelsgletscher. Den Weg hinauf sieht nur, wer ein gutes Glas hat.',
+  },
 } as const satisfies Readonly<Record<string, GeruechtDef>>;
 export type GeruechtId = keyof typeof GERUECHTE;
 export const GERUECHT_IDS = Object.keys(GERUECHTE) as readonly GeruechtId[];

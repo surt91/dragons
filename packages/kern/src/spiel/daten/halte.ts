@@ -9,8 +9,8 @@ export const HALTE = {
   /** Reihenfolge, wenn mehrere Anlässe zugleich halten (kleiner = zuerst gezeigt). */
   rang: {
     abschied: 0, bindungsmoment: 1, warnung: 2, schlupf: 3, kinderstube: 4, erwachsen: 5, gelege: 6, namenGeben: 7, brief: 8,
-    verpaarung: 9, phasenwechsel: 10, zuchtreif: 11, farbschlag: 12, festtag: 13, jahreszeit: 14,
-  } as Readonly<Record<HaltArt, number>>,
+    verpaarung: 9, phasenwechsel: 10, zuchtreif: 11, farbschlag: 12, festtag: 13, jahreszeit: 14, rueckkehr: 8,
+  } satisfies Readonly<Record<HaltArt, number>>,
   /** Warnung „Geld“: wenn die Truhe weniger als so viele Wochen der laufenden Kosten deckt (einmal je Jahreszeit). */
   geldWochen: 3,
   /** Gesehene Anlässe, die nicht mehr bestehen, vergisst das Spiel nach so vielen Wochen. */
@@ -36,4 +36,5 @@ export const HALT_TEXTE = {
   bindungsmoment: '{name} und du: {stufe}.',
   schwerpunktFrei: 'Ein Schwerpunkt ist frei.',
   abschied: '{name} ist zur Drachenruh geflogen.',
+  rueckkehr: '{name} ist von der Expedition zurück.',
 } as const;

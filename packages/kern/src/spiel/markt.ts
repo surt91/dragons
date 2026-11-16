@@ -9,6 +9,7 @@ import type { Phaenotyp } from '../genetik/phaenotyp.ts';
 import { trageEin } from '../abstammung.ts';
 import type { Zufall } from '../zufall.ts';
 import { MARKT, RUF } from './daten/wirtschaft.ts';
+import { abwesenheitsGrund } from './unterwegs.ts';
 import { mitLebensbuch } from './drachenleben.ts';
 import { erzeugeWildDrache } from './erzeugung.ts';
 import {
@@ -187,6 +188,8 @@ export function verkaufeDrache(stand: Spielstand, drachenId: string): { stand: S
   if (stand.wettbewerb.offeneStarts.some((x) => x.drachenId === drachenId)) {
     throw new Spielfehler('imWettbewerb', `${d.name} ist für einen Wettbewerb genannt.`);
   }
+  const weg = abwesenheitsGrund(stand, drachenId);
+  if (weg) throw new Spielfehler('unterwegs', weg);
   const erloes = verkaufspreis(stand, drachenId);
   const q = qualitaet(d, stand.woche);
   const rufAenderung = zuchtRuf(stand, q < MARKT.qualitaetSchlecht ? -1 : q > MARKT.qualitaetGut ? 1 : 0).ruf;

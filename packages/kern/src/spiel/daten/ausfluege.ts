@@ -65,6 +65,11 @@ export const WESEN_ZUEGE: Readonly<Record<WesenZug, { readonly attribut: 'mut' |
   neugierig: { attribut: 'intelligenz', ab: 62 },
 };
 
+/** Wesenszüge in Worten (Planung der Expeditionen: „hilft: mutig“). */
+export const WESEN_ZUG_NAMEN = {
+  mutig: 'mutig', vorsichtig: 'vorsichtig', gelassen: 'gelassen', ungestuem: 'ungestüm', ehrgeizig: 'ehrgeizig', neugierig: 'neugierig',
+} as const satisfies Readonly<Record<WesenZug, string>>;
+
 export interface AusflugErgebnisDef {
   readonly text: string;
   /** Zusätzliche Bindung (Grundwert vor Phasen- und Dämpfungsfaktor; der Ausflug selbst bringt `TAETIGKEITEN.ausflug.bindung`). */

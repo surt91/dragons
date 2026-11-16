@@ -52,7 +52,7 @@ export {
   type TechnikAnwendung, type TechnikLernweg, type TechnikWirkungDef,
 } from './daten/zuwendung.ts';
 export {
-  AUSFLUGSZIELE, ALLTAGSSZENEN, AUSFLUG, WESEN_ZUEGE, type AusflugszielId, type AusflugszielDef, type AusflugSzeneDef,
+  AUSFLUGSZIELE, ALLTAGSSZENEN, AUSFLUG, WESEN_ZUEGE, WESEN_ZUG_NAMEN, type AusflugszielId, type AusflugszielDef, type AusflugSzeneDef,
   type AusflugWahlDef, type AusflugErgebnisDef, type AusflugProbeDef, type AusflugVoraussetzung, type WesenZug,
 } from './daten/ausfluege.ts';
 export {
@@ -62,6 +62,23 @@ export {
   SCHATZSUCHEN, SCHATZSUCHE_IDS, SCHATZSUCHE_DER_SZENE, AUSFLUG_SZENEN, schatzsucheSzenen, quelleAlsVoraussetzung,
   type SchatzsucheDef, type SchatzsucheId, type SchatzsucheSchritt, type HinweisQuelle,
 } from './daten/schatzsuchen.ts';
+export {
+  REZEPTE, REZEPT_IDS, WERKBANK_TEXTE, WERKBANK_SZENEN, type RezeptDef, type RezeptId, type RezeptErgebnis, type EsseDef,
+} from './daten/werkbank.ts';
+export {
+  EXPEDITIONEN, EXPEDITION_IDS, EXPEDITION, EXPEDITION_TEXTE, type ExpeditionDef, type ExpeditionId, type ExpeditionErfolgDef,
+} from './daten/expeditionen.ts';
+export {
+  werkbank, pruefeFertigen, fertige, werkbankGebaut, rezeptFuer, gefertigterGegenstand, LEERE_WERKBANK,
+  type WerkbankInfo, type RezeptInfo, type RezeptZustand, type ZutatInfo, type EsseDrache,
+} from './werkbank.ts';
+export {
+  expeditionen, expeditionsPlanung, pruefeExpedition, brecheAuf,
+  type ExpeditionInfo, type ExpeditionZustand, type ExpeditionsPlanung, type ExpeditionsKandidat, type AusruestungsZeile,
+} from './expedition.ts';
+export {
+  unterwegs, istUnterwegs, abwesenheitsGrund, expeditionDes, halbzeitWoche, KEINE_EXPEDITIONEN, type Unterwegs,
+} from './unterwegs.ts';
 export { BINDUNGSMOMENTE, BINDUNGSMOMENT_MOEGLICHKEIT, BINDUNGSMOMENT_ABSENDER, type MomentWesen } from './daten/bindungsmomente.ts';
 export { HALTE, HALT_TEXTE } from './daten/halte.ts';
 export {
@@ -113,6 +130,7 @@ export {
 export {
   abenteuerbuch, abenteuerbuchSeite, pruefeAbenteuerbuchSeite, liesAbenteuerbuchSeite, karte, schatzsucheAbgeschlossen,
   type Abenteuerbuch, type AbenteuerbuchSeite, type AbenteuerbuchEintrag, type SzenenEintrag, type SchatzsucheEintrag, type SchrittEintrag,
+  type ExpeditionEintrag,
   type EintragZustand, type ErstesMal, type KartenZustand, type KartenOrt,
 } from './abenteuerbuch.ts';
 export { ausruestung, gegenstandsAngebot, pruefeGegenstandkauf, kaufeGegenstand, type GegenstandInfo } from './ausruestung.ts';

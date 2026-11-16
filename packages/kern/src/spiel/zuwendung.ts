@@ -25,6 +25,7 @@ import {
   type BesondererTagArt, type Disziplin, type Drache, type Ereignis, type FreierSchwerpunkt, type Jahreszeit, type Schwerpunkt,
   type SchwerpunktArt, type Spielstand, Spielfehler,
 } from './typen.ts';
+import { abwesenheitsGrund } from './unterwegs.ts';
 
 // ---------------------------------------------------------------- Schwerpunkte setzen
 
@@ -34,6 +35,8 @@ export function pruefeSchwerpunktZiel(stand: Spielstand, sp: Schwerpunkt): strin
   if (!def || def.art !== 'schwerpunkt') return 'Diese Tätigkeit ist kein Schwerpunkt.';
   const d = stand.drachen[sp.ziel];
   if (!d || !istEigen(d)) return 'Der Drache gehört nicht zum Gestüt.';
+  const weg = abwesenheitsGrund(stand, sp.ziel);
+  if (weg) return weg;
   if (sp.taetigkeit === 'trainieren') {
     if (!sp.disziplin || !(sp.disziplin in TRAINING)) return 'Bitte eine Disziplin zum Trainieren wählen.';
     if (d.status === 'ruhestand') return `${d.rufname} trainiert im Ruhestand nicht mehr.`;

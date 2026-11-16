@@ -1,0 +1,71 @@
+/**
+ * Wer gerade nicht im Gestüt ist (design/systeme/abenteuer.md, Expeditionen): Ein Drache auf Expedition bleibt in
+ * seinem Stall gemeldet (Status `stall`, seine Box bleibt frei für ihn), ist aber weg. Alle Prüfungen, die einen
+ * anwesenden Drachen verlangen (Start, Verpaarung, Ausflug, Training, Verkauf …), fragen hier, nicht über eigene
+ * Vergleiche. Liegt unter den Fachmodulen und kennt nur Daten und Grundlagen.
+ */
+import { EXPEDITIONEN, EXPEDITION_TEXTE, type ExpeditionId } from './daten/expeditionen.ts';
+import { fuelleText, kalender } from './grundlagen.ts';
+import type { ExpeditionsStand, LaufendeExpedition, Spielstand } from './typen.ts';
+
+/** Bedeutung des fehlenden Felds `Spielstand.expeditionen`: niemand unterwegs, nichts versucht. */
+export const KEINE_EXPEDITIONEN: ExpeditionsStand = { unterwegs: null, erlebt: {} };
+
+/** Der gespeicherte Stand der Expeditionen; fehlt er, ist niemand unterwegs. */
+export function expeditionenVon(stand: Spielstand): ExpeditionsStand {
+  return stand.expeditionen ?? KEINE_EXPEDITIONEN;
+}
+
+/** Die laufende Expedition dieses Drachen oder `null`. */
+export function expeditionDes(stand: Spielstand, drachenId: string): LaufendeExpedition | null {
+  const u = expeditionenVon(stand).unterwegs;
+  return u && u.drachenId === drachenId ? u : null;
+}
+
+/** Ist der Drache gerade unterwegs (auf Expedition)? */
+export function istUnterwegs(stand: Spielstand, drachenId: string): boolean {
+  return expeditionDes(stand, drachenId) !== null;
+}
+
+/** Warum der Drache gerade nicht da ist („Funkel ist auf Expedition.“), oder `null`, wenn er da ist. */
+export function abwesenheitsGrund(stand: Spielstand, drachenId: string): string | null {
+  const u = expeditionDes(stand, drachenId);
+  if (!u) return null;
+  return fuelleText(EXPEDITION_TEXTE.unterwegs, stand.drachen[drachenId] ?? null);
+}
+
+/** Für Anzeigen: wohin der Drache unterwegs ist und wann er zurückkommt. */
+export interface Unterwegs {
+  readonly drachenId: string;
+  readonly expedition: ExpeditionId;
+  readonly name: string;
+  /** Absolute Woche der Rückkehr. */
+  readonly zurueck: number;
+  /** „Zurück in Woche 14.“ (Woche im Jahr). */
+  readonly zurueckText: string;
+  /** Der Brief von unterwegs ist schon gekommen. */
+  readonly halbzeit: boolean;
+}
+
+/** Woche, in der der Brief von unterwegs kommt (Halbzeit, aufgerundet). */
+export function halbzeitWoche(u: LaufendeExpedition): number {
+  return u.aufbruch + Math.ceil(u.wochen / 2);
+}
+
+/** „Zurück in Woche 14.“ (Woche im Jahr der Rückkehr). */
+export function zurueckText(woche: number): string {
+  return fuelleText(EXPEDITION_TEXTE.zurueck, null, { woche: String(kalender(woche).wocheImJahr) });
+}
+
+/** Wer unterwegs ist (für Stall, Listen, Steckbrief, Anschlagbrett); leer, wenn alle da sind. */
+export function unterwegs(stand: Spielstand): Unterwegs[] {
+  const u = expeditionenVon(stand).unterwegs;
+  if (!u || !Object.hasOwn(EXPEDITIONEN, u.expedition)) return [];
+  const id = u.expedition as ExpeditionId;
+  const zurueck = u.aufbruch + u.wochen;
+  return [{
+    drachenId: u.drachenId, expedition: id, name: EXPEDITIONEN[id].name, zurueck,
+    zurueckText: zurueckText(zurueck),
+    halbzeit: stand.woche >= halbzeitWoche(u),
+  }];
+}

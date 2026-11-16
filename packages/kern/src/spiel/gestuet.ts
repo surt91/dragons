@@ -25,6 +25,10 @@ export function pruefeAusbau(stand: Spielstand, g: GebaeudeId): string | null {
   if (!def) return `Gebäude ${g} gibt es nicht.`;
   const preis = ausbauPreis(stand, g);
   if (preis === null) return `${def.name} ist voll ausgebaut.`;
+  if (def.braucht && gebaeudeStufe(stand, def.braucht.gebaeude) < def.braucht.stufe) {
+    const vorher = GEBAEUDE[def.braucht.gebaeude];
+    return `Dafür muss erst „${vorher.stufen[def.braucht.stufe - 1]!.name}“ gebaut sein.`;
+  }
   if (stand.gestuet.geld < preis) return `Dir fehlen ${Math.ceil(preis - stand.gestuet.geld)} Gold.`;
   return null;
 }
@@ -63,6 +67,7 @@ const BELEGT: { readonly [g in GebaeudeId]: (stand: Spielstand) => number } = {
   labor: belegteStellplaetze,
   kontor: () => 0,
   sonnenwiese: (stand) => ruhestaendler(stand).length,
+  werkbank: () => 0,
   praesentationsring: () => 0,
   flugparcours: () => 0,
   schiessstand: () => 0,

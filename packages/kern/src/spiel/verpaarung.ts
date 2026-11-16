@@ -14,6 +14,7 @@ import {
 import { freieNester, istZuchtreif, kalender, mitDrache, zufallsstrom } from './grundlagen.ts';
 import { type Drache, type Ei, type Spielstand, Spielfehler } from './typen.ts';
 import { gelegeChance, gelegeSpanne, legeEier } from './zucht.ts';
+import { abwesenheitsGrund } from './unterwegs.ts';
 
 /** Prüft eine Verpaarung; liefert den Grund, warum sie nicht geht, oder `null`. */
 export function pruefeVerpaarung(stand: Spielstand, mutterId: string, vaterId: string): string | null {
@@ -29,6 +30,10 @@ export function pruefeVerpaarung(stand: Spielstand, mutterId: string, vaterId: s
   if (m.geschlecht !== 'weiblich') return `${m.rufname} ist kein Weibchen.`;
   if (v.geschlecht !== 'maennlich') return `${v.rufname} ist kein Männchen.`;
   for (const d of [m, v]) if (d.status === 'ruhestand') return `${d.rufname} ist im Ruhestand.`;
+  for (const d of [m, v]) {
+    const weg = abwesenheitsGrund(stand, d.id);
+    if (weg) return weg;
+  }
   if (!istZuchtreif(m, s.woche)) return `${m.rufname} ist noch nicht zuchtreif.`;
   if (!istZuchtreif(v, s.woche)) return `${v.rufname} ist noch nicht zuchtreif.`;
   if (m.letzteVerpaarung === s.woche) return `${m.rufname} wurde diese Woche schon verpaart.`;

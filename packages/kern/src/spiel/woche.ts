@@ -36,6 +36,9 @@ import { brutWoche } from './zucht.ts';
 import { abschiedBeiHaltern, halterWoche } from './halter.ts';
 import { kinderstubeImWochenwechsel } from './kinderstube.ts';
 import { lehrauftraegeImWochenwechsel } from './trainingsplatz.ts';
+import { expeditionenImWochenwechsel } from './expedition.ts';
+import { istUnterwegs } from './unterwegs.ts';
+import { werkbankImWochenwechsel } from './werkbank.ts';
 import { gedenktafelBeimAbschied } from './trophaeenzimmer.ts';
 import { halterBriefe, zuchtbuchGebuehr } from './zuchtbuch.ts';
 import { DISZIPLINEN, type Drache, type Ereignis, type Finanzen, type FutterId, type Lebensphase, type Plan, type Spielstand, Spielfehler, type Wochenbericht } from './typen.ts';
@@ -204,7 +207,8 @@ export function beendeWoche(stand: Spielstand): { stand: Spielstand; bericht: Wo
       trainingsFaktor: (1 + COACH_TRAINING_JE_SKILL * (coach?.stufe ?? 0)) * eigenheitTrainingsFaktor(d0) * (JUNG.has(phase) ? mentorFaktor : 1)
         * (plan.training ? anlagenTrainingsFaktor(s, plan.training) : 1),
       erschoepfungsFaktor: hatEigenheit(d0, 'faulpelz') ? EIGENHEIT_WIRKUNG.faulpelzErschoepfung : 1,
-      ohneTraining: d0.status === 'ruhestand',
+      // Ruheständler und Drachen auf Expedition trainieren nicht.
+      ohneTraining: d0.status === 'ruhestand' || istUnterwegs(s, d0.id),
     });
     futter += r.kosten;
     ereignisse.push(...r.ereignisse);
@@ -310,6 +314,14 @@ export function beendeWoche(stand: Spielstand): { stand: Spielstand; bericht: Wo
   const lehre = lehrauftraegeImWochenwechsel(s);
   s = lehre.stand;
   ereignisse.push(...lehre.ereignisse);
+
+  // Werkbank (was bis zur nächsten Woche in Arbeit lag) und Expeditionen (Brief von unterwegs, Rückkehr).
+  const werkstueck = werkbankImWochenwechsel(s);
+  s = werkstueck.stand;
+  ereignisse.push(...werkstueck.ereignisse);
+  const expedition = expeditionenImWochenwechsel(s);
+  s = expedition.stand;
+  ereignisse.push(...expedition.ereignisse);
 
   let verbandsgebuehr = 0;
   if (neu.jahr !== datum.jahr) {

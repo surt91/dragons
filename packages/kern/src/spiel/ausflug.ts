@@ -44,6 +44,7 @@ import { BESONDERE_FUNDSTUECKE } from './daten/trophaeenzimmer.ts';
 import { nimmFundstueckAuf } from './fundstuecke.ts';
 import { STIMMUNGEN } from './daten/drachenleben.ts';
 import { type Ausflugsstand, type Drache, type Spielstand, Spielfehler } from './typen.ts';
+import { abwesenheitsGrund } from './unterwegs.ts';
 
 export interface AusflugszielInfo {
   readonly id: AusflugszielId;
@@ -58,6 +59,8 @@ export interface AusflugszielInfo {
 function drachenGrund(stand: Spielstand, drachenId: string): string | null {
   const d = stand.drachen[drachenId];
   if (!d || !istEigen(d)) return 'Der Drache gehört nicht zum Gestüt.';
+  const weg = abwesenheitsGrund(stand, drachenId);
+  if (weg) return weg;
   if (!AUSFLUG.abPhasen.includes(lebensphase(d, stand.woche))) return `${d.rufname} ist noch zu klein für einen Ausflug.`;
   return null;
 }

@@ -6,6 +6,7 @@ import { describe, expect, it } from 'vitest';
 import {
   ALLTAGSSZENEN, AUSFLUG_SZENEN, ausflugsziele, erzeugeZufall, BESONDERE_FUNDSTUECKE, GEGENSTAENDE, GEGENSTAND_IDS, GERUECHTE, GERUECHT_IDS, KARTE_LESEN, PROBE,
   SCHATZSUCHEN, SCHATZSUCHE_IDS, SELTENHEITEN, type Ausflugsstand, type GegenstandId, type SchatzsucheDef,
+  EXPEDITIONEN, EXPEDITION_IDS, REZEPTE, REZEPT_IDS, WERKBANK_SZENEN, gefertigterGegenstand, type ExpeditionErfolgDef,
   type Spielstand, abenteuerbuch, abenteuerbuchSeite, ausflugsProbe, ausruestung, beginneAusflug, besitztFundstueck, deserialisiere,
   gegenstandsAngebot, kartelesen, karte, kaufeGegenstand, laufenderAusflug, liesAbenteuerbuchSeite, pruefeAbenteuerbuchSeite,
   pruefeAusflugswahl, pruefeGegenstandkauf, quelleAlsVoraussetzung, schatzkarte, serialisiere, sichereHinweise, szeneMoeglich,
@@ -79,19 +80,24 @@ describe('Schatzsuchen als Daten', () => {
     }
   });
 
-  it('jedes Gerücht gehört zu genau einer Schatzsuche und kommt aus einer Szene; jeder Fund-Gegenstand ebenso', () => {
-    const zugehoerig = (g: string) => SCHATZSUCHE_IDS.filter((id) => SCHATZSUCHEN[id].geruecht === g
-      || SCHATZSUCHEN[id].karte.hinweise.some((h) => h.quelle.art === 'geruecht' && h.quelle.geruecht === g));
+  it('jedes Gerücht gehört zu genau einer Schatzsuche oder Expedition und kommt aus einer Szene oder Expedition; jeder Fund ebenso', () => {
+    const zugehoerig = (g: string) => [
+      ...SCHATZSUCHE_IDS.filter((id) => SCHATZSUCHEN[id].geruecht === g
+        || SCHATZSUCHEN[id].karte.hinweise.some((h) => h.quelle.art === 'geruecht' && h.quelle.geruecht === g)),
+      ...EXPEDITION_IDS.filter((id) => EXPEDITIONEN[id].bekannt.some((v) => v.art === 'geruecht' && v.geruecht === g)),
+    ];
     const ergebnisse: AusflugErgebnisDef[] = AUSFLUG_SZENEN.flatMap((x) => x.wahl.flatMap((w) => [w.ergebnis, ...(w.misslungen ? [w.misslungen] : [])]));
+    const vonExpeditionen = EXPEDITION_IDS.map((id): ExpeditionErfolgDef => EXPEDITIONEN[id].erfolg);
     for (const g of GERUECHT_IDS) {
       expect(zugehoerig(g), g).toHaveLength(1);
-      expect(ergebnisse.some((e) => e.geruecht === g), g).toBe(true);
+      expect(ergebnisse.some((e) => e.geruecht === g) || vonExpeditionen.some((e) => e.geruecht === g), g).toBe(true);
       expect(GERUECHTE[g].text.length).toBeGreaterThan(10);
     }
     for (const g of GEGENSTAND_IDS) {
       const h = GEGENSTAENDE[g].herkunft;
       if (h.art === 'haendler') expect(h.preis).toBeGreaterThan(0);
-      else expect(ergebnisse.some((e) => e.gegenstand === g), g).toBe(true);
+      else if (h.art === 'werkbank') expect(REZEPT_IDS.filter((r) => gefertigterGegenstand(REZEPTE[r].ergebnis) === g), g).toHaveLength(1);
+      else expect(ergebnisse.some((e) => e.gegenstand === g) || vonExpeditionen.some((e) => e.gegenstaende?.includes(g)), g).toBe(true);
       // Gegenstände sind Schlüssel: nur Name, Beschreibung, Herkunft – kein Feld, das Werte ändert.
       expect(Object.keys(GEGENSTAENDE[g]).sort()).toEqual(['beschreibung', 'herkunft', 'name']);
     }
@@ -138,8 +144,11 @@ function mitErgebnis(a: Ausflugsstand, def: AusflugSzeneDef, wahl: 0 | 1, e: Aus
   return normiert(vermerkeSzene(b, def, wahl, 'D', 0, e.schliesstAb === true));
 }
 
-/** Alle Folgestände: jede mögliche Szene mit jeder möglichen Wahl (bei Proben beide Ausgänge), jeder Kauf beim Händler. */
-function folgen(a: Ausflugsstand, szenen: readonly AusflugSzeneDef[]): Ausflugsstand[] {
+/**
+ * Alle Folgestände: jede mögliche Szene mit jeder möglichen Wahl (bei Proben beide Ausgänge), jeder Kauf beim Händler;
+ * mit `teil3` auch jede gelungene Expedition und jedes Rezept der Werkbank (Zutaten weg, Ergebnis da).
+ */
+function folgen(a: Ausflugsstand, szenen: readonly AusflugSzeneDef[], teil3 = false): Ausflugsstand[] {
   const neu: Ausflugsstand[] = [];
   for (const sz of szenen) {
     if (!szeneMoeglich(sz, a)) continue;
@@ -152,6 +161,22 @@ function folgen(a: Ausflugsstand, szenen: readonly AusflugSzeneDef[]): Ausflugss
   for (const g of GEGENSTAND_IDS) {
     if (GEGENSTAENDE[g].herkunft.art === 'haendler' && !a.gegenstaende.includes(g)) neu.push(normiert({ ...a, gegenstaende: [...a.gegenstaende, g] }));
   }
+  if (!teil3) return neu;
+  for (const id of EXPEDITION_IDS) {
+    const def = EXPEDITIONEN[id];
+    if (!alleErfuellt(def.bekannt, a) || !def.braucht.every((g) => a.gegenstaende.includes(g))) continue;
+    const e: ExpeditionErfolgDef = def.erfolg;
+    neu.push(normiert({
+      ...a, gegenstaende: [...new Set([...a.gegenstaende, ...(e.gegenstaende ?? [])])], geruechte: [...new Set([...a.geruechte, ...(e.geruecht ? [e.geruecht] : [])])],
+    }));
+  }
+  for (const id of REZEPT_IDS) {
+    const r = REZEPTE[id];
+    if (!r.zutaten.every((g) => a.gegenstaende.includes(g))) continue;
+    const ergebnis = gefertigterGegenstand(r.ergebnis);
+    const ohne = a.gegenstaende.filter((g) => !(r.zutaten as readonly GegenstandId[]).includes(g));
+    neu.push(normiert({ ...a, gegenstaende: ergebnis ? [...ohne, ergebnis] : ohne }));
+  }
   return neu;
 }
 
@@ -161,7 +186,7 @@ describe('Erreichbarkeit: keine Sackgasse, keine unerfüllbare Voraussetzung, ke
     let a: Ausflugsstand = { erlebt: {}, geruechte: [], gegenstaende: [] };
     for (let runde = 0; runde < 50; runde++) {
       const vorher = schluessel(a);
-      for (const f of folgen(a, AUSFLUG_SZENEN)) {
+      for (const f of folgen(a, AUSFLUG_SZENEN, true)) {
         a = normiert({
           erlebt: { ...a.erlebt, ...f.erlebt },
           geruechte: [...new Set([...a.geruechte, ...f.geruechte])], gegenstaende: [...new Set([...a.gegenstaende, ...f.gegenstaende])],
@@ -172,6 +197,9 @@ describe('Erreichbarkeit: keine Sackgasse, keine unerfüllbare Voraussetzung, ke
     expect([...a.geruechte].sort()).toEqual([...GERUECHT_IDS].sort());
     expect([...a.gegenstaende].sort()).toEqual([...GEGENSTAND_IDS].sort());
     for (const id of SCHATZSUCHE_IDS) for (const s of SCHATZSUCHEN[id].schritte) expect(a.erlebt[s.id], s.id).toBeDefined();
+    // Teil 3: Die Szenen hinter gefertigten Schlüsseln werden erreicht, und jede Expedition ist irgendwann bekannt und ausgerüstet.
+    for (const sz of WERKBANK_SZENEN) expect(a.erlebt[sz.id], sz.id).toBeDefined();
+    for (const id of EXPEDITION_IDS) expect(alleErfuellt(EXPEDITIONEN[id].bekannt, a), id).toBe(true);
   });
 
   it('jede Schatzsuche lässt sich aus jedem erreichbaren Stand noch abschließen (auch nach misslungenen Proben)', () => {
@@ -429,7 +457,11 @@ describe('Eine Schatzsuche Schritt für Schritt (Wrack in der Bucht)', () => {
       zustand: 'abgeschlossen', naechster: null, funde: ['Seekarte des Kapitäns'],
       schatz: { id: 'kompass', seltenheit: 'selten', drachenId: a, drache: 'Asche' },
     });
-    expect(karte(s).kueste).toEqual({ zustand: 'abgeschlossen', gehoben: ['wrack'], offen: false });
+    // Mit dem Wrack kennt das Gestüt die Expedition zu den Nordklippen (Teil 3); sie steht auf der Karte an der Küste.
+    expect(karte(s).kueste).toEqual({
+      zustand: 'abgeschlossen', gehoben: ['wrack'], offen: false,
+      expeditionen: [{ id: 'nordklippen', name: 'Die Nordklippen', zustand: 'geruecht', unterwegs: false }],
+    });
     // Danach kommt der Schritt nicht wieder; die Küste bietet wieder Alltägliches.
     expect(SCHATZSUCHEN.wrack.schritte.every((x) => !szeneMoeglich(SZENE(x.id), s.ausfluege))).toBe(true);
     expect(beginneAusflug(naechsteSaison(s), a, 'kueste').szene.szeneId).not.toMatch(/^wrack/);
@@ -530,7 +562,7 @@ describe('Abenteuerbuch', () => {
     s = waehleImAusflug(inSzene(s, a, 'nebelinseln-landung'), 1).stand;
     expect(abenteuerbuchSeite(s, 'nebelinseln')).toMatchObject({ besucht: true });
     expect(karte(s).nebelinseln).toMatchObject({ zustand: 'besucht', offen: true });
-    expect(karte(s).ruinen).toEqual({ zustand: 'unbekannt', gehoben: [], offen: false });
+    expect(karte(s).ruinen).toEqual({ zustand: 'unbekannt', gehoben: [], offen: false, expeditionen: [] });
   });
 
   it('Speichern und Laden: Gerüchte, Gegenstände und Gelesenes bleiben; fehlt das Gelesene, ist alles neu', () => {

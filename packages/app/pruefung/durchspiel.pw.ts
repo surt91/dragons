@@ -739,7 +739,7 @@ test('Zielschießen am Anschlagbrett', { tag: '@rauch' }, async ({ page }) => {
   await s.gehe('/?demo=zielschiessen#/stadt?fenster=anschlagbrett');
   pruefe((await s.warteAufFenster((t) => t === 'Anschlagbrett', 5000)) === 'Anschlagbrett', 'Anschlagbrett im Vorführstand „zielschiessen“');
   const plakate = await s.auswerten<string[]>(`[...document.querySelectorAll('[data-fensterschicht] [data-plakat]')].map((x) => x.dataset.disziplin)`);
-  pruefe(JSON.stringify(plakate) === JSON.stringify(['schau', 'rennen', 'zielschiessen']), `drei Plakate je Liga: ${plakate.join(', ')}`);
+  pruefe(JSON.stringify(plakate) === JSON.stringify(['schau', 'rennen', 'zielschiessen', 'kampf']), `vier Plakate je Liga: ${plakate.join(', ')}`);
   await s.foto('34-anschlagbrett-zielschiessen');
   await s.setzeHash('#/stadt?test=gut');
   pruefe(await s.klickeKnopf('Starts austragen'), 'Starts austragen (Zielschießen selbst geführt)');
@@ -802,7 +802,7 @@ test('Trainingsplatz: Anlage bauen, Lehrauftrag, Technik gelernt', async ({ page
   // Vorführstand „ausgebaut“: Flugjockey Wendel ist angestellt, der Trainingsplatz noch nicht gebaut
   await s.gehe('/?demo=ausgebaut&gold=20000#/kontor?fenster=bauplaene');
   pruefe((await s.warteAufFenster((t) => t === 'Baupläne', 5000)) === 'Baupläne', 'Baupläne am Bautisch');
-  pruefe((await s.zaehle('[data-fensterschicht] [data-bau-gruppe="trainingsplatz"] [data-bauplan]')) === 3, 'drei Anlagen in der Gruppe Trainingsplatz');
+  pruefe((await s.zaehle('[data-fensterschicht] [data-bau-gruppe="trainingsplatz"] [data-bauplan]')) === 4, 'vier Anlagen in der Gruppe Trainingsplatz');
   for (const stufe of [1, 2]) {
     pruefe(await s.klickeSelektor('[data-fensterschicht] [data-bauplan="flugparcours"] [data-ausbauen] button'), `Flugparcours Stufe ${stufe} bauen`);
     await s.warteAufMeldung('Fertig', 4000);

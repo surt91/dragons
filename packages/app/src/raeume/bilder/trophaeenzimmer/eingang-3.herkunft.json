@@ -7,9 +7,10 @@
   "verfahren": "wandvorlage",
   "wandvorlage": {
     "datei": "werkzeuge/raeume/vorlagen/trophaeenzimmer-wand-3.webp",
-    "blob": "19b04ec88c7ad4c536c3f2cdc2bc4b5866cedb25",
+    "blob": "fa4fb86118d6b8cbdd002eb912f6c625ecaafa5b",
     "x": 0
   },
+  "wandvorlage_beim_malen": "19b04ec88c7ad4c536c3f2cdc2bc4b5866cedb25",
   "kontext": null,
   "arbeitsgroesse": [
     1024,
@@ -23,37 +24,36 @@
   "ausgleich": {
     "matrix": [
       [
-        0.99618,
-        0.02429,
-        -4.69474
+        0.98957,
+        0.01784,
+        -0.10915
       ],
       [
-        0.02641,
-        0.96943,
-        5.3917
+        0.02785,
+        0.97075,
+        4.41388
       ]
     ],
     "rest": {
       "wiedergefunden": 0.714,
-      "versatz_median_px": 11.9,
-      "versatz_p90_px": 16.2,
-      "anteil_bis_3px": 0.0
+      "versatz_median_px": 13.3,
+      "versatz_p90_px": 17.7,
+      "anteil_bis_3px": 0.036
     },
     "nieten": [
       "dunkel 34%, außerhalb der dunklen Flächen der Vorlage 9% (Original mit Flecken)",
-      "verzogen (Maßstab 0.996 × 0.969)",
-      "nicht deckungsgleich (Rest Median 11.9 px, 0% ≤ 3 px)"
+      "nicht deckungsgleich (Rest Median 13.3 px, 4% ≤ 3 px)"
     ]
   },
   "farbe": {
     "faktor_mittel": [
-      0.972,
-      0.828,
-      0.808
+      0.982,
+      0.835,
+      0.82
     ],
     "faktor_spanne": [
       0.7,
-      1.294
+      1.296
     ]
   },
   "schnitt": {
@@ -62,49 +62,49 @@
         2,
         47
       ],
-      "abweichung": 300.0
+      "abweichung": 300.1
     }
   },
   "messung": {
     "kanten": {
       "Fachboden 1": {
         "soll": 342,
-        "ist": 340,
-        "abweichung": -2
+        "ist": 339,
+        "abweichung": -3
       },
       "Fachboden 2": {
         "soll": 472,
-        "ist": 471,
-        "abweichung": -1
+        "ist": 470,
+        "abweichung": -2
       },
       "Fachboden 3": {
         "soll": 602,
-        "ist": 598,
-        "abweichung": -4
+        "ist": 597,
+        "abweichung": -5
       },
       "Fachboden 4": {
         "soll": 732,
-        "ist": 731,
-        "abweichung": -1
+        "ist": 730,
+        "abweichung": -2
       }
     },
     "aus_raster": [],
     "papierrand": {
-      "links": -7.5,
-      "rechts": -0.9
+      "links": 4.0,
+      "rechts": -1.2
     },
     "farbflaechen": {},
     "saettigung": 0.673,
-    "helligkeit": 121.7
+    "helligkeit": 122.7
   },
   "naehte": {
     "eingang|ehrenhalle": {
-      "kante": 9.51,
-      "koernung": 12.97,
-      "hell": 2.19,
+      "kante": 9.42,
+      "koernung": 13.1,
+      "hell": 2.21,
       "ok": true
     }
   },
-  "geliefert": "2026-11-16 12:34",
+  "geliefert": "2026-11-16 13:27",
   "webp_qualitaet": 82
 }

@@ -51,7 +51,7 @@ GRENZE_HINTERGRUND = 0.03
 FARBIGKEIT = (0.30, 0.42)
 FARBIGKEIT_RAEUME = ("stall/stall-", "labor/labor-", "kontor/kontor-", "bruthaus/bruthaus-", "box/box-",
                      *(f"trophaeenzimmer/{a}-" for a in tz_abschnitte()))
-# Ausnahmen: Präfix → (eigene Spanne, Grund). Trophäenzimmer (ADR 0025): Rot ist gewollt und gefällt dem Auftraggeber
+# Ausnahmen: Präfix → (eigene Spanne, Grund). Trophäenzimmer (ADR 0026): Rot ist gewollt und gefällt dem Auftraggeber
 # (2026-11-17); die alten Bilder lagen bei 0,65, auf 0,4 entsättigt wurde die Tapete staubig rosa. Die Abschnitte von
 # 2026-11-17 liegen bei 0,61–0,72 (Stufe 1 Weinrot 0,61–0,64, Stufe 2 Karmin mit Gold 0,68–0,72, Stufe 3 0,63–0,68);
 # die Spanne der Ausnahme hält sie dort fest, statt jede Sättigung zu erlauben.
@@ -238,7 +238,7 @@ def naehte() -> bool:
         for (na, a), (nb, b) in zip(teile, teile[1:]):
             w = naht_sprung(a, b, rand)
             ok &= w["ok"]
-            print(f"Naht {na} | {nb}: Kante {w['kante']} (Körnung {w['koernung']}), hell {w['hell']}"
+            print(f"Naht {na} | {nb}: Kante {w['kante']} (Körnung {w['koernung']}), hell {w['hell']}, Spalte {w['spalte']} (innen {w['spalte_innen']})"
                   f"  {'ok' if w['ok'] else 'AUFFÄLLIG'}")
     return ok
 

@@ -7,9 +7,10 @@
   "verfahren": "wandvorlage",
   "wandvorlage": {
     "datei": "werkzeuge/raeume/vorlagen/trophaeenzimmer-wand-1.webp",
-    "blob": "db2c19123d57a6ddfa1a49be9aefac79ea3618a5",
+    "blob": "3e8cc540d35b180bae9a0d45d4042eaf49c3846b",
     "x": 2800
   },
+  "wandvorlage_beim_malen": "db2c19123d57a6ddfa1a49be9aefac79ea3618a5",
   "kontext": null,
   "arbeitsgroesse": [
     1024,
@@ -23,21 +24,21 @@
   "ausgleich": {
     "matrix": [
       [
-        0.99916,
-        0.00218,
-        -1.73387
+        0.99896,
+        0.00222,
+        -1.62185
       ],
       [
-        1e-05,
-        0.97678,
-        10.44971
+        2e-05,
+        0.97646,
+        10.47941
       ]
     ],
     "rest": {
       "wiedergefunden": 0.963,
       "versatz_median_px": 0.0,
       "versatz_p90_px": 1.9,
-      "anteil_bis_3px": 0.889
+      "anteil_bis_3px": 0.87
     },
     "nieten": []
   },
@@ -45,20 +46,20 @@
     "faktor_mittel": [
       1.066,
       1.087,
-      1.089
+      1.09
     ],
     "faktor_spanne": [
-      1.009,
-      1.197
+      1.01,
+      1.198
     ]
   },
   "schnitt": {
     "links": {
       "spalten": [
         2,
-        42
+        41
       ],
-      "abweichung": 171.5
+      "abweichung": 171.6
     },
     "rechts": {
       "spalten": [
@@ -72,33 +73,33 @@
     "kanten": {
       "Schubladenschrank Platte": {
         "soll": 600,
-        "ist": 601,
-        "abweichung": 1
+        "ist": 602,
+        "abweichung": 2
       }
     },
     "aus_raster": [],
     "papierrand": {
-      "links": 0.6,
-      "rechts": -0.9
+      "links": 0.7,
+      "rechts": -1.1
     },
     "farbflaechen": {},
     "saettigung": 0.614,
-    "helligkeit": 150.9
+    "helligkeit": 151.1
   },
   "naehte": {
     "vitrine|erinnerungen": {
-      "kante": 7.48,
-      "koernung": 7.45,
-      "hell": 1.74,
+      "kante": 7.8,
+      "koernung": 7.29,
+      "hell": 1.77,
       "ok": true
     },
     "erinnerungen|anbau-probe": {
-      "kante": 5.93,
-      "koernung": 17.22,
-      "hell": 0.96,
+      "kante": 5.65,
+      "koernung": 17.38,
+      "hell": 0.93,
       "ok": true
     }
   },
-  "geliefert": "2026-11-16 12:34",
+  "geliefert": "2026-11-16 13:24",
   "webp_qualitaet": 82
 }

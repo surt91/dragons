@@ -7,9 +7,10 @@
   "verfahren": "wandvorlage",
   "wandvorlage": {
     "datei": "werkzeuge/raeume/vorlagen/trophaeenzimmer-wand-1.webp",
-    "blob": "db2c19123d57a6ddfa1a49be9aefac79ea3618a5",
+    "blob": "3e8cc540d35b180bae9a0d45d4042eaf49c3846b",
     "x": 0
   },
+  "wandvorlage_beim_malen": "db2c19123d57a6ddfa1a49be9aefac79ea3618a5",
   "kontext": null,
   "arbeitsgroesse": [
     1024,
@@ -23,36 +24,36 @@
   "ausgleich": {
     "matrix": [
       [
-        0.9996,
-        0.00067,
-        -2.5951
+        1.00049,
+        0.00017,
+        -3.04727
       ],
       [
-        -0.00011,
-        0.9637,
-        11.50063
+        5e-05,
+        0.96361,
+        11.42225
       ]
     ],
     "rest": {
-      "wiedergefunden": 0.759,
+      "wiedergefunden": 0.741,
       "versatz_median_px": 1.4,
       "versatz_p90_px": 15.1,
-      "anteil_bis_3px": 0.463
+      "anteil_bis_3px": 0.444
     },
     "nieten": [
       "dunkel 20%, außerhalb der dunklen Flächen der Vorlage 7% (Original mit Flecken)",
       "verzogen (Maßstab 1.000 × 0.964)",
-      "nicht deckungsgleich (Rest Median 1.4 px, 46% ≤ 3 px)"
+      "nicht deckungsgleich (Rest Median 1.4 px, 44% ≤ 3 px)"
     ]
   },
   "farbe": {
     "faktor_mittel": [
       1.08,
       1.032,
-      1.007
+      1.006
     ],
     "faktor_spanne": [
-      0.902,
+      0.9,
       1.322
     ]
   },
@@ -60,9 +61,9 @@
     "rechts": {
       "spalten": [
         2,
-        46
+        45
       ],
-      "abweichung": 23.7
+      "abweichung": 23.8
     }
   },
   "messung": {
@@ -80,21 +81,21 @@
     },
     "aus_raster": [],
     "papierrand": {
-      "links": 3.1,
-      "rechts": -0.8
+      "links": 2.4,
+      "rechts": -0.7
     },
     "farbflaechen": {},
     "saettigung": 0.611,
-    "helligkeit": 138.1
+    "helligkeit": 138.9
   },
   "naehte": {
     "eingang|ehrenhalle": {
-      "kante": 6.94,
+      "kante": 7.03,
       "koernung": 8.32,
-      "hell": 0.29,
+      "hell": 0.27,
       "ok": true
     }
   },
-  "geliefert": "2026-11-16 12:34",
+  "geliefert": "2026-11-16 13:24",
   "webp_qualitaet": 82
 }

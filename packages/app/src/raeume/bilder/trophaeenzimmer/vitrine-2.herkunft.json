@@ -7,9 +7,10 @@
   "verfahren": "wandvorlage",
   "wandvorlage": {
     "datei": "werkzeuge/raeume/vorlagen/trophaeenzimmer-wand-2.webp",
-    "blob": "e14d795f869c0a576f1cb9113050006ea11e24d1",
+    "blob": "1f9560df87465dce21c423b247cec744859d68da",
     "x": 2000
   },
+  "wandvorlage_beim_malen": "e14d795f869c0a576f1cb9113050006ea11e24d1",
   "kontext": null,
   "arbeitsgroesse": [
     832,
@@ -36,7 +37,7 @@
     "rest": {
       "wiedergefunden": 0.762,
       "versatz_median_px": 0.0,
-      "versatz_p90_px": 8.0,
+      "versatz_p90_px": 10.5,
       "anteil_bis_3px": 0.5
     },
     "nieten": [
@@ -51,7 +52,7 @@
     ],
     "faktor_spanne": [
       0.7,
-      1.075
+      1.074
     ]
   },
   "schnitt": {
@@ -74,29 +75,29 @@
     "kanten": {},
     "aus_raster": [],
     "papierrand": {
-      "links": 0.6,
-      "rechts": -4.0
+      "links": 0.7,
+      "rechts": -4.1
     },
     "farbflaechen": {
       "Samt unter dem Raster": 0.996
     },
-    "saettigung": 0.716,
-    "helligkeit": 143.2
+    "saettigung": 0.719,
+    "helligkeit": 144.7
   },
   "naehte": {
     "ehrenhalle|vitrine": {
-      "kante": 7.28,
-      "koernung": 13.48,
+      "kante": 7.39,
+      "koernung": 13.79,
       "hell": 0.16,
       "ok": true
     },
     "vitrine|erinnerungen": {
-      "kante": 7.96,
-      "koernung": 7.4,
-      "hell": 1.43,
+      "kante": 8.36,
+      "koernung": 7.49,
+      "hell": 1.44,
       "ok": true
     }
   },
-  "geliefert": "2026-11-16 12:34",
+  "geliefert": "2026-11-16 13:25",
   "webp_qualitaet": 82
 }

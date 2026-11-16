@@ -1,6 +1,6 @@
 """Räume aus Abschnitten: Bilder, die an festen Grenzen nahtlos aneinander anschließen.
 
-Gebraucht für das Trophäenzimmer (ADR 0025: je Abschnitt und Kontor-Stufe ein Bild `trophaeenzimmer/<abschnitt>-
+Gebraucht für das Trophäenzimmer (ADR 0026: je Abschnitt und Kontor-Stufe ein Bild `trophaeenzimmer/<abschnitt>-
 <stufe>`, kachelbar für spätere Anbauten) und für die Werkecke rechts vom Labor. Zwei Verfahren:
 
 **Wandvorlage** (Trophäenzimmer; `Raum.wand`): Je Stufe entsteht zuerst eine leere Wand nach ihrer Skizze (Tapete,
@@ -24,7 +24,7 @@ Zeile angeglichen und an seinem linken Rand an den Nachbarn angeschlossen (`angl
 
 Aufträge sind Daten (`RAEUME`); geprüft wird je Kandidat die Lage der Möbel gegen `layout.py` (`messen`, Kanten auf
 Sollhöhe ± `TOLERANZ`, Papierrand an den Bildkanten) und je Naht der Farb- und Helligkeitssprung (`naht_sprung`,
-Schwellen `NAHT_KANTE_FAKTOR`, `NAHT_HELL_MAX`; auch die Naht zur Anbau-Probe, einem leeren Abschnitt rechts vom Grundzimmer).
+Schwellen `NAHT_KANTE_FAKTOR`, `NAHT_HELL_MAX`, `NAHT_SPALTE_MAX`; auch die Naht zur Anbau-Probe, einem leeren Abschnitt rechts vom Grundzimmer).
 
     python3 -I werkzeuge/raeume/abschnitte.py wand trophaeenzimmer 1 [--seeds=3,4,5,6]   # Wandvorlage: Kandidaten
     python3 -I werkzeuge/raeume/abschnitte.py wand-waehlen trophaeenzimmer 1 s5          # Kachel → vorlagen/
@@ -65,12 +65,22 @@ APP_BILDER = WURZEL / "packages" / "app" / "src" / "raeume" / "bilder"
 WERKZEUG = "werkzeuge/raeume/abschnitte.py"
 HOEHE = 900
 WAND_PERIODE = 1600        # Periode der Wandkachel (Vielfaches des Feldrasters skizzen.TZ_FELD)
+WAAGRECHT_GRENZE = 4.5     # Zeilen mit so wenig waagrechtem Wechsel (Grauwert je Spalte) sind reine Leisten
 WAND_UEBERLAPPUNG = 200    # so viel länger wird die Wand gemalt; über diese Breite werden die Enden überblendet
 LEUCHTER_ABSTAND = 18     # im Kasten eines Leuchters bleibt, was in der Zeichnung (ohne weichen Schein) um mehr als so
                           # viel (Grauwert) von der Wand abweicht
-WAND_ABSTAND = 30          # so weit um Möbel und Leuchter bleibt das Gemalte; weiter weg gilt die Wand der Vorlage
+# (früher: so weit um die Blöcke blieb das Gemalte, weich überblendet – mit 30 px lagen gemalte und vorgegebene Wand mit
+# einige Pixel versetzten Linien übereinander: waagrecht verschmierte Leisten neben den Möbeln, 2026-11-17, Stufe 3;
+# jetzt `moebel_saum`)
+WAND_ABSTAND = 8
+BODEN_SCHATTEN = 16       # so weit läuft der gemalte Kontaktschatten unter einem Möbel auf den Dielen aus
+AUFSATZ_FARBE = 35.0       # Aufsatz über einem Möbel: geglättet so viel (mittlerer RGB-Abstand) anders als die Wand
+SAUM = 28                  # so weit um die Blöcke der Möbel sucht `moebel_saum` überstehende gemalte Teile
+SAUM_FARBE = 22.0          # … die sich um mehr als so viel (mittlerer RGB-Abstand, geglättet) von der Wand abheben
 NAHT = 40                  # weiche Überblendung (px) zwischen eingesetzter Wand bzw. Nachbar und Neuem
 NAHT_HELL_MAX = 4.0        # Naht: Helligkeit der beiden Randzonen (Grauwert, je 60 Spalten, ganze Höhe) höchstens verschieden
+NAHT_SPALTE_MAX = 0.15     # Naht: Anteil der Zeilen mit einer einzeln abweichenden Spalte an der Grenze höchstens so
+                           # viel über dem Wert innerhalb der Ränder (Muster)
 NAHT_KANTE_FAKTOR = 1.5    # Naht: harte Kante (je 4 Spalten) höchstens so viel stärker als die Körnung daneben
 TOLERANZ = 6               # Kante eines Möbels höchstens so weit (px) von der Sollhöhe aus layout.py
 FARBFLAECHE_MIN = 0.85     # so viel einer Farbfläche (Samt über dem Raster der Vitrine) muss die Farbe tragen
@@ -115,6 +125,7 @@ class Raum:
     linien: dict[str, int] = field(default_factory=dict)   # Linien der Wandvorlage: Name → Soll-y der Kante
     # weitere Flächen, in denen das Gemalte bleibt (Leuchter: Das Modell malt sie breiter als den Block der Skizze)
     gemalt: Callable[[str, int], list] = lambda a, s: []
+    boden: int = HOEHE                                  # ab dieser Zeile beginnt der Boden (Möbelschatten, `moebel_saum`)
     # Flächen, die eine Farbe tragen müssen: (Name, (x0, y0, x1, y1), „blau“) – der Samt unter allen Feldern der Vitrine
     farbflaechen: Callable[[str, int], list] = lambda a, s: []
     nur_probe: tuple[str, ...] = ()                     # Abschnitte nur für die Anbau-Probe (nie geliefert)
@@ -133,7 +144,7 @@ def stil(farben: str) -> str:
     return s
 
 
-# ---------------------------------------------------------------- Trophäenzimmer (ADR 0025)
+# ---------------------------------------------------------------- Trophäenzimmer (ADR 0026)
 # Stimmung je Stufe (Bildliste in design/beobachtungen/raeume-und-bilder.md): Rot ist der Ausgangston, jede Stufe
 # prächtiger, aber derselbe Ort (Grundriss und Möbel aus layout.TROPHAEENZIMMER). Stufe 1 Weinrot mit dunkel gezeichnetem
 # Damast, Stufe 2 dunkles Karmin mit goldenem Damast, Fries und vergoldeten Feldrahmen, Stufe 3 Karmin-Purpur mit
@@ -231,7 +242,10 @@ def _tz_leuchter_flaechen(a: str, s: int) -> list:
     import skizzen  # noqa: PLC0415
     # Stufe 3: große Kristallleuchter, höher als der Block (Kasten 200 schnitt ihre Unterkante ab)
     h = 270 if s >= 3 else 200
-    return [(None, [(x - 125, 0), (x + 125, 0), (x + 125, h), (x - 125, h)]) for x in skizzen.TZ_LEUCHTER[a][s]]
+    # ±105 px: breit genug für die Arme, ohne die Pilaster bei 70–90 bzw. B − 90 … B − 70 zu streifen; über dem Fries
+    # (y < 90) nur die Aufhängung (±14 px), sonst blieben Flecken der gemalten Decke stehen (Vitrine 2)
+    return [(None, [(x - 14, 0), (x + 14, 0), (x + 14, 90), (x + 105, 90), (x + 105, h), (x - 105, h), (x - 105, 90),
+                    (x - 14, 90)]) for x in skizzen.TZ_LEUCHTER[a][s]]
 
 
 def _tz_pruefpunkte(a: str, s: int) -> list[tuple[str, int, int, int]]:
@@ -285,7 +299,7 @@ RAEUME: dict[str, Raum] = {
         raum=lambda s: TZ_RAUM[s], inhalt=_tz_inhalt, farben=lambda s: TZ_FARBEN[s],
         moebel=_tz_moebel, wand=lambda s: (f"skizze-trophaeenzimmer-wand-{s}", TZ_WAND[s]),
         rand=layout.TROPHAEENZIMMER["anschluss"]["rand"], pruefpunkte=_tz_pruefpunkte, nur_probe=("anbau-probe",),
-        gemalt=_tz_leuchter_flaechen, farbflaechen=lambda a, s: (
+        gemalt=_tz_leuchter_flaechen, boden=layout.TROPHAEENZIMMER["anschluss"]["fussleiste"], farbflaechen=lambda a, s: (
             [("Samt unter dem Raster", layout.tz_raster("vitrine", s, a), "blau")] if a == "vitrine" else []),
         # Kanten „dunkel oben, hell unten“: Goldkranz unter dem Deckenbalken, vergoldete Leiste über der Täfelung,
         # Dielen unter der Fußleiste (layout.TROPHAEENZIMMER["anschluss"])
@@ -419,10 +433,46 @@ def kachel_aus(roh: np.ndarray) -> tuple[np.ndarray, dict]:
     roh = roh.copy()
     roh[:, :2 * O] *= 1 + (faktor[:, None, :] - 1) * rampe
     a, b = roh[:, P:P + O], roh[:, :O]
+    # Die Linien (Gesims, Fries, Leiste) liegen in Anfang und Fortsetzung bis zu einigen Pixeln verschieden hoch; am
+    # Schnitt stand dann eine Stufe. Versatz je Zeilenband messen und beide über die Überlappung aufeinander zuziehen:
+    # links die Fortsetzung unverändert (schließt an Spalte P − 1 an), rechts der Anfang unverändert.
+    versatz = senkrechter_versatz(a, b)
+    t = np.arange(O, dtype=np.float32)[None, :] / max(1, O - 1)
+    yy, xx = np.mgrid[0:a.shape[0], 0:O].astype(np.float32)
+    dy = versatz[:, None]
+    a = np.stack([ndimage.map_coordinates(a[..., c], [yy - t * dy, xx], order=1, mode="nearest") for c in range(3)], 2)
+    b = np.stack([ndimage.map_coordinates(b[..., c], [yy + (1 - t) * dy, xx], order=1, mode="nearest") for c in range(3)],
+                 2)
     w, info = schnitt(a, b)
+    # Zeilen mit nur waagrechten Linien (Decke, Gesims, Leisten, Fußleiste): dort weich über die ganze Überlappung
+    # überblenden statt zu schneiden – ein Schnitt ließ an einer etwas dickeren Leiste eine Stufe stehen
+    quer = ndimage.gaussian_filter(np.abs(np.diff(a.mean(axis=2), axis=1)), (2, 6)).mean(axis=1)
+    flach = ndimage.gaussian_filter1d((quer < WAAGRECHT_GRENZE).astype(np.float32), 3)[:, None]
+    w = w * (1 - flach) + np.linspace(0, 1, O, dtype=np.float32)[None, :] * flach
     k = roh[:, :P].copy()
     k[:, :O] = a * (1 - w[..., None]) + b * w[..., None]
-    return k, {**info, "periode_gemalt": P + d}
+    return k, {**info, "periode_gemalt": P + d, "waagrechte_zeilen": int((flach > 0.5).sum()), "linienversatz": [round(float(versatz.min()), 1),
+                                                                    round(float(versatz.max()), 1)]}
+
+
+def senkrechter_versatz(a: np.ndarray, b: np.ndarray, suche: int = 12) -> np.ndarray:
+    """Senkrechter Versatz je Zeile (b gegen a: b(y) ≈ a(y − dy)), aus dem senkrechten Gradienten der Spaltenmittel in
+    Fenstern von 60 Zeilen, Median-geglättet. Fenster ohne Struktur bekommen den Wert der Nachbarn."""
+    ga = np.diff(ndimage.gaussian_filter1d(a.mean(axis=(1, 2)), 1.0))
+    gb = np.diff(ndimage.gaussian_filter1d(b.mean(axis=(1, 2)), 1.0))
+    mitten, werte = [], []
+    for m in range(40, len(ga) - 40, 20):
+        ref = ga[m - 30:m + 30]
+        if np.abs(ref).max() < 3:
+            continue
+        guete = [(float(np.dot(ref, gb[m - 30 + dd:m + 30 + dd])), dd) for dd in range(-suche, suche + 1)
+                 if m - 30 + dd >= 0 and m + 30 + dd <= len(gb)]
+        mitten.append(m)
+        werte.append(max(guete)[1])
+    if not mitten:
+        return np.zeros(a.shape[0], np.float32)
+    werte_g = ndimage.median_filter(np.array(werte, np.float32), 3)
+    return ndimage.gaussian_filter1d(np.interp(np.arange(a.shape[0]), mitten, werte_g), 6).astype(np.float32)
 
 
 def wand_messen(bild: np.ndarray, linien: dict[str, int] | None = None) -> dict:
@@ -576,6 +626,41 @@ def farbe_uebertragen(bild: np.ndarray, soll: np.ndarray, spalten: list[slice],
                       "faktor_spanne": [round(float(faktor.min()), 3), round(float(faktor.max()), 3)]}
 
 
+def moebel_saum(flaechen: list, bild: np.ndarray, wand: np.ndarray, boden: int) -> np.ndarray:
+    """Wo das Gemalte bleibt (0–1): im Block jedes Möbels (2 px erweitert), auf dem Boden darunter mit einem Schatten,
+    der über BODEN_SCHATTEN px ausläuft, und seitlich auf dem Boden (unterhalb von `boden`) im Saum von SAUM px dort,
+    wo sich das Gemalte deutlich von der Vorlage abhebt (Füße, Schatten). An der Wand gilt außerhalb des Blocks die
+    Vorlage, hart am Umriss: Dort lagen die Linien der gemalten Wand einige Pixel anders, jede Überblendung oder jeder
+    Saum ließ doppelte, verschmierte Leisten stehen (2026-11-17, Stufe 3). Aufsätze über dem Block (Giebel, Zier) fängt
+    `aufsaetze`. Schmale hohe Blöcke (Pilaster, ≤ 24 px) zählen nicht: Das Modell malt sie selten an die Stelle, und die
+    Wand der Vorlage hat keine."""
+    groesse = (bild.shape[1], bild.shape[0])
+    bloecke = [f for f in flaechen if not (max(q[0] for q in f[1]) - min(q[0] for q in f[1]) <= 24
+                                           and max(q[1] for q in f[1]) - min(q[1] for q in f[1]) > 300)]
+    kern = (moebel_maske(bloecke, groesse, 2, 0) > 0.5).astype(np.float32)
+    # Schatten unter dem Möbel: je Spalte unterhalb des untersten Blockpixels auslaufend
+    unten = np.where(kern.any(axis=0), kern.shape[0] - 1 - np.argmax(kern[::-1], axis=0), -1)
+    yy = np.arange(kern.shape[0])[:, None]
+    abstand = yy - unten[None, :]
+    schatten = np.where((unten[None, :] >= boden - 20) & (abstand > 0), np.clip(1 - abstand / BODEN_SCHATTEN, 0, 1), 0)
+    saum = (moebel_maske(bloecke, groesse, SAUM, 0) > 0.5) & (kern < 0.5) & (yy >= boden)
+    farbe = np.abs(ndimage.gaussian_filter(bild, (4, 4, 0)) - ndimage.gaussian_filter(wand, (4, 4, 0))).mean(axis=2)
+    seitlich = ndimage.binary_opening(saum & (farbe > SAUM_FARBE), iterations=2).astype(np.float32)
+    weit = np.maximum(np.maximum(kern, schatten), ndimage.gaussian_filter(seitlich, 3))
+    return np.maximum(ndimage.gaussian_filter(kern, 0.8), np.minimum(weit, 1.0))
+
+
+def aufsaetze(flaechen: list, hoehe: int = 60) -> list:
+    """Streifen über jedem großen Block der Skizze (über 80 px breit), in dem das Modell Aufsätze malt."""
+    aus = []
+    for _, punkte in flaechen:
+        xs, ys = [p[0] for p in punkte], [p[1] for p in punkte]
+        if max(xs) - min(xs) > 80 and max(ys) - min(ys) > 80:
+            x0, x1, y0 = min(xs) - 10, max(xs) + 10, min(ys)
+            aus.append((None, [(x0, y0 - hoehe), (x1, y0 - hoehe), (x1, y0 + 4), (x0, y0 + 4)]))
+    return aus
+
+
 def moebel_maske(flaechen: list, groesse: tuple[int, int], erweiterung: int = 12, weich: float = 8) -> np.ndarray:
     """Wo Möbel und Leuchter stehen (Blöcke der Skizze, `erweiterung` px erweitert, weich), 0–1."""
     m = Image.new("L", groesse, 0)
@@ -683,10 +768,20 @@ def naht_sprung(links: Image.Image, rechts: Image.Image, rand: int = 60, band: i
         return np.linalg.norm(pm - qm, axis=1)
 
     kante, koernung = je_band(a[:, -4:], b[:, :4]), je_band(a[:, -12:-8], a[:, -8:-4])
+    # einzelne dunkle (oder helle) Spalte an der Grenze: Anteil der Zeilen, in denen eine der Spalten ±2 um die Naht
+    # um mehr als 15 Grauwerte von ihren Nachbarn 3 px links und rechts abweicht (wie die Bildschirmprüfung in
+    # packages/app/pruefung/grafik.pw.ts); das Mittel über Bänder sah eine 1-px-Linie nicht
+    def spalten(g: np.ndarray, xs: range) -> float:
+        return max(float((np.abs(g[:, x] - (g[:, x - 3] + g[:, x + 3]) / 2) > 15).mean()) for x in xs)
+
+    spalte = spalten(np.concatenate([a[:, -8:], b[:, :8]], axis=1).mean(axis=2), range(6, 11))
+    # Vergleich: dieselbe Größe innerhalb beider Ränder (das gezeichnete Muster allein gibt 0,2–0,5)
+    spalte_innen = max(spalten(a[:, -60:-20].mean(axis=2), range(3, 37)), spalten(b[:, 20:60].mean(axis=2), range(3, 37)))
     w = {"kante": float(kante.mean()), "koernung": float(koernung.mean()),
-         "hell": float(abs(a[:, -rand:].mean() - b[:, :rand].mean()))}
+         "hell": float(abs(a[:, -rand:].mean() - b[:, :rand].mean())), "spalte": spalte, "spalte_innen": spalte_innen}
     w = {k: round(v, 2) for k, v in w.items()}
-    w["ok"] = bool(w["kante"] <= NAHT_KANTE_FAKTOR * w["koernung"] and w["hell"] <= NAHT_HELL_MAX)
+    w["ok"] = bool(w["kante"] <= NAHT_KANTE_FAKTOR * w["koernung"] and w["hell"] <= NAHT_HELL_MAX
+                   and w["spalte"] <= w["spalte_innen"] + NAHT_SPALTE_MAX)
     return w
 
 
@@ -723,8 +818,10 @@ def erzeugen(raum: str, stufe: int, abschnitt: str, seeds: list[int], neu: bool 
         alt = json.loads((o / f"{stem}.json").read_text()) if (o / f"{stem}.json").exists() else {}
         if roh.exists() and not neu and alt.get("prompt") == text:
             dauer = alt.get("dauer", 0)          # Rohbild vorhanden: nur neu auswerten
+            beim_malen = alt.get("wandvorlage_beim_malen") or (alt.get("wandvorlage") or {}).get("blob")
         else:
             dauer = _qwen(text, roh, groesse, seed, ref)
+            beim_malen = None
         bild = np.asarray(Image.open(roh).convert("RGB").resize((k + B, HOEHE), Image.LANCZOS), np.float32)
         info: dict = {}
         if r.wand is not None:
@@ -745,14 +842,29 @@ def erzeugen(raum: str, stufe: int, abschnitt: str, seeds: list[int], neu: bool 
             # mit anderem Muster und Ton (Stufe 2: golden statt dunkel gezeichneter Damast), im Spiel als Stufe
             # sichtbar, auch wenn die Grenze selbst stimmt. Gemalt bleiben Möbel, Leuchter und ihr Kontaktschatten
             # (Blöcke um WAND_ABSTAND px erweitert, weich überblendet).
-            weit = moebel_maske(r.moebel(abschnitt, stufe), (B, HOEHE), WAND_ABSTAND, 10)
-            # Leuchter: In ihrem Kasten bleibt nur, was sich deutlich von der Wand abhebt (sonst stand um die
+            weit = moebel_saum(r.moebel(abschnitt, stufe), fertig, wandstueck, r.boden)
+            # Leuchter und Aufsätze (Giebel über der Tür, Zier auf dem Gesims, ragen über den Block der Skizze): In
+            # ihrem Kasten bleibt nur, was sich in der Zeichnung deutlich von der Wand abhebt (sonst stand um die
             # Kristallleuchter ein hellerer Kasten); Schwelle LEUCHTER_ABSTAND im Grauwert, etwas erweitert, weich
             kasten = moebel_maske(r.gemalt(abschnitt, stufe), (B, HOEHE), 0, 0) > 0.5
+            # ohne die Streifen der Pilaster (schmale hohe Blöcke): Das Modell malt dort Stümpfe, die Vorlage hat keine
+            pilaster = [f for f in r.moebel(abschnitt, stufe) if max(q[0] for q in f[1]) - min(q[0] for q in f[1]) <= 24
+                        and max(q[1] for q in f[1]) - min(q[1] for q in f[1]) > 300]
+            oben = ((moebel_maske(aufsaetze(r.moebel(abschnitt, stufe)), (B, HOEHE), 0, 0) > 0.5)
+                    & ~(moebel_maske(pilaster, (B, HOEHE), 6, 0) > 0.5))
             d = (fertig - wandstueck).mean(axis=2)
             d = d - ndimage.gaussian_filter(d, 12)            # nur Zeichnung, kein weicher Lichtschein
-            unterschied = ndimage.gaussian_filter(np.abs(d), 1.5) > LEUCHTER_ABSTAND
-            leuchter = ndimage.binary_dilation(unterschied & kasten, iterations=4)
+            unterschied = ndimage.binary_dilation(ndimage.gaussian_filter(np.abs(d), 1.5) > LEUCHTER_ABSTAND,
+                                                  iterations=4)
+            # Aufsätze nur, wenn sie am Möbel hängen (sonst blieben Flecken gemalter Tapete über der Tür stehen)
+            # (nur Holz vor Tapete, d. h. ein deutlicher Farbunterschied der geglätteten Bilder, nicht versetztes Muster)
+            farbe = np.abs(ndimage.gaussian_filter(fertig, (4, 4, 0)) - ndimage.gaussian_filter(wandstueck, (4, 4, 0)))
+            holz = ndimage.binary_dilation(farbe.mean(axis=2) > AUFSATZ_FARBE, iterations=3)
+            lab, _ = ndimage.label((unterschied & holz & oben) | (weit > 0.5))
+            am_moebel = np.isin(lab, np.unique(lab[weit > 0.5])) & (lab > 0) & oben
+            # nur breite Teile (Giebel, Zier), keine schmalen Reste wie eine einzelne Kerze über der Tür
+            am_moebel = ndimage.binary_opening(am_moebel, iterations=10)
+            leuchter = (unterschied & kasten) | am_moebel
             weit = np.maximum(weit, ndimage.gaussian_filter(leuchter.astype(np.float32), 2))[..., None]
             fertig = wandstueck * (1 - weit) + fertig * weit
         elif kontext is not None:
@@ -771,6 +883,8 @@ def erzeugen(raum: str, stufe: int, abschnitt: str, seeds: list[int], neu: bool 
                 "wandvorlage": None if r.wand is None else {
                     "datei": f"werkzeuge/raeume/vorlagen/{raum}-wand-{stufe}.webp",
                     "blob": blob_sha1(VORLAGEN / f"{raum}-wand-{stufe}.webp"), "x": gx},
+                **({"wandvorlage_beim_malen": beim_malen} if beim_malen and r.wand is not None and beim_malen !=
+                   blob_sha1(VORLAGEN / f"{raum}-wand-{stufe}.webp") else {}),
                 "kontext": None if kontext is None else {"px": k},
                 "arbeitsgroesse": list(groesse), "stil": GEWAEHLT, "modell": qwen.MODELL_TURBO,
                 "prompt": text, "dauer": round(dauer, 1), "werkzeug": WERKZEUG, **info,

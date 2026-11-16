@@ -7,9 +7,10 @@
   "verfahren": "wandvorlage",
   "wandvorlage": {
     "datei": "werkzeuge/raeume/vorlagen/trophaeenzimmer-wand-1.webp",
-    "blob": "db2c19123d57a6ddfa1a49be9aefac79ea3618a5",
+    "blob": "3e8cc540d35b180bae9a0d45d4042eaf49c3846b",
     "x": 1000
   },
+  "wandvorlage_beim_malen": "db2c19123d57a6ddfa1a49be9aefac79ea3618a5",
   "kontext": null,
   "arbeitsgroesse": [
     1024,
@@ -23,21 +24,21 @@
   "ausgleich": {
     "matrix": [
       [
-        0.99483,
-        0.00109,
-        -0.75802
+        0.99494,
+        0.00127,
+        -0.85226
       ],
       [
-        -0.00033,
-        0.97398,
-        6.28033
+        -0.0006,
+        0.97375,
+        6.42678
       ]
     ],
     "rest": {
       "wiedergefunden": 0.963,
       "versatz_median_px": 0.0,
-      "versatz_p90_px": 3.0,
-      "anteil_bis_3px": 0.87
+      "versatz_p90_px": 5.9,
+      "anteil_bis_3px": 0.815
     },
     "nieten": []
   },
@@ -49,7 +50,7 @@
     ],
     "faktor_spanne": [
       1.014,
-      1.157
+      1.158
     ]
   },
   "schnitt": {
@@ -58,14 +59,14 @@
         2,
         47
       ],
-      "abweichung": 18.2
+      "abweichung": 18.6
     },
     "rechts": {
       "spalten": [
         2,
         47
       ],
-      "abweichung": 19.4
+      "abweichung": 20.2
     }
   },
   "messung": {
@@ -78,27 +79,27 @@
     },
     "aus_raster": [],
     "papierrand": {
-      "links": -2.2,
+      "links": -2.1,
       "rechts": -3.7
     },
     "farbflaechen": {},
     "saettigung": 0.618,
-    "helligkeit": 157.2
+    "helligkeit": 157.4
   },
   "naehte": {
     "eingang|ehrenhalle": {
-      "kante": 6.94,
+      "kante": 7.03,
       "koernung": 8.32,
-      "hell": 0.29,
+      "hell": 0.27,
       "ok": true
     },
     "ehrenhalle|vitrine": {
-      "kante": 7.04,
-      "koernung": 21.0,
-      "hell": 1.97,
+      "kante": 6.74,
+      "koernung": 20.84,
+      "hell": 1.92,
       "ok": true
     }
   },
-  "geliefert": "2026-11-16 12:34",
+  "geliefert": "2026-11-16 13:24",
   "webp_qualitaet": 82
 }

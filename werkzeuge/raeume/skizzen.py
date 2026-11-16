@@ -607,7 +607,7 @@ def _rechteck(x0: float, y0: float, x1: float, y1: float) -> list[tuple[float, f
     return [(x0, y0), (x1, y0), (x1, y1), (x0, y1)]
 
 
-# Tapete je Stufe (ADR 0025): Rot ist der Ausgangston, mit dem Ausbau tiefer und reicher (zur Abnahme)
+# Tapete je Stufe (ADR 0026): Rot ist der Ausgangston, mit dem Ausbau tiefer und reicher (zur Abnahme)
 _TZ_TAPETE = {1: WEINROT, 2: (132, 44, 48), 3: (116, 30, 42)}
 
 

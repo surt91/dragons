@@ -7,9 +7,10 @@
   "verfahren": "wandvorlage",
   "wandvorlage": {
     "datei": "werkzeuge/raeume/vorlagen/trophaeenzimmer-wand-2.webp",
-    "blob": "e14d795f869c0a576f1cb9113050006ea11e24d1",
+    "blob": "1f9560df87465dce21c423b247cec744859d68da",
     "x": 0
   },
+  "wandvorlage_beim_malen": "e14d795f869c0a576f1cb9113050006ea11e24d1",
   "kontext": null,
   "arbeitsgroesse": [
     1024,
@@ -23,37 +24,37 @@
   "ausgleich": {
     "matrix": [
       [
-        0.99966,
-        -0.00383,
-        -0.52614
+        1.00032,
+        -0.00444,
+        -0.86569
       ],
       [
-        -0.00162,
-        0.96796,
-        15.2925
+        -0.00197,
+        0.96835,
+        15.35977
       ]
     ],
     "rest": {
       "wiedergefunden": 0.796,
       "versatz_median_px": 2.2,
-      "versatz_p90_px": 15.1,
-      "anteil_bis_3px": 0.463
+      "versatz_p90_px": 15.0,
+      "anteil_bis_3px": 0.444
     },
     "nieten": [
       "dunkel 26%, außerhalb der dunklen Flächen der Vorlage 8% (Original mit Flecken)",
       "verzogen (Maßstab 1.000 × 0.968)",
-      "nicht deckungsgleich (Rest Median 2.2 px, 46% ≤ 3 px)"
+      "nicht deckungsgleich (Rest Median 2.2 px, 44% ≤ 3 px)"
     ]
   },
   "farbe": {
     "faktor_mittel": [
       1.07,
       0.921,
-      0.875
+      0.874
     ],
     "faktor_spanne": [
       0.7,
-      1.25
+      1.252
     ]
   },
   "schnitt": {
@@ -69,8 +70,8 @@
     "kanten": {
       "Fachboden 1": {
         "soll": 472,
-        "ist": 476,
-        "abweichung": 4
+        "ist": 475,
+        "abweichung": 3
       },
       "Fachboden 2": {
         "soll": 602,
@@ -79,27 +80,27 @@
       },
       "Fachboden 3": {
         "soll": 732,
-        "ist": 737,
-        "abweichung": 5
+        "ist": 736,
+        "abweichung": 4
       }
     },
     "aus_raster": [],
     "papierrand": {
-      "links": 2.9,
-      "rechts": 0.0
+      "links": 2.1,
+      "rechts": 0.2
     },
     "farbflaechen": {},
-    "saettigung": 0.679,
-    "helligkeit": 134.3
+    "saettigung": 0.677,
+    "helligkeit": 134.8
   },
   "naehte": {
     "eingang|ehrenhalle": {
-      "kante": 7.07,
-      "koernung": 9.04,
-      "hell": 1.56,
+      "kante": 7.1,
+      "koernung": 9.09,
+      "hell": 1.55,
       "ok": true
     }
   },
-  "geliefert": "2026-11-16 12:34",
+  "geliefert": "2026-11-16 13:25",
   "webp_qualitaet": 82
 }

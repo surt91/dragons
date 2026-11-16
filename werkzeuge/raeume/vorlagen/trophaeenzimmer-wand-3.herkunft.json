@@ -44,11 +44,16 @@
     "periode": 1600,
     "ueberlappung": 200,
     "spalten": [
-      38,
-      157
+      68,
+      174
     ],
-    "abweichung": 41.8,
-    "periode_gemalt": 1594
+    "abweichung": 40.3,
+    "periode_gemalt": 1594,
+    "waagrechte_zeilen": 209,
+    "linienversatz": [
+      -1.0,
+      0.0
+    ]
   },
-  "geliefert": "2026-11-16 12:00"
+  "geliefert": "2026-11-16 13:11"
 }

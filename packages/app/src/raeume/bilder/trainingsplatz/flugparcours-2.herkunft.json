@@ -1,0 +1,102 @@
+{
+  "art": "insitu",
+  "auftrag": "tp-flugparcours-2",
+  "seed": 8,
+  "prompt": "Expand the training course in this picture into its bigger, upgraded version: the course is bigger but not wider than before: the three masts stay and are now twice as tall, two more equally tall masts with long coloured pennants stand between them, and directly behind the masts rises a small, rounded hill of grey scree and boulders, no wider than the scree path in front. The meadow to the left and to the right of the course stays empty. The existing parts stay where they are and keep their look; the new parts are drawn from the same viewpoint, at the same scale and with the same line width. Everything else in the picture stays exactly unchanged; no shadows are added. Same hand-coloured pen drawing: warm brown ink line work with fine hatching, transparent watercolour washes and cream paper left open for the lights; no opaque paint, no smooth digital shading, no white borders or white outlines around anything.",
+  "referenzen": [
+    "insitu:tp-flugparcours-1:s3 (gerichtetes Fenster)"
+  ],
+  "hintergrund": "trainingsplatz/trainingsplatz",
+  "hintergrund_blob": "68adf4d582232f457e5f572cf4d27ea689af6426",
+  "rahmen": [
+    860,
+    460,
+    1360,
+    760
+  ],
+  "fenster": [
+    577,
+    300,
+    1.5
+  ],
+  "stil": "papier-federaquarell",
+  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+  "werkzeug": "werkzeuge/raeume/insitu.py",
+  "dauer": 6.1,
+  "freistellen": {
+    "prompt": "Keep the masts and the scree hill exactly as it is, with all its parts and colours. Paint everything else in the picture – the background, the walls, the floor and everything around it – in one flat, uniform pure green colour (#00FF00) without any texture, lines or shading. Nothing else changes.",
+    "seed": 3,
+    "ausschnitt": [
+      0,
+      0,
+      1600,
+      900
+    ]
+  },
+  "registrierung": {
+    "massstab": 1.01,
+    "dx": 6,
+    "dy": -2,
+    "korrelation": 0.7826
+  },
+  "urteil": "ok",
+  "bbox_buehne": [
+    822.3,
+    419.3,
+    1414.3,
+    740.7
+  ],
+  "zoom": 1.5,
+  "guete": 6.26,
+  "stem": "tp-flugparcours-2:s8",
+  "messung": {
+    "rechteck": [
+      0,
+      0,
+      1600,
+      866
+    ],
+    "drift_ring": 6.26,
+    "drift_global": 21.44,
+    "registrierung": {
+      "massstab": 1.0,
+      "dx": 0,
+      "dy": 0,
+      "korrelation": null
+    },
+    "flaeche_geraet": 180638,
+    "soll_flaeche": 185625,
+    "flaeche_objekt": 508442,
+    "flaeche_umfeld": 487787,
+    "randberuehrung": 0.0,
+    "hintergrund_anteil": 0.042,
+    "unten": 659,
+    "oben": 179,
+    "mitte_x": 794,
+    "hoehe": 730,
+    "breite": 1050,
+    "fuss_abstand": 43,
+    "mitte_abstand": -6,
+    "ok": true,
+    "schatten_bbox": [
+      0,
+      0,
+      1571,
+      858
+    ],
+    "glanz_bbox": [
+      266,
+      0,
+      1335,
+      743
+    ],
+    "freistellen": {
+      "iou_differenzmaske": 0.318,
+      "versatz": [
+        2,
+        -2
+      ]
+    }
+  },
+  "geliefert": "2026-11-16 01:39"
+}

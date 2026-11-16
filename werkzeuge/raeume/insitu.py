@@ -544,6 +544,11 @@ MARKE_APP = ("Image 1 shows {raum} with a red rectangular frame drawn on it. Dra
              + VERWEIS)
 INHALT_APP = ("Change only the {was} in this picture: {wie} Keep its shape, size and position and everything else in "
               "the picture exactly unchanged; no shadows are added. " + VERWEIS)
+# Ausbau einer Anlage (Auftrag mit `ausbau`): Die Bearbeitung darf über den Umriss der Basis hinaus wachsen
+AUSBAU_APP = ("Expand the {was} in this picture into its bigger, upgraded version: {wie} The existing parts stay where "
+              "they are and keep their look; the new parts are drawn from the same viewpoint, at the same scale and "
+              "with the same line width. Everything else in the picture stays exactly unchanged; no shadows are "
+              "added. " + VERWEIS)
 KEY_APP = ("Keep the {was} exactly as it is, with all its parts and colours. Paint everything else in the picture "
            "– the background, the walls, the floor and everything around it – in one flat, uniform pure {farbe} "
            "without any texture, lines or shading. Nothing else changes.")
@@ -568,6 +573,8 @@ _BOX = ("the inside of a big wooden stable box for a dragon: plank walls, a smal
         "wall, a shelf on the left wall and deep straw on the floor")
 _HOF = ("a hand-coloured map-like view of a green meadow seen from high above at an angle, with a winding dirt path, "
         "fir forests and single trees")
+_TRAININGSPLATZ = ("a wide summer meadow of a training ground with a low wooden fence, trees and a small shed at the "
+                   "back and a sandy path in front")
 _TOR = ("The gable end facing us is almost entirely one huge open double barn gate for dragons: the opening starts on "
         "the ground and reaches up into the gable to just below the roof ridge, much taller than the side walls, and "
         "it is nearly as wide as the whole gable end; the two gate leaves stand wide open, and inside it is dark. "
@@ -836,6 +843,45 @@ AUFTRAEGE: dict[str, dict] = {
                        "wie": "it is now winter: a thick cap of snow lies on its lid and the grass around the post is "
                               "covered with snow; the flag stays as it is."}
        for n in ("hof-briefkasten", "hof-briefkasten-fahne")},
+    # ---- Trainingsplatz (ADR 0022, 2026-11-16): Anlagen auf der leeren Wiese des Panoramas (Bühnen- = Bildpixel,
+    # keine Seitenreserve), Stellplatz i mit der Mitte der Vorderkante bei (layout.TRAININGSPLATZ mitten[i], 760),
+    # Bildteil höchstens 560 × 400. Stufe 1 bleibt niedriger als der Stellplatz, Stufe 2 ist ihre Erweiterung
+    # (`ausbau`: Bearbeitung des gerichteten Fensters der Stufe 1, darf über deren Umriss hinaus wachsen, `hoeher`).
+    # Menschenmaß: ein Mensch an der Vorderkante ≈ 190 px.
+    **{f"tp-{n}": {"hg": "trainingsplatz/trainingsplatz", "rahmen": (x - b // 2, 760 - h, x + b // 2, 760),
+                   "zoom": 1.5, "raum": _TRAININGSPLATZ, "was": w, "kurz": k, "desc": d + KEIN_TEXT}
+       for n, x, b, h, w, k, d in (
+        ("praesentationsring-1", 470, 560, 230, "a show ring of sand with a wooden board fence", "show ring",
+         "a low oval show ring standing on the meadow, seen from the front and a little from above: a flat arena of "
+         "raked pale sand enclosed all around by a low fence of horizontal wooden boards on short posts, about as "
+         "high as a man's hip, with a wide opening in the front; the sand inside is empty."),
+        ("flugparcours-1", 1110, 500, 300, "a training course with pennant masts", "masts and the scree path",
+         "a training course for flying dragons on the meadow: three tall, slender wooden masts of different heights "
+         "standing in a loose row from left to right, each with a small coloured pennant (red, blue, yellow) at its "
+         "top, and winding between their feet a broad path of loose grey scree and pebbles laid on the grass."),
+        ("schiessstand-1", 1750, 500, 200, "a simple target range", "targets and the bench with jugs",
+         "a simple target range on the meadow: three round targets of bound straw with painted red rings, each "
+         "standing upright on a wooden easel, in a row towards the back, and in front on the left a low wooden "
+         "bench with five brown clay jugs standing on it."),
+    )},
+    **{f"tp-{n}": {"basis": f"tp-{n[:-1]}1", "ausbau": True, "hoeher": hh, "was": w, "kurz": k, "wie": wie}
+       for n, hh, w, k, wie in (
+        ("praesentationsring-2", 1.7, "show ring", "show ring with grandstand and judges' desk",
+         "behind the ring now stands a small wooden grandstand with three rising rows of plank benches under a "
+         "striped red and white canvas roof, and beside the ring on the right a raised wooden judges' desk on a "
+         "little platform with three steps. The ring itself stays the same."),
+        # v1 (Seeds 3–6: „a long, rising slope … across the whole course“): Der Hang wurde ein Band mit geraden
+        # Kanten quer durchs ganze Fenster, Masten standen bis in die Nachbar-Stellplätze. v2 hält die Breite.
+        ("flugparcours-2", 1.3, "training course", "masts and the scree hill",
+         "the course is bigger but not wider than before: the three masts stay and are now twice as tall, two more "
+         "equally tall masts with long coloured pennants stand between them, and directly behind the masts rises a "
+         "small, rounded hill of grey scree and boulders, no wider than the scree path in front. The meadow to the "
+         "left and to the right of the course stays empty."),
+        ("schiessstand-2", 1.9, "target range", "target range with its lane, backstop and wind vanes",
+         "it is now a long shooting range: a straight lane of trampled sand runs from the front far back to a row "
+         "of four straw targets in front of a tall backstop wall of wooden planks, and at the side of the lane stand "
+         "two tall poles with white wind vanes and long streamers. The bench with the jugs stays in front."),
+    )},
     # Strohlager der Notunterbringung vorn im Gang (Anker not-1: x 760, y 884, b 300, h 80)
     "stall-strohlager": {"hg": "stall/stall-1", "rahmen": (610, 806, 910, 888), "zoom": 1.5, "raum": _STALL,
                          "was": "a straw bed on the floor",
@@ -904,7 +950,7 @@ def app_erzeugen(namen: list[str], seeds: tuple[int, ...], neu: bool) -> None:
             fenster = Image.open(APP_ORDNER / a["basis"] / f"{basis_stem}-fenster.png").convert("RGB")
             fenster.save(o / "fenster.png")
             fenster.resize(ARBEIT, Image.LANCZOS).save(o / "ref.png")
-            prompt = INHALT_APP.format(was=a["was"], wie=a["wie"])
+            prompt = (AUSBAU_APP if a.get("ausbau") else INHALT_APP).format(was=a["was"], wie=a["wie"])
             referenz = f"insitu:{a['basis']}:{basis_stem} (gerichtetes Fenster)"
         else:
             fenster = _fenster_bild(name)

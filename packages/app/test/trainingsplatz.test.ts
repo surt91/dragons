@@ -9,8 +9,8 @@ import {
 import { DEMOS } from '../src/lib/demo.ts';
 import { fensterAusText } from '../src/lib/fenster.ts';
 import { BAU_GRUPPE, gebaeudeBild, uebungsziele, uebungszielAusText, uebungszielText } from '../src/lib/trainingsplatz.ts';
-import { gibtBild, istPlatzhalter } from '../src/raeume/bilder.ts';
-import { STELLPLAETZE, STELLPLATZ_DER_ANLAGE, TRAININGSPLATZ } from '../src/raeume/daten/trainingsplatz.ts';
+import { BILDER, gibtBild, istPlatzhalter } from '../src/raeume/bilder.ts';
+import { ANLAGEN_LAGE, STELLPLAETZE, STELLPLATZ_DER_ANLAGE, TRAININGSPLATZ } from '../src/raeume/daten/trainingsplatz.ts';
 import { HOF } from '../src/raeume/daten/hof.ts';
 import { sichtbareNavigation, szeneFuer } from '../src/raeume/index.ts';
 import { coachesAmPlatz } from '../src/raeume/trainingsplatz.ts';
@@ -69,6 +69,22 @@ describe('Raum Trainingsplatz', () => {
     const mitten = Array.from({ length: STELLPLAETZE }, (_, i) => TRAININGSPLATZ.anker[`stellplatz-${i + 1}`]!);
     expect(tp).toContain(`"mitten": (${mitten.map((a) => a.x).join(', ')}), "fuss": ${mitten[0]!.y}, "stellplatz_breite": ${mitten[0]!.b},`);
     for (const a of mitten) expect([a.y, a.b]).toEqual([mitten[0]!.y, mitten[0]!.b]);
+  });
+
+  it('die gemalten Bildteile stehen dort, wo sie in situ gemalt wurden (Herkunft: bbox_buehne, Manifest: Fußpunkt)', () => {
+    const herkunft = import.meta.glob<{ bbox_buehne: [number, number, number, number] }>(
+      ['../src/raeume/bilder/trainingsplatz/*.herkunft.json', '../src/raeume/bilder/hof/trainingsplatz*.herkunft.json'],
+      { eager: true, import: 'default' });
+    const pruefe = (schluessel: string, a: { x: number; y: number; b?: number }, seitenreserve: number) => {
+      const h = Object.entries(herkunft).find(([pfad]) => pfad.endsWith(`/${schluessel}.herkunft.json`))?.[1];
+      expect(h, schluessel).toBeDefined();
+      const [x0, y0, x1, y1] = h!.bbox_buehne;
+      const { fuss } = BILDER[schluessel]!;
+      expect(Math.abs(a.x - (x0 + fuss![0] * (x1 - x0) - seitenreserve)), `${schluessel} x`).toBeLessThanOrEqual(1);
+      expect(Math.abs(a.y - (y0 + fuss![1] * (y1 - y0))), `${schluessel} y`).toBeLessThanOrEqual(1);
+      expect(Math.abs((a.b ?? 0) - (x1 - x0)), `${schluessel} b`).toBeLessThanOrEqual(1);
+    };
+    for (const [k, a] of Object.entries(ANLAGEN_LAGE)) pruefe(`trainingsplatz/${k}`, a, 0);
   });
 
   it('zeigt nur gebaute Anlagen, je Stufe ihr Bild (Platzhalter erkennbar), und davor die Coaches', () => {

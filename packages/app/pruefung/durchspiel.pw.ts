@@ -1206,7 +1206,8 @@ test('Trophäenzimmer: Pokal ansehen; im Modus Umräumen ziehen (Maus, Finger), 
 
   await test.step('Freie Plätze zeigen sich erst beim Zeigen', async () => {
     pruefe((await s.zaehle(`${einlage} [data-sichtbar]`)) === 0, 'ohne Zeigen ist kein Platz zu sehen');
-    const [x, y] = await mitte(page, `${einlage} [data-ablage="raster:pokalschrank:3,1"]`);
+    // ein freier Platz im Schrank (welcher frei ist, hängt an der Automatik)
+    const [x, y] = await mitte(page, `${einlage} [data-ablage^="raster:pokalschrank:"][data-frei]`);
     await page.mouse.move(x, y);
     pruefe(await s.warteAuf(`document.querySelectorAll('${einlage} [data-ablage^="raster:pokalschrank"][data-sichtbar]').length > 0`, 4000), 'beim Zeigen auf den Schrank: seine freien Plätze');
     await s.foto('95b-trophaeenzimmer-zeigen');

@@ -135,7 +135,7 @@ export const FENSTER: Eintrag[] = [
   ['58k-trophaeenzimmer-leer', '?demo=start#/trophaeenzimmer'],
   // ADR 0026: leer je Stufe, freie Plätze nur beim Zeigen, Leiste der Truhe bzw. des Schubladenschranks, ein gewähltes Stück
   ...[2, 3].map((stufe): Eintrag => [`58l-trophaeenzimmer-leer-stufe-${stufe}`, `?demo=start&stufen=kontor:${stufe}#/trophaeenzimmer`]),
-  ['58m-trophaeenzimmer-zeigen-pokalschrank', '?demo=trophaeenzimmer#/trophaeenzimmer?blick=0', [1600, 900], { klick: '[data-tz-bearbeiten]', fokus: '[data-ablage="raster:pokalschrank:3,1"]' }],
+  ['58m-trophaeenzimmer-zeigen-pokalschrank', '?demo=trophaeenzimmer#/trophaeenzimmer?blick=0', [1600, 900], { klick: '[data-tz-bearbeiten]', fokus: '[data-ablage^="raster:pokalschrank:"][data-frei]' }],
   ['58n-trophaeenzimmer-zeigen-ehrenplatz', '?demo=trophaeenzimmer#/trophaeenzimmer?blick=0.3', [1600, 900], { klick: '[data-tz-bearbeiten]', fokus: '[data-ablage="ehrenplatz:1"]' }],
   ['58o-trophaeenzimmer-leiste-truhe', '?demo=trophaeenzimmer#/trophaeenzimmer?blick=1', [1600, 900], { klick: ['[data-tz-bearbeiten]', '[data-tz-einlage] [data-ablage="truhe"]'] }],
   ['58p-trophaeenzimmer-leiste-schubladenschrank', '?demo=trophaeenzimmer#/trophaeenzimmer?blick=1', [1280, 720], { klick: ['[data-tz-bearbeiten]', '[data-tz-einlage] [data-ablage="schubladenschrank"]'] }],

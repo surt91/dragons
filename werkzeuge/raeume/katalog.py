@@ -556,6 +556,12 @@ _ZUECHTER = {
                  "double-breasted riding coat of matte, heavy sky-blue wool with a high brown leather collar and "
                  "brown leather straps buckled across the chest, a white shirt, a pair of old brass flying goggles "
                  "hanging around her neck, no hat."),
+    "silberquell": ("portraets/haendlerin",
+                    "A learned woman doctor and dragon breeder of about fifty-five, a scholar who breeds by tables: "
+                    "curious, attentive eyes behind small round spectacles, the head tilted a little as if about to "
+                    "ask a question, a thoughtful half-smile, greying chestnut hair in a loose bun with a pencil "
+                    "stuck through it, a mustard-ochre waistcoat over a white blouse with a narrow dark ribbon tie "
+                    "and a dark brown tweed jacket, a small magnifying glass on a chain."),
 }
 for _id, (_vorbild, _wer) in _ZUECHTER.items():
     ZIELE[f"portraets/zuechter-{_id}"] = ("sprite", 600)

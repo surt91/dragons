@@ -26,6 +26,7 @@ import FarbschlagFenster from './FarbschlagFenster.svelte';
 import FinanzenFenster from './FinanzenFenster.svelte';
 import FutterplanFenster from './FutterplanFenster.svelte';
 import GeraetFenster from './GeraetFenster.svelte';
+import GruendenFenster from './GruendenFenster.svelte';
 import GeraeteFenster from './GeraeteFenster.svelte';
 import GeraetehaendlerFenster from './GeraetehaendlerFenster.svelte';
 import GesindeFenster from './GesindeFenster.svelte';
@@ -156,6 +157,7 @@ const FENSTER: { readonly [A in FensterArt]: Eintrag<A> } = {
   sonnenwiese: (_, schliessen) => zeige(SonnenwieseFenster, { schliessen }),
   menue: (_, schliessen) => zeige(MenueFenster, { schliessen }),
   einstieg: (_, schliessen) => zeige(EinstiegFenster, { schliessen }),
+  gruenden: (f, schliessen) => zeige(GruendenFenster, { schritt: f.schritt, grad: f.grad, schliessen }),
   handbuch: (f, schliessen) => zeige(HandbuchFenster, { eintrag: f.eintrag, schliessen }),
 };
 

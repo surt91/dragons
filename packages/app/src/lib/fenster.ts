@@ -6,7 +6,7 @@
  * `WEGKLICKBAR` (unten) und in der Registrierung der Komponenten (fenster/fensterarten.ts).
  */
 import {
-  type AnlageId, type BriefArt, type GebaeudeId, type GeraetId, type ProbenErgebnis, type RivaleId, type SpielArt, type Spielstand, type TagErgebnis,
+  type AnlageId, type BriefArt, type Schwierigkeit, type GebaeudeId, type GeraetId, type ProbenErgebnis, type RivaleId, type SpielArt, type Spielstand, type TagErgebnis,
   type Taetigkeit, type Uebungsziel, type WandstueckId, istRivaleId, istSpielArt,
 } from '@drachen/kern';
 import { istAnlage, uebungszielAusText } from './trainingsplatz.ts';
@@ -32,6 +32,21 @@ const istHaendlerReiter = (x: string): x is HaendlerReiter => (HAENDLER_REITER a
 export const NOTIZBUCH_REITER = ['notizbuch', 'ahnen'] as const;
 export type NotizbuchReiter = (typeof NOTIZBUCH_REITER)[number];
 const istNotizbuchReiter = (x: string): x is NotizbuchReiter => (NOTIZBUCH_REITER as readonly string[]).includes(x);
+
+/** Schritte beim Gründen: Urkunde, Startweg, dann Gründungsmarkt oder Gründerwerkstatt. */
+export const GRUENDEN_SCHRITTE = ['urkunde', 'start', 'markt', 'werkstatt'] as const;
+export type GruendenSchritt = (typeof GRUENDEN_SCHRITTE)[number];
+const istGruendenSchritt = (x: string): x is GruendenSchritt => (GRUENDEN_SCHRITTE as readonly string[]).includes(x);
+
+/** Voreinstellung aus der Adresse: `schwer`, `normal` (= `ausgewogen`) oder `sandbox`. */
+export function gradAusText(x: string | undefined): Schwierigkeit | null {
+  switch (x) {
+    case 'schwer': return 'schwer';
+    case 'normal': case 'ausgewogen': return 'ausgewogen';
+    case 'sandbox': return 'sandbox';
+    default: return null;
+  }
+}
 
 /** Linke Seite des Zuchtbuchs: Stammbaum der Linie oder die zwölf Plätze. */
 export type ZuchtbuchReiter = 'stammbaum' | 'eingetragen';
@@ -131,6 +146,11 @@ export type FensterAuftrag =
   | { art: 'sonnenwiese' }
   | { art: 'menue' }
   | { art: 'einstieg' }
+  /**
+   * Gestüt gründen (ADR 0031): Urkunde, Startweg, Gründungsmarkt bzw. Gründerwerkstatt. `schritt` und `grad` schlagen
+   * einen Schritt mit einer Voreinstellung auf (Vorführadressen `?gruenden=werkstatt&voreinstellung=normal`).
+   */
+  | { art: 'gruenden'; schritt?: GruendenSchritt; grad?: Schwierigkeit }
   /** Handbuch: alle Erklärungen des Katalogs nach Themen, optional bei einem Eintrag aufgeschlagen. */
   | { art: 'handbuch'; eintrag?: string };
 
@@ -159,6 +179,8 @@ const WEGKLICKBAR: { readonly [A in FensterArt]: boolean } = {
   ergebnis: true, post: true, brief: true, kalender: true, einraeumen: true, truhe: true, schubladenschrank: true,
   erinnerung: true, wandstueck: true, finanzen: true, notizbuch: true, rivale: true, pinnwand: true, aktenschrank: true, sonnenwiese: true,
   menue: true, einstieg: true,
+  // Gründen ohne Siegel: Beim ersten Start geht es klassisch weiter, sonst bleibt der laufende Stand
+  gruenden: true,
   handbuch: true,
 };
 
@@ -287,6 +309,10 @@ const KURZTEXT: { readonly [A in FensterArt]: KurztextLeser<A> } = {
   sonnenwiese: nurArt('sonnenwiese'),
   menue: nurArt('menue'),
   einstieg: nurArt('einstieg'),
+  gruenden: (wert, zusatz) => {
+    const grad = gradAusText(zusatz);
+    return { art: 'gruenden', ...(istGruendenSchritt(wert) ? { schritt: wert } : {}), ...(grad ? { grad } : {}) };
+  },
   handbuch: (wert) => (wert ? { art: 'handbuch', eintrag: wert } : { art: 'handbuch' }),
 };
 

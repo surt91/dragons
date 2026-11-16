@@ -355,8 +355,10 @@ describe('Stücke im Raum', () => {
         expect(flaeche(sz, `rahmen-${i}`)).toBeUndefined();
       }
     });
+    // ein neues Gestüt hat nur seine Gründungsurkunde an der Wand (ADR 0031), vorläufig mit dem Bild der Meisterurkunde
     const leer = szeneFuer('trophaeenzimmer', neuesSpiel(7));
-    expect(leer.objekte).toHaveLength(0);
+    expect(leer.objekte.map((o) => o.id)).toEqual(['wandstueck-gruendungsurkunde']);
+    expect(objekt(leer, 'wandstueck-gruendungsurkunde')).toMatchObject({ art: 'bild', bild: 'trophaeenzimmer/wandstueck-meisterurkunde', platzhalter: true });
     expect(objekt(szeneFuer('trophaeenzimmer', demo), 'wandstueck-meisterurkunde')).toMatchObject({ art: 'bild', bild: 'trophaeenzimmer/wandstueck-meisterurkunde' });
   });
 

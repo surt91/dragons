@@ -9,7 +9,7 @@
  * Vorführstände (`?demo=start|ausgebaut|zucht|…`, siehe demo.ts) werden nicht gespeichert – für Aufnahmen und Tests.
  */
 import {
-  GERAETE, type GeraetId, type Spielstand, type WeiterErgebnis, type Zeitraumbericht, beginneAusflug, naechsteWoche, neuesSpiel as kernNeuesSpiel,
+  GERAETE, type GeraetId, type NeuesSpielOptionen, type Spielstand, type WeiterErgebnis, type Zeitraumbericht, beginneAusflug, naechsteWoche, neuesSpiel as kernNeuesSpiel,
   serialisiere, weiter as kernWeiter,
 } from '@drachen/kern';
 import {
@@ -59,6 +59,13 @@ class Spiel {
   gesichert = $state<Date | null>(null);
   /** Vorführstand: wird nicht gespeichert. */
   readonly demo: DemoName | null = demoAusAdresse();
+  /**
+   * Erster Start ohne gespeicherten Stand und ohne `?seed=`: Die App bietet „Gestüt gründen“ an. Bis zum Siegel läuft
+   * ein klassisches Spiel; wer das Gründen schließt, spielt es (wie vor der Gründungsurkunde).
+   */
+  gruendungAnbieten = $state(false);
+  /** `?seed=<n>` aus der Adresse: Weltsamen beim Gründen (Tests, Vorführadressen), sonst `null`. */
+  readonly adressSeed: number | null = seedAusAdresse();
 
   private naechsteMeldung = 1;
   private speicherTimer: ReturnType<typeof setTimeout> | null = null;
@@ -108,8 +115,9 @@ class Spiel {
       this.einstieg = this.leseEinstieg() === false;
       this.bericht = this.leseBericht();
     } else {
-      this.stand = kernNeuesSpiel(seedAusAdresse() ?? zufallsSeed());
+      this.stand = kernNeuesSpiel(this.adressSeed ?? zufallsSeed());
       this.einstieg = true;
+      this.gruendungAnbieten = this.adressSeed === null;
       if (geladen.art === 'fehler') {
         // Beschädigten Stand nicht stillschweigend überschreiben: als Sicherung ablegen
         try {
@@ -168,12 +176,23 @@ class Spiel {
     return r;
   }
 
-  neuesSpiel(seed: number = zufallsSeed(), gestuetName?: string): void {
-    this.stand = kernNeuesSpiel(seed, gestuetName ? { gestuetName } : {});
+  /**
+   * Gründet ein neues Gestüt (ADR 0031): Urkunde, Voreinstellung, Startweg mit Gründern. Erst hier wird der laufende Stand
+   * ersetzt; bei einem Spielfehler bleibt er unberührt und die Meldung erscheint. Liefert, ob es gelang.
+   */
+  gruende(seed: number, optionen: NeuesSpielOptionen): boolean {
+    try {
+      this.stand = kernNeuesSpiel(seed, optionen);
+    } catch (e) {
+      this.melde(fehlerMelden(e), 'fehler');
+      return false;
+    }
     this.bericht = null;
     this.einstieg = true;
+    this.gruendungAnbieten = false;
     this.schreibeEinstieg(false);
-    this.melde('Ein neues Spiel hat begonnen.', 'info');
+    this.melde(`Das Gestüt ${this.stand.gestuet.name} ist gegründet.`, 'erfolg');
+    return true;
   }
 
   /** Lädt einen Spielstand aus Dateitext (`titel`: Name eines vorbereiteten Stands); bei Fehlern bleibt alles, wie es war. */

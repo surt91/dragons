@@ -1,0 +1,124 @@
+/**
+ * Pinnwand im Kontor (ADR 0030): Arten der Einträge, ihre Gruppen in der Übersicht, die Form des Zettels im Raum, die
+ * Grunddringlichkeit und die Texte. Was an der Pinnwand hängt, ist ganz aus dem Spielstand abgeleitet (`pinnwand.ts`).
+ *
+ * Alle Zahlen und Texte sind vorläufig und vom Auftraggeber abzunehmen.
+ */
+import type { BriefArt } from '../typen.ts';
+
+/** Gruppen der Übersicht, in dieser Reihenfolge. Eine Gruppe ohne Einträge wird nicht gezeigt. */
+export const PINNWAND_GRUPPEN = ['auftraege', 'hinweise', 'unterwegs', 'festtag', 'laufendes', 'zeitung'] as const;
+export type PinnwandGruppe = (typeof PINNWAND_GRUPPEN)[number];
+
+/** Überschrift je Gruppe (Beschriftung, höchstens drei Wörter). */
+export const PINNWAND_GRUPPE = {
+  auftraege: { name: 'Aufträge' },
+  hinweise: { name: 'Hinweise' },
+  unterwegs: { name: 'Unterwegs' },
+  festtag: { name: 'Nächster Festtag' },
+  laufendes: { name: 'Laufendes' },
+  zeitung: { name: 'Aus der Zeitung' },
+} as const satisfies Readonly<Record<PinnwandGruppe, { readonly name: string }>>;
+
+/**
+ * Arten von Einträgen. Jede Art hat genau eine Quelle in `pinnwand.ts` (vollständige Tabelle); eine neue Art – etwa
+ * die Schonung eines Drachen nach einer Blessur – ist ein Eintrag hier und eine Quelle dort.
+ *
+ * - `auftrag`: angenommener Auftrag mit Frist. Anschlussstelle für den Block „Markt und Aufträge“; heute ohne Quelle.
+ * - `geruecht`: eine Schatzsuche, von der das Gestüt nur ein Gerücht kennt.
+ * - `schatzsuche`: eine begonnene Schatzsuche mit ihrem nächsten Schritt.
+ * - `expedition`: eine bekannte Expedition, die noch niemand versucht hat.
+ * - `unterwegs`: ein Drache auf Expedition.
+ * - `festtag`: der nächste Festtag mit den eigenen Nennungen.
+ * - `lehrauftrag`: ein laufender Lehrauftrag.
+ * - `schlupf`: ein Ei kurz vor dem Schlupf.
+ * - `brief`: ein ungelesener Brief, der etwas verlangt (`PINNWAND_BRIEF`).
+ * - `ausschnitt`: Zeitungsausschnitt über einen Rivalen (`AUSSCHNITT_ANLAESSE`).
+ */
+export const PINNWAND_ARTEN = [
+  'auftrag', 'geruecht', 'schatzsuche', 'expedition', 'unterwegs', 'festtag', 'lehrauftrag', 'schlupf', 'brief', 'ausschnitt',
+] as const;
+export type PinnwandArt = (typeof PINNWAND_ARTEN)[number];
+
+/** Form des Zettels im Raum: Notizzettel, Zeitungsausschnitt, Brief bzw. Auftrag. */
+export const ZETTELFORMEN = ['zettel', 'ausschnitt', 'brief'] as const;
+export type Zettelform = (typeof ZETTELFORMEN)[number];
+
+/**
+ * Je Art: Gruppe der Übersicht, Form des Zettels und Grunddringlichkeit (größer = dringender). Rückt eine Frist näher,
+ * kommt `PINNWAND.fristBonus` je Woche hinzu (höchstens `PINNWAND.fristWochen` Wochen voraus).
+ */
+export const PINNWAND_ART = {
+  auftrag: { gruppe: 'auftraege', form: 'brief', dringlichkeit: 60 },
+  geruecht: { gruppe: 'hinweise', form: 'zettel', dringlichkeit: 20 },
+  schatzsuche: { gruppe: 'hinweise', form: 'zettel', dringlichkeit: 30 },
+  expedition: { gruppe: 'hinweise', form: 'zettel', dringlichkeit: 15 },
+  unterwegs: { gruppe: 'unterwegs', form: 'zettel', dringlichkeit: 35 },
+  festtag: { gruppe: 'festtag', form: 'brief', dringlichkeit: 40 },
+  lehrauftrag: { gruppe: 'laufendes', form: 'zettel', dringlichkeit: 25 },
+  schlupf: { gruppe: 'laufendes', form: 'zettel', dringlichkeit: 45 },
+  brief: { gruppe: 'laufendes', form: 'brief', dringlichkeit: 35 },
+  ausschnitt: { gruppe: 'zeitung', form: 'ausschnitt', dringlichkeit: 10 },
+} as const satisfies Readonly<Record<PinnwandArt, { readonly gruppe: PinnwandGruppe; readonly form: Zettelform; readonly dringlichkeit: number }>>;
+
+/**
+ * Stellgrößen der Pinnwand:
+ * - `imRaum`: so viele Zettel hängen höchstens an der Pinnwand im Raum (die dringendsten); alles steht in der Übersicht.
+ * - `fristWochen`, `fristBonus`: eine Frist zählt ab so vielen Wochen voraus, je Woche näher so viel dringender.
+ * - `schlupfVorWochen`: ein Ei im Nest hängt so viele Wochen vor dem Schlupf an der Pinnwand.
+ * - `ausschnittWochen`: so lange hängt ein Zeitungsausschnitt.
+ */
+export const PINNWAND = {
+  imRaum: 7,
+  fristWochen: 4,
+  fristBonus: 15,
+  schlupfVorWochen: 2,
+  ausschnittWochen: 4,
+} as const;
+
+/**
+ * Ungelesene Briefe, die an die Pinnwand kommen: nur, was nach einer Antwort oder Handlung verlangt – der Bescheid des
+ * Verbands und die Rückkehr einer Expedition (mit Funden). Alles Übrige liegt im Poststapel, der seine ungelesenen
+ * Briefe selbst zählt. Vollständig über alle Briefarten.
+ */
+export const PINNWAND_BRIEF = {
+  verband: true, rueckkehr: true,
+  urkunde: false, ehrung: false, einladung: false, schlupfbrief: false, halterbrief: false, abschied: false, zeitraum: false,
+  wochenbrief: false, mitteilung: false, bindungsmoment: false, unterwegs: false, rivale: false,
+} as const satisfies Readonly<Record<BriefArt, boolean>>;
+
+/** Anlass eines Zeitungsausschnitts über das Aushängeschild eines Rivalen. */
+export const AUSSCHNITT_ANLAESSE = ['sieg', 'abschied', 'vorstellung'] as const;
+export type AusschnittAnlass = (typeof AUSSCHNITT_ANLAESSE)[number];
+
+/**
+ * Schlagzeile und Unterzeile je Anlass (`fuelleText`: {schild} Name des Aushängeschilds, {gestuet} Rivalen-Gestüt,
+ * {imWettbewerb} etwa „im Regionalrennen“, {beimFest} etwa „beim Sommerfest“, {vorgaenger}). Vorläufig, abzunehmen.
+ */
+export const AUSSCHNITT_TEXTE = {
+  sieg: { schlagzeile: '{schild} siegt {imWettbewerb}', unterzeile: '{gestuet} {beimFest}' },
+  abschied: { schlagzeile: 'Abschied von {schild}', unterzeile: '{gestuet} verabschiedet sein Aushängeschild' },
+  vorstellung: { schlagzeile: '{gestuet} stellt {schild} vor', unterzeile: 'Nachfolger von {vorgaenger}' },
+} as const satisfies Readonly<Record<AusschnittAnlass, { readonly schlagzeile: string; readonly unterzeile: string }>>;
+
+/** Zeilen der Einträge (Zustände, kurz; design/oberflaeche/texte-und-hilfen.md). Vorläufig, abzunehmen. */
+export const PINNWAND_TEXTE = {
+  fehlt: 'Fehlt: {liste}.',
+  /** Erste Zeile einer Schatzsuche je Art: wohin der nächste Schritt führt. */
+  ort: { geruecht: 'Gerücht: {ort}.', schatzsuche: 'Weiter: {ort}.' },
+  spurOffen: 'Die Spur ist noch offen.',
+  bereit: 'Bereit zum Aufbruch.',
+  unterwegsTitel: '{name} auf Expedition',
+  festtagHeute: 'Diese Woche.',
+  festtagIn: 'In {wochen}.',
+  genannt: 'Genannt: {namen}.',
+  nichtsGenannt: 'Noch niemand genannt.',
+  nennungFrei: 'Nennungen frei.',
+  selbstOffen: 'Selbst führen steht aus.',
+  lehrauftragTitel: '{technik} für {name}',
+  lehrauftrag: 'Bei {coach}: {wochen} von {gesamt} Wochen.',
+  schlupfTitel: 'Ei von {mutter}',
+  schlupfJetzt: 'Schlüpft diese Woche.',
+  schlupfIn: 'Schlüpft in {wochen}.',
+  briefVon: 'Von {absender}.',
+} as const;

@@ -46,3 +46,7 @@ Befund vor der Änderung:
 - Alte Spielstände laden unverändert: Der eine Ehrenplatz wird Platz 0; große Pokale im obersten Fach bleiben dort; was nicht mehr passt, liegt in der Truhe (Grundsatz von 0023).
 - Der Raumtitel bleibt beim Umstellen gleich (ein neuer Titel hieße für die Bühne „neuer Raum“ und stellte den Blick zurück); die Zahl der ausgestellten Stücke steht in der Statuszeile.
 - Weitere Räume können eine Einlage bekommen, wenn sie mehr als Hotspots brauchen.
+
+## Nachtrag 2026-11-17 (ADR 0030)
+
+Im Kontor gibt es keinen Blick mehr auf den Pokalschrank und keine kleine Bildfassung der Trophäen: Die Trophäen stehen nur im Trophäenzimmer ([ADR 0030](0030-kontor-arbeitswand-pinnwand-aktenschrank.md)).

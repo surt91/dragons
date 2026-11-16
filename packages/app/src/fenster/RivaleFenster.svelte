@@ -1,13 +1,14 @@
 <!--
-  Rivalen-Karte (ADR 0027): links das Porträt des Züchters (Platzhalter, bis es gemalt ist), daneben sein Text, sein
+  Dossier eines Rivalen (ADR 0027, ADR 0030; früher „Rivalen-Karte“), aus dem Aktenschrank im Kontor: links das Porträt des Züchters (Platzhalter, bis es gemalt ist), daneben sein Text, sein
   aktuelles Aushängeschild groß mit Laufbahn und Eltern, der Nachfolger im letzten Jahr, die Bilanz gegen das eigene
   Gestüt mit den letzten Begegnungen und die früheren Aushängeschilder. Hinter dem Namen des Gestüts unter dem Porträt
-  steht klein das Siegel, mit dem der Züchter seine Briefe siegelt. Alles kommt aus `rivalenKarte` im Kern.
+  steht klein das Siegel, mit dem der Züchter seine Briefe siegelt. Alles kommt aus `rivalenKarte` im Kern. Eine
+  Akte gibt es erst, wenn das Gestüt dem Rivalen begegnet ist (`rivaleBegegnet`); vorher sagt das Fenster nur das.
   Haken: `data-rivalenkarte`, `data-bilanz`, `data-frueher`.
 -->
 <script lang="ts">
   import {
-    ARTEN, AUSHAENGESCHILD, type Ausgang, DISZIPLIN_NAMEN, LAUFBAHN, LIGEN, type RivaleId, kalender, JAHRESZEIT_NAMEN, rivalenKarte,
+    ARTEN, AUSHAENGESCHILD, type Ausgang, DISZIPLIN_NAMEN, LAUFBAHN, LIGEN, type RivaleId, kalender, JAHRESZEIT_NAMEN, rivaleBegegnet, rivalenKarte,
   } from '@drachen/kern';
   import Fenster from './Fenster.svelte';
   import Portraet from './Portraet.svelte';
@@ -29,7 +30,12 @@
 
   let { rivaleId, schliessen }: Props = $props();
   const s = $derived(spiel.stand);
-  const k = $derived(rivalenKarte(s, rivaleId));
+  const k = $derived(rivaleBegegnet(s, rivaleId) ? rivalenKarte(s, rivaleId) : null);
+  /** Zurück in den Aktenschrank: liegt er darunter, nur schließen. */
+  const zumAktenschrank = (): void => {
+    if (oberflaeche.fenster.at(-2)?.art === 'aktenschrank') schliessen();
+    else oberflaeche.ersetze({ art: 'aktenschrank' });
+  };
   const siegel = $derived(rivalenSiegel(rivaleId));
   /** Wie eine Begegnung ausging, aus Sicht des eigenen Gestüts. */
   const AUSGANG = {
@@ -43,7 +49,7 @@
 
 {#if k}
   {@const a = k.aktuell}
-  <Fenster breite="breit" titel={k.zuechterName} untertitel="{k.gestuet} · {k.zuechter.rolle}" onschliessen={schliessen}>
+  <Fenster breite="breit" titel={k.zuechterName} untertitel="Dossier · {k.gestuet} · {k.zuechter.rolle}" onschliessen={schliessen}>
     {#snippet portraet()}<Portraet name={k.zuechterName} rolle={k.gestuet} bild={zuechterBild(k.id)}>
         {#snippet marke()}{#if siegel}<span class="rivale-siegel" data-kartensiegel={k.id}><Siegel {siegel} groesse="2rem" baender={false} /></span>{/if}{/snippet}
       </Portraet>
@@ -100,12 +106,12 @@
       {/if}
     </div>
     {#snippet fuss()}
-      <button class="knopf leise" type="button" onclick={() => oberflaeche.ersetze({ art: 'notizbuch', reiter: 'rivalen' })}>Alle Rivalen</button>
+      <button class="knopf leise" type="button" onclick={zumAktenschrank}>Aktenschrank</button>
       <button class="knopf" type="button" onclick={schliessen}>Schließen</button>
     {/snippet}
   </Fenster>
 {:else}
-  <Fenster titel="Rivale" breite="schmal" onschliessen={schliessen}><p>Dieses Gestüt hat keinen Züchter, den man kennt.</p></Fenster>
+  <Fenster titel="Dossier" breite="schmal" onschliessen={schliessen}><p data-keine-akte>Über dieses Gestüt gibt es noch keine Akte.</p></Fenster>
 {/if}
 
 <style>

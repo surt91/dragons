@@ -4,10 +4,10 @@
   mit dem eigenen Rang, den Punkten und dem Abstand zum Nachbarn; ein Klick wählt die Wertung. Darunter steht nur
   die gewählte Rangliste aller neun Gestüte: Rang (Platz 1 bis 3 als Medaille), Punkte mit Balken und die Plätze
   1 bis 4 in eigenen Spalten. Das eigene Gestüt ist hervorgehoben; die Gestüte der Rivalen mit Züchter öffnen ihre
-  Rivalen-Karte (ADR 0027). Dazu die bisherigen Ehrungen.
+  Dossier (ADR 0027, ADR 0030; nur bei Rivalen, denen das Gestüt begegnet ist). Dazu die bisherigen Ehrungen.
 -->
 <script lang="ts">
-  import { DISZIPLINEN, DISZIPLIN_NAMEN, JAHRESWERTUNG, LIGEN, jahreswertung, kalender, rivaleMitGesicht, wertungsTitel, type Wertungstabelle } from '@drachen/kern';
+  import { DISZIPLINEN, DISZIPLIN_NAMEN, JAHRESWERTUNG, LIGEN, jahreswertung, kalender, rivaleBegegnet, rivaleMitGesicht, wertungsTitel, type Wertungstabelle } from '@drachen/kern';
   import { oberflaeche } from '../lib/oberflaeche.svelte.ts';
   import Fenster from './Fenster.svelte';
   import Info from '../lib/komponenten/Info.svelte';
@@ -90,7 +90,9 @@
         </thead>
         <tbody>
           {#each tabelle.rangliste as r (r.gestuet)}
-            {@const rivale = rivaleMitGesicht(r.gestuet)}
+            {@const mitGesicht = rivaleMitGesicht(r.gestuet)}
+            <!-- eine Akte (und damit den Weg ins Dossier) gibt es erst nach der ersten Begegnung -->
+            {@const rivale = mitGesicht && rivaleBegegnet(spiel.stand, mitGesicht) ? mitGesicht : null}
             <tr class:eigen={r.eigen}>
               <td class="rang"><span class="medaille {r.punkte > 0 ? (MEDAILLE[r.rang - 1] ?? 'ohne') : 'ohne'}">{r.rang}.</span></td>
               <th scope="row">{#if rivale}<button type="button" class="gestuet-knopf" data-rivale-link={rivale} onclick={() => oberflaeche.oeffne({ art: 'rivale', rivaleId: rivale })}>{r.gestuet}</button>{:else}{r.gestuet}{/if}{#if r.eigen}<span class="unsichtbar"> (dein Gestüt)</span>{/if}</th>
@@ -232,7 +234,7 @@
     text-align: center;
     width: 2.6rem;
   }
-  /* Gestüt eines Rivalen mit Züchter: wie ein Verweis, öffnet die Rivalen-Karte */
+  /* Gestüt eines Rivalen mit Züchter: wie ein Verweis, öffnet das Dossier */
   .gestuet-knopf {
     padding: 0;
     border: 0;

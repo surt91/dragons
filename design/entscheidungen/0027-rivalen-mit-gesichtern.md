@@ -33,7 +33,7 @@ Nachweis: Die Langzeit-Probe ist vor und nach dem Umbau byte-gleich (6 Seeds, 10
 | Laufbahn | vier Jahre, Beginn je Gestüt versetzt | jedes Jahr wechselt im Mittel etwa ein Aushängeschild |
 | Häufigkeit der Briefe | Glückwunsch oder Stichelei mit 30 %, höchstens zwei je Rivale und Jahr; Abschied und Vorstellung immer, wenn man sich schon begegnet ist; höchstens zwölf im Stapel | Post soll erzählen, nicht fluten |
 | Glückwunsch / Stichelei | Glückwunsch nach einem eigenen Sieg in einem Feld mit dem Rivalen; Stichelei nur, wenn sein Aushängeschild vor einem eigenen Drachen gewann | eine Stichelei braucht den wiedererkennbaren Drachen |
-| Übersicht | dritter Reiter „Rivalen“ im Bücherregal des Kontors | kein neuer Raum, eine Seite in einem vorhandenen Buch |
+| Übersicht | dritter Reiter „Rivalen“ im Bücherregal des Kontors (ersetzt durch ADR 0030: Aktenschrank mit Dossiers) | kein neuer Raum, eine Seite in einem vorhandenen Buch |
 | Brief aufhängen | Briefe der Rivalen sind nicht erinnerungswürdig | entschieden ist nur der Dankesbrief eines Halters |
 | Schrittmacher im Rennen | bleibt der Referenzdrache | er ist kein Starter des Felds (sein Tempo folgt aus den eigenen Fahrwerten); als Aushängeschild gezeichnet würde er etwas behaupten, was nicht stimmt. Der Name des Aushängeschilds erscheint auf den Tafeln „Bestmarke“ und „Fürs Podest“ |
 
@@ -75,3 +75,7 @@ Vorläufig, abzunehmen:
 ## Nachtrag 2026-11-17: Kaltfurt züchtet Himmelsdrachen (umgesetzt)
 
 Der Auftraggeber wünschte, einen der Wyvern-Züchter durch einen Himmelsdrachen-Züchter zu ersetzen, und hat die Art dafür vorgezogen ([ADR 0029](0029-himmelsdrache-als-fuenfte-art.md)). Zwinger Kaltfurt hat jetzt den Himmelsdrachen als Lieblingsart; Ricarda Kaltfurts Aushängeschild ist ein Himmelsdrache und fliegt im Rennen (Heimatliga Regional). Beschreibung und Namensreihe sind angepasst („Wolkenklinge“ statt „Klingenschwinge“). Anders als der Umbau dieser ADR ändert das Ergebnisse: Kaltfurt schickt in offene Klasse, Flugrennen und Zielschießen Himmelsdrachen statt Wyvern (Messung in ADR 0029). Lieblingsarten der Rivalen sind jetzt Funkendrache, Wyvern, Glutdrache und Himmelsdrache. Gespeicherte Ranglisten mit Kaltfurts Wyvern laden; für die Bilanz sind sie gewöhnliche Starter, alte Briefe behalten ihren Text.
+
+## Nachtrag 2026-11-17 (ADR 0030)
+
+Die Rivalen-Karte heißt jetzt **Dossier** und liegt im **Aktenschrank** des Kontors ([ADR 0030](0030-kontor-arbeitswand-pinnwand-aktenschrank.md)); der Reiter „Rivalen“ im Bücherregal ist entfallen. Eine Akte gibt es erst, wenn das Gestüt dem Rivalen begegnet ist (`rivaleBegegnet`, dieselbe Regel wie für Abschieds- und Vorstellungsbriefe); vorher liegt dort eine leere Mappe ohne Namen, und Rangliste, Anschlagbrett und Jahreswertung verweisen nicht auf ihn. Eine Galerie mit Porträts der Rivalen lehnte der Auftraggeber ab („Ich finde es komisch, Bilder der eigenen Rivalen aufzuhängen.“); Nachrichten über ihre Aushängeschilder hängen stattdessen als Zeitungsausschnitte an der Pinnwand.

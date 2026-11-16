@@ -28,8 +28,8 @@ export const HAENDLER_REITER = ['kaufen', 'verkaufen', 'ausruestung'] as const;
 export type HaendlerReiter = (typeof HAENDLER_REITER)[number];
 const istHaendlerReiter = (x: string): x is HaendlerReiter => (HAENDLER_REITER as readonly string[]).includes(x);
 
-/** Bücher im Regal des Kontors. */
-export const NOTIZBUCH_REITER = ['notizbuch', 'ahnen', 'rivalen'] as const;
+/** Bücher im Regal des Kontors (die Rivalen stehen seit ADR 0030 im Aktenschrank). */
+export const NOTIZBUCH_REITER = ['notizbuch', 'ahnen'] as const;
 export type NotizbuchReiter = (typeof NOTIZBUCH_REITER)[number];
 const istNotizbuchReiter = (x: string): x is NotizbuchReiter => (NOTIZBUCH_REITER as readonly string[]).includes(x);
 
@@ -117,10 +117,17 @@ export type FensterAuftrag =
   /** Ein Wandstück mit festem Platz. */
   | { art: 'wandstueck'; id: WandstueckId }
   | { art: 'finanzen' }
-  /** Bücherregal im Kontor: Zuchtnotizbuch, Ahnengalerie und die Übersicht der Rivalen (ADR 0027). */
+  /** Bücherregal im Kontor: Zuchtnotizbuch und Ahnengalerie. */
   | { art: 'notizbuch'; reiter?: NotizbuchReiter }
-  /** Rivalen-Karte (ADR 0027): Züchter, sein Aushängeschild mit Laufbahn, Bilanz und frühere Aushängeschilder. */
+  /**
+   * Dossier eines Rivalen (ADR 0027, ADR 0030; früher „Rivalen-Karte“): Züchter, sein Aushängeschild mit Laufbahn,
+   * Bilanz und frühere Aushängeschilder. Eine Akte gibt es erst, wenn das Gestüt dem Rivalen begegnet ist.
+   */
   | { art: 'rivale'; rivaleId: RivaleId }
+  /** Übersicht der Pinnwand im Kontor (ADR 0030): alles Laufende in Gruppen, jede Zeile führt zur Quelle. */
+  | { art: 'pinnwand' }
+  /** Aktenschrank im Kontor (ADR 0030): die Dossiers der Rivalen, denen das Gestüt begegnet ist. */
+  | { art: 'aktenschrank' }
   | { art: 'sonnenwiese' }
   | { art: 'menue' }
   | { art: 'einstieg' }
@@ -150,7 +157,8 @@ const WEGKLICKBAR: { readonly [A in FensterArt]: boolean } = {
   // der Übungslauf hat keine Folgen und lässt sich jederzeit beenden
   uebungslauf: true,
   ergebnis: true, post: true, brief: true, kalender: true, einraeumen: true, truhe: true, schubladenschrank: true,
-  erinnerung: true, wandstueck: true, finanzen: true, notizbuch: true, rivale: true, sonnenwiese: true, menue: true, einstieg: true,
+  erinnerung: true, wandstueck: true, finanzen: true, notizbuch: true, rivale: true, pinnwand: true, aktenschrank: true, sonnenwiese: true,
+  menue: true, einstieg: true,
   handbuch: true,
 };
 
@@ -274,6 +282,8 @@ const KURZTEXT: { readonly [A in FensterArt]: KurztextLeser<A> } = {
   finanzen: nurArt('finanzen'),
   notizbuch: (wert) => ({ art: 'notizbuch', ...(istNotizbuchReiter(wert) ? { reiter: wert } : {}) }),
   rivale: (wert) => (istRivaleId(wert) ? { art: 'rivale', rivaleId: wert } : null),
+  pinnwand: nurArt('pinnwand'),
+  aktenschrank: nurArt('aktenschrank'),
   sonnenwiese: nurArt('sonnenwiese'),
   menue: nurArt('menue'),
   einstieg: nurArt('einstieg'),

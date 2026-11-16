@@ -164,13 +164,10 @@ def kontor(stufe: int) -> str:
             farbe = ["#8a2c1c", "#2c5a3a", "#3a4a8a", "#7a5a1c", "#5a2c5a"][k % 5]
             regal += f'<rect x="{50 + k * 32}" y="{y - 70 + (k % 3) * 6}" width="26" height="{70 - (k % 3) * 6}" fill="{farbe}" fill-opacity=".85"/>'
     teile.append(regal)
-    # Pokalschrank rechts (Pokale blendet das Spiel an den Ankern ein)
-    schrank = moebel(1220, 110, 320, 560, "", "#6b4a2b", 4)
-    schrank += '<rect x="1240" y="130" width="280" height="510" fill="#c8dce0" fill-opacity=".25" stroke="#2a1606" stroke-width="3"/>'
-    for y in (300, 450, 600):
-        schrank += f'<rect x="1240" y="{y}" width="280" height="12" fill="#3a2410"/>'
-    schrank += beschriftung(1380, 150, "Pokalschrank")
-    teile.append(schrank)
+    # Arbeitswand rechts (ADR 0030): Pinnwand (Zettel setzt das Spiel) über dem Aktenschrank
+    wand = moebel(1230, 110, 300, 250, "Pinnwand", "#c49a63", 4)
+    wand += moebel(1250, 390, 260, 280, "Aktenschrank", "#6b4a2b", 4)
+    teile.append(wand)
     # Schreibtisch vorn in der Mitte
     teile.append('<path d="M500 640h560l20 26H480Z" fill="#7a5532" stroke="#2a1606" stroke-width="4"/>'
                  '<rect x="500" y="666" width="560" height="160" fill="#6b4a2b" stroke="#2a1606" stroke-width="4"/>'

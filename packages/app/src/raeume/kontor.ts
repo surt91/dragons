@@ -1,7 +1,7 @@
 /**
  * Kontor: Schreibtisch mit Poststapel (Höhe = ungelesene Briefe) und dem Zuchtbuch, Wandkalender („Weiter“, Festtage, Plan der
- * Jahreszeit), Standardtafel (die grüne Tafel), Schrank mit einem Blick auf den Pokalschrank des Trophäenzimmers,
- * Bautisch (Baupläne; ein aufgerollter Plan mit Band, wenn ein Ausbau bezahlbar ist), Truhe (Finanzen), Regal
+ * Jahreszeit), Standardtafel (die grüne Tafel), Arbeitswand mit Pinnwand (Übersicht über Laufendes) und Aktenschrank
+ * (Dossiers der Rivalen, ADR 0030), Bautisch (Baupläne; ein aufgerollter Plan mit Band, wenn ein Ausbau bezahlbar ist), Truhe (Finanzen), Regal
  * (Zuchtnotizbuch, Ahnengalerie), Wandkarte (groß ansehen: Ziele ins Abenteuerbuch, Weg in die Stadt), darunter auf dem
  * Schreibtisch das Abenteuerbuch (ADR 0024), Fenster mit der Jahreszeit, an der rechten Seitenwand die Tür ins
  * Trophäenzimmer (ADR 0023).
@@ -10,15 +10,15 @@
  * Abreißkalender, auf dessen leeres Blatt die Woche gedruckt wird.
  */
 import {
-  GEBAEUDE, type GebaeudeId, type Spielstand, ZUCHTBUCH, abenteuerbuch, freieZuchtbuchPlaetze, gebaeudeInfo, gebaeudeStufe, kalender,
-  naechsterFesttag, pruefeAusbau, trophaeenzimmer, ungelesenePost,
+  GEBAEUDE, type GebaeudeId, type Spielstand, type Zettelform, ZUCHTBUCH, abenteuerbuch, freieZuchtbuchPlaetze, gebaeudeInfo, gebaeudeStufe,
+  kalender, naechsterFesttag, pinnwand, pruefeAusbau, ungelesenePost,
 } from '@drachen/kern';
 import { fenster, zumRaum } from '../lib/fenster.ts';
 import { bild, gibtBild, istPlatzhalter } from './bilder.ts';
-import { KONTOR_VARIANTEN } from './daten/kontor.ts';
+import { objektRahmen } from './geometrie.ts';
+import { KONTOR_VARIANTEN, NADEL_NEU_HOEHE, ZETTEL } from './daten/kontor.ts';
 import { anker, ankerReihe, anzahl, flaeche, gold, grundSzene, jahreszeitVon, requisite } from './hilfen.ts';
-import { PLAKETTE_FLAECHE, PLAKETTE_ZOOM, TROPHAEEN_ZOOM, stueckAnsicht, stueckText } from './trophaeen.ts';
-import type { Flaeche, Objekt, Polygon, Punkt, RaumDef, RaumKontext, Schild, Szene, Variante } from './typen.ts';
+import type { BildId, Flaeche, Objekt, Polygon, Punkt, RaumDef, RaumKontext, Schild, Szene, Variante } from './typen.ts';
 
 /** Die Tür ins Trophäenzimmer an der rechten Seitenwand (in situ gemalter Bildteil, in allen Stufen derselbe). */
 export const TUER_BILD = 'kontor/tuer-trophaeenzimmer';
@@ -132,39 +132,16 @@ export function aufbauenKontor(k: RaumKontext, v: Variante): Szene {
   const j = jahreszeitVon(s);
   objekte.push(requisite({ id: 'ausblick', anker: 'ausblick', x: au.x, y: au.y, z: 1, schatten: false }, { typ: 'ausblick', jahreszeit: j }, au.b ?? 236, au.h ?? 306, `kontor/ausblick-${j}`));
 
-  // Schrank: ein Blick auf den Pokalschrank des Trophäenzimmers – seine Stücke in Lesereihenfolge (oberstes Fach zuerst),
-  // so viele, wie Plätze gezeichnet sind; ein Klick führt hinüber
-  const imSchrank = trophaeenzimmer(s).pokalschrank.stuecke
-    .flatMap((st) => (st.ort?.ort === 'pokalschrank' ? [{ st, lage: st.ort.lage }] : []))
-    .sort((a, b) => a.lage.zeile - b.lage.zeile || a.lage.spalte - b.lage.spalte);
-  const plaetze = ankerReihe(v, 'pokal');
+  // Arbeitswand (ADR 0030): Pinnwand (gemalt, leer) mit den dringendsten Zetteln, darunter der Aktenschrank. Die Zettel
+  // sind Schmuck; zugänglich ist die Übersicht (Klick).
   const zumZimmer = { aktion: zumRaum('trophaeenzimmer'), zeiger: 'gehen' as const };
-  imSchrank.slice(0, plaetze.length).forEach(({ st }, i) => {
-    const a = plaetze[i]!;
-    const hotspot = { ...zumZimmer, text: `${stueckText(st)} – ins Trophäenzimmer` };
-    const ansicht = stueckAnsicht(st, 'kontor');
-    const anzahl = st.art === 'trophaee' ? st.trophaee.anzahl : 1;
-    if (ansicht.art === 'bild') {
-      objekte.push({
-        art: 'bild', id: `pokal-${i}`, anker: `pokal-${i + 1}`, bild: ansicht.bild, x: a.x, y: a.y, h: bild(ansicht.bild).hoehe / TROPHAEEN_ZOOM, hotspot,
-        ...(ansicht.platzhalter ? { platzhalter: true } : {}),
-      });
-      // Stapel: kleine Messingplakette mit der Anzahl vor dem Fuß
-      if (anzahl > 1 && gibtBild('kontor/plakette')) {
-        objekte.push({
-          art: 'bild', id: `plakette-${i}`, anker: `pokal-${i + 1}`, bild: 'kontor/plakette', x: a.x + 12, y: a.y + 1, z: a.y + 1,
-          h: bild('kontor/plakette').hoehe / PLAKETTE_ZOOM, schattenEbene: false, hotspot,
-          beschriftung: { flaeche: PLAKETTE_FLAECHE, schrift: 'gravur', zeilen: [{ text: `${anzahl}×`, gross: true }] },
-        });
-      }
-      return;
-    }
-    objekte.push({
-      art: 'requisit', id: `pokal-${i}`, anker: `pokal-${i + 1}`, x: a.x, y: a.y, b: a.b ?? 52, h: a.h ?? 86, requisit: ansicht.requisit, platzhalter: true,
-      schatten: { breite: 0.9, hoehe: 0.12, deckung: 0.45 }, hotspot,
-    });
+  objekte.push(...zettelObjekte(v, s));
+  const p = pinnwand(s);
+  flaechen.push({
+    id: 'pinnwand', punkte: flaeche(v, 'pinnwand'),
+    hotspot: { text: p.neu > 0 ? `Pinnwand: ${anzahl(p.neu, 'neuer Zettel', 'neue Zettel')} – ansehen` : 'Pinnwand – Übersicht ansehen', aktion: fenster({ art: 'pinnwand' }), zeiger: 'ansehen' },
   });
-  flaechen.push({ id: 'pokalschrank', punkte: flaeche(v, 'pokalschrank'), hotspot: { ...zumZimmer, text: 'Schrank mit Pokalen – ins Trophäenzimmer' } });
+  flaechen.push({ id: 'aktenschrank', punkte: flaeche(v, 'aktenschrank'), hotspot: { text: 'Aktenschrank – Dossiers der Rivalen', aktion: fenster({ art: 'aktenschrank' }), zeiger: 'benutzen' } });
 
   // Tür ins Trophäenzimmer an der rechten Seitenwand
   const ta = anker(v, 'tuer');
@@ -196,7 +173,7 @@ export function aufbauenKontor(k: RaumKontext, v: Variante): Szene {
     });
   }
   flaechen.push({ id: 'handbuch', punkte: handbuchBrett, hotspot: { text: 'Handbuch aufschlagen', aktion: fenster({ art: 'handbuch' }), zeiger: 'benutzen' } });
-  flaechen.push({ id: 'regal', punkte: notizRegal, hotspot: { text: 'Zuchtnotizbuch, Ahnengalerie und Rivalen', aktion: fenster({ art: 'notizbuch' }), zeiger: 'benutzen' } });
+  flaechen.push({ id: 'regal', punkte: notizRegal, hotspot: { text: 'Zuchtnotizbuch und Ahnengalerie', aktion: fenster({ art: 'notizbuch' }), zeiger: 'benutzen' } });
   flaechen.push({ id: 'standardtafel', punkte: flaeche(v, 'standardtafel'), hotspot: { text: 'Standardtafel – ansehen', aktion: fenster({ art: 'standardtafel' }), zeiger: 'ansehen' } });
   flaechen.push({ id: 'wandkarte', punkte: flaeche(v, 'wandkarte'), hotspot: { text: 'Wandkarte – Ziele und Weg in die Stadt', aktion: fenster({ art: 'karte' }), zeiger: 'ansehen' } });
   flaechen.push({ id: 'ausgang', punkte: flaeche(v, 'ausgang'), hotspot: { text: 'Hinaus zur Übersicht', aktion: zumRaum('hof'), zeiger: 'gehen' } });
@@ -205,9 +182,50 @@ export function aufbauenKontor(k: RaumKontext, v: Variante): Szene {
   // Ein bezahlbarer Ausbau zeigt sich nur still am aufgerollten Plan auf dem Bautisch (Auftraggeber 2026-11-15: kein
   // eigener Indikator)
   return {
-    ...grundSzene('kontor', v, s, `Kontor · ${info.stufenName}`, 'Klicke auf Post, Bücher, Kalender, Karte oder Bautisch.'),
+    ...grundSzene('kontor', v, s, `Kontor · ${info.stufenName}`, 'Klicke auf Post, Bücher, Kalender, Karte, Pinnwand oder Bautisch.'),
     objekte, flaechen, schilder,
   };
+}
+
+/** Bild je Zettelform (gemalte Teile mit Messing-Reißzwecke, werkzeuge/raeume/schaustuecke.py). */
+const ZETTEL_BILD = {
+  zettel: 'kontor/zettel-zettel', ausschnitt: 'kontor/zettel-ausschnitt', brief: 'kontor/zettel-brief',
+} as const satisfies Readonly<Record<Zettelform, BildId>>;
+/** Rote Nadel eines neuen Zettels (bis die Übersicht ihn gezeigt hat). */
+export const NADEL_NEU = 'kontor/nadel-neu';
+
+/**
+ * Die Zettel an der Pinnwand: die ersten `PINNWAND.imRaum` Einträge der Pinnwand nach Dringlichkeit, je auf einem
+ * Zettelplatz (`zettel-<n>`), jeder zweite gespiegelt. Ein neuer trägt die rote Nadel genau über seiner gemalten
+ * Reißzwecke (waagrecht in der Mitte des Bilds, `ZETTEL.<form>.nadel` unter seiner Oberkante; der Schatten unter dem
+ * Zettel ist eingemalt, die Unterkante des Bilds ist deshalb nicht sein Fuß). Ohne Hotspot: Ein Klick trifft die Fläche
+ * `pinnwand` dahinter. Die Zettel liegen vor der gemalten Pinnwand und hinter allem, was davor steht (Standlinie der
+ * Zettel weit oben im Bild).
+ */
+export function zettelObjekte(v: Variante, s: Spielstand): Objekt[] {
+  const objekte: Objekt[] = [];
+  const plaetze = ankerReihe(v, 'zettel');
+  pinnwand(s).imRaum.slice(0, plaetze.length).forEach((e, i) => {
+    const a = plaetze[i]!;
+    const m = ZETTEL[e.form];
+    const b = ZETTEL_BILD[e.form];
+    const zettel: Objekt = {
+      art: 'bild', id: `zettel-${i}`, anker: `zettel-${i + 1}`, bild: b, x: a.x, y: a.y, h: m.h, schatten: false, schattenEbene: false,
+      ...(i % 2 === 1 ? { spiegeln: true } : {}), ...(istPlatzhalter(b) ? { platzhalter: true } : {}),
+    };
+    objekte.push(zettel);
+    if (e.neu) {
+      const r = objektRahmen(zettel)!;
+      const h = NADEL_NEU_HOEHE;
+      const [nu, nv] = bild(NADEL_NEU).fuss ?? [0.5, 1];
+      const [mx, my] = [(r.x0 + r.x1) / 2, r.y0 + m.nadel * (r.y1 - r.y0)];
+      objekte.push({
+        art: 'bild', id: `zettel-${i}-neu`, anker: `zettel-${i + 1}`, bild: NADEL_NEU, x: Math.round(mx + (nu - 0.5) * h), y: Math.round(my + (nv - 0.5) * h), h,
+        z: a.y + 0.5, schatten: false, schattenEbene: false, ...(istPlatzhalter(NADEL_NEU) ? { platzhalter: true } : {}),
+      });
+    }
+  });
+  return objekte;
 }
 
 export const KONTOR_RAUM: RaumDef = {

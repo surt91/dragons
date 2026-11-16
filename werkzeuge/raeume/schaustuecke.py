@@ -15,8 +15,14 @@ Ablauf je Stück:
 5. **Liefern** (`liefern`): lange Kante höchstens LIEFER_KANTE px, WebP Güte LIEFER_GUETE (Alpha LIEFER_ALPHA), Schatten-
    Ebene `papier-boden` (ebenen.py) gerechnet, Herkunft daneben, Manifest nur für diese Schlüssel.
 
-Aufträge sind Daten (`STUECKE`); Schlüssel der App `trophaeenzimmer/trophaee-<id>` bzw. `trophaeenzimmer/fundstueck-<id>`.
-Im Kontor-Regal bleiben die kleinen In-situ-Bilder `kontor/trophaee-<id>` (raeume/trophaeen.ts, `TROPHAEEN_FASSUNG`).
+Aufträge sind Daten (`STUECKE`); Schlüssel der App `trophaeenzimmer/trophaee-<id>` bzw. `trophaeenzimmer/fundstueck-<id>`,
+dazu die Plakette der Stapel (`trophaeenzimmer/plakette`) und die Zettel der Pinnwand im Kontor (`kontor/zettel-<form>`,
+`kontor/nadel-neu`, ADR 0030). **Zettel** haben eine feste Ausgabe (`ausgabe`: doppelte Darstellungsgröße der App, `ZETTEL`
+in raeume/daten/kontor.ts) mit eingerechnetem leichtem Schatten (`ZETTEL_SCHATTEN`; die App zeichnet keinen, und
+gespiegelt fiele ein seitlicher Schatten falsch – er fällt deshalb gerade nach unten). Die gemalte Messing-Reißzwecke wird
+gesucht und waagrecht in die Mitte gesetzt (die App spiegelt jeden zweiten Zettel, die rote Nadel eines neuen Zettels
+liegt genau darüber); ihre Höhe steht als Anteil in der Herkunft (`nadel`) und muss `ZETTEL.<form>.nadel` sein.
+Die frühere kleine Fassung im Kontor (`kontor/trophaee-<id>`) ist entfallen (ADR 0030): Die Trophäen stehen nur im Trophäenzimmer.
 
     python3 -I werkzeuge/raeume/schaustuecke.py erzeugen [muster …] [--seeds=3,4,5,6]
     python3 -I werkzeuge/raeume/schaustuecke.py bogen <id> …           # probebilder/schaustueck-<id>.jpg
@@ -78,6 +84,10 @@ class Stueck:
     aenderung: str = ""             # Variante: Text der Bearbeitung
     schluesselfarbe: str = "gruen"
     loecher: str = "klein"
+    kante: int = 0                  # lange Kante der Lieferung (0: LIEFER_KANTE)
+    schatten_ebene: bool = True     # Schatten-Ebene `papier-boden` mitliefern (Plakette, Zettel: nein)
+    ausgabe: tuple[int, int] | None = None   # Zettel: genaue Bildgröße (doppelte Darstellungsgröße), Schatten eingerechnet
+    nadel: float | None = None      # Zettel: Höhe der Reißzwecke (Anteil der Ausgabehöhe von oben), dort sitzt sie
     licht: str = "papier-boden"     # Lichtart der Schatten-Ebene (ebenen.LICHT_PAPIER); `papier` für Hängendes
 
     @property
@@ -106,7 +116,7 @@ def _f(k: str) -> str:
     return f"trophaeenzimmer/fundstueck-{k}"
 
 
-# Erkennungszeichen wie die Bilder im Kontor (insitu.py `kontor-trophaee-*`): Schau ein Kelch mit Schleife (golden),
+# Erkennungszeichen wie die früheren Bilder im Kontor (insitu.py `kontor-trophaee-*`, entfallen): Schau ein Kelch mit Schleife (golden),
 # Rennen ein geflügelter Drache auf einer Säule, Zielschießen eine Scheibe auf einer Säule; Gold trägt eine Krone.
 STUECKE: dict[str, Stueck] = {
     "schau-gold": Stueck(_t("schau-gold"), "schaustueck", "trophy", _pokal(), (
@@ -167,6 +177,38 @@ STUECKE: dict[str, Stueck] = {
         "crystal, with sharp translucent petals and a short crystal stem pointing to the left, faint frost on its "
         "edges and a cold glitter in its heart.")),
 }
+# Plakette mit der Anzahl gleicher Trophäen (die Zahl setzt die App in PLAKETTE_FLAECHE, raeume/trophaeen.ts; 27 px
+# hoch neben dem Fuß des Pokals, ohne Schatten-Ebene). Früher in situ im Schrank des Kontors gemalt (entfallen, ADR 0030).
+STUECKE["plakette"] = Stueck("trophaeenzimmer/plakette", "schaustueck", "plaque", (32, 27), (
+    "A small blank brass plaque shaped like a lying oval, clearly wider than tall (landscape), with a thin raised rim, "
+    "held upright in a small, low dark wooden stand with a flat base that is as wide as the oval; the face is smooth, "
+    "plain and empty and takes up most of the object."),
+    kante=160, schatten_ebene=False)
+
+# Zettel an der Pinnwand im Kontor (ADR 0030; Bildliste in design/beobachtungen/raeume-und-bilder.md): klein gemalte
+# Teile mit Messing-Reißzwecke oben in der Mitte, ohne lesbaren Text. Kasten = Darstellungsgröße der App (`ZETTEL`).
+ZETTEL_SCHATTEN = {"versatz": 0.06, "weich": 0.035, "deckung": 0.38}   # Anteile der Ausgabehöhe; gerade nach unten
+_ZEILEN = (" Any lines on it are only a few faint, thin grey wavy strokes that suggest handwriting or print from afar; "
+           "there are no readable letters, numbers or symbols.")
+_PIN = "a small round brass drawing pin pressed in at the top centre"
+STUECKE["zettel-zettel"] = Stueck("kontor/zettel-zettel", "wandstueck", "note", (40, 52), (
+    f"A small note of cream writing paper, a little taller than wide, gently wavy, one lower corner slightly curled, "
+    f"held by {_PIN}; four or five short faint lines of handwriting across it." + _ZEILEN),
+    loecher="alle", schatten_ebene=False, ausgabe=(80, 104), nadel=0.07)
+STUECKE["zettel-ausschnitt"] = Stueck("kontor/zettel-ausschnitt", "wandstueck", "newspaper clipping", (56, 38), (
+    f"A small newspaper clipping in landscape format, half again as wide as it is tall, like a short wide strip, cut "
+    f"out by hand with slightly uneven edges, of pale greyish newsprint: along the top one thick dark bar as the "
+    f"headline, below it the text in three short columns of fine grey lines; held by {_PIN}." + _ZEILEN),
+    loecher="alle", schatten_ebene=False, ausgabe=(112, 76), nadel=0.12)
+STUECKE["zettel-brief"] = Stueck("kontor/zettel-brief", "wandstueck", "letter", (46, 60), (
+    f"An unfolded letter of thick cream paper, taller than wide, with the creases of its folds still visible across "
+    f"it, a few faint lines of handwriting and at the bottom a round red wax seal; held by {_PIN}." + _ZEILEN),
+    loecher="alle", schatten_ebene=False, ausgabe=(92, 120), nadel=0.03)
+STUECKE["nadel-neu"] = Stueck("kontor/nadel-neu", "wandstueck", "drawing pin", (10, 10), (
+    "The round domed head of a single red drawing pin seen from the front, drawn in brown ink with a bright red "
+    "watercolour wash, a small highlight at the upper left left as bare paper and a thin darker red rim; nothing else."),
+    loecher="alle", schatten_ebene=False, ausgabe=(20, 20))
+
 # Labor (Teil 3 der Abenteuer): Werkbank mit Esse als Sprite (560 × 420, im Raum 440 bzw. 360 px breit); der Rauchabzug
 # hängt in der gemalten Werkecke über der Esse, deshalb hier ohne Kamin
 STUECKE["werkbank"] = Stueck("labor/werkbank", "objekt", "workbench and forge", (560, 420), (
@@ -253,6 +295,63 @@ def erzeugen(sid: str, seeds: list[int]) -> None:
         print(f"{sid} {stem}: {frei.size}", flush=True)
 
 
+# ================================================================ Zettel
+
+def reisszwecke(frei: Image.Image) -> tuple[float, float] | None:
+    """Mitte der gemalten Messing-Reißzwecke (gesättigtes Gelb bis Ocker im oberen Drittel), Pixel des Bilds."""
+    hsv = np.asarray(frei.convert("RGB").convert("HSV"), np.float32)
+    a = np.asarray(frei, np.float32)[..., 3]
+    h, s, v = hsv[..., 0] * 360 / 255, hsv[..., 1] / 255, hsv[..., 2] / 255
+    messing = (h > 25) & (h < 60) & (s > 0.4) & (v > 0.3) & (a > 128)
+    messing[int(frei.height * 0.35):] = False
+    from scipy import ndimage  # noqa: PLC0415
+    lab, n = ndimage.label(messing)
+    if not n:
+        return None
+    groesse = ndimage.sum(messing, lab, range(1, n + 1))
+    k = int(np.argmax(groesse)) + 1
+    ys, xs = np.where(lab == k)
+    return float(xs.mean()), float(ys.mean())
+
+
+def zettel_bild(st: Stueck, frei: Image.Image) -> tuple[Image.Image, dict]:
+    """Zettel in seine feste Ausgabe (`st.ausgabe`) setzen: so groß wie möglich, die Reißzwecke waagrecht in der Mitte
+    und auf der Höhe `st.nadel` (falls gefunden), darunter ein leichter Schatten gerade nach unten (eingerechnet)."""
+    from PIL import ImageFilter  # noqa: PLC0415
+    W, H = st.ausgabe
+    versatz, weich = ZETTEL_SCHATTEN["versatz"] * H, ZETTEL_SCHATTEN["weich"] * H
+    rand_s, rand_u = 1 + 1.5 * weich, versatz + 1.5 * weich
+    fw, fh = frei.size
+    pin = reisszwecke(frei) if st.nadel is not None else None
+    px, py = pin if pin else (fw / 2, 0.0)
+    grenzen = [(W / 2 - rand_s) / max(px, fw - px), (H - 1 - rand_u) / fh]
+    if pin:
+        grenzen.append((st.nadel * H - 1) / max(py, 1))
+    f = min(grenzen)
+    x0 = W / 2 - px * f
+    y0 = (st.nadel * H - py * f) if pin else (H - rand_u - fh * f)
+    if y0 + fh * f > H - rand_u:                    # unten kein Platz für den Schatten: höher setzen (Nadel rückt mit)
+        y0 = H - rand_u - fh * f
+    # auf ganze Pixel: in 4-facher Größe setzen und verkleinern (weiche Kanten bleiben)
+    z = 4
+    gross = Image.new("RGBA", (W * z, H * z), (0, 0, 0, 0))
+    teil = frei.resize((max(1, round(fw * f * z)), max(1, round(fh * f * z))), Image.LANCZOS)
+    a = teil.getchannel("A")
+    schatten = Image.new("L", gross.size, 0)
+    schatten.paste(a, (round(x0 * z), round((y0 + versatz) * z)))
+    schatten = schatten.filter(ImageFilter.GaussianBlur(weich * z)).point(lambda v: round(v * ZETTEL_SCHATTEN["deckung"]))
+    gross.paste(Image.merge("RGBA", (*[Image.new("L", gross.size, 30)] * 2, Image.new("L", gross.size, 18), schatten)))
+    gross.alpha_composite(teil, (round(x0 * z), round(y0 * z)))
+    bild = gross.resize((W, H), Image.LANCZOS)
+    info = {"ausgabe": [W, H], "massstab": round(f, 4), "schatten": ZETTEL_SCHATTEN}
+    if pin:
+        info["nadel"] = round((y0 + py * f) / H, 3)
+        info["nadel_x"] = round((x0 + px * f) / W, 3)
+    elif st.nadel is not None:
+        info["nadel"] = None
+    return bild, info
+
+
 # ================================================================ Sichten
 
 def _schrift(groesse: int) -> ImageFont.FreeTypeFont | ImageFont.ImageFont:
@@ -289,6 +388,16 @@ def szene(st: Stueck, bild: Image.Image, dpr: int, stufe: int = 1) -> Image.Imag
     hohen obersten Fach), Fundstücke unten links in der Vitrine."""
     import layout  # noqa: PLC0415
     b, h = st.kasten
+    if st.ausgabe:                               # Zettel an der Pinnwand des Kontors (Platz 1), wie in der App
+        aw = layout.KONTOR_ARBEITSWAND
+        px0, py0, px1, py1 = aw["pinnwand"]
+        fx, fy = aw["zettel"][0]
+        box = (px0 + 344 - 10, py0 - 10, px0 + 344 + 150, py0 + 130)
+        hg = Image.open(APP_BILDER / f"kontor/kontor-{stufe}.webp").convert("RGB")
+        g = hg.crop(box).resize(((box[2] - box[0]) * dpr, (box[3] - box[1]) * dpr), Image.LANCZOS)
+        z = bild.resize((b * dpr, h * dpr), Image.LANCZOS)
+        g.paste(z, (round((fx + 344 - box[0]) * dpr - z.width / 2), round((fy - box[1]) * dpr - z.height)), z)
+        return g
     if st.kamera == "fundstueck":
         hg = Image.open(APP_BILDER / f"trophaeenzimmer/vitrine-{stufe}.webp").convert("RGB")
         x0, _, _, y1 = layout.tz_raster("vitrine", stufe, "vitrine")
@@ -339,10 +448,10 @@ def _stapeln(zeilen: list[Image.Image]) -> Image.Image:
 
 
 def alt_bild(st: Stueck) -> Image.Image | None:
-    """Bisheriges Bild: im Zimmer gelieferte Fassung bzw. das kleine Kontor-Bild derselben Trophäe."""
-    for k in (st.schluessel, st.schluessel.replace("trophaeenzimmer/trophaee-", "kontor/trophaee-")):
-        p = APP_BILDER / f"{k}.webp"
-        if p.exists():
+    """Bisheriges Bild: die gelieferte Fassung (bei der Plakette die frühere unter `kontor/`, bei Zetteln die Skizze)."""
+    for p in (APP_BILDER / f"{st.schluessel}.webp", APP_BILDER / "kontor/plakette.webp" if st.schluessel.endswith(
+            "/plakette") else None, APP_BILDER / "platzhalter" / f"{st.schluessel}.svg"):
+        if p is not None and p.exists() and p.suffix == ".webp":
             return Image.open(p).convert("RGBA")
     return None
 
@@ -352,6 +461,8 @@ def bogen(sid: str) -> Path:
     o = ordner(sid)
     kandidaten = [("bisher", alt_bild(st))] + [(p.stem, Image.open(p).convert("RGBA"))
                                                 for p in sorted(o.glob("*.webp"))]
+    if st.ausgabe:                               # Zettel: so, wie sie geliefert würden
+        kandidaten = [(n, b if n == "bisher" or b is None else zettel_bild(st, b)[0]) for n, b in kandidaten]
     zeilen = []
     for name, bild in kandidaten:
         if bild is None:
@@ -410,20 +521,28 @@ def liefern(ids: list[str]) -> None:
         st = STUECKE[sid]
         stem = a[sid]
         bild = Image.open(ORDNER / sid / f"{stem}.webp").convert("RGBA")
-        f = LIEFER_KANTE / max(bild.size)
-        if f < 1:
-            bild = bild.resize((round(bild.width * f), round(bild.height * f)), Image.LANCZOS)
+        kante = st.kante or LIEFER_KANTE
+        lieferung: dict = {"kante": kante, "guete": LIEFER_GUETE, "alpha": LIEFER_ALPHA}
+        if st.ausgabe:
+            bild, lieferung["zettel"] = zettel_bild(st, bild)
+            lieferung.pop("kante")
+        else:
+            f = kante / max(bild.size)
+            if f < 1:
+                bild = bild.resize((round(bild.width * f), round(bild.height * f)), Image.LANCZOS)
         ziel = APP_BILDER / f"{st.schluessel}.webp"
         ziel.parent.mkdir(parents=True, exist_ok=True)
         bild.save(ziel, quality=LIEFER_GUETE, alpha_quality=LIEFER_ALPHA, method=6)
         meta = json.loads((ORDNER / sid / f"{stem}.json").read_text())
-        herkunft_schreiben(ziel, {**meta, "geliefert": time.strftime("%Y-%m-%d %H:%M"),
-                                  "lieferung": {"kante": LIEFER_KANTE, "guete": LIEFER_GUETE, "alpha": LIEFER_ALPHA}})
+        herkunft_schreiben(ziel, {**meta, "geliefert": time.strftime("%Y-%m-%d %H:%M"), "lieferung": lieferung})
         # Schatten-Ebene für die Anzeigegröße (Bildpixel je Bühnenpixel)
-        anzeige = min(st.kasten[0] * bild.height / bild.width, st.kasten[1])
-        v = insitu.schatten_ebene(st.schluessel, st.licht, bild.height / anzeige)
-        if v is not None:
-            versaetze[st.schluessel] = v
+        if st.schatten_ebene:
+            anzeige = min(st.kasten[0] * bild.height / bild.width, st.kasten[1])
+            v = insitu.schatten_ebene(st.schluessel, st.licht, bild.height / anzeige)
+            if v is not None:
+                versaetze[st.schluessel] = v
+        else:
+            (APP_BILDER / f"{st.schluessel}-schatten.webp").unlink(missing_ok=True)
         quellen[st.schluessel] = f"{WERKZEUG}: {sid} {stem}"
         print(f"{st.schluessel}: {bild.size}, {ziel.stat().st_size // 1024} KB", flush=True)
     insitu._manifest_eintraege([STUECKE[s].schluessel for s in ids], versaetze, quellen)

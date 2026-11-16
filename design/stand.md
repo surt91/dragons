@@ -6,7 +6,7 @@ Stand: 2026-11-16. `main` ist gepusht: Trainingsplatz und Trophäenzimmer stehen
 
 ## Läuft gerade
 
-- Zweig `kontor-bilder` (baut auf `kontor-arbeitswand`, ADR 0030): Trophäen sind aus dem Kontor entfernt, Pinnwand mit Übersichtsfenster und Aktenschrank mit den Dossiers der Rivalen sind gebaut (mit Skizze); gemalt werden das Kontor in drei Stufen, Zettel, Nadeln und die Plakette. Erst danach nach `main`.
+- Das **Kontor mit Arbeitswand** ist in `main` (ADR 0030, `?demo=kontor#/kontor`): Pinnwand mit Übersicht, Aktenschrank mit Dossiers, Trophäen nur noch im Trophäenzimmer. Abzunehmen: Zettel wirken klein (Vorschlag 1,2-fach mit neuen Plätzen); wann ein Rivale als „begegnet“ gilt; Kurznamen der Gestüte für Schlagzeilen; der Bautisch lässt sich nur rücken, wenn die Arbeitswand schmaler wird.
 - Zweig `kampf-bilder`: Kampfring in zwei Stufen (Trainingsplatz), Aushang, Kampf-Pokal in drei Metallen, Arenameister als Figur und Porträt, Verband.
 
 Solange ein Bilder-Agent erzeugt, die Abschlussprüfung mit `--lokal` fahren: Zweimal verloren Tests auf dem Server dabei die Grafikkarte.

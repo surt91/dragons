@@ -14,6 +14,7 @@ Spieltexte (ADR 0016), Fenster, Schrift, Zeiger, Meldungen, Briefe. Regeln: [Tex
 | Sprachfehler in Spieltexten des Kerns: „des Funkendraches“ (Farbschlag-Urkunde, richtig „des Funkendrachen“), „in der Dorfrennen“ (Halterbrief, richtig „im Dorfrennen“), „ist das Wintersonnwende“ (Einladung, richtig „ist die Wintersonnwende“); „Ruf +0“ in der Liste der Ehrungen | Fensterproben Papiertheater 2026-11-13 | offen | Texte im Kern korrigieren; Ruf-Zeile bei 0 weglassen |
 | Der Spielstand „Jahr 8, Frühling“ hat 154 ungelesene Briefe; die Post zeigt dann nur noch „neu“ | Fensterproben Papiertheater 2026-11-13 | beobachten | prüfen, ob Briefe sich zu schnell stapeln (Sammelbriefe, alte Routinebriefe automatisch als gelesen) |
 | Ton der Briefe: der Titel des Ergebnisfensters („Urkunde: …“) weicht vom neuen Betreff ab | Ton-System 2026-11-13 (1c2563d) | beobachten | Briefpapier nach dem Ton ist umgesetzt (`c8ca996`) |
+| Texte der Pinnwand (Gruppen, Zeilen wie „Gerücht: Küste.“, „Bei Flugjockey Wendel: 2 von 6 Wochen.“), Schlagzeilen der Zeitungsausschnitte („Hof Wolkenweid stellt Sonnenfleck vor“, „Abschied von Löwenzahn“, „{Aushängeschild} siegt im Regionalrennen“), Katalog „Pinnwand“ und „Dossier“, leere Mappe „Noch nicht begegnet“ | Zweig `kontor-arbeitswand` 2026-11-17 (ADR 0030) | zur Abnahme | `PINNWAND_TEXTE`, `AUSSCHNITT_TEXTE` (`kern/…/daten/pinnwand.ts`), `katalog.ts`; Schlagzeile mit dem Gestütsnamen („Kaltfurt siegt …“) statt des Drachens ginge über einen Kurznamen je Gestüt |
 
 ## Fenster, Schrift und Zeiger
 

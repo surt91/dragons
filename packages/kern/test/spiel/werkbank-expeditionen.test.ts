@@ -11,7 +11,7 @@ import {
   expeditionsPlanung, fertige, festtagInWoche, gefertigterGegenstand, haltInfo, istUnterwegs, karte, naechsteWoche, pruefeAusbau,
   pruefeAusflug, pruefeExpedition, pruefeFertigen, pruefeRuhestand, pruefeSchwerpunktZiel, pruefeStart, pruefeTechnik,
   pruefeUebungslauf, pruefeVerpaarung, pruefeVermittlung, serialisiere, startaussicht, szeneMoeglich, unterwegs, verkaufeDrache,
-  waehleImAusflug, werkbank, weiter, alleErfuellt,
+  waehleImAusflug, werkbank, weiter, alleErfuellt, pruefeVerkauf,
 } from '../../src/index.ts';
 import type { AusflugErgebnisDef, AusflugSzeneDef } from '../../src/spiel/daten/ausfluege.ts';
 import { vermerkeSzene } from '../../src/spiel/ausflug.ts';
@@ -254,6 +254,21 @@ describe('Expeditionen', () => {
       }
       expect(versuche, `Seed ${seed}`).toBeLessThan(12);
     }
+  });
+
+  it('zwei Expeditionen zugleich mit zwei Drachen; jede kommt für sich zurück', () => {
+    const { s, a, b } = vorNordklippen(6);
+    let x = mitGegenstaenden({ ...s, ausfluege: { ...s.ausfluege, geruechte: ['kristallhoehlen'] } }, 'laterne');
+    x = brecheAuf(brecheAuf(x, 'nordklippen', a, 2), 'kristallhoehlen', b, 3);
+    expect(unterwegs(x).map((u) => u.drachenId).sort()).toEqual([a, b].sort());
+    expect(pruefeVerkauf(x, b)).toMatch(/Expedition/);
+    x = bis(x, s.woche + 2);
+    expect(istUnterwegs(x, a)).toBe(false);
+    expect(istUnterwegs(x, b)).toBe(true);
+    x = bis(x, s.woche + 3);
+    expect(unterwegs(x)).toEqual([]);
+    expect(x.post.filter((p) => p.art === 'rueckkehr')).toHaveLength(2);
+    expect(x.expeditionen!.erlebt.kristallhoehlen!.versuche).toBe(1);
   });
 
   it('dieselbe Expedition mit demselben Stand geht gleich aus (eigener Zufallsstrom)', () => {

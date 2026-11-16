@@ -233,7 +233,7 @@ export {
   jahreswertung, wertungsRangliste, wertungsTitel, ehreGestuete, type Jahreswertung, type Wertungstabelle, type GestuetPunkte,
 } from './jahreswertung.ts';
 export {
-  angebotsInfo, kaufeDrache, pruefeKauf, verkaufeDrache, verkaufspreis, marktwert, qualitaet, moeglicheZertifikate,
+  angebotsInfo, kaufeDrache, pruefeKauf, pruefeVerkauf, verkaufeDrache, verkaufspreis, marktwert, qualitaet, moeglicheZertifikate,
   type Angebotsinfo,
 } from './markt.ts';
 export {

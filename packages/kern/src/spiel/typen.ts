@@ -792,9 +792,12 @@ export interface ErlebteExpedition {
   readonly gelungen?: number;
 }
 
-/** Expeditionen: höchstens eine unterwegs; je Expedition ihr Verlauf. Wächst nur mit dem Katalog. */
+/**
+ * Expeditionen: wer gerade unterwegs ist (je Expedition höchstens ein Drache, ein Drache auf höchstens einer) und je
+ * Expedition ihr Verlauf. Beide wachsen nur mit dem Katalog.
+ */
 export interface ExpeditionsStand {
-  readonly unterwegs: LaufendeExpedition | null;
+  readonly unterwegs: readonly LaufendeExpedition[];
   readonly erlebt: Readonly<Record<string, ErlebteExpedition>>;
 }
 

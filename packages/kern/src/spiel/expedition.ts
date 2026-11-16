@@ -8,7 +8,8 @@
  *      mit Brief und Halt (`HaltArt` `rueckkehr`).
  *
  * - **Sichtbar** ist eine Expedition, sobald ihre Kette (`bekannt`) erfüllt ist; gelungen ist sie abgeschlossen.
- * - **Unterwegs** ist höchstens ein Drache zugleich. Er ist nicht startbar, nicht trainierbar, nicht verpaarbar, geht
+ * - **Unterwegs** ist je Expedition höchstens ein Drache; mehrere Expeditionen dürfen zugleich laufen. Wer unterwegs
+ *   ist, ist nicht startbar, nicht trainierbar, nicht verpaarbar, geht
  *   auf keinen Ausflug und lässt sich nicht verkaufen oder vermitteln; seine Schwerpunkte werden frei. Die Prüfungen
  *   fragen dafür `abwesenheitsGrund`.
  * - **Ob sie gelingt**, entscheidet die Rückkehr aus einem eigenen, festen Zufallsstrom je Expedition und Versuch
@@ -33,7 +34,9 @@ import { briefschluss, schreibeBrief } from './post.ts';
 import { abwesenheitsGrund, expeditionenVon, halbzeitWoche, zurueckText } from './unterwegs.ts';
 import { alleErfuellt } from './voraussetzungen.ts';
 import { rezeptFuer } from './werkbank.ts';
-import { type Drache, type Ereignis, type ErlebteExpedition, type ExpeditionsStand, type Spielstand, Spielfehler } from './typen.ts';
+import {
+  type Drache, type Ereignis, type ErlebteExpedition, type ExpeditionsStand, type LaufendeExpedition, type Spielstand, Spielfehler,
+} from './typen.ts';
 
 function istExpedition(id: string): id is ExpeditionId {
   return Object.hasOwn(EXPEDITIONEN, id);
@@ -82,7 +85,7 @@ function allgemeinerGrund(stand: Spielstand, id: string, wochen?: number): strin
   const def: ExpeditionDef = EXPEDITIONEN[id];
   const e = expeditionenVon(stand);
   if (e.erlebt[id]?.gelungen !== undefined) return EXPEDITION_TEXTE.gelungen;
-  if (e.unterwegs) return EXPEDITION_TEXTE.schonUnterwegs;
+  if (e.unterwegs.some((u) => u.expedition === id)) return EXPEDITION_TEXTE.schonUnterwegs;
   const fehlt = def.braucht.filter((g) => !stand.ausfluege.gegenstaende.includes(g)).map((g) => GEGENSTAENDE[g].name);
   if (fehlt.length > 0) return fuelleText(EXPEDITION_TEXTE.fehlt, null, { fehlt: fehlt.join(', ') });
   if (stand.gestuet.geld < def.kosten) return EXPEDITION_TEXTE.zuWenigGeld;
@@ -167,7 +170,7 @@ function info(stand: Spielstand, id: ExpeditionId): ExpeditionInfo {
     id, name: def.name, beschreibung: def.beschreibung, region: def.region, zustand,
     braucht: def.braucht.map((g) => ({ id: g, name: GEGENSTAENDE[g].name, vorhanden: stand.ausfluege.gegenstaende.includes(g), werkbank: rezeptFuer(g) !== null })),
     reiten: def.reiten, wochen: def.wochen, kosten: def.kosten, versuche: erlebt?.versuche ?? 0, erlebt,
-    unterwegs: e.unterwegs?.expedition === id ? e.unterwegs.drachenId : null,
+    unterwegs: e.unterwegs.find((u) => u.expedition === id)?.drachenId ?? null,
     grund: allgemeinerGrund(stand, id),
   };
 }
@@ -210,7 +213,8 @@ export function brecheAuf(stand: Spielstand, expeditionId: string, drachenId: st
   const text = fuelleText(EXPEDITION_TEXTE.aufbruch, d, { expedition: def.name });
   let s = gibZuwendungFrei(stand, drachenId, text);
   s = { ...s, gestuet: { ...s.gestuet, geld: Math.round((s.gestuet.geld - def.kosten) * 10) / 10 } };
-  s = mitExpeditionen(s, { ...expeditionenVon(s), unterwegs: { expedition: id, drachenId, aufbruch: s.woche, wochen } });
+  const e = expeditionenVon(s);
+  s = mitExpeditionen(s, { ...e, unterwegs: [...e.unterwegs, { expedition: id, drachenId, aufbruch: s.woche, wochen }] });
   return mitZeitraumEreignis(s, { art: 'expedition', text, drachenId });
 }
 
@@ -224,13 +228,25 @@ function brief(text: string, d: Drache): string {
  * Ergebnis. Ist der Drache inzwischen nicht mehr im Gestüt (Abschied), endet die Expedition ohne Ergebnis.
  */
 export function expeditionenImWochenwechsel(stand: Spielstand): { stand: Spielstand; ereignisse: Ereignis[] } {
-  const e = expeditionenVon(stand);
-  const u = e.unterwegs;
-  if (!u) return { stand, ereignisse: [] };
-  const d = stand.drachen[u.drachenId];
-  if (!istExpedition(u.expedition) || !d || d.status !== 'stall') {
-    return { stand: mitExpeditionen(stand, { ...e, unterwegs: null }), ereignisse: [] };
+  let s = stand;
+  const ereignisse: Ereignis[] = [];
+  for (const u of expeditionenVon(stand).unterwegs) {
+    const r = eineExpeditionImWochenwechsel(s, u);
+    s = r.stand;
+    ereignisse.push(...r.ereignisse);
   }
+  return { stand: s, ereignisse };
+}
+
+/** Ohne diese laufende Expedition (nach der Rückkehr oder wenn der Drache das Gestüt verlassen hat). */
+function ohne(e: ExpeditionsStand, u: LaufendeExpedition): ExpeditionsStand {
+  return { ...e, unterwegs: e.unterwegs.filter((x) => x.expedition !== u.expedition) };
+}
+
+function eineExpeditionImWochenwechsel(stand: Spielstand, u: LaufendeExpedition): { stand: Spielstand; ereignisse: Ereignis[] } {
+  const e = expeditionenVon(stand);
+  const d = stand.drachen[u.drachenId];
+  if (!istExpedition(u.expedition) || !d || d.status !== 'stall') return { stand: mitExpeditionen(stand, ohne(e, u)), ereignisse: [] };
   const def: ExpeditionDef = EXPEDITIONEN[u.expedition];
   const zurueck = u.aufbruch + u.wochen;
   if (stand.woche === halbzeitWoche(u) && stand.woche < zurueck) {
@@ -241,14 +257,14 @@ export function expeditionenImWochenwechsel(stand: Spielstand): { stand: Spielst
     return { stand: s, ereignisse: [{ art: 'expedition', text: fuelleText(EXPEDITION_TEXTE.brief, d, { expedition: def.name }), drachenId: d.id }] };
   }
   if (stand.woche < zurueck) return { stand, ereignisse: [] };
-  return kehreZurueck(stand, u.expedition, d);
+  return kehreZurueck(stand, u, d);
 }
 
 /** Die Rückkehr: Erfolg aus dem eigenen Strom der Expedition und des Versuchs; Brief, Lebensbuch, Bindung, Funde. */
-function kehreZurueck(stand: Spielstand, id: ExpeditionId, d0: Drache): { stand: Spielstand; ereignisse: Ereignis[] } {
+function kehreZurueck(stand: Spielstand, u: LaufendeExpedition, d0: Drache): { stand: Spielstand; ereignisse: Ereignis[] } {
+  const id = u.expedition as ExpeditionId;
   const def: ExpeditionDef = EXPEDITIONEN[id];
   const e = expeditionenVon(stand);
-  const u = e.unterwegs!;
   const alt = e.erlebt[id];
   const versuche = alt?.versuche ?? 0;
   const { chance } = aussicht(stand, def, d0, u.wochen, versuche);
@@ -291,7 +307,7 @@ function kehreZurueck(stand: Spielstand, id: ExpeditionId, d0: Drache): { stand:
     versuche: versuche + 1, ersteWoche: alt?.ersteWoche ?? u.aufbruch, ersterDrache: alt?.ersterDrache ?? d.id,
     ...(gelungen ? { gelungen: s.woche } : alt?.gelungen !== undefined ? { gelungen: alt.gelungen } : {}),
   };
-  s = mitExpeditionen(s, { unterwegs: null, erlebt: { ...e.erlebt, [id]: erlebt } });
+  s = mitExpeditionen(s, { ...ohne(e, u), erlebt: { ...e.erlebt, [id]: erlebt } });
   s = schreibeBrief(s, {
     art: 'rueckkehr', absender: EXPEDITION.absender, betreff: `Zurück: ${def.name}`,
     text: brief(gelungen ? def.erfolg.text : def.misserfolg, d), drachenId: d.id, folgen,

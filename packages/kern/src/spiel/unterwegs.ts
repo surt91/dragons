@@ -9,7 +9,7 @@ import { fuelleText, kalender } from './grundlagen.ts';
 import type { ExpeditionsStand, LaufendeExpedition, Spielstand } from './typen.ts';
 
 /** Bedeutung des fehlenden Felds `Spielstand.expeditionen`: niemand unterwegs, nichts versucht. */
-export const KEINE_EXPEDITIONEN: ExpeditionsStand = { unterwegs: null, erlebt: {} };
+export const KEINE_EXPEDITIONEN: ExpeditionsStand = { unterwegs: [], erlebt: {} };
 
 /** Der gespeicherte Stand der Expeditionen; fehlt er, ist niemand unterwegs. */
 export function expeditionenVon(stand: Spielstand): ExpeditionsStand {
@@ -18,8 +18,7 @@ export function expeditionenVon(stand: Spielstand): ExpeditionsStand {
 
 /** Die laufende Expedition dieses Drachen oder `null`. */
 export function expeditionDes(stand: Spielstand, drachenId: string): LaufendeExpedition | null {
-  const u = expeditionenVon(stand).unterwegs;
-  return u && u.drachenId === drachenId ? u : null;
+  return expeditionenVon(stand).unterwegs.find((u) => u.drachenId === drachenId) ?? null;
 }
 
 /** Ist der Drache gerade unterwegs (auf Expedition)? */
@@ -59,13 +58,10 @@ export function zurueckText(woche: number): string {
 
 /** Wer unterwegs ist (für Stall, Listen, Steckbrief, Anschlagbrett); leer, wenn alle da sind. */
 export function unterwegs(stand: Spielstand): Unterwegs[] {
-  const u = expeditionenVon(stand).unterwegs;
-  if (!u || !Object.hasOwn(EXPEDITIONEN, u.expedition)) return [];
-  const id = u.expedition as ExpeditionId;
-  const zurueck = u.aufbruch + u.wochen;
-  return [{
-    drachenId: u.drachenId, expedition: id, name: EXPEDITIONEN[id].name, zurueck,
-    zurueckText: zurueckText(zurueck),
-    halbzeit: stand.woche >= halbzeitWoche(u),
-  }];
+  return expeditionenVon(stand).unterwegs.flatMap((u): Unterwegs[] => {
+    if (!Object.hasOwn(EXPEDITIONEN, u.expedition)) return [];
+    const id = u.expedition as ExpeditionId;
+    const zurueck = u.aufbruch + u.wochen;
+    return [{ drachenId: u.drachenId, expedition: id, name: EXPEDITIONEN[id].name, zurueck, zurueckText: zurueckText(zurueck), halbzeit: stand.woche >= halbzeitWoche(u) }];
+  });
 }

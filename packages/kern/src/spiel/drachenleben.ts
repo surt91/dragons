@@ -15,7 +15,8 @@ import {
 import {
   WOCHEN_JE_JAHR, alterInWochen, eigenerDrache, freieWiesenplaetze, gibZuwendungFrei, kalender, lebensphase, mitDrache, phaenotypVon,
 } from './grundlagen.ts';
-import { ABSENDER, schreibeBrief } from './post.ts';
+import { ABSENDER, briefschluss, schreibeBrief } from './post.ts';
+import { JOST_BRIEF } from './daten/post.ts';
 import {
   type AhnenEintrag, type Aufdeckquelle, type Beschaeftigung, type Bindungsstufe, type Drache, type Eigenheit,
   type EigenheitId, type Ereignis, type FutterId, type Lebensphase, type LebensbuchEintrag, type Praegung, type Spielstand,
@@ -341,7 +342,7 @@ export function pruefeRuhestand(stand: Spielstand, drachenId: string): string | 
   if (phase !== 'alt' && alterInWochen(d, stand.woche) < LEBEN.ruhestandAbJahre * WOCHEN_JE_JAHR) {
     return `${d.rufname} ist noch zu jung für den Ruhestand.`;
   }
-  if (stand.wettbewerb.offeneStarts.some((s) => s.drachenId === drachenId)) return `${d.rufname} ist für einen Wettbewerb genannt.`;
+  if (stand.wettbewerb.offeneStarts.some((s) => s.drachenId === drachenId)) return `${d.rufname} ist für einen Wettbewerb angemeldet.`;
   if (freieWiesenplaetze(stand) <= 0) return 'Auf der Sonnenwiese ist kein Platz frei.';
   return null;
 }
@@ -395,7 +396,7 @@ export function verabschiede(stand: Spielstand, drachenId: string): { stand: Spi
     art: 'abschied', absender: ABSENDER.stallbursche, betreff: `Abschied von ${d.rufname}`, drachenId: d.id,
     text: `${d.name} ist heute früh ein letztes Mal aufgestiegen. ${w ? 'Sie' : 'Er'} fliegt nach Westen, zur Drachenruh in den Bergen der Legenden.`
       + ` ${jahre} Jahre hat ${d.rufname} bei uns gelebt.${d.titel.length > 0 ? ` Wir sind stolz auf ${w ? 'ihre' : 'seine'} Erfolge.` : ''}`
-      + `\n\nIn der Ahnengalerie hängt jetzt ${w ? 'ihr' : 'sein'} Porträt.`,
+      + `\n\nIn der Ahnengalerie hängt jetzt ${w ? 'ihr' : 'sein'} Porträt.\n\n${briefschluss(JOST_BRIEF.abschied, JOST_BRIEF.name)}`,
     folgen: [
       `Porträt mit ${rahmenText} Rahmen in der Ahnengalerie`,
       ...(s.zuwendung.frei.length > vorher ? ['Ein Schwerpunkt ist frei'] : []),

@@ -1035,7 +1035,7 @@ test('Arbeitswand im Kontor: Pinnwand → Hinweis im Abenteuerbuch → zurück; 
   await s.schliesseAlles();
 });
 
-test('Himmelsdrache: kaufen, nennen, ein Flugrennen fliegen', async ({ page }) => {
+test('Himmelsdrache: kaufen, anmelden, ein Flugrennen fliegen', async ({ page }) => {
   const s = await neuerSpieler(page);
   // Vorführstand „himmelsdrache“ (ADR 0029): Ruf der seltenen Art, ein Himmelsdrache bei der Händlerin, Festtag
   await s.gehe('/?demo=himmelsdrache#/haendlerhof?fenster=haendler');
@@ -1062,8 +1062,8 @@ test('Himmelsdrache: kaufen, nennen, ein Flugrennen fliegen', async ({ page }) =
   })()`);
   pruefe(gewaehlt, 'am Plakat des Dorfrennens einen weiteren Himmelsdrachen wählen');
   pruefe(await s.warteAuf(`(document.querySelector(${JSON.stringify(`${plakat} [data-startet]`)})?.textContent ?? '').includes('Flugrennen')`, 3000), 'das Plakat sagt: Er startet im Flugrennen');
-  pruefe(await s.klickeKnopf('führt', `${plakat} button`), 'Himmelsdrachen nennen (Personal)');
-  pruefe(await s.warteAuf(`document.querySelectorAll(${JSON.stringify(`${plakat} p`)}).length > 0 && [...document.querySelectorAll(${JSON.stringify(`${plakat} p`)})].some((p) => p.textContent.includes('genannt'))`, 5000), 'genannt am Plakat');
+  pruefe(await s.klickeKnopf('führt', `${plakat} button`), 'Himmelsdrachen anmelden (Personal)');
+  pruefe(await s.warteAuf(`document.querySelectorAll(${JSON.stringify(`${plakat} p`)}).length > 0 && [...document.querySelectorAll(${JSON.stringify(`${plakat} p`)})].some((p) => p.textContent.includes('angemeldet'))`, 5000), 'angemeldet am Plakat');
   await s.foto('h2-himmelsdrache-anschlagbrett');
   // Austragen: Die Stute fliegt selbst geführt (Testmodus), der zweite läuft mit dem Personal
   await s.setzeHash('#/stadt?test=gut');
@@ -1386,7 +1386,7 @@ test('Abenteuer: Schatzsuche vom Gerücht bis in die Vitrine, mit „Karte lesen
     pruefe(gelungen === 1, 'die Probe gelingt allein (Einschätzung leicht)');
     pruefe(await s.warteAufText('Plan der Burg'), 'Plan der Burg gefunden');
     await s.schliesseAlles();
-    pruefe((await seiteRuinen()).includes('fehlt: Spaten'), 'das Buch nennt den fehlenden Spaten');
+    pruefe((await seiteRuinen()).includes('Dafür fehlt mir noch: Spaten'), 'das Buch nennt den fehlenden Spaten');
   });
 
   await test.step('Ausrüstung kaufen: Spaten bei der Händlerin', async () => {
@@ -1417,7 +1417,7 @@ test('Abenteuer: Schatzsuche vom Gerücht bis in die Vitrine, mit „Karte lesen
     await s.foto('a4-karte-lesen-daneben');
     await s.schliesseAlles();
     const text = await seiteRuinen();
-    pruefe(text.includes('auf der Spur') && text.includes('Als Nächstes: Ruinen') && !text.includes('Gehoben'), 'die Schatzsuche ist noch offen');
+    pruefe(text.includes('auf der Spur') && text.includes('Ich vermute, die Spur führt weiter: Ruinen') && !text.includes('Gehoben'), 'die Schatzsuche ist noch offen');
   });
 
   await test.step('Grabung mit der Tastatur: Pfeile, Leertaste streicht durch, Eingabe gräbt', async () => {

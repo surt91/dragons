@@ -5,21 +5,23 @@
  * - **Seiten je Ausflugsziel**, in der Reihenfolge der Ziele. Eine Seite gibt es, sobald man dort war oder von dort
  *   etwas gehört hat. Unbekanntes ist unsichtbar: Keine Seite nennt Szenen, die noch niemand erlebt hat, und keine
  *   Schatzsuche, von der das Gestüt nichts weiß. Ist am Ziel noch etwas offen, sagt die Seite nur
- *   „Hier gibt es noch mehr zu entdecken“ (`mehrZuEntdecken`).
+ *   „Ich denke, hier gibt es noch mehr zu entdecken.“ (`mehrZuEntdecken`). Das Buch spricht mit der Stimme seines
+ *   Autors, als Vermutung, nicht als Spielhinweis (Spieltest 2, Nr. 16).
  * - **Einträge** in drei Zuständen (`EintragZustand`): als Gerücht bekannt, erlebt, abgeschlossen. Erlebte Szenen nennen
  *   das erste Mal (Woche und Drache). Eine Schatzsuche nennt ihre Gerüchte, die erlebten Schritte, die gefundenen
  *   Kartenstücke, den nächsten Schritt mit den fehlenden Gegenständen und am Ende den Schatz mit Finder.
  * - **Expeditionen** (Teil 3) stehen auf der Seite ihrer Region, sobald das Gestüt von ihnen weiß: mit fehlender Ausrüstung
  *   (und was davon an der Werkbank entsteht), Versuchen, dem Drachen, der gerade unterwegs ist, und dem Gelingen.
- * - **Abenteuer** (ADR 0032) stehen wie Schatzsuchen: Gerücht, erlebte Stationen, die nächste; nach dem Abschluss der
- *   Vermerk, dass es einen anderen Weg gegeben hätte (`andererWeg`).
+ * - **Abenteuer** (ADR 0032) stehen wie Schatzsuchen: Gerücht, erlebte Stationen, die nächste. Zu Wegen, die ein Drache
+ *   öffnet, schreibt der Autor Anmerkungen (`OEFFNER_ANMERKUNG`): weshalb ein gegangener Weg möglich war (`geoeffnet`)
+ *   und nach dem Abschluss die Vermutung, dass ein anderer Drache einen anderen Weg gefunden hätte (`andererWeg`).
  * - **Reihenfolge:** Abenteuer (offene zuerst), offene Schatzsuchen, dann abgeschlossene, dann Expeditionen, dann Szenen
  *   nach dem ersten Mal.
  * - **Neu:** Ein Eintrag ist neu, bis der Spieler seine Seite liest (`liesAbenteuerbuchSeite`) und solange sich sein
  *   Stand (`signatur`) seitdem geändert hat. Gemerkt wird das in `stand.ausfluege.gelesen`.
  */
 import { ABENTEUER_TEXTE, GERUECHTE, type GeruechtId } from './daten/abenteuer.ts';
-import { AUSFLUGSZIELE, ALLTAGSSZENEN, type AusflugSzeneDef, type AusflugszielId } from './daten/ausfluege.ts';
+import { AUSFLUGSZIELE, ALLTAGSSZENEN, type AusflugSzeneDef, type AusflugszielId, OEFFNER_ANMERKUNG, type WahlOeffner } from './daten/ausfluege.ts';
 import { EXPEDITIONEN, EXPEDITION_IDS, type ExpeditionId } from './daten/expeditionen.ts';
 import { ABENTEUER_IDS, type AbenteuerDef, type AbenteuerId, abenteuerDef } from './daten/abenteuerketten.ts';
 import { WERKBANK_SZENEN } from './daten/werkbank.ts';
@@ -68,8 +70,10 @@ export interface SzenenEintrag extends EintragBasis {
   readonly zustand: EintragZustand;
   readonly anzahl: number;
   readonly erstesMal: ErstesMal | null;
-  /** Abgeschlossen, und ein vom Drachen geöffneter Weg blieb ungegangen (`andererWeg`, ADR 0032). */
-  readonly andererWeg: boolean;
+  /** Anmerkung, wenn die Szene abgeschlossen ist und ein vom Drachen geöffneter Weg ungegangen blieb (ADR 0032), sonst `null`. */
+  readonly andererWeg: string | null;
+  /** Anmerkung, weshalb ein gegangener, vom Drachen geöffneter Weg möglich war, sonst `null`. */
+  readonly geoeffnet: string | null;
 }
 
 export interface SchrittEintrag {
@@ -137,8 +141,10 @@ export interface AbenteuerEintrag extends EintragBasis {
   readonly schritte: readonly SchrittEintrag[];
   /** Die nächste Station, wenn die Kette sie schon erlaubt (wie bei der Schatzsuche). */
   readonly naechster: { readonly ziel: AusflugszielId; readonly titel: string | null; readonly fehlt: readonly string[] } | null;
-  /** Abgeschlossen, und an einer Station blieb ein vom Drachen geöffneter Weg ungegangen (`andererWeg`). */
-  readonly andererWeg: boolean;
+  /** Anmerkung, wenn das Abenteuer abgeschlossen ist und an einer Station ein geöffneter Weg ungegangen blieb, sonst `null`. */
+  readonly andererWeg: string | null;
+  /** Anmerkung, weshalb ein gegangener, vom Drachen geöffneter Weg möglich war (der erste), sonst `null`. */
+  readonly geoeffnet: string | null;
   readonly erstesMal: ErstesMal | null;
 }
 
@@ -150,7 +156,7 @@ export interface AbenteuerbuchSeite {
   /** Mindestens eine Szene an diesem Ziel erlebt. */
   readonly besucht: boolean;
   readonly eintraege: readonly AbenteuerbuchEintrag[];
-  /** Am Ziel gibt es noch Unerlebtes oder eine offene Schatzsuche („Hier gibt es noch mehr zu entdecken.“). */
+  /** Am Ziel gibt es noch Unerlebtes oder eine offene Schatzsuche (`mehrText`). */
   readonly mehrZuEntdecken: boolean;
   /** Mindestens ein Eintrag ist neu. */
   readonly neu: boolean;
@@ -161,10 +167,8 @@ export interface Abenteuerbuch {
   readonly seiten: readonly AbenteuerbuchSeite[];
   /** Zahl der neuen Einträge (für ein Zeichen am Buch). */
   readonly neu: number;
-  /** Text für `mehrZuEntdecken`. */
+  /** Anmerkung für `mehrZuEntdecken` („Ich denke, hier gibt es noch mehr zu entdecken.“). */
   readonly mehrText: string;
-  /** Text für `andererWeg` („Es hätte einen anderen Weg gegeben.“). */
-  readonly andererWegText: string;
 }
 
 // ---------------------------------------------------------------- Ableitungen
@@ -204,11 +208,36 @@ function geruechteDer(id: SchatzsucheId): GeruechtId[] {
 }
 
 /**
- * Gab es in der Szene einen Weg, den ein Drache öffnet und den das Gestüt nie genommen hat (ADR 0032)? Abgeleitet aus
- * den getroffenen Wahlen, nicht gespeichert; das Buch nennt es erst nach dem Abschluss.
+ * Gab es in der Szene einen Weg, den ein Drache öffnet und den das Gestüt nie genommen hat (ADR 0032)? Der erste solche
+ * Öffner, sonst `null`. Abgeleitet aus den getroffenen Wahlen, nicht gespeichert; das Buch nennt es erst nach dem
+ * Abschluss.
  */
-export function andererWeg(def: AusflugSzeneDef, e: ErlebteSzene): boolean {
-  return def.wahl.some((w, i) => w.oeffnetDurch !== undefined && !e.gewaehlt.includes(i));
+export function andererWeg(def: AusflugSzeneDef, e: ErlebteSzene): WahlOeffner | null {
+  return def.wahl.find((w, i) => w.oeffnetDurch !== undefined && !e.gewaehlt.includes(i))?.oeffnetDurch ?? null;
+}
+
+/** Der erste vom Drachen geöffnete Weg, den das Gestüt in der Szene gegangen ist, sonst `null`. */
+export function geoeffneterWeg(def: AusflugSzeneDef, e: ErlebteSzene): WahlOeffner | null {
+  return def.wahl.find((w, i) => w.oeffnetDurch !== undefined && e.gewaehlt.includes(i))?.oeffnetDurch ?? null;
+}
+
+/** Wer oder was einen Weg öffnet, in den Worten des Buchautors (`OEFFNER_ANMERKUNG`). */
+function oeffnerWorte(o: WahlOeffner): { readonly wer: string; readonly weil: string } {
+  switch (o.art) {
+    case 'wesen': return OEFFNER_ANMERKUNG.wesen[o.zug];
+    case 'wert': return OEFFNER_ANMERKUNG.wert[o.attribut];
+    default: return o satisfies never;
+  }
+}
+
+/** Die Anmerkungen des Buchautors zu den geöffneten Wegen mehrerer erlebter Szenen (eine Szene oder die Stationen eines Abenteuers). */
+function anmerkungen(erlebt: readonly { readonly def: AusflugSzeneDef; readonly e: ErlebteSzene }[], abgeschlossen: boolean): Pick<SzenenEintrag, 'andererWeg' | 'geoeffnet'> {
+  const anders = abgeschlossen ? erlebt.map((x) => andererWeg(x.def, x.e)).find((o) => o !== null) ?? null : null;
+  const gegangen = erlebt.map((x) => geoeffneterWeg(x.def, x.e)).find((o) => o !== null) ?? null;
+  return {
+    andererWeg: anders ? OEFFNER_ANMERKUNG.andererWeg.replace('{wer}', oeffnerWorte(anders).wer) : null,
+    geoeffnet: gegangen ? OEFFNER_ANMERKUNG.geoeffnet.replace('{weil}', oeffnerWorte(gegangen).weil) : null,
+  };
 }
 
 function erstesMal(stand: Spielstand, e: ErlebteSzene): ErstesMal {
@@ -286,12 +315,12 @@ function abenteuerEintrag(stand: Spielstand, id: AbenteuerId): Omit<AbenteuerEin
       fehlt: fehlendeGegenstaende(naechsteSzene.voraussetzungen, a),
     }
     : null;
-  const anders = abgeschlossen && szenen.some((x) => a.erlebt[x.id] !== undefined && andererWeg(x, a.erlebt[x.id]!));
+  const notizen = anmerkungen(szenen.flatMap((x) => (a.erlebt[x.id] ? [{ def: x, e: a.erlebt[x.id]! }] : [])), abgeschlossen);
   const ersteSchritte = [...schritte].sort((x, y) => x.erstesMal.woche - y.erstesMal.woche);
   return {
     art: 'abenteuer', schluessel: `abenteuer:${id}`,
     signatur: [zustand, schritte.length, schritte.filter((x) => x.zustand === 'abgeschlossen').length].join('|'),
-    id, name: def.name, zustand, geruechte: bekannt ? [GERUECHTE[def.geruecht].text] : [], schritte, naechster, andererWeg: anders,
+    id, name: def.name, zustand, geruechte: bekannt ? [GERUECHTE[def.geruecht].text] : [], schritte, naechster, ...notizen,
     erstesMal: ersteSchritte[0]?.erstesMal ?? null,
   };
 }
@@ -344,11 +373,11 @@ function zielLage(stand: Spielstand, ziel: AusflugszielId): ZielLage {
     const e = a.erlebt[x.id];
     // Was ein gefertigter Schlüssel öffnet, ist bekannt, sobald er da ist (das Buch sagt, wo er passt).
     if (!e && WERKBANK_SZENE_IDS.has(x.id) && szeneMoeglich(x, a)) {
-      return [{ art: 'szene', schluessel: `szene:${x.id}`, signatur: 'geruecht', szeneId: x.id, titel: fuelleText(x.titel, null), zustand: 'geruecht', anzahl: 0, erstesMal: null, andererWeg: false }];
+      return [{ art: 'szene', schluessel: `szene:${x.id}`, signatur: 'geruecht', szeneId: x.id, titel: fuelleText(x.titel, null), zustand: 'geruecht', anzahl: 0, erstesMal: null, andererWeg: null, geoeffnet: null }];
     }
     if (!e) return [];
     const zustand = e.abgeschlossen === undefined ? 'erlebt' as const : 'abgeschlossen' as const;
-    return [{ art: 'szene', schluessel: `szene:${x.id}`, signatur: zustand, szeneId: x.id, titel: titelVon(stand, x.titel, e), zustand, anzahl: e.anzahl, erstesMal: erstesMal(stand, e), andererWeg: zustand === 'abgeschlossen' && andererWeg(x, e) }];
+    return [{ art: 'szene', schluessel: `szene:${x.id}`, signatur: zustand, szeneId: x.id, titel: titelVon(stand, x.titel, e), zustand, anzahl: e.anzahl, erstesMal: erstesMal(stand, e), ...anmerkungen([{ def: x, e }], zustand === 'abgeschlossen') }];
   });
   const abenteuer = ABENTEUER_IDS.filter((id) => abenteuerDef(id).ziel === ziel).flatMap((id) => abenteuerEintrag(stand, id) ?? []);
   const offeneSchatzsuche = SCHATZSUCHE_IDS.some((id) => SCHATZSUCHEN[id].ziel === ziel && !schatzsucheAbgeschlossen(id, a))
@@ -380,7 +409,7 @@ function seite(stand: Spielstand, ziel: AusflugszielId): AbenteuerbuchSeite | nu
 /** Das Abenteuerbuch: sichtbare Seiten und die Zahl neuer Einträge. */
 export function abenteuerbuch(stand: Spielstand): Abenteuerbuch {
   const seiten = ZIELE.flatMap((z) => seite(stand, z) ?? []);
-  return { seiten, neu: seiten.reduce((n, s) => n + s.eintraege.filter((e) => e.neu).length, 0), mehrText: ABENTEUER_TEXTE.mehrZuEntdecken, andererWegText: ABENTEUER_TEXTE.andererWeg };
+  return { seiten, neu: seiten.reduce((n, s) => n + s.eintraege.filter((e) => e.neu).length, 0), mehrText: ABENTEUER_TEXTE.mehrZuEntdecken };
 }
 
 /** Eine Seite des Buchs, oder `null`, wenn es sie (noch) nicht gibt. */

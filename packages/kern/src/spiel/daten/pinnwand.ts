@@ -113,14 +113,14 @@ export const PINNWAND_TEXTE = {
   unterwegsTitel: '{name} auf Expedition',
   festtagHeute: 'Diese Woche.',
   festtagIn: 'In {wochen}.',
-  genannt: 'Genannt: {namen}.',
-  nichtsGenannt: 'Noch niemand genannt.',
-  nennungFrei: 'Nennungen frei.',
+  genannt: 'Angemeldet: {namen}.',
+  nichtsGenannt: 'Noch niemand angemeldet.',
+  nennungFrei: 'Anmeldungen frei.',
   selbstOffen: 'Selbst führen steht aus.',
   /** Kampfliga (ADR 0033): nächster Gegner und Tabellenstand der Liga, in der das Gestüt zuletzt gekämpft hat. */
   ligaGegner: 'Kampf {wann}: gegen {gegner} ({gestuet}).',
   ligaHeute: 'diese Woche',
-  /** Hinter der Zahl der Nennungen, wenn ein Ligakampf genannt ist (er belegt keine Nennung). */
+  /** Hinter der Zahl der Anmeldungen, wenn ein Ligakampf angemeldet ist (er belegt keine Anmeldung). */
   dazuLigakampf: ', dazu der Ligakampf',
   ligaWoche: 'in Woche {woche}',
   ligaStand: '{liga}: Platz {platz} von {von}, {punkte}.',

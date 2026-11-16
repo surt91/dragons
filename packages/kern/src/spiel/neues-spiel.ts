@@ -24,7 +24,8 @@ import {
 } from './gruendung.ts';
 import { hauptart, idNummer, mitDrache, zufallsname, zufallsstrom } from './grundlagen.ts';
 import { frischesAngebot } from './markt.ts';
-import { ABSENDER, schreibeBrief } from './post.ts';
+import { ABSENDER, briefschluss, schreibeBrief } from './post.ts';
+import { JOST_BRIEF } from './daten/post.ts';
 import { startgeld, stellwerte } from './stellwerte.ts';
 import {
   type Drache, type GebaeudeId, type Lebensphase, type Plan, type Schwierigkeit, SPIELSTAND_VERSION, Spielfehler, type Spielstand, type Wappen,
@@ -265,6 +266,7 @@ function willkommen(stand: Spielstand, weg: Gruenderwahl['weg'], ids: readonly s
   const name = stand.gestuet.name;
   const namen = ids.map((id) => stand.drachen[id]!.rufname);
   const aufzaehlung = namen.length > 1 ? `${namen.slice(0, -1).join(', ')} und ${namen[namen.length - 1]}` : (namen[0] ?? '');
+  const jostSchluss = briefschluss(JOST_BRIEF.gruss, JOST_BRIEF.name);
   const ei = mitEi ? `Im Bruthaus liegt ihr erstes Ei, in etwa ${brutdauer(stand.bruthaus.temperatur)} Wochen schlüpft es.\n\n` : '';
   switch (weg) {
     case 'klassisch': {
@@ -273,14 +275,14 @@ function willkommen(stand: Spielstand, weg: Gruenderwahl['weg'], ids: readonly s
         + `Im Bruthaus liegt ihr erstes Ei, in etwa ${brutdauer(stand.bruthaus.temperatur)} Wochen schlüpft es.\n\n`
         + 'Die beiden sind golden, ihre Eltern waren es nicht. Welche Farbe die Jungen wohl bekommen? '
         + 'Der Händler meint, in der Linie gab es einmal einen weißen Drachen.\n\n'
-        + 'Drücke auf „Weiter“, wenn du bereit bist.';
+        + jostSchluss;
     }
     case 'werkstatt':
       return `Willkommen auf dem ${name}! ${aufzaehlung} stehen schon im Stall, genau so, wie du sie dir gedacht hast. ${ei}`
-        + 'Drücke auf „Weiter“, wenn du bereit bist.';
+        + `Ich habe frisches Stroh eingestreut. Sag mir, womit wir anfangen.\n\n${jostSchluss}`;
     case 'markt':
       return `Willkommen auf dem ${name}! ${aufzaehlung} sind vom Gründungsmarkt gut angekommen und stehen im Stall. ${ei}`
-        + 'Drücke auf „Weiter“, wenn du bereit bist.';
+        + `Ich habe frisches Stroh eingestreut. Sag mir, womit wir anfangen.\n\n${jostSchluss}`;
     default: return weg satisfies never;
   }
 }

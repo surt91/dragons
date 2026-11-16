@@ -4,7 +4,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import {
-  AUSHAENGESCHILD, LAUFBAHN, LIGA_REIHENFOLGE, POST_MAX, RIVALEN, RIVALEN_BRIEFE, RIVALEN_IDS, RIVALEN_MIT_GESICHT, RIVALEN_POST,
+  AUSHAENGESCHILD, LAUFBAHN, LIGA_REIHENFOLGE, POST_MAX, RIVALEN, RIVALEN_ANLASS, RIVALEN_BRIEFE, RIVALEN_IDS, RIVALEN_MIT_GESICHT, RIVALEN_POST,
   type Brief, type Spielstand, ZUECHTER, aushaengeschild, aushaengeschildFuer, aushaengeschildGeneration, aushaengeschilderImFeld,
   feldBesetzung, festtageImJahr, fruehereAushaengeschilder, gegnerfeld, kalender, mitAushaengeschildern, rivalenBilanz,
   rivalenKarte, rivalenUebersicht, neuesSpiel, ausdruecken,
@@ -38,7 +38,7 @@ describe('Züchter und Tabellen', () => {
       imWettbewerb: 'in der Dorfschau', beimFest: 'beim Frühlingsfest', liga: 'Dorfliga', gegner: 'Rotwind',
     };
     for (const vorlagen of Object.values(RIVALEN_BRIEFE)) {
-      for (const v of Object.values(vorlagen)) {
+      for (const v of Object.values(vorlagen).flat()) {
         for (const geschlecht of ['weiblich', 'maennlich'] as const) {
           const t = fuelleText(`${v.betreff} ${v.text}`, { rufname: 'Morgenglanz', geschlecht }, werte);
           expect(t, t).not.toMatch(/[{}()]/);
@@ -254,6 +254,34 @@ describe('Bilanz und Briefe im Spiel', () => {
     }
     expect(alle).toBeGreaterThan(0);
   }, 120000);
+
+  it('Briefe nach Festtagen sind gedämpft und abwechslungsreich (Spieltest 2, Nr. 19)', () => {
+    for (const { briefe } of lauf()) {
+      const gezaehlt = [...briefe.values()].filter((b) => RIVALEN_ANLASS[b.rivale!.anlass].zaehltZurGrenze).sort((a, b) => a.woche - b.woche);
+      // höchstens `jeFesttag` je Woche, von allen Rivalen zusammen
+      const jeWoche = new Map<number, number>();
+      for (const b of gezaehlt) jeWoche.set(b.woche, (jeWoche.get(b.woche) ?? 0) + 1);
+      for (const n of jeWoche.values()) expect(n).toBeLessThanOrEqual(RIVALEN_POST.jeFesttag);
+      for (const id of RIVALEN_MIT_GESICHT) {
+        const eigene = gezaehlt.filter((b) => b.rivale!.id === id);
+        // Abstand zwischen zwei Briefen desselben Rivalen
+        for (let i = 1; i < eigene.length; i++) expect(eigene[i]!.woche - eigene[i - 1]!.woche).toBeGreaterThanOrEqual(RIVALEN_POST.abstandWochen);
+        // zwei Briefe desselben Anlasses nacheinander sind verschiedene Fassungen
+        for (const anlass of new Set(eigene.map((b) => b.rivale!.anlass))) {
+          const folge = eigene.filter((b) => b.rivale!.anlass === anlass);
+          for (let i = 1; i < folge.length; i++) expect(folge[i]!.text).not.toBe(folge[i - 1]!.text);
+        }
+      }
+    }
+  }, 120000);
+
+  it('jeder Rivale hat mehrere Glückwünsche und Sticheleien', () => {
+    for (const vorlagen of Object.values(RIVALEN_BRIEFE)) {
+      expect(vorlagen.glueckwunsch.length).toBeGreaterThanOrEqual(3);
+      expect(vorlagen.stichelei.length).toBeGreaterThanOrEqual(2);
+      expect(new Set(vorlagen.glueckwunsch.map((v) => v.betreff)).size).toBe(vorlagen.glueckwunsch.length);
+    }
+  });
 
   it('Briefe der Rivalen verdrängen keine andere Post und haben eine eigene Grenze', () => {
     let s = neuesSpiel(1);

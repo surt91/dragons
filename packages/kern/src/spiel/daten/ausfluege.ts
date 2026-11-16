@@ -150,6 +150,42 @@ export const WERT_OEFFNET_TEXTE = {
   konstitution: '{name} zäh genug ist',
 } as const satisfies Readonly<Record<Leistungsattribut, string>>;
 
+/**
+ * Anmerkungen des Buchautors im Abenteuerbuch zu Wahlen, die ein Drache öffnet (ADR 0032, Spieltest 2, Nr. 16): Das
+ * Buch spricht mit der Stimme dessen, der es schreibt, als Vermutung, nicht als Spielhinweis. `andererWeg` steht nach
+ * dem Abschluss, wenn ein geöffneter Weg ungegangen blieb; `geoeffnet`, wenn das Gestüt einen geöffneten Weg gegangen
+ * ist, und sagt, weshalb er möglich war. `{wer}` und `{weil}` je Wesenszug bzw. Wert. Vorläufig, abzunehmen.
+ */
+export const OEFFNER_ANMERKUNG = {
+  andererWeg: 'Ich nehme an, dass {wer} hier auch einen anderen Weg gefunden hätte.',
+  geoeffnet: 'Diesen Weg konnten wir nur gehen, weil unser Drache {weil}.',
+  wesen: {
+    mutig: { wer: 'ein mutiger Drache', weil: 'mutig war' },
+    vorsichtig: { wer: 'ein vorsichtiger Drache', weil: 'vorsichtig war' },
+    gelassen: { wer: 'ein gelassener Drache', weil: 'gelassen blieb' },
+    ungestuem: { wer: 'ein ungestümer Drache', weil: 'ungestüm war' },
+    ehrgeizig: { wer: 'ein ehrgeiziger Drache', weil: 'ehrgeizig war' },
+    neugierig: { wer: 'ein neugieriger Drache', weil: 'neugierig war' },
+  },
+  wert: {
+    staerke: { wer: 'ein starker Drache', weil: 'stark genug war' },
+    masse: { wer: 'ein schwerer Drache', weil: 'schwer genug war' },
+    panzerung: { wer: 'ein gut gepanzerter Drache', weil: 'gut gepanzert war' },
+    ausdauer: { wer: 'ein ausdauernder Drache', weil: 'ausdauernd genug war' },
+    geschwindigkeit: { wer: 'ein schneller Drache', weil: 'schnell genug war' },
+    wendigkeit: { wer: 'ein wendiger Drache', weil: 'wendig genug war' },
+    odemKraft: { wer: 'ein feuriger Drache', weil: 'feurig genug war' },
+    odemReichweite: { wer: 'ein weit speiender Drache', weil: 'weit genug spie' },
+    praezision: { wer: 'ein genau zielender Drache', weil: 'genau genug zielte' },
+    konstitution: { wer: 'ein zäher Drache', weil: 'zäh genug war' },
+  },
+} as const satisfies {
+  readonly andererWeg: string;
+  readonly geoeffnet: string;
+  readonly wesen: Readonly<Record<WesenZug, { readonly wer: string; readonly weil: string }>>;
+  readonly wert: Readonly<Record<Leistungsattribut, { readonly wer: string; readonly weil: string }>>;
+};
+
 interface AusflugWahlBasis {
   readonly text: string;
   /** Nur für Drachen mit diesem Wesenszug oder Wert offen; sonst erscheint die Wahl nicht (fehlt = für alle). */

@@ -49,7 +49,7 @@ describe('Trophäen: Stapel und Auswahl', () => {
     };
     const t = trophaeen(s);
     expect(t.map((x) => x.art)).toEqual(['meisterpokal', 'ehrenteller', 'urkunde', 'pokal', 'rosette']);
-    expect(t[0]).toMatchObject({ name: 'Dorfmeister Rennen, Jahr 1', einzelstueck: true, anzahl: 1 });
+    expect(t[0]).toMatchObject({ name: 'Dorfmeister im Rennen, Jahr 1', einzelstueck: true, anzahl: 1 });
     expect(t[1]!.name).toMatch(/^Gestüt des Jahres/);
     expect(t[2]!.name).toBe('Farbschlag „Mondweiß“');
     // der Meistersieg liegt nicht zusätzlich im Stapel
@@ -128,8 +128,8 @@ describe('Ehrentitel eines Drachen (Spieltest 2, Nr. 20)', () => {
     const siege = Array.from({ length: CHAMPION_SIEGE }, (_, i) => ergebnis('dorf', 'rennen', 1, 2 + i, 'D1'));
     const s = { ...mitErgebnissen(...siege, ergebnis('dorf', 'schau', 1, 11, 'D1', true), ergebnis('regional', 'rennen', 1, 11, 'D1', true),
       ergebnis('dorf', 'schau', 1, 11, 'D2', true)), woche: 12 };
-    expect(ehrentitel(s, 'D1')).toEqual(['Regionalmeister Rennen', 'Dorfmeister Schau', 'Champion Rennen']);
-    expect(ehrentitel(s, 'D2')).toEqual(['Dorfmeister Schau']);
+    expect(ehrentitel(s, 'D1')).toEqual(['Regionalmeister im Rennen', 'Dorfmeister in der Schau', 'Champion Rennen']);
+    expect(ehrentitel(s, 'D2')).toEqual(['Dorfmeister in der Schau']);
     expect(ehrentitel(s, 'D3')).toEqual([]);
     for (const t of ehrentitel(s, 'D1')) expect(t).not.toMatch(/Jahr/);
     // Ein Jahr später ist der Meistertitel abgelaufen, der Championtitel bleibt.

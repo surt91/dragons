@@ -150,8 +150,14 @@ export const ABENTEUER_TEXTE = {
   karteLesen: 'Karte lesen',
   neuesGeruecht: 'Neues Gerücht im Abenteuerbuch',
   seiteLeer: 'Diese Seite ist noch leer.',
-  mehrZuEntdecken: 'Hier gibt es noch mehr zu entdecken.',
-  andererWeg: 'Es hätte einen anderen Weg gegeben.',
+  /** Anmerkung des Buchautors auf einer Seite, auf der noch etwas offen ist (Spieltest 2, Nr. 16). */
+  mehrZuEntdecken: 'Ich denke, hier gibt es noch mehr zu entdecken.',
+  /** Weitere Anmerkungen des Buchautors auf einer Seite (Platzhalter `{ort}`, `{liste}`). */
+  spurFuehrt: 'Ich vermute, die Spur führt weiter: {ort}.',
+  dafuerFehlt: 'Dafür fehlt mir noch: {liste}.',
+  mirFehlt: 'Mir fehlt noch: {liste}.',
+  werkbankLiesse: 'An der Werkbank ließe sich anfertigen: {liste}',
+  schluesselPasst: 'Ich glaube, der Schlüssel von der Werkbank passt hier.',
   zielUnbekannt: 'Dieses Ausflugsziel gibt es nicht.',
   geruechtUnbekannt: 'Davon hat das Gestüt noch nichts gehört.',
   geruechtErledigt: 'Diesem Gerücht seid ihr schon bis zum Ende nachgegangen.',

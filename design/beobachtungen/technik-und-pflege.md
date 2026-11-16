@@ -34,6 +34,7 @@ Code-Struktur, Spielstand und Migration, Prüfungen (Abschlussprüfung, Playwrig
 | Die Szenen einer Kette (Schatzsuche, Abenteuer) werden an zwei Stellen abgeleitet: `abenteuerbuch.ts` (Filter über `AUSFLUG_SZENEN`) und `geruecht-spur.ts` (`KETTE_DES_GERUECHTS`) | Spieltest 2, Nr. 31 (Urteil `wartbarkeit`) | offen | vor der nächsten Kettenart: eine Funktion „Szenen der Kette“ in den Daten, die beide nutzen |
 | Der Sperrgrund „Dafür fehlt euch …“ beim Gerücht rechnet die Umkehrung von `szeneMoeglich` in `geruecht-spur.ts` nach und nennt Fehlendes aller Wahlen zusammen | Spieltest 2, Nr. 31 (Urteil `wartbarkeit`) | offen | bei der nächsten Änderung an den Voraussetzungen: `szeneFehlt` neben `szeneMoeglich` in `voraussetzungen.ts` |
 | Das Ergebnisfenster eines Tags bekommt Ausflugsdetails (`probe`, `geruecht`) als einzelne optionale Felder durch fünf Stellen gereicht | Spieltest 2, Nr. 30 (Urteil `wartbarkeit`) | offen | vor dem nächsten Feld: einmal `ausflug?: AusflugErgebnis` übergeben, TagFenster liest daraus |
+| Titel der Drachen sind gespeicherte Texte (`Drache.titel`); der Porträtrahmen liest sie aus (`rahmen()` in drachenleben.ts: „meister“, „Sieger Sommer“, Kern-Regel 8), und neue Titel ohne Jahr stehen in alten Ständen neben „…, Jahr N“ | Spieltest 2, Nr. 20 (Urteil wartbarkeit) | offen | Titel als Datensatz (Art, Liga, Disziplin) mit Migration, sobald Titel gezeigt oder ausgewertet werden |
 
 ## Leistung
 

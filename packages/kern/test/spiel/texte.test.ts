@@ -7,7 +7,7 @@ import {
   pruefeBehalten, pruefeBesondererTag, pruefeBrutpflege, pruefeEintragung, pruefeGeraetekauf, pruefeKauf, pruefeName,
   pruefeRuhestand, pruefeSchauvorbereitung, pruefeStart, pruefeTechnik, pruefeVermittlung, pruefeVerpaarung, pruefeWeiter,
   serialisiere, setzeGenotyp, startaussicht, trageInZuchtbuchEin, EXPEDITIONEN, EXPEDITION_IDS, EXPEDITION_TEXTE, WERKBANK_TEXTE, REZEPTE,
-  brecheAuf,
+  brecheAuf, einladungsDisziplin, FESTTAGE,
 } from '../../src/index.ts';
 import type { GebaeudeId, GeraetId } from '../../src/index.ts';
 import { spiele } from '../../werkzeuge/spieler.ts';
@@ -30,7 +30,7 @@ function saetze(text: string): number {
 }
 
 const BRIEF_WOERTER: Readonly<Record<BriefArt, number>> = {
-  zeitraum: 70, wochenbrief: 70, einladung: 50, urkunde: 50, verband: 60, ehrung: 50, abschied: 70, mitteilung: 65,
+  zeitraum: 70, wochenbrief: 70, einladung: 65, urkunde: 50, verband: 60, ehrung: 50, abschied: 70, mitteilung: 65,
   schlupfbrief: 60, halterbrief: 50, bindungsmoment: 70, unterwegs: 60, rueckkehr: 70, rivale: 60,
 };
 const FOLGE_WOERTER = 15;
@@ -128,9 +128,42 @@ describe('Textregeln (ADR 0016)', () => {
       }
     }
     // Was ein Brief für das Spiel bedeutet, steht in den Folgen, nicht im Text.
-    const mitFolgen = [...briefe.values()].filter((b) => b.art === 'urkunde' || b.art === 'einladung' || b.art === 'zeitraum');
+    const mitFolgen = [...briefe.values()].filter((b) => b.art === 'urkunde' || b.art === 'zeitraum');
     expect(mitFolgen.every((b) => (b.folgen ?? []).length > 0)).toBe(true);
     expect(mitFolgen.filter((b) => b.art !== 'zeitraum').some((b) => /Preisgeld|Ruf [+]|Startgebühr|\d+ Gold/.test(b.text))).toBe(false);
+  });
+
+  it('Einladungen erzählen ohne Spielmechanik und werben abwechselnd (Spieltest 2, Nr. 23)', () => {
+    const einladungen = [...briefe.entries()].filter(([, b]) => b.art === 'einladung').sort(([a], [b]) => a.localeCompare(b, 'de', { numeric: true }));
+    expect(einladungen.length).toBeGreaterThan(8);
+    for (const [, b] of einladungen) {
+      expect(b.folgen ?? []).toEqual([]);
+      expect(b.text, b.text).not.toMatch(/Ruf|Startgebühr|Gold|Liga|Preisgeld/);
+      expect(b.text, b.text).toMatch(/Herzliche Grüße\nDas Festkomitee/);
+    }
+    // Der Höhepunkt (zweiter Absatz) zweier aufeinanderfolgender Einladungen desselben Laufs ist nie derselbe.
+    const hoehepunkt = (b: Brief) => b.text.split('\n\n')[1]!.split('. ')[0];
+    for (let i = 1; i < einladungen.length; i++) {
+      const [ka, a] = einladungen[i - 1]!;
+      const [kb, b] = einladungen[i]!;
+      if (ka.split(':')[0] === kb.split(':')[0]) expect(hoehepunkt(b), b.text).not.toBe(hoehepunkt(a));
+    }
+  });
+
+  it('die beworbene Disziplin wechselt von Einladung zu Einladung und wird an ihrem Fest ausgetragen, über viele Jahre', () => {
+    let vorige: string | null = null;
+    const gesehen = new Set<string>();
+    for (let jahr = 1; jahr <= 12; jahr++) {
+      FESTTAGE.forEach((def, nr) => {
+        const d = einladungsDisziplin(jahr, nr);
+        expect(d).not.toBe(vorige);
+        if (def.kampf === 'frei') expect(d).not.toBe('kampf');
+        gesehen.add(`${nr}:${d}`);
+        vorige = d;
+      });
+    }
+    // dasselbe Fest wirbt über die Jahre für verschiedene Disziplinen
+    for (let nr = 0; nr < FESTTAGE.length; nr++) expect([...gesehen].filter((x) => x.startsWith(`${nr}:`)).length).toBeGreaterThan(1);
   });
 
   it('der Bericht über den Zeitraum hat wenige kurze Zeilen', () => {

@@ -384,15 +384,15 @@ describe('Starts und Nennungen je Festtag', () => {
     expect(vb.personal).toMatchObject({ name: 'Stallbursche Jost', skill: 0, erwartungP: 0.4 });
     expect(vb.gemessen).toBe(false);
     expect(vb.drache.aussehen.bauplan).toBe('wyvern');
-    expect(pruefeStart(t, v.id, ids[0]!)).toMatch(/schon genannt/);
+    expect(pruefeStart(t, v.id, ids[0]!)).toMatch(/schon angemeldet/);
     // Je Drache ein Start je Festtag – auch nicht in einer anderen Veranstaltung des Tages.
     const regional = rennen(s.woche, 'regional');
-    expect(pruefeStart({ ...t, gestuet: { ...t.gestuet, ruf: 30 } }, regional.id, ids[0]!)).toMatch(/heute schon genannt/);
+    expect(pruefeStart({ ...t, gestuet: { ...t.gestuet, ruf: 30 } }, regional.id, ids[0]!)).toMatch(/heute schon angemeldet/);
     const zweiter = bereiteStartVor(t, v.id, ids[1]!);
     expect(zweiter.vorbereitung.fuehrung).toBe('personal');
     t = zweiter.stand;
     t = bereiteStartVor(t, v.id, ids[2]!).stand;
-    expect(pruefeStart(t, v.id, ids[3]!)).toMatch(/Alle 3 Nennungen/);
+    expect(pruefeStart(t, v.id, ids[3]!)).toMatch(/Alle 3 Anmeldungen/);
     expect(() => bereiteStartVor(t, v.id, ids[3]!)).toThrow();
     // Am nächsten Festtag ist wieder alles frei.
     const naechster = rennen(wocheMit('rennen', s.woche + 1));
@@ -579,14 +579,18 @@ describe('Starts und Nennungen je Festtag', () => {
       if (e.ergebnis.platz === 1) siege++;
       if (r.meisterschaft) {
         expect(e.ergebnis).toMatchObject({ platz: 1, meisterschaft: true, preisgeld: Math.round(190 * 1.5) });
-        expect(t.drachen[stark.id]!.titel).toContain('Dorfmeister Rennen, Jahr 1');
-        expect(t.post.at(-1)!.text).toMatch(/Dorfmeister Rennen/);
+        expect(t.drachen[stark.id]!.titel).toContain('Dorfmeister im Rennen');
+        expect(t.post.at(-1)!.text).toMatch(/Dorfmeister im Rennen/);
         expect(pokale(t).at(-1)).toMatchObject({ meisterschaft: true });
       }
     }
     expect(siege).toBe(4);
     expect(t.drachen[stark.id]!.titel).toContain('Champion Rennen');
-    expect(t.drachen[stark.id]!.titel).toContain('Dorfmeister Rennen, Jahr 1');
+    expect(t.drachen[stark.id]!.titel).toContain('Dorfmeister im Rennen');
+    // Titel ohne Jahr, jeder höchstens einmal (Spieltest 2, Nr. 20)
+    const titel = t.drachen[stark.id]!.titel;
+    expect(titel.filter((x) => /Jahr/.test(x))).toEqual([]);
+    expect(new Set(titel).size).toBe(titel.length);
   });
 
   it('Personal: Stallbursche mit Erwartungswert 0,40, Coaches 0,40 + 0,05 je Skill-Punkt; Streuung sinkt mit dem Skill', () => {
@@ -901,7 +905,7 @@ describe('Startaussicht vor der Nennung (ADR 0001, 0014)', () => {
     const danach = startaussicht(nach, v.id, ids[2]!);
     expect(danach.teilnehmer).toBe(9);
     expect(danach.zahlen!.bestenfalls).toBeGreaterThanOrEqual(2);
-    expect(startaussicht(nach, v.id, ids[0]!).grund).toMatch(/schon genannt/);
+    expect(startaussicht(nach, v.id, ids[0]!).grund).toMatch(/schon angemeldet/);
   });
 
   it('Begegnungen: Je Gegner-Gestüt merkt sich das Spiel das letzte Ergebnis in Liga und Disziplin', () => {
@@ -949,7 +953,7 @@ describe('Leere Truhe: angeschriebenes Nenngeld (Dorfliga)', () => {
     const sieg = werteStartAus(a.stand, a.vorbereitung.start.id, 0.5);
     expect(sieg.ergebnis).toMatchObject({ platz: 1, einbehalten: v.startgebuehr });
     expect(sieg.stand.gestuet.geld).toBe(5 + v.preisgeld[0]! - v.startgebuehr);
-    expect(sieg.stand.post.at(-1)!.folgen).toContain('Davon 15 Gold für das angeschriebene Nenngeld');
+    expect(sieg.stand.post.at(-1)!.folgen).toContain('Davon 15 Gold für die angeschriebene Startgebühr');
   });
 
   it('ohne Preisgeld bleibt die Gebühr als Schuld, die am Wochenende der Gönner übernimmt', () => {

@@ -962,10 +962,15 @@ button.schild {
 .fenster.buch:has(.fenster-inhalt > .reiter:first-child) {
   --register: 3.7rem;
 }
-/* das Buch ist mindestens so hoch wie sein Register (kurze Seiten wie eine leere Ahnengalerie) */
-.fenster.buch:has(.fenster-inhalt > .reiter:first-child > button:nth-child(2)) { min-height: 12rem; }
-.fenster.buch:has(.fenster-inhalt > .reiter:first-child > button:nth-child(3)) { min-height: 15.2rem; }
-.fenster.buch:has(.fenster-inhalt > .reiter:first-child > button:nth-child(4)) { min-height: 18.4rem; }
+/* Ein Buch hat eine Mindesthöhe, auch ohne Inhalt (leeres Notizbuch, leere Ahnengalerie; Spieltest 2, Nr. 14), die
+   auch ein Register mit vier Reitern fasst; auf kleinen Bühnen nie höher als die Bühne. Der Körper füllt die Höhe,
+   der Fuß steht unten. */
+.fenster.buch {
+  min-height: min(var(--buch-mindesthoehe), 100%);
+}
+.fenster.buch .fenster-koerper {
+  flex-grow: 1;
+}
 .fenster.buch:not(:has(.fenster-inhalt > .reiter:first-child)) {
   padding-right: var(--rand-aussen);
 }

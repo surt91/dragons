@@ -712,7 +712,15 @@ export interface Brief {
   /** Schlupf- und Halterbriefe: der Halter (`HALTER`). */
   readonly halterId?: string;
   /** Briefe eines Rivalen (`art` = `rivale`, ADR 0027): wer schreibt und wozu. Fehlt bei allen anderen Briefen. */
-  readonly rivale?: { readonly id: RivaleId; readonly anlass: RivalenAnlass };
+  readonly rivale?: {
+    readonly id: RivaleId;
+    readonly anlass: RivalenAnlass;
+    /**
+     * Welche Fassung des Anlasses (`RIVALEN_BRIEFE`, Index). Fehlt in Briefen aus älteren Spielständen und gilt dann
+     * als die erste (Kern-Regel 5: optional mit festgelegter Bedeutung).
+     */
+    readonly fassung?: number;
+  };
 }
 
 export interface AhnenEintrag {

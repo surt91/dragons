@@ -92,7 +92,7 @@ export function rueckfragen(stand: Spielstand): Rueckfrage[] {
       if (start) {
         liste.push({ halt: h, text: `Dein Start mit ${name(stand, start.drachenId)} ist noch offen.` });
       } else if (nennungen(stand, h.festtagId).starts.length === 0) {
-        liste.push({ halt: h, text: 'Festtag, und noch kein Drache genannt.' });
+        liste.push({ halt: h, text: 'Festtag, und noch kein Drache angemeldet.' });
       }
     }
   }

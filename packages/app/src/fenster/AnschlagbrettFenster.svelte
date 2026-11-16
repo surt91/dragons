@@ -7,7 +7,7 @@
   Personal). Rechts die Nennungen mit „Starts austragen“ (Minispiel des selbst geführten Starts, danach die Ergebnisse),
   die nächsten beiden Festtage und Knöpfe zu Jahreswertung und letzten Ergebnissen – im Normalfall ohne Scrollen. Damit
   drei Plakate nebeneinander passen, stehen Zahlen, Einflüsse und Gegner der Aussicht aufklappbar.
-  In der Dorfliga wird das Nenngeld bei leerer Truhe angeschrieben.
+  In der Dorfliga wird die Startgebühr bei leerer Truhe angeschrieben.
   Im Kampf nennt das Plakat den Spieltag der Kampfliga, die Ringregel (was sie bevorzugt), den Gegner laut Spielplan und
   die Siegprämie ((ADR 0028, 0033)); der Ligakampf belegt keine Nennung und lässt sich zusätzlich selbst kämpfen. Unter den
   Plakaten stehen Tabelle und Spielplan der Kampfliga der gewählten Liga (`KampfligaTeil`). Geschonte Drachen
@@ -80,11 +80,11 @@
   /** Name ohne den Festtag („Dorfschau (Funkendrache)“). */
   const kurz = (name: string): string => name.replace(`${f.name}: `, '');
 
-  function nennen(vId: string, dId: string, fuehrung: Fuehrung): void {
+  function anmelden(vId: string, dId: string, fuehrung: Fuehrung): void {
     spiel.tueMit((st) => bereiteStartVor(st, vId, dId, { fuehrung }), (r) => {
       const wer = r.vorbereitung.fuehrung === 'selbst' ? 'Du führst selbst' : `${r.vorbereitung.personal?.name ?? 'Das Personal'} führt`;
-      const geld = r.vorbereitung.start.gestundet ? 'Nenngeld angeschrieben – wird vom Preisgeld einbehalten' : `Startgebühr ${formatGold(r.vorbereitung.veranstaltung.startgebuehr)}`;
-      return `${kurzname(s.drachen[dId]!)} ist genannt (${kurz(r.vorbereitung.veranstaltung.name)}). ${wer}. ${geld}.`;
+      const geld = r.vorbereitung.start.gestundet ? 'Startgebühr angeschrieben – wird vom Preisgeld einbehalten' : `Startgebühr ${formatGold(r.vorbereitung.veranstaltung.startgebuehr)}`;
+      return `${kurzname(s.drachen[dId]!)} ist angemeldet (${kurz(r.vorbereitung.veranstaltung.name)}). ${wer}. ${geld}.`;
     });
   }
 
@@ -139,7 +139,7 @@
         {#if brett.heute}
           <span>Bis zu {NENNUNGSLIMIT} Starts<Info von="festtag" />, einen davon selbst geführt<Info von="selbstFuehren" />{#if spieltag !== null}; dazu der Ligakampf<Info von="kampfliga" />{/if}.</span>
         {:else}
-          <span>Nennen kannst du ab Woche {f.wocheImJahr}<Info von="festtag" />.</span>
+          <span>Anmelden kannst du ab Woche {f.wocheImJahr}<Info von="festtag" />.</span>
         {/if}
         {#if s.einstellungen.assistenzmodus}<span class="abzeichen">Assistenzmodus<Info von="assistenzmodus" /></span>{/if}
       </div>
@@ -195,14 +195,14 @@
             {/if}
             {#if p.klassen}<p class="klein leise" data-klassen>{klassenText(p)}{#if anzeige.klassenInfo}<Info von={anzeige.klassenInfo} />{/if}</p>{/if}
             {#each p.genannt as g (g.startId)}
-              <p class="klein"><Piktogramm name="haken" /> genannt: <strong>{dracheVon(g.drachenId) ? kurzname(dracheVon(g.drachenId)!) : g.drachenId}</strong>{p.klassen ? ` – ${klassenName(f.veranstaltungen.find((x) => x.id === g.veranstaltungId))}` : ''}</p>
+              <p class="klein"><Piktogramm name="haken" /> angemeldet: <strong>{dracheVon(g.drachenId) ? kurzname(dracheVon(g.drachenId)!) : g.drachenId}</strong>{p.klassen ? ` – ${klassenName(f.veranstaltungen.find((x) => x.id === g.veranstaltungId))}` : ''}</p>
             {/each}
             {#if zugang}
               <p class="klein"><Piktogramm name="warnung" /> {zugang}</p>
             {:else if !brett.heute}
-              <p class="klein leise">Nennen ab Woche {f.wocheImJahr}.</p>
+              <p class="klein leise">Anmelden ab Woche {f.wocheImJahr}.</p>
             {:else if drachen.length > 0 && !drachen.some((d) => plakatGrund(s, brett, p, d.id) === null)}
-              <p class="klein leise">{n.frei === 0 && !p.eintraege[0]!.kampf ? 'Alle drei Nennungen sind vergeben.' : 'Hier kann gerade kein Drache starten.'}</p>
+              <p class="klein leise">{n.frei === 0 && !p.eintraege[0]!.kampf ? `Alle ${NENNUNGSLIMIT} Anmeldungen sind vergeben.` : 'Hier kann gerade kein Drache starten.'}</p>
             {:else if drachen.length > 0}
               <label class="feld"><span class="klein">Drache</span>
                 <select value={dId} onchange={(e) => (wahl[p.schluessel] = e.currentTarget.value)}>
@@ -246,12 +246,14 @@
                 <p class="klein"><Piktogramm name="warnung" /> {grund}</p>
               {/if}
               {#if v && dId}
-                <div class="reihe nennen">
-                  {#if a?.selbstMoeglich}
-                    <Aktionsknopf art="klein" {grund} onclick={() => nennen(v.id, dId, 'selbst')}><span aria-hidden="true">★</span> {p.eintraege[0]!.kampf ? 'Selbst kämpfen' : 'Selbst führen'}</Aktionsknopf>
-                  {/if}
-                  <Aktionsknopf art={a?.selbstMoeglich ? 'leise klein' : 'klein'} {grund} onclick={() => nennen(v.id, dId, 'personal')}><Piktogramm name="person" /> {personalName(v)} führt</Aktionsknopf>
-                  <Info von="nennen" />
+                <div class="anmelden" data-anmelden>
+                  <span class="klein">Anmelden<Info von="anmelden" />:</span>
+                  <div class="anmelde-knoepfe">
+                    {#if a?.selbstMoeglich}
+                      <Aktionsknopf art="klein" {grund} onclick={() => anmelden(v.id, dId, 'selbst')}><span aria-hidden="true">★</span> {p.eintraege[0]!.kampf ? 'Selbst kämpfen' : 'Selbst führen'}</Aktionsknopf>
+                    {/if}
+                    <Aktionsknopf art={a?.selbstMoeglich ? 'leise klein' : 'klein'} {grund} onclick={() => anmelden(v.id, dId, 'personal')}><Piktogramm name="person" /> {personalName(v)} führt</Aktionsknopf>
+                  </div>
                 </div>
               {/if}
             {:else}
@@ -265,9 +267,9 @@
 
     <aside class="seite" data-schnittspalte>
       {#if brett.heute}
-        <section class="nennungen" aria-label="Deine Nennungen" data-nennungen>
-          <h3>Deine Nennungen <span class="klein leise">({belegt} von {NENNUNGSLIMIT}{n.starts.length > belegt ? ', dazu der Ligakampf' : ''})</span></h3>
-          {#if n.starts.length === 0}<p class="leise klein">Noch niemand genannt.</p>{/if}
+        <section class="nennungen" aria-label="Deine Anmeldungen" data-nennungen>
+          <h3>Deine Anmeldungen <span class="klein leise">({belegt} von {NENNUNGSLIMIT}{n.starts.length > belegt ? ', dazu der Ligakampf' : ''})</span></h3>
+          {#if n.starts.length === 0}<p class="leise klein">Noch niemand angemeldet.</p>{/if}
           <ul class="liste-schlicht">
             {#each n.starts as x (x.startId)}
               {@const d = dracheVon(x.drachenId)}
@@ -400,8 +402,25 @@
   .ruf + .ruf {
     margin-top: -0.3rem;
   }
-  .nennen {
-    align-items: center;
+  /* Anmelden steht unten im Plakat, die Knöpfe gleich breit untereinander (Spieltest 2, Nr. 17) */
+  .anmelden {
+    display: grid;
+    gap: var(--a1);
+    margin-top: auto;
+    padding-top: var(--a2);
+  }
+  .anmelde-knoepfe {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--a1);
+  }
+  .anmelde-knoepfe > :global(.aktion) {
+    display: grid;
+    justify-items: stretch;
+  }
+  .anmelde-knoepfe :global(.knopf) {
+    width: 100%;
+    white-space: normal;
   }
   .regel {
     display: flex;
@@ -409,17 +428,18 @@
     gap: 0.5rem;
     align-items: center;
   }
+  /* Plakate gleich hoch, auch über Zeilen hinweg */
   .karten {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+    grid-auto-rows: 1fr;
     gap: 0.7rem;
   }
   .plakat {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
+    display: flex;
+    flex-direction: column;
     min-width: 0;
     gap: 0.3rem;
-    align-content: start;
     padding: 0.6rem 0.8rem;
     border-radius: 2px;
     background: rgb(255 250 238 / 0.55);

@@ -505,6 +505,8 @@ export interface FesttagDef {
    * dort kommt das Turnier, Schritt 2). So viele Spieltage, wie die Liga Runden hat (`KAMPFLIGA.gestuete` − 1).
    */
   readonly kampf: 'spieltag' | 'frei';
+  /** Anfang der Einladung (Erzählung, Ton Alltag): wie das Fest aussieht, eine Einladung. Den Rest setzt `EINLADUNG`. */
+  readonly einladung: string;
 }
 
 /**
@@ -514,14 +516,22 @@ export interface FesttagDef {
  * an den übrigen sieben ist je Liga ein Spieltag der Kampfliga (`kampf`).
  */
 export const FESTTAGE: readonly FesttagDef[] = [
-  { wocheImJahr: 2, name: 'Frühlingsfest', schau: 'art', kampf: 'spieltag' },
-  { wocheImJahr: 5, name: 'Blütenfest', schau: 'offen', kampf: 'spieltag' },
-  { wocheImJahr: 8, name: 'Mittsommerfest', schau: 'art', kampf: 'spieltag' },
-  { wocheImJahr: 11, name: 'Meisterschaft', schau: 'offen', meisterschaft: true, kampf: 'frei' },
-  { wocheImJahr: 14, name: 'Erntefest', schau: 'art', kampf: 'spieltag' },
-  { wocheImJahr: 17, name: 'Herbstmarkt', schau: 'offen', kampf: 'spieltag' },
-  { wocheImJahr: 20, name: 'Lichterfest', schau: 'art', kampf: 'spieltag' },
-  { wocheImJahr: 23, name: 'Wintersonnwende', schau: 'offen', kampf: 'spieltag' },
+  { wocheImJahr: 2, name: 'Frühlingsfest', schau: 'art', kampf: 'spieltag',
+    einladung: 'Der Winter ist vorbei, und auf der Festwiese blühen die ersten Krokusse. Zum Frühlingsfest laden wir dich und deine Drachen herzlich ein.' },
+  { wocheImJahr: 5, name: 'Blütenfest', schau: 'offen', kampf: 'spieltag',
+    einladung: 'Die Obstbäume stehen in voller Blüte, und das Dorf schmückt sich mit Girlanden. Komm zum Blütenfest und bring deine Drachen mit.' },
+  { wocheImJahr: 8, name: 'Mittsommerfest', schau: 'art', kampf: 'spieltag',
+    einladung: 'In der kürzesten Nacht des Jahres brennen die Feuer bis zum Morgen. Wir laden dich herzlich zum Mittsommerfest ein.' },
+  { wocheImJahr: 11, name: 'Meisterschaft', schau: 'offen', meisterschaft: true, kampf: 'frei',
+    einladung: 'Zur Meisterschaft kommen die besten Gestüte des Landes. Wer hier gewinnt, darf sich ein Jahr lang Meister nennen.' },
+  { wocheImJahr: 14, name: 'Erntefest', schau: 'art', kampf: 'spieltag',
+    einladung: 'Die Scheunen sind voll, und auf dem Festplatz duftet es nach frischem Brot. Sei unser Gast beim Erntefest.' },
+  { wocheImJahr: 17, name: 'Herbstmarkt', schau: 'offen', kampf: 'spieltag',
+    einladung: 'Händler aus dem ganzen Tal bauen ihre Stände auf, und zwischen den Buden ist Platz für die Drachen. Wir laden dich zum Herbstmarkt ein.' },
+  { wocheImJahr: 20, name: 'Lichterfest', schau: 'art', kampf: 'spieltag',
+    einladung: 'Wenn die Tage kurz werden, hängen wir Laternen in alle Bäume. Komm zum Lichterfest, es wird ein heller Abend.' },
+  { wocheImJahr: 23, name: 'Wintersonnwende', schau: 'offen', kampf: 'spieltag',
+    einladung: 'Zur Wintersonnwende feiern wir die Wiederkehr des Lichts, mit heißem Würzwein und warmen Ställen für die Drachen. Wir freuen uns auf deinen Besuch.' },
 ];
 
 /**

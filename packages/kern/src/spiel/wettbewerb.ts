@@ -308,10 +308,10 @@ export function pruefeStart(stand: Spielstand, veranstaltungId: string, drachenI
   const klasse = klassenGrund(d, v);
   if (klasse) return klasse;
   const n = nennungen(stand, v.festtag);
-  if (n.starts.some((s) => s.drachenId === drachenId)) return `${d.rufname} ist heute schon genannt.`;
+  if (n.starts.some((s) => s.drachenId === drachenId)) return `${d.rufname} ist heute schon angemeldet.`;
   const modus = DISZIPLIN[v.disziplin].modus;
   if (einerJeGestuet(modus) && n.starts.some((s) => s.veranstaltungId === v.id)) return EINER_JE_GESTUET_TEXT;
-  if (belegtNennung(modus) && n.frei <= 0) return `Alle ${NENNUNGSLIMIT} Nennungen sind vergeben.`;
+  if (belegtNennung(modus) && n.frei <= 0) return `Alle ${NENNUNGSLIMIT} Anmeldungen sind vergeben.`;
   if (stand.gestuet.geld < v.startgebuehr && !LIGEN[v.liga].nenngeldStunden) return 'Nicht genug Geld für die Startgebühr.';
   return null;
 }
@@ -602,9 +602,17 @@ export function championName(disziplin: Disziplin): string {
   return `Champion ${DISZIPLIN_NAMEN[disziplin]}`;
 }
 
-/** Meistertitel einer Liga und Disziplin, z. B. „Dorfmeister Schau“. */
+/**
+ * Meistertitel einer Liga und Disziplin, z. B. „Dorfmeister im Rennen“, „Regionalmeister in der Schau“. Ohne Jahr
+ * (Spieltest 2, Nr. 20): Wann er errungen wurde, steht im Lebensbuch und in der Laufbahn.
+ */
 export function meistertitel(liga: Liga, disziplin: Disziplin): string {
-  return `${LIGEN[liga].meister} ${DISZIPLIN_NAMEN[disziplin]}`;
+  return `${LIGEN[liga].meister} ${ARTIKEL[DISZIPLIN[disziplin].genus].imDativ} ${DISZIPLIN_NAMEN[disziplin]}`;
+}
+
+/** Trägt einen Titel ein, den der Drache noch nicht trägt (Titel stehen ohne Jahr, ein zweiter Sieg ändert nichts). */
+function mitTitel(d: Drache, titel: string): Drache {
+  return d.titel.includes(titel) ? d : { ...d, titel: [...d.titel, titel] };
 }
 
 /**
@@ -687,10 +695,10 @@ export function werteStartAus(
   const bisher = s.wettbewerb.ergebnisse.filter((e) => e.drachenId === d.id);
   if (bisher.length === 0) x = mitLebensbuch(x, { woche: s.woche, art: 'ersterStart', text: `Erster Start: ${v.name}, ${w.kurz}.`, bezug: v.id });
   const platz = w.felder.platz ?? null;
-  const meister = istMeistersieg({ meisterschaft: v.meisterschaft, ...(platz !== null ? { platz } : {}) }) ? `${meistertitel(v.liga, v.disziplin)}, Jahr ${jahr}` : null;
+  const meister = istMeistersieg({ meisterschaft: v.meisterschaft, ...(platz !== null ? { platz } : {}) }) ? meistertitel(v.liga, v.disziplin) : null;
   if (platz === 1) {
-    x = mitLebensbuch({ ...x, titel: [...x.titel, `Sieger ${v.name}, Jahr ${jahr}`] }, { woche: s.woche, art: 'sieg', text: `Sieg: ${v.name}.`, bezug: v.id });
-    if (meister) x = mitLebensbuch({ ...x, titel: [...x.titel, meister] }, { woche: s.woche, art: 'titel', text: `Titel: ${meister}.`, bezug: v.id });
+    x = mitLebensbuch(mitTitel(x, `Sieger ${v.name}`), { woche: s.woche, art: 'sieg', text: `Sieg: ${v.name}.`, bezug: v.id });
+    if (meister) x = mitLebensbuch(mitTitel(x, meister), { woche: s.woche, art: 'titel', text: `Titel: ${meister}.`, bezug: v.id });
     const siege = bisher.filter((e) => ehrenplatz(e) === 1 && e.disziplin === v.disziplin).length + 1;
     x = mitChampiontitel(x, v.disziplin, siege, s.woche);
   }
@@ -728,14 +736,14 @@ export function werteStartAus(
     const feld = w.feld;
     const folgen = [
       ...(w.preisgeld > 0 ? [`Preisgeld ${w.preisgeld} Gold`] : []),
-      ...(einbehalten > 0 ? [`Davon ${einbehalten} Gold für das angeschriebene Nenngeld`] : []),
+      ...(einbehalten > 0 ? [`Davon ${einbehalten} Gold für die angeschriebene Startgebühr`] : []),
       ...(rufAenderung > 0 ? [`Ruf +${rufAenderung}`] : w.felder.rufGedeckelt ? [rufDeckelFolge(v.liga)] : w.felder.rufAmFesttagVergeben ? [RUF_JE_FESTTAG_TEXT] : []),
     ];
     s = schreibeBrief(s, {
       art: 'urkunde', absender: `${ABSENDER.festkomitee} ${v.name}`, betreff: `Siegerurkunde für ${d.rufname}`,
       drachenId: d.id, veranstaltungId: v.id,
       text: `Hiermit wird beurkundet: ${d.name} gewinnt ${wettbewerbImAkkusativ(v.liga, v.disziplin)} `
-        + `${mitFesttag('bei', fest)}, Jahr ${jahr}, mit ${ergebnisText(v.disziplin, wert)}.`
+        + `${mitFesttag('bei', fest)}, Jahr ${jahr}. Ergebnis: ${ergebnisText(v.disziplin, wert)}.`
         + (feld.length > 2 ? ` ${feld.length - 1} Drachen hatten das Nachsehen.` : feld.length === 2 ? ' Ein Drache hatte das Nachsehen.' : '')
         + (meister ? ` ${d.rufname} trägt fortan den Titel „${meister}“.` : '')
         + '\n\nDas Festkomitee gratuliert Ihnen herzlich.',

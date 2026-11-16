@@ -199,7 +199,7 @@ export const EXPEDITION_TEXTE = {
   ruhestand: '{name} genießt den Ruhestand.',
   zuJung: '{name} ist noch zu jung für eine Expedition.',
   erschoepft: '{name} ist zu erschöpft für eine Expedition.',
-  genannt: '{name} ist für einen Wettbewerb genannt.',
+  genannt: '{name} ist für einen Wettbewerb angemeldet.',
   lehrauftrag: '{name} lernt gerade bei einem Coach.',
   ausflug: '{name} ist gerade auf einem Ausflug.',
   fehlt: 'Dafür fehlt euch: {fehlt}.',

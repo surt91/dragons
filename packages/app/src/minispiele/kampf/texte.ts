@@ -4,7 +4,7 @@
  * aus `ZEICHEN` und `FEINE_ZEICHEN`; hier steht nur, wie sie zu Sätzen werden.
  */
 import {
-  AUFLOESUNG, type Ansage, type Kampfergebnis, type Kampfzustand, type Ligaausgang, ligaausgangAus, FEINE_ZEICHEN, type FeinesZeichen, type Gang, KAMPF, KOMMANDO, KOMMANDOS, type Kommando, ZEICHEN, type Zeichen, kampf,
+  AUFLOESUNG, type Ansage, KAMPF_STUFEN, type KampfLage, type Kampfergebnis, type Kampfzustand, type Ligaausgang, ligaausgangAus, FEINE_ZEICHEN, type FeinesZeichen, type Gang, KAMPF, KOMMANDO, KOMMANDOS, type Kommando, ZEICHEN, type Zeichen, kampf,
 } from '@drachen/kern';
 
 /** Die drei Bänder an der Figur. */
@@ -104,6 +104,22 @@ export function finteText(g: Gang, gegner: string): string | null {
     return `Keine Finte: ${gross(FEINE_ZEICHEN[fein].name)} nur aus Unruhe.`;
   }
   return null;
+}
+
+/**
+ * Die Lage eines Kommandos auf seinem Knopf (Spieltest 2, Nr. 18): wer mit diesem Kommando stärker ist, in Worten aus
+ * Sicht des eigenen Drachen – „stärker als Brocken“, „viel schwächer als Brocken“, „gleich stark“. „Viel“ ab zwei
+ * Stufen Abstand (`KAMPF_STUFEN`). Die Stufen beider stehen im Titel des Knopfs.
+ */
+export function lageText(l: KampfLage, gegner: string): string {
+  const abstand = Math.abs(KAMPF_STUFEN.indexOf(l.eigen) - KAMPF_STUFEN.indexOf(l.gegner));
+  const viel = abstand >= 2 ? 'viel ' : '';
+  switch (l.ueberlegen) {
+    case 'ich': return `${viel}stärker als ${gegner}`;
+    case 'er': return `${viel}schwächer als ${gegner}`;
+    case 'gleich': return 'gleich stark';
+    default: return l.ueberlegen satisfies never;
+  }
 }
 
 /** Was „schlägt“ eine Zeile der Tafel (`AUFLOESUNG`): gegen welches Kommando dieses im Vorteil bzw. Nachteil ist. */

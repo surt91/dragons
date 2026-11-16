@@ -173,182 +173,355 @@ export const RIVALEN_ANLASS = {
 /**
  * Briefe der Rivalen (Häufigkeit, vorläufig): Nach einem Festtag, an dem der Spieler in einem Feld mit einem Drachen
  * des Rivalen gewann (Glückwunsch) bzw. das Aushängeschild des Rivalen vor dem Spieler gewann (Stichelei), schreibt der
- * Züchter mit `chance`, höchstens `jeRivaleUndJahr` solcher Briefe im Spieljahr. Abschied und Vorstellung kommen einmal je Aushängeschild,
- * aber nur von Rivalen, denen das Gestüt schon begegnet ist. Der Poststapel hebt höchstens `aufbewahren` Briefe der
- * Rivalen auf (ältere gelesene fallen zuerst heraus); sie zählen nicht zu `POST_MAX` und verdrängen keine andere Post.
+ * Züchter mit `chance`. Gedämpft, damit viele Siege nicht viele gleiche Briefe bringen (Spieltest 2, Nr. 19): höchstens
+ * `jeFesttag` solcher Briefe nach einem Festtag (von allen Rivalen zusammen), höchstens `jeRivaleUndJahr` je Rivale im
+ * Spieljahr, und ein Rivale schreibt frühestens `abstandWochen` nach seinem letzten solchen Brief wieder. Abschied und
+ * Vorstellung kommen einmal je Aushängeschild, aber nur von Rivalen, denen das Gestüt schon begegnet ist. Der
+ * Poststapel hebt höchstens `aufbewahren` Briefe der Rivalen auf (ältere gelesene fallen zuerst heraus); sie zählen nicht
+ * zu `POST_MAX` und verdrängen keine andere Post.
  */
-export const RIVALEN_POST = { chance: 0.3, jeRivaleUndJahr: 2, aufbewahren: 12 } as const;
+export const RIVALEN_POST = { chance: 0.3, jeFesttag: 1, jeRivaleUndJahr: 2, abstandWochen: 9, aufbewahren: 12 } as const;
 
 export interface BriefVorlage {
   readonly betreff: string;
   readonly text: string;
 }
 
+/** Mindestens eine Fassung je Anlass; ein Rivale schreibt sie der Reihe nach (`rivalenPost`), so wiederholt sich keiner gleich. */
+export type BriefFassungen = readonly [BriefVorlage, ...BriefVorlage[]];
+
 /**
- * Briefe je Charakterzug und Anlass (Ton: Alltag, siehe texte-und-hilfen.md). Platzhalter: `{name}`, `{er}`, `{ihn}`,
- * `{ihm}` für den Drachen des Rivalen (bei der Vorstellung der Nachfolger), `{vorgaenger}`, `{unser}` (Rufname des
- * eigenen Drachen), `{gegner}` (sein Kämpfer im Ligakampf), `{gestuet}` (eigenes Gestüt), `{dieVeranstaltung}` („die Dorfschau“, „das Dorfrennen“), `{imWettbewerb}` („in der Dorfschau“), `{beimFest}` („beim Frühlingsfest“), `{liga}`
- * (Liga des Nachfolgers im ersten Jahr). Grußformel und Unterschrift setzt der Kern darunter.
+ * Briefe je Charakterzug und Anlass, je Anlass eine oder mehrere Fassungen (Ton: Alltag, siehe texte-und-hilfen.md).
+ * Platzhalter: `{name}`, `{er}`, `{ihn}`, `{ihm}` für den Drachen des Rivalen (bei der Vorstellung der Nachfolger),
+ * `{vorgaenger}`, `{unser}` (Rufname des eigenen Drachen), `{gegner}` (sein Kämpfer im Ligakampf), `{gestuet}` (eigenes
+ * Gestüt), `{dieVeranstaltung}` („die Dorfschau“, „das Dorfrennen“), `{imWettbewerb}` („in der Dorfschau“), `{beimFest}`
+ * („beim Frühlingsfest“), `{liga}` (Liga des Nachfolgers im ersten Jahr). Grußformel und Unterschrift setzt der Kern
+ * darunter. Glückwünsche passen zu jeder Disziplin; vom Kämpfen sprechen nur die Briefe zum Ligakampf.
  */
 export const RIVALEN_BRIEFE = {
   stolz: {
-    glueckwunsch: {
-      betreff: 'Glückwunsch aus Haus Ammerland',
-      text: 'Dein {unser} hat {beimFest} {dieVeranstaltung} gewonnen. Ich gestehe, dass ich das nicht erwartet hatte.\n\n'
-        + 'Haus Ammerland erkennt gute Zucht an, auch wenn sie aus einem fremden Stall kommt. Beim nächsten Fest steht {name} wieder im Ring.',
-    },
-    stichelei: {
-      betreff: 'Ein Wort nach dem Fest',
-      text: '{name} hat {beimFest} {dieVeranstaltung} gewonnen, wie es sich für ein Tier aus Haus Ammerland gehört. '
-        + 'Dein {unser} hat sich wacker geschlagen.\n\nVier Generationen Stammbuch holt man nicht in ein paar Jahren auf. '
-        + 'Ich bin gespannt, ob du es dennoch versuchst.',
-    },
-    ligasieg: {
-      betreff: 'Zum Kampf {beimFest}',
-      text: 'Dein {unser} hat {imWettbewerb} gegen unseren {gegner} gewonnen. Haus Ammerland nimmt eine Niederlage mit Haltung hin.\n\n'
-        + 'Die Tabelle ist lang, das Jahr auch. Wir sprechen uns am Ende der Saison.',
-    },
-    liganiederlage: {
-      betreff: 'Ein Wort zum Ligakampf',
-      text: '{name} hat deinen {unser} {beimFest} geschlagen, wie es sich für ein Tier aus Haus Ammerland gehört.\n\n'
-        + 'Ein Punkt in der Tabelle ist schnell verloren und schwer zurückgeholt.',
-    },
-    abschied: {
+    glueckwunsch: [
+      {
+        betreff: 'Glückwunsch aus Haus Ammerland',
+        text: 'Dein {unser} hat {beimFest} {dieVeranstaltung} gewonnen. Ich gestehe, dass ich das nicht erwartet hatte.\n\n'
+          + 'Haus Ammerland erkennt gute Zucht an, auch wenn sie aus einem fremden Stall kommt. Beim nächsten Fest steht {name} wieder im Ring.',
+      },
+      {
+        betreff: 'Ein Wort der Anerkennung',
+        text: 'Man sprach {beimFest} viel über deinen {unser}. Der Sieg {imWettbewerb} war sauber errungen, das gestehe ich zu.\n\n'
+          + 'In Haus Ammerland schreibt man solche Briefe selten. Bewahre ihn gut auf.',
+      },
+      {
+        betreff: 'Bemerkenswert',
+        text: 'Dein {unser} hat {dieVeranstaltung} gewonnen, und ich war zugegen. Haltung und Auftreten waren beinahe so, '
+          + 'wie wir es von unseren Tieren gewohnt sind.\n\nNimm das als Lob. Ein größeres habe ich nicht zu vergeben.',
+      },
+    ],
+    stichelei: [
+      {
+        betreff: 'Ein Wort nach dem Fest',
+        text: '{name} hat {beimFest} {dieVeranstaltung} gewonnen, wie es sich für ein Tier aus Haus Ammerland gehört. '
+          + 'Dein {unser} hat sich wacker geschlagen.\n\nVier Generationen Stammbuch holt man nicht in ein paar Jahren auf. '
+          + 'Ich bin gespannt, ob du es dennoch versuchst.',
+      },
+      {
+        betreff: 'Die Ordnung der Dinge',
+        text: '{name} hat {beimFest} {dieVeranstaltung} gewonnen. Dein {unser} war nah dran, das sei zugestanden.\n\n'
+          + 'Aber Nähe ist kein Sieg. Haus Ammerland zählt nur, was oben steht.',
+      },
+    ],
+    ligasieg: [
+      {
+        betreff: 'Zum Kampf {beimFest}',
+        text: 'Dein {unser} hat {imWettbewerb} gegen unseren {gegner} gewonnen. Haus Ammerland nimmt eine Niederlage mit Haltung hin.\n\n'
+          + 'Die Tabelle ist lang, das Jahr auch. Wir sprechen uns am Ende der Saison.',
+      },
+      {
+        betreff: 'Haltung im Ring',
+        text: 'Unser {gegner} hat {beimFest} gegen deinen {unser} verloren. Ich habe mit unserem Ausbilder ein ernstes Wort gesprochen.\n\n'
+          + 'Dir gratuliere ich, wenn auch ungern.',
+      },
+    ],
+    liganiederlage: [
+      {
+        betreff: 'Ein Wort zum Ligakampf',
+        text: '{name} hat deinen {unser} {beimFest} geschlagen, wie es sich für ein Tier aus Haus Ammerland gehört.\n\n'
+          + 'Ein Punkt in der Tabelle ist schnell verloren und schwer zurückgeholt.',
+      },
+      {
+        betreff: 'Wie zu erwarten',
+        text: '{name} hat deinen {unser} {beimFest} besiegt. Es lag kein Zufall darin, nur gute Zucht.\n\n'
+          + 'Die Tabelle wird es am Jahresende bestätigen.',
+      },
+    ],
+    abschied: [{
       betreff: '{name} verlässt den Ring',
       text: 'Nach diesem Jahr tritt {name} nicht mehr an. {Er} hat Haus Ammerland würdig vertreten und geht nun in die Zucht.\n\n'
         + 'Du bist {ihm} oft begegnet. Ich dachte, du solltest es von mir erfahren.',
-    },
-    vorstellung: {
+    }],
+    vorstellung: [{
       betreff: 'Haus Ammerland stellt vor',
       text: 'In diesem Jahr tritt {name} für Haus Ammerland an, ein Nachkomme von {vorgaenger}. {Er} beginnt in der {liga}, '
         + 'wie es bei uns Brauch ist.\n\nIch erwarte, dass du {ihn} bald kennenlernst.',
-    },
+    }],
   },
   altmeister: {
-    glueckwunsch: {
-      betreff: 'Gut gemacht',
-      text: 'Dein {unser} hat {dieVeranstaltung} {beimFest} gewonnen. Sauber gekämpft, das war verdient.\n\n'
-        + 'Gönn deinem Drachen jetzt Ruhe. Gute Kämpfer brauchen sie.',
-    },
-    stichelei: {
-      betreff: 'Nach dem Fest',
-      text: '{name} hat {dieVeranstaltung} gewonnen. Dein {unser} hat sich gut gehalten. Aber im Ring reicht gut gehalten nicht.\n\n'
-        + 'Komm wieder. Ich sehe mir gern an, was du dazulernst.',
-    },
-    ligasieg: {
-      betreff: 'Guter Kampf',
-      text: 'Dein {unser} hat {beimFest} unseren {gegner} geschlagen. Sauber gekämpft, das war verdient.\n\n'
-        + 'In der Liga zählt jeder Spieltag. Bleib dran.',
-    },
-    liganiederlage: {
-      betreff: 'Nach dem Ligakampf',
-      text: '{name} hat deinen {unser} {beimFest} geschlagen. Dein Drache hat sich gut gehalten, aber in der Tabelle zählt der Sieg.\n\n'
-        + 'Abgerechnet wird am Jahresende.',
-    },
-    abschied: {
+    glueckwunsch: [
+      {
+        betreff: 'Gut gemacht',
+        text: 'Dein {unser} hat {dieVeranstaltung} {beimFest} gewonnen. Das war verdient, ich habe genau hingesehen.\n\n'
+          + 'Gönn deinem Drachen jetzt Ruhe. Wer viel gibt, braucht sie.',
+      },
+      {
+        betreff: 'Ein Glückwunsch vom Brutfeuer',
+        text: 'Glückwunsch zum Sieg {imWettbewerb}. In meinen Jahren habe ich viele Drachen gewinnen sehen. Deiner wusste, was er tat.\n\n'
+          + 'Halte ihn so, wie er jetzt ist. Das ist schwerer, als es klingt.',
+      },
+      {
+        betreff: 'Gesehen',
+        text: 'Ich stand {beimFest} am Rand, als dein {unser} gewonnen hat. Ruhig, ohne Hast, so gehört es sich.\n\n'
+          + 'Wenn du einmal Rat brauchst: Das Brutfeuer in Glutgrund brennt jeden Abend.',
+      },
+    ],
+    stichelei: [
+      {
+        betreff: 'Nach dem Fest',
+        text: '{name} hat {dieVeranstaltung} gewonnen. Dein {unser} hat sich gut gehalten. Aber im Ring reicht gut gehalten nicht.\n\n'
+          + 'Komm wieder. Ich sehe mir gern an, was du dazulernst.',
+      },
+      {
+        betreff: 'Ein Rat nach dem Fest',
+        text: '{name} war {beimFest} vorn, dein {unser} dahinter. Kein Grund zur Sorge, aber ein Grund zum Üben.\n\n'
+          + 'Ein Drache lernt aus jeder Niederlage. Sein Züchter auch.',
+      },
+    ],
+    ligasieg: [
+      {
+        betreff: 'Guter Kampf',
+        text: 'Dein {unser} hat {beimFest} unseren {gegner} geschlagen. Sauber gekämpft, das war verdient.\n\n'
+          + 'In der Liga zählt jeder Spieltag. Bleib dran.',
+      },
+      {
+        betreff: 'Verdient',
+        text: 'Unser {gegner} hat {beimFest} gegen deinen {unser} verloren. Ich habe nichts daran auszusetzen, es war ein ehrlicher Kampf.\n\n'
+          + 'Wir sehen uns im nächsten Jahr wieder.',
+      },
+    ],
+    liganiederlage: [
+      {
+        betreff: 'Nach dem Ligakampf',
+        text: '{name} hat deinen {unser} {beimFest} geschlagen. Dein Drache hat sich gut gehalten, aber in der Tabelle zählt der Sieg.\n\n'
+          + 'Abgerechnet wird am Jahresende.',
+      },
+      {
+        betreff: 'Kopf hoch',
+        text: '{name} hat deinen {unser} {beimFest} geschlagen. Dein Drache hat nicht aufgegeben, das habe ich gesehen.\n\n'
+          + 'Der Rest kommt mit der Zeit.',
+      },
+    ],
+    abschied: [{
       betreff: '{name} hört auf',
       text: '{name} tritt nach diesem Jahr ab. {Er} war der beste Kämpfer, den ich in zehn Jahren gezogen habe.\n\n'
         + '{Er} bleibt bei mir am Brutfeuer.',
-    },
-    vorstellung: {
+    }],
+    vorstellung: [{
       betreff: 'Ein Neuer aus Glutgrund',
       text: 'Im neuen Jahr steigt {name} für uns in den Ring. Ein Nachkomme von {vorgaenger}, noch roh, aber mit gutem Feuer.\n\n'
         + 'Du wirst {ihn} in der {liga} sehen.',
-    },
+    }],
   },
   ehrgeizig: {
-    glueckwunsch: {
-      betreff: 'Diesmal du',
-      text: 'Glückwunsch zum Sieg {imWettbewerb}. Ich habe mir die Ergebnisse genau angesehen: Dein {unser} war '
-        + 'besser, diesmal.\n\nIch habe es mir notiert. Beim nächsten Fest sieht die Liste anders aus.',
-    },
-    stichelei: {
-      betreff: 'Wie angekündigt',
-      text: '{name} hat {dieVeranstaltung} gewonnen, und dein {unser} stand hinter {ihm}. In meinem Buch steht jetzt '
-        + 'Kaltfurt vor {gestuet}.\n\nDabei bleibt es. Zwinger Kaltfurt will nach oben, und du stehst im Weg.',
-    },
-    ligasieg: {
-      betreff: 'Notiert',
-      text: 'Dein {unser} hat {beimFest} gegen unseren {gegner} gewonnen. Ich habe es eingetragen.\n\n'
-        + 'Zwei Punkte für dich. Am Ende der Saison rechne ich nach.',
-    },
-    liganiederlage: {
-      betreff: 'Zwei Punkte für uns',
-      text: '{name} hat deinen {unser} {beimFest} geschlagen. Ich habe es eingetragen.\n\nDie Tabelle lügt nicht.',
-    },
-    abschied: {
+    glueckwunsch: [
+      {
+        betreff: 'Diesmal du',
+        text: 'Glückwunsch zum Sieg {imWettbewerb}. Ich habe mir die Ergebnisse genau angesehen: Dein {unser} war '
+          + 'besser, diesmal.\n\nIch habe es mir notiert. Beim nächsten Fest sieht die Liste anders aus.',
+      },
+      {
+        betreff: 'Ich gratuliere',
+        text: 'Dein {unser} hat {beimFest} {dieVeranstaltung} gewonnen. Ich gratuliere, auch wenn es mir schwerfällt.\n\n'
+          + 'Ich weiß jetzt, woran wir arbeiten müssen. Beim nächsten Mal bist du nicht vorn.',
+      },
+      {
+        betreff: 'Eine Zeile aus Kaltfurt',
+        text: 'Dein {unser} hat {imWettbewerb} gewonnen. Ich habe jede Zahl verglichen und nichts gefunden, was ich übersehen hätte.\n\n'
+          + 'Also üben wir mehr. Eine andere Antwort kenne ich nicht.',
+      },
+    ],
+    stichelei: [
+      {
+        betreff: 'Wie angekündigt',
+        text: '{name} hat {dieVeranstaltung} gewonnen, und dein {unser} stand hinter {ihm}. In meinem Buch steht jetzt '
+          + 'Kaltfurt vor {gestuet}.\n\nDabei bleibt es. Zwinger Kaltfurt will nach oben, und du stehst im Weg.',
+      },
+      {
+        betreff: 'Die Liste stimmt wieder',
+        text: '{name} hat {beimFest} gewonnen, dein {unser} kam dahinter. So gehört die Liste geordnet.\n\n'
+          + 'Gewöhn dich daran. Kaltfurt bleibt jetzt vorn.',
+      },
+    ],
+    ligasieg: [
+      {
+        betreff: 'Notiert',
+        text: 'Dein {unser} hat {beimFest} gegen unseren {gegner} gewonnen. Ich habe es eingetragen.\n\n'
+          + 'Zwei Punkte für dich. Am Ende der Saison rechne ich nach.',
+      },
+      {
+        betreff: 'Gelernt',
+        text: 'Dein {unser} hat unseren {gegner} {beimFest} geschlagen. Ich bin den Kampf dreimal in Gedanken durchgegangen.\n\n'
+          + 'Beim nächsten Mal wählt {gegner} anders.',
+      },
+    ],
+    liganiederlage: [
+      {
+        betreff: 'Zwei Punkte für uns',
+        text: '{name} hat deinen {unser} {beimFest} geschlagen. Ich habe es eingetragen.\n\nDie Tabelle lügt nicht.',
+      },
+      {
+        betreff: 'Wie geplant',
+        text: '{name} hat deinen {unser} {beimFest} besiegt. Genau so hatte ich es mir aufgeschrieben.\n\n'
+          + 'Die nächste Seite in meinem Buch gehört auch uns.',
+      },
+    ],
+    abschied: [{
       betreff: '{name} geht',
       text: '{name} läuft dieses Jahr zum letzten Mal. {Er} hat uns weit gebracht, weiter als mein Vater je kam.\n\n'
         + 'Der Nächste wird schneller. Das verspreche ich dir.',
-    },
-    vorstellung: {
+    }],
+    vorstellung: [{
       betreff: 'Merk dir diesen Namen',
       text: '{name}, ein Nachkomme von {vorgaenger}, startet ab jetzt für Zwinger Kaltfurt, zuerst in der {liga}.\n\n'
         + 'Merk dir den Namen. Du wirst ihn noch oft vor deinem lesen.',
-    },
+    }],
   },
   gelehrt: {
-    glueckwunsch: {
-      betreff: 'Eine Frage zu {unser}',
-      text: 'Ich gratuliere zum Sieg {imWettbewerb}. Mich würde brennend interessieren, wie du {unser} aufgezogen '
-        + 'hast. Liegt es an der Linie oder an der Ausbildung?\n\nZeigst du mir einmal den Stammbaum, revanchiere ich mich mit meinen Tabellen.',
-    },
-    stichelei: {
-      betreff: 'Eine Beobachtung',
-      text: '{name} hat {dieVeranstaltung} gewonnen, ganz wie meine Rechnung es vorhersagte. Dein {unser} lag dahinter.\n\n'
-        + 'Ich habe eine Vermutung, woran es lag. Sie betrifft die Linie, nicht deine Führung. Mehr verrate ich noch nicht.',
-    },
-    ligasieg: {
-      betreff: 'Eine Beobachtung zum Kampf',
-      text: 'Dein {unser} hat {beimFest} unseren {gegner} geschlagen. Die Bänder sprachen eine klare Sprache.\n\n'
-        + 'Ich werde die Gänge in meinen Aufzeichnungen nachlesen.',
-    },
-    liganiederlage: {
-      betreff: 'Zum Ligakampf',
-      text: '{name} hat deinen {unser} {beimFest} geschlagen. Die Bänder sprachen eine klare Sprache.\n\n'
-        + 'Ich empfehle, die Ansagen genauer zu lesen.',
-    },
-    abschied: {
+    glueckwunsch: [
+      {
+        betreff: 'Eine Frage zu {unser}',
+        text: 'Ich gratuliere zum Sieg {imWettbewerb}. Mich würde brennend interessieren, wie du {unser} aufgezogen '
+          + 'hast. Liegt es an der Linie oder an der Ausbildung?\n\nZeigst du mir einmal den Stammbaum, revanchiere ich mich mit meinen Tabellen.',
+      },
+      {
+        betreff: 'Ein bemerkenswerter Befund',
+        text: 'Der Sieg {imWettbewerb} passt in keine meiner Tabellen. Das freut mich, denn Ausnahmen lehren am meisten.\n\n'
+          + 'Ich gratuliere dir und {unser} herzlich und trage den Befund in meine Aufzeichnungen ein.',
+      },
+      {
+        betreff: 'Glückwunsch und eine Bitte',
+        text: 'Ich gratuliere zum Sieg {beimFest}. Darf ich bei Gelegenheit die Schuppen von {unser} unter meiner Linse ansehen?\n\n'
+          + 'Ich verspreche, behutsam zu sein. Die Wissenschaft wäre dir dankbar.',
+      },
+    ],
+    stichelei: [
+      {
+        betreff: 'Eine Beobachtung',
+        text: '{name} hat {dieVeranstaltung} gewonnen, ganz wie meine Rechnung es vorhersagte. Dein {unser} lag dahinter.\n\n'
+          + 'Ich habe eine Vermutung, woran es lag. Sie betrifft die Linie, nicht deine Führung. Mehr verrate ich noch nicht.',
+      },
+      {
+        betreff: 'Wie berechnet',
+        text: '{name} lag {beimFest} vor deinem {unser}, genau so, wie ich es berechnet hatte.\n\n'
+          + 'Nimm es nicht persönlich. Zahlen sind nicht gehässig.',
+      },
+    ],
+    ligasieg: [
+      {
+        betreff: 'Eine Beobachtung zum Kampf',
+        text: 'Dein {unser} hat {beimFest} unseren {gegner} geschlagen. Die Bänder sprachen eine klare Sprache.\n\n'
+          + 'Ich werde die Gänge in meinen Aufzeichnungen nachlesen.',
+      },
+      {
+        betreff: 'Eine Korrektur',
+        text: 'Dein {unser} hat unseren {gegner} {beimFest} geschlagen. Meine Vorhersage lag falsch, und ich korrigiere sie gern.\n\n'
+          + 'Ich gratuliere. Es war lehrreich.',
+      },
+    ],
+    liganiederlage: [
+      {
+        betreff: 'Zum Ligakampf',
+        text: '{name} hat deinen {unser} {beimFest} geschlagen. Die Bänder sprachen eine klare Sprache.\n\n'
+          + 'Ich empfehle, die Ansagen genauer zu lesen.',
+      },
+      {
+        betreff: 'Ergebnis des Kampfs',
+        text: '{name} hat deinen {unser} {beimFest} besiegt, wie es meine Rechnung erwarten ließ.\n\n'
+          + 'Falls es dich tröstet: Der Abstand war kleiner als vermutet.',
+      },
+    ],
+    abschied: [{
       betreff: 'Abschluss einer Versuchsreihe',
       text: '{name} tritt nach diesem Jahr ab. Ich habe jeden Start festgehalten, die Aufzeichnungen füllen zwei Bände.\n\n'
         + '{Er} bleibt in der Zucht. Die Fortsetzung folgt im nächsten Jahr.',
-    },
-    vorstellung: {
+    }],
+    vorstellung: [{
       betreff: 'Die nächste Generation',
       text: 'Darf ich vorstellen: {name}, ein Nachkomme von {vorgaenger}. Nach meinen Berechnungen steht {er} dem Ideal '
         + 'näher als alle vor {ihm}.\n\nDie ersten Starts in der {liga} werden zeigen, ob die Rechnung aufgeht.',
-    },
+    }],
   },
   gemuetlich: {
-    glueckwunsch: {
-      betreff: 'Herzlichen Glückwunsch',
-      text: 'Was für ein Tag {beimFest}. Dein {unser} hat {dieVeranstaltung} gewonnen, und ich habe so laut geklatscht, '
-        + 'dass meine Frau mich ermahnt hat.\n\nKomm beim nächsten Fest auf einen Becher Most vorbei. Ich lade dich ein.',
-    },
-    stichelei: {
-      betreff: 'Ausnahmsweise wir',
-      text: 'Stell dir vor: {name} hat {dieVeranstaltung} gewonnen. Ich kann es selbst kaum glauben. Dein {unser} wird es '
-        + 'verschmerzen, hoffe ich.\n\nDen Becher Most bezahlst diesmal du. So ist es Sitte auf dem Land.',
-    },
-    ligasieg: {
-      betreff: 'Da staunt der ganze Hof',
-      text: 'Dein {unser} hat {beimFest} unseren {gegner} umgeschubst. Der hat danach erst mal eine Rübe gebraucht.\n\n'
-        + 'Gönn deinem Drachen was Gutes, er hat es sich verdient.',
-    },
-    liganiederlage: {
-      betreff: 'Unser {name} war heute dran',
-      text: '{name} hat deinen {unser} {beimFest} erwischt. Kommt vor, beim nächsten Mal ist es umgekehrt.\n\n'
-        + 'Schöne Grüße vom Hof.',
-    },
-    abschied: {
+    glueckwunsch: [
+      {
+        betreff: 'Herzlichen Glückwunsch',
+        text: 'Was für ein Tag {beimFest}. Dein {unser} hat {dieVeranstaltung} gewonnen, und ich habe so laut geklatscht, '
+          + 'dass meine Frau mich ermahnt hat.\n\nKomm beim nächsten Fest auf einen Becher Most vorbei. Ich lade dich ein.',
+      },
+      {
+        betreff: 'Was für ein Fest',
+        text: 'Dein {unser} hat {imWettbewerb} gewonnen. Meine Enkel haben auf dem ganzen Heimweg davon erzählt.\n\n'
+          + 'Jetzt wollen sie alle Drachen züchten. Das hast du nun davon.',
+      },
+      {
+        betreff: 'Grüße von Hof Wolkenweid',
+        text: 'Ich habe gehört, dass dein {unser} {beimFest} gewonnen hat. Leider war ich gerade beim Heu.\n\n'
+          + 'Meine Frau backt dir einen Kuchen. Hol ihn ab, wenn du vorbeikommst.',
+      },
+    ],
+    stichelei: [
+      {
+        betreff: 'Ausnahmsweise wir',
+        text: 'Stell dir vor: {name} hat {dieVeranstaltung} gewonnen. Ich kann es selbst kaum glauben. Dein {unser} wird es '
+          + 'verschmerzen, hoffe ich.\n\nDen Becher Most bezahlst diesmal du. So ist es Sitte auf dem Land.',
+      },
+      {
+        betreff: 'Ein seltener Tag',
+        text: 'Unser {name} hat {beimFest} vor deinem {unser} gewonnen. Das kommt nicht oft vor, also feiern wir es ausgiebig.\n\n'
+          + 'Dein Drache war trotzdem schön anzusehen.',
+      },
+    ],
+    ligasieg: [
+      {
+        betreff: 'Da staunt der ganze Hof',
+        text: 'Dein {unser} hat {beimFest} unseren {gegner} umgeschubst. Der hat danach erst einmal eine Rübe gebraucht.\n\n'
+          + 'Gönn deinem Drachen etwas Gutes, er hat es sich verdient.',
+      },
+      {
+        betreff: 'Beim nächsten Mal',
+        text: 'Dein {unser} hat unseren {gegner} {beimFest} geschlagen. {gegner} hat es mit Fassung getragen und gleich eine Extraportion Hafer verlangt.\n\n'
+          + 'Glückwunsch vom ganzen Hof.',
+      },
+    ],
+    liganiederlage: [
+      {
+        betreff: 'Unser {name} war heute dran',
+        text: '{name} hat deinen {unser} {beimFest} erwischt. Das kommt vor, beim nächsten Mal ist es umgekehrt.\n\n'
+          + 'Schöne Grüße vom Hof.',
+      },
+      {
+        betreff: 'Nichts für ungut',
+        text: 'Unser {name} hat deinen {unser} {beimFest} geschlagen. Ich hoffe, dein Drache ist nicht gekränkt.\n\n'
+          + 'Bring deinen Drachen beim nächsten Fest vorbei. Bei uns gibt es Äpfel für alle.',
+      },
+    ],
+    abschied: [{
       betreff: '{name} geht auf die Weide',
       text: 'Nach diesem Jahr tritt {name} nicht mehr an. {Er} hat selten gewonnen, aber jedes Fest genossen.\n\n'
         + 'Ab jetzt gehört {ihm} die beste Wiese am Hof.',
-    },
-    vorstellung: {
+    }],
+    vorstellung: [{
       betreff: 'Neu auf Hof Wolkenweid',
       text: 'Unser {name} ist so weit, ein Nachkomme von {vorgaenger}. {Er} frisst für zwei und ist für jeden Unsinn zu haben.\n\n'
         + 'In der {liga} siehst du {ihn} bald. Sei nachsichtig mit {ihm}.',
-    },
+    }],
   },
-} as const satisfies Readonly<Record<Charakterzug, Readonly<Record<RivalenAnlass, BriefVorlage>>>>;
+} as const satisfies Readonly<Record<Charakterzug, Readonly<Record<RivalenAnlass, BriefFassungen>>>>;

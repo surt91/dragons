@@ -187,7 +187,7 @@ export function kaufeDrache(stand: Spielstand, angebotId: string): Spielstand {
 export function pruefeVerkauf(stand: Spielstand, drachenId: string): string | null {
   const d = stand.drachen[drachenId];
   if (!d || !istEigen(d)) return 'Der Drache gehört nicht zum Gestüt.';
-  if (stand.wettbewerb.offeneStarts.some((x) => x.drachenId === drachenId)) return `${d.rufname} ist für einen Wettbewerb genannt.`;
+  if (stand.wettbewerb.offeneStarts.some((x) => x.drachenId === drachenId)) return `${d.rufname} ist für einen Wettbewerb angemeldet.`;
   return abwesenheitsGrund(stand, drachenId);
 }
 

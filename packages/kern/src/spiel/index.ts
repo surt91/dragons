@@ -64,7 +64,7 @@ export {
 } from './daten/zuwendung.ts';
 export {
   AUSFLUGSZIELE, ALLTAGSSZENEN, AUSFLUG, WESEN_ZUEGE, WESEN_ZUG_NAMEN, type AusflugszielId, type AusflugszielDef, type AusflugSzeneDef,
-  type AusflugWahlDef, type AusflugWahlen, type WahlIndex, type WahlOeffner, WERT_OEFFNET_TEXTE, wahlAn, bildeWahlenAb, type AusflugErgebnisDef, type AusflugProbeDef, type AusflugVoraussetzung, type WesenZug,
+  type AusflugWahlDef, type AusflugWahlen, type WahlIndex, type WahlOeffner, WERT_OEFFNET_TEXTE, OEFFNER_ANMERKUNG, wahlAn, bildeWahlenAb, type AusflugErgebnisDef, type AusflugProbeDef, type AusflugVoraussetzung, type WesenZug,
 } from './daten/ausfluege.ts';
 export {
   GEGENSTAENDE, GEGENSTAND_IDS, GERUECHTE, GERUECHT_IDS, ABENTEUER_TEXTE, type GegenstandDef, type GegenstandHerkunft, type GeruechtDef,
@@ -126,7 +126,7 @@ export {
   GRUENDUNGSWEGE, GRUENDUNGSWEG_NAME, GRUENDUNG_JE_GRAD, WERKSTATT_KOSTEN, WERKSTATT_ZUFALL, GRUENDUNGSMARKT, WAPPEN_FARBEN, WAPPEN_SYMBOLE,
   WAPPEN_VORGABE, URKUNDE, GRUENDUNG_GRUENDE,
 } from './daten/gruendung.ts';
-export { beendeWoche, summeFinanzen } from './woche.ts';
+export { beendeWoche, einladungsDisziplin, summeFinanzen } from './woche.ts';
 export {
   weiter, naechsteWoche, pruefeWeiter, haltInfo, starteZeit, leererZeitraum,
   type WeiterErgebnis, type WeiterOptionen, type Zeitraumbericht, type HaltInfo, type HaltEintrag,
@@ -160,7 +160,7 @@ export {
   type ProbenAusfuehrung, type ProbenEinschaetzung, type ProbeAufgabe, type DisziplinProbe, type KartenProbe, type ProbenErgebnis,
 } from './abenteuer-probe.ts';
 export {
-  abenteuerbuch, abenteuerbuchSeite, pruefeAbenteuerbuchSeite, liesAbenteuerbuchSeite, karte, schatzsucheAbgeschlossen, andererWeg,
+  abenteuerbuch, abenteuerbuchSeite, pruefeAbenteuerbuchSeite, liesAbenteuerbuchSeite, karte, schatzsucheAbgeschlossen, andererWeg, geoeffneterWeg,
   abenteuerAbgeschlossen, geruechtBezuege,
   type Abenteuerbuch, type AbenteuerbuchSeite, type AbenteuerbuchEintrag, type SzenenEintrag, type SchatzsucheEintrag, type SchrittEintrag,
   type ExpeditionEintrag, type AbenteuerEintrag, type GeruechtBezug,

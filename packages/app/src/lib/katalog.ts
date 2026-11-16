@@ -86,6 +86,7 @@ export const KATALOG = {
   lebensbuch: e('drachen', 'Lebensbuch', 'Alles, was dein Drache erlebt hat, mit Datum.'),
   ruhestand: e('drachen', 'Ruhestand', 'Ab acht Jahren darf ein Drache auf die Sonnenwiese. Dort braucht er keine Box und kostet wenig. Als Mentor gibt er Bindung und Trainingseifer an die Jungen weiter.'),
   erschoepfung: e('drachen', 'Erschöpfung', 'Zu viel Training erschöpft einen Drachen. Dann wirkt Training schwächer und die Stimmung sinkt.'),
+  uebergewicht: e('drachen', 'Übergewicht', 'Frisst ein Drache mehr, als er braucht, setzt er Fett an. Im Wettbewerb ist er dann langsamer, aber schwerer. Weniger Protein und Fett im Futterplan bauen es langsam ab.', ['futterplan', 'versorgung']),
   notunterbringung: e('drachen', 'Notunterbringung', 'Drachen ohne Box schlafen im Gang. Das kostet Gold je Tier und Woche und drückt die Stimmung.', ['ausbau']),
 
   // ------------------------------------------------------------ Die Arten
@@ -99,8 +100,8 @@ export const KATALOG = {
   kriechwyvern: e('arten', 'Kriechwyvern', 'Der Mischling aus Wyvern und Lindwurm läuft auf zwei Beinen und hat Stummelflügel. Fliegen kann er nicht, und fast immer bleibt er ohne Nachwuchs.', ['stummelfluegel', 'mischling']),
 
   // ------------------------------------------------------------ Festtage
-  festtag: e('festtage', 'Festtag', 'Achtmal im Jahr gibt es Schau, Rennen und Zielschießen, an sieben davon auch einen Spieltag der Kampfliga. Du nennst bis zu drei Drachen, jeden für einen Start. Der Ligakampf kommt dazu.', ['selbstFuehren', 'liga', 'kampfliga']),
-  nennen: e('festtage', 'Nennen', 'Du meldest einen Drachen für einen Start an. Die Startgebühr zahlst du dabei.'),
+  festtag: e('festtage', 'Festtag', 'Achtmal im Jahr gibt es Schau, Rennen und Zielschießen, an sieben davon auch einen Spieltag der Kampfliga. Du meldest bis zu drei Drachen an, jeden für einen Start. Der Ligakampf kommt dazu.', ['selbstFuehren', 'liga', 'kampfliga']),
+  anmelden: e('festtage', 'Anmelden', 'Du meldest einen Drachen für einen Start an. Die Startgebühr zahlst du dabei.'),
   selbstFuehren: e('festtage', 'Selbst führen', 'Einen Start je Festtag führst du selbst im Minispiel, den Ligakampf darfst du zusätzlich selbst kämpfen. Nur so stärkst du die Bindung. Die anderen Starts führt dein Personal.', ['assistenzmodus']),
   schau: e('festtage', 'Schau', 'Richter bewerten, wie nah ein Drache dem Standard kommt. Dazu zählen Glanz und Symmetrie.', ['standard', 'artklasse']),
   rennen: e('festtage', 'Rennen', 'Ein Wettlauf über eine Strecke, in der Luft oder am Boden. Je nach Strecke zählen andere Werte.', ['rennklasse']),
@@ -127,7 +128,7 @@ export const KATALOG = {
   kampfAnsage: e('festtage', 'Ansage', 'Vor jedem Gang zeigt der Gegner mit dem Körper, was er vorhat: Er duckt sich, holt Luft, hebt den Schweif oder weicht zurück. Meist meint er es ehrlich. Du wählst ohne Zeitdruck.', ['kampfFinte', 'kampfKommandos']),
   kampfFinte: e('festtage', 'Finte und feine Zeichen', 'Manchmal zeigt der Gegner etwas anderes, als er vorhat. Ein feines Zeichen wie glühende Nüstern verrät oft die wahre Absicht. Finten zu durchschauen ist das eigentliche Können im Kampf.', ['kampfAnsage', 'ruhigesAuge']),
   kampfKommandos: e('festtage', 'Kommandos im Kampf', 'Vorstoß, Abwehr, Ausweichen und Odem. Jedes ist gegen eines im Vorteil und gegen eines im Nachteil, der Spickzettel zeigt welches. Sonst entscheiden die Werte; ein viel stärkerer Drache gewinnt auch aus dem Nachteil.', ['kampfKraft']),
-  kampfLage: e('festtage', 'Lage im Kampf', 'Wie stark dein Drache und sein Gegner je Kommando sind, die Ringregel eingerechnet: schwach, mittel, gut oder stark. Aus dem Nachteil gewinnt nur, wer deutlich stärker ist.', ['kampfKommandos', 'ringregel']),
+  kampfLage: e('festtage', 'Lage im Kampf', 'Auf jedem Kommando steht, ob dein Drache damit stärker oder schwächer ist als sein Gegner mit demselben Kommando, die Ringregel eingerechnet. Aus dem Nachteil gewinnt nur, wer deutlich stärker ist.', ['kampfKommandos', 'ringregel']),
   kampfKraft: e('festtage', 'Kraft im Kampf', 'Starke Kommandos kosten Kraft, jeder Gang bringt etwas zurück, gemeinsames Abwarten mehr. Fehlt die Kraft, wirkt ein Kommando nur halb. Ausdauer gibt Kraft, Konstitution Erholung.', ['kampfKommandos']),
   ringregel: e('festtage', 'Ringregel', 'An jedem Festtag eine andere: Drängen stärkt den Vorstoß, Flammengang den Odem, Bänderjagd das Ausweichen. So hat jede Art ihren Festtag.', ['kampf', 'kampftechnik']),
   schiesspunkte: e('festtage', 'Punkte beim Schießen', 'Jeder Schuss zählt seinen Ring, von 10 in der Mitte bis 1 außen. Ein zersprungener Krug zählt 10, einer mit Sprung 3. Die meisten Punkte gewinnen.', ['zielschiessen']),

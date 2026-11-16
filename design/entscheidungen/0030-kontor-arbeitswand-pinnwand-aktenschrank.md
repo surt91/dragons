@@ -42,3 +42,7 @@ Nachweis: Die Langzeit-Probe ist vor und nach der Änderung byte-gleich (4 Seeds
 - Was an der Pinnwand hängt, folgt ganz aus dem Spiel; eine neue Art (Auftrag, Schonung) ist ein Eintrag in `PINNWAND_ART` und eine Quelle, die der Compiler verlangt.
 - Das Kontor wird je Stufe neu gemalt (ohne Schrank, mit leerer Pinnwand und Aktenschrank); danach entfallen die Skizze `kontor/arbeitswand` und die Zettel-Skizzen werden durch gemalte Teile unter denselben Schlüsseln ersetzt. Die Plakette der Stapel (`kontor/plakette`, nur noch im Trophäenzimmer) wurde im alten Schrank gemalt; ein neuer Lauf braucht eine andere Vorlage.
 - Mit dem Zweig `rivalen-siegel` kommt das Siegel des Rivalen ins Dossier (Stelle in `RivaleFenster.svelte` markiert).
+
+## Nachtrag 2026-11-17: gemalt
+
+Das Kontor ist je Stufe neu gemalt (`werkzeuge/raeume/umbau.py`: nur das Fenster um den alten Schrank bearbeitet, außerhalb gleich): Stufe 1 schlichte helle Eiche, Stufe 2 Nussbaum mit Profil und Konsolfüßen, Stufe 3 Mahagoni mit Rollverschluss über drei Schubladen; die Pinnwand ist leer. Skizze `kontor/arbeitswand` und die Zettel-Skizzen sind weg; Zettel und rote Nadel sind kleine gemalte Teile (`schaustuecke.py`), die Plakette heißt jetzt `trophaeenzimmer/plakette`. Die Nadel eines neuen Zettels sitzt über seiner gemalten Reißzwecke (`ZETTEL.<form>.nadel` aus der Herkunft, Test). Der Bautisch (Kern-x ≈ 1600–2090) steht 46 px rechts der Pinnwand; links von ihm wird nichts frei.

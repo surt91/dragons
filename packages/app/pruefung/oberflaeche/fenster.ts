@@ -227,6 +227,20 @@ export const FENSTER: Eintrag[] = [
   ['69f-dossier', '?demo=kontor#/kontor?fenster=rivale:kaltfurt'],
   // wenige Zettel: im neuen Spiel hängt nur der nächste Festtag
   ['69g-kontor-pinnwand-wenig', '?demo=start#/kontor'],
+  // Gestüt gründen (ADR 0031): Urkunde, Startweg, Gründungsmarkt, Werkstatt je Voreinstellung und mit zu wenig Punkten;
+  // der Weltsamen kommt aus `seed` (Markt und Muster gleich bei jedem Lauf)
+  ...([[1600, 900], [1280, 720], [1920, 1080]] as [number, number][]).flatMap(([b, h]): Eintrag[] => [
+    [`70-gruenden-urkunde-${b}x${h}`, '?demo=start&seed=7#/hof?fenster=gruenden', [b, h]],
+    [`70b-gruenden-startwahl-${b}x${h}`, '?demo=start&seed=7#/hof?fenster=gruenden:start', [b, h]],
+    [`70c-gruendungsmarkt-${b}x${h}`, '?demo=start&seed=7#/hof?fenster=gruenden:markt:normal', [b, h]],
+    [`70d-werkstatt-normal-${b}x${h}`, '?demo=start&seed=7#/hof?fenster=gruenden:werkstatt:normal', [b, h]],
+  ]),
+  ['70e-werkstatt-schwer', '?demo=start&seed=7#/hof?fenster=gruenden:werkstatt:schwer'],
+  ['70f-werkstatt-sandbox', '?demo=start&seed=7#/hof?fenster=gruenden:werkstatt:sandbox', [1600, 900], { waehle: ['[data-werkstatt-art]', 'lindwurm'] }],
+  ['70g-werkstatt-zu-wenig-punkte', '?demo=start&seed=7#/hof?fenster=gruenden:werkstatt:schwer', [1600, 900], { waehle: ['[data-gen="HUE"] select', 'bernstein'] }],
+  ['70h-gruendungsmarkt-schwer', '?demo=start&seed=7#/hof?fenster=gruenden:markt:schwer'],
+  ['70i-gruendungsurkunde-wandstueck', '?demo=start#/trophaeenzimmer?fenster=wandstueck:gruendungsurkunde'],
+  ['70j-trophaeenzimmer-gruendungsurkunde', '?demo=start#/trophaeenzimmer'],
   ['60-uebersicht', '?demo=ausgebaut#/hof'],
   ['61-uebersicht-hotspots', '?demo=ausgebaut#/hof?hotspots'],
   ['62-stall', '?demo=ausgebaut#/stall'],

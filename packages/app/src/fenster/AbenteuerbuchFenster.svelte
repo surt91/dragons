@@ -14,7 +14,7 @@
 <script lang="ts">
   import { untrack } from 'svelte';
   import {
-    AUSFLUGSZIELE, type AbenteuerbuchEintrag, type EintragZustand, type ErstesMal, type GegenstandHerkunft, SELTENHEIT, abenteuerbuch,
+    AUSFLUGSZIELE, GUETE_NAMEN, type AbenteuerbuchEintrag, type EintragZustand, type ErstesMal, type GegenstandHerkunft, SELTENHEIT, abenteuerbuch,
     ausruestung, liesAbenteuerbuchSeite,
   } from '@drachen/kern';
   import Fenster from './Fenster.svelte';
@@ -157,7 +157,7 @@
                   <p class="klein">{e.beschreibung}</p>
                   {#if e.unterwegs}<p class="unterwegs" data-unterwegs>{e.unterwegs} ist unterwegs.</p>{/if}
                   {#if e.versuche > 0 && e.zustand !== 'abgeschlossen'}<p class="klein leise">{anzahl(e.versuche, 'Versuch', 'Versuche')}, zuerst {e.erstesMal ? erstesMalText(e.erstesMal) : ''}</p>{/if}
-                  {#if e.gelungen !== null}<p class="klein" data-gelungen>Gelungen {datumText(e.gelungen)}{e.erstesMal?.drache ? `, zuerst mit ${e.erstesMal.drache}` : ''}</p>{/if}
+                  {#if e.gelungen !== null}<p class="klein" data-gelungen data-guete={e.guete}>{e.guete ? GUETE_NAMEN[e.guete] : ''}<Info von="guete" /> {datumText(e.gelungen)}{e.erstesMal?.drache ? `, zuerst mit ${e.erstesMal.drache}` : ''}</p>{/if}
                   {#if e.fehlt.length > 0}
                     <p class="fehlt" data-fehlt>Fehlt: {e.fehlt.join(', ')}</p>
                     {#if e.ausWerkbank.length > 0}<p class="klein" data-werkbank-hinweis>An der Werkbank entsteht: {e.ausWerkbank.join(', ')}<Info von="werkbank" /></p>{/if}

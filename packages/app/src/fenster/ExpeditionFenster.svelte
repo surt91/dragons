@@ -1,12 +1,15 @@
 <!--
   Planung einer Expedition (design/systeme/abenteuer.md; ADR 0025): Dauer wählen, einen Drachen mit seiner Einschätzung
-  (leicht, machbar, schwer) und dem, was ihm hilft, die Ausrüstung des Gestüts (vorhanden oder nicht, was die Werkbank
+  (leicht, machbar, schwer) und seinen Glücksbringern, darunter die Aufschlüsselung für den gewählten Drachen (Werte als
+  Wort, Wesen, Erfahrung, Kundschafterin, Glücksbringer, Dauer, Versuche), die Begleitung mit Stufe, die Ausrüstung des Gestüts (vorhanden oder nicht, was die Werkbank
   macht), die Kosten. „Aufbrechen“ fragt einmal nach, weil der Drache dann wochenlang fort ist. Ist schon ein Drache
   unterwegs, sagt das Fenster, wohin und bis wann. Alles kommt aus dem Kern (`expeditionsPlanung`, `pruefeExpedition`,
   `brecheAuf`, `unterwegs`). Erreichbar aus dem Abenteuerbuch (Knopf „Planen“ an der Expedition).
 -->
 <script lang="ts">
-  import { EXPEDITION_TEXTE, brecheAuf, expeditionsPlanung, pruefeExpedition, type ProbenEinschaetzung, unterwegs } from '@drachen/kern';
+  import {
+    EINFLUSS_NAMEN, EXPEDITION_TEXTE, brecheAuf, expeditionsPlanung, pruefeExpedition, type ProbenEinschaetzung, unterwegs, werteWort,
+  } from '@drachen/kern';
   import Fenster from './Fenster.svelte';
   import Aktionsknopf from '../lib/komponenten/Aktionsknopf.svelte';
   import Info from '../lib/komponenten/Info.svelte';
@@ -33,6 +36,7 @@
   const drachenId = $derived(
     planung ? (drachenWahl ?? planung.kandidaten.find((k) => k.grund === null)?.drachenId ?? planung.kandidaten[0]?.drachenId ?? null) : null,
   );
+  const gewaehlt = $derived(planung?.kandidaten.find((k) => k.drachenId === drachenId) ?? null);
   const grund = $derived(planung ? (drachenId ? pruefeExpedition(s, expedition, drachenId, planung.wochen) : EXPEDITION_TEXTE.keinDrache) : null);
   const weg = $derived(unterwegs(s).find((u) => u.expedition === expedition) ?? null);
   let frage = $state(false);
@@ -79,6 +83,9 @@
           {/each}
         </ul>
         <p>Kosten: <strong>{formatGold(x.kosten)}</strong></p>
+        <h3>Begleitung<Info von="kundschafterin" /></h3>
+        <p data-kundschafterin={planung.kundschafterin.stufe}>{planung.kundschafterin.name}, Stufe {planung.kundschafterin.stufe} von {planung.kundschafterin.hoechsteStufe}</p>
+        {#if planung.wildfang}<p class="klein" data-wildfang>Bringt einen Wildfang mit; dafür braucht es eine freie Box.</p>{/if}
       </section>
       <section>
         <h3>Wer geht?</h3>
@@ -91,10 +98,21 @@
                 {#if k.einschaetzung}<span class="abzeichen {TON[k.einschaetzung]}" data-einschaetzung={k.einschaetzung}>{EINSCHAETZUNG[k.einschaetzung]}</span>{/if}
               </label>
               {#if k.grund}<span class="klein leise">{k.grund}</span>
-              {:else if k.hilft.length > 0}<span class="klein">Hilft: {k.hilft.join(', ')}</span>{/if}
+              {:else if k.gluecksbringer.length > 0}<span class="klein" data-gluecksbringer>{k.gluecksbringer.map((g) => g.name).join(', ')}</span>{/if}
             </li>
           {/each}
         </ul>
+        {#if gewaehlt && gewaehlt.einfluesse.length > 0}
+          <h3>Was zählt bei {gewaehlt.name}<Info von="expeditionEinschaetzung" /></h3>
+          <ul class="liste-schlicht einfluesse" data-einfluesse>
+            {#each gewaehlt.einfluesse as e, i (i)}
+              <li data-einfluss={e.art}>
+                <span><strong>{EINFLUSS_NAMEN[e.art]}</strong> <span class="klein leise">{e.was}</span></span>
+                <span class="wirkung" class:minus={e.punkte < 0}>{e.art === 'werte' ? werteWort(e.punkte) : `+${Math.round(e.punkte)}`}</span>
+              </li>
+            {/each}
+          </ul>
+        {/if}
       </section>
     </div>
     {#snippet fuss()}
@@ -153,6 +171,23 @@
   }
   .drachen li {
     display: grid;
+  }
+  .einfluesse {
+    display: grid;
+    gap: 0.3rem;
+  }
+  .einfluesse li {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--a2);
+    align-items: baseline;
+  }
+  .wirkung {
+    font-weight: 700;
+    color: var(--moos);
+  }
+  .wirkung.minus {
+    color: var(--rote-tinte);
   }
   .ausruestung li {
     display: flex;

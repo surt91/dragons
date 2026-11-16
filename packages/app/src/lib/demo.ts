@@ -39,7 +39,9 @@
  * - `expedition`: der Stand `ausgebaut` mit Werkbank und Expeditionen (ADR 0025), gespielt bis auf das Gerücht vom Wrack:
  *   Werkstatt im Labor und Werkbank gebaut, Seil, Proviant und Laterne gekauft; der stärkste Drache war im Wrack und an den
  *   Nordklippen (gelungen: zerbrochener Schlüssel, roher Granat, Gerücht von den Kristallhöhlen), der Schlüssel ist an
- *   der Esse geschmiedet, die eiserne Truhe in den Ruinen geöffnet (Messingrohr, Gerücht vom Himmelsgletscher); der Granat
+ *   der Esse geschmiedet, die eiserne Truhe in den Ruinen geöffnet (Messingrohr, Gerücht vom Himmelsgletscher), bei den
+ *   Pilzen im Wald hat er das vierblättrige Kleeblatt gefunden (die Szene ist nachgetragen; in der Planung des
+ *   Himmelsgletschers steht er dadurch besser da als die anderen); der Granat
  *   wartet auf die Esse (Rezept fertigbar). Ein zweiter Drache ist seit einer Woche zu den Kristallhöhlen unterwegs (drei
  *   Wochen, der Brief kommt nächste Woche, zugleich mit einem Festtag; der Stand wählt einen, mit dem es gelingt). Der
  *   Himmelsgletscher ist planbar,
@@ -647,6 +649,8 @@ function expeditionDemo(): Demo {
   if (werkbank(s).inArbeit) ({ stand: s, bericht } = woche(s));
   // Der Schlüssel öffnet die eiserne Truhe in den Ruinen: Messingrohr und das Gerücht vom Himmelsgletscher
   ({ stand: s, bericht } = ausflugMit(s, a.id, 'ruinen'));
+  // Das vierblättrige Kleeblatt für A (nachgetragen ist nur die Szene: „Die Lichtung mit den Pilzen“ gewählt statt erwürfelt)
+  s = versuche(s, (x) => waehleImAusflug({ ...x, zuwendung: { ...x.zuwendung, ausflug: { drachenId: a.id, ziel: 'wald', szene: 'wald-pilze', woche: x.woche } } }, 0).stand);
   // so, dass zur Halbzeit (in zwei Wochen) ein Festtag ist: Dann steht der abwesende Drache am Anschlagbrett
   ({ stand: s, bericht } = bisDahin({ stand: s, bericht }, (x) => festtagInWoche(x.woche + 2) !== null, 8));
   // B bricht zu den Kristallhöhlen auf (drei Wochen); der Stand wählt einen Drachen, mit dem es gelingt. Gelingt es

@@ -4,7 +4,8 @@
   geschlüpfter, unbenannter Drache bekommt gleich einen Knopf „Namen geben“. Schlupfbriefe der Halter zeigen den
   gezeichneten Schlüpfling (`schlupfbriefInfo`), den Halter und was bekannt ist, und bieten das Eintragen ins
   Zuchtbuch an (bei vollem Buch mit dem Eintrag, der weicht). Briefe über ein Tier (Erfolg beim Halter, Abschied,
-  Verband) zeigen es ebenfalls. Bindungsmomente zeigt ein eigenes Fenster.
+  Verband) zeigen es ebenfalls. Briefe der Rivalen (ADR 0027) zeigen das Aushängeschild, von dem sie erzählen, und führen
+  zur Rivalen-Karte. Bindungsmomente zeigt ein eigenes Fenster.
 
   Papier nach dem Ton des Briefs (`briefTon`, design/oberflaeche/texte-und-hilfen.md): Amtliche Briefe des Verbands
   stehen auf förmlichem Briefpapier mit gedrucktem Kopf (Siegel, Absender in Kapitälchen, Datum), Alltagspost auf
@@ -13,7 +14,8 @@
 -->
 <script lang="ts">
   import {
-    type Brief, type LocusId, type SchlupfbriefInfo, briefTon, markiereGelesen, schlupfbriefInfo, sichtbareInfo, stallDrachen, ungelesenePost,
+    type Brief, type LocusId, type SchlupfbriefInfo, aushaengeschildImBrief, briefTon, markiereGelesen, schlupfbriefInfo, sichtbareInfo, stallDrachen,
+    ungelesenePost,
   } from '@drachen/kern';
   import { untrack } from 'svelte';
   import Urkunde from '../lib/komponenten/Urkunde.svelte';
@@ -72,6 +74,8 @@
   const gene = $derived(bekannt ? (Object.entries(bekannt.genotyp) as [LocusId, (typeof bekannt.genotyp)[string]][]) : []);
   /** Andere Briefe über ein Tier (Erfolg beim Halter, Abschied, Verband, Urkunde): das Tier zeigen. */
   const tierBild = $derived(!schlupf && drache && brief && ['halterbrief', 'abschied', 'verband', 'urkunde'].includes(brief.art) ? drache : undefined);
+  /** Brief eines Rivalen: das Aushängeschild, von dem er erzählt. */
+  const schild = $derived(brief ? aushaengeschildImBrief(s.zufall.seed, brief) : null);
   /** Urkunden und Ehrungen stehen als Urkundenblatt mit Rahmen, Überschrift und Siegel im Brief. */
   const urkunde = $derived(brief?.art === 'urkunde' || brief?.art === 'ehrung');
   /** Amtliche Post außer Urkunden: förmliches Briefpapier mit Kopf. */
@@ -110,6 +114,11 @@
       </figure>
     {:else if schlupf}
       <p class="klein"><Piktogramm name="ei" /> Das Ei war taub.</p>
+    {:else if schild}
+      <figure class="briefbild" data-briefbild data-aushaengeschild={schild.schild.rivale}>
+        <DrachenBild aussehen={schild.aussehen} alt={schild.schild.name} groesse="klein" />
+        <figcaption><strong>{schild.schild.name}</strong> <span class="leise">· {schild.schild.gestuet}</span></figcaption>
+      </figure>
     {:else if tierBild}
       <figure class="briefbild" data-briefbild>
         <DrachenBild aussehen={drachenAussehen(s, tierBild.id)} alt={tierBild.rufname} groesse="klein" />
@@ -163,6 +172,7 @@
         <button class="knopf leise" type="button" onclick={() => oberflaeche.oeffne({ art: 'zuchtbuch', drachenId: inDerLinie.id })}><Piktogramm name="buch" /> Im Zuchtbuch</button>
       {/if}
       {#if aktuell}<button class="knopf leise" type="button" onclick={() => oberflaeche.ersetze({ art: 'halt' })}>Was jetzt ansteht</button>{/if}
+      {#if brief.rivale}<button class="knopf leise" type="button" onclick={() => oberflaeche.oeffne({ art: 'rivale', rivaleId: brief.rivale!.id })}><Piktogramm name="person" /> Rivalen-Karte</button>{/if}
       {#if brief.art === 'ehrung'}<button class="knopf leise" type="button" onclick={() => oberflaeche.oeffne({ art: 'jahreswertung' })}>Jahreswertung</button>{/if}
       {#if brief.art === 'zeitraum' || brief.art === 'wochenbrief'}
         {#each unbenannt.slice(0, 3) as d (d.id)}

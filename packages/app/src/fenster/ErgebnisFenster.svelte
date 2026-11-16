@@ -81,7 +81,7 @@
         {:else if e.rufAmFesttagVergeben}<p class="klein leise">Ruf gab es heute schon für einen besseren Platz<Info von="rufFesttag" />.</p>{/if}
         <details class="klein" open={e.fuehrung === 'selbst' && !rangliste.gekuerzt}>
           <summary>Rangliste{rangliste.gekuerzt ? ' (Auszug)' : ''}</summary>
-          <Wertungsliste wertung={e} zeilen={rangliste.zeilen} lueckeDanach={rangliste.lueckeDanach} />
+          <Wertungsliste wertung={e} zeilen={rangliste.zeilen} lueckeDanach={rangliste.lueckeDanach} feld={{ seed: s.zufall.seed, veranstaltungId: e.veranstaltungId }} />
           {#if rangliste.gekuerzt}<p class="leise">Auszug: Podest und deine Drachen von {e.teilnehmer} Teilnehmern.</p>{/if}
         </details>
         {#if e.quelleP !== 'assistenz'}

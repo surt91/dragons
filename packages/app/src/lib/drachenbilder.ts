@@ -82,44 +82,66 @@ interface MusterAuftrag {
   fertig: () => void;
 }
 
-let werk: Worker | null | undefined;
-/** Muster, die auf den Worker warten (nach Vorrang); der Worker bekommt immer nur eines, damit der Vorrang greift. */
+/**
+ * So viele Worker rechnen Muster gleichzeitig: Ein Fenster oder Raum mit vielen fremden Drachen (Zuchtbuch,
+ * Paarungsbuch) wartete sonst Muster für Muster (je rund 0,3 s). Einen Kern lässt der Pool der Oberfläche.
+ */
+const MUSTER_WERKE = Math.max(1, Math.min(4, (globalThis.navigator?.hardwareConcurrency ?? 2) - 1));
+
+interface Musterwerk {
+  readonly worker: Worker;
+  /** Das Muster, an dem er rechnet; jeder bekommt immer nur eines, damit der Vorrang greift. */
+  auftrag: MusterAuftrag | null;
+}
+
+let werke: Musterwerk[] | null | undefined;
+/** Muster, die auf einen Worker warten (nach Vorrang). */
 const musterSchlange = new Vorrangschlange<MusterAuftrag>();
-let musterInArbeit: MusterAuftrag | null = null;
 const musterFertig = new Map<string, { versprechen: Promise<void>; auftrag: MusterAuftrag }>();
 
-function musterWerkStarten(): Worker | null {
-  if (werk !== undefined) return werk;
+function musterWerkeStarten(): Musterwerk[] | null {
+  if (werke !== undefined) return werke;
   try {
-    werk = new Worker(new URL('./musterwerk.ts', import.meta.url), { type: 'module' });
-    werk.onmessage = (e: MessageEvent<{ daten: Float32Array; breite: number; hoehe: number }>) => {
-      const a = musterInArbeit;
-      musterInArbeit = null;
-      if (a) {
-        musterEintragen(a.typ, a.seed, e.data);
-        a.fertig();
-      }
-      musterWeiter();
-    };
-    werk.onerror = () => {
-      // Worker nicht verfügbar: alle Wartenden freigeben, der Renderer rechnet selbst
-      werk = null;
-      musterInArbeit?.fertig();
-      musterInArbeit = null;
-      for (let a = musterSchlange.naechster(); a; a = musterSchlange.naechster()) a.fertig();
-    };
+    werke = Array.from({ length: MUSTER_WERKE }, () => {
+      const w: Musterwerk = { worker: new Worker(new URL('./musterwerk.ts', import.meta.url), { type: 'module' }), auftrag: null };
+      w.worker.onmessage = (e: MessageEvent<{ daten: Float32Array; breite: number; hoehe: number }>) => {
+        const a = w.auftrag;
+        w.auftrag = null;
+        if (a) {
+          musterEintragen(a.typ, a.seed, e.data);
+          a.fertig();
+        }
+        musterWeiter();
+      };
+      w.worker.onerror = musterWerkeAufgeben;
+      return w;
+    });
   } catch {
-    werk = null;
+    musterWerkeAufgeben();
   }
-  return werk;
+  return werke ?? null;
+}
+
+/** Worker nicht verfügbar: alle Wartenden freigeben, der Renderer rechnet selbst. */
+function musterWerkeAufgeben(): void {
+  const alle = werke ?? [];
+  werke = null;
+  for (const w of alle) {
+    w.auftrag?.fertig();
+    w.auftrag = null;
+    w.worker.terminate();
+  }
+  for (let a = musterSchlange.naechster(); a; a = musterSchlange.naechster()) a.fertig();
 }
 
 function musterWeiter(): void {
-  if (musterInArbeit || !werk) return;
-  const a = musterSchlange.naechster();
-  if (!a) return;
-  musterInArbeit = a;
-  werk.postMessage({ typ: a.typ, seed: a.seed });
+  for (const w of werke ?? []) {
+    if (w.auftrag) continue;
+    const a = musterSchlange.naechster();
+    if (!a) return;
+    w.auftrag = a;
+    w.worker.postMessage({ typ: a.typ, seed: a.seed });
+  }
 }
 
 /**
@@ -136,7 +158,7 @@ function musterVorab(a: Aussehen, vorrang: Vorrang): Promise<void> {
     if (vorrang === 'vorn') musterSchlange.hochstufen(vorhanden.auftrag);
     return vorhanden.versprechen;
   }
-  if (!musterWerkStarten()) return Promise.resolve();
+  if (!musterWerkeStarten()) return Promise.resolve();
   let fertig = (): void => {};
   const versprechen = new Promise<void>((ok) => (fertig = ok));
   const auftrag: MusterAuftrag = { typ, seed, fertig };

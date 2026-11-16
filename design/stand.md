@@ -11,13 +11,13 @@ Die Befunde aus [Spieltest 2](reviews/2026-11-17-spieltest-2-befunde.md) sind au
 1. ~~Gründerwerkstatt~~: in `main` (Nr. 1 Text, 2–5); Abnahme im Spiel unter `?gruenden=1`. Neu: Weibchen oder Männchen wählt man über Knöpfe über der Tabelle, der Klick aufs Bild öffnet die Großansicht.
 2. ~~Darstellung~~: in `main` (Nr. 1 vier Flügel, 6 neue Keule, 7 Kauen an der Boxtür); abzunehmen: Keule und Urschwinge im Liegen.
 3. Raumbilder und Startgebäude: Nr. 8–13 (Jost, nur Kontor/Stall/Bruthaus/Sonnenwiese zu Beginn, ohne Briefkasten und Wiesenschild, Trophäenzimmer, Trainingsplatz, Kontor-Kalender, Dossier-Siegel).
-4. Texte: Nr. 14–23 (Briefe als Briefe, Abenteuerbuch mit der Stimme des Autors, „anmelden“, Anschlagbrett, Kampfworte, Rivalenbriefe, Titel ohne Jahr, Zustände, Einladungen) und der Rest aus `abenteuer-kern` (Anmerkung des Buchautors, Beispielsätze zur Abnahme).
+4. ~~Texte~~: in `main` (Nr. 14–23, Anmerkung des Buchautors); abzunehmen: alle neuen Texte (Einladungen, Rivalenbriefe mit Dämpfung, Willkommensbrief, Buchsätze, Kampfworte „viel stärker als …“).
 5. ~~Ehrungen~~: in `main` (Nr. 20 Teil, 24–27); abzunehmen: neue Meisterpokale (Silber im Dorf, Gold mit Krone in der Königlichen Liga), Schalter „Umräumen“, ob der Meistertitel ein Jahr oder bis zur nächsten Meisterschaft gilt.
-6. Abenteuer und Minispiele: Nr. 28–31 (Schau mit Pause und Countdown, Trainingsring mit zwei eigenen Drachen, Gerücht in der Szene erzählt, „Gerücht nachgehen“).
+6. ~~Abenteuer und Minispiele~~: in `main` (Nr. 28–31); abzunehmen: Länge der Schau-Pause (3 s), ob man den Gegner im Übungskampf selbst führen soll, die geänderten Szenentexte.
 
 Offen aus Spieltest 2, noch nicht vergeben: Nr. 32 Angestellte werden besser (steht in der Roadmap).
 
-Noch offen aus `abenteuer-kern` (beim Zusammenführen übergangen): Bildschirmfoto des Ausflugsfensters ansehen und Agent `wartbarkeit` über die Abenteuer-Mechanik – nach dem Zusammenführen des Text-Zweigs (4), der die Anmerkung des Buchautors einbaut.
+Noch offen aus `abenteuer-kern`: Das Ausflugsfenster ist angesehen (Reisekarte mit „Gerücht nachgehen“); das Urteil von `wartbarkeit` über die Abenteuer-Mechanik läuft – Befunde in `design/beobachtungen/technik-und-pflege.md`.
 
 Konzept für neun weitere mehrstufige Abenteuer: [Abenteuer-Katalog](systeme/abenteuer-katalog.md), alles abzunehmen; zwölf Fragen an den Auftraggeber am Ende des Dokuments (Auswahl für 1.0, Erzählstimme des Buchs, Jahreszeit als Voraussetzung, Öffner aus Art und Eigenheit, wildes Ei u. a.).
 

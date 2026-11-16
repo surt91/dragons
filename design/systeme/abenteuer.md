@@ -198,6 +198,8 @@ Konzept in [ADR 0032](../entscheidungen/0032-abenteuer-fuer-1-0-horn-bannstuecke
 - Mittellange Abenteuer A–D (Glocke, kaltes Licht, Odilas Einsiedelei, Wächter am Steinkreis) und sechs kurze Szenen, je eine an jedem Ziel.
 - 63 Szenenbilder in vier Lieferungen; Bauabschnitte 1–6, Inhalte mit Geschichte nur mit ihren Bildern nach `main`.
 
+**Gebaut (Bauabschnitt 2, Mechanik im Kern, ohne Geschichten):** zwei bis vier Wahlen je Szene, vom Drachen geöffnete Wahlen mit Vermerk und „anderer Weg“ im Buch, Folgeszenen am selben Tag, Abenteuer als Tabelle (`ABENTEUER`, noch leer), Beinamen (`BEINAMEN`, noch leer). Einzelheiten in [ADR 0032](../entscheidungen/0032-abenteuer-fuer-1-0-horn-bannstuecke-szenenbilder.md#umgesetzt-bauabschnitt-2-mechanik-im-kern-vorschlag-abzunehmen).
+
 ## Ideen für später
 
 Idee des Auftraggebers vom 2026-11-17, in seinen Worten (nicht gebaut, nicht entschieden):

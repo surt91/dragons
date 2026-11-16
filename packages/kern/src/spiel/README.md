@@ -287,6 +287,19 @@ Daten: `AUSFLUGSZIELE`, `AUSFLUG_SZENEN` (je zwei Wahlmöglichkeiten; die alltä
 
 **Spielstand:** kein Versionssprung; `GeruechtId`, `GegenstandId` sind Aufzählungen, `ausfluege.gelesen` ist optional (fehlt = nichts gelesen) und wächst nur mit den Katalogen.
 
+## Abenteuer mit Stationen, geöffnete Wahlen, Folgeszenen, Beinamen (ADR 0032)
+
+Daten: `ABENTEUER` (`daten/abenteuerketten.ts`), `BEINAMEN` (`daten/abenteuer.ts`), `WERT_OEFFNET_TEXTE` (`daten/ausfluege.ts`). Beide Kataloge sind leer, bis die erste Geschichte mit ihren Bildern kommt; die Tests füllen sie über `vi.mock` (`abenteuer-mechanik.test.ts`). Solange ein Katalog leer sein kann, ist seine Kennung `never`: zugreifen über `abenteuerDef(id)` bzw. `beinameDef(id)`.
+
+- **Szene mit zwei bis vier Wahlen** (`AusflugWahlen`, Stelle `WahlIndex`; `wahlAn(def, i)`). `AusflugSzene.wahl` nennt je Wahl ihren `index`; gewählt wird mit dem Index, nicht mit der Stelle in der Liste.
+- **Geöffnete Wahl:** `oeffnetDurch` (Wesenszug oder Wert ab Schwelle). `wahlOffen(stand, drache, wahl)` → `{ offen, vermerk }`; die Szene zeigt sie nur, wenn offen, mit `geoeffnet` („Weil Funkel mutig ist.“). Jede Szene hat mindestens eine Wahl ohne Öffner; nur die zählen für `szeneMoeglich`. `andererWeg(def, erlebt)`: ein geöffneter Weg blieb ungegangen (abgeleitet aus `gewaehlt`); das Buch nennt ihn nach dem Abschluss (`andererWeg` an Szenen- und Abenteuer-Eintrag, Text `andererWegText`).
+- **Folgeszene:** `AusflugErgebnisDef.folge` nennt die nächste Szene desselben Tags. Sie ersetzt die Szene im laufenden Ausflug (gespeicherte Form unverändert), wenn sie möglich ist; sonst endet der Tag. `ergebnis.folge` liefert sie der App. Die Bindung des Ausflugs selbst kommt nicht noch einmal (Szenen, die ein Ergebnis als Folge nennt).
+- **Abenteuer = Tabelleneintrag:** Ziel, Gerücht, Stationen. `abenteuerSzenen` macht daraus Ausflugsszenen mit `vorrang`: Station 1 verlangt das Gerücht, jede weitere die vorige abgeschlossen, dazu `braucht`; eine Station mit `amSelbenTag` ist Folgeszene jeder abschließenden Wahl davor. `ABENTEUER_DER_SZENE`, `abenteuerAbgeschlossen`, `AbenteuerEintrag` im Buch (wie eine Schatzsuche), auf der Pinnwand wie eine Schatzsuche.
+- **Vorrang** ist ein Feld der Szene (`vorrang`): Schritte der Schatzsuchen, Stationen der Abenteuer, die Szene hinter dem Schlüssel.
+- **Gerüchte:** wozu eines gehört, sagt `geruechtBezuege(g)` (abgeleitet aus Schatzsuchen, Expeditionen, Abenteuern; Test: genau einer).
+- **Beiname:** `AusflugErgebnisDef.beiname` vergibt ihn; `Drache.beiname` (Kennung, optional), der erste bleibt (`mitBeiname`); Text `beinameVon(d)` nach dem Geschlecht, in `sichtbareInfo` als `beiname`; Lebensbuch-Art `beiname`.
+- **Spielstand:** kein Versionssprung. `Drache.beiname` ist optional (fehlt = kein Beiname), `beiname` ist ein neuer Wert von `LebensbuchArt`, der laufende Ausflug behält seine Form (nur `szene` wechselt).
+
 ## Werkbank und Expeditionen (ADR 0025)
 
 [Entwurf](../../../../design/systeme/abenteuer.md#gebaut-in-teil-3-werkbank-und-expeditionen). Daten: `REZEPTE`, `WERKBANK_TEXTE`, `WERKBANK_SZENEN` (`daten/werkbank.ts`), `EXPEDITIONEN`, `EXPEDITION`, `EXPEDITION_TEXTE` (`daten/expeditionen.ts`); das Gebäude `werkbank` in `GEBAEUDE` (Voraussetzung `braucht`: Labor-Stufe 2).

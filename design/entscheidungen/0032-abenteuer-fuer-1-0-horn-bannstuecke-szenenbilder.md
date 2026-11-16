@@ -91,6 +91,18 @@ Kurze Szenen: „Der Kreis ohne Vogelsang“ (Wald), „Die Strandgutsammlerin�
 
 Inhalte mit Geschichte gehen nicht ohne ihre Bilder nach `main`.
 
+## Umgesetzt: Bauabschnitt 2, Mechanik im Kern (Vorschlag, abzunehmen)
+
+Gebaut ohne neue Geschichten; das bestehende Spiel verhält sich unverändert (Langzeit-Probe byte-gleich). Einzelheiten in der [README des Kerns](../../packages/kern/src/spiel/README.md#abenteuer-mit-stationen-geöffnete-wahlen-folgeszenen-beinamen-adr-0032).
+
+1. **Zwei bis vier Wahlen je Szene** als Tupeltyp; mehr lässt der Compiler nicht zu. Die App beschriftet A–D nach der gezeigten Reihenfolge.
+2. **Geöffnete Wahl** als Feld an der Wahl (`oeffnetDurch`: Wesenszug oder Wert ab Schwelle). Sichtbarkeit und Vermerk kommen aus einer Kern-Abfrage; eine nicht offene Wahl fehlt in der Szene. Jede Szene behält mindestens eine Wahl für jeden Drachen. „Es hätte einen anderen Weg gegeben“ heißt: Ein geöffneter Weg blieb an einer Station ungegangen; abgeleitet aus den getroffenen Wahlen, nicht gespeichert. Der Vermerk beim Wert („Weil Funkel wendig genug ist.“) verrät, dass eine Schwelle erreicht ist, aber keine Zahl.
+3. **Folgeszene** als Feld am Ergebnis (`folge`). Sie ersetzt die Szene im laufenden Ausflug; die Bindung des Ausflugs selbst kommt einmal je Tag.
+4. **Abenteuer als Tabelle** (`ABENTEUER`) nach dem Muster der Schatzsuchen: Stationen sind Ausflugsszenen, die Kette entsteht aus den Daten, `amSelbenTag` verbindet Stationen zu einem Tag. Scheitert eine Station, kommt sie beim nächsten Ausflug dorthin wieder. Der Katalog ist leer, bis die erste Geschichte mit Bildern kommt; Tests füllen ihn. Vorrang am Ziel ist dafür ein Feld der Szene geworden (vorher zwei Mengen von IDs).
+5. **Wozu ein Gerücht gehört,** wird aus den Tabellen abgeleitet (`geruechtBezuege`), statt als Feld am Gerücht zu stehen: Schatzsuche, Expedition und Abenteuer nennen ihr Gerücht schon, ein zweites Feld wäre eine zweite Wahrheit.
+6. **Beiname** als Katalog mit beiden Geschlechtsformen (`BEINAMEN`, leer bis zur ersten Geschichte), am Drachen nur die Kennung; der erste bleibt. Er steht im Steckbrief hinter dem Namen und im Lebensbuch.
+7. **Kein Versionssprung** (Kern-Regel 5, Ausnahme): `Drache.beiname` ist optional mit festgelegter Bedeutung (fehlt = kein Beiname), `beiname` ist ein neuer Wert der Lebensbuch-Arten, und der laufende Ausflug behält seine gespeicherte Form (nur die Szene wechselt). Alles andere steht in den Daten, nicht im Stand. Szenen-Kennungen bleiben, wie sie sind.
+
 ## Konsequenzen
 
 - Die Mechanik (Bauabschnitt 2) kommt vor den Inhalten; sie ändert am bestehenden Spiel nichts.

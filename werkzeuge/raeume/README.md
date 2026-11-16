@@ -42,7 +42,6 @@ Gestufte Ketten (Stufe 1 → 2 → 3, Sommer → Winter) entstehen in mehreren L
 | `ebenen.py` | **Ebenenpaar** Objekt + Schatten: Schatten-Ebene eines Sprites aus Alphakanal und Lichtrichtung (Schlag- und Kontaktschatten als Abdunklungsfaktor); Lichtart `wand` für Hängendes (versetzter weicher Schatten auf der Wand) |
 | `insitu.py` | Verfahren A: Zielrahmen, Registrierung (Phasenkorrelation), Differenzmaske, Trennung in Objekt- und Schatten-Ebene, Nieten-Filter mit Maßstabsprüfung, Rückfall auf das Sprite. Seit Arbeitspaket 5 vor allem **In situ auf den Bildern der App** (`app-liste`, `app-erzeugen`, `app-ausschneiden`, `app-liefern`, `app-teilen`, `app-gemeinsam`): Requisit in den leeren Raum des Papierstils zeichnen, mit einer Schlüsselfarbe je Auftrag freistellen, leichter Papierschatten; Aufträge in `AUFTRAEGE` (Stall, Labor, Kontor, Box) |
 | `insitu_bruthaus.py` | In-situ-Aufträge für Bruthaus und Stadt (eigene Tabelle, gleiche Befehle wie `insitu.py`) |
-| `trophaeenzimmer.py` | Trophäenzimmer je Kontor-Stufe zusammensetzen (Ausbau von Stufe 1, helle Stellen der Erinnerungswand versetzen), Bogen mit Raster der App, Lieferung mit Herkunft |
 | `figuren_freistellen.py` | Figuren und Porträts im Papierstil: Rohbild der Umzeichnung oder neues Rohbild (`papier/<name>-s<seed>`) per Grün-Bearbeitung freistellen, zuschneiden, liefern |
 | `stadt_haendler.py` | Teilneubau der Stadt: Abschnitt Drachenhändler in Drachenmaß in die umgezeichnete Stadt einblenden |
 | `massstab.py` | Maßstab eines Raumbilds prüfen: Messbogen mit Bezugsmenschen und Horizont (Maßstabs-Durchsicht) |
@@ -156,25 +155,19 @@ python3 -I werkzeuge/raeume/insitu.py app-liefern trainingsplatz/praesentationsr
 - **Anker je Bild:** Die App setzt jeden Bildteil an `anlage-<anlage>-<stufe>` (`daten/trainingsplatz.ts`, `ANLAGEN_LAGE`) bzw. `trainingsplatz`, `trainingsplatz-winter` (`daten/hof.ts`): x, y = Ecke aus `bbox_buehne` der Herkunft + Fußpunkt des Manifests × Größe, b = Breite in Bühnenpixeln (Übersicht: minus 344 Seitenreserve). `test/trainingsplatz.test.ts` gleicht das ab.
 - **Übersicht:** nur Sommer und Winter; Herbst und Frühling als Bearbeitung unterschieden sich kaum (freigestellt sind Zaun, Ring, Masten, Scheibe, kein Gras).
 
-### Trophäenzimmer, Wandkarte und Abenteuer-Dinge (2026-11-16)
+### Trophäenzimmer, Wandkarte und Abenteuer-Dinge (2026-11-16, Trophäenzimmer neu nach ADR 0025)
 
 ```bash
-python3 -I werkzeuge/raeume/skizzen.py --nur=trophaeenzimmer-1,karte              # layout.TROPHAEENZIMMER, layout.KARTE
-python3 -I werkzeuge/raeume/erzeugen.py trophaeenzimmer-1                          # Stufe 1 nach der Skizze, Seeds 3–6
-python3 -I werkzeuge/raeume/waehlen.py trophaeenzimmer/trophaeenzimmer-1=papier/trophaeenzimmer-1-s3
-python3 -I werkzeuge/raeume/skizzen.py --nur=trophaeenzimmer-ausbau                # Vorlage: Bild der Stufe 1 + Skizze der Stufe
-python3 -I werkzeuge/raeume/erzeugen.py 'trophaeenzimmer-ausbau-*'
-python3 -I werkzeuge/raeume/trophaeenzimmer.py bogen 2 trophaeenzimmer-ausbau-2-s4 … --raster   # probebilder/tz-2.jpg
-python3 -I werkzeuge/raeume/trophaeenzimmer.py liefern                             # alle drei Stufen aus auswahl.json
+python3 -I werkzeuge/raeume/skizzen.py --nur=trophaeenzimmer-eingang-1,karte     # layout.TROPHAEENZIMMER (Abschnitte), layout.KARTE
 python3 -I werkzeuge/raeume/insitu.py app-erzeugen 'tz-fundstueck-*' kontor-tuer-trophaeenzimmer …   # Dinge in situ
 python3 -I werkzeuge/raeume/aufbereiten.py --nur=kontor/karte,trophaeenzimmer/erinnerung          # Art „deckend“
 python3 -I werkzeuge/raeume/app_liefern.py --nur=kontor/karte
 ```
 
-- **Derselbe Raum, der wächst:** Stufe 2 und 3 sind keine neuen Bilder, sondern Stufe 1 mit neu gemaltem Pokalschrank und neuer Vitrine (Bereiche `layout.tz_ausbau`, weiche Naht, Farbversatz je Kanal aus dem Ring um den Bereich). Die Vorlage der Bearbeitung ist das Bild der Stufe 1 mit der Skizze der Stufe in diesen Bereichen (bis zur Fußleiste; die Füße der alten Vitrine werden vorher mit freien Dielen überdeckt, sonst behält das Modell sie). Außerhalb ist jedes Pixel das der Stufe 1.
-- **Falle Tapete:** Neu gemalte Tapete wich im Ton sichtbar ab (helle Rechtecke um die Erinnerungswand, acht von acht Seeds). Die hellen Stellen der Erinnerungswand werden deshalb nicht gemalt, sondern versetzt: Tapete unter den Stellen der Stufe 1 aus Streifen daneben, darauf Abzüge einer gemalten Stelle mit Haken an `tz_rahmen(stufe)`.
-- **Falle Rand:** Der Bereich muss den alten Schrank samt Gesims und Schlagschatten ganz decken (sonst bleibt ein Streifen neben dem neuen Schrank), darf aber Tür und Wandstück nicht berühren; die Ränder stehen in `tz_ausbau`.
-- **Anker gegen Herkunft:** Tür im Kontor und Abenteuerbuch haben Fuß und Höhe aus `bbox_buehne` + Fußpunkt (`test/trophaeenzimmer.test.ts`); das Wandstück steht so, dass es seine helle Stelle ganz deckt; Raster, Rahmen und Möbel des Raums gleicht derselbe Test mit `layout.TROPHAEENZIMMER` ab, die Lagen der Karte `test/abenteuer.test.ts` mit `layout.KARTE`.
+- **Trophäenzimmer aus Abschnitten (ADR 0025):** Je Abschnitt und Kontor-Stufe ein eigenes Bild `trophaeenzimmer/<abschnitt>-<stufe>` in der Breite des Abschnitts × 900; Vorlagen `skizzen.py` `trophaeenzimmer-<abschnitt>-<stufe>` aus `layout.TROPHAEENZIMMER`. Was jedes Bild zeigt und was nicht, steht in der Bildliste in `design/beobachtungen/raeume-und-bilder.md`. Die Aufträge in `katalog.py` fehlen noch (zweiter Schritt).
+- **Warum nicht mehr „derselbe Raum, der wächst“:** Bis 2026-11-17 waren Stufe 2 und 3 das Bild der Stufe 1 mit neu gemaltem Pokalschrank und neuer Vitrine (weiche Naht, Farbversatz), die hellen Stellen der Erinnerungswand versetzte Abzüge (`trophaeenzimmer.py`, entfernt). Neu gemalte Tapete wich im Ton sichtbar ab (acht von acht Seeds), und am Regal blieb eine Kante – der Auftraggeber sah sie. Mit einem Bild je Abschnitt und Stufe schließen die Bilder nur noch an den Abschnittsgrenzen an, wo Decke, Täfelung und Fußleiste auf festen Höhen durchlaufen und ein Rand neutrale Wand bleibt (`anschluss`).
+- **Falle Anschluss:** Ein Leuchter oder Lichtkegel nahe am Rand eines Abschnitts macht die Grenze sichtbar; Tapetenmuster und Licht an den Rändern gleich halten. Am Bogen zwei Abschnitte derselben Stufe nebeneinander ansehen.
+- **Anker gegen Herkunft:** Tür im Kontor und Abenteuerbuch haben Fuß und Höhe aus `bbox_buehne` + Fußpunkt (`test/trophaeenzimmer.test.ts`); Abschnitte, Anschluss, Raster, Rahmen, Podeste und Möbel des Trophäenzimmers gleicht derselbe Test mit `layout.TROPHAEENZIMMER` ab, die Lagen der Karte `test/abenteuer.test.ts` mit `layout.KARTE`.
 - **Wandkarte:** In v1 malte das Modell Ruinen und Höfe doppelt (zwei von vier mit der Ruine am falschen Hügel); v2 nennt jedes Ziel „genau einmal“, 4 von 4 an der richtigen Stelle. Die Skizze trägt keine Schrift; die Windrose hat keine Buchstaben.
 - **Erinnerungen (deckende Bildchen):** Der Außen-Satz zieht mit seinen Landschaftsfarben Wiesen und Häuser hinter jeden Gegenstand; `_STIL_BILDCHEN` ersetzt sie durch „each thing in its own natural colours“. „Like a naturalist's study“ malte Tiere und Menschen auf Urkunde und Brief, eine Verbotsliste („no animals …“) erst recht – ohne beides ging es.
 

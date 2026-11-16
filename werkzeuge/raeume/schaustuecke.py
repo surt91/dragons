@@ -16,7 +16,7 @@ Ablauf je Stück:
    Ebene `papier-boden` (ebenen.py) gerechnet, Herkunft daneben, Manifest nur für diese Schlüssel.
 
 Aufträge sind Daten (`STUECKE`); Schlüssel der App `trophaeenzimmer/trophaee-<id>` bzw. `trophaeenzimmer/fundstueck-<id>`.
-Im Kontor-Regal bleiben die kleinen In-situ-Bilder `kontor/trophaee-<id>` (raeume/trophaeen.ts, `TROPHAEEN_FASSUNG`).
+Die frühere kleine Fassung im Kontor (`kontor/trophaee-<id>`) ist entfallen (ADR 0030): Die Trophäen stehen nur im Trophäenzimmer.
 
     python3 -I werkzeuge/raeume/schaustuecke.py erzeugen [muster …] [--seeds=3,4,5,6]
     python3 -I werkzeuge/raeume/schaustuecke.py bogen <id> …           # probebilder/schaustueck-<id>.jpg
@@ -105,7 +105,7 @@ def _f(k: str) -> str:
     return f"trophaeenzimmer/fundstueck-{k}"
 
 
-# Erkennungszeichen wie die Bilder im Kontor (insitu.py `kontor-trophaee-*`): Schau ein Kelch mit Schleife (golden),
+# Erkennungszeichen wie die früheren Bilder im Kontor (insitu.py `kontor-trophaee-*`, entfallen): Schau ein Kelch mit Schleife (golden),
 # Rennen ein geflügelter Drache auf einer Säule, Zielschießen eine Scheibe auf einer Säule; Gold trägt eine Krone.
 STUECKE: dict[str, Stueck] = {
     "schau-gold": Stueck(_t("schau-gold"), "schaustueck", "trophy", _pokal(), (
@@ -320,12 +320,9 @@ def _stapeln(zeilen: list[Image.Image]) -> Image.Image:
 
 
 def alt_bild(st: Stueck) -> Image.Image | None:
-    """Bisheriges Bild: im Zimmer gelieferte Fassung bzw. das kleine Kontor-Bild derselben Trophäe."""
-    for k in (st.schluessel, st.schluessel.replace("trophaeenzimmer/trophaee-", "kontor/trophaee-")):
-        p = APP_BILDER / f"{k}.webp"
-        if p.exists():
-            return Image.open(p).convert("RGBA")
-    return None
+    """Bisheriges Bild: die im Zimmer gelieferte Fassung."""
+    p = APP_BILDER / f"{st.schluessel}.webp"
+    return Image.open(p).convert("RGBA") if p.exists() else None
 
 
 def bogen(sid: str) -> Path:

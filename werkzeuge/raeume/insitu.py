@@ -590,10 +590,6 @@ _TROG = ("a sturdy open feeding trough of thick oak boards bound with dark iron 
          "the half door from two short iron hooks over the top edge of the door. Its top rim stands a little above "
          "the top edge of the door; its plain front board faces us, and above it a thin strip of the inside and "
          "the higher back rim are visible.")
-# Pokalschrank im Kontor: Platz pokal-1 (Kern-x 1383, Boden y 222) in Bildpixeln. Seit der Seitenreserve von 344 px
-# (2026-11-14) liegt der Kern im Bild um 344 nach rechts; die Pokale von Schau und Rennen entstanden noch auf dem
-# 1600-px-Bild mit dem Rahmen (1354, 130, 1412, 222).
-_POKALPLATZ = (1354 + 344, 130, 1412 + 344, 222)
 _FUTTER = {
     "hammel": "it is now filled with raw mutton legs and chunks of red meat, heaped a little above its front rim.",
     "fisch": "it is now filled with fresh silvery fish, heaped a little above its front rim.",
@@ -675,8 +671,8 @@ AUFTRAEGE: dict[str, dict] = {
          "a tall measuring stand on the floor: a heavy wooden base plate with a large round brass scale dial on a "
          "short column and beside it an upright wooden measuring rod with a sliding brass arm.", "measuring stand"),
     )},
-    # ---- Kontor (Stube, kontor-1): Liegendes liegt auf der Tischplatte (Vorderkante y ≈ 506), Trophäen im offenen
-    # Pokalschrank (Platz pokal-1: x 1383, Boden y 222); Bautisch im Bauwinkel (siehe dort)
+    # ---- Kontor (Stube, kontor-1): Liegendes liegt auf der Tischplatte (Vorderkante y ≈ 506); Bautisch im Bauwinkel
+    # (siehe dort). Die Trophäen stehen seit ADR 0030 nur im Trophäenzimmer (schaustuecke.py).
     "kontor-post-wenig": {"hg": "kontor/kontor-1", "rahmen": (540, 474, 660, 504), "zoom": 2, "raum": _KONTOR,
                           "was": "two letters lying on the desk", "kurz": "letters",
                           "desc": ("two sealed paper letters lying flat on the desk top, one slightly askew on the "
@@ -726,65 +722,6 @@ AUFTRAEGE: dict[str, dict] = {
     "kontor-bautisch-plan": {"basis": "kontor-bautisch", "was": "drafting table", "kurz": "drafting table",
                              "wie": "a rolled-up building plan tied with a red ribbon now lies across the front of "
                                     "the tilted board."},
-    **{f"kontor-trophaee-{k}": {"hg": "kontor/kontor-1", "rahmen": _POKALPLATZ, "zoom": 3,
-                                "raum": _KONTOR, "was": w, "kurz": ku, "desc": d + KEIN_TEXT}
-       for k, w, ku, d in (
-        ("schau-gold", "a gilded show trophy", "trophy",
-         "a gilded goblet trophy with two handles and a small crown on its lid, a ribbon bow tied around its stem, "
-         "on a square dark wooden base, standing on the shelf."),
-        ("rennen-gold", "a gilded racing trophy", "trophy",
-         "a gilded statuette of a small winged dragon with spread wings on a slender column, a small crown at its "
-         "foot, on a square dark wooden base, standing on the shelf."),
-        ("meisterpokal", "a large challenge cup", "cup",
-         "a large silver challenge cup with two big handles and a lid, on a round stepped black base with a band of "
-         "small engraved plates, standing on the shelf."),
-        # Championtitel (2026-11-16): eigenes Stück, groß wie der Meisterpokal, in Gold (ohne Liga, wie der Kern ihn führt)
-        ("championpokal", "a grand golden champion's cup", "cup",
-         "a tall, grand gilded cup with two big curved handles and a lid crowned by a small golden dragon with spread "
-         "wings, a laurel wreath around its body, on a high round black base with a gilded band, standing on the "
-         "shelf."),
-        ("ehrenteller", "a decorative honour plate", "plate and its stand",
-         "a round silver honour plate with an embossed rim, standing upright on a small wooden stand on the shelf."),
-        ("urkunde", "a framed certificate", "framed certificate",
-         "a small framed certificate in a dark wooden frame with a red wax seal at the bottom, standing upright on "
-         "the shelf, leaning slightly back; the paper inside shows only faint lines."),
-        ("rosette-silber", "a prize rosette on a little stand", "rosette and its stand",
-         "a round pleated ribbon rosette in pale silver-grey satin with two ribbon tails, propped upright on a "
-         "small wooden stand on the shelf."),
-    )},
-    # Messing (Regionalliga) und Zinn (Dorfliga) eigens gezeichnet: Als Bearbeitung des goldenen Pokals blieb die Krone
-    **{f"kontor-trophaee-{k}": {"hg": "kontor/kontor-1", "rahmen": _POKALPLATZ, "zoom": 3,
-                                "raum": _KONTOR, "was": w, "kurz": "trophy", "desc": d + KEIN_TEXT}
-       for k, w, d in (
-        ("schau-messing", "a brass show trophy",
-         "a plain brass goblet trophy with two handles and no lid, a red and blue ribbon band around its stem, on a "
-         "square dark wooden base, standing on the shelf; no crown."),
-        ("schau-zinn", "a small pewter show trophy",  # bewusst kleiner (massstab_min unten)
-         "a small plain goblet of dull grey pewter with two handles and no lid, on a square light wooden base, "
-         "standing on the shelf; no crown, no ribbon."),
-        ("rennen-messing", "a brass racing trophy",
-         "a brass statuette of a small winged dragon with spread wings on a slender column, a red and blue band "
-         "around the column, on a square dark wooden base, standing on the shelf; no crown."),
-        ("rennen-zinn", "a small pewter racing trophy",
-         "a small statuette of dull grey pewter showing a little winged dragon with spread wings on a short column, "
-         "on a square light wooden base, standing on the shelf; no crown, no ribbon."),
-        # Zielschießen (2026-11-16): runde Zielscheibe auf einer Säule, wie der gezeichnete Platzhalter
-        ("zielschiessen-gold", "a gilded target-shooting trophy",
-         "a gilded round target disc with raised concentric rings and a small flame-shaped boss in its centre, held "
-         "upright in a gilded ring on a slender column, a small crown on top of the disc, on a square dark wooden "
-         "base, standing on the shelf."),
-        ("zielschiessen-messing", "a brass target-shooting trophy",
-         "a brass round target disc with raised concentric rings, held upright on a slender column with a red and "
-         "blue band around it, on a square dark wooden base, standing on the shelf; no crown."),
-        ("zielschiessen-zinn", "a small pewter target-shooting trophy",
-         "a small round target disc of dull grey pewter with raised concentric rings on a short column, on a square "
-         "light wooden base, standing on the shelf; no crown, no ribbon."),
-    )},
-    **{f"kontor-trophaee-{k}": {"basis": b_, "was": w, "kurz": "trophy", "wie": wie}
-       for k, b_, w, wie in (
-        ("rosette-bronze", "kontor-trophaee-rosette-silber", "rosette",
-         "its ribbons and centre are now warm bronze-brown satin instead of silver."),
-    )},
     # Abreißkalender über dem gemalten Monatskalender (deckt dessen Pseudo-Ziffern ab), Handbuch im Regal links
     "kontor-abreisskalender": {"hg": "kontor/kontor-1", "rahmen": (820, 112, 1010, 340), "zoom": 1.5, "raum": _KONTOR,
                                "was": "a tear-off calendar", "kurz": "tear-off calendar",
@@ -796,7 +733,9 @@ AUFTRAEGE: dict[str, dict] = {
                         "was": "a thick handbook on the shelf", "kurz": "book",
                         "desc": ("a thick handbook bound in dark red leather with gilt bands on its spine, standing "
                                  "upright on the shelf beside the other books, its spine facing us." + KEIN_TEXT)},
-    # Plakette mit der Anzahl gleicher Trophäen (die Zahl setzt die App)
+    # Plakette mit der Anzahl gleicher Trophäen (die Zahl setzt die App; heute nur im Trophäenzimmer). Gemalt im früheren
+    # Schrank des Kontors; das neu gemalte Kontor (ADR 0030) hat dort keinen Schrank mehr – ein neuer Lauf braucht eine
+    # andere Vorlage.
     "kontor-plakette": {"hg": "kontor/kontor-1", "rahmen": (1366 + 344, 200, 1400 + 344, 222), "zoom": 4,
                         "raum": _KONTOR,
                         "was": "a tiny blank brass plaque", "kurz": "plaque",
@@ -943,10 +882,6 @@ AUFTRAEGE: dict[str, dict] = {
                          "desc": ("a low, flat bed of loose golden straw lying on the floor of the aisle, much wider "
                                   "than high, with a few loose stalks at its edges.")},
 }
-
-
-for _n in ("kontor-trophaee-schau-zinn", "kontor-trophaee-zielschiessen-zinn"):
-    AUFTRAEGE[_n]["massstab_min"] = 0.6   # Dorfpokale bewusst klein
 
 
 def app_auftraege(muster: list[str]) -> list[str]:

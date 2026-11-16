@@ -12,7 +12,7 @@
 
 import type { LocusId, SpielArt } from '@drachen/kern';
 
-export type Thema = 'zeit' | 'drachen' | 'arten' | 'festtage' | 'zucht' | 'brut' | 'labor' | 'gestuet' | 'bedienung';
+export type Thema = 'zeit' | 'drachen' | 'arten' | 'festtage' | 'abenteuer' | 'zucht' | 'brut' | 'labor' | 'gestuet' | 'bedienung';
 
 /** Kapitel des Handbuchs in ihrer Reihenfolge. */
 export const THEMEN: readonly { readonly id: Thema; readonly titel: string }[] = [
@@ -20,6 +20,7 @@ export const THEMEN: readonly { readonly id: Thema; readonly titel: string }[] =
   { id: 'drachen', titel: 'Deine Drachen' },
   { id: 'arten', titel: 'Die Arten' },
   { id: 'festtage', titel: 'Festtage' },
+  { id: 'abenteuer', titel: 'Abenteuer' },
   { id: 'zucht', titel: 'Zucht und Linie' },
   { id: 'brut', titel: 'Eier und Brut' },
   { id: 'labor', titel: 'Labor' },
@@ -123,6 +124,17 @@ export const KATALOG = {
   flugrennen: e('festtage', 'Flugrennen', 'Fliege durch alle Tore; ein verpasstes Tor kostet Strafzeit. Sprinten kostet Ausdauer, Thermik füllt sie auf. Im Windschatten des Schrittmachers sprintest du günstiger.'),
   schiessstand: e('festtage', 'Schießstand', 'Das Fadenkreuz zeigt, wo der Odem einschlägt; Wind und Entfernung sind schon eingerechnet. Halte zum Aufladen und lass los, wenn die Hand ruhig wird. Zu lang gehalten verpufft die Ladung.', ['zielbahn']),
   felspfad: e('festtage', 'Felspfad', 'Krieche durch alle Felstore; ein verfehltes kostet Strafzeit. Der Schnellstoß kostet Ausdauer, Sonnensteine füllen sie auf. In der Spur des Schrittmachers stößt du günstiger vor.'),
+
+  // ------------------------------------------------------------ Abenteuer
+  abenteuerbuch: e('abenteuer', 'Abenteuerbuch', 'Je Ausflugsziel eine Seite: was du dort erlebt und gehört hast und was noch zu tun ist. Neue Einträge sind markiert, bis du die Seite liest. Es liegt im Kontor, Taste E schlägt es auf.', ['geruecht', 'schatzsuche', 'wandkarte']),
+  geruecht: e('abenteuer', 'Gerücht', 'Etwas, das du unterwegs gehört hast. Ein Gerücht kündigt eine Schatzsuche an oder hilft dir später beim Graben.', ['schatzsuche']),
+  schatzsuche: e('abenteuer', 'Schatzsuche', 'Sie führt über mehrere Ausflüge: vom Gerücht über ein Kartenstück bis zur Grabung. Oft brauchst du dafür Ausrüstung. Der Schatz kommt in die Vitrine.', ['ausruestung', 'karteLesen', 'vitrine']),
+  ausruestung: e('abenteuer', 'Ausrüstung', 'Laterne, Seil, Spaten und Proviant gehören dem Gestüt. Jeder Drache hat sie auf dem Ausflug dabei, und sie nutzen sich nicht ab. Du kaufst sie bei der Händlerin.', ['schatzsuche']),
+  probe: e('abenteuer', 'Probe', 'Manche Wahl verlangt eine kurze Probe im Minispiel. Du spielst selbst oder lässt deinen Drachen allein. Misslingt sie, geht es beim nächsten Versuch leichter.', ['probenEinschaetzung']),
+  probenEinschaetzung: e('abenteuer', 'Leicht, machbar, schwer', 'So geht die Probe aus, wenn dein Drache sie allein versucht. Leicht schafft er sicher, machbar knapp, schwer nicht. Selbst gespielt kannst du mehr erreichen.', ['probe']),
+  karteLesen: e('abenteuer', 'Karte lesen', 'Such mit den Hinweisen die Stelle auf der Karte und grab einmal. Mehr Hinweise machen die Stelle eindeutiger. Daneben gegraben, gibt es beim nächsten Ausflug einen neuen Versuch.', ['spuernase', 'geruecht']),
+  spuernase: e('abenteuer', 'Spürnase', 'Ein kluger Drache wittert, wo nichts liegt. Solche Stellen sind auf der Karte gestrichen. Mit jedem neuen Versuch kommt eine dazu.', ['karteLesen']),
+  wandkarte: e('abenteuer', 'Wandkarte', 'Die Karte im Kontor zeigt die Ziele, an denen du warst. Ein Kreuz steht, wo ein Schatz gehoben ist. Ein Klick auf ein Ziel schlägt seine Seite im Abenteuerbuch auf.', ['abenteuerbuch']),
 
   // ------------------------------------------------------------ Zucht und Linie
   standard: e('zucht', 'Standard', 'Das Ideal einer Art. Je näher dein Drache ihm kommt, desto besser steht er in der Schau. Es zählt nur, was man sieht.', ['standardtreue', 'zuchtziel']),

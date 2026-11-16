@@ -19,7 +19,7 @@
   import { GANGDAUER, mische } from '@drachen/darstellung';
   import { type SpielFigur, drachenSpielFigur, drachenSprite } from '../lib/drachenbilder.ts';
   import { formatProzent } from '../lib/format.ts';
-  import type { MinispielProps } from './typen.ts';
+  import { type MinispielProps, assistenzErgebnis } from './typen.ts';
   import { type Richter, type Staerken, erzeugeProgramm } from './schau/logik.ts';
   import type { RichterBild, Sprite } from './schau/zeichnen.ts';
   import { bildUrl } from '../raeume/bildquellen.ts';
@@ -124,7 +124,7 @@
   {drache}
   info="ringvorfuehrung"
   startText="Vorführung beginnen"
-  {assistenz}
+  assistenz={assistenz ? assistenzErgebnis() : null}
   automatisch={testmodus !== undefined}
   bereit={(sprite !== null || spriteFehler) && richterFertig}
   {wiederholbar}

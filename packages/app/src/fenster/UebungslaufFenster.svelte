@@ -53,10 +53,11 @@
   /** Was das Minispiel aus der Aufgabe des Laufs bekommt; `null`, wenn dem Lauf dafür etwas fehlt. */
   function einsatz(l: Uebungslauf, seed: number): Einsatz | null {
     const a = l.aufgabe;
+    const onergebnis = (x: MinispielErgebnis) => gespielt(l, x);
     switch (a.disziplin) {
-      case 'schau': return l.korridor ? { disziplin: a.disziplin, seed, wertung: { korridor: l.korridor, basiswert: l.basiswert, rauschen: 0 } } : null;
-      case 'rennen': return l.rennklasse ? { disziplin: a.disziplin, seed, rennklasse: l.rennklasse, strecke: a.strecke, fahrwerte: a.fahrwerte } : null;
-      case 'zielschiessen': return { disziplin: a.disziplin, seed: a.seed, aufgabe: a.aufgabe };
+      case 'schau': return l.korridor ? { spiel: a.disziplin, seed, wertung: { korridor: l.korridor, basiswert: l.basiswert, rauschen: 0 }, onergebnis } : null;
+      case 'rennen': return l.rennklasse ? { spiel: a.disziplin, seed, rennklasse: l.rennklasse, strecke: a.strecke, fahrwerte: a.fahrwerte, onergebnis } : null;
+      case 'zielschiessen': return { spiel: a.disziplin, seed: a.seed, aufgabe: a.aufgabe, onergebnis };
       default: return a satisfies never;
     }
   }
@@ -99,7 +100,7 @@
       {#key nr}
         {@const e = einsatz(lauf, nr + 1)}
         {#if e}
-          <Minispiel einsatz={e} {aussehen} werte={werte(lauf)} drache={kurzname(drache)} {testmodus} {haltBei} onergebnis={(x) => gespielt(lauf, x)} />
+          <Minispiel einsatz={e} {aussehen} werte={werte(lauf)} drache={kurzname(drache)} {testmodus} {haltBei} />
         {:else}
           <p>Dieser Übungslauf geht nicht.</p>
         {/if}

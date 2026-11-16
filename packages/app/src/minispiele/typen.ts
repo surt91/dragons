@@ -8,7 +8,7 @@
  *
  * Diese Datei ist frei von DOM und Svelte, damit Logik und Tests sie nutzen können.
  */
-import type { Aussehen, Ausfuehrung, Platzierung, Spielstaerke } from '@drachen/kern';
+import type { Aussehen, Ausfuehrung, Platzierung, ProbenKulisse, Spielstaerke, kartelesen } from '@drachen/kern';
 
 export { type Leistungswerte, P_SAUBER, auf01, pAusLeistung, wert } from '@drachen/kern';
 import type { Leistungswerte } from '@drachen/kern';
@@ -27,10 +27,20 @@ export interface MinispielEingabe {
   gestuet?: string;
 }
 
-export interface MinispielErgebnis {
-  /** Was an den Kern geht (`werteStartAus`): Rennzeit, Punkte bzw. in der Schau p. */
-  ausfuehrung: Ausfuehrung;
-  /** Das Ergebnis in der Einheit der Disziplin, wie es in der Rangliste steht; `null` im Assistenzmodus (rechnet der Kern). */
+/** Was „Karte lesen“ an den Kern gibt (`waehleImAusflug`): die Stelle, an der gegraben wurde. */
+export interface Grabungsstelle {
+  readonly grabung: kartelesen.Lage;
+}
+
+/**
+ * Ergebnis eines Minispiels. `A` ist, was an den Kern geht: in den Wettbewerbsspielen Rennzeit, Punkte bzw. in der Schau
+ * p (`werteStartAus`), beim Karte lesen die Grabungsstelle.
+ */
+export interface MinispielErgebnis<A = Ausfuehrung> {
+  /** Was an den Kern geht (`werteStartAus` bzw. `waehleImAusflug`). */
+  ausfuehrung: A;
+  /** Das Ergebnis in der Einheit der Disziplin, wie es in der Rangliste steht; `null` im Assistenzmodus (rechnet der Kern) und
+   * beim Karte lesen (ob die Stelle trifft, weiß nur der Kern). */
   ergebnis: number | null;
   /** Ergebnis stammt aus dem Assistenzmodus. */
   assistenz: boolean;
@@ -40,15 +50,24 @@ export interface MinispielErgebnis {
   dauer: number;
 }
 
-/** Callback-Schnittstelle der Minispiel-Komponenten. */
-export interface MinispielProps extends MinispielEingabe {
-  onergebnis: (ergebnis: MinispielErgebnis) => void;
+/** Callback-Schnittstelle der Minispiel-Komponenten (`A`: was an den Kern geht, siehe `MinispielErgebnis`). */
+export interface MinispielProps<A = Ausfuehrung> extends MinispielEingabe {
+  onergebnis: (ergebnis: MinispielErgebnis<A>) => void;
   /** Testmodus: simulierte Eingaben (für Prüfungen und Bildschirmfotos). */
   testmodus?: Testmodus;
   /** Im Testmodus bei dieser Spielzeit (s) anhalten, z. B. für ein Bildschirmfoto. */
   haltBei?: number;
   /** Nach dem Ergebnis „Nochmal“ anbieten (Entwicklerseite). */
   wiederholbar?: boolean;
+}
+
+/**
+ * Kurze Probe in einem Abenteuer (`ausflugsProbe` im Kern): ein Wettbewerbsspiel in kürzerer Fassung, ohne Gegnerfeld,
+ * mit eigener Kulisse und der Schwelle als Ziel (höchste Rennzeit bzw. mindeste Punkte, in der Einheit der Disziplin).
+ */
+export interface ProbenZiel {
+  readonly kulisse: ProbenKulisse;
+  readonly schwelle: number;
 }
 
 /** Simulierte Spielstärke im Testmodus. */

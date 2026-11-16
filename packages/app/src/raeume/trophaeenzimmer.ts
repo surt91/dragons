@@ -18,7 +18,7 @@ import {
   EHRENPLATZ_HOEHE, TROPHAEENZIMMER_VARIANTEN, WAND, WANDSTUECK_PLATZ, ZELLE, rasterRechteck,
 } from './daten/trophaeenzimmer.ts';
 import { anker, anzahl, drachenAussehen, flaeche, grundSzene, requisite } from './hilfen.ts';
-import { PLAKETTE_FLAECHE, PLAKETTE_ZOOM, TROPHAEEN_ZOOM_ZIMMER, stueckAnsicht, stueckHoehe } from './trophaeen.ts';
+import { PLAKETTE_FLAECHE, PLAKETTE_ZOOM, TROPHAEEN_ZOOM_ZIMMER, stueckAnsicht, stueckHoehe, stueckText } from './trophaeen.ts';
 import type { Flaeche, Hotspot, Objekt, Polygon, RaumDef, RaumKontext, Szene, Variante } from './typen.ts';
 
 /** Ersatz für ein Wandstück ohne eigenes Bild (`trophaeenzimmer/wandstueck-<id>`): die gerahmte Urkunde, als Platzhalter vermerkt. */
@@ -68,14 +68,6 @@ function stueckObjekt(s: AusstellstueckInfo, id: string, ankerId: string, x: num
   }
 }
 
-/** Name eines Stücks für Statuszeile und Listen; Stapel mit ihrer Anzahl. */
-export function stueckText(s: AusstellstueckInfo): string {
-  switch (s.art) {
-    case 'trophaee': return s.trophaee.anzahl > 1 ? `${s.name}: ${s.trophaee.anzahl}-mal gewonnen` : s.name;
-    case 'fundstueck': return s.name;
-    default: return s satisfies never;
-  }
-}
 
 /** Ein Rahmen mit seiner Erinnerung: gemalter Bilderrahmen, darin das Bildnis aus dem Renderer bzw. die Form der Art. */
 function rahmenObjekte(s: Spielstand, e: ErinnerungInfo, i: number, ax: number, ay: number, hotspot: Hotspot): Objekt[] {

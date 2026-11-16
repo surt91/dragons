@@ -23,7 +23,7 @@
   import { spiel } from '../lib/spiel.svelte.ts';
   import { oberflaeche } from '../lib/oberflaeche.svelte.ts';
   import { type Raster, bedeckteFelder, gleicheLage, lageName, naechsteLage, pfeilRichtung } from '../lib/trophaeenzimmer.ts';
-  import { stueckText } from '../raeume/trophaeenzimmer.ts';
+  import { stueckText } from '../raeume/trophaeen.ts';
 
   interface Props {
     moebel: Raster;
@@ -190,8 +190,8 @@
     <section class="einraeumen-moebel" aria-label={TITEL[moebel]}>
       <h3>{TITEL[moebel]}<Info von={moebel} /></h3>
       <div
-        class="einraeumen-raster {moebel}"
-        class:waehlt={auswahl !== null}
+        class="einraeumen-raster"
+        class:einraeumen-waehlt={auswahl !== null}
         data-raster={moebel}
         role="group"
         aria-label="{TITEL[moebel]}: Plätze"
@@ -204,8 +204,8 @@
           <button
             type="button"
             class="einraeumen-feld"
-            class:moeglich={geht}
-            class:vorschau={inVorschau(l)}
+            class:einraeumen-moeglich={geht}
+            class:einraeumen-vorschau={inVorschau(l)}
             style:grid-area="{l.zeile + 1} / {l.spalte + 1}"
             data-platz="{l.spalte},{l.zeile}"
             data-moeglich={geht ? '' : undefined}
@@ -224,7 +224,7 @@
           <button
             type="button"
             class="einraeumen-stueck"
-            class:gewaehlt={x.schluessel === gewaehlt}
+            class:einraeumen-gewaehlt={x.schluessel === gewaehlt}
             style:grid-area={bereich(x)}
             draggable="true"
             data-stueck={x.schluessel}
@@ -250,7 +250,7 @@
       </div>
       <p class="klein einraeumen-zustand" aria-live="polite" data-zustand>{zustand}</p>
       {#if moebel === 'pokalschrank' && zimmer.pokalschrank.automatisch}
-        <p class="klein leise">Von selbst eingeräumt: die wertvollsten Stücke.</p>
+        <p class="klein leise">Von selbst eingeräumt.</p>
       {/if}
     </section>
 
@@ -271,7 +271,7 @@
               <button
                 type="button"
                 class="einraeumen-eintrag"
-                class:gewaehlt={x.schluessel === gewaehlt}
+                class:einraeumen-gewaehlt={x.schluessel === gewaehlt}
                 draggable="true"
                 data-stueck={x.schluessel}
                 data-ort="lager"
@@ -335,14 +335,14 @@
     border-radius: var(--rund);
     box-shadow: inset 0 0 0 2px var(--holz);
   }
-  .einraeumen-raster.pokalschrank {
+  .einraeumen-raster[data-raster="pokalschrank"] {
     background: linear-gradient(var(--holz-tief), var(--holz));
   }
-  .einraeumen-raster.vitrine {
+  .einraeumen-raster[data-raster="vitrine"] {
     background: var(--vitrine-samt);
   }
   /* Fachböden im Pokalschrank */
-  .einraeumen-raster.pokalschrank .einraeumen-feld {
+  .einraeumen-raster[data-raster="pokalschrank"] .einraeumen-feld {
     border-bottom: 5px solid var(--fachboden);
   }
   .einraeumen-feld {
@@ -369,14 +369,14 @@
     background: var(--wasch);
   }
   /* Mit gewähltem Stück liegen die Felder oben: ein Klick stellt auf oder wählt das Stück darunter */
-  .waehlt .einraeumen-feld {
+  .einraeumen-waehlt .einraeumen-feld {
     z-index: 3;
   }
-  .waehlt .einraeumen-feld.moeglich {
+  .einraeumen-waehlt .einraeumen-feld.einraeumen-moeglich {
     background: var(--platz-moeglich);
     border: 2px solid var(--platz-moeglich-rand);
   }
-  .einraeumen-feld.vorschau {
+  .einraeumen-feld.einraeumen-vorschau {
     background: var(--platz-vorschau);
   }
   .einraeumen-feld:focus-visible {
@@ -384,7 +384,7 @@
     box-shadow: var(--fokus-ring);
     z-index: 4;
   }
-  .gewaehlt {
+  .einraeumen-gewaehlt {
     border-color: var(--gold) !important;
     background: var(--platz-moeglich);
   }

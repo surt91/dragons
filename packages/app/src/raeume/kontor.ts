@@ -16,7 +16,7 @@ import { fenster, zumRaum } from '../lib/fenster.ts';
 import { bild, gibtBild, istPlatzhalter } from './bilder.ts';
 import { KONTOR_VARIANTEN } from './daten/kontor.ts';
 import { anker, ankerReihe, anzahl, flaeche, gold, grundSzene, jahreszeitVon, requisite } from './hilfen.ts';
-import { PLAKETTE_FLAECHE, PLAKETTE_ZOOM, TROPHAEEN_ZOOM, trophaeenBild, trophaeenRequisit } from './trophaeen.ts';
+import { PLAKETTE_FLAECHE, PLAKETTE_ZOOM, TROPHAEEN_ZOOM, stueckAnsicht, stueckText } from './trophaeen.ts';
 import type { Flaeche, Objekt, Polygon, Punkt, RaumDef, RaumKontext, Schild, Szene, Variante } from './typen.ts';
 
 /** Die Tür ins Trophäenzimmer an der rechten Seitenwand (Platzhalter, bis sie ins Kontorbild gemalt ist). */
@@ -124,31 +124,34 @@ export function aufbauenKontor(k: RaumKontext, v: Variante): Szene {
   // Schrank: ein Blick auf den Pokalschrank des Trophäenzimmers – seine Stücke in Lesereihenfolge (oberstes Fach zuerst),
   // so viele, wie Plätze gezeichnet sind; ein Klick führt hinüber
   const imSchrank = trophaeenzimmer(s).pokalschrank.stuecke
-    .flatMap((st) => (st.art === 'trophaee' && st.ort?.ort === 'pokalschrank' ? [{ t: st.trophaee, lage: st.ort.lage }] : []))
+    .flatMap((st) => (st.ort?.ort === 'pokalschrank' ? [{ st, lage: st.ort.lage }] : []))
     .sort((a, b) => a.lage.zeile - b.lage.zeile || a.lage.spalte - b.lage.spalte);
   const plaetze = ankerReihe(v, 'pokal');
   const zumZimmer = { aktion: zumRaum('trophaeenzimmer'), zeiger: 'gehen' as const };
-  imSchrank.slice(0, plaetze.length).forEach(({ t }, i) => {
+  imSchrank.slice(0, plaetze.length).forEach(({ st }, i) => {
     const a = plaetze[i]!;
-    const hotspot = { ...zumZimmer, text: `${t.anzahl > 1 ? `${t.name}: ${t.anzahl}-mal gewonnen` : t.name} – ins Trophäenzimmer` };
-    const gemalt = trophaeenBild(t);
-    if (gemalt && gibtBild(gemalt)) {
+    const hotspot = { ...zumZimmer, text: `${stueckText(st)} – ins Trophäenzimmer` };
+    const ansicht = stueckAnsicht(st);
+    const anzahl = st.art === 'trophaee' ? st.trophaee.anzahl : 1;
+    if (ansicht.art === 'bild') {
       objekte.push({
-        art: 'bild', id: `pokal-${i}`, anker: `pokal-${i + 1}`, bild: gemalt, x: a.x, y: a.y, h: bild(gemalt).hoehe / TROPHAEEN_ZOOM, hotspot,
-        ...(t.art === 'championpokal' ? { platzhalter: true } : {}),
+        art: 'bild', id: `pokal-${i}`, anker: `pokal-${i + 1}`, bild: ansicht.bild, x: a.x, y: a.y, h: bild(ansicht.bild).hoehe / TROPHAEEN_ZOOM, hotspot,
+        ...(ansicht.platzhalter ? { platzhalter: true } : {}),
       });
       // Stapel: kleine Messingplakette mit der Anzahl vor dem Fuß
-      if (t.anzahl > 1 && gibtBild('kontor/plakette')) {
+      if (anzahl > 1 && gibtBild('kontor/plakette')) {
         objekte.push({
           art: 'bild', id: `plakette-${i}`, anker: `pokal-${i + 1}`, bild: 'kontor/plakette', x: a.x + 12, y: a.y + 1, z: a.y + 1,
           h: bild('kontor/plakette').hoehe / PLAKETTE_ZOOM, schattenEbene: false, hotspot,
-          beschriftung: { flaeche: PLAKETTE_FLAECHE, schrift: 'gravur', zeilen: [{ text: `${t.anzahl}×`, gross: true }] },
+          beschriftung: { flaeche: PLAKETTE_FLAECHE, schrift: 'gravur', zeilen: [{ text: `${anzahl}×`, gross: true }] },
         });
       }
       return;
     }
-    objekte.push(requisite({ id: `pokal-${i}`, anker: `pokal-${i + 1}`, x: a.x, y: a.y, schatten: { breite: 0.9, hoehe: 0.12, deckung: 0.45 }, hotspot },
-      trophaeenRequisit(t), a.b ?? 52, a.h ?? 86));
+    objekte.push({
+      art: 'requisit', id: `pokal-${i}`, anker: `pokal-${i + 1}`, x: a.x, y: a.y, b: a.b ?? 52, h: a.h ?? 86, requisit: ansicht.requisit, platzhalter: true,
+      schatten: { breite: 0.9, hoehe: 0.12, deckung: 0.45 }, hotspot,
+    });
   });
   flaechen.push({ id: 'pokalschrank', punkte: flaeche(v, 'pokalschrank'), hotspot: { ...zumZimmer, text: 'Schrank mit Pokalen – ins Trophäenzimmer' } });
 

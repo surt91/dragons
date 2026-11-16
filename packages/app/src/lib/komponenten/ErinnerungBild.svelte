@@ -59,12 +59,12 @@
   data-platzhalter={erinnerung.art === 'bildnis' ? undefined : ''}
   aria-hidden="true"
 >
-  <span class="innen" style:width="{innenB}px" style:height="{innenH}px">
+  <span class="erinnerung-innen" style:width="{innenB}px" style:height="{innenH}px">
     {#if drachenId}
       {#if url}<img src={url} alt="" draggable="false" class:gedaempft={erinnerung.gedenktafel} />{/if}
     {/if}
     {#if erinnerung.art !== 'bildnis' || erinnerung.gedenktafel}
-      <span class="form"><Requisite requisit={{ typ: 'erinnerung', art: erinnerung.art, gedenktafel: erinnerung.gedenktafel }} b={innenB} h={innenH} /></span>
+      <span class="erinnerung-form"><Requisite requisit={{ typ: 'erinnerung', art: erinnerung.art, gedenktafel: erinnerung.gedenktafel }} b={innenB} h={innenH} /></span>
     {/if}
   </span>
 </span>
@@ -78,13 +78,13 @@
     background-size: 100% 100%;
     background-color: var(--holz);
   }
-  .innen {
+  .erinnerung-innen {
     position: relative;
     display: grid;
     place-items: center;
     overflow: hidden;
   }
-  .form {
+  .erinnerung-form {
     position: absolute;
     inset: 0;
   }

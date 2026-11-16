@@ -60,7 +60,7 @@
           <button
             type="button"
             class="schrank-rahmen"
-            class:gewaehlt={i === rahmen}
+            class:schrank-gewaehlt={i === rahmen}
             role="radio"
             aria-checked={i === rahmen}
             aria-label="Rahmen {i + 1}: {r ? r.titel : 'leer'}"
@@ -162,7 +162,7 @@
     background: var(--tinte-hauch);
     cursor: var(--zeiger-benutzen);
   }
-  .schrank-rahmen.gewaehlt {
+  .schrank-rahmen.schrank-gewaehlt {
     border-color: var(--gold);
     background: var(--platz-moeglich);
   }

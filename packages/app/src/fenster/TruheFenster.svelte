@@ -16,7 +16,7 @@
   import { spiel } from '../lib/spiel.svelte.ts';
   import { oberflaeche } from '../lib/oberflaeche.svelte.ts';
   import { RASTER } from '../lib/trophaeenzimmer.ts';
-  import { stueckText } from '../raeume/trophaeenzimmer.ts';
+  import { stueckText } from '../raeume/trophaeen.ts';
 
   let { schliessen }: { schliessen: () => void } = $props();
 

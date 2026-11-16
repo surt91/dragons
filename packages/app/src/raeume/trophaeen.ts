@@ -3,7 +3,7 @@
  * Kontors gezeichnet, werkzeuge/raeume/insitu.py `kontor-trophaee-*`), die Plakette der Stapel und die Platzhalter für
  * das, wovon es noch kein Bild gibt (Championpokal, besondere Fundstücke). Rein; die Bühne und die Fenster nutzen es.
  */
-import type { Besitzstueck, Seltenheit, Trophaee, TrophaeenArt } from '@drachen/kern';
+import type { AusstellstueckInfo, Besitzstueck, Liga, Seltenheit, Trophaee, TrophaeenArt } from '@drachen/kern';
 import { bild, gibtBild } from './bilder.ts';
 import type { BildId, Requisit } from './typen.ts';
 
@@ -20,11 +20,20 @@ const ERSATZ_FORM = {
   pokal: false, rosette: false, meisterpokal: false, championpokal: true, ehrenteller: false, urkunde: false,
 } as const satisfies Record<TrophaeenArt, boolean>;
 
-/** Gezeichnete Trophäe: Form aus Art und Disziplin, Material aus der Liga (Dorf Zinn, Regional Messing, Königlich Gold mit Krone). */
+/** Material je Liga: Dorf Zinn, Regional Messing, Königlich Gold mit Krone. */
+const LIGA_MATERIAL = {
+  dorf: { material: 'zinn', krone: false },
+  regional: { material: 'messing', krone: false },
+  koeniglich: { material: 'gold', krone: true },
+} as const satisfies Record<Liga, { material: 'zinn' | 'messing' | 'gold'; krone: boolean }>;
+/** Einzelstücke ohne Liga (Championtitel, Farbschlag): Gold ohne Krone. */
+const OHNE_LIGA = { material: 'gold', krone: false } as const;
+
+/** Gezeichnete Trophäe: Form aus Art und Disziplin, Material aus der Liga. */
 export function trophaeenRequisit(t: Trophaee): Requisit {
   return {
-    typ: 'trophaee', art: REQUISIT_FORM[t.art], disziplin: t.disziplin, stufe: t.stufe, anzahl: t.anzahl, krone: t.liga === 'koeniglich',
-    material: t.liga === 'dorf' ? 'zinn' : t.liga === 'regional' ? 'messing' : 'gold',
+    typ: 'trophaee', art: REQUISIT_FORM[t.art], disziplin: t.disziplin, stufe: t.stufe, anzahl: t.anzahl,
+    ...(t.liga === null ? OHNE_LIGA : LIGA_MATERIAL[t.liga]),
   };
 }
 
@@ -72,6 +81,15 @@ export function stueckAnsicht(s: Besitzstueck): StueckAnsicht {
       const b = `trophaeenzimmer/fundstueck-${s.fundstueck.id}`;
       return gibtBild(b) ? { art: 'bild', bild: b, platzhalter: false } : { art: 'requisit', requisit: fundstueckRequisit(s.fundstueck.seltenheit), platzhalter: true };
     }
+    default: return s satisfies never;
+  }
+}
+
+/** Name eines Stücks für Statuszeile und Listen; Stapel mit ihrer Anzahl. */
+export function stueckText(s: AusstellstueckInfo): string {
+  switch (s.art) {
+    case 'trophaee': return s.trophaee.anzahl > 1 ? `${s.name}: ${s.trophaee.anzahl}-mal gewonnen` : s.name;
+    case 'fundstueck': return s.name;
     default: return s satisfies never;
   }
 }

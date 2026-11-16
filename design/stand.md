@@ -8,6 +8,10 @@ Stand: 2026-11-16. `main` ist gepusht: Trainingsplatz und Trophäenzimmer stehen
 
 - Zweig `kampfliga`: Umbau der Kampfwertung nach dem Auftraggeber (2026-11-17) – fester Punktwert je Sieg, Tabelle je Gestüt und Ligastufe, fester Spielplan (sieben Rivalen je Stufe und Jahr, sieben Spieltage), Siegprämie, Ligapokal am Jahresende; der Ligakampf darf zusätzlich zum einen selbst geführten Start selbst ausgetragen werden. Schritt 2 danach: das Turnier in Woche 11 mit eigenem Pokal.
 - Das **Kontor mit Arbeitswand** ist in `main` (ADR 0030, `?demo=kontor#/kontor`): Pinnwand mit Übersicht, Aktenschrank mit Dossiers, Trophäen nur noch im Trophäenzimmer. Abzunehmen: Zettel wirken klein (Vorschlag 1,2-fach mit neuen Plätzen); wann ein Rivale als „begegnet“ gilt; Kurznamen der Gestüte für Schlagzeilen; der Bautisch lässt sich nur rücken, wenn die Arbeitswand schmaler wird.
+- Zweig `abenteuer-kern`: ADR 0032 (Abenteuer für 1.0: Horn, Bannstücke, Szenenbilder) und die Mechanik im Kern – zwei bis vier Wahlen, vom Drachen geöffnete Wahlen, Folgeszenen am selben Tag, Abenteuer als Tabelle, Beiname. Neue Geschichten kommen erst mit ihren Bildern nach `main`.
+- Zweig `wappen`: Farbgitter, mehr Symbole, eigenes Siegel mit Symbol.
+- **Zuschnitt für 1.0** hat der Auftraggeber am 2026-11-17 Punkt für Punkt entschieden; er steht in der [Roadmap](roadmap.md) unter Phase 5 (Markt und Aufträge klein, Schlag und Rasse nach 1.0, Altersklassen nur Idee, Drachenleben, Labor mit Codex, Malerin mit Porträts und verschlossenem Atelier, Ahnengalerie-Gebäude entfällt). Reihenfolge danach: Rivalen-Begegnung und Kampfturnier, Szenenbild im Ausflugsfenster mit Probebild, Horn-Abenteuer, Eigenheiten und Abschied, Lieferaufträge und Deckanfragen, Geräte und Codex, Hort, Atelier.
+- In `main` seit 2026-11-17 (`befunde-kontor`): Trainingsplatz auf der Übersicht vom Kontor abgerückt, Abenteuerbuch auf dem Schreibtisch neu gemalt (abzunehmen: kleiner als vorher), Schwer verstellt auch das laufende Spiel.
 
 Solange ein Bilder-Agent erzeugt, die Abschlussprüfung mit `--lokal` fahren: Zweimal verloren Tests auf dem Server dabei die Grafikkarte.
 

@@ -9,6 +9,10 @@ Regeln: [`CLAUDE.md`](CLAUDE.md). Jeder Unterordner hat eine eigene README mit s
 - **Prüfungen und Rechnen fallen auf lokal zurück.** `abschluss.sh` tut das von selbst. Langzeit-Proben laufen lokal mit weniger Seeds; das steht dann im Ergebnis.
 - **Bilderzeugung hat keinen lokalen Ersatz:** den Auftraggeber bitten, den Server einzuschalten, und nie eine externe Bild-API nehmen.
 
+## Siegel der Rivalen (`siegel/`)
+
+`werkzeuge/siegel/siegel.py` malt die Wachssiegel der Rivalen über den lokalen Bildserver; die Aufträge stehen als Tabelle im Skript. Verfahren: [`siegel/README.md`](siegel/README.md).
+
 ## Leistung messen (`leistung/`)
 
 `node werkzeuge/leistung/messen.mjs` fährt feste Szenen im Browser (CPU-Profil, Spur, Grafikspeicher, Netz), das Bundle und mit `--nur kern` die langsamsten Tests und die Langzeit-Probe unter `--cpu-prof`; Kennzahlen als JSON und Tabelle in `werkzeuge/leistung/ergebnis/`. Verfahren, Vorher/Nachher und Fallen: [`leistung/README.md`](leistung/README.md).

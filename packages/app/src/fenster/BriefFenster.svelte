@@ -5,7 +5,8 @@
   gezeichneten Schlüpfling (`schlupfbriefInfo`), den Halter und was bekannt ist, und bieten das Eintragen ins
   Zuchtbuch an (bei vollem Buch mit dem Eintrag, der weicht). Briefe über ein Tier (Erfolg beim Halter, Abschied,
   Verband) zeigen es ebenfalls. Briefe der Rivalen (ADR 0027) zeigen das Aushängeschild, von dem sie erzählen, und führen
-  zum Dossier. Bindungsmomente zeigt ein eigenes Fenster.
+  zum Dossier; statt des roten Siegels am Fuß tragen sie das Siegel ihres Gestüts (`rivalenSiegel`, ein Klick
+  darauf tut nichts). Bindungsmomente zeigt ein eigenes Fenster.
 
   Papier nach dem Ton des Briefs (`briefTon`, design/oberflaeche/texte-und-hilfen.md): Amtliche Briefe des Verbands
   stehen auf förmlichem Briefpapier mit gedrucktem Kopf (Siegel, Absender in Kapitälchen, Datum), Alltagspost auf
@@ -20,6 +21,7 @@
   import { untrack } from 'svelte';
   import Urkunde from '../lib/komponenten/Urkunde.svelte';
   import Siegel from '../lib/komponenten/Siegel.svelte';
+  import { rivalenSiegel } from '../lib/komponenten/siegel.ts';
   import { kapKlasse } from '../lib/komponenten/kapitaelchen.ts';
   import Fenster from './Fenster.svelte';
   import Piktogramm from '../lib/komponenten/Piktogramm.svelte';
@@ -76,6 +78,8 @@
   const tierBild = $derived(!schlupf && drache && brief && ['halterbrief', 'abschied', 'verband', 'urkunde'].includes(brief.art) ? drache : undefined);
   /** Brief eines Rivalen: das Aushängeschild, von dem er erzählt. */
   const schild = $derived(brief ? aushaengeschildImBrief(s.zufall.seed, brief) : null);
+  /** Brief eines Rivalen: das Siegel seines Gestüts statt des roten am Fuß der Alltagspost. */
+  const absenderSiegel = $derived(brief?.rivale ? rivalenSiegel(brief.rivale.id) : null);
   /** Urkunden und Ehrungen stehen als Urkundenblatt mit Rahmen, Überschrift und Siegel im Brief. */
   const urkunde = $derived(brief?.art === 'urkunde' || brief?.art === 'ehrung');
   /** Amtliche Post außer Urkunden: förmliches Briefpapier mit Kopf. */
@@ -85,7 +89,7 @@
 </script>
 
 {#if brief}
-  <Fenster art="pergament" klasse={amtlich ? 'amtlich' : urkunde ? 'urkundenblatt' : 'alltag'} titel={brief.betreff} untertitel={amtlich ? datumText(brief.woche) : undefined} onschliessen={schliessen}>
+  <Fenster art="pergament" klasse={amtlich ? 'amtlich' : urkunde ? 'urkundenblatt' : absenderSiegel ? 'alltag eigenes-siegel' : 'alltag'} titel={brief.betreff} untertitel={amtlich ? datumText(brief.woche) : undefined} onschliessen={schliessen}>
     {#snippet briefkopf()}
       {#if amtlich}
         <Siegel groesse="3.2rem" baender={false} />
@@ -168,6 +172,9 @@
       <p class="namen" class:beilage={amtlich}><Piktogramm name="ei" /> {unbenannt.length === 1 ? 'Ein Jungtier wartet' : `${unbenannt.length} Jungtiere warten`} auf einen Namen.</p>
     {/if}
     {#snippet fuss()}
+      {#if absenderSiegel && !amtlich && !urkunde}
+        <span class="absender-siegel" data-briefsiegel={brief.rivale?.id}><Siegel siegel={absenderSiegel} groesse="100%" /></span>
+      {/if}
       {#if inDerLinie && (schlupf?.drache || tierBild)}
         <button class="knopf leise" type="button" onclick={() => oberflaeche.oeffne({ art: 'zuchtbuch', drachenId: inDerLinie.id })}><Piktogramm name="buch" /> Im Zuchtbuch</button>
       {/if}
@@ -190,6 +197,14 @@
 {/if}
 
 <style>
+  /* Siegel des Absenders an der Stelle des roten Siegels der Alltagspost (spiel.css, `.fenster.alltag .fenster-fuss`) */
+  .absender-siegel {
+    position: absolute;
+    left: 0;
+    top: -0.5rem;
+    width: 3.6rem;
+    pointer-events: none;
+  }
   .urkundenbild {
     display: grid;
     justify-items: center;

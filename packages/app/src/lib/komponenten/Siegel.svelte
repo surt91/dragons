@@ -1,17 +1,24 @@
 <!--
-  Wachssiegel mit Bändern (Urkunden, Briefe): kolorierte Federzeichnung eines Siegels mit Drachenkopf als Prägung,
-  ohne Text (generiert, Herkunft in stil/papier/siegel-*.json). Die Farbe folgt dem Anlass: rot für Verband und
-  Festkomitee, gold für Ehrungen. Ohne Bänder zeigt es nur den Wachstropfen.
+  Wachssiegel mit Bändern (Urkunden, Briefe): kolorierte Federzeichnung eines Siegels mit Prägung, ohne Text
+  (generiert, Herkunft in stil/papier/siegel-*.json). Die Farbe folgt dem Anlass: rot für Verband und Festkomitee, gold
+  für Ehrungen; Briefe eines Rivalen tragen das Siegel seines Gestüts (`siegel.ts`, ADR 0027). Ohne Bänder zeigt es nur
+  den Wachstropfen.
 -->
 <script lang="ts">
-  import siegelRot from '../../stil/papier/siegel-rot.webp';
-  import siegelGold from '../../stil/papier/siegel-gold.webp';
+  import { type SiegelName, siegelUrl } from './siegel.ts';
 
-  let { groesse = '5rem', farbe = 'rot', baender = true }: { groesse?: string; farbe?: 'rot' | 'gold'; baender?: boolean } = $props();
+  let { groesse = '5rem', farbe = 'rot', siegel, baender = true }: {
+    groesse?: string;
+    farbe?: 'rot' | 'gold';
+    /** Ein bestimmtes Siegel (z. B. das eines Rivalen); geht vor `farbe`. */
+    siegel?: SiegelName;
+    baender?: boolean;
+  } = $props();
+  const name = $derived<SiegelName>(siegel ?? `siegel-${farbe}`);
 </script>
 
-<span class="siegel" class:ohne-baender={!baender} style:width={groesse} aria-hidden="true">
-  <img src={farbe === 'gold' ? siegelGold : siegelRot} alt="" draggable="false" />
+<span class="siegel" class:ohne-baender={!baender} style:width={groesse} aria-hidden="true" data-siegel={name}>
+  <img src={siegelUrl(name)} alt="" draggable="false" />
 </span>
 
 <style>

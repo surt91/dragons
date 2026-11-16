@@ -1,7 +1,8 @@
 <!--
   Dossier eines Rivalen (ADR 0027, ADR 0030; früher „Rivalen-Karte“), aus dem Aktenschrank im Kontor: links das Porträt des Züchters (Platzhalter, bis es gemalt ist), daneben sein Text, sein
   aktuelles Aushängeschild groß mit Laufbahn und Eltern, der Nachfolger im letzten Jahr, die Bilanz gegen das eigene
-  Gestüt mit den letzten Begegnungen und die früheren Aushängeschilder. Alles kommt aus `rivalenKarte` im Kern. Eine
+  Gestüt mit den letzten Begegnungen und die früheren Aushängeschilder. Hinter dem Namen des Gestüts unter dem Porträt
+  steht klein das Siegel, mit dem der Züchter seine Briefe siegelt. Alles kommt aus `rivalenKarte` im Kern. Eine
   Akte gibt es erst, wenn das Gestüt dem Rivalen begegnet ist (`rivaleBegegnet`); vorher sagt das Fenster nur das.
   Haken: `data-rivalenkarte`, `data-bilanz`, `data-frueher`.
 -->
@@ -19,6 +20,8 @@
   import { oberflaeche } from '../lib/oberflaeche.svelte.ts';
   import { bilanzText, geschlechtText } from '../lib/texte.ts';
   import { zuechterBild } from './hilfen.ts';
+  import Siegel from '../lib/komponenten/Siegel.svelte';
+  import { rivalenSiegel } from '../lib/komponenten/siegel.ts';
 
   interface Props {
     rivaleId: RivaleId;
@@ -33,6 +36,7 @@
     if (oberflaeche.fenster.at(-2)?.art === 'aktenschrank') schliessen();
     else oberflaeche.ersetze({ art: 'aktenschrank' });
   };
+  const siegel = $derived(rivalenSiegel(rivaleId));
   /** Wie eine Begegnung ausging, aus Sicht des eigenen Gestüts. */
   const AUSGANG = {
     sieg: 'du vorn', niederlage: 'er vorn', gleichauf: 'gleichauf', offen: 'nicht mehr bekannt',
@@ -46,8 +50,10 @@
 {#if k}
   {@const a = k.aktuell}
   <Fenster breite="breit" titel={k.zuechterName} untertitel="Dossier · {k.gestuet} · {k.zuechter.rolle}" onschliessen={schliessen}>
-    <!-- Stelle für das Siegel des Rivalen (Zweig rivalen-siegel): neben dem Porträt bzw. im Kopf des Dossiers -->
-    {#snippet portraet()}<Portraet name={k.zuechterName} rolle={k.gestuet} bild={zuechterBild(k.id)} />{/snippet}
+    {#snippet portraet()}<Portraet name={k.zuechterName} rolle={k.gestuet} bild={zuechterBild(k.id)}>
+        {#snippet marke()}{#if siegel}<span class="rivale-siegel" data-kartensiegel={k.id}><Siegel {siegel} groesse="2rem" baender={false} /></span>{/if}{/snippet}
+      </Portraet>
+    {/snippet}
     <div class="rivalenkarte" data-rivalenkarte={k.id}>
       <p class="rivale-rede">{k.zuechter.beschreibung}</p>
 
@@ -109,6 +115,12 @@
 {/if}
 
 <style>
+  /* Siegel des Gestüts klein hinter seinem Namen unter dem Porträt */
+  .rivale-siegel {
+    display: inline-block;
+    vertical-align: middle;
+    margin-left: 0.3rem;
+  }
   .rivalenkarte {
     display: grid;
     gap: 0.6rem;

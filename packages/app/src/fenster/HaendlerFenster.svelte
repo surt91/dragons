@@ -5,8 +5,8 @@
 -->
 <script lang="ts">
   import {
-    MARKT, angebotsInfo, belegteBoxen, gegenstandsAngebot, kapazitaet, kaufeDrache, kaufeGegenstand, pruefeKauf, pruefeVerkauf, stallDrachen, verkaufeDrache,
-    verkaufspreis,
+    MARKT, angebotsInfo, belegteBoxen, gegenstandsAngebot, kapazitaet, kaufeDrache, kaufeGegenstand, pruefeKauf, pruefeVerkauf, stallDrachen,
+    standardArtVon, verkaufeDrache, verkaufspreis,
   } from '@drachen/kern';
   import { untrack } from 'svelte';
   import Fenster from './Fenster.svelte';
@@ -47,7 +47,7 @@
     {#if angebote.length === 0}<p class="leise">Gerade ist nichts im Angebot.</p>{/if}
     <ul class="liste-schlicht">
       {#each angebote as a (a.id)}
-        <li class="angebot">
+        <li class="angebot" data-angebot={a.id} data-art={standardArtVon(a.artanteile) ?? 'mischling'}>
           <DrachenBild aussehen={a.aussehen} alt="" groesse="mini" grund="keiner" />
           <span>
             <ArtAngabe artanteile={a.artanteile} fett /> · {geschlechtZeichen(a.geschlecht)} {geschlechtText(a.geschlecht)} · {phaseName(a.lebensphase)}, {alterText(a.alterWochen)}<br />

@@ -258,6 +258,43 @@ Zwischendurch standen in der Artklasse Lindwurm und im Bodenrennen die Rivalen. 
 - Im Dorf gewinnt das Lindwurm-Gestüt öfter (43–58 % statt 30–40 %). Das liegt an den Gründern: Für die Probe sind es zufällige Wildtiere, nicht das Lehrpaar mit fehlenden Ideal-Allelen. Im Bodenrennen der Dorfliga steht ein gepflegter Lindwurm fast immer auf dem Podest, so wie der Funkendrache im Flugrennen (92–97 %).
 - In das Königliche Bodenrennen kommt der Spieler kaum: Er züchtet auf den Standard, nicht auf Kraft und Ausdauer. Das gilt für den Funkendrachen im Flugrennen genauso.
 
+## Himmelsdrache als fünfte Art (2026-11-17)
+
+[ADR 0029](entscheidungen/0029-himmelsdrache-als-fuenfte-art.md). Gemessen mit `langzeit-probe.ts --alle --seeds 6 --jahre 10` gegen `main` (`ab56c31`) in drei Stufen, dazu je Art ein Gestüt mit `--art <art> --seeds 8 --jahre 10` (bindungsorientiert, p = 0,55).
+
+**(a) Nur die Art in den Tabellen** (Artklasse, Idealstandard, NPC-Werte, Gastgestüte, Deckrüde; Händlerschwelle in der Messung unerreichbar, kein Rivale schickt ihn): Ausgabe und Rohdaten byte-gleich zu `main`, für das Funkendrachen-Gestüt (sechs Profile) und das Lindwurm-Gestüt.
+
+**(a′) Mit Händler und Deckkatalog ab Ruf 40:** Bis zum Ruf 40 gleich, danach weichen die Läufe ab, weil das zusätzliche Tier die Nummern späterer Tiere verschiebt; keine gerichtete Änderung (Preisgeld und Ehrung je Jahr −2 bis +5 %).
+
+**(b) Mit Kaltfurt und Feldern:** Die Spiele weichen ab dem ersten Jahr ab (Kaltfurt schickt im Dorf Himmelsdrachen statt Wyvern).
+
+| Kennzahl (Median, 6 Profile: zucht 0,3 / 0,55 / 0,85, bindung 0,3 / 0,55 / 0,85) | `main` | mit Himmelsdrache |
+|---|---|---|
+| Dorf-Siegquote Jahre 1–2 | 26 / 32 / 40 / 28 / 35 / 39 % | 29 / 31 / 39 / 27 / 34 / 40 % |
+| erstes Regional-Podest (Jahr) | 3 / 3 / 3 / 4,5 / 3 / 3 | 3 / 3,5 / 3 / 3,5 / 3 / 3 |
+| Ruf 60 (Jahr) | 7 / 7 / 7 / 10 / 9 / 8 | 8,5 / 6 / 6,5 / 8,5 / 10 / 7 |
+| Preisgeld und Ehrung je Jahr, Jahre 3–10 | 4342 / 5049 / 5182 / 3794 / 3973 / 4269 | 4136 / 5001 / 5359 / 3806 / 4243 / 4717 |
+| Starts im Regionalrennen (alle Läufe) | 5 / 4 / 16 / 45 / 56 / 44 | 17 / 13 / 35 / 115 / 90 / 71 |
+| Preisgeld aus Rennen je Lauf | 1413 / 778 / 938 / 1760 / 4815 / 1430 | 848 / 1210 / 725 / 2505 / 6910 / 2550 |
+
+- Gegnerfelder (12 Seeds, 2 Jahre, Flugrennen): Im Dorf sind 6 % der Starter Himmelsdrachen (alle von Kaltfurt), in Regional und Königlich 16 %. Der Sieger braucht im Mittel 1 % länger, der Dritte 2 % (Regional) bzw. 3 % (Königlich). Schau und Zielschießen sind gleich stark (±0,1 %).
+- Folge: Der simulierte Spieler findet im Regionalrennen öfter einen guten Start; das Preisgeld aus Rennen steigt, das gesamte Preisgeld bleibt im Bereich der Streuung (−5 bis +10 %). Nichts kippt.
+
+**(c) Gestüt je Art** (8 Seeds, 10 Jahre, bindungsorientiert, p = 0,55):
+
+| Kennzahl | Funkendrache | Glutdrache | Wyvern | Lindwurm | Himmelsdrache |
+|---|---|---|---|---|---|
+| Dorf-Siegquote Jahre 1–2 | 37 % | 29 % | 58 % | 55 % | 41 % |
+| Siegquote Jahre 3–5 / 6–10 | 46 / 51 % | 39 / 42 % | 51 / 45 % | 63 / 65 % | 48 / 54 % |
+| erstes Regional- / Königlich-Podest (Jahr) | 2,5 / 10 (5 von 8) | 3 / nie | 2 / 6 | 2,5 / 7 (3 von 8) | 3,5 / 10 (3 von 8) |
+| Ruf 60 (Jahr) | 10 (7 von 8) | 9 (2 von 8) | 6 | 8 (7 von 8) | 9 (4 von 8) |
+| Preisgeld und Ehrung je Jahr, Jahre 3–10 | 4331 | 3534 | 6475 | 5302 | 4401 |
+| Preisgeld je Lauf: Schau / Rennen / Zielschießen | 25548 / 12218 / 990 | 28508 / 125 / 3230 | 2088 / 47088 / 0 | 23563 / 19515 / 548 | 24435 / 8123 / 1348 |
+| Podest Rennen Dorf / Regional / Königlich | 97 / 83 / 65 % | 87 % / – / – | 99 / 89 / 79 % | 95 / 91 / 74 % | 96 / 87 / 75 % |
+
+- Der Himmelsdrache liegt in der Mitte: stärker als Glut- und Funkendrache, schwächer als Wyvern und Lindwurm. Er verdient wie die anderen Schauarten vor allem in der Schau und fliegt Rennen mit Erfolg, ohne den Wyvern zu erreichen; das Zielschießen trägt wenig bei.
+- Die Zucht kommt langsam voran (beste Standardtreue 60 → 62 in zehn Jahren, Funkendrache 58 → 64): ein Ei je Gelege und keine Kreuzung ohne Ritual.
+
 ## Zielschießen im Kern (2026-11-15)
 
 [ADR 0018](entscheidungen/0018-zielschiessen.md). Gemessen mit `langzeit-probe.ts --alle --seeds 24 --jahre 15` auf dem Rechenserver: vor dem Zielschießen (`6f30a58`) und danach; dazu das Lindwurm-Gestüt (`--art lindwurm --haltung zucht`). Die Vorarbeit F1/F2 allein ändert nichts: Mit 4 Seeds und 8 Jahren waren die Rohdaten vor und nach dem Umbau byte-gleich (drei Profile).

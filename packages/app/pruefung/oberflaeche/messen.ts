@@ -141,8 +141,9 @@ export const PRUEFEN = `(() => {
     }
     // ein gewollter Zeilenumbruch (<br>, Name oben, Beschreibung darunter) ist kein Umbruch des Fließtexts
     if ([...el.querySelectorAll('br')].some((br) => { let a = br.parentElement; while (a && a !== el && inline(a)) a = a.parentElement; return a === el; })) continue;
-    // Bildchen und Knöpfe im Fluss (Piktogramme, Info-Zeichen) füllen ihre Lücke
-    for (const e of el.querySelectorAll('svg, img, canvas, button, input, select')) {
+    // Bildchen, Knöpfe und Kästchen im Fluss (Piktogramme, Info-Zeichen, Abzeichen wie „selten“) füllen ihre Lücke
+    const kaestchen = (e) => ['inline-block', 'inline-flex', 'inline-grid'].includes(getComputedStyle(e).display);
+    for (const e of [...el.querySelectorAll('svg, img, canvas, button, input, select')].concat([...el.querySelectorAll('*')].filter(kaestchen))) {
       let a = e.parentElement; while (a && a !== el && inline(a)) a = a.parentElement;
       if (a === el) { const q = e.getBoundingClientRect(); if (q.width > 1) rects.push(q); }
     }
@@ -159,7 +160,13 @@ export const PRUEFEN = `(() => {
     if (zeilen.length < 2) continue;
     const erste = zeilen[0].teile.sort((a, b) => a.left - b.left);
     let rand = null;
-    for (let i = 1; i < erste.length; i++) if (erste[i].left - erste[i - 1].right > fs * 1.2) rand = erste[i].left;
+    // Lücke gegen den rechten Rand alles Bisherigen: Das Zeichen in einem Info-Knopf beginnt links von dessen rechtem
+    // Rand und täuschte sonst hinter jedem Knopf eine Spaltenlücke vor (Abzeichen „selten“ mit Info-Zeichen).
+    let rechts = erste[0].right;
+    for (let i = 1; i < erste.length; i++) {
+      if (erste[i].left - rechts > fs * 1.2) rand = erste[i].left;
+      rechts = Math.max(rechts, erste[i].right);
+    }
     if (rand === null) continue;
     for (const z of zeilen.slice(1)) {
       const links = Math.min(...z.teile.map((q) => q.left));

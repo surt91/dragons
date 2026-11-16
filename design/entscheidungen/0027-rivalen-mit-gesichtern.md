@@ -44,6 +44,29 @@ Nachweis: Die Langzeit-Probe ist vor und nach dem Umbau byte-gleich (6 Seeds, 10
 - Der Kampf kann einen Gegner aus dem Feld als Aushängeschild zeigen, ohne neue Speicherung ([Wettbewerbe](../systeme/wettbewerbe.md#kampf-arena)).
 - Fünf Porträts (`portraets/zuechter-<rivale>`) stehen aus; bis dahin zeigt die Karte den Platzhalter.
 
+## Nachtrag 2026-11-17: Siegel im Brief
+
+Wunsch des Auftraggebers vom 2026-11-17 (auf die Frage, ob die Porträts auch im Brief erscheinen sollen): „Im Brief sollte das individuelle Siegel des Rivalen auftauchen.“
+
+1. **Je Rivale mit Züchter ein Wachssiegel**, gemalt wie die vorhandenen Siegel rot und gold (lokaler Bildserver, direkt als RGBA, dasselbe Prompt-Gerüst; `werkzeuge/siegel/`), geliefert als `stil/papier/siegel-<rivale>.webp` mit Herkunft daneben. Gemalt statt gezeichnet, weil rot und gold gemalt sind und die Zeichen auch in Briefgröße (3,6 rem) lesbar bleiben.
+2. **Zuordnung in der App**, nicht im Kern: `RIVALEN_SIEGEL` (`lib/komponenten/siegel.ts`) ist vollständig über alle Rivalen-Gestüte; der Typ verlangt für jedes Gestüt mit Züchter (`ZUECHTER`) ein Siegel und für jeden Feldfüller `null`. Das Siegel ist Darstellung ohne Regel; `daten/rivalen.ts` bleibt unberührt.
+3. **Wo es erscheint:** am Fuß des Rivalenbriefs an der Stelle, an der Alltagspost ihr rotes Siegel trägt (`data-briefsiegel`); Aushängeschild und Knopf „Rivalen-Karte“ bleiben. Auf der Rivalen-Karte klein hinter dem Gestütsnamen unter dem Porträt (`data-kartensiegel`). Ein Klick darauf tut nichts. Die Postliste bleibt, wie sie ist: Sie unterscheidet Briefe nur nach gelesen und ungelesen, nicht nach Art.
+4. **Laden:** wie rot und gold in Stufe 2 (`PAPIER_SPAETER`, ADR 0020), je Siegel etwa 70 KB (320 px breit).
+
+Vorläufig, abzunehmen:
+
+| Rivale | Zeichen | Wachs |
+|---|---|---|
+| Ammerland | Krone (ältestes Haus) | Pflaume |
+| Glutgrund | Amboss mit Flamme (Brutfeuer) | dunkles Rostbraun (nicht rot, sonst wie das Verbandssiegel) |
+| Kaltfurt | Pfeil über Wellen (Furt, Tempo) | Himmelblau |
+| Silberquell | Tropfen mit Federkiel (Quelle, Gelehrte) | Silbergrau |
+| Wolkenweid | Wolke über dem Weidezaun | Wiesengrün (Honiggelb wäre dem goldenen Siegel zu nah) |
+
+## Nachtrag 2026-11-17: Kaltfurt züchtet Himmelsdrachen (umgesetzt)
+
+Der Auftraggeber wünschte, einen der Wyvern-Züchter durch einen Himmelsdrachen-Züchter zu ersetzen, und hat die Art dafür vorgezogen ([ADR 0029](0029-himmelsdrache-als-fuenfte-art.md)). Zwinger Kaltfurt hat jetzt den Himmelsdrachen als Lieblingsart; Ricarda Kaltfurts Aushängeschild ist ein Himmelsdrache und fliegt im Rennen (Heimatliga Regional). Beschreibung und Namensreihe sind angepasst („Wolkenklinge“ statt „Klingenschwinge“). Anders als der Umbau dieser ADR ändert das Ergebnisse: Kaltfurt schickt in offene Klasse, Flugrennen und Zielschießen Himmelsdrachen statt Wyvern (Messung in ADR 0029). Lieblingsarten der Rivalen sind jetzt Funkendrache, Wyvern, Glutdrache und Himmelsdrache. Gespeicherte Ranglisten mit Kaltfurts Wyvern laden; für die Bilanz sind sie gewöhnliche Starter, alte Briefe behalten ihren Text.
+
 ## Nachtrag 2026-11-17 (ADR 0030)
 
 Die Rivalen-Karte heißt jetzt **Dossier** und liegt im **Aktenschrank** des Kontors ([ADR 0030](0030-kontor-arbeitswand-pinnwand-aktenschrank.md)); der Reiter „Rivalen“ im Bücherregal ist entfallen. Eine Akte gibt es erst, wenn das Gestüt dem Rivalen begegnet ist (`rivaleBegegnet`, dieselbe Regel wie für Abschieds- und Vorstellungsbriefe); vorher liegt dort eine leere Mappe ohne Namen, und Rangliste, Anschlagbrett und Jahreswertung verweisen nicht auf ihn. Eine Galerie mit Porträts der Rivalen lehnte der Auftraggeber ab („Ich finde es komisch, Bilder der eigenen Rivalen aufzuhängen.“); Nachrichten über ihre Aushängeschilder hängen stattdessen als Zeitungsausschnitte an der Pinnwand.

@@ -88,7 +88,8 @@ export const KATALOG = {
   wyvern: e('arten', 'Wyvern', 'Ein leichter Drache auf zwei Beinen, die Flügel dienen ihm als Arme. Er ist wendig und schnell in der Luft.'),
   funkendrache: e('arten', 'Funkendrache', 'Ein kleiner, schillernder Drache mit vier Beinen und zwei Flügeln. Er glänzt in der Schau.'),
   lindwurm: e('arten', 'Lindwurm', 'Ein langer Drache ohne Flügel, mit kurzen Beinen. Er ist kräftig und gut gepanzert, kann aber nicht fliegen. Ein Gelege hat meist nur ein Ei.', ['selteneArt', 'verdeckteAnlage', 'kriechwyvern']),
-  selteneArt: e('arten', 'Seltene Art', 'Kaum ein Gestüt züchtet sie. Erst wenn dein Ruf wächst, bringt die Händlerin auch ein Tier dieser Art mit, und der Deckkatalog führt einen Rüden.', ['lindwurm', 'ruf']),
+  himmelsdrache: e('arten', 'Himmelsdrache', 'Ein sehr langer Drache, der ohne Flügel fliegt: Sein Leib trägt ihn in Wellen. Er hat viel Ausdauer und ist schön, aber weder kräftig noch gepanzert. Ein Gelege hat meist nur ein Ei.', ['selteneArt', 'verdeckteAnlage', 'kreuzbarkeit']),
+  selteneArt: e('arten', 'Seltene Art', 'Kaum ein Gestüt züchtet sie. Erst wenn dein Ruf wächst, bringt die Händlerin auch ein Tier dieser Art mit, und der Deckkatalog führt einen Rüden.', ['lindwurm', 'himmelsdrache', 'ruf']),
   hybrid: e('arten', 'Hybrid', 'Ein Mischling aus einer bekannten Kreuzung hat einen eigenen Namen, zum Beispiel Kriechwyvern. Daneben steht, aus welchen Arten er gemischt ist.', ['mischling', 'kriechwyvern']),
   kriechwyvern: e('arten', 'Kriechwyvern', 'Der Mischling aus Wyvern und Lindwurm läuft auf zwei Beinen und hat Stummelflügel. Fliegen kann er nicht, und fast immer bleibt er ohne Nachwuchs.', ['stummelfluegel', 'mischling']),
 
@@ -100,7 +101,7 @@ export const KATALOG = {
   rennen: e('festtage', 'Rennen', 'Ein Wettlauf über eine Strecke, in der Luft oder am Boden. Je nach Strecke zählen andere Werte.', ['rennklasse']),
   rennklasse: e('festtage', 'Rennklasse', 'Wer fliegt, startet im Flugrennen, alle anderen im Bodenrennen. Das entscheidet das Aussehen des Drachen, nicht seine Art.', ['bodenrennen']),
   bodenrennen: e('festtage', 'Bodenrennen', 'Das Rennen für Drachen, die nicht fliegen, auf derselben Strecke wie das Flugrennen. Am Boden zählen Kraft, Ausdauer und Panzer.', ['rennklasse', 'gastgestuet', 'bodentechnik']),
-  gastgestuet: e('festtage', 'Gastgestüt', 'Gestüte aus dem Felsengrund laufen mit ihren Lindwürmern in der Artklasse Lindwurm und im Bodenrennen. In der Jahreswertung stehen sie nicht.', ['jahreswertung', 'lindwurm']),
+  gastgestuet: e('festtage', 'Gastgestüt', 'Gestüte aus dem Felsengrund laufen mit ihren Lindwürmern in der Artklasse Lindwurm und im Bodenrennen. Gestüte von der Wolkenterrasse zeigen ihre Himmelsdrachen in der Artklasse Himmelsdrache. In der Jahreswertung stehen sie nicht.', ['jahreswertung', 'lindwurm', 'himmelsdrache']),
   rivalen: e('festtage', 'Rivalen', 'Fünf Gestüte kennst du beim Namen. Ihre Züchter schicken jedes Jahr ein Aushängeschild an den Start und schreiben dir hin und wieder.', ['aushaengeschild', 'rivalenBilanz', 'dossier', 'jahreswertung']),
   dossier: e('festtage', 'Dossier', 'Im Aktenschrank liegt zu jedem Rivalen, dem du begegnet bist, eine Akte: Züchter, Aushängeschild und eure Bilanz. Wem du noch nicht begegnet bist, über den weißt du nichts.', ['rivalen', 'aushaengeschild']),
   pinnwand: e('gestuet', 'Pinnwand', 'Hier hängt, was gerade läuft: Hinweise, Drachen unterwegs, der nächste Festtag und Nachrichten aus der Zeitung. Die dringendsten Zettel hängen im Raum, alles andere steht in der Übersicht.', ['dossier']),
@@ -245,6 +246,7 @@ export const ART_INFO: Readonly<Record<SpielArt, InfoSchluessel>> = {
   wyvern: 'wyvern',
   funkendrache: 'funkendrache',
   lindwurm: 'lindwurm',
+  himmelsdrache: 'himmelsdrache',
 };
 
 /** Erklärung der Zwischenform eines Gens (`LocusDef.mischerbigName`), wo es eine gibt. */

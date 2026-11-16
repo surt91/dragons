@@ -34,7 +34,6 @@ Werkzeuge unter `werkzeuge/raeume/` und `werkzeuge/teile/`, die die Bilder des S
 | Schaustücke (Pokale, Fundstücke) entstehen in situ bei 3-facher Vergrößerung eines 900-px-Hintergrunds: rund 260 px hoch, gezackter dunkler Saum vom Freistellen, ab etwa 300 px Anzeigehöhe weich; der Helm ist plastisch-fotografisch statt Federzeichnung | Versuch 2026-11-17 | offen | neue Stücke als Einzelbild in hoher Auflösung (Abschnitt unten) |
 | Einzelbilder (Verfahren B) wirken im kleinen Kontor-Regal (≈ 86 px hoch) blasser und dünner als die In-situ-Stücke; Nachschärfen nach dem Verkleinern hilft nur wenig | Versuch 2026-11-17 | beobachten | im Prompt kräftigere Umrisslinie erproben; am Kontor-Bogen prüfen |
 | Stil-Satz `objekt` („flat paper cut-out for a paper toy theatre … rooms and scenery“) malte in einen Pokal eine Papierbühne mit Zimmer | Versuch 2026-11-17 | beobachten | für Schaustücke eigenen Satz ohne Bühne und Räume (Abschnitt unten) |
-| Stil-Satz: „like a naturalist's study“ malt Tiere und Menschen auf flache Papierdinge (Urkunde, Brief), eine Verbotsliste im Prompt verstärkt es; die Landschaftsfarben des Außen-Satzes ziehen Wiesen hinter Gegenstände | Auftrag „Zimmer- und Abenteuer-Bilder“ 2026-11-16 | beobachten | für Bildchen ohne Szene `_STIL_BILDCHEN` (katalog.py) ohne beides |
 
 ## Schaustücke in hoher Auflösung (Versuch 2026-11-17)
 

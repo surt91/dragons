@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="900" viewBox="0 0 1200 900">
+<title>Platzhalter: Wandkarte im Kontor (Grundkarte)</title>
+<defs>
+<filter id="koernung" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".8" numOctaves="2" seed="3"/><feColorMatrix values="0 0 0 0 .25 0 0 0 0 .16 0 0 0 0 .06 0 0 0 .22 0"/><feComposite in2="SourceGraphic" operator="in"/></filter>
+<radialGradient id="vignette" cx=".5" cy=".45" r=".75"><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#1a0c02" stop-opacity=".55"/></radialGradient>
+<linearGradient id="licht" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff2cc" stop-opacity=".22"/><stop offset=".6" stop-color="#fff2cc" stop-opacity="0"/></linearGradient>
+<pattern id="planken" width="64" height="40" patternUnits="userSpaceOnUse"><rect width="64" height="40" fill="#7a5532"/><path d="M0 0v40M32 0v40" stroke="#5a3a1e" stroke-width="3"/><path d="M8 12h14M40 28h12" stroke="#8d6640" stroke-width="2"/></pattern>
+<pattern id="ziegel" width="80" height="40" patternUnits="userSpaceOnUse"><rect width="80" height="40" fill="#9a5a3c"/><path d="M0 20h80M0 40h80M40 0v20M0 20v20M80 20v20" stroke="#d8c2a0" stroke-width="3"/></pattern>
+<pattern id="stein" width="120" height="70" patternUnits="userSpaceOnUse"><rect width="120" height="70" fill="#8a8172"/><path d="M0 35h120M0 70h120M60 0v35M20 35v35M100 35v35" stroke="#5d564b" stroke-width="3"/><path d="M10 12h30M70 50h24" stroke="#a39a89" stroke-width="2"/></pattern>
+<pattern id="dielen" width="200" height="60" patternUnits="userSpaceOnUse"><rect width="200" height="60" fill="#8b6238"/><path d="M0 0h200M0 30h200M70 0v30M160 30v30" stroke="#6a4624" stroke-width="2.5"/></pattern>
+<pattern id="pflaster" width="70" height="44" patternUnits="userSpaceOnUse"><rect width="70" height="44" fill="#a89a82"/><ellipse cx="17" cy="11" rx="15" ry="9" fill="#bcae94"/><ellipse cx="52" cy="11" rx="15" ry="9" fill="#b3a58b"/><ellipse cx="35" cy="33" rx="15" ry="9" fill="#b9ab91"/><ellipse cx="0" cy="33" rx="15" ry="9" fill="#b0a288"/><ellipse cx="70" cy="33" rx="15" ry="9" fill="#b0a288"/></pattern>
+<pattern id="stroh" width="60" height="30" patternUnits="userSpaceOnUse"><rect width="60" height="30" fill="#c9a24e"/><path d="M2 20l18-8M24 26l20-10M40 10l16 6M8 6l12 4" stroke="#e5c36e" stroke-width="2"/><path d="M14 28l16-12M44 24l12-14" stroke="#a8822e" stroke-width="1.5"/></pattern>
+</defs>
+<rect width="1200" height="900" fill="#bcd0c8"/>
+<path d="M260 0 C230 120 300 210 250 330 C200 450 120 520 190 640 C240 730 170 820 210 900 L1200 900 L1200 0 Z" fill="#efe2bf" stroke="#4a3420" stroke-width="3"/>
+<path d="M260 0 C230 120 300 210 250 330 C200 450 120 520 190 640 C240 730 170 820 210 900 L1200 900 L1200 0 Z" fill="none" stroke="#4a3420" stroke-opacity=".25" stroke-width="14" transform="translate(-8 0)"/>
+<ellipse cx="96" cy="180" rx="64" ry="46" fill="#efe2bf" stroke="#4a3420" stroke-width="2.5"/>
+<ellipse cx="156" cy="279" rx="36" ry="26" fill="#efe2bf" stroke="#4a3420" stroke-width="2.5"/>
+<ellipse cx="60" cy="297" rx="25" ry="18" fill="#efe2bf" stroke="#4a3420" stroke-width="2.5"/>
+<path d="M346.0 340.0 l-11 22 h22 Z M346.0 362.0 v8" fill="#9fb17a" stroke="#4a3420" stroke-width="2"/>
+<path d="M381.0 320.0 l-11 22 h22 Z M381.0 342.0 v8" fill="#9fb17a" stroke="#4a3420" stroke-width="2"/>
+<path d="M421.0 342.0 l-11 22 h22 Z M421.0 364.0 v8" fill="#9fb17a" stroke="#4a3420" stroke-width="2"/>
+<path d="M356.0 380.0 l-11 22 h22 Z M356.0 402.0 v8" fill="#9fb17a" stroke="#4a3420" stroke-width="2"/>
+<path d="M401.0 370.0 l-11 22 h22 Z M401.0 392.0 v8" fill="#9fb17a" stroke="#4a3420" stroke-width="2"/>
+<path d="M441.0 385.0 l-11 22 h22 Z M441.0 407.0 v8" fill="#9fb17a" stroke="#4a3420" stroke-width="2"/>
+<path d="M386.0 405.0 l-11 22 h22 Z M386.0 427.0 v8" fill="#9fb17a" stroke="#4a3420" stroke-width="2"/>
+<ellipse cx="756.0" cy="243.00000000000003" rx="48" ry="26" fill="#bcd0c8" stroke="#4a3420" stroke-width="2.5"/>
+<path d="M638 202 L672 154 L706 202" fill="#d9ccb0" stroke="#4a3420" stroke-width="2.5"/>
+<path d="M818 211 L852 163 L886 211" fill="#d9ccb0" stroke="#4a3420" stroke-width="2.5"/>
+<path d="M902 130 L936 82 L970 130" fill="#d9ccb0" stroke="#4a3420" stroke-width="2.5"/>
+<path d="M998 103 L1032 55 L1066 103" fill="#d9ccb0" stroke="#4a3420" stroke-width="2.5"/>
+<path d="M1082 148 L1116 100 L1150 148" fill="#d9ccb0" stroke="#4a3420" stroke-width="2.5"/>
+<path d="M1046 238 L1080 190 L1114 238" fill="#d9ccb0" stroke="#4a3420" stroke-width="2.5"/>
+<path d="M818.0 529.0 Q888.0 459.00000000000006 958.0 529.0" fill="#e3d3a8" stroke="#4a3420" stroke-width="2.5"/>
+<path d="M576.0 540.0 Q616.0 600.0 696.0 702.0" fill="none" stroke="#4a3420" stroke-width="2.5" stroke-dasharray="10 7"/>
+<path d="M576.0 540.0 L396 378" fill="none" stroke="#4a3420" stroke-opacity=".35" stroke-width="2" stroke-dasharray="4 8"/>
+<path d="M576.0 540.0 L204 630" fill="none" stroke="#4a3420" stroke-opacity=".35" stroke-width="2" stroke-dasharray="4 8"/>
+<path d="M576.0 540.0 L756 243" fill="none" stroke="#4a3420" stroke-opacity=".35" stroke-width="2" stroke-dasharray="4 8"/>
+<path d="M576.0 540.0 L888 504" fill="none" stroke="#4a3420" stroke-opacity=".35" stroke-width="2" stroke-dasharray="4 8"/>
+<rect x="554.0" y="524.0" width="44" height="32" fill="#c9a36a" stroke="#4a3420" stroke-width="2.5"/>
+<path d="M666.0 716.0 v-24 h14 v-10 h10 v10 h12 v-16 h10 v16 h14 v24 Z" fill="#c9a36a" stroke="#4a3420" stroke-width="2.5"/>
+<g transform="translate(1110 800)" stroke="#4a3420" stroke-width="2.5" fill="none"><circle r="38"/><path d="M0 -52 L8 0 L0 52 L-8 0 Z M-52 0 L0 -8 L52 0 L0 8 Z" fill="#efe2bf"/></g><text x="1110" y="738" text-anchor="middle" font-family="Georgia, serif" font-size="26" fill="#4a3420">N</text>
+<rect x="10" y="10" width="1180" height="880" fill="none" stroke="#4a3420" stroke-width="3"/>
+<rect width="1200" height="900" filter="url(#koernung)"/>
+<rect width="1200" height="900" fill="url(#licht)"/>
+<rect width="1200" height="900" fill="url(#vignette)"/>
+<g font-family="Georgia, serif"><rect x="60" y="54" width="446" height="62" rx="6" fill="#2a1a0c" fill-opacity=".72" stroke="#e8c060" stroke-width="2" stroke-dasharray="10 6"/><text x="78" y="80" font-size="17" fill="#e8c060" letter-spacing="2">PLATZHALTER-SKIZZE</text><text x="78" y="104" font-size="21" fill="#fff1c8">Wandkarte im Kontor (Grundkarte)</text></g>
+</svg>

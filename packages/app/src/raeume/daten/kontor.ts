@@ -2,7 +2,8 @@
  * Kontor (Wohnhaus): Stube → Arbeitszimmer → Bibliothek. Bilder aus werkzeuge/raeume (Stufe 2 und 3 als Bearbeitung
  * der Stube, Möbel bleiben an ihrem Platz – Anker je Stufe um wenige Pixel verschoben).
  *
- * Anker: `post` (Poststapel auf dem Schreibtisch), `zuchtbuch` (Buch rechts auf dem Schreibtisch), `kalender` (Kalenderblatt über dem gemalten Wandkalender), `ausblick`
+ * Anker: `post` (Poststapel auf dem Schreibtisch), `zuchtbuch` (Buch rechts auf dem Schreibtisch), `abenteuerbuch` (Buch
+ * links auf dem Schreibtisch, unter der Wandkarte), `kalender` (Kalenderblatt über dem gemalten Wandkalender), `ausblick`
  * (Ausblick je Jahreszeit über der ganzen Fensterscheibe), `pokal-1` … `pokal-8` (die ausgestellten Trophäen in den
  * drei Fächern des offenen Schranks: 3, 3 und 2 Plätze; ein Blick auf den Pokalschrank des Trophäenzimmers), `bautisch`
  * (Zeichentisch im Bauwinkel rechts), `tuer` (Tür ins Trophäenzimmer an der rechten Seitenwand: Mitte der Unterkante
@@ -66,6 +67,8 @@ function kontor(stufe: number, l: Lage): Variante {
       post: { x: l.tisch[0] - 115, y: l.tisch[1] + 18, b: 246 },
       // das Zuchtbuch liegt rechts flach auf dem Schreibtisch (in situ gezeichnet, kontor-zuchtbuch)
       zuchtbuch: { x: l.tisch[0] + 377, y: l.tisch[1] + 21, h: 72 },
+      // das Abenteuerbuch liegt links auf dem Schreibtisch, unter der Wandkarte (Platzhalter, bis es gemalt ist)
+      abenteuerbuch: { x: l.tisch[0] - 168, y: l.tisch[1] + 24, h: 64 },
       kalender: { x: Math.round((kx0 + kx1) / 2), y: ky1, b: kx1 - kx0, h: ky1 - ky0 },
       // Abreißkalender (in situ gezeichnet) über dem gemalten Monatskalender, den er ganz abdeckt
       abreisskalender: { x: Math.round((kx0 + kx1) / 2) - 2, y: ky1 + 9, b: kx1 - kx0 - 13 },

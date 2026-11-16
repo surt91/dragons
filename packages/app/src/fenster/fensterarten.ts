@@ -6,6 +6,7 @@
 import type { Component } from 'svelte';
 import type { AuftragVon, FensterArt, FensterAuftrag } from '../lib/fenster.ts';
 import { spiel } from '../lib/spiel.svelte.ts';
+import AbenteuerbuchFenster from './AbenteuerbuchFenster.svelte';
 import AnlageFenster from './AnlageFenster.svelte';
 import AnschlagbrettFenster from './AnschlagbrettFenster.svelte';
 import AusbauFenster from './AusbauFenster.svelte';
@@ -32,6 +33,7 @@ import HaltFenster from './HaltFenster.svelte';
 import HandbuchFenster from './HandbuchFenster.svelte';
 import HinweisFenster from './HinweisFenster.svelte';
 import JahreswertungFenster from './JahreswertungFenster.svelte';
+import KarteFenster from './KarteFenster.svelte';
 import JahreszeitFenster from './JahreszeitFenster.svelte';
 import KalenderFenster from './KalenderFenster.svelte';
 import KinderstubeFenster from './KinderstubeFenster.svelte';
@@ -44,6 +46,7 @@ import PaarungFenster from './PaarungFenster.svelte';
 import PersonFenster from './PersonFenster.svelte';
 import PlaeneFenster from './PlaeneFenster.svelte';
 import PostFenster from './PostFenster.svelte';
+import ProbeFenster from './ProbeFenster.svelte';
 import SchubladenschrankFenster from './SchubladenschrankFenster.svelte';
 import SonnenwieseFenster from './SonnenwieseFenster.svelte';
 import SpielstaendeFenster from './SpielstaendeFenster.svelte';
@@ -98,8 +101,11 @@ const FENSTER: { readonly [A in FensterArt]: Eintrag<A> } = {
   halt: (_, schliessen) => zeige(HaltFenster, { schliessen }),
   weiterFragen: (f, schliessen) => zeige(WeiterFragenFenster, { einzel: f.einzel, schliessen }),
   ausflug: (f, schliessen) => zeige(AusflugFenster, { drachenId: f.drachenId, schliessen }),
+  probe: (f, schliessen) => zeige(ProbeFenster, { wahl: f.wahl, schliessen }),
+  abenteuerbuch: (f, schliessen) => zeige(AbenteuerbuchFenster, { ziel: f.ziel, schliessen }),
+  karte: (_, schliessen) => zeige(KarteFenster, { schliessen }),
   technik: (f, schliessen) => zeige(TechnikFenster, { drachenId: f.drachenId, schliessen }),
-  tag: (f, schliessen) => zeige(TagFenster, { ergebnis: f.ergebnis, schliessen }),
+  tag: (f, schliessen) => zeige(TagFenster, { ergebnis: f.ergebnis, probe: f.probe ?? null, schliessen }),
   bindungsmoment: (f, schliessen) => zeige(BindungsmomentFenster, { briefId: f.briefId, schliessen }),
   kinderstube: (f, schliessen) => zeige(KinderstubeFenster, { drachenId: f.drachenId, schliessen }),
   standardtafel: (f, schliessen) => zeige(StandardtafelFenster, { artId: f.artId, drachenId: f.drachenId, schliessen }),

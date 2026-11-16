@@ -44,6 +44,8 @@
     { raum: 'kontor', ort: 'Kontor', eintraege: [
       { name: 'Post', fenster: { art: 'post' } },
       { name: 'Zuchtbuch', fenster: { art: 'zuchtbuch' } },
+      { name: 'Abenteuerbuch', fenster: { art: 'abenteuerbuch' } },
+      { name: 'Wandkarte', fenster: { art: 'karte' } },
       { name: 'Wandkalender', fenster: { art: 'kalender' } },
       { name: 'Standardtafel', fenster: { art: 'standardtafel' } },
       { name: 'Baupläne', fenster: { art: 'bauplaene' } },
@@ -170,6 +172,7 @@
       <dt><kbd>J</kbd></dt><dd>Plan der Jahreszeit</dd>
       <dt><kbd>Z</kbd></dt><dd>Zuchtbuch</dd>
       <dt><kbd>B</kbd></dt><dd>Handbuch</dd>
+      <dt><kbd>E</kbd></dt><dd>Abenteuerbuch</dd>
       <dt><kbd>M</kbd> / <kbd>P</kbd></dt><dd>Menü / Post</dd>
     </dl>
     {#if import.meta.env.DEV}<p class="klein leise">Entwicklung: <a href="#/minispiele">Minispiele ausprobieren</a> · Editor der Bühne mit <code>?editor</code> hinter der Raumadresse.</p>{/if}

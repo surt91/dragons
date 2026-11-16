@@ -9,7 +9,7 @@ import {
   festtageImJahr, gegnerfeld, kalender, pruefeStart, sichtbareInfo, stellePersonalEin, technikInfo,
   veranstaltungFuer, werteStartAus, zielwerteVon, zielGewichte, zielfuehrung, zielschiessAufgabe, zielwert, zielwind,
 } from '../../src/index.ts';
-import { aendereDrache, fuegeTierHinzu, leeresGestuet, reich } from './hilfen.ts';
+import { OHNE_GRAD, aendereDrache, fuegeTierHinzu, leeresGestuet, reich } from './hilfen.ts';
 
 const jahr = [1, 2].flatMap((j) => festtageImJahr(j));
 const ziel = (liga: Veranstaltung['liga'] = 'dorf', f = jahr[0]!): Veranstaltung =>
@@ -88,7 +88,7 @@ describe('Zielschießen: Wertung', () => {
       for (const f of jahr) {
         for (const liga of LIGA_REIHENFOLGE) {
           const v = ziel(liga, f);
-          const feld = gegnerfeld(seed, v);
+          const feld = gegnerfeld(seed, v, OHNE_GRAD);
           expect(feld).toHaveLength(7);
           for (const g of feld) {
             expect(RIVALEN_GESTUETE).toContain(g.gestuet);
@@ -106,7 +106,7 @@ describe('Zielschießen: Wertung', () => {
     }
     // Höhere Ligen sind stärker.
     const mittel = (liga: Veranstaltung['liga']) => {
-      const b = [1, 2, 3, 4].flatMap((seed) => jahr.flatMap((f) => gegnerfeld(seed, ziel(liga, f)).map((g) => g.basiswert)));
+      const b = [1, 2, 3, 4].flatMap((seed) => jahr.flatMap((f) => gegnerfeld(seed, ziel(liga, f), OHNE_GRAD).map((g) => g.basiswert)));
       return b.reduce((a, x) => a + x, 0) / b.length;
     };
     expect(mittel('regional')).toBeGreaterThan(mittel('dorf'));

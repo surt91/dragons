@@ -5,6 +5,7 @@
  * Herkunft „haendler“), Besonderes findet man nur.
  */
 import { ABENTEUER_TEXTE, GEGENSTAENDE, GEGENSTAND_IDS, type GegenstandHerkunft, type GegenstandId } from './daten/abenteuer.ts';
+import { preisNachGrad, stellwerte } from './stellwerte.ts';
 import { type Spielstand, Spielfehler } from './typen.ts';
 
 export interface GegenstandInfo {
@@ -16,9 +17,10 @@ export interface GegenstandInfo {
   readonly preis: number | null;
 }
 
-function preisVon(h: GegenstandHerkunft): number | null {
+/** Preis beim Händler nach dem Grad (`stellwerte`), `null` bei Fundstücken. */
+function preisVon(stand: Spielstand, h: GegenstandHerkunft): number | null {
   switch (h.art) {
-    case 'haendler': return h.preis;
+    case 'haendler': return preisNachGrad(stellwerte(stand), h.preis);
     case 'fund': return null;
     default: return h satisfies never;
   }
@@ -26,7 +28,7 @@ function preisVon(h: GegenstandHerkunft): number | null {
 
 function info(stand: Spielstand, id: GegenstandId): GegenstandInfo {
   const def = GEGENSTAENDE[id];
-  return { id, name: def.name, beschreibung: def.beschreibung, besessen: stand.ausfluege.gegenstaende.includes(id), preis: preisVon(def.herkunft) };
+  return { id, name: def.name, beschreibung: def.beschreibung, besessen: stand.ausfluege.gegenstaende.includes(id), preis: preisVon(stand, def.herkunft) };
 }
 
 /** Was das Gestüt besitzt, in der Reihenfolge des Katalogs (Händlerware und Gefundenes). */
@@ -36,7 +38,7 @@ export function ausruestung(stand: Spielstand): GegenstandInfo[] {
 
 /** Angebot des Händlers: alle Händlerwaren mit Preis, `besessen` und dem Grund, warum der Kauf nicht geht. */
 export function gegenstandsAngebot(stand: Spielstand): (GegenstandInfo & { readonly grund: string | null })[] {
-  return GEGENSTAND_IDS.filter((id) => preisVon(GEGENSTAENDE[id].herkunft) !== null)
+  return GEGENSTAND_IDS.filter((id) => preisVon(stand, GEGENSTAENDE[id].herkunft) !== null)
     .map((id) => ({ ...info(stand, id), grund: pruefeGegenstandkauf(stand, id) }));
 }
 
@@ -44,7 +46,7 @@ export function gegenstandsAngebot(stand: Spielstand): (GegenstandInfo & { reado
 export function pruefeGegenstandkauf(stand: Spielstand, id: string): string | null {
   if (!Object.hasOwn(GEGENSTAENDE, id)) return ABENTEUER_TEXTE.gegenstandUnbekannt;
   const g = id as GegenstandId;
-  const preis = preisVon(GEGENSTAENDE[g].herkunft);
+  const preis = preisVon(stand, GEGENSTAENDE[g].herkunft);
   if (preis === null) return ABENTEUER_TEXTE.nichtZuKaufen;
   if (stand.ausfluege.gegenstaende.includes(g)) return ABENTEUER_TEXTE.schonDa;
   if (stand.gestuet.geld < preis) return ABENTEUER_TEXTE.zuWenigGeld;
@@ -56,7 +58,7 @@ export function kaufeGegenstand(stand: Spielstand, id: string): Spielstand {
   const grund = pruefeGegenstandkauf(stand, id);
   if (grund) throw new Spielfehler('gegenstandNichtKaeuflich', grund);
   const g = id as GegenstandId;
-  const preis = preisVon(GEGENSTAENDE[g].herkunft)!;
+  const preis = preisVon(stand, GEGENSTAENDE[g].herkunft)!;
   return {
     ...stand,
     gestuet: { ...stand.gestuet, geld: Math.round((stand.gestuet.geld - preis) * 10) / 10 },

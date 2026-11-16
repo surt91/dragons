@@ -28,7 +28,7 @@ import { writeFileSync } from 'node:fs';
 import {
   type Disziplin, DISZIPLINEN, type Drache, type Liga, type SpielArt, FARBSCHLAG, KOSTEN, VERMITTLUNG, ZUCHTBUCH, type Spielstand, type Veranstaltung, istSpielArt, LIGA_REIHENFOLGE, bindungsstufe, eigeneDrachen,
   festtagInWoche, gegnerfeld, generation, hauptart, kalender, lebensphase, phaenotypVon, schauwert, stallDrachen, standardtreue,
-  startaussicht, pruefeStart, aussehenVon, basiswert,
+  startaussicht, pruefeStart, aussehenVon, basiswert, stellwerte,
 } from '../src/index.ts';
 import { type Haltung, type Handlung, type Spielerprofil, spiele } from './spieler.ts';
 
@@ -165,8 +165,8 @@ const median = (xs: readonly number[]): number => {
 const mittel = (xs: readonly number[]): number => (xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : NaN);
 
 /** Dritter im NPC-Feld (Schau, erwartetes Ergebnis) je Liga an einem Festtag mit Funkendrachen-Artklasse oder offener Klasse. */
-function npcDritter(seed: number, v: Veranstaltung): number {
-  const feld = gegnerfeld(seed, v).map((g) => g.erwartet).sort((a, b) => b - a);
+function npcDritter(s: Spielstand, v: Veranstaltung): number {
+  const feld = gegnerfeld(s.zufall.seed, v, stellwerte(s)).map((g) => g.erwartet).sort((a, b) => b - a);
   return feld[2] ?? 0;
 }
 
@@ -266,7 +266,7 @@ function lauf(seed: number, profil: Spielerprofil): Lauf {
     if (!moeglich) j.festtageOhneMoeglichkeit++;
     if (!hs.some((h) => h.start)) j.festtageOhneStart++;
     for (const v of f.veranstaltungen) {
-      if (v.disziplin === 'schau' && (v.klasse === (ZIELART ?? 'funkendrache') || v.klasse === 'offen')) npc[v.liga].push(npcDritter(s.zufall.seed, v));
+      if (v.disziplin === 'schau' && (v.klasse === (ZIELART ?? 'funkendrache') || v.klasse === 'offen')) npc[v.liga].push(npcDritter(s, v));
     }
   };
 

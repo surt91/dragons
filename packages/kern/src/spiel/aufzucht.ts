@@ -9,6 +9,7 @@
  */
 import type { Phaenotyp } from '../genetik/phaenotyp.ts';
 import { AUFNAHME, AUFZUCHT, BEDARF, FUTTER, NAEHRSTOFF_JE_ATTRIBUT, TRAINING } from './daten/aufzucht.ts';
+import type { Stellwerte } from './daten/schwierigkeit.ts';
 import { EIGENHEITEN_ZUWEISUNG, ERFAHRUNG } from './daten/drachenleben.ts';
 import { erfahrungsZuwachs } from './drachenleben.ts';
 import { eigenerDrache, kalender, mitDrache, neueId, reifeZiel } from './grundlagen.ts';
@@ -24,12 +25,12 @@ export interface Versorgung {
   readonly deckung: Readonly<Record<Naehrstoff, number>>;
   /** Allgemeine Versorgung 0–1 (Protein, Fett, Mineralien). */
   readonly gesamt: number;
-  /** Futterkosten je Woche. */
+  /** Futterkosten je Woche (Futterpreise nach dem Grad, `stellwerte`). */
   readonly kosten: number;
 }
 
-/** Versorgung eines Tieres mit einem Plan in einer Lebensphase und Jahreszeit. */
-export function versorgung(plan: Plan, phase: Lebensphase, jahreszeit: Jahreszeit): Versorgung {
+/** Versorgung eines Tieres mit einem Plan in einer Lebensphase und Jahreszeit; `w` aus `stellwerte(stand)`. */
+export function versorgung(plan: Plan, phase: Lebensphase, jahreszeit: Jahreszeit, w: Stellwerte): Versorgung {
   const aufnahme = AUFNAHME[phase];
   const zufuhr = Object.fromEntries(NAEHRSTOFFE.map((n) => [n, 0])) as Record<Naehrstoff, number>;
   let kosten = 0;
@@ -45,7 +46,8 @@ export function versorgung(plan: Plan, phase: Lebensphase, jahreszeit: Jahreszei
     deckung[n] = bedarf > 0 ? zufuhr[n] / bedarf : 1;
   }
   const gesamt = (Math.min(1, deckung.protein) + Math.min(1, deckung.fett) + Math.min(1, deckung.mineralien)) / 3;
-  return { deckung, gesamt, kosten: Math.round(kosten * 10) / 10 };
+  // Faktor des Grads auf die Summe (wie `futterpreis` je Portion).
+  return { deckung, gesamt, kosten: Math.round(kosten * w.preise * 10) / 10 };
 }
 
 /** Trainingswirkung je Lebensphase: Jungdrachen erstes Training, Halbstarke und Adulte voll. */
@@ -107,10 +109,10 @@ export function trainiereSelbst(d: Drache, disziplin: Disziplin, phase: Lebensph
 
 /** Eine Woche Fütterung, Wachstum und Training nach Plan für einen Drachen. */
 export function entwickleDrache(
-  d: Drache, plan: Plan, phase: Lebensphase, woche: number, ph: Phaenotyp, optionen: EntwicklungsOptionen = {},
+  d: Drache, plan: Plan, phase: Lebensphase, woche: number, ph: Phaenotyp, w: Stellwerte, optionen: EntwicklungsOptionen = {},
 ): Wochenentwicklung {
   const { jahreszeit } = kalender(woche);
-  const v = versorgung(plan, phase, jahreszeit);
+  const v = versorgung(plan, phase, jahreszeit, w);
   const c = v.deckung;
   const ereignisse: Ereignis[] = [];
   const alter = woche + 1 - d.geschluepft;

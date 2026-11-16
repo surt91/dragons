@@ -10,7 +10,7 @@ import {
 import { frischesAngebot } from '../../src/spiel/markt.ts';
 import { legeEier } from '../../src/spiel/zucht.ts';
 import { schluepfling } from '../../src/spiel/erzeugung.ts';
-import { fuegeTierHinzu, leeresGestuet } from './hilfen.ts';
+import { OHNE_GRAD, fuegeTierHinzu, leeresGestuet } from './hilfen.ts';
 
 const LINDWURM_RUF = (() => {
   const v = SPIEL_ART.lindwurm.verbreitung;
@@ -144,7 +144,7 @@ describe('Lindwurm im Spiel: Standard, Artklasse, Händler, Deckkatalog (ADR 001
     expect(pruefeStart(t, klasse.id, m)).toBeNull();
     const funken = fest.veranstaltungen.find((v) => v.liga === 'dorf' && v.klasse === 'funkendrache')!;
     expect(pruefeStart(t, funken.id, m)).toMatch(/Artklasse/);
-    for (let seed = 1; seed <= 5; seed++) expect(gegnerfeld(seed, klasse).every((g) => g.art === 'lindwurm')).toBe(true);
+    for (let seed = 1; seed <= 5; seed++) expect(gegnerfeld(seed, klasse, OHNE_GRAD).every((g) => g.art === 'lindwurm')).toBe(true);
     expect(standardvergleich(t, m)).toMatchObject({ art: 'lindwurm', naechsterStandard: false });
     // Die Rangliste nennt die Gastgestüte als Feld, nicht über ihren Namen.
     const n = bereiteStartVor(t, klasse.id, m);
@@ -237,9 +237,9 @@ describe('Bodenrennen: Rennklasse nach Bauplan (ADR 0017)', () => {
         const boden = f.veranstaltungen.find((v) => v.liga === liga && v.rennklasse === 'boden')!;
         const flug = f.veranstaltungen.find((v) => v.liga === liga && v.rennklasse === 'flug')!;
         for (let seed = 1; seed <= 4; seed++) {
-          const feld = gegnerfeld(seed, boden);
+          const feld = gegnerfeld(seed, boden, OHNE_GRAD);
           expect(feld.every((g) => g.art === 'lindwurm')).toBe(true);
-          expect(gegnerfeld(seed, flug).some((g) => g.art === 'lindwurm')).toBe(false);
+          expect(gegnerfeld(seed, flug, OHNE_GRAD).some((g) => g.art === 'lindwurm')).toBe(false);
           b.push(...feld.map((g) => g.basiswert));
         }
       }

@@ -8,7 +8,7 @@ import type { SpielArt } from './daten/arten.ts';
 import type { RivalenAnlass } from './daten/rivalen.ts';
 import type { RivaleId } from './daten/wettbewerb.ts';
 import type { FundstueckId } from './daten/trophaeenzimmer.ts';
-import type { GegenstandId, GeruechtId } from './daten/abenteuer.ts';
+import type { BeinameId, GegenstandId, GeruechtId } from './daten/abenteuer.ts';
 import type { GlueckId } from './daten/gluecksbringer.ts';
 import type { ErbkrankheitId } from '../daten/erbkrankheiten.ts';
 import type { AllelId, Genom, Geschlecht, LocusId } from '../genetik/typen.ts';
@@ -165,7 +165,8 @@ export interface Praegung {
 export type LebensbuchArt =
   | 'schlupf' | 'ankunft' | 'namensgebung' | 'phasenwechsel' | 'zuchtreif' | 'eigenheit' | 'vorliebe' | 'bindung'
   | 'ersterStart' | 'sieg' | 'titel' | 'nachkommen' | 'abgabe' | 'ruhestand' | 'abschied'
-  | 'kinderstube' | 'zuchtbuch' | 'erfolg' | 'ausflug' | 'fundstueck' | 'technik' | 'expedition' | 'werkbank' | 'blessur';
+  | 'kinderstube' | 'zuchtbuch' | 'erfolg' | 'ausflug' | 'fundstueck' | 'technik' | 'expedition' | 'werkbank' | 'blessur'
+  | 'beiname';
 
 export interface LebensbuchEintrag {
   readonly woche: number;
@@ -261,6 +262,11 @@ export interface Drache {
    * Spielständen, denn ohne Ritual gab es nie eine solche Kreuzung.
    */
   readonly ausRitual?: boolean;
+  /**
+   * Beiname aus einem Abenteuer (`BEINAMEN`, ADR 0032), als Kennung; der Text folgt aus dem Geschlecht. Fehlt = keiner.
+   * Der erste bleibt.
+   */
+  readonly beiname?: BeinameId;
   readonly letzteVerpaarung: number | null;
   readonly letztesGelege: number | null;
   readonly titel: readonly string[];

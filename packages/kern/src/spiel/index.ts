@@ -67,6 +67,7 @@ export {
 } from './daten/ausfluege.ts';
 export {
   GEGENSTAENDE, GEGENSTAND_IDS, GERUECHTE, GERUECHT_IDS, ABENTEUER_TEXTE, type GegenstandDef, type GegenstandHerkunft, type GeruechtDef,
+  BEINAMEN, BEINAME_IDS, beinameDef, type BeinameDef, type BeinameId,
 } from './daten/abenteuer.ts';
 export {
   SCHATZSUCHEN, SCHATZSUCHE_IDS, SCHATZSUCHE_DER_SZENE, ABENTEUER_DER_SZENE, AUSFLUG_SZENEN, schatzsucheSzenen, quelleAlsVoraussetzung,
@@ -201,7 +202,7 @@ export {
 } from './eier.ts';
 export {
   bindungsstufe, bindungsstufeDef, stimmungDef, hatEigenheit, verborgenes, benenneDrache, pruefeName,
-  schickeInRuhestand, pruefeRuhestand, ahnengalerie, erfahrungsFaktor, istGepraegt, wesenZuege, staerksterWesenszug, type Verborgenes,
+  schickeInRuhestand, pruefeRuhestand, ahnengalerie, erfahrungsFaktor, istGepraegt, wesenZuege, beinameVon, staerksterWesenszug, type Verborgenes,
 } from './drachenleben.ts';
 export { markiereGelesen, markiereAlleGelesen, ungelesenePost, raeumeEinladungenAuf, briefTon, ABSENDER } from './post.ts';
 export { POST_MAX, ZEITRAUM_BRIEFE_MAX, EINLADUNG_AUFBEWAHREN_WOCHEN, BRIEF_TON, AMTLICHER_GRUSS } from './daten/post.ts';

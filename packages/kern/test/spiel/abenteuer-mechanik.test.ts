@@ -7,7 +7,7 @@ import type { AusflugSzeneDef } from '../../src/spiel/daten/ausfluege.ts';
 import type { AbenteuerDef } from '../../src/spiel/daten/abenteuerketten.ts';
 import {
   AUSFLUG_SZENEN, type AbenteuerId, type Drache, type Spielstand, abenteuerbuchSeite, abenteuerSzenen, beginneAusflug, geruechtBezuege,
-  laufenderAusflug, pruefeAusflugswahl, pruefeWeiter, waehleImAusflug, wesenZuege,
+  deserialisiere, laufenderAusflug, pruefeAusflugswahl, pruefeWeiter, serialisiere, sichtbareInfo, waehleImAusflug, wesenZuege,
 } from '../../src/index.ts';
 import { fuegeTierHinzu, leeresGestuet } from './hilfen.ts';
 
@@ -74,7 +74,24 @@ const TEST = vi.hoisted(() => {
       ],
     },
   };
-  return { szenen, abenteuer };
+  szenen.push({
+    id: 'test-name', ziel: 'wald', titel: 'Der Name', text: '{name} hört zu.',
+    voraussetzungen: [{ art: 'geruecht', geruecht: 'koehlerin' }, { art: 'gegenstand', gegenstand: 'fernrohr' }],
+    wahl: [
+      { text: 'Sturm', ergebnis: { text: 'Sturm.', bindung: 1, beiname: 'sturm' as never } },
+      { text: 'Ruhe', ergebnis: { text: 'Ruhe.', bindung: 1, beiname: 'ruh' as never } },
+    ],
+  });
+  const beinamen: Record<string, { maennlich: string; weiblich: string }> = {
+    sturm: { maennlich: 'Sturmgänger', weiblich: 'Sturmgängerin' },
+    ruh: { maennlich: 'Wolkenruh', weiblich: 'Wolkenruh' },
+  };
+  return { szenen, abenteuer, beinamen };
+});
+
+vi.mock('../../src/spiel/daten/abenteuer.ts', async (original) => {
+  const echt = await original<typeof import('../../src/spiel/daten/abenteuer.ts')>();
+  return { ...echt, BEINAMEN: TEST.beinamen, BEINAME_IDS: Object.keys(TEST.beinamen), beinameDef: (id: string) => TEST.beinamen[id] };
 });
 
 vi.mock('../../src/spiel/daten/abenteuerketten.ts', async (original) => {
@@ -237,5 +254,28 @@ describe('Abenteuer als Tabelle', () => {
     expect(t3.szenen).toEqual(['tp-4', 'tp-5']);
     expect(eintrag(t3.stand)).toMatchObject({ zustand: 'abgeschlossen', naechster: null, andererWeg: true });
     expect(abenteuerbuchSeite(t3.stand, 'wald')!.eintraege.find((e) => e.art === 'abenteuer')).toBeDefined();
+  });
+});
+
+describe('Beiname', () => {
+  it('eine Wahl vergibt ihn als Kennung am Drachen; der Text folgt dem Geschlecht; der erste bleibt; er übersteht das Speichern', () => {
+    const { s, id } = gestuet();
+    expect(s.drachen[id]!.beiname).toBeUndefined();
+    expect(sichtbareInfo(s, id)!.beiname).toBeNull();
+    const r = waehleImAusflug(mitSzene(s, id, 'test-name'), 0);
+    const d = r.stand.drachen[id]!;
+    expect(d.beiname).toBe('sturm');
+    expect(sichtbareInfo(r.stand, id)!.beiname).toBe('Sturmgängerin');
+    expect(r.ergebnis.wirkungen).toContain('Beiname: Sturmgängerin');
+    expect(d.lebensbuch.filter((e) => e.art === 'beiname')).toHaveLength(1);
+    // Ein zweiter Beiname ändert nichts.
+    const r2 = waehleImAusflug(mitSzene(r.stand, id, 'test-name'), 1);
+    expect(r2.stand.drachen[id]!.beiname).toBe('sturm');
+    expect(r2.ergebnis.wirkungen.some((w) => w.startsWith('Beiname'))).toBe(false);
+    expect(deserialisiere(serialisiere(r2.stand)).drachen[id]!.beiname).toBe('sturm');
+    // Männliche Form.
+    const m = gestuet();
+    const mann = { ...m.s, drachen: { ...m.s.drachen, [m.id]: { ...m.s.drachen[m.id]!, geschlecht: 'maennlich' as const } } };
+    expect(sichtbareInfo(waehleImAusflug(mitSzene(mann, m.id, 'test-name'), 0).stand, m.id)!.beiname).toBe('Sturmgänger');
   });
 });

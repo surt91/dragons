@@ -9,7 +9,7 @@
  */
 import type { ArtId } from '../../daten/referenz-aussehen.ts';
 import type { Beschaeftigung, Disziplin, EigenheitId, Lebensphase, Leistungsattribut } from '../typen.ts';
-import type { GegenstandId, GeruechtId } from './abenteuer.ts';
+import type { BeinameId, GegenstandId, GeruechtId } from './abenteuer.ts';
 import type { ProbenKulisse } from './minispiele.ts';
 import type { FundstueckId } from './trophaeenzimmer.ts';
 import type { GlueckId } from './gluecksbringer.ts';
@@ -99,6 +99,8 @@ export interface AusflugErgebnisDef {
    * Hat ihn der Empfänger schon, bleibt es beim Text.
    */
   readonly gluecksbringer?: GlueckId;
+  /** Ein Beiname für den Drachen (`BEINAMEN`, ADR 0032); hat er schon einen, bleibt der erste. */
+  readonly beiname?: BeinameId;
   /** Etwas Erschöpfung (anstrengende Wahl). */
   readonly erschoepfung?: number;
   /** Die Wahl schließt die Szene ab (z. B. Schatz gefunden): Danach kommt sie nicht wieder. */

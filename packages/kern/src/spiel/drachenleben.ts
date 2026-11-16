@@ -7,6 +7,7 @@ import type { Phaenotyp } from '../genetik/phaenotyp.ts';
 import type { Zufall } from '../zufall.ts';
 import { FUTTER } from './daten/aufzucht.ts';
 import { WESEN_ZUEGE, type WesenZug } from './daten/ausfluege.ts';
+import { type BeinameId, beinameDef } from './daten/abenteuer.ts';
 import {
   BESCHAEFTIGUNGEN, BINDUNG, BINDUNGSSTUFEN, type BindungsstufeDef, EIGENHEITEN, EIGENHEITEN_ZUWEISUNG, ERFAHRUNG,
   LEBEN, type Neigung, STIMMUNGEN, type StimmungDef, VORLIEBEN_ERBGANG, VORLIEBEN_PRAEGUNG,
@@ -239,6 +240,18 @@ export function deckeZufaelligAuf(
   const kandidaten = verborgenes(d).filter(auswahl);
   if (kandidaten.length === 0 || !zufall.chance(chance)) return { drache: d, ereignis: null };
   return deckeAuf(d, zufall.auswahl(kandidaten), woche, quelle);
+}
+
+// ---------------------------------------------------------------- Beiname
+
+/** Der Beiname des Drachen in seiner Geschlechtsform (ADR 0032), oder `null`, wenn er keinen hat. */
+export function beinameVon(d: Pick<Drache, 'beiname' | 'geschlecht'>): string | null {
+  return d.beiname === undefined ? null : beinameDef(d.beiname)[d.geschlecht];
+}
+
+/** Vergibt einen Beinamen, wenn der Drache noch keinen hat (der erste bleibt); sonst bleibt er, wie er ist. */
+export function mitBeiname(d: Drache, beiname: BeinameId): Drache {
+  return d.beiname === undefined ? { ...d, beiname } : d;
 }
 
 // ---------------------------------------------------------------- Wesen

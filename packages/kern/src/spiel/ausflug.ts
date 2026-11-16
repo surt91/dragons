@@ -43,7 +43,8 @@ import {
   type TagErgebnis, abschliessen, mitTagesStimmung, nutzeTag, pruefeBesondererTag, tagesBindung, zahlText,
 } from './besondere-tage.ts';
 import {
-  type Verborgenes, deckeZufaelligAuf, erfahrungsZuwachs, hatEigenheit, mitLebensbuch, verborgenes, wesenZuege,
+  type Verborgenes, beinameVon, deckeZufaelligAuf, erfahrungsZuwachs, hatEigenheit, mitBeiname, mitLebensbuch, verborgenes,
+  wesenZuege,
 } from './drachenleben.ts';
 import { auspraegung, fuelleText, hauptart, istEigen, lebensphase, mitDrache, zufallsstrom } from './grundlagen.ts';
 import { BESONDERE_FUNDSTUECKE } from './daten/trophaeenzimmer.ts';
@@ -376,6 +377,13 @@ export function waehleImAusflug(
     wirkungen.push(`Fundstück fürs Lebensbuch: ${e.fundstueck}`);
   }
   d = mitLebensbuch(d, { woche: s.woche, art: 'ausflug', text: `Ausflug ${ziel.richtung}: ${fuelleText(def.titel, d)}.`, bezug: def.id });
+  // Beiname: nur der erste bleibt.
+  if (e.beiname !== undefined && d.beiname === undefined) {
+    d = mitBeiname(d, e.beiname);
+    const name = beinameVon(d)!;
+    d = mitLebensbuch(d, { woche: s.woche, art: 'beiname', text: `Bekam den Beinamen „${name}“.`, bezug: def.id });
+    wirkungen.push(`Beiname: ${name}`);
+  }
   let besonderes: ReturnType<typeof nimmFundstueckAuf> | null = null;
   if (e.besonderesFundstueck) {
     besonderes = nimmFundstueckAuf(s, e.besonderesFundstueck, d.id);

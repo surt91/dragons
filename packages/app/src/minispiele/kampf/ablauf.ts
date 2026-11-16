@@ -28,8 +28,6 @@ export const KAMPF_TEMPO = {
   fein: 0.55,
   /** Bis zum Höhepunkt der Ausführungen (Vorstoß 0,52 s, Odem 0,7 s in der Darstellung); dann fällt der Treffer. */
   ausfuehrung: 0.75,
-  /** So lange fährt die Kamera an den Gegner heran bzw. zurück. */
-  kamera: 0.45,
   /** Band fällt, Richter zeigt den Punkt, die Ausführungen laufen zu Ende (Odem 1,8 s, Schweifhieb 1,4 s). */
   treffer: 1.4,
   /** Verbeugen am Ende, bevor das Ergebnis kommt. */

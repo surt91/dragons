@@ -140,19 +140,6 @@
   /** Reicht die Kraft für keines der starken Kommandos (Vorstoß, Odem), keucht der Drache (Kern: `fehltKraft`). */
   const keucht = (k: Kampfaufgabe['eigen'], seite: Seite): boolean => kampf.fehltKraft(k, seite, 'vorstoss') && kampf.fehltKraft(k, seite, 'odem');
 
-  /** „Genauer hinsehen“: In der Ansage blendet ein vergrößertes Bild des Gegners ein (seine Zeichen sind klein), zur Ausführung wieder aus. */
-  function kamera(a: Ablauf, seit: number): number {
-    switch (a.phase) {
-      case 'ansage': return Math.min(1, seit / KAMPF_TEMPO.kamera);
-      case 'wahl': return 1;
-      case 'ausfuehrung': return Math.max(0, 1 - seit / KAMPF_TEMPO.kamera);
-      case 'treffer':
-      case 'ende':
-        return 0;
-      default: return a.phase satisfies never;
-    }
-  }
-
   /** Was die Figuren gerade tun, welche Bänder hängen, ob eines fällt und wem der Richter den Punkt zeigt. */
   function bildDaten(t: number) {
     const a = ab;
@@ -212,7 +199,7 @@
     }
     return {
       ringregel: aufgabe.ringregel, zeit: t, bewegung: !bewegungReduziert(), richter: richter.bild, punkt,
-      abstand: paar?.abstand ?? OHNE_FIGUR_ABSTAND, kamera: kamera(a, seit),
+      abstand: paar?.abstand ?? OHNE_FIGUR_ABSTAND,
       eigen: { figur: paar?.eigen ?? null, wunsch: eigen, t: tE, baender: haengendeBaender(s.eigen.baender), verloren: verloren.eigen, abriss: abrissE, keucht: keucht(aufgabe.eigen, s.eigen) },
       gegner: { figur: paar?.gegner ?? null, wunsch: gegnerW, t: tG, baender: haengendeBaender(s.gegner.baender), verloren: verloren.gegner, abriss: abrissG, keucht: keucht(aufgabe.gegner, s.gegner) },
     };

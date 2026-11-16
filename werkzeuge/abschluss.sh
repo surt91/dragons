@@ -108,7 +108,7 @@ if [[ $lokal == 0 ]]; then
     # (so geschehen am 2026-11-16 bei 541 MB frei). Unter der Schwelle – Reserve und zwei Worker nach `worker_zahl` in
     # abschluss-lauf.sh – läuft er darum lokal.
     frei="$(ssh -o BatchMode=yes "$host" 'nvidia-smi --query-gpu=memory.free --format=csv,noheader,nounits' 2> /dev/null | head -1 | tr -dc 0-9)"
-    if [[ -n "$frei" ]] && (( frei < ${ABSCHLUSS_GRAFIK_MB:-1900} )); then
+    if [[ -n "$frei" ]] && (( frei < ${ABSCHLUSS_GRAFIK_MB:-3200} )); then
       lokal=1
       ort="Grafikspeicher des Rechenservers knapp ($frei MB frei) – Lauf lokal"
       echo "$ort"

@@ -13,7 +13,7 @@ Stand: 2026-11-16. `main` ist gepusht: Trainingsplatz und Trophäenzimmer stehen
 - **Zuschnitt für 1.0** hat der Auftraggeber am 2026-11-17 Punkt für Punkt entschieden; er steht in der [Roadmap](roadmap.md) unter Phase 5 (Markt und Aufträge klein, Schlag und Rasse nach 1.0, Altersklassen nur Idee, Drachenleben, Labor mit Codex, Malerin mit Porträts und verschlossenem Atelier, Ahnengalerie-Gebäude entfällt). Reihenfolge danach: Rivalen-Begegnung und Kampfturnier, Szenenbild im Ausflugsfenster mit Probebild, Horn-Abenteuer, Eigenheiten und Abschied, Lieferaufträge und Deckanfragen, Geräte und Codex, Hort, Atelier.
 - In `main` seit 2026-11-17 (`befunde-kontor`): Trainingsplatz auf der Übersicht vom Kontor abgerückt, Abenteuerbuch auf dem Schreibtisch neu gemalt (abzunehmen: kleiner als vorher), Schwer verstellt auch das laufende Spiel.
 
-Solange ein Bilder-Agent erzeugt, die Abschlussprüfung mit `--lokal` fahren: Zweimal verloren Tests auf dem Server dabei die Grafikkarte.
+Die Abschlussprüfung läuft ohne `--lokal`: Das Skript wählt nach dem freien Grafikspeicher des Rechenservers Worker oder den lokalen Lauf, auch wenn gerade Bilder erzeugt werden. Scheitert ein Lauf auf dem Server (etwa „Grafikkarte verloren“), einmal mit `--lokal` wiederholen. (vom Auftraggeber entschieden, 2026-11-17)
 
 Arbeitsweise für Zweige: je Agent ein eigener Worktree (`.claude/worktrees/`) mit eigenem Zweig; sie mergen und pushen nicht selbst. Zusammenführen: Zweig für Zweig nach `main` mergen (die Dateien in `design/beobachtungen/` haben einen union-Merge; danach auf doppelte Zeilen sehen), dann Tests, Typprüfung und `werkzeuge/abschluss.sh`, dann pushen (Regel in der [`CLAUDE.md`](../CLAUDE.md)). Fertige Worktrees und Zweige danach entfernen.
 

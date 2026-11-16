@@ -76,13 +76,15 @@ schritt() {
 # der Speicher nicht, scheitert dort eine Speicheranforderung (ANGLE/Vulkan: „A device memory allocation has failed“), der
 # GPU-Prozess stürzt ab und startet ohne Vulkan neu – der Browser hat dann kein WebGL mehr, Drachen und Bühne bleiben
 # ungezeichnet. Mit 16 Workern geschah das neben dem geladenen Modell des Bildservers in jedem Lauf dutzendfach.
-# Rechnung: (frei − 1 GB Reserve) / 450 MB. Ohne nvidia-smi (lokal, andere Grafikkarten) zählen nur die Kerne.
+# Rechnung, bewusst vorsichtig: (frei − 2 GB Reserve) / 600 MB. Gemessen wird nur einmal zu Beginn; ein Bildauftrag oder
+# ein zweiter Prüflauf, der danach startet, nimmt sich seinen Speicher erst später – dafür sind Reserve und Aufschlag da.
+# Ohne nvidia-smi (lokal, andere Grafikkarten) zählen nur die Kerne.
 worker_zahl() {
   local kerne n frei
   kerne="$(nproc 2> /dev/null || echo 2)"
   n=$(( kerne / 2 > 8 ? 8 : kerne / 2 ))
   if frei="$(nvidia-smi --query-gpu=memory.free --format=csv,noheader,nounits 2> /dev/null | head -1 | tr -dc 0-9)" && [[ -n "$frei" ]]; then
-    (( (frei - 1000) / 450 < n )) && n=$(( (frei - 1000) / 450 ))
+    (( (frei - 2000) / 600 < n )) && n=$(( (frei - 2000) / 600 ))
     echo "Grafikspeicher frei: $frei MB" >&2
   fi
   echo $(( n < 1 ? 1 : n ))

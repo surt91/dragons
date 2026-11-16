@@ -41,6 +41,10 @@ scp -r "$RECHEN_HOST:/tmp/drachen/leistung-ergebnis/x" werkzeuge/leistung/ergebn
 - **Kern** (`--nur kern`, `kern.mjs`): Dauer je Testdatei, die langsamsten einzeln mit einem Worker wiederholt und unter
   `--cpu-prof`, dazu eine kleine Langzeit-Probe (2 Seeds, 3 Jahre).
 
+**Pixelgleichheit** nach Änderungen am Zeichnen: `pixelgleich.mjs` zeichnet über `pixel/` (Vite-Seite aus dem Quellstand)
+37 feste Bilder des Renderers in wechselnden Größen und vergleicht ihre Hashes; vorher mit `--speichern`, nachher mit
+`--vergleich` (Rückgabe 1 bei Abweichung), je Grafik (`--grafik gpu|swiftshader`) auf demselben Rechner.
+
 Ausgabe: `ergebnis.json` (alles), `tabelle.txt` (lesbar: Median ± halber Quartilsabstand, Spanne, n), `profile/`
 (`.cpuprofile` zum Öffnen in den DevTools, `.trace.json` für `chrome://tracing` bzw. Perfetto).
 

@@ -579,14 +579,18 @@ describe('Starts und Nennungen je Festtag', () => {
       if (e.ergebnis.platz === 1) siege++;
       if (r.meisterschaft) {
         expect(e.ergebnis).toMatchObject({ platz: 1, meisterschaft: true, preisgeld: Math.round(190 * 1.5) });
-        expect(t.drachen[stark.id]!.titel).toContain('Dorfmeister Rennen, Jahr 1');
-        expect(t.post.at(-1)!.text).toMatch(/Dorfmeister Rennen/);
+        expect(t.drachen[stark.id]!.titel).toContain('Dorfmeister im Rennen');
+        expect(t.post.at(-1)!.text).toMatch(/Dorfmeister im Rennen/);
         expect(pokale(t).at(-1)).toMatchObject({ meisterschaft: true });
       }
     }
     expect(siege).toBe(4);
     expect(t.drachen[stark.id]!.titel).toContain('Champion Rennen');
-    expect(t.drachen[stark.id]!.titel).toContain('Dorfmeister Rennen, Jahr 1');
+    expect(t.drachen[stark.id]!.titel).toContain('Dorfmeister im Rennen');
+    // Titel ohne Jahr, jeder höchstens einmal (Spieltest 2, Nr. 20)
+    const titel = t.drachen[stark.id]!.titel;
+    expect(titel.filter((x) => /Jahr/.test(x))).toEqual([]);
+    expect(new Set(titel).size).toBe(titel.length);
   });
 
   it('Personal: Stallbursche mit Erwartungswert 0,40, Coaches 0,40 + 0,05 je Skill-Punkt; Streuung sinkt mit dem Skill', () => {

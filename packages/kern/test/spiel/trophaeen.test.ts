@@ -48,7 +48,7 @@ describe('Trophäen: Stapel und Auswahl', () => {
     };
     const t = trophaeen(s);
     expect(t.map((x) => x.art)).toEqual(['meisterpokal', 'ehrenteller', 'urkunde', 'pokal', 'rosette']);
-    expect(t[0]).toMatchObject({ name: 'Dorfmeister Rennen, Jahr 1', einzelstueck: true, anzahl: 1 });
+    expect(t[0]).toMatchObject({ name: 'Dorfmeister im Rennen, Jahr 1', einzelstueck: true, anzahl: 1 });
     expect(t[1]!.name).toMatch(/^Gestüt des Jahres/);
     expect(t[2]!.name).toBe('Farbschlag „Mondweiß“');
     // der Meistersieg liegt nicht zusätzlich im Stapel

@@ -239,7 +239,7 @@ function luftholenDazu(f: Gliederfigur, p: Stellung, s: number, t: number, m: Mo
   const pr = profil(f), h = hb(f);
   neigen(f, p, pr.aufrichten * 0.8 * s);
   p.dy += 0.04 * h * s;
-  vorderleib(f, p, pr.vorderleib * 1.2 * s);
+  vorderleib(f, p, pr.vorderleib * 1.7 * s);
   hals(f, p, pr.luftHals * s, 8 * s);
   blick(f, p, 46, s);
   p.atem += (m.atmen ? 0.1 + 0.03 * Math.sin((TAU * t) / 1.8) : 0.1) * s;

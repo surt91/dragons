@@ -8,16 +8,28 @@
  *
  * Die Szene wird gewichtet gewählt: Szenen, die zu Eigenheiten, Art, Wesen oder Lieblingsbeschäftigung passen, kommen
  * öfter; die zuletzt erlebten werden gemieden, solange es am Ziel andere gibt. In Frage kommen nur Szenen, deren
- * Voraussetzungen erfüllt sind, die nicht abgeschlossen sind und in denen mindestens eine Wahl möglich ist.
+ * Voraussetzungen erfüllt sind, die nicht abgeschlossen sind und in denen mindestens eine Wahl möglich ist. Ist am Ziel
+ * ein Schritt einer Schatzsuche möglich, kommt er vor allen anderen (auch wenn er zuletzt erlebt wurde): Wer mit dem
+ * Gerücht und der Ausrüstung kommt, findet die Fortsetzung.
+ *
+ * Eine Wahl kann eine Probe verlangen (`abenteuer-probe.ts`): Die App holt die Aufgabe mit `ausflugsProbe`, lässt das
+ * Minispiel spielen oder abwählen und übergibt das Ergebnis an `waehleImAusflug`. Misslingt die Probe, gilt das zweite
+ * Ergebnis der Wahl (`misslungen`); es schließt nie ab.
  *
  * Mit der Wahl merkt sich das Gestüt die Szene dauerhaft (`stand.ausfluege.erlebt`): wie oft, wann und mit wem zuerst,
- * welche Wahlen schon getroffen wurden und ob eine Wahl sie abgeschlossen hat.
+ * welche Wahlen schon getroffen wurden und ob eine Wahl sie abgeschlossen hat. Gerüchte und gefundene Gegenstände kommen
+ * in `stand.ausfluege.geruechte` bzw. `.gegenstaende`.
  */
 import type { Zufall } from '../zufall.ts';
 import {
-  AUSFLUG, AUSFLUGSZIELE, AUSFLUG_SZENEN, type AusflugSzeneDef, type AusflugVoraussetzung, type AusflugszielDef,
+  AUSFLUG, AUSFLUGSZIELE, type AusflugErgebnisDef, type AusflugSzeneDef, type AusflugVoraussetzung, type AusflugszielDef,
   type AusflugszielId,
 } from './daten/ausfluege.ts';
+import { GEGENSTAENDE } from './daten/abenteuer.ts';
+import { PROBEN_KULISSEN } from './daten/minispiele.ts';
+import { AUSFLUG_SZENEN, SCHATZSUCHE_DER_SZENE } from './daten/schatzsuchen.ts';
+import { type ProbenAusfuehrung, type ProbenErgebnis, werteProbeAus } from './abenteuer-probe.ts';
+import { alleErfuellt, szeneMoeglich, voraussetzungErfuellt } from './voraussetzungen.ts';
 import { TAETIGKEITEN } from './daten/drachenleben.ts';
 import { DISZIPLIN_NAMEN } from './daten/wettbewerb.ts';
 import { reitGrund } from './bindungsmomente.ts';
@@ -84,39 +96,21 @@ function treffer(szene: AusflugSzeneDef, d: Drache): number {
     + (p.beschaeftigung?.includes(d.vorlieben.beschaeftigung) ? 1 : 0);
 }
 
-/** Ist eine Voraussetzung im Stand der Ausflüge erfüllt? */
-export function voraussetzungErfuellt(v: AusflugVoraussetzung, a: Ausflugsstand): boolean {
-  switch (v.art) {
-    case 'erlebt': return a.erlebt[v.szene] !== undefined;
-    case 'abgeschlossen': return a.erlebt[v.szene]?.abgeschlossen !== undefined;
-    case 'geruecht': return a.geruechte.includes(v.geruecht);
-    case 'gegenstand': return a.gegenstaende.includes(v.gegenstand);
-    default: {
-      const unbekannt: never = v;
-      throw new Error(`Unbekannte Voraussetzung ${JSON.stringify(unbekannt)}`);
-    }
-  }
-}
+export { szeneMoeglich, voraussetzungErfuellt };
 
-function alleErfuellt(liste: readonly AusflugVoraussetzung[] | undefined, a: Ausflugsstand): boolean {
-  return (liste ?? []).every((v) => voraussetzungErfuellt(v, a));
-}
-
-/** Kann die Szene vorkommen? Voraussetzungen erfüllt, nicht abgeschlossen, mindestens eine Wahl möglich. */
-export function szeneMoeglich(def: AusflugSzeneDef, a: Ausflugsstand): boolean {
-  return a.erlebt[def.id]?.abgeschlossen === undefined && alleErfuellt(def.voraussetzungen, a)
-    && def.wahl.some((w) => alleErfuellt(w.voraussetzungen, a));
-}
-
-/** Wählt die Szene am Ziel: passende öfter, zuletzt erlebte nicht so bald wieder. */
+/**
+ * Wählt die Szene am Ziel: ein möglicher Schritt einer Schatzsuche zuerst; sonst passende öfter, zuletzt erlebte nicht
+ * so bald wieder.
+ */
 export function waehleSzene(
   stand: Spielstand, d: Drache, ziel: AusflugszielId, zufall: Zufall, szenen: readonly AusflugSzeneDef[] = AUSFLUG_SZENEN,
 ): AusflugSzeneDef {
   const alle = szenen.filter((x) => x.ziel === ziel && szeneMoeglich(x, stand.ausfluege));
   if (alle.length === 0) throw new Error(`Am Ausflugsziel ${ziel} ist keine Szene möglich.`);
+  const schritte = alle.filter((x) => SCHATZSUCHE_DER_SZENE.has(x.id));
   const verlauf = stand.zuwendung.szenen;
   const kuerzlich = new Set(verlauf.slice(-AUSFLUG.erinnerung));
-  let pool = alle.filter((x) => !kuerzlich.has(x.id));
+  let pool = schritte.length > 0 ? schritte : alle.filter((x) => !kuerzlich.has(x.id));
   if (pool.length === 0) {
     // Alle kürzlich erlebt: die am längsten zurückliegende.
     const zuletzt = (id: string) => verlauf.lastIndexOf(id);
@@ -131,6 +125,21 @@ export function waehleSzene(
   return pool[pool.length - 1]!;
 }
 
+/** Eine Wahlmöglichkeit in der Szene. */
+export interface AusflugWahl {
+  readonly index: 0 | 1;
+  readonly text: string;
+  /** Voraussetzungen der Wahl erfüllt. */
+  readonly moeglich: boolean;
+  /** Fehlende Gegenstände in Worten („Laterne“), leer, wenn nichts fehlt oder etwas anderes fehlt. */
+  readonly fehlt: readonly string[];
+  /**
+   * Probe der Wahl (`ausflugsProbe` liefert die Aufgabe), sonst `null`: Name, und ob sie ein Minispiel einer Disziplin
+   * oder „Karte lesen“ ist.
+   */
+  readonly probe: { readonly name: string; readonly art: 'rennen' | 'zielschiessen' | 'karte' } | null;
+}
+
 export interface AusflugSzene {
   readonly drachenId: string;
   readonly name: string;
@@ -138,8 +147,24 @@ export interface AusflugSzene {
   readonly szeneId: string;
   readonly titel: string;
   readonly text: string;
-  /** Zwei Wahlmöglichkeiten; `waehleImAusflug(stand, index)`. `moeglich`: Voraussetzungen der Wahl erfüllt. */
-  readonly wahl: readonly { readonly index: 0 | 1; readonly text: string; readonly moeglich: boolean }[];
+  /** Zwei Wahlmöglichkeiten; `waehleImAusflug(stand, index, ausfuehrung?)`. */
+  readonly wahl: readonly AusflugWahl[];
+}
+
+/** Probe einer Wahl für die Anzeige. */
+function probeAnzeige(w: AusflugSzeneDef['wahl'][number]): AusflugWahl['probe'] {
+  const p = w.probe;
+  if (!p) return null;
+  switch (p.art) {
+    case 'disziplin': return { name: PROBEN_KULISSEN[p.kulisse].name, art: PROBEN_KULISSEN[p.kulisse].aufgabe.disziplin };
+    case 'karte': return { name: 'Karte lesen', art: 'karte' };
+    default: return p satisfies never;
+  }
+}
+
+/** Fehlende Gegenstände einer Liste von Voraussetzungen, in Worten. */
+export function fehlendeGegenstaende(liste: readonly AusflugVoraussetzung[] | undefined, a: Ausflugsstand): string[] {
+  return (liste ?? []).flatMap((v) => (v.art === 'gegenstand' && !voraussetzungErfuellt(v, a) ? [GEGENSTAENDE[v.gegenstand].name] : []));
 }
 
 function szeneAnzeige(a: Ausflugsstand, d: Drache, def: AusflugSzeneDef): AusflugSzene {
@@ -147,7 +172,10 @@ function szeneAnzeige(a: Ausflugsstand, d: Drache, def: AusflugSzeneDef): Ausflu
   return {
     drachenId: d.id, name: d.rufname, ziel: { id: ziel.id, name: ziel.name, reiten: ziel.reiten }, szeneId: def.id,
     titel: fuelleText(def.titel, d), text: fuelleText(def.text, d),
-    wahl: def.wahl.map((w, i) => ({ index: i as 0 | 1, text: fuelleText(w.text, d), moeglich: alleErfuellt(w.voraussetzungen, a) })),
+    wahl: def.wahl.map((w, i) => ({
+      index: i as 0 | 1, text: fuelleText(w.text, d), moeglich: alleErfuellt(w.voraussetzungen, a),
+      fehlt: fehlendeGegenstaende(w.voraussetzungen, a), probe: probeAnzeige(w),
+    })),
   };
 }
 
@@ -179,12 +207,18 @@ export function laufenderAusflug(stand: Spielstand): AusflugSzene | null {
   return d && def ? szeneAnzeige(stand.ausfluege, d, def) : null;
 }
 
-/** Prüft eine Wahl im laufenden Ausflug; Grund oder `null`. */
-export function pruefeAusflugswahl(stand: Spielstand, wahl: number): string | null {
+/**
+ * Prüft eine Wahl im laufenden Ausflug; Grund oder `null`. Ob ein gespieltes Ergebnis einer Probe stimmen kann (Rennzeit,
+ * Punkte, Grabungsstelle), prüft erst die Auswertung (`waehleImAusflug` wirft dann), wie bei `werteStartAus`.
+ */
+export function pruefeAusflugswahl(stand: Spielstand, wahl: number, ausfuehrung?: ProbenAusfuehrung): string | null {
   const szene = laufenderAusflug(stand);
   if (!szene) return 'Gerade ist kein Ausflug unterwegs.';
   if (wahl !== 0 && wahl !== 1) return 'Bitte eine der beiden Möglichkeiten wählen.';
-  if (!szene.wahl[wahl]!.moeglich) return 'Dafür fehlt euch noch etwas.';
+  const w = szene.wahl[wahl]!;
+  if (!w.moeglich) return w.fehlt.length > 0 ? `Dafür fehlt euch: ${w.fehlt.join(', ')}.` : 'Dafür fehlt euch noch etwas.';
+  // „Allein“ heißt: ohne Minispiel; das geht bei jeder Wahl. Ein gespieltes Ergebnis nur bei einer Probe.
+  if (ausfuehrung !== undefined && ausfuehrung !== 'allein' && !w.probe) return 'Diese Wahl verlangt keine Probe.';
   return null;
 }
 
@@ -194,18 +228,21 @@ export interface AusflugErgebnis extends TagErgebnis {
   /** Neu entdeckte Eigenheit oder Vorliebe (Text) oder `null`. */
   readonly entdeckung: string | null;
   readonly fundstueck: string | null;
+  /** Ausgang der Probe, wenn die Wahl eine verlangte, sonst `null`. */
+  readonly probe: ProbenErgebnis | null;
 }
 
 /**
  * Vermerkt eine erlebte Szene mit der getroffenen Wahl: zählt, merkt das erste Mal (Woche, Drache), die Wahl und ob
- * sie die Szene abschließt.
+ * sie die Szene abschließt (ohne Angabe: ob das Ergebnis der Wahl abschließt; eine misslungene Probe schließt nie ab).
  */
 export function vermerkeSzene(
   a: Ausflugsstand, def: AusflugSzeneDef, wahl: 0 | 1, drachenId: string, woche: number,
+  schliesstAb: boolean = def.wahl[wahl].ergebnis.schliesstAb === true,
 ): Ausflugsstand {
   const alt = a.erlebt[def.id];
   const gewaehlt = alt?.gewaehlt.includes(wahl) ? alt.gewaehlt : [...(alt?.gewaehlt ?? []), wahl].sort((x, y) => x - y);
-  const abgeschlossen = alt?.abgeschlossen ?? (def.wahl[wahl].ergebnis.schliesstAb ? woche : undefined);
+  const abgeschlossen = alt?.abgeschlossen ?? (schliesstAb ? woche : undefined);
   return {
     ...a,
     erlebt: {
@@ -224,19 +261,42 @@ function froher(d: Drache): Drache {
   return { ...d, stimmung: STIMMUNGEN[Math.min(STIMMUNGEN.length - 1, i + 1)]!.stufe };
 }
 
-/** Trifft die Wahl im laufenden Ausflug: Bindung, Stimmung, Entdeckungen, Erfahrung und kleine Funde. */
-export function waehleImAusflug(stand: Spielstand, wahl: number): { stand: Spielstand; ergebnis: AusflugErgebnis } {
-  const grund = pruefeAusflugswahl(stand, wahl);
+/** Nimmt ein Gerücht und einen Gegenstand aus einem Ergebnis in den Stand der Ausflüge auf; Zeilen für die Wirkungen. */
+function nimmAuf(a: Ausflugsstand, e: AusflugErgebnisDef): { ausfluege: Ausflugsstand; zeilen: string[] } {
+  let ausfluege = a;
+  const zeilen: string[] = [];
+  if (e.geruecht && !ausfluege.geruechte.includes(e.geruecht)) {
+    ausfluege = { ...ausfluege, geruechte: [...ausfluege.geruechte, e.geruecht] };
+    zeilen.push('Neues Gerücht im Abenteuerbuch');
+  }
+  if (e.gegenstand && !ausfluege.gegenstaende.includes(e.gegenstand)) {
+    ausfluege = { ...ausfluege, gegenstaende: [...ausfluege.gegenstaende, e.gegenstand] };
+    zeilen.push(`Gefunden: ${GEGENSTAENDE[e.gegenstand].name}`);
+  }
+  return { ausfluege, zeilen };
+}
+
+/**
+ * Trifft die Wahl im laufenden Ausflug: Bindung, Stimmung, Entdeckungen, Erfahrung, kleine Funde, Gerüchte und
+ * Gegenstände. Verlangt die Wahl eine Probe, sagt `ausfuehrung`, wie sie lief (ohne Angabe versucht es der Drache
+ * allein, `'allein'`); das Ergebnis der Probe entscheidet zwischen `ergebnis` und `misslungen`.
+ */
+export function waehleImAusflug(
+  stand: Spielstand, wahl: number, ausfuehrung?: ProbenAusfuehrung,
+): { stand: Spielstand; ergebnis: AusflugErgebnis } {
+  const grund = pruefeAusflugswahl(stand, wahl, ausfuehrung);
   if (grund) throw new Spielfehler('ausflugswahlNichtMoeglich', grund);
   const a = stand.zuwendung.ausflug!;
   const def = AUSFLUG_SZENEN.find((x) => x.id === a.szene)!;
   const ziel = AUSFLUGSZIELE[def.ziel];
   const w = def.wahl[wahl as 0 | 1];
-  const e = w.ergebnis;
+  const probe = w.probe ? werteProbeAus(stand, wahl, ausfuehrung ?? 'allein') : null;
+  const e: AusflugErgebnisDef = w.misslungen && probe && !probe.gelungen ? w.misslungen : w.ergebnis;
   const strom = zufallsstrom(stand);
   let s = strom.stand;
   let d = s.drachen[a.drachenId]!;
   const wirkungen: string[] = [];
+  if (probe) wirkungen.push(`${probe.name}: ${probe.gelungen ? 'gelungen' : 'misslungen'}`);
 
   // Bindung: der Ausflug selbst und die Wahl.
   const b = tagesBindung(d, s.woche, TAETIGKEITEN.ausflug.bindung + (e.bindung ?? 0));
@@ -280,6 +340,9 @@ export function waehleImAusflug(stand: Spielstand, wahl: number): { stand: Spiel
     wirkungen.push(besonderes.zeile);
   }
 
+  const aufgenommen = nimmAuf(s.ausfluege, e);
+  wirkungen.push(...aufgenommen.zeilen);
+
   const stimmung = 1 + (e.stimmung ?? 0);
   d = froher(d);
   s = mitTagesStimmung(mitDrache(besonderes?.stand ?? s, d), d.id, stimmung);
@@ -287,31 +350,14 @@ export function waehleImAusflug(stand: Spielstand, wahl: number): { stand: Spiel
     ...s,
     gestuet: { ...s.gestuet, geld: Math.round((s.gestuet.geld + gold) * 10) / 10 },
     zuwendung: { ...s.zuwendung, ausflug: null },
-    ausfluege: vermerkeSzene(s.ausfluege, def, wahl as 0 | 1, d.id, a.woche),
+    ausfluege: vermerkeSzene(aufgenommen.ausfluege, def, wahl as 0 | 1, d.id, a.woche, e.schliesstAb === true),
   };
   const fertig = abschliessen(s);
   return {
     stand: fertig.stand,
     ergebnis: {
       art: 'ausflug', zielId: d.id, titel: fuelleText(def.titel, d), text: fuelleText(e.text, d), wirkungen,
-      bindungsmomente: fertig.bindungsmomente, wahl: fuelleText(w.text, d), entdeckung, fundstueck: e.fundstueck ?? null,
+      bindungsmomente: fertig.bindungsmomente, wahl: fuelleText(w.text, d), entdeckung, fundstueck: e.fundstueck ?? null, probe,
     },
   };
-}
-
-/** Zustand eines Ausflugsziels auf der Karte im Kontor (design/systeme/abenteuer.md, „Karte im Kontor“). */
-export type KartenZustand = 'unbekannt' | 'besucht' | 'abgeschlossen';
-
-/**
- * Die Karte im Kontor füllt sich mit dem Erlebten: je Ausflugsziel unbekannt (noch nie dort), besucht (eine Szene
- * erlebt) oder abgeschlossen (eine Szene dort abgeschlossen, z. B. ein gehobener Schatz). Abgeleitet aus
- * `stand.ausfluege.erlebt`, nichts gespeichert. Verborgene Ziele gibt es noch nicht.
- */
-export function karte(stand: Spielstand): Readonly<Record<AusflugszielId, KartenZustand>> {
-  const zustand = (ziel: AusflugszielId): KartenZustand => {
-    const erlebt = AUSFLUG_SZENEN.filter((sz) => sz.ziel === ziel).map((sz) => stand.ausfluege.erlebt[sz.id]).filter((e) => e !== undefined);
-    if (erlebt.some((e) => e.abgeschlossen !== undefined)) return 'abgeschlossen';
-    return erlebt.length > 0 ? 'besucht' : 'unbekannt';
-  };
-  return Object.fromEntries((Object.keys(AUSFLUGSZIELE) as AusflugszielId[]).map((z) => [z, zustand(z)])) as Record<AusflugszielId, KartenZustand>;
 }

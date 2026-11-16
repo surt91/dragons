@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  AUSFLUGSZIELE, AUSFLUG_SZENEN, BINDUNGSMOMENTE, type Ausflugsstand, type Drache, MIGRATIONEN, ausflugsziele, beendeWoche, beginneAusflug, bindungsmomentInfo,
+  ALLTAGSSZENEN, AUSFLUGSZIELE, AUSFLUG_SZENEN, BINDUNGSMOMENTE, type Ausflugsstand, type Drache, MIGRATIONEN, ausflugsziele, beendeWoche, beginneAusflug, bindungsmomentInfo,
   hofbegleiter, laufenderAusflug, naechsteWoche, pruefeAusflug, pruefeAusflugswahl, pruefeWeiter, reitGrund, setzeZuwendung,
   migriere, sichtbareInfo, waehleImAusflug,
 } from '../../src/index.ts';
@@ -169,8 +169,8 @@ describe('Erlebte Szenen und Voraussetzungen (Vorbereitung Abenteuerbuch)', () =
     return { ...AUSFLUG_SZENEN[0]!, id, ...aenderung };
   }
 
-  it('die heutigen Szenen haben keine Voraussetzungen und schließen nichts ab; jedes Ziel hat immer eine Szene', () => {
-    for (const sz of AUSFLUG_SZENEN) {
+  it('die alltäglichen Szenen haben keine Voraussetzungen und schließen nichts ab; jedes Ziel hat immer eine Szene', () => {
+    for (const sz of ALLTAGSSZENEN) {
       expect(sz.voraussetzungen).toBeUndefined();
       for (const w of sz.wahl) {
         expect(w.voraussetzungen).toBeUndefined();
@@ -178,7 +178,7 @@ describe('Erlebte Szenen und Voraussetzungen (Vorbereitung Abenteuerbuch)', () =
       }
       expect(szeneMoeglich(sz, LEER)).toBe(true);
     }
-    // Alle Szenen-IDs in Voraussetzungen gibt es (heute keine; die Prüfung gilt für spätere Daten).
+    // Alle Szenen-IDs in Voraussetzungen gibt es.
     const ids = new Set(AUSFLUG_SZENEN.map((x) => x.id));
     const bezuege = AUSFLUG_SZENEN.flatMap((x) => [...(x.voraussetzungen ?? []), ...x.wahl.flatMap((w) => w.voraussetzungen ?? [])])
       .flatMap((v) => ('szene' in v ? [v.szene] : []));
@@ -192,20 +192,20 @@ describe('Erlebte Szenen und Voraussetzungen (Vorbereitung Abenteuerbuch)', () =
   it('Voraussetzungen: erlebt, abgeschlossen, Gerücht, Gegenstand', () => {
     const erlebt = { anzahl: 1, ersteWoche: 3, ersterDrache: 'D1', gewaehlt: [0] };
     const a: Ausflugsstand = {
-      erlebt: { 'wald-pilze': erlebt, 'ruinen-turm': { ...erlebt, abgeschlossen: 4 } }, geruechte: ['alte-karte'], gegenstaende: ['laterne'],
+      erlebt: { 'wald-pilze': erlebt, 'ruinen-turm': { ...erlebt, abgeschlossen: 4 } }, geruechte: ['wrack'], gegenstaende: ['laterne'],
     };
     expect(voraussetzungErfuellt({ art: 'erlebt', szene: 'wald-pilze' }, a)).toBe(true);
     expect(voraussetzungErfuellt({ art: 'erlebt', szene: 'kueste-ebbe' }, a)).toBe(false);
     expect(voraussetzungErfuellt({ art: 'abgeschlossen', szene: 'ruinen-turm' }, a)).toBe(true);
     expect(voraussetzungErfuellt({ art: 'abgeschlossen', szene: 'wald-pilze' }, a)).toBe(false);
-    expect(voraussetzungErfuellt({ art: 'geruecht', geruecht: 'alte-karte' }, a)).toBe(true);
-    expect(voraussetzungErfuellt({ art: 'geruecht', geruecht: 'seeschlange' }, LEER)).toBe(false);
+    expect(voraussetzungErfuellt({ art: 'geruecht', geruecht: 'wrack' }, a)).toBe(true);
+    expect(voraussetzungErfuellt({ art: 'geruecht', geruecht: 'steinkreis' }, LEER)).toBe(false);
     expect(voraussetzungErfuellt({ art: 'gegenstand', gegenstand: 'laterne' }, a)).toBe(true);
     expect(voraussetzungErfuellt({ art: 'gegenstand', gegenstand: 'seil' }, a)).toBe(false);
   });
 
   it('die Szenenauswahl beachtet Voraussetzungen, abgeschlossene Szenen und Wahlen ohne Möglichkeit', () => {
-    const geruecht = probe('probe-geruecht', { voraussetzungen: [{ art: 'geruecht', geruecht: 'alte-karte' }] });
+    const geruecht = probe('probe-geruecht', { voraussetzungen: [{ art: 'geruecht', geruecht: 'wrack' }] });
     const [w0, w1] = AUSFLUG_SZENEN[0]!.wahl;
     const ohneWahl = probe('probe-laterne', {
       wahl: [{ ...w0, voraussetzungen: [{ art: 'gegenstand', gegenstand: 'laterne' }] }, { ...w1, voraussetzungen: [{ art: 'gegenstand', gegenstand: 'laterne' }] }],
@@ -222,7 +222,7 @@ describe('Erlebte Szenen und Voraussetzungen (Vorbereitung Abenteuerbuch)', () =
       return [...ids].sort();
     };
     expect(gewaehlt(s)).toEqual(['probe-schatz']);
-    const mitAllem = { ...s, ausfluege: { ...s.ausfluege, geruechte: ['alte-karte'], gegenstaende: ['laterne'] } };
+    const mitAllem: typeof s = { ...s, ausfluege: { ...s.ausfluege, geruechte: ['wrack'], gegenstaende: ['laterne'] } };
     expect(gewaehlt(mitAllem)).toEqual(['probe-geruecht', 'probe-laterne', 'probe-schatz']);
     // Gefundener Schatz: Die Szene kommt nicht wieder.
     const gefunden = { ...mitAllem, ausfluege: vermerkeSzene(mitAllem.ausfluege, schatz, 0, a, 7) };

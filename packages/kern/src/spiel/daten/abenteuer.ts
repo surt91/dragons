@@ -1,0 +1,97 @@
+/**
+ * Abenteuer und Schatzsuchen (design/systeme/abenteuer.md): Gegenstände, Gerüchte und Texte. Die Schatzsuchen selbst
+ * stehen in `schatzsuchen.ts`, ihre Szenen sind Ausflugsszenen. Alles mit „vorläufig“ hat der Auftraggeber noch nicht
+ * abgenommen: Namen, Texte und Preise sind seine Welt.
+ *
+ * Gegenstände sind Schlüssel, nie Leistungsboni (entschieden 2026-11-15). Sie gehören dem Gestüt, jeder Drache hat sie
+ * auf dem Ausflug dabei, und sie werden nicht verbraucht. Alltägliches gibt es beim Händler, Besonderes nur zu finden.
+ */
+
+/** Woher ein Gegenstand kommt: beim Händler zu kaufen (mit Preis) oder nur in einer Szene zu finden. */
+export type GegenstandHerkunft =
+  | { readonly art: 'haendler'; readonly preis: number }
+  | { readonly art: 'fund' };
+
+export interface GegenstandDef {
+  readonly name: string;
+  /** Beschreibung (Zustand, ein bis zwei kurze Sätze). */
+  readonly beschreibung: string;
+  readonly herkunft: GegenstandHerkunft;
+}
+
+/**
+ * Katalog der Gegenstände. Händlerware (vorläufig, Preise abzunehmen): Laterne, Seil, Spaten, Proviantbeutel. Fundstücke
+ * der Schatzsuchen: je eine Karte oder Skizze, die die Grabungsstelle eingrenzt (vorläufig).
+ */
+export const GEGENSTAENDE = {
+  laterne: {
+    name: 'Laterne', beschreibung: 'Eine Sturmlaterne mit Öl für Keller, Höhlen und Nebel.',
+    herkunft: { art: 'haendler', preis: 40 },
+  },
+  seil: {
+    name: 'Seil', beschreibung: 'Zwanzig Klafter Hanfseil mit eisernem Haken.',
+    herkunft: { art: 'haendler', preis: 30 },
+  },
+  spaten: {
+    name: 'Spaten', beschreibung: 'Ein kräftiger Spaten mit Eschenstiel.',
+    herkunft: { art: 'haendler', preis: 35 },
+  },
+  proviant: {
+    name: 'Proviantbeutel', beschreibung: 'Ein wetterfester Beutel für lange Flüge, der Händler füllt ihn jedes Mal neu.',
+    herkunft: { art: 'haendler', preis: 25 },
+  },
+  koehlerskizze: {
+    name: 'Skizze der Köhlerin', beschreibung: 'Ein rußiges Blatt mit Strichen und Zeichen, gefunden in ihrer Hütte.',
+    herkunft: { art: 'fund' },
+  },
+  seekarte: {
+    name: 'Seekarte des Kapitäns', beschreibung: 'Eine fleckige Karte der Bucht aus dem Wrack.',
+    herkunft: { art: 'fund' },
+  },
+  burgplan: {
+    name: 'Plan der Burg', beschreibung: 'Ein Plan der alten Burg auf Pergament, aus dem Keller unter den Ruinen.',
+    herkunft: { art: 'fund' },
+  },
+  sternkarte: {
+    name: 'Sternkarte', beschreibung: 'Eine Tafel aus Bernstein mit eingeritzten Sternen, aus dem Horst hinter der Klamm.',
+    herkunft: { art: 'fund' },
+  },
+} as const satisfies Readonly<Record<string, GegenstandDef>>;
+export type GegenstandId = keyof typeof GEGENSTAENDE;
+export const GEGENSTAND_IDS = Object.keys(GEGENSTAENDE) as readonly GegenstandId[];
+
+export interface GeruechtDef {
+  /** Was man gehört hat (Erzählung, kurz): Es kündigt an, was es zu finden gibt, ohne den Weg zu verraten. */
+  readonly text: string;
+}
+
+/**
+ * Katalog der Gerüchte. Jedes gehört zu genau einer Schatzsuche (`SCHATZSUCHEN`): als ihre Ankündigung oder als
+ * zusätzlicher Hinweis für die Karte. Sie kommen heute aus Ausflugsszenen (vorläufig).
+ */
+export const GERUECHTE = {
+  koehlerin: { text: 'Der Förster erzählt von der alten Köhlerin. Bevor sie fortzog, soll sie im Wald etwas vergraben haben.' },
+  meilerquelle: { text: 'Ein Holzsammler weiß noch, wo der Meiler der Köhlerin stand.' },
+  wrack: { text: 'Der Fischer erzählt von einem Wrack draußen in der Bucht. Bei Ebbe kommt man hinein.' },
+  flaschenpost: { text: 'Auf dem Zettel der Flaschenpost lässt sich ein Satz lesen. Er handelt von der Sandbank an der Küste.' },
+  drachenreiter: { text: 'Eine Inschrift im Burghof erzählt vom Helm des letzten Drachenreiters. Er liegt irgendwo unter der Burg.' },
+  burggraben: { text: 'Hoch über den Ruinen siehst du im alten Burggraben ein Muster, das man vom Boden aus nicht erkennt.' },
+  steinkreis: {
+    text: 'Auf der größten Nebelinsel steht ein Steinkreis. Dort soll die Krone der Nebelkönigin liegen. Den Weg zeigt eine Sternkarte hinter der Klamm am Wolkenkamm.',
+  },
+  nebellied: { text: 'Ein Muschelsammler singt ein altes Lied von der Nebelkönigin und dem Ort, an dem ihre Krone ruht.' },
+} as const satisfies Readonly<Record<string, GeruechtDef>>;
+export type GeruechtId = keyof typeof GERUECHTE;
+export const GERUECHT_IDS = Object.keys(GERUECHTE) as readonly GeruechtId[];
+
+/** Sperrgründe und kurze Zustände rund um Abenteuer (design/oberflaeche/texte-und-hilfen.md). */
+export const ABENTEUER_TEXTE = {
+  gegenstandUnbekannt: 'Diesen Gegenstand gibt es nicht.',
+  nichtZuKaufen: 'Das gibt es beim Händler nicht zu kaufen.',
+  schonDa: 'Das hat das Gestüt schon.',
+  zuWenigGeld: 'Dafür reicht das Geld nicht.',
+  probeFehlt: 'Diese Wahl verlangt keine Probe.',
+  falscheProbe: 'Das passt nicht zu dieser Probe.',
+  mehrZuEntdecken: 'Hier gibt es noch mehr zu entdecken.',
+  zielUnbekannt: 'Dieses Ausflugsziel gibt es nicht.',
+} as const;

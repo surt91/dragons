@@ -1,0 +1,550 @@
+/**
+ * Abenteuer, Teil 2 (design/systeme/abenteuer.md): Schatzsuchen als Daten, Erreichbarkeit ohne Sackgasse, Proben,
+ * „Karte lesen“, Abenteuerbuch, Karte im Kontor und Händlerware.
+ */
+import { describe, expect, it } from 'vitest';
+import {
+  ALLTAGSSZENEN, AUSFLUG_SZENEN, BESONDERE_FUNDSTUECKE, GEGENSTAENDE, GEGENSTAND_IDS, GERUECHTE, GERUECHT_IDS, KARTE_LESEN, PROBE,
+  SCHATZSUCHEN, SCHATZSUCHE_IDS, SELTENHEITEN, type Ausflugsstand, type GegenstandId, type SchatzsucheDef,
+  type Spielstand, abenteuerbuch, abenteuerbuchSeite, ausflugsProbe, ausruestung, beginneAusflug, besitztFundstueck, deserialisiere,
+  gegenstandsAngebot, kartelesen, karte, kaufeGegenstand, laufenderAusflug, liesAbenteuerbuchSeite, pruefeAbenteuerbuchSeite,
+  pruefeAusflugswahl, pruefeGegenstandkauf, quelleAlsVoraussetzung, schatzkarte, serialisiere, sichereHinweise, szeneMoeglich,
+  trophaeenzimmer, waehleImAusflug,
+} from '../../src/index.ts';
+import type { AusflugErgebnisDef, AusflugSzeneDef } from '../../src/spiel/daten/ausfluege.ts';
+import { vermerkeSzene } from '../../src/spiel/ausflug.ts';
+import { alleErfuellt } from '../../src/spiel/voraussetzungen.ts';
+import { fuelleText } from '../../src/spiel/grundlagen.ts';
+import { aendereDrache, fuegeTierHinzu, leeresGestuet, reich } from './hilfen.ts';
+
+const { erzeugeSchatzkarte, kandidaten, kartenAufgabe, moeglicheStellen, trifft, grabeAllein, starteGrabung, bewegeZeiger, zeigeAuf, notiere, grabe, pruefeGrabung, hinweisText } = kartelesen;
+
+/** Gestüt mit einem erwachsenen, reitbaren Drachen (Bindung „Verbunden“). */
+function gestuet(seed = 1, entwicklung?: number) {
+  const s0 = reich(leeresGestuet(seed));
+  const a = fuegeTierHinzu(s0, { art: 'funkendrache', geschlecht: 'weiblich', entwicklung, aenderung: { bindung: 60, rufname: 'Asche' } });
+  return { s: a.stand, a: a.id };
+}
+
+/** Setzt einen laufenden Ausflug in eine bestimmte Szene (ohne Tag und Zufall der Auswahl). */
+function inSzene(s: Spielstand, drachenId: string, szeneId: string): Spielstand {
+  const def = AUSFLUG_SZENEN.find((x) => x.id === szeneId)!;
+  return { ...s, zuwendung: { ...s.zuwendung, ausflug: { drachenId, ziel: def.ziel, szene: szeneId, woche: s.woche } } };
+}
+
+/** Eine neue Jahreszeit (besondere Tage wieder frei). */
+function naechsteSaison(s: Spielstand): Spielstand {
+  return { ...s, woche: s.woche + 6 };
+}
+
+const SZENE = (id: string): AusflugSzeneDef => AUSFLUG_SZENEN.find((x) => x.id === id)!;
+
+// ---------------------------------------------------------------- Daten
+
+describe('Schatzsuchen als Daten', () => {
+  it('jede Schatzsuche: Schritte mit genau einer abschließenden Wahl, Grabung mit „Karte lesen“, Scheitern schließt nie ab', () => {
+    const funde = new Set<string>();
+    for (const id of SCHATZSUCHE_IDS) {
+      const def: SchatzsucheDef = SCHATZSUCHEN[id];
+      expect(def.schritte.length).toBeGreaterThanOrEqual(2);
+      for (const schritt of def.schritte) {
+        expect(schritt.wahl.filter((w) => w.ergebnis.schliesstAb)).toHaveLength(1);
+        for (const w of schritt.wahl) {
+          expect(w.misslungen?.schliesstAb).toBeUndefined();
+          expect(w.probe === undefined).toBe(w.misslungen === undefined);
+        }
+      }
+      const grabung = def.schritte.at(-1)!.wahl.find((w) => w.ergebnis.schliesstAb)!;
+      expect(grabung.probe).toEqual({ art: 'karte' });
+      // Karte lesen nur bei der Grabung; höchstens eine Probe in einer Disziplin je Schatzsuche.
+      const proben = def.schritte.flatMap((s) => s.wahl.flatMap((w) => (w.probe ? [w.probe] : [])));
+      expect(proben.filter((p) => p.art === 'karte')).toHaveLength(1);
+      expect(proben.filter((p) => p.art === 'disziplin').length).toBeLessThanOrEqual(1);
+      expect(funde.has(def.fund)).toBe(false);
+      funde.add(def.fund);
+      // Die Szene der Grabung bringt das Fundstück (aus `fund`), sonst keine Szene.
+      expect(SZENE(def.schritte.at(-1)!.id).wahl.find((w) => w.probe?.art === 'karte')!.ergebnis.besonderesFundstueck).toBe(def.fund);
+    }
+    // Die Vitrine kann alle Größen zeigen.
+    expect(new Set([...funde].map((f) => BESONDERE_FUNDSTUECKE[f as keyof typeof BESONDERE_FUNDSTUECKE].seltenheit))).toEqual(new Set(SELTENHEITEN));
+    expect(AUSFLUG_SZENEN.filter((x) => x.wahl.some((w) => w.ergebnis.besonderesFundstueck)).length).toBe(SCHATZSUCHE_IDS.length);
+  });
+
+  it('Szenen-IDs sind eindeutig, Titel ohne Platzhalter, alle Texte lassen sich füllen', () => {
+    expect(new Set(AUSFLUG_SZENEN.map((x) => x.id)).size).toBe(AUSFLUG_SZENEN.length);
+    for (const sz of AUSFLUG_SZENEN) {
+      expect(sz.titel).not.toMatch(/[{}]/);
+      const texte = [sz.text, ...sz.wahl.flatMap((w) => [w.text, w.ergebnis.text, w.misslungen?.text ?? ''])];
+      for (const t of texte) expect(fuelleText(t, { rufname: 'Funkel', geschlecht: 'weiblich' })).not.toMatch(/[{}]/);
+    }
+  });
+
+  it('jedes Gerücht gehört zu genau einer Schatzsuche und kommt aus einer Szene; jeder Fund-Gegenstand ebenso', () => {
+    const zugehoerig = (g: string) => SCHATZSUCHE_IDS.filter((id) => SCHATZSUCHEN[id].geruecht === g
+      || SCHATZSUCHEN[id].karte.hinweise.some((h) => h.quelle.art === 'geruecht' && h.quelle.geruecht === g));
+    const ergebnisse: AusflugErgebnisDef[] = AUSFLUG_SZENEN.flatMap((x) => x.wahl.flatMap((w) => [w.ergebnis, ...(w.misslungen ? [w.misslungen] : [])]));
+    for (const g of GERUECHT_IDS) {
+      expect(zugehoerig(g), g).toHaveLength(1);
+      expect(ergebnisse.some((e) => e.geruecht === g), g).toBe(true);
+      expect(GERUECHTE[g].text.length).toBeGreaterThan(10);
+    }
+    for (const g of GEGENSTAND_IDS) {
+      const h = GEGENSTAENDE[g].herkunft;
+      if (h.art === 'haendler') expect(h.preis).toBeGreaterThan(0);
+      else expect(ergebnisse.some((e) => e.gegenstand === g), g).toBe(true);
+      // Gegenstände sind Schlüssel: nur Name, Beschreibung, Herkunft – kein Feld, das Werte ändert.
+      expect(Object.keys(GEGENSTAENDE[g]).sort()).toEqual(['beschreibung', 'herkunft', 'name']);
+    }
+    // Ein Fund liegt nie beim Händler und wird nie gekauft (Besonderes findet man nur).
+    for (const sz of AUSFLUG_SZENEN) {
+      for (const w of sz.wahl) if (w.ergebnis.gegenstand) expect(GEGENSTAENDE[w.ergebnis.gegenstand].herkunft.art).toBe('fund');
+    }
+  });
+
+  it('Hinweise der Karte: die sicheren vorn, mindestens einer zusätzlich aus einem Gerücht', () => {
+    for (const id of SCHATZSUCHE_IDS) {
+      const def: SchatzsucheDef = SCHATZSUCHEN[id];
+      const sicher = sichereHinweise(def);
+      expect(sicher).toBeGreaterThanOrEqual(1);
+      expect(sicher).toBeLessThan(def.karte.hinweise.length);
+      // Nach den sicheren Hinweisen kommen nur noch zusätzliche (keine weiteren sicheren weiter hinten).
+      const rest = def.karte.hinweise.slice(sicher);
+      expect(rest.every((h) => h.quelle.art === 'geruecht')).toBe(true);
+      expect(def.karte.gelaende.length).toBeGreaterThanOrEqual(2);
+      expect(new Set(def.karte.landmarken).size).toBe(def.karte.landmarken.length);
+    }
+  });
+});
+
+// ---------------------------------------------------------------- Erreichbarkeit
+
+/** Abstrakter Stand: nur, was Voraussetzungen lesen (Gerüchte, Gegenstände, abgeschlossene Szenen). */
+function normiert(a: Ausflugsstand): Ausflugsstand {
+  const erlebt = Object.fromEntries(Object.entries(a.erlebt).filter(([, e]) => e.abgeschlossen !== undefined)
+    .map(([id]) => [id, { anzahl: 1, ersteWoche: 0, ersterDrache: 'D', gewaehlt: [], abgeschlossen: 0 }]));
+  return { erlebt, geruechte: [...a.geruechte].sort(), gegenstaende: [...a.gegenstaende].sort() };
+}
+
+function schluessel(a: Ausflugsstand): string {
+  return JSON.stringify([Object.keys(a.erlebt).sort(), a.geruechte, a.gegenstaende]);
+}
+
+function mitErgebnis(a: Ausflugsstand, def: AusflugSzeneDef, wahl: 0 | 1, e: AusflugErgebnisDef): Ausflugsstand {
+  const b = {
+    ...a,
+    geruechte: e.geruecht && !a.geruechte.includes(e.geruecht) ? [...a.geruechte, e.geruecht] : a.geruechte,
+    gegenstaende: e.gegenstand && !a.gegenstaende.includes(e.gegenstand) ? [...a.gegenstaende, e.gegenstand] : a.gegenstaende,
+  };
+  return normiert(vermerkeSzene(b, def, wahl, 'D', 0, e.schliesstAb === true));
+}
+
+/** Alle Folgestände: jede mögliche Szene mit jeder möglichen Wahl (bei Proben beide Ausgänge), jeder Kauf beim Händler. */
+function folgen(a: Ausflugsstand, szenen: readonly AusflugSzeneDef[]): Ausflugsstand[] {
+  const neu: Ausflugsstand[] = [];
+  for (const sz of szenen) {
+    if (!szeneMoeglich(sz, a)) continue;
+    sz.wahl.forEach((w, i) => {
+      if (!alleErfuellt(w.voraussetzungen, a)) return;
+      neu.push(mitErgebnis(a, sz, i as 0 | 1, w.ergebnis));
+      if (w.misslungen) neu.push(mitErgebnis(a, sz, i as 0 | 1, w.misslungen));
+    });
+  }
+  for (const g of GEGENSTAND_IDS) {
+    if (GEGENSTAENDE[g].herkunft.art === 'haendler' && !a.gegenstaende.includes(g)) neu.push(normiert({ ...a, gegenstaende: [...a.gegenstaende, g] }));
+  }
+  return neu;
+}
+
+describe('Erreichbarkeit: keine Sackgasse, keine unerfüllbare Voraussetzung, kein Kreis', () => {
+  it('jede Voraussetzung ist erfüllbar: vom Spielbeginn aus entsteht jede Tatsache, die eine Szene verlangt', () => {
+    // Fixpunkt: Was eine mögliche Szene oder der Händler bringt, kommt hinzu. Ein Kreis bliebe unerreichbar.
+    let a: Ausflugsstand = { erlebt: {}, geruechte: [], gegenstaende: [] };
+    for (let runde = 0; runde < 50; runde++) {
+      const vorher = schluessel(a);
+      for (const f of folgen(a, AUSFLUG_SZENEN)) {
+        a = normiert({
+          erlebt: { ...a.erlebt, ...f.erlebt },
+          geruechte: [...new Set([...a.geruechte, ...f.geruechte])], gegenstaende: [...new Set([...a.gegenstaende, ...f.gegenstaende])],
+        });
+      }
+      if (schluessel(a) === vorher) break;
+    }
+    expect([...a.geruechte].sort()).toEqual([...GERUECHT_IDS].sort());
+    expect([...a.gegenstaende].sort()).toEqual([...GEGENSTAND_IDS].sort());
+    for (const id of SCHATZSUCHE_IDS) for (const s of SCHATZSUCHEN[id].schritte) expect(a.erlebt[s.id], s.id).toBeDefined();
+  });
+
+  it('jede Schatzsuche lässt sich aus jedem erreichbaren Stand noch abschließen (auch nach misslungenen Proben)', () => {
+    for (const id of SCHATZSUCHE_IDS) {
+      const def: SchatzsucheDef = SCHATZSUCHEN[id];
+      // Nur, was diese Schatzsuche betrifft: ihre Schritte und die Szenen, die ihre Gerüchte bringen.
+      const eigene = new Set<string>([def.geruecht, ...def.karte.hinweise.flatMap((h) => (h.quelle.art === 'geruecht' ? [h.quelle.geruecht] : []))]);
+      const szenen = AUSFLUG_SZENEN.filter((x) => def.schritte.some((s) => s.id === x.id)
+        || x.wahl.some((w) => w.ergebnis.geruecht !== undefined && eigene.has(w.ergebnis.geruecht)));
+      // Die Schritte verlangen nur Eigenes: ihr Gerücht, ihre Schritte, Gegenstände.
+      for (const s of def.schritte) {
+        for (const v of SZENE(s.id).voraussetzungen ?? []) {
+          if (v.art === 'geruecht') expect(v.geruecht).toBe(def.geruecht);
+          if (v.art === 'abgeschlossen' || v.art === 'erlebt') expect(def.schritte.some((x) => x.id === v.szene)).toBe(true);
+        }
+      }
+      const start = normiert({ erlebt: {}, geruechte: [], gegenstaende: [] });
+      const ziel = def.schritte.at(-1)!.id;
+      const kanten = new Map<string, string[]>();
+      const staende = new Map<string, Ausflugsstand>([[schluessel(start), start]]);
+      const offen = [start];
+      while (offen.length > 0) {
+        const a = offen.pop()!;
+        const k = schluessel(a);
+        const nach = folgen(a, szenen);
+        kanten.set(k, nach.map(schluessel));
+        for (const b of nach) {
+          if (staende.has(schluessel(b))) continue;
+          staende.set(schluessel(b), b);
+          offen.push(b);
+        }
+      }
+      // Rückwärts vom Ziel: von welchen Ständen aus ist der Schatz noch zu heben?
+      const fertig = new Set([...staende].filter(([, a]) => a.erlebt[ziel] !== undefined).map(([k]) => k));
+      expect(fertig.size, id).toBeGreaterThan(0);
+      let gewachsen = true;
+      while (gewachsen) {
+        gewachsen = false;
+        for (const [k, nach] of kanten) {
+          if (!fertig.has(k) && nach.some((n) => fertig.has(n))) {
+            fertig.add(k);
+            gewachsen = true;
+          }
+        }
+      }
+      expect([...staende.keys()].filter((k) => !fertig.has(k)), id).toEqual([]);
+    }
+  });
+});
+
+// ---------------------------------------------------------------- Karte lesen
+
+const KARTEN_DEF = { gelaende: ['sand', 'fels', 'wiese'], landmarken: ['wrack', 'pfahl', 'felsnadel', 'kiefer'], hinweise: ['richtung', 'gelaende', 'nahe'] } as const;
+
+describe('Karte lesen (Logik im Kern)', () => {
+  it('erzeugt je Seed dieselbe Karte; mit allen Hinweisen eindeutig, mit den sicheren zwei bis wenige Stellen', () => {
+    for (let seed = 1; seed <= 300; seed++) {
+      const k = erzeugeSchatzkarte(seed, KARTEN_DEF, 2);
+      expect(erzeugeSchatzkarte(seed, KARTEN_DEF, 2)).toEqual(k);
+      expect(k.gelaende).toHaveLength(KARTE_LESEN.breite * KARTE_LESEN.hoehe);
+      expect(kandidaten(k, k.hinweise)).toEqual([k.schatz]);
+      const ohne = kandidaten(k, k.hinweise.slice(0, 2)).length;
+      expect(ohne).toBeGreaterThanOrEqual(2);
+      expect(ohne).toBeLessThanOrEqual(KARTE_LESEN.ohneZusatzHoechstens);
+      for (const h of k.hinweise) expect(hinweisText(k, h)).toMatch(/^Der Schatz liegt .+\.$/);
+    }
+  });
+
+  it('jede Schatzsuche hat in jedem Spiel eine Karte', () => {
+    for (let seed = 1; seed <= 100; seed++) for (const id of SCHATZSUCHE_IDS) expect(() => schatzkarte(seed, id)).not.toThrow();
+  });
+
+  it('die Aufgabe verrät den Schatz nicht; Ausschlüsse lassen ihn immer übrig; allein gelingt es nach wenigen Versuchen', () => {
+    for (let seed = 1; seed <= 60; seed++) {
+      const k = erzeugeSchatzkarte(seed, KARTEN_DEF, 2);
+      const a = kartenAufgabe(k, [0, 1], 0);
+      expect(JSON.stringify(a)).not.toContain('schatz');
+      expect(a.hinweise.map((h) => h.nummer)).toEqual([0, 1]);
+      let versuche = 0;
+      let gefunden = false;
+      for (let ausschluss = 0; ausschluss <= 30 && !gefunden; ausschluss++) {
+        const b = kartenAufgabe(k, [0, 1], ausschluss);
+        expect(moeglicheStellen(b).some((l) => trifft(k, l))).toBe(true);
+        expect(b.ausgeschlossen.some((l) => trifft(k, l))).toBe(false);
+        versuche++;
+        gefunden = trifft(k, grabeAllein(b, seed * 31 + ausschluss));
+      }
+      expect(gefunden).toBe(true);
+      expect(versuche).toBeLessThanOrEqual(KARTE_LESEN.ohneZusatzHoechstens);
+      // Mit allen Hinweisen bleibt genau die richtige Stelle.
+      expect(moeglicheStellen(kartenAufgabe(k, [0, 1, 2], 0))).toEqual([k.schatz]);
+    }
+  });
+
+  it('Zeiger, Notizen und Grabung mit Maus und Tastatur; Gründe beim Graben', () => {
+    const k = erzeugeSchatzkarte(7, KARTEN_DEF, 2);
+    const a = kartenAufgabe(k, [0, 1], 1);
+    let g = starteGrabung(a);
+    g = bewegeZeiger(a, g, 'links');
+    for (let i = 0; i < 10; i++) g = bewegeZeiger(a, g, 'hoch');
+    expect(g.zeiger.zeile).toBe(0);
+    g = notiere(a, g);
+    expect(g.notizen).toEqual([g.zeiger]);
+    expect(notiere(a, g).notizen).toEqual([]);
+    expect(pruefeGrabung(a, g, { spalte: 99, zeile: 0 })).toMatch(/nicht auf der Karte/);
+    expect(pruefeGrabung(a, g, k.landmarken[0]!.lage)).toMatch(/Landmarke/);
+    expect(pruefeGrabung(a, g, a.ausgeschlossen[0]!)).toMatch(/Spürnase/);
+    expect(grabe(a, g, k.landmarken[0]!.lage)).toEqual(g);
+    const ziel = moeglicheStellen(a)[0]!;
+    const fertig = grabe(a, zeigeAuf(a, g, ziel));
+    expect(fertig.gegraben).toEqual(ziel);
+    expect(bewegeZeiger(a, fertig, 'runter')).toEqual(fertig);
+    expect(pruefeGrabung(a, fertig, ziel)).toMatch(/schon gegraben/);
+  });
+});
+
+// ---------------------------------------------------------------- Proben
+
+describe('Proben in Szenen', () => {
+  /** Stand mit laufendem Ausflug in der Szene und `versuch` früheren Versuchen; dazu die Aufgabe der Probe. */
+  function probe(s: Spielstand, a: string, szene: string, versuch = 0) {
+    const t = { ...inSzene(s, a, szene), ausfluege: { ...s.ausfluege, erlebt: versuch > 0 ? { [szene]: { anzahl: versuch, ersteWoche: 0, ersterDrache: a, gewaehlt: [0] } } : {} } };
+    return { stand: t, aufgabe: ausflugsProbe(t, 0)! };
+  }
+
+  it('Schwelle aus einem Bezugsdrachen: starke Drachen schaffen sie allein öfter als schwache; die Einschätzung sagt es vorher', () => {
+    for (const szene of ['reiter-keller', 'krone-klamm']) {
+      const quote = (entwicklung: number) => {
+        let n = 0;
+        for (let seed = 1; seed <= 12; seed++) {
+          const g = gestuet(seed, entwicklung);
+          const p = probe(g.s, g.a, szene);
+          const gelungen = waehleImAusflug(p.stand, 0, 'allein').ergebnis.probe!.gelungen;
+          // Die Einschätzung sagt den Lauf allein voraus.
+          expect(p.aufgabe.art === 'disziplin' && p.aufgabe.einschaetzung === 'schwer').toBe(!gelungen);
+          if (gelungen) n++;
+        }
+        return n;
+      };
+      const schwach = quote(0.25);
+      const stark = quote(1);
+      expect(stark, szene).toBeGreaterThan(schwach);
+      expect(stark, szene).toBeGreaterThanOrEqual(9);
+    }
+  });
+
+  it('dieselbe Aufgabe je Versuch; ohne Probe keine Aufgabe; misslungen schließt nicht ab und bringt nichts', () => {
+    const { s, a } = gestuet(3, 0.25);
+    const p = probe(s, a, 'krone-klamm');
+    expect(ausflugsProbe(p.stand, 0)).toEqual(p.aufgabe);
+    expect(ausflugsProbe(p.stand, 1)).toBeNull();
+    expect(ausflugsProbe(s, 0)).toBeNull();
+    expect(probe(s, a, 'krone-klamm', 1).aufgabe).not.toEqual(p.aufgabe);
+    const r = waehleImAusflug(p.stand, 0);
+    expect(r.ergebnis.probe).toMatchObject({ gelungen: false, allein: true });
+    expect(r.ergebnis.text).toMatch(/Ein andermal/);
+    expect(r.stand.ausfluege.erlebt['krone-klamm']!.abgeschlossen).toBeUndefined();
+    expect(r.stand.ausfluege.gegenstaende).toEqual([]);
+  });
+
+  it('Scheitern ist nie endgültig: mit jedem Versuch wird es leichter, bis es auch ein schwacher Drache allein schafft', () => {
+    for (const szene of ['reiter-keller', 'krone-klamm']) {
+      for (let seed = 1; seed <= 6; seed++) {
+        const { s, a } = gestuet(seed, 0.25);
+        let versuch = 0;
+        while (versuch < 20 && !waehleImAusflug(probe(s, a, szene, versuch).stand, 0, 'allein').ergebnis.probe!.gelungen) versuch++;
+        expect(versuch, `${szene} ${seed}`).toBeLessThan(8);
+      }
+      const { s, a } = gestuet(1, 0.25);
+      expect(probe(s, a, szene, 100).aufgabe).toMatchObject({ schwierigkeit: PROBE.mindestSchwierigkeit });
+    }
+  });
+
+  it('gespielt: das Ergebnis des Minispiels zählt und wird geprüft; ein bester Lauf gelingt auch dem schwachen Drachen beim ersten Mal nicht immer', () => {
+    const { s, a } = gestuet(4, 0.6);
+    const t = inSzene(s, a, 'krone-klamm');
+    const p = ausflugsProbe(t, 0)!;
+    if (p.art !== 'disziplin' || p.disziplin !== 'rennen') throw new Error('Rennprobe erwartet');
+    // Die Probe ist kurz: höchstens etwa zwanzig Sekunden.
+    expect(p.bezug.sauber).toBeLessThan(25);
+    expect(waehleImAusflug(t, 0, { zeit: p.schwelle }).ergebnis.probe).toMatchObject({ gelungen: true, allein: false, ergebnis: p.schwelle });
+    expect(waehleImAusflug(t, 0, { zeit: p.schwelle + 5 }).ergebnis.probe).toMatchObject({ gelungen: false });
+    expect(() => waehleImAusflug(t, 0, { zeit: 0.5 })).toThrow(/zu schnell/);
+    expect(() => waehleImAusflug(t, 0, { punkte: 3 })).toThrow(/Zeit/);
+    expect(() => waehleImAusflug(t, 0, { grabung: { spalte: 0, zeile: 0 } })).toThrow(/Karte lesen/);
+    expect(pruefeAusflugswahl(t, 1, { zeit: 10 })).toMatch(/keine Probe/);
+    expect(pruefeAusflugswahl(t, 1, 'allein')).toBeNull();
+    const z = inSzene(s, a, 'reiter-keller');
+    const q = ausflugsProbe(z, 0)!;
+    if (q.art !== 'disziplin' || q.disziplin !== 'zielschiessen') throw new Error('Schießprobe erwartet');
+    expect(q.aufgabe.ziele).toHaveLength(3);
+    expect(waehleImAusflug(z, 0, { punkte: q.schwelle }).ergebnis.probe!.gelungen).toBe(true);
+    expect(() => waehleImAusflug(z, 0, { punkte: 9999 })).toThrow(/Ziele/);
+  });
+});
+
+// ---------------------------------------------------------------- Ablauf einer Schatzsuche
+
+describe('Eine Schatzsuche Schritt für Schritt (Wrack in der Bucht)', () => {
+  it('Gerücht → Seil → Wrack → Spaten → Grabung (erst daneben, dann richtig) → Kompass in der Vitrine', () => {
+    let { s, a } = gestuet(5);
+    expect(abenteuerbuch(s).seiten).toEqual([]);
+    // 1. Der Fischer erzählt vom Wrack.
+    s = waehleImAusflug(inSzene(s, a, 'kueste-fischer'), 1).stand;
+    expect(s.ausfluege.geruechte).toEqual(['wrack']);
+    const seite = abenteuerbuchSeite(s, 'kueste')!;
+    const eintrag = seite.eintraege.find((e) => e.art === 'schatzsuche')!;
+    expect(eintrag).toMatchObject({ zustand: 'geruecht', neu: true, naechster: { ziel: 'kueste', titel: null, fehlt: ['Seil'] }, schritte: [] });
+    // Ohne Seil kommt das Wrack nicht: am Ziel nur Alltägliches.
+    expect(szeneMoeglich(SZENE('wrack-ebbe'), s.ausfluege)).toBe(false);
+    // 2. Seil und Spaten beim Händler.
+    expect(pruefeGegenstandkauf(s, 'seekarte')).toMatch(/nicht zu kaufen/);
+    const geld = s.gestuet.geld;
+    s = kaufeGegenstand(kaufeGegenstand(s, 'seil'), 'spaten');
+    expect(s.gestuet.geld).toBe(geld - 65);
+    expect(ausruestung(s).map((g) => g.id)).toEqual(['seil', 'spaten']);
+    expect(pruefeGegenstandkauf(s, 'seil')).toMatch(/schon/);
+    // 3. Am Ziel kommt der Schritt vor allem anderen.
+    s = naechsteSaison(s);
+    const b = beginneAusflug(s, a, 'kueste');
+    expect(b.szene.szeneId).toBe('wrack-ebbe');
+    s = waehleImAusflug(b.stand, 0).stand;
+    expect(s.ausfluege.gegenstaende).toContain('seekarte');
+    expect(s.ausfluege.erlebt['wrack-ebbe']!.abgeschlossen).toBe(s.woche);
+    // 4. Grabung: Karte lesen.
+    s = naechsteSaison(s);
+    const g = beginneAusflug(s, a, 'kueste');
+    expect(g.szene.szeneId).toBe('wrack-sandbank');
+    expect(g.szene.wahl[0]!.probe).toEqual({ name: 'Karte lesen', art: 'karte' });
+    const p = ausflugsProbe(g.stand, 0)!;
+    if (p.art !== 'karte') throw new Error('Karte erwartet');
+    expect(p.karte.hinweise.map((h) => h.nummer)).toEqual([0, 1]);
+    expect(p.quellen).toEqual(['Seekarte des Kapitäns', 'Seekarte des Kapitäns', 'Gerücht']);
+    const k = schatzkarte(g.stand.zufall.seed, 'wrack');
+    const falsch = kartelesen.moeglicheStellen(p.karte).find((l) => !trifft(k, l))!;
+    const daneben = waehleImAusflug(g.stand, 0, { grabung: falsch });
+    expect(daneben.ergebnis.probe).toMatchObject({ gelungen: false, gegraben: falsch });
+    expect(daneben.stand.ausfluege.erlebt['wrack-sandbank']!.abgeschlossen).toBeUndefined();
+    expect(besitztFundstueck(daneben.stand, 'kompass')).toBe(false);
+    // Nächster Versuch: dieselbe Karte, eine falsche Stelle weniger.
+    s = naechsteSaison(daneben.stand);
+    const g2 = beginneAusflug(s, a, 'kueste');
+    const p2 = ausflugsProbe(g2.stand, 0)!;
+    if (p2.art !== 'karte') throw new Error('Karte erwartet');
+    expect(p2.versuch).toBe(1);
+    expect(p2.karte.ausgeschlossen.length).toBe(p.karte.ausgeschlossen.length + 1);
+    const richtig = waehleImAusflug(g2.stand, 0, { grabung: k.schatz });
+    s = richtig.stand;
+    expect(richtig.ergebnis.probe).toMatchObject({ gelungen: true });
+    expect(richtig.ergebnis.wirkungen.join(' ')).toMatch(/Messingkompass/);
+    expect(trophaeenzimmer(s).truhe.some((x) => x.stueck.art === 'fundstueck' && x.stueck.id === 'kompass')).toBe(true);
+    // 5. Buch und Karte: abgeschlossen, mit Schatz und Finder.
+    const fertig = abenteuerbuchSeite(s, 'kueste')!.eintraege.find((e) => e.art === 'schatzsuche')!;
+    expect(fertig).toMatchObject({
+      zustand: 'abgeschlossen', naechster: null, funde: ['Seekarte des Kapitäns'],
+      schatz: { id: 'kompass', seltenheit: 'selten', drachenId: a, drache: 'Asche' },
+    });
+    expect(karte(s).kueste).toEqual({ zustand: 'abgeschlossen', gehoben: ['wrack'], offen: false });
+    // Danach kommt der Schritt nicht wieder; die Küste bietet wieder Alltägliches.
+    expect(SCHATZSUCHEN.wrack.schritte.every((x) => !szeneMoeglich(SZENE(x.id), s.ausfluege))).toBe(true);
+    expect(beginneAusflug(naechsteSaison(s), a, 'kueste').szene.szeneId).not.toMatch(/^wrack/);
+  });
+
+  it('ohne Spiel: der Drache sucht allein und findet den Schatz nach wenigen Versuchen', () => {
+    for (const id of SCHATZSUCHE_IDS) {
+      let { s, a } = gestuet(6);
+      const def: SchatzsucheDef = SCHATZSUCHEN[id];
+      const gegenstaende = [...new Set(def.schritte.flatMap((x) => x.braucht ?? []))] as GegenstandId[];
+      for (const g of gegenstaende) s = kaufeGegenstand(s, g);
+      s = { ...s, ausfluege: { ...s.ausfluege, geruechte: [def.geruecht] } };
+      let versuche = 0;
+      while (!besitztFundstueck(s, def.fund) && versuche < 25) {
+        const ziel = def.schritte.find((x) => s.ausfluege.erlebt[x.id]?.abgeschlossen === undefined)!.ziel;
+        s = naechsteSaison(s);
+        const b = beginneAusflug(s, a, ziel);
+        expect(def.schritte.some((x) => x.id === b.szene.szeneId)).toBe(true);
+        s = waehleImAusflug(b.stand, 0, 'allein').stand;
+        versuche++;
+      }
+      expect(besitztFundstueck(s, def.fund), id).toBe(true);
+      expect(versuche).toBeLessThan(15);
+      expect(karte(s)[def.ziel].zustand).toBe('abgeschlossen');
+    }
+  });
+});
+
+// ---------------------------------------------------------------- Abenteuerbuch
+
+describe('Abenteuerbuch', () => {
+  it('Unbekanntes bleibt unsichtbar; erlebte Szenen mit dem ersten Mal; „mehr zu entdecken“; neu bis gelesen', () => {
+    let { s, a } = gestuet(8);
+    expect(pruefeAbenteuerbuchSeite(s, 'wald')).toMatch(/leer/);
+    expect(pruefeAbenteuerbuchSeite(s, 'mond')).toMatch(/gibt es nicht/);
+    s = waehleImAusflug(inSzene(s, a, 'wald-pilze'), 0).stand;
+    const buch = abenteuerbuch(s);
+    expect(buch.seiten.map((x) => x.ziel)).toEqual(['wald']);
+    const wald = buch.seiten[0]!;
+    expect(wald).toMatchObject({ besucht: true, mehrZuEntdecken: true, neu: true });
+    expect(wald.eintraege).toEqual([expect.objectContaining({
+      art: 'szene', szeneId: 'wald-pilze', zustand: 'erlebt', anzahl: 1, erstesMal: { woche: s.woche, drachenId: a, drache: 'Asche' }, neu: true,
+    })]);
+    // Keine Szene, keine Schatzsuche, die noch niemand kennt.
+    expect(JSON.stringify(buch)).not.toMatch(/koehlerin|Köhlerin|eichhoernchen/);
+    expect(buch.neu).toBe(1);
+    const gelesen = liesAbenteuerbuchSeite(s, 'wald');
+    expect(abenteuerbuch(gelesen).neu).toBe(0);
+    expect(liesAbenteuerbuchSeite(gelesen, 'wald')).toBe(gelesen);
+    // Das Gerücht der Köhlerin macht die Schatzsuche sichtbar und den Eintrag neu.
+    s = waehleImAusflug(inSzene(gelesen, a, 'wald-baumstamm'), 0).stand;
+    const mitGeruecht = abenteuerbuchSeite(s, 'wald')!;
+    expect(mitGeruecht.eintraege[0]).toMatchObject({
+      art: 'schatzsuche', id: 'koehlerin', zustand: 'geruecht', neu: true, geruechte: [GERUECHTE.koehlerin.text],
+      naechster: { ziel: 'wald', fehlt: [] },
+    });
+    expect(mitGeruecht.eintraege.find((e) => e.art === 'szene' && e.szeneId === 'wald-pilze')!.neu).toBe(false);
+    // Ein Hinweis-Gerücht von anderswo erscheint auf der Seite der Schatzsuche.
+    s = waehleImAusflug(inSzene(s, a, 'bergsee-bad'), 1).stand;
+    const mitHinweis = abenteuerbuchSeite(s, 'wald')!.eintraege[0]!;
+    expect(mitHinweis.art === 'schatzsuche' && mitHinweis.geruechte).toEqual([GERUECHTE.koehlerin.text, GERUECHTE.meilerquelle.text]);
+    // Ein Ziel, von dem man nur gehört hat, hat schon eine Seite (Schatzsuche), ist aber nicht besucht.
+    s = waehleImAusflug(inSzene(s, a, 'nebelinseln-landung'), 1).stand;
+    expect(abenteuerbuchSeite(s, 'nebelinseln')).toMatchObject({ besucht: true });
+    expect(karte(s).nebelinseln).toMatchObject({ zustand: 'besucht', offen: true });
+    expect(karte(s).ruinen).toEqual({ zustand: 'unbekannt', gehoben: [], offen: false });
+  });
+
+  it('Speichern und Laden: Gerüchte, Gegenstände und Gelesenes bleiben; fehlt das Gelesene, ist alles neu', () => {
+    let { s, a } = gestuet(9);
+    s = waehleImAusflug(inSzene(s, a, 'kueste-fischer'), 1).stand;
+    s = liesAbenteuerbuchSeite(kaufeGegenstand(s, 'laterne'), 'kueste');
+    const geladen = deserialisiere(serialisiere(s));
+    expect(geladen.ausfluege).toEqual(s.ausfluege);
+    expect(abenteuerbuch(geladen).neu).toBe(0);
+    const { gelesen: _, ...ohne } = s.ausfluege;
+    expect(abenteuerbuch({ ...s, ausfluege: ohne }).neu).toBeGreaterThan(0);
+  });
+});
+
+describe('Händler', () => {
+  it('verkauft Alltägliches mit Preis; Funde nie; ohne Geld kein Kauf', () => {
+    const { s } = gestuet(10);
+    const angebot = gegenstandsAngebot(s);
+    expect(angebot.map((g) => g.id)).toEqual(GEGENSTAND_IDS.filter((g) => GEGENSTAENDE[g].herkunft.art === 'haendler'));
+    expect(angebot.every((g) => g.preis! > 0 && g.grund === null && !g.besessen)).toBe(true);
+    const arm = { ...s, gestuet: { ...s.gestuet, geld: 10 } };
+    expect(pruefeGegenstandkauf(arm, 'laterne')).toMatch(/Geld/);
+    expect(() => kaufeGegenstand(arm, 'laterne')).toThrow(/Geld/);
+    expect(pruefeGegenstandkauf(s, 'zauberstab')).toMatch(/gibt es nicht/);
+  });
+});
+
+describe('Alltägliche Szenen bleiben, wie sie waren', () => {
+  it('Szenen mit Gerücht wirken wie vorher und geben das Gerücht nur einmal', () => {
+    const { s, a } = gestuet(11);
+    const einmal = waehleImAusflug(inSzene(s, a, 'kueste-fischer'), 1);
+    expect(einmal.ergebnis.wirkungen).toContain('Neues Gerücht im Abenteuerbuch');
+    const zweimal = waehleImAusflug(inSzene(naechsteSaison(einmal.stand), a, 'kueste-fischer'), 1);
+    expect(zweimal.ergebnis.wirkungen).not.toContain('Neues Gerücht im Abenteuerbuch');
+    expect(zweimal.stand.ausfluege.geruechte).toEqual(['wrack']);
+    expect(ALLTAGSSZENEN.every((x) => x.voraussetzungen === undefined)).toBe(true);
+    expect(laufenderAusflug(zweimal.stand)).toBeNull();
+  });
+
+  it('schwache Jungtiere dürfen mit: Proben gelingen auch ihnen irgendwann', () => {
+    const { s: s0 } = gestuet(12);
+    const jung = fuegeTierHinzu(s0, { geschlecht: 'maennlich', alter: 8, entwicklung: 0.1, aenderung: { bindung: 30 } });
+    const s = aendereDrache(jung.stand, jung.id, { rufname: 'Funke' });
+    let versuch = 0;
+    for (; versuch < 30; versuch++) {
+      const t: Spielstand = { ...inSzene(s, jung.id, 'reiter-keller'), ausfluege: { ...s.ausfluege, erlebt: versuch > 0 ? { 'reiter-keller': { anzahl: versuch, ersteWoche: 0, ersterDrache: jung.id, gewaehlt: [0] } } : {} } };
+      if (waehleImAusflug(t, 0, 'allein').ergebnis.probe!.gelungen) break;
+    }
+    expect(versuch).toBeLessThan(30);
+    expect(quelleAlsVoraussetzung({ art: 'gegenstand', gegenstand: 'laterne' })).toEqual({ art: 'gegenstand', gegenstand: 'laterne' });
+  });
+});

@@ -6,6 +6,7 @@ import type { Stammbaum } from '../abstammung.ts';
 import type { ArtId } from '../daten/referenz-aussehen.ts';
 import type { SpielArt } from './daten/arten.ts';
 import type { FundstueckId } from './daten/trophaeenzimmer.ts';
+import type { GegenstandId, GeruechtId } from './daten/abenteuer.ts';
 import type { ErbkrankheitId } from '../daten/erbkrankheiten.ts';
 import type { AllelId, Genom, Geschlecht, LocusId } from '../genetik/typen.ts';
 import type { Artanteile } from '../kreuzbarkeit.ts';
@@ -729,13 +730,8 @@ export interface Zuwendungsstand {
   readonly stimmung: Readonly<Record<string, number>>;
 }
 
-/**
- * Gerücht über ein Ausflugsziel (design/systeme/abenteuer.md). Noch ohne Katalog: Sobald es Gerüchte gibt, wird der
- * Typ zur Aufzählung ihrer IDs, und Voraussetzungen und gespeicherte Stände werden daran geprüft.
- */
-export type GeruechtId = string;
-/** Gegenstand für Ausflüge (Laterne, Seil …), wirkt nur als Schlüssel. Noch ohne Katalog, wie `GeruechtId`. */
-export type GegenstandId = string;
+/** Gerücht (`GERUECHTE`) und Gegenstand für Ausflüge (`GEGENSTAENDE`, wirkt nur als Schlüssel). */
+export type { GegenstandId, GeruechtId };
 
 /**
  * Ausflüge über die Jahreszeit hinaus: Grundlage des Abenteuerbuchs und der Voraussetzungen von Szenen. Alle Listen
@@ -748,6 +744,12 @@ export interface Ausflugsstand {
   readonly geruechte: readonly GeruechtId[];
   /** Gegenstände für Ausflüge, die das Gestüt besitzt, ohne Doppelte. */
   readonly gegenstaende: readonly GegenstandId[];
+  /**
+   * Was der Spieler im Abenteuerbuch zuletzt gesehen hat: je Eintrag (`AbenteuerbuchEintrag.schluessel`) dessen Stand
+   * (`signatur`). Ein Eintrag, dessen Stand hier fehlt oder anders ist, gilt als neu. Fehlt das Feld (neues Spiel, ältere
+   * Stände), ist nichts gelesen. Wächst nur mit den Katalogen (Szenen, Schatzsuchen).
+   */
+  readonly gelesen?: Readonly<Record<string, string>>;
 }
 
 /** Eine erlebte Ausflugsszene (zählt, sobald die Wahl getroffen ist). */

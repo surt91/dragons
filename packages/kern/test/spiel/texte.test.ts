@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  AMTLICHER_GRUSS, AUSFLUG_SZENEN, AUSFLUGSZIELE, BEMERKENSWERTE_MUTATIONEN, BINDUNGSMOMENT_MOEGLICHKEIT, BINDUNGSMOMENTE,
+  ABENTEUER_TEXTE, AMTLICHER_GRUSS, AUSFLUG_SZENEN, GEGENSTAENDE, GERUECHTE, KARTE_LESEN_GRUENDE, PROBEN_KULISSEN, SCHATZSUCHEN, AUSFLUGSZIELE, BEMERKENSWERTE_MUTATIONEN, BINDUNGSMOMENT_MOEGLICHKEIT, BINDUNGSMOMENTE,
   BRIEF_TON, type Brief, type BriefArt, EIGENHEITEN, GEBAEUDE, GERAETE, HALT_TEXTE, HALTER, type Spielstand,
   type StartErgebnis, TAETIGKEITEN, TAG_TEXTE, TECHNIKEN, beendeWoche, briefTon, deserialisiere, eigeneDrachen,
   festtageImJahr, festtagInWoche, lebensendeAlter, meldeFarbschlagAn, pruefeAusbau, pruefeAusbrueten, pruefeAusflug,
@@ -171,6 +171,7 @@ describe('Textregeln (ADR 0016)', () => {
       ...Object.values(AUSFLUGSZIELE).map((z) => z.beschreibung),
       ...Object.values(TECHNIKEN).flatMap((t) => [t.beschreibung, t.anwendungText, ...(t.wirkung.art === 'handhabung' ? [t.wirkung.text] : [])]),
       ...Object.values(BINDUNGSMOMENT_MOEGLICHKEIT),
+      ...Object.values(GEGENSTAENDE).map((g) => g.beschreibung),
     ];
     expect(texte.length).toBeGreaterThan(50);
     for (const t of texte) {
@@ -180,14 +181,29 @@ describe('Textregeln (ADR 0016)', () => {
     }
   });
 
+  it('Abenteuer: Sperrgründe ein kurzer Satz, Namen kurz', () => {
+    for (const g of [...Object.values(ABENTEUER_TEXTE), ...Object.values(KARTE_LESEN_GRUENDE)]) {
+      expect(woerter(g), g).toBeLessThanOrEqual(GRUND_WOERTER);
+      expect(saetze(g), g).toBe(1);
+    }
+    const namen = [
+      ...Object.values(GEGENSTAENDE).map((g) => g.name), ...Object.values(SCHATZSUCHEN).map((x) => x.name),
+      ...Object.values(PROBEN_KULISSEN).map((k) => k.name),
+    ];
+    for (const n of namen) expect(woerter(n), n).toBeLessThanOrEqual(5);
+  });
+
   it('Ausflugsszenen, Wahlen, Ergebnisse und Bindungsmomente bleiben kurz', () => {
     for (const sz of AUSFLUG_SZENEN) {
       expect(woerter(sz.text), sz.text).toBeLessThanOrEqual(SZENE_WOERTER);
       for (const w of sz.wahl) {
         expect(woerter(w.text), w.text).toBeLessThanOrEqual(WAHL_WOERTER);
         expect(woerter(w.ergebnis.text), w.ergebnis.text).toBeLessThanOrEqual(ERGEBNIS_WOERTER);
+        if (w.misslungen) expect(woerter(w.misslungen.text), w.misslungen.text).toBeLessThanOrEqual(ERGEBNIS_WOERTER);
       }
     }
+    // Gerüchte erzählen kurz wie ein Ergebnis.
+    for (const g of Object.values(GERUECHTE)) expect(woerter(g.text), g.text).toBeLessThanOrEqual(ERGEBNIS_WOERTER);
     const tage = [
       TAG_TEXTE.brutpflegeEi.text, TAG_TEXTE.brutpflegeJungtier.text, ...TAG_TEXTE.schauvorbereitung.text,
       ...Object.values(TECHNIKEN).flatMap((t) => (t.lernweg.weg === 'uebung' ? t.lernweg.uebung : [t.lernweg.gelernt])),

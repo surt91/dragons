@@ -415,11 +415,19 @@ describe('Bestehende Spielstände', () => {
 });
 
 describe('Karte im Kontor', () => {
-  it('füllt sich mit dem Erlebten: unbekannt, besucht, abgeschlossen', () => {
+  it('füllt sich mit dem Erlebten: unbekannt, besucht, abgeschlossen (Schatz gehoben)', () => {
     const s = leeresGestuet();
-    expect(new Set(Object.values(karte(s)))).toEqual(new Set(['unbekannt']));
+    expect(new Set(Object.values(karte(s)).map((o) => o.zustand))).toEqual(new Set(['unbekannt']));
     const erlebt = { anzahl: 1, ersteWoche: 3, ersterDrache: 'T1', gewaehlt: [0] };
-    const t: Spielstand = { ...s, ausfluege: { ...s.ausfluege, erlebt: { 'bergsee-kristall': erlebt, 'wald-pilze': { ...erlebt, abgeschlossen: 3 } } } };
-    expect(karte(t)).toMatchObject({ bergsee: 'besucht', wald: 'abgeschlossen', kueste: 'unbekannt' });
+    const t: Spielstand = {
+      ...s,
+      ausfluege: {
+        ...s.ausfluege,
+        erlebt: { 'bergsee-kristall': erlebt, 'koehlerin-huette': { ...erlebt, abgeschlossen: 3 }, 'koehlerin-meiler': { ...erlebt, abgeschlossen: 4 } },
+      },
+    };
+    expect(karte(t)).toMatchObject({
+      bergsee: { zustand: 'besucht', gehoben: [] }, wald: { zustand: 'abgeschlossen', gehoben: ['koehlerin'] }, kueste: { zustand: 'unbekannt' },
+    });
   });
 });

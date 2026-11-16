@@ -13,7 +13,8 @@
  */
 import { bindungsmomentSzene } from './bindungsmomente.ts';
 import { BINDUNGSSTUFEN } from './daten/drachenleben.ts';
-import { AUSFLUGSZIELE, AUSFLUG_SZENEN } from './daten/ausfluege.ts';
+import { AUSFLUGSZIELE } from './daten/ausfluege.ts';
+import { AUSFLUG_SZENEN } from './daten/schatzsuchen.ts';
 import {
   AUSSTELLORT, type Ausstellort, BESONDERE_FUNDSTUECKE, ERINNERUNGSART, ERINNERUNGSARTEN, type ErinnerungsArt,
   ERINNERUNGSWAND, ERINNERUNGSWUERDIGER_BRIEF, type FundstueckHerkunft, type FundstueckId, type Groesse, type Rastermass,

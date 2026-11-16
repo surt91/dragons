@@ -1,12 +1,16 @@
 /**
  * Ausflüge (ADR 0013, drachenleben.md „Ausflüge“): Ziele und Text-Szenen mit je zwei Wahlmöglichkeiten.
  * Zuerst als Text (Vorschlag 7 der Konzept-Überarbeitung); Bilder folgen, wenn die Szenen im Spieltest tragen.
+ * Hier stehen die alltäglichen Szenen (`ALLTAGSSZENEN`); die Szenen der Schatzsuchen entstehen aus `SCHATZSUCHEN`, und
+ * alle zusammen sind `AUSFLUG_SZENEN` (`schatzsuchen.ts`).
  *
  * Platzhalter in allen Texten (`AUSFLUG_PLATZHALTER`): `{name}` Rufname, `{er}`/`{Er}` (er/sie), `{ihn}` (ihn/sie),
  * `{ihm}` (ihm/ihr) nach dem Geschlecht des Drachen. Szenen mit `passtZu` kommen bei passenden Drachen öfter vor.
  */
 import type { ArtId } from '../../daten/referenz-aussehen.ts';
-import type { Beschaeftigung, Disziplin, EigenheitId, GegenstandId, GeruechtId, Lebensphase } from '../typen.ts';
+import type { Beschaeftigung, Disziplin, EigenheitId, Lebensphase } from '../typen.ts';
+import type { GegenstandId, GeruechtId } from './abenteuer.ts';
+import type { ProbenKulisse } from './minispiele.ts';
 import type { FundstueckId } from './trophaeenzimmer.ts';
 
 export type AusflugszielId = 'wald' | 'kueste' | 'bergsee' | 'ruinen' | 'wolkenkamm' | 'nebelinseln';
@@ -77,9 +81,13 @@ export interface AusflugErgebnisDef {
   readonly fundstueck?: string;
   /**
    * Besonderes Fundstück für die Vitrine (`BESONDERE_FUNDSTUECKE`): Es gehört dem Gestüt, nicht dem Drachen, und liegt danach
-   * in der Truhe des Trophäenzimmers. Jedes gibt es nur einmal. Heute trägt keine Szene eines.
+   * in der Truhe des Trophäenzimmers. Jedes gibt es nur einmal. Die Schatzsuchen vergeben es mit ihrer Grabung.
    */
   readonly besonderesFundstueck?: FundstueckId;
+  /** Das Gestüt hört ein Gerücht (`GERUECHTE`); schon bekannte bleiben, wie sie sind. */
+  readonly geruecht?: GeruechtId;
+  /** Das Gestüt findet einen Gegenstand (`GEGENSTAENDE`, Herkunft „Fund“); er gehört danach dem Gestüt. */
+  readonly gegenstand?: GegenstandId;
   /** Etwas Erschöpfung (anstrengende Wahl). */
   readonly erschoepfung?: number;
   /** Die Wahl schließt die Szene ab (z. B. Schatz gefunden): Danach kommt sie nicht wieder. */
@@ -96,12 +104,31 @@ export type AusflugVoraussetzung =
   | { readonly art: 'geruecht'; readonly geruecht: GeruechtId }
   | { readonly art: 'gegenstand'; readonly gegenstand: GegenstandId };
 
-export interface AusflugWahlDef {
+/**
+ * Probe einer Wahl (design/systeme/abenteuer.md, „Proben, sparsam“): eine kurze Fassung eines Minispiels mit Kulisse
+ * (`PROBEN_KULISSEN`) und einer Schwierigkeit (Werte eines Bezugsdrachen, 0–100), oder „Karte lesen“ an der
+ * Grabungsstelle einer Schatzsuche.
+ */
+export type AusflugProbeDef =
+  | { readonly art: 'disziplin'; readonly kulisse: ProbenKulisse; readonly schwierigkeit: number }
+  | { readonly art: 'karte' };
+
+interface AusflugWahlBasis {
   readonly text: string;
+  /** Ergebnis der Wahl; mit Probe das Ergebnis, wenn sie gelingt. */
   readonly ergebnis: AusflugErgebnisDef;
   /** Nur möglich, wenn alle erfüllt sind (fehlt = immer möglich). */
   readonly voraussetzungen?: readonly AusflugVoraussetzung[];
 }
+
+/**
+ * Eine Wahlmöglichkeit, mit oder ohne Probe. Mit Probe gibt es ein zweites Ergebnis für das Scheitern (`misslungen`):
+ * Es schließt nie ab, die Szene kommt also wieder (Scheitern ist nie endgültig).
+ */
+export type AusflugWahlDef = AusflugWahlBasis & (
+  | { readonly probe?: undefined; readonly misslungen?: undefined }
+  | { readonly probe: AusflugProbeDef; readonly misslungen: AusflugErgebnisDef }
+);
 
 export interface AusflugSzeneDef {
   readonly id: string;
@@ -122,8 +149,11 @@ export interface AusflugSzeneDef {
 
 const S = (d: AusflugSzeneDef): AusflugSzeneDef => d;
 
-/** Siebzehn Szenen: je drei bis vier an den vier Zielen zu Fuß, je zwei an den beiden Zielen im Flug. */
-export const AUSFLUG_SZENEN: readonly AusflugSzeneDef[] = [
+/**
+ * Alltägliche Szenen ohne Voraussetzungen: je drei bis vier an den vier Zielen zu Fuß, je zwei an den beiden Zielen im
+ * Flug. Einige Wahlen bringen ein Gerücht, das eine Schatzsuche ankündigt oder ihre Karte ergänzt (vorläufig).
+ */
+export const ALLTAGSSZENEN: readonly AusflugSzeneDef[] = [
   // ------------------------------------------------------------ Wald
   S({
     id: 'wald-pilze', ziel: 'wald', titel: 'Die Lichtung mit den Pilzen',
@@ -162,7 +192,10 @@ export const AUSFLUG_SZENEN: readonly AusflugSzeneDef[] = [
     wahl: [
       {
         text: 'Den Stamm beiseiteschieben lassen',
-        ergebnis: { text: 'Mit einem Ruck schiebt {name} den Stamm vom Weg. Der Förster bedankt sich mit ein paar Münzen.', gold: 10, bindung: 0.5, erschoepfung: 0.03 },
+        ergebnis: {
+          text: 'Mit einem Ruck schiebt {name} den Stamm vom Weg. Der Förster bedankt sich mit ein paar Münzen und erzählt von der alten Köhlerin, die hier im Wald gelebt hat.',
+          gold: 10, bindung: 0.5, erschoepfung: 0.03, geruecht: 'koehlerin',
+        },
       },
       {
         text: 'Einen anderen Weg suchen',
@@ -197,7 +230,10 @@ export const AUSFLUG_SZENEN: readonly AusflugSzeneDef[] = [
       },
       {
         text: 'Am Ufer bleiben und zuschauen',
-        ergebnis: { text: 'Ihr sitzt im warmen Sand und schaut den Wellen zu. Irgendwann legt {name} den Kopf auf deine Knie.', bindung: 1.5, stimmung: 1 },
+        ergebnis: {
+          text: 'Ihr sitzt im warmen Sand und schaut den Wellen zu. Ein Muschelsammler singt dabei ein altes Lied. Irgendwann legt {name} den Kopf auf deine Knie.',
+          bindung: 1.5, stimmung: 1, geruecht: 'nebellied',
+        },
       },
     ],
   }),
@@ -212,7 +248,10 @@ export const AUSFLUG_SZENEN: readonly AusflugSzeneDef[] = [
       },
       {
         text: 'Nach Geschichten fragen',
-        ergebnis: { text: 'Der Fischer erzählt von Seedrachen aus seiner Jugend. {name} hört zu, als verstünde {er} jedes Wort.', bindung: 1, aufdecken: 0.35 },
+        ergebnis: {
+          text: 'Der Fischer erzählt von Seedrachen aus seiner Jugend und von einem Wrack draußen in der Bucht. {name} hört zu, als verstünde {er} jedes Wort.',
+          bindung: 1, aufdecken: 0.35, geruecht: 'wrack',
+        },
       },
     ],
   }),
@@ -243,7 +282,10 @@ export const AUSFLUG_SZENEN: readonly AusflugSzeneDef[] = [
       },
       {
         text: 'Auf den warmen Felsen liegen',
-        ergebnis: { text: 'Ihr legt euch auf die sonnenwarmen Felsen. {name} döst, und du zählst die Wolken.', stimmung: 1, bindung: 1, aufdecken: 0.4 },
+        ergebnis: {
+          text: 'Ihr legt euch auf die sonnenwarmen Felsen. {name} döst, und ein Holzsammler erzählt dir von der Köhlerin und ihrem Meiler.',
+          stimmung: 1, bindung: 1, aufdecken: 0.4, geruecht: 'meilerquelle',
+        },
       },
     ],
   }),
@@ -285,7 +327,10 @@ export const AUSFLUG_SZENEN: readonly AusflugSzeneDef[] = [
     wahl: [
       {
         text: 'Das Moos wegkratzen',
-        ergebnis: { text: 'Stück für Stück kommt das Bild zum Vorschein. {name} stellt sich daneben und hebt den Kopf wie der Drache im Stein.', aufdecken: 0.4, stimmung: 1, erfahrung: { disziplin: 'schau', wert: 1 } },
+        ergebnis: {
+          text: 'Stück für Stück kommt das Bild zum Vorschein, darunter eine Inschrift. {name} stellt sich daneben und hebt den Kopf wie der Drache im Stein.',
+          aufdecken: 0.4, stimmung: 1, erfahrung: { disziplin: 'schau', wert: 1 }, geruecht: 'drachenreiter',
+        },
       },
       {
         text: 'Abzeichnen und weiterziehen',
@@ -331,7 +376,10 @@ export const AUSFLUG_SZENEN: readonly AusflugSzeneDef[] = [
     wahl: [
       {
         text: 'Höher steigen',
-        ergebnis: { text: '{name} schraubt sich höher und höher, bis dir die Ohren knacken. Ihr landet erst, als die Sonne untergeht.', bindung: 2, erfahrung: { disziplin: 'rennen', wert: 1.5 }, erschoepfung: 0.05 },
+        ergebnis: {
+          text: '{name} schraubt sich höher und höher, bis dir die Ohren knacken. Tief unten liegen die Ruinen. Ihr landet erst, als die Sonne untergeht.',
+          bindung: 2, erfahrung: { disziplin: 'rennen', wert: 1.5 }, erschoepfung: 0.05, geruecht: 'burggraben',
+        },
       },
       {
         text: 'Über das Wolkenmeer gleiten',
@@ -366,7 +414,10 @@ export const AUSFLUG_SZENEN: readonly AusflugSzeneDef[] = [
       },
       {
         text: 'Über den Nebel steigen',
-        ergebnis: { text: 'Über dem Nebel ragen die Gipfel der Inseln wie Zähne aus dem Weiß. Ihr fliegt eine große Runde und kommt mit roten Wangen heim.', stimmung: 2, bindung: 1.5 },
+        ergebnis: {
+          text: 'Über dem Nebel ragen die Gipfel der Inseln wie Zähne aus dem Weiß. Auf der größten steht ein Kreis aus Steinen. Ihr fliegt eine große Runde und kommt mit roten Wangen heim.',
+          stimmung: 2, bindung: 1.5, geruecht: 'steinkreis',
+        },
       },
     ],
   }),
@@ -381,7 +432,10 @@ export const AUSFLUG_SZENEN: readonly AusflugSzeneDef[] = [
       },
       {
         text: 'Am Strand nach Treibgut suchen',
-        ergebnis: { text: 'Am Strand liegt eine alte Flaschenpost. Der Zettel darin ist unleserlich, aber die grüne Flasche ist wunderschön.', fundstueck: 'eine Flaschenpost von den Nebelinseln', gold: 5, stimmung: 1 },
+        ergebnis: {
+          text: 'Am Strand liegt eine alte Flaschenpost. Der Zettel darin ist fast unleserlich, aber die grüne Flasche ist wunderschön.',
+          fundstueck: 'eine Flaschenpost von den Nebelinseln', gold: 5, stimmung: 1, geruecht: 'flaschenpost',
+        },
       },
     ],
   }),

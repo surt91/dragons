@@ -19,6 +19,7 @@
  *   --dichte d           Gerätepixeldichte (Standard 1): Empfindlichkeit für die Auflösung
  *   --nur browser,bundle,kern   Teile (Standard: browser,bundle)
  *   --ausgabe ordner     Standard werkzeuge/leistung/ergebnis/<Zeitstempel>
+ *   --chromium "…"       zusätzliche Schalter für Chromium (z. B. Einstellungen der Prüfumgebung vergleichen)
  *   --port p             erster Port der Vorschau-Server (Standard 6150; 5180 gehört dem Dev-Server)
  *
  * Kennzahlen je Schritt: Zeit bis bereit (Haken der App) und bis still (danach 500 ms ohne lange Aufgabe), Skript-,
@@ -60,6 +61,8 @@ const WDH = Number(wert('wiederholungen', '5'));
 const MIT_PROFIL = !argv.includes('--ohne-profil');
 const DICHTE = Number(wert('dichte', '1'));
 const PORT = Number(wert('port', '6150'));
+/** Weitere Schalter für Chromium (`--chromium "--disable-accelerated-2d-canvas"`), etwa um Einstellungen der Prüfumgebung zu vergleichen. */
+const ZUSATZ = (wert('chromium', '') ?? '').split(' ').filter(Boolean);
 const zeit = new Date().toISOString().replace(/[:T]/g, '-').slice(0, 19);
 const AUSGABE = resolve(wert('ausgabe', join(WURZEL, 'werkzeuge/leistung/ergebnis', zeit)));
 mkdirSync(join(AUSGABE, 'profile'), { recursive: true });
@@ -237,7 +240,7 @@ async function schrittMessen(page, cdp, browser, schritt, { profil, grenzeMs, ab
 
 async function lauf(app, basis, szeneName, grafik, drossel, { profil }) {
   const szene = SZENEN[szeneName];
-  const browser = await chromium.launch({ channel: 'chromium', args: SCHALTER[grafik] });
+  const browser = await chromium.launch({ channel: 'chromium', args: [...SCHALTER[grafik], ...ZUSATZ] });
   const grenzeMs = grafik === 'swiftshader' ? 120_000 : 60_000;
   try {
     const kontext = await browser.newContext({ viewport: { width: 1600, height: 900 }, deviceScaleFactor: DICHTE, locale: 'de-DE' });

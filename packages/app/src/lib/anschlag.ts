@@ -71,7 +71,7 @@ export function startText(v: Pick<Veranstaltung, 'disziplin' | 'klasse' | 'rennk
     case 'schau': return `Startet in der ${v.klasse && v.klasse !== 'offen' ? 'Artklasse ' : ''}${klassenName(v)}.`;
     case 'rennen': return `Startet im ${klassenName(v)}.`;
     case 'zielschiessen': return 'Startet im Zielschießen.';
-    case 'kampf': return 'Kämpft gegen einen zugelosten Gegner.';
+    case 'kampf': return 'Kämpft gegen den Gegner laut Spielplan.';
     default: return keineDisziplin(v.disziplin);
   }
 }

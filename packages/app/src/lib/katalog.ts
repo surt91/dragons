@@ -98,9 +98,9 @@ export const KATALOG = {
   kriechwyvern: e('arten', 'Kriechwyvern', 'Der Mischling aus Wyvern und Lindwurm läuft auf zwei Beinen und hat Stummelflügel. Fliegen kann er nicht, und fast immer bleibt er ohne Nachwuchs.', ['stummelfluegel', 'mischling']),
 
   // ------------------------------------------------------------ Festtage
-  festtag: e('festtage', 'Festtag', 'Achtmal im Jahr gibt es Schau, Rennen und Zielschießen. Du nennst bis zu drei Drachen, jeden für einen Start.', ['selbstFuehren', 'liga']),
+  festtag: e('festtage', 'Festtag', 'Achtmal im Jahr gibt es Schau, Rennen und Zielschießen, an sieben davon auch einen Spieltag der Kampfliga. Du nennst bis zu drei Drachen, jeden für einen Start. Der Ligakampf kommt dazu.', ['selbstFuehren', 'liga', 'kampfliga']),
   nennen: e('festtage', 'Nennen', 'Du meldest einen Drachen für einen Start an. Die Startgebühr zahlst du dabei.'),
-  selbstFuehren: e('festtage', 'Selbst führen', 'Einen Start je Festtag führst du selbst im Minispiel. Nur er stärkt die Bindung. Die anderen führt dein Personal.', ['assistenzmodus']),
+  selbstFuehren: e('festtage', 'Selbst führen', 'Einen Start je Festtag führst du selbst im Minispiel, den Ligakampf darfst du zusätzlich selbst kämpfen. Nur so stärkst du die Bindung. Die anderen Starts führt dein Personal.', ['assistenzmodus']),
   schau: e('festtage', 'Schau', 'Richter bewerten, wie nah ein Drache dem Standard kommt. Dazu zählen Glanz und Symmetrie.', ['standard', 'artklasse']),
   rennen: e('festtage', 'Rennen', 'Ein Wettlauf über eine Strecke, in der Luft oder am Boden. Je nach Strecke zählen andere Werte.', ['rennklasse']),
   rennklasse: e('festtage', 'Rennklasse', 'Wer fliegt, startet im Flugrennen, alle anderen im Bodenrennen. Das entscheidet das Aussehen des Drachen, nicht seine Art.', ['bodenrennen']),
@@ -119,8 +119,10 @@ export const KATALOG = {
   korridor: e('festtage', 'Basiswert und Korridor', 'Der Basiswert ist die Stärke deines Drachen in der Schau. Der Korridor zeigt, wie weit die Vorführung das Ergebnis nach oben oder unten verschiebt.', ['richterpunkte']),
   rennzeit: e('festtage', 'Rennzeit', 'Die schnellste Zeit gewinnt. Alle fliegen dieselbe Strecke; das Tempo bringt der Drache mit, Tore, Sprints und Windschatten sind dein Spiel. Ein verpasstes Tor kostet Strafzeit.', ['rennen']),
   // Kampf (ADR 0028): vorläufige Texte, abzunehmen.
-  kampf: e('festtage', 'Kampf', 'Ein Schaukampf nach Turnierregeln: Jeder Drache trägt drei Bänder. Wer einen Gang gewinnt, reißt dem anderen eines ab. Dein Drache kämpft gegen einen zugelosten Gegner; je Gestüt kämpft ein Drache.', ['kampfAnsage', 'kampfKommandos', 'ringregel', 'kampfwertung', 'blessur']),
-  kampfwertung: e('festtage', 'Wertung im Kampf', 'Sieger stehen vor Verlierern. Unter ihnen zählen die Punkte: abgerissene Bänder, wie deutlich die Gänge gewonnen waren und die eigenen Bänder, die noch hängen.', ['kampf']),
+  kampf: e('festtage', 'Kampf', 'Ein Schaukampf nach Turnierregeln: Jeder Drache trägt drei Bänder. Wer einen Gang gewinnt, reißt dem anderen eines ab. Gekämpft wird in der Kampfliga, je Gestüt und Spieltag mit einem Drachen.', ['kampfAnsage', 'kampfKommandos', 'ringregel', 'kampfliga', 'blessur']),
+  kampfliga: e('festtage', 'Kampfliga', 'An sieben Festtagen trifft jedes Gestüt der Liga jedes andere einmal. Wer am Ende mehr Bänder trägt, siegt und bekommt 2 Punkte, bei gleich vielen gibt es 1 Punkt. Der Erste am Jahresende gewinnt den Ligapokal.', ['kampf', 'ligapokal', 'spielplan']),
+  spielplan: e('festtage', 'Spielplan', 'Wer an welchem Spieltag gegen wen kämpft, steht zu Jahresbeginn fest. Kämpft dein Gestüt an einem Spieltag nicht, tritt dein Gegner gegen einen Gast an, und für dich zählt kein Kampf.', ['kampfliga']),
+  ligapokal: e('festtage', 'Ligapokal', 'Der Pokal für den Ersten der Kampfliga am Jahresende. Er zählt wie ein Sieg: für den Ruf aus der Zucht und für den Championtitel deines Kämpfers mit den meisten Ligasiegen.', ['kampfliga', 'jahreswertung']),
   kampfAnsage: e('festtage', 'Ansage', 'Vor jedem Gang zeigt der Gegner mit dem Körper, was er vorhat: Er duckt sich, holt Luft, hebt den Schweif oder weicht zurück. Meist meint er es ehrlich. Du wählst ohne Zeitdruck.', ['kampfFinte', 'kampfKommandos']),
   kampfFinte: e('festtage', 'Finte und feine Zeichen', 'Manchmal zeigt der Gegner etwas anderes, als er vorhat. Ein feines Zeichen wie glühende Nüstern verrät oft die wahre Absicht. Finten zu durchschauen ist das eigentliche Können im Kampf.', ['kampfAnsage', 'ruhigesAuge']),
   kampfKommandos: e('festtage', 'Kommandos im Kampf', 'Vorstoß, Abwehr, Ausweichen und Odem. Jedes ist gegen eines im Vorteil und gegen eines im Nachteil, der Spickzettel zeigt welches. Sonst entscheiden die Werte; ein viel stärkerer Drache gewinnt auch aus dem Nachteil.', ['kampfKraft']),
@@ -136,7 +138,7 @@ export const KATALOG = {
   rufGrenze: e('festtage', 'Ruf-Grenze', 'Die Dorfliga bringt Ruf bis 25, die Regionalliga bis 60. Die Regionalliga öffnet ab Ruf 25, die Königliche Liga ab 60.', ['liga']),
   startgebuehr: e('festtage', 'Startgebühr', 'Jeder Start kostet eine Gebühr. In der Dorfliga darfst du auch ohne Geld starten: Die Gebühr wird angeschrieben und geht vom Preisgeld ab.'),
   meisterschaft: e('festtage', 'Meisterschaft', 'Der Festtag in Woche 11 mit höherem Preisgeld. Der Sieger trägt ein Jahr lang den Meistertitel seiner Liga.'),
-  jahreswertung: e('festtage', 'Jahreswertung', 'Die Plätze 1 bis 4 bringen den Gestüten Punkte. Am Jahresende ehrt der Verband die drei Besten jeder Wertung mit Preisgeld und Ruf.', ['gastgestuet']),
+  jahreswertung: e('festtage', 'Jahreswertung', 'Die Plätze 1 bis 4 bringen den Gestüten Punkte, im Kampf zählt die Tabelle der Kampfliga. Am Jahresende ehrt der Verband die drei Besten jeder Wertung mit Preisgeld und Ruf.', ['gastgestuet', 'kampfliga']),
   fuehrungsguete: e('festtage', 'Führungsgüte', 'Wie gut ein Start geführt war, von 0 bis 1. Gemessen wird an zwei Läufen mit demselben Drachen: sauber ohne Taktik und bestmöglich.', ['ausschlag']),
   assistenzmodus: e('festtage', 'Assistenzmodus', 'Du spielst kein Minispiel. Dein selbst geführter Start zählt wie eine mittlere Leistung, und die Bindung wächst trotzdem.'),
   ringvorfuehrung: e('festtage', 'Ringvorführung', 'Drücke im Takt, wenn ein Pfotenabdruck die Marke erreicht; ein unruhiger Drache läuft ungleichmäßiger. Viermal wählst du, was du zeigst. Gut ist, was dein Drache kann und worauf der Richter achtet.'),

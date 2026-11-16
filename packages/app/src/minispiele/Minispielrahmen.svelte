@@ -58,6 +58,8 @@
     details?: Snippet<[MinispielErgebnis<A>]>;
     /** Was zum Ergebnis gleich darunter gehört (im Kampf: gegen wen, Bänderstand). */
     zusatz?: Snippet<[MinispielErgebnis<A>]>;
+    /** Das Ergebnis in Worten statt in der Einheit der Disziplin (im Kampf: Sieg, Unentschieden, Niederlage nach Bändern). */
+    ergebnisWort?: (ergebnis: MinispielErgebnis<A>) => string;
     /** Abschluss eines Spiels ohne Disziplin (statt des Ergebnisses in der Einheit der Disziplin). */
     abschluss?: Snippet<[MinispielErgebnis<A>]>;
   }
@@ -82,6 +84,7 @@
     spiel,
     details,
     zusatz,
+    ergebnisWort,
     abschluss,
   }: Props = $props();
 
@@ -170,7 +173,7 @@
       {:else if ergebnis.assistenz || ergebnis.ergebnis === null}
         <h2 class="zier" tabindex="-1" bind:this={ergebnisTitel}>Assistenzmodus<Info von="assistenzmodus" /></h2>
       {:else}
-        <h2 class="zier" tabindex="-1" bind:this={ergebnisTitel}><span class="ziffern" data-endwert>{ergebnisText(disziplin, ergebnis.ergebnis)}</span></h2>
+        <h2 class="zier" tabindex="-1" bind:this={ergebnisTitel}><span class="ziffern" data-endwert>{ergebnisWort ? ergebnisWort(ergebnis) : ergebnisText(disziplin, ergebnis.ergebnis)}</span></h2>
         {@render zusatz?.(ergebnis)}
         {#if rangliste}
           <p class="platz"><strong>Platz {rangliste.platz} von {feld.length + 1}</strong></p>

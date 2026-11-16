@@ -205,6 +205,10 @@ export const FENSTER: Eintrag[] = [
   // Kampf (ADR 0028, Vorführstand `kampf`): Plakat, Einführung mit Spickzettel, Minispiel in Ansage, Wahl, Ausführung und
   // Treffer (Testmodus), eine aufgedeckte Finte (Entwicklerseite), Ergebnis, Schonung, Kampfring und Übungskampf
   ['68-kampf-anschlagbrett', '?demo=kampf#/stadt?fenster=anschlagbrett'],
+  // Kampfliga (ADR 0032): Tabelle und Spielplan unter den Plakaten, Jahresende mit Tabelle, Ligapokal im Pokalschrank
+  ['68j-kampf-tabelle-spielplan', '?demo=kampf#/stadt?fenster=anschlagbrett', [1600, 900], { zeige: '[data-kampfliga]' }],
+  ['68k-kampf-jahresende-jahreswertung', '?demo=kampf&saison=ende#/kontor?fenster=jahreswertung'],
+  ['68l-kampf-jahresende-ligapokal', '?demo=kampf&saison=ende#/trophaeenzimmer?fenster=einraeumen:pokalschrank'],
   ['68a-kampf-einfuehrung', '?demo=kampf#/stadt?fenster=minispiel:erster'],
   // Der Testmodus setzt im ersten Gang das Ruhige Auge ein: Ansage, Wahl, sichere Ansage, Ausführung, Treffer
   ...([[1, 'ansage'], [1.7, 'wahl'], [2.6, 'ruhiges-auge'], [4, 'ausfuehrung'], [5, 'treffer']] as const).flatMap(([t, phase]): Eintrag[] => ([[1280, 720], [1920, 1080]] as [number, number][]).map(([b, h]) => [

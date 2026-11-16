@@ -28,9 +28,10 @@
  *   die Ranken allein weg → Spaten bei der Händlerin → Grabung mit „Karte lesen“ daneben (Maus), die Szene bleibt offen
  *   → beim nächsten Ausflug richtig (Tastatur; die Stelle liest der Test aus den Hinweisen, wie ein Spieler) →
  *   Wandkarte → der Helm aus der Truhe in die Vitrine.
- * - Kampf (ADR 0028) im Vorführstand `kampf`: Plakat mit Ringregel und Losgegner → Starts austragen → der Kampf mit
- *   der Tastatur bis zum Ende (einmal mit dem Ruhigen Auge); die Ansage liest der Test aus der Ansage für Bildschirmleser
- *   und die Antwort vom Spickzettel, wie ein Spieler → Ergebnis mit Gegner und Bändern; dann ein Übungskampf am Kampfring.
+ * - Kampf (ADR 0028, Kampfliga ADR 0032) im Vorführstand `kampf`: Plakat mit Spieltag, Ringregel und Gegner laut
+ *   Spielplan, Tabelle und Spielplan der Liga → Starts austragen → der Kampf mit der Tastatur bis zum Ende (einmal mit dem
+ *   Ruhigen Auge); die Ansage liest der Test aus der Ansage für Bildschirmleser und die Antwort vom Spickzettel, wie ein
+ *   Spieler → Ergebnis mit Ausgang, Punkten und Tabellenplatz (die Tabelle zählt den Kampf); dann ein Übungskampf.
  * - Werkbank und Expeditionen (ADR 0025) im Vorführstand `expedition`: Granat an der Esse fassen → Abenteuerbuch
  *   (unterwegs, das Fernrohr von der Werkbank fehlt) → Planung gesperrt → Box leer und Steckbrief „unterwegs“ → eine Woche:
  *   Brief von unterwegs, am Anschlagbrett nicht nennbar → Rückkehr als Halt mit Brief, Buch „gelungen“ → Fernrohr
@@ -869,8 +870,14 @@ test('Kampf: Plakat, Kampf mit der Tastatur und dem Ruhigen Auge, Ergebnis, Übu
   const s = await neuerSpieler(page);
   await s.gehe('/?demo=kampf#/stadt?fenster=anschlagbrett');
   pruefe((await s.warteAufFenster((t) => t === 'Anschlagbrett', 5000)) === 'Anschlagbrett', 'Anschlagbrett im Vorführstand „kampf“');
-  pruefe((await s.zaehle('[data-fensterschicht] [data-plakat="dorf-kampf"] [data-ringregel]')) === 1, 'das Plakat nennt die Ringregel');
-  pruefe((await s.zaehle('[data-fensterschicht] [data-plakat="dorf-kampf"] [data-losgegner]')) === 1, 'das Plakat nennt den zugelosten Gegner');
+  const plakat = '[data-fensterschicht] [data-plakat$="-kampf"]';
+  pruefe((await s.zaehle(`${plakat} [data-ringregel]`)) === 1, 'das Plakat nennt die Ringregel');
+  pruefe((await s.zaehle(`${plakat} [data-ligagegner] [data-zuechter], ${plakat} [data-ligagegner] [data-aushaengeschild]`)) >= 1, 'das Plakat nennt den Gegner laut Spielplan, einen Rivalen mit Züchter');
+  pruefe((await s.zaehle('[data-fensterschicht] [data-ligatabelle] [data-ligazeile]')) === 8, 'die Tabelle der Kampfliga hat acht Gestüte');
+  const gespielt = await s.zaehle('[data-fensterschicht] [data-spielplan] [data-zustand="gespielt"]');
+  pruefe(gespielt >= 3 && (await s.zaehle('[data-fensterschicht] [data-spielplan] [data-zustand="offen"]')) === 1, `Spielplan: ${gespielt} Spieltage gekämpft, heute einer offen`);
+  pruefe((await s.zaehle('[data-fensterschicht] [data-spielplan] [data-ruhetag]')) === 1, 'Spielplan: Woche 11 ohne Ligakampf');
+  const kaempfeVorher = Number(await s.auswerten<string>(`document.querySelector('[data-fensterschicht] [data-ligazeile="eigen"] td:nth-of-type(2)').textContent`));
   await s.foto('95-kampf-anschlagbrett');
   pruefe(await s.klickeKnopf('Starts austragen'), 'Starts austragen (Kampf selbst geführt)');
   pruefe(await s.warteAuf(`!!document.querySelector('[data-lagetafel]')`, 30000), 'die Einführung zeigt die Lage je Kommando');
@@ -884,8 +891,17 @@ test('Kampf: Plakat, Kampf mit der Tastatur und dem Ruhigen Auge, Ergebnis, Übu
     titel = await s.warteAufFenster(ergebnisTitel, 5000);
   }
   pruefe(ergebnisTitel(titel), `Ergebnisfenster nach dem Kampf: „${titel}“`);
-  pruefe((await s.zaehle('[data-fensterschicht] [data-zweikampf]')) > 0, 'das Ergebnis nennt Gegner und Bänder');
+  pruefe((await s.zaehle('[data-fensterschicht] [data-zweikampf]')) > 0, 'das Ergebnis nennt den Gegner');
+  const zeile = await s.auswerten<string>(`document.querySelector('[data-fensterschicht] [data-ligaausgang]')?.textContent ?? ''`);
+  pruefe(/(Sieg|Unentschieden|Niederlage)/.test(zeile) && /\d : \d Bänder/.test(zeile) && /\d Punkte?/.test(zeile), `Ergebnis: Ausgang, Bänder und Punkte („${zeile.replace(/\s+/g, ' ').trim()}“)`);
+  const platz = Number(await s.auswerten<string>(`document.querySelector('[data-fensterschicht] [data-tabellenplatz]')?.dataset.tabellenplatz ?? '0'`));
+  pruefe(platz >= 1 && platz <= 8 && /jetzt \S+ der/.test(zeile), `Ergebnis: Tabellenplatz nach dem Kampf (${platz})`);
+  pruefe(!/Platz \d+ von/.test(zeile), 'kein Platz in einer Rangliste');
   await s.foto('96-kampf-ergebnis');
+  pruefe(await s.klickeKnopf('Zum Anschlagbrett'), 'Ergebnis: zum Anschlagbrett');
+  pruefe((await s.warteAufFenster((t) => t === 'Anschlagbrett', 5000)) === 'Anschlagbrett', 'zurück am Anschlagbrett');
+  const kaempfeNachher = Number(await s.auswerten<string>(`document.querySelector('[data-fensterschicht] [data-ligazeile="eigen"] td:nth-of-type(2)').textContent`));
+  pruefe(kaempfeNachher === kaempfeVorher + 1, `die Tabelle zählt den Kampf (${kaempfeVorher} → ${kaempfeNachher})`);
   await s.schliesseAlles();
 
   // Übungskampf am Kampfring: ohne Lohn, beliebig oft

@@ -27,7 +27,7 @@ export const DISZIPLIN_ANZEIGE = {
   schau: { piktogramm: 'pokal', info: 'schau', klassenInfo: null, technikInfo: null, wertungInfo: 'richterpunkte' },
   rennen: { piktogramm: 'wind', info: 'rennen', klassenInfo: 'rennklasse', technikInfo: null, wertungInfo: 'rennzeit' },
   zielschiessen: { piktogramm: 'zielscheibe', info: 'zielschiessen', klassenInfo: null, technikInfo: 'schiesstechnik', wertungInfo: 'schiesspunkte' },
-  kampf: { piktogramm: 'kampf', info: 'kampf', klassenInfo: null, technikInfo: 'kampftechnik', wertungInfo: 'kampfwertung' },
+  kampf: { piktogramm: 'kampf', info: 'kampf', klassenInfo: null, technikInfo: 'kampftechnik', wertungInfo: 'kampfliga' },
 } as const satisfies Readonly<Record<Disziplin, DisziplinAnzeige>>;
 
 /** „in der Schau“, „im Rennen“, „im Zielschießen“. */

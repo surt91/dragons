@@ -27,7 +27,7 @@
   } from './ablauf.ts';
   import type { Abriss, Bewegungswunsch, Kampfpaar } from './figur.ts';
   import type { KampfGegner } from './gegner.ts';
-  import { KAMPFAUSGANG, type Sieger, ansageText, ausgangText, fallendesBand, finteText, haengendeBaender, mattText, werteText } from './texte.ts';
+  import { KAMPFAUSGANG, type Sieger, siegerNachBaendern, ansageText, ausgangText, fallendesBand, finteText, haengendeBaender, mattText, werteText } from './texte.ts';
   import { KAMPF_BREITE, KAMPF_HOEHE, type KampfSeite, OHNE_FIGUR_ABSTAND, type RichterBild, zeichneKampf } from './zeichnen.ts';
 
   interface Props {
@@ -82,7 +82,7 @@
         if (g) ansage = `${ausgangText(g, gegner.name, { eigen: a.vorher.eigen.baender, gegner: a.vorher.gegner.baender })} ${finteText(g, gegner.name) ?? ''}`;
         break;
       case 'ende':
-        ansage = KAMPFAUSGANG[a.zustand.ergebnis?.sieger ?? 'keiner'].ende;
+        ansage = KAMPFAUSGANG[siegerNachBaendern(a.zustand)].ende;
         break;
       case 'wahl':
       case 'ausfuehrung':
@@ -188,7 +188,7 @@
         }
         break;
       case 'ende': {
-        const sieger = a.zustand.ergebnis?.sieger ?? 'keiner';
+        const sieger = siegerNachBaendern(a.zustand);
         eigen = ENDE[sieger].eigen;
         gegnerW = ENDE[sieger].gegner;
         punkt = { fuer: sieger, t: seit };

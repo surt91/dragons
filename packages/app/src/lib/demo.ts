@@ -58,9 +58,10 @@
  *   Haus Ammerland im letzten Jahr (mit Nachfolger), heute ist Festtag und ein selbst geführter Start wartet; die Briefe
  *   der Rivalen sind ungelesen, die übrige Post gelesen
  * - `kampf`: der Stand `ausgebaut` mit Kampfring Stufe 2 und Arenameister Bruno (ADR 0028): Ein Glutdrache hat bei ihm
- *   das Ruhige Auge gelernt und den Rammstoß geübt; am letzten Festtag kämpfte er selbst geführt gegen das Aushängeschild
- *   eines Rivalen (Glutgrund kämpft jetzt), heute ist wieder Festtag und er ist im Kampf genannt und tritt selbst an. Ein
- *   anderer Drache hat eine Blessur und wird geschont (die Blessur ist nachgetragen, gezogen wird sie nur selten)
+ *   das Ruhige Auge gelernt und den Rammstoß geübt. Eine laufende Saison der Dorfliga der Kampfliga (ADR 0032): einige
+ *   Spieltage gekämpft, mal gut, mal schwach geführt (das Gestüt steht eher im Mittelfeld); heute ist Festtag, der Gegner
+ *   laut Plan ist ein Rivale mit Züchter und Aushängeschild, und der Glutdrache ist im Ligakampf genannt und tritt selbst an. Ein anderer Drache hat eine Blessur und wird geschont (die
+ *   Blessur ist nachgetragen, gezogen wird sie nur selten)
  * - `himmelsdrache`: der Stand `zucht` mit dem Ruf der seltenen Art (ADR 0029; der Ruf ist nachgetragen), so lange
  *   weitergespielt, bis eine erwachsene Himmelsdrachen-Stute und ein junger Himmelsdrache vom Händler im Stall stehen;
  *   die Stute hat mit dem Himmelsdrachen-Rüden des Deckkatalogs ein Ei gelegt, das im Nest liegt. Bei der Händlerin
@@ -77,7 +78,7 @@ import {
   freieZuchtbuchPlaetze, gibEiAb, kaufeDrache, kaufeGeraet, istZuchtreif, kinderstubeInfo, lebensphase, markiereGelesen, naechsteWoche,
   neuesSpiel, pflegeBrut, pruefeAusbrueten, pruefeEintragung, pruefeKauf, pruefeStart, pruefeVerpaarung, setzeSchwerpunkt, stallDrachen,
   standardArtVon, stellePersonalEin, type AusflugszielId, type GeruechtId, type ProbenAusfuehrung, ausflugsProbe, beginneAusflug, besondereTage,
-  kaufeGegenstand, pruefeAusflug, schatzkarte, waehleImAusflug, brecheAuf, fertige, gebaeudeStufe, istUnterwegs, pruefeExpedition, werkbank, LEHRAUFTRAG, ausstellbareStuecke, BESONDERE_FUNDSTUECKE, erinnerungen, type FundstueckId, haengeAuf, legeInsLager, nimmFundstueckAuf, stelleAuf, widmeGedenktafel, TECHNIKEN, beginneLehrauftrag, lehrauftraege, pruefeLehrauftrag, veranstaltungFuer, trageInZuchtbuchEin, verpaareDrachen, vermittleDrache, werteStartAus, zuchtbuch, zuwendungsplan, kampfAushang, mitBlessur, pruefeTechnik, uebeTechnik,
+  kaufeGegenstand, pruefeAusflug, schatzkarte, waehleImAusflug, brecheAuf, fertige, gebaeudeStufe, istUnterwegs, pruefeExpedition, werkbank, LEHRAUFTRAG, ausstellbareStuecke, BESONDERE_FUNDSTUECKE, erinnerungen, type FundstueckId, haengeAuf, legeInsLager, nimmFundstueckAuf, stelleAuf, widmeGedenktafel, TECHNIKEN, beginneLehrauftrag, lehrauftraege, pruefeLehrauftrag, veranstaltungFuer, trageInZuchtbuchEin, verpaareDrachen, vermittleDrache, werteStartAus, zuchtbuch, zuwendungsplan, mitBlessur, pruefeTechnik, uebeTechnik, ligaGegner, type Liga, type Veranstaltung, nennungen, belegtNennung, DISZIPLIN,
 } from '@drachen/kern';
 
 const DEMO_NAMEN = [
@@ -158,7 +159,9 @@ function festtag(s0: Spielstand): Spielstand {
   const f = festtagInWoche(s.woche);
   if (!f) return s;
   for (const d of eigeneDrachen(s)) {
-    const v = f.veranstaltungen.find((x) => pruefeStart(s, x.id, d.id) === null);
+    // Den Ligakampf (ADR 0032) nennen die Vorführstände nur, solange Nennungen frei sind – wie vor der Kampfliga.
+    const frei = nennungen(s, f.id).frei > 0;
+    const v = f.veranstaltungen.find((x) => (frei || belegtNennung(DISZIPLIN[x.disziplin].modus)) && pruefeStart(s, x.id, d.id) === null);
     if (!v) continue;
     s = versuche(s, (x) => bereiteStartVor(x, v.id, d.id).stand);
   }
@@ -853,11 +856,9 @@ function kontorDemo(): Demo {
   return { stand: s, bericht };
 }
 
-/** Kampf-Veranstaltung eines Festtags (Dorfliga), in der der Losgegner ein Aushängeschild ist, sonst die der Dorfliga. */
-function kampfMitSchild(s: Spielstand): string | null {
-  const f = festtagInWoche(s.woche);
-  const kaempfe = f ? f.veranstaltungen.filter((v) => v.disziplin === 'kampf' && s.gestuet.ruf >= v.rufMindestens) : [];
-  return (kaempfe.find((v) => kampfAushang(s, v)?.gegner?.aushaengeschild) ?? kaempfe.find((v) => v.liga === 'dorf'))?.id ?? null;
+/** Ligakampf einer Liga am heutigen Festtag (`null` ohne Spieltag). */
+function ligakampfHeute(s: Spielstand, liga: Liga): Veranstaltung | null {
+  return festtagInWoche(s.woche)?.veranstaltungen.find((v) => v.disziplin === 'kampf' && v.liga === liga) ?? null;
 }
 
 function kampfDemo(): Demo {
@@ -884,17 +885,27 @@ function kampfDemo(): Demo {
       bericht = r.bericht;
       for (const st of s.wettbewerb.offeneStarts) s = versuche(s, (x) => werteStartAus(x, st.id, 'coach').stand);
     }
-    // Am nächsten Festtag kämpft er selbst geführt, möglichst gegen ein Aushängeschild
-    ({ stand: s, bericht } = bisFesttag(s));
-    const v = kampfMitSchild(s);
-    if (v) {
-      s = versuche(s, (x) => bereiteStartVor(x, v, id, { fuehrung: 'selbst' }).stand);
-      const start = s.wettbewerb.offeneStarts.find((x) => x.drachenId === id);
-      if (start) s = versuche(s, (x) => werteStartAus(x, start.id, 0.85).stand);
+    // Saison der Dorfliga der Kampfliga: kämpfen, bis der nächste Gegner ein Rivale mit Züchter ist
+    let gekaempft = 0;
+    for (let tag = 0; tag < 20; tag++) {
+      ({ stand: s, bericht } = bisFesttag(s));
+      const v = ligakampfHeute(s, 'dorf');
+      if (!v) continue;
+      const gegner = ligaGegner(s.zufall.seed, v);
+      // Der Glutdrache mit dem Ruhigen Auge kämpft; ist er geschont, ein anderer Glutdrache.
+      const glutdrachen = [id, ...stallDrachen(s).filter((d) => d.id !== id && standardArtVon(d.artanteile) === 'glutdrache').map((d) => d.id)];
+      const kaempfer = glutdrachen.find((k) => pruefeStart(s, v.id, k) === null);
+      if (!kaempfer) continue;
+      if (gekaempft >= 3 && RIVALEN_MIT_GESICHT.includes(gegner.rivale) && kaempfer === id) {
+        s = versuche(s, (x) => bereiteStartVor(x, v.id, kaempfer, { fuehrung: 'selbst' }).stand);
+        break;
+      }
+      s = versuche(s, (x) => bereiteStartVor(x, v.id, kaempfer, { fuehrung: 'selbst' }).stand);
+      const start = s.wettbewerb.offeneStarts.find((x) => x.veranstaltungId === v.id);
+      // mal bestmöglich, mal mittelmäßig geführt: so steht das Gestüt eher im Mittelfeld
+      if (start) s = versuche(s, (x) => werteStartAus(x, start.id, gekaempft % 2 === 0 ? 1 : 0.5).stand);
+      gekaempft++;
     }
-    ({ stand: s, bericht } = bisFesttag(s));
-    const heute = kampfMitSchild(s);
-    if (heute) s = versuche(s, (x) => bereiteStartVor(x, heute, id, { fuehrung: 'selbst' }).stand);
   }
   // Ein anderer Drache ist geschont (nachgetragen: die Blessur aus einem früheren Kampf)
   const anderer = stallDrachen(s).find((d) => d.id !== glut && lebensphase(d, s.woche) === 'adult');
@@ -912,7 +923,7 @@ export const DEMOS: Readonly<Record<DemoName, () => Demo>> = {
 
 /**
  * Nur für Aufnahmen (`?trophaeen=viele`): ein Trophäenschrank voller Stücke aller Ligen und Disziplinen, dazu eine
- * Ehrung der Jahreswertung und ein anerkannter Farbschlag – mehr als ins Regal passen.
+ * Ehrung der Jahreswertung, zwei Ligapokale der Kampfliga und ein anerkannter Farbschlag – mehr als ins Regal passen.
  */
 export function mitVielenTrophaeen(stand: Spielstand): Spielstand {
   const drachen = Object.keys(stand.drachen);
@@ -935,7 +946,12 @@ export function mitVielenTrophaeen(stand: Spielstand): Spielstand {
     wettbewerb: {
       ...stand.wettbewerb,
       ergebnisse: [...stand.wettbewerb.ergebnisse, ...ergebnisse],
-      ehrungen: [...stand.wettbewerb.ehrungen, { jahr: 1, liga: 'regional', disziplin: 'rennen', rang: 1, punkte: 40, preisgeld: 400, ruf: 1 }],
+      ehrungen: [
+        ...stand.wettbewerb.ehrungen, { jahr: 1, liga: 'regional', disziplin: 'rennen', rang: 1, punkte: 40, preisgeld: 400, ruf: 1 },
+        // Ligapokale der Kampfliga (ADR 0032): der königliche groß, der der Dorfliga normal
+        { jahr: 1, liga: 'koeniglich', disziplin: 'kampf', rang: 1, punkte: 12, preisgeld: 600, ruf: 1 },
+        { jahr: 1, liga: 'dorf', disziplin: 'kampf', rang: 1, punkte: 12, preisgeld: 200, ruf: 1 },
+      ],
     },
     zucht: {
       ...stand.zucht,
@@ -944,4 +960,29 @@ export function mitVielenTrophaeen(stand: Spielstand): Spielstand {
       }],
     },
   };
+}
+
+/**
+ * Nur für Aufnahmen (`?saison=ende`, zum Vorführstand `kampf`): spielt die Saison der Dorfliga zu Ende – der Glutdrache
+ * kämpft an jedem übrigen Spieltag selbst und bestmöglich – und die Woche der Ehrung durch. Danach stehen die Jahreswertung
+ * mit der fertigen Tabelle, der Brief des Verbands und (als Erster) der Ligapokal im Trophäenzimmer.
+ */
+export function mitSaisonende(stand: Spielstand): Spielstand {
+  let s = stand;
+  const jahr = kalender(s.woche).jahr;
+  for (let i = 0; i < 30 && kalender(s.woche).jahr === jahr; i++) {
+    for (const st of s.wettbewerb.offeneStarts) s = versuche(s, (x) => werteStartAus(x, st.id, st.fuehrung === 'selbst' ? 1 : 'coach').stand);
+    const v = ligakampfHeute(s, 'dorf');
+    const kaempfer = stallDrachen(s).filter((d) => standardArtVon(d.artanteile) === 'glutdrache').map((d) => d.id);
+    if (v && !s.wettbewerb.ergebnisse.some((e) => e.veranstaltungId === v.id)) {
+      const id = kaempfer.find((k) => pruefeStart(s, v.id, k) === null);
+      if (id) {
+        s = versuche(s, (x) => bereiteStartVor(x, v.id, id, { fuehrung: 'selbst' }).stand);
+        const start = s.wettbewerb.offeneStarts.find((x) => x.veranstaltungId === v.id);
+        if (start) s = versuche(s, (x) => werteStartAus(x, start.id, 1).stand);
+      }
+    }
+    s = benenne(woche(reich(s, 3000)).stand);
+  }
+  return s;
 }

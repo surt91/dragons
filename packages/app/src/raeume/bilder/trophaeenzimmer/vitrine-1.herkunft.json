@@ -2,15 +2,14 @@
   "raum": "trophaeenzimmer",
   "stufe": 1,
   "abschnitt": "vitrine",
-  "seed": 3,
-  "stem": "s3",
+  "seed": 10,
+  "stem": "s10",
   "verfahren": "wandvorlage",
   "wandvorlage": {
     "datei": "werkzeuge/raeume/vorlagen/trophaeenzimmer-wand-1.webp",
     "blob": "3e8cc540d35b180bae9a0d45d4042eaf49c3846b",
     "x": 2000
   },
-  "wandvorlage_beim_malen": "db2c19123d57a6ddfa1a49be9aefac79ea3618a5",
   "kontext": null,
   "arbeitsgroesse": [
     832,
@@ -19,38 +18,38 @@
   "stil": "papier-federaquarell",
   "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
   "prompt": "This picture shows the bare wall of a solemn, festive trophy hall in an old manor house, already finished, with a few rough flat blocks of colour in front of it. Turn the blocks into finished furniture and lamps with exactly the layout and proportions of the blocks, drawn in exactly the same technique, colours and light as the wall. In the middle a glass display case on a low wooden stand with four legs. Inside, deep blue velvet fills the whole case exactly where the blue block is: one large velvet board like a jeweller's display, gently tilted towards the viewer, seen almost straight from the front, so that it appears as a rectangle: its upper edge is as wide as its lower edge and it reaches from the left glass to the right glass and from the bottom to the top of the case. The case is completely empty. A brass chandelier with candles hangs from the ceiling exactly where the blocks show. The wall above the furniture stays bare wallpaper: no pictures, no frames, no hooks, no lighter patches. Everything is empty: no trophies, no cups, no objects, no candlesticks on the furniture, no people, no animals, no signs, no lettering. Keep the wall exactly as it is, with exactly the same colours and brightness: the wallpaper, the ceiling, the mouldings, the panelling and the floor stay unchanged; only add soft contact shadows where furniture stands. Same hand-coloured pen drawing: warm brown ink line work with fine hatching, transparent watercolour washes and cream paper left open for the lights; no opaque paint, no smooth digital shading, no white borders or white outlines around anything.",
-  "dauer": 8.1,
+  "dauer": 4.1,
   "werkzeug": "werkzeuge/raeume/abschnitte.py",
   "ausgleich": {
     "matrix": [
       [
-        0.98114,
-        0.00187,
-        4.7806
+        0.98611,
+        0.00207,
+        -0.15308
       ],
       [
-        -0.00017,
-        1.00186,
-        -0.15094
+        -0.00093,
+        1.00402,
+        -0.49748
       ]
     ],
     "rest": {
-      "wiedergefunden": 0.952,
-      "versatz_median_px": 0.0,
-      "versatz_p90_px": 14.0,
-      "anteil_bis_3px": 0.762
+      "wiedergefunden": 1.0,
+      "versatz_median_px": 1.0,
+      "versatz_p90_px": 4.4,
+      "anteil_bis_3px": 0.81
     },
     "nieten": []
   },
   "farbe": {
     "faktor_mittel": [
-      1.012,
-      1.012,
-      1.012
+      0.996,
+      1.015,
+      1.054
     ],
     "faktor_spanne": [
-      0.966,
-      1.049
+      0.908,
+      1.1
     ]
   },
   "schnitt": {
@@ -59,14 +58,14 @@
         2,
         47
       ],
-      "abweichung": 16.6
+      "abweichung": 25.4
     },
     "rechts": {
       "spalten": [
         2,
         47
       ],
-      "abweichung": 15.7
+      "abweichung": 25.1
     }
   },
   "messung": {
@@ -77,25 +76,12 @@
       "rechts": 4.5
     },
     "farbflaechen": {
-      "Samt unter dem Raster": 1.0
+      "Samt unter dem Raster": 0.992
     },
-    "saettigung": 0.634,
-    "helligkeit": 151.0
+    "saettigung": 0.635,
+    "helligkeit": 153.2
   },
-  "naehte": {
-    "ehrenhalle|vitrine": {
-      "kante": 6.74,
-      "koernung": 20.84,
-      "hell": 1.92,
-      "ok": true
-    },
-    "vitrine|erinnerungen": {
-      "kante": 7.8,
-      "koernung": 7.29,
-      "hell": 1.77,
-      "ok": true
-    }
-  },
-  "geliefert": "2026-11-16 13:24",
+  "naehte": {},
+  "geliefert": "2026-11-16 23:07",
   "webp_qualitaet": 82
 }

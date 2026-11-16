@@ -10,7 +10,6 @@
     "blob": "1f9560df87465dce21c423b247cec744859d68da",
     "x": 2800
   },
-  "wandvorlage_beim_malen": "e14d795f869c0a576f1cb9113050006ea11e24d1",
   "kontext": null,
   "arbeitsgroesse": [
     1024,
@@ -18,39 +17,39 @@
   ],
   "stil": "papier-federaquarell",
   "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
-  "prompt": "This picture shows the bare wall of a grand, festive trophy hall in a noble manor house, already finished, with a few rough flat blocks of colour in front of it. Turn the blocks into finished furniture and lamps with exactly the layout and proportions of the blocks, drawn in exactly the same technique, colours and light as the wall. Below on the left a long, low chest of drawers of dark wood with brass handles, its top completely empty; on the right a wooden treasure chest with a domed lid and brass bands standing on the floor with its back against the wall panelling. The wall above the chest of drawers stays free. A large brass chandelier with many candles hangs from the ceiling exactly where the blocks show. Near the left and the right end two slender gilded pilasters stand against the wall. The wall above the furniture stays bare wallpaper: no pictures, no frames, no hooks, no lighter patches. Everything is empty: no trophies, no cups, no objects, no candlesticks on the furniture, no people, no animals, no signs, no lettering. Keep the wall exactly as it is, with exactly the same colours and brightness: the wallpaper, the ceiling, the mouldings, the panelling and the floor stay unchanged; only add soft contact shadows where furniture stands. Same hand-coloured pen drawing: warm brown ink line work with fine hatching, transparent watercolour washes and cream paper left open for the lights; no opaque paint, no smooth digital shading, no white borders or white outlines around anything.",
-  "dauer": 10.3,
+  "prompt": "This picture shows the bare wall of a grand, festive trophy hall in a noble manor house, already finished, with a few rough flat blocks of colour in front of it. Turn the blocks into finished furniture and lamps with exactly the layout and proportions of the blocks, drawn in exactly the same technique, colours and light as the wall. Below on the left a long, low chest of drawers of dark wood with brass handles, its top completely empty; on the right a wooden treasure chest with a rounded barrel lid spanning its whole width and brass bands standing on the floor with its back against the wall panelling. The wall above the chest of drawers stays free. A large brass chandelier with many candles hangs from the ceiling exactly where the blocks show. Near the left and the right end two slender gilded pilasters stand against the wall. The wall above the furniture stays bare wallpaper: no pictures, no frames, no hooks, no lighter patches. Everything is empty: no trophies, no cups, no objects, no candlesticks on the furniture, no people, no animals, no signs, no lettering. Keep the wall exactly as it is, with exactly the same colours and brightness: the wallpaper, the ceiling, the mouldings, the panelling and the floor stay unchanged; only add soft contact shadows where furniture stands. Same hand-coloured pen drawing: warm brown ink line work with fine hatching, transparent watercolour washes and cream paper left open for the lights; no opaque paint, no smooth digital shading, no white borders or white outlines around anything.",
+  "dauer": 4.1,
   "werkzeug": "werkzeuge/raeume/abschnitte.py",
   "ausgleich": {
     "matrix": [
       [
-        0.99644,
-        0.00109,
-        -0.88707
+        0.99734,
+        0.00248,
+        -2.07682
       ],
       [
-        -5e-05,
-        0.97333,
-        11.64717
+        0.00051,
+        0.97074,
+        11.85062
       ]
     ],
     "rest": {
-      "wiedergefunden": 0.963,
+      "wiedergefunden": 0.981,
       "versatz_median_px": 1.0,
-      "versatz_p90_px": 3.9,
-      "anteil_bis_3px": 0.833
+      "versatz_p90_px": 2.2,
+      "anteil_bis_3px": 0.907
     },
     "nieten": []
   },
   "farbe": {
     "faktor_mittel": [
-      1.069,
-      0.959,
-      1.024
+      1.073,
+      0.954,
+      1.002
     ],
     "faktor_spanne": [
-      0.773,
-      1.232
+      0.768,
+      1.191
     ]
   },
   "schnitt": {
@@ -64,42 +63,31 @@
     "rechts": {
       "spalten": [
         2,
-        46
+        47
       ],
-      "abweichung": 258.3
+      "abweichung": 262.9
     }
   },
   "messung": {
     "kanten": {
       "Schubladenschrank Platte": {
         "soll": 600,
-        "ist": 603,
-        "abweichung": 3
+        "ist": 593,
+        "abweichung": -7
       }
     },
-    "aus_raster": [],
+    "aus_raster": [
+      "Schubladenschrank Platte"
+    ],
     "papierrand": {
       "links": 4.6,
       "rechts": -0.0
     },
     "farbflaechen": {},
-    "saettigung": 0.689,
-    "helligkeit": 149.7
+    "saettigung": 0.688,
+    "helligkeit": 150.4
   },
-  "naehte": {
-    "vitrine|erinnerungen": {
-      "kante": 8.36,
-      "koernung": 7.49,
-      "hell": 1.44,
-      "ok": true
-    },
-    "erinnerungen|anbau-probe": {
-      "kante": 7.71,
-      "koernung": 11.64,
-      "hell": 0.9,
-      "ok": true
-    }
-  },
-  "geliefert": "2026-11-16 13:25",
+  "naehte": {},
+  "geliefert": "2026-11-16 23:07",
   "webp_qualitaet": 82
 }

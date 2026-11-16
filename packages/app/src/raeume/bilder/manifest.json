@@ -4289,7 +4289,7 @@
     "art": "hintergrund",
     "breite": 1000,
     "hoehe": 900,
-    "quelle": "werkzeuge/raeume/abschnitte.py: trophaeenzimmer-1 erinnerungen s6"
+    "quelle": "werkzeuge/raeume/abschnitte.py: trophaeenzimmer-1 erinnerungen s5"
   },
   "trophaeenzimmer/erinnerungen-2": {
     "datei": "trophaeenzimmer/erinnerungen-2.webp",
@@ -4303,7 +4303,7 @@
     "art": "hintergrund",
     "breite": 1000,
     "hoehe": 900,
-    "quelle": "werkzeuge/raeume/abschnitte.py: trophaeenzimmer-3 erinnerungen s10"
+    "quelle": "werkzeuge/raeume/abschnitte.py: trophaeenzimmer-3 erinnerungen s5"
   },
   "trophaeenzimmer/fundstueck-gletscherkristall": {
     "datei": "trophaeenzimmer/fundstueck-gletscherkristall.webp",
@@ -5019,21 +5019,21 @@
     "art": "hintergrund",
     "breite": 800,
     "hoehe": 900,
-    "quelle": "werkzeuge/raeume/abschnitte.py: trophaeenzimmer-1 vitrine s3"
+    "quelle": "werkzeuge/raeume/abschnitte.py: trophaeenzimmer-1 vitrine s10"
   },
   "trophaeenzimmer/vitrine-2": {
     "datei": "trophaeenzimmer/vitrine-2.webp",
     "art": "hintergrund",
     "breite": 800,
     "hoehe": 900,
-    "quelle": "werkzeuge/raeume/abschnitte.py: trophaeenzimmer-2 vitrine s7"
+    "quelle": "werkzeuge/raeume/abschnitte.py: trophaeenzimmer-2 vitrine s10"
   },
   "trophaeenzimmer/vitrine-3": {
     "datei": "trophaeenzimmer/vitrine-3.webp",
     "art": "hintergrund",
     "breite": 800,
     "hoehe": 900,
-    "quelle": "werkzeuge/raeume/abschnitte.py: trophaeenzimmer-3 vitrine s5"
+    "quelle": "werkzeuge/raeume/abschnitte.py: trophaeenzimmer-3 vitrine s9"
   },
   "trophaeenzimmer/wandstueck-meisterurkunde": {
     "datei": "trophaeenzimmer/wandstueck-meisterurkunde.webp",

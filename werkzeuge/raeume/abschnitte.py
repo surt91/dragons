@@ -223,7 +223,7 @@ def _tz_inhalt(a: str, s: int) -> str:
         # (v1 „rising from the front glass at the bottom to the back of the case at the top“: ein Trapez, das sich nach
         # oben verjüngt – die Felder oben links und rechts lagen auf dem Glas statt auf dem Samt)
         "erinnerungen": ("Below on the left a long, low chest of drawers of dark wood with brass handles, its top "
-                         "completely empty; on the right a wooden treasure chest with a domed lid and brass bands "
+                         "completely empty; on the right a wooden treasure chest with a rounded barrel lid spanning its whole width and brass bands "
                          "standing on the floor with its back against the wall panelling. The wall above the chest of "
                          "drawers stays free."),
         "anbau-probe": "Only the bare wall.",
@@ -979,9 +979,10 @@ def naehte(raum: str, stufe: int) -> dict:
     return werte
 
 
-def liefern(raum: str, stufe: int, quali: int = 82) -> None:
+def liefern(raum: str, stufe: int, quali: int = 82, nur: list[str] | None = None) -> None:
     """Gewählte Abschnitte als WebP mit Herkunft in die App; Manifest nur für diese Schlüssel (andere Sitzungen liefern
-    gleichzeitig). Die Platzhalter-Skizze bleibt liegen, bis `platzhalter.py` und das Manifest aufgeräumt sind."""
+    gleichzeitig). Die Platzhalter-Skizze bleibt liegen, bis `platzhalter.py` und das Manifest aufgeräumt sind.
+    `nur`: nur diese Abschnitte (die übrigen bleiben, wie sie geliefert sind; Nähte dann mit `pruefen.py --naehte`)."""
     sys.path.insert(0, str(WURZEL / "packages" / "app" / "werkzeuge"))
     import raumbilder  # noqa: PLC0415
     r = RAEUME[raum]
@@ -991,7 +992,7 @@ def liefern(raum: str, stufe: int, quali: int = 82) -> None:
     np_ = ordner(raum, stufe) / "naehte.json"
     naht = json.loads(np_.read_text()) if np_.exists() else {}
     for n, _, _ in r.abschnitte:
-        if n in r.nur_probe:
+        if n in r.nur_probe or (nur is not None and n not in nur):
             continue
         k = r.schluessel(n, stufe)
         meta = json.loads((ordner(raum, stufe, n) / f"{a[n]}.json").read_text())
@@ -1024,6 +1025,7 @@ if __name__ == "__main__":
     elif befehl == "naehte":
         naehte(rest[0], int(rest[1]))
     elif befehl == "liefern":
-        liefern(rest[0], int(rest[1]))
+        nur_ = next((a.split("=", 1)[1].split(",") for a in sys.argv if a.startswith("--nur=")), None)
+        liefern(rest[0], int(rest[1]), nur=nur_)
     else:
         raise SystemExit(__doc__)

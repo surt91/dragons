@@ -79,7 +79,8 @@
     display: grid;
     place-items: center;
     grid-template-columns: 1fr;
-    background: var(--papier-leinen);
+    border-top-color: var(--rand);
+    background: var(--papier-hell);
     color: var(--tinte-leise);
     font-style: italic;
   }

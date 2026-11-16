@@ -191,6 +191,8 @@ export const FENSTER: Eintrag[] = [
   ['67d-aktenschrank', '?demo=kontor#/kontor?fenster=aktenschrank'],
   ['67e-aktenschrank-1280', '?demo=kontor#/kontor?fenster=aktenschrank', [1280, 720]],
   ['67f-dossier', '?demo=kontor#/kontor?fenster=rivale:kaltfurt'],
+  // wenige Zettel: im neuen Spiel hängt nur der nächste Festtag
+  ['67g-kontor-pinnwand-wenig', '?demo=start#/kontor'],
   ['60-uebersicht', '?demo=ausgebaut#/hof'],
   ['61-uebersicht-hotspots', '?demo=ausgebaut#/hof?hotspots'],
   ['62-stall', '?demo=ausgebaut#/stall'],

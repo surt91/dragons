@@ -43,7 +43,7 @@
                 type="button" class="pinnwand-zeile form-{e.form}" class:ist-neu={istNeu(e)} data-pinnwand-eintrag={e.art} data-neu={istNeu(e) ? '' : undefined}
                 onclick={() => oberflaeche.oeffne(pinnwandFenster(e.ziel))}
               >
-                <span class="pinnwand-titel">{#if istNeu(e)}<span class="pinnwand-neu">neu</span> {/if}<strong>{e.titel}</strong></span>
+                <span class="pinnwand-titel">{#if istNeu(e)}<span class="abzeichen glut">neu</span> {/if}<strong>{e.titel}</strong></span>
                 {#each e.zeilen as z, k (k)}<span class="pinnwand-zustand">{z}</span>{/each}
                 <span class="unsichtbar"> – {ZIEL_HANDLUNG[e.ziel.art]}</span>
               </button>
@@ -95,23 +95,15 @@
     border-left-color: var(--rote-tinte);
   }
   .pinnwand-zeile.form-ausschnitt {
-    background: var(--papier-leinen);
+    border-left-style: double;
+    border-left-width: 4px;
     font-family: var(--schrift-titel);
   }
   .pinnwand-zeile.form-brief {
-    border-left-color: var(--siegel-rot);
+    border-left-color: var(--rote-tinte);
   }
   .pinnwand-zustand {
     font-size: var(--groesse-klein);
     color: var(--tinte-leise);
-  }
-  .pinnwand-neu {
-    display: inline-block;
-    padding: 0 0.3rem;
-    border-radius: var(--rund-klein);
-    background: var(--siegel-rot);
-    color: var(--papier-hell);
-    font-size: var(--groesse-klein);
-    font-weight: 700;
   }
 </style>

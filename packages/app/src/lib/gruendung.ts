@@ -6,6 +6,7 @@ import {
   GRUENDUNGSMARKT, GRUENDUNG_JE_GRAD, SCHWIERIGKEITEN, STELLGROESSEN, type Gengruppe, type Gruendungsweg, type Schwierigkeit, type Stellgroesse,
 } from '@drachen/kern';
 import type { InfoSchluessel } from './katalog.ts';
+import { mitVorzeichen } from './texte.ts';
 
 /** Reiter der Werkstatt je Gen-Gruppe. */
 export const GENGRUPPE_NAME = {
@@ -56,5 +57,5 @@ export function punkteText(n: number): string {
 
 /** Kosten eines Allels als kurzes Zeichen: „+12“, „−3“, „0“. */
 export function kostenZeichen(k: number): string {
-  return k > 0 ? `+${k}` : k < 0 ? `−${-k}` : '0';
+  return mitVorzeichen(k);
 }

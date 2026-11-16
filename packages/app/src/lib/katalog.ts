@@ -10,8 +10,8 @@
  * führt im Zettel zum Handbuch.
  */
 
-import { ATTRIBUTE, type AttributId, type LocusId, type SpielArt, type WerkstattGen, type Wirkung, type WirkungsZiel } from '@drachen/kern';
-import { kostenZeichen } from './gruendung.ts';
+import type { LocusId, SpielArt, WerkstattGen } from '@drachen/kern';
+import { aufzaehlung, wirkungText } from './texte.ts';
 
 export type Thema = 'zeit' | 'drachen' | 'arten' | 'festtage' | 'abenteuer' | 'zucht' | 'brut' | 'labor' | 'gestuet' | 'gruendung' | 'bedienung';
 
@@ -309,7 +309,7 @@ export function handbuch(): { thema: Thema; titel: string; eintraege: { schluess
 // ---------------------------------------------------------------- Erklärungen aus Kerndaten
 
 /**
- * Eine Erklärung, die der Katalog aus Kerndaten zusammensetzt (`<Info erklaerung={…} />`): Titel, Zeilen und der
+ * Eine Erklärung, die der Katalog aus Kerndaten zusammensetzt (Zahlen und Namen über die Text-Hilfen) (`<Info erklaerung={…} />`): Titel, Zeilen und der
  * Eintrag, zu dem „Im Handbuch“ führt. `haken` ist der Wert von `data-info`.
  */
 export interface Erklaerung {
@@ -317,25 +317,6 @@ export interface Erklaerung {
   readonly zeilen: readonly string[];
   readonly handbuch: InfoSchluessel | null;
   readonly haken: string;
-}
-
-/** Name eines Wirkungsziels; `anteil`: der Wert ist ein Anteil und wird in Prozent genannt. */
-const WIRKUNGSZIEL: Readonly<Record<WirkungsZiel, { readonly name: string; readonly anteil: boolean }>> = {
-  ...(Object.fromEntries(ATTRIBUTE.map((a) => [a.id, { name: a.name, anteil: false }])) as Record<AttributId, { name: string; anteil: boolean }>),
-  schlupfchance: { name: 'Schlupfchance', anteil: true },
-};
-
-/** „Wendigkeit +4, Ausdauer +4“, „Schlupfchance −10 %“. */
-function wirkungText(w: Wirkung): string {
-  return (Object.entries(w) as [WirkungsZiel, number][]).map(([ziel, wert]) => {
-    const z = WIRKUNGSZIEL[ziel];
-    return `${z.name} ${z.anteil ? `${kostenZeichen(Math.round(wert * 100))} %` : kostenZeichen(wert)}`;
-  }).join(', ');
-}
-
-/** Namen als Aufzählung: „a, b und c“. */
-function aufzaehlung(namen: readonly string[]): string {
-  return namen.length < 2 ? (namen[0] ?? '') : `${namen.slice(0, -1).join(', ')} und ${namen.at(-1)}`;
 }
 
 /**

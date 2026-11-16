@@ -5,7 +5,7 @@
 import {
   ATTRIBUTE, AUFZUCHT, type AttributId, type AuspraegungArt, type BekannterGenotyp, type Drache, ERBKRANKHEITEN, FUTTER, GERAETE,
   JAHRESZEIT_NAMEN, type Jahreszeit, LEBENSPHASEN, type Lebensphase, type LocusId, type Naehrstoff,
-  type RivalenBilanz, type SpielArt, type TraegerAnzeige, type WertAnzeige, type Zertifikat, allelDef, kalender, locusDef,
+  type RivalenBilanz, type SpielArt, type TraegerAnzeige, type Wirkung, type WirkungsZiel, type WertAnzeige, type Zertifikat, allelDef, kalender, locusDef,
 } from '@drachen/kern';
 import { type InfoSchluessel, ZWISCHENFORM_INFO } from './katalog.ts';
 
@@ -15,6 +15,16 @@ const eins = new Intl.NumberFormat('de-DE', { minimumFractionDigits: 1, maximumF
 export const formatGold = (x: number): string => `${ganz.format(Math.round(x))} Gold`;
 export const formatEins = (x: number): string => eins.format(x);
 export const formatAnteil = (x: number): string => `${ganz.format(Math.round(x * 100))} %`;
+
+/** Zahl mit Vorzeichen: „+12“, „−3“, „0“. */
+export function mitVorzeichen(n: number): string {
+  return n > 0 ? `+${n}` : n < 0 ? `−${-n}` : '0';
+}
+
+/** Namen als Aufzählung: „a, b und c“. */
+export function aufzaehlung(namen: readonly string[]): string {
+  return namen.length < 2 ? (namen[0] ?? '') : `${namen.slice(0, -1).join(', ')} und ${namen.at(-1)}`;
+}
 
 export function datumText(woche: number): string {
   const k = kalender(woche);
@@ -60,7 +70,22 @@ export function attributName(id: AttributId | 'glanz' | 'symmetrie' | string): s
   if (id === 'glanz') return 'Glanz';
   if (id === 'standardtreue') return 'Standardtreue';
   if (id === 'praesentation') return 'Präsentation';
+  if (id === 'schlupfchance') return 'Schlupfchance';
   return ATTRIBUT_NAMEN[id] ?? id;
+}
+
+/** Wirkungsziele, die ein Anteil sind und in Prozent genannt werden; die übrigen sind Attributpunkte. */
+const WIRKUNG_ALS_ANTEIL = {
+  ...(Object.fromEntries(ATTRIBUTE.map((a) => [a.id, false])) as Record<AttributId, false>),
+  schlupfchance: true,
+} satisfies Record<WirkungsZiel, boolean>;
+
+/** Wirkung eines Gens: „Wendigkeit +4, Ausdauer +4“, „Schlupfchance −10 %“. */
+export function wirkungText(w: Wirkung): string {
+  return (Object.entries(w) as [WirkungsZiel, number][]).map(([ziel, wert]) => {
+    const zahl = WIRKUNG_ALS_ANTEIL[ziel] ? `${wert < 0 ? '−' : '+'}${formatAnteil(Math.abs(wert))}` : mitVorzeichen(wert);
+    return `${attributName(ziel)} ${zahl}`;
+  }).join(', ');
 }
 
 /** Text zu einer Wertanzeige: „stark“, „52–62“ oder „57“. */

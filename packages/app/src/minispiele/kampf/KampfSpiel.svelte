@@ -25,10 +25,10 @@
     type Ablauf, KAMPF_TEMPO, beginne, berichtGang, gangNummer, kannSchauen, kannWaehlen, laufenderGang, schaue, sichtbareAnsage,
     sichtbareSeiten, testZuege, ueberspringe, waehle, weiter,
   } from './ablauf.ts';
-  import type { Bewegungswunsch, Kampffigur } from './figur.ts';
+  import type { Abriss, Bewegungswunsch, Kampffigur } from './figur.ts';
   import type { KampfGegner } from './gegner.ts';
   import { ansageText, ausgangText, fallendesBand, finteText, haengendeBaender, mattText, werteText } from './texte.ts';
-  import { KAMPF_BREITE, KAMPF_HOEHE, type KampfSeite, type RichterBild, zeichneKampf } from './zeichnen.ts';
+  import { KAMPF_BREITE, KAMPF_HOEHE, type KampfSeite, type RichterBild, STAND, zeichneKampf } from './zeichnen.ts';
 
   interface Props {
     aufgabe: Kampfaufgabe;
@@ -140,38 +140,42 @@
     const tE = seit;
     let tG = seit;
     let punkt: { fuer: KampfSeite | 'keiner'; t: number } | null = null;
-    let fallend: { seite: KampfSeite; band: ReturnType<typeof fallendesBand>; t: number } | null = null;
+    let abrissE: Abriss | null = null, abrissG: Abriss | null = null;
     switch (a.phase) {
       case 'ansage':
       case 'wahl': {
         const an = sichtbareAnsage(a);
-        if (an) gegnerW = { art: 'ansage', zeichen: an.grob, fein: an.fein, feinAb: KAMPF_TEMPO.fein };
+        if (an) gegnerW = { art: 'ansage', zeichen: an.grob, fein: an.fein };
         // In der Wahl steht die Haltung schon ganz, das feine Zeichen ist da
         if (a.phase === 'wahl') tG = KAMPF_TEMPO.ansage + seit;
         break;
       }
       case 'ausfuehrung':
         if (g) {
-          eigen = { art: 'ausfuehrung', kommando: g.kommando };
-          gegnerW = { art: 'ausfuehrung', kommando: g.gegnerKommando };
+          eigen = { art: 'ausfuehrung', kommando: g.kommando, luecke: luecke() };
+          gegnerW = { art: 'ausfuehrung', kommando: g.gegnerKommando, luecke: luecke() };
         }
         break;
       case 'treffer':
         if (g) {
+          // Der Sieger holt sich das Band (nach gelungenem Ausweichen mit dem Schweifhieb), der andere ist getroffen.
+          const sieger = (k: typeof g.kommando): Bewegungswunsch => (k === 'ausweichen' ? { art: 'konter' } : { art: 'bereit' });
           if (g.ausgang === 'gewonnen') {
+            eigen = sieger(g.kommando);
             gegnerW = { art: 'getroffen' };
-            fallend = { seite: 'gegner', band: fallendesBand(a.vorher.gegner.baender), t: seit };
+            abrissG = { band: fallendesBand(a.vorher.gegner.baender), seit };
           } else if (g.ausgang === 'verloren') {
             eigen = { art: 'getroffen' };
-            fallend = { seite: 'eigen', band: fallendesBand(a.vorher.eigen.baender), t: seit };
+            gegnerW = sieger(g.gegnerKommando);
+            abrissE = { band: fallendesBand(a.vorher.eigen.baender), seit };
           }
           punkt = { fuer: g.ausgang === 'gewonnen' ? 'eigen' : g.ausgang === 'verloren' ? 'gegner' : 'keiner', t: seit };
         }
         break;
       case 'ende': {
-        eigen = { art: 'verbeugen' };
-        gegnerW = { art: 'verbeugen' };
         const sieger = a.zustand.ergebnis?.sieger;
+        eigen = sieger === 'eigen' ? { art: 'jubel' } : { art: 'verbeugen' };
+        gegnerW = sieger === 'gegner' ? { art: 'jubel' } : { art: 'verbeugen' };
         punkt = { fuer: sieger === 'eigen' ? 'eigen' : sieger === 'gegner' ? 'gegner' : 'keiner', t: seit };
         break;
       }
@@ -179,11 +183,16 @@
         a.phase satisfies never;
     }
     return {
-      ringregel: aufgabe.ringregel, zeit: t, bewegung: !bewegungReduziert(), richter: richter.bild, punkt, fallend,
+      ringregel: aufgabe.ringregel, zeit: t, bewegung: !bewegungReduziert(), richter: richter.bild, punkt,
       sicher: (a.phase === 'ansage' || a.phase === 'wahl') && a.blick !== null,
-      eigen: { figur: eigenFigur, wunsch: eigen, t: tE, baender: haengendeBaender(s.eigen.baender), verloren: verloren.eigen },
-      gegner: { figur: gegnerFigur, wunsch: gegnerW, t: tG, baender: haengendeBaender(s.gegner.baender), verloren: verloren.gegner },
+      eigen: { figur: eigenFigur, wunsch: eigen, t: tE, baender: haengendeBaender(s.eigen.baender), verloren: verloren.eigen, abriss: abrissE },
+      gegner: { figur: gegnerFigur, wunsch: gegnerW, t: tG, baender: haengendeBaender(s.gegner.baender), verloren: verloren.gegner, abriss: abrissG },
     };
+  }
+
+  /** Abstand der Vorderseiten beider Drachen im Ring (logische Pixel): so weit reicht ein Vorstoß. */
+  function luecke(): number {
+    return Math.max(0, STAND.gegner.x - (gegnerFigur?.vorn ?? 100) - (STAND.eigen.x + (eigenFigur?.vorn ?? 100)));
   }
 
   function befehl(k: Kommando): void {
@@ -291,9 +300,6 @@
     {#if ab.phase === 'wahl' && bedenkzeit >= KAMPF_TEMPO.hinweis && !spickzettel}
       <p class="kampf-hinweis" data-bedenkzeit>Kein Grund zur Eile – der Spickzettel (<kbd>H</kbd>) zeigt die Zeichen.</p>
     {/if}
-    {#if eigenFigur?.vorlaeufig || gegnerFigur?.vorlaeufig}
-      <span class="kampf-vorlaeufig klein" data-platzhalter="kampf-bewegungen">Bewegungen vorläufig</span>
-    {/if}
   {/snippet}
 
   {#snippet unten()}
@@ -367,10 +373,10 @@
     border: 1.5px solid var(--tinte);
   }
   .eigen .kampf-band {
-    background: var(--see);
+    background: var(--band-eigen);
   }
   .gegner .kampf-band {
-    background: var(--glut);
+    background: var(--band-gegner);
   }
   .kampf-band.weg {
     background: transparent;
@@ -492,14 +498,5 @@
     border-radius: var(--rund);
     background: var(--pergament);
     border: var(--rand);
-  }
-  .kampf-vorlaeufig {
-    position: absolute;
-    bottom: var(--a1);
-    left: var(--a2);
-    padding: 0 var(--a2);
-    border-radius: var(--rund);
-    background: rgb(255 250 238 / 0.8);
-    color: var(--tinte-leise);
   }
 </style>

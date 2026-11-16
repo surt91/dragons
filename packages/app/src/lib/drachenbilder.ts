@@ -18,7 +18,7 @@
  */
 import type { Aussehen, EiAussehen, Pose } from '@drachen/kern';
 import {
-  type Bewegung, type DrachenRenderer, type Figurhaltung, type Papierfigur, type RaumBild, type Rechteck,
+  type BandSeite, type Bewegung, type DrachenRenderer, type Figurhaltung, type Papierfigur, type RaumBild, type Rechteck,
   MUSTER_CACHE_GROESSE, SCHATTEN_LEICHT, auf, bewegungsGrenzen, figurBild, flammenUmrisse, gangWeite, loese, musterEintragen, papierfigurSchritte, posenFigur, skaliert, standStellung,
   standardRenderer, stellung, teilDateienFuer, teilDateienFuerEi, zeichenplan, zeichneFigur,
 } from '@drachen/darstellung';
@@ -460,9 +460,10 @@ export interface SpielFigur {
   stellung(bewegung: Bewegung, t: number): ReturnType<typeof stellung>;
   /**
    * Zeichnet die Figur in einer Stellung in den Rahmen: Der Kontext ist so transformiert, dass (0, 0) die linke obere
-   * Ecke des Rahmens ist und eine Einheit ein CSS-Pixel des Rahmens.
+   * Ecke des Rahmens ist und eine Einheit ein CSS-Pixel des Rahmens. `baender`: die Bänder des Kampfs in der Farbe dieser
+   * Seite (welche hängen, steht in der Stellung).
    */
-  zeichne(ctx: CanvasRenderingContext2D, p: ReturnType<typeof stellung>): void;
+  zeichne(ctx: CanvasRenderingContext2D, p: ReturnType<typeof stellung>, baender?: BandSeite | null): void;
   /**
    * Wo in einer Stellung die Flamme ansetzt und wohin sie zeigt (CSS-Pixel des Rahmens): Wurzel am Maul und Spitze der
    * Flamme bei voller Stärke; `null` ohne Kiefer (Drachen ohne geteilten Kopf). Für den Odem im Zielschießen.
@@ -496,7 +497,7 @@ export function drachenSpielFigur(aussehen: Aussehen, o: SpielFigurOptionen): Pr
     return {
       figur, bild, gangWeite: gangWeite(f) * massstab,
       stellung: (b, t) => stellung(f, b, t),
-      zeichne: (ctx, p) => zeichneFigur(ctx, figur, loese(f, p), { abbildung, schatten: skaliert(SCHATTEN_LEICHT, kontextSkala(ctx)) }),
+      zeichne: (ctx, p, baender) => zeichneFigur(ctx, figur, loese(f, p), { abbildung, schatten: skaliert(SCHATTEN_LEICHT, kontextSkala(ctx)), baender: baender ?? null }),
       flamme: (p) => {
         const aussen = flammenUmrisse(f, loese(f, { ...p, feuer: 1 }))[0];
         if (!aussen || aussen.length < 3) return null;

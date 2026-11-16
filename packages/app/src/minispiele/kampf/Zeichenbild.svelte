@@ -31,8 +31,8 @@
     const s = (breite * dichte) / f.breite;
     ctx.setTransform(-s, 0, 0, s, c.width, 0);
     ctx.clearRect(0, 0, f.breite, f.hoehe);
-    const wunsch = zeichen ? { art: 'ansage', zeichen, fein, feinAb: 0 } as const : { art: 'bereit' } as const;
-    f.zeichne(ctx, wunsch, 1, 0.3, [], '#a3301f');
+    const wunsch = zeichen ? { art: 'ansage', zeichen, fein } as const : { art: 'bereit' } as const;
+    f.zeichne(ctx, wunsch, 1.5, [], 'gegner', null);
   });
 </script>
 

@@ -49,6 +49,9 @@
   --moos-hauch: rgb(72 101 42 / 0.12);
   --see: #285e70;
   --see-hauch: #d6e2df;
+  /* Bänder im Kampf: eigene Seite blau, Gegner rot (wie die Bänder der Figur) */
+  --band-eigen: #2f5fae;
+  --band-gegner: #b3302f;
   --gold: #c99a3a;
   --gold-tief: #7a5714;
   --fehler: #a1261b;

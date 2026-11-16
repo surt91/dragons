@@ -2,12 +2,12 @@
  * Zeichnet den Kampf (Canvas 2D, logische Größe 960 × 540) als Papiertheater: hinten die Zuschauer auf der Tribüne, die
  * Bande mit dem Richterpult, davor der Sandring, je Ringregel etwas anders (Kreidekreis beim Drängen, Feuerschalen beim
  * Flammengang, Pfosten mit Bändern bei der Bänderjagd). Der eigene Drache steht links, der Gegner rechts (gespiegelt).
- * Der Richter hebt nach jedem Gang die Fahne in der Farbe dessen, der den Punkt bekommt; abgerissene Bänder fallen in
- * den Sand und bleiben dort liegen. Die Figuren zeichnet `figur.ts`.
+ * Der Richter hebt nach jedem Gang die Fahne in der Farbe dessen, der den Punkt bekommt; abgerissene Bänder fallen an
+ * der Figur (Darstellung) und bleiben danach vor dem Drachen im Sand liegen. Die Figuren zeichnet `figur.ts`.
  */
 import type { Ringregel } from '@drachen/kern';
 import type { Band } from './texte.ts';
-import type { Bewegungswunsch, Kampffigur } from './figur.ts';
+import { type Abriss, BAND_FAELLT, type Bewegungswunsch, type Kampffigur } from './figur.ts';
 
 export const KAMPF_BREITE = 960;
 export const KAMPF_HOEHE = 540;
@@ -15,8 +15,8 @@ export const KAMPF_HOEHE = 540;
 const TUSCHE = 'rgba(62, 40, 18, 0.9)';
 const SCHATTEN = { farbe: 'rgba(50, 32, 10, 0.28)', weich: 5, dx: 1.5, dy: 2.5 } as const;
 
-/** Bänderfarben: der eigene Drache in Seeblau, der Gegner in Glutrot (wie `--see` und `--glut`). */
-export const BAND_FARBE = { eigen: '#285e70', gegner: '#a3301f' } as const;
+/** Bänderfarben: der eigene Drache blau, der Gegner rot (wie die Bänder der Darstellung und `--band-eigen`, `--band-gegner`). */
+export const BAND_FARBE = { eigen: '#2f5fae', gegner: '#b3302f' } as const;
 
 export type KampfSeite = keyof typeof BAND_FARBE;
 
@@ -40,8 +40,10 @@ export interface KampfSeiteBild {
   /** Sekunden seit Beginn des Wunschs. */
   readonly t: number;
   readonly baender: readonly Band[];
-  /** So viele Bänder liegen schon im Sand. */
+  /** So viele Bänder hat die Seite verloren (sie liegen im Sand, sobald sie gefallen sind). */
   readonly verloren: number;
+  /** Ein Band, das gerade abreißt (die Figur zeigt, wie es fällt). */
+  readonly abriss: Abriss | null;
 }
 
 export interface KampfBild {
@@ -53,8 +55,6 @@ export interface KampfBild {
   readonly richter: RichterBild | null;
   /** Wem der Richter gerade den Punkt zeigt (`keiner`: beide halten stand), mit Sekunden seit dem Zeigen. */
   readonly punkt: { readonly fuer: KampfSeite | 'keiner'; readonly t: number } | null;
-  /** Ein Band fällt gerade: von wem, welches, seit wann. */
-  readonly fallend: { readonly seite: KampfSeite; readonly band: Band; readonly t: number } | null;
   /** Ruhiges Auge: Die Ansage des Gegners ist sicher. */
   readonly sicher: boolean;
 }
@@ -331,7 +331,7 @@ function sandOrt(seite: KampfSeite, i: number): readonly [number, number, number
 }
 
 /** Ein Drache mit Schatten; der Gegner gespiegelt (blickt nach links). */
-function drache(ctx: CanvasRenderingContext2D, seite: KampfSeite, s: KampfSeiteBild, zeit: number): void {
+function drache(ctx: CanvasRenderingContext2D, seite: KampfSeite, s: KampfSeiteBild): void {
   const st = STAND[seite];
   const schatten = new Path2D();
   schatten.ellipse(st.x, st.y + 4, 120, 16, 0, 0, Math.PI * 2);
@@ -349,29 +349,8 @@ function drache(ctx: CanvasRenderingContext2D, seite: KampfSeite, s: KampfSeiteB
   ctx.translate(st.x, st.y);
   if (seite === 'gegner') ctx.scale(-1, 1);
   ctx.translate(-f.boden[0], -f.boden[1]);
-  f.zeichne(ctx, s.wunsch, s.t, zeit, s.baender, BAND_FARBE[seite]);
+  f.zeichne(ctx, s.wunsch, s.t, s.baender, seite, s.abriss);
   ctx.restore();
-}
-
-/** Das fallende Band: vom Ort an der Figur in einem Bogen in den Sand. */
-function fallendesBand(ctx: CanvasRenderingContext2D, b: KampfBild): void {
-  const fb = b.fallend;
-  if (!fb) return;
-  const s = fb.seite === 'eigen' ? b.eigen : b.gegner;
-  const st = STAND[fb.seite];
-  const f = s.figur;
-  const start: readonly [number, number] = f
-    ? (() => {
-      const [x, y] = f.bandOrt(fb.band);
-      const dx = x - f.boden[0];
-      return [st.x + (fb.seite === 'eigen' ? dx : -dx), st.y + (y - f.boden[1])] as const;
-    })()
-    : [st.x, st.y - 80];
-  const [zx, zy, dreh] = sandOrt(fb.seite, s.verloren - 1 < 0 ? 0 : s.verloren - 1);
-  const u = Math.min(1, fb.t / 0.8);
-  const x = start[0] + (zx - start[0]) * u;
-  const y = start[1] + (zy - start[1]) * u - Math.sin(Math.PI * u) * 70;
-  bandImSand(ctx, x, y, BAND_FARBE[fb.seite], dreh + (1 - u) * 6);
 }
 
 /** Ruhiges Auge: Über dem Gegner steht ein goldenes Auge, seine Ansage ist sicher. */
@@ -401,18 +380,16 @@ export function zeichneKampf(ctx: CanvasRenderingContext2D, massstab: number, b:
   richterpult(ctx, b);
   bande(ctx);
   ring(ctx, b);
-  // Bänder, die schon im Sand liegen (das fallende kommt erst an, wenn es gelandet ist)
+  // Bänder, die schon im Sand liegen (das fallende erst, wenn es an der Figur zu Ende gefallen ist)
   for (const seite of ['eigen', 'gegner'] as const) {
     const s = seite === 'eigen' ? b.eigen : b.gegner;
-    const liegen = b.fallend?.seite === seite && b.fallend.t < 0.8 ? s.verloren - 1 : s.verloren;
+    const liegen = s.abriss && s.abriss.seit < BAND_FAELLT ? s.verloren - 1 : s.verloren;
     for (let i = 0; i < liegen; i++) {
       const [x, y, d] = sandOrt(seite, i);
       bandImSand(ctx, x, y, BAND_FARBE[seite], d);
     }
   }
-  // Wer gerade angreift, steht vorn (der Gegner wird zuletzt gezeichnet, solange er ansagt)
-  drache(ctx, 'eigen', b.eigen, b.zeit);
-  drache(ctx, 'gegner', b.gegner, b.zeit);
-  fallendesBand(ctx, b);
+  drache(ctx, 'eigen', b.eigen);
+  drache(ctx, 'gegner', b.gegner);
   ruhigesAuge(ctx, b);
 }

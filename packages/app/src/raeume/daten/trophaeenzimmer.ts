@@ -49,11 +49,12 @@ export const PODEST = { breite: 170, hoehe: 240 } as const;
 
 /**
  * Rahmen der Erinnerungswand (gemalter Bilderrahmen `requisiten/bilderrahmen`, eine eigene Ebene): Größe, lichte Weite
- * (`innen`, Anteile des Rahmenbilds u0, v0, u1, v1, am Bild gemessen, mit 2 px Sicherheit), Abstand der Rahmen und der
- * Reihen. Das Bild im Rahmen bleibt in der lichten Weite (Test).
+ * (`innen`, Anteile des Rahmenbilds u0, v0, u1, v1: die Leinwand, wie sie `schaustuecke.py` beim Liefern misst
+ * (`lieferung.innen` in der Herkunft), je Seite etwa 1 % nach innen), Abstand der Rahmen und der Reihen. Das Bild im
+ * Rahmen bleibt in der lichten Weite (Tests).
  */
 export const RAHMEN = {
-  b: 120, h: 148, innen: [0.22, 0.19, 0.81, 0.865], abstandX: 140, reiheH: 175,
+  b: 120, h: 148, innen: [0.165, 0.123, 0.86, 0.883], abstandX: 140, reiheH: 175,
 } as const;
 
 /**

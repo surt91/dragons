@@ -3004,32 +3004,32 @@
   "requisiten/bilderrahmen": {
     "datei": "requisiten/bilderrahmen.webp",
     "art": "sprite",
-    "breite": 189,
-    "hoehe": 232,
+    "breite": 465,
+    "hoehe": 600,
     "fuss": [
-      0.5,
+      0.4978,
       1.0
     ],
     "stand": [
-      0.0053,
-      1.0
+      0.0,
+      0.9978
     ],
     "schwerpunkt": [
       0.4984,
-      0.4999
+      0.4997
     ],
-    "quelle": "werkzeuge/raeume/insitu.py: box-bilderrahmen s3",
+    "quelle": "werkzeuge/raeume/schaustuecke.py: bilderrahmen s6",
+    "schatten": "requisiten/bilderrahmen-schatten",
     "schattenVersatz": [
-      -7,
-      -5
-    ],
-    "schatten": "requisiten/bilderrahmen-schatten"
+      -15,
+      -11
+    ]
   },
   "requisiten/bilderrahmen-schatten": {
     "datei": "requisiten/bilderrahmen-schatten.webp",
     "art": "schatten",
-    "breite": 210,
-    "hoehe": 253
+    "breite": 507,
+    "hoehe": 642
   },
   "requisiten/buerste": {
     "datei": "requisiten/buerste.webp",

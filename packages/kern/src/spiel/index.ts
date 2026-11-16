@@ -109,7 +109,18 @@ export {
   freieNester, freieWiesenplaetze, unterbringung, kinderstubenPlaetze, kinderstubenTiere, freieKinderstubenPlaetze,
   geraeteAmEi, lebtInDerLinie, kannFliegen, rennklasseVon, type Kalenderdatum, type Unterbringung, type NestBelegung,
 } from './grundlagen.ts';
-export { neuesSpiel, gestuetKuerzel, START_PLAENE, type NeuesSpielOptionen } from './neues-spiel.ts';
+export { neuesSpiel, pruefeNeuesSpiel, gestuetKuerzel, START_PLAENE, type NeuesSpielOptionen, type Gruenderwahl } from './neues-spiel.ts';
+/** Gründung (ADR 0031): Urkunde, Gründerwerkstatt mit Punktesystem, Gründungsmarkt. */
+export {
+  type GruenderEntwurf, type GruenderPaar, type Kostenart, type Punktestand, type WerkstattAllel, type WerkstattGen, type GruendungsAngebot,
+  type GruendungsUrkunde, WERKSTATT_GRUPPEN, wildAllel, wildtypGenotyp, wildtypEntwurf, entwurfGenotyp, setzeEntwurfGen, entwurfIndividuum, entwurfAussehen,
+  wildFrequenzen, allelKosten, istWaehlbar, entwurfKosten, punktestand, gruendungsPunkte, gruendungsArten, werkstattGene, pruefeGruenderpaar,
+  zufallsPaar, gruendungsmarkt, marktPreis, pruefeMarktwahl, marktSumme, pruefeUrkunde, urkundeVon,
+} from './gruendung.ts';
+export {
+  GRUENDUNGSWEGE, GRUENDUNGSWEG_NAME, GRUENDUNG_JE_GRAD, WERKSTATT_KOSTEN, WERKSTATT_ZUFALL, GRUENDUNGSMARKT, WAPPEN_FARBEN, WAPPEN_SYMBOLE,
+  WAPPEN_VORGABE, URKUNDE, GRUENDUNG_GRUENDE,
+} from './daten/gruendung.ts';
 export { beendeWoche, summeFinanzen } from './woche.ts';
 export {
   weiter, naechsteWoche, pruefeWeiter, haltInfo, starteZeit, leererZeitraum,
@@ -277,7 +288,9 @@ export {
   stellePersonalEin, entlassePersonal, personalKandidaten, setzeAssistenzmodus, type GebaeudeInfo,
 } from './gestuet.ts';
 /** Stellwerte eines Schwierigkeitsgrads (Code-Review F13): die eine Stelle für Startgold, Preise und Gegnerstärke. */
-export { STELLGROESSEN, SCHWIERIGKEITEN, type Stellgroesse, type Stellwerte } from './daten/schwierigkeit.ts';
+export {
+  STELLGROESSEN, SCHWIERIGKEITEN, SCHWIERIGKEIT_OHNE_WAHL, SCHWIERIGKEIT_REIHENFOLGE, SCHWIERIGKEIT_NAME, type Stellgroesse, type Stellwerte,
+} from './daten/schwierigkeit.ts';
 export { stellwerte, startgeld, preisNachGrad, futterpreis, gegnerStaerke, gegnerFuehrungHoechstens, type GegnerStaerke } from './stellwerte.ts';
 export {
   sichtbareInfo, zuchtnotizbuch, bekannteGenotypen, prognose, fuenfStufen, NOTIZBUCH_LOCI, PROGNOSE_LOCI, hatGeraet,

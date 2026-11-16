@@ -1,6 +1,6 @@
 # Spielstart: Gründung, Schwierigkeit, Startdrachen
 
-Status: Entwurf (für das Kern-1.0; der zweite Vertical Slice und der Langzeit-Slice nutzen nur den klassischen Start) · Verwandte Dokumente: [Genetik](genetik.md), [Arten und Hybride](arten-und-hybride.md), [Forschung und Wissen](forschung-und-wissen.md), [Raumansichten](../oberflaeche/raumansichten.md)
+Status: gebaut in einer ersten Fassung (2026-11-17, [ADR 0031](../entscheidungen/0031-spielstart-gruendung-werkstatt-markt.md); was davon vorläufig ist und was fehlt: Abschnitt „Gebaut“ am Ende), sonst Entwurf · Verwandte Dokumente: [Genetik](genetik.md), [Arten und Hybride](arten-und-hybride.md), [Forschung und Wissen](forschung-und-wissen.md), [Raumansichten](../oberflaeche/raumansichten.md)
 
 ## Gründungsurkunde
 
@@ -81,7 +81,7 @@ Die Kosten werden aus den Daten **berechnet**, nicht von Hand je Allel gepflegt.
   - höchstens +20 Punkte, damit niemand nur aus Nachteilen „spart“
 - **Nicht wählbar:** Mutationen, Atavismen und Hybrid-Elemente. Die bleiben Entdeckungen im Spiel.
 - **Entschieden (Auftraggeber, 2026-11-17): Ideal-Allele** dürfen in der Gründerwerkstatt eingebaut werden, wenn die Punkte dafür ausreichen; eine eigene Grenze gibt es nicht. Die Werkstatt gehört zu 1.0.
-- **Entschieden (Auftraggeber, 2026-11-17): drei Voreinstellungen für die Startpunkte** – „Schwer“, „Normal“ und „Sandbox“ (dort ist alles erlaubt). Die Punktwerte je Voreinstellung sind noch festzulegen.
+- **Entschieden (Auftraggeber, 2026-11-17): drei Voreinstellungen für die Startpunkte** – „Schwer“, „Normal“ und „Sandbox“ (dort ist alles erlaubt). Vorgeschlagene Punktwerte mit Messung: [ADR 0031](../entscheidungen/0031-spielstart-gruendung-werkstatt-markt.md).
 - **Alter:** Gründer starten als junge Erwachsene mit 1–2 Jahren, sind also sofort zuchtreif. Erfahrung und Bindung starten bei null bzw. „Vertraut“.
 
 #### Wissen über selbst erschaffene Gründer
@@ -108,3 +108,16 @@ Szenarien (vorgegebenes Gestüt mit Ziel in N Jahren) und New Game+ (die eigene 
 - Kostenfunktion für Genome: Punktepreis aus Seltenheit, Reinerbigkeit und Leistung; Grenzen und Gültigkeitsprüfung
 - Erzeugung des Gründungsmarkts aus dem Weltsamen
 - Quelle „Gründung“ im Zuchtnotizbuch
+
+## Gebaut (2026-11-17, ADR 0031)
+
+Ein neues Spiel beginnt mit **„Gestüt gründen“**: beim ersten Start ohne Spielstand, aus dem Menü („Neues Spiel“, der laufende Stand bleibt bis zum Siegel) und über `?gruenden=1` (Schritt und Voreinstellung: `?gruenden=werkstatt&voreinstellung=normal`, Weltsamen mit `?seed=`). `?seed=<n>` ohne weitere Angaben startet wie bisher sofort klassisch.
+
+1. **Urkunde:** Name des Gestüts (Zwingername), Name des Züchters (freiwillig), Kürzel der Kennzeichen, Wappen (Feld, Figur, sechs Symbole, vom Programm gezeichnet), Voreinstellung. Die Urkunde steht im Menü, hängt als Wandstück im Trophäenzimmer und ihr Wappen im Kopf amtlicher Briefe.
+2. **Startweg:** klassisch (empfohlen), Gründungsmarkt oder Gründerwerkstatt.
+3. **Gründungsmarkt:** acht Angebote aus dem Weltsamen, zwei oder drei wählen (Weibchen und Männchen), Preis in Gründungspunkten aus den Anlagen; ein Wildfang-Paar kostet nichts.
+4. **Gründerwerkstatt:** ein Paar derselben Art; je Gen-Gruppe die Anlagen beider Kopien mit Punkten, Vorschau beider Drachen, Punktestand, „Überrasch mich“, Zurücksetzen.
+
+Die **Schwierigkeitsgrade** sind die drei Voreinstellungen (eine Aufzählung `Schwierigkeit`; „Ausgewogen“ heißt jetzt „Normal“). Sie wirken vorläufig nur auf die Gründung: Gründungspunkte (Schwer 0, Normal 25, Sandbox ohne Grenze) und ob seltene Arten und Ur-Allele wählbar sind (nur Sandbox). Die Tabelle oben (Gemütlich bis Meisterzüchter, Hilfen, Insolvenz, Ausgangslage) ist damit überholt, soweit sie Grade und Punkte betrifft; ob Startgold, Preise und Gegner je Grad verstellt werden, liegt beim Auftraggeber (Vorlage in ADR 0031).
+
+**Abweichungen vom Entwurf, vorläufig:** Punktesystem wie oben, aber Rückgabe je **Paar** auf 20 gedeckelt; Leistungsstufen kosten `4 · Δ²` je Kopie, die Obergrenze ist, was die Art in der Wildbahn trägt; der Markt bietet nur Einzeltiere (keine Paare, kein Ei) und nimmt die Rufschwelle der seltenen Arten ernst (außer in der Sandbox). **Nicht gebaut:** 1–3 Gründer (es ist genau ein Paar), Vorlagen speichern und teilen, Weltsamen als Feld, Optionen auf der Urkunde, Quelle „Gründung“ im Zuchtnotizbuch, Hilfen und Insolvenz je Grad, Ausgangslage je Grad (Labor mit Abakus).

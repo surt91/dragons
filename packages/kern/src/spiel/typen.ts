@@ -56,10 +56,28 @@ export type WissenschaftlerFach = 'talentspaeher' | 'tieraerztin';
 export type Liga = 'dorf' | 'regional' | 'koeniglich';
 
 /**
- * Schwierigkeitsgrad eines Spiels (Code-Review F13, `SCHWIERIGKEITEN` in `daten/schwierigkeit.ts`). Bisher gibt es nur
- * „Ausgewogen“, die heutigen Werte; weitere Grade kommen als neue Werte dazu.
+ * Schwierigkeitsgrad eines Spiels (Code-Review F13, `SCHWIERIGKEITEN` in `daten/schwierigkeit.ts`), beim Spielstart als
+ * Voreinstellung gewählt (design/systeme/spielstart.md; Entscheidung des Auftraggebers vom 2026-11-17: „Schwer“, „Normal“,
+ * „Sandbox“). `ausgewogen` ist „Normal“: der Grad mit den Werten der Tabellen, den es schon vor der Wahl gab (gespeicherte
+ * Werte ändern sich nicht). Heute wirkt ein Grad nur auf die Gründungspunkte (`GRUENDUNG_JE_GRAD`); ob er auch das
+ * laufende Spiel verstellt, steht in seiner Zeile in `SCHWIERIGKEITEN`.
  */
-export type Schwierigkeit = 'ausgewogen';
+export type Schwierigkeit = 'schwer' | 'ausgewogen' | 'sandbox';
+
+/** Wie das Gestüt zu seinen ersten Drachen kam (design/systeme/spielstart.md, „Startvarianten“). */
+export type Gruendungsweg = 'klassisch' | 'markt' | 'werkstatt';
+
+/** Tinkturen des Wappens (Farben in der App). */
+export type WappenFarbe = 'gold' | 'silber' | 'rot' | 'blau' | 'gruen' | 'schwarz' | 'purpur';
+/** Gemeine Figuren des Wappens (vom Programm gezeichnet). */
+export type WappenSymbol = 'stern' | 'krone' | 'ei' | 'flamme' | 'schwinge' | 'mond';
+
+/** Wappen des Gestüts: Feld, Figur in einer zweiten Farbe, Symbol. */
+export interface Wappen {
+  readonly feld: WappenFarbe;
+  readonly figur: WappenFarbe;
+  readonly symbol: WappenSymbol;
+}
 export type Streckenprofil = 'sprint' | 'langstrecke' | 'bergpass';
 /** Zielbahn des Zielschießens (wettbewerbe.md): Scheiben (Präzision), Weitziele (Reichweite), Tonkrüge (Odem-Kraft). */
 export type Zielbahn = 'scheiben' | 'weite' | 'kruege';
@@ -688,6 +706,10 @@ export interface Spielstand {
     readonly geld: number;
     readonly ruf: number;
     readonly goennerHilfen: number;
+    /** Name des Züchters bzw. der Züchterin (Gründungsurkunde). Fehlt das Feld (ältere Stände, leer gelassen), steht dort keiner. */
+    readonly zuechter?: string;
+    /** Wappen des Gestüts (Gründungsurkunde). Fehlt das Feld (ältere Stände), gilt `WAPPEN_VORGABE`. */
+    readonly wappen?: Wappen;
   };
   /** Ausbaustufe je Gebäude (1 = Grundstufe; 0 = noch nicht gebaut, so beginnen die Anlagen des Trainingsplatzes). */
   readonly gebaeude: Readonly<Record<GebaeudeId, number>>;
@@ -762,10 +784,15 @@ export interface Spielstand {
   };
   readonly einstellungen: { readonly assistenzmodus: boolean };
   /**
-   * Schwierigkeitsgrad, beim Spielstart gewählt. Fehlt das Feld (alle Stände bis heute und jedes Spiel ohne Wahl), gilt
-   * „Ausgewogen“ (`stellwerte`).
+   * Schwierigkeitsgrad, beim Spielstart gewählt. Fehlt das Feld (ältere Stände und jedes Spiel ohne Wahl, etwa `?seed=`),
+   * gilt „Normal“ (`ausgewogen`, `stellwerte`).
    */
   readonly schwierigkeit?: Schwierigkeit;
+  /**
+   * Gründung (Gründungsurkunde): wie das Gestüt zu seinen ersten Drachen kam. Fehlt das Feld (ältere Stände, `?seed=`
+   * ohne Gründung), war es der klassische Start.
+   */
+  readonly gruendung?: { readonly weg: Gruendungsweg };
   /** Laufende Nummer für IDs. */
   readonly naechsteNummer: number;
 }

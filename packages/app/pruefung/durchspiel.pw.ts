@@ -3,6 +3,7 @@
  *
  * - Einstieg: Info-Zeichen mit Maus und Tastatur, Handbuch über den Verweis im Erklärzettel.
  * - Neues Spiel, kurz: Vorladen ganz durch, Einstieg, Plan bestätigen, zweimal „Weiter“.
+ * - Gestüt gründen (ADR 0031) über die Werkstatt, nur mit der Tastatur: Urkunde, Startweg, Werkstatt, Siegel → erste Woche.
  * - Erstes Spieljahr (ein zusammenhängender Ablauf in Schritten): Plan der Jahreszeit (ändern, bestätigen) →
  *   Übersicht (Hover, Statuszeile) → Stall → Schiefertafel → Bruthaus (Brutpflege am Ei) → Ausflug, Technik →
  *   Standardtafel → „Weiter“ über alle Halte bis ins zweite Jahr: Festtage am Anschlagbrett (je ein selbst geführter
@@ -431,6 +432,67 @@ test('Neues Spiel, kurz', { tag: '@rauch' }, async ({ page }) => {
   await j.weiter();
   await j.weiter();
   pruefe((await s.jahr()) === 1 && (await s.wocheImJahr()) >= woche + 2, `zweimal „Weiter“: ${beginn} → ${await s.datum()}`);
+});
+
+/**
+ * Gestüt gründen (ADR 0031) über die Werkstatt, nur mit der Tastatur: Urkunde (Name, Kürzel, Wappen, Voreinstellung),
+ * Startweg, Werkstatt (ein Gen ändern, „Überrasch mich“), siegeln → Einstieg → Plan → erste Woche.
+ */
+test('Gestüt gründen über die Werkstatt mit der Tastatur', async ({ page }) => {
+  const s = await neuerSpieler(page);
+  const j = new Jahr(s);
+  await s.gehe(`/?seed=${SEED}&gruenden=1#/hof`);
+  pruefe((await s.warteAufFenster((t) => t === 'Gestüt gründen', 8000)) === 'Gestüt gründen', '„Gestüt gründen“ öffnet sich');
+  const fokus = `document.activeElement?.closest('[data-fensterschicht]') ? (document.activeElement.dataset.feld ?? document.activeElement.dataset.grad ?? document.activeElement.textContent.trim()) : ''`;
+  // das Namensfeld ist mit Tab erreichbar
+  let erreicht = false;
+  for (let i = 0; i < 8 && !erreicht; i++) {
+    await s.taste('Tab');
+    erreicht = (await s.auswerten(fokus)) === 'name';
+  }
+  pruefe(erreicht, 'Tab erreicht den Namen des Gestüts');
+  await page.keyboard.press('Control+A');
+  await page.keyboard.type('Wolkenfels');
+  await page.keyboard.press('Tab');
+  await page.keyboard.press('Tab');
+  pruefe((await s.auswerten(fokus)) === 'kuerzel', 'Tab führt zum Kürzel');
+  await page.keyboard.press('Control+A');
+  await page.keyboard.type('wf');
+  await page.focus('[data-feld="wappen-feld"]');
+  await page.keyboard.press('ArrowDown');
+  await page.focus('[data-grad="schwer"]');
+  await page.keyboard.press('ArrowRight');
+  pruefe((await s.auswerten(`document.querySelector('[data-gruenden]')?.dataset.voreinstellung`)) === 'ausgewogen', 'Pfeiltaste wählt „Normal“');
+  await s.foto('gruenden-1-urkunde');
+  await page.focus('[data-gruenden-weiter] button');
+  await s.taste('Enter');
+  pruefe(await s.warteAuf(`document.querySelector('[data-gruenden]')?.dataset.gruenden === 'start'`, 3000), 'weiter zum Startweg');
+  await page.focus('[data-weg="klassisch"]');
+  await page.keyboard.press('ArrowDown');
+  await page.keyboard.press('ArrowDown');
+  pruefe((await s.auswerten(`document.querySelector('[data-gruenden]')?.dataset.startweg`)) === 'werkstatt', 'Pfeiltasten wählen die Werkstatt');
+  await page.focus('[data-gruenden-weiter] button');
+  await s.taste('Enter');
+  pruefe(await s.warteAuf(`document.querySelector('[data-gruenden]')?.dataset.gruenden === 'werkstatt'`, 3000), 'Werkstatt offen');
+  pruefe(await s.warteAuf(`document.querySelectorAll('[data-gruender] [data-bild="fertig"]').length === 2`, 30000), 'Vorschau beider Drachen');
+  // ein Gen ändern: der Punktestand folgt
+  await page.focus('[data-gen="HUE"] select');
+  await page.keyboard.press('ArrowDown');
+  pruefe(Number(await s.auswerten(`document.querySelector('[data-punkte-summe]')?.dataset.punkteSumme`)) !== 0, 'ein geändertes Gen kostet Punkte');
+  await page.focus('[data-ueberrasche]');
+  await s.taste('Enter');
+  const rest = Number(await s.auswerten(`document.querySelector('[data-punkte-rest]')?.dataset.punkteRest`));
+  pruefe(rest >= 0, `„Überrasch mich“ bleibt in den Punkten (noch ${rest})`);
+  await s.foto('gruenden-2-werkstatt');
+  await page.focus('[data-siegeln] button');
+  await s.taste('Enter');
+  pruefe((await s.warteAufFenster((t) => !!t?.startsWith('Willkommen'), 8000))?.startsWith('Willkommen im Gestüt Wolkenfels'), 'gegründet: Einstieg des neuen Gestüts');
+  pruefe(await s.klickeKnopf('Plan festlegen'), 'Einstieg schließen');
+  pruefe((await s.warteAufFenster((t) => t === 'Plan der Jahreszeit', 3000)) === 'Plan der Jahreszeit', 'danach der Plan des Frühlings');
+  pruefe(await s.klickeKnopf('Plan bestätigen'), 'Plan bestätigen');
+  const woche = await s.wocheImJahr();
+  await j.weiter(true);
+  pruefe((await s.wocheImJahr()) === woche + 1, 'die erste Woche läuft');
 });
 
 test('Erstes Spieljahr', async ({ page }, info) => {

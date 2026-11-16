@@ -345,7 +345,8 @@ TROPHAEENZIMMER = {
                2: {"pokalschrank": (4, 3), "vitrine": (5, 3), "rahmen": 6, "ehrenplaetze": 2},
                3: {"pokalschrank": (5, 4), "vitrine": (6, 4), "rahmen": 8, "ehrenplaetze": 4}},
     "abschnitte": [
-        ("eingang", 1000, {"tuer": (60, 230, 240, 800), "pokalschrank": (620, 740)}),
+        ("eingang", 1000, {"tuer": (60, 230, 240, 800), "pokalschrank": (620, 740),
+                           "wandstuecke": {"gruendungsurkunde": (330, 420, 140)}}),
         ("ehrenhalle", 1000, {"podeste": ([[500], [400, 600], [400, 600, 170, 830]], 820),
                               "wandstuecke": {"meisterurkunde": (500, 330, 170)}}),
         ("vitrine", 800, {"vitrine": (400, 700)}),

@@ -205,7 +205,7 @@ export const ERINNERUNGSWAND = { briefeHoechstens: 24 } as const;
 // ---------------------------------------------------------------- Wandstücke
 
 /** Woran ein Wandstück hängt; jede Bedingung wird aus vorhandenen Daten abgeleitet. */
-export type WandstueckBedingung = { readonly art: 'ersterMeistertitel' };
+export type WandstueckBedingung = { readonly art: 'ersterMeistertitel' } | { readonly art: 'gruendung' };
 
 /**
  * Wandstücke: Einzelstücke mit festem Platz im Raumbild. Welche es gibt, ist im Entwurf offen; hier nur, was er schon
@@ -216,6 +216,12 @@ export const WANDSTUECKE = {
     name: 'Urkunde des ersten Meistertitels',
     beschreibung: 'Gerahmt über dem Pokalschrank: der erste Meistertitel des Gestüts.',
     bedingung: { art: 'ersterMeistertitel' },
+  },
+  // Die Gründungsurkunde (ADR 0031) hängt von Anfang an; ältere Stände zeigen sie mit den Vorgaben (Wappen, klassisch).
+  gruendungsurkunde: {
+    name: 'Gründungsurkunde',
+    beschreibung: 'Gerahmt neben der Tür: die Urkunde, mit der das Gestüt gegründet wurde.',
+    bedingung: { art: 'gruendung' },
   },
 } as const satisfies Readonly<Record<string, { readonly name: string; readonly beschreibung: string; readonly bedingung: WandstueckBedingung }>>;
 export type WandstueckId = keyof typeof WANDSTUECKE;

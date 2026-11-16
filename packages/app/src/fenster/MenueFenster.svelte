@@ -4,7 +4,8 @@
   neues Spiel, Tastaturhilfe.
 -->
 <script lang="ts">
-  import { START, setzeAssistenzmodus } from '@drachen/kern';
+  import { SCHWIERIGKEIT_NAME, setzeAssistenzmodus, urkundeVon } from '@drachen/kern';
+  import Gruendungsurkunde from '../lib/komponenten/Gruendungsurkunde.svelte';
   import Fenster from './Fenster.svelte';
   import Piktogramm from '../lib/komponenten/Piktogramm.svelte';
   import Info from '../lib/komponenten/Info.svelte';
@@ -19,7 +20,7 @@
   const s = $derived(spiel.stand);
   let reiter = $state<'funktionen' | 'einstellungen' | 'spielstand' | 'tastatur'>('funktionen');
   let neuFragen = $state(false);
-  let gestuetName = $state('');
+  const urkunde = $derived(urkundeVon(s));
   let dateiFeld = $state<HTMLInputElement | null>(null);
   const zeit = new Intl.DateTimeFormat('de-DE', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
 
@@ -88,15 +89,14 @@
     if (spiel.ladeAusText(await datei.text())) oberflaeche.betrete('hof');
   }
 
+  /** Neues Spiel: „Gestüt gründen“ öffnen; der laufende Stand bleibt, bis die neue Urkunde gesiegelt ist. */
   function neuesSpiel(): void {
-    spiel.neuesSpiel(undefined, gestuetName.trim() || undefined);
     neuFragen = false;
-    oberflaeche.betrete('hof');
-    oberflaeche.oeffne({ art: 'einstieg' });
+    oberflaeche.oeffne({ art: 'gruenden' });
   }
 </script>
 
-<Fenster breite="breit" titel="Menü" untertitel="Gestüt {s.gestuet.name} · {datumText(s.woche)}" onschliessen={schliessen}>
+<Fenster breite="breit" titel="Menü" untertitel="Gestüt {s.gestuet.name} · {datumText(s.woche)} · {SCHWIERIGKEIT_NAME[urkunde.grad]}" onschliessen={schliessen}>
   <div class="reiter" role="tablist" aria-label="Menü">
     <button type="button" role="tab" aria-selected={reiter === 'funktionen'} onclick={() => (reiter = 'funktionen')}>Alle Funktionen</button>
     <button type="button" role="tab" aria-selected={reiter === 'einstellungen'} onclick={() => (reiter = 'einstellungen')}>Einstellungen</button>
@@ -148,20 +148,21 @@
       <button class="knopf leise" type="button" onclick={() => dateiFeld?.click()}><Piktogramm name="laden" /> Aus Datei laden …</button>
       <input bind:this={dateiFeld} class="unsichtbar" type="file" accept=".json,application/json" tabindex="-1" aria-hidden="true" onchange={importieren} />
     </div>
+    <h3>Gründungsurkunde<Info von="gruendungsurkunde" /></h3>
+    <Gruendungsurkunde {...urkunde} />
     <h3>Vorbereitete Spielstände</h3>
     <p>Spätere Jahre zum Ausprobieren; sie ersetzen deinen Stand.</p>
     <button class="knopf leise" type="button" onclick={() => oberflaeche.oeffne({ art: 'spielstaende' })}><Piktogramm name="buch" /> Spielstände …</button>
     <h3>Neues Spiel</h3>
     {#if neuFragen}
       <p><strong>Wirklich neu beginnen?</strong></p>
-      <p>Dein Spielstand wird überschrieben.</p>
-      <label class="feld"><span>Name des Gestüts</span><input type="text" bind:value={gestuetName} placeholder={START.gestuetName} maxlength="30" /></label>
+      <p>Mit dem Siegel der neuen Urkunde wird dein Spielstand überschrieben.</p>
       <div class="reihe">
-        <button class="knopf" type="button" onclick={neuesSpiel}>Neu beginnen</button>
+        <button class="knopf" type="button" onclick={neuesSpiel} data-neues-spiel>Gestüt gründen …</button>
         <button class="knopf leise" type="button" onclick={() => (neuFragen = false)}>Abbrechen</button>
       </div>
     {:else}
-      <p>Du beginnst mit zwei Funkendrachen und einem Ei.</p>
+      <p>Du gründest ein neues Gestüt und wählst, wie es beginnt.</p>
       <div class="reihe">
         <button class="knopf leise" type="button" onclick={() => (neuFragen = true)}><Piktogramm name="neu" /> Neues Spiel …</button>
         <button class="knopf leise" type="button" onclick={() => oberflaeche.oeffne({ art: 'einstieg' })}><Piktogramm name="buch" /> Einstieg zeigen</button>

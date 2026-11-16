@@ -460,7 +460,8 @@ function erfuellt(stand: Spielstand, b: WandstueckBedingung): number | null {
       const wochen = stand.wettbewerb.ergebnisse.filter(istMeistersieg).map((e) => e.woche);
       return wochen.length > 0 ? Math.min(...wochen) : null;
     }
-    default: return unbekannt(b.art);
+    case 'gruendung': return 0;
+    default: return unbekannt(b);
   }
 }
 

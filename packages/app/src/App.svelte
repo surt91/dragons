@@ -10,7 +10,8 @@
   `?fenster=ei:D5` öffnet ein Fenster (`minispiel:erster`, `brief:zeitraum`, `bindungsmoment:erster` als Kurzformen, lib/fenster.ts), `?blick=0..1` scrollt ein
   Panorama, `?hotspots` hebt alle Hotspots hervor; im Vorführstand verschiebt `?woche=<n>` das Datum (Jahreszeiten),
   `?stufen=labor:1` setzt Ausbaustufen, `?gold=0` den Kassenstand, `?ruhestand=D1` schickt Drachen auf die Sonnenwiese und
-  `?geraete=keine` (bzw. `?geraete=schierlampe,pigmentprisma`) bestimmt die Geräte, `?trophaeen=viele` füllt den Pokalschrank,
+  `?geraete=keine` (bzw. `?geraete=schierlampe,pigmentprisma`) bestimmt die Geräte, `?gruenden=1` (bzw. `?gruenden=urkunde|start|markt|werkstatt`
+  mit `&voreinstellung=schwer|normal|sandbox`, Weltsamen mit `?seed=`) öffnet „Gestüt gründen“, `?trophaeen=viele` füllt den Pokalschrank,
   `?grafikprobe` lädt `grafikprobe.verlieren()`/`zurueckgeben()` (Verlust des WebGL-Kontexts, lib/grafikprobe.ts). `?fenster=brief:schlupfbrief` öffnet den
   neuesten Schlupfbrief (ebenso `zeitraum`, `urkunde`, `ehrung`, `verband`, `einladung`), `ei:gelege` das Ei-Fenster des neuesten ungebrüteten Geleges.
 -->
@@ -63,7 +64,11 @@
     untrack(() => {
       // Kurzformen wie `minispiel:erster` löst der Kurztext mit dem Spielstand auf (lib/fenster.ts)
       const f = abfrage['fenster'] ? fensterAusText(abfrage['fenster'], spiel.stand) : null;
+      // `?gruenden=1` bzw. `?gruenden=werkstatt&voreinstellung=normal`: Gestüt gründen, auf einem Schritt aufgeschlagen
+      const gruenden = abfrage['gruenden'] !== undefined ? fensterAusText(`gruenden:${abfrage['gruenden']}:${abfrage['voreinstellung'] ?? ''}`, spiel.stand) : null;
       if (f) oberflaeche.oeffne(f);
+      else if (gruenden) oberflaeche.oeffne(gruenden);
+      else if (spiel.gruendungAnbieten && !spiel.demo) oberflaeche.oeffne({ art: 'gruenden' });
       else if (spiel.einstieg && !spiel.demo) oberflaeche.oeffne({ art: 'einstieg' });
       if ('hotspots' in abfrage) oberflaeche.hotspotsZeigen = true;
     });

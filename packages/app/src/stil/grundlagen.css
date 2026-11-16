@@ -86,6 +86,16 @@
   --leinwand-rand: rgb(90 62 30 / 0.45);
   --pause-schleier: rgb(245 236 217 / 0.85);
 
+  /* ---- Tinkturen des Gestütswappens (Gründungsurkunde, WappenBild.svelte) */
+  --wappen-gold: #d9a93a;
+  --wappen-silber: #e9e6dc;
+  --wappen-rot: #b0301f;
+  --wappen-blau: #2a4f93;
+  --wappen-gruen: #3d6b2c;
+  --wappen-schwarz: #2a2420;
+  --wappen-purpur: #6b2d6f;
+  --wappen-umriss: #2a1f16;
+
   /* ---- Fokus: blauer Tintenring, 6,8 : 1 gegen das Blatt; auf Marmor hell gesäumt (spiel.css) */
   --fokus: #1d4f91;
   --fokus-ring: 0 0 0 2px var(--papier-hell), 0 0 0 5px var(--fokus);

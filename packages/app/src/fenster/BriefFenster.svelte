@@ -16,8 +16,9 @@
 <script lang="ts">
   import {
     type Brief, type LocusId, type SchlupfbriefInfo, aushaengeschildImBrief, briefTon, markiereGelesen, schlupfbriefInfo, sichtbareInfo, stallDrachen,
-    ungelesenePost,
+    ungelesenePost, urkundeVon,
   } from '@drachen/kern';
+  import WappenBild from '../lib/komponenten/WappenBild.svelte';
   import { untrack } from 'svelte';
   import Urkunde from '../lib/komponenten/Urkunde.svelte';
   import Siegel from '../lib/komponenten/Siegel.svelte';
@@ -94,6 +95,7 @@
       {#if amtlich}
         <Siegel groesse="3.2rem" baender={false} />
         <span class="absender-kopf {kapKlasse(brief.absender)}">{brief.absender}</span>
+        <span class="empfaenger-kopf klein" data-empfaenger-wappen><WappenBild wappen={urkundeVon(s).wappen} groesse="1.5rem" /> an das Gestüt {s.gestuet.name}</span>
       {/if}
     {/snippet}
     {#if urkunde}
@@ -197,6 +199,12 @@
 {/if}
 
 <style>
+  .empfaenger-kopf {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    color: var(--tinte-leise);
+  }
   /* Siegel des Absenders an der Stelle des roten Siegels der Alltagspost (spiel.css, `.fenster.alltag .fenster-fuss`) */
   .absender-siegel {
     position: absolute;

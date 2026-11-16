@@ -49,7 +49,7 @@ import {
   pruefeTechnik, pruefeVerpaarung, pruefeVermittlung, ruhestaendler, schickeInRuhestand, stallDrachen, standardvergleich,
   startaussicht, stellePersonalEin, trageAusZuchtbuch, trageInZuchtbuchEin, uebeTechnik, vergleicheAussehen,
   verkaufeDrache, vermittleDrache, verpaareDrachen, verpaarungsvorschau, waehleImAusflug, weisePlanZu, weiter, werteStartAus,
-  zuchtbuch, zuchtnotizbuch, haltInfo, neuesSpiel, START_PLAENE, type WeiterErgebnis, type SpielArt, erzeugeGruender, rassestandard,
+  zuchtbuch, zuchtnotizbuch, haltInfo, neuesSpiel, type NeuesSpielOptionen, START_PLAENE, type WeiterErgebnis, type SpielArt, erzeugeGruender, rassestandard,
   SCHATZSUCHE_DER_SZENE, abenteuerbuch, abenteuerbuchSeite, alsLeistung, ausflugsProbe, ergebnisBeiP, gegenstandsAngebot, kaufeGegenstand,
   type ProbenAusfuehrung, type ProbenEinschaetzung, WERKBANK_SZENEN, werkbank, pruefeFertigen, fertige, expeditionen, expeditionsPlanung, brecheAuf,
   schonungsGrund,
@@ -74,6 +74,8 @@ export interface Spielerprofil {
   readonly ohneExpeditionen?: boolean;
   /** Ohne Kampf: nennt keinen Drachen im Kampf (Vergleich mit dem Stand vor dem Kampf). */
   readonly ohneKampf?: boolean;
+  /** Gründung statt des klassischen Starts (Probe des Spielstarts, `gruenderpaare.ts`): Optionen für `neuesSpiel` je Seed. */
+  readonly gruendung?: (seed: number) => NeuesSpielOptionen;
 }
 
 /** Was der Spieler an einem Halt getan hat (für die Messung). */
@@ -1069,7 +1071,7 @@ function umsiedeln(s: Spielstand, art: SpielArt, seed: number): Spielstand {
 
 /** Spielt einen Lauf mit dem simulierten Spieler: am Halt handeln, „Weiter“, bis die Jahre um sind. */
 export function spiele(seed: number, profil: Spielerprofil, optionen: LaufOptionen): Spielstand {
-  let s = neuesSpiel(seed, optionen.gestuetName ? { gestuetName: optionen.gestuetName } : {});
+  let s = neuesSpiel(seed, { ...(optionen.gestuetName ? { gestuetName: optionen.gestuetName } : {}), ...(profil.gruendung?.(seed) ?? {}) });
   if (profil.zielart && profil.zielart !== 'funkendrache') s = umsiedeln(s, profil.zielart, seed);
   const spieler = erzeugeSpieler(profil, seed);
   let halte: readonly Halt[] = haltInfo(s).halte;

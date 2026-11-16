@@ -12,7 +12,7 @@
 
 import type { LocusId, SpielArt } from '@drachen/kern';
 
-export type Thema = 'zeit' | 'drachen' | 'arten' | 'festtage' | 'abenteuer' | 'zucht' | 'brut' | 'labor' | 'gestuet' | 'bedienung';
+export type Thema = 'zeit' | 'drachen' | 'arten' | 'festtage' | 'abenteuer' | 'zucht' | 'brut' | 'labor' | 'gestuet' | 'gruendung' | 'bedienung';
 
 /** Kapitel des Handbuchs in ihrer Reihenfolge. */
 export const THEMEN: readonly { readonly id: Thema; readonly titel: string }[] = [
@@ -25,6 +25,7 @@ export const THEMEN: readonly { readonly id: Thema; readonly titel: string }[] =
   { id: 'brut', titel: 'Eier und Brut' },
   { id: 'labor', titel: 'Labor' },
   { id: 'gestuet', titel: 'Gestüt und Geld' },
+  { id: 'gruendung', titel: 'Gründung' },
   { id: 'bedienung', titel: 'Bedienung' },
 ];
 
@@ -243,6 +244,22 @@ export const KATALOG = {
   uebungskampf: e('gestuet', 'Übungskampf', 'Am Kampfring kämpft dein Drache gegen den Sparringsgegner des Arenameisters, so oft du willst. Es gibt keinen Lohn und keine Blessur.', ['uebungslauf', 'kampf']),
   coach: e('gestuet', 'Coach', 'Führt Starts für dich und trainiert nach Plan. Je höher sein Können, desto besser schneidet dein Drache ab.'),
   verkaufen: e('gestuet', 'Verkaufen', 'Die Händlerin zahlt den vollen Preis. Das Tier verlässt deine Linie.'),
+
+  // ------------------------------------------------------------ Gründung (ADR 0031)
+  gruendungsurkunde: e('gruendung', 'Gründungsurkunde', 'Mit ihr trägt der Verband dein Gestüt ein. Sie nennt Namen, Wappen, Kennzeichen und wie du begonnen hast. Später hängt sie im Trophäenzimmer.', ['zwingername', 'kennzeichen', 'wappen']),
+  zwingername: e('gruendung', 'Zwingername', 'Der Name deines Gestüts steht im Namen jedes Drachen aus deiner Zucht, etwa „Glutfang vom Aschenhorst“.'),
+  kennzeichen: e('gruendung', 'Kennzeichen', 'Zwei Buchstaben und eine Nummer. Unter diesem Zeichen führt der Verband jeden deiner Drachen.'),
+  wappen: e('gruendung', 'Wappen', 'Feld, Figur und Farben deines Gestüts. Es steht auf der Gründungsurkunde.'),
+  voreinstellung: e('gruendung', 'Voreinstellung', 'Schwer, Normal oder Sandbox. Sie legt fest, wie viele Gründungspunkte du hast. In der Sandbox ist alles erlaubt, auch seltene Arten.', ['gruendungspunkte']),
+  klassischerStart: e('gruendung', 'Klassischer Start', 'Zwei Funkendrachen und ihr erstes Ei. An ihnen lernst du die Zucht kennen. Für dein erstes Spiel genügt dieser Start.'),
+  gruendungsmarkt: e('gruendung', 'Gründungsmarkt', 'Du wählst zwei oder drei Drachen aus einem Angebot. Jeder kostet Gründungspunkte nach seinen Anlagen. Du siehst nur, was man mit bloßem Auge erkennt, und die Zertifikate.', ['gruendungspunkte', 'zertifikat']),
+  gruenderwerkstatt: e('gruendung', 'Gründerwerkstatt', 'Du stellst dein Gründerpaar selbst zusammen, Gen für Gen. Jede Abweichung vom Wildtyp kostet Gründungspunkte. Sie nützt vor allem, wenn du das Spiel schon kennst.', ['gruendungspunkte', 'wildtyp', 'idealAllel']),
+  gruendungspunkte: e('gruendung', 'Gründungspunkte', 'Damit bezahlst du deine Gründer. Seltene Anlagen und Ideal-Allele kosten mehr, Nachteile geben Punkte zurück.', ['rueckgabe', 'voreinstellung']),
+  wildtyp: e('gruendung', 'Wildtyp', 'Ein gewöhnliches Tier der Art: an jedem Gen die häufigste Anlage. Er kostet keine Punkte.'),
+  idealAllel: e('gruendung', 'Ideal-Allel', 'Eine Anlage, die der Standard der Art verlangt. Reinerbig zeigt dein Drache das Zuchtziel sicher.', ['standard', 'zuchtziel', 'reinerbig']),
+  leistungsanlage: e('gruendung', 'Leistungsanlage', 'Anlagen mit Stufen für Leistung, Wesen und Zucht. Jede Stufe über dem Wildtyp kostet mehr als die vorige. Höher, als die Art es in der Wildbahn trägt, geht es nicht.'),
+  rueckgabe: e('gruendung', 'Rückgabe', 'Nachteile geben Punkte zurück: verdeckte Erbkrankheiten und Lasten, schwache Anlagen, ein unruhiges Wesen. Die Rückgabe ist gedeckelt, damit niemand nur aus Nachteilen spart.', ['erbkrankheit', 'lastAnlage']),
+  lastAnlage: e('gruendung', 'Verdeckte Last', 'Eine kleine Schwäche, die sich nur reinerbig zeigt, vor allem bei Inzucht. Als Träger merkt dein Drache nichts davon.'),
 
   // ------------------------------------------------------------ Bedienung
   infoZeichen: e('bedienung', 'Info-Zeichen', 'Das kleine „i“ erklärt einen Begriff. Klicke darauf oder zeige mit der Maus darauf.'),

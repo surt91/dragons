@@ -429,7 +429,7 @@ function kammHub(geo: Geometrie, befehle: readonly Befehl[]): { oben: Punkt; hub
     h = Math.max(h, r.h);
   }
   const l = Math.hypot(nx, ny) || 1;
-  return { oben: [nx / l, ny / l], hub: h * 0.38 };
+  return { oben: [nx / l, ny / l], hub: h * 0.5 };
 }
 
 /** Schichten des Kopfes für das Kiefergelenk; `glied` legt den Unterkiefer als Glied an und gibt seinen Index. */

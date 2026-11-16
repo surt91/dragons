@@ -174,7 +174,8 @@ function zeichneSchuppen(ctx: CanvasRenderingContext2D, f: Gliederfigur, l: Loes
   ctx.lineJoin = 'round';
   ctx.lineWidth = Math.max(0.5, massstab * 0.22);
   ctx.strokeStyle = TUSCHE;
-  ctx.fillStyle = hslCss({ h: farbe.h, s: farbe.s, l: farbe.l * 0.55 });
+  // abgesetzt von der Leibfarbe: helle Drachen bekommen dunkle Schuppen, dunkle helle
+  ctx.fillStyle = hslCss({ h: farbe.h, s: farbe.s, l: farbe.l > 0.45 ? farbe.l * 0.55 : Math.min(0.85, farbe.l * 1.5 + 0.22) });
   schuppenStellen(f).forEach((i, k) => {
     const M = l.lage[f.stelleTeil[i]!]!, b = K.oben[i]!, n = K.norm[i]!, t = K.tang[i]!;
     // gestaffelt, im Bildtakt leicht zitternd

@@ -12,13 +12,13 @@
  * blendet zwischen ihnen über; `kampfMasse` und `kampfPaar` geben der App die Maße zweier Figuren im Ring.
  */
 import type { Bauplan } from '@drachen/kern';
-import type { Morphs } from './bewegung.ts';
-import { TAU, beinLaenge, blinzeln, grad, halsAb, klemme, schlaengeln, spitzeNach, weich } from './bewegung-hilfen.ts';
+import type { Punkt } from '../geometrie/vektor.ts';
+import { ALLE_MORPHS, type Morphs, OHNE_MORPHS, TAU, beinLaenge, blinzeln, grad, halsAb, halsBeugen, halsSenkung, klemme, grabendeFuesse, schlaengeln, schwanzEnde, spitzeNach, weich } from './bewegung-hilfen.ts';
 import { flammenUmrisse } from './flamme.ts';
 import type { Gliederfigur } from './gliederung.ts';
-import type { BandOrt, KampfAusfuehrung, KampfBewegung, KampfFeinZeichen, KampfZeichen } from './kampf-namen.ts';
-import { BAND_ORTE } from './kampf-namen.ts';
-import type { Punkt } from '../geometrie/vektor.ts';
+import {
+  BAND_ORTE, type BandOrt, type KampfBewegung, type KampfFeinZeichen, type KampfKommando, type KampfZeichen,
+} from './kampf-namen.ts';
 import { auf } from './matrix.ts';
 import { type Loesung, type Stellung, kieferMaximum, loese, mische, ruheStellung } from './stellung.ts';
 
@@ -44,6 +44,8 @@ interface KampfProfil {
   vorderleib: number;
   /** Die Flügel sind zugleich die Arme (Wyvern): als Schild weiter nach vorn. */
   fluegelArme: boolean;
+  /** Wogen des Vorderleibs in der Grundstellung (Grad; nur der schwebende Himmelsdrache). */
+  wogen: number;
   /** Anteil, mit dem sich der Rumpf senkt (der Lindwurm liegt schon am Boden: 0). */
   senken: number;
   /** Zurückweichen: Vorderleib je Glied (Grad; der Lindwurm zieht ihn in Windungen zurück). */
@@ -58,19 +60,19 @@ interface KampfProfil {
 
 const KAMPF_PROFIL = {
   vierbeiner: {
-    duckTiefe: 0.26, duckNeigung: 9, aufrichten: 11, schwanzAmBoden: false, schweifRuhig: 0, schweifBogen: 190, vorderleib: 0, fluegelArme: false, senken: 1,
+    duckTiefe: 0.26, duckNeigung: 9, aufrichten: 11, schwanzAmBoden: false, schweifRuhig: 0, schweifBogen: 190, vorderleib: 0, fluegelArme: false, senken: 1, wogen: 0,
     zurueckVorderleib: 0, luftHals: 22, luftFluegel: 12,
   },
   wyvern: {
-    duckTiefe: 0.22, duckNeigung: 16, aufrichten: 13, schwanzAmBoden: false, schweifRuhig: 0, schweifBogen: 175, vorderleib: 0, fluegelArme: true, senken: 1,
+    duckTiefe: 0.22, duckNeigung: 16, aufrichten: 13, schwanzAmBoden: false, schweifRuhig: 0, schweifBogen: 175, vorderleib: 0, fluegelArme: true, senken: 1, wogen: 0,
     zurueckVorderleib: 0, luftHals: 6, luftFluegel: 34,
   },
   wurm: {
-    duckTiefe: 0, duckNeigung: 5, aufrichten: 4, schwanzAmBoden: true, schweifRuhig: 0.45, schweifBogen: 200, vorderleib: 7, fluegelArme: false, senken: 0,
+    duckTiefe: 0, duckNeigung: 5, aufrichten: 4, schwanzAmBoden: true, schweifRuhig: 0.45, schweifBogen: 200, vorderleib: 7, fluegelArme: false, senken: 0, wogen: 0,
     zurueckVorderleib: -5, luftHals: 22, luftFluegel: 0,
   },
   himmel: {
-    duckTiefe: 0.35, duckNeigung: 7, aufrichten: 9, schwanzAmBoden: false, schweifRuhig: 0.35, schweifBogen: 200, vorderleib: 5, fluegelArme: false, senken: 1,
+    duckTiefe: 0.35, duckNeigung: 7, aufrichten: 9, schwanzAmBoden: false, schweifRuhig: 0.35, schweifBogen: 200, vorderleib: 5, fluegelArme: false, senken: 1, wogen: 2,
     zurueckVorderleib: 3, luftHals: 22, luftFluegel: 0,
   },
 } as const satisfies Record<Bauplan, KampfProfil>;
@@ -104,8 +106,15 @@ function vorderleib(f: Gliederfigur, p: Stellung, w: number): void {
   for (let j = 0; j < Math.min(halsAb(f), p.vorn.length); j++) p.vorn[j]! += grad(w);
 }
 
-/** Schwanz biegen: Glied j (vom Rumpf aus) um `anfang` … `ende` Grad, + = nach unten. `ruhig`: Anteil, der bleibt. */
-function schwanz(p: Stellung, anfang: number, ende: number, ruhig = 0): void {
+/**
+ * Schwanz biegen: Glied j (vom Rumpf aus) um `anfang` … `ende` Grad, + = nach unten. `ruhig`: Anteil, der bleibt. Liegt
+ * der Schwanz am Boden (Lindwurm), kann er sich nur heben.
+ */
+function schwanz(f: Gliederfigur, p: Stellung, anfang: number, ende: number, ruhig = 0): void {
+  if (profil(f).schwanzAmBoden) {
+    anfang = Math.min(0, anfang);
+    ende = Math.min(0, ende);
+  }
   const n = p.hinten.length, ab = Math.floor(n * ruhig);
   for (let j = ab; j < n; j++) {
     const u = n - ab > 1 ? (j - ab) / (n - ab - 1) : 0;
@@ -135,19 +144,21 @@ function blick(f: Gliederfigur, p: Stellung, blickGrad: number, anteil = 1): voi
 }
 
 /** Alle Füße um dx (Welt) versetzen, angehoben um `hub` (Anteil der Beinlänge, nur am Boden stehende Drachen). */
-function fuesse(f: Gliederfigur, p: Stellung, dx: number, hub = 0, nur?: (vorne: boolean) => boolean): void {
+function fuesse(f: Gliederfigur, p: Stellung, dx: number, hub = 0, nur?: (r: Gliederfigur['beine'][number]) => boolean): void {
   const h = hb(f);
   f.beine.forEach((r, i) => {
-    if (nur && !nur(r.bein.vorne)) return;
+    if (nur && !nur(r)) return;
     const x = p.fuss[i]!;
     x.dx += dx;
     x.dy += hub * h;
   });
 }
 
-/** Vorderfüße, die graben bzw. sich heben: die vorderen, ohne Vorderbeine (Wyvern) die hinteren. */
-const hatVorderbeine = (f: Gliederfigur): boolean => f.beine.some((r) => r.bein.vorne);
-const vorderfuss = (f: Gliederfigur) => (vorne: boolean): boolean => vorne || !hatVorderbeine(f);
+/** Füße, die graben bzw. beim Stoß vorangehen (`grabendeFuesse`). */
+const vorderfuss = (f: Gliederfigur) => {
+  const graben = new Set(grabendeFuesse(f).map((r) => r.bein));
+  return (r: Gliederfigur['beine'][number]): boolean => graben.has(r.bein);
+};
 
 // ------------------------------------------------------------------ Grundstellung
 
@@ -161,7 +172,7 @@ function kampfstand(f: Gliederfigur, t: number, m: Morphs): Stellung {
   p.vorn = p.vorn.map((w, j) => w + grad(0.8) * Math.sin((TAU * t) / 3.2 + j * 0.5));
   p.hinten = p.hinten.map((w, j) => w + grad(Math.min(6, 2 + 0.8 * j)) * Math.sin((TAU * t) / 2 - j * 0.7));
   p.spitze = spitzeNach(f, grad(6), (TAU * t) / 2 - p.hinten.length * 0.7);
-  schlaengeln(f, p, t, 3.2, f.aussehen.bauplan === 'himmel' ? grad(2) : 0, grad(1.6));
+  schlaengeln(f, p, t, 3.2, grad(profil(f).wogen), grad(1.6));
   blick(f, p, 2);
   p.fluegelInnen = grad(1.5) * Math.sin(a + 0.8);
   p.fluegelHand = grad(2.5) * Math.sin(a + 0.2);
@@ -182,10 +193,10 @@ function duckenDazu(f: Gliederfigur, p: Stellung, s: number): void {
   neigen(f, p, -pr.duckNeigung * s);
   vorderleib(f, p, -pr.vorderleib * s);
   hals(f, p, -18 * s, 0);
-  blick(f, p, 6, s);
+  blick(f, p, 6, 0.8 * s);
   p.fluegelInnen += grad(14) * s;
   p.fluegelHand += grad(35) * s;
-  schwanz(p, -1 * s, -2 * s);
+  schwanz(f, p, -1 * s, -2 * s);
   // Hinterhand gespannt: Hinterfüße etwas zurück, Vorderfüße vor
   f.beine.forEach((r, i) => (p.fuss[i]!.dx += (r.bein.vorne ? 0.1 : -0.12) * h * s));
 }
@@ -202,7 +213,7 @@ function zurueckweichenDazu(f: Gliederfigur, p: Stellung, s: number): void {
   blick(f, p, -24, s);
   p.fluegelInnen -= grad(pr.fluegelArme ? 40 : 55) * s;
   p.fluegelHand += grad(pr.fluegelArme ? 45 : 30) * s;
-  schwanz(p, 1 * s, 3 * s);
+  schwanz(f, p, 1 * s, 3 * s);
   // die nahe Vorderpranke hebt sich schützend vor die Brust
   const pranke = f.beine.findIndex((r) => r.bein.vorne && !r.bein.fern);
   if (pranke >= 0) {
@@ -217,7 +228,7 @@ function zurueckweichenDazu(f: Gliederfigur, p: Stellung, s: number): void {
 function schweifHebenDazu(f: Gliederfigur, p: Stellung, s: number, t: number): void {
   const pr = profil(f), n = Math.max(1, p.hinten.length * (1 - pr.schweifRuhig));
   const je = -pr.schweifBogen / n;
-  schwanz(p, je * 0.5 * s, je * 1.5 * s, pr.schweifRuhig);
+  schwanz(f, p, je * 0.5 * s, je * 1.5 * s, pr.schweifRuhig);
   p.hinten = p.hinten.map((w, j) => w + grad(4) * s * Math.sin((TAU * t) / 1.6 - j * 0.6));
   p.spitze += grad(-25) * s;
   p.wende += 0.13 * s;
@@ -232,14 +243,14 @@ function luftholenDazu(f: Gliederfigur, p: Stellung, s: number, t: number, m: Mo
   const pr = profil(f), h = hb(f);
   neigen(f, p, pr.aufrichten * 0.8 * s);
   p.dy += 0.04 * h * s;
-  vorderleib(f, p, pr.vorderleib * 1.2 * s);
+  vorderleib(f, p, pr.vorderleib * 1.7 * s);
   hals(f, p, pr.luftHals * s, 8 * s);
   blick(f, p, 46, s);
   p.atem += (m.atmen ? 0.1 + 0.03 * Math.sin((TAU * t) / 1.8) : 0.1) * s;
   p.kiefer = Math.max(p.kiefer, kieferMaximum(f) * 0.35 * s);
   p.fluegelInnen += grad(pr.luftFluegel) * s;
   p.fluegelHand -= grad(22) * s;
-  schwanz(p, 1 * s, 2 * s);
+  schwanz(f, p, 1 * s, 2 * s);
 }
 
 const ANSAGE = {
@@ -278,7 +289,7 @@ export function feinesZeichen(f: Gliederfigur, p: Stellung, z: KampfFeinZeichen,
     case 'krallen': {
       const h = hb(f), schwebend = !f.geo.boden.amBoden;
       f.beine.forEach((r, i) => {
-        if (!vorderfuss(f)(r.bein.vorne)) return;
+        if (!vorderfuss(f)(r)) return;
         const x = p.fuss[i]!, kratzen = 0.5 + 0.5 * Math.sin((TAU * t) / 0.7 + (r.bein.fern ? 1.3 : 0));
         x.dreh -= grad(16) * s;
         x.dx -= 0.1 * h * s * kratzen;
@@ -292,9 +303,9 @@ export function feinesZeichen(f: Gliederfigur, p: Stellung, z: KampfFeinZeichen,
       break;
     case 'schweifspitze': {
       const k = zucken(t), n = p.hinten.length, ohneSpitze = f.spitze < 0;
-      p.spitze += grad(32) * s * k;
-      if (n > 0) p.hinten[n - 1]! += grad(ohneSpitze ? 26 : 12) * s * k;
-      if (n > 1) p.hinten[n - 2]! += grad(ohneSpitze ? 14 : 5) * s * zucken(t - 0.03);
+      p.spitze += grad(45) * s * k;
+      if (n > 0) p.hinten[n - 1]! += grad(ohneSpitze ? 30 : 18) * s * k;
+      if (n > 1) p.hinten[n - 2]! += grad(ohneSpitze ? 16 : 8) * s * zucken(t - 0.03);
       break;
     }
     case 'nuestern':
@@ -334,7 +345,7 @@ function vorstoss(f: Gliederfigur, t: number, m: Morphs, o: KampfOptionen): Stel
   const vor = glocke(t, 0.24, 0.5, 0.62, 1.15);
   p.dx += weite * vor;
   fuesse(f, p, weite * vor, 0.22 * bogen(t, 0.26, 0.6), vorderfuss(f));
-  fuesse(f, p, weite * vor, 0.12 * bogen(t, 0.32, 0.66), (v) => !vorderfuss(f)(v));
+  fuesse(f, p, weite * vor, 0.12 * bogen(t, 0.32, 0.66), (r) => !vorderfuss(f)(r));
   p.dy += 0.1 * h * bogen(t, 0.24, 0.62);
   const stoss = glocke(t, 0.3, 0.5, 0.6, 0.95);
   neigen(f, p, -8 * stoss);
@@ -343,7 +354,7 @@ function vorstoss(f: Gliederfigur, t: number, m: Morphs, o: KampfOptionen): Stel
   blick(f, p, -10, stoss);
   p.fluegelInnen += grad(22) * vor;
   p.fluegelHand += grad(30) * vor;
-  schwanz(p, -3 * vor, -1 * vor);
+  schwanz(f, p, -3 * vor, -1 * vor);
   return p;
 }
 
@@ -354,13 +365,13 @@ function abwehr(f: Gliederfigur, t: number, m: Morphs): Stellung {
   neigen(f, p, 2 * e);
   vorderleib(f, p, -pr.vorderleib * 0.6 * e);
   hals(f, p, -6 * e, -34 * e);
-  blick(f, p, -30, e);
+  blick(f, p, -30, 0.8 * e);
   p.fluegelInnen -= grad(pr.fluegelArme ? 48 : 38) * e;
   p.fluegelHand += grad(pr.fluegelArme ? 40 : 18) * e;
   p.fein.schuppen = Math.max(p.fein.schuppen, e);
   p.atem += 0.05 * e;
   p.flackern = Math.floor(t * 12);
-  schwanz(p, 2 * e, 4 * e);
+  schwanz(f, p, 2 * e, 4 * e);
   f.beine.forEach((r, i) => (p.fuss[i]!.dx += (r.bein.vorne ? 0.14 : -0.1) * h * e));
   return p;
 }
@@ -376,22 +387,22 @@ function ausweichen(f: Gliederfigur, t: number, m: Morphs): Stellung {
   neigen(f, p, 7 * r);
   hals(f, p, 10 * r, -6 * r);
   blick(f, p, 8, r);
-  schwanz(p, -6 * r, -4 * r);
+  schwanz(f, p, -6 * r, -4 * r);
   p.fluegelInnen -= grad(10) * r;
   return p;
 }
 
 function schweifhieb(f: Gliederfigur, t: number, m: Morphs): Stellung {
   const p = kampfstand(f, t, m);
-  const w = glocke(t, 0.02, 0.36, 0.92, 1.3);
+  const w = glocke(t, 0.02, 0.44, 0.92, 1.36);
   p.wende += w;
   const weg = -0.2 * rl(f) * w;
   p.dx += weg;
   fuesse(f, p, weg, 0.15 * (bogen(t, 0.02, 0.3) + bogen(t, 0.95, 1.25)));
   // Schwanz: erst hoch gebogen, dann peitscht er gestreckt nach vorn unten (Höhepunkt 0,7 s)
   const hoch = glocke(t, 0.25, 0.5, 0.55, 0.68), schlag = glocke(t, 0.55, 0.7, 0.8, 1.1);
-  schwanz(p, -12 * hoch, -26 * hoch, profil(f).schweifRuhig * 0.5);
-  schwanz(p, 4 * schlag, 6 * schlag, profil(f).schweifRuhig * 0.5);
+  schwanz(f, p, -12 * hoch, -26 * hoch, profil(f).schweifRuhig * 0.5);
+  schwanz(f, p, -12 * schlag, 3 * schlag, profil(f).schweifRuhig * 0.5);
   p.spitze += grad(-20) * hoch + grad(25) * schlag;
   neigen(f, p, -5 * schlag);
   hals(f, p, 8 * w, 0);
@@ -403,7 +414,7 @@ const ODEM_ZIEL = new WeakMap<Gliederfigur, number>();
 function odemZiel(f: Gliederfigur): number {
   let w = ODEM_ZIEL.get(f);
   if (w === undefined) {
-    const p = odemOhneZiel(f, 0.9, { atmen: false, stauchen: false, blinzeln: false });
+    const p = odemOhneZiel(f, 0.9, OHNE_MORPHS);
     const zunge = flammenUmrisse(f, loese(f, p))[0];
     w = 0;
     if (zunge && zunge.length > 2) {
@@ -449,23 +460,47 @@ function getroffen(f: Gliederfigur, t: number, m: Morphs): Stellung {
   p.kopf += grad(20) * z;
   p.fluegelInnen -= grad(14) * z;
   p.fluegelHand -= grad(22) * z;
-  schwanz(p, 4 * z, 8 * z);
+  schwanz(f, p, 4 * z, 8 * z);
   if (z > 0.35) p.augenZu = 1;
   return p;
 }
 
-function aufgeben(f: Gliederfigur, t: number, m: Morphs): Stellung {
-  const p = kampfstand(f, t, m), h = hb(f), pr = profil(f);
-  const e = weich(t / 1.3);
+/** Verbeugung ohne Hals: Rumpf gesenkt und vorgeneigt, Flügel angelegt (Anteil e). */
+function verbeugenRumpf(f: Gliederfigur, p: Stellung, e: number): void {
+  const h = hb(f), pr = profil(f);
   senken(f, p, 0.14 * e);
   neigen(f, p, -6 * e);
   vorderleib(f, p, -pr.vorderleib * e);
-  hals(f, p, -30 * e, -14 * e);
-  blick(f, p, -40, e);
   p.fluegelInnen += grad(18) * e;
   p.fluegelHand += grad(40) * e;
-  schwanz(p, 3 * e, 5 * e);
+  schwanz(f, p, 3 * e, 5 * e);
   f.beine.forEach((r, i) => (p.fuss[i]!.dx += (r.bein.vorne ? 0.1 : 0) * h * e));
+}
+
+/** Anteil, um den sich der Kopf beim Verbeugen zurückdreht (die Schnauze zeigt schräg nach unten). */
+const VERBEUGEN_KOPF = 0.55;
+/** Halswinkel der Verbeugung: die Schnauze kommt bis eine halbe Kopfhöhe über den Boden (je Figur einmal gesucht). */
+const VERBEUGUNG = new WeakMap<Gliederfigur, number>();
+function verbeugung(f: Gliederfigur): number {
+  let w = VERBEUGUNG.get(f);
+  if (w === undefined) {
+    const basis = kampfstand(f, 0, OHNE_MORPHS);
+    verbeugenRumpf(f, basis, 1);
+    w = halsSenkung(f, basis, f.aussehen.kopfHoehe * 0.5, VERBEUGEN_KOPF);
+    VERBEUGUNG.set(f, w);
+  }
+  return w;
+}
+
+function aufgeben(f: Gliederfigur, t: number, m: Morphs): Stellung {
+  const p = kampfstand(f, t, m);
+  const e = weich(t / 1.3);
+  // Hals wie beim Fressen gebeugt, aber nur bis knapp über den Boden; dann Rumpf und Flügel
+  const q = ruheStellung(f), w = verbeugung(f) * e;
+  halsBeugen(f, q, w);
+  p.vorn = p.vorn.map((x, j) => x * (1 - e) + (q.vorn[j] ?? 0));
+  p.kopf = p.kopf * (1 - e) + w * VERBEUGEN_KOPF;
+  verbeugenRumpf(f, p, e);
   if (t > 1.1) p.augenZu = 1;
   return p;
 }
@@ -483,7 +518,7 @@ function jubel(f: Gliederfigur, t: number, m: Morphs): Stellung {
   const faecheln = Math.sin((TAU * t) / 1.4);
   p.fluegelInnen -= grad(24 + 4 * faecheln) * e;
   p.fluegelHand -= grad(26) * e;
-  schwanz(p, -5 * e, -8 * e);
+  schwanz(f, p, -5 * e, -8 * e);
   return p;
 }
 
@@ -500,27 +535,30 @@ export interface KampfBewegungDef {
   hoehepunkt: number;
   /** Bleibt in der Schlussstellung (Aufgeben, Jubel) statt zur Grundstellung zurückzukehren. */
   bleibt: boolean;
+  /** Dauer, über die die Bewegung gezeigt bzw. für ihre Grenzen abgetastet wird (Ansagen ein Stück gehalten). */
+  schleife: number;
+  /** Gewinnt diese Ausführung, folgt ihr ab hier (Sekunden ab Beginn) ein Konter (`schweifhieb`); sonst null. */
+  konterAb: number | null;
   stellung: (f: Gliederfigur, t: number, m: Morphs, o: KampfOptionen) => Stellung;
 }
 
 /** Alle Bewegungen des Kampfs. */
 export const KAMPF_BEWEGUNG = {
-  kampfstand: { name: 'Grundstellung im Ring', art: 'stand', dauer: 2.4, hoehepunkt: 0, bleibt: true, stellung: kampfstand },
-  ducken: { name: 'Ansage: duckt sich', art: 'ansage', dauer: KAMPF_ANLAUF, hoehepunkt: KAMPF_ANLAUF, bleibt: true, stellung: ansage('ducken') },
-  zurueckweichen: { name: 'Ansage: weicht zurück', art: 'ansage', dauer: KAMPF_ANLAUF, hoehepunkt: KAMPF_ANLAUF, bleibt: true, stellung: ansage('zurueckweichen') },
-  schweifHeben: { name: 'Ansage: hebt den Schweif', art: 'ansage', dauer: KAMPF_ANLAUF, hoehepunkt: KAMPF_ANLAUF, bleibt: true, stellung: ansage('schweifHeben') },
-  luftholen: { name: 'Ansage: holt Luft', art: 'ansage', dauer: KAMPF_ANLAUF, hoehepunkt: KAMPF_ANLAUF, bleibt: true, stellung: ansage('luftholen') },
-  vorstoss: { name: 'Vorstoß', art: 'ausfuehrung', dauer: 1.2, hoehepunkt: 0.52, bleibt: false, stellung: vorstoss },
-  abwehr: { name: 'Abwehr', art: 'ausfuehrung', dauer: 1.4, hoehepunkt: 0.5, bleibt: false, stellung: (f, t, m) => abwehr(f, t, m) },
-  ausweichen: { name: 'Ausweichen', art: 'ausfuehrung', dauer: 1.0, hoehepunkt: 0.45, bleibt: false, stellung: (f, t, m) => ausweichen(f, t, m) },
-  odem: { name: 'Odem', art: 'ausfuehrung', dauer: 1.8, hoehepunkt: 0.7, bleibt: false, stellung: (f, t, m) => odem(f, t, m) },
-  schweifhieb: { name: 'Schweifhieb (Konter)', art: 'ausfuehrung', dauer: 1.4, hoehepunkt: 0.72, bleibt: false, stellung: (f, t, m) => schweifhieb(f, t, m) },
-  getroffen: { name: 'Getroffen', art: 'ausfuehrung', dauer: 1.2, hoehepunkt: 0.12, bleibt: false, stellung: (f, t, m) => getroffen(f, t, m) },
-  aufgeben: { name: 'Aufgeben (Verbeugen)', art: 'ausfuehrung', dauer: 1.6, hoehepunkt: 1.3, bleibt: true, stellung: (f, t, m) => aufgeben(f, t, m) },
-  jubel: { name: 'Jubel des Siegers', art: 'ausfuehrung', dauer: 1.6, hoehepunkt: 0.4, bleibt: true, stellung: (f, t, m) => jubel(f, t, m) },
+  kampfstand: { name: 'Grundstellung im Ring', art: 'stand', dauer: 2.4, hoehepunkt: 0, bleibt: true, schleife: 4.8, konterAb: null, stellung: kampfstand },
+  ducken: { name: 'Ansage: duckt sich', art: 'ansage', dauer: KAMPF_ANLAUF, hoehepunkt: KAMPF_ANLAUF, bleibt: true, schleife: 3.6, konterAb: null, stellung: ansage('ducken') },
+  zurueckweichen: { name: 'Ansage: weicht zurück', art: 'ansage', dauer: KAMPF_ANLAUF, hoehepunkt: KAMPF_ANLAUF, bleibt: true, schleife: 3.6, konterAb: null, stellung: ansage('zurueckweichen') },
+  schweifHeben: { name: 'Ansage: hebt den Schweif', art: 'ansage', dauer: KAMPF_ANLAUF, hoehepunkt: KAMPF_ANLAUF, bleibt: true, schleife: 3.6, konterAb: null, stellung: ansage('schweifHeben') },
+  luftholen: { name: 'Ansage: holt Luft', art: 'ansage', dauer: KAMPF_ANLAUF, hoehepunkt: KAMPF_ANLAUF, bleibt: true, schleife: 3.6, konterAb: null, stellung: ansage('luftholen') },
+  vorstoss: { name: 'Vorstoß', art: 'ausfuehrung', dauer: 1.2, hoehepunkt: 0.52, bleibt: false, schleife: 1.6, konterAb: null, stellung: vorstoss },
+  abwehr: { name: 'Abwehr', art: 'ausfuehrung', dauer: 1.4, hoehepunkt: 0.5, bleibt: false, schleife: 1.8, konterAb: null, stellung: (f, t, m) => abwehr(f, t, m) },
+  ausweichen: { name: 'Ausweichen', art: 'ausfuehrung', dauer: 1.0, hoehepunkt: 0.45, bleibt: false, schleife: 1.4, konterAb: 0.55, stellung: (f, t, m) => ausweichen(f, t, m) },
+  odem: { name: 'Odem', art: 'ausfuehrung', dauer: 1.8, hoehepunkt: 0.7, bleibt: false, schleife: 2.2, konterAb: null, stellung: (f, t, m) => odem(f, t, m) },
+  schweifhieb: { name: 'Schweifhieb (Konter)', art: 'ausfuehrung', dauer: 1.4, hoehepunkt: 0.72, bleibt: false, schleife: 1.8, konterAb: null, stellung: (f, t, m) => schweifhieb(f, t, m) },
+  getroffen: { name: 'Getroffen', art: 'ausfuehrung', dauer: 1.2, hoehepunkt: 0.12, bleibt: false, schleife: 1.6, konterAb: null, stellung: (f, t, m) => getroffen(f, t, m) },
+  aufgeben: { name: 'Aufgeben (Verbeugen)', art: 'ausfuehrung', dauer: 1.6, hoehepunkt: 1.3, bleibt: true, schleife: 2.8, konterAb: null, stellung: (f, t, m) => aufgeben(f, t, m) },
+  jubel: { name: 'Jubel des Siegers', art: 'ausfuehrung', dauer: 1.6, hoehepunkt: 0.4, bleibt: true, schleife: 2.8, konterAb: null, stellung: (f, t, m) => jubel(f, t, m) },
 } as const satisfies Record<KampfBewegung, KampfBewegungDef>;
 
-const KAMPF_MORPHE: Morphs = { atmen: true, stauchen: true, blinzeln: true };
 
 /**
  * Stellung einer Bewegung des Kampfs zur Zeit t (Sekunden ab ihrem Beginn). Vor dem Beginn ist es die Grundstellung;
@@ -529,7 +567,7 @@ const KAMPF_MORPHE: Morphs = { atmen: true, stauchen: true, blinzeln: true };
  */
 export function kampfStellung(f: Gliederfigur, bewegung: KampfBewegung, t: number, o: KampfOptionen = {}): Stellung {
   const def: KampfBewegungDef = KAMPF_BEWEGUNG[bewegung];
-  const m = o.morphe ?? KAMPF_MORPHE;
+  const m = o.morphe ?? ALLE_MORPHS;
   const u = Math.max(0, t);
   const p = def.art === 'ausfuehrung' && !def.bleibt && u >= def.dauer ? kampfstand(f, u, m) : def.stellung(f, u, m, o);
   if (o.fein) feinesZeichen(f, p, o.fein, t, def.art === 'ansage' ? weich((u - KAMPF_ANLAUF * 0.6) / 0.4) : 1);
@@ -579,6 +617,53 @@ export function kampfFolge(f: Gliederfigur, schritte: readonly KampfSchritt[], t
   return p;
 }
 
+/** Ausgang eines Gangs aus Sicht einer Seite (entscheidet der Kern); `offen`: keiner reißt ein Band. */
+export type GangAusgang = 'sieg' | 'niederlage' | 'offen';
+
+export interface GangAngaben {
+  /** Ansage und feines Zeichen, die diese Seite zeigt (bei einer Finte passen sie nicht zum Kommando). */
+  zeichen: KampfZeichen;
+  fein?: KampfFeinZeichen | null;
+  kommando: KampfKommando;
+  gegner: KampfKommando;
+  ausgang: GangAusgang;
+  /** Beginn der Ausführung (Sekunden der Folge); bis dahin wird die Ansage gehalten. */
+  start: number;
+}
+
+/** Zeitpunkt des Treffers, wenn `sieger` gewinnt: Höhepunkt seiner Ausführung bzw. des Konters, der ihr folgt. */
+function trefferZeit(sieger: KampfKommando, start: number): number {
+  const konter = KAMPF_BEWEGUNG[sieger].konterAb;
+  return konter === null ? start + KAMPF_BEWEGUNG[sieger].hoehepunkt : start + konter + KAMPF_BEWEGUNG.schweifhieb.hoehepunkt;
+}
+
+/**
+ * Schritte eines Gangs für eine Seite: Ansage halten, ausführen; der Sieger kontert, wenn seine Ausführung es vorsieht
+ * (Ausweichen → Schweifhieb), der Verlierer zuckt beim Treffer zurück. `treffer` ist für beide Seiten derselbe
+ * Zeitpunkt (dann reißt das Band, `KampfFolgeOptionen.abriss`); null, wenn der Gang offen bleibt.
+ */
+export function kampfGang(g: GangAngaben): { schritte: KampfSchritt[]; treffer: number | null } {
+  const schritte: KampfSchritt[] = [{ bewegung: g.zeichen, ab: 0, fein: g.fein ?? null }, { bewegung: g.kommando, ab: g.start }];
+  switch (g.ausgang) {
+    case 'offen':
+      return { schritte, treffer: null };
+    case 'sieg': {
+      const konter = KAMPF_BEWEGUNG[g.kommando].konterAb;
+      if (konter !== null) schritte.push({ bewegung: 'schweifhieb', ab: g.start + konter });
+      return { schritte, treffer: trefferZeit(g.kommando, g.start) };
+    }
+    case 'niederlage': {
+      const treffer = trefferZeit(g.gegner, g.start);
+      schritte.push({ bewegung: 'getroffen', ab: treffer });
+      return { schritte, treffer };
+    }
+    default: {
+      const nie: never = g.ausgang;
+      throw new Error(`unbekannter Ausgang ${String(nie)}`);
+    }
+  }
+}
+
 // ------------------------------------------------------------------ Maße für die App
 
 /** Maße einer Figur im Ring (Welt-Einheiten der Figur, Blick nach rechts, Boden bei y = 0). */
@@ -604,25 +689,20 @@ export interface KampfMasse {
 function umrissPunkte(f: Gliederfigur, l: Loesung): Punkt[] {
   const aus: Punkt[] = [];
   const K = f.geo.koerper;
-  // Leib: jede zweite Stützstelle mit dem Leibglied des nächstgelegenen Gelenks (an den Gliedgrenzen genau genug)
-  const glieder = f.leib.map((ti) => ({ ti, g: f.teile[ti]!.gelenk }));
   for (let i = 0; i < K.mitte.length; i += 2) {
-    let beste = glieder[0]!, d = Infinity;
-    for (const x of glieder) {
-      const e = Math.hypot(x.g[0] - K.mitte[i]![0], x.g[1] - K.mitte[i]![1]);
-      if (e < d) { d = e; beste = x; }
-    }
-    aus.push(auf(l.lage[beste.ti]!, K.oben[i]!), auf(l.lage[beste.ti]!, K.unten[i]!));
+    const M = l.lage[f.stelleTeil[i]!]!;
+    aus.push(auf(M, K.oben[i]!), auf(M, K.unten[i]!));
   }
   for (const q of f.geo.kopf.umriss) aus.push(auf(l.lage[f.kopf]!, q));
   for (const r of f.beine) for (const q of [r.bein.zehe, r.bein.fuss]) aus.push(auf(l.lage[r.fuss]!, q));
   for (const r of f.fluegel) for (const q of r.fluegel.F) aus.push(auf(l.lage[r.hand >= 0 ? r.hand : r.innen]!, q));
-  if (f.spitze >= 0 && f.geo.spitze) aus.push(auf(l.lage[f.spitze]!, f.geo.spitze.p));
+  const e = schwanzEnde(f);
+  aus.push(auf(l.lage[e.teil]!, e.p));
   return aus;
 }
 
 const MASSE = new WeakMap<Gliederfigur, KampfMasse>();
-const STILL: KampfOptionen = { morphe: { atmen: false, stauchen: false, blinzeln: false } };
+const STILL: KampfOptionen = { morphe: OHNE_MORPHS };
 
 /** Maße der Figur im Ring (einmal je Figur berechnet). */
 export function kampfMasse(f: Gliederfigur): KampfMasse {
@@ -637,7 +717,7 @@ export function kampfMasse(f: Gliederfigur): KampfMasse {
     const maul = k && k.length > 0 ? auf(maulL.lage[f.kopf]!, k[k.length - 1]!) : auf(maulL.lage[f.kopf]!, f.schnauze);
     const schwanzSpitze = (t: number): number => {
       const ls = loese(f, kampfStellung(f, 'schweifhieb', t, STILL));
-      const ende = f.spitze >= 0 && f.geo.spitze ? auf(ls.lage[f.spitze]!, f.geo.spitze.p) : auf(ls.lage[f.leib[0]!]!, f.geo.koerper.mitte[0]!);
+      const e = schwanzEnde(f), ende = auf(ls.lage[e.teil]!, e.p);
       return ende[0];
     };
     m = {
@@ -669,13 +749,12 @@ export interface KampfPaar {
 
 /**
  * Stellt zwei Figuren so auf, dass der Odem des kürzeren Drachen den Gegner erreicht und jeder Vorstoß bis an den
- * Gegner reicht. Die Lücke ist mindestens eine halbe Kopflänge des größeren, höchstens 85 % der kürzeren Flamme.
+ * Gegner reicht: Die Lücke ist 85 % der kürzeren Flamme.
  */
 export function kampfPaar(links: Gliederfigur, rechts: Gliederfigur): KampfPaar {
   const a = kampfMasse(links), b = kampfMasse(rechts);
   const flamme = Math.min(a.odem - a.vorn, b.odem - b.vorn);
-  const mindest = 0.5 * Math.max(links.aussehen.kopfLaenge, rechts.aussehen.kopfLaenge);
-  const luecke = Math.max(mindest, 0.85 * flamme);
+  const luecke = 0.85 * flamme;
   const abstand = a.vorn + luecke + b.vorn;
   // Stoß bis eine Viertel-Kopflänge hinter die Vorderseite des Gegners
   const weite = (m: KampfMasse, g: Gliederfigur): number => Math.max(0, m.vorn + luecke + 0.25 * g.aussehen.kopfLaenge - m.stossOhneWeite);

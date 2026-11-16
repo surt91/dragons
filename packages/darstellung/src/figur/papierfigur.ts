@@ -322,7 +322,7 @@ export function zeichneFigur(ctx: CanvasRenderingContext2D, figur: Papierfigur, 
   const massstab = Math.hypot(V[0], V[1]);
   const bb = g.geo.bbox;
   const mitte: Punkt = [(bb.minX + bb.maxX) / 2, (bb.minY + bb.maxY) / 2];
-  // Bänder liegen auf dem Leib, unter den nahen Beinen, dem Kopf und dem nahen Flügel
+  // Bänder und gesträubte Schuppen liegen auf dem Leib, unter den nahen Beinen, dem Kopf und dem nahen Flügel
   const letzterLeib = g.leib[g.leib.length - 1]!;
   // Klammern liegen auf ihrer Teilegruppe: erst alle Teile der Gruppe, dann ihre Klammern
   let offen: { x: number; y: number; r: number }[] = [];
@@ -367,11 +367,15 @@ export function zeichneFigur(ctx: CanvasRenderingContext2D, figur: Papierfigur, 
         ctx.fillRect(q[0] - 2, q[1] - 2, 4, 4);
       }
     }
-    if (i === letzterLeib && optionen.baender) zeichneBaender(ctx, g, loesung, V, optionen.baender);
+    if (i === letzterLeib) {
+      zeichneKampfzeichen(ctx, g, loesung, V, 'leib');
+      if (optionen.baender) zeichneBaender(ctx, g, loesung, V, optionen.baender, false);
+    }
   }
   klammernZeichnen();
   zeichneFlamme(ctx, g, loesung, V, schatten);
-  zeichneKampfzeichen(ctx, g, loesung, V);
+  zeichneKampfzeichen(ctx, g, loesung, V, 'oben');
+  if (optionen.baender) zeichneBaender(ctx, g, loesung, V, optionen.baender, true);
 }
 
 /** Falte an der Wange (wie `falteBefehl` im Zeichenplan): spitz zulaufender Tuschestrich entlang der Hinterkante. */

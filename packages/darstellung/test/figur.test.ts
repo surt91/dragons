@@ -156,11 +156,11 @@ describe('Stellung lösen', () => {
     const f = figur(name);
     for (const b of BEWEGT) {
       for (const t of [0.3, 1.7, 4.1, 6.5, 9.2]) {
-        const p = stellung(f, b, t), l = loese(f, p);
+        // Wende (Kampf): Sie staucht die ganze Figur in x; Verbindungen und Längen werden ohne sie geprüft (die Wende
+        // selbst prüft kampf.test.ts)
+        const p = stellung(f, b, t), l = loese(f, { ...p, wende: 0 });
         const wo = `${b} t=${t}`;
-        // Wende (Kampf): die Figur ist in x gestaucht; Längen werden ungestaucht verglichen
-        const c = Math.cos(Math.PI * p.wende);
-        const laenge = (a: Punkt, q: Punkt): number => Math.hypot((a[0] - q[0]) / c, a[1] - q[1]);
+        const laenge = abstand;
         // Leibkette: das Gelenk eines Glieds liegt dort, wo es sein Nachbar zur Wurzel hin hinträgt
         for (let k = 0; k < f.leib.length; k++) {
           if (k === f.wurzel) continue;

@@ -30,17 +30,19 @@ export const BAND_FALL = 1.4;
 
 /** Farben je Seite: Grund, Streifen und Knoten. */
 const FARBEN = {
-  eigen: { grund: '#2f5fae', streifen: '#9cc0ee' },
-  gegner: { grund: '#b3302f', streifen: '#f1b25b' },
+  // Blau und Violett: kein Drache der Spielarten trägt sie als Grundfarbe (der Glutdrache ist rot, der Funkendrache
+  // golden); der helle Mittelstreifen hebt das Band auch vom hellblauen Himmelsdrachen ab
+  eigen: { grund: '#24489a', streifen: '#e6eeff' },
+  gegner: { grund: '#6b2d8f', streifen: '#f2c75c' },
 } as const satisfies Record<BandSeite, { grund: string; streifen: string }>;
 const TUSCHE = 'rgba(40, 24, 10, 0.88)';
 
 /**
- * Anker der drei Bänder aus der Leibröhre. `grenzen` sind die Schnittindizes der Leibkette (Schwanzende … Halsende),
- * `leib` die Teile-Indizes der Leibglieder, `iH`/`iS` Hüfte und Schulter, `rO`/`rU` die Radien oben und unten.
+ * Anker der drei Bänder aus der Leibröhre. `stelleTeil` nennt je Stützstelle ihr Leibglied, `iH`/`iS` sind Hüfte und
+ * Schulter, `rO`/`rU` die Radien oben und unten.
  */
 export function bandAnker(
-  K: Roehre, grenzen: readonly number[], leib: readonly number[], iH: number, iS: number, rO: readonly number[], rU: readonly number[],
+  K: Roehre, stelleTeil: readonly number[], iH: number, iS: number, rO: readonly number[], rU: readonly number[],
 ): Record<BandOrt, BandAnker> {
   const n = K.mitte.length;
   const s: number[] = [0];
@@ -53,11 +55,9 @@ export function bandAnker(
     return i;
   };
   const anker = (i: number): BandAnker => {
-    let k = 0;
-    while (k + 2 < grenzen.length && i >= grenzen[k + 1]!) k++;
     const m = K.mitte[i]!, nn = K.norm[i]!;
     return {
-      teil: leib[k]!, mitte: m, laengs: K.tang[i]!,
+      teil: stelleTeil[i]!, mitte: m, laengs: K.tang[i]!,
       oben: [m[0] + nn[0] * rO[i]!, m[1] + nn[1] * rO[i]!], unten: [m[0] - nn[0] * rU[i]!, m[1] - nn[1] * rU[i]!],
     };
   };
@@ -74,6 +74,8 @@ export interface BandForm {
   farbe: 'grund' | 'streifen';
   /** Deckkraft (beim Verschwinden des gefallenen Bandes kleiner 1). */
   deckung: number;
+  /** Abgerissen: fliegt frei und liegt beim Zeichnen über der ganzen Figur. */
+  fallend: boolean;
 }
 
 const plus = (a: Punkt, b: Punkt, k = 1): Punkt => [a[0] + b[0] * k, a[1] + b[1] * k];
@@ -120,11 +122,11 @@ function festesBand(a: BandAnker, takt: number, nr: number): BandForm[] {
     return plus(plus(knoten, L, Math.cos(t) * b * 0.75 * w), quer, (Math.sin(t) * b * 0.6) / dicke);
   });
   return [
-    { punkte: ende(1), farbe: 'grund', deckung: 1 },
-    { punkte: ende(0), farbe: 'grund', deckung: 1 },
-    { punkte: streifen(b), farbe: 'grund', deckung: 1 },
-    { punkte: streifen(b * 0.32), farbe: 'streifen', deckung: 1 },
-    { punkte: schleife(1), farbe: 'grund', deckung: 1 },
+    { punkte: ende(1), farbe: 'grund', deckung: 1, fallend: false },
+    { punkte: ende(0), farbe: 'grund', deckung: 1, fallend: false },
+    { punkte: streifen(b), farbe: 'grund', deckung: 1, fallend: false },
+    { punkte: streifen(b * 0.32), farbe: 'streifen', deckung: 1, fallend: false },
+    { punkte: schleife(1), farbe: 'grund', deckung: 1, fallend: false },
   ];
 }
 
@@ -143,13 +145,13 @@ function fallendesBand(a: BandAnker, M: Mat, u: number): BandForm[] {
   const mx = start[0] + zurueck[0] * vx * Math.min(u, 0.9);
   const my = Math.max(dicke * 0.05, start[1] + vy * u - 0.5 * schwere * u * u);
   const dreh = u * 5.5;
-  const c = Math.cos(dreh), s = Math.sin(dreh), lang = dicke * 1.1, b = Math.max(dicke * 0.16, 1.5);
+  const c = Math.cos(dreh), s = Math.sin(dreh), lang = dicke * 1.2, b = Math.max(dicke * 0.22, 1.5);
   const p = (x: number, y: number): Punkt => [mx + x * c - y * s, my + x * s + y * c];
   const punkte: Punkt[] = [];
   for (let i = 0; i <= 8; i++) punkte.push(p(-lang / 2 + (lang * i) / 8, Math.sin(i * 0.9 + u * 9) * b * 0.6 + b / 2));
   for (let i = 8; i >= 0; i--) punkte.push(p(-lang / 2 + (lang * i) / 8, Math.sin(i * 0.9 + u * 9) * b * 0.6 - b / 2));
   const deckung = Math.max(0, Math.min(1, (g - u) / 0.35));
-  return [{ punkte, farbe: 'grund', deckung }];
+  return [{ punkte, farbe: 'grund', deckung, fallend: true }];
 }
 
 /** Umrisse aller Bänder einer Lösung (Welt), in Zeichenreihenfolge. */
@@ -167,9 +169,12 @@ export function bandUmrisse(f: Gliederfigur, l: Loesung): BandForm[] {
   return aus;
 }
 
-/** Zeichnet die Bänder einer Seite mit der Abbildung Welt → Kontext. */
-export function zeichneBaender(ctx: CanvasRenderingContext2D, f: Gliederfigur, l: Loesung, V: Mat, seite: BandSeite): void {
-  const formen = bandUmrisse(f, l);
+/**
+ * Zeichnet die Bänder einer Seite mit der Abbildung Welt → Kontext: die festen (`fallend` = false, auf dem Leib) oder
+ * die abgerissenen (über der ganzen Figur).
+ */
+export function zeichneBaender(ctx: CanvasRenderingContext2D, f: Gliederfigur, l: Loesung, V: Mat, seite: BandSeite, fallend: boolean): void {
+  const formen = bandUmrisse(f, l).filter((x) => x.fallend === fallend);
   if (formen.length === 0) return;
   const massstab = Math.hypot(V[0], V[1]);
   ctx.save();

@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Darstellung: Bänderkampf</title>
+  <link rel="stylesheet" href="./stil.css">
+  <style>
+    main { max-width: none; }
+    .reihe { display: flex; gap: 6px; align-items: flex-end; flex-wrap: wrap; margin-bottom: 6px; }
+    .feld { background: #efe6d2; border-radius: 8px; padding: 4px; }
+    .feld.ring { background: #e6d3a8; }
+    .feld p { margin: 2px 4px; font-size: 13px; color: var(--leise); }
+    .feld canvas { width: auto; }
+    h3 { margin: 14px 0 4px; font-size: 15px; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Bänderkampf: Bewegungen der Figur</h1>
+    <p>Vorschau der Ansagen, feinen Zeichen, Ausführungen und Bänder je Bauplan (ADR 0028), in der Größe des Minispiels.</p>
+  </header>
+  <main id="inhalt"></main>
+  <script type="module" src="./kampf.ts"></script>
+</body>
+</html>

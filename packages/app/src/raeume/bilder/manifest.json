@@ -4212,7 +4212,7 @@
     "art": "hintergrund",
     "breite": 2800,
     "hoehe": 900,
-    "quelle": "werkzeuge/raeume: papier/trainingsplatz-v2-s7"
+    "quelle": "werkzeuge/raeume/umbau.py: trainingsplatz-schuppen s7"
   },
   "trophaeenzimmer/ehrenhalle-1": {
     "datei": "trophaeenzimmer/ehrenhalle-1.webp",

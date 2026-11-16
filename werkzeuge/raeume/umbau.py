@@ -196,8 +196,33 @@ def _kontor_kalender(stufe: int) -> Umbau:
         text=TEXT_LEER)
 
 
-UMBAUTEN: dict[str, Umbau] = {**{f"kontor-{s}": _kontor(s) for s in (1, 2, 3)},
-                               **{f"kontor-kalender-{s}": _kontor_kalender(s) for s in (1, 2, 3)}}
+# ---------------------------------------------------------------- Trainingsplatz: Schuppen entfernen (Spieltest 2, Nr. 11)
+
+# Draußen: Was weg soll, wird zu dem, was dahinter weiterläuft (`inhalt`).
+TEXT_WEG = ("This picture shows {raum}, already finished: {wand}. In one place the picture looks smooth and blurred. "
+            "Draw there what continues from around it: {inhalt} Draw it in exactly the same technique, colours and "
+            "light as the rest of the picture. No building, no shed, no roof and no wall stands there. Keep everything "
+            "else exactly as it is: {bleibt} stay unchanged. ")
+
+# Der Schuppen stand in der Zaunlinie: Die Riegel endeten an seinen Wänden, ein Pfosten stand vor ihm (Bild-x = Kern-x;
+# unten bis zum Fuß dieses Pfostens, sonst bleibt ein Stumpf; rechts endet der Kasten vor dem nächsten Pfosten).
+_SCHUPPEN = (1378, 226, 1651, 447)
+
+UMBAUTEN: dict[str, Umbau] = {
+    **{f"kontor-{s}": _kontor(s) for s in (1, 2, 3)},
+    **{f"kontor-kalender-{s}": _kontor_kalender(s) for s in (1, 2, 3)},
+    "trainingsplatz-schuppen": Umbau(
+        schluessel="trainingsplatz/trainingsplatz", reserve=0, ausschnitt=(1100, 1940),
+        fenster=(_SCHUPPEN[0] - 22, _SCHUPPEN[1] - 22, _SCHUPPEN[2] + 22, _SCHUPPEN[3] + 14), altes=_SCHUPPEN,
+        oben_wie=_SCHUPPEN[1], bloecke=[], raum="a training ground on a meadow outdoors",
+        wand=("a long wooden rail fence with two horizontal rails and square posts runs across the picture in front of "
+              "leafy trees, gentle green hills and a pale sky"),
+        inhalt=("the wooden rail fence continues straight and level with both rails at exactly the same height as on "
+                "the left and on the right, with square posts at the same spacing as elsewhere; behind the fence the leafy "
+                "tree on the left ends naturally, then the gentle green hill and the pale sky; at the foot of the fence "
+                "the same tufts of grass."),
+        bleibt="the fence posts outside the gap, the trees, the hills and the meadow", text=TEXT_WEG),
+}
 
 
 # ---------------------------------------------------------------- Bausteine

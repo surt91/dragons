@@ -1,24 +1,145 @@
 {
-  "art": "erzeugt",
+  "art": "umbau",
+  "auftrag": "trainingsplatz-schuppen",
   "schluessel": "trainingsplatz/trainingsplatz",
-  "werkzeug": "werkzeuge/raeume/app_liefern.py",
-  "export_ziel": "trainingsplatz/trainingsplatz",
-  "quellen": [
-    {
-      "stem": "papier/trainingsplatz-v2-s7",
-      "seed": 7,
-      "breite": 2896,
-      "hoehe": 928,
-      "transparent": false,
-      "referenzen": [
-        "skizze-trainingsplatz"
+  "seed": 7,
+  "stem": "s7",
+  "vorlage": {
+    "datei": "packages/app/src/raeume/bilder/trainingsplatz/trainingsplatz.webp",
+    "blob": "68adf4d582232f457e5f572cf4d27ea689af6426",
+    "herkunft": {
+      "art": "erzeugt",
+      "schluessel": "trainingsplatz/trainingsplatz",
+      "werkzeug": "werkzeuge/raeume/app_liefern.py",
+      "export_ziel": "trainingsplatz/trainingsplatz",
+      "quellen": [
+        {
+          "stem": "papier/trainingsplatz-v2-s7",
+          "seed": 7,
+          "breite": 2896,
+          "hoehe": 928,
+          "transparent": false,
+          "referenzen": [
+            "skizze-trainingsplatz"
+          ],
+          "stil": "papier-federaquarell",
+          "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+          "prompt": "Turn this rough blockout sketch into a detailed drawing with exactly the same layout and proportions: a wide, open training ground for dragons on a meadow outside a stud farm on a sunny summer day, seen frontally like a theatre stage. Across the back runs a simple, low wooden fence of posts and two rails; behind it a strip of meadow, irregular groups of leafy trees of different sizes, a small wooden tool shed with a shingled roof and soft green hills under a pale sky. On the far left, in front of the fence, stands one big old linden tree. In front of the fence lies a wide, flat, completely empty meadow of short, trampled grass with a few small wildflowers and some worn, sandy patches, with nothing standing on it. Along the bottom edge runs a sandy path. No buildings, no equipment, no animals, no people, no signs, no lettering. A hand-coloured pen drawing like a naturalist's study, filling the whole image from edge to edge: firm, lively line work in warm brown ink with fine parallel hatching in the shadows, washed over with transparent watercolour in natural colours so that the ink lines show through everywhere, on cream paper that is left open for the lights. Everything is washed in clear, light watercolour colours – meadows in fresh light green, trees in soft greens, earth and paths in warm ochre, roofs, walls and wood in their natural colours, the sky a very pale blue wash – bright and airy with the paper showing through, no dark areas, no opaque paint, no smooth digital shading, no painted light effects, no white borders or white outlines around anything.",
+          "urteil": "ok"
+        }
       ],
-      "stil": "papier-federaquarell",
-      "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
-      "prompt": "Turn this rough blockout sketch into a detailed drawing with exactly the same layout and proportions: a wide, open training ground for dragons on a meadow outside a stud farm on a sunny summer day, seen frontally like a theatre stage. Across the back runs a simple, low wooden fence of posts and two rails; behind it a strip of meadow, irregular groups of leafy trees of different sizes, a small wooden tool shed with a shingled roof and soft green hills under a pale sky. On the far left, in front of the fence, stands one big old linden tree. In front of the fence lies a wide, flat, completely empty meadow of short, trampled grass with a few small wildflowers and some worn, sandy patches, with nothing standing on it. Along the bottom edge runs a sandy path. No buildings, no equipment, no animals, no people, no signs, no lettering. A hand-coloured pen drawing like a naturalist's study, filling the whole image from edge to edge: firm, lively line work in warm brown ink with fine parallel hatching in the shadows, washed over with transparent watercolour in natural colours so that the ink lines show through everywhere, on cream paper that is left open for the lights. Everything is washed in clear, light watercolour colours – meadows in fresh light green, trees in soft greens, earth and paths in warm ochre, roofs, walls and wood in their natural colours, the sky a very pale blue wash – bright and airy with the paper showing through, no dark areas, no opaque paint, no smooth digital shading, no painted light effects, no white borders or white outlines around anything.",
-      "urteil": "ok"
+      "skalierung": 1.0,
+      "flicken": []
     }
+  },
+  "ausschnitt": [
+    1100,
+    1940
   ],
-  "skalierung": 1.0,
-  "flicken": []
+  "fenster_kern": [
+    1356,
+    204,
+    1673,
+    461
+  ],
+  "reserve": 0,
+  "altes_moebel_kern": [
+    1378,
+    226,
+    1651,
+    447
+  ],
+  "arbeitsgroesse": [
+    1056,
+    1136
+  ],
+  "stil": "papier-federaquarell",
+  "modell": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+  "prompt": "This picture shows a training ground on a meadow outdoors, already finished: a long wooden rail fence with two horizontal rails and square posts runs across the picture in front of leafy trees, gentle green hills and a pale sky. In one place the picture looks smooth and blurred. Draw there what continues from around it: the wooden rail fence continues straight and level with both rails at exactly the same height as on the left and on the right, with square posts at the same spacing as elsewhere; behind the fence the leafy tree on the left ends naturally, then the gentle green hill and the pale sky; at the foot of the fence the same tufts of grass. Draw it in exactly the same technique, colours and light as the rest of the picture. No building, no shed, no roof and no wall stands there. Keep everything else exactly as it is: the fence posts outside the gap, the trees, the hills and the meadow stay unchanged. Same hand-coloured pen drawing: warm brown ink line work with fine hatching, transparent watercolour washes and cream paper left open for the lights; no opaque paint, no smooth digital shading, no white borders or white outlines around anything.",
+  "dauer": 4.7,
+  "werkzeug": "werkzeuge/raeume/umbau.py",
+  "ausgleich": {
+    "matrix": [
+      [
+        0.99264,
+        0.00011,
+        1.48491
+      ],
+      [
+        -0.00034,
+        0.98646,
+        6.64416
+      ]
+    ],
+    "rest": {
+      "wiedergefunden": 0.958,
+      "versatz_median_px": 0.0,
+      "versatz_p90_px": 1.0,
+      "anteil_bis_3px": 0.917
+    },
+    "nieten": []
+  },
+  "farbe": {
+    "faktor_mittel": [
+      1.005,
+      1.001,
+      1.04
+    ],
+    "faktor_spanne": [
+      0.978,
+      1.086
+    ]
+  },
+  "ton": [],
+  "schnitte": {
+    "links": {
+      "spalten": [
+        3,
+        18
+      ],
+      "abweichung": 47.8
+    },
+    "rechts": {
+      "spalten": [
+        3,
+        17
+      ],
+      "abweichung": 47.2
+    },
+    "oben": {
+      "spalten": [
+        4,
+        18
+      ],
+      "abweichung": 16.7
+    },
+    "unten": {
+      "spalten": [
+        3,
+        9
+      ],
+      "abweichung": 19.3
+    }
+  },
+  "messung": {
+    "ausserhalb_fenster": {
+      "max": 0.0,
+      "mittel": 0.0,
+      "pixel_geaendert": 0
+    },
+    "schnitt_kanten": {
+      "auf_schnitt": 49.81,
+      "daneben": 70.64,
+      "verhaeltnis": 0.71
+    },
+    "ausserhalb_fenster_geliefert": {
+      "max": 23.0,
+      "mittel": 0.7349,
+      "pixel_geaendert": 1296518
+    }
+  },
+  "geliefert": "2026-11-16 22:41",
+  "lieferung": {
+    "guete": 80
+  }
 }
